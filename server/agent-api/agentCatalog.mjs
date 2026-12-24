@@ -69,10 +69,10 @@ export function listAgentPapers(context, reviewStore, { dictionary = false } = {
       const paper = cache.get(key) || { paperId: revision.paperId, title: revision.paperName,
         year: null, type: typeFromPaperId(revision.paperId),
         status: 'awaiting_review', revisionId: revision.id }
-      paper.load = () => {
+      paper.load = async () => {
         if (!paper.asset) {
           try {
-            const { paperAsset, meta, media, readMaterialization, readAnswerOcr } = reviewStore.agentPaperAssetForRevision(revision.id)
+            const { paperAsset, meta, media, readMaterialization, readAnswerOcr } = await reviewStore.agentPaperAssetForRevision(revision.id)
             Object.assign(paper, paperEntry(revision.paperId, paperAsset, meta), {
               readSource: () => ({
                 materialization: readMaterialization(), media, readAnswerOcr,
@@ -80,7 +80,11 @@ export function listAgentPapers(context, reviewStore, { dictionary = false } = {
               }),
             })
             cache.set(key, paper)
-          } catch { return null } // An unreadable Candidate must not break other papers.
+          } catch (error) {
+            // The checking thread is down or full: say so (503), not "no such paper".
+            if (error.code?.startsWith('IMPORT_REVIEW_EVIDENCE_')) throw error
+            return null // An unreadable Candidate must not break other papers.
+          }
         }
         return paper
       }
@@ -143,9 +147,15 @@ export function agentGroup(paper, groupId, source) {
   return { ...content, groupId, section, ...(writingTask ? { writingTask } : {}), questions }
 }
 
-export function matchesPaper(paper, params) {
+export async function matchingPapers(papers, params) {
+  const matching = []
+  for (const paper of papers) if (await matchesPaper(paper, params)) matching.push(paper)
+  return matching
+}
+
+async function matchesPaper(paper, params) {
   const needsLoad = params.has('year') || (params.has('type') && paper.type === null)
-  if (needsLoad && paper.load && !paper.load()) return false
+  if (needsLoad && paper.load && !await paper.load()) return false
   return (!params.has('type') || paper.type === params.get('type'))
     && (!params.has('year') || String(paper.year) === params.get('year'))
 }

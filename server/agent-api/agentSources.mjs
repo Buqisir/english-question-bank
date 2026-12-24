@@ -132,15 +132,16 @@ function referencesMedia(materialization, mediaId, paper) {
     })
 }
 
-export function agentMedia(source, mediaId, paper) {
+export async function agentMedia(source, mediaId, paper) {
   const item = source.media?.find(item => item.mediaId === mediaId)
   if (!item || !IMAGE_MIME_TYPES.has(item.mimeType)) return null
   if (!referencesMedia(source.materialization, mediaId, paper)) return null
   try {
-    const bytes = source.readMedia?.(item)
+    const bytes = await source.readMedia?.(item)
     if (!bytes?.length || sha256(bytes) !== item.sha256) return null
     return { bytes, mimeType: item.mimeType, etag: `"${item.sha256}"` }
-  } catch {
+  } catch (error) {
+    if (error.code?.startsWith('IMPORT_REVIEW_EVIDENCE_')) throw error
     return null
   }
 }

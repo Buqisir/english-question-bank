@@ -6,7 +6,7 @@ import { digestJson } from '../../shared/paper-canonical/stable.mjs'
 import { defineRoute, readJsonRouteBody } from '../router/index.mjs'
 import { createAgentToken, draftsPath, listAgentTokens, reportsPath, revokeAgentToken } from './agentTokens.mjs'
 import { insertAgentReport, listAdminAgentReports, listAgentReports, putAgentDraft, readAgentDraft } from './agentSubmissions.mjs'
-import { agentGroup, agentPaperDetail, groupPreview, groupText, listAgentPapers, matchesPaper, matchesQuery, paperSummary, readAgentSource } from './agentCatalog.mjs'
+import { agentGroup, agentPaperDetail, groupPreview, groupText, listAgentPapers, matchingPapers, matchesQuery, paperSummary, readAgentSource } from './agentCatalog.mjs'
 import { agentAnswerSource, agentMedia } from './agentSources.mjs'
 
 export function agentDeploymentMeta(releaseDir = path.resolve(import.meta.dirname, '../..')) {
@@ -24,9 +24,9 @@ export function agentDeploymentMeta(releaseDir = path.resolve(import.meta.dirnam
   return result
 }
 
-function findPaper(papers, encodedId) {
+async function findPaper(papers, encodedId) {
   try {
-    return loadPaper(papers, decodeURIComponent(encodedId))
+    return await loadPaper(papers, decodeURIComponent(encodedId))
   } catch (error) {
     if (error instanceof URIError) return null
     throw error
@@ -72,9 +72,13 @@ export function createAgentRoutes({ getReviewStore } = {}) {
     catch (error) { context.sendJson(response, error.status || 400, { error: error.status ? error.message : '口令操作失败，请重试。' }) }
     finally { db.close() }
   }, { ownerOnly: true })
-  const authorized = (pattern, action, method = 'GET') => defineRoute(method, pattern, input => {
+  const authorized = (pattern, action, method = 'GET') => defineRoute(method, pattern, async input => {
     if (!input.context.agent) { input.context.sendJson(input.response, 401, { error: 'not_authenticated' }); return }
-    return action(input)
+    try { return await action(input) } catch (error) {
+      // The thread that checks stored review evidence is down or full: retry later. An export already under way is cut.
+      if (!error.code?.startsWith('IMPORT_REVIEW_EVIDENCE_') || input.response.headersSent || input.response.destroyed) throw error
+      input.context.sendJson(input.response, 503, { error: 'review_evidence_unavailable', code: error.code, retryable: true })
+    }
   })
   const catalog = (context, dictionary = false) => listAgentPapers(context, getReviewStore?.(), { dictionary })
   const dictionaryView = url => url.searchParams.get('view') === 'dictionary'
@@ -91,17 +95,17 @@ export function createAgentRoutes({ getReviewStore } = {}) {
       catch { return context.sendJson(response, 400, { error: 'invalid_body' }) }
     }
     const db = context.openUserDatabase({ readOnly: method === 'GET' })
-    try { return action(input, db, context.agent.tokenId, body) }
+    try { return await action(input, db, context.agent.tokenId, body) }
     finally { db.close() }
   }, method)
   const notFound = ({ context, response }) => context.sendJson(response, 404, { error: 'not_found' })
   const invalid = ({ context, response }) => context.sendJson(response, 400, { error: 'invalid_fields' })
-  const draft = (method, action) => submission(method, draftsPath, (input, db, tokenId, body) => {
+  const draft = (method, action) => submission(method, draftsPath, async (input, db, tokenId, body) => {
     let paperId, questionId
     try { [paperId, questionId] = input.match.slice(1).map(decodeURIComponent) }
     catch { return notFound(input) }
     if (!bounded(paperId, 256) || !bounded(questionId, 256) || (method === 'PUT' && !record(body))) return invalid(input)
-    const result = action(input, db, tokenId, paperId, questionId, body)
+    const result = await action(input, db, tokenId, paperId, questionId, body)
     if (!result) return notFound(input)
     input.context.sendJson(input.response, 200, result)
   })
@@ -116,13 +120,13 @@ export function createAgentRoutes({ getReviewStore } = {}) {
     }),
     admin('GET', /^\/api\/admin\/agent-reports$/, (input, db) =>
       sendReportPage(input, (limit, offset) => listAdminAgentReports(db, limit, offset))),
-    submission('POST', reportsPath, (input, db, tokenId, body) => {
+    submission('POST', reportsPath, async (input, db, tokenId, body) => {
       if (!record(body)) return invalid(input)
       const { paperId, questionId = null, groupId = null, kind, note, evidence } = body
       if ((questionId === null) === (groupId === null) || !bounded(questionId ?? groupId, 256)
         || !bounded(paperId, 256) || !bounded(kind, 80) || !bounded(note, 2000)
         || !bounded(evidence, 4000)) return invalid(input)
-      const paper = loadPaper(catalog(input.context), paperId)
+      const paper = await loadPaper(catalog(input.context), paperId)
       if (!(questionId === null ? paper?.groupIds.includes(groupId) : containsQuestion(paper, questionId))) return notFound(input)
       const report = insertAgentReport(db, tokenId, { paperId, questionId, groupId, kind, note, evidence })
       input.context.sendJson(input.response, 201, report)
@@ -130,32 +134,32 @@ export function createAgentRoutes({ getReviewStore } = {}) {
     submission('GET', reportsPath, (input, db, tokenId) =>
       sendReportPage(input, (limit, offset) => listAgentReports(db, tokenId, limit, offset))),
     draft('GET', (_input, db, tokenId, paperId, questionId) => readAgentDraft(db, tokenId, paperId, questionId)),
-    draft('PUT', (input, db, tokenId, paperId, questionId, body) => {
-      const paper = loadPaper(catalog(input.context), paperId)
+    draft('PUT', async (input, db, tokenId, paperId, questionId, body) => {
+      const paper = await loadPaper(catalog(input.context), paperId)
       return containsQuestion(paper, questionId) && putAgentDraft(db, tokenId, paperId, questionId, body)
     }),
-    read(/^\/api\/agent\/v1\/papers$/, ({ context, response, url }, papers) =>
+    read(/^\/api\/agent\/v1\/papers$/, async ({ context, response, url }, papers) =>
       context.sendJson(response, 200, { ...(dictionaryView(url) ? { view: 'dictionary' } : {}),
-        papers: papers.filter(paper => matchesPaper(paper, url.searchParams)
-          && matchesQuery(`${paper.title} ${paper.paperId}`, url.searchParams.get('q') || '')).map(paperSummary) }), true),
-    read(/^\/api\/agent\/v1\/papers\/([^/]+)$/, (input, papers) => {
-      const paper = findPaper(papers, input.match[1])
+        papers: (await matchingPapers(papers, url.searchParams)).filter(paper =>
+          matchesQuery(`${paper.title} ${paper.paperId}`, url.searchParams.get('q') || '')).map(paperSummary) }), true),
+    read(/^\/api\/agent\/v1\/papers\/([^/]+)$/, async (input, papers) => {
+      const paper = await findPaper(papers, input.match[1])
       if (!paper || (dictionaryView(input.url) && input.url.searchParams.get('revision') !== paper.revisionId)) {
         return notFound(input)
       }
       input.context.sendJson(input.response, 200, agentPaperDetail(paper))
     }, true),
-    read(/^\/api\/agent\/v1\/papers\/([^/]+)\/answer-source$/, (input, papers) => {
-      const paper = findPaper(papers, input.match[1])
+    read(/^\/api\/agent\/v1\/papers\/([^/]+)\/answer-source$/, async (input, papers) => {
+      const paper = await findPaper(papers, input.match[1])
       if (!paper) return notFound(input)
       input.context.sendJson(input.response, 200, agentAnswerSource(readAgentSource(paper)))
     }),
-    read(/^\/api\/agent\/v1\/media\/([^/]+)\/([^/]+)$/, (input, papers) => {
-      const paper = findPaper(papers, input.match[1])
+    read(/^\/api\/agent\/v1\/media\/([^/]+)\/([^/]+)$/, async (input, papers) => {
+      const paper = await findPaper(papers, input.match[1])
       if (!paper) return notFound(input)
       let mediaId
       try { mediaId = decodeURIComponent(input.match[2]) } catch { return notFound(input) }
-      const media = agentMedia(readAgentSource(paper), mediaId, paper)
+      const media = await agentMedia(readAgentSource(paper), mediaId, paper)
       if (!media) return notFound(input)
       const { request, response } = input
       response.setHeader('ETag', media.etag)
@@ -177,30 +181,40 @@ export function createAgentRoutes({ getReviewStore } = {}) {
         || !Number.isFinite(cutoff))) {
         return context.sendJson(response, 400, { error: 'since must be an ISO 8601 timestamp' })
       }
-      function* lines() {
+      async function* lines() {
         for (const paper of papers) {
-          if (Date.parse(paper.updatedAt) <= cutoff || (paper.load && !paper.load())) continue
+          if (Date.parse(paper.updatedAt) <= cutoff || (paper.load && !await paper.load())) continue
           const detail = agentPaperDetail(paper)
           yield `${JSON.stringify({ ...detail, etag: digestJson(detail), updatedAt: paper.updatedAt })}\n`
         }
       }
+      // The first line before the response starts: until then, evidence that cannot be checked is still a 503.
+      const rest = lines()
+      const first = await rest.next()
+      if (response.destroyed) return // The client left meanwhile.
       response.setHeader('Content-Type', 'application/x-ndjson; charset=utf-8')
-      try { await pipeline(Readable.from(lines()), response) }
+      try {
+        await pipeline(Readable.from((async function* () {
+          if (!first.done) yield first.value
+          yield* rest
+        })()), response)
+      }
       catch (error) { if (error.code !== 'ERR_STREAM_PREMATURE_CLOSE') throw error }
     }),
     authorized(/^\/api\/agent\/v1\/meta$/, ({ context, response, url }) => {
       const meta = agentDeploymentMeta()
       context.sendJson(response, 200, url.searchParams.get('include') === 'scope' ? { ...meta, scope: context.agent.scope } : meta)
     }),
-    read(/^\/api\/agent\/v1\/groups$/, ({ context, response, url }, papers) => {
+    read(/^\/api\/agent\/v1\/groups$/, async ({ context, response, url }, papers) => {
       const params = url.searchParams
       const limit = Number(params.get('limit') ?? 50)
       const offset = Number(params.get('offset') ?? 0)
       if (!Number.isSafeInteger(limit) || limit < 1 || limit > 200 || !Number.isSafeInteger(offset) || offset < 0) {
         context.sendJson(response, 400, { error: 'limit must be 1–200; offset must be a nonnegative integer' }); return
       }
-      const groups = papers.filter(paper => matchesPaper(paper, params)).flatMap(paper => {
-        if (paper.load && !paper.load()) return []
+      const loaded = []
+      for (const paper of await matchingPapers(papers, params)) if (!paper.load || await paper.load()) loaded.push(paper)
+      const groups = loaded.flatMap(paper => {
         return paper.groupIds.map(id => agentGroup(paper, id))
           .filter(group => matchesQuery(`${paper.title} ${groupText(group)}`, params.get('q') || '')).map(group => {
           const id = group.groupId
@@ -210,22 +224,22 @@ export function createAgentRoutes({ getReviewStore } = {}) {
       }).filter(group => !params.has('section') || group.section === params.get('section'))
       context.sendJson(response, 200, { groups: groups.slice(offset, offset + limit), total: groups.length, limit, offset })
     }),
-    read(/^\/api\/agent\/v1\/groups\/([^/]+)$/, (input, papers) => {
+    read(/^\/api\/agent\/v1\/groups\/([^/]+)$/, async (input, papers) => {
       const id = decodeURIComponent(input.match[1])
       let paper = papers.find(paper => paper.groupIds?.includes(id))
       if (!paper) {
-        const revisionIds = new Set(getReviewStore?.().agentRevisionIdsForGroup(id) || [])
+        const revisionIds = new Set(await getReviewStore?.().agentRevisionIdsForGroup(id) || [])
         paper = papers.find(paper => revisionIds.has(paper.revisionId))
       }
       if (!paper) return notFound(input)
-      if (paper.load && !paper.load()) return notFound(input)
+      if (paper.load && !await paper.load()) return notFound(input)
       input.context.sendJson(input.response, 200, { ...agentGroup(paper, id, readAgentSource(paper)), paperId: paper.paperId,
         paperTitle: paper.title })
     }),
-    read(/^\/api\/agent\/v1\/sections$/, ({ context, response, url }, papers) => {
+    read(/^\/api\/agent\/v1\/sections$/, async ({ context, response, url }, papers) => {
       const counts = new Map()
-      for (const paper of papers.filter(paper => matchesPaper(paper, url.searchParams))) {
-        if (paper.load && !paper.load()) continue
+      for (const paper of await matchingPapers(papers, url.searchParams)) {
+        if (paper.load && !await paper.load()) continue
         for (const id of paper.groupIds) {
           const { section } = agentGroup(paper, id)
           counts.set(section, (counts.get(section) || 0) + 1)

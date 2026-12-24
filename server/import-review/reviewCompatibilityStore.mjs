@@ -6,6 +6,7 @@ import path from 'node:path'
 import { digestJson, stableStringify } from '../../shared/paper-canonical/stable.mjs'
 import { REVIEW_COMPARATOR_VERSION } from './reviewCompatibility.mjs'
 import { reviewBuildIdentityProvider } from './reviewBuildIdentity.mjs'
+import { directEvidence, EVIDENCE_CHANGED } from './reviewEvidence.mjs'
 import { runReviewCompatibilityWorker } from './runReviewCompatibilityWorker.mjs'
 import {
   checkedStoredReviewSubject, reviewCompatibilityAttempts, prepareReviewCompatibilityWrite, applyReviewCompatibilityWrite,
@@ -15,14 +16,14 @@ const error = code => Object.assign(new Error(code), { code })
 const hasTable = (db, table) => Boolean(db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?").get(table))
 const identityUnknown = () => ({ result: 'unknown', reasonCode: 'TARGET_IDENTITY_INVALID', pending: false,
   targetBuildId: null, comparatorVersion: REVIEW_COMPARATOR_VERSION })
-const subjectWithPreview = `SELECT s.*, v.revision_id AS preview_revision_id,
+const subjectWithPreview = subjectCells => `SELECT ${subjectCells.split(', ').map(name => `s.${name}`).join(', ')}, v.revision_id AS preview_revision_id,
   v.bundle_digest AS preview_bundle_digest, v.renderer_build_id AS preview_renderer_build_id,
   v.payload_digest AS preview_payload_digest
   FROM review_subject s LEFT JOIN import_review_product_previews v ON v.revision_id = s.revision_id`
 
-function compatibilityFromRows(revision, subject, rows) {
+function compatibilityFromRows(revision, subject, rows, checked) {
   try {
-    const baseline = checkedStoredReviewSubject(subject)
+    const baseline = checked.subject(subject)
     if (baseline && (baseline.row.bundle_digest !== revision.bundleDigest
       || baseline.row.source_renderer_build_id !== revision.rendererBuildId)) throw error('BASELINE_UNTRUSTED')
     if (baseline && !subject.preview_revision_id) {
@@ -45,7 +46,10 @@ function compatibilityFromRows(revision, subject, rows) {
       subjectDigest: row.subject_digest, targetBuildId: row.target_build_id,
       differences: JSON.parse(row.evidence_json).differences || [],
       comparatorVersion: row.comparator_version, checkedAt: row.checked_at }
-  } catch { return { result: 'unknown', reasonCode: 'BASELINE_UNTRUSTED', pending: false } }
+  } catch (error) {
+    if (error.code === EVIDENCE_CHANGED) throw error
+    return { result: 'unknown', reasonCode: 'BASELINE_UNTRUSTED', pending: false }
+  }
 }
 
 // Consult all target namespaces before attempting to resolve the current identity.
@@ -69,14 +73,15 @@ export function enforceRetainedReviewDifference(db, revisionId, difference, valu
     checkedAt: difference.checked_at }
 }
 
-export function getReviewCompatibility(db, revision, targetDescriptor) {
+// `checked`: how the stored subject is checked; in place, or against what the evidence thread found (reviewEvidence.mjs).
+export function getReviewCompatibility(db, revision, targetDescriptor, checked = directEvidence) {
   if (!reviewCompatibilityShapeAvailable(db)) return { result: 'unknown', reasonCode: 'REVIEW_COMPATIBILITY_SCHEMA_UNAVAILABLE', pending: false }
   const subject = hasTable(db, 'review_subject')
-    ? db.prepare(`${subjectWithPreview} WHERE s.revision_id = ?`).get(revision.id) : null
+    ? db.prepare(`${subjectWithPreview(checked.subjectCells)} WHERE s.revision_id = ?`).get(revision.id) : null
   const rows = hasTable(db, 'review_compatibility') ? db.prepare(`SELECT * FROM review_compatibility
     WHERE revision_id = ? AND target_build_id = ? AND comparator_version = ? ORDER BY attempt_no DESC`)
     .all(revision.id, targetDescriptor.targetBuildId, REVIEW_COMPARATOR_VERSION) : []
-  return compatibilityFromRows(revision, subject, rows)
+  return compatibilityFromRows(revision, subject, rows, checked)
 }
 
 // Immutable subject rows are validated when written and at mutation gates.

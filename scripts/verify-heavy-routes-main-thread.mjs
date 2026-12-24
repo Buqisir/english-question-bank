@@ -19,6 +19,9 @@
 //   - `library-scan-sync`: FAIL (a request read every paper in one go: await the
 //     sliced build, see server/search/libraryScan.mjs, BUB-559).
 // A probe that does not answer 2xx also fails.
+// The two review probes (BUB-681) each open a revision with 7 MB of stored evidence (5 MB is the largest in
+// production, 8 MB the limit). Checking it on the main thread stalls 100 ms and more here, so they fail from there on.
+// review-pagination passes the gates a PDF build starts with.
 //
 // Usage: node scripts/verify-heavy-routes-main-thread.mjs [--only answer-sheet,consumption] [--json OUT]
 //   --save DIR keeps each probe's response body as DIR/<probe>.<pdf|json|bin>.
@@ -31,8 +34,10 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { createImportReviewStore } from '../server/import-review/importReviewStore.mjs'
 import { seedConfirmedCanonicalDraftFixture } from './lib/canonicalDraftE2eFixture.mjs'
 import { checkDataRoots } from './lib/checkDataRoots.mjs'
+import { enlargeReviewEvidence, reviewEvidenceFixture } from './lib/reviewEvidenceFixture.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const args = process.argv.slice(2)
@@ -89,6 +94,20 @@ const created = spawnSync(process.execPath, ['scripts/create-user.mjs', '--usern
   { cwd: ROOT, env: { ...process.env, USER_DATA_DB: udb }, encoding: 'utf8' })
 if (created.status !== 0) throw new Error(`create-user failed: ${created.stderr}`)
 
+// ---- review revisions with the largest stored evidence, one per review probe ----
+const reviewDb = checkDataRoots(work).QUESTION_BANK_IMPORT_OPS_DB
+const reviewFiles = checkDataRoots(work).QUESTION_BANK_IMPORT_OPS_ROOT
+const REVIEW_PROBES = ['review-consumption', 'review-pagination'].filter(id => !ONLY || ONLY.includes(id))
+const reviewRevisions = {}
+for (const probe of REVIEW_PROBES) {
+  const store = createImportReviewStore({ dbPath: reviewDb, filesRoot: reviewFiles, rendererBuildId: 'heavy-routes' })
+  await store.ready()
+  const { revision } = await reviewEvidenceFixture({ directory: path.join(work, 'review-source'), output: path.join(work, 'review-output'),
+    paperId: `paper-heavy-${probe}`, store })
+  enlargeReviewEvidence(reviewDb, revision.id, 7)
+  reviewRevisions[probe] = revision.id
+}
+
 async function assertPortFree() {
   try {
     await fetch(`${BASE}/api/health`)
@@ -112,6 +131,8 @@ function startApi(label) {
       USER_DATA_DB: udb,
       QUESTION_BANK_PAPER_ASSET_ROOT: assets,
       QUESTION_BANK_API_PORT: String(API_PORT),
+      // Production hashes the renderer files once, off the main thread; development does it on every review read.
+      QUESTION_BANK_BUILD_ID: 'heavy-routes',
       QUESTION_BANK_CANONICAL_VALIDATED_CACHE: cacheDir,
     },
   })
@@ -196,6 +217,8 @@ const PROBES = [
   { id: 'paper-browse-open', method: 'GET', path: `/api/paper-browse/open?paperId=${PAPERS.open}` },
   // Nothing warms the grammar bank while it is off (the default): its QC queue is always the first reader.
   { id: 'grammar-qc-queue', method: 'GET', path: '/api/grammar-single-blank/qc-queue?limit=2000&all=1' },
+  { id: 'review-consumption', method: 'GET', path: `/api/import-review-preview/revisions/${reviewRevisions['review-consumption']}/consumption`, stallMs: 100, cpuMs: 60 },
+  { id: 'review-pagination', method: 'GET', path: `/api/import-review-preview/revisions/${reviewRevisions['review-pagination']}/pagination`, stallMs: 100, cpuMs: 60 },
 ].filter(probe => !ONLY || ONLY.includes(probe.id))
 
 await assertPortFree()
@@ -225,7 +248,7 @@ for (const probe of PROBES) {
   await new Promise(resolve => setTimeout(resolve, 600))
   const events = cold.events.slice(from)
   const request = events.filter(event => event.ev === 'req' && event.route !== '/api/health').at(-1)
-  const stalls = events.filter(event => event.ev === 'loop-stall' && event.ms > STALL_WARN_MS)
+  const stalls = events.filter(event => event.ev === 'loop-stall' && event.ms > (probe.stallMs ?? STALL_WARN_MS))
     .map(event => ({ ms: event.ms, cpuMs: event.thread?.cpuMs ?? null, readKb: event.thread?.readKb ?? null }))
   const syncCold = events.filter(event => event.ev === 'canonical-sync-cold')
   const maxStall = Math.max(0, ...events.filter(event => event.ev === 'loop-stall').map(event => event.ms))
@@ -235,7 +258,7 @@ for (const probe of PROBES) {
   for (const entry of syncCold) problems.push(`canonical-sync-cold ${entry.paperId}/${entry.consumerId} ${entry.ms} ms on the main thread`)
   for (const entry of events.filter(event => event.ev === 'library-scan-sync')) problems.push(`library-scan-sync ${entry.index} ${entry.ms} ms on the main thread`)
   for (const stall of stalls) {
-    const cpuBound = stall.cpuMs != null && stall.cpuMs >= STALL_FAIL_CPU_MS
+    const cpuBound = stall.cpuMs != null && stall.cpuMs >= (probe.cpuMs ?? STALL_FAIL_CPU_MS)
     const label = `loop-stall ${stall.ms} ms (main-thread cpu ${stall.cpuMs ?? '?'} ms, read ${stall.readKb ?? '?'} KB)`
     if (cpuBound && !(allowRenderStalls && probe.render && !canonicalOnMain)) problems.push(label)
     else console.warn(`WARN ${probe.id}: ${label}`)

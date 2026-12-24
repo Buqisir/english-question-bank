@@ -12,6 +12,7 @@ import {
 } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
+import { DatabaseSync } from 'node:sqlite'
 
 import { buildPrintHtml } from '../server/print-renderer.mjs'
 import { createImportReviewRoutes } from '../server/import-review/importReviewRoutes.mjs'
@@ -563,19 +564,25 @@ try {
   const firstDigest = sha256(encoder.encode('candidate-1'))
   const first = createAndFinalize({ candidateDigest: firstDigest, candidateSha256 })
   assert.equal(first.finalize().state, 'awaiting_review')
-  const receipt = store.confirmMediaDerivation(
-    paperId,
-    first.revision.id,
-    {
-      bundleDigest: first.manifest.bundleDigest,
-      mediaId: firstInventory.mediaId,
-      sourceSha256,
-      candidateSha256,
-      presentationDigest,
-      checklist,
-    },
-    'owner',
-  )
+  const confirmFirst = () => store.confirmMediaDerivation(paperId, first.revision.id, {
+    bundleDigest: first.manifest.bundleDigest,
+    mediaId: firstInventory.mediaId,
+    sourceSha256,
+    candidateSha256,
+    presentationDigest,
+    checklist,
+  }, 'owner')
+  const setFirstState = state => {
+    const db = new DatabaseSync(path.join(temp, 'review.sqlite'))
+    try { db.prepare('UPDATE import_review_revisions SET state = ? WHERE id = ?').run(state, first.revision.id) } finally { db.close() }
+  }
+  // BUB-681: the digests are awaited; a revision approved or replaced meanwhile takes no receipt.
+  const overtaken = confirmFirst()
+  setFirstState('superseded')
+  await assert.rejects(overtaken, { code: 'IMPORT_REVIEW_MEDIA_REVISION_STALE' })
+  assert.throws(() => store.mediaConfirmation(first.revision.id, firstInventory.mediaId), { code: 'IMPORT_REVIEW_MEDIA_CONFIRMATION_PENDING' })
+  setFirstState('awaiting_review')
+  const receipt = await confirmFirst()
   assert.equal(store.getRevision(first.revision.id).state, 'awaiting_review')
   assert.equal(store.mediaConfirmation(first.revision.id, firstInventory.mediaId).confirmationId, receipt.confirmationId)
 

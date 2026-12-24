@@ -533,7 +533,7 @@ export function createImportReviewRoutes({
     const actor = agentIdentity(request, context, agentToken)
     if (!actor) { context.sendJson(response, 401, { error: 'agent_auth_required' }); return }
     const input = await context.readJsonBody(request, { maxBytes: 4_096 })
-    context.sendJson(response, 201, { request: store.registerPublicationRequest(
+    context.sendJson(response, 201, { request: await store.registerPublicationRequestAsync(
       decodeURIComponent(match[1]), input, actor,
     ) })
   })))
@@ -608,16 +608,16 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
     if (!scopedPublicationEnabled) throw reviewError('IMPORT_REVIEW_SCOPED_PUBLICATION_DISABLED', 'Scoped publication is disabled', 404)
     if (!requireOwner(response, context) || !requireSameOrigin(request, response, context, trustedPublicOrigin)) return
     const pending = store.publicationRequest(match[1])
-    const approval = store.approveRevision(pending.paperId, pending.revisionId,
+    const approval = await store.approveRevisionAsync(pending.paperId, pending.revisionId,
       { bundleDigest: pending.bundleDigest, approvalScope: pending.analysisDigest ? 'layout_and_analysis' : 'layout_only' },
       context.session.username, pending.requestId)
     context.sendJson(response, 200, { approval, compatibility: store.compatibilityForRevision(pending.revisionId) })
   })))
 
-  routes.push(defineRoute('POST', /^\/api\/import-reviews\/publication-requests\/([^/]+)\/grant$/, route(({ request, response, context, match }) => {
+  routes.push(defineRoute('POST', /^\/api\/import-reviews\/publication-requests\/([^/]+)\/grant$/, route(async ({ request, response, context, match }) => {
     if (!scopedPublicationEnabled) throw reviewError('IMPORT_REVIEW_SCOPED_PUBLICATION_DISABLED', 'Scoped publication is disabled', 404)
     if (!requireOwner(response, context) || !requireSameOrigin(request, response, context, trustedPublicOrigin)) return
-    context.sendJson(response, 200, { request: store.grantPublicationRequest(match[1], context.session.username) })
+    context.sendJson(response, 200, { request: await store.grantPublicationRequestAsync(match[1], context.session.username) })
   })))
 
   routes.push(defineRoute('POST', /^\/api\/import-reviews\/publication-requests\/([^/]+)\/revoke$/, route(({ request, response, context, match }) => {
@@ -761,7 +761,7 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
       return
     }
     const input = await context.readJsonBody(request, { maxBytes: 20_000 })
-    context.sendJson(response, 201, { guard: store.acquireShippingGuard(
+    context.sendJson(response, 201, { guard: await store.acquireShippingGuardAsync(
       decodeURIComponent(match[1]),
       input,
       actor,
@@ -1295,7 +1295,7 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
   }) => {
     if (!requireOwner(response, context)) return
     const input = await context.readJsonBody(request, { maxBytes: 20_000 })
-    const approval = store.approveRevision(
+    const approval = await store.approveRevisionAsync(
       decodeURIComponent(match[1]),
       match[2],
       input,
@@ -1328,7 +1328,7 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
   }) => {
     if (!requireOwner(response, context)) return
     const input = await context.readJsonBody(request, { maxBytes: 30_000 })
-    context.sendJson(response, 200, { receipt: store.confirmMediaDerivation(
+    context.sendJson(response, 200, { receipt: await store.confirmMediaDerivation(
       decodeURIComponent(match[1]),
       match[2],
       input,

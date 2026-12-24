@@ -3,6 +3,7 @@ import './lib/reviewTestLockRoot.mjs'
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
+import { createServer as createHttpServer } from 'node:http'
 import { createServer } from 'node:net'
 import { closeSync, ftruncateSync, openSync, mkdtempSync, mkdirSync, writeFileSync, rmSync, symlinkSync, utimesSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -13,7 +14,9 @@ import { createSession, createUser, ensureAuthDatabaseShape } from '../server/au
 import { ensureCanonicalPublicationDatabaseShape } from '../server/paper-canonical/publication.mjs'
 import { createImportReviewStore } from '../server/import-review/importReviewStore.mjs'
 import { digestJson, sha256 } from '../shared/paper-canonical/stable.mjs'
-import { agentDeploymentMeta } from '../server/agent-api/agentRoutes.mjs'
+import { createReviewEvidenceService } from '../server/import-review/reviewEvidenceService.mjs'
+import { runRoutes } from '../server/router/index.mjs'
+import { agentDeploymentMeta, createAgentRoutes } from '../server/agent-api/agentRoutes.mjs'
 import { agentGroup } from '../server/agent-api/agentCatalog.mjs'
 import { projectAgentPassage } from '../server/agent-api/agentPassage.mjs'
 import { auditParagraphRefs } from './agent-paragraph-ref-audit.mjs'
@@ -303,6 +306,51 @@ try {
   await expectStatus('/api/draft-papers', { token: credential.token }, 401)
   await expectStatus(`${api}/papers`, { token: legacyToken }, 200)
   console.log('PASS legacy token migration and read access, new read default, digest-only storage and redaction')
+
+  {
+    // BUB-681: with the thread that checks stored evidence down, every route that needs it says 503 with a body,
+    // never "no such paper" or a cut connection; what does not need it still answers.
+    const service = createReviewEvidenceService({ dbPath: reviewPath })
+    let down = false
+    const gate = run => (...args) => down
+      ? Promise.reject(Object.assign(new Error('down'), { code: 'IMPORT_REVIEW_EVIDENCE_DOWN', status: 503 })) : run(...args)
+    const open = () => createImportReviewStore({ dbPath: reviewPath, filesRoot: files, rendererBuildId: 'fixture', initializeSchema: false,
+      reviewEvidence: { check: gate(service.check), revisionIdsForGroup: gate(service.revisionIdsForGroup) } })
+    let store = open()
+    const routes = createAgentRoutes({ getReviewStore: () => store })
+    const context = { agent: { tokenId: 'check', scope: ['read'] }, paperAssetsDir: assets,
+      openDatabase: () => new DatabaseSync(bankPath, { readOnly: true }),
+      sendJson: (response, status, value) => response.writeHead(status, { 'Content-Type': 'application/json' }).end(JSON.stringify(value)) }
+    const failures = []
+    const server = createHttpServer((request, response) => runRoutes(routes, { request, response, context, url: new URL(request.url, 'http://local') })
+      .catch(error => { failures.push(error); response.destroy() }))
+    server.listen(0, '127.0.0.1')
+    await once(server, 'listening')
+    const get = async route => {
+      const response = await fetch(`http://127.0.0.1:${server.address().port}${route}`)
+      return { status: response.status, text: await response.text() }
+    }
+    const media = `${api}/media/${pendingId}/${encodeURIComponent(pendingOptionMedia.mediaId)}`
+    const needs = { paper: `${api}/papers/${pendingId}`, group: `${api}/groups/group-${pendingId}`, media, export: `${api}/export` }
+    try {
+      for (const [name, route] of Object.entries(needs)) assert.equal((await get(route)).status, 200, name)
+      for (const loaded of [false, true]) {
+        down = true
+        if (!loaded) store = open() // Papers are kept per store: this one has none yet.
+        // A loaded paper is served from memory; only its media bytes are checked every time.
+        for (const [name, route] of Object.entries(loaded ? { media } : needs)) {
+          const answer = await get(route)
+          assert.equal(answer.status, 503, `${name}, paper ${loaded ? 'loaded' : 'not loaded'}: ${answer.text}`)
+          assert.deepEqual(JSON.parse(answer.text), { error: 'review_evidence_unavailable', code: 'IMPORT_REVIEW_EVIDENCE_DOWN', retryable: true })
+        }
+        assert.equal((await get(`${api}/papers/${publishedId}`)).status, 200)
+        down = false
+        assert.equal((await get(needs.paper)).status, 200, 'back up: served again')
+      }
+      assert.deepEqual(failures, [])
+    } finally { server.close(); server.closeAllConnections(); await service.stop() }
+    console.log('PASS evidence thread down: 503 for paper, group, media and export; published papers unaffected')
+  }
 
   const list = await expectStatus(`${api}/papers`, { token: credential.token }, 200)
   assert.deepEqual(list.papers.map(item => item.paperId), [pendingId, publishedId])
@@ -691,11 +739,12 @@ try {
     seedReview(`paper-agent-benchmark-${i}`, { state: 'changes_requested', textSize: 10000 }))
   const reviewStore = createImportReviewStore({ dbPath: reviewPath, filesRoot: files,
     rendererBuildId: 'fixture', initializeSchema: false })
-  const timings = benchmarkRevisions.map(id => {
+  const timings = []
+  for (const id of benchmarkRevisions) {
     const started = performance.now()
-    assert.equal(reviewStore.agentPaperAssetForRevision(id).paperAsset.paper.paperId.startsWith('paper-agent-benchmark-'), true)
-    return performance.now() - started
-  })
+    assert.equal((await reviewStore.agentPaperAssetForRevision(id)).paperAsset.paper.paperId.startsWith('paper-agent-benchmark-'), true)
+    timings.push(performance.now() - started)
+  }
   console.log('BENCHMARK 10 uncached ~128 KiB JSON papers', JSON.stringify({
     totalMs: timings.reduce((a, b) => a + b, 0), meanMs: timings.reduce((a, b) => a + b, 0) / timings.length,
     minMs: Math.min(...timings), maxMs: Math.max(...timings),

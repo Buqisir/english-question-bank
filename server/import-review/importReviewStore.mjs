@@ -11,6 +11,7 @@ import {
   openSync,
   readFileSync,
   readSync,
+  lstatSync,
   statSync,
 } from 'node:fs'
 import path from 'node:path'
@@ -32,7 +33,8 @@ import { finalizeContentSubject, finalizeInventory, finalizeProjection, ocrConfi
   validateOcrConfirmationRevision, deriveOcrConfirmationRevision, assertOcrConfirmationRevision } from './finalizeComputation.mjs'
 import { ensureReviewCompatibilityShape } from './reviewCompatibilitySchema.mjs'
 import { readReviewSubjectBackfillStatus } from './reviewSubjectBackfillStatus.mjs'
-import { checkedStoredReviewSubject } from './reviewCompatibilityWrite.mjs'
+import { checkedEvidence, checkedPreview, checkedStoredPreview, directEvidence, evidenceChanged, EVIDENCE_CHANGED } from './reviewEvidence.mjs'
+import { createReviewEvidenceService } from './reviewEvidenceService.mjs'
 import { appendReviewCompatibility, retainedReviewDifference, enforceRetainedReviewDifference, getReviewCompatibility, getReviewCompatibilitySummary, getLatestReviewCompatibilities } from './reviewCompatibilityStore.mjs'
 import { buildProductPreviewPayload } from './reviewSubject.mjs'
 import { compareReviewSubjects, REVIEW_COMPARATOR_VERSION } from './reviewCompatibility.mjs'
@@ -43,7 +45,7 @@ import { runReviewDetailWorker } from './runReviewDetailWorker.mjs'
 import { cacheableRevisionTask, revisionTaskKey, runRevisionTask } from './reviewRevisionTasks.mjs'
 import { runReviewListWorker } from './runReviewListWorker.mjs'
 import { markLightReceipt, revisionListRows } from './revisionListRows.mjs'
-import { processMemoryMb } from '../observability.mjs'
+import { logEvent, processMemoryMb } from '../observability.mjs'
 import { carriedFilesIssue, validateRemovedFiles } from './carriedFiles.mjs'
 import {
   buildImportReviewProjection,
@@ -953,6 +955,8 @@ function storedFileSha(atRest, file) {
     : sha256File(atRest.filePath)
 }
 
+const CHECKED_WRITE_ATTEMPTS = 3
+
 export function createImportReviewStore({
   dbPath,
   filesRoot,
@@ -964,6 +968,8 @@ export function createImportReviewStore({
   // B8: the list worker passes the main thread's executing target identity in.
   targetBuildIdentity = null,
   detailAfterWriteWaitMs = DETAIL_AFTER_WRITE_WAIT_MS,
+  // BUB-681: starts its thread with the first check, so scripts and the promotion process never pay for it.
+  reviewEvidence = createReviewEvidenceService({ dbPath }),
 }) {
   if (!Number.isInteger(busyTimeoutMs) || busyTimeoutMs < 0 || busyTimeoutMs > 5000) throw new Error('Invalid Review busy timeout')
   assertPaperStorageMounted([filesRoot])
@@ -1015,10 +1021,11 @@ export function createImportReviewStore({
     }
     return value
   }
-  function compatibilityFor(db, revision, target = null, summary = false) {
-    return eligibility(revision, rawCompatibilityFor(db, revision, target, summary))
+  // `checked`: how the stored subject is checked, in place or by the evidence thread before (reviewEvidence.mjs).
+  function compatibilityFor(db, revision, target = null, summary = false, checked = directEvidence) {
+    return eligibility(revision, rawCompatibilityFor(db, revision, target, summary, checked))
   }
-  function rawCompatibilityFor(db, revision, target = null, summary = false) {
+  function rawCompatibilityFor(db, revision, target, summary, checked) {
     if (!revision) return { result: 'unknown', reasonCode: 'NOT_FOUND', pending: false }
     if (revision.reviewKind === 'ocr') return {
       result: 'unknown', reasonCode: 'OCR_NOT_APPLICABLE', pending: false,
@@ -1026,19 +1033,22 @@ export function createImportReviewStore({
     const sealed = db.prepare(`SELECT sealed_publication_manifest_digest FROM import_review_product_previews
       WHERE revision_id = ?`).get(revision.id)?.sealed_publication_manifest_digest
     if (sealed != null) {
-      const baseline = checkedStoredReviewSubject(db.prepare('SELECT * FROM review_subject WHERE revision_id = ?').get(revision.id))
+      // A summary is read-only status: small cells only, as getReviewCompatibilitySummary does for the rest.
+      const baseline = summary ? { row: db.prepare('SELECT subject_digest FROM review_subject WHERE revision_id = ?').get(revision.id) }
+        : storedSubject(db, revision.id, checked)
       return { result: 'equal', reasonCode: 'SEALED_PUBLICATION', pending: false,
-        sealedPublicationManifestDigest: sealed, subjectDigest: baseline?.row.subject_digest,
+        sealedPublicationManifestDigest: sealed, subjectDigest: baseline?.row?.subject_digest,
         targetBuildId: sealed, comparatorVersion: REVIEW_COMPARATOR_VERSION }
     }
     const difference = retainedReviewDifference(db, revision.id)
     const finish = value => enforceRetainedReviewDifference(db, revision.id, difference, value, target)
     try {
       target ||= targetBuild()
-      const value = (summary ? getReviewCompatibilitySummary : getReviewCompatibility)(db, revision, target)
+      const value = (summary ? getReviewCompatibilitySummary : getReviewCompatibility)(db, revision, target, checked)
       return finish({ ...value, result: value.pending ? 'pending' : value.result,
         targetBuildId: target.targetBuildId, comparatorVersion: value.comparatorVersion || REVIEW_COMPARATOR_VERSION })
     } catch (error) {
+      if (error.code === EVIDENCE_CHANGED) throw error
       if (error.code === 'REVIEW_TARGET_IDENTITY_PENDING') {
         return finish({ result: 'pending', reasonCode: 'TARGET_IDENTITY_PENDING', pending: true })
       }
@@ -1047,8 +1057,19 @@ export function createImportReviewStore({
     }
   }
 
-  function assertReviewCompatible(db, revision, target = null) {
-    const compatibility = compatibilityFor(db, revision, target)
+  function storedSubject(db, revisionId, checked = directEvidence) {
+    return checked.subject(db.prepare(`SELECT ${checked.subjectCells} FROM review_subject WHERE revision_id = ?`).get(revisionId))
+  }
+
+  // Registering or granting a publication refuses a sealed revision whose stored subject is damaged. An approval does
+  // not depend on current code, so an unsealed one is only checked when it is published.
+  function assertSealedSubject(db, revision, checked) {
+    if (db.prepare(`SELECT 1 FROM import_review_product_previews
+      WHERE revision_id = ? AND sealed_publication_manifest_digest IS NOT NULL`).get(revision.id)) storedSubject(db, revision.id, checked)
+  }
+
+  function assertReviewCompatible(db, revision, target = null, checked = directEvidence) {
+    const compatibility = compatibilityFor(db, revision, target, false, checked)
     if (compatibility.fallback) console.info(JSON.stringify({ event: 'review-compatibility-fallback',
       revisionId: revision.id, reasonCode: compatibility.fallbackReason, allowed: compatibility.eligible }))
     if (!compatibility.eligible) {
@@ -1065,21 +1086,99 @@ export function createImportReviewStore({
     return withDb(false, db => compatibilityFor(db, revision, null, true))
   }
 
-  function withDb(write, callback) {
+  function openDb(write) {
     if (write) assertPaperStorageMounted([filesRoot])
     initializeWhenAvailable()
     const db = new DatabaseSync(dbPath, { readOnly: !write })
     db.exec('PRAGMA foreign_keys = ON')
     db.exec(`PRAGMA busy_timeout=${busyTimeoutMs}`)
+    return db
+  }
+  function runWithDb(db, callback) {
     try {
       return callback(db)
     } catch (error) {
       if (error.errcode === 5 || error.code === 'SQLITE_BUSY'
         || /database is locked|database is busy/.test(error.message)) throw promotionOperationError('BUSY')
       throw error
-    } finally {
-      db.close()
     }
+  }
+  function withDb(write, callback) {
+    const db = openDb(write)
+    try { return runWithDb(db, callback) } finally { db.close() }
+  }
+
+  // BUB-681: the API server checks a revision's stored evidence and files off the main thread. Two shapes:
+  // - a read awaits the check, then compares the small cells it reads itself (withCheckedEvidence);
+  // - a write (approval, shipping guard, grant, re-registration) runs the same synchronous transaction as ever, with
+  //   `gates` that answer from the check done just before (checkedWrite). The promotion process uses directGates.
+  async function withCheckedEvidence(revision, options, use) {
+    for (let attempt = 1; ; attempt++) {
+      const evidence = await reviewEvidence.check(revision, options)
+      try { return withDb(false, db => use(db, evidence)) } catch (error) {
+        if (error.code !== EVIDENCE_CHANGED) throw error
+        if (attempt === 2) throw storeError('BASELINE_UNTRUSTED', 'Stored review evidence does not match its checked cells')
+      }
+    }
+  }
+  const compatibleOffThread = revision => withCheckedEvidence(revision, { subject: true },
+    (db, evidence) => assertReviewCompatible(db, revision, null, checkedEvidence(evidence)))
+
+  const directGates = Object.freeze({
+    write: callback => withDb(true, callback),
+    entered() {},
+    files: (db, revision) => assertStoredRevisionFiles(revision, db),
+    evidence: () => directEvidence,
+    approvalPreview: directEvidence.approvalPreview,
+  })
+
+  /**
+   * `run(gates)` is one synchronous write transaction. Before it: the revision's file digests (`files`), then the
+   * evidence `plan(db)` names, both off the main thread. Inside it the checks still hold because
+   * - PRAGMA data_version of this one connection, read before the evidence check and again under the write lock, is the
+   *   same: nobody committed anything in between, so the checked bytes are the bytes the transaction sees;
+   * - each file still has the inode, size, mtime and ctime it had before it was hashed, and the same row.
+   * Otherwise the whole check starts over, three times at most. Then the evidence (not the files) is checked in place.
+   */
+  async function checkedWrite(name, { files = null, plan = () => null }, run) {
+    const started = performance.now()
+    // Finalized files cannot be uploaded, and nobody else finalizes while this lease is held.
+    const release = files ? await acquireRevisionUpload(revisionDirectory(files.id, { mustExist: false })) : null
+    try {
+      let proof = null
+      let changed = null
+      for (let attempt = 1; attempt <= CHECKED_WRITE_ATTEMPTS; attempt++) {
+        if (files && (!proof || changed === 'files')) proof = await fileProof(files)
+        const db = openDb(true)
+        try {
+          const version = () => db.prepare('PRAGMA data_version').get().data_version
+          const before = version()
+          const wanted = runWithDb(db, plan)
+          const checked = checkedEvidence(wanted ? await reviewEvidence.check(wanted.revision, wanted.options) : null)
+          return run({
+            write: callback => runWithDb(db, callback),
+            entered() { if (version() !== before) throw evidenceChanged('database') },
+            files: (current, revision) => assertProvenFiles(proof, revision, current),
+            evidence: () => checked,
+            approvalPreview: checked.approvalPreview,
+          })
+        } catch (error) {
+          if (error.code !== EVIDENCE_CHANGED) throw error
+          changed = error.what
+        } finally { db.close() }
+      }
+      if (changed === 'files') throw evidenceChanged('files')
+      const syncStarted = performance.now()
+      try {
+        return run({ ...directGates, files: (db, revision) => assertProvenFiles(proof, revision, db) })
+      } finally {
+        logEvent('review-evidence-sync', { write: name, attempts: CHECKED_WRITE_ATTEMPTS,
+          checkMs: Math.round(syncStarted - started), syncMs: Math.round(performance.now() - syncStarted) })
+      }
+    } catch (error) {
+      if (error.code === EVIDENCE_CHANGED) throw storeError('IMPORT_REVIEW_FILES_CHANGING', 'Stored files changed while they were checked; try again', 503)
+      throw error
+    } finally { release?.() }
   }
 
   function revisionDirectory(revisionId, { mustExist = true } = {}) {
@@ -1163,7 +1262,8 @@ export function createImportReviewStore({
     const identity = { actor }
     const timer = reviewUploadMetrics('register', identity, ['registration', 'reuse'], metrics)
     try {
-      const result = createRevisionMeasured(rawManifest)
+      const result = await checkedWrite('register', { plan: db => reusePlan(db, rawManifest) },
+        gates => createRevisionMeasured(rawManifest, gates))
       identity.revisionId = result.revision.id
       timer.phase('reuse')
       await reuseRevisionFiles(result.revision.id, blobStore, actor)
@@ -1195,7 +1295,16 @@ export function createImportReviewStore({
     }
   }
 
-  function createRevisionMeasured(rawManifest) {
+  // Registering again a bundle that is already the paper's latest finalized Candidate reuses it if it is compatible.
+  function reusePlan(db, rawManifest) {
+    const row = db.prepare(`SELECT r.* FROM import_review_papers p JOIN import_review_revisions r ON r.id = p.latest_revision_id
+      WHERE p.paper_id = ? AND r.bundle_digest = ? AND r.finalized_at IS NOT NULL AND r.void_receipt_json IS NULL`)
+      .get(String(rawManifest?.paperId ?? ''), String(rawManifest?.bundleDigest ?? ''))
+    const revision = row && revisionRow(row)
+    return revision?.reviewKind === 'candidate' ? { revision, options: { subject: true } } : null
+  }
+
+  function createRevisionMeasured(rawManifest, gates = directGates) {
     const manifest = validateAnyReviewBundleManifest(rawManifest)
     const kind = reviewKind(manifest)
     const identities = kind === 'ocr'
@@ -1210,11 +1319,12 @@ export function createImportReviewStore({
           visibleStructureDigest: manifest.visibleStructureDigest,
         }
     const ocrRendererId = kind === 'ocr' ? currentRendererBuildId() : null
-    const result = withDb(true, (db) => {
+    const result = gates.write((db) => {
       const timestamp = nowIso()
       const id = `rev-${randomUUID()}`
       db.exec('BEGIN IMMEDIATE')
       try {
+        gates.entered()
         assertPaperNotShipping(db, manifest.paperId)
         const prunedTable = db.prepare(`SELECT 1 FROM sqlite_master
           WHERE type = 'table' AND name = 'import_review_pruned_revisions'`).get()
@@ -1230,7 +1340,7 @@ export function createImportReviewStore({
         const existing = candidates.find(row => row.state === 'uploading'
           || (kind === 'ocr' ? row.renderer_build_id === ocrRendererId
             : row.id === latestId && row.state !== 'superseded'
-              && compatibilityFor(db, revisionRow(row)).result === 'equal'))
+              && compatibilityFor(db, revisionRow(row), null, false, gates.evidence()).result === 'equal'))
         if (manifest.expectedBaseRevisionId) {
           const current = db.prepare(`
             SELECT latest_revision_id FROM import_review_papers WHERE paper_id = ?
@@ -1443,8 +1553,34 @@ export function createImportReviewStore({
     }
     return files
   }
-  async function assertStoredRevisionFilesAsync(revision) {
-    const files = storedRevisionFiles(revision)
+  // Any write to a file, even one that puts its old mtime back, changes its ctime.
+  function fileStamp({ filePath, compressed }) {
+    const { dev, ino, size, mtimeNs, ctimeNs } = lstatSync(filePath, { bigint: true })
+    return [filePath, compressed, dev, ino, size, mtimeNs, ctimeNs].join('\0')
+  }
+  // The digests of a revision's files, taken off the main thread, for a transaction that follows (checkedWrite).
+  // A failure is kept: the transaction reports it where it always checked the files, after its own state checks.
+  async function fileProof(revision) {
+    const proof = { revisionId: revision.id, rows: null, stamps: [], error: null }
+    try {
+      const files = storedRevisionFiles(revision)
+      proof.rows = JSON.stringify(files)
+      proof.stamps = files.map(file => fileStamp(storedRevisionFileAtRest(revision, file)))
+      await assertStoredRevisionFilesAsync(revision, files)
+    } catch (error) { proof.error = error }
+    return proof
+  }
+  function assertProvenFiles(proof, revision, db) {
+    if (proof?.revisionId !== revision.id) throw evidenceChanged('files')
+    if (proof.error) throw proof.error
+    const files = storedRevisionFiles(revision, db)
+    if (JSON.stringify(files) !== proof.rows
+      || files.some((file, index) => fileStamp(storedRevisionFileAtRest(revision, file)) !== proof.stamps[index])) {
+      throw evidenceChanged('files')
+    }
+    return files
+  }
+  async function assertStoredRevisionFilesAsync(revision, files = storedRevisionFiles(revision)) {
     for (const file of files) {
       const atRest = storedRevisionFileAtRest(revision, file)
       if (await storedReviewFileDigest(atRest, file) !== file.sha256) {
@@ -1563,6 +1699,14 @@ export function createImportReviewStore({
     }
     try {
       const status = uploadStatus(revisionId)
+      if (!status.revision.voidedUpload && status.revision.state !== 'uploading' && status.revision.reviewKind === 'candidate') {
+        // A replay: the checks of prepareProductPreview, off the main thread.
+        timer.phase('transactionAndPreview')
+        await productPreviewForRevisionAsync(revisionId, { view: 'none' })
+        recordMemory()
+        timer.finish()
+        return status.revision
+      }
       let prepared = null
       if (status.revision.state === 'uploading' && status.missingFiles.length === 0
         && projectRevision === buildImportReviewProjection) {
@@ -2118,7 +2262,7 @@ export function createImportReviewStore({
     if (!revision?.finalizedAt) {
       throw storeError('IMPORT_REVIEW_NOT_FOUND', 'Finalized revision not found', 404)
     }
-    if (revision.reviewKind === 'candidate') withDb(false, db => assertReviewCompatible(db, revision))
+    if (revision.reviewKind === 'candidate') await compatibleOffThread(revision)
     await assertStoredRevisionFilesAsync(revision)
     return { revision, directory: revisionDirectory(revisionId), assertIdentity: identity => assertProjectionIdentity(identity, revision) }
   }
@@ -2134,7 +2278,7 @@ export function createImportReviewStore({
     if (!revision?.finalizedAt) {
       throw storeError('IMPORT_REVIEW_NOT_FOUND', 'Finalized revision not found', 404)
     }
-    if (revision.reviewKind === 'candidate') withDb(false, db => assertReviewCompatible(db, revision))
+    if (revision.reviewKind === 'candidate') await compatibleOffThread(revision)
     await assertStoredRevisionFilesAsync(revision)
     const directory = revisionDirectory(revisionId)
     const inProcess = projection => {
@@ -2216,18 +2360,16 @@ export function createImportReviewStore({
   }
 
   // Agent reads the digest-bound preview and only the requested bundle JSON.
-  function agentRevisionIdsForGroup(groupId) {
-    return withDb(false, db => db.prepare(`SELECT v.revision_id
-      FROM import_review_product_previews v JOIN import_review_revisions r ON r.id = v.revision_id
-      WHERE r.state = 'awaiting_review' AND EXISTS (
-        SELECT 1 FROM json_each(v.payload_json, '$.paperAsset.content.blocks') b
-        WHERE json_extract(b.value, '$.type') = 'group'
-          AND json_extract(b.value, '$.groupId') = ?
-      )`).all(groupId).map(row => row.revision_id))
+  const agentRevisionIdsForGroup = groupId => reviewEvidence.revisionIdsForGroup(groupId)
+
+  async function agentPreview(revisionId, options) {
+    const revision = finalizedCandidate(revisionId)
+    const { view } = await withCheckedEvidence(revision, options, (db, evidence) => checkedPreview(db, revision, evidence))
+    return { revision, view }
   }
 
-  function agentPaperAssetForRevision(revisionId) {
-    const { revision, preview } = storedProductPreviewForRevision(revisionId)
+  async function agentPaperAssetForRevision(revisionId) {
+    const { revision, view } = await agentPreview(revisionId, { view: 'agentAsset' })
     const configFile = revision.manifest.files.find(file => file.role === 'config')
     const config = configFile
       ? JSON.parse(readFileSync(verifiedFileForRead(revisionId, configFile.path).filePath, 'utf8')) : null
@@ -2237,40 +2379,30 @@ export function createImportReviewStore({
       return entry ? JSON.parse(readFileSync(verifiedFileForRead(revisionId, entry.path).filePath, 'utf8')) : null
     }
     return {
-      paperAsset: preview.paperAsset,
+      paperAsset: view.paperAsset,
       meta: config?.provenance,
-      media: preview.consumption?.mediaArtifacts?.map(item => {
-        const { mimeType, sha256, pixelWidth, pixelHeight } = item.displayVariant ?? item
-        return { mediaId: item.mediaId, mimeType, sha256, pixelWidth, pixelHeight }
-      }),
+      media: view.media,
       readMaterialization: () => readJsonRole('materialization'),
       readAnswerOcr: () => readJsonRole('ocr_source_evidence', 'nck1-ocr-source-evidence-v1.json'),
     }
   }
 
-  function agentMediaForRevision(revisionId, mediaId) {
-    const { preview } = storedProductPreviewForRevision(revisionId)
-    const item = preview.consumption?.mediaArtifacts?.find(item => item.mediaId === mediaId)
-    const encoded = (item?.displayVariant ?? item)?.encodedBytes
-    return typeof encoded === 'string' ? Buffer.from(encoded, 'base64') : null
+  async function agentMediaForRevision(revisionId, mediaId) {
+    const { view: { encoded } } = await agentPreview(revisionId, { view: 'agentMedia', mediaId })
+    return encoded === null ? null : Buffer.from(encoded, 'base64')
   }
 
-  function storedProductPreviewForRevision(revisionId) {
+  function finalizedCandidate(revisionId) {
     const revision = getRevision(revisionId)
     if (!revision?.finalizedAt || revision.reviewKind !== 'candidate') {
       throw storeError('IMPORT_REVIEW_CANDIDATE_REQUIRED', 'A finalized Candidate is required')
     }
-    const row = withDb(false, db => db.prepare(
-      'SELECT * FROM import_review_product_previews WHERE revision_id = ?',
-    ).get(revisionId))
-    if (!row) throw Object.assign(storeError('IMPORT_REVIEW_PREVIEW_NOT_PREPARED', 'Original preview evidence is missing'),
-      { reasonCode: 'MISSING_BASELINE' })
-    const preview = JSON.parse(row.payload_json)
-    if (row.bundle_digest !== revision.bundleDigest || row.renderer_build_id !== revision.rendererBuildId
-      || digestJson(preview) !== row.payload_digest) {
-      throw storeError('IMPORT_REVIEW_PREVIEW_IDENTITY_INVALID', 'Stored preview identity differs from the finalized revision')
-    }
-    return { revision, preview }
+    return revision
+  }
+
+  function storedProductPreviewForRevision(revisionId) {
+    const revision = finalizedCandidate(revisionId)
+    return { revision, preview: withDb(false, db => checkedStoredPreview(db, revision)).preview }
   }
 
   function productPreviewForRevision(revisionId) {
@@ -2281,17 +2413,20 @@ export function createImportReviewStore({
 
   // The request-path twin: the same checks, hashing the revision's files (65 MB
   // median, 160 MB at most in production) without holding the event loop.
-  async function productPreviewForRevisionAsync(revisionId) {
-    const { revision, preview } = storedProductPreviewForRevision(revisionId)
+  async function productPreviewForRevisionAsync(revisionId, { view = 'full' } = {}) {
+    const revision = finalizedCandidate(revisionId)
+    // The preview first and on its own, as ever: a missing one is reported before the files are read.
+    const stored = await withCheckedEvidence(revision, { view }, (db, evidence) => checkedPreview(db, revision, evidence))
+    const preview = view === 'full' ? JSON.parse(stored.view.json) : null
     await assertStoredRevisionFilesAsync(revision)
-    return { revision, preview, compatibility: withDb(false, db => compatibilityFor(db, revision)) }
+    const compatibility = await withCheckedEvidence(revision, { subject: true },
+      (db, evidence) => compatibilityFor(db, revision, null, false, checkedEvidence(evidence)))
+    return { revision, preview, compatibility }
   }
 
   function originalReviewEvidenceForRevision(revisionId) {
     const { revision, preview } = productPreviewForRevision(revisionId)
-    const baseline = withDb(false, db => checkedStoredReviewSubject(db.prepare(
-      'SELECT * FROM review_subject WHERE revision_id = ?',
-    ).get(revisionId)))
+    const baseline = withDb(false, db => storedSubject(db, revisionId))
     if (!baseline || baseline.subject.bundleDigest !== revision.bundleDigest
       || baseline.subject.sourceRendererBuildId !== revision.rendererBuildId
       || baseline.row.consumer_digest !== digestJson(preview)) {
@@ -2559,7 +2694,7 @@ export function createImportReviewStore({
     })
   }
 
-  function confirmMediaDerivation(paperId, revisionId, input, actor) {
+  async function confirmMediaDerivation(paperId, revisionId, input, actor) {
     const bundleDigest = requiredString(input?.bundleDigest, 'bundleDigest', 160)
     const mediaId = requiredString(input?.mediaId, 'mediaId', 200)
     const sourceSha256 = requiredString(input?.sourceSha256, 'sourceSha256', 80)
@@ -2582,27 +2717,20 @@ export function createImportReviewStore({
         400,
       )
     }
-    const revision = getRevision(revisionId)
-    if (
-      !revision
-      || revision.paperId !== paperId
-      || revision.bundleDigest !== bundleDigest
-      || !['awaiting_review', 'changes_requested'].includes(revision.state)
-    ) {
-      throw storeError(
-        'IMPORT_REVIEW_MEDIA_REVISION_STALE',
-        'Media confirmation must bind the latest reviewable revision',
-      )
+    const assertReviewable = db => {
+      const row = db.prepare(`SELECT r.paper_id, r.bundle_digest, r.state, p.latest_revision_id
+        FROM import_review_revisions r JOIN import_review_papers p ON p.paper_id = r.paper_id WHERE r.id = ?`).get(revisionId)
+      if (row?.paper_id !== paperId || row.bundle_digest !== bundleDigest || row.latest_revision_id !== revisionId
+        || !['awaiting_review', 'changes_requested'].includes(row.state)) {
+        throw storeError(
+          'IMPORT_REVIEW_MEDIA_REVISION_STALE',
+          'Media confirmation must bind the latest reviewable revision',
+        )
+      }
     }
-    const latest = paperDetail(paperId)
-    if (latest.latestRevisionId !== revisionId) {
-      throw storeError(
-        'IMPORT_REVIEW_MEDIA_REVISION_STALE',
-        'Media confirmation must bind the latest reviewable revision',
-      )
-    }
-    // Digests only, which the cached detail view has too.
-    const projection = projectionOrCachedView(revisionId)
+    withDb(false, assertReviewable)
+    // Digests only, which the detail view has.
+    const { projection } = await detailViewForRevision(revisionId)
     const derivation = projection.mediaDerivations?.find((candidate) =>
       candidate.mediaId === mediaId)
     if (
@@ -2638,38 +2766,47 @@ export function createImportReviewStore({
       confirmedAt,
     }
     return withDb(true, (db) => {
-      const existing = db.prepare(`
-        SELECT receipt_json
-        FROM import_review_media_confirmations
-        WHERE revision_id = ? AND media_id = ? AND source_sha256 = ?
-          AND candidate_sha256 = ? AND presentation_digest = ?
-      `).get(
-        revisionId,
-        mediaId,
-        sourceSha256,
-        candidateSha256,
-        presentationDigest,
-      )
-      if (existing) return parseJson(existing.receipt_json)
-      db.prepare(`
-        INSERT INTO import_review_media_confirmations (
-          id, paper_id, revision_id, media_id, source_sha256,
-          candidate_sha256, presentation_digest, receipt_json,
-          confirmed_by, confirmed_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-      `).run(
-        confirmationId,
-        paperId,
-        revisionId,
-        mediaId,
-        sourceSha256,
-        candidateSha256,
-        presentationDigest,
-        JSON.stringify(receipt),
-        confirmedBy,
-        confirmedAt,
-      )
-      return receipt
+      db.exec('BEGIN IMMEDIATE')
+      try {
+        // The digests above were awaited: the revision may have been approved or replaced meanwhile.
+        assertReviewable(db)
+        const existing = db.prepare(`
+          SELECT receipt_json
+          FROM import_review_media_confirmations
+          WHERE revision_id = ? AND media_id = ? AND source_sha256 = ?
+            AND candidate_sha256 = ? AND presentation_digest = ?
+        `).get(
+          revisionId,
+          mediaId,
+          sourceSha256,
+          candidateSha256,
+          presentationDigest,
+        )
+        if (existing) {
+          db.exec('COMMIT')
+          return parseJson(existing.receipt_json)
+        }
+        db.prepare(`
+          INSERT INTO import_review_media_confirmations (
+            id, paper_id, revision_id, media_id, source_sha256,
+            candidate_sha256, presentation_digest, receipt_json,
+            confirmed_by, confirmed_at
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        `).run(
+          confirmationId,
+          paperId,
+          revisionId,
+          mediaId,
+          sourceSha256,
+          candidateSha256,
+          presentationDigest,
+          JSON.stringify(receipt),
+          confirmedBy,
+          confirmedAt,
+        )
+        db.exec('COMMIT')
+        return receipt
+      } catch (error) { db.exec('ROLLBACK'); throw error }
     })
   }
 
@@ -2802,10 +2939,25 @@ export function createImportReviewStore({
   }
 
   function approveRevision(paperId, revisionId, input, actor, publicationRequestId = null) {
+    return approveWith(directGates, paperId, revisionId, input, actor, publicationRequestId)
+  }
+
+  // The API server's approval: file digests and stored evidence are checked before the write lock is taken.
+  async function approveRevisionAsync(paperId, revisionId, input, actor, publicationRequestId = null) {
+    const revision = getRevision(revisionId)
+    if (!revision?.finalizedAt || revision.reviewKind !== 'candidate') {
+      return approveRevision(paperId, revisionId, input, actor, publicationRequestId) // refused before any check
+    }
+    return checkedWrite('approve', { files: revision, plan: () => ({ revision, options: { subject: true, view: 'approval' } }) },
+      gates => approveWith(gates, paperId, revisionId, input, actor, publicationRequestId))
+  }
+
+  function approveWith(gates, paperId, revisionId, input, actor, publicationRequestId) {
     const approvedAt = nowIso()
-    return withDb(true, (db) => {
+    return gates.write((db) => {
       db.exec('BEGIN IMMEDIATE')
       try {
+        gates.entered()
         const request = publicationRequestId ? db.prepare(
           'SELECT * FROM import_review_publication_requests WHERE id = ?',
         ).get(publicationRequestId) : null
@@ -2843,7 +2995,7 @@ export function createImportReviewStore({
           if (revision.approval?.approvalId !== request.approval_id) {
             throw storeError('IMPORT_REVIEW_PUBLICATION_REQUEST_STALE', 'Publication request approval changed')
           }
-          assertCurrentApprovedRevision(db, paperId, revision.approval, { reconciliation: true })
+          assertCurrentApprovedRevision(db, paperId, revision.approval, { reconciliation: true, gates })
           db.exec('COMMIT')
           return revision.approval
         }
@@ -2871,19 +3023,18 @@ export function createImportReviewStore({
         if (unresolvedCount > 0) {
           throw storeError('IMPORT_REVIEW_ISSUES_UNRESOLVED', 'Unresolved issues block approval')
         }
-        assertStoredRevisionFiles(revision, db)
+        gates.files(db, revision)
         // Approval binds the immutable preview the Owner actually reviewed.
         // Current-code equivalence is checked only when publishing.
-        const { preview: consumer } = productPreviewForRevision(revision.id)
-        const baseline = checkedStoredReviewSubject(db.prepare(
-          'SELECT * FROM review_subject WHERE revision_id = ?').get(revision.id))
+        const consumer = gates.approvalPreview(db, revision)
+        const baseline = storedSubject(db, revision.id, gates.evidence())
         if (baseline && (baseline.subject.bundleDigest !== revision.bundleDigest
           || baseline.subject.sourceRendererBuildId !== revision.rendererBuildId
-          || baseline.row.consumer_digest !== digestJson(consumer))) {
+          || baseline.row.consumer_digest !== consumer.payloadDigest)) {
           throw storeError('BASELINE_UNTRUSTED', 'Original subject and stored preview disagree')
         }
-        const audio = consumer?.consumption.listeningAudio
-        const externalAudio = consumer.paperAsset.sources.provenance?.kind === 'external_analyzed_package' && Boolean(audio)
+        const audio = consumer.listeningAudio
+        const externalAudio = consumer.provenanceKind === 'external_analyzed_package' && Boolean(audio)
         let externalListeningReview = null
         if (externalAudio) {
           if (input?.externalListeningReview !== undefined) {
@@ -3190,7 +3341,7 @@ export function createImportReviewStore({
     }
   }
 
-  function assertCurrentApprovedRevision(db, paperId, expected, { reconciliation = false, target = null } = {}) {
+  function assertCurrentApprovedRevision(db, paperId, expected, { reconciliation = false, target = null, gates = directGates } = {}) {
     const paper = db.prepare(`
       SELECT latest_revision_id FROM import_review_papers WHERE paper_id = ?
     `).get(paperId)
@@ -3211,7 +3362,7 @@ export function createImportReviewStore({
         'Only the current approved Candidate can be promoted',
       )
     }
-    const compatibility = reconciliation ? null : assertReviewCompatible(db, revision, target)
+    const compatibility = reconciliation ? null : assertReviewCompatible(db, revision, target, gates.evidence())
     for (const key of [
       'approvalId',
       'revisionId',
@@ -3238,7 +3389,7 @@ export function createImportReviewStore({
     if (unresolvedCount > 0) {
       throw storeError('IMPORT_REVIEW_ISSUES_UNRESOLVED', 'Unresolved issues block promotion')
     }
-    assertStoredRevisionFiles(revision, db)
+    gates.files(db, revision)
     return { revision, approval, compatibility }
   }
 
@@ -3553,6 +3704,19 @@ export function createImportReviewStore({
   }
 
   function registerPublicationRequest(paperId, input, actor) {
+    return registerRequestWith(directGates, paperId, input, actor)
+  }
+
+  async function registerPublicationRequestAsync(paperId, input, actor) {
+    const revision = getRevision(String(input?.revisionId ?? ''))
+    if (!revision?.finalizedAt || revision.reviewKind !== 'candidate') {
+      return registerPublicationRequest(paperId, input, actor) // refused before any check
+    }
+    return checkedWrite('publication-request', { plan: () => ({ revision, options: { subject: true } }) },
+      gates => registerRequestWith(gates, paperId, input, actor))
+  }
+
+  function registerRequestWith(gates, paperId, input, actor) {
     const requestId = requiredString(input?.requestId, 'requestId', 100)
     if (!/^publication-request-[0-9a-f-]{36}$/i.test(requestId)) throw storeError('IMPORT_REVIEW_PUBLICATION_REQUEST_ID_INVALID', 'Request ID is invalid', 400)
     const secretHash = requiredString(input?.secretHash, 'secretHash', 80)
@@ -3564,14 +3728,17 @@ export function createImportReviewStore({
     if (!Number.isInteger(ttlSeconds) || ttlSeconds < 60 || ttlSeconds > 3600) {
       throw storeError('IMPORT_REVIEW_PUBLICATION_TTL_INVALID', 'ttlSeconds must be an integer from 60 through 3600', 400)
     }
-    return withDb(true, (db) => {
+    return gates.write((db) => {
       db.exec('BEGIN IMMEDIATE')
       try {
+        gates.entered()
         const existing = db.prepare('SELECT * FROM import_review_publication_requests WHERE id = ?').get(requestId)
         if (existing) {
           const same = existing.paper_id === paperId && existing.revision_id === revisionId
             && existing.secret_hash === secretHash && existing.requested_by === requestedBy
           if (!same) throw storeError('IMPORT_REVIEW_PUBLICATION_REQUEST_CONFLICT', 'Request ID is already bound to another capability or target', 409)
+          const bound = revisionRow(db.prepare('SELECT * FROM import_review_revisions WHERE id = ?').get(existing.revision_id))
+          if (bound) assertSealedSubject(db, bound, gates.evidence())
           const result = publicationRequestRow(db, existing)
           db.exec('COMMIT')
           return result
@@ -3586,6 +3753,7 @@ export function createImportReviewStore({
         if (Number(db.prepare("SELECT COUNT(*) count FROM import_review_issues WHERE paper_id = ? AND state IN ('open','fixed_pending_review')").get(paperId).count)) {
           throw storeError('IMPORT_REVIEW_ISSUES_UNRESOLVED', 'Unresolved issues block publication delegation')
         }
+        assertSealedSubject(db, revision, gates.evidence())
         const approval = revision.state === 'approved' ? revision.approval : null
         const createdAt = nowIso()
         const expiresAt = new Date(Date.parse(createdAt) + ttlSeconds * 1000).toISOString()
@@ -3620,15 +3788,28 @@ export function createImportReviewStore({
   }
 
   function grantPublicationRequest(requestId, actor) {
-    return withDb(true, (db) => {
+    return grantWith(directGates, requestId, actor)
+  }
+
+  async function grantPublicationRequestAsync(requestId, actor) {
+    const revisionId = withDb(false, db => db.prepare(
+      'SELECT revision_id FROM import_review_publication_requests WHERE id = ?').get(requestId))?.revision_id
+    const revision = revisionId ? getRevision(revisionId) : null
+    if (!revision?.finalizedAt) return grantPublicationRequest(requestId, actor) // refused before any check
+    return checkedWrite('grant', { files: revision, plan: () => ({ revision, options: { subject: true } }) }, gates => grantWith(gates, requestId, actor))
+  }
+
+  function grantWith(gates, requestId, actor) {
+    return gates.write((db) => {
       db.exec('BEGIN IMMEDIATE')
       try {
+        gates.entered()
         const row = db.prepare('SELECT * FROM import_review_publication_requests WHERE id = ?').get(requestId)
         if (!row) throw storeError('IMPORT_REVIEW_PUBLICATION_REQUEST_NOT_FOUND', 'Publication request not found', 404)
         if (row.state !== 'pending') throw storeError('IMPORT_REVIEW_PUBLICATION_REQUEST_NOT_PENDING', 'Publication request is not pending')
         if (Date.parse(row.expires_at) <= Date.now()) throw storeError('IMPORT_REVIEW_PUBLICATION_REQUEST_EXPIRED', 'Publication request expired', 410)
         const revision = revisionRow(db.prepare('SELECT * FROM import_review_revisions WHERE id = ?').get(row.revision_id))
-        assertCurrentApprovedRevision(db, row.paper_id, revision.approval, { reconciliation: true })
+        assertCurrentApprovedRevision(db, row.paper_id, revision.approval, { reconciliation: true, gates })
         if (revision.rendererBuildId !== row.renderer_build_id || revision.bundleDigest !== row.bundle_digest
           || revision.sourceDigest !== row.source_digest || revision.candidateDigest !== row.candidate_digest
           || revision.visibleStructureDigest !== row.visible_structure_digest
@@ -3636,6 +3817,7 @@ export function createImportReviewStore({
           || !row.approval_id || revision.approval?.approvalId !== row.approval_id) {
           throw storeError('IMPORT_REVIEW_PUBLICATION_REQUEST_STALE', 'Publication request no longer matches the exact approval')
         }
+        assertSealedSubject(db, revision, gates.evidence())
         const timestamp = nowIso()
         db.prepare(`UPDATE import_review_publication_requests SET state = 'granted',
           approval_id = ?, granted_by = ?, granted_at = ?, updated_at = ? WHERE id = ? AND state = 'pending'`)
@@ -3795,9 +3977,7 @@ export function createImportReviewStore({
           error.reasonCode = 'TARGET_CHANGED'
           throw error
         }
-        const baseline = checkedStoredReviewSubject(db.prepare(
-          'SELECT * FROM review_subject WHERE revision_id = ?',
-        ).get(revision.id))
+        const baseline = storedSubject(db, revision.id)
         if (!baseline || baseline.row.subject_digest !== compatibility.subjectDigest) {
           throw Object.assign(storeError('IMPORT_REVIEW_PUBLICATION_CONTENT_REJECTED', 'Publication subject is missing or untrusted'),
             { reasonCode: 'BASELINE_UNTRUSTED' })
@@ -4080,6 +4260,19 @@ export function createImportReviewStore({
   }
 
   function acquireShippingGuard(paperId, input, actor) {
+    return acquireShippingGuardWith(directGates, paperId, input, actor)
+  }
+
+  async function acquireShippingGuardAsync(paperId, input, actor) {
+    const revision = getRevision(String(input?.revisionId ?? ''))
+    if (!revision?.approval || revision.reviewKind !== 'candidate') {
+      return acquireShippingGuard(paperId, input, actor) // refused before any check
+    }
+    return checkedWrite('shipping-guard', { files: revision, plan: () => ({ revision, options: { subject: true } }) },
+      gates => acquireShippingGuardWith(gates, paperId, input, actor))
+  }
+
+  function acquireShippingGuardWith(gates, paperId, input, actor) {
     const publicPaper = input?.importProfile === 'public-paper-v1'
     const expected = {
       approvalId: requiredString(input?.approvalId, 'approvalId', 100),
@@ -4105,9 +4298,10 @@ export function createImportReviewStore({
       bundleDigest: requiredString(input?.bundleDigest, 'bundleDigest', 160),
     }
     const acquiredAt = nowIso()
-    return withDb(true, (db) => {
+    return gates.write((db) => {
       db.exec('BEGIN IMMEDIATE')
       try {
+        gates.entered()
         assertPaperNotShipping(db, paperId)
         const paper = db.prepare(`
           SELECT latest_revision_id FROM import_review_papers WHERE paper_id = ?
@@ -4129,7 +4323,7 @@ export function createImportReviewStore({
             'Only the current approved revision can be frozen for shipping',
           )
         }
-        assertReviewCompatible(db, revision)
+        assertReviewCompatible(db, revision, null, gates.evidence())
         for (const key of [
           'approvalId',
           'revisionId',
@@ -4156,7 +4350,7 @@ export function createImportReviewStore({
         if (unresolvedCount > 0) {
           throw storeError('IMPORT_REVIEW_ISSUES_UNRESOLVED', 'Unresolved issues block shipping')
         }
-        assertStoredRevisionFiles(revision, db)
+        gates.files(db, revision)
         const guard = {
           id: `ship-guard-${randomUUID()}`,
           paperId,
@@ -4297,9 +4491,11 @@ export function createImportReviewStore({
     finalizeUploadedRevision,
     beginFileUpload,
     acquireShippingGuard,
+    acquireShippingGuardAsync,
     addIssueMessage,
     addIssueMessageAsync,
     approveRevision,
+    approveRevisionAsync,
     ready: targetBuild.ready,
     compatibilityForRevision,
     agentPaperStatus,
@@ -4353,7 +4549,9 @@ export function createImportReviewStore({
     productReviewSummary,
     publicationRequest,
     grantPublicationRequest,
+    grantPublicationRequestAsync,
     registerPublicationRequest,
+    registerPublicationRequestAsync,
     revokePublicationRequest,
     recordPromotionTarget,
     withPromotionContentGuard,

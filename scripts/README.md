@@ -32,6 +32,7 @@
 | `verify-import-review-finalize-worker.mjs` | 收尾进程阻塞主线程或错误接纳，把整卷字节带回主进程（BUB-662），超时、超内存后有残留进程，或收尾后第一次看卷又在主线程重建 |
 | `verify-import-review-detail-memory.mjs` | 卷详情及审核预览接口（教学页、分页、打印、源参考、源图）在主线程同步重建整份投影（卡事件循环）、投影缓存无上限常驻（2026-12-07 OOM 事故），或响应与旧路径不一致 |
 | `verify-import-review-list-worker.mjs` | The owner Review list is built in a worker (B8): equal to the in-process list with/without metadata and with a pending target identity, the main event loop stays responsive, identical lists share a run, excess ones get a retryable 503, an overrun worker is replaced, and a changed stored review subject is re-validated in full | yes |
+| `verify-review-evidence.mjs` | BUB-681（约 50 秒）：审卷基线、产品预览（各可到 5 MB）和修订文件的校验又回到接口主线程；挪到线程后的批准、发货锁、授权、重传、看审卷版、重复定稿，结论或错误码和原地校验不一致（好的、改坏一个字节、改摘要列、缺行、文件被改各比一次）；校验期间别的连接提交、文件被换成同大小同修改时间、线程被杀时放行了不该放行的。`--measure` 报最大一份卷各操作的卡顿和占写锁毫秒数 |
 | `verify-import-review-bundle-reuse.mjs` | 重复 bundle 创建错误 revision |
 | `verify-import-review-file-hash.mjs` | 上传文件哈希验证漂移 |
 | `verify-import-ops-prune.mjs` | 清理（BUB-378）误删最新/进行中/发布在用的修订或 blob、硬链接共享文件，长查询占库锁挡住服务写入或整表进内存，已清理修订返回 500 而非 410 |
@@ -47,7 +48,7 @@
 | `draftCanonicalPrepare.test.mjs` (`server/draft-paper/`) | BUB-495：草稿卷详情和当前草稿卷打开前没有先把来源卷放进 worker 预校验（print_pdf）、摘要读取也去预校验、列来源卷失败时打不开草稿卷 |
 | `routeCanonicalTargets.test.mjs` (`server/paper-canonical/`) | BUB-554：捕获服务端 beforeHandle 在门禁之前就列出或预热路由声明的卷（被拒的人也触发校验）、canonicalTargets 或预热出错时改变了接口行为、没声明的路由也去预热 |
 | `verify-route-canonical-targets.mjs` | BUB-554（静态）：捕获有路由同步开卷（withReadablePaperGroupWorkset / loadCanonicalConsumption / resolveCanonicalConsumption，含跨文件调用）却既没在 defineRoute 声明 canonicalTargets、也不在写了理由的「handler 首行自己预热」白名单里；或某文件的同步开卷处数目变了没重新归类（新开卷点要先归类再改 OPENER_SITES）；多层路由工厂（route → notebookRoute → defineRoute）注册的路由、把开卷函数当参数传下去的开卷也要认出；白名单条目对不上现有路由也报 |
-| `verify-heavy-routes-main-thread.mjs` | BUB-554（运行时）：真起接口、冷进程、空校验缓存，先用一份单独的卷出一次答题卡付掉进程首次加载 Playwright 和启动 Chromium 的一次性开销（B 上线后去掉），再依次打答题卡、consumption、草稿卷分页、草稿卷学生卷 PDF、整卷打开、语法单空质检清单；捕获任一请求期间主线程卡顿 >200 ms 且该次主线程 cpu ≥150 ms（只超 200 ms 的打警告）、出现 `canonical-sync-cold`（冷卷在主线程同步校验），请求里一口气扫全库（`library-scan-sync`），或接口没返回 2xx |
+| `verify-heavy-routes-main-thread.mjs` | BUB-554（运行时）：真起接口、冷进程、空校验缓存，先用一份单独的卷出一次答题卡付掉进程首次加载 Playwright 和启动 Chromium 的一次性开销（B 上线后去掉），再依次打答题卡、consumption、草稿卷分页、草稿卷学生卷 PDF、整卷打开、语法单空质检清单、看审卷版的整卷内容和分页（BUB-681，各带 7 MB 审卷证据，卡顿 >100 ms 且 cpu ≥60 ms 就算失败）；捕获任一请求期间主线程卡顿 >200 ms 且该次主线程 cpu ≥150 ms（只超 200 ms 的打警告）、出现 `canonical-sync-cold`（冷卷在主线程同步校验），请求里一口气扫全库（`library-scan-sync`），或接口没返回 2xx |
 | `verify-library-scans.mjs` | BUB-559（静态）：捕获 `server/` 里新增的「列出整个卷库目录」的循环没有归类、标成分片的循环里没有 yield、标成有日志的一口气重建没走 `syncLibraryScan`、后台建索引绕开排队自己让路、启动时新加的预热没排队，请求里一口气重建的后备路径没写明请求在哪等、读整库快照的接口不在 `LIBRARY_STORE_ROUTES` 里（12-23 质检清单、题组列表两处，BUB-554），或归类清单已经过时 |
 | `verify-review-revision-list.mjs` | BUB-554：一份卷的送审状态又把每一版 OCR 确认的全文（确认过的每一行、整份更正报告，一份卷可到 3.5 MB）读进主线程，或少了别的字段；查询和索引写法对不上、SQLite 又去读全文；索引在服务启动或请求里建（要占写锁）。建索引用 `build-review-list-index.mjs`（默认只看，`--apply` 建，`--drop` 撤） |
 | `verify-startup-turns.mjs` | BUB-559（约 12 秒）：真的启动一次服务，捕获启动时绕开后台排队、自己在主线程上分片干活的文件（不靠人工归类；线上词典加载从 6 秒变 25 秒就是归类写错漏掉的） |
