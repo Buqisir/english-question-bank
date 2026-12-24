@@ -107,7 +107,7 @@ report 后本卷已 `local_ready`。每张卷都要讲评（Owner 2026-12-10：�
 `bash scripts/connected-speech/setup.sh` 后重跑 `finish`。送生产后自动上传，失败只告警；本机预览不上传。`finish` 报「连读标注偏少」时先查听力切点。不要手改这份文件。
 
 听力讲解也要独立复核（BUB-680）：`finish` 装好讲解稿后排「听力讲解复核」，`preview-local` 等它写完才放行。停单时在
-`fast/listening-lecture-review/decisions.json` 逐条写采纳或不采纳和理由；采纳的改 `fast/listening-analysis-authored.json` 的 `analysis`，写 `changed`，
+`fast/listening-lecture-review/decisions.json` 逐条写采纳或不采纳和理由，先在草稿里找到意见说的那句，找不到就不采纳（实测 6 份复核里有 1 条引了草稿里没有的句子）；采纳的改 `fast/listening-analysis-authored.json` 的 `analysis`，写 `changed`，
 重跑 `finish` 装上新稿，只重看解析 PDF，再 `preview-local`。只改 `recLabels` 不用重新复核。
 
 听力讲解 worker 在同一个回复里按 `prompts/listening-rec-labels-v1.md` 并列写 `recLabels`（每个错项的陷阱类型、正确选项换说法时的证据词组对应）。`finish` 把它按内容指纹换成 `fast/listening-rec-labels-v2.json`，送生产后自动上传，失败或缺了只告警，不挡导题；设问类型由服务器读卷时现算，不用标。`finish` 报「听力推荐标签有 N 处不合格」时，交回听力讲解 worker 只改 `recLabels` 再重跑 `finish`。
