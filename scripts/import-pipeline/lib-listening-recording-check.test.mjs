@@ -188,6 +188,23 @@ test('a place found only by its print does not take the reason of the same words
   assert.deepEqual(twiceShown.map(item => item.key), [`${key}-p`, `${key}-p-2`])
 })
 
+test('only the spelling of a name that sounds the same is held for the Owner', () => {
+  const told = (text, said, options, readings = heard(said)) => judge(text, readings, { questions: [{ stem: 'What is it?', options }] }).map(describeDifference).join('')
+  const held = /：先扣着，列给 Owner 定；他点过头的范围（真题和重庆 2026-01）照题目写）/u
+  assert.match(told('W: Have you seen Sadik at the office?', 'Have you seen Sadiq at the office?', ['About Sadiq.']), held)
+  assert.match(told('W: I met with doctor salinger at the office.', 'I met with doctor Zollinger at the office.', ['About Zollinger.']), held)
+  assert.match(told('W: I met Sadik Hall at the office.', 'I met Sadiq Hall at the office.', ['About Sadiq.', 'About Sadik.']), /题目两种写法都印了：Sadik、Sadiq：先扣着，列给 Owner 定）/u)
+  assert.match(told('W: I saw Marc at the party last night.', 'I saw Mark at the party last night.', ['Mark.', 'Jane.']), /：先看是不是人名，不是就照录音改；是人名就先扣着，列给 Owner 定）/u)
+  // Words misheard, and another name altogether: the recording decides.
+  for (const [text, said, options] of [
+    ['W: Cooking helps me a lot at night.', 'Running helps me a lot at night.', ['Running.', 'Cooking.']],
+    ['W: Have you seen Sadik at the office?', 'Have you seen Peter at the office?', ['About Peter.']],
+    ['W: Hello, Rose. Is your brother at home?', 'Hello Ruth. Is your brother at home?', ['About Ruth.']],
+  ]) { const line = told(text, said, options); assert.ok(line); assert.doesNotMatch(line, /先扣着/u) }
+  const reading = 'Reading helps me a lot at night.'
+  assert.equal(told(`W: ${reading}`, '', ['Riding.'], heard(reading, 'Riding helps me a lot at night.')), '')
+})
+
 test('names that are common words, start a sentence or stand together are each found in the questions', () => {
   const ask = (stem, ...options) => [{ stem, options }]
   const [marc, mark] = ['W: I saw Marc at the party last night.', 'W: I saw Mark at the party last night.']
