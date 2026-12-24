@@ -15,6 +15,7 @@ const KEPT_IN_MEMORY = 24
 /** 两份卷之间歇一会儿：首次要算三百多份，不和请求抢 CPU。 */
 const REST_MS = 2_000
 const RESCAN_MS = 15 * 60_000
+const RETRY_MS = 60 * 60_000
 
 export function listeningEdgesDir(rootDir, env = process.env) {
   return env.QUESTION_BANK_LISTENING_EDGES_CACHE || path.join(rootDir, 'data/cache/listening-edges')
@@ -63,7 +64,9 @@ export function createListeningEdgeStore({ paperAssetsDir, cacheDir, enabled = l
   const memory = new Map()
   const keys = new Map()
   const queue = []
-  const failed = new Set()
+  /** 失败的隔一阵再试：可能只是超时或磁盘一时写不进。 */
+  const failed = new Map()
+  const hasFailed = key => Date.now() - (failed.get(key) ?? -Infinity) < RETRY_MS
   let running = false
   let timer = null
 
@@ -97,7 +100,7 @@ export function createListeningEdgeStore({ paperAssetsDir, cacheDir, enabled = l
 
   async function compute(baseDir) {
     const files = filesOf(baseDir)
-    if (!files || failed.has(files.key) || existsSync(files.cached)) return
+    if (!files || hasFailed(files.key) || existsSync(files.cached)) return
     try {
       const analysis = JSON.parse(readFileSync(files.analysis, 'utf8'))
       const edges = analysisEdges(await decode(files.playback), analysis)
@@ -110,7 +113,7 @@ export function createListeningEdgeStore({ paperAssetsDir, cacheDir, enabled = l
         renameSync(temp, files.cached)
       } catch (error) { rmSync(temp, { force: true }); throw error }
     } catch (error) {
-      failed.add(files.key)
+      failed.set(files.key, Date.now())
       logger.warn(`[listening-edges] ${path.relative(paperAssetsDir, baseDir)}：${error.message}`)
     }
   }
@@ -134,7 +137,7 @@ export function createListeningEdgeStore({ paperAssetsDir, cacheDir, enabled = l
     if (!files) return null
     const edges = memory.get(files.key) ?? fromDisk(files)
     if (edges) return remember(files.key, edges)
-    if (!readOnly && !failed.has(files.key)) {
+    if (!readOnly && !hasFailed(files.key)) {
       const at = queue.indexOf(baseDir)
       if (at >= 0) queue.splice(at, 1)
       queue.unshift(baseDir)
@@ -150,7 +153,7 @@ export function createListeningEdgeStore({ paperAssetsDir, cacheDir, enabled = l
     let added = 0
     for (const baseDir of await listBaseDirs()) {
       const files = filesOf(baseDir)
-      if (files && !failed.has(files.key) && !queue.includes(baseDir) && !existsSync(files.cached)) { queue.push(baseDir); added += 1 }
+      if (files && !hasFailed(files.key) && !queue.includes(baseDir) && !existsSync(files.cached)) { queue.push(baseDir); added += 1 }
       await new Promise(resolve => setImmediate(resolve))
     }
     if (!added) return
