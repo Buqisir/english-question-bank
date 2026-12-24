@@ -78,7 +78,7 @@ test('an older paper whose answer book prints an essay it never stored is listed
   paper('paper-e', ['第四部分 写作', '【答案】Dear Sam,', ...essay], {}, false)
   paper('paper-f', ['第四部分 写作', '【答案】Dear Sam,', ...essay], {}, true, [{ provenance: 'unofficial', paragraphs: [{ text: 'I like it.' }] }])
   const { reports } = scanRange(root)
-  const found = reports.map(({ issues, failed }) => [failed, issues.filter(({ ruleId }) => ruleId.startsWith('E')).map(({ ruleId, level, message }) => [ruleId, level, /第 7 页/u.test(message)])])
+  const found = reports.map(({ issues, failed }) => [failed, issues.filter(({ ruleId }) => ruleId.startsWith('E')).map(({ ruleId, level, message }) => [ruleId, level, /第 7 页起/u.test(message)])])
   assert.deepEqual(reports.filter(({ unchecked }) => unchecked.some(entry => entry.startsWith('E5'))).map(({ paperId }) => paperId), ['paper-e'], 'what was not looked at is said')
   assert.deepEqual(found, [[undefined, [['E5.printed-essay-not-stored', 'fail', true]]], [undefined, []], [undefined, [['E6.essay-without-source', 'fail', false]]], [undefined, []], [undefined, []], [undefined, [['E5.printed-essay-not-stored', 'fail', true]]]])
 })

@@ -100,12 +100,12 @@ function unstoredEssayIssues({ source, sourceReferences, confirmation }) {
   const sourceless = groups.filter(({ groupId, essays }) => stored.get(groupId) && !essays.entries.length).map(({ groupId, taskType }) => {
     const excerpt = stored.get(groupId)
     return { key: issueKey({ ruleId: 'E6.essay-without-source', excerpt: `${taskType}:${excerpt}` }), ruleId: 'E6.essay-without-source', level: 'fail', excerpt,
-      message: `${NAMES[taskType] ?? '写作'}存着范文，答案资料里却没有它的出处；对原页补上出处` }
+      message: `${NAMES[taskType] ?? '写作'}存着范文，答案资料里却没有它的出处；对原页补上出处，原页没印的不能当官方范文留着，先报指导线程` }
   })
   return !confirmation ? sourceless : [...sourceless, ...missingEssays({ groups, review: [] }, confirmation, source)
     .filter(({ taskType, page }) => page && !stored.get(groups.find(group => group.taskType === taskType).groupId))
     .map(({ taskType, page, text }) => ({ key: issueKey({ ruleId: 'E5.printed-essay-not-stored', excerpt: `${taskType}:${text}` }), ruleId: 'E5.printed-essay-not-stored', level: 'fail', excerpt: text,
-      message: `${NAMES[taskType]}没有收进范文，答案卷第 ${page} 页印着成段英文；对原页，是范文就补收` }))]
+      message: `${NAMES[taskType]}没有收进范文，答案卷第 ${page} 页起印着成段英文（短文改错的原文也会被指到，往后翻）；对原页，是范文就补收` }))]
 }
 
 /**
