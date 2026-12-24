@@ -23,8 +23,9 @@ export function exampleSourceHref(example: OtterExample, forms: string[]) {
   const span = locator.paragraphId && locator.sentence ? exampleWordSpan(example, forms) : null
   if (span) {
     params.set('focusSentence', String(locator.sentence))
-    params.set('focusStart', String(span[0]))
-    params.set('focusEnd', String(span[1]))
+    const offset = example.textOffset ?? 0
+    params.set('focusStart', String(span[0] + offset))
+    params.set('focusEnd', String(span[1] + offset))
     params.set('focusWord', [...example.text].slice(span[0], span[1]).join(''))
   }
   return `?${params}`

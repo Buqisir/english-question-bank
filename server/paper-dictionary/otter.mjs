@@ -20,6 +20,7 @@ import { formAltsOf } from '../../shared/paper-dictionary/formOnlySenseMatch.mjs
 
 // 卷子短名已搬到 shared/paper-title（听力题本也用）；这里保留转出口，按旧位置引用的分支照样能用。
 export { shortPaperTitle }
+import { markExample } from './exampleMark.mjs'
 import { SHARED_FORMS, sharedFormSide } from '../../shared/paper-dictionary/sharedForms.mjs'
 import { isStandardSearchForm, lookupSearchForms } from './store.mjs'
 
@@ -76,10 +77,10 @@ function prepareEntry(entry, highlights) {
     sense.examples = withoutHalfSentences(shown, { textOf: example => cleanExample(example.text),
       isOption: example => example.source?.locator?.option !== undefined })
     for (const example of sense.examples) {
-      example.text = cleanExample(example.text)
       const { paperId, paperTitle, groupId } = example.source
       const ranges = highlights?.[occurrenceKey(sense.senseId, example.exampleId)]
       if (ranges) example.highlightRanges = ranges
+      markExample(example, entry, cleanExample(example.text))
       example.source.label = exampleSourceLabel(paperId, paperTitle, groupId)
     }
   }
