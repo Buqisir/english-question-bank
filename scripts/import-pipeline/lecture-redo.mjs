@@ -160,6 +160,11 @@ function listening(directory, projection) {
     file => readJson(path.join(directory, file)))
 }
 
+// A line given back to the prompt must not stay in the group's stored copy of the box (BUB-655).
+// Other reviews leave that copy alone: changing it would make drafts already written look out of date.
+export const givenWentToPrompt = ({ writingGivens }, groupId) =>
+  writingGivens?.find(entry => entry.groupId === groupId)?.placed?.some(({ role }) => role === 'prompt') ?? false
+
 // The fixed text of a writing box as the paper now prints it: lines the writing-givens review placed
 // (BUB-615) or settled from the prompt (BUB-558, BUB-655) come before what the import stored.
 export function writingGivenLines({ writingGivens, candidate }, source) {
@@ -184,8 +189,7 @@ export function buildLectureGroupRequest(projection, source, order, key) {
     const { writingTaskId } = paperAsset.content.groups[source.groupId]
     material.writingTask = { ...paperAsset.content.writingTasks[writingTaskId] }
     const given = writingGivenLines(projection, source)
-    // A reviewed box replaces what the stored source says is in it (BUB-655).
-    if (projection.writingGivens?.some(({ groupId }) => groupId === source.groupId)) group.applicationGiven = given.length ? given : null
+    if (givenWentToPrompt(projection, source.groupId)) group.applicationGiven = given.length ? given : null
     if (key === 'application' && given.length) {
       const isBottom = item => ['closing', 'signature'].includes(item.role)
       material.writingTask.applicationGiven = {

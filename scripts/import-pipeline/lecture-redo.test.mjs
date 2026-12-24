@@ -12,7 +12,7 @@ import { ANALYSIS_PDF_EDITION, productFiles } from '../../server/paper-import/pd
 import { PAPER_PDF_EDITIONS } from '../../shared/paperPdfProducts.mjs'
 import { freezeReviewFixture } from '../lib/reviewPublicationFixture.mjs'
 import { makeFixture } from '../verify-nck1-source-materialization.mjs'
-import { assertLectureAnalysisPdf, buildLectureGroupRequest, completeStagedDraft, draftsForMerge, fixListeningTranslation, pushPreparedCandidate, underlinedParts, withoutPrintedEssay, withPrintedEssay, writingGivenLines } from './lecture-redo.mjs'
+import { assertLectureAnalysisPdf, buildLectureGroupRequest, completeStagedDraft, draftsForMerge, fixListeningTranslation, givenWentToPrompt, pushPreparedCandidate, underlinedParts, withoutPrintedEssay, withPrintedEssay, writingGivenLines } from './lecture-redo.mjs'
 import { reviewManifest } from './review.mjs'
 
 const base = { id: 'rev-12345678-abcd', paperId: 'paper-fixture' }
@@ -47,6 +47,10 @@ test('the writer gets the fixed text the paper prints, wherever the review found
   const candidate = { interpretation: { groups: [{ groupId: 'w', variant: { givenSkeleton: { parts: [{ role: 'closing', blockRef: 'b' }] } },
     content: { blocks: [{ nodeId: 'b', inlines: [{ text: 'Yours,' }] }] } }] } }
   deepStrictEqual(writingGivenLines({ candidate }, source), source.writingTask.givenSkeleton)
+  for (const [entry, expected] of [[{ placed: [{ role: 'prompt' }, { role: 'closing' }] }, true], [{ placed: [{ role: 'closing' }] }, false], [{ givens: [{ role: 'closing' }] }, false]]) {
+    deepStrictEqual(givenWentToPrompt({ writingGivens: [{ groupId: 'w', ...entry }] }, 'w'), expected)
+  }
+  deepStrictEqual(givenWentToPrompt({}, 'w'), false)
   deepStrictEqual(writingGivenLines({ candidate, writingGivens: [{ groupId: 'other', givens: [] }] }, source), source.writingTask.givenSkeleton)
   deepStrictEqual(writingGivenLines({ candidate, writingGivens: [{ groupId: 'w', placed: [{ role: 'closing', blockId: 'b' }] }] }, source),
     [{ role: 'closing', text: 'Yours,' }])

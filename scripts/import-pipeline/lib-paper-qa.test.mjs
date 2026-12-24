@@ -189,4 +189,5 @@ test('G2 on the materialization: an ending printed below the writing room sits o
   requirePromptPlace(group, line(4), ['prompt'])
   assert.throws(() => requirePromptPlace(group, line(5), ['prompt']), /没有紧跟着题目/)
   assert.throws(() => requirePromptPlace(group, [{ ...line(4)[0], line: 0 }], ['prompt']), /粘成一段/)
+  assert.throws(() => requirePromptPlace({ blocks: [group.blocks[5], group.blocks[4]] }, line(4), ['prompt']), /没有紧跟着题目/)
 })
