@@ -390,6 +390,23 @@ function borrowSentenceTimes(passes, others, sentences, readings) {
   for (const { timings, bounds } of passes) timings.forEach((timing, i) => {
     if (timing.from) timing.end = Math.max(timing.end, Math.min(timing.end + 0.4, timings[i + 1]?.start ?? (i + 1 < timings.length ? timing.end : bounds.endSeconds)))
   })
+  // A short sentence that ends well before the other pass has it was put on the silence in front of it, and the next one on
+  // its sound (2023 新高考Ⅰ 第 7 段 "Er... wait."): both go to where the other pass has them.
+  if (shift !== null) for (const [n, { timings, bounds }] of passes.entries()) timings.forEach((timing, i) => {
+    const by = n ? shift : -shift, other = known[1 - n], said = other[i], next = other[i + 1]
+    if (timing.from !== 'recognition' || said.start === null) return
+    // As finishPass keeps it: no sentence is shorter than 0.35 s.
+    const start = spokenFrom(said) + by, moved = { start, end: Math.max(said.end + by, start + 0.35) }
+    if (moved.end - timing.end <= 0.3) return
+    const follows = timings[i + 1]
+    const pushed = follows?.start != null && follows.start < moved.end
+    const after = pushed && next.start !== null ? { start: Math.max(next.start + by, moved.end), end: next.end + by } : null
+    if (moved.start < (timings[i - 1]?.end ?? bounds.startSeconds) - 0.1 || moved.end > bounds.endSeconds) return
+    if (pushed && !(after && after.end - after.start >= 0.25 && after.end <= (timings[i + 2]?.start ?? bounds.endSeconds) + 0.1)) return
+    if (!pushed && follows && follows.start === null) return
+    timings[i] = { ...timing, start: Math.max(moved.start, timings[i - 1]?.end ?? bounds.startSeconds), end: moved.end, from: 'reading' }
+    if (pushed) timings[i + 1] = { ...follows, start: after.start, end: Math.min(after.end, timings[i + 2]?.start ?? bounds.endSeconds), approx: true }
+  })
 }
 
 function matchPass(source, sentences, sentenceStarts, bounds, words, reasons, pass) {

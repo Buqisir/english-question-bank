@@ -72,6 +72,26 @@ test('one reading tells the time of the other when both are the same recording',
   assert.equal(found.sentences.some(({ passes }) => passes.some(pass => pass.interpolated)), false)
 })
 
+test('a short sentence put on the silence before it goes with its neighbour to where the other pass has both', () => {
+  // The engine writes the "Uh" of the second pass on the pause and "Wait" on the "Er" itself (2023 新高考Ⅰ 第 7 段).
+  const lines = SCRIPT.with(1, 'Er...').with(2, 'Wait.')
+  const document = { listening: { transcript: [{ ...DOCUMENT.listening.transcript[0], text: lines.map((line, i) => `${i % 2 ? 'M' : 'W'}: ${line}`).join('\n') }] } }
+  const said = (from, early) => {
+    let at = from
+    return lines.flatMap((line, i) => {
+      const start = at
+      at += i === 1 ? 0.6 : line.split(' ').length * 0.4 + (i === 2 ? 0.8 : 1.5)
+      const back = early && (i === 1 || i === 2) ? 0.6 : 0
+      return line.split(' ').map((text, k) => ({ text: i === 1 ? 'Uh,' : text, start: start + k * 0.4 - back, end: start + k * 0.4 + 0.35 - back }))
+    })
+  }
+  const times = (first, second) => alignListeningSentences({ document, review: REVIEW, apple: window(first, second), whisper: [] }).segments[0].sentences.slice(1, 3).map(({ passes }) => passes)
+  const wrong = times(said(2, false), said(50, true)), right = times(said(2, false), said(50, false))
+  for (const i of [0, 1]) near(wrong[i][1].start, wrong[i][0].start + 48)
+  assert.equal(wrong[0][1].from, 'reading')
+  assert.equal(right[0][1].from, 'recognition', 'nothing moves where the passes agree')
+})
+
 test('two performances tell each other nothing', () => {
   // The second reading is slower: each sentence comes 0.4 s later than the one before it did.
   const found = align(window(reading(2, { 1: null }), reading(50, {}, 0.4)))
