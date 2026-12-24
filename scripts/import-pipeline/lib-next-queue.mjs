@@ -32,6 +32,23 @@ export function proofreadTier(pages) {
   return pages.some(page => /^official-answers-/u.test(page)) ? WORKER_TIERS['ocr-proofread-answers'] : WORKER_TIERS['ocr-proofread']
 }
 
+// Which .claude/agents role a dispatched item runs in (BUB-678). Each role lists only the tools it
+// needs, so it starts from about 5k tokens of background instead of the 50k a general subagent
+// carries (measured 2026-12-24). The tier still picks the model.
+const LIGHT_ROLES = { lecture: 'import-writer', 'lecture-review': 'import-reviewer' }
+const lightRole = ({ kind, round }) => kind === 'worker' ? (round === 1 ? 'import-proofreader' : 'import-writer') : LIGHT_ROLES[kind]
+
+// One paper uses one way of dispatching from start to end: `prep` records it, and a paper started
+// before the roles existed has no record and stays on general subagents.
+export function withAgent(item, workerRoles) {
+  const light = lightRole(item)
+  return {
+    ...item,
+    ...(light ? { agent: workerRoles === 'light' ? light : 'general-purpose' } : {}),
+    ...(item.worker ? { worker: withAgent(item.worker, workerRoles) } : {}),
+  }
+}
+
 export function createNextFeed() {
   return { queue: [], next: null }
 }
@@ -47,7 +64,7 @@ export function setNext(feed, command) {
 
 // status: ready (run `next` after the queue is handled), blocked (a judgement stop),
 // failed (an error; read `log`), done (nothing left).
-export function writeNextFile(fastDir, { paperId, command, status, feed, message = null, log = null, now = new Date() }) {
+export function writeNextFile(fastDir, { paperId, command, status, feed, message = null, log = null, workerRoles = null, now = new Date() }) {
   if (!['ready', 'blocked', 'failed', 'done'].includes(status)) throw new Error(`unknown next.json status ${status}`)
   const document = {
     schemaVersion: NEXT_SCHEMA,
@@ -57,7 +74,7 @@ export function writeNextFile(fastDir, { paperId, command, status, feed, message
     writtenAt: now.toISOString().replace(/\.\d{3}Z$/u, 'Z'),
     ...(message ? { message } : {}),
     ...(log ? { log } : {}),
-    queue: feed.queue,
+    queue: feed.queue.map(item => withAgent(item, workerRoles)),
     next: status === 'done' ? null : feed.next,
   }
   mkdirSync(fastDir, { recursive: true })

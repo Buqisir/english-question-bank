@@ -53,6 +53,11 @@ cat imports/ocr-proofread/<id>/fast/next.json
 | `judgement`（题图要看一遍） | 打开 `evidence` 里每张图：框有没有漏掉画面、标签，有没有带进别的字。都对才运行 `next`（带 `--figures-checked`）；框不对就改草稿 `figureRegion`，用 `--redo-from compile` 重跑。 |
 | `inspect` | 你自己做。目检 `files`（PDF 缩略总览、文字版、和原卷并排的页图、Screen 截图；并排图按 `sourceCompare` 写的五样对），把看了什么记下，report 要用。 |
 
+派 `worker`、`lecture`、`lecture-review` 时，`subagent_type` 照抄该项的 `agent`，`model` 照 `tier` 填。轻装角色 `import-proofreader`、
+`import-writer`、`import-reviewer` 定义在 `.claude/agents/`，只带几样工具，开工背景约 5 千 token，通用子代理约 5 万（BUB-678，2026-12-24 实测）。
+角色在会话启动时读入。`prep` 之前先看 Agent 工具的角色名单：三个都在就照常跑；缺任何一个，给 `prep` 加 `--general-workers`，整份卷用通用子代理。
+用哪一套由 `prep` 记进 `fast/state.json`（`workerRoles`），中途压缩或换会话也照它走，同一份卷不混用。
+
 ### 独立做题（BUB-624）
 
 第二轮里标着「做题」的 worker 看不到官方答案，自己做听力、阅读、七选五、完形和语法填空。脚本拿它和生效答案比；
