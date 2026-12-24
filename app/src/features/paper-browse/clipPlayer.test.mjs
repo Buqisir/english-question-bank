@@ -72,7 +72,8 @@ class FakeAudio extends EventTarget {
     this.paused = false
     return new Promise((resolve, reject) => {
       this.#pending.push({ resolve, reject })
-      if (this.readyState) this.later(() => { if (!this.paused) this.#started() })
+      // 手里没数据时浏览器不报 playing，等数据来。
+      if (this.readyState > 2) this.later(() => { if (!this.paused) this.#started() })
     })
   }
   pause() {
@@ -565,4 +566,20 @@ test('playOn 没放出来再按：浏览器不认加载前的跳转，也从断�
   await pass(500)
   assert.equal(player.getState().phase, 'playing')
   assert.ok(audio.currentTime > 22.5 && audio.currentTime < 24, String(audio.currentTime))
+})
+
+test('缓冲着又按一次 playOn：还算同一次缓冲，不闪回 playing；数据来了照样回到 playing', async () => {
+  player.setSource({ url: MP3 })
+  player.playOn()
+  await pass(1000)
+  audio.stall()
+  await pass(2000)
+  assert.equal(player.getState().phase, 'buffering')
+  phases.length = 0
+  player.playOn()
+  await pass(1000)
+  assert.deepEqual(phases, [])
+  audio.heal()
+  await pass(500)
+  assert.deepEqual(phases, ['playing'])
 })
