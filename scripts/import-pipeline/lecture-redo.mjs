@@ -111,6 +111,13 @@ export function completeStagedDraft(key, draft, request) {
   return analysis
 }
 
+// The page shows the official essay a writing lecture carries: the printed essay paragraphs, not the
+// raw answer field, which can hold scoring rules or the next section of the answer sheet (BUB-655).
+export function withPrintedEssay(draft, request, printed = {}) {
+  const essay = printed[request.sourceGroup.material.group?.groupId]
+  return request.authoritativeAnswers.officialModelAnswer && essay ? { ...draft, officialModelAnswer: essay } : null
+}
+
 function listening(directory, projection) {
   return alignReviewedListeningSentences(projection.materialization, projection.reviewedListening.review,
     file => readJson(path.join(directory, file)))
@@ -268,7 +275,8 @@ function merge(work, only, resolves) {
         : completeStagedDraft(key, draft, request)
       const { warnings } = validateNck1StagedAnalysis(request, completed ?? draft)
       for (const warning of warnings) console.warn('WARNING', JSON.stringify(warning))
-      writeFileSync(path.join(bundle, output), completed ? `${JSON.stringify(completed, null, 2)}\n` : bytes)
+      const stored = completed ?? withPrintedEssay(draft, request, before.printedOfficialEssays)
+      writeFileSync(path.join(bundle, output), stored ? `${JSON.stringify(stored, null, 2)}\n` : bytes)
     }
     const merged = drafts.map(({ output }) => output)
     run('freeze-products.mjs', '--paper-dir', bundle, '--replay-references-from-revision', base.id)

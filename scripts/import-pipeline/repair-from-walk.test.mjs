@@ -8,7 +8,7 @@ import {
 } from './lib-text-repair.mjs'
 import { lectureFixtures, lostQuotes, sentenceEdits, smallEdits } from './lecture-quotes-fixture.mjs'
 import { carryLectureQuotes, codePointRegion, locateRegion, remapRange } from './lib-lecture-quotes.mjs'
-import { carryEdits, carryTextEdit, classifyFindings, findingQuestionNo, mentionsLeft, optionsPointer, paragraphChangesFor, printResult, reboundHashPairs, stillPrinted, textFindingFixed } from './repair-from-walk.mjs'
+import { carryEdits, carryTextEdit, classifyFindings, findingQuestionNo, followPrintedEssays, mentionsLeft, optionsPointer, paragraphChangesFor, printResult, reboundHashPairs, stillPrinted, textFindingFixed } from './repair-from-walk.mjs'
 
 const target = (jsonPointer, before, corrections = []) => ({ jsonPointer, before, sourceLocator: { kind: 'fixture' },
   decision: corrections.length ? 'correct' : 'unchanged', note: '', corrections })
@@ -552,4 +552,14 @@ test('an edit of a printed hint stops and names the question', () => {
   const { unresolved } = carryTextEdit(texts, { lecture: { blanks: { 'b:57': { hint: 'reveel' } } } }, { jsonPointer: '/groups/0/questions/0/prompt', oldText: 'reveel', newText: 'reveal' })
   equal(unresolved.length, 1)
   match(unresolved[0], /第 57 题/u)
+})
+
+test('a lecture that carries the printed essay follows a correction; a raw or foreign text stays', () => {
+  const documents = { 'analysis-application.json': { officialModelAnswer: 'I saw teh cat.' },
+    'analysis-continuation.json': { officialModelAnswer: 'Raw.' }, 'analysis-seven.json': {} }
+  followPrintedEssays(documents, { a: 'I saw teh cat.', c: 'Printed.' }, { a: 'I saw the cat.', c: 'Printed!' })
+  deepStrictEqual(documents, { 'analysis-application.json': { officialModelAnswer: 'I saw the cat.' },
+    'analysis-continuation.json': { officialModelAnswer: 'Raw.' }, 'analysis-seven.json': {} })
+  followPrintedEssays(documents, { a: 'I saw the cat.' }, {})
+  deepStrictEqual(documents['analysis-application.json'], {})
 })

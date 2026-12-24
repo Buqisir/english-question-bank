@@ -21,7 +21,7 @@ import { LISTENING_REVIEW_FILE, listeningReviewSubject, readListeningReview, rea
 import { alignReviewedListeningSentences } from '../../scripts/import-pipeline/listening-sentence-align.mjs'
 import {
   SOURCE_REFERENCES_FILE, hydrateSourceReferenceFigures, parseSourceReferencesBytes, sourceReferenceDetachedFigureFiles,
-  reviewedEssays, sourceReferenceFigures,
+  printedOfficialEssays, reviewedEssays, sourceReferenceFigures,
 } from '../paper-import/sourceReferences.mjs'
 import { figureFileReader, isDetachedSourceReferenceRaster, sourceReferenceFigurePath } from '../paper-import/sourceReferenceImages.mjs'
 import { OCR_SOURCE_REFERENCES_PRODUCER_VERSION } from '../paper-import/sourceReferenceSemantics.mjs'
@@ -781,6 +781,7 @@ function reviewBundleFilePathsFromSource(rootDir, loaded, candidate, {
       required: !importProfile || loaded.config.withTeachingAnalyses === true,
       allowPartialAnalyses: true,
       sealed,
+      officialEssays: sourceEssays(rootDir, loaded).printed,
       analysisProfile: LEGACY_NCK1_ANALYSIS_PROFILE,
       requireTeachingContent: Boolean(loaded.analyzedPackage) || loaded.config.withTeachingAnalyses === true,
     })
@@ -2026,6 +2027,19 @@ function buildNck1ReviewProjectionInternal(rootDir, options = {}, readProducts, 
       retainedBytes && evidenceBase)))
 }
 
+// The official essays of the declared source paragraphs, with the reviewed wording. Derived from the
+// bundle's own source files; the projection admits those files before anything is sealed.
+export function sourceEssays(rootDir, loaded) {
+  const file = resolveReviewFile(rootDir, SOURCE_REFERENCES_FILE)
+  const { materializationBytes, spellingReviewBytes } = loaded.sourceInput
+  if (!existsSync(file) || !materializationBytes) return { reviewed: { paragraphs: {}, unplaced: [] }, printed: {} }
+  const parse = bytes => JSON.parse(new TextDecoder().decode(bytes))
+  const sourceReferences = parseSourceReferencesBytes(readFileSync(file))
+  const reviewed = reviewedEssays({ sourceReferences, materialization: parse(materializationBytes),
+    spellingReview: spellingReviewBytes && parse(spellingReviewBytes) })
+  return { reviewed, printed: printedOfficialEssays({ sourceReferences, reviewed }) }
+}
+
 function loadPracticeQuestionCorrections(file, loaded, candidate) {
   if (!existsSync(file)) return {}
   if (!candidate || loaded.analyzedPackage) fail('Practice corrections require an exact NCK1 source Candidate')
@@ -2079,6 +2093,7 @@ function buildNck1ReviewProjectionUncached(rootDir, {
     ),
     sourceProvenance: loaded.analyzedPackage ? loaded.sourceProvenance : null,
   })
+  const essays = sourceEssays(rootDir, loaded)
   const analysisProjection = buildNck1AnalysisProjection({
     rootDir,
     materialization: projectEffectiveAnswers(effectiveMaterialization, loaded.answerCorrections),
@@ -2091,6 +2106,7 @@ function buildNck1ReviewProjectionUncached(rootDir, {
     analysisProfile,
     requireTeachingContent: Boolean(loaded.analyzedPackage) || loaded.config.withTeachingAnalyses === true,
     sealed: Boolean(sealedListening),
+    officialEssays: essays.printed,
     getSentenceAlignment: () => {
       try {
         return alignReviewedListeningSentences(loaded.materialization, reviewedListening?.review,
@@ -2251,11 +2267,8 @@ function buildNck1ReviewProjectionUncached(rootDir, {
     publicSearchMetadataDigest: publicSearchMetadata?.digest,
     // Consumers (review answer-only preview, JSON route) read the embedded view.
     sourceReferences: sourceReferences && hydrateSourceReferenceFigures(sourceReferences, readFigureFile),
-    ...(sourceReferences && loaded.sourceInput.spellingReviewBytes ? { reviewedEssays: reviewedEssays({
-      sourceReferences,
-      materialization: JSON.parse(new TextDecoder().decode(loaded.sourceInput.materializationBytes)),
-      spellingReview: JSON.parse(new TextDecoder().decode(loaded.sourceInput.spellingReviewBytes)),
-    }) } : {}),
+    ...(sourceReferences && loaded.sourceInput.spellingReviewBytes ? { reviewedEssays: essays.reviewed } : {}),
+    printedOfficialEssays: essays.printed,
     sourceReferencesBytes,
     sourceReferenceFigureFiles,
     sourceReferencesDigest: sourceReferencesBytes ? sha256(sourceReferencesBytes) : null,

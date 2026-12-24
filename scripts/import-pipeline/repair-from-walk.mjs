@@ -14,7 +14,7 @@ import path from 'node:path'
 import { parseArgs } from 'node:util'
 import { finalizeContentSubject, finalizeInventory, finalizeProjection } from '../../server/import-review/finalizeComputation.mjs'
 import { validateAgentOcrCorrectionReceipt } from '../../server/import-review/importReviewStore.mjs'
-import { buildNck1SealedReviewProjection, loadNck1ReviewSource } from '../../server/import-review/revisionProjection.mjs'
+import { buildNck1SealedReviewProjection, loadNck1ReviewSource, sourceEssays } from '../../server/import-review/revisionProjection.mjs'
 import { RETAINED_LISTENING_NAVIGATION, listeningReviewSubject } from '../../server/paper-import/listeningReview.mjs'
 import { SOURCE_REFERENCES_FILE, parseSourceReferencesBytes, sourceReferenceFigures } from '../../server/paper-import/sourceReferences.mjs'
 import { isDetachedSourceReferenceRaster, sourceReferenceFigurePath } from '../../server/paper-import/sourceReferenceImages.mjs'
@@ -626,6 +626,11 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
     skipped.push(...cuts.skipped)
     if (cuts.review) { writeFileSync(path.join(bundle, LISTENING_REVIEW_FILE), jsonText(cuts.review)); listeningChanged = true }
   }
+  // A writing lecture that carries the printed essays follows them when a correction changes their wording.
+  const printedEssays = directory => sourceEssays(directory, loadNck1ReviewSource(directory)).printed
+  if (analysisFiles.some(name => documents[name].officialModelAnswer !== undefined)) {
+    followPrintedEssays(documents, printedEssays(sealed), printedEssays(bundle))
+  }
   const lectureFiles = []
   for (const name of analysisFiles) {
     const text = jsonText(documents[name])
@@ -634,6 +639,15 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
     lectureFiles.push(name)
   }
   return { fixed, skipped, owner, changes, joins, restored, givensAdded, listeningChanged, answerItems: answerItems.map(entry => entry.item), lectureFiles, lectureMentions: [...new Set(lectureReview)], identity, policyUpgraded, absenceReview, reboundFiles: [...reboundFiles] }
+}
+
+export function followPrintedEssays(documents, before, after) {
+  for (const document of Object.values(documents)) {
+    const groupId = Object.keys(before).find(id => before[id] === document.officialModelAnswer)
+    if (!groupId) continue
+    if (after[groupId]) document.officialModelAnswer = after[groupId]
+    else delete document.officialModelAnswer
+  }
 }
 
 // Block ids of every joined paragraph: the review overlay's joins and the ones the materialization carries.

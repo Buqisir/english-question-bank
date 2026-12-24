@@ -12,7 +12,7 @@ import { ANALYSIS_PDF_EDITION, productFiles } from '../../server/paper-import/pd
 import { PAPER_PDF_EDITIONS } from '../../shared/paperPdfProducts.mjs'
 import { freezeReviewFixture } from '../lib/reviewPublicationFixture.mjs'
 import { makeFixture } from '../verify-nck1-source-materialization.mjs'
-import { assertLectureAnalysisPdf, buildLectureGroupRequest, completeStagedDraft, draftsForMerge, pushPreparedCandidate, writingGivenLines } from './lecture-redo.mjs'
+import { assertLectureAnalysisPdf, buildLectureGroupRequest, completeStagedDraft, draftsForMerge, pushPreparedCandidate, withPrintedEssay, writingGivenLines } from './lecture-redo.mjs'
 import { reviewManifest } from './review.mjs'
 
 const base = { id: 'rev-12345678-abcd', paperId: 'paper-fixture' }
@@ -53,6 +53,16 @@ test('the writer gets the fixed text the paper prints, wherever the review found
   deepStrictEqual(writingGivenLines({ candidate, writingGivens: [{ groupId: 'w', givens: [
     { role: 'salutation', blockId: 'p', start: 0, end: 3, text: 'Dear Tom,' }, { role: 'signature', text: 'Li Hua', ownerRef: 'x' }] }] },
   { ...source, writingTask: {} }), [{ role: 'salutation', text: 'Dear Tom,' }, { role: 'signature', text: 'Li Hua' }])
+})
+
+test('merge stores the printed essay in a writing lecture, only where the paper has an official one', () => {
+  const request = officialModelAnswer => ({ sourceGroup: { material: { group: { groupId: 'w' } } }, authoritativeAnswers: { officialModelAnswer } })
+  const draft = { taskType: 'application' }
+  deepStrictEqual(withPrintedEssay(draft, request('Essay.\n1. Marks'), { w: 'Essay.' }), { ...draft, officialModelAnswer: 'Essay.' })
+  equal(withPrintedEssay(draft, request('Essay.'), { other: 'Essay.' }), null)
+  equal(withPrintedEssay(draft, request(null), { w: 'Essay.' }), null)
+  equal(withPrintedEssay(draft, { sourceGroup: { material: {} }, authoritativeAnswers: {} }, { undefined: 'Essay.' }), null)
+  deepStrictEqual(draft, { taskType: 'application' })
 })
 
 test('default merge stops when any requested draft is missing', t => {
