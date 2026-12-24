@@ -212,17 +212,17 @@
 ## 30. 刘翔的 12 秒 91（cq-nankai-2024-10-3）
 
 - 这是什么：2004 年雅典奥运会，刘翔用 12 秒 91 夺冠，追平当时的世界纪录，也创下奥运会纪录。
-- 看完要明白：雅典奥运会 110 米栏，他第一个冲过终点。
-- 画面：In a big stadium a hurdler stretches his front leg flat over the last hurdle, body bent low, clearly ahead of the other runners in the lanes beside him, who are still behind their own hurdles. In front of him the white finishing tape is stretched, and the crowd leaps up.
-- 不要：No figures or writing, no flags, no likeness of a real photo, no fall.
+- 看完要明白：雅典奥运会 110 米栏，他第一个跨过最后一栏。
+- 画面：In a big stadium a hurdler flies over the last hurdle, front leg stretched flat above it, body bent low, eyes straight ahead. The other runners in the lanes beside him are clearly behind, still in front of their own hurdles. The track ahead of him is completely empty, and the crowd leaps up from the seats.
+- 不要：No ribbon, no tape, no posts, no figures or writing, no flags, no likeness of a real photo, no fall.
 
 ## 31. 同一种成分，不同的晶体（cq-nankai-2024-10-4）
 
 - 这是什么：成分相同，原子的排法不同，就是不同的矿物。石墨和钻石都是碳，一个软一个硬，就是因为排法不同。
-- 看完要明白：都是碳，排法不同：石墨一层层能滑开，钻石紧紧连成一体。
-- 画面：On a table stand two ball-and-stick models built from exactly the same small balls. The left one is made of three flat honeycomb sheets lying loosely over each other, and in front of it lies a pencil; the right one is a tight, solid frame linked in all directions, and in front of it sparkles a large cut diamond.
-- 不要：No people, no writing, no third model, no ring.
-- 画后检查：两个模型的小球大小一样。
+- 看完要明白：都是碳，排法不同：石墨一层层能滑开，钻石上下左右连成一体。
+- 画面：On a table stand two ball-and-stick models built from exactly the same small balls. The left one is three separate flat sheets of six-sided rings, like honeycomb, stacked with wide empty gaps between them; in front of it lies a pencil. The right one is a single open frame going up, down and sideways with no layers, in which every ball is held by exactly four sticks spreading evenly apart; in front of it lies a large cut diamond.
+- 不要：No people, no writing, no third model, no ring, no flat square net, no triangles between the balls.
+- 画后检查：左边每层是六边形；右边中间的每个球正好连 4 根棍，不是方格加斜线。
 
 ## 32. 毛河光和 -ite（cq-nankai-2024-10-5）
 
