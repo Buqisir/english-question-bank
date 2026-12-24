@@ -251,6 +251,18 @@ try {
   await page.waitForTimeout(50)
   check('marks are still in place after highlighting', JSON.stringify(await before()) === JSON.stringify(spots), await before())
 
+  const focus = await page.evaluate(() => {
+    const root = document.getElementById('p1')
+    const mark = root.querySelector('[data-card-mark]')
+    mark.focus({ preventScroll: true })
+    const top = scrollY
+    const undo = window.__markQuote(root, 'hard water made')
+    const during = document.activeElement === mark
+    undo()
+    return [during, document.activeElement === mark, scrollY === top]
+  })
+  check('keyboard focus stays on a mark while a highlight crosses it and after it goes (BUB-666)', focus.every(Boolean), focus)
+
   const stacked = await page.evaluate(() => {
     const root = document.createElement('p')
     const mark = () => Object.assign(document.createElement('span'), { className: 'x' })

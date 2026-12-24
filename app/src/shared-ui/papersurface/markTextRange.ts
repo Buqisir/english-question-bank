@@ -8,6 +8,15 @@ export function textNodesOf(element: Element): Text[] {
   return nodes
 }
 
+/** 挪动小卡标记会丢掉停在它上面的键盘焦点：挪完放回去，页面不滚。 */
+function keepingMarkFocus(move: () => void) {
+  const focused = document.activeElement
+  move()
+  if (focused instanceof HTMLElement && focused.matches(CARD_MARK_SELECTOR) && focused.isConnected && document.activeElement !== focused) {
+    focused.focus({ preventScroll: true })
+  }
+}
+
 /**
  * 标出几个文字节点连起来的 [from, to)（UTF-16）。区间跨加粗、斜体的词时是几段高亮，引线连第一段。
  * starts 给各节点在整段文字里的起点；不给就是首尾相接。返回收回高亮的函数。
@@ -39,20 +48,22 @@ export function markTextRange(
   })
   if (!marks.length) return null
   // 只隔着小卡标记（CardMark，没有文字）的两段并成一段，连标记一起包进去：不断开，引线也还是从句尾出发。
-  for (let index = marks.length - 2; index >= 0; index -= 1) {
-    const [mark, next] = [marks[index], marks[index + 1]]
-    let between = mark.nextSibling
-    while (between instanceof Element && between.matches(CARD_MARK_SELECTOR)) between = between.nextSibling
-    if (between !== next) continue
-    while (mark.nextSibling !== next) mark.append(mark.nextSibling!)
-    mark.append(...next.childNodes)
-    next.remove()
-    marks.splice(index + 1, 1)
-  }
+  keepingMarkFocus(() => {
+    for (let index = marks.length - 2; index >= 0; index -= 1) {
+      const [mark, next] = [marks[index], marks[index + 1]]
+      let between = mark.nextSibling
+      while (between instanceof Element && between.matches(CARD_MARK_SELECTOR)) between = between.nextSibling
+      if (between !== next) continue
+      while (mark.nextSibling !== next) mark.append(mark.nextSibling!)
+      mark.append(...next.childNodes)
+      next.remove()
+      marks.splice(index + 1, 1)
+    }
+  })
   // 同一句的几段之间不留空，折行和没标时一样。
   marks.slice(1).forEach((mark) => mark.classList.add('ps-evidence-anchor--continued'))
   marks.slice(0, -1).forEach((mark) => mark.classList.add('ps-evidence-anchor--continues'))
-  return () => {
+  return () => keepingMarkFocus(() => {
     for (const mark of marks) {
       if (!mark.isConnected) continue
       const parent = mark.parentElement
@@ -61,5 +72,5 @@ export function markTextRange(
       for (const child of [...parent?.children ?? []]) if (child.matches(CARD_MARK_SELECTOR) && !cardMarks.has(child)) child.remove()
       parent?.normalize()
     }
-  }
+  })
 }
