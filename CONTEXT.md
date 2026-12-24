@@ -118,7 +118,7 @@ _Avoid_: 写作解析 / writing explanation when the stored reviewed object is m
 The single universal, attainable-excellent sample response carried by a Writing Analysis as `modelAnswer` — written so a solid (~90-level) student could realistically reproduce it (high-frequency vocabulary, reliable structures, on the word-count target) yet still scores well. Not a native-speaker showcase, not a set of tiered samples, and not the source 下水文.
 _Avoid_: 范文 used loosely for any sample; sample essay when the curated, attainable one is meant; official / source model essay
 
-**Official Model Answer** (官方范文):
+**Official Model Answer** (参考范文 — the name printed on every surface; the AI one always says AI):
 The source-supplied 下水文 / 评分参考范文 stored on an application Writing Analysis as `officialModelAnswer`. Optional: omit when the source has none; never invent or AI-rewrite it; never attach it to continuation.
 _Avoid_: treating Model Answer as the official essay; filling this field by solving the prompt
 

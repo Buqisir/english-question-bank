@@ -199,12 +199,12 @@ const startsWithGiven = (text: string, given: string) => foldQuotes(text).starts
 
 /**
  * 应用文：框里已经印着标题、称呼、落款和题目给的开头句，范文里同样的部分不再重复，
- * 剩下的正文按空行分段。
+ * 剩下的正文一行一段（旧范文只用单个换行分段）。
  */
 function applicationEssayBody(essay: string, givenTop: readonly WritingGivenPart[], givenBottom: readonly WritingGivenPart[]): string[] {
   const given = [...givenTop, ...givenBottom].map(givenPlainText).filter(Boolean)
   const { paragraphs } = splitApplicationEssay(essay, given)
-  const result = [...paragraphs]
+  const result = paragraphs.flatMap(paragraph => paragraph.split('\n')).map(line => line.trim()).filter(Boolean)
   for (const lead of givenTop.map(givenPlainText)) {
     if (!lead || /^[^.!?]*$/.test(lead) || result.length === 0) continue
     const first = collapseSpace(result[0])
@@ -251,7 +251,67 @@ function writingGivenIdentity(part: WritingGivenPart): Record<string, string> {
   }
 }
 
-/** 作答框下面的一篇原卷范文：字和行照原样，不接框里给定的内容。 */
+/** 整卷数据里的这篇和讲评里存的原卷范文是同一篇（只差空白）时，框下面只印一次。 */
+function sameEssay(essay: UnofficialReferenceEssay, lectureSourceEssay: string | undefined): boolean {
+  return Boolean(lectureSourceEssay?.trim())
+    && collapseSpace(essay.paragraphs.map(paragraph => paragraph.text).join(' ')) === collapseSpace(lectureSourceEssay!)
+}
+
+type AnswerBoxBlock = Extract<WritingPageModel['blocks'][number], { kind: 'answerBox' }>
+
+/**
+ * 另一版范文的整框内容，和正在看的那版叠在同一格，只撑高：框按长的那版定高，
+ * 切换时框下面不跳，短的那版多出来的空白都在落款下面。字由 CSS 画，不进页面文字。
+ */
+function OtherEssaySpacer({ block, essay, isContinuation }: {
+  block: AnswerBoxBlock
+  essay: string
+  isContinuation: boolean
+}): ReactNode {
+  const continuation = isContinuation ? continuationEssayRests(essay, block.givenTop) : null
+  const lines = continuation?.extra ?? applicationEssayBody(essay, block.givenTop, block.givenBottom)
+  const givenTop = block.givenTop.map((part, index) => {
+    const text = givenPlainText(part)
+    const isTitle = typeof part !== 'string' && !('starterId' in part) && part.role === 'title'
+    const line = (
+      <p key={index}
+        className={['pi-writing-answer-given', 'pi-writing-essay-spacer', isTitle ? 'pi-writing-answer-given--title' : ''].filter(Boolean).join(' ')}
+        data-text={continuation
+          ? `${continuationStarterDisplayText(text, index)} ${continuation.rests[index] ?? ''}`.trim()
+          : filledApplicationGivenLine(essay, text) || text} />
+    )
+    return continuation ? <div key={index} className="pi-writing-continuation-row">{line}</div> : line
+  })
+  return (
+    <div className="pi-writing-essay-face" aria-hidden="true">
+      <div className="pi-writing-answer-top" style={block.drawingArea ? applicationDrawingAreaStyles.top : undefined}>
+        {block.drawingArea ? (
+          <>
+            <div style={applicationDrawingAreaStyles.given}>{givenTop}</div>
+            <div className="pi-writing-drawing-area pi-writing-essay-spacer" style={applicationDrawingAreaStyles.area}
+              data-text={block.drawingArea.inlines.map(node => node.text).join('')} />
+          </>
+        ) : givenTop}
+      </div>
+      {lines.length > 0 && (
+        <div className="pi-writing-answer-supplement">
+          <div className="retained-writing-answer-copy">
+            {lines.map((text, index) => <p key={index} className="retained-writing-answer-line pi-writing-essay-spacer" data-text={text} />)}
+          </div>
+        </div>
+      )}
+      {block.givenBottom.length > 0 && (
+        <div className="pi-writing-answer-bottom">
+          {block.givenBottom.map((part, index) => (
+            <p key={index} className="pi-writing-answer-given pi-writing-answer-given--tight pi-writing-essay-spacer" data-text={givenPlainText(part)} />
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+/** 作答框下面的一篇原卷范文：字照原样，一行一段（空行不印），不接框里给定的内容。 */
 function SourceEssaySection({ label, source, paragraphs, isContinuation }: {
   label: string
   source: 'official' | 'unofficial'
@@ -410,12 +470,6 @@ function WritingPaperPageContent({
               ? applicationEssayBody(lectureEssay.essay, block.givenTop, block.givenBottom)
               : null
             const essayLines = applicationEssay ?? continuationEssay?.extra ?? []
-            const otherContinuation = continuationEssay && lectureEssay?.otherEssay
-              ? continuationEssayRests(lectureEssay.otherEssay, block.givenTop)
-              : null
-            const otherLines = !lectureEssay?.otherEssay ? []
-              : otherContinuation ? otherContinuation.extra
-                : applicationEssayBody(lectureEssay.otherEssay, block.givenTop, block.givenBottom)
             const givenTop = block.givenTop.map((part, lineIndex) => {
                       const partKey = typeof part === 'string'
                         ? `t${lineIndex}`
@@ -472,10 +526,6 @@ function WritingPaperPageContent({
                           className="pi-writing-continuation-row"
                         >
                           {given}
-                          {otherContinuation?.rests[lineIndex] && (
-                            <p className="pi-writing-answer-given pi-writing-essay-spacer" aria-hidden="true"
-                              data-text={`${continuationStarterDisplayText(givenPlainText(part), lineIndex)} ${otherContinuation.rests[lineIndex]}`} />
-                          )}
                           {!continuationEssay && <span
                             className="pi-writing-continuation-writable-area"
                             data-canonical-continuation-writing-rhythm-role={
@@ -486,6 +536,68 @@ function WritingPaperPageContent({
                         </div>
                       )
                     })
+            const boxContent = (
+              <>
+                <div className="pi-writing-answer-top" style={block.drawingArea ? applicationDrawingAreaStyles.top : undefined}>
+                  {block.drawingArea ? (
+                    <>
+                      <div style={applicationDrawingAreaStyles.given}>{givenTop}</div>
+                      <div
+                        className="pi-writing-drawing-area"
+                        style={applicationDrawingAreaStyles.area}
+                        data-canonical-drawing-area-id={block.drawingArea.drawingAreaId}
+                        data-canonical-drawing-label-block-ref={block.drawingArea.labelBlockRef}
+                      >
+                        {block.drawingArea.inlines.map(node => (
+                          <span key={node.nodeId} data-canonical-content-node-id={node.nodeId}
+                            data-source-marks={sourceMarksAttr(node.marks)}>{node.text}</span>
+                        ))}
+                      </div>
+                    </>
+                  ) : givenTop}
+                </div>
+                {essayInBox && essayLines.length > 0 && (
+                  <div
+                    className="pi-writing-answer-supplement"
+                    data-writing-answer-supplement=""
+                  >
+                    <div className="retained-writing-answer">
+                      <section className="retained-writing-answer-section" data-model-answer-source="ai">
+                        <div className="retained-writing-answer-copy">
+                          {essayLines.map((paragraph, paragraphIndex) => (
+                            <p key={paragraphIndex} className="retained-writing-answer-line">{paragraph}</p>
+                          ))}
+                        </div>
+                      </section>
+                    </div>
+                  </div>
+                )}
+                {block.givenBottom.length > 0 && (
+                  <div className="pi-writing-answer-bottom" data-given-align={applicationClosingAlign(block.givenBottom) === 'left' ? 'left' : undefined}>
+                    {block.givenBottom.map((part, lineIndex) => (
+                      <p
+                        key={
+                          typeof part === 'string'
+                            ? `b${lineIndex}`
+                            : 'starterId' in part
+                              ? part.starterId
+                              : part.givenPartId
+                        }
+                        className="pi-writing-answer-given pi-writing-answer-given--tight"
+                        {...writingGivenIdentity(part)}
+                        data-canonical-application-writing-rhythm-role={
+                          typeof part !== 'string' && !('starterId' in part)
+                            ? 'given_closing'
+                            : undefined
+                        }
+                      >
+                        {writingGivenText(part)}
+                      </p>
+                    ))}
+                  </div>
+                )}
+              </>
+            )
             return (
               <Fragment key={index}>
                 {lectureEssay?.bar}
@@ -528,71 +640,14 @@ function WritingPaperPageContent({
                   onClick={onAnswerBoxActivate}
                   onKeyDown={handleAnswerBoxKeyDown}
                 >
-                  <div className="pi-writing-answer-top" style={block.drawingArea ? applicationDrawingAreaStyles.top : undefined}>
-                    {block.drawingArea ? (
-                      <>
-                        <div style={applicationDrawingAreaStyles.given}>{givenTop}</div>
-                        <div
-                          className="pi-writing-drawing-area"
-                          style={applicationDrawingAreaStyles.area}
-                          data-canonical-drawing-area-id={block.drawingArea.drawingAreaId}
-                          data-canonical-drawing-label-block-ref={block.drawingArea.labelBlockRef}
-                        >
-                          {block.drawingArea.inlines.map(node => (
-                            <span key={node.nodeId} data-canonical-content-node-id={node.nodeId}
-                              data-source-marks={sourceMarksAttr(node.marks)}>{node.text}</span>
-                          ))}
-                        </div>
-                      </>
-                    ) : givenTop}
-                  </div>
-                  {essayInBox && (essayLines.length > 0 || otherLines.length > 0) && (
-                    <div
-                      className="pi-writing-answer-supplement"
-                      data-writing-answer-supplement=""
-                    >
-                      <div className="retained-writing-answer">
-                        <section className="retained-writing-answer-section" data-model-answer-source="ai">
-                          <div className="retained-writing-answer-copy">
-                            {essayLines.map((paragraph, paragraphIndex) => (
-                              <p key={paragraphIndex} className="retained-writing-answer-line">{paragraph}</p>
-                            ))}
-                          </div>
-                          {otherLines.length > 0 && (
-                            <div className="retained-writing-answer-copy" aria-hidden="true">
-                              {otherLines.map((paragraph, paragraphIndex) => (
-                                <p key={paragraphIndex} className="retained-writing-answer-line pi-writing-essay-spacer" data-text={paragraph} />
-                              ))}
-                            </div>
-                          )}
-                        </section>
-                      </div>
-                    </div>
-                  )}
-                  {block.givenBottom.length > 0 && (
-                    <div className="pi-writing-answer-bottom" data-given-align={applicationClosingAlign(block.givenBottom) === 'left' ? 'left' : undefined}>
-                      {block.givenBottom.map((part, lineIndex) => (
-                        <p
-                          key={
-                            typeof part === 'string'
-                              ? `b${lineIndex}`
-                              : 'starterId' in part
-                                ? part.starterId
-                                : part.givenPartId
-                          }
-                          className="pi-writing-answer-given pi-writing-answer-given--tight"
-                          {...writingGivenIdentity(part)}
-                          data-canonical-application-writing-rhythm-role={
-                            typeof part !== 'string' && !('starterId' in part)
-                              ? 'given_closing'
-                              : undefined
-                          }
-                        >
-                          {writingGivenText(part)}
-                        </p>
-                      ))}
-                    </div>
-                  )}
+                  {essayInBox ? (
+                    <>
+                      <div className="pi-writing-essay-face">{boxContent}</div>
+                      {lectureEssay.otherEssay && (
+                        <OtherEssaySpacer block={block} essay={lectureEssay.otherEssay} isContinuation={isContinuationWriting} />
+                      )}
+                    </>
+                  ) : boxContent}
                 </div>
                 {lectureSourceEssay?.trim() && (
                   <SourceEssaySection
@@ -602,7 +657,7 @@ function WritingPaperPageContent({
                     isContinuation={isContinuationWriting}
                   />
                 )}
-                {unofficialReferenceEssays?.map(essay => (
+                {unofficialReferenceEssays?.filter(essay => !sameEssay(essay, lectureSourceEssay)).map(essay => (
                   <SourceEssaySection
                     key={essay.referenceId}
                     label={essay.provenance === 'unofficial' ? writingReferenceLabels.unofficial : writingReferenceLabels.source}

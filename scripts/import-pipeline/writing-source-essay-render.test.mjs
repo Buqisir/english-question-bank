@@ -57,6 +57,21 @@ test('older lectures: source essay alone leaves the box as printed; AI essay alo
   assert(!ai.html.includes('role="radio"'), 'one version needs no switch')
 })
 
+test('older AI essays keep one paragraph per line after a given opening sentence', () => {
+  const top = [given('title', 'Should We Join?'), given('opening', 'Good morning, everyone.')]
+  const { box } = render('application', top, [], { lectureEssay: { bar: null,
+    essay: 'Should We Join?\nGood morning, everyone. First reason.\nSecond reason.\nThank you for listening!' } })
+  assert.deepEqual(box, ['Should We Join?', 'Good morning, everyone.', 'First reason.', 'Second reason.', 'Thank you for listening!'])
+})
+
+test('a source essay stored both in the lecture and in the paper prints once below the box', () => {
+  const entry = (id, texts) => ({ referenceId: id, authority: 'source_reference',
+    paragraphs: texts.map((text, index) => ({ paragraphId: `${id}-${index}`, role: 'body', text })) })
+  const { below } = render('application', [given('title', 'Notice')], [], { lectureSourceEssay: 'Notice\n\nSource  body.',
+    unofficialReferenceEssays: [entry('same', ['Notice', 'Source body.']), entry('second', ['Another essay.'])] })
+  assert.deepEqual(below, ['参考范文', 'Notice', 'Source  body.', '参考范文', 'Another essay.'])
+})
+
 test('continuation: starters appear once in the box and the source essay stands below it', () => {
   const starters = ['One day it rained.', 'At last we met.'].map((text, index) => ({ starterId: `s${index}`, contentRef: `c${index}`, text, inlines: inlines(text) }))
   const { html, box, below } = render('continuation', starters, [], {
@@ -66,6 +81,7 @@ test('continuation: starters appear once in the box and the source essay stands 
   for (const line of ['One day it rained.', 'At last we met.', 'AI one.', 'AI two.']) assert.equal(times(box, line), 1, line)
   assert(!box.some(line => line.includes('Source') || line.includes('Other')))
   assert(html.includes('data-text="One day it rained. Other one."'))
+  assert(html.includes('pi-writing-essay-face" aria-hidden="true"'), 'the other version is a whole box of its own')
   assert.deepEqual(below, ['参考范文', 'One day it rained. Source one.', 'At last we met. Source two.'])
 })
 

@@ -138,8 +138,6 @@ try {
       lectureOpen: true, panelGroupId: 'group-fixture-application',
       groupId: 'group-fixture-application', sourceTaskType: 'application', analysis,
     }), analysis)
-    const html = renderToStaticMarkup(createElement(retained.RetainedModelAnswer, {}))
-    assert.doesNotMatch(html, /AI 参考范文|data-model-answer-source/)
   })
 
   const pageProps = {
@@ -151,10 +149,10 @@ try {
   }
   check('official-only retained answer stays visible without an AI answer', () => {
     const html = renderToStaticMarkup(createElement(writingPaperPage.WritingPaperPage, {
-      ...pageProps, retainedOfficialModelAnswer: officialModelAnswer,
+      ...pageProps, lectureSourceEssay: officialModelAnswer,
     }))
-    assert.match(html, /pi-writing-answer-box--lecture-open/)
-    assert.match(html, /data-writing-answer-supplement[\s\S]*官方范文/)
+    assert.doesNotMatch(html, /data-writing-answer-supplement/)
+    assert.match(html, /data-model-answer-source="official"[\s\S]*>参考范文</)
     assert.match(html, /sorting rubbish carefully/)
     assert.doesNotMatch(html, /AI 参考范文|data-model-answer-source="ai"/)
   })
@@ -168,7 +166,7 @@ try {
           paragraphs: [{ paragraphId: 'supplement-p1', role: 'body', text: 'UNOFFICIAL-ESSAY' }] },
       ],
     }))
-    assert.match(html, /data-model-answer-source="official"[\s\S]*官方参考范文[\s\S]*SOURCE-ESSAY/)
+    assert.match(html, /data-model-answer-source="official"[\s\S]*>参考范文<[\s\S]*SOURCE-ESSAY/)
     assert.match(html, /data-model-answer-source="unofficial"[\s\S]*非官方参考范文[\s\S]*UNOFFICIAL-ESSAY/)
     assert.doesNotMatch(html, /AI 参考范文|data-model-answer-source="ai"/)
   })
@@ -205,56 +203,32 @@ try {
       const officialHtml = renderToStaticMarkup(createElement(continuation.ContinuationAnalysisPanel, {
         analysis: { ...analysis, officialModelAnswer },
       }))
-      assert.match(officialHtml, /官方参考范文[\s\S]*sorting rubbish carefully/)
+      assert.match(officialHtml, />参考范文<[\s\S]*sorting rubbish carefully/)
       assert.doesNotMatch(officialHtml, /生成参考范文/)
     })
   }
 
-  const dualAnswerHtml = renderToStaticMarkup(
-    createElement(retained.RetainedModelAnswer, {
-      modelAnswer,
-      officialModelAnswer,
-    }),
-  )
-  check('dual model answers render in AI then official order with all paragraphs', () => {
-    assert.ok(dualAnswerHtml.indexOf('AI 参考范文') < dualAnswerHtml.indexOf('官方范文'))
-    for (const line of [...modelAnswer.split('\n'), ...officialModelAnswer.split('\n')]) {
-      if (line.length > 0) assert.ok(dualAnswerHtml.includes(line), `missing line: ${line}`)
-    }
-    assert.doesNotMatch(dualAnswerHtml, /HIDDEN-HIGHLIGHT-EXPRESSION|亮点表达|annotation|underline|arrow|leader|geometry/)
-  })
-
-  const aiOnlyHtml = renderToStaticMarkup(
-    createElement(retained.RetainedModelAnswer, { modelAnswer }),
-  )
-  check('an absent official answer leaves no empty official section', () => {
-    assert.ok(aiOnlyHtml.includes('AI 参考范文'))
-    assert.doesNotMatch(aiOnlyHtml, /官方范文/)
-  })
-
   const writingPageHtml = renderToStaticMarkup(
     createElement(writingPaperPage.WritingPaperPage, {
-      pageModel: {
-        blocks: [{
-          kind: 'answerBox',
-          label: '应用文答题区',
-          givenTop: ['Dear fellow students,'],
-          givenBottom: ['The Student Council'],
-        }],
-      },
-      children: null,
-      retainedModelAnswer: modelAnswer,
-      retainedOfficialModelAnswer: officialModelAnswer,
+      ...pageProps,
+      lectureEssay: { essay: modelAnswer, bar: 'AI 参考范文' },
+      lectureSourceEssay: officialModelAnswer,
     }),
   )
-  check('the left answer box grows around both model answers inside the box', () => {
-    assert.match(writingPageHtml, /pi-writing-answer-box--lecture-open/)
-    assert.match(
-      writingPageHtml,
-      /pi-writing-answer-box--lecture-open[\s\S]*data-writing-answer-supplement[\s\S]*AI 参考范文[\s\S]*官方范文/,
-    )
-    assert.doesNotMatch(writingPageHtml, /<\/div>\s*<aside class="pi-writing-answer-supplement"/)
-    assert.doesNotMatch(writingPageHtml, /pi-writing-highlights|HIDDEN-HIGHLIGHT-EXPRESSION/)
+  const officialAt = writingPageHtml.indexOf('data-model-answer-source="official"')
+  check('the AI essay grows the answer box; the source essay follows below it with all paragraphs', () => {
+    assert.match(writingPageHtml, /pi-writing-answer-box--lecture-open[\s\S]*data-writing-answer-supplement/)
+    assert.ok(writingPageHtml.indexOf('data-model-answer-source="ai"') < officialAt)
+    for (const line of [...modelAnswer.split('\n'), ...officialModelAnswer.split('\n')]) {
+      if (line.length > 0) assert.ok(writingPageHtml.includes(line), `missing line: ${line}`)
+    }
+    assert.doesNotMatch(writingPageHtml, /pi-writing-highlights|HIDDEN-HIGHLIGHT-EXPRESSION|亮点表达/)
+  })
+  check('an absent official answer leaves no empty official section', () => {
+    const html = renderToStaticMarkup(createElement(writingPaperPage.WritingPaperPage, {
+      ...pageProps, lectureEssay: { essay: modelAnswer, bar: null },
+    }))
+    assert.doesNotMatch(html, /参考范文|data-model-answer-source="official"/)
   })
 
   const writingCss = readFileSync(
