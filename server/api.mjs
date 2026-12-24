@@ -339,8 +339,8 @@ const LIBRARY_STORE_ROUTES = [
   [/^GET$/, /^\/api\/grammar-single-blank\/qc-queue$/, auth => (canReadGrammarQcQueue(auth) ? grammarSingleBlankStore.libraryIndex : null)],
   [/^(?:GET|POST)$/, /^\/api\/grammar-single-blank\/(?!qc-queue$)/, () => (grammarSingleBlankEnabled() ? grammarSingleBlankStore.libraryIndex : null)],
   [/./, PRINTS_DRAFT_BLOCKS, () => (grammarSingleBlankEnabled() ? grammarSingleBlankStore.libraryIndex : null)],
-  // Not the two that read no labels: one mistake's material, and the attempted list.
-  [/^GET$/, /^\/api\/(?:listening-(?:recommendations|mistakes(?!\/material$)|progress|skills|today|replay(?!\/attempted$))|my-space\/overview)(?:\/|$)/, () => listeningRecLabelStore.libraryIndex],
+  // Not the ones that read no labels: one mistake's material, the attempted list, and one notebook (only the list shows progress).
+  [/^GET$/, /^\/api\/(?:listening-(?:recommendations|materials|notebooks$|mistakes(?!\/material$)|progress|skills|today|replay(?!\/attempted$))|my-space\/overview)(?:\/|$)/, () => listeningRecLabelStore.libraryIndex],
   [/^POST$/, /^\/api\/listening-(?:attempts|sessions|dictation-results)$/, () => listeningRecLabelStore.libraryIndex],
 ]
 const similarFeedbackLog = createSimilarFeedbackLog({ dir: similarFeedbackLogDir, embeddingVersion: EMBEDDING_VERSION })

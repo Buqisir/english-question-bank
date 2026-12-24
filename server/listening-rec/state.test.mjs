@@ -10,6 +10,7 @@ import {
   currentMistakes, ensureFreshState, labelLookup, labelsVersionOf, listeningOverviewCounts, practicedUnits, skillStates,
   unitStates, weakestStem, weaknessOf,
 } from './state.mjs'
+import { ensureListeningNotebookDatabaseShape } from '../listening-notebook/store.mjs'
 import { rankByStemType, rankMaterials, seedOf } from './rank.mjs'
 
 const fresh = () => {
@@ -265,10 +266,10 @@ async function call(method, pathname, body, context) {
 
 test('routes: sessions, unit progress by keys or notebook, skills; inputs checked', async () => {
   const db = fresh()
-  db.exec(`CREATE TABLE listening_notebooks (id TEXT PRIMARY KEY, user_id TEXT NOT NULL);
-    CREATE TABLE listening_notebook_items (id TEXT PRIMARY KEY, notebook_id TEXT, paper_id TEXT, question_id TEXT, removed_at TEXT);
-    INSERT INTO listening_notebooks VALUES ('nb1', 'u1'), ('nb2', 'u2');
-    INSERT INTO listening_notebook_items VALUES ('i1', 'nb1', 'p1', 'question:listening:1', NULL), ('i2', 'nb1', 'p1', 'question:listening:9', NULL);`)
+  ensureListeningNotebookDatabaseShape(db)
+  db.exec(`INSERT INTO listening_notebooks (id, user_id, name, created_at, updated_at) VALUES ('nb1', 'u1', '甲', '2026', '2026'), ('nb2', 'u2', '乙', '2026', '2026');
+    INSERT INTO listening_notebook_items (id, notebook_id, paper_id, group_id, question_id, version_name, source_asset_version, publication_digest, snapshot_json, position, added_at)
+      VALUES ('i1', 'nb1', 'p1', 'g', 'question:listening:1', 'v1', 1, 'd', '{}', 0, '2026'), ('i2', 'nb1', 'p1', 'g', 'question:listening:9', 'v1', 1, 'd', '{}', 1, '2026');`)
   recordAttemptBatch(db, 'u1', [q('p1', 1)], { now: '2026-12-10T01:00:00.000Z' })
   const context = {
     session: { role: 'member', accountKind: 'human' },
