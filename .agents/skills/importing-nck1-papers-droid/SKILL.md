@@ -17,7 +17,7 @@ there only for papers inside a current Owner batch authorization.
 
 ## Loop
 
-1. `fast-import.mjs prep <id> --audio <file> --proofreaders <N> -- <init args>`
+1. `fast-import.mjs prep <id> --audio <file> --proofreaders <N> --general-workers -- <init args>`
    Choose N based on source-page density and available concurrency. Dispatch all
    printed round-1 proofreading prompts. Several papers may prep at once; prep never contacts Review.
 2. `fast-import.mjs after-proofread <id>`. Exit code 2 means a judgement stop: inspect

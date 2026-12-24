@@ -85,6 +85,7 @@ export function writeNextFile(fastDir, { paperId, command, status, feed, message
     writtenAt: now.toISOString().replace(/\.\d{3}Z$/u, 'Z'),
     ...(message ? { message } : {}),
     ...(log ? { log } : {}),
+    ...(workerRoles ? { workerRoles } : {}),
     queue: feed.queue.map(item => withAgent(item, workerRoles)),
     next: status === 'done' ? null : feed.next,
   }

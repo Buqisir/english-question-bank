@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
 import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
@@ -75,4 +76,20 @@ test('--general-workers changes the recorded roles only until the proofreaders a
   assert.equal(resolve({ recorded: 'general', generalAsked: true, initialized: true, dispatched: true }), 'general')
   assert.equal(resolve({ recorded: 'light', initialized: true, dispatched: true }), 'light')
   assert.equal(resolve({ initialized: true, dispatched: true }), 'general')
+})
+
+test('prep records the roles and next.json repeats them', (t) => {
+  const paperId = `paper-worker-roles-${process.pid}`
+  const work = path.resolve(import.meta.dirname, '../../imports/ocr-proofread', paperId)
+  t.after(() => rmSync(work, { recursive: true, force: true }))
+  // Without init arguments prep stops at init, before it touches a source, a service or the paper directory.
+  const prep = (...args) => {
+    const result = spawnSync(process.execPath, [path.join(import.meta.dirname, 'fast-import.mjs'), 'prep', paperId, ...args], { encoding: 'utf8' })
+    assert.match(result.stderr, /universal-nck1 init 参数/u)
+    const read = (name) => JSON.parse(readFileSync(path.join(work, 'fast', name), 'utf8'))
+    return [read('state.json').data.workerRoles, read('next.json').workerRoles]
+  }
+  assert.deepEqual(prep(), ['light', 'light'])
+  assert.deepEqual(prep('--general-workers'), ['general', 'general'])
+  assert.deepEqual(prep(), ['general', 'general'])
 })
