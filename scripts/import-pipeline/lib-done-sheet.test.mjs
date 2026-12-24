@@ -24,12 +24,14 @@ const ANALYSES = {
 }
 
 // Where the cards sit on the page is import-cards.test.mjs's; here the stored document says it.
-const judgeCards = ({ stored }) => ({ digests: { [group('reading-a')]: 'text-1' }, ids: (stored?.cards ?? []).map(({ id }) => id), content: JSON.stringify(stored?.cards ?? []), elsewhere: false,
+// Judged on the whole passages, not on the page's copy, which leaves the figures out.
+const judgeCards = ({ stored, consumption }) => ({ digests: consumption.whole ? { [group('reading-a')]: 'text-1' } : {}, ids: (stored?.cards ?? []).map(({ id }) => id), content: JSON.stringify(stored?.cards ?? []), elsewhere: false,
   bySentence: 0, missing: [], wrongAnswer: [], ...stored?.judged })
 // Answers like the server, so one removed thing online is one line changed in `routes`.
 function server({ version = 'v1', revisionId = 'rev-1' } = {}) {
   const base = BASE.replace('v1', version)
   const routes = {
+    [`/api/paper-canonical/consumption?paperId=${paperId}`]: { whole: true },
     [`/api/paper-browse/open?paperId=${paperId}`]: {
       version, publicationDigest: `sha256:${version}`, assetBase: base,
       asset: { content: { groups: {

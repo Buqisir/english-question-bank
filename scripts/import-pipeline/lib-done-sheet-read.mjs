@@ -71,6 +71,16 @@ export async function readOnlineRevision(paperId, get) {
   return status === 200 && body?.productReview?.status === 'ok' ? revisions(body.productReview) : {}
 }
 
+/** The passages and answers online, whole: what reading cards are written on once the paper is published. */
+export async function readOnlinePassages(paperId, get) {
+  const body = async target => {
+    const { status, body: found } = await get(`${target}?paperId=${encodeURIComponent(paperId)}`)
+    if (status !== 200 || !found) throw new Error(`读线上这份卷失败：${target} HTTP ${status}`)
+    return found
+  }
+  return { consumption: await body('/api/paper-canonical/consumption'), answerKey: (await body('/api/paper-browse/open')).asset.answerKey }
+}
+
 /** The stored sheet stops counting; its parts stay, so the next one can still tell 过期 from 缺. */
 export function expireDoneSheet(fast, reason) {
   const file = path.join(fast, DONE_SHEET_FILE)
@@ -132,7 +142,9 @@ export async function readOnline(paperId, get, { judgeCards = onlineCards } = {}
     ({ publicationDigest: source.publicationDigest, status: pack?.status ?? null, pageCounts: pack?.pageCounts ?? null, sha256: pack?.manifestFile?.sha256 ?? null }))
   online.phrases = await read(`/api/search-phrases/${id}`, ({ groups: stored, missing }) => ({ groups: stored, missing }),
     { absent: () => ({ groups: {}, missing: groups.filter(({ groupType }) => PROFILED.has(groupType)).map(({ groupId }) => groupId), absent: true }) })
-  const cardsNow = stored => judgeCards({ stored, consumption, answerKey: asset.answerKey })
+  // The page carries a figure's bytes apart, and a passage whose figure is missing has no text to place a card on.
+  const whole = await read(`/api/paper-canonical/consumption?paperId=${id}`, body => body)
+  const cardsNow = stored => (whole.unread ? { unread: whole.unread } : judgeCards({ stored, consumption: whole, answerKey: asset.answerKey }))
   online.readingCards = await read(`/api/reading-cards/${id}`, cardsNow, { absent: () => cardsNow(null) })
   const firstUploaded = () => read(`/api/import-agent-reviews/papers/${id}`, ({ revisions: all }) => all?.map(({ createdAt }) => createdAt).filter(Boolean).sort()[0] ?? { unread: '服务器没给出首次上传时间' }, { as: get.asImporter })
   // Tells a paper from before the import wrote reading cards from one that was left without.

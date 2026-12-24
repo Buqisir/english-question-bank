@@ -175,6 +175,12 @@ test('what was decided about one card never lands on another when the draft lose
   assert.deepEqual(read('round-1/check-request.json').cards.map(({ id }) => id), [ids[1]])
 }))
 
+test('a rewritten passage is not offered this paper’s own earlier entries', () => workspace(({ read, step }) => {
+  const entry = { category: '俗语', title: 'calling 天职', concept: '生来该做的事。', sources: [] }
+  step(paper(), { 'x-r1-0123abcd': entry, 'other-r1-0123abcd': entry })
+  assert.deepEqual(Object.keys(read('round-1/request.json').concepts), ['other-r1-0123abcd'])
+}))
+
 test('two cards on the same spot stop for a decision instead of failing', () => workspace(({ write, read, step }) => {
   step()
   write('round-1/draft.json', { groups: [{ group: 'reading-a', cards: [card(), card({ anchor: 'soft water', question: null, questionLine: '' })] }, { group: 'cloze', cards: [], none: '没有' }] })

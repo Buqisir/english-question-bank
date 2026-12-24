@@ -725,15 +725,15 @@ export async function pushReadingCards(paperId, { file = option('--file'), repla
   const online = await read()
   if (!online?.cards.length && !cards.cards.length) return console.log(JSON.stringify({ paperId, cards: 0, status: 'reading_cards_none' }))
   const now = cardsContent(paperId, online ?? {})
-  if (online?.cards.length && ![last, cardsContent(paperId, cards)].includes(now) && !replace) fail(`线上的 ${online.cards.length} 张不是这台机器上次传的那份，别处写过或改过，没有上传。先看线上改了什么，确认要换掉再加 --replace`)
+  if (online?.cards.length && ![last, cardsContent(paperId, cards)].includes(now) && !replace) fail(`线上的 ${online.cards.length} 张不是这台机器上次传的那份，别处写过或改过，没有上传。先看线上改了什么：要留的写进 decisions.json 重跑 cards，都不要的再加 --replace`)
   // 共用条目里只有本卷自己编号的可以跟着改。
   const own = Object.keys(cards.concepts ?? {}).filter(id => isImportCard(paperId, id))
   const body = { ...cards, ...(own.length ? { overwriteConcepts: own } : {}) }
-  await request(route, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+  const { conceptsChanged = 0 } = await request(route, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
   const stored = await read()
   if (digestJson(stored?.cards ?? null) !== digestJson(body.cards) || cardsContent(paperId, stored) !== cardsContent(paperId, cards)) fail('阅读小卡读回来和上传的不一样')
   writeFileSync(lastFile, `${JSON.stringify({ paperId, content: cardsContent(paperId, stored) })}\n`)
-  console.log(JSON.stringify({ paperId, cards: stored.cards.length, status: 'reading_cards_uploaded' }))
+  console.log(JSON.stringify({ paperId, cards: stored.cards.length, conceptsChanged, status: 'reading_cards_uploaded' }))
 }
 
 // 听力省流量音轨（F2）：导题机器从 playback.mp3 转好的 Opus WebM，软发布后上传侧库，按 playback sha 绑定。

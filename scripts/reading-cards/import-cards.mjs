@@ -180,7 +180,9 @@ const FIXABLE = ['anchor', 'category', 'title', 'concept', 'here', 'question', '
  * 走到下一步：{ action, round?, … }。action：write 派写卡；fix-draft 草稿没过自查；check 派核对；fix-check 核对结果不完整；
  * decide 主 Agent 逐条定；done 定稿 document 已算好。
  */
-export function advanceCards({ dir, paperId, groups, source, concepts = {} }) {
+export function advanceCards({ dir, paperId, groups, source, concepts: all = {} }) {
+  // 本卷自己上一轮写的不给：那几条跟着本卷的定稿走，引用它会让定稿和线上永远对不上。
+  const concepts = Object.fromEntries(Object.entries(all).filter(([id]) => !isImportCard(paperId, id)))
   const file = (round, name) => path.join(dir, roundName(round), name)
   const rounds = existsSync(dir) ? readdirSync(dir).map(name => Number(/^round-(\d+)$/u.exec(name)?.[1])).filter(Boolean).sort((a, b) => a - b) : []
   const wanted = new Map(groups.map(group => [group.group, group]))
@@ -243,6 +245,8 @@ export function advanceCards({ dir, paperId, groups, source, concepts = {} }) {
       const decision = said?.decision || said?.card ? said : null
       const bad = problem => open.push({ id: card.id, of, group: card.group, anchor: card.anchor, ...found, need: problem })
       if (decision && decision.of !== of) { bad('以前的决定不是对着现在这张卡和这条意见写的，重新定'); continue }
+      if (decision && !decision.reason?.trim()) { bad('要写理由'); continue }
+      if (said?.sharedNote) sharedNotes.push({ id: card.id, conceptId: card.conceptId ?? null, note: said.sharedNote })
       let final = card
       const changes = Object.fromEntries(Object.entries(decision?.card ?? {}).filter(([key]) => FIXABLE.includes(key)))
       // 写卡的和核对的，有一个觉得可能违反就扣着，建议删的也给 Owner 看到。条号和理由只留在本机，不上传。
@@ -267,7 +271,6 @@ export function advanceCards({ dir, paperId, groups, source, concepts = {} }) {
           final = { ...card, ...changes }
         }
       }
-      if (decision?.sharedNote) sharedNotes.push({ id: card.id, conceptId: card.conceptId ?? null, note: decision.sharedNote })
       const wrongNow = cardProblems(final, requests.get(card.group), request.concepts)
       if (wrongNow.length) { bad(`改过以后：${wrongNow.join('；')}`); continue }
       const shown = spelled(final)
@@ -299,7 +302,7 @@ export function advanceCards({ dir, paperId, groups, source, concepts = {} }) {
     body, waitingOwner, none, sharedNotes, counts } }
 }
 
-export const DECISION_FORMAT = '{ "decisions": [{ "id": "…", "of": "照抄这条的 of", "decision": "adopt" | "reject" | "drop"（核对只说要改，你看完决定不出）, "reason": "…", "card": { 采纳「改」时写改过的字段 } }] }'
+export const DECISION_FORMAT = '{ "decisions": [{ "id": "…", "of": "照抄这条的 of", "decision": "adopt" | "reject" | "drop"（核对只说要改，你看完决定不出）, "reason": "…", "card": { 采纳「改」时写改过的字段 }, "sharedNote": "全站共用条目要改时写" }] }'
 
 const RULES = 'prompts/reading-cards-v1.md'
 const CHECK_RULES = 'prompts/reading-cards-check-v1.md'
