@@ -322,11 +322,17 @@ function likeness(a, b) {
 const holdsLetters = (long, short) => { let at = 0; for (const letter of long) if (letter === short[at]) at++; return at === short.length }
 const sameSentence = (wanted, said) => wanted.length > 5 ? likeness(wanted, said) >= 0.7
   : Math.abs(wanted.length - said.length) <= 1 && (wanted.length < said.length ? holdsLetters(said, wanted) : holdsLetters(wanted, said))
-function soundsWritten({ en }, words) {
+function soundsWritten({ en }, tokens) {
   const wanted = letters(en)
+  // As the engine wrote them: "1230." for "12:30." reads as one thousand two hundred thirty word by word.
+  const words = []
+  for (const { runId, rawRunText, startSeconds, endSeconds } of tokens) {
+    if (words.at(-1)?.runId === runId) words.at(-1).endSeconds = endSeconds
+    else words.push({ runId, said: letters(rawRunText), startSeconds, endSeconds })
+  }
   let best = null
   for (let from = 0; from < words.length; from++) for (let to = from + 1, said = ''; to <= words.length; to++) {
-    said += letters(words[to - 1].token)
+    said += words[to - 1].said
     if (said.length > wanted.length * 1.5) break
     const like = likeness(wanted, said)
     if (like > (best?.like ?? 0) && sameSentence(wanted, said)) best = { like, start: words[from].startSeconds, end: words[to - 1].endSeconds }

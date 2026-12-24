@@ -36,6 +36,16 @@ test('a sentence one recognition lost gets its time from the other one', () => {
   }
 })
 
+test('a time of day written as one number is the same time to its end', () => {
+  const lines = SCRIPT.with(1, 'It is 12:30.')
+  const document = { listening: { transcript: [{ ...DOCUMENT.listening.transcript[0], text: TEXT.replace(SCRIPT[1], lines[1]) }] } }
+  const heard = window(reading(2, { 1: 'It is 1230.' }), reading(50, { 1: 'It is 1230.' }))
+  const found = alignListeningSentences({ document, review: REVIEW, apple: heard, whisper: [] }).segments[0]
+  const { from, end } = time(found, 1, 0)
+  assert.equal(from, 'recognition')
+  assert.ok(end >= starts(2)[1] + 1.1, `${end}`)
+})
+
 test('a first word stretched back over the pause does not take the silence with it', () => {
   const stretched = from => reading(from).map((word, k) => k === 3 ? { ...word, start: word.start - 1 } : word)
   assert.equal(stretched(2)[3].text, 'Can')
