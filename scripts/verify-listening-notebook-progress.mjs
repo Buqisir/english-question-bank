@@ -163,6 +163,10 @@ try {
   await page.getByRole('textbox', { name: '听到的句子' }).fill('I would like to borrow a book')
   await page.getByRole('button', { name: '对照原句' }).click()
   await page.waitForFunction(() => document.querySelector('.dictation-word'))
+  // 对照一出来就已经存在本机（或已经发到）；发送在后面，机器忙时会晚一点到，等它到了再数。
+  const keptLocally = await page.evaluate(() => Object.keys(localStorage).some(key => key.startsWith('eqb.study-outbox') && key.includes('|dictation:')))
+  assert.ok(keptLocally || posts.dictations.length, 'the dictation is on this device before it is sent')
+  for (const deadline = Date.now() + 10_000; !posts.dictations.length && Date.now() < deadline;) await page.waitForTimeout(50)
   assert.equal(posts.dictations.length, 1, 'one dictation recorded')
   assert.equal(posts.dictations[0].sessionId, batch.session.id, 'the dictation carries the checked session id')
   assert.match(posts.dictations[0].clientId, uuid)
