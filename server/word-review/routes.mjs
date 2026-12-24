@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { defineRoute, readJsonRouteBody } from '../router/index.mjs'
 import { assertJsonContentType, assertSameOrigin } from '../paper-translation/csrf.mjs'
+import { assertStudyOwner } from '../auth/requestOwner.mjs'
 import { resolveDataUserId } from '../auth/auth.mjs'
 import { viewerFromContext } from '../vocabulary-notebook/runtime.mjs'
 
@@ -42,6 +43,7 @@ async function write(request, response, context, run) {
   const requestId = randomUUID()
   try {
     assertSameOrigin(request, { publicOrigin: publicOrigin(context) })
+    assertStudyOwner(request, context)
     assertJsonContentType(request)
     const body = await readJsonRouteBody(request, { maxBytes: BODY_LIMIT })
     send(response, 200, run(context.wordReview, resolveDataUserId(context), body))

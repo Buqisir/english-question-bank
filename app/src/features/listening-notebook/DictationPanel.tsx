@@ -11,7 +11,8 @@ import {
 } from '../../../../shared/listening-rec/dictation.mjs'
 import { clipPlayer, type ClipResult } from '../paper-browse/clipPlayer'
 import { listeningAudioRange } from '../paper-browse/ListeningSegmentPlayer'
-import type { DictationCauseInfo, DictationSave } from './api'
+import { randomId } from '../../services/randomId.ts'
+import type { DictationSave, DictationSaveState, SaveDictation } from './api'
 
 /**
  * 听写证据句（Spec v2 第三刀）：只放这道题的证据原句，写下来再逐词对照。
@@ -27,8 +28,6 @@ export type DictationTarget = {
   wrong: boolean
   source: Pick<DictationSave, 'paperId' | 'questionId' | 'sourceAssetVersion'>
 }
-
-type Saved = { id: string; cause: DictationCauseInfo }
 
 const SLOW_RATE = 0.75
 
@@ -62,7 +61,7 @@ export function DictationPanel({ target, audio, activate, defaultMode, save, onC
   activate: (audio: HTMLAudioElement) => void
   defaultMode: DictationMode
   /** 登录了才记；分享页没有。 */
-  save?: (dictation: DictationSave) => Promise<Saved>
+  save?: SaveDictation
   onClose: () => void
   /** 对照了（true）或重新写（false）：对照后原文可以露出来。 */
   onCompared?: (compared: boolean) => void
@@ -77,8 +76,7 @@ export function DictationPanel({ target, audio, activate, defaultMode, save, onC
   const [blanksTyped, setBlanksTyped] = useState<Record<number, string>>({})
   const [result, setResult] = useState<DictationResult | null>(null)
   const [unknown, setUnknown] = useState<string[]>([])
-  const [saved, setSaved] = useState<Saved | null>(null)
-  const [saveFailed, setSaveFailed] = useState(false)
+  const [saved, setSaved] = useState<DictationSaveState | null>(null)
   const words = useMemo(() => dictationWords(sentence.en), [sentence.en])
   const blanks = useMemo(() => new Set(dictationBlanks(sentence.en)), [sentence.en])
   const headingId = useId()
@@ -101,21 +99,14 @@ export function DictationPanel({ target, audio, activate, defaultMode, save, onC
   // 新开的面板还没对照：原文要遮住（换题再回来时上一次的「已对照」不算）。
   useEffect(() => { onCompared?.(false) }, [onCompared])
 
-  // 一次一次排队存：第一次还没回来就点「不认识」，第二次要等拿到 id 再改同一条，不另插一条。
-  const savingRef = useRef<Promise<string | undefined>>(Promise.resolve(undefined))
-  function record(next: DictationResult, nextUnknown: string[], fresh: boolean) {
-    if (!save) return
-    setSaveFailed(false)
-    savingRef.current = savingRef.current.then(async previous => {
-      try {
-        const result = await save({ ...target.source, sentenceId: sentence.id, id: fresh ? undefined : previous, mode, asked: next.asked,
-          correct: next.correct, missed: next.missed, unknown: nextUnknown })
-        setSaved(result)
-        return result.id
-      } catch {
-        setSaveFailed(true)
-        return fresh ? undefined : previous
-      }
+  // 一次对照一个编号：之后点「不认识」改的是同一条。
+  const savingId = useRef('')
+  function record(next: DictationResult, nextUnknown: string[]) {
+    const clientId = savingId.current
+    save?.({ ...target.source, clientId, sentenceId: sentence.id, sentenceText: sentence.en, mode, asked: next.asked, correct: next.correct,
+      missed: next.missed, unknown: nextUnknown }, state => {
+      // 已经「再写一次」了，上一次的结果不再显示。
+      if (savingId.current === clientId) setSaved(state)
     })
   }
 
@@ -126,18 +117,20 @@ export function DictationPanel({ target, audio, activate, defaultMode, save, onC
     setUnknown([])
     setSaved(null)
     onCompared?.(true)
-    record(next, [], true)
+    savingId.current = randomId()
+    record(next, [])
   }
 
   function toggleUnknown(word: string) {
     if (!result) return
     const next = unknown.includes(word) ? unknown.filter(item => item !== word) : [...unknown, word]
     setUnknown(next)
-    record(result, next, false)
+    record(result, next)
   }
 
   function again() {
     onCompared?.(false)
+    savingId.current = ''
     setResult(null)
     setUnknown([])
     setSaved(null)
@@ -211,12 +204,13 @@ export function DictationPanel({ target, audio, activate, defaultMode, save, onC
         {missedWords.map(word => <ChipToggle key={word} pressed={unknown.includes(word)} onClick={() => toggleUnknown(word)}>
           <span lang="en">{word}</span></ChipToggle>)}
       </div>}
-      {target.wrong && saved && <p className="dictation-cause">
+      {target.wrong && saved?.status === 'saved' && saved.cause && <p className="dictation-cause">
         <span className="notebook-muted">错因</span>
         <Chip>{saved.cause.label}</Chip>
         <InfoButton question="这是什么意思？" topic={saved.cause.label}><p>{saved.cause.hint}</p></InfoButton>
       </p>}
-      {saveFailed && <Notice kind="error">没记上，结果只在这一页。</Notice>}
+      {saved?.status === 'pending' && <Notice kind="info">还没传上，联网后自动补传。</Notice>}
+      {saved?.status === 'rejected' && <Notice kind="error">没记上，结果只在这一页。</Notice>}
       <div className="dictation-controls">
         <Button tone="strong" size="sm" onClick={again}>再写一次</Button>
       </div>

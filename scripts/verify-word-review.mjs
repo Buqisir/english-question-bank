@@ -135,7 +135,27 @@ check('deleting a word from the notebook removes its card', summary.total === 19
 check('summary splits fresh, learning and known', summary.mastery.fresh + summary.mastery.learning + summary.mastery.known === 19)
 
 check('unsupported learners are refused', throwsCode(() => runtime.queue('u1', { learner: 'student:abc' }), 'WORD_REVIEW_LEARNER_UNSUPPORTED'))
-check('bad answers are refused', throwsCode(() => runtime.answer('u1', { answers: [{ clientMutationId: 'x', cardId: 'y', rating: 'easy' }] }), 'WORD_REVIEW_REQUEST_INVALID'))
+check('a malformed batch is refused', throwsCode(() => runtime.answer('u1', { answers: [] }), 'WORD_REVIEW_REQUEST_INVALID'))
+check('one bad answer is named and the rest of the batch is saved', (() => {
+  const [card] = runtime.queue('u1', { timeZone: 'Asia/Shanghai' }).cards
+  const { results } = runtime.answer('u1', { answers: [
+    { clientMutationId: 'bad-rating', cardId: card.id, rating: 'easy' }, { clientMutationId: 'gone', cardId: 'no-such-card', rating: 'good' }, null,
+    { clientMutationId: 'beside-bad', cardId: card.id, rating: 'good', reviewedAt: now.toISOString() },
+  ] })
+  return results.map((row) => row.status).join() === 'invalid,missing,invalid,saved'
+})())
+check('two devices answering the same card both count, in the order they were answered', (() => {
+  const [card] = runtime.queue('u1', { timeZone: 'Asia/Shanghai' }).cards
+  const at = (minutes) => new Date(now.getTime() - minutes * 60_000).toISOString()
+  const online = runtime.answer('u1', { answers: [{ clientMutationId: 'phone', cardId: card.id, rating: 'good', reviewedAt: at(5) }] }).results[0]
+  // 平板 10 分钟前断网答的，现在才传到：两次都记，不倒退到更早的时间。
+  const late = runtime.answer('u1', { answers: [{ clientMutationId: 'tablet', cardId: card.id, rating: 'good', reviewedAt: at(10) }] }).results[0]
+  const handle = openUserDatabase()
+  const row = handle.prepare('SELECT last_review FROM word_review_cards WHERE id = ?').get(card.id)
+  handle.close()
+  return online.status === 'saved' && late.status === 'saved' && row.last_review === at(5)
+    && runtime.answer('u1', { answers: [{ clientMutationId: 'tablet', cardId: card.id, rating: 'good', reviewedAt: at(10) }] }).results[0].status === 'duplicate'
+})())
 check('prefs accept at most two known gloss languages',
   runtime.savePrefs('u1', { glossLangs: ['vi', 'zh-Hans'], dailyNew: 10, autoFromNotebook: true }).dailyNew === 10
   && throwsCode(() => runtime.savePrefs('u1', { glossLangs: ['vi'], dailyNew: 10, dailyReviewMax: 5, autoFromNotebook: true }), 'WORD_REVIEW_PREFS_INVALID')
@@ -190,9 +210,9 @@ check('cards follow later notebook changes (late gloss, renamed headword) withou
     && after.lexical_key === 'lemma:latest' && after.reps === fsrsBefore.reps && after.stability === fsrsBefore.stability && after.due === fsrsBefore.due
     && runtime.masteryByEntryIds('u4', ['lemma:latest']).get('lemma:latest') === 'learning'
 })())
-check('an over-long client id is refused instead of being cut into a collision', throwsCode(() => runtime.answer('u1', { answers: [
+check('an over-long client id is refused instead of being cut into a collision', runtime.answer('u1', { answers: [
   { clientMutationId: 'x'.repeat(81), cardId: first.id, rating: 'good', reviewedAt: now.toISOString() },
-] }), 'WORD_REVIEW_REQUEST_INVALID'))
+] }).results[0].status === 'invalid')
 check('notebook v2: legacy places and anchored places both find the word in the sentence; entry and sense ids reach the card', (() => {
   const legacy = runtime.queue('u3', {}).cards[0]
   const cafe = runtime.queue('u5', {}).cards[0]
