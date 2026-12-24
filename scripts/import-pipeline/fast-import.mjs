@@ -92,7 +92,7 @@ import { checkOnlinePack } from '../paper-walk/block-pdf.mjs'
 import { DONE_SHEET_FILE, buildDoneSheet, doneSheetFixes, doneSheetHeadline, doneSheetTable } from './lib-done-sheet.mjs'
 import { expireDoneSheet, onlineSession, readLocal, readOnline, readOnlineRevision } from './lib-done-sheet-read.mjs'
 import { FINDING_DECISION_FORMAT, advanceLectureReview, findingLines, lectureReviewerCount, lectureReviewPrompt, reviewerFile } from './lib-lecture-review.mjs'
-import { LISTENING_LECTURE_GROUP, advanceListeningLectureReview, listeningDraftDigest, listeningLectureReviewers, listeningLectureStop } from './lib-listening-lecture-review.mjs'
+import { LISTENING_LECTURE_GROUP, advanceListeningLectureReview, listeningDraftDigest, listeningLectureReviewers, listeningLectureStop, repairsOnlineVersion } from './lib-listening-lecture-review.mjs'
 import { overwrittenLines } from './lib-line-restore.mjs'
 
 const root = path.resolve(import.meta.dirname, '../..')
@@ -2544,7 +2544,7 @@ export async function finish(ctx, args, { referenceStages = {}, readStatus } = {
   if (solver) enqueue(nextFeed, solver)
   // And the readers of the listening explanation (BUB-680), on the draft installed above.
   if (hasListening(ctx)) {
-    for (const reviewer of listeningLectureReviewers(ctx, advanceListeningLectureReview(ctx, { repair: repairsOnlineVersion(ctx) }))) enqueue(nextFeed, reviewer)
+    for (const reviewer of listeningLectureReviewers(ctx, advanceListeningLectureReview(ctx))) enqueue(nextFeed, reviewer)
   }
   setNext(nextFeed, `node scripts/import-pipeline/fast-import.mjs ${target.local ? 'preview-local' : 'submit'} ${ctx.paperId}`)
 }
@@ -2594,9 +2594,6 @@ function paperQaCheck(ctx) {
   return { ...summarizePaperQa(report, readPaperQaDecisions(path.join(ctx.fast, PAPER_QA_DECISIONS))), checked: report.products.length > 0 || report.issues.length > 0 }
 }
 
-const repairsOnlineVersion = ctx => Boolean(ctx.state.data.feedbackFix || ctx.state.data.listeningRedo
-  || existsSync(path.join(ctx.paperDir, 'signals/review-restore.json')))
-
 // BUB-625 (Owner 2026-12-23): a new paper goes online once, with its lectures. Before this rule the
 // first online version had none and lecture-redo published a second one. Repairs of a version that is
 // already online keep their own flow (repair.mjs, lecture-redo.mjs), so they are only told.
@@ -2635,10 +2632,18 @@ export async function submit(ctx, args) {
       fail(`feedback-fix 要求 --resolves 恰好覆盖：${expected.join(',')}`)
     }
   }
+  const localPreview = args.includes('--local-preview')
+  const resume = `node scripts/import-pipeline/fast-import.mjs ${localPreview ? 'preview-local' : 'submit'} ${ctx.paperId}${resolves ? ` --resolves ${resolves}` : ''}${removedFiles ? ` --removed-files ${removedFiles}` : ''}`
   if (ctx.state.data.listeningRedo) assertListeningRedoReady(ctx)
   else {
     assertReferenceProductsReady(ctx)
     assertListeningAnalysisReady(ctx)
+    if (hasListening(ctx)) {
+      const review = advanceListeningLectureReview(ctx)
+      const stop = listeningLectureStop(ctx, review, { resume })
+      if (stop) throw new Stop(stop.message, stop.details)
+      if (review) say(`听力讲解已复核（${review.findings} 条意见，采纳 ${review.adopted} 条）`)
+    }
   }
   // Always re-read before a possibly cached push step; no preview/submit bypass.
   const gate = assertImportSubmissionReady(ctx.paperDir)
@@ -2649,22 +2654,14 @@ export async function submit(ctx, args) {
     }
     say(`生成听核包：node scripts/import-pipeline/listening-owner-review-pack.mjs ${ctx.paperId} --output <仓库外新目录>`)
   }
-  const localPreview = args.includes('--local-preview')
   if (target.local && !localPreview && ctx.state.steps.push && !ctx.state.steps.push.finishedAt && !reconciledPush(ctx)) {
     fail('SOURCE_REFERENCES_RECONCILIATION_REQUIRED: 未完成的 push 须先只读对账，禁止重放')
   }
   if (localPreview && !target.local) fail('preview-local 只允许已绑定的 loopback Review，禁止访问生产')
   if (!ctx.state.steps['pdf-qa']?.finishedAt) fail('先运行 finish，并在 PDF 目检后再送审')
-  const resume = `node scripts/import-pipeline/fast-import.mjs ${localPreview ? 'preview-local' : 'submit'} ${ctx.paperId}${resolves ? ` --resolves ${resolves}` : ''}${removedFiles ? ` --removed-files ${removedFiles}` : ''}`
   if (ctx.state.data.blindSolve) {
     const stop = blindSolveStop(runBlindSolve(ctx), { localPreview, resume })
     if (stop) throw new Stop(stop.message, stop.details)
-  }
-  if (hasListening(ctx)) {
-    const review = advanceListeningLectureReview(ctx, { repair: repairsOnlineVersion(ctx) || Boolean(ctx.state.steps.push?.finishedAt) })
-    const stop = listeningLectureStop(ctx, review, { resume })
-    if (stop) throw new Stop(stop.message, stop.details)
-    if (review) say(`听力讲解已复核（${review.findings} 条意见，采纳 ${review.adopted} 条）`)
   }
   // Re-run on the current products: a fix made since finish clears its own finding.
   const paperQa = paperQaCheck(ctx)

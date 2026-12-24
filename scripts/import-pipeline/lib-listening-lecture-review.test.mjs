@@ -3,6 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
+import { assertListeningLectureReviewed } from './batch-run.mjs'
 import { advanceListeningLectureReview, listeningDraftDigest, listeningLectureReviewers, listeningLectureStop } from './lib-listening-lecture-review.mjs'
 
 const write = (file, value) => writeFileSync(file, JSON.stringify(value))
@@ -11,7 +12,7 @@ const resume = 'fast-import.mjs preview-local x'
 function workspace(t, paperId = 'paper-mock-x') {
   const fast = mkdtempSync(path.join(os.tmpdir(), 'listening-lecture-'))
   t.after(() => rmSync(fast, { recursive: true, force: true }))
-  const ctx = { paperId, fast, state: { steps: {}, data: {} } }
+  const ctx = { paperId, fast, paperDir: path.join(fast, 'paper'), state: { steps: {}, data: {} } }
   const draft = path.join(fast, 'listening-analysis-authored.json')
   const review = path.join(fast, 'listening-lecture-review')
   return {
@@ -69,12 +70,32 @@ test('papers without a new draft, and versions sealed or online before this revi
   const paper = workspace(t)
   assert.equal(advanceListeningLectureReview(paper.ctx), null)
   paper.save('讲解')
-  assert.equal(advanceListeningLectureReview(paper.ctx, { repair: true }), null)
-  paper.ctx.state.steps['local-preview'] = { finishedAt: '2026-12-24T00:00:00.000Z' }
-  assert.equal(advanceListeningLectureReview(paper.ctx), null)
+  const { steps, data } = paper.ctx.state
+  data.feedbackFix = {}
+  assert.equal(advanceListeningLectureReview(paper.ctx), null, 'a repair of an online version')
+  delete data.feedbackFix
+  for (const step of ['push', 'local-preview']) {
+    steps[step] = { finishedAt: '2026-12-24T00:00:00.000Z' }
+    assert.equal(advanceListeningLectureReview(paper.ctx), null, step)
+    delete steps[step]
+  }
   // A paper whose review has begun keeps it, sealed or not.
-  delete paper.ctx.state.steps['local-preview']
   assert.equal(advanceListeningLectureReview(paper.ctx).action, 'review')
-  paper.ctx.state.steps['local-preview'] = { finishedAt: '2026-12-24T00:00:00.000Z' }
-  assert.equal(advanceListeningLectureReview(paper.ctx, { repair: true }).action, 'review')
+  steps['local-preview'] = { finishedAt: '2026-12-24T00:00:00.000Z' }
+  assert.equal(advanceListeningLectureReview(paper.ctx).action, 'review')
+  // A re-cut keeps the explanation and never records a draft digest.
+  data.listeningRedo = {}
+  assert.equal(paper.stop(), null)
+  delete data.listeningRedo
+  rmSync(path.join(paper.ctx.fast, 'listening-analysis-authored.json'))
+  assert.match(paper.stop().message, /讲解稿 .* 不见了/u, 'a begun review never passes without its draft')
+})
+
+test('the batch holds only this paper, before it takes the production lock', t => {
+  const paper = workspace(t)
+  paper.save('讲解')
+  paper.install()
+  assert.throws(() => assertListeningLectureReviewed(paper.ctx), { kind: 'needs_listening_review', message: /还没复核完/u })
+  paper.read(1, [])
+  assertListeningLectureReviewed(paper.ctx)
 })

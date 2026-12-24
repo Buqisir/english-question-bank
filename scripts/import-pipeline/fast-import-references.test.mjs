@@ -1574,12 +1574,21 @@ test('submit and local preview require the current successful listening installa
   analysis.questions[questionId].optionTranslationsZh.B = '乘火车'
   const { authored, request } = writeListeningDraftFixture(ctx, analysis)
   await finish(ctx, [], options)
+  const draft = readFileSync(authored)
   rmSync(authored)
   await finish(ctx, [], options)
   const valid = readFileSync(staged)
   assert.equal(JSON.parse(valid).questions[questionId].optionTranslationsZh.B, '乘火车')
   const receipt = ctx.state.steps['listening-sentences']
   assert.equal(receipt.result.analysisSha256, sha256(valid))
+  // BUB-680: finish opened the review, and neither upload passes before the explanation was read.
+  await assert.rejects(() => submit(ctx, []), /讲解稿 .* 不见了/u)
+  writeFileSync(authored, draft)
+  await finish(ctx, [], options)
+  for (const args of [[], ['--local-preview']]) await assert.rejects(() => submit(ctx, args), /听力讲解还没复核完/u)
+  for (const reviewer of [1, 2]) {
+    json(path.join(ctx.fast, `listening-lecture-review/round-1-reviewer-${reviewer}.json`), { groups: ['listening-unit'], findings: [] })
+  }
   await assert.rejects(() => submit(ctx, []), { code: 'IMPORT_SUBMIT_LISTENING_NOT_USABLE' })
   appendFileSync(staged, ' ')
   await assertBlocked()
