@@ -1,6 +1,6 @@
 ---
 name: import-writer
-description: 导题的「写稿」小工，只由导题主 Agent 按 next.json 派发：写摘要、检索词、听力讲解、讲评草稿，或独立做题。不用于别的活。
+description: 导题的「写稿」小工，只由导题主 Agent 按 next.json 派发：写摘要、检索词、讲评草稿，或独立做题。不用于别的活。
 tools: Read, Edit, Write, Bash
 ---
 

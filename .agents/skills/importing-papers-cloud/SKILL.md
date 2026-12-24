@@ -58,8 +58,10 @@ cat imports/ocr-proofread/<id>/fast/next.json
 角色在会话启动时读入。`prep` 之前先看 Agent 工具的角色名单：三个都在就照常跑；缺任何一个，给 `prep` 加 `--general-workers`，整份卷用通用子代理。
 用哪一套由 `prep` 记进 `fast/state.json`（`workerRoles`，`next.json` 里也有），中途压缩或换会话也照它走，同一份卷不混用。
 例外只有听力讲解：实测轻装写的错更多，轻装的卷也派通用子代理，`next.json` 已经这样写。
+只退一类活时写 `--general-workers 校对` 或 `--general-workers 讲评`（两样都退写 `校对,讲评`；「讲评」只管写稿，复核不退）。校对派出后不能再改。
+每一批的头一份卷要核（2026-12-24 定）：答案页全看、题目页抽一半，逐字对原页，校对实错超过 2 处，后面的卷加 `校对`；讲评复核后采纳的意见超过 3 条，后面的卷加 `讲评`。
 返工、补写要重派而找不到原小工时，看 `workerRoles`：`light` 就用原来那类活的角色（校对 `import-proofreader`，摘要、检索、做题、讲评改稿 `import-writer`，
-复核 `import-reviewer`），`general` 用通用子代理。记着 `light` 而本会话角色名单里没有它们时，换一个认得到的会话接着做。
+复核 `import-reviewer`；听力讲解仍用通用子代理），`general` 用通用子代理，`light-except-proofread`、`light-except-lecture` 里点名的那类用通用子代理。记着 `light` 开头而本会话角色名单里没有它们时，换一个认得到的会话接着做。
 
 ### 独立做题（BUB-624）
 

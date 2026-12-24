@@ -41,27 +41,52 @@ const LIGHT_ROLES = { lecture: 'import-writer', 'lecture-review': 'import-review
 const GENERAL_WORK = new Set(['listening-analysis'])
 const lightRole = ({ kind, round }) => kind === 'worker' ? (round === 1 ? 'import-proofreader' : 'import-writer') : LIGHT_ROLES[kind]
 
-// Which roles a `prep` run records. --general-workers can still change the record until the
-// proofreaders are handed out; after that a paper cannot switch, and asking for it is an error.
-// A paper started before the roles existed has no record and stays on general subagents.
-export function resolveWorkerRoles({ recorded, generalAsked, initialized, dispatched }) {
-  if (!generalAsked) return recorded ?? (initialized ? 'general' : 'light')
-  if (recorded === 'light' && dispatched) {
-    throw new Error('这份卷的校对已按轻装角色派出，不能再改用 --general-workers。去掉这个参数继续；角色认不到就换一个认得到的会话接着做')
-  }
-  return 'general'
+// One paper uses one way of dispatching from start to end, recorded by `prep` as `workerRoles`:
+// 'light', 'general', or 'light-except-…' when one kind of work went back to general subagents.
+const GENERAL_KINDS = new Map([['校对', 'proofread'], ['讲评', 'lecture']])
+const EXCEPT = 'light-except-'
+
+/** What `--general-workers [校对|讲评|校对,讲评]` asks to record; null when the flag is absent. */
+export function askedWorkerRoles(args) {
+  const index = args.indexOf('--general-workers')
+  if (index === -1) return null
+  const value = args[index + 1]
+  if (value === undefined || value.startsWith('--')) return 'general'
+  const names = value.split(/[,，]/u)
+  if (names.some(name => !GENERAL_KINDS.has(name))) throw new Error('--general-workers 只收「校对」「讲评」，两样都要写成「校对,讲评」；不带值就是整份卷用通用子代理')
+  return EXCEPT + [...GENERAL_KINDS].filter(([name]) => names.includes(name)).map(([, kind]) => kind).join('+')
 }
 
-// One paper uses one way of dispatching from start to end: `prep` records it, and a paper started
-// before the roles existed has no record and stays on general subagents.
+// The record can change until the proofreaders are handed out; after that a paper cannot switch,
+// and asking for it is an error. A paper started before the roles existed has no record and stays
+// on general subagents.
+export function resolveWorkerRoles({ recorded, asked, initialized, dispatched }) {
+  const current = recorded ?? (initialized ? 'general' : 'light')
+  if (!asked || asked === current) return current
+  if (dispatched) throw new Error(`这份卷已按 ${current} 派出校对，不能再改成 ${asked}。去掉 --general-workers 继续；角色认不到就换一个认得到的会话接着做`)
+  return asked
+}
+
+function usesLightRole(item, workerRoles) {
+  if (GENERAL_WORK.has(item.work)) return false
+  if (workerRoles === 'light') return true
+  if (!workerRoles?.startsWith(EXCEPT)) return false
+  const general = workerRoles.slice(EXCEPT.length).split('+')
+  return !(general.includes('proofread') && item.kind === 'worker' && item.round === 1)
+    && !(general.includes('lecture') && item.kind === 'lecture')
+}
+
 export function withAgent(item, workerRoles) {
   const light = lightRole(item)
   return {
     ...item,
-    ...(light ? { agent: workerRoles === 'light' && !GENERAL_WORK.has(item.work) ? light : 'general-purpose' } : {}),
+    ...(light ? { agent: usesLightRole(item, workerRoles) ? light : 'general-purpose' } : {}),
     ...(item.worker ? { worker: withAgent(item.worker, workerRoles) } : {}),
   }
 }
+
+/** The queue item of one round-2 worker; `kind` is a WORKER_TIERS key. */
+export const round2Item = ({ kind, label, outputs, prompt }) => ({ kind: 'worker', round: 2, work: kind, label, tier: WORKER_TIERS[kind], outputs, prompt })
 
 export function createNextFeed() {
   return { queue: [], next: null }
