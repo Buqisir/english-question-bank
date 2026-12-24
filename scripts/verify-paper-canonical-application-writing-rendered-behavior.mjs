@@ -1403,7 +1403,7 @@ async function assertActualPaperSurfaceArtifacts() {
         asset: pilotAsset,
       }))
       await page.route('**/paper-assets/**/analyses/**', (route) => {
-        if (route.request().url().endsWith(
+        if (new URL(route.request().url()).pathname.endsWith(
           '/analyses/writing-analysis-v1.json',
         )) {
           writingAnalysisRequestCount += 1

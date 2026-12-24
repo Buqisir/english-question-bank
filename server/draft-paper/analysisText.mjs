@@ -16,6 +16,7 @@ import { canonicalSourceConsumptionForGroup } from '../paper-canonical/consumerR
 import { findOwningPaper } from '../figures/owningPaper.mjs'
 import { boundPublicationPaths, readCommittedAssetJson, requestPublicationReader } from '../paper-canonical/visibility.mjs'
 import { figureEvidenceTexts } from '../../shared/analysis/figureEvidence.mjs'
+import { writingAnalysisForReading } from '../../shared/writing/essayParagraphs.mjs'
 
 const MAX_ANALYSIS_TEXT_LENGTH = 600
 
@@ -46,16 +47,19 @@ function findOwningPublication(root, groupId, reader) {
   }, { reader })
 }
 
-function readGroupAnalysis({ paperAssetsDir, canonicalConsumption, reader = requestPublicationReader() }, groupId, fileName, cache) {
+// 一份随卷发布的文件（路径从版本目录算起）；同一份只读一次。
+function readGroupFile({ paperAssetsDir, canonicalConsumption, reader = requestPublicationReader() }, groupId, relative, cache) {
   const source = canonicalSourceConsumptionForGroup(canonicalConsumption, groupId)
   const bound = source?.sourceAssetVersion != null || source?.selections?.some(selection => selection.groupIds?.includes(groupId))
   const owner = bound ? { paperId: source.paperId, row: boundPublicationPaths(paperAssetsDir, source, reader).row }
     : findOwningPublication(paperAssetsDir, groupId, reader)
   if (!owner) return null
-  const key = JSON.stringify([owner.paperId, owner.row.version_name, fileName])
-  if (!cache.has(key)) cache.set(key, readCommittedAssetJson(paperAssetsDir, owner.paperId, owner.row, path.join('analyses', fileName)))
+  const key = JSON.stringify([owner.paperId, owner.row.version_name, relative])
+  if (!cache.has(key)) cache.set(key, readCommittedAssetJson(paperAssetsDir, owner.paperId, owner.row, relative))
   return cache.get(key)
 }
+
+const readGroupAnalysis = (deps, groupId, fileName, cache) => readGroupFile(deps, groupId, path.join('analyses', fileName), cache)
 
 function formatReadingText(entry) {
   if (!entry) return ''
@@ -195,7 +199,9 @@ export function loadGroupOfficialModelAnswers(items, deps) {
     const detail = item?.detail
     if (!detail || !['writing', 'continuation'].includes(String(detail.groupType || ''))) continue
     const groupId = detail.id
-    const writing = readGroupAnalysis(deps, groupId, 'writing-analysis-v1.json', writingByAssetDir)
+    // 和讲评页一样，范文按整段读（BUB-667）。
+    const writing = writingAnalysisForReading(readGroupAnalysis(deps, groupId, 'writing-analysis-v1.json', writingByAssetDir),
+      readGroupFile(deps, groupId, 'source-references-v1.json', writingByAssetDir))
     const officialModelAnswer = writing?.groups?.[groupId]?.writing?.officialModelAnswer
     if (typeof officialModelAnswer === 'string' && officialModelAnswer.trim()) {
       result.set(groupId, officialModelAnswer)
