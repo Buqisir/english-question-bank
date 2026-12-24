@@ -74,6 +74,7 @@ const storageScripts = [
   'scripts/import-pipeline/lib-figure-text-check.test.mjs',
   'scripts/import-pipeline/lib-line-restore.test.mjs',
   'scripts/import-pipeline/lib-stray-text.test.mjs',
+  'scripts/import-pipeline/lib-misplaced-essay.test.mjs',
   'scripts/import-pipeline/lib-transcript-tail.test.mjs',
   'scripts/import-pipeline/lib-grammar-label.test.mjs',
   'scripts/import-pipeline/lib-table-image.test.mjs',

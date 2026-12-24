@@ -42,6 +42,7 @@ import { NCK1_OCR_CONFIRMATION_FILE_NAME, NCK1_OCR_EVIDENCE_FILE_NAME } from '..
 import { analysisPdfRetired } from './lib-fast-products.mjs'
 import { carryAbsenceReview } from './lib-absence-review.mjs'
 import { LINE_RESTORE_RULE, planLineRestore } from './lib-line-restore.mjs'
+import { MISPLACED_ESSAY_RULE, planMisplacedEssay } from './lib-misplaced-essay.mjs'
 import { STRAY_TEXT_RULE, planStrayText } from './lib-stray-text.mjs'
 import { SPLICED_TEXT_RULE, planSplicedCut } from './lib-spliced-text.mjs'
 import { TRANSCRIPT_TAIL_RULE, planTranscriptTail } from './lib-transcript-tail.mjs'
@@ -117,6 +118,7 @@ export function classifyFindings(report) {
   const tails = []
   const strays = []
   const spliced = []
+  const essays = []
   const labels = []
   for (const finding of report.findings.filter(item => item.route === 'repair')) {
     const { ruleId } = finding
@@ -127,6 +129,7 @@ export function classifyFindings(report) {
     else if (ruleId === TRANSCRIPT_TAIL_RULE) tails.push(finding)
     else if (ruleId === STRAY_TEXT_RULE) strays.push(finding)
     else if (ruleId === SPLICED_TEXT_RULE) spliced.push(finding)
+    else if (ruleId === MISPLACED_ESSAY_RULE) essays.push(finding)
     else if (ruleId === TABLE_IMAGE_RULE) images.push(finding)
     else if (ruleId === CLEAN_PICTURE_RULE) pictures.push(finding)
     else if (ruleId === GRAMMAR_LABEL_RULE || ruleId === MISSING_METADATA_RULE) labels.push(finding)
@@ -141,7 +144,7 @@ export function classifyFindings(report) {
       skipped.push({ key: finding.key, reason })
     }
   }
-  return { text, options, answers, structure, listening, spelling, promptGivens, lines, tails, spliced, strays, images, pictures, labels, skipped, owner }
+  return { text, options, answers, structure, listening, spelling, promptGivens, lines, tails, spliced, strays, essays, images, pictures, labels, skipped, owner }
 }
 
 // The walk reads the printed number from the page, so it may come as a string ("3").
@@ -443,6 +446,7 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
   const restored = restoreLines({ bundle, plan, documents, fixed, skipped })
   const cuts = [...cutTranscriptTails({ bundle, plan, documents, fixed, skipped }), ...cutSplicedTexts({ bundle, plan, documents, fixed, skipped })]
   restored.push(...cuts)
+  restored.push(...putEssays({ bundle, plan, documents, fixed, skipped }))
   restored.push(...cutStrayText({ bundle, plan, documents, fixed, skipped }))
   // 0a'. Tables cropped as pictures become tables: same bound files, same reflow.
   restored.push(...tablesFromImages({ bundle, plan, documents, fixed, skipped }))
@@ -852,6 +856,24 @@ export function cutTranscriptTails({ bundle, plan, documents, fixed, skipped }) 
     fixed.push(finding.key)
   }
   return cut
+}
+
+// A model essay stored under the wrong writing task gives way to the one the paper prints (lib-misplaced-essay.mjs).
+export function putEssays({ bundle, plan, documents, fixed, skipped }) {
+  const put = []
+  const read = file => (existsSync(path.join(bundle, file)) ? readJson(path.join(bundle, file)) : null)
+  for (const finding of plan.essays) {
+    const refused = !read(CONFIRMATION_FILE) ? '这份卷没有原卷确认稿，证明不了范文印的是什么'
+      : read(WRITING_GIVENS_REVIEW_FILE) ? '作文框给定内容绑着旧的写作题，交人工' : boundToSource(bundle, { confirmationKept: true })
+    const planned = refused ? { reason: refused } : planMisplacedEssay({ materialization: read(MATERIALIZATION_FILE), confirmation: read(CONFIRMATION_FILE),
+      review: read(REVIEW_FILE), report: read(OCR_REPORT_FILE), sourceReferences: read(SOURCE_REFERENCES_FILE), documents }, finding)
+    if (planned.reason) { skipped.push({ key: finding.key, reason: planned.reason }); continue }
+    writeSource(bundle, { materialization: planned.materialization, confirmation: null, review: planned.review })
+    const { reason, ownerRef, coordinatorRef } = finding.detail
+    put.push({ key: finding.key, reason, ...(ownerRef ? { ownerRef } : {}), ...(coordinatorRef ? { coordinatorRef } : {}), removedText: planned.removed, targets: [planned.pointer] })
+    fixed.push(finding.key)
+  }
+  return put
 }
 
 // Why the start of this passage cannot change in this run, or null.
@@ -1354,7 +1376,7 @@ export async function repairFromWalk({ paperId, findingsFile, round, work, dryRu
   const plan = classifyFindings(report)
   const result = { paperId, fromRevisionId: report.revisionId, revisionId: null, softPublished: false,
     fixed: [], skipped: plan.skipped, owner: plan.owner }
-  if (!plan.text.length && !plan.options.length && !plan.answers.length && !plan.structure.length && !plan.listening.length && !plan.spelling.length && !plan.promptGivens.length && !plan.lines.length && !plan.tails.length && !plan.spliced.length && !plan.strays.length && !plan.images.length && !plan.pictures.length && !plan.labels.length) {
+  if (!plan.text.length && !plan.options.length && !plan.answers.length && !plan.structure.length && !plan.listening.length && !plan.spelling.length && !plan.promptGivens.length && !plan.lines.length && !plan.tails.length && !plan.spliced.length && !plan.strays.length && !plan.essays.length && !plan.images.length && !plan.pictures.length && !plan.labels.length) {
     if (!existsSync(requestFile)) writeFileSync(requestFile, jsonText(identity))
     writeUploadReceipt(resultFile, result)
     return result
