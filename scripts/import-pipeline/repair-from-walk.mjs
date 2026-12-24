@@ -40,6 +40,7 @@ import { NCK1_OCR_CONFIRMATION_FILE_NAME, NCK1_OCR_EVIDENCE_FILE_NAME } from '..
 import { analysisPdfRetired } from './lib-fast-products.mjs'
 import { carryAbsenceReview } from './lib-absence-review.mjs'
 import { LINE_RESTORE_RULE, planLineRestore } from './lib-line-restore.mjs'
+import { STRAY_TEXT_RULE, planStrayText } from './lib-stray-text.mjs'
 import { TRANSCRIPT_TAIL_RULE, planTranscriptTail } from './lib-transcript-tail.mjs'
 import { CLEAN_PICTURE_RULE, planCleanPicture } from './lib-clean-picture.mjs'
 import { BLOCK_POINTER, TABLE_IMAGE_RULE, bindTables, planTableImages } from './lib-table-image.mjs'
@@ -111,6 +112,7 @@ export function classifyFindings(report) {
   const images = []
   const pictures = []
   const tails = []
+  const strays = []
   const labels = []
   for (const finding of report.findings.filter(item => item.route === 'repair')) {
     const { ruleId } = finding
@@ -119,6 +121,7 @@ export function classifyFindings(report) {
     else if (STRUCTURE_RULES.has(ruleId)) structure.push(finding)
     else if (ruleId === LINE_RESTORE_RULE) lines.push(finding)
     else if (ruleId === TRANSCRIPT_TAIL_RULE) tails.push(finding)
+    else if (ruleId === STRAY_TEXT_RULE) strays.push(finding)
     else if (ruleId === TABLE_IMAGE_RULE) images.push(finding)
     else if (ruleId === CLEAN_PICTURE_RULE) pictures.push(finding)
     else if (ruleId === GRAMMAR_LABEL_RULE || ruleId === MISSING_METADATA_RULE) labels.push(finding)
@@ -133,7 +136,7 @@ export function classifyFindings(report) {
       skipped.push({ key: finding.key, reason })
     }
   }
-  return { text, options, answers, structure, listening, spelling, promptGivens, lines, tails, images, pictures, labels, skipped, owner }
+  return { text, options, answers, structure, listening, spelling, promptGivens, lines, tails, strays, images, pictures, labels, skipped, owner }
 }
 
 // The walk reads the printed number from the page, so it may come as a string ("3").
@@ -435,6 +438,7 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
   const restored = restoreLines({ bundle, plan, documents, fixed, skipped })
   const tails = cutTranscriptTails({ bundle, plan, documents, fixed, skipped })
   restored.push(...tails)
+  restored.push(...cutStrayText({ bundle, plan, documents, fixed, skipped }))
   // 0a'. Tables cropped as pictures become tables: same bound files, same reflow.
   restored.push(...tablesFromImages({ bundle, plan, documents, fixed, skipped }))
   restored.push(...cleanPictures({ bundle, plan, fixed, skipped }))
@@ -718,14 +722,16 @@ function boundToSource(bundle, { confirmationKept = false } = {}) {
 
 // `confirmation: null` keeps the confirmed text byte for byte.
 // Writes a changed source with the two overlays that name its bytes.
-export function writeSource(bundle, { materialization, confirmation, review, transcriptCut = false }) {
+export function writeSource(bundle, { materialization, confirmation, review, transcriptCut = false, stemCut = null }) {
   const write = (file, value) => {
     const text = jsonText(value)
     writeFileSync(path.join(bundle, file), text)
     return sha256(Buffer.from(text))
   }
   const before = readJson(path.join(bundle, MATERIALIZATION_FILE))
-  const listening = transcriptCut ? { ...before.listening, transcript: materialization.listening.transcript } : before.listening
+  const listening = structuredClone(before.listening)
+  if (transcriptCut) listening.transcript = materialization.listening.transcript
+  if (stemCut !== null) listening.questions[stemCut].stem = materialization.listening.questions[stemCut].stem
   deepStrictEqual([materialization.listening, materialization.listeningSourceDecision, materialization.sourcePresentation],
     [listening, before.listeningSourceDecision, before.sourcePresentation], '改源稿不能动听力部分')
   // Given writing text points at paragraphs of the groups, so it follows a source whose groups are untouched.
@@ -772,6 +778,14 @@ export function cleanPictures({ bundle, plan, fixed, skipped }) {
 const hasBlockPointer = value => (typeof value === 'string' ? BLOCK_POINTER.test(value)
   : value !== null && typeof value === 'object' && Object.values(value).some(hasBlockPointer))
 
+// Why paragraphs below cannot move in this run, or null.
+function movesBlocks(bundle, plan) {
+  if (plan.lines.length) return '这处修复会移动正文的位置，和改回错行分两轮做'
+  const naming = jsonFiles(bundle).filter(file => ![REVIEW_FILE, OCR_REPORT_FILE].includes(file) && !file.startsWith('signals/') && !file.startsWith('products/')
+    && hasBlockPointer(readJson(path.join(bundle, file))))
+  return naming.length ? `${naming.join('、')} 按位置指着正文段落，移动后会错位，交人工` : null
+}
+
 export function tablesFromImages({ bundle, plan, documents, fixed, skipped }) {
   if (!plan.images.length) return []
   const at = file => path.join(bundle, file)
@@ -781,10 +795,8 @@ export function tablesFromImages({ bundle, plan, documents, fixed, skipped }) {
   if (bound) return refuse(bound)
   // Paragraphs move the blocks below them; only the review and the correction report follow.
   if (plan.images.some(finding => finding.detail?.paragraphs)) {
-    if (plan.lines.length) return refuse('图改成段落会移动正文的位置，和改回错行分两轮做')
-    const naming = jsonFiles(bundle).filter(file => ![REVIEW_FILE, OCR_REPORT_FILE].includes(file) && !file.startsWith('signals/') && !file.startsWith('products/')
-      && hasBlockPointer(readJson(at(file))))
-    if (naming.length) return refuse(`${naming.join('、')} 按位置指着正文段落，改成段落后会错位，交人工`)
+    const moves = movesBlocks(bundle, plan)
+    if (moves) return refuse(moves)
   }
   const materialization = readJson(at(MATERIALIZATION_FILE))
   const { next, tables, refused } = planTableImages({ materialization, evidence: readJson(at(EVIDENCE_FILE)),
@@ -822,6 +834,34 @@ export function cutTranscriptTails({ bundle, plan, documents, fixed, skipped }) 
     writeSource(bundle, { materialization: planned.materialization, confirmation: null, review: planned.review, transcriptCut: true })
     if (planned.analysis) documents['analysis-listening.json'] = planned.analysis
     cut.push({ key: finding.key, reason: finding.detail.reason, removedLines: planned.removed, targets: [planned.pointer] })
+    fixed.push(finding.key)
+  }
+  return cut
+}
+
+// Why the start of this passage cannot change in this run, or null.
+function passageHeld(bundle, plan, documents, { blockId, paragraph }) {
+  if (existsSync(path.join(bundle, WRITING_GIVENS_REVIEW_FILE))) return '作文框给定内容绑着旧的正文，交人工'
+  if (joinedBlocks(bundle).some(ids => ids.includes(blockId))) return '这一段已和别的段落接成一段，交人工'
+  if (mentions(documents, blockId)) return '讲评引用了这一段，交人工'
+  return paragraph ? movesBlocks(bundle, plan) : null
+}
+
+// Chinese hints left in a listening stem or before a passage are cut off (lib-stray-text.mjs).
+export function cutStrayText({ bundle, plan, documents, fixed, skipped }) {
+  const cut = []
+  const at = file => path.join(bundle, file)
+  for (const finding of plan.strays) {
+    const refused = boundToSource(bundle, { confirmationKept: true })
+    const planned = refused ? { reason: refused } : planStrayText({ materialization: readJson(at(MATERIALIZATION_FILE)), review: readJson(at(REVIEW_FILE)),
+      report: existsSync(at(OCR_REPORT_FILE)) ? readJson(at(OCR_REPORT_FILE)) : null,
+      summaries: existsSync(at(SUMMARIES_FILE)) ? readJson(at(SUMMARIES_FILE)) : null }, finding)
+    const reason = planned.reason ?? (planned.blockId ? passageHeld(bundle, plan, documents, planned) : null)
+    if (reason) { skipped.push({ key: finding.key, reason }); continue }
+    writeSource(bundle, { materialization: planned.materialization, confirmation: null, review: planned.review, stemCut: planned.stem ?? null })
+    if (planned.report) writeFileSync(at(OCR_REPORT_FILE), jsonText(planned.report))
+    if (planned.paragraph && planned.summaries) writeFileSync(at(SUMMARIES_FILE), jsonText(planned.summaries))
+    cut.push({ key: finding.key, reason: finding.detail.reason, removedText: planned.removed, paragraphs: Boolean(planned.paragraph), targets: planned.paragraph ? [] : [planned.pointer] })
     fixed.push(finding.key)
   }
   return cut
@@ -1253,7 +1293,7 @@ export async function repairFromWalk({ paperId, findingsFile, round, work, dryRu
   const plan = classifyFindings(report)
   const result = { paperId, fromRevisionId: report.revisionId, revisionId: null, softPublished: false,
     fixed: [], skipped: plan.skipped, owner: plan.owner }
-  if (!plan.text.length && !plan.options.length && !plan.answers.length && !plan.structure.length && !plan.listening.length && !plan.spelling.length && !plan.promptGivens.length && !plan.lines.length && !plan.tails.length && !plan.images.length && !plan.pictures.length && !plan.labels.length) {
+  if (!plan.text.length && !plan.options.length && !plan.answers.length && !plan.structure.length && !plan.listening.length && !plan.spelling.length && !plan.promptGivens.length && !plan.lines.length && !plan.tails.length && !plan.strays.length && !plan.images.length && !plan.pictures.length && !plan.labels.length) {
     if (!existsSync(requestFile)) writeFileSync(requestFile, jsonText(identity))
     writeUploadReceipt(resultFile, result)
     return result
