@@ -31,6 +31,12 @@ function compatibilityDiagnostic(asset, groupId) {
   }
 }
 
+// An option's picture is shown like any other figure: the sharp display variant when there is one.
+function shownPicture(artifact) {
+  const { sha256, mimeType, encodedBytes } = artifact.displayVariant ?? artifact
+  return { sha256, src: `data:${mimeType};base64,${encodedBytes}` }
+}
+
 export function formatCanonicalBlankVisibleText(questionNo, hint) {
   return `${questionNo}${hint ? `(${hint})` : ''}`
 }
@@ -383,8 +389,7 @@ export function buildCanonicalReadingConsumptionSurfaceData({
             canonicalContent: option.content,
             ...(option.figure ? { figure: {
               mediaId: option.figure.mediaId,
-              sha256: option.figure.mediaArtifact.sha256,
-              src: `data:${option.figure.mediaArtifact.mimeType};base64,${option.figure.mediaArtifact.encodedBytes}`,
+              ...shownPicture(option.figure.mediaArtifact),
             } } : {}),
           })),
           canonicalIdentity: {

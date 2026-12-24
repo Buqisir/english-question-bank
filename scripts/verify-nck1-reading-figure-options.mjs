@@ -12,6 +12,7 @@ import { buildNck1ReviewConsumption, printConsumption } from '../server/import-r
 import { validateNck1SourceMaterialization } from '../shared/paper-canonical/nck1SourceMaterialization.mjs'
 import { canonicalConsumptionPrintPayload } from './import-pipeline/canonical-consumption-print-payload.mjs'
 import { buildPrintHtml } from '../server/print-renderer.mjs'
+import { buildCanonicalReadingConsumptionSurfaceData } from '../shared/paper-normalization/canonicalPaperGroupSurfaceAdapter.mjs'
 
 const fixture = makeSyntheticNck1DocxFixture({ mediaLayout: true })
 const produced = produceNck1DocxMaterialization({ paperId: fixture.paperId, documents: fixture.sourceDocuments })
@@ -180,6 +181,29 @@ for (const versionType of ['student', 'teacher']) {
     assert(!html.includes('<strong>【答案】</strong>'))
   }
   printHtml.set(versionType, html)
+}
+
+// A picture replaced by a sharper one is a display variant; the options must show it, on paper and on screen (BUB-635).
+{
+  const sharp = structuredClone(consumption)
+  const bytes = Buffer.concat([Buffer.from(consumption.mediaArtifacts.find(item => item.mediaId === figures[0].mediaId).encodedBytes, 'base64'), Buffer.from([0])])
+  const artifact = sharp.mediaArtifacts.find(item => item.mediaId === figures[0].mediaId)
+  artifact.displayVariant = { mimeType: artifact.mimeType, encodedBytes: bytes.toString('base64'),
+    sha256: sha256(bytes) }
+  const source = media => `data:${media.mimeType};base64,${media.encodedBytes}`
+  const print = printConsumption(sharp)
+  const payload = canonicalConsumptionPrintPayload(print, 'Synthetic figure-option paper')
+  const html = buildPrintHtml({
+    title: payload.title, versionType: 'student', printStyle: payload.printStyle,
+    items: payload.items.map((item) => ({ detail: payload.details.get(item.questionGroupId), note: '', score: 0, sectionTitle: '' })),
+    blocks: payload.blocks, questionNumberStart: 1, canonicalConsumption: print,
+  })
+  const printed = html.slice(html.indexOf('data-canonical-figure-options')).match(/<img src="[^"]*"/g).slice(0, 4).map(tag => tag.slice(10, -1))
+  assert.equal(printed[0], source(artifact.displayVariant), 'The PDF must show the sharper option picture')
+  assert.equal(printed[1], source(artifact), 'An option without one keeps its picture')
+  const { surfaceData } = buildCanonicalReadingConsumptionSurfaceData({ consumption: sharp, groupId: consumption.selections[0].groupIds[0] })
+  const screen = surfaceData.questions.find(item => item.id === question.questionId).options.map(option => option.figure.src)
+  assert(screen[0] === source(artifact.displayVariant) && screen[1] === source(artifact), 'The page must show the sharper option picture, and only there')
 }
 
 const { createServer } = await import('../app/node_modules/vite/dist/node/index.js')

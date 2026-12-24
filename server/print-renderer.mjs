@@ -951,7 +951,8 @@ function renderCanonicalQuestionOptions(
     const measured = question.figureLayout && measuredReadingFigureStyles(question.figureLayout)
     return `<div style="overflow-x:auto;max-width:100%"><div data-canonical-figure-options="" style="${css(measured?.bank || readingFigureOptionStyles.bank)}">${question.options.map((option, index) => {
       const { mediaId, mediaArtifact } = option.figure
-      return `<div data-canonical-option-id="${escapeHtml(option.optionId)}" style="${css(measured ? { display: 'contents' } : readingFigureOptionStyles.option)}"><span style="${css(measured?.options[index].label || {})}">${escapeHtml(option.label)}.</span><img src="data:${escapeHtml(mediaArtifact.mimeType)};base64,${escapeHtml(mediaArtifact.encodedBytes)}" alt="Option ${escapeHtml(option.label)}" data-canonical-media-id="${escapeHtml(mediaId)}" data-canonical-media-sha256="${escapeHtml(mediaArtifact.sha256)}" style="${css(measured?.options[index].image || readingFigureOptionStyles.image)}"></div>`
+      const shown = mediaArtifact.displayVariant ?? mediaArtifact
+      return `<div data-canonical-option-id="${escapeHtml(option.optionId)}" style="${css(measured ? { display: 'contents' } : readingFigureOptionStyles.option)}"><span style="${css(measured?.options[index].label || {})}">${escapeHtml(option.label)}.</span><img src="data:${escapeHtml(shown.mimeType)};base64,${escapeHtml(shown.encodedBytes)}" alt="Option ${escapeHtml(option.label)}" data-canonical-media-id="${escapeHtml(mediaId)}" data-canonical-media-sha256="${escapeHtml(shown.sha256)}" style="${css(measured?.options[index].image || readingFigureOptionStyles.image)}"></div>`
     }).join('')}</div></div>`
   }
   const placement = translateAbcdPlanToPointPlacement(question.layoutPlan)
