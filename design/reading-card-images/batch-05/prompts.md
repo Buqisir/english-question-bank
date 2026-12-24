@@ -246,7 +246,7 @@
 
 - 这是什么：University of Southern California 的缩写，一所在美国洛杉矶的私立大学。
 - 看完要明白：洛杉矶的一所大学，校园里有棕榈树和拱门。
-- 画面：Students in T-shirts and shorts walk and ride bicycles across a sunny university square with a round fountain. Tall thin palm trees rise in front of an old building with a row of round arches, a tiled roof and a square tower.
+- 画面：Students in T-shirts and shorts cross a sunny university square with a round fountain, most on foot, two on bicycles with helmets on. Tall thin palm trees rise in front of an old building with a row of round arches, a tiled roof and a square tower.
 - 不要：No writing, no beach, no sports stadium.
 
 ## 36. subject 受试者（2022-national-b-24）
