@@ -2,6 +2,8 @@
 // 放在 server/user-data 下，是持久化路径（scripts/lib/ampOrbDeploy.mjs EQB_PERSISTENCE_AUTHORITY_PATHS）：
 // 改这里的表结构，部署会先给用户库做快照，回滚不会让旧代码跑在已迁移的库上。
 // 读写逻辑在 server/word-review/store.mjs。
+// 生词本的卡 2026-12-24 起一个词义一张（BUB-654）：source_id 是词义（sense:w:find#s1、word:lemma:vlog），原来是原句编号；
+// 表结构没变。旧代码不认得新的来源键，会当成多出来的卡删掉，所以退回旧版时要连用户库的快照一起退。
 
 export const WORD_REVIEW_SHAPE = `
   CREATE TABLE IF NOT EXISTS word_review_cards (
