@@ -222,7 +222,7 @@ check('以前一处原句一张的旧卡合成一张，离线时按旧卡答的�
   const second = add('old', 'loose', 'The loose dog ran.')
   const before = learn('old')
   // 照 2026-12-24 以前的样子摆两张：来源键是原句编号，anchor 里没有 placeId。
-  db.prepare("UPDATE word_review_cards SET source_id = ?, anchor_json = json_remove(anchor_json, '$.placeId', '$.placeIds') WHERE user_id = 'old'").run(first)
+  db.prepare("UPDATE word_review_cards SET source_id = ?, anchor_json = json_remove(anchor_json, '$.placeId', '$.placeIds', '$.sense') WHERE user_id = 'old'").run(first)
   const columns = db.prepare('PRAGMA table_info(word_review_cards)').all().map(column => column.name)
   const fresh = { id: "'second-card'", source_id: `'${second}'`, reps: 0, state: 0, stability: 0, difficulty: 0, last_review: 'NULL', sentence_text: "'The loose dog ran.'" }
   db.exec(`INSERT INTO word_review_cards (${columns}) SELECT ${columns.map(column => fresh[column] ?? column)} FROM word_review_cards WHERE user_id = 'old'`)
@@ -233,10 +233,30 @@ check('以前一处原句一张的旧卡合成一张，离线时按旧卡答的�
   assert.deepEqual([late.status, late.cardId], ['saved', before.id])
   assert.equal(rows('old')[0].reps, 4)
   // 原句的位置算不出来时，编号也要记下。
-  db.exec("UPDATE word_review_cards SET anchor_json = json_remove(anchor_json, '$.placeId', '$.placeIds') WHERE user_id = 'old'")
+  db.exec("UPDATE word_review_cards SET anchor_json = json_remove(anchor_json, '$.placeId', '$.placeIds', '$.sense') WHERE user_id = 'old'")
   db.exec("UPDATE vocabulary_notebook_occurrences SET start_cp = NULL, end_cp = NULL, anchor_status = 'legacy', legacy_selection_start = NULL WHERE user_id = 'old'")
   assert.equal(JSON.parse(rows('old')[0].anchor_json).placeIds.length, 2)
   assert.equal(answer('old', 'second-card', 'good').status, 'saved')
+})
+
+check('两处原句互换意思：两张卡各跟各的，不撞编号', () => {
+  const one = add('exchange', 'plain', 'A plain cup.')
+  const two = add('exchange', 'plain', 'The plain is wide.', { sense: 'w:plain#s2' })
+  const card = learn('exchange')
+  const set = db.prepare('UPDATE vocabulary_notebook_occurrences SET sense_id = ? WHERE id = ?')
+  set.run('w:plain#s2', one)
+  set.run('w:plain#s1', two)
+  const after = rows('exchange')
+  assert.equal(after.length, 2)
+  assert.deepEqual(progress(after[0]), progress(card))
+  assert.equal(logs('exchange'), 3)
+})
+
+check('退回旧版不丢：每张卡的 source_id 都是一处还在的原句（旧版只删对不上原句的卡）', () => {
+  const live = new Set(db.prepare('SELECT id FROM vocabulary_notebook_occurrences WHERE deleted_at IS NULL').all().map(row => row.id))
+  const cards = db.prepare("SELECT DISTINCT user_id FROM word_review_cards WHERE source_kind = 'notebook'").all().flatMap(({ user_id: user }) => rows(user))
+  assert.ok(cards.length > 15)
+  assert.deepEqual(cards.filter(card => !live.has(card.source_id)), [])
 })
 
 check('掌握状态按原句找词：两个词的原句归同一张卡时都算上', () => {
