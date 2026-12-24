@@ -46,7 +46,7 @@
   "senses": [
     {
       "senseId": "w:p.m.#s1",
-      "pos": "abbr.",
+      "pos": "缩写",
       "glossZh": "下午或晚上的（用于时刻之后）",
       "pronunciationId": "w:p.m.#p-main",
       "note": "真题原文有 At 2:00 p.m. 等时刻，索引跨度只覆盖 p，例句暂无法绑定。",
@@ -60,6 +60,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-24"
 }

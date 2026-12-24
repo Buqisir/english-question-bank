@@ -1,5 +1,6 @@
 // 缩写（BUB-595 收尾）：a.m.、U. S.、D.C.、No. 9、CO₂、LED。封闭的表在 data/abbreviations.json，点其中任何一段都算点了整个缩写。
-// 有词条的给 entryId（U.S. → us 的「美国」），没有的给中文和全称，由拆词卡接口显示。不影响出现行和索引。
+// 有词条的给 entryId（U.S. → us 的「美国」），没有的给中文和全称，由拆词卡接口显示。出现行只用两类（occurrenceWord，BUB-620）：
+//   钟点后面的 am、pm 归 a.m.、p.m.；标 apart 的（IT、WHO）和普通词同形、那个词条又没有这个意思，哪个词条都不归。
 //   dotted  逐字母加点，点后可以空一格；lastDot：两头都像选项标号（A.D、B.C），末尾有点才算。
 //   exact   大小写要一字不差（LED 不是 led，WHO 不是 who）；前后也是全大写的词时是标题或强调，不算。
 //   titled  带点的简称；beforeNumber：后面有数字才算（No. 9）。
@@ -121,3 +122,19 @@ export function abbreviationOf(surface) {
   const { entryId, senseId, zh, full } = row
   return { ...(entryId ? { entryId } : {}), ...(senseId ? { senseId } : {}), ...(zh ? { zh, full } : {}) }
 }
+
+/**
+ * 建出现行时，这个词要不要换个写法去找词条（BUB-620）：10 am 的 am → 'a.m.'（折叠后的词条名）；WHO、IT 这类 apart 的 → 原样大写，
+ * 找词条时按「哪个词条都不归」处理；别的 → null，照原来的词找。US、AD、STEM 不标 apart：同形的词条里本来就有这个义项，靠判义分开。
+ */
+const APART = new Set(Object.keys(table.exact).filter(key => table.exact[key].apart))
+export function occurrenceWord(text, start, end) {
+  const surface = text.slice(start, end)
+  const time = /^(?:am|AM|pm|PM)$/u.test(surface)
+  if (!time && !APART.has(surface.replace(/['’]s$/u, ''))) return null
+  const found = abbreviationAt(text, start, end)
+  if (!found || found.start !== start || found.end !== end) return null
+  return time ? { word: `${surface[0].toLowerCase()}.m.` } : { word: surface, apart: true }
+}
+/** 出现行用到的那部分表：进匹配器的指纹，表变了才重配。words 是受影响的词形。 */
+export const OCCURRENCE_ABBREVIATIONS = { rule: 1, words: ['am', 'pm', ...[...APART].map(key => key.toLowerCase())].sort() }

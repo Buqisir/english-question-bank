@@ -46,7 +46,7 @@
   "senses": [
     {
       "senseId": "w:a.m.#s1",
-      "pos": "adv.",
+      "pos": "缩写",
       "glossZh": "上午；午夜至正午（用于钟点后）",
       "note": "12 a.m. 指午夜。",
       "pronunciationId": "w:a.m.#p-main",
@@ -123,6 +123,6 @@
       "reason": "其他缩略语，和表示时间的 a.m. 区分"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-24"
+  "version": 3,
+  "updatedAt": "2026-12-24"
 }

@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import { readdirSync, readFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
+import { OCCURRENCE_ABBREVIATIONS } from '../../shared/paper-dictionary/abbreviations.mjs'
 import { LINE_WRAP_RULE_VERSION } from '../../shared/listening-sentences/lineWraps.mjs'
 import { hashPhraseBlock } from '../../shared/paper-dictionary/phraseOccurrence.mjs'
 import { spelledForms } from '../../shared/paper-dictionary/spelledForms.mjs'
@@ -22,6 +23,7 @@ import { PARAGRAPH_HEADING } from './otterIndex.mjs'
 // otter-match-7（BUB-608）：shared-forms.json 的 pointed，按写法和前后文归词条（LED、No. 5、Sun 11.00、a saw）。
 // 同一版：-ing 名词的复数和重音符号按写法归词条（spelledForms.mjs，BUB-596）。
 // otter-match-8（BUB-611）：连着写的「动词＋小品词 / 介词」只是碰巧挨着的不算（phraseSlots.mjs 的 nounHere、timeAfter、placeOnly）。
+//   同一版（BUB-620）：10 am 的 am 归 a.m.；IT、WHO 这类和普通词同形的缩写哪个词条都不归（abbreviations.mjs 的 occurrenceWord）。
 export const OTTER_MATCHER_VERSION = 'otter-match-8'
 // 听力原文切句的输入版本 = 服务端合并句规则版本（BUB-478）：变了只重建有听力原文块的卷。
 export const OTTER_LISTENING_INPUT_VERSION = LINE_WRAP_RULE_VERSION
@@ -153,6 +155,7 @@ export function matcherVersionFor(entries) {
   }
   hash.update(JSON.stringify(entries.sharedForms ?? {}))
   if (entries.pointedForms?.length) hash.update(JSON.stringify(entries.pointedForms))
+  hash.update(JSON.stringify(OCCURRENCE_ABBREVIATIONS))
   return `${OTTER_MATCHER_VERSION}:${hash.digest('hex').slice(0, 12)}`
 }
 
@@ -236,6 +239,7 @@ export function* matchKeysSteps(entries) {
     keys.set(`pointed-form:${row.entry}`, { fp: digest([row, entries.has(row.entry) && !entries.get(row.entry).redirectTo]),
       keys: { kind: 'shared-form', sets: unique(row.surfaces.map(surface => [fold(surface)])) } })
   }
+  keys.set('abbreviations', { fp: digest(OCCURRENCE_ABBREVIATIONS), keys: { kind: 'shared-form', sets: OCCURRENCE_ABBREVIATIONS.words.map(word => [word]) } })
   return keys
 }
 

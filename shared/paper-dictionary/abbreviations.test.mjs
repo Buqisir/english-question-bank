@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
+import { readFileSync, readdirSync } from 'node:fs'
 import test from 'node:test'
 import table from './data/abbreviations.json' with { type: 'json' }
-import { abbreviationAt, abbreviationOf } from './abbreviations.mjs'
+import { abbreviationAt, abbreviationOf, occurrenceWord } from './abbreviations.mjs'
 import { numeralSenses } from './numberCompound.mjs'
 import { classifyCompleteEnglishWord, wordAtSelection } from './wordToken.mjs'
 
@@ -86,5 +87,31 @@ test('缩写表：每行要么有词条，要么有中文和全称', () => {
   for (const group of ['dotted', 'exact', 'titled', 'units', 'amounts']) for (const [key, row] of Object.entries(table[group])) {
     assert.ok(row.zh ? row.full : row.entryId, key)
     assert.ok(!row.senseId || row.senseId.startsWith(`${row.entryId}#`), key)
+  }
+})
+
+test('建出现行时换写法的只有钟点后的 am / pm 和 apart 的缩写（BUB-620）', () => {
+  const word = (text, piece) => { const start = text.lastIndexOf(piece); return occurrenceWord(text, start, start + piece.length) }
+  for (const [text, piece, want] of [['opens at 10 am daily', 'am', 'a.m.'], ['9:30AM-5:00 PM', 'AM', 'a.m.'], ['9:30AM-5:00 PM', 'PM', 'p.m.'],
+    ['the WHO said', 'WHO', 'WHO'], ['the WHO’s advice', 'WHO’s', 'WHO’s'], ['works in IT.', 'IT', 'IT'], ['ten percent the SAT, and', 'SAT', 'SAT']]) assert.equal(word(text, piece)?.word, want, text)
+  for (const [text, piece] of [['I am ten', 'am'], ['In 2020 am I ten', 'am'], ['HOW IT WORKS', 'IT'], ['WHO WE ARE', 'WHO'], ['it is late', 'it'], ['STEM subjects', 'STEM'],
+    ['the US team', 'US'], ['in AD 79', 'AD'], ['an LED light', 'LED'], ['5 km', 'km']]) assert.equal(word(text, piece), null, text)
+})
+
+// 没有词条、又没标 apart 的缩写，只能是同形词条里本来就有这个义项的；新加一行时要二选一。
+test('没有词条的缩写和普通词同形时，要么标 apart，要么那个词条有这个义项', () => {
+  const dir = new URL('../../server/paper-dictionary/otter-data/entries/', import.meta.url)
+  const owns = { US: ['us', '美国'], AD: ['ad', '公元'], STEM: ['stem', '理工科'] }
+  const words = new Set()
+  for (const name of readdirSync(dir)) {
+    if (name.startsWith('w-') === false) continue
+    const { kind, headword, forms = [] } = JSON.parse(readFileSync(new URL(name, dir), 'utf8'))
+    if (kind !== 'phrase') for (const form of [headword, ...forms.map(row => row.form)]) words.add(form.toLowerCase())
+  }
+  for (const [key, row] of Object.entries(table.exact)) {
+    if (row.entryId || row.apart || !words.has(key.toLowerCase())) continue
+    assert.ok(owns[key], `${key} 和普通词同形：标 apart，或者在那个词条里补义项`)
+    const { senses } = JSON.parse(readFileSync(new URL(`w-${owns[key][0]}.json`, dir), 'utf8'))
+    assert.ok(senses.some(sense => sense.glossZh.includes(owns[key][1])), key)
   }
 })

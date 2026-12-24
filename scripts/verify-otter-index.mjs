@@ -709,6 +709,12 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
       ["He held a saw's handle.", ['w:saw=saw'], ['w:see=saw']],
       ['A saw is sharp. Vitamin A saw an increase.', ['w:saw=saw', 'w:see=saw'], []],
       ['The answer is no. 20 students came.', ['w:no=no'], ['w:number=no']],
+      // 钟点后的 am / pm，和普通词同形的缩写（BUB-620）。
+      ['It opens from 10 am to 5PM.', ['w:a.m.=am', 'w:p.m.=PM'], ['w:be=am']],
+      ['In 2020 am I ten? I am.', ['w:be=am'], ['w:a.m.=am']],
+      ['The WHO’s advice for IT staff', [], ['w:who=WHO', 'w:it=IT']],
+      ['HOW IT WORKS and who it helps', ['w:it=IT', 'w:who=who', 'w:it=it'], []],
+      ['STEM subjects', ['w:stem=STEM'], []],
       ['Wool gloves, she felt, were warm.', ['w:feel=felt'], ['w:felt=felt']],
       ['He spoke of her writings in a cafe\u0301.', ['w:speak=spoke', 'w:write=writings', 'w:caf\u00e9=cafe\u0301'], ['w:spoke=spoke']],
       ['Her r\u00e9sum\u00e9 is at the cafe\u2019s door; the spokes broke.', ['w:resume=r\u00e9sum\u00e9', 'w:caf\u00e9=cafe', 'w:spoke=spokes'], []],

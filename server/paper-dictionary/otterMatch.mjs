@@ -2,6 +2,7 @@ import { splitSentences } from '../../shared/paper-selection/segmentation.mjs'
 import { hashPhraseBlock, indexPhraseOccurrence, locatePhraseOccurrence,
   isNounPossessive, normalizePhraseText } from '../../shared/paper-dictionary/phraseOccurrence.mjs'
 import { nounPossessiveBase } from '../../shared/paper-dictionary/nounPossessive.mjs'
+import { occurrenceWord } from '../../shared/paper-dictionary/abbreviations.mjs'
 import { spelledForms, withoutAccents } from '../../shared/paper-dictionary/spelledForms.mjs'
 import { KNOWN_TIERS } from '../../shared/paper-dictionary/strayWord.mjs'
 import assert from 'node:assert/strict'
@@ -321,8 +322,11 @@ export function* matcherSteps(entries, { ambiguous = false, strays = false, shar
       if (!text) continue
       const origin = sentence.start + sentence.text.length - sentence.text.trimStart().length
       const skip = text.match(/^\([a-z -]+\)\s*/iu)?.[0].length ?? 0
-      const cut = tokens(text).filter(t => t.index >= skip).map(t =>
-        ({ word: fold(t[0]), start: origin + t.index, end: origin + t.index + t[0].length, capital: /^\p{Lu}/u.test(t[0]) }))
+      // 10 am 的 am 按 a.m. 找；IT、WHO 保留大写，单词和短语里的 it、who 都对不上它（BUB-620）。
+      const cut = tokens(text).filter(t => t.index >= skip).map(t => {
+        const [start, end] = [origin + t.index, origin + t.index + t[0].length]
+        return { word: fold(t[0]), start, end, capital: /^\p{Lu}/u.test(t[0]), ...occurrenceWord(raw, start, end) }
+      })
       const items = empty.test(groupId) && gap.test(text) ? breakAtGaps(cut, text, origin) : cut
       // cut：词尾不算进这一处的长度（author's 只盖 author）。
       const add = (entry, fixed, extra, check = entry, cut = 0) => {
@@ -360,7 +364,7 @@ export function* matcherSteps(entries, { ambiguous = false, strays = false, shar
           const choices = shared.length ? shared : exact.length ? exact : [...candidates]
           if (choices.length === 1) add(choices[0], [j], undefined, undefined, cut)
           else if (ambiguous) for (const choice of choices) add(choice, [j], { ambiguous: true }, undefined, cut)
-        } else if (strays && /^\p{L}/u.test(item.word)) {
+        } else if (strays && !item.apart && /^\p{L}/u.test(item.word)) {
           const span = indexPhraseOccurrence(raw, { start: origin, text }, [item.start, item.end])
           strayRows.push({ sentence: i + 1, sentenceStart: span.sentenceStart, start: span.start, end: span.end,
             surface: span.surface, fold: item.word })
