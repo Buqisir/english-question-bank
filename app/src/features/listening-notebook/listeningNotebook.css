@@ -121,15 +121,6 @@
   overflow-y: auto;
 }
 
-/* 作答时一栏居中，宽同一张纸（--eqb-paper-width），读题、听录音不用扫过整页宽（原型第二版）。 */
-.notebook-shell:has(.material-practice[data-phase='answer']) > :is(.notebook-heading, .eqb-notice),
-.notebook-practice:has(> .material-practice[data-phase='answer']) {
-  width: 100%;
-  max-width: var(--eqb-paper-width);
-  margin-inline: auto;
-  box-sizing: border-box;
-}
-
 .notebook-practice {
   --paper-ink-strong: var(--eqb-color-text);
   --paper-ink-muted: var(--eqb-color-text-muted);
@@ -234,30 +225,123 @@
   min-width: 0;
 }
 
-.material-answer-player {
+/* 作答控制台：播放、遍数、核对放在一起。宽屏在右栏跟着停住（核对后同一个位置换成原文），窄屏吸在屏幕底边。 */
+.material-console {
+  position: sticky;
+  top: var(--eqb-space-4);
   display: grid;
-  gap: var(--eqb-space-2);
-  padding: var(--eqb-space-3) var(--eqb-space-4);
+  gap: var(--eqb-space-3);
+  min-width: 0;
+}
+
+/* 右栏已经摊开题单，页头那个键先收起。 */
+.notebook-practice:has(.material-console-list) .notebook-practice-head > .eqb-button {
+  display: none;
+}
+
+.material-console-card {
+  display: grid;
+  gap: var(--eqb-space-3);
+  padding: var(--eqb-space-4);
   border-radius: var(--eqb-radius-card);
   background: var(--eqb-color-bg);
 }
 
-.material-answer-player-meta,
+/* 吸底条的活动范围是父级：网格会把它关在自己那一行里，所以作答时竖着排。 */
+.material-practice:has(> .material-answer-bar) {
+  display: flex;
+  flex-direction: column;
+}
+
+/* 纸板窄屏会裁边（overflow: hidden），那样吸底条只认纸板；clip 一样裁边，但不当滚动容器。 */
+.notebook-practice:has(.material-answer-bar) {
+  overflow: clip;
+}
+
+.material-answer-bar {
+  display: grid;
+  gap: var(--eqb-space-2);
+  margin-inline: calc(-1 * var(--eqb-space-4));
+  padding: var(--eqb-space-3) var(--eqb-space-4) calc(var(--eqb-space-3) + env(safe-area-inset-bottom));
+}
+
+.listening-transport-lead {
+  min-width: 88px;
+}
+
+.material-answer-actions,
 .material-review-summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--eqb-space-2);
+}
+
+.material-review-summary {
   flex-wrap: wrap;
 }
 
-.material-answer-actions {
-  padding-top: var(--eqb-space-4);
-  border-top: 1px solid var(--eqb-color-border-subtle);
+.material-answer-questions {
+  display: grid;
+  gap: var(--eqb-space-5);
+  min-width: 0;
 }
 
 .material-skip {
-  margin-inline-start: auto;
+  justify-self: start;
+  margin-inline-start: calc(-1 * var(--eqb-space-2));
+}
+
+/* 听写放到右栏时自己就是面板，不用再画一条顶线。 */
+.material-transcript > .dictation {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.notebook-question-list .notebook-muted {
+  font-weight: 400;
+}
+
+.material-dictating-note {
+  padding-top: var(--eqb-space-2);
+  border-top: 1px solid var(--eqb-color-border-subtle);
+}
+
+.notebook-unit-state {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  color: var(--eqb-color-text-muted);
+  font-size: var(--eqb-font-size-control);
+}
+
+.notebook-unit-state[data-wrong] {
+  color: var(--eqb-color-text);
+  font-weight: 600;
+}
+
+/* 「怎么对照？」一行放下，不占一大块。 */
+.material-practice > .eqb-first-use-tip-inline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--eqb-space-3);
+  margin-top: 0;
+}
+
+.material-practice > .eqb-first-use-tip-inline .eqb-info-popover-title {
+  display: none;
+}
+
+.material-practice > .eqb-first-use-tip-inline .eqb-first-use-tip-actions {
+  flex: none;
+  margin-top: 0;
+}
+
+/* 录音稿小标题的外边距是浏览器给的，播放键和正文之间空出一大块。 */
+.material-transcript .listening-transcript > h6 {
+  margin: 0;
 }
 
 .material-review-summary > b {
@@ -269,6 +353,10 @@
   display: inline-flex;
   align-items: center;
   gap: 2px;
+}
+
+.material-play-note > .eqb-chip {
+  margin-inline-start: var(--eqb-space-1);
 }
 
 .material-review-summary > .material-review-hint {
@@ -559,6 +647,31 @@
   #notebook-collection-heading {
     font-size: 23px;
   }
+
+  /* 手机上练题：页头压成一行，题目早点露出来。返回靠顶栏左边的箭头。 */
+  .notebook-shell:has(.notebook-practice .material-practice) {
+    gap: var(--eqb-space-3);
+    padding-top: var(--eqb-space-2);
+  }
+
+  .notebook-shell:has(.notebook-practice .material-practice) .notebook-title-block > :not(.notebook-heading) {
+    display: none;
+  }
+
+  .notebook-shell:has(.notebook-practice .material-practice) .notebook-heading {
+    flex-wrap: nowrap;
+  }
+
+  .notebook-shell:has(.notebook-practice .material-practice) h1 {
+    font-size: 17px;
+    letter-spacing: 0;
+  }
+
+  .notebook-shell:has(.notebook-practice .material-practice) .notebook-heading > .notebook-controls {
+    flex: none;
+    flex-wrap: nowrap;
+    gap: 0;
+  }
 }
 
 /*
@@ -713,6 +826,11 @@
   gap: var(--eqb-space-1) 0.35em;
   margin: 0;
   line-height: 2;
+}
+
+/* 10:30、twenty-five 中间没有空格，抵掉词间距。 */
+.dictation-token[data-glued] {
+  margin-inline-end: -0.35em;
 }
 
 .dictation-blank {

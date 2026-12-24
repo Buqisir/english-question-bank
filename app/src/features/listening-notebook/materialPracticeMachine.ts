@@ -39,7 +39,13 @@ export type MaterialPracticeState = {
 }
 
 /** id、startedAt 由调用方给（状态机不碰随机数和时钟）。 */
-export type PracticeSession = { id: string; startedAt: string; plays: number }
+export type PracticeSession = {
+  id: string
+  startedAt: string
+  plays: number
+  /** 作答前已经看过讲评、答案或原文（看完再「重做这段」），做对了不算练会。 */
+  revealed: boolean
+}
 
 export type MaterialPracticeEvent =
   | { type: 'pick'; index: number; optionId: string }
@@ -72,9 +78,9 @@ export function initialMaterialPractice(answers: readonly AnswerState[], session
     selected: null,
     // 直接以解析打开（我的错题、回到做过的段）也先停在第一道错题上。
     focusWrong: phase === 'review',
-    dictating: null, dictationCompared: false, snap: 'half', reviewedSentence: null,
+    dictating: null, dictationCompared: false, snap: 'peek', reviewedSentence: null,
     unlocking: false, unlockFailed: false,
-    session: { ...session, plays: 0 },
+    session: { ...session, plays: 0, revealed: answers.some(answer => answer.revealed) },
   }
 }
 
@@ -82,7 +88,7 @@ export function materialPracticeReducer(state: MaterialPracticeState, event: Mat
   switch (event.type) {
     case 'pick':
       if (state.phase !== 'answer') return state
-      return { ...state, answers: state.answers.map((answer, at) => at === event.index ? { choice: event.optionId, checked: false } : answer) }
+      return { ...state, answers: state.answers.map((answer, at) => at === event.index ? { ...answer, choice: event.optionId, checked: false } : answer) }
     case 'toggleUnlimited':
       return { ...state, unlimited: !state.unlimited }
     case 'heardOnce':
@@ -97,12 +103,12 @@ export function materialPracticeReducer(state: MaterialPracticeState, event: Mat
       return {
         ...state,
         answers: event.checking ? state.answers.map(answer => ({ ...answer, checked: answer.choice !== null })) : state.answers,
-        selected: null, focusWrong: true, snap: 'half', phase: 'review',
+        selected: null, focusWrong: true, snap: 'peek', phase: 'review',
       }
     case 'redo':
       return {
-        ...state, answers: state.answers.map(() => ({ choice: null, checked: false })), heardOnce: false,
-        selected: null, dictating: null, phase: 'answer', session: { ...event.session, plays: 0 },
+        ...state, answers: state.answers.map(() => ({ choice: null, checked: false, revealed: true })), heardOnce: false,
+        selected: null, dictating: null, phase: 'answer', session: { ...event.session, plays: 0, revealed: true },
       }
     case 'select':
       return { ...state, selected: event.id, reviewedSentence: event.sentence === undefined ? state.reviewedSentence : { index: event.sentence } }

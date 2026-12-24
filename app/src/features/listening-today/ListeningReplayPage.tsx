@@ -23,7 +23,9 @@ import { ListeningSentenceFollow } from '../paper-browse/ListeningSentenceFollow
 import { useMediaSession, type MediaSessionTrack } from '../paper-browse/useMediaSession'
 import '../listening-notebook/listeningNotebook.css'
 import { readAttemptedKeys, readRecentMaterials, recordReplaySession } from './api'
+import { usePhone } from '../listening-notebook/phone/historyLayer'
 import './listeningToday.css'
+import '../listening-notebook/phone/listeningPhone.css'
 
 /**
  * 伴听连播（听力题本后续规划 E 部分）：把题本里或做过的材料连着听，通勤、睡前、流量少的时候用。
@@ -120,6 +122,7 @@ function useTracks(userId: string | undefined, notebookId: string | null) {
 }
 
 export function ListeningReplayPage({ userId, notebookId, shellNav, onBack, onBrowse }: Props) {
+  const phone = usePhone()
   const { state, retry } = useTracks(userId, notebookId)
   const tracks = useMemo(() => state && 'tracks' in state ? state.tracks : [], [state])
   const [index, setIndex] = useState(0)
@@ -282,10 +285,15 @@ export function ListeningReplayPage({ userId, notebookId, shellNav, onBack, onBr
               这段暂时打不开。</Notice>
               : entries === 'offline' ? <Notice kind="error" action={{ label: '再试一次', onClick: () => void fetchTrack(track) }}>这段没取到，检查网络后再试。</Notice>
               : !ready ? <Notice kind="waiting">正在取录音</Notice>
-              : !(showText && sentences?.length) && <ListeningTransport audio={audio} onActivate={() => {}} />}
+              : !(showText && sentences?.length) && <ListeningTransport audio={audio} onActivate={() => {}} lead={phone ? 'primary' : undefined} stage={phone ? {
+                start: <Button tone="strong" size="lg" icon={<ChevronLeft size={16} />} disabled={index === 0} onClick={() => go(index - 1, listening())}>上一段</Button>,
+                end: <Button tone="strong" size="lg" icon={<ChevronRight size={16} />} disabled={index >= tracks.length - 1} onClick={() => go(index + 1, listening())}>下一段</Button>,
+              } : undefined} />}
             <div className="listening-replay-controls">
+              {!phone && <>
               <Button tone="strong" icon={<ChevronLeft size={16} />} disabled={index === 0} onClick={() => go(index - 1, listening())}>上一段</Button>
               <Button tone="strong" icon={<ChevronRight size={16} />} disabled={index >= tracks.length - 1} onClick={() => go(index + 1, listening())}>下一段</Button>
+              </>}
               <ChipToggle pressed={onePass} onClick={() => {
                 const next = !onePass
                 setOnePass(next)

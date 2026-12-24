@@ -45,7 +45,7 @@ export function readNotebookAnswers(notebookId: string, signal?: AbortSignal) {
   return fetchResume<ListeningAnswerValue>('listening-answer', scope, signal)
 }
 
-type LocalAnswer = { choice: string | null; checked: boolean; at?: string }
+type LocalAnswer = { choice: string | null; checked: boolean; at?: string; revealed?: boolean }
 
 function readLocal(storage: Storage, key: string): LocalAnswer | null {
   try {
@@ -82,8 +82,10 @@ export function applyNotebookAnswers(notebookId: string, server: readonly Server
     const choice = remote.value?.choice ?? null
     if (choice === null && !local?.choice) continue
     try {
-      if (choice === null) storage.removeItem(localKey)
-      else storage.setItem(localKey, JSON.stringify({ choice, checked: false, at: remote.touchedAt }))
+      // 看过讲评再重做的标记只在本机有，合草稿时留着；只当天算，前一天的不带到今天。
+      const revealed = local?.revealed === true && new Date(time(local.at)).toDateString() === new Date(time(remote.touchedAt)).toDateString()
+      if (choice === null && !revealed) storage.removeItem(localKey)
+      else storage.setItem(localKey, JSON.stringify({ choice, checked: false, ...(revealed && { revealed }), at: remote.touchedAt }))
       changed += 1
     } catch { /* 本机存不下时照用本机原来的。 */ }
   }
