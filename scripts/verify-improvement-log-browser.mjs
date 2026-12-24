@@ -58,8 +58,14 @@ async function startApi(port, extra = {}) {
     await new Promise(resolve => setTimeout(resolve, 200))
   }
 }
+// 离开页面时的上报不能和 page.route 一起测：拦截开着时，Playwright 会把页面关掉那一下发出的请求弄丢（实测 20 次丢 14 次；
+// 不拦截时 40 次全到）。录音那几步的假回应从这里出，不拦截页面。
+let fakeAnswer = null
 const startVite = async api => {
   const vite = await createServer({ root: path.join(root, 'app'), logLevel: 'error',
+    plugins: [{ name: 'fake-answers', configureServer: server => { server.middlewares.use((request, response, next) => {
+      if (!fakeAnswer?.(request.url, response)) next()
+    }) } }],
     server: { port: 0, host: '127.0.0.1', proxy: Object.fromEntries(['/api', '/paper-assets', '/user-space'].map(prefix =>
       [prefix, { target: api, changeOrigin: false }])) } }) // 保留页面自己的 Host，卷面查词要核对同源
   await vite.listen()
@@ -115,13 +121,21 @@ async function guestFlow(browser, base) {
   await page.unroute('**/PublicListeningDictationPage.tsx*')
   pass('页面代码块加载失败记到了')
 
-  // 按一下卡 900 毫秒；INP 到离开页面才定，离开时要发得出去。
+  // 按一下卡 900 毫秒；INP 到离开页面才定，离开时要发得出去。等浏览器记下这次卡顿再离开：走得太早本来就没有记录。
   await page.unroute('**/api/public/listening-dictations/**')
+  const vitals = page.waitForResponse(/web-vitals/)
   await page.goto(dictationUrl(base))
   await page.getByText('没有找到这份听写单').waitFor()
-  await page.waitForTimeout(1_500)
-  await page.evaluate(() => document.body.addEventListener('pointerdown', () => { const end = performance.now() + 900; while (performance.now() < end); }, { once: true }))
+  await vitals
+  await page.waitForTimeout(500)
+  await page.evaluate(() => {
+    window.slowPress = new Promise((resolve, reject) => { setTimeout(reject, 10_000, new Error('浏览器没记下按下后的卡顿')); new PerformanceObserver(list => {
+      if (list.getEntries().some(entry => entry.name === 'pointerdown' && entry.duration >= 800)) resolve()
+    }).observe({ type: 'event', durationThreshold: 16 }) })
+    document.body.addEventListener('pointerdown', () => { const end = performance.now() + 900; while (performance.now() < end); }, { once: true })
+  })
   await page.mouse.click(200, 300)
+  await page.evaluate(() => window.slowPress)
   await page.waitForTimeout(500)
   await page.goto('about:blank')
   const [inp] = await waitForEntry('按下后卡住', entry => entry.kind === 'inp')
@@ -129,18 +143,20 @@ async function guestFlow(browser, base) {
   pass('按下后卡住 0.9 秒，离开页面时报了')
 
   // 录音 6 秒才来：放上时报缓冲多久；等不及关页面也报；取不到报放不出来。
-  await page.unroute('**/api/public/listening-dictations/**')
-  await page.route('**/api/public/listening-dictations/**', route => route.fulfill({ json: { title: 'x', mode: 'cloze', count: 1,
-    audio: { url: '/rec/sheet.wav', codec: 'wav', duration: 10 }, items: [{ no: 1, available: true, start: 1, end: 9 }] } }))
-  let audioAnswer
-  await page.route('**/rec/sheet.wav', route => audioAnswer(route))
-  const listen = async answer => {
-    audioAnswer = answer
+  const sheet = JSON.stringify({ title: 'x', mode: 'cloze', count: 1,
+    audio: { url: '/rec/sheet.wav', codec: 'wav', duration: 10 }, items: [{ no: 1, available: true, start: 1, end: 9 }] })
+  const listen = async audioAnswer => {
+    fakeAnswer = (url, response) => {
+      if (url.startsWith('/api/public/listening-dictations/')) response.setHeader('content-type', 'application/json').end(sheet)
+      else if (url.startsWith('/rec/sheet.wav')) audioAnswer(response)
+      else return false
+      return true
+    }
     await page.goto(dictationUrl(base))
     await page.getByRole('button', { name: '听这一句' }).click()
   }
   const audioEntries = kind => read().filter(entry => entry.event === 'audio' && entry.kind === kind)
-  await listen(async route => { await page.waitForTimeout(6_500); await route.fulfill({ contentType: 'audio/wav', body: WAV }) })
+  await listen(response => setTimeout(() => response.setHeader('content-type', 'audio/wav').end(WAV), 6_500))
   const [waited] = await waitForEntry('缓冲太久', entry => entry.event === 'audio')
   assert.deepEqual([waited.kind, waited.view, waited.accountType], ['buffering', 'listening-dictation', 'guest'])
   assert.ok(waited.ms > 5_000 && waited.ms < 9_000, `${waited.ms}`)
@@ -148,11 +164,10 @@ async function guestFlow(browser, base) {
   await page.waitForTimeout(6_500)
   await page.goto('about:blank')
   await waitForEntry('等不及关页面', () => audioEntries('buffering').length === 2)
-  await listen(route => route.abort())
+  await listen(response => response.destroy())
   await waitForEntry('录音放不出来', entry => entry.event === 'audio' && entry.kind === 'failed')
   assert.equal(audioEntries('failed').length, 1)
-  await page.unroute('**/rec/sheet.wav')
-  await page.unroute('**/api/public/listening-dictations/**')
+  fakeAnswer = null
   pass('录音缓冲太久、放不出来都记到了，关页面也不漏')
 
   // 上报接口一直回 500：隔 15、30、60、120 秒重试，满 5 次停。
