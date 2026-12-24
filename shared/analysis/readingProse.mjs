@@ -14,6 +14,10 @@ const nonEmptyString = value => typeof value === 'string' && value.trim() ? valu
 const plain = value => value.replace(/\u00a0/gu, ' ')
 const text = value => (typeof value === 'string' ? plain(value).trim() : '')
 
+// A text that starts in lower case goes on from the one before it, unless its first word is a
+// name written that way (rPET, iPhone, eBay).
+export const startsLowerCase = value => /^[“"‘']?[a-z](?!\p{Ll}*\p{Lu})/u.test(value)
+
 export const PARAGRAPH_TOKEN = /\[\[([^\]\s|]+)(?:\|([^\]|]+))?\]\]/gu
 
 const ABBREVIATION = /\b(?:Dr|Mr|Mrs|Ms|St|Prof|Jr|Sr|Mt|vs|etc|No|Co|Inc|Ltd|Figs?|e\.g|i\.e)\.\s*$/u
@@ -204,7 +208,7 @@ export function passagePlace(group, paragraphId) {
     // A postposed name and initial after a standalone quote shares its location.
     const signedQuote = /^["“].*["”]$/su.test(texts[index - 1] ?? '')
       && /^\p{Lu}[\p{L}’'-]*(?: \p{Lu}[\p{L}’'-]*)* \p{Lu}\.$/u.test(texts[index])
-    if (ids.length > 0 && (signedQuote || /^[“"‘']?[a-z]/u.test(texts[index]))) ids.push([ids.pop(), paragraph.paragraphId].flat())
+    if (ids.length > 0 && (signedQuote || startsLowerCase(texts[index]))) ids.push([ids.pop(), paragraph.paragraphId].flat())
     else ids.push(paragraph.paragraphId)
   }
   const headingIndex = paragraphs.findIndex(paragraph => paragraph.paragraphId === paragraphId)
