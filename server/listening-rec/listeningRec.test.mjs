@@ -15,6 +15,7 @@ import { classifyStemType } from '../../shared/listening-rec/stemType.mjs'
 import { DICTATION_CAUSE_HINTS as CAUSE_HINTS_AT_SOURCE, STEM_TYPE_HINTS, STEM_TYPES } from '../../shared/listening-rec/taxonomy.mjs'
 import { DICTATION_CAUSE_HINTS } from '../../shared/listening-rec/dictation.mjs'
 import { buildRecLabelsV2, validateRecLabelsV2 } from '../../shared/listening-rec/recLabels.mjs'
+import { mistakeBook } from './mistakeBook.mjs'
 import { listeningProgress } from './progress.mjs'
 import { materialKey, rankMaterials, seedOf } from './rank.mjs'
 import { createListeningRecRoutes, DICTATION_WORD } from './routes.mjs'
@@ -786,4 +787,42 @@ test('dictation: every missed word the comparison returns is accepted by the sav
     assert.ok(missed.length > 3)
     for (const { word } of missed) assert.match(word, DICTATION_WORD, `${sentence}: ${word}`)
   }
+})
+
+test('dictation: records saved before numbers were compared by value keep their words, cause and counts, and can still be changed', async () => {
+  // 旧切词存下的样子（照搬当时算出来的结果）：1,500 是「1」「500」两个词。听写记录只存词的文字，不存词在原句里的位置。
+  const saved = [
+    { asked: 7, correct: 5, missed: [{ word: 'must', kind: 'function' }, { word: 'said', kind: 'content' }] }, // We must leave at once, she said.
+    { asked: 5, correct: 4, missed: [{ word: '30', kind: 'number' }] }, // It is £30 per person.
+    { asked: 6, correct: 4, missed: [{ word: '1', kind: 'number' }, { word: '500', kind: 'number' }] }, // It costs $1,500 a year.
+  ].map((item, index) => ({ ...item, paperId: 'paper-a', questionId: `question:listening:${index + 1}`, sourceAssetVersion: 1, mode: 'sentence',
+    clientId: `11111111-1111-4111-8111-11111111111${index}` }))
+  const db = new DatabaseSync(':memory:')
+  ensureListeningAttemptsShape(db)
+  recordAttempts(db, 'u1', saved.map(({ paperId, questionId }) => ({ paperId, groupId: 'g', questionId, segmentId: 'listening-text-1', sourceAssetVersion: 1, choice: 'A', correct: false })),
+    '2026-12-23T08:00:00.000Z')
+  const ids = saved.map(item => recordDictation(db, 'u1', { ...item, unknown: [], cause: 'sound' }, '2026-12-23T09:00:00.000Z'))
+  const rows = () => db.prepare('SELECT id, asked, correct, missed_json AS missed, unknown_json AS unknown, cause FROM listening_dictations ORDER BY question_id').all().map(row => ({ ...row }))
+  const before = rows()
+  ensureListeningAttemptsShape(db)
+  const byQuestion = items => items.toSorted((a, b) => a.questionId.localeCompare(b.questionId)).map(item => [item.dictation.cause, item.dictation.missed])
+  const expected = saved.map(item => ['sound', item.missed])
+  assert.deepEqual(byQuestion(currentMistakes(db, 'u1')), expected)
+  assert.deepEqual(byQuestion(mistakeBook(db, 'u1').open), expected)
+  assert.deepEqual(rows(), before, 'reading does not rewrite old records')
+
+  const post = body => call('POST', '/api/listening-dictation-results', body, { session: { role: 'member', accountKind: 'human' },
+    openUserDatabase: () => ({ prepare: sql => db.prepare(sql), exec: sql => db.exec(sql), close() {} }), resolveDataUserId: () => 'u1' },
+  { origin: 'http://localhost:5173', 'content-type': 'application/json' })
+  // 上线前就打开着的页面：对照后点「不认识」，带的还是旧切词的词。
+  for (const [index, item] of saved.entries()) {
+    const word = item.missed.at(-1).word
+    const changed = await post({ ...item, unknown: [word] })
+    assert.deepEqual([changed.status, changed.payload.id, changed.payload.cause.id], [200, ids[index], 'vocabulary'])
+    assert.deepEqual(rows()[index], { ...before[index], unknown: JSON.stringify([word]), cause: 'vocabulary' })
+  }
+  // 新页面用同一条再存：换成新切词的词。
+  const redone = await post({ ...saved[2], asked: 5, correct: 4, missed: [{ word: '1,500', kind: 'number' }] })
+  assert.deepEqual([redone.status, redone.payload.id, rows()[2].missed], [200, ids[2], '[{"word":"1,500","kind":"number"}]'])
+  assert.equal(rows().length, 3)
 })

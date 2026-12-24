@@ -220,12 +220,13 @@ export function listeningTodayRow(summary) {
  * @param options.bankDb         题库（只读），给了才读草稿卷小样
  * @param options.sourceNames    卷号换成卷名（server/paper-title/sourceNames.mjs）
  * @param options.now            测试用
+ * @param options.timeZone       学习者的时区，错题「隔天做对才算会」按它分天
  */
-export function buildMySpaceOverview({ db, learnerId, listening = true, labelSnapshot = null, listeningToday, reviewToday = 0, bankDb = null, sourceNames = createSourceNames(), now = new Date() }) {
+export function buildMySpaceOverview({ db, learnerId, listening = true, labelSnapshot = null, listeningToday, reviewToday = 0, bankDb = null, sourceNames = createSourceNames(), now = new Date(), timeZone }) {
   const shelf = {}
   const today = []
 
-  const listen = listening ? listeningSummary(db, learnerId, labelSnapshot) : null
+  const listen = listening ? listeningSummary(db, learnerId, labelSnapshot, { now, timeZone }) : null
   const drafts = draftSummary(db, learnerId, bankDb)
   const vocabulary = vocabularySummary(db, learnerId, sourceNames)
   let vocabularyReview = null

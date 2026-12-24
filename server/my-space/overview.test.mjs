@@ -106,8 +106,10 @@ test('listening: due counts undictated mistakes; weakness is not a today row (it
   assert.equal(summary.mistakes, 4)
   assert.equal(summary.undictated, 3)
   assert.equal('topTrap' in summary, false, 'no weakness in the summary any more')
-  // 改对了就不再是错题。
+  // 当天改对还算错题，隔天改对才不算（和「我的错题」页同一个函数）。
   recordAttempts(db, 'u1', [{ ...base, questionId: 'question:listening:1', choice: 'C', correct: true }], '2026-12-08T03:00:00.000Z')
+  assert.equal(listeningSummary(db, 'u1', snapshot).mistakes, 4)
+  recordAttempts(db, 'u1', [{ ...base, questionId: 'question:listening:1', choice: 'C', correct: true }], '2026-12-09T03:00:00.000Z')
   assert.equal(listeningSummary(db, 'u1', snapshot).mistakes, 3)
 
   // 听力一行：没有题本没做的题时给「该听写」；都听写了就没有听力这一行（弱点在「我的进展」里）。
@@ -116,11 +118,11 @@ test('listening: due counts undictated mistakes; weakness is not a today row (it
   assert.equal(overview.today.rows[0].count, 2)
   for (const questionId of ['question:listening:3', 'question:listening:4']) {
     recordDictation(db, 'u1', { paperId: 'p1', questionId, sourceAssetVersion: 1, mode: 'sentence', asked: 5, correct: 4,
-      missed: [{ word: 'bus', kind: 'content' }], unknown: [], cause: 'sound' }, '2026-12-08T04:00:00.000Z')
+      missed: [{ word: 'bus', kind: 'content' }], unknown: [], cause: 'sound' }, '2026-12-09T04:00:00.000Z')
   }
-  recordAttempts(db, 'u1', [{ ...base, questionId: 'question:listening:1', choice: 'A', correct: false }], '2026-12-08T05:00:00.000Z')
+  recordAttempts(db, 'u1', [{ ...base, questionId: 'question:listening:1', choice: 'A', correct: false }], '2026-12-09T05:00:00.000Z')
   recordDictation(db, 'u1', { paperId: 'p1', questionId: 'question:listening:1', sourceAssetVersion: 1, mode: 'sentence', asked: 5, correct: 4,
-    missed: [{ word: 'bus', kind: 'content' }], unknown: [], cause: 'sound' }, '2026-12-08T05:05:00.000Z')
+    missed: [{ word: 'bus', kind: 'content' }], unknown: [], cause: 'sound' }, '2026-12-09T05:05:00.000Z')
   overview = buildMySpaceOverview({ db, learnerId: 'u1', labelSnapshot: snapshot })
   assert.deepEqual(overview.today.rows, [])
   assert.equal(overview.shelf.notebooks.mistakes, 4)

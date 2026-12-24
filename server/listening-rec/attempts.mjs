@@ -13,7 +13,7 @@ import { randomUUID } from 'node:crypto'
 
 export const SELF = 'self'
 export const LISTENING = 'listening'
-export const SESSION_ENTRIES = Object.freeze(['notebook', 'mistakes', 'similar', 'paper', 'share', 'marked', 'today', 'replay'])
+export const SESSION_ENTRIES = Object.freeze(['notebook', 'mistakes', 'similar', 'paper', 'share', 'marked', 'today', 'replay', 'find'])
 /** 技能分数的近期加权：这一格每来一次作答，旧的权重乘这个数。 */
 export const SKILL_DECAY = 0.85
 /** 技能状态的算法版本；改了规则就加一，读的时候发现不一致会对这个人重算。 */

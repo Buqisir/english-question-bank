@@ -104,6 +104,53 @@ export function unitStates(db, userId, units, { family = LISTENING } = {}) {
   return result
 }
 
+const unitIndexes = new WeakMap()
+
+/** 题 → 它在当前发布版里属于哪一段，查标签快照，不打开卷子。 */
+function segmentLookup(snapshot) {
+  if (!snapshot?.materials) return () => null
+  if (!unitIndexes.has(snapshot)) {
+    unitIndexes.set(snapshot, new Map(snapshot.materials.flatMap(material => material.questionIds.map(id => [`${material.paperId}|${id}`, material.segmentId]))))
+  }
+  return (paperId, questionId) => unitIndexes.get(snapshot).get(`${paperId}|${questionId}`) ?? null
+}
+
+/**
+ * 题本里每道题属于哪一段、那一段练到哪。题本列表的进度格和题本页的「上次错 N 题」都从这里来，两处才不会各说各的。
+ * 段依次取：作答时的段（unit_state 就是按它记的）→ 收题时记下的段 → 标签快照里的段 → 都没有就这道题自己算一段。
+ * @returns {{ items: { id, notebookId, unit: string }[], units: Map<string, object> }} items 按题本里的顺序
+ */
+export function notebookUnits(db, userId, snapshot, { notebookId = null } = {}) {
+  const segmentOf = segmentLookup(snapshot)
+  const rows = db.prepare(`SELECT i.id, i.notebook_id, i.paper_id, i.question_id, json_extract(i.snapshot_json, '$.segmentId') AS saved, q.unit_id
+    FROM listening_notebooks n JOIN listening_notebook_items i ON i.notebook_id = n.id AND i.removed_at IS NULL
+    LEFT JOIN question_state q ON q.user_id = n.user_id AND q.learner = ? AND q.family = ? AND q.paper_id = i.paper_id AND q.question_id = i.question_id
+    WHERE n.user_id = ? AND (? IS NULL OR n.id = ?) ORDER BY i.notebook_id, i.position`).all(SELF, LISTENING, userId, notebookId, notebookId)
+  const wanted = new Map()
+  const items = rows.map(row => {
+    const unitId = row.unit_id ?? row.saved ?? segmentOf(row.paper_id, row.question_id)
+    const unit = unitId ? `${row.paper_id}|${unitId}` : `item|${row.id}`
+    if (unitId) wanted.set(unit, { paperId: row.paper_id, unitId })
+    return { id: row.id, notebookId: row.notebook_id, unit }
+  })
+  return { items, units: unitStates(db, userId, [...wanted.values()]) }
+}
+
+/** 题本列表上每本的进度格：Map notebookId → { units, practised, wrong, marks }，marks 一段一格，按题本里的顺序。 */
+export function notebookProgress(db, userId, snapshot) {
+  const { items, units } = notebookUnits(db, userId, snapshot)
+  const books = new Map()
+  for (const { notebookId, unit } of items) {
+    if (!books.has(notebookId)) books.set(notebookId, new Set())
+    books.get(notebookId).add(unit)
+  }
+  return new Map([...books].map(([notebookId, keys]) => {
+    const marks = [...keys].map(key => { const last = units.get(key); return !last?.sessions ? 'new' : last.lastWrongs ? 'wrong' : 'right' })
+    return [notebookId, { units: marks.length, practised: marks.filter(mark => mark !== 'new').length,
+      wrong: marks.filter(mark => mark === 'wrong').length, marks }]
+  }))
+}
+
 /** 练过（核对过题）的材料，最近的在前。今日听力挑「重听」、伴听连播列表用。 */
 export function practicedUnits(db, userId, { limit = 200, family = LISTENING } = {}) {
   return db.prepare(`SELECT * FROM unit_state WHERE user_id = ? AND learner = ? AND family = ? AND sessions > 0

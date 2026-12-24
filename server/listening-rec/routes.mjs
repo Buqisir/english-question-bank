@@ -2,7 +2,8 @@
 //   POST /api/listening-attempts             核对答案后记作答
 //   GET  /api/listening-recommendations      按一道错题推 3 段同类材料（mode=new 只推没做过的，mode=seen 只在做过的里挑）
 //   GET  /api/listening-recommendations/material  学生点「练这段 / 加入题本」时再取那一段的题和录音
-//   GET  /api/listening-mistakes             我的错题（第二刀）：最近一次还错的题，按掉进的坑分组
+//   GET  /api/listening-materials            手机上找题：按问法 + 长短 + 话题翻全库材料（finder.mjs）
+//   GET  /api/listening-mistakes             我的错题（第二刀）：还没练会的题，按掉进的坑分组；另给练会了的（口径见 mistakeBook.mjs）
 //   GET  /api/listening-mistakes/material    点开一道错题时取它那一段（不依赖推荐标签）
 // 推荐列表只用离线快照 + 发布表查版本（毫秒级）；完整读卷每卷约 1 秒、同步，只在学生点开那一段时读一卷。
 //   PUT  /api/listening-rec-labels/:paperId  上传一卷的陷阱和证据词组标签（v2 按内容指纹：导题账号或 Owner；v1 只限 Owner）
@@ -23,10 +24,12 @@ import { requestPublicationReader } from '../paper-canonical/visibility.mjs'
 import { STEM_TYPES, TRAP_HINTS, TRAP_TYPES } from '../../shared/listening-rec/taxonomy.mjs'
 import { LISTENING_REC_LABELS_V2_SCHEMA } from '../../shared/listening-rec/recLabels.mjs'
 import { SESSION_ENTRIES, recordAttemptBatch, recordDictation, recordSession } from './attempts.mjs'
-import { attemptedMaterials, currentMistakes, ensureFreshState, labelLookup, labelsVersionOf, skillStates, unitStates, weaknessOf } from './state.mjs'
+import { attemptedMaterials, ensureFreshState, labelLookup, labelsVersionOf, notebookUnits, skillStates, unitStates, weaknessOf } from './state.mjs'
 import { optionFingerprint, questionFingerprint } from '../../shared/content-fingerprint/fingerprint.mjs'
 import { DICTATION_CAUSE_HINTS, DICTATION_CAUSES, DICTATION_WORD_KINDS, dictationCause } from '../../shared/listening-rec/dictation.mjs'
 import { sharedGaokaoVocabulary } from '../paper-dictionary/gaokao.mjs'
+import { MATERIAL_LENGTHS, findMaterials } from './finder.mjs'
+import { mistakeBook } from './mistakeBook.mjs'
 import { materialKey, rankByStemType, rankMaterials, seedOf } from './rank.mjs'
 import { logEvent } from '../observability.mjs'
 import { clamGrantFor, grantClam, grantStudyDay, keepsakeEligible, requestTimeZone } from '../my-space/keepsakes.mjs'
@@ -305,15 +308,24 @@ function materialView(material, reasons) {
   }
 }
 
+/** 这个账号读得到、且标签和当前发布版本是同一版的卷才算（卷子刚重发、快照缓存还没过期时不推）。 */
+function readablePapers(snapshot) {
+  const reader = requestPublicationReader()
+  const known = new Map()
+  return id => {
+    if (!known.has(id)) {
+      const row = reader?.resolveReadablePublication(id)
+      known.set(id, Boolean(row && row.source_asset_version === snapshot.labels.get(id)?.sourceAssetVersion))
+    }
+    return known.get(id)
+  }
+}
+
 /** 不带种子题：按设问类型练新题（最弱陷阱加分、话题和卷子打散）。 */
 function recommendationsByStem({ context, stemType, mode }) {
   const { snapshot } = labelsOf(context)
   if (!snapshot) return { available: false, mode, seed: null, materials: [] }
-  const reader = requestPublicationReader()
-  const readable = id => {
-    const row = reader?.resolveReadablePublication(id)
-    return Boolean(row && row.source_asset_version === snapshot.labels.get(id)?.sourceAssetVersion)
-  }
+  const readable = readablePapers(snapshot)
   const { attempted, trapWeakness, userId } = withFreshState(context, snapshot, (db, id) => ({
     attempted: attemptedMaterials(db, id), trapWeakness: weaknessOf(db, id, 'trap'), userId: id,
   }))
@@ -326,7 +338,7 @@ function recommendationsByStem({ context, stemType, mode }) {
   return { available: true, mode, seed: { stemType: { id: stemType, label: STEM_TYPES[stemType] }, trap: null }, trapMisses: 0, materials }
 }
 
-function recommendations({ context, url }) {
+function recommendations({ request, context, url }) {
   const paperId = url.searchParams.get('paperId') ?? ''
   const questionId = url.searchParams.get('questionId') ?? ''
   const choice = url.searchParams.get('choice') || null
@@ -344,15 +356,11 @@ function recommendations({ context, url }) {
   const { snapshot } = labelsOf(context)
   const seed = snapshot && seedOf(snapshot, { paperId, questionId, choice })
   if (!seed) return { available: false, mode, seed: null, materials: [] }
-  // 这个账号读得到、且标签和当前发布版本是同一版的卷才算（卷子刚重发、快照缓存还没过期时不推）。
-  const reader = requestPublicationReader()
-  const readable = id => {
-    const row = reader?.resolveReadablePublication(id)
-    return Boolean(row && row.source_asset_version === snapshot.labels.get(id)?.sourceAssetVersion)
-  }
+  const readable = readablePapers(snapshot)
   if (!readable(paperId)) return { available: false, mode, seed: null, materials: [] }
   const { attempted, mistakes, weakness } = withFreshState(context, snapshot, (db, userId) => ({
-    attempted: attemptedMaterials(db, userId), mistakes: currentMistakes(db, userId), weakness: weaknessOf(db, userId, 'stem'),
+    attempted: attemptedMaterials(db, userId),
+    mistakes: seed.trap ? mistakeBook(db, userId, { timeZone: requestTimeZone(request), labelOf: labelLookup(snapshot) }).open : [], weakness: weaknessOf(db, userId, 'stem'),
   }))
   // 同一类坑现在还错着几道（这一道 + 别的题；这一道的作答可能还在路上，不从库里数它）：到 2 道起，核对页温和提示一次。
   const trapMisses = seed.trap ? 1 + mistakes.filter(item => !(item.paperId === paperId && item.questionId === questionId)
@@ -399,12 +407,22 @@ function recommendations({ context, url }) {
   }
 }
 
-function mistakes({ context }) {
-  const { snapshot } = labelsOf(context)
-  const items = withFreshState(context, snapshot, (db, userId) => currentMistakes(db, userId))
+const MAX_MISTAKES = 300
+const MAX_MASTERED = 50
+
+function mistakes({ request, context }) {
+  const { snapshot, labelOf } = labelsOf(context)
+  const { open, mastered } = withUserDb(context, true, (db, userId) => mistakeBook(db, userId, { timeZone: requestTimeZone(request), labelOf }))
   const titles = new Map((snapshot?.materials ?? []).map(material => [material.paperId, material.paperTitle]))
+  const present = ({ dictation, stemType, trap: _trap, ...rest }) => ({
+    ...rest,
+    cause: dictation ? { id: dictation.cause, label: DICTATION_CAUSES[dictation.cause], hint: DICTATION_CAUSE_HINTS[dictation.cause] } : null,
+    paperTitle: titles.get(rest.paperId) ?? null,
+    questionNo: Number(rest.questionId.split(':').at(-1)),
+    stemType: stemType ? { id: stemType, label: STEM_TYPES[stemType] } : null,
+  })
   const groups = new Map()
-  for (const item of items) {
+  for (const item of open.slice(0, MAX_MISTAKES)) {
     const trap = trapOf(item)
     const key = trap ?? 'unlabelled'
     if (!groups.has(key)) {
@@ -413,22 +431,54 @@ function mistakes({ context }) {
         items: [],
       })
     }
-    const stemType = item.stemType
-    const { dictation, stemType: _stemType, trap: _trap, ...rest } = item
-    groups.get(key).items.push({
-      ...rest,
-      cause: dictation ? { id: dictation.cause, label: DICTATION_CAUSES[dictation.cause], hint: DICTATION_CAUSE_HINTS[dictation.cause] } : null,
-      paperTitle: titles.get(item.paperId) ?? null,
-      questionNo: Number(item.questionId.split(':').at(-1)),
-      stemType: stemType ? { id: stemType, label: STEM_TYPES[stemType] } : null,
-    })
+    groups.get(key).items.push(present(item))
   }
   // 最常掉的坑排前面；「其他」和没标的放最后。
   const rank = group => (!group.trap ? 2 : group.trap.id === 'other' ? 1 : 0)
   return {
-    total: items.length,
+    total: open.length,
     groups: [...groups.values()].sort((a, b) => rank(a) - rank(b) || b.items.length - a.items.length),
+    mastered: mastered.slice(0, MAX_MASTERED).map(present),
+    masteredTotal: mastered.length,
   }
+}
+
+const MAX_FOUND = 40
+
+/** 手机上找题。notebooks：已经收了这一段全部题的题本，页面写「已在「周练」」。 */
+function materials({ context, url }) {
+  const query = name => url.searchParams.get(name)
+  const stemType = query('stemType') ?? ''
+  const length = query('length')
+  const theme = query('theme')
+  const after = query('after')
+  const limit = Number(query('limit') ?? 20)
+  if (!Object.hasOwn(STEM_TYPES, stemType) || (length !== null && !MATERIAL_LENGTHS.includes(length))
+    || (theme !== null && (!theme || theme.length > 40)) || (after !== null && !/^[0-9a-f]{8}~.{3,260}$/.test(after))
+    || !Number.isSafeInteger(limit) || limit < 1 || limit > MAX_FOUND || ![null, '1'].includes(query('seen'))) throw invalid('找题的条件不对。')
+  const { snapshot } = labelsOf(context)
+  if (!snapshot) return { available: false, total: 0, otherTotal: 0, next: null, facets: { lengths: {}, themes: [] }, materials: [] }
+  return withFreshState(context, snapshot, (db, userId) => {
+    const found = findMaterials(snapshot, { stemType, length, theme, after, limit, seen: query('seen') === '1',
+      attempted: attemptedMaterials(db, userId), readable: readablePapers(snapshot), salt: userId })
+    const paperIds = [...new Set(found.materials.map(material => material.paperId))]
+    const held = new Map()
+    const names = new Map()
+    if (paperIds.length) {
+      for (const row of db.prepare(`SELECT n.id, n.name, i.paper_id, i.question_id FROM listening_notebooks n
+        JOIN listening_notebook_items i ON i.notebook_id = n.id AND i.removed_at IS NULL
+        WHERE n.user_id = ? AND i.paper_id IN (${paperIds.map(() => '?').join(', ')}) ORDER BY n.updated_at DESC, n.id`).all(userId, ...paperIds)) {
+        names.set(row.id, row.name)
+        const key = `${row.paper_id}|${row.question_id}`
+        held.set(key, (held.get(key) ?? new Set()).add(row.id))
+      }
+    }
+    return { available: true, ...found, materials: found.materials.map(material => ({
+      ...materialView(material, []), length: material.length,
+      notebooks: [...names].filter(([id]) => material.questionIds.every(questionId => held.get(`${material.paperId}|${questionId}`)?.has(id)))
+        .map(([id, name]) => ({ id, name })),
+    })) }
+  })
 }
 
 function saveSession({ context, input }) {
@@ -439,7 +489,7 @@ function saveSession({ context, input }) {
   return { recorded }
 }
 
-/** 材料进度。?notebookId= 取这本题本里每题所在段（按这道题最近一次作答的段）；或 ?keys=paperId|segmentId,…。 */
+/** 材料进度。?notebookId= 取这本题本里每题所在的段（notebookUnits）；或 ?keys=paperId|segmentId,…。 */
 function unitProgress({ context, url }) {
   const notebookId = url.searchParams.get('notebookId')
   const keys = url.searchParams.get('keys')
@@ -449,15 +499,10 @@ function unitProgress({ context, url }) {
     return withFreshState(context, snapshot, (db, userId) => {
       const owned = db.prepare('SELECT 1 FROM listening_notebooks WHERE id = ? AND user_id = ?').get(notebookId, userId)
       if (!owned) throw requestError(404, 'LISTENING_NOTEBOOK_NOT_FOUND', '题本不存在。')
-      const items = db.prepare(`SELECT i.id, i.paper_id, q.unit_id FROM listening_notebook_items i
-        LEFT JOIN question_state q ON q.user_id = ? AND q.learner = 'self' AND q.family = 'listening'
-          AND q.paper_id = i.paper_id AND q.question_id = i.question_id
-        WHERE i.notebook_id = ? AND i.removed_at IS NULL`).all(userId, notebookId)
-      const units = [...new Map(items.filter(item => item.unit_id).map(item => [`${item.paper_id}|${item.unit_id}`,
-        { paperId: item.paper_id, unitId: item.unit_id }])).values()]
+      const { items, units } = notebookUnits(db, userId, snapshot, { notebookId })
       return {
-        units: Object.fromEntries(unitStates(db, userId, units)),
-        items: Object.fromEntries(items.filter(item => item.unit_id).map(item => [item.id, `${item.paper_id}|${item.unit_id}`])),
+        units: Object.fromEntries(units),
+        items: Object.fromEntries(items.filter(item => units.has(item.unit)).map(item => [item.id, item.unit])),
       }
     })
   }
@@ -591,6 +636,7 @@ export function createListeningRecRoutes() {
     userRoute('POST', /^\/api\/listening-attempts$/, saveAttempts, { json: true, inputTargets: itemPaperTargets }),
     userRoute('GET', /^\/api\/listening-recommendations$/, recommendations),
     userRoute('GET', /^\/api\/listening-recommendations\/material$/, recommendedMaterial, { canonicalTargets: queryPaperTarget }),
+    userRoute('GET', /^\/api\/listening-materials$/, materials),
     userRoute('GET', /^\/api\/listening-mistakes$/, mistakes),
     userRoute('GET', /^\/api\/listening-progress\/units$/, unitProgress),
     userRoute('GET', /^\/api\/listening-skills$/, skills),

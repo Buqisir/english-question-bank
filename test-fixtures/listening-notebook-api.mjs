@@ -497,8 +497,9 @@ export async function verifyListeningNotebookApi() {
     const memberNotebook = await create(member, '合成题本')
     const ownerPath = `${api}/${ownerNotebook.id}`
     const memberPath = `${api}/${memberNotebook.id}`
-    assert.deepEqual((await request(member, api, 200)).notebooks, [memberNotebook])
-    assert.deepEqual((await request(owner, api, 200)).notebooks, [ownerNotebook])
+    const untouched = { units: 0, practised: 0, wrong: 0, marks: [] }
+    assert.deepEqual((await request(member, api, 200)).notebooks, [{ ...memberNotebook, progress: untouched }])
+    assert.deepEqual((await request(owner, api, 200)).notebooks, [{ ...ownerNotebook, progress: untouched }])
     const rename = async (actor, notebook) => (await request(actor, notebook, 200, {
       method: 'PATCH', body: { name: '  练习本  ' },
     })).notebook

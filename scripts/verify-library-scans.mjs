@@ -103,6 +103,7 @@ const FALLBACKS = {
 // LIBRARY_STORE_ROUTES (api.mjs) and a line in STORE_REQUESTS.
 const SNAPSHOT_READERS = {
   'server/grammar-single-blank/routes.mjs': 3,
+  'server/listening-notebook/routes.mjs': 1,
   'server/listening-rec/routes.mjs': 2,
   'server/listening-today/routes.mjs': 2,
   'server/my-space/mySpaceRoutes.mjs': 1,
@@ -113,6 +114,10 @@ const STORE_REQUESTS = {
   'GET /api/grammar-single-blank/items': 'grammarSingleBlankStore',
   'POST /api/grammar-single-blank/check': 'grammarSingleBlankStore',
   'GET /api/listening-recommendations': 'listeningRecLabelStore',
+  'GET /api/listening-notebooks': 'listeningRecLabelStore',
+  'GET /api/listening-notebooks/00000000-0000-4000-8000-000000000000': '',
+  'POST /api/listening-notebooks': '',
+  'GET /api/listening-materials': 'listeningRecLabelStore',
   'GET /api/listening-mistakes': 'listeningRecLabelStore',
   'GET /api/listening-mistakes/material': '',
   'GET /api/listening-progress': 'listeningRecLabelStore',

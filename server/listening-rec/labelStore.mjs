@@ -90,6 +90,21 @@ export function speechRate(sentences) {
   return seconds > 0 && words > 0 ? words / seconds : null
 }
 
+/**
+ * 短对话 / 长对话 / 独白（BUB-648「找题」）。2026-12-23 数过生产 323 套卷、3,230 段：
+ * 每套都是 5 段一题的短对话 + 5 段多题的材料，所以短对话看题数，不看题号。
+ * 多题的看几个人说：两人以上是长对话，一人是独白。独白多半不标说话人（最后一段 194/323 没标），
+ * 所以没标的，最后一段算独白；别的段有问句算长对话，没有问句算独白。
+ */
+export function materialLength(material, { last = false } = {}) {
+  if (material.questionIds.length === 1) return 'short'
+  const transcript = String(material.transcript ?? '')
+  const speakers = new Set((material.sentences ?? []).map(sentence => sentence?.speaker?.trim()).filter(Boolean))
+  if (!speakers.size) for (const [, name] of transcript.matchAll(/(?:^|\s)([MW]\d?|Speaker \d)\s*[:：]/g)) speakers.add(name)
+  if (speakers.size) return speakers.size > 1 ? 'long' : 'talk'
+  return last || !transcript.includes('?') ? 'talk' : 'long'
+}
+
 function paperTitleOf(baseDir, paperId) {
   try {
     const asset = readJson(path.join(baseDir, 'paper-asset.json'))
@@ -180,6 +195,8 @@ function questionLabels(analysis, index, byFingerprint) {
 
 function* materialSteps(analysis, labels, paperTitle) {
   const out = []
+  const firstNo = material => Number(String(material?.questionIds?.[0] ?? '').split(':').at(-1)) || 0
+  const lastNo = Math.max(0, ...Object.values(analysis.materials || {}).map(firstNo))
   for (const material of Object.values(analysis.materials || {})) {
     const questionIds = Array.isArray(material?.questionIds) ? material.questionIds : []
     const questions = questionIds.map(questionId => {
@@ -196,6 +213,7 @@ function* materialSteps(analysis, labels, paperTitle) {
       groupId: questions[0].groupId,
       questionIds: [...questionIds],
       topic: { themeGroup: material.topic?.themeGroup ?? null, subtopic: material.topic?.subtopic ?? null },
+      length: materialLength(material, { last: firstNo(material) === lastNo }),
       rate: speechRate(material.sentences),
       transcriptKey: transcriptKey(material.transcript),
       // 录音簇键在整库快照里算（recordingClusters），这里先留原文片段。
