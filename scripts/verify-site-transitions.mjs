@@ -1620,7 +1620,14 @@ async function checkDraftZoom() {
       const { page, ctx, errors } = await open({ phone: true })
       await page.evaluate(() => scrollTo(0, 600))
       await page.waitForTimeout(400)
-      const tap = async () => { await page.touchscreen.tap(195, 300); await page.waitForTimeout(80); await page.touchscreen.tap(195, 300) }
+      // 两下的时刻写死隔 100ms：产品按触摸事件自己的时刻认双击（300ms 内），真等 80ms 的话，机器一忙就拖过 300ms，成了两次单击（12-24 误红，整段一帧没动）。
+      const cdp = await ctx.newCDPSession(page)
+      const tap = async () => {
+        const t0 = Date.now() / 1000
+        for (const [type, after] of [['touchStart', 0], ['touchEnd', 0.02], ['touchStart', 0.1], ['touchEnd', 0.12]]) {
+          await cdp.send('Input.dispatchTouchEvent', { type, timestamp: t0 + after, touchPoints: type === 'touchStart' ? [{ x: 195, y: 300 }] : [] })
+        }
+      }
       for (const step of ['放大', '回来']) {
         const m = await measure(page, tap, 1100, { x: 195, y: 300 })
         check(`草稿卷换缩放档（手机 390）：双击${step}连续走、定点 ≤ 1px、底部标签不动`, m.moves >= 8 && m.monotonic && m.smooth && m.deviation <= 1 && m.still && chromeStill(m), brief(m))
