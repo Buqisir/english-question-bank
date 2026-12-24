@@ -76,7 +76,7 @@ export function readPublishedPaper(dir) {
     .map(name => [name.replace(/-analysis-v\d+\.json$/u, ''), readJson(path.join(analysisDir, name))]))
   return { source, materialization, evidence, confirmation, analyses, unchecked,
     asset: optional(path.join(dir, 'paper-asset.json')),
-    paragraphJoins: effectiveParagraphJoins(source, read('paragraph-join-review')?.joins ?? []), writingGivens: read('writing-givens-review')?.givens ?? [],
+    paragraphJoins: effectiveParagraphJoins(source, read('paragraph-join-review')?.joins ?? []), writingGivens: read('writing-givens-review')?.groups ?? [],
     listeningSegments: playback?.segments ?? [] }
 }
 
