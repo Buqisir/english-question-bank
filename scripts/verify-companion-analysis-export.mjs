@@ -852,6 +852,18 @@ console.log('Companion analysis grammar-fill sentence lines, no reprinted passag
     assert.match(quote, /<span class="source-underline"><b class="locate-cue">Félix<\/b><\/span>/u)
     if (targetText === initialQuote) console.log(`Companion analysis evidence excerpt: ${quote}`)
   }
+  // 引语在句中就收了：首引号留着，加粗和下划线仍落在原来的词上。
+  const spoken = '“They met Félix W. Ortiz,” she said.'
+  for (const [answer, evidence, expected] of [
+    ['met Félix', spoken, '“‘They met Félix W. Ortiz,’ she said.”'],
+    ['went home', 'Everyone went home.', '“‘They met Félix W. Ortiz,’ she said. Everyone went home.”'],
+  ]) {
+    const [, quote] = renderInitialLocate(spoken, answer, evidence, evidence === spoken ? undefined : '他们随后回了家。')
+      .match(/<div class="evidence-quote"><span class="micro-heading">原文依据<\/span><p lang="en">(.*?)<\/p>/u) ?? []
+    assert.equal(quote?.replace(/<[^>]+>/gu, ''), expected)
+    assert.equal([...quote.matchAll(/<span class="source-underline">(.*?)<\/span>/gu)].map(([, html]) => html.replace(/<[^>]+>/gu, '')).join(''), answer)
+    assert.match(quote, /<b class="locate-cue">Félix<\/b>/u)
+  }
   const nextSentence = renderInitialLocate(initialQuote, 'went home', 'Everyone went home.', '他们随后回了家。')
   assert.match(nextSentence, /<span class="locate-where">答案不在定位句，在下一句<\/span>/u)
 
