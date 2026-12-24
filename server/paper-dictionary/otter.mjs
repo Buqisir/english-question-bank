@@ -616,8 +616,8 @@ function finishOtterDictionary({ dir, entriesDir, files, headwords, aliases, phr
       const entry = base && entryById(base.entryId)
       if (!entry) return null
       const senses = base.senses.map(id => entry.senses.find(sense => sense.senseId === id)).filter(Boolean)
-      // 没有义项（amazed 一次没判给 amaze）：页面只留一行「看 amaze 的全部意思」。
-      return { entry, form: base.form, label: base.label, first: senses.length > 0 && (base.sole === true || base.judged.base > base.judged.own), senses,
+      // 同形词头刚立、还没判过（newOwn）时次数不能比，先列词头。没有义项（amazed 一次没判给 amaze）：页面只留一行「看 amaze 的全部意思」。
+      return { entry, form: base.form, label: base.label, first: senses.length > 0 && (base.sole === true || (!base.newOwn && base.judged.base > base.judged.own)), senses,
         counts: base.counts, examples: base.examples }
     },
     relatedPhrases(entry) {

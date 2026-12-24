@@ -16,6 +16,7 @@ CREATE TEMP TABLE hit AS SELECT w.form, w.own, o.id, o.paper_id, o.block_key, o.
     o.sense_id, o.role, o.rep_public, o.rep_all, o.ambiguous, o.group_id, o.group_type, p.tier, p.year
   FROM want w JOIN occurrence o ON o.entry_id = w.entry_id AND lower(o.surface) = w.form
   JOIN paper_index p ON p.paper_id = o.paper_id AND p.status = 'indexed';
+SELECT json_object('k','new','form',form) FROM want WHERE own = 1 AND entry_id NOT IN (SELECT entry_id FROM entry_match_key);
 SELECT json_object('k','judged','form',form,'sense',sense_id,'n',COUNT(*)) FROM hit WHERE sense_id IS NOT NULL AND ambiguous = 0 GROUP BY form, sense_id;
 SELECT json_object('k','count','form',form,'entry',entry_id,'paper',paper_id,'n',COUNT(*),'groups',COUNT(DISTINCT group_id))
   FROM hit WHERE own = 0 AND rep_all = 1 AND ambiguous = 0 AND role IN ('passage','option') GROUP BY form, entry_id, paper_id;

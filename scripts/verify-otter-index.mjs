@@ -811,6 +811,7 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
     { real: 3, papers: 1, mock: 5, mockGroups: 4, byYear: { 2021: 3 } })
   const being = formCounts(formBases.being.counts, () => false)
   assert(being.real > 0 && being.real < 200, 'being counts the word being, not all of be')
+  for (const [form, item] of Object.entries(formBases)) if (item.newOwn && !item.sole) assert.equal(formDictionary.formBase(item.ownId).first, false, `${form}: an entry that was not in the index yet lists itself first`)
   assert.equal(formDictionary.formBase('w:saw').first, true, 'a sole form (saw is see in the papers) lists the base verb first')
   assert.deepEqual(['led', 'LED', 'LEDs'].map(word => [formDictionary.findId(word), formDictionary.search(word).entryId]),
     [['w:lead', 'w:lead'], ['w:led', 'w:led'], ['w:led', 'w:led']], 'an acronym never takes the lower-case verb form')

@@ -50,7 +50,9 @@ export function formSnapshotFrom(lines, takenAt) {
   const forms = {}
   const at = row => (forms[row.form] ??= { judged: {}, counts: {}, examples: [] })
   for (const row of lines) {
-    if (row.k === 'judged') at(row).judged[row.sense] = row.n
+    // 同形词头是这次才立的，取数时还没进匹配：它一次都没判到，不是卷子里没有这个意思。
+    if (row.k === 'new') at(row).newOwn = true
+    else if (row.k === 'judged') at(row).judged[row.sense] = row.n
     // 一份卷一条：[次数, 题组数]。按卷存，卷子转正或撤下后次数跟着读者看得到的卷走，不用重取快照。
     else if (row.k === 'count') (at(row).counts[row.entry] ??= {})[row.paper] = [row.n, row.groups]
     else if (row.k === 'example') {
@@ -67,10 +69,10 @@ export function formSnapshotFrom(lines, takenAt) {
 function readSnapshot(rootDir) {
   const { moves = {} } = readJson(path.join(dataDirOf(rootDir), 'sense-moves.json'))
   const liveId = senseId => (Object.hasOwn(moves, senseId) ? moves[senseId] : senseId)
-  return new Map(Object.entries(readJson(formSnapshotPath(rootDir)).forms).map(([form, { judged, counts, examples }]) => {
+  return new Map(Object.entries(readJson(formSnapshotPath(rootDir)).forms).map(([form, { judged, counts, examples, newOwn }]) => {
     const senses = new Map()
     for (const [senseId, n] of Object.entries(judged)) if (liveId(senseId)) senses.set(liveId(senseId), (senses.get(liveId(senseId)) ?? 0) + n)
-    return [form, { judged: senses, counts, examples: examples.map(item => ({ ...item, sense: liveId(item.sense) })) }]
+    return [form, { newOwn, judged: senses, counts, examples: examples.map(item => ({ ...item, sense: liveId(item.sense) })) }]
   }))
 }
 
@@ -94,7 +96,7 @@ export function buildFormBases(rootDir) {
   const readEntry = id => readJson(path.join(dataDirOf(rootDir), 'entries', `${id.replace(':', '-')}.json`))
   const out = {}
   for (const [form, [ownId, ...baseIds]] of formRows(rootDir)) {
-    const { judged: senseCounts, counts, examples } = snapshot.get(form) ?? { judged: new Map(), counts: {}, examples: [] }
+    const { judged: senseCounts, counts, examples, newOwn } = snapshot.get(form) ?? { judged: new Map(), counts: {}, examples: [] }
     const total = entryId => [...senseCounts].reduce((sum, [senseId, n]) => sum + (senseId.startsWith(`${entryId}#`) ? n : 0), 0)
     const [base] = baseIds.map(id => ({ id, n: total(id) })).sort((a, b) => b.n - a.n)
     const entry = readEntry(base.id)
@@ -123,7 +125,7 @@ export function buildFormBases(rootDir) {
       if (senses.length === 1 && !hasOwn(senses[0])) senses = []
     }
     out[form] = { ownId, entryId: base.id, label: formLabel(tags), judged: { own: total(ownId), base: base.n },
-      ...sole.has(form) ? { sole: true } : {}, senses,
+      ...sole.has(form) ? { sole: true } : {}, ...newOwn ? { newOwn: true } : {}, senses,
       // 次数只数写成这个词形的原形，不是整个原形（being 页不写 be 的次数）。
       ...(counts[base.id] && { counts: counts[base.id] }),
       examples: Object.fromEntries(Object.entries(chosen).map(([senseId, { paper, title, group, paragraph, sentence, start, end, text }]) =>
