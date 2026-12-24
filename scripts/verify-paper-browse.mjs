@@ -1316,14 +1316,14 @@ assert(
   'missing the @import of the shared highlights stylesheet',
 )
 assert(
-  'shared paperSurfaceLectureHighlights.css defines the .pi-seven-blank-overlay / .paper-browse-seven-blank-overlay + .pi-seven-clue-mark / .paper-browse-seven-clue-mark rules (grouped selectors, single source for both consumers)',
-  /\.pi-seven-blank-overlay,[\s\S]{0,40}\.paper-browse-seven-blank-overlay\s*\{[^}]*position:\s*absolute/.test(
+  'shared paperSurfaceLectureHighlights.css defines the .paper-browse-seven-blank-overlay and .paper-browse-seven-clue-mark rules (the retired .pi-seven-* half went with BUB-670)',
+  /\.paper-browse-seven-blank-overlay\s*\{[^}]*position:\s*absolute/.test(
     lectureHighlightsCssSrc,
   ) &&
-    /\.pi-seven-clue-mark,[\s\S]{0,40}\.paper-browse-seven-clue-mark\s*\{[^}]*position:\s*absolute/.test(
+    /\.paper-browse-seven-clue-mark\s*\{[^}]*position:\s*absolute/.test(
       lectureHighlightsCssSrc,
     ),
-  'missing the grouped overlay/mark rules in the shared stylesheet',
+  'missing the overlay/mark rules in the shared stylesheet',
 )
 assert(
   'paperBrowsePage.css no longer hand-copies .paper-browse-seven-blank-overlay / .paper-browse-seven-clue-mark itself (moved to the shared file, not duplicated)',
@@ -1459,21 +1459,14 @@ assert(
 )
 // flow-panel 刀 3: the .paper-browse-shell-scoped support/trap stroke
 // palette moved out of paperBrowsePage.css into the shared
-// paperSurfaceLectureHighlights.css (single source with the harness's
-// .pi-ps-harness-shell-scoped copy) — check the shared file, plus that
+// paperSurfaceLectureHighlights.css — check the shared file, plus that
 // pageCssSrc no longer duplicates it.
 assert(
-  'shared paperSurfaceLectureHighlights.css carries the support/trap stroke palette for BOTH .paper-browse-shell and .pi-ps-harness-shell scopes (grouped selectors, single source)',
+  'shared paperSurfaceLectureHighlights.css carries the support/trap stroke palette scoped to .paper-browse-shell (the retired .pi-ps-harness-shell scope went with BUB-670)',
   /\.paper-browse-shell \.pi-line-path--support[\s\S]{0,200}stroke:\s*rgba\(var\(--eqb-color-success-rgb\),\s*0\.55\)/.test(
     lectureHighlightsCssSrc,
   ) &&
-    /\.pi-ps-harness-shell \.pi-line-path--support[\s\S]{0,200}stroke:\s*rgba\(var\(--eqb-color-success-rgb\),\s*0\.55\)/.test(
-      lectureHighlightsCssSrc,
-    ) &&
     /\.paper-browse-shell \.pi-line-path--trap[\s\S]{0,200}stroke:\s*rgba\(var\(--eqb-color-warning-rgb\),\s*0\.6\)/.test(
-      lectureHighlightsCssSrc,
-    ) &&
-    /\.pi-ps-harness-shell \.pi-line-path--trap[\s\S]{0,200}stroke:\s*rgba\(var\(--eqb-color-warning-rgb\),\s*0\.6\)/.test(
       lectureHighlightsCssSrc,
     ),
   'missing one or more of the support/trap palette rules in the shared stylesheet',

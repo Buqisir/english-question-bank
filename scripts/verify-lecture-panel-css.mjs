@@ -107,7 +107,7 @@ assert(
   /@import\s+"\.\.\/paper-intelligence\/lectureAnalysisPanels\.css"/.test(browseCss),
 )
 const panelCss = readFileSync(path.join(srcDir, 'features/paper-intelligence/lectureAnalysisPanels.css'), 'utf8')
-assert('lectureAnalysisPanels.css carries the restored families', ['pi-ps-analysis-option-row', 'pi-cloze-panel', 'pi-gf-panel', 'pi-seven-panel'].every((c) => panelCss.includes(`.${c}`)))
+assert('lectureAnalysisPanels.css carries the restored families', ['pi-ps-analysis-option-row', 'pi-cloze-panel', 'pi-gf-panel', 'pi-seven-option-signal'].every((c) => panelCss.includes(`.${c}`)))
 
 console.log(failures === 0 ? 'all checks passed' : `${failures} check(s) FAILED`)
 process.exit(failures === 0 ? 0 : 1)

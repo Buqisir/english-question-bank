@@ -1,22 +1,10 @@
-.notebook-space-nav {
-  display: flex;
-  gap: var(--eqb-space-2);
-  margin-top: var(--eqb-space-4);
-}
-
 .my-space-workspace[hidden] {
   display: none;
 }
 
-.notebook-space-nav > [aria-pressed="true"],
 .notebook-question-list > [aria-current="true"] {
   background: var(--eqb-color-state-selected);
   font-weight: 600;
-}
-
-.notebook-space-nav > [aria-pressed="true"] {
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
 }
 
 .notebook-collection {

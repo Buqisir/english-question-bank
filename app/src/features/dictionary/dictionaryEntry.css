@@ -100,8 +100,6 @@
 /* 「在卷子里」（EntryOccurrences.tsx）：出处列表比释义宽，宽屏放开到版心，不受阅读宽度限制。 */
 .otter-occurrences { display: grid; gap: var(--eqb-space-2); }
 .otter-occurrence-filters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--eqb-space-1); }
-.otter-occurrence-divider { width: 1px; height: 16px; margin-inline: var(--eqb-space-1); background: var(--eqb-color-border); }
-.otter-occurrence-list { display: grid; }
 .otter-entry-heading .eqb-frequency { flex-basis: 100%; }
 
 /* 手机底部抽屉里的词条卡（usePaperSelectionTranslation 的 otter-sheet）：抽屉自己就是那张板，
@@ -139,17 +137,9 @@
 .otter-heard-words { color: var(--eqb-color-text); font-weight: 600; }
 .otter-colloc { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--eqb-space-3); padding-block-start: var(--eqb-space-3); }
 .otter-colloc-col { display: grid; gap: var(--eqb-space-2); align-content: start; }
-.otter-colloc-label, .otter-family dt { color: var(--eqb-color-text-muted); font-size: var(--eqb-font-size-xs); }
+.otter-colloc-label { color: var(--eqb-color-text-muted); font-size: var(--eqb-font-size-xs); }
 .otter-colloc-count { margin-inline-start: var(--eqb-space-1); color: var(--eqb-color-text-muted); font-size: var(--eqb-font-size-xs); }
 .otter-colloc-col .eqb-button[aria-expanded="true"] { background: var(--eqb-color-hover, #E6EDF0); }
-.otter-family { display: grid; grid-template-columns: max-content 1fr; gap: var(--eqb-space-2) var(--eqb-space-3); align-items: center; margin: 0; padding-block-start: var(--eqb-space-3); }
-.otter-family dd { margin: 0; }
-.otter-family-note { color: var(--eqb-color-text-muted); font-size: var(--eqb-font-size-xs); }
-@media (max-width: 560px) {
-  .otter-family { grid-template-columns: 1fr; }
-  .otter-family dt { margin-block-start: var(--eqb-space-1); }
-  .otter-senses .eqb-source-line-source > .eqb-pronunciation { min-height: 44px; }
-}
 
 /* 出处灰块（EntryOccurrences 的 OccurrencesSkeleton，BUB-499）：一挂上就占好位置，过门槛前看不见。 */
 .otter-occurrences-skeleton[data-reserved] { visibility: hidden; }

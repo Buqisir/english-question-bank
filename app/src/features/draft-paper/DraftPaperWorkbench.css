@@ -47,24 +47,6 @@
    is reused in the slim topbar (卷名 ▾ / 卷面设置 SidePanel); only the
    container it sat in is gone. */
 
-/* 构件厂第 4 步第七页：「保存 PDF 到个人空间」对话框里的键（.draft-dialog-head、
-   .draft-new-folder-row、.draft-dialog-actions 里的）换成 shared-ui/Button，从这组白底描边的
-   手写规则里拿掉。撤销提示条换成 shared-ui/Notice（键是 shared-ui/Button），也从这组里拿掉。 */
-.draft-outline-actions button,
-.draft-suggestions button {
-  align-items: center;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  color: var(--ink);
-  cursor: pointer;
-  display: inline-flex;
-  font: inherit;
-  gap: 6px;
-  min-height: 34px;
-  padding: 7px 10px;
-}
-
 /* 字段构件（2026-11-14）：「学生（可选）」（今在卷面设置侧栏）用 shared-ui/Field.tsx 的 TextField，
    标签、边、高、焦点都在 shared-ui/field.css；原来 .draft-student-field / .draft-recent-select(-field) 那几条删掉，类名留给脚本认。
    学生框原来定宽 120，现在跟面板一样宽（面板最窄 220）。 */
@@ -388,11 +370,6 @@
   gap: var(--eqb-space-2);
   color: var(--eqb-color-text-muted);
   font-weight: 400;
-}
-
-/* 没选中时那枚胶囊：只有一行字，左右对称留白。 */
-.draft-wait-chip .draft-object-toolbar-wait {
-  padding: 0 var(--eqb-space-3);
 }
 
 /* 组名：正文色、半粗；后面一道细竖线隔开动作。 */

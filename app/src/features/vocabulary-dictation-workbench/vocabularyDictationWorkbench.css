@@ -62,30 +62,13 @@
  * 标签、框、焦点的样子归 field.css，这里原来的 .dictation-student-picker、.dictation-library-tools label / input、
  * .dictation-combine-settings input、.dictation-suggestion-control input 几条删了。
  * 留下的 > label 只剩「打乱词序」那一格（.dictation-check-setting）。 */
-.dictation-combine-settings > label,
-.dictation-number-entry label {
+.dictation-combine-settings > label {
   display: flex;
   align-items: center;
   gap: 8px;
   color: var(--eqb-color-text-muted);
   font-size: 12px;
   font-weight: 500;
-}
-
-.dictation-number-entry input {
-  border: 1px solid var(--eqb-color-border);
-  border-radius: 8px;
-  background: var(--eqb-color-paper);
-  color: var(--eqb-color-text);
-  padding: 8px 12px;
-  outline: none;
-}
-
-.dictation-number-entry input:focus {
-  border-color: var(--action);
-  outline: 2px solid var(--action);
-  outline-offset: 2px;
-  box-shadow: none;
 }
 
 .dictation-workbench-tabs {
@@ -169,8 +152,7 @@
 .dictation-suggestion-control button,
 .dictation-suggestion-panel button,
 .dictation-review-actions button,
-.dictation-review-row button,
-.dictation-number-entry > button {
+.dictation-review-row button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -202,8 +184,7 @@
 .dictation-suggestion-control button:hover,
 .dictation-suggestion-panel button:hover,
 .dictation-review-actions button:hover,
-.dictation-review-row button:hover,
-.dictation-number-entry > button:hover {
+.dictation-review-row button:hover {
   border-color: transparent;
   background: var(--eqb-color-state-hover);
   color: var(--eqb-color-text);
@@ -453,11 +434,6 @@
   box-shadow: var(--elev-3);
 }
 
-.dictation-selection-actions .dictation-error-materials-menu > div {
-  right: 0;
-  left: auto;
-}
-
 .dictation-selection-actions details label {
   display: flex;
   align-items: center;
@@ -689,13 +665,6 @@
 
 .dictation-download-menu > div > button {
   grid-column: 1 / -1;
-}
-
-.dictation-records-workspace {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(360px, 0.8fr);
-  gap: 24px;
-  align-items: start;
 }
 
 .dictation-task-queue,
@@ -1601,8 +1570,7 @@
 }
 
 @media (max-width: 900px) {
-  .dictation-combine-settings,
-  .dictation-records-workspace {
+  .dictation-combine-settings {
     grid-template-columns: 1fr;
   }
 
@@ -1645,15 +1613,6 @@
 
   .dictation-suggestion-panel > div:last-child {
     flex-direction: row;
-  }
-
-  .dictation-number-entry {
-    align-items: stretch;
-    flex-wrap: wrap;
-  }
-
-  .dictation-number-entry label {
-    min-width: 280px;
   }
 }
 
@@ -1923,19 +1882,6 @@
     grid-column: 2;
     grid-row: auto;
     flex-direction: row;
-  }
-
-  .dictation-number-entry {
-    flex-direction: column;
-  }
-
-  .dictation-number-entry label {
-    width: 100%;
-    min-width: 0;
-  }
-
-  .dictation-number-entry small {
-    margin-left: 0;
   }
 
 }
