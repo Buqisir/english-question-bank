@@ -51,6 +51,19 @@
           "something",
           "lot"
         ]
+      },
+      {
+        "after": [
+          "offer"
+        ],
+        "near": [
+          "them",
+          "him",
+          "you",
+          "me",
+          "us",
+          "it"
+        ]
       }
     ]
   },

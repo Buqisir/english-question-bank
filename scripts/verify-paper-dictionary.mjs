@@ -1501,6 +1501,10 @@ evilRuntime.close()
   check('a phrase whose headword ends in an object slot is found by its fixed words',
     dict.search('do away with')?.entryId === 'w:do-away-with-sth' && dict.search('by virtue of')?.entryId === 'w:by-virtue-of-sth'
     && dict.search('look forward to')?.entryId === 'w:look-forward-to' && !dict.search('away with it'))
+  // 没有自己词条、只写在单词释义括号里的短语，查它进那个单词（BUB-611）。
+  check('a phrase that only a word gloss carries is found by that word',
+    dict.search('on her own terms')?.entryId === 'w:term' && dict.search('on one’s own terms')?.entryId === 'w:term'
+    && dict.search('on her own')?.entryId === 'w:on-ones-own' && !dict.search('own terms on'))
   check('laid resolves to lay without suggesting lie', dict.search('laid')?.entryId === 'w:lay'
     && !dict.search('laid').alternatives.some(link => link.entryId === 'w:lie'))
   for (const [label, searches] of Object.entries({
