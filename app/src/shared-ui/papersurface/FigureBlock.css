@@ -6,6 +6,14 @@
   width: 100%;
 }
 
+.ps-figure-block:focus {
+  outline: none;
+}
+
+.ps-figure-block > :last-child {
+  align-self: stretch;
+}
+
 /* ── 上下排 ─────────────────────────────────────────── */
 [data-figure-layout="stacked"] {
   width: 100%;
@@ -172,6 +180,7 @@
 .ps-figure-block-tools {
   display: flex;
   justify-content: flex-end;
+  gap: 4px;
   align-self: stretch;
   margin-top: 4px;
   /* 卷面是宋体，这个键属于界面，用站上的字体（和 index.css 根上的一样）。 */
@@ -180,6 +189,12 @@
 
 .ps-figure-block-original {
   overflow: auto;
+}
+
+/* 放大看的图形块仍是卷面字体，不跟着界面走。 */
+.ps-figure-block-original .figure-block {
+  font-family: var(--ps-font-stack);
+  line-height: 1.25;
 }
 
 .ps-figure-block-original img {
@@ -306,7 +321,8 @@
     outline: none;
   }
 
-  .ps-figure-block-tools {
+  /* 按键和开着的弹层都不印。 */
+  .ps-figure-block > :last-child {
     display: none;
   }
 }
