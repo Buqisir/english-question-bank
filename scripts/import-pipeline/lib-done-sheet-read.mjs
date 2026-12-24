@@ -30,7 +30,7 @@ export async function onlineSession({ origin = process.env.EQB_ORIGIN || 'https:
     await wait(attempt * 30_000)
     login = await signIn()
   }
-  if (!login.ok) throw new Error(`走查账号登录失败：HTTP ${login.status}`)
+  if (!login.ok) throw new Error(`${username} 登录失败：HTTP ${login.status}`)
   const cookie = login.headers.getSetCookie().map(value => value.split(';')[0]).join('; ')
   const get = async (target, headers = {}) => {
     const response = await request(`${origin}${target}`, { headers: { cookie, ...headers }, signal: AbortSignal.timeout(120_000) })
@@ -43,6 +43,14 @@ export async function onlineSession({ origin = process.env.EQB_ORIGIN || 'https:
     const response = await request(`${origin}${target}`, { headers: { cookie }, signal: AbortSignal.timeout(120_000) })
     if (!response.ok) throw new Error(`${target}：HTTP ${response.status}`)
     writeFileSync(file, Buffer.from(await response.arrayBuffer()))
+  }
+  // Paper status answers only the import account, so that one signs in when it is first needed.
+  let importer
+  get.asImporter = async target => {
+    const name = process.env.QUESTION_BANK_IMPORT_OPS_AGENT_USERNAME, secret = cloudSecret('QUESTION_BANK_IMPORT_OPS_AGENT_PASSWORD')
+    if (!name || !secret) throw new Error('这台机器没有导题账号（QUESTION_BANK_IMPORT_OPS_AGENT_USERNAME、QUESTION_BANK_IMPORT_OPS_AGENT_PASSWORD）')
+    importer ??= await onlineSession({ origin, username: name, password: secret, request, wait })
+    return importer(target)
   }
   return get
 }
@@ -77,9 +85,9 @@ function figureBlocksOnline(consumption) {
 
 export async function readOnline(paperId, get) {
   // Every read ends as facts or as { unread: why }; one failed read never hides the others.
-  const read = async (target, pick, { absent } = {}) => {
+  const read = async (target, pick, { absent, as = get } = {}) => {
     try {
-      const { status, body } = await get(target)
+      const { status, body } = await as(target)
       if (status === 404 && absent) return absent(body)
       if (status !== 200 || !body) return { unread: `HTTP ${status}` }
       return pick(body)
@@ -124,13 +132,13 @@ export async function readOnline(paperId, get) {
     ({ indexed: true, versionName: paper.versionName, pending: items.length > 0 || Boolean(nextCursor) }), { absent: () => ({ indexed: false }) })
   online.grammarQc = await read(`/api/grammar-single-blank/qc-queue?paperId=${id}`, ({ paper }) => paper ?? { unread: '服务器还没有按卷查质检的接口' })
   if (audio) {
-    // The record that travels in the revision's bundle, so any machine can judge it.
+    // The record that travels in the revision's bundle, so any machine can judge it. The walk account reads it by the owner's address.
     online.recordingCheck = online.revisionId
-      ? await read(`/api/import-agent-reviews/revisions/${encodeURIComponent(online.revisionId)}/files?path=${LISTENING_RECORDING_CHECK_FILE}`, body => body, { absent: () => null })
+      ? await read(`/api/import-review-preview/revisions/${encodeURIComponent(online.revisionId)}/files?path=${LISTENING_RECORDING_CHECK_FILE}`, body => body, { absent: () => null })
       : { unread: '服务器没给出线上这一版的修订号' }
     // A paper from before the check has no record, or one of the materials a repair touched.
     if (!online.recordingCheck?.unread && (audio.segments ?? []).some(({ segmentId }) => !online.recordingCheck?.segments?.some(segment => segment.segmentId === segmentId))) {
-      online.firstUploadedAt = await read(`/api/import-agent-reviews/papers/${id}`, ({ revisions: all }) => all?.map(({ createdAt }) => createdAt).filter(Boolean).sort()[0] ?? { unread: '服务器没给出首次上传时间' })
+      online.firstUploadedAt = await read(`/api/import-agent-reviews/papers/${id}`, ({ revisions: all }) => all?.map(({ createdAt }) => createdAt).filter(Boolean).sort()[0] ?? { unread: '服务器没给出首次上传时间' }, { as: get.asImporter })
     }
     online.speech = await read(`/api/listening-connected-speech?paperId=${id}`, ({ segments, dropped }) => ({ segments: Object.keys(segments), dropped }))
     online.labels = await read(`/api/listening-rec-labels/${id}`, ({ questions, missing }) => ({ questions, missing }))
