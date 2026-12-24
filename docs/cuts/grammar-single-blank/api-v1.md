@@ -81,8 +81,9 @@ UTF-16 区间，给讲评高亮。没有逐空解析的卷 reason 是 null、evi
 ## 质检流程（预制，导题账号；第二版，2026-12-23 Owner 选定，BUB-663）
 
 从只给一句开始：
-1. 盲做：两个模型只看片段各做一遍。都做错才向前多带一句重做，到头还都错的只留在原篇（`note` = both-wrong）。
+1. 盲做：两个模型只看片段各做一遍。都做错的先核错答案，有一个也该给分就按这个宽度出题；都不是才向前多带一句重做，到头还都错的只留在原篇（`note` = both-wrong）。
 2. 找别的答案：一个模型给出标准答案以外也可能成立的答案；盲做做错的那个答案也算候选。
+   程序先筛一遍：有提示词的不能自己加 can / may / must 一类情态动词，没有提示词的只能填虚词。
 3. 核别的答案：另一个模型分三档。`equal` 同样该给分；`edge` 语法勉强通但不该给分，只记下；`no` 不对。
    有 `equal` 才向前带 1 句、2 句再核，取 `equal` 剩得最少的最窄宽度；带了上文也不减少的退回本句。
    带上文后要排除一个 `equal`，模型必须抄出新加的上文里和它冲突的原词（`conflict`），程序核对；抄不出仍算 `equal`。
@@ -93,7 +94,7 @@ UTF-16 区间，给讲评高亮。没有逐空解析的卷 reason 是 null、evi
 1. `node scripts/import-pipeline/review.mjs grammar-blank-qc-queue --out queue.json`
 2. `qc.mjs blind` → 两个模型各做一份 → `qc.mjs grade`
 3. `qc.mjs challenge` → 一个模型列别的答案 → `qc.mjs challenged`
-4. `qc.mjs verify` → 另一个模型核 → `qc.mjs verified`；重复 2–4 直到 `qc.mjs status` 全是 done。答案有错的用 `qc.mjs reject`
+4. `qc.mjs verify` → 另一个模型核 → `qc.mjs verified`；重复 2–4 直到 `qc.mjs status` 全是 done。答案有错的用 `qc.mjs reject`；人看过后改一个答案的档次用 `qc.mjs revise`，直接定去向用 `qc.mjs decide`
 5. `qc.mjs label` → 模型标细类 → `qc.mjs labelled`；`qc.mjs facets` 列出盲做时写的考点和现有标签不同的，重判后人看
 6. `qc.mjs summary --out summary.md`（通过率、单空多空比例、每类随机 30 道），人看过再写回
 7. `qc.mjs result --out qc-upload.json` → `node scripts/import-pipeline/review.mjs push-grammar-blank-qc --file qc-upload.json`（自动分批）

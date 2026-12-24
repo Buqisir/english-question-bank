@@ -2,7 +2,8 @@
 // 语法单空题预制质检（预制环节用模型，运行时不调 AI；BUB-663，流程第二版，2026-12-23）。
 //
 // 每道题从「只给空所在的那一句」开始：
-//   1. 盲做：两个模型只看片段，各做一遍（英美拼写变体算同一个答案）。都做错才向前多带一句重来，到头还都错就只留在原篇。
+//   1. 盲做：两个模型只看片段，各做一遍（英美拼写变体算同一个答案）。都做错的，先核错答案：有一个也该给分就不算信息不够，
+//      都不是才向前多带一句重来，到头还都错就只留在原篇。
 //      只有一个做错，是题难还是信息不够，由第 3 步核那个错答案来定。
 //   2. 找别的答案：给出标准答案，让一个模型列出别的也可能成立的答案；盲做做错的答案也算候选。
 //   3. 核别的答案，分三档：equal 同样该给分；edge 语法勉强通但不该给分；no 不对。edge 只记下，不影响唯一。
@@ -24,6 +25,7 @@
 //   qc.mjs recheck   --queue q --state s                                       带上文后排除过 equal、却没抄出原词的题，退回去重新核
 //   qc.mjs reject    --queue q --state s --answers a                           {"id","note"}，答案本身有错等，不进题库
 //   qc.mjs decide    --queue q --state s --answers a                           {"id","note","expand","status","extraAnswers":[]}，人看过后定的去向
+//   qc.mjs revise    --queue q --state s --answers a                           {"id","answer","verdict","reason"}，人看过后改一个答案的档次
 //   qc.mjs facets    --queue q --state s --out f.jsonl                         {"id","text"}，盲做时写的考点和现有标签不同的，交另一个模型重判
 //   qc.mjs label     --queue q --state s --out f.jsonl                         {"id","kind","text"}，细类里程序算不出的
 //   qc.mjs labelled  --queue q --state s --answers a --model E                 {"id","value"}
@@ -57,7 +59,8 @@ const MAX_CANDIDATES = 10 // 侧库一条最多收 10 个可接受答案
 
 const distinct = answers => [...new Map(answers.map(answer => [answerForm(answer), String(answer).trim()]).filter(([key]) => key)).values()]
 
-/** 判一轮盲做。picks = [{model, answer}, {model, answer}]：都错 → 带上文重来；否则去找别的答案，做错的那个答案一起核。 */
+/** 判一轮盲做。picks = [{model, answer}, {model, answer}]：至少一个对 → 去找别的答案，做错的那个一起核；
+ *  都错 → 先核错答案在这个宽度里是不是也该给分（missed），有一个是就不算信息不够，都不是才带上文重来。 */
 export function gradeRound(entry, state, picks, facet = null) {
   const round = picks.map(({ model, answer }) => {
     const match = answerMatchKind(answer, entry.answers)
@@ -65,7 +68,14 @@ export function gradeRound(entry, state, picks, facet = null) {
   })
   const next = { ...state, facet: state.facet ?? facet, rounds: [...state.rounds, ...round], suspects: round.filter(pick => !pick.correct).map(pick => pick.answer) }
   if (round.some(pick => pick.correct)) return { ...next, phase: 'challenge', base: state.stage }
-  if (state.stage + 1 < entry.stages.length) return { ...next, stage: state.stage + 1 }
+  const candidates = eligible(entry, next, next.suspects)
+  return candidates.length ? { ...next, phase: 'verify', base: state.stage, missed: true, candidates } : widenBlind(entry, next)
+}
+
+/** 这个宽度信息不够：带上文重新盲做，到头了就只留原篇。 */
+function widenBlind(entry, state) {
+  const next = { ...state, base: null, missed: false, candidates: [], suspects: [] }
+  if (state.stage + 1 < entry.stages.length) return { ...next, phase: 'blind', stage: state.stage + 1 }
   return { ...next, phase: 'done', note: 'both-wrong', done: { status: 'review', expand: 'passage' } }
 }
 
@@ -83,17 +93,42 @@ function settle(entry, state) {
     done: { status: review ? 'review' : 'ready', expand: entry.stages[best].expand } }
 }
 
-// 题型要求：没有提示词只填一个词；有提示词只能写它的形式，能加的是助动词、be、to、more/most，不能另加关系词、连词、介词或主语。
+// 题型要求：没有提示词只填一个词，而且是虚词（介词、连词、代词、冠词、限定词和起连接作用的副词，living、using 这类实义动词不算）；
+// 有提示词只能写它的形式，能加的是助动词、be、to、more/most，不能另加关系词、连词、介词、主语或情态动词（will 算时态，可以）。
+const CLOSED_CLASS = new Set(`a an the this that these those such some any no all both either neither each every another other several many much few little more most less enough
+  i you he she it we they me him her us them my your his its our their mine yours hers ours theirs myself yourself himself herself itself ourselves yourselves themselves one ones none
+  who whom whose which what when where why how whoever whomever whichever whatever whenever wherever however whereby wherein whereas whether
+  somebody someone something anybody anyone anything nobody nothing everybody everyone everything
+  about above across after against along alongside amid amidst among amongst around as at before behind below beneath beside besides between beyond by despite down during except for from
+  in inside into like near of off on onto opposite out outside over past per plus round since through throughout till to toward towards under underneath unlike until up upon versus via with within without
+  including concerning regarding considering following notwithstanding
+  and but or nor so yet if unless though although because while once than lest provided
+  not only just also too even still already ever never then thus hence therefore otherwise instead rather meanwhile moreover furthermore nevertheless nonetheless now ago earlier later here there first
+  be been being is are was were do does did have has had will would can could may might must shall should`.split(/\s+/))
+const MODAL = /\b(?:can|could|may|might|must|should)\b/i
 const ADDS_A_WORD = /^(?:which|that|who|whom|and|or|but|so|of|by|for|in|with|i|we|you|he|she|it|they|one)\s/i
-const fitsQuestionType = (answer, hint) => (hint ? !ADDS_A_WORD.test(answer) : !/\s/.test(answer))
+export const fitsQuestionType = (answer, hint, answers) => (hint
+  ? !ADDS_A_WORD.test(answer) && (!MODAL.test(answer) || answers.some(form => MODAL.test(form)))
+  : CLOSED_CLASS.has(answerForm(answer)))
+/** 可以拿去核的候选：不是标准答案、合题型要求、这个宽度还没核过。 */
+function eligible(entry, state, answers) {
+  const { hint } = entry.stages[state.stage].stem
+  const checked = new Set(state.alternatives.filter(item => item.stage === entry.stages[state.stage].expand).map(item => answerForm(item.answer)))
+  return distinct(answers).filter(answer => answerMatchKind(answer, entry.answers) === null && fitsQuestionType(answer, hint, entry.answers) && !checked.has(answerForm(answer))).slice(0, MAX_CANDIDATES)
+}
 
-/** 记下别的答案候选。和标准答案一样的、不合题型要求的不算。一个候选都没有就定案。 */
+/** 当前宽度核完：有 equal 且还能带上文，就把 equal 放到下一宽度再核；否则定案。 */
+function advanceEquals(entry, state) {
+  const equals = equalsAt(entry, state, state.stage)
+  if (equals.length && state.stage + 1 < entry.stages.length) return { ...state, phase: 'verify', stage: state.stage + 1, candidates: equals }
+  return settle(entry, state)
+}
+
+/** 记下别的答案候选。和标准答案一样的、不合题型要求的、核过的不算。没有新候选就往下走。 */
 export function applyChallenge(entry, state, { model, others }) {
-  const hint = entry.stages[state.stage].stem.hint
-  const candidates = distinct([...state.suspects, ...(others ?? [])])
-    .filter(answer => answerMatchKind(answer, entry.answers) === null && fitsQuestionType(answer, hint)).slice(0, MAX_CANDIDATES)
+  const candidates = eligible(entry, state, [...state.suspects, ...(others ?? [])])
   const next = { ...state, challenger: model, candidates }
-  return candidates.length ? { ...next, phase: 'verify' } : settle(entry, next)
+  return candidates.length ? { ...next, phase: 'verify' } : advanceEquals(entry, next)
 }
 
 const plain = text => String(text ?? '').toLowerCase().replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').trim()
@@ -113,8 +148,8 @@ export function addedContext(entry, state) {
   return at < 0 ? wide : wide.slice(0, at)
 }
 
-// 只抄一个虚词（it、the、and）说明不了冲突。
-const FUNCTION_WORDS = /^(?:an?|the|it|its|he|she|they|we|i|you|this|that|these|those|his|her|their|our|my|your|and|or|but|so|of|to|in|on|at|for|with|by|from|as)$/
+// 只抄一个虚词（the、and、of）说明不了冲突。
+const FUNCTION_WORDS = /^(?:an?|the|it|its|this|that|these|those|and|or|but|so|of|to|in|on|at|for|with|by|from|as)$/
 
 /** 抄来的词确实在新加的上文里，而且本句里没有；整段照抄的（超过 12 个词）不算。 */
 export function isContextConflict(entry, state, conflict) {
@@ -146,9 +181,26 @@ export function applyVerify(entry, state, { model, verdicts }) {
   })
   if (checked.includes(null)) return null
   const next = { ...state, alternatives: [...state.alternatives, ...checked] }
-  const equals = checked.filter(item => item.verdict === 'equal').map(item => item.answer)
-  if (equals.length && state.stage + 1 < entry.stages.length) return { ...next, stage: state.stage + 1, candidates: equals }
-  return settle(entry, next)
+  if (state.missed) {
+    // 盲做两个都错，刚核完错答案：有一个也该给分就接着找别的答案，否则是信息不够。
+    return checked.some(item => item.verdict === 'equal') ? { ...next, phase: 'challenge', missed: false, suspects: [], candidates: [] } : widenBlind(entry, next)
+  }
+  return advanceEquals(entry, next)
+}
+
+/** 人看过后改一个答案的档次，再重新定案。equal 在核过的每个宽度都算；edge、no 只记在开始的宽度。人定过去向的题只增减可接受答案。 */
+export function applyRevision(entry, state, { answer, verdict, reason, model = 'reviewer' }) {
+  if (state.phase !== 'done' || !answer || !VERDICTS.includes(verdict) || !reason || state.done.status === 'rejected') throw new Error(`${entry.fingerprint}：改判不完整`)
+  const same = item => answerForm(item.answer) === answerForm(answer)
+  const start = state.base ?? 0
+  const reached = Math.max(start, ...state.alternatives.map(item => entry.stages.findIndex(stage => stage.expand === item.stage)))
+  const added = entry.stages.slice(start, (verdict === 'equal' ? reached : start) + 1).map(stage => ({ stage: stage.expand, model, answer: String(answer).trim(), verdict, reason }))
+  const next = { ...state, alternatives: [...state.alternatives.filter(item => !same(item)), ...added] }
+  if (state.decided || state.base === null) {
+    const kept = (state.extraAnswers ?? []).filter(item => answerForm(item) !== answerForm(answer))
+    return { ...next, extraAnswers: verdict === 'equal' ? [...kept, String(answer).trim()] : kept }
+  }
+  return settle(entry, { ...next, stage: reached })
 }
 
 /** 答案本身有错之类，人定的不进题库。 */
@@ -349,6 +401,16 @@ function main() {
     }
     save()
     console.log(JSON.stringify({ decided: lines.length }))
+    return
+  }
+  if (command === 'revise') {
+    const lines = readLines(required('--answers'))
+    for (const line of lines) {
+      if (!byFingerprint.has(line.id)) fail(`${line.id}：不在清单里`)
+      state[line.id] = applyRevision(byFingerprint.get(line.id), state[line.id], line)
+    }
+    save()
+    console.log(JSON.stringify({ revised: lines.length }))
     return
   }
   if (command === 'recheck') {
