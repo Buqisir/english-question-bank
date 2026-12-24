@@ -60,7 +60,7 @@ test('the scan lists findings and says what it could not check; a range picks up
   assert.equal(scanRange(root, { from: 1, maxPacked: 1 }).next, 2)
 })
 
-test('an older paper whose answer book prints an essay it never stored is listed, one that prints none is not (BUB-679)', t => {
+test('an older paper whose answer book prints an essay it never stored is listed, one that prints none is not; one stored without its source is (BUB-679)', t => {
   const root = mkdtempSync(path.join(tmpdir(), 'library-scan-'))
   t.after(() => rmSync(root, { recursive: true, force: true }))
   const paper = (id, lines, writingTask = {}, references = true) => {
@@ -79,7 +79,7 @@ test('an older paper whose answer book prints an essay it never stored is listed
   const { reports } = scanRange(root)
   const found = reports.map(({ issues, failed }) => [failed, issues.filter(({ ruleId }) => ruleId.startsWith('E')).map(({ ruleId, level, message }) => [ruleId, level, /第 7 页/u.test(message)])])
   assert.deepEqual(reports.filter(({ unchecked }) => unchecked.some(entry => entry.startsWith('E5'))).map(({ paperId }) => paperId), ['paper-e'], 'what was not looked at is said')
-  assert.deepEqual(found, [[undefined, [['E5.printed-essay-not-stored', 'fail', true]]], [undefined, []], [undefined, []], [undefined, []], [undefined, []]])
+  assert.deepEqual(found, [[undefined, [['E5.printed-essay-not-stored', 'fail', true]]], [undefined, []], [undefined, [['E6.essay-without-source', 'fail', false]]], [undefined, []], [undefined, []]])
 })
 
 test('one list, worst paper first, with the republish list each paper already stands on', () => {
