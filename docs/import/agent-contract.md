@@ -59,6 +59,10 @@ Materialization digest 封存，旧 revision 不变。修改后运行既有
 `detail` 写 `questionNo`、`officialAnswer`、`suggested`、`ownerRef`、`ownerAt`。只能去空格，一个字母也不能变；讲评里的答案、
 补全原文和引文自动跟着改，说明文字里还写着旧答案就停下。
 
+听力原文末尾错接了后面的答案解析（黄冈 2026-03 第 10 段），规则号写 `O2.transcript-tail`，`detail` 写 `segmentId`、
+`keepEnd`（录音最后几个词）、`translationKeepEnd`（译文保留到哪里）和中文 `reason`。先听录音、对原页。要删的每一行必须就是确认稿里
+紧接着的那几行，对不上就拒收；讲评里的原文、译文和分句跟着截断，切好的录音不动。
+
 原卷本来就是图、但截图里带着别的公众号标记或裁掉了边的，规则号写 `V2.clean-picture`，`detail` 写 `mediaId`、
 中文 `reason`，加 `region`（重截范围，占整页的比例）或 `eraseMark: true`。重截要包住原图（每边最多让出一条边，总共不超过宽、高的 5%；让出更多时，让出的地方在原卷页上必须全白（红绿蓝都在 246 以上，扫描噪点的下限），浅色底也算墨迹，命令自己查像素），多带进来、
 去掉的 OCR 字写进 `added`、`dropped`；标记由命令在封存 OCR 里自己找，只盖那几个字，找不到就拒收。命令从封存的原卷 PDF

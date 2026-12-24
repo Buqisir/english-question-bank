@@ -15,6 +15,7 @@
 | `import-pipeline/lib-figure-text-check.test.mjs` | BUB-616：捕获导题时表格、页脚或别人的公众号标记被截进题图却没有停下来问 |
 | `import-pipeline/lib-grammar-label.test.mjs` | BUB-663：捕获改考点标签时只改了检索元数据或讲评一边、现有标签对不上还照改、没写 Owner 批准也放行 |
 | `import-pipeline/lib-line-restore.test.mjs` | BUB-607：捕获校对时一行原文被上一行盖掉没有拦下，或返修补回了原卷没有的字 |
+| `import-pipeline/lib-transcript-tail.test.mjs` | BUB-635：捕获返修截听力原文末尾错接的答案解析时，删掉了录音里真有的话，或删的字和原卷确认稿对不上 |
 | `import-pipeline/lib-table-image.test.mjs` | BUB-616：捕获截成图片的表格改回原生表格后，格子和原卷 OCR 对不上，或误改了不该改的图 |
 | `import-pipeline/repair-from-walk.test.mjs` | 捕获走查返修改动了字母或数字、覆盖已封存更正、讲评引文或偏移没跟着原文移动、选项句号按少数改，或换绑改到了不相关的摘要 |
 | `import-pipeline/lib-lecture-quotes.test.mjs` | 逐词试改每一类正文和续写材料：捕获讲评里抄的原文既没跟着改也没报出来，或跟改后被送审检查拦下 |

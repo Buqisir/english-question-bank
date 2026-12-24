@@ -40,6 +40,7 @@ import { NCK1_OCR_CONFIRMATION_FILE_NAME, NCK1_OCR_EVIDENCE_FILE_NAME } from '..
 import { analysisPdfRetired } from './lib-fast-products.mjs'
 import { carryAbsenceReview } from './lib-absence-review.mjs'
 import { LINE_RESTORE_RULE, planLineRestore } from './lib-line-restore.mjs'
+import { TRANSCRIPT_TAIL_RULE, planTranscriptTail } from './lib-transcript-tail.mjs'
 import { CLEAN_PICTURE_RULE, planCleanPicture } from './lib-clean-picture.mjs'
 import { BLOCK_POINTER, TABLE_IMAGE_RULE, bindTables, planTableImages } from './lib-table-image.mjs'
 import { readUploadReceipt, writeUploadReceipt } from './lib-review-upload.mjs'
@@ -109,6 +110,7 @@ export function classifyFindings(report) {
   const lines = []
   const images = []
   const pictures = []
+  const tails = []
   const labels = []
   for (const finding of report.findings.filter(item => item.route === 'repair')) {
     const { ruleId } = finding
@@ -116,6 +118,7 @@ export function classifyFindings(report) {
     else if (SPELLING_RULES.has(ruleId) || ruleId === REVIEWED_EDIT_RULE) spelling.push(finding)
     else if (STRUCTURE_RULES.has(ruleId)) structure.push(finding)
     else if (ruleId === LINE_RESTORE_RULE) lines.push(finding)
+    else if (ruleId === TRANSCRIPT_TAIL_RULE) tails.push(finding)
     else if (ruleId === TABLE_IMAGE_RULE) images.push(finding)
     else if (ruleId === CLEAN_PICTURE_RULE) pictures.push(finding)
     else if (ruleId === GRAMMAR_LABEL_RULE || ruleId === MISSING_METADATA_RULE) labels.push(finding)
@@ -130,7 +133,7 @@ export function classifyFindings(report) {
       skipped.push({ key: finding.key, reason })
     }
   }
-  return { text, options, answers, structure, listening, spelling, promptGivens, lines, images, pictures, labels, skipped, owner }
+  return { text, options, answers, structure, listening, spelling, promptGivens, lines, tails, images, pictures, labels, skipped, owner }
 }
 
 // The walk reads the printed number from the page, so it may come as a string ("3").
@@ -430,6 +433,8 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
   const listeningAudio = loadNck1ReviewSource(bundle).sourceInput?.listeningAudio ?? null
   // 0a. Lines overwritten while proofreading go back to what OCR read, before any overlay is bound.
   const restored = restoreLines({ bundle, plan, documents, fixed, skipped })
+  const tails = cutTranscriptTails({ bundle, plan, documents, fixed, skipped })
+  restored.push(...tails)
   // 0a'. Tables cropped as pictures become tables: same bound files, same reflow.
   restored.push(...tablesFromImages({ bundle, plan, documents, fixed, skipped }))
   restored.push(...cleanPictures({ bundle, plan, fixed, skipped }))
@@ -540,7 +545,7 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
   }
   let identity = null
   let policyUpgraded = false
-  let transcriptChanged = false
+  let transcriptChanged = tails.length > 0
   let reboundFiles = new Set()
   const lectureReview = []
   let mentionsAfterLabels = () => []
@@ -713,15 +718,16 @@ function boundToSource(bundle, { confirmationKept = false } = {}) {
 
 // `confirmation: null` keeps the confirmed text byte for byte.
 // Writes a changed source with the two overlays that name its bytes.
-export function writeSource(bundle, { materialization, confirmation, review }) {
+export function writeSource(bundle, { materialization, confirmation, review, transcriptCut = false }) {
   const write = (file, value) => {
     const text = jsonText(value)
     writeFileSync(path.join(bundle, file), text)
     return sha256(Buffer.from(text))
   }
   const before = readJson(path.join(bundle, MATERIALIZATION_FILE))
+  const listening = transcriptCut ? { ...before.listening, transcript: materialization.listening.transcript } : before.listening
   deepStrictEqual([materialization.listening, materialization.listeningSourceDecision, materialization.sourcePresentation],
-    [before.listening, before.listeningSourceDecision, before.sourcePresentation], '改源稿不能动听力部分')
+    [listening, before.listeningSourceDecision, before.sourcePresentation], '改源稿不能动听力部分')
   // Given writing text points at paragraphs of the groups, so it follows a source whose groups are untouched.
   const givens = existsSync(path.join(bundle, WRITING_GIVENS_REVIEW_FILE))
   if (givens) deepStrictEqual(materialization.groups, before.groups, '作文框给定内容绑着旧的正文，正文不能动')
@@ -802,6 +808,23 @@ export function tablesFromImages({ bundle, plan, documents, fixed, skipped }) {
     fixed.push(key)
     return { key, reason: declaration?.basis ?? basis, mediaId, removed, paragraphs: Boolean(blocks), targets: (blocks ?? [null]).map((_, index) => `/groups/${groupIndex}/blocks/${finalIndex + index}`) }
   })
+}
+
+// A transcript that ran on into the answer notes ends where the recording does (lib-transcript-tail.mjs).
+export function cutTranscriptTails({ bundle, plan, documents, fixed, skipped }) {
+  const cut = []
+  for (const finding of plan.tails) {
+    const at = file => path.join(bundle, file)
+    const refused = existsSync(at(CONFIRMATION_FILE)) ? boundToSource(bundle, { confirmationKept: true }) : '这份卷没有原卷确认稿，证明不了多出的是哪几行'
+    const planned = refused ? { reason: refused } : planTranscriptTail({ materialization: readJson(at(MATERIALIZATION_FILE)),
+      confirmation: readJson(at(CONFIRMATION_FILE)), review: readJson(at(REVIEW_FILE)), analysis: documents['analysis-listening.json'] ?? null }, finding)
+    if (planned.reason) { skipped.push({ key: finding.key, reason: planned.reason }); continue }
+    writeSource(bundle, { materialization: planned.materialization, confirmation: null, review: planned.review, transcriptCut: true })
+    if (planned.analysis) documents['analysis-listening.json'] = planned.analysis
+    cut.push({ key: finding.key, reason: finding.detail.reason, removedLines: planned.removed, targets: [planned.pointer] })
+    fixed.push(finding.key)
+  }
+  return cut
 }
 
 export function restoreLines({ bundle, plan, documents, fixed, skipped }) {
@@ -1230,7 +1253,7 @@ export async function repairFromWalk({ paperId, findingsFile, round, work, dryRu
   const plan = classifyFindings(report)
   const result = { paperId, fromRevisionId: report.revisionId, revisionId: null, softPublished: false,
     fixed: [], skipped: plan.skipped, owner: plan.owner }
-  if (!plan.text.length && !plan.options.length && !plan.answers.length && !plan.structure.length && !plan.listening.length && !plan.spelling.length && !plan.promptGivens.length && !plan.lines.length && !plan.images.length && !plan.pictures.length && !plan.labels.length) {
+  if (!plan.text.length && !plan.options.length && !plan.answers.length && !plan.structure.length && !plan.listening.length && !plan.spelling.length && !plan.promptGivens.length && !plan.lines.length && !plan.tails.length && !plan.images.length && !plan.pictures.length && !plan.labels.length) {
     if (!existsSync(requestFile)) writeFileSync(requestFile, jsonText(identity))
     writeUploadReceipt(resultFile, result)
     return result
