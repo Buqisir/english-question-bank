@@ -486,6 +486,10 @@ test('QC: equal answers are accepted, edge ones only recorded; context is kept o
   assert.deepEqual(result(revise(challenge(right, []), 'giving', 'equal')), ['ready', 0, 'single', ['giving']])
   assert.deepEqual(result(revise(applyDecision(entry, never, { note: '人定', expand: 0, status: 'ready', extraAnswers: ['giving', 'given'] }), 'giving', 'no')), ['ready', 0, 'single', ['given']])
   assert.throws(() => revise(applyReject(never, '答案有错'), 'giving', 'equal'))
+  assert.throws(() => revise(never, 'givving', 'edge'), /没有核过/)
+  assert.throws(() => revise(never, 'To give', 'equal'), /标准答案/)
+  assert.throws(() => revise(lost, 'gave', 'equal'), /decide/)
+  assert.equal(fitsQuestionType("couldn't be shaped", 'shape', ['are shaped']), false)
 
   const record = validateQcEntry(entry.fingerprint, qcEntryOf(never))
   assert.deepEqual([record.extraAnswers, record.alternatives[0].verdict, record.checkedBy], [['giving', 'given'], 'equal', 'a + b + c + d'])

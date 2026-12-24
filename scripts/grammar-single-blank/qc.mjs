@@ -101,11 +101,12 @@ const CLOSED_CLASS = new Set(`a an the this that these those such some any no al
   somebody someone something anybody anyone anything nobody nothing everybody everyone everything
   about above across after against along alongside amid amidst among amongst around as at before behind below beneath beside besides between beyond by despite down during except for from
   in inside into like near of off on onto opposite out outside over past per plus round since through throughout till to toward towards under underneath unlike until up upon versus via with within without
-  including concerning regarding considering following notwithstanding
-  and but or nor so yet if unless though although because while once than lest provided
-  not only just also too even still already ever never then thus hence therefore otherwise instead rather meanwhile moreover furthermore nevertheless nonetheless now ago earlier later here there first
+  including excluding concerning regarding considering following providing notwithstanding aboard according due thanks regardless
+  and but or nor so yet if unless though although albeit because while whilst once than lest provided
+  not only just also too even still already ever never then thus hence therefore otherwise instead rather meanwhile moreover furthermore nevertheless nonetheless now ago earlier later here there first second next last same else again always often soon almost perhaps
+  away back together apart ahead well far long oneself two half
   be been being is are was were do does did have has had will would can could may might must shall should`.split(/\s+/))
-const MODAL = /\b(?:can|could|may|might|must|should)\b/i
+const MODAL = /\b(?:can|cannot|could|may|might|must|should|ought)(?:n['’]t)?\b/i
 const ADDS_A_WORD = /^(?:which|that|who|whom|and|or|but|so|of|by|for|in|with|i|we|you|he|she|it|they|one)\s/i
 export const fitsQuestionType = (answer, hint, answers) => (hint
   ? !ADDS_A_WORD.test(answer) && (!MODAL.test(answer) || answers.some(form => MODAL.test(form)))
@@ -114,7 +115,8 @@ export const fitsQuestionType = (answer, hint, answers) => (hint
 function eligible(entry, state, answers) {
   const { hint } = entry.stages[state.stage].stem
   const checked = new Set(state.alternatives.filter(item => item.stage === entry.stages[state.stage].expand).map(item => answerForm(item.answer)))
-  return distinct(answers).filter(answer => answerMatchKind(answer, entry.answers) === null && fitsQuestionType(answer, hint, entry.answers) && !checked.has(answerForm(answer))).slice(0, MAX_CANDIDATES)
+  return distinct(answers).filter(answer => answerMatchKind(answer, entry.answers) === null && fitsQuestionType(answer, hint, entry.answers) && !checked.has(answerForm(answer)))
+    .slice(0, MAX_CANDIDATES - equalsAt(entry, state, state.stage).length)
 }
 
 /** 当前宽度核完：有 equal 且还能带上文，就把 equal 放到下一宽度再核；否则定案。 */
@@ -191,7 +193,10 @@ export function applyVerify(entry, state, { model, verdicts }) {
 /** 人看过后改一个答案的档次，再重新定案。equal 在核过的每个宽度都算；edge、no 只记在开始的宽度。人定过去向的题只增减可接受答案。 */
 export function applyRevision(entry, state, { answer, verdict, reason, model = 'reviewer' }) {
   if (state.phase !== 'done' || !answer || !VERDICTS.includes(verdict) || !reason || state.done.status === 'rejected') throw new Error(`${entry.fingerprint}：改判不完整`)
+  if (answerMatchKind(answer, entry.answers) !== null || String(answer).trim().length > 80) throw new Error(`${entry.fingerprint}：${answer} 是标准答案或太长`)
+  if (verdict === 'equal' && !state.decided && state.done.expand === 'passage') throw new Error(`${entry.fingerprint}：只留在原篇的题要出，用 decide`)
   const same = item => answerForm(item.answer) === answerForm(answer)
+  if (verdict !== 'equal' && !state.alternatives.some(same) && !(state.extraAnswers ?? []).some(item => same({ answer: item }))) throw new Error(`${entry.fingerprint}：没有核过 ${answer}`)
   const start = state.base ?? 0
   const reached = Math.max(start, ...state.alternatives.map(item => entry.stages.findIndex(stage => stage.expand === item.stage)))
   const added = entry.stages.slice(start, (verdict === 'equal' ? reached : start) + 1).map(stage => ({ stage: stage.expand, model, answer: String(answer).trim(), verdict, reason }))
