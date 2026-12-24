@@ -277,6 +277,9 @@ for (const title of ['paper-mock-somewhere-2026-03', 'paper', '未命名试卷',
   '第II卷 阅读', '第Ⅱ卷 阅读', '第 二 节 完形', '第六节', '听力部分', '完形填空', '语言知识运用']) {
   check(`a placeholder title is not shown (${title})`, createSourceNames({ titleOf: () => title }).paperName('paper-mock-somewhere-2026-03') === '2026 模拟卷')
 }
+for (const title of ['第二卷 2026届高三名校联考', '第1卷 名校联考']) {
+  check(`a real title that starts with a volume number is kept (${title})`, createSourceNames({ titleOf: () => title }).paperName('paper-mock-somewhere-2026-03') !== '2026 模拟卷')
+}
 {
   const secret = makeRuntime('source-names-closed.sqlite', { sourceNames: createSourceNames({ titleOf: () => '2026 杭州一模' }) })
   const closed = await secret.listPaper('local', 'paper-mock-zhejiang-hangzhou-2026-03', { viewer })
@@ -808,7 +811,7 @@ check('an otter word needs no model sense pick; the translation is still stored'
   papers.set('paper-gloss', paperFixture({ paperId: 'paper-gloss', body: source }))
   const saving = makeRuntime(file, { getOtterDictionary: () => shownOtter,
     lookupWord: surface => ({ lexicalKey: `lemma:${surface}`, headword: surface, lexicalStrategy: 'dictionary', pronunciations: [], candidates: [], choices: [] }) })
-  const review = createWordReviewRuntime({ openUserDatabase: database(file), sourceNames, glossOf: saving.glossFor })
+  const review = createWordReviewRuntime({ openUserDatabase: database(file), sourceNames, glossOf: saving.glossFor, glossesReady: saving.glossesReady })
   const at = word => ({ groupId: 'reading-a', paragraphId: 'para-a1', blockKind: 'paragraph', sentence: source.indexOf(word) > 44 ? 2 : 1,
     start: source.indexOf(word) % 45, end: source.indexOf(word) % 45 + word.length })
   const where = source.indexOf('approach')

@@ -1376,6 +1376,8 @@ export function createVocabularyNotebookRuntime({
     listWords,
     getWordDetail,
     glossFor,
+    // Nothing glossFor returns is unread once both are loaded.
+    glossesReady: () => Boolean(otterDictionary() && otterIndex()),
     listPapers,
     listPaper,
     marks,
