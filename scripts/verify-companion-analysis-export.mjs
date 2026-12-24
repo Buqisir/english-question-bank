@@ -103,6 +103,30 @@ for (const [hasSource, hasAi, expected] of [
   assert.equal(revision.includes('data-continuation-section="modelAnswer"'), expected.length > 0)
 }
 {
+  // BUB-655: 参考范文 prints the reviewed wording. Corrections bind the raw official answer, which
+  // breaks lines differently from the reference paragraphs.
+  const { reviewedEssays } = await import('../server/paper-import/sourceReferences.mjs')
+  const raw = 'Dear Kevin,\nWe sat in two second’s\nsilence. The class — if\nany — left.\nSame.\nSame.'
+  const correction = (before, after) => ({ start: raw.indexOf(before), before, after })
+  const paragraphs = ['Dear Kevin,', 'We sat in two second’s silence.', 'The class — if any — left.', 'Same.', 'Same.']
+    .map((text, index) => ({ paragraphId: `p${index}`, text }))
+  const sourceReferences = { groups: [{ groupId: continuationGroupId, taskType: 'continuation', essays: { entries: [
+    { paragraphs: paragraphs.slice(0, 2) }, { blocks: paragraphs.slice(2).map(paragraph => ({ kind: 'paragraph', paragraph })) },
+  ] } }] }
+  const reviewed = reviewedEssays({ sourceReferences,
+    materialization: { groups: [{ groupId: 'other' }, { groupId: continuationGroupId, writingTask: { officialModelAnswer: raw } }] },
+    spellingReview: { targets: [{ jsonPointer: '/groups/1/writingTask/officialModelAnswer', corrections: [
+      correction('second’s', 'seconds’'), correction('class — if', 'class – if'), correction('any — left', 'any – left'), correction('Same', 'Twice'),
+    ] }] } })
+  // Wording that occurs twice in the answer keeps its printed text, and is reported.
+  assert.deepEqual(reviewed, { paragraphs: { p1: 'We sat in two seconds’ silence.', p2: 'The class – if any – left.' },
+    unplaced: [{ groupId: continuationGroupId, before: 'Same', after: 'Twice', paragraphIds: ['p3', 'p4'] }] })
+  const html = buildCompanionAnalysisHtml({ projection: { ...writingProjection, sourceReferences, reviewedEssays: reviewed } })
+  assert.ok(html.includes('We sat in two seconds’ silence.') && html.includes('The class – if any – left.'))
+  assert.ok(!html.includes('two second’s'))
+  assert.equal(paragraphs[1].text, 'We sat in two second’s silence.')
+}
+{
   // BUB-640: the PDF itself refuses a raw blank mark, before any browser starts.
   const { renderCompanionAnalysisPdf } = await import('../server/exports/companionAnalysisRenderer.mjs')
   const answer = v2Writing.modelAnswer

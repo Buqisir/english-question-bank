@@ -297,6 +297,9 @@ function merge(work, only, resolves) {
       ...merged.map(file => `- ${file}`), '', '[请求清单](../requests/INDEX.md)', ''].join('\n'))
     renameSync(staging, ready)
     const media = manifest.files.filter(file => /^(audio|image)\//u.test(file.mediaType))
+    for (const { before, after: reviewed, paragraphIds } of after.reviewedEssays?.unplaced ?? []) {
+      console.warn(`⚠ 参考范文仍印原稿：校对把「${before}」改成「${reviewed}」，但找不到唯一对应的段落（${paragraphIds.join('、')}）`)
+    }
     console.log(JSON.stringify({ status: 'local_finalized', bundle: path.join(ready, 'bundle'), merged,
       hardGate: { ...hardGate(after), media: media.map(({ path, sha256 }) => ({ path, sha256 })) },
       identicalToBase: true, pdfs: pdfs.map(({ path, sha256 }) => ({ path, sha256 })) }, null, 2))
