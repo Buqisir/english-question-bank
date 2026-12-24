@@ -8,6 +8,7 @@
 //   X4.page-mark: what recognition made of a mark in the page margin stands in a listening script.
 //   X5.same-speaker-twice: two turns in a row carry the same speaker in a dialogue.
 //   X7.empty-speaker: a speaker's label with no words, right before the next label.
+//   X9.turns-on-one-line: the next speaker starts in the middle of a line of a dialogue.
 //   X6.turn-cut: a line of a dialogue that names no speaker follows one that ended: one person's words, cut.
 //   X8.spaced-dots: "p. m.", "co. uk", "U. K." or ". . ." in a listening script: the player ends a sentence at each dot.
 
@@ -107,3 +108,19 @@ export function cutTurns(text) {
   return lines.filter((line, index) => index && !LABELLED.test(line) && !/\p{Script=Han}|^[^\p{L}\p{N}“‘"'(—–]/u.test(line)
     && /[.!?…]["'”’)）]*$/u.test(lines[index - 1]))
 }
+
+const TURN_IN_LINE = new RegExp(`(?<=[.!?…”’"')] ?)${WHO}`, 'gu')
+
+/**
+ * Turns that start on another person's line, each with the line: the page prints one turn a line, and the
+ * student loses who says what. The same person labelled again on one line is X5's.
+ */
+export function turnsInLines(text) {
+  return String(text ?? '').split('\n').map((line) => line.trim()).flatMap((line) => {
+    const labels = [line.match(FIRST_LABEL)?.[0], ...(line.match(TURN_IN_LINE) || [])]
+    return labels[0] ? labels.flatMap((label, index) => index && speakerOf(label) !== speakerOf(labels[index - 1]) ? [line] : []) : []
+  })
+}
+
+const FIRST_LABEL = new RegExp(`^${WHO}`, 'u')
+const speakerOf = (label) => label.replace(/[\s:：]/gu, '').replace('Woman', 'W').replace('Man', 'M')

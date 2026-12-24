@@ -141,7 +141,7 @@ export function buildListeningAnalysisAgentRequest({
     '',
     'Exact allowed topic taxonomy:',
     JSON.stringify(TOPIC_LABEL_TAXONOMY.map(({ theme, themeGroup, subtopic }) => ({ theme, themeGroup, subtopic })), null, 2),
-    ...(sentenceTargets ? ['Copy each id from sentenceTargets and translate its en. Omit entries you cannot translate. '
+    ...(sentenceTargets ? ['Copy each id from sentenceTargets and translate its en. Translate every entry, even one word: a missing one stops the import. '
       + 'The importer supplies sentence text, timing, offsets and question links.'] : []),
   ].join('\n')
   return {

@@ -537,6 +537,9 @@ function writeListeningDraftFixture(ctx, analysis) {
   const request = JSON.parse(readFileSync(path.join(ctx.fast, 'listening-analysis-request.json')))
   const authored = path.join(ctx.fast, 'listening-analysis-authored.json')
   explainFixtureDistractors(analysis, request)
+  for (const { segmentId, sentenceTargets } of request.sourceGroup.material.materials) {
+    analysis.materials[segmentId].sentences = sentenceTargets.map(({ id }) => ({ id, zh: `${id} 的译文` }))
+  }
   json(authored, { requestDigest: request.requestDigest, analysis })
   return { authored, request }
 }

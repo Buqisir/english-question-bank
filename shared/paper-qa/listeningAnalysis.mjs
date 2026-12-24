@@ -4,6 +4,9 @@
 //   LA1.translation-incomplete: the translation has other turns than the script, or is far too short for it.
 //   LA2.speaker-swapped: the explanation gives the man words that only the woman says, or the other way round.
 //   LA3.internal-note: a note about our own transcript stands in the translation or the summary.
+//   LA4.sentence-untranslated: a sentence has no Chinese of its own, so its line on the page is blank (BUB-679).
+
+import { mergeLineWrappedSentences } from '../listening-sentences/lineWraps.mjs'
 
 export const LISTENING_ANALYSIS_RULES_VERSION = 'listening-analysis-v1'
 
@@ -70,12 +73,22 @@ function swappedSpeakers(text, script) {
 
 const NOTE = /(?:^|\n)\s*注[:：]|封存(?:原文|原稿|转写|稿)|当前原稿|请求指定|原转写|转写此处|录音稿|印刷稿|录音此处|I卷同音频|用词存疑|(?<![能资来电])源解析|送审(?:键|稿|版)|既有裁决|题面选项(?=[为是作列标写印])|原稿(?:说|强调|明确|并没有|把)|转写 (?=[A-Z])|(?<![\u4e00-\u9fff])转写/u
 
-/** Findings `{ ruleId, level, excerpt, message }`; all are candidates until the library's false reports are read. */
+/** Sentences without Chinese, as the page shows them: the parts of a line the paper wrapped count as one. */
+export function untranslatedSentences({ transcript, sentences } = {}) {
+  return (mergeLineWrappedSentences(transcript, sentences) ?? []).filter(({ en, zh }) => /\p{Script=Latin}/u.test(en) && !zh?.trim?.())
+}
+
+/** Findings `{ ruleId, level, excerpt, message }`; LA1–LA3 are candidates until the library's false reports are read. */
 export function checkListeningAnalysis(analysis) {
   const findings = []
-  const add = (ruleId, excerpt, message) => findings.push({ ruleId, level: 'candidate', excerpt, message })
+  const add = (ruleId, excerpt, message, level = 'candidate') => findings.push({ ruleId, level, excerpt, message })
   const materials = Object.values(analysis?.materials ?? {}).filter(Boolean)
+  // The oldest papers have no Chinese sentence by sentence at all; the page shows none, and that is no gap.
+  const bySentence = materials.some(({ sentences }) => sentences?.some(({ zh }) => zh?.trim?.()))
   for (const material of materials) {
+    if (bySentence) for (const { id, en } of untranslatedSentences(material)) {
+      add('LA4.sentence-untranslated', `${id}：${en}`, '听力逐句译文缺这一句，学生点开是空白；照整段译文给这个句号补上中文', 'fail')
+    }
     const incomplete = incompleteTranslation(material)
     if (incomplete) add('LA1.translation-incomplete', incomplete, '听力译文和原文对不齐，可能漏了整句；逐轮对照原文补全')
     for (const [name, text] of [['译文', String(material.translationZh ?? '').split('\n').filter(line => !BOOK_NOTE.test(line)).join('\n')], ['大意', material.summaryZh]]) {

@@ -60,3 +60,13 @@ test('LA3: a note on our own transcript, in the translation, the summary or the 
     assert.deepEqual(rules({ transcript, translationZh, reasonZh }), [], reasonZh)
   }
 })
+
+test('LA4: a sentence without Chinese is named, line wraps counted as the page shows them', () => {
+  const passes = [{ start: 1, end: 2 }]
+  const text = 'I left it\nat home. Oh! ★'
+  const sentence = (id, from, to, zh) => ({ id, en: text.slice(from, to), utf16Start: from, utf16End: to, passes, ...(zh === undefined ? {} : { zh }) })
+  const missing = (...sentences) => checkListeningAnalysis({ materials: { m1: { segmentId: 's', transcript: text, translationZh: '忘在家里了。哦！', sentences } }, questions: {} })
+    .filter(({ ruleId }) => ruleId.startsWith('LA4')).map(({ excerpt, level }) => [excerpt, level])
+  assert.deepEqual(missing(sentence('s:1', 0, 9, '忘在家里了。'), sentence('s:2', 10, 18), sentence('s:3', 19, 22, ' '), sentence('s:4', 23, 24)), [['s:3：Oh!', 'fail']])
+  assert.deepEqual(missing(sentence('s:1', 0, 9), sentence('s:3', 19, 22)), [], 'an old paper with no Chinese by sentence')
+})
