@@ -9,7 +9,9 @@ import { advanceListeningLectureReview, listeningDraftDigest, listeningLectureRe
 const write = (file, value) => writeFileSync(file, JSON.stringify(value))
 const resume = 'fast-import.mjs preview-local x'
 
-function workspace(t, paperId = 'paper-mock-x') {
+const paperId = 'paper-mock-x'
+
+function workspace(t) {
   const fast = mkdtempSync(path.join(os.tmpdir(), 'listening-lecture-'))
   t.after(() => rmSync(fast, { recursive: true, force: true }))
   const ctx = { paperId, fast, paperDir: path.join(fast, 'paper'), state: { steps: {}, data: {} } }
@@ -30,12 +32,12 @@ function workspace(t, paperId = 'paper-mock-x') {
 }
 
 test('the preview waits for every reader, for a decision and for the corrected draft to be installed', t => {
-  const paper = workspace(t, 'paper-2024-national-a')
+  const paper = workspace(t)
   paper.save('日记本')
   paper.install()
   const waiting = paper.stop()
   assert.deepEqual(waiting.details.stops.map(({ worker }) => [worker.kind, worker.tier, worker.outputs[0].split('/').at(-1)]),
-    [['lecture-review', 'strong', 'round-1-reviewer-1.json'], ['lecture-review', 'strong', 'round-1-reviewer-2.json']], 'a real exam has two readers')
+    [['lecture-review', 'strong', 'round-1-reviewer-1.json'], ['lecture-review', 'strong', 'round-1-reviewer-2.json']], 'every paper has two readers')
   assert.match(waiting.details.stops[0].worker.prompt, /listening-analysis-request\.json.*listening-analysis-authored\.json/u)
   paper.read(1, [{ group: 'listening-unit', question: '8', problem: 'diary 是日程本' }])
   assert.equal(paper.stop().details.stops.length, 1, 'the second reading is still missing')
@@ -47,7 +49,7 @@ test('the preview waits for every reader, for a decision and for the corrected d
   paper.save('日程本')
   const reinstall = paper.stop()
   assert.match(reinstall.message, /还没装进本卷/u, 'the products still carry the old text')
-  assert.match(reinstall.details.resume, / finish paper-2024-national-a$/u)
+  assert.match(reinstall.details.resume, / finish paper-mock-x$/u)
   paper.install()
   assert.equal(paper.stop(), null)
 })
@@ -58,12 +60,13 @@ test('corrected recommendation labels need no second reading, a changed explanat
   paper.install()
   paper.stop()
   paper.read(1, [])
+  paper.read(2, [])
   assert.equal(paper.stop(), null)
   paper.save('讲解', { q1: 'fixed' })
   assert.equal(paper.stop(), null)
   paper.save('另一版讲解')
   paper.install()
-  assert.deepEqual(listeningLectureReviewers(paper.ctx, advanceListeningLectureReview(paper.ctx)).map(({ label }) => label), ['听力讲解复核 2-1'])
+  assert.deepEqual(listeningLectureReviewers(paper.ctx, advanceListeningLectureReview(paper.ctx)).map(({ label }) => label), ['听力讲解复核 2-1', '听力讲解复核 2-2'])
 })
 
 test('papers without a new draft, and versions sealed or online before this review, are left alone', t => {
@@ -97,5 +100,6 @@ test('the batch check blocks this one paper and does not pause the batch', t => 
   paper.install()
   assert.throws(() => assertListeningLectureReviewed(paper.ctx), { kind: 'needs_listening_review', message: /还没复核完/u })
   paper.read(1, [])
+  paper.read(2, [])
   assertListeningLectureReviewed(paper.ctx)
 })
