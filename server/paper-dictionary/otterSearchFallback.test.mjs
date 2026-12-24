@@ -20,3 +20,14 @@ test('只作为短语开头出现的词进那条短语', () => {
   assert.equal(otter.search('according', null)?.entryId, 'w:according-to')
   assert.equal(otter.search('xyzzyq', null), null)
 })
+
+test('连字符词落到动词短语上不给短语释义，同一串词的固定短语照常给（BUB-401，规划线程 12-17）', () => {
+  for (const word of ['write-up', 'plug-in', 'cut-down', 'call-in', 'add-on']) {
+    assert.equal(otter.search(word, null), null, word)
+  }
+  assert.equal(otter.search('long-term', null)?.entryId, 'w:long-term')
+  assert.equal(otter.search('face-to-face', null)?.entryId, 'w:face-to-face')
+  assert.equal(otter.search('step-by-step', null)?.entryId, 'w:step-by-step')
+  // 不带连字符的照旧：follow up 还是动词短语
+  assert.equal(otter.search('follow up', null)?.entryId, 'w:follow-up')
+})
