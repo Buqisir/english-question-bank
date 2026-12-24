@@ -125,3 +125,19 @@ test('a reading quote over a sentence break is still listed, and one the passage
   assert.ok(model.surfaceData.evidence.every(({ range }) => range))
   assert.ok(view.supportEvidenceRows.every(row => row.paragraphId === paragraphId), 'a half is named by its joined paragraph')
 })
+
+test('「见图」 names the picture in the panel and leaves nothing to highlight (BUB-655)', () => {
+  const [groupId, questionId] = ['group:p:reading-a', 'q:23']
+  const model = buildPaperAssetSurfaceModel({ groupId,
+    asset: { schemaVersion: 'paper-asset-v1', paper: { paperId: 'p' }, sources: {}, answerKey: { answers: { [questionId]: { answer: 'A' } } }, content: {
+      groups: { [groupId]: { groupId, groupType: 'reading', title: 'Reading A', questionIds: [questionId],
+        passage: { paragraphs: [{ paragraphId: 'p:1', text: 'Amsterdam is below sea level.' }] } } },
+      questions: { [questionId]: { questionId, questionNo: 23, stem: 'When?', options: [{ label: 'A', text: 'In 2176.' }] } } } },
+    analysis: { schemaVersion: 'reading-choice-analysis-v1', paperId: 'p', groups: {}, questions: { [questionId]: {
+      optionAnalysis: [{ label: 'A', status: 'correct', evidence: [{ role: 'primary', mediaId: 'media:1', figureZh: '海平面上升图', lookZh: '看左边的年数' }] }],
+      locationParaphrases: [{ sourceText: '2176', sourceRole: 'correctOption', relationType: 'calculation', note: '约 150 年后。' }] } } } })
+  const view = model.analysisByQuestionId[questionId]
+  assert.deepEqual(view.seeFigure, ['见图：海平面上升图，看左边的年数。'])
+  assert.deepEqual([view.supportEvidenceRows, view.supportEvidenceId, model.surfaceData.evidence], [[], null, []])
+  assert.equal(view.locationParaphrases[0].targetText, '')
+})

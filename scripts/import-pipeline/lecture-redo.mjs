@@ -7,7 +7,7 @@ import path from 'node:path'
 import { isDeepStrictEqual, parseArgs } from 'node:util'
 import { finalizeContentSubject, finalizeInventory, finalizeProjection } from '../../server/import-review/finalizeComputation.mjs'
 import { validateAgentOcrCorrectionReceipt } from '../../server/import-review/importReviewStore.mjs'
-import { buildNck1AnalysisGroup, NCK1_LISTENING_STAGED_ANALYSIS, NCK1_STAGED_ANALYSIS_FILES, validateNck1StagedAnalysis } from '../../server/import-review/nck1AnalysisProjection.mjs'
+import { buildNck1AnalysisGroup, groupPictureIds, NCK1_LISTENING_STAGED_ANALYSIS, NCK1_STAGED_ANALYSIS_FILES, validateNck1StagedAnalysis } from '../../server/import-review/nck1AnalysisProjection.mjs'
 import { buildNck1SealedReviewProjection } from '../../server/import-review/revisionProjection.mjs'
 import { buildClozeAnalysisMessages } from '../../server/paper-import-ai/analyzeCloze.mjs'
 import { deriveClozeLegacyFields } from '../../server/paper-import-ai/clozeMainLine.mjs'
@@ -214,8 +214,7 @@ export function buildLectureGroupRequest(projection, source, order, key) {
 // Which pictures the group shows, by content: a re-cropped or redrawn picture keeps its mediaId, and a
 // lecture written on the old one has to be written again.
 export function lecturePictures(source, media = []) {
-  const ids = new Set()
-  JSON.stringify(source, (key, value) => { if (key === 'mediaId' && typeof value === 'string') ids.add(value); return value })
+  const ids = new Set(groupPictureIds(source))
   return media.filter(({ mediaId }) => ids.has(mediaId)).map(({ mediaId, sha256, displayVariant, figureBlock }) => ({
     mediaId, sha256, shownSha256: displayVariant?.sha256 ?? sha256, figureBlockDigest: figureBlock ? digestJson(figureBlock) : null }))
 }

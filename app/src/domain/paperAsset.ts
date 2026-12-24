@@ -383,9 +383,17 @@ export type OptionAnalysisItem = {
   label: string
   optionTranslationZh: string
   status: 'correct' | 'wrong'
-  evidence?: CorrectOptionEvidence[]
+  evidence?: Array<CorrectOptionEvidence | FigureEvidence>
   trap?: TrapDiagnosis
   trapEvidence?: TrapEvidenceItem[]
+}
+
+/** 「见图」（BUB-655）：答案只在图里，不引原文，写明哪张图、看图上哪里。 */
+export type FigureEvidence = {
+  role: 'primary' | 'supporting'
+  mediaId: string
+  figureZh: string
+  lookZh: string
 }
 
 export type CorrectOptionEvidence = {

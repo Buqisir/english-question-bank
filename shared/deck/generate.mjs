@@ -401,7 +401,7 @@ function questionPage(ctx, source, question) {
   // 右栏：选项 + 答案框。
   const optionParagraphs = question.options.map(option => [run(`${option.label}. `, { bold: true }), run(option.text)])
   const answerParagraphs = question.answer
-    ? [[run('答案 ', { bold: true, color: C.answer }), run(question.answer, { bold: true, color: C.answer })], ...(question.focus ? [[run(question.focus)]] : [])]
+    ? [[run('答案 ', { bold: true, color: C.answer }), run(question.answer, { bold: true, color: C.answer })], ...(question.focus ? [[run(question.focus)]] : []), ...(question.figures ?? []).map(text => [run(text)])]
     : null
   let optionsEl = null
   let answerEl = null
@@ -448,6 +448,7 @@ function questionPage(ctx, source, question) {
     `第 ${question.no} 题${question.skill ? `（${question.skill}）` : ''}：${question.stemZh ?? question.stem}`,
     question.focus ?? '',
     evidence ? `先让学生回到${evidence.place}圈定位词，再点一下显示答案和依据。依据：${evidence.quote}` : '',
+    ...(question.figures ?? []),
     question.answer ? `答案 ${question.answer}。` : '',
   ].filter(Boolean).join('\n')
   return makePage(ctx, source, { kind: 'question', questionId: question.id }, elements, answers, notes, question.fingerprint)

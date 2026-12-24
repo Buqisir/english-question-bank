@@ -5,6 +5,7 @@ import { array, escapeHtml, exactTextRange, innerQuote, nonEmptyString, passageH
 import { stripTrapName } from '../../paper-import/trapNameTail.mjs'
 import { hasReadingLocate, passageSentences, resolveReadingLocate, stemLocateItems } from '../../paper-import-ai/readingLocate.mjs'
 import { isTableCell, passagePlace, readingProseParts, sentencePlace } from '../../../shared/analysis/readingProse.mjs'
+import { figureEvidenceTexts, figureOnlyEvidence, isFigureEvidence } from '../../../shared/analysis/figureEvidence.mjs'
 
 export { passagePlace }
 
@@ -257,11 +258,19 @@ function locateWords(locate) {
     : `${gloss(locate.sourceZh)} → <b lang="en">${escapeHtml(locate.cue.text)}</b>${gloss(locate.cueZh)}`}`
 }
 
+// 「见图」 (BUB-655): which picture answers the question, and where to look on it.
+function renderFigureEvidence(evidence) {
+  const texts = figureEvidenceTexts(evidence)
+  return texts.length ? `<div class="evidence-quote"><span class="micro-heading">见图</span>${texts
+    .map(text => `<p>${escapeHtml(text)}</p>`).join('')}</div>` : ''
+}
+
 function renderSkeletonLocate(locate, entry, group, evidence) {
   const note = value => `<span class="locate-note">${escapeHtml(value)}</span>`
   let find = locate.find
   let skeleton
-  if (locate.by === 'options') skeleton = '核对选项'
+  if (figureOnlyEvidence(evidence)) skeleton = '看图'
+  else if (locate.by === 'options') skeleton = '核对选项'
   else if (locate.by === 'passage') {
     const named = entry?.similarityProfile?.subtype === 'paragraph-main-idea'
       ? [...new Set(array(evidence).map(item => passagePlace(group, item?.paragraphId)).filter(Boolean))] : []
@@ -280,6 +289,8 @@ function renderSkeletonLocate(locate, entry, group, evidence) {
 
 function renderDataLocate(locate, entry, question, group, evidence) {
   if (typeof locate.find === 'string') return renderSkeletonLocate(locate, entry, group, evidence)
+  // Nothing to go back to the passage for: the 见图 lines say where to look.
+  if (figureOnlyEvidence(evidence)) return ''
   if (locate.by === 'options') {
     // A method name alone tells the reader nothing: say where the correct
     // option comes from, in passage order, from its own evidence.
@@ -374,7 +385,7 @@ export function renderReadingGroup({ group, title, paperAsset, analysis, answers
     const entry = analysis?.questions?.[questionId]
     if (!question || !answer || !entry) return ''
     const correct = array(entry.optionAnalysis).find((option) => option?.label === answer)
-    const quotes = array(correct?.evidence).map(item => figures
+    const quotes = array(correct?.evidence).filter(item => !isFigureEvidence(item)).map(item => figures
       ? passageQuote(group, item.paragraphId, item.quote)
       : item.quote)
     if (figures) quotes.push(...readingAnnexQuotes(groupAnalysis, questionId, group, figures))
@@ -393,6 +404,7 @@ export function renderReadingGroup({ group, title, paperAsset, analysis, answers
       renderReadingStem(question, entry, locate),
       locate ? renderDataLocate(locate, entry, question, group, correct?.evidence) : renderLocate(entry, question, group, correct?.evidence),
       locate?.by === 'stem' ? renderLocateQuote(locate, group, correct, underlineTexts) : renderEvidenceQuote(quotes, underlineTexts),
+      renderFigureEvidence(correct?.evidence),
       renderCorrectOption(question, entry, answer, withoutClosingPunctuation(correct?.optionTranslationZh)),
       ...reasoning.map((item) => `<p class="analysis-prose">${renderProse(item, group)}</p>`),
       distractors.length > 0 ? `<div class="distractor distractor--reading"><div>${distractorRows(distractors).map((row) => `<p class="reading-distractor-item"><b>${row.map(item => escapeHtml(item.label)).join('、')} 项</b>${row.some(item => item.optionTranslationZh) ? `（${row.map(item => escapeHtml(item.optionTranslationZh || '')).join('；')}）` : ''}${renderTrapReason(row[0].trap, group)}</p>`).join('')}</div></div>` : '',

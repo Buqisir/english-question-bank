@@ -318,6 +318,31 @@ try {
       authoritativeAnswers: Object.fromEntries(group.questions.map(q => [q.id, { questionId: q.id, answer: q.answerKey }])) }
     assert.equal(validateNck1StagedAnalysis(request, projected.inputs[key]).ok, true)
   }
+  {
+    // BUB-655: 「见图」 passes the draft gate and the full projection only for a picture the group shows.
+    const file = path.join(root, 'analysis-reading-a.json')
+    const bytes = readFileSync(file)
+    const figured = structuredClone(zhejiang)
+    const source = figured.groups.find(({ slotId }) => slotId === 'reading.a')
+    source.blocks.push({ blockId: 'figure:a', kind: 'figure', mediaId: 'media:chart' })
+    const analysis = JSON.parse(bytes)
+    const [question] = Object.values(analysis.questions)
+    question.optionAnalysis.find(({ status }) => status === 'correct').evidence = [
+      { role: 'primary', mediaId: 'media:chart', figureZh: '题图', lookZh: '看最高的那根柱子' }]
+    delete question.locateFindZh
+    writeFileSync(file, JSON.stringify(analysis))
+    const project = materialization => buildNck1AnalysisProjection({ rootDir: root, materialization, paperAsset, requireTeachingContent: true })
+    assert.deepEqual(Object.values(project(figured).sidecars['reading-choice-analysis-v1.json'].questions)[0], question)
+    assert.throws(() => project(zhejiang), /不是这组题里的图/)
+    const group = objectiveFixtureGroup(zhejiang.groups.find(({ slotId }) => slotId === 'reading.a'), zjAnswers)
+    const request = { group: 'reading-a', sourceGroup: { groupKey: 'reading-a', material: { paper, group } }, pictures: [{ mediaId: 'media:chart' }],
+      authoritativeAnswers: Object.fromEntries(group.questions.map(q => [q.id, { questionId: q.id, answer: q.answerKey }])) }
+    assert.equal(validateNck1StagedAnalysis(request, analysis).ok, true)
+    assert.throws(() => validateNck1StagedAnalysis({ ...request, pictures: undefined }, analysis), /不是这组题里的图/)
+    question.optionAnalysis.find(({ status }) => status === 'correct').evidence = []
+    assert.throws(() => validateNck1StagedAnalysis(request, analysis), /必须引一句原文/)
+    writeFileSync(file, bytes)
+  }
   const missing = structuredClone(paperAsset)
   delete missing.answerKey.answers['question:36']
   assert.throws(() => buildNck1AnalysisProjection({ rootDir: root,

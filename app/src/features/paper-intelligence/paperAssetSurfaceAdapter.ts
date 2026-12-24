@@ -17,6 +17,7 @@ import { joinedParagraphId, withJoinedPassage } from '../../../../shared/analysi
 import { segmentPaperText } from '../../../../shared/papersurface/segmentPaperText.mjs'
 import { resolveFigureMarker } from '../../../../shared/figures/resolveFigureMarker.mjs'
 import { readingProseText, type ReadingProseGroup } from '../../../../shared/analysis/readingProse.mjs'
+import { figureEvidenceTexts } from '../../../../shared/analysis/figureEvidence.mjs'
 import type {
   PaperEvidence,
   PaperTextRange,
@@ -116,6 +117,8 @@ export type PaperAssetQuestionAnalysisView = {
   answer: string
   supportEvidenceId: string | null
   supportEvidenceRows: PaperAssetEvidenceRowView[]
+  /** 「见图」：答案只在图里的题，指明哪张图、看哪里；没有原文可标。 */
+  seeFigure: string[]
   options: PaperAssetOptionAnalysisView[]
   locationParaphrases: LocationParaphrase[]
 }
@@ -427,7 +430,7 @@ function quotedEvidence(
     const questionAnalysis = analysis.questions[questionId]
     if (!questionAnalysis) continue
     const correct = questionAnalysis.optionAnalysis.find((item) => item.status === 'correct')
-    correct?.evidence?.forEach((item, index) => add(questionId, 'support', `${questionId}-support-${index + 1}`, item))
+    correct?.evidence?.forEach((item, index) => 'quote' in item && add(questionId, 'support', `${questionId}-support-${index + 1}`, item))
     for (const option of questionAnalysis.optionAnalysis) {
       if (option.status !== 'wrong') continue
       option.trapEvidence?.forEach((item, index) =>
@@ -476,6 +479,7 @@ function buildAnalysisViews(
     const correct = questionAnalysis.optionAnalysis.find((item) => item.status === 'correct')
     const supportEvidenceRows: PaperAssetEvidenceRowView[] = (correct?.evidence ?? []).flatMap(
       (item, index) => {
+        if (!('quote' in item)) return []
         const evidenceId = `${questionId}-support-${index + 1}`
         const paragraphId = paragraphIdByEvidenceId.get(evidenceId)
         return paragraphId !== undefined
@@ -502,6 +506,7 @@ function buildAnalysisViews(
       answer: asset.answerKey.answers[questionId]?.answer ?? '',
       supportEvidenceId: supportEvidenceRows[0]?.evidenceId ?? null,
       supportEvidenceRows,
+      seeFigure: figureEvidenceTexts(correct?.evidence).map((text) => `见图：${text}`),
       options: (question.options ?? []).map((option) => {
         const row = questionAnalysis.optionAnalysis.find((item) => item.label === option.label)
         const trapEvidenceRows: PaperAssetEvidenceRowView[] = (row?.trapEvidence ?? []).flatMap(
@@ -553,7 +558,8 @@ function buildAnalysisViews(
             : null,
         }
       }),
-      locationParaphrases: questionAnalysis.locationParaphrases,
+      // 「见图」的题没有原文可对，讲解那条不带 targetText。
+      locationParaphrases: (questionAnalysis.locationParaphrases ?? []).map((pair) => ({ ...pair, targetText: pair.targetText ?? '' })),
     }
   }
   return out

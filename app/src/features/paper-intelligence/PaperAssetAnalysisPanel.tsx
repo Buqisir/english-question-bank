@@ -203,6 +203,9 @@ export function PaperAssetAnalysisPanel({
                           <blockquote>{renderMarkedQuote(row.quote, quoteMarks)}</blockquote>
                         </button>
                       ))}
+                      {analysis.seeFigure.map((text) => (
+                        <p key={text} className="pi-ps-analysis-explanation">{text}</p>
+                      ))}
                       {stemPairs.length > 0 && (
                         <div className="pi-ps-analysis-synonym">
                           <h4>怎么定位</h4>
@@ -245,7 +248,7 @@ export function PaperAssetAnalysisPanel({
                           <ul className="pi-ps-analysis-paraphrases pi-ps-analysis-paraphrases--why">
                             {optionPairs.map((item, index) => (
                               <li key={`${item.sourceText}-${index}`}>
-                                {(!item.note || !quoteCovers(item.targetText)) && (
+                                {item.targetText && (!item.note || !quoteCovers(item.targetText)) && (
                                   <>
                                     <span className="pi-ps-analysis-pair-source">{item.sourceText}</span>
                                     <span className="pi-ps-analysis-pair-target">

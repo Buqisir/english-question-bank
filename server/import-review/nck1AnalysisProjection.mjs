@@ -159,6 +159,13 @@ function joinedAnalysisGroup(group, source, paragraphJoins, candidate) {
   return { ...group, paragraphs: [...paragraphs.values()] }
 }
 
+/** Every picture a materialization group shows, in its blocks and in its options. */
+export function groupPictureIds(source) {
+  const ids = new Set()
+  JSON.stringify(source, (key, value) => { if (key === 'mediaId' && typeof value === 'string') ids.add(value); return value })
+  return [...ids]
+}
+
 export function buildNck1AnalysisGroup(paperAsset, materializationGroup, order, media = [], canonical = null) {
   // canonical: { candidate, paragraphJoins } (or a legacy { materialization } whose own joins are the list).
   const group = paperAsset.content.groups[materializationGroup.groupId]
@@ -452,7 +459,8 @@ export function validateNck1StagedAnalysis(request, raw) {
     requireSelectedLongSentences: true, requireTeachingContent: true }
   if (key.startsWith('reading-')) {
     if (!validateReadingSchema(analysis)) fail(`Reading analysis schema invalid: ${formatSchemaErrors(validateReadingSchema.errors)}`)
-    validateReadingAnalysisShape(analysis, options)
+    validateReadingAnalysisShape(analysis, { ...options, requireAnswerEvidence: true,
+      pictureIds: (request.pictures ?? []).map(({ mediaId }) => mediaId) })
     assertReadingOptionClosure(analysis, group)
   } else {
     if (key === 'grammar') stampGrammarFillDerivedFields(analysis)
@@ -597,7 +605,8 @@ export function buildNck1AnalysisProjection({
       fail(`Reading analysis schema invalid: ${formatSchemaErrors(validateReadingSchema.errors)}`)
     }
     exactKeys(analysis.groups, [group.groupId], `${group.groupId} analysis groups`)
-    validatePassage(analysis, group, validateReadingAnalysisShape)
+    const pictureIds = groupPictureIds(readingSources[index])
+    validatePassage(analysis, group, (value, options) => validateReadingAnalysisShape(value, { ...options, pictureIds }))
     assertSourceVersion(analysis, sourceAssetVersion, group.groupId)
     assertReadingOptionClosure(analysis, group)
   }
