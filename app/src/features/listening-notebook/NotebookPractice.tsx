@@ -8,14 +8,14 @@ import { Toast } from '../../shared-ui/Toast'
 import { ListeningSegmentPlayer, ListeningTransport } from '../paper-browse/ListeningSegmentPlayer'
 import { pickListeningAudioSrc } from '../paper-browse/listeningAudioSource'
 import { AddNotebookDialog, type NotebookSelection } from './AddNotebookDialog'
-import { type DictationSave, type NotebookEntry, type ReadyEntry, type SharedNotebookEntry, type SimilarFocus, type SimilarMaterial } from './api'
+import { type NotebookEntry, type ReadyEntry, type SharedNotebookEntry, type SaveDictation, type SimilarFocus, type SimilarMaterial } from './api'
 import { MaterialPractice, type CheckedSession } from './MaterialPractice'
 import { isMaterialEntry, materialHeading, type AnswerState, type MaterialEntry, type PracticeUnit, type UnlockAnswers } from './practiceUnits'
 import { SimilarSuggestions } from './SimilarPractice'
 import { shortPaperTitle } from '../../../../shared/paper-title/shortPaperTitle.mjs'
 import { unitProgressLabel, unitProgressOf, type UnitProgress } from './unitProgress'
 import { useTextWordLookup } from '../dictionary/useTextWordLookup'
-import { sendAttempts, sendDictation, startListeningOutbox, type PracticeEntry } from './outbox'
+import { saveDictation as sendDictation, sendAttempts, type PracticeEntry } from './outbox'
 
 const blankAnswer: AnswerState = { choice: null, checked: false }
 
@@ -179,7 +179,7 @@ function NotebookPractice({ entry, answerKey, memory, onAnswer, audioBlocked, on
 }
 
 /**
- * 核对时记一笔作答，只给自己的题本、我的错题和再练同类用（分享页不记）：先进本机发件箱再发，
+ * 核对时记一笔作答，只给自己的题本、我的错题和再练同类用（分享页不记）：先进本机待发箱再发，
  * 断网时联网后补发；失败不打扰学生。一次核对是一次练习（session）。
  */
 function recordAttempts(userId: string | undefined, entry: PracticeEntry, notebookId: string | undefined,
@@ -270,9 +270,7 @@ export function NotebookWorkspace({ units, current, answerKeyFor, memory, onAnsw
   const similarBlock = similar && ((seed: Parameters<typeof SimilarSuggestions>[0]['seed']) =>
     <SimilarSuggestions seed={seed} focus={similar.focus} onPractise={material => { setExtra({ ...material, unitId: current.id }); window.scrollTo({ top: 0 }) }}
       onAdd={(material, trigger) => setAdding(notebookSelectionOf(material, trigger))} />)
-  // 发件箱：进页面补发一次，之后恢复联网、回到前台时再补。
   const userId = similar?.userId
-  useEffect(() => startListeningOutbox(userId), [userId])
   // 自己这段（题本或我的错题）和临时练的推荐材料分开记入口。
   const recordAs = (entry: PracticeEntry) => (attempts: { entry: MaterialEntry; choice: string | null }[], session: CheckedSession) =>
     recordAttempts(userId, entry, similar?.notebookId, attempts, session)
@@ -280,7 +278,7 @@ export function NotebookWorkspace({ units, current, answerKeyFor, memory, onAnsw
     recordAs(similar?.notebookId ? 'notebook' : 'mistakes')(attempts, session)
     onUnitChecked?.(current, attempts, session)
   }
-  const saveDictation = similar ? (dictation: DictationSave) => sendDictation(userId, dictation) : undefined
+  const saveDictation: SaveDictation | undefined = userId ? (dictation, onUpdate) => sendDictation(userId, dictation, onUpdate) : undefined
   const practise = (entries: MaterialEntry[], keyFor: (item: SharedNotebookEntry) => string) =>
     <MaterialPractice key={entries.map(keyFor).join('|')} entries={entries} keyFor={keyFor}
       memory={memory} onAnswer={keyFor === answerKeyFor ? onAnswer : undefined} onAudio={onAudio} refreshAudio={refreshAudio} audioBlocked={audioBlocked}

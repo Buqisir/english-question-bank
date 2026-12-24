@@ -578,7 +578,7 @@ export function MySpacePage({ onBackToWorkbench, onOpenDraft, shellNav, notebook
           {notebooksActive ? <h1 className="visually-hidden">听力题本</h1> : <h1>已保存的 PDF</h1>}
         </div>
 
-        {notebooksActive && onOpenNotebook && <NotebookCollection key={notebookUser} onOpen={onOpenNotebook} />}
+        {notebookUser && notebooksActive && onOpenNotebook && <NotebookCollection key={notebookUser} userId={notebookUser} onOpen={onOpenNotebook} />}
         {/* 页面提示行换成共用 Notice（构件收尾，2026-11-15）：一行次要灰字加 16px 图标；出错读屏马上念（role=alert）。
             位置照原来（.my-space-message 的外边距）。 */}
         {!notebooksActive && message && loadState !== 'error' && <Notice kind={message.kind} className="my-space-message">{message.text}</Notice>}

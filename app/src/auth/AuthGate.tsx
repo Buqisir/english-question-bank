@@ -1,6 +1,7 @@
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { CapabilityPreviewBanner } from '../features/admin/CapabilityPreviewBanner.tsx'
 import { SESSION_EXPIRED_EVENT } from '../services/httpClient.ts'
+import { OPEN_MODE_USER, startStudyOutbox } from '../services/studyOutbox.ts'
 import { AppBootShell } from './AppBootShell.tsx'
 import { LoginPage } from './LoginPage.tsx'
 import { discardPaperBrowseBoot, finishPaperBrowseBootMe, peekPaperBrowseBootMe, readPaperBrowseTarget } from './paperBrowseBoot.ts'
@@ -178,6 +179,11 @@ export function AuthGate({ children }: { children: ReactNode }) {
       window.removeEventListener('focus', onFocus)
     }
   }, [])
+
+  // 学习记录待发箱（BUB-654）：没发出去的作答、听写、复习在这里补发，不挂在某一页；换了人只发现在这个人的。
+  // layout effect 先于页面的 effect：页面进来读数据前，待发箱已经知道是谁。
+  const learnerId = state.status === 'authenticated' ? state.user.id : state.status === 'open' ? OPEN_MODE_USER : null
+  useLayoutEffect(() => startStudyOutbox(learnerId), [learnerId])
 
   if (state.status === 'loading') {
     // 和 index.html 里的启动壳同一个样子（BUB-332）：入口代码到了、登录还在核对时接着显示，不闪白。

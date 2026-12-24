@@ -7,6 +7,7 @@
 import { defineRoute } from '../router/index.mjs'
 import { prepareBodyCanonicalTargets } from '../paper-canonical/routeCanonicalTargets.mjs'
 import { assertJsonContentType, assertSameOrigin } from '../paper-translation/csrf.mjs'
+import { assertStudyOwner } from '../auth/requestOwner.mjs'
 import { createListeningNotebookProjection } from '../listening-notebook/projection.mjs'
 import { requestPublicationReader } from '../paper-canonical/visibility.mjs'
 import { timeServerPhase } from '../serverTiming.mjs'
@@ -16,6 +17,7 @@ import { localDay, planToday } from './plan.mjs'
 const PAPER_ID_PATTERN = /^[a-z0-9][a-z0-9._-]{0,127}$/
 const QUESTION_ID_PATTERN = /^question:listening:\d{1,3}$/
 const SENTENCE_ID_PATTERN = /^[A-Za-z0-9:_.-]{1,80}$/
+const MAX_SENTENCE_TEXT = 2000
 export const TODAY_DICTATIONS = 2
 const RECENT_MAX = 60
 
@@ -36,7 +38,10 @@ function userRoute(method, pattern, handle, { json = false, canonicalTargets = n
       return
     }
     try {
-      if (method !== 'GET') assertSameOrigin(request, { publicOrigin: context.paperTranslation?.config?.publicOrigin })
+      if (method !== 'GET') {
+        assertSameOrigin(request, { publicOrigin: context.paperTranslation?.config?.publicOrigin })
+        assertStudyOwner(request, context)
+      }
       let input
       if (json) {
         assertJsonContentType(request)
@@ -147,11 +152,21 @@ export function todayListeningSummary(context, { timeZone, now = new Date() } = 
   return { module: 'listening', kind: 'due', source: 'listening-today', remaining: today.remaining, total: today.total, at: today.lastAt }
 }
 
+const plainText = text => String(text ?? '').replace(/\s+/g, ' ').trim()
+
+/** 听写的是哪一句：断网补发时卷子可能已经重新发布，同一个句子编号换成了别的话，所以给了原文就要原文对得上。 */
+function dictatedSentence(sentences, id, text) {
+  const byId = sentences.find(item => item.id === id)
+  if (text === null || (byId && plainText(byId.en) === plainText(text))) return byId
+  return sentences.find(item => plainText(item.en) === plainText(text))
+}
+
 async function addDictationCard({ context, input }) {
-  const { paperId, questionId, sentenceId } = input || {}
+  const { paperId, questionId, sentenceId, sentenceText = null } = input || {}
   if (typeof paperId !== 'string' || !PAPER_ID_PATTERN.test(paperId)
     || typeof questionId !== 'string' || !QUESTION_ID_PATTERN.test(questionId)
-    || typeof sentenceId !== 'string' || !SENTENCE_ID_PATTERN.test(sentenceId)) throw invalid('缺少听写的句子。')
+    || typeof sentenceId !== 'string' || !SENTENCE_ID_PATTERN.test(sentenceId)
+    || !(sentenceText === null || (typeof sentenceText === 'string' && sentenceText.length <= MAX_SENTENCE_TEXT))) throw invalid('缺少听写的句子。')
   if (!context.wordReview) return { added: 0, available: false }
   // 听写只在核对过的题上做：题组按这个人做这道题时记下的取，前端不用另传。
   const db = context.openUserDatabase({ readOnly: true })
@@ -162,7 +177,7 @@ async function addDictationCard({ context, input }) {
   } finally { db.close() }
   if (!groupId) throw requestError(404, 'LISTENING_TODAY_SENTENCE_UNAVAILABLE', '这句暂时放不进复习。')
   const entry = createListeningNotebookProjection(context).presentCurrent({ paperId, groupId, questionId })
-  const sentence = entry?.material?.sentences?.find(item => item.id === sentenceId)
+  const sentence = dictatedSentence(entry?.material?.sentences ?? [], sentenceId, sentenceText)
   const pass = sentence?.passes?.[0]
   if (!entry?.audio || !sentence || !(pass?.end > pass?.start)) {
     throw requestError(404, 'LISTENING_TODAY_SENTENCE_UNAVAILABLE', '这句暂时放不进复习。')

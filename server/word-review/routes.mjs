@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { defineRoute, readJsonRouteBody } from '../router/index.mjs'
 import { assertJsonContentType, assertSameOrigin } from '../paper-translation/csrf.mjs'
+import { assertStudyOwner } from '../auth/requestOwner.mjs'
 import { resolveDataUserId } from '../auth/auth.mjs'
 
 // 单词复习接口。全部要登录（路由表外层的登录门），只读写当前账号自己的卡。
@@ -41,6 +42,7 @@ async function write(request, response, context, run) {
   const requestId = randomUUID()
   try {
     assertSameOrigin(request, { publicOrigin: publicOrigin(context) })
+    assertStudyOwner(request, context)
     assertJsonContentType(request)
     const body = await readJsonRouteBody(request, { maxBytes: BODY_LIMIT })
     send(response, 200, run(context.wordReview, resolveDataUserId(context), body))

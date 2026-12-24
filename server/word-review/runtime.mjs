@@ -20,7 +20,8 @@ const RATINGS = { again: Rating.Again, good: Rating.Good }
 const GLOSS_LANGS = new Set(['zh-Hans', 'en', 'vi', 'id', 'es', 'th', 'ms', 'fil'])
 const MAX_ANSWERS = 200
 const MAX_CLOCK_SKEW_MS = 5 * 60 * 1000
-const MAX_OFFLINE_AGE_MS = 7 * 24 * 60 * 60 * 1000
+// 和前端待发箱留多久、听力作答收多旧（MAX_BACKDATE_MS）一样。
+const MAX_OFFLINE_AGE_MS = 30 * 24 * 60 * 60 * 1000
 
 function fail(code, message, status = 400) {
   const error = new Error(message)
@@ -360,7 +361,9 @@ export function createWordReviewRuntime({
             const clientMutationId = typeof item?.clientMutationId === 'string' && item.clientMutationId.length <= 80 ? item.clientMutationId : ''
             const rating = RATINGS[item?.rating]
             if (!clientMutationId || !rating || typeof item?.cardId !== 'string') {
-              throw fail('WORD_REVIEW_REQUEST_INVALID', '作答记录不正确')
+              // 一条坏的不连累同一批的别的：点名退回，前端跳过它。
+              results.push({ clientMutationId: item?.clientMutationId ?? null, status: 'invalid' })
+              continue
             }
             if (store.hasLog(userId, clientMutationId)) {
               results.push({ clientMutationId, status: 'duplicate' })
@@ -371,10 +374,10 @@ export function createWordReviewRuntime({
               results.push({ clientMutationId, status: 'missing' })
               continue
             }
-            // 离线作答带本地时间：太新（钟快）或太旧（超过 7 天）都按服务器现在算。
+            // 离线作答带本地时间：太新（钟快）按服务器现在算；太旧（超过 30 天）按 30 天前算，不变成「刚答的」。
             let reviewedAt = new Date(item.reviewedAt)
-            if (Number.isNaN(reviewedAt.getTime()) || reviewedAt.getTime() > at.getTime() + MAX_CLOCK_SKEW_MS
-              || reviewedAt.getTime() < at.getTime() - MAX_OFFLINE_AGE_MS) reviewedAt = at
+            if (Number.isNaN(reviewedAt.getTime()) || reviewedAt.getTime() > at.getTime() + MAX_CLOCK_SKEW_MS) reviewedAt = at
+            else if (reviewedAt.getTime() < at.getTime() - MAX_OFFLINE_AGE_MS) reviewedAt = new Date(at.getTime() - MAX_OFFLINE_AGE_MS)
             const card = cardStateFromRow(row)
             if (row.last_review && reviewedAt < card.last_review) reviewedAt = card.last_review
             const next = schedulerFor(row).next(card, reviewedAt, rating).card

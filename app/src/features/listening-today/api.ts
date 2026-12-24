@@ -1,4 +1,5 @@
 import { apiFetchKeepingNetworkErrors } from '../../services/httpClient.ts'
+import { flushStudyOutbox, pendingRecords, type PendingRecord } from '../../services/studyOutbox.ts'
 import { NotebookError } from '../listening-notebook/api'
 import type { CheckedSession } from '../listening-notebook/MaterialPractice'
 import { sendAttempts } from '../listening-notebook/outbox'
@@ -50,9 +51,27 @@ export function learnerTimeZone() {
   try { return Intl.DateTimeFormat().resolvedOptions().timeZone } catch { return 'UTC' }
 }
 
-export async function readToday(signal?: AbortSignal) {
+/** 今天已经做了、还没传上的，也算做过：不然断网做完再打开，同一句听写又要写一遍。 */
+export function withPending(today: Today, pending: readonly PendingRecord[], now = new Date()): Today {
+  const rated = new Set(pending.flatMap(item => item.kind === 'review' ? item.cardId : []))
+  const checked = new Set(pending.flatMap(item => item.kind === 'attempt' && item.session?.entry === 'today'
+    && new Date(item.occurredAt).toDateString() === now.toDateString() ? `${item.paperId}|${item.session.segmentId}` : []))
+  const items = today.items.map((item): TodayItem => {
+    if (item.kind !== 'dictation') return checked.has(`${item.paperId}|${item.segmentId}`) ? { ...item, done: true } : item
+    const cards = item.cards.filter(card => !rated.has(card.id))
+    const doneCount = Math.min(item.target, item.doneCount + item.cards.length - cards.length)
+    return { ...item, cards, doneCount, done: doneCount >= item.target }
+  })
+  return { ...today, items, remaining: items.filter(item => !item.done).length }
+}
+
+export async function readToday(userId: string, signal?: AbortSignal) {
+  await flushStudyOutbox(userId)
+  // 读之前和读之后都看一眼：读的这会儿刚传上的，服务器算这份结果时可能还没有。
+  const before = pendingRecords(userId)
   const search = new URLSearchParams({ tz: learnerTimeZone() })
-  return readJson<Today>(await apiFetchKeepingNetworkErrors(`/api/listening-today?${search}`, { cache: 'no-store', signal }))
+  const today = await readJson<Today>(await apiFetchKeepingNetworkErrors(`/api/listening-today?${search}`, { cache: 'no-store', signal }))
+  return withPending(today, [...before, ...pendingRecords(userId)])
 }
 
 export type RecentMaterial = MaterialRef & { lastAt: string }
@@ -66,17 +85,7 @@ export async function readAttemptedKeys(signal?: AbortSignal) {
   return new Set(keys)
 }
 
-/** 听写卡答一次（和单词复习同一个接口、同一个排程）。 */
-export async function answerDictationCard(card: TodayCard, rating: 'again' | 'good', durationMs: number) {
-  const clientMutationId = typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`
-  return readJson<{ results: { status: string }[] }>(await apiFetchKeepingNetworkErrors('/api/word-review/answers', {
-    method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ answers: [{ clientMutationId, cardId: card.id, rating, reviewedAt: new Date().toISOString(), durationMs }] }),
-  }))
-}
-
-/** 核对时记作答（同题本页）。 */
-/** 今日听力里核对一段：一次核对是一次练习（入口 today），先进本机发件箱再发。 */
+/** 今日听力里核对一段：一次核对是一次练习（入口 today），先进本机待发箱再发。 */
 export function recordAttempts(userId: string | undefined, attempts: { entry: MaterialEntry; choice: string | null }[], session: CheckedSession) {
   const lead = attempts[0]?.entry
   if (!lead) return
