@@ -30,6 +30,9 @@ import { PENDING_LIMIT, VOCAB_CLASSES, VOCAB_REPORT_DATA_DIR, classifyPassage, c
 
 const rootDir = path.resolve(import.meta.dirname, '..')
 // 词形表里查不到、但当基础词没错的：according（课标收 according to）、physical（physics 同族，课标收 physical education）、headline（head + line）、Oscar（专名）。
+const DASH_TAIL = new Set('a an the and but or so because if though he she it we they you is are was were again not should'.split(' '))
+const DASH_HEAD = new Set('the and but though because she he they we'.split(' '))
+const REAL_HYPHEN = new Set(['either-or', 'she-wolf', 'thank-you', 'post-it'])
 const BASE_WORDS = new Set(['according', 'physical', 'headline', 'oscar'])
 const { values } = parseArgs({ options: { judgments: { type: 'string' } } })
 const directory = realpathSync(mkdtempSync(path.join(tmpdir(), 'eqb-vocab-report-')))
@@ -86,12 +89,25 @@ try {
   assert.deepEqual(['locate', 'governs', 'location', 'quoll'].map(headOf), ['locate', 'govern', 'location', null])
   const wanted = {}
   for (const [form, row] of Object.entries(files.words.words)) {
+    // you’re、can’t 这类缩合词由归类规则自己拆，写进词表会把真题里的也改掉。
+    assert(!/(n['’]t|['’](re|ll|ve|d))$/.test(form), `${form} 是缩合词，不要写进词表`)
     if (row[0] === 'off') { const heads = [...new Set([...curriculumRelatives(form, headOf), ...taggedHead.has(form) ? [taggedHead.get(form)] : []])].sort(); if (heads.length) wanted[form] = heads }
     if (row[0] === 'only-3100' && row[1]) assert.equal(Math.max(...row[1].toLowerCase().split(' + ').map(part => lexicon.best(part))), 2, `${form} 标黄，基础词 ${row[1]} 要只在 3100`)
+    if (form.includes('-')) {
+      const parts = form.split('-')
+      // 破折号没拆开：连字符一头是冠词、连词、代词的，要记成 split（either-or、she-wolf 是真词）。
+      assert(row[0] === 'split' || REAL_HYPHEN.has(form) || !(DASH_TAIL.has(parts.at(-1)) || DASH_HEAD.has(parts[0])), `${form} 像是破折号没拆开`)
+      // left、less、most 自己就是课标词，基础词不能写成 leave、few、many。found 两种都可能（newly-found 是 find），由人判。
+      const bases = row[0] === 'derived' ? row[1].split(' + ').map(item => item.trim().toLowerCase()) : []
+      if (bases.length === parts.length) parts.forEach((part, at) => {
+        const own = lexicon.best(part) < 2 && lexicon.headwordAt(part, lexicon.best(part)) === part
+        assert(!own || bases[at].slice(0, 2) === part.slice(0, 2) && !(part.length === 4 && bases[at] === 'leave') || ['hi', 'post'].includes(part) || (part === 'found' && bases[at] === 'find'), `${form} 的 ${part} 本身是课标词，基础词写成了 ${bases[at]}`)
+      })
+    }
     if (row[0] !== 'derived') continue
     for (const part of row[1].split('+').map(item => item.trim().toLowerCase())) {
       if (/^-|-$/u.test(part)) continue
-      assert(lexicon.best(part) < 2 || lexicon.derivedFrom(part) || ['derived', 'listed-derived'].includes(files.words.words[part]?.[0]) || BASE_WORDS.has(part),
+      assert(lexicon.best(part) < 2 || lexicon.derivedFrom(part) || ['derived', 'listed-derived', 'listed'].includes(files.words.words[part]?.[0]) || BASE_WORDS.has(part),
         `${form} 的基础词 ${part} 不在 3000 和义教课标里`)
     }
   }
