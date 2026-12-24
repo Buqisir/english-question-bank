@@ -11,8 +11,8 @@
 //   gap       both engines hear words between two readings that belong to neither
 //   speaker   the recording has man and woman the other way round for the whole material
 //   mismatch  the recording is about something else (wrong cut); no reason settles this
-// Reminders, never open: a name written another way (unless the questions of this material print it the way
-// it was heard: then the transcript is wrong, or both spellings matter, and it stops), a short turn whose pitch fits the other label, and
+// Reminders, never open: a name written another way (in the papers of printedNamesDecide it stops when the questions
+// print it the way it was heard: then the transcript is wrong, or both spellings matter), a short turn whose pitch fits the other label, and
 // `weak`: only a weak the / a / their or a plural that sounds like a possessive differs, and not both
 // readings of the recording have it alike (PF55B 2026-12-24; engines guess these from the grammar);
 // `gapUnclear`: one engine alone hears words between two readings, or the place could not be compared.
@@ -188,8 +188,14 @@ function nameIn(word, text) {
 }
 const NAME_LEVELS = ['start', 'maybe', 'sure']
 
+/**
+ * The papers where the printed spelling of a name settles it. The Owner said so for the real papers and this one alone
+ * (2026-12-24 7:14 AM PT); every other paper only shows what is printed, until he is asked again.
+ */
+export const printedNamesDecide = paperId => /^paper-gaokao-/u.test(paperId) || paperId === 'paper-mock-chongqing-2026-01-first-joint-diagnostic-test'
+
 /** The content words of a material's stems and options, with `names`: how they print each name, by its token or tokens. */
-export function questionWords(questions) {
+export function questionWords(questions, { namesDecide = false } = {}) {
   const texts = questions.flatMap(question => [question.stem ?? question.prompt ?? '', ...(question.options ?? []).map(option => typeof option === 'string' ? option : option.text ?? '')])
   const names = new Map()
   for (const text of texts) {
@@ -201,7 +207,7 @@ export function questionWords(questions) {
       if (!names.has(key) || level > names.get(key).level) names.set(key, { text: text.slice(first.start, list[to].end).replace(/['’]s?$/u, ''), level })
     }
   }
-  return Object.assign(new Set(words(texts.join(' ')).map(word => word.token).filter(token => /^\p{L}{3,}/u.test(token) && !STOPWORDS.has(token))), { names })
+  return Object.assign(new Set(words(texts.join(' ')).map(word => word.token).filter(token => /^\p{L}{3,}/u.test(token) && !STOPWORDS.has(token))), { names, namesDecide })
 }
 
 const soundsAlike = (a, b) => sound(a) === sound(b) || nearName(a, b)
@@ -421,9 +427,10 @@ export function compareWithRecording(group, readings, questions = new Set()) {
     // What each reading has instead of which written words.
     const without = (list, others) => { const left = others.map(({ token }) => token); return list.filter(({ token }) => { const at = left.indexOf(token); if (at >= 0) left.splice(at, 1); return at < 0 }) }
     const pairs = namePairs(writtenLists.map((list, i) => without(list, heardLists[i])), heardLists.map((list, i) => inside[i].length ? without(list, writtenLists[i]) : null), text, heard)
-    // The questions print the name as it was heard: no matter of spelling any more, also when only half of the readings have it. Fewer are a reminder.
+    // The questions print the name as it was heard: no matter of spelling any more, also when only half of the readings have it.
+    // Fewer are a reminder, and so is any in a paper where print does not decide.
     const asPrinted = pairs.flatMap(({ token, heard: said }) => [...said].filter(([key, { alike }]) => alike && key !== token && questions.names?.has(key)).map(([, { times }]) => times))
-    const misprinted = asPrinted.some(times => kind || times * 2 >= heard.length)
+    const misprinted = Boolean(questions.namesDecide) && asPrinted.some(times => kind || times * 2 >= heard.length)
     if (!kind && !asPrinted.length) continue
     const bad = source.slice(start, end).filter((_, i) => kinds[i])
     // Nothing is weak when one engine spells the name as written.
@@ -591,7 +598,8 @@ export function playbackCuts(review) {
 const sameCut = (a, b) => Boolean(a && b) && a.startSeconds === b.startSeconds && a.endSeconds === b.endSeconds
 
 export function materialQuestions(materialization, group) {
-  return questionWords((materialization.listening?.questions ?? []).filter(question => group.questionNumbers?.includes(question.canonicalNumber)))
+  return questionWords((materialization.listening?.questions ?? []).filter(question => group.questionNumbers?.includes(question.canonicalNumber)),
+    { namesDecide: printedNamesDecide(materialization.paperId) })
 }
 
 export function listeningBase(materialization, review, revisionId) {

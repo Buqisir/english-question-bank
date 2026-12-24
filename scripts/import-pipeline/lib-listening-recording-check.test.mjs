@@ -4,7 +4,7 @@ import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 import { LISTENING_RECORDING_CHECK_FILE, RECORDING_CHECK_SCHEMA } from '../../server/paper-import/listeningRecordingCheckFile.mjs'
-import { compareGaps, describeDifference, isOpen, judgeSegment, listeningBase, LISTENING_BASE_FILE, playbackCuts, questionWords, recordingCheckIssues, sha256, transcriptSha256 } from './lib-listening-recording-check.mjs'
+import { compareGaps, describeDifference, isOpen, judgeSegment, listeningBase, LISTENING_BASE_FILE, materialQuestions, playbackCuts, printedNamesDecide, questionWords, recordingCheckIssues, sha256, transcriptSha256 } from './lib-listening-recording-check.mjs'
 import { holds, splitRepeats } from './listening-recording-check.mjs'
 
 // One engine's reading: a word every 0.4 s.
@@ -12,8 +12,8 @@ const reading = (engine, pass, text) => ({ engine, pass, startSeconds: 0, endSec
   words: text.split(/\s+/u).map((word, i) => [word, 10 + i * 0.4, 10 + i * 0.4 + 0.3]) })
 const heard = (parakeet, whisper = parakeet, second = []) => [reading('parakeet-v2', 1, parakeet), reading('whisper-turbo', 1, whisper),
   ...second.map((text, i) => reading(i ? 'whisper-turbo' : 'parakeet-v2', 2, text))]
-const judge = (text, readings, { questions = [], voices = null, reasons } = {}) =>
-  judgeSegment({ segmentId: 't', text }, { readings, voices }, questionWords(questions), reasons)
+const judge = (text, readings, { questions = [], voices = null, reasons, namesDecide = true } = {}) =>
+  judgeSegment({ segmentId: 't', text }, { readings, voices }, questionWords(questions, { namesDecide }), reasons)
 const open = (...args) => judge(...args).filter(isOpen).map(({ kind }) => kind)
 
 // The errors the lecture review found in published papers (BUB-680/682), in the engines' own words.
@@ -172,6 +172,19 @@ test('a name the questions print the way it was heard stops, printed as written 
   assert.match(describeDifference(item), /题目印的是 Monhegan，和录音一样/u)
   assert.equal(item.key, judge(island, heard(monhegan))[0].key, 'a reason stays with its spot')
   assert.equal('printed' in judge('W: The room was cold.', heard('The room was old.'))[0], false)
+})
+
+test('only in the real papers and the one the Owner named does print decide a name; elsewhere it stays a reminder that says what is printed', () => {
+  for (const [paperId, decides] of [['paper-gaokao-2023-ii', true], ['paper-mock-chongqing-2026-01-first-joint-diagnostic-test', true],
+    ['paper-mock-cq-nankai-2024-10-second-quality-test', false], ['paper-mock-gaokao-2025-x', false]]) {
+    assert.equal(printedNamesDecide(paperId), decides, paperId)
+    const questions = materialQuestions({ paperId, listening: { questions: [{ canonicalNumber: 1, stem: 'What did Sadiq do?', options: [] }] } }, { questionNumbers: [1] })
+    const text = 'W: Have you seen Sadik at the office?', [found] = judgeSegment({ segmentId: 't', text }, { readings: heard('Have you seen Sadiq at the office?'), voices: null }, questions)
+    assert.deepEqual([found.kind, isOpen(found), found.printed], [decides ? 'unheard' : 'name', decides, '题目印的是 Sadiq，和录音一样'], paperId)
+  }
+  // Whatever stopped before still does.
+  const rose = 'M: Hello, Rose. Is your brother at home?', said = heard('Hello Ruth. Is your brother at home?')
+  assert.deepEqual(open(rose, said, { questions: [{ stem: 'Who is Ruth?' }], namesDecide: false }), ['unheard'])
 })
 
 test('names that are common words, start a sentence or stand together are each found in the questions', () => {
