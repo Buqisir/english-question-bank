@@ -604,7 +604,7 @@ test('a final reading with a missing tail or only half its body cannot be silent
   }
 })
 
-test('a first reading whose opening was misheard is never cropped away', () => {
+test('a first reading whose opening was misheard, ending heard, is not cropped away', () => {
   // The clip used to start at the second reading, so students heard the text once (BUB-674).
   const lost = astraEngine(astraText.replace('Bright', 'Blazing')).groups[0]
   assert.deepEqual([lost.readingCountEvidence.headCount, lost.readingCountEvidence.tailCount], [1, 2])
