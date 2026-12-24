@@ -70,6 +70,7 @@ Owner 看过前后对照、同意用的重画图，也走这条规则：`detail`
 
 原卷自己印错了字、要补词、删词或换几个词的，用 `X1.reviewed-text-edit`，`detail` 除 `context`、`edits`、中文 `reason` 外写
 `ownerRef`（Owner 批准这一处的依据）。既不是标点也不是单词拼写的，记成 `owner_edit`；空位、括号、答案和范文不收，听力原文有依据才收。
+只有一种括号能改：整段没有左括号，识别时在英文词后多出来的一个右括号（原卷 Li Hua，存成 `Li Hua)`），`before` 写 `Hua)`、`after` 写 `Hua`，不用 `ownerRef`。
 
 语法填空的考点标签标错了，用 `K1.grammar-label`：`detail` 写题号 `q`、`from: { metadata, lecture }`（检索元数据和讲评里现在的标签，
 没有讲评写 `null`）、改后标签 `to`、中文 `reason` 和 `ownerRef`。标签写全 `{ facetKey, role, route, features }`。两边一起改，任何一边现在的标签

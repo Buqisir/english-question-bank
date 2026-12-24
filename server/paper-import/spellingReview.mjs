@@ -39,6 +39,14 @@ export function isSourceMarkCorrection(before, after) {
     && sameNumbers(before, after)
 }
 
+// One closing bracket read after a word of a text that opens none (原卷 Li Hua，识别成 Li Hua)): the only
+// bracket a mark fix may take away (BUB-655). A label such as `A)` or `1)` keeps its bracket.
+export function isStrayBracketRemoval(text, { start, before, after }) {
+  return /^[A-Za-z]{2,}[)）\]]$/u.test(before) && after === before.slice(0, -1)
+    && !/[(（[]/u.test(text) && text.match(/[)）\]]/gu)?.length === 1
+    && text.slice(start, start + before.length) === before
+}
+
 // The paper printed a wrong word and the Owner allowed this exact change (BUB-612): any wording inside one
 // short stretch, blanks and brackets untouched. The approval travels with the correction as `ownerRef`.
 const OWNER_EDIT_LENGTH = 60
@@ -704,7 +712,7 @@ export function applySpellingReview(materializationBytes, reportBytes, listening
         || typeof correction.before !== 'string' || typeof correction.after !== 'string'
         || (terminalWhitespace ? false
           : golden ? !goldenValid
-          : sourceMark ? !isSourceMarkCorrection(correction.before, correction.after) || !/\p{Script=Han}/u.test(correction.reason)
+          : sourceMark ? !(isSourceMarkCorrection(correction.before, correction.after) || isStrayBracketRemoval(target.before, correction)) || !/\p{Script=Han}/u.test(correction.reason)
           : punctuation ? !correction.before.length
             // Retained reports keep the exact typography accepted before apostrophe normalization.
             || normalizeReviewedPunctuation(correction.before, false) !== correction.after

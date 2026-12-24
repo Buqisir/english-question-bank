@@ -4,7 +4,7 @@
 // 2. rebind the candidate-bound sidecars to the new digests.
 // The lectures follow those edits through lib-lecture-quotes.mjs.
 // Anything these functions cannot do exactly is returned as skipped, never guessed.
-import { isSourceMarkCorrection, isSpellingTokenCorrection, TEXT_REVIEW_POLICY, TEXT_REVIEW_POLICY_V4, TEXT_REVIEW_POLICY_V5, isOwnerEdit } from '../../server/paper-import/spellingReview.mjs'
+import { isSourceMarkCorrection, isSpellingTokenCorrection, isStrayBracketRemoval, TEXT_REVIEW_POLICY, TEXT_REVIEW_POLICY_V4, TEXT_REVIEW_POLICY_V5, isOwnerEdit } from '../../server/paper-import/spellingReview.mjs'
 import { addressSpans, insideAddress } from '../../shared/paper-qa/goldenText.mjs'
 import { proposeGoldenTypography } from '../../shared/paper-qa/goldenTypography.mjs'
 
@@ -271,7 +271,7 @@ export function reviewedTextEdits(review, finding) {
   for (const { before, after } of edits) {
     const offset = typeof before === 'string' && before ? indexOfWhole(context, before, cursor) : -1
     if (offset < 0 || typeof after !== 'string') return { reason: `改动「${before}」不在原文片段里` }
-    const category = isSourceMarkCorrection(before, after) ? 'source_mark'
+    const category = isSourceMarkCorrection(before, after) || isStrayBracketRemoval(target.before, { start: at + offset, before, after }) ? 'source_mark'
       // Past a slip of two letters it is another word (原卷 overweight → outweigh): only the Owner allows that.
       : isSpellingTokenCorrection(before, after) && before.toLowerCase() !== after.toLowerCase()
         && (approved || editDistance(before.toLowerCase(), after.toLowerCase()) <= 2) ? 'spelling'

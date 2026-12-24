@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { findSourceFlagTargets } from './text-review-parts.mjs'
-import { applySpellingReview, isSourceMarkCorrection, listeningEditTurns, listeningEditWords, prepareSpellingReview, SPELLING_REVIEW_POLICY, TEXT_REVIEW_POLICY_V2, TEXT_REVIEW_POLICY, TEXT_REVIEW_POLICY_V4, TEXT_REVIEW_POLICY_V5, verifyListeningEditOccurrences, verifyListeningInsertionOccurrences } from '../../server/paper-import/spellingReview.mjs'
+import { applySpellingReview, isSourceMarkCorrection, isStrayBracketRemoval, listeningEditTurns, listeningEditWords, prepareSpellingReview, SPELLING_REVIEW_POLICY, TEXT_REVIEW_POLICY_V2, TEXT_REVIEW_POLICY, TEXT_REVIEW_POLICY_V4, TEXT_REVIEW_POLICY_V5, verifyListeningEditOccurrences, verifyListeningInsertionOccurrences } from '../../server/paper-import/spellingReview.mjs'
 import { mapSourceEmphasisEdits } from '../../server/paper-canonical/sourceEmphasis.mjs'
 import { listeningSourceTurns } from './lib-listening-segment-rule.mjs'
 
@@ -651,6 +651,18 @@ test('source_mark rejects letter/case drift, legacy policies and invalid evidenc
     ] })
     assert.throws(() => applySpellingReview(bytes, Buffer.from(JSON.stringify(report))), /only exact/)
   }
+})
+
+test('a mark fix may take away one closing bracket the text never opened, nothing else', () => {
+  const removal = (text, before, after = before.slice(0, -1)) =>
+    isStrayBracketRemoval(text, { start: text.indexOf(before), before, after })
+  assert.equal(removal('Li Hua)', 'Hua)'), true)
+  assert.equal(removal('Li Hua) wrote', 'Hua)'), true)
+  for (const [text, before, after] of [
+    ['Yours (Li Hua)', 'Hua)'], ['A) word', 'A)'], ['1) word', '1)'], ['one) two)', 'one)'],
+    ['Li Hua)', 'Hua)', 'Hu'], ['(Li Hua', '(Li', 'Li'],
+  ]) assert.equal(removal(text, before, after), false, text)
+  assert.equal(isStrayBracketRemoval('Li Hua) or Hua', { start: 0, before: 'Hua)', after: 'Hua' }), false)
 })
 
 test('source_mark keeps numeric values, blanks and bracketed labels intact', () => {
