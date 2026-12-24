@@ -9,6 +9,7 @@ import { createHash } from 'node:crypto'
 import { closeSync, existsSync, openSync, readFileSync, renameSync, rmSync, statSync, writeFileSync, writeSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
+import { createListeningEdgeStore, listeningEdgesDir } from '../listening-edges/store.mjs'
 import { resolvePaperAssetReadPaths } from '../paper-import/assetPaths.mjs'
 import { readMatchEntriesAsync, sentenceTextSha } from './otterIndexer.mjs'
 import { LONG_OPS, NO_META_OPS, wordPartsOf } from './otterEntryProjection.mjs'
@@ -101,7 +102,8 @@ function metaFrom(entries, { pos, senseText, wordParts, lemmas, frozenText = nul
 // worker 里没有请求的发布读取器：按索引记下的发布版本读 versions/<版本>，没有这个目录时读 latest。可见范围已由 occurrence
 // 查询按 viewer 过滤；句子文字指纹（source_text_sha）对不上的句子 heardSentences 会丢掉，读到别的版本也不会给错时间。
 // 连读标记不在这里读：主线程只给选中的几句读（otterInsightRoutes.mjs withConnectedSpeech）。
-export function listeningAnalysisReader(paperAssetsDir) {
+// edgesOf：整卷录音算出来的起止（BUB-669，只读缓存）；还没算好的卷给存着的时间，记在 pending 里，主线程不久留这份结果。
+export function listeningAnalysisReader(paperAssetsDir, { edgesOf = null } = {}) {
   return (paperId, versionName) => {
     if (!paperAssetsDir || !paperId) return null
     const versioned = versionName ? resolvePaperAssetReadPaths(paperAssetsDir, paperId, versionName) : null
@@ -111,10 +113,12 @@ export function listeningAnalysisReader(paperAssetsDir) {
     let analysis
     try { analysis = JSON.parse(readFileSync(file, 'utf8')) } catch { return null }
     if (analysis.schemaVersion !== 'listening-analysis-v1' || analysis.paperId !== paperId) return null
+    const edges = edgesOf?.(paths.baseDir) ?? null
     const sentences = new Map()
     for (const material of Object.values(analysis.materials ?? {})) {
       for (const sentence of material.sentences ?? []) {
-        const pass = sentence.passes?.[0]
+        const [start, end] = edges?.[sentence.id]?.[0] ?? []
+        const pass = end > start ? { start, end } : sentence.passes?.[0]
         if (pass && Number.isFinite(pass.start) && Number.isFinite(pass.end)) {
           sentences.set(sentence.id, { start: pass.start, end: pass.end, textSha: sentenceTextSha(sentence.en) })
         }
@@ -122,7 +126,7 @@ export function listeningAnalysisReader(paperAssetsDir) {
     }
     // 录音和讲评取自同一个发布目录（latest 或 versions/vN），时间才对得上。
     const dir = path.relative(paperAssetsDir, paths.baseDir).split(path.sep).join('/')
-    return { sentences, audioUrl: `/paper-assets/${dir}/listening/playback.mp3` }
+    return { sentences, audioUrl: `/paper-assets/${dir}/listening/playback.mp3`, ...(edgesOf && !edges && { pending: true }) }
   }
 }
 
@@ -245,12 +249,14 @@ export function createInsightsEngine({ rootDir, cachePath = null, precomputedPat
     return bytes ? JSON.parse(bytes.toString('utf8')) : null
   }
   let vocabReports = null
+  const listeningEdges = createListeningEdgeStore({ paperAssetsDir, cacheDir: listeningEdgesDir(rootDir), readOnly: true })
+  const edgesOf = listeningEdges.enabled ? listeningEdges.edgesOf : null
   return {
     loadedPapers,
     async warm() { await metaOf() },
     // 不要词条元数据：只查 occurrence 和读讲评文件（冷盘上曾在主线程卡 3.2 s，12-11 20:56 PT）。
     heard(index, { entryId, viewer }) {
-      return heardSentences(index, entryId, { viewer, listeningFor: listeningAnalysisReader(paperAssetsDir) })
+      return heardSentences(index, entryId, { viewer, listeningFor: listeningAnalysisReader(paperAssetsDir, { edgesOf }) })
     },
     async paperDifficulty(index, { paperId, viewer }) {
       const { lexicon } = await metaOf()
