@@ -52,6 +52,8 @@ import { MISPLACED_LINE_RULE, planMisplacedLine, verifySameRowSplit } from './li
 import { SPLICED_TEXT_RULE, planSplicedCut } from './lib-spliced-text.mjs'
 import { TRANSCRIPT_TAIL_RULE, planTranscriptTail } from './lib-transcript-tail.mjs'
 import { CLEAN_PICTURE_RULE, planCleanPicture } from './lib-clean-picture.mjs'
+import { FIGURE_BLOCK_RULE, planFigureBlock } from './lib-figure-block.mjs'
+import { STRAY_UNDERLINE_RULE, planStrayUnderline } from './lib-stray-underline.mjs'
 import { BLOCK_POINTER, TABLE_IMAGE_RULE, bindTables, planTableImages } from './lib-table-image.mjs'
 import { readUploadReceipt, writeUploadReceipt } from './lib-review-upload.mjs'
 import { requireSimilarDependency } from '../similar/after-publish.mjs'
@@ -123,6 +125,8 @@ export function classifyFindings(report) {
   const lines = []
   const images = []
   const pictures = []
+  const figures = []
+  const underlines = []
   const tails = []
   const strays = []
   const spliced = []
@@ -143,6 +147,8 @@ export function classifyFindings(report) {
     else if (ruleId === MISPLACED_ESSAY_RULE || ruleId === RECAPTURE_ESSAYS_RULE) essays.push(finding)
     else if (ruleId === TABLE_IMAGE_RULE) images.push(finding)
     else if (ruleId === CLEAN_PICTURE_RULE) pictures.push(finding)
+    else if (ruleId === FIGURE_BLOCK_RULE) figures.push(finding)
+    else if (ruleId === STRAY_UNDERLINE_RULE) underlines.push(finding)
     else if (ruleId === GRAMMAR_LABEL_RULE || ruleId === MISSING_METADATA_RULE) labels.push(finding)
     else if (LISTENING_RULES.test(ruleId)) listening.push(finding)
     else if (ruleId === LOST_READING_RULE) lostReadings.push(finding)
@@ -156,7 +162,7 @@ export function classifyFindings(report) {
       skipped.push({ key: finding.key, reason })
     }
   }
-  return { text, options, answers, structure, listening, spelling, promptGivens, lines, tails, spliced, strays, essays, images, pictures, labels, lostReadings, headings, skipped, owner }
+  return { text, options, answers, structure, listening, spelling, promptGivens, lines, tails, spliced, strays, essays, images, pictures, figures, underlines, labels, lostReadings, headings, skipped, owner }
 }
 
 // The walk reads the printed number from the page, so it may come as a string ("3").
@@ -487,6 +493,8 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
   // 0a'. Tables cropped as pictures become tables: same bound files, same reflow.
   restored.push(...tablesFromImages({ bundle, plan, documents, fixed, skipped }))
   restored.push(...cleanPictures({ bundle, plan, fixed, skipped }))
+  restored.push(...drawFigures({ bundle, plan, documents, fixed, skipped }))
+  restored.push(...cutUnderlines({ bundle, plan, fixed, skipped }))
   restored.push(...markHeadings({ bundle, plan, fixed, skipped }))
   // 0. Structure first: a join changes the materialization every later step is bound to.
   const joins = applyStructureRepairs({ bundle, plan, documents, fixed, skipped, owner })
@@ -904,7 +912,8 @@ export function judgedPartChanged(bundle, confirmation) {
   return null
 }
 // `confirmationKept`: a repair that leaves the confirmed text alone; the given writing text then follows (writeSource).
-function boundToSource(bundle, { confirmationKept = false } = {}) {
+// `groupsKept`: only marks change, so given writing text follows too, but the confirmed text does get new bytes.
+function boundToSource(bundle, { confirmationKept = false, groupsKept = confirmationKept } = {}) {
   const old = [MATERIALIZATION_FILE, CONFIRMATION_FILE].map(file => sha256(readFileSync(path.join(bundle, file))))
   const confirmation = digestJson(readJson(path.join(bundle, CONFIRMATION_FILE)))
   const own = new Set([CONFIRMATION_FILE, REVIEW_FILE, PARAGRAPH_JOIN_REVIEW_FILE, LISTENING_INSTRUCTION_CORRECTION_FILE, ANSWER_CORRECTIONS_FILE])
@@ -920,7 +929,7 @@ function boundToSource(bundle, { confirmationKept = false } = {}) {
       for (const exclusion of own.figureExclusions ?? []) delete exclusion.confirmationDigest
       text = JSON.stringify(own)
     }
-    return (!confirmationKept && (text.includes(old[1]) || text.includes(confirmation))) || (text.includes(old[0]) && NOT_REBOUND.test(file) || (!confirmationKept && BOUND_BY_NAME.has(file)))
+    return (!confirmationKept && (text.includes(old[1]) || text.includes(confirmation))) || (text.includes(old[0]) && NOT_REBOUND.test(file) || (!groupsKept && BOUND_BY_NAME.has(file)))
   })
   return bound.length ? `${bound.join('、')} 绑着旧的源稿，这条返修还不会跟着改，交人工` : null
 }
@@ -998,6 +1007,39 @@ export function cleanPictures({ bundle, plan, fixed, skipped }) {
     cleaned.push({ key: finding.key, reason: planned.basis, mediaId: finding.detail.mediaId, added: [planned.path], removed, targets: [planned.path] })
   }
   return cleaned
+}
+
+// V3 (BUB-619): a picture that can be native is drawn as a figure block, and lectures may point at its parts.
+export function drawFigures({ bundle, plan, documents, fixed, skipped }) {
+  const drawn = []
+  for (const finding of plan.figures) {
+    const read = file => readJson(path.join(bundle, file))
+    const refused = plan.figures.filter(entry => entry.detail?.mediaId === finding.detail?.mediaId).length > 1 ? '同一张图写了两条，合成一条'
+      : boundToSource(bundle, { confirmationKept: true })
+    const planned = refused ? { reason: refused } : planFigureBlock({ materialization: read(MATERIALIZATION_FILE), documents, readBlock: readJson }, finding)
+    if (planned.reason) { skipped.push({ key: finding.key, reason: planned.reason }); continue }
+    writeSource(bundle, { materialization: planned.materialization, confirmation: null, review: read(REVIEW_FILE) })
+    for (const name of planned.lectures) documents[name] = planned.documents[name]
+    fixed.push(finding.key)
+    drawn.push({ key: finding.key, reason: finding.detail.reason, mediaId: finding.detail.mediaId, lectures: planned.lectures, targets: [`/media/${finding.detail.mediaId}/figureBlock`] })
+  }
+  return drawn
+}
+
+// M1: an underline that no question uses comes off; the words under it stay.
+export function cutUnderlines({ bundle, plan, fixed, skipped }) {
+  const cut = []
+  for (const finding of plan.underlines) {
+    const read = file => readJson(path.join(bundle, file))
+    const refused = !existsSync(path.join(bundle, CONFIRMATION_FILE)) ? '这份卷没有封存 OCR 确认稿，画线不在这里，交人工' : boundToSource(bundle, { groupsKept: true })
+    const planned = refused ? { reason: refused } : planStrayUnderline({ materialization: read(MATERIALIZATION_FILE), confirmation: read(CONFIRMATION_FILE) }, finding)
+    const reason = planned.reason ?? judgedPartChanged(bundle, planned.confirmation)
+    if (reason) { skipped.push({ key: finding.key, reason }); continue }
+    writeSource(bundle, { materialization: read(MATERIALIZATION_FILE), confirmation: planned.confirmation, review: read(REVIEW_FILE) })
+    fixed.push(finding.key)
+    cut.push({ key: finding.key, reason: finding.detail.reason, text: finding.detail.text, targets: [planned.target] })
+  }
+  return cut
 }
 
 // S9 (BUB-640): a title or section head sealed as another role gets its own; no text moves.
@@ -1650,7 +1692,7 @@ export async function repairFromWalk({ paperId, findingsFile, round, work, dryRu
   const plan = classifyFindings(report)
   const result = { paperId, fromRevisionId: report.revisionId, revisionId: null, softPublished: false,
     fixed: [], skipped: plan.skipped, owner: plan.owner }
-  if (!plan.text.length && !plan.options.length && !plan.answers.length && !plan.structure.length && !plan.listening.length && !plan.spelling.length && !plan.promptGivens.length && !plan.lines.length && !plan.tails.length && !plan.spliced.length && !plan.strays.length && !plan.essays.length && !plan.images.length && !plan.pictures.length && !plan.labels.length && !plan.lostReadings.length && !plan.headings.length) {
+  if (!plan.text.length && !plan.options.length && !plan.answers.length && !plan.structure.length && !plan.listening.length && !plan.spelling.length && !plan.promptGivens.length && !plan.lines.length && !plan.tails.length && !plan.spliced.length && !plan.strays.length && !plan.essays.length && !plan.images.length && !plan.pictures.length && !plan.figures.length && !plan.underlines.length && !plan.labels.length && !plan.lostReadings.length && !plan.headings.length) {
     if (!existsSync(requestFile)) writeFileSync(requestFile, jsonText(identity))
     writeUploadReceipt(resultFile, result)
     return result

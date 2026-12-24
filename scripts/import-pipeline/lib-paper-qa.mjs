@@ -20,6 +20,7 @@ import { GOLDEN_TEXT_RULES_VERSION, checkGoldenText, checkParagraphSplits, check
 import { PDF_LAYOUT_RULES_VERSION, checkPdfLayout, parseBboxLayout } from '../../shared/paper-qa/pdfLayout.mjs'
 import { ANSWER_KEY_RULES_VERSION, checkGrammarAnswerCase } from '../../shared/paper-qa/answerKey.mjs'
 import { DATA_TEXT_RULES_VERSION, cutTurns, isLongParagraph, looksLikeTitle, optionPeriodsDiffer, pageMarksIn, sameSpeakerTwice, emptySpeakers } from '../../shared/paper-qa/dataText.mjs'
+import { STRAY_UNDERLINE_RULE } from './lib-stray-underline.mjs'
 import { WORD_SPLIT_OLD_IDS, WORD_SPLIT_RULES_VERSION, checkWordSplits } from '../../shared/paper-qa/wordSplit.mjs'
 import { SPLICED_TEXT_RULES_VERSION, checkSplicedText } from '../../shared/paper-qa/splicedText.mjs'
 import { LISTENING_ANALYSIS_RULES_VERSION, checkListeningAnalysis } from '../../shared/paper-qa/listeningAnalysis.mjs'
@@ -169,7 +170,7 @@ function wordSplitIssues(materialization, words, isKnown) {
   return isKnown ? settleWords([...issues.values()], isKnown) : [...issues.values()]
 }
 
-export function dataQaIssues(materialization, { words = dictionaryWords(), sourceReferences = null, materialized = null, writingGivens = [], paragraphJoins = [], lineWraps = [], overwritten = [], listeningSegments = [], listeningAnalysis = null, pageMarks = new Set(), isKnown = openFullDictionary() } = {}) {
+export function dataQaIssues(materialization, { words = dictionaryWords(), sourceReferences = null, materialized = null, writingGivens = [], paragraphJoins = [], lineWraps = [], overwritten = [], listeningSegments = [], listeningAnalysis = null, pageMarks = new Set(), underlines = [], isKnown = openFullDictionary() } = {}) {
   const answers = new Map((materialization?.answers || []).map((answer) => [answer.questionId, answer.value]))
   const issues = []
   for (const group of materialization?.groups || []) {
@@ -196,7 +197,7 @@ export function dataQaIssues(materialization, { words = dictionaryWords(), sourc
   }
   return [...sourceEssayIssues(sourceReferences, materialized), ...issues, ...writingGivensIssues(materialization, writingGivens), ...wordSplitIssues(materialization, words, isKnown),
     ...paragraphSplitIssues(materialization, { paragraphJoins, lineWraps }), ...overwrittenLineIssues(overwritten),
-    ...splicedTextIssues(materialization, listeningSegments), ...pageMarkIssues(materialization, pageMarks), ...speakerIssues(materialization, pageMarks),
+    ...splicedTextIssues(materialization, listeningSegments), ...pageMarkIssues(materialization, pageMarks), ...speakerIssues(materialization, pageMarks), ...underlines.map(strayUnderlineIssue),
     ...optionPeriodIssues(materialization), ...sevenChoiceIssues(materialization, answers), ...passageShapeIssues(materialization, paragraphJoins),
     ...checkListeningAnalysis(listeningAnalysis).map(({ ruleId, level, excerpt, message }) => dataIssue(ruleId, level, 'listening', excerpt, message))]
 }
@@ -225,6 +226,10 @@ function speakerIssues(materialization, pageMarks) {
       `听力原文（${segment.segmentId}）里这一行没有说话人，上一行又已说完，多半是同一个人的话被拆成两行；对原卷核过就接回上一行，原卷自己另起一行的不用改`))]
   })
 }
+
+// M1: `underlines` are the lines under words of an ordinary passage that no question asks about (strayUnderlines).
+const strayUnderlineIssue = ({ itemId, text }) => dataIssue(STRAY_UNDERLINE_RULE, 'fail', itemId, text,
+  `文章里画着线（${itemId}），却没有一题考它，多半是出卷时从网页带来的链接：去掉这处画线，字不动；文章本身是网页或通知的保留，记 source-as-is`)
 
 // W4: the walk's rule, on the options as stored.
 function optionPeriodIssues(materialization) {

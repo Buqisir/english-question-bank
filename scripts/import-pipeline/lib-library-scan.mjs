@@ -14,6 +14,7 @@ import { overwrittenLines } from './lib-line-restore.mjs'
 import { missingEssays } from './lib-essay-absence.mjs'
 import { SOURCE_REFERENCE_ANSWER_ROLES } from '../../server/paper-import/sourceReferenceWritingRules.mjs'
 import { dataQaIssues, issueKey, referenceTextIssues, storedTextIssues } from './lib-paper-qa.mjs'
+import { strayUnderlines } from './lib-stray-underline.mjs'
 
 const readJson = file => JSON.parse(readFileSync(file, 'utf8'))
 const optional = file => existsSync(file) ? readJson(file) : null
@@ -140,7 +141,7 @@ export function scanPaper(dir, { words, ignoreJoins = false, scripts = false } =
     ...dataQaIssues(materialization, { ...(words ? { words } : {}), paragraphJoins, writingGivens: paper.writingGivens, listeningSegments: paper.listeningSegments, listeningAnalysis: paper.analyses.listening,
       sourceReferences: paper.sourceReferences, materialized: source,
       lineWraps: boxes ? lineWrapRows({ materialization: source, evidence, confirmation }, paragraphJoins) : [],
-      overwritten: boxes ? overwrittenLines({ evidence, confirmation }) : [], pageMarks: repeatedPageTops(confirmation) }),
+      overwritten: boxes ? overwrittenLines({ evidence, confirmation }) : [], pageMarks: repeatedPageTops(confirmation), underlines: strayUnderlines(source, confirmation) }),
     ...storedTextIssues(materialization),
   ]
   issues.push(...unstoredEssayIssues(paper))

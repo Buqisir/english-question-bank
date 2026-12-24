@@ -85,6 +85,7 @@ import { assertListeningSentenceTranslations, mergeReviewedListeningAnalysis } f
 import { isLocalReviewOrigin, withReviewPaperLock } from './review-target.mjs'
 import { WORKER_TIERS, askedWorkerRoles, createNextFeed, proofreadTier, enqueue, logFromMessage, resolveWorkerRoles, round2Item, setNext, writeNextFile } from './lib-next-queue.mjs'
 import { repeatedPageTops } from '../../shared/paper-qa/dataText.mjs'
+import { strayUnderlines } from './lib-stray-underline.mjs'
 import { PAPER_QA_DECISIONS, PAPER_QA_REPORT, readPaperQaDecisions, runPaperQa, summarizePaperQa, writePaperQaReport, withDataQa, withListeningChecks, writingGivensStop } from './lib-paper-qa.mjs'
 import { blindSolveStop, blindSolveSummary, blindSolveWorker, runBlindSolve } from './lib-blind-solve-import.mjs'
 import { listeningEdgeSubject, readListeningEdgeResult, runListeningEdgeCheck } from './lib-listening-edge-gate.mjs'
@@ -2719,7 +2720,8 @@ function paperQaCheck(ctx) {
       writingGivens: source.writingGivens, paragraphJoins: source.paragraphJoins, lineWraps: hasOcrEvidence(ctx) ? lineWraps(ctx) : [],
       overwritten: hasOcrEvidence(ctx) && hasOcrConfirmation(ctx) ? overwrittenLines(ocrSources(ctx)) : [], listeningSegments: listening?.segments,
       listeningAnalysis: hasListening(ctx) && existsSync(path.join(ctx.paperDir, LISTENING_STAGED_ANALYSIS_FILE_NAME)) ? readJson(path.join(ctx.paperDir, LISTENING_STAGED_ANALYSIS_FILE_NAME)) : null,
-      pageMarks: hasOcrEvidence(ctx) && hasOcrConfirmation(ctx) ? repeatedPageTops(ocrSources(ctx).confirmation) : undefined })
+      pageMarks: hasOcrEvidence(ctx) && hasOcrConfirmation(ctx) ? repeatedPageTops(ocrSources(ctx).confirmation) : undefined,
+      underlines: hasOcrEvidence(ctx) && hasOcrConfirmation(ctx) ? strayUnderlines(source.materialization, ocrSources(ctx).confirmation) : undefined })
   // `listening` is null while no clip is usable; the recording check still has to speak then.
   if (source && hasListening(ctx)) {
     report = withListeningChecks(report, { subject: listening, edges: readListeningEdgeResult(path.join(ctx.fast, 'listening-edges')),
