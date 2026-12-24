@@ -14,6 +14,18 @@ export function roleDeclarationError(message) {
   return Object.assign(new Error(message), { code: 'SOURCE_REFERENCE_ROLE_DECLARATION_INVALID' })
 }
 
+// The import reads the hand-written file here. `finish` seals each declaration with its writing task,
+// so a missing one is reported when the file is read, not after everything else is built (BUB-667).
+export function readWritingRoleEntries(roleFile) {
+  const entries = Array.isArray(roleFile) ? roleFile : roleFile?.entries ?? roleFile
+  const missing = Array.isArray(entries) ? entries.filter(entry => entry && !WRITING_TASK_TYPES.includes(entry.taskType)) : []
+  if (missing.length) {
+    throw roleDeclarationError(`source-reference-roles.json 有 ${missing.length} 条没写对 taskType（应用文写 application，读后续写写 continuation；`
+      + `not-writing 写它前面那篇范文的）：${missing.map(entry => `${entry.itemId}「${entry.quote}」`).join('，')}`)
+  }
+  return entries
+}
+
 // Validate the raw declaration list against the confirmed answer document and
 // the materialized writing tasks. Pure data checks only; state transitions are
 // applied by the lifecycle and capture planner.

@@ -12,6 +12,10 @@
 //   2. A material runs from the first word after its announcement to the word before the next one.
 //      When its opening words are heard again later, the first reading ends before that repeat;
 //      otherwise it ends at the last word before an answer pause (>= 4 s) or the next material.
+//   A recording announced in Chinese (「第一段」, common in Chongqing) has no "Text N" to find: Parakeet
+//   drops the Chinese or hears a few garbled words. The materials are then read off the pauses
+//   (materialsFromPauses, BUB-667). Pauses cannot tell a garbled prompt from a short dialogue, so
+//   these cuts always stop once for the Agent to look at how each material opens.
 //   3. Each edge is padded by up to 1 s and snapped into measured quiet (lib-listening-cut-snap).
 // The result is a listening-review-v1 file for `after-proofread --audio-transcript`; anything
 // uncertain is listed in `issues` and the caller stops for the Agent.
@@ -22,9 +26,13 @@ import { parseArgs } from 'node:util'
 import { snapListeningCut } from './lib-listening-cut-snap.mjs'
 
 export const LISTENING_DRAFT_CUTS = Object.freeze({
-  version: 'listening-draft-cuts-v1',
+  version: 'listening-draft-cuts-v2',
   repeatAnchorWords: 4,
   answerPauseSeconds: 4,
+  // Fewer announcements than this say nothing about where the materials are.
+  minimumAnnouncements: 3,
+  // A second reading is as long as the first; a phrase heard again inside one material is not one.
+  readingRatio: [0.7, 1.4],
   paddingSeconds: 1,
   // A first reading shorter than this is an announcement fragment, not a material.
   minimumReadingSeconds: 3,
@@ -48,6 +56,11 @@ export function listeningGroupsFromText(text) {
     if (first >= 6 && last >= first && !ranges.some(range => range[0] === first)) {
       ranges.push(Array.from({ length: last - first + 1 }, (_, i) => first + i))
     }
+  }
+  // One unreadable line leaves one stretch of numbers over: that stretch is the missing range.
+  if (ranges.length === 4) {
+    const left = Array.from({ length: 15 }, (_, i) => i + 6).filter(number => !ranges.flat().includes(number))
+    if (left.length && left.length <= 5 && left.at(-1) - left[0] + 1 === left.length) ranges.push(left)
   }
   ranges.sort((a, b) => a[0] - b[0])
   const covered = ranges.flat()
@@ -105,9 +118,44 @@ function repeatStart(words, from, to) {
   return null
 }
 
+// The ten materials of a recording without "Text N": answer pauses separate them, and the longer
+// ones are read twice. A stretch heard once between two of those is a garbled Chinese prompt.
+// Anything but exactly ten leaves `materials` null, and the caller stops for the Agent.
+export function materialsFromPauses(words) {
+  const blocks = []
+  for (const [i, word] of words.entries()) {
+    if (!i || word.startSeconds - words[i - 1].endSeconds >= LISTENING_DRAFT_CUTS.answerPauseSeconds) blocks.push({ from: i, to: i })
+    blocks.at(-1).to = i + 1
+  }
+  for (const block of blocks) {
+    const repeat = repeatStart(words, block.from, block.to)
+    const seconds = (a, b) => words[b - 1].endSeconds - words[a].startSeconds
+    const ratio = repeat === null ? 0 : seconds(repeat, block.to) / seconds(block.from, repeat)
+    block.twice = ratio >= LISTENING_DRAFT_CUTS.readingRatio[0] && ratio <= LISTENING_DRAFT_CUTS.readingRatio[1]
+  }
+  const first = blocks.findIndex(block => block.twice)
+  const twice = blocks.filter(block => block.twice)
+  const once = first < 0 ? [] : blocks.slice(0, first)
+  const materials = twice.length === 10 ? twice : twice.length === 5 && once.length === 5 ? [...once, ...twice] : null
+  return { blocks, materials, dropped: materials ? blocks.filter(block => !materials.includes(block)) : [] }
+}
+
 export function draftListeningCuts({ words, pauses = [], edgePauses = [], durationSeconds, groups = DEFAULT_LISTENING_GROUPS }) {
   const issues = []
   const chain = orderedAnnouncements(announcementCandidates(words))
+  if (chain.length < LISTENING_DRAFT_CUTS.minimumAnnouncements) {
+    const read = materialsFromPauses(words)
+    const span = ({ from, to }) => `${words[from].startSeconds.toFixed(2)}–${words[to - 1].endSeconds.toFixed(2)} 秒`
+    if (!read.materials) return { groups: [], drafts: [], notes: [], issues: [{ segmentId: null, code: 'MATERIALS_NOT_FOUND',
+      note: `录音里几乎没有「Text N」（听到 ${chain.length} 处，多半是中文报题），按停顿和重复也数不出正好十段。按停顿分出：${
+        read.blocks.map(block => `${span(block)}${block.twice ? '（读两遍）' : ''}`).join('，') || '没有英语'}` }] }
+    for (const block of read.dropped) issues.push({ segmentId: null, code: 'PROMPT_SKIPPED', note: `${span(block)}只出现一遍，当作报题跳过` })
+    const opening = ({ from, to }) => words.slice(from, Math.min(to, from + 6)).map(word => word.text).join(' ')
+    issues.push({ segmentId: null, code: 'MATERIALS_BY_PAUSES', note: `没有「Text N」报题，十段按答题停顿和重复读切出。看每段开头是不是这一段材料，都对就直接续跑：${
+      read.materials.map((block, i) => `${i + 1}. ${span(block)}「${opening(block)}」`).join('；')}` })
+    return cutMaterials({ words, pauses, edgePauses, durationSeconds, groups, issues,
+      materials: read.materials.map((block, i) => ({ n: i + 1, from: block.from, to: block.to })) })
+  }
   const starts = new Map(chain.map(item => [item.number, item.last + 1]))
   const announcementAt = new Map(chain.map(item => [item.number, item]))
   for (let n = 1; n <= 10; n++) {
@@ -122,11 +170,20 @@ export function draftListeningCuts({ words, pauses = [], edgePauses = [], durati
     issues.push({ segmentId: `listening-text-${n}`, code: 'ANNOUNCEMENT_INFERRED', note: `第 ${n} 段报题没识别到，按最长停顿推断起点 ${words[gap.index].startSeconds.toFixed(2)} 秒` })
   }
   const ordered = [...starts].sort((a, b) => a[0] - b[0])
+  return cutMaterials({ words, pauses, edgePauses, durationSeconds, groups, issues,
+    materials: ordered.map(([n, from], index) => {
+      const next = ordered[index + 1]
+      return { n, from, to: next ? (announcementAt.get(next[0])?.index ?? next[1]) : words.length }
+    }) })
+}
+
+const NOTES = ['ANNOUNCEMENT_INFERRED', 'SECOND_READING_NOT_FOUND', 'PROMPT_SKIPPED']
+
+// Cut the first reading of each material (words[from..to)) and list what is uncertain.
+function cutMaterials({ words, pauses, edgePauses, durationSeconds, groups, issues, materials }) {
   const result = []
-  for (const [index, [n, from]] of ordered.entries()) {
+  for (const { n, from, to } of materials) {
     const segmentId = `listening-text-${n}`
-    const nextStart = ordered[index + 1]?.[1]
-    const to = ordered[index + 1] ? (announcementAt.get(ordered[index + 1][0])?.index ?? nextStart) : words.length
     if (!(from < to)) { issues.push({ segmentId, code: 'MATERIAL_EMPTY' }); continue }
     const repeat = repeatStart(words, from, to)
     let last = repeat === null ? to - 1 : repeat - 1
@@ -164,8 +221,8 @@ export function draftListeningCuts({ words, pauses = [], edgePauses = [], durati
     groups: result.map(item => ({ segmentId: item.segmentId, questionNumbers: groups[item.n - 1], decision: 'usable',
       playback: item.playback, occurrences: [item.playback] })),
     drafts: result.map(({ segmentId, text, readings }) => ({ segmentId, readings, text })),
-    issues: issues.filter(issue => !['ANNOUNCEMENT_INFERRED', 'SECOND_READING_NOT_FOUND'].includes(issue.code)),
-    notes: issues.filter(issue => ['ANNOUNCEMENT_INFERRED', 'SECOND_READING_NOT_FOUND'].includes(issue.code)),
+    issues: issues.filter(issue => !NOTES.includes(issue.code)),
+    notes: issues.filter(issue => NOTES.includes(issue.code)),
   }
 }
 

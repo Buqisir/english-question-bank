@@ -82,6 +82,7 @@ import { PAPER_QA_DECISIONS, PAPER_QA_REPORT, readPaperQaDecisions, runPaperQa, 
 import { blindSolveStop, blindSolveSummary, blindSolveWorker, runBlindSolve } from './lib-blind-solve-import.mjs'
 import { listeningEdgeSubject, readListeningEdgeResult, runListeningEdgeCheck } from './lib-listening-edge-gate.mjs'
 import { WRITING_GIVENS_REVIEW_FILE } from '../../server/paper-import/writingGivensReview.mjs'
+import { replayWritingPromptGivens } from './writing-prompt-givens.mjs'
 import { lineWrapWalkRows } from './detect-line-wrap-splits.mjs'
 import { compareWalkRounds, onlyLookMissing, walkConclusion, walkPartsNotRun } from '../../shared/paper-qa/walkFindings.mjs'
 import { carryLectureDrafts, installLectures, lectureProblemText, lectureSubmitProblems, readLectureInstall, uninstallLectures, withoutContractText } from './lib-lecture-install.mjs'
@@ -750,7 +751,7 @@ async function draftRecordingCuts(ctx) {
     groups: draft.groups, drafts: draft.drafts, issues: draft.issues, notes })
   for (const note of notes) say(`听力自动切段提示 · ${note.segmentId ?? '整卷'} · ${note.note ?? note.code}`)
   if (draft.issues.length) {
-    throw new Stop(`听力自动切段拿不准：${draft.issues.map(issue => `${issue.segmentId ?? '整卷'} ${issue.code}`).join('，')}。`
+    throw new Stop(`听力自动切段拿不准：${draft.issues.map(issue => `${issue.segmentId ?? '整卷'} ${issue.code}${issue.note ? `（${issue.note}）` : ''}`).join('，')}。`
       + `对照录音改 ${path.relative(root, file)} 的 playback/occurrences（每段首遍完整播放）后续跑`, {
       evidence: [path.relative(root, file)],
       resume: `node scripts/import-pipeline/fast-import.mjs after-proofread ${ctx.paperId} --audio-transcript ${path.relative(root, file)}`,
@@ -869,8 +870,8 @@ async function afterProofread(ctx, args) {
   await step(ctx, 'spelling', async () => {
     const request = path.join(ctx.fast, 'spelling-request.json')
     const current = sha256(readFileSync(materializationPath(ctx)))
-    // Added writing givens point into the text as it reads after spelling; the check below asks again.
-    archive(ctx, path.join(ctx.paperDir, WRITING_GIVENS_REVIEW_FILE))
+    // Added writing givens point into the text as it reads after spelling: replayed below, or asked again.
+    setAsideWritingGivens(ctx)
     if (existsSync(request) && readJson(request).report?.materializationSha256 !== current) archive(ctx, request)
     if (!existsSync(request)) await run(ctx, 'prepare-spelling', cli('review.mjs', 'prepare-spelling', ctx.paperId, '--output', request))
     const review = path.join(ctx.fast, 'spelling-review.json')
@@ -879,6 +880,7 @@ async function afterProofread(ctx, args) {
       '--flags', path.join(ctx.work, 'source-flags'), '--output', review, '--paper-dir', ctx.paperDir))
     await run(ctx, 'finalize-spelling', cli('review.mjs', 'finalize-spelling', ctx.paperId, '--input', review))
     await run(ctx, 'verify-spelling', cli('review.mjs', 'verify-spelling', ctx.paperId))
+    replayWritingGivens(ctx)
     return { unchanged: built.unchanged, correct: built.correct, uncertain: built.uncertain, mechanical: built.mechanical }
   })
   checkWritingGivens(ctx, args)
@@ -1083,6 +1085,31 @@ function writeFigureDecisions(ctx, { sourceDigest, candidateDigest }) {
   writeJson(file, refs ? applyOwnerRefs(decisions, refs) : decisions)
   const unused = refs?.figures.filter(entry => !decisions.figures.some(figure => figure.mediaId === entry.mediaId && figure.shownSha256 === entry.shownSha256)) ?? []
   if (unused.length) say(`${FIGURE_OWNER_REFS_FILE} 里这些和现在的图对不上，没有用（图换过就要重新问）：${unused.map(entry => entry.mediaId).join('、')}`)
+}
+
+// A join or a spelling fix changes the text the writing-box review points into. The review is set aside
+// and tried again on the new text (BUB-667): every part must still read the same at the same place in
+// the prompt. Otherwise the file stays set aside and checkWritingGivens asks for it again.
+const writingGivensAside = ctx => path.join(ctx.fast, 'writing-givens-aside.json')
+
+function setAsideWritingGivens(ctx) {
+  const file = path.join(ctx.paperDir, WRITING_GIVENS_REVIEW_FILE)
+  if (!existsSync(file)) return
+  archive(ctx, writingGivensAside(ctx))
+  copyFileSync(file, writingGivensAside(ctx))
+  archive(ctx, file)
+}
+
+export function replayWritingGivens(ctx) {
+  const aside = writingGivensAside(ctx)
+  if (!existsSync(aside)) return
+  try {
+    writeFileSync(path.join(ctx.paperDir, WRITING_GIVENS_REVIEW_FILE), replayWritingPromptGivens({ paperDir: ctx.paperDir, review: readJson(aside) }))
+    say('写作框补的内容已按新文字重新核对，位置和文字都没变，沿用。')
+  } catch (error) {
+    say(`写作框补的内容要重做：${error.message}。原来那份在 ${path.relative(root, path.join(ctx.work, 'superseded'))}。`)
+  }
+  archive(ctx, aside)
 }
 
 // G1 before the Candidate digest exists: an added title or salutation changes it, and every later
@@ -1629,6 +1656,15 @@ async function retainFastListening(ctx, candidateDigest) {
   delete ctx.state.data.listeningSegmentAttempt
   save(ctx)
   return false
+}
+
+// What the report says about the ten cuts: the rule's own result, then the installed review when the
+// Agent judged the ones the rule left open (BUB-667; before, the report kept the rule's count).
+export function listeningVerdict({ groups, usable }, review) {
+  const rule = `${groups} 组中 ${usable} 组 usable`
+  if (review.method !== 'agent_asr_comparison') return rule
+  const judged = review.groups.filter(group => group.decision === 'usable').length
+  return `规则判 ${rule}；Agent 对照两个识别引擎和实测能量复核后，${review.groups.length} 组中 ${judged} 组 usable`
 }
 
 async function installListening(ctx) {
@@ -2595,10 +2631,10 @@ export function lecturePrompt(request, draft, missed = []) {
   return [
     '先读 .agents/worker.md。你为这套卷的一个题组写讲评草稿。',
     `1. 读请求 ${request}：sourceGroup 是题面材料，authoritativeAnswers 是权威答案（只能据此讲，不改答案、不另解），`
-      + 'outputContract 是生产提示词和输出合同。严格按 outputContract 写。',
+      + 'outputContract 是生产提示词和输出合同。严格按 outputContract 写。pictureFiles 是本组题图的文件，有就逐张打开看过再写。',
     '2. 读 docs/agents/lecture-review-standard.md 的「写稿参考」：讲解推出权威答案，引文是原话，先讲人话再给名字；文风、措辞和详略由你取舍。',
     ...(missed.length ? [`   两位独立做题的人都没选官方答案、核对后官方没错的题，学生也容易错。这些题要讲清为什么不选那个答案：${missedText(missed)}。`] : []),
-    `3. 只把讲评 JSON 写到 ${draft}（UTF-8，合法 JSON）。不写其他文件，不联网，不跑 git。`,
+    `3. 只把讲评 JSON 写到 ${draft}（UTF-8，合法 JSON）。临时脚本放你自己的 ${draft}.tmp/，别的地方不写文件；不联网，不跑 git。`,
     '4. 用中文简短回报：覆盖哪些题、自检做了什么、拿不准之处。',
   ].join('\n')
 }
@@ -2803,7 +2839,7 @@ async function report(ctx, args) {
         [path.join(ctx.work, 'materialization-edits.json'), paper('source-references-v1.json')]),
       answerTranscription: check(`校对 worker 对照答案页原图逐题抄录，与答案键比对 ${steps['answer-check'].result.compared}/${steps['answer-check'].result.compared} 一致。${blindSolveSummary(ctx)}`,
         [qa('answer-key-comparison.json'), paper('signals/ai-answer-check.json'), paper('signals/blind-solve.json')]),
-      ...(listening ? { listeningPlayback: check(`${PRIMARY_ASR === 'apple' ? 'Apple SpeechAnalyzer' : 'Parakeet TDT v2'} 主转写，失败组 Whisper large-v3-turbo 单次复核；按 ${listening.ruleVersion} 判定，${listening.groups} 组中 ${listening.usable} 组 usable，保留 ${listening.evidence} 份证据。仅为 ASR 与源文比对的教师导航结论，不是直接听审、逐字或全录音认证。`,
+      ...(listening ? { listeningPlayback: check(`${PRIMARY_ASR === 'apple' ? 'Apple SpeechAnalyzer' : 'Parakeet TDT v2'} 主转写，失败组 Whisper large-v3-turbo 单次复核；按 ${listening.ruleVersion} 判定，${listeningVerdict(listening, readJson(paper('listening-review-v1.json')))}，保留 ${listening.evidence} 份证据。仅为 ASR 与源文比对的教师导航结论，不是直接听审、逐字或全录音认证。`,
         [paper('listening-review-v1.json')]) } : !selection.hasListening ? {
         listeningPlayback: { status: 'not_applicable', detail: '来源明确声明原卷设计无听力，Canonical 听力题组为零，不执行音频与 ASR 步骤。' },
       } : {}),
@@ -3769,6 +3805,7 @@ export async function invalidateParagraphJoinDownstream(paperId, expectedMateria
     `${new Date().toISOString().replace(/[:.]/gu, '-')}-paragraph-join-materialization.json`)
   mkdirSync(path.dirname(retained), { recursive: true })
   copyFileSync(materializationPath(ctx), retained)
+  setAsideWritingGivens(ctx)
   archive(ctx, path.join(ctx.paperDir, 'spelling-review-v1.json'))
   archive(ctx, path.join(ctx.paperDir, 'canonical-evidence'))
   // Joins change paragraph meaning while preserving IDs; require fresh authoring

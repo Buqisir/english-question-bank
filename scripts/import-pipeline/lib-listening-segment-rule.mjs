@@ -5,7 +5,7 @@ import { LISTENING_CUT_SNAP, snapListeningCut } from './lib-listening-cut-snap.m
 export const LISTENING_SEGMENT_RULE = Object.freeze({
   // v9 (2026-12-10): the padded start/end snap into measured quiet (lib-listening-cut-snap.mjs).
   version: 'listening-segment-rule-v9',
-  normalizationVersion: 'listening-equivalences-v5',
+  normalizationVersion: 'listening-equivalences-v6',
   anchorWords: 6,
   expandedAnchorWords: 12,
   fuzzyAnchorsEnabled: false,
@@ -63,6 +63,9 @@ const ordinalEntries = Array.from({ length: 31 }, (_, i) => {
 })
 // Finite, published equivalences only. Personal names are intentionally absent.
 export const LISTENING_EQUIVALENCES = Object.freeze({
+  // Spoken spellings: a transcript prints one form, the ASR engines write the other (BUB-667).
+  wanna: 'want to', gonna: 'going to', gotta: 'got to', gimme: 'give me', lemme: 'let me',
+  dunno: 'do not know', kinda: 'kind of',
   ok: 'okay', hey: 'hi', hm: 'hmm', hmmm: 'hmm',
   theatre: 'theater', theatres: 'theaters', travelled: 'traveled',
   travelling: 'traveling', colour: 'color', colours: 'colors',

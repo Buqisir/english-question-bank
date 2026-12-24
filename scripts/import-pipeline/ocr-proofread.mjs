@@ -74,7 +74,7 @@ import { confirmMaterializationWritingGivens } from './materialization-writing-g
 import { computeOcrNumberingProjection } from '../../shared/ocrNumberingProjection.mjs'
 import { reobserveRegions } from './ocr-region-reobserve.mjs'
 import { OCR_SOURCE_REFERENCES_PRODUCER_VERSION } from './ocr-source-references-version.mjs'
-import { validateWritingRoleDeclarations, WRITING_ROLE_DECLARATIONS_SCHEMA_VERSION } from '../../server/paper-import/sourceReferenceRoleDeclarations.mjs'
+import { readWritingRoleEntries, validateWritingRoleDeclarations, WRITING_ROLE_DECLARATIONS_SCHEMA_VERSION } from '../../server/paper-import/sourceReferenceRoleDeclarations.mjs'
 import { LEGACY_OCR_SOURCE_REFERENCES_PRODUCER_VERSION } from '../../server/paper-import/sourceReferenceSemantics.mjs'
 import { usesTitleAbbreviation } from '../../server/paper-import/sourceReferenceSemantics.mjs'
 export { OCR_SOURCE_REFERENCES_PRODUCER_VERSION } from './ocr-source-references-version.mjs'
@@ -1571,7 +1571,7 @@ export function readSourceReferenceWritingRoles(work, context, read = readJson) 
   const rolePath = path.join(work, 'source-reference-roles.json')
   if (!existsSync(rolePath)) return undefined
   const roleFile = read(rolePath, 'Writing role declarations')
-  return roleFile ? validateWritingRoleDeclarations(roleFile.entries ?? roleFile, context) : undefined
+  return roleFile ? validateWritingRoleDeclarations(readWritingRoleEntries(roleFile), context) : undefined
 }
 
 // Captures writing references from the confirmed answer-document OCR lines. Paragraphs are rebuilt

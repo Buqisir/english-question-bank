@@ -363,6 +363,15 @@ const datedSeven = datedProduced.materialization.groups.find(group => group.fami
 assert.equal(datedSeven.questions[4].sourceNumber, 40, 'a preceding year must not become the blank number')
 assert.equal(datedSeven.blocks[4].content[0].text, 'A short guide has arrived in September 2024. ',
   'blank extraction must preserve all four digits of a preceding year')
+const steppedFixture = makeSyntheticNck1DocxFixture({
+  transformXml: xml => xml.replace('40._____ for learners.', 'come. Step 2. __40__ for learners.'),
+})
+const stepped = produceNck1DocxMaterialization({ paperId: steppedFixture.paperId, documents: steppedFixture.sourceDocuments })
+assert.equal(stepped.disposition, 'ready_for_verification')
+const steppedSeven = stepped.materialization.groups.find(group => group.family === 'seven-choices')
+assert.equal(steppedSeven.questions[4].sourceNumber, 40, 'the blank keeps the number it carries')
+assert.equal(steppedSeven.blocks[4].content[0].text, 'A short guide has come. Step 2. ',
+  'a number before a blank that carries its own number stays in the text (BUB-667)')
 for (const marker of ['_65__', '_65_', '__65__']) {
   const numberedFixture = makeSyntheticNck1DocxFixture({
     transformXml: xml => xml.replace('65._____(word)', `${marker}(word)`),

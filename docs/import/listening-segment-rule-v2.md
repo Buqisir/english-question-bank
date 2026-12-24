@@ -30,7 +30,7 @@ Apple SpeechAnalyzer 为主引擎；需要复核的组使用既有 Whisper `smal
 
 | 参数 | 值 |
 | --- | --- |
-| 规则 / 等价表版本 | `listening-segment-rule-v9` / `listening-equivalences-v5` |
+| 规则 / 等价表版本 | `listening-segment-rule-v9` / `listening-equivalences-v6` |
 | 首尾连续锚 | 6 词，身份歧义扩为 12 词，仍歧义则复核 |
 | 可选模糊锚 | 默认关闭，保留既有保护条件 |
 | 正文阈值 | 单遍原文少于 40 词：匹配率与编辑相似度均 ≥0.95；其他均 ≥0.90 |
@@ -74,12 +74,13 @@ Apple SpeechAnalyzer 为主引擎；需要复核的组使用既有 Whisper `smal
 不再加缓冲；显式 `--replay-attempt` 才生成当前 v8 新 attempt。
 
 等价规则先于关键字门禁执行，源文与 ASR 使用同一规范化路径；全部插入、删除、替换仍检查
-规范化后的两侧数值、序数、货币、否定和时间。当前版本 `listening-equivalences-v5`
+规范化后的两侧数值、序数、货币、否定和时间。当前版本 `listening-equivalences-v6`
 保留下列 v2 规则，并追加文末列出的有限缩写规则：
 
 | 类别 | 确定等价范围 | 保守边界 |
 | --- | --- | --- |
 | 固定拼写 / 基数 / 货币 | 既有 OK/okay、Hi/Hey、hm/hmm、英美拼写；0–999999 整数（含千分位）；`$`/`£` 与两位分值 | 不增加人名或同音词；`too` ≠ `two` |
+| 口语缩合（v6，BUB-667） | wanna / want to、gonna / going to、gotta / got to、gimme / give me、lemme / let me、dunno / don't know、kinda / kind of | 只认这七个写法，不推广到别的弱读 |
 | 序数 | `1st`–`31st` 与 first–thirty-first；连字符或空格均可 | 保留 first / second / third 等不同值，以及序数与基数的区别；错误后缀不修正 |
 | AM / PM | `a.m.` / `AM` / `am` 与 `p.m.` / `PM` / `pm`；附在数字后亦支持 | AM 与 PM 不互换；只在明确 AM/PM 前省略整点 `o'clock` |
 | 时刻 | `HH:MM`（小时 0–23、分钟 00–59），如 `7:30` / seven thirty；整点仍对应 o'clock；个位分钟保留 oh | 不猜测 12/24 小时换算；裸 `930` 仍为 nine hundred thirty |

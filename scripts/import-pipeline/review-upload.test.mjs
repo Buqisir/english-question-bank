@@ -12,7 +12,7 @@ import { setTimeout as delay } from 'node:timers/promises'
 import { promisify } from 'node:util'
 import { receiveVerifiedUpload } from '../../server/import-ops/receiveVerifiedUpload.mjs'
 import { digestJson } from '../../shared/paper-canonical/stable.mjs'
-import { assertSubmissionPaper, boundOcrReceipt, matchingOcr, strandedUploads } from './review.mjs'
+import { assertSubmissionPaper, boundOcrReceipt, matchingOcr, ocrDeclarationNeedsBase, strandedUploads } from './review.mjs'
 import { finishSubmissionHandoff } from './fast-import.mjs'
 import { withReviewPaperLock } from './review-target.mjs'
 import { readUploadReceipt, reconcileRevision, uploadReviewBundle, writeUploadReceipt } from './lib-review-upload.mjs'
@@ -575,6 +575,17 @@ test('an absent production OCR needs upload, an exact evidence match reuses its 
   const ocr = { reviewKind: 'ocr', manifest: projection }
   assert.equal(matchingOcr([], projection), undefined)
   assert.equal(matchingOcr([{ ...ocr, manifest: { ...projection, evidenceDigest: digest('other') } }, ocr], projection), ocr)
+})
+
+test('a local OCR correction needs its base only where the paper already has another revision (BUB-667)', t => {
+  const paperDir = mkdtempSync(path.join(tmpdir(), 'ocr-declaration-'))
+  t.after(() => rmSync(paperDir, { recursive: true, force: true }))
+  assert.equal(ocrDeclarationNeedsBase(paperDir, [{ id: 'rev-old' }]), false, 'no declaration')
+  writeFileSync(path.join(paperDir, 'ocr-revision-declaration.json'), '{}')
+  assert.equal(ocrDeclarationNeedsBase(paperDir, []), false, 'first submission')
+  assert.equal(ocrDeclarationNeedsBase(paperDir, [{ id: 'rev-ocr' }], { id: 'rev-ocr' }), false, 'resumed after its own OCR upload')
+  assert.equal(ocrDeclarationNeedsBase(paperDir, [{ id: 'rev-ocr' }, { id: 'rev-old' }], { id: 'rev-ocr' }), true)
+  assert.equal(ocrDeclarationNeedsBase(paperDir, [{ id: 'rev-old' }]), true)
 })
 
 test('the command paperId binds both OCR and Candidate registration', () => {

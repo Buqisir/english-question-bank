@@ -540,6 +540,14 @@ export function strandedUploads(status, ...reports) {
   })
 }
 
+// ocr-revision-declaration.json names the OCR revision whose text it corrects. A Review that has never
+// received this paper has no such revision (the base was a local one): it takes the whole corrected
+// confirmation as its first OCR revision, so nobody has to move the file away (BUB-667).
+export function ocrDeclarationNeedsBase(paperDir, revisions, current = null) {
+  return existsSync(path.join(paperDir, 'ocr-revision-declaration.json'))
+    && revisions.some(revision => revision.id !== current?.id)
+}
+
 async function freezeSubmission(paperId, paperDir, fast, status) {
   const read = file => JSON.parse(readFileSync(file, 'utf8'))
   const resolves = resolvedIssueIds()
@@ -582,7 +590,7 @@ async function freezeSubmission(paperId, paperDir, fast, status) {
       assertSubmissionPaper(paperId, projection)
       let ocr = matchingOcr(status.revisions, projection)
       if (!ocr || ocr.state === 'uploading') {
-        if (status.latest && status.latest.id !== ocr?.id || existsSync(path.join(paperDir, 'ocr-revision-declaration.json'))) {
+        if (status.latest && status.latest.id !== ocr?.id || ocrDeclarationNeedsBase(paperDir, status.revisions, ocr)) {
           fail('UNKNOWN: 需要核对 OCR generation 基线')
         }
         const input = ocrBundleInput(paperId, projection)
@@ -1305,7 +1313,8 @@ async function pushOcrReview(paperId) {
   const generation = planPath ? await checkOcrGenerationPlan(
     JSON.parse(readFileSync(path.resolve(planPath), 'utf8')), ocrGenerationContext(paperId, projection),
   ) : null
-  if (!generation && existsSync(path.join(paperDir, 'ocr-revision-declaration.json'))) {
+  if (!generation && existsSync(path.join(paperDir, 'ocr-revision-declaration.json'))
+    && ocrDeclarationNeedsBase(paperDir, (await productionStatus(paperId)).revisions)) {
     fail('OCR text revision requires --ocr-generation-plan')
   }
   const input = {

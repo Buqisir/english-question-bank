@@ -8,6 +8,13 @@ import { planMaterializationParagraphJoin, applyMaterializationParagraphJoinPlan
 const root = path.resolve(import.meta.dirname, '../..')
 const [command, paperId] = process.argv.slice(2)
 const option = name => { const index = process.argv.indexOf(name); return index < 0 ? null : process.argv[index + 1] }
+// The writing-box review points into the text as it reads after joins and spelling, so it is made
+// again afterwards (fast-import.mjs replays it) and never judged against the joined text here (BUB-667).
+const loadSource = () => {
+  const loaded = loadNck1ReviewSource(paperDir, { preparingSpelling: true })
+  delete loaded.sourceInput.writingGivensReviewBytes
+  return loaded
+}
 const fail = message => { throw new Error(message) }
 const readJson = file => JSON.parse(readFileSync(file, 'utf8'))
 const writeJson = (file, value) => {
@@ -26,7 +33,7 @@ if (output && (output === paperDir || output.startsWith(`${paperDir}${path.sep}`
 if (output && existsSync(output)) fail('Paragraph join output already exists; retain it and choose a new path')
 if (!applying && !output) fail('Paragraph join plan requires a new --output file')
 if (applying && !process.argv.includes('--agent-confirmed')) fail('Paragraph join requires --agent-confirmed original-page review')
-const { sourceInput, manifest } = loadNck1ReviewSource(paperDir, { preparingSpelling: true })
+const { sourceInput, manifest } = loadSource()
 if (JSON.parse(new TextDecoder().decode(sourceInput.materializationBytes)).paperId !== paperId) fail('Paper identity differs')
 const receiptFile = path.join(paperDir, 'signals/agent-proofreading-receipt.json')
 const receiptBytes = new Uint8Array(readFileSync(receiptFile))
@@ -45,7 +52,7 @@ let rebuild = null
 if (applying && !output) {
   // Re-read every bound original after expensive replay and before mutation.
   // Existing locks and single-writer ownership remain required.
-  const fresh = loadNck1ReviewSource(paperDir, { preparingSpelling: true })
+  const fresh = loadSource()
   applyMaterializationParagraphJoinPlan(fresh.sourceInput, new Uint8Array(readFileSync(receiptFile)), plan, { confirmed: true })
   const { invalidateParagraphJoinDownstream } = await import('./fast-import.mjs')
   rebuild = await invalidateParagraphJoinDownstream(paperId, plan.binding.materializationSha256)

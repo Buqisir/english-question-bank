@@ -37,10 +37,14 @@ const asksForLetter = text => text.split(/[，。；：,;:\n]/u).map(clause => c
 const ROLE_ORDER = ['title', 'salutation', 'opening', 'closing', 'signature']
 
 // 「Chris」 is not in 「Christine」.
-function wholeWords(text, named) {
+export function cutsWord(text, start, end) {
   const letter = character => /[A-Za-z]/u.test(character ?? '')
+  return letter(text[start]) && letter(text[start - 1]) || letter(text[end - 1]) && letter(text[end])
+}
+
+function wholeWords(text, named) {
   for (let start = text.indexOf(named); start >= 0; start = text.indexOf(named, start + 1)) {
-    if (!(letter(named[0]) && letter(text[start - 1])) && !(letter(named.at(-1)) && letter(text[start + named.length]))) return start
+    if (!cutsWord(text, start, start + named.length)) return start
   }
   return -1
 }
@@ -77,6 +81,37 @@ export function locatePromptGivens(paragraphs, { title, letterTo, ownerParts, ow
   return [locate(paragraphs, 'salutation', letterTo), locate(paragraphs, 'closing', '李华'), locate(paragraphs, 'signature', '李华')]
 }
 
+function deriveWithGivens(sourceInput, bytes) {
+  const applied = deriveNck1MaterializationBundle({ ...sourceInput, writingGivensReviewBytes: new Uint8Array(bytes) })
+  if (applied.issues.length) fail(`写入后推导不通过：${applied.issues[0].message}`)
+  return applied
+}
+
+/** The first quoted part whose word goes on past its place in the prompt, or undefined. */
+export function grownGiven(blocks, givens) {
+  for (const { blockId, start, end } of givens) {
+    if (blockId === undefined) continue
+    const text = blockText(blocks.find(block => block.nodeId === blockId))
+    if (cutsWord(text, start, end)) return text.slice(start, end)
+  }
+}
+
+/** The bytes of an earlier overlay bound to the materialization as it is now. The derivation checks
+ * that every part still reads the same at its place in the prompt; a word that grew there (Black, now
+ * Blackwell) is refused here. Placed lines are judged by eye. */
+export function replayWritingPromptGivens({ paperDir, review }) {
+  if (review.groups.some(group => group.placed)) fail('框里各行的位置要对照原页重新看，运行 writing-given-places.mjs')
+  const { sourceInput: { writingGivensReviewBytes: _stale, ...sourceInput } } = loadNck1ReviewSource(paperDir)
+  const bytes = Buffer.from(`${JSON.stringify({ ...review, materializationSha256: sha256(sourceInput.materializationBytes) }, null, 2)}\n`)
+  const applied = deriveWithGivens(sourceInput, bytes)
+  for (const { groupId, givens } of review.groups) {
+    const blocks = applied.source.groups.find(group => group.groupId === groupId).content.blocks
+    const grown = grownGiven(blocks, givens)
+    if (grown) fail(`题干里「${grown}」现在是另一个词的一部分`)
+  }
+  return bytes
+}
+
 /** Plan the overlay without writing it. */
 export function planWritingPromptGivens({ paperDir, title, letterTo, ownerParts, ownerRef, reason }) {
   if (!reason?.trim()) fail('要写明依据')
@@ -102,8 +137,7 @@ export function planWritingPromptGivens({ paperDir, title, letterTo, ownerParts,
     groups: [{ groupId: group.groupId, givens, reason: kept ? `${kept.reason}；${reason}` : reason }],
   }
   const bytes = Buffer.from(`${JSON.stringify(review, null, 2)}\n`)
-  const applied = deriveNck1MaterializationBundle({ ...sourceInput, writingGivensReviewBytes: new Uint8Array(bytes) })
-  if (applied.issues.length) fail(`写入后推导不通过：${applied.issues[0].message}`)
+  const applied = deriveWithGivens(sourceInput, bytes)
   return { review, bytes, givenSkeleton: applied.source.groups.find(candidate => candidate.groupId === group.groupId).variant.givenSkeleton }
 }
 

@@ -763,6 +763,8 @@ verifiers test historical libraries and do not require a live Orb controller.
 | `import-pipeline/listening-cut-padding.test.mjs` | 捕获切点缓冲不是 1 秒、越过相邻停顿的中点，或移动了首末词 |
 | `import-pipeline/listening-draft-cuts.test.mjs` | 捕获十段材料切分漏掉听错的「Text N」报幕、接受乱序报幕，或长材料没切在第一遍 |
 | `import-pipeline/listening-equivalences.test.mjs` | 捕获序数、钟点、年份、金额读法的等价表越界（把不同的数当成同一个） |
+| `import-pipeline/listening-verdict.test.mjs` | 捕获听力报告只印机器规则的待核数，不印 Agent 已逐条判过的结论 |
+| `import-pipeline/writing-givens-replay.test.mjs` | 捕获合段或改拼写后，写作框补的称呼、落款对不上原文仍被沿用，或对不上时原来那份丢了 |
 | `import-pipeline/listening-owner-review-pack.test.mjs` | 捕获 Owner 听力审核包的句子、切点或试听片段和封存证据对不上 |
 | `import-pipeline/listening-page-join.test.mjs` | 捕获跨页断开的英文话轮没接上，或把句末、冒号后和中文也接在一起 |
 | `import-pipeline/listening-recut.test.mjs` | 捕获重切时把报幕和中文当成边界词，或切点越过相邻材料仍被给出 |

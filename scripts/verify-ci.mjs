@@ -118,6 +118,8 @@ const importPipelineUnitChecks = [
   'scripts/import-pipeline/listening-cut-padding.test.mjs',
   'scripts/import-pipeline/listening-draft-cuts.test.mjs',
   'scripts/import-pipeline/listening-equivalences.test.mjs',
+  'scripts/import-pipeline/listening-verdict.test.mjs',
+  'scripts/import-pipeline/writing-givens-replay.test.mjs',
   'scripts/import-pipeline/batch-agent-timeout.test.mjs',
   'scripts/import-pipeline/listening-owner-review-pack.test.mjs',
   'scripts/import-pipeline/listening-page-join.test.mjs',

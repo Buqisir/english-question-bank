@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { inspectNck1Materialization, runNck1MaterializationJob } from './nck1-docx-materialize.mjs'
@@ -48,8 +48,17 @@ variants.push(
   { ...variants[2], name: 'OCR previous v30', oldVersion: 'nck1-ocr-materialization-producer-v30' },
   { ...variants[4], name: 'OCR previous v31', oldVersion: 'nck1-ocr-materialization-producer-v31' },
   { ...variants[4], name: 'OCR previous page-top v32', oldVersion: 'nck1-ocr-materialization-producer-v32' },
+  { ...variants[0], name: 'DOCX previous v23', oldVersion: 'nck1-docx-materialization-producer-v23' },
+  { ...variants[1], name: 'PDF previous v20', oldVersion: 'nck1-pdf-materialization-producer-v20' },
+  { ...variants[2], name: 'OCR previous v33', oldVersion: 'nck1-ocr-materialization-producer-v33' },
+  { ...variants[4], name: 'OCR previous v34', oldVersion: 'nck1-ocr-materialization-producer-v34' },
+  { ...variants[4], name: 'OCR previous page-top v35', oldVersion: 'nck1-ocr-materialization-producer-v35' },
   { ...variants[4], name: 'OCR previous page-top v29', oldVersion: 'nck1-ocr-materialization-producer-v29' },
+  // A not-writing entry could leave out its task; the receipt binds the file as it was (BUB-667).
+  { ...variants[4], name: 'OCR previous v34 with a not-writing role without a task', oldVersion: 'nck1-ocr-materialization-producer-v34',
+    roles: [{ itemId: 'i5', page: 1, quote: '试题详解', role: 'not-writing', reason: 'explanations' }] },
 )
+const roleWork = root => path.resolve(import.meta.dirname, '../../imports/ocr-proofread', path.basename(root))
 
 function sourceWindow(root, variant) {
   const documents = [...(variant.carrier === 'docx' ? docx.sourceDocuments : pdfDocuments)]
@@ -74,6 +83,11 @@ function sourceWindow(root, variant) {
     ? { evidence: { evidenceDigest: `sha256:${'a'.repeat(64)}` }, confirmation: variant.confirmation } : {}
   for (const [name, value] of Object.entries(inputs)) writeFileSync(
     path.join(root, `materialization/nck1-ocr-source-${name}-v1.json`), JSON.stringify(value))
+  if (variant.roles) {
+    mkdirSync(roleWork(root), { recursive: true })
+    writeFileSync(path.join(roleWork(root), 'source-reference-roles.json'), JSON.stringify({ entries: variant.roles }))
+    inputs.writingRoleDeclarations = variant.roles
+  }
   return { paperDir: root, manifest, documents, inputs }
 }
 
@@ -111,7 +125,8 @@ for (const variant of variants) test(`${variant.name} retains old receipts witho
       assert.equal(inspected.sourceDigest, sourceDigest)
       assert.notEqual(variant.version, producerVersion)
       assert.notEqual(variant.digest(job.documents, job.inputs), sourceDigest)
-      assert.throws(() => runNck1MaterializationJob(job), /refusing to overwrite/)
+      // A new run asks for the task instead.
+      assert.throws(() => runNck1MaterializationJob(job), variant.roles ? /没写对 taskType/u : /refusing to overwrite/)
       paths.forEach((file, index) => assert.deepEqual(readFileSync(file), retained[index]))
       if (variant.carrier === 'ocr') {
         const otherVersion = variant.confirmation.schemaVersion.endsWith('-v3')
@@ -135,6 +150,7 @@ for (const variant of variants) test(`${variant.name} retains old receipts witho
     }
   } finally {
     rmSync(root, { recursive: true, force: true })
+    rmSync(roleWork(root), { recursive: true, force: true })
   }
 })
 
@@ -154,5 +170,17 @@ test('a fresh DOCX output window uses the new producer and repaired sample bound
     assert.equal(runNck1MaterializationJob(job).cached, true)
   } finally {
     rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test('a first run refuses a role without a task before it writes anything (BUB-667)', () => {
+  const root = mkdtempSync(path.join(tmpdir(), 'eqb-role-task-'))
+  try {
+    const job = sourceWindow(root, variants.find(variant => variant.roles))
+    assert.throws(() => runNck1MaterializationJob(job), /没写对 taskType/u)
+    assert.equal(existsSync(path.join(root, job.manifest.materializationPath)), false)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+    rmSync(roleWork(root), { recursive: true, force: true })
   }
 })

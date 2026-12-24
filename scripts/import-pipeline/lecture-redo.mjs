@@ -238,6 +238,16 @@ export function underlinedParts(candidate, groupId) {
   return parts.filter(({ text }) => text.trim())
 }
 
+// Where the writer finds those pictures as the paper shows them. Paths change with every work
+// directory, so they stay out of `pictures`, which decides whether a draft is still good.
+export function lecturePictureFiles(pictures = [], files, sealed) {
+  return pictures.map(({ mediaId, shownSha256 }) => {
+    const file = files.find(({ sha256: digest }) => digest === shownSha256)
+    if (!file) throw new Error(`封存包里找不到题图 ${mediaId}`)
+    return { mediaId, path: path.join(sealed, file.path) }
+  })
+}
+
 // `skipped` is the INDEX.md line; `withoutContract` is the same groups as data (BUB-625: the import
 // report and the done sheet must show them with the reason, never leave them out).
 export function buildLectureRequests(sealed, projection) {
@@ -298,6 +308,7 @@ async function prepare(work, paperId) {
       const file = `${key}.request.json`
       const draftPath = path.join(work, 'drafts', draftName(base, key))
       writeJson(path.join(staging, file), { ...request, baseRevisionId: base.id, draftPath,
+        pictureFiles: lecturePictureFiles(request.pictures, base.manifest.files, sealed),
         instructions: `按权威答案写完整 JSON。精确引用题面，保留来源 ID。${request.underlined ? 'underlined 是原卷画线的字，问画线部分的题按它讲。' : ''}只输出讲评对象。` })
       index.push(`| ${file} | ${output} | ${range(numbers)} | \`${draftPath}\` |`)
     }
