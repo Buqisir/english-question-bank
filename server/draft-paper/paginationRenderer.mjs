@@ -286,6 +286,63 @@ export async function renderPaginatedPaper(printHtml, {
     // Step 3: inject the polyfill. It reads window.PagedConfig synchronously
     // at script-eval time and (document is already 'load'-complete) starts
     // pagination immediately.
+    // BUB-686: Paged.js ignores break-after:avoid between a section heading and a
+    // group which itself starts on the page but whose first line does not fit.
+    // Layouts which ask for it move the whole heading run (part, section,
+    // instruction) with its group unless two printed lines follow it.
+    if (printHtml.includes('data-pdf-keep-headings="v1"')) await page.evaluate(() => {
+      const chrome = '.section-header,.reading-meta-instruction,.canonical-grammar-fill-opening'
+      const group = 'section[data-canonical-group-id]'
+      const headings = `${chrome},.canonical-reading-title,.canonical-reading-passage-letter,.canonical-reading-subtitle,.canonical-reading-column-heading,.canonical-listening-chrome,.canonical-listening-segment-cue,[data-canonical-writing-chrome-role],h1,h2,h3,h4`
+      const solids = 'img,svg,table,.writing-answer-box'
+      // Printed text lines inside root which end before the boundary point.
+      const linesBefore = (root, container, offset, skip) => {
+        const lines = []
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+        while (walker.nextNode()) {
+          const node = walker.currentNode
+          const range = document.createRange()
+          range.selectNodeContents(node)
+          if (range.comparePoint(container, offset) < 0) break
+          if (container === node) range.setEnd(node, offset)
+          if (!range.toString().trim() || node.parentElement.closest('style,script') || (skip && node.parentElement.closest(skip))) continue
+          for (const rect of range.getClientRects()) {
+            const middle = (rect.top + rect.bottom) / 2
+            if (rect.width && rect.height && !lines.some(line => Math.abs(line - middle) < rect.height / 2)) lines.push(middle)
+          }
+        }
+        return lines.length
+      }
+      const solidBefore = (root, container, offset) => [...root.querySelectorAll(solids)].some((node) => {
+        const range = document.createRange()
+        range.selectNode(node)
+        return range.comparePoint(container, offset) > 0 && node.getBoundingClientRect().height > 0
+      })
+      window.__pagedBefore = () => window.Paged.registerHandlers(class extends window.Paged.Handler {
+        onOverflow(overflow, rendered) {
+          if (!overflow) return undefined
+          const { startContainer, startOffset } = overflow
+          const start = startContainer.nodeType === Node.ELEMENT_NODE
+            ? startContainer.childNodes[startOffset] || startContainer : startContainer
+          let anchor = (start.nodeType === Node.ELEMENT_NODE ? start : start.parentElement)?.closest(`${group},${chrome}`)
+          if (!anchor || !rendered.contains(anchor)) return undefined
+          while (anchor.parentElement?.closest(chrome)) anchor = anchor.parentElement.closest(chrome)
+          if (anchor.matches(group) && (anchor.hasAttribute('data-split-from')
+            || solidBefore(anchor, startContainer, startOffset)
+            || linesBefore(anchor, startContainer, startOffset, headings) >= 2)) return undefined
+          while (anchor.previousElementSibling?.matches(chrome)) anchor = anchor.previousElementSibling
+          if (anchor === start) return undefined
+          const range = document.createRange()
+          range.setStartBefore(anchor)
+          range.setEndAfter(rendered.lastChild)
+          // A run which already opens its page has nowhere better to go.
+          if (!linesBefore(rendered, range.startContainer, range.startOffset)
+            && !solidBefore(rendered, range.startContainer, range.startOffset)) return undefined
+          return range
+        }
+      })
+      window.PagedConfig.before = () => window.__pagedBefore()
+    })
     phaseDone('prepareMs')
     await page.addScriptTag({ content: polyfillSource })
 

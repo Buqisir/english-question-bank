@@ -3,7 +3,7 @@
 // (the import step used to hand the Agent only 28 dpi thumbnails). Ideas from lua-typo and
 // widows-and-orphans (LaTeX): flag post-layout flaws, never move content automatically.
 
-export const PDF_LAYOUT_RULES_VERSION = 'pdf-layout-rules-v2'
+export const PDF_LAYOUT_RULES_VERSION = 'pdf-layout-rules-v3'
 
 const decode = (text) => text.replace(/&lt;/gu, '<').replace(/&gt;/gu, '>').replace(/&quot;/gu, '"')
   .replace(/&#39;/gu, "'").replace(/&amp;/gu, '&')
@@ -77,7 +77,7 @@ export function checkPdfLayout(pages, { product = '' } = {}) {
   }
   findings.push(...questionOptionSplits(pages), ...optionBlockSplits(pages), ...singleColumnShortOptions(pages),
     ...splitTableDates(pages), ...dashAtRowStart(pages), ...blankAloneAtPageTop(pages), ...crowdedOptionItems(pages),
-    ...optionTracksDiffer(pages))
+    ...optionTracksDiffer(pages), ...headingsAtPageFoot(pages))
   if (product === 'economy8') findings.push(...emptyPageBottoms(pages))
   return findings
 }
@@ -243,6 +243,34 @@ function optionTracksDiffer(pages) {
     if (distinct.length > 1) findings.push({ ruleId: 'P11.option-tracks-differ', level: 'candidate', page: sheet.page,
       text: distinct.map((track) => track.map((x) => x.toFixed(1)).join('/')).join(' vs '),
       message: '同一页三列选项用了不同的列起点' })
+  }
+  return findings
+}
+
+// P12 (BUB-686): a page whose last printed rows are a part/section heading, its instruction or a
+// passage letter, with the passage itself on the next page. A page-limited edition may have to
+// keep one, so this is a candidate.
+const SECTION_HEADING = /^第[一二三四五六七八九十]+(?:部分|节)/u
+const INSTRUCTION = /^(?:阅读|听下面|听第|根据|从.{0,12}选项)/u
+const mostlyChinese = (text) => (text.match(/[\u3400-\u9fff]/gu) ?? []).length > (text.match(/[A-Za-z]/gu) ?? []).length
+function headingsAtPageFoot(pages) {
+  const findings = []
+  for (const [index, sheet] of pages.entries()) {
+    if (!pages[index + 1] || !bodyRows(pages[index + 1]).length) continue
+    const rows = bodyRows(sheet).map((row) => row.text.trim()).filter((text) => text && !/第\s*\d+\s*页/u.test(text))
+    let start = rows.length
+    // Walk up: a passage letter, then instruction rows (which may wrap), then the headings.
+    if (/^[A-D]$/u.test(rows[start - 1] ?? '')) start -= 1
+    let top = start
+    while (top > 0 && start - top < 4 && mostlyChinese(rows[top - 1]) && !SECTION_HEADING.test(rows[top - 1])) top -= 1
+    const instruction = top < start && INSTRUCTION.test(rows[top])
+    const under = instruction || top === start ? top : start
+    let first = under
+    while (first > 0 && SECTION_HEADING.test(rows[first - 1])) first -= 1
+    if (first < under) start = first
+    if (start === rows.length) continue
+    findings.push({ ruleId: 'P12.heading-at-page-foot', level: 'candidate', page: sheet.page, text: rows[start],
+      message: `标题单独留在第 ${sheet.page} 页底，正文在下一页` })
   }
   return findings
 }

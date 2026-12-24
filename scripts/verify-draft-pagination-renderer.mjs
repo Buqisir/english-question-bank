@@ -26,7 +26,7 @@
 import { buildPrintHtml } from '../server/print-renderer.mjs'
 import { renderPaginatedPaper } from '../server/draft-paper/paginationRenderer.mjs'
 import { closeChromiumPool } from '../server/draft-paper/chromiumPool.mjs'
-import { applyPlannedGroupBreaks } from '../server/draft-paper/fixedPagePdfPlanner.mjs'
+import { applyPlannedGroupBreaks, inspectGroups } from '../server/draft-paper/fixedPagePdfPlanner.mjs'
 
 let passed = 0
 let failed = 0
@@ -242,6 +242,32 @@ async function main() {
   // The pack planner also measures with generatePdf:false through the same wrapper (2026-12-19 regression).
   const measured = await renderPaginatedPaper(html, { serializeHtml: false, generatePdf: false })
   assert('serializeHtml:false with generatePdf:false measures without a PDF', measured.pageCount === runs[0].pageCount && measured.pdfBytes === undefined)
+
+  // BUB-686: part heading + section heading + instruction + first lines, pushed line by line
+  // over a page end. The draft marker keeps the run with two lines of its group.
+  const sheet = (fillerLines, { keep, teacherBreak = false, tall = false }) => `<html><head><style>@page{size:A4;margin:20mm}
+body{margin:0;font-size:12pt;line-height:20pt}p,h2,section,div{margin:0;font-size:12pt}.page-break{break-before:page}
+.section-header,.reading-meta-instruction{break-after:avoid}</style>${keep ? '<style data-pdf-keep-headings="v1"></style>' : ''}</head><body>
+<section data-canonical-group-id="first" data-canonical-group-type="reading">${Array.from({ length: fillerLines }, (_, i) => `<p>Filler ${i}</p>`).join('')}</section>
+<h2 class="section-header">第三部分</h2>${teacherBreak ? '<div class="page-break"></div>' : ''}<h2 class="section-header">第一节</h2><p class="reading-meta-instruction">阅读下面短文</p>
+<section data-canonical-group-id="second" data-canonical-group-type="cloze"><p>${'word '.repeat(tall ? 2000 : 200)}</p></section></body></html>`
+  const strandedAt = result => result.inspection.find(group => group.id === 'second').strandedHeadingPage
+  let strandedWithout = 0
+  for (let filler = 30; filler <= 37; filler += 1) {
+    const plain = await renderPaginatedPaper(sheet(filler, { keep: false }), { inspect: inspectGroups, generatePdf: false })
+    const kept = await renderPaginatedPaper(sheet(filler, { keep: true }), { inspect: inspectGroups, generatePdf: false })
+    if (strandedAt(plain)) strandedWithout += 1
+    assert(`${filler} lines before the heading: it keeps two lines of its group`, !strandedAt(kept) && kept.pageCount === 2,
+      `stranded on ${strandedAt(kept)}, ${kept.pageCount} pages`)
+    if (!strandedAt(plain)) assert(`${filler} lines before the heading: nothing stranded, nothing moved`,
+      JSON.stringify(plain.inspection.map(group => group.pages)) === JSON.stringify(kept.inspection.map(group => group.pages)))
+  }
+  assert('the same paper strands its heading without the marker', strandedWithout >= 3, `${strandedWithout}`)
+  const forced = await renderPaginatedPaper(sheet(10, { keep: true, teacherBreak: true }), { inspect: inspectGroups })
+  const chrome = [...forced.paginatedHtml.matchAll(/第三部分|第一节|class="[^"]*\bpagedjs_page\b[^"]*"/g)].map(match => match[0].startsWith('class') ? '|' : match[0])
+  assert('a teacher page break stays where it was put', chrome.join('').includes('第三部分|第一节'), chrome.join(''))
+  const long = await renderPaginatedPaper(sheet(0, { keep: true, tall: true }), { inspect: inspectGroups, generatePdf: false })
+  assert('a passage longer than a page still paginates', long.pageCount >= 3, `${long.pageCount} pages`)
 
   await closeChromiumPool()
 

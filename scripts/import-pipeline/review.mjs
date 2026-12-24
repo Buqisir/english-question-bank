@@ -967,6 +967,7 @@ async function paginationQa(paperId) {
         crossFaceGroupIds: rendered.crossingGroupIds,
         splitGroupIds: rendered.splitGroupIds,
         splitOptionBankCount: rendered.splitOptionBankCount,
+        ...(rendered.strandedHeadingGroupIds?.length ? { strandedHeadingGroupIds: rendered.strandedHeadingGroupIds } : {}),
       },
       artifacts: { pdf: path.basename(pdfPath), screenshots },
       pdf: path.basename(pdfPath),

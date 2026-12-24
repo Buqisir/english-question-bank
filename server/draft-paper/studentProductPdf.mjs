@@ -1,6 +1,6 @@
 import { validateProductPageLimits } from '../paper-import/pdfPageLimits.mjs'
 import { applicationDrawingAreaPolicy } from '../../shared/paper-canonical/applicationDrawingArea.mjs'
-import { applyPlannedGroupBreaks, hasPlannedGroupBreakAnchor, inspectGroups, searchFixedPagePdf } from './fixedPagePdfPlanner.mjs'
+import { applyPlannedGroupBreaks, hasPlannedGroupBreakAnchor, inspectGroups, searchFixedPagePdf, strandedHeadingGroupIds } from './fixedPagePdfPlanner.mjs'
 import { finishPaginationTiming, timedCandidateRender } from './paginationTiming.mjs'
 
 // Separate edition IDs preserve the meaning and digests of saved v1–v3 plans.
@@ -349,6 +349,84 @@ const mergeAttempts = (first, second) => {
     ...(candidates.length ? { timing: finishPaginationTiming({ candidates }) } : {}) }
 }
 
+// BUB-686: a section heading left at the foot of a page moves on with its group
+// through an ordinary planned break, so the saved plan replays it exactly and a
+// layout without a stranded heading is returned as it was. The page limit wins:
+// answer boxes, then the cover gap, give way first; if that is not enough the
+// original layout stands and names the headings it leaves behind.
+export async function keepHeadingsWithText(html, planned, { edition, render, economyPageLimit = 8, largeCompletePageLimit = 12, largeNoListeningPageLimit = 10 }) {
+  const stranded = strandedHeadingGroupIds(planned.inspection)
+  if (!stranded.length) return planned
+  const policy = studentProductPolicy(edition, edition === 'largeComplete' ? 2 : 0, { economyPageLimit, largeCompletePageLimit, largeNoListeningPageLimit })
+  const accept = result => (policy.atMost ? result.pageCount <= policy.targetPages : result.pageCount === policy.targetPages)
+    && acceptableWriting(result, html) && !strandedHeadingGroupIds(result.inspection).length
+  const timed = timedCandidateRender(render, { edition, accepts: accept })
+  const maxRenders = 40
+  let searchedCandidates = 0
+  const canMeasure = () => searchedCandidates < maxRenders
+  const measure = (layout, breaks) => {
+    searchedCandidates += 1
+    return timed.measure(applyPlannedGroupBreaks(applyStudentProductLayout(html, layout, edition), breaks), { inspect: inspectGroups }, layout)
+  }
+  const order = planned.inspection.map(({ id }) => id)
+  const joined = (...lists) => [...new Set(lists.flat())].sort((a, b) => order.indexOf(a) - order.indexOf(b))
+  // Moving one heading can strand a later one, which then moves as well.
+  const attempt = async (layout) => {
+    let breaks = joined(planned.plannedBreakGroupIds, stranded)
+    while (canMeasure()) {
+      const result = await measure(layout, breaks)
+      if (accept(result)) return { fit: { ...result, plannedBreakGroupIds: breaks }, layout }
+      const next = joined(breaks, strandedHeadingGroupIds(result.inspection))
+      if (result.pageCount > policy.targetPages || next.length === breaks.length) return null
+      breaks = next
+    }
+    return null
+  }
+  const boxes = planned.layout.answerBoxHeightsMm
+  const floors = { application: html.includes('data-canonical-drawing-area-id=') ? applicationDrawingAreaPolicy.minimumApplicationHeightMm : 24,
+    continuation: planned.layout.fontSizePt === 12 ? 27 : 24 }
+  // Both boxes give up the same share of their spare height, as little as fits.
+  const squeeze = async (base) => {
+    const steps = 8
+    let [low, high, best] = [1, steps, null]
+    while (low <= high && canMeasure()) {
+      const share = Math.floor((low + high) / 2)
+      const answerBoxHeightsMm = Object.fromEntries(Object.entries(boxes).map(([family, height]) =>
+        [family, height - Math.floor(Math.max(0, height - floors[family]) * share / steps)]))
+      let kept
+      try { kept = await attempt({ ...base, answerBoxHeightsMm }) } catch (error) {
+        if (error.code !== 'PAPER_LAYOUT_OVERFLOW') throw error
+        // The box's own printed content needs this height: remember its floor.
+        const family = error.answerBoxFamily
+        if (!family || answerBoxHeightsMm[family] >= boxes[family]) return best
+        floors[family] = answerBoxHeightsMm[family] + 1
+        continue
+      }
+      if (kept) { best = kept; high = share - 1 } else low = share + 1
+    }
+    return best
+  }
+  const whole = async (layout) => {
+    try { return await attempt(layout) } catch (error) {
+      if (error.code !== 'PAPER_LAYOUT_OVERFLOW') throw error
+      return null
+    }
+  }
+  const lifted = planned.layout.figureLayout === 'natural' && planned.layout.profile !== coverLiftProfile
+    ? { ...planned.layout, profile: coverLiftProfile } : null
+  const kept = await whole(planned.layout) || (lifted && await whole(lifted))
+    || await squeeze(planned.layout) || (lifted && await squeeze(lifted))
+  if (kept) {
+    const breaks = kept.fit.plannedBreakGroupIds
+    const { fit, layout } = await restoreAnswerSpace(kept.fit, kept.layout, { measure, accept, canMeasure })
+    const { searchedCandidates: _count, ...summarized } = await searchFixedPagePdf(applyStudentProductLayout(html, layout, edition), {
+      ...policy, natural: fit, renderLimit: 1, render, balanceWhitespace: policy.atMost, requiredBreakGroupIds: breaks })
+    return { ...planned, ...summarized, plannedBreakGroupIds: breaks, layout: structuredClone(layout),
+      ...mergeAttempts(planned, { searchedCandidates, timing: timed.timing }) }
+  }
+  return { ...planned, strandedHeadingGroupIds: stranded, ...mergeAttempts(planned, { searchedCandidates, timing: timed.timing }) }
+}
+
 // Applied only once the ordinary pass finds no fitting layout, so every
 // layout that already fits keeps its CSS byte for byte (BUB-635). A plan
 // chosen with the fix can overflow without it, so its replay also retries on
@@ -370,5 +448,13 @@ const retryWithHeadingFigureFix = (run, codes) => async (html, options) => {
   }
 }
 
-export const planStudentProductPdf = retryWithHeadingFigureFix(planStudentProduct, ['PAPER_FIXED_PAGE_IMPOSSIBLE'])
-export const renderExplicitStudentProductPdf = retryWithHeadingFigureFix(renderExplicitStudentProduct, noFit)
+export const planStudentProductPdf = retryWithHeadingFigureFix(async (html, options) =>
+  keepHeadingsWithText(html, await planStudentProduct(html, options), options), ['PAPER_FIXED_PAGE_IMPOSSIBLE'])
+// A saved plan replays exactly and only reports a stranded heading. A repair,
+// which re-renders the paper anyway, asks for the plan that keeps it.
+export const renderExplicitStudentProductPdf = retryWithHeadingFigureFix(async (html, { keepHeadings = false, ...options }) => {
+  const replay = await renderExplicitStudentProduct(html, options)
+  const stranded = strandedHeadingGroupIds(replay.inspection)
+  if (!stranded.length) return replay
+  return keepHeadings ? keepHeadingsWithText(html, replay, options) : { ...replay, strandedHeadingGroupIds: stranded }
+}, noFit)

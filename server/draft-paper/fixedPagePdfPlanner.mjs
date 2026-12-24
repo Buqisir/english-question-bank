@@ -192,9 +192,52 @@ export function inspectGroups(page) {
         pageTailLines: (tails.get(pageElement) || 0) / lineHeight })
       groups.set(id, entry)
     }
+    // A group's heading run (part/section heading, instruction, passage letter,
+    // title) must share its page with at least two printed lines of the group.
+    // Only a stranded opening is recorded, so ordinary inspections are unchanged.
+    const headings = '.section-header,.reading-meta-instruction,.canonical-reading-title,.canonical-reading-passage-letter,.canonical-reading-subtitle,.canonical-reading-column-heading,.canonical-listening-chrome,.canonical-listening-segment-cue,[data-canonical-writing-chrome-role],h1,h2,h3,h4'
+    const chrome = '.section-header,.reading-meta-instruction,.canonical-grammar-fill-opening'
+    const pageElements = [...document.querySelectorAll('.pagedjs_page')]
+    const openings = new Map()
+    let waiting = []
+    for (const element of document.querySelectorAll(`.pagedjs_page :is(${chrome},section[data-canonical-group-id])`)) {
+      const page = pageElements.indexOf(element.closest('.pagedjs_page')) + 1
+      if (!element.matches('section')) { waiting.push(page); continue }
+      const id = element.getAttribute('data-canonical-group-id')
+      if (!openings.has(id)) openings.set(id, { headingPage: waiting[0] ?? null, bodyLines: new Map() })
+      waiting = []
+      const opening = openings.get(id)
+      const lines = []
+      const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT)
+      while (walker.nextNode()) {
+        const node = walker.currentNode
+        if (!node.textContent.trim() || node.parentElement.closest('style,script')) continue
+        const range = document.createRange()
+        range.selectNodeContents(node)
+        const rects = [...range.getClientRects()].filter(rect => rect.width && rect.height)
+        if (!rects.length) continue
+        if (node.parentElement.closest(headings)) { opening.headingPage ??= page; continue }
+        for (const rect of rects) {
+          const middle = (rect.top + rect.bottom) / 2
+          if (!lines.some(line => Math.abs(line - middle) < rect.height / 2)) lines.push(middle)
+        }
+      }
+      // A figure, a table or an answer box is content enough under a heading.
+      const solid = [...element.querySelectorAll('img,svg,table,.writing-answer-box')].some(node => node.getBoundingClientRect().height > 0)
+      opening.bodyLines.set(page, solid ? Infinity : lines.length)
+    }
+    for (const [id, { headingPage, bodyLines }] of openings) {
+      if (headingPage === null || !groups.has(id)) continue
+      const continues = [...bodyLines].some(([page, lines]) => page > headingPage && lines > 0)
+      if (continues && (bodyLines.get(headingPage) ?? 0) < 2) groups.get(id).strandedHeadingPage = headingPage
+    }
     return [...groups.values()]
   })
 }
+
+// The first group opens the paper under its cover; a break there cannot help it.
+export const strandedHeadingGroupIds = inspection => inspection.slice(1)
+  .filter(group => group.strandedHeadingPage).map(({ id }) => id)
 
 function faceBoundaryFailures(groups) {
   return groups.filter(({ type, pages, fragments = [] }) => type !== 'listening' && pages.some((page, index) => {

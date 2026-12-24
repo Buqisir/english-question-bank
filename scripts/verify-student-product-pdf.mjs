@@ -50,6 +50,46 @@ const geometry = source => ({
   assert.equal(renders, 2, 'no absent writing height or media-wrap trials, even when CSS names them')
 }
 
+// BUB-686: a section heading alone at a page foot moves on with its group through a
+// planned break. Pages come first, then the boxes; a saved plan replays as it was.
+{
+  const readingHtml = html.replace('<body>', '<body><section data-canonical-group-id="reading-a"></section><section data-canonical-group-id="cloze"></section>')
+  const hasBreak = (source, id) => source.includes(`data-canonical-group-id="${id}" data-pdf-planned-break`)
+  const seen = []
+  // Moving the cloze costs a page unless the application box gives up some height.
+  const paper = fitsAt => async source => {
+    seen.push(source)
+    const moved = hasBreak(source, 'cloze')
+    return { pageCount: moved && geometry(source).application > fitsAt ? 9 : 8, inspection: [
+      { id: 'reading-a', type: 'reading', pages: [1, 2] },
+      { id: 'cloze', type: 'cloze', pages: [moved ? 5 : 4], ...(moved ? {} : { strandedHeadingPage: 3 }) }, ...inspection] }
+  }
+  const options = { edition: 'economy8' }
+  const clean = await planStudentProductPdf(readingHtml, { ...options, render: async () => ({ pageCount: 8,
+    inspection: [{ id: 'reading-a', type: 'reading', pages: [1] }, { id: 'cloze', type: 'cloze', pages: [3] }, ...inspection] }) })
+  assert.deepEqual(clean.plannedBreakGroupIds, [], 'nothing stranded: no extra break')
+  assert.equal('strandedHeadingGroupIds' in clean, false)
+  for (const [fitsAt, height] of [[65, 65], [50, 50]]) {
+    const kept = await planStudentProductPdf(readingHtml, { ...options, render: paper(fitsAt) })
+    assert.ok(kept.plannedBreakGroupIds.includes('cloze'))
+    assert.equal(kept.pageCount, 8)
+    assert.equal(kept.layout.answerBoxHeightsMm.application, height, 'boxes give up only what the page limit needs')
+    const replay = await renderExplicitStudentProductPdf(readingHtml, { ...options, layout: kept.layout,
+      plannedBreakGroupIds: kept.plannedBreakGroupIds, render: paper(fitsAt) })
+    assert.equal(replay.strandedHeadingGroupIds, undefined)
+  }
+  const layout = { ...clean.layout }
+  const before = seen.length
+  const replay = await renderExplicitStudentProductPdf(readingHtml, { ...options, layout, plannedBreakGroupIds: [], render: paper(65) })
+  assert.deepEqual([replay.plannedBreakGroupIds, replay.strandedHeadingGroupIds, seen.length - before], [[], ['cloze'], 1],
+    'a saved plan replays once, unchanged, and only names the heading')
+  const revised = await renderExplicitStudentProductPdf(readingHtml, { ...options, layout, plannedBreakGroupIds: [], keepHeadings: true, render: paper(65) })
+  assert.deepEqual([revised.plannedBreakGroupIds, revised.strandedHeadingGroupIds], [['cloze'], undefined], 'a repair revises the plan')
+  const stuck = await renderExplicitStudentProductPdf(readingHtml, { ...options, layout, plannedBreakGroupIds: [], keepHeadings: true, render: paper(0) })
+  assert.deepEqual([stuck.plannedBreakGroupIds, stuck.pageCount, stuck.layout, stuck.strandedHeadingGroupIds], [[], 8, layout, ['cloze']],
+    'over the page limit the original layout stands and names its heading')
+}
+
 // Atomic split recovery is a single legal group-break retry per profile.
 // Keep it through semantic search, writing-space restoration and plan replay.
 {

@@ -1321,9 +1321,10 @@ function freezeWithReplan(bundle) {
   const replanned = []
   for (;;) {
     const run = spawnSync(process.execPath, [path.join(import.meta.dirname, 'freeze-products.mjs'), '--paper-dir', bundle, '--parallel'],
-      { stdio: ['ignore', 'inherit', 'pipe'], encoding: 'utf8' })
+      { stdio: ['ignore', 'pipe', 'pipe'], encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
+    if (run.stdout) process.stdout.write(run.stdout)
     if (run.stderr) process.stderr.write(run.stderr)
-    if (run.status === 0) return replanned
+    if (run.status === 0) return { replanned, strandedHeadings: lastJson(run.stdout).strandedHeadingEditions ?? [] }
     const edition = unplannableEdition(run.stderr ?? '')
     const planFile = path.join(bundle, PAPER_PAGINATION_PLAN_FILE_NAME)
     const plan = edition && existsSync(planFile) ? JSON.parse(readFileSync(planFile, 'utf8')) : null
@@ -1335,6 +1336,24 @@ function freezeWithReplan(bundle) {
   }
 }
 
+const lastJson = stdout => JSON.parse(stdout.trim().split('\n').pop())
+
+// BUB-686: a repair prints the paper again anyway, so an old saved plan which leaves a section
+// heading alone at the foot of a page is revised here. What cannot move within the page limit
+// keeps its layout and is named in the receipt.
+function moveStrandedHeadings(bundle, editions) {
+  const run = spawnSync(process.execPath, [path.join(import.meta.dirname, 'freeze-products.mjs'), '--keep-headings',
+    '--paper-dir', bundle, '--editions', editions.join(',')], { stdio: ['ignore', 'pipe', 'inherit'], encoding: 'utf8' })
+  if (run.status !== 0) fail(`页底标题重排失败（退出 ${run.status}）`)
+  const report = lastJson(run.stdout)
+  if (report.revised.length) {
+    rmSync(path.join(bundle, 'products'), { recursive: true, force: true })
+    const again = freezeWithReplan(bundle)
+    if (again.replanned.length) fail(`页底标题重排后 PDF 排不下：${again.replanned.join('、')}`)
+  }
+  return report
+}
+
 function freezeAndCheck({ bundle, sealed, base, applied }) {
   const listPdfs = () => Object.fromEntries(readdirSync(path.join(bundle, 'products')).filter(name => name.endsWith('.pdf'))
     .map(name => [name, pdfPages(path.join(bundle, 'products', name))]))
@@ -1343,15 +1362,18 @@ function freezeAndCheck({ bundle, sealed, base, applied }) {
   const metadataOnly = applied.labels.length > 0 && !applied.lectureFiles.length && !applied.changes.length && !applied.joins.length
     && !applied.answerItems.length && !applied.givensAdded && !applied.listeningChanged && !applied.restored.length
   if (!metadataOnly) rmSync(path.join(bundle, 'products'), { recursive: true })
-  const replanned = metadataOnly ? [] : freezeWithReplan(bundle)
+  const { replanned, strandedHeadings } = metadataOnly ? { replanned: [], strandedHeadings: [] } : freezeWithReplan(bundle)
+  // Page counts are compared before headings move: that step may add a page within the limit.
+  const reflowed = listPdfs()
+  const headings = strandedHeadings.length ? moveStrandedHeadings(bundle, strandedHeadings) : null
   const after = listPdfs()
   // The receipt says so when the freeze dropped an old listening-only lecture PDF.
   const analysisRetired = analysisPdfRetired(before, after, buildLocalReviewProjection(bundle))
   const expected = Object.keys(before).filter(name => !(analysisRetired && name === 'analysis.pdf'))
   if (JSON.stringify(Object.keys(after).sort()) !== JSON.stringify(expected.sort())) fail('重冻后的 PDF 款式与原版不同')
-  const moved = expected.filter(name => before[name] !== after[name])
+  const moved = expected.filter(name => before[name] !== reflowed[name])
   // A joined paragraph, a restored line, a table that was a picture or an added given line may reflow; a run that also edits text must keep every page.
-  if (moved.length && ((!applied.joins.length && !applied.givensAdded && !applied.restored.length) || applied.changes.length)) fail(`重冻后页数变了：${moved.map(name => `${name} ${before[name]}→${after[name]}`).join('，')}`)
+  if (moved.length && ((!applied.joins.length && !applied.givensAdded && !applied.restored.length) || applied.changes.length)) fail(`重冻后页数变了：${moved.map(name => `${name} ${before[name]}→${reflowed[name]}`).join('，')}`)
   const { manifest } = prepareReviewPush(bundle, { expectedBaseRevisionId: base.id })
   if (manifest.visibleStructureDigest !== base.manifest.visibleStructureDigest) fail('题目结构发生变化')
   if (!applied.changes.length && !applied.joins.length && !applied.givensAdded && !applied.restored.length) {
@@ -1375,7 +1397,7 @@ function freezeAndCheck({ bundle, sealed, base, applied }) {
     || (applied.givensAdded && file === WRITING_GIVENS_REVIEW_FILE)
     || (applied.listeningChanged && file === LISTENING_REVIEW_FILE) || applied.evidenceFiles.includes(file)
     || (applied.policyUpgraded && file === 'config.json')
-    || (replanned.length && file === PAPER_PAGINATION_PLAN_FILE_NAME)
+    || ((replanned.length || headings?.revised.length) && file === PAPER_PAGINATION_PLAN_FILE_NAME)
   const unexpected = [...changed.filter(file => !declared(file)), ...removed]
   if (unexpected.length) fail(`返修改到了不该改的文件：${unexpected.join('，')}`)
 
@@ -1395,7 +1417,7 @@ function freezeAndCheck({ bundle, sealed, base, applied }) {
   const answers = projection.paperAsset.answerKey?.answers ?? {}
   const missed = applied.answerItems.filter(item => answers[item.questionId]?.answer !== item.correctedAnswer)
   if (missed.length) fail(`本地投影的生效答案没变：${missed.map(item => item.questionId).join('，')}`)
-  return { manifest, changed, pdfPages: { before, after }, replanned, analysisRetired }
+  return { manifest, changed, pdfPages: { before, after }, replanned, headings, analysisRetired }
 }
 
 const joinedBreaksOf = joins => (joins ?? []).reduce((sum, join) => sum + (join.breaks ?? join.blockIds.length - 1), 0)
@@ -1466,7 +1488,7 @@ export async function repairFromWalk({ paperId, findingsFile, round, work, dryRu
         bundleDigest: checked.manifest.bundleDigest, merged: checked.changed, resolvesIssueIds: [] }))
       writeFileSync(path.join(staging, 'repair-receipt.json'), jsonText({ schemaVersion: 'repair-from-walk-receipt-v1',
         ...result, baseRevisionId: base.id, bundleDigest: checked.manifest.bundleDigest, changedFiles: checked.changed,
-        pdfPages: checked.pdfPages, replannedEditions: checked.replanned, analysisPdfRetired: checked.analysisRetired, textEdits: applied.changes.map(change => ({ jsonPointer: change.jsonPointer,
+        pdfPages: checked.pdfPages, replannedEditions: checked.replanned, ...(checked.headings ? { movedHeadings: checked.headings } : {}), analysisPdfRetired: checked.analysisRetired, textEdits: applied.changes.map(change => ({ jsonPointer: change.jsonPointer,
           edits: change.edits.map(({ ruleId, start, before, after, category }) => ({ ruleId, start, before, after, category })) })),
         joins: applied.joins, restoredLines: applied.restored, ...(applied.restoredListening ? { restoredListening: applied.restoredListening } : {}), promptGivens: applied.givensAdded, answers: applied.answerItems, labels: applied.labels, lectureFiles: applied.lectureFiles, ...(applied.absenceReview ? { absenceReview: applied.absenceReview } : {}), identity: applied.identity }))
       renameSync(staging, ready)

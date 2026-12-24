@@ -15,7 +15,7 @@ export const DRAFT_STUDENT_LAYOUT = Object.freeze({
 // teacher's 「前置分页」 (.page-break) must stay a real page break.
 function draftKeepTogetherStyle(html) {
   const bankBreak = html.includes('data-pdf-option-bank-fallback') ? 'auto' : 'avoid'
-  return `<style data-pdf-draft-student="v1">
+  return `<style data-pdf-draft-student="v1" data-pdf-keep-headings="v1">
 .canonical-listening-chrome{break-inside:avoid;page-break-inside:avoid}
 .canonical-option-bank-item{break-inside:avoid;page-break-inside:avoid}
 .canonical-listening-chrome,.canonical-listening-segment-cue,.reading-meta-instruction{break-after:avoid}

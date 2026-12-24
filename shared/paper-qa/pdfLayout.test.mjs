@@ -77,3 +77,21 @@ test('2023 four provinces: a blank alone at a page top, crowded items and two co
   const four = parseBboxLayout(page(row(349, [74, 220, 366.1]), row(388, [74, 178, 282]) + line('D. Item.', 386, 388, 440, 400)))
   assert.deepEqual(checkPdfLayout(four).filter((f) => f.ruleId.startsWith('P11')), [])
 })
+
+test('BUB-686: a section heading left alone at a page foot is reported; with its text it is not', () => {
+  const rows = (...texts) => page(...texts.map((text, k) => line(text, 60, 700 + 16 * k, 60 + 6 * text.length, 712 + 16 * k)))
+  const next = page(line('Last winter the village school closed its doors.', 60, 70, 400, 82))
+  const found = (...texts) => checkPdfLayout(parseBboxLayout(rows(...texts) + next)).filter((f) => f.ruleId.startsWith('P12')).map((f) => [f.page, f.text, f.level])
+  const part = '第二部分 阅读（共两节，满分 50 分）'
+  const section = '第一节（共 15 小题；每小题 2.5 分，满分 37.5 分）'
+  const instruction = '阅读下列短文，从每题所给的A、B、C、D四个选项中选出最佳选项。'
+  assert.deepEqual(found('He said nothing more.', part, section), [[1, part, 'candidate']])
+  assert.deepEqual(found('He said nothing more.', part, section, instruction), [[1, part, 'candidate']])
+  assert.deepEqual(found('He said nothing more.', part, section, instruction, 'A'), [[1, part, 'candidate']])
+  assert.deepEqual(found('D. To thank a friend.', 'B'), [[1, 'B', 'candidate']])
+  assert.deepEqual(found(part, section, instruction, 'A', 'The village lies in a deep valley.', 'Few people visit it.'), [])
+  // A writing task is Chinese too: its prompt under the heading is the text itself.
+  assert.deepEqual(found('第四部分 写作（共两节，满分 40 分）', '第一节（满分 15 分）', '假定你是李华，你校英语报正在征稿，请你写一篇短文投稿。'), [])
+  // The last page has nothing after it.
+  assert.deepEqual(checkPdfLayout(parseBboxLayout(rows(part))), [])
+})

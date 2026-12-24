@@ -118,6 +118,8 @@ export async function renderReviewFixedEdition(projection, edition, buildPrintHt
   largeCompletePageLimit = productPageLimitsForPlan(projection.paginationPlan).largeCompletePageLimit,
   largeNoListeningPageLimit = productPageLimitsForPlan(projection.paginationPlan).largeNoListeningPageLimit,
   restoreAnswerBoxes = false,
+  // A repair revising a saved plan (BUB-686); a plain replay never moves a heading.
+  keepHeadings = false,
   // Optional (includeListening) => student print HTML built elsewhere, e.g. in
   // the Review projection worker; defaults to building it here.
   studentHtml = includeListening => reviewPrintHtml(projection, 'student', buildPrintHtml, { includeListening }),
@@ -134,7 +136,7 @@ export async function renderReviewFixedEdition(projection, edition, buildPrintHt
     projection.paginationSlotBindings,
   )
   const result = explicit
-    ? await (product ? renderExplicitStudentProductPdf : renderExplicitFixedPagePdf)(html, { ...explicit, economyPageLimit, largeCompletePageLimit, largeNoListeningPageLimit, restoreAnswerBoxes, render })
+    ? await (product ? renderExplicitStudentProductPdf : renderExplicitFixedPagePdf)(html, { ...explicit, economyPageLimit, largeCompletePageLimit, largeNoListeningPageLimit, restoreAnswerBoxes, ...(product && keepHeadings ? { keepHeadings } : {}), render })
     : await (product ? planStudentProductPdf : edition === 'long10' || edition === 'long12' ? planLongPaperPdf : planFixedPagePdf)(html, { ...policy, edition, economyPageLimit, largeCompletePageLimit, largeNoListeningPageLimit, render })
   return { ...result, edition, mode: explicit ? 'explicit' : 'bounded_auto' }
 }

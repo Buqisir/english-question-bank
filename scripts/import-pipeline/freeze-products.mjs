@@ -5,14 +5,14 @@ import { existsSync, mkdirSync, readdirSync, renameSync, rmdirSync, unlinkSync, 
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { randomUUID } from 'node:crypto'
-import { sha256 } from '../../shared/paper-canonical/stable.mjs'
+import { sha256, stableStringify } from '../../shared/paper-canonical/stable.mjs'
 import { readExamDate } from '../../shared/examDate.mjs'
 import { buildNck1ProductRefreshProjection, reviewBundleFilePaths } from '../../server/import-review/revisionProjection.mjs'
 import { buildLocalReviewProjection, hydratedEvidenceBase } from './review.mjs'
-import { renderReviewPdfProduct } from '../../server/import-review/reviewPagination.mjs'
+import { renderReviewFixedEdition, renderReviewPdfProduct } from '../../server/import-review/reviewPagination.mjs'
 import { PRODUCT_MANIFEST, productInputDigest, readFrozenProducts } from '../../server/paper-import/frozenProducts.mjs'
 import { ABSENT_BY_EXAM_DESIGN, ANALYSIS_PDF_EDITION, NO_LISTENING_PRODUCT_SCHEMA, productFiles, sourceProductEditions } from '../../server/paper-import/pdfProductSet.mjs'
-import { productPageLimitsForPlan } from '../../server/paper-import/paginationPlan.mjs'
+import { PAPER_PAGINATION_PLAN_FILE_NAME, productPageLimitsForPlan } from '../../server/paper-import/paginationPlan.mjs'
 import { LARGE_PAGE_LIMIT_AUTHORIZATION, EXTENDED_PAGE_LIMIT_AUTHORIZATION } from '../../server/paper-import/pdfPageLimits.mjs'
 import { renderCompanionAnalysisPdf } from '../../server/exports/companionAnalysisRenderer.mjs'
 import { buildPrintHtml } from '../../server/print-renderer.mjs'
@@ -41,7 +41,33 @@ async function renderProduct(projection, edition, output) {
     ? await renderCompanionAnalysisPdf(projection)
     : await renderReviewPdfProduct(projection, edition, buildPrintHtml)
   writeFileSync(output, result.pdfBytes, { flag: 'wx' })
+  // Not a manifest fact: freeze() reports it apart, so a repair knows which saved plan to revise.
+  if (result.strandedHeadingGroupIds?.length) strandedEditions.add(edition)
   return { sha256: sha256(result.pdfBytes), byteLength: result.pdfBytes.length, pageCount: result.pageCount }
+}
+const strandedEditions = new Set()
+
+// BUB-686: revise the saved plan of the named editions so that no section heading stays
+// alone at the foot of a page. Writes pagination-plan.json only; the caller freezes again.
+async function reviseHeadingPlans([dirFlag, dir, editionsFlag, editions]) {
+  if (dirFlag !== '--paper-dir' || editionsFlag !== '--editions' || !editions) throw new Error(usage)
+  const rootDir = path.resolve(dir)
+  const projection = buildLocalReviewProjection(rootDir, { requireAnalyses: true })
+  const plan = structuredClone(projection.paginationPlan)
+  const slots = new Map(projection.paginationSlotBindings.map(({ groupId, slotId }) => [groupId, slotId]))
+  const report = { revised: [], left: [] }
+  for (const edition of editions.split(',')) {
+    if (!plan?.editions?.[edition]) { report.left.push(edition); continue }
+    const result = await renderReviewFixedEdition(projection, edition, buildPrintHtml, undefined, { keepHeadings: true })
+    if (result.strandedHeadingGroupIds?.length) { report.left.push(edition); continue }
+    const before = plan.editions[edition].layout.answerBoxHeightsMm
+    plan.editions[edition] = { ...plan.editions[edition], layout: result.layout,
+      breakSlotIds: result.plannedBreakGroupIds.map(groupId => slots.get(groupId)) }
+    report.revised.push({ edition, pageCount: result.pageCount, breakSlotIds: plan.editions[edition].breakSlotIds,
+      answerBoxHeightsMm: { before, after: result.layout.answerBoxHeightsMm } })
+  }
+  if (report.revised.length) writeFileSync(path.join(rootDir, PAPER_PAGINATION_PLAN_FILE_NAME), `${stableStringify(plan)}\n`)
+  console.log(JSON.stringify(report))
 }
 
 // The resident Chromium pool renders serially within one process, so
@@ -53,7 +79,8 @@ async function renderOne([edition, dirFlag, dir, outputFlag, output, digestFlag,
   const listeningCount = projection.paginationSlotBindings.filter(entry => entry.familyContractId === 'listening').length
   if (!selectedEditions(projection, listeningCount).includes(edition)) throw new Error(usage)
   if (renderBinding(rootDir, projection) !== inputDigest) throw new Error('生成期间输入改变')
-  console.log(JSON.stringify(await renderProduct(projection, edition, output)))
+  const rendered = await renderProduct(projection, edition, output)
+  console.log(JSON.stringify({ ...rendered, ...(strandedEditions.has(edition) ? { strandedHeadings: true } : {}) }))
 }
 
 function renderInChild(rootDir, edition, output, inputDigest) {
@@ -67,7 +94,11 @@ function renderInChild(rootDir, edition, output, inputDigest) {
     child.on('error', reject)
     child.on('close', (code) => {
       if (code !== 0) reject(new Error(`${edition}: ${stderr.trim() || `exit ${code}`}`))
-      else resolve(JSON.parse(stdout.trim().split('\n').pop()))
+      else {
+        const { strandedHeadings, ...rendered } = JSON.parse(stdout.trim().split('\n').pop())
+        if (strandedHeadings) strandedEditions.add(edition)
+        resolve(rendered)
+      }
     })
   })
 }
@@ -154,12 +185,14 @@ async function freeze(args) {
   }
   if (!existsSync(previousDir)) rmdirSync(staging)
   console.log(JSON.stringify({ status: 'local_products_frozen', paperId: projection.paperId, files,
+    ...(strandedEditions.size ? { strandedHeadingEditions: selectedFiles.map(file => path.basename(file.path, '.pdf')).filter(edition => strandedEditions.has(edition)) } : {}),
     review: 'not_submitted', publication: null }))
 }
 
 try {
   const args = process.argv.slice(2)
   if (args[0] === '--render-one') await renderOne(args.slice(1))
+  else if (args[0] === '--keep-headings') await reviseHeadingPlans(args.slice(1))
   else await freeze(args)
 } catch (error) {
   console.error(error.message)
