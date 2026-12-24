@@ -4,7 +4,9 @@ import { fileURLToPath } from 'node:url'
 import Ajv from 'ajv/dist/2020.js'
 
 import { TOPIC_LABEL_TAXONOMY } from '../../shared/topics/topicTaxonomy.mjs'
+import { certainLabelIssues } from '../../shared/grammar-single-blank/label-rules.mjs'
 import { stableStringify } from '../../shared/paper-canonical/stable.mjs'
+import { answerAlternatives } from '../grammar-single-blank/cut.mjs'
 import { grammarFillAnswerAlternatives, isSupportedAppositiveGerundAnswer, isSupportedCleftThatAnswer, stampGrammarFillDerivedFields } from './analyzeGrammarFill.mjs'
 import { enumerateParagraphSummaryTargets } from './paragraphSummaries.mjs'
 import { groupGistIssues, groupKeywordIssues } from './groupKeywords.mjs'
@@ -294,10 +296,49 @@ export function finalizePublicSearchMetadata({ authored: input, materialization,
   return sidecar
 }
 
+/** Text before the blank in its own sentence, with the other blanks filled in. */
+function sentenceBeforeBlank(materialization, group, blankId, answers) {
+  const answerOf = (id) => answers.get(group.questions.find((question) => question.blankId === id)?.questionId)
+  for (const block of proseParagraphs(materialization, group)) {
+    let before = ''
+    for (const part of block.content || []) {
+      if (part.kind === 'text') before += part.text
+      else if (['blank', 'blank_ref'].includes(part.kind)) {
+        if (part.blankId === blankId) return before.split(/[.!?]["'”’)]*\s+/).at(-1)
+        before += ` ${answerAlternatives(answerOf(part.blankId))[0] ?? ''} `
+      }
+    }
+  }
+  return null
+}
+
+/**
+ * Labels that contradict the official answer itself (BUB-663): wrong tense, no modal verb, wrong article or connective.
+ * Authoring gate only. Sealed sidecars carry a few old conflicts, so finalize and validatePublicSearchMetadata must not run it.
+ */
+function grammarLabelConflicts({ materialization }, sidecar) {
+  const answers = answerByQuestion(materialization)
+  const issues = []
+  for (const [index, item] of sidecar.groups.entries()) {
+    if (item.family !== 'grammar-fill') continue
+    const group = materialization.groups.find(({ groupId }) => groupId === item.groupId)
+    for (const [qIndex, question] of item.metadata.questions.entries()) {
+      const before = sentenceBeforeBlank(materialization, group, question.blankId, answers)
+      if (before === null) continue
+      const { route, features } = question.similarityProfile
+      const found = certainLabelIssues({ facetKey: question.facetKey, route, features, hint: question.hint, before,
+        answers: answerAlternatives(answers.get(question.questionId)), voice: question.derived.voice })
+      if (found.length) push(issues, 'PUBLIC_METADATA_GRAMMAR_LABEL_CONFLICT', `$.groups[${index}].metadata.questions[${qIndex}]`, found.map(({ message }) => message).join('；'))
+    }
+  }
+  return issues
+}
+
 /** Read-only preflight uses finalize itself so authoring and publication cannot drift. */
 export function validateAuthoredPublicSearchMetadata(input) {
   try {
-    finalizePublicSearchMetadata(input)
+    const issues = grammarLabelConflicts(input, finalizePublicSearchMetadata(input))
+    if (issues.length) throw Object.assign(new Error(`${issues[0].code}: ${issues[0].message}`), { issues })
     return []
   } catch (error) {
     if (!error.message.startsWith('PUBLIC_METADATA_')) throw error
@@ -312,7 +353,7 @@ export function validateAuthoredPublicSearchMetadata(input) {
       const authoredIndex = group && input.authored.groups.indexOf(group)
       const path = group ? issue.path.replace(/^\$\.groups\[\d+\]/u, `$.groups[${authoredIndex}]`) : issue.path
       let allowedValues = issue.allowedValues
-      if (spec && issue.code === 'PUBLIC_METADATA_GRAMMAR_SIMILARITY_INVALID') {
+      if (spec && ['PUBLIC_METADATA_GRAMMAR_SIMILARITY_INVALID', 'PUBLIC_METADATA_GRAMMAR_LABEL_CONFLICT'].includes(issue.code)) {
         allowedValues = { facetKey: spec.facet_key, route: spec.routes, features: spec.features }
       } else if (issue.code === 'PUBLIC_METADATA_GRAMMAR_ROLE_INVALID') {
         allowedValues = { role: [null, ...grammarRoles], routesForFacet: spec?.routes || [] }

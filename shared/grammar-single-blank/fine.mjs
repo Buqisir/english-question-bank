@@ -37,7 +37,9 @@ export function finiteTense(answer, hint, route) {
   if (has(parts, 'do', 'does') && parts.length > 1) return 'present'
   if (parts.includes('did') && parts.length > 1) return 'past'
   if (parts.length !== 1 || last.endsWith('ing') && !base.endsWith('ing')) return null
-  if (last === base) return /^present-(?:stable|frequency)/.test(route ?? '') ? 'present' : /^past-(?:explicit|context|narrative)/.test(route ?? '') ? 'past' : null
+  // strengthen、realize、enrich 这类由名词、形容词变来的动词原形，和提示词不同也不是过去式。
+  const bare = last === base || /(?:i[sz]e|ify|en)$/.test(last) && !/(?:i[sz]e|ify|en)$/.test(base) || /^en/.test(last) && base && last.slice(2) === base
+  if (bare) return /^present-(?:stable|frequency)/.test(route ?? '') ? 'present' : /^past-(?:explicit|context|narrative)/.test(route ?? '') ? 'past' : null
   if (last === 'has') return 'present'
   return last.endsWith('s') && last !== 'was' && last.slice(0, 2) === base.slice(0, 2) && !/ss$/.test(last) ? 'present' : 'past'
 }
