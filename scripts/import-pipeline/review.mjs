@@ -52,6 +52,7 @@ import {
   reviewBundleFilePathsForProjection,
   resolveReviewFile,
   retainedCandidateBinding,
+  PUBLIC_SEARCH_METADATA_FILE_NAME,
   searchMetadataIssue,
   validateAgentOcrCorrectionSidecar,
   withRetainedReviewEvidence,
@@ -95,6 +96,7 @@ import { reuseSealedOcrConfirmation } from './lib-sealed-ocr-resume.mjs'
 import { checkOcrGenerationPlan, planOcrGeneration } from './lib-ocr-generation.mjs'
 import { assertImportSubmissionReady } from './lib-import-submit-gate.mjs'
 import { buildPrintHtml } from '../../server/print-renderer.mjs'
+import { carriedFilesIssue, validateRemovedFiles } from '../../server/import-review/carriedFiles.mjs'
 import { NCK1_STAGED_ANALYSIS_FILES } from '../../server/import-review/nck1AnalysisProjection.mjs'
 import { LISTENING_REVIEW_FILE, listeningReviewSubject, validateListeningReview } from '../../server/paper-import/listeningReview.mjs'
 import { LISTENING_REVIEW_VERSION, assertListeningUploadBudget } from '../../shared/paper-canonical/listeningRuleEvidence.mjs'
@@ -400,6 +402,8 @@ export function reviewManifest(paperDir, projection, resolvesIssueIds = [], buil
   const expectedBaseRevisionId = approvedBaseRevisionId === undefined
     ? restore?.revisionId || initialization?.baseRevisionId
     : approvedBaseRevisionId
+  const removed = option('--removed-files')
+  const removedFiles = removed ? validateRemovedFiles(requiredJson(path.resolve(removed), 'removed files')) : []
   const manifest = {
     schemaVersion: projection.importProfile
       ? (projection.ocrCorrectionReport ? 'web-import-review-bundle-v3' : 'web-import-review-bundle-v2')
@@ -426,6 +430,7 @@ export function reviewManifest(paperDir, projection, resolvesIssueIds = [], buil
       : { analysisDigest: projection.analysisDigest }),
     producerBuildId: buildId,
     files: fileDescriptors(paperDir, reviewBundleFilePathsForProjection(paperDir, projection), { audit: true, retained }),
+    ...(removedFiles.length ? { removedFiles } : {}),
     resolvesIssueIds,
   }
   return { ...manifest, bundleDigest: reviewBundleDigest(manifest) }
@@ -478,7 +483,30 @@ export function prepareReviewPush(paperDir, { resolvesIssueIds = [], expectedBas
     projection = buildLocalReviewProjection(paperDir, options)
   }
   assertLecturesRender(projection)
-  return { manifest: reviewManifest(paperDir, projection, resolvesIssueIds, undefined, expectedBaseRevisionId, retained), projection }
+  assertSearchMetadataUsed(paperDir, projection, loaded)
+  const manifest = reviewManifest(paperDir, projection, resolvesIssueIds, undefined, expectedBaseRevisionId, retained)
+  const base = hydratedEvidenceBase(paperDir)?.revision
+  const dropped = base && base.id === manifest.expectedBaseRevisionId ? carriedFilesIssue(base.manifest.files, manifest) : null
+  if (dropped) fail(dropped)
+  return { manifest, projection }
+}
+
+// The projection leaves invalid search metadata out with a warning; a push stops there and names what to fix.
+function assertSearchMetadataUsed(paperDir, projection, loaded) {
+  const file = resolveReviewFile(paperDir, PUBLIC_SEARCH_METADATA_FILE_NAME)
+  if (!projection.importProfile || projection.publicSearchMetadataDigest || !existsSync(file)) return
+  let sidecar
+  try { sidecar = JSON.parse(readFileSync(file, 'utf8')) } catch (error) { fail(`${PUBLIC_SEARCH_METADATA_FILE_NAME} 不是有效的 JSON：${error.message}`) }
+  const issue = searchMetadataIssue({ sidecar, loaded, sourceDigest: projection.sourceDigest, candidateDigest: projection.candidateDigest })
+  fail(searchMetadataMessage(sidecar, issue))
+}
+
+export function searchMetadataMessage(sidecar, issue) {
+  const [, index, rest] = /^\$\.groups\[(\d+)\]\.?(.*)$/u.exec(issue?.path ?? '') ?? []
+  const group = sidecar?.groups?.[Number(index)]
+  const question = group?.metadata?.questions?.[Number(/questions\[(\d+)\]/u.exec(rest ?? '')?.[1])]?.questionId
+  const where = group ? `题组 ${group.groupId}${question ? `，${question}` : ''}，字段 ${rest || '整组'}` : `字段 ${issue?.path ?? '未知'}`
+  return `${PUBLIC_SEARCH_METADATA_FILE_NAME} 不合格，不能送审：${where}：${issue?.message ?? '校验没有通过'}（${issue?.code ?? 'UNKNOWN'}）`
 }
 
 const correctionFile = 'agent-ocr-correction-report-v2.json'
@@ -2456,7 +2484,7 @@ async function main() {
   else if (command === 'redeem-publication') await redeemPublication(paperId)
   else if (command === 'release-ship-guard') await releaseShipGuard(paperId, issueId)
   else fail(
-    'Usage: review.mjs push <paperId> [--with-teaching-analyses] [--resolves issue-1,issue-2] | '
+    'Usage: review.mjs push <paperId> [--with-teaching-analyses] [--resolves issue-1,issue-2] [--removed-files removed.json] | '
       + 'search-sidecar-input <paperId> --revision rev-id [--output input.json] | get-search-sidecar <paperId> --revision rev-id [--output sidecar.json] | upload-search-sidecar <paperId> --revision rev-id --input sidecar.json | '
       + 'prepare-listening-review <paperId> --output <request.json> | finalize-listening-review <paperId> --input <review.json> | verify-listening-review <paperId> | '
       + 'prepare-listening-instruction-correction <paperId> --slot <listening slot> --count 1|2 --output <request.json> | finalize-listening-instruction-correction <paperId> --input <correction.json> | verify-listening-instruction-correction <paperId> | '

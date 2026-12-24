@@ -530,6 +530,7 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
   let transcriptChanged = false
   let reboundFiles = new Set()
   const lectureReview = []
+  let mentionsAfterLabels = () => []
   let absenceReview = null
   if (changes.length || joins.length || restored.length) {
     next.reviewedAt = new Date().toISOString()
@@ -578,8 +579,7 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
       }
     }
     if (unresolved.length) fail(`讲评引用了改动处但无法精确跟随：${[...new Set(unresolved)].join('，')}`)
-    // Notes a person wrote about a corrected word: they are read, not changed.
-    lectureReview.push(...mentionsLeft(texts, documents, changes))
+    mentionsAfterLabels = () => mentionsLeft(texts, documents, changes)
   }
   if (changes.length || joins.length || givensAdded || restored.length) {
     // 3. Rebind candidate-bound sidecars.
@@ -611,6 +611,8 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
   }
   // 3a. Reviewed 考点 labels first (BUB-663), so the replay derives tense and form from the new label.
   const labels = plan.labels.length ? applyGrammarLabels({ bundle, paperId, findings: plan.labels, documents, fixed, skipped }) : []
+  // Notes a person wrote about a corrected word are read, not changed; a label's new reason may already have fixed them.
+  lectureReview.push(...mentionsAfterLabels())
   // A changed lecture is a new admission, so legacy source references name their producer (as repair.mjs does).
   if (labels.some(label => label.lecture) && nameReferencesProducer(bundle)) reboundFiles.add(SOURCE_REFERENCES_FILE)
   // 3b. Search metadata counts words of the reviewed text: replay its authored fields on the new text

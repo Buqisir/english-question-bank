@@ -44,6 +44,7 @@ import { cacheableRevisionTask, revisionTaskKey, runRevisionTask } from './revie
 import { runReviewListWorker } from './runReviewListWorker.mjs'
 import { markLightReceipt, revisionListRows } from './revisionListRows.mjs'
 import { processMemoryMb } from '../observability.mjs'
+import { carriedFilesIssue, validateRemovedFiles } from './carriedFiles.mjs'
 import {
   buildImportReviewProjection,
   buildNck1SealedReviewProjection,
@@ -312,6 +313,7 @@ export function reviewBundleDigest(input) {
       : {}),
     producerBuildId: input.producerBuildId,
     files: input.files.map(fileDescriptor).sort((a, b) => a.path.localeCompare(b.path)),
+    ...(input.removedFiles?.length ? { removedFiles: input.removedFiles } : {}),
   })
 }
 
@@ -351,6 +353,10 @@ export function validateReviewBundleManifest(input) {
     throw storeError('IMPORT_REVIEW_SIZE_INVALID', 'Review bundle is too large', 413)
   }
   const publicPaper = ['web-import-review-bundle-v2', 'web-import-review-bundle-v3'].includes(input.schemaVersion)
+  let removedFiles
+  try { removedFiles = validateRemovedFiles(input.removedFiles) } catch (error) {
+    throw storeError('IMPORT_REVIEW_FILES_INVALID', error.message, 400)
+  }
   const manifest = {
     schemaVersion: input.schemaVersion,
     paperId,
@@ -393,6 +399,7 @@ export function validateReviewBundleManifest(input) {
       : { analysisDigest: requiredString(input.analysisDigest, 'analysisDigest', 160) }),
     producerBuildId: requiredString(input.producerBuildId, 'producerBuildId', 200),
     files,
+    ...(removedFiles.length ? { removedFiles } : {}),
     resolvesIssueIds: Array.isArray(input.resolvesIssueIds)
       ? [...new Set(input.resolvesIssueIds.map((id) => requiredString(id, 'issueId', 100)))]
       : [],
@@ -1169,6 +1176,16 @@ export function createImportReviewStore({
     }
   }
 
+  // An out-of-date tool must not drop a reviewed file unseen, so the server compares, not only the tools.
+  function assertCarriedFiles(db, manifest, latestId) {
+    if (reviewKind(manifest) !== 'candidate' || !latestId) return
+    const latest = db.prepare('SELECT manifest_json FROM import_review_revisions WHERE id = ?').get(latestId)
+    const base = latest && JSON.parse(latest.manifest_json)
+    if (!base || reviewKind(base) !== 'candidate') return
+    const issue = carriedFilesIssue(base.files ?? [], manifest)
+    if (issue) throw storeError('IMPORT_REVIEW_CARRIED_FILE_MISSING', issue)
+  }
+
   function createRevisionMeasured(rawManifest) {
     const manifest = validateAnyReviewBundleManifest(rawManifest)
     const kind = reviewKind(manifest)
@@ -1223,6 +1240,7 @@ export function createImportReviewStore({
           db.exec('COMMIT')
           return { revision: revisionRow(existing), created: false }
         }
+        assertCarriedFiles(db, manifest, latestId)
         db.prepare(`
           INSERT INTO import_review_papers (paper_id, paper_name, created_at, updated_at)
           VALUES (?, ?, ?, ?)

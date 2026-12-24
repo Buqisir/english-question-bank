@@ -1008,7 +1008,9 @@ node scripts/import-pipeline/review.mjs preflight <paperId>
    获取真实 PDF、逐页 PNG、slot/page 报告与有界建议；只用 `--break-slots` 和允许的
    `--cover-gaps` 试修，精确页数通过后显式 `--save-plan`。可选
    `pagination-plan.json` 绑定 source/Candidate 并进入 revision bundle；随后仍须
-   `push --resolves <issueId>` 新建不可变 revision。不得手写 CSS、改版心／字体／行高，
+   `push --resolves <issueId>` 新建不可变 revision。上一版有的讲评、段落摘要、检索元数据、
+   复核记录等 JSON 文件（名单见 `server/import-review/carriedFiles.mjs`），这一版缺了会被本机和
+   服务器拦下；确实要去掉，用 `push --removed-files <JSON>` 交 `[{path, reason}]`。不得手写 CSS、改版心／字体／行高，
    不得为找“最优”继续扩大既有 24-render 上限。8/10 页自动方案若使用 PDF-only 的选项库
    fallback，会在 plan 中保存 `allowSplitOptionBank: true` 并由显式重放保持一致；单条选项仍不可拆。
    自动规划失败仍非零退出，但必须使用独立 diagnostic PDF/逐页图片和结构化失败报告继续
