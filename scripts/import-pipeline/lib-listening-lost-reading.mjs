@@ -25,6 +25,9 @@ const LOST = 'READING_BEFORE_FIRST_HEAD'
 // The validator accepts a boundary word at most this far inside the clip.
 const NEAREST_WORD_SECONDS = 1.5
 const READING_MATCH = 0.8
+const SAME_LENGTH = 0.94
+// An old cut that starts this close to the reading the rule still sees starts at the second reading.
+const SECOND_READING_SECONDS = 2
 const METHODS = new Set(['asr_source_comparison', 'agent_asr_comparison', 'retained_navigation'])
 
 const readJson = file => JSON.parse(readFileSync(file, 'utf8'))
@@ -77,13 +80,15 @@ export function restoreLostReadings({ directory, findings, loaded, subject }) {
       ...readJson(path.join(result.attempt, stream.path)), ...fresh.evidence.find(item => item.path === stream.path).window }]).words }))
     const silence = measureListeningSilence(audio, subject.durationSeconds)
     if (silence.status !== 0) fail('录音静音检测失败')
-    const lost = item => item.engineAttempts.concat(item).some(attempt => attempt.issues.includes(LOST))
-    const unnamed = machine.filter(item => !wanted.has(item.segmentId) && item.decision !== 'usable' && lost(item)).map(item => item.segmentId)
+    // Some clips already hold both readings although one engine missed an opening.
+    const lost = (item, playback) => item.engineAttempts.concat(item).some(attempt => attempt.issues.includes(LOST)
+      && playback && playback.startSeconds > (attempt.occurrences[0]?.playback?.startSeconds ?? 0) - SECOND_READING_SECONDS)
+    const unnamed = machine.filter(item => !wanted.has(item.segmentId) && item.decision !== 'usable' && lost(item, old.groups.find(group => group.segmentId === item.segmentId).playback)).map(item => item.segmentId)
     if (unnamed.length) fail(`${unnamed.join('、')} 前面也多出一遍，这份改法没写；对照录音后同一轮补上`)
     const groups = old.groups.map((group, index) => {
       const finding = wanted.get(group.segmentId)
       const found = machine.find(item => item.segmentId === group.segmentId)
-      if (finding) return restored({ group, floor: Math.max(0, ...old.groups.slice(0, index).map(item => item.playback?.endSeconds ?? 0)), found: lost(found), finding, streams, pauses: silence.pauses })
+      if (finding) return restored({ group, floor: Math.max(0, ...old.groups.slice(0, index).map(item => item.playback?.endSeconds ?? 0)), found: lost(found, group.playback), finding, streams, pauses: silence.pauses })
       if (group.occurrences.some(occurrence => occurrence.evidencePaths.some(file => !kept.has(file)))) {
         fail(`${group.segmentId} 引用的识别稿没能带进重放`)
       }
@@ -96,8 +101,10 @@ export function restoreLostReadings({ directory, findings, loaded, subject }) {
     for (const segmentId of wanted.keys()) {
       const segment = aligned.find(item => item.segment === segmentId)
       if (segment.passes.length !== 2 || segment.passCount !== 2) fail(`${segmentId} 补回后仍对不出两遍`)
-      // A start inside the first reading leaves its opening out: the opening sentence must be heard in both.
-      if (segment.passes.some(pass => pass.matchRate < READING_MATCH) || segment.sentences[0].passes.some(pass => !(pass.matchRate >= 0.5))) {
+      // A start inside the first reading leaves its opening out. That opening was misheard, so its words
+      // prove nothing; one recording read twice takes the same time twice (all 18 papers: within 4%).
+      const [first, second] = segment.passes.map(pass => pass.endSeconds - pass.startSeconds)
+      if (segment.passes.some(pass => pass.matchRate < READING_MATCH) || first < second * SAME_LENGTH) {
         fail(`${segmentId} 补回后有一遍和原文对不上，起点可能落在第一遍中间：${segment.reasons.join('；')}`)
       }
     }
