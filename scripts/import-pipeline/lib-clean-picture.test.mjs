@@ -5,9 +5,9 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 import { validDisplayVariant } from '../../shared/paper-canonical/richContent.mjs'
-import { sha256 } from '../../shared/paper-canonical/stable.mjs'
+import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { cleanPicturePath, pageDensity, planCleanPicture } from './lib-clean-picture.mjs'
-import { cleanPictures, rebindConfirmation, writeSource } from './repair-from-walk.mjs'
+import { cleanPictures, declaredPageLimits, freezeWithReplan, judgedPartChanged, planWithoutEdition, rebindConfirmation, writeSource } from './repair-from-walk.mjs'
 
 // A page of 100 x 100 points: a logo on the left, the mark (its ink starts before the OCR box), a label below.
 const draw = more => execFileSync('magick', ['-size', '400x400', 'xc:white', '-fill', 'black', '-draw', 'rectangle 84,118 94,142', '-draw', 'rectangle 101,122 182,138',
@@ -251,7 +251,94 @@ test('the repair writes the picture beside the source crop and rebinds the revie
   } finally { rmSync(directory, { recursive: true, force: true }) }
 })
 
-test('option labels read from a picture follow the new text; version 2 is left for a person', () => {
-  const labels = ['reading-in-image-option-labels-v1', 'reading-in-image-option-labels-v2'].map(schemaVersion => ({ schemaVersion, confirmationDigest: 'old' }))
-  deepStrictEqual(rebindConfirmation({ inImageOptionLabels: labels }, 's', 'new').inImageOptionLabels.map(entry => entry.confirmationDigest), ['new', 'old'])
+test('option labels read from a picture follow the new text; version 2 carries its measured layout along', () => {
+  const [v1, v2] = ['v1', 'v2'].map(version => ({ schemaVersion: `reading-in-image-option-labels-${version}`, groupId: 'g', questionId: version, confirmationDigest: 'old' }))
+  const measurement = { questionId: 'v2', labelEvidence: { kind: 'k', decisionDigest: digestJson(v2) } }
+  const intent = { questionId: 'v2', placements: ['kept'], measurementEvidence: { evidenceDigest: digestJson(measurement) }, intentDigest: 'old' }
+  const groups = [{ groupId: 'g', questions: [{ questionId: 'v1', figureLayout: 'own' }, { questionId: 'v2', stem: 'kept', figureLayout: { intent, measurementEvidenceBody: measurement } }] }, { groupId: 'other' }]
+  const next = rebindConfirmation({ inImageOptionLabels: [v1, v2], groups }, 's', 'new')
+  deepStrictEqual(next.inImageOptionLabels.map(entry => entry.confirmationDigest), ['new', 'new'])
+  deepStrictEqual([next.groups[0].questions[0], next.groups[1]], [groups[0].questions[0], groups[1]])
+  const { stem, figureLayout } = next.groups[0].questions[1]
+  const { intentDigest, ...rest } = figureLayout.intent
+  deepStrictEqual([stem, rest.placements, figureLayout.measurementEvidenceBody.labelEvidence.decisionDigest, rest.measurementEvidence.evidenceDigest, intentDigest],
+    ['kept', ['kept'], digestJson(next.inImageOptionLabels[1]), digestJson(figureLayout.measurementEvidenceBody), digestJson(rest)])
+})
+
+test('answer-book figures and version 2 option labels follow a new confirmation only while the part they judged is the same', () => {
+  const directory = mkdtempSync(path.join(tmpdir(), 'judged-part-'))
+  try {
+    const at = file => path.join(directory, file)
+    const [materializationFile, confirmationFile] = ['materialization/nck1-source-materialization-v1.json', 'materialization/nck1-ocr-source-confirmation-v1.json']
+    mkdirSync(at('materialization'))
+    const put = (file, value) => writeFileSync(at(file), JSON.stringify(value))
+    const confirmation = (paperWord, optionWord, answerWord) => ({ documents: [
+      { documentId: 'q', pages: [{ page: 1, text: paperWord }, { page: 2, text: optionWord }] }, { documentId: 'a', pages: [{ page: 1, text: answerWord }] }] })
+    const materialization = { documents: [{ documentId: 'q', sha256: 'Q' }, { documentId: 'a', sha256: 'A' }],
+      inImageOptionLabels: [{ schemaVersion: 'reading-in-image-option-labels-v2', parentSource: { documentId: 'q', page: 2 } }] }
+    put(materializationFile, materialization)
+    put(confirmationFile, confirmation('old', 'A B', 'key'))
+    put('source-references-v1.json', { figureExclusions: [{ sourceDocumentSha256: 'A', figureId: 'f', reason: 'kept', confirmationDigest: 'old' }] })
+    equal(judgedPartChanged(directory, confirmation('new', 'A B', 'key')), null)
+    match(judgedPartChanged(directory, confirmation('new', 'A B', 'another')), /答案册的确认稿变了/u)
+    match(judgedPartChanged(directory, confirmation('new', 'A C', 'key')), /选项图所在那一页/u)
+    // A declaration whose document is gone is never carried.
+    put(materializationFile, { documents: [] })
+    match(judgedPartChanged(directory, confirmation('old', 'A B', 'key')), /答案册/u)
+    // The same page: only the digest is renewed. A changed answer book writes nothing.
+    const plain = { documents: materialization.documents }
+    put(materializationFile, plain)
+    const kept = readFileSync(at('source-references-v1.json'), 'utf8')
+    throws(() => writeSource(directory, { materialization: plain, confirmation: confirmation('new', 'A B', 'another'), review: { targets: [] } }), /答案册/u)
+    equal(readFileSync(at('source-references-v1.json'), 'utf8'), kept)
+    const next = confirmation('new', 'A B', 'key')
+    writeSource(directory, { materialization: plain, confirmation: next, review: { targets: [] } })
+    deepStrictEqual(JSON.parse(readFileSync(at('source-references-v1.json'), 'utf8')), { figureExclusions: [{ sourceDocumentSha256: 'A', figureId: 'f', reason: 'kept', confirmationDigest: digestJson(next) }] })
+  } finally { rmSync(directory, { recursive: true, force: true }) }
+})
+
+test('an extra page is declared for the large editions only, one page each', () => {
+  deepStrictEqual(declaredPageLimits({ largeCompletePageLimit: 13, largeNoListeningPageLimit: 11 }), { largeCompletePageLimit: 13, largeNoListeningPageLimit: 11 })
+  deepStrictEqual(declaredPageLimits(), {})
+  for (const value of [{ largeCompletePageLimit: 14 }, { largeNoListeningPageLimit: 10 }, { economyPageLimit: 9 }, { largeCompletePageLimit: '13' }]) throws(() => declaredPageLimits(value), /只接受/u)
+})
+
+test('the default page count is tried first; an extra page needs a declaration, and any other failure stops', () => {
+  const directory = mkdtempSync(path.join(tmpdir(), 'eqb-extra-page-'))
+  const planFile = path.join(directory, 'pagination-plan.json')
+  const tooLong = { status: 1, stdout: '', stderr: 'largeComplete: 未在有界搜索内找到合格的大字版；未删改正文或裁切答题框\n' }
+  const done = { status: 0, stdout: '{}\n', stderr: '' }
+  const extra = { status: 0, stdout: '{"edition":"largeComplete","pageLimit":13}\n', stderr: '' }
+  const attempt = (limits, ...results) => {
+    const calls = []
+    return { calls, run: () => freezeWithReplan(directory, limits, args => { calls.push(args[0]); return results.shift() }) }
+  }
+  try {
+    const undeclared = attempt({}, tooLong)
+    throws(undeclared.run, /重冻 PDF 失败/u)
+    deepStrictEqual(undeclared.calls, ['--paper-dir'])
+    const fits = attempt({ largeCompletePageLimit: 13 }, done)
+    deepStrictEqual([fits.run().extraPages, fits.calls], [[], ['--paper-dir']])
+    const declared = attempt({ largeCompletePageLimit: 13 }, tooLong, extra, done)
+    deepStrictEqual(declared.run().extraPages, [{ edition: 'largeComplete', pageLimit: 13, reason: '默认页数排不下：未在有界搜索内找到合格的大字版；未删改正文或裁切答题框' }])
+    deepStrictEqual(declared.calls, ['--paper-dir', '--plan-large', '--paper-dir'])
+    throws(attempt({ largeCompletePageLimit: 13 }, { status: 1, stdout: '', stderr: 'largeComplete: 字体缺字' }).run, /重冻 PDF 失败/u)
+    throws(attempt({ largeCompletePageLimit: 13 }, tooLong, { status: 1, stdout: '', stderr: '浏览器没有响应\n' }).run, /没有成功：浏览器没有响应/u)
+    // A stale saved layout goes first; the only one leaves no plan behind.
+    writeFileSync(planFile, JSON.stringify({ schemaVersion: 'paper-pagination-plan-v4', editions: { largeComplete: { targetPages: 12 } } }))
+    deepStrictEqual(attempt({}, tooLong, done).run().replanned, ['largeComplete'])
+    equal(existsSync(planFile), false)
+  } finally { rmSync(directory, { recursive: true, force: true }) }
+})
+
+test('a plan names the page allowance only while an edition still uses it', () => {
+  const plan = { schemaVersion: 'paper-pagination-plan-v6', paperId: 'p', pageLimitAuthorization: { ticket: 'BUB-138' },
+    editions: { economy8: { targetPages: 9 }, largeComplete: { targetPages: 13 }, largeNoListening: { targetPages: 11 } } }
+  const one = planWithoutEdition(plan, 'largeComplete')
+  deepStrictEqual([one.schemaVersion, Boolean(one.pageLimitAuthorization), Object.keys(one.editions)], ['paper-pagination-plan-v6', true, ['economy8', 'largeNoListening']])
+  const two = planWithoutEdition(one, 'largeNoListening')
+  deepStrictEqual(two, { schemaVersion: 'paper-pagination-plan-v5', paperId: 'p', editions: { economy8: { targetPages: 9 } } })
+  equal(planWithoutEdition(two, 'economy8'), null)
+  // An older plan keeps its own version.
+  equal(planWithoutEdition({ schemaVersion: 'paper-pagination-plan-v2', editions: { long10: {}, long12: {} } }, 'long10').schemaVersion, 'paper-pagination-plan-v2')
 })

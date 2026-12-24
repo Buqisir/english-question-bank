@@ -20,7 +20,7 @@ import { SOURCE_REFERENCES_FILE, parseSourceReferencesBytes, sourceReferenceFigu
 import { isDetachedSourceReferenceRaster, sourceReferenceFigurePath } from '../../server/paper-import/sourceReferenceImages.mjs'
 import { ANSWER_CORRECTIONS_FILE, validateAnswerCorrections } from '../../server/paper-import/answerCorrections.mjs'
 import { applySpellingReview } from '../../server/paper-import/spellingReview.mjs'
-import { PAPER_PAGINATION_PLAN_FILE_NAME } from '../../server/paper-import/paginationPlan.mjs'
+import { PAPER_PAGINATION_PLAN_FILE_NAME, productPlanAuthorization, productPlanVersion } from '../../server/paper-import/paginationPlan.mjs'
 import { mergeListeningSentenceAnalysis } from '../../server/paper-import-ai/analyzeListening.mjs'
 import { alignReviewedListeningSentences } from './listening-sentence-align.mjs'
 import { digestJson, sha256, stableStringify } from '../../shared/paper-canonical/stable.mjs'
@@ -663,7 +663,9 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
     const legacy = nameReferencesProducer(bundle)
     const pairs = Object.keys(oldIdentity).map(key => [oldIdentity[key], identity[key]])
     const rebound = []
-    reboundFiles = new Set(legacy ? [SOURCE_REFERENCES_FILE] : [])
+    const references = [sealed, bundle].map(directory => path.join(directory, SOURCE_REFERENCES_FILE)).filter(existsSync)
+    const followed = references.length === 2 && sha256(readFileSync(references[0])) !== sha256(readFileSync(references[1])) // writeSource
+    reboundFiles = new Set(legacy || followed ? [SOURCE_REFERENCES_FILE] : [])
     // Retained navigation keeps the finalized evidence byte for byte.
     const rebindable = name => !NOT_REBOUND.test(name) && !(transcriptChanged && (LISTENING_EVIDENCE.test(name) || name === LISTENING_REVIEW_FILE))
     for (const file of jsonFiles(bundle).filter(rebindable)) {
@@ -782,11 +784,49 @@ const BOUND_BY_NAME = new Set([WRITING_GIVENS_REVIEW_FILE])
 // inside the materialization. So are the tables made from pictures earlier (`ocrReclassification`)
 // and the joins and in-image option labels inside the materialization, whose proof the compiler runs
 // again on the new text.
-// Version 2 of the option labels also binds a measured layout to the whole decision, so it is not rebound here.
-export const rebindConfirmation = (materialization, confirmationSha256, confirmationDigest) => ({ ...materialization,
-  ...(materialization.inImageOptionLabels ? { inImageOptionLabels: materialization.inImageOptionLabels.map(decision => (decision.schemaVersion === IN_IMAGE_OPTION_LABELS_VERSION_V2 ? decision : { ...decision, confirmationDigest })) } : {}),
-  ...(materialization.listeningSourceDecision ? { listeningSourceDecision: { ...materialization.listeningSourceDecision, confirmationSha256 } } : {}),
-  ...(materialization.paragraphJoins ? { paragraphJoins: materialization.paragraphJoins.map(join => (Object.hasOwn(join, 'confirmationSha256') ? { ...join, confirmationSha256 } : join)) } : {}) })
+// Version 2 of the option labels also binds a measured layout to the whole decision, so the digests of
+// that decision, of the measurement and of the layout intent are renewed with it.
+export const rebindConfirmation = (materialization, confirmationSha256, confirmationDigest) => {
+  const next = { ...materialization,
+    ...(materialization.inImageOptionLabels ? { inImageOptionLabels: materialization.inImageOptionLabels.map(decision => ({ ...decision, confirmationDigest })) } : {}),
+    ...(materialization.listeningSourceDecision ? { listeningSourceDecision: { ...materialization.listeningSourceDecision, confirmationSha256 } } : {}),
+    ...(materialization.paragraphJoins ? { paragraphJoins: materialization.paragraphJoins.map(join => (Object.hasOwn(join, 'confirmationSha256') ? { ...join, confirmationSha256 } : join)) } : {}) }
+  const measured = (next.inImageOptionLabels ?? []).filter(decision => decision.schemaVersion === IN_IMAGE_OPTION_LABELS_VERSION_V2)
+  if (!measured.length) return next
+  return { ...next, groups: next.groups.map(group => {
+    const decisions = measured.filter(decision => decision.groupId === group.groupId)
+    return !decisions.length ? group : { ...group, questions: group.questions.map(question => {
+      const decision = decisions.find(entry => entry.questionId === question.questionId)
+      return decision ? { ...question, figureLayout: layoutForDecision(question.figureLayout, decision) } : question
+    }) }
+  }) }
+}
+function layoutForDecision({ intent, measurementEvidenceBody }, decision) {
+  const measurement = { ...measurementEvidenceBody, labelEvidence: { ...measurementEvidenceBody.labelEvidence, decisionDigest: digestJson(decision) } }
+  const { intentDigest: _, ...rest } = { ...intent, measurementEvidence: { ...intent.measurementEvidence, evidenceDigest: digestJson(measurement) } }
+  return { intent: { ...rest, intentDigest: digestJson(rest) }, measurementEvidenceBody: measurement }
+}
+
+// Two records name the whole confirmation though each judged one part of it: the answer-book figures a
+// person read as no essay (source references), and version 2 option labels (one printed page). They follow
+// a changed confirmation only while the part they judged is the same; the readers prove the rest again.
+export function judgedPartChanged(bundle, confirmation) {
+  const before = readJson(path.join(bundle, CONFIRMATION_FILE))
+  const materialization = readJson(path.join(bundle, MATERIALIZATION_FILE))
+  const documentOf = (root, documentId) => (root.documents ?? []).filter(document => document.documentId === documentId)
+  const same = (a, b) => a.length === 1 && digestJson(a) === digestJson(b)
+  const references = path.join(bundle, SOURCE_REFERENCES_FILE)
+  for (const { sourceDocumentSha256 } of existsSync(references) ? readJson(references).figureExclusions ?? [] : []) {
+    const documentId = materialization.documents?.find(document => document.sha256 === sourceDocumentSha256)?.documentId
+    if (!same(documentOf(before, documentId), documentOf(confirmation, documentId))) return '答案册的确认稿变了，「这张配图不是范文」的判断要人重看'
+  }
+  for (const { schemaVersion, parentSource } of materialization.inImageOptionLabels ?? []) {
+    if (schemaVersion !== IN_IMAGE_OPTION_LABELS_VERSION_V2) continue
+    const page = root => documentOf(root, parentSource.documentId).flatMap(document => document.pages.filter(entry => entry.page === parentSource.page))
+    if (!same(page(before), page(confirmation))) return '选项图所在那一页的确认稿变了，选项图的标注要人重看'
+  }
+  return null
+}
 // `confirmationKept`: a repair that leaves the confirmed text alone; the given writing text then follows (writeSource).
 function boundToSource(bundle, { confirmationKept = false } = {}) {
   const old = [MATERIALIZATION_FILE, CONFIRMATION_FILE].map(file => sha256(readFileSync(path.join(bundle, file))))
@@ -797,6 +837,11 @@ function boundToSource(bundle, { confirmationKept = false } = {}) {
     if (file === MATERIALIZATION_FILE) {
       const own = rebindConfirmation(JSON.parse(text), null, null)
       for (const visual of own.sourceCoverage?.visuals ?? []) delete visual.ocrReclassification
+      text = JSON.stringify(own)
+    }
+    if (file === SOURCE_REFERENCES_FILE) {
+      const own = JSON.parse(text)
+      for (const exclusion of own.figureExclusions ?? []) delete exclusion.confirmationDigest
       text = JSON.stringify(own)
     }
     return (!confirmationKept && (text.includes(old[1]) || text.includes(confirmation))) || (text.includes(old[0]) && NOT_REBOUND.test(file) || (!confirmationKept && BOUND_BY_NAME.has(file)))
@@ -827,7 +872,16 @@ export function writeSource(bundle, { materialization, confirmation, review, cut
   // The answer book's essay is no part of the printed frame, so it may change under one (O6).
   const framed = (groups = []) => groups.map(group => group.writingTask ? { ...group, writingTask: { ...group.writingTask, officialModelAnswer: null } } : group)
   if (givens) deepStrictEqual(framed(materialization.groups), framed(before.groups), '作文框给定内容绑着旧的正文，正文不能动')
-  if (confirmation) bindTables(materialization, confirmation)
+  if (confirmation) {
+    const judged = judgedPartChanged(bundle, confirmation)
+    if (judged) fail(judged)
+    bindTables(materialization, confirmation)
+    const references = path.join(bundle, SOURCE_REFERENCES_FILE)
+    const own = existsSync(references) ? readJson(references) : null
+    if (own?.figureExclusions?.length) {
+      write(SOURCE_REFERENCES_FILE, { ...own, figureExclusions: own.figureExclusions.map(entry => ({ ...entry, confirmationDigest: digestJson(confirmation) })) })
+    }
+  }
   const confirmationSha256 = confirmation ? write(CONFIRMATION_FILE, confirmation) : sha256(readFileSync(path.join(bundle, CONFIRMATION_FILE)))
   const materializationSha256 = write(MATERIALIZATION_FILE, confirmation ? rebindConfirmation(materialization, confirmationSha256, digestJson(confirmation)) : materialization)
   if (existsSync(path.join(bundle, LISTENING_INSTRUCTION_CORRECTION_FILE))) {
@@ -919,6 +973,8 @@ export function tablesFromImages({ bundle, plan, documents, fixed, skipped }) {
     summaries: existsSync(at(SUMMARIES_FILE)) ? readJson(at(SUMMARIES_FILE)) : null }, plan.images)
   skipped.push(...refused)
   if (!next) return []
+  const judged = judgedPartChanged(bundle, next.confirmation)
+  if (judged) return refuse(judged)
   writeSource(bundle, next)
   if (tables.some(table => table.blocks)) {
     if (next.report) writeFileSync(at(OCR_REPORT_FILE), jsonText(next.report))
@@ -1085,7 +1141,8 @@ export function restoreLines({ bundle, plan, documents, fixed, skipped }) {
       confirmation: readJson(at(CONFIRMATION_FILE)), review: readJson(at(REVIEW_FILE)),
       report: existsSync(at(OCR_REPORT_FILE)) ? readJson(at(OCR_REPORT_FILE)) : null, documents,
       joins: joinedBlocks(bundle), summaries: existsSync(at(SUMMARIES_FILE)) ? readJson(at(SUMMARIES_FILE)) : null }, finding)
-    if (planned.reason) { skipped.push({ key: finding.key, reason: planned.reason }); continue }
+    const refused = planned.reason ?? (planned.confirmation && judgedPartChanged(bundle, planned.confirmation))
+    if (refused) { skipped.push({ key: finding.key, reason: refused }); continue }
     if (planned.moved) {
       writeSource(bundle, planned)
       if (planned.report) writeFileSync(at(OCR_REPORT_FILE), jsonText(planned.report))
@@ -1390,32 +1447,66 @@ export function unplannableEdition(stderr) {
   return match?.[1] ?? null
 }
 
+function freezeProducts(args) {
+  const run = spawnSync(process.execPath, [path.join(import.meta.dirname, 'freeze-products.mjs'), ...args],
+    { stdio: ['ignore', 'pipe', 'pipe'], encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
+  if (run.stdout) process.stdout.write(run.stdout)
+  if (run.stderr) process.stderr.write(run.stderr)
+  return run
+}
+
+// The plan's version and page allowance follow the editions still in it; an empty plan is no plan.
+export function planWithoutEdition(plan, edition) {
+  const { [edition]: _, ...editions } = plan.editions
+  if (!Object.keys(editions).length) return null
+  const { pageLimitAuthorization: _limit, ...rest } = plan
+  if (!['paper-pagination-plan-v5', 'paper-pagination-plan-v6'].includes(plan.schemaVersion)) return { ...rest, editions }
+  const schemaVersion = productPlanVersion(editions)
+  return { ...rest, schemaVersion, ...productPlanAuthorization(schemaVersion, editions), editions }
+}
+
 // BUB-551: an edition's explicit plan in pagination-plan.json is rendered once, with no search.
 // A join or a text edit can leave it stale (a box no longer fits). Such an edition loses its
 // explicit plan and goes back to automatic planning; the receipt names it. Every other failure
 // stays a failure, and nothing is dropped for papers that freeze as they are.
-function freezeWithReplan(bundle) {
-  const replanned = []
+// A large edition that automatic planning cannot fit either may take the one extra page its caller
+// declared for this paper (BUB-138); the receipt keeps the failure that allowed it.
+export function freezeWithReplan(bundle, pageLimits = {}, freeze = freezeProducts) {
+  const replanned = [], extraPages = []
   for (;;) {
-    const run = spawnSync(process.execPath, [path.join(import.meta.dirname, 'freeze-products.mjs'), '--paper-dir', bundle, '--parallel'],
-      { stdio: ['ignore', 'pipe', 'pipe'], encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
-    if (run.stdout) process.stdout.write(run.stdout)
-    if (run.stderr) process.stderr.write(run.stderr)
+    const run = freeze(['--paper-dir', bundle, '--parallel'])
     if (run.status === 0) {
       const { strandedHeadingEditions = [], pagesBeforeHeadings = {} } = lastJson(run.stdout)
-      return { replanned, strandedHeadings: strandedHeadingEditions, pagesBeforeHeadings }
+      return { replanned, extraPages, strandedHeadings: strandedHeadingEditions, pagesBeforeHeadings }
     }
     const edition = unplannableEdition(run.stderr ?? '')
     const planFile = path.join(bundle, PAPER_PAGINATION_PLAN_FILE_NAME)
     const plan = edition && existsSync(planFile) ? JSON.parse(readFileSync(planFile, 'utf8')) : null
-    if (!plan?.editions?.[edition] || replanned.includes(edition)) fail(`重冻 PDF 失败（freeze-products 退出 ${run.status}）`)
-    delete plan.editions[edition]
-    writeFileSync(planFile, jsonText(plan))
-    replanned.push(edition)
+    const stale = plan?.editions?.[edition] && !replanned.includes(edition)
+    const limit = pageLimits[`${edition}PageLimit`]
+    if (!stale && (!limit || extraPages.some(entry => entry.edition === edition))) fail(`重冻 PDF 失败（freeze-products 退出 ${run.status}）`)
+    if (stale) {
+      const kept = planWithoutEdition(plan, edition)
+      if (kept) writeFileSync(planFile, jsonText(kept))
+      else rmSync(planFile)
+      replanned.push(edition)
+    } else {
+      const wider = freeze(['--plan-large', '--paper-dir', bundle, '--edition', edition, '--page-limit', String(limit)])
+      if (wider.status !== 0) fail(`${edition} 加到 ${limit} 页没有成功：${lastLine(wider.stderr)}`)
+      extraPages.push({ ...lastJson(wider.stdout), reason: `默认页数排不下：${/未在有界搜索内找到合格的.*/u.exec(run.stderr.slice(run.stderr.indexOf(`${edition}: `)))[0]}` })
+    }
     rmSync(path.join(bundle, 'products'), { recursive: true, force: true })
   }
 }
 
+// One extra page per large edition, declared for one paper; more than that is asked for each time.
+export function declaredPageLimits(value = {}) {
+  const allowed = { largeCompletePageLimit: 13, largeNoListeningPageLimit: 11 }
+  for (const [key, limit] of Object.entries(value)) if (allowed[key] !== limit) fail('大字版加页只接受大字全卷 13、大字无听力 11')
+  return value
+}
+
+const lastLine = text => (text ?? '').trim().split('\n').pop()
 const lastJson = stdout => JSON.parse(stdout.trim().split('\n').pop())
 
 // BUB-686: a repair prints the paper again anyway, so an old saved plan which leaves a section
@@ -1438,7 +1529,7 @@ function moveStrandedHeadings(bundle, editions) {
 export const reflowedPages = (pages, pagesBeforeHeadings = {}) => Object.fromEntries(Object.entries(pages)
   .map(([name, count]) => [name, pagesBeforeHeadings[name.replace(/\.pdf$/u, '')] ?? count]))
 
-function freezeAndCheck({ bundle, sealed, base, applied }) {
+function freezeAndCheck({ bundle, sealed, base, applied, pageLimits }) {
   const listPdfs = () => Object.fromEntries(readdirSync(path.join(bundle, 'products')).filter(name => name.endsWith('.pdf'))
     .map(name => [name, pdfPages(path.join(bundle, 'products', name))]))
   const before = listPdfs()
@@ -1446,7 +1537,7 @@ function freezeAndCheck({ bundle, sealed, base, applied }) {
   const metadataOnly = applied.labels.length > 0 && !applied.lectureFiles.length && !applied.changes.length && !applied.joins.length
     && !applied.answerItems.length && !applied.givensAdded && !applied.listeningChanged && !applied.restored.length
   if (!metadataOnly) rmSync(path.join(bundle, 'products'), { recursive: true })
-  const { replanned, strandedHeadings, pagesBeforeHeadings } = metadataOnly ? { replanned: [], strandedHeadings: [] } : freezeWithReplan(bundle)
+  const { replanned, extraPages, strandedHeadings, pagesBeforeHeadings } = metadataOnly ? { replanned: [], extraPages: [], strandedHeadings: [] } : freezeWithReplan(bundle, pageLimits)
   // Page counts are compared before headings move: that step may add a page within the limit.
   const reflowed = reflowedPages(listPdfs(), pagesBeforeHeadings)
   const headings = strandedHeadings.length ? moveStrandedHeadings(bundle, strandedHeadings) : null
@@ -1482,7 +1573,7 @@ function freezeAndCheck({ bundle, sealed, base, applied }) {
     || (applied.recordingChecked && file === LISTENING_RECORDING_CHECK_FILE)
     || (applied.listeningChanged && file === LISTENING_REVIEW_FILE) || applied.evidenceFiles.includes(file)
     || (applied.policyUpgraded && file === 'config.json')
-    || ((replanned.length || headings?.revised.length) && file === PAPER_PAGINATION_PLAN_FILE_NAME)
+    || ((replanned.length || extraPages.length || headings?.revised.length) && file === PAPER_PAGINATION_PLAN_FILE_NAME)
   const unexpected = [...changed.filter(file => !declared(file)), ...removed]
   if (unexpected.length) fail(`返修改到了不该改的文件：${unexpected.join('，')}`)
 
@@ -1502,7 +1593,7 @@ function freezeAndCheck({ bundle, sealed, base, applied }) {
   const answers = projection.paperAsset.answerKey?.answers ?? {}
   const missed = applied.answerItems.filter(item => answers[item.questionId]?.answer !== item.correctedAnswer)
   if (missed.length) fail(`本地投影的生效答案没变：${missed.map(item => item.questionId).join('，')}`)
-  return { manifest, changed, pdfPages: { before, after }, replanned, headings, analysisRetired }
+  return { manifest, changed, pdfPages: { before, after }, replanned, extraPages, headings, analysisRetired }
 }
 
 const joinedBreaksOf = joins => (joins ?? []).reduce((sum, join) => sum + (join.breaks ?? join.blockIds.length - 1), 0)
@@ -1515,8 +1606,10 @@ export function recordPublication(result, published) {
   return result
 }
 
-/** @param recordingCheck a record made earlier for this old paper; it goes out with this version */
-export async function repairFromWalk({ paperId, findingsFile, round, work, dryRun = false, recordingCheck }) {
+/** @param recordingCheck a record made earlier for this old paper; it goes out with this version
+ *  @param pageLimits an extra page declared for this paper's large editions, used only when the default cannot fit */
+export async function repairFromWalk({ paperId, findingsFile, round, work, dryRun = false, recordingCheck, pageLimits = {} }) {
+  declaredPageLimits(pageLimits)
   const bytes = readFileSync(findingsFile)
   const report = JSON.parse(bytes.toString('utf8'))
   if (report.schemaVersion !== WALK_FINDINGS_VERSION || report.paperId !== paperId) fail('走查文件版本或卷号不符')
@@ -1573,13 +1666,13 @@ export async function repairFromWalk({ paperId, findingsFile, round, work, dryRu
       const compared = await refreshRecordingCheck({ paperDir: bundle, work: directory, base: hydratedEvidenceBase(bundle), log: line => console.error(line) })
       if (compared.open.length) fail(openMessage(compared.open, directory))
       applied.recordingChecked = compared.checked.length > 0
-      const checked = freezeAndCheck({ bundle, sealed, base, applied })
+      const checked = freezeAndCheck({ bundle, sealed, base, applied, pageLimits })
       writeFileSync(path.join(staging, 'manifest.json'), jsonText(checked.manifest))
       writeFileSync(path.join(staging, 'merge-receipt.json'), jsonText({ baseRevisionId: base.id,
         bundleDigest: checked.manifest.bundleDigest, merged: checked.changed, resolvesIssueIds: [] }))
       writeFileSync(path.join(staging, 'repair-receipt.json'), jsonText({ schemaVersion: 'repair-from-walk-receipt-v1',
         ...result, baseRevisionId: base.id, bundleDigest: checked.manifest.bundleDigest, changedFiles: checked.changed,
-        pdfPages: checked.pdfPages, replannedEditions: checked.replanned, ...(checked.headings ? { movedHeadings: checked.headings } : {}), analysisPdfRetired: checked.analysisRetired, textEdits: applied.changes.map(change => ({ jsonPointer: change.jsonPointer,
+        pdfPages: checked.pdfPages, replannedEditions: checked.replanned, ...(checked.extraPages.length ? { extraPages: checked.extraPages } : {}), ...(checked.headings ? { movedHeadings: checked.headings } : {}), analysisPdfRetired: checked.analysisRetired, textEdits: applied.changes.map(change => ({ jsonPointer: change.jsonPointer,
           edits: change.edits.map(({ ruleId, start, before, after, category }) => ({ ruleId, start, before, after, category })) })),
         joins: applied.joins, restoredLines: applied.restored, ...(applied.restoredListening ? { restoredListening: applied.restoredListening } : {}), promptGivens: applied.givensAdded, answers: applied.answerItems, labels: applied.labels, lectureFiles: applied.lectureFiles, ...(applied.absenceReview ? { absenceReview: applied.absenceReview } : {}), identity: applied.identity }))
       renameSync(staging, ready)
@@ -1621,13 +1714,16 @@ export function printResult(result, { log = console.log, error = console.error }
 }
 
 async function main() {
-  const { values, positionals } = parseArgs({ allowPositionals: true, options: { round: { type: 'string' }, work: { type: 'string' }, 'dry-run': { type: 'boolean' }, 'recording-check': { type: 'string' } } })
+  const { values, positionals } = parseArgs({ allowPositionals: true, options: { round: { type: 'string' }, work: { type: 'string' }, 'dry-run': { type: 'boolean' }, 'recording-check': { type: 'string' },
+    'large-complete-page-limit': { type: 'string' }, 'large-no-listening-page-limit': { type: 'string' } } })
   const [paperId, findingsFile] = positionals
   if (!paperId || !findingsFile || positionals.length !== 2 || !values.round) {
-    throw new Error('用法：repair-from-walk.mjs <paperId> <walk-findings.json> --round <1|2> [--work DIR] [--recording-check FILE]')
+    throw new Error('用法：repair-from-walk.mjs <paperId> <walk-findings.json> --round <1|2> [--work DIR] [--recording-check FILE] [--large-complete-page-limit 13] [--large-no-listening-page-limit 11]')
   }
   const result = await repairFromWalk({ paperId, findingsFile: path.resolve(findingsFile), round: Number(values.round),
-    work: values.work && path.resolve(values.work), dryRun: values['dry-run'] === true, recordingCheck: values['recording-check'] && path.resolve(values['recording-check']) })
+    work: values.work && path.resolve(values.work), dryRun: values['dry-run'] === true, recordingCheck: values['recording-check'] && path.resolve(values['recording-check']),
+    pageLimits: Object.fromEntries([['largeCompletePageLimit', values['large-complete-page-limit']], ['largeNoListeningPageLimit', values['large-no-listening-page-limit']]]
+      .flatMap(([key, value]) => (value === undefined ? [] : [[key, Number(value)]]))) })
   printResult(result)
 }
 

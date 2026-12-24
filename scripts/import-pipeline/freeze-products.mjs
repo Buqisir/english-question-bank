@@ -12,8 +12,9 @@ import { buildLocalReviewProjection, hydratedEvidenceBase } from './review.mjs'
 import { renderReviewFixedEdition, renderReviewPdfProduct } from '../../server/import-review/reviewPagination.mjs'
 import { PRODUCT_MANIFEST, productInputDigest, readFrozenProducts } from '../../server/paper-import/frozenProducts.mjs'
 import { ABSENT_BY_EXAM_DESIGN, ANALYSIS_PDF_EDITION, NO_LISTENING_PRODUCT_SCHEMA, productFiles, sourceProductEditions } from '../../server/paper-import/pdfProductSet.mjs'
-import { PAPER_PAGINATION_PLAN_FILE_NAME, productPageLimitsForPlan, validatePaperPaginationPlan } from '../../server/paper-import/paginationPlan.mjs'
+import { PAPER_PAGINATION_PLAN_FILE_NAME, productPageLimitsForPlan, productPlanAuthorization, productPlanVersion, validatePaperPaginationPlan } from '../../server/paper-import/paginationPlan.mjs'
 import { LARGE_PAGE_LIMIT_AUTHORIZATION, EXTENDED_PAGE_LIMIT_AUTHORIZATION } from '../../server/paper-import/pdfPageLimits.mjs'
+import { studentProductPolicy } from '../../server/draft-paper/studentProductPdf.mjs'
 import { renderCompanionAnalysisPdf } from '../../server/exports/companionAnalysisRenderer.mjs'
 import { buildPrintHtml } from '../../server/print-renderer.mjs'
 import { closeChromiumPool } from '../../server/draft-paper/chromiumPool.mjs'
@@ -76,6 +77,29 @@ async function reviseHeadingPlans([dirFlag, dir, editionsFlag, editions]) {
     writeFileSync(path.join(rootDir, PAPER_PAGINATION_PLAN_FILE_NAME), `${stableStringify(valid)}\n`)
   }
   console.log(JSON.stringify(report))
+}
+
+// BUB-138: plan one large edition again under the page ceiling declared for this paper, and save that
+// plan with its authorization. Only a caller that saw the default ceiling fail asks for this.
+async function planLargeEdition([dirFlag, dir, editionFlag, edition, limitFlag, limitText]) {
+  const limit = Number(limitText)
+  if (dirFlag !== '--paper-dir' || editionFlag !== '--edition' || limitFlag !== '--page-limit'
+    || !['largeComplete', 'largeNoListening'].includes(edition)) throw new Error(usage)
+  const rootDir = path.resolve(dir)
+  const projection = buildLocalReviewProjection(rootDir, { requireAnalyses: true })
+  const listeningCount = projection.paginationSlotBindings.filter(slot => slot.familyContractId === 'listening').length
+  const pageLimits = { ...productPageLimitsForPlan(projection.paginationPlan), [`${edition}PageLimit`]: limit }
+  const { targetPages, includeListening, omitCover } = studentProductPolicy(edition, listeningCount, pageLimits)
+  const result = await renderReviewFixedEdition({ ...projection, paginationPlan: null }, edition, buildPrintHtml, undefined, pageLimits)
+  const slots = new Map(projection.paginationSlotBindings.map(({ groupId, slotId }) => [groupId, slotId]))
+  const editions = { ...projection.paginationPlan?.editions, [edition]: { targetPages, includeListening, omitCover, coverGapsPt: null,
+    breakSlotIds: result.plannedBreakGroupIds.map(groupId => slots.get(groupId)), allowSplitOptionBank: false, layout: result.layout } }
+  const schemaVersion = productPlanVersion(editions)
+  const identity = { paperId: projection.paperId, sourceDigest: projection.sourceDigest, candidateDigest: projection.candidateDigest }
+  const plan = validatePaperPaginationPlan({ schemaVersion, ...productPlanAuthorization(schemaVersion, editions), ...identity, editions },
+    { ...identity, slotBindings: projection.paginationSlotBindings, sourceHasListening: listeningCount > 0 })
+  writeFileSync(path.join(rootDir, PAPER_PAGINATION_PLAN_FILE_NAME), `${stableStringify(plan)}\n`)
+  console.log(JSON.stringify({ edition, pageLimit: limit, pageCount: result.pageCount, authorization: plan.pageLimitAuthorization ?? null }))
 }
 
 // The resident Chromium pool renders serially within one process, so
@@ -204,6 +228,7 @@ try {
   const args = process.argv.slice(2)
   if (args[0] === '--render-one') await renderOne(args.slice(1))
   else if (args[0] === '--keep-headings') await reviseHeadingPlans(args.slice(1))
+  else if (args[0] === '--plan-large') await planLargeEdition(args.slice(1))
   else await freeze(args)
 } catch (error) {
   console.error(error.message)
