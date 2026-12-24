@@ -1,6 +1,8 @@
-# 听力导航切段：listening-segment-rule-v9
+# 听力导航切段：listening-segment-rule-v10
 
-文件名沿用历史 v2，本文标题和现行切段实现均为 v9。
+文件名沿用历史 v2，本文标题和现行切段实现均为 v10。
+
+**v10（2026-12-23，BUB-674）**：第一个能认出的开头之前已经有一个完整的结尾，说明前面还有一遍、只是开头听错了。以前这种段照样判「可用」，片段从第二遍开始，学生只听到一遍（18 份卷中招）。现在记 `READING_BEFORE_FIRST_HEAD`，先叫第二个引擎听，两个引擎都定不下来就交 Agent 判断。已经切漏的卷用返修命令的 `L4.first-reading-cut-off` 补回，写法见 `agent-contract.md`。
 
 **v9（2026-12-10）**：段级缓冲之后，起止点再吸附进首词前、末词后的实测安静（`lib-listening-cut-snap.mjs`：-50 dB 且至少 0.2 秒，没有就用 -35 dB 规则静音），并且不晚于首词起点、不早于末词终点。起因：太原 2025 二模第 8 段起点按「上一个识别词」取中点，切进了没有识别词的提示音；第 4 段终点在 -35 dB 处切早，末词尾音还没落下。
 
@@ -30,7 +32,7 @@ Apple SpeechAnalyzer 为主引擎；需要复核的组使用既有 Whisper `smal
 
 | 参数 | 值 |
 | --- | --- |
-| 规则 / 等价表版本 | `listening-segment-rule-v9` / `listening-equivalences-v6` |
+| 规则 / 等价表版本 | `listening-segment-rule-v10` / `listening-equivalences-v6` |
 | 首尾连续锚 | 6 词，身份歧义扩为 12 词，仍歧义则复核 |
 | 可选模糊锚 | 默认关闭，保留既有保护条件 |
 | 正文阈值 | 单遍原文少于 40 词：匹配率与编辑相似度均 ≥0.95；其他均 ≥0.90 |
