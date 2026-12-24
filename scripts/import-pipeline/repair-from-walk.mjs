@@ -57,6 +57,7 @@ import { applyGrammarLabels, GRAMMAR_LABEL_RULE, MISSING_METADATA_RULE } from '.
 import { MATERIALIZATION_FILE, mergeAnswerCorrections, nameReferencesProducer, pdfPages, planLectureSync, removesSpaceOnly, softPublish, unversionedReferences } from './repair.mjs'
 import { planWritingPromptGivens } from './writing-prompt-givens.mjs'
 import { G1_RULE_ID } from '../../shared/paper-qa/writingGivens.mjs'
+import { HEADING_ROLE_RULE, planHeadingRole, withoutSummary } from './lib-heading-role.mjs'
 import { G2_RULE_ID } from '../../shared/paper-qa/writingGivenRoles.mjs'
 import { planWritingGivenPlaces } from './writing-given-places.mjs'
 import { WRITING_GIVENS_REVIEW_FILE } from '../../server/paper-import/writingGivensReview.mjs'
@@ -123,11 +124,13 @@ export function classifyFindings(report) {
   const essays = []
   const labels = []
   const lostReadings = []
+  const headings = []
   for (const finding of report.findings.filter(item => item.route === 'repair')) {
     const { ruleId } = finding
     if (TEXT_REPAIR_RULES.has(ruleId)) text.push(finding)
     else if (SPELLING_RULES.has(ruleId) || ruleId === REVIEWED_EDIT_RULE) spelling.push(finding)
     else if (STRUCTURE_RULES.has(ruleId)) structure.push(finding)
+    else if (ruleId === HEADING_ROLE_RULE) headings.push(finding)
     else if (ruleId === LINE_RESTORE_RULE) lines.push(finding)
     else if (ruleId === TRANSCRIPT_TAIL_RULE) tails.push(finding)
     else if (ruleId === STRAY_TEXT_RULE) strays.push(finding)
@@ -148,7 +151,7 @@ export function classifyFindings(report) {
       skipped.push({ key: finding.key, reason })
     }
   }
-  return { text, options, answers, structure, listening, spelling, promptGivens, lines, tails, spliced, strays, essays, images, pictures, labels, lostReadings, skipped, owner }
+  return { text, options, answers, structure, listening, spelling, promptGivens, lines, tails, spliced, strays, essays, images, pictures, labels, lostReadings, headings, skipped, owner }
 }
 
 // The walk reads the printed number from the page, so it may come as a string ("3").
@@ -455,6 +458,7 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
   // 0a'. Tables cropped as pictures become tables: same bound files, same reflow.
   restored.push(...tablesFromImages({ bundle, plan, documents, fixed, skipped }))
   restored.push(...cleanPictures({ bundle, plan, fixed, skipped }))
+  restored.push(...markHeadings({ bundle, plan, fixed, skipped }))
   // 0. Structure first: a join changes the materialization every later step is bound to.
   const joins = applyStructureRepairs({ bundle, plan, documents, fixed, skipped, owner })
   const materializationBytes = readFileSync(path.join(bundle, MATERIALIZATION_FILE))
@@ -817,6 +821,23 @@ export function cleanPictures({ bundle, plan, fixed, skipped }) {
     cleaned.push({ key: finding.key, reason: planned.basis, mediaId: finding.detail.mediaId, added: [planned.path], removed, targets: [planned.path] })
   }
   return cleaned
+}
+
+// S9 (BUB-640): a title or section head sealed as another role gets its own; no text moves.
+export function markHeadings({ bundle, plan, fixed, skipped }) {
+  const marked = []
+  for (const finding of plan.headings) {
+    const refused = boundToSource(bundle, { confirmationKept: true })
+    const planned = refused ? { reason: refused } : planHeadingRole({ materialization: readJson(path.join(bundle, MATERIALIZATION_FILE)),
+      joined: new Set(joinedBlocks(bundle).flat()) }, finding)
+    if (planned.reason) { skipped.push({ key: finding.key, reason: planned.reason }); continue }
+    writeSource(bundle, { materialization: planned.materialization, confirmation: null, review: readJson(path.join(bundle, REVIEW_FILE)), cut: planned.target })
+    const summariesFile = path.join(bundle, SUMMARIES_FILE)
+    if (existsSync(summariesFile)) writeFileSync(summariesFile, jsonText(withoutSummary(readJson(summariesFile), planned.blockId)))
+    fixed.push(finding.key)
+    marked.push({ key: finding.key, reason: finding.detail.reason, change: planned.change, paragraphs: true, targets: [planned.target] })
+  }
+  return marked
 }
 
 const hasBlockPointer = value => (typeof value === 'string' ? BLOCK_POINTER.test(value)
@@ -1406,7 +1427,7 @@ export async function repairFromWalk({ paperId, findingsFile, round, work, dryRu
   const plan = classifyFindings(report)
   const result = { paperId, fromRevisionId: report.revisionId, revisionId: null, softPublished: false,
     fixed: [], skipped: plan.skipped, owner: plan.owner }
-  if (!plan.text.length && !plan.options.length && !plan.answers.length && !plan.structure.length && !plan.listening.length && !plan.spelling.length && !plan.promptGivens.length && !plan.lines.length && !plan.tails.length && !plan.spliced.length && !plan.strays.length && !plan.essays.length && !plan.images.length && !plan.pictures.length && !plan.labels.length && !plan.lostReadings.length) {
+  if (!plan.text.length && !plan.options.length && !plan.answers.length && !plan.structure.length && !plan.listening.length && !plan.spelling.length && !plan.promptGivens.length && !plan.lines.length && !plan.tails.length && !plan.spliced.length && !plan.strays.length && !plan.essays.length && !plan.images.length && !plan.pictures.length && !plan.labels.length && !plan.lostReadings.length && !plan.headings.length) {
     if (!existsSync(requestFile)) writeFileSync(requestFile, jsonText(identity))
     writeUploadReceipt(resultFile, result)
     return result
