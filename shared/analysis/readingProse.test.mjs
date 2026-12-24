@@ -47,3 +47,32 @@ test('the full stop inside "Ph. D." does not end a sentence (BUB-655)', () => {
   assert.equal(count('I became a mentor during my second year of Ph. D. but got little guidance. I learned only by doing.'), 2)
   assert.equal(count('He got a Ph.D. in art. He left.'), 2)
 })
+
+const placesOf = lines => {
+  const passage = { passage: { paragraphs: lines.map((line, index) => ({ paragraphId: `p${index}`,
+    ...(typeof line === 'string' ? { text: line } : line) })) } }
+  return lines.map((_, index) => passagePlace(passage, `p${index}`))
+}
+
+test('lettered clauses are named by their letter, not by a short one before them (BUB-655)', () => {
+  const long = 'All materials must be submitted by 4:00 pm on the due date. Extensions are only granted by the Head of History.'
+  assert.deepEqual(placesOf(['JOAN GREEN HIGH SCHOOL', 'Handed out: Week 4', 'A. Over eight weeks, we have studied two movements. Write an essay.',
+    'B. The essay must analyze both movements by addressing:', '• Key milestones;', 'C. The essay must be the student’s original work;',
+    '• Full access to class resources.', `D. ${long}`]),
+  ['标题', '小标题', 'A 条', 'B 条', 'B 条', 'C 条', 'C 条', 'D 条'])
+  // Lettered heads stay heads.
+  assert.deepEqual(placesOf(['Read on.', 'A. Go outside', 'Walk every day.', 'B. Sleep well', 'Go to bed early.', 'C. Eat well', 'Cook at home.']),
+    ['开头', '小标题', 'A. Go outside', '小标题', 'B. Sleep well', '小标题', 'C. Eat well'])
+})
+
+test('the paragraph after the last numbered section closes the passage (BUB-655)', () => {
+  const head = text => ({ text, role: 'subtitle' })
+  const spots = ['Here are my top three.', head('3. The Eastman Quad'), 'It is already comfortable.', head('2. Fauver Stadium'), 'It is quiet.',
+    head('1. The Boats from the Rowing Teams'), 'The boat moves slowly.']
+  assert.deepEqual(placesOf([...spots, 'I suggest everyone find a spot to nap.']),
+    ['开头', '小标题', '3. The Eastman Quad', '小标题', '2. Fauver Stadium', '小标题', '1. The Boats from the Rowing Teams', '结尾'])
+  assert.equal(placesOf(spots).at(-1), '1. The Boats from the Rowing Teams')
+  // Heads without numbers do not tell a closing paragraph from the last section's own second one.
+  assert.equal(placesOf([head('Tickets'), 'Buy online.', head('Schedule'), 'Doors: 6 p.m.', head('About the Comedian'), 'Shane is funny.', 'He tours.']).at(-1),
+    'About the Comedian 第 2 段')
+})

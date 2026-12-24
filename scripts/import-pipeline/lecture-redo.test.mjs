@@ -12,7 +12,7 @@ import { ANALYSIS_PDF_EDITION, productFiles } from '../../server/paper-import/pd
 import { PAPER_PDF_EDITIONS } from '../../shared/paperPdfProducts.mjs'
 import { freezeReviewFixture } from '../lib/reviewPublicationFixture.mjs'
 import { makeFixture } from '../verify-nck1-source-materialization.mjs'
-import { assertLectureAnalysisPdf, buildLectureGroupRequest, completeStagedDraft, draftsForMerge, fixListeningTranslation, pushPreparedCandidate, withoutPrintedEssay, withPrintedEssay, writingGivenLines } from './lecture-redo.mjs'
+import { assertLectureAnalysisPdf, buildLectureGroupRequest, completeStagedDraft, draftsForMerge, fixListeningTranslation, pushPreparedCandidate, underlinedParts, withoutPrintedEssay, withPrintedEssay, writingGivenLines } from './lecture-redo.mjs'
 import { reviewManifest } from './review.mjs'
 
 const base = { id: 'rev-12345678-abcd', paperId: 'paper-fixture' }
@@ -276,4 +276,20 @@ test('listening translation fix changes one Chinese phrase and nothing else', ()
   const twice = structuredClone(analysis)
   twice.materials['segment-1'].sentences[0].zh = '香农和罗德。'
   throws(() => fixListeningTranslation(Buffer.from(JSON.stringify(twice)), fix), /现有 2 处/u)
+})
+
+test('the request says which words the page underlines', () => {
+  const run = (text, marks) => ({ kind: 'text', nodeId: 'run', text, ...(marks ? { marks } : {}) })
+  const paragraph = (nodeId, ...inlines) => ({ kind: 'paragraph', nodeId, inlines })
+  const candidate = { interpretation: { groups: [
+    { groupId: 'other', content: { blocks: [paragraph('o:1', run('Not here', ['underline']))] } },
+    { groupId: 'c', content: { blocks: [
+      paragraph('c:1', run('She leaked these. '), run('A lot of ', ['bold', 'underline']), run('stories', ['underline']), run(' soon ran', ['bold'])),
+      paragraph('c:2', run('It', ['underline']), run(' ', ['underline'])),
+      { kind: 'table', nodeId: 'c:3', rows: [{ cells: [{ blocks: [paragraph('c:3:1', run('yield', ['underline']))] }] }] },
+    ] } },
+  ] } }
+  deepStrictEqual(underlinedParts(candidate, 'c'), [
+    { paragraphId: 'c:1', text: 'A lot of stories' }, { paragraphId: 'c:2', text: 'It ' }, { paragraphId: 'c:3:1', text: 'yield' }])
+  deepStrictEqual(underlinedParts(candidate, 'missing'), [])
 })

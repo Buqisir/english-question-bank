@@ -214,6 +214,28 @@ export function lecturePictures(source, media = []) {
     mediaId, sha256, shownSha256: displayVariant?.sha256 ?? sha256, figureBlockDigest: figureBlock ? digestJson(figureBlock) : null }))
 }
 
+// What the page underlines in the group, as { paragraphId, text }. The analysis paragraphs carry plain text,
+// so a question about "the underlined part" would otherwise reach the writer without saying which part.
+export function underlinedParts(candidate, groupId) {
+  const parts = []
+  let paragraphId = null, open = false
+  const visit = node => {
+    if (Array.isArray(node)) return node.forEach(visit)
+    if (!node || typeof node !== 'object') return
+    if (node.kind === 'paragraph') [paragraphId, open] = [node.nodeId, false]
+    if (typeof node.text === 'string') {
+      const underlined = node.marks?.includes('underline') ?? false
+      if (underlined && open) parts.at(-1).text += node.text
+      else if (underlined) parts.push({ paragraphId, text: node.text })
+      open = underlined
+      return
+    }
+    Object.values(node).forEach(visit)
+  }
+  visit(candidate.interpretation.groups.find(group => group.groupId === groupId)?.content.blocks)
+  return parts.filter(({ text }) => text.trim())
+}
+
 // `skipped` is the INDEX.md line; `withoutContract` is the same groups as data (BUB-625: the import
 // report and the done sheet must show them with the reason, never leave them out).
 export function buildLectureRequests(sealed, projection) {
@@ -225,8 +247,11 @@ export function buildLectureRequests(sealed, projection) {
     const numbers = source.questions.map(question => question.canonicalNumber)
     const descriptor = NCK1_STAGED_ANALYSIS_FILES.find(item => item.key === stagedKey(source))
     if (descriptor) {
+      const underlined = underlinedParts(projection.candidate, source.groupId)
+      // Beside sourceGroup, which merge compares with the saved request: requests written before this stay valid.
       requested.push({ ...descriptor, numbers,
-        request: { ...buildLectureGroupRequest(projection, source, order + 1, descriptor.key), pictures: lecturePictures(source, materialization.media) } })
+        request: { ...buildLectureGroupRequest(projection, source, order + 1, descriptor.key), pictures: lecturePictures(source, materialization.media),
+          ...(underlined.length ? { underlined } : {}) } })
     } else {
       skipped.push(`- ${source.slotId}（${range(numbers)}）缺少讲评合同，跳过。`)
       withoutContract.push({ slotId: source.slotId, numbers, reason: '这种题型没有讲评合同，写不了解析' })
@@ -271,7 +296,7 @@ async function prepare(work, paperId) {
       const file = `${key}.request.json`
       const draftPath = path.join(work, 'drafts', draftName(base, key))
       writeJson(path.join(staging, file), { ...request, baseRevisionId: base.id, draftPath,
-        instructions: '按权威答案写完整 JSON。精确引用题面，保留来源 ID。只输出讲评对象。' })
+        instructions: `按权威答案写完整 JSON。精确引用题面，保留来源 ID。${request.underlined ? 'underlined 是原卷画线的字，问画线部分的题按它讲。' : ''}只输出讲评对象。` })
       index.push(`| ${file} | ${output} | ${range(numbers)} | \`${draftPath}\` |`)
     }
     writeFileSync(path.join(staging, 'INDEX.md'), [...index, '', ...skipped, ''].join('\n'))

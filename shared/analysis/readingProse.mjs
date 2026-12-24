@@ -121,6 +121,24 @@ function isShortHeading(text) {
 const TABLE_CELL = /^cell:|:cell-\d+-\d+$/u
 export const isTableCell = paragraphId => typeof paragraphId === 'string' && TABLE_CELL.test(paragraphId)
 
+// Lettered clauses (A. Over eight weeks, … | B. The essay must … | • Causes … | C. …) where at least one
+// runs too long to be a head: each is named by its letter with the bullets under it, so that a short
+// one does not become the head of the clauses after it (BUB-655). Three or more in order from A.
+function letteredItems(texts, short) {
+  const items = new Map()
+  const letters = [...texts.keys()].filter(index => /^[A-Z][.．]\s+\S/u.test(texts[index]))
+  const start = letters.findIndex(index => texts[index][0] === 'A')
+  const run = start < 0 ? [] : letters.slice(start)
+    .filter((index, order) => texts[index].charCodeAt(0) === 65 + order)
+  if (run.length < 3 || run.every(index => short[index])) return items
+  for (const index of run) {
+    const name = `${texts[index][0]} 条`
+    items.set(index, name)
+    for (let next = index + 1; /^[-•\u00b7●]\s/u.test(texts[next] ?? ''); next += 1) items.set(next, name)
+  }
+  return items
+}
+
 export function passagePlace(group, paragraphId) {
   const paragraphs = array(group?.passage?.paragraphs)
   const texts = paragraphs.map(paragraph => nonEmptyString(paragraph?.text).trim())
@@ -169,9 +187,10 @@ export function passagePlace(group, paragraphId) {
   const ranked = new Set([...texts.keys()].filter(index =>
     rank(index) === rank(index - 1) + 1 || rank(index) === rank(index + 1) - 1))
   for (const index of [...ranked]) if (index > 1 && short[index - 1] && !ranked.has(index - 1)) ranked.add(index - 1)
+  const itemAt = letteredItems(texts, short)
   const headingRoles = paragraphs.map((paragraph, index) => {
     if (paragraph?.role === 'title' || paragraph?.role === 'subtitle') return paragraph.role
-    if (!short[index] || ranked.has(index) || /^[©◎]/u.test(texts[index])) return null
+    if (!short[index] || ranked.has(index) || itemAt.has(index) || /^[©◎]/u.test(texts[index])) return null
     if (index === 0) return hasTitle ? null : 'title'
     return !marked && index < paragraphs.length - 1 && !listed(index) && !items.has(index) && !field(index) ? 'subtitle' : null
   })
@@ -197,6 +216,11 @@ export function passagePlace(group, paragraphId) {
       sections.push({ heading: tail || texts[index], ids: [] })
       continue
     }
+    if (itemAt.has(index)) {
+      if (itemAt.get(index) !== itemAt.get(index - 1)) sections.push({ heading: itemAt.get(index), ids: [] })
+      sections.at(-1).cells = [...array(sections.at(-1).cells), paragraph.paragraphId]
+      continue
+    }
     if (sections.length === 0) sections.push({ heading: '', ids: [] })
     if (isTableCell(paragraph.paragraphId) || ranked.has(index)) {
       sections.at(-1).cells = [...array(sections.at(-1).cells), paragraph.paragraphId]
@@ -211,6 +235,13 @@ export function passagePlace(group, paragraphId) {
     if (ids.length > 0 && (signedQuote || startsLowerCase(texts[index]))) ids.push([ids.pop(), paragraph.paragraphId].flat())
     else ids.push(paragraph.paragraphId)
   }
+  // Under numbered heads (3. The Eastman Quad | 2. Fauver Stadium | 1. The Boats …) the paragraph the last
+  // section has over the others, which all have as many as each other, closes the whole passage (BUB-655).
+  const heads = sections.filter(section => section.heading)
+  const last = heads.at(-1)
+  const each = heads[0]?.ids.length
+  if (heads.length > 2 && each && last.ids.length === each + 1 && heads.every(section => /^\d{1,2}[.．、)]\s*\S/u.test(section.heading)
+    && (section === last || section.ids.length === each))) sections.push({ heading: '结尾', ids: [last.ids.pop()] })
   const headingIndex = paragraphs.findIndex(paragraph => paragraph.paragraphId === paragraphId)
   const role = headingRoles[headingIndex]
   if (role === 'title') return '标题'
