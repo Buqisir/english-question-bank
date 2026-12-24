@@ -35,6 +35,7 @@ const ENTRY_ID = '/@draft-shell-primitives-harness/entry.js'
 // 不写 JSX，免得虚拟模块还要过 React 插件；构件本身照常由 Vite + React 插件编译。
 const entrySource = `
 import { createElement as h, StrictMode, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 import '/src/index.css'
 import { SidePanel } from '/src/shared-ui/SidePanel.tsx'
@@ -50,7 +51,7 @@ function App() {
   const [preset, setPreset] = useState('fit')
   const [tab, setTab] = useState('structure')
   const [busy, setBusy] = useState(false)
-  window.__setOpen = setOpen
+  window.__setOpen = (value) => flushSync(() => setOpen(value))
   window.__setBusy = setBusy
   return h('div', { id: 'desk', style: { display: 'grid', gridTemplateColumns: open ? '248px 1fr' : '1fr', gap: '24px', padding: '24px' } },
     h(SidePanel, { side: 'left', open, title: '结构', onClose: () => setOpen(false), closeLabel: '收起结构栏', stickyTop: 12 },
@@ -159,6 +160,7 @@ try {
   await page.click('#open-panel')
   await sleep(300)
   // 钉住的栏关上那一刻：data-open=false 立刻 display:none，网格不被它多占一帧。
+  // 真点击是当场提交的；脚本里直接改状态要等下一个任务，机器忙时会晚过这一帧，所以 __setOpen 用 flushSync。
   const closingDisplay = await page.evaluate(() => new Promise((resolve) => {
     window.__setOpen(false)
     requestAnimationFrame(() => {
