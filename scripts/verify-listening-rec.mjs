@@ -13,5 +13,8 @@ const result = spawnSync(process.execPath, ['--test', path.join(root, 'server/li
   // BUB-475: listening topic vectors (side store, pending/upload by kind, ranking, recording clusters).
   path.join(root, 'server/listening-rec/listeningVectors.test.mjs'),
   path.join(root, 'scripts/import-pipeline/listening-rec-labels.test.mjs'),
-  path.join(root, 'server/listening-rec/state.test.mjs')], { cwd: root, stdio: 'inherit' })
+  path.join(root, 'server/listening-rec/state.test.mjs'),
+  // BUB-648: phone listening (mastered rule, finder, notebook order / transfer / progress).
+  path.join(root, 'server/listening-rec/listeningPhone.test.mjs'),
+  path.join(root, 'server/listening-notebook/store.test.mjs')], { cwd: root, stdio: 'inherit' })
 process.exit(result.status ?? 1)

@@ -17,7 +17,7 @@ import { DICTATION_CAUSE_HINTS } from '../../shared/listening-rec/dictation.mjs'
 import { buildRecLabelsV2, validateRecLabelsV2 } from '../../shared/listening-rec/recLabels.mjs'
 import { listeningProgress } from './progress.mjs'
 import { materialKey, rankMaterials, seedOf } from './rank.mjs'
-import { createListeningRecRoutes } from './routes.mjs'
+import { createListeningRecRoutes, DICTATION_WORD } from './routes.mjs'
 
 const words = count => Array.from({ length: count }, (_, index) => `word${String.fromCharCode(97 + (index % 26))}`).join(' ')
 
@@ -272,6 +272,35 @@ test('dictation: contractions, numbers and small typos count as heard; missed wo
   assert.equal(dictationCause({ missed: [{ word: 'studies', kind: 'content' }], isKnown: word => word === 'study' }), 'sound', 'inflected forms find the headword')
   assert.equal(dictationCause({ missed: [{ word: 'cello', kind: 'content' }], isKnown: () => false }), 'vocabulary')
   assert.equal(dictationCause({ missed: [{ word: 'to', kind: 'function' }], unknown: ['to'] }), 'vocabulary')
+})
+
+test('dictation: numbers count by value, however they are written', () => {
+  const ok = (sentence, typed) => {
+    const result = compareDictation(sentence, 'sentence', typed)
+    assert.deepEqual(result.missed, [], `${sentence} <- ${typed}`)
+    assert.equal(result.correct, result.asked, `${sentence} <- ${typed}`)
+  }
+  for (const typed of ['1500', '1,500', 'fifteen hundred', 'one thousand five hundred', '$1500']) ok('It costs $1,500 a year.', `it costs ${typed} a year`)
+  for (const typed of ['20', 'twenty']) for (const other of ['30', '£30', 'thirty']) ok('Yes, we’re expecting 20 people, and £30 per person.', `yes were expecting ${typed} people and ${other} per person`)
+  for (const typed of ['3.5', '3.50', '$3.50']) ok('That is $3.50.', `that is ${typed}`)
+  for (const typed of ['10:30', '10.30', '10 30', 'ten thirty', '1030']) ok('Come at 10:30 p.m.', `come at ${typed} pm`)
+  for (const typed of ['6', '6:00', 'six', "six o'clock"]) ok('It opens at 6:00 daily.', `it opens at ${typed} daily`)
+  for (const typed of ['5%', '5', 'five percent']) ok('Take 5% off.', `take ${typed} off`)
+  for (const typed of ['well-known', 'wellknown', 'well known']) ok('A well-known singer.', `a ${typed} singer`)
+  for (const typed of ['300', 'three hundred']) { ok('There are 300 seats.', `there are ${typed} seats`); ok('There are three hundred seats.', `there are ${typed} seats`) }
+  for (const typed of ['1998', 'nineteen ninety-eight']) ok('He moved in 1998 again.', `he moved in ${typed} again`)
+  ok('Hurry up.We’ll go to the U.S. at 8 p.m. with Mrs.Green.', 'hurry up we’ll go to the US at 8 pm with mrs green')
+  ok('There is a $100 fee.', 'there is a 100 fee')
+  for (const typed of ['5mm', '5 mm']) ok('It is 5mm wide.', `it is ${typed} wide`)
+
+  assert.deepEqual(compareDictation('It costs $1,500 a year.', 'sentence', 'it costs 1,600 a year').missed, [{ word: '1,500', kind: 'number' }], 'a different number is still wrong')
+  assert.deepEqual(compareDictation('There are 300 seats.', 'sentence', 'there are three seats').missed.map(item => item.word), ['300'])
+  assert.deepEqual(compareDictation('It opens at 6:00.', 'sentence', 'it opens at 7').missed.map(item => item.word), ['6', '00'])
+
+  const party = 'Yes, we’re expecting 20 people, and we’re aiming for £30 per person.'
+  const [twenty, thirty] = dictationBlanks(party)
+  for (const typed of ['30', '£30', 'thirty']) assert.equal(compareDictation(party, 'blanks', { [twenty]: '20', [thirty]: typed }).correct, 2, typed)
+  assert.equal(compareDictation(party, 'blanks', { [twenty]: '12' }).correct, 0)
 })
 
 test('dictation: a mistake takes the cause of a dictation done after its latest attempt, same version', () => {
@@ -749,4 +778,12 @@ test('BUB-650: a paper is read in small steps; a file written between two of the
     }
     assert.ok(turns >= 10, `the build ended after ${turns} turns`)
   } finally { rmSync(root, { recursive: true, force: true }) }
+})
+
+test('dictation: every missed word the comparison returns is accepted by the save route', () => {
+  for (const sentence of ['It costs $1,500 a year, or 3.50 a day.', 'Come at 10:30 p.m. on the 5th, Mr. O’Neil said.', 'A 5mm well-known U.S. constructor in the 1980s.']) {
+    const { missed } = compareDictation(sentence, 'sentence', 'nothing')
+    assert.ok(missed.length > 3)
+    for (const { word } of missed) assert.match(word, DICTATION_WORD, `${sentence}: ${word}`)
+  }
 })

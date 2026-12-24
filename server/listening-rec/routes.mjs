@@ -239,7 +239,8 @@ function saveAttempts({ request, context, input }) {
   return { recorded, duplicates, answeredCorrectly, ...(skipped.length ? { skipped } : {}) }
 }
 
-const DICTATION_WORD = /^[\p{L}\p{N}][\p{L}\p{N}'’‘ʼ.-]{0,39}$/u
+/** 和 shared/listening-rec/dictation.mjs 切出来的词对得上：1,500、3.50、p.m 都是一个词。 */
+export const DICTATION_WORD = /^[\p{L}\p{N}][\p{L}\p{N}'’‘ʼ.,-]{0,39}$/u
 const MAX_DICTATION_WORDS = 120
 
 function dictationInput(input) {

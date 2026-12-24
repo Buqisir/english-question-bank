@@ -2,6 +2,7 @@
 //
 // 比对前先规范化：大小写、标点、弯引号不算；I'm 和 I am、can't 和 can not、15 和 fifteen 算同一个。
 // 拼错一两个字母算「拼写小错」，不算没听出来（参考 H5P Dictation 的做法）。
+// 数字按数值比：1,500 = 1500 = fifteen hundred，3.50 = 3.5，10:30 = 10.30，6:00 只写 6 也对；£、$、% 不算。
 // 漏掉或写错的词分四类：弱读功能词、数字、专名、实词。
 // 错因（学生侧）：听写全对还答错 → 同义替换没对上；漏的有超纲词或学生自己点了「不认识」→ 不认识词；
 // 其余 → 没听清连读弱读。
@@ -34,7 +35,7 @@ const NUMBER_WORDS = Object.freeze({
   zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
   eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18,
   nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90,
-  hundred: 100, thousand: 1000,
+  hundred: 100, thousand: 1000, million: 1000000,
   first: '1st', second: '2nd', third: '3rd', fourth: '4th', fifth: '5th',
 })
 
@@ -50,11 +51,17 @@ function fold(text) {
   return text.normalize('NFKC').toLowerCase().replace(/[’‘ʼ`]/g, "'")
 }
 
+/** 1,500 → 1500；3.50 → 3.5。 */
+function plainNumber(text) {
+  const digits = text.replace(/,(?=\d{3})/g, '')
+  return /^\d+\.\d+$/.test(digits) ? digits.replace(/\.?0+$/, '') : digits
+}
+
 /** 一个词规范化成一到几个比较单位，每个单位可以有几种等价写法。 */
 function units(raw) {
   const word = fold(raw).replace(/^'+|'+$/g, '')
   if (!word) return []
-  if (CONTRACTIONS[word]) return CONTRACTIONS[word].map(item => [item])
+  if (Object.hasOwn(CONTRACTIONS, word)) return CONTRACTIONS[word].map(item => [item])
   let match = word.match(/^(\w+)n't$/)
   if (match) return [[match[1]], ['not']]
   match = word.match(/^(\w+)'(re|ve|ll|d|m)$/)
@@ -77,6 +84,10 @@ function units(raw) {
     match = plain.match(/^(you|we|they)re$/)
     if (match) return [[match[1]], ['are']]
   }
+  if (/^\d[\d,]*(?:\.\d+)?$/.test(plain) && plainNumber(plain) !== plain) return units(plainNumber(plain))
+  // 5mm、1980s：数和后面的字母分开比，写成 5 mm 也对。
+  match = plain.match(/^(\d+(?:\.\d+)?)(?!(?:st|nd|rd|th)$)(\p{L}+)$/u)
+  if (match) return [...units(match[1]), [match[2]]]
   // 21–99 的非整十数拆成「几十 + 几」，和 twenty-five 这种拆开的写法一一对上。
   if (/^[2-9][1-9]$/.test(plain)) return [[`${plain[0]}0`], [plain[1]]]
   if (/^\d+(st|nd|rd|th)?$/.test(plain)) return [[plain]]
@@ -84,19 +95,41 @@ function units(raw) {
   return [[plain]]
 }
 
-/** 原句拆成显示用的词（保留原样）和比较单位。连字符、斜杠两边算两个词。 */
+// 原句和学生写的用同一种切法。点和逗号只在数字里（1,500、3.50、1.5K）和单个字母的缩写里（p.m.、U.S.）算词的一部分，
+// 句号后面漏了空格的（over.We）照样是两个词。
+const WORD = new RegExp([
+  String.raw`(?<!\d)\d{1,3}(?:,\d{3})+(?!\d)(?:\.\d+)?`,
+  String.raw`\d+\.\d+\p{L}*`,
+  String.raw`(?<![\p{L}\p{N}])(?:\p{L}\.)+\p{L}(?![\p{L}\p{N}'’‘ʼ])`,
+  String.raw`[\p{L}\p{N}][\p{L}\p{N}'’‘ʼ]*[\p{L}\p{N}]|[\p{L}\p{N}]`,
+].join('|'), 'gu')
+/** 比对和记生词用不带点的写法（p.m → pm）。 */
+const undotted = word => word.replace(/\.(?=\D|$)/g, '')
+
+/**
+ * 原句拆成显示用的词（保留原样）和比较单位。连字符、斜杠两边算两个词。
+ * 标点按原句的空格归位，拼回去和原句一样：空格前的归前一个词（trail），空格后的归后一个词（lead：£30、“Yes、(laughs）；
+ * 中间没有空格的（10:30、twenty-five）前一个词带 glued，显示时不留空。
+ */
 export function dictationWords(sentence) {
   const text = String(sentence).normalize('NFKC')
-  const pattern = /[\p{L}\p{N}][\p{L}\p{N}'’‘ʼ.]*[\p{L}\p{N}]|[\p{L}\p{N}]/gu
-  const matches = [...text.matchAll(pattern)]
+  const matches = [...text.matchAll(WORD)]
+  // 每个词前面那段标点里，最后一处空格之后的归它自己。
+  const leadOf = index => {
+    const before = matches[index - 1]
+    const gap = text.slice(before ? before.index + before[0].length : 0, matches[index].index)
+    return !before || /\s/.test(gap) ? gap.match(/\S*$/)[0] : ''
+  }
   return matches.map((match, index) => {
-    const clean = match[0].replace(/\.(?=\D|$)/g, '')
-    // 词后面紧跟的标点（逗号、句号、问号）对照时照原样显示，不参与比较。
+    // display 是比对用的写法；显示用原样（shown）。
+    const clean = undotted(match[0])
     const end = match.index + match[0].length
-    const next = matches[index + 1]?.index ?? text.length
-    const trail = (match[0].slice(clean.length) + text.slice(end, next)).replace(/\s+/g, '')
+    const next = matches[index + 1]
+    const gap = text.slice(end, next?.index ?? text.length)
+    const trail = gap.slice(0, gap.length - (next ? leadOf(index + 1).length : 0)).replace(/\s+/g, '')
     // start/end：词在原句里的 UTF-16 下标（听句填词听写单按它对齐连读标注）。
-    return { display: clean, trail, index, start: match.index, end: match.index + clean.length, units: units(clean), kind: wordKind(clean, index) }
+    return { display: clean, shown: match[0], lead: leadOf(index), trail, glued: Boolean(next) && !/\s/.test(gap),
+      index, start: match.index, end, units: units(clean), kind: wordKind(clean, index) }
   })
 }
 
@@ -110,9 +143,65 @@ export function wordKind(display, index = 1) {
   return 'content'
 }
 
-function typedUnits(text) {
-  const words = String(text).normalize('NFKC').match(/[\p{L}\p{N}][\p{L}\p{N}'’‘ʼ]*/gu) ?? []
-  return words.flatMap(word => units(word))
+/** 整点的 00（6:00 录音里只念 six）：没写不算漏，也不挖空。 */
+const silentMinutes = (words, word) => word.display === '00' && words[word.index - 1]?.trail === ':'
+
+/** 1–99 念出来是哪几个比较单位。 */
+const spellTens = n => n <= 20 || n % 10 === 0 ? [String(n)] : [String(n - n % 10), String(n % 10)]
+
+/** 一个整数的几种念法，写成比较单位：300 → three hundred、a hundred；1500 → one thousand five hundred、fifteen hundred；1998 → nineteen ninety-eight。 */
+function spellings(value) {
+  const say = (n, and) => {
+    for (const unit of [1000000, 1000, 100]) {
+      if (n < unit) continue
+      const rest = n % unit
+      return [...say(Math.floor(n / unit), and), String(unit), ...rest ? [...and && rest < 100 ? ['and'] : [], ...say(rest, and)] : []]
+    }
+    return spellTens(n)
+  }
+  const list = [say(value, true), say(value, false)]
+  if (value > 1000 && value < 10000 && value % 1000 !== 0) {
+    if (value % 100 === 0) list.push([...spellTens(value / 100), '100'])
+    else if (value % 100 >= 10) list.push([...spellTens(Math.floor(value / 100)), ...spellTens(value % 100)])
+  }
+  // one hundred 也说 a hundred。
+  return [...list, ...list.filter(item => item[0] === '1').map(item => ['a', ...item.slice(1)])]
+}
+
+const isBigInteger = text => /^[1-9]\d{2,8}$/.test(text)
+
+/**
+ * 学生写的拆成比较单位。words 是要对的那几个词，用来认同一个东西的几种写法：
+ * p.m.、U.S. 打不打点；10:30 写成 10.30；连字符词写成一个词（wellknown）；300 写成 three hundred，反过来也算。
+ */
+function typedUnits(text, words) {
+  const joined = new Map()
+  for (let from = 0; from < words.length; from += 1) {
+    for (let to = from + 1; to < words.length && words[to - 1].glued; to += 1) {
+      const run = words.slice(from, to + 1)
+      for (const mark of ['', '.']) joined.set(fold(run.map(word => word.display).join(mark)), run.flatMap(word => word.units))
+    }
+  }
+  const typed = (String(text).normalize('NFKC').match(WORD) ?? []).map(undotted).flatMap(word => joined.get(fold(word)) ?? units(word))
+  const expected = words.flatMap(word => word.units)
+  // 「a $100 fee」里的 100 是数字，不是 a hundred。
+  const at = (list, wanted, from) => wanted.every((item, index) => list[from + index]?.includes(item)
+    && (!/^1(00|000|000000)$/.test(item) || list[from + index].length > 1))
+  const find = (list, wanted) => list.findIndex((_, from) => at(list, wanted, from))
+  // 原句是阿拉伯数字、学生写成英文。
+  for (const [number, ...others] of expected) {
+    if (others.length || !isBigInteger(number)) continue
+    for (const spelling of spellings(Number(number)).sort((a, b) => b.length - a.length)) {
+      const from = find(typed, spelling)
+      if (from >= 0) { typed.splice(from, spelling.length, [number]); break }
+    }
+  }
+  // 原句是英文、学生写成阿拉伯数字。
+  return typed.flatMap(unit => {
+    if (unit.length > 1 || !isBigInteger(unit[0]) || expected.some(item => item.length === 1 && item[0] === unit[0])) return [unit]
+    const from = spellings(Number(unit[0])).map(spelling => [find(expected, spelling), spelling.length]).find(([index]) => index >= 0)
+    return from ? expected.slice(from[0], from[0] + from[1]) : [unit]
+  })
 }
 
 function editDistance(a, b) {
@@ -189,7 +278,7 @@ function alignSentence(words, typed) {
 /** 挖空模式挖哪几个词：数字、专名、长实词优先，按句长挖 2–4 个；功能词不挖。 */
 export function dictationBlanks(sentence) {
   const words = dictationWords(sentence)
-  const score = word => ({ number: 4, proper: 3, content: word.display.length >= 5 ? 2 : 1, function: 0 })[word.kind]
+  const score = word => silentMinutes(words, word) ? 0 : ({ number: 4, proper: 3, content: word.display.length >= 5 ? 2 : 1, function: 0 })[word.kind]
   // 整句都是功能词（Yes. / Not at all.）时，就挖功能词。
   const candidates = words.some(word => score(word) > 0) ? words.filter(word => score(word) > 0) : words
   const count = Math.min(candidates.length, Math.max(2, Math.min(4, Math.round(words.length / 5))))
@@ -213,15 +302,20 @@ export function compareDictation(sentence, mode, input) {
     const blanks = new Set(dictationBlanks(sentence))
     byWord = new Map(words.map(word => {
       if (!blanks.has(word.index)) return [word.index, { status: 'given', typed: null }]
-      const typed = typedUnits(input?.[word.index] ?? '')
+      const typed = typedUnits(input?.[word.index] ?? '', [{ ...word, glued: false }])
       if (!typed.length) return [word.index, { status: 'missed', typed: null }]
       const aligned = alignSentence([{ ...word, index: 0 }], typed)
       return [word.index, aligned.byWord.get(0)]
     }))
   } else {
-    ({ byWord, extra } = alignSentence(words, typedUnits(input)))
+    ({ byWord, extra } = alignSentence(words, typedUnits(input, words)))
+    for (const word of words) {
+if (!silentMinutes(words, word) || byWord.get(word.index - 1).status !== 'ok') continue
+      // o'clock 这类字会落到 00 上；写成别的数字才算错。
+      if (!/\d/.test(byWord.get(word.index).typed ?? '')) byWord.set(word.index, { status: 'ok', typed: null })
+    }
   }
-  const results = words.map(word => ({ display: word.display, trail: word.trail, kind: word.kind, ...byWord.get(word.index) }))
+  const results = words.map(word => ({ display: word.display, shown: word.shown, lead: word.lead, trail: word.trail, glued: word.glued, kind: word.kind, ...byWord.get(word.index) }))
   const asked = results.filter(word => word.status !== 'given')
   const missed = asked.filter(word => word.status === 'missed' || word.status === 'wrong')
     .map(word => ({ word: word.display, kind: word.kind }))
