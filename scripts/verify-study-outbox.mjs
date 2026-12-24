@@ -1,0 +1,253 @@
+// 学习记录待发箱（app/src/services/studyOutbox.ts，BUB-654）的规则：断网不丢、一条坏的不卡住其余、换账号不串、
+// 补发不改作答时间、听写发到后接着放进复习、接过旧的两个本机键。只跑模块，不开浏览器；页面上的样子见 verify-study-outbox-pages.mjs。
+import assert from 'node:assert/strict'
+import path from 'node:path'
+import { createServer } from '../app/node_modules/vite/dist/node/index.js'
+
+const root = path.resolve(import.meta.dirname, '..')
+const store = new Map()
+globalThis.localStorage = {
+  get length() { return store.size },
+  key: index => [...store.keys()][index] ?? null,
+  getItem: key => store.get(key) ?? null,
+  setItem: (key, value) => { store.set(key, String(value)) },
+  removeItem: key => { store.delete(key) },
+}
+globalThis.window = new EventTarget()
+globalThis.document = Object.assign(new EventTarget(), { visibilityState: 'visible' })
+const warnings = []
+console.warn = (...args) => { warnings.push(args.join(' ')) }
+
+const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
+const posted = []
+let answer = () => json(200, {})
+globalThis.fetch = async (url, init = {}) => {
+  const request = { url: String(url), body: JSON.parse(init.body), owner: new Headers(init.headers).get('x-eqb-owner') }
+  const response = await answer(request)
+  posted.push(request)
+  return response
+}
+const offline = () => { throw new TypeError('Failed to fetch') }
+const ok = ({ body }) => json(200, body.answers ? { results: body.answers.map(({ clientMutationId }) => ({ clientMutationId, status: 'saved' })) } : { cause: null })
+const settle = () => new Promise(resolve => setTimeout(resolve, 15))
+/** 恢复联网：登录外壳听的就是这个事件。 */
+const reconnect = async () => { window.dispatchEvent(new Event('online')); await settle() }
+const sentTo = suffix => posted.filter(({ url }) => url.endsWith(suffix))
+const localKeys = () => [...store.keys()].filter(key => key.startsWith('eqb.study-outbox.v1|'))
+let stopShell = () => {}
+let box
+function reset(userId = 'alice') {
+  stopShell()
+  store.clear()
+  posted.length = 0
+  warnings.length = 0
+  answer = ok
+  stopShell = box.startStudyOutbox(userId)
+}
+
+const vite = await createServer({ root: `${root}/app`, cacheDir: `${root}/app/node_modules/.vite-study-outbox`, logLevel: 'error', server: { middlewareMode: true, hmr: false, ws: false }, appType: 'custom' })
+let checks = 0
+async function check(name, run, userId) {
+  reset(userId)
+  await settle()
+  try { await run() } catch (error) { error.message = `${name}：${error.message}`; throw error }
+  checks += 1
+}
+
+try {
+  box = await vite.ssrLoadModule('/src/services/studyOutbox.ts')
+  const listening = await vite.ssrLoadModule('/src/features/listening-notebook/outbox.ts')
+  const review = await vite.ssrLoadModule('/src/services/wordReview.ts')
+  const session = { id: 's-1', entry: 'mistakes', paperId: 'p1', segmentId: 'seg-1', checkedAt: '2026-12-10T00:00:00.000Z', revealed: true }
+  const attempt = (questionId, choice = 'B') => ({ paperId: 'p1', groupId: 'g1', questionId, sourceAssetVersion: 1, publicationDigest: 'd', choice })
+  const dictation = (clientId, extra = {}) => ({ clientId, paperId: 'p1', questionId: 'q1', sourceAssetVersion: 1, mode: 'sentence', asked: 4, correct: 3,
+    missed: [{ word: 'friend', kind: 'missing' }], unknown: [], sentenceId: 's1', sentenceText: 'Hello there my friend.', ...extra })
+
+  await check('断网答的，联网后补发，内容和作答时间不变', async () => {
+    answer = offline
+    listening.sendAttempts('alice', { items: [attempt('q1'), attempt('q2', null)], session })
+    review.answerReviewCard('alice', { cardId: 'c1', rating: 'good' })
+    await settle()
+    const pending = box.pendingRecords('alice')
+    assert.deepEqual(pending.map(({ kind, questionId, cardId }) => [kind, questionId ?? cardId]), [['attempt', 'q1'], ['attempt', 'q2'], ['review', 'c1']])
+    assert.deepEqual([pending[0].choice, pending[0].marked, pending[0].session], ['B', false, session])
+    assert.equal(box.unsentCount('alice'), 3)
+    let notified = 0
+    const stop = box.onStudyOutboxSent('alice', () => { notified += 1 })
+    answer = ok
+    await reconnect()
+    stop()
+    assert.equal(sentTo('listening-attempts')[0].body.occurredAt, pending[0].occurredAt)
+    assert.deepEqual(sentTo('listening-attempts')[0].body.session, session)
+    assert.equal(sentTo('word-review/answers')[0].body.answers[0].reviewedAt, pending[2].occurredAt)
+    assert.equal(posted[0].owner, 'alice')
+    assert.deepEqual([localKeys().length, box.unsentCount('alice'), notified], [0, 0, 1])
+  })
+
+  await check('一条坏的不卡住其余', async () => {
+    answer = offline
+    listening.sendAttempts('alice', { items: [attempt('bad')] })
+    listening.sendAttempts('alice', { items: [attempt('q2')] })
+    for (const cardId of ['c1', 'bad', 'c3']) review.answerReviewCard('alice', { cardId, rating: 'good' })
+    await settle()
+    // 服务器整批退（旧服务器）：拆开一条一条发。
+    answer = request => JSON.stringify(request.body).includes('"bad"') ? json(400, { error: '作答不对' }) : ok(request)
+    await reconnect()
+    assert.equal(localKeys().length, 0)
+    assert.deepEqual(sentTo('word-review/answers').filter(({ body }) => body.answers.length === 1).map(({ body }) => body.answers[0].cardId), ['c1', 'bad', 'c3'])
+    assert.ok(sentTo('listening-attempts').some(({ body }) => body.items[0].questionId === 'q2'))
+    assert.equal(warnings.length, 2, '不收的两条都记了日志')
+  })
+
+  await check('服务器逐条点名不收的，别的照样算存上', async () => {
+    answer = ({ body }) => json(200, { results: body.answers.map(({ clientMutationId, cardId }) => ({ clientMutationId, status: cardId === 'bad' ? 'invalid' : 'saved' })) })
+    for (const cardId of ['c1', 'bad']) review.answerReviewCard('alice', { cardId, rating: 'good' })
+    await settle()
+    assert.deepEqual([localKeys().length, warnings.length], [0, 1])
+  })
+
+  await check('一条让服务器出错的留着，后面的先发', async () => {
+    answer = request => JSON.stringify(request.body).includes('"boom"') ? json(500, { error: 'x' }) : ok(request)
+    listening.sendAttempts('alice', { items: [attempt('boom')] })
+    listening.sendAttempts('alice', { items: [attempt('q2')] })
+    await settle()
+    assert.deepEqual(box.pendingRecords('alice').map(({ questionId }) => questionId), ['boom'])
+    assert.ok(sentTo('listening-attempts').some(({ body }) => body.items[0].questionId === 'q2'))
+  })
+
+  await check('校园网登录页、限流、登录过期都不算存上，也不丢', async () => {
+    const replies = [() => new Response('<html>请登录校园网</html>', { status: 200 }), () => new Response('<html></html>', { status: 404 }),
+      () => json(401, { error: 'not_authenticated' }), () => json(429, { error: 'x' }), () => json(503, { error: 'x' })]
+    answer = offline
+    listening.sendAttempts('alice', { items: [attempt('q1')] })
+    await settle()
+    for (const reply of replies) {
+      answer = reply
+      await reconnect()
+      assert.equal(box.pendingRecords('alice').length, 1)
+    }
+  })
+
+  await check('换了账号：上一个人的留在本机，等 TA 再登录才发', async () => {
+    answer = offline
+    review.answerReviewCard('alice', { cardId: 'c1', rating: 'good' })
+    await settle()
+    answer = ok
+    stopShell()
+    stopShell = box.startStudyOutbox('bob')
+    review.answerReviewCard('bob', { cardId: 'c9', rating: 'good' })
+    await reconnect()
+    assert.deepEqual(posted.map(({ owner }) => owner), ['bob'])
+    assert.equal(box.pendingRecords('alice').length, 1)
+    assert.equal(box.pendingRecords('bob').length, 0)
+    stopShell()
+    stopShell = box.startStudyOutbox('alice')
+    await settle()
+    assert.deepEqual(posted.map(({ owner }) => owner), ['bob', 'alice'])
+  })
+
+  await check('别的标签页换了登录的人：服务器回 409，记录留着', async () => {
+    answer = () => json(409, { code: 'study_owner_changed' })
+    listening.sendAttempts('alice', { items: [attempt('q1')] })
+    await settle()
+    assert.equal(box.pendingRecords('alice').length, 1)
+  })
+
+  await check('听写发到后接着放进复习；作答先到', async () => {
+    answer = offline
+    listening.sendAttempts('alice', { items: [attempt('q1')] })
+    const states = []
+    listening.saveDictation('alice', dictation('d1'), state => states.push(state))
+    await settle()
+    answer = ok
+    await reconnect()
+    assert.deepEqual(posted.map(({ url }) => url), ['/api/listening-attempts', '/api/listening-dictations', '/api/listening-today/dictation-cards'])
+    assert.ok(!('sentenceText' in posted[1].body))
+    assert.deepEqual(posted[2].body, { paperId: 'p1', questionId: 'q1', sentenceId: 's1', sentenceText: 'Hello there my friend.' })
+    assert.deepEqual(states, [{ status: 'pending' }, { status: 'saved', cause: null }])
+  })
+
+  await check('放进复习没成功的会再试，不丢', async () => {
+    answer = request => request.url.endsWith('dictation-cards') ? json(500, {}) : ok(request)
+    listening.saveDictation('alice', dictation('d2', { sentenceId: 's2' }))
+    await settle()
+    assert.equal(localKeys().length, 1)
+    answer = ok
+    await reconnect()
+    assert.equal(localKeys().length, 0)
+  })
+
+  await check('对照后点「不认识」改的是同一条：断网时合成一条，发送途中改的再发一次', async () => {
+    answer = offline
+    listening.saveDictation('alice', dictation('d3'))
+    listening.saveDictation('alice', dictation('d3', { unknown: ['friend'] }))
+    await settle()
+    assert.equal(localKeys().length, 1)
+    let release
+    answer = request => new Promise(resolve => { release = () => resolve(ok(request)) })
+    window.dispatchEvent(new Event('online'))
+    await settle()
+    listening.saveDictation('alice', dictation('d3'))
+    answer = ok
+    release()
+    await settle()
+    assert.deepEqual(sentTo('listening-dictations').map(({ body }) => [body.clientId, body.unknown]), [['d3', ['friend']], ['d3', []]])
+    assert.equal(new Set(sentTo('listening-dictations').map(({ body }) => body.occurredAt)).size, 1, '听写时间是第一次对照的时间')
+    assert.equal(localKeys().length, 0)
+  })
+
+  await check('发送途中又答了一张，接着发', async () => {
+    let release
+    answer = request => new Promise(resolve => { release = () => resolve(ok(request)) })
+    review.answerReviewCard('alice', { cardId: 'c1', rating: 'good' })
+    await settle()
+    review.answerReviewCard('alice', { cardId: 'c2', rating: 'again' })
+    answer = ok
+    release()
+    await settle()
+    assert.deepEqual(posted.map(({ body }) => body.answers.map(({ cardId }) => cardId)), [['c1'], ['c2']])
+  })
+
+  await check('旧版本留在本机的两份待发，升级后接着发，编号不变', async () => {
+    stopShell()
+    const queuedAt = Date.now() - 60_000
+    store.set('eqb.listening.outbox.v1', JSON.stringify([
+      { id: 'o1', userId: 'alice', path: '/api/listening-attempts', body: { items: [{ ...attempt('q1'), clientId: 'k1' }], occurredAt: '2026-12-09T00:00:00.000Z' }, queuedAt },
+      { id: 'o2', userId: 'bob', path: '/api/listening-dictations', body: { clientId: 'k2', paperId: 'p1', questionId: 'q1', occurredAt: '2026-12-09T00:00:00.000Z' }, queuedAt },
+    ]))
+    store.set('eqb-word-review-outbox:alice', JSON.stringify([{ clientMutationId: 'm1', cardId: 'c1', rating: 'good', reviewedAt: new Date(queuedAt).toISOString() }]))
+    stopShell = box.startStudyOutbox('alice')
+    await settle()
+    assert.deepEqual(sentTo('listening-attempts').map(({ body }) => [body.items[0].clientId, body.occurredAt]), [['k1', '2026-12-09T00:00:00.000Z']])
+    assert.deepEqual(sentTo('word-review/answers').map(({ body }) => body.answers[0].clientMutationId), ['m1'])
+    assert.deepEqual([...store.keys()].filter(key => key.includes('outbox.v1') && !key.startsWith('eqb.study-outbox')), [])
+    assert.equal(box.pendingRecords('bob').length, 1, '另一个人的也搬过来，等 TA 登录')
+  })
+
+  await check('先补发再读：离线和刚失败过时不等', async () => {
+    answer = offline
+    review.answerReviewCard('alice', { cardId: 'c1', rating: 'good' })
+    await settle()
+    answer = () => new Promise(() => {})
+    const before = performance.now()
+    await box.flushStudyOutbox('alice')
+    assert.ok(performance.now() - before < 500)
+  })
+  // 上一项留了一个永远不回的请求：换一个人再看今天的卡。
+  await check('还没传上的复习卡不再出现', async () => {
+    answer = offline
+    review.answerReviewCard('dora', { cardId: 'c1', rating: 'good' })
+    await settle()
+    const fetchAnswers = globalThis.fetch
+    globalThis.fetch = async url => String(url).includes('/queue') ? json(200, { asOf: '', cards: [{ id: 'c1' }, { id: 'c2' }] }) : offline()
+    const { cards } = await review.fetchWordReviewQueue('dora')
+    globalThis.fetch = fetchAnswers
+    assert.deepEqual(cards.map(({ id }) => id), ['c2'])
+  }, 'dora')
+
+  console.log(`study outbox checks passed (${checks})`)
+} finally {
+  stopShell()
+  await vite.close()
+}
+process.exit(0)

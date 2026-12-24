@@ -382,6 +382,17 @@ test('routes: label upload is owner only; recommendations need a signed-in human
     assert.equal(saved.payload.cause.id, 'sound')
     const marked = await post({ ...heard, id: saved.payload.id, unknown: ['the'] })
     assert.deepEqual([marked.payload.id, marked.payload.cause.id], [saved.payload.id, 'vocabulary'])
+    // 待发箱（BUB-654）：第一次对照传到了，之后断网点的「不认识」用同一个 clientId 补发，改的是同一条。
+    const clientId = '11111111-1111-4111-8111-111111111111'
+    const compared = await post({ ...heard, clientId })
+    const resent = await post({ ...heard, clientId, unknown: ['the'] })
+    assert.deepEqual([resent.payload.id, resent.payload.cause.id], [compared.payload.id, 'vocabulary'])
+    assert.deepEqual({ ...db.prepare('SELECT COUNT(*) AS n, MAX(unknown_json) AS unknown FROM listening_dictations WHERE client_id = ?').get(clientId) },
+      { n: 1, unknown: '["the"]' })
+    // 别的标签页换了登录的人：旧标签页带着上一个人的编号来，不记到现在这个人名下。
+    const stranger = await call('POST', '/api/listening-dictations', { ...heard, clientId }, { ...withDb, session: { ...withDb.session, userId: 'u1' } },
+      { origin: 'http://localhost:5173', 'content-type': 'application/json', 'x-eqb-owner': 'u2' })
+    assert.deepEqual([stranger.status, stranger.payload.code], [409, 'study_owner_changed'])
     const withCause = await call('GET', '/api/listening-mistakes', null, withDb)
     const item = withCause.payload.groups.flatMap(group => group.items).find(entry => entry.questionId === 'question:listening:3')
     assert.equal(item.cause.label, '不认识词')

@@ -9,18 +9,21 @@ import { EmptyState } from '../../shared-ui/EmptyState'
 import { InfoButton } from '../../shared-ui/InfoButton'
 import { Notice } from '../../shared-ui/Notice'
 import { MySpaceBackLink } from '../my-space/MySpaceBackLink'
+import { useUnsentCount } from '../../services/studyOutbox.ts'
+import { answerReviewCard } from '../../services/wordReview.ts'
 import { pageColumnProps } from '../../shared-ui/pageColumnProps.ts'
 import { Row, RowChevron, RowList } from '../../shared-ui/Row'
 import { RowListSkeleton } from '../../shared-ui/RowListSkeleton'
 import { SkeletonGate } from '../../shared-ui/Skeleton'
 import { ensurePaperFonts } from '../../shared-ui/papersurface/paperFontLoader'
-import { NotebookError, readMistakeMaterial, saveDictation } from '../listening-notebook/api'
+import { NotebookError, readMistakeMaterial, type SaveDictation } from '../listening-notebook/api'
 import { DictationPanel } from '../listening-notebook/DictationPanel'
 import { MaterialPractice } from '../listening-notebook/MaterialPractice'
+import { saveDictation } from '../listening-notebook/outbox'
 import { isMaterialEntry, segmentHeading, type AnswerState, type MaterialEntry } from '../listening-notebook/practiceUnits'
 import type { ListeningSentence } from '../../domain/listeningAnalysis'
 import '../listening-notebook/listeningNotebook.css'
-import { answerDictationCard, intervalText, readToday, recordAttempts, type MaterialRef, type Today, type TodayCard, type TodayItem } from './api'
+import { intervalText, readToday, recordAttempts, type MaterialRef, type Today, type TodayCard, type TodayItem } from './api'
 import './listeningToday.css'
 
 /**
@@ -60,7 +63,7 @@ export function ListeningTodayPage({ userId, shellNav, onBack, onBrowse }: Props
   useEffect(() => {
     if (!userId) return
     const controller = new AbortController()
-    readToday(controller.signal).then(setToday).catch(error => {
+    readToday(userId, controller.signal).then(value => { if (!controller.signal.aborted) setToday(value) }).catch(error => {
       if (controller.signal.aborted) return
       if (error instanceof NotebookError && error.status === 401) refreshSession()
       else setProblem('今日听力没读到。')
@@ -69,6 +72,7 @@ export function ListeningTodayPage({ userId, shellNav, onBack, onBrowse }: Props
   }, [userId, attempt])
 
   const markDone = useCallback((kind: string) => setDoneHere(value => new Set(value).add(kind)), [])
+  const unsent = useUnsentCount(userId)
   const items = today?.items ?? []
   const isDone = (item: TodayItem) => item.done || doneHere.has(item.kind)
   const remaining = items.filter(item => !isDone(item)).length
@@ -91,6 +95,8 @@ export function ListeningTodayPage({ userId, shellNav, onBack, onBrowse }: Props
           </InfoButton>
         </p>}
       </div>
+      {/* 练着的时候不出：听写对照那里自己会说，中途冒一行也会把正在写的往下推。 */}
+      {unsent > 0 && !open && <p className="notebook-muted" role="status">还有 {unsent} 条作答没传上，联网后自动补传</p>}
       </div>
       {!userId && <Notice kind="info">登录后可以做今日听力</Notice>}
       <SkeletonGate pending={Boolean(userId) && !today && !problem} label="正在挑今天的材料" skeleton={<RowListSkeleton detail />}>
@@ -117,7 +123,7 @@ export function ListeningTodayPage({ userId, shellNav, onBack, onBrowse }: Props
       </RowList>}
       <div id="listening-today-practice">
         {current && today && (current.kind === 'dictation'
-          ? <TodayDictation key={today.dayKey} cards={current.cards} onDone={() => markDone('dictation')} onClose={() => setOpen(null)} />
+          ? <TodayDictation key={today.dayKey} userId={userId} cards={current.cards} onDone={() => markDone('dictation')} onClose={() => setOpen(null)} />
           : <TodayMaterial key={`${today.dayKey}:${current.kind}`} userId={userId} item={current} dayKey={today.dayKey}
             onChecked={() => markDone(current.kind)} />)}
       </div>
@@ -126,11 +132,17 @@ export function ListeningTodayPage({ userId, shellNav, onBack, onBrowse }: Props
   </div>
 }
 
+/** 这一页的听写都记在这个账号名下（没登录看不到这一页的内容）。 */
+function useSaveDictation(userId: string | undefined) {
+  return useCallback<SaveDictation>((dictation, onUpdate) => saveDictation(userId, dictation, onUpdate), [userId])
+}
+
 function TodayMaterial({ userId, item, dayKey, onChecked }: { userId: string | undefined; item: MaterialRef & { kind: string }; dayKey: string; onChecked: () => void }) {
   const [entries, setEntries] = useState<MaterialEntry[] | null>(null)
   const [failed, setFailed] = useState(false)
   const [memory] = useState(() => new Map<string, AnswerState>())
   const audio = useRef<HTMLAudioElement | null>(null)
+  const save = useSaveDictation(userId)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -154,14 +166,14 @@ function TodayMaterial({ userId, item, dayKey, onChecked }: { userId: string | u
   return <section className="notebook-practice listening-today-practice" aria-label={STEP_TITLE[item.kind as TodayItem['kind']]}>
     <MaterialPractice entries={entries} memory={memory}
       keyFor={entry => `eqb:listening-today:${JSON.stringify([dayKey, item.kind, entry.source.paperId, entry.source.questionId, entry.publication.publicationDigest])}`}
-      onAudio={onAudio} audioBlocked={false} saveDictation={saveDictation}
+      onAudio={onAudio} audioBlocked={false} saveDictation={save}
       onChecked={(attempts, session) => { recordAttempts(userId, attempts, session); onChecked() }} />
   </section>
 }
 
 type CardMaterial = { sentence: ListeningSentence; entry: MaterialEntry }
 
-function TodayDictation({ cards, onDone, onClose }: { cards: TodayCard[]; onDone: () => void; onClose: () => void }) {
+function TodayDictation({ userId, cards, onDone, onClose }: { userId: string | undefined; cards: TodayCard[]; onDone: () => void; onClose: () => void }) {
   const [index, setIndex] = useState(0)
   const card = cards[index]
   if (!card) return <Notice kind="success">今天的听写做完了。</Notice>
@@ -171,19 +183,19 @@ function TodayDictation({ cards, onDone, onClose }: { cards: TodayCard[]; onDone
   }
   return <section className="listening-today-dictation" aria-label="听写">
     <p className="notebook-muted">第 {index + 1} / {cards.length} 句 · {card.label}</p>
-    <DictationCard key={card.id} card={card} onRated={next} onSkip={() => setIndex(value => value + 1)} onClose={onClose} />
+    <DictationCard key={card.id} userId={userId} card={card} onRated={next} onSkip={() => setIndex(value => value + 1)} onClose={onClose} />
   </section>
 }
 
-function DictationCard({ card, onRated, onSkip, onClose }: { card: TodayCard; onRated: () => void; onSkip: () => void; onClose: () => void }) {
+function DictationCard({ userId, card, onRated, onSkip, onClose }: { userId: string | undefined; card: TodayCard; onRated: () => void; onSkip: () => void; onClose: () => void }) {
   const [material, setMaterial] = useState<CardMaterial | null>(null)
   const [failed, setFailed] = useState(false)
   const [compared, setCompared] = useState(false)
-  const [busy, setBusy] = useState<'again' | 'good' | null>(null)
-  const [answerFailed, setAnswerFailed] = useState(false)
   const [audio, setAudio] = useState<HTMLAudioElement | null>(null)
   const [wide] = useState(() => window.matchMedia('(min-width: 900px)').matches)
   const started = useRef(0)
+  const rated = useRef(false)
+  const save = useSaveDictation(userId)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -208,17 +220,12 @@ function DictationCard({ card, onRated, onSkip, onClose }: { card: TodayCard; on
 
   const onCompared = useCallback((value: boolean) => setCompared(value), [])
 
-  async function rate(rating: 'again' | 'good') {
-    if (busy) return
-    setBusy(rating)
-    setAnswerFailed(false)
-    try {
-      await answerDictationCard(card, rating, Math.round(performance.now() - started.current))
-      onRated()
-    } catch {
-      setAnswerFailed(true)
-      setBusy(null)
-    }
+  function rate(rating: 'again' | 'good') {
+    // 连点两下只算一次。
+    if (rated.current) return
+    rated.current = true
+    answerReviewCard(userId, { cardId: card.id, rating, durationMs: Math.round(performance.now() - started.current) })
+    onRated()
   }
 
   if (failed) return <Notice kind="error" action={{ label: '跳过这句', onClick: onSkip }}>这句的录音暂时打不开。</Notice>
@@ -228,13 +235,12 @@ function DictationCard({ card, onRated, onSkip, onClose }: { card: TodayCard; on
     <DictationPanel audio={audio} activate={() => {}} defaultMode={wide ? 'sentence' : 'blanks'}
       target={{ sentence: material.sentence, questionNo: material.entry.question.questionNo, wrong: false,
         source: { paperId: card.anchor.paperId, questionId: card.anchor.questionId, sourceAssetVersion: material.entry.publication.sourceAssetVersion } }}
-      save={saveDictation} onClose={onClose} onCompared={onCompared} />
+      save={save} onClose={onClose} onCompared={onCompared} />
     {compared && <div className="listening-today-rate" role="group" aria-label="这句记住了吗">
-      <Button tone="strong" busy={busy === 'again'} onClick={() => void rate('again')}>
+      <Button tone="strong" onClick={() => rate('again')}>
         忘了<span className="notebook-muted"> · {intervalText(card.next.again)}</span></Button>
-      <Button tone="primary" busy={busy === 'good'} onClick={() => void rate('good')}>
+      <Button tone="primary" onClick={() => rate('good')}>
         记得<span className="listening-today-rate-next"> · {intervalText(card.next.good)}</span></Button>
     </div>}
-    {answerFailed && <Notice kind="error">没记上，请再点一次。</Notice>}
   </>
 }

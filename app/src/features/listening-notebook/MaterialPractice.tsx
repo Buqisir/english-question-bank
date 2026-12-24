@@ -10,7 +10,7 @@ import { MaterialAnswerView } from './MaterialAnswerView'
 import { MaterialReviewView } from './MaterialReviewView'
 import { MaterialUnlockView } from './MaterialUnlockView'
 import { changedAnswers, initialMaterialPractice, materialPracticeReducer, playbackCapped, questionResult, type MaterialPracticeEvent } from './materialPracticeMachine'
-import { readConnectedSpeech, type DictationCauseInfo, type DictationSave } from './api'
+import { readConnectedSpeech, type SaveDictation } from './api'
 import type { ConnectedSpeechMarks } from '../../shared-ui/connectedSpeechMarkRules'
 
 /**
@@ -90,7 +90,7 @@ export function MaterialPractice({ entries, keyFor, memory, onAnswer, onAudio, r
   /** 分享页：答案、原文和讲评要交了作答才取（体检 S13）；没有「不作答直接看」。 */
   unlock?: UnlockAnswers
   /** 登录了才记听写结果（第三刀）；不给也能听写和对照。 */
-  saveDictation?: (dictation: DictationSave) => Promise<{ id: string; cause: DictationCauseInfo }>
+  saveDictation?: SaveDictation
 }) {
   const wide = useWide()
   const first = entries[0]
@@ -199,8 +199,8 @@ export function MaterialPractice({ entries, keyFor, memory, onAnswer, onAudio, r
 
   // 听写记到这次核对的练习下（数据底座 listening_dictations.session_id）；这次挂上后没核对过（刷新回到解析）就不带。
   const checkedSession = useRef<string | null>(null)
-  const saveInSession = useCallback((dictation: DictationSave) =>
-    saveDictation!(checkedSession.current ? { ...dictation, sessionId: checkedSession.current } : dictation), [saveDictation])
+  const saveInSession = useCallback<SaveDictation>((dictation, onUpdate) =>
+    saveDictation!(checkedSession.current ? { ...dictation, sessionId: checkedSession.current } : dictation, onUpdate), [saveDictation])
 
   async function openReview(checking: boolean) {
     audio?.pause()

@@ -132,7 +132,7 @@ try {
   await page.locator('.notebook-choices input[type="radio"]').nth(1).check()
   await page.getByRole('button', { name: '核对答案，看原文' }).click()
   await page.locator('.material-practice[data-phase="review"]').waitFor()
-  await page.waitForFunction(() => !localStorage.getItem('eqb.listening.outbox.v1'), null, { timeout: 5000 })
+  await page.waitForFunction(() => !Object.keys(localStorage).some(key => key.startsWith('eqb.study-outbox')), null, { timeout: 5000 })
   assert.equal(posts.attempts.length, 1, 'one attempts batch per check')
   const [batch] = posts.attempts
   assert.equal(batch.items.length, 1)
