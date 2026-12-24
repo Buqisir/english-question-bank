@@ -39,7 +39,7 @@ const firstReading = (text, pause) => {
   return [reading(text.slice(0, cut), 3), reading(text.slice(cut + 1), 8.4 + pause)]
 }
 
-function paper(t, { firstHead = 'Blazing', announced = false, pause = 0, method = 'retained_navigation' } = {}) {
+function paper(t, { firstHead = 'Blazing', announced = false, pause = 0, method = 'retained_navigation', playback = secondReading } = {}) {
   const directory = mkdtempSync(path.join(tmpdir(), 'lost-reading-test-'))
   t.after(() => rmSync(directory, { recursive: true, force: true }))
   const audio = wave(pause)
@@ -61,7 +61,7 @@ function paper(t, { firstHead = 'Blazing', announced = false, pause = 0, method 
     evidence: [{ path: evidencePath, sha256: sha256(evidence), byteLength: evidence.length, kind: 'asr_window',
       window: { startSeconds: 0, endSeconds: 30 },
       settings: { engine: 'Apple SpeechAnalyzer/1', model: 'm', language: 'en', vad: false, computeType: 'x' } }],
-    groups: [{ segmentId, questionNumbers: [6, 7], decision: 'usable', reason: 'old', limits: ['x'], playback: secondReading,
+    groups: [{ segmentId, questionNumbers: [6, 7], decision: 'usable', reason: 'old', limits: ['x'], playback,
       occurrences: [{ ...secondReading, evidencePaths: [evidencePath] }] }] }
   writeFileSync(path.join(directory, 'listening-review-v1.json'), JSON.stringify(review))
   const run = (startSeconds, segment = segmentId, copies = 1) => restoreLostReadings({ directory, loaded: { materialization }, subject,
@@ -115,6 +115,8 @@ test('a start inside the first reading is refused, and stored sentences are neve
 
 test('another segment with a lost reading, a review by ear, or two entries for one segment stops the repair', t => {
   assert.throws(() => paper(t).run(2.2, 'listening-text-9'), /listening-text-6 前面也多出一遍/u)
+  // A cut that already holds both readings has nothing to name, whatever one engine misheard.
+  assert.throws(() => paper(t, { playback: { startSeconds: 2.2, endSeconds: 21.5 } }).run(2.2, 'listening-text-9'), /听力分段里没有/u)
   assert.throws(() => paper(t, { method: 'audio_source_comparison' }).run(2.2), /审查方式/u)
   assert.throws(() => paper(t).run(2.2, segmentId, 2), /两条改法/u)
 })

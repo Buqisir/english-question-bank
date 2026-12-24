@@ -26,8 +26,6 @@ const LOST = 'READING_BEFORE_FIRST_HEAD'
 const NEAREST_WORD_SECONDS = 1.5
 const READING_MATCH = 0.8
 const SAME_LENGTH = 0.94
-// An old cut that starts this close to the reading the rule still sees starts at the second reading.
-const SECOND_READING_SECONDS = 2
 const METHODS = new Set(['asr_source_comparison', 'agent_asr_comparison', 'retained_navigation'])
 
 const readJson = file => JSON.parse(readFileSync(file, 'utf8'))
@@ -80,9 +78,9 @@ export function restoreLostReadings({ directory, findings, loaded, subject }) {
       ...readJson(path.join(result.attempt, stream.path)), ...fresh.evidence.find(item => item.path === stream.path).window }]).words }))
     const silence = measureListeningSilence(audio, subject.durationSeconds)
     if (silence.status !== 0) fail('录音静音检测失败')
-    // Some clips already hold both readings although one engine missed an opening.
+    // Lost means a whole ending was heard before the old cut starts. Some clips already hold both readings.
     const lost = (item, playback) => item.engineAttempts.concat(item).some(attempt => attempt.issues.includes(LOST)
-      && playback && playback.startSeconds > (attempt.occurrences[0]?.playback?.startSeconds ?? 0) - SECOND_READING_SECONDS)
+      && playback && attempt.anchorEvidence.tails.some(tail => tail.endSeconds <= playback.startSeconds))
     const unnamed = machine.filter(item => !wanted.has(item.segmentId) && item.decision !== 'usable' && lost(item, old.groups.find(group => group.segmentId === item.segmentId).playback)).map(item => item.segmentId)
     if (unnamed.length) fail(`${unnamed.join('、')} 前面也多出一遍，这份改法没写；对照录音后同一轮补上`)
     const groups = old.groups.map((group, index) => {
