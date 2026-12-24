@@ -122,7 +122,7 @@
 
 - 这是什么：荷兰街头常见的一种自行车没有手刹，往后倒踩脚蹬就能刹车，英语也叫 coaster brake。
 - 看完要明白：没有手刹，脚往后一蹬，车就刹住了。
-- 画面：Seen from the side and low down, a woman stops an upright Dutch bicycle beside a canal. Her heel presses hard down on the pedal that is behind the crank, the back wheel has left a short dark skid mark on the ground, and her hands lie loosely on a plain curved handlebar that has no levers and no cables at all.
+- 画面：Seen from the side and low down, a woman in a bicycle helmet stops an upright Dutch bicycle beside a canal. Her heel presses hard down on the pedal that is behind the crank, the back wheel has left a short dark skid mark on the ground, and her hands lie loosely on a plain curved handlebar that has no levers and no cables at all.
 - 不要：No brake levers, no cables, no other riders, no front basket.
 - 画后检查：车把上不能有刹车柄。
 
