@@ -18,9 +18,9 @@ const SERIES_FILE = path.join(root, 'shared/paper-series/paper-series-v1.json')
 const readJson = file => JSON.parse(readFileSync(file, 'utf8'))
 const message = error => String(error?.message || error).split('\n')[0]
 
-// The walk account (owner role) sees staff-only versions and every read below.
+// The walk account (owner role) sees staff-only versions and every read below but the paper status.
 export async function onlineSession({ origin = process.env.EQB_ORIGIN || 'https://eqbank.cc', username = process.env.EQB_WALK_USERNAME || 'agent-cloud',
-  password = cloudSecret('EQBANK_AGENT_CLOUD_PASSWORD'), request = fetch, wait = ms => new Promise(resolve => setTimeout(resolve, ms)) } = {}) {
+  password = cloudSecret('EQBANK_AGENT_CLOUD_PASSWORD'), account = '走查账号', request = fetch, wait = ms => new Promise(resolve => setTimeout(resolve, ms)) } = {}) {
   if (!password) throw new Error('这台机器没有走查账号（EQBANK_AGENT_CLOUD_PASSWORD）')
   // A deploy restarts the server for a minute or two, often right after a soft publish.
   const signIn = () => request(`${origin}/api/auth/login`, { method: 'POST', headers: { 'content-type': 'application/json', origin },
@@ -30,7 +30,7 @@ export async function onlineSession({ origin = process.env.EQB_ORIGIN || 'https:
     await wait(attempt * 30_000)
     login = await signIn()
   }
-  if (!login.ok) throw new Error(`${username} 登录失败：HTTP ${login.status}`)
+  if (!login.ok) throw new Error(`${account}登录失败：HTTP ${login.status}`)
   const cookie = login.headers.getSetCookie().map(value => value.split(';')[0]).join('; ')
   const get = async (target, headers = {}) => {
     const response = await request(`${origin}${target}`, { headers: { cookie, ...headers }, signal: AbortSignal.timeout(120_000) })
@@ -47,9 +47,9 @@ export async function onlineSession({ origin = process.env.EQB_ORIGIN || 'https:
   // Paper status answers only the import account, so that one signs in when it is first needed.
   let importer
   get.asImporter = async target => {
-    const name = process.env.QUESTION_BANK_IMPORT_OPS_AGENT_USERNAME, secret = cloudSecret('QUESTION_BANK_IMPORT_OPS_AGENT_PASSWORD')
-    if (!name || !secret) throw new Error('这台机器没有导题账号（QUESTION_BANK_IMPORT_OPS_AGENT_USERNAME、QUESTION_BANK_IMPORT_OPS_AGENT_PASSWORD）')
-    importer ??= await onlineSession({ origin, username: name, password: secret, request, wait })
+    const name = process.env.QUESTION_BANK_IMPORT_OPS_AGENT_USERNAME || 'droid-import', secret = cloudSecret('QUESTION_BANK_IMPORT_OPS_AGENT_PASSWORD')
+    if (!secret) throw new Error('这台机器没有导题账号（QUESTION_BANK_IMPORT_OPS_AGENT_PASSWORD）')
+    importer ??= await onlineSession({ origin, username: name, password: secret, account: '导题账号', request, wait })
     return importer(target)
   }
   return get
