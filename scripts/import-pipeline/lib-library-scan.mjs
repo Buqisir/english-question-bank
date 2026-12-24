@@ -61,8 +61,8 @@ export function readPublishedPaper(dir) {
   const scripts = new Map(Object.values(lecture?.materials ?? {}).map(material => [material.segmentId, material.transcript]))
   const segments = materialization.listening?.transcript ?? []
   const heard = []
-  for (const segment of segments) {
-    const sealed = segment.text
+  for (const [index, segment] of segments.entries()) {
+    const sealed = source.listening.transcript[index].text
     if (scripts.get(segment.segmentId)) segment.text = scripts.get(segment.segmentId)
     heard.push({ segmentId: segment.segmentId, text: segment.text, ...(sealed === segment.text ? {} : { sealed }) })
   }
@@ -88,7 +88,7 @@ export function readPublishedPaper(dir) {
 /**
  * A finding with `doubt` waits for settleWords: the production server has no full dictionary to ask.
  * `ignoreJoins`: judge the paper as it came in, before anybody joined its paragraphs (grading S1 and S2).
- * `scripts`: give back the listening transcripts as well, with the sealed text where the published one differs.
+ * `scripts`: give back the listening transcripts as well, with the text of the sealed source where the published one differs.
  */
 export function scanPaper(dir, { words, ignoreJoins = false, scripts = false } = {}) {
   const paper = readPublishedPaper(dir)
@@ -136,10 +136,14 @@ export function scanRange(root, { from = 0, papers = null, budgetMs = Infinity, 
       report = { issues: [], unchecked: [`全部（读不了：${String(error.message).slice(0, 160)}）`], failed: true }
     }
     reports.push({ paperId, ...report })
-    if (reports.length > 1 && brotliCompressSync(JSON.stringify(reports)).length > maxPacked) {
+    if (maxPacked === Infinity || brotliCompressSync(JSON.stringify(reports)).length <= maxPacked) continue
+    if (reports.length > 1) {
       reports.pop()
       break
     }
+    // One paper alone is too large: its findings matter more than its transcripts.
+    delete report.heard
+    reports[0] = { paperId, ...report, unchecked: [...report.unchecked, ...(scripts ? ['听力原文没取回（太大）'] : [])] }
   }
   return { reports, next: next < ids.length ? next : null, total: ids.length, ms: Date.now() - started, peakMb: Math.round(process.resourceUsage().maxRSS / 1024) }
 }

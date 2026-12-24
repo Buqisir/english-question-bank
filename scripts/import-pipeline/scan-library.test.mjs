@@ -53,6 +53,8 @@ test('the scan lists findings and says what it could not check; a range picks up
   const [{ heard }] = scanRange(root, { scripts: true }).reports
   assert.equal(heard[0].text, 'M: New words.')
   assert.ok(heard[0].sealed, 'the sealed text, where the published one differs')
+  const tight = scanRange(root, { scripts: true, maxPacked: 1 })
+  assert.deepEqual([tight.reports.length, tight.next, tight.reports[0].heard, tight.reports[0].unchecked.at(-1)], [1, 1, undefined, '听力原文没取回（太大）'])
   const first = scanRange(root, { budgetMs: -1 })
   assert.deepEqual([first.reports.length, first.next], [1, 1])
   assert.equal(scanRange(root, { from: 1, maxPacked: 1 }).next, 2)

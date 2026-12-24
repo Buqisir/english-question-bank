@@ -17,7 +17,7 @@
 // server already has is loaded from its release, the rest travels with the command. Keep clear of the
 // night jobs and of republishing (memory: ops-windows).
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import path from 'node:path'
 import { parseArgs } from 'node:util'
@@ -163,6 +163,7 @@ async function main() {
   mkdirSync(values.out, { recursive: true })
   // An earlier scan stays as it is: --papers may have narrowed it here.
   if (!earlier) writeFileSync(path.join(values.out, 'library-scan.json'), `${JSON.stringify({ scannedAt: new Date().toISOString(), ...options, ...result }, null, 1)}\n`)
+  if (!earlier) rmSync(path.join(values.out, 'listening-scripts.json'), { force: true })
   if (heard.length) writeFileSync(path.join(values.out, 'listening-scripts.json'), `${JSON.stringify(heard, null, 1)}\n`)
   writeFileSync(path.join(values.out, 'library-scan.tsv'), tsv)
   writeFileSync(path.join(values.out, 'library-scan.md'), markdown)
