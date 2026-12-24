@@ -120,7 +120,11 @@ async function world(browser, name, { viewport = { width: 1470, height: 801 } } 
 const pendingKeys = page => page.evaluate(() => Object.keys(localStorage).filter(key => key.startsWith('eqb.study-outbox.v1|')).length)
 const allSent = page => page.waitForFunction(() => !Object.keys(localStorage).some(key => key.startsWith('eqb.study-outbox.v1|')))
 const reconnect = page => page.evaluate(() => window.dispatchEvent(new Event('online')))
-const go = (page, view) => page.evaluate(value => window.__go(value), view)
+// 离开要等「别的页」真的画出来：紧接着再进来，React 偶尔把两次切换并成一次（实测约九千次里有一次），原来那页就没卸下。
+async function go(page, view) {
+  await page.evaluate(value => window.__go(value), view)
+  if (view === 'home') await page.locator('#home').waitFor()
+}
 const shot = (page, name) => shots ? page.screenshot({ path: `${shots}/${name}.png` }) : null
 const unsentLine = (page, count) => page.getByText(`还有 ${count} 条学习记录没传上，联网后自动补传`).waitFor()
 async function rateWord(page, rating = '记得') {
@@ -252,6 +256,10 @@ try {
     today: value => listeningTodayOffline(value, { width: 1470, height: 801 }, '电脑'),
     todayPhone: value => listeningTodayOffline(value, { width: 390, height: 844 }, '手机') }
   const results = await Promise.allSettled(Object.values(runs).map(run => run(browser)))
+  // 红了时把还开着的页面上的字打出来（过了的已经关掉）。
+  for (const page of browser.contexts().flatMap(context => context.pages())) {
+    console.error(`还开着：${page.url()}\n${await page.locator('body').innerText({ timeout: 2000 }).catch(error => String(error))}`)
+  }
   results.forEach((result, index) => {
     if (result.status === 'fulfilled') return
     failed = true
