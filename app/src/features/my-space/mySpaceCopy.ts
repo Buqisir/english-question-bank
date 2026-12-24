@@ -49,7 +49,7 @@ export const mySpaceCopy = {
   vocabularyMeta: (count: number) => `${count} 个词`,
   vocabularyPaperMeta: (count: number) => `${count} 个词`,
   vocabularyReview: '过生词',
-  vocabularyReviewMeta: (count: number) => `${count} 组`,
+  vocabularyReviewMeta: (count: number | null) => (count === null ? '没读出来' : `${count} 组`),
   drafts: '草稿卷',
   draftsMeta: (count: number) => `${count} 份`,
   draftItems: (count: number) => (count ? `${count} 个题组` : '空卷'),

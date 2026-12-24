@@ -245,7 +245,7 @@ function shelfItems(overview: MySpaceOverview, nav: MySpaceHomeNav): ShelfItem[]
 
   // 过生词自己占一件，不挂在生词本下面当一行小字：老师给学生过词都从这里进（Owner 2026-12-23 以为它被去掉了）。
   if (nav.onOpenVocabularyReview) {
-    const set = vocabularyReview?.latest
+    const set = vocabularyReview?.latest ?? undefined
     items.push({
       key: 'vocabulary-review', name: copy.vocabularyReview, count: vocabularyReview && copy.vocabularyReviewMeta(vocabularyReview.count), hint: copy.boardEmpty.vocabularyReview,
       to: { href: href.vocabularyReview(), onOpen: () => nav.onOpenVocabularyReview?.() },
