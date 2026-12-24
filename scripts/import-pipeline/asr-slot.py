@@ -124,11 +124,13 @@ def main():
             os.kill(os.getpid(), signum)
         return code
 
-    emit("started")
-    directory = Path(os.environ.get("EQB_ASR_LOCK_DIR", Path.home() / ".cache/eqbank/asr-slots"))
-    directory.mkdir(parents=True, exist_ok=True)
     waiting = False
+    # The signal handlers are already on: anything outside this try would end a TERM as a crash
+    # without a "finished" receipt.
     try:
+        emit("started")
+        directory = Path(os.environ.get("EQB_ASR_LOCK_DIR", Path.home() / ".cache/eqbank/asr-slots"))
+        directory.mkdir(parents=True, exist_ok=True)
         while True:
             if time.monotonic() - requested >= queue_timeout:
                 emit("timeout", code="ASR_QUEUE_TIMEOUT", inferenceStarted=False)
