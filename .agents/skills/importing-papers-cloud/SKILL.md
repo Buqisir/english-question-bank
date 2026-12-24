@@ -173,7 +173,7 @@ cp /tmp/import-review-origin.local .amp/import-review-origin
   密码由脚本自己读，环境变量里看不到；查有没有用 `scripts/cloud-env.sh names`（BUB-661）。
   fast-import 以绑定文件为准（覆盖 `QUESTION_BANK_IMPORT_OPS_ORIGIN`）；绑定是生产时本机命令（preview-local、local-review）会拒绝，
   中途断掉也不会误发生产，但要记得换回。
-- 新三款 PDF 默认不自动出，完工单报「缺」并给出 `pdf-upgrade-pack.mjs` 命令，在 PDF 时段（0:00–2:30 PT）补。`EQB_AUTO_PDF_PACK=1` 才在软发布后自动出，
+- 新三款 PDF 默认不自动出，完工单报「等批量补」并给出 `pdf-upgrade-pack.mjs` 命令，在 PDF 时段（0:00–2:30 PT）补。`EQB_AUTO_PDF_PACK=1` 才在软发布后自动出，
   而且只对第一次上线的 v1；返修出的版本不自动出，由 PDF 线程按批补。C 验收前不要在生产上打开；新卷缺的，把卷号交给 PDF 夜间批量；
   批量出完后对这批卷逐份重跑 `done-check`（它会顺带核查新出的三款，没核查、有问题、有「要看」的还没写结论，都不算齐），都齐了批次汇总才算完。（2026-12-23 定：BUB-553 C 验收前白天不跑 PDF，当时约 180 份返修卷正要重发；
   新版本出的包直接启用，会把扣住的卷，如武汉 2025-09，没经核查就放出来。）
@@ -183,7 +183,10 @@ cp /tmp/import-review-origin.local .amp/import-review-origin
   只差看图时它只合并结果，不重走。讲得对不对、答案对不对不用判。
 - 报告分两张表：「这张卷的问题」要处理；「全站的问题」已登记代码工单，不用逐卷修，但仍挡转正。
 - 完工单（BUB-626，Owner 2026-12-23 定，起因：向量、连读、搜法没补上时只告警，卷子照样算导完）：`done-check` 查线上真实结果，
-  存 `fast/done-sheet.md`。状态有齐了、缺、过期、本卷不需要（写原因）、等 Owner；查不到就是缺。**有缺或过期就不算导完**，命令退出码 1。
+  存 `fast/done-sheet.md`。状态有齐了、缺、过期、本卷不需要（写原因）、等 Owner、等批量补；查不到就是缺。**有缺或过期就不算导完**，命令退出码 1。
+  - 「等批量补」只用于判义、语法单空质检、新三款 PDF 从来没做过的卷：这三项攒批补，不挡这份卷收尾（2026-12-24 定，起因：第一份新卷按「缺」算，
+    一批 50 份都会写「没导完」，真缺的看不出来）。做过但和线上版本对不上的仍算过期或缺。批次汇总按三项列出卷号，交给补的线程，补完逐份重跑 `done-check`。
+    **转公开之前判义和新三款 PDF 必须补齐**；单空质检在单空题库打开前补齐。
   - 向量、搜法、连读、推荐标签、省流量音轨缺了会自动补一次再查（新三款 PDF 见上）；其余要人处理。绑定要是生产，否则只查不补。
   - 存疑字、不属于任何系列、对不齐的听力段，结论写进 `fast/done-decisions.json`（`text` 照抄完工单里「」中的全文，字变了会变回过期）：
     `{"schemaVersion":"import-done-decisions-v1","uncertain":[{"id":"校对 p1-3","text":"…","conclusion":"changed|kept|waiting_owner","reason":"…"}],"series":{"none":true,"reason":"…"},"wholeSegments":[{"segmentId":"listening-text-3","reason":"…"}]}`；
