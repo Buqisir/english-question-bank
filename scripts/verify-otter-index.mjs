@@ -845,6 +845,11 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
   const being = formCounts(formBases.being.counts, () => false)
   assert(being.real > 0 && being.real < 200, 'being counts the word being, not all of be')
   for (const [form, item] of Object.entries(formBases)) if (item.newOwn && !item.sole) assert.equal(formDictionary.formBase(item.ownId).first, false, `${form}: an entry that was not in the index yet lists itself first`)
+  // lighter and cooler are comparatives, not verb forms: the base section lists the adjective, and it leads while the new headword is unjudged.
+  for (const form of ['lighter', 'cooler']) {
+    const { label, first, senses } = formDictionary.formBase(`w:${form}`)
+    assert(label === '比较级' && first && senses.length > 0 && senses.every(sense => /^ad[jv]/u.test(sense.pos)), `${form}: the adjective it compares comes first`)
+  }
   assert.equal(formDictionary.formBase('w:saw').first, true, 'a sole form (saw is see in the papers) lists the base verb first')
   assert.deepEqual(['led', 'LED', 'LEDs'].map(word => [formDictionary.findId(word), formDictionary.search(word).entryId]),
     [['w:lead', 'w:lead'], ['w:led', 'w:led'], ['w:led', 'w:led']], 'an acronym never takes the lower-case verb form')

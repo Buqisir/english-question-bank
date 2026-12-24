@@ -12,6 +12,9 @@ import { readSharedForms } from './sharedForms.mjs'
 export const FORM_BASE_SENSE_LIMIT = 3
 // be 的系动词、助动词义也是动词用法（being）。
 const isVerbUse = sense => /^(?:v|linking v|aux|modal)/u.test(sense.pos ?? '')
+// lighter、cooler 是形容词、副词的比较级，不是动词变形：原形一节列形容词、副词义（BUB-596）。
+const isDegreeForm = tags => tags.includes('comparative') || tags.includes('superlative')
+const isDegreeUse = sense => /^ad[jv]/u.test(sense.pos ?? '')
 
 const dataDirOf = rootDir => path.join(rootDir, 'server', 'paper-dictionary', 'otter-data')
 export const formBasesPath = rootDir => path.join(dataDirOf(rootDir), 'form-bases.json')
@@ -23,6 +26,8 @@ export function formLabel(tags) {
   if (has('past')) return '过去式'
   if (has('participle')) return has('present') ? '-ing 形式' : '过去分词'
   if (has('present') && has('singular')) return '第三人称单数'
+  if (has('comparative')) return '比较级'
+  if (has('superlative')) return '最高级'
   return '变形'
 }
 
@@ -91,7 +96,9 @@ export function formRows(rootDir) {
 export function buildFormBases(rootDir) {
   const { sole } = readSharedForms(rootDir)
   const snapshot = readSnapshot(rootDir)
-  const picks = readJson(formPicksPath(rootDir)).forms
+  const { forms: picks, baseFirst = [] } = readJson(formPicksPath(rootDir))
+  // 新立的词头判过、快照重取以后就按次数排，名单里的词要一起拿掉，不留一份管不着的名单。
+  for (const form of baseFirst) if (!snapshot.get(form)?.newOwn) throw new Error(`${form}：词头已经进过匹配，从 form-example-picks.json 的 baseFirst 里去掉`)
   const skipped = new Set(readSenseSkipList(rootDir).ids)
   const readEntry = id => readJson(path.join(dataDirOf(rootDir), 'entries', `${id.replace(':', '-')}.json`))
   const out = {}
@@ -101,7 +108,7 @@ export function buildFormBases(rootDir) {
     const [base] = baseIds.map(id => ({ id, n: total(id) })).sort((a, b) => b.n - a.n)
     const entry = readEntry(base.id)
     const tags = entry.forms.filter(item => item.form.toLowerCase() === form).flatMap(item => item.tags ?? [])
-    const verbs = entry.senses.filter(isVerbUse)
+    const uses = entry.senses.filter(isDegreeForm(tags) ? isDegreeUse : isVerbUse)
     let senses
     let chosen
     if (skipped.has(base.id)) {
@@ -109,23 +116,23 @@ export function buildFormBases(rootDir) {
       senses = Object.keys(picks[form])
       chosen = picks[form]
     } else {
-      // 同形的都是动词变形，只列动词义；这个词形自己判过的义项在前，其余按真题、模拟次数。
+      // 动词变形只列动词义，比较级只列形容词、副词义；这个词形自己判过的义项在前，其余按真题、模拟次数。
       // 这个词形一次没判到的义项不列（不然只能配别的变形的句子）；一个都没有时（amazed）不出这一节，页面只留一行「看 amaze 的全部意思」。
       const score = sense => [senseCounts.get(sense.senseId) ?? 0, sense.folded ? 0 : 1, sense.counts.gaokao, sense.counts.mock]
-      const live = verbs.filter(sense => !sense.folded || senseCounts.has(sense.senseId))
-      const ranked = (live.length ? live : verbs).map(sense => ({ sense, key: score(sense) })).sort((a, b) => compareKeys(b.key, a.key))
+      const live = uses.filter(sense => !sense.folded || senseCounts.has(sense.senseId))
+      const ranked = (live.length ? live : uses).map(sense => ({ sense, key: score(sense) })).sort((a, b) => compareKeys(b.key, a.key))
       senses = ranked.filter(({ key }) => key[0] > 0).slice(0, FORM_BASE_SENSE_LIMIT).map(({ sense }) => sense.senseId)
       chosen = Object.fromEntries(senses.flatMap(senseId => {
         const [best] = picks[form]?.[senseId] ? [picks[form][senseId]] : examples.filter(item => item.sense === senseId && wordOf(form).test(item.text)).sort((a, b) => compareKeys(exampleKey(a), exampleKey(b)))
         return best ? [[senseId, best]] : []
       }))
       // 只剩一个义项、又没有能放的本词形例句（frightened）：整节不出，也只留那一行链接。词条自带的例句也算，页面会退回去用它。
-      const hasOwn = senseId => chosen[senseId] || verbs.find(sense => sense.senseId === senseId).examples
+      const hasOwn = senseId => chosen[senseId] || uses.find(sense => sense.senseId === senseId).examples
         .some(({ text, source }) => wordOf(form).test(text) && !isErrorCorrectionGroup(source?.groupId))
       if (senses.length === 1 && !hasOwn(senses[0])) senses = []
     }
     out[form] = { ownId, entryId: base.id, label: formLabel(tags), judged: { own: total(ownId), base: base.n },
-      ...sole.has(form) ? { sole: true } : {}, ...newOwn ? { newOwn: true } : {}, senses,
+      ...sole.has(form) ? { sole: true } : {}, ...newOwn && !baseFirst.includes(form) ? { newOwn: true } : {}, senses,
       // 次数只数写成这个词形的原形，不是整个原形（being 页不写 be 的次数）。
       ...(counts[base.id] && { counts: counts[base.id] }),
       examples: Object.fromEntries(Object.entries(chosen).map(([senseId, { paper, title, group, paragraph, sentence, start, end, text }]) =>
