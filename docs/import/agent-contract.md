@@ -54,6 +54,12 @@ Materialization digest 封存，旧 revision 不变。修改后运行既有
 封存的 OCR evidence 和 Agent receipt 不变。带框的文字按单列表格录；框里的文字和后面正文连成一篇的，
 改写 `paragraphs`（确认稿的每一行，一字不差）和 `summaries`（每段一句中文大意），图框归为 furniture，各行成为正文段落。
 要再改新表格里的字，等这一版上传后另跑一轮；不支持 `readAtRow` 的合并格。
+改表格会换整份确认稿的摘要。答案册「配图不是范文」的判断和 v2 选项图标注，只在各自看过的那部分（答案册、选项图所在页）
+确认稿内容不变时才跟着换绑，变了就拒收，要重新确认；v1 选项图标注照旧直接换绑，由服务端重验。补行、错排行也按这条走。
+
+换成表格后大字版按默认页数排不下的（BUB-138：全卷最多 13 页、无听力最多 11 页），先不带参数跑一次，确认是排不下，
+再加 `--large-complete-page-limit 13`、`--large-no-listening-page-limit 11` 重跑。命令仍先按默认页数排，排不下才用放宽的上限，
+多出的页数和依据写进收据的 `extraPages`；再多要另问 Owner。
 
 答案里一个词中间印多了空格（`has fuel(l) ed`），Owner 点头后和这一轮别的改动一起改：规则号写 `A2.reviewed-answer-space`，
 `detail` 写 `questionNo`、`officialAnswer`、`suggested`、`ownerRef`、`ownerAt`。只能去空格，一个字母也不能变；讲评里的答案、

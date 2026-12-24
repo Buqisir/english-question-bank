@@ -11,7 +11,7 @@
 | `import-pipeline/review-soft-publish.test.mjs` | 捕获导题账号软发布带错版本（非最新、OCR 版、渲染过期）或缺摘要仍发出请求，或请求体自带可见性字段 |
 | `import-pipeline/repair.test.mjs` | 捕获返修命令未经 Owner 同意改答案、讲评答案位置对不上仍硬改、讲评说明仍写旧答案、非大小写或非语法填空的答案更正自动同步讲评、没装向量依赖仍软发布、补向量没做完却没写进回执 |
 | `import-pipeline/lecture-render.test.mjs` | BUB-629：捕获合段跨过空格号的完形解析整组显示不出来、高亮落在别的词上，或「有解析但页面渲染不出来」没在送审前拦下（用太原 2025 二模完形的结构，字母已打码） |
-| `import-pipeline/lib-clean-picture.test.mjs` | BUB-616：捕获题图重截或换重画图时丢掉画面、浅色底或原卷文字，没有 Owner 依据就盖标记或换图，或印出的宽度算错 |
+| `import-pipeline/lib-clean-picture.test.mjs` | BUB-616：捕获题图重截或换重画图时丢掉画面、浅色底或原卷文字，没有 Owner 依据就盖标记或换图，或印出的宽度算错；截图换成表格时换绑了答案册或选项图那一页，或没声明就多印一页 |
 | `import-pipeline/lib-figure-text-check.test.mjs` | BUB-616：捕获导题时表格、页脚或别人的公众号标记被截进题图却没有停下来问 |
 | `import-pipeline/lib-grammar-label.test.mjs` | BUB-663：捕获改考点标签时只改了检索元数据或讲评一边、现有标签对不上还照改、没写 Owner 批准也放行 |
 | `import-pipeline/lib-line-restore.test.mjs` | BUB-607：捕获校对时一行原文被上一行盖掉没有拦下，或返修补回了原卷没有的字 |
