@@ -195,6 +195,23 @@ export function reviewedEssays({ sourceReferences, materialization, spellingRevi
   return { paragraphs: reviewed, unplaced }
 }
 
+// The official essays as the paper prints them (BUB-655): {groupId: text}, one line per paragraph.
+// writingTask.officialModelAnswer can run on into scoring rules or the next section of the answer
+// sheet and breaks lines where the page did; the declared essay paragraphs do neither. A group with
+// no essay paragraph, or with a correction that reached none of them, is absent.
+export function printedOfficialEssays({ sourceReferences, reviewed }) {
+  const unplaced = new Set(reviewed.unplaced.map(({ groupId }) => groupId))
+  return Object.fromEntries((sourceReferences?.groups ?? []).flatMap(group => {
+    const essays = group.essays.entries.map(entry => sourceReferenceBlocks(entry)
+      .flatMap(block => block.kind === 'paragraph' ? [block.paragraph] : [])
+      .map(({ paragraphId, text }) => (reviewed.paragraphs[paragraphId] ?? text).replace(/\s*\n\s*/gu, ' ').trim())
+      .filter(Boolean).join('\n')).filter(Boolean)
+    if (!essays.length || unplaced.has(group.groupId)) return []
+    return [[group.groupId, essays.length === 1 ? essays[0]
+      : essays.map((essay, index) => `范文 ${index + 1}\n${essay}`).join('\n')]]
+  }))
+}
+
 // The original source state/evidence and every source entry survive supplements.
 export function sourceReferenceSourceView(sidecar) {
   if (sidecar?.schemaVersion !== 'source-references-v7') return sidecar
