@@ -148,6 +148,30 @@ check('词典没加载好时先显示早先存的释义：不多出卡，也不�
   assert.deepEqual([rows('stored').map(progress), rows('stored2').map(progress)], [[progress(before)], [progress(card)]])
 })
 
+check('词典没加载好时，两个意思的进度不混：旧卡第一次升级、刚删了一个意思', () => {
+  const twoSenses = user => {
+    add(user, 'plain', 'A plain cup.', { sense: null })
+    const second = add(user, 'plain', 'The plain is wide.', { sense: 'w:plain#s2' })
+    const id = sentence => rows(user).find(row => row.sentence_text === sentence).id
+    const [cup, wide] = [id('A plain cup.'), id('The plain is wide.')]
+    return { cup, wide, second }
+  }
+  const upgrade = twoSenses('upgrade')
+  for (let i = 0; i < 4; i += 1) answer('upgrade', upgrade.cup, 'good')
+  answer('upgrade', upgrade.wide, 'good')
+  db.exec("UPDATE word_review_cards SET anchor_json = json_remove(anchor_json, '$.sense', '$.shown', '$.placeId', '$.placeIds') WHERE user_id = 'upgrade'")
+  const removed = twoSenses('removed')
+  answer('removed', removed.cup, 'good')
+  for (let i = 0; i < 4; i += 1) answer('removed', removed.wide, 'good')
+  notebook.deleteOccurrence('removed', removed.second)
+  dictionaryReady = false
+  rows('upgrade')
+  rows('removed')
+  dictionaryReady = true
+  assert.deepEqual(rows('upgrade').map(row => [row.id, row.reps]), [[upgrade.cup, 4], [upgrade.wide, 1]])
+  assert.deepEqual(rows('removed').map(row => [row.id, row.reps]), [[removed.cup, 1]])
+})
+
 check('旧的一处挂在词条上、新收的挂在原形上，删了旧的：进度跟过去', () => {
   const old = add('lemma', 'lead', 'They lead the way.')
   const card = learn('lemma')
