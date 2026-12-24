@@ -126,7 +126,7 @@ try {
   assert.ok(prepared.some(target => target.version === first.version_name), '旧的那一版先在 worker 里备好')
 
   // 同一次练习里的听写跟着作答记在现在这一版，错因才挂得到错题上。
-  await post('/api/listening-dictations', { clientId: randomUUID(), sessionId: session.id, paperId: PAPER, questionId: 'question:listening:4', sourceAssetVersion: 1,
+  await post('/api/listening-dictation-results', { clientId: randomUUID(), sessionId: session.id, paperId: PAPER, questionId: 'question:listening:4', sourceAssetVersion: 1,
     mode: 'sentence', asked: 4, correct: 3, missed: [{ word: 'thing', kind: 'content' }], unknown: [] })
   assert.equal(users.prepare('SELECT source_asset_version FROM listening_dictations').get().source_asset_version, 2)
 

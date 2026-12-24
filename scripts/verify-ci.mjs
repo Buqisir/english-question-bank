@@ -509,6 +509,7 @@ const registry = {
   'scripts/verify-study-outbox.mjs',
   'scripts/verify-study-outbox-pages.mjs',
   'scripts/verify-listening-republish.mjs',
+  'scripts/verify-server-routes-reachable.mjs',
   'scripts/verify-workshop-documents.mjs',
   'scripts/verify-docked-sheet-mobile.mjs',
   'scripts/verify-listening-precision.mjs',

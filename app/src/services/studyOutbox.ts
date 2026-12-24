@@ -58,7 +58,7 @@ type Stored = { key: string; raw: string; record: StudyRecord }
 
 const ENDPOINT: Record<Kind, string> = {
   attempts: '/api/listening-attempts',
-  dictation: '/api/listening-dictations',
+  dictation: '/api/listening-dictation-results',
   'dictation-card': '/api/listening-today/dictation-cards',
   review: '/api/word-review/answers',
 }
@@ -83,7 +83,8 @@ const keyOf = (record: Pick<StudyRecord, 'userId' | 'id'>) => `${userPrefix(reco
 function parse(key: string, raw: string | null): Stored | null {
   try {
     const record = JSON.parse(raw ?? '') as StudyRecord
-    return record && Object.hasOwn(ENDPOINT, record.kind) && record.body && Number.isFinite(record.at) ? { key, raw: raw!, record } : null
+    return record && Object.hasOwn(ENDPOINT, record.kind) && record.body && Number.isFinite(record.at)
+      && (record.kind !== 'attempts' || Array.isArray(record.body.items)) ? { key, raw: raw!, record } : null
   } catch {
     return null
   }
@@ -151,6 +152,8 @@ function nextAt() {
 // ---------- 接过旧的两个本机键（2026-12-23 以前的版本） ----------
 
 const LEGACY_LISTENING_KEY = 'eqb.listening.outbox.v1'
+/** 旧地址和老师的听写单撞了，学生的听写从没存进去过。 */
+const LEGACY_DICTATION_PATH = '/api/listening-dictations'
 const LEGACY_REVIEW_PREFIX = 'eqb-word-review-outbox:'
 
 function legacyItems(key: string): Record<string, unknown>[] {
@@ -162,12 +165,14 @@ function legacyItems(key: string): Record<string, unknown>[] {
   }
 }
 
+const adoptedKeys = new Set<string>()
+
 /** 编号沿用旧的：搬到一半关了页，下次再搬是同一条。先写新键，再删旧键。 */
 function adoptLegacy() {
   const adopted: StudyRecord[] = []
   for (const key of localKeys(LEGACY_LISTENING_KEY).filter(key => key === LEGACY_LISTENING_KEY)) {
     for (const { id, userId, path, body, queuedAt } of legacyItems(key)) {
-      const kind = path === ENDPOINT.attempts ? 'attempts' : path === ENDPOINT.dictation ? 'dictation' : null
+      const kind = path === ENDPOINT.attempts ? 'attempts' : path === LEGACY_DICTATION_PATH ? 'dictation' : null
       if (kind && typeof id === 'string' && typeof userId === 'string' && body) {
         const own = kind === 'dictation' ? (body as Bodies['dictation']).clientId : null
         adopted.push({ id: `${kind}:${own ?? id}`, kind, userId, at: Number(queuedAt) || Date.now(), tries: 0, body } as StudyRecord)
@@ -183,7 +188,11 @@ function adoptLegacy() {
         at: Number.isFinite(at) ? at : Date.now(), tries: 0, body })
     }
   }
-  for (const record of adopted) write(record)
+  for (const record of adopted) {
+    // 本机满了时旧键要多留一会儿，这一页里搬过的不再搬，免得发到了又发。
+    if (!adoptedKeys.has(keyOf(record))) write(record)
+    adoptedKeys.add(keyOf(record))
+  }
   // 有一条没写进本机（满了）就先不删旧键：删了，关页就没了。
   if (adopted.some(record => unpersisted.has(keyOf(record)))) return
   for (const key of [LEGACY_LISTENING_KEY, ...reviewKeys]) {
@@ -252,12 +261,14 @@ async function post(records: StudyRecord[]): Promise<Outcome> {
       headers: { 'Content-Type': 'application/json', ...timeZoneHeaders(), ...(userId === OPEN_MODE_USER ? {} : { 'x-eqb-owner': userId }) },
     })
     // 不是 JSON 的回应不是我们的服务器给的（校园网登录页、代理的错误页），不能当成存上了或不收。
-    const result = await response.json().catch(() => null) as { code?: string } | null
+    const result = await response.json().catch(() => null) as { code?: string; retryable?: boolean } | null
     if (response.ok) return result ? { kind: 'sent', response: result } : { kind: 'later' }
     // 登录过期、限流、整个服务没起来、登录的人换了：后面的也发不出去。
     if ([401, 429, 502, 503, 504].includes(response.status) || result?.code === 'study_owner_changed') return { kind: 'stop' }
-    if (response.status >= 500 || [403, 408, 425].includes(response.status) || !result) return { kind: 'later' }
-    return { kind: 'rejected', response: result }
+    // 不收就从本机删掉了，所以要接口自己明说：带着错误码、又不是让稍后再试的。别的（数据库正忙的 409、
+    // 新旧版本交接时没有这个地址的 404、来源不对的 403）都留着，最多 30 天。
+    const refused = [400, 404, 409, 413, 422].includes(response.status) && result?.code && !result.retryable
+    return refused ? { kind: 'rejected', response: result } : { kind: 'later' }
   } catch {
     return controller.signal.aborted ? { kind: 'later' } : { kind: 'stop' }
   } finally {
@@ -355,8 +366,9 @@ let retryTimer: ReturnType<typeof setTimeout> | undefined
 let retryCount = 0
 
 function retryLater(userId: string) {
+  if (signedInAs !== userId) return
   clearTimeout(retryTimer)
-  if (signedInAs !== userId || !stalled.has(userId)) return
+  if (!stalled.has(userId)) return
   retryTimer = setTimeout(() => {
     // 在后台时不试，回到前台会补。
     if (document.visibilityState === 'visible') void run(userId)
@@ -384,6 +396,7 @@ async function runRounds(userId: string) {
   do {
     runAgain.delete(userId)
     adoptLegacy()
+    trim(userId)
     if (list(userId).length) sent += await withLock(userId, () => sendAll(userId)).catch(() => 0)
   } while (runAgain.has(userId) && maySend(userId))
   running.delete(userId)
