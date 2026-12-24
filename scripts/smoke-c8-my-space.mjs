@@ -991,9 +991,13 @@ async function homeAndDraftShelf(page, origin, username, artifact) {
   assert.equal((await page.request.get(`${origin}/api/my-space/overview?learner=someone-else`)).status(), 403)
   await page.goto(`${origin}/?view=my-space`)
   await page.getByRole('heading', { name: '个人空间', level: 1 }).waitFor()
-  // 首页改成桌面（BUB-571）：最上面「正在做的」摊着草稿卷；「我的东西」五样固定位置，名字后面跟着数量。
+  // 首页改成桌面（BUB-571）：最上面「正在做的」摊着草稿卷；「我的东西」六样固定位置，名字后面跟着数量。
   await page.getByRole('region', { name: '正在做的' }).getByRole('link', { name: /^接着组卷/ }).waitFor()
   await page.getByRole('link', { name: /^已保存的 PDF，\d+ 份$/ }).waitFor()
+  // 过生词自己占一件，不能再缩成别的东西下面的一行小字（2026-12-23 Owner 找不到它）。
+  const reviewEntry = page.locator('.my-space-thing-head').getByRole('link', { name: /^过生词，/ })
+  await reviewEntry.waitFor()
+  assert.equal(await reviewEntry.getAttribute('href'), '?view=vocabulary-review')
   await page.getByRole('link', { name: /^草稿卷，\d+ 份$/ }).click()
   await page.waitForURL(/spaceSection=drafts/)
   await page.getByRole('heading', { name: '草稿卷', level: 1 }).waitFor()

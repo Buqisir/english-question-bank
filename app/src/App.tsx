@@ -1440,10 +1440,10 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
     })
   }, [navigate])
 
-  const openVocabularyReview = useCallback(() => {
+  const openVocabularyReview = useCallback((setId?: string) => {
     navigate('vocabulary-review', {
       paperId: null, draftPaperId: null, focusGroupId: null, groupId: null,
-      questionId: null, lecture: null, similar: null, setId: null, mode: null,
+      questionId: null, lecture: null, similar: null, setId: setId ?? null, mode: null,
       meaningRecallSetId: null,
     })
   }, [navigate])

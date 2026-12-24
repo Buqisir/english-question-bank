@@ -257,7 +257,7 @@
   white-space: nowrap;
 }
 
-.eqb-desk-word[data-long] { font-size: 14px; }
+.eqb-desk-word[data-long] { font-size: max(12px, calc(14px * var(--desk-scale, 1))); }
 
 .eqb-desk-ipa {
   display: block;

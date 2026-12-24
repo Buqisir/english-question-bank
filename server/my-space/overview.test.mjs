@@ -5,6 +5,7 @@ import { test } from 'node:test'
 import { ensureMySpaceDatabaseShape } from './mySpace.mjs'
 import { readDraftPreview } from './draftPreview.mjs'
 import { ensureVocabularyNotebookShape } from '../vocabulary-notebook/store.mjs'
+import { ensureUserVocabularyShape } from '../vocabulary/vocabularyStore.mjs'
 import { buildMySpaceOverview, isoTime, listDraftShelf, resolveLearner } from './overview.mjs'
 import { createSourceNames } from '../paper-title/sourceNames.mjs'
 import { ensureListeningAttemptsShape, recordAttempts, recordDictation } from '../listening-rec/attempts.mjs'
@@ -201,6 +202,28 @@ test('pdf and vocabulary boards summarise counts and the latest two', () => {
   assert.equal(overview.shelf.vocabulary.paperCount, 2)
   assert.deepEqual(overview.shelf.vocabulary.recent, [{ paperId: 'paper-gaokao-2024-ii', paperTitle: '2024 新课标 II 卷', entryCount: 2 }, { paperId: 'paper-mock-x-2026-03', paperTitle: '2026 模拟卷', entryCount: 1 }])
   assert.equal(isoTime('2026-12-01T00:00:00Z'), '2026-12-01T00:00:00Z')
+})
+
+test('过生词 has its own shelf entry: all students of the account, never another account, no student names', () => {
+  const db = new DatabaseSync(':memory:')
+  assert.equal(buildMySpaceOverview({ db, learnerId: 'u1' }).shelf.vocabularyReview, undefined)
+  ensureUserVocabularyShape(db)
+  assert.equal(buildMySpaceOverview({ db, learnerId: 'u1' }).shelf.vocabularyReview, undefined)
+  const student = db.prepare('INSERT INTO vocabulary_students (id, user_id, display_name, name_key, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)')
+  const at = '2026-12-01T00:00:00Z'
+  student.run('s1', 'u1', '小林', '小林', at, at); student.run('s2', 'u1', '小周', '小周', at, at); student.run('s3', 'u2', '别人', '别人', at, at)
+  const set = db.prepare(`INSERT INTO vocabulary_sets (id, user_id, student_id, program_id, review_run_id, title, entry_count, created_at) VALUES (?, ?, ?, 'p', NULL, ?, 1, ?)`)
+  const entry = db.prepare('INSERT INTO vocabulary_set_entries (set_id, entry_id, order_index, snapshot_json) VALUES (?, ?, ?, ?)')
+  set.run('a', 'u1', 's1', '第一组', '2026-12-02T00:00:00Z'); entry.run('a', 'e1', 0, JSON.stringify({ headword: 'grasp' }))
+  set.run('b', 'u1', 's2', '第二组', '2026-12-03T00:00:00Z')
+  entry.run('b', 'e2', 1, JSON.stringify({ headword: 'later' })); entry.run('b', 'e1', 0, JSON.stringify({ headword: 'reluctant' }))
+  set.run('c', 'u2', 's3', '别人的', '2026-12-09T00:00:00Z'); entry.run('c', 'e1', 0, '{}')
+  const overview = buildMySpaceOverview({ db, learnerId: 'u1' })
+  assert.deepEqual(overview.shelf.vocabularyReview, { count: 2, lastUsedAt: '2026-12-03T00:00:00Z',
+    latest: { id: 'b', title: '第二组', createdAt: '2026-12-03T00:00:00Z', headword: 'reluctant' } })
+  assert.doesNotMatch(JSON.stringify(overview), /小周|小林/)
+  db.prepare("UPDATE vocabulary_set_entries SET snapshot_json = 'broken' WHERE set_id = 'b'").run()
+  assert.equal(buildMySpaceOverview({ db, learnerId: 'u1' }).shelf.vocabularyReview.latest.headword, null)
 })
 
 test('deleteDraftPaper soft-deletes only the owner\'s active draft and clears the current marker', async () => {
