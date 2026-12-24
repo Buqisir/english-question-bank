@@ -48,12 +48,17 @@ export type PracticeSession = {
   device?: 'narrow' | 'wide' | null
 }
 
+export type ReviewRating = 'again' | 'good' | 'easy'
+/** 三选一、自己想再翻、新词小测、早就认识。 */
+export type ReviewAnswerMode = 'choice' | 'self' | 'quiz' | 'known'
+
 type Bodies = {
   attempts: { items: (AttemptItem & { clientId: string })[]; occurredAt: string; session?: PracticeSession }
   dictation: { clientId: string; occurredAt: string; paperId: string; questionId: string; sentenceId?: string; sentenceText?: string } & Record<string, unknown>
   /** 听写过的句子放进复习。不由页面存：听写发到了，模块自己接着发这一条。 */
   'dictation-card': { paperId: string; questionId: string; sentenceId: string; sentenceText?: string }
-  review: { clientMutationId: string; cardId: string; rating: 'again' | 'good'; reviewedAt: string; durationMs?: number }
+  /** 词书的新词还没有卡，cardId 是 null，按 senseKey 认。旧版本存下的只有 cardId。 */
+  review: { clientMutationId: string; cardId: string | null; senseKey?: string; rating: ReviewRating; answerMode?: ReviewAnswerMode; reviewedAt: string; durationMs?: number }
 }
 type Kind = keyof Bodies
 type StudyRecord = { [K in Kind]: { id: string; kind: K; userId: string; at: number; tries: number; body: Bodies[K] } }[Kind]
@@ -73,7 +78,7 @@ export type SendState = { status: 'saved'; response: unknown } | { status: 'pend
 export type PendingRecord =
   | { kind: 'attempt'; paperId: string; groupId: string; questionId: string; choice: string | null; marked: boolean; occurredAt: string; session: PracticeSession | null }
   | { kind: 'dictation'; paperId: string; questionId: string; sentenceId: string | null; occurredAt: string }
-  | { kind: 'review'; cardId: string; rating: 'again' | 'good'; occurredAt: string }
+  | { kind: 'review'; cardId: string | null; senseKey: string | null; rating: ReviewRating; occurredAt: string }
 
 // ---------- 本机存取 ----------
 
@@ -332,9 +337,11 @@ function inSendOrder(items: Stored[], tried: Set<string>) {
   const cardTries = new Map<string, number>()
   const ordered = items.map(item => {
     if (item.record.kind !== 'review') return { item, tries: tried.has(item.key) ? Infinity : item.record.tries }
-    const { cardId } = item.record.body
-    const tries = tried.has(item.key) ? Infinity : Math.max(item.record.tries, cardTries.get(cardId) ?? 0)
-    cardTries.set(cardId, tries)
+    // 新词第一次作答时还没有卡，之后才有编号：卡和词义有一个相同就是同一张。
+    const { cardId, senseKey } = item.record.body
+    const names = [cardId && `card ${cardId}`, senseKey && `sense ${senseKey}`].filter(name => typeof name === 'string')
+    const tries = tried.has(item.key) ? Infinity : Math.max(item.record.tries, ...names.map(name => cardTries.get(name) ?? 0))
+    for (const name of names) cardTries.set(name, tries)
     return { item, tries }
   })
   return ordered.filter(({ tries }) => tries < Infinity).sort((a, b) => a.tries - b.tries).map(({ item }) => item)
@@ -450,6 +457,20 @@ export function record<K extends Exclude<Kind, 'dictation-card'>>(userId: string
   void run(userId)
 }
 
+/** 从本机拿掉一条还没发到的，正在发的等它发完再看。返回 false：本机已经没有它，发到了或从没存过。 */
+export async function dropPendingRecord(userId: string, kind: Kind, id: string): Promise<boolean> {
+  const key = keyOf({ userId, id: `${kind}:${id}` })
+  // 旧浏览器没有跨标签页的锁，先等本页这一轮发完。
+  await running.get(userId)
+  return withLock(userId, async () => {
+    if (!isPending(userId, key)) return false
+    erase(key)
+    if (!list(userId).length) stalled.delete(userId)
+    notifyChange()
+    return true
+  })
+}
+
 /**
  * 想先补发再读数据时等一下，最多 waitMs。离线、没有待发、刚失败还在等重试时立刻返回（失败过的在后台再试一次）。
  */
@@ -477,7 +498,7 @@ export function pendingRecords(userId: string | null | undefined): PendingRecord
       const { paperId, questionId, sentenceId = null, occurredAt } = record.body
       return [{ kind: 'dictation', paperId, questionId, sentenceId, occurredAt }]
     }
-    if (record.kind === 'review') return [{ kind: 'review', cardId: record.body.cardId, rating: record.body.rating, occurredAt: record.body.reviewedAt }]
+    if (record.kind === 'review') return [{ kind: 'review', cardId: record.body.cardId, senseKey: record.body.senseKey ?? null, rating: record.body.rating, occurredAt: record.body.reviewedAt }]
     return []
   })
 }

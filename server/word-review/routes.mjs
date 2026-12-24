@@ -76,6 +76,19 @@ export function createWordReviewRoutes() {
         sendError(response, error, '复习情况暂时取不到')
       }
     }),
+    defineRoute('GET', /^\/api\/word-review\/session$/, ({ response, context, url }) => {
+      try {
+        const { learner, timeZone } = query(url)
+        send(response, 200, context.wordReview.session(resolveDataUserId(context), {
+          learner, timeZone, more: url.searchParams.get('more') === '1', viewer: viewerFromContext(context),
+        }))
+      } catch (error) {
+        sendError(response, error, '今天的单词暂时取不到')
+      }
+    }),
+    defineRoute('POST', /^\/api\/word-review\/undo$/, async ({ request, response, context }) => {
+      await write(request, response, context, (runtime, userId, body) => runtime.undo(userId, body))
+    }),
     defineRoute('POST', /^\/api\/word-review\/answers$/, async ({ request, response, context }) => {
       await write(request, response, context, (runtime, userId, body) => runtime.answer(userId, body))
     }),
