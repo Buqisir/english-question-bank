@@ -104,7 +104,8 @@ try {
   error => error.code === 'IMPORT_REVIEW_LIST_TIMEOUT' && error.status === 503)
   assert.deepEqual(await runReviewListWorker(pendingRequest), pendingList, 'a fresh worker serves after a timeout')
 
-  // 4. A trusted subject row that changes is validated again, not served from memory.
+  // 4. A trusted subject row that changes is validated again by whoever acts on it, not served from memory. The list
+  // reads small cells only (BUB-692), so one damaged paper no longer takes the whole list down.
   const changed = store.listPapers({ includeMetadata: true })
   const sealed = changed.find(paper => paper.compatibility?.reasonCode === 'SEALED_PUBLICATION')
   if (sealed) {
@@ -113,10 +114,11 @@ try {
       db.prepare("UPDATE review_subject SET subject_json = json_set(subject_json, '$.bundleDigest', 'sha256:tampered') WHERE revision_id = ?")
         .run(sealed.latestRevisionId)
     } finally { db.close() }
-    assert.throws(() => store.listPapers({ includeMetadata: true }), error => error.code === 'BASELINE_UNTRUSTED')
-    await assert.rejects(store.listPapersAsync({ includeMetadata: true }), error => error.code === 'BASELINE_UNTRUSTED')
+    assert.throws(() => store.productPreviewForRevision(sealed.latestRevisionId), error => error.code === 'BASELINE_UNTRUSTED')
+    assert.deepEqual(store.listPapers({ includeMetadata: true }), changed)
+    assert.deepEqual(await store.listPapersAsync({ includeMetadata: true }), changed)
   } else console.log('SKIP subject tamper check: no sealed fixture paper')
-  console.log(`PASS Review list worker: equal to in-process list (${count} papers), loop stays responsive, shared/bounded/timed-out runs, changed subjects re-checked`)
+  console.log(`PASS Review list worker: equal to in-process list (${count} papers), loop stays responsive, shared/bounded/timed-out runs, a damaged subject refused outside the list`)
 } finally {
   await closeReviewListWorker()
   rmSync(root, { recursive: true, force: true })

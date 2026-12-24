@@ -3,6 +3,7 @@
 // once; reviewEvidenceWorker.mjs runs them for the API server and hands back only small cells, and the synchronous
 // store functions (promotion process, tests) run them in place. The checks are the same either way.
 import { digestJson } from '../../shared/paper-canonical/stable.mjs'
+import { readPreviewCells } from './previewCells.mjs'
 import { checkedStoredReviewSubject } from './reviewCompatibilityWrite.mjs'
 
 export const EVIDENCE_CHANGED = 'IMPORT_REVIEW_EVIDENCE_CHANGED'
@@ -10,10 +11,10 @@ export const EVIDENCE_CHANGED = 'IMPORT_REVIEW_EVIDENCE_CHANGED'
 export const evidenceChanged = what => Object.assign(new Error('Review evidence changed while it was checked'),
   { code: EVIDENCE_CHANGED, status: 503, what })
 
-/** Every review_subject column but subject_json. */
+/** The review_subject columns before subject_json: one behind it (provenance, created_at) costs the walk through it. */
 export const SUBJECT_CELLS = Object.freeze(['revision_id', 'subject_version', 'origin', 'source_renderer_build_id',
   'bundle_digest', 'identity_digest', 'consumer_digest', 'sidecar_digest', 'media_digest', 'products_digest',
-  'inventory_digest', 'subject_digest', 'provenance_json', 'created_at'])
+  'inventory_digest', 'subject_digest'])
 const PREVIEW_CELLS = Object.freeze(['revision_id', 'bundle_digest', 'renderer_build_id', 'payload_digest',
   'sealed_publication_manifest_digest'])
 const cells = (row, names) => Object.fromEntries(names.map(name => [name, row[name]]))
@@ -144,8 +145,8 @@ export function checkedEvidence(evidence) {
 export function checkedPreview(db, revision, evidence) {
   if (evidence?.revisionId !== revision.id || !evidence.preview) throw evidenceChanged('database')
   if (evidence.preview.error) throw restored(evidence.preview.error)
-  const row = db.prepare(`SELECT ${PREVIEW_CELLS.join(', ')} FROM import_review_product_previews WHERE revision_id = ?`)
-    .get(revision.id)
+  const row = readPreviewCells(source => db.prepare(`SELECT ${PREVIEW_CELLS.map(name => `v.${name}`).join(', ')}
+    FROM ${source} WHERE v.revision_id = ?`).get(revision.id))
   if (!row || !sameCells(evidence.preview.row, row, PREVIEW_CELLS)) throw evidenceChanged('database')
   return { payloadDigest: row.payload_digest, view: evidence.preview.view }
 }
