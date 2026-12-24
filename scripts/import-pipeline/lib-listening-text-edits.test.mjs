@@ -80,6 +80,9 @@ test('a change on one side only is refused, whatever the two copies said before'
   // The second sentence has no Chinese of its own, so there is only the whole translation to change.
   tried(edit(T, 'translationZh', '去散步。', '去散散步。'))
   assert.throws(() => tried(edit(T, 'translationZh', '我很紧张。\n女：去散步。', '我很累。\n女：去散步。')), /只改了一边/u)
+  // Unless the other sentence is worded differently in the whole: then nobody can tell which part is whose.
+  differ.materials[T].translationZh = differ.materials[T].translationZh.replace('我很紧张', '我非常紧张')
+  assert.throws(() => tried(edit(T, 'translationZh', '我非常紧张', '我很累')), /只改了一边/u)
 })
 
 test('two copies that differ can be brought together from either side', () => {
