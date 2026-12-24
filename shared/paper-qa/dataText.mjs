@@ -6,6 +6,7 @@
 //   W12.title-as-body: a passage opens with a line that reads like its title but is set as body text.
 //   X4.page-mark: what recognition made of a mark in the page margin stands in a listening script.
 //   X5.same-speaker-twice: two turns in a row carry the same speaker in a dialogue.
+//   X6.turn-cut: a line of a dialogue that names no speaker follows one that ended: one person's words, cut.
 
 export const DATA_TEXT_RULES_VERSION = 'data-text-rules-v1'
 
@@ -74,4 +75,18 @@ export function sameSpeakerTwice(text) {
   // One letter only: a talk in many lines, or a two-line exchange with both sides marked alike (2026 浙江 1 月第 1 段).
   if (new Set(turns.map((turn) => turn.who)).size < 2 && turns.length !== 2) return []
   return turns.filter((turn, index) => index && turn.who === turns[index - 1].who).map((turn) => turn.line)
+}
+
+const LABELLED = /^\s*(?:[(（]?\d+[)）.．]\s*)?(?:【原文】)?[A-Z][A-Za-z.]*\s?\d?\s*[:：]/u
+
+/**
+ * Lines of a dialogue without a speaker, after a line that ended with its full stop: the rest of the
+ * same person's turn, cut where the page wrapped or turned. A cut in mid-sentence is joined on reading
+ * (listening-sentences/lineWraps.mjs), and Chinese or marked notes belong to X1.
+ */
+export function cutTurns(text) {
+  const lines = String(text ?? '').split('\n').map((line) => line.trim()).filter(Boolean)
+  if (lines.filter((line) => LABELLED.test(line)).length < 2) return []
+  return lines.filter((line, index) => index && !LABELLED.test(line) && !/\p{Script=Han}|^[^\p{L}\p{N}“‘"'(—–]/u.test(line)
+    && /[.!?…]["'”’)）]*$/u.test(lines[index - 1]))
 }

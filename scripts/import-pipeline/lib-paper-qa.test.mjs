@@ -155,7 +155,7 @@ test('the walk rules on stored text: options, long paragraphs, titles, seven cho
   }
   const run = (options) => dataQaIssues(materialization, { words: new Set(), ...options }).map((issue) => [issue.ruleId, issue.level])
   const joins = [{ fragments: [{ blockId: 'l1' }, { blockId: 'l2' }] }]
-  assert.deepEqual(run({}), [['W4.option-period-mismatch', 'fail'], ['W4.option-period-mismatch', 'fail'],
+  assert.deepEqual(run({}), [['X6.turn-cut', 'candidate'], ['W4.option-period-mismatch', 'fail'], ['W4.option-period-mismatch', 'fail'],
     ['S4.seven-double-terminal', 'fail'], ['S4.seven-missing-terminal', 'candidate'], ['W12.title-as-body', 'candidate']])
   assert.deepEqual(run({ pageMarks: new Set(['Lee ee ee']), paragraphJoins: joins }).filter(([ruleId]) => /^(X4|W8)/u.test(ruleId)),
     [['X4.page-mark', 'fail'], ['W8.paragraph-not-split', 'candidate']])
@@ -172,6 +172,20 @@ test('X5: two turns in a row by the same speaker ask for a look, a talk by one p
   const [issue] = dataQaIssues({ groups: [], listening: { transcript: [{ segmentId: 'segment-1', text: 'M: Hi.\nM: Bye.\nW: Oh.' }] } }, { words: new Set() })
   assert.deepEqual([issue.ruleId, issue.level, routeOf(issue.ruleId).route, routeOf('E1.essay-text-in-label').route],
     ['X5.same-speaker-twice', 'candidate', 'source-check', 'source-check'])
+})
+
+test('X6: a dialogue line without a speaker after a finished one is a turn cut in two (BUB-679)', async () => {
+  const { cutTurns } = await import('../../shared/paper-qa/dataText.mjs')
+  assert.deepEqual(cutTurns('W: She had a great time there.\nWhat about you?\nM: Me too.'), ['What about you?'])
+  assert.deepEqual(cutTurns('M1: Any bags, Mr.\nJohnson?\nM2: No.'), ['Johnson?'])
+  assert.deepEqual(cutTurns('W: The report is\nready.\nM: Good.\n◆ get away 度假\n第一节到此结束。'), [])
+  assert.deepEqual(cutTurns('Good morning.\nWelcome to the zoo.'), [])
+  const { dataQaIssues } = await import('./lib-paper-qa.mjs')
+  const { routeOf } = await import('../../shared/paper-qa/walkFindings.mjs')
+  const paper = { groups: [], listening: { transcript: [{ segmentId: 'segment-1', text: 'M: Hi.\nLee ee ee\nW: Oh.\nWell.' }] } }
+  const issues = dataQaIssues(paper, { words: new Set(), pageMarks: new Set(['Lee ee ee']) }).filter(({ ruleId }) => ruleId.startsWith('X6'))
+  assert.deepEqual(issues.map(({ excerpt, level }) => [excerpt, level]), [['Well.', 'candidate']])
+  assert.equal(routeOf('X6.turn-cut').route, 'source-check')
 })
 
 test('the import stops before the Candidate digest until every promised given is in the box or decided (BUB-558)', async () => {

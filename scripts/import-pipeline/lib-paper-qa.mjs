@@ -19,7 +19,7 @@ import path from 'node:path'
 import { GOLDEN_TEXT_RULES_VERSION, checkGoldenText, checkParagraphSplits, checkSevenChoiceFill, checkStrayQuestionNumbers, unbalancedQuotes } from '../../shared/paper-qa/goldenText.mjs'
 import { PDF_LAYOUT_RULES_VERSION, checkPdfLayout, parseBboxLayout } from '../../shared/paper-qa/pdfLayout.mjs'
 import { ANSWER_KEY_RULES_VERSION, checkGrammarAnswerCase } from '../../shared/paper-qa/answerKey.mjs'
-import { DATA_TEXT_RULES_VERSION, isLongParagraph, looksLikeTitle, optionPeriodsDiffer, pageMarksIn, sameSpeakerTwice } from '../../shared/paper-qa/dataText.mjs'
+import { DATA_TEXT_RULES_VERSION, cutTurns, isLongParagraph, looksLikeTitle, optionPeriodsDiffer, pageMarksIn, sameSpeakerTwice } from '../../shared/paper-qa/dataText.mjs'
 import { WORD_SPLIT_OLD_IDS, WORD_SPLIT_RULES_VERSION, checkWordSplits } from '../../shared/paper-qa/wordSplit.mjs'
 import { SPLICED_TEXT_RULES_VERSION, checkSplicedText } from '../../shared/paper-qa/splicedText.mjs'
 import { LISTENING_ANALYSIS_RULES_VERSION, checkListeningAnalysis } from '../../shared/paper-qa/listeningAnalysis.mjs'
@@ -196,7 +196,7 @@ export function dataQaIssues(materialization, { words = dictionaryWords(), sourc
   }
   return [...sourceEssayIssues(sourceReferences, materialized), ...issues, ...writingGivensIssues(materialization, writingGivens), ...wordSplitIssues(materialization, words, isKnown),
     ...paragraphSplitIssues(materialization, { paragraphJoins, lineWraps }), ...overwrittenLineIssues(overwritten),
-    ...splicedTextIssues(materialization, listeningSegments), ...pageMarkIssues(materialization, pageMarks), ...speakerIssues(materialization),
+    ...splicedTextIssues(materialization, listeningSegments), ...pageMarkIssues(materialization, pageMarks), ...speakerIssues(materialization, pageMarks),
     ...optionPeriodIssues(materialization), ...sevenChoiceIssues(materialization, answers), ...passageShapeIssues(materialization, paragraphJoins),
     ...checkListeningAnalysis(listeningAnalysis).map(({ ruleId, level, excerpt, message }) => dataIssue(ruleId, level, 'listening', excerpt, message))]
 }
@@ -212,10 +212,13 @@ function pageMarkIssues(materialization, pageMarks) {
 }
 
 // X5 (BUB-682's 38 真题): a wrong W or M prints and reads as the other person.
-function speakerIssues(materialization) {
-  return (materialization?.listening?.transcript || []).flatMap((segment) => sameSpeakerTwice(segment.text)
+// X6 (BUB-679): the page prints one turn, the script shows two lines.
+function speakerIssues(materialization, pageMarks) {
+  return (materialization?.listening?.transcript || []).flatMap((segment) => [...sameSpeakerTwice(segment.text)
     .map((line) => dataIssue('X5.same-speaker-twice', 'candidate', segment.segmentId, line.slice(0, 80),
-      `听力原文（${segment.segmentId}）里同一个说话人连着说了两轮；听录音看是不是标错了人，还是本来就是一个人分两行`)))
+      `听力原文（${segment.segmentId}）里同一个说话人连着说了两轮；听录音看是不是标错了人，还是本来就是一个人分两行`)),
+    ...cutTurns(segment.text).filter((line) => !pageMarks.has(line)).map((line) => dataIssue('X6.turn-cut', 'candidate', segment.segmentId, line.slice(0, 80),
+      `听力原文（${segment.segmentId}）里这一行没有说话人，上一行又已说完，多半是同一个人的话被拆成两行；对原卷核过就接回上一行`))])
 }
 
 // W4: the walk's rule, on the options as stored.
