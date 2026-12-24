@@ -182,6 +182,14 @@ test('only in the real papers and the one the Owner named does print decide a na
     const text = 'W: Have you seen Sadik at the office?', [found] = judgeSegment({ segmentId: 't', text }, { readings: heard('Have you seen Sadiq at the office?'), voices: null }, questions)
     assert.deepEqual([found.kind, isOpen(found), found.printed], [decides ? 'unheard' : 'name', decides, '题目印的是 Sadiq，和录音一样'], paperId)
   }
+  // A place shown only for its print does not take the key, and the reason, of the same words further on.
+  const line = name => `Well then last week I saw ${name} at the party with friends.`, twice = (one, two) => `${line(one)} Yes really. ${line(two)}`
+  const repeated = heard(twice('Sadiq', 'Peter'), twice('Sadik', 'Tom')), sadik = `W: ${twice('Sadik', 'Sadik')}`
+  const [{ key }] = judge(sadik, repeated)
+  for (const namesDecide of [false, true]) {
+    const both = judge(sadik, repeated, { questions: [{ stem: 'What did Sadiq do?' }], namesDecide, reasons: new Map([[key, '听过']]) })
+    assert.deepEqual(both.map(item => [item.key, item.kind, isOpen(item)]), [[`${key}-2`, namesDecide ? 'disputed' : 'name', namesDecide], [key, 'unheard', false]])
+  }
   // Whatever stopped before still does.
   const rose = 'M: Hello, Rose. Is your brother at home?', said = heard('Hello Ruth. Is your brother at home?')
   assert.deepEqual(open(rose, said, { questions: [{ stem: 'Who is Ruth?' }], namesDecide: false }), ['unheard'])
