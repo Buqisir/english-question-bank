@@ -138,8 +138,8 @@ Owner 看过前后对照、同意用的重画图，也走这条规则：`detail`
 `detail` 写 `mediaId`、中文 `reason`、`block`（图形块，或它的 JSON 绝对路径；格式见 `docs/architecture/figure-block.md`）和 `textChecked: true`
 （每个字、数字和深浅都对着原页逐个核过）。原截图留作证据。题目要看图作答的，加
 `evidence: [{ questionId, answer: [部件], wrong: { A: [部件] } }]`，讲评的依据就连到图上的部件；讲评的话不动，译文高亮保留。
-只收正文里的图；选项图、讲评已按位置指着图里字的，交人工。重画一次不能丢掉讲评指着的部件。
-再写一次 `evidence` 时，没写到的错项保留原来的标记。换图后把 `signals/figure-decisions.json` 里这张图的 `method`（`figure-block`）和 `figureBlockDigest` 一起改，不然完工单对不上。
+只收正文里的图；选项图、讲评已按位置指着图里字的，交人工。重画一次不能丢掉讲评指着的部件。这张图以前重截放宽过、形状和封存原图不同的，加 `padRecut: true`，工具给重截图的下边或右边补白，画面一个像素不动，最多加宽或加高 10%。
+再写一次 `evidence` 时，没写到的错项保留原来的标记。换图后把 `signals/figure-decisions.json` 里这张图的 `method`（`figure-block`）和 `figureBlockDigest` 一起改，不然完工单对不上；用了 `padRecut` 的，`shownSha256` 也改成 materialization 里新的 `displayVariant.sha256`。
 
 普通文章里画着线、却没有一题考它的，多半是出卷时从网页带来的链接，不属于任何题型规范（Owner 2026-12-24），规则号写 `M1.stray-underline`，
 `detail` 写 `itemId`（确认稿里的行）、`text`（画线的原文，一字不差）和中文 `reason`。只去掉画线，字和加粗不动。题目考的画线拒收；

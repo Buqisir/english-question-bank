@@ -1020,12 +1020,14 @@ export function drawFigures({ bundle, plan, documents, fixed, skipped }) {
     const read = file => readJson(path.join(bundle, file))
     const refused = plan.figures.filter(entry => entry.detail?.mediaId === finding.detail?.mediaId).length > 1 ? '同一张图写了两条，合成一条'
       : boundToSource(bundle, { confirmationKept: true })
-    const planned = refused ? { reason: refused } : planFigureBlock({ materialization: read(MATERIALIZATION_FILE), documents, readBlock: readJson }, finding)
+    const planned = refused ? { reason: refused } : planFigureBlock({ materialization: read(MATERIALIZATION_FILE), documents, readBlock: readJson,
+      readFile: file => readFileSync(path.join(bundle, file)) }, finding)
     if (planned.reason) { skipped.push({ key: finding.key, reason: planned.reason }); continue }
+    if (planned.picture) writeFileSync(path.join(bundle, planned.picture.path), planned.picture.bytes)
     writeSource(bundle, { materialization: planned.materialization, confirmation: null, review: read(REVIEW_FILE) })
     for (const name of planned.lectures) documents[name] = planned.documents[name]
     fixed.push(finding.key)
-    drawn.push({ key: finding.key, reason: finding.detail.reason, mediaId: finding.detail.mediaId, lectures: planned.lectures, targets: [`/media/${finding.detail.mediaId}/figureBlock`] })
+    drawn.push({ key: finding.key, reason: finding.detail.reason, mediaId: finding.detail.mediaId, lectures: planned.lectures, ...(planned.picture && { added: [planned.picture.path] }), targets: [`/media/${finding.detail.mediaId}/figureBlock`] })
   }
   return drawn
 }

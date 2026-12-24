@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process'
 import { deepStrictEqual, equal, match } from 'node:assert/strict'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -57,6 +58,26 @@ test('what was not checked, or cannot hold a drawing, is refused', () => {
   match(refused({ evidence }, shared), /和别的题写在一起/u)
 })
 
+test('an earlier, wider cut gets white paper until it has the shape of the block', () => {
+  const magick = (args, input) => execFileSync('magick', args, { input, maxBuffer: 1e7 })
+  const cut = magick(['-size', '200x95', 'xc:black', 'png24:-']), path = 'materialization/media/m1--clean-1.png'
+  const given = generator => ({ ...sources({ displayVariant: { path, sha256: sha256(cut), byteLength: cut.length, generator, textCheck: 'verified' } }), readFile: () => cut })
+  const planned = planFigureBlock(given('page-crop'), finding({ padRecut: true }))
+  const { bytes } = planned.picture
+  deepStrictEqual([planned.picture.path, planned.materialization.media[0].displayVariant], [path, { path, sha256: sha256(bytes), byteLength: bytes.length, generator: 'page-crop', textCheck: 'verified' }])
+  equal(magick(['png:-', '-format', '%w %h', 'info:'], bytes).toString(), '200 100')
+  // The cut stays where it was, at the top; the new rows are white.
+  equal(magick(['png:-', '-scale', '1x20!', '-colorspace', 'gray', '-depth', '8', 'gray:-'], bytes).toString('hex'), '00'.repeat(19) + 'ff')
+  match(planFigureBlock(given('codex-cli'), finding({ padRecut: true })).reason, /重截过/u)
+  const tall = magick(['-size', '200x200', 'xc:black', 'png24:-'])
+  match(planFigureBlock({ ...given('page-crop'), readFile: () => tall }, finding({ padRecut: true })).reason, /超过 10%/u)
+  match(planFigureBlock({ ...given('page-crop'), readFile: () => Buffer.from('no') }, finding({ padRecut: true })).reason, /不是 PNG/u)
+  match(planFigureBlock(given('page-crop'), finding({ padRecut: 'true' })).reason, /只能写 true/u)
+  const narrow = magick(['-size', '190x100', 'xc:black', 'png24:-'])
+  const right = planFigureBlock({ ...given('page-crop'), readFile: () => narrow }, finding({ padRecut: true })).picture.bytes
+  equal(magick(['png:-', '-scale', '20x1!', '-colorspace', 'gray', '-depth', '8', 'gray:-'], right).toString('hex'), '00'.repeat(19) + 'ff')
+})
+
 test('a second drawing may not drop a part a lecture points at', () => {
   const first = planFigureBlock(sources(), finding({ evidence }))
   match(planFigureBlock(first, finding({ block: block([25]) })).reason, /没有的部分：day-26/u)
@@ -91,5 +112,17 @@ test('the repair writes the drawing, keeps the confirmed text and rebinds the re
     equal(documents['reading-a'].groups.g.teachingContent.annotations[0].sourceRanges[0].regionId, 'day-26')
     drawFigures({ bundle: directory, plan: { figures: [finding(), finding()] }, documents, fixed, skipped })
     match(skipped[0].reason, /写了两条/u)
+    // A padded cut is written back under its own name and declared, or the repair stops on a changed file.
+    const cut = 'materialization/media/m1--clean-1.png', bytes = execFileSync('magick', ['-size', '200x95', 'xc:black', 'png24:-'])
+    mkdirSync(path.dirname(at(cut)), { recursive: true })
+    writeFileSync(at(cut), bytes)
+    const held = JSON.parse(readFileSync(at(materializationFile), 'utf8'))
+    held.media[0].displayVariant = { path: cut, sha256: sha256(bytes), byteLength: bytes.length, generator: 'page-crop', textCheck: 'verified' }
+    writeFileSync(at(materializationFile), JSON.stringify(held))
+    const review = JSON.parse(readFileSync(at('spelling-review-v1.json'), 'utf8'))
+    writeFileSync(at('spelling-review-v1.json'), JSON.stringify({ ...review, materializationSha256: sha256(readFileSync(at(materializationFile))) }))
+    const [padded] = drawFigures({ bundle: directory, plan: { figures: [finding({ padRecut: true })] }, documents, fixed, skipped })
+    deepStrictEqual([skipped.slice(2), padded?.added], [[], [cut]])
+    equal(JSON.parse(readFileSync(at(materializationFile), 'utf8')).media[0].displayVariant.sha256, sha256(readFileSync(at(cut))))
   } finally { rmSync(directory, { recursive: true, force: true }) }
 })
