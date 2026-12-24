@@ -14,7 +14,7 @@ const paperId = 'paper-fixture'
 const group = name => `group:${paperId}:${name}`
 const question = number => `question:${paperId}:${number}`
 const BASE = `/paper-assets/${paperId}/versions/v1`
-const RECORD = '/api/import-agent-reviews/revisions/rev-1/files?path=listening-recording-check-v1.json'
+const RECORD = '/api/import-review-preview/revisions/rev-1/files?path=listening-recording-check-v1.json'
 const ANALYSES = {
   'reading-choice-analysis-v1.json': { questions: { [question(21)]: {}, [question(22)]: {}, [question(23)]: {} } },
   'cloze-analysis-v1.json': { blanks: { [question(41)]: {} } },
@@ -52,12 +52,16 @@ function server({ version = 'v1', revisionId = 'rev-1' } = {}) {
     [`/api/grammar-single-blank/qc-queue?paperId=${paperId}`]: { paper: { questions: 1, excluded: 0, pending: [] } },
     [`/api/listening-connected-speech?paperId=${paperId}`]: { segments: { t1: {} }, dropped: 0 },
     [`/api/listening-rec-labels/${paperId}`]: { questions: 1, missing: [] },
-    [`/api/import-agent-reviews/revisions/${revisionId}/files?path=listening-recording-check-v1.json`]: { audioSha256: 'sha256:audio', segments: [
+    [`/api/import-review-preview/revisions/${revisionId}/files?path=listening-recording-check-v1.json`]: { audioSha256: 'sha256:audio', segments: [
       { segmentId: 't1', transcriptSha256: sha256('W: Hi.'), cut: { startSeconds: 1, endSeconds: 5 }, differences: [] }] },
     [`${base}/listening/playback-opus24.webm`]: {}, [`${base}/listening/playback-aac32.m4a`]: {},
   }
-  return { routes, online: () => readOnline(paperId, async target => target in routes
-    ? (typeof routes[target] === 'number' ? { status: routes[target], body: {} } : { status: 200, body: routes[target] }) : { status: 404, body: {} }) }
+  const answer = async target => target in routes
+    ? (typeof routes[target] === 'number' ? { status: routes[target], body: {} } : { status: 200, body: routes[target] }) : { status: 404, body: {} }
+  // Like the server: the import addresses turn the walk account away, except the PDF pack.
+  const get = async target => /^\/api\/import-agent-reviews\/(?!.*\/pdf-upgrade-pack$)/u.test(target) ? { status: 401, body: {} } : answer(target)
+  get.asImporter = async target => target.startsWith('/api/import-agent-reviews/') ? answer(target) : { status: 403, body: {} }
+  return { routes, online: () => readOnline(paperId, get) }
 }
 
 const walk = (revisionId, extra = {}) => ({ revisionId, blockers: 0, layoutFailures: 3, siteLayoutFailures: 3, parts: WALK_PARTS.map(([part]) => ({ part, status: 'ran' })), ...extra })
@@ -357,6 +361,28 @@ test('a figure paper answers as multipart, and a missing account is said plainly
   const get = await onlineSession({ origin: 'http://x', password: 'p', request: async url => url.endsWith('/login')
     ? new Response('{}', { headers: { 'set-cookie': 'eqb_session=1; Path=/' } }) : new Response(form) })
   assert.deepEqual(await get('/open'), { status: 200, body: { version: 'v1' } })
+})
+
+test('the import account signs in once, and only when it is asked for', async t => {
+  const names = ['QUESTION_BANK_IMPORT_OPS_AGENT_USERNAME', 'QUESTION_BANK_IMPORT_OPS_AGENT_PASSWORD']
+  const before = names.map(name => process.env[name])
+  t.after(() => names.forEach((name, index) => before[index] === undefined ? delete process.env[name] : process.env[name] = before[index]))
+  const signedIn = []
+  const request = async (url, { body, headers }) => {
+    if (!url.endsWith('/login')) return Response.json({ cookie: headers.cookie })
+    signedIn.push(JSON.parse(body).username)
+    return new Response('{}', { headers: { 'set-cookie': `eqb_session=${signedIn.at(-1)}; Path=/` } })
+  }
+  const open = () => onlineSession({ origin: 'http://x', username: 'walk', password: 'p', request })
+  names.forEach(name => { process.env[name] = 'importer' })
+  const get = await open()
+  assert.deepEqual(signedIn, ['walk'])
+  assert.deepEqual((await get.asImporter('/a')).body, { cookie: 'eqb_session=importer' })
+  await get.asImporter('/b')
+  assert.deepEqual((await get('/c')).body, { cookie: 'eqb_session=walk' })
+  assert.deepEqual(signedIn, ['walk', 'importer'])
+  delete process.env[names[0]]
+  await assert.rejects((await open()).asImporter('/a'), /没有导题账号/u)
 })
 
 test('the batch summary names only papers that are not done, from stored sheets', async () => {
