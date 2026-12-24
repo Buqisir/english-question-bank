@@ -88,13 +88,19 @@ export function advanceLectureReview({ directory, reviewers, drafts }) {
   return { action: 'review', round: open.round, reviewers: Array.from({ length: reviewers }, (_, index) => index + 1), groups: pending }
 }
 
-export function lectureReviewPrompt({ groups, output, pdfText }) {
+// Shared wording of a decide or fix stop.
+export const FINDING_DECISION_FORMAT = '{ "decisions": [{ "id": "1-1-1", "decision": "adopt" | "reject", "reason": "…", "changed": "采纳的写：草稿里改了哪句、改成什么" }] }'
+export const findingLines = findings => findings.map(({ id, group, question, problem }) => `- ${id} ${group} 第 ${question ?? '?'} 题：${problem}`).join('\n')
+
+// `pdfText` is null for the listening explanation: its review does not wait for the PDF.
+export function lectureReviewPrompt({ groups, output, pdfText = null }) {
   return [
     '先读 .agents/worker.md。你独立复核一套卷的讲评，只读不改，也不看别人的复核结果。',
     '1. 读 docs/agents/lecture-review-standard.md，按它核对题号、选项、答案、原文引用和证据。',
     '2. 逐组读请求（题面、权威答案；pictureFiles 里的题图逐张打开看）和讲评草稿：',
     ...groups.map(({ key, request, draft, missed }) => `   - ${key}：${request} 和 ${draft}${missed ? `；必须讲清为什么不选错答案的题：${missed}，没讲清就报` : ''}`),
-    `3. 用解析 PDF 的文字版 ${pdfText} 看学生实际读到的样子。`,
+    pdfText ? `3. 用解析 PDF 的文字版 ${pdfText} 看学生实际读到的样子。`
+      : '3. 听力逐段对照录音原文看译文、逐句译文和每道题的讲解：词义、语气（must、might 这类）、说话人是男是女、时间和数字，译文和讲解前后要一致。',
     '4. 只报会让老师讲错、学生学错的问题。文风、详略和范文字数不报。每一题都要看，没问题就留空数组。',
     `5. 只写 ${output}，合法 JSON：{"groups":[看过的全部组名],"findings":[{"group":"组名","question":"题号","problem":"哪句错、为什么错","evidence":"原文或答案依据","suggestion":"怎么改"}]}。临时脚本放你自己的 ${output}.tmp/，别的地方不写文件；不联网，不跑 git。`,
   ].join('\n')

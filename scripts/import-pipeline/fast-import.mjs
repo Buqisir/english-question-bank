@@ -91,7 +91,8 @@ import { LOOK_REQUEST_FILE, LOOK_RESULT_FILE, walkLookItem } from '../paper-walk
 import { checkOnlinePack } from '../paper-walk/block-pdf.mjs'
 import { DONE_SHEET_FILE, buildDoneSheet, doneSheetFixes, doneSheetHeadline, doneSheetTable } from './lib-done-sheet.mjs'
 import { expireDoneSheet, onlineSession, readLocal, readOnline, readOnlineRevision } from './lib-done-sheet-read.mjs'
-import { advanceLectureReview, lectureReviewerCount, lectureReviewPrompt, reviewerFile } from './lib-lecture-review.mjs'
+import { FINDING_DECISION_FORMAT, advanceLectureReview, findingLines, lectureReviewerCount, lectureReviewPrompt, reviewerFile } from './lib-lecture-review.mjs'
+import { LISTENING_LECTURE_GROUP, advanceListeningLectureReview, listeningDraftDigest, listeningLectureReviewers, listeningLectureStop } from './lib-listening-lecture-review.mjs'
 import { overwrittenLines } from './lib-line-restore.mjs'
 
 const root = path.resolve(import.meta.dirname, '../..')
@@ -1860,6 +1861,7 @@ export function installListeningSentenceAnalysis(ctx, { useAuthored = true } = {
   return {
     detail,
     analysisSha256,
+    ...(hasAuthored ? { draftSha256: listeningDraftDigest(authored) } : {}),
     materializationSha256: sha256(sourceInput.materializationBytes),
   }
 }
@@ -2540,6 +2542,10 @@ export async function finish(ctx, args, { referenceStages = {}, readStatus } = {
   // Likewise the solver still owed: usually the second pass over the groups the first disputed.
   const solver = ctx.state.data.blindSolve ? blindSolveWorker(runBlindSolve(ctx).need) : null
   if (solver) enqueue(nextFeed, solver)
+  // And the readers of the listening explanation (BUB-680), on the draft installed above.
+  if (hasListening(ctx)) {
+    for (const reviewer of listeningLectureReviewers(ctx, advanceListeningLectureReview(ctx, { repair: repairsOnlineVersion(ctx) }))) enqueue(nextFeed, reviewer)
+  }
   setNext(nextFeed, `node scripts/import-pipeline/fast-import.mjs ${target.local ? 'preview-local' : 'submit'} ${ctx.paperId}`)
 }
 
@@ -2588,14 +2594,15 @@ function paperQaCheck(ctx) {
   return { ...summarizePaperQa(report, readPaperQaDecisions(path.join(ctx.fast, PAPER_QA_DECISIONS))), checked: report.products.length > 0 || report.issues.length > 0 }
 }
 
+const repairsOnlineVersion = ctx => Boolean(ctx.state.data.feedbackFix || ctx.state.data.listeningRedo
+  || existsSync(path.join(ctx.paperDir, 'signals/review-restore.json')))
+
 // BUB-625 (Owner 2026-12-23): a new paper goes online once, with its lectures. Before this rule the
 // first online version had none and lecture-redo published a second one. Repairs of a version that is
 // already online keep their own flow (repair.mjs, lecture-redo.mjs), so they are only told.
 export function assertLecturesInstalled(ctx, inspect = lectureSubmitProblems) {
   const receipt = readLectureInstall(ctx.fast)
-  const repair = ctx.state.data.feedbackFix || ctx.state.data.listeningRedo
-    || existsSync(path.join(ctx.paperDir, 'signals/review-restore.json'))
-    || (!receipt && ctx.state.steps.push?.finishedAt)
+  const repair = repairsOnlineVersion(ctx) || (!receipt && ctx.state.steps.push?.finishedAt)
   if (repair && !receipt) return
   const { problems, withoutContract } = inspect({ paperDir: ctx.paperDir, fast: ctx.fast })
   if (withoutContract.length) say(`没有解析的题组（不算缺，报告和完工单里都要写明）：\n${withoutContractText(withoutContract)}`)
@@ -2648,10 +2655,16 @@ export async function submit(ctx, args) {
   }
   if (localPreview && !target.local) fail('preview-local 只允许已绑定的 loopback Review，禁止访问生产')
   if (!ctx.state.steps['pdf-qa']?.finishedAt) fail('先运行 finish，并在 PDF 目检后再送审')
+  const resume = `node scripts/import-pipeline/fast-import.mjs ${localPreview ? 'preview-local' : 'submit'} ${ctx.paperId}${resolves ? ` --resolves ${resolves}` : ''}${removedFiles ? ` --removed-files ${removedFiles}` : ''}`
   if (ctx.state.data.blindSolve) {
-    const stop = blindSolveStop(runBlindSolve(ctx), { localPreview,
-      resume: `node scripts/import-pipeline/fast-import.mjs ${localPreview ? 'preview-local' : 'submit'} ${ctx.paperId}${resolves ? ` --resolves ${resolves}` : ''}${removedFiles ? ` --removed-files ${removedFiles}` : ''}` })
+    const stop = blindSolveStop(runBlindSolve(ctx), { localPreview, resume })
     if (stop) throw new Stop(stop.message, stop.details)
+  }
+  if (hasListening(ctx)) {
+    const review = advanceListeningLectureReview(ctx, { repair: repairsOnlineVersion(ctx) || Boolean(ctx.state.steps.push?.finishedAt) })
+    const stop = listeningLectureStop(ctx, review, { resume })
+    if (stop) throw new Stop(stop.message, stop.details)
+    if (review) say(`听力讲解已复核（${review.findings} 条意见，采纳 ${review.adopted} 条）`)
   }
   // Re-run on the current products: a fix made since finish clears its own finding.
   const paperQa = paperQaCheck(ctx)
@@ -2730,8 +2743,9 @@ export async function finishSubmissionHandoff(ctx, pushed, localPreview, capture
 
 // ---------- lecture ----------
 
-// Round 2 already writes the listening analysis; the lecture step covers the other groups.
-const LECTURE_SKIPPED = new Set(['listening-unit'])
+// Round 2 already writes the listening analysis, reviewed before the preview (BUB-680); the lecture
+// step covers the other groups.
+const LECTURE_SKIPPED = new Set([LISTENING_LECTURE_GROUP])
 
 export function lecturePrompt(request, draft, missed = []) {
   return [
@@ -2867,10 +2881,10 @@ async function lecture(ctx) {
     setNext(nextFeed, resume)
     return
   }
-  const listed = (Array.isArray(review.findings) ? review.findings : []).map(({ id, group, question, problem }) => `- ${id} ${group} 第 ${question ?? '?'} 题：${problem}`).join('\n')
+  const listed = Array.isArray(review.findings) ? findingLines(review.findings) : ''
   if (review.action === 'decide') {
     throw new Stop(`复核意见要逐条定采纳或不采纳，都写理由：\n${listed}`, { resume, writeTo: rel(review.file),
-      format: '{ "decisions": [{ "id": "1-1-1", "decision": "adopt" | "reject", "reason": "…", "changed": "采纳的写：草稿里改了哪句、改成什么" }] }' })
+      format: FINDING_DECISION_FORMAT })
   }
   if (review.action === 'fix') throw new Stop(`采纳的意见还没改进草稿，或没在 ${rel(review.file)} 该条的 changed 写明改了哪句、改成什么：\n${listed}`, { resume, writeTo: rel(review.file), drafts: groups.map(({ draft }) => rel(draft)) })
   const { bundleDigest } = readJson(path.join(ready, 'merge-receipt.json'))

@@ -47,7 +47,7 @@ cat imports/ocr-proofread/<id>/fast/next.json
 | kind | 做什么 |
 |---|---|
 | `worker` | 原样把 `prompt` 派给子代理，开头加“先读 `.agents/worker.md`”。同一 `round` 的全部并行派发。`tier`：`small` 用 haiku，`medium` 用 sonnet，`strong` 用 opus。worker 只写 `outputs` 里的文件。haiku worker 可能不交回报：以 `outputs` 和自检 compile 为准；它弱在段落边界（首行缩进才是新段），after-proofread 前抽看一页。 |
-| `lecture-review` | 讲评复核，原样把 `prompt` 派给 opus 子代理，互不看结果；模拟卷 1 位，真题 2 位。只写 `outputs`。 |
+| `lecture-review` | 讲评复核，原样把 `prompt` 派给 opus 子代理，互不看结果；模拟卷 1 位，真题 2 位。只写 `outputs`。`finish` 排的「听力讲解复核」和 PDF 目检一起派，不用等目检完。 |
 | `lecture` | 一组一条，原样把 `prompt` 派给 opus 子代理（Owner 2026-12-07 定讲评全用 Opus），全部并行；只写 `outputs`。 |
 | `judgement` | 你自己做。读 `message` 和其中的证据路径，对照原页处理，写进 `writeTo`（缺省时按 message 指的文件）。`next` 有值就运行它（已带续跑参数）；为 null 时按 message 里写的命令续跑。一次停可能有几条：按顺序全部处理完，只运行一次 `next`；改过校对底稿或题图框的，给 `next` 加上 `--redo-from compile`，原来带着别的 `--redo-from` 就换掉。message 末尾的「还没查到」是要等这些处理完才能查的项。 |
 | `judgement`（题图要看一遍） | 打开 `evidence` 里每张图：框有没有漏掉画面、标签，有没有带进别的字。都对才运行 `next`（带 `--figures-checked`）；框不对就改草稿 `figureRegion`，用 `--redo-from compile` 重跑。 |
@@ -58,10 +58,10 @@ cat imports/ocr-proofread/<id>/fast/next.json
 角色在会话启动时读入。`prep` 之前先看 Agent 工具的角色名单：三个都在就照常跑；缺任何一个，给 `prep` 加 `--general-workers`，整份卷用通用子代理。
 用哪一套由 `prep` 记进 `fast/state.json`（`workerRoles`，`next.json` 里也有），中途压缩或换会话也照它走，同一份卷不混用。
 例外只有听力讲解：实测轻装写的错更多，轻装的卷也派通用子代理，`next.json` 已经这样写。
-只退一类活时写 `--general-workers 校对` 或 `--general-workers 讲评`（两样都退写 `校对,讲评`；「讲评」只管写稿，复核不退）。校对派出后不能再改。
+只退一类活时写 `--general-workers 校对` 或 `--general-workers 讲评`（两样都退写 `校对,讲评`；「讲评」只管写稿，复核不退）。新写的整体替换旧的，不累加：两条线都过了要写 `校对,讲评`。校对派出后不能再改，所以「讲评」这条线只管还没派校对的卷，已派的照原样做完。
 每一批的头一份卷要核（2026-12-24 定）：答案页全看、题目页抽一半，逐字对原页，校对实错超过 2 处，后面的卷加 `校对`；讲评复核后采纳的意见超过 3 条，后面的卷加 `讲评`。
 返工、补写要重派而找不到原小工时，看 `workerRoles`：`light` 就用原来那类活的角色（校对 `import-proofreader`，摘要、检索、做题、讲评改稿 `import-writer`，
-复核 `import-reviewer`；听力讲解仍用通用子代理），`general` 用通用子代理，`light-except-proofread`、`light-except-lecture` 里点名的那类用通用子代理。记着 `light` 开头而本会话角色名单里没有它们时，换一个认得到的会话接着做。
+复核 `import-reviewer`；听力讲解仍用通用子代理），`general` 用通用子代理，`light-except-` 后面点名的那类用通用子代理（`proofread` 校对，`lecture` 讲评写稿和改稿，`proofread+lecture` 两样）。记着 `light` 开头而本会话角色名单里没有它们时，换一个认得到的会话接着做。
 
 ### 独立做题（BUB-624）
 
@@ -105,6 +105,10 @@ report 后本卷已 `local_ready`。每张卷都要讲评（Owner 2026-12-10：�
 
 有听力的卷，`finish` 在听力句时之后自动标连读弱读（三个音素模型，写 `fast/listening-connected-speech-v1.json`，日志 `fast/logs/connected-speech.log`，每套约几分钟 CPU；没改的段直接复用）。没装依赖时只告警，不挡导题和送审：
 `bash scripts/connected-speech/setup.sh` 后重跑 `finish`。送生产后自动上传，失败只告警；本机预览不上传。`finish` 报「连读标注偏少」时先查听力切点。不要手改这份文件。
+
+听力讲解也要独立复核（BUB-680）：`finish` 装好讲解稿后排「听力讲解复核」，`preview-local` 等它写完才放行。停单时在
+`fast/listening-lecture-review/decisions.json` 逐条写采纳或不采纳和理由；采纳的改 `fast/listening-analysis-authored.json` 的 `analysis`，写 `changed`，
+重跑 `finish` 装上新稿，只重看解析 PDF，再 `preview-local`。只改 `recLabels` 不用重新复核。
 
 听力讲解 worker 在同一个回复里按 `prompts/listening-rec-labels-v1.md` 并列写 `recLabels`（每个错项的陷阱类型、正确选项换说法时的证据词组对应）。`finish` 把它按内容指纹换成 `fast/listening-rec-labels-v2.json`，送生产后自动上传，失败或缺了只告警，不挡导题；设问类型由服务器读卷时现算，不用标。`finish` 报「听力推荐标签有 N 处不合格」时，交回听力讲解 worker 只改 `recLabels` 再重跑 `finish`。
 
