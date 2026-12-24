@@ -642,7 +642,8 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
   const lectureFiles = []
   for (const name of analysisFiles) {
     const text = jsonText(documents[name])
-    if (text === originals[name]) continue
+    // A lecture sealed with other spacing keeps its bytes when nothing in it changed.
+    if (text === jsonText(JSON.parse(originals[name]))) continue
     writeFileSync(path.join(bundle, name), text)
     lectureFiles.push(name)
   }
