@@ -40,7 +40,8 @@ async function api(req, res) {
   const body = JSON.parse(Buffer.concat(chunks)), requestId = req.headers['idempotency-key']
   const fate = state.fates.shift() ?? 'ok'
   await wait(state.latency)
-  if (down) return req.socket.destroy()
+  // 断网时关掉的窗口发的，不管多晚到，都算没发出去。
+  if (down || state.gone.has(/[?&]v=(\d+)/.exec(req.headers.referer ?? '')?.[1])) return req.socket.destroy()
   if (state.expired) return json({ error: '登录过期', code: 'x' }, 401)
   if (method === 'POST') {
     const owner = req.headers['x-eqb-owner']
@@ -107,10 +108,10 @@ const origin = `http://127.0.0.1:${server.httpServer.address().port}`
 const browser = await chromium.launch({ headless: true, channel: 'chromium' })
 
 const recipeOf = (title, text = 'Practice makes perfect.') => ({ ...defaultCopybookRecipe(), title, blocks: [createCopybookBlock('b1', { text })] })
-let count = 0
+let count = 0, views = 0
 async function setup(options = {}) {
   const key = String(++count)
-  const state = { docs: new Map(), requests: new Map(), fates: [], latency: 60, log: [],
+  const state = { docs: new Map(), requests: new Map(), fates: [], latency: 60, log: [], gone: new Set(),
     add(body, user = 'u1') {
       const id = `doc-${state.docs.size + 1}`
       state.docs.set(id, { id, tool: 'copybook', title: body.title, recipe: body.recipe, revision: 1, updatedAt: '2026-12-23T00:00:00.000Z', user })
@@ -121,17 +122,17 @@ async function setup(options = {}) {
   await context.addCookies([{ name: 't', value: key, url: origin }])
   const errors = []
   const t = { state, context, errors, view: null,
-    async open(params) {
+    async open(params, timeout = 20_000) {
       t.view = await context.newPage()
-      t.view.setDefaultTimeout(8000)
+      t.view.setDefaultTimeout(timeout); t.view.setDefaultNavigationTimeout(60_000) // 机器忙时开一页要十几秒
       t.view.on('pageerror', error => errors.push(error.message))
-      await t.view.goto(`${origin}${page}?${new URLSearchParams(params)}`)
+      await t.view.goto(`${origin}${page}?${new URLSearchParams({ ...params, v: ++views })}`)
       return t.view
     },
-    /** 断网。模拟的断网拦不全关网页时发的请求，偶尔漏过去一个，所以服务器这边也收不到，恢复前等它们到齐。 */
+    /** 断网。模拟的断网拦不全关网页时发的请求，偶尔漏过去一个，所以服务器这边也收不到。 */
     async offline(on) { if (!on) await wait(500); state.down = on; await context.setOffline(on) },
     /** 网页真的走掉（触发 pagehide），再关窗口。 */
-    async leave() { await t.view.goto('about:blank'); await t.view.close(); await wait(200) },
+    async leave() { if (state.down) state.gone.add(new URL(t.view.url()).searchParams.get('v')); await t.view.goto('about:blank'); await t.view.close(); await wait(200) },
     titles: () => [...state.docs.values()].map(document => document.title),
     local: () => t.view.evaluate(() => Object.keys(localStorage).filter(name => name.startsWith('eqb-copybook-unsaved:'))) }
   return t
@@ -153,7 +154,7 @@ async function editing(options) {
   await saved(await t.open({ id: 'doc-1' }))
   return t
 }
-const until = async (what, test) => { for (let i = 0; i < 160; i += 1) { if (await test()) return; await wait(50) } assert.fail(`没等到：${what}`) }
+const until = async (what, test) => { for (let i = 0; i < 400; i += 1) { if (await test()) return; await wait(50) } assert.fail(`没等到：${what}`) }
 /** 服务器上的标题和本机留的份数最后是这样。 */
 const ends = async (t, titles, kept = 0) => {
   let now
@@ -313,6 +314,15 @@ const cases = {
     await named(await t.open({ id: 'doc-1' }), '窗口二'); await saved(t.view); await t.view.getByText(KEPT).waitFor()
     await t.view.getByRole('button', { name: '换成那一份' }).click(); await named(t.view, '窗口一'); return t
   },
+  async '两个窗口断网改同一份，先关的那笔在重新打开前才到：显示它，后关的另放，都不丢'() {
+    const t = await editing(); const first = t.view
+    await t.open({ id: 'doc-1' }); await saved(t.view); const second = t.view
+    await t.offline(true); await rename(first, '窗口一'); await rename(second, '窗口二'); await wait(1000)
+    t.view = first; await t.leave(); t.view = second; await t.leave(); await t.offline(false)
+    Object.assign(t.state.docs.get('doc-1'), { title: '窗口一', recipe: recipeOf('窗口一'), revision: 2 })
+    await named(await t.open({ id: 'doc-1' }), '窗口一'); await t.view.getByText(KEPT).waitFor(); assert.deepEqual(t.titles(), ['窗口一'])
+    await t.view.getByRole('button', { name: '换成那一份' }).click(); await named(t.view, '窗口二'); await ends(t, ['窗口二']); return t
+  },
   async '退出登录：先存完，再清掉本机的'() {
     const t = await editing()
     const other = t.view
@@ -336,7 +346,9 @@ const cases = {
     const exit = review.getByRole('button', { name: '退出', exact: true }); await exit.waitFor()
     t.state.down = true; await rename(first, '没存上')
     await first.evaluate(() => { window.dispatchEvent(new Event('pagehide')); window.dispatchEvent(new Event('pageshow')) }); await until('本机留着', async () => (await t.local()).length === 1)
-    const heard = await signOutHeard(first); await exit.click(); await heard(); await ends(t, ['甲'])
+    // 退出后审核页会自己刷新：等它刷新完再读，不然读到一半页面没了。
+    const heard = await signOutHeard(first), reloaded = review.waitForEvent('load', { timeout: 60_000 })
+    await Promise.all([exit.click(), heard(), reloaded]); await ends(t, ['甲'])
     t.view = first; await t.leave(); t.view = review; assert.deepEqual([t.titles(), await t.local()], [['甲'], []]); return t
   },
   async '本机存满了：不报错，关之前那一次照样发'() {
@@ -357,9 +369,8 @@ const cases = {
 // 先开一次三种页面，让 Vite 把依赖编好；机器忙时这一步要十几秒，不算在各项里。
 for (const params of [{}, { page: 'shelf' }, { page: 'review' }]) {
   const t = await setup()
-  t.context.setDefaultNavigationTimeout(60_000)
-  const view = await t.open(params)
-  await view.locator('.copybook-page, .my-space-page, .ops-review').first().waitFor({ timeout: 60_000 })
+  const view = await t.open(params, 60_000)
+  await view.locator('.copybook-page, .my-space-page, .ops-review').first().waitFor()
   await t.context.close()
 }
 const only = process.argv[2]
