@@ -396,7 +396,7 @@ export function compareWithRecording(group, readings, questions = new Set()) {
     if (last && start <= last.end) last.end = Math.max(last.end, end)
     else places.push({ start, end })
   }
-  const found = []
+  const found = [], late = new Set()
   for (const { start, end } of places) {
     const inside = heard.map(reading => reading.changes.filter(change => change.start >= start && change.end <= end))
     const heardLists = inside.map((changes, i) => changes.flatMap(({ heardStart, heardEnd }) => heard[i].heard.words.slice(heardStart, heardEnd)))
@@ -453,8 +453,9 @@ export function compareWithRecording(group, readings, questions = new Set()) {
           : inside[i].length ? '（没听到）' : '（同原文）'])),
       before: excerpt(text, source, Math.max(0, start - 4), start), after: excerpt(text, source, end, Math.min(source.length, end + 4)),
       atSeconds: at.length ? Math.min(...at) : near ?? null }))
+    if (!kind) late.add(found.at(-1))
   }
-  return withRepeats(found)
+  return withRepeats(found, late)
 }
 
 // The spot, not what the engines made of it: hearing it again must not lose the reason.
@@ -465,13 +466,15 @@ function difference({ segmentId, kind, written, extra = [], heard, before, after
     ...(atSeconds === null ? {} : { atSeconds: Math.round(atSeconds * 100) / 100 }) }
 }
 
-function withRepeats(list) {
-  const seen = new Map()
-  return list.map(item => {
+// The places in `late` are counted last: they came with a later rule, and must not take the key a written reason hangs on.
+function withRepeats(list, late = new Set()) {
+  const seen = new Map(), keys = new Map()
+  for (const item of [...list.filter(item => !late.has(item)), ...late]) {
     const times = (seen.get(item.key) ?? 0) + 1
     seen.set(item.key, times)
-    return times === 1 ? item : { ...item, key: `${item.key}-${times}` }
-  })
+    keys.set(item, times === 1 ? item.key : `${item.key}-${times}`)
+  }
+  return list.map(item => ({ ...item, key: keys.get(item) }))
 }
 
 const GAP_WORDS = 14
