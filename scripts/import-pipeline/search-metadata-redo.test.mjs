@@ -111,7 +111,9 @@ test('X1 edits hyphens in listening text and model essays only when named exactl
   for (const [before, after] of [['were', 'we’re'], ['may be', 'maybe'], ['fast-food every day', 'fast-food everyday'], ['a part-time', 'apart-time']]) {
     ok(reviewedTextEdits(at(option, `They ${before} late.`), { detail: { context: `They ${before} late.`, jsonPointer: option, reason: '原卷错字', edits: [{ before, after }] } }).reason, before)
   }
-  ok(reviewedTextEdits(at(essay, text), hyphen(essay, { ownerRef: 'cmsg_x', edits: [{ before: 'fast', after: 'fact' }] })).reason, 'marks only')
+  const word = [{ before: 'fast', after: 'fact' }]
+  ok(reviewedTextEdits(at(essay, text), hyphen(essay, { edits: word })).reason, 'wording in an essay needs the Owner')
+  equal(reviewedTextEdits(at(essay, text), hyphen(essay, { ownerRef: 'cmsg_x', edits: word })).edits?.[0].category, 'owner_edit')
   const transcript = '/listening/transcript/0/text'
   equal(reviewedTextEdits(at(transcript, text), hyphen(transcript)).edits?.length, 1)
   ok(reviewedTextEdits(at(transcript, text), hyphen()).reason, 'a transcript needs its pointer')

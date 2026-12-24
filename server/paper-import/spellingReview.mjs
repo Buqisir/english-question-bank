@@ -49,8 +49,8 @@ export function isStrayBracketRemoval({ jsonPointer, before: text }, { start, be
     && start + before.length === text.length && text.endsWith(` ${before}`)
 }
 
-// The paper printed a wrong word and the Owner allowed this exact change (BUB-612): any wording inside one
-// short stretch, blanks and brackets untouched. The approval travels with the correction as `ownerRef`.
+// The paper, or its printed model essay (BUB-655), has a wrong word and the Owner allowed this exact change
+// (BUB-612): any wording inside one short stretch, blanks and brackets untouched. The approval travels with the correction as `ownerRef`.
 const OWNER_EDIT_LENGTH = 60
 export function isOwnerEdit(before, after) {
   return typeof before === 'string' && typeof after === 'string'
@@ -685,7 +685,7 @@ export function applySpellingReview(materializationBytes, reportBytes, listening
       const ownerEdit = report.schemaVersion === TEXT_REVIEW_POLICY_V5 && correction.category === 'owner_edit'
       if (ownerEdit) {
         if (!exactKeys(correction, ['start', 'before', 'after', 'category', 'certainty', 'reason', 'ownerRef'])
-          || /^\/answers\/|ModelAnswer/u.test(target.jsonPointer) || correction.certainty !== 'unambiguous'
+          || /^\/answers\//u.test(target.jsonPointer) || correction.certainty !== 'unambiguous'
           || typeof correction.ownerRef !== 'string' || !correction.ownerRef.trim()
           || typeof correction.reason !== 'string' || !/\p{Script=Han}/u.test(correction.reason)
           || !isOwnerEdit(correction.before, correction.after)
