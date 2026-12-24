@@ -33,6 +33,7 @@ export async function runFinalizeWorker(directory, revision, {
   reviewerKind,
   expectedConfirmation,
   deduplicateSealedFiles,
+  targetBuildId,
   limits = FINALIZE_WORKER_LIMITS,
   usage = {},
 } = {}) {
@@ -86,7 +87,7 @@ export async function runFinalizeWorker(directory, revision, {
       worker.once('close', (code, signal) => reject(workerError(
         'IMPORT_REVIEW_FINALIZE_WORKER_EXIT', `Revision finalization worker exited without a result (${signal ?? code})`,
       )))
-      worker.send({ directory, operation, input, reviewerKind, revision, expectedConfirmation, deduplicateSealedFiles },
+      worker.send({ directory, operation, input, reviewerKind, revision, expectedConfirmation, deduplicateSealedFiles, targetBuildId },
         error => { if (error) reject(error) })
     })
   } finally {

@@ -3,6 +3,7 @@ import { sealReviewPublication } from './sealedPublication.mjs'
 import { ensurePromotionOperationShape, linkPromotionOperation, operationForExecution,
   promotionOperationError, publicPromotionAncestors, publicPromotionGuardId, readPromotionOperation,
   matchesPublicPromotionGuard, matchesPublicPromotionSource } from './promotionOperationStore.mjs'
+import { deserialize } from 'node:v8'
 import { createHash, randomUUID } from 'node:crypto'
 import {
   closeSync,
@@ -35,7 +36,8 @@ import { ensureReviewCompatibilityShape } from './reviewCompatibilitySchema.mjs'
 import { readReviewSubjectBackfillStatus } from './reviewSubjectBackfillStatus.mjs'
 import { checkedEvidence, checkedPreview, checkedStoredPreview, directEvidence, evidenceChanged, EVIDENCE_CHANGED } from './reviewEvidence.mjs'
 import { createReviewEvidenceService } from './reviewEvidenceService.mjs'
-import { appendReviewCompatibility, retainedReviewDifference, enforceRetainedReviewDifference, getReviewCompatibility, getReviewCompatibilitySummary, getLatestReviewCompatibilities } from './reviewCompatibilityStore.mjs'
+import { preparedWriteMatches } from './reviewCompatibilityWrite.mjs'
+import { appendReviewCompatibility, appendPreparedReviewCompatibility, retainedReviewDifference, enforceRetainedReviewDifference, getReviewCompatibility, getReviewCompatibilitySummary, getLatestReviewCompatibilities } from './reviewCompatibilityStore.mjs'
 import { buildProductPreviewPayload } from './reviewSubject.mjs'
 import { compareReviewSubjects, REVIEW_COMPARATOR_VERSION } from './reviewCompatibility.mjs'
 import { reviewBuildIdentityProvider } from './reviewBuildIdentity.mjs'
@@ -1713,6 +1715,9 @@ export function createImportReviewStore({
         timer.phase('fileHash')
         await assertStoredRevisionFilesAsync(status.revision)
         timer.phase('projection')
+        // Known before the worker starts, so it can prepare the compatibility rows; confirmed again below.
+        const expectedTarget = status.revision.reviewKind === 'candidate'
+          ? await targetBuild.ready?.().catch(() => null) : null
         prepared = await runFinalizeWorker(revisionDirectory(revisionId), {
           ...status.revision, rendererBuildId: currentRendererBuildId(),
           evidenceBase: finalizedEvidenceBase(status.revision),
@@ -1720,12 +1725,15 @@ export function createImportReviewStore({
           onPhase: name => timer.phase(name),
           deduplicateSealedFiles,
           usage: finalizeUsage,
+          targetBuildId: expectedTarget?.targetBuildId,
         })
         // The executing-server identity uses its trusted worker too; computing
         // the module graph here synchronously would block concurrent requests.
         if (prepared.contentSubject) prepared.targetBuildId = (await targetBuild.fresh()).targetBuildId
       }
       const revision = finalizeRevisionMeasured(revisionId, timer, prepared, status)
+      // Logged: false on a candidate means its content was digested on this server's thread again.
+      if (prepared) metrics.workerRows = prepared.usedWorkerRows
       recordMemory()
       timer.finish()
       return revision
@@ -1829,12 +1837,24 @@ export function createImportReviewStore({
     const timestamp = nowIso()
     const rendererId = currentRendererBuildId()
     const finalizedIdentity = { ...status.revision, rendererBuildId: rendererId, state: 'awaiting_review' }
-    const baseline = status.revision.reviewKind === 'candidate'
-      ? prepared?.contentSubject || finalizeContentSubject(directory, finalizedIdentity, projection) : null
+    // The worker's rows count only for the build this server is still running; otherwise compute them here.
+    const written = prepared?.compatibility
+    const expectedRows = { revisionId, bundleDigest: status.revision.bundleDigest, rendererBuildId: rendererId,
+      targetBuildId: prepared?.targetBuildId }
+    const compatibility = written && written.targetBuildId === prepared.targetBuildId && written.rendererBuildId === rendererId
+      && (written.error || preparedWriteMatches(written.plan, expectedRows)) ? written : null
+    if (written && !compatibility) {
+      console.warn(JSON.stringify({ event: 'import-review-finalize-rows-recomputed', revisionId,
+        workerTargetBuildId: written.targetBuildId, targetBuildId: prepared.targetBuildId }))
+    }
+    if (prepared) prepared.usedWorkerRows = Boolean(compatibility)
+    const baseline = status.revision.reviewKind === 'candidate' && !compatibility
+      ? (prepared?.contentSubject ? deserialize(prepared.contentSubject)
+        : finalizeContentSubject(directory, finalizedIdentity, projection)) : null
     const comparison = baseline ? compareReviewSubjects({
       baseline, target: baseline, targetBuildId: prepared?.targetBuildId || targetBuild().targetBuildId,
     }) : null
-    const sealedPublicationManifestDigest = baseline?.ok && projectRevision === buildImportReviewProjection
+    const sealedPublicationManifestDigest = (compatibility ? prepared.contentSubjectOk : baseline?.ok) && projectRevision === buildImportReviewProjection
       ? prepared?.sealedPublicationManifestDigest || sealReviewPublication(directory, finalizedIdentity, projection) : null
     withDb(true, (db) => {
       db.exec('BEGIN IMMEDIATE')
@@ -1909,7 +1929,11 @@ export function createImportReviewStore({
           if (prepared?.previewError) throw restoreFinalizeError(prepared.previewError)
           saveProductPreview(db, current, rendererId, prepared?.preview || productPreviewRow(current, projection),
             sealedPublicationManifestDigest)
-          appendReviewCompatibility(db, finalizedIdentity, baseline, comparison)
+          if (compatibility) appendPreparedReviewCompatibility(db, () => {
+            if (compatibility.error) throw restoreFinalizeError(compatibility.error)
+            return compatibility.plan
+          })
+          else appendReviewCompatibility(db, finalizedIdentity, baseline, comparison)
         }
         db.exec('COMMIT')
       } catch (error) {

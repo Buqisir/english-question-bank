@@ -12,6 +12,8 @@ import { buildImportReviewProjection, buildNck1SealedReviewProjection, reviewBun
   reviewBundleFilePathsForProjection, loadNck1ReviewSource } from '../server/import-review/revisionProjection.mjs'
 import { finalizeContentSubject, finalizeInventory, finalizeProjection } from '../server/import-review/finalizeComputation.mjs'
 import { projectionDetailView } from '../server/import-review/reviewDetailView.mjs'
+import { reviewBuildIdentityProvider } from '../server/import-review/reviewBuildIdentity.mjs'
+import { preparedWriteMatches } from '../server/import-review/reviewCompatibilityWrite.mjs'
 import { runFinalizeWorker } from '../server/import-review/runFinalizeWorker.mjs'
 import { digestJson, sha256 } from '../shared/paper-canonical/stable.mjs'
 import { importCanonicalCandidate } from '../shared/paper-canonical/compiler.mjs'
@@ -278,6 +280,50 @@ try {
     writeFileSync(destination, readFileSync(path.join(sealedSource.reviewRoot, file.path)))
     sealedStore.completeFileUpload(sealedDraft.id, file.path, file)
   }
+  // BUB-662: the finalize worker prepares the compatibility rows. Whether the store takes them or computes them
+  // itself (build unknown beforehand, or another build by the time the worker ends), the rows are the same.
+  const provider = reviewBuildIdentityProvider()
+  const identity = ready => Object.assign((...args) => provider(...args), { ...provider, ready })
+  const rowsFor = async (name, targetBuildIdentity, workerRows) => {
+    const dbPath = path.join(root, `${name}.sqlite`), filesRoot = path.join(root, name)
+    const source = new DatabaseSync(sealedDb)
+    try { source.exec(`VACUUM INTO '${dbPath}'`) } finally { source.close() }
+    cpSync(path.join(root, 'sealed-files'), filesRoot, { recursive: true })
+    const metrics = {}
+    await createImportReviewStore({ dbPath, filesRoot, rendererBuildId: 'finalize-worker-test', targetBuildIdentity })
+      .finalizeUploadedRevision(sealedDraft.id, { metrics })
+    assert.equal(metrics.workerRows, workerRows, `${name}: rows from the worker`)
+    const db = new DatabaseSync(dbPath, { readOnly: true })
+    try {
+      const { created_at: _created, ...subject } = db.prepare('SELECT * FROM review_subject').get()
+      const { checked_at: _checked, ...compatibility } = db.prepare('SELECT * FROM review_compatibility').get()
+      return { subject, compatibility, preview: { ...db.prepare('SELECT * FROM import_review_product_previews').get() } }
+    } finally { db.close() }
+  }
+  const preparedRows = await rowsFor('rows-prepared', identity(provider.ready), true)
+  assert.equal(preparedRows.compatibility.reason_code, 'CONTENT_EQUAL')
+  assert(preparedRows.preview.sealed_publication_manifest_digest, 'a frozen paper is still sealed')
+  assert.deepEqual(await rowsFor('rows-unknown', identity(async () => { throw new Error('not ready') }), false), preparedRows)
+  assert.deepEqual(await rowsFor('rows-changed', identity(async () => ({ targetBuildId: `sha256:${'0'.repeat(64)}` })), false), preparedRows)
+  {
+    const row = { subject: Object.values(preparedRows.subject), verdict: preparedRows.compatibility }
+    const plan = () => ({ subjectValues: [...row.subject, 'now'], compatibilityValues: [row.verdict.revision_id, row.verdict.target_build_id,
+      row.verdict.comparator_version, 1, row.verdict.subject_digest, row.verdict.bundle_digest, 'equal', 'CONTENT_EQUAL', '', '', 'now'] })
+    const expected = { revisionId: row.verdict.revision_id, bundleDigest: row.verdict.bundle_digest,
+      rendererBuildId: preparedRows.subject.source_renderer_build_id, targetBuildId: row.verdict.target_build_id }
+    assert.equal(preparedWriteMatches(plan(), expected), true)
+    for (const key of Object.keys(expected)) {
+      assert.equal(preparedWriteMatches(plan(), { ...expected, [key]: 'other' }), false, `rows for another ${key} are refused`)
+    }
+    for (const [list, index] of [['subjectValues', 0], ['subjectValues', 3], ['subjectValues', 4], ['subjectValues', 11],
+      ['compatibilityValues', 0], ['compatibilityValues', 1], ['compatibilityValues', 2], ['compatibilityValues', 4], ['compatibilityValues', 5]]) {
+      const changed = plan(); changed[list][index] = 'other'
+      assert.equal(preparedWriteMatches(changed, expected), false, `${list}[${index}] is checked`)
+    }
+    assert.equal(preparedWriteMatches({ ...plan(), subjectValues: null }, expected), false, 'a verdict on a subject needs that subject')
+    assert.equal(preparedWriteMatches(undefined, expected), false)
+  }
+  console.log('PASS compatibility rows are the same from the worker and from the store')
   const blobRoot = path.join(root, 'sealed-blobs')
   const blobPath = digest => path.join(blobRoot, 'eqb-blobs/v1/sha256', digest.slice(7))
   const localStorage = { QUESTION_BANK_BLOB_ROOT: blobRoot, QUESTION_BANK_FILE_STORE: 'local' }

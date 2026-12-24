@@ -4,6 +4,8 @@ import { serialize } from 'node:v8'
 import { finalizeContentSubject, finalizeInventory, finalizeProjection, ocrConfirmationComputation } from './finalizeComputation.mjs'
 import { digestJson } from '../../shared/paper-canonical/stable.mjs'
 import { buildProductPreviewPayload } from './reviewSubject.mjs'
+import { compareReviewSubjects } from './reviewCompatibility.mjs'
+import { prepareReviewCompatibilityWrite } from './reviewCompatibilityWrite.mjs'
 import { projectionDetailView } from './reviewDetailView.mjs'
 import { sealReviewPublication } from './sealedPublication.mjs'
 
@@ -19,13 +21,25 @@ function productPreview(revision, projection) {
   } catch (error) { return { previewError: failure(error) } }
 }
 
+// Checking and digesting the content subject costs the store's thread about 1 ms per 3 KB of preview: a
+// 3.4 MB paper held every request for 1.2 s (BUB-662). A revision still uploading has no earlier rows, so
+// the rows can be prepared here. The store uses them only for the release it then confirms.
+function compatibilityWrite(revision, contentSubject, targetBuildId) {
+  if (!contentSubject || !targetBuildId) return {}
+  try {
+    const comparison = compareReviewSubjects({ baseline: contentSubject, target: contentSubject, targetBuildId })
+    return { compatibility: { targetBuildId, rendererBuildId: revision.rendererBuildId,
+      plan: prepareReviewCompatibilityWrite(revision, null, [], contentSubject, comparison) } }
+  } catch (error) { return { compatibility: { targetBuildId, rendererBuildId: revision.rendererBuildId, error: failure(error) } } }
+}
+
 const post = message => new Promise((resolve, reject) => process.send(message, error => error ? reject(error) : resolve()))
 // The API is gone: nobody will read the result, so do not go on writing.
 process.once('disconnect', () => process.exit(1))
 
 const workerData = await new Promise(resolve => process.once('message', resolve))
 try {
-  const { directory, revision, operation, input, reviewerKind, expectedConfirmation, deduplicateSealedFiles } = workerData
+  const { directory, revision, operation, input, reviewerKind, expectedConfirmation, deduplicateSealedFiles, targetBuildId } = workerData
   const projection = finalizeProjection(directory, revision,
     operation === 'ocr-confirmation' ? { requireAnalyses: false } : undefined)
   if (operation === 'ocr-confirmation') {
@@ -77,7 +91,9 @@ try {
       materializationBytes: revision.manifest?.schemaVersion === 'web-import-review-bundle-v3'
         ? projection.sourceInput?.materializationBytes : undefined,
       ...(revision.reviewKind === 'candidate' ? productPreview(revision, projection) : {}),
-      expectedFiles, inventoryError, contentSubject, sealedPublicationManifestDigest,
+      expectedFiles, inventoryError, contentSubjectOk: contentSubject ? contentSubject.ok : null,
+      contentSubject: contentSubject && serialize(contentSubject),
+      ...compatibilityWrite(revision, contentSubject, targetBuildId), sealedPublicationManifestDigest,
     })
     await post({ bytes })
   }

@@ -169,6 +169,13 @@ export function appendReviewCompatibility(db, revision, baseline, comparison) {
   return applyReviewCompatibilityWrite(db, prepareReviewCompatibilityWrite(revision, subject, previous, baseline, comparison))
 }
 
+// Same write for a revision whose rows the finalize worker prepared. It has no earlier rows: the plan is
+// INSERT-only, so an existing row fails the transaction instead of being replaced.
+export function appendPreparedReviewCompatibility(db, preparedPlan) {
+  if (!reviewCompatibilityShapeAvailable(db)) return { appended: false, reasonCode: 'REVIEW_COMPATIBILITY_SCHEMA_UNAVAILABLE' }
+  return applyReviewCompatibilityWrite(db, preparedPlan())
+}
+
 // Snapshot values are raw SQLite cells (including exact JSON strings), not
 // decoded JSON. Compare every cell directly instead of serializing/hashing a
 // potentially large preview again while holding the write transaction.

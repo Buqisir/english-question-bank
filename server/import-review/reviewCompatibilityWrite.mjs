@@ -122,6 +122,17 @@ export function prepareReviewCompatibilityWrite(revision, subjectRow, previous, 
   return plan
 }
 
+// Rows prepared by the finalize worker: do they name this revision, bundle and build, and does the verdict
+// belong to the subject beside it? Compares strings only; the content itself was digested in the worker.
+export function preparedWriteMatches(plan, { revisionId, bundleDigest, rendererBuildId, targetBuildId }) {
+  const { subjectValues: subject, compatibilityValues: verdict } = plan ?? {}
+  if (!verdict || verdict[0] !== revisionId || verdict[1] !== targetBuildId
+    || verdict[2] !== REVIEW_COMPARATOR_VERSION || verdict[5] !== bundleDigest) return false
+  if (!subject) return verdict[4] === null
+  return subject[0] === revisionId && subject[3] === rendererBuildId && subject[4] === bundleDigest
+    && subject[5 + REVIEW_COMPONENTS.length] === verdict[4]
+}
+
 // Internal trusted plan only. Callers retain job/result provenance and recheck
 // the complete raw snapshot AND attempt rows under BEGIN IMMEDIATE before this.
 export function applyReviewCompatibilityWrite(db, plan) {
