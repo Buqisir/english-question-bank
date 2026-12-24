@@ -1,0 +1,12 @@
+{"schemaVersion": "figure-block-v1", "canvas": {"width": 600, "height": 330}, "fontSize": 16, 
+"parts": [
+{"id": "ground", "kind": "box", "rect": {"x": 0, "y": 0, "w": 600, "h": 330}, "border": "none", "fill": "#eef3f8", "label": "底色"},
+{"id": "title", "kind": "text", "rect": {"x": 60, "y": 8, "w": 480, "h": 38}, "paragraphs": [{"runs": [{"text": "Books read in a year"}]}], "size": 26, "color": "#10253d"},
+{"id": "bars", "kind": "path", "rect": {"x": 80, "y": 0, "w": 400, "h": 300}, "viewBox": {"width": 400, "height": 300}, "layers": [{"d": "M40 100L100 100L100 260L40 260Z", "fill": "#ff6b22"}, {"d": "M220 170L280 170L280 260L220 260Z", "fill": "#761bbd"}], "label": "柱状图", "areas": [{"id": "bar-city", "label": "City 的柱子", "outline": [[40, 100], [100, 100], [100, 260], [40, 260]]},
+{"id": "bar-town", "label": "Town 的柱子", "outline": [[220, 170], [280, 170], [280, 260], [220, 260]]}]},
+{"id": "axis", "kind": "line", "points": [[80, 260], [500, 260]]},
+{"id": "axis-name", "kind": "text", "rect": {"x": 22, "y": 80, "w": 30, "h": 170}, "paragraphs": [{"runs": [{"text": "Number of books"}]}], "rotate": -90},
+{"id": "city-value", "kind": "text", "rect": {"x": 122, "y": 120, "w": 56, "h": 24}, "paragraphs": [{"runs": [{"text": "24"}]}], "color": "#ffffff"},
+{"id": "town", "kind": "text", "rect": {"x": 290, "y": 266, "w": 80, "h": 24}, "paragraphs": [{"runs": [{"text": "Town"}]}], "align": "right"},
+{"id": "note", "kind": "box", "rect": {"x": 400, "y": 60, "w": 180, "h": 34}, "paragraphs": [{"runs": [{"text": "Survey 2025"}]}], "border": "none", "fill": "#10253d", "color": "#ffffff"}],
+"stack": "whole"}

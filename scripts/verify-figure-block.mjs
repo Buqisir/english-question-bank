@@ -6,6 +6,8 @@ import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
+import { createHash } from 'node:crypto'
+import { figureBlockHtml, figureBlockTree } from '../shared/papersurface/figureBlockTree.mjs'
 import { assertFigureBlock, figureBlockParts, validFigureBlock } from '../shared/paper-canonical/figureBlock.mjs'
 import { resolveFigureTextRegion } from '../shared/paper-canonical/richContent.mjs'
 import { sha256 } from '../shared/paper-canonical/stable.mjs'
@@ -21,8 +23,9 @@ import { makeSyntheticNck1DocxFixture } from '../test-fixtures/paper-import/nck1
 import { buildObjectiveTeachingFixture } from './lib/objective-teaching-fixture.mjs'
 
 const load = name => JSON.parse(readFileSync(new URL(`./fixtures/figure-block/${name}.json`, import.meta.url), 'utf8'))
-const blocks = { tree: load('food-emissions-tree'), steps: load('eye-drops-steps'), safety: load('eye-drops-safety') }
-const pixels = { tree: [713, 527], steps: [968, 207], safety: [968, 255] }
+const blocks = { tree: load('food-emissions-tree'), steps: load('eye-drops-steps'), safety: load('eye-drops-safety'), chart: load('books-chart') }
+const pixels = { tree: [713, 527], steps: [968, 207], safety: [968, 255], chart: [600, 330] }
+const UNCHANGED = { tree: '44090c9b3aea565a', steps: '007bc918445b7d38', safety: '6a7658c695256c93' }
 const partOf = (block, id) => block.parts.find(part => part.id === id)
 
 // ── 格式 ────────────────────────────────────────────────
@@ -53,6 +56,25 @@ for (const d of ['MZ', 'M1 2 3Z', 'M--..Z', 'M1 2L3 4', 'M1 2C1 2 3 4Z']) {
   rejects(block => { partOf(block, 'doctor').layers[0].d = d }, /unsupported path/, blocks.steps)
 }
 for (const lineHeight of ['1.5', [1.5], 3]) rejects(block => { block.parts[0].lineHeight = lineHeight }, /lineHeight/)
+const inChart = (id, change) => block => change(partOf(block, id))
+for (const [id, change, message] of [
+  ['note', part => { part.fill = 'red' }, /unsupported colour/],
+  ['title', part => { part.fill = '#fff' }, /unknown key/],
+  ['note', part => { part.color = '#223344' }, /too faint/],
+  ['note', part => { delete part.color }, /too faint/],
+  ['ground', part => { delete part.fill }, /shows nothing/],
+  ['title', part => { part.size = 0 }, /size/],
+  ['title', part => { part.color = 'white' }, /unsupported colour/],
+  ['axis-name', part => { part.rotate = 0 }, /rotate/],
+  ['axis-name', part => { part.rotate = 120 }, /rotate/],
+  ['bars', part => { part.rotate = 90 }, /unknown key/],
+]) rejects(inChart(id, change), message, blocks.chart)
+rejects(block => { block.stack = 'all' }, /expected order/, blocks.chart)
+// 不带新键的图，画出来一个字节不变（基准是 c86345b03 的输出）。
+for (const [name, digest] of Object.entries(UNCHANGED)) {
+  const drawn = [true, false].map(interactive => figureBlockHtml(figureBlockTree(blocks[name], { interactive, width: '50%' }))).join('')
+  assert.equal(createHash('sha256').update(drawn).digest('hex').slice(0, 16), digest, `${name}: drawn exactly as before`)
+}
 assert.equal(validFigureBlock({
   schemaVersion: 'figure-block-v1', canvas: { width: 100, height: 100 }, fontSize: 10, stack: ['photo'],
   parts: [{ id: 'photo', kind: 'image', rect: { x: 0, y: 0, w: 50, h: 50 }, crop: { x: 10, y: 10, w: 50, h: 50 }, label: '照片' }],
@@ -223,17 +245,44 @@ try {
       assert.deepEqual(marked, { text: 'cutting down food waste', pieces: ['6%', 'Crops for human'], restored: true, missing: null })
     }
 
+    if (name === 'chart') {
+      // 转过的字仍落在自己那块地方，高亮跟着字转；浅字的高亮换亮色。
+      const seen = await page.evaluate(async () => {
+        const { markFigureQuote } = await import('/src/shared-ui/papersurface/markFigureQuote.ts')
+        const part = id => document.querySelector(`[data-canonical-figure-region-id="${id}"]`)
+        const turned = part('axis-name'), release = markFigureQuote(turned, 'books', 'e1', 'support')
+        const mark = turned.querySelector('mark').getBoundingClientRect(), box = turned.getBoundingClientRect()
+        release()
+        const releaseLight = markFigureQuote(part('note'), '2025', 'e2', 'support')
+        const light = getComputedStyle(part('note').querySelector('mark')).borderBottomColor
+        releaseLight()
+        return { upright: mark.height > mark.width, inside: mark.left >= box.left - 1 && mark.right <= box.right + 1, light,
+          ink: getComputedStyle(part('city-value').querySelector('.figure-block-paragraph')).color,
+          title: parseFloat(getComputedStyle(part('title').querySelector('.figure-block-words')).fontSize)
+            / parseFloat(getComputedStyle(part('town').querySelector('.figure-block-words')).fontSize) }
+      })
+      assert.deepEqual({ ...seen, title: Math.round(seen.title * 1000) / 1000 },
+        { upright: true, inside: true, light: 'rgb(94, 226, 156)', ink: 'rgb(255, 255, 255)', title: 1.625 })
+    }
+
     // 手机：按数据里的顺序上下排，字不小于正文，图下能看原图。
     // QA 页两边留白 262px；版心落在 318px，和 390 宽手机上的真卷一样。
     await page.setViewportSize({ width: 580, height: 844 })
-    await figure.locator('[data-figure-layout="stacked"]').waitFor()
+    if (name === 'chart') {
+      // 整张不拆的图：手机上仍按原位置摆，编号都在，能看原图。
+      await figure.getByRole('button', { name: '看原图' }).waitFor()
+      assert.equal(await drawn.getAttribute('data-figure-layout'), 'wide')
+      assert.equal(await figure.locator('[data-canonical-figure-region-id]').count(), ids.length)
+    } else await figure.locator('[data-figure-layout="stacked"]').waitFor()
     assert.deepEqual(await drawn.evaluate(overflow), [], `${name}: words leave their part on a phone`)
+    if (name !== 'chart') {
     const order = block.stack.flatMap(entry => typeof entry === 'string' ? [entry] : entry.row ?? [entry.part])
     assert.deepEqual(await drawn.locator('.figure-block-part').evaluateAll(nodes => nodes.map(node => node.dataset.canonicalFigureRegionId)), order)
     const tops = await drawn.locator('.figure-block-sheet > *:not(svg)').evaluateAll(nodes => nodes
       .map(node => (node.dataset.figureRow === undefined && node.classList.contains('figure-block-group') ? node.lastElementChild : node).getBoundingClientRect())
       .map(({ top, bottom }) => [top, bottom]))
     tops.slice(1).forEach(([top], index) => assert(top >= tops[index][1] - 1.5, `${name}: stacked parts overlap`))
+    }
     await figure.getByRole('button', { name: '看原图' }).click()
     assert.equal(await page.getByRole('dialog', { name: '卷面原图' }).locator('img').evaluate(image => image.naturalWidth), pixels[name][0])
 

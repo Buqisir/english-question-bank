@@ -126,15 +126,18 @@ export type CanonicalFigureBlockArea = {
 }
 type FigureBlockWords = {
   readonly rect: CanonicalFigureBlockRect
-  readonly align?: 'center' | 'left'
+  readonly align?: 'center' | 'left' | 'right'
   readonly lineHeight?: number
+  readonly color?: string
+  readonly size?: number
+  readonly rotate?: number
 }
 export type CanonicalFigureBlockPart =
   | { readonly id: string; readonly kind: 'line'; readonly points: ReadonlyArray<readonly [number, number]>
     readonly from?: string; readonly to?: string; readonly arrow?: 'start' | 'end' | 'both'; readonly label?: string }
   | FigureBlockWords & { readonly id: string; readonly kind: 'text'; readonly paragraphs: ReadonlyArray<CanonicalFigureBlockParagraph> }
   | FigureBlockWords & { readonly id: string; readonly kind: 'box'; readonly paragraphs?: ReadonlyArray<CanonicalFigureBlockParagraph>
-    readonly label?: string; readonly shape?: 'rect' | 'rounded'; readonly border?: 'single' | 'double' | 'hatch' | 'stripes' | 'cross' }
+    readonly label?: string; readonly shape?: 'rect' | 'rounded'; readonly fill?: string; readonly border?: 'none' | 'single' | 'double' | 'hatch' | 'stripes' | 'cross' }
   | { readonly id: string; readonly kind: 'path'; readonly rect: CanonicalFigureBlockRect
     readonly viewBox: { readonly width: number; readonly height: number }
     readonly layers: ReadonlyArray<{ readonly d: string; readonly fill: string }>
@@ -148,7 +151,7 @@ export type CanonicalFigureBlock = {
   readonly canvas: { readonly width: number; readonly height: number }
   readonly fontSize: number
   readonly parts: ReadonlyArray<CanonicalFigureBlockPart>
-  readonly stack: ReadonlyArray<string | { readonly row: ReadonlyArray<string>; readonly framed?: true } | { readonly fan: string; readonly part: string }>
+  readonly stack: 'whole' | ReadonlyArray<string | { readonly row: ReadonlyArray<string>; readonly framed?: true } | { readonly fan: string; readonly part: string }>
 }
 
 export type CanonicalFigureDisplayVariant = {

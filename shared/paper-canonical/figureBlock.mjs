@@ -3,7 +3,7 @@
 // 坐标一律用原图的像素坐标（canvas 的长宽比必须和原图一致），所以打印时占的地方不变。
 // 只收声明式数据，不收 SVG 或 HTML 源码。格式说明见 docs/architecture/figure-block.md。
 
-import { FIGURE_PARAGRAPH_JOIN } from '../papersurface/figureBlockTree.mjs'
+import { FIGURE_PARAGRAPH_JOIN, FIGURE_WHOLE, figureContrast } from '../papersurface/figureBlockTree.mjs'
 
 const VERSION = 'figure-block-v1'
 const ID = /^[a-z0-9][a-z0-9-]{0,63}$/
@@ -18,9 +18,10 @@ function validPath(d) {
       && (step[0] === 'M') === (index === 0 || steps[index - 1] === 'Z')
   })
 }
-const MAX_PATH = 60_000
+const MAX_PATH = 120_000
 const MARKS = ['bold', 'italic', 'underline']
-const BORDERS = ['single', 'double', 'hatch', 'stripes', 'cross']
+const BORDERS = ['none', 'single', 'double', 'hatch', 'stripes', 'cross']
+const WORDING = ['align', 'lineHeight', 'color', 'size', 'rotate']
 
 const isRecord = value => value !== null && typeof value === 'object' && !Array.isArray(value)
 
@@ -44,6 +45,13 @@ function rect(value, width, height, at) {
   if (![x, y, w, h].every(Number.isFinite) || x < 0 || y < 0 || w <= 0 || h <= 0
     || x + w > width || y + h > height) throw new Error(`${at}: outside its frame`)
 }
+
+function colour(value, at) {
+  if (typeof value !== 'string' || !COLOR.test(value)) throw new Error(`${at}: unsupported colour`)
+}
+
+// 字和底色至少差这么多，才看得清（WCAG 大字的下限）。
+const MIN_CONTRAST = 3
 
 function points(value, min, width, height, at) {
   if (!Array.isArray(value) || value.length < min) throw new Error(`${at}: expected at least ${min} points`)
@@ -120,16 +128,21 @@ export function assertFigureBlock(block, media) {
       return
     }
     if (part.kind === 'box') {
-      keys(part, ['id', 'kind', 'rect'], ['shape', 'border', 'paragraphs', 'align', 'lineHeight', 'label'], where)
+      keys(part, ['id', 'kind', 'rect'], ['shape', 'border', 'paragraphs', 'label', 'fill', ...WORDING], where)
       if (Object.hasOwn(part, 'shape') && !['rect', 'rounded'].includes(part.shape)) throw new Error(`${where}.shape: unsupported`)
       if (Object.hasOwn(part, 'border') && !BORDERS.includes(part.border)) throw new Error(`${where}.border: unsupported`)
       if (Object.hasOwn(part, 'paragraphs') === Object.hasOwn(part, 'label')) {
         throw new Error(`${where}: a box has either paragraphs or, when empty, a label`)
       }
+      if (Object.hasOwn(part, 'fill')) colour(part.fill, `${where}.fill`)
       if (part.paragraphs) paragraphs(part.paragraphs, `${where}.paragraphs`)
       else text(part.label, `${where}.label`)
+      if (part.border === 'none' && !part.paragraphs && !part.fill) throw new Error(`${where}: a box without words, fill and border shows nothing`)
+      if (part.paragraphs && (part.fill || part.color) && figureContrast(part.color ?? '#000', part.fill ?? '#fff') < MIN_CONTRAST) {
+        throw new Error(`${where}: words are too faint on their fill`)
+      }
     } else if (part.kind === 'text') {
-      keys(part, ['id', 'kind', 'rect', 'paragraphs'], ['align', 'lineHeight'], where)
+      keys(part, ['id', 'kind', 'rect', 'paragraphs'], WORDING, where)
       paragraphs(part.paragraphs, `${where}.paragraphs`)
     } else if (part.kind === 'path') {
       keys(part, ['id', 'kind', 'rect', 'viewBox', 'layers', 'label'], ['areas'], where)
@@ -139,7 +152,7 @@ export function assertFigureBlock(block, media) {
       part.layers.forEach((layer, layerIndex) => {
         keys(layer, ['d', 'fill'], [], `${where}.layers/${layerIndex}`)
         if (typeof layer.d !== 'string' || layer.d.length > MAX_PATH || !validPath(layer.d)) throw new Error(`${where}.layers/${layerIndex}.d: unsupported path`)
-        if (typeof layer.fill !== 'string' || !COLOR.test(layer.fill)) throw new Error(`${where}.layers/${layerIndex}.fill: unsupported colour`)
+        colour(layer.fill, `${where}.layers/${layerIndex}.fill`)
       })
       text(part.label, `${where}.label`)
       drawingAreas(part, part.viewBox, where)
@@ -151,8 +164,11 @@ export function assertFigureBlock(block, media) {
       drawingAreas(part, { width: part.crop.w, height: part.crop.h }, where)
     } else throw new Error(`${where}.kind: unsupported`)
     rect(part.rect, width, height, `${where}.rect`)
-    if (Object.hasOwn(part, 'align') && !['center', 'left'].includes(part.align)) throw new Error(`${where}.align: unsupported`)
+    if (Object.hasOwn(part, 'align') && !['center', 'left', 'right'].includes(part.align)) throw new Error(`${where}.align: unsupported`)
     if (Object.hasOwn(part, 'lineHeight') && !(Number.isFinite(part.lineHeight) && part.lineHeight >= 1 && part.lineHeight <= 2)) throw new Error(`${where}.lineHeight: 1 to 2`)
+    if (Object.hasOwn(part, 'color')) colour(part.color, `${where}.color`)
+    if (Object.hasOwn(part, 'size') && !(Number.isFinite(part.size) && part.size > 0 && part.size <= height)) throw new Error(`${where}.size: invalid`)
+    if (Object.hasOwn(part, 'rotate') && !(Number.isFinite(part.rotate) && part.rotate !== 0 && Math.abs(part.rotate) <= 90)) throw new Error(`${where}.rotate: -90 to 90, not 0`)
   })
   const worded = block.parts.filter(part => part.paragraphs)
   worded.forEach((part, index) => worded.slice(index + 1).forEach(other => {
@@ -167,6 +183,8 @@ export function assertFigureBlock(block, media) {
     }
   }
 
+  // 图表、地图拆开就读不成了：整张不拆，手机上也按原位置缩小。
+  if (block.stack === FIGURE_WHOLE) return block
   // 手机上下排的顺序：除了线，每个构件都要排到，正好一次。
   if (!Array.isArray(block.stack) || block.stack.length === 0) throw new Error(`${at}.stack: expected order`)
   const seen = new Set()

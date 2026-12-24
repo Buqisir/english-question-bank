@@ -75,6 +75,7 @@ figure[style*="max-height:none"] > .figure-block {
   box-sizing: border-box;
   min-width: 0;
   overflow-wrap: anywhere;
+  font-size: var(--size, 1em);
   line-height: var(--leading, 1.25);
 }
 
@@ -90,7 +91,30 @@ figure[style*="max-height:none"] > .figure-block {
 
 .figure-block-paragraph {
   display: block;
+  color: var(--ink, inherit);
   text-wrap: balance;
+}
+
+/* 不拆的图里，折行照原图：先排满一行，不匀行。 */
+[data-figure-whole] .figure-block-paragraph {
+  text-wrap: wrap;
+}
+
+.figure-block [data-source-marks~="italic"] {
+  font-style: italic;
+}
+
+/* 转了角度的字：以这块地方的中心为轴，不折行。 */
+[data-figure-turned] > .figure-block-words {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  padding: 0;
+  transform: translate(-50%, -50%) rotate(var(--turn));
+}
+
+.figure-block [data-figure-turned] .figure-block-paragraph {
+  text-wrap: nowrap;
 }
 
 /* 英文里的中文注释（化肥）不从中间断开；整句中文照常断行。 */
@@ -106,13 +130,21 @@ figure[style*="max-height:none"] > .figure-block {
   text-align: left;
 }
 
+[data-figure-align="right"] .figure-block-words {
+  text-align: right;
+}
+
 [data-figure-align="left"] .figure-block-paragraph {
   text-wrap: wrap;
 }
 
 [data-figure-part="box"] {
-  background: #fff;
+  background: var(--fill, #fff);
   border: var(--stroke) solid currentColor;
+}
+
+[data-figure-border="none"] {
+  border: none;
 }
 
 [data-figure-part="box"] .figure-block-words {
@@ -136,7 +168,7 @@ figure[style*="max-height:none"] > .figure-block {
 
 :is([data-figure-border="double"], [data-figure-border="hatch"],
     [data-figure-border="stripes"], [data-figure-border="cross"]) > .figure-block-words {
-  background: #fff;
+  background: var(--fill, #fff);
   border: var(--stroke) solid currentColor;
 }
 
