@@ -529,6 +529,7 @@ const registry = {
   'scripts/verify-vocabulary-notebook.mjs',
   'scripts/verify-word-review.mjs',
   'scripts/verify-word-review-client.mjs',
+  'scripts/verify-word-review-senses.mjs',
   'scripts/verify-study-outbox.mjs',
   'scripts/verify-study-outbox-pages.mjs',
   'scripts/verify-listening-republish.mjs',
