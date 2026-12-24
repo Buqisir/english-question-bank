@@ -71,6 +71,7 @@ export function createListeningEdgeStore({ paperAssetsDir, cacheDir, enabled = l
   const failed = new Map()
   const hasFailed = key => Date.now() - (failed.get(key) ?? -Infinity) < RETRY_MS
   let running = false
+  let waitingFor = null
   let timer = null
 
   function filesOf(baseDir) {
@@ -130,7 +131,11 @@ export function createListeningEdgeStore({ paperAssetsDir, cacheDir, enabled = l
       while (queue.length) {
         // 整份算一次约 5 秒，不在中途打断；下一份开始前再看忙不忙。检查本身出错也当忙。
         let blocked
-        try { blocked = blockedBy() } catch { blocked = 'check-failed' }
+        try { blocked = blockedBy() || null } catch { blocked = 'check-failed' }
+        if (blocked !== waitingFor) {
+          waitingFor = blocked
+          logger.info(`[listening-edges] ${blocked ? `等一等（${blocked}）` : '接着算'}，还剩 ${queue.length} 份`)
+        }
         if (blocked) { await rest(busyRetryMs); continue }
         await compute(queue.shift())
         if (queue.length) await rest(restMs)
