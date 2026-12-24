@@ -45,6 +45,7 @@ import { BLOCK_POINTER, TABLE_IMAGE_RULE, bindTables, planTableImages } from './
 import { readUploadReceipt, writeUploadReceipt } from './lib-review-upload.mjs'
 import { requireSimilarDependency } from '../similar/after-publish.mjs'
 import { replaySearchMetadata, SEARCH_METADATA_FILE } from './lib-search-metadata-replay.mjs'
+import { applyGrammarLabels, GRAMMAR_LABEL_RULE, MISSING_METADATA_RULE } from './lib-grammar-label.mjs'
 import { MATERIALIZATION_FILE, mergeAnswerCorrections, nameReferencesProducer, pdfPages, planLectureSync, softPublish, unversionedReferences } from './repair.mjs'
 import { planWritingPromptGivens } from './writing-prompt-givens.mjs'
 import { G1_RULE_ID } from '../../shared/paper-qa/writingGivens.mjs'
@@ -106,6 +107,7 @@ export function classifyFindings(report) {
   const lines = []
   const images = []
   const pictures = []
+  const labels = []
   for (const finding of report.findings.filter(item => item.route === 'repair')) {
     const { ruleId } = finding
     if (TEXT_REPAIR_RULES.has(ruleId)) text.push(finding)
@@ -114,6 +116,7 @@ export function classifyFindings(report) {
     else if (ruleId === LINE_RESTORE_RULE) lines.push(finding)
     else if (ruleId === TABLE_IMAGE_RULE) images.push(finding)
     else if (ruleId === CLEAN_PICTURE_RULE) pictures.push(finding)
+    else if (ruleId === GRAMMAR_LABEL_RULE || ruleId === MISSING_METADATA_RULE) labels.push(finding)
     else if (LISTENING_RULES.test(ruleId)) listening.push(finding)
     else if (ruleId === G1_RULE_ID && (finding.detail?.promptTitle || finding.detail?.letterTo || finding.detail?.ownerParts)) promptGivens.push(finding)
     else if (ruleId === G2_RULE_ID) promptGivens.push(finding)
@@ -125,7 +128,7 @@ export function classifyFindings(report) {
       skipped.push({ key: finding.key, reason })
     }
   }
-  return { text, options, answers, structure, listening, spelling, promptGivens, lines, images, pictures, skipped, owner }
+  return { text, options, answers, structure, listening, spelling, promptGivens, lines, images, pictures, labels, skipped, owner }
 }
 
 // The walk reads the printed number from the page, so it may come as a string ("3").
@@ -608,7 +611,10 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
   }
   // 3b. Search metadata counts words of the reviewed text: replay its authored fields on the new text
   // (a dash that splits "neuroplasticity-the" adds a word) and the corrected answers. Nothing authored changes.
-  if ((changes.length || joins.length || givensAdded || restored.length || answerItems.length) && replaySearchMetadata(bundle)) reboundFiles.add(SEARCH_METADATA_FILE)
+  // 3a. Reviewed 考点 labels first (BUB-663), so the replay derives tense and form from the new label.
+  const labels = plan.labels.length ? applyGrammarLabels({ bundle, paperId, findings: plan.labels, documents, fixed, skipped }) : []
+  if ((changes.length || joins.length || givensAdded || restored.length || answerItems.length || labels.length) && replaySearchMetadata(bundle)) reboundFiles.add(SEARCH_METADATA_FILE)
+  if (labels.some(label => label.metadata)) reboundFiles.add(SEARCH_METADATA_FILE)
   // 4. Listening clips re-cut by the listening cut rule (listening-recut.mjs), after every rebind,
   // against the transcript the review is checked with (the effective, reviewed source).
   let listeningChanged = false
@@ -638,7 +644,7 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
     writeFileSync(path.join(bundle, name), text)
     lectureFiles.push(name)
   }
-  return { fixed, skipped, owner, changes, joins, restored, givensAdded, listeningChanged, answerItems: answerItems.map(entry => entry.item), lectureFiles, lectureMentions: [...new Set(lectureReview)], identity, policyUpgraded, absenceReview, reboundFiles: [...reboundFiles] }
+  return { fixed, skipped, owner, changes, joins, restored, givensAdded, listeningChanged, labels, answerItems: answerItems.map(entry => entry.item), lectureFiles, lectureMentions: [...new Set(lectureReview)], identity, policyUpgraded, absenceReview, reboundFiles: [...reboundFiles] }
 }
 
 export function followPrintedEssays(documents, before, after) {
@@ -1115,8 +1121,11 @@ function freezeAndCheck({ bundle, sealed, base, applied }) {
   const listPdfs = () => Object.fromEntries(readdirSync(path.join(bundle, 'products')).filter(name => name.endsWith('.pdf'))
     .map(name => [name, pdfPages(path.join(bundle, 'products', name))]))
   const before = listPdfs()
-  rmSync(path.join(bundle, 'products'), { recursive: true })
-  const replanned = freezeWithReplan(bundle)
+  // Search metadata is not printed: a run that changed nothing else keeps the sealed PDFs byte for byte.
+  const metadataOnly = applied.labels.length > 0 && !applied.lectureFiles.length && !applied.changes.length && !applied.joins.length
+    && !applied.answerItems.length && !applied.givensAdded && !applied.listeningChanged && !applied.restored.length
+  if (!metadataOnly) rmSync(path.join(bundle, 'products'), { recursive: true })
+  const replanned = metadataOnly ? [] : freezeWithReplan(bundle)
   const after = listPdfs()
   // A paper whose only lecture is listening no longer gets a lecture PDF (lib-fast-products). An older
   // revision may still carry one; the freeze drops it, and the receipt says so.
@@ -1204,7 +1213,7 @@ export async function repairFromWalk({ paperId, findingsFile, round, work, dryRu
   const plan = classifyFindings(report)
   const result = { paperId, fromRevisionId: report.revisionId, revisionId: null, softPublished: false,
     fixed: [], skipped: plan.skipped, owner: plan.owner }
-  if (!plan.text.length && !plan.options.length && !plan.answers.length && !plan.structure.length && !plan.listening.length && !plan.spelling.length && !plan.promptGivens.length && !plan.lines.length && !plan.images.length && !plan.pictures.length) {
+  if (!plan.text.length && !plan.options.length && !plan.answers.length && !plan.structure.length && !plan.listening.length && !plan.spelling.length && !plan.promptGivens.length && !plan.lines.length && !plan.images.length && !plan.pictures.length && !plan.labels.length) {
     if (!existsSync(requestFile)) writeFileSync(requestFile, jsonText(identity))
     writeUploadReceipt(resultFile, result)
     return result
@@ -1231,7 +1240,7 @@ export async function repairFromWalk({ paperId, findingsFile, round, work, dryRu
       const applied = applyRepairs({ bundle, sealed, paperId, plan })
       Object.assign(result, { fixed: applied.fixed, skipped: [...plan.skipped, ...applied.skipped], owner: [...plan.owner, ...applied.owner],
         joinedBreaks: joinedBreaksOf(applied.joins), ...(applied.lectureMentions.length ? { lectureMentions: applied.lectureMentions } : {}) })
-      if (!applied.changes.length && !applied.answerItems.length && !applied.joins.length && !applied.givensAdded && !applied.listeningChanged && !applied.restored.length) {
+      if (!applied.changes.length && !applied.answerItems.length && !applied.joins.length && !applied.givensAdded && !applied.listeningChanged && !applied.restored.length && !applied.labels.length) {
         writeUploadReceipt(resultFile, result)
         return result
       }
@@ -1243,7 +1252,7 @@ export async function repairFromWalk({ paperId, findingsFile, round, work, dryRu
         ...result, baseRevisionId: base.id, bundleDigest: checked.manifest.bundleDigest, changedFiles: checked.changed,
         pdfPages: checked.pdfPages, replannedEditions: checked.replanned, analysisPdfRetired: checked.analysisRetired, textEdits: applied.changes.map(change => ({ jsonPointer: change.jsonPointer,
           edits: change.edits.map(({ ruleId, start, before, after, category }) => ({ ruleId, start, before, after, category })) })),
-        joins: applied.joins, restoredLines: applied.restored, promptGivens: applied.givensAdded, answers: applied.answerItems, lectureFiles: applied.lectureFiles, ...(applied.absenceReview ? { absenceReview: applied.absenceReview } : {}), identity: applied.identity }))
+        joins: applied.joins, restoredLines: applied.restored, promptGivens: applied.givensAdded, answers: applied.answerItems, labels: applied.labels, lectureFiles: applied.lectureFiles, ...(applied.absenceReview ? { absenceReview: applied.absenceReview } : {}), identity: applied.identity }))
       renameSync(staging, ready)
     } finally {
       rmSync(staging, { recursive: true, force: true })
