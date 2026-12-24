@@ -12,7 +12,7 @@ import { ANALYSIS_PDF_EDITION, productFiles } from '../../server/paper-import/pd
 import { PAPER_PDF_EDITIONS } from '../../shared/paperPdfProducts.mjs'
 import { freezeReviewFixture } from '../lib/reviewPublicationFixture.mjs'
 import { makeFixture } from '../verify-nck1-source-materialization.mjs'
-import { assertLectureAnalysisPdf, buildLectureGroupRequest, completeStagedDraft, draftsForMerge, pushPreparedCandidate, withoutPrintedEssay, withPrintedEssay, writingGivenLines } from './lecture-redo.mjs'
+import { assertLectureAnalysisPdf, buildLectureGroupRequest, completeStagedDraft, draftsForMerge, fixListeningTranslation, pushPreparedCandidate, withoutPrintedEssay, withPrintedEssay, writingGivenLines } from './lecture-redo.mjs'
 import { reviewManifest } from './review.mjs'
 
 const base = { id: 'rev-12345678-abcd', paperId: 'paper-fixture' }
@@ -250,4 +250,30 @@ test('merge fills the server-derived cloze fields the prompt leaves out, without
   equal(draft.blanks['blank:41'].correctFit.reason, undefined)
   equal(completed.blanks['blank:41'].correctFit.reason, '她重新骑车。看搭配：turn into a passion')
   equal(completeStagedDraft('reading-a', draft, {}), null)
+})
+
+test('listening translation fix changes one Chinese phrase and nothing else', () => {
+  const analysis = { materials: {
+    'segment-1': { transcript: 'Janet and Rod.', translationZh: '我妻子叫珍妮特。香农和罗德。', sentences: [{ en: 'Janet and Rod.', zh: '' }] },
+    'segment-2': { transcript: 'Hi.', translationZh: '你好。你好。', sentences: [] },
+  }, questions: { 'question:listening:4': { officialAnswer: 'A', noteZh: '看这一句' } } }
+  const bytes = Buffer.from(`${JSON.stringify(analysis, null, 2)}\n`)
+  const fix = { materialId: 'segment-1', before: '香农和罗德', after: '珍妮特和罗德', reason: '英文原句是 Janet and Rod' }
+  equal(fixListeningTranslation(bytes, fix).toString(), bytes.toString().replace('香农和罗德', '珍妮特和罗德'))
+
+  const refused = (change, message) => throws(() => fixListeningTranslation(bytes, { ...fix, ...change }), message)
+  refused({ materialId: 'segment-2', before: '你好', after: '您好' }, /现有 2 处/u)
+  refused({ before: '没有这句' }, /现有 0 处/u)
+  refused({ materialId: 'segment-2' }, /恰好一处/u)
+  refused({ before: '看这一句', after: '看那一句' }, /恰好一处/u)
+  refused({ materialId: 'segment-3' }, /没有这段/u)
+  refused({ before: 'Janet and Rod' }, /只改中文/u)
+  refused({ after: '珍妮特（Janet）和罗德' }, /只改中文/u)
+  refused({ after: '珍妮特"和罗德' }, /只改中文/u)
+  refused({ after: fix.before }, /相同/u)
+  refused({ transcript: 'Shannon and Rod.' }, /只能有/u)
+  refused({ reason: ' ' }, /只能有/u)
+  const twice = structuredClone(analysis)
+  twice.materials['segment-1'].sentences[0].zh = '香农和罗德。'
+  throws(() => fixListeningTranslation(Buffer.from(JSON.stringify(twice)), fix), /现有 2 处/u)
 })

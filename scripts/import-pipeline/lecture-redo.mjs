@@ -127,6 +127,32 @@ export function withoutPrintedEssay(draft, request, printed = {}) {
   return authored
 }
 
+// One Chinese phrase in the translation of one listening material, changed without re-authoring the
+// listening lecture: a stored one may predate rules a new draft must pass (BUB-655). Every other byte stays.
+export function fixListeningTranslation(bytes, fix) {
+  const fields = ['materialId', 'before', 'after', 'reason']
+  if (!fix || !isDeepStrictEqual(Object.keys(fix).sort(), [...fields].sort())
+    || fields.some(field => typeof fix[field] !== 'string' || !fix[field].trim())) {
+    throw new Error(`听力译文更正只能有 ${fields.join('、')} 四项，都要写`)
+  }
+  const { materialId, before, after } = fix
+  if (before === after) throw new Error('听力译文更正的改前、改后相同')
+  if (/["\\\p{Cc}\p{Script=Latin}]/u.test(before + after)) throw new Error('听力译文更正只改中文，不能带英文字母、引号或换行')
+  const text = Buffer.from(bytes).toString('utf8')
+  const analysis = JSON.parse(text)
+  const translation = analysis.materials?.[materialId]?.translationZh
+  if (typeof translation !== 'string') throw new Error(`没有这段听力译文：${materialId}`)
+  const hits = text.split(before).length - 1
+  if (hits !== 1 || !translation.includes(before)) {
+    throw new Error(`「${before}」在听力讲评里要恰好一处，且在 ${materialId} 的译文里；现有 ${hits} 处`)
+  }
+  const fixed = Buffer.from(text.replace(before, () => after))
+  const expected = structuredClone(analysis)
+  expected.materials[materialId].translationZh = translation.replace(before, () => after)
+  deepStrictEqual(JSON.parse(fixed), expected, '听力讲评里还有别处变化')
+  return fixed
+}
+
 function listening(directory, projection) {
   return alignReviewedListeningSentences(projection.materialization, projection.reviewedListening.review,
     file => readJson(path.join(directory, file)))
@@ -264,7 +290,7 @@ export function assertLectureAnalysisPdf(pdfs, after) {
   if (analysisPdfDigest(after) && !pdfs.some(file => file.path === analysisPdf)) throw new Error('缺少解析 PDF')
 }
 
-function merge(work, only, resolves) {
+function merge(work, only, resolves, translationFix) {
   const sealed = path.join(work, 'sealed')
   const base = hydratedEvidenceBase(sealed)?.revision
   if (!base || !existsSync(path.join(work, 'requests', 'INDEX.md'))) throw new Error('请先运行 prepare')
@@ -273,6 +299,10 @@ function merge(work, only, resolves) {
   const before = buildNck1SealedReviewProjection(sealed, base, { requireAnalyses: true })
   const { requested, effective, aligned } = buildLectureRequests(sealed, before)
   const drafts = draftsForMerge(work, base, requested, only)
+  const listeningFix = translationFix === undefined ? undefined : readJson(translationFix)
+  if (listeningFix !== undefined && drafts.some(({ key }) => key === NCK1_LISTENING_STAGED_ANALYSIS.key)) {
+    throw new Error('听力讲评重写时直接改草稿，不用 --listening-translation')
+  }
   const staging = mkdtempSync(path.join(work, '.merge-'))
   try {
     const bundle = path.join(staging, 'bundle')
@@ -289,6 +319,11 @@ function merge(work, only, resolves) {
       writeFileSync(path.join(bundle, output), stored ? `${JSON.stringify(stored, null, 2)}\n` : bytes)
     }
     const merged = drafts.map(({ output }) => output)
+    if (listeningFix !== undefined) {
+      const output = NCK1_LISTENING_STAGED_ANALYSIS.path
+      writeFileSync(path.join(bundle, output), fixListeningTranslation(readFileSync(path.join(sealed, output)), listeningFix))
+      merged.push(output)
+    }
     run('freeze-products.mjs', '--paper-dir', bundle, '--replay-references-from-revision', base.id)
     const { manifest } = prepareReviewPush(bundle, { expectedBaseRevisionId: base.id,
       resolvesIssueIds: (resolves || '').split(',').map(id => id.trim()).filter(Boolean) })
@@ -316,6 +351,7 @@ function merge(work, only, resolves) {
     assertLectureAnalysisPdf(pdfs, after)
     writeJson(path.join(staging, 'manifest.json'), manifest)
     writeJson(path.join(staging, 'merge-receipt.json'), { baseRevisionId: base.id, bundleDigest: manifest.bundleDigest, merged,
+      ...(listeningFix !== undefined ? { listeningTranslation: listeningFix } : {}),
       resolvesIssueIds: manifest.resolvesIssueIds || [] })
     writeFileSync(path.join(staging, 'INDEX.md'), [`# ${base.paperId} · ${base.id}`, '', '本次合入', '',
       ...merged.map(file => `- ${file}`), '', '[请求清单](../requests/INDEX.md)', ''].join('\n'))
@@ -362,14 +398,15 @@ export async function pushPreparedCandidate(work) {
 
 async function main() {
   const [command, ...args] = process.argv.slice(2)
-  const { values } = parseArgs({ args, options: { paper: { type: 'string' }, work: { type: 'string' }, only: { type: 'string' }, resolves: { type: 'string' } } })
+  const { values } = parseArgs({ args, options: { paper: { type: 'string' }, work: { type: 'string' }, only: { type: 'string' }, resolves: { type: 'string' },
+    'listening-translation': { type: 'string' } } })
   if (!['prepare', 'merge', 'push'].includes(command) || !values.work || (command === 'prepare') !== Boolean(values.paper)
-    || (command !== 'merge' && (values.only !== undefined || values.resolves !== undefined))) {
-    throw new Error('用法：lecture-redo.mjs prepare --paper ID --work DIR | merge --work DIR [--only FILE,...] [--resolves ISSUE,...] | push --work DIR')
+    || (command !== 'merge' && (values.only !== undefined || values.resolves !== undefined || values['listening-translation'] !== undefined))) {
+    throw new Error('用法：lecture-redo.mjs prepare --paper ID --work DIR | merge --work DIR [--only FILE,...] [--resolves ISSUE,...] [--listening-translation FILE] | push --work DIR')
   }
   const work = path.resolve(values.work)
   if (command === 'prepare') await prepare(work, values.paper)
-  else if (command === 'merge') merge(work, values.only, values.resolves)
+  else if (command === 'merge') merge(work, values.only, values.resolves, values['listening-translation'])
   else await pushPreparedCandidate(work)
 }
 
