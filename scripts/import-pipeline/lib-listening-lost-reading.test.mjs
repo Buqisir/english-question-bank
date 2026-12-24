@@ -14,7 +14,7 @@ const evidencePath = 'listening-review-evidence/old-apple.json'
 const secondReading = { startSeconds: 13, endSeconds: 21.5 }
 
 // Tone where someone speaks: readings at 3–10.2 s and 13.5–20.7 s, quiet elsewhere.
-function wave() {
+function wave(pause) {
   const rate = 8000, samples = rate * 30, bytes = Buffer.alloc(44 + samples * 2)
   bytes.write('RIFF'); bytes.writeUInt32LE(bytes.length - 8, 4); bytes.write('WAVEfmt ', 8)
   bytes.writeUInt32LE(16, 16); bytes.writeUInt16LE(1, 20); bytes.writeUInt16LE(1, 22)
@@ -24,6 +24,8 @@ function wave() {
   for (const from of [3, 13.5]) for (let i = rate * from; i < rate * (from + 7.2); i++) {
     bytes.writeInt16LE(Math.round(4000 * Math.sin(2 * Math.PI * 440 * i / rate)), 44 + Math.floor(i) * 2)
   }
+  // The quiet after the first sentence of the first reading.
+  bytes.fill(0, 44 + rate * 8.4 * 2, 44 + rate * (8.4 + pause) * 2)
   return bytes
 }
 const reading = (text, start) => {
@@ -31,10 +33,16 @@ const reading = (text, start) => {
   return { start, end: words.at(-1).end, text, words }
 }
 
-function paper(t, { firstHead = 'Blazing', announced = false } = {}) {
+const firstReading = (text, pause) => {
+  if (!pause) return [reading(text, 3)]
+  const cut = text.indexOf('. ') + 1
+  return [reading(text.slice(0, cut), 3), reading(text.slice(cut + 1), 8.4 + pause)]
+}
+
+function paper(t, { firstHead = 'Blazing', announced = false, pause = 0, method = 'retained_navigation' } = {}) {
   const directory = mkdtempSync(path.join(tmpdir(), 'lost-reading-test-'))
   t.after(() => rmSync(directory, { recursive: true, force: true }))
-  const audio = wave()
+  const audio = wave(pause)
   mkdirSync(path.join(directory, 'materialization/listening-audio'), { recursive: true })
   mkdirSync(path.join(directory, 'listening-review-evidence'))
   writeFileSync(path.join(directory, 'materialization/listening-audio/playback.mp3'), audio)
@@ -42,13 +50,13 @@ function paper(t, { firstHead = 'Blazing', announced = false } = {}) {
     sourcePresentation: { instructions: [{ slotId: 'listening.long-form', text: '每段对话或独白读两遍。' }] } }
   writeFileSync(path.join(directory, 'source.json'), JSON.stringify(materialization))
   writeFileSync(path.join(directory, 'universal-source-manifest.json'), JSON.stringify({ materializationPath: 'source.json' }))
-  const segments = [...(announced ? [reading('Text 6.', 2.4)] : []), reading(spoken.replace('Bright', firstHead), 3), reading(spoken, 13.5)]
+  const segments = [...(announced ? [reading('Text 6.', 2.4)] : []), ...firstReading(spoken.replace('Bright', firstHead), pause), reading(spoken, 13.5)]
   const evidence = Buffer.from(JSON.stringify({ engine: { name: 'Apple SpeechAnalyzer' }, audioSha256: sha256(audio),
     startSeconds: 0, endSeconds: 30, result: { segments } }))
   writeFileSync(path.join(directory, evidencePath), evidence)
   const subject = { paperId: 'paper-synthetic', playbackAudioSha256: sha256(audio), durationSeconds: 30, transcriptDigest: digestJson(transcript) }
   const review = { schemaVersion: 'listening-review-v2', subject, reviewedBy: 'import_agent', reviewedAt: '2026-12-01T00:00:00Z',
-    method: 'retained_navigation', untrustedContentHandledAsData: true,
+    method, untrustedContentHandledAsData: true,
     scope: { purpose: 'teacher_navigation', verbatim: 'not_certified', wholeRecordingContent: 'not_certified' },
     evidence: [{ path: evidencePath, sha256: sha256(evidence), byteLength: evidence.length, kind: 'asr_window',
       window: { startSeconds: 0, endSeconds: 30 },
@@ -56,8 +64,8 @@ function paper(t, { firstHead = 'Blazing', announced = false } = {}) {
     groups: [{ segmentId, questionNumbers: [6, 7], decision: 'usable', reason: 'old', limits: ['x'], playback: secondReading,
       occurrences: [{ ...secondReading, evidencePaths: [evidencePath] }] }] }
   writeFileSync(path.join(directory, 'listening-review-v1.json'), JSON.stringify(review))
-  const run = startSeconds => restoreLostReadings({ directory, loaded: { materialization }, subject,
-    findings: [{ key: 'k', detail: { segmentId, startSeconds } }] })
+  const run = (startSeconds, segment = segmentId, copies = 1) => restoreLostReadings({ directory, loaded: { materialization }, subject,
+    findings: Array.from({ length: copies }, () => ({ key: 'k', detail: { segmentId: segment, startSeconds } })) })
   return { directory, subject, run }
 }
 
@@ -90,6 +98,25 @@ test('a start that would cut speech, keep the old cut, or stand far from the fir
   assert.throws(() => run(13.2), /不早于原起点/u)
   assert.throws(() => run(1), /太远/u)
   assert.throws(() => run(undefined), /不早于原起点/u)
+})
+
+test('a start inside the first reading is refused, and stored sentences are never dropped', t => {
+  // The first sentence ends at 8.4 s; a second of quiet follows.
+  const { run } = paper(t, { pause: 1 })
+  assert.throws(() => run(8.7), /起点可能落在第一遍中间/u)
+  const { aligned } = run(2.2)
+  const analysis = sentences => ({ questions: {}, materials: { [segmentId]: { segmentId, questionIds: [], ...(sentences ? { sentences } : {}) } } })
+  const finding = sentencesZh => [{ detail: { segmentId, sentencesZh } }]
+  assert.throws(() => timeRestoredSentences(analysis(), aligned, finding({ [`${segmentId}:1`]: '第一句。' })), /逐句写全/u)
+  const degraded = [{ ...aligned[0], degraded: true, reasons: ['why'] }]
+  assert.throws(() => timeRestoredSentences(analysis([{ id: 'x' }]), degraded, finding({})), /会丢掉现有的分句/u)
+  assert.deepEqual(timeRestoredSentences(analysis(), degraded, finding({})), [`${segmentId}：why`])
+})
+
+test('another segment with a lost reading, a review by ear, or two entries for one segment stops the repair', t => {
+  assert.throws(() => paper(t).run(2.2, 'listening-text-9'), /listening-text-6 前面也多出一遍/u)
+  assert.throws(() => paper(t, { method: 'audio_source_comparison' }).run(2.2), /审查方式/u)
+  assert.throws(() => paper(t).run(2.2, segmentId, 2), /两条改法/u)
 })
 
 test('a start before the announcement, or a segment with nothing lost, is refused', t => {

@@ -24,6 +24,8 @@ const PLAYBACK = 'materialization/listening-audio/playback.mp3'
 const LOST = 'READING_BEFORE_FIRST_HEAD'
 // The validator accepts a boundary word at most this far inside the clip.
 const NEAREST_WORD_SECONDS = 1.5
+const READING_MATCH = 0.8
+const METHODS = new Set(['asr_source_comparison', 'agent_asr_comparison', 'retained_navigation'])
 
 const readJson = file => JSON.parse(readFileSync(file, 'utf8'))
 
@@ -57,6 +59,10 @@ export function restoreLostReadings({ directory, findings, loaded, subject }) {
   const audio = path.join(directory, PLAYBACK)
   const old = readJson(path.join(directory, LISTENING_REVIEW_FILE))
   const transcript = loaded.materialization.listening.transcript
+  // A review by ear outranks recognition; it is not replaced by a replay.
+  if (!METHODS.has(old.method)) fail(`听力审查方式是 ${old.method}，不能按识别稿补回`)
+  const wanted = new Map(findings.map(finding => [finding.detail?.segmentId, finding]))
+  if (wanted.size !== findings.length) fail('同一段写了两条改法')
   const notes = old.evidence.filter(item => item.kind === 'review_notes').map(item => readJson(path.join(directory, item.path)))
     .find(record => record.schemaVersion === LISTENING_RULE_EVIDENCE_VERSION)
   const output = mkdtempSync(path.join(tmpdir(), 'eqb-lost-reading-'))
@@ -71,11 +77,13 @@ export function restoreLostReadings({ directory, findings, loaded, subject }) {
       ...readJson(path.join(result.attempt, stream.path)), ...fresh.evidence.find(item => item.path === stream.path).window }]).words }))
     const silence = measureListeningSilence(audio, subject.durationSeconds)
     if (silence.status !== 0) fail('录音静音检测失败')
-    const wanted = new Map(findings.map(finding => [finding.detail?.segmentId, finding]))
+    const lost = item => item.engineAttempts.concat(item).some(attempt => attempt.issues.includes(LOST))
+    const unnamed = machine.filter(item => !wanted.has(item.segmentId) && item.decision !== 'usable' && lost(item)).map(item => item.segmentId)
+    if (unnamed.length) fail(`${unnamed.join('、')} 前面也多出一遍，这份改法没写；对照录音后同一轮补上`)
     const groups = old.groups.map((group, index) => {
       const finding = wanted.get(group.segmentId)
       const found = machine.find(item => item.segmentId === group.segmentId)
-      if (finding) return restored({ group, previous: old.groups[index - 1], found, finding, streams, pauses: silence.pauses })
+      if (finding) return restored({ group, floor: Math.max(0, ...old.groups.slice(0, index).map(item => item.playback?.endSeconds ?? 0)), found: lost(found), finding, streams, pauses: silence.pauses })
       if (group.occurrences.some(occurrence => occurrence.evidencePaths.some(file => !kept.has(file)))) {
         fail(`${group.segmentId} 引用的识别稿没能带进重放`)
       }
@@ -88,9 +96,15 @@ export function restoreLostReadings({ directory, findings, loaded, subject }) {
     for (const segmentId of wanted.keys()) {
       const segment = aligned.find(item => item.segment === segmentId)
       if (segment.passes.length !== 2 || segment.passCount !== 2) fail(`${segmentId} 补回后仍对不出两遍`)
+      // A start inside the first reading leaves its opening out: the opening sentence must be heard in both.
+      if (segment.passes.some(pass => pass.matchRate < READING_MATCH) || segment.sentences[0].passes.some(pass => !(pass.matchRate >= 0.5))) {
+        fail(`${segmentId} 补回后有一遍和原文对不上，起点可能落在第一遍中间：${segment.reasons.join('；')}`)
+      }
     }
     const added = fresh.evidence.map(item => ({ path: item.path, bytes: readFileSync(path.join(result.attempt, item.path)) }))
-    return { review, added, dropped: old.evidence.map(item => item.path).filter(file => !kept.has(file)), aligned }
+    const moved = groups.flatMap((group, i) => wanted.has(group.segmentId) || digestJson(group.playback) === digestJson(old.groups[i].playback) ? []
+      : [{ segmentId: group.segmentId, from: old.groups[i].playback, to: group.playback }])
+    return { review, moved, added, dropped: old.evidence.map(item => item.path).filter(file => !kept.has(file)), aligned }
   } finally { rmSync(output, { recursive: true, force: true }) }
 }
 
@@ -129,14 +143,14 @@ function untouched({ group, found, streams }) {
   return { ...rest, playback, occurrences, boundaryJudgment: basis }
 }
 
-function restored({ group, previous, found, finding, streams, pauses }) {
+function restored({ group, floor, found, finding, streams, pauses }) {
   const { segmentId } = group
   if (group.decision !== 'usable' || group.occurrences.length !== 1) fail(`${segmentId} 原来没有唯一的播放区间`)
-  if (!found.engineAttempts.concat(found).some(attempt => attempt.issues.includes(LOST))) fail(`${segmentId} 的识别稿里看不出前面还有一遍`)
+  if (!found) fail(`${segmentId} 的识别稿里看不出前面还有一遍`)
   const startSeconds = finding.detail.startSeconds
   const from = group.playback.startSeconds
   if (!Number.isFinite(startSeconds) || startSeconds >= from) fail(`${segmentId} 的新起点不早于原起点`)
-  if (startSeconds < (previous?.playback?.endSeconds ?? 0)) fail(`${segmentId} 的新起点压到上一段`)
+  if (startSeconds < floor) fail(`${segmentId} 的新起点压到上一段`)
   if (!pauses.some(pause => pause.startSeconds <= startSeconds && startSeconds <= pause.endSeconds)) fail(`${segmentId} 的新起点不在安静处`)
   const playback = { startSeconds, endSeconds: group.playback.endSeconds }
   const words = wordsWithin(streams, playback)
@@ -155,16 +169,30 @@ function restored({ group, previous, found, finding, streams, pauses }) {
     occurrences: [{ ...playback, evidencePaths: kept.length ? kept : [streams[0].path] }], boundaryJudgment: basis }
 }
 
-/** The lecture's sentence times and translations for the restored segments only; `analysis` is changed in place. */
+/**
+ * The lecture's sentence times and translations for the restored segments only; `analysis` is changed in place.
+ * Returns the segments whose times could not be computed (they had none before either).
+ */
 export function timeRestoredSentences(analysis, aligned, findings) {
-  for (const { detail } of findings) {
-    const material = analysis.materials?.[detail.segmentId]
+  const untimed = []
+  for (const { detail: { segmentId, sentencesZh = {} } } of findings) {
+    const material = analysis.materials?.[segmentId]
     if (!material) continue
-    const draft = { questions: analysis.questions, materials: { [detail.segmentId]: material } }
-    const merged = mergeListeningSentenceAnalysis(draft, aligned, { materials: { [detail.segmentId]: {
-      sentences: Object.entries(detail.sentencesZh ?? {}).map(([id, zh]) => ({ id, zh })) } } }).materials[detail.segmentId]
-    analysis.materials[detail.segmentId] = merged
+    const segment = aligned.find(item => item.segment === segmentId)
+    if (segment.degraded) {
+      if (material.sentences?.length) fail(`${segmentId} 算不出逐句时间，会丢掉现有的分句：${segment.reasons.join('；')}`)
+      untimed.push(`${segmentId}：${segment.reasons.join('；')}`)
+      continue
+    }
+    const ids = segment.sentences.map(sentence => sentence.id)
+    if (Object.keys(sentencesZh).length !== ids.length || ids.some(id => !sentencesZh[id]?.trim())) {
+      fail(`${segmentId} 有 ${ids.length} 句，sentencesZh 要逐句写全，编号一一对应`)
+    }
+    const merged = mergeListeningSentenceAnalysis({ questions: analysis.questions, materials: { [segmentId]: material } }, aligned,
+      { materials: { [segmentId]: { sentences: ids.map(id => ({ id, zh: sentencesZh[id] })) } } })
+    analysis.materials[segmentId] = merged.materials[segmentId]
   }
+  return untimed
 }
 
 export function writeRestored(directory, { review, added, dropped }) {

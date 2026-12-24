@@ -658,7 +658,7 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
   // 4. Listening clips re-cut by the listening cut rule (listening-recut.mjs), after every rebind,
   // against the transcript the review is checked with (the effective, reviewed source).
   let listeningChanged = false
-  let evidenceFiles = []
+  let evidenceFiles = [], restoredListening = null
   if (plan.lostReadings.length) {
     // The replay judges the current text, so it also covers a transcript edited in this run.
     if (plan.listening.length) fail('同一轮不能既补回听力的一遍又重切别的段：分两轮做')
@@ -668,7 +668,8 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
       const restoredReadings = restoreLostReadings({ directory: bundle, findings: plan.lostReadings, loaded,
         subject: listeningReviewSubject(loaded, candidate) })
       evidenceFiles = writeRestored(bundle, restoredReadings)
-      if (documents['analysis-listening.json']) timeRestoredSentences(documents['analysis-listening.json'], restoredReadings.aligned, plan.lostReadings)
+      const untimed = !documents['analysis-listening.json'] ? [] : timeRestoredSentences(documents['analysis-listening.json'], restoredReadings.aligned, plan.lostReadings)
+      restoredListening = { segments: plan.lostReadings.map(finding => finding.detail.segmentId), moved: restoredReadings.moved, untimed }
     } catch (error) {
       if (!['LOST_READING_STOPPED', 'LISTENING_REVIEW_INVALID'].includes(error.code)) throw error
       fail(`补不回听力的一遍：${error.message}`)
@@ -702,7 +703,7 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
     writeFileSync(path.join(bundle, name), text)
     lectureFiles.push(name)
   }
-  return { fixed, skipped, owner, changes, joins, restored, givensAdded, listeningChanged, evidenceFiles, labels, answerItems: answerItems.map(entry => entry.item), lectureFiles, lectureMentions: [...new Set(lectureReview)], identity, policyUpgraded, absenceReview, reboundFiles: [...reboundFiles] }
+  return { fixed, skipped, owner, changes, joins, restored, givensAdded, listeningChanged, evidenceFiles, restoredListening, labels, answerItems: answerItems.map(entry => entry.item), lectureFiles, lectureMentions: [...new Set(lectureReview)], identity, policyUpgraded, absenceReview, reboundFiles: [...reboundFiles] }
 }
 
 export function followPrintedEssays(documents, before, after) {
@@ -1435,7 +1436,7 @@ export async function repairFromWalk({ paperId, findingsFile, round, work, dryRu
         ...result, baseRevisionId: base.id, bundleDigest: checked.manifest.bundleDigest, changedFiles: checked.changed,
         pdfPages: checked.pdfPages, replannedEditions: checked.replanned, analysisPdfRetired: checked.analysisRetired, textEdits: applied.changes.map(change => ({ jsonPointer: change.jsonPointer,
           edits: change.edits.map(({ ruleId, start, before, after, category }) => ({ ruleId, start, before, after, category })) })),
-        joins: applied.joins, restoredLines: applied.restored, promptGivens: applied.givensAdded, answers: applied.answerItems, labels: applied.labels, lectureFiles: applied.lectureFiles, ...(applied.absenceReview ? { absenceReview: applied.absenceReview } : {}), identity: applied.identity }))
+        joins: applied.joins, restoredLines: applied.restored, ...(applied.restoredListening ? { restoredListening: applied.restoredListening } : {}), promptGivens: applied.givensAdded, answers: applied.answerItems, labels: applied.labels, lectureFiles: applied.lectureFiles, ...(applied.absenceReview ? { absenceReview: applied.absenceReview } : {}), identity: applied.identity }))
       renameSync(staging, ready)
     } finally {
       rmSync(staging, { recursive: true, force: true })
