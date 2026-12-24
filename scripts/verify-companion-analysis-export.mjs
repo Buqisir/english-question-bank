@@ -555,15 +555,15 @@ for (const file of readdirSync(new URL('../server/exports/companion-analysis/', 
   const original = 'I grew up in a city. Yet now I live in the countryside, __56__ tea grows, and __57__ (center) heating fails. It is cold.'
   const completed = 'I grew up in a city. Yet now I live in the countryside, where tea grows, and central heating fails. It is cold.'
   const at = (text, quote) => { const start = Array.from(text.slice(0, text.indexOf(quote))).length; return { start, end: start + Array.from(quote).length, quote } }
-  const teaching = (completedText) => ({
+  const teaching = (completedText, source = original) => ({
     schemaVersion: 'objective-teaching-content-v1',
     sourceTextId: 'src',
     completedSourceTexts: [{ textId: 'done', paragraphId: 'p1', text: completedText }],
     annotations: [
-      { annotationId: 'e56', kind: 'answer-evidence', questionIds: ['q56'], sourceRanges: [{ textId: 'src', paragraphId: 'p1', ...at(original, 'the countryside') }] },
+      { annotationId: 'e56', kind: 'answer-evidence', questionIds: ['q56'], sourceRanges: [{ textId: 'src', paragraphId: 'p1', ...at(source, 'the countryside') }] },
       { annotationId: 'i56', kind: 'answer-insertion', questionIds: ['q56'], sourceRanges: [{ textId: 'done', paragraphId: 'p1', ...at(completedText, 'where') }] },
       { annotationId: 'i57', kind: 'answer-insertion', questionIds: ['q57'], sourceRanges: [{ textId: 'done', paragraphId: 'p1', ...at(completedText, 'central') }] },
-      { annotationId: 'e57', kind: 'answer-evidence', questionIds: ['q57'], sourceRanges: [{ textId: 'src', paragraphId: 'p1', ...at(original, 'heating fails') }] },
+      { annotationId: 'e57', kind: 'answer-evidence', questionIds: ['q57'], sourceRanges: [{ textId: 'src', paragraphId: 'p1', ...at(source, 'heating fails') }] },
     ],
   })
   const group = { groupId: 'g', groupType: 'grammarFill', questionIds: ['q56', 'q57'], passage: { paragraphs: [{ paragraphId: 'p1', text: original }] } }
@@ -571,9 +571,9 @@ for (const file of readdirSync(new URL('../server/exports/companion-analysis/', 
     content: { questions: { q56: { questionNo: 56 }, q57: { questionNo: 57 } } },
     answerKey: { answers: { q56: { answer: 'where' }, q57: { answer: 'central' } } },
   }
-  const render = (completedText) => renderGrammarFillGroup({
-    group, title: '语法填空', paperAsset: paper, answers: [], openingHeadings: '',
-    analysis: { groups: { g: { teachingContent: teaching(completedText) } }, blanks: {
+  const render = (completedText, source = original) => renderGrammarFillGroup({
+    group: { ...group, passage: { paragraphs: [{ paragraphId: 'p1', text: source }] } }, title: '语法填空', paperAsset: paper, answers: [], openingHeadings: '',
+    analysis: { groups: { g: { teachingContent: teaching(completedText, source) } }, blanks: {
       q56: { reason: 'R56', facetKey: 'grammar-fill.no-hint.conjunction.relative-clause' },
       q57: { reason: 'R57', facetKey: 'grammar-fill.given.conversion.noun-to-adjective' },
     } },
@@ -598,6 +598,10 @@ for (const file of readdirSync(new URL('../server/exports/companion-analysis/', 
   assert.match(line57, /answer-fill"[^>]*>central <\/span><span class="source-relationship source-underline"/u)
   const line56At = html.indexOf('<p class="question-stem question-stem--en"')
   assert.ok(html.indexOf('R56') > line56At, 'the sentence comes before the explanation')
+  // The line runs to the end of the sentence, not to an abbreviation inside it (BUB-655).
+  const dated = (text) => text.replace('Yet now I live', 'Since Jan. 25 Mr. Li and I live')
+  assert.match(plain(render(dated(completed), dated(original))),
+    /Since Jan\. 25 Mr\. Li and I live in the countryside, where tea grows, and central heating fails\./u)
   // 考点 runs in after the heading, before the sentence line, spelled from
   // the facet fields; a facet the export does not know prints no line.
   const topic56 = '<p class="grammar-topic"><span class="inline-label">考点</span>定语从句</p>'

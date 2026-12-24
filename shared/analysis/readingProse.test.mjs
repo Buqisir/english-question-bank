@@ -48,6 +48,17 @@ test('the full stop inside "Ph. D." does not end a sentence (BUB-655)', () => {
   assert.equal(count('He got a Ph.D. in art. He left.'), 2)
 })
 
+test('a month abbreviation before a number goes on; a full stop without its space ends a sentence (BUB-655)', () => {
+  const sentences = text => passageSentences(text).map(sentence => sentence.text.trim())
+  assert.deepEqual(sentences('They staged the opera from Jan. 25 to 28. It sold out.'), ['They staged the opera from Jan. 25 to 28.', 'It sold out.'])
+  assert.equal(sentences('She left in Jan. The house stayed empty.').length, 2)
+  assert.deepEqual(sentences('I danced in the powwows.It was an opportunity. I loved it.'),
+    ['I danced in the powwows.', 'It was an opportunity.', 'I loved it.'])
+  assert.equal(sentences('We met on March 26.Since then we talk.').length, 2)
+  for (const one of ['“I hated it,” said Ms.Cho, an informant.', 'It was J.K.Rowling, the writer.', 'They use Booking.Com for hotels.',
+    'It starts on Oct.4, up from last year.']) assert.equal(sentences(one).length, 1, one)
+})
+
 const placesOf = lines => {
   const passage = { passage: { paragraphs: lines.map((line, index) => ({ paragraphId: `p${index}`,
     ...(typeof line === 'string' ? { text: line } : line) })) } }

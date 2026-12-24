@@ -26,6 +26,13 @@ const TIME_ABBREVIATION = /\b[ap]\.\s*m\.\s*$/iu
 
 const TIME_CONTINUATION = /^(?:(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|UTC|GMT|[ECMP][SD]T)\b|(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d)/u
 
+// "from Jan. 25 to 28" goes on; "in Jan. The …" does not.
+const MONTH_ABBREVIATION = /\b(?:Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)\.\s*$/u
+
+// A full stop with the space after it missing in print: "the powwows.It was an opportunity".
+// Titles (Ms.Cho) are joined again below; a site name (Booking.Com) never splits.
+const MISSING_SPACE = /(?<=(?:\p{Ll}|\)|\d\d)[.?!][”"’]?)(?=(?!(?:Com|Net|Org)\b)\p{Lu}[\p{Ll}’']*[ ,])/gu
+
 const INITIAL_END = /(?:^|[\s(])((?:\p{Lu}\.)+)\s*$/u
 const FIGURE_LABEL_END = /\bFigs?\.\s+[A-Z](?:[,\s]+(?:and\s+)?[A-Z])*\.\s*$/u
 const QUOTATION = /[“"][^“”"]*[”"]/gu
@@ -48,6 +55,14 @@ const SPEECH_ATTRIBUTION = new RegExp(
 )
 const SPEECH_INTRODUCTION = new RegExp(String.raw`\b(?:${SPEECH_VERB})\s*[:,]\s*$`, 'iu')
 
+function segmentedSentences(paragraphText) {
+  return splitSentences(paragraphText).flatMap(({ start, text: sentence }) => {
+    const cuts = [0, ...Array.from(sentence.matchAll(MISSING_SPACE), match => match.index), sentence.length]
+    return cuts.slice(1).map((end, index) =>
+      ({ start: start + cuts[index], end: start + end, text: sentence.slice(cuts[index], end) }))
+  })
+}
+
 // Repair Intl.Segmenter's breaks at abbreviations and within quoted speech.
 // A complete quotation counts with its following speech tag unless a tag
 // already introduces it. A single dotted capital before a capitalized word
@@ -57,7 +72,7 @@ const SPEECH_INTRODUCTION = new RegExp(String.raw`\b(?:${SPEECH_VERB})\s*[:,]\s*
 // the 定位句 check of analyses that quote one of them (BUB-534); every other
 // repair stays.
 export function passageSentences(paragraphText, { quotedSpeech = true } = {}) {
-  const pieces = splitSentences(paragraphText)
+  const pieces = segmentedSentences(paragraphText)
   if (pieces.length < 2) return pieces
   const quotations = paragraphText.matchAll(QUOTATION)
   let quotation = quotations.next().value
@@ -82,7 +97,8 @@ export function passageSentences(paragraphText, { quotedSpeech = true } = {}) {
       || (/^\p{Lu}/u.test(piece.text) && !FIGURE_LABEL_END.test(previous.text)))
     const continuesAbbreviation = previous && (TIME_ABBREVIATION.test(previous.text)
       ? TIME_CONTINUATION.test(piece.text)
-      : ABBREVIATION.test(previous.text) || continuesInitials)
+      : ABBREVIATION.test(previous.text) || continuesInitials
+        || (MONTH_ABBREVIATION.test(previous.text) && /^\d/u.test(piece.text)))
     const insideQuotation = quotedSpeech && quotation && quotation.index < piece.start
     const introducedSpeechEnded = previous && closedQuotation && closedQuotation.index >= previous.start
       && closedQuotation.index + closedQuotation[0].length === previous.start + previous.text.trimEnd().length
