@@ -3049,8 +3049,9 @@ async function lecture(ctx) {
     review: { reviewers: lectureReviewerCount(ctx.paperId), findings: review.findings, adopted: review.adopted } }, null, 2))
   if (installed.withoutContract.length) say(`没有解析的题组：\n${withoutContractText(installed.withoutContract)}`)
   say(`讲评已装回本卷。Owner 授权送生产后：绑定生产，运行 fast-import.mjs submit ${ctx.paperId}，线上只出这一版。`)
-  // The cards read the finished lecture. They never hold up the submission (BUB-694).
-  if (existsSync(cardsPath(ctx)) && await cardsStillFit(ctx)) paperDone = true
+  // The cards read the finished lecture. They never hold up the submission (BUB-694); when the paper
+  // online cannot be read, `cards` is the one to say so.
+  if (existsSync(cardsPath(ctx)) && await cardsStillFit(ctx).catch(() => false)) paperDone = true
   else {
     say(`接着写阅读小卡：${cardsCommand(ctx)}。没写完也可以先送审和软发布，完工单会算缺。`)
     setNext(nextFeed, cardsCommand(ctx))
