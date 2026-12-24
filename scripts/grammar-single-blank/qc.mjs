@@ -286,7 +286,7 @@ function main() {
   }
   if (command === 'facets') {
     const lines = queue.items.filter(entry => state[entry.fingerprint].facet && `grammar-fill.${state[entry.fingerprint].facet.replace(/^grammar-fill\./, '')}` !== entry.facetKey
-      && state[entry.fingerprint].rounds.some(round => round.correct)).map(entry => {
+      && state[entry.fingerprint].rounds.some((round, index) => index % 2 === 1 && round.correct)).map(entry => {
       const { before, hint, after } = entry.stages.at(-1).stem
       return JSON.stringify({ id: entry.fingerprint, text: `${before}【${entry.answers[0]}】${hint ? ` (${hint})` : ''}${after}` })
     })
