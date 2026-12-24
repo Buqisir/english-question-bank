@@ -5,6 +5,8 @@ import { readFileSync } from 'node:fs'
 import { applyStudentProductLayout, HEADING_FIGURE_FIX_CSS, planStudentProductPdf, renderExplicitStudentProductPdf, studentProductPolicy } from '../server/draft-paper/studentProductPdf.mjs'
 import { validatePaperPaginationPlan, paginationPlanEdition, productPageLimitsForPlan, productPlanAuthorization } from '../server/paper-import/paginationPlan.mjs'
 import { renderPaginatedPaper } from '../server/draft-paper/paginationRenderer.mjs'
+import { rendererPaperFontCss } from '../server/paper-fonts.mjs'
+import { buildPrintHtml } from '../server/print-renderer.mjs'
 import { closeChromiumPool } from '../server/draft-paper/chromiumPool.mjs'
 import { applyPlannedGroupBreaks, searchFixedPagePdf, inspectGroups } from '../server/draft-paper/fixedPagePdfPlanner.mjs'
 import { reviewPaginationMetadata } from '../server/import-review/reviewPagination.mjs'
@@ -253,13 +255,19 @@ await assert.rejects(() => planStudentProductPdf(html, { edition: 'largeComplete
       if (!fixed(source)) throw overflow()
       return { pageCount: 12, inspection }
     } })
-  assert.equal((await replayOverflow(paired)).pageCount, 12)
+  const recovered = await replayOverflow(paired)
+  assert.equal(recovered.pageCount, 12)
+  assert.deepEqual([recovered.searchedCandidates, recovered.timing.candidates.map(row => row.error)], [2, ['PAPER_LAYOUT_OVERFLOW', undefined]])
   await assert.rejects(() => replayOverflow(html), { code: 'PAPER_LAYOUT_OVERFLOW' })
-  // A timeout in the second pass must not hide that the page limit does not fit.
-  await assert.rejects(() => planStudentProductPdf(paired, { edition: 'largeComplete', render: async source => {
-    if (fixed(source)) throw Object.assign(new Error('timeout'), { code: 'PDF_RENDER_TIMEOUT' })
+  // Only "does not fit" may widen the import's page limit: a timeout in the second pass stays a timeout.
+  const secondPass = code => planStudentProductPdf(paired, { edition: 'largeComplete', render: async source => {
+    if (fixed(source)) throw Object.assign(new Error(code), { code })
     return { pageCount: 13, inspection }
-  } }), error => error.code === 'PAPER_FIXED_PAGE_IMPOSSIBLE' && error.cause.code === 'PDF_RENDER_TIMEOUT')
+  } })
+  await assert.rejects(() => secondPass('PDF_RENDER_TIMEOUT'), error => error.code === 'PDF_RENDER_TIMEOUT'
+    && error.timing.candidates.at(-1).error === 'PDF_RENDER_TIMEOUT' && error.timing.candidates.length > 1
+    && error.searchedCandidates === error.timing.candidates.length)
+  await assert.rejects(() => secondPass('PAPER_LAYOUT_OVERFLOW'), { code: 'PAPER_FIXED_PAGE_IMPOSSIBLE' })
   // The fix only reaches a subtitle, so a title over a figure earns no second search.
   sources.length = 0
   await assert.rejects(() => planStudentProductPdf(paired.replace('canonical-reading-subtitle', 'canonical-reading-title'),
@@ -668,13 +676,13 @@ try {
     else assert.equal((await replay()).pageCount, 1)
   }
   // BUB-635: with the pair's break fix, a subtitle still shares its figure's page wherever it falls.
+  // The page carries the print renderer's own styles, so losing its atomic pair rule fails here.
+  const printed = buildPrintHtml({ items: [], versionType: 'student', title: 'Pair', paperFontCss: rendererPaperFontCss() })
   const pairPages = new Set()
   for (let height = 150; height <= 250; height += 10) {
-    const source = applyStudentProductLayout(`<html><head><style>@page{size:A4;margin: 21mm 24mm 24mm 24mm;}
-      body,p,figure{margin:0}.canonical-reading-heading-figure{break-inside:avoid}.canonical-reading-subtitle{break-after:avoid}
-      </style><style data-pdf-heading-figure-fix="v1">${HEADING_FIGURE_FIX_CSS}</style></head><body>
-      <p style="height:${height}mm">Passage</p><div class="canonical-reading-heading-figure"><p class="canonical-reading-subtitle">Getting there</p>
-      <figure class="canonical-reading-figure" style="height:40mm"></figure></div><p>Tail</p></body></html>`, layout, 'largeNoListening')
+    const source = applyStudentProductLayout(printed.replace('</head>', `<style data-pdf-heading-figure-fix="v1">${HEADING_FIGURE_FIX_CSS}</style></head>`)
+      .replace('</body>', `<p style="height:${height}mm">Passage</p><div class="canonical-reading-heading-figure"><p class="canonical-reading-subtitle">Getting there</p>
+      <figure class="canonical-reading-figure" style="height:40mm"></figure></div><p>Tail</p></body>`), layout, 'largeNoListening')
     const [subtitle, figure] = (await renderPaginatedPaper(source, { inspect: page => page.evaluate(() => {
       const pages = [...document.querySelectorAll('.pagedjs_page')]
       return ['.canonical-reading-subtitle', '.canonical-reading-figure'].map(selector =>
