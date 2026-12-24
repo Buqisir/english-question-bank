@@ -2292,7 +2292,7 @@ export const softPublishMemoryBusy = MEMORY_BUSY
 
 // Loaded on use: checks copy this file next to only its static imports.
 const prepareSearchPhrases = async (...args) => (await import('../search-phrases/after-publish.mjs')).prepareSearchPhrasesAfterPublish(...args)
-const checkReadingCards = async (...args) => (await import('../reading-cards/check-online.mjs')).checkReadingCardsAfterPublish(...args)
+const checkReadingCards = async (...args) => (await import('../reading-cards/online-cards.mjs')).checkReadingCardsAfterPublish(...args)
 
 export async function softPublish(paperId, { request = api, requireDependency = requireSimilarDependency,
   fill = fillSimilarVectorsAfterPublish, phrases = prepareSearchPhrases, cards = checkReadingCards } = {}) {

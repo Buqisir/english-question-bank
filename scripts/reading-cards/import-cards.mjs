@@ -16,7 +16,7 @@ import { buildSelectionSourceFromConsumption } from '../../shared/paper-selectio
 import { findAnchor, locateReadingCards, READING_CARD_KINDS } from '../../shared/reading-cards/cards.mjs'
 import { ReadingCardsError } from '../../server/reading-cards/store.mjs'
 import { buildPaperCards, insideQuestionButton } from './build.mjs'
-import { whyMissing } from './check-online.mjs'
+import { whyMissing } from './online-cards.mjs'
 
 export const IMPORT_CARDS_SCHEMA = 'import-reading-cards-v1'
 export const IMPORT_CARDS_FILE = 'reading-cards-v1.json'
