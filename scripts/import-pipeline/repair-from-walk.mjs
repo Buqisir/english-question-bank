@@ -5,7 +5,7 @@
 // latest Candidate), uploads a new Candidate and soft-publishes it to staff. It never touches public
 // publication or answers outside the Owner-approved rules. The same input reruns to the same result.
 // The last stdout line is the result JSON the walk loop reads.
-import { spawnSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 import { deepStrictEqual } from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
@@ -1602,10 +1602,11 @@ export function declaredPageLimits(value = {}) {
 
 // BUB-686: a repair prints the paper again anyway, so an old saved plan which leaves a section
 // heading alone at the foot of a page is revised here. What cannot move within the page limit
-// keeps its layout and is named in the receipt.
-function moveStrandedHeadings(bundle, editions) {
+// keeps its layout and is named in the receipt. BUB-688: so is a plan made before the
+// heading+figure rule, which left most of a page empty; `beforeDir` gets those PDFs without it.
+function moveStrandedHeadings(bundle, stranded, headingFigures, beforeDir) {
   const run = spawnSync(process.execPath, [path.join(import.meta.dirname, 'freeze-products.mjs'), '--keep-headings',
-    '--paper-dir', bundle, '--editions', editions.join(',')], { stdio: ['ignore', 'pipe', 'inherit'], encoding: 'utf8' })
+    '--paper-dir', bundle, '--stranded', stranded.join(','), '--heading-figure', headingFigures.join(','), '--before-dir', beforeDir], { stdio: ['ignore', 'pipe', 'inherit'], encoding: 'utf8' })
   if (run.status !== 0) fail(`页底标题重排失败（退出 ${run.status}）`)
   const report = lastJson(run.stdout)
   if (report.revised.length) {
@@ -1620,6 +1621,30 @@ function moveStrandedHeadings(bundle, editions) {
 export const reflowedPages = (pages, pagesBeforeHeadings = {}) => Object.fromEntries(Object.entries(pages)
   .map(([name, count]) => [name, pagesBeforeHeadings[name.replace(/\.pdf$/u, '')] ?? count]))
 
+// The printed characters without page numbers and spacing, in no order: another font size wraps table
+// cells and paired options elsewhere, and pdftotext then reads the same text in another order. A lost,
+// repeated or changed character still shows.
+const printedText = text => text.replace(/英语试题\s*第\s*\d+\s*页\s*[（(]\s*共\s*\d+\s*页\s*[）)]/gu, '').replace(/\s+/gu, '').split('').sort().join('')
+export const samePrintedText = (a, b) => printedText(a) === printedText(b)
+const pdfText = file => execFileSync('pdftotext', ['-layout', file, '-'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
+
+/**
+ * Editions whose page count changed without leave. `headingFigure` rows are editions replanned
+ * with the heading+figure rule (BUB-688): `before` is their page count without the rule, and
+ * `sameText` whether both PDFs print the same characters. Such an edition may lose the empty page
+ * and nothing else.
+ */
+export function changedPages({ before, reflowed, after, headingFigure = [] }) {
+  const rows = new Map(headingFigure.map(row => [`${row.edition}.pdf`, row]))
+  return Object.keys(before).filter(name => Object.hasOwn(after, name)).flatMap((name) => {
+    const row = rows.get(name)
+    if (!row) return before[name] === reflowed[name] ? [] : [{ name, from: before[name], to: reflowed[name] }]
+    if (!row.sameText) return [{ name, from: before[name], to: after[name], reason: '正文不同' }]
+    if (reflowed[name] === before[name] || after[name] === before[name] || (row.pageCount.before === before[name] && after[name] < before[name])) return []
+    return [{ name, from: before[name], to: after[name] }]
+  })
+}
+
 function freezeAndCheck({ bundle, sealed, base, applied, pageLimits }) {
   const listPdfs = () => Object.fromEntries(readdirSync(path.join(bundle, 'products')).filter(name => name.endsWith('.pdf'))
     .map(name => [name, pdfPages(path.join(bundle, 'products', name))]))
@@ -1628,10 +1653,20 @@ function freezeAndCheck({ bundle, sealed, base, applied, pageLimits }) {
   const metadataOnly = applied.labels.length > 0 && !applied.lectureFiles.length && !applied.changes.length && !applied.joins.length
     && !applied.answerItems.length && !applied.givensAdded && !applied.listeningChanged && !applied.restored.length
   if (!metadataOnly) rmSync(path.join(bundle, 'products'), { recursive: true })
-  const { replanned, extraPages, strandedHeadings, pagesBeforeHeadings } = metadataOnly ? { replanned: [], extraPages: [], strandedHeadings: [] } : freezeWithReplan(bundle, pageLimits)
+  const { replanned, extraPages, strandedHeadings, headingFigures, pagesBeforeHeadings } = metadataOnly
+    ? { replanned: [], extraPages: [], strandedHeadings: [], headingFigures: [] } : freezeWithReplan(bundle, pageLimits)
   // Page counts are compared before headings move: that step may add a page within the limit.
   const reflowed = reflowedPages(listPdfs(), pagesBeforeHeadings)
-  const headings = strandedHeadings.length ? moveStrandedHeadings(bundle, strandedHeadings) : null
+  let headings = null
+  if (strandedHeadings.length || headingFigures.length) {
+    const beforeDir = mkdtempSync(path.join(tmpdir(), 'eqb-heading-figure-'))
+    try {
+      headings = moveStrandedHeadings(bundle, strandedHeadings, headingFigures, beforeDir)
+      headings.headingFigure = headings.headingFigure.map(row => ({ ...row, sameText: samePrintedText(
+        ...[beforeDir, path.join(bundle, 'products')].map(dir => pdfText(path.join(dir, `${row.edition}.pdf`)))) }))
+    } finally { rmSync(beforeDir, { recursive: true, force: true }) }
+    if (!Object.values(headings).some(rows => rows.length)) headings = null
+  }
   const after = listPdfs()
   // The receipt says so when the freeze dropped an old listening-only lecture PDF.
   const analysisRetired = analysisPdfRetired(before, after, buildLocalReviewProjection(bundle))
@@ -1639,9 +1674,12 @@ function freezeAndCheck({ bundle, sealed, base, applied, pageLimits }) {
   if (JSON.stringify(Object.keys(after).sort()) !== JSON.stringify(expected.sort())) fail('重冻后的 PDF 款式与原版不同')
   // A run that only moves clips prints the same words; the lecture PDF then changes pages only because its layout is newer (BUB-682).
   const clipsOnly = applied.listeningChanged && !applied.restoredListening && !applied.changes.length && !applied.answerItems.length && applied.lectureFiles.every(name => name === 'analysis-listening.json')
-  const moved = expected.filter(name => before[name] !== reflowed[name] && !(clipsOnly && name === 'analysis.pdf'))
+  const moved = changedPages({ before, reflowed, after, headingFigure: headings?.headingFigure })
+    .filter(({ name }) => !(clipsOnly && name === 'analysis.pdf'))
+  const lostText = moved.filter(({ reason }) => reason)
+  if (lostText.length) fail(`小标题配图重排前后正文不同：${lostText.map(({ name }) => name).join('，')}`)
   // A joined paragraph, a restored line, a table that was a picture or an added given line may reflow; a run that also edits text must keep every page.
-  if (moved.length && ((!applied.joins.length && !applied.givensAdded && !applied.restored.length) || applied.changes.length)) fail(`重冻后页数变了：${moved.map(name => `${name} ${before[name]}→${reflowed[name]}`).join('，')}`)
+  if (moved.length && ((!applied.joins.length && !applied.givensAdded && !applied.restored.length) || applied.changes.length)) fail(`重冻后页数变了：${moved.map(({ name, from, to }) => `${name} ${from}→${to}`).join('，')}`)
   const { manifest } = prepareReviewPush(bundle, { expectedBaseRevisionId: base.id })
   if (manifest.visibleStructureDigest !== base.manifest.visibleStructureDigest) fail('题目结构发生变化')
   if (!applied.changes.length && !applied.joins.length && !applied.givensAdded && !applied.restored.length) {

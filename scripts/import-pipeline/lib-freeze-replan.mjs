@@ -45,8 +45,8 @@ export function freezeWithReplan(bundle, pageLimits = {}, freeze = freezeProduct
   for (;;) {
     const run = freeze(['--paper-dir', bundle, '--parallel'])
     if (run.status === 0) {
-      const { strandedHeadingEditions = [], pagesBeforeHeadings = {} } = lastJson(run.stdout)
-      return { replanned, extraPages, strandedHeadings: strandedHeadingEditions, pagesBeforeHeadings }
+      const { strandedHeadingEditions = [], headingFigureEditions = [], pagesBeforeHeadings = {} } = lastJson(run.stdout)
+      return { replanned, extraPages, strandedHeadings: strandedHeadingEditions, headingFigures: headingFigureEditions, pagesBeforeHeadings }
     }
     const edition = unplannableEdition(run.stderr ?? '')
     const planFile = path.join(bundle, PAPER_PAGINATION_PLAN_FILE_NAME)

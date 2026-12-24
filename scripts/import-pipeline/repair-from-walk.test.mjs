@@ -618,3 +618,25 @@ test('rewritten references step aside while a paper without a listening review f
     equal(readFileSync(file, 'utf8'), 'new')
   } finally { rmSync(root, { recursive: true, force: true }) }
 })
+
+test('BUB-688: a heading+figure edition may lose its empty page, and nothing else', async () => {
+  const { changedPages, samePrintedText } = await import('./repair-from-walk.mjs')
+  const before = { 'largeNoListening.pdf': 10, 'economy8.pdf': 8 }
+  const figure = (sameText = true, pages = 10) => [{ edition: 'largeNoListening', pageCount: { before: pages, after: 9 }, sameText }]
+  const changed = (reflowed, after, headingFigure) => changedPages({ before, reflowed: { ...before, ...reflowed }, after: { ...before, ...after }, headingFigure })
+  const nine = { 'largeNoListening.pdf': 9 }
+  deepStrictEqual(changed({}, nine, figure()), [])
+  deepStrictEqual(changed({}, nine, figure(false)), [{ name: 'largeNoListening.pdf', from: 10, to: 9, reason: '正文不同' }], 'fewer pages with other text is refused')
+  deepStrictEqual(changed({}, {}, figure(false)).length, 1, 'other text is refused even on the same page count')
+  deepStrictEqual(changed(nine, nine), [{ name: 'largeNoListening.pdf', from: 10, to: 9 }], 'an edition without the pair may not lose a page')
+  deepStrictEqual(changed(nine, nine, figure(true, 9)).length, 1, 'the page was lost without the rule: something else changed')
+  deepStrictEqual(changed({ 'largeNoListening.pdf': 11 }, { 'largeNoListening.pdf': 11 }, figure()).length, 1, 'a page more is refused')
+  deepStrictEqual(changed({}, { 'largeNoListening.pdf': 11 }, figure()), [], 'moving a stranded heading may add a page (BUB-686)')
+  deepStrictEqual(changed({ 'economy8.pdf': 7 }, { ...nine, 'economy8.pdf': 7 }, figure()), [{ name: 'economy8.pdf', from: 8, to: 7 }])
+  const { freezeWithReplan } = await import('./lib-freeze-replan.mjs')
+  const frozen = freezeWithReplan('/nowhere', {}, () => ({ status: 0, stdout: '{"headingFigureEditions":["largeNoListening"]}\n', stderr: '' }))
+  deepStrictEqual([frozen.headingFigures, frozen.extraPages], [['largeNoListening'], []], 'the freeze names the editions to compare')
+  deepStrictEqual(samePrintedText('A big  cat\n英语试题第 1 页（共 10 页）\n\fsat.', 'A big cat sat.\n英语试题第1 页 (共9 页)'), true)
+  deepStrictEqual(samePrintedText('A big cat sat.', 'A cat sat.'), false)
+  deepStrictEqual(samePrintedText('A. one two  B. three\n   four', 'A. one  B. three four\n   two'), true, 'cells that wrap elsewhere read in another order')
+})

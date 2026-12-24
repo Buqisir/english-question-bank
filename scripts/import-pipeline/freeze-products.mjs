@@ -46,24 +46,49 @@ async function renderProduct(projection, edition, output) {
   if (result.strandedHeadingGroupIds?.length) strandedEditions.add(edition)
   // An edition without a saved plan moves its headings while planning: a repair compares pages before that.
   if (result.pageCountBeforeHeadings) pagesBeforeHeadings[edition] = result.pageCountBeforeHeadings
+  // A heading+figure edition whose saved plan predates the rule, or which was just planned with it (BUB-688).
+  if (result.headingFigureUnmarked || (result.mode === 'bounded_auto' && result.layout?.headingFigure)) headingFigureEditions.add(edition)
   return { sha256: sha256(result.pdfBytes), byteLength: result.pdfBytes.length, pageCount: result.pageCount }
 }
+const headingFigureEditions = new Set()
 const strandedEditions = new Set()
 const pagesBeforeHeadings = {}
 
 // BUB-686: revise the saved plan of the named editions so that no section heading stays
-// alone at the foot of a page. Writes pagination-plan.json only; the caller freezes again.
-async function reviseHeadingPlans([dirFlag, dir, editionsFlag, editions]) {
-  if (dirFlag !== '--paper-dir' || editionsFlag !== '--editions' || !editions) throw new Error(usage)
+// alone at the foot of a page, and no heading+figure pair pushes its passage to the next
+// page (BUB-688). Writes pagination-plan.json, and into --before-dir the PDF each
+// heading+figure edition would be without that rule; the caller freezes again and compares.
+async function reviseHeadingPlans([dirFlag, dir, strandedFlag, strandedList, figureFlag, figureList, beforeFlag, beforeDir]) {
+  if (dirFlag !== '--paper-dir' || strandedFlag !== '--stranded' || figureFlag !== '--heading-figure'
+    || beforeFlag !== '--before-dir' || !beforeDir) throw new Error(usage)
+  const [stranded, figures] = [strandedList, figureList].map(list => (list ?? '').split(',').filter(Boolean))
   const rootDir = path.resolve(dir)
   const projection = buildLocalReviewProjection(rootDir, { requireAnalyses: true })
   const plan = structuredClone(projection.paginationPlan)
   const slots = new Map(projection.paginationSlotBindings.map(({ groupId, slotId }) => [groupId, slotId]))
-  const report = { revised: [], left: [] }
-  for (const edition of editions.split(',')) {
-    if (!plan?.editions?.[edition]) { report.left.push(edition); continue }
+  const report = { revised: [], left: [], headingFigure: [], headingFigureLeft: [] }
+  const keepBefore = (edition, before, after) => {
+    writeFileSync(path.join(beforeDir, `${edition}.pdf`), before.pdfBytes)
+    report.headingFigure.push({ edition, pageCount: { before: before.pageCountBeforeHeadings ?? before.pageCount, ...(after ? { after: after.pageCount } : {}) } })
+  }
+  for (const edition of new Set([...stranded, ...figures])) {
+    if (!plan?.editions?.[edition]) {
+      if (stranded.includes(edition)) report.left.push(edition)
+      // Already planned with the rule: only the page count without it is missing.
+      if (figures.includes(edition)) {
+        try { keepBefore(edition, await renderReviewFixedEdition(projection, edition, buildPrintHtml, undefined, { headingFigure: false })) } catch (error) {
+          // Nothing to compare with: the repair then expects the same page count.
+          if (error.name !== 'TimeoutError' && !['PAPER_FIXED_PAGE_IMPOSSIBLE', 'RENDER_TIMEOUT'].includes(error.code)) throw error
+          report.headingFigureLeft.push({ edition, reason: `没有对照页数：${error.message}` })
+        }
+      }
+      continue
+    }
     const result = await renderReviewFixedEdition(projection, edition, buildPrintHtml, undefined, { keepHeadings: true })
-    if (result.strandedHeadingGroupIds?.length) { report.left.push(edition); continue }
+    if (result.headingFigureLeft) report.headingFigureLeft.push({ edition, reason: result.headingFigureLeft })
+    if (result.strandedHeadingGroupIds?.length) report.left.push(edition)
+    if (result.headingFigureReplay) keepBefore(edition, result.headingFigureReplay, result)
+    else if (result.strandedHeadingGroupIds?.length || !stranded.includes(edition)) continue
     const before = plan.editions[edition].layout.answerBoxHeightsMm
     plan.editions[edition] = { ...plan.editions[edition], layout: result.layout,
       breakSlotIds: result.plannedBreakGroupIds.map(groupId => slots.get(groupId)) }
@@ -113,6 +138,7 @@ async function renderOne([edition, dirFlag, dir, outputFlag, output, digestFlag,
   if (renderBinding(rootDir, projection) !== inputDigest) throw new Error('生成期间输入改变')
   const rendered = await renderProduct(projection, edition, output)
   console.log(JSON.stringify({ ...rendered, ...(strandedEditions.has(edition) ? { strandedHeadings: true } : {}),
+    ...(headingFigureEditions.has(edition) ? { headingFigure: true } : {}),
     ...(pagesBeforeHeadings[edition] ? { pageCountBeforeHeadings: pagesBeforeHeadings[edition] } : {}) }))
 }
 
@@ -128,8 +154,9 @@ function renderInChild(rootDir, edition, output, inputDigest) {
     child.on('close', (code) => {
       if (code !== 0) reject(new Error(`${edition}: ${stderr.trim() || `exit ${code}`}`))
       else {
-        const { strandedHeadings, pageCountBeforeHeadings, ...rendered } = JSON.parse(stdout.trim().split('\n').pop())
+        const { strandedHeadings, headingFigure, pageCountBeforeHeadings, ...rendered } = JSON.parse(stdout.trim().split('\n').pop())
         if (strandedHeadings) strandedEditions.add(edition)
+        if (headingFigure) headingFigureEditions.add(edition)
         if (pageCountBeforeHeadings) pagesBeforeHeadings[edition] = pageCountBeforeHeadings
         resolve(rendered)
       }
@@ -220,6 +247,7 @@ async function freeze(args) {
   if (!existsSync(previousDir)) rmdirSync(staging)
   console.log(JSON.stringify({ status: 'local_products_frozen', paperId: projection.paperId, files,
     ...(strandedEditions.size ? { strandedHeadingEditions: selectedFiles.map(file => path.basename(file.path, '.pdf')).filter(edition => strandedEditions.has(edition)) } : {}),
+    ...(headingFigureEditions.size ? { headingFigureEditions: [...headingFigureEditions] } : {}),
     ...(Object.keys(pagesBeforeHeadings).length ? { pagesBeforeHeadings } : {}),
     review: 'not_submitted', publication: null }))
 }

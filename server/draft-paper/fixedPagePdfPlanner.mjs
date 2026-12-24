@@ -231,6 +231,24 @@ export function inspectGroups(page) {
       const continues = [...bodyLines].some(([page, lines]) => page > headingPage && lines > 0)
       if (continues && (bodyLines.get(headingPage) ?? 0) < 2) groups.get(id).strandedHeadingPage = headingPage
     }
+    // One or two cloze questions apart from the rest: alone on the last page, so the
+    // student turns the page for them, or alone at the foot of the first. Recorded
+    // only when it happens.
+    const optionRows = new Map()
+    for (const row of document.querySelectorAll('.pagedjs_page section[data-canonical-group-type="cloze"] .question[data-canonical-question-id]')) {
+      const id = row.closest('section').getAttribute('data-canonical-group-id')
+      const page = pageElements.indexOf(row.closest('.pagedjs_page')) + 1
+      const pages = optionRows.get(id) ?? optionRows.set(id, new Map()).get(id)
+      if (!pages.has(page)) pages.set(page, new Set())
+      pages.get(page).add(row.getAttribute('data-canonical-question-id'))
+    }
+    for (const [id, pages] of optionRows) {
+      if (pages.size < 2 || !groups.has(id)) continue
+      const first = pages.get(Math.min(...pages.keys())).size
+      const last = pages.get(Math.max(...pages.keys())).size
+      if (last <= 2) groups.get(id).strandedOptionRows = last
+      if (first <= 2) groups.get(id).looseOptionRows = first
+    }
     return [...groups.values()]
   })
 }
