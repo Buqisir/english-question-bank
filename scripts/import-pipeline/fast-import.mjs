@@ -77,7 +77,7 @@ import { LISTENING_REC_LABELS_V2_FILE, buildRecLabelsV2 } from '../../shared/lis
 import { alignReviewedListeningSentences, listeningSentenceTargets } from './listening-sentence-align.mjs'
 import { assertListeningSentenceTranslations, mergeReviewedListeningAnalysis } from './lib-listening-analysis.mjs'
 import { isLocalReviewOrigin, withReviewPaperLock } from './review-target.mjs'
-import { WORKER_TIERS, createNextFeed, proofreadTier, enqueue, logFromMessage, setNext, writeNextFile } from './lib-next-queue.mjs'
+import { WORKER_TIERS, createNextFeed, proofreadTier, enqueue, logFromMessage, resolveWorkerRoles, setNext, writeNextFile } from './lib-next-queue.mjs'
 import { PAPER_QA_DECISIONS, PAPER_QA_REPORT, readPaperQaDecisions, runPaperQa, summarizePaperQa, writePaperQaReport, withDataQa, withListeningQa, writingGivensStop } from './lib-paper-qa.mjs'
 import { blindSolveStop, blindSolveSummary, blindSolveWorker, runBlindSolve } from './lib-blind-solve-import.mjs'
 import { listeningEdgeSubject, readListeningEdgeResult, runListeningEdgeCheck } from './lib-listening-edge-gate.mjs'
@@ -456,9 +456,11 @@ async function prep(ctx, args) {
   // Validate before init writes anything; absence of audio is never a declaration.
   declareFastListening({}, declaration, audio)
   const workers = Number(option(own, '--proofreaders') || 7)
-  // Recorded once, so a compacted or replaced session keeps dispatching this paper the same way (BUB-678).
-  if (!ctx.state.data.workerRoles) {
-    ctx.state.data.workerRoles = own.includes('--general-workers') || ctx.state.steps.init?.finishedAt ? 'general' : 'light'
+  // Recorded so a compacted or replaced session keeps dispatching this paper the same way (BUB-678).
+  const roles = resolveWorkerRoles({ recorded: ctx.state.data.workerRoles, generalAsked: own.includes('--general-workers'),
+    initialized: Boolean(ctx.state.steps.init?.finishedAt), dispatched: Boolean(ctx.state.steps['round1-plan']?.finishedAt) })
+  if (roles !== ctx.state.data.workerRoles) {
+    ctx.state.data.workerRoles = roles
     save(ctx)
   }
   await step(ctx, 'init', async () => {
