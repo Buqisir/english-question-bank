@@ -59,7 +59,10 @@ function bothCopies(before, after, edits) {
   if (same(after)) return true
   if (same(before)) return false
   // They already differ somewhere: then every change has to be made on both sides.
-  const side = whole => edits.filter(({ field }) => (field === 'translationZh') === whole).map(edit => JSON.stringify([edit.before, edit.after])).sort()
+  // A sentence stored without its Chinese has no second copy to keep.
+  const alone = sentences.reduce((left, { zh }) => zh ? left.replace(flat(zh), '\n') : left, flat(before.translationZh))
+  const side = whole => edits.filter(({ field, before: old }) => (field === 'translationZh') === whole
+    && !(whole && sentences.some(({ zh }) => !zh) && flat(old) && alone.includes(flat(old)))).map(edit => JSON.stringify([edit.before, edit.after])).sort()
   return isDeepStrictEqual(side(true), side(false))
 }
 

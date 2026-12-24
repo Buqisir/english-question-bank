@@ -77,6 +77,9 @@ test('a change on one side only is refused, whatever the two copies said before'
   assert.throws(() => tried(both[0]), /只改了一边/u)
   assert.throws(() => tried(both[1]), /只改了一边/u)
   tried(...both)
+  // The second sentence has no Chinese of its own, so there is only the whole translation to change.
+  tried(edit(T, 'translationZh', '去散步。', '去散散步。'))
+  assert.throws(() => tried(edit(T, 'translationZh', '我很紧张。\n女：去散步。', '我很累。\n女：去散步。')), /只改了一边/u)
 })
 
 test('two copies that differ can be brought together from either side', () => {
