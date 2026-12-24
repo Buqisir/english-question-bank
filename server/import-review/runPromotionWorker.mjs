@@ -21,7 +21,7 @@ import { reviewProcessIdentity, matchingReviewProcess, recordedProcessGroupMembe
   killReviewProcessTree, reviewProcessesForOperation } from './reviewProcessTree.mjs'
 
 import { waitForPromotionMemoryHeadroom } from './promotionMemoryGate.mjs'
-import { logEvent, runNamed } from '../observability.mjs'
+import { logEvent, processMemoryMb, runNamed } from '../observability.mjs'
 
 // BUB-477: publish route phases for the request log (no-ops outside a timed request).
 async function timedPhase(name, action) {
@@ -490,7 +490,8 @@ export function createPromotionWorkerService({ getStore, afterPublish, waitForMe
     const logPublication = (status, { operationId, metrics } = {}, reasonCode) => logEvent('promotion-finished', {
       paperId, revisionId: expected.revisionId, operationId, status, ...(reasonCode ? { reasonCode } : {}),
       peakTreeRssMb: metrics?.peakTreeRssBytes ? Math.round(metrics.peakTreeRssBytes / 1024 ** 2) : null,
-      memoryWaitMs: Math.round(memory?.waitedMs ?? 0), publishMs: Math.round(performance.now() - publishStarted) })
+      memoryWaitMs: Math.round(memory?.waitedMs ?? 0), publishMs: Math.round(performance.now() - publishStarted),
+      apiMemory: processMemoryMb(), reviewCaches: store.cacheStats?.() })
     try {
       const published = await reservedPublication()
       logPublication(published.status, published)

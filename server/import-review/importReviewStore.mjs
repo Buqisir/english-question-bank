@@ -43,6 +43,7 @@ import { runReviewDetailWorker } from './runReviewDetailWorker.mjs'
 import { cacheableRevisionTask, revisionTaskKey, runRevisionTask } from './reviewRevisionTasks.mjs'
 import { runReviewListWorker } from './runReviewListWorker.mjs'
 import { markLightReceipt, revisionListRows } from './revisionListRows.mjs'
+import { processMemoryMb } from '../observability.mjs'
 import {
   buildImportReviewProjection,
   buildNck1SealedReviewProjection,
@@ -897,10 +898,14 @@ export const PROJECTION_CACHE_LIMIT = 4
 export const DETAIL_VIEW_CACHE_LIMIT = 32
 export const PARTS_CACHE_LIMIT = 8
 
+// `packetBytes` is the size of the worker packet a value was deserialized from. A Buffer inside the
+// value is a view of that whole packet, so the packet can stay in memory for as long as the value.
 function boundedCache(limit) {
   const entries = new Map()
+  const packets = new Map()
   return {
     get size() { return entries.size },
+    get packetMb() { return Math.round([...entries.keys()].reduce((sum, key) => sum + packets.get(key), 0) / 1024 ** 2) },
     has: key => entries.has(key),
     get(key) {
       if (!entries.has(key)) return undefined
@@ -909,13 +914,14 @@ function boundedCache(limit) {
       entries.set(key, value)
       return value
     },
-    set(key, value) {
+    set(key, value, packetBytes = 0) {
       entries.delete(key)
       entries.set(key, value)
-      while (entries.size > limit) entries.delete(entries.keys().next().value)
+      packets.set(key, packetBytes)
+      while (entries.size > limit) this.delete(entries.keys().next().value)
       return this
     },
-    delete: key => entries.delete(key),
+    delete: key => { packets.delete(key); return entries.delete(key) },
   }
 }
 
@@ -975,6 +981,8 @@ export function createImportReviewStore({
   // Route parts (print/pagination/source references) are larger; keep fewer,
   // and apart from detail views so they never evict those.
   const partsCache = boundedCache(PARTS_CACHE_LIMIT)
+  const cacheStats = () => ({ projections: projectionCache.size, detailViews: detailViewCache.size, parts: partsCache.size,
+    detailPacketMb: detailViewCache.packetMb, partsPacketMb: partsCache.packetMb })
   const detailViewsInFlight = new Map()
   const paperListMetadataCache = new Map()
   const targetBuild = targetBuildIdentity || reviewBuildIdentityProvider()
@@ -1512,6 +1520,12 @@ export function createImportReviewStore({
   async function finalizeUploadedRevision(revisionId, { metrics = {} } = {}) {
     const timer = finalizationTimer(revisionId, metrics)
     const finishActivity = beginReviewActivity('finalize')
+    // BUB-662: the finalize process's own peak, and what this server still holds afterwards.
+    const finalizeUsage = {}
+    const recordMemory = () => {
+      metrics.memoryMb = { workerPeak: finalizeUsage.peakTreeRssBytes ? Math.round(finalizeUsage.peakTreeRssBytes / 1024 ** 2) : null,
+        ...processMemoryMb(), caches: cacheStats() }
+    }
     let release
     try {
       release = await acquireRevisionUpload(revisionDirectory(revisionId))
@@ -1534,15 +1548,18 @@ export function createImportReviewStore({
         }, {
           onPhase: name => timer.phase(name),
           deduplicateSealedFiles,
+          usage: finalizeUsage,
         })
         // The executing-server identity uses its trusted worker too; computing
         // the module graph here synchronously would block concurrent requests.
         if (prepared.contentSubject) prepared.targetBuildId = (await targetBuild.fresh()).targetBuildId
       }
       const revision = finalizeRevisionMeasured(revisionId, timer, prepared, status)
+      recordMemory()
       timer.finish()
       return revision
     } catch (error) {
+      recordMemory()
       timer.finish(error)
       throw error
     } finally { release(); finishActivity() }
@@ -1584,18 +1601,20 @@ export function createImportReviewStore({
       assertStoredRevisionFiles(status.revision)
       timer.phase('projection')
     }
-    const projection = prepared?.projection || (projectRevision === buildImportReviewProjection
+    // BUB-662: the finalize process sends back the detail view, not the full projection.
+    const projection = prepared?.detailView || (projectRevision === buildImportReviewProjection
       ? finalizeProjection(directory, status.revision, { evidenceBase: finalizedEvidenceBase(status.revision) })
       : projectRevision(directory, {
         reviewKind: status.revision.reviewKind,
         requireAnalyses: status.revision.reviewKind === 'candidate',
         expectedCandidateDigest: status.revision.candidateDigest,
       }))
+    const sourceDocuments = prepared ? prepared.sourceDocuments : projection.manifest?.documents
     timer.phase('identityAndReport')
     assertProjectionIdentity(projection, status.revision)
     if (status.revision.reviewKind === 'candidate'
-      && projection.importProfile === 'public-paper-v1' && projection.manifest?.documents) {
-      const originalSourceDigest = nck1OcrSourceSetDigest(projection.manifest.documents)
+      && projection.importProfile === 'public-paper-v1' && sourceDocuments) {
+      const originalSourceDigest = nck1OcrSourceSetDigest(sourceDocuments)
       const requiresReport = withDb(false, (db) => revisionListRows(db, status.revision.paperId).some((row) => {
         if (reviewKind(parseJson(row.manifest_json, {})) !== 'ocr') return false
         const receipt = parseJson(row.approval_receipt_json)
@@ -1619,7 +1638,7 @@ export function createImportReviewStore({
         throw storeError('IMPORT_REVIEW_OCR_CORRECTION_RECEIPT_INVALID', 'Report does not match the exact server-held OCR receipt and original sources')
       }
       validateAgentOcrCorrectionReceipt(report, receipt,
-        JSON.parse(new TextDecoder().decode(projection.sourceInput.materializationBytes)))
+        JSON.parse(new TextDecoder().decode(prepared ? prepared.materializationBytes : projection.sourceInput.materializationBytes)))
     }
     timer.phase('inventory')
     if (projectRevision === buildImportReviewProjection) {
@@ -1715,7 +1734,9 @@ export function createImportReviewStore({
           }
         }
         if (current.reviewKind === 'candidate') {
-          saveProductPreview(db, current, rendererId, projection, sealedPublicationManifestDigest)
+          if (prepared?.previewError) throw restoreFinalizeError(prepared.previewError)
+          saveProductPreview(db, current, rendererId, prepared?.preview || productPreviewRow(current, projection),
+            sealedPublicationManifestDigest)
           appendReviewCompatibility(db, finalizedIdentity, baseline, comparison)
         }
         db.exec('COMMIT')
@@ -1724,7 +1745,9 @@ export function createImportReviewStore({
         throw error
       }
     })
-    projectionCache.set(revisionId, projection)
+    // Opening the paper, or adding an issue, right after finalize reads this instead of rebuilding it.
+    if (prepared) detailViewCache.set(taskCacheKey(status.revision, DETAIL_TASK), projection, prepared.detailPacketBytes)
+    else projectionCache.set(revisionId, projection)
     return getRevision(revisionId)
   }
 
@@ -2102,9 +2125,9 @@ export function createImportReviewStore({
     let pending = cacheable ? detailViewsInFlight.get(key) : null
     if (!pending) {
       pending = runReviewDetailWorker(directory, revision, task)
-        .then(({ result, error }) => {
+        .then(({ result, error, packetBytes }) => {
           assertProjectionIdentity(result, revision)
-          if (cacheable && !error) resultCache.set(key, result)
+          if (cacheable && !error) resultCache.set(key, result, packetBytes)
           return { result, error }
         })
       if (cacheable) {
@@ -2131,15 +2154,18 @@ export function createImportReviewStore({
     return paperDetail(paperId, { projectionView: { revisionId: latest.id, projection } })
   }
 
-  function saveProductPreview(db, revision, rendererId, projection, sealedPublicationManifestDigest = null) {
-    const payload = buildProductPreviewPayload(revision, projection)
+  function productPreviewRow(revision, projection) {
+    const json = JSON.stringify(buildProductPreviewPayload(revision, projection))
+    return { json, payloadDigest: digestJson(JSON.parse(json)) }
+  }
+
+  function saveProductPreview(db, revision, rendererId, { json, payloadDigest }, sealedPublicationManifestDigest = null) {
     // Small derived Screen data only: no original documents, MP3/PDF bytes,
     // source rasters or new approval authority. Keep it in the same DB snapshot.
-    const json = JSON.stringify(payload)
     db.prepare(`INSERT INTO import_review_product_previews
       (revision_id, bundle_digest, renderer_build_id, payload_digest, payload_json, sealed_publication_manifest_digest)
       VALUES (?, ?, ?, ?, ?, ?)`).run(revision.id, revision.bundleDigest, rendererId,
-      digestJson(JSON.parse(json)), json, sealedPublicationManifestDigest)
+      payloadDigest, json, sealedPublicationManifestDigest)
   }
 
   function sealedPublicationCommitmentForRevision(revisionId) {
@@ -2547,7 +2573,8 @@ export function createImportReviewStore({
         'Media confirmation must bind the latest reviewable revision',
       )
     }
-    const { projection } = projectionForRevision(revisionId)
+    // Digests only, which the cached detail view has too.
+    const projection = projectionOrCachedView(revisionId)
     const derivation = projection.mediaDerivations?.find((candidate) =>
       candidate.mediaId === mediaId)
     if (
@@ -4287,7 +4314,7 @@ export function createImportReviewStore({
     detailViewForRevision,
     revisionTask,
     revisionTaskSource,
-    cacheStats: () => ({ projections: projectionCache.size, detailViews: detailViewCache.size, parts: partsCache.size }),
+    cacheStats,
     prepareProductPreview,
     productPreviewForRevision,
     productPreviewForRevisionAsync,
