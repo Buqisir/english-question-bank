@@ -2,7 +2,7 @@
 
 一张卷面图拆成一批有编号的构件（方框、文字、线、描线、图片），讲解按编号引用，能高亮、能引线、文字能标到词。
 代码：格式 `shared/paper-canonical/figureBlock.mjs`，画法 `shared/papersurface/figureBlockTree.mjs` + `figureBlock.css`，
-卷面组件 `app/src/shared-ui/papersurface/FigureBlock.tsx`。五张样例在 `scripts/fixtures/figure-block/`，
+卷面组件 `app/src/shared-ui/papersurface/FigureBlock.tsx`。六张样例在 `scripts/fixtures/figure-block/`，
 防回归检查 `scripts/verify-figure-block.mjs`。
 
 ## 放在哪
@@ -19,7 +19,7 @@
 
 | 构件 `kind` | 自己的键 | 用途 |
 | --- | --- | --- |
-| `box` | `rect`、`paragraphs` 或 `label`、`shape`（rect / rounded）、`border`（none / single / double / hatch / stripes / cross）、`fill`、字的几个键 | 有框的格子 |
+| `box` | `rect`、`paragraphs` 或 `label`、`shape`（rect / rounded / ellipse）、`border`（none / single / double / hatch / stripes / cross）、`fill`、字的几个键 | 有框的格子 |
 | `text` | `rect`、`paragraphs`、字的几个键 | 没有框的字 |
 | `line` | `points`、`from`、`to`、`arrow`（start / end / both）、`outline`、`fill`、`label` | 连线、箭头 |
 | `path` | `rect`、`viewBox`、`layers: [{d, fill}]`、`label`、`areas` | 描成矢量的线条画；`d` 只收绝对坐标的 M、L、C、Z |
@@ -42,7 +42,11 @@
 - `stack: "whole"` 表示整张不拆：手机上也按原位置缩小，先后照 `parts`，先写的画在下面。只给位置本身带意思的图用
   （坐标图、饼图、地图）；框线图、流程图、海报要写上下顺序。柱子、扇区画成 `path`，每一根、每一块都要在 `areas` 里有编号。
 - 其余的 `stack` 是手机上的上下顺序，除线以外的每个构件恰好出现一次。每项是构件 `id`，或
-  `{ row: [id, …], framed? }`（并排一行，`framed` 是表格的一行），或 `{ fan: id, part: id }`（从上一排的 `fan` 那格展开）。
+  `{ row: [id, …], framed? }`（并排一行，`framed` 是表格的一行），或 `{ fan: id, part: id }`（从上一排的 `fan` 那格展开），
+  或 `{ card: [上面三种, …], shape? }`：一组构件共用一个外框，里面照样上下排；`shape: "rounded"` 是圆角框。不能套两层。
+- 原图里一个框圈着几个构件（卡片、海报、分区），框照旧画成 `line`，`stack` 里把这几个写成一个 `card`，不然手机上框就没了。
+  箭头不跨 `card` 的外框：两头要在同一组里，或都在组外。没有箭头的线跨过外框时，校验不拦，手机上不画。
+- 椭圆标题写成 `box` 加 `shape: "ellipse"`，不要画成一圈 `line`，手机上才留得住；椭圆只能用单线框或不画框，只放短标题（手机上最多三行，再多就压线）。
 
 ## 讲解怎么引用
 

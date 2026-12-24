@@ -139,7 +139,7 @@ export type CanonicalFigureBlockPart =
     readonly outline?: ReadonlyArray<readonly [number, number]>; readonly fill?: string }
   | FigureBlockWords & { readonly id: string; readonly kind: 'text'; readonly paragraphs: ReadonlyArray<CanonicalFigureBlockParagraph> }
   | FigureBlockWords & { readonly id: string; readonly kind: 'box'; readonly paragraphs?: ReadonlyArray<CanonicalFigureBlockParagraph>
-    readonly label?: string; readonly shape?: 'rect' | 'rounded'; readonly fill?: string; readonly border?: 'none' | 'single' | 'double' | 'hatch' | 'stripes' | 'cross' }
+    readonly label?: string; readonly shape?: 'rect' | 'rounded' | 'ellipse'; readonly fill?: string; readonly border?: 'none' | 'single' | 'double' | 'hatch' | 'stripes' | 'cross' }
   | { readonly id: string; readonly kind: 'path'; readonly rect: CanonicalFigureBlockRect
     readonly viewBox: { readonly width: number; readonly height: number }
     readonly layers: ReadonlyArray<{ readonly d: string; readonly fill: string }>
@@ -147,13 +147,15 @@ export type CanonicalFigureBlockPart =
   | { readonly id: string; readonly kind: 'image'; readonly rect: CanonicalFigureBlockRect; readonly crop: CanonicalFigureBlockRect
     readonly label: string; readonly areas?: ReadonlyArray<CanonicalFigureBlockArea> }
 
+type CanonicalFigureBlockStackEntry = string | { readonly row: ReadonlyArray<string>; readonly framed?: true } | { readonly fan: string; readonly part: string }
+
 /** 图形块（docs/architecture/figure-block.md）：一张卷面图拆成的一批有编号的构件。 */
 export type CanonicalFigureBlock = {
   readonly schemaVersion: 'figure-block-v1'
   readonly canvas: { readonly width: number; readonly height: number }
   readonly fontSize: number
   readonly parts: ReadonlyArray<CanonicalFigureBlockPart>
-  readonly stack: 'whole' | ReadonlyArray<string | { readonly row: ReadonlyArray<string>; readonly framed?: true } | { readonly fan: string; readonly part: string }>
+  readonly stack: 'whole' | ReadonlyArray<CanonicalFigureBlockStackEntry | { readonly card: ReadonlyArray<CanonicalFigureBlockStackEntry>; readonly shape?: 'rounded' }>
 }
 
 export type CanonicalFigureDisplayVariant = {

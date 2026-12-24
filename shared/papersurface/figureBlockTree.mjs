@@ -99,11 +99,12 @@ const crossWeave = () => node('span', { class: 'figure-block-weave', 'aria-hidde
   node('svg', { viewBox: '0 0 80 80' }, [node('path', { d: WEAVE })], { strokeWidth: '0.12' }),
 ])
 
-// 只有一行字的框，上下排时裹着字；大框占满一行，左右两边对齐。
-const hugs = part => part.kind === 'text' || (part.paragraphs?.length === 1
+// 只有一行字的框和椭圆，上下排时裹着字；大框占满一行，左右两边对齐。
+const hugs = part => part.kind === 'text' || part.shape === 'ellipse' || (part.paragraphs?.length === 1
   && part.paragraphs[0].runs.map(run => run.text).join('').length <= 32)
 
-const members = entry => typeof entry === 'string' ? [entry] : entry.row ?? [entry.part]
+// 共用外框的一组（card）不和上下的构件连线，组里自己连。
+const members = entry => typeof entry === 'string' ? [entry] : entry.card ? [] : entry.row ?? [entry.part]
 
 /** 手机上下排时，stack 的每一项和它上面那一项怎么连（没有相连的线就是 null）。
  * link：紧挨着，中间一小段线；rail：几个框都和同一个构件用箭头相连，左边共用一条竖线，at 是第几个、last 是不是最后一个。
@@ -152,7 +153,6 @@ export function figureBlockTree(block, { interactive = false, layout = 'wide', i
   const { canvas, fontSize, parts, stack } = block
   const byId = new Map(parts.map(part => [part.id, part]))
   const lines = parts.filter(part => part.kind === 'line')
-  const links = figureLinks(block)
   // 箭头只在手机上下排时画，别的画面不带这些节点。
   const tips = (...pointing) => layout === 'stacked'
     ? pointing.filter(Boolean).map(way => node('span', { class: 'figure-block-tip', 'data-figure-tip': way, 'aria-hidden': 'true' })) : []
@@ -192,7 +192,8 @@ export function figureBlockTree(block, { interactive = false, layout = 'wide', i
   }
 
   // 不拆的图没有上下顺序，按 parts 的先后画（线也在里面），先画的在下面。
-  const items = stack === FIGURE_WHOLE ? [] : stack.map((entry, index) => {
+  const itemsOf = (stack, links = figureLinks({ parts, stack })) => stack.map((entry, index) => {
+    if (entry.card) return node('span', { class: 'figure-block-group', 'data-figure-card': entry.shape ?? 'rect' }, itemsOf(entry.card))
     const above = index ? members(stack[index - 1]) : []
     const own = members(entry)
     const link = links[index]
@@ -217,6 +218,7 @@ export function figureBlockTree(block, { interactive = false, layout = 'wide', i
       [node('path', { d: `M${round(left)} 0L0 45V100M${round(right)} 0L100 45V100` })]))
     return fan
   })
+  const items = stack === FIGURE_WHOLE ? [] : itemsOf(stack)
 
   return node('div', {
     class: 'figure-block', 'data-figure-layout': layout, ...(stack === FIGURE_WHOLE ? { 'data-figure-whole': '' } : {}),

@@ -60,6 +60,33 @@
   padding: 6px 12px;
 }
 
+/* 椭圆两头窄，字往中间收。 */
+[data-figure-layout="stacked"] [data-figure-shape="ellipse"] .figure-block-words {
+  padding: 8px 26px;
+}
+
+/* 高亮的底色垫在字那一层，跟着椭圆走。 */
+[data-figure-shape="ellipse"] > .figure-block-words {
+  border-radius: inherit;
+}
+
+/* 一组构件共用一个外框：占满一行，里面照样上下排，挨得近一点。 */
+[data-figure-layout="stacked"] [data-figure-card] {
+  --gap: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  align-items: center;
+  align-self: stretch;
+  box-sizing: border-box;
+  padding: 8px 12px;
+  border: var(--stroke) solid currentColor;
+}
+
+[data-figure-layout="stacked"] [data-figure-card="rounded"] {
+  border-radius: 0.6em;
+}
+
 /* 上下排时字都是正文大小，也不转。 */
 [data-figure-layout="stacked"] .figure-block-words {
   font-size: 1em;
@@ -113,6 +140,10 @@
 /* 展开的那一项已经往下多占了 10px。 */
 [data-figure-layout="stacked"] [data-figure-fan] + [data-figure-pointed] {
   margin-top: calc(var(--link) - 10px);
+}
+
+[data-figure-layout="stacked"] [data-figure-fan] + [data-figure-joined]:not([data-figure-pointed])::before {
+  height: max(var(--gap), 10px);
 }
 
 /* 线收在箭头里面，不从尖上露出来。 */
@@ -294,12 +325,12 @@
 }
 
 /* 单独占一排的画按它在原图里的宽度放，不压成小图标。 */
-[data-figure-layout="stacked"] .figure-block-sheet > :is([data-figure-part="path"], [data-figure-part="image"]) {
+[data-figure-layout="stacked"] :is(.figure-block-sheet, [data-figure-card]) > :is([data-figure-part="path"], [data-figure-part="image"]) {
   width: max(var(--w), 88px);
 }
 
 /* 共用竖线的画也占满一行，竖线才对得上；画本身照旧的宽度。 */
-[data-figure-layout="stacked"] .figure-block-sheet > [data-figure-rail]:is([data-figure-part="path"], [data-figure-part="image"]) {
+[data-figure-layout="stacked"] :is(.figure-block-sheet, [data-figure-card]) > [data-figure-rail]:is([data-figure-part="path"], [data-figure-part="image"]) {
   width: auto;
 }
 
@@ -307,15 +338,15 @@
   width: max(var(--w), 88px);
 }
 
-[data-figure-layout="stacked"] .figure-block-sheet > [data-figure-rail]:is([data-figure-part="path"], [data-figure-part="image"])::after {
+[data-figure-layout="stacked"] :is(.figure-block-sheet, [data-figure-card]) > [data-figure-rail]:is([data-figure-part="path"], [data-figure-part="image"])::after {
   width: calc(var(--rail) + (100% - max(var(--w), 88px)) / 2);
 }
 
-[data-figure-layout="stacked"] .figure-block-sheet > [data-figure-rail]:is([data-figure-part="path"], [data-figure-part="image"]) > [data-figure-tip="right"] {
+[data-figure-layout="stacked"] :is(.figure-block-sheet, [data-figure-card]) > [data-figure-rail]:is([data-figure-part="path"], [data-figure-part="image"]) > [data-figure-tip="right"] {
   left: calc((100% - max(var(--w), 88px)) / 2 - 9px);
 }
 
-[data-figure-layout="stacked"] .figure-block-sheet > .figure-block-part > .figure-block-drawing {
+[data-figure-layout="stacked"] :is(.figure-block-sheet, [data-figure-card]) > .figure-block-part > .figure-block-drawing {
   max-height: none;
 }
 

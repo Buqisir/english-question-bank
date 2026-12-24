@@ -23,8 +23,8 @@ import { makeSyntheticNck1DocxFixture } from '../test-fixtures/paper-import/nck1
 import { buildObjectiveTeachingFixture } from './lib/objective-teaching-fixture.mjs'
 
 const load = name => JSON.parse(readFileSync(new URL(`./fixtures/figure-block/${name}.json`, import.meta.url), 'utf8'))
-const blocks = { tree: load('food-emissions-tree'), steps: load('eye-drops-steps'), safety: load('eye-drops-safety'), chart: load('books-chart'), flow: load('arrow-flow') }
-const pixels = { tree: [713, 527], steps: [968, 207], safety: [968, 255], chart: [600, 330], flow: [600, 370] }
+const blocks = { tree: load('food-emissions-tree'), steps: load('eye-drops-steps'), safety: load('eye-drops-safety'), chart: load('books-chart'), flow: load('arrow-flow'), cards: load('school-cards') }
+const pixels = { tree: [713, 527], steps: [968, 207], safety: [968, 255], chart: [600, 330], flow: [600, 370], cards: [600, 330] }
 const UNCHANGED = { tree: '44090c9b3aea565a', steps: '007bc918445b7d38', safety: '6a7658c695256c93' }
 const partOf = (block, id) => block.parts.find(part => part.id === id)
 
@@ -89,6 +89,19 @@ rejects(direction('return-shop', part => { part.fill = '#333' }), /only with an 
 rejects(direction('look-phone', part => { part.outline = [[0, 0], [9, 9]] }), /at least 3 points/, blocks.flow)
 rejects(direction('look-phone', part => { part.outline[0] = [601, 0] }), /outside its frame/, blocks.flow)
 assert.doesNotThrow(() => assertFigureBlock({ ...blocks.flow, stack: 'whole' }))
+// 共用外框的一组：每个构件仍恰好一次，不能套两层；箭头在组里照画，跨过外框就画不了。
+for (const [change, message] of [
+  [block => { block.stack[1].card.pop() }, /club-words is not placed/],
+  [block => { block.stack[1].card.push('hub') }, /repeated part hub/],
+  [block => { block.stack[1].card = [] }, /expected order/],
+  [block => { block.stack[1].shape = 'ellipse' }, /only rounded/],
+  [block => { block.stack[1].framed = true }, /unknown key/],
+  [block => { block.stack[1].card = [{ card: block.stack[1].card }] }, /not inside another card/],
+  [block => { partOf(block, 'hub').border = 'hatch' }, /plain border/],
+  [block => { partOf(block, 'hub').shape = 'circle' }, /shape: unsupported/],
+]) rejects(change, message, blocks.cards)
+assert.doesNotThrow(() => assertFigureBlock({ ...blocks.flow, stack: [{ card: blocks.flow.stack }] }))
+rejects(block => { block.stack = [{ card: block.stack.slice(0, 1) }, ...block.stack.slice(1)] }, /arrow wash-melt is lost on phones/, blocks.flow)
 assert.deepEqual(figureLinks(blocks.flow).map(link => link && [link.kind, link.into.map(Number).join(''), link.out]), [
   null, ['link', '1', false], ['link', '11', true], null, ['rail', '1', true], ['rail', '0', false], ['rail', '0', false], ['rail', '1', false], null, ['link', '0', true],
 ])
@@ -505,10 +518,10 @@ try {
     if (name !== 'chart') {
     const inset = await drawn.locator('[data-figure-part="box"][data-figure-full] .figure-block-words').evaluateAll(nodes => nodes.map(node => getComputedStyle(node).paddingLeft))
     assert(inset.every(value => value === '12px'), `${name}: stacked boxes keep their inset ${inset}`)
-    const order = block.stack.flatMap(entry => typeof entry === 'string' ? [entry] : entry.row ?? [entry.part])
+    const order = block.stack.flatMap(entry => entry.card ?? [entry]).flatMap(entry => typeof entry === 'string' ? [entry] : entry.row ?? [entry.part])
     assert.deepEqual(await drawn.locator('.figure-block-part').evaluateAll(nodes => nodes.map(node => node.dataset.canonicalFigureRegionId)), order)
     const tops = await drawn.locator('.figure-block-sheet > *:not(svg)').evaluateAll(nodes => nodes
-      .map(node => (node.dataset.figureRow === undefined && node.classList.contains('figure-block-group') ? node.lastElementChild : node).getBoundingClientRect())
+      .map(node => (node.dataset.figureRow === undefined && node.dataset.figureCard === undefined && node.classList.contains('figure-block-group') ? node.lastElementChild : node).getBoundingClientRect())
       .map(({ top, bottom }) => [top, bottom]))
     tops.slice(1).forEach(([top], index) => assert(top >= tops[index][1] - 1.5, `${name}: stacked parts overlap`))
     // 从手机上直接打印：上下排的图还是这么大，不按出 PDF 的办法缩。
@@ -518,6 +531,27 @@ try {
     const printed = await tall()
     await page.emulateMedia({ media: 'screen' })
     printed.forEach((height, index) => assert(Math.abs(height / shown[index] - 1) < 0.1, `${name}: stacked print changed size ${shown} ${printed}`))
+    }
+    if (name === 'cards') {
+      // 每组一个外框，占满一行，把自己的构件都圈在里面，几个框不相碰；椭圆照旧是椭圆，裹着字。
+      const cards = await drawn.evaluate(root => {
+        const sheet = root.querySelector('.figure-block-sheet').getBoundingClientRect()
+        const drawnCards = [...root.querySelectorAll('[data-figure-card]')].map(card => {
+          const box = card.getBoundingClientRect(), style = getComputedStyle(card)
+          return { parts: [...card.querySelectorAll('.figure-block-part')].map(part => part.dataset.canonicalFigureRegionId).join(), border: style.borderTopWidth, round: parseFloat(style.borderTopLeftRadius) > 0,
+            wide: Math.abs(box.width - sheet.width) < 1, holds: [...card.querySelectorAll('.figure-block-part')].every(part => {
+              const own = part.getBoundingClientRect()
+              return own.left > box.left && own.right < box.right && own.top > box.top && own.bottom < box.bottom
+            }) }
+        })
+        const hub = root.querySelector('[data-figure-shape="ellipse"]')
+        return { cards: drawnCards, hub: [getComputedStyle(hub).borderTopLeftRadius, getComputedStyle(hub).borderTopWidth, hub.getBoundingClientRect().width < sheet.width] }
+      })
+      assert.deepEqual(cards, { hub: ['50%', '1px', true], cards: [
+        { parts: 'club-name,club-words', border: '1px', round: true, wide: true, holds: true },
+        { parts: 'trip-name,trip-words', border: '1px', round: true, wide: true, holds: true },
+        { parts: 'stall-name,cake,stall-time,stall-place,stall-note', border: '1px', round: false, wide: true, holds: true },
+      ] })
     }
     if (name === 'flow') {
       // 每个箭头都落在两头的空当里，指着该指的那一个：[指向, 尖端碰着的构件]。
