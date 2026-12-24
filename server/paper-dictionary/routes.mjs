@@ -1,5 +1,6 @@
 import { pathPaperTarget } from '../paper-canonical/routeCanonicalTargets.mjs'
 import { randomUUID } from 'node:crypto'
+import { runNamed } from '../observability.mjs'
 import { defineRoute, readJsonRouteBody } from '../router/index.mjs'
 import { MAX_DICTIONARY_BODY_BYTES } from '../../shared/paper-dictionary/constants.mjs'
 import { assertJsonContentType, assertSameOrigin } from '../paper-translation/csrf.mjs'
@@ -16,7 +17,7 @@ function sendPrivateJson(response, status, body) {
     'cache-control': 'private, no-store',
     'content-type': 'application/json; charset=utf-8',
   })
-  response.end(JSON.stringify(body))
+  runNamed('dictionary:send', () => response.end(JSON.stringify(body)))
 }
 
 function safeDecode(value) {
