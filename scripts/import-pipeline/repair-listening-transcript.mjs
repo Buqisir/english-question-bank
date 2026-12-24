@@ -31,7 +31,7 @@ const transcriptText = ({ listening, ...source }) => ({
 const boundSidecars = ['paragraph-summaries-v1.json', 'public-search-metadata-v1.json',
   'agent-ocr-correction-report-v2.json', 'pagination-plan.json', SOURCE_REFERENCES_FILE]
 
-/** Returns the sentences that had to give up their translation, so the caller can say which ones need a new one. */
+/** Returns the sentences left without a translation, so the caller can say which ones need one. */
 export function refreshAnalysis(bundle, materialization, aligned, changedSegments, speakerSegments, replacement) {
   const file = path.join(bundle, LISTENING_STAGED_ANALYSIS_FILE_NAME)
   if (!existsSync(file)) return []
@@ -215,7 +215,7 @@ async function prepare({ paper, revision, edits, analysis, 'analysis-dir': analy
   if (!subject.ok) throw new Error(`本地 finalize 无法封存：${subject.reasonCode}`)
   writeJson(path.join(work, 'manifest.json'), manifest)
   if (untranslated.length) {
-    console.error(`这 ${untranslated.length} 句的旧译文对不上新原文，已清空，请通过 --analysis 补上：\n${
+    console.error(`这 ${untranslated.length} 句没有译文（旧译文对不上新原文的已清空），请通过 --analysis 补上，整段译文也要一起核对：\n${
       untranslated.map(({ segmentId, id, en }) => `${segmentId} ${id} ${en}`).join('\n')}`)
   }
   console.log(JSON.stringify({ paperId: paper, expectedBaseRevisionId: base.id, ...binding,

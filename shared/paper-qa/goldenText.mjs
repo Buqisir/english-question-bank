@@ -90,7 +90,7 @@ const TEXT_RULES = [
   { id: 'T3.no-space-after-closing-quote', level: 'candidate',
     // 「readers’understanding」, 「“Yes”she said」. No contraction has three letters after its mark but o’clock and
     // the likes of Hawai’ian; a transcribed sound or a borrowed name may, so a person decides.
-    pattern: new RegExp(`(?<=[${LATIN}]{2})[’'](?!(?:ian|ians|all|clock)\\b)(?=[a-z]{3})|(?<=[${LATIN},.!?])”(?=[${LATIN}])`, 'gu'),
+    pattern: new RegExp(`(?<=[${LATIN}]{2})[’'](?!(?:ian|ians|all|clock|anmen|anic|ite|ites)\\b)(?=[a-z]{3})|(?<=[${LATIN},.!?])”(?=[${LATIN}])`, 'gu'),
     message: '疑似复数所有格或后引号后缺空格，例如「readers’understanding」' },
   { id: 'T3.space-inside-currency', level: 'fail', pattern: /(?<=[£$€¥]\d{1,6})\. (?=\d{2}\b)/gu,
     message: '金额小数点后多空格，例如「£9. 15」' },
