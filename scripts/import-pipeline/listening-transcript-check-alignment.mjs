@@ -1,6 +1,6 @@
 import { normalizeListeningUnits } from './lib-listening-segment-rule.mjs'
 
-const variants = { woollen: 'woolen', dr: 'doctor', mr: 'mister', mrs: 'missus', yeah: 'yes' }
+const variants = { woollen: 'woolen', dr: 'doctor', mr: 'mister', mrs: 'missus', yeah: 'yes', prof: 'professor' }
 const nameSounds = word => word.replace(/'s$/u, '').replace(/[sz]/gu, 's')
   .replace(/([a-z])\1+/gu, '$1').replace(/[aeiouy]/gu, '')
 
@@ -90,6 +90,28 @@ export function preserveSourceForms(before, after, speakerLabels) {
   return after
 }
 
+// Where the second reading begins. An opening the engine writes as other words («Megabank» for "Mega Bank") moves
+// everything after it: then eight words a little further in are looked for, and the pause before them is where it begins.
+function repeatStart(words, source) {
+  const find = skip => {
+    const anchor = source.slice(skip, skip + 8)
+    return words.findIndex((_, index) => index >= source.length * 0.65 && anchor.length >= 5
+      && words.length - index >= source.length * 0.65
+      && anchor.filter((word, i) => words[index + i] && equivalent(word, words[index + i])).length >= anchor.length - 1)
+  }
+  const start = find(0)
+  if (start >= 0) return start
+  for (let skip = 1; skip <= 4; skip++) {
+    const found = find(skip)
+    if (found < 0) continue
+    const pause = index => words[index].startSeconds - words[index - 1].endSeconds
+    const near = Array.from({ length: skip + 3 }, (_, i) => found - i).filter(index => index > 0)
+    const opening = near.reduce((best, index) => pause(index) > pause(best) ? index : best)
+    return pause(opening) >= 1 ? opening : -1
+  }
+  return -1
+}
+
 export function timedReading(runs, source, tokenize = units) {
   let text = ''
   const spans = runs.map(run => {
@@ -102,10 +124,7 @@ export function timedReading(runs, source, tokenize = units) {
     startSeconds: spans.find(run => run.last > word.start)?.start,
     endSeconds: spans.findLast(run => run.first < word.end)?.end,
   }))
-  const anchor = source.slice(0, 8)
-  const repeat = words.findIndex((_, index) => index >= source.length * 0.65 && anchor.length >= 5
-    && words.length - index >= source.length * 0.65
-    && anchor.filter((word, i) => words[index + i] && equivalent(word, words[index + i])).length >= anchor.length - 1)
+  const repeat = repeatStart(words, source)
   return { text, words: repeat < 0 ? words : words.slice(0, repeat) }
 }
 

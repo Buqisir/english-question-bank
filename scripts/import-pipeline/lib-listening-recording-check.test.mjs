@@ -99,6 +99,14 @@ test('speech between two readings that were heard apart is a gap', () => {
   assert.deepEqual(kinds('closes at nine tonight. The library closes at', 'something else altogether'), ['gapUnclear'])
   assert.deepEqual(kinds('closes at nine tonight. See you tonight. The library closes at'), ['gap'], 'the same last word')
   assert.equal(splitRepeats({ engine: 'parakeet-v2', pass: 1, words: [] }, { text }).length, 1)
+  const bank = 'Mega Bank opened a new office in the old town last week. Many people came to see it.', megabank = bank.replace('Mega Bank', 'Megabank')
+  const split = (first, second, pause = 3) => {
+    const one = reading('parakeet-v2', 1, first).words, from = one.at(-1)[2] + pause - 10
+    const two = reading('parakeet-v2', 1, second).words.map(([word, start, end]) => [word, start + from, end + from])
+    return splitRepeats({ engine: 'parakeet-v2', pass: 1, words: [...one, ...two] }, { text: `W: ${bank}` }).map(part => part.words.map(([word]) => word).join(' '))
+  }
+  for (const pair of [[bank, bank], [megabank, megabank], [bank, megabank], [megabank, bank]]) assert.deepEqual(split(...pair), pair, 'an opening written as other words')
+  assert.equal(split(megabank, megabank, 0).length, 1, 'no pause, no second reading')
   const ends = (written, said) => compareGaps({ segmentId: 't', text: `W: We went there to buy ${written}.` }, ['a', 'b'].map(engine =>
     ({ engine, between: 1, startSeconds: 5, words: reading(engine, 1, `there to buy ${said}. We went there to`).words }))).map(({ kind }) => kind)
   assert.deepEqual(['cell phone', 'cellphone', 'cell phone. Turn over the page'].map(said => ends('a cellphone', `a ${said}`)), [[], [], ['gap']])
