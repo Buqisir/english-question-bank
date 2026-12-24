@@ -4,7 +4,8 @@ import { LISTENING_CUT_SNAP, snapListeningCut } from './lib-listening-cut-snap.m
 // Pure, platform-independent navigation rule. ASR is evidence, never a source-text editor.
 export const LISTENING_SEGMENT_RULE = Object.freeze({
   // v9 (2026-12-10): the padded start/end snap into measured quiet (lib-listening-cut-snap.mjs).
-  version: 'listening-segment-rule-v9',
+  // v10 (2026-12-23): an ending heard before the first opening is a lost reading, not a shorter material.
+  version: 'listening-segment-rule-v10',
   normalizationVersion: 'listening-equivalences-v6',
   anchorWords: 6,
   expandedAnchorWords: 12,
@@ -1053,6 +1054,10 @@ export function evaluateListeningEngine({ groups, instructions = [], windows = [
       && tailIndex + anchor.width > startIndex && tailIndex >= heads.at(-1)
     if (!outerEdgesFound) {
       problem(result, 'OCCURRENCE_TAIL_MISSING_OR_AMBIGUOUS')
+    } else if (tails.some(i => i > lower && i + anchor.width <= startIndex)) {
+      // An ending before the first opening is a whole reading whose opening was misheard (18 papers lost
+      // it, BUB-674). The outside edge is unknown: ask the second engine, then the Agent.
+      problem(result, 'READING_BEFORE_FIRST_HEAD')
     }
     // Per-reading anchors remain diagnostics; only the material's outside edges cut audio.
     result.readingCountEvidence = {printedReadings: expected.expectedReadings,
