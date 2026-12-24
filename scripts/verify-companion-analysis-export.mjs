@@ -125,8 +125,10 @@ for (const [hasSource, hasAi, expected] of [
   // essays are numbered. A group with an unplaced correction, or without essays, has none.
   const printed = printedOfficialEssays({ reviewed: { ...reviewed, unplaced: [] }, sourceReferences: { groups: [...sourceReferences.groups,
     { groupId: 'one', essays: { entries: [{ paragraphs: [{ paragraphId: 'q', text: 'Broken\nline.' }, { paragraphId: 'r', text: ' ' }] }] } },
+    { groupId: 'mixed', essays: { entries: [{ paragraphs: [{ paragraphId: 's', text: 'Official.' }] },
+      { provenance: 'unofficial', paragraphs: [{ paragraphId: 't', text: 'Teacher.' }] }] } },
     { groupId: 'none', essays: { entries: [] } }] } })
-  assert.deepEqual(printed, { one: 'Broken line.',
+  assert.deepEqual(printed, { one: 'Broken line.', mixed: 'Official.',
     [continuationGroupId]: '范文 1\nDear Kevin,\nWe sat in two seconds’ silence.\n范文 2\nThe class – if any – left.\nSame.\nSame.' })
   assert.deepEqual(printedOfficialEssays({ sourceReferences, reviewed }), {})
   // Spaces at the edge of a correction go with it; neighbours stay apart; wording

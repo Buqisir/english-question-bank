@@ -118,6 +118,15 @@ export function withPrintedEssay(draft, request, printed = {}) {
   return request.authoritativeAnswers.officialModelAnswer && essay ? { ...draft, officialModelAnswer: essay } : null
 }
 
+// A merged lecture used as the next draft already carries that essay; the staged checks know only the
+// raw field, so it is taken off here and stored again after them. Any other text stays and is refused.
+export function withoutPrintedEssay(draft, request, printed = {}) {
+  const essay = printed[request.sourceGroup.material.group?.groupId]
+  if (!essay || draft.officialModelAnswer !== essay) return draft
+  const { officialModelAnswer: _, ...authored } = draft
+  return authored
+}
+
 function listening(directory, projection) {
   return alignReviewedListeningSentences(projection.materialization, projection.reviewedListening.review,
     file => readJson(path.join(directory, file)))
@@ -268,7 +277,8 @@ function merge(work, only, resolves) {
   try {
     const bundle = path.join(staging, 'bundle')
     cpSync(path.join(work, 'bundle'), bundle, { recursive: true })
-    for (const { key, output, request, bytes, draft } of drafts) {
+    for (const { key, output, request, bytes, draft: supplied } of drafts) {
+      const draft = withoutPrintedEssay(supplied, request, before.printedOfficialEssays)
       const isListening = key === NCK1_LISTENING_STAGED_ANALYSIS.key
       const completed = isListening
         ? mergeReviewedListeningAnalysis(effective, aligned, { authored: draft, requireHeardDistractors: true })
