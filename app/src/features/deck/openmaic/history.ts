@@ -21,7 +21,10 @@ export function createDeckPageHistory(slide: DeckSlide): DeckPageHistory {
 }
 
 export function applyDeckTransaction(history: DeckPageHistory, transaction: EditorTransaction): DeckPageHistory {
-  return applyEditorTransaction(history, transaction)
+  const next = applyEditorTransaction(history, transaction)
+  // neutral 是编辑器自己补的自动调高，不是老师改的。编辑器会顺手清掉重做；撤销后框变矮就会来这么一笔，
+  // 老师再按重做就没反应了，所以留住重做。
+  return transaction.history === 'neutral' && next !== history ? { ...next, future: history.future } : next
 }
 
 export const undoDeck = (history: DeckPageHistory): DeckPageHistory => undoEditorTransaction(history)

@@ -4,7 +4,7 @@
 // 课件台一期 A（BUB-473）：清华编辑器适配层和生成页在真浏览器里的行为（Chromium；装了 WebKit 时也跑 WebKit）。
 // - 生成页用 @openmaic/renderer 画出来，文本框和表格的文字都不溢出框（文字测量用浏览器 canvas）。
 // - 编辑画布：元素 id 带冒号（g:answer:1、u:…）时，点选后浮动工具条锚在该元素上；藏答案生效；
-//   复制粘贴出来的新元素 id 是 u:；点进文本框打字改字，撤销、重做；改过的字导出到 pptx 里。
+//   复制粘贴出来的新元素 id 是 u:；点进文本框打字改字，撤销、重做（改到换行也行）；改过的字导出到 pptx 里。
 // - 全程没有站外请求。
 import { createServer as createNetServer } from 'node:net'
 import { createRequire } from 'node:module'
@@ -66,7 +66,10 @@ function Editor() {
   const [history, setHistory] = useState(() => createDeckPageHistory(editPage.slide))
   const [selection, setSelection] = useState(DECK_EMPTY_SELECTION)
   const [hideAnswers, setHideAnswers] = useState(true)
-  const onTransaction = useCallback(tx => setHistory(current => applyDeckTransaction(current, tx)), [])
+  const onTransaction = useCallback(tx => {
+    if (tx.history === 'neutral') window.__autoSized = (window.__autoSized ?? 0) + 1
+    setHistory(current => applyDeckTransaction(current, tx))
+  }, [])
   window.__slide = () => currentDeckSlide(history)
   window.__selection = () => selection
   window.__setHide = setHideAnswers
@@ -256,6 +259,27 @@ async function run(browserType, { optional = false, launch = {} } = {}) {
     check(`${label}：撤销、重做`, !undone.includes('ZZQ') && redone.includes('ZZQ'))
     const exported = await page.evaluate(() => window.__export())
     check(`${label}：改过的字导出到 pptx，答案带点击出现`, exported.bytes > 1000 && exported.xml.includes('ZZQ') && exported.xml.includes('<p:timing>'))
+
+    // 标题改到换行，撤销后停一下再重做：撤销让框变矮，编辑器随后补一笔自动调高，重做不能因此没了。
+    // 先退回没改过的那一页：生成的高度和量出来的差几个像素，撤销后一定会补这一笔。
+    await page.evaluate(() => window.__undo())
+    await until(() => !window.__slide().elements.find(element => element.id === 'g:title:1').content.includes('ZZQ'))
+    const title = await boxOf('g:title:1')
+    await page.mouse.click(title.x + title.width / 2, title.y + title.height / 2)
+    await until(() => JSON.stringify(window.__selection()).includes('g:title:1'))
+    await page.mouse.click(title.x + title.width / 2, title.y + title.height / 2)
+    await until(() => document.activeElement?.isContentEditable === true)
+    await page.keyboard.press('End')
+    const sizedBeforeTyping = await page.evaluate(() => window.__autoSized ?? 0)
+    await page.keyboard.type(' with more words so that this title wraps onto another line and then one more WRAPPED')
+    await page.mouse.click(1050, 880)
+    const wrapped = present => until(([wanted]) => window.__slide().elements.find(element => element.id === 'g:title:1').content.includes('WRAPPED') === wanted, [present])
+    const resized = count => until(([before]) => (window.__autoSized ?? 0) > before, [count])
+    const grew = await wrapped(true) && await resized(sizedBeforeTyping)
+    const sizedBeforeUndo = await page.evaluate(() => { const count = window.__autoSized; window.__undo(); return count })
+    const shrank = await wrapped(false) && await resized(sizedBeforeUndo)
+    await page.evaluate(() => window.__redo())
+    check(`${label}：改到换行，撤销后框的高度调完，仍能重做`, grew && shrank && await wrapped(true), JSON.stringify({ grew, shrank }))
 
     // 交验收用：DECK_SHOTS=<目录> 时存每一页的截图和同一份配方导出的 pptx。
     if (process.env.DECK_SHOTS && label === 'chromium') {
