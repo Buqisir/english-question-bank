@@ -125,6 +125,22 @@ function sentences(text) {
   return text.trim().split(/(?<=[.!?])\s+/).filter(Boolean)
 }
 
+// A printed title can hold one blank for the student to fill ("A Proposal on ____"): the essay's title
+// follows the printed words and puts its own words in the blank.
+function isGivenLine(line, given) {
+  const want = given.trim()
+  const printed = want.split(/_{3,}/)
+  if (printed.length !== 2 || !/[A-Za-z]/.test(want)) return line === want
+  const [before, after] = printed.map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+'))
+  const filled = line.match(new RegExp(`^${before}([^_]+)${after}$`))
+  return filled !== null && /[A-Za-z0-9]/.test(filled[1]) && filled[1] === filled[1].trim()
+}
+
+/** The essay's own line for a printed line that holds a blank, or null when the printed line has none. */
+export function filledApplicationGivenLine(essay, given) {
+  return /_{3,}/.test(given) ? nonBlankLines(essay).find((line) => isGivenLine(line, given)) ?? null : null
+}
+
 /**
  * Splits an essay into header lines, body paragraphs and footer lines using the
  * task's given lines in order. Given lines that stand alone at the top
@@ -142,7 +158,7 @@ export function splitApplicationEssay(essay, given) {
   let last = given.length - 1
   skipBlankTop()
   // A given sentence (ending . ! ?) opens the body; it never stands alone as a header.
-  while (first <= last && lines[top] === given[first].trim() && !/[.!?]$/.test(lines[top])) {
+  while (first <= last && isGivenLine(lines[top], given[first]) && !/[.!?]$/.test(lines[top])) {
     top += 1
     first += 1
     skipBlankTop()
