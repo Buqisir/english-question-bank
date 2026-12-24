@@ -39,12 +39,14 @@ export function isSourceMarkCorrection(before, after) {
     && sameNumbers(before, after)
 }
 
-// One closing bracket read after a word of a text that opens none (原卷 Li Hua，识别成 Li Hua)): the only
-// bracket a mark fix may take away (BUB-655). A label such as `A)` or `1)` keeps its bracket.
-export function isStrayBracketRemoval(text, { start, before, after }) {
-  return /^[A-Za-z]{2,}[)）\]]$/u.test(before) && after === before.slice(0, -1)
-    && !/[(（[]/u.test(text) && text.match(/[)）\]]/gu)?.length === 1
-    && text.slice(start, start + before.length) === before
+// A closing bracket misread after the printed name that signs a letter (原卷 Li Hua，识别成 Li Hua)) is the only
+// bracket a mark fix may take away (BUB-655): the whole line is that name, and it opens its paragraph,
+// so no earlier run can hold the partner.
+export function isStrayBracketRemoval({ jsonPointer, before: text }, { start, before, after }) {
+  return /^\/groups\/\d+\/(?:blocks\/\d+\/content\/0|writingTask\/givenSkeleton\/\d+)\/text$/u.test(jsonPointer)
+    && /^(?:[A-Z][a-z]+ )+[A-Z][a-z]+[)）\]]$/u.test(text)
+    && /^[A-Z][a-z]+[)）\]]$/u.test(before) && after === before.slice(0, -1)
+    && start + before.length === text.length && text.endsWith(` ${before}`)
 }
 
 // The paper printed a wrong word and the Owner allowed this exact change (BUB-612): any wording inside one
@@ -712,7 +714,7 @@ export function applySpellingReview(materializationBytes, reportBytes, listening
         || typeof correction.before !== 'string' || typeof correction.after !== 'string'
         || (terminalWhitespace ? false
           : golden ? !goldenValid
-          : sourceMark ? !(isSourceMarkCorrection(correction.before, correction.after) || isStrayBracketRemoval(target.before, correction)) || !/\p{Script=Han}/u.test(correction.reason)
+          : sourceMark ? !(isSourceMarkCorrection(correction.before, correction.after) || isStrayBracketRemoval(target, correction)) || !/\p{Script=Han}/u.test(correction.reason)
           : punctuation ? !correction.before.length
             // Retained reports keep the exact typography accepted before apostrophe normalization.
             || normalizeReviewedPunctuation(correction.before, false) !== correction.after

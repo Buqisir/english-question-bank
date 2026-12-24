@@ -230,6 +230,8 @@ export function underlinedParts(candidate, groupId) {
       open = underlined
       return
     }
+    // A blank or a picture between two underlined runs ends the first one.
+    open = false
     Object.values(node).forEach(visit)
   }
   visit(candidate.interpretation.groups.find(group => group.groupId === groupId)?.content.blocks)

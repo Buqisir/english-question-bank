@@ -9,7 +9,8 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, 
 import path from 'node:path'
 import { parseArgs } from 'node:util'
 import { finalizeContentSubject, finalizeInventory, finalizeProjection } from '../../server/import-review/finalizeComputation.mjs'
-import { ANSWER_CORRECTIONS_FILE, validateAnswerCorrections } from '../../server/paper-import/answerCorrections.mjs'
+import { ANSWER_CORRECTIONS_FILE, projectEffectiveAnswers, validateAnswerCorrections } from '../../server/paper-import/answerCorrections.mjs'
+import { validateListeningAnalysis } from '../../server/paper-import-ai/analyzeListening.mjs'
 import { LEGACY_OCR_SOURCE_REFERENCES_PRODUCER_VERSION } from '../../server/paper-import/sourceReferenceSemantics.mjs'
 import { SOURCE_REFERENCES_FILE } from '../../server/paper-import/sourceReferences.mjs'
 import { sha256 } from '../../shared/paper-canonical/stable.mjs'
@@ -25,6 +26,7 @@ import { carryCompletedText } from './lib-lecture-quotes.mjs'
 export const REPAIR_REQUEST_SCHEMA = 'repair-request-v1'
 export const MATERIALIZATION_FILE = 'materialization/nck1-source-materialization-v1.json'
 const GRAMMAR_ANALYSIS = 'analysis-grammar.json'
+const LISTENING_ANALYSIS = 'analysis-listening.json'
 const PHASE_TWO_KINDS = new Set(['text_correction', 'listening_edit'])
 const nonEmpty = value => typeof value === 'string' && value.trim() !== ''
 const readJson = file => JSON.parse(readFileSync(file, 'utf8'))
@@ -67,6 +69,7 @@ export function validateRepairRequest(request) {
       stop('lectureTextEdits 每项需要 file、pointer、before、after，且 before≠after')
     }
   }
+  if (request.listeningLecture !== undefined && !nonEmpty(request.listeningLecture)) stop('listeningLecture 要写重写好的听力讲评文件路径')
   return request
 }
 
@@ -238,11 +241,12 @@ export function syncGrammarAnswerCase(analysis, { questionId, officialAnswer, co
 const isCaseOnly = ({ officialAnswer, correctedAnswer }) =>
   officialAnswer !== correctedAnswer && officialAnswer.toLowerCase() === correctedAnswer.toLowerCase()
 
-export function planLectureSync(documents, items, rewritten) {
+// `replaced` names lectures the request already brings rewritten for the new answers (BUB-655).
+export function planLectureSync(documents, items, rewritten, replaced = new Set()) {
   const synced = []
   const unresolved = []
   for (const item of items) {
-    const mentions = Object.entries(documents).filter(([, document]) => JSON.stringify(document).includes(`"${item.questionId}"`))
+    const mentions = Object.entries(documents).filter(([file, document]) => !replaced.has(file) && JSON.stringify(document).includes(`"${item.questionId}"`))
     if (!mentions.length) continue
     const grammarOnly = mentions.length === 1 && mentions[0][0] === GRAMMAR_ANALYSIS
     if (!grammarOnly || !isCaseOnly(item)) {
@@ -282,6 +286,8 @@ async function prepare(work, requestFile) {
   if (request.baseRevisionId && request.baseRevisionId !== base.id) {
     stop(`线上最新版本是 ${base.id}，不是请求里的 ${request.baseRevisionId}；先重新走查`)
   }
+  const lecture = path.join(work, LISTENING_ANALYSIS)
+  if (request.listeningLecture && !existsSync(lecture)) cpSync(path.resolve(path.dirname(requestFile), request.listeningLecture), lecture)
   if (!existsSync(saved)) writeFileSync(saved, jsonText({ ...request, baseRevisionId: base.id }), { flag: 'wx' })
   return { base, sealed, request: readJson(saved) }
 }
@@ -312,7 +318,15 @@ function apply(work) {
     const documents = Object.fromEntries(analysisFiles.map(name => [name, readJson(path.join(bundle, name))]))
     const originals = Object.fromEntries(analysisFiles.map(name => [name, readFileSync(path.join(bundle, name), 'utf8')]))
     const rewritten = applyLectureTextEdits(documents, request.lectureTextEdits ?? [], items.map(item => item.questionId))
-    const synced = planLectureSync(documents, items, rewritten)
+    const replaced = new Set()
+    if (request.listeningLecture) {
+      const lecture = path.join(work, LISTENING_ANALYSIS)
+      if (!documents[LISTENING_ANALYSIS]) stop('这份卷没有听力讲评，不能用 listeningLecture 替换')
+      if (!existsSync(lecture)) stop('缺少重写的听力讲评，请先运行 prepare')
+      documents[LISTENING_ANALYSIS] = readJson(lecture)
+      replaced.add(LISTENING_ANALYSIS)
+    }
+    const synced = planLectureSync(documents, items, rewritten, replaced)
     const lectureFiles = []
     for (const name of analysisFiles) {
       const text = jsonText(documents[name])
@@ -357,12 +371,17 @@ function apply(work) {
     const missed = items.filter(item => answers[item.questionId]?.answer !== item.correctedAnswer)
     if (missed.length) stop(`本地投影的生效答案没变：${missed.map(item => item.questionId).join('，')}`)
 
+    if (replaced.size) {
+      validateListeningAnalysis(documents[LISTENING_ANALYSIS], { requireHeardDistractors: true,
+        materialization: projectEffectiveAnswers(projection.effectiveMaterialization ?? projection.materialization, projection.answerCorrections) })
+    }
+
     const receipt = {
       schemaVersion: 'repair-receipt-v1', paperId: request.paperId, baseRevisionId: base.id,
       bundleDigest: manifest.bundleDigest, items: items.map(item => ({ id: item.id, kind: item.kind,
         questionId: item.questionId, before: item.officialAnswer, after: item.correctedAnswer,
         channel: ANSWER_CORRECTIONS_FILE, approval: item.approval })),
-      lecture: synced, lectureTextEdits: request.lectureTextEdits ?? [],
+      lecture: synced, lectureTextEdits: request.lectureTextEdits ?? [], replacedLectures: [...replaced],
       changedFiles: changed, removedFiles: removed, pdfPages: { before, after },
     }
     writeFileSync(path.join(staging, 'manifest.json'), jsonText(manifest), { flag: 'wx' })

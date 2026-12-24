@@ -99,6 +99,11 @@ test('planLectureSync applies requested rewrites and refuses non-case or non-gra
   const cloze = { 'analysis-cloze.json': { questions: [{ questionId: q60 }] } }
   throws(() => planLectureSync(cloze, [item], new Set()), /analysis-cloze\.json/u)
   deepStrictEqual(planLectureSync({ 'analysis-cloze.json': {} }, [item], new Set()), [])
+  // A listening lecture rewritten for the new answer comes with the request; any other lecture still stops.
+  const listening = { 'analysis-listening.json': { questions: [{ questionId: item.questionId }] } }
+  throws(() => planLectureSync(listening, [item], new Set()), /analysis-listening\.json/u)
+  deepStrictEqual(planLectureSync(listening, [item], new Set(), new Set(['analysis-listening.json'])), [])
+  throws(() => planLectureSync({ ...cloze, ...listening }, [item], new Set(), new Set(['analysis-listening.json'])), /analysis-cloze\.json/u)
 })
 
 test('softPublish refuses before publishing without the vector dependency, and its receipt names what is unfinished', () => {

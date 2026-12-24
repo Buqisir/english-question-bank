@@ -271,7 +271,7 @@ export function reviewedTextEdits(review, finding) {
   for (const { before, after } of edits) {
     const offset = typeof before === 'string' && before ? indexOfWhole(context, before, cursor) : -1
     if (offset < 0 || typeof after !== 'string') return { reason: `改动「${before}」不在原文片段里` }
-    const category = isSourceMarkCorrection(before, after) || isStrayBracketRemoval(target.before, { start: at + offset, before, after }) ? 'source_mark'
+    const category = isSourceMarkCorrection(before, after) || isStrayBracketRemoval(target, { start: at + offset, before, after }) ? 'source_mark'
       // Past a slip of two letters it is another word (原卷 overweight → outweigh): only the Owner allows that.
       : isSpellingTokenCorrection(before, after) && before.toLowerCase() !== after.toLowerCase()
         && (approved || editDistance(before.toLowerCase(), after.toLowerCase()) <= 2) ? 'spelling'
