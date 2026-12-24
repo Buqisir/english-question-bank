@@ -345,7 +345,7 @@
 
 - 这是什么：字面是跑在前面的人扬起尘土，把别人留在土里，意思是把人远远甩在后面。
 - 看完要明白：一骑绝尘，把别人远远甩在后面。
-- 画面：On a dry country road a girl on a bicycle races ahead toward us, laughing. A thick cloud of dust rises behind her wheels, and in the middle of it two boys on their bicycles have stopped, cough and rub their eyes.
+- 画面：On a dry country road a girl in a bicycle helmet races on her bicycle ahead toward us, laughing. A thick cloud of dust rises behind her wheels, and in the middle of it two boys in helmets have stopped on their bicycles, cough and rub their eyes.
 - 不要：No cars, no crash, no figures, no brush.
 
 ## 50. House 乡间大宅（2025-eight-provinces-jan-1）
