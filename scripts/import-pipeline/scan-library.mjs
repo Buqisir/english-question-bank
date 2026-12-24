@@ -47,14 +47,17 @@ async function serverModule(deployed) {
   const changed = new Set(execFileSync('git', ['diff', '--name-only', deployed, '--'], { cwd: ROOT, encoding: 'utf8' }).split('\n')
     .concat(execFileSync('git', ['ls-files', '--others', '--exclude-standard'], { cwd: ROOT, encoding: 'utf8' }).split('\n')))
   const kept = new Map()
+  // A release file finds its own packages there; a file that travels brings them along.
+  const isPackage = file => file.includes('node_modules/')
   const same = file => {
+    if (isPackage(file)) return !changed.has('server/package-lock.json')
     if (!kept.has(file)) {
       kept.set(file, true)
       kept.set(file, !changed.has(file) && file.endsWith('.mjs') && inputs[file].imports.every(entry => entry.external || entry.path.endsWith('.json') && !changed.has(entry.path) || same(entry.path)))
     }
     return kept.get(file)
   }
-  for (const file of Object.keys(inputs)) if (file !== '<stdin>') same(file)
+  for (const file of Object.keys(inputs)) if (file !== '<stdin>' && !isPackage(file)) same(file)
   const onServer = { name: 'release', setup: ({ onResolve }) => onResolve({ filter: /^\.\.?\// }, ({ path: name, resolveDir }) => {
     const file = path.relative(ROOT, path.resolve(resolveDir, name))
     return kept.get(file) ? { path: `${RELEASE}/${file}`, external: true } : null

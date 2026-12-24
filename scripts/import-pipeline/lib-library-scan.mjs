@@ -11,6 +11,7 @@ import { effectiveParagraphJoins } from '../../server/paper-import/paragraphJoin
 import { absentQuoteClicks, judgeLecture, lectureItems } from '../../shared/paper-qa/lecturePanel.mjs'
 import { lineWrapRows } from './detect-line-wrap-splits.mjs'
 import { overwrittenLines } from './lib-line-restore.mjs'
+import { missingEssays } from './lib-essay-absence.mjs'
 import { dataQaIssues, issueKey, referenceTextIssues, storedTextIssues } from './lib-paper-qa.mjs'
 
 const readJson = file => JSON.parse(readFileSync(file, 'utf8'))
@@ -85,6 +86,17 @@ export function readPublishedPaper(dir) {
     listeningSegments: playback?.segments ?? [] }
 }
 
+// E5 (BUB-679): the import has stopped on this since BUB-691; papers sealed before it are looked over here, by the same test.
+// Only a stretch of English the answer book prints counts: a book that prints no essay is no fault.
+function unstoredEssayIssues({ source, sourceReferences, confirmation }) {
+  if (!confirmation || !sourceReferences) return []
+  const stored = new Map((source.groups ?? []).map(group => [group.groupId, group.writingTask?.officialModelAnswer?.trim()]))
+  return missingEssays({ groups: sourceReferences.groups, review: [] }, confirmation, source)
+    .filter(({ taskType, page }) => page && !stored.get(sourceReferences.groups.find(group => group.taskType === taskType).groupId))
+    .map(({ taskType, page, text }) => ({ key: issueKey({ ruleId: 'E5.printed-essay-not-stored', excerpt: `${taskType}:${text}` }), ruleId: 'E5.printed-essay-not-stored', level: 'fail', excerpt: text,
+      message: `${taskType === 'application' ? '应用文' : '读后续写'}没有收进范文，答案卷第 ${page} 页印着成段英文；对原页，是范文就补收` }))
+}
+
 /**
  * A finding with `doubt` waits for settleWords: the production server has no full dictionary to ask.
  * `ignoreJoins`: judge the paper as it came in, before anybody joined its paragraphs (grading S1 and S2).
@@ -104,6 +116,7 @@ export function scanPaper(dir, { words, ignoreJoins = false, scripts = false } =
       overwritten: boxes ? overwrittenLines({ evidence, confirmation }) : [], pageMarks: repeatedPageTops(confirmation) }),
     ...storedTextIssues(materialization),
   ]
+  issues.push(...unstoredEssayIssues(paper))
   issues.push(...referenceTextIssues({ sourceReferences: paper.sourceReferences, materialization: source, spellingReview: paper.review, known: new Set(issues.map(({ key }) => key)) }))
   const content = asset?.content ?? {}
   for (const group of Object.values(content.groups ?? {})) {

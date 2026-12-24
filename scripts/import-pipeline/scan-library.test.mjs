@@ -60,6 +60,24 @@ test('the scan lists findings and says what it could not check; a range picks up
   assert.equal(scanRange(root, { from: 1, maxPacked: 1 }).next, 2)
 })
 
+test('an older paper whose answer book prints an essay it never stored is listed, one that prints none is not (BUB-679)', t => {
+  const root = mkdtempSync(path.join(tmpdir(), 'library-scan-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  const paper = (id, lines, writingTask = {}) => {
+    const dir = path.join(root, id, 'versions/v1')
+    const documents = [{ documentId: 'answers', role: 'official_answers' }]
+    write(path.join(dir, 'source-evidence/m.bin'), { schemaVersion: 'nck1-source-materialization-v4', documents, answers: [], groups: [{ groupId: 'w', family: 'application-writing', blocks: [], questions: [], writingTask: { taskType: 'application', prompt: '', ...writingTask } }] })
+    write(path.join(dir, 'source-evidence/c.bin'), { schemaVersion: 'nck1-ocr-source-confirmation-v2', documents: [{ documentId: 'answers', pages: [{ page: 7, orderedItems: lines.map((text, index) => ({ itemId: `i${index}`, text })) }] }] })
+    write(path.join(dir, 'source-references-v1.json'), { groups: [{ groupId: 'w', taskType: 'application', essays: { entries: [] }, scoring: { entries: [] } }] })
+  }
+  const essay = Array.from({ length: 5 }, () => 'He ran home fast and told his mother about the match he had won.')
+  paper('paper-a', ['第四部分 写作', '【答案】Dear Sam,', ...essay])
+  paper('paper-b', ['第四部分 写作', '第一节 应用文（略）'])
+  paper('paper-c', ['第四部分 写作', '【答案】Dear Sam,', ...essay], { officialModelAnswer: 'He ran home.' })
+  const found = scanRange(root).reports.map(({ issues, failed }) => [failed, issues.filter(({ ruleId }) => ruleId.startsWith('E')).map(({ ruleId, message }) => [ruleId, /第 7 页/u.test(message)])])
+  assert.deepEqual(found, [[undefined, [['E5.printed-essay-not-stored', true]]], [undefined, []], [undefined, []]])
+})
+
 test('one list, worst paper first, with the republish list each paper already stands on', () => {
   assert.match(libraryList({ reports: [{ paperId: 'paper-a', version: 'v1', unchecked: [], issues: [{ key: 'k', ruleId: 'T1.straight-apostrophe', level: 'fail', excerpt: 'It\'s', message: 'm', at: '/listening/transcript/4/text' }] }] }).tsv, /听力原文第 5 段\n$/u)
   const issue = (ruleId, level) => ({ key: ruleId, ruleId, level, excerpt: 'a\tb', message: 'm' })
