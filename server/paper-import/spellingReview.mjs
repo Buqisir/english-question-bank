@@ -71,7 +71,9 @@ function sameNumbers(before, after) {
   // Only an English month-day date may gain a space after its comma (June 1,1989).
   const dates = (text) => text.replace(MONTH_DAY_YEAR, '$1,$2')
   const numbers = (text) => JSON.stringify(dates(text).match(/[-+−±$£€¥]?\d+(?:[.,:]\d+)*(?:%|°[CF]?)?/gu) ?? [])
-  return numbers(before) === numbers(after)
+  // A clock time may lose the spaces around its colon (8 : 30); sealed reviews keep the plain comparison.
+  const times = (text) => text.replace(/\b(\d{1,2}) ?: ?(\d{2})\b/gu, '$1:$2')
+  return numbers(before) === numbers(after) || numbers(times(before)) === numbers(times(after))
 }
 
 export const SPELLING_REVIEW_INSTRUCTIONS = `Review every supplied text target in its full group context against the immutable source.

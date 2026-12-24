@@ -329,6 +329,13 @@ test('a web or email address is never respaced; the marks around it are (BUB-627
   equal(effectiveText(review.targets[0]), text.replace('org,then', 'org, then'))
 })
 
+test('spaces around the colon of a clock time go, with one finding for the whole paper (BUB-679)', () => {
+  const fixed = text => effectiveText(planReviewTextEdits({ schemaVersion: 'source-text-review-v5', targets: [target('/groups/0/blocks/0/content/0/text', text)] }, new Set(['T3.time-colon-spacing'])).review.targets[0])
+  equal(fixed('From 10: 30 to 11 : 30, then at 9 :15.'), 'From 10:30 to 11:30, then at 9:15.')
+  equal(fixed('10: 30 a.m. to 11: 00 a.m.'), '10:30 a.m. to 11:00 a.m.')
+  equal(fixed('A score of 8: 300 and 8:30.'), 'A score of 8: 300 and 8:30.')
+})
+
 // The paper keeps the two halves of a joined paragraph; a lecture written since reads them as one (BUB-637).
 for (const { name, document, group, validate } of lectureFixtures().filter(({ family }) => family !== 'reading')) {
   test(`${name}: an edit in either half of a joined paragraph moves the lecture of the whole one`, () => {

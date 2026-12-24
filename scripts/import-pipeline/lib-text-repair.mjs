@@ -12,6 +12,7 @@ import { markEditClearOfEmphasis } from './spelling-source-emphasis.mjs'
 const LATIN = 'A-Za-z'
 // Policies whose reviews admit source_mark edits.
 export const MARK_POLICIES = [TEXT_REVIEW_POLICY, TEXT_REVIEW_POLICY_V4, TEXT_REVIEW_POLICY_V5]
+const SPACED_TIME = String.raw`\b\d{1,2}(?: : ?|: )\d{2}\b`
 const WORD_LEFT = /[\p{L}\p{N}'’]+[)”’]?$/u
 const WORD_RIGHT = /^[(“‘]?[\p{L}\p{N}'’]+/u
 
@@ -31,6 +32,9 @@ const MARK_FIXERS = [
   ['T3.space-before-punctuation', new RegExp(`(?<=[${LATIN}]) +[.,;!?](?=\\s|$|[”’)])`, 'gmu'), mark => mark.trim(),
     '删去英文标点前多余的空格。'],
   ['T3.no-space-after-percent', new RegExp(`%(?=[${LATIN}])`, 'gu'), () => '% ', '% 后补一个空格。'],
+  // A correction must show a word: the one before the time, or the one after it when it opens the line.
+  ['T3.time-colon-spacing', new RegExp(`(?<![${LATIN}])[${LATIN}]+ ${SPACED_TIME}|(?<![${LATIN}\\d] ?)${SPACED_TIME} ?[${LATIN}]+`, 'gu'), time => time.replace(/ ?: ?/u, ':'),
+    '时间冒号两侧不留空格。'],
   ['T3.bullet-spacing', /(?<=^|\s)[●•▪◆](?=\S)/gmu, mark => `${mark} `, '项目符号后补一个空格。'],
   ['T6.chinese-punctuation-in-english', new RegExp(`(?<=[${LATIN}])[，。；：？！](?= ?[${LATIN}])`, 'gu'),
     mark => ({ '，': ',', '。': '.', '；': ';', '：': ':', '？': '?', '！': '!' })[mark] + ' ',
