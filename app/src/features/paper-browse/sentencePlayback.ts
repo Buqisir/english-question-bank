@@ -86,7 +86,10 @@ export class SentencePlayback {
 
   private pass(index: number, repeating: boolean) {
     const sentence = this.sentences[index]
-    return repeating ? sentence.passes[1] ?? sentence.passes[0] : sentence.passes[0]
+    const { start, end } = repeating ? sentence.passes[1] ?? sentence.passes[0] : sentence.passes[0]
+    // 句末可能比这一段录音的末尾还晚一点（BUB-669）；播放条到段尾就停，这里要先到，循环和句末停才算得上。
+    const last = (listeningAudioRange(this.audio)?.endSeconds ?? Infinity) - 2 * EDGE
+    return { start, end: end > last && last > start ? last : end }
   }
 
   isRepeating(time = this.audio.currentTime) { return time + EDGE >= this.repeatStart }
@@ -112,6 +115,8 @@ export class SentencePlayback {
   /** 从某句句首（seconds）开始播：WebKit 上提前一点，提前的这截仍算那一句。听原句等外部跳转也走这里。 */
   seekWithLead(seconds: number, index = this.indexAt(seconds)) {
     this.lead = this.leadSeconds > 0 ? { index, until: seconds } : null
+    // 当前句马上换成要去的那句，免得下一帧以为是上一句刚念完。
+    if (!this.state.loop && index !== this.state.current) this.set({ current: index })
     this.seek(leadInSeconds(this.audio, seconds, this.leadSeconds))
   }
 
@@ -200,6 +205,7 @@ export class SentencePlayback {
     if (this.ownSeek) { this.ownSeek = false; return }
     this.lead = null
     this.stoppedAt = -1
+    if (!this.state.loop) this.set({ current: this.indexAt(this.audio.currentTime) })
   }
 
   /** 用户拖了进度条：拖出循环的那句就退出循环。 */
@@ -243,7 +249,14 @@ export class SentencePlayback {
       return
     }
     const index = this.here()
-    if (index !== this.state.current) this.set({ current: index })
+    const previous = this.state.current
+    // 两句挨得紧时，上一句的止点就是这一句的起点：先看上一句是不是刚念完，再换到这一句。
+    if (autoStop && previous >= 0 && index === previous + 1 && previous !== this.stoppedAt && !this.audio.seeking) {
+      this.stoppedAt = previous
+      this.audio.pause()
+      return
+    }
+    if (index !== previous) this.set({ current: index })
     if (this.lead && time >= this.lead.until - EDGE) this.lead = null
     if (autoStop && index >= 0 && index !== this.stoppedAt && time >= this.pass(index, this.isRepeating(time)).end - EDGE) {
       this.stoppedAt = index

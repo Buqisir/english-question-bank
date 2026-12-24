@@ -2,6 +2,7 @@
 // 停顿也常算在下一句头上。照它停，最后一个音被切掉；照它起，先听到上一句的尾巴和大半秒空白。
 // 这里看整卷录音每 10 毫秒的响度，在标注的句界附近找两句之间真正的停顿：句末放到停顿开始后一点，句首从停顿结束前一点起。
 // 听力录音句间停顿多在 0.5–1 秒，词里的停顿（t、p、k 爆破前）不到 0.15 秒，所以取附近最长的那段，不取最近的。
+// 改了规则要同时换版本号和前端地址里的 ?sentences=（浏览器把那个地址记一年）。
 export const EDGE_RULE_VERSION = 'listening-edges-1'
 export const FRAME_SECONDS = 0.01
 
@@ -119,8 +120,9 @@ export function sentenceEdges(envelope, marks) {
       if (after) out[index].start = Math.max(pause.end - LEAD_KEEP, before ? (pause.start + pause.end) / 2 : 0)
     } else {
       const split = quietestPoint(envelope, left - 0.05, Math.max(left, right) + 0.4)
-      if (before) out[index - 1].end = split
-      if (after) out[index].start = split
+      // 录音掐头去尾、段落两头没有停顿：至少放满标注的那一截。
+      if (before) out[index - 1].end = after ? split : Math.max(split, before.end)
+      if (after) out[index].start = before ? split : Math.min(split, after.start)
     }
   }
   // 标注错位的句子不挪起点，只把句尾放宽到不碰下一句。
@@ -140,12 +142,14 @@ export function sentenceEdges(envelope, marks) {
 /** 整份讲评（存着的原样）→ { 句 id: [[起, 止], …每一遍] }。 */
 export function analysisEdges(envelope, analysis) {
   const out = {}
+  const seconds = envelope.length * FRAME_SECONDS
   for (const material of Object.values(analysis?.materials ?? {})) {
     const sentences = (material?.sentences ?? []).filter(sentence => sentence?.passes?.length)
     const passes = sentences[0]?.passes.length ?? 0
     if (sentences.some(sentence => sentence.passes.length !== passes)) continue
     for (const sentence of sentences) out[sentence.id] = []
     for (let pass = 0; pass < passes; pass += 1) {
+      if (sentences.at(-1).passes[pass].end > seconds + 1) throw new Error('录音比逐句时间短，没有解完')
       const marks = sentences.map(sentence => ({ ...sentence.passes[pass], chars: String(sentence.en ?? '').length }))
       sentenceEdges(envelope, marks).forEach(({ start, end }, index) => out[sentences[index].id].push([start, end]))
     }

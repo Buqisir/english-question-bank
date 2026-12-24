@@ -175,6 +175,13 @@ export function createListeningDictationRoutes({ enabled = listeningDictationEna
   /** 每句起止要按吸过停顿的剪口给（第一次打开时读一下原录音的波形，之后走缓存）。 */
   const refinedPlan = (context, resolved) => cache.plan(resolved.clipIdentity, audioJob(context, resolved))
 
+  // 句子的起止在后台算好的那一刻音频会换一条（BUB-669）；这时已经打开的页面手里还是旧地址，照旧给它那一条。
+  function resolvedForClip(context, sheet, clip, options, resolved = resolveDictationPlayback(context, sheet, options)) {
+    if (clip === resolved.clipIdentity || !context.listeningEdges) return resolved
+    const stored = resolveDictationPlayback({ ...context, listeningEdges: null }, sheet, options)
+    return clip === stored.clipIdentity ? stored : resolved
+  }
+
   async function sendClip({ request, response, context, resolved, clip }) {
     if (clip !== resolved.clipIdentity) throw dictationError(404, 'LISTENING_DICTATION_NOT_FOUND', '音频已更新，请刷新页面。')
     const bytes = await cache.get(resolved.clipIdentity, audioJob(context, resolved))
@@ -184,11 +191,11 @@ export function createListeningDictationRoutes({ enabled = listeningDictationEna
   const teacherAudio = async ({ request, response, context, match: [, id, clip], withStore }) => {
     const { sheet } = withStore(store => store.get(id))
     await prepareSources(context, sheetPaperIds(sheet))
-    const resolved = resolveDictationPlayback(context, sheet)
+    const resolved = resolvedForClip(context, sheet, clip)
     await sendClip({ request, response, context, resolved, clip })
   }
-  const publicAudio = async ({ request, response, context, match: [, , clip], resolved }) => {
-    await sendClip({ request, response, context, resolved, clip })
+  const publicAudio = async ({ request, response, context, match: [, , clip], found, resolved }) => {
+    await sendClip({ request, response, context, clip, resolved: resolvedForClip(context, found.sheet, clip, { publicOnly: true }, resolved) })
   }
 
   return [

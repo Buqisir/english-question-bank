@@ -44,7 +44,8 @@ const transcriptLines = lines.map(([s, en]) => `${s}: ${en}`)
 const lineStart = index => transcriptLines.slice(0, index).reduce((sum, line) => sum + line.length + 1, 0) + lines[index][0].length + 2
 const sentences = lines.map(([speaker, en, zh], index) => ({
   id: `${segmentId}:${index + 1}`, speaker, en, zh, utf16Start: lineStart(index), utf16End: lineStart(index) + en.length,
-  passes: [{ start: index * 2, end: index * 2 + 1.9 }],
+  // 头两句首尾相接（中间没有停顿的句子就是这样）：句末停也要停得住。
+  passes: [{ start: index * 2, end: index * 2 + (index === 0 ? 2 : 1.9) }],
   ...(index === 2 ? { questionNumbers: [1] } : {}),
 }))
 const at = (sentence, word) => sentence.indexOf(word)
