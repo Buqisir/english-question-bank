@@ -101,6 +101,11 @@ export function createWordReviewStore(db) {
     rekeyCard(userId, cardId, sourceId) {
       db.prepare('UPDATE word_review_cards SET source_id = ? WHERE user_id = ? AND id = ?').run(sourceId, userId, cardId)
     },
+    /** 只改卡上记的编号；没变就不写。 */
+    setAnchor(userId, cardId, anchor, nowIso) {
+      const json = JSON.stringify(anchor)
+      db.prepare('UPDATE word_review_cards SET anchor_json = ?, updated_at = ? WHERE user_id = ? AND id = ? AND anchor_json IS NOT ?').run(json, nowIso, userId, cardId, json)
+    },
     /** 把一张卡并进另一张：作答记录归过去，排程用留下那张的。 */
     mergeCard(userId, fromId, intoId) {
       db.prepare('UPDATE word_review_log SET card_id = ? WHERE user_id = ? AND card_id = ?').run(intoId, userId, fromId)
