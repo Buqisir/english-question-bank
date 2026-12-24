@@ -95,17 +95,20 @@ export const effectiveText = target => {
 // Adds the fixes to a sealed review. Existing decisions are kept; a new edit that overlaps one is
 // dropped. Option-punctuation fixes come in as explicit edits (see optionPunctuationEdits).
 // `emphasis` (jsonPointer → ranges, loadSpellingSourceEmphasis) keeps a mark fix on one side of a mark boundary.
-export function planReviewTextEdits(review, rules, extraEdits = new Map(), emphasis = new Map()) {
+// `transcripts(index)`: whether these rules may set the marks of that listening transcript too.
+const TRANSCRIPT_RULES = new Set(['T1.straight-double-quote', 'T1.straight-apostrophe', 'T3.time-colon-spacing'])
+export function planReviewTextEdits(review, rules, extraEdits = new Map(), emphasis = new Map(), { transcripts = () => false } = {}) {
   const next = structuredClone(review)
   const changes = []
   for (const target of next.targets) {
     if (/^\/answers\//u.test(target.jsonPointer)) continue
     const extra = extraEdits.get(target.jsonPointer) ?? []
-    // A transcript takes only edits a person pointed at (X1): no page-wide rule rewrites what was heard.
-    const proposed = (/^\/listening\/transcript\//u.test(target.jsonPointer)
-      ? extra.filter(edit => edit.ruleId === REVIEWED_EDIT_RULE)
-      : [...goldenFixes(target.before, rules), ...markFixes(target.before, rules)
-        .flatMap(edit => markEditClearOfEmphasis(edit, emphasis.get(target.jsonPointer) ?? []) ?? []), ...extra])
+    // No page-wide rule rewrites what was heard: a transcript takes the edits a person pointed at (X1), and
+    // rules that only set its quotes, apostrophes and clock times (BUB-679).
+    const heard = /^\/listening\/transcript\/(\d+)\//u.exec(target.jsonPointer)
+    const own = !heard ? rules : transcripts(Number(heard[1])) ? TRANSCRIPT_RULES.intersection(rules) : new Set()
+    const proposed = [...goldenFixes(target.before, own), ...markFixes(target.before, own)
+      .flatMap(edit => markEditClearOfEmphasis(edit, emphasis.get(target.jsonPointer) ?? []) ?? []), ...heard ? extra.filter(edit => edit.ruleId === REVIEWED_EDIT_RULE) : extra]
       .sort((a, b) => a.start - b.start)
     const kept = []
     for (const edit of proposed) {
@@ -329,15 +332,15 @@ export function listeningEditMoved(listeningEdits, segmentId, { start, before, a
 // One mark changed in a listening transcript: the listening lecture keeps the transcript, each sentence's
 // text and UTF-16 range, and the quoted evidence. All of them follow the same splice, translations stay.
 // The lecture text also carries the listening edits (sport → sports), so offsets may differ from the
-// reviewed run: the splice is found by the words around it, which must occur once.
+// reviewed run: the splice is found by the words around it, which must occur once, unless both texts are the same.
 export function syncListeningText(analysis, segmentId, { start, before, after, oldText }) {
   const material = analysis?.materials?.[segmentId]
   if (!material) return []
   const text = material.transcript
   const contextStart = Math.max(0, start - 12)
   const context = oldText.slice(contextStart, start + before.length + 12)
-  const found = text.indexOf(context)
-  if (found < 0 || text.indexOf(context, found + 1) >= 0) return [`${segmentId} 的讲评原文里找不到唯一的改动处`]
+  const found = text === oldText ? contextStart : text.indexOf(context)
+  if (found < 0 || text !== oldText && text.indexOf(context, found + 1) >= 0) return [`${segmentId} 的讲评原文里找不到唯一的改动处`]
   const at = found + start - contextStart
   const end = at + before.length
   const next = text.slice(0, at) + after + text.slice(end)
