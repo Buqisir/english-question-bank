@@ -3,16 +3,16 @@
  "note": "过生词 3000 词条的配图覆盖：服务端读词条（含已冻结的单词纸快照）时把 visual 换成这里的图；带 example 的是 sentence-scene 图，卡上例句一并换成图绑定的那句。withOwnExample=图配卡上自己的例句（direct-sense），withBoundExample=图配绑定例句，unchanged 不在表里（原图已是 direct-sense 好图），vocabOnlyKept=过生词保图例外（词典和背词撤图、单词纸照旧用撤图前的图，批次 withdrawn scope vocab-only），captionReviewKept=主图例句复核只改词典和背词、单词纸照旧（primary-caption-review-v1.json 的 vocabKeep）。由 scripts/word-books/build-vocabulary-visuals.mjs 从词书生成，不要手改。",
  "stats": {
   "words": 3000,
-  "withOwnExample": 516,
-  "withBoundExample": 2480,
+  "withOwnExample": 515,
+  "withBoundExample": 2481,
   "unchanged": 504,
   "sceneSkipped": 0,
   "missing": 4,
   "vocabOnlyKept": 13,
   "captionReviewKept": 62,
   "otherSense": 3,
-  "firstMeaning": 406,
-  "offMeaning": 12
+  "firstMeaning": 415,
+  "offMeaning": 11
  },
  "missing": [
   {
@@ -1966,14 +1966,14 @@
    }
   },
   "gaokao-frequency-0816-track": {
-   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-track--s7--b016r1--v3.svg",
-   "alt": "配图：科学家用小型无线电标签跟踪海龟。",
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-track--s4--b053r1--v3.svg",
+   "alt": "配图：熊的足迹一直通到河边。",
    "version": "word-books-eqb-original-svg-v2",
    "example": {
     "candidateId": "v",
-    "english": "Scientists track the turtles with small radio tags.",
-    "chinese": "科学家用小型无线电标签跟踪海龟。",
-    "highlight": "track"
+    "english": "Bear tracks led down to the river.",
+    "chinese": "熊的足迹一直通到河边。",
+    "highlight": "tracks"
    },
    "binding": {
     "mode": "sentence-scene",
@@ -7287,13 +7287,13 @@
    }
   },
   "gaokao-frequency-1118-youth": {
-   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/gaokao-frequency-1118-youth--youth-volunteer-library--v3.svg",
-   "alt": "配图：我们镇上很多青年人周末在图书馆做志愿者。",
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-youth--s1--b053r1--v3.svg",
+   "alt": "配图：奶奶年轻时是个舞蹈演员。",
    "version": "word-books-eqb-original-svg-v2",
    "example": {
     "candidateId": "v",
-    "english": "Many youth in our town volunteer at the library on weekends.",
-    "chinese": "我们镇上很多青年人周末在图书馆做志愿者。",
+    "english": "Grandma was a dancer in her youth.",
+    "chinese": "奶奶年轻时是个舞蹈演员。",
     "highlight": "youth"
    },
    "binding": {
@@ -10695,18 +10695,18 @@
    }
   },
   "gaokao-frequency-1279-alarm": {
-   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v1/gaokao-frequency-0210-set.svg",
-   "alt": "烟雾报警器冒出烟雾并向两侧发出声波。",
-   "version": "word-books-eqb-original-svg-v1",
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-alarm--s4--b053r1--v3.svg",
+   "alt": "配图：火警响了，所有人都离开了大楼。",
+   "version": "word-books-eqb-original-svg-v2",
    "example": {
-    "candidateId": "b",
-    "english": "I set the alarm for six o'clock in the morning.",
-    "chinese": "我把闹钟定在早上六点。",
+    "candidateId": "v",
+    "english": "The fire alarm rang, and everyone left the building.",
+    "chinese": "火警响了，所有人都离开了大楼。",
     "highlight": "alarm"
    },
    "binding": {
     "mode": "sentence-scene",
-    "sentenceId": "candidate-b",
+    "sentenceId": "candidate-v",
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
@@ -11751,14 +11751,14 @@
    }
   },
   "gaokao-frequency-1836-stuff": {
-   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-stuff--s4--b006--v3.svg",
-   "alt": "配图：衣柜里塞满了旧衣服。",
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-stuff--s1--b053r1--v3.svg",
+   "alt": "配图：我们家车库里堆满了旧东西。",
    "version": "word-books-eqb-original-svg-v2",
    "example": {
     "candidateId": "v",
-    "english": "The wardrobe is stuffed with old clothes.",
-    "chinese": "衣柜里塞满了旧衣服。",
-    "highlight": "stuffed"
+    "english": "Our garage is full of old stuff.",
+    "chinese": "我们家车库里堆满了旧东西。",
+    "highlight": "stuff"
    },
    "binding": {
     "mode": "sentence-scene",
@@ -13607,13 +13607,13 @@
    }
   },
   "gaokao-frequency-2573-concrete": {
-   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-concrete--s2--b006--v3.svg",
-   "alt": "配图：孩子们用粉笔在水泥地上画画。",
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-concrete--s3--b053r1--v3.svg",
+   "alt": "配图：卡车把湿混凝土倒进了模板里。",
    "version": "word-books-eqb-original-svg-v2",
    "example": {
     "candidateId": "v",
-    "english": "The children drew with chalk on the concrete floor.",
-    "chinese": "孩子们用粉笔在水泥地上画画。",
+    "english": "The truck poured wet concrete into the frame.",
+    "chinese": "卡车把湿混凝土倒进了模板里。",
     "highlight": "concrete"
    },
    "binding": {
@@ -13895,13 +13895,13 @@
    }
   },
   "gaokao-frequency-2725-organ": {
-   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-organ--s2--b024r2--v3.svg",
-   "alt": "配图：这架管风琴有几百根高高的音管。",
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-organ--s1--b053r1--v3.svg",
+   "alt": "配图：心脏是为我们输送血液的器官。",
    "version": "word-books-eqb-original-svg-v2",
    "example": {
     "candidateId": "v",
-    "english": "The organ has hundreds of tall pipes.",
-    "chinese": "这架管风琴有几百根高高的音管。",
+    "english": "The heart is the organ that pumps our blood.",
+    "chinese": "心脏是为我们输送血液的器官。",
     "highlight": "organ"
    },
    "binding": {
@@ -14055,13 +14055,13 @@
    }
   },
   "gaokao-frequency-2162-false": {
-   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/gaokao-frequency-2162-false--true-or-false-quiz--v3.svg",
-   "alt": "配图：读每个句子，判断它是对还是错。",
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-false--s4--b053r1--v3.svg",
+   "alt": "配图：那只旧箱子有一个假底。",
    "version": "word-books-eqb-original-svg-v2",
    "example": {
     "candidateId": "v",
-    "english": "Read each sentence and decide whether it is true or false.",
-    "chinese": "读每个句子，判断它是对还是错。",
+    "english": "The old chest has a false bottom.",
+    "chinese": "那只旧箱子有一个假底。",
     "highlight": "false"
    },
    "binding": {
@@ -17863,13 +17863,13 @@
    }
   },
   "gaokao-frequency-2595-coverage": {
-   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-coverage--s1--b049r1--v3.svg",
-   "alt": "配图：这座信号塔让整个山谷都有手机信号覆盖。",
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-coverage--s2--b053r1--v3.svg",
+   "alt": "配图：这次救援得到了大量新闻报道。",
    "version": "word-books-eqb-original-svg-v2",
    "example": {
     "candidateId": "v",
-    "english": "This tower gives phone coverage to the whole valley.",
-    "chinese": "这座信号塔让整个山谷都有手机信号覆盖。",
+    "english": "The rescue got a lot of news coverage.",
+    "chinese": "这次救援得到了大量新闻报道。",
     "highlight": "coverage"
    },
    "binding": {
@@ -18311,13 +18311,13 @@
    }
   },
   "gaokao-frequency-2872-bat": {
-   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-bat--s1--b025r3--v3.svg",
-   "alt": "配图：一只小蝙蝠紧紧抓着妈妈。",
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-bat--s2--b053r1--v3.svg",
+   "alt": "配图：她用尽全力挥动球棒。",
    "version": "word-books-eqb-original-svg-v2",
    "example": {
     "candidateId": "v",
-    "english": "A baby bat clung to its mother.",
-    "chinese": "一只小蝙蝠紧紧抓着妈妈。",
+    "english": "She swung the bat as hard as she could.",
+    "chinese": "她用尽全力挥动球棒。",
     "highlight": "bat"
    },
    "binding": {
@@ -20167,18 +20167,18 @@
    }
   },
   "gaokao-frequency-2318-chain": {
-   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/gaokao-frequency-2318-chain--same-coffee-shop-in-many-places--v3.svg",
-   "alt": "配图：这家咖啡连锁店在世界各地都有分店。",
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-chain--s3--b053r1--v3.svg",
+   "alt": "配图：他把链条装回了自行车上。",
    "version": "word-books-eqb-original-svg-v2",
    "example": {
-    "candidateId": "b",
-    "english": "This coffee chain has branches all over the world.",
-    "chinese": "这家咖啡连锁店在世界各地都有分店。",
+    "candidateId": "v",
+    "english": "He put the chain back on his bike.",
+    "chinese": "他把链条装回了自行车上。",
     "highlight": "chain"
    },
    "binding": {
     "mode": "sentence-scene",
-    "sentenceId": "candidate-b",
+    "sentenceId": "candidate-v",
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
@@ -38033,12 +38033,19 @@
    }
   },
   "gaokao-frequency-1988-i-llness": {
-   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/koboyo-full-v1/face-thermometer.svg",
-   "alt": "一张正在打喷嚏的病脸。",
-   "version": "word-books-koboyo-full-v1",
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-illness--s2--b053--v3.svg",
+   "alt": "配图：生病让他在床上躺了一个星期。",
+   "version": "word-books-eqb-original-svg-v2",
+   "example": {
+    "candidateId": "v",
+    "english": "Illness kept him in bed for a week.",
+    "chinese": "生病让他在床上躺了一个星期。",
+    "highlight": "Illness"
+   },
    "binding": {
-    "mode": "direct-sense",
-    "displayContract": "image_may_appear_with_headword_only"
+    "mode": "sentence-scene",
+    "sentenceId": "candidate-v",
+    "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
   "gaokao-frequency-1780-december": {
