@@ -47,7 +47,8 @@ function refreshAnalysis(bundle, materialization, aligned, changedSegments, spea
     }
     // A sentence ID and span are meaningful only within their exact transcript.
     const sentences = aligned.find(segment => segment.segment === segmentId)?.sentences ?? []
-    const same = (a, b) => a.en === b.en && a.speaker === b.speaker
+    // Published sentences omit the speaker of an unlabelled passage; the aligner writes null.
+    const same = (a, b) => a.en === b.en && (a.speaker ?? null) === (b.speaker ?? null)
     const translated = next.sentences ?? []
     const currentTranscript = next.transcript === text
     next.sentences = sentences.flatMap(sentence => {
