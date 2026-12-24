@@ -12,7 +12,7 @@ import { ANALYSIS_PDF_EDITION, productFiles } from '../../server/paper-import/pd
 import { PAPER_PDF_EDITIONS } from '../../shared/paperPdfProducts.mjs'
 import { freezeReviewFixture } from '../lib/reviewPublicationFixture.mjs'
 import { makeFixture } from '../verify-nck1-source-materialization.mjs'
-import { assertLectureAnalysisPdf, buildLectureGroupRequest, completeStagedDraft, draftsForMerge, pushPreparedCandidate, withPrintedEssay, writingGivenLines } from './lecture-redo.mjs'
+import { assertLectureAnalysisPdf, buildLectureGroupRequest, completeStagedDraft, draftsForMerge, pushPreparedCandidate, withoutPrintedEssay, withPrintedEssay, writingGivenLines } from './lecture-redo.mjs'
 import { reviewManifest } from './review.mjs'
 
 const base = { id: 'rev-12345678-abcd', paperId: 'paper-fixture' }
@@ -63,6 +63,9 @@ test('merge stores the printed essay in a writing lecture, only where the paper 
   equal(withPrintedEssay(draft, request(null), { w: 'Essay.' }), null)
   equal(withPrintedEssay(draft, { sourceGroup: { material: {} }, authoritativeAnswers: {} }, { undefined: 'Essay.' }), null)
   deepStrictEqual(draft, { taskType: 'application' })
+  // A merged lecture merges again; a text that is neither essay is left for the checks to refuse.
+  deepStrictEqual(withoutPrintedEssay({ ...draft, officialModelAnswer: 'Essay.' }, request('Essay.\n1. Marks'), { w: 'Essay.' }), draft)
+  equal(withoutPrintedEssay({ ...draft, officialModelAnswer: 'Forged.' }, request('Essay.'), { w: 'Essay.' }).officialModelAnswer, 'Forged.')
 })
 
 test('default merge stops when any requested draft is missing', t => {
