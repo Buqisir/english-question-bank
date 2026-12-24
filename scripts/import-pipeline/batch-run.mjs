@@ -882,7 +882,7 @@ export function paperNameKey(name) {
 // and pause the whole batch.
 export function assertListeningLectureReviewed(subject) {
   const stop = listeningLectureStop(subject, advanceListeningLectureReview(subject), { resume: '本批次 --retry' })
-  if (stop) throw new Blocked('needs_listening_review', `${stop.message}\n处理完 --retry`)
+  if (stop) throw new Blocked('needs_listening_review', `${stop.message}\n派工词在 fast/next.json，没有就重跑 fast-import.mjs finish ${subject.paperId}；处理完 --retry`)
 }
 async function submitPaper(ctx, paper) {
   const origin = reviewOrigin()
