@@ -144,6 +144,8 @@ export function mapDomRangeToSegments(
     {
       acceptNode(node) {
         if (!range.intersectsNode(node)) return NodeFilter.FILTER_REJECT
+        // 图下面的「放大看」不是卷面的字：从图前选到图后，跳过它，前后照常选。
+        if (closestElement(node)?.closest('.ps-figure-view')) return NodeFilter.FILTER_REJECT
         if (isForbidden(node)) {
           // Number/option labels are presentation-only, as before. A private or
           // editable region is not: do not silently translate the remainder.

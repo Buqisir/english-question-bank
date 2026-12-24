@@ -10,8 +10,16 @@
   outline: none;
 }
 
-.ps-figure-block > :last-child {
+/* 图下的按键和它们的弹层。卷面是宋体，这些属于界面，用站上的字体（和 index.css 根上的一样）：
+   弹层跟着卷面字体走时，标题要等那套字下载完才出来，第一次打开会空一下。 */
+.ps-figure-view {
   align-self: stretch;
+  flex-shrink: 0;
+  font-family: Inter, "PingFang SC", "Hiragino Sans GB", ui-sans-serif, system-ui, sans-serif;
+}
+
+.ps-figure-view:focus {
+  outline: none;
 }
 
 /* ── 上下排 ─────────────────────────────────────────── */
@@ -317,8 +325,8 @@
   gap: 4px;
   align-self: stretch;
   margin-top: 4px;
-  /* 卷面是宋体，这个键属于界面，用站上的字体（和 index.css 根上的一样）。 */
-  font-family: Inter, "PingFang SC", "Hiragino Sans GB", ui-sans-serif, system-ui, sans-serif;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .ps-figure-block-original {
@@ -335,6 +343,11 @@
   display: block;
   max-width: none;
   height: auto;
+}
+
+/* 放大的普通插图：标记框按图的比例摆。 */
+.ps-figure-picture {
+  position: relative;
 }
 
 /* ── 讲评高亮：颜色和正文依据同一套（PaperSurface.css） ───── */
@@ -456,7 +469,7 @@
   }
 
   /* 按键和开着的弹层都不印。 */
-  .ps-figure-block > :last-child {
+  .ps-figure-view {
     display: none;
   }
 }

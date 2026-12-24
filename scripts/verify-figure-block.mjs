@@ -284,6 +284,85 @@ try {
     assert.equal(await page.evaluate(() => window.questionClicks), 1)
     await page.close()
   }
+  // 没做成图形块的普通插图：手机上照电脑上那么大，图下能放大看，标记框跟着放大；电脑和打印照旧。
+  {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 900 } })
+    const { consumption, groupId, mediaId } = consumptionWith('chart', false)
+    await page.route('**/qa/canonical-reading-consumption.json', route => route.fulfill({ json: consumption }))
+    await page.goto(new URL(`canonical-reading-qa.html?groupId=${encodeURIComponent(groupId)}`, server.resolvedUrls.local[0]).href)
+    const figure = page.locator(`figure[data-canonical-media-id="${mediaId}"]`), image = figure.locator(':scope > img')
+    await image.waitFor()
+    const ratio = value => image.evaluate((node, share) => node.style.setProperty('--ps-canonical-media-width-ratio', share), value)
+    const width = () => image.evaluate(node => Math.round(node.getBoundingClientRect().width))
+    const column = () => figure.evaluate(node => node.closest('.ps-canonical-reading').clientWidth)
+    await ratio(0.25)
+    assert.equal(await width(), Math.round(await column() * 0.25), 'a picture keeps its share of a wide column')
+    assert.equal(await figure.locator('.ps-figure-view').count(), 0, 'nothing is added on a wide screen')
+    await page.setViewportSize({ width: 580, height: 844 })
+    const enlarge = figure.getByRole('button', { name: '放大看' })
+    await enlarge.waitFor()
+    assert.equal(await column(), 318)
+    assert.equal(await width(), 153, 'a small picture is as large as on a computer')
+    // 从图前一段选到图后一段：按键的字不算卷面的字，选词照常。
+    const selected = await figure.evaluate(async node => {
+      const { mapDomRangeToSegments } = await import('/src/features/paper-browse/selection/mapDomSelection.ts')
+      const lines = ['Before the picture.', 'After the picture.'].map((text, index) => {
+        const line = document.createElement('p')
+        line.dataset.canonicalBlockId = `line-${index}`
+        line.textContent = text
+        return line
+      })
+      node.before(lines[0])
+      node.after(lines[1])
+      const range = document.createRange()
+      range.setStart(lines[0].firstChild, 0)
+      range.setEnd(lines[1].firstChild, 5)
+      const streams = lines.map(line => ({ streamId: line.dataset.canonicalBlockId, groupId: null, role: '', text: line.textContent,
+        leaves: [{ kind: 'paragraph', id: line.dataset.canonicalBlockId, start: 0, end: line.textContent.length }] }))
+      const found = mapDomRangeToSegments(range, { paperId: '', sourceRevision: '', streams }, document.body)
+      lines.forEach(line => line.remove())
+      return found?.map(segment => segment.selectedText)
+    })
+    assert.deepEqual(selected, ['Before the picture.', 'After'])
+    await ratio(0.9)
+    assert.equal(await width(), 318, 'a wide picture stops at the column')
+    await page.emulateMedia({ media: 'print' })
+    assert.equal(await width(), Math.round(318 * 0.9), 'print keeps the share')
+    assert(!await enlarge.isVisible(), 'print has no button')
+    await page.emulateMedia({ media: 'screen' })
+    await page.setViewportSize({ width: 390, height: 844 })
+    await image.evaluate(node => {
+      const box = document.createElement('span')
+      box.className = 'ps-figure-region'
+      box.dataset.canonicalFigureRegionId = 'r1'
+      box.dataset.paperEvidenceId = 'e1'
+      box.dataset.paperEvidenceKind = 'support'
+      node.parentElement.style.position = 'relative'
+      box.style.cssText = `left:${node.offsetLeft + node.clientWidth * 0.75}px;top:${node.offsetTop + node.clientHeight / 2}px;width:${node.clientWidth * 0.2}px;height:${node.clientHeight / 4}px`
+      node.after(box)
+    })
+    await enlarge.click()
+    const large = page.getByRole('dialog', { name: '放大看图' })
+    await large.locator('.ps-figure-region').waitFor()
+    await page.waitForTimeout(400)
+    const seen = await large.evaluate(dialog => {
+      const scroller = dialog.querySelector('.ps-figure-block-original')
+      const picture = dialog.querySelector('img').getBoundingClientRect(), mark = dialog.querySelector('.ps-figure-region').getBoundingClientRect()
+      const frame = scroller.getBoundingClientRect()
+      return { at: [mark.left - picture.left, mark.width].map(value => Math.round(value / picture.width * 100)), moved: scroller.scrollLeft > 0,
+        markSeen: mark.left >= frame.left && mark.right <= frame.right, larger: picture.width > 700,
+        named: dialog.querySelectorAll('[data-canonical-figure-region-id], [data-paper-evidence-id]').length,
+        paperFont: /EQB|Times|Termes/i.test(getComputedStyle(dialog.querySelector('.eqb-dialog-title')).fontFamily) }
+    })
+    assert.deepEqual(seen, { at: [75, 20], moved: true, markSeen: true, larger: true, named: 0, paperFont: false })
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await enlarge.waitFor({ state: 'detached' })
+    assert(await large.isVisible(), 'the larger picture stays when the phone is turned')
+    await large.getByRole('button', { name: '关闭' }).click()
+    await large.waitFor({ state: 'detached' })
+    assert(await figure.evaluate(node => node.contains(document.activeElement)), 'the larger picture gives the focus back')
+    await page.close()
+  }
   await Promise.all(Object.keys(blocks).map(async name => {
     const { consumption, groupId, mediaId } = consumptionWith(name)
     const block = blocks[name]

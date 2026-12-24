@@ -7,8 +7,9 @@
  * - 手机上放到版心还不到 11px 就上下排，字用正文大小，图下面给「看原图」。
  * - stack 是 'whole' 的图（图表、地图）不拆，手机上也按原位置缩小，图下面除了「看原图」还给「放大看」：
  *   同一张图连同此刻的高亮放大，左右滑着看（Owner 2026-12-24 同意）。
+ * - 没做成图形块的普通插图（PictureView）手机上也用这个「放大看」。
  */
-import { createElement, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { createElement, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { FIGURE_WHOLE, figureBlockTree, type FigureBlockNode } from '../../../../shared/papersurface/figureBlockTree.mjs'
 import type { CanonicalFigureBlock } from '../../../../shared/paper-normalization/canonicalPaperGroupSurfaceAdapter.mjs'
 import { Eye, ZoomIn } from '../../icons'
@@ -24,6 +25,8 @@ const SMALLEST_TYPE_PX = 11
 const PHONE_WIDTH_PX = 480
 /** 「放大看」里图上的字这么大。 */
 const LARGE_TYPE_PX = 16
+/** 电脑上卷面的版心宽。普通插图不知道图上的字多大，按电脑上的两倍放大，最宽到版心的 1.25 倍（满栏的图，字已经大过正文）。 */
+const COLUMN_WIDTH_PX = 612
 
 function toReact(node: FigureBlockNode | string, key: number): ReactNode {
   if (typeof node === 'string') return node
@@ -74,6 +77,87 @@ function LargeFigure({ figure, width }: { figure: () => Element | null | undefin
   )
 }
 
+/** 图下的「放大看」和它的弹层，分开给：按键可以收起，开着的弹层还在。 */
+function useLargeView({ figure, width, returnFocus }: {
+  figure: () => Element | null | undefined
+  width: number
+  returnFocus: (button: HTMLButtonElement | null) => HTMLElement | null
+}): { button: ReactNode; dialog: ReactNode } {
+  const [open, setOpen] = useState(false)
+  const buttonRef = useRef<HTMLButtonElement>(null)
+  return {
+    button: <Button ref={buttonRef} size="sm" icon={<ZoomIn size={16} aria-hidden="true" />} onClick={() => setOpen(true)}>放大看</Button>,
+    dialog: (
+      <Dialog open={open} onClose={() => setOpen(false)} returnFocus={() => returnFocus(buttonRef.current)} title="放大看图" size="lg" closeLabel="关闭" closeOnBackdrop>
+        <LargeFigure figure={figure} width={width} />
+      </Dialog>
+    ),
+  }
+}
+
+/**
+ * 普通插图（没有图形块）在手机上的「放大看」。放在 figure 里、图的后面；版心不窄时什么也不画。
+ */
+export function PictureView({ image: imageRef, widthRatio }: {
+  image: RefObject<HTMLImageElement | null>
+  /** 占版心宽度的比例；没有时放大到最宽。 */
+  widthRatio?: number
+}): ReactNode {
+  const rootRef = useRef<HTMLDivElement>(null)
+  const [narrow, setNarrow] = useState(false)
+  // 窄过一次就留着：弹层开着时把手机横过来，大图还在。
+  const [used, setUsed] = useState(false)
+  useLayoutEffect(() => {
+    // 和放宽的规则量同一个版心。
+    const column = imageRef.current?.closest('.ps-canonical-reading, .ps-canonical-application-prompt') ?? imageRef.current?.closest('figure')
+    if (!column) return
+    const fit = () => {
+      if (!column.clientWidth) return
+      const isNarrow = column.clientWidth < PHONE_WIDTH_PX
+      setNarrow(isNarrow)
+      if (isNarrow) setUsed(true)
+    }
+    fit()
+    const observer = new ResizeObserver(fit)
+    observer.observe(column)
+    return () => observer.disconnect()
+  }, [imageRef])
+  // 图和图上的标记框一起抄；框按图的比例摆，放大以后还在原处。
+  const picture = useCallback(() => {
+    const image = imageRef.current
+    if (!image?.clientWidth || !image.clientHeight) return null
+    const holder = document.createElement('div')
+    holder.className = 'ps-figure-picture'
+    const copy = image.cloneNode() as HTMLImageElement
+    copy.style.width = '100%'
+    holder.append(copy)
+    for (const region of image.parentElement?.querySelectorAll<HTMLElement>(':scope > .ps-figure-region') ?? []) {
+      const box = region.cloneNode() as HTMLElement
+      box.style.left = `${(region.offsetLeft - image.offsetLeft) / image.clientWidth * 100}%`
+      box.style.top = `${(region.offsetTop - image.offsetTop) / image.clientHeight * 100}%`
+      box.style.width = `${region.offsetWidth / image.clientWidth * 100}%`
+      box.style.height = `${region.offsetHeight / image.clientHeight * 100}%`
+      holder.append(box)
+    }
+    return holder
+  }, [imageRef])
+  const { button, dialog } = useLargeView({
+    figure: picture,
+    width: Math.round(Math.min(2 * (widthRatio ?? 1), 1.25) * COLUMN_WIDTH_PX),
+    returnFocus: from => {
+      if (!from && rootRef.current) rootRef.current.tabIndex = -1
+      return from ?? rootRef.current
+    },
+  })
+  if (!used) return null
+  return (
+    <div ref={rootRef} className="ps-figure-view" data-paper-ui="" onClick={event => event.stopPropagation()}>
+      {narrow && <div className="ps-figure-block-tools">{button}</div>}
+      {dialog}
+    </div>
+  )
+}
+
 export function FigureBlock({ block, widthRatio, source }: {
   block: CanonicalFigureBlock
   /** 原图占版心宽度的比例；没有时按原图自己的像素宽。 */
@@ -86,9 +170,7 @@ export function FigureBlock({ block, widthRatio, source }: {
   const [narrow, setNarrow] = useState(false)
   const layout = small && narrow && !whole ? 'stacked' : 'wide'
   const [originalOpen, setOriginalOpen] = useState(false)
-  const [largeOpen, setLargeOpen] = useState(false)
   const figure = useCallback(() => rootRef.current?.querySelector('.figure-block'), [])
-  const largeButtonRef = useRef<HTMLButtonElement>(null)
   const originalButtonRef = useRef<HTMLButtonElement>(null)
   // 关掉弹层时按键可能已经收起（转成了横屏），焦点就回到图上。
   const backTo = (button: HTMLButtonElement | null) => {
@@ -97,6 +179,7 @@ export function FigureBlock({ block, widthRatio, source }: {
   }
   const idPrefix = useId()
   const typePerWidth = block.fontSize / block.canvas.width
+  const large = useLargeView({ figure, width: Math.round(LARGE_TYPE_PX / typePerWidth), returnFocus: backTo })
   useLayoutEffect(() => {
     const root = rootRef.current
     if (!root) return
@@ -122,21 +205,15 @@ export function FigureBlock({ block, widthRatio, source }: {
     <div ref={rootRef} className="ps-figure-block">
       {drawn}
       {/* 题干里的图长在题目那一格里：按键和弹层里的点击不算点题。 */}
-      <div onClick={event => event.stopPropagation()}>
+      <div className="ps-figure-view" data-paper-ui="" onClick={event => event.stopPropagation()}>
         {small && (
           <div className="ps-figure-block-tools">
-            {whole && narrow && (
-              <Button ref={largeButtonRef} size="sm" icon={<ZoomIn size={16} aria-hidden="true" />} onClick={() => setLargeOpen(true)}>放大看</Button>
-            )}
+            {whole && narrow && large.button}
             <Button ref={originalButtonRef} size="sm" icon={<Eye size={16} aria-hidden="true" />} onClick={() => setOriginalOpen(true)}>看原图</Button>
           </div>
         )}
         {/* 弹层不跟着按键走：开着时把手机横过来，按键会收起，大图还在。 */}
-        {whole && (
-          <Dialog open={largeOpen} onClose={() => setLargeOpen(false)} returnFocus={() => backTo(largeButtonRef.current)} title="放大看图" size="lg" closeLabel="关闭" closeOnBackdrop>
-            <LargeFigure figure={figure} width={Math.round(LARGE_TYPE_PX / typePerWidth)} />
-          </Dialog>
-        )}
+        {whole && large.dialog}
         <Dialog open={originalOpen} onClose={() => setOriginalOpen(false)} returnFocus={() => backTo(originalButtonRef.current)} title="卷面原图" size="lg" closeLabel="关闭" closeOnBackdrop>
           <div className="ps-figure-block-original">
             <img src={source.src} alt="卷面原图" style={{ width: `max(100%, ${Math.min(source.width, 800)}px)` }} />
