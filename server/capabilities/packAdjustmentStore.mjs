@@ -129,7 +129,8 @@ export function readLogEntry(db, id) {
 }
 
 export function listLog(db, limit = 50) {
-  return db.prepare('SELECT * FROM capability_pack_adjustment_log ORDER BY created_at DESC, id DESC LIMIT ?').all(limit)
+  // Two changes in one millisecond keep the order they were written in; the id is random.
+  return db.prepare('SELECT * FROM capability_pack_adjustment_log ORDER BY created_at DESC, rowid DESC LIMIT ?').all(limit)
 }
 
 /** 每种账号类型现在有几个在用的真人账号（授权带来的不算）。 */
