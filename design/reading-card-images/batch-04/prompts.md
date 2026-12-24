@@ -20,7 +20,7 @@
 
 - 这是什么：今天看到的西安城墙，主体是明朝初年修的，西面和南面用上了隋唐时期的旧城墙，后来又多次修整。
 - 看完要明白：西安的老城墙，又高又厚，城门上有城楼。
-- 画面：A massive old Chinese city wall with square teeth along the top runs across the frame. Over its arched gate rises a gate tower with two layers of upturned tiled roofs. On top of the wall two people ride bicycles, which shows how wide it is.
+- 画面：A massive old Chinese city wall with square teeth along the top runs across the frame. Over its arched gate rises a gate tower with two layers of upturned tiled roofs. On top of the wall two people in helmets ride bicycles, which shows how wide it is.
 - 不要：No steps of a mountain wall, no soldiers, no modern towers, no writing over the gate.
 
 ## 4. inform 影响（2021-national-b-1）
@@ -246,7 +246,7 @@
 
 - 这是什么：网站随机给你一个陌生人的地址，你寄一张明信片过去。对方收到并登记以后，就会有另一个陌生人给你寄。
 - 看完要明白：陌生人从世界各地给你寄来明信片。
-- 画面：At her garden gate a girl pulls a postcard showing an elephant out of the letterbox and laughs with surprise. In her other hand she holds three more cards, with a snowy mountain, a windmill and a palm beach, and a postman on a bicycle rides off with a full bag.
+- 画面：At her garden gate a girl pulls a postcard showing an elephant out of the letterbox and laughs with surprise. In her other hand she holds three more cards, with a snowy mountain, a windmill and a palm beach, and a postman in a bicycle helmet rides off on his bicycle with a full bag.
 - 不要：No writing on the cards, no stamps with figures, no parcels.
 
 ## 36. 华盛顿的弗农山庄（2021-zhejiang-jun-11）
@@ -302,7 +302,7 @@
 
 - 这是什么：不是“滚出去”，是把新产品、新办法正式推出，或者从小范围推广到更大的范围。
 - 看完要明白：新东西开始在一条街又一条街上铺开。
-- 画面：Workers lift new hire bicycles, all exactly the same, off a truck and set them into a stand on a street corner. Farther down the street the same stands with the same bicycles already wait at the next corner and the one after that, and a passer-by tries the first one.
+- 画面：Workers lift new hire bicycles, all exactly the same, off a truck and set them into a stand on a street corner. Farther down the street the same stands with the same bicycles already wait at the next corner and the one after that, and a passer-by who has put on a bicycle helmet tries the first one.
 - 不要：No ball rolling, no dough, no writing on the bicycles.
 
 ## 44. extra care 带照护的老年住房（2022-i-7）
