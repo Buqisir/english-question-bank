@@ -112,6 +112,8 @@ test('a rewritten listening lecture changes explanations only, and explains the 
   const items = [{ id: 'i', questionId: 'question:listening:15' }]
   const rewrite = change => { const next = structuredClone(sealed); Object.assign(next.questions['question:listening:15'], { officialAnswer: 'C', reasonZh: '丙' }); change?.(next); return next }
   deepStrictEqual(replaceListeningLecture(sealed, rewrite(), items), ['question:listening:15'])
+  // The evidence of the new answer may stand in another sentence, so that sentence takes the question number.
+  deepStrictEqual(replaceListeningLecture(sealed, rewrite(next => { next.materials.t.sentences[0].questionNumbers = [15] }), items), ['question:listening:15'])
   throws(() => replaceListeningLecture(sealed, rewrite(next => { delete next.materials.t.sentences }), items), /只能改题目讲解/u)
   throws(() => replaceListeningLecture(sealed, rewrite(next => { delete next.questions['question:listening:14'] }), items), /题目和线上对不上/u)
   throws(() => replaceListeningLecture(sealed, rewrite(next => { next.questions['question:listening:15'].reasonZh = '乙' }), items), /讲解还是原来的/u)

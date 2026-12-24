@@ -269,7 +269,8 @@ export function planLectureSync(documents, items, rewritten, replaced = new Set(
 // The rewritten lecture may differ from the sealed one in its questions only: the sentences, their
 // translations and times stay. A corrected question needs a new explanation, not just a new letter.
 export function replaceListeningLecture(sealed, rewritten, items) {
-  const rest = ({ questions: _questions, ...other }) => other
+  // Which questions a sentence answers follows their evidence; finalize checks it against the recording.
+  const rest = ({ questions: _questions, ...other }) => JSON.parse(JSON.stringify(other, (key, value) => key === 'questionNumbers' ? undefined : value))
   if (!isDeepStrictEqual(rest(sealed), rest(rewritten))) stop('重写的听力讲评只能改题目讲解，原文句子、译文和其他字段要和线上一致')
   const [before, after] = [sealed.questions, rewritten.questions]
   if (!isDeepStrictEqual(Object.keys(before).sort(), Object.keys(after).sort())) stop('重写的听力讲评题目和线上对不上')
