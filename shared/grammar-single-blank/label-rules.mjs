@@ -2,7 +2,7 @@
 // 导题写检索元数据时拦下重写（publicSearchMetadata.mjs 的 validateAuthoredPublicSearchMetadata），库里已有的由 label-check.mjs 列出来。
 // 误拦会让导题卡住，所以宁可漏：答案自己说不清时态（情态动词、虚拟语气、缩写否定、空前已有助动词）就放过，
 // 而且只在同一考点里另有一条路线说得通时才拦。要看语境的留在 label-check.mjs，只当疑点。
-import { finiteTense } from './fine.mjs'
+import { BARE_VERBS, finiteTense } from './fine.mjs'
 
 const FINITE = {
   'present-stable-description': ['present'], 'present-frequency-marker': ['present'], 'present-progressive-current-action': ['present-progressive'],
@@ -12,7 +12,7 @@ const FINITE = {
 }
 const RELATIVE = {
   'missing-subject': ['who', 'which', 'that', 'as'], 'missing-object-predicative': ['who', 'whom', 'which', 'that', 'as'],
-  'missing-possessive': ['whose'], 'missing-adverbial': ['when', 'where', 'why', 'that'], 'preposition-relative': ['which', 'whom', 'whose'], 'as-special': ['as'],
+  'missing-possessive': ['whose'], 'missing-adverbial': ['when', 'where', 'why', 'that'], 'preposition-relative': ['which', 'whom', 'whose', 'where'], 'as-special': ['as'],
 }
 const NOUN_CLAUSE = { 'that-clause': ['that'], 'whether-if': ['whether', 'if'], what: ['what', 'whatever'], who: ['who', 'whom', 'whose', 'whoever', 'whomever', 'which', 'whichever'],
   'when-where-why-how': ['when', 'where', 'why', 'how', 'however', 'whenever', 'wherever'] }
@@ -22,18 +22,22 @@ const CLOSED = { 'relative-clause': RELATIVE, 'noun-clause': NOUN_CLAUSE, coordi
 
 const AUXILIARY = /\b(?:am|is|are|was|were|be|been|being|has|have|had|do|does|did|can|could|may|might|must|should|would|will|shall|cannot|to|need|dare|ought|let|make|makes|made|help|helps|helped)\b|n't|n’t|'(?:s|re|ve|d|ll)\b|’(?:s|re|ve|d|ll)\b/i
 
+const MODAL = /\b(?:can|could|may|might|must|should|would|will|shall|cannot|to|need|dare|ought)\b|n't|n’t/i
+
 /** 答案单独就能说清的时态；说不清是 null。 */
 function clearTense(answer, hint, route, before) {
   const parts = answer.trim().toLowerCase().split(/\s+/)
   if (parts.length > 1) {
     // had to walk、did not know、助动词倒装等交给人；只认 be / have / will 打头的完整谓语。
     if (!/^(?:am|is|are|was|were|has|have|had|will|shall)$/.test(parts[0]) || parts[1] === 'to') return null
+    // be going to、be always doing 按意思归路线；空前有情态动词时 have done 只是它的后半截。
+    if (parts[1] === 'going' && parts[2] === 'to' || parts.includes('always') || parts[0] === 'have' && /\b(?:can|could|may|might|must|should|would|will|shall|cannot)\b|n't|n’t|['’]ll\b/i.test(before)) return null
     return finiteTense(answer, hint, route)
   }
   // 单个词：空前有助动词时可能是分词或原形（has already ____、can be collected and ____）。
   if (AUXILIARY.test(before)) return null
   const base = String(hint ?? '').trim().toLowerCase()
-  if (['am', 'is', 'are', 'was', 'were', 'has'].includes(parts[0]) || /(?:ed|[^s]s)$/.test(parts[0]) && parts[0] !== base) return finiteTense(answer, hint, route)
+  if (['am', 'is', 'are', 'was', 'were', 'has'].includes(parts[0]) || /(?:ed|[^s]s)$/.test(parts[0]) && parts[0] !== base && !BARE_VERBS.has(parts[0])) return finiteTense(answer, hint, route)
   return null
 }
 
@@ -62,8 +66,6 @@ export function certainLabelIssues({ facetKey, route, features = [], hint = null
   const fits = words => forms.some(form => words.includes(form))
   return table?.[route] && !fits(table[route]) && Object.values(table).some(fits) ? [{ code: 'word-route', message: `路线 ${route}，答案是 ${forms[0]}` }] : []
 }
-
-const MODAL = /\b(?:can|could|may|might|must|should|would|will|shall|cannot|to|need|dare|ought)\b|n't|n’t/i
 
 /** 拿不准、只当疑点列给人看的同类问题；certainLabelIssues 已经列出的不重复。 */
 export function doubtfulLabelIssues(item) {
