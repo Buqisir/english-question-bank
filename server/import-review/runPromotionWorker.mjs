@@ -722,6 +722,16 @@ export function createPromotionWorkerService({ getStore, afterPublish, waitForMe
       return { ...result, classification: prepared.classification }
     },
     reconcile,
+    // BUB-677: is a publication process alive right now? Unlike busy(), an operation left "unknown" by a
+    // dead process does not count, or it would hold back every later deploy.
+    async running() {
+      const slot = inspectPromotionReservation()
+      if (slot.state !== 'reserved') return false
+      for (const identity of promotionSlotProcessRecords(slot.token)) {
+        if (identity && await matchingReviewProcess(identity) === 'live') return true
+      }
+      return false
+    },
     /** A publication is under way (or left unresolved): background work waits. */
     busy: () => operations.unresolved().length > 0 || Boolean(operations.legacyPublishing()),
     ready() {

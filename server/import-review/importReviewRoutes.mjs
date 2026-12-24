@@ -37,6 +37,7 @@ import { buildPrintHtml as defaultBuildPrintHtml } from '../print-renderer.mjs'
 import { logEvent } from '../observability.mjs'
 import { promotionMemoryGateConfig, waitForPromotionMemoryHeadroom } from './promotionMemoryGate.mjs'
 import { inspectPromotionReservation } from './reviewCompatibilityScheduling.mjs'
+import { SERVER_YIELDING } from '../deployYield.mjs'
 import {
   renderReviewFixedEdition,
   reviewPaginationMetadata,
@@ -86,6 +87,7 @@ const ownerPublicationErrors = new Map([
   ['IMPORT_REVIEW_PROMOTION_VISIBILITY_CONFLICT', '本次发布范围与原发布记录冲突。请刷新状态并核对当前发布范围。'],
   ['IMPORT_REVIEW_PROMOTION_BUSY', '发布服务正忙，请稍后刷新状态。'],
   ['IMPORT_REVIEW_PROMOTION_MEMORY_BUSY', '服务器内存紧张，这次没有发布。请过几分钟再试。'],
+  ['SERVER_YIELDING', '网站正在更新，这次没有发布。请过几分钟再试。'],
   ['IMPORT_REVIEW_PROMOTION_WITHDRAWN', '这一版已撤回。请让 Agent 返修后软发布新版，再转正。'],
   ['IMPORT_REVIEW_PUBLICATION_CONTENT_REJECTED', '发布内容与已审核内容不一致。请联系维护者核对原审核记录。'],
   ['IMPORT_REVIEW_APPROVAL_IDENTITY_MISMATCH', '发布内容未能匹配原审核记录。请刷新状态并联系维护者核对。'],
@@ -556,7 +558,7 @@ export function createImportReviewRoutes({
       decodeURIComponent(match[1]), match[2], sha256(String(input?.requestSecret || '')), actor,
     )
     context.sendJson(response, result.status === 'published' ? 201 : 200, result)
-  })))
+  }), { longJob: 'publication' }))
 
   routes.push(defineRoute('GET', /^\/api\/import-reviews\/publication-requests\/([^/]+)\/confirmation$/, route(async ({ response, context, match }) => {
     if (!scopedPublicationEnabled) throw reviewError('IMPORT_REVIEW_SCOPED_PUBLICATION_DISABLED', 'Scoped publication is disabled', 404)
@@ -701,7 +703,7 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
       const result = method === 'GET' ? promotionService.rollbackStatus(paperId, operationId)
         : promotionService.rollback(paperId, operationId, await context.readJsonBody(request, { maxBytes: 1024 }))
       context.sendJson(response, 200, result)
-    })))
+    }), method === 'POST' ? { longJob: 'publication' } : {}))
   }
 
   routes.push(defineRoute('POST', /^\/api\/import-agent-reviews\/papers\/([^/]+)\/promotions$/, route(async ({
@@ -745,7 +747,7 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
       promotion: result.promotion,
       ...(result.operationId ? { operationId: result.operationId } : {}),
     })
-  })))
+  }), { longJob: 'publication' }))
 
   routes.push(defineRoute('POST', /^\/api\/import-agent-reviews\/papers\/([^/]+)\/shipping-guards$/, route(async ({
     request,
@@ -889,7 +891,7 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
     const metrics = {}
     const revision = await store.finalizeUploadedRevision(match[1], { metrics })
     context.sendJson(response, 200, { revision, metrics })
-  })))
+  }), { longJob: 'finalize' }))
 
   routes.push(defineRoute('POST', /^\/api\/import-agent-reviews\/papers\/([^/]+)\/revisions\/([^/]+)\/proofread-ocr$/, route(async ({
     request, response, context, match,
@@ -903,7 +905,7 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
     context.sendJson(response, 200, { receipt: await store.confirmUploadedOcrRevision(
       decodeURIComponent(match[1]), match[2], input, actor, { reviewerKind: 'import_agent' },
     ) })
-  })))
+  }), { longJob: 'finalize' }))
 
   routes.push(defineRoute('GET', /^\/api\/import-agent-reviews\/revisions\/([^/]+)\/ocr-confirmation$/, route(({
     request,
@@ -1041,7 +1043,7 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
       const result = method === 'GET' ? promotionService.rollbackStatus(paperId, operationId)
         : promotionService.rollback(paperId, operationId, await context.readJsonBody(request, { maxBytes: 1024 }))
       context.sendJson(response, 200, result)
-    })))
+    }), method === 'POST' ? { longJob: 'publication' } : {}))
   }
 
   // Spec S7 (Owner 2026-12-10): a paper with no earlier public version cannot roll
@@ -1055,7 +1057,7 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
     if (!promotionService?.withdraw) throw reviewError('IMPORT_REVIEW_PROMOTION_UNAVAILABLE', '撤回服务暂不可用。', 503)
     const input = await context.readJsonBody(request, { maxBytes: 1024 })
     context.sendJson(response, 200, promotionService.withdraw(decodeURIComponent(match[1]), input, context.session.username))
-  })))
+  }), { longJob: 'publication' }))
 
   // Owner 2026-12-10: a soft-published paper that was never public (one paper imported twice)
   // is taken offline for everyone, the Owner included; a later soft publication brings it back.
@@ -1067,7 +1069,7 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
     if (!promotionService?.takeOffline) throw reviewError('IMPORT_REVIEW_PROMOTION_UNAVAILABLE', '撤下服务暂不可用。', 503)
     const input = await context.readJsonBody(request, { maxBytes: 1024 })
     context.sendJson(response, 200, promotionService.takeOffline(decodeURIComponent(match[1]), input))
-  })))
+  }), { longJob: 'publication' }))
 
   routes.push(defineRoute('GET', /^\/api\/import-reviews\/papers\/([^/]+)\/review-state$/, route(({
     response, context, match,
@@ -1112,7 +1114,7 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
       status: result.status, promotion: result.promotion,
       ...(result.operationId ? { operationId: result.operationId } : {}),
     })
-  })))
+  }), { longJob: 'publication' }))
 
   // Spec S8 / D8 (Owner 2026-12-09): the walkthrough agent, signed in as an import
   // account, hard-publishes a repair of a public paper only when the server finds that
@@ -1133,7 +1135,7 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
       ...(result.status === 'failed' ? { code: result.failure?.failureCode ?? result.promotion?.failureCode ?? 'IMPORT_REVIEW_PROMOTION_FAILED' } : {}),
       ...(result.operationId ? { operationId: result.operationId } : {}),
     })
-  })))
+  }), { longJob: 'publication' }))
 
   // The Owner's daily list of agent hard publications (S8), newest first.
   routes.push(defineRoute('GET', /^\/api\/import-reviews\/agent-hard-publications$/, route(({
@@ -1177,10 +1179,11 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
       const status = Number(error?.status || 500)
       const code = ownerPublicationErrorCode(error?.code)
       const compatibility = code === 'IMPORT_REVIEW_PUBLICATION_COMPATIBILITY_REJECTED' ? error.compatibility : null
+      const notStarted = code === 'IMPORT_REVIEW_PROMOTION_MEMORY_BUSY' || code === SERVER_YIELDING
       const message = compatibility
         ? (error.retryable ? '发布核验尚未完成。请刷新状态后查看审核结果。'
           : '发布预览有变化。请核对差异后重新送审。')
-        : code === 'IMPORT_REVIEW_PROMOTION_MEMORY_BUSY' ? ownerPublicationFailure(code)
+        : notStarted ? ownerPublicationFailure(code)
         : status >= 500 || code === 'IMPORT_REVIEW_PROMOTION_UNKNOWN'
           ? `发布结果待确认。请刷新状态核实。错误编号 ${code}。`
           : ownerPublicationFailure(code)
@@ -1188,10 +1191,10 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
         error: message, code,
         ...(error?.operationId ? { operationId: error.operationId } : {}),
         ...(compatibility ? { compatibility, retryable: error.retryable } : {}),
-        ...(code === 'IMPORT_REVIEW_PROMOTION_MEMORY_BUSY' ? { retryable: true } : {}),
+        ...(notStarted ? { retryable: true } : {}),
       })
     }
-  })))
+  }), { longJob: 'publication' }))
 
   routes.push(defineRoute('GET', /^\/api\/import-reviews\/papers\/([^/]+)$/, route(async ({
     response,
@@ -1315,7 +1318,7 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
       input,
       context.session.username,
     ) })
-  })))
+  }), { longJob: 'finalize' }))
 
   routes.push(defineRoute('POST', /^\/api\/import-reviews\/papers\/([^/]+)\/revisions\/([^/]+)\/confirm-media$/, route(async ({
     request,
@@ -1331,7 +1334,7 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
       input,
       context.session.username,
     ) })
-  })))
+  }), { longJob: 'finalize' }))
 
   routes.push(defineRoute('GET', /^\/api\/import-review-preview\/revisions\/([^/]+)\/consumption$/, route(async ({
     response,
@@ -1753,7 +1756,7 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
       context.sendJson(response, 201, { pack, actor, pageCounts: manifest.pageCounts,
         tiers: Object.fromEntries(manifest.files.map(file => [file.edition, file.plan.tier])) })
     } finally { endPack?.(); upgradePackBusy = false }
-  })))
+  }), { longJob: 'pdf-upgrade-pack' }))
 
   return routes
 }

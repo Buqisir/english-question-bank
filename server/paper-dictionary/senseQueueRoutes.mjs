@@ -150,6 +150,6 @@ export function createSenseQueueRoutes({ rootDir, logger = console, insights = n
         return
       }
       context.sendJson(response, 200, { ok: true, ...(await writeSenseRows(index, load(context).entries, body)) })
-    })),
+    }), { longJob: 'sense-write' }),
   ]
 }

@@ -48,6 +48,7 @@ const storageScripts = [
   'server/paper-canonical/playbackBinding.test.mjs',
   'server/paper-canonical/canonicalValidationWorker.test.mjs',
   'server/import-review/promotionMemoryGate.test.mjs',
+  'server/deployYield.test.mjs',
   'server/import-review/reviewProcessTree.test.mjs',
   'server/draft-paper/draftCanonicalPrepare.test.mjs',
   'server/paper-canonical/routeCanonicalTargets.test.mjs',

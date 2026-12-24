@@ -22,6 +22,7 @@ import { startVectorHealthMonitor } from './monitoring/vectorHealth.mjs'
 import { createExportRoutes } from './exports/exportRoutes.mjs'
 import { closeChromiumPool } from './draft-paper/chromiumPool.mjs'
 import { createHealthRoutes } from './healthRoutes.mjs'
+import { createLongJobsRoute, deployYield, yieldingBody } from './deployYield.mjs'
 import { createSecurityEventCounter } from './securityEvents.mjs'
 import { applySecurityHeaders, createCspReportRoute } from './securityHeaders.mjs'
 import { publicErrorMessage } from './publicError.mjs'
@@ -149,7 +150,7 @@ import { createReviewCompatibilityStore } from './import-review/reviewCompatibil
 import { startReviewCompatibilityWorker } from './import-review/runReviewCompatibilityWorker.mjs'
 import { createAutomaticReviewSubjectBackfillStore } from './import-review/automaticReviewSubjectBackfill.mjs'
 import { createImportReviewRoutes } from './import-review/importReviewRoutes.mjs'
-import { heavyWorkHolder } from './import-review/promotionMemoryGate.mjs'
+import { heavyWorkHolder, heavyWorkWaiting } from './import-review/promotionMemoryGate.mjs'
 import { createPromotionWorkerService } from './import-review/runPromotionWorker.mjs'
 import { inspectPromotionReservation, acquireReviewCompatibilityLeader } from './import-review/reviewCompatibilityScheduling.mjs'
 import { createSourceIntakeNotifier } from './source-intake/sourceIntakeNotifier.mjs'
@@ -757,6 +758,7 @@ export const serverRoutes = [
     importOpsDbPath: importReviewDbPath, blobStore: configuredBlobStore, paperAssetsDir,
     onReady: warmLibraryIndexes, // BUB-559: after the deploy's readiness probe, not during the start
   }),
+  createLongJobsRoute({ publicationRunning: () => singlePaperPromotionService.running() }),
   createCspReportRoute({ defineRoute, noteSecurityEvent: name => serverContext.noteSecurityEvent?.(name) }),
   ...createAuthRoutes(),
   ...createAgentRoutes({ getReviewStore: getImportReviewStore }),
@@ -4492,6 +4494,7 @@ const AUTH_PUBLIC_ROUTES = [
   { method: 'GET', pattern: /^\/api\/health$/ },
   { method: 'GET', pattern: /^\/api\/health\/deep$/ },
   { method: 'GET', pattern: /^\/api\/health\/ready$/ },
+  { method: 'GET', pattern: /^\/api\/health\/long-jobs$/ }, // answers this host only (BUB-677)
   // Health check S3: browsers post CSP Report-Only violations without a session.
   { method: 'POST', pattern: /^\/api\/csp-report$/ },
   // BUB-639: page errors and stalls, also from the student QR pages that have no login (improvement-log/clientLog.mjs).
@@ -4740,6 +4743,26 @@ export async function serverRouteBeforeHandle(route, input) {
   return false
 }
 
+// BUB-677: runs a request through the routes. A route marked `longJob` is registered until its handler
+// ends (also when the client has gone), or refused before its body is read while a deploy waits to restart.
+async function runRoutesWithLongJobs(input) {
+  let endJob = null
+  try {
+    return await runRoutes(serverRoutes, input, {
+      onMatch: noteMatchedRoute,
+      async beforeHandle(route, matched) {
+        if (await serverRouteBeforeHandle(route, matched)) return true
+        if (!route.longJob) return false
+        endJob = deployYield.begin(route.longJob)
+        if (endJob) return false
+        matched.response.setHeader('retry-after', '15')
+        sendJson(matched.response, 503, yieldingBody())
+        return true
+      },
+    })
+  } finally { endJob?.() }
+}
+
 // ADR-0030: a typo in `requires` must fail at boot, not silently 403 every caller.
 export function assertRouteCapabilitiesKnown(routes) {
   for (const route of routes) {
@@ -4927,14 +4950,14 @@ async function handleRequest(request, response) {
       }
       await awaitRouteLibraryIndexes(LIBRARY_STORE_ROUTES, request.method, url.pathname, { session: authResult.session, authMode: authResult.authMode })
       await waitForGrammarRefresh(grammarSingleBlankStore, url.pathname)
-      if (await runRoutes(serverRoutes, {
+      if (await runRoutesWithLongJobs({
         request,
         response,
         url,
         context: authResult.session
           ? { ...serverContext, session: authResult.session, authMode: authResult.authMode }
           : { ...serverContext, authMode: authResult.authMode, ...(authResult.agent ? { agent: authResult.agent } : {}) },
-      }, { beforeHandle: serverRouteBeforeHandle, onMatch: noteMatchedRoute })) return true
+      })) return true
 
       return false
     })
@@ -5023,7 +5046,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   })
   // BUB-577: the papers readers open most lately are validated ahead of them, one low-priority child process at a time.
   const validatedCacheWarm = startValidatedCacheWarm({ rootDir, log: logEvent, busy: () => (draining && 'stopping') || backgroundTurns.active()
-    || (singlePaperPromotionService.busy() && 'publication') || heavyWorkHolder()
+    || (singlePaperPromotionService.busy() && 'publication') || heavyWorkHolder() || (heavyWorkWaiting() && 'heavy-waiting')
+    || (deployYield.current() && 'deploying')
     || (serverContext.otterIndex?.writerState?.()?.reconciling && 'dictionary') || null })
   server.once('close', () => { validatedCacheWarm.stop(); singlePaperPromotionService.stop(); void compatibilityWorker.stop(); importOpsPrune.stop(); validatedCachePass.stop() })
   // BUB-323 B4: on SIGTERM (every deploy's `systemctl restart`), stop

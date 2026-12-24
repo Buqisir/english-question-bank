@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import { cloudSecret } from '../lib/cloudEnv.mjs'
+import { fetchThroughDeploy } from '../lib/serverYielding.mjs'
 import { execFileSync } from 'node:child_process'
 import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import {
@@ -240,14 +241,14 @@ async function api(
   const credentialHeaders = connection?.headers ?? (credential === 'shipping'
     ? { authorization: `Bearer ${shippingToken()}` }
     : await agentCredentialHeaders(targetOrigin))
-  const response = await fetch(`${targetOrigin}${pathname}`, {
+  const response = await fetchThroughDeploy(() => fetch(`${targetOrigin}${pathname}`, {
     ...init,
     redirect: 'error',
     headers: {
       ...credentialHeaders,
       ...(init.headers || {}),
     },
-  })
+  }))
   const contentType = response.headers.get('content-type') || ''
   if (binary && response.ok) {
     return {

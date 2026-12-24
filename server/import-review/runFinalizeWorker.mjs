@@ -2,6 +2,7 @@ import { fork } from 'node:child_process'
 import { deserialize } from 'node:v8'
 import { killReviewProcessTree, readReviewProcessTree } from './reviewProcessTree.mjs'
 import { acquireRevisionUpload } from './reviewUploadLocks.mjs'
+import { deployYield } from '../deployYield.mjs'
 
 function workerError(code, message) {
   return Object.assign(new Error(message), { code, status: 500 })
@@ -47,6 +48,8 @@ export async function runFinalizeWorker(directory, revision, {
   const killOnExit = () => { try { process.kill(-worker.pid, 'SIGKILL') } catch {} }
   usage.peakTreeRssBytes = 0
   try {
+    // BUB-677: one that queued behind another gives way to a deploy; nothing has been computed or written yet.
+    deployYield.assertNotYielding()
     worker = fork(new URL('./finalizeWorker.mjs', import.meta.url), [], {
       execArgv: [`--max-old-space-size=${limits.heapMb}`], serialization: 'advanced', detached: true,
       stdio: ['ignore', 'inherit', 'inherit', 'ipc'],

@@ -21,6 +21,7 @@
 // OTTER_SENSE_PYTHON（默认 python3，需装 requirements.txt）。
 // 写回是生产写入：只有 Owner 授权后才在导题流程和定时任务里启用（2026-12-10 线程「提速判义并收录超纲词」）。
 import { cloudSecret } from '../../lib/cloudEnv.mjs'
+import { fetchThroughDeploy } from '../../lib/serverYielding.mjs'
 import { execFileSync } from 'node:child_process'
 import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -63,12 +64,15 @@ let lastHeaderMs = 0
 
 async function api(method, url, body) {
   if (!cookie) await login()
-  const started = Date.now()
-  const response = await fetch(`${BASE}${url}`, { method, headers: { cookie, ...(body && { 'content-type': 'application/json' }) },
-    body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(120_000) })
-  lastHeaderMs = Date.now() - started
+  let sent = 0
+  const response = await fetchThroughDeploy(() => {
+    sent = Date.now() // 等网站更新的时间不算进响应耗时
+    return fetch(`${BASE}${url}`, { method, headers: { cookie, ...(body && { 'content-type': 'application/json' }) },
+      body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(120_000) })
+  })
+  lastHeaderMs = Date.now() - sent
   const payload = await response.json().catch(() => ({}))
-  if (Date.now() - started > 30_000) slowSeen = true
+  if (Date.now() - sent > 30_000) slowSeen = true
   if (!response.ok) throw Object.assign(new Error(`${method} ${url} HTTP ${response.status}：${payload.error ?? ''}`), { status: response.status })
   return payload
 }

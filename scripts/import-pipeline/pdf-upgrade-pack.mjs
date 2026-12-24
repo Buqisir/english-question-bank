@@ -8,6 +8,7 @@
 //   node scripts/import-pipeline/pdf-upgrade-pack.mjs <paperId> --disable  # serve the old products again
 //   node scripts/import-pipeline/pdf-upgrade-pack.mjs <paperId> --enable
 //   node scripts/import-pipeline/pdf-upgrade-pack.mjs <paperId> --dry-run  # plans only, nothing stored; compares with the recorded pack
+//   While the site is being updated (503 SERVER_YIELDING) it waits by itself, up to 25 minutes (BUB-677).
 //   Exit 75: the server stayed short of memory for 3 tries (60 s apart); nothing was built, run again later.
 //   node scripts/import-pipeline/pdf-upgrade-pack.mjs <paperId> --download <edition> <out.pdf>
 //     # read only; works with the switch off and for a disabled pack (for checking)
@@ -16,6 +17,7 @@
 // agent-cloud; an import_agent or Owner account), EQBANK_AGENT_CLOUD_PASSWORD.
 // Building works with EQB_BLOCK_PDF_PRODUCTS off; serving needs it on.
 import { cloudSecret } from '../lib/cloudEnv.mjs'
+import { fetchThroughDeploy } from '../lib/serverYielding.mjs'
 import { writeFileSync } from 'node:fs'
 
 const [paperId, flag, edition, outFile] = process.argv.slice(2)
@@ -48,8 +50,8 @@ if (download) {
 }
 // BUB-542: the server refuses a build with 503 PDF_UPGRADE_PACK_MEMORY_BUSY before it
 // starts anything, so waiting and posting again is safe (3 tries, 60 s apart).
-const post = () => fetch(url, { method: 'POST', headers, signal: AbortSignal.timeout(15 * 60_000),
-  body: JSON.stringify(flag === '--dry-run' ? { dryRun: true } : flag ? { status: flag === '--disable' ? 'disabled' : 'active' } : {}) })
+const post = () => fetchThroughDeploy(() => fetch(url, { method: 'POST', headers, signal: AbortSignal.timeout(15 * 60_000),
+  body: JSON.stringify(flag === '--dry-run' ? { dryRun: true } : flag ? { status: flag === '--disable' ? 'disabled' : 'active' } : {}) }))
 let response, body
 for (let attempt = 1; ; attempt++) {
   response = flag === '--status' ? await fetch(url, { headers }) : await post()

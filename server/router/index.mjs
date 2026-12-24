@@ -24,7 +24,14 @@ export function defineRoute(method, pattern, handle, options = {}) {
     throw new TypeError('defineRoute canonicalTargets must be a function')
   }
 
-  return Object.freeze({ method, pattern, handle, ownerOnly: Boolean(options.ownerOnly), requires, canonicalTargets })
+  // `longJob` (BUB-677): an optional kind name for work a restart must not cut off,
+  // registered (or refused) by the caller. The router only carries the string.
+  const longJob = options.longJob ?? null
+  if (longJob !== null && (typeof longJob !== 'string' || !longJob)) {
+    throw new TypeError('defineRoute longJob must be a non-empty string')
+  }
+
+  return Object.freeze({ method, pattern, handle, ownerOnly: Boolean(options.ownerOnly), requires, canonicalTargets, longJob })
 }
 
 // Generic pre-handle hook (docs/cuts/m0-3-role-gate/plan.md 1a, PM revision

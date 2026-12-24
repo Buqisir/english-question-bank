@@ -14,6 +14,7 @@
 // risking another stall.
 import { readFileSync } from 'node:fs'
 import { posix } from 'node:path'
+import { deployYield } from '../deployYield.mjs'
 
 const MB = 1024 ** 2
 const envNumber = (env, name, fallback, min, max) => {
@@ -74,7 +75,10 @@ export async function waitForPromotionMemoryHeadroom({
   code = 'IMPORT_REVIEW_PROMOTION_MEMORY_BUSY', message = '服务器内存紧张，这次没有发布。请过几分钟再试。',
   blocked = () => null, heavy = null, heavyOnlyWaitMs = 150_000,
   busyMessage = '另一项发布或 PDF 制作正在进行，这次没有开始。请过一会再试。',
+  // BUB-677: a job still waiting here when a deploy asks the server to yield has not started: refuse it.
+  assertMayStart = deployYield.assertNotYielding,
 } = {}) {
+  assertMayStart()
   if (!config && !heavy) return { ok: true, skipped: true, waitedMs: 0 }
   // With the memory gate off, the heavy-work lock still holds.
   const { waitMs, pollMs } = config ?? { waitMs: heavyOnlyWaitMs, pollMs: 2_000 }
@@ -87,14 +91,18 @@ export async function waitForPromotionMemoryHeadroom({
   let state = check()
   if (state.ok) return pass({ ...state, waitedMs: 0 })
   log?.({ ev: 'promotion-memory-wait', anonMb: state.anonMb, limitMb: state.limitMb, blockedBy: state.blockedBy })
-  while (now() - started < waitMs) {
-    await sleep(Math.min(pollMs, Math.max(1, waitMs - (now() - started))))
-    state = check()
-    if (state.ok) {
-      log?.({ ev: 'promotion-memory-ready', anonMb: state.anonMb, limitMb: state.limitMb, waitedMs: now() - started })
-      return pass({ ...state, waitedMs: now() - started })
+  gateWaiters++
+  try {
+    while (now() - started < waitMs) {
+      await sleep(Math.min(pollMs, Math.max(1, waitMs - (now() - started))))
+      assertMayStart()
+      state = check()
+      if (state.ok) {
+        log?.({ ev: 'promotion-memory-ready', anonMb: state.anonMb, limitMb: state.limitMb, waitedMs: now() - started })
+        return pass({ ...state, waitedMs: now() - started })
+      }
     }
-  }
+  } finally { gateWaiters-- }
   log?.({ ev: 'promotion-memory-refused', anonMb: state.anonMb, limitMb: state.limitMb, blockedBy: state.blockedBy, waitedMs: now() - started })
   throw Object.assign(new Error(state.blockedBy ? busyMessage : message), {
     code, reasonCode: 'MEMORY_BUSY',
@@ -113,3 +121,7 @@ function acquireHeavyWork(kind) {
   return () => { if (!released) { released = true; heavyWork = null } }
 }
 export function heavyWorkHolder() { return heavyWork }
+// BUB-677: how many are waiting for memory. Background validation (BUB-577) stands back for them:
+// after a restart, the jobs a deploy held back arrive while it is still running.
+let gateWaiters = 0
+export function heavyWorkWaiting() { return gateWaiters > 0 }
