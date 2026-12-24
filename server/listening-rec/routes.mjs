@@ -11,6 +11,7 @@
 //   POST /api/listening-sessions             只记一次练习（伴听 replay 只听、今日听力进场）
 //   GET  /api/listening-progress/units       材料进度：?notebookId= 或 ?keys=paperId|segmentId,…（≤50）
 //   GET  /api/listening-skills               技能格（设问类型、陷阱、错因）
+//   POST /api/listening-dictation-results    学生听写一句的结果（/api/listening-dictations 是老师的听写单）
 //   GET  /api/listening-recommendations?stemType=…&mode=new  不带种子题，按设问类型练新题
 import { publicErrorMessage } from '../publicError.mjs'
 import { defineRoute } from '../router/index.mjs'
@@ -594,7 +595,7 @@ export function createListeningRecRoutes() {
     userRoute('GET', /^\/api\/listening-skills$/, skills),
     userRoute('POST', /^\/api\/listening-sessions$/, saveSession, { json: true }),
     userRoute('GET', /^\/api\/listening-mistakes\/material$/, mistakeMaterial, { canonicalTargets: queryPaperTarget }),
-    userRoute('POST', /^\/api\/listening-dictations$/, saveDictation, { json: true }),
+    userRoute('POST', /^\/api\/listening-dictation-results$/, saveDictation, { json: true }),
     defineRoute('GET', /^\/api\/listening-rec-labels\/([^/]+)$/, readLabels),
     defineRoute('PUT', /^\/api\/listening-rec-labels\/([^/]+)$/, uploadLabels),
   ]

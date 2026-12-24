@@ -96,7 +96,7 @@ async function world(browser, name, { viewport = { width: 1470, height: 801 } } 
         const known = body.answers.filter(({ cardId }) => !cardId.startsWith('listen-'))
         return route.fulfill({ json: known.length ? runtime.answer(state.user, { answers: known }) : { results: body.answers.map(({ clientMutationId }) => ({ clientMutationId, status: 'saved' })) } })
       }
-      if (pathname === '/api/listening-dictations') return route.fulfill({ json: { id: 'd1', cause: { id: 'sound', label: '没听出来', hint: '认识，但没听出来' } } })
+      if (pathname === '/api/listening-dictation-results') return route.fulfill({ json: { id: 'd1', cause: { id: 'sound', label: '没听出来', hint: '认识，但没听出来' } } })
       return route.fulfill({ json: { added: 1, available: true } })
     }
     if (pathname === '/api/word-review/queue') return route.fulfill({ json: runtime.queue(state.user, {}) })
@@ -180,7 +180,7 @@ async function listeningTodayOffline(browser, viewport, label) {
   await reconnect(page)
   await allSent(page)
   assert.deepEqual(state.posts.map(({ pathname }) => pathname).sort(),
-    ['/api/listening-dictations', '/api/listening-today/dictation-cards', '/api/word-review/answers'])
+    ['/api/listening-dictation-results', '/api/listening-today/dictation-cards', '/api/word-review/answers'])
   assert.deepEqual(state.pageErrors, [])
   await context.close()
 }

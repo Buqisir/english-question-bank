@@ -104,7 +104,7 @@ try {
         posts.attempts.push(request.postDataJSON())
         return route.fulfill({ json: { recorded: 1, duplicates: 0, answeredCorrectly: [] } })
       }
-      if (pathname === '/api/listening-dictations' && request.method() === 'POST') {
+      if (pathname === '/api/listening-dictation-results' && request.method() === 'POST') {
         posts.dictations.push(request.postDataJSON())
         return route.fulfill({ json: { id: 'dictation-1', cause: null } })
       }
