@@ -639,6 +639,12 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
     } : null)
   }, [])
   const [vocabularySet, setVocabularySet] = useState<VocabularySetDto | null>(null)
+  // 带着某一组的链接进来（BUB-671）：先问清这一组是哪套词库、哪个学生的，三样一趟取齐就把词表画出来；
+  // 整套词库（几 MB）和进度在后面接着读。取不齐就放行，照平常的顺序读，报错也由那边说。
+  const [routeResolved, setRouteResolved] = useState(() => Boolean(printRequest) || !props.requestedSetId)
+  const routeReady = routeResolved || !props.requestedSetId
+  // 上面取齐的东西，下面三段各跳过一次重复读取。
+  const routeLoadedRef = useRef({ programs: false, students: false, progress: false })
   const [recentSets, setRecentSets] = useState<VocabularySetDto[]>([])
   const [shareId, setShareId] = useState<string | null>(null)
   const listClipboard = useClipboardCopy()
@@ -655,7 +661,10 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
   // 等待第五轮（2026-11-15）：下载（PDF / ZIP）等过 10 秒，在键下方、出错那一行的位置多说一句（键上的图标照旧自己演）。
   const pdfDownloadSlow = useSlowWait(pdfDownloadBusy)
   // 等待第五轮（2026-11-15）：读词库、学生档案、过词进度这一段整页在等，画开始页的灰块，走门槛（300ms 内不出、出了至少留 500ms）。
-  const progressLoading = programLoadState === 'loading' || studentsState === 'loading' || runState === 'loading'
+  // 已经打开一组词时不等整套词库：词表用的是这一组自己存的内容。打印页另有自己的就绪判断。
+  const setPanelReady = !printRequest && Boolean(props.requestedSetId && vocabularySet) && studentsState === 'ready' && runState === 'setup'
+  const progressLoading = !setPanelReady
+    && (programLoadState === 'loading' || studentsState === 'loading' || runState === 'loading')
   const progressOpeningPhase = useDelayedBusy(progressLoading)
   // 等待第六轮（2026-11-15）：右上那一栏也画灰块，和下面开始页那块同一个阶段（读完、留够 500ms 一起换成真的）。读出错时不画。
   const headingSkeletonPending = (progressLoading || progressOpeningPhase === 'waiting')
@@ -806,7 +815,35 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
   }, [activeProgramId, activeStudentId])
 
   useEffect(() => {
-    if (printRequest) return
+    if (routeReady || !props.requestedSetId) return
+    let cancelled = false
+    Promise.all([getVocabularySet(props.requestedSetId), listVocabularyPrograms(), listVocabularyStudents()])
+      .then(([set, nextPrograms, nextStudents]) => {
+        if (cancelled) return
+        if (nextPrograms.some((item) => item.id === set.programId)
+          && nextStudents.some((student) => student.id === set.studentId)) {
+          routeLoadedRef.current = { programs: true, students: true, progress: true }
+          setPrograms(nextPrograms)
+          setActiveProgramId(set.programId)
+          setStudents(nextStudents)
+          setStudentSelection({ programId: set.programId, studentId: set.studentId })
+          setStudentsState('ready')
+          setVocabularySet(set)
+          setShareId(set.share?.status === 'active' ? set.share.shareId : null)
+          setRunState('setup')
+        }
+        setRouteResolved(true)
+      })
+      .catch(() => { if (!cancelled) setRouteResolved(true) })
+    return () => { cancelled = true }
+  }, [props.requestedSetId, routeReady])
+
+  useEffect(() => {
+    if (printRequest || !routeReady) return
+    if (routeLoadedRef.current.programs) {
+      routeLoadedRef.current.programs = false
+      return
+    }
     listVocabularyPrograms()
       .then((nextPrograms) => {
         if (!nextPrograms.length) throw new Error('当前没有可用的词汇课程。')
@@ -824,7 +861,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
           setLoadRetry((keys) => ({ ...keys, programs: keys.programs + 1 }))
         })
       })
-  }, [printRequest, loadRetry.programs])
+  }, [printRequest, loadRetry.programs, routeReady])
 
   useEffect(() => {
     if (picturePrint) return
@@ -892,6 +929,11 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
         })
       return
     }
+    if (!routeReady) return
+    if (routeLoadedRef.current.students) {
+      routeLoadedRef.current.students = false
+      return
+    }
     let cancelled = false
     listVocabularyStudents()
       .then((nextStudents) => {
@@ -913,7 +955,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
         })
       })
     return () => { cancelled = true }
-  }, [activeProgramId, printRequest, setActiveStudentId, loadRetry.students])
+  }, [activeProgramId, printRequest, setActiveStudentId, loadRetry.students, routeReady])
 
   useEffect(() => {
     if (!activeStudentId) return
@@ -921,11 +963,16 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
     const isDefaultStudent = students.find((student) => student.id === studentId)?.isDefault === true
     let cancelled = false
     window.localStorage.setItem(vocabularyReviewStudentStorageKey(activeProgramId), studentId)
-    setRunState('loading')
+    // 这一组已经画出来了：只在后面补读最近几组和进度，不收回词表。
+    const setAlreadyOpen = routeLoadedRef.current.progress && Boolean(props.requestedSetId)
+    routeLoadedRef.current.progress = false
+    if (!setAlreadyOpen) {
+      setRunState('loading')
+      setVocabularySet(null)
+      setShareId(null)
+    }
     setRunId(null)
     setRunStatus('active')
-    setVocabularySet(null)
-    setShareId(null)
     setRecentSets([])
     setMainProgressCursor(0)
     setReviewState(createVocabularyReviewState(TARGET_UNFAMILIAR_COUNT))
@@ -944,6 +991,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
         setRecentSets(nextSets)
         setTargetInput(String(progress.lastTarget))
         setMainProgressCursor(progress.cursor)
+        if (setAlreadyOpen) return
         if (props.requestedSetId) {
           const requestedSet = nextSets.find((set) => set.id === props.requestedSetId)
             ?? await getVocabularySet(props.requestedSetId)
@@ -998,8 +1046,12 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
         setRunState('setup')
       } catch (error) {
         if (cancelled) return
-        setRunState('error')
-        reportLoadFailure('加载学生过词进度', error, () => setProgressReload((version) => version + 1))
+        if (!setAlreadyOpen) setRunState('error')
+        reportLoadFailure('加载学生过词进度', error, () => {
+          // 词表还开着：重试也只补读，不收回词表。
+          if (setAlreadyOpen) routeLoadedRef.current.progress = true
+          setProgressReload((version) => version + 1)
+        })
       }
     }
 
@@ -1819,7 +1871,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
           ) : null}
         </header>
 
-        {programLoadState === 'error' ? (
+        {programLoadState === 'error' && !setPanelReady ? (
           <section className="vocabulary-run-setup" aria-labelledby="vocabulary-program-error-title">
             <VocabularyReview size={32} aria-hidden="true" />
             <h2 id="vocabulary-program-error-title">词库没有加载出来</h2>

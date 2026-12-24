@@ -895,6 +895,55 @@ async function verifyMatchingGame(page) {
   pass('390px 使用三列自然滚动、键盘可翻牌，返回按钮准确回到原生词组')
 }
 
+// 带着某一组的链接进来（BUB-671）：词表不等几 MB 的整套词库；词库只取一次；关掉这一组后接着读到的进度是对的。
+async function verifySetLinkOpensBeforeProgram(page) {
+  let releaseProgram
+  const programHeld = new Promise((resolve) => { releaseProgram = resolve })
+  const counts = { program: 0, programs: 0, students: 0 }
+  await page.route('**/api/vocabulary/programs/wanwei-round-one-v1', async (route) => {
+    counts.program += 1
+    await programHeld
+    await route.fallback()
+  })
+  let progressFails = true
+  await page.route('**/api/vocabulary/progress/wanwei-round-one-v1?*', (route) => progressFails
+    ? route.fulfill({ status: 503, json: { message: '进度暂时不可用。' } })
+    : route.fallback())
+  page.on('request', (request) => {
+    const { pathname } = new URL(request.url())
+    if (pathname === '/api/vocabulary/programs') counts.programs += 1
+    if (pathname === '/api/vocabulary/students') counts.students += 1
+  })
+  await page.goto(`${origin}/?view=vocabulary-review&setId=set-15`, { waitUntil: 'commit' })
+  await page.getByRole('heading', { name: '固定生词组 15 词' }).waitFor({ timeout: 90_000 })
+  await page.waitForTimeout(800)
+  assert.equal(await page.getByRole('heading', { name: '固定生词组 15 词' }).isVisible(), true)
+  const strict = 2 // 开发环境的 StrictMode 会把挂载时的读取跑两遍
+  assert.ok(counts.programs <= strict && counts.students <= strict, JSON.stringify(counts))
+  assert.equal(counts.program, 1)
+  // 进度没读到：词表留着，「重试」只补读进度，不收回词表。
+  const retry = page.getByRole('button', { name: '重试', exact: true })
+  await retry.waitFor()
+  progressFails = false
+  await page.evaluate(() => {
+    window.__setPanelLost = false
+    new MutationObserver(() => {
+      if (!document.querySelector('main')?.textContent?.includes('固定生词组 15 词')) window.__setPanelLost = true
+    }).observe(document.querySelector('main'), { childList: true, subtree: true })
+  })
+  const progressRead = page.waitForResponse((response) => response.url().includes('/api/vocabulary/progress/') && response.ok())
+  await retry.click()
+  await progressRead
+  await page.waitForTimeout(200)
+  assert.equal(await page.evaluate(() => window.__setPanelLost), false)
+  assert.equal(await retry.count(), 0)
+  releaseProgram()
+  await page.getByRole('button', { name: '返回', exact: true }).click()
+  await page.getByRole('heading', { name: '从 word13 继续' }).waitFor()
+  assert.doesNotMatch(page.url(), /setId=/)
+  pass('带生词组的链接先出词表，不等整套词库；进度读失败时词表留着，重试后返回，进度正确')
+}
+
 async function verifyPrint(page, count, expectedPages, expectedLastPageCount, accent = 'american') {
   await page.emulateMedia({ media: 'screen' })
   await page.goto(`${origin}/?view=vocabulary-review`, { waitUntil: 'commit' })
@@ -1627,6 +1676,11 @@ async function main() {
       await verifyPrint(reviewPage, count, pages, lastCount, accent)
     }
     await reviewPage.close()
+
+    const setLinkPage = await browser.newPage({ viewport: { width: 1440, height: 1000 } })
+    await installApiFixtures(setLinkPage)
+    await verifySetLinkOpensBeforeProgram(setLinkPage)
+    await setLinkPage.close()
 
     const embeddedPrintPage = await browser.newPage({ viewport: { width: 1440, height: 1000 } })
     await installApiFixtures(embeddedPrintPage)
