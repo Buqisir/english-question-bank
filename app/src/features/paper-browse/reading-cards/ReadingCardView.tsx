@@ -8,6 +8,7 @@ import { ChevronRight, X } from '../../../icons'
 import { Button } from '../../../shared-ui/Button.tsx'
 import { DockedSheet } from '../../../shared-ui/DockedSheet.tsx'
 import { Popover } from '../../../shared-ui/Popover.tsx'
+import { ensurePaperFontRuns } from '../../../shared-ui/papersurface/paperFontLoader.ts'
 import { readingCardPictureUrl } from '../../../services/readingCards.ts'
 import { focusCardAnchor, liftAboveSheet } from './cardAnchor.ts'
 import './readingCards.css'
@@ -61,6 +62,9 @@ export function ReadingCardView({ card, anchor, narrow, projector, instant, answ
   const closeRef = useRef(onClose)
   useEffect(() => { closeRef.current = onClose })
   const explained = answers === 'shown' || !card.testsThis
+
+  // 标题用卷面的宋体粗体。卷面只取自己用到的字，标题里别的汉字要另取，不然「硬水」两个字一粗一细。
+  useEffect(() => { ensurePaperFontRuns([{ text: card.title, bold: true, italic: false }]).catch(() => {}) }, [card.title])
 
   // 关卡把焦点还给打开它的键。只有用键盘关的才画焦点框。
   const keyboardRef = useRef(false)
