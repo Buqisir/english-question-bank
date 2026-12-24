@@ -66,7 +66,8 @@ function paper(t, { firstHead = 'Blazing', announced = false, pause = 0, method 
   writeFileSync(path.join(directory, 'listening-review-v1.json'), JSON.stringify(review))
   const run = (startSeconds, segment = segmentId, copies = 1) => restoreLostReadings({ directory, loaded: { materialization }, subject,
     findings: Array.from({ length: copies }, () => ({ key: 'k', detail: { segmentId: segment, startSeconds } })) })
-  return { directory, subject, run }
+  const recut = () => restoreLostReadings({ directory, loaded: { materialization }, subject, findings: [], recut: new Set([segmentId]) })
+  return { directory, subject, run, recut }
 }
 
 test('the first reading comes back: one clip with both readings, times for each sentence, the old evidence name kept', t => {
@@ -124,4 +125,14 @@ test('another segment with a lost reading, a review by ear, or two entries for o
 test('a start before the announcement, or a segment with nothing lost, is refused', t => {
   assert.throws(() => paper(t, { announced: true }).run(2.1), /先念的是题号/u)
   assert.throws(() => paper(t, { firstHead: 'Bright' }).run(2.2), /看不出前面还有一遍/u)
+})
+
+test('a paper whose script changed after the cut takes the cut its rule gives for today\'s script (BUB-682)', t => {
+  const { directory, subject, recut } = paper(t, { firstHead: 'Bright' })
+  const result = recut()
+  const [{ playback }] = result.review.groups
+  assert.ok(playback.startSeconds < 4 && playback.endSeconds >= 21, JSON.stringify(playback))
+  writeRestored(directory, result)
+  validateListeningReview(directory, JSON.parse(readFileSync(path.join(directory, 'listening-review-v1.json'), 'utf8')), subject, transcript)
+  assert.throws(() => paper(t).recut(), /前面也多出一遍|切不出来/u)
 })

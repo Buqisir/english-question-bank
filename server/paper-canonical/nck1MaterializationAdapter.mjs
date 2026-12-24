@@ -56,7 +56,7 @@ import { reclassifyOcrVisualTables } from '../paper-import/ocrVisualTableReclass
 import { rasterPdfRegion } from './pdfRegionRaster.mjs'
 import { applySpellingReview, verifyTerminalWhitespaceSourceEvidence, SPELLING_REVIEW_FILE } from '../paper-import/spellingReview.mjs'
 import { applyListeningInstructionCorrection, LISTENING_INSTRUCTION_CORRECTION_FILE } from '../paper-import/listeningInstructionCorrection.mjs'
-import { applyReviewedParagraphJoins, moveWritingRefs, verifyParagraphJoinReview, PARAGRAPH_JOIN_REVIEW_FILE, PARAGRAPH_JOIN_REVIEW_INPUT_KEY } from '../paper-import/paragraphJoinReview.mjs'
+import { applyReviewedParagraphJoins, moveWritingRefs, readsMaterialJoins, verifyParagraphJoinReview, PARAGRAPH_JOIN_REVIEW_FILE, PARAGRAPH_JOIN_REVIEW_INPUT_KEY } from '../paper-import/paragraphJoinReview.mjs'
 import { applyWritingGivensReview, verifyWritingGivensReview, WRITING_GIVENS_REVIEW_FILE, WRITING_GIVENS_REVIEW_INPUT_KEY } from '../paper-import/writingGivensReview.mjs'
 import {
   NCK1_IMAGE_BUNDLE_MEDIA_TYPE,
@@ -2705,7 +2705,7 @@ function appendOcrReadingSourceEmphasis(source, raw, documentsById, ocrSourceByt
     }
     let expected = null
     if (confirmation.schemaVersion === NCK1_OCR_CONFIRMATION_SCHEMA_VERSION_V3
-      || (['nck1-source-materialization-v12', 'nck1-source-materialization-v16'].includes(raw.schemaVersion) && raw.paragraphJoins)) {
+      || (raw.paragraphJoins && readsMaterialJoins(raw, confirmation))) {
       const question = raw.documents.find(document => !document.renditionOf && document.role === 'question_source')
       const answer = raw.documents.find(document => !document.renditionOf && document.role === 'official_answers')
       // Reuse the producer's source-order parser, not the mutable Candidate's
