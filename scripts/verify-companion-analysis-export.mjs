@@ -1003,3 +1003,26 @@ console.log('Companion analysis 定位, paragraph count and answer table: PASS')
   }
 }
 console.log('Companion analysis writing lecture (application V4, continuation V3): PASS')
+
+{
+  // 摘句外面会再套一层引号：只去掉整段正好的一对，或另一半不在摘句里的那一个。
+  const { trimOuterQuotes } = await import('../server/exports/companion-analysis/text.mjs')
+  const trimmed = (value) => { const { start, end } = trimOuterQuotes(value); return value.slice(start, end) }
+  for (const [value, expected] of [
+    ['“I like tea.”', 'I like tea.'],
+    ['“I like tea,” he said.', '“I like tea,” he said.'],
+    ['He said, “I like tea.”', 'He said, “I like tea.”'],
+    ['“I like tea,” he said. “It’s warm.”', '“I like tea,” he said. “It’s warm.”'],
+    ['“I like tea.', 'I like tea.'],
+    ['I like tea.”', 'I like tea.'],
+    ['It’s warm,” he said. “I like it.', 'It’s warm,” he said. “I like it.'],
+    ['"I like tea," he said.', '"I like tea," he said.'],
+    ['"I like tea."', 'I like tea.'],
+    ['‘I like tea,’ he said.', '‘I like tea,’ he said.'],
+    ['‘It’s the dogs’ tea.’', 'It’s the dogs’ tea.'],
+    ['It was the dogs’', 'It was the dogs’'],
+    ['“‘Tea,’ he said.”', '‘Tea,’ he said.'],
+    ['', ''],
+  ]) assert.equal(trimmed(value), expected)
+}
+console.log('Companion analysis quoted excerpts: PASS')
