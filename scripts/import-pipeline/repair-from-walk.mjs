@@ -21,6 +21,8 @@ import { isDetachedSourceReferenceRaster, sourceReferenceFigurePath } from '../.
 import { ANSWER_CORRECTIONS_FILE, validateAnswerCorrections } from '../../server/paper-import/answerCorrections.mjs'
 import { applySpellingReview } from '../../server/paper-import/spellingReview.mjs'
 import { PAPER_PAGINATION_PLAN_FILE_NAME } from '../../server/paper-import/paginationPlan.mjs'
+import { mergeListeningSentenceAnalysis } from '../../server/paper-import-ai/analyzeListening.mjs'
+import { alignReviewedListeningSentences } from './listening-sentence-align.mjs'
 import { digestJson, sha256, stableStringify } from '../../shared/paper-canonical/stable.mjs'
 import { isAdjacentCjkText } from '../../shared/paper-canonical/crossPageParagraphJoin.mjs'
 import { IN_IMAGE_OPTION_LABELS_VERSION_V2 } from '../../shared/paper-canonical/inImageOptionLabels.mjs'
@@ -41,6 +43,7 @@ import { analysisPdfRetired } from './lib-fast-products.mjs'
 import { carryAbsenceReview } from './lib-absence-review.mjs'
 import { LINE_RESTORE_RULE, planLineRestore } from './lib-line-restore.mjs'
 import { STRAY_TEXT_RULE, planStrayText } from './lib-stray-text.mjs'
+import { SPLICED_TEXT_RULE, planSplicedCut } from './lib-spliced-text.mjs'
 import { TRANSCRIPT_TAIL_RULE, planTranscriptTail } from './lib-transcript-tail.mjs'
 import { CLEAN_PICTURE_RULE, planCleanPicture } from './lib-clean-picture.mjs'
 import { BLOCK_POINTER, TABLE_IMAGE_RULE, bindTables, planTableImages } from './lib-table-image.mjs'
@@ -113,6 +116,7 @@ export function classifyFindings(report) {
   const pictures = []
   const tails = []
   const strays = []
+  const spliced = []
   const labels = []
   for (const finding of report.findings.filter(item => item.route === 'repair')) {
     const { ruleId } = finding
@@ -122,6 +126,7 @@ export function classifyFindings(report) {
     else if (ruleId === LINE_RESTORE_RULE) lines.push(finding)
     else if (ruleId === TRANSCRIPT_TAIL_RULE) tails.push(finding)
     else if (ruleId === STRAY_TEXT_RULE) strays.push(finding)
+    else if (ruleId === SPLICED_TEXT_RULE) spliced.push(finding)
     else if (ruleId === TABLE_IMAGE_RULE) images.push(finding)
     else if (ruleId === CLEAN_PICTURE_RULE) pictures.push(finding)
     else if (ruleId === GRAMMAR_LABEL_RULE || ruleId === MISSING_METADATA_RULE) labels.push(finding)
@@ -136,7 +141,7 @@ export function classifyFindings(report) {
       skipped.push({ key: finding.key, reason })
     }
   }
-  return { text, options, answers, structure, listening, spelling, promptGivens, lines, tails, strays, images, pictures, labels, skipped, owner }
+  return { text, options, answers, structure, listening, spelling, promptGivens, lines, tails, spliced, strays, images, pictures, labels, skipped, owner }
 }
 
 // The walk reads the printed number from the page, so it may come as a string ("3").
@@ -436,8 +441,8 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
   const listeningAudio = loadNck1ReviewSource(bundle).sourceInput?.listeningAudio ?? null
   // 0a. Lines overwritten while proofreading go back to what OCR read, before any overlay is bound.
   const restored = restoreLines({ bundle, plan, documents, fixed, skipped })
-  const tails = cutTranscriptTails({ bundle, plan, documents, fixed, skipped })
-  restored.push(...tails)
+  const cuts = [...cutTranscriptTails({ bundle, plan, documents, fixed, skipped }), ...cutSplicedTexts({ bundle, plan, documents, fixed, skipped })]
+  restored.push(...cuts)
   restored.push(...cutStrayText({ bundle, plan, documents, fixed, skipped }))
   // 0a'. Tables cropped as pictures become tables: same bound files, same reflow.
   restored.push(...tablesFromImages({ bundle, plan, documents, fixed, skipped }))
@@ -549,7 +554,7 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
   }
   let identity = null
   let policyUpgraded = false
-  let transcriptChanged = tails.length > 0
+  let transcriptChanged = cuts.some(entry => entry.targets.some(target => TRANSCRIPT_TARGET.test(target)))
   let reboundFiles = new Set()
   const lectureReview = []
   let mentionsAfterLabels = () => []
@@ -599,6 +604,7 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
         const material = lecture.materials?.[segmentId]
         if (material && material.transcript !== text) unresolved.push(`${segmentId} 的讲评原文与改后的源稿不同`)
       }
+      if (!unresolved.length) unresolved.push(...realignCutSentences(bundle, lecture, cuts))
     }
     if (unresolved.length) fail(`讲评引用了改动处但无法精确跟随：${[...new Set(unresolved)].join('，')}`)
     mentionsAfterLabels = () => mentionsLeft(texts, documents, changes)
@@ -721,19 +727,23 @@ function boundToSource(bundle, { confirmationKept = false } = {}) {
 }
 
 // `confirmation: null` keeps the confirmed text byte for byte.
-// Writes a changed source with the two overlays that name its bytes.
-export function writeSource(bundle, { materialization, confirmation, review, transcriptCut = false, stemCut = null }) {
+// Writes a changed source with the two overlays that name its bytes. `cut`: the one text a cut shortened;
+// everything else is held to the same guards.
+export function writeSource(bundle, { materialization, confirmation, review, cut = null }) {
   const write = (file, value) => {
     const text = jsonText(value)
     writeFileSync(path.join(bundle, file), text)
     return sha256(Buffer.from(text))
   }
   const before = readJson(path.join(bundle, MATERIALIZATION_FILE))
-  const listening = structuredClone(before.listening)
-  if (transcriptCut) listening.transcript = materialization.listening.transcript
-  if (stemCut !== null) listening.questions[stemCut].stem = materialization.listening.questions[stemCut].stem
+  if (cut) {
+    const keys = cut.slice(1).split('/')
+    const field = keys.pop()
+    const [old, now] = [before, materialization].map(root => keys.reduce((value, key) => value[key], root))
+    old[field] = now[field]
+  }
   deepStrictEqual([materialization.listening, materialization.listeningSourceDecision, materialization.sourcePresentation],
-    [listening, before.listeningSourceDecision, before.sourcePresentation], '改源稿不能动听力部分')
+    [before.listening, before.listeningSourceDecision, before.sourcePresentation], '改源稿不能动听力部分')
   // Given writing text points at paragraphs of the groups, so it follows a source whose groups are untouched.
   const givens = existsSync(path.join(bundle, WRITING_GIVENS_REVIEW_FILE))
   if (givens) deepStrictEqual(materialization.groups, before.groups, '作文框给定内容绑着旧的正文，正文不能动')
@@ -822,16 +832,21 @@ export function tablesFromImages({ bundle, plan, documents, fixed, skipped }) {
   })
 }
 
+// The server replays such a transcript from the confirmed page, so a shorter one cannot be sealed.
+const replaysTranscript = materialization => materialization.schemaVersion === 'nck1-source-materialization-v10' || Boolean(materialization.listeningSourceDecision)
+const REPLAYED = '这份卷的听力原文由服务器照确认稿重放（listeningSourceDecision），截了封不了包，交人工'
+
 // A transcript that ran on into the answer notes ends where the recording does (lib-transcript-tail.mjs).
 export function cutTranscriptTails({ bundle, plan, documents, fixed, skipped }) {
   const cut = []
   for (const finding of plan.tails) {
     const at = file => path.join(bundle, file)
-    const refused = existsSync(at(CONFIRMATION_FILE)) ? boundToSource(bundle, { confirmationKept: true }) : '这份卷没有原卷确认稿，证明不了多出的是哪几行'
+    const refused = !existsSync(at(CONFIRMATION_FILE)) ? '这份卷没有原卷确认稿，证明不了多出的是哪几行'
+      : replaysTranscript(readJson(at(MATERIALIZATION_FILE))) ? REPLAYED : boundToSource(bundle, { confirmationKept: true })
     const planned = refused ? { reason: refused } : planTranscriptTail({ materialization: readJson(at(MATERIALIZATION_FILE)),
       confirmation: readJson(at(CONFIRMATION_FILE)), review: readJson(at(REVIEW_FILE)), analysis: documents['analysis-listening.json'] ?? null }, finding)
     if (planned.reason) { skipped.push({ key: finding.key, reason: planned.reason }); continue }
-    writeSource(bundle, { materialization: planned.materialization, confirmation: null, review: planned.review, transcriptCut: true })
+    writeSource(bundle, { materialization: planned.materialization, confirmation: null, review: planned.review, cut: planned.pointer })
     if (planned.analysis) documents['analysis-listening.json'] = planned.analysis
     cut.push({ key: finding.key, reason: finding.detail.reason, removedLines: planned.removed, targets: [planned.pointer] })
     fixed.push(finding.key)
@@ -858,13 +873,59 @@ export function cutStrayText({ bundle, plan, documents, fixed, skipped }) {
       summaries: existsSync(at(SUMMARIES_FILE)) ? readJson(at(SUMMARIES_FILE)) : null }, finding)
     const reason = planned.reason ?? (planned.blockId ? passageHeld(bundle, plan, documents, planned) : null)
     if (reason) { skipped.push({ key: finding.key, reason }); continue }
-    writeSource(bundle, { materialization: planned.materialization, confirmation: null, review: planned.review, stemCut: planned.stem ?? null })
+    writeSource(bundle, { materialization: planned.materialization, confirmation: null, review: planned.review, cut: planned.stem === undefined ? null : planned.pointer })
     if (planned.report) writeFileSync(at(OCR_REPORT_FILE), jsonText(planned.report))
     if (planned.paragraph && planned.summaries) writeFileSync(at(SUMMARIES_FILE), jsonText(planned.summaries))
     cut.push({ key: finding.key, reason: finding.detail.reason, removedText: planned.removed, paragraphs: Boolean(planned.paragraph), targets: planned.paragraph ? [] : [planned.pointer] })
     fixed.push(finding.key)
   }
   return cut
+}
+
+// Ids count from the first sentence and a clip may have reached over the lines that went, so the sentences of
+// a cut transcript are the program's again (analyzeListening checks them so); words and translations stay ours.
+export function realignCutSentences(bundle, lecture, cuts) {
+  const pointers = new Set(cuts.flatMap(entry => entry.targets))
+  const { materialization } = loadNck1ReviewSource(bundle)
+  const cut = materialization.listening.transcript.filter((segment, index) => pointers.has(`/listening/transcript/${index}/text`)
+    && lecture.materials?.[segment.segmentId]?.sentences)
+  if (!cut.length) return []
+  const aligned = alignReviewedListeningSentences(materialization, readJson(path.join(bundle, LISTENING_REVIEW_FILE)), file => readJson(path.join(bundle, file)))
+  const merged = mergeListeningSentenceAnalysis(lecture, aligned)
+  const said = sentences => JSON.stringify((sentences ?? []).map(({ en, zh, utf16Start, utf16End }) => [en, zh?.trim(), utf16Start, utf16End]))
+  return cut.flatMap(({ segmentId }) => {
+    const material = lecture.materials[segmentId]
+    const { sentences } = merged.materials[segmentId]
+    if (said(sentences) !== said(material.sentences)) return [`${segmentId} 截短后重排的分句和原来的对不上`]
+    material.sentences = sentences
+    return []
+  })
+}
+
+// Text of another part of the paper, run on to a transcript or a model essay, comes off (lib-spliced-text.mjs).
+export function cutSplicedTexts({ bundle, plan, documents, fixed, skipped }) {
+  const cuts = []
+  for (const finding of plan.spliced) {
+    const at = file => path.join(bundle, file)
+    const read = file => readJson(at(file))
+    const named = existsSync(at(OCR_REPORT_FILE)) && read(OCR_REPORT_FILE).entries.some(entry => entry.materializationTarget?.jsonPointer === finding.detail?.jsonPointer)
+    const refused = !existsSync(at(CONFIRMATION_FILE)) ? '这份卷没有原卷确认稿，证明不了多出的是哪几行'
+      : named ? 'OCR 更正报告里记着这一段，交人工'
+        : TRANSCRIPT_TARGET.test(finding.detail?.jsonPointer) && replaysTranscript(read(MATERIALIZATION_FILE)) ? REPLAYED : boundToSource(bundle, { confirmationKept: true })
+    const planned = refused ? { reason: refused } : planSplicedCut({ materialization: read(MATERIALIZATION_FILE),
+      confirmation: read(CONFIRMATION_FILE), review: read(REVIEW_FILE), analysis: documents['analysis-listening.json'] ?? null }, finding)
+    // The printed essay a writing lecture carries follows by itself (followPrintedEssays); its own words do not.
+    // A script run on to an essay is of course still in the listening lecture.
+    const lectures = JSON.stringify(Object.entries(documents).filter(([name]) => name !== 'analysis-listening.json').map(([, { officialModelAnswer: _, ...own }]) => own))
+    if (!planned.reason && planned.pointer.startsWith('/groups/') && planned.removed.some(line => line.length > 8 && lectures.includes(JSON.stringify(line).slice(1, -1)))) planned.reason = '讲评还引着要删的字，交人工'
+    if (planned.reason) { skipped.push({ key: finding.key, reason: planned.reason }); continue }
+    writeSource(bundle, { materialization: planned.materialization, confirmation: null, review: planned.review, cut: planned.pointer })
+    if (planned.analysis) documents['analysis-listening.json'] = planned.analysis
+    const { reason, ownerRef, coordinatorRef } = finding.detail
+    cuts.push({ key: finding.key, reason, ...(ownerRef ? { ownerRef } : {}), ...(coordinatorRef ? { coordinatorRef } : {}), removedLines: planned.removed, targets: [planned.pointer] })
+    fixed.push(finding.key)
+  }
+  return cuts
 }
 
 export function restoreLines({ bundle, plan, documents, fixed, skipped }) {
@@ -1293,7 +1354,7 @@ export async function repairFromWalk({ paperId, findingsFile, round, work, dryRu
   const plan = classifyFindings(report)
   const result = { paperId, fromRevisionId: report.revisionId, revisionId: null, softPublished: false,
     fixed: [], skipped: plan.skipped, owner: plan.owner }
-  if (!plan.text.length && !plan.options.length && !plan.answers.length && !plan.structure.length && !plan.listening.length && !plan.spelling.length && !plan.promptGivens.length && !plan.lines.length && !plan.tails.length && !plan.strays.length && !plan.images.length && !plan.pictures.length && !plan.labels.length) {
+  if (!plan.text.length && !plan.options.length && !plan.answers.length && !plan.structure.length && !plan.listening.length && !plan.spelling.length && !plan.promptGivens.length && !plan.lines.length && !plan.tails.length && !plan.spliced.length && !plan.strays.length && !plan.images.length && !plan.pictures.length && !plan.labels.length) {
     if (!existsSync(requestFile)) writeFileSync(requestFile, jsonText(identity))
     writeUploadReceipt(resultFile, result)
     return result

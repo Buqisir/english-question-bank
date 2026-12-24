@@ -21,6 +21,7 @@
 | `import-pipeline/repair-from-walk.test.mjs` | 捕获走查返修改动了字母或数字、覆盖已封存更正、讲评引文或偏移没跟着原文移动、选项句号按少数改，或换绑改到了不相关的摘要 |
 | `import-pipeline/lib-lecture-quotes.test.mjs` | 逐词试改每一类正文和续写材料：捕获讲评里抄的原文既没跟着改也没报出来，或跟改后被送审检查拦下 |
 | `import-pipeline/lib-structure-repair.test.mjs` | 捕获返修把原卷真分段的两段合并（下段首行缩进、上段句号结束且下段大写、不在相邻两页），或把只有首行缩进的长段判成漏分段 |
+| `import-pipeline/lib-spliced-text.test.mjs` | BUB-635：捕获截掉误接在听力原文、参考范文首尾的文字时多删了一行录音或范文、没截干净，或讲评的原文、分句、听力更正没跟着移动 |
 | `import-pipeline/lib-listening-repair.test.mjs` | 捕获返修重切听力时改了中间遍的边界、首末词对不上 ASR 证据仍装进去，或原审查被就地改动 |
 | `import-pipeline/backfill-listening-speakers.test.mjs` | 捕获老卷补说话人时，两人音高分不开或句子落在对方一侧仍硬标男女，或改动了说话人标签以外的文字 |
 | `agentHardPublish.test.mjs` | 捕获走查 Agent 硬发布把改答案、增删题或选项、改数字、增删词或改范文误判成讲评/排版/拼写修改，或接受未绑定本卷本版、有挡发布或排版失败、摘要不符的走查报告 |

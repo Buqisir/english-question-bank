@@ -223,6 +223,15 @@ test('the repair writes the picture beside the source crop and rebinds the revie
     const kept = written()
     throws(() => writeSource(directory, { materialization: { ...JSON.parse(readFileSync(at(materializationFile), 'utf8')), groups: [{ groupId: 'changed' }] }, confirmation: { documents: [] }, review: { targets: ['x'] } }), /作文框给定内容绑着旧的正文/u)
     deepStrictEqual(written(), kept)
+    // A cut names the one text it shortened; a second text changed along with it is still refused.
+    const essay = (officialModelAnswer, prompt) => ({ ...JSON.parse(readFileSync(at(materializationFile), 'utf8')), groups: [{ writingTask: { officialModelAnswer, prompt } }] })
+    const cut = '/groups/0/writingTask/officialModelAnswer'
+    const before = readFileSync(at(materializationFile))
+    writeFileSync(at(materializationFile), JSON.stringify(essay('Dear Alan, 评分标准', '写信')))
+    throws(() => writeSource(directory, { materialization: essay('Dear Alan,', '回信'), confirmation: null, review: { targets: [] }, cut }), /正文不能动/u)
+    writeSource(directory, { materialization: essay('Dear Alan,', '写信'), confirmation: null, review: { targets: [] }, cut })
+    equal(JSON.parse(readFileSync(at(materializationFile), 'utf8')).groups[0].writingTask.officialModelAnswer, 'Dear Alan,')
+    writeFileSync(at(materializationFile), before)
     // A redrawn picture is read from the disk of the machine that runs the repair.
     const redrawn = execFileSync('magick', ['-size', '320x320', 'xc:gray', 'png:-'])
     writeFileSync(at('redrawn.png'), redrawn)

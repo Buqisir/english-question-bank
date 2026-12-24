@@ -67,6 +67,15 @@ Materialization digest 封存，旧 revision 不变。修改后运行既有
 `detail` 写 `jsonPointer`、`edge`（`start` 或 `end`）、`remove`（要删的原字）和中文 `reason`。只删纯中文，带英文的拒收；短文只能删正文第一段开头，
 独占一段的整段去掉；写作题的中文是题目，拒收。讲评引用了这一段或已接过段的也拒收。
 
+听力原文首尾混进考试指令、「（第 2 题为推断题）」「◆ 词注」「【原文】」，或参考范文首尾混进评分说明、答案解析，规则号写
+`O3.spliced-text`，`detail` 写 `jsonPointer`（`/listening/transcript/N/text` 或 `/groups/N/writingTask/officialModelAnswer`）、
+`edge`（`start` 截开头，`end` 截末尾）、`keep`（留下部分的头几个词或末几个词，全文只能有一处）和中文 `reason`；有听力讲评的加
+`translationKeep`（译文留下部分的头几个字或末几个字，译文不用改也要写）。听力段中整个带中文的括注用 `edge: "inside"`、
+`note`、`translationNote`。范文算答案，要写 `ownerRef`（Owner 批准）；协调定的写 `coordinatorRef`，不要记成 Owner 批准。
+同一段两头都要截就写两条。要删的行必须和确认稿逐行相同、紧挨着留下的那一行；多删一行正文、少删一行杂字都拒收，
+范文里英文行只有排在「听力原文」「答案」这类标题之后、又在听力原文或短文里印过的才删。讲评的原文、译文、分句和听力更正跟着移动，对不上就停。
+听力原文由服务器照确认稿重放的卷（源稿带 `listeningSourceDecision`）截不了听力段，`O2`、`O3` 都会拒收，范文不受影响。
+
 原卷本来就是图、但截图里带着别的公众号标记或裁掉了边的，规则号写 `V2.clean-picture`，`detail` 写 `mediaId`、
 中文 `reason`，加 `region`（重截范围，占整页的比例）或 `eraseMark: true`。重截要包住原图（每边最多让出一条边，总共不超过宽、高的 5%；让出更多时，让出的地方在原卷页上必须全白（红绿蓝都在 246 以上，扫描噪点的下限），浅色底也算墨迹，命令自己查像素），多带进来、
 去掉的 OCR 字写进 `added`、`dropped`；标记由命令在封存 OCR 里自己找，只盖那几个字，找不到就拒收。命令从封存的原卷 PDF

@@ -44,6 +44,8 @@ export function planTranscriptTail({ materialization, confirmation, review, anal
   segment.text = segment.text.slice(0, cut)
   target.before = segment.text
   target.corrections = target.corrections.filter(edit => edit.start < cut)
+  // Every correction was in the part that went.
+  if (!target.corrections.length && target.decision === 'correct') Object.assign(target, { decision: 'unchanged', note: '' })
 
   const material = next.analysis?.materials?.[segmentId]
   if (material) {
