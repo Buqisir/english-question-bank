@@ -309,3 +309,10 @@ test('X1/X3 read tables, columns, the option bank and the listening questions (B
   assert.ok(messages.some((message) => /X3.*第 21–21 题的短文/u.test(message)))
   for (const part of ['第 21–21 题的短文里', '第 36–36 题选项 G', '听力第 20 题选项 C']) assert.ok(messages.some((message) => message.startsWith('X1') && message.includes(part)), part)
 })
+
+test('the recording check blocks even when no clip is usable and the edge check has no subject (BUB-687)', async () => {
+  const { withListeningChecks } = await import('./lib-paper-qa.mjs')
+  const { issues } = withListeningChecks({ products: [], issues: [] },
+    { subject: null, edges: null, recording: [{ code: 'no-check', segmentId: 's1', message: '没有对过录音' }] })
+  assert.deepEqual(issues.map(({ ruleId, level }) => [ruleId, level]), [['L0.recording-check', 'fail']])
+})

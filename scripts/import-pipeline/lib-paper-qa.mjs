@@ -547,6 +547,8 @@ export function withRecordingCheckQa(report, issues) {
     message: '听力原文要以录音为准。原因写在 fast/recording-check-reasons.json，或改原文，再重跑 finish（仅听力返修重跑 listening-redo）', excerpt: message, products: [{ product: 'listening' }] }))] }
 }
 
+export const withListeningChecks = (report, { subject, edges, recording }) => withRecordingCheckQa(withListeningQa(report, subject, edges), recording)
+
 export function readPaperQaDecisions(file) {
   if (!existsSync(file)) return new Map()
   const value = JSON.parse(readFileSync(file, 'utf8'))

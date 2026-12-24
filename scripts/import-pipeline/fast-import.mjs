@@ -81,7 +81,7 @@ import { assertListeningSentenceTranslations, mergeReviewedListeningAnalysis } f
 import { isLocalReviewOrigin, withReviewPaperLock } from './review-target.mjs'
 import { WORKER_TIERS, askedWorkerRoles, createNextFeed, proofreadTier, enqueue, logFromMessage, resolveWorkerRoles, round2Item, setNext, writeNextFile } from './lib-next-queue.mjs'
 import { repeatedPageTops } from '../../shared/paper-qa/dataText.mjs'
-import { PAPER_QA_DECISIONS, PAPER_QA_REPORT, readPaperQaDecisions, runPaperQa, summarizePaperQa, writePaperQaReport, withDataQa, withListeningQa, withRecordingCheckQa, writingGivensStop } from './lib-paper-qa.mjs'
+import { PAPER_QA_DECISIONS, PAPER_QA_REPORT, readPaperQaDecisions, runPaperQa, summarizePaperQa, writePaperQaReport, withDataQa, withListeningChecks, writingGivensStop } from './lib-paper-qa.mjs'
 import { blindSolveStop, blindSolveSummary, blindSolveWorker, runBlindSolve } from './lib-blind-solve-import.mjs'
 import { listeningEdgeSubject, readListeningEdgeResult, runListeningEdgeCheck } from './lib-listening-edge-gate.mjs'
 import { RECORDING_TRANSCRIPT_ID } from '../../server/paper-import/nck1DocxMaterializationProducer.mjs'
@@ -2628,10 +2628,10 @@ function paperQaCheck(ctx) {
       overwritten: hasOcrEvidence(ctx) && hasOcrConfirmation(ctx) ? overwrittenLines(ocrSources(ctx)) : [], listeningSegments: listening?.segments,
       listeningAnalysis: hasListening(ctx) && existsSync(path.join(ctx.paperDir, LISTENING_STAGED_ANALYSIS_FILE_NAME)) ? readJson(path.join(ctx.paperDir, LISTENING_STAGED_ANALYSIS_FILE_NAME)) : null,
       pageMarks: hasOcrEvidence(ctx) && hasOcrConfirmation(ctx) ? repeatedPageTops(ocrSources(ctx).confirmation) : undefined })
-  if (listening) {
-    report = withListeningQa(report, listening,
-      readListeningEdgeResult(path.join(ctx.fast, 'listening-edges')))
-    report = withRecordingCheckQa(report, recordingCheckIssues(ctx.paperDir, source.materialization, { base: hydratedEvidenceBase(ctx.paperDir) }))
+  // `listening` is null while no clip is usable; the recording check still has to speak then.
+  if (source && hasListening(ctx)) {
+    report = withListeningChecks(report, { subject: listening, edges: readListeningEdgeResult(path.join(ctx.fast, 'listening-edges')),
+      recording: recordingCheckIssues(ctx.paperDir, source.materialization, { base: hydratedEvidenceBase(ctx.paperDir) }) })
   }
   // Nothing checked (no real PDF yet) leaves the handoff untouched.
   if (report.products.length || report.issues.length) {
