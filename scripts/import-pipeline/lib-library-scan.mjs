@@ -7,6 +7,7 @@ import path from 'node:path'
 import { gzipSync } from 'node:zlib'
 import { repeatedPageTops } from '../../shared/paper-qa/dataText.mjs'
 import { unbalancedQuotesByParagraph } from '../../shared/paper-qa/goldenText.mjs'
+import { effectiveParagraphJoins } from '../../server/paper-import/paragraphJoinReview.mjs'
 import { absentQuoteClicks, judgeLecture, lectureItems } from '../../shared/paper-qa/lecturePanel.mjs'
 import { lineWrapRows } from './detect-line-wrap-splits.mjs'
 import { overwrittenLines } from './lib-line-restore.mjs'
@@ -75,7 +76,7 @@ export function readPublishedPaper(dir) {
     .map(name => [name.replace(/-analysis-v\d+\.json$/u, ''), readJson(path.join(analysisDir, name))]))
   return { source, materialization, evidence, confirmation, analyses, unchecked,
     asset: optional(path.join(dir, 'paper-asset.json')),
-    paragraphJoins: read('paragraph-join-review')?.joins ?? [], writingGivens: read('writing-givens-review')?.givens ?? [],
+    paragraphJoins: effectiveParagraphJoins(source, read('paragraph-join-review')?.joins ?? []), writingGivens: read('writing-givens-review')?.givens ?? [],
     listeningSegments: playback?.segments ?? [] }
 }
 

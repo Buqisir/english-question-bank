@@ -2601,7 +2601,7 @@ function listeningEdgeCheck(ctx) {
   if (result.error) say(`⚠ 听力开头结尾核对没跑成：${result.error}`)
 }
 
-// A hint only: sources the detector cannot read must not stop finish or submit.
+// Sources the detector cannot read must not stop finish or submit; S1 still judges their text.
 function lineWraps(ctx) {
   try { return lineWrapWalkRows(ctx.paperDir) } catch (error) {
     say(`⚠ 源稿断行检测没跑成：${error.message}`)

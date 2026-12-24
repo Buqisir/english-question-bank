@@ -141,11 +141,12 @@ export function runPaperQa({ paperDir, products }) {
 // WS1/WS2 over every reviewable text target (error-correction passages excluded). A word is in the
 // site dictionary or occurs at least twice in this paper (names, rare words); a fragment such as
 // "struc" occurs once and is in neither.
-// 「a lone boy」: rarer whole words come from the full dictionary, whose short entries (k, th) prove nothing.
-// `doubt` names the words a finding rests on. Production has no full dictionary: the library scan runs there
+// 「a lone boy」: after an article the full dictionary may know a rarer whole word; then the finding is only a
+// reminder. Nowhere else: that dictionary also lists fragments such as inter, tele and gene.
+// `doubt` is the word a finding rests on. Production has no full dictionary: the library scan runs there
 // without one and asks afterwards.
 const WHOLE_WORD = 4
-export const settleWords = (issues, isKnown) => issues.filter(({ doubt }) => !doubt?.every((word) => word.length >= WHOLE_WORD && isKnown(word)))
+export const settleWords = (issues, isKnown) => issues.map((issue) => (issue.doubt?.length >= WHOLE_WORD && isKnown(issue.doubt) ? { ...issue, level: 'candidate' } : issue))
 function wordSplitIssues(materialization, words, isKnown) {
   const targets = enumerateSpellingTargets(materialization)
   const counts = new Map()
@@ -160,7 +161,7 @@ function wordSplitIssues(materialization, words, isKnown) {
       const key = issueKey({ ruleId: finding.ruleId, excerpt: finding.excerpt })
       // Duplicate representations (option text in two places) are one repair.
       if (!issues.has(key)) issues.set(key, { key, oldKey: issueKey({ ruleId: WORD_SPLIT_OLD_IDS[finding.ruleId], excerpt: finding.excerpt }), ruleId: finding.ruleId, level: finding.level,
-        message: `${finding.message}（${jsonPointer}；用 source-flags 的 source_mark 更正）`, ...(finding.halves ? { doubt: finding.halves.filter((half) => !isWord(half)).map((half) => half.toLowerCase()) } : {}), excerpt: finding.excerpt, products: [{ product: 'data' }] })
+        message: `${finding.message}（${jsonPointer}；用 source-flags 的 source_mark 更正）`, ...(/^a$/iu.test(finding.halves?.[0] ?? '') ? { doubt: finding.halves[1] } : {}), excerpt: finding.excerpt, products: [{ product: 'data' }] })
     }
   }
   return isKnown ? settleWords([...issues.values()], isKnown) : [...issues.values()]
