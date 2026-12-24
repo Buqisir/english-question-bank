@@ -107,6 +107,27 @@ check('释义晚到：进度跟到判好的那个意思', () => {
   assert.equal(logs('late'), 3)
 })
 
+check('收了一处新的、删了旧的，中间没打开过复习页：进度照样跟过去（旧的判过或没判过都一样）', () => {
+  for (const [user, before, after] of [['swap-a', 'w:gather#s1', null], ['swap-b', null, 'w:gather#s1']]) {
+    const old = add(user, 'gather', 'We gather here.', { sense: before })
+    const card = learn(user)
+    add(user, 'gather', 'They gather food.', { sense: after })
+    notebook.deleteOccurrence(user, old)
+    dictionaryReady = false
+    assert.equal(queue(user).length, 0)
+    assert.equal(review.summary(user, {}).today, 0, '词典没加载好时不出、不算数')
+    assert.equal(logs(user), 3, '词典没加载好时不删')
+    dictionaryReady = true
+    assert.deepEqual(rows(user).map(row => [row.id, ...progress(row)]), [[card.id, ...progress(card)]])
+    assert.equal(logs(user), 3)
+  }
+  const old = add('swap-c', 'gather', 'We gather here.')
+  learn('swap-c')
+  add('swap-c', 'gather', 'They gather food.', { sense: 'w:gather#s2' })
+  notebook.deleteOccurrence('swap-c', old)
+  assert.deepEqual(rows('swap-c').map(row => row.reps), [0], '另一个意思不沾这个意思的进度')
+})
+
 check('没判义的和判过的并存：背面一样的只出一张，进度并过去', () => {
   add('mixed', 'admire', 'I admire her.', { sense: null })
   const before = learn('mixed')
@@ -183,6 +204,11 @@ check('以前一处原句一张的旧卡合成一张，离线时按旧卡答的�
   const late = answer('old', 'second-card', 'good')
   assert.deepEqual([late.status, late.cardId], ['saved', before.id])
   assert.equal(rows('old')[0].reps, 4)
+  // 原句的位置算不出来时，编号也要记下。
+  db.exec("UPDATE word_review_cards SET anchor_json = json_remove(anchor_json, '$.placeId', '$.placeIds') WHERE user_id = 'old'")
+  db.exec("UPDATE vocabulary_notebook_occurrences SET start_cp = NULL, end_cp = NULL, anchor_status = 'legacy', legacy_selection_start = NULL WHERE user_id = 'old'")
+  assert.equal(JSON.parse(rows('old')[0].anchor_json).placeIds.length, 2)
+  assert.equal(answer('old', 'second-card', 'good').status, 'saved')
 })
 
 check('掌握状态按原句找词：两个词的原句归同一张卡时都算上', () => {
