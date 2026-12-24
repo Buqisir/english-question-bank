@@ -37,7 +37,7 @@ function setup({ use = 'content', observations = [], items = [] } = {}) {
   return { mediaId, here, cut, plan: async drawing => {
     if (drawing) writeFileSync(path.join(here, drawingFileName(mediaId)), JSON.stringify({ schemaVersion: 'figure-drawing-v1', mediaId, baseSha256: cut.figures[0].shownSha256, ...drawing }))
     const result = await planFigureDrawings({ materialization: cut.materialization, evidence, confirmation, sourceBytes: () => pdf, readFile: () => cut.files[0].bytes, figures: cut.figures, directory: here, drawer })
-    return { ...result, open: result.looks[0]?.open ?? null }
+    return { ...result, open: result.looks[0]?.open ?? null, shown: result.looks[0]?.shown }
   }, requests: () => drawingRequests({ materialization: cut.materialization, evidence, confirmation, figures: cut.figures, directory: here }) }
 }
 const named = () => setup({ observations: [word('1', 'Boys', 0.1, 0.87), word('2', '40%', 0.22, 0.87), word('3', 'Girls', 0.6, 0.87), word('4', '54%', 0.72, 0.87)],
@@ -72,6 +72,19 @@ test('a wrong number, a name at the wrong bar and a bar of the wrong height are 
   // A written reason answers exactly the place it copies.
   deepStrictEqual((await plan({ route: 'block', figureBlock: short, notes: [{ about: lower.open, reason: '原图这里是脏点' }] })).open, [])
   equal((await plan({ route: 'block', figureBlock: short, notes: [{ about: '线', reason: '都对' }] })).open.length, 1)
+})
+
+test('the sheet shows the words as the paper prints them, bold where they are bold', async () => {
+  const { plan } = named()
+  const ink = async marks => {
+    const names = structuredClone(NAMES)
+    for (const part of names) Object.assign(part.paragraphs[0].runs[0], marks)
+    const { shown, open } = await plan({ route: 'block', figureBlock: blockOf([SQUARE, BAR], names) })
+    equal(open.filter(line => line.startsWith('字')).length, 0)
+    return 1 - Number(execFileSync('magick', ['png:-', '-gravity', 'south', '-crop', '100%x16%+0+0', '+repage', '-colorspace', 'gray', '-format', '%[fx:mean]', 'info:'], { input: shown, encoding: 'utf8' }))
+  }
+  const [plain, bold] = [await ink({}), await ink({ marks: ['bold'] })]
+  equal(bold > plain * 1.15, true, `${plain} ${bold}`)
 })
 
 test('two colours that meet at the wrong place are named, though no line is missing', () => {

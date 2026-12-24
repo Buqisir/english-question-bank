@@ -8,6 +8,8 @@ import path from 'node:path'
 import { assertFigureBlock, figurePartText } from '../../shared/paper-canonical/figureBlock.mjs'
 import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { figureBlockHtml, figureBlockTree } from '../../shared/papersurface/figureBlockTree.mjs'
+import { paperSurfaceTokens } from '../../shared/papersurface/tokens.mjs'
+import { rendererPaperFontCss, setPaperContent } from '../../server/paper-fonts.mjs'
 import { MAX_DENSITY, cleanPicturePath, pagePictures, planCleanPicture } from './lib-clean-picture.mjs'
 import { contextPicture } from './lib-figure-edges.mjs'
 import { OWNER_MESSAGE, shownSha256 } from './lib-figure-recut.mjs'
@@ -29,7 +31,9 @@ const TINT = 32
 const JOIN = 3
 const SVG_TAGS = new Set(['svg', 'g', 'path', 'line', 'polyline', 'polygon', 'rect', 'circle', 'ellipse', 'text', 'tspan', 'defs', 'pattern', 'clipPath', 'marker', 'title', 'desc', 'use'])
 const root = path.resolve(import.meta.dirname, '../..')
-const blockCss = () => readFileSync(path.join(root, 'shared/papersurface/figureBlock.css'), 'utf8')
+// The files and fonts the paper itself is printed with, so the sheet shows what students get: weight, line breaks, sizes.
+const blockCss = () => [rendererPaperFontCss(), ...['readingLayout.css', 'fontRendering.css', 'figureBlock.css'].map(name => readFileSync(path.join(root, 'shared/papersurface', name), 'utf8')),
+  `.paper-print{font-family:${paperSurfaceTokens.paperFontStack}}`].join('\n')
 const FONTS = 'font-family:"Times New Roman","Liberation Serif","Songti SC","Noto Serif CJK SC",SimSun,serif'
 const isHan = value => typeof value === 'string' && /\p{Script=Han}/u.test(value)
 
@@ -137,15 +141,16 @@ export function readSvg(source) {
   return { text, width: Number(width), height: Number(height), words: [...text.matchAll(/<text\b[^>]*>([\s\S]*?)<\/text>/gu)].map(match => decode(match[1].replace(/<[^>]*>/gu, ' '))) }
 }
 
-/** Starts a browser on first use. `draw({ html, width, height, wide })` gives a PNG `wide` pixels across. */
+/** Starts a browser on first use. `draw({ html, width, height, wide })` gives a PNG `wide` pixels across, with the paper's own fonts for `paper`. */
 export function createDrawer() {
   let browser = null
   return {
-    async draw({ html, width, height, wide }) {
+    async draw({ html, width, height, wide, paper = false }) {
       browser ??= await createRequire(path.join(root, 'server/package.json'))('playwright-core').chromium.launch({ headless: true, channel: 'chromium' })
       const page = await browser.newPage({ viewport: { width: Math.ceil(width), height: Math.ceil(height) }, deviceScaleFactor: wide / width, javaScriptEnabled: false })
       try {
-        await page.setContent(`<!doctype html><style>html,body{margin:0;background:#fff;${FONTS}}</style>${html}`)
+        const whole = `<!doctype html><style>html,body{margin:0;background:#fff;${FONTS}}</style>${html}`
+        await (paper ? setPaperContent(page, whole, { subset: true }) : page.setContent(whole))
         return await page.screenshot({ clip: { x: 0, y: 0, width, height } })
       } finally { await page.close() }
     },
@@ -155,8 +160,8 @@ export function createDrawer() {
 
 const SIDE = 1000
 const page = (width, height) => ({ width: SIDE, height: SIDE * height / width })
-const blockPage = (block, imageHref, wordless) => ({ ...page(block.canvas.width, block.canvas.height),
-  html: `<style>${blockCss()}${wordless ? '.figure-block-paragraph,.figure-block-paragraph *{color:transparent!important}' : ''}</style><div style="width:${SIDE}px">${figureBlockHtml(figureBlockTree(block, { imageHref }))}</div>` })
+const blockPage = (block, imageHref, wordless) => ({ ...page(block.canvas.width, block.canvas.height), paper: true,
+  html: `<style>${blockCss()}${wordless ? '.figure-block-paragraph,.figure-block-paragraph *{color:transparent!important}' : ''}</style><div class="paper-print" style="width:${SIDE}px">${figureBlockHtml(figureBlockTree(block, { imageHref }))}</div>` })
 const svgPage = ({ text, width, height }, wordless) => {
   const drawn = wordless ? text.replace(/<\/svg>\s*$/u, '<style>text,tspan{fill:transparent!important;stroke:transparent!important}</style></svg>') : text
   // As an image it runs nothing and loads nothing.
