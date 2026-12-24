@@ -1,4 +1,4 @@
-// 语法单空题库（线程 A）：切题规则 cut-1、侧库（现切 + 质检结果）、接口和答案隔离。
+// 语法单空题库（线程 A）：切题规则 cut-2、侧库（现切 + 质检结果）、接口和答案隔离。
 import assert from 'node:assert/strict'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -9,6 +9,7 @@ import {
   acceptedAnswerForms, answerAlternatives, blankSentences, completeParagraph, cutGrammarFillGroup, matchesGrammarFillAnswer, singleBlankFingerprint,
 } from './cut.mjs'
 import { GRAMMAR_SINGLE_BLANK_QC_SCHEMA, createGrammarSingleBlankStore, validateQcEntry } from './store.mjs'
+import { fineGrammarCategory, missingFineLabel } from '../../shared/grammar-single-blank/fine.mjs'
 import { createDraftBlockKinds } from '../draft-paper/draftPaperBlocks.mjs'
 import { createGrammarSingleBlankRoutes, resolveGrammarItemsForRequest, waitForGrammarRefresh } from './routes.mjs'
 import { awaitRouteLibraryIndexes, onLibraryScanSync } from '../search/libraryScan.mjs'
@@ -81,58 +82,58 @@ test('other blanks are filled with their first answer; the target keeps all alte
   assert.ok(!matchesGrammarFillAnswer('inside', result.items[0].answers))
 })
 
-test('evidence pulls in its sentence; the fragment is always contiguous original text', () => {
-  const paragraphs = ['We __56__ (hire) bikes at the gate. The bikes were old. It took us 3 hours to ride round.']
-  const result = cut(paragraphs, [blank(56, 'hired', {
-    facetKey: 'grammar-fill.given.verb.finite', hint: 'hire',
-    evidence: [{ type: 'time-marker', signalText: 'It took us 3 hours', signalSide: 'passage' }],
-  })])
-  const [item] = result.items
-  assert.equal(item.sentenceCount, 3)
-  assert.equal(display(item.stem), 'We ____ (hire) bikes at the gate. The bikes were old. It took us 3 hours to ride round.')
-  const at = item.stem.after.indexOf('It took us 3 hours')
-  assert.deepEqual(item.evidence[0].at, { part: 'after', start: at, end: at + 'It took us 3 hours'.length })
+test('the fragment is the blank sentence only, whatever the evidence or route says; evidence is highlighted when it is inside', () => {
+  const paragraphs = ['A boy found a dog. He took __56__ dog home. It took him 3 hours.']
+  const labels = evidence => ({ facetKey: 'grammar-fill.no-hint.article', similarityProfile: { route: 'the-anaphoric', features: [] }, evidence })
+  const far = cut(paragraphs, [blank(56, 'the', labels([{ type: 'antecedent', signalText: 'a dog', signalSide: 'passage' }]))]).items[0]
+  assert.deepEqual([far.contextKind, display(far.stem), far.evidence[0].at], ['single', 'He took ____ dog home.', null])
+  const inside = cut(paragraphs, [blank(56, 'the', labels([{ type: 'determiner', signalText: 'dog home', signalSide: 'passage' }]))]).items[0]
+  assert.deepEqual(inside.evidence[0].at, { part: 'after', start: 1, end: 9 })
 })
 
-test('forced routes: no located antecedent → previous sentence; located (even same sentence) → stays single', () => {
-  const paragraphs = ['A boy found a dog in the park. He took __56__ dog home.']
-  const missing = cut(paragraphs, [blank(56, 'the', {
-    facetKey: 'grammar-fill.no-hint.article', similarityProfile: { route: 'the-anaphoric', features: [] },
-    evidence: [{ type: 'determiner', signalText: 'dog home', signalSide: 'passage' }],
-  })]).items[0]
-  assert.equal(missing.contextKind, 'context')
-  assert.equal(missing.forcedContext, true)
-  assert.equal(display(missing.stem), 'A boy found a dog in the park. He took ____ dog home.')
-  const sameSentence = cut(['He found a dog and took __56__ dog home.'], [blank(56, 'the', {
-    facetKey: 'grammar-fill.no-hint.article', similarityProfile: { route: 'the-anaphoric', features: [] },
-    evidence: [{ type: 'antecedent', signalText: 'a dog', signalSide: 'passage' }],
-  })]).items[0]
-  assert.equal(sameSentence.contextKind, 'single')
-  // 给了提示词的代词题不按考点强制（只按 route）。
-  const pronoun = cut(['Many people visit. They imagine __56__ (they) living long ago.'], [blank(56, 'themselves', {
-    facetKey: 'grammar-fill.given.pronoun', hint: 'they', similarityProfile: { route: 'reflexive-pronoun', features: [] },
-  })]).items[0]
-  assert.equal(pronoun.contextKind, 'single')
-})
-
-test('past-narrative-chain needs another past predicate in the fragment', () => {
-  const analysis = { facetKey: 'grammar-fill.given.verb.finite', hint: 'go', similarityProfile: { route: 'past-narrative-chain', features: [] },
-    evidence: [{ type: 'time-marker', signalText: 'Then', signalSide: 'passage' }] }
-  // 时间标志已在本句定位到，强制带上文不触发；只看「片段里有没有别的过去时谓语」。
-  const bare = cut(['We visited the old town. Then we __56__ (go) to the river.'], [blank(56, 'went', analysis)]).items[0]
-  assert.equal(bare.sentenceCount, 2)
-  const enough = cut(['We visited the old town. Then we __56__ (go) to the river and walked home.'], [blank(56, 'went', analysis)]).items[0]
-  assert.equal(enough.sentenceCount, 1)
-})
-
-test('exclusions: missing answer, answer mismatch, evidence not found are reported, not guessed', () => {
-  const result = cut(['One __56__ two __57__ three __58__ four.'], [
+test('exclusions: missing answer, answer mismatch, no labels are reported, not guessed; unlocated evidence is not a reason', () => {
+  const result = cut(['One __56__ two __57__ three __58__ four __59__ five.'], [
     { questionId: 'q-56', blankNo: 56, answerKey: null, analysis: { answer: 'x', evidence: [] } },
     blank(57, 'and', { answer: 'but' }),
     blank(58, 'or', { evidence: [{ type: 'parallel', signalText: 'nowhere to be found', signalSide: 'passage' }] }),
+    { questionId: 'q-59', blankNo: 59, answerKey: 'and', analysis: null },
+    { questionId: 'q-60', blankNo: 60, answerKey: 'and', analysis: null, labels: { facetKey: 'x' } },
   ])
-  assert.deepEqual(result.excluded.map(entry => entry.reason), ['answer-missing', 'answer-mismatch', 'evidence-unlocated'])
-  assert.equal(result.items.length, 0)
+  assert.deepEqual(result.excluded.map(entry => entry.reason), ['answer-missing', 'answer-mismatch', 'labels-missing', 'marker-missing'])
+  assert.deepEqual(result.items.map(item => item.blankNo), [58])
+})
+
+test('papers without per-blank analysis are cut from the search metadata; tense, voice and form come from the answer', () => {
+  const labels = { facetKey: 'grammar-fill.given.verb.finite', role: 'predicate', hint: 'build', similarityProfile: { route: 'past-explicit-time', features: ['passive'] }, derived: { tense: 'wrong' } }
+  const [item] = cut(['The bridge __56__ (build) in 1990.'], [{ questionId: 'q-56', blankNo: 56, answerKey: 'was built', analysis: null, labels }]).items
+  assert.deepEqual([item.facetKey, item.route, item.voice, item.tense, item.reason, item.evidence], ['grammar-fill.given.verb.finite', 'past-explicit-time', 'passive', 'past', null, []])
+})
+
+test('a date before the blank is not a second marker (六校联盟 2025-08 #57)', () => {
+  const { items } = cut(['It opened on July 5. __57__ (visit) came at once.'], [blank(57, 'Visitors', { hint: 'visit' })])
+  assert.equal(display(items[0].stem), '____ (visit) came at once.')
+})
+
+test('printed line breaks stored as paragraphs are joined; headings, list items and finished paragraphs are not', () => {
+  const stemOf = (paragraphs, no) => display(cut(paragraphs, [blank(56, 'on'), blank(57, 'is', { hint: 'be' })]).items.find(item => item.blankNo === no).stem)
+  assert.equal(stemOf(['It depends __56__ the', 'weather, which __57__ (be) bad. We left.'], 57), 'It depends on the weather, which ____ (be) bad.')
+  assert.equal(stemOf(['We met. It costs £17', '($23) and depends __56__ size. It __57__ (be) fine.'], 56), 'It costs £17 ($23) and depends ____ size.')
+  assert.equal(stemOf(['He spoke. The Forum for International', 'Cooperation __57__ (be) held __56__ Monday.'], 57), 'The Forum for International Cooperation ____ (be) held on Monday.')
+  assert.equal(stemOf(['The Supermarket of the World', 'Yiwu __57__ (be) open __56__ Monday.'], 57), 'Yiwu ____ (be) open on Monday.')
+  assert.equal(stemOf(['He quotes “A Fable”', 'Carson __57__ (be) right __56__ this.'], 57), 'Carson ____ (be) right on this.')
+  // 接段之后依据的精确位置仍然对得上。
+  const quote = 'weather'
+  const [item] = cut(['It rains, so the', 'weather __57__ (be) bad.'], [blank(57, 'is', { hint: 'be', evidence: [{ type: 'subject', signalText: quote, signalSide: 'passage' }] },
+    { evidenceRanges: [{ paragraphId: 'p1', start: 0, end: 7, quote }] })]).items
+  assert.deepEqual(item.evidence[0].at, { part: 'before', start: 17, end: 24 })
+})
+
+test('answers that share a tail or use ## are split in full; unrelated auxiliaries are left alone', () => {
+  assert.deepEqual(answerAlternatives('have/has demonstrated'), ['have demonstrated', 'has demonstrated'])
+  assert.deepEqual(acceptedAnswerForms('have/has demonstrated'), ['have demonstrated', 'has demonstrated'])
+  assert.deepEqual(answerAlternatives('are/have been'), ['are', 'have been'])
+  assert.deepEqual(answerAlternatives('which##that'), ['which', 'that'])
+  assert.deepEqual(answerAlternatives('is/was made'), ['is made', 'was made'])
 })
 
 test('exact answer-evidence ranges (code points) are mapped through the completed text', () => {
@@ -148,18 +149,14 @@ test('exact answer-evidence ranges (code points) are mapped through the complete
   assert.equal(result.items[1].sentenceCount, 1)
 })
 
-test('too wide → passage with narrow candidates; QC width decides the final fragment', () => {
-  const filler = 'This sentence only adds a little more length to the passage here.'
-  const paragraphs = [`Someone who is blind came. ${filler} ${filler} The paintings show art to __56__ blind people.`]
-  const analysis = { facetKey: 'grammar-fill.no-hint.article', evidence: [{ type: 'antecedent', signalText: 'Someone who is blind', signalSide: 'passage' }] }
-  const wide = cut(paragraphs, [blank(56, 'the', analysis)]).items[0]
-  assert.equal(wide.contextKind, 'passage')
-  assert.deepEqual(wide.narrow.map(entry => entry.scope), ['blank-sentence'])
-  const narrowed = cut(paragraphs, [blank(56, 'the', analysis)], new Map([['q-56', 'blank-sentence']])).items[0]
-  assert.equal(narrowed.contextKind, 'single')
-  assert.equal(narrowed.fingerprint, wide.fingerprint, 'QC is keyed by the base fragment')
-  const expanded = cut(['First one. Second one. He went __56__ the shop.'], [blank(56, 'to')], new Map([['q-56', 1]])).items[0]
-  assert.equal(display(expanded.stem), 'Second one. He went ____ the shop.')
+test('QC width decides the final fragment; the id never changes with it; a sentence over 80 words stays in the passage', () => {
+  const paragraphs = ['First one. Second one. He went __56__ the shop.']
+  const at = width => cut(paragraphs, [blank(56, 'to')], new Map([['q-56', width]])).items[0]
+  assert.deepEqual([0, 1, 2].map(width => [at(width).contextKind, display(at(width).stem)]), [
+    ['single', 'He went ____ the shop.'], ['context', 'Second one. He went ____ the shop.'], ['context', 'First one. Second one. He went ____ the shop.']])
+  assert.equal(at('passage').contextKind, 'passage')
+  assert.equal(new Set([0, 1, 2, 'passage'].map(width => at(width).fingerprint)).size, 1)
+  assert.equal(cut([`He went __56__ the shop ${'and on '.repeat(40)}.`], [blank(56, 'to')]).items[0].contextKind, 'passage')
 })
 
 test('fingerprint: content only (spacing and case do not matter, answers do)', () => {
@@ -392,90 +389,73 @@ test('spelling variants count as the same answer; extra QC answers are accepted 
   assert.equal(answerMatchKind('traveled', ['travelled']), 'spelling')
   assert.equal(answerMatchKind('fulfillment', ['fulfilment']), 'spelling')
   assert.equal(answerMatchKind('giving', ['to give']), null)
-  const entry = validateQcEntry('0123456789abcdef', { status: 'ready', expand: 0, checkedBy: 'a + b', extraAnswers: [' giving ', 'giving'], tier: 'review-accept-alt', rounds: [{ stage: 0, model: 'a', answer: 'giving', correct: false }], judge: { model: 'c', answer: 'giving', valid: true, reason: 'ok' } })
+  const entry = validateQcEntry('0123456789abcdef', { status: 'ready', expand: 0, checkedBy: 'a + b', extraAnswers: [' giving ', 'giving'], tier: 'single',
+    rounds: [{ stage: 0, model: 'a', answer: 'giving', correct: false }], alternatives: [{ stage: 0, model: 'c', answer: 'giving', valid: true, reason: 'ok' }], partner: 'verb' })
   assert.deepEqual(entry.extraAnswers, ['giving'])
-  assert.equal(entry.judge.valid, true)
+  assert.deepEqual(entry.alternatives, [{ stage: 0, model: 'c', answer: 'giving', valid: true, reason: 'ok' }])
+  assert.deepEqual([entry.partner, entry.joins, entry.position], ['verb', null, null])
+  assert.throws(() => validateQcEntry('0123456789abcdef', { status: 'ready', checkedBy: 'a', partner: 'x' }), /partner/)
   assert.throws(() => validateQcEntry('0123456789abcdef', { status: 'ready', checkedBy: 'a', extraAnswers: 'giving' }), /extraAnswers/)
 })
 
-test('QC three tiers: both correct, one correct → judge, both wrong → widen, unchanged → review, Agent decisions', async () => {
-  const { gradeRound, applyJudge, applyDecision, initialState, qcEntryOf, summarize } = await import('../../scripts/grammar-single-blank/qc.mjs')
+test('QC: both models right and no other answer holds → pass; otherwise one more sentence; still not → stays in the passage', async () => {
+  const { gradeRound, applyChallenge, applyVerify, initialState, qcEntryOf, summarize } = await import('../../scripts/grammar-single-blank/qc.mjs')
   const stem = { before: 'He began ', hint: 'give', after: ' money.' }
-  const entry = { fingerprint: '0123456789abcdef', answers: ['to give'], stages: [{ expand: 0, stem }, { expand: 1, stem }, { expand: 2, stem }] }
-  const pick = (a, b) => [{ model: 'haiku', answer: a }, { model: 'sonnet', answer: b }]
+  const entry = { fingerprint: '0123456789abcdef', answers: ['to give'], stages: [{ expand: 0, stem }, { expand: 1, stem }] }
+  const grade = (state, a, b) => gradeRound(entry, state, [{ model: 'a', answer: a }, { model: 'b', answer: b }])
+  const challenge = (state, others) => applyChallenge(entry, state, { model: 'c', others })
+  const verify = (state, ...verdicts) => applyVerify(entry, state, { model: 'd', verdicts: verdicts.map(([answer, valid]) => ({ answer, valid, reason: 'r' })) })
 
-  const both = gradeRound(entry, initialState(entry), pick('to give', 'To  give'))
-  assert.equal(both.tier, 'both-correct')
-  assert.deepEqual(both.done, { status: 'ready', expand: 0 })
+  // 一句就过：没有候选，或候选都不成立。
+  const right = grade(initialState(entry), 'to give', 'To  give')
+  assert.equal(right.phase, 'challenge')
+  assert.deepEqual(challenge(right, ['To give']).done, { status: 'ready', expand: 0 })
+  const asked = challenge(right, ['giving', 'given'])
+  assert.deepEqual([asked.phase, asked.candidates], ['verify', ['giving', 'given']])
+  assert.equal(verify(asked, ['giving', false]), null, '漏判一个候选不推进')
+  const single = verify(asked, ['giving', false], ['given', false])
+  assert.equal(qcEntryOf(single).tier, 'single')
 
-  const one = gradeRound(entry, initialState(entry), pick('to give', 'giving'))
-  assert.equal(one.phase, 'judge')
-  assert.equal(one.candidate, 'giving')
-  const invalid = applyJudge(entry, one, { model: 'opus', valid: false, reason: 'x' })
-  assert.equal(invalid.tier, 'judge-ready')
-  const valid = applyJudge(entry, one, { model: 'opus', valid: true, reason: '都对' })
-  assert.equal(valid.phase, 'review')
-  assert.equal(valid.reason, 'alt-valid')
-  assert.throws(() => applyDecision(entry, valid, { action: 'keep', note: 'x' }), /rule/)
-  assert.throws(() => applyDecision(entry, valid, { action: 'keep', rule: 'hint-copied' }), /note/)
-  assert.equal(applyDecision(entry, valid, { action: 'keep', rule: 'hint-copied', note: '照抄提示词' }).tier, 'review-keep')
-  assert.throws(() => applyDecision(entry, valid, { action: 'accept-alt', answers: ['giving'] }), /note/)
-  assert.throws(() => applyDecision(entry, valid, { action: 'accept-alt', answers: ['give'], note: 'x' }), /裁决判成立的那个答案/)
-  const accepted = applyDecision(entry, valid, { action: 'accept-alt', answers: ['giving'], note: '结果状语也成立' })
-  assert.deepEqual(accepted.extraAnswers, ['giving'])
-  assert.deepEqual(accepted.done, { status: 'ready', expand: 0 })
-  const record = qcEntryOf(entry, { ...accepted, decidedBy: 'agent' })
-  assert.equal(record.checkedBy, 'haiku + sonnet + opus + agent')
-  assert.equal(record.tier, 'review-accept-alt')
-  assert.equal(validateQcEntry(entry.fingerprint, record).extraAnswers[0], 'giving')
+  // 别的答案也成立 → 带一句上文重来；上一轮成立的答案自动再核一遍。
+  const wider = verify(asked, ['giving', true], ['given', false])
+  assert.deepEqual([wider.phase, wider.stage, wider.suspects], ['blind', 1, ['giving']])
+  assert.equal(qcEntryOf(wider), null)
+  const again = challenge(grade(wider, 'to give', 'to give'), [])
+  assert.deepEqual(again.candidates, ['giving'])
+  const multi = verify(again, ['giving', false])
+  assert.deepEqual([qcEntryOf(multi).tier, qcEntryOf(multi).expand, qcEntryOf(multi).note], ['multi', 1, '0:not-unique'])
+  const never = verify(again, ['giving', true])
+  assert.deepEqual([qcEntryOf(never).tier, qcEntryOf(never).status, qcEntryOf(never).expand], ['passage', 'review', 'passage'])
 
-  // 都错 → 扩一句；扩完两个答案都没变 → 停，转 review。
-  const wrong1 = gradeRound(entry, initialState(entry), pick('give', 'gives'))
-  assert.equal(wrong1.phase, 'blind')
-  assert.equal(wrong1.stage, 1)
-  const unchanged = gradeRound(entry, wrong1, pick('give', 'Gives'))
-  assert.equal(unchanged.phase, 'review')
-  assert.equal(unchanged.reason, 'widen-unchanged')
-  assert.equal(qcEntryOf(entry, unchanged).status, 'review')
-  assert.equal(qcEntryOf(entry, unchanged).tier, 'review-pending')
-  assert.equal(qcEntryOf(entry, wrong1), null)
-  // Agent 选更宽宽度 → 回盲做，新宽度上照样三档。
-  const widened = applyDecision(entry, unchanged, { action: 'expand', expand: 2 })
-  assert.equal(widened.phase, 'blind')
-  assert.equal(widened.stage, 2)
-  assert.equal(qcEntryOf(entry, widened), null)
-  const passed = gradeRound(entry, widened, pick('to give', 'to give'))
-  assert.equal(passed.tier, 'review-expand')
-  assert.deepEqual(passed.done, { status: 'ready', expand: 2 })
-  const split = gradeRound(entry, widened, pick('to give', 'giving'))
-  assert.equal(split.phase, 'judge')
-  assert.equal(split.judge, null)
-  const rejudged = applyJudge(entry, split, { model: 'opus', valid: false, reason: '新片段里不成立' })
-  assert.equal(rejudged.tier, 'review-expand')
-  assert.deepEqual(rejudged.done, { status: 'ready', expand: 2 })
-  assert.equal(rejudged.extraAnswers.length, 0)
-  const stillValid = applyJudge(entry, split, { model: 'opus', valid: true, reason: '也成立' })
-  assert.throws(() => applyDecision(entry, stillValid, { action: 'expand', expand: 1 }), /扩过一次/)
-  assert.equal(applyDecision(entry, stillValid, { action: 'accept-alt', answers: ['giving'], note: '复核也成立' }).tier, 'review-accept-alt')
-  // 新宽度上两个都错：expand-failed，不会变成 accept-alt。
-  const failed = gradeRound(entry, widened, pick('give', 'gives'))
-  assert.equal(failed.reason, 'expand-failed')
-  assert.throws(() => applyDecision(entry, failed, { action: 'accept-alt', answers: ['give'], note: 'x' }), /裁决判成立/)
-  assert.equal(applyDecision(entry, failed, { action: 'reject' }).done.status, 'rejected')
-  assert.throws(() => applyDecision(entry, unchanged, { action: 'expand', expand: 3 }), /没有宽度/)
-  assert.equal(applyDecision(entry, unchanged, { action: 'reject' }).done.status, 'rejected')
-  assert.throws(() => applyDecision(entry, unchanged, { action: 'keep' }), /keep/)
+  // 有一个做错 → 直接带上文，做错的答案到下一宽度也要核。
+  const wrong = grade(initialState(entry), 'to give', 'giving')
+  assert.deepEqual([wrong.phase, wrong.stage, wrong.suspects], ['blind', 1, ['giving']])
+  assert.equal(grade(wrong, 'gives', 'to give').done.expand, 'passage')
+  assert.equal(initialState({ ...entry, stages: [] }).done.expand, 'passage')
+  // 没有提示词的空只填一个词：多个词的候选不算。
+  const plain = { ...entry, answers: ['in'], stages: [{ expand: 0, stem: { ...stem, hint: null } }] }
+  assert.equal(applyChallenge(plain, { ...right, stage: 0 }, { model: 'c', others: ['out of'] }).phase, 'done')
 
-  // 扩到头仍都错（答案在变）→ review widen-exhausted。
-  let state = initialState(entry)
-  for (const [a, b] of [['a', 'b'], ['c', 'd'], ['e', 'f']]) state = gradeRound(entry, state, pick(a, b))
-  assert.equal(state.reason, 'widen-exhausted')
+  const record = { ...qcEntryOf(single), partner: undefined }
+  assert.deepEqual(validateQcEntry(entry.fingerprint, record).alternatives.length, 2)
+  assert.equal(record.checkedBy, 'a + b + c + d')
+  const stats = summarize({ items: [entry, { ...entry, fingerprint: 'fedcba9876543210' }] }, { [entry.fingerprint]: single, fedcba9876543210: never })
+  assert.deepEqual([stats.tiers, stats.passRate, stats.failuresByWidth], [{ single: 1, passage: 1 }, 50, { '0:not-unique': 1, '1:not-unique': 1 }])
+})
 
-  const queue = { items: [entry, { ...entry, fingerprint: 'fedcba9876543210' }] }
-  const stats = summarize(queue, { [entry.fingerprint]: both, fedcba9876543210: invalid })
-  assert.equal(stats.ready, 2)
-  assert.deepEqual(stats.firstRound, { bothCorrect: 1, oneCorrect: 1, bothWrong: 0 })
-  assert.equal(stats.judge.altInvalid, 1)
+test('fine categories: computed from answer and hint, missing labels named, nothing guessed', () => {
+  const fine = (facet, route, hint, answer, extra = {}) => fineGrammarCategory({ facetKey: `grammar-fill.${facet}`, route, hint, answers: [answer], ...extra })
+  assert.equal(fine('given.verb.finite', 'past-explicit-time', 'build', 'was built', { voice: 'passive' }).key, 'given.verb.finite/past-explicit-time/past/passive')
+  assert.equal(fine('given.conversion.verb-to-noun', 'derived-noun', 'decide', 'decisions').key, 'given.conversion.verb-to-noun/tion')
+  assert.equal(fine('given.conversion.adjective-to-noun', 'derived-noun', 'ill', 'illness').key, 'given.conversion.adjective-to-noun/ness')
+  assert.equal(fine('given.conversion.noun-to-adjective', 'derived-adjective', 'belief', 'beliefs'), null)
+  const preposition = { facetKey: 'grammar-fill.no-hint.preposition', route: 'fixed-collocation', hint: null, answers: ['on'] }
+  assert.equal(missingFineLabel(preposition), 'partner')
+  assert.equal(fineGrammarCategory({ ...preposition, qc: { partner: 'verb' } }).key, 'no-hint.preposition/on/verb')
+  assert.equal(missingFineLabel({ ...preposition, qc: { partner: 'verb' } }), null)
+  const participle = { facetKey: 'grammar-fill.given.verb.non-finite', route: 'attributive-participle', hint: 'lose', answers: ['lost'], form: 'done' }
+  assert.equal(missingFineLabel(participle), 'position')
+  assert.equal(fineGrammarCategory({ ...participle, stem: { before: 'He found the ', after: ' dog.' } }).key, 'given.verb.non-finite/attributive-participle/pre/done')
 })
 
 test('routes: publication visibility — hidden papers, staff-only papers and stale cut versions never leak', async () => {
@@ -540,8 +520,8 @@ test('routes: items filter by predicate voice and tense', async () => {
   try {
     const assets = path.join(root, 'assets')
     writePaper(assets, 'paper-2024-v', { paragraphs: ['The bridge __56__ (build) in 1990. It __57__ (open) every day now. People __58__ (cross) it.'],
-      blanks: [{ no: 56, answer: 'was built', voice: 'passive', tense: 'past' }, { no: 57, answer: 'is opened', voice: 'passive', tense: 'present' },
-        { no: 58, answer: 'cross', voice: 'active', tense: 'present' }] })
+      blanks: [{ no: 56, answer: 'was built', facetKey: 'grammar-fill.given.verb.finite', voice: 'passive', tense: 'past' }, { no: 57, answer: 'is opened', facetKey: 'grammar-fill.given.verb.finite', voice: 'passive', tense: 'present' },
+        { no: 58, answer: 'cross', facetKey: 'grammar-fill.given.verb.finite', voice: 'active', tense: 'present' }] })
     const store = createGrammarSingleBlankStore({ paperAssetsDir: assets, rootDir: path.join(root, 'data'), warn: () => {} })
     store.writeQc({ schemaVersion: GRAMMAR_SINGLE_BLANK_QC_SCHEMA,
       entries: Object.fromEntries(store.qcQueue().items.map(entry => [entry.fingerprint, { status: 'ready', checkedBy: 'test-model' }])) })

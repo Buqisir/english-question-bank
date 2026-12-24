@@ -699,17 +699,23 @@ async function grammarBlankQc(command) {
     const out = option('--out')
     if (!out) fail('grammar-blank-qc-queue requires --out <queue.json>')
     const all = process.argv.includes('--all') ? '&all=1' : ''
-    const queue = await api(`/api/grammar-single-blank/qc-queue?limit=2000${all}`)
+    const queue = await api(`/api/grammar-single-blank/qc-queue?limit=5000${all}`)
     writeFileSync(path.resolve(out), `${JSON.stringify(queue, null, 1)}\n`)
     console.log(JSON.stringify({ items: queue.items?.length ?? 0, total: queue.total, stats: queue.stats }))
     return
   }
   const file = option('--file')
   if (!file) fail('push-grammar-blank-qc requires --file <qc-upload.json>')
-  const result = await api('/api/grammar-single-blank/qc', {
-    method: 'PUT', headers: { 'content-type': 'application/json' }, body: readFileSync(path.resolve(file)),
-  })
-  console.log(JSON.stringify({ ...result, status: 'grammar_blank_qc_uploaded' }))
+  // 服务器一次最多收 1 MB，分批传；同一条重传只是覆盖，中断了重跑即可。
+  const { schemaVersion, entries } = requiredJson(path.resolve(file), '质检结果')
+  const all = Object.entries(entries ?? {})
+  for (let start = 0; start < all.length; start += 400) {
+    const batch = Object.fromEntries(all.slice(start, start + 400))
+    const result = await api('/api/grammar-single-blank/qc', {
+      method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ schemaVersion, entries: batch }),
+    })
+    console.log(JSON.stringify({ ...result, sent: Math.min(start + 400, all.length), of: all.length, status: 'grammar_blank_qc_uploaded' }))
+  }
 }
 
 async function pushRevision(paperId) {
