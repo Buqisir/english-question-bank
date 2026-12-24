@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { passagePlace, readingProseParts, readingProseText } from './readingProse.mjs'
+import { passagePlace, passageSentences, readingProseParts, readingProseText } from './readingProse.mjs'
 
 const group = { passage: { paragraphs: [
   { paragraphId: 'p1', text: 'Volunteers help restore trails. They also plant trees.' },
@@ -40,4 +40,10 @@ test('a paragraph that opens with a name like rPET is a new one; a lower-case re
   const texts = ['Bottles are everywhere.', 'rPET is not perfect.', 'and the rest of that line.']
   const passage = { passage: { paragraphs: texts.map((text, index) => ({ paragraphId: `p${index}`, text })) } }
   assert.deepEqual(texts.map((_, index) => passagePlace(passage, `p${index}`)), ['第 1 段', '第 2 段', '第 2 段'])
+})
+
+test('the full stop inside "Ph. D." does not end a sentence (BUB-655)', () => {
+  const count = text => passageSentences(text).length
+  assert.equal(count('I became a mentor during my second year of Ph. D. but got little guidance. I learned only by doing.'), 2)
+  assert.equal(count('He got a Ph.D. in art. He left.'), 2)
 })

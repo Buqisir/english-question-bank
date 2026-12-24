@@ -20,7 +20,7 @@ export const startsLowerCase = value => /^[“"‘']?[a-z](?!\p{Ll}*\p{Lu})/u.te
 
 export const PARAGRAPH_TOKEN = /\[\[([^\]\s|]+)(?:\|([^\]|]+))?\]\]/gu
 
-const ABBREVIATION = /\b(?:Dr|Mr|Mrs|Ms|St|Prof|Jr|Sr|Mt|vs|etc|No|Co|Inc|Ltd|Figs?|e\.g|i\.e)\.\s*$/u
+const ABBREVIATION = /\b(?:Dr|Mr|Mrs|Ms|St|Prof|Ph|Jr|Sr|Mt|vs|etc|No|Co|Inc|Ltd|Figs?|e\.g|i\.e)\.\s*$/u
 
 const TIME_ABBREVIATION = /\b[ap]\.\s*m\.\s*$/iu
 

@@ -17,6 +17,7 @@ import { readUploadReceipt, writeUploadReceipt } from './lib-review-upload.mjs'
 import { pushPreparedCandidate, prepareSealedCandidate } from './lecture-redo.mjs'
 import { fillSimilarVectorsAfterPublish, requireSimilarDependency, unfinishedVectorFill, vectorFillAfterOwnerPublish, vectorFillStarted } from '../similar/after-publish.mjs'
 import { prepareSearchPhrasesAfterPublish } from '../search-phrases/after-publish.mjs'
+import { analysisPdfRetired } from './lib-fast-products.mjs'
 import { replaySearchMetadata, SEARCH_METADATA_FILE } from './lib-search-metadata-replay.mjs'
 import { hydratedEvidenceBase, prepareReviewPush } from './review.mjs'
 import { carryCompletedText } from './lib-lecture-quotes.mjs'
@@ -339,13 +340,15 @@ function apply(work) {
     const baseFiles = new Map(base.manifest.files.map(file => [file.path, file.sha256]))
     const changed = manifest.files.filter(file => baseFiles.get(file.path) !== file.sha256).map(file => file.path)
     const removed = [...baseFiles.keys()].filter(file => !manifest.files.some(entry => entry.path === file))
-    const unexpected = [...changed.filter(file => !isMutable(file)), ...removed]
-    if (JSON.stringify(Object.keys(after).sort()) !== JSON.stringify(Object.keys(before).sort())) stop('重冻后的 PDF 款式与原版不同')
+    const unexpected = [...changed, ...removed].filter(file => !isMutable(file))
     if (unexpected.length) stop(`返修改到了不该改的文件：${unexpected.join('，')}`)
 
     const local = { ...manifest, manifest, id: 'rev-local-repair', reviewKind: 'candidate',
       rendererBuildId: manifest.producerBuildId, evidenceBase: { revision: base, directory: sealed } }
     const projection = finalizeProjection(bundle, local)
+    const retired = analysisPdfRetired(before, after, projection)
+    const editions = Object.keys(before).filter(name => !(retired && name === 'analysis.pdf')).sort()
+    if (JSON.stringify(Object.keys(after).sort()) !== JSON.stringify(editions)) stop('重冻后的 PDF 款式与原版不同')
     deepStrictEqual(finalizeInventory(bundle, local, projection),
       manifest.files.map(file => `${file.path}\0${file.mediaType}\0${file.role}`).sort())
     const subject = finalizeContentSubject(bundle, local, projection)

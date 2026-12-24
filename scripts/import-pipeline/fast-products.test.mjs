@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { declareFastListening, fastProductSet } from './lib-fast-products.mjs'
+import { analysisPdfRetired, declareFastListening, fastProductSet } from './lib-fast-products.mjs'
 
 test('无听力必须显式声明，产品选择不取决于音频文件', () => {
   assert.deepEqual(fastProductSet({}).products, ['largeComplete', 'largeNoListening', 'economy8', 'answerOnly'])
@@ -23,4 +23,12 @@ test('历史有听力保留四产品与三版分页，不改既有来源配置',
     products: ['largeComplete', 'largeNoListening', 'economy8', 'answerOnly'],
     editions: ['largeComplete', 'largeNoListening', 'economy8'], hasListening: true,
   })
+})
+
+test('返修重冻时，只有听力讲评的旧解析 PDF 可以消失；有讲评的不行（BUB-655）', () => {
+  const before = { 'analysis.pdf': 7, 'economy8.pdf': 8 }, after = { 'economy8.pdf': 8 }
+  assert.equal(analysisPdfRetired(before, after, {}), true)
+  assert.equal(analysisPdfRetired(before, after, { analysisDigest: 'a' }), false)
+  assert.equal(analysisPdfRetired(before, before, {}), false)
+  assert.equal(analysisPdfRetired(after, after, {}), false)
 })

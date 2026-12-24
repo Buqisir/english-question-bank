@@ -7,6 +7,12 @@ export function analysisPdfDigest(projection) {
   return projection.analysisDigest ?? undefined
 }
 
+// A paper whose only lecture is listening no longer gets a lecture PDF. An older revision may still
+// carry one; the refreeze of a repair drops it. `before`, `after`: page counts by file name.
+export function analysisPdfRetired(before, after, projection) {
+  return before['analysis.pdf'] !== undefined && after['analysis.pdf'] === undefined && !analysisPdfDigest(projection)
+}
+
 // Before materialization only the explicit source declaration is available.
 // Once Canonical exists callers pass its independent listening-slot count.
 export function fastProductSet(config, listeningCount = config?.listening === ABSENT_BY_EXAM_DESIGN ? 0 : 2) {

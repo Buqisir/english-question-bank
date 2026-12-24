@@ -37,7 +37,7 @@ import {
 import { normalizeContinuationText } from '../../shared/writing/continuationAnalysisV3.mjs'
 import { carryLectureQuotes, carryOptionText, carryStemText, filledIn, settleLectures, standsIn, withOptionText } from './lib-lecture-quotes.mjs'
 import { NCK1_OCR_CONFIRMATION_FILE_NAME, NCK1_OCR_EVIDENCE_FILE_NAME } from '../../server/paper-import/nck1OcrSourceEvidence.mjs'
-import { analysisPdfDigest } from './lib-fast-products.mjs'
+import { analysisPdfRetired } from './lib-fast-products.mjs'
 import { carryAbsenceReview } from './lib-absence-review.mjs'
 import { LINE_RESTORE_RULE, planLineRestore } from './lib-line-restore.mjs'
 import { CLEAN_PICTURE_RULE, planCleanPicture } from './lib-clean-picture.mjs'
@@ -583,9 +583,10 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
   }
   if (changes.length || joins.length || givensAdded || restored.length) {
     // 3. Rebind candidate-bound sidecars.
-    const legacy = nameReferencesProducer(bundle)
     const oldIdentity = candidateIdentity(sealed)
+    // Before the producer is named: only a sidecar with its sealed bytes may still name the old Candidate.
     identity = candidateIdentity(bundle)
+    const legacy = nameReferencesProducer(bundle)
     const pairs = Object.keys(oldIdentity).map(key => [oldIdentity[key], identity[key]])
     const rebound = []
     reboundFiles = new Set(legacy ? [SOURCE_REFERENCES_FILE] : [])
@@ -1132,10 +1133,8 @@ function freezeAndCheck({ bundle, sealed, base, applied }) {
   if (!metadataOnly) rmSync(path.join(bundle, 'products'), { recursive: true })
   const replanned = metadataOnly ? [] : freezeWithReplan(bundle)
   const after = listPdfs()
-  // A paper whose only lecture is listening no longer gets a lecture PDF (lib-fast-products). An older
-  // revision may still carry one; the freeze drops it, and the receipt says so.
-  const analysisRetired = before['analysis.pdf'] !== undefined && after['analysis.pdf'] === undefined
-    && !analysisPdfDigest(buildLocalReviewProjection(bundle))
+  // The receipt says so when the freeze dropped an old listening-only lecture PDF.
+  const analysisRetired = analysisPdfRetired(before, after, buildLocalReviewProjection(bundle))
   const expected = Object.keys(before).filter(name => !(analysisRetired && name === 'analysis.pdf'))
   if (JSON.stringify(Object.keys(after).sort()) !== JSON.stringify(expected.sort())) fail('重冻后的 PDF 款式与原版不同')
   const moved = expected.filter(name => before[name] !== after[name])
