@@ -176,6 +176,22 @@ test('a mark or a note inside a line goes without the words around it', () => {
   match(plan(fixture(noted.replace('同义替换，', ''), spokenPointer), { ...detail, note: '(mill = factory)' }).reason, /带中文的整个括注/u)
 })
 
+test('a page mark read as a line of the talk goes only when it opens page after page', () => {
+  const mark = 'Lee ee ee'
+  const marked = pages => {
+    const input = fixture([talk[0], mark, ...talk.slice(1)].join('\n'), spokenPointer)
+    input.confirmation.documents[0].pages.push(...Array.from({ length: pages }, () => ({ orderedItems: [{ text: mark }] })))
+    return input
+  }
+  const detail = spoken({ edge: 'inside', note: mark })
+  const planned = plan(marked(3), detail)
+  deepStrictEqual([valueAt(planned, spokenPointer), planned.removed], [talk.join('\n'), [mark]])
+  match(plan(marked(2), detail).reason, /好几页页首/u)
+  const inline = fixture(talk.join('\n').replace('the old mill', `the ${mark} old mill`), spokenPointer)
+  inline.confirmation = marked(3).confirmation
+  match(plan(inline, detail).reason, /独占一行/u)
+})
+
 test('a listening deletion that already covered the gloss keeps its share of the transcript', () => {
   const input = fixture([...talk.slice(0, 2), 'See you there. (5)', ...gloss].join('\n'), spokenPointer)
   const reviewed = input.review.targets[0].before.replaceAll('—', ' – ')
