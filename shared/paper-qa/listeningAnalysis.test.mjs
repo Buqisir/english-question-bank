@@ -53,4 +53,8 @@ test('LA3: a note on our own transcript, in the translation, the summary or the 
   assert.deepEqual(rules({ transcript, translationZh, reasonZh: '选 A。刊名沿用封存原文。' }), ['LA3'])
   assert.deepEqual(rules({ transcript, translationZh, reasonZh: '他们把时间胶囊封存在地下，选 A。' }), [])
   assert.deepEqual(rules({ transcript, translationZh, reasonZh: '当前原稿标为女士所说，保留请求指定的官方答案 A。' }), ['LA3'])
+  for (const reasonZh of ['选 C。源解析第3页把17题列作B，送审键已据既有裁决采用C。', '题干 Thomson 与转写 Thompson 读音相近，选 A。', '原稿强调的是比较心理，选 A。']) {
+    assert.deepEqual(rules({ transcript, translationZh, reasonZh }), ['LA3'], reasonZh)
+  }
+  assert.deepEqual(rules({ transcript, translationZh, reasonZh: '编辑请他明天交原稿，他答应了，选 A。' }), [])
 })
