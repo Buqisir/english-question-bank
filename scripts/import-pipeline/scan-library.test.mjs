@@ -82,3 +82,17 @@ test('a paragraph the source itself joined across a page is not reported as spli
   publish('paper-split', {})
   assert.deepEqual(scanRange(root).reports.map(({ issues }) => issues.map(({ ruleId }) => ruleId)), [[], ['S1.paragraph-split']])
 })
+
+test('a writing box settled by review is read with it, as the import does', t => {
+  const root = mkdtempSync(path.join(tmpdir(), 'library-scan-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  const publish = (id, review) => {
+    const evidence = path.join(root, id, 'versions/v1/source-evidence')
+    write(path.join(evidence, 'm.bin'), { schemaVersion: 'nck1-source-materialization-v8', answers: [], groups: [{ groupId: 'g1', family: 'application-writing',
+      blocks: [], questions: [], writingTask: { prompt: '写一封信。注意：（2）请按如下格式在答题纸的相应位置作答。', givenSkeleton: [] } }] })
+    if (review) write(path.join(evidence, 'g.bin'), { schemaVersion: 'writing-givens-review-v1', groups: [{ groupId: 'g1', reason: '题干写明', givens: [{ role: 'salutation', text: 'Dear Tom,' }, { role: 'closing', text: 'Yours,' }, { role: 'signature', text: 'Li Hua' }] }] })
+  }
+  publish('paper-bare')
+  publish('paper-settled', true)
+  assert.deepEqual(scanRange(root).reports.map(({ issues }) => issues.filter(({ ruleId }) => ruleId.startsWith('G')).length), [1, 0])
+})
