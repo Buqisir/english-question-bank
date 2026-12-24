@@ -175,6 +175,17 @@ export function dataQaIssues(materialization, { words = dictionaryWords(), sourc
 // X1–X3 (BUB-673): the extractor ends a transcript or a model answer at a heading it knows and runs on when the
 // source prints none, so answers and analysis of the next section came through as listening text. `listeningSegments`
 // are the reviewed cuts (listeningEdgeSubject); without them only the word-rate rule is silent.
+// Every printed string of a block tree (tables, columns, nested blocks), one line each; blanks and ids left out.
+function blockLines(value) {
+  if (Array.isArray(value)) return value.flatMap(blockLines)
+  if (!value || typeof value !== 'object') return []
+  if (Array.isArray(value.content) && value.content.every((item) => !Array.isArray(item?.content))) {
+    return [value.content.map((item) => item.kind === 'blank_ref' ? ' ____ ' : item.text ?? '').join('')]
+  }
+  return [...(typeof value.text === 'string' ? [value.text] : []),
+    ...Object.values(value).flatMap((child) => child && typeof child === 'object' ? blockLines(child) : [])]
+}
+
 function splicedTextIssues(materialization, listeningSegments) {
   const secondsOf = new Map(listeningSegments.map((segment) => [segment.segmentId, segment.endSeconds - segment.startSeconds]))
   const listening = (materialization?.listening?.transcript || []).map((segment, index) => {
@@ -190,15 +201,21 @@ function splicedTextIssues(materialization, listeningSegments) {
       continue
     }
     const numbers = (group.questions || []).map((question) => question.canonicalNumber)
-    const passage = (group.blocks || []).filter((block) => Array.isArray(block.content))
-      .map((block) => block.content.map((item) => item.kind === 'blank_ref' ? ' ____ ' : item.text ?? '').join('')).join('\n')
+    const passage = blockLines(group.blocks).filter(Boolean).join('\n')
     if (passage) texts.push({ where: `第 ${numbers[0]}–${numbers.at(-1)} 题的短文`, text: passage })
+    for (const option of group.optionBank || []) {
+      if (option.text) texts.push({ where: `第 ${numbers[0]}–${numbers.at(-1)} 题选项 ${option.label}`, text: option.text })
+    }
     for (const question of group.questions || []) {
       if (question.stem) texts.push({ where: `第 ${question.canonicalNumber} 题题干`, text: question.stem })
       for (const option of question.options || []) {
         if (option.text) texts.push({ where: `第 ${question.canonicalNumber} 题选项 ${option.label}`, text: option.text })
       }
     }
+  }
+  for (const question of materialization?.listening?.questions || []) {
+    texts.push({ where: `听力第 ${question.canonicalNumber} 题题干`, text: question.stem ?? '' })
+    for (const option of question.options || []) texts.push({ where: `听力第 ${question.canonicalNumber} 题选项 ${option.label}`, text: option.text ?? '' })
   }
   return checkSplicedText({ listening, samples, texts }).map((finding) => ({
     key: issueKey({ ruleId: finding.ruleId, excerpt: `${finding.where}:${finding.excerpt}` }), ruleId: finding.ruleId, level: finding.level,
