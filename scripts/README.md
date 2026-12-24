@@ -785,7 +785,8 @@ verifiers test historical libraries and do not require a live Orb controller.
 | `import-pipeline/fast-products.test.mjs` | 捕获无听力卷的产品种类改由音频文件有无决定，或有听力卷少出产品 |
 | `import-pipeline/finish-owner-listening.test.mjs` | 捕获收尾步骤在校验失败或缺切分绑定时覆盖 Owner 已判的听力切分 |
 | `import-pipeline/lib-text-gate.test.mjs` | 捕获断开的段落、断词、破折号没拦在第二轮派工前，几项问题没合成一张停单，或合并后的续跑命令丢了某一项的参数 |
-| `import-pipeline/lib-figure-recut.test.mjs` | 捕获题图框画窄没停下、重截没用原卷分辨率、换了框或图却沿用上次的看图确认，或清晰度不够的图被记成定稿 |
+| `import-pipeline/lib-figure-recut.test.mjs` | 捕获题图框画窄没停下、重截没用原卷分辨率、换了框或图却沿用上次的看图确认，或只重截的图被记成定稿 |
+| `import-pipeline/lib-figure-drawing.test.mjs` | 捕获新题图的字、数字、线条或位置和原卷不同却没指出来，重截图又被贴回图里，或选项字母印了两遍 |
 | `import-pipeline/inline-blank-gloss.test.mjs` | 捕获空格旁的中文注释、引号被误判成缺空格，或英文单词贴着空格被放过 |
 | `import-pipeline/asr-slot.test.mjs` | 捕获语音识别的占位锁提前释放、丢掉退出码，或先建了识别器要求独占的目录 |
 | `import-pipeline/lib-listening-cut-snap.test.mjs` | 捕获听力切点落在提示音里、切掉尾音，或把本来就在静音里的切点挪走 |

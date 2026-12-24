@@ -25,6 +25,9 @@ there only for papers inside a current Owner batch authorization.
    `imports/ocr-proofread/<id>/materialization-edits.json`, rerun with `--issues-resolved`.
    A paper with figures also stops once for a look at the recut sheets: when every frame holds the
    whole drawing, rerun with `--figures-checked`; otherwise widen `figureRegion` and redo from compile.
+   The cut is only what a figure is drawn from: the next stop asks for each one as a native table, a
+   figure block or a high-resolution picture. Follow [figure drawing](../../../docs/import/figure-drawing.md);
+   someone who did not draw them looks at the sheets, then rerun with `--drawings-checked`.
    An application-writing notice that says part of the answer is printed (「已写好」「已给出」
    「按如下格式」) over an empty box stops here too (rule G1, Owner 2026-12-21, BUB-558). It never
    means the box was printed empty. Look for the original first: question pages, answers, answer

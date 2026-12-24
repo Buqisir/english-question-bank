@@ -72,7 +72,9 @@ function figureParts({ online, local }) {
     if (!figure) return at([MISSING, '没有处理结论'])
     if (figure.originalSha256 !== sha256 || figure.shownSha256 !== shownSha256) return at([STALE, '线上的图和做结论时的不是同一张'])
     if (figure.status === 'waiting-owner') return at([OWNER, figure.reason])
-    if (figure.status !== 'final') return at([MISSING, '还没处理完'])
+    if (figure.status !== 'final') return at([MISSING, figure.reason || '还没处理完'])
+    // Owner 2026-12-24: a cut from the page is not a finished figure, whatever an older decision says.
+    if (figure.method === 'recut' && !(figure.keepCut && figure.ownerRef)) return at([MISSING, '只重截，还没做成原生或高清'])
     // Also for redraw and figure-block: made from a cut picture, they lack the same part (10 of 197
     // figures on 2026-12-23 had a frame drawn too tight, BUB-619).
     if (figure.edgesChecked !== true) return at([MISSING, '没查过框边有没有裁掉画面'])
@@ -83,7 +85,7 @@ function figureParts({ online, local }) {
     if (figure.method === 'figure-block' && !figure.figureBlockDigest) return at([MISSING, '写了用图形块，没有图形块'])
     // The original picture stays the same under a figure block, so the block itself has to be online.
     if ((figure.figureBlockDigest ?? null) !== figureBlockDigest) return at([STALE, figureBlockDigest ? '线上的图形块和做结论时的不同' : '线上还没有这个图形块'])
-    if (!['redraw', 'figure-block'].includes(figure.method) && !(figure.shownPpi >= MIN_FIGURE_PPI)) return at([MISSING, `只有 ${figure.shownPpi ?? '未知'} ppi，不到 ${MIN_FIGURE_PPI}`])
+    if (!['redraw', 'figure-block', 'recut'].includes(figure.method) && !(figure.shownPpi >= MIN_FIGURE_PPI)) return at([MISSING, `只有 ${figure.shownPpi ?? '未知'} ppi，不到 ${MIN_FIGURE_PPI}`])
     return at([OK, ''])
   })
 }

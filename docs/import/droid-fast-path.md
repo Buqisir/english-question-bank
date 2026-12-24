@@ -43,7 +43,7 @@ Review 目标由 worktree 的 `.amp/import-review-origin` 决定：回环地址�
 | --- | --- | --- | --- |
 | 1 | `fast-import.mjs prep <id> --audio <mp3> --proofreaders N --general-workers -- <init 参数>` | init；并行 OCR evidence、（本地目标时）重启本地 Review、stage 音频；后台 Apple 整文件 ASR；生成 worksheets；按字数分页并打印第一轮提示词 | 旧流程历史实测 34 s |
 | 2 | 第一轮：N 个校对 worker 并行 | 每人 1–3 页 `drafts/`，规则 `ocr-proofread-rules.md`；同时顺带记录 `source-flags/<首页>.json`（原卷语法错、答案、篇名、小标题、水印） | 约 3 分 |
-| 3 | `fast-import.mjs after-proofread <id>` | compile → push/proofread/pull OCR → materialize →（issues 停下）→ presentation → 图宽还原 → 题图按原卷分辨率重截（有图就停一次让人看）→ 小标题与水印 → 漏标的标题（像篇名或小标题、没人说明的行停下）→ 拼写审查自动生成并 finalize → 应用文框给定内容核对（G1 缺、G2 放错位置，停单）→ 正文段落、断词、破折号、标点核对（和 finish 同一套规则）→ verify → 答案核对 → build → 请求 → Apple 规则判定、失败组 Whisper 单次复核；打印第二轮提示词。互不依赖的检查一次跑完、合成一张停单，写明还有哪几项没查到（组卷问题、题图重截不了、小标题找不到会让后面的步骤重做，在当处先停）；全部过了才派第二轮（BUB-667） | 新引擎待批量实测 |
+| 3 | `fast-import.mjs after-proofread <id>` | compile → push/proofread/pull OCR → materialize →（issues 停下）→ presentation → 图宽还原 → 题图按原卷分辨率重截（有图就停一次让人看）→ 题图做成原生或高清（没做好就停，做好再看一遍）→ 小标题与水印 → 漏标的标题（像篇名或小标题、没人说明的行停下）→ 拼写审查自动生成并 finalize → 应用文框给定内容核对（G1 缺、G2 放错位置，停单）→ 正文段落、断词、破折号、标点核对（和 finish 同一套规则）→ verify → 答案核对 → build → 请求 → Apple 规则判定、失败组 Whisper 单次复核；打印第二轮提示词。互不依赖的检查一次跑完、合成一张停单，写明还有哪几项没查到（组卷问题、题图没做完或没看过、小标题找不到会让后面的步骤重做，在当处先停）；全部过了才派第二轮（BUB-667） | 新引擎待批量实测 |
 | 4 | 第二轮：5 个 worker 并行 | 摘要 3 片、metadata 1 份、独立做题 1 份（看不到官方答案，BUB-624）；听力由版本化机器规则判定 | 新流程待批量实测 |
 | 5 | `fast-import.mjs finish <id>` | 装摘要/metadata/听力审查 → OCR 更正报告 → 后台三版分页（三个进程）同时建写作源参考 → 合并分页计划 → 四款并行冻结 → 缩略总览与 pdftotext；独立做题和官方答案不一样的题组排一个强档 worker 重做 | 约 4 分（分页 168 s） |
 | 6 | 主 Agent 目检 PDF | 四款缩略总览逐页、写作源参考分段 | 约 2 分 |
@@ -167,7 +167,11 @@ Screen 的官方范文来自 `groups[*].writingTask.officialModelAnswer`。改�
   照原框重截，写成 `displayVariant`，原截图留底；已有重画版或人工批准过的截图不动。随后停一次，`next.json` 给出
   `fast/figure-recut/sheet-N.png`（左边原页带红框，右边学生看到的图）和续跑命令。逐张看完用
   `after-proofread <id> --figures-checked`：确认只对看过的这一批框和图有效，任何一张变了会再停。
-  `verify` 之后写 `signals/figure-decisions.json`；原卷本身不到 200 ppi 的图记 `waiting-owner`，不算定稿。
+  重截图只是底图（Owner 2026-12-24），记 `pending`，拦住完工和送审。
+- 题图做成原生或高清（`figure-block`）：按 [题图做法](figure-drawing.md) 每张图交一个文件，程序核对后停一次给人看，看完用
+  `after-proofread <id> --drawings-checked`。要改已装好的图：改 `imports/ocr-proofread/<id>/figure-drawings/` 里的文件，再用 `--redo-from figure-block`。
+  听力重做和退回修复的重送不等题图，完工单仍会列出来。
+- `verify` 之后写 `signals/figure-decisions.json`，每张题图一条结论。
   模型重出的图，和批准过、所在页又有公众号标记的截图（记 `markErased: true`），没有 Owner 的出处也记 `waiting-owner`。
   出处手写在 `signals/figure-owner-refs.json`：`{"schemaVersion":"figure-owner-refs-v1","figures":[{"mediaId":"…","shownSha256":"sha256:…","ownerRef":"cmsg_…"}]}`，
   写完重跑 `after-proofread`，已送审的卷也会更新结论。`ownerRef` 只写 Owner 本人那条消息的编号或链接，别的 Claude 的转述不算；图换了要重新问。

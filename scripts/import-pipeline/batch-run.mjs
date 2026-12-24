@@ -15,7 +15,8 @@ import { SEARCH_PHRASES_RUNS, searchPhrasesAuthoredProblems } from '../../shared
 import { importEconomyPageLimit, importLargePageLimits, largePageLimitArgs } from './lib-economy-page-allowance.mjs'
 import { productPageLimitsForPlan } from '../../server/paper-import/paginationPlan.mjs'
 import { answerOnlyCoveredNumbers } from './answer-only-coverage.mjs'
-import { FIGURES_LOOK } from './lib-figure-recut.mjs'
+import { FIGURES_LOOK, figureSubmitProblem } from './lib-figure-recut.mjs'
+import { DRAWINGS_LOOK, FIGURES_DRAW } from './lib-figure-drawing.mjs'
 import { appendTiming } from './lib-timing.mjs'
 import { fastProductSet, declareFastListening } from './lib-fast-products.mjs'
 import { GRAMMAR_REWORK_RULE, metadataReworkFeedback } from './metadata-rework.mjs'
@@ -482,7 +483,7 @@ async function repair(ctx, paper, result, attempt, tier = 'sol', previous = null
   if (!repairRecorded({ outcome, edits, oldEdits, changed, fast: `${relative(work)}/fast/` })) {
     throw new Blocked('needs_main_review', '修复员没有追加完整、保留旧记录的 materialization-edits.json', editsFile)
   }
-  const redoable = ['presentation', 'figure-sizes', 'figure-recut', 'subtitles-watermarks', 'spelling', 'verify', 'answer-check', 'build', 'round2-requests']
+  const redoable = ['presentation', 'figure-sizes', 'figure-recut', 'figure-block', 'subtitles-watermarks', 'spelling', 'verify', 'answer-check', 'build', 'round2-requests']
   if (outcome.redoFrom && !redoable.includes(outcome.redoFrom)) {
     throw new Blocked('needs_code_fix', '建议重建阶段超出本地修复范围', decision)
   }
@@ -892,6 +893,9 @@ async function submitPaper(ctx, paper) {
     if (problems.length) {
       throw new Blocked('needs_lecture', `讲评不齐，不能送审：${lectureProblemText(problems)}。换本机绑定跑 preview-local 和 lecture，装回后 --retry`)
     }
+    // BUB-635: likewise a paper from before the rule on figures.
+    const figures = figureSubmitProblem(path.join(papersRoot, paper.paperId), paper.paperId)
+    if (figures) throw new Blocked('needs_main_review', figures)
     assertListeningLectureReviewed({ paperId: paper.paperId, fast: fastDir(paper.paperId), paperDir: path.join(papersRoot, paper.paperId), state: fastState(paper.paperId) })
     await production(ctx, paper, 'submit', async () => {
       await health(ctx, origin, '送审前')
@@ -1214,6 +1218,8 @@ async function processPaper(ctx, paper) {
       let result = await perform(flags())
       while (result.exit === 2) {
         const stop = stopReason(result.log)
+        // Drawing a figure, and looking at one, is not a repair: the paper waits while the others go on.
+        if ([FIGURES_DRAW, DRAWINGS_LOOK].some(opening => stop.includes(opening))) throw new Blocked('needs_main_review', stop, result.log)
         const stops = paper.repairStops ||= []
         let entry = stops.at(-1)
         if (!entry || entry.done || entry.stop !== stop) {
