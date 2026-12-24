@@ -65,7 +65,7 @@ OCR 文本修订（#647）。缺失软项可留空并标注（#648）。
 
 每套新导真题须写讲评并双审，见 [导题合同](agent-contract.md#当前公共卷增量与消费者)。
 新卷（真题和模拟卷）一律先写讲评再送审，线上只出一版（Owner 2026-12-23，BUB-625）：本机绑定下
-`preview-local`、`report --local-only` 之后运行 `fast-import.mjs lecture <id>`，写稿、合稿、复核（模拟卷 1 位、真题 2 位）、
+`preview-local`、`report --local-only` 之后运行 `fast-import.mjs lecture <id>`，写稿、合稿、复核（模拟卷 1 位、真题 2 位，听力讲解一律 2 位）、
 目检解析 PDF，最后自动装回卷目录；换生产绑定后 `submit` 按本卷实际题组核对，缺一组就停。
 不用设 `config.withTeachingAnalyses`，题卷 PDF 也不用重冻，沿用目检过的那几份。
 
