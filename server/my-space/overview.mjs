@@ -176,6 +176,22 @@ function latestWord(db, learnerId) {
   return { headword: row.headword, ipa }
 }
 
+// —— 过生词 ——
+// 账号过过的生词组（vocabulary_sets，名下所有学生合着数）。只数和读最近一组的组名、头一个词，不读学生档案
+// （这份汇总会在本机留缓存）。表由过生词接口第一次用时建，没有就缺键；读不出来也只少这一件，首页照常。
+
+function vocabularyReviewSummary(db, learnerId) {
+  if (!hasTable(db, 'vocabulary_sets') || !hasTable(db, 'vocabulary_set_entries')) return null
+  const count = db.prepare('SELECT COUNT(*) AS count FROM vocabulary_sets WHERE user_id = ?').get(learnerId).count
+  if (!count) return null
+  const latest = db.prepare(`SELECT id, title, created_at AS createdAt FROM vocabulary_sets
+    WHERE user_id = ? ORDER BY created_at DESC, id LIMIT 1`).get(learnerId)
+  const first = db.prepare('SELECT snapshot_json AS snapshot FROM vocabulary_set_entries WHERE set_id = ? ORDER BY order_index LIMIT 1').get(latest.id)
+  let headword = null
+  try { headword = JSON.parse(first?.snapshot || '{}').headword || null } catch { /* 坏的快照就不印词 */ }
+  return { count, lastUsedAt: isoTime(latest.createdAt), latest: { id: latest.id, title: latest.title, createdAt: isoTime(latest.createdAt), headword } }
+}
+
 // —— 今天 · 听力那一行 ——
 // 临时逻辑（Fable 规划线程「头脑风暴个人空间功能与优化」2026-12-10 定）：「做今日听力和伴听连播」线程的
 // todayListeningSummary 上线后，这一行整体换成它给的那一行（去向 = 今日听力），本函数删除。
@@ -210,6 +226,10 @@ export function buildMySpaceOverview({ db, learnerId, listening = true, labelSna
   const listen = listening ? listeningSummary(db, learnerId, labelSnapshot) : null
   const drafts = draftSummary(db, learnerId, bankDb)
   const vocabulary = vocabularySummary(db, learnerId)
+  let vocabularyReview = null
+  try { vocabularyReview = vocabularyReviewSummary(db, learnerId) } catch (error) {
+    console.warn('[my-space] vocabulary review summary skipped:', error?.message || error)
+  }
   const pdfs = pdfSummary(db, learnerId)
   const copybooks = copybookSummary(db, learnerId)
 
@@ -222,6 +242,7 @@ export function buildMySpaceOverview({ db, learnerId, listening = true, labelSna
     }
   }
   if (vocabulary) shelf.vocabulary = vocabulary
+  if (vocabularyReview) shelf.vocabularyReview = vocabularyReview
   if (drafts) shelf.drafts = { count: drafts.count, lastUsedAt: drafts.lastUsedAt, recent: drafts.recent }
   if (pdfs) shelf.pdfs = pdfs
   if (copybooks) shelf.copybooks = copybooks

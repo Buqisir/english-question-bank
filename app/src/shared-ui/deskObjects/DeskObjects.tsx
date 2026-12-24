@@ -116,7 +116,7 @@ export function DeskWordCards({ word, ipa, small, layers = 0, empty }: Common & 
           <path d={ring.light} data-part="light" />
         </svg>
       )}>
-      <span className="eqb-desk-word" data-long={word.length > 11 ? '' : undefined} lang="en">{word}</span>
+      <span className="eqb-desk-word" data-long={word.length > 9 ? '' : undefined} lang="en">{word}</span>
       {ipa && !small && <span className="eqb-desk-ipa" lang="en-fonipa">{/^[/[]/.test(ipa) ? ipa : `/${ipa}/`}</span>}
     </Frame>
   )
