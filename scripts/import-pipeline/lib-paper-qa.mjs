@@ -8,7 +8,8 @@
 // <fast>/paper-qa-decisions.json as { key, decision: 'source-as-is' | 'code-issue', reason }.
 // Candidates are listed for the Agent and never block. Listening edge rules (L1–L3) report under
 // product "listening" from the finish-time cache (lib-listening-edge-gate.mjs). Data rules (A1, shared/paper-qa/answerKey.mjs)
-// run on the effective materialization and report under product "data"; so do the paragraph splits (S1/S2).
+// run on the effective materialization and report under product "data"; so do the paragraph splits (S1/S2) and
+// spliced text (X1–X3).
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
@@ -17,6 +18,7 @@ import { GOLDEN_TEXT_RULES_VERSION, checkGoldenText, checkParagraphSplits, check
 import { PDF_LAYOUT_RULES_VERSION, checkPdfLayout, parseBboxLayout } from '../../shared/paper-qa/pdfLayout.mjs'
 import { ANSWER_KEY_RULES_VERSION, checkGrammarAnswerCase } from '../../shared/paper-qa/answerKey.mjs'
 import { WORD_SPLIT_RULES_VERSION, checkWordSplits } from '../../shared/paper-qa/wordSplit.mjs'
+import { SPLICED_TEXT_RULES_VERSION, checkSplicedText } from '../../shared/paper-qa/splicedText.mjs'
 import { LISTENING_EDGE_RULES_VERSION } from '../../shared/paper-qa/listeningEdges.mjs'
 import { PAPER_GLYPH_RULES_VERSION, checkPaperGlyphs } from '../../shared/paper-qa/paperGlyphs.mjs'
 import { G1_RULE_ID, WRITING_GIVENS_RULES_VERSION, checkApplicationGivens } from '../../shared/paper-qa/writingGivens.mjs'
@@ -139,7 +141,7 @@ function wordSplitIssues(materialization, words) {
   return [...issues.values()]
 }
 
-export function dataQaIssues(materialization, { words = dictionaryWords(), writingGivens = [], paragraphJoins = [], lineWraps = [], overwritten = [] } = {}) {
+export function dataQaIssues(materialization, { words = dictionaryWords(), writingGivens = [], paragraphJoins = [], lineWraps = [], overwritten = [], listeningSegments = [] } = {}) {
   const answers = new Map((materialization?.answers || []).map((answer) => [answer.questionId, answer.value]))
   const issues = []
   for (const group of materialization?.groups || []) {
@@ -165,7 +167,41 @@ export function dataQaIssues(materialization, { words = dictionaryWords(), writi
     }
   }
   return [...issues, ...writingGivensIssues(materialization, writingGivens), ...wordSplitIssues(materialization, words),
-    ...paragraphSplitIssues(materialization, { paragraphJoins, lineWraps }), ...overwrittenLineIssues(overwritten)]
+    ...paragraphSplitIssues(materialization, { paragraphJoins, lineWraps }), ...overwrittenLineIssues(overwritten),
+    ...splicedTextIssues(materialization, listeningSegments)]
+}
+
+// X1–X3 (BUB-673): the extractor ends a transcript or a model answer at a heading it knows and runs on when the
+// source prints none, so answers and analysis of the next section came through as listening text. `listeningSegments`
+// are the reviewed cuts (listeningEdgeSubject); without them only the word-rate rule is silent.
+function splicedTextIssues(materialization, listeningSegments) {
+  const secondsOf = new Map(listeningSegments.map((segment) => [segment.segmentId, segment.endSeconds - segment.startSeconds]))
+  const listening = (materialization?.listening?.transcript || []).map((segment, index) => {
+    const number = Number(String(segment.segmentId).match(/\d+/gu)?.at(-1) ?? index + 1)
+    return { where: `听力第 ${number} 段`, number, text: segment.text, seconds: secondsOf.get(segment.segmentId) }
+  })
+  const samples = []
+  const texts = []
+  for (const group of materialization?.groups || []) {
+    if (group.writingTask) {
+      const { taskType, officialModelAnswer: text } = group.writingTask
+      if (text) samples.push({ where: taskType === 'application' ? '应用文范文' : '续写范文', taskType, text })
+      continue
+    }
+    const numbers = (group.questions || []).map((question) => question.canonicalNumber)
+    const passage = (group.blocks || []).filter((block) => Array.isArray(block.content))
+      .map((block) => block.content.map((item) => item.kind === 'blank_ref' ? ' ____ ' : item.text ?? '').join('')).join('\n')
+    if (passage) texts.push({ where: `第 ${numbers[0]}–${numbers.at(-1)} 题的短文`, text: passage })
+    for (const question of group.questions || []) {
+      if (question.stem) texts.push({ where: `第 ${question.canonicalNumber} 题题干`, text: question.stem })
+      for (const option of question.options || []) {
+        if (option.text) texts.push({ where: `第 ${question.canonicalNumber} 题选项 ${option.label}`, text: option.text })
+      }
+    }
+  }
+  return checkSplicedText({ listening, samples, texts }).map((finding) => ({
+    key: issueKey({ ruleId: finding.ruleId, excerpt: `${finding.where}:${finding.excerpt}` }), ruleId: finding.ruleId, level: finding.level,
+    message: `${finding.message}；对照原卷，多出来的删掉；原卷就这样印的写明原因`, excerpt: finding.excerpt, products: [{ product: 'data' }] }))
 }
 
 // O1 (BUB-607): proofreading wrote a neighbouring line over this one, so one line prints twice and
@@ -285,9 +321,9 @@ export function writingGivensStop(materialization, { writingGivens = [], decisio
 只记了 source-as-is 的，处理完运行：${resume.decision}`
 }
 
-export function withDataQa(report, materialization, { writingGivens, paragraphJoins, lineWraps, overwritten } = {}) {
-  const issues = dataQaIssues(materialization, { writingGivens, paragraphJoins, lineWraps, overwritten })
-  return { ...report, rules: [...report.rules, ANSWER_KEY_RULES_VERSION, WRITING_GIVENS_RULES_VERSION, WORD_SPLIT_RULES_VERSION], issues: [...issues, ...report.issues] }
+export function withDataQa(report, materialization, { writingGivens, paragraphJoins, lineWraps, overwritten, listeningSegments } = {}) {
+  const issues = dataQaIssues(materialization, { writingGivens, paragraphJoins, lineWraps, overwritten, listeningSegments })
+  return { ...report, rules: [...report.rules, ANSWER_KEY_RULES_VERSION, WRITING_GIVENS_RULES_VERSION, WORD_SPLIT_RULES_VERSION, SPLICED_TEXT_RULES_VERSION], issues: [...issues, ...report.issues] }
 }
 
 // What to do about one listening edge finding, written into the Stop message.
