@@ -21,10 +21,13 @@ export function wholeEssayParagraphs(essay, paragraphs) {
     const first = at.get(found)
     for (let index = 1; index < printed.length; index += 1) {
       const gap = [printed[index - 1], printed[index]]
-      const spaced = /\s/u.test(text.slice(gap[0].index + gap[0][0].length, gap[1].index))
+      const between = text.slice(gap[0].index + gap[0][0].length, gap[1].index)
       const left = own[first + index - 1]
       const from = left.index + left[0].length
-      if (essay.slice(from, own[first + index].index).includes('\n')) joins.set(from, [own[first + index].index, spaced ? ' ' : ''])
+      const printedGap = essay.slice(from, own[first + index].index)
+      // 行末的连字符是印刷断词（infor-⏎mation）时，接上会变成 infor-mation，照旧分两行。
+      if (/-\s*\n/u.test(printedGap) && !between.includes('-')) continue
+      if (printedGap.includes('\n')) joins.set(from, [own[first + index].index, /\s/u.test(between) ? ' ' : ''])
     }
   }
   let out = ''
@@ -36,20 +39,26 @@ export function wholeEssayParagraphs(essay, paragraphs) {
   return end ? out + essay.slice(end) : essay
 }
 
-/** writing-analysis-v1 读出来给人看时用；没有要接的就原样返回同一个对象。 */
-export function writingAnalysisForReading(analysis, sourceReferences) {
-  let changed = false
-  const groups = Object.fromEntries(Object.entries(analysis?.groups ?? {}).map(([groupId, group]) => {
-    const essay = group?.writing?.officialModelAnswer
-    const source = sourceReferences?.groups?.find(entry => entry.groupId === groupId)
-    if (typeof essay !== 'string' || !essay.includes('\n') || !source) return [groupId, group]
-    const paragraphs = (source.essays?.entries ?? []).filter(entry => entry.provenance !== 'unofficial')
-      .flatMap(entry => entry.blocks ? entry.blocks.flatMap(block => block.kind === 'paragraph' ? [block.paragraph] : []) : entry.paragraphs ?? [])
-      .map(paragraph => paragraph.text)
-    const whole = wholeEssayParagraphs(essay, paragraphs)
-    if (whole === essay) return [groupId, group]
-    changed = true
-    return [groupId, { ...group, writing: { ...group.writing, officialModelAnswer: whole } }]
-  }))
-  return changed ? { ...analysis, groups } : analysis
+/**
+ * writing-analysis-v1 读出来给人看时用；没有要接的就原样返回同一个对象。
+ * `readSourceReferences` 只在范文里有换行时才叫；它读不出来或形状不对，也原样返回。
+ */
+export function writingAnalysisForReading(analysis, readSourceReferences) {
+  const essayOf = group => typeof group?.writing?.officialModelAnswer === 'string' ? group.writing.officialModelAnswer : ''
+  if (!Object.values(analysis?.groups ?? {}).some(group => essayOf(group).includes('\n'))) return analysis
+  try {
+    const sources = readSourceReferences()?.groups ?? []
+    let changed = false
+    const groups = Object.fromEntries(Object.entries(analysis.groups).map(([groupId, group]) => {
+      const essay = essayOf(group)
+      const paragraphs = (sources.find(entry => entry.groupId === groupId)?.essays?.entries ?? []).filter(entry => entry.provenance !== 'unofficial')
+        .flatMap(entry => entry.blocks ? entry.blocks.flatMap(block => block.kind === 'paragraph' ? [block.paragraph] : []) : entry.paragraphs ?? [])
+        .map(paragraph => paragraph.text)
+      const whole = wholeEssayParagraphs(essay, paragraphs)
+      if (whole === essay) return [groupId, group]
+      changed = true
+      return [groupId, { ...group, writing: { ...group.writing, officialModelAnswer: whole } }]
+    }))
+    return changed ? { ...analysis, groups } : analysis
+  } catch { return analysis }
 }

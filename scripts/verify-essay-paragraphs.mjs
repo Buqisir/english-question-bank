@@ -19,6 +19,8 @@ test('joins only the breaks inside a declared paragraph', () => {
   assert.equal(wholeEssayParagraphs(whole, paragraphs), whole)
   // 中文折行接上不留空格；整段自己有空格的地方才留。
   assert.equal(wholeEssayParagraphs('我们一起去公\n园玩。', ['我们一起去公园玩。']), '我们一起去公园玩。')
+  // 印刷断词接上会像错字，照旧分两行；整段自己有连字符的照接（上面的 well-known）。
+  assert.equal(wholeEssayParagraphs('more infor-\nmation', ['more information']), 'more infor-\nmation')
   // 两个 UTF-16 单位的字母不会把位置带偏。
   assert.equal(wholeEssayParagraphs('𝐀 b c\nd e', ['𝐀 b c d e']), '𝐀 b c d e')
 })
@@ -40,13 +42,19 @@ const references = (extra = {}) => ({ groups: [{ groupId: 'g1', essays: { entrie
 
 test('the lecture is copied, not edited; unofficial essays do not count', () => {
   const stored = analysis()
-  const read = writingAnalysisForReading(stored, references())
+  const read = writingAnalysisForReading(stored, () => references())
   assert.equal(read.groups.g1.writing.officialModelAnswer, whole)
   assert.equal(read.groups.g1.writing.modelAnswer, 'a\nb')
   assert.deepEqual(stored, analysis())
-  assert.equal(writingAnalysisForReading(stored, references({ provenance: 'unofficial' })), stored)
-  assert.equal(writingAnalysisForReading(stored, null), stored)
-  assert.equal(writingAnalysisForReading(null, references()), null)
+  assert.equal(writingAnalysisForReading(stored, () => references({ provenance: 'unofficial' })), stored)
+  assert.equal(writingAnalysisForReading(stored, () => null), stored)
+  assert.equal(writingAnalysisForReading(null, () => references()), null)
+  // 形状不对的 source-references 不能让讲评打不开；没有换行就不去读它。
+  for (const bad of [{ groups: [null] }, { groups: [{ groupId: 'g1', essays: { entries: [null] } }] }, references({ blocks: [{ kind: 'paragraph' }] })]) {
+    assert.equal(writingAnalysisForReading(stored, () => bad), stored)
+  }
+  const flat = { groups: { g1: { writing: { officialModelAnswer: 'One line.' } } } }
+  assert.equal(writingAnalysisForReading(flat, () => assert.fail('not read')), flat)
 })
 
 test('the page route and the teacher print give the same whole paragraphs', () => {

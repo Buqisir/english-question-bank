@@ -815,6 +815,7 @@ verifiers test historical libraries and do not require a live Orb controller.
 | `import-pipeline/lib-lecture-install.test.mjs` | 捕获新卷缺一组讲评仍能送审、装回时题面答案或题卷 PDF 变了没停，或重做时丢掉没变的旧稿 |
 | `import-pipeline/lib-done-sheet.test.mjs` | 捕获线上少一个向量、一组解析、一款新 PDF 或一段听力资料仍算导完，返修后没标过期，或查不到被当成齐了 |
 | `import-pipeline/lib-source-compare.test.mjs` | 捕获送审前的并排图把原卷页配到没有这段文字的产品页，或原卷有一页没配上却没说 |
+| `import-pipeline/lib-source-headings.test.mjs` | 捕获校对员标的篇名没写成 title、写到了首段以外或写作题上，或标的字和段落对不上却没停（BUB-667） |
 | `paper-walk/block-pdf.test.mjs` | 捕获没出或停用的新三款 PDF 被当成查过、读了别的版本的包，或核查结果没写明查的是哪个包 |
 | `paper-walk/look.test.mjs` | 捕获走查截图没看、只看了一部分、看的是上一次的图，仍算「Agent 看截图」跑成 |
 | `import-pipeline/lib-lecture-review.test.mjs` | 捕获真题少一位复核、意见没有结论、采纳了没改或没写明改了哪句就放行，或复核后又改过的草稿没有重看 |

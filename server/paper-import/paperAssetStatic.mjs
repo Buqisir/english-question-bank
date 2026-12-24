@@ -94,7 +94,7 @@ export function sendPaperAssetStatic(request, response, urlPath, paperAssetsDir,
 function analysisBytes(relativePath, bytes, root) {
   const forReading = relativePath.endsWith('/analyses/listening-analysis-v1.json') ? listeningAnalysisForReading
     : relativePath.endsWith('/analyses/writing-analysis-v1.json')
-      ? analysis => writingAnalysisForReading(analysis, readJsonFile(path.join(root, 'source-references-v1.json'))) : null
+      ? analysis => writingAnalysisForReading(analysis, () => readJsonFile(path.join(root, 'source-references-v1.json'))) : null
   const analysis = forReading && parseJson(bytes)
   if (!analysis) return bytes
   const read = forReading(analysis)
