@@ -236,7 +236,7 @@ export function upgradePackPlanSummary(manifest) {
     return [edition, { pageCount, tier: plan.tier, fontSizePt: plan.fontSizePt, blocks: plan.blocks.length,
       lineHeightPt: [Math.min(...leading), Math.max(...leading)], answerBoxHeightsMm: plan.answerBoxHeightsMm, figureScales: plan.figureScales ?? {},
       orphanAccepted: plan.orphanAccepted === true, lowStartAccepted: plan.lowStartAccepted === true, clozeStartInfeasible: plan.clozeStartInfeasible === true,
-      applicationGivenTight: plan.applicationGivenTight === true }]
+      applicationGivenTight: plan.applicationGivenTight === true, recovered: plan.recovered ?? [] }]
   }))
 }
 

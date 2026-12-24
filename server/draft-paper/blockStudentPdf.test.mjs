@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
-  BLOCK_PLANNER_VERSION, NO_LISTENING_TIERS, applicationHeightNeeded, blankInBox, blockHeight, boxGrowth, findSpill, growBoxes, lowestLeading, makeApplicationRoom, roomInBlocks, sameLayout, searchSmallPrint, solveBlockPlan, splitUnits, validateBlockPlan, writingLayouts, tierForLeading,
+  BLOCK_PLANNER_VERSION, NO_LISTENING_TIERS, applicationHeightNeeded, blankInBox, blockHeight, boxGrowth, findSpill, growBoxes, lastTryFor, lowestLeading, makeApplicationRoom, planBlockStudentPdf, raiseLeading, roomInBlocks, sameLayout, searchSmallPrint, solveBlockPlan, splitUnits, validateBlockPlan, writingLayouts, tierForLeading,
 } from './blockStudentPdf.mjs'
 
 const strict = NO_LISTENING_TIERS.find(tier => tier.tier === 'strict')
@@ -397,4 +397,99 @@ test('答题框加高: leading is given to the application box only when its bla
   const short = await fakeRoom({ freeMm: 3, givenMm: 28 })
   assert.ok(short.seen.some(([application]) => application === 38))
   assert.ok(short.application >= 38)
+})
+
+// BUB-530 (漳州 2026-05): 89pt over at 14.75pt was one question that moved on
+// whole; the added height must not rule the block out at 14pt unseen.
+test('溢出记账: a block only its spill rules out may be rendered once at the smallest leading', () => {
+  const flex14 = NO_LISTENING_TIERS.find(tier => tier.tier === 'flex14')
+  const measured = model(2, { slope: 35 })
+  measured.units[0].perLeadingPt = 50 // more than one page: the two only fit together
+  const calibrated = structuredClone(measured)
+  calibrated.units[1].fixedPt += 150
+  const tier = { ...options(flex14), budget: 2, maxSpan: 2 }
+  const block = { from: 0, to: 1, span: 2 }
+  assert.equal(solveBlockPlan(calibrated, units(2), { ...tier, starts: new Set() }), null)
+  const known = lastTryFor(measured, units(2), 14)
+  const solve = () => solveBlockPlan(calibrated, units(2), { ...tier, lastTry: known.allows })
+  assert.equal(solve(), null) // nothing spilled: the measured height decides
+  known.spill({ ...block, lh: 14.75 })
+  assert.deepEqual(solve().plan, [{ ...block, lh: 14, box: {} }])
+  known.spill({ ...block, lh: 14 })
+  assert.equal(solve(), null) // seen there now, so not again
+  // A block too tall by its measured height stays out.
+  const tall = lastTryFor({ ...measured, units: measured.units.map(unit => ({ ...unit, fixedPt: 140 })) }, units(2), 14)
+  tall.spill({ ...block, lh: 14.75 })
+  assert.equal(tall.allows(0, 1, 2, { application: 65, continuation: 57 }), false)
+})
+
+async function raise(plan, { failed, fits = () => true, spread = 3 }) {
+  const seen = []
+  const out = await raiseLeading({ plan, result: 'before', spread, max: 20, failedAt: block => failed[block.from] ?? null,
+    attempt: async next => { const lh = next.map(block => block.lh); seen.push(lh); return fits(lh) ? 'after' : null } })
+  return { lh: out.plan.map(block => block.lh), result: out.result, seen, same: out.plan === plan }
+}
+
+test('升回行距: a spilled block goes back up to one step under its spill, then the ones it held down', async () => {
+  const plan = [{ from: 0, lh: 15 }, { from: 5, lh: 18 }, { from: 6, lh: 15 }, { from: 8, lh: 18 }]
+  // 青岛 2026-02: spilled at 15.75, planned at 15; the spread stays 3pt all the way.
+  const all = await raise(plan, { failed: { 0: 15.75 } })
+  assert.deepEqual(all.lh, [15.5, 18.5, 15.5, 18.5])
+  assert.ok(all.seen.every(lh => Math.max(...lh) - Math.min(...lh) <= 3))
+  // Only 15.25 fits; the second tight block cannot follow, so the loose ones stay.
+  const some = await raise(plan, { failed: { 0: 15.75 }, fits: lh => lh[0] <= 15.25 && lh[2] === 15 })
+  assert.deepEqual([some.lh, some.result], [[15.25, 18, 15, 18], 'after'])
+  // No spill, or nothing fits: the plan itself, untouched.
+  assert.deepEqual([(await raise(plan, { failed: {} })).seen, (await raise(plan, { failed: { 0: 15.75 }, fits: () => false })).same], [[], true])
+  // Strict tiers set every block by its own height: only the spilled one moves.
+  assert.deepEqual((await raise(plan, { failed: { 0: 15.75 }, spread: null })).lh, [15.5, 18, 15, 18])
+})
+
+test('recovered: only the two known rules, never empty', () => {
+  const plan = { planner: BLOCK_PLANNER_VERSION, edition: 'noListening8', tier: 'flex14', fontSizePt: 12, pageCount: 8, verifyRounds: 1,
+    answerBoxHeightsMm: { application: 31, continuation: 57 }, recovered: ['spill', 'leading'],
+    blocks: [{ fromGroupId: 'a', toGroupId: 'b', pages: 8, lineHeightPt: 14.5 }] }
+  assert.doesNotThrow(() => validateBlockPlan(plan, 'noListening8'))
+  for (const recovered of [[], ['page'], 'spill', true]) assert.throws(() => validateBlockPlan({ ...plan, recovered }, 'noListening8'))
+})
+
+// 漳州 2026-05 in small, through the real planner: A+B need three pages together
+// (nine pages apart), fit there by height up to 14.5pt, and a question that
+// cannot split moves on whole above 14.25pt. The spill leads to A–C in four
+// pages, where only C's title reaches page 3's foot; C on its own page then
+// leaves nothing but A+B at 14pt.
+test('溢出记账: a paper that only a spill pushed off eight pages keeps eight, and its leading goes back up', async () => {
+  const letters = ['a', 'b', 'c', 'd', 'e', 'f', 'g']
+  const html = `<html><head><style>@page{margin: 21mm 24mm 24mm 24mm;}</style></head><body><header class="canonical-paper-opening"></header>${
+    letters.map(id => `<section class="question-group" data-canonical-group-id="${id}" data-canonical-group-type="reading">x</section>`).join('')}</body></html>`
+  const area = 714 * 96 / 72
+  const height = (unit, lh) => (unit < 2 ? 50 + 68 * lh : 382 + 20 * lh) * 96 / 72
+  const plans = []
+  const render = async text => {
+    const leading = [...text.matchAll(/data-pdf-block="(\d+)"\]\{--paper-seven-baseline:([0-9.]+)pt/g)].map(match => Number(match[2]))
+    if (text.includes('display:flow-root')) return leading.length === 1 ? { inspection: 0 } : { inspection: { heights: Object.fromEntries(leading.map((lh, unit) => [unit, height(unit, lh)])), area } }
+    const members = [...text.matchAll(/data-pdf-block="(\d+)" data-pdf-unit="(\d+)"/g)].map(match => [Number(match[1]), Number(match[2])])
+    let page = 0
+    const groups = []
+    leading.forEach((lh, block) => {
+      const on = members.filter(([at]) => at === block).map(([, unit]) => unit)
+      const need = Math.max(1, Math.ceil(on.reduce((sum, unit) => sum + height(unit, lh), 0) / area)) + (on.includes(0) && on.includes(1) && lh > 14.25 ? 1 : 0)
+      on.forEach((unit, n) => {
+        const first = page + 1 + Math.floor(n * need / on.length)
+        const pages = Array.from({ length: Math.max(1, page + need - first + 1) }, (_, i) => first + i)
+        groups.push({ id: letters[unit], pages, fragments: pages.map(at => ({ page: at, height: 120 })) })
+      })
+      page += need
+    })
+    plans.push(leading)
+    const unitPages = Object.fromEntries(groups.map(group => [letters.indexOf(group.id), Object.fromEntries(group.pages.map(at => [at, 500]))]))
+    return { pageCount: page, pdfBytes: Buffer.from('x'), inspection: { groups, clipped: [], figureGaps: [], orphanFigures: [], unitPages,
+      unitStartLines: Object.fromEntries(letters.map((_, unit) => [unit, { bodyLines: unit === 2 ? 0 : 9, optionLines: 0, figures: 0 }])), boxRoom: {}, applicationRoom: null } }
+  }
+  const { plan, basePlan } = await planBlockStudentPdf(html, { edition: 'noListening8', render })
+  assert.deepEqual([plan.pageCount, plan.tier, plan.recovered], [8, 'flex14', ['spill', 'leading']])
+  assert.deepEqual(plan.blocks[0], { fromGroupId: 'a', toGroupId: 'b', pages: 3, lineHeightPt: 14.25 })
+  // 有听力大字 falls back to the plan before its leading was raised.
+  assert.deepEqual([basePlan.blocks[0].lineHeightPt, basePlan.recovered], [14, ['spill']])
+  assert.equal(plans.filter(leading => leading[0] === 14 && leading.length === 6).length, 1)
 })
