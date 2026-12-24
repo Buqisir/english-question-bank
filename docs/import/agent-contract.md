@@ -91,6 +91,15 @@ Materialization digest 封存，旧 revision 不变。修改后运行既有
 一道写作题的参考范文放成了另一道写作题那篇（柯桥 2026-05），规则号写 `O5.misplaced-essay`，`detail` 写 `jsonPointer`、原卷范文在确认稿里的
 首行和末行（`firstItemId`、`lastItemId`）、中文 `reason` 和 `ownerRef` 或 `coordinatorRef`。确认稿这几行必须和 `source-references-v1.json` 登记的范文一致；不是放重的拒收。
 
+答案册印了参考范文、旧卷却没收或只收了一部分的（BUB-693），规则号写 `O6.recapture-essays`，`detail` 写 `declarations`（逐条：`itemId`、`role`、
+`taskType`、中文 `reason`，写法和导题的 `source-reference-roles.json` 一样，要对过原页）、`reason`，和 `ownerRef` 或 `coordinatorRef`。命令用封存的识别文字重放参考范文这一步：
+照原样重放必须和封存的一致，补完还有写作内容没归处的也拒收。已有的范文更正跟着原来的段落走。`sourceKept: true` 只补 `source-references-v1.json`、源稿不动，
+只给源稿一动就会让旧合段重审不过的卷用。补了范文常会加页，和改字的条目分两轮：先补范文和合段，再改字。
+
+一行正文存到了别处的（BUB-693），规则号写 `O7.misplaced-line`，`detail` 写
+`blockId`（挪的那段）、`afterBlockId`（放到它后面）和中文 `reason`。原页上两段要在同一印刷行才收；确认稿的次序、段意、复核记录一起跟着动。
+讲评提到这一篇、已在合段复核里的，交人工。挪好后要接成一段的，再用 `S1`、`S2`。
+
 篇名或小标题漏标成正文，或篇名标成了小标题的（BUB-640），规则号写 `S9.heading-role`，`detail` 写 `groupId`、`text`（整行原文，和封存的源稿一样）、
 `role`（`title` 或 `subtitle`）和中文 `reason`（对过原卷第几页、怎么印的）。只改这一行的角色，文字不动；这一行的段意跟着去掉。篇名只能是一篇的第一段，
 一篇一个。只收阅读和七选五：别的题型的段落角色到不了成品，标了也显示不出来；已接过段的拒收。

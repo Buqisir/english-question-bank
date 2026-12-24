@@ -1,5 +1,8 @@
 import { checkGoldenText } from '../../shared/paper-qa/goldenText.mjs'
 import { deepStrictEqual, equal, match, ok, throws } from 'node:assert/strict'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
 import test from 'node:test'
 import { passageSentences } from '../../shared/analysis/readingProse.mjs'
 import { applySpellingReview } from '../../server/paper-import/spellingReview.mjs'
@@ -9,7 +12,7 @@ import {
 } from './lib-text-repair.mjs'
 import { lectureFixtures, lostQuotes, sentenceEdits, smallEdits } from './lecture-quotes-fixture.mjs'
 import { carryLectureQuotes, codePointRegion, locateRegion, remapRange } from './lib-lecture-quotes.mjs'
-import { carryEdits, carryTextEdit, classifyFindings, findingQuestionNo, followPrintedEssays, mentionsLeft, optionsPointer, paragraphChangesFor, printResult, reboundHashPairs, stillPrinted, textFindingFixed } from './repair-from-walk.mjs'
+import { carryEdits, carryTextEdit, classifyFindings, findingQuestionNo, followPrintedEssays, mentionsLeft, optionsPointer, paragraphChangesFor, printResult, reboundHashPairs, stillPrinted, textFindingFixed, withSealedReferences } from './repair-from-walk.mjs'
 
 const target = (jsonPointer, before, corrections = []) => ({ jsonPointer, before, sourceLocator: { kind: 'fixture' },
   decision: corrections.length ? 'correct' : 'unchanged', note: '', corrections })
@@ -592,4 +595,17 @@ test('BUB-686: a page added by moving a heading is not a reflow of the repair', 
   const { reflowedPages } = await import('./repair-from-walk.mjs')
   deepStrictEqual(reflowedPages({ 'largeComplete.pdf': 10, 'economy8.pdf': 8 }, { largeComplete: 9 }), { 'largeComplete.pdf': 9, 'economy8.pdf': 8 })
   deepStrictEqual(reflowedPages({ 'economy8.pdf': 8 }), { 'economy8.pdf': 8 })
+})
+
+test('rewritten references step aside while a paper without a listening review finds its Candidate', () => {
+  const root = mkdtempSync(path.join(tmpdir(), 'sealed-references-'))
+  try {
+    const [sealed, bundle] = ['sealed', 'bundle'].map(name => path.join(root, name))
+    const file = path.join(bundle, 'source-references-v1.json')
+    for (const [directory, text] of [[sealed, 'old'], [bundle, 'new']]) { mkdirSync(directory); writeFileSync(path.join(directory, 'source-references-v1.json'), text) }
+    equal(withSealedReferences(sealed, bundle, () => readFileSync(file, 'utf8')), 'old')
+    equal(readFileSync(file, 'utf8'), 'new')
+    throws(() => withSealedReferences(sealed, bundle, () => { throw new Error('stop') }), /stop/)
+    equal(readFileSync(file, 'utf8'), 'new')
+  } finally { rmSync(root, { recursive: true, force: true }) }
 })

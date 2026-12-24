@@ -384,7 +384,8 @@ function withOfficialModelAnswer(analysis, materializationGroup, printedEssay) {
   const sourceAnswer = materializationGroup.writingTask?.officialModelAnswer
   const stagedAnswer = analysis.officialModelAnswer
   if (sourceAnswer === null) {
-    if (stagedAnswer !== undefined) {
+    // An essay put back later stands in the sealed references alone; the lecture may quote exactly that.
+    if (stagedAnswer !== undefined && stagedAnswer !== printedEssay) {
       fail(`${materializationGroup.groupId} staged officialModelAnswer has no source authority`)
     }
     return analysis

@@ -377,8 +377,11 @@ try {
     assert.throws(() => project('The essay', essays), /does not match/)
     assert.throws(() => project('The essay.', {}), /does not match/)
     assert.throws(() => project('The essay.', { other: 'The essay.' }), /does not match/)
+    // BUB-693: an essay recaptured later stands in the sealed references alone; only that exact text passes.
     source.writingTask.officialModelAnswer = null
-    assert.throws(() => project('The essay.', essays), /no source authority/)
+    assert.equal(shown(project('The essay.', essays)), 'The essay.')
+    assert.throws(() => project('The essay', essays), /no source authority/)
+    assert.throws(() => project('The essay.', {}), /no source authority/)
     writeFileSync(continuation, continuationBytes)
   }
   rmSync(continuation)

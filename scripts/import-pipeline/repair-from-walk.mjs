@@ -45,7 +45,9 @@ import { analysisPdfRetired } from './lib-fast-products.mjs'
 import { carryAbsenceReview } from './lib-absence-review.mjs'
 import { LINE_RESTORE_RULE, planLineRestore } from './lib-line-restore.mjs'
 import { MISPLACED_ESSAY_RULE, planMisplacedEssay } from './lib-misplaced-essay.mjs'
+import { RECAPTURE_ESSAYS_RULE, planRecapture, recaptureInput } from './lib-recapture-essays.mjs'
 import { STRAY_TEXT_RULE, planStrayText } from './lib-stray-text.mjs'
+import { MISPLACED_LINE_RULE, planMisplacedLine, verifySameRowSplit } from './lib-line-order.mjs'
 import { SPLICED_TEXT_RULE, planSplicedCut } from './lib-spliced-text.mjs'
 import { TRANSCRIPT_TAIL_RULE, planTranscriptTail } from './lib-transcript-tail.mjs'
 import { CLEAN_PICTURE_RULE, planCleanPicture } from './lib-clean-picture.mjs'
@@ -133,11 +135,11 @@ export function classifyFindings(report) {
     else if (SPELLING_RULES.has(ruleId) || ruleId === REVIEWED_EDIT_RULE) spelling.push(finding)
     else if (STRUCTURE_RULES.has(ruleId)) structure.push(finding)
     else if (ruleId === HEADING_ROLE_RULE) headings.push(finding)
-    else if (ruleId === LINE_RESTORE_RULE) lines.push(finding)
+    else if (ruleId === LINE_RESTORE_RULE || ruleId === MISPLACED_LINE_RULE) lines.push(finding)
     else if (ruleId === TRANSCRIPT_TAIL_RULE) tails.push(finding)
     else if (ruleId === STRAY_TEXT_RULE) strays.push(finding)
     else if (ruleId === SPLICED_TEXT_RULE) spliced.push(finding)
-    else if (ruleId === MISPLACED_ESSAY_RULE) essays.push(finding)
+    else if (ruleId === MISPLACED_ESSAY_RULE || ruleId === RECAPTURE_ESSAYS_RULE) essays.push(finding)
     else if (ruleId === TABLE_IMAGE_RULE) images.push(finding)
     else if (ruleId === CLEAN_PICTURE_RULE) pictures.push(finding)
     else if (ruleId === GRAMMAR_LABEL_RULE || ruleId === MISSING_METADATA_RULE) labels.push(finding)
@@ -419,6 +421,17 @@ export function textSplice(oldText, newText) {
   return { start, before: oldText.slice(start, oldText.length - tail), after: newText.slice(start, newText.length - tail), oldText, newText }
 }
 
+// A paper without a listening review finds its Candidate through its references, and only their sealed
+// bytes may still name the old one. References rewritten in this run (recaptured essays) step aside meanwhile.
+export function withSealedReferences(sealed, bundle, compute) {
+  const files = [sealed, bundle].map(directory => path.join(directory, SOURCE_REFERENCES_FILE))
+  if (!files.every(file => existsSync(file))) return compute()
+  const [before, after] = files.map(file => readFileSync(file))
+  if (before.equals(after)) return compute()
+  writeFileSync(files[1], before)
+  try { return compute() } finally { writeFileSync(files[1], after) }
+}
+
 function candidateIdentity(directory) {
   const loaded = loadNck1ReviewSource(directory)
   const imported = importLocalReviewCandidate(directory, loaded)
@@ -466,6 +479,7 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
   const cuts = [...cutTranscriptTails({ bundle, plan, documents, fixed, skipped }), ...cutSplicedTexts({ bundle, plan, documents, fixed, skipped })]
   restored.push(...cuts)
   restored.push(...putEssays({ bundle, plan, documents, fixed, skipped }))
+  restored.push(...recaptureEssays({ bundle, plan, fixed, skipped }))
   restored.push(...cutStrayText({ bundle, plan, documents, fixed, skipped }))
   // 0a'. Tables cropped as pictures become tables: same bound files, same reflow.
   restored.push(...tablesFromImages({ bundle, plan, documents, fixed, skipped }))
@@ -645,7 +659,7 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
     // 3. Rebind candidate-bound sidecars.
     const oldIdentity = candidateIdentity(sealed)
     // Before the producer is named: only a sidecar with its sealed bytes may still name the old Candidate.
-    identity = candidateIdentity(bundle)
+    identity = withSealedReferences(sealed, bundle, () => candidateIdentity(bundle))
     const legacy = nameReferencesProducer(bundle)
     const pairs = Object.keys(oldIdentity).map(key => [oldIdentity[key], identity[key]])
     const rebound = []
@@ -717,8 +731,9 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
   }
   // A writing lecture that carries the printed essays follows them when a correction changes their wording.
   const printedEssays = directory => sourceEssays(directory, loadNck1ReviewSource(directory)).printed
-  if (analysisFiles.some(name => documents[name].officialModelAnswer !== undefined)) {
-    followPrintedEssays(documents, printedEssays(sealed), printedEssays(bundle))
+  const gained = Object.fromEntries(restored.flatMap(entry => (entry.essays ?? []).map(({ groupId, taskType }) => [groupId, taskType])))
+  if (Object.keys(gained).length || analysisFiles.some(name => documents[name].officialModelAnswer !== undefined)) {
+    followPrintedEssays(documents, printedEssays(sealed), printedEssays(bundle), gained)
   }
   const lectureFiles = []
   for (const name of analysisFiles) {
@@ -731,12 +746,17 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
   return { fixed, skipped, owner, changes, joins, restored, givensAdded, listeningChanged, evidenceFiles, restoredListening, labels, answerItems: answerItems.map(entry => entry.item), lectureFiles, lectureMentions: [...new Set(lectureReview)], identity, policyUpgraded, absenceReview, reboundFiles: [...reboundFiles] }
 }
 
-export function followPrintedEssays(documents, before, after) {
+export function followPrintedEssays(documents, before, after, gained = {}) {
   for (const document of Object.values(documents)) {
     const groupId = Object.keys(before).find(id => before[id] === document.officialModelAnswer)
     if (!groupId) continue
     if (after[groupId]) document.officialModelAnswer = after[groupId]
     else delete document.officialModelAnswer
+  }
+  // An essay the sealed paper had lost goes into the writing lecture of its task, which had none to show.
+  for (const [groupId, taskType] of Object.entries(gained)) {
+    const document = Object.values(documents).find(entry => entry.taskType === taskType)
+    if (document && document.officialModelAnswer === undefined && !before[groupId] && after[groupId]) document.officialModelAnswer = after[groupId]
   }
 }
 
@@ -771,7 +791,7 @@ export const rebindConfirmation = (materialization, confirmationSha256, confirma
 function boundToSource(bundle, { confirmationKept = false } = {}) {
   const old = [MATERIALIZATION_FILE, CONFIRMATION_FILE].map(file => sha256(readFileSync(path.join(bundle, file))))
   const confirmation = digestJson(readJson(path.join(bundle, CONFIRMATION_FILE)))
-  const own = new Set([CONFIRMATION_FILE, REVIEW_FILE, PARAGRAPH_JOIN_REVIEW_FILE, LISTENING_INSTRUCTION_CORRECTION_FILE])
+  const own = new Set([CONFIRMATION_FILE, REVIEW_FILE, PARAGRAPH_JOIN_REVIEW_FILE, LISTENING_INSTRUCTION_CORRECTION_FILE, ANSWER_CORRECTIONS_FILE])
   const bound = jsonFiles(bundle).filter(file => !own.has(file) && !file.startsWith('signals/')).filter(file => {
     let text = readFileSync(path.join(bundle, file), 'utf8')
     if (file === MATERIALIZATION_FILE) {
@@ -804,7 +824,9 @@ export function writeSource(bundle, { materialization, confirmation, review, cut
     [before.listening, before.listeningSourceDecision, before.sourcePresentation], '改源稿不能动听力部分')
   // Given writing text points at paragraphs of the groups, so it follows a source whose groups are untouched.
   const givens = existsSync(path.join(bundle, WRITING_GIVENS_REVIEW_FILE))
-  if (givens) deepStrictEqual(materialization.groups, before.groups, '作文框给定内容绑着旧的正文，正文不能动')
+  // The answer book's essay is no part of the printed frame, so it may change under one (O6).
+  const framed = groups => groups.map(group => group.writingTask ? { ...group, writingTask: { ...group.writingTask, officialModelAnswer: null } } : group)
+  if (givens) deepStrictEqual(framed(materialization.groups), framed(before.groups), '作文框给定内容绑着旧的正文，正文不能动')
   if (confirmation) bindTables(materialization, confirmation)
   const confirmationSha256 = confirmation ? write(CONFIRMATION_FILE, confirmation) : sha256(readFileSync(path.join(bundle, CONFIRMATION_FILE)))
   const materializationSha256 = write(MATERIALIZATION_FILE, confirmation ? rebindConfirmation(materialization, confirmationSha256, digestJson(confirmation)) : materialization)
@@ -813,6 +835,11 @@ export function writeSource(bundle, { materialization, confirmation, review, cut
   }
   if (givens) {
     write(WRITING_GIVENS_REVIEW_FILE, { ...readJson(path.join(bundle, WRITING_GIVENS_REVIEW_FILE)), materializationSha256 })
+  }
+  // Corrected answers name the source's bytes; each entry quotes the printed answer, so those may not change here.
+  if (existsSync(path.join(bundle, ANSWER_CORRECTIONS_FILE))) {
+    deepStrictEqual(materialization.answers, before.answers, '答案更正绑着原答案，答案不能动')
+    write(ANSWER_CORRECTIONS_FILE, { ...readJson(path.join(bundle, ANSWER_CORRECTIONS_FILE)), sourceDigest: materializationSha256 })
   }
   write(REVIEW_FILE, { ...review, materializationSha256 })
   if (existsSync(path.join(bundle, PARAGRAPH_JOIN_REVIEW_FILE))) {
@@ -935,7 +962,7 @@ export function cutTranscriptTails({ bundle, plan, documents, fixed, skipped }) 
 export function putEssays({ bundle, plan, documents, fixed, skipped }) {
   const put = []
   const read = file => (existsSync(path.join(bundle, file)) ? readJson(path.join(bundle, file)) : null)
-  for (const finding of plan.essays) {
+  for (const finding of plan.essays.filter(entry => entry.ruleId === MISPLACED_ESSAY_RULE)) {
     const refused = !read(CONFIRMATION_FILE) ? '这份卷没有原卷确认稿，证明不了范文印的是什么'
       : read(WRITING_GIVENS_REVIEW_FILE) ? '作文框给定内容绑着旧的写作题，交人工' : boundToSource(bundle, { confirmationKept: true })
     const planned = refused ? { reason: refused } : planMisplacedEssay({ materialization: read(MATERIALIZATION_FILE), confirmation: read(CONFIRMATION_FILE),
@@ -944,6 +971,26 @@ export function putEssays({ bundle, plan, documents, fixed, skipped }) {
     writeSource(bundle, { materialization: planned.materialization, confirmation: null, review: planned.review })
     const { reason, ownerRef, coordinatorRef } = finding.detail
     put.push({ key: finding.key, reason, ...(ownerRef ? { ownerRef } : {}), ...(coordinatorRef ? { coordinatorRef } : {}), removedText: planned.removed, targets: [planned.pointer] })
+    fixed.push(finding.key)
+  }
+  return put
+}
+
+// Model essays the sealed paper lost are captured again from the same page text (lib-recapture-essays.mjs).
+export function recaptureEssays({ bundle, plan, fixed, skipped }) {
+  const put = []
+  const read = file => (existsSync(path.join(bundle, file)) ? readJson(path.join(bundle, file)) : null)
+  for (const finding of plan.essays.filter(entry => entry.ruleId === RECAPTURE_ESSAYS_RULE)) {
+    const refused = !read(CONFIRMATION_FILE) ? '这份卷没有原卷确认稿，证明不了范文印的是什么' : boundToSource(bundle, { confirmationKept: true })
+    const planned = refused ? { reason: refused } : planRecapture({ materialization: read(MATERIALIZATION_FILE), confirmation: read(CONFIRMATION_FILE),
+      review: read(REVIEW_FILE), report: read(OCR_REPORT_FILE), sourceReferences: read(SOURCE_REFERENCES_FILE),
+      ...recaptureInput(bundle, readJson(path.join(bundle, 'universal-source-manifest.json'))) }, finding)
+    if (planned.reason) { skipped.push({ key: finding.key, reason: planned.reason }); continue }
+    if (planned.sourceChanged) writeSource(bundle, { materialization: planned.materialization, confirmation: null, review: planned.review })
+    writeFileSync(path.join(bundle, SOURCE_REFERENCES_FILE), jsonText(planned.sourceReferences))
+    const { reason, ownerRef, coordinatorRef } = finding.detail
+    put.push({ key: finding.key, reason, ...(ownerRef ? { ownerRef } : {}), ...(coordinatorRef ? { coordinatorRef } : {}), essays: planned.essays,
+      removedText: planned.removed, targets: planned.removed.map(entry => entry.pointer), added: [SOURCE_REFERENCES_FILE] })
     fixed.push(finding.key)
   }
   return put
@@ -1033,11 +1080,20 @@ export function restoreLines({ bundle, plan, documents, fixed, skipped }) {
     }
     const bound = boundToSource(bundle)
     if (bound) { skipped.push({ key: finding.key, reason: bound }); continue }
-    const planned = planLineRestore({ materialization: readJson(at(MATERIALIZATION_FILE)), evidence: readJson(at(EVIDENCE_FILE)),
+    const planner = finding.ruleId === MISPLACED_LINE_RULE ? planMisplacedLine : planLineRestore
+    const planned = planner({ materialization: readJson(at(MATERIALIZATION_FILE)), evidence: readJson(at(EVIDENCE_FILE)),
       confirmation: readJson(at(CONFIRMATION_FILE)), review: readJson(at(REVIEW_FILE)),
       report: existsSync(at(OCR_REPORT_FILE)) ? readJson(at(OCR_REPORT_FILE)) : null, documents,
       joins: joinedBlocks(bundle), summaries: existsSync(at(SUMMARIES_FILE)) ? readJson(at(SUMMARIES_FILE)) : null }, finding)
-    if (!planned.changed) { skipped.push({ key: finding.key, reason: planned.reason }); continue }
+    if (planned.reason) { skipped.push({ key: finding.key, reason: planned.reason }); continue }
+    if (planned.moved) {
+      writeSource(bundle, planned)
+      if (planned.report) writeFileSync(at(OCR_REPORT_FILE), jsonText(planned.report))
+      if (planned.summaries) writeFileSync(at(SUMMARIES_FILE), jsonText(planned.summaries))
+      restored.push({ key: finding.key, reason: finding.detail.reason, movedText: planned.moved, behind: planned.behind, paragraphs: true, targets: [] })
+      fixed.push(finding.key)
+      continue
+    }
     writeSource(bundle, planned)
     writeFileSync(at(OCR_REPORT_FILE), jsonText(planned.report))
     restored.push({ key: finding.key, reason: finding.detail.reason, lines: finding.detail.lines, targets: planned.changed })
@@ -1240,7 +1296,8 @@ function applyStructureRepairs({ bundle, plan, documents, fixed, skipped, owner 
       else skipped.push({ key: finding.key, reason: verdict.reason })
       continue
     }
-    let pair = finding.ruleId === 'S2.line-wrap-split' ? verifyLineWrapSplit(detected, finding) : verifyParagraphJoin(sources, finding)
+    let pair = verifySameRowSplit(sources.materialization, finding)
+      ?? (finding.ruleId === 'S2.line-wrap-split' ? verifyLineWrapSplit(detected, finding) : verifyParagraphJoin(sources, finding))
     if (!pair.groupId && finding.ruleId === 'S1.paragraph-split') {
       const wrap = verifyLineWrapSplit(detected, finding)
       if (wrap.groupId) pair = wrap
@@ -1419,7 +1476,7 @@ function freezeAndCheck({ bundle, sealed, base, applied }) {
     || (applied.answerItems.length && file === ANSWER_CORRECTIONS_FILE)
     || ((applied.changes.length || applied.joins.length) && file === REVIEW_FILE) || applied.reboundFiles.includes(file)
     || (applied.joins.length && [PARAGRAPH_JOIN_REVIEW_FILE, SUMMARIES_FILE].includes(file))
-    || (applied.restored.length && [MATERIALIZATION_FILE, CONFIRMATION_FILE, REVIEW_FILE, OCR_REPORT_FILE, PARAGRAPH_JOIN_REVIEW_FILE, LISTENING_INSTRUCTION_CORRECTION_FILE, WRITING_GIVENS_REVIEW_FILE].includes(file))
+    || (applied.restored.length && [MATERIALIZATION_FILE, CONFIRMATION_FILE, REVIEW_FILE, OCR_REPORT_FILE, PARAGRAPH_JOIN_REVIEW_FILE, LISTENING_INSTRUCTION_CORRECTION_FILE, WRITING_GIVENS_REVIEW_FILE, ANSWER_CORRECTIONS_FILE].includes(file))
     || applied.restored.some(entry => entry.added?.includes(file)) || (applied.restored.some(entry => entry.paragraphs) && file === SUMMARIES_FILE)
     || (applied.givensAdded && file === WRITING_GIVENS_REVIEW_FILE)
     || (applied.recordingChecked && file === LISTENING_RECORDING_CHECK_FILE)

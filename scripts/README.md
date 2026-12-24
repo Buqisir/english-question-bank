@@ -24,6 +24,8 @@
 | `import-pipeline/repair-from-walk.test.mjs` | 捕获走查返修改动了字母或数字、覆盖已封存更正、讲评引文或偏移没跟着原文移动、选项句号按少数改，或换绑改到了不相关的摘要 |
 | `import-pipeline/lib-lecture-quotes.test.mjs` | 逐词试改每一类正文和续写材料：捕获讲评里抄的原文既没跟着改也没报出来，或跟改后被送审检查拦下 |
 | `import-pipeline/lib-structure-repair.test.mjs` | 捕获返修把原卷真分段的两段合并（下段首行缩进、上段句号结束且下段大写、不在相邻两页），或把只有首行缩进的长段判成漏分段 |
+| `import-pipeline/lib-line-order.test.mjs` | BUB-693：捕获返修把存错位置的一行放到了原页以外的地方、没有原页依据也照挪，或把原卷另起的一行和上一行合成一段 |
+| `import-pipeline/lib-recapture-essays.test.mjs` | BUB-693：捕获返修补回参考范文时，封存的范文重放不出来也照补、丢了已有的更正，或还有写作内容没收进来却算补完 |
 | `import-pipeline/lib-spliced-text.test.mjs` | BUB-635：捕获截掉误接在听力原文、参考范文首尾的文字时多删了一行录音或范文、没截干净，或讲评的原文、分句、听力更正没跟着移动 |
 | `import-pipeline/lib-listening-repair.test.mjs` | 捕获返修重切听力时改了中间遍的边界、首末词对不上 ASR 证据仍装进去，或原审查被就地改动 |
 | `import-pipeline/lib-listening-text-edits.test.mjs` | 捕获改听力讲解中文时改到原文、引文或别的字段，或在句子对不上时仍写入 |

@@ -74,6 +74,18 @@ test('a paragraph broken across pages joins only when the next page starts at th
   deepStrictEqual(verifyParagraphJoin(sources([comma, number]), { excerpt: 'before VAR, ⏎ 82% of' }).itemIds, ['i1', 'i2'])
 })
 
+test('a sentence that ends on the last full line of a page goes on when the next page opens at the margin', () => {
+  const words = 'aa bb cc dd ee ff gg hh ii'.split(' ')
+  const upper = item(2, 'i1', 0.8, [[0.13, ...words], [0.09, ...words, 'done.']])
+  const rest = top => [0, 0.1, 0.2].map(add => item(3, `p${add}`, top + add, [[0.13, ...words], [0.09, ...words, 'zz'], [0.09, 'end.']]))
+  const finding = { excerpt: 'done. ⏎ This was' }
+  const run = (x, others) => verifyParagraphJoin(sources([upper, item(3, 'i2', 0.1, [[x, 'This', 'was', 'one.']]), ...others]), finding)
+  deepStrictEqual(run(0.09, rest(0.2)).itemIds, ['i1', 'i2'])
+  ok(/真分段/u.test(run(0.13, rest(0.2)).reason), 'an indented line opens a paragraph')
+  const flush = rest(0.2).map((entry, index) => item(3, `q${index}`, 0.2 + index / 10, [[0.09, ...words], [0.09, ...words, 'zz']]))
+  ok(/真分段/u.test(run(0.09, flush).reason), 'a page without indents shows nothing')
+})
+
 test('W8 is a false alarm when only the first line is indented', () => {
   const one = item(4, 'i1', 0.5, [[0.13, 'The', 'suggestion', 'that', 'we'], [0.09, 'should', 'outsource'], [0.09, 'our', 'memory']])
   equal(verifyParagraphNotSplit(sources([one]), { detail: { head: 'The suggestion that we should' } }).verdict, 'one')

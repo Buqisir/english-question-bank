@@ -187,20 +187,23 @@ export function verifyParagraphJoin(sources, finding) {
   const frameB = pageFrame(sources, sb)
   // Runs to the page's own right margin: also measurable when the upper half is a single line.
   const fullLine = Boolean(frameA && upperLast && upperLast.right >= frameA.right - 0.03)
-  if (!lower) {
+  const lines = lineStarts(itemB.observations)
+  // A finished sentence can still end mid-paragraph at the foot of a page: the last line is full, every
+  // paragraph of the next page opens with an indent, and this one starts at the margin (2020 浙江 7 月续写).
+  const midParagraph = fullLine && SENTENCE_END.test(textA) && frameB?.indented >= 2 && Math.abs(lines[0].x - frameB.left) <= INDENT
+  if (!lower && !midParagraph) {
     // A capital start needs the upper half to run to the right margin with no sentence end,
     // so a title or a short last line is never taken for a broken paragraph.
     const upperLines = lineStarts(itemA.observations)
     const full = upperLines.length >= 2 && upperLines.at(-1).right >= Math.max(...upperLines.map(line => line.right)) - 0.03
     if (SENTENCE_END.test(textA) || !(full || (fullLine && textA.length > 40))) return { reason: '下段大写开头，上段末行没写满或以句末标点结束，像原卷真分段' }
   }
-  const lines = lineStarts(itemB.observations)
   const indents = indentedLines(lines)
   if (indents === null) {
     // One line only: no margin to compare with, so the text has to carry it alone.
     // unless the page's other paragraphs indent their first line and this one starts at the margin.
     const flush = fullLine && frameB?.indented && lines.length === 1 && Math.abs(lines[0].x - frameB.left) <= INDENT
-    if (SENTENCE_END.test(textA) || !(lower || flush)) return { reason: '下段只有一行，量不出是否缩进' }
+    if (!midParagraph && (SENTENCE_END.test(textA) || !(lower || flush))) return { reason: '下段只有一行，量不出是否缩进' }
   } else if (fullLine && !SENTENCE_END.test(textA) && startsWithBlank(b.block) && lines[0].x - Math.min(...lines.slice(1).map(line => line.x)) < 0.1) {
     // The OCR leaves the blank's underline out of the line box, so the line only looks indented.
   } else if (lines[0].x - Math.min(...lines.slice(1).map(line => line.x)) > INDENT) {
@@ -367,7 +370,7 @@ export function remapLecturesForJoin(documents, { keptId, droppedId, keptText, d
         if (!end) { reason = `${file} ${where} 的定位句在合并段里找不到句尾`; return }
         value.targetText = `${target} ${droppedText.slice(0, end.index + end[0].length).trim()}`
         answerJoinsLocate(value)
-      } else if (value.targetParagraphId === droppedId && droppedText.trimStart().startsWith(target) && !/^[\p{Lu}"“‘(]/u.test(target)) {
+      } else if (value.targetParagraphId === droppedId && droppedText.trimStart().startsWith(target) && (!/^[\p{Lu}"“‘(]/u.test(target) || !SENTENCE_END.test(keptText.trimEnd()))) {
         const starts = [...keptText.matchAll(/[.!?…](?:["”’)\]]*)\s+/gu)]
         const from = starts.length ? starts.at(-1).index + starts.at(-1)[0].length : 0
         value.targetText = `${keptText.slice(from).trim()} ${target}`
