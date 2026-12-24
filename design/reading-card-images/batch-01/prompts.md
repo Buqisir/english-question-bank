@@ -203,8 +203,8 @@
 
 - 这是什么：字面是“笑到最后”。别人先笑话你，最后证明你是对的，就叫 have the last laugh。
 - 看完要明白：被笑话跑得慢的乌龟，最后赢了，轮到它笑。
-- 画面：A tortoise breaks through the ribbon at the finishing line of a country race with a big happy laugh, eyes squeezed shut. Far behind on the path a hare sprints with its ears flat and a shocked face, too late.
-- 不要：No clothes on the animals, no people, no trophy, no writing on the ribbon.
+- 画面：Large in front a tortoise with a thick winner's wreath of leaves round its neck stands on its four short legs and roars with laughter, eyes squeezed shut. A little way behind it on the race path a hare, clearly visible, has only just arrived, bent over and gasping, with drooping ears and a sour face.
+- 不要：No clothes on the animals, no people, no trophy, no ribbon across the path, no posts, no writing.
 
 ## 29. put an animal to sleep（2024-i-3）
 
