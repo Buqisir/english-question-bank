@@ -60,13 +60,13 @@ export function shortPaperTitle(paperId, paperTitle) {
 }
 
 // 导题时没有卷名，会拿占位名、卷号或卷面上的答题说明当标题：都当作没有卷名。
-const NOT_A_TITLE = /^(?:source|paper|untitled|paper-asset 试卷|未命名试卷|paper-[\w-]+|第[一二三四五][部节].*|阅读下.*)$/isu
+const NOT_A_TITLE = /^(?:source|paper|untitled|paper-asset 试卷|未命名试卷|paper-[\w-]+|第\s*[一二三四五六七八九十\dIVX]+\s*[部节卷].*|阅读下.*|(?:听力|阅读|完形|语法|写作|书面|语言|短文|读后|概要|应用文|七选五)(?:理解|填空|运用|知识运用|表达|改错|续写|写作|测试)?(?:部分)?)$/isu
 
 /** 总能给学生看的卷名：没有卷名原文时按卷号写年份和类别（「2026 模拟卷」），不给卷号。 */
 export function paperName(paperId, paperTitle) {
   const id = String(paperId ?? '')
   const title = String(paperTitle ?? '').trim()
-  const short = shortPaperTitle(id, title === id || NOT_A_TITLE.test(title) ? '' : title)
+  const short = shortPaperTitle(id, title === id || NOT_A_TITLE.test(title.normalize('NFKC')) ? '' : title)
   if (short && short !== id) return short
   const year = /(?:^|-)(20\d\d)(?=-|$)/.exec(id)?.[1]
   const kind = id.startsWith('paper-gaokao-') ? '高考真题' : id.startsWith('paper-mock-') ? '模拟卷' : '试卷'

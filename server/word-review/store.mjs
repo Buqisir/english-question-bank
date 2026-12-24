@@ -106,6 +106,14 @@ export function createWordReviewStore(db) {
         ORDER BY created_at, id LIMIT ?
       `).all(userId, learner, ...k.values, limit)
     },
+    /** 现在该出的生词本卡：到期的和没学过的。 */
+    openNotebookCards(userId, learner, untilIso, kinds) {
+      const k = kindsClause(kinds)
+      return db.prepare(`
+        SELECT * FROM word_review_cards
+        WHERE user_id = ? AND learner = ? AND suspended = 0 AND source_kind = 'notebook' AND (state = 0 OR due <= ?) ${k.sql}
+      `).all(userId, learner, untilIso, ...k.values)
+    },
     /** 今天（复习对象所在时区的自然日起点之后）第一次作答的新卡数，用来扣每日新卡额度。 */
     newCardsStartedSince(userId, learner, sinceIso) {
       return db.prepare(`
