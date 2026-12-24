@@ -89,11 +89,17 @@ try {
     const apiCalls = []
     const reviewBodies = []
     const connectedBeforeSubmit = []
+    const clientLogs = []
     let failNextReview = false
     page.on('pageerror', error => pageErrors.push(String(error)))
     await page.route('**/api/**', async route => {
       const request = route.request()
       const { pathname } = new URL(request.url())
+      // 页面自己报的错和卡顿（BUB-639），不用登录就能发。机器忙时会报「慢」，不算越界；报别的就是真出错。
+      if (pathname === '/api/client-log') {
+        clientLogs.push(...request.postDataJSON().events)
+        return route.fulfill({ json: { enabled: true } })
+      }
       apiCalls.push(`${request.method()} ${pathname}`)
       // 看原文听的连读层（main 2399507f）只在核对后取，读的是这一版卷子公开可见的标注、不含答案。
       if (pathname === '/api/listening-connected-speech') {
@@ -176,6 +182,7 @@ try {
       && call !== 'GET /api/listening-connected-speech')
     assert.deepEqual(connectedBeforeSubmit, [], `${label}: connected-speech marks are not fetched before submit`)
     assert.deepEqual(privateCalls, [], `${label}: share page calls only public endpoints`)
+    assert.deepEqual(clientLogs.filter(({ event }) => event !== 'slow'), [], `${label}: page reports nothing worse than slowness`)
     assert.deepEqual(pageErrors, [], `${label}: page has no runtime errors`)
     await context.close()
   }
