@@ -53,7 +53,7 @@ import {
   findAllTextRangesTolerant,
   ROLE_LABELS,
 } from '../app/src/features/paper-intelligence/grammarFillAnalysisSurfaceAdapter.ts'
-import { FACET_FRAMEWORKS } from '../app/src/features/paper-intelligence/grammarFillFacetRegistry.ts'
+import { FACET_FRAMEWORKS, grammarFacetLabelZh } from '../app/src/features/paper-intelligence/grammarFillFacetRegistry.ts'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const rootDir = path.resolve(__dirname, '..')
@@ -96,6 +96,9 @@ assert('Step 0: registry has exactly 24 facets', registryKeys.length === 24,
   `found: ${registryKeys.length}`)
 assert('Step 0: cleft connector has its Chinese display label',
   FACET_FRAMEWORKS['grammar-fill.no-hint.conjunction.cleft']?.labelZh === '强调句连接标记')
+assert('Step 1: ago is labelled 副词, other no-hint prepositions 介词',
+  grammarFacetLabelZh('grammar-fill.no-hint.preposition', 'ago') === '副词' &&
+  grammarFacetLabelZh('grammar-fill.no-hint.preposition', 'for') === '介词')
 assert('Step 0: drift guard — registry keys EXACTLY equal server JSON keys',
   JSON.stringify(registryKeys) === JSON.stringify(serverKeys),
   `registry: ${registryKeys.join(',')}\n      server:   ${serverKeys.join(',')}`)

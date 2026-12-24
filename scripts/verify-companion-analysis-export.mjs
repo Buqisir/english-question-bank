@@ -615,6 +615,8 @@ for (const file of readdirSync(new URL('../server/exports/companion-analysis/', 
   assert.equal(grammarTopic({ facetKey: 'grammar-fill.given.verb.non-finite', role: 'attributive', form: 'done', similarityForm: 'done' }), '非谓语动词（作定语，done）')
   assert.equal(grammarTopic({ facetKey: 'grammar-fill.given.pronoun', similarityProfile: { route: 'reflexive-pronoun' } }), '代词（有提示词，反身代词）')
   assert.equal(grammarTopic({ facetKey: 'grammar-fill.no-hint.article', answer: 'an' }), '冠词（不定冠词）')
+  assert.equal(grammarTopic({ facetKey: 'grammar-fill.no-hint.preposition', answer: 'for' }), '介词')
+  assert.equal(grammarTopic({ facetKey: 'grammar-fill.no-hint.preposition', answer: 'ago' }), '副词', 'ago is an adverb')
   assert.equal(grammarTopic({ facetKey: 'grammar-fill.something-new' }), '')
   const nonFinite = { facetKey: 'grammar-fill.given.verb.non-finite', role: 'subject', form: 'to-be-done' }
   assert.equal(grammarTopic(nonFinite, 'It is also common for them '), '非谓语动词（作真正主语，to be done）')
