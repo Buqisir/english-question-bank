@@ -70,3 +70,14 @@ test('one list, worst paper first, with the republish list each paper already st
   assert.match(markdown, /没查全的卷[\s\S]*paper-c：全部/u)
   assert.equal(libraryList({ reports, rules: ['X'] }).summary.length, 1)
 })
+
+test('a paragraph the source itself joined across a page is not reported as split', t => {
+  const root = mkdtempSync(path.join(tmpdir(), 'library-scan-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  const block = (blockId, text) => ({ kind: 'paragraph', role: 'body', blockId, content: [{ kind: 'text', text }] })
+  const publish = (id, joins) => write(path.join(root, id, 'versions/v1/source-evidence/m.bin'), { schemaVersion: 'nck1-source-materialization-v8',
+    groups: [{ groupId: 'g1', family: 'reading', blocks: [block('b1', 'The bus had been in the'), block('b2', 'shed for four years.')], questions: [] }], answers: [], ...joins })
+  publish('paper-joined', { paragraphJoins: [{ joinId: 'j1', groupId: 'g1', fragments: [{ blockId: 'b1' }, { blockId: 'b2' }] }] })
+  publish('paper-split', {})
+  assert.deepEqual(scanRange(root).reports.map(({ issues }) => issues.map(({ ruleId }) => ruleId)), [[], ['S1.paragraph-split']])
+})

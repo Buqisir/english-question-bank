@@ -176,7 +176,7 @@ export function unbalancedQuotes(paragraph) {
 const TERMINAL = /[.!?:;…"”’)\]—–]$/u
 
 // S1: consecutive paragraphs of one passage that look like one paragraph split by OCR line
-// breaks. Candidates only: the Agent compares with the source page. Lines that open small and are
+// breaks. The import blocks on them (lib-paper-qa.mjs) until joined or decided. Lines that open small and are
 // whole all the same (BUB-679, 14 of 62 hits in the library): an address under a venue, the author
 // under a title, a name such as rPET; and a dash that frames a heading (「—DAY 1—」).
 const standsAlone = (current, next) => addressSpans(next)[0]?.start === 0 || /^www[ .]/u.test(next)

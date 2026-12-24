@@ -117,11 +117,11 @@ export function libraryList({ reports, places = new Map(), rules = [] }) {
     }
   }
   const summary = [...byRule.values()].map(row => ({ ...row, papers: row.papers.size, route: routeOf(row.ruleId).route })).sort((a, b) => b.papers - a.papers)
-  const tsv = [['卷号', '版本', '规则', '级别', '归谁改', '已在哪张重发表', '位置和原文', '说明', '编号'].join('\t'),
-    ...papers.flatMap(({ paperId, version, queued, issues }) => issues.map(issue => [paperId, version, issue.ruleId, issue.level === 'fail' ? '须处理' : '提醒',
-      routeOf(issue.ruleId).route, queued.join('、') || '没排', issue.excerpt, issue.message, issue.key].map(cell).join('\t')))].join('\n')
+  const tsv = [['卷号', '版本', '规则', '级别', '归谁改', '已在哪张重发表', '位置和原文', '说明', '编号', '没查'].join('\t'),
+    ...papers.flatMap(({ paperId, version, queued, issues, unchecked }) => issues.map(issue => [paperId, version, issue.ruleId, issue.level === 'fail' ? '须处理' : '提醒',
+      routeOf(issue.ruleId).route, queued.join('、') || '没排', issue.excerpt, issue.message, issue.key, unchecked.join('、')].map(cell).join('\t')))].join('\n')
   const dirty = papers.filter(({ issues }) => issues.length)
-  const markdown = [`# 全库扫描`, '', `共 ${papers.length} 份；有须处理的 ${papers.filter(({ fails }) => fails).length} 份，只有提醒的 ${dirty.filter(({ fails }) => !fails).length} 份，没查全的 ${papers.filter(({ unchecked }) => unchecked.length).length} 份。`,
+  const markdown = [`# 全库扫描`, '', `共 ${papers.length} 份；有须处理的 ${papers.filter(({ fails }) => fails).length} 份，只有提醒的 ${dirty.filter(({ fails }) => !fails).length} 份，没查全的 ${papers.filter(({ unchecked }) => unchecked.length).length} 份。PDF 版面和录音切点不在这里查。`,
     '', '| 规则 | 级别 | 处数 | 卷数 | 归谁改 |', '| --- | --- | --- | --- | --- |',
     ...summary.map(row => `| ${row.ruleId} | ${row.level === 'fail' ? '须处理' : '提醒'} | ${row.count} | ${row.papers} | ${row.route} |`),
     ...dirty.flatMap(({ paperId, version, queued, issues, unchecked }) => {
@@ -143,7 +143,8 @@ async function main() {
     const [list, log] = files.split(',')
     return { name, text: readFileSync(list, 'utf8'), log: log && readFileSync(log, 'utf8') }
   }))
-  const result = values.from ? JSON.parse(readFileSync(values.from, 'utf8')) : values.server
+  const earlier = values.from && JSON.parse(readFileSync(values.from, 'utf8'))
+  const result = earlier ? { ...earlier, reports: earlier.reports.filter(({ paperId }) => !options.papers || options.papers.includes(paperId)) } : values.server
     ? await scanServer({ ...options, deployed: execFileSync('git', ['rev-parse', 'origin/main'], { cwd: ROOT, encoding: 'utf8' }).trim() })
     : scanRange(path.resolve(values.root), options)
   // Asked here as well: the server has no full dictionary.

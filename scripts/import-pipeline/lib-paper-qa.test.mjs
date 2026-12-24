@@ -115,15 +115,16 @@ test('WS1/WS2 on the effective materialization text (太原 2025 二模 「struc
   assert.deepEqual(open(['rule:undefined', 'undefined']), ['WS1.split-word', 'WS2.period-before-lowercase'])
 })
 
-test('a full dictionary spares rarer whole words, asked now or after the scan', async () => {
+test('after an article a full dictionary turns a rarer whole word into a reminder, asked now or after the scan', async () => {
   const { dataQaIssues, settleWords } = await import('./lib-paper-qa.mjs')
-  const materialization = { groups: [{ family: 'reading', blocks: [], questions: [], writingTask: { material: ['It was a lone boy. The struc k tree needs an MA in help on May 28th in.'] } }], answers: [] }
-  const full = new Set(['lone', 'struc'])
-  const words = new Set(['alone', 'a', 'it', 'was', 'boy', 'the', 'struck', 'tree', 'needs', 'help', 'on', 'may', 'in', 'main', 'thin'])
+  const materialization = { groups: [{ family: 'reading', blocks: [], questions: [], writingTask: { material: ['It was a lone boy. The struc k tree needs an MA in help on May 28th in. The inter national school helps.'] } }], answers: [] }
+  // The full dictionary lists fragments too: those stay a must-fix.
+  const full = new Set(['lone', 'struc', 'inter'])
+  const words = new Set(['alone', 'a', 'it', 'was', 'boy', 'the', 'struck', 'tree', 'needs', 'help', 'on', 'may', 'in', 'main', 'thin', 'national', 'international'])
   const run = (options) => dataQaIssues(materialization, { words, ...options })
-  const names = (issues) => issues.map((issue) => `${issue.ruleId} ${/「([^」]+)」/u.exec(issue.message)[1]}`)
-  assert.deepEqual(names(run({ isKnown: (word) => full.has(word) })), ['WS1.split-word struc k'])
-  assert.deepEqual(names(run({ isKnown: null })), ['WS1.split-word a lone', 'WS1.split-word struc k'])
+  const names = (issues) => issues.map((issue) => `${issue.level} ${/「([^」]+)」/u.exec(issue.message)[1]}`)
+  assert.deepEqual(names(run({ isKnown: (word) => full.has(word) })), ['candidate a lone', 'fail struc k', 'fail inter national'])
+  assert.deepEqual(names(run({ isKnown: null })), ['fail a lone', 'fail struc k', 'fail inter national'])
   // The library scan asks the dictionary afterwards and comes to the same answer.
   assert.deepEqual(names(settleWords(run({ isKnown: null }), (word) => full.has(word))), names(run({ isKnown: (word) => full.has(word) })))
 })
