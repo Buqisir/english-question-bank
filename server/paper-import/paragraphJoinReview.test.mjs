@@ -134,6 +134,21 @@ test('a joined writing prompt moves its situation, requirement and word count re
   assert.deepEqual(variant.wordCountRuling.sourceRef, { ...ref(2), blockId: 'b1' })
 })
 
+test('a longer chain and a continuation prompt move their refs too', () => {
+  const block = n => ({ kind: 'paragraph', nodeId: `b${n}`, inlines: [{ kind: 'text', nodeId: `t${n}`, text: `part ${n}` }] })
+  const ref = n => ({ blockId: `b${n}`, inlineNodeIds: [`t${n}`] })
+  const joined = variant => {
+    const source = { groups: [{ groupId, content: { blocks: [1, 2, 3, 4].map(block) }, sourceSpanRefsByTarget: {}, variant }] }
+    applyReviewedParagraphJoins(source, [{ joinId: 'j', groupId, fragments: [{ blockId: 'b1' }, { blockId: 'b2' }, { blockId: 'b3' }] }])
+    return source.groups[0].variant
+  }
+  const application = joined({ promptBlockRefs: ['b1', 'b2', 'b3', 'b4'], contentRequirements: [1, 2, 3, 4].map(n => ({ requirementId: `r${n}`, contentRef: ref(n) })) })
+  assert.deepEqual(application.promptBlockRefs, ['b1', 'b4'])
+  assert.deepEqual(application.contentRequirements.map(entry => entry.contentRef.blockId), ['b1', 'b1', 'b1', 'b4'])
+  const continuation = joined({ materialBlockRefs: ['b1', 'b2', 'b3', 'b4'], wordCountRuling: { target: 150, sourceRef: ref(3) } })
+  assert.deepEqual(continuation, { materialBlockRefs: ['b1', 'b4'], wordCountRuling: { target: 150, sourceRef: { ...ref(3), blockId: 'b1' } } })
+})
+
 test('blanks move into the kept paragraph in order, with a space at a blank boundary (BUB-537)', () => {
   const text = (id, value) => ({ kind: 'text', nodeId: id, text: value })
   const blank = n => ({ kind: 'blank_ref', nodeId: `blank-ref:blank:${n}`, blankId: `blank:${n}` })
