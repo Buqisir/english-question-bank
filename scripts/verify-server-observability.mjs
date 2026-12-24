@@ -201,7 +201,10 @@ assert('C. a stage that is only open is not counted as having run', Array.isArra
   ticket.rest()
   await ticket.turn()
   hold(15)
-  const unnamed = new Promise(resolve => setImmediate(() => { runNamed('passage-locate-write', () => hold(160)); resolve() }))
+  const unnamed = new Promise(resolve => setImmediate(() => {
+    runNamed('passage-locate-write', () => { for (let i = 0; i < 64; i += 1) readFileSync(fileURLToPath(import.meta.url)); hold(160) })
+    resolve()
+  }))
   await ticket.turn()
   await unnamed
   ticket.leave()
@@ -212,6 +215,9 @@ assert('C. a stage that is only open is not counted as having run', Array.isArra
   const stalled = lines.slice(from).map(parse).filter(entry => entry?.ev === 'loop-stall')
   const [first, second] = [stalled.find(entry => entry.ran?.[0]?.stage === 'passage-locate-write'), stalled.find(entry => entry.ran?.[0]?.stage === 'listening-rec')]
   assert('C. a stall names who really ran, longest first', first?.ran[0].ms >= 120 && (first.ran[1]?.ms ?? 0) < 60, JSON.stringify(stalled))
+  // BUB-653: the stretch carries its own counters; `fileKb` (read calls) tells a file read from page or swap faults.
+  assert('C. a named stretch has its own CPU time, faults and file reads', process.platform !== 'linux'
+    || (first?.ran[0].thread?.cpuMs >= 100 && first.ran[0].thread.majorFaults >= 0 && first.ran[0].thread.fileKb >= 64 && 'swapKb' in first.thread), JSON.stringify(first))
   assert('C. a sliced build is counted by its slices', second?.ran[0].ms >= 120, JSON.stringify(stalled))
 }
 {

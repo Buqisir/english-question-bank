@@ -10,6 +10,7 @@
 // 词数、选项、句长和占比同真题比（vocabReference.mjs）。
 import { createHash } from 'node:crypto'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
+import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { wordOrdinal } from '../../shared/paper-selection/indexText.mjs'
 import { splitSentences } from '../../shared/paper-selection/segmentation.mjs'
@@ -65,10 +66,29 @@ export const textWords = text => text.replace(new RegExp(`[（(][^()（）]*[${H
 /** 题干、选项的词数：1998、30% 这类也算一个。 */
 export const choiceWords = text => text.split(WORD_BREAK).filter(part => /[A-Za-z0-9]/u.test(part)).length
 
-export function readVocabReportTables(rootDir) {
-  const read = name => JSON.parse(readFileSync(path.join(rootDir, VOCAB_REPORT_DATA_DIR, name), 'utf8'))
-  const [words, passages, senses] = ['words.json', 'passages.json', 'senses.json'].map(read)
+const TABLE_FILES = ['words.json', 'passages.json', 'senses.json'].map(name => path.join(VOCAB_REPORT_DATA_DIR, name))
+const parseTables = texts => {
+  const [words, passages, senses] = texts.map(text => JSON.parse(text))
   return vocabReportTables({ words, passages, senses })
+}
+export function readVocabReportTables(rootDir) {
+  return parseTables(TABLE_FILES.map(name => readFileSync(path.join(rootDir, name), 'utf8')))
+}
+
+// 主线程上点词和本卷词汇共用的一份；服务启动后先读好（preload），没读好就有人要时当场读（BUB-653）。
+const sharedTables = new Map() // 仓库根 → 判断表
+export function sharedVocabTables(rootDir) {
+  const root = path.resolve(rootDir)
+  if (!sharedTables.has(root)) sharedTables.set(root, readVocabReportTables(root))
+  return sharedTables.get(root)
+}
+/** build 包住解析那一段（同步），调用方给它记名。没有表或读坏了什么都不做：用到时再报。 */
+export async function preloadVocabTables(rootDir, { build = work => work() } = {}) {
+  try {
+    const root = path.resolve(rootDir)
+    const texts = await Promise.all(TABLE_FILES.map(name => readFile(path.join(root, name), 'utf8')))
+    if (!sharedTables.has(root)) build(() => sharedTables.set(root, parseTables(texts)))
+  } catch { /* sharedVocabTables 用到时照旧 */ }
 }
 export function vocabReportTables({ words, passages, senses }) {
   const version = sha(JSON.stringify([VOCAB_REPORT_RULES, words, passages, senses]))

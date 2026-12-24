@@ -15,9 +15,10 @@ import { buildSelectionSourceFromConsumption } from '../../shared/paper-selectio
 import { knownTier } from '../../shared/paper-dictionary/strayWord.mjs'
 import { gaokaoHeadwordVariants } from './gaokao.mjs'
 import { sectionLabel, shortPaperTitle } from './otter.mjs'
-import { onSyllabus, readVocabReportTables } from './vocabReport.mjs'
+import { onSyllabus, sharedVocabTables } from './vocabReport.mjs'
 import { immutablePublicationSourceForConsumption } from '../paper-canonical/publication.mjs'
 
+const REPO_ROOT = path.join(import.meta.dirname, '../..')
 export const PAPER_VOCABULARY_SCHEMA = 'paper-vocabulary-v1'
 export const PAPER_VOCABULARY_RULE_VERSION = 'paper-vocabulary-rules-v4'
 // 一个词同时属于几类时，「全部」视图里按这个顺序决定它排在哪一节（规划线程定的类别优先顺序）。
@@ -445,7 +446,7 @@ function rowOrder(a, b) {
 
 const paragraphKey = (groupId, paragraphId, blockHash) => JSON.stringify([groupId, paragraphId ?? null, blockHash ?? null])
 
-export function reportOffSyllabus(report, occurrences, tables = sharedVocabTables()) {
+export function reportOffSyllabus(report, occurrences, tables = sharedVocabTables(REPO_ROOT)) {
   if (!report?.passages?.some(passage => passage.status === 'ready')) return null
   if (report.versionName !== occurrences?.paper?.versionName) return null
   const paragraphs = new Map(occurrences.blocks.filter(block => block.blockKind === 'paragraph')
@@ -482,12 +483,6 @@ export function reportOffSyllabus(report, occurrences, tables = sharedVocabTable
       return rows.filter(row => !judged.has(row.blockKey) && !cleared.has(row.groupId) && (unfinished.has(row.groupId) || !onSyllabus(tables, String(row.surface))))
     },
   }
-}
-
-let vocabTables
-export function sharedVocabTables() {
-  vocabTables ??= readVocabReportTables(path.join(import.meta.dirname, '../..'))
-  return vocabTables
 }
 
 export function buildPaperVocabulary({

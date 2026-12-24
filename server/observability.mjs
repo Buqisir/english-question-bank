@@ -299,25 +299,43 @@ export function enterBackgroundStage(stage) {
 const NAMED_WORK_MIN_MS = 10 // shorter ones explain no stall and would push the long ones out
 const namedWork = []
 
-export function noteNamedWork(stage, startedAt, endedAt = performance.now()) {
+export function noteNamedWork(stage, startedAt, endedAt = performance.now(), thread = null) {
   if (!isMainThread || endedAt - startedAt < NAMED_WORK_MIN_MS) return
-  namedWork.push({ stage, startedAt, endedAt })
+  namedWork.push({ stage, startedAt, endedAt, thread })
   if (namedWork.length > RECENT_FINISHED_MAX) namedWork.shift()
 }
 
-/** Runs background work under a name for `loop-stall` lines (`ran`). Of an async function: the part before its first await. */
-export function runNamed(stage, work) {
+/**
+ * Starts one synchronous stretch of the main thread under a name; call the returned function when it ends, before
+ * any await. Its own CPU time, page faults and disk reads go into the stall line with it.
+ */
+export function startNamed(stage) {
   const startedAt = performance.now()
-  try { return work() } finally { noteNamedWork(stage, startedAt) }
+  const before = mainThreadCounters()
+  return () => {
+    const endedAt = performance.now()
+    if (endedAt - startedAt < NAMED_WORK_MIN_MS) return
+    noteNamedWork(stage, startedAt, endedAt, threadDelta(before, mainThreadCounters()))
+  }
+}
+
+/** Runs work under a name for `loop-stall` lines (`ran`). Of an async function: the part before its first await. */
+export function runNamed(stage, work) {
+  const end = startNamed(stage)
+  try { return work() } finally { end() }
 }
 
 function namedWorkBetween(since, until) {
   const ran = new Map()
-  for (const { stage, startedAt, endedAt } of namedWork) {
+  for (const { stage, startedAt, endedAt, thread } of namedWork) {
     const ms = Math.min(endedAt, until) - Math.max(startedAt, since)
-    if (ms > 0) ran.set(stage, (ran.get(stage) ?? 0) + ms)
+    if (ms <= 0) continue
+    const sum = ran.get(stage) ?? { ms: 0, thread: null }
+    sum.ms += ms
+    for (const [key, value] of Object.entries(thread ?? {})) (sum.thread ??= {})[key] = (sum.thread[key] ?? 0) + value
+    ran.set(stage, sum)
   }
-  return [...ran].map(([stage, ms]) => ({ stage, ms: Math.round(ms) })).sort((a, b) => b.ms - a.ms)
+  return [...ran].map(([stage, { ms, thread }]) => ({ stage, ms: Math.round(ms), ...(thread ? { thread } : {}) })).sort((a, b) => b.ms - a.ms)
 }
 
 export function inflightCount() {
@@ -326,7 +344,9 @@ export function inflightCount() {
 
 // The main thread's own counters (Linux procfs; null elsewhere): CPU time, major page faults, bytes read from
 // disk. Across a stall they tell its kind: CPU close to the stall is JS or GC; a stall with little CPU and with
-// faults or disk reads is a synchronous read waiting on the disk.
+// faults or disk reads is a synchronous read waiting on the disk. Which kind of read: `fileKb` is what read calls
+// returned (a file, from cache or disk; across a whole stall also request bodies and replies), so much `readKb` with little `fileKb` came in through page faults; `swapKb`
+// (of the whole process) going down with them means memory brought back from swap (BUB-653).
 const THREAD_DIR = `/proc/self/task/${process.pid}`
 // utime/stime count clock ticks: USER_HZ is 100 on Linux (getconf CLK_TCK).
 const CLOCK_TICK_MS = 10
@@ -336,9 +356,14 @@ function mainThreadCounters() {
   try {
     const stat = readFileSync(`${THREAD_DIR}/stat`, 'utf8')
     const fields = stat.slice(stat.lastIndexOf(') ') + 2).split(' ')
-    counters = { cpuMs: (Number(fields[11]) + Number(fields[12])) * CLOCK_TICK_MS, majorFaults: Number(fields[9]), readBytes: null }
+    counters = { cpuMs: (Number(fields[11]) + Number(fields[12])) * CLOCK_TICK_MS, majorFaults: Number(fields[9]), readBytes: null, fileBytes: null, swapKb: null }
   } catch { return null }
-  try { counters.readBytes = Number(/^read_bytes: (\d+)$/m.exec(readFileSync(`${THREAD_DIR}/io`, 'utf8'))?.[1] ?? NaN) } catch {}
+  try {
+    const io = readFileSync(`${THREAD_DIR}/io`, 'utf8')
+    counters.readBytes = Number(/^read_bytes: (\d+)$/m.exec(io)?.[1] ?? NaN)
+    counters.fileBytes = Number(/^rchar: (\d+)$/m.exec(io)?.[1] ?? NaN)
+  } catch {}
+  try { counters.swapKb = Number(/^VmSwap:\s+(\d+) kB$/m.exec(readFileSync('/proc/self/status', 'utf8'))?.[1] ?? NaN) } catch {}
   return counters
 }
 // Bytes the main thread has read from disk so far (null off Linux): the question-group list
@@ -351,6 +376,8 @@ function threadDelta(before, after) {
   if (!before || !after) return null
   const delta = { cpuMs: after.cpuMs - before.cpuMs, majorFaults: after.majorFaults - before.majorFaults }
   if (Number.isFinite(before.readBytes) && Number.isFinite(after.readBytes)) delta.readKb = Math.round((after.readBytes - before.readBytes) / 1024)
+  if (Number.isFinite(before.fileBytes) && Number.isFinite(after.fileBytes)) delta.fileKb = Math.round((after.fileBytes - before.fileBytes) / 1024)
+  if (Number.isFinite(before.swapKb) && Number.isFinite(after.swapKb)) delta.swapKb = after.swapKb - before.swapKb
   return delta
 }
 const GC_KINDS = { 1: 'minor', 2: 'major', 4: 'incremental', 8: 'weakcb' }

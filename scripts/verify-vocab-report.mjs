@@ -8,7 +8,7 @@
 // - 换对照来源、换释义时动到归类、比例和标色；
 // - 判定数据和现算结果不一致（带 --judgments 时逐词对，原料只在项目文件夹里，CI 不跑这一段）。
 import assert from 'node:assert/strict'
-import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
@@ -26,7 +26,7 @@ import { withPublicationReader } from '../server/paper-canonical/visibility.mjs'
 import { splitSentences } from '../shared/paper-selection/segmentation.mjs'
 import { VOCAB_REFERENCE_FILE, measuredReport, placeInRange, selectReference, vocabReference } from '../server/paper-dictionary/vocabReference.mjs'
 import { PENDING_LIMIT, VOCAB_CLASSES, VOCAB_REPORT_DATA_DIR, classifyPassage, createVocabReports, glossItems, passageTextSha, percentages, readJuniorGlosses,
-  onSyllabus, readVocabReportTables, reportFamilyOf, sentenceSha, vocabLexicon, vocabReportTables, withSenseGlosses } from '../server/paper-dictionary/vocabReport.mjs'
+  onSyllabus, preloadVocabTables, readVocabReportTables, reportFamilyOf, sentenceSha, sharedVocabTables, vocabLexicon, vocabReportTables, withSenseGlosses } from '../server/paper-dictionary/vocabReport.mjs'
 
 const rootDir = path.resolve(import.meta.dirname, '..')
 // 词形表里查不到、但当基础词没错的：according（课标收 according to）、physical（physics 同族，课标收 physical education）、headline（head + line）、Oscar（专名）。
@@ -467,6 +467,30 @@ try {
   }
   index.close()
   console.log('ok 接口：401、404、版本、软发布、算的时候撤下')
+
+  // ---- 4b. 主线程共用的判断表：预读好之后，点词和本卷词汇拿同一份，不再同步读文件（BUB-653） ----
+  {
+    const root = path.join(directory, 'tables-root')
+    cpSync(path.join(rootDir, VOCAB_REPORT_DATA_DIR), path.join(root, VOCAB_REPORT_DATA_DIR), { recursive: true })
+    let built = 0
+    const build = work => { built += 1; work() }
+    await preloadVocabTables(root, { build })
+    rmSync(root, { recursive: true, force: true })
+    const shared = sharedVocabTables(root)
+    assert.equal(shared.version, tables.version, '预读的和直接读的一样')
+    assert.equal(sharedVocabTables(`${root}/.`), shared, '同一个仓库根只有一份')
+    await preloadVocabTables(root, { build })
+    assert.equal(built, 1, '已经有了不再重建')
+    const missing = path.join(directory, 'no-tables')
+    await preloadVocabTables(missing)
+    assert.throws(() => sharedVocabTables(missing), '没有表：预读不报，用到时照旧报')
+    // 点词那边只能走这一份：谁再自己读一遍，主线程又会多一次同步读。
+    for (const name of ['runtime.mjs', 'paperVocabulary.mjs']) {
+      const source = readFileSync(path.join(rootDir, 'server/paper-dictionary', name), 'utf8')
+      assert.ok(source.includes('sharedVocabTables(') && !source.includes('readVocabReportTables'), name)
+    }
+    console.log('ok 判断表：启动后预读，主线程共用一份')
+  }
 
   // ---- 5. 和离线判定逐词对（原料含考题正文，不在仓库里） ----
   if (values.judgments) {
