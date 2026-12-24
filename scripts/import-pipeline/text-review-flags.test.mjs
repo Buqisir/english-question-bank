@@ -8,6 +8,8 @@ import { fileURLToPath } from 'node:url'
 import { findSourceFlagTargets } from './text-review-parts.mjs'
 import { applySpellingReview, isSourceMarkCorrection, isStrayBracketRemoval, listeningEditTurns, listeningEditWords, prepareSpellingReview, SPELLING_REVIEW_POLICY, TEXT_REVIEW_POLICY_V2, TEXT_REVIEW_POLICY, TEXT_REVIEW_POLICY_V4, TEXT_REVIEW_POLICY_V5, verifyListeningEditOccurrences, verifyListeningInsertionOccurrences } from '../../server/paper-import/spellingReview.mjs'
 import { mapSourceEmphasisEdits } from '../../server/paper-canonical/sourceEmphasis.mjs'
+import { printedOfficialEssays, reviewedEssays } from '../../server/paper-import/sourceReferences.mjs'
+import { reviewedTextEdits } from './lib-text-repair.mjs'
 import { listeningSourceTurns } from './lib-listening-segment-rule.mjs'
 
 const at = (text, flag) => findSourceFlagTargets([{ before: text }], flag).flatMap(hit => hit.at)
@@ -797,7 +799,7 @@ test('a transcript printed with turn lines but no labels may gain labels on exac
   assert.throws(() => apply('M: Are you coming?\nW: No, I was busy. Sorry.'), /only speaker labels/)
 })
 
-test('owner_edit fixes a wrongly printed stretch only with the approval, never blanks, answers or half a word (BUB-612)', () => {
+test('owner_edit fixes a wrongly printed stretch only with the approval, never blanks, answer keys or half a word (BUB-612)', () => {
   const text = 'In the 21th century, __41__ the rapid growth AI. Perez said, 21.'
   const bytes = Buffer.from(JSON.stringify({ groups: [{ blocks: [{ text }] }], answers: [{ questionId: 'q1', value: 'growth AI' }] }))
   const apply = (change = {}, at = 0, schemaVersion = TEXT_REVIEW_POLICY_V5) => {
@@ -824,4 +826,24 @@ test('owner_edit fixes a wrongly printed stretch only with the approval, never b
   }
   assert.equal(listen('Hi to you', 'Hi, all'), 'M: Hello there.\nW: Hi, all.')
   assert.throws(() => listen('M: Hello', 'W: Hello'), /owner_edit/)
+  // A printed model essay that misquotes its own chart (BUB-655).
+  const essay = Buffer.from(JSON.stringify({ groups: [{ writingTask: { officialModelAnswer: 'They take up 60% and\n45% respectively.' } }] }))
+  const write = change => {
+    const report = { ...prepareSpellingReview(essay, TEXT_REVIEW_POLICY_V5), reviewedBy: 'import_agent', reviewedAt: '2026-12-24T00:00:00Z' }
+    const correction = { before: '45%', after: '55%', category: 'owner_edit', certainty: 'unambiguous', reason: '题图是 55%', ownerRef: 'cmsg_x', ...change }
+    Object.assign(report.targets[0], { decision: 'correct', corrections: [{ start: report.targets[0].before.indexOf(correction.before), ...correction }] })
+    return applySpellingReview(essay, Buffer.from(JSON.stringify(report))).groups[0].writingTask.officialModelAnswer
+  }
+  assert.equal(write(), 'They take up 60% and\n55% respectively.')
+  for (const change of [{ ownerRef: '' }, { before: '5%', after: '6%' }, { category: 'spelling' }]) assert.throws(() => write(change), /Spelling review/, JSON.stringify(change))
+  // The answer PDF and the lecture print the corrected paragraph.
+  const printed = { sourceReferences: { groups: [{ groupId: 'g', essays: { entries: [{ paragraphs: [{ paragraphId: 'p', text: 'They take up 60% and 45% respectively.' }] }] } }] },
+    materialization: { groups: [{ groupId: 'g', ...JSON.parse(essay).groups[0] }] },
+    spellingReview: { targets: [{ jsonPointer: '/groups/0/writingTask/officialModelAnswer', corrections: [{ start: 21, before: '45%', after: '55%' }] }] } }
+  assert.deepEqual(printedOfficialEssays({ ...printed, reviewed: reviewedEssays(printed) }), { g: 'They take up 60% and 55% respectively.' })
+  const plan = detail => reviewedTextEdits(prepareSpellingReview(essay, TEXT_REVIEW_POLICY_V5), { detail: { jsonPointer: '/groups/0/writingTask/officialModelAnswer',
+    context: '45% respectively', edits: [{ before: '45%', after: '55%' }], reason: '题图是 55%', ...detail } })
+  assert.deepEqual(plan({ ownerRef: 'cmsg_x' }).edits.map(({ category, ownerRef }) => [category, ownerRef]), [['owner_edit', 'cmsg_x']])
+  assert.match(plan({}).reason, /Owner 批准/)
+  assert.ok(plan({ ownerRef: 'cmsg_x', jsonPointer: undefined }).reason)
 })

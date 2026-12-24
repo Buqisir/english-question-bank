@@ -229,7 +229,8 @@ export function spellingEdit(review, finding) {
 // neither a mark nor one word goes in as `owner_edit` (BUB-612). The same approval opens listening text.
 // detail.jsonPointer pins the source run when the snippet repeats (a name in a heading, the text and an option).
 // Listening text and model essays are closed by default. A hyphen or dash edit (BUB-597) may enter there
-// when jsonPointer names the exact run; a model essay is an answer, so it also needs detail.ownerRef.
+// when jsonPointer names the exact run; a model essay is an answer, so any edit there needs detail.ownerRef,
+// which also opens its wording (BUB-655: 范文写 45%，题图是 55%).
 // Any wording change in a transcript goes through repair-listening-transcript.mjs with ASR evidence.
 export const REVIEWED_EDIT_RULE = 'X1.reviewed-text-edit'
 
@@ -281,10 +282,11 @@ export function reviewedTextEdits(review, finding) {
     if (offset < 0 || typeof after !== 'string') return { reason: `改动「${before}」不在原文片段里` }
     const category = isSourceMarkCorrection(before, after) || isStrayBracketRemoval(target, { start: at + offset, before, after }) ? 'source_mark'
       // Past a slip of two letters it is another word (原卷 overweight → outweigh): only the Owner allows that.
-      : isSpellingTokenCorrection(before, after) && before.toLowerCase() !== after.toLowerCase()
+      // A changed word in a model essay always seals its approval.
+      : !/ModelAnswer/u.test(target.jsonPointer) && isSpellingTokenCorrection(before, after) && before.toLowerCase() !== after.toLowerCase()
         && (approved || editDistance(before.toLowerCase(), after.toLowerCase()) <= 2) ? 'spelling'
         : approved && isOwnerEdit(before, after) ? 'owner_edit' : null
-    if (markOnly(target.jsonPointer) && !(approved && /^\/listening\//u.test(target.jsonPointer)) && !hyphenOnly(before, after)) return { reason: '听力和范文只接受改连字符、破折号和旁边的空格' }
+    if (markOnly(target.jsonPointer) && !approved && !hyphenOnly(before, after)) return { reason: '听力只接受改连字符、破折号和旁边的空格' }
     if (!category) return { reason: `「${before}」→「${after}」既不是只改标点空格，也不是一个词的拼写，交人工` }
     planned.push({ ruleId: REVIEWED_EDIT_RULE, start: at + offset, before, after, category, certainty: 'unambiguous',
       // The approval travels with the correction, so the sealed review shows who allowed it.
