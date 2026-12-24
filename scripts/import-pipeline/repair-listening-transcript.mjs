@@ -16,6 +16,7 @@ import { SOURCE_REFERENCES_FILE } from '../../server/paper-import/sourceReferenc
 import { SPELLING_REVIEW_FILE, verifyListeningEditOccurrences } from '../../server/paper-import/spellingReview.mjs'
 import { importCanonicalCandidate } from '../../shared/paper-canonical/compiler.mjs'
 import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
+import { listeningWordsUnderSpeakers } from './lib-listening-words-under-speakers.mjs'
 import { alignReviewedListeningSentences } from './listening-sentence-align.mjs'
 import { openMessage, refreshRecordingCheck } from './listening-recording-check.mjs'
 import { LISTENING_RECORDING_CHECK_FILE } from '../../server/paper-import/listeningRecordingCheckFile.mjs'
@@ -152,7 +153,7 @@ async function prepare({ paper, revision, edits, analysis, 'analysis-dir': analy
   }
   const baseReview = before.reviewedListening.review
   verifyListeningEditOccurrences(Buffer.from(JSON.stringify({ listeningEdits: newEdits })), baseReview, () => baseReview)
-  spelling.listeningEdits = [...(spelling.listeningEdits ?? []), ...newEdits]
+  spelling.listeningEdits = listeningWordsUnderSpeakers(spelling.listeningEdits ?? [], newEdits)
   writeJson(spellingPath, spelling)
   const loaded = loadNck1ReviewSource(bundle)
   deepStrictEqual(transcriptText(loaded.materialization), transcriptText(before.materialization))

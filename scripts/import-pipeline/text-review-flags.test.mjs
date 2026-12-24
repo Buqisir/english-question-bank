@@ -799,6 +799,24 @@ test('a transcript printed with turn lines but no labels may gain labels on exac
   assert.throws(() => apply('M: Are you coming?\nW: No, I was busy. Sorry.'), /only speaker labels/)
 })
 
+test('a speaker label printed inside a line can be given its own line, and nothing else changes (BUB-682)', () => {
+  const source = 'W: Would you like to see them?\nW: Yes, sure. M: Here I am. And here.'
+  const bytes = Buffer.from(JSON.stringify({ listening: { state: 'captured',
+    transcript: [{ segmentId: 'listening-text-1', questionNumbers: [1], text: source }] } }))
+  const report = { ...prepareSpellingReview(bytes), reviewedBy: 'import_agent', reviewedAt: '2026-12-10T00:00:00Z' }
+  report.targets.forEach(target => { target.decision = 'unchanged' })
+  const audio = { sha256: `sha256:${'a'.repeat(64)}`, durationSeconds: 60 }
+  const speaker = { segmentId: 'listening-text-1', audioSha256: audio.sha256, occurrence: { startSeconds: 10, endSeconds: 30 },
+    startSeconds: 10, endSeconds: 30, scope: 'speaker', start: 0, before: source,
+    evidence: { path: 'listening-review-evidence/reviewed.json', sha256: `sha256:${'b'.repeat(64)}` }, reason: '标签挤在行中间。' }
+  const apply = after => applySpellingReview(bytes, Buffer.from(JSON.stringify({ ...report, listeningEdits: [{ ...speaker, after }] })), audio)
+    .listening.transcript[0].text
+  const fixed = 'W: Would you like to see them?\nW: Yes, sure.\nM: Here I am. And here.'
+  assert.equal(apply(fixed), fixed)
+  assert.throws(() => apply(fixed.replace('M: ', '')), /only speaker labels|supported labels/)
+  assert.throws(() => apply(fixed.replace('here.', 'there.')), /only speaker labels/)
+})
+
 test('owner_edit fixes a wrongly printed stretch only with the approval, never blanks, answer keys or half a word (BUB-612)', () => {
   const text = 'In the 21th century, __41__ the rapid growth AI. Perez said, 21.'
   const bytes = Buffer.from(JSON.stringify({ groups: [{ blocks: [{ text }] }], answers: [{ questionId: 'q1', value: 'growth AI' }] }))

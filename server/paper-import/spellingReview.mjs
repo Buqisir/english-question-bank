@@ -243,7 +243,8 @@ export function verifyListeningInsertionOccurrences(reportBytes, readReview) {
 }
 
 // whisper-turbo: faster-whisper large-v3-turbo, the second local engine since 2026-12-07.
-const listeningEditEngines = new Set(['apple', 'parakeet-v2', 'whisper-turbo', 'gpt-transcribe'])
+// whisper-large-v3: heard again only where the first two spell a sound differently (BUB-682).
+const listeningEditEngines = new Set(['apple', 'parakeet-v2', 'whisper-turbo', 'whisper-large-v3', 'gpt-transcribe'])
 export const listeningEditSpeakerLabels = /^[ \t]*([A-Z]\d?|[MW]\/[MW]|Speaker \d+|Man|Woman)[ \t]*[:：][ \t]*/gimu
 // Keep this subset in sync with the labels recognized by listeningSourceTurns.
 const speakerEditLabel = /(^|\n)(M|W|Speaker \d+):[ \t]?(?=\S)/gu
@@ -252,6 +253,9 @@ const speakerEditSpeech = text => text.replace(speakerEditLabel, (_, boundary) =
 // its line breaks reads as the space a labelled break leaves. A new unlabelled break stays refused.
 const unlabelledBreaksKept = (before, after) => ![...`\n${before}`.matchAll(speakerEditLabel)].length
   && speakerEditSpeech(before.replace(/\n/gu, ' ')) === speakerEditSpeech(after)
+// A label printed in the middle of a line (「W: Yes, sure. M: Here I am」) may be given the line it lacks.
+const inlineLabelsBroken = (before, after) => speakerEditSpeech(before) !== speakerEditSpeech(after)
+  && speakerEditSpeech(before.replace(/(?<=[.!?…]["'’”)]?)[ \t]+(?=(?:M|W|Speaker \d+):[ \t]?\S)/gu, '\n')) === speakerEditSpeech(after)
 const speakerEditTurnsText = text => text.replace(speakerEditLabel, '$1$2: ')
 const hasUnsupportedSpeakerLabels = text => [...text.matchAll(listeningEditSpeakerLabels)]
   .some(([label]) => !/^(?:M|W|Speaker \d+): $/u.test(label))
@@ -522,7 +526,8 @@ function applyListeningEdits(materialization, edits, audio, original, spelling, 
     }
     if (after.matchAll(speakerEditLabel).next().value?.index !== 0
       || beforeTurns === after
-      || speakerEditSpeech(before) !== speakerEditSpeech(after) && !unlabelledBreaksKept(before, after)) {
+      || speakerEditSpeech(before) !== speakerEditSpeech(after) && !unlabelledBreaksKept(before, after)
+        && !inlineLabelsBroken(before, after)) {
       fail('listening speaker edit must change only speaker labels and their line breaks')
     }
     segment.text = after
