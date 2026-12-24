@@ -37,7 +37,7 @@ import type {
   PaperTextRange,
 } from '../../../../shared/papersurface/types'
 import type { PaperAssetV1 } from '../../domain/paperAsset.ts'
-import { FACET_FRAMEWORKS } from './grammarFillFacetRegistry.ts'
+import { FACET_FRAMEWORKS, grammarFacetLabelZh } from './grammarFillFacetRegistry.ts'
 import {
   buildGrammarFillPaperView,
   type GrammarFillPaperViewModel,
@@ -461,7 +461,7 @@ function buildAnalysisViews(
       blankType: blankAnalysis.blankType,
       hint: blankAnalysis.hint,
       facetKey: blankAnalysis.facetKey,
-      labelZh: facetEntry.labelZh,
+      labelZh: grammarFacetLabelZh(blankAnalysis.facetKey, blankAnalysis.answer),
       route: blankAnalysis.similarityProfile?.route ?? null,
       answer: blankAnalysis.answer,
       role: blankAnalysis.role ?? null,

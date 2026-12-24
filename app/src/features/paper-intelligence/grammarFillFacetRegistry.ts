@@ -29,3 +29,9 @@ export const FACET_FRAMEWORKS: Record<string, { labelZh: string }> = {
   'grammar-fill.no-hint.conjunction.adverbial-clause': { labelZh: '状语从句' },
   'grammar-fill.no-hint.conjunction.cleft': { labelZh: '强调句连接标记' },
 }
+
+/** 分类表里没有「无提示词的副词」，ago 归在介词这一支；显示时要写副词（和 companion-analysis/grammarTopic.mjs 一致）。 */
+export function grammarFacetLabelZh(facetKey: string, answer?: string | null): string {
+  if (facetKey === 'grammar-fill.no-hint.preposition' && /^ago$/iu.test(String(answer ?? '').trim())) return '副词'
+  return FACET_FRAMEWORKS[facetKey]?.labelZh ?? ''
+}

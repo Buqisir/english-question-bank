@@ -98,6 +98,7 @@ export function grammarTopic(blank, lead = '') {
   if (facet === 'no-hint.article') {
     return join('冠词', [/^the$/iu.test(String(blank.answer || '').trim()) ? '定冠词' : '不定冠词'])
   }
-  if (facet === 'no-hint.preposition') return '介词'
+  // 分类表里没有「无提示词的副词」，ago 只能归在介词这一支；它是副词，不能印成介词。
+  if (facet === 'no-hint.preposition') return /^ago$/iu.test(String(blank.answer || '').trim()) ? '副词' : '介词'
   return CONNECTIVE[facet] || ''
 }
