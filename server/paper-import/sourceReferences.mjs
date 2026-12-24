@@ -143,7 +143,8 @@ export function reviewedEssays({ sourceReferences, materialization, spellingRevi
   const reviewed = {}
   const unplaced = []
   const compact = text => {
-    const offsets = [...text.matchAll(/\S/gu)].map(match => match.index)
+    // No u flag: offsets count UTF-16 units, as indexOf and the corrections do.
+    const offsets = [...text.matchAll(/\S/g)].map(match => match.index)
     return { text: text.replace(/\s/gu, ''), offsets }
   }
   for (const group of sourceReferences?.groups ?? []) {
