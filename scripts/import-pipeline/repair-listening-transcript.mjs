@@ -31,19 +31,22 @@ const transcriptText = ({ listening, ...source }) => ({
 const boundSidecars = ['paragraph-summaries-v1.json', 'public-search-metadata-v1.json',
   'agent-ocr-correction-report-v2.json', 'pagination-plan.json', SOURCE_REFERENCES_FILE]
 
-function refreshAnalysis(bundle, materialization, aligned, changedSegments, speakerSegments, replacement) {
+/** Returns the sentences that had to give up their translation, so the caller can say which ones need a new one. */
+export function refreshAnalysis(bundle, materialization, aligned, changedSegments, speakerSegments, replacement) {
   const file = path.join(bundle, LISTENING_STAGED_ANALYSIS_FILE_NAME)
-  if (!existsSync(file)) return
+  if (!existsSync(file)) return []
   const analysis = readJson(file)
   const authored = replacement ? readJson(replacement) : analysis
   const translatedSpeakerSegments = new Set()
+  const translatedSegments = new Set()
   for (const { segmentId, text } of materialization.listening.transcript) {
     const material = analysis.materials[segmentId]
     if (!changedSegments.has(segmentId) || !material) continue
     const next = structuredClone(authored.materials?.[segmentId])
     if (!next) throw new Error(`${segmentId} 缺少修订后的听力讲评`)
-    if (speakerSegments.has(segmentId) && material.sentences?.some(sentence => sentence.zh?.trim())) {
-      translatedSpeakerSegments.add(segmentId)
+    if (material.sentences?.some(sentence => sentence.zh?.trim())) {
+      translatedSegments.add(segmentId)
+      if (speakerSegments.has(segmentId)) translatedSpeakerSegments.add(segmentId)
     }
     // A sentence ID and span are meaningful only within their exact transcript.
     const sentences = aligned.find(segment => segment.segment === segmentId)?.sentences ?? []
@@ -86,6 +89,10 @@ function refreshAnalysis(bundle, materialization, aligned, changedSegments, spea
     if (!changedSegments.has(id) && !material.sentences) delete merged.materials[id].sentences
   }
   writeJson(file, merged)
+  // A segment whose sentences could not be aligned loses them all.
+  return [...translatedSegments].flatMap(segmentId => (merged.materials[segmentId].sentences
+    ?? [{ id: '整段', en: merged.materials[segmentId].transcript }])
+    .filter(sentence => !sentence.zh).map(({ id, en }) => ({ segmentId, id, en })))
 }
 
 async function prepare({ paper, revision, edits, analysis, 'analysis-dir': analysisDir, 'work-dir': workDir, 'sealed-dir': sealedDir, 'recording-check': recordingCheck }) {
@@ -182,7 +189,7 @@ async function prepare({ paper, revision, edits, analysis, 'analysis-dir': analy
   }
   writeJson(path.join(work, 'alignment.json'), aligned)
   const changedSegments = new Set(newEdits.map(({ segmentId }) => segmentId))
-  refreshAnalysis(bundle, loaded.materialization, aligned, changedSegments, speakerSegments, analysis)
+  const untranslated = refreshAnalysis(bundle, loaded.materialization, aligned, changedSegments, speakerSegments, analysis)
   // Beside the work folder, which each run starts empty: reasons and what the engines heard are kept.
   const checkDir = `${work}.recording-check`
   const compared = await refreshRecordingCheck({ paperDir: bundle, work: checkDir, base: evidenceBase, log: line => console.error(line) })
@@ -207,9 +214,13 @@ async function prepare({ paper, revision, edits, analysis, 'analysis-dir': analy
   const subject = finalizeContentSubject(bundle, local, finalized)
   if (!subject.ok) throw new Error(`本地 finalize 无法封存：${subject.reasonCode}`)
   writeJson(path.join(work, 'manifest.json'), manifest)
+  if (untranslated.length) {
+    console.error(`这 ${untranslated.length} 句的旧译文对不上新原文，已清空，请通过 --analysis 补上：\n${
+      untranslated.map(({ segmentId, id, en }) => `${segmentId} ${id} ${en}`).join('\n')}`)
+  }
   console.log(JSON.stringify({ paperId: paper, expectedBaseRevisionId: base.id, ...binding,
     alignment: aligned.map(({ segment, degraded, reasons, sentences }) => ({ segment, degraded, reasons, sentences: sentences.length })),
-    status: 'local_finalized' }, null, 2))
+    untranslated, status: 'local_finalized' }, null, 2))
 }
 
 async function main() {
@@ -236,7 +247,7 @@ async function main() {
   }
 }
 
-main().catch(error => {
+if (import.meta.main) main().catch(error => {
   console.error(error.message)
   process.exitCode = 1
 })
