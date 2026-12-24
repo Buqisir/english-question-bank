@@ -117,6 +117,7 @@ export class SentencePlayback {
   /** 从某句句首（seconds）开始播：WebKit 上提前一点，提前的这截仍算那一句。听原句等外部跳转也走这里。 */
   seekWithLead(seconds: number, index = this.indexAt(seconds)) {
     this.rest = null
+    this.stoppedAt = -1
     this.lead = this.leadSeconds > 0 ? { index, until: seconds } : null
     // 当前句马上换成要去的那句，免得下一帧以为是上一句刚念完。
     if (!this.state.loop && index !== this.state.current) this.set({ current: index })

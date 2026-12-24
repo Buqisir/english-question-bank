@@ -5054,13 +5054,13 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     },
   })
   // BUB-577: the papers readers open most lately are validated ahead of them, one low-priority child process at a time.
-  const backgroundBusy = () => (draining && 'stopping') || backgroundTurns.active()
+  const backgroundBusy = (self = null) => (draining && 'stopping') || (backgroundTurns.active() !== self && backgroundTurns.active())
     || (singlePaperPromotionService.busy() && 'publication') || heavyWorkHolder() || (heavyWorkWaiting() && 'heavy-waiting')
     || (deployYield.current() && 'deploying')
     || (serverContext.otterIndex?.writerState?.()?.reconciling && 'dictionary') || null
   const validatedCacheWarm = startValidatedCacheWarm({ rootDir, log: logEvent, busy: backgroundBusy })
   // 测试设 off：机器再忙也马上算。
-  listeningEdgesBlockedBy = process.env.QUESTION_BANK_LISTENING_EDGES_WAIT === 'off' ? () => null : () => warmBlockedBy({ busy: backgroundBusy, limits: LISTENING_EDGES_LIMITS })
+  listeningEdgesBlockedBy = process.env.QUESTION_BANK_LISTENING_EDGES_WAIT === 'off' ? () => null : () => warmBlockedBy({ busy: () => backgroundBusy('listening-edges'), limits: LISTENING_EDGES_LIMITS })
   server.once('close', () => { validatedCacheWarm.stop(); singlePaperPromotionService.stop(); void compatibilityWorker.stop(); importOpsPrune.stop(); validatedCachePass.stop() })
   // BUB-323 B4: on SIGTERM (every deploy's `systemctl restart`), stop
   // accepting, let in-flight requests (renders included) finish within

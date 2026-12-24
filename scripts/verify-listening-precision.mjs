@@ -246,6 +246,11 @@ try {
   await page.locator('body').click({ position: { x: 5, y: 5 } })
   await page.keyboard.press(' ')
   await stopsNear(5.9, 'play after a clip')
+  // 「听原句」停住后再点一次，还是停在这一句末。
+  for (const what of ['the evidence sentence', 'the evidence sentence again']) {
+    await page.getByRole('button', { name: '听原句' }).click()
+    await stopsNear(5.9, what)
+  }
   await page.getByRole('button', { name: '句末停' }).click()
 
   // 5. 语速、连读层开关记在本机。
