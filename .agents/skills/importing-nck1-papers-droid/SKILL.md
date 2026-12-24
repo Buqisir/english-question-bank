@@ -84,7 +84,8 @@ there only for papers inside a current Owner batch authorization.
    `fast-import.mjs done-check <id>` (`--no-fix` only reads). It judges what is online now. A
    paper with any 缺 or 过期 item is not imported: fix the item, or write the conclusion to
    `fast/done-decisions.json` (format in `.agents/skills/importing-papers-cloud/SKILL.md` §5),
-   and check again. batch-run lists unfinished sheets from the stored copies; it asks
+   and check again. 等批量补 (sense judging, blank checks, new PDFs never made) does not hold the paper
+   back, but the first and the last must be there before it goes public. batch-run lists unfinished sheets from the stored copies; it asks
    production again only for papers named in `run --submit --recheck-done <paperId,…>` (BUB-626 review,
    2026-12-23: a plain rerun used to query and backfill every unfinished paper of the batch).
 
