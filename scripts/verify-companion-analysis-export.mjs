@@ -639,7 +639,10 @@ for (const file of readdirSync(new URL('../server/exports/companion-analysis/', 
   for (const title of ['My Ideal AI Learning Partner', 'Which Quality Matters Most?', 'A “Small But Beautiful” Study Tour']) {
     assert.match(essayOf(title), new RegExp(`<p class="model-paragraph model-title">${title.replace('?', '\\?')}</p>`, 'u'), title)
   }
-  for (const line of ['Dear Peter,', 'Dear Sir or Madam', 'Hello, everyone!', 'I love “my school.”']) assert.doesNotMatch(essayOf(line), /model-title/u, line)
+  const versioned = essayOf('Version 1\nGrowth')
+  assert.match(versioned, /<p class="model-paragraph">Version 1<\/p>/u)
+  assert.match(versioned, /<p class="model-paragraph model-title">Growth<\/p>/u)
+  for (const line of ['Good morning, everyone', 'Version 1\nDear Peter,', 'Dear Peter,', 'Dear Sir or Madam', 'Hello, everyone!', 'I love “my school.”']) assert.doesNotMatch(essayOf(line), /model-title/u, line)
   assert.doesNotMatch(essayOf('My Ideal Partner', true), /model-title/u)
   const unaligned = render('I grew up in a city. Yet now I live in the countryside, where tea grows, and central heating often fails. It is cold.')
   assert.doesNotMatch(unaligned, /question-stem--en/u, 'texts that do not line up print no sentence')

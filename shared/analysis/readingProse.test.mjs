@@ -54,6 +54,7 @@ test('a month abbreviation before a number goes on; a full stop without its spac
   assert.equal(sentences('She left in Jan. The house stayed empty.').length, 2)
   assert.deepEqual(sentences('I danced in the powwows.It was an opportunity. I loved it.'),
     ['I danced in the powwows.', 'It was an opportunity.', 'I loved it.'])
+  assert.equal(sentences('I danced in the powwows.It\u00a0was an opportunity.').length, 2)
   assert.equal(sentences('We met on March 26.Since then we talk.').length, 2)
   for (const one of ['“I hated it,” said Ms.Cho, an informant.', 'It was J.K.Rowling, the writer.', 'They use Booking.Com for hotels.',
     'It starts on Oct.4, up from last year.']) assert.equal(sentences(one).length, 1, one)

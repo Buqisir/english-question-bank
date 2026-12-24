@@ -31,7 +31,7 @@ const MONTH_ABBREVIATION = /\b(?:Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)\
 
 // A full stop with the space after it missing in print: "the powwows.It was an opportunity".
 // Titles (Ms.Cho) are joined again below; a site name (Booking.Com) never splits.
-const MISSING_SPACE = /(?<=(?:\p{Ll}|\)|\d\d)[.?!][”"’]?)(?=(?!(?:Com|Net|Org)\b)\p{Lu}[\p{Ll}’']*[ ,])/gu
+const MISSING_SPACE = /(?<=(?:\p{Ll}|\)|\d\d)[.?!][”"’]?)(?=(?!(?:Com|Net|Org)\b)\p{Lu}[\p{Ll}’']*[\s,])/gu
 
 const INITIAL_END = /(?:^|[\s(])((?:\p{Lu}\.)+)\s*$/u
 const FIGURE_LABEL_END = /\bFigs?\.\s+[A-Z](?:[,\s]+(?:and\s+)?[A-Z])*\.\s*$/u

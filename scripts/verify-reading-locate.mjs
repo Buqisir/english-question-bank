@@ -270,6 +270,11 @@ ok('a complete sentence inside quoted speech is a 定位句 and keeps the quote�
   const other = resolveSentenceQuote(paragraph, 'We’re all for planting more trees.', 'planting', 'good things')
   assert.match(other.errors[0], /bridgeZh/u)
   // Outside quoted speech nothing changes: a clause before an inner full stop is not a 定位句.
+  // A lecture sealed before the split copied both sentences around a missing space as one (BUB-655).
+  const joined = 'I danced in the powwows.It was an opportunity. I loved it.'
+  for (const quote of ['I danced in the powwows.It was an opportunity.', 'It was an opportunity.']) {
+    assert.deepEqual(resolveSentenceQuote(joined, quote, 'opportunity', 'opportunity').errors, [], quote)
+  }
   assert.match(resolveSentenceQuote('He took vitamin C. Then he slept.', 'He took vitamin C.', 'vitamin', 'vitamin').errors[0], /完整的一句/u)
   // Abbreviations, initials and two sentences at once are still not one sentence (review of BUB-534).
   for (const [text, quote, cue] of [

@@ -65,12 +65,13 @@ const plainParagraph = (paragraphs, id) => {
 }
 const core = value => String(value ?? '').replace(EDGE, '')
 
-// Accept a complete copied quote across initial boundaries while preserving
+// Accept a complete copied quote across initial boundaries, or across a full stop with no space
+// after it (one sentence until BUB-655, and copied whole by lectures sealed before), while preserving
 // the sentence indices and the original span used to locate cues and answers.
 function joinedLocateSentence(paragraph, sentences, targetCore) {
   for (const [index, first] of sentences.entries()) {
     for (let last = index; last + 1 < sentences.length; last += 1) {
-      if (!/ \p{Lu}\.$/u.test(sentences[last].text.trimEnd())) break
+      if (!/ \p{Lu}\.$/u.test(sentences[last].text.trimEnd()) && !/[.?!][”"’]?$/u.test(sentences[last].text)) break
       const end = sentences[last + 1].end
       if (core(paragraph.slice(first.start, end)) === targetCore) return { index, start: first.start, end }
     }

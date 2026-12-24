@@ -151,21 +151,23 @@ function signoffIndex(text, isContinuation) {
     .findLastIndex(line => /^(?:Yours(?:[ ,]+(?:sincerely|faithfully|truly))?|Sincerely|Best (?:regards|wishes)|Kind regards|Regards)[,.]?$/iu.test(line))
 }
 
-// An application essay that opens with its title (My Ideal AI Learning Partner). A salutation or
-// an opening sentence keeps its place in the text.
-function opensWithTitle(text, isContinuation) {
-  const [first = '', ...rest] = isContinuation ? [] : paragraphLines(text)
-  return rest.length >= 2 && !/[.!,:;。！，：；]["”’]?$/u.test(first) && first.split(/\s+/u).length <= 12
-    && !/^(?:Dear|Hi|Hello|Hey|To)\b/iu.test(first)
+// Index of the title an application essay opens with (My Ideal AI Learning Partner), or -1. The
+// key's own label (Version 1) may stand before it; a salutation or an opening sentence is no title.
+function titleIndex(text, isContinuation) {
+  if (isContinuation) return -1
+  const lines = paragraphLines(text)
+  const at = /^(?:(?:One )?Possible )?Versions? ?(?:\d|[A-D]\b|One|Two|[:：]|$)/iu.test(lines[0] ?? '') ? 1 : 0
+  const line = lines[at] ?? ''
+  return lines.length - at >= 3 && !/[.!,:;。！，：；]["”’]?$/u.test(line) && line.split(/\s+/u).length <= 12
+    && !/^(?:Dear|Hi|Hello|Hey|To|Good (?:morning|afternoon|evening)|Ladies|Distinguished|Hono(?:u)?red)\b/iu.test(line) ? at : -1
 }
 
 // One essay: a run-in heading, then its paragraphs; a letter's sign-off lines
 // stay together with the paragraph before them.
 function renderModelEssay(text, label, isContinuation) {
   const paragraphs = paragraphBlocks(isContinuation ? continuationEssayDisplayText(text) : text, 'model-paragraph')
-  if (opensWithTitle(text, isContinuation)) {
-    paragraphs[0] = `<p class="model-paragraph model-title">${escapeHtml(paragraphLines(text)[0])}</p>`
-  }
+  const title = titleIndex(text, isContinuation)
+  if (title >= 0) paragraphs[title] = `<p class="model-paragraph model-title">${escapeHtml(paragraphLines(text)[title])}</p>`
   const signoff = signoffIndex(text, isContinuation)
   if (signoff > 0) {
     const tail = paragraphs.splice(signoff - 1)
