@@ -195,3 +195,22 @@ export function grammarRouteLabel(facetKey, route) {
 export function grammarRoutesOf(facetKey) {
   return Object.keys(ROUTES[facetKey] ?? {})
 }
+
+/**
+ * 分类表里没有「无提示词的副词」，ago 归在介词这一支；它是副词，和答案印在一起时不能叫介词。
+ * 只给作答后、印着答案的地方用：题目列表和分组标题照旧用 grammarFacetLabel，印「副词」等于漏答案。
+ */
+export function isAdverbAnswer(facetKey, answers) {
+  return facetKey === 'grammar-fill.no-hint.preposition'
+    && [answers].flat().some(answer => /^ago$/iu.test(String(answer ?? '').trim()))
+}
+
+/** 印在答案旁边的考点叫法。 */
+export function grammarAnswerFacetLabel(facetKey, answers) {
+  return isAdverbAnswer(facetKey, answers) ? '副词' : grammarFacetLabel(facetKey)
+}
+
+/** 印在答案旁边的路线叫法。 */
+export function grammarAnswerRouteLabel(facetKey, route, answers) {
+  return isAdverbAnswer(facetKey, answers) && route === 'contextual-relation' ? '看前后意思' : grammarRouteLabel(facetKey, route)
+}

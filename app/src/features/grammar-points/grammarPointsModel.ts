@@ -3,6 +3,8 @@
  */
 import {
   GRAMMAR_FACETS,
+  grammarAnswerFacetLabel,
+  grammarAnswerRouteLabel,
   grammarFacetLabel,
   grammarRouteLabel,
   grammarRoutesOf,
@@ -131,4 +133,4 @@ export function sheetOrder(items: GrammarBlankItem[]): GrammarBlankItem[] {
     || (primary(b)?.year ?? 0) - (primary(a)?.year ?? 0))
 }
 
-export { grammarFacetLabel, grammarRouteLabel }
+export { grammarAnswerFacetLabel, grammarAnswerRouteLabel, grammarFacetLabel }
