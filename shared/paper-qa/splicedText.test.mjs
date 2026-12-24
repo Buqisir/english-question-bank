@@ -50,3 +50,37 @@ test('English only: a passage sentence inside a transcript or a sample fails', (
   assert.deepEqual(rules({ listening: [listening(`${speech}\n${passage}`)], texts }), [['X3.repeats-other-part', 'fail']])
   assert.deepEqual(rules({ samples: [sample(passage)], texts }), [['X3.repeats-other-part', 'fail']])
 })
+
+test('every spliced run is its own finding, so a decision on a printed mark does not cover the rest', () => {
+  const before = checkSplicedText({ listening: [listening(`【音乐】\n${speech}`)] })
+  const after = checkSplicedText({ listening: [listening(`【音乐】\n${speech}\n文章大意：本文介绍了四家餐厅。`)] })
+  assert.equal(after.length, 2)
+  assert.equal(after[0].excerpt, before[0].excerpt)
+  // Text spliced in right after the mark changes the finding.
+  const longer = checkSplicedText({ listening: [listening(`【音乐】\n文章大意：本文介绍了四家餐厅，${'分别写了位置、菜品和价格。'.repeat(8)}\n${speech}`)] })
+  assert.notEqual(longer[0].excerpt, before[0].excerpt)
+  const one = 'The four restaurants below welcome guests from all over the world every single day.'
+  const two = 'Every visitor gets a small map and a free drink at the front door on arrival.'
+  assert.equal(rules({ listening: [listening(`${one}\n${speech}\n${two}`)], texts: [{ where: '第 21–23 题的短文', text: `${one} ${two}` }] })
+    .filter(([ruleId]) => ruleId.startsWith('X3')).length, 2)
+})
+
+test('comments on a sample, notes in brackets and answer lists fail; years, sizes and contractions pass', () => {
+  assert.deepEqual(rules({ samples: [sample('范文点评：语言流畅，结构清晰\nDear Tom, come.')] }), [['X1.foreign-text', 'fail']])
+  assert.deepEqual(rules({ listening: [listening(`${speech}（解析：由第二段可知）`)] }), [['X1.foreign-text', 'fail']])
+  assert.deepEqual(rules({ listening: [listening("W: It's 本题考查细节理解 that's all.")] }), [['X1.foreign-text', 'fail']])
+  assert.deepEqual(rules({ listening: [listening(`${speech}\n21. A 22. B 23. C`)] }), [['X1.foreign-text', 'fail']])
+  assert.deepEqual(rules({ texts: [{ where: '第 21 题的短文', text: 'It was built in 60-50 BCE.\nBring 10-12 BAGS.\nHe has 3. A dog.' }] }), [])
+})
+
+test('one sample inside the other fails', () => {
+  const text = 'I am writing to invite you to join our summer camp by the sea next month.'
+  assert.deepEqual(rules({ samples: [sample(text), { where: '续写范文', taskType: 'continuation', text: `She smiled.\n${text}` }] }).map(([ruleId]) => ruleId),
+    ['X3.repeats-other-part'])
+})
+
+test('a long run of open brackets stays fast', () => {
+  const started = performance.now()
+  checkSplicedText({ texts: [{ where: 'x', text: '['.repeat(100_000) }] })
+  assert.ok(performance.now() - started < 1000)
+})

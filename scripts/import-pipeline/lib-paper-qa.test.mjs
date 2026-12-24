@@ -206,3 +206,24 @@ test('X1–X3 on the effective materialization: spliced text blocks submit and a
   // The reviewed cut gives the length of the recording.
   assert.deepEqual(spliced('', [{ segmentId: 'listening-text-10', startSeconds: 10, endSeconds: 11 }]).map((issue) => issue.ruleId), ['X2.more-than-recorded'])
 })
+
+test('X1/X3 read tables, columns, the option bank and the listening questions (BUB-673)', async () => {
+  const { dataQaIssues } = await import('./lib-paper-qa.mjs')
+  const row = 'Green Garden serves fresh local food and stays open from noon until late at night'
+  const text = (value) => [{ kind: 'text', text: value }]
+  const materialization = {
+    groups: [
+      { family: 'reading', questions: [{ questionId: 'q21', canonicalNumber: 21, stem: 'Which?', options: [] }], blocks: [
+        { kind: 'table', blockId: 't', rows: [{ rowId: 'r', cells: [{ content: text(row) }] }] },
+        { kind: 'framed_columns', blockId: 'f', columns: [{ blocks: [{ kind: 'paragraph', blockId: 'p', content: text('【解析】文章大意') }] }, { blocks: [] }] }] },
+      { family: 'seven-choices', blocks: [], questions: [{ questionId: 'q36', canonicalNumber: 36 }], optionBank: [{ label: 'G', text: 'Try again. 本题考查上下文' }] },
+    ],
+    answers: [],
+    listening: { transcript: [{ segmentId: 'listening-text-10', text: `W: Good morning.\n${row}`, questionNumbers: [20] }],
+      questions: [{ canonicalNumber: 20, stem: 'What is it?', options: [{ label: 'C', text: 'A shop. 解析：由句意可知' }] }] },
+  }
+  const messages = dataQaIssues(materialization, { words: new Set() }).filter((issue) => issue.ruleId.startsWith('X')).map((issue) => `${issue.ruleId} ${issue.message}`)
+  assert.equal(messages.length, 4, messages.join("\n"))
+  assert.ok(messages.some((message) => /X3.*第 21–21 题的短文/u.test(message)))
+  for (const part of ['第 21–21 题的短文里', '第 36–36 题选项 G', '听力第 20 题选项 C']) assert.ok(messages.some((message) => message.startsWith('X1') && message.includes(part)), part)
+})
