@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import test, { after } from 'node:test'
 import { sha256 } from '../../shared/paper-canonical/stable.mjs'
-import { createDrawer, drawingFileName, drawingRequests, planFigureDrawings, readSvg, withoutDrawings } from './lib-figure-drawing.mjs'
+import { createDrawer, drawingFileName, drawingRequests, planFigureDrawings, readSvg, strayPlaces, withoutDrawings } from './lib-figure-drawing.mjs'
 import { planFigureRecut } from './lib-figure-recut.mjs'
 
 // A scan of 100 x 100 points at 344 ppi: a square on the left, a bar on the right, both in the frame.
@@ -72,6 +72,18 @@ test('a wrong number, a name at the wrong bar and a bar of the wrong height are 
   // A written reason answers exactly the place it copies.
   deepStrictEqual((await plan({ route: 'block', figureBlock: short, notes: [{ about: lower.open, reason: '原图这里是脏点' }] })).open, [])
   equal((await plan({ route: 'block', figureBlock: short, notes: [{ about: '线', reason: '都对' }] })).open.length, 1)
+})
+
+test('two colours that meet at the wrong place are named, though no line is missing', () => {
+  // An orange bar going on as a purple one: in grey the two are 80 apart, less than a line stands out.
+  const bar = end => {
+    const rgb = Buffer.alloc(100 * 100 * 3), gray = Buffer.alloc(100 * 100)
+    for (let at = 0; at < gray.length; at += 1) { const orange = at % 100 < end; rgb.set(orange ? [255, 107, 34] : [118, 27, 189], at * 3); gray[at] = orange ? 143 : 72 }
+    return { rgb, gray }
+  }
+  const places = (left, right) => strayPlaces({ base: bar(left).gray, drawn: bar(right).gray, tint: [bar(left).rgb, bar(right).rgb], width: 100, height: 100, words: [], ppi: 200 }).places
+  deepStrictEqual([places(60, 60), places(60, 61)], [[], []])
+  deepStrictEqual(places(60, 40), ['色 和原图不同：x 40–60，y 0–100'])
 })
 
 test('the cut itself cannot come back inside a drawing', async () => {

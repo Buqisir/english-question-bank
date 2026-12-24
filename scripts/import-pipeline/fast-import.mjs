@@ -1240,7 +1240,7 @@ async function drawFigures(ctx, args) {
     ctx.state.data.drawingsShown = digest
     save(ctx)
     const resume = afterProofreadCommand(ctx, args, '--drawings-checked')
-    throw new Stop(`${DRAWINGS_LOOK}（${plan.looks.length} 张，这一批 ${digest.slice(7, 15)}）：左边原页，中间新图，右边两张叠在一起（红是新图少了，蓝是多了）。换一个没画这张图的人看：`
+    throw new Stop(`${DRAWINGS_LOOK}（${plan.looks.length} 张，这一批 ${digest.slice(7, 15)}）：左边原页，中间新图，右边两张叠在一起（红是新图少了，蓝是多了，橙是颜色不同）。换一个没画这张图的人看：`
       + `字、数字、单位、形状和位置对不对，记下的理由站不站得住。都对就运行 ${resume}；不对就改 ${path.relative(root, directory)}/ 里的图再运行 ${again}。\n${
         plan.looks.map((look, index) => [`${at(look)}：${sheets[index]}`, ...look.notes.map(note => `  ${note.about}\n    理由：${note.reason}`)].join('\n')).join('\n')}`, { evidence: sheets, resume })
   }

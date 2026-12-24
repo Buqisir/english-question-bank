@@ -23,6 +23,8 @@ const SHAPE_SLACK = 0.02
 const REACH = 2
 // Of 256 greys. Lines, fills and their tone all count; paper texture does not.
 const TONE = 96
+// How far the colour of an area may be off, of 256 in any of red, green and blue.
+const TINT = 32
 // Places this many tiles apart read as one.
 const JOIN = 3
 const SVG_TAGS = new Set(['svg', 'g', 'path', 'line', 'polyline', 'polygon', 'rect', 'circle', 'ellipse', 'text', 'tspan', 'defs', 'pattern', 'clipPath', 'marker', 'title', 'desc', 'use'])
@@ -167,13 +169,17 @@ const pngSize = bytes => [Buffer.from(bytes).readUInt32BE(16), Buffer.from(bytes
 const greys = (bytes, width, height) => execFileSync('magick', ['png:-', '-background', 'white', '-alpha', 'remove', '-alpha', 'off', '-colorspace', 'gray', '-resize', `${width}x${height}!`,
   '-blur', '0x0.7', '-depth', '8', 'gray:-'], { input: bytes, maxBuffer: 400 * 1024 * 1024 })
 
-// The darkest dot within REACH of each dot.
-function darkestNear(gray, width, height) {
+const colours = (bytes, width, height) => execFileSync('magick', ['png:-', '-background', 'white', '-alpha', 'remove', '-alpha', 'off', '-colorspace', 'sRGB', '-type', 'TrueColor', '-resize', `${width}x${height}!`,
+  '-blur', '0x0.7', '-depth', '8', 'rgb:-'], { input: bytes, maxBuffer: 400 * 1024 * 1024 })
+const channel = (rgb, at) => Uint8Array.from({ length: rgb.length / 3 }, (_, dot) => rgb[dot * 3 + at])
+
+// The darkest (or lightest) dot within REACH of each dot.
+function near(gray, width, height, pick = Math.min) {
   const pass = (from, step, length, stride, count) => {
     const to = Buffer.alloc(from.length)
     for (let line = 0; line < count; line += 1) for (let at = 0; at < length; at += 1) {
       let value = from[line * stride + at * step]
-      for (let near = Math.max(0, at - REACH); near <= Math.min(length - 1, at + REACH); near += 1) value = Math.min(value, from[line * stride + near * step])
+      for (let next = Math.max(0, at - REACH); next <= Math.min(length - 1, at + REACH); next += 1) value = pick(value, from[line * stride + next * step])
       to[line * stride + at * step] = value
     }
     return to
@@ -181,8 +187,9 @@ function darkestNear(gray, width, height) {
   return pass(pass(gray, 1, width, width, height), width, height, 1, width)
 }
 
-/** Where the lines of two pictures of one size differ. `drawn` has no words, `shown` has them; `words` are boxes where print is not compared. */
-export function strayPlaces({ base, drawn, shown = drawn, width, height, words, ppi }) {
+/** Where two pictures of one size differ, first by lines, then by the colour of an area. `drawn` has no words, `shown`
+ *  has them; `words` are boxes where print is not compared. `tint` holds the colours of both. */
+export function strayPlaces({ base, drawn, shown = drawn, tint = null, width, height, words, ppi }) {
   const skip = Buffer.alloc(width * height)
   for (const { x, y, w, h } of words) {
     const [left, right] = [Math.max(0, Math.floor(x) - REACH), Math.min(width, Math.ceil(x + w) + REACH)]
@@ -191,17 +198,15 @@ export function strayPlaces({ base, drawn, shown = drawn, width, height, words, 
   const tile = Math.max(6, Math.round(ppi / 20)), across = Math.ceil(width / tile), down = Math.ceil(height / tile)
   const marks = Buffer.alloc(width * height)
   const places = []
-  for (const [mark, name, from, to] of [[1, '新图少了', base, [drawn, shown]], [2, '新图多了', drawn, [base]]]) {
-    // Print OCR did not read is covered where the new figure has words too.
-    const darkest = [...new Set(to)].map(picture => darkestNear(picture, width, height))
+  const tileOf = at => Math.floor(Math.floor(at / width) / tile) * across + Math.floor(at % width / tile)
+  const gather = (name, mark, differs, least) => {
     const counts = new Uint32Array(across * down)
-    for (let at = 0; at < from.length; at += 1) {
-      if (skip[at] || darkest.some(near => from[at] >= near[at] - TONE)) continue
+    for (let at = 0; at < base.length; at += 1) {
+      if (skip[at] || marks[at] || !differs(at)) continue
       marks[at] = mark
-      counts[Math.floor(Math.floor(at / width) / tile) * across + Math.floor(at % width / tile)] += 1
+      counts[tileOf(at)] += 1
     }
-    // Specks of a scan fill less than a line one dot and a half wide through the tile.
-    const open = new Set([...counts.keys()].filter(at => counts[at] >= tile * 1.5))
+    const open = new Set([...counts.keys()].filter(at => counts[at] >= least))
     while (open.size) {
       const queue = [open.values().next().value], box = [Infinity, Infinity, -1, -1]
       open.delete(queue[0])
@@ -215,21 +220,37 @@ export function strayPlaces({ base, drawn, shown = drawn, width, height, words, 
       }
       // One small tile is the turn of a corner, unless it is filled.
       if (queue.length === 1 && counts[queue[0]] < tile * tile / 2) continue
-      places.push(`线 ${name}：x ${box[0] * tile}–${Math.min(width, (box[2] + 1) * tile)}，y ${box[1] * tile}–${Math.min(height, (box[3] + 1) * tile)}`)
+      places.push(`${name}：x ${box[0] * tile}–${Math.min(width, (box[2] + 1) * tile)}，y ${box[1] * tile}–${Math.min(height, (box[3] + 1) * tile)}`)
     }
+  }
+  for (const [mark, name, from, to] of [[1, '线 新图少了', base, [drawn, shown]], [2, '线 新图多了', drawn, [base]]]) {
+    // Print OCR did not read is covered where the new figure has words too.
+    const darkest = [...new Set(to)].map(picture => near(picture, width, height))
+    // Specks of a scan fill less than a line one dot and a half wide through the tile.
+    gather(name, mark, at => darkest.every(dark => from[at] < dark[at] - TONE), tile * 1.5)
+  }
+  if (tint) {
+    // Two bars of different colours meeting at the wrong place show no line at all.
+    const sides = [0, 1, 2].map(at => { const [from, to] = tint.map(rgb => channel(rgb, at)); return { from, low: near(to, width, height), high: near(to, width, height, Math.max) } })
+    // Print is another face than ours, so a tile with words in it, or next to one, says nothing about colour.
+    const lettered = new Uint8Array(across * down)
+    for (let at = 0; at < shown.length; at += 1) if (Math.abs(shown[at] - drawn[at]) > 20) lettered[tileOf(at)] = 1
+    const beside = at => { const x = at % across; return [-across, 0, across].some(row => [-1, 0, 1].some(side => x + side >= 0 && x + side < across && lettered[at + row + side])) }
+    const plain = Uint8Array.from(lettered, (_, at) => beside(at) ? 0 : 1)
+    gather('色 和原图不同', 3, at => plain[tileOf(at)] && sides.some(({ from, low, high }) => from[at] < low[at] - TINT || from[at] > high[at] + TINT), tile * tile / 2)
   }
   return { places, marks }
 }
 
-// The page's picture in light grey, what the new one lacks in red, what it adds in blue.
+// The page's picture in light grey, what the new one lacks in red, what it adds in blue, another colour in orange.
 function overlayPicture(base, marks, width, height) {
-  const colours = Buffer.alloc(width * height * 3)
+  const picture = Buffer.alloc(width * height * 3)
   for (let at = 0; at < marks.length; at += 1) {
     const light = 170 + Math.round(base[at] / 3)
-    const [r, g, b] = marks[at] === 1 ? [220, 0, 0] : marks[at] === 2 ? [0, 60, 230] : [light, light, light]
-    colours[at * 3] = r; colours[at * 3 + 1] = g; colours[at * 3 + 2] = b
+    const [r, g, b] = marks[at] === 1 ? [220, 0, 0] : marks[at] === 2 ? [0, 60, 230] : marks[at] === 3 ? [255, 150, 0] : [light, light, light]
+    picture[at * 3] = r; picture[at * 3 + 1] = g; picture[at * 3 + 2] = b
   }
-  return execFileSync('magick', ['-size', `${width}x${height}`, '-depth', '8', 'rgb:-', 'png:-'], { input: colours, maxBuffer: 400 * 1024 * 1024 })
+  return execFileSync('magick', ['-size', `${width}x${height}`, '-depth', '8', 'rgb:-', 'png:-'], { input: picture, maxBuffer: 400 * 1024 * 1024 })
 }
 
 // ---------- plan ----------
@@ -327,7 +348,8 @@ export async function planFigureDrawings({ materialization, evidence, confirmati
     }
     // A model's picture follows the page by eye, not by the dot: the Owner has seen the two side by side.
     const whole = greys(shown, width, height), drawn = lines ? greys(lines, width, height) : whole
-    const { places, marks } = strayPlaces({ base, drawn, shown: whole, width, height, words: printed, ppi: figure.shownPpi })
+    const { places, marks } = strayPlaces({ base, drawn, shown: whole, width, height, words: printed, ppi: figure.shownPpi,
+      tint: lines && [basePicture, lines].map(bytes => colours(bytes, width, height)) })
     if (lines) keys.push(...places)
     const notes = drawing.notes ?? []
     const open = keys.filter(key => !notes.some(note => [note.about].flat().includes(key)))
