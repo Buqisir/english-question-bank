@@ -203,7 +203,7 @@ function assertAnswerEvidence(questionId, option, groupAnalysis) {
   if (evidence.some(item => isFigureEvidence(item) || (optionalString(item?.paragraphId) && optionalString(item?.quote)))) return
   // A native figure block (BUB-619) is quoted through its regions, in the teaching annotations.
   const regions = (groupAnalysis?.teachingContent?.annotations || [])
-    .filter(item => item?.kind === 'answer-evidence' && item.questionId === questionId)
+    .filter(item => item?.kind === 'answer-evidence' && item.questionIds?.includes(questionId))
     .flatMap(item => item.sourceRanges || []).some(range => optionalString(range?.regionId))
   if (!regions) throw new Error(`${questionId}: 正确项必须引一句原文（paragraphId 和 quote）；只看图就能答的题写「见图」（mediaId、figureZh、lookZh）。`)
 }

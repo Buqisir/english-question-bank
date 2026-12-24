@@ -47,6 +47,14 @@ test('every other question of a new lecture still quotes the passage', () => {
     assert.throws(() => check(evidence), /必须引一句原文/u)
     check(evidence, { requireAnswerEvidence: false })
   }
+  // A native figure block (BUB-619) is quoted through its regions in the teaching annotations.
+  const native = questionIds => {
+    const value = analysis([])
+    value.groups.g.teachingContent = { annotations: [{ kind: 'answer-evidence', questionIds, sourceRanges: [{ figureId: 'f1', regionId: 'r1' }] }] }
+    return () => validateReadingAnalysisShape(value, { paper: { paperId: 'paper-x' }, group, requireAnswerEvidence: true })
+  }
+  native(['q1'])()
+  assert.throws(native(['q2']), /必须引一句原文/u)
 })
 
 const passage = { paragraphs: [{ paragraphId: 'p1', text: quote.quote }] }

@@ -229,7 +229,7 @@ export function PaperAssetAnalysisPanel({
                                       </>
                                     ) : cue && <span className="pi-ps-analysis-locate-role">原词复现</span>}
                                   </span>
-                                  {(!cue || !quoteCovers(item.targetText)) && (
+                                  {item.targetText && (!cue || !quoteCovers(item.targetText)) && (
                                     <span className="pi-ps-analysis-pair-target">
                                       <ArrowRight size={16} aria-hidden="true" />
                                       <span>{cue ? renderMarkedQuote(item.targetText, [{ text: cue, kind: 'cue' }]) : item.targetText}</span>
