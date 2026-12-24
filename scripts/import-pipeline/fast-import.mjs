@@ -44,6 +44,7 @@ import {
 import { ECONOMY_NINE_PAGE_OWNER_DATE, ECONOMY_NINE_PAGE_RULE, canRetryEconomyNinePages, importEconomyPageLimit, importLargePageLimits } from './lib-economy-page-allowance.mjs'
 import { LARGE_PAGE_LIMIT_AUTHORIZATION, EXTENDED_PAGE_LIMIT_AUTHORIZATION } from '../../server/paper-import/pdfPageLimits.mjs'
 import { trailingHeadingHints, trailingHeadingMessage } from './trailing-heading-guard.mjs'
+import { glanceMessage, shortLinesToGlanceAt, untitledFamilyMessage, unmarkedHeadingMessage, unmarkedHeadings } from './lib-unmarked-headings.mjs'
 import { analysisPdfDigest, declareFastListening, fastProductSet } from './lib-fast-products.mjs'
 import { isVoidedUpload } from './lib-review-upload.mjs'
 import { assertImportSubmissionReady, paperSeriesIssue } from './lib-import-submit-gate.mjs'
@@ -929,6 +930,7 @@ async function afterProofread(ctx, args) {
   await text.hold('题图', () => recutFigures(ctx, args))
   if (text.blocked) text.settle(`篇名和小标题、${TEXT_CHECKS}`)
   await text.hold('篇名、小标题和水印', () => step(ctx, 'subtitles-watermarks', () => applySubtitlesAndCheckWatermarks(ctx)))
+  await text.hold('漏标的标题', () => checkUnmarkedHeadings(ctx, args))
   if (text.blocked) text.settle(TEXT_CHECKS)
   // From here the checks only read the paper.
   await text.hold('拼写修订', () => reviewSpelling(ctx))
@@ -1203,6 +1205,22 @@ function checkWritingGivens(ctx, args) {
   const source = loadNck1ReviewSource(ctx.paperDir)
   const message = writingGivensStop(source.materialization, { ...options, writingGivens: source.writingGivens })
   if (message) throw new Stop(message, { resume: resume.givens, writeTo: path.relative(root, decisionsFile) })
+}
+
+// Lines that look like a title or section head and nobody has said (BUB-640). A paper past the second round is settled.
+export function checkUnmarkedHeadings(ctx, args) {
+  if (finishedPaper(ctx) || ctx.state.steps['round2-requests']?.finishedAt) return
+  const materialization = readJson(materializationPath(ctx))
+  const flags = readFlags(ctx)
+  const glance = shortLinesToGlanceAt(materialization, flags)
+  if (glance.length) say(glanceMessage(glance))
+  const untitled = untitledFamilyMessage(materialization)
+  if (untitled) say(untitled)
+  // A marking step that stopped wrote no role, so what it was told still counts as said.
+  const lines = unmarkedHeadings(materialization, flags, { marked: Boolean(ctx.state.steps['subtitles-watermarks']?.finishedAt) })
+  if (!lines.length) return
+  throw new Stop(unmarkedHeadingMessage(lines), { lines, pages: path.relative(root, path.join(ctx.work, 'pages')),
+    writeTo: path.relative(root, path.join(ctx.work, 'source-flags')), resume: afterProofreadCommand(ctx, args, '--redo-from subtitles-watermarks') })
 }
 
 // Broken paragraphs, words and dashes, before the second round reads the text (BUB-667). Once the round

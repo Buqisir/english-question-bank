@@ -140,6 +140,7 @@ Tesseract 底稿不带图形标记。校对员必须对照整页图自行补齐 
   "answers": { "1": "A", "56": "to protect" },
   "titles": [{ "page": "question-source-1-p02", "text": "Volunteer Programs in Yosemite" }],
   "subtitles": [{ "page": "question-source-1-p03", "text": "● What should I know?" }],
+  "notHeadings": [{ "page": "question-source-1-p03", "text": "Dave Eggers", "reason": "书名下面的作者行。" }],
   "watermarks": ["IAI English"]
 }
 ```
@@ -158,6 +159,9 @@ Tesseract 底稿不带图形标记。校对员必须对照整页图自行补齐 
 - `subtitles`：篇章内独立成行的小标题（如加粗的圆点标题），整行原样抄录；篇名和题型说明不算。
 - `titles`：阅读、七选五的篇名，就是印在正文第一段上面、单独一行（多为居中或加粗）的标题，
   整行原样抄录。没有印篇名的不写，不要把正文第一句当篇名；完形、语法填空和写作题的标题也不写。漏标会印成普通正文段。
+- `notHeadings`：独立成行、看着像标题、其实不是的短行（作者、日期、地址、票价、表格里的字），整行原样抄录，
+  `reason` 用中文写它是什么。居中印的一行，或像小标题的短行，`titles`、`subtitles`、`notHeadings` 里都没有的，`after-proofread` 会停下来
+  列出来等你对原页定。
 - `watermarks`：在草稿里删掉的水印或机构标识原文；没有就写 `[]`。
 - 没有内容的键写空数组或空对象，文件一定要写。
 
