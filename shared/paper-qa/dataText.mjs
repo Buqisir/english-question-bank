@@ -11,9 +11,9 @@ export const DATA_TEXT_RULES_VERSION = 'data-text-rules-v1'
 export const LONG_PARAGRAPH = 900
 
 // Only full stops count: a title option may end with ? or ! while its neighbours end bare
-// (太原二模 27: "…Misleads Us" / "…Consumption?"), which is not a mismatch.
+// (太原二模 27: "…Misleads Us" / "…Consumption?"), which is not a mismatch. The stop of 「9 a.m.」 beside 「noon」 belongs to the word.
 export function optionPeriodsDiffer(options) {
-  const plain = options.map((option) => String(option ?? '').trim()).filter((text) => !/[?!]["”’]?$/u.test(text))
+  const plain = options.map((option) => String(option ?? '').trim()).filter((text) => !/(?:[?!]|\b[a-z]\.[a-z]\.|\betc\.)["”’]?$/iu.test(text))
   const stopped = plain.filter((text) => /\.["”’]?$/u.test(text)).length
   return stopped > 0 && stopped < plain.length
 }

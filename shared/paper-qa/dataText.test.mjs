@@ -7,6 +7,7 @@ test('option full stops must agree; a question or exclamation mark is left out',
   assert.equal(optionPeriodsDiffer(['Go home.', 'Stay.', 'Leave.', 'Call him.']), false)
   assert.equal(optionPeriodsDiffer(['happy', 'sad', 'angry', 'calm']), false)
   assert.equal(optionPeriodsDiffer(['Why the Future Misleads Us', 'Who Pays for Consumption?', 'A New Way', 'The End']), false)
+  assert.equal(optionPeriodsDiffer(['At 9 a.m.', 'At noon', 'At 3 p.m.', 'In the U.S.']), false)
   assert.equal(optionPeriodsDiffer(['He said “yes.”', 'He said “no”']), true)
 })
 
