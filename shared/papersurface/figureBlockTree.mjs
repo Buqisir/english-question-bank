@@ -2,6 +2,8 @@ import { sourceMarksAttr } from './sourceMarks.mjs'
 
 // 一个构件里几段文字连成一句时的分隔，例如「Retail (零售): 3% / Packaging: 5%」。
 export const FIGURE_PARAGRAPH_JOIN = ' / '
+// stack 写成这个词：整张图不拆，手机上也按原位置缩小。
+export const FIGURE_WHOLE = 'whole'
 
 // 图形块画成什么样只在这里定一次：卷面（React）和打印（HTML 字符串）都从这棵树来。
 // 节点 = { tag, attrs, style, children }，只用两边都认的属性名。
@@ -30,6 +32,18 @@ function lineNodes(part, fontSize, interactive) {
   ])
 }
 
+// 字和底色的对比度（WCAG 的算法）。
+function luminance(value) {
+  const hex = value.length === 4 ? value.slice(1).replace(/./g, '$&$&') : value.slice(1)
+  const [r, g, b] = [0, 2, 4].map(at => parseInt(hex.slice(at, at + 2), 16) / 255)
+    .map(part => part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4)
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+export function figureContrast(a, b) {
+  const [dark, light] = [luminance(a), luminance(b)].sort((x, y) => x - y)
+  return (light + 0.05) / (dark + 0.05)
+}
+
 const latin = paragraph => {
   const words = paragraph.runs.map(run => run.text).join('')
   return (words.match(/[A-Za-z]/g) ?? []).length > (words.match(/\p{Script=Han}/gu) ?? []).length
@@ -48,7 +62,8 @@ function paragraphNodes(part) {
 function drawingNode(part, { interactive, idPrefix, imageHref, canvas }) {
   const box = part.kind === 'path' ? part.viewBox : { width: part.crop.w, height: part.crop.h }
   const whole = [[0, 0], [box.width, 0], [box.width, box.height], [0, box.height]]
-  const ink = part.kind === 'path' ? part.layers.at(-1).d : null
+  // 线条是最上面那种颜色；太长的线稿会分成几层同色的，一起亮。
+  const ink = part.kind === 'path' ? part.layers.filter(layer => layer.fill === part.layers.at(-1).fill).map(layer => layer.d).join('') : null
   // 高亮：只有线条自己发亮，再加这一处的外框。平时看不见。
   const highlight = (attrs, outline, clipId) => node('g', attrs, [
     ...(ink ? [
@@ -92,6 +107,9 @@ export function figureBlockTree(block, { interactive = false, layout = 'wide', i
   const lines = parts.filter(part => part.kind === 'line')
   const linked = (a, b) => lines.some(line => (line.from === a && line.to === b) || (line.from === b && line.to === a))
 
+  const linesNode = drawn => node('svg', {
+    class: 'figure-block-lines', viewBox: `0 0 ${round(canvas.width)} ${round(canvas.height)}`, 'aria-hidden': 'true',
+  }, drawn.map(line => lineNodes(line, fontSize, interactive)), { strokeWidth: round(fontSize * 0.08) })
   const partNode = (part, joined) => {
     const { rect } = part
     const drawing = part.kind === 'path' || part.kind === 'image'
@@ -101,8 +119,10 @@ export function figureBlockTree(block, { interactive = false, layout = 'wide', i
       class: 'figure-block-part',
       'data-figure-part': part.kind,
       ...(part.kind === 'box' ? { 'data-figure-border': part.border ?? 'single', 'data-figure-shape': part.shape ?? 'rect' } : {}),
-      ...(!drawing && part.align === 'left' ? { 'data-figure-align': 'left' } : {}),
+      ...(!drawing && ['left', 'right'].includes(part.align) ? { 'data-figure-align': part.align } : {}),
       ...(!drawing && !hugs(part) ? { 'data-figure-full': '' } : {}),
+      ...(part.color && figureContrast(part.color, '#fff') < 3 ? { 'data-figure-light-ink': '' } : {}),
+      ...(part.rotate ? { 'data-figure-turned': '' } : {}),
       ...(joined ? { 'data-figure-joined': '' } : {}),
       ...(interactive && (part.paragraphs || part.label) ? { 'data-canonical-figure-region-id': part.id } : {}),
     }, [...(part.border === 'cross' ? [crossWeave()] : []), body], {
@@ -111,11 +131,16 @@ export function figureBlockTree(block, { interactive = false, layout = 'wide', i
       '--w': `${round(rect.w / canvas.width * 100)}%`,
       '--h': `${round(rect.h / canvas.height * 100)}%`,
       ...(part.lineHeight ? { '--leading': String(part.lineHeight) } : {}),
+      ...(part.fill ? { '--fill': part.fill } : {}),
+      ...(part.color ? { '--ink': part.color } : {}),
+      ...(part.size ? { '--size': `${round(part.size / fontSize)}em` } : {}),
+      ...(part.rotate ? { '--turn': `${round(part.rotate)}deg` } : {}),
     })
   }
 
   const members = entry => typeof entry === 'string' ? [entry] : entry.row ?? [entry.part]
-  const items = stack.map((entry, index) => {
+  // 不拆的图没有上下顺序，按 parts 的先后画（线也在里面），先画的在下面。
+  const items = stack === FIGURE_WHOLE ? [] : stack.map((entry, index) => {
     const above = index ? members(stack[index - 1]) : []
     const own = members(entry)
     const joined = above.length === 1 && own.every(id => linked(above[0], id))
@@ -140,12 +165,12 @@ export function figureBlockTree(block, { interactive = false, layout = 'wide', i
     return fan
   })
 
-  return node('div', { class: 'figure-block', 'data-figure-layout': layout }, [
+  return node('div', {
+    class: 'figure-block', 'data-figure-layout': layout, ...(stack === FIGURE_WHOLE ? { 'data-figure-whole': '' } : {}),
+  }, [
     node('div', { class: 'figure-block-sheet' }, [
-      ...(lines.length ? [node('svg', {
-        class: 'figure-block-lines', viewBox: `0 0 ${round(canvas.width)} ${round(canvas.height)}`, 'aria-hidden': 'true',
-      }, lines.map(line => lineNodes(line, fontSize, interactive)), { strokeWidth: round(fontSize * 0.08) })] : []),
-      ...items,
+      ...(stack === FIGURE_WHOLE ? parts.map(part => part.kind === 'line' ? linesNode([part]) : partNode(part, false))
+        : [...(lines.length ? [linesNode(lines)] : []), ...items]),
     ]),
   ], {
     '--ratio': `${round(canvas.width)} / ${round(canvas.height)}`,

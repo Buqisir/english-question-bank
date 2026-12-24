@@ -2,7 +2,7 @@
 
 一张卷面图拆成一批有编号的构件（方框、文字、线、描线、图片），讲解按编号引用，能高亮、能引线、文字能标到词。
 代码：格式 `shared/paper-canonical/figureBlock.mjs`，画法 `shared/papersurface/figureBlockTree.mjs` + `figureBlock.css`，
-卷面组件 `app/src/shared-ui/papersurface/FigureBlock.tsx`。三张样例在 `scripts/fixtures/figure-block/`，
+卷面组件 `app/src/shared-ui/papersurface/FigureBlock.tsx`。四张样例在 `scripts/fixtures/figure-block/`，
 防回归检查 `scripts/verify-figure-block.mjs`。
 
 ## 放在哪
@@ -18,16 +18,23 @@
 
 | 构件 `kind` | 自己的键 | 用途 |
 | --- | --- | --- |
-| `box` | `rect`、`paragraphs` 或 `label`、`shape`（rect / rounded）、`border`（single / double / hatch / stripes / cross）、`align`、`lineHeight` | 有框的格子 |
-| `text` | `rect`、`paragraphs`、`align`、`lineHeight` | 没有框的字 |
+| `box` | `rect`、`paragraphs` 或 `label`、`shape`（rect / rounded）、`border`（none / single / double / hatch / stripes / cross）、`fill`、字的几个键 | 有框的格子 |
+| `text` | `rect`、`paragraphs`、字的几个键 | 没有框的字 |
 | `line` | `points`、`from`、`to`、`arrow`（start / end / both）、`label` | 连线、箭头 |
 | `path` | `rect`、`viewBox`、`layers: [{d, fill}]`、`label`、`areas` | 描成矢量的线条画；`d` 只收绝对坐标的 M、L、C、Z |
 | `image` | `rect`、`crop`、`label`、`areas` | 从同一张原图里截的一块（照片） |
 
+- 字的几个键都可以不写：`align`（center / left / right）、`lineHeight`（1 到 2）、`color`（字色，框线仍是黑的）、
+  `size`（这个构件的字号，原图像素，不写就用全图的 `fontSize`）、`rotate`（-90 到 90 度，不收 0）。
+  转角度时 `rect` 写转完以后占的那块地方，字以它的中心为轴，不折行；手机上下排时不转，字号也一律和正文一样。
+- `fill` 是框的底色。颜色只收 `#rgb` 和 `#rrggbb`。框里的字和底色对比度至少 3；原卷本来更低的，字色取看得清的最近一档，并在做图清单里说明。
+- `border: "none"` 又没有字、没有底色的框拒收。
 - `paragraphs` 是 `[{ runs: [{ text, marks? }], indent? }]`，`marks` 收 bold、italic、underline。
 - `areas` 是图里的小部位：`{ id, label, outline: [[x, y], …] }`，和构件一样能被引用。
 - `id` 全图唯一，小写字母、数字和连字符。有字的构件之间不能重叠。
-- `stack` 是手机上的上下顺序，除线以外的每个构件恰好出现一次。每项是构件 `id`，或
+- `stack: "whole"` 表示整张不拆：手机上也按原位置缩小，先后照 `parts`，先写的画在下面。只给位置本身带意思的图用
+  （坐标图、饼图、地图）；框线图、流程图、海报要写上下顺序。柱子、扇区画成 `path`，每一根、每一块都要在 `areas` 里有编号。
+- 其余的 `stack` 是手机上的上下顺序，除线以外的每个构件恰好出现一次。每项是构件 `id`，或
   `{ row: [id, …], framed? }`（并排一行，`framed` 是表格的一行），或 `{ fan: id, part: id }`（从上一排的 `fan` 那格展开）。
 
 ## 讲解怎么引用
@@ -42,7 +49,8 @@
 ## 画出来的规矩
 
 - 电脑：按原图位置摆，图里的字太小就放大到约 13px，最多撑满版心。
-- 手机：按原位置摆时字会小于 11px，就改成上下排，字和正文一样大，图下有「看原图」。
+- 手机：按原位置摆时字会小于 11px，就改成上下排，字和正文一样大，图下有「看原图」。`whole` 的图不改排法，只加「看原图」。
+- 只有版心窄于 480px 才上下排；电脑上字小于 11px 的图仍按原位置摆，图下也有「看原图」。
 - 打印：没有编号、高亮、引线和按钮。没有图形块的卷，打印 HTML 一个字不变。
 - 手机上下排时连线不单独画。要让学生看到的依据，引用线两头的构件，不要只引用线。
 - 特别高的图和原图一样缩进一页。表格单元格里的图和当选项用的图（A–D 图片选项）不能用图形块，会被拒收。

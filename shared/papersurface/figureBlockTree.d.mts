@@ -1,6 +1,8 @@
 import type { CanonicalFigureBlock } from '../paper-normalization/canonicalPaperGroupSurfaceAdapter.mjs'
 
 export const FIGURE_PARAGRAPH_JOIN: string
+export const FIGURE_WHOLE: 'whole'
+export function figureContrast(a: string, b: string): number
 export type FigureBlockNode = {
   readonly tag: string
   readonly attrs: Readonly<Record<string, string>>
