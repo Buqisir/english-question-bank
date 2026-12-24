@@ -335,7 +335,7 @@ const LIBRARY_STORE_ROUTES = [
   [/./, PRINTS_DRAFT_BLOCKS, () => (grammarSingleBlankEnabled() ? grammarSingleBlankStore.libraryIndex : null)],
   // Not the two that read no labels: one mistake's material, and the attempted list.
   [/^GET$/, /^\/api\/(?:listening-(?:recommendations|mistakes(?!\/material$)|progress|skills|today|replay(?!\/attempted$))|my-space\/overview)(?:\/|$)/, () => listeningRecLabelStore.libraryIndex],
-  [/^POST$/, /^\/api\/listening-(?:attempts|sessions|dictations)$/, () => listeningRecLabelStore.libraryIndex],
+  [/^POST$/, /^\/api\/listening-(?:attempts|sessions|dictation-results)$/, () => listeningRecLabelStore.libraryIndex],
 ]
 const similarFeedbackLog = createSimilarFeedbackLog({ dir: similarFeedbackLogDir, embeddingVersion: EMBEDDING_VERSION })
 const similarQuestionsStore = createSimilarQuestionsStore({
