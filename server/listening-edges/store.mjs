@@ -16,6 +16,8 @@ const KEPT_IN_MEMORY = 24
 const REST_MS = 2_000
 const RESCAN_MS = 15 * 60_000
 const RETRY_MS = 60 * 60_000
+/** 机器忙（发卷、出 PDF、重建词典、内存紧、正在部署）时停下来，隔这么久再看。 */
+const BUSY_RETRY_MS = 60_000
 
 export function listeningEdgesDir(rootDir, env = process.env) {
   return env.QUESTION_BANK_LISTENING_EDGES_CACHE || path.join(rootDir, 'data/cache/listening-edges')
@@ -60,7 +62,8 @@ function newestVersionDirs(paperAssetsDir) {
  * edgesOf(baseDir)：算好了给 { 句 id: [[起, 止], …] }；没算好给 null，并排到最前面去算（readOnly 只读缓存，词典 worker 用）。
  */
 export function createListeningEdgeStore({ paperAssetsDir, cacheDir, enabled = listeningEdgesEnabled(), decode = decodeEnvelope,
-  listBaseDirs = () => newestVersionDirs(paperAssetsDir), readOnly = false, restMs = REST_MS, logger = console } = {}) {
+  listBaseDirs = () => newestVersionDirs(paperAssetsDir), readOnly = false, restMs = REST_MS,
+  blockedBy = () => null, busyRetryMs = BUSY_RETRY_MS, logger = console } = {}) {
   const memory = new Map()
   const keys = new Map()
   const queue = []
@@ -125,6 +128,10 @@ export function createListeningEdgeStore({ paperAssetsDir, cacheDir, enabled = l
     running = true
     try {
       while (queue.length) {
+        // 整份算一次约 5 秒，不在中途打断；下一份开始前再看忙不忙。检查本身出错也当忙。
+        let blocked
+        try { blocked = blockedBy() } catch { blocked = 'check-failed' }
+        if (blocked) { await rest(busyRetryMs); continue }
         await compute(queue.shift())
         if (queue.length) await rest(restMs)
       }

@@ -49,9 +49,15 @@ test('句末放到最后一个音念完，句首不带大段空白，两句不�
 })
 
 test('两句连着说：在最安静处分开，不重叠', () => {
-  const [first, second] = sentenceEdges(envelopeOf(recording(6, [[1, 3, 1], [3, 3.05, 0.2], [3.05, 5, 1]])), [{ start: 1, end: 2.9, chars: 10 }, { start: 2.95, end: 5, chars: 10 }])
+  const [first, second] = sentenceEdges(envelopeOf(recording(6, [[1, 3, 1], [3, 3.05, 0.03], [3.05, 5, 1]])), [{ start: 1, end: 2.9, chars: 10 }, { start: 2.95, end: 5, chars: 10 }])
   near(first.end, 3.02, '分在轻的那一下', 0.04)
   assert.equal(first.end, second.start)
+})
+
+test('两句连着说、旁边更安静的地方在下一句第一个词后面：不把那个词划给上一句', () => {
+  // 句界 3.0 只轻一点；3.2 处是下一句词中间的闭口，安静得多。
+  const [first] = sentenceEdges(envelopeOf(recording(6, [[1, 2.98, 1], [2.98, 3.02, 0.7], [3.02, 3.2, 1], [3.2, 3.24, 0.03], [3.24, 5, 1]])), [{ start: 1, end: 3, chars: 10 }, { start: 3, end: 5, chars: 10 }])
+  near(first.end, 3, '分在句界上', 0.05)
 })
 
 test('标注明显错位的句子不挪起点，不会剩零点几秒', () => {
@@ -92,8 +98,9 @@ test('卷子页、词条页、听写都用算好的起止；存着的文件和�
 
     const url = '/paper-assets/paper-x/versions/v1/analyses/listening-analysis-v1.json'
     let decodes = 0
+    let busy = 'publication'
     const decode = target => { decodes += 1; return decodeEnvelope(target) }
-    const store = createListeningEdgeStore({ paperAssetsDir: assets, cacheDir: path.join(root, 'cache'), decode, restMs: 0, enabled: true, logger: { warn() {}, info() {} } })
+    const store = createListeningEdgeStore({ paperAssetsDir: assets, cacheDir: path.join(root, 'cache'), decode, restMs: 0, enabled: true, blockedBy: () => busy, busyRetryMs: 20, logger: { warn() {}, info() {} } })
     const serve = (query, edges = store) => {
       let headers
       let body
@@ -109,6 +116,9 @@ test('卷子页、词条页、听写都用算好的起止；存着的文件和�
     const reader = () => listeningAnalysisReader(assets, { edgesOf: createListeningEdgeStore({ paperAssetsDir: assets, cacheDir: path.join(root, 'cache'), readOnly: true, enabled: true }).edgesOf })('paper-x', 'v1')
     assert.equal(reader().pending, true)
 
+    await new Promise(resolve => setTimeout(resolve, 100))
+    assert.equal(decodes, 0, '发卷、出 PDF、内存紧时停下来等')
+    busy = null
     await store.warm()
     for (let wait = 0; wait < 100 && !store.edgesOf(base); wait += 1) await new Promise(resolve => setTimeout(resolve, 50))
     const ready = serve('?sentences=5')

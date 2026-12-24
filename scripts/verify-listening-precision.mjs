@@ -234,6 +234,23 @@ try {
   assert.equal(await page.locator('.ts-legend, .ts-cs').count(), 0, 'no marks, no legend')
   assert.equal(await page.locator('.ts-cue').count(), 2, 'cue words still show')
 
+  // 6a. 最后一句的止点正好等于、或晚于这一段录音的末尾（BUB-669）：循环照样放满 3 遍，不会被段尾先停掉。
+  const lastPass = sentences.at(-1).passes[0]
+  for (const end of [10, 10.4]) {
+    lastPass.end = end
+    await openReview()
+    await page.evaluate(() => {
+      window.replays = 0
+      document.querySelector('audio').addEventListener('seeked', event => { if (event.target.currentTime < 8.3) window.replays += 1 })
+    })
+    await page.locator('.listening-follow-play').last().click()
+    await page.keyboard.press('r')
+    await page.waitForFunction(() => window.replays >= 2, null, { timeout: 3000 }).catch(() => {})
+    await page.waitForFunction(() => document.querySelector('audio').paused, null, { timeout: 9000 })
+    assert.equal(await page.evaluate(() => window.replays), 3, `the last sentence loops three times when it ends at ${end} s of a 10 s segment`)
+  }
+  lastPass.end = 9.9
+
   // 6b. 电脑上双击选词：第一下开始的播放被撤回，停在原处，只留下选中的词。
   const beforeDouble = await audio()
   await page.locator('.listening-follow-line').nth(0).locator('.listening-follow-sentence').dblclick({ position: { x: 20, y: 10 } })
