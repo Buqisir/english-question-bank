@@ -1,5 +1,5 @@
 // 单词复习（学生复习，獭獭词典第三档）的用户库表。
-// 一张卡 = 一个复习对象（learner：self 或名册学生 student:<id>）的一个来源（生词本里的一个词义，来源键见 runtime.mjs 的 senseKey，以后加过生词课程词条）。
+// 一张卡 = 一个复习对象（learner：self 或名册学生 student:<id>）的一个来源（生词本里的一个词义；source_id 是它其中一处原句的编号，词义编号在 anchor_json.sense，以后加过生词课程词条）。
 // FSRS 状态按 ts-fsrs Card 的字段原样存；作答日志单独一张表，客户端编号防重，以后用来按本站学生调参。
 // 方案：https://claude.ai/artifact/Bp4y198LBa9uHSnKDBUvsz （线程「做学生复习和多语言释义」，2026-12-10）。
 
@@ -24,7 +24,7 @@ export function cardStateFromRow(row) {
   }
 }
 
-/** 生词本的卡现在用的是哪一处原句。2026-12-24 以前一处原句一张卡，来源键就是那一处的编号。 */
+/** 生词本的卡现在用的是哪一处原句。2026-12-24 以前一处原句一张卡，就是 source_id 那一处。 */
 export function placeOfCard(row) {
   return JSON.parse(row.anchor_json).placeId ?? row.source_id
 }
@@ -32,7 +32,7 @@ export function placeOfCard(row) {
 function withPlaces(row) {
   const anchor = JSON.parse(row.anchor_json)
   const placeId = anchor.placeId ?? row.source_id
-  return { ...row, anchor, placeIds: [...new Set([placeId, ...(anchor.placeIds ?? [])])], mergedIds: anchor.mergedIds ?? [] }
+  return { ...row, anchor, senseOf: anchor.sense ?? null, placeIds: [...new Set([placeId, ...(anchor.placeIds ?? [])])], mergedIds: anchor.mergedIds ?? [] }
 }
 
 /** 复习卡来源的筛选：单词复习页只取 notebook/course，今日听力只取 listening。 */
@@ -98,8 +98,11 @@ export function createWordReviewStore(db) {
       return db.prepare(`SELECT * FROM word_review_cards WHERE user_id = ? AND learner = ? AND suspended = 0 ${k.sql}`)
         .all(userId, learner, ...k.values).map(withPlaces)
     },
-    rekeyCard(userId, cardId, sourceId) {
-      db.prepare('UPDATE word_review_cards SET source_id = ? WHERE user_id = ? AND id = ?').run(sourceId, userId, cardId)
+    /** changes: [卡 id, 新的 source_id]。先都让开，两张卡互换时不撞唯一键。 */
+    rekeyCards(userId, changes) {
+      const update = db.prepare('UPDATE word_review_cards SET source_id = ? WHERE user_id = ? AND id = ?')
+      for (const [cardId] of changes) update.run(`moving:${cardId}`, userId, cardId)
+      for (const [cardId, sourceId] of changes) update.run(sourceId, userId, cardId)
     },
     /** 只改卡上记的编号；没变就不写。 */
     setAnchor(userId, cardId, anchor, nowIso) {
