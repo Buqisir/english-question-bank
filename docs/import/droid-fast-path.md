@@ -41,8 +41,8 @@ Review 目标由 worktree 的 `.amp/import-review-origin` 决定：回环地址�
 | # | 命令 / 动作 | 内容 | 杭州二模实测 |
 | --- | --- | --- | --- |
 | 1 | `fast-import.mjs prep <id> --audio <mp3> --proofreaders N --general-workers -- <init 参数>` | init；并行 OCR evidence、（本地目标时）重启本地 Review、stage 音频；后台 Apple 整文件 ASR；生成 worksheets；按字数分页并打印第一轮提示词 | 旧流程历史实测 34 s |
-| 2 | 第一轮：N 个校对 worker 并行 | 每人 1–3 页 `drafts/`，规则 `ocr-proofread-rules.md`；同时顺带记录 `source-flags/<首页>.json`（原卷语法错、答案、小标题、水印） | 约 3 分 |
-| 3 | `fast-import.mjs after-proofread <id>` | compile → push/proofread/pull OCR → materialize →（issues 停下）→ presentation → 图宽还原 → 题图按原卷分辨率重截（有图就停一次让人看）→ 小标题与水印 → 拼写审查自动生成并 finalize → 应用文框给定内容核对（G1 缺、G2 放错位置，停单）→ 正文段落、断词、破折号、标点核对（和 finish 同一套规则）→ verify → 答案核对 → build → 请求 → Apple 规则判定、失败组 Whisper 单次复核；打印第二轮提示词。互不依赖的检查一次跑完、合成一张停单，写明还有哪几项没查到（组卷问题、题图重截不了、小标题找不到会让后面的步骤重做，在当处先停）；全部过了才派第二轮（BUB-667） | 新引擎待批量实测 |
+| 2 | 第一轮：N 个校对 worker 并行 | 每人 1–3 页 `drafts/`，规则 `ocr-proofread-rules.md`；同时顺带记录 `source-flags/<首页>.json`（原卷语法错、答案、篇名、小标题、水印） | 约 3 分 |
+| 3 | `fast-import.mjs after-proofread <id>` | compile → push/proofread/pull OCR → materialize →（issues 停下）→ presentation → 图宽还原 → 题图按原卷分辨率重截（有图就停一次让人看）→ 小标题与水印 → 漏标的标题（像篇名或小标题、没人说明的行停下）→ 拼写审查自动生成并 finalize → 应用文框给定内容核对（G1 缺、G2 放错位置，停单）→ 正文段落、断词、破折号、标点核对（和 finish 同一套规则）→ verify → 答案核对 → build → 请求 → Apple 规则判定、失败组 Whisper 单次复核；打印第二轮提示词。互不依赖的检查一次跑完、合成一张停单，写明还有哪几项没查到（组卷问题、题图重截不了、小标题找不到会让后面的步骤重做，在当处先停）；全部过了才派第二轮（BUB-667） | 新引擎待批量实测 |
 | 4 | 第二轮：5 个 worker 并行 | 摘要 3 片、metadata 1 份、独立做题 1 份（看不到官方答案，BUB-624）；听力由版本化机器规则判定 | 新流程待批量实测 |
 | 5 | `fast-import.mjs finish <id>` | 装摘要/metadata/听力审查 → OCR 更正报告 → 后台三版分页（三个进程）同时建写作源参考 → 合并分页计划 → 四款并行冻结 → 缩略总览与 pdftotext；独立做题和官方答案不一样的题组排一个强档 worker 重做 | 约 4 分（分页 168 s） |
 | 6 | 主 Agent 目检 PDF | 四款缩略总览逐页、写作源参考分段 | 约 2 分 |
@@ -326,7 +326,7 @@ Sol 必须看实际 Screen 图，并引用 PDF 检查结果生成如实说明，
   缓存，`stable.mjs` 在 Node 下用原生 sha256；`verify` 37 s → 3 s，Candidate 摘要不变。
 - **进程级并行**：Chromium 池在单进程内串行，所以三版分页和四款冻结各开独立进程
   （`freeze-products.mjs --parallel`，每个子进程自验输入摘要）；合并后的分页计划与串行逐字节相同。
-- **4 轮子 Agent 并成 2 轮**：拼写审查、答案抄录、小标题和水印由校对 worker 顺带记录，
+- **4 轮子 Agent 并成 2 轮**：拼写审查、答案抄录、篇名、小标题和水印由校对 worker 顺带记录，
   `text-review-parts.mjs auto` 复刻服务端标点规范化后生成审查报告（温州二模 340 条 0 差异）。
 - **ASR 一开始就跑**：绑定不可变的 `source/listening-audio.*`，不等 Materialization。
 

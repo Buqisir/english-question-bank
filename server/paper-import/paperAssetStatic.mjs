@@ -1,6 +1,7 @@
 import { createReadStream, existsSync, fstatSync, openSync, readFileSync, realpathSync, statSync } from 'node:fs'
 import { committedAssetPaths } from '../paper-canonical/visibility.mjs'
 import { listeningAnalysisForReading } from '../../shared/listening-sentences/printedQuestionMarks.mjs'
+import { writingAnalysisForReading } from '../../shared/writing/essayParagraphs.mjs'
 import path from 'node:path'
 import { clipWindowOf, mp3Clip } from './mp3Clip.mjs'
 
@@ -56,10 +57,10 @@ export function sendPaperAssetStatic(request, response, urlPath, paperAssetsDir,
   if (!fileStat?.isFile()) return fail(404, 'Paper asset file not found')
   if (!audio) {
     const ext = path.extname(filePath).toLowerCase()
-    // Small files (JSON, the listening analysis that BUB-478 rewrites) are read whole;
+    // Small files (JSON, the lectures rewritten for reading) are read whole;
     // larger ones stream so 13–20 MB files never sit on the event loop (BUB-481).
     const body = fileStat.size <= SMALL_ASSET_BYTES || relativePath.endsWith('/analyses/listening-analysis-v1.json')
-      ? listeningAnalysisBytes(relativePath, readFileSync(filePath)) : null
+      ? analysisBytes(relativePath, readFileSync(filePath), root) : null
     // Large files: size and bytes come from one open descriptor, so a `latest/` swap between
     // stat and open cannot make the body disagree with content-length.
     const fd = body || request.method === 'HEAD' ? null : openSync(filePath, 'r')
@@ -88,13 +89,24 @@ export function sendPaperAssetStatic(request, response, urlPath, paperAssetsDir,
   return sendListeningAudioFile(request, response, filePath, { cacheControl })
 }
 
-// 听力讲评：印刷折行拆开的句子读出时合回一句（BUB-478），原文里印着的题号去掉（BUB-638）；其他文件原样。
-function listeningAnalysisBytes(relativePath, bytes) {
-  if (!relativePath.endsWith('/analyses/listening-analysis-v1.json')) return bytes
-  let analysis
-  try { analysis = JSON.parse(bytes) } catch { return bytes }
-  const read = listeningAnalysisForReading(analysis)
+// 读出时整理两种讲评，存着的文件不动，其他文件原样：听力讲评把印刷折行拆开的句子合回一句（BUB-478）、
+// 去掉原文里印着的题号（BUB-638）；写作讲评把原卷范文的整段接回来（BUB-667）。
+function analysisBytes(relativePath, bytes, root) {
+  const forReading = relativePath.endsWith('/analyses/listening-analysis-v1.json') ? listeningAnalysisForReading
+    : relativePath.endsWith('/analyses/writing-analysis-v1.json')
+      ? analysis => writingAnalysisForReading(analysis, () => readJsonFile(path.join(root, 'source-references-v1.json'))) : null
+  const analysis = forReading && parseJson(bytes)
+  if (!analysis) return bytes
+  const read = forReading(analysis)
   return read === analysis ? bytes : Buffer.from(JSON.stringify(read))
+}
+
+function parseJson(bytes) {
+  try { return JSON.parse(bytes) } catch { return null }
+}
+
+function readJsonFile(file) {
+  try { return JSON.parse(readFileSync(file)) } catch { return null }
 }
 
 // Callers establish authorization and resolve the immutable file first.

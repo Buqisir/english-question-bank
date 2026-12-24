@@ -51,6 +51,17 @@ test('planReviewTextEdits keeps sealed decisions, skips overlaps and only upgrad
   deepStrictEqual(overlap.changes, [])
 })
 
+test('a dash next to an emphasised word is fixed from the plain side; between two marked words it stays', () => {
+  const pointer = '/groups/0/blocks/0/content/0/text'
+  const plan = ranges => planReviewTextEdits({ schemaVersion: 'source-text-review-v3', targets: [target(pointer, 'what you think—you can')] },
+    new Set(['T2.em-dash-in-english']), undefined, new Map([[pointer, ranges]])).changes[0]?.edits.map(({ start, before, after }) => [start, before, after])
+  const mark = (start, end) => ({ start, end, marks: ['italic'] })
+  deepStrictEqual(plan([]), [[9, 'think—you', 'think – you']])
+  deepStrictEqual(plan([mark(9, 14)]), [[14, '—you', ' – you']])
+  deepStrictEqual(plan([mark(15, 18)]), [[9, 'think—', 'think – ']])
+  deepStrictEqual(plan([mark(9, 14), mark(15, 18)]), undefined)
+})
+
 test('the planned review passes the real review validator', () => {
   const materialization = { paperId: 'paper-fixture', groups: [{ groupId: 'g', family: 'reading', blocks: [{ blockId: 'b', kind: 'paragraph',
     content: [{ kind: 'text', text: 'So two by two,I read - happily.' }] }], questions: [] }], answers: [], listening: {} }

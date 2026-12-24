@@ -3,7 +3,8 @@
 // differently reach the orchestrator. Nothing here changes an answer.
 //
 // Attempts are kept per group under the digest of what the solver was shown, so a text fix re-asks
-// only the groups it touched, while an approved answer correction just re-runs the comparison.
+// only the groups it touched, while an approved answer correction just re-runs the comparison. A fix
+// that only changes how the same text is set (dash and quote glyphs, spacing) re-asks nothing.
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { digestJson } from '../../shared/paper-canonical/stable.mjs'
@@ -35,6 +36,14 @@ const pictureMark = image => `[图${image ? `：${image}` : '（未提供）'}]`
 // The same text without the picture's path, which depends on the machine and must not enter the key.
 const withoutPaths = asked => JSON.parse(JSON.stringify(asked), (_, value) =>
   typeof value === 'string' ? value.replace(/\[图[：（][^\]]*\]/gu, '[图]') : value)
+
+// Glyphs and spacing a repair may tidy without changing the question (2026-12-24, BUB-626: two dashes made
+// a whole paper stale). The marks themselves stay, for a comma or a full stop decides what a blank can take;
+// so do the line breaks, for a stem may ask about "Paragraph 2".
+const plainGlyphs = value => value.replace(/[‘’`]/gu, "'").replace(/[“”]/gu, '"').replace(/[‐-―−-]+/gu, '-')
+const typographic = asked => JSON.parse(JSON.stringify(asked), (_, value) => typeof value === 'string'
+  ? plainGlyphs(value).replace(/[^\S\n]+/gu, ' ').replace(/ ?([-\n]) ?/gu, '$1').replace(/ ([,.;:!?)])/gu, '$1').trim() : value)
+const askedDigest = asked => digestJson(typographic(asked))
 
 function blockLines(block, blanks, images) {
   const inline = content => (content ?? []).map(item => {
@@ -68,8 +77,9 @@ export function blindSolveGroups(materialization, { images = () => null } = {}) 
   const media = new Map((materialization.media ?? []).map(item => [item.mediaId, item.displayVariant?.sha256 ?? item.sha256]))
   const add = (groupId, section, text, options, questions, pictures = []) => {
     const asked = { section, text, ...(options ? { options } : {}), questions }
-    groups.push({ groupId, asked, key: digestJson({ asked: withoutPaths(asked),
-      pictures: pictures.map(mediaId => media.get(mediaId) ?? null) }) })
+    const key = shown => digestJson({ asked: shown, pictures: pictures.map(mediaId => media.get(mediaId) ?? null) })
+    // Files written before 2026-12-24 hold the digest of the exact text.
+    groups.push({ groupId, asked, key: key(typographic(withoutPaths(asked))), exactKey: key(withoutPaths(asked)) })
   }
   const listening = materialization.listening
   if (listening?.state === 'captured') {
@@ -180,8 +190,7 @@ export function solvePrompt(requestFile, answersFile) {
 
 // ---------- the answers ----------
 
-const flat = value => String(value ?? '').replace(/[‘’`]/gu, "'").replace(/[“”]/gu, '"').replace(/[‐-―]/gu, '-')
-  .replace(/\s+/gu, '').toLowerCase()
+const flat = value => plainGlyphs(String(value ?? '')).replace(/\s+/gu, '').toLowerCase()
 
 export function solveProblems(request, authored) {
   const problems = []
@@ -229,6 +238,8 @@ function answerKeys(materialization) {
 
 const attemptOf = (attempts, round, group, id) => attempts[round]?.[group.key]?.find(entry => entry.id === id) ?? null
 
+const bindingOf = (key, effectiveAnswer, first, second) => digestJson({ key, effectiveAnswer, first: first.answer, second: second.answer })
+
 // `materialization` holds the official answers, `effective` the same after Owner-approved corrections.
 export function compareBlindSolve({ materialization, effective = materialization, groups, attempts, decisions = [] }) {
   const official = answerKeys(materialization)
@@ -245,7 +256,7 @@ export function compareBlindSolve({ materialization, effective = materialization
     if (answerKeyAccepts(effectiveAnswer, first.answer)) return { ...row, status: 'settled', agreedBy: 'first' }
     if (!second) return { ...row, status: 'second_needed' }
     if (answerKeyAccepts(effectiveAnswer, second.answer)) return { ...row, status: 'settled', agreedBy: 'second' }
-    const binding = digestJson({ key: group.key, effectiveAnswer, first: first.answer, second: second.answer })
+    const binding = bindingOf(group.key, effectiveAnswer, first, second)
     const decision = decided.get(id)
     if (decision?.binding !== binding || !decision.verdict) return { ...row, binding, status: 'unclassified' }
     if (!Object.hasOwn(VERDICTS, decision.verdict)) throw new Error(`${id} 的 verdict 只能写 ${Object.keys(VERDICTS).join('、')}`)
@@ -282,8 +293,8 @@ const commonMistakes = rows => rows.filter(row => row.verdict === 'solver_wrong'
 }))
 
 // What the result stands on: everything the solver was shown plus the answers it was compared with.
-function contentDigest(groups, rows) {
-  return digestJson({ groups: groups.map(group => group.key), answers: rows.map(row => [row.id, row.effectiveAnswer]) })
+function contentDigest(groups, rows, key = 'key') {
+  return digestJson({ groups: groups.map(group => group[key]), answers: rows.map(row => [row.id, row.effectiveAnswer]) })
 }
 
 // For the submit gate and the done sheet. `state` is `missing`, `stale` (the text, the pictures or
@@ -295,14 +306,34 @@ export function readBlindSolve(paperDir, { materialization, effective = material
   const document = readJson(file)
   const keys = answerKeys(effective)
   const groups = blindSolveGroups(materialization)
-  const current = contentDigest(groups, groups.flatMap(group => group.asked.questions.map(({ id }) => ({ id, effectiveAnswer: keys.get(id) }))))
-  const stale = document.schemaVersion !== BLIND_SOLVE_SCHEMA || document.contentDigest !== current
+  const rows = groups.flatMap(group => group.asked.questions.map(({ id }) => ({ id, effectiveAnswer: keys.get(id) })))
+  const stale = document.schemaVersion !== BLIND_SOLVE_SCHEMA || !['key', 'exactKey'].some(key => document.contentDigest === contentDigest(groups, rows, key))
   return { state: stale ? 'stale' : document.status, document,
     waitingOwner: stale ? [] : document.questions.filter(row => row.status === 'waiting_owner') }
 }
 
 // Separate folders with neutral names, away from the results: a solver opens only its own.
 const ROUNDS = [['first', 'a/questions.json', 'a/answers.json'], ['second', 'b/questions.json', 'b/answers.json']]
+
+// Moves attempts and verdicts stored under the exact text to the key now in use, so nobody answers or
+// decides twice. Returns whether anything moved.
+function rekey(groups, attempts, decisions) {
+  let moved = false
+  for (const { key, exactKey, asked } of groups) {
+    for (const round of Object.values(attempts)) {
+      if (round[key] || !round[exactKey]) continue
+      round[key] = round[exactKey]
+      moved = true
+    }
+    const ids = new Set(asked.questions.map(({ id }) => id))
+    for (const entry of decisions.filter(({ id, first, second }) => ids.has(id) && first && second)) {
+      if (entry.binding !== bindingOf(exactKey, entry.effectiveAnswer, entry.first, entry.second)) continue
+      entry.binding = bindingOf(key, entry.effectiveAnswer, entry.first, entry.second)
+      moved = true
+    }
+  }
+  return moved
+}
 
 // Moves one paper as far as the files on disk allow, writes the result file, and says what is
 // needed next: { type: 'solve', round, request, answers } | { type: 'classify', file, rows } |
@@ -311,6 +342,13 @@ export function advanceBlindSolve({ dir, resultFile, materialization, effective 
   const groups = blindSolveGroups(materialization, { images })
   const attemptsFile = path.join(dir, 'attempts.json')
   const attempts = existsSync(attemptsFile) ? readJson(attemptsFile) : { first: {}, second: {} }
+  const decisionsFile = path.join(dir, 'decisions.json')
+  const decided = existsSync(decisionsFile) ? readJson(decisionsFile) : { questions: [] }
+  const decisions = decided.questions
+  if (rekey(groups, attempts, decisions)) {
+    writeJson(attemptsFile, attempts)
+    if (decisions.length) writeJson(decisionsFile, decided)
+  }
   for (const [round, requestName, answersName] of ROUNDS) {
     const requestFile = path.join(dir, requestName), answersFile = path.join(dir, answersName)
     if (!existsSync(requestFile) || !existsSync(answersFile)) continue
@@ -318,14 +356,12 @@ export function advanceBlindSolve({ dir, resultFile, materialization, effective 
     const problems = solveProblems(request, authored)
     if (problems.length) return { document: null, need: { type: 'repair', round, request: requestFile, answers: answersFile, problems } }
     const byId = new Map(authored.answers.map(({ id, answer, quote, confidence, why }) => [id, { id, answer, quote, confidence, why }]))
-    const shown = new Map(request.groups.map(asked => [digestJson(asked), asked]))
+    const shown = new Map(request.groups.map(asked => [askedDigest(asked), asked]))
     for (const group of groups) {
-      if (shown.has(digestJson(group.asked))) attempts[round][group.key] = group.asked.questions.map(({ id }) => byId.get(id))
+      if (shown.has(askedDigest(group.asked))) attempts[round][group.key] = group.asked.questions.map(({ id }) => byId.get(id))
     }
     writeJson(attemptsFile, attempts)
   }
-  const decisionsFile = path.join(dir, 'decisions.json')
-  const decisions = existsSync(decisionsFile) ? readJson(decisionsFile).questions : []
   const rows = compareBlindSolve({ materialization, effective, groups, attempts, decisions })
   const document = blindSolveDocument({ paperId: materialization.paperId, groups, rows })
   writeJson(resultFile, document)

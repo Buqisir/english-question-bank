@@ -27,6 +27,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { SOURCE_COMPARE_ASK, sourceCompareSheets } from './lib-source-compare.mjs'
+import { markSourceHeadings } from './lib-source-headings.mjs'
 import { digestJson, sha256, stableStringify } from '../../shared/paper-canonical/stable.mjs'
 import { importCanonicalCandidate } from '../../shared/paper-canonical/compiler.mjs'
 import { buildNck1ProductRefreshProjection, loadNck1ReviewSource, reviewBundleFilePaths } from '../../server/import-review/revisionProjection.mjs'
@@ -43,6 +44,7 @@ import {
 import { ECONOMY_NINE_PAGE_OWNER_DATE, ECONOMY_NINE_PAGE_RULE, canRetryEconomyNinePages, importEconomyPageLimit, importLargePageLimits } from './lib-economy-page-allowance.mjs'
 import { LARGE_PAGE_LIMIT_AUTHORIZATION, EXTENDED_PAGE_LIMIT_AUTHORIZATION } from '../../server/paper-import/pdfPageLimits.mjs'
 import { trailingHeadingHints, trailingHeadingMessage } from './trailing-heading-guard.mjs'
+import { glanceMessage, shortLinesToGlanceAt, untitledFamilyMessage, unmarkedHeadingMessage, unmarkedHeadings } from './lib-unmarked-headings.mjs'
 import { analysisPdfDigest, declareFastListening, fastProductSet } from './lib-fast-products.mjs'
 import { isVoidedUpload } from './lib-review-upload.mjs'
 import { assertImportSubmissionReady, paperSeriesIssue } from './lib-import-submit-gate.mjs'
@@ -523,26 +525,8 @@ function applySubtitlesAndCheckWatermarks(ctx) {
   const flags = readFlags(ctx)
   const file = materializationPath(ctx)
   const materialization = readJson(file)
-  const wanted = flags.flatMap((flag) => flag.subtitles || [])
-  const edits = []
-  const missing = []
-  for (const subtitle of wanted) {
-    const text = String(subtitle.text || '').trim()
-    let hit = false
-    materialization.groups.forEach((group, groupIndex) => (group.blocks || []).forEach((block, blockIndex) => {
-      // A seven-choice blank can stand in a subtitle position; workers flag it as `__39__`.
-      const blockText = (block.content || []).map((item) => item.kind === 'blank_ref'
-        ? `__${String(item.blankId).split(':').at(-1)}__` : item.text || '').join('').trim()
-      if (block.kind !== 'paragraph' || blockText !== text) return
-      hit = true
-      if (block.role === 'subtitle') return
-      edits.push({ target: `/groups/${groupIndex}/blocks/${blockIndex}`, change: `role ${block.role || 'body'}→subtitle`,
-        reason: `篇内独立小标题“${text}”，校对 worker 对照原页标出；按卷面结构标为 subtitle，文字未改。` })
-      block.role = 'subtitle'
-    }))
-    if (!hit) missing.push(text)
-  }
-  if (missing.length) throw new Stop(`以下小标题在 Materialization 段落中找不到完全相同的文字，请人工处理后重跑：\n${missing.join('\n')}`)
+  const { edits, missing } = markSourceHeadings(materialization, flags)
+  if (missing.length) throw new Stop(`以下篇名或小标题在 Materialization 段落中找不到完全相同的文字，请人工处理后重跑：\n${missing.join('\n')}`)
   if (edits.length) {
     writeFileSync(file, `${JSON.stringify(materialization, null, 2)}\n`)
     const logPath = path.join(ctx.work, 'materialization-edits.json')
@@ -554,7 +538,8 @@ function applySubtitlesAndCheckWatermarks(ctx) {
   const leaks = [...new Set(flags.flatMap((flag) => flag.watermarks || []))]
     .filter((mark) => String(mark).trim() && text.includes(String(mark).trim().toLowerCase()))
   if (leaks.length) throw new Stop(`Materialization 里仍有水印文字：${leaks.join('、')}`)
-  return { subtitles: edits.length, watermarksChecked: flags.flatMap((flag) => flag.watermarks || []).length }
+  const titles = edits.filter(edit => edit.change.endsWith('→title')).length
+  return { subtitles: edits.length - titles, titles, watermarksChecked: flags.flatMap((flag) => flag.watermarks || []).length }
 }
 
 const answerComparisonPath = ctx => path.join(ctx.work, 'handoff/qa/answer-key-comparison.json')
@@ -938,13 +923,14 @@ async function afterProofread(ctx, args) {
       resume: `node scripts/import-pipeline/fast-import.mjs after-proofread ${ctx.paperId} --issues-resolved`,
     })
   })
-  text.settle(`题图、小标题、${TEXT_CHECKS}`)
+  text.settle(`题图、篇名和小标题、${TEXT_CHECKS}`)
   await step(ctx, 'presentation', () => run(ctx, 'presentation', cli('ocr-proofread.mjs', 'presentation', ctx.paperId)))
   await restoreFigureSizes(ctx, args)
   // The figure block step goes here once figure blocks reach the import (BUB-619).
   await text.hold('题图', () => recutFigures(ctx, args))
-  if (text.blocked) text.settle(`小标题、${TEXT_CHECKS}`)
-  await text.hold('小标题和水印', () => step(ctx, 'subtitles-watermarks', () => applySubtitlesAndCheckWatermarks(ctx)))
+  if (text.blocked) text.settle(`篇名和小标题、${TEXT_CHECKS}`)
+  await text.hold('篇名、小标题和水印', () => step(ctx, 'subtitles-watermarks', () => applySubtitlesAndCheckWatermarks(ctx)))
+  await text.hold('漏标的标题', () => checkUnmarkedHeadings(ctx, args))
   if (text.blocked) text.settle(TEXT_CHECKS)
   // From here the checks only read the paper.
   await text.hold('拼写修订', () => reviewSpelling(ctx))
@@ -1219,6 +1205,22 @@ function checkWritingGivens(ctx, args) {
   const source = loadNck1ReviewSource(ctx.paperDir)
   const message = writingGivensStop(source.materialization, { ...options, writingGivens: source.writingGivens })
   if (message) throw new Stop(message, { resume: resume.givens, writeTo: path.relative(root, decisionsFile) })
+}
+
+// Lines that look like a title or section head and nobody has said (BUB-640). A paper past the second round is settled.
+export function checkUnmarkedHeadings(ctx, args) {
+  if (finishedPaper(ctx) || ctx.state.steps['round2-requests']?.finishedAt) return
+  const materialization = readJson(materializationPath(ctx))
+  const flags = readFlags(ctx)
+  const glance = shortLinesToGlanceAt(materialization, flags)
+  if (glance.length) say(glanceMessage(glance))
+  const untitled = untitledFamilyMessage(materialization)
+  if (untitled) say(untitled)
+  // A marking step that stopped wrote no role, so what it was told still counts as said.
+  const lines = unmarkedHeadings(materialization, flags, { marked: Boolean(ctx.state.steps['subtitles-watermarks']?.finishedAt) })
+  if (!lines.length) return
+  throw new Stop(unmarkedHeadingMessage(lines), { lines, pages: path.relative(root, path.join(ctx.work, 'pages')),
+    writeTo: path.relative(root, path.join(ctx.work, 'source-flags')), resume: afterProofreadCommand(ctx, args, '--redo-from subtitles-watermarks') })
 }
 
 // Broken paragraphs, words and dashes, before the second round reads the text (BUB-667). Once the round

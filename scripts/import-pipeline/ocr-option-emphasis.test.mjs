@@ -176,7 +176,7 @@ test('cloze source emphasis preserves the bold paragraph opening and blank ident
     assert.deepEqual(historical.source, unmarked.source)
   })
 
-  await t.test('automatic spelling skips a mechanical edit across the mark only on the strict path', () => {
+  await t.test('an automatic mechanical edit takes only the unmarked side on the strict path', () => {
     const dir = mkdtempSync(path.join(tmpdir(), 'eqb-cloze-emphasis-spelling-'))
     try {
       const write = (name, bytes) => {
@@ -205,8 +205,9 @@ test('cloze source emphasis preserves the bold paragraph opening and blank ident
         const target = JSON.parse(readFileSync(output)).targets.find(entry => entry.before.startsWith('A learner—finished'))
         assert(target)
         if (schemaVersion === raw.schemaVersion) {
-          assert.deepEqual(target.corrections, [])
-          assert.equal(target.note, '跨强调边界，保留原排印')
+          // One side carries the mark: the edit takes only the plain word (BUB-667).
+          assert.deepEqual(target.corrections.map(({ before, after, category }) => [before, after, category]), [['—finished', ' – finished', 'source_mark']])
+          assert(!target.note.includes('跨强调边界'))
         } else {
           assert.deepEqual(target.corrections.map(correction => correction.before), ['learner—finished'])
         }

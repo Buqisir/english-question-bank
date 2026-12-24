@@ -86,6 +86,10 @@ Materialization digest 封存，旧 revision 不变。修改后运行既有
 一道写作题的参考范文放成了另一道写作题那篇（柯桥 2026-05），规则号写 `O5.misplaced-essay`，`detail` 写 `jsonPointer`、原卷范文在确认稿里的
 首行和末行（`firstItemId`、`lastItemId`）、中文 `reason` 和 `ownerRef` 或 `coordinatorRef`。确认稿这几行必须和 `source-references-v1.json` 登记的范文一致；不是放重的拒收。
 
+篇名或小标题漏标成正文，或篇名标成了小标题的（BUB-640），规则号写 `S9.heading-role`，`detail` 写 `groupId`、`text`（整行原文，和封存的源稿一样）、
+`role`（`title` 或 `subtitle`）和中文 `reason`（对过原卷第几页、怎么印的）。只改这一行的角色，文字不动；这一行的段意跟着去掉。篇名只能是一篇的第一段，
+一篇一个。只收阅读和七选五：别的题型的段落角色到不了成品，标了也显示不出来；已接过段的拒收。
+
 原卷本来就是图、但截图里带着别的公众号标记或裁掉了边的，规则号写 `V2.clean-picture`，`detail` 写 `mediaId`、
 中文 `reason`，加 `region`（重截范围，占整页的比例）或 `eraseMark: true`。重截要包住原图（每边最多让出一条边，总共不超过宽、高的 5%；让出更多时，让出的地方在原卷页上必须全白（红绿蓝都在 246 以上，扫描噪点的下限），浅色底也算墨迹，命令自己查像素），多带进来、
 去掉的 OCR 字写进 `added`、`dropped`；标记由命令在封存 OCR 里自己找，只盖那几个字，找不到就拒收。命令从封存的原卷 PDF

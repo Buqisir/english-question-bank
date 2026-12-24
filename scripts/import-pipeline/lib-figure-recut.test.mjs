@@ -210,7 +210,7 @@ test('after-proofread stops once for a look at the figures, and again when a fra
   write(materializationFile, { ...materialization, issues: [{ code: 'SYNTHETIC_BLANK_MISSING', message: 'blank 38' }] })
   const unresolved = run()
   equal(unresolved.status, 2, unresolved.stderr)
-  match(unresolved.stderr, /SYNTHETIC_BLANK_MISSING[\s\S]*还没查到（要等上面的处理完）：题图、小标题、拼写、写作框、段落/u)
+  match(unresolved.stderr, /SYNTHETIC_BLANK_MISSING[\s\S]*还没查到（要等上面的处理完）：题图、篇名和小标题、拼写、写作框、段落/u)
   equal(existsSync(path.join(work, 'fast/figure-recut')), false)
   write(materializationFile, materialization)
 

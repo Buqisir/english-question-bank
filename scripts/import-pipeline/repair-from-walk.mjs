@@ -38,6 +38,7 @@ import {
   syncListeningText, lectureMentions, listeningEditMoved,
 } from './lib-text-repair.mjs'
 import { normalizeContinuationText } from '../../shared/writing/continuationAnalysisV3.mjs'
+import { loadSpellingSourceEmphasis } from './spelling-source-emphasis.mjs'
 import { carryLectureQuotes, carryOptionText, carryStemText, filledIn, settleLectures, standsIn, withOptionText } from './lib-lecture-quotes.mjs'
 import { NCK1_OCR_CONFIRMATION_FILE_NAME, NCK1_OCR_EVIDENCE_FILE_NAME } from '../../server/paper-import/nck1OcrSourceEvidence.mjs'
 import { analysisPdfRetired } from './lib-fast-products.mjs'
@@ -56,6 +57,7 @@ import { applyGrammarLabels, GRAMMAR_LABEL_RULE, MISSING_METADATA_RULE } from '.
 import { MATERIALIZATION_FILE, mergeAnswerCorrections, nameReferencesProducer, pdfPages, planLectureSync, removesSpaceOnly, softPublish, unversionedReferences } from './repair.mjs'
 import { planWritingPromptGivens } from './writing-prompt-givens.mjs'
 import { G1_RULE_ID } from '../../shared/paper-qa/writingGivens.mjs'
+import { HEADING_ROLE_RULE, planHeadingRole, withoutSummary } from './lib-heading-role.mjs'
 import { G2_RULE_ID } from '../../shared/paper-qa/writingGivenRoles.mjs'
 import { planWritingGivenPlaces } from './writing-given-places.mjs'
 import { WRITING_GIVENS_REVIEW_FILE } from '../../server/paper-import/writingGivensReview.mjs'
@@ -85,7 +87,7 @@ const NOT_YET = {
   'T3.space-after-hyphen': '复合词去空格还是改成破折号要看句意：对照原卷后用 X1 写明改法',
   L: '这条听力规则还没有确定的自动修法',
   G1: '写作框缺的给定内容要照原卷（含答题卡）补；题干写明的题目、收信人和 Owner 给的文字能补（detail.promptTitle / letterTo / ownerParts + ownerRef）',
-  W12: '标题排版是结构改动，这一版返修命令还不做',
+  W12: '对照原页后用 S9.heading-role 写明是篇名还是小标题',
   S: '结构类问题，这一版返修命令还不做',
   // A placeholder group gist means the paper has no lecture; lecture-redo writes one (cloud skill §5.3).
   D1: '题组没有讲评，大意才是占位；按云端导题第 5 节第 3 步用 lecture-redo 补讲评',
@@ -122,11 +124,13 @@ export function classifyFindings(report) {
   const essays = []
   const labels = []
   const lostReadings = []
+  const headings = []
   for (const finding of report.findings.filter(item => item.route === 'repair')) {
     const { ruleId } = finding
     if (TEXT_REPAIR_RULES.has(ruleId)) text.push(finding)
     else if (SPELLING_RULES.has(ruleId) || ruleId === REVIEWED_EDIT_RULE) spelling.push(finding)
     else if (STRUCTURE_RULES.has(ruleId)) structure.push(finding)
+    else if (ruleId === HEADING_ROLE_RULE) headings.push(finding)
     else if (ruleId === LINE_RESTORE_RULE) lines.push(finding)
     else if (ruleId === TRANSCRIPT_TAIL_RULE) tails.push(finding)
     else if (ruleId === STRAY_TEXT_RULE) strays.push(finding)
@@ -147,7 +151,7 @@ export function classifyFindings(report) {
       skipped.push({ key: finding.key, reason })
     }
   }
-  return { text, options, answers, structure, listening, spelling, promptGivens, lines, tails, spliced, strays, essays, images, pictures, labels, lostReadings, skipped, owner }
+  return { text, options, answers, structure, listening, spelling, promptGivens, lines, tails, spliced, strays, essays, images, pictures, labels, lostReadings, headings, skipped, owner }
 }
 
 // The walk reads the printed number from the page, so it may come as a string ("3").
@@ -454,6 +458,7 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
   // 0a'. Tables cropped as pictures become tables: same bound files, same reflow.
   restored.push(...tablesFromImages({ bundle, plan, documents, fixed, skipped }))
   restored.push(...cleanPictures({ bundle, plan, fixed, skipped }))
+  restored.push(...markHeadings({ bundle, plan, fixed, skipped }))
   // 0. Structure first: a join changes the materialization every later step is bound to.
   const joins = applyStructureRepairs({ bundle, plan, documents, fixed, skipped, owner })
   const materializationBytes = readFileSync(path.join(bundle, MATERIALIZATION_FILE))
@@ -545,7 +550,7 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
     spellingProposals.push({ finding, proposal: { pointer: found.pointer, edits: proposed } })
   }
   const rules = new Set(plan.text.map(finding => finding.ruleId))
-  const { review: next, changes } = planReviewTextEdits(review, rules, extra)
+  const { review: next, changes } = planReviewTextEdits(review, rules, extra, rules.size ? sourceEmphasis(bundle, materializationBytes) : undefined)
   const restoredTargets = new Set(restored.flatMap(entry => entry.targets))
   if (changes.some(change => [...restoredTargets].some(target => change.jsonPointer === target || change.jsonPointer.startsWith(`${target}/`)))) fail('刚改回的行或表格同一轮不能再改字，下一轮再改')
   // A spelling edit counts only if the plan kept it (an overlapping mark fix wins and drops it).
@@ -557,7 +562,7 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
   }
   for (const finding of plan.text) {
     if (textFindingFixed(finding, changes)) fixed.push(finding.key)
-    else skipped.push({ key: finding.key, reason: '源稿里没找到这一处，可能是渲染或分页造成，或者改动会碰到数字、括号、空位' })
+    else skipped.push({ key: finding.key, reason: '源稿里没找到这一处，可能是渲染或分页造成，或者改动会碰到数字、括号、空位，或两边都有强调' })
   }
   let identity = null
   let policyUpgraded = false
@@ -716,6 +721,14 @@ export function followPrintedEssays(documents, before, after) {
 }
 
 // Block ids of every joined paragraph: the review overlay's joins and the ones the materialization carries.
+// Where the paper prints bold, italic or underlined words. A bundle whose source cannot be read this way
+// repairs as before: the review validator still refuses an edit that crosses a mark.
+function sourceEmphasis(bundle, materializationBytes) {
+  try {
+    return loadSpellingSourceEmphasis(bundle, { materialization: JSON.parse(materializationBytes), report: { materializationSha256: sha256(materializationBytes) } })
+  } catch { return undefined }
+}
+
 const joinedBlocks = bundle => [...reviewedJoins(bundle), ...(readJson(path.join(bundle, MATERIALIZATION_FILE)).paragraphJoins ?? [])]
   .map(join => (join.fragments ?? []).map(fragment => fragment.blockId))
 
@@ -808,6 +821,25 @@ export function cleanPictures({ bundle, plan, fixed, skipped }) {
     cleaned.push({ key: finding.key, reason: planned.basis, mediaId: finding.detail.mediaId, added: [planned.path], removed, targets: [planned.path] })
   }
   return cleaned
+}
+
+// S9 (BUB-640): a title or section head sealed as another role gets its own; no text moves.
+export function markHeadings({ bundle, plan, fixed, skipped }) {
+  const marked = []
+  for (const finding of plan.headings) {
+    // A paper made from a Word file has no OCR confirmation, and writeSource binds its records to one.
+    const refused = existsSync(path.join(bundle, CONFIRMATION_FILE)) ? boundToSource(bundle, { confirmationKept: true })
+      : '这份卷没有封存 OCR 确认稿，这条返修还改不了，交人工'
+    const planned = refused ? { reason: refused } : planHeadingRole({ materialization: readJson(path.join(bundle, MATERIALIZATION_FILE)),
+      joined: new Set(joinedBlocks(bundle).flat()) }, finding)
+    if (planned.reason) { skipped.push({ key: finding.key, reason: planned.reason }); continue }
+    writeSource(bundle, { materialization: planned.materialization, confirmation: null, review: readJson(path.join(bundle, REVIEW_FILE)), cut: planned.target })
+    const summariesFile = path.join(bundle, SUMMARIES_FILE)
+    if (existsSync(summariesFile)) writeFileSync(summariesFile, jsonText(withoutSummary(readJson(summariesFile), planned.blockId)))
+    fixed.push(finding.key)
+    marked.push({ key: finding.key, reason: finding.detail.reason, change: planned.change, paragraphs: true, targets: [planned.target] })
+  }
+  return marked
 }
 
 const hasBlockPointer = value => (typeof value === 'string' ? BLOCK_POINTER.test(value)
@@ -1397,7 +1429,7 @@ export async function repairFromWalk({ paperId, findingsFile, round, work, dryRu
   const plan = classifyFindings(report)
   const result = { paperId, fromRevisionId: report.revisionId, revisionId: null, softPublished: false,
     fixed: [], skipped: plan.skipped, owner: plan.owner }
-  if (!plan.text.length && !plan.options.length && !plan.answers.length && !plan.structure.length && !plan.listening.length && !plan.spelling.length && !plan.promptGivens.length && !plan.lines.length && !plan.tails.length && !plan.spliced.length && !plan.strays.length && !plan.essays.length && !plan.images.length && !plan.pictures.length && !plan.labels.length && !plan.lostReadings.length) {
+  if (!plan.text.length && !plan.options.length && !plan.answers.length && !plan.structure.length && !plan.listening.length && !plan.spelling.length && !plan.promptGivens.length && !plan.lines.length && !plan.tails.length && !plan.spliced.length && !plan.strays.length && !plan.essays.length && !plan.images.length && !plan.pictures.length && !plan.labels.length && !plan.lostReadings.length && !plan.headings.length) {
     if (!existsSync(requestFile)) writeFileSync(requestFile, jsonText(identity))
     writeUploadReceipt(resultFile, result)
     return result
