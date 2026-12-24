@@ -7,6 +7,7 @@
 // the walk's job (BUB-629, 2026-12-23: joined cloze paragraphs hid complete analyses).
 import { NO_LISTENING_EDITIONS } from '../../server/paper-import/pdfProductSet.mjs'
 import { BLOCK_PDF_EDITIONS, FROZEN_PAPER_PDF_PRODUCTS, PAPER_PDF_EDITIONS } from '../../shared/paperPdfProducts.mjs'
+import { isOpen } from './lib-listening-recording-check.mjs'
 import { walkPartsNotRun, walkPartsText } from '../../shared/paper-qa/walkFindings.mjs'
 
 export const DONE_SHEET_FILE = 'done-sheet.json'
@@ -21,11 +22,13 @@ export const MISSING = '缺'
 export const STALE = '过期'
 export const NOT_NEEDED = '本卷不需要'
 export const OWNER = '等 Owner'
-// Three things are made for many papers at once, not while importing one (2026-12-24, the first new paper:
+// These are made for many papers at once, not while importing one (2026-12-24, the first new paper:
 // as 缺 they made all 50 papers of a batch read 没导完 and hid what was really missing). Only a part that
 // was never made waits here; one that was made and no longer fits the version online is 过期 or 缺.
 export const BATCH = '等批量补'
-const BATCH_ITEMS = [['senses', '判义'], ['grammarQc', '语法单空质检'], ['pdfs', '新三款 PDF']]
+const BATCH_ITEMS = [['senses', '判义'], ['grammarQc', '语法单空质检'], ['pdfs', '新三款 PDF'], ['listening', '旧卷听力原文对录音']]
+// Papers first uploaded before the import checked transcripts against the recording (BUB-687) wait for BUB-682.
+export const RECORDING_CHECK_SINCE = '2026-12-25T00:00:00.000Z'
 // Worst first: an item is as good as its worst part.
 const SEVERITY = [MISSING, STALE, OWNER, BATCH, OK, NOT_NEEDED]
 
@@ -162,6 +165,29 @@ function packCheckParts({ online: { pack, publicationDigest }, local: { packChec
   return [seen ? part(name, OK, `要看过：${list(checked.warnings)}。结论：${seen.reason}`, { show: true }) : part(name, MISSING, `要看：${list(checked.warnings)}。看完把结论写进 done-decisions.json 的 packWarnings，packSha256 是 ${pack.sha256}`)]
 }
 
+// The transcript online, material by material, against the record of what the recording says (BUB-687).
+function recordingPart({ audio, transcripts, recordingCheck: record, firstUploadedAt }) {
+  const name = '对过录音'
+  if (record?.unread) return unread(name, record.unread)
+  const never = reason => firstUploadedAt?.unread ? unread(name, firstUploadedAt.unread)
+    : firstUploadedAt < RECORDING_CHECK_SINCE ? part(name, MISSING, `等旧卷批量补：${reason}`, { batch: true }) : part(name, MISSING, reason)
+  if (!record) return never('没有原文对过录音的记录')
+  const hex = value => String(value).replace(/^sha256:/u, '')
+  if (hex(record.audioSha256) !== hex(audio.sha256)) return part(name, STALE, '录音在核对以后换过')
+  const checked = new Map((record.segments ?? []).map(segment => [segment.segmentId, segment]))
+  const ids = (audio.segments ?? []).map(({ segmentId }) => segmentId)
+  const without = ids.filter(id => !checked.has(id))
+  const known = ids.filter(id => checked.has(id))
+  const changed = known.filter(id => transcripts?.[id]?.textSha256 && checked.get(id).transcriptSha256 !== transcripts[id].textSha256)
+  if (changed.length) return part(name, STALE, `${list(changed)} 的原文在核对以后改过`)
+  const recut = (audio.segments ?? []).filter(({ segmentId, startSeconds, endSeconds }) => startSeconds !== undefined
+    && checked.has(segmentId) && (checked.get(segmentId).cut.startSeconds !== startSeconds || checked.get(segmentId).cut.endSeconds !== endSeconds)).map(({ segmentId }) => segmentId)
+  if (recut.length) return part(name, STALE, `${list(recut)} 的切点在核对以后动过`)
+  const open = known.flatMap(id => checked.get(id).differences.filter(isOpen))
+  if (open.length) return part(name, MISSING, `${open.length} 处和录音对不上，没写原因`)
+  return without.length ? never(`${list(without)} 没有对过`) : part(name, OK)
+}
+
 function listeningParts({ online, local }) {
   if (!hasListening(online)) return [part('听力', NOT_NEEDED, '本卷没有听力')]
   const { audio, speech, labels, renditions } = online
@@ -181,6 +207,7 @@ function listeningParts({ online, local }) {
   else {
     const textless = segments.filter(({ segmentId }) => !heard(segmentId)?.text).map(({ segmentId }) => segmentId)
     parts.push(textless.length ? part('原文', MISSING, `${list(textless)} 没有原文`) : part('原文', OK))
+    parts.push(recordingPart(online))
     const untimed = segments.map(({ segmentId }) => segmentId).filter(id => !timed(id))
     const open = untimed.filter(id => !whole.has(id))
     parts.push(open.length ? part('逐句切点', MISSING, `${open.length}/${segments.length} 段没有：${list(open)}`)

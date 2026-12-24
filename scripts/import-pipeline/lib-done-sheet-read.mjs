@@ -4,7 +4,8 @@
 import { cloudSecret } from '../lib/cloudEnv.mjs'
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
-import { digestJson } from '../../shared/paper-canonical/stable.mjs'
+import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
+import { LISTENING_RECORDING_CHECK_FILE } from '../../server/paper-import/listeningRecordingCheckFile.mjs'
 import { SPELLING_REVIEW_FILE } from '../../server/paper-import/spellingReview.mjs'
 import { PACK_CHECK_FILE } from '../paper-walk/block-pdf.mjs'
 import { ANALYSIS_FILES, DONE_DECISIONS_FILE, DONE_DECISIONS_SCHEMA, DONE_SHEET_FILE, PROFILED } from './lib-done-sheet.mjs'
@@ -108,7 +109,7 @@ export async function readOnline(paperId, get) {
   for (const [file, collection] of files) {
     online.analyses[file] = await read(`${assetBase}/analyses/${file}`, body => {
       if (groupTypeOf(file) === 'listening') online.transcripts = Object.fromEntries(Object.entries(body.materials ?? {}).map(([id, material]) => [id, {
-        text: Boolean(material.transcript), summary: Boolean(material.summaryZh?.trim()), sentences: material.sentences?.length ?? 0,
+        text: Boolean(material.transcript), textSha256: material.transcript ? sha256(material.transcript) : null, summary: Boolean(material.summaryZh?.trim()), sentences: material.sentences?.length ?? 0,
         timed: (material.sentences ?? []).filter(({ passes }) => passes?.some(({ start, end }) => end > start)).length }]))
       return Object.keys(body[collection] ?? {})
     }, { absent: () => null })
@@ -123,6 +124,14 @@ export async function readOnline(paperId, get) {
     ({ indexed: true, versionName: paper.versionName, pending: items.length > 0 || Boolean(nextCursor) }), { absent: () => ({ indexed: false }) })
   online.grammarQc = await read(`/api/grammar-single-blank/qc-queue?paperId=${id}`, ({ paper }) => paper ?? { unread: '服务器还没有按卷查质检的接口' })
   if (audio) {
+    // The record that travels in the revision's bundle, so any machine can judge it.
+    online.recordingCheck = online.revisionId
+      ? await read(`/api/import-agent-reviews/revisions/${encodeURIComponent(online.revisionId)}/files?path=${LISTENING_RECORDING_CHECK_FILE}`, body => body, { absent: () => null })
+      : { unread: '服务器没给出线上这一版的修订号' }
+    // A paper from before the check has no record, or one of the materials a repair touched.
+    if (!online.recordingCheck?.unread && (audio.segments ?? []).some(({ segmentId }) => !online.recordingCheck?.segments?.some(segment => segment.segmentId === segmentId))) {
+      online.firstUploadedAt = await read(`/api/import-agent-reviews/papers/${id}`, ({ revisions: all }) => all?.map(({ createdAt }) => createdAt).filter(Boolean).sort()[0] ?? { unread: '服务器没给出首次上传时间' })
+    }
     online.speech = await read(`/api/listening-connected-speech?paperId=${id}`, ({ segments, dropped }) => ({ segments: Object.keys(segments), dropped }))
     online.labels = await read(`/api/listening-rec-labels/${id}`, ({ questions, missing }) => ({ questions, missing }))
     online.renditions = {}

@@ -26,6 +26,7 @@ Review 目标由 worktree 的 `.amp/import-review-origin` 决定：回环地址�
   三取二，没有配置（云端网络策略不放行）时分歧不改原文，记进报告。
   旧的 Apple + FluidAudio Parakeet 组合（BUB-237）只在 `EQB_TRANSCRIPT_ENGINES=apple` 时使用。
   听力原文一律据录音整理（Owner 2026-12-10，印刷稿只参考人名、说话人与标点）：`after-proofread` 用整卷 Parakeet 词时找「Text N」报题、按开头几词重复找首遍结束，切点吸附进实测安静（`listening-draft-cuts.mjs`），写 `fast/listening-draft-cuts/review.json` 后直接转写；拿不准会停单，改该文件后加 `--audio-transcript <review.json>` 续跑，已物化的卷另加 `--redo-from materialize`。十段均须有已判定可用的一次完整播放。
+  拼写修订后和 `finish` 都会拿定稿再和两套识别逐词比，对不上又没写原因就停（BUB-687，`listening-recording-check.mjs`）；没有录音稿也停，不退回印刷稿。
   2024 全国甲卷实测（云端 4 核，约 1364 秒整卷录音）：Parakeet 整卷 94 秒、峰值约 1.7 GB；
   十段首遍约 6 分钟片段上 Whisper turbo 约 5 分钟。Parakeet 词时比能量包络晚约 0.3 秒，
   切点时间以能量为准。

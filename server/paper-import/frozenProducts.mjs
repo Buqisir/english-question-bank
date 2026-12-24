@@ -42,7 +42,8 @@ export function productInputFiles(files, reviewedListening = null, { legacy = fa
     || (['question_source', 'question_and_answers', 'official_answers'].includes(file.role)
       && file.mediaType === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'))
   const neutral = listeningReviewPrintNeutralPaths(reviewedListening)
-  return files.filter(file => !file.path.startsWith('products/') && !neutral.has(file.path))
+  // Digests of this kind were sealed before the recording check existed (BUB-687).
+  return files.filter(file => !file.path.startsWith('products/') && !neutral.has(file.path) && file.role !== 'listening_recording_check')
 }
 
 function printConfigBytes(config) {

@@ -17,6 +17,8 @@ import { SPELLING_REVIEW_FILE, verifyListeningEditOccurrences } from '../../serv
 import { importCanonicalCandidate } from '../../shared/paper-canonical/compiler.mjs'
 import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { alignReviewedListeningSentences } from './listening-sentence-align.mjs'
+import { openMessage, refreshRecordingCheck } from './listening-recording-check.mjs'
+import { LISTENING_RECORDING_CHECK_FILE } from '../../server/paper-import/listeningRecordingCheckFile.mjs'
 import { hydratedEvidenceBase, hydrateReviewRevision, prepareReviewPush, reviewCandidate,
   uploadReviewBundle, withLocalReviewEvidence } from './review.mjs'
 
@@ -85,7 +87,7 @@ function refreshAnalysis(bundle, materialization, aligned, changedSegments, spea
   writeJson(file, merged)
 }
 
-async function prepare({ paper, revision, edits, analysis, 'analysis-dir': analysisDir, 'work-dir': workDir, 'sealed-dir': sealedDir }) {
+async function prepare({ paper, revision, edits, analysis, 'analysis-dir': analysisDir, 'work-dir': workDir, 'sealed-dir': sealedDir, 'recording-check': recordingCheck }) {
   const work = path.resolve(workDir)
   const sealed = sealedDir ? path.resolve(sealedDir) : path.join(work, 'sealed')
   const bundle = path.join(work, 'bundle')
@@ -103,6 +105,7 @@ async function prepare({ paper, revision, edits, analysis, 'analysis-dir': analy
     if (bytes.length !== file.byteLength || sha256(bytes) !== file.sha256) throw new Error(`封存文件已变化：${file.path}`)
   }
   cpSync(sealed, bundle, { recursive: true, force: false, errorOnExist: true })
+  if (recordingCheck) copyFileSync(recordingCheck, path.join(bundle, LISTENING_RECORDING_CHECK_FILE))
   if (analysisDir) {
     if (!lstatSync(bundle).isDirectory()) throw new Error('讲评覆盖必须在副本目录内进行')
     const allowed = new Set(NCK1_STAGED_ANALYSIS_FILES.map(({ path }) => path))
@@ -179,6 +182,10 @@ async function prepare({ paper, revision, edits, analysis, 'analysis-dir': analy
   writeJson(path.join(work, 'alignment.json'), aligned)
   const changedSegments = new Set(newEdits.map(({ segmentId }) => segmentId))
   refreshAnalysis(bundle, loaded.materialization, aligned, changedSegments, speakerSegments, analysis)
+  // Beside the work folder, which each run starts empty: reasons and what the engines heard are kept.
+  const checkDir = `${work}.recording-check`
+  const compared = await refreshRecordingCheck({ paperDir: bundle, work: checkDir, base: evidenceBase, log: line => console.error(line) })
+  if (compared.open.length) throw new Error(openMessage(compared.open, checkDir))
   if (existsSync(path.join(bundle, 'products'))) renameSync(path.join(bundle, 'products'), path.join(work, 'previous-products'))
   execFileSync(process.execPath, [fileURLToPath(new URL('./freeze-products.mjs', import.meta.url)),
     '--paper-dir', bundle, '--parallel'], { stdio: 'inherit' })
@@ -209,10 +216,10 @@ async function main() {
     paper: { type: 'string' }, revision: { type: 'string' }, edits: { type: 'string' },
     analysis: { type: 'string' }, 'analysis-dir': { type: 'string' },
     'work-dir': { type: 'string' }, 'sealed-dir': { type: 'string' },
-    'dry-run': { type: 'boolean' }, push: { type: 'boolean' },
+    'recording-check': { type: 'string' }, 'dry-run': { type: 'boolean' }, push: { type: 'boolean' },
   } })
   if (!options['work-dir'] || Boolean(options.push) === Boolean(options['dry-run'])) {
-    throw new Error('用法：repair-listening-transcript.mjs --work-dir DIR (--dry-run --paper ID --revision REV --edits JSON [--analysis JSON] [--analysis-dir DIR] [--sealed-dir DIR] | --push)')
+    throw new Error('用法：repair-listening-transcript.mjs --work-dir DIR (--dry-run --paper ID --revision REV --edits JSON [--analysis JSON] [--analysis-dir DIR] [--sealed-dir DIR] [--recording-check FILE] | --push)')
   }
   if (options.push) {
     const work = path.resolve(options['work-dir'])

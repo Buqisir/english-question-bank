@@ -5,7 +5,7 @@ import { appendFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSy
 import { syncBuiltinESMExports } from 'node:module'
 import path from 'node:path'
 import test from 'node:test'
-import { assertListeningRedoReady, assertReferenceProductsReady, finish, installListeningSentenceAnalysis, listeningRedo, rebindRejectedIssue,
+import { assertListeningRedoReady, assertRecordingTranscriptSealed, assertReferenceProductsReady, finish, installListeningSentenceAnalysis, listeningRedo, rebindRejectedIssue,
   reconcilePush, reopenLocalPreview, requestedRedo, restoreSoftPublishAfterMemoryBusy, round2Prompts, submit } from './fast-import.mjs'
 import listeningAnalysisEnricher from './enrichers/listening-analysis.mjs'
 import { OCR_SOURCE_REFERENCES_PRODUCER_VERSION as version } from './ocr-source-references-version.mjs'
@@ -824,7 +824,11 @@ for (const [edit, expectation] of [
           result.stderr,
         ].filter(Boolean).join('\n'))
       } else freezeCompanionFixture(ctx.paperDir)
-      const { manifest, projection: before } = prepareReviewPush(ctx.paperDir)
+      // Sealed before transcripts had to be checked against the recording (BUB-687): a new upload of it stops,
+      // the redo of its cuts and sentences does not.
+      assert.throws(() => prepareReviewPush(ctx.paperDir), { code: 'LISTENING_NOT_CHECKED_AGAINST_RECORDING' })
+      const before = buildLocalReviewProjection(ctx.paperDir)
+      const manifest = reviewManifest(ctx.paperDir, before)
       validateReviewBundleManifest(manifest)
       if (publicPaper) {
         assert.deepEqual(Object.keys(before.analysisSidecars), ['listening-analysis-v1.json'])
@@ -938,6 +942,15 @@ test('after-proofread redo checks newly supplied cuts even with a sealed recordi
     assert.match(result.stderr, /录音转写需要本卷播放音频 SHA-256 和十段/u)
     assert.deepEqual(readFileSync(manifest), snapshot)
   }
+})
+
+test('a listening paper without its recording transcript stops instead of using the printed one', t => {
+  const { dir } = fixture(t)
+  const manifest = path.join(dir, 'paper/universal-source-manifest.json')
+  json(manifest, { documents: [{ documentId: 'questions' }, { documentId: 'recording-transcript' }] })
+  assert.doesNotThrow(() => assertRecordingTranscriptSealed(path.dirname(manifest), 'paper-x'))
+  json(manifest, { documents: [{ documentId: 'questions' }, { documentId: 'unofficial-listening' }] })
+  assert.throws(() => assertRecordingTranscriptSealed(path.dirname(manifest), 'paper-x'), /必须由录音定稿.*不能用印刷稿代替/u)
 })
 
 test('after-proofread forwards explicit body width to figure-sizes on resume', t => {

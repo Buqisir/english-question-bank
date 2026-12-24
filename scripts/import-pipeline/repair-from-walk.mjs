@@ -8,7 +8,7 @@
 import { spawnSync } from 'node:child_process'
 import { deepStrictEqual } from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import path from 'node:path'
 import { parseArgs } from 'node:util'
@@ -62,6 +62,8 @@ import { G2_RULE_ID } from '../../shared/paper-qa/writingGivenRoles.mjs'
 import { planWritingGivenPlaces } from './writing-given-places.mjs'
 import { WRITING_GIVENS_REVIEW_FILE } from '../../server/paper-import/writingGivensReview.mjs'
 import { LISTENING_INSTRUCTION_CORRECTION_FILE } from '../../server/paper-import/listeningInstructionCorrection.mjs'
+import { openMessage, refreshRecordingCheck } from './listening-recording-check.mjs'
+import { LISTENING_RECORDING_CHECK_FILE } from '../../server/paper-import/listeningRecordingCheckFile.mjs'
 import { buildLocalReviewProjection, hydratedEvidenceBase, importLocalReviewCandidate, prepareReviewPush } from './review.mjs'
 
 export const WALK_FINDINGS_VERSION = 'walk-findings-v1'
@@ -1402,6 +1404,7 @@ function freezeAndCheck({ bundle, sealed, base, applied }) {
     || (applied.restored.length && [MATERIALIZATION_FILE, CONFIRMATION_FILE, REVIEW_FILE, OCR_REPORT_FILE, PARAGRAPH_JOIN_REVIEW_FILE, LISTENING_INSTRUCTION_CORRECTION_FILE, WRITING_GIVENS_REVIEW_FILE].includes(file))
     || applied.restored.some(entry => entry.added?.includes(file)) || (applied.restored.some(entry => entry.paragraphs) && file === SUMMARIES_FILE)
     || (applied.givensAdded && file === WRITING_GIVENS_REVIEW_FILE)
+    || (applied.recordingChecked && file === LISTENING_RECORDING_CHECK_FILE)
     || (applied.listeningChanged && file === LISTENING_REVIEW_FILE) || applied.evidenceFiles.includes(file)
     || (applied.policyUpgraded && file === 'config.json')
     || ((replanned.length || headings?.revised.length) && file === PAPER_PAGINATION_PLAN_FILE_NAME)
@@ -1437,7 +1440,8 @@ export function recordPublication(result, published) {
   return result
 }
 
-export async function repairFromWalk({ paperId, findingsFile, round, work, dryRun = false }) {
+/** @param recordingCheck a record made earlier for this old paper; it goes out with this version */
+export async function repairFromWalk({ paperId, findingsFile, round, work, dryRun = false, recordingCheck }) {
   const bytes = readFileSync(findingsFile)
   const report = JSON.parse(bytes.toString('utf8'))
   if (report.schemaVersion !== WALK_FINDINGS_VERSION || report.paperId !== paperId) fail('走查文件版本或卷号不符')
@@ -1482,6 +1486,7 @@ export async function repairFromWalk({ paperId, findingsFile, round, work, dryRu
     try {
       const bundle = path.join(staging, 'bundle')
       cpSync(sealed, bundle, { recursive: true })
+      if (recordingCheck) copyFileSync(recordingCheck, path.join(bundle, LISTENING_RECORDING_CHECK_FILE))
       const applied = applyRepairs({ bundle, sealed, paperId, plan })
       Object.assign(result, { fixed: applied.fixed, skipped: [...plan.skipped, ...applied.skipped], owner: [...plan.owner, ...applied.owner],
         joinedBreaks: joinedBreaksOf(applied.joins), ...(applied.lectureMentions.length ? { lectureMentions: applied.lectureMentions } : {}) })
@@ -1489,6 +1494,10 @@ export async function repairFromWalk({ paperId, findingsFile, round, work, dryRu
         writeUploadReceipt(resultFile, result)
         return result
       }
+      // A changed transcript or cut is compared with the recording again; reasons stay in the work folder.
+      const compared = await refreshRecordingCheck({ paperDir: bundle, work: directory, base: hydratedEvidenceBase(bundle), log: line => console.error(line) })
+      if (compared.open.length) fail(openMessage(compared.open, directory))
+      applied.recordingChecked = compared.checked.length > 0
       const checked = freezeAndCheck({ bundle, sealed, base, applied })
       writeFileSync(path.join(staging, 'manifest.json'), jsonText(checked.manifest))
       writeFileSync(path.join(staging, 'merge-receipt.json'), jsonText({ baseRevisionId: base.id,
@@ -1537,13 +1546,13 @@ export function printResult(result, { log = console.log, error = console.error }
 }
 
 async function main() {
-  const { values, positionals } = parseArgs({ allowPositionals: true, options: { round: { type: 'string' }, work: { type: 'string' }, 'dry-run': { type: 'boolean' } } })
+  const { values, positionals } = parseArgs({ allowPositionals: true, options: { round: { type: 'string' }, work: { type: 'string' }, 'dry-run': { type: 'boolean' }, 'recording-check': { type: 'string' } } })
   const [paperId, findingsFile] = positionals
   if (!paperId || !findingsFile || positionals.length !== 2 || !values.round) {
-    throw new Error('用法：repair-from-walk.mjs <paperId> <walk-findings.json> --round <1|2> [--work DIR]')
+    throw new Error('用法：repair-from-walk.mjs <paperId> <walk-findings.json> --round <1|2> [--work DIR] [--recording-check FILE]')
   }
   const result = await repairFromWalk({ paperId, findingsFile: path.resolve(findingsFile), round: Number(values.round),
-    work: values.work && path.resolve(values.work), dryRun: values['dry-run'] === true })
+    work: values.work && path.resolve(values.work), dryRun: values['dry-run'] === true, recordingCheck: values['recording-check'] && path.resolve(values['recording-check']) })
   printResult(result)
 }
 

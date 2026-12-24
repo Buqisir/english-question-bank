@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { test } from 'node:test'
 import { WALK_PARTS } from '../../shared/paper-qa/walkFindings.mjs'
-import { digestJson } from '../../shared/paper-canonical/stable.mjs'
+import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { doneRecheckNamed, doneSheetOf } from './batch-run.mjs'
 import { buildDoneSheet, doneSheetFixes, doneSheetHeadline, doneSheetLines, doneSheetTable } from './lib-done-sheet.mjs'
 import { expireDoneSheet, onlineSession, readLocal, readOnline, readOnlineRevision } from './lib-done-sheet-read.mjs'
@@ -14,6 +14,7 @@ const paperId = 'paper-fixture'
 const group = name => `group:${paperId}:${name}`
 const question = number => `question:${paperId}:${number}`
 const BASE = `/paper-assets/${paperId}/versions/v1`
+const RECORD = '/api/import-agent-reviews/revisions/rev-1/files?path=listening-recording-check-v1.json'
 const ANALYSES = {
   'reading-choice-analysis-v1.json': { questions: { [question(21)]: {}, [question(22)]: {}, [question(23)]: {} } },
   'cloze-analysis-v1.json': { blanks: { [question(41)]: {} } },
@@ -37,7 +38,7 @@ function server({ version = 'v1', revisionId = 'rev-1' } = {}) {
         [group('error-correction')]: { groupType: 'errorCorrection', questionIds: [question(66)] },
         [group('writing-application')]: { groupType: 'writing', questionIds: [] } } } },
       consumption: { mediaArtifacts: [{ mediaId: 'fig-1', sha256: 'a', displayVariant: { sha256: 'b' } }],
-        listeningAudio: { url: '/a.mp3', segments: [{ segmentId: 't1', questionNumbers: [1] }] } },
+        listeningAudio: { url: '/a.mp3', sha256: 'sha256:audio', segments: [{ segmentId: 't1', questionNumbers: [1], startSeconds: 1, endSeconds: 5 }] } },
       productReview: { status: 'ok', detail: { published: { revisionId }, latest: { id: revisionId } } },
       pdfInventory: { status: 'ok', inventory: { editions: ['largeComplete', 'largeNoListening', 'economy8', 'answerOnly'], analysisAvailable: true } },
     },
@@ -51,6 +52,8 @@ function server({ version = 'v1', revisionId = 'rev-1' } = {}) {
     [`/api/grammar-single-blank/qc-queue?paperId=${paperId}`]: { paper: { questions: 1, excluded: 0, pending: [] } },
     [`/api/listening-connected-speech?paperId=${paperId}`]: { segments: { t1: {} }, dropped: 0 },
     [`/api/listening-rec-labels/${paperId}`]: { questions: 1, missing: [] },
+    [`/api/import-agent-reviews/revisions/${revisionId}/files?path=listening-recording-check-v1.json`]: { audioSha256: 'sha256:audio', segments: [
+      { segmentId: 't1', transcriptSha256: sha256('W: Hi.'), cut: { startSeconds: 1, endSeconds: 5 }, differences: [] }] },
     [`${base}/listening/playback-opus24.webm`]: {}, [`${base}/listening/playback-aac32.m4a`]: {},
   }
   return { routes, online: () => readOnline(paperId, async target => target in routes
@@ -93,6 +96,9 @@ for (const [what, key, name, take, fix] of [
   ['one new PDF', 'pdfs', '新款有听力大字', routes => { delete routes[`/api/import-agent-reviews/papers/${paperId}/pdf-upgrade-pack`].pack.pageCounts.listeningComfort }, ['pdfPack']],
   ['all new PDFs, once there', 'pdfs', '新款无听力大字', routes => { routes[`/api/import-agent-reviews/papers/${paperId}/pdf-upgrade-pack`].pack = null }, ['pdfPack']],
   ['one transcript', 'listening', '原文', routes => { routes[`${BASE}/analyses/listening-analysis-v1.json`].materials.t1.transcript = '' }, []],
+  ['the record of the transcript against the recording', 'listening', '对过录音', routes => { delete routes[RECORD] }, []],
+  ['one material in that record', 'listening', '对过录音', routes => { routes[RECORD].segments = [] }, []],
+  ['a reason for a word the recording does not have', 'listening', '对过录音', routes => routes[RECORD].segments[0].differences.push({ kind: 'unheard', written: 'Hi' }), []],
   ['one sentence cut', 'listening', '切点', routes => { routes[`${BASE}/analyses/listening-analysis-v1.json`].materials.t1.sentences.push({ id: 's2', passes: [] }) }, []],
   ['the connected speech marks', 'listening', '连读', routes => { routes[`/api/listening-connected-speech?paperId=${paperId}`].segments = {} }, ['speech']],
   ['one listening label', 'listening', '推荐标签', routes => routes[`/api/listening-rec-labels/${paperId}`].missing.push({ questionId: 'question:listening:1', fingerprint: 'f' }), ['labels']],
@@ -127,6 +133,30 @@ test('an uploaded low-data track counts while the switch is off, for this record
   delete site.routes[aac]
   delete audio.sha256
   assert.equal((await status({ ok: true })).status, '缺', 'no digest is no match')
+})
+
+test('a transcript, cut or recording changed after the check makes the record out of date', async () => {
+  for (const change of [record => { record.segments[0].transcriptSha256 = sha256('W: Hello.') }, record => { record.segments[0].cut.endSeconds = 6 }, record => { record.audioSha256 = 'sha256:other' }]) {
+    const site = server()
+    change(site.routes[RECORD])
+    assert.equal(partOf(await sheetOf(site), 'listening', '对过录音').status, '过期')
+  }
+  const site = server()
+  site.routes[RECORD].segments[0].differences.push({ kind: 'unheard', written: 'Hi', reason: '听过，是 Hi' }, { kind: 'name', written: 'Sadik' })
+  assert.deepEqual(open(await sheetOf(site)), [])
+})
+
+test('a paper from before the check waits for the old papers’ batch, a new one does not', async () => {
+  for (const [createdAt, status, headline] of [['2026-11-19T15:00:00.000Z', '等批量补', '这份卷该做的都齐了；等批量补：旧卷听力原文对录音'], ['2026-12-26T15:00:00.000Z', '缺', '没导完：听力缺']]) {
+    for (const change of [routes => { delete routes[RECORD] }, routes => { routes[RECORD].segments = [] }]) {
+      const site = server()
+      change(site.routes)
+      site.routes[`/api/import-agent-reviews/papers/${paperId}`] = { revisions: [{ createdAt: '2026-12-27T00:00:00.000Z' }, { createdAt }] }
+      const sheet = await sheetOf(site)
+      assert.equal(partOf(sheet, 'listening', '对过录音').status, status)
+      assert.equal(doneSheetHeadline(sheet), headline)
+    }
+  }
 })
 
 // What is made for many papers at once (2026-12-24, BUB-626).

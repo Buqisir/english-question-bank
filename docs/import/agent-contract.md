@@ -65,6 +65,11 @@ Materialization digest 封存，旧 revision 不变。修改后运行既有
 逐句时间按两遍重算。能和听力原文的改动同一轮做，不能和 `L1`–`L3` 同一轮。同卷别的段也漏了一遍却没写的、起点落在第一遍中间的、译文没逐句写全的都拒收。
 识别稿看不出前面还有一遍的，或原来是对照录音听审的，也拒收，要重新导听力。
 
+返修改了听力原文或切点的段，要重新对录音才能送审（BUB-687）；没碰过的段不要求，旧卷没有记录也照样能返修别处。
+`repair-from-walk.mjs` 和 `repair-listening-transcript.mjs` 改完会自己对，对不上就停，按停单改原文，或在停单写明的
+`recording-check-reasons.json` 写中文理由后重跑。已经用 `listening-recording-check.mjs <卷目录> --work <目录>` 对好的，
+用 `--recording-check <记录文件>` 带进去，就不用重听。记录随卷封存在 `listening-recording-check-v1.json`，只有审核账号读得到。
+
 听力原文末尾错接了后面的答案解析（黄冈 2026-03 第 10 段），规则号写 `O2.transcript-tail`，`detail` 写 `segmentId`、
 `keepEnd`（录音最后几个词）、`translationKeepEnd`（译文保留到哪里）和中文 `reason`。先听录音、对原页。要删的每一行必须就是确认稿里
 紧接着的那几行，对不上就拒收；讲评里的原文、译文和分句跟着截断，切好的录音不动。

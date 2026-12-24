@@ -27,6 +27,9 @@ import { LISTENING_AUDIO_PATHS } from '../server/paper-import/listeningAudioEvid
 import { configuredBlobStore } from '../server/paper-import/blobStore.mjs'
 import { productInputDigest, PRODUCT_MANIFEST } from '../server/paper-import/frozenProducts.mjs'
 import { alignReviewedListeningSentences } from './import-pipeline/listening-sentence-align.mjs'
+import { LISTENING_RECORDING_CHECK_FILE } from '../server/paper-import/listeningRecordingCheckFile.mjs'
+import { LISTENING_BASE_FILE, listeningBase } from './import-pipeline/lib-listening-recording-check.mjs'
+import { recordingCheckFixture } from './lib/listeningRecordingCheckFixture.mjs'
 import { mergeListeningSentenceAnalysis } from '../server/paper-import-ai/analyzeListening.mjs'
 
 const previous = process.env.EQB_ANALYZED_PACKAGE_FIXTURE_ONLY
@@ -586,6 +589,14 @@ try {
     schemaVersion: 'review-restore-v1', origin, paperId: speakerBaseRevision.paperId,
     revisionId: speakerBaseRevision.id, bundleDigest: speakerBaseRevision.bundleDigest, sealedRevision: speakerBaseRevision,
   })
+  // What the listening said when it was sealed: only the edited material has to be checked again.
+  writeJson(speakerBase, LISTENING_BASE_FILE, listeningBase(speakerBaseProjection.materialization, originalListening, speakerBaseRevision.id))
+  const { startSeconds, endSeconds } = occurrence
+  const checkedText = text => {
+    writeJson(root, 'recording-check.json', recordingCheckFixture({ paperId: speakerBaseRevision.paperId, audioSha256: edit.audioSha256,
+      segments: [{ segmentId: openingId, questionNumbers: originalListening.groups[0].questionNumbers, text, cut: { startSeconds, endSeconds } }] }))
+    return ['--recording-check', path.join(root, 'recording-check.json')]
+  }
   const editsFile = path.join(root, 'speaker-edits.json')
   writeJson(root, 'speaker-edits.json', { listeningEdits: [edit] })
   const runRepair = (name, args, { timeout = 90_000 } = {}) => {
@@ -653,11 +664,15 @@ try {
   const [first, { utf16Start, utf16End, ...legacyUnique }, third, last] = translated
   // The successful repair renders and validates the full PDF product set.
   const { work, result } = runRepair('repeated-utterance', ['--analysis',
-    draftPath('speaker-analysis-positioned', [last, legacyUnique, first, third])], { timeout: 180_000 })
+    draftPath('speaker-analysis-positioned', [last, legacyUnique, first, third]), ...checkedText(edit.after)], { timeout: 180_000 })
   assert.equal(result.status, 0, result.error ?? result.stderr)
   assert.match(result.stdout, /"status": "local_finalized"/)
   assert.deepEqual(readJson(path.join(work, 'bundle'), listeningAnalysisPath).materials[openingId].sentences.map(({ zh }) => zh),
     expectedZh)
+  assert(readJson(work, 'manifest.json').files.some(({ path: file, role }) => file === LISTENING_RECORDING_CHECK_FILE && role === 'listening_recording_check'))
+  rejectRepair('not-what-the-recording-says', ['--analysis', draftPath('speaker-analysis-unheard', translated),
+    ...checkedText(edit.after.replace('library', 'factory'))], /听力原文和录音有 1 处对不上[\s\S]*library[\s\S]*factory/u)
+  console.log('PASS repair CLI seals the check against the recording and stops at a word the recording does not have')
   for (const [name, entries, transcript] of [
     ['missing-sentence-zh', [first, legacyUnique, third, { ...last, zh: '' }]],
     ['wrong-span', [first, legacyUnique, third, { ...last, utf16Start: first.utf16Start, utf16End: first.utf16End }]],

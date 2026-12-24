@@ -96,6 +96,8 @@ import { confirmOcrWithReconciliation } from './lib-proofread-ocr.mjs'
 import { reuseSealedOcrConfirmation } from './lib-sealed-ocr-resume.mjs'
 import { checkOcrGenerationPlan, planOcrGeneration } from './lib-ocr-generation.mjs'
 import { assertImportSubmissionReady } from './lib-import-submit-gate.mjs'
+import { assertRecordingChecked } from './listening-recording-check.mjs'
+import { LISTENING_BASE_FILE, listeningBase } from './lib-listening-recording-check.mjs'
 import { buildPrintHtml } from '../../server/print-renderer.mjs'
 import { carriedFilesIssue, validateRemovedFiles } from '../../server/import-review/carriedFiles.mjs'
 import { NCK1_STAGED_ANALYSIS_FILES } from '../../server/import-review/nck1AnalysisProjection.mjs'
@@ -472,6 +474,7 @@ export function prepareReviewPush(paperDir, { resolvesIssueIds = [], expectedBas
   restSourceReferenceFigures(paperDir, retained)
   const loaded = loadNck1ReviewSource(paperDir)
   assertImportSubmissionReady(paperDir, loaded.materialization, loaded)
+  assertRecordingChecked(paperDir, loaded, hydratedEvidenceBase(paperDir))
   const options = { requireAnalyses: true, replayReferencesFromRevisionId: expectedBaseRevisionId }
   let projection = buildLocalReviewProjection(paperDir, options)
   const boundaryIssues = validateInlineBlankTextBoundaries(projection.compilation.artifacts.canonicalPaper.questionGroups)
@@ -1146,6 +1149,17 @@ export async function boundOcrReceipt(directory, manifest, read = operation => o
   }
 }
 
+// What the listening said when it was sealed, so a repair can tell which materials it changed (BUB-687).
+// A revision this code cannot read gets no note; its repair then has to have every material checked.
+function noteSealedListening(paperDir, revisionId, options) {
+  const reviewFile = path.join(paperDir, LISTENING_REVIEW_FILE)
+  if (!existsSync(reviewFile)) return
+  let materialization
+  try { ({ materialization } = loadNck1ReviewSource(paperDir)) } catch { return }
+  writeFileSync(path.join(paperDir, LISTENING_BASE_FILE),
+    `${JSON.stringify(listeningBase(materialization, JSON.parse(readFileSync(reviewFile, 'utf8')), revisionId), null, 2)}\n`, options)
+}
+
 export async function hydrateReviewRevision(revision, paperDir, { resumeDirectory } = {}) {
   const { paperId } = revision
   if (existsSync(paperDir)) fail(`Local paper workspace already exists: ${paperDir}`)
@@ -1190,6 +1204,7 @@ export async function hydrateReviewRevision(revision, paperDir, { resumeDirector
       sealedRevision: Object.fromEntries(['id', 'paperId', 'reviewKind', 'state', 'finalizedAt',
         'bundleDigest', 'sourceDigest', 'candidateDigest', 'manifest'].map(key => [key, revision[key]])),
     }, null, 2)}\n`, signalOptions)
+    noteSealedListening(temporary, revision.id, signalOptions)
     renameSync(temporary, paperDir)
   } catch (error) {
     if (!resumeDirectory) rmSync(temporary, { recursive: true, force: true })

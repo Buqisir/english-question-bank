@@ -80,9 +80,13 @@ import { alignReviewedListeningSentences, listeningSentenceTargets } from './lis
 import { assertListeningSentenceTranslations, mergeReviewedListeningAnalysis } from './lib-listening-analysis.mjs'
 import { isLocalReviewOrigin, withReviewPaperLock } from './review-target.mjs'
 import { WORKER_TIERS, askedWorkerRoles, createNextFeed, proofreadTier, enqueue, logFromMessage, resolveWorkerRoles, round2Item, setNext, writeNextFile } from './lib-next-queue.mjs'
-import { PAPER_QA_DECISIONS, PAPER_QA_REPORT, readPaperQaDecisions, runPaperQa, summarizePaperQa, writePaperQaReport, withDataQa, withListeningQa, writingGivensStop } from './lib-paper-qa.mjs'
+import { PAPER_QA_DECISIONS, PAPER_QA_REPORT, readPaperQaDecisions, runPaperQa, summarizePaperQa, writePaperQaReport, withDataQa, withListeningQa, withRecordingCheckQa, writingGivensStop } from './lib-paper-qa.mjs'
 import { blindSolveStop, blindSolveSummary, blindSolveWorker, runBlindSolve } from './lib-blind-solve-import.mjs'
 import { listeningEdgeSubject, readListeningEdgeResult, runListeningEdgeCheck } from './lib-listening-edge-gate.mjs'
+import { RECORDING_TRANSCRIPT_ID } from '../../server/paper-import/nck1DocxMaterializationProducer.mjs'
+import { recordingCheckIssues } from './lib-listening-recording-check.mjs'
+import { checkAgainstRecording, openMessage, refreshRecordingCheck } from './listening-recording-check.mjs'
+import { LISTENING_RECORDING_CHECK_FILE } from '../../server/paper-import/listeningRecordingCheckFile.mjs'
 import { WRITING_GIVENS_REVIEW_FILE } from '../../server/paper-import/writingGivensReview.mjs'
 import { replayWritingPromptGivens } from './writing-prompt-givens.mjs'
 import { combineStops, textGateIssues, textGateMessage } from './lib-text-gate.mjs'
@@ -817,6 +821,22 @@ function stopCollector() {
 
 const TEXT_CHECKS = '拼写、写作框、段落、断词和破折号、答案抄录、封存核对'
 
+/** Without the recording's transcript the producer would fall back to the printed one. */
+export function assertRecordingTranscriptSealed(paperDir, paperId) {
+  if (readJson(path.join(paperDir, 'universal-source-manifest.json')).documents.some(({ documentId }) => documentId === RECORDING_TRANSCRIPT_ID)) return
+  throw new Stop(`听力原文必须由录音定稿，卷里没有录音稿，不能用印刷稿代替：after-proofread ${paperId} --redo-from materialize`)
+}
+
+// The final wording, after spelling corrections, against both engines (BUB-687). Only the first reading
+// has cuts here, so a word one engine alone misses waits for finish, which hears the second.
+async function compareFinalTranscript(ctx) {
+  const cuts = ctx.state.data.recordingCheckCuts
+  if (!hasListening(ctx) || !cuts || !existsSync(cuts) || existsSync(path.join(ctx.paperDir, LISTENING_REVIEW_FILE))) return
+  const { open } = await checkAgainstRecording({ paperDir: ctx.paperDir, work: ctx.fast, cuts: readJson(cuts), log: say })
+  const now = open.filter(({ kind }) => kind !== 'disputed')
+  if (now.length) throw new Stop(`${openMessage(now, path.relative(root, ctx.fast))}\n改原文：改 recording-transcript-decisions.json 里这一段的 text，再加 --redo-from materialize 重跑。`)
+}
+
 async function afterProofread(ctx, args) {
   const generationPlan = option(args, '--ocr-generation-plan')
   const suppliedCuts = option(args, '--audio-transcript')
@@ -886,7 +906,9 @@ async function afterProofread(ctx, args) {
         + ' 每段填写 segmentId、decision（confirmed、answer_conflict 或 unresolved_keyword）、reason，'
         + ' 并提供仍有分歧的段落的定稿 text。')
     }
+    if (hasListening(ctx)) assertRecordingTranscriptSealed(ctx.paperDir, ctx.paperId)
     await run(ctx, 'materialize', cli('universal-nck1.mjs', 'materialize', ctx.paperId))
+    if (ctx.state.data.recordingTranscriptCuts) ctx.state.data.recordingCheckCuts = ctx.state.data.recordingTranscriptCuts
     delete ctx.state.data.recordingTranscriptCuts
     return { issues: (readJson(materializationPath(ctx)).issues || []).length }
   }))
@@ -934,6 +956,7 @@ async function afterProofread(ctx, args) {
   if (text.blocked) text.settle(TEXT_CHECKS)
   // From here the checks only read the paper.
   await text.hold('拼写修订', () => reviewSpelling(ctx))
+  await text.hold('听力原文对录音', () => compareFinalTranscript(ctx))
   await text.hold('写作框', () => checkWritingGivens(ctx, args))
   await text.hold('正文段落和用字', () => checkTextGate(ctx, args))
   // A completed submission keeps its original verification evidence.
@@ -2516,6 +2539,7 @@ export async function finish(ctx, args, { referenceStages = {}, readStatus } = {
   }
   const qa = ctx.state.steps['pdf-qa'].result
   const steps = ctx.state.steps
+  await recordingCheck(ctx)
   listeningEdgeCheck(ctx)
   const paperQa = paperQaCheck(ctx)
   say(`\n${paperQa.text}`)
@@ -2551,6 +2575,17 @@ export async function finish(ctx, args, { referenceStages = {}, readStatus } = {
     for (const reviewer of listeningLectureReviewers(ctx, advanceListeningLectureReview(ctx))) enqueue(nextFeed, reviewer)
   }
   setNext(nextFeed, `node scripts/import-pipeline/fast-import.mjs ${target.local ? 'preview-local' : 'submit'} ${ctx.paperId}`)
+}
+
+// The record that the transcript was checked against the recording, on the final cuts. paperQaCheck
+// and every upload judge that record again; here it is only made.
+async function recordingCheck(ctx) {
+  if (!hasListening(ctx) || !existsSync(path.join(ctx.paperDir, LISTENING_REVIEW_FILE))) return
+  try {
+    const { checked, open, reminders } = await refreshRecordingCheck({ paperDir: ctx.paperDir, work: ctx.fast, base: hydratedEvidenceBase(ctx.paperDir), log: say })
+    if (checked.length) say(`听力原文对录音：${checked.length} 段，还没写原因 ${open.length} 处，提醒 ${reminders.length} 处`)
+    if (open.length) say(openMessage(open, path.relative(root, ctx.fast)))
+  } catch (error) { say(`⚠ 听力原文对录音没跑成：${tail(error.message, 3)}`) }
 }
 
 // L1–L3 on the final cuts with both engines (minutes); cached by cut/audio/transcript key, so a
@@ -2589,6 +2624,7 @@ function paperQaCheck(ctx) {
   if (source && hasListening(ctx)) {
     report = withListeningQa(report, listeningEdgeSubject(ctx.paperDir, source.materialization),
       readListeningEdgeResult(path.join(ctx.fast, 'listening-edges')))
+    report = withRecordingCheckQa(report, recordingCheckIssues(ctx.paperDir, source.materialization, { base: hydratedEvidenceBase(ctx.paperDir) }))
   }
   // Nothing checked (no real PDF yet) leaves the handoff untouched.
   if (report.products.length || report.issues.length) {
@@ -3668,7 +3704,7 @@ async function feedbackFix(ctx, args, readStatus, listeningOnly = false) {
 
 function assertRetainedListeningFiles(ctx, manifest, productsOnly = false, printOnly = false) {
   for (const file of manifest.files) {
-    if (file.path === 'listening-review-v1.json' || file.path.startsWith('listening-review-evidence/')
+    if (file.path === 'listening-review-v1.json' || file.path === LISTENING_RECORDING_CHECK_FILE || file.path.startsWith('listening-review-evidence/')
       || file.path.startsWith('products/') !== productsOnly) continue
     if (printOnly && !PRODUCT_FILES.some(product => product.path === file.path)) continue
     const local = path.join(ctx.paperDir, file.path)
@@ -3691,7 +3727,7 @@ function assertListeningRedoProductBytes(ctx, originalManifest, result) {
 
 function retainedListeningInputs(ctx) {
   return Object.fromEntries(reviewBundleFilePaths(ctx.paperDir, null, hydratedEvidenceBase(ctx.paperDir))
-    .filter(file => !file.path.startsWith('products/') && file.path !== 'listening-review-v1.json'
+    .filter(file => !file.path.startsWith('products/') && file.path !== 'listening-review-v1.json' && file.path !== LISTENING_RECORDING_CHECK_FILE
       && file.path !== LISTENING_STAGED_ANALYSIS_FILE_NAME
       && !file.path.startsWith('listening-review-evidence/'))
     .map(file => [file.path, sha256(readFileSync(path.join(ctx.paperDir, file.path)))]))
@@ -3842,6 +3878,7 @@ export async function listeningRedo(ctx, args, {
     fail('listening-redo：非听力输入已变化')
   }
   // The redo moved cuts: re-judge them now, or submit would stop on a stale listening edge result.
+  await recordingCheck(ctx)
   listeningEdgeCheck(ctx)
   say(`仅听力重做完成；目检后：fast-import.mjs submit ${ctx.paperId} --resolves ${fix.issues.join(',')}`)
 }

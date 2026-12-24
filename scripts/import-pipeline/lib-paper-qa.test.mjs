@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { test } from 'node:test'
-import { openPaperQaFailures, readPaperQaDecisions, runPaperQa, summarizePaperQa } from './lib-paper-qa.mjs'
+import { openPaperQaFailures, readPaperQaDecisions, runPaperQa, summarizePaperQa, withRecordingCheckQa } from './lib-paper-qa.mjs'
 
 const report = {
   issues: [
@@ -40,6 +40,13 @@ test('missing or non-PDF products are listed as skipped, and the lecture is neve
   assert.deepEqual(result.skipped, ['largeComplete', 'economy8'])
   assert.deepEqual(result.issues, [])
   assert.match(summarizePaperQa(result, new Map()).text, /跳过（缺文件或不是 PDF）：largeComplete、economy8/u)
+})
+
+test('a transcript not checked against the recording stops the paper and cannot be decided away', () => {
+  const checked = withRecordingCheckQa({ issues: [] }, [{ segmentId: 't1', code: 'NO_REASON', message: 't1 【balls】' }])
+  assert.equal(openPaperQaFailures(checked, new Map(), []).length, 1)
+  const decided = new Map([[checked.issues[0].key, { decision: 'source-as-is', reason: '听过' }], ['rule:L0.recording-check', { decision: 'code-issue', reason: '听过' }]])
+  assert.equal(openPaperQaFailures(checked, decided, []).length, 1)
 })
 
 test('a rule-wide decision covers every spot of that rule', () => {

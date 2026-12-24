@@ -66,6 +66,7 @@ import {
   validateNck1OcrSourceEvidence,
   withRetainedNck1OcrEvidence,
 } from '../paper-import/nck1OcrSourceEvidence.mjs'
+import { LISTENING_RECORDING_CHECK_FILE } from '../paper-import/listeningRecordingCheckFile.mjs'
 import { LISTENING_AUDIO_PATHS, assertListeningAudioManifest, assertListeningAudioSource } from '../paper-import/listeningAudioEvidence.mjs'
 import {
   PAPER_PAGINATION_PLAN_FILE_NAME,
@@ -918,6 +919,11 @@ function reviewBundleFilePathsFromSource(rootDir, loaded, candidate, {
           role: NCK1_LISTENING_STAGED_ANALYSIS.role,
         }]
       : []),
+    ...(existsSync(resolveReviewFile(rootDir, LISTENING_RECORDING_CHECK_FILE)) ? [{
+      path: LISTENING_RECORDING_CHECK_FILE,
+      mediaType: 'application/json',
+      role: 'listening_recording_check',
+    }] : []),
     ...(existsSync(resolveReviewFile(rootDir, PAPER_PAGINATION_PLAN_FILE_NAME)) ? [{
       path: PAPER_PAGINATION_PLAN_FILE_NAME,
       mediaType: 'application/json',

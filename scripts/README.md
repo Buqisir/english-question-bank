@@ -800,6 +800,7 @@ verifiers test historical libraries and do not require a live Orb controller.
 | `import-pipeline/listening-segment-pipeline.test.mjs` | 捕获切分产物不符服务端契约、重编码动了 Owner 的改判，或证据不足仍硬切（BUB-181） |
 | `import-pipeline/listening-transcribe-routing.test.mjs` | 捕获两个转写入口发的参数不一致，或读到旧参数的缓存 |
 | `import-pipeline/listening-transcript-check.test.mjs` | 捕获转写核对在重复短语处改错位置、丢了说话人，或换人处的疑点没送听审 |
+| `import-pipeline/lib-listening-recording-check.test.mjs` | 捕获听力原文和录音对不上却放行、改了原文或切点仍认旧记录，或没碰听力的旧卷返修被误拦（BUB-687） |
 | `import-pipeline/listening-window.test.mjs` | 捕获识别时间的边界取整误差被判失败，或真正的时长漂移被放过 |
 | `import-pipeline/local-review.test.mjs` | 捕获本地审核台在持锁进程被杀后起不来、重复起监听，或几份运行目录串了 |
 | `import-pipeline/listening-submit-numbering.test.mjs` | 捕获听力原文里的中文编号条目没报出来，或误伤英文引文 |

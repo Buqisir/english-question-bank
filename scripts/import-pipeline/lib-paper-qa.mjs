@@ -323,6 +323,14 @@ export function withListeningQa(report, subject, result) {
   return { ...report, rules: [...report.rules, LISTENING_EDGE_RULES_VERSION], issues: [...report.issues, ...issues] }
 }
 
+// Whether the listening transcript was checked against the recording (BUB-687). Not decidable with
+// source-as-is: a spot is settled by correcting the transcript or by a reason in the check itself.
+export function withRecordingCheckQa(report, issues) {
+  return { ...report, issues: [...report.issues, ...issues.map(({ code, segmentId, message }) => ({
+    key: issueKey({ ruleId: 'L0.recording-check', excerpt: `${code}:${segmentId}:${message}` }), ruleId: 'L0.recording-check', level: 'fail',
+    message: '听力原文要以录音为准。原因写在 fast/recording-check-reasons.json，或改原文，再重跑 finish（仅听力返修重跑 listening-redo）', excerpt: message, products: [{ product: 'listening' }] }))] }
+}
+
 export function readPaperQaDecisions(file) {
   if (!existsSync(file)) return new Map()
   const value = JSON.parse(readFileSync(file, 'utf8'))

@@ -141,6 +141,7 @@ const importPipelineUnitChecks = [
   'scripts/import-pipeline/listening-segment-pipeline.test.mjs',
   'scripts/import-pipeline/listening-transcribe-routing.test.mjs',
   'scripts/import-pipeline/listening-transcript-check.test.mjs',
+  'scripts/import-pipeline/lib-listening-recording-check.test.mjs',
   'scripts/import-pipeline/listening-window.test.mjs',
   'scripts/import-pipeline/local-review.test.mjs',
   'scripts/import-pipeline/listening-submit-numbering.test.mjs',

@@ -7,7 +7,7 @@ export const CARRIED_FILE_ROLES = Object.freeze(new Set([
   'paragraph_summaries', 'public_search_metadata', 'source_references', 'pagination_plan',
   'analysis_reading_a', 'analysis_reading_b', 'analysis_reading_c', 'analysis_reading_d', 'analysis_seven_choices',
   'analysis_cloze', 'analysis_grammar_fill', 'analysis_application', 'analysis_continuation', 'analysis_listening',
-  'listening_review', 'listening_instruction_correction', 'spelling_review', 'agent_ocr_correction_report',
+  'listening_review', 'listening_recording_check', 'listening_instruction_correction', 'spelling_review', 'agent_ocr_correction_report',
   'paragraph_join_review', 'writing_givens_review', 'answer_corrections', 'practice_question_corrections',
 ]))
 
