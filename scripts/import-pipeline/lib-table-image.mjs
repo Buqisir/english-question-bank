@@ -180,7 +180,7 @@ export const BLOCK_POINTER = /^\/groups\/(\d+)\/blocks\/(\d+)/u
 /** Every table made from a picture names the confirmation it was read from; a later rewrite renews that. */
 export function bindTables(materialization, confirmation) {
   for (const visual of materialization.sourceCoverage?.visuals ?? []) {
-    if (visual.ocrReclassification) visual.ocrReclassification.confirmationDigest = digestJson(confirmation)
+    for (const key of ['ocrReclassification', 'ocrTextTable']) if (visual[key]) visual[key].confirmationDigest = digestJson(confirmation)
   }
 }
 

@@ -53,6 +53,7 @@ import { produceNck1MaterializationFromStructures } from '../paper-import/nck1Do
 import { resolveListeningSourceDecision } from '../paper-import/listeningSourceDecision.mjs'
 import { verifyCrossPageParagraphJoinEvidence } from '../paper-import/crossPageParagraphJoinEvidence.mjs'
 import { reclassifyOcrVisualTables } from '../paper-import/ocrVisualTableReclassification.mjs'
+import { projectOcrTextLineTables } from '../paper-import/ocrTextLineTable.mjs'
 import { rasterPdfRegion } from './pdfRegionRaster.mjs'
 import { applySpellingReview, verifyTerminalWhitespaceSourceEvidence, SPELLING_REVIEW_FILE } from '../paper-import/spellingReview.mjs'
 import { applyListeningInstructionCorrection, LISTENING_INSTRUCTION_CORRECTION_FILE } from '../paper-import/listeningInstructionCorrection.mjs'
@@ -684,7 +685,7 @@ function validateBundle(materialization, input, options) {
   const issues = validateNck1SourceMaterialization(materialization, options)
     .map((item) => adapterIssue(item.code, item.message, item.path))
   if (Array.isArray(materialization?.sourceCoverage?.visuals)
-    && materialization.sourceCoverage.visuals.some(v => v && Object.hasOwn(v, 'ocrReclassification'))
+    && materialization.sourceCoverage.visuals.some(v => v && (Object.hasOwn(v, 'ocrReclassification') || Object.hasOwn(v, 'ocrTextTable')))
     && !input.ocrSourceBytes) issues.push(adapterIssue('MATERIALIZATION_OCR_EVIDENCE_REQUIRED', 'OCR visual reclassification requires sealed OCR source bytes'))
   const documentsById = new Map(input.documents.map((entry) => [entry.documentId, entry]))
   const mediaById = new Map(input.media.map((entry) => [entry.mediaId, entry]))
@@ -2669,7 +2670,7 @@ function appendOcrReadingSourceEmphasis(source, raw, documentsById, ocrSourceByt
     if (![NCK1_OCR_CONFIRMATION_SCHEMA_VERSION_V2, NCK1_OCR_CONFIRMATION_SCHEMA_VERSION_V3].includes(confirmation.schemaVersion)) {
       throw new Error('OCR source evidence requires version 2 or 3 transcription closure')
     }
-    if (raw.sourceCoverage.visuals.some(v => Object.hasOwn(v, 'ocrReclassification'))
+    if (raw.sourceCoverage.visuals.some(v => Object.hasOwn(v, 'ocrReclassification') || Object.hasOwn(v, 'ocrTextTable'))
       && confirmation.schemaVersion !== NCK1_OCR_CONFIRMATION_SCHEMA_VERSION_V3) {
       throw new Error('OCR visual reclassification requires a sealed v3 content visual')
     }
@@ -2733,6 +2734,7 @@ function appendOcrReadingSourceEmphasis(source, raw, documentsById, ocrSourceByt
       for (const [id, parent] of reclassifyOcrVisualTables(raw, expected, resolved, confirmation)) {
         replacement.replacements.set(id, parent)
       }
+      projectOcrTextLineTables(raw, expected, confirmation, evidence)
       restoredParagraphs = replacement.paragraphs
       const expectedGroups = expected.groups
       const hasTrimCandidate = resolved.contentMedia.some(parent => raw.media.some(media =>

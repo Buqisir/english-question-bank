@@ -83,6 +83,7 @@ const storageScripts = [
   'scripts/import-pipeline/lib-transcript-tail.test.mjs',
   'scripts/import-pipeline/lib-grammar-label.test.mjs',
   'scripts/import-pipeline/lib-table-image.test.mjs',
+  'scripts/import-pipeline/lib-text-table.test.mjs',
   'scripts/import-pipeline/repair-from-walk.test.mjs',
   'scripts/import-pipeline/lib-lecture-quotes.test.mjs',
   'scripts/import-pipeline/lib-structure-repair.test.mjs',

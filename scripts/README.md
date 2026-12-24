@@ -23,6 +23,7 @@
 | `import-pipeline/lib-misplaced-essay.test.mjs` | BUB-612：捕获返修把放重的参考范文换回原卷那篇时，换掉了不重的范文，或换上了和登记范文不一致的几行 |
 | `import-pipeline/lib-transcript-tail.test.mjs` | BUB-635：捕获返修截听力原文末尾错接的答案解析时，删掉了录音里真有的话，或删的字和原卷确认稿对不上 |
 | `import-pipeline/lib-table-image.test.mjs` | BUB-616：捕获截成图片的表格改回原生表格后，格子和原卷 OCR 对不上，或误改了不该改的图 |
+| `import-pipeline/lib-text-table.test.mjs` | BUB-616：被存成几段正文的表格改回原生表格时，多字、少字、重复、切断单词、次序颠倒、只用半行或引文跨两格却没有拒收，或动了封存的确认稿 |
 | `import-pipeline/repair-from-walk.test.mjs` | 捕获走查返修改动了字母或数字、覆盖已封存更正、讲评引文或偏移没跟着原文移动、选项句号按少数改，或换绑改到了不相关的摘要 |
 | `import-pipeline/lib-lecture-quotes.test.mjs` | 逐词试改每一类正文和续写材料：捕获讲评里抄的原文既没跟着改也没报出来，或跟改后被送审检查拦下 |
 | `import-pipeline/lib-structure-repair.test.mjs` | 捕获返修把原卷真分段的两段合并（下段首行缩进、上段句号结束且下段大写、不在相邻两页），或把只有首行缩进的长段判成漏分段 |
