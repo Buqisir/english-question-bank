@@ -488,6 +488,8 @@ export function sourceReferenceWritingLifecycle(lines, {
       if (line.itemId) items.set(line.itemId, { task: null, capturing: false, ended: false, kind: null, action: 'alternate' })
       continue
     }
+    // Read only where the capture used to fail, so a sealed paper replays as before.
+    const declaredNotWriting = roleDeclarations.byItemId.get(line.itemId)?.role === 'not-writing'
     // A source-derived v26 partition requires all main writing before the
     // alternate title. Inspect the entire transcript remainder before ended,
     // furniture or ordinary appendix rules can hide/reopen later ownership.
@@ -511,7 +513,8 @@ export function sourceReferenceWritingLifecycle(lines, {
     const samePageRawAdjacent = rawAdjacent && line.page === adjacent.page
     if (isSourceTitleTranscriptCandidate(line.text, producerVersion)) {
       affectedTask = null
-      if (!samePageRawAdjacent || !/^\(?Text\s*1\)?\s*[:：.．]?$/iu.test(adjacent.text.normalize('NFKC').trim())) {
+      // A title the author declared not-writing is a transcript title whatever follows it.
+      if (!declaredNotWriting && (!samePageRawAdjacent || !/^\(?Text\s*1\)?\s*[:：.．]?$/iu.test(adjacent.text.normalize('NFKC').trim()))) {
         scopeError(`Transcript title requires the next confirmed same-page Text 1: ${line.itemId}`)
       }
       strictTranscriptClosure ||= sections.size > 0 || scope.inWriting
@@ -521,10 +524,10 @@ export function sourceReferenceWritingLifecycle(lines, {
       scoringAppendix = false
       continue
     }
-    if (isTaskLocalSampleOmission(line.text, producerVersion) && (!scope.current || scope.ended)) {
+    if (!declaredNotWriting && isTaskLocalSampleOmission(line.text, producerVersion) && (!scope.current || scope.ended)) {
       scopeError(`Source sample omission requires an established current task: ${line.itemId}`)
     }
-    if (isAnnotatedScoringLabel(line.text, producerVersion) && (!scope.current || scope.ended)) {
+    if (!declaredNotWriting && isAnnotatedScoringLabel(line.text, producerVersion) && (!scope.current || scope.ended)) {
       scopeError(`Annotated scoring label requires an established current task: ${line.itemId}`)
     }
     // Once a new title closes existing writing, only a proven adjacent rubric
@@ -608,6 +611,10 @@ export function sourceReferenceWritingLifecycle(lines, {
           issue: 'objective answer table excluded from writing references; retained in source evidence' })
         continue
       }
+      if (!scope.current && declaredNotWriting) { // a table in a reprinted reading passage
+        review.push({ itemId: line.itemId, issue: 'declared not-writing line passed over outside the writing sections' })
+        continue
+      }
       if (!scope.current) scopeError(`Source table ${line.table.tableId} has no writing-task scope`)
       appendLine(line)
       continue
@@ -616,6 +623,10 @@ export function sourceReferenceWritingLifecycle(lines, {
     // A declared commentary/non-writing line belongs to its named task rather
     // than ending the whole scope; it is appended and paused by the planner.
     const inlineDeclared = line.itemId ? roleDeclarations.byItemId.get(line.itemId) : null
+    if (declaredNotWriting && !scope.current) {
+      review.push({ itemId: line.itemId, issue: 'declared not-writing line passed over outside the writing sections' })
+      continue
+    }
     if (inlineDeclared && ['commentary', 'not-writing'].includes(inlineDeclared.role)) {
       if (!scope.current || scope.current.taskType !== (inlineDeclared.taskType ?? scope.current.taskType)) {
         throw roleDeclarationError(`Declared ${inlineDeclared.role} ${line.itemId} has no active ${inlineDeclared.taskType ?? 'writing'} section`)

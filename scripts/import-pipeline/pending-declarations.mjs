@@ -6,6 +6,7 @@ import { readWritingRoleEntries, validateWritingRoleDeclarations } from '../../s
 import { sourceReferenceFigureIdentity } from '../../server/paper-import/sourceReferenceScoringScope.mjs'
 import { applyEssayTextCorrections, sourceReferenceBlocks } from '../../server/paper-import/sourceReferences.mjs'
 import { sourceReferenceCellContinuations } from '../../server/paper-import/sourceReferenceCellContinuation.mjs'
+import { missingEssays, readEssayAbsences } from './lib-essay-absence.mjs'
 import { comparePageAnswers } from './lib-answer-key-comparison.mjs'
 import { isListeningBoundaryIssue } from './materialization-listening-source.mjs'
 
@@ -209,11 +210,17 @@ async function collectWriting({ ctx, materialization, evidence, confirmation, it
     }
     return
   }
+  let absences = []
+  try { absences = readEssayAbsences(ctx.work) } catch { /* `references` reports the malformed file */ }
+  for (const gap of missingEssays(result, confirmation, materialization)) {
+    if (absences.some(entry => entry.taskType === gap.taskType)) continue
+    role(items.get(gap.itemId), gap.reason ?? (gap.itemId ? '这一行起有成段英文，没收成范文；' : '没找到范文标题；') + '原卷真没印范文的，在 source-reference-absences.json 写原页依据', {
+      taskType: gap.taskType, ...(gap.itemId ? { role: '<sample-heading／commentary／not-writing>' } : {}) })
+  }
   for (const finding of result.review) {
     const item = items.get(finding.itemId) ?? items.get(finding.issue?.split(': ').at(-1))
-    if (finding.issue?.startsWith('writing references degraded to not_supplied:')) {
-      role(item, finding.issue, { taskType: finding.taskType })
-    } else if (finding.issue?.startsWith('paragraph continues across a page turn;')) {
+    if (finding.issue?.startsWith('writing references degraded to not_supplied:')) continue // listed above
+    if (finding.issue?.startsWith('paragraph continues across a page turn;')) {
       add('跨页续段候选', item, item?.text, '写作源参考复核',
         '对照相邻原页核对范文段落两端及保留的原页定位。', finding.issue)
     } else if (item && /unproven|skipped until|ends .*scope|before listening/iu.test(finding.issue ?? '')) {

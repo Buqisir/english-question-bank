@@ -74,6 +74,7 @@ import { confirmMaterializationWritingGivens } from './materialization-writing-g
 import { computeOcrNumberingProjection } from '../../shared/ocrNumberingProjection.mjs'
 import { reobserveRegions } from './ocr-region-reobserve.mjs'
 import { OCR_SOURCE_REFERENCES_PRODUCER_VERSION } from './ocr-source-references-version.mjs'
+import { assertEssaysAccountedFor, missingEssays, readEssayAbsences } from './lib-essay-absence.mjs'
 import { readWritingRoleEntries, validateWritingRoleDeclarations, WRITING_ROLE_DECLARATIONS_SCHEMA_VERSION } from '../../server/paper-import/sourceReferenceRoleDeclarations.mjs'
 import { LEGACY_OCR_SOURCE_REFERENCES_PRODUCER_VERSION } from '../../server/paper-import/sourceReferenceSemantics.mjs'
 import { usesTitleAbbreviation } from '../../server/paper-import/sourceReferenceSemantics.mjs'
@@ -1255,7 +1256,8 @@ export function buildSourceReferences(materialization, evidence, confirmation,
   // Producer and admission share this path, so the replayed baseline agrees.
   const degraded = new Map()
   const degrade = info => {
-    degraded.set(info.taskType, { reason: info.error?.message || String(info.error), itemId: info.error?.itemId ?? null })
+    // The first failure is the cause; what fails after it (a rubric table left without a section) only follows from it.
+    if (!degraded.has(info.taskType)) degraded.set(info.taskType, { reason: info.error?.message || String(info.error), itemId: info.error?.itemId ?? null })
   }
   const source = prepareSourceReferenceWritingItems(materialization, evidence, confirmation,
     { paperName, producerVersion, referenceSourceDocuments, onScopeError: degrade, writingRoleDeclarations })
@@ -1646,9 +1648,13 @@ function deriveReferences({ paperDir, work, documents, paperName, paperId }, ret
     confirmationBytes: readFileSync(path.join(directory, 'nck1-ocr-source-confirmation-v1.json')),
   } }
   const referenceMaterialization = essayTextCorrections.length ? loadNck1ReviewSource(paperDir).materialization : materialization
-  const { groups, review, structuredScoring, schemaVersion, figureExclusions, producerVersion, alternateAnswerScope } = buildSourceReferences(referenceMaterialization, evidence, confirmation,
+  const captured = buildSourceReferences(referenceMaterialization, evidence, confirmation,
     { sourceDocuments: referenceDocuments, sourceInput, paperName, referenceSourceManifest,
       figureExclusions: retained?.figureExclusions ?? [], writingRoleDeclarations, essayTextCorrections })
+  const missing = missingEssays(captured, confirmation, materialization)
+  const essayAbsences = readEssayAbsences(work).filter(entry => missing.some(({ taskType }) => taskType === entry.taskType))
+  assertEssaysAccountedFor(missing, essayAbsences)
+  const { groups, review, structuredScoring, schemaVersion, figureExclusions, producerVersion, alternateAnswerScope } = captured
   writeJson(output, { schemaVersion: schemaVersion || (structuredScoring ? 'source-references-v2' : 'source-references-v1'), paperId, sourceDigest: null, candidateDigest: null,
     materializationDigest: null, groups, producerVersion, ...(figureExclusions ? { figureExclusions } : {}),
     ...(writingRoleDeclarations?.length ? { writingRoleDeclarations } : {}),
@@ -1662,6 +1668,7 @@ function deriveReferences({ paperDir, work, documents, paperName, paperId }, ret
       essays: group.essays.entries.map((item) => `${item.sourceLabel} :: ${item.paragraphs.map((p) =>
         `${p.role}@p${p.source.locator.page}[${p.text.slice(0, 18)}…${p.text.slice(-12)}]`).join(' | ')}`) })),
     review,
+    ...(essayAbsences.length ? { essayAbsences } : {}),
     next: 'fill the three digests from answer-products prepare, then answer-products finalize',
   }, null, 2))
 }

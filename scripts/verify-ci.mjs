@@ -171,6 +171,7 @@ const importPipelineUnitChecks = [
   'scripts/import-pipeline/roster.test.mjs',
   'scripts/import-pipeline/search-metadata-redo.test.mjs',
   'scripts/import-pipeline/source-reference-roles.test.mjs',
+  'scripts/import-pipeline/lib-essay-absence.test.mjs',
   'scripts/import-pipeline/timing-report.test.mjs',
   'scripts/import-pipeline/listening-boundary-safety.test.mjs',
   'scripts/import-pipeline/listening-fuzzy-anchor.test.mjs',
