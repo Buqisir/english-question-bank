@@ -303,6 +303,10 @@
   width: calc(var(--rail) + (100% - max(var(--w), 88px)) / 2);
 }
 
+[data-figure-layout="stacked"] .figure-block-sheet > [data-figure-rail]:is([data-figure-part="path"], [data-figure-part="image"]) > [data-figure-tip="right"] {
+  left: calc((100% - max(var(--w), 88px)) / 2 - 9px);
+}
+
 [data-figure-layout="stacked"] .figure-block-sheet > .figure-block-part > .figure-block-drawing {
   max-height: none;
 }

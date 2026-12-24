@@ -90,7 +90,7 @@ rejects(direction('look-phone', part => { part.outline = [[0, 0], [9, 9]] }), /a
 rejects(direction('look-phone', part => { part.outline[0] = [601, 0] }), /outside its frame/, blocks.flow)
 assert.doesNotThrow(() => assertFigureBlock({ ...blocks.flow, stack: 'whole' }))
 assert.deepEqual(figureLinks(blocks.flow).map(link => link && [link.kind, link.into.map(Number).join(''), link.out]), [
-  null, ['link', '1', false], ['link', '11', true], null, ['rail', '0', true], ['rail', '0', false], ['rail', '0', false], ['rail', '1', false], null, ['link', '0', true],
+  null, ['link', '1', false], ['link', '11', true], null, ['rail', '1', true], ['rail', '0', false], ['rail', '0', false], ['rail', '1', false], null, ['link', '0', true],
 ])
 assert(figureLinks(blocks.tree).every(link => link === null || (link.kind === 'link' && !link.out && !link.into.some(Boolean))))
 for (const [name, block] of Object.entries(blocks)) {
@@ -438,13 +438,13 @@ try {
       const tips = await drawn.evaluate(root => [...root.querySelectorAll('.figure-block-tip')].map(tip => {
         const way = tip.dataset.figureTip, at = tip.getBoundingClientRect()
         const [x, y] = way === 'right' ? [at.right, at.top + at.height / 2] : [at.left + at.width / 2, way === 'up' ? at.top : at.bottom]
-        const boxes = [...root.querySelectorAll('.figure-block-part')].map(part => [part.dataset.canonicalFigureRegionId, part.getBoundingClientRect()])
+        const boxes = [...root.querySelectorAll('.figure-block-part')].map(part => [part.dataset.canonicalFigureRegionId, (part.querySelector('.figure-block-drawing') ?? part).getBoundingClientRect()])
         const touches = boxes.filter(([, box]) => x > box.left - 2 && x < box.right + 2 && y > box.top - 2 && y < box.bottom + 2).map(([id]) => id)
         const covers = boxes.some(([, box]) => at.left < box.right - 2 && at.right > box.left + 2 && at.top < box.bottom - 2 && at.bottom > box.top + 2)
         return [way, touches.join(), covers]
       }))
       assert.deepEqual(tips, [['down', 'melt', false], ['down', 'spin', false], ['down', 'mould', false], ['up', 'melt', false],
-        ['up', 'phone', false], ['right', 'wait', false], ['up', 'shop', false]])
+        ['up', 'phone', false], ['right', 'sign', false], ['right', 'wait', false], ['up', 'shop', false]])
       // 三角的尖朝着它指的那一边；共用的竖线从最后一项接到顶上，折到箭头底下。
       const looks = await drawn.evaluate(root => {
         const tips = [...root.querySelectorAll('.figure-block-tip')].map(tip => [tip.dataset.figureTip, getComputedStyle(tip).clipPath])
