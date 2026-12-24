@@ -157,6 +157,28 @@ function withUserDb(context, readOnly, action) {
   try { return action(db, context.resolveDataUserId(context)) } finally { db.close() }
 }
 
+/** 一道题的作答配上现在这一版的题面和答案。自己记的错题选的其实是正确答案时只回 correct。 */
+function resolveAttempt(projection, item) {
+  const { choice: sentChoice, marked, clientId, ...requested } = item
+  const { question, audio, material, source, choice, paperTitle } = projection.attemptSelection(requested, sentChoice)
+  const chosen = choice ? question.options.find(option => option.label === choice) : null
+  if (choice && !chosen) throw invalid('所选选项不属于这道题。')
+  const segmentId = audio?.segmentId ?? material?.segmentId
+  if (!segmentId) throw requestError(409, 'LISTENING_REC_SEGMENT_UNAVAILABLE', '这道题找不到对应的录音段。')
+  const { answer, stem, options, questionNo } = question
+  // 自己记的错题（考完在整卷页记）：选的其实是正确答案就不记，告诉学生是哪几道；选「忘了」也算错题。
+  if (marked && choice && choice === answer) return { correct: true }
+  return {
+    attempt: {
+      ...source, segmentId, choice, marked, clientId, correct: marked ? false : choice && answer ? choice === answer : null,
+      // 指纹由服务器按当前发布版本的题面算，不信客户端。
+      contentFp: questionFingerprint({ family: 'listening', stem, options }),
+      choiceFp: chosen ? optionFingerprint(chosen.text) : null,
+    },
+    detail: { paperTitle, questionNo },
+  }
+}
+
 function saveAttempts({ request, context, input }) {
   const items = attemptItems(input)
   const session = sessionInput(input?.session)
@@ -165,27 +187,25 @@ function saveAttempts({ request, context, input }) {
   const attempts = []
   const details = []
   const answeredCorrectly = []
+  const skipped = []
+  let refusal = null
   for (const item of items) {
-    const { choice, marked, clientId, ...source } = item
-    const selected = projection.selection(source)
-    const chosen = choice ? selected.question.options.find(option => option.label === choice) : null
-    if (choice && !chosen) throw invalid('所选选项不属于这道题。')
-    const segmentId = selected.audio?.segmentId ?? selected.material?.segmentId
-    if (!segmentId) throw requestError(409, 'LISTENING_REC_SEGMENT_UNAVAILABLE', '这道题找不到对应的录音段。')
-    const answer = selected.question.answer
-    // 自己记的错题（考完在整卷页记）：选的其实是正确答案就不记，告诉学生是哪几道；选「忘了」也算错题。
-    if (marked && choice && choice === answer) {
-      answeredCorrectly.push(source.questionId)
-      continue
+    try {
+      const { correct, attempt, detail } = resolveAttempt(projection, item)
+      if (correct) answeredCorrectly.push(item.questionId)
+      else {
+        attempts.push(attempt)
+        details.push(detail)
+      }
+    } catch (error) {
+      // 核对后记的作答：题改过或没了只跳过这一道，同一批别的照记。自己记错题时学生在等结果，照旧整批退回，让 TA 刷新。
+      if (!error.status || error.status >= 500 || item.marked) throw error
+      refusal ??= error
+      skipped.push(item.questionId)
+      console.warn(`[listening-attempts] skipped ${item.paperId} ${item.questionId}: ${error.code}`)
     }
-    attempts.push({
-      ...source, segmentId, choice, marked, clientId, correct: marked ? false : choice && answer ? choice === answer : null,
-      // 指纹由服务器按当前发布版本的题面算，不信客户端。
-      contentFp: questionFingerprint({ family: 'listening', stem: selected.question.stem, options: selected.question.options }),
-      choiceFp: chosen ? optionFingerprint(chosen.text) : null,
-    })
-    details.push({ paperTitle: selected.paperTitle, questionNo: selected.question.questionNo })
   }
+  if (skipped.length === items.length) throw refusal
   if (session && attempts.some(item => item.paperId !== session.paperId)) throw invalid('一次练习只能是同一套卷。')
   const { labelOf, labelsVersion } = labelsOf(context)
   const { recorded, duplicates } = attempts.length
@@ -215,7 +235,7 @@ function saveAttempts({ request, context, input }) {
     // 小海湾花田：今天做过听力题。
     grantStudyDay(context, request, context.resolveDataUserId(context), 'listen')
   }
-  return { recorded, duplicates, answeredCorrectly }
+  return { recorded, duplicates, answeredCorrectly, ...(skipped.length ? { skipped } : {}) }
 }
 
 const DICTATION_WORD = /^[\p{L}\p{N}][\p{L}\p{N}'’‘ʼ.-]{0,39}$/u
@@ -261,7 +281,11 @@ function saveDictation({ context, input }) {
     // 对照后点「不认识」用同一个 clientId 再存一次，改的是同一条。先前那次有没有传到、断没断过网都一样。
     const saved = dictation.clientId ? db.prepare('SELECT id, source_asset_version AS sourceAssetVersion FROM listening_dictations WHERE user_id = ? AND client_id = ?')
       .get(userId, dictation.clientId) : null
-    return recordDictation(db, userId, { ...dictation, ...saved, cause }, new Date().toISOString(), { labelOf, labelsVersion })
+    // 错题上的错因只认和作答同一版的听写：断网补发时那次作答可能记在重新发布后的版本上，跟着它走。
+    const checked = !saved && dictation.sessionId ? db.prepare(`SELECT source_asset_version AS sourceAssetVersion FROM listening_attempts INDEXED BY idx_listening_attempts_question
+      WHERE user_id = ? AND family = 'listening' AND paper_id = ? AND question_id = ? AND session_id = ? LIMIT 1`)
+      .get(userId, dictation.paperId, dictation.questionId, dictation.sessionId) : null
+    return recordDictation(db, userId, { ...dictation, ...checked, ...saved, cause }, new Date().toISOString(), { labelOf, labelsVersion })
   })
   return { id, cause: { id: cause, label: DICTATION_CAUSES[cause], hint: DICTATION_CAUSE_HINTS[cause] } }
 }
@@ -550,7 +574,14 @@ function queryPaperTarget({ context, url }) {
 function itemPaperTargets(input) {
   return (Array.isArray(input?.items) ? input.items.slice(0, MAX_ATTEMPTS) : [])
     .filter(item => typeof item?.paperId === 'string' && PAPER_ID_PATTERN.test(item.paperId))
-    .map(item => ({ paperId: item.paperId, consumerId: 'screen' }))
+    .flatMap(({ paperId, sourceAssetVersion, publicationDigest }) => {
+      const target = { paperId, consumerId: 'screen' }
+      if (!Number.isSafeInteger(sourceAssetVersion) || typeof publicationDigest !== 'string') return [target]
+      // 作答时那一版已经不是现在这一版：对题目要读它，也先在 worker 里备好。
+      const reader = requestPublicationReader()
+      const version = reader?.resolveReadableBinding(paperId, sourceAssetVersion, publicationDigest)?.version_name
+      return version && version !== reader.resolveReadablePublication(paperId)?.version_name ? [target, { ...target, version }] : [target]
+    })
 }
 
 export function createListeningRecRoutes() {
