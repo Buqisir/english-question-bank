@@ -627,6 +627,20 @@ for (const file of readdirSync(new URL('../server/exports/companion-analysis/', 
   const adjective = { facetKey: 'grammar-fill.given.conversion.adjective-to-adjective' }
   assert.equal(grammarTopic({ ...adjective, similarityProfile: { route: 'negative-prefix' } }), '词形转换（形容词加否定前缀）')
   assert.equal(grammarTopic({ ...adjective, similarityProfile: { route: 'suffix-derivation' } }), '词形转换（形容词加后缀）')
+  // "see them conduct a check": the verb as given is do; put and cut stay done (BUB-655).
+  const complement = { facetKey: 'grammar-fill.given.verb.non-finite', role: 'object-complement', form: 'done', similarityForm: 'done' }
+  assert.equal(grammarTopic({ ...complement, hint: 'conduct', answer: 'conduct' }), '非谓语动词（作宾补，do）')
+  assert.equal(grammarTopic({ ...complement, hint: 'cut', answer: 'cut' }), '非谓语动词（作宾补，done）')
+  assert.equal(grammarTopic({ ...complement, hint: 'leave', answer: 'left' }), '非谓语动词（作宾补，done）')
+  // An application essay's title is centred; a salutation, a speech's opening line and a story are not.
+  const { renderWritingModels } = await import('../server/exports/companion-analysis/writing.mjs')
+  const essayOf = (first, isContinuation = false) =>
+    renderWritingModels(null, '', `${first}\nThe first paragraph is here.\nThe second one closes it.`, isContinuation)
+  for (const title of ['My Ideal AI Learning Partner', 'Which Quality Matters Most?', 'A “Small But Beautiful” Study Tour']) {
+    assert.match(essayOf(title), new RegExp(`<p class="model-paragraph model-title">${title.replace('?', '\\?')}</p>`, 'u'), title)
+  }
+  for (const line of ['Dear Peter,', 'Dear Sir or Madam', 'Hello, everyone!', 'I love “my school.”']) assert.doesNotMatch(essayOf(line), /model-title/u, line)
+  assert.doesNotMatch(essayOf('My Ideal Partner', true), /model-title/u)
   const unaligned = render('I grew up in a city. Yet now I live in the countryside, where tea grows, and central heating often fails. It is cold.')
   assert.doesNotMatch(unaligned, /question-stem--en/u, 'texts that do not line up print no sentence')
   assert.match(unaligned, /R56/u)

@@ -56,7 +56,7 @@ export const analysisComponents = [
       'lecture-evidence-label', 'lecture-note',
       'lecture-quote', 'lecture-explain', 'lecture-paragraph', 'lecture-pair', 'lecture-term'] },
   { name: 'ModelEssay', role: '参考范文：英文左对齐，段间小空',
-    classes: ['model-answer', 'model-essay', 'model-paragraph', 'model-signoff'] },
+    classes: ['model-answer', 'model-essay', 'model-paragraph', 'model-title', 'model-signoff'] },
 ]
 
 export const analysisComponentByClass = new Map(analysisComponents.flatMap(component =>

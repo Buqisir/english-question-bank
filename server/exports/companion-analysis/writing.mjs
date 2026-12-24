@@ -151,10 +151,21 @@ function signoffIndex(text, isContinuation) {
     .findLastIndex(line => /^(?:Yours(?:[ ,]+(?:sincerely|faithfully|truly))?|Sincerely|Best (?:regards|wishes)|Kind regards|Regards)[,.]?$/iu.test(line))
 }
 
+// An application essay that opens with its title (My Ideal AI Learning Partner). A salutation or
+// an opening sentence keeps its place in the text.
+function opensWithTitle(text, isContinuation) {
+  const [first = '', ...rest] = isContinuation ? [] : paragraphLines(text)
+  return rest.length >= 2 && !/[.!,:;。！，：；]["”’]?$/u.test(first) && first.split(/\s+/u).length <= 12
+    && !/^(?:Dear|Hi|Hello|Hey|To)\b/iu.test(first)
+}
+
 // One essay: a run-in heading, then its paragraphs; a letter's sign-off lines
 // stay together with the paragraph before them.
 function renderModelEssay(text, label, isContinuation) {
   const paragraphs = paragraphBlocks(isContinuation ? continuationEssayDisplayText(text) : text, 'model-paragraph')
+  if (opensWithTitle(text, isContinuation)) {
+    paragraphs[0] = `<p class="model-paragraph model-title">${escapeHtml(paragraphLines(text)[0])}</p>`
+  }
   const signoff = signoffIndex(text, isContinuation)
   if (signoff > 0) {
     const tail = paragraphs.splice(signoff - 1)

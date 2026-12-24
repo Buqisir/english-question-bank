@@ -58,9 +58,18 @@ function finiteDetails(blank) {
 // A non-finite subject after "it is / it can be ..." in its own sentence is
 // the real subject the formal it stands for (It is common for them to be held).
 const FORMAL_IT = /\bit\s+(?:(?:is|was|'s)|(?:can|could|may|might|must|should|will|would)\s+(?:not\s+)?be|(?:has|had|have)\s+(?:not\s+)?been)\b/iu
+// The server stamps every form without "to" or "ing" as done; the verb given back unchanged
+// (see them conduct a check) is the infinitive without to. Verbs whose participle looks the
+// same (put, cut) stay done.
+const SAME_PARTICIPLE = /^(?:become|bet|broadcast|burst|cast|come|cost|cut|forecast|hit|hurt|let|overcome|put|quit|read|rid|run|set|shut|split|spread|upset)$/u
+function nonFiniteForm(blank) {
+  const [answer, hint] = [blank.answer, blank.hint].map(value => String(value || '').trim().toLowerCase())
+  if (answer && answer === hint && !SAME_PARTICIPLE.test(answer)) return 'do'
+  return FORM[blank.similarityForm] || FORM[blank.form]
+}
 const nonFiniteDetails = (blank, role, lead = '') => [
   role === 'subject' && FORMAL_IT.test(lead) ? '作真正主语' : ROLE[role],
-  FORM[blank.similarityForm] || FORM[blank.form],
+  nonFiniteForm(blank),
 ]
 
 export function grammarTopic(blank, lead = '') {
