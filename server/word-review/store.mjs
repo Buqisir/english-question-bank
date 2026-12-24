@@ -34,10 +34,13 @@ export function placeOfCard(row) {
   return JSON.parse(row.anchor_json).placeId ?? row.source_id
 }
 
+/** 直接加在刚查出来的行上：几千行各复制一遍，比查库还慢。 */
 function withPlaces(row) {
   const anchor = JSON.parse(row.anchor_json)
   const placeId = anchor.placeId ?? row.source_id
-  return { ...row, anchor, senseOf: anchor.sense ?? null, placeIds: [...new Set([placeId, ...(anchor.placeIds ?? [])])], mergedIds: anchor.mergedIds ?? [] }
+  return Object.assign(row, {
+    anchor, senseOf: anchor.sense ?? null, placeIds: anchor.placeIds ? [...new Set([placeId, ...anchor.placeIds])] : [placeId], mergedIds: anchor.mergedIds ?? [],
+  })
 }
 
 /** 复习卡来源的筛选：单词复习页只取 notebook/course，今日听力只取 listening。 */
@@ -121,9 +124,9 @@ export function createWordReviewStore(db) {
       db.prepare('UPDATE word_review_log SET before_json = NULL WHERE user_id = ? AND card_id = ? AND before_json IS NOT NULL').run(userId, intoId)
       db.prepare('DELETE FROM word_review_cards WHERE user_id = ? AND id = ?').run(userId, fromId)
     },
-    /** 词书的卡（source_kind = course）。 */
+    /** 词书的卡（source_kind = course）。每次开页都要全看一遍，只取同步生词本用得上的几列。 */
     courseCards(userId, learner) {
-      return db.prepare(`SELECT * FROM word_review_cards WHERE user_id = ? AND learner = ? AND source_kind = 'course' ORDER BY created_at, id`)
+      return db.prepare(`SELECT id, source_kind, source_id, sense_id, anchor_json, reps, stability FROM word_review_cards WHERE user_id = ? AND learner = ? AND source_kind = 'course' ORDER BY created_at, id`)
         .all(userId, learner).map(withPlaces)
     },
     /** 生词本里删掉、词书里还在学的词：卡改成词书的，进度和作答记录不动。 */
