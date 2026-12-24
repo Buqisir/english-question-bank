@@ -249,6 +249,7 @@ const registry = {
   'scripts/verify-publication-outcome-notices.mjs',
   'scripts/verify-create-once-ui.mjs',
   'scripts/verify-copybook-autosave-ui.mjs',
+  'scripts/verify-copybook-header-browser.mjs',
   'scripts/verify-universal-nck1-publish.mjs',
   'scripts/verify-paper-header-title.mjs',
   'scripts/verify-paper-cover-name.mjs',
