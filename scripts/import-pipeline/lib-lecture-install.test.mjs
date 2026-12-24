@@ -69,6 +69,8 @@ async function mergedPaper(t) {
       const words = draft.modelAnswer.split(' ')
       draft.modelAnswer = `Paragraph one starter. ${words.slice(0, 65).join(' ')}\n\nParagraph two starter. ${words.slice(65).join(' ')}`
     }
+    // Every quote has to stand on the paper.
+    if (key === 'seven') Object.values(draft.questions).forEach(question => { question.topicClues = ['source text'] })
     write(draftPath, draft)
   }
   const merge = spawnSync(process.execPath, [path.join(import.meta.dirname, 'lecture-redo.mjs'), 'merge', '--work', work],
@@ -113,6 +115,16 @@ test('merged lectures are installed before submit and every gap blocks the submi
     assert.ok(existsSync(path.join(paperDir, 'products/analysis.pdf')))
     assert.deepEqual(receipt.groups.map(({ key }) => key), expected.map(({ key }) => key))
     assert.deepEqual(check().problems, [])
+  })
+  await t.test('a quote the paper does not have names its group (D7 of the walk)', () => {
+    const altered = (dir, options) => {
+      const projection = structuredClone(buildNck1ReviewProjection(dir, options))
+      Object.values(projection.analysisSidecars['seven-choices-analysis-v1.json'].questions)[0].topicClues = ['words it never had']
+      return projection
+    }
+    const [problem, ...others] = lectureSubmitProblems({ paperDir, fast, project: altered }).problems
+    assert.deepEqual([problem?.key, problem?.status, others.length], ['seven', 'stale', 0])
+    assert.match(problem.reason, /卷面上没有的话/u)
   })
   for (const { key, path: file } of expected) await t.test(`removing ${key} blocks the submit`, () => {
     const target = path.join(paperDir, file)

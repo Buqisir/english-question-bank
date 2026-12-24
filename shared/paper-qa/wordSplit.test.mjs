@@ -8,7 +8,7 @@ const isWord = (word) => words.has(word.toLowerCase())
 
 test('太原 2025 二模: a word split by a space and a period before a lowercase word fail', () => {
   const findings = checkWordSplits('She was struc k by lightning. Many problems. leaving the library', isWord)
-  assert.deepEqual(findings.map((f) => [f.ruleId, f.level]), [['W1.split-word', 'fail'], ['W2.period-before-lowercase', 'fail']])
+  assert.deepEqual(findings.map((f) => [f.ruleId, f.level]), [['WS1.split-word', 'fail'], ['WS2.period-before-lowercase', 'fail']])
   assert.equal(findings[0].suggested, 'struck')
 })
 
@@ -20,7 +20,7 @@ test('two real words, abbreviations and ellipses pass', () => {
 
 test('review: a split word at any position, sentence-initial too; more abbreviations and dotted names pass', () => {
   for (const text of ['It struc k by lightning.', 'Struc k by lightning, she fell.', 'The tree struc k him.']) {
-    assert.deepEqual(checkWordSplits(text, isWord).map((f) => f.ruleId), ['W1.split-word'], text)
+    assert.deepEqual(checkWordSplits(text, isWord).map((f) => f.ruleId), ['WS1.split-word'], text)
   }
   assert.deepEqual(checkWordSplits('happy adj. able to smile; 5th Ave. and the shop; see www.abc.com. then it. iPhone', isWord), [])
 })

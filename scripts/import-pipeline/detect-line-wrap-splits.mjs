@@ -261,15 +261,16 @@ export function chains(found) {
 export function lineWrapWalkRows(dir) {
   const m = path.join(dir, 'materialization')
   const read = name => readJson(path.join(m, name))
-  const { found } = detect({ materialization: read('nck1-source-materialization-v1.json'),
-    evidence: read('nck1-ocr-source-evidence-v1.json'), confirmation: read('nck1-ocr-source-confirmation-v1.json') })
   const overlay = path.join(dir, 'paragraph-join-review-v1.json')
-  const joined = new Set()
-  if (existsSync(overlay)) {
-    for (const join of readJson(overlay).joins ?? []) {
-      join.fragments.slice(1).forEach((fragment, index) => joined.add(`${join.fragments[index].blockId}\u0000${fragment.blockId}`))
-    }
-  }
+  return lineWrapRows({ materialization: read('nck1-source-materialization-v1.json'),
+    evidence: read('nck1-ocr-source-evidence-v1.json'), confirmation: read('nck1-ocr-source-confirmation-v1.json') },
+  existsSync(overlay) ? readJson(overlay).joins ?? [] : [])
+}
+
+export function lineWrapRows(sources, joins = []) {
+  const { found } = detect(sources)
+  const joined = new Set(joins.flatMap(join => join.fragments.slice(1)
+    .map((fragment, index) => `${join.fragments[index].blockId}\u0000${fragment.blockId}`)))
   const words = (text, side) => { const list = text.trim().split(/\s+/u); return (side === 'end' ? list.slice(-4) : list.slice(0, 4)).join(' ') }
   return found.filter(entry => !joined.has(entry.blockIds.join('\u0000'))).map(entry => ({
     ruleId: 'S2.line-wrap-split', level: 'candidate', source: '源稿',

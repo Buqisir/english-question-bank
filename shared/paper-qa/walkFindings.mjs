@@ -86,6 +86,7 @@ const ROUTES = [
   ['W4.', 1, 'repair'], // option end punctuation differs inside one question
   ['W8.', 2, 'repair'], // paragraph not split
   ['W12.', 2, 'repair'], // passage title typeset as body text
+  ['WS', 1, 'source-check'], // a word cut by a space, a full stop for a comma: only the source page tells
   ['W', 5, 'code-ticket'], // page geometry: option columns, mobile chrome, rhythm
   ['T5.', 6, 'code-ticket'], // answer-only section headings
   // The option letter is drawn by the renderer apart from the option text (data has no label in
@@ -97,6 +98,14 @@ const ROUTES = [
   ['S2.', 2, 'repair'], // same-page hard line wrap split into paragraphs (BUB-536)
   ['S', 1, 'repair'],
   ['A1.', 1, 'answer'],
+  ['O1.', 1, 'repair'], // a line overwritten by its neighbour: put back from the page's own reading
+  ['O2.', 1, 'source-check'], // two lines changed places
+  // Text of another part run on to a script or a sample essay (BUB-673). X0 is not here: the check did not run.
+  ['X1.foreign-text', 1, 'source-check'],
+  ['X2.', 1, 'source-check'],
+  ['X3.', 1, 'source-check'],
+  ['X4.', 1, 'source-check'],
+  ['F1.', 6, 'code-ticket'], // a character the paper fonts cannot draw
   // Lecture rail (BUB-627). Not shown or not clickable belongs to this paper until someone says
   // otherwise. A missing mark is the page's quote matching: the known causes were fixed in BUB-633, so
   // one seen now is new and needs its own ticket. A quote the paper does not have at all is D7 and

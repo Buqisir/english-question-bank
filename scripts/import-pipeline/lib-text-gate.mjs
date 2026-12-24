@@ -4,20 +4,16 @@
 // five times, one question at a time.
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
-import { checkGoldenText } from '../../shared/paper-qa/goldenText.mjs'
-import { enumerateSpellingTargets } from '../../server/paper-import/spellingReview.mjs'
 import { lineWrapWalkRows } from './detect-line-wrap-splits.mjs'
-import { dataQaIssues, isDecided, issueKey } from './lib-paper-qa.mjs'
+import { repeatedPageTops } from '../../shared/paper-qa/dataText.mjs'
+import { dataQaIssues, isDecided, storedTextIssues } from './lib-paper-qa.mjs'
 import { overwrittenLines } from './lib-line-restore.mjs'
 import { blockItem } from './lib-structure-repair.mjs'
 
 // The writing box (G1/G2) has its own stop with its own way out; an answer's capital letter (A1) is
 // the Owner's to correct and changes no passage. Both keep their check at finish as well.
 const ELSEWHERE = /^(?:G1|G2|A1)\./u
-// A split is a candidate for the finished paper, but here it decides what the writers read.
-const SPLIT = /^(?:S1|S2)\./u
-// Quotes, dashes, spacing and stray characters read the same here as on the page. Gloss brackets and
-// headings (T4, T5) get their spacing when the page is rendered, so only finish can judge them.
+// Quotes, dashes, spacing and stray characters read the same here as on the page.
 const AS_PRINTED = /^T[1236]\./u
 
 /** Open findings on the text as it stands after the spelling review. */
@@ -26,16 +22,11 @@ export function textGateIssues({ paperDir, materialization, paragraphJoins = [],
   const sources = { evidence: read('nck1-ocr-source-evidence-v1.json'), confirmation: read('nck1-ocr-source-confirmation-v1.json') }
   const blocks = new Map(materialization.groups.flatMap(group => (group.blocks ?? []).map(block => [block.blockId, { group, block }])))
   const lineWraps = lineWrapWalkRows(paperDir)
-  const wanted = issue => !ELSEWHERE.test(issue.ruleId) && (issue.level === 'fail' || SPLIT.test(issue.ruleId))
-  const issues = dataQaIssues(materialization, { ...(words ? { words } : {}), paragraphJoins, lineWraps, overwritten: overwrittenLines(sources) }).filter(wanted)
-  // The key is the one finish computes for the products, so one decision serves both.
-  for (const text of new Set(enumerateSpellingTargets(materialization).map(({ before }) => before))) {
-    for (const finding of checkGoldenText(text, { pairQuotes: false })) {
-      if (finding.level !== 'fail' || !AS_PRINTED.test(finding.ruleId)) continue
-      const key = issueKey(finding, text)
-      if (!issues.some(issue => issue.key === key)) issues.push({ key, ruleId: finding.ruleId, level: 'fail', message: finding.message, excerpt: finding.excerpt })
-    }
-  }
+  const wanted = issue => !ELSEWHERE.test(issue.ruleId) && issue.level === 'fail'
+  const issues = dataQaIssues(materialization, { ...(words ? { words } : {}), paragraphJoins, lineWraps, overwritten: overwrittenLines(sources),
+    pageMarks: repeatedPageTops(sources.confirmation) }).filter(wanted)
+  issues.push(...storedTextIssues(materialization).filter(issue => issue.level === 'fail' && AS_PRINTED.test(issue.ruleId)
+    && !issues.some(({ key }) => key === issue.key)))
   return issues.filter(issue => !isDecided(issue, decisions)).map(issue => {
     const pair = issue.blockIds?.map(blockId => blocks.get(blockId))
     if (!pair) return issue

@@ -52,6 +52,7 @@ execFileSync(process.execPath, [
   'server/paper-import/sourceReferenceSourceTitles.test.mjs',
   // Import paper QA gate and golden typography (source-text-review-v5).
   'shared/paper-qa/answerKey.test.mjs',
+  'shared/paper-qa/dataText.test.mjs',
   'shared/paper-qa/goldenText.test.mjs',
   'shared/paper-qa/goldenTypography.test.mjs',
   'shared/paper-qa/listeningEdges.test.mjs',
@@ -62,7 +63,6 @@ execFileSync(process.execPath, [
   'shared/paper-qa/writingGivens.test.mjs',
   'shared/paper-qa/writingGivenRoles.test.mjs',
   'shared/paper-qa/sourceEssays.test.mjs',
-  'shared/paper-qa/unknownWords.test.mjs',
   'scripts/import-pipeline/listening-edge-gate.test.mjs',
   'shared/paper-qa/walkFindings.test.mjs',
   'shared/paper-qa/lecturePanel.test.mjs',
@@ -72,6 +72,7 @@ execFileSync(process.execPath, [
   'shared/analysis/joinedPassage.test.mjs',
   'shared/analysis/figureEvidence.test.mjs',
   'scripts/import-pipeline/lib-paper-qa.test.mjs',
+  'scripts/import-pipeline/scan-library.test.mjs',
   'scripts/import-pipeline/text-review-flags.test.mjs',
 ], { cwd: root, stdio: 'inherit' })
 

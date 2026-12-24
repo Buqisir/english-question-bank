@@ -1,4 +1,4 @@
-// 獭獭词典第二档：篇章词汇难度、真题高频搭配、完形常同组选项、听真题里怎么读。导题疑似错字在 shared/paper-qa/unknownWords.mjs。
+// 獭獭词典第二档：篇章词汇难度、真题高频搭配、完形常同组选项、听真题里怎么读。
 // 方案 https://claude.ai/artifact/DTp31GLMv9yP9pRnr3cy79 。全部是确定性统计，只读第 1 期出现索引
 // （index.db 只读句柄，表见 docs/cuts/otter-index/contract.md），不写库、不调模型。
 // 可见范围沿用索引口径：软发布卷只给 viewer.staff；答案派生数据（选项对错、答案行）一律不用。

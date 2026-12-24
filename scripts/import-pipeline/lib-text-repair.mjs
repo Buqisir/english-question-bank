@@ -129,7 +129,7 @@ export function planReviewTextEdits(review, rules, extraEdits = new Map(), empha
 }
 
 // W4: one question's options end with a period in some and not in others. The majority form wins
-// (as checkOptionPunctuation in shared/paper-qa/goldenText.mjs picks the odd ones out).
+// (as optionPeriodsDiffer in shared/paper-qa/dataText.mjs finds them).
 // prefix: the question's options pointer, e.g. /groups/3/questions/1/options/ or /listening/questions/2/options/.
 export function optionPunctuationEdits(review, prefix) {
   const targets = review.targets.filter(target => target.jsonPointer.startsWith(prefix) && target.jsonPointer.endsWith('/text'))

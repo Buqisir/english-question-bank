@@ -2,7 +2,7 @@
 // every question and every blank the published lecture files cover, and record what the reader sees.
 // Read-only: it only clicks. The verdicts are in shared/paper-qa/lecturePanel.mjs.
 import path from 'node:path'
-import { expectedSidecars, judgeLecture, judgeLectureConsole, lectureItems, lectureWithoutText, railShows } from '../../shared/paper-qa/lecturePanel.mjs'
+import { absentQuoteClicks, expectedSidecars, judgeLecture, judgeLectureConsole, lectureItems, lectureWithoutText, railShows } from '../../shared/paper-qa/lecturePanel.mjs'
 
 const SETTLE_MS = 2500
 // Two clicks closer than the page's 500 ms double-click window select a word instead of a question.
@@ -56,7 +56,7 @@ export async function walkLecture({ page, open, analyses, mobile, outDir, settle
   }
   const rounds = items.map((item) => ({ item, targets: targetsOf(item) }))
   const clicks = [...gaps.map((item) => ({ item, via: '解析文件', seen: { gap: true } })),
-    ...items.filter(({ absentQuotes }) => absentQuotes?.length).map((item) => ({ item, via: '解析文件', seen: { absent: true } }))]
+    ...absentQuoteClicks(items)]
   const opened = clicks.length
   const shots = []
   const shotFamilies = new Set()

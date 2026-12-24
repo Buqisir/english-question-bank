@@ -1,0 +1,72 @@
+import assert from 'node:assert/strict'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+import { test } from 'node:test'
+import { latestVersionDir, readPublishedPaper, scanRange } from './lib-library-scan.mjs'
+import { libraryList, queuePlaces } from './scan-library.mjs'
+
+const write = (file, value) => { mkdirSync(path.dirname(file), { recursive: true }); writeFileSync(file, JSON.stringify(value)) }
+
+function library(t) {
+  const root = mkdtempSync(path.join(tmpdir(), 'library-scan-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  const paper = (id, version) => path.join(root, id, 'versions', version)
+  const before = 'The old man had a bad day. It was the the end.'
+  const at = before.indexOf('the the')
+  const materialization = {
+    schemaVersion: 'nck1-source-materialization-v4', groups: [{ family: 'reading', blocks: [{ kind: 'paragraph', role: 'body', blockId: 'p1', content: [{ kind: 'text', text: before }] }],
+      questions: [{ questionId: 'q1', canonicalNumber: 21, stem: 'Why?', options: [{ label: 'A', text: 'He left.' }, { label: 'B', text: 'He stayed' }] }] }],
+    answers: [{ questionId: 'q1', value: 'A' }], listening: { transcript: [{ segmentId: 'segment-1', text: 'M: Old words.' }], questions: [] },
+  }
+  // The newest version by number, not by name.
+  write(path.join(paper('paper-a', 'v9'), 'source-evidence/x.bin'), { schemaVersion: 'nck1-source-materialization-v4', groups: [], answers: [] })
+  const a = paper('paper-a', 'v10')
+  write(path.join(a, 'source-evidence/m.bin'), materialization)
+  write(path.join(a, 'source-evidence/r.bin'), { schemaVersion: 'source-text-review-v3', targets: [{ jsonPointer: '/groups/0/blocks/0/content/0/text', before, corrections: [{ start: at, before: 'the the', after: 'the' }] }] })
+  write(path.join(a, 'answer-key.json'), { answers: { q1: { questionId: 'q1', answer: 'B' } } })
+  write(path.join(a, 'analyses/listening-analysis-v1.json'), { materials: { m1: { segmentId: 'segment-1', transcript: 'M: New words.' } } })
+  mkdirSync(path.join(root, 'paper-b/versions/v1'), { recursive: true })
+  mkdirSync(path.join(root, 'not-a-paper'))
+  write(path.join(paper('paper-c', 'v1'), 'source-evidence/m.bin'), { schemaVersion: 'nck1-source-materialization-v4', groups: 'broken' })
+  return root
+}
+
+test('a published paper is read as its readers see it: reviewed text, corrected answers, published scripts', t => {
+  const root = library(t)
+  const paper = readPublishedPaper(latestVersionDir(root, 'paper-a'))
+  assert.equal(paper.materialization.groups[0].blocks[0].content[0].text, 'The old man had a bad day. It was the end.')
+  assert.equal(paper.source.groups[0].blocks[0].content[0].text, 'The old man had a bad day. It was the the end.')
+  assert.equal(paper.materialization.answers[0].value, 'B')
+  assert.equal(paper.materialization.listening.transcript[0].text, 'M: New words.')
+})
+
+test('the scan lists findings and says what it could not check; a range picks up where the last one ended', t => {
+  const root = library(t)
+  const { reports, next, total } = scanRange(root)
+  assert.deepEqual([reports.length, next, total], [3, null, 3])
+  assert.deepEqual(reports[0].issues.map(({ ruleId }) => ruleId), ['W4.option-period-mismatch'])
+  assert.ok(reports[0].unchecked.some(text => text.startsWith('S2')))
+  assert.deepEqual([reports[1].issues, reports[1].unchecked], [[], ['全部（没有封存的源稿）']])
+  assert.equal(reports[2].failed, true)
+  const first = scanRange(root, { budgetMs: -1 })
+  assert.deepEqual([first.reports.length, first.next], [1, 1])
+  assert.equal(scanRange(root, { from: 1, maxPacked: 1 }).next, 2)
+})
+
+test('one list, worst paper first, with the republish list each paper already stands on', () => {
+  const issue = (ruleId, level) => ({ key: ruleId, ruleId, level, excerpt: 'a\tb', message: 'm' })
+  const reports = [
+    { paperId: 'paper-a', version: 'v1', issues: [issue('W8.paragraph-not-split', 'candidate')], unchecked: [] },
+    { paperId: 'paper-b', version: 'v2', issues: [issue('W8.paragraph-not-split', 'candidate'), issue('X1.foreign-text', 'fail')], unchecked: ['S2'] },
+    { paperId: 'paper-c', version: 'v1', issues: [], unchecked: ['全部'] },
+  ]
+  const places = queuePlaces([{ name: '返修', text: '序号\t卷\n1\tpaper-b\t备注' },
+    { name: '补解析', text: 'paper-b\npaper-b\n', log: '{"paperId":"paper-b","step":"tried"}\n{"paperId":"paper-b","step":"published"}\n' }])
+  const { summary, tsv, markdown } = libraryList({ reports, places })
+  assert.deepEqual(summary.map(({ ruleId, count, papers, route }) => [ruleId, count, papers, route]), [['W8.paragraph-not-split', 2, 2, 'repair'], ['X1.foreign-text', 1, 1, 'source-check']])
+  const rows = tsv.trim().split('\n').slice(1).map(row => row.split('\t'))
+  assert.deepEqual(rows.map(row => [row[0], row[2], row[5]]), [['paper-b', 'X1.foreign-text', '返修、补解析（已发）'], ['paper-b', 'W8.paragraph-not-split', '返修、补解析（已发）'], ['paper-a', 'W8.paragraph-not-split', '没排']])
+  assert.match(markdown, /没查全的卷[\s\S]*paper-c：全部/u)
+  assert.equal(libraryList({ reports, rules: ['X'] }).summary.length, 1)
+})
