@@ -156,7 +156,8 @@ export function createWordReviewRuntime({
 
   /** 生词本里每一处原句一张卡：缺的补上，生词本里删掉的跟着删。 */
   function syncNotebook(store, db, userId, prefs, nowIso, viewer) {
-    if (!prefs.autoFromNotebook) return { added: 0, removed: 0 }
+    if (!prefs.autoFromNotebook) return { added: 0, removed: 0, unread: null }
+    const unread = new Set()
     // 生词本 v2（词 + 出处，main 9aad6964 起）：出处 id 沿用旧语境 id，卡的来源键不变。
     const words = new Map(db.prepare('SELECT * FROM vocabulary_notebook_words WHERE user_id = ? AND deleted_at IS NULL').all(userId).map((word) => [word.id, word]))
     const contexts = db.prepare('SELECT * FROM vocabulary_notebook_occurrences WHERE user_id = ? AND deleted_at IS NULL').all(userId)
@@ -169,11 +170,13 @@ export function createWordReviewRuntime({
         if (!word) continue
         const known = existing.delete(row.id)
         // 两本词典都没有释义的词不进复习：卡背是空的，没法判断记没记住。补了词条下次自动进来；已有的卡先收起，进度留着。
-        // 词典还没加载好时读不出释义，不算没有：卡照旧，这一次先不出。
+        // 词典还没加载好时读不出释义，不算没有：收着的照旧收着，没收的这一次先不出、也不算进「今天 N 张」。
         const gloss = glossAt(word, row, viewer)
-        const answerable = Boolean(gloss.text || gloss.unread)
-        if (known) store.setSuspended(userId, 'self', 'notebook', row.id, !answerable, nowIso)
-        if (!answerable) continue
+        if (gloss.unread) unread.add(row.id)
+        else {
+          if (known) store.setSuspended(userId, 'self', 'notebook', row.id, !gloss.text, nowIso)
+          if (!gloss.text) continue
+        }
         const range = targetInSentence(row)
         if (!range) continue
         const context = { ...row, lexical_key: word.word_key, entry_id: word.entry_id, headword: word.headword, pronunciation_json: word.pronunciation_json, selection_start: range.start, selection_end: range.end }
@@ -214,7 +217,7 @@ export function createWordReviewRuntime({
       }
       const removed = store.deleteCardsBySource(userId, 'self', 'notebook', existing)
       db.exec('COMMIT')
-      return { added, removed }
+      return { added, removed, unread }
     } catch (error) {
       db.exec('ROLLBACK')
       throw error
@@ -228,6 +231,13 @@ export function createWordReviewRuntime({
       if (word) return glossAt(word, place, viewer)
     }
     return { pos: null, text: row.gloss_zh || null }
+  }
+
+  /** 该出、但这一刻读不出释义的词卡：队列里不出，数量里也不算，两边才对得上。unread 是刚同步出来的；没同步就现读。 */
+  function waitingOnDictionary(store, db, userId, learner, nowIso, kinds, unread, viewer) {
+    if (unread?.size === 0) return []
+    return store.openNotebookCards(userId, learner, nowIso, kinds)
+      .filter((row) => (unread ? unread.has(row.source_id) : glossOfCard(db, row, viewer).unread))
   }
 
   function cardDto(row, at, gloss) {
@@ -291,13 +301,17 @@ export function createWordReviewRuntime({
       const nowIso = at.toISOString()
       return withStore((store, db) => {
         const prefs = readPrefs(store, userId, learner)
-        syncNotebook(store, db, userId, prefs, nowIso, viewer)
+        const { unread } = syncNotebook(store, db, userId, prefs, nowIso, viewer)
         const dayStart = startOfLocalDay(at, timeZone)
         const kinds = sources === 'listening' ? LISTENING_SOURCE_KINDS : WORD_SOURCE_KINDS
         // 上限按复习对象一天算，单词和听写共用；取卡时按页面筛来源。
-        const due = store.dueCards(userId, learner, nowIso, Math.max(0, prefs.dailyReviewMax - store.reviewsSince(userId, learner, dayStart)), kinds)
+        // 读不出释义的不占名额：多取这么多张，去掉以后再按上限截。
+        const waiting = new Set(waitingOnDictionary(store, db, userId, learner, nowIso, kinds, unread, viewer).map((row) => row.id))
+        const readable = (take, limit) => take(limit + waiting.size).filter((row) => !waiting.has(row.id)).slice(0, limit)
+        const due = readable((limit) => store.dueCards(userId, learner, nowIso, limit, kinds),
+          Math.max(0, prefs.dailyReviewMax - store.reviewsSince(userId, learner, dayStart)))
         const startedToday = store.newCardsStartedSince(userId, learner, dayStart)
-        const fresh = store.newCards(userId, learner, Math.max(0, prefs.dailyNew - startedToday), kinds)
+        const fresh = readable((limit) => store.newCards(userId, learner, limit, kinds), Math.max(0, prefs.dailyNew - startedToday))
         return {
           asOf: nowIso,
           prefs,
@@ -351,15 +365,18 @@ export function createWordReviewRuntime({
       const at = clock()
       return withStore((store, db) => {
         const prefs = readPrefs(store, userId, learner)
-        if (sync) syncNotebook(store, db, userId, prefs, at.toISOString(), viewer)
+        const unread = sync ? syncNotebook(store, db, userId, prefs, at.toISOString(), viewer).unread : null
         const kinds = sources === 'listening' ? LISTENING_SOURCE_KINDS : WORD_SOURCE_KINDS
         const dayStart = startOfLocalDay(at, timeZone)
         const counts = store.counts(userId, learner, at.toISOString(), kinds)
         const startedToday = store.newCardsStartedSince(userId, learner, dayStart)
-        const newToday = Math.min(counts.fresh || 0, Math.max(0, prefs.dailyNew - startedToday))
+        const waiting = waitingOnDictionary(store, db, userId, learner, at.toISOString(), kinds, unread, viewer)
+        const waitingNew = waiting.filter((row) => row.state === 0).length
+        const due = (counts.due || 0) - (waiting.length - waitingNew)
+        const newToday = Math.min((counts.fresh || 0) - waitingNew, Math.max(0, prefs.dailyNew - startedToday))
         return {
-          today: (counts.due || 0) + newToday,
-          due: counts.due || 0,
+          today: due + newToday,
+          due,
           newToday,
           mastery: { fresh: counts.fresh || 0, learning: counts.learning || 0, known: counts.known || 0 },
           total: counts.total || 0,

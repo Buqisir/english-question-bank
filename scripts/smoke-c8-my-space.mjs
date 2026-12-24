@@ -14,7 +14,6 @@ import { rebuildGroupOwnershipFixture } from './lib/groupOwnershipFixture.mjs'
 import { checkDataRoots } from './lib/checkDataRoots.mjs'
 import { seedBankDatabaseWithConfirmedCanonicalGroups } from '../test-fixtures/paper-canonical/confirmedBankFixture.mjs'
 import { waitForDictionary } from './lib/dictionaryReady.mjs'
-import { paperName } from '../shared/paper-title/shortPaperTitle.mjs'
 
 const rootDir = fileURLToPath(new URL('..', import.meta.url))
 const { chromium } = createRequire(new URL('../app/package.json', import.meta.url))('playwright')
@@ -598,7 +597,7 @@ async function notebookWorkflow(desktop, mobile, origin, paperId, groupId) {
   assert.notEqual(first.contextId, second.contextId)
   const detailUrl = `${origin}/?view=vocabulary-notebook&paperId=${paperId}`
   // 这份样卷不在词典索引里，没有卷名原文，按卷号写。
-  const notebookPaperName = paperName(paperId, null)
+  const notebookPaperName = '2026 试卷'
 
   const delayedBroadcast = await holdResponse(desktop, '**/api/vocabulary-notebook/contexts')
   await (await selectWordFromPaper(desktop, group, 'lunar')).click()
