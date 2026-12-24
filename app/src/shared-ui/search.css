@@ -3,7 +3,7 @@
  * 颜色、圆角、影子只用 tokens.css 的变量：原来写的 --desk-raised / --desk-ink / --desk-muted 换成同值的
  * --eqb-color-paper / --eqb-color-text / --eqb-color-text-muted（都是 #FFFFFF / #1B2B33 / #5A6C75）。
  * 几个不在间距阶梯上的内边距（10 / 18 / 6）和位置（48 / 84 / 40）是原值，照搬，缺口记在 docs/design-gaps.md
- * 「2026-11-15 搜索框构件的几处尺寸」。宽度和在一行里怎么摆不在这里，见 App.css 的 .concierge-intent-bar。 */
+ * 「2026-11-15 搜索框构件的几处尺寸」。宽度和在一行里怎么摆不在这里，见 ConciergeDesk.css 的 .concierge-intent-bar。 */
 
 /* ── 框 ─────────────────────────────────────────────────── */
 
@@ -160,7 +160,7 @@
   outline-offset: 2px;
 }
 
-/* 没字可搜时是灰色回车（没东西可发就不亮）。本条 (0,2,0) 覆盖 App.css 全站 button:disabled (0,1,1) 的 opacity 0.55。 */
+/* 没字可搜时是灰色回车（没东西可发就不亮）。本条 (0,2,0) 覆盖 appShell.css 全站 button:disabled (0,1,1) 的 opacity 0.55。 */
 .eqb-search-submit:disabled {
   background: transparent;
   color: var(--eqb-color-text-muted);

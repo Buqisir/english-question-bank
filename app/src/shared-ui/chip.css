@@ -78,7 +78,7 @@
 }
 
 /* 选中：实的。选中底（--eqb-color-state-selected）、墨字、字重 600、边透明（2026-11-07 起不用填充色，全站灰阶）。
- * 本条 (0,3,0) 写在 [data-fluid-hover-active] 那条 (0,3,0) 后面，同特指度按先后赢：滑块停在选中的胶囊上时由「选中再悬停」那条接手，App.css 会把滑块藏掉免得叠两层。 */
+ * 本条 (0,3,0) 写在 [data-fluid-hover-active] 那条 (0,3,0) 后面，同特指度按先后赢：滑块停在选中的胶囊上时由「选中再悬停」那条接手，FluidHoverList.css 会把滑块藏掉免得叠两层。 */
 .eqb-chip[data-kind='toggle'][aria-pressed='true'] {
   border-color: transparent;
   background: var(--eqb-color-state-selected);

@@ -24,7 +24,7 @@
      页面底和白卡片上深浅几乎一样（悬停 ΔL* 5.0 / 5.3，选中再悬停 8.0 / 8.5），保留桌色的蓝调。
      悬停 = 8.7%；选中 = 同悬停，但必须再带一个不靠灰的标记（字重、墨字、下划线、勾、图标、边线）；
      鼠标停在已选中的项上 = 13.9%，深一档。
-     半透明会叠加：选中项自己有底色时，它下面的滑块要藏掉（App.css「灰态底：别叠两层」）。
+     半透明会叠加：选中项自己有底色时，它下面的滑块要藏掉（FluidHoverList.css「灰态底：别叠两层」）。
      灰块上的淡墨小字换成次墨（见下面 --eqb-state-lift 那几条），淡墨压在灰上不到 4.5:1。
      规范和清点见 design/components-2026-11-13/state-fill-2026-11-17/README.md。 */
   --eqb-color-state-hover: rgba(31, 90, 122, 0.087);
@@ -103,14 +103,14 @@
   --eqb-space-5: 24px;
 
   /* 触屏点击区（DESIGN.md §5「点击区」，Owner 2026-11-20 定）：触屏（pointer: coarse）上，旁边有空地的键用透明 ::after
-     往外扩到这么大，样子不变；挤着的（子页顶栏导航、行里的小图标键）不扩，首页顶栏导航只加高（App.css）。鼠标下仍按 24 的底线（WCAG 2.2 2.5.8）。
+     往外扩到这么大，样子不变；挤着的（子页顶栏导航、行里的小图标键）不扩，首页顶栏导航只加高（AppTopbar.css）。鼠标下仍按 24 的底线（WCAG 2.2 2.5.8）。
      44 是苹果的触控建议、WCAG 2.5.5 的 AAA 档。外扩写成 inset: min(0px, calc(50% - var(--eqb-target-touch) / 2))：够 44 的那一边不伸。 */
   --eqb-target-touch: 44px;
 
   /* 等待（DESIGN.md §5「Waiting 等待」：门槛、灰块）。等待第六轮（2026-11-15）从各处字面量收进来（docs/design-gaps.md 2026-11-15 条）：
      JS 的 useDelayedBusy（门槛、最短停留）、main.tsx 启动壳（灰块对相位）都读这里，CSS 的 waiting.css 灰块、index.css 启动壳门槛也用这里。
      show-delay 等这么久还没好才出等待的样子；min-visible 出了就至少留这么久；breathe-cycle 灰块一呼一吸一圈。
-     和 --motion-*（动效时长，App.css）分开：这三个是「等多久」，不是「动多快」。 */
+     和 --motion-*（动效时长，motion.css）分开：这三个是「等多久」，不是「动多快」。 */
   --wait-show-delay: 300ms;
   --wait-min-visible: 500ms;
   --wait-breathe-cycle: 1800ms;

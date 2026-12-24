@@ -15,6 +15,7 @@
  */
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
+import { readAppCss } from './lib/appCss.mjs'
 import { fileURLToPath } from 'node:url'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -37,7 +38,7 @@ function read(relPath) {
 }
 
 const appTsx = read('app/src/App.tsx')
-const appCss = read('app/src/App.css')
+const appCss = readAppCss()
 
 // ------------------------------------------------------------------ 1. dead symbols gone from App.tsx
 

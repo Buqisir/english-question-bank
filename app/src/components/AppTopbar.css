@@ -1,0 +1,483 @@
+/* AppTopbar 的样式。 */
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  min-height: 48px;
+  padding: 0 32px;
+  /* 北星：顶栏透明融入纸底，无缝合线。全站无 sticky。 */
+  background: transparent;
+}
+
+.topbar-identity {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  /* 长标题在手机上收成省略号，不把顶栏撑宽（做课件）。 */
+  min-width: 0;
+}
+
+.topbar-brand-mark {
+  flex-shrink: 0;
+  display: block;
+  width: 32px;
+  height: 24px;
+  /* 背景图而不是 <img>：换页重挂顶栏时不空一帧（BUB-499）。 */
+  background: image-set(url('/brand/mark-32.png') 1x, url('/brand/mark.svg') 2x) center / contain no-repeat;
+}
+
+.topbar-brand-wordmark {
+  display: block;
+  width: 31px;
+  height: 20px;
+  flex-shrink: 0;
+  background: image-set(url('/brand/wordmark-15.png') 1x, url('/brand/wordmark.svg') 2x) center / contain no-repeat;
+}
+
+.topbar-brand-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--eqb-color-text, #1F1F1D);
+  line-height: 1.5;
+}
+
+.topbar-avatar {
+  width: 28px;
+  height: 28px;
+  /* 圆角方块，和浏览器图标同形（BRAND.md §7 第 105 条）。圆角按圆角族取：28px 高按「按高度选档」用 control 8px，
+   * 约是边长的 29%，比浏览器图标的 22% 略圆一点（放大 4 倍对照见 design/components-2026-11-13/migrate-chip-r2/README.md，
+   * 原寸下差别很小）。6px 不在圆角族里（DESIGN.md §5、scripts/verify-radius-family.mjs）。 */
+  border-radius: var(--eqb-radius-control);
+  display: block;
+  flex-shrink: 0;
+  object-fit: cover;
+  background: url('/brand/avatar.svg') center / cover no-repeat;
+}
+
+/* ui-shell-unify: unified AppTopbar vocabulary. `.topbar-sub` is the
+   compact sub-page form (wordmark + page title instead of the full
+   brand block). Workspace tools stay in per-page sticky tool cards
+   (CR MF-1 disposition), not in the shell bar. */
+.topbar-sub {
+  padding: 0 24px;
+}
+
+.topbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* 「返回找题」是共用按钮构件（shared-ui/Button，次要灰小号），样子归构件管；这里只管它在顶栏里的位置。
+ * 构件左边有 8px 内边距，往左让出同样多，箭头仍和页面内容左边对齐，悬停底伸到对齐线外面。 */
+.topbar-back {
+  flex-shrink: 0;
+  margin-inline-start: calc(-1 * var(--eqb-space-2));
+}
+
+/* 任务模式（AppTopbar task，Owner 2026-12-07 定「任务中收起」）：一行「← 退出 · 任务名 · 位置」，进度靠右。
+ * 窄屏也不竖排、不把退出键收成只剩图标：这一行只有三样东西，放得下，而且「退出」要一眼认得出。 */
+.topbar.topbar-task {
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+}
+
+.topbar-task-exit {
+  flex-shrink: 0;
+  margin-inline-start: calc(-1 * var(--eqb-space-2));
+}
+
+.topbar-task-identity {
+  min-width: 0;
+}
+
+.topbar-task-detail,
+.topbar-task-progress {
+  color: var(--muted);
+  font-size: 13px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.topbar-task-detail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.topbar-task-progress {
+  flex-shrink: 0;
+}
+
+.topbar-sub .topbar-brand-title {
+  flex-shrink: 0;
+  white-space: nowrap;
+  font-size: 13px;
+  /* 子页的主角是卷子：站名退成弱墨 500，卷名（.topbar-page-title）升成墨色。
+     Owner 2026-09-15：「英语题库工作台 · 卷名」原本站名粗黑、卷名灰，主次倒了。 */
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.topbar-page-sep {
+  flex-shrink: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.topbar-page-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  /* B路小账: paper-intelligence 视图页标题溢出容器 39px——flex 子项
+     min-width:0 允许收缩，但没有硬上限时长标题仍会撑出可视边界；补一个
+     具体上限让 ellipsis 稳定触发。 */
+  max-width: 320px;
+}
+
+/* 卷名改名（Owner 2026-12-06「改卷名那里更 friendly」）。平时：名字后面一直留一支淡铅笔，一看就知道能改；
+   悬停垫一层悬停灰（和按钮同一档 --eqb-color-state-hover）。点了以后：输入框和平时的字一样大、一样粗、
+   位置不动（Atlassian Inline edit：看的样子和改的样子同一个尺寸），宽度跟着字走，名字全选（Chakra UI Editable）。
+   底色和焦点环往四周伸 6px / 3px，用等量的负外边距抵掉，字的位置不变。 */
+.topbar-page-title-editable {
+  align-items: center;
+  background: none;
+  border: none;
+  border-radius: var(--eqb-radius-control);
+  color: var(--ink);
+  cursor: text;
+  display: inline-flex;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  gap: 6px;
+  max-width: 320px;
+  min-width: 0;
+  padding: 3px 6px;
+  /* 只抵左边和上下：右边留着原来的空，焦点环不贴到「已保存」上。 */
+  margin: -3px 0 -3px -6px;
+  transition: background-color var(--motion-state);
+  white-space: nowrap;
+}
+
+.topbar-page-title-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.topbar-page-title-editable:hover {
+  background: var(--eqb-color-state-hover);
+}
+
+/* 键盘焦点用全站墨环（DESIGN §4），不用浏览器默认的 1px 细框。 */
+.topbar-page-title-editable:focus-visible {
+  outline: 2px solid var(--eqb-color-action);
+  outline-offset: 0;
+}
+
+/* 触屏点击区扩到 44（Owner 2026-11-20 定，tokens.css --eqb-target-touch）：同样用内边距加负外边距往上下多伸，布局不动。 */
+@media (pointer: coarse) {
+  .topbar-page-title-editable,
+  .topbar-page-title-field {
+    padding-block: 13px;
+    margin-block: -13px;
+  }
+}
+
+.topbar-page-title-pencil {
+  color: var(--muted);
+  flex-shrink: 0;
+  opacity: 0.6;
+  transition: opacity var(--motion-state), color var(--motion-state);
+}
+
+.topbar-page-title-editable:hover .topbar-page-title-pencil,
+.topbar-page-title-editable:focus-visible .topbar-page-title-pencil {
+  color: var(--ink);
+  opacity: 1;
+}
+
+/* 输入框宽度跟着字走：隐形的同字副本（::after，data-value）和输入框叠在同一格，格子按副本撑开。 */
+.topbar-page-title-field {
+  border-radius: var(--eqb-radius-control);
+  display: inline-grid;
+  font-size: 13px;
+  font-weight: 500;
+  margin: -3px 0 -3px -6px;
+  max-width: 320px;
+  min-width: 0;
+  outline: 2px solid var(--eqb-color-action);
+  outline-offset: 0;
+  padding: 3px 6px;
+  background: var(--panel);
+}
+
+.topbar-page-title-field::after {
+  content: attr(data-value) ' ';
+  grid-area: 1 / 1;
+  overflow: hidden;
+  visibility: hidden;
+  white-space: pre;
+}
+
+.topbar-page-title-input {
+  background: transparent;
+  border: 0;
+  color: var(--ink);
+  font: inherit;
+  grid-area: 1 / 1;
+  min-width: 2em;
+  outline: none;
+  padding: 0;
+  width: 100%;
+}
+
+.topbar-page-title-hint {
+  color: var(--eqb-color-text-muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+/* workbench-header-unify Locked Decision 2/5: page-owned actions injected
+   before the global action group, separated by a thin vertical divider —
+   same visual language the retired `.draft-toolbar-group` border-left used. */
+.topbar-actions-page {
+  align-items: center;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.topbar-actions-divider {
+  align-self: stretch;
+  background: var(--line);
+  flex-shrink: 0;
+  width: 1px;
+}
+
+@media (max-width: 960px) {
+  .topbar-username {
+    display: none;
+  }
+}
+
+/* 手机宽的顶栏（UI 体检 2026-11-16 第 3 条）：原来 ≤780 整条竖排，品牌、导航、页面自己的控件各占一块，
+ * 导航「图标 + 字」一行放不下再折，390 宽叠到 3–6 行。现在 ≤640：
+ *   - 导航键和「退出」「返回找题」只留图标，字仍在键里（视觉隐藏），读屏照读、无障碍名字不变；
+ *   - 品牌和导航回到同一行，导航靠右；
+ *   - 页面自己塞进来的控件（草稿卷的 PDF 版本、A4 / A3 等）单独占下一行，不和导航挤。
+ * 键仍是 28 高、图标键 32 宽，够 24px 点按下限。 */
+@media (max-width: 640px) {
+  header.topbar {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    /* 顶栏全站 48 高（Owner 2026-11-16 定）：上面 ≤780 那条给的上下 18 在这里收成 10，28 高的键一行正好 48。 */
+    padding-block: 10px;
+  }
+
+  header.topbar .topbar-brand {
+    flex: 1 1 auto;
+  }
+
+  header.topbar .topbar-actions {
+    flex: 0 1 auto;
+    align-self: auto;
+    justify-content: flex-end;
+  }
+
+  header.topbar:not([data-phone-labels]) .topbar-actions > .eqb-button .eqb-button-label,
+  .topbar-back .eqb-button-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* 导航写全名、管理和退出收进头像菜单（BUB-523，Owner 2026-12-23 同意；哪些页写全名见 AppTopbar 的 phoneLabels）。
+   * 子页有标题时让出「獭石 ·」，标志留着。 */
+  .topbar-actions .topbar-desk-only {
+    display: none;
+  }
+
+  .topbar-actions .topbar-phone-only {
+    display: block;
+  }
+
+  .topbar-sub .topbar-brand-title:has(+ .topbar-page-sep),
+  .topbar-sub .topbar-brand-title + .topbar-page-sep,
+  .topbar-sub[data-phone-title-repeats] .topbar-page-title {
+    display: none;
+  }
+
+  /* 亮着的导航灰块不贴着头像。 */
+  .topbar-actions .topbar-user-group {
+    margin-inline-start: 4px;
+  }
+
+  header.topbar .topbar-actions:has(> .topbar-actions-page) {
+    flex-basis: 100%;
+  }
+
+  .topbar-actions > .topbar-actions-page {
+    order: 2;
+    flex-basis: 100%;
+    justify-content: flex-start;
+  }
+
+  .topbar-actions > .topbar-actions-divider {
+    display: none;
+  }
+}
+
+/* 360 宽的手机：子页连标志也让出来，标题才写得全。 */
+@media (max-width: 380px) {
+  .topbar-sub[data-phone-labels] .topbar-brand-mark:has(~ .topbar-page-title) {
+    display: none;
+  }
+}
+
+.topbar-phone-only {
+  display: none;
+}
+
+.topbar-avatar-button {
+  position: relative;
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: var(--eqb-radius-control);
+  background: none;
+  cursor: pointer;
+}
+
+.topbar-avatar-button:focus-visible {
+  outline: 2px solid var(--eqb-color-action);
+  outline-offset: 2px;
+}
+
+/* 首页顶栏触屏点击区只加高到 44（Owner 2026-11-20 定，DESIGN.md「触屏上旁边有空地的键」那条）：
+ * 顶栏 48 高、一行，28 高的导航键上下有空地，透明 ::after 上下各伸 8，32×28 → 32×44，样子不变。
+ * 不加宽：键和键之间只隔 4，往左右伸会盖到隔壁。子页顶栏（.topbar-sub，草稿卷那种两行的）不扩。
+ * 覆盖：button.css 那条把小号排除在外，这里只给首页顶栏的小号补上，按钮本身 position: relative。 */
+/* 顶栏合并（Owner 2026-12-10 定）以后子页顶栏也只有一行（「←」、页名、两三枚导航图标），上下同样有空地，一起扩到 44；
+ * 只有页面塞了自己控件的（草稿卷，.topbar-actions-page，两行挤）仍不扩。 */
+@media (pointer: coarse) {
+  header.topbar:not(.topbar-sub) .eqb-button[data-size='sm']::after,
+  header.topbar.topbar-sub:not(:has(.topbar-actions-page)) .eqb-button[data-size='sm']::after,
+  header.topbar:not(:has(.topbar-actions-page)) .topbar-avatar-button::after {
+    content: '';
+    position: absolute;
+    inset: min(0px, calc(50% - var(--eqb-target-touch) / 2)) 0;
+  }
+}
+
+.topbar h1 {
+  font-size: 20px;
+  line-height: 1.2;
+  color: var(--ink-strong);
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+}
+
+.topbar-actions {
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.topbar .ghost-button {
+  height: 28px;
+  min-height: 28px;
+  padding: 0 8px;
+  border-radius: 8px;
+  font-size: 13px;
+  /* 淡墨不是次要灰：次要灰和雾海底同一种蓝灰，导航字和图标会"朦"（Owner 2026-11-08 选第二档）。 */
+  color: var(--eqb-color-text-secondary, #3F525B);
+}
+
+.topbar .ghost-button {
+  position: relative;
+}
+
+.topbar .ghost-button[data-fluid-hover-active]:not(:disabled),
+.topbar .ghost-button:focus-visible:not(:disabled) {
+  color: var(--eqb-color-text, #1F1F1D);
+}
+
+.topbar-actions.fluid-hover-list {
+  --fh-radius: 8px;
+}
+
+.topbar-actions.fluid-hover-list::before {
+  background: var(--eqb-color-state-hover);
+}
+
+/* 当前所在的区（aria-current，「个人空间」一区或词典页）常驻一块灰底，比悬停深一档，字提到墨色加粗，图标实心
+ * （Owner 2026-12-10 定，原来只有图标里一层 16% 淡底，手机只剩图标时看不出）。滑块不进这一项（AppTopbar 的 itemSelector 排除了），
+ * 所以鼠标移上去也不会再叠一层变色。参照 Material 3 导航栏的指示器加实心图标。
+ * 特指度 (0,6,0)：要盖过 button.css 里「.fluid-hover-list .eqb-button…:hover 透明」(0,5,0)，悬停时底不消失。 */
+.topbar-actions.fluid-hover-list .eqb-button[aria-current][aria-current]:not(:disabled) {
+  background: var(--eqb-color-state-selected-hover);
+  color: var(--eqb-color-text);
+  font-weight: 600;
+}
+
+.topbar-user-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.topbar-username {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+@media (max-width: 780px) {
+  .topbar {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 18px;
+  }
+
+  .topbar-actions {
+    justify-content: flex-end;
+    align-self: stretch;
+  }
+}
+
+/* 找题台顶栏原来 64 高、导航键 36（navSize="lg"）；Owner 2026-11-16 定全站顶栏统一 48，这两条都拿掉了。 */
+.app-shell:has(.concierge-desk) .topbar-actions.fluid-hover-list::before {
+  background: var(--eqb-color-state-hover);
+}
+
+/* 找题台顶栏和题库栏的宽度、左右边距归版心（shared-ui/pageColumn.css，Owner 2026-12-07 定标准 1040），原来这里写死 920、左右 32。 */
+/* 上下内边距照旧为 0：不吃 .topbar 窄屏的 18 / 10，也不吃 .library-panel 的 22。 */
+.app-shell.home-mode-ai > .topbar {
+  padding-block: 0;
+}
+
+@media (max-width: 640px) {
+  /* 找题台窄屏顶栏原来上 16 下 8、键 36，共 64 高；Owner 2026-11-16 定全站 48，上下改成 10（同上面 ≤640 那条）。 */
+  .app-shell:has(.concierge-desk) > .topbar {
+    gap: 8px;
+    padding-block: 10px;
+  }
+}

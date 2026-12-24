@@ -6,7 +6,7 @@
  *   今天翻到  库里每天固定的一篇。
  *
  * 三段的行一个写法：第一行说「是什么」（这篇讲什么、这是哪套卷），第二行说「从哪来」，整行只有一个去处，行首不放图标。
- * 宽屏「接着做」「最近上新」左右并排，窄屏上下排（App.css .home-sections）。
+ * 宽屏「接着做」「最近上新」左右并排，窄屏上下排（ConciergeHomeSections.css .home-sections）。
  */
 
 import { useEffect, useId, useMemo, useState, type HTMLAttributes, type ReactNode } from 'react'

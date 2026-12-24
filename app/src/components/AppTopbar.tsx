@@ -12,7 +12,7 @@ import { pageColumnProps, type PageWidth } from '../shared-ui/pageColumnProps.ts
    accessible label. */
 function BrandMark(): ReactNode {
   // 画成背景图，不用 <img>（全站过渡一期 BUB-499，Fable 验收 A）：换页时顶栏会跟着新页重挂，新挂的 <img>
-  // 哪怕图在缓存里也要空一帧（手机胶片 843ms 标志和头像都没了）；背景图在缓存里时第一帧就画上。1x / 2x 照旧，见 App.css。
+  // 哪怕图在缓存里也要空一帧（手机胶片 843ms 标志和头像都没了）；背景图在缓存里时第一帧就画上。1x / 2x 照旧，见 AppTopbar.css。
   return <span className="topbar-brand-mark" aria-hidden="true" />
 }
 

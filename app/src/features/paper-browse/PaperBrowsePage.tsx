@@ -6091,7 +6091,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
           </Button>
         </div>
       )}
-      {/* 草稿丸用共用 Button（小号 28，墨字）；浮件的样子在 App.css .eqb-button.basket-chip。
+      {/* 草稿丸用共用 Button（小号 28，墨字）；浮件的样子在 components/basketChip.css .eqb-button.basket-chip。
           读屏名以看得见的字开头（Owner 2026-11-14 第 3 条），冒号后补上点了会怎样。 */}
       {!reviewRevision && !showGroupDock && !(lectureActionBar && lectureOpen) && (
         <Button

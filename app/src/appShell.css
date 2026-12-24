@@ -1,0 +1,410 @@
+/* 全站外壳：焦点环和桌面色变量、按钮和输入框的底子、题库栏、找题台（home-mode-ai）的外框、录题和详情页共用的旧控件。 */
+
+/* ui-p1-shell C1: single-point focus ring token (audit P1 #1 — 全站焦点环形同虚设).
+   2px solid outline + 2px offset replaces the old 0 0 0 3px low-alpha glow
+   box-shadow (~1.2:1 contrast). Change this one declaration to move every
+   :focus-visible ring that uses it in one place. */
+:root {
+  --focus-ring: 2px solid var(--eqb-color-action, #1F1F1D);
+
+  /* 动效时长、曲线和角色在 shared-ui/motion.css（index.css 引进来），这里不再抄一份。 */
+}
+
+.app-shell {
+  min-height: 100vh;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.topbar h1,
+.library-header h2 {
+  margin: 0;
+  color: var(--ink-strong);
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.eyebrow {
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+button,
+select,
+input {
+  font: inherit;
+}
+
+button {
+  border: 0;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.ghost-button,
+.detail-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  border-radius: 8px;
+  padding: 0 12px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.ghost-button {
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  transition: background-color var(--motion-state), color var(--motion-state);
+}
+
+.ghost-button:hover:not(:disabled) {
+  background: var(--eqb-color-state-hover);
+}
+
+.detail-button {
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  transition: color var(--motion-state), background-color var(--motion-state);
+}
+
+.ghost-button:focus-visible,
+.detail-button:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.detail-button:hover {
+  color: var(--ink);
+  background: var(--eqb-color-state-hover);
+}
+
+.workbench {
+  display: grid;
+  grid-template-columns: minmax(420px, 1fr) 360px;
+  min-height: calc(100vh - 138px);
+}
+
+.filter-bar-summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+  height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  /* B路小账: 这里是通用工具 chrome，不是成功态——之前借用了 --mint-soft
+     (emerald)，与 --mint-text 配对的真成功态用法混色相。换成 accent 系
+     (teal) 软底，单色相法归队。 */
+  background: var(--surface-strong);
+  color: var(--muted);
+  font-size: 13px;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.filter-bar-summary strong {
+  color: var(--ink-strong);
+  font-size: 18px;
+  line-height: 1;
+}
+
+.library-panel {
+  min-width: 0;
+  padding: 22px;
+}
+
+.library-header h2 {
+  font-size: 16px;
+}
+
+/* 全站旧的 .field 表单样式（标签 13 / 700、框 36 高、柔光焦点圈）只剩录题面板在用，字段构件第二轮（2026-11-15）
+ * 录题面板换成 shared-ui/Field 以后没人用了，删掉；录题面板里字段之间的距离见 workbench/EntryModal.css 的 .entry-form .eqb-field。 */
+.library-panel {
+  background: transparent;
+}
+
+.library-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 18px;
+}
+
+.library-header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.library-header-actions .filter-bar-summary {
+  margin-left: 0;
+}
+
+.summary,
+.hit {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.hit {
+  margin-top: 10px;
+}
+
+.hit strong {
+  color: var(--ink);
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 3px 8px;
+  border-radius: 4px;
+  color: var(--blue-text);
+  background: var(--blue-soft);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.difficulty {
+  display: inline-flex;
+  justify-content: center;
+  border-radius: 4px;
+  padding: 4px 8px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.difficulty.low {
+  color: var(--mint-text);
+  background: var(--mint-soft);
+}
+
+.difficulty.medium {
+  color: var(--amber-text);
+  background: var(--amber-soft);
+}
+
+.difficulty.high {
+  color: var(--coral-text);
+  background: var(--coral-soft);
+}
+
+.detail-button {
+  min-height: 36px;
+}
+
+/* Quiet destructive variant — muted at rest, danger color on hover. */
+.detail-button.danger {
+  color: var(--muted);
+}
+
+.detail-button.danger:hover {
+  border-color: rgba(220, 38, 38, 0.35);
+  /* 危险键悬停也垫灰态底，危险只靠字色和边（和 button.css 的危险键一样，2026-11-17）。 */
+  background: var(--eqb-color-state-hover);
+  color: var(--eqb-color-danger, #dc2626);
+}
+
+.detail-view {
+  display: grid;
+  gap: 0;
+}
+
+/* 详情页「返回找题」原来的 .back-button 换成了 Button（构件厂第 4 步，2026-11-13），
+ * 排布写在 QuestionGroupDetailView.css 的 .detail-view > .detail-back。 */
+/* 详情页「正在读取题组详情」「读取失败」原来是 .detail-message 虚线框（出错时珊瑚底红字），
+ * 构件收尾（2026-11-15）换成共用 Notice（DESIGN.md §5「Notices 提示条」：一行灰字加图标，没有底和边），这里的样子删了。 */
+.question-stem {
+  margin: 0;
+  color: var(--ink-strong);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.55;
+}
+
+.paper-section {
+  display: grid;
+  gap: 14px;
+  padding-top: 2px;
+}
+
+.paper-section + .paper-section {
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+}
+
+.draft-group-list {
+  display: grid;
+  gap: 9px;
+}
+
+.draft-group-card {
+  display: grid;
+  gap: 9px;
+  padding: 11px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-strong);
+}
+
+.draft-group-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.draft-group-header strong {
+  display: block;
+  color: var(--ink-strong);
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.draft-group-header span {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.draft-group-card p {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.55;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.draft-group-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.draft-group-actions .detail-button {
+  min-height: 32px;
+  padding: 0 10px;
+}
+
+/* .form-error、.form-error.compact：录题面板的整表报错 2026-11-16 换成共用 Notice（界面收尾），没人再用，删了。 */
+@media (max-width: 1180px) {
+  .workbench {
+    grid-template-columns: minmax(380px, 1fr);
+  }
+}
+
+@media (max-width: 780px) {
+  .workbench {
+    display: block;
+  }
+
+  .library-header {
+    grid-template-columns: 1fr;
+  }
+
+  .library-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+/* 08 雾海 workspace surfaces (2026-10-15), shared by every tool page; rendered paper keeps --paper-*. */
+:root {
+  --desk-page: #F1F5F7;
+  --desk-surface: #FFFFFF;
+  --desk-raised: #FFFFFF;
+  --desk-hover: #E6EDF0;
+  --desk-border: #DCE6EB;
+  --desk-line: #E6EDF1;
+  --desk-ink: #1B2B33;
+  --desk-muted: #5A6C75;
+}
+
+/* .home-mode-ai 是 App.tsx 的主外壳，找题、题组详情、词典、管理台都在里面，不只给 ConciergeDesk 用，所以留在这里；
+   只管 .concierge-* 的几条在 concierge/ConciergeDesk.css。 */
+/* quiet-chrome: topbar 透明化后，home-mode-ai 原来的顶栏底色/边线覆盖与
+   ghost-button 盒式覆盖全部失去对象，规则删除（原 3618-3633 行）。
+   本块只保留 AI-mode 的布局与非色规则。 */
+.app-shell.home-mode-ai {
+  background: var(--desk-page, #F3F5F1);
+}
+
+/* Cut ⑥ P3 — `.eyebrow` reads `--muted` (slate #64748b) at :root; C1 has
+   fixed :root --eqb-color-text-muted to the same neutral #6A6A64 this rule
+   already used, so this override is now redundant but harmless to keep
+   explicit for the AI-mode block. */
+.app-shell.home-mode-ai .eyebrow {
+  color: var(--eqb-color-text-muted);
+}
+
+.app-shell.home-mode-ai .workbench {
+  display: block;
+  background: var(--desk-page, #F3F5F1);
+  padding: 0;
+}
+
+.app-shell.home-mode-ai .library-panel {
+  background: var(--desk-page, #F3F5F1);
+  border: none;
+  box-shadow: none;
+  padding-block: 0;
+}
+
+/* Hide the library-header (eyebrow / count / view tabs) on AI desk first screen.
+   We restore it only when not in 'list' viewMode (e.g. detail). */
+.app-shell.home-mode-ai .library-panel > .library-header {
+  display: none;
+}
+
+/* Make detail view sit center too, no border anchor */
+.app-shell.home-mode-ai .detail-view {
+  /* 宽度跟题库栏（版心）走，自己不再限宽。 */
+  margin: 0 auto;
+  /* 左右不留内边距：详情页内容和顶栏同一条左边线（DESIGN.md「同宽同左边线」；原来左右各 24，标题比顶栏往里 24px）。 */
+  padding: 24px 0;
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+
+  /* teal-repaint C3: this block used to re-scope --ink / --ink-strong /
+     --muted / --surface / --surface-strong / --panel / --line /
+     --line-strong / --accent / --accent-glow / --blue-* / --mint-* /
+     --amber-* / --coral-* to warm values so the detail view (still reading
+     the retired slate/blue :root at the time) would render warm instead of
+     cold blue. C1 (tokens.css) + C2 (index.css) now make :root/index.css
+     themselves neutral + teal, so the detail view inherits the new palette
+     directly — these per-subtree color remaps are gone. */
+}
+
+@media (max-width: 640px) {
+  .app-shell.home-mode-ai .detail-view {
+    padding: 16px 0;
+  }
+}

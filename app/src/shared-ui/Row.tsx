@@ -7,7 +7,7 @@
  * - 内衬 padding：paper 卷行 10 / 14，dense 密排卷行 6 / 14（配 size="sm"，一行一卷的列表，2026-12-07 Owner 定首页浏览卷行），
  *   home 首页行 12 / 16（DESIGN.md §8「卡片内衬随组件」），none 由调用处给；
  * - 行间 1px 分隔线画在 RowList 里，行自己不画；
- * - 整行悬停铺悬停底：由放行的那张列表（FluidHoverList 的悬停灰块，App.css .fluid-hover-list）画，行自己不垫底，
+ * - 整行悬停铺悬停底：由放行的那张列表（FluidHoverList 的悬停灰块，FluidHoverList.css .fluid-hover-list）画，行自己不垫底，
  *   这样鼠标在行缝里灰块不闪（2026-09-15 起全站这样；2026-11-20 起灰块原地出现，不滑）。不可点的行不加悬停。
  *
  * 两种行：

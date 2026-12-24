@@ -803,7 +803,7 @@
 }
 
 
-/* 「只看某类」已选筛选：Button 一直垫已选底，照 ConciergeDesk 已激活筛选（App.css .concierge-active-filter-chip）。 */
+/* 「只看某类」已选筛选：Button 一直垫已选底，照 ConciergeDesk 已激活筛选（ConciergeDesk.css .concierge-active-filter-chip）。 */
 .eqb-button.mistake-stem-filter {
   background: var(--eqb-color-state-selected);
 }

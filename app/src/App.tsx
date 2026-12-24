@@ -2130,7 +2130,7 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
 
       {!adminRouteActive && (
       // 草稿丸（清单 chip-03 / chip-04）：点了是去草稿卷，是按钮，所以用共用 Button（墨字 strong）；
-      // 浮在右下、白底、e2 这几样浮件的样子在 App.css .eqb-button.basket-chip；圆角随 Button 用 8px（构件收尾 2026-11-15：动作键不用胶囊）。
+      // 浮在右下、白底、e2 这几样浮件的样子在 components/basketChip.css .eqb-button.basket-chip；圆角随 Button 用 8px（构件收尾 2026-11-15：动作键不用胶囊）。
       // 首页（找题台，下面是 ConciergeDesk）用大号 36，别的页小号 28，和原来一样高。
       // 读屏名以看得见的字开头（Owner 2026-11-14 第 3 条），冒号后补上点了会怎样。
       <Button

@@ -310,7 +310,7 @@
 }
 
 /* 原 `.paper-browse-lecture-toggle--pressed`（石板墨底、白字）和它的 :hover 删了：按下态改由 Button 的
- * solid 语气画（button.css）。原来那条的白字其实被 App.css `.topbar .ghost-button` 的字色盖掉了。 */
+ * solid 语气画（button.css）。原来那条的白字其实被 AppTopbar.css `.topbar .ghost-button` 的字色盖掉了。 */
 
 .paper-browse-content,
 .paper-browse-skeleton-content {
@@ -854,7 +854,7 @@
   border: 1px solid var(--paper-border);
   border-radius: 8px;
   font-size: var(--pb-lecture-font-base);
-  /* 底部 72px 净空：全局草稿卷 chip（App.css .basket-chip，fixed
+  /* 底部 72px 净空：全局草稿卷 chip（basketChip.css .basket-chip，fixed
    * right:20/bottom:20）永久压住本栏底缘——栏内最后一个元素（配相似
    * CTA / 结果底栏 / 面板尾巴）必须能滚到 chip 上方（owner QA 两报，
    * 2026-07-10）。 */

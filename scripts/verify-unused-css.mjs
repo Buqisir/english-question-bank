@@ -11,6 +11,8 @@
 //
 // 报了怎么办：真没人用就删掉样式；是别处生成的 class（第三方库、存下来的 HTML），加进 KEEP 并写理由。
 //
+// 顺带查 App.css：它只能是一份 @import 清单（次序就是层叠次序），写了规则就报，免得又长回一个大文件。
+//
 // 用法：node scripts/verify-unused-css.mjs [--json 文件]   （--json 另存明细，方便批量清理）
 import { readFileSync, writeFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
@@ -156,6 +158,9 @@ function main() {
     const css = read(file)
     if (css !== null) for (const item of findDeadSelectors(css, isUsed)) report.push({ file, ...item })
   }
+  const appCssRules = postcss.parse(read('app/src/App.css') ?? '').nodes.filter((node) => node.type !== 'comment' && node.name !== 'import')
+  for (const node of appCssRules) console.log(`FAIL app/src/App.css:${node.source.start.line} 这里只放 @import，规则写到组件旁边的样式文件里`)
+
   const jsonAt = process.argv.indexOf('--json')
   if (jsonAt > 0) writeFileSync(process.argv[jsonAt + 1], JSON.stringify(report, null, 1))
 
@@ -164,11 +169,13 @@ function main() {
   }
   const stale = KEEP.filter((keep) => !usedKeeps.has(keep))
   for (const [pattern] of stale) console.log(`FAIL KEEP 名单里的 ${pattern} 已经不需要，删掉这一条`)
+  if (appCssRules.length) process.exitCode = 1
   if (report.length || stale.length) {
     console.log(`\n${report.length} 条规则有没人用的 class。真没人用就删样式；是别处生成的，或者用「单段前缀 + 变量」在 class 属性外面拼的（chip-\${x}），加进 KEEP 并写理由。`)
     process.exitCode = 1
     return
   }
+  if (appCssRules.length) return
   console.log(`PASS 样式表里没有没人用的 class（看了 ${sources.length} 个源码文件，名单 ${KEEP.length} 条）`)
 }
 

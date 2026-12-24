@@ -1175,7 +1175,7 @@
 
 /* 覆盖（BUB-467）：右栏只有约 400 宽，首页卷行尾的「草稿卷已用 N 篇」在这里挤得卷名一字一行；
    而且这里每篇行上已经是「已加入」，这句重复，藏掉。卷名太长时一行截断，不竖着折。
-   本条 (0,2,0) 盖过 App.css .concierge-paper-indraft (0,1,0)。 */
+   本条 (0,2,0) 盖过 ConciergePaperRow.css .concierge-paper-indraft (0,1,0)。 */
 .draft-add-panel .concierge-paper-indraft {
   display: none;
 }

@@ -8,7 +8,7 @@
  *   - 侧栏：标题、属性表（出处 / 题型 / 篇幅 / 考法 / 话题 / 大意）、动作、相似篇章；往下滚时停在窗口顶上
  *     （借鉴 Forem 文章页操作栏、GitHub 仓库页 About 栏）。属性表借鉴 Outline 文档属性、Zotero 条目信息区。
  *   - 窄于 900：一列，侧栏头在上、纸在中间、相似篇章在最后（侧栏 display: contents + order）。
- * 共用外壳（.detail-view / .detail-message）在 App.css。
+ * 共用外壳（.detail-view）在 appShell.css。
  */
 
 .peek-root {

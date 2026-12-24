@@ -7,7 +7,7 @@
  * - compact（浏览页）：高 36、圆角 --eqb-radius-card（12）、不投影、输入字 13、提交键 28。
  * 搜索框比同高控件圆一档（DESIGN.md Single-Radius-Family）。数值从 App.css 原样搬来，换前换后逐像素一样。
  *
- * 宽度和在一行里怎么摆（占满、固定 320、窄屏独占一行）是放它的页面的事，构件不管，见 App.css 的 .concierge-intent-bar。
+ * 宽度和在一行里怎么摆（占满、固定 320、窄屏独占一行）是放它的页面的事，构件不管，见 ConciergeDesk.css 的 .concierge-intent-bar。
  *
  * 无障碍：
  * - 外层是 <form role="search">：读屏的地标列表里有「搜索」，一跳就到；回车提交走表单原生提交。

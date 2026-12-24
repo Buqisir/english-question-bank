@@ -40,7 +40,7 @@
   }
 
   /* 顶栏一行：返回、卷名、导出，后面是站内导航图标（顶栏合并线程管）。卷面设置是底部的「设置」标签，这里不放。
-     全站 ≤640 的顶栏把页面自己的控件单放下一行（App.css），草稿卷手机端只剩一个「导出」，收回同一行。 */
+     全站 ≤640 的顶栏把页面自己的控件单放下一行（AppTopbar.css），草稿卷手机端只剩一个「导出」，收回同一行。 */
   .topbar:has(+ .draft-workbench-shell[data-phone-tab]) {
     flex-wrap: nowrap;
     gap: var(--eqb-space-2);
