@@ -246,7 +246,7 @@ export function effectiveParagraphJoins(materialization, reviewJoins = []) {
 // from. The joined paragraph keeps the inlines, so those refs follow to it.
 export function moveWritingRefs(variant, from, to) {
   const refs = variant.promptBlockRefs ?? variant.materialBlockRefs
-  refs.splice(refs.indexOf(from), 1)
+  if (refs.includes(from)) refs.splice(refs.indexOf(from), 1)
   for (const ref of [
     ...Object.values(variant.situation ?? {}),
     ...(variant.contentRequirements ?? []).map(requirement => requirement.contentRef),
