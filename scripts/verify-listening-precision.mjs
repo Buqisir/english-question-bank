@@ -215,6 +215,37 @@ try {
   await page.waitForFunction(() => document.querySelector('audio').paused, null, { timeout: 4000 })
   const stopped = await audio()
   assert.ok(stopped.time >= 1.85 && stopped.time < 2.1, `auto-stop pauses at the sentence end (${stopped.time.toFixed(2)} s)`)
+  // 停住以后仍算停在念完的那句：接着放放完下一句；下一句、回句首都从这句算起，不跳过一句。
+  const firstSentence = async () => {
+    await page.locator('.listening-follow-play').nth(0).click()
+    await stopsNear(2, 'the first sentence')
+    await page.evaluate(() => document.activeElement.blur())
+  }
+  const stopsNear = async (seconds, what) => {
+    await page.waitForFunction(() => !document.querySelector('audio').paused)
+    await page.waitForFunction(() => document.querySelector('audio').paused, null, { timeout: 6000 })
+    const { time } = await audio()
+    assert.ok(Math.abs(time - seconds) < 0.2, `${what} stops at ${seconds} s (stopped at ${time.toFixed(2)} s)`)
+  }
+  // 焦点留在句子的播放键上时，空格是再按一次那个键。
+  await page.evaluate(() => document.activeElement.blur())
+  await page.keyboard.press(' ')
+  await stopsNear(3.9, 'play after an auto-stop')
+  await firstSentence()
+  await page.keyboard.press('ArrowRight')
+  await stopsNear(3.9, 'next after an auto-stop')
+  await firstSentence()
+  await page.keyboard.press('ArrowUp')
+  await stopsNear(2, 'replay after an auto-stop')
+  // 点第 3 句的连读片段，放完再按播放：接着放到第 3 句末，不会以为前一句刚念完马上停。
+  await page.locator('.listening-follow-play').nth(1).click()
+  await stopsNear(3.9, 'the second sentence')
+  await page.locator('.listening-follow-line').nth(2).locator('[data-at]', { hasText: /^tha$/ }).click()
+  await page.waitForFunction(() => document.querySelector('audio').paused && document.querySelector('audio').currentTime > 4.3)
+  await page.locator('.ts-explain').getByRole('button', { name: '收起说明' }).click()
+  await page.locator('body').click({ position: { x: 5, y: 5 } })
+  await page.keyboard.press(' ')
+  await stopsNear(5.9, 'play after a clip')
   await page.getByRole('button', { name: '句末停' }).click()
 
   // 5. 语速、连读层开关记在本机。

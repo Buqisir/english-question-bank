@@ -48,6 +48,8 @@ export class SentencePlayback {
   private frame = 0
   /** 句末停：这一句已经停过，接着播不再停。 */
   private stoppedAt = -1
+  /** 刚念完停下的那句和停的位置。两句挨得紧时这个位置已经算下一句，没挪开之前仍当停在念完的那句上。 */
+  private rest: { index: number; at: number } | null = null
   /** 自己改 currentTime 时不当成用户拖进度。 */
   private ownSeek = false
   /** 提前起播时，到句首之前仍算这一句（不让上一句的句末停、高亮抢走）。 */
@@ -114,6 +116,7 @@ export class SentencePlayback {
 
   /** 从某句句首（seconds）开始播：WebKit 上提前一点，提前的这截仍算那一句。听原句等外部跳转也走这里。 */
   seekWithLead(seconds: number, index = this.indexAt(seconds)) {
+    this.rest = null
     this.lead = this.leadSeconds > 0 ? { index, until: seconds } : null
     // 当前句马上换成要去的那句，免得下一帧以为是上一句刚念完。
     if (!this.state.loop && index !== this.state.current) this.set({ current: index })
@@ -123,8 +126,17 @@ export class SentencePlayback {
   /** 此刻算第几句：提前起播还没到句首时，算要去的那一句。 */
   private here() {
     const time = this.audio.currentTime
+    if (this.atRest()) return this.rest!.index
     const lead = this.leadIndex(time)
     return lead >= 0 ? lead : this.indexAt(time)
+  }
+
+  private atRest() { return this.rest !== null && Math.abs(this.audio.currentTime - this.rest.at) < 2 * EDGE }
+
+  private stopAfter(index: number) {
+    this.stoppedAt = index
+    this.rest = { index, at: this.audio.currentTime }
+    this.audio.pause()
   }
 
   /** 提前起播、还没到句首时要去的那一句；不在这段里给 -1。跟读原文用它让高亮不先落到上一句。 */
@@ -178,6 +190,8 @@ export class SentencePlayback {
   playClip(start: number, end: number) {
     const middle = (start + end) / 2
     const half = Math.max(CLIP_MIN_SECONDS, end - start + 2 * CLIP_PAD_SECONDS) / 2
+    this.rest = null
+    this.stoppedAt = -1
     const clip = { start: leadInSeconds(this.audio, Math.max(0, middle - half), this.leadSeconds), end: middle + half }
     this.seek(clip.start)
     this.set({ clip })
@@ -195,7 +209,14 @@ export class SentencePlayback {
 
   private onPause = () => {
     cancelAnimationFrame(this.frame)
-    if (this.state.clip) this.set({ clip: null })
+    // 按下暂停到真停住，位置还会走一点点。
+    if (this.rest) this.rest.at = this.audio.currentTime
+    if (this.state.clip) this.endClip()
+  }
+
+  /** 片段放完停在哪句，当前句就是哪句。 */
+  private endClip() {
+    this.set({ clip: null, ...(!this.state.loop && { current: this.indexAt(this.audio.currentTime) }) })
   }
 
   // 后台标签页里 rAF 停了，靠 timeupdate 兜底。
@@ -203,6 +224,7 @@ export class SentencePlayback {
 
   private onSeeked = () => {
     if (this.ownSeek) { this.ownSeek = false; return }
+    this.rest = null
     this.lead = null
     this.stoppedAt = -1
     if (!this.state.loop) this.set({ current: this.indexAt(this.audio.currentTime) })
@@ -214,8 +236,8 @@ export class SentencePlayback {
     const time = this.audio.currentTime
     // 题本页一按播放也会发这个事件（让原文重新跟上），这时位置没变，片段和循环都留着。
     if (clip && time >= clip.start - EDGE && time <= clip.end) return
-    if (clip) this.set({ clip: null })
-    this.stoppedAt = -1
+    if (clip) this.endClip()
+    // stoppedAt 不在这里清：真拖了进度会有 seeked；题本页按播放时位置没变，清了会马上又停在同一句末。
     if (!loop || !this.sentences[loop.index]) return
     const { start, end } = this.pass(loop.index, loop.repeating)
     if (time < start - this.leadSeconds - EDGE || time >= end) this.stopLoop()
@@ -224,11 +246,12 @@ export class SentencePlayback {
   private enforce() {
     if (!this.sentences.length) return
     const time = this.audio.currentTime
+    if (this.rest && !this.atRest()) this.rest = null
     const { clip, loop, autoStop } = this.state
     if (clip) {
       if (time >= clip.end) {
         this.audio.pause()
-        this.set({ clip: null })
+        this.endClip()
       }
       return
     }
@@ -237,8 +260,7 @@ export class SentencePlayback {
       if (time >= end && !this.audio.seeking) {
         const played = loop.played + 1
         if (played >= loop.total) {
-          this.audio.pause()
-          this.stoppedAt = loop.index
+          this.stopAfter(loop.index)
           this.set({ loop: null })
         } else {
           this.seekSentence(loop.index, loop.repeating)
@@ -252,15 +274,13 @@ export class SentencePlayback {
     const previous = this.state.current
     // 两句挨得紧时，上一句的止点就是这一句的起点：先看上一句是不是刚念完，再换到这一句。
     if (autoStop && previous >= 0 && index === previous + 1 && previous !== this.stoppedAt && !this.audio.seeking) {
-      this.stoppedAt = previous
-      this.audio.pause()
+      this.stopAfter(previous)
       return
     }
     if (index !== previous) this.set({ current: index })
     if (this.lead && time >= this.lead.until - EDGE) this.lead = null
     if (autoStop && index >= 0 && index !== this.stoppedAt && time >= this.pass(index, this.isRepeating(time)).end - EDGE) {
-      this.stoppedAt = index
-      this.audio.pause()
+      this.stopAfter(index)
     }
   }
 }
