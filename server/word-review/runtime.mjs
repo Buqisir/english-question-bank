@@ -126,6 +126,8 @@ export function createWordReviewRuntime({
   sourceNames = createSourceNames(),
   // (word, occurrence, viewer) → { pos, text }：生词本取释义的那一个函数。卡上只有编号，出卡时才取，词典改了释义旧卡跟着变。
   glossOf = null,
+  // 词典和索引都加载好了没有：好了就不会有「这一刻读不出」的释义，不用逐张查。
+  glossesReady = () => false,
   now: clock = () => new Date(),
   scheduler = createScheduler(),
   dictationScheduler = createScheduler(DICTATION_SCHEDULER_OVERRIDES),
@@ -233,11 +235,19 @@ export function createWordReviewRuntime({
     return { pos: null, text: row.gloss_zh || null }
   }
 
-  /** 该出、但这一刻读不出释义的词卡：队列里不出，数量里也不算，两边才对得上。unread 是刚同步出来的；没同步就现读。 */
+  /** 该出、但这一刻读不出释义的词卡：队列里不出，数量里也不算，两边才对得上。unread 是刚同步出来的；没同步、词典又没就绪时才现读。 */
   function waitingOnDictionary(store, db, userId, learner, nowIso, kinds, unread, viewer) {
-    if (unread?.size === 0) return []
-    return store.openNotebookCards(userId, learner, nowIso, kinds)
-      .filter((row) => (unread ? unread.has(row.source_id) : glossOfCard(db, row, viewer).unread))
+    if (!glossOf || unread?.size === 0 || (!unread && glossesReady())) return []
+    const cards = store.openNotebookCards(userId, learner, nowIso, kinds)
+    if (unread) return cards.filter((row) => unread.has(row.source_id))
+    if (cards.length === 0) return cards
+    const words = new Map(db.prepare('SELECT * FROM vocabulary_notebook_words WHERE user_id = ?').all(userId).map((word) => [word.id, word]))
+    const places = new Map(db.prepare('SELECT * FROM vocabulary_notebook_occurrences WHERE user_id = ?').all(userId).map((place) => [place.id, place]))
+    return cards.filter((row) => {
+      const place = places.get(row.source_id)
+      const word = place && words.get(place.word_id)
+      return Boolean(word && glossAt(word, place, viewer).unread)
+    })
   }
 
   function cardDto(row, at, gloss) {

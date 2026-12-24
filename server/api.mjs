@@ -742,7 +742,7 @@ const vocabularyNotebookRuntime = createVocabularyNotebookRuntime({
   },
 })
 serverContext.vocabularyNotebook = vocabularyNotebookRuntime
-serverContext.wordReview = createWordReviewRuntime({ openUserDatabase, sourceNames: serverContext.sourceNames, glossOf: vocabularyNotebookRuntime.glossFor })
+serverContext.wordReview = createWordReviewRuntime({ openUserDatabase, sourceNames: serverContext.sourceNames, glossOf: vocabularyNotebookRuntime.glossFor, glossesReady: vocabularyNotebookRuntime.glossesReady })
 
 const serverRoutes = [
   ...h1Routes,

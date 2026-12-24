@@ -248,6 +248,14 @@ check('a card whose gloss cannot be read yet takes no place in the day and is no
   return cards.length === 1 && cards[0].headword === 'outside' && summary.today === 1 && summary.total === 2
     && partly.summary('u7', { sync: false }).today === 1
 })())
+check('with the dictionary loaded the home page count reads no gloss at all', (() => {
+  let reads = 0
+  const glossOf = word => { reads += 1; return { pos: 'n.', text: word.headword } }
+  const loaded = createWordReviewRuntime({ openUserDatabase, glossOf, glossesReady: () => true })
+  const synced = loaded.summary('u7', {}).today
+  reads = 0
+  return loaded.summary('u7', { sync: false }).today === synced && synced === 1 && reads === 0
+})())
 
 if (failed) {
   console.log(`\n${failed} check(s) failed`)
