@@ -117,11 +117,12 @@ function claimCards(cards, senses) {
   const keyOfUnshown = new Map()
   const textKey = (paperId, digest, word) => JSON.stringify([paperId, digest, word.toLowerCase()])
   for (const [key, places] of senses) {
-    for (const { row, word, shown, range } of places) {
+    for (const { row, word, shown, unsure, range } of places) {
       keyOfPlace.set(row.id, key)
       if (shown && !keyOfShown.has(shown)) keyOfShown.set(shown, key)
       if (!keyOfHeadword.has(word.headword)) keyOfHeadword.set(word.headword, key)
-      if (!shown && !keyOfUnshown.has(word.headword)) keyOfUnshown.set(word.headword, key)
+      // 词典没加载好的先不认：可能是另一个意思，认错了两张卡的进度就混了。
+      if (!shown && !unsure && !keyOfUnshown.has(word.headword)) keyOfUnshown.set(word.headword, key)
       if (range) keyOfText.set(textKey(row.paper_id, row.sentence_digest, row.sentence_text.slice(range.start, range.end)), key)
     }
   }
@@ -345,13 +346,13 @@ export function createWordReviewRuntime({
     for (const place of unjudged) {
       const { row, word, unsure, shown } = place
       // 还没判义、背面和判过的那一义一样：归它，不另出一张背面一样的。
-      const before = cardOfPlace.get(row.id)?.senseOf
+      const held = cardOfPlace.get(row.id)
       const wordKey = `word:${word.entry_id ? entryRedirects().entry(word.entry_id) : word.word_key}`
       if (judged.has(shown)) add(shown, place)
       else if (!unsure || !judgedWords.has(word.id)) add(wordKey, place)
       // 词典没加载好，看不出背面是哪一义：留在原来那张卡上，没有卡就等下次。
-      else if (judged.has(before)) add(before, place)
-      else if (before) add(wordKey, place)
+      else if (judged.has(held?.senseOf)) add(held.senseOf, place)
+      else if (held) add(wordKey, place)
     }
     return senses
   }
