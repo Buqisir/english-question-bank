@@ -699,6 +699,13 @@ test('source_mark keeps numeric values, blanks and bracketed labels intact', () 
   // A comma before four digits is a date separator, not a thousands group.
   assert.equal(isSourceMarkCorrection('June 1,1989 in', 'June 1, 1989 in'), true)
   assert.equal(isSourceMarkCorrection('about 1,198 people', 'about 1, 198 people'), false)
+  // A clock time closes up around its colon; the hour and the minutes stay (BUB-679).
+  assert.equal(isSourceMarkCorrection('At 8 : 30', 'At 8:30'), true)
+  assert.equal(isSourceMarkCorrection('At 8 : 30', 'At 8:3 0'), false)
+  assert.equal(isSourceMarkCorrection('At 8: 30', 'At 830'), false)
+  assert.equal(isSourceMarkCorrection('score 8: 300', 'score 8:300'), false)
+  // What sealed reviews already hold stays admissible.
+  assert.equal(isSourceMarkCorrection('At 8 : 30', 'At 8 – 30'), true)
   assert.equal(isSourceMarkCorrection('in 2018,2020 we', 'in 2018–2020 we'), false)
   assert.equal(isSourceMarkCorrection('in 2018,2020 we', 'in 2018, 2020 we'), false)
   assert.equal(isSourceMarkCorrection('on 1,1989 we', 'on 1, 1989 we'), false)
