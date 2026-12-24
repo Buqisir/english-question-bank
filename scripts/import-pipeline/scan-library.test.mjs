@@ -86,6 +86,23 @@ test('an older paper whose answer book prints an essay it never stored is listed
   assert.deepEqual(found, [[undefined, [['E5.printed-essay-not-stored', 'fail', true]]], [undefined, []], [undefined, [['E6.essay-without-source', 'fail', false]]], [undefined, []], [undefined, []], [undefined, [['E5.printed-essay-not-stored', 'fail', true]]], [undefined, []], [undefined, [['E5.printed-essay-not-stored', 'fail', true]]]])
 })
 
+test('with two writing tasks the section numbers tell whose essay is missing; no page text still lets a missing source show (BUB-679)', t => {
+  const root = mkdtempSync(path.join(tmpdir(), 'library-scan-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  const tasks = ['application', 'continuation']
+  const paper = (id, officialModelAnswer, lines) => {
+    const dir = path.join(root, id, 'versions/v1')
+    write(path.join(dir, 'source-evidence/m.bin'), { schemaVersion: 'nck1-source-materialization-v4', documents: [{ documentId: 'answers', role: 'official_answers' }], answers: [],
+      groups: tasks.map(taskType => ({ groupId: taskType, family: `${taskType}-writing`, blocks: [], questions: [], writingTask: { taskType, prompt: '', officialModelAnswer } })) })
+    if (lines) write(path.join(dir, 'source-evidence/c.bin'), { schemaVersion: 'nck1-ocr-source-confirmation-v2', documents: [{ documentId: 'answers', pages: [{ page: 1, orderedItems: lines.map(text => ({ text })) }] }] })
+    write(path.join(dir, 'source-references-v1.json'), { groups: tasks.map(taskType => ({ groupId: taskType, taskType, essays: { entries: [] }, scoring: { entries: [] } })) })
+  }
+  paper('paper-a', '', ['第四部分 写作', '第一节', '第二节', ...Array.from({ length: 5 }, () => 'He ran home fast and told his mother about the match he had won.')])
+  paper('paper-b', 'He ran home.', null)
+  const found = scanRange(root).reports.map(({ issues }) => issues.filter(({ ruleId }) => ruleId.startsWith('E')).map(({ ruleId, message }) => [ruleId, message.slice(0, 4)]))
+  assert.deepEqual(found, [[['E5.printed-essay-not-stored', '读后续写']], [['E6.essay-without-source', '应用文存'], ['E6.essay-without-source', '读后续写']]])
+})
+
 test('one list, worst paper first, with the republish list each paper already stands on', () => {
   assert.match(libraryList({ reports: [{ paperId: 'paper-a', version: 'v1', unchecked: [], issues: [{ key: 'k', ruleId: 'T1.straight-apostrophe', level: 'fail', excerpt: 'It\'s', message: 'm', at: '/listening/transcript/4/text' }] }] }).tsv, /听力原文第 5 段\n$/u)
   const issue = (ruleId, level) => ({ key: ruleId, ruleId, level, excerpt: 'a\tb', message: 'm' })

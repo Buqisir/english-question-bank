@@ -79,7 +79,7 @@ export function readPublishedPaper(dir) {
   if (!evidence || !confirmation) unchecked.push('S2 折行拆段、O1/O2 行错位（没有识别版面）')
   if (!confirmation) unchecked.push('X4 页边标记（没有识别稿）')
   const sourceReferences = optional(path.join(dir, 'source-references-v1.json'))
-  if (source.groups?.some(({ writingTask }) => writingTask) && (!sourceReferences || !confirmation)) unchecked.push('E5 漏收的范文（没有答案资料或识别稿）')
+  if (source.groups?.some(({ writingTask }) => writingTask) && (!sourceReferences || !confirmation)) unchecked.push(sourceReferences ? 'E5 漏收的范文（没有识别稿）' : 'E5 漏收的范文、E6 没出处的范文（没有答案资料）')
   const analysisDir = path.join(dir, 'analyses')
   const analyses = Object.fromEntries((existsSync(analysisDir) ? readdirSync(analysisDir) : []).filter(name => /-analysis-v\d+\.json$/u.test(name))
     .map(name => [name.replace(/-analysis-v\d+\.json$/u, ''), readJson(path.join(analysisDir, name))]))
