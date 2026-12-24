@@ -15,7 +15,8 @@
   在 R2 备份已覆盖的听力标签目录里，和连读标注同一种放法）下的 `qc-v1.json`，原子写入（临时文件 + rename），写接口只给导题账号和 Owner：
   按**空所在那一句的指纹**记 `{status: ready|review|rejected, expand: 0..2 | passage, checkedBy, tier, rounds, alternatives, partner, joins, position, extraAnswers, note, at}`
   （tier 是单空 / 多空 / 只留原篇，rounds 是每轮每个模型的作答和对错，alternatives 是核过的别的答案，partner / joins / position 是细类里程序算不出、由模型标的，见下文）。
-  卷子返修后片段和答案没变的，指纹不变，质检照用；变了的回到待质检。撤卷的题质检结论保留，题回来还能用。删掉目录 = 全部重新质检，题目不丢。
+  卷子返修后片段和答案没变的，指纹不变，质检照用；变了的回到待质检。撤卷的题质检结论保留，题回来还能用。
+  cut-1 留下的质检记录没查过答案是否唯一，不算数，当待质检。删掉目录 = 全部重新质检，题目不丢。
 - 启用开关 `QUESTION_BANK_GRAMMAR_SINGLE_BLANK=1`，默认关。关着时学生接口 404；质检接口一直可用（先预制、后开放）。
   打开前的三个前置条件（工作台能操作块、600 空质检完、真机看过）见 `entry1-draft-block.md`。
 
@@ -33,7 +34,8 @@
 24 考点、115 路线下面再分一层，键只增不改名。由考点、路线、提示词、答案算出；算不出的是 null，不猜。
 三样由质检模型标：介词跟谁搭配（partner）、表顺承的 and 连什么（joins）、程序定不了的分词前后置（position）。
 `scripts/grammar-single-blank/label-check.mjs` 列出自相矛盾的考点标签，只列不改。其中单凭答案和空前文字就能断定的
-（时态对不上、没有情态动词、冠词或连接词对不上，`label-rules.mjs`）导题时就拦下，要求重写检索元数据；已封存的不重验。
+（时态、冠词或连接词对不上，且同考点另有说得通的路线，`label-rules.mjs`）写稿检查时就拦下，要求重写检索元数据；说不清的放过。
+只在写稿检查里拦：封存、回放和 `search-metadata-redo.mjs` 都不重验，免得旧标签让已发布的卷失效。
 
 ## 一道单空题（接口里的形状）
 

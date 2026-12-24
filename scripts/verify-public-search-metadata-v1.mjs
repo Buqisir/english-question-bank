@@ -115,7 +115,7 @@ assert(routeIssues[0].allowedValues.route.includes('present-stable-description')
 // Labels that contradict the answer are sent back while authoring; sealed sidecars with the same labels stay valid.
 for (const [index, profile, message] of [
   [0, { route: 'past-explicit-time', features: [] }, /答案时态是 present/],
-  [0, { route: 'modal-passive', features: [] }, /空前没有情态动词/],
+  [0, { route: 'modal-passive', features: [] }, /答案时态是 present/],
   [1, { route: 'indefinite-first-mention', features: ['a-consonant-sound'] }, /答案是 the/],
 ]) {
   const conflicting = structuredClone(authored)

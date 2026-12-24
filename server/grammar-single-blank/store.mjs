@@ -209,7 +209,8 @@ export function createGrammarSingleBlankStore({ paperAssetsDir, rootDir, warn = 
       try {
         const document = readJson(qcFile)
         if (document.schemaVersion !== GRAMMAR_SINGLE_BLANK_QC_SCHEMA) throw new Error('schemaVersion 不对')
-        value = new Map(Object.entries(document.entries ?? {}))
+        // cut-1 的质检没查过答案是否唯一，宽度写法也不同：不算数，当待质检。
+        value = new Map(Object.entries(document.entries ?? {}).filter(([, entry]) => entry?.cutRule && entry.cutRule !== 'cut-1'))
       } catch (error) {
         warn(`[grammar-single-blank] 忽略 ${qcFile}：${error.message}`)
       }
