@@ -2670,7 +2670,7 @@ function appendOcrReadingSourceEmphasis(source, raw, documentsById, ocrSourceByt
     if (![NCK1_OCR_CONFIRMATION_SCHEMA_VERSION_V2, NCK1_OCR_CONFIRMATION_SCHEMA_VERSION_V3].includes(confirmation.schemaVersion)) {
       throw new Error('OCR source evidence requires version 2 or 3 transcription closure')
     }
-    if (raw.sourceCoverage.visuals.some(v => Object.hasOwn(v, 'ocrReclassification') || Object.hasOwn(v, 'ocrTextTable'))
+    if (raw.sourceCoverage.visuals.some(v => Object.hasOwn(v, 'ocrReclassification'))
       && confirmation.schemaVersion !== NCK1_OCR_CONFIRMATION_SCHEMA_VERSION_V3) {
       throw new Error('OCR visual reclassification requires a sealed v3 content visual')
     }
@@ -2704,9 +2704,10 @@ function appendOcrReadingSourceEmphasis(source, raw, documentsById, ocrSourceByt
         throw new Error('Authored listening transcript must replay exactly, without unresolved source boundaries')
       }
     }
+    const textTables = new Set(raw.sourceCoverage.visuals.filter(visual => Object.hasOwn(visual, 'ocrTextTable')).map(visual => visual.targetId))
     let expected = null
     if (confirmation.schemaVersion === NCK1_OCR_CONFIRMATION_SCHEMA_VERSION_V3
-      || (raw.paragraphJoins && readsMaterialJoins(raw, confirmation))) {
+      || textTables.size || (raw.paragraphJoins && readsMaterialJoins(raw, confirmation))) {
       const question = raw.documents.find(document => !document.renditionOf && document.role === 'question_source')
       const answer = raw.documents.find(document => !document.renditionOf && document.role === 'official_answers')
       // Reuse the producer's source-order parser, not the mutable Candidate's
@@ -2718,7 +2719,8 @@ function appendOcrReadingSourceEmphasis(source, raw, documentsById, ocrSourceByt
         issues: [], sourceVisuals: resolved.sourceVisuals, mediaInventory: raw.media,
         codePrefix: 'NCK1_OCR',
       }).materialization : { groups: [], sourceCoverage: { visuals: resolved.sourceVisuals } })
-      if (raw.paragraphJoins && ['nck1-source-materialization-v8', 'nck1-source-materialization-v9', 'nck1-source-materialization-v10', 'nck1-source-materialization-v11', 'nck1-source-materialization-v12', 'nck1-source-materialization-v13', 'nck1-source-materialization-v14', 'nck1-source-materialization-v15', 'nck1-source-materialization-v16'].includes(raw.schemaVersion)) {
+      if (raw.paragraphJoins && (!textTables.size || confirmation.schemaVersion === NCK1_OCR_CONFIRMATION_SCHEMA_VERSION_V3 || readsMaterialJoins(raw, confirmation))
+        && ['nck1-source-materialization-v8', 'nck1-source-materialization-v9', 'nck1-source-materialization-v10', 'nck1-source-materialization-v11', 'nck1-source-materialization-v12', 'nck1-source-materialization-v13', 'nck1-source-materialization-v14', 'nck1-source-materialization-v15', 'nck1-source-materialization-v16'].includes(raw.schemaVersion)) {
         paragraphJoins = verifyCrossPageParagraphJoinEvidence(raw, {
           evidence, confirmation, confirmationBytes: ocrSourceBytes.confirmationBytes, resolved,
           expected: retainedParagraphJoinBaseline(raw, evidence, confirmation) ?? expected, authorityRef,
@@ -2726,9 +2728,18 @@ function appendOcrReadingSourceEmphasis(source, raw, documentsById, ocrSourceByt
         })
       }
     }
+    const flatten = blocks => blocks.flatMap(block => block.kind === 'framed_columns'
+      ? block.columns.flatMap(column => flatten(column.blocks)) : [block])
+    if (textTables.size && confirmation.schemaVersion === NCK1_OCR_CONFIRMATION_SCHEMA_VERSION_V2) {
+      // A version 2 confirmation has no visual inventory to replay below, so the declared tables are proved here.
+      projectOcrTextLineTables(raw, expected, confirmation, evidence)
+      const neighbours = groups => groups.flatMap(group => flatten(group.blocks).flatMap((block, index, ordered) => (textTables.has(block.blockId)
+        ? [{ slotId: group.slotId, before: ordered[index - 1]?.source ?? null, after: ordered[index + 1]?.source ?? null }] : [])))
+      if (digestJson(neighbours(raw.groups)) !== digestJson(neighbours(expected.groups))) {
+        throw new Error('OCR text-line table must keep its place between the confirmed source paragraphs')
+      }
+    }
     if (confirmation.schemaVersion === NCK1_OCR_CONFIRMATION_SCHEMA_VERSION_V3) {
-      const flatten = blocks => blocks.flatMap(block => block.kind === 'framed_columns'
-        ? block.columns.flatMap(column => flatten(column.blocks)) : [block])
       const blocks = raw.groups.flatMap(group => flatten(group.blocks))
       const replacement = replaceOcrStructuredAnswerRegions(raw, expected, resolved, confirmation, evidence)
       for (const [id, parent] of reclassifyOcrVisualTables(raw, expected, resolved, confirmation)) {

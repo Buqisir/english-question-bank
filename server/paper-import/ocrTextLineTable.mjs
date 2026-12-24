@@ -4,7 +4,7 @@
 import { digestJson, exactKeys } from '../../shared/paper-canonical/stable.mjs'
 import { validTableColumnWidths, validTableMarks } from '../../shared/paper-canonical/richContent.mjs'
 import { semanticTableGrid } from './nck1OcrContentVisuals.mjs'
-import { NCK1_OCR_CONFIRMATION_SCHEMA_VERSION_V3, unionRegion } from './nck1OcrSourceEvidence.mjs'
+import { NCK1_OCR_CONFIRMATION_SCHEMA_VERSION_V2, NCK1_OCR_CONFIRMATION_SCHEMA_VERSION_V3, unionRegion } from './nck1OcrSourceEvidence.mjs'
 import { isTightBreak } from './paragraphJoinReview.mjs'
 
 const flatten = blocks => blocks.flatMap(block => (block.kind === 'framed_columns' ? block.columns.flatMap(column => flatten(column.blocks)) : [block]))
@@ -25,19 +25,24 @@ export const cutsWord = (text, at) => at > 0 && at < text.length && !/\s/u.test(
   && !/\p{Script=Han}/u.test(text.slice(at - 1, at + 1))
 
 // Which characters of a line each recognized box holds. A box whose text is not in the line as often as
-// it was recognized (a misread one) says nothing about the place of a word.
+// it was recognized (a misread one) says nothing about the place of a word. Of one word in two printed
+// lines it is not known which box is which: a folded cell is read before the cell beside it (镇海 2026-05,
+// 「style」). Those are open until the cells are known.
 function boxedWords(text, boxes) {
-  const byText = Map.groupBy(boxes, entry => entry.text.trim())
-  return [...byText].flatMap(([word, entries]) => {
+  const words = [], open = []
+  for (const [word, entries] of Map.groupBy(boxes, entry => entry.text.trim())) {
     const found = []
     for (let at = word ? text.indexOf(word) : -1; at >= 0; at = text.indexOf(word, at + word.length)) {
       if (![at, at + word.length].some(edge => cutsWord(text, edge))) found.push(at)
     }
-    if (found.length !== entries.length) return []
+    if (!found.length || found.length !== entries.length) continue
     const tall = Math.max(...entries.map(entry => entry.region.height))
     const read = entries.toSorted((a, b) => (Math.abs(a.region.y - b.region.y) > tall / 2 ? a.region.y - b.region.y : a.region.x - b.region.x))
-    return found.map((start, index) => ({ start, end: start + word.length, region: read[index].region }))
-  })
+    const places = found.map((start, index) => ({ start, end: start + word.length, region: read[index].region }))
+    if (Math.abs(read.at(-1).region.y - read[0].region.y) > tall / 2) open.push(places)
+    else words.push(...places)
+  }
+  return { words, open }
 }
 
 // Where a part of a line stands on the page: by its own words when they were recognized, or else by its
@@ -53,7 +58,7 @@ const leftOf = (a, b) => (a.exact && b.exact ? a.x + a.width <= b.x + 0.005
 
 // Every two cells, merged ones too: columns run left to right, rows top to bottom, and one line
 // belongs to one row, or to a merged cell which spans that row.
-function checkPlaces(places) {
+function misplaced(places) {
   for (const [index, a] of places.entries()) for (const b of places.slice(index + 1)) {
     if (a.cell === b.cell) continue
     const rowsMeet = a.row < b.row + b.rowSpan && b.row < a.row + a.rowSpan
@@ -61,14 +66,68 @@ function checkPlaces(places) {
     const [left, right] = a.column < b.column ? [a, b] : [b, a]
     // A column is one strip down the whole table: a word of the first column may not reach under the second
     // in another row either (杭州 2026-05: 「Closed On」, not 「On Mondays」).
-    if (left.column + left.columnSpan <= right.column && left.place.exact && right.place.exact && !leftOf(left.place, right.place)) fail('cells of one row run from left to right, each column in its own strip')
+    if (left.column + left.columnSpan <= right.column && left.place.exact && right.place.exact && !leftOf(left.place, right.place)) return 'cells of one row run from left to right, each column in its own strip'
     if (!rowsMeet) {
       const [upper, lower] = a.row < b.row ? [a, b] : [b, a]
-      if (oneLine || middle(upper.place, 'y', 'height') >= middle(lower.place, 'y', 'height')) fail('rows must follow the source order')
+      if (oneLine || middle(upper.place, 'y', 'height') >= middle(lower.place, 'y', 'height')) return 'rows must follow the source order'
       continue
     }
-    if (oneLine ? left.end > right.start : !leftOf(left.place, right.place)) fail('cells of one row run from left to right')
+    if (oneLine ? left.end > right.start : !leftOf(left.place, right.place)) return 'cells of one row run from left to right'
   }
+  return null
+}
+
+// Every recognized box stands in the column of its cell. For the open words one way to deal their boxes out
+// over the cells is enough, but there has to be one: two boxes under two columns are not two words of one cell.
+const MOST_DEALS = 200000
+function checkPlaces(parts, lines) {
+  const open = [...lines].flatMap(([itemId, line]) => line.open.map(words => ({ itemId, words })))
+  const holds = (part, itemId, word) => part.itemId === itemId && word.start >= part.start && word.end <= part.end
+  let problem = null, tried = 0
+  const count = () => { if (++tried > MOST_DEALS) fail('too many repeated words to tell their places') }
+  const settle = (from, dealt) => {
+    const waiting = open.slice(from)
+    const places = parts.flatMap(part => {
+      const line = lines.get(part.itemId)
+      // A part is compared once all its words have their boxes: until then its middle may still move.
+      if (waiting.some(({ itemId, words }) => words.some(word => holds(part, itemId, word)))) return []
+      const place = placeOf({ ...line, words: [...line.words, ...dealt.filter(word => word.itemId === part.itemId)], start: part.start, end: part.end })
+      return [{ ...part, place }]
+    })
+    const found = misplaced(places)
+    problem ??= found
+    if (found) return false
+    if (!waiting.length) return true
+    const [{ itemId, words }] = waiting
+    const owners = words.map(word => parts.findIndex(part => holds(part, itemId, word)))
+    // Two words of one part may swap their boxes without any difference, so they take them in order.
+    const deal = (index, taken) => (count(), index === words.length
+      ? settle(from + 1, [...dealt, ...words.map((word, at) => ({ ...word, itemId, region: words[taken[at]].region }))])
+      : words.some((_, box) => !taken.includes(box) && !taken.some((other, at) => owners[at] === owners[index] && other > box) && deal(index + 1, [...taken, box])))
+    return deal(0, [])
+  }
+  if (!settle(0, [])) fail(problem)
+}
+
+// A printed rule the confirmation wrote down as 「|」 (镇海 2026-05). It is no word of the table: it stands
+// alone, and between two cells of one row.
+const RULE_SIGN = '|'
+function checkRules(rules, order, places) {
+  if (!Array.isArray(rules) || !rules.length) fail('rules must list the printed lines')
+  const seen = new Map()
+  for (const rule of rules) {
+    const text = exactKeys(rule, ['itemId', 'at']) ? order.get(rule.itemId)?.item.text : undefined
+    if (!text || !Number.isInteger(rule.at) || text[rule.at] !== RULE_SIGN || !/^\s$/u.test(text[rule.at - 1] ?? '') || !/^\s$/u.test(text[rule.at + 1] ?? '')) fail('a rule must be a 「|」 that stands alone')
+    const own = places.filter(place => place.itemId === rule.itemId)
+    if (own.some(place => place.start <= rule.at && rule.at < place.end)) fail('a rule cannot also be a word of a cell')
+    const before = own.filter(place => place.end <= rule.at).toSorted((a, b) => b.end - a.end)[0]
+    const after = own.filter(place => place.start > rule.at).toSorted((a, b) => a.start - b.start)[0]
+    if (!before || !after || before.column + before.columnSpan > after.column) fail('a rule must stand between two cells of one row')
+    if (!seen.has(rule.itemId)) seen.set(rule.itemId, new Set())
+    if (seen.get(rule.itemId).has(rule.at)) fail('a rule is listed twice')
+    seen.get(rule.itemId).add(rule.at)
+  }
+  return seen
 }
 
 export function textLineTableTarget(paperId, itemIds) {
@@ -77,9 +136,9 @@ export function textLineTableTarget(paperId, itemIds) {
 }
 
 export function buildOcrTextLineTable({ declaration, confirmation, evidence, source, blockId }) {
-  if (!exactKeys(declaration, ['confirmationDigest', 'basis', 'itemIds', 'rows', 'merges', ...(Object.hasOwn(declaration, 'columnWidths') ? ['columnWidths'] : [])])
+  if (!exactKeys(declaration, ['confirmationDigest', 'basis', 'itemIds', 'rows', 'merges', ...['columnWidths', 'rules'].filter(key => Object.hasOwn(declaration ?? {}, key))])
     || declaration.confirmationDigest !== digestJson(confirmation) || !confirmation.confirmed
-    || confirmation.schemaVersion !== NCK1_OCR_CONFIRMATION_SCHEMA_VERSION_V3
+    || ![NCK1_OCR_CONFIRMATION_SCHEMA_VERSION_V2, NCK1_OCR_CONFIRMATION_SCHEMA_VERSION_V3].includes(confirmation.schemaVersion)
     || typeof declaration.basis !== 'string' || !declaration.basis.trim()) fail('requires the exact sealed confirmation and original-page basis')
   const page = confirmation.documents.find(d => d.documentId === source.documentId)?.pages.find(p => p.page === source.page)
   const observations = evidence.documents.find(d => d.documentId === source.documentId)?.pages.find(p => p.page === source.page)?.observations
@@ -107,7 +166,7 @@ export function buildOcrTextLineTable({ declaration, confirmation, evidence, sou
   const itemRow = new Map()
   const linePlaces = new Map(items.map(item => {
     const own = boxes.filter(entry => item.observationIds.includes(entry.observationId))
-    return [item.itemId, { box: unionRegion(own), words: boxedWords(item.text, own), length: item.text.length }]
+    return [item.itemId, { box: unionRegion(own), ...boxedWords(item.text, own), length: item.text.length }]
   }))
   const places = []
   let floor = -1
@@ -137,8 +196,7 @@ export function buildOcrTextLineTable({ declaration, confirmation, evidence, sou
           last = Math.max(last, found.index)
         }
         if (index && (!Object.hasOwn(JOINS, fragment.join) || (fragment.join !== 'newline' && (fragment.join === 'none') !== runsOn(previous.text, text)))) fail('cell parts need their join')
-        places.push({ cell: `${r}:${c}`, row: r, column: geometry.columnStart, rowSpan: geometry.rowSpan, columnSpan: geometry.columnSpan, itemId: fragment.itemId, start: fragment.start, end: fragment.end,
-          place: placeOf({ ...linePlaces.get(fragment.itemId), ...fragment }) })
+        places.push({ cell: `${r}:${c}`, row: r, column: geometry.columnStart, rowSpan: geometry.rowSpan, columnSpan: geometry.columnSpan, itemId: fragment.itemId, start: fragment.start, end: fragment.end })
         previous = { index: found.index, end: fragment.end, text }
         return { kind: 'text', text: `${index ? JOINS[fragment.join] : ''}${text}`, ...(fragment.marks ? { marks: [...fragment.marks] } : {}) }
       })
@@ -148,9 +206,10 @@ export function buildOcrTextLineTable({ declaration, confirmation, evidence, sou
     floor = last
     return { rowId: `${blockId}:row-${r + 1}`, cells }
   })
-  checkPlaces(places)
+  checkPlaces(places, linePlaces)
+  const rules = Object.hasOwn(declaration, 'rules') ? checkRules(declaration.rules, order, places) : new Map()
   for (const { item } of order.values()) for (let i = 0; i < item.text.length; i++) {
-    if (!/\s/u.test(item.text[i]) && !used.get(item.itemId).has(i)) fail('every confirmed non-whitespace character must survive exactly once')
+    if (!/\s/u.test(item.text[i]) && !used.get(item.itemId).has(i) && !rules.get(item.itemId)?.has(i)) fail('every confirmed non-whitespace character must survive exactly once')
   }
   return { kind: 'table', blockId, columnCount: grid.columnCount,
     ...(declaration.columnWidths ? { columnWidths: [...declaration.columnWidths] } : {}), rows, source: structuredClone(source) }

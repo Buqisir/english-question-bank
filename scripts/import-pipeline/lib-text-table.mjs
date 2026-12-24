@@ -1,7 +1,8 @@
 // V3 (BUB-616): a printed table whose rows were confirmed as running text becomes a real table. The
 // sealed evidence, confirmation and Agent receipt stay byte for byte: the table names the confirmed
 // lines it is made of, and the server (ocrTextLineTable.mjs) works it out from them again. Not one
-// character is added or dropped here; a wrong word is another repair, in another run.
+// character is added or dropped here, but for a printed rule written down as 「|」 between two cells; a wrong
+// word is another repair, in another run.
 import { digestJson } from '../../shared/paper-canonical/stable.mjs'
 import { buildOcrTextLineTable, cutsWord, textLineTableTarget } from '../../server/paper-import/ocrTextLineTable.mjs'
 import { semanticTableGrid } from '../../server/paper-import/nck1OcrContentVisuals.mjs'
@@ -85,6 +86,43 @@ function mergedCells(rows, merges) {
   return new Set(geometry.flatMap((row, r) => row.flatMap((cell, c) => (cell.rowSpan > 1 ? [`${r}:${c}`] : []))))
 }
 
+// A correction made in one of the lines goes with its words, when one cell holds them all. Returns the
+// review targets for those cells, or null when one of the corrections has no such cell.
+function followCorrections(targets, lines, placed, table, base) {
+  const byCell = new Map()
+  for (const { before, corrections, ...review } of targets) {
+    const line = lines.filter(item => item.text === before)
+    for (const correction of line.length === 1 ? corrections : [null]) {
+      const at = correction?.start, to = at + correction?.before.length
+      const home = correction && placed.flatMap((row, r) => row.cells.map((parts, c) => ({ parts, r, c, index: parts.findIndex(part => part.itemId === line[0].itemId && part.start <= at && to <= part.end) })))
+        .find(entry => entry.index >= 0)
+      if (!home) return null
+      const { content } = table.rows[home.r].cells[home.c]
+      const node = content.length === home.parts.length ? home.index : 0
+      // Cell text is its parts with one joining character or none between them.
+      const lead = content.length === home.parts.length ? content[node].text.length - (home.parts[node].end - home.parts[node].start)
+        : home.parts.slice(0, home.index + 1).reduce((sum, part, i) => sum + (i && part.join !== 'none' ? 1 : 0) + (i < home.index ? part.end - part.start : 0), 0)
+      const jsonPointer = `${base}/rows/${home.r}/cells/${home.c}/content/${node}/text`
+      const known = byCell.get(jsonPointer)
+      if (known && known.decision !== review.decision) return null
+      byCell.set(jsonPointer, { jsonPointer, before: content[node].text, decision: review.decision, note: [known?.note, review.note].filter(Boolean).join(' '),
+        corrections: [...(known?.corrections ?? []), { ...correction, start: lead + at - home.parts[home.index].start }].toSorted((a, b) => a.start - b.start) })
+    }
+  }
+  return [...byCell.values()]
+}
+
+// The lines and cell parts as the reader sees them, with the corrections in place: a lecture may quote either.
+// Every correction stands inside one part, which followCorrections has made sure of.
+function asCorrected(targets, lines, placed) {
+  const byItem = new Map(lines.map(item => [item.itemId, targets.filter(target => target.before === item.text).flatMap(target => target.corrections).toSorted((a, b) => a.start - b.start)]))
+  const moved = (itemId, at) => byItem.get(itemId).filter(entry => entry.start + entry.before.length <= at).reduce((to, entry) => to + entry.after.length - entry.before.length, at)
+  return {
+    lines: lines.map(item => ({ ...item, text: byItem.get(item.itemId).toReversed().reduce((text, entry) => text.slice(0, entry.start) + entry.after + text.slice(entry.start + entry.before.length), item.text) })),
+    placed: placed.map(row => ({ ...row, cells: row.cells.map(parts => parts.map(part => ({ ...part, start: moved(part.itemId, part.start), end: moved(part.itemId, part.end) }))) })),
+  }
+}
+
 // detail: { blockIds: [the paragraphs, in order], reason, rows: [{ header, cells: [text | [{ text, marks }]] }], merges?, columnWidths? }
 function rewrite(next, { evidence, confirmation, documents, quoting = [] }, finding) {
   const { blockIds, reason, rows, merges = [], columnWidths } = finding.detail ?? {}
@@ -128,8 +166,12 @@ function rewrite(next, { evidence, confirmation, documents, quoting = [] }, find
   const attempt = held => {
     const { placed, reason: unplaced } = placeRows(rows, lines, held)
     if (unplaced) return { reason: unplaced }
+    // What no cell took and what is a printed rule is declared as one; the server checks where it stands.
+    const taken = placed.flatMap(row => row.cells.flat())
+    const rules = lines.flatMap(item => [...item.text.matchAll(/(?<=\s)\|(?=\s)/gu)].map(match => ({ itemId: item.itemId, at: match.index }))
+      .filter(({ at }) => !taken.some(part => part.itemId === item.itemId && part.start <= at && at < part.end)))
     const declaration = { confirmationDigest: digestJson(confirmation), basis: `原卷第 ${pageNumber} 页：${reason}`, itemIds, rows: placed, merges,
-      ...(columnWidths ? { columnWidths } : {}) }
+      ...(columnWidths ? { columnWidths } : {}), ...(rules.length ? { rules } : {}) }
     try { return { placed, declaration, table: buildOcrTextLineTable({ declaration, confirmation, evidence, source, blockId }) } } catch (error) { return { reason: `表格拼不起来：${error.message}` } }
   }
   const first = attempt()
@@ -137,21 +179,28 @@ function rewrite(next, { evidence, confirmation, documents, quoting = [] }, find
   const { placed, declaration, table, reason: failed } = second.reason ? first : second
   if (failed) return { reason: failed }
   // A lecture quotes by text: a quotation which ran over two cells would no longer be found.
-  const inCells = table.rows.flatMap(row => row.cells.map(cell => compact(cell.content.map(node => node.text).join(''))))
-  const edges = cellEdges(placed, lines)
-  const lost = stringsOf(documents).filter(value => edges.some(edge => edge.test(value))
-    || (value.length >= 8 && wanted.includes(compact(value)) && !inCells.some(cell => cell.includes(compact(value)))))
+  // It quotes the words as they were confirmed, or as they read once corrected.
+  const own = pointer => { const [, g, b] = BLOCK_POINTER.exec(pointer ?? '') ?? []; return Number(g) === groupIndex && Number(b) >= blockIndex && Number(b) < blockIndex + blocks.length }
+  const corrected = next.review.targets.filter(target => own(target.jsonPointer) && target.corrections?.length)
+  const followed = followCorrections(corrected, lines, placed, table, `/groups/${groupIndex}/blocks/${blockIndex}`)
+  if (!followed) return { reason: '这几段改过错字，更正跟不到单元格，交人工' }
+  const views = [{ lines, placed }, ...(corrected.length ? [asCorrected(corrected, lines, placed)] : [])].map(view => {
+    const texts = new Map(view.lines.map(item => [item.itemId, item.text]))
+    return { edges: cellEdges(view.placed, view.lines), whole: compact(view.lines.map(item => item.text).join('')),
+      cells: view.placed.flatMap(row => row.cells.map(parts => compact(parts.map(part => texts.get(part.itemId).slice(part.start, part.end)).join('')))) }
+  })
+  const lost = stringsOf(documents).filter(value => views.some(({ edges, whole, cells }) => edges.some(edge => edge.test(value))
+    || (value.length >= 8 && whole.includes(compact(value)) && !cells.some(cell => cell.includes(compact(value))))))
   if (lost.length) return { reason: `讲评引用的话跨了两格，交人工：${lost[0].slice(0, 120)}` }
   group.blocks.splice(blockIndex, blocks.length, table)
   materialization.sourceCoverage.visuals.push({ visualId: names.visualId, page: pageNumber, region: structuredClone(source.region),
     disposition: 'semantic_table', targetId: blockId, ocrTextTable: declaration })
 
-  const own = pointer => { const [, g, b] = BLOCK_POINTER.exec(pointer ?? '') ?? []; return Number(g) === groupIndex && Number(b) >= blockIndex && Number(b) < blockIndex + blocks.length }
   const moved = pointer => pointer.replace(BLOCK_POINTER, (whole, g, b) => (Number(g) === groupIndex && Number(b) >= blockIndex + blocks.length
     ? `/groups/${g}/blocks/${Number(b) - blocks.length + 1}` : whole))
-  if (next.review.targets.some(target => own(target.jsonPointer) && target.corrections?.length)) return { reason: '这几段改过错字，更正跟不到单元格，交人工' }
-  const notes = next.review.targets.filter(target => own(target.jsonPointer) && target.note).map(({ before, note }) => ({ before, note }))
+  const notes = next.review.targets.filter(target => own(target.jsonPointer) && target.note && !target.corrections?.length).map(({ before, note }) => ({ before, note }))
   next.review.targets = next.review.targets.filter(target => !own(target.jsonPointer)).map(target => ({ ...target, jsonPointer: moved(target.jsonPointer) }))
+  next.review.targets.push(...followed)
   // The correction report compares a whole confirmed line with the text at one place. A line now spread
   // over cells has no such place: its entry leaves the report and is kept in the receipt. A misprint of
   // the source that was put right is told to the reader, so that one may not leave.
@@ -183,7 +232,7 @@ export function planTextTables({ materialization, review, report = null, summari
   const reviewed = new Map(next.review.targets.map(target => [target.jsonPointer, target]))
   next.review.targets = enumerateSpellingTargets(next.materialization).map(target => {
     const known = reviewed.get(target.jsonPointer)
-    return known?.before === target.before ? known : { ...target, decision: 'unchanged', note: '', corrections: [] }
+    return known?.before === target.before ? { ...target, ...known } : { ...target, decision: 'unchanged', note: '', corrections: [] }
   })
   return { next, tables, refused }
 }

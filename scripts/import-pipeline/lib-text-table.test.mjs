@@ -2,7 +2,10 @@ import { deepStrictEqual, equal, match, throws } from 'node:assert/strict'
 import test from 'node:test'
 import { digestJson } from '../../shared/paper-canonical/stable.mjs'
 import { buildOcrTextLineTable, projectOcrTextLineTables } from '../../server/paper-import/ocrTextLineTable.mjs'
-import { unionRegion } from '../../server/paper-import/nck1OcrSourceEvidence.mjs'
+import { nck1OcrEvidenceDigest, unionRegion } from '../../server/paper-import/nck1OcrSourceEvidence.mjs'
+import { deriveNck1MaterializationBundle } from '../../server/paper-canonical/nck1MaterializationAdapter.mjs'
+import { produceNck1OcrMaterialization } from '../../server/paper-import/nck1OcrMaterializationProducer.mjs'
+import { makeSyntheticNck1OcrFixture } from '../../test-fixtures/paper-import/nck1-ocr-evidence-v1/fixture.mjs'
 import { planTextTables } from './lib-text-table.mjs'
 
 // 滨州 2026-03 and 杭州 2026-05: a table whose rows were confirmed as paragraphs. One recognized line runs
@@ -103,7 +106,7 @@ test('a declaration that adds, drops, repeats, cuts or reorders text is refused'
   throws(() => build(d => { [d.rows[0].cells[0], d.rows[2].cells[0]] = [d.rows[2].cells[0], d.rows[0].cells[0]] }), /source order/u)
   throws(() => build(d => { [d.rows[0], d.rows[1]] = [d.rows[1], d.rows[0]] }), /source order/u)
   throws(() => build(d => { row(d, 1, 2)[1].join = 'none' }), /need their join/u)
-  throws(() => build(() => {}, Object.assign(paper(), { confirmation: { ...sources.confirmation, schemaVersion: 'nck1-ocr-source-confirmation-v2' } })), /exact sealed confirmation/u)
+  throws(() => build(() => {}, Object.assign(paper(), { confirmation: { ...sources.confirmation, schemaVersion: 'nck1-ocr-source-confirmation-v1' } })), /exact sealed confirmation/u)
   throws(() => build(d => { delete row(d, 1, 2)[1].join }), /cell parts/u)
   throws(() => build(d => { d.itemIds.pop() }), /exact area/u)
   throws(() => build(d => { d.itemIds.splice(1, 1) }), /consecutive/u)
@@ -134,7 +137,7 @@ test('what cannot be followed into one cell stops the repair', () => {
   const misprint = paper(); misprint.report.entries[0].category = 'source_spelling_error'
   match(reasonOf({}, misprint), /原卷印错/u)
   const older = paper(); older.confirmation.schemaVersion = 'nck1-ocr-source-confirmation-v2'
-  match(reasonOf({}, older), /sealed confirmation/u)
+  equal(planTextTables(older, [finding()]).refused.length, 0)
   const edited = paper(); edited.materialization.groups[0].blocks[1].content[0].text = 'Package Prices Inclusions'
   match(reasonOf({}, edited), /整行对不上/u)
 })
@@ -187,6 +190,17 @@ test('a folded word is held to the column its own box stands in', () => {
   deepStrictEqual(tableOf(gap, [head, ['Basic with tea', 'Yes', '£5']])[1], ['Basic with tea', 'Yes', '£5'])
 })
 
+test('a word in two printed lines takes a box in its own column, and there must be one for each', () => {
+  // The folded first column is read before the cell beside it, so which 「On」 is which is not known.
+  const page = () => wordPaper([{ y: 0.1, words: [['Opening', 0.1], ['Hours', 0.16], ['Day', 0.5]] },
+    { y: 0.15, words: [['Closed', 0.1], ['On', 0.5, 'On'], ['Mondays', 0.55], ['Rest', 0.1, 'Rest', 0.03], ['On', 0.15, 'On', 0.03]] }])
+  const head = ['Opening Hours', 'Day']
+  match(tableOf(page(), [head, ['Closed', 'On Mondays Rest On']]), /its own strip|left to right/u)
+  const folded = () => wordPaper([{ y: 0.1, words: [['Kind', 0.1], ['Cause', 0.5]] },
+    { y: 0.15, words: [['Rest', 0.1], ['On', 0.5, 'On'], ['Read', 0.55], ['On', 0.1, 'On', 0.03]] }])
+  deepStrictEqual(tableOf(folded(), [['Kind', 'Cause'], ['Rest On', 'Read On']]), [['Kind', 'Cause'], ['Rest On', 'Read On']])
+})
+
 test('a merged label whose word is also in a row beside it is still found', () => {
   const sources = wordPaper([{ y: 0.1, words: [['Kind', 0.1], ['Hall', 0.4]] }, { y: 0.15, words: [['Digital', 0.4], ['River', 0.5]] }, { y: 0.175, words: [['Digital', 0.1]] }, { y: 0.2, words: [['Ship', 0.4]] }])
   deepStrictEqual(tableOf(sources, [['Kind', 'Hall'], ['Digital', 'Digital River'], ['Ship']], [{ row: 1, column: 0, rowSpan: 2, columnSpan: 1 }]),
@@ -197,4 +211,93 @@ test('numbers side by side in a table are not a quotation in 「第 12 题」, a
   const sources = wordPaper([{ y: 0.1, words: [['Day', 0.1], ['Time', 0.4]] }, { y: 0.15, words: [['1', 0.1], ['2–', 0.4]] }, { y: 0.17, words: [['3', 0.4], ['hours', 0.45]] }])
   sources.documents = { 'analysis-x.json': { id: 'question:p:12', note: '第 12 题' } }
   deepStrictEqual(tableOf(sources, [['Day', 'Time'], ['1', '2–3 hours']])[1], ['1', '2–3 hours'])
+})
+
+// 镇海 2026-05: the rules between the cells were written down as 「|」, and a folded cell was read before the one beside it.
+const ruled = () => {
+  const lines = [['l0', 'Problem | Likely Cause'], ['l1', 'Wrong artistic style | Weak style cue — now']]
+  const boxes = [[['Problem', 0.1, 0.1], ['Likely', 0.4, 0.1], ['Cause', 0.5, 0.1]],
+    [['Wrong', 0.1, 0.15], ['Weak', 0.4, 0.15], ['style', 0.5, 0.15], ['cue', 0.6, 0.15], ['now', 0.7, 0.15], ['artistic', 0.1, 0.18], ['style', 0.2, 0.18]]]
+  const sources = { ...paper(), report: null, summaries: null }
+  sources.evidence.documents[0].pages[0].observations = boxes.flatMap((line, l) => line.map(([text, x, y], i) => ({ observationId: `o-${l}-${i}`, text, region: { x, y, width: 0.08, height: 0.02 } })))
+  sources.confirmation.documents[0].pages[0].orderedItems = lines.map(([itemId, text], l) => ({ itemId, text, observationIds: boxes[l].map((_, i) => `o-${l}-${i}`) }))
+  sources.materialization.groups[0].blocks = lines.map(([id, text], index) => ({ ...paragraph(id, index), content: [{ kind: 'text', text }] }))
+  sources.review.targets = lines.map(([, before], index) => ({ jsonPointer: `/groups/0/blocks/${index}/content/0/text`, before, decision: 'unchanged', note: '', corrections: [] }))
+  const rows = [{ header: true, cells: ['Problem', 'Likely Cause'] }, { cells: ['Wrong artistic style', 'Weak style cue — now'] }]
+  return { sources, run: (change = {}) => planTextTables(sources, [finding({ blockIds: ['l0', 'l1'], merges: [], rows, ...change })]) }
+}
+
+test('a printed rule written down as | is declared, stands between two cells, and is not in the table', () => {
+  const { next, refused } = ruled().run()
+  deepStrictEqual(refused, [])
+  const [table] = next.materialization.groups[0].blocks
+  equal(JSON.stringify(table).includes('|'), false)
+  const declaration = next.materialization.sourceCoverage.visuals.at(-1).ocrTextTable
+  deepStrictEqual(declaration.rules, [{ itemId: 'l0', at: 8 }, { itemId: 'l1', at: 21 }])
+  const { sources } = ruled()
+  const build = change => { const d = structuredClone(declaration); change(d); return buildOcrTextLineTable({ declaration: d, ...sources, source: table.source, blockId: table.blockId }) }
+  equal(build(() => {}).rows.length, 2)
+  throws(() => build(d => { d.rules.pop() }), /survive exactly once/u)
+  throws(() => build(d => { d.rules.push(d.rules[0]) }), /twice/u)
+  throws(() => build(d => { d.rules[0].at = 0 }), /stands alone/u)
+  throws(() => build(d => { d.rules = [] }), /must list/u)
+  throws(() => build(d => { d.rows[1].cells[0][0].end = 22; d.rows[1].cells[0].length = 1 }), /cell parts|word of a cell|cut a word/u)
+  // One cell on both sides: then the sign is a word of that cell.
+  match(ruled().run({ rows: [{ header: true, cells: ['Problem'] }, { cells: ['Wrong artistic style Weak style cue — now'] }] }).refused[0].reason, /between two cells/u)
+})
+
+test('a correction made in a line goes on in its cell, and one over two cells stops the repair', () => {
+  const at = 'Wrong artistic style | '.length
+  const correct = (start, before, after) => { const kit = ruled(); Object.assign(kit.sources.review.targets[1], { decision: 'correct', note: 'n', corrections: [{ start, before, after }] }); return kit.run() }
+  const { next, refused } = correct(at + 11, 'cue — now', 'cue – now')
+  deepStrictEqual(refused, [])
+  const [target, ...others] = next.review.targets.filter(entry => entry.corrections.length)
+  equal(others.length, 0)
+  deepStrictEqual([target.jsonPointer, target.before, target.decision, target.corrections], ['/groups/0/blocks/0/rows/1/cells/1/content/0/text', 'Weak style cue — now', 'correct', [{ start: 11, before: 'cue — now', after: 'cue – now' }]])
+  equal(target.before.slice(target.corrections[0].start).startsWith('cue — now'), true)
+  match(correct(15, 'style | Weak', 'style Weak').refused[0].reason, /改过错字/u)
+})
+
+test('a quotation over two cells is caught in the words before a correction and after it', () => {
+  // 「Weak」 begins its cell, so the corrected word stands right at the edge.
+  const quoted = note => { const kit = ruled(); kit.sources.documents = { 'analysis-x.json': { note } }
+    Object.assign(kit.sources.review.targets[1], { decision: 'correct', note: 'n', corrections: [{ start: 'Wrong artistic style | '.length, before: 'Weak', after: 'Faint' }] })
+    return kit.run() }
+  for (const note of ['artistic style Faint style cue', 'artistic style Weak style cue', '看“style Faint”这里']) match(quoted(note).refused[0]?.reason ?? '收了', /跨了两格/u, note)
+  for (const note of ['Faint style cue — now', 'Wrong artistic style']) deepStrictEqual(quoted(note).refused, [], note)
+})
+
+test('the server proves the table on both confirmation versions, its text and its place', async () => {
+  const f = await makeSyntheticNck1OcrFixture()
+  const encode = value => Buffer.from(JSON.stringify(value))
+  for (const version of ['v2', 'v3']) {
+    const evidence = structuredClone(f.evidence), confirmation = structuredClone(f.confirmation)
+    confirmation.schemaVersion = `nck1-ocr-source-confirmation-${version}`
+    // Two printed rows after the one paragraph of passage A, and a paragraph below them.
+    const observed = evidence.documents[0].pages[0].observations, page = confirmation.documents[0].pages[0]
+    const after = page.orderedItems.findIndex(item => item.text.startsWith('A passage keeps'))
+    const { region } = observed.find(entry => page.orderedItems[after].observationIds.includes(entry.observationId))
+    const lines = ['Kind Price', 'Tea Two', 'The end of it.'].map((text, index) => ({ text, observationId: `question-source-1:observation-${900 + index}`, region: { ...region, y: region.y + 0.01 * (index + 1) } }))
+    observed.push(...lines.map(line => ({ ...observed[0], ...line })))
+    page.orderedItems.splice(after + 1, 0, ...lines.map(({ text, observationId }, index) => ({ itemId: `question-source-1:page-1:item-${900 + index}`, text, observationIds: [observationId] })))
+    confirmation.evidenceDigest = evidence.evidenceDigest = nck1OcrEvidenceDigest(evidence)
+    const produced = produceNck1OcrMaterialization({ paperId: f.paperId, documents: f.sourceDocuments, evidence, confirmation })
+    equal(produced.disposition, 'ready_for_verification', JSON.stringify(produced.issues))
+    const { materialization } = produced
+    const blockIds = materialization.groups.flatMap(group => group.blocks).filter(block => ['Kind Price', 'Tea Two'].includes(block.content?.[0].text)).map(block => block.blockId)
+    const { next, refused } = planTextTables({ materialization, confirmation, evidence, review: { targets: [] }, documents: {} },
+      [finding({ blockIds, merges: [], rows: [{ header: true, cells: ['Kind', 'Price'] }, { cells: ['Tea', 'Two'] }] })])
+    deepStrictEqual(refused, [])
+    const messages = (change = () => {}) => {
+      const raw = structuredClone(next.materialization)
+      const { blocks } = raw.groups.find(group => group.blocks.some(block => block.kind === 'table'))
+      change(blocks, blocks.findIndex(block => block.kind === 'table'), raw)
+      return deriveNck1MaterializationBundle({ kind: 'nck1-source-materialization', materializationBytes: encode(raw), documents: f.sourceDocuments.map(({ documentId, bytes }) => ({ documentId, bytes })),
+        media: produced.mediaFiles || [], ocrSourceBytes: { evidenceBytes: encode(evidence), confirmationBytes: encode(confirmation) } }).issues.map(issue => issue.message).join('\n')
+    }
+    equal(messages(), '', version)
+    match(messages((blocks, at) => { blocks[at].rows[1].cells[0].content[0].text = 'Invented' }), /exactly the declared source text/u, version)
+    match(messages((blocks, at, raw) => { raw.sourceCoverage.visuals.find(visual => visual.ocrTextTable).ocrTextTable.rows[1].cells[0][0].end = 2 }), /cut a word/u, version)
+    match(messages((blocks, at) => { blocks.push(blocks.splice(at, 1)[0]) }), /keep its place|neighboring source anchors/u, version)
+  }
 })
