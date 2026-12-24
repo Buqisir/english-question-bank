@@ -177,8 +177,9 @@ function latestWord(db, learnerId) {
 }
 
 // —— 过生词 ——
-// 账号过过的生词组（vocabulary_sets，名下所有学生合着数）。只数和读最近一组的组名、头一个词，不读学生档案
-// （这份汇总会在本机留缓存）。表由过生词接口第一次用时建，没有就缺键；读不出来也只少这一件，首页照常。
+// 账号过过的生词组（vocabulary_sets，名下所有学生合着数）。只数和读最近一组的组名、头一个词，不读学生档案。
+// 组名是老师自己起的，里面可能写了学生姓名；它和卷名一样随汇总进本机缓存。表由过生词接口第一次用时建，没有就缺键；
+// 读失败给 count: null，页面写「没读出来」，不写「还是空的」（老师会以为学生数据丢了），首页其余照常。
 
 function vocabularyReviewSummary(db, learnerId) {
   if (!hasTable(db, 'vocabulary_sets') || !hasTable(db, 'vocabulary_set_entries')) return null
@@ -229,6 +230,7 @@ export function buildMySpaceOverview({ db, learnerId, listening = true, labelSna
   let vocabularyReview = null
   try { vocabularyReview = vocabularyReviewSummary(db, learnerId) } catch (error) {
     console.warn('[my-space] vocabulary review summary skipped:', error?.message || error)
+    vocabularyReview = { count: null, lastUsedAt: null, latest: null }
   }
   const pdfs = pdfSummary(db, learnerId)
   const copybooks = copybookSummary(db, learnerId)

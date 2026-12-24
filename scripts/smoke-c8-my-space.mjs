@@ -14,6 +14,7 @@ import { rebuildGroupOwnershipFixture } from './lib/groupOwnershipFixture.mjs'
 import { checkDataRoots } from './lib/checkDataRoots.mjs'
 import { seedBankDatabaseWithConfirmedCanonicalGroups } from '../test-fixtures/paper-canonical/confirmedBankFixture.mjs'
 import { waitForDictionary } from './lib/dictionaryReady.mjs'
+import { ensureUserVocabularyShape } from '../server/vocabulary/vocabularyStore.mjs'
 
 const rootDir = fileURLToPath(new URL('..', import.meta.url))
 const { chromium } = createRequire(new URL('../app/package.json', import.meta.url))('playwright')
@@ -983,6 +984,12 @@ async function homeAndDraftShelf(page, origin, username, artifact) {
   try {
     const userId = db.prepare('SELECT id FROM users WHERE username = ?').get(username).id
     db.prepare("INSERT INTO draft_papers (id, user_id, title, status, current_marker) VALUES ('draft-smoke-delete', ?, '要删的空卷', 'active', 0)").run(userId)
+    // 过生词一组：首页要数得出来，点最近一组要带着那一组的 id 打开。
+    ensureUserVocabularyShape(db)
+    const at = new Date().toISOString()
+    db.prepare("INSERT INTO vocabulary_students (id, user_id, display_name, name_key, created_at, updated_at) VALUES ('student-smoke', ?, '冒烟学生', '冒烟学生', ?, ?)").run(userId, at, at)
+    db.prepare("INSERT INTO vocabulary_sets (id, user_id, student_id, program_id, review_run_id, title, entry_count, created_at) VALUES ('set-smoke', ?, 'student-smoke', 'p', NULL, '冒烟生词组', 1, ?)").run(userId, at)
+    db.prepare("INSERT INTO vocabulary_set_entries (set_id, entry_id, order_index, snapshot_json) VALUES ('set-smoke', 'e1', 0, '{\"id\":\"e1\",\"headword\":\"grasp\"}')").run()
   } finally {
     db.close()
   }
@@ -998,9 +1005,12 @@ async function homeAndDraftShelf(page, origin, username, artifact) {
   await page.getByRole('region', { name: '正在做的' }).getByRole('link', { name: /^接着组卷/ }).waitFor()
   await page.getByRole('link', { name: /^已保存的 PDF，\d+ 份$/ }).waitFor()
   // 过生词自己占一件，不能再缩成别的东西下面的一行小字（2026-12-23 Owner 找不到它）。
-  const reviewEntry = page.locator('.my-space-thing-head').getByRole('link', { name: /^过生词，/ })
+  const reviewEntry = page.locator('.my-space-thing-head').getByRole('link', { name: '过生词，1 组', exact: true })
   await reviewEntry.waitFor()
   assert.equal(await reviewEntry.getAttribute('href'), '?view=vocabulary-review')
+  await page.getByRole('link', { name: '冒烟生词组', exact: true }).click()
+  await page.waitForURL((url) => url.searchParams.get('view') === 'vocabulary-review' && url.searchParams.get('setId') === 'set-smoke')
+  await page.goBack()
   await page.getByRole('link', { name: /^草稿卷，\d+ 份$/ }).click()
   await page.waitForURL(/spaceSection=drafts/)
   await page.getByRole('heading', { name: '草稿卷', level: 1 }).waitFor()

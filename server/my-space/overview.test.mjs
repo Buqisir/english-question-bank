@@ -220,6 +220,9 @@ test('过生词 has its own shelf entry: all students of the account, never anot
   assert.doesNotMatch(JSON.stringify(overview), /小周|小林/)
   db.prepare("UPDATE vocabulary_set_entries SET snapshot_json = 'broken' WHERE set_id = 'b'").run()
   assert.equal(buildMySpaceOverview({ db, learnerId: 'u1' }).shelf.vocabularyReview.latest.headword, null)
+  // 读失败：说「没读出来」，不当成没有；首页其余照常。
+  db.exec('ALTER TABLE vocabulary_sets RENAME COLUMN title TO title_moved')
+  assert.deepEqual(buildMySpaceOverview({ db, learnerId: 'u1' }).shelf.vocabularyReview, { count: null, lastUsedAt: null, latest: null })
 })
 
 test('deleteDraftPaper soft-deletes only the owner\'s active draft and clears the current marker', async () => {

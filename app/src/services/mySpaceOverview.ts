@@ -18,8 +18,8 @@ export type TodayRow = TodayBase & (
 
 export type ShelfNotebooks = { count: number; mistakes: number; lastUsedAt: string | null; recent: Array<{ id: string; name: string; itemCount: number }> }
 export type ShelfVocabulary = { count: number; paperCount: number; lastUsedAt: string | null; recent: Array<{ paperId: string; paperTitle: string; entryCount: number }>; latest?: { headword: string; ipa: string | null } }
-/** 过生词：账号名下所有学生的生词组数和最近一组。 */
-export type ShelfVocabularyReview = { count: number; lastUsedAt: string | null; latest: { id: string; title: string; createdAt: string | null; headword: string | null } }
+/** 过生词：账号名下所有学生的生词组数和最近一组。count 是 null = 服务器这次没读出来，不是没有。 */
+export type ShelfVocabularyReview = { count: number | null; lastUsedAt: string | null; latest: { id: string; title: string; createdAt: string | null; headword: string | null } | null }
 export type ShelfDrafts = { count: number; lastUsedAt: string | null; recent: Array<{ id: string; title: string; itemCount: number; updatedAt: string | null; preview?: DraftPreview }> }
 export type ShelfCopybooks = { count: number; lastUsedAt: string | null; recent: Array<{ id: string; title: string; updatedAt: string | null }> }
 export type ShelfPdfs = { count: number; lastUsedAt: string | null; recent: Array<{ id: string; title: string; pageCount: number; generatedAt: string | null }> }
