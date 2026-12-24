@@ -393,11 +393,13 @@ try {
 
   await check('撤销：没发到的从本机拿掉不再发；发到了的请服务器撤；撤不了和断网分得清', async () => {
     const undoAs = reply => request => request.url.endsWith('word-review/undo') ? reply() : ok(request)
+    Object.defineProperty(navigator, 'onLine', { value: false, configurable: true })
     answer = offline
     const unsent = review.answerReviewCard('fay', { cardId: 'c1', rating: 'good' })
     await settle()
     assert.equal(await review.undoReviewAnswer('fay', unsent), 'undone')
     assert.equal(box.unsentCount('fay'), 0)
+    Object.defineProperty(navigator, 'onLine', { value: true, configurable: true })
     answer = undoAs(() => json(200, { status: 'undone', cardId: 'c2' }))
     await reconnect()
     assert.equal(sentTo('word-review/answers').length, 0)
@@ -432,6 +434,41 @@ try {
     assert.equal(await undoing, 'undone')
     assert.deepEqual(posted.map(({ url }) => url.split('/').at(-1)), ['answers', 'undo'])
   }, 'gil')
+
+  await check('服务器收下了、回应丢在路上：撤没撤成以服务器为准，断网时不说已撤，联网后还能再撤', async () => {
+    const saved = new Set()
+    let undoWorks = false
+    answer = request => {
+      if (request.url.endsWith('word-review/undo')) {
+        if (!undoWorks) return offline()
+        return json(200, { status: saved.delete(request.body.clientMutationId) ? 'undone' : 'missing', cardId: null })
+      }
+      for (const { clientMutationId } of request.body.answers) saved.add(clientMutationId)
+      return offline()
+    }
+    const id = review.answerReviewCard('hal', { cardId: 'c1', rating: 'again' })
+    await settle()
+    assert.deepEqual([...saved], [id])
+    assert.equal(await review.undoReviewAnswer('hal', id), 'failed')
+    assert.equal(box.unsentCount('hal'), 1)
+    undoWorks = true
+    assert.equal(await review.undoReviewAnswer('hal', id), 'undone')
+    await settle()
+    assert.deepEqual([saved.size, box.unsentCount('hal')], [0, 0])
+  }, 'hal')
+
+  await check('旧版服务器不认的新作答先留着，换成新版后发到；别的照旧跳过', async () => {
+    let old = true
+    answer = ({ body }) => json(200, { results: body.answers.map(({ clientMutationId, cardId, rating }) => ({ clientMutationId, status: old && (!cardId || rating === 'easy' || cardId === 'bad') ? 'invalid' : 'saved' })) })
+    review.answerReviewCard('ivy', { cardId: null, senseKey: 'sense:w:lamp#s1', rating: 'good', answerMode: 'quiz' })
+    review.answerReviewCard('ivy', { cardId: 'c1', rating: 'easy' })
+    review.answerReviewCard('ivy', { cardId: 'bad', rating: 'good' })
+    await settle()
+    assert.deepEqual(box.pendingRecords('ivy').map(({ cardId }) => cardId), [null, 'c1'])
+    old = false
+    await reconnect()
+    assert.equal(box.unsentCount('ivy'), 0)
+  }, 'ivy')
 
   console.log(`study outbox checks passed (${checks})`)
 } finally {

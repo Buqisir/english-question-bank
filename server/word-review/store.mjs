@@ -100,11 +100,21 @@ export function createWordReviewStore(db) {
       return db.prepare(`SELECT * FROM word_review_cards WHERE user_id = ? AND learner = ? AND source_kind = 'notebook' ORDER BY created_at, id`)
         .all(userId, learner).map(withPlaces)
     },
-    /** 单词复习里没收起的全部卡。 */
+    /**
+     * 单词复习里没收起的全部卡，只带排「今天几个」用的几列：每开一次首页都要全看一遍，学了几千个词也要快。
+     * 要出的那几张再用 wordCards 取整行。
+     */
     openWordCards(userId, learner) {
       const k = kindsClause(WORD_SOURCE_KINDS)
-      return db.prepare(`SELECT * FROM word_review_cards WHERE user_id = ? AND learner = ? AND suspended = 0 ${k.sql}`)
+      return db.prepare(`SELECT id, user_id, source_kind, source_id, lexical_key, entry_id, sense_id, gloss_zh, state, due, last_review, reps, stability, created_at,
+          CASE WHEN source_kind = 'notebook' THEN anchor_json ELSE '{}' END AS anchor_json
+        FROM word_review_cards WHERE user_id = ? AND learner = ? AND suspended = 0 ${k.sql}`)
         .all(userId, learner, ...k.values).map(withPlaces)
+    },
+    /** 整行的卡：编号 → 卡。 */
+    wordCards(userId, ids) {
+      return new Map(db.prepare('SELECT * FROM word_review_cards WHERE user_id = ? AND id IN (SELECT value FROM json_each(?))')
+        .all(userId, JSON.stringify(ids)).map((row) => [row.id, withPlaces(row)]))
     },
     /** changes: [卡 id, 新的 source_id]。先都让开，两张卡互换时不撞唯一键。 */
     rekeyCards(userId, changes) {
@@ -124,10 +134,10 @@ export function createWordReviewStore(db) {
       db.prepare('UPDATE word_review_log SET before_json = NULL WHERE user_id = ? AND card_id = ? AND before_json IS NOT NULL').run(userId, intoId)
       db.prepare('DELETE FROM word_review_cards WHERE user_id = ? AND id = ?').run(userId, fromId)
     },
-    /** 词书的卡（source_kind = course）。每次开页都要全看一遍，只取同步生词本用得上的几列。 */
+    /** 词书的卡（source_kind = course）。每次开页都要全看一遍，只取同步生词本用得上的几列，anchor 用到时才解开。 */
     courseCards(userId, learner) {
       return db.prepare(`SELECT id, source_kind, source_id, sense_id, anchor_json, reps, stability FROM word_review_cards WHERE user_id = ? AND learner = ? AND source_kind = 'course' ORDER BY created_at, id`)
-        .all(userId, learner).map(withPlaces)
+        .all(userId, learner)
     },
     /** 生词本里删掉、词书里还在学的词：卡改成词书的，进度和作答记录不动。 */
     becomeCourseCard(userId, cardId, card, nowIso) {
@@ -181,20 +191,22 @@ export function createWordReviewStore(db) {
       `).all(userId, learner, untilIso, ...k.values)
     },
     /** 今天（复习对象所在时区的自然日起点之后）第一次作答的新卡数，用来扣每日新卡额度。 */
-    newCardsStartedSince(userId, learner, sinceIso) {
+    newCardsStartedSince(userId, learner, sinceIso, kinds) {
+      const k = kindsClause(kinds)
       return db.prepare(`
         SELECT COUNT(DISTINCT l.card_id) AS n FROM word_review_log l JOIN word_review_cards c ON c.id = l.card_id
-        WHERE l.user_id = ? AND c.learner = ? AND l.state_before = 0 AND l.reviewed_at >= ?
-      `).get(userId, learner, sinceIso).n
+        WHERE l.user_id = ? AND c.learner = ? AND l.state_before = 0 AND l.reviewed_at >= ? ${k.sql}
+      `).get(userId, learner, sinceIso, ...k.values).n
     },
     /** 今天复习过的旧卡数，用来扣每日复习上限。「忘了」当场再答的、今天刚学的新卡再答的，都不另外占名额。 */
-    reviewsSince(userId, learner, sinceIso) {
+    reviewsSince(userId, learner, sinceIso, kinds) {
+      const k = kindsClause(kinds)
       return db.prepare(`
         SELECT COUNT(*) AS n FROM (
           SELECT 1 FROM word_review_log l JOIN word_review_cards c ON c.id = l.card_id
-          WHERE l.user_id = ? AND c.learner = ? AND l.reviewed_at >= ?
+          WHERE l.user_id = ? AND c.learner = ? AND l.reviewed_at >= ? ${k.sql}
           GROUP BY l.card_id HAVING MIN(l.state_before) > 0)
-      `).get(userId, learner, sinceIso).n
+      `).get(userId, learner, sinceIso, ...k.values).n
     },
     /** 今天这个来源作答过的卡数（同一张卡答几次只算一张）。 */
     answeredCardsSince(userId, learner, sinceIso, kinds) {

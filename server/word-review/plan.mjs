@@ -29,7 +29,10 @@ export function startOfLocalDay(now, timeZone) {
   }
   const { day, offset } = wallClock(now)
   // 夏令时切换的那天，0 点和现在差的不一样：按 0 点那一刻再算一次。
-  return new Date(day - wallClock(new Date(day - offset)).offset).toISOString()
+  const start = day - wallClock(new Date(day - offset)).offset
+  // 有的地方（哈瓦那）半夜往回拨，0 点有两次：算头一次。
+  const hourBefore = new Date(start - 60 * 60 * 1000)
+  return (wallClock(hourBefore).day === day ? hourBefore : new Date(start)).toISOString()
 }
 
 /** dayStart 之后第 n 个自然日的 0 点（夏令时切换的那天也对）。 */
@@ -70,9 +73,10 @@ export function secondsPerReview(durationsMs) {
 /** 一天能复习几张。 */
 export const dailyCapacity = (minutes, secondsEach) => Math.floor((minutes * 60) / secondsEach)
 
-/** idleDays：今天之前中间空了几个整天，从没背过是 0。dueToday：今天零点时，今天该复习几张。 */
+/** idleDays：今天之前中间空了几个整天，从没背过是 0。dueToday：今天零点时，今天该复习几张。
+ * 没有可复习的就不算回来：不然不给新词、也没有复习，学生答不了，明天打开还是空的。 */
 export function dayMode({ idleDays, dueToday, capacity }) {
-  return idleDays >= PLAN.backAfterIdleDays || dueToday > capacity * PLAN.backWhenDueTimes ? 'back' : 'normal'
+  return (idleDays >= PLAN.backAfterIdleDays && dueToday > 0) || dueToday > capacity * PLAN.backWhenDueTimes ? 'back' : 'normal'
 }
 
 /** 今天还能复习几张、学几个新词。reviewed、learned：今天已经做了多少；due：还有几张等着。 */

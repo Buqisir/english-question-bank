@@ -61,7 +61,7 @@ type Bodies = {
   review: { clientMutationId: string; cardId: string | null; senseKey?: string; rating: ReviewRating; answerMode?: ReviewAnswerMode; reviewedAt: string; durationMs?: number }
 }
 type Kind = keyof Bodies
-type StudyRecord = { [K in Kind]: { id: string; kind: K; userId: string; at: number; tries: number; body: Bodies[K] } }[Kind]
+type StudyRecord = { [K in Kind]: { id: string; kind: K; userId: string; at: number; tries: number; body: Bodies[K]; /** 复习作答送出去过，服务器可能已经收下了。 */ sent?: true } }[Kind]
 type Stored = { key: string; record: StudyRecord }
 
 const ENDPOINT: Record<Kind, string> = {
@@ -309,12 +309,16 @@ function settle(item: Stored, outcome: { kind: 'sent' | 'rejected'; response: un
   if (!isPending(item.record.userId, item.key)) tell(item.key, outcome.kind === 'sent' ? { status: 'saved', response: outcome.response } : { status: 'rejected' })
 }
 
+/** 只有新版服务器认得的作答：词书新词还没有卡、「早就认识」。旧版说 invalid 时先留着，等它换成新版。 */
+const needsNewServer = ({ kind, body }: StudyRecord) => kind === 'review' && (!body.cardId || body.rating === 'easy')
+
 /** 复习卡一批里逐条有结果：只有被点名不收的那条算没收。 */
 function reviewOutcomes(items: Stored[], response: unknown) {
   const results = (response as { results?: { clientMutationId?: string; status?: string }[] }).results ?? []
   const statusOf = new Map(results.map(result => [result.clientMutationId, result]))
   return items.map(item => {
     const result = item.record.kind === 'review' ? statusOf.get(item.record.body.clientMutationId) : undefined
+    if (result?.status === 'invalid' && needsNewServer(item.record)) return { item, outcome: { kind: 'later' as const } }
     return { item, outcome: { kind: result?.status === 'invalid' || result?.status === 'missing' ? 'rejected' as const : 'sent' as const, response: result ?? response } }
   })
 }
@@ -353,7 +357,7 @@ async function sendAll(userId: string) {
   let oneByOne = false
   let sent = 0
   let failures = 0
-  while (maySend(userId) && failures < MAX_FAILURES_IN_A_ROW) {
+  while (maySend(userId) && failures < MAX_FAILURES_IN_A_ROW && !takingBack.has(userId)) {
     const items = list(userId)
     const latest = new Set(latestOnly(items))
     for (const item of items) if (!latest.has(item)) erase(item.key)
@@ -362,6 +366,10 @@ async function sendAll(userId: string) {
     const [first] = waiting
     const batch = first.record.kind === 'review' && !oneByOne
       ? waiting.filter(({ record }) => record.kind === 'review').slice(0, REVIEW_BATCH) : [first]
+    // 先记下再送：送到一半关了页，或回应丢了，撤销时才知道要问服务器。断网时送不出去，不用记。
+    if (first.record.kind === 'review' && navigator.onLine !== false) {
+      for (const { record } of batch) if (!record.sent) write(Object.assign(record, { sent: true as const }))
+    }
     const outcome = await post(batch.map(({ record }) => record))
     if (outcome.kind === 'stop') break
     if (batch.length > 1 && outcome.kind !== 'sent') {
@@ -378,6 +386,10 @@ async function sendAll(userId: string) {
     failures = 0
     const settled = first.record.kind === 'review' && outcome.kind === 'sent' ? reviewOutcomes(batch, outcome.response) : [{ item: first, outcome }]
     for (const { item, outcome: each } of settled) {
+      if (each.kind === 'later') {
+        write({ ...item.record, tries: item.record.tries + 1 } as StudyRecord)
+        continue
+      }
       settle(item, each)
       if (each.kind === 'sent') sent += 1
     }
@@ -392,6 +404,8 @@ function withLock<T>(userId: string, action: () => Promise<T>): Promise<T> {
 }
 
 const running = new Map<string, Promise<void>>()
+/** 正在撤销的人：发完手上这个请求就让开。 */
+const takingBack = new Map<string, number>()
 const runAgain = new Set<string>()
 let retryTimer: ReturnType<typeof setTimeout> | undefined
 let retryCount = 0
@@ -429,7 +443,7 @@ async function runRounds(userId: string) {
     adoptLegacy()
     trim(userId, Infinity)
     if (list(userId).length) sent += await withLock(userId, () => sendAll(userId)).catch(() => 0)
-  } while (runAgain.has(userId) && maySend(userId))
+  } while (runAgain.has(userId) && maySend(userId) && !takingBack.has(userId))
   running.delete(userId)
   if (!list(userId).length) {
     stalled.delete(userId)
@@ -457,18 +471,30 @@ export function record<K extends Exclude<Kind, 'dictation-card'>>(userId: string
   void run(userId)
 }
 
-/** 从本机拿掉一条还没发到的，正在发的等它发完再看。返回 false：本机已经没有它，发到了或从没存过。 */
-export async function dropPendingRecord(userId: string, kind: Kind, id: string): Promise<boolean> {
-  const key = keyOf({ userId, id: `${kind}:${id}` })
-  // 旧浏览器没有跨标签页的锁，先等本页这一轮发完。
-  await running.get(userId)
-  return withLock(userId, async () => {
-    if (!isPending(userId, key)) return false
-    erase(key)
-    if (!list(userId).length) stalled.delete(userId)
+/**
+ * 收回一条作答。没送出去过的从本机拿掉就行；送出去过的（回应可能丢在路上），以服务器撤没撤成为准：
+ * 撤成了才从本机拿掉，没撤成的留着，可以再点一次。正在发的等手上这一个请求，不等整轮。
+ */
+export async function takeBackReview<T extends string>(userId: string, clientMutationId: string, undoOnServer: () => Promise<T | 'undone' | 'missing'>) {
+  const key = keyOf({ userId, id: `review:${clientMutationId}` })
+  takingBack.set(userId, (takingBack.get(userId) ?? 0) + 1)
+  try {
+    // 旧浏览器没有跨标签页的锁，先等本页发完手上这个。
+    await running.get(userId)
+    return await withLock(userId, async () => {
+      const pending = list(userId).find(item => item.key === key)
+      const status = pending && !pending.record.sent ? 'undone' : await undoOnServer()
+      if (!pending || (status !== 'undone' && status !== 'missing')) return status
+      erase(key)
+      return 'undone'
+    })
+  } finally {
+    const others = (takingBack.get(userId) ?? 1) - 1
+    if (others) takingBack.set(userId, others)
+    else takingBack.delete(userId)
     notifyChange()
-    return true
-  })
+    if (list(userId).length) void run(userId)
+  }
 }
 
 /**
