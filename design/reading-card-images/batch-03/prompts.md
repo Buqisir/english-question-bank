@@ -226,7 +226,7 @@
 
 - 这是什么：2000 年前后，法国把法定的每周工作时间定为 35 小时，超出的部分一般算加班。
 - 看完要明白：天还亮着就下班了，工作时间有规定。
-- 画面：In front of an office door people stroll out happily with the sun still high above the roofs: a man swings his briefcase, and a woman is already on her bicycle with a long loaf of bread in the basket. Behind the glass door a guard is switching off the desk lamps.
+- 画面：In front of an office door people stroll out happily with the sun still high above the roofs: a man swings his briefcase, and a woman in a helmet is already on her bicycle with a long loaf of bread in the basket. Behind the glass door a guard is switching off the desk lamps.
 - 不要：No clock with figures, no tired faces, no night sky, no Eiffel Tower.
 
 ## 33. independent contractor（2021-i-19）
