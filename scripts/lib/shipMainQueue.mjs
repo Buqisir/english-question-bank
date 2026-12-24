@@ -14,7 +14,7 @@ export const DEPLOY_CREATE_GRACE_MS = 3 * 60_000
 // caller), otherwise a short Chinese description of what is still running. `ghJson(endpoint)`
 // returns parsed JSON or null when the query failed.
 export function pipelineInFlight(sha, { ghJson, ciUnknownOk = false, now = Date.now() }) {
-  const runs = ghJson(`actions/workflows/verify.yml/runs?head_sha=${sha}&event=push&per_page=1`)
+  const runs = ghJson(`actions/workflows/verify.yml/runs?head_sha=${sha}&branch=main&event=push&per_page=1`)
   // A failed query cannot tell; --ci-unknown-ok already accepted that, so do not queue.
   if (!runs) return ciUnknownOk ? false : 'Verify 状态查不到'
   const verify = runs.workflow_runs?.[0]

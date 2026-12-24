@@ -11,16 +11,16 @@ export function workflowStepScripts(workflowSource) {
   for (const line of workflowSource.split('\n')) {
     const step = /^\s*- (?:name:\s*(.+?)\s*$)?/u.exec(line)
     if (step) name = step[1] ?? null
-    const run = /^\s*run:\s*node\s+(scripts\/[\w.-]+\.mjs)\s*$/u.exec(line)
+    const run = /^\s*run:\s*node\s+(scripts\/(?:verify|smoke)-[\w.-]+\.mjs)\s*$/u.exec(line)
     if (run && name) scripts.set(name, run[1])
   }
   return scripts
 }
 
 // 各次尝试（含重跑转绿之前那次）都算：宁可多算，重跑转绿的也要求本分支通过。
-// ghJson(endpoint) 和 jobLog(jobId) 读不到时返回 null。
-export function readMainRedScripts(sha, { ghJson, jobLog, splitChecks = {}, workflowSource }) {
-  const run = ghJson(`actions/workflows/verify.yml/runs?head_sha=${sha}&event=push&per_page=1`)?.workflow_runs?.[0]
+// ghJson(endpoint) 和 jobLog(jobId) 读不到时返回 null。branch 给预检分支时，读的是那次预检 Verify。
+export function readMainRedScripts(sha, { ghJson, jobLog, splitChecks = {}, workflowSource, branch = 'main' }) {
+  const run = ghJson(`actions/workflows/verify.yml/runs?head_sha=${sha}&branch=${encodeURIComponent(branch)}&event=push&per_page=1`)?.workflow_runs?.[0]
   // 还在跑或被取消：没跑到的检查可能也是红的。
   if (!run || run.status !== 'completed' || !['success', 'failure'].includes(run.conclusion)) return null
   const page = ghJson(`actions/runs/${run.id}/jobs?filter=all&per_page=100`)

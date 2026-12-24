@@ -222,7 +222,27 @@ for (const name of workerNames) {
   // 2026-12-08: an uncached `--with-deps` apt download doubled Verify on a slow mirror.
   assert(!worker.includes('--with-deps'), 'Chromium libraries come from the cached apt step')
 }
-const nonemptyLane = "if: ${{ steps.lane.outputs.count != '0' }}"
+// Preflight reuse (BUB-676): on main's first attempt every worker first asks whether this exact
+// commit already passed the whole Verify, and only that answer may skip the other steps.
+const notReused = "steps.reuse.outputs.hit != 'true'"
+const allowedConditions = new Set(['', '!cancelled() && ', "steps.lane.outputs.count != '0' && ",
+  "(!(github.job == 'e2e-render') || steps.lane.outputs.count != '0') && ",
+  "steps.apt_packages.outcome == 'success' && ", "always() && steps.apt_install.outputs.downloaded == 'true' && ",
+].map(own => `\${{ ${own}${notReused} }}`))
+for (const name of workerNames) {
+  const [checkout, node, reuse, ...rest] = jobs[name].split(/^      - /mu).slice(1)
+  assert(checkout.startsWith('uses: actions/checkout@v4') && node.startsWith('uses: actions/setup-node@v4'))
+  assert(reuse.startsWith('name: Reuse the green preflight of this commit\n        id: reuse\n')
+    && reuse.includes("if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.run_attempt == 1 }}")
+    && reuse.includes('run: node scripts/ci-reuse-preflight.mjs'), `${name}: reuse is decided first, on main's first attempt only`)
+  assert(rest.length > 5)
+  for (const step of rest) {
+    const conditions = [...step.matchAll(/^ {8}if: (.*)$/gmu)].map(match => match[1])
+    assert(conditions.length === 1 && allowedConditions.has(conditions[0]), `${name}: a step may skip for a reused commit, an empty render lane or a cancelled run only: ${step.split('\n')[0]} ${conditions}`)
+  }
+}
+assert.equal(workflow.split('steps.reuse.').length - 1, workflow.split(notReused).length - 1, 'nothing else reads the reuse answer')
+const nonemptyLane = `if: \${{ steps.lane.outputs.count != '0' && ${notReused} }}`
 for (const worker of renderJobs) {
   for (const name of ['Enable pinned pnpm', 'Install app dependencies', 'Install server dependencies',
     'Install render system dependencies', 'Install Chromium', 'Run selected verification pack (isolated render lane)']) {
@@ -239,7 +259,7 @@ const seamScripts = [
   'smoke-golden-path.mjs',
   'verify-friendly-export-warning.mjs',
 ]
-const assignedSeams = seamsJobs.map(worker => [...worker.matchAll(/run: node scripts\/([^\s]+\.mjs)/g)].map(match => match[1]))
+const assignedSeams = seamsJobs.map(worker => [...worker.matchAll(/run: node scripts\/(?!ci-reuse-preflight)([^\s]+\.mjs)/g)].map(match => match[1]))
 assert.deepEqual(assignedSeams, [
   [seamScripts[0], seamScripts[3], seamScripts[6]],
   [seamScripts[1], seamScripts[2], seamScripts[4], seamScripts[5]],
@@ -248,7 +268,7 @@ assert.deepEqual(assignedSeams.flat().sort(), [...seamScripts].sort(), 'fixed se
 for (const script of seamScripts) {
   assert.equal(workflow.split(`run: node scripts/${script}`).length - 1, 1, `${script} executes exactly once in every pack`)
   const seamStep = seamsJobs.flatMap(worker => worker.split('      - name:')).find(step => step.includes(`run: node scripts/${script}`))
-  assert(seamStep && !/\bif:/.test(seamStep), `${script} is mandatory, never conditionally skipped`)
+  assert(seamStep && [...seamStep.matchAll(/\bif:.*/gu)].join() === `if: \${{ ${notReused} }}`, `${script} is mandatory unless this commit's preflight is reused`)
 }
 for (const [name, needs, variables] of [
   ['verify', ['verify-shard'], ['SHARDS_RESULT']],

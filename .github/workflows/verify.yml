@@ -6,13 +6,21 @@ run-name: >-
 # e2e aggregates the two fixed seams and the e2e-render-N matrix. Shard counts
 # live in scripts/lib/verifyWorkflowJobs.mjs (Owner 2026-12-06: use up to 20
 # concurrent jobs; 18 workers leave room for rollback/deploy).
+#
+# Preflight Verify (BUB-676, Owner 2026-12-23): `ship-main --preflight` pushes the candidate
+# commit to preflight/<sha> and waits for this same workflow there. When main then receives the
+# very same commit, the first step of every worker finds that green run and the rest of the job
+# is skipped: one commit is verified once. No deployment follows a preflight run, because
+# deploy.yml listens to main only. Re-running main's Verify by hand always runs everything.
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, 'preflight/**']
 
 permissions:
   contents: read
+  # Read the preflight run and its jobs. Nothing here can write.
+  actions: read
 
 # Owner 2026-12-05: a newer push cancels the older run on the same PR or on main. The newer
 # commit contains the older one and only the latest main deploys, so finishing the older
@@ -45,8 +53,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24.22.3
+      - &reuse_preflight
+        name: Reuse the green preflight of this commit
+        id: reuse
+        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.run_attempt == 1 }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/ci-reuse-preflight.mjs
       - &verify_pr_checkout
         name: Verify natural PR checkout
+        if: ${{ steps.reuse.outputs.hit != 'true' }}
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
@@ -61,6 +77,7 @@ jobs:
           fi
       - &select_pack
         name: Select verification from the trusted PR base
+        if: ${{ steps.reuse.outputs.hit != 'true' }}
         id: plan
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
@@ -87,19 +104,22 @@ jobs:
           fi
       - &enable_pnpm
         name: Enable pinned pnpm
+        if: ${{ steps.reuse.outputs.hit != 'true' }}
         run: &enable_pnpm_command |
           corepack enable
           corepack prepare pnpm@10.34.9 --activate
       - &install_app
         name: Install app dependencies
+        if: ${{ steps.reuse.outputs.hit != 'true' }}
         run: &install_app_command pnpm -C app install --frozen-lockfile
       - &install_server
         name: Install server dependencies
+        if: ${{ steps.reuse.outputs.hit != 'true' }}
         run: &install_server_command npm --prefix server ci
       - &prepare_apt_cache
         name: Prepare apt archive cache
         id: apt_packages
-        if: ${{ !(github.job == 'e2e-render') || steps.lane.outputs.count != '0' }}
+        if: ${{ (!(github.job == 'e2e-render') || steps.lane.outputs.count != '0') && steps.reuse.outputs.hit != 'true' }}
         env:
           VERIFY_TOOLCHAIN: ${{ github.job == 'verify-shard' && 'full' || startsWith(github.job, 'e2e-seams') && 'browser' || 'render' }}
         run: |
@@ -130,7 +150,7 @@ jobs:
       - &restore_apt_cache
         name: Restore apt package archives
         id: apt_cache
-        if: ${{ steps.apt_packages.outcome == 'success' }}
+        if: ${{ steps.apt_packages.outcome == 'success' && steps.reuse.outputs.hit != 'true' }}
         uses: actions/cache/restore@v4
         with:
           path: ~/.cache/eqb-apt/*.deb
@@ -139,6 +159,7 @@ jobs:
           restore-keys: eqb-apt-v2-${{ runner.os }}-${{ runner.arch }}-${{ steps.apt_packages.outputs.hash }}-
       - &install_full_toolchain
         name: Install verification system dependencies
+        if: ${{ steps.reuse.outputs.hit != 'true' }}
         id: apt_install
         timeout-minutes: 30
         env: &apt_install_env
@@ -209,13 +230,14 @@ jobs:
       - &save_apt_cache
         name: Save apt package archives
         # Save even when a later step fails so a slow mirror only has to be survived once.
-        if: ${{ always() && steps.apt_install.outputs.downloaded == 'true' }}
+        if: ${{ always() && steps.apt_install.outputs.downloaded == 'true' && steps.reuse.outputs.hit != 'true' }}
         uses: actions/cache/save@v4
         with:
           path: ~/.cache/eqb-apt/*.deb
           key: ${{ steps.apt_cache.outputs.cache-primary-key }}
       - &install_chromium
         name: Install Chromium
+        if: ${{ steps.reuse.outputs.hit != 'true' }}
         run: &chromium_install_command |
           pnpm -C app exec playwright install --no-shell chromium
           # System libraries come from the cached apt step; fall back only if Playwright's list moved.
@@ -224,11 +246,13 @@ jobs:
             pnpm -C app exec playwright install-deps chromium
           fi
       - name: Run selected verification pack
+        if: ${{ steps.reuse.outputs.hit != 'true' }}
         env:
           VERIFY_PACK: ${{ steps.plan.outputs.pack }}
           VERIFY_SHARD: ${{ matrix.shard }}
         run: pnpm -C app verify:all -- --pack "$VERIFY_PACK" --lane verify --shard "$VERIFY_SHARD" --jobs 2
       - name: Require tracked checkout to remain clean
+        if: ${{ steps.reuse.outputs.hit != 'true' }}
         run: git diff --exit-code && git diff --cached --exit-code
 
   verify:
@@ -261,6 +285,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24.22.3
+      - *reuse_preflight
       - *verify_pr_checkout
       - *enable_pnpm
       - *install_app
@@ -270,6 +295,7 @@ jobs:
       - *restore_apt_cache
       - &install_browser_libraries
         name: Install browser system dependencies
+        if: ${{ steps.reuse.outputs.hit != 'true' }}
         id: apt_install
         timeout-minutes: 30
         env: *apt_install_env
@@ -277,17 +303,20 @@ jobs:
       - *save_apt_cache
       - *install_chromium
       - name: Verify draft pagination renderer
+        if: ${{ steps.reuse.outputs.hit != 'true' }}
         # A hung browser seam fails here with its log instead of holding the job for 90 minutes.
         timeout-minutes: 10
         run: node scripts/verify-draft-pagination-renderer.mjs
       - name: Verify reorder suggestions
+        if: ${{ steps.reuse.outputs.hit != 'true' }}
         timeout-minutes: 10
         run: node scripts/verify-reorder-suggest.mjs
       - name: Verify draft export notices
+        if: ${{ steps.reuse.outputs.hit != 'true' }}
         timeout-minutes: 10
         run: node scripts/verify-friendly-export-warning.mjs
       - name: Require tracked checkout to remain clean
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.reuse.outputs.hit != 'true' }}
         run: git diff --exit-code && git diff --cached --exit-code
 
   e2e-seams-2:
@@ -307,6 +336,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24.22.3
+      - *reuse_preflight
       - *verify_pr_checkout
       - *enable_pnpm
       - *install_app
@@ -318,19 +348,23 @@ jobs:
       - *save_apt_cache
       - *install_chromium
       - name: Verify draft pagination DOM contract
+        if: ${{ steps.reuse.outputs.hit != 'true' }}
         timeout-minutes: 10
         run: node scripts/verify-draft-pagination-dom-contract.mjs
       - name: Verify A3 imposition
+        if: ${{ steps.reuse.outputs.hit != 'true' }}
         timeout-minutes: 10
         run: node scripts/verify-a3-imposition.mjs
       - name: Verify grammar-fill browser geometry
+        if: ${{ steps.reuse.outputs.hit != 'true' }}
         timeout-minutes: 10
         run: node scripts/verify-paper-normalization-grammar-fill-browser.mjs
       - name: Verify golden path
+        if: ${{ steps.reuse.outputs.hit != 'true' }}
         timeout-minutes: 10
         run: node scripts/smoke-golden-path.mjs
       - name: Require tracked checkout to remain clean
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.reuse.outputs.hit != 'true' }}
         run: git diff --exit-code && git diff --cached --exit-code
 
   e2e-render:
@@ -354,9 +388,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24.22.3
+      - *reuse_preflight
       - *verify_pr_checkout
       - *select_pack
       - name: Plan isolated render lane
+        if: ${{ steps.reuse.outputs.hit != 'true' }}
         id: lane
         env:
           VERIFY_PACK: ${{ steps.plan.outputs.pack }}
@@ -372,39 +408,39 @@ jobs:
           { echo '## Isolated render lane'; echo '```json'; cat "$lane"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - &enable_render_pnpm
         name: Enable pinned pnpm
-        if: ${{ steps.lane.outputs.count != '0' }}
+        if: ${{ steps.lane.outputs.count != '0' && steps.reuse.outputs.hit != 'true' }}
         run: *enable_pnpm_command
       - &install_render_app
         name: Install app dependencies
-        if: ${{ steps.lane.outputs.count != '0' }}
+        if: ${{ steps.lane.outputs.count != '0' && steps.reuse.outputs.hit != 'true' }}
         run: *install_app_command
       - &install_render_server
         name: Install server dependencies
-        if: ${{ steps.lane.outputs.count != '0' }}
+        if: ${{ steps.lane.outputs.count != '0' && steps.reuse.outputs.hit != 'true' }}
         run: *install_server_command
       - *prepare_apt_cache
       - *restore_apt_cache
       - &install_render_toolchain
         name: Install render system dependencies
         id: apt_install
-        if: ${{ steps.lane.outputs.count != '0' }}
+        if: ${{ steps.lane.outputs.count != '0' && steps.reuse.outputs.hit != 'true' }}
         timeout-minutes: 30
         env: *apt_install_env
         run: *install_system_dependencies
       - *save_apt_cache
       - &install_render_chromium
         name: Install Chromium
-        if: ${{ steps.lane.outputs.count != '0' }}
+        if: ${{ steps.lane.outputs.count != '0' && steps.reuse.outputs.hit != 'true' }}
         run: *chromium_install_command
       - name: Run selected verification pack (isolated render lane)
         # The selected-pack runner owns its existing diff/build preflight.
-        if: ${{ steps.lane.outputs.count != '0' }}
+        if: ${{ steps.lane.outputs.count != '0' && steps.reuse.outputs.hit != 'true' }}
         env:
           VERIFY_PACK: ${{ steps.plan.outputs.pack }}
           VERIFY_SHARD: ${{ matrix.shard }}
         run: pnpm -C app verify:all -- --pack "$VERIFY_PACK" --lane e2e --shard "$VERIFY_SHARD" --jobs 2
       - name: Require tracked checkout to remain clean
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.reuse.outputs.hit != 'true' }}
         run: git diff --exit-code && git diff --cached --exit-code
 
   e2e:

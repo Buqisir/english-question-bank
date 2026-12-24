@@ -106,6 +106,25 @@ Ship watcher requires the same exact v5 topology and reports unsuccessful
 workers. A manual diagnostic, same-name foreign workflow, old success, skipped
 job or pending attempt is not authority.
 
+### Preflight reuse (BUB-676, Owner 2026-12-23)
+
+`verify.yml` also runs on pushes to `preflight/**`. `ship-main --preflight` pushes the exact
+candidate commit there, waits for all `VERIFY_REQUIRED_JOBS` to succeed, and then pushes the
+same commit to main. Main still gets its own natural run with the same 20 jobs, and the
+Deployment reader is unchanged. On the first attempt of a main push, the first step of every
+worker (`scripts/ci-reuse-preflight.mjs`) looks for that preflight. It skips the remaining steps
+only when the run belongs to this workflow, a push, the same commit and its own preflight branch,
+and its latest attempt has exactly the 20 required jobs, all successful, the oldest of them
+finished at most 24 hours ago (re-running one job does not refresh the others). Any other answer, including an API error, leaves the full verification on. Re-running
+main's Verify always runs everything.
+
+The commit identity covers the tree and its history, so the reused result tested the same files
+with the same workflow. What it does not repeat is the environment (runner image, apt mirror,
+clock), hence the 24-hour limit. Preflight runs cannot deploy: `deploy.yml` starts only for Verify
+runs on main (`branches: [main]`), and the Deployment reader accepts only main's own push run.
+To undo this, remove the `preflight/**` trigger and the reuse step; main then verifies everything
+as before.
+
 ### Risk routing and notification
 
 `ci-pr-plan.mjs` runs from an isolated PR-base checkout. It reuses the existing
