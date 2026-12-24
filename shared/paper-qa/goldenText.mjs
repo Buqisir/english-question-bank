@@ -7,7 +7,9 @@
 //   level: 'fail' (排版失败 or worse) | 'candidate' (an Agent or the Owner decides).
 // index/length are UTF-16 offsets into the checked text.
 
-export const GOLDEN_TEXT_RULES_VERSION = 'golden-text-rules-v3'
+import { looksLikeTitle } from './dataText.mjs'
+
+export const GOLDEN_TEXT_RULES_VERSION = 'golden-text-rules-v4'
 
 const LATIN = 'A-Za-z'
 const CJK = '\\u3400-\\u9fff'
@@ -77,7 +79,8 @@ const TEXT_RULES = [
     message: '疑似千分位里多空格，例如「800, 000」' },
   { id: 'T3.space-before-punctuation', level: 'fail',
     // "the __47__ ." – a space before a closing English mark (also after a blank's number).
-    pattern: new RegExp(`(?<=[${LATIN}0-9_]) +[.,;!?](?=\\s|$|[”’)])`, 'gmu'),
+    // A spaced ellipsis 「But . . . it」 is how some books print it.
+    pattern: new RegExp(`(?<=[${LATIN}0-9_]) +(?!\\. \\. \\.)[.,;!?](?=\\s|$|[”’)])`, 'gmu'),
     message: '英文标点前多了空格（如空后「47 .」）' },
   { id: 'T3.option-label-spacing', level: 'fail', pattern: /(?<=^|[ \t]{2,})[A-G][.．](?=[A-Za-z“‘])/gmu,
     message: '选项字母后缺空格，例如「A.Students’」' },
@@ -173,15 +176,20 @@ export function unbalancedQuotes(paragraph) {
 const TERMINAL = /[.!?:;…"”’)\]—–]$/u
 
 // S1: consecutive paragraphs of one passage that look like one paragraph split by OCR line
-// breaks. Candidates only: the Agent compares with the source page.
+// breaks. Candidates only: the Agent compares with the source page. Lines that open small and are
+// whole all the same (BUB-679, 14 of 62 hits in the library): an address under a venue, the author
+// under a title, a name such as rPET; and a dash that frames a heading (「—DAY 1—」).
+const standsAlone = (current, next) => addressSpans(next)[0]?.start === 0 || /^www[ .]/u.test(next)
+  || (/^by \p{Lu}/u.test(next) && looksLikeTitle(current))
 export function checkParagraphSplits(paragraphs) {
   const findings = []
   for (let index = 0; index + 1 < paragraphs.length; index += 1) {
     const current = String(paragraphs[index] ?? '').trimEnd()
     const next = String(paragraphs[index + 1] ?? '').trimStart()
     if (!current || !next || !/[A-Za-z]/u.test(current)) continue
-    const lowerStart = /^[a-z]/u.test(next)
-    const hangingDash = /[-–—]$/u.test(current)
+    if (standsAlone(current, next)) continue
+    const lowerStart = /^[a-z][a-z’'-]*(?![A-Za-z0-9])/u.test(next)
+    const hangingDash = /[-–—]$/u.test(current) && !/^[-–—]/u.test(current) && !/^\p{Lu}\S*$/u.test(next)
     if (hangingDash || (!TERMINAL.test(current) && lowerStart)) {
       findings.push({ ruleId: 'S1.paragraph-split', level: 'candidate', paragraphIndex: index,
         excerpt: `${current.slice(-24)} ⏎ ${next.slice(0, 24)}`,
@@ -189,18 +197,6 @@ export function checkParagraphSplits(paragraphs) {
     }
   }
   return findings
-}
-
-// S3: within one question, options are either all sentences ending in . ? ! or none are.
-export function checkOptionPunctuation(options) {
-  const texts = options.map((option) => String(option ?? '').trim()).filter(Boolean)
-  if (texts.length < 2) return []
-  const ends = texts.map((text) => /[.?!]["”’]?$/u.test(text))
-  const withStop = ends.filter(Boolean).length
-  if (withStop === 0 || withStop === texts.length) return []
-  const odd = withStop * 2 >= texts.length ? ends.flatMap((end, i) => (end ? [] : [i])) : ends.flatMap((end, i) => (end ? [i] : []))
-  return [{ ruleId: 'S3.option-period-mismatch', level: 'candidate', optionIndexes: odd,
-    excerpt: odd.map((i) => texts[i]).join(' | '), message: '同一题选项句末句号不一致' }]
 }
 
 // S6: a question number left inside running text (e.g. "47." before a continuation-writing
@@ -230,12 +226,15 @@ export function checkStrayQuestionNumbers(text, { questionNumbers = [], prose = 
 }
 
 // S4: put the correct option into a seven-choice blank and check the joined sentence has exactly
-// one terminal mark where the blank closes a sentence: no doubled ".." and no missing stop.
+// one terminal mark where the blank closes a sentence: no doubled ".." and no missing stop. A blank alone
+// in its paragraph may be a subheading, which prints none; the missing stop is a reminder, since some papers
+// print a whole option bank without stops.
 export function checkSevenChoiceFill({ before, after, answer }) {
   const left = String(before ?? '')
   const right = String(after ?? '')
   const fill = String(answer ?? '').trim()
   const fillEnds = /[.?!]["”’]?$/u.test(fill)
+  const heading = !/\p{L}/u.test(left + right)
   const rightStarts = right.trimStart()
   const rightPunct = /^[.?!]/u.test(rightStarts)
   const nextIsNewSentence = rightStarts === '' || /^[A-Z“‘]/u.test(rightStarts)
@@ -244,8 +243,8 @@ export function checkSevenChoiceFill({ before, after, answer }) {
   if (fillEnds && rightPunct) {
     findings.push({ ruleId: 'S4.seven-double-terminal', level: 'fail', excerpt: `${fill.slice(-20)}${rightStarts.slice(0, 8)}`,
       message: '七选五代入后句末标点重复' })
-  } else if (!fillEnds && !rightPunct && startsSentence && nextIsNewSentence && /^[A-Z]/u.test(fill)) {
-    findings.push({ ruleId: 'S4.seven-missing-terminal', level: 'fail', excerpt: `${fill.slice(-20)} ${rightStarts.slice(0, 12)}`,
+  } else if (!fillEnds && !/[:…]$/u.test(fill) && !heading && !rightPunct && startsSentence && nextIsNewSentence && /^[A-Z]/u.test(fill)) {
+    findings.push({ ruleId: 'S4.seven-missing-terminal', level: 'candidate', excerpt: `${fill.slice(-20)} ${rightStarts.slice(0, 12)}`,
       message: '七选五代入后句子没有句末标点' })
   }
   return findings

@@ -8,16 +8,19 @@
 // <fast>/paper-qa-decisions.json as { key, decision: 'source-as-is' | 'code-issue', reason }.
 // Candidates are listed for the Agent and never block. Listening edge rules (L1–L3) report under
 // product "listening" from the finish-time cache (lib-listening-edge-gate.mjs). Data rules (A1, shared/paper-qa/answerKey.mjs)
-// run on the effective materialization and report under product "data"; so do the paragraph splits (S1/S2) and
-// spliced text (X1–X3).
+// run on the effective materialization and report under product "data"; so do the paragraph splits (S1/S2),
+// spliced text (X1–X4) and the text rules shared with the walk (W4, W8, W12, S4; BUB-679). scan-library.mjs runs
+// the same data rules over the published library.
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
+import { DatabaseSync } from 'node:sqlite'
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
-import { GOLDEN_TEXT_RULES_VERSION, checkGoldenText, checkParagraphSplits, checkStrayQuestionNumbers, unbalancedQuotes } from '../../shared/paper-qa/goldenText.mjs'
+import { GOLDEN_TEXT_RULES_VERSION, checkGoldenText, checkParagraphSplits, checkSevenChoiceFill, checkStrayQuestionNumbers, unbalancedQuotes } from '../../shared/paper-qa/goldenText.mjs'
 import { PDF_LAYOUT_RULES_VERSION, checkPdfLayout, parseBboxLayout } from '../../shared/paper-qa/pdfLayout.mjs'
 import { ANSWER_KEY_RULES_VERSION, checkGrammarAnswerCase } from '../../shared/paper-qa/answerKey.mjs'
-import { WORD_SPLIT_RULES_VERSION, checkWordSplits } from '../../shared/paper-qa/wordSplit.mjs'
+import { DATA_TEXT_RULES_VERSION, isLongParagraph, looksLikeTitle, optionPeriodsDiffer, pageMarksIn } from '../../shared/paper-qa/dataText.mjs'
+import { WORD_SPLIT_OLD_IDS, WORD_SPLIT_RULES_VERSION, checkWordSplits } from '../../shared/paper-qa/wordSplit.mjs'
 import { SPLICED_TEXT_RULES_VERSION, checkSplicedText } from '../../shared/paper-qa/splicedText.mjs'
 import { LISTENING_EDGE_RULES_VERSION } from '../../shared/paper-qa/listeningEdges.mjs'
 import { PAPER_GLYPH_RULES_VERSION, checkPaperGlyphs } from '../../shared/paper-qa/paperGlyphs.mjs'
@@ -28,11 +31,11 @@ import { enumerateSpellingTargets } from '../../server/paper-import/spellingRevi
 
 const DICTIONARY_DIR = path.resolve(import.meta.dirname, '../../server/paper-dictionary/otter-data/entries')
 let dictionary
-// The site dictionary's headwords and inflected forms (about 10k), the word test for W1.
+// The site dictionary's headwords and inflected forms (about 10k), the word test for WS1.
 function dictionaryWords() {
   if (dictionary) return dictionary
   dictionary = new Set()
-  // Without the dictionary W1 would rest on in-paper counts alone and misfire: fail loudly.
+  // Without the dictionary WS1 would rest on in-paper counts alone and misfire: fail loudly.
   if (!existsSync(DICTIONARY_DIR)) throw new Error(`site dictionary missing: ${DICTIONARY_DIR}`)
   for (const file of readdirSync(DICTIONARY_DIR)) {
     if (!file.endsWith('.json')) continue
@@ -42,6 +45,22 @@ function dictionaryWords() {
     for (const form of entry.forms || []) dictionary.add(String(form.form).toLowerCase())
   }
   return dictionary
+}
+
+// The full base dictionary (about 160k forms), the second word test for WS1. null when this machine has none.
+let fullDictionary
+const FULL_DICTIONARY = () => process.env.QUESTION_BANK_PAPER_DICTIONARY_PATH
+  || path.resolve(import.meta.dirname, '../../data/paper-dictionary/eqb-dictionary.sqlite')
+export function openFullDictionary(file = FULL_DICTIONARY()) {
+  if (fullDictionary !== undefined) return fullDictionary
+  if (!existsSync(file)) return fullDictionary = null
+  const db = new DatabaseSync(file, { readOnly: true })
+  const query = db.prepare('SELECT EXISTS(SELECT 1 FROM forms WHERE form_fold = ?1) OR EXISTS(SELECT 1 FROM entries WHERE normalized_headword = ?1) AS known')
+  const seen = new Map()
+  return fullDictionary = (word) => {
+    if (!seen.has(word)) seen.set(word, Boolean(query.get(word).known))
+    return seen.get(word)
+  }
 }
 import { blankNumberSpacedExcerpt } from '../../shared/paper-qa/walkFindings.mjs'
 
@@ -118,10 +137,15 @@ export function runPaperQa({ paperDir, products }) {
 // Data rules on the Candidate's effective materialization (spelling overlay and answer corrections
 // applied), reported in the same issue list as product "data". A1: a grammar-fill answer
 // capitalized mid-sentence; repair with a lowercase answer correction, or record a decision.
-// W1/W2 over every reviewable text target (error-correction passages excluded). A word is in the
+// WS1/WS2 over every reviewable text target (error-correction passages excluded). A word is in the
 // site dictionary or occurs at least twice in this paper (names, rare words); a fragment such as
 // "struc" occurs once and is in neither.
-function wordSplitIssues(materialization, words) {
+// 「a lone boy」: rarer whole words come from the full dictionary, whose short entries (k, th) prove nothing.
+// `doubt` names the words a finding rests on. Production has no full dictionary: the library scan runs there
+// without one and asks afterwards.
+const WHOLE_WORD = 4
+export const settleWords = (issues, isKnown) => issues.filter(({ doubt }) => !doubt?.every((word) => word.length >= WHOLE_WORD && isKnown(word)))
+function wordSplitIssues(materialization, words, isKnown) {
   const targets = enumerateSpellingTargets(materialization)
   const counts = new Map()
   // Distinct texts only: a passage stored twice (duplicate representations) is one occurrence.
@@ -134,14 +158,14 @@ function wordSplitIssues(materialization, words) {
     for (const finding of checkWordSplits(before, isWord)) {
       const key = issueKey({ ruleId: finding.ruleId, excerpt: finding.excerpt })
       // Duplicate representations (option text in two places) are one repair.
-      if (!issues.has(key)) issues.set(key, { key, ruleId: finding.ruleId, level: finding.level,
-        message: `${finding.message}（${jsonPointer}；用 source-flags 的 source_mark 更正）`, excerpt: finding.excerpt, products: [{ product: 'data' }] })
+      if (!issues.has(key)) issues.set(key, { key, oldKey: issueKey({ ruleId: WORD_SPLIT_OLD_IDS[finding.ruleId], excerpt: finding.excerpt }), ruleId: finding.ruleId, level: finding.level,
+        message: `${finding.message}（${jsonPointer}；用 source-flags 的 source_mark 更正）`, ...(finding.halves ? { doubt: finding.halves.filter((half) => !isWord(half)).map((half) => half.toLowerCase()) } : {}), excerpt: finding.excerpt, products: [{ product: 'data' }] })
     }
   }
-  return [...issues.values()]
+  return isKnown ? settleWords([...issues.values()], isKnown) : [...issues.values()]
 }
 
-export function dataQaIssues(materialization, { words = dictionaryWords(), writingGivens = [], paragraphJoins = [], lineWraps = [], overwritten = [], listeningSegments = [] } = {}) {
+export function dataQaIssues(materialization, { words = dictionaryWords(), writingGivens = [], paragraphJoins = [], lineWraps = [], overwritten = [], listeningSegments = [], pageMarks = new Set(), isKnown = openFullDictionary() } = {}) {
   const answers = new Map((materialization?.answers || []).map((answer) => [answer.questionId, answer.value]))
   const issues = []
   for (const group of materialization?.groups || []) {
@@ -166,9 +190,97 @@ export function dataQaIssues(materialization, { words = dictionaryWords(), writi
         excerpt, products: [{ product: 'data' }] })
     }
   }
-  return [...issues, ...writingGivensIssues(materialization, writingGivens), ...wordSplitIssues(materialization, words),
+  return [...issues, ...writingGivensIssues(materialization, writingGivens), ...wordSplitIssues(materialization, words, isKnown),
     ...paragraphSplitIssues(materialization, { paragraphJoins, lineWraps }), ...overwrittenLineIssues(overwritten),
-    ...splicedTextIssues(materialization, listeningSegments)]
+    ...splicedTextIssues(materialization, listeningSegments), ...pageMarkIssues(materialization, pageMarks),
+    ...optionPeriodIssues(materialization), ...sevenChoiceIssues(materialization, answers), ...passageShapeIssues(materialization, paragraphJoins)]
+}
+
+const dataIssue = (ruleId, level, spot, excerpt, message) => ({ key: issueKey({ ruleId, excerpt: `${spot}:${excerpt}` }), ruleId, level, message, excerpt, products: [{ product: 'data' }] })
+const inlineText = (content) => content.map((item) => item.kind === 'blank_ref' ? ' ____ ' : item.text ?? '').join('')
+
+// X4 (BUB-679): `pageMarks` are the lines that open page after page of the source (repeatedPageTops).
+function pageMarkIssues(materialization, pageMarks) {
+  return (materialization?.listening?.transcript || []).flatMap((segment) => [...new Set(pageMarksIn(segment.text, pageMarks))]
+    .map((line) => dataIssue('X4.page-mark', 'fail', segment.segmentId, line,
+      `听力原文（${segment.segmentId}）里夹了一行每页页首都有的字，是页眉或页边标记，不是录音里的话；对照原卷删掉`)))
+}
+
+// W4: the walk's rule, on the options as stored.
+function optionPeriodIssues(materialization) {
+  const questions = [...(materialization?.groups || []).filter((group) => group.family !== 'error-correction').flatMap((group) => group.questions || []),
+    ...(materialization?.listening?.questions || [])]
+  return questions.flatMap((question) => {
+    const options = (question.options || []).filter((option) => option.text?.trim())
+    if (!optionPeriodsDiffer(options.map((option) => option.text))) return []
+    return [dataIssue('W4.option-period-mismatch', 'fail', question.questionId ?? question.canonicalNumber,
+      options.map((option) => `${option.label}.${option.text.trim().slice(-12)}`).join(' | '),
+      `第 ${question.canonicalNumber} 题的选项有的带句号、有的不带；对照原卷统一，原卷就这样印的写明原因`)]
+  })
+}
+
+// S4: the right option read in its blank must close the sentence once.
+function sevenChoiceIssues(materialization, answers) {
+  const issues = []
+  for (const group of materialization?.groups || []) {
+    if (group.family !== 'seven-choices') continue
+    const byBlank = new Map((group.questions || []).filter((question) => question.blankId).map((question) => [question.blankId, question]))
+    const bank = new Map((group.optionBank || []).map((option) => [option.label, option.text]))
+    for (const block of group.blocks || []) {
+      if (!Array.isArray(block.content)) continue
+      block.content.forEach((item, index) => {
+        const question = item.kind === 'blank_ref' && byBlank.get(item.blankId)
+        const answer = question && bank.get(answers.get(question.questionId))
+        if (!answer) return
+        const [before, after] = [inlineText(block.content.slice(0, index)), inlineText(block.content.slice(index + 1))]
+        for (const finding of checkSevenChoiceFill({ before, after, answer })) {
+          issues.push(dataIssue(finding.ruleId, finding.level, question.questionId, finding.excerpt, `第 ${question.canonicalNumber} 题：${finding.message}；对照原卷改`))
+        }
+      })
+    }
+  }
+  return issues
+}
+
+// W8 and W12 on the passage as readers see it, reviewed joins applied. Reminders only.
+function passageShapeIssues(materialization, paragraphJoins) {
+  const next = new Map(paragraphJoins.flatMap((join) => join.fragments.slice(1).map((fragment, index) => [join.fragments[index].blockId, fragment.blockId])))
+  const inner = new Set(next.values())
+  const issues = []
+  for (const group of materialization?.groups || []) {
+    if (group.writingTask) continue
+    const paragraphs = (group.blocks || []).filter((block) => block.kind === 'paragraph' && Array.isArray(block.content))
+    const textOf = new Map(paragraphs.map((block) => [block.blockId, inlineText(block.content).trim()]))
+    for (const block of paragraphs) {
+      if (inner.has(block.blockId)) continue
+      const parts = []
+      for (let id = block.blockId; id; id = next.get(id)) parts.push(textOf.get(id) ?? '')
+      const text = parts.join(' ')
+      if (isLongParagraph(text)) issues.push(dataIssue('W8.paragraph-not-split', 'candidate', block.blockId, text.slice(0, 40), `这一段有 ${text.length} 个字符，看原卷是不是几段连在了一起`))
+    }
+    const [first] = paragraphs
+    if (group.family === 'reading' && first?.role === 'body' && looksLikeTitle(textOf.get(first.blockId))) {
+      issues.push(dataIssue('W12.title-as-body', 'candidate', first.blockId, textOf.get(first.blockId), '短文第一行像标题，却登记成正文；对照原卷'))
+    }
+  }
+  return issues
+}
+
+/**
+ * Golden text rules on the stored text, one paragraph or option at a time. The key is the one finish computes
+ * for the products, so one decision serves both. Gloss brackets and headings (T4, T5) get their spacing when the
+ * page is rendered, so only the products can judge those.
+ */
+export function storedTextIssues(materialization) {
+  const issues = new Map()
+  for (const text of new Set(enumerateSpellingTargets(materialization).map(({ before }) => before))) {
+    for (const finding of [...checkGoldenText(text, { rendered: false, pairQuotes: false }), ...checkPaperGlyphs(text)]) {
+      if (/^T[45]\./u.test(finding.ruleId)) continue
+      const key = issueKey(finding, text)
+      if (!issues.has(key)) issues.set(key, { key, ruleId: finding.ruleId, level: finding.level, message: finding.message, excerpt: finding.excerpt, products: [{ product: 'data' }] })
+    }
+  }
+  return [...issues.values()]
 }
 
 // X1–X3 (BUB-673): the extractor ends a transcript or a model answer at a heading it knows and runs on when the
@@ -199,6 +311,8 @@ function splicedTextIssues(materialization, listeningSegments) {
       if (text) samples.push({ where: taskType === 'application' ? '应用文范文' : '续写范文', taskType, text })
       continue
     }
+    // 短文改错 prints its Chinese directions inside the group; they belong there.
+    if (group.family === 'error-correction') continue
     const numbers = (group.questions || []).map((question) => question.canonicalNumber)
     const passage = blockLines(group.blocks).filter(Boolean).join('\n')
     if (passage) texts.push({ where: `第 ${numbers[0]}–${numbers.at(-1)} 题的短文`, text: passage })
@@ -237,8 +351,9 @@ function overwrittenLineIssues(overwritten) {
 
 // S1/S2 (BUB-605): one paragraph the OCR cut in two. `lineWraps` are the breaks the page itself proves
 // (detect-line-wrap-splits.mjs lineWrapWalkRows); the text rule adds a half that stops without a full
-// stop before a lowercase one. Candidates: the Agent compares each with the source page. Breaks the
-// paper already joins are left out.
+// stop before a lowercase one. Both block until joined or decided (BUB-679): S2 named every one of the 585
+// breaks that had been checked against the page, and the library holds 7 other hits of it in 344 papers.
+// Breaks the paper already joins are left out.
 function paragraphSplitIssues(materialization, { paragraphJoins, lineWraps }) {
   const pair = (upper, lower) => `${upper}\u0000${lower}`
   const settled = new Set(paragraphJoins.flatMap((join) => join.fragments.slice(1)
@@ -247,7 +362,7 @@ function paragraphSplitIssues(materialization, { paragraphJoins, lineWraps }) {
   const add = (blockIds, ruleId, excerpt, message) => {
     if (settled.has(pair(...blockIds))) return
     settled.add(pair(...blockIds))
-    issues.push({ key: issueKey({ ruleId, excerpt: `${blockIds.join('+')}:${excerpt}` }), ruleId, level: 'candidate', blockIds,
+    issues.push({ key: issueKey({ ruleId, excerpt: `${blockIds.join('+')}:${excerpt}` }), ruleId, level: 'fail', blockIds,
       message: `${message}；对原卷核过，是同一段就用 repair-from-walk 合段，不重打原文`, excerpt, products: [{ product: 'data' }] })
   }
   for (const row of lineWraps) add(row.detail.blockIds, row.ruleId, row.excerpt, '原卷版面上是同一段，被拆成了两段')
@@ -341,9 +456,9 @@ export function writingGivensStop(materialization, { writingGivens = [], decisio
 只记了 source-as-is 的，处理完运行：${resume.decision}`
 }
 
-export function withDataQa(report, materialization, { writingGivens, paragraphJoins, lineWraps, overwritten, listeningSegments } = {}) {
-  const issues = dataQaIssues(materialization, { writingGivens, paragraphJoins, lineWraps, overwritten, listeningSegments })
-  return { ...report, rules: [...report.rules, ANSWER_KEY_RULES_VERSION, WRITING_GIVENS_RULES_VERSION, WORD_SPLIT_RULES_VERSION, SPLICED_TEXT_RULES_VERSION], issues: [...issues, ...report.issues] }
+export function withDataQa(report, materialization, options = {}) {
+  const issues = dataQaIssues(materialization, options)
+  return { ...report, rules: [...report.rules, ANSWER_KEY_RULES_VERSION, WRITING_GIVENS_RULES_VERSION, WORD_SPLIT_RULES_VERSION, SPLICED_TEXT_RULES_VERSION, DATA_TEXT_RULES_VERSION], issues: [...issues, ...report.issues] }
 }
 
 // What to do about one listening edge finding, written into the Stop message.
@@ -399,7 +514,7 @@ export function readPaperQaDecisions(file) {
 // "The check did not run" (L0.*) is never decidable: only a re-run finish clears it.
 export const isDecided = (issue, decisions) => decided(issue, decisions)
 const decided = (issue, decisions) => !issue.ruleId.startsWith('L0.')
-  && (decisions.has(issue.key) || decisions.has(`rule:${issue.ruleId}`))
+  && [issue.key, issue.oldKey, `rule:${issue.ruleId}`, `rule:${WORD_SPLIT_OLD_IDS[issue.ruleId]}`].some((key) => decisions.has(key))
 
 // Registered site-wide code issues (paper-qa-code-issues.json): reported, never asked of a paper.
 const CODE_ISSUES_FILE = path.resolve(import.meta.dirname, 'paper-qa-code-issues.json')

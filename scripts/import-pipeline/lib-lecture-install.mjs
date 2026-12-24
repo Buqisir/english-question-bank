@@ -10,6 +10,7 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { PRODUCT_MANIFEST } from '../../server/paper-import/frozenProducts.mjs'
+import { lectureItems } from '../../shared/paper-qa/lecturePanel.mjs'
 import { cloneJson, digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { analysisPdfDigest } from './lib-fast-products.mjs'
 import { buildLectureRequests } from './lecture-redo.mjs'
@@ -150,6 +151,15 @@ export function lectureSubmitProblems({ paperDir, fast, project = buildLocalRevi
     else if (group.key === LISTENING_KEY) continue
     else if (!entry) problems.push({ ...group, status: 'missing', reason: '讲评没有经过复核和装回' })
     else if (entry.requestDigest !== group.requestDigest) problems.push({ ...group, status: 'stale', reason: '题面、答案或题图在写讲评后变了' })
+  }
+  // D7 of the web walk: a lecture may only quote words the reader can find on the paper.
+  const { groups: printed = {}, questions = {} } = projection.paperAsset?.content ?? {}
+  const analyses = Object.fromEntries(Object.entries(projection.analysisSidecars ?? {}).map(([file, value]) => [file.replace(/-analysis-v\d+\.json$/u, ''), value]))
+  for (const { no, absentQuotes } of lectureItems({ analyses, groups: printed, questions }).items) {
+    const group = absentQuotes?.length && groups.find(({ numbers }) => numbers?.includes(no))
+    if (group && !problems.some(({ key }) => key === group.key)) {
+      problems.push({ ...group, status: 'stale', reason: `第 ${no} 题的解析引用了卷面上没有的话：「${absentQuotes[0].slice(0, 60)}」。改成卷面原句再装回` })
+    }
   }
   if (!problems.length && groups.some(({ key }) => key !== LISTENING_KEY)) {
     const digest = analysisPdfDigest(projection)

@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import assert from 'node:assert/strict'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import os from 'node:os'
@@ -99,11 +100,57 @@ test('A1: a proper adjective from a capitalized prompt and a sentence-initial an
   assert.deepEqual(issues, [])
 })
 
-test('W1/W2 on the effective materialization text (太原 2025 二模 「struc k」)', async () => {
+test('WS1/WS2 on the effective materialization text (太原 2025 二模 「struc k」)', async () => {
   const { dataQaIssues } = await import('./lib-paper-qa.mjs')
   const text = 'The old tree was struc k by lightning. Many problems. leaving the town.'
   const issues = dataQaIssues({ groups: [{ family: 'reading', blocks: [], questions: [], writingTask: { material: [text, text] } }], answers: [] })
-  assert.deepEqual(issues.map((issue) => issue.ruleId), ['W1.split-word', 'W2.period-before-lowercase'])
+  assert.deepEqual(issues.map((issue) => issue.ruleId), ['WS1.split-word', 'WS2.period-before-lowercase'])
+
+  // Papers in progress hold decisions under the names these rules had before BUB-679.
+  const open = (keys) => openPaperQaFailures({ issues }, new Map(keys.map((key) => [key, { key }])), []).map((issue) => issue.ruleId)
+  const oldKey = (ruleId, excerpt) => createHash('sha256').update(`${ruleId}\n${excerpt.replace(/\s+/gu, '')}`).digest('hex').slice(0, 16)
+  assert.deepEqual(open([]), ['WS1.split-word', 'WS2.period-before-lowercase'])
+  assert.deepEqual(open([oldKey('W1.split-word', issues[0].excerpt)]), ['WS2.period-before-lowercase'])
+  assert.deepEqual(open(['rule:W1.split-word', oldKey('W2.period-before-lowercase', issues[1].excerpt)]), [])
+  assert.deepEqual(open(['rule:undefined', 'undefined']), ['WS1.split-word', 'WS2.period-before-lowercase'])
+})
+
+test('a full dictionary spares rarer whole words, asked now or after the scan', async () => {
+  const { dataQaIssues, settleWords } = await import('./lib-paper-qa.mjs')
+  const materialization = { groups: [{ family: 'reading', blocks: [], questions: [], writingTask: { material: ['It was a lone boy. The struc k tree needs an MA in help on May 28th in.'] } }], answers: [] }
+  const full = new Set(['lone', 'struc'])
+  const words = new Set(['alone', 'a', 'it', 'was', 'boy', 'the', 'struck', 'tree', 'needs', 'help', 'on', 'may', 'in', 'main', 'thin'])
+  const run = (options) => dataQaIssues(materialization, { words, ...options })
+  const names = (issues) => issues.map((issue) => `${issue.ruleId} ${/「([^」]+)」/u.exec(issue.message)[1]}`)
+  assert.deepEqual(names(run({ isKnown: (word) => full.has(word) })), ['WS1.split-word struc k'])
+  assert.deepEqual(names(run({ isKnown: null })), ['WS1.split-word a lone', 'WS1.split-word struc k'])
+  // The library scan asks the dictionary afterwards and comes to the same answer.
+  assert.deepEqual(names(settleWords(run({ isKnown: null }), (word) => full.has(word))), names(run({ isKnown: (word) => full.has(word) })))
+})
+
+test('the walk rules on stored text: options, long paragraphs, titles, seven choices, page marks (BUB-679)', async () => {
+  const { dataQaIssues } = await import('./lib-paper-qa.mjs')
+  const paragraph = (blockId, text, role = 'body') => ({ kind: 'paragraph', role, blockId, content: [{ kind: 'text', text }] })
+  const options = (...texts) => texts.map((text, index) => ({ label: 'ABCD'[index], text }))
+  const materialization = {
+    groups: [
+      { family: 'reading', blocks: [paragraph('t', 'The Power of Trees'), paragraph('l1', `Word ${'word '.repeat(119).trim()}`), paragraph('l2', `Word ${'word '.repeat(119).trim()}`)],
+        questions: [{ questionId: 'q1', canonicalNumber: 21, options: options('To go.', 'To stay.', 'To leave') }, { questionId: 'q2', canonicalNumber: 22, options: options('Why go?', 'Trees') }] },
+      { family: 'reading', blocks: [paragraph('t2', 'A Day Out', 'title')], questions: [] },
+      { family: 'seven-choices', optionBank: [{ label: 'A', text: 'It is cheap.' }, { label: 'B', text: 'It is easy' }],
+        questions: [{ questionId: 's1', canonicalNumber: 36, blankId: 'b1' }, { questionId: 's2', canonicalNumber: 37, blankId: 'b2' }],
+        blocks: [{ kind: 'paragraph', role: 'body', blockId: 's', content: [{ kind: 'text', text: 'Walk to work. ' }, { kind: 'blank_ref', blankId: 'b1' }, { kind: 'text', text: '. Try it. ' },
+          { kind: 'blank_ref', blankId: 'b2' }, { kind: 'text', text: ' You will see.' }] }] },
+    ],
+    answers: [{ questionId: 's1', value: 'A' }, { questionId: 's2', value: 'B' }],
+    listening: { transcript: [{ segmentId: 'segment-6', text: 'W: Hello there.\nLee ee ee\nM: Hi.' }], questions: [{ questionId: 'l1', canonicalNumber: 1, options: options('At 8.', 'At 9') }] },
+  }
+  const run = (options) => dataQaIssues(materialization, { words: new Set(), ...options }).map((issue) => [issue.ruleId, issue.level])
+  const joins = [{ fragments: [{ blockId: 'l1' }, { blockId: 'l2' }] }]
+  assert.deepEqual(run({}), [['W4.option-period-mismatch', 'fail'], ['W4.option-period-mismatch', 'fail'],
+    ['S4.seven-double-terminal', 'fail'], ['S4.seven-missing-terminal', 'candidate'], ['W12.title-as-body', 'candidate']])
+  assert.deepEqual(run({ pageMarks: new Set(['Lee ee ee']), paragraphJoins: joins }).filter(([ruleId]) => /^(X4|W8)/u.test(ruleId)),
+    [['X4.page-mark', 'fail'], ['W8.paragraph-not-split', 'candidate']])
 })
 
 test('the import stops before the Candidate digest until every promised given is in the box or decided (BUB-558)', async () => {
@@ -145,7 +192,7 @@ test('G1 on the materialization: the notice promises givens, the writing box is 
   assert.deepEqual(filled.filter((issue) => issue.ruleId.startsWith('G1')), [])
 })
 
-test('S1/S2: a paragraph the OCR cut in two is listed as a candidate until it is joined (BUB-605)', async () => {
+test('S1/S2: a paragraph the OCR cut in two blocks until it is joined (BUB-605)', async () => {
   const { dataQaIssues } = await import('./lib-paper-qa.mjs')
   const block = (blockId, text) => ({ blockId, kind: 'paragraph', content: [{ kind: 'text', text }] })
   const materialization = { answers: [], groups: [{ family: 'reading', questions: [], blocks: [
@@ -155,9 +202,9 @@ test('S1/S2: a paragraph the OCR cut in two is listed as a candidate until it is
   const lineWraps = [{ ruleId: 'S2.line-wrap-split', excerpt: 'of those times.⏎Then he left.', detail: { blockIds: ['b3', 'b4'] } }]
   const run = options => dataQaIssues(materialization, { words: new Set(['four', 'year']), ...options })
     .filter((issue) => /^S[12]\./u.test(issue.ruleId)).map((issue) => [issue.ruleId, issue.level])
-  assert.deepEqual(run({}), [['S1.paragraph-split', 'candidate']])
-  assert.deepEqual(run({ lineWraps }), [['S2.line-wrap-split', 'candidate'], ['S1.paragraph-split', 'candidate']])
-  assert.deepEqual(run({ lineWraps: [{ ...lineWraps[0], detail: { blockIds: ['b1', 'b2'] } }] }), [['S2.line-wrap-split', 'candidate']], 'one break, one line')
+  assert.deepEqual(run({}), [['S1.paragraph-split', 'fail']])
+  assert.deepEqual(run({ lineWraps }), [['S2.line-wrap-split', 'fail'], ['S1.paragraph-split', 'fail']])
+  assert.deepEqual(run({ lineWraps: [{ ...lineWraps[0], detail: { blockIds: ['b1', 'b2'] } }] }), [['S2.line-wrap-split', 'fail']], 'one break, one line')
   assert.deepEqual(run({ paragraphJoins: [{ fragments: [{ blockId: 'b1' }, { blockId: 'b2' }] }] }), [])
 })
 

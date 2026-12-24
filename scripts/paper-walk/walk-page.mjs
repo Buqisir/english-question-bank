@@ -8,6 +8,7 @@ import { cloudSecret } from '../lib/cloudEnv.mjs'
 import fs from 'node:fs'
 import { createRequire } from 'node:module'
 import path from 'node:path'
+import { judgeLayoutText } from '../../shared/paper-qa/dataText.mjs'
 import { walkLecture } from './walk-lecture.mjs'
 // Same browser stack as fast-import's screen tiles.
 const { chromium } = createRequire(path.resolve(import.meta.dirname, '../../server/package.json'))('playwright-core')
@@ -68,11 +69,8 @@ function layoutProbe(isMobile) {
       const need = Math.max(...q.opts.map(o => o.text.r - o.box.x))
       if (need + 16 <= q.list.w / 2) F.push({ rule: 'W3.option-fallback-skipped', level: 'fail', q: q.num, need: Math.round(need), half: Math.round(q.list.w / 2) })
     }
-    // L4: period consistency (shared S3 semantics, read from the DOM)
-    // Only full stops count: a title option may end with ? or ! while its neighbours end bare
-    // (太原二模 27: "…Misleads Us" / "…Consumption?"), which is not a mismatch.
-    const plain = q.opts.filter(o => !/[?!]["”’]?$/.test(o.t)); const k = plain.filter(o => /\.["”’]?$/.test(o.t)).length
-    if (k && k < plain.length) F.push({ rule: 'W4.option-period-mismatch', level: 'fail', q: q.num, questionId: q.id, opts: q.opts.map(o => o.L + '.' + o.t.slice(-12)) })
+    // L4: period consistency. This rule, W8 and W12 judge words only: `judge` holds them for judgeLayoutText.
+    F.push({ judge: { periods: q.opts.map(o => o.t) }, rule: 'W4.option-period-mismatch', level: 'fail', q: q.num, questionId: q.id, opts: q.opts.map(o => o.L + '.' + o.t.slice(-12)) })
   }
   // L5: options of neighbouring questions in the same list share column starts (same layout)
   const byList = new Map()
@@ -109,7 +107,7 @@ function layoutProbe(isMobile) {
     if (cover > vh * 0.25) F.push({ rule: 'W7.mobile-fixed-covers', level: 'fail', pct: Math.round(cover / vh * 100), parts: outer })
   }
   // L8: long unsplit paragraphs
-  for (const p of document.querySelectorAll('.ps-surface p, .ps-passage p, p')) { const t = p.innerText.trim(); if (/[a-z]/.test(t) && t.length > 900) F.push({ rule: 'W8.paragraph-not-split', level: 'candidate', len: t.length, head: t.slice(0, 40) }) }
+  for (const p of document.querySelectorAll('.ps-surface p, .ps-passage p, p')) { const t = p.innerText.trim(); F.push({ judge: { long: t }, rule: 'W8.paragraph-not-split', level: 'candidate', len: t.length, head: t.slice(0, 40) }) }
   // L9: horizontal overflow, broken images
   if (document.documentElement.scrollWidth > innerWidth + 1) F.push({ rule: 'W9.horizontal-overflow', level: 'fail', sw: document.documentElement.scrollWidth })
   for (const i of document.querySelectorAll('img')) if (!(i.complete && i.naturalWidth > 0)) F.push({ rule: 'W9.broken-image', level: 'fail', src: i.currentSrc })
@@ -136,10 +134,10 @@ function layoutProbe(isMobile) {
   // W12: reading passage title rendered as body text (short Title Case first paragraph, not bold/centred)
   for (const host of new Set([...document.querySelectorAll('p.ps-canonical-reading-paragraph')].map(p => p.parentElement))) {
     const first = host.querySelector(':scope > p'); if (!first) continue
-    const t = first.innerText.trim(); const words = t.split(/\s+/)
+    const t = first.innerText.trim()
     const cs = getComputedStyle(first)
-    if (words.length >= 2 && words.length <= 8 && !/[.!?:;,]$/.test(t) && words.filter(w => /^[A-Z0-9]/.test(w)).length >= Math.ceil(words.length * 0.6) && (parseInt(cs.fontWeight) < 600 || cs.textAlign !== 'center'))
-      F.push({ rule: 'W12.title-as-body', level: 'candidate', text: t.slice(0, 50), weight: cs.fontWeight, align: cs.textAlign })
+    if (parseInt(cs.fontWeight) < 600 || cs.textAlign !== 'center')
+      F.push({ judge: { title: t }, rule: 'W12.title-as-body', level: 'candidate', text: t.slice(0, 50), weight: cs.fontWeight, align: cs.textAlign })
   }
   // seven-choice option bank: labels and texts must share left edges
   for (const bank of document.querySelectorAll('ol.ps-option-bank')) {
@@ -199,6 +197,7 @@ async function run(name, opts, step) {
   if (open && name === 'desktop') fs.writeFileSync(outDir + '/open.json', JSON.stringify(open))
   fs.writeFileSync(`${outDir}/${name}.txt`, await p.evaluate(() => document.body.innerText))
   const probe = await p.evaluate(layoutProbe, name === 'mobile')
+  probe.findings = judgeLayoutText(probe.findings)
   // scroll container: largest scrollable element (mobile scrolls an inner box)
   const H = await p.evaluate(() => { let best = document.scrollingElement; for (const e of document.querySelectorAll('*')) { const cs = getComputedStyle(e); if (/(auto|scroll)/.test(cs.overflowY) && e.scrollHeight > e.clientHeight + 50 && e.scrollHeight > (best.scrollHeight || 0)) best = e } window.__sc = best; return { h: best.scrollHeight, ch: best === document.scrollingElement ? innerHeight : best.clientHeight } })
   const stride = Math.max(300, H.ch - step)

@@ -1,0 +1,59 @@
+// Rules that need only the words of a paper, not its layout (BUB-679). The web walk reads them from
+// the page, the import and the library scan from the data; the test on the text is this one copy.
+//
+//   W4.option-period-mismatch: inside one question some options end with a full stop, some do not.
+//   W8.paragraph-not-split: one very long paragraph.
+//   W12.title-as-body: a passage opens with a line that reads like its title but is set as body text.
+//   X4.page-mark: what recognition made of a mark in the page margin stands in a listening script.
+
+export const DATA_TEXT_RULES_VERSION = 'data-text-rules-v1'
+
+export const LONG_PARAGRAPH = 900
+
+// Only full stops count: a title option may end with ? or ! while its neighbours end bare
+// (太原二模 27: "…Misleads Us" / "…Consumption?"), which is not a mismatch.
+export function optionPeriodsDiffer(options) {
+  const plain = options.map((option) => String(option ?? '').trim()).filter((text) => !/[?!]["”’]?$/u.test(text))
+  const stopped = plain.filter((text) => /\.["”’]?$/u.test(text)).length
+  return stopped > 0 && stopped < plain.length
+}
+
+export const isLongParagraph = (text) => /[a-z]/u.test(text) && String(text).trim().length > LONG_PARAGRAPH
+
+// Two to eight words, no closing mark, most of them capitalised.
+export function looksLikeTitle(text) {
+  const line = String(text ?? '').trim()
+  const words = line.split(/\s+/u)
+  return words.length >= 2 && words.length <= 8 && !/[.!?:;,]$/u.test(line)
+    && words.filter((word) => /^[A-Z0-9]/u.test(word)).length >= Math.ceil(words.length * 0.6)
+}
+
+/**
+ * The page cannot load this module, so the walk's probe hands over the words of every spot it measured
+ * ({ judge: { periods | long | title }, ...finding }); the ones the test clears are dropped here.
+ */
+export function judgeLayoutText(findings) {
+  return findings.flatMap(({ judge, ...finding }) => {
+    if (!judge) return [finding]
+    const broken = judge.periods ? optionPeriodsDiffer(judge.periods) : judge.long !== undefined ? isLongParagraph(judge.long) : looksLikeTitle(judge.title)
+    return broken ? [finding] : []
+  })
+}
+
+/** Lines that open three pages or more of one document: running heads, and marks read as letters. */
+export function repeatedPageTops(confirmation) {
+  const marks = new Set()
+  for (const document of confirmation?.documents ?? []) {
+    const pages = new Map()
+    for (const page of document.pages ?? []) {
+      const top = (page.orderedItems ?? []).slice(0, 2).flatMap((item) => String(item.text ?? '').split('\n')).map((line) => line.trim()).find(Boolean)
+      if (top) pages.set(top, (pages.get(top) ?? 0) + 1)
+    }
+    for (const [line, count] of pages) if (count >= 3) marks.add(line)
+  }
+  return marks
+}
+
+export function pageMarksIn(text, marks) {
+  return String(text ?? '').split('\n').map((line) => line.trim()).filter((line) => line && marks.has(line))
+}

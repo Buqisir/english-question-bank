@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
-  checkGoldenText, checkOptionPunctuation, checkParagraphSplits, checkSevenChoiceFill, checkStrayQuestionNumbers,
+  checkGoldenText, checkParagraphSplits, checkSevenChoiceFill, checkStrayQuestionNumbers,
 } from './goldenText.mjs'
 
 const ids = (findings) => findings.map((finding) => finding.ruleId)
@@ -94,12 +94,11 @@ test('paragraph split candidates', () => {
   assert.deepEqual(found.map((f) => f.paragraphIndex), [0])
   assert.deepEqual(checkParagraphSplits(['We are book lovers—', 'just like you.']).map((f) => f.paragraphIndex), [0])
   assert.deepEqual(checkParagraphSplits(['It ended well.', 'then a lowercase start after a stop is fine', '“Quote,” she said.']), [])
-})
-
-test('option sentence stops must agree within a question', () => {
-  assert.deepEqual(checkOptionPunctuation(['To go home.', 'To stay there.', 'To leave early.', 'To call him'])[0].optionIndexes, [3])
-  assert.deepEqual(checkOptionPunctuation(['happy', 'sad', 'angry', 'calm']), [])
-  assert.deepEqual(checkOptionPunctuation(['Go home.', 'Stay.', 'Leave.', 'Call him.']), [])
+  for (const whole of [['Cathays Place, Cardiff CF10 3LN', 'www.newtheatrecardiff.co.uk'], ['HOTEL GOODBYES', 'by Stephen Jon Thompson'],
+    ['Four bottles for one jacket. ____', 'rPET is not a perfect solution.'], ['—DAY 1—', '8AM-12PM – Introduction'], ['Recommended Visit 2-3 hours —', 'Highlights']]) {
+    assert.deepEqual(checkParagraphSplits(whole), [], whole.join(' / '))
+  }
+  assert.equal(checkParagraphSplits(['It was a short story written', 'by Stephen Ball last year.']).length, 1)
 })
 
 test('stray question numbers in running text', () => {
@@ -139,6 +138,7 @@ test('misses reported by the walk-through on 2026-12-08 are caught', () => {
   assert.deepEqual(ids(checkGoldenText('第一节（共5小题）')).sort(),
     ['T5.section-heading-number-spacing', 'T5.section-heading-spacing'])
   assert.deepEqual(checkGoldenText('● Stay positive. At 8:30, 75% of us came. A. 9 : 1'), [])
+  assert.deepEqual(checkGoldenText('I understand. But . . . it lacks something. “Well . . .” he said.'), [], 'a spaced ellipsis')
 })
 
 test('stray numbers in a whole page only count before Chinese unless the field is prose', () => {

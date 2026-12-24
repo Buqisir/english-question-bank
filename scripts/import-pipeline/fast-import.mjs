@@ -78,6 +78,7 @@ import { alignReviewedListeningSentences, listeningSentenceTargets } from './lis
 import { assertListeningSentenceTranslations, mergeReviewedListeningAnalysis } from './lib-listening-analysis.mjs'
 import { isLocalReviewOrigin, withReviewPaperLock } from './review-target.mjs'
 import { WORKER_TIERS, createNextFeed, proofreadTier, enqueue, logFromMessage, setNext, writeNextFile } from './lib-next-queue.mjs'
+import { repeatedPageTops } from '../../shared/paper-qa/dataText.mjs'
 import { PAPER_QA_DECISIONS, PAPER_QA_REPORT, readPaperQaDecisions, runPaperQa, summarizePaperQa, writePaperQaReport, withDataQa, withListeningQa, writingGivensStop } from './lib-paper-qa.mjs'
 import { blindSolveStop, blindSolveSummary, blindSolveWorker, runBlindSolve } from './lib-blind-solve-import.mjs'
 import { listeningEdgeSubject, readListeningEdgeResult, runListeningEdgeCheck } from './lib-listening-edge-gate.mjs'
@@ -2569,7 +2570,8 @@ function paperQaCheck(ctx) {
   const listening = source && hasListening(ctx) ? listeningEdgeSubject(ctx.paperDir, source.materialization) : null
   if (source) report = withDataQa(report, projectEffectiveAnswers(source.materialization, source.answerCorrections),
     { writingGivens: source.writingGivens, paragraphJoins: source.paragraphJoins, lineWraps: hasOcrEvidence(ctx) ? lineWraps(ctx) : [],
-      overwritten: hasOcrEvidence(ctx) && hasOcrConfirmation(ctx) ? overwrittenLines(ocrSources(ctx)) : [], listeningSegments: listening?.segments })
+      overwritten: hasOcrEvidence(ctx) && hasOcrConfirmation(ctx) ? overwrittenLines(ocrSources(ctx)) : [], listeningSegments: listening?.segments,
+      pageMarks: hasOcrEvidence(ctx) && hasOcrConfirmation(ctx) ? repeatedPageTops(ocrSources(ctx).confirmation) : undefined })
   if (listening) {
     report = withListeningQa(report, listening,
       readListeningEdgeResult(path.join(ctx.fast, 'listening-edges')))

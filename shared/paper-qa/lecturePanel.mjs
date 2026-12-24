@@ -162,6 +162,9 @@ function ranges(numbers) {
   return parts.map(([from, to]) => from === to ? `${from}` : `${from}–${to}`).join('、')
 }
 
+/** D7 needs no click: a quote the paper does not have is seen in the files alone. */
+export const absentQuoteClicks = (items) => items.filter(({ absentQuotes }) => absentQuotes?.length).map((item) => ({ item, via: '解析文件', seen: { absent: true } }))
+
 /** @param {{ item: object, via: string, seen: object }[]} clicks; one finding per group and rule, with every question in it. */
 export function judgeLecture(clicks) {
   const groups = new Map()

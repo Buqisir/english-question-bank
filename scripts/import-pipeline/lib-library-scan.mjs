@@ -1,0 +1,138 @@
+// The data rules of the import (lib-paper-qa.mjs) over papers that are already published (BUB-679).
+// Reads the published version directories only: the sealed source evidence, the paper asset, the
+// answer key and the lecture files. Never calls the site and never writes next to a paper.
+// Products (PDF text, PDF layout) and recordings are not read; the web walk and the import check those.
+import { closeSync, existsSync, openSync, readFileSync, readSync, readdirSync } from 'node:fs'
+import path from 'node:path'
+import { gzipSync } from 'node:zlib'
+import { repeatedPageTops } from '../../shared/paper-qa/dataText.mjs'
+import { unbalancedQuotesByParagraph } from '../../shared/paper-qa/goldenText.mjs'
+import { absentQuoteClicks, judgeLecture, lectureItems } from '../../shared/paper-qa/lecturePanel.mjs'
+import { lineWrapRows } from './detect-line-wrap-splits.mjs'
+import { overwrittenLines } from './lib-line-restore.mjs'
+import { dataQaIssues, issueKey, storedTextIssues } from './lib-paper-qa.mjs'
+
+const readJson = file => JSON.parse(readFileSync(file, 'utf8'))
+const optional = file => existsSync(file) ? readJson(file) : null
+
+export function latestVersionDir(root, paperId) {
+  const versions = path.join(root, paperId, 'versions')
+  if (!existsSync(versions)) return null
+  const latest = readdirSync(versions).filter(name => /^v\d+$/u.test(name)).sort((a, b) => b.slice(1) - a.slice(1))[0]
+  return latest ? path.join(versions, latest) : null
+}
+
+// Sealed files carry digests for names; the schema stands at the very start of each JSON.
+function evidenceFiles(dir) {
+  const files = new Map()
+  if (!existsSync(dir)) return files
+  const head = Buffer.alloc(200)
+  for (const name of readdirSync(dir).filter(file => file.endsWith('.bin'))) {
+    const fd = openSync(path.join(dir, name), 'r')
+    const size = readSync(fd, head, 0, head.length, 0)
+    closeSync(fd)
+    const schema = /^\s*\{\s*"schemaVersion"\s*:\s*"([a-z0-9-]+?)-v\d+"/u.exec(head.toString('utf8', 0, size))?.[1]
+    if (schema) files.set(schema, path.join(dir, name))
+  }
+  return files
+}
+
+/** The published paper in the shape the import rules read, plus what this copy cannot tell. */
+export function readPublishedPaper(dir) {
+  const files = evidenceFiles(path.join(dir, 'source-evidence'))
+  const read = schema => files.has(schema) ? readJson(files.get(schema)) : null
+  const unchecked = []
+  const source = read('nck1-source-materialization')
+  if (!source) return null
+  const materialization = structuredClone(source)
+  // The review was validated when the paper was sealed; here its corrections are only put in place.
+  const review = read('source-text-review') ?? read('spelling-only')
+  if (!review) unchecked.push('文字更正（没有校对记录，按原稿查）')
+  for (const target of review?.targets ?? []) {
+    if (!target.corrections.length) continue
+    const keys = target.jsonPointer.slice(1).split('/')
+    const last = keys.pop()
+    keys.reduce((node, key) => node?.[key], materialization)[last] = [...target.corrections].sort((a, b) => b.start - a.start)
+      .reduce((text, { start, before, after }) => text.slice(0, start) + after + text.slice(start + before.length), target.before)
+  }
+  // Scripts were also edited against the recording: the published one is what readers see.
+  const lecture = optional(path.join(dir, 'analyses/listening-analysis-v1.json'))
+  const scripts = new Map(Object.values(lecture?.materials ?? {}).map(material => [material.segmentId, material.transcript]))
+  const segments = materialization.listening?.transcript ?? []
+  for (const segment of segments) if (scripts.get(segment.segmentId)) segment.text = scripts.get(segment.segmentId)
+  if (segments.length && !scripts.size) unchecked.push('听力原文的后期更正（没有听力解析文件，按校对稿查）')
+  const answers = optional(path.join(dir, 'answer-key.json'))?.answers ?? {}
+  materialization.answers = (materialization.answers ?? []).map(answer => typeof answers[answer.questionId]?.answer === 'string'
+    ? { ...answer, value: answers[answer.questionId].answer } : answer)
+  const playback = optional(path.join(dir, 'listening/playback-ui-v1.json'))
+  if (segments.length && !playback) unchecked.push('X2 听力字数（没有切分时间）')
+  const evidence = read('nck1-ocr-source-evidence')
+  const confirmation = read('nck1-ocr-source-confirmation')
+  if (!evidence || !confirmation) unchecked.push('S2 折行拆段、O1/O2 行错位（没有识别版面）')
+  if (!confirmation) unchecked.push('X4 页边标记（没有识别稿）')
+  const analysisDir = path.join(dir, 'analyses')
+  const analyses = Object.fromEntries((existsSync(analysisDir) ? readdirSync(analysisDir) : []).filter(name => /-analysis-v\d+\.json$/u.test(name))
+    .map(name => [name.replace(/-analysis-v\d+\.json$/u, ''), readJson(path.join(analysisDir, name))]))
+  return { source, materialization, evidence, confirmation, analyses, unchecked,
+    asset: optional(path.join(dir, 'paper-asset.json')),
+    paragraphJoins: read('paragraph-join-review')?.joins ?? [], writingGivens: read('writing-givens-review')?.givens ?? [],
+    listeningSegments: playback?.segments ?? [] }
+}
+
+/**
+ * A finding with `doubt` waits for settleWords: the production server has no full dictionary to ask.
+ * `ignoreJoins`: judge the paper as it came in, before anybody joined its paragraphs (grading S1 and S2).
+ */
+export function scanPaper(dir, { words, ignoreJoins = false } = {}) {
+  const paper = readPublishedPaper(dir)
+  if (!paper) return { issues: [], unchecked: ['全部（没有封存的源稿）'] }
+  const { source, materialization, evidence, confirmation, asset } = paper
+  const paragraphJoins = ignoreJoins ? [] : paper.paragraphJoins
+  const unchecked = [...paper.unchecked]
+  const boxes = evidence && confirmation
+  const issues = [
+    ...dataQaIssues(materialization, { ...(words ? { words } : {}), paragraphJoins, writingGivens: paper.writingGivens, listeningSegments: paper.listeningSegments,
+      lineWraps: boxes ? lineWrapRows({ materialization: source, evidence, confirmation }, paragraphJoins) : [],
+      overwritten: boxes ? overwrittenLines({ evidence, confirmation }) : [], pageMarks: repeatedPageTops(confirmation) }),
+    ...storedTextIssues(materialization),
+  ]
+  const content = asset?.content ?? {}
+  for (const group of Object.values(content.groups ?? {})) {
+    for (const finding of unbalancedQuotesByParagraph((group.passage?.paragraphs ?? []).map(({ text }) => text ?? ''))) issues.push({ ...finding, key: issueKey(finding) })
+  }
+  const { items, without } = lectureItems({ analyses: paper.analyses, groups: content.groups ?? {}, questions: content.questions ?? {} })
+  for (const finding of judgeLecture(absentQuoteClicks(items))) {
+    issues.push({ ...finding, key: issueKey(finding), message: finding.excerpt, excerpt: finding.detail.absentQuotes[0] })
+  }
+  if (without.length) unchecked.push(`D7 解析引文（${without.length} 组没有解析）`)
+  return { unchecked, issues: issues.filter(({ level }) => level !== 'info')
+    .map(({ key, ruleId, level, excerpt, message, doubt }) => ({ ...(doubt ? { doubt } : {}), key, ruleId, level, excerpt: String(excerpt ?? '').replace(/\s+/gu, ' ').slice(0, 120), message })) }
+}
+
+/**
+ * Papers from `from` on, until the time or the packed size is used up: one remote command may run a few
+ * minutes and return about 24 KB. `next` is where the following command starts, null at the end.
+ */
+export function scanRange(root, { from = 0, papers = null, budgetMs = Infinity, maxPacked = Infinity, words, ignoreJoins } = {}) {
+  const started = Date.now()
+  const ids = papers ?? readdirSync(root).filter(name => name.startsWith('paper-')).sort()
+  const reports = []
+  let next = from
+  for (; next < ids.length; next++) {
+    if (next > from && Date.now() - started > budgetMs) break
+    const paperId = ids[next]
+    const dir = latestVersionDir(root, paperId)
+    let report
+    try {
+      report = dir ? { version: path.basename(dir), ...scanPaper(dir, { words, ignoreJoins }) } : { issues: [], unchecked: ['全部（没有发布版本）'] }
+    } catch (error) {
+      report = { issues: [], unchecked: [`全部（读不了：${String(error.message).slice(0, 160)}）`], failed: true }
+    }
+    reports.push({ paperId, ...report })
+    if (reports.length > 1 && gzipSync(JSON.stringify(reports)).length > maxPacked) {
+      reports.pop()
+      break
+    }
+  }
+  return { reports, next: next < ids.length ? next : null, total: ids.length, ms: Date.now() - started, peakMb: Math.round(process.resourceUsage().maxRSS / 1024) }
+}
