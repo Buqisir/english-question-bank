@@ -22,6 +22,8 @@ import { projectEffectiveAnswers } from '../../server/paper-import/answerCorrect
 import { PRODUCT_MANIFEST } from '../../server/paper-import/frozenProducts.mjs'
 import { cloneJson, digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { analysisPdfDigest } from './lib-fast-products.mjs'
+import { labelNewLecture } from './lib-grammar-label.mjs'
+import { SEARCH_METADATA_FILE } from './lib-search-metadata-replay.mjs'
 import { mergeReviewedListeningAnalysis } from './lib-listening-analysis.mjs'
 import { alignReviewedListeningSentences } from './listening-sentence-align.mjs'
 import { readUploadReceipt, writeUploadReceipt } from './lib-review-upload.mjs'
@@ -290,7 +292,7 @@ export function assertLectureAnalysisPdf(pdfs, after) {
   if (analysisPdfDigest(after) && !pdfs.some(file => file.path === analysisPdf)) throw new Error('缺少解析 PDF')
 }
 
-function merge(work, only, resolves, translationFix) {
+function merge(work, only, resolves, { translationFix, labels } = {}) {
   const sealed = path.join(work, 'sealed')
   const base = hydratedEvidenceBase(sealed)?.revision
   if (!base || !existsSync(path.join(work, 'requests', 'INDEX.md'))) throw new Error('请先运行 prepare')
@@ -323,6 +325,11 @@ function merge(work, only, resolves, translationFix) {
       const output = NCK1_LISTENING_STAGED_ANALYSIS.path
       writeFileSync(path.join(bundle, output), fixListeningTranslation(readFileSync(path.join(sealed, output)), listeningFix))
       merged.push(output)
+    }
+    if (labels) {
+      const relabelled = labelNewLecture({ bundle, sealed, paperId: base.paperId, report: readJson(path.resolve(labels)) })
+      for (const item of relabelled) console.warn(`考点标签按清单改：第 ${item.q} 题 ${item.written} → ${item.approved}`)
+      merged.push(SEARCH_METADATA_FILE)
     }
     run('freeze-products.mjs', '--paper-dir', bundle, '--replay-references-from-revision', base.id)
     const { manifest } = prepareReviewPush(bundle, { expectedBaseRevisionId: base.id,
@@ -399,14 +406,14 @@ export async function pushPreparedCandidate(work) {
 async function main() {
   const [command, ...args] = process.argv.slice(2)
   const { values } = parseArgs({ args, options: { paper: { type: 'string' }, work: { type: 'string' }, only: { type: 'string' }, resolves: { type: 'string' },
-    'listening-translation': { type: 'string' } } })
+    'listening-translation': { type: 'string' }, labels: { type: 'string' } } })
   if (!['prepare', 'merge', 'push'].includes(command) || !values.work || (command === 'prepare') !== Boolean(values.paper)
-    || (command !== 'merge' && (values.only !== undefined || values.resolves !== undefined || values['listening-translation'] !== undefined))) {
-    throw new Error('用法：lecture-redo.mjs prepare --paper ID --work DIR | merge --work DIR [--only FILE,...] [--resolves ISSUE,...] [--listening-translation FILE] | push --work DIR')
+    || (command !== 'merge' && (values.only !== undefined || values.resolves !== undefined || values['listening-translation'] !== undefined || values.labels !== undefined))) {
+    throw new Error('用法：lecture-redo.mjs prepare --paper ID --work DIR | merge --work DIR [--only FILE,...] [--resolves ISSUE,...] [--listening-translation FILE] [--labels 考点标签清单] | push --work DIR')
   }
   const work = path.resolve(values.work)
   if (command === 'prepare') await prepare(work, values.paper)
-  else if (command === 'merge') merge(work, values.only, values.resolves, values['listening-translation'])
+  else if (command === 'merge') merge(work, values.only, values.resolves, { translationFix: values['listening-translation'], labels: values.labels })
   else await pushPreparedCandidate(work)
 }
 

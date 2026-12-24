@@ -9,7 +9,7 @@ import { stampGrammarFillDerivedFields } from '../../server/paper-import-ai/anal
 import { finalizePublicSearchMetadata, validateAuthoredPublicSearchMetadata } from '../../server/paper-import-ai/publicSearchMetadata.mjs'
 import { projectEffectiveAnswers } from '../../server/paper-import/answerCorrections.mjs'
 import { stableStringify } from '../../shared/paper-canonical/stable.mjs'
-import { SEARCH_METADATA_FILE } from './lib-search-metadata-replay.mjs'
+import { replaySearchMetadata, SEARCH_METADATA_FILE } from './lib-search-metadata-replay.mjs'
 import { importLocalReviewCandidate } from './review.mjs'
 
 export const GRAMMAR_LABEL_RULE = 'K1.grammar-label'
@@ -90,4 +90,31 @@ export function applyGrammarLabels({ bundle, paperId, findings, documents, fixed
   }
   if (metadataChanged) writeFileSync(file, `${stableStringify(sidecar)}\n`)
   return done
+}
+
+/**
+ * lecture-redo merge --labels: the paper gets its first grammar lecture in the same revision, so the list says
+ * from.lecture null while the new lecture already stands in the bundle. The approved label wins on both sides.
+ * Anything that does not match stops the merge. Returns the questions whose lecture author chose another label.
+ */
+export function labelNewLecture({ bundle, sealed, paperId, report }) {
+  const findings = report?.findings ?? []
+  if (report?.paperId !== paperId || !findings.length || findings.some(item => item.ruleId !== GRAMMAR_LABEL_RULE)) throw new Error('考点标签清单的卷号或规则不符')
+  if (existsSync(path.join(sealed, GRAMMAR_ANALYSIS_FILE))) throw new Error('封存版已有语法填空讲评，考点标签请走 repair-from-walk')
+  const [metadataFile, lectureFile] = [SEARCH_METADATA_FILE, GRAMMAR_ANALYSIS_FILE].map(name => path.join(bundle, name))
+  if (!existsSync(metadataFile) || !existsSync(lectureFile)) throw new Error('这一版没有检索元数据或语法填空讲评，考点标签没处改')
+  const [sidecar, lecture] = [metadataFile, lectureFile].map(file => JSON.parse(readFileSync(file, 'utf8')))
+  const relabelled = []
+  for (const { detail } of findings) {
+    if (detail?.from?.lecture !== null) throw new Error(`第 ${detail?.q} 题的清单写着已有讲评，和封存版不符`)
+    const current = labelOf(lecture.blanks?.[`question:${paperId}:${detail.q}`])
+    if (!current) throw new Error(`新讲评里没有第 ${detail.q} 题`)
+    const { reason } = applyGrammarLabel({ sidecar, lecture, paperId, detail: { ...detail, from: { ...detail.from, lecture: current } } })
+    if (reason) throw new Error(reason)
+    if (!same(current, plain(detail.to))) relabelled.push({ q: detail.q, written: text(current), approved: text(detail.to) })
+  }
+  writeFileSync(metadataFile, `${stableStringify(sidecar)}\n`)
+  if (relabelled.length) writeFileSync(lectureFile, `${JSON.stringify(lecture, null, 2)}\n`)
+  replaySearchMetadata(bundle)
+  return relabelled
 }
