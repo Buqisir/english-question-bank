@@ -17,6 +17,10 @@ const PLACEHOLDER = /【[^】\n]{0,40}】|\[(?=[^\]\n]{0,20}\p{Script=Han})[^\]\
 const SAMPLE_LABEL = /^[\s【[]*(?:(?:参考)?(?:范文|示例|作文|样例)|(?:One )?Possible (?:Version|answer)|Sample|Version)\s*[一二三四五1-5]?(?![^\n]*(?:点评|解析|分析|点拨|评析|评分|评价|标准|要点))[^\n]{0,14}$/iu
 // Chinese lines this short are glosses the brackets missed, not a spliced passage.
 const HAN_LINE = 4
+// Printed beside a transcript and never spoken: 「◆ due date」, 「①本句中…」, 「停10秒」, the question number in 「4. M:」 or before the first word.
+const BESIDE_SCRIPT = /[◆◇★☆●■▲※➢►→①-⑳]|停\s*\d+\s*秒|^\s*\d{1,2}\s*[.．、]\s*(?=(?:[MW]|Man|Woman)\s*[:：])/u
+const FIRST_NUMBER = /^\s*\d{1,2}[.．、]\s*(?=[A-Z])/u
+const CHINESE_SPEAKER = /^\s*(?:男|女)\s*[:：]/u
 // 344 papers, 2026-12-23: the longest real transcripts are 520 characters (Text 1–5) and 1,570 (Text 6–10).
 const LISTENING_MAX = { short: 700, long: 2000 }
 // The longest real samples are 270–290 words (application) and 330 (continuation) per printed version.
@@ -32,15 +36,16 @@ const around = (text, index, width = 60) => text.slice(Math.max(0, index - 20), 
 
 /** Runs of lines holding something that is not the English text itself. One run is one finding: its excerpt
  *  carries the length, so a decision on a printed mark never covers text spliced in next to it or further down. */
-function foreignSpots(text, { labels = false } = {}) {
+function foreignSpots(text, { labels = false, spoken = false } = {}) {
   const spots = []
   let offset = 0
   let run = null
   for (const line of text.split('\n')) {
     let at = null
     if (!(labels && SAMPLE_LABEL.test(line))) {
-      const note = NOTE.exec(line) ?? ANSWER_ROW.exec(line) ?? PLACEHOLDER.exec(line)
-      if (hanCount(line.replace(GLOSS, '')) >= HAN_LINE) at = line.search(/\p{Script=Han}/u)
+      const note = NOTE.exec(line) ?? ANSWER_ROW.exec(line) ?? PLACEHOLDER.exec(line) ?? (spoken ? BESIDE_SCRIPT.exec(line) ?? (offset ? null : FIRST_NUMBER.exec(line)) : null)
+      const english = line.replace(GLOSS, '')
+      if (hanCount(spoken ? english.replace(CHINESE_SPEAKER, '') : english) >= (spoken ? 1 : HAN_LINE)) at = line.search(/\p{Script=Han}/u)
       if (note && (at === null || note.index < at)) at = note.index
     }
     if (at !== null) {
@@ -94,7 +99,7 @@ export function checkSplicedText({ listening = [], samples = [], texts = [] }) {
   const printed = shingleIndex(samples)
 
   for (const { where, number, text, seconds } of listening) {
-    for (const spot of foreignSpots(text)) add('X1.foreign-text', where, spot, `${where}的原文里有不是录音内容的文字`)
+    for (const spot of foreignSpots(text, { spoken: true })) add('X1.foreign-text', where, spot, `${where}的原文里有不是录音内容的文字`)
     const limit = number <= 5 ? LISTENING_MAX.short : LISTENING_MAX.long
     const words = wordsOf(text)
     if (text.length > limit) add('X2.too-long', where, around(text, text.length - 60), `${where}的原文长 ${text.length} 个字符，正常不超过 ${limit}`)
