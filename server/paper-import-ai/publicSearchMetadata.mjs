@@ -296,15 +296,16 @@ export function finalizePublicSearchMetadata({ authored: input, materialization,
   return sidecar
 }
 
-/** Text before the blank in its own sentence, with the other blanks filled in. */
-function sentenceBeforeBlank(materialization, group, blankId, answers) {
+/** Text around the blank: before it in its own sentence with the other blanks filled in, and what is printed right after it. */
+function textAroundBlank(materialization, group, blankId, answers) {
   const answerOf = (id) => answers.get(group.questions.find((question) => question.blankId === id)?.questionId)
   for (const block of proseParagraphs(materialization, group)) {
     let before = ''
-    for (const part of block.content || []) {
+    const content = block.content || []
+    for (const [index, part] of content.entries()) {
       if (part.kind === 'text') before += part.text
       else if (['blank', 'blank_ref'].includes(part.kind)) {
-        if (part.blankId === blankId) return before.split(/[.!?]["'”’)]*\s+/).at(-1)
+        if (part.blankId === blankId) return { before: before.split(/[.!?]["'”’)]*\s+/).at(-1), after: content[index + 1]?.text ?? '' }
         before += ` ${answerAlternatives(answerOf(part.blankId))[0] ?? ''} `
       }
     }
@@ -323,10 +324,10 @@ function grammarLabelConflicts({ materialization }, sidecar) {
     if (item.family !== 'grammar-fill') continue
     const group = materialization.groups.find(({ groupId }) => groupId === item.groupId)
     for (const [qIndex, question] of item.metadata.questions.entries()) {
-      const before = sentenceBeforeBlank(materialization, group, question.blankId, answers)
-      if (before === null) continue
+      const around = textAroundBlank(materialization, group, question.blankId, answers)
+      if (!around) continue
       const { route, features } = question.similarityProfile
-      const found = certainLabelIssues({ facetKey: question.facetKey, route, features, hint: question.hint, before,
+      const found = certainLabelIssues({ facetKey: question.facetKey, route, features, hint: question.hint, ...around,
         answers: answerAlternatives(answers.get(question.questionId)), voice: question.derived.voice })
       if (found.length) push(issues, 'PUBLIC_METADATA_GRAMMAR_LABEL_CONFLICT', `$.groups[${index}].metadata.questions[${qIndex}]`, found.map(({ message }) => message).join('；'))
     }

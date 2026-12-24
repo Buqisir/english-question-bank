@@ -356,6 +356,26 @@ async function assertAnalysisValidation() {
     }, /AI 答案与答案解析版不一致/)
   }
 
+  for (const [printedAfter, accepted] of [[' (be) now questioning ', true], [' (be) a photovoltaic park ', false]]) {
+    const authority = structuredClone(input)
+    const [question] = authority.group.questions
+    Object.assign(question, { answerKey: 'are', prompt: 'be' })
+    const marker = `__${question.stem}__`
+    const paragraph = authority.group.paragraphs.find(({ text }) => text.includes(marker))
+    paragraph.text = paragraph.text.replace(marker, `${marker}${printedAfter}`)
+    const analysis = validGfAnalysis(authority)
+    analysis.blanks[question.id].similarityProfile = { route: 'present-progressive-current-action', features: [] }
+    stampGrammarFillDerivedFields(analysis)
+    assert('a lone are is still stamped present', analysis.blanks[question.id].tense === 'present')
+    if (accepted) {
+      validateGrammarFillShape(analysis, authority)
+      assert('are ____ now questioning may take the present-progressive route', true)
+    } else {
+      await assertRejects('are before a noun may not take the present-progressive route',
+        () => validateGrammarFillShape(analysis, authority), /与程序判定的 tense present 不一致/)
+    }
+  }
+
   for (const answer of ['learning/chosen', 'learning(chosen)']) {
     const analysis = { blanks: { q: { facetKey: 'grammar-fill.given.verb.non-finite', answer } } }
     stampGrammarFillDerivedFields(analysis)

@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { grammarFillReasonRoleConflicts } from './grammarFillReasonRole.mjs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { progressiveAcrossBlank } from '../../shared/grammar-single-blank/fine.mjs'
 import {
   assertFullTranslationZh,
   assertObjectiveTeachingAnnotations,
@@ -222,7 +223,9 @@ const FINITE_ROUTE_TENSES = new Map([
   ['future-explicit-marker', 'other'],
 ])
 
-function validateSimilarityProfile(item, questionId) {
+// after: the text printed after the blank. A lone be form is stamped present / past, but with the doing
+// printed outside the blank (are ____ now questioning) the progressive routes are open too (BUB-663).
+function validateSimilarityProfile(item, questionId, after) {
   if (!Object.prototype.hasOwnProperty.call(item, 'similarityProfile')) {
     if (item.facetKey === NON_FINITE_FACET && item.role === 'appositive') {
       throw new Error(`${questionId}: appositive 必须提供 similarityProfile。`)
@@ -336,7 +339,9 @@ function validateSimilarityProfile(item, questionId) {
 
   if (item.facetKey === 'grammar-fill.given.verb.finite') {
     const expectedTense = FINITE_ROUTE_TENSES.get(route)
-    if (expectedTense && item.tense !== expectedTense) {
+    const acrossBlank = { 'present-progressive-current-action': 'present-progressive', 'past-progressive-background': 'past-progressive' }[route]
+    if (expectedTense && item.tense !== expectedTense
+      && !(acrossBlank && progressiveAcrossBlank(grammarFillAnswerAlternatives(item.answer)[0], after) === acrossBlank)) {
       throw new Error(`${questionId}: similarityProfile.route 与程序判定的 tense ${item.tense} 不一致。`)
     }
     if (route === 'modal-passive' && item.voice !== 'passive') {
@@ -444,7 +449,7 @@ export function validateGrammarFillShape(analysis, {
       }
     }
 
-    validateSimilarityProfile(item, questionId)
+    validateSimilarityProfile(item, questionId, passageText.split(`__${item.blankNo}__`)[1])
 
     // reason
     if (!optionalString(item.reason)) throw new Error(`${questionId}: 缺少 reason。`)

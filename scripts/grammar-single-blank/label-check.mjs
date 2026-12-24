@@ -35,7 +35,7 @@ export function labelIssues(item, other = null) {
     const related = forms.some(form => form.split(/\s+/).some(word => word.replace(/^(?:un|in|im|il|ir|dis|non-?|re)(?=.{3})/, '').slice(0, 1) === base[0] || word[0] === base[0]))
     if (!related) add('answer-unrelated', `答案 ${answer} 不像 ${hint} 的变化形式`)
   }
-  const labelled = { ...item, hint, before: stem.before }
+  const labelled = { ...item, hint, before: stem.before, after: stem.after }
   issues.push(...certainLabelIssues(labelled), ...doubtfulLabelIssues(labelled))
   if (short === 'given.verb.non-finite') {
     const [, allowed] = NON_FINITE.find(([pattern]) => pattern.test(route)) ?? []
