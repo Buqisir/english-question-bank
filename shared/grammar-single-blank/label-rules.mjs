@@ -31,7 +31,7 @@ function clearTense(answer, hint, route, before) {
     // had to walk、did not know、助动词倒装等交给人；只认 be / have / will 打头的完整谓语。
     if (!/^(?:am|is|are|was|were|has|have|had|will|shall)$/.test(parts[0]) || parts[1] === 'to') return null
     // be going to、be always doing 按意思归路线；空前有情态动词时 have done 只是它的后半截。
-    if (parts[1] === 'going' && parts[2] === 'to' || parts.includes('always') || parts[0] === 'have' && /\b(?:can|could|may|might|must|should|would|will|shall|cannot)\b|n't|n’t|['’]ll\b/i.test(before)) return null
+    if (parts[1] === 'going' && parts[2] === 'to' || parts.some(part => ['always', 'constantly', 'forever', 'continually'].includes(part)) || parts[0] === 'have' && /\b(?:can|could|may|might|must|should|would|will|shall|cannot)\b|n't|n’t|['’]ll\b/i.test(before)) return null
     return finiteTense(answer, hint, route)
   }
   // 单个词：空前有助动词时可能是分词或原形（has already ____、can be collected and ____）。
