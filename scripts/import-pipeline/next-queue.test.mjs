@@ -58,6 +58,8 @@ test('each dispatched kind names a role that exists; a paper without the record 
     assert.match(text, /\.agents\/worker\.md/u)
   }
   for (const recorded of ['general', undefined]) for (const item of items) assert.equal(withAgent(item, recorded).agent, 'general-purpose')
+  // Measured worse in the light role, so it never uses it.
+  assert.equal(withAgent({ kind: 'worker', round: 2, work: 'listening-analysis' }, 'light').agent, 'general-purpose')
   // A stop can carry the worker it asks for; the orchestrator's own items name no agent.
   assert.deepEqual(withAgent({ kind: 'judgement', worker: { kind: 'worker', round: 2 } }, 'light'),
     { kind: 'judgement', worker: { kind: 'worker', round: 2, agent: 'import-writer' } })

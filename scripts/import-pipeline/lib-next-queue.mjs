@@ -36,6 +36,9 @@ export function proofreadTier(pages) {
 // needs, so it starts from about 5k tokens of background instead of the 50k a general subagent
 // carries (measured 2026-12-24). The tier still picks the model.
 const LIGHT_ROLES = { lecture: 'import-writer', 'lecture-review': 'import-reviewer' }
+// The listening explanation stays on general subagents: with the same prompt and model the light
+// writer made 5 errors in 3 drafts of the pilot paper, the general one none (2026-12-24).
+const GENERAL_WORK = new Set(['listening-analysis'])
 const lightRole = ({ kind, round }) => kind === 'worker' ? (round === 1 ? 'import-proofreader' : 'import-writer') : LIGHT_ROLES[kind]
 
 // Which roles a `prep` run records. --general-workers can still change the record until the
@@ -55,7 +58,7 @@ export function withAgent(item, workerRoles) {
   const light = lightRole(item)
   return {
     ...item,
-    ...(light ? { agent: workerRoles === 'light' ? light : 'general-purpose' } : {}),
+    ...(light ? { agent: workerRoles === 'light' && !GENERAL_WORK.has(item.work) ? light : 'general-purpose' } : {}),
     ...(item.worker ? { worker: withAgent(item.worker, workerRoles) } : {}),
   }
 }
