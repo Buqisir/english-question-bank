@@ -1,6 +1,11 @@
 import { DatabaseSync } from 'node:sqlite'
+import { PREVIEW_CELLS_INDEX } from './previewCells.mjs'
 
 export const REVIEW_COMPATIBILITY_SCHEMA_VERSION = 'review-compatibility-schema-v2'
+
+/** BUB-692, see previewCells.mjs. Here because a deployment snapshots the databases when a schema module changes. */
+export const PREVIEW_CELLS_INDEX_SQL = `CREATE INDEX ${PREVIEW_CELLS_INDEX} ON import_review_product_previews
+  (revision_id, sealed_publication_manifest_digest, payload_digest, bundle_digest, renderer_build_id)`
 
 // Compare SQLite's structural introspection AND the complete constraint token
 // stream. Unknown but possibly compatible DDL needs explicit review, not guessing.

@@ -32,7 +32,8 @@ import { discardFileParts, discardRevisionParts } from '../import-ops/reviewFile
 import { acquireRevisionUpload, tryRevisionFinalization } from './reviewUploadLocks.mjs'
 import { finalizeContentSubject, finalizeInventory, finalizeProjection, ocrConfirmationComputation,
   validateOcrConfirmationRevision, deriveOcrConfirmationRevision, assertOcrConfirmationRevision } from './finalizeComputation.mjs'
-import { ensureReviewCompatibilityShape } from './reviewCompatibilitySchema.mjs'
+import { ensureReviewCompatibilityShape, PREVIEW_CELLS_INDEX_SQL } from './reviewCompatibilitySchema.mjs'
+import { previewCells, readPreviewCells } from './previewCells.mjs'
 import { readReviewSubjectBackfillStatus } from './reviewSubjectBackfillStatus.mjs'
 import { checkedEvidence, checkedPreview, checkedStoredPreview, directEvidence, evidenceChanged, EVIDENCE_CHANGED } from './reviewEvidence.mjs'
 import { createReviewEvidenceService } from './reviewEvidenceService.mjs'
@@ -505,6 +506,7 @@ function reviewKind(manifest) {
 }
 
 function ensureShape(db) {
+  const newPreviews = !db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'import_review_product_previews'").get()
   db.exec(`
     PRAGMA foreign_keys = ON;
     CREATE TABLE IF NOT EXISTS import_review_papers (
@@ -705,6 +707,7 @@ function ensureShape(db) {
   if (!paperColumns.has('discussion_thread_id')) {
     db.exec('ALTER TABLE import_review_papers ADD COLUMN discussion_thread_id TEXT')
   }
+  if (newPreviews) db.exec(PREVIEW_CELLS_INDEX_SQL)
   if (!db.prepare('PRAGMA table_info(import_review_product_previews)').all()
     .some(column => column.name === 'sealed_publication_manifest_digest')) {
     db.exec('ALTER TABLE import_review_product_previews ADD COLUMN sealed_publication_manifest_digest TEXT')
@@ -1033,8 +1036,7 @@ export function createImportReviewStore({
     if (revision.reviewKind === 'ocr') return {
       result: 'unknown', reasonCode: 'OCR_NOT_APPLICABLE', pending: false,
     }
-    const sealed = db.prepare(`SELECT sealed_publication_manifest_digest FROM import_review_product_previews
-      WHERE revision_id = ?`).get(revision.id)?.sealed_publication_manifest_digest
+    const sealed = previewCells(db, revision.id)?.sealed
     if (sealed != null) {
       // A summary is read-only status: small cells only, as getReviewCompatibilitySummary does for the rest.
       const baseline = summary ? { row: db.prepare('SELECT subject_digest FROM review_subject WHERE revision_id = ?').get(revision.id) }
@@ -1067,8 +1069,7 @@ export function createImportReviewStore({
   // Registering or granting a publication refuses a sealed revision whose stored subject is damaged. An approval does
   // not depend on current code, so an unsealed one is only checked when it is published.
   function assertSealedSubject(db, revision, checked) {
-    if (db.prepare(`SELECT 1 FROM import_review_product_previews
-      WHERE revision_id = ? AND sealed_publication_manifest_digest IS NOT NULL`).get(revision.id)) storedSubject(db, revision.id, checked)
+    if (previewCells(db, revision.id)?.sealed != null) storedSubject(db, revision.id, checked)
   }
 
   function assertReviewCompatible(db, revision, target = null, checked = directEvidence) {
@@ -2029,7 +2030,7 @@ export function createImportReviewStore({
           ? 'TARGET_IDENTITY_UNAVAILABLE' : 'TARGET_IDENTITY_INVALID', pending: false }
     }
     return withDb(false, (db) => {
-      const rows = db.prepare(`
+      const rows = readPreviewCells(previews => db.prepare(`
       SELECT p.paper_id, p.paper_name, p.latest_revision_id, p.updated_at,
              r.revision_number, COALESCE(r.state, CASE WHEN EXISTS (
                SELECT 1 FROM import_review_revisions u WHERE u.paper_id = p.paper_id AND u.state = 'uploading'
@@ -2052,11 +2053,11 @@ export function createImportReviewStore({
               WHERE i.paper_id = p.paper_id AND i.state IN ('open', 'fixed_pending_review')) AS unresolved_count
       FROM import_review_papers p
       LEFT JOIN import_review_revisions r ON r.id = p.latest_revision_id
-      LEFT JOIN import_review_product_previews v ON v.revision_id = r.id
+      LEFT JOIN ${previews} ON v.revision_id = r.id
       ORDER BY
         CASE r.state WHEN 'changes_requested' THEN 0 WHEN 'awaiting_review' THEN 1 WHEN 'approved' THEN 2 ELSE 3 END,
         p.updated_at DESC
-    `).all()
+    `).all())
       const compatibilities = target ? getLatestReviewCompatibilities(db, rows.map(row => ({
         id: row.latest_revision_id, bundleDigest: row.bundle_digest, rendererBuildId: row.renderer_build_id,
       })), target) : new Map()
@@ -2069,7 +2070,7 @@ export function createImportReviewStore({
           targetBuildId: target.targetBuildId, comparatorVersion: REVIEW_COMPARATOR_VERSION }
           : unavailable
       const compatibility = row.sealed_publication_manifest_digest != null
-        ? compatibilityFor(db, { id: row.latest_revision_id, rendererBuildId: row.renderer_build_id, reviewKind: kind, manifest })
+        ? compatibilityFor(db, { id: row.latest_revision_id, rendererBuildId: row.renderer_build_id, reviewKind: kind, manifest }, null, true)
         : eligibility({ rendererBuildId: row.renderer_build_id, reviewKind: kind, manifest },
         kind === 'ocr' ? rawCompatibility : enforceRetainedReviewDifference(db, row.latest_revision_id,
           retainedReviewDifference(db, row.latest_revision_id), rawCompatibility, target))
@@ -2367,11 +2368,8 @@ export function createImportReviewStore({
 
   function sealedPublicationCommitmentForRevision(revisionId) {
     return withDb(false, db => {
-      const row = db.prepare(`SELECT sealed_publication_manifest_digest, payload_digest
-        FROM import_review_product_previews WHERE revision_id = ?`).get(revisionId)
-      return row?.sealed_publication_manifest_digest == null ? null : {
-        commitment: row.sealed_publication_manifest_digest, previewDigest: row.payload_digest,
-      }
+      const cells = previewCells(db, revisionId)
+      return cells?.sealed == null ? null : { commitment: cells.sealed, previewDigest: cells.payloadDigest }
     })
   }
 

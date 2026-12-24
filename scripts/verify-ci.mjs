@@ -96,6 +96,7 @@ const storageScripts = [
   'scripts/verify-import-review-detail-memory.mjs',
   'scripts/verify-import-review-list-worker.mjs',
   'scripts/verify-review-evidence.mjs',
+  'scripts/verify-preview-cells.mjs',
   'scripts/verify-import-review-bundle-reuse.mjs',
   'scripts/verify-import-review-file-hash.mjs',
   'scripts/verify-review-compatibility.mjs',

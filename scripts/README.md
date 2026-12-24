@@ -33,8 +33,9 @@
 | `agentHardPublish.test.mjs` | 捕获走查 Agent 硬发布把改答案、增删题或选项、改数字、增删词或改范文误判成讲评/排版/拼写修改，或接受未绑定本卷本版、有挡发布或排版失败、摘要不符的走查报告 |
 | `verify-import-review-finalize-worker.mjs` | 收尾进程阻塞主线程或错误接纳，把整卷字节带回主进程（BUB-662），超时、超内存后有残留进程，或收尾后第一次看卷又在主线程重建 |
 | `verify-import-review-detail-memory.mjs` | 卷详情及审核预览接口（教学页、分页、打印、源参考、源图）在主线程同步重建整份投影（卡事件循环）、投影缓存无上限常驻（2026-12-07 OOM 事故），或响应与旧路径不一致 |
-| `verify-import-review-list-worker.mjs` | The owner Review list is built in a worker (B8): equal to the in-process list with/without metadata and with a pending target identity, the main event loop stays responsive, identical lists share a run, excess ones get a retryable 503, an overrun worker is replaced, and a changed stored review subject is re-validated in full | yes |
+| `verify-import-review-list-worker.mjs` | The owner Review list is built in a worker (B8): equal to the in-process list with/without metadata and with a pending target identity, the main event loop stays responsive, identical lists share a run, excess ones get a retryable 503, an overrun worker is replaced, and one damaged stored review subject does not take the list down, while whoever acts on that paper still refuses it | yes |
 | `verify-review-evidence.mjs` | BUB-681（约 50 秒）：审卷基线、产品预览（各可到 5 MB）和修订文件的校验又回到接口主线程；挪到线程后的批准、发货锁、授权、重传、看审卷版、重复定稿，结论或错误码和原地校验不一致（好的、改坏一个字节、改摘要列、缺行、文件被改各比一次）；校验期间别的连接提交、文件被换成同大小同修改时间、线程被杀时放行了不该放行的。`--measure` 报最大一份卷各操作的卡顿和占写锁毫秒数 |
+| `verify-preview-cells.mjs` | BUB-692（约 15 秒）：审卷状态、审卷列表、发布闸门又去读排在 5 MB 预览内容后面的列（按生产的列序建库，数主线程读了多少字节；新建的库列序不同，别的检查看不出来）；补基线进度的全库统计回到接口主线程，或每次读状态都重算；没有小字段索引、或索引刚被删掉时接口报错；索引在服务启动时建。建索引用 `build-preview-cells-index.mjs`（默认只看，`--apply` 建，占写锁满 4.5 秒就中断、什么都不留，`--drop` 撤） |
 | `verify-import-review-bundle-reuse.mjs` | 重复 bundle 创建错误 revision |
 | `verify-import-review-file-hash.mjs` | 上传文件哈希验证漂移 |
 | `verify-import-ops-prune.mjs` | 清理（BUB-378）误删最新/进行中/发布在用的修订或 blob、硬链接共享文件，长查询占库锁挡住服务写入或整表进内存，已清理修订返回 500 而非 410 |
