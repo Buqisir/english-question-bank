@@ -30,6 +30,7 @@
 | `import-pipeline/lib-listening-repair.test.mjs` | 捕获返修重切听力时改了中间遍的边界、首末词对不上 ASR 证据仍装进去，或原审查被就地改动 |
 | `import-pipeline/lib-listening-text-edits.test.mjs` | 捕获改听力讲解中文时改到原文、引文或别的字段，或在句子对不上时仍写入 |
 | `import-pipeline/lib-listening-lost-reading.test.mjs` | 捕获补回听力漏切的一遍时起点切进说话声或停在题号前仍放行、没漏的段也改、逐句时间不足两遍，或识别稿改名让听力更正失去依据 |
+| `import-pipeline/lib-listening-words-under-speakers.test.mjs` | 捕获改过说话人的听力段再改单词时位置错开、标签丢失或挪动，或插在换人处的词归错了人 |
 | `import-pipeline/backfill-listening-speakers.test.mjs` | 捕获老卷补说话人时，两人音高分不开或句子落在对方一侧仍硬标男女，或改动了说话人标签以外的文字 |
 | `import-pipeline/repair-listening-transcript.test.mjs` | 捕获改一句听力原文就静默丢掉整段独白的译文、没列出要补译的句子，或加了说话人后误沿用旧译文 |
 | `agentHardPublish.test.mjs` | 捕获走查 Agent 硬发布把改答案、增删题或选项、改数字、增删词或改范文误判成讲评/排版/拼写修改，或接受未绑定本卷本版、有挡发布或排版失败、摘要不符的走查报告 |

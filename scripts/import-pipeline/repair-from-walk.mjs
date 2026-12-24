@@ -1170,9 +1170,11 @@ export function realignCutSentences(bundle, lecture, cuts) {
   return cut.flatMap(({ segmentId }) => {
     const material = lecture.materials[segmentId]
     const { sentences } = merged.materials[segmentId]
-    // An older split the server still accepts for these clips stays as it is.
-    if (sentences && sentencesFollowAlignment(material, sentences, aligned.find(({ segment }) => segment === segmentId).passes)) return []
-    if (said(sentences) !== said(material.sentences)) return [`${segmentId} 改动后重排的分句和原来的对不上`]
+    if (said(sentences) !== said(material.sentences)) {
+      // An older split the server still accepts for these clips stays as it is.
+      return sentences && sentencesFollowAlignment(material, sentences, aligned.find(({ segment }) => segment === segmentId).passes) ? []
+        : [`${segmentId} 改动后重排的分句和原来的对不上`]
+    }
     material.sentences = sentences
     return []
   })

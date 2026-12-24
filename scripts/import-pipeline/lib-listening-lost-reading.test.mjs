@@ -5,6 +5,8 @@ import path from 'node:path'
 import test from 'node:test'
 import { validateListeningReview } from '../../server/paper-import/listeningReview.mjs'
 import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
+import { sentencesFollowAlignment } from '../../server/paper-import-ai/analyzeListening.mjs'
+import { alignReviewedListeningSentences } from './listening-sentence-align.mjs'
 import { restoreLostReadings, timeRestoredSentences, writeRestored } from './lib-listening-lost-reading.mjs'
 
 const spoken = 'Bright birds gather beside our quiet river while travelers can buy lunch for twenty dollars before seven. We enjoy the peaceful village over there.'
@@ -164,4 +166,39 @@ test('a re-cut happens in a copy: what cannot be cut is skipped with its reason 
     assert.ok(skipped[0].reason)
   }
   assert.match(refused[3].skipped[0].reason, /分句对不上/u)
+})
+
+test('the last sentence ends with the word the clip\'s end was judged on, and a shorter sealed end still passes (BUB-682)', t => {
+  const { directory, recut, loaded: { materialization } } = paper(t, { firstHead: 'Bright' })
+  const { review } = recut()
+  writeRestored(directory, recut())
+  const last = (text, endSeconds) => {
+    const changed = structuredClone(review)
+    changed.groups[0].boundaryJudgment = { end: { words: [{ text, startSeconds: 20.4, endSeconds }] } }
+    const [{ sentences, passes: clips }] = alignReviewedListeningSentences(materialization, changed, file => JSON.parse(readFileSync(path.join(directory, file), 'utf8')))
+    return { clips, sentences: sentences.map(({ passes, ...sentence }) => ({ ...sentence, passes: passes.map(({ start, end }) => ({ start, end })) })) }
+  }
+  const heard = last('there.', 21.2), short = last('there.', 20.7)
+  const endOf = ({ sentences }) => sentences.at(-1).passes.at(-1).end
+  assert.deepEqual([endOf(heard), endOf(short), heard.clips.at(-1).shortEndSeconds, short.clips.at(-1).shortEndSeconds], [21.2, 20.7, 20.7, undefined])
+  assert.deepEqual(last('where.', 21.2), short)
+  const { text } = transcript[0]
+  const follows = (stored, { sentences, clips }, script = text) => sentencesFollowAlignment({ segmentId, transcript: script, sentences: stored }, sentences, clips)
+  assert.deepEqual([follows(heard.sentences, heard), follows(short.sentences, heard), follows(heard.sentences, short)], [true, true, false])
+  const other = structuredClone(short.sentences)
+  other.at(-1).passes.at(-1).end = 20.8
+  assert.equal(follows(other, heard), false)
+
+  // A paper sealed with a printed line wrap still splitting a sentence, the last one or one before it.
+  for (const words of ['beside our', 'the peaceful']) {
+    const at = text.indexOf(words) + words.indexOf(' ')
+    const wrapped = `${text.slice(0, at)}\n${text.slice(at + 1)}`
+    const split = end => short.sentences.flatMap(sentence => sentence.utf16Start > at || sentence.utf16End < at ? [sentence] : [
+      { ...sentence, en: wrapped.slice(sentence.utf16Start, at), utf16End: at, passes: sentence.passes.map(({ start }) => ({ start, end: start + 0.5 })) },
+      { ...sentence, en: wrapped.slice(at + 1, sentence.utf16End), utf16Start: at + 1, passes: sentence.passes.map(pass => ({ start: pass.start + 0.5, end: pass.end })) }])
+      .map((sentence, index, all) => ({ ...sentence, id: `${segmentId}:${index + 1}`,
+        passes: index === all.length - 1 ? sentence.passes.with(-1, { ...sentence.passes.at(-1), end }) : sentence.passes }))
+    const now = { ...heard, sentences: heard.sentences.map(sentence => ({ ...sentence, en: wrapped.slice(sentence.utf16Start, sentence.utf16End) })) }
+    assert.deepEqual([20.7, 21.2, 20.2].map(end => follows(split(end), now, wrapped)), [true, true, false], words)
+  }
 })

@@ -188,7 +188,16 @@ function withFilledGaps(sentences, generated, clips) {
   })
 }
 
-export function sentencesFollowAlignment({ segmentId, transcript, sentences: stored }, generated, clips = []) {
+// The last sentence reaches the word its clip's end was judged on. Sentences sealed before that end where the
+// one recognition ended its last word; the alignment names that end (`shortEndSeconds`) and they pass as they are.
+export function sentencesFollowAlignment(material, generated, clips = []) {
+  const end = clips.at(-1)?.shortEndSeconds
+  if (followsAlignment(material, generated, clips)) return true
+  return end !== undefined && followsAlignment(material, generated.with(-1, { ...generated.at(-1),
+    passes: generated.at(-1).passes.with(-1, { ...generated.at(-1).passes.at(-1), end }) }), clips)
+}
+
+function followsAlignment({ segmentId, transcript, sentences: stored }, generated, clips) {
   const sentences = withFilledGaps(stored, generated, clips)
   if (digestJson(sentences) === digestJson(generated)) return true
   const folded = mergeLineWrappedSentences(transcript, sentences)

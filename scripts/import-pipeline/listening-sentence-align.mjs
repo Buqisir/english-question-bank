@@ -328,6 +328,13 @@ function alignPass(source, sentences, sentenceStarts, bounds, words, reasons, pa
   return { matchRate, timings }
 }
 
+// One recognition may end the last word early, which cuts it off when that sentence plays alone. The clip's own
+// end was judged on the word another recognition heard to its end; the last sentence reaches as far (BUB-682).
+function heardToTheEnd(end, word, lastToken, bounds) {
+  return word && normalizeListeningText(word.text).at(-1) === lastToken && word.startSeconds <= end + 0.3
+    && word.endSeconds <= bounds.endSeconds + epsilon ? Math.max(end, word.endSeconds) : end
+}
+
 function gapCandidates(source, sentenceStarts, bounds, { apple, whisper }) {
   const left = align(source, wordsIn(whisper, bounds), sentenceStarts).insertions
   const right = align(source, wordsIn(apple, bounds), sentenceStarts).insertions
@@ -392,6 +399,9 @@ function alignMaterial({ material, sentences }, review, instructions, asr, gaps,
       .map(candidate => ({ materialId, segment: segmentId, pass, ...candidate })))
     return alignPass(source, sentences, sentenceStarts, bound, words, reasons, pass)
   })
+  const closing = passes.at(-1)?.timings.at(-1)
+  const shortEnd = closing?.end
+  if (closing?.start != null) closing.end = heardToTheEnd(closing.end, group?.boundaryJudgment?.end?.words?.at(-1), source.at(-1), bounds.at(-1))
   if (passes.length === 2 && passes[1].timings[0]?.start < passes[0].timings.at(-1)?.end) {
     reasons.add('pass 2 starts before pass 1 ends')
   }
@@ -404,7 +414,8 @@ function alignMaterial({ material, sentences }, review, instructions, asr, gaps,
     }
   }
   return { materialId, segment: segmentId, passCount, degraded: reasons.size > 0, reasons: [...reasons],
-    passes: passes.map(({ matchRate }, i) => ({ ...bounds[i], matchRate })),
+    passes: passes.map(({ matchRate }, i) => ({ ...bounds[i], matchRate,
+      ...(i === passes.length - 1 && closing?.end > shortEnd ? { shortEndSeconds: Number(shortEnd.toFixed(2)) } : {}) })),
     sentences: sentences.map(({ tokens, wordCount, ...sentence }, i) => ({ ...sentence,
       passes: passes.map(({ timings }) => {
         const { interpolated, ...timing } = timings[i]
