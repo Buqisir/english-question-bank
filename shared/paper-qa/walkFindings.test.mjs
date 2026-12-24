@@ -201,3 +201,13 @@ test('the 404 of a bank that is not open yet is no failure of the paper; any oth
     http('500 https://eqbank.cc/api/grammar-single-blank/facets'), http('404 https://eqbank.cc/api/paper-browse/open')] })
   assert.deepEqual(report.findings.map((f) => f.excerpt.slice(0, 3)).sort(), ['404', '500'])
 })
+
+test('a blank number before 「!”」, or two blanks close together, is the same extraction artifact (南开 2024-10)', () => {
+  const of = (source, excerpt) => buildWalkFindings({ paperId: 'p', rows: [{ ruleId: 'T3.space-before-punctuation', level: 'fail', source, excerpt }] }).findings.length
+  for (const excerpt of ['We have a 45 !”. Once Mar', 'a 45 !”. Once Mar', ' . 49 , perhaps the sca']) {
+    assert.equal(of('economy8', excerpt), 0, excerpt)
+    assert.equal(of('网页', excerpt), 1, 'the web text shows a real space')
+  }
+  assert.equal(of('economy8', '“Go away !” he cried'), 1, 'a word before the mark')
+  assert.equal(of('economy8', ' . 49 , said him , and'), 1)
+})
