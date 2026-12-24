@@ -278,6 +278,24 @@ try {
     assert.deepEqual(posted.map(({ body }) => body.answers.map(({ cardId }) => cardId)), [['c1'], ['c2']])
   })
 
+  await check('同一张卡先「忘了」后「记得」：忘了那次发失败过，也按先后到服务器', async () => {
+    const received = () => sentTo('word-review/answers').flatMap(({ body }) => body.answers.map(({ cardId, rating }) => `${cardId} ${rating}`))
+    answer = () => json(500, { error: 'x' })
+    review.answerReviewCard('alice', { cardId: 'c1', rating: 'again' })
+    await settle()
+    // 忘了那次还没发到，就先不发后面的；别的卡照发。
+    answer = request => JSON.stringify(request.body).includes('again') ? json(500, { error: 'x' }) : ok(request)
+    review.answerReviewCard('alice', { cardId: 'c1', rating: 'good' })
+    review.answerReviewCard('alice', { cardId: 'c2', rating: 'good' })
+    await settle()
+    assert.deepEqual(box.pendingRecords('alice').map(({ rating }) => rating), ['again', 'good'])
+    posted.length = 0
+    answer = ok
+    await reconnect()
+    assert.deepEqual(received(), ['c1 again', 'c1 good'])
+    assert.equal(localKeys().length, 0)
+  })
+
   await check('旧版本留在本机的两份待发，升级后接着发，编号不变', async () => {
     stopShell()
     const queuedAt = Date.now() - 60_000
