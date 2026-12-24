@@ -15,6 +15,8 @@
 | `import-pipeline/lib-figure-text-check.test.mjs` | BUB-616：捕获导题时表格、页脚或别人的公众号标记被截进题图却没有停下来问 |
 | `import-pipeline/lib-grammar-label.test.mjs` | BUB-663：捕获改考点标签时只改了检索元数据或讲评一边、现有标签对不上还照改、没写 Owner 批准也放行 |
 | `import-pipeline/lib-line-restore.test.mjs` | BUB-607：捕获校对时一行原文被上一行盖掉没有拦下，或返修补回了原卷没有的字 |
+| `import-pipeline/lib-heading-role.test.mjs` | BUB-640：捕获返修把篇名、小标题标到了别的行、别的题型或一篇的最后一段，改角色时动了文字或丢了绑定，或没有 OCR 确认稿的卷让整次返修中断 |
+| `import-pipeline/lib-unmarked-headings.test.mjs` | BUB-640：捕获像篇名、小标题的行没人说明就放过去，写了 titles、subtitles 或 notHeadings 仍反复停，或停下时没写怎么重跑 |
 | `import-pipeline/lib-stray-text.test.mjs` | BUB-612：捕获返修删题干、短文开头混进的中文提示时，删到了英文正文、已有更正的字，或删掉独占一段的提示后下面各段的位置没跟着挪 |
 | `import-pipeline/lib-misplaced-essay.test.mjs` | BUB-612：捕获返修把放重的参考范文换回原卷那篇时，换掉了不重的范文，或换上了和登记范文不一致的几行 |
 | `import-pipeline/lib-transcript-tail.test.mjs` | BUB-635：捕获返修截听力原文末尾错接的答案解析时，删掉了录音里真有的话，或删的字和原卷确认稿对不上 |
