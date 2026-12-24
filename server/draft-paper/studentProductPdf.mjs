@@ -314,7 +314,9 @@ async function renderExplicitStudentProduct(html, {
   const accept = result => (policy.atMost ? result.pageCount <= policy.targetPages : result.pageCount === policy.targetPages)
     && acceptableWriting(result, html)
   let result = await measure(layout, plannedBreakGroupIds)
-  if (!accept(result)) throw impossible(edition, searchedCandidates, economyPageLimit)
+  if (!accept(result)) {
+    throw Object.assign(impossible(edition, searchedCandidates, economyPageLimit), { timing: finishPaginationTiming(timed.timing) })
+  }
   if (restoreAnswerBoxes) {
     const restored = await restoreAnswerSpace({ ...result, plannedBreakGroupIds }, layout, {
       measure, accept, canMeasure: () => searchedCandidates < 16,
@@ -342,15 +344,18 @@ const subtitleWithFigure = /class="canonical-reading-heading-figure"><p class="c
 const mergeAttempts = (first, second) => {
   const candidates = [...first.timing?.candidates ?? [], ...second.timing?.candidates ?? []]
     .map((row, index) => ({ ...row, index: index + 1 }))
-  return { searchedCandidates: (first.searchedCandidates ?? 0) + (second.searchedCandidates ?? 0),
+  const searched = attempt => attempt.searchedCandidates ?? attempt.timing?.candidates.length ?? 0
+  return { searchedCandidates: searched(first) + searched(second),
     ...(candidates.length ? { timing: finishPaginationTiming({ candidates }) } : {}) }
 }
 
 // Applied only once the ordinary pass finds no fitting layout, so every
 // layout that already fits keeps its CSS byte for byte (BUB-635). A plan
 // chosen with the fix can overflow without it, so its replay also retries on
-// overflow. When the second pass fails too, whatever the reason, the first
-// verdict stands: the import's wider page limit depends on that code.
+// overflow. When the second pass finds no layout either, the first verdict
+// stands; a timeout or a full queue stays itself, because the import widens the
+// page limit on "does not fit" and a passing fault must not do that.
+const noFit = ['PAPER_FIXED_PAGE_IMPOSSIBLE', 'PAPER_LAYOUT_OVERFLOW']
 const retryWithHeadingFigureFix = (run, codes) => async (html, options) => {
   try { return await run(html, options) } catch (error) {
     if (!codes.includes(error.code) || !subtitleWithFigure.test(html)) throw error
@@ -358,11 +363,12 @@ const retryWithHeadingFigureFix = (run, codes) => async (html, options) => {
       const result = await run(html.replace('</head>', `<style data-pdf-heading-figure-fix="v1">${HEADING_FIGURE_FIX_CSS}</style></head>`), options)
       return { ...result, ...mergeAttempts(error, result) }
     } catch (retryError) {
-      throw Object.assign(error, mergeAttempts(error, retryError), { cause: retryError })
+      const merged = mergeAttempts(error, retryError)
+      if (!noFit.includes(retryError.code)) throw Object.assign(retryError, merged)
+      throw Object.assign(error, merged, { cause: retryError })
     }
   }
 }
 
 export const planStudentProductPdf = retryWithHeadingFigureFix(planStudentProduct, ['PAPER_FIXED_PAGE_IMPOSSIBLE'])
-export const renderExplicitStudentProductPdf = retryWithHeadingFigureFix(renderExplicitStudentProduct,
-  ['PAPER_FIXED_PAGE_IMPOSSIBLE', 'PAPER_LAYOUT_OVERFLOW'])
+export const renderExplicitStudentProductPdf = retryWithHeadingFigureFix(renderExplicitStudentProduct, noFit)
