@@ -285,6 +285,12 @@ export function replaceListeningLecture(sealed, rewritten, items) {
   return Object.keys(after).filter(questionId => !isDeepStrictEqual(after[questionId], before[questionId]))
 }
 
+// A lecture file may change, never go missing; only the products are rebuilt from scratch.
+export function unexpectedFiles(changed, removed, mutable) {
+  const isProduct = file => file.startsWith('products/')
+  return [...changed.filter(file => !mutable.has(file) && !isProduct(file)), ...removed.filter(file => !isProduct(file))]
+}
+
 export function runNode(script, ...args) {
   execFileSync(process.execPath, [path.join(import.meta.dirname, script), ...args], { stdio: 'inherit' })
 }
@@ -383,11 +389,10 @@ function apply(work) {
     for (const key of ['sourceDigest', 'candidateDigest', 'visibleStructureDigest']) deepStrictEqual(manifest[key], base.manifest[key], `${key} 发生变化`)
     const mutable = new Set([ANSWER_CORRECTIONS_FILE, ...lectureFiles, ...(metadataReplayed ? [SEARCH_METADATA_FILE] : []),
       ...(referencesNamed ? [SOURCE_REFERENCES_FILE] : [])])
-    const isMutable = file => mutable.has(file) || file.startsWith('products/')
     const baseFiles = new Map(base.manifest.files.map(file => [file.path, file.sha256]))
     const changed = manifest.files.filter(file => baseFiles.get(file.path) !== file.sha256).map(file => file.path)
     const removed = [...baseFiles.keys()].filter(file => !manifest.files.some(entry => entry.path === file))
-    const unexpected = [...changed, ...removed].filter(file => !isMutable(file))
+    const unexpected = unexpectedFiles(changed, removed, mutable)
     if (unexpected.length) stop(`返修改到了不该改的文件：${unexpected.join('，')}`)
 
     const local = { ...manifest, manifest, id: 'rev-local-repair', reviewKind: 'candidate',

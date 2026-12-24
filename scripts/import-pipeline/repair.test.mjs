@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 import { recordPublication } from './repair-from-walk.mjs'
-import { applyLectureTextEdits, mergeAnswerCorrections, planLectureSync, removesSpaceOnly, replaceListeningLecture, softPublish, syncGrammarAnswerCase, validateRepairRequest } from './repair.mjs'
+import { applyLectureTextEdits, mergeAnswerCorrections, planLectureSync, removesSpaceOnly, replaceListeningLecture, softPublish, syncGrammarAnswerCase, unexpectedFiles, validateRepairRequest } from './repair.mjs'
 
 const paperId = 'paper-fixture'
 const q60 = `question:${paperId}:60`
@@ -178,4 +178,10 @@ test('softPublish refuses before publishing without the vector dependency, and i
     const waiting = run('owner_promotes', { fillAfterPublish: () => { throw new Error('the public version is unchanged: nothing to fill yet') } })
     deepStrictEqual([waiting.outcome, waiting.unfinished.length], ['skipped_owner_promotes', 2])
   } finally { rmSync(work, { recursive: true, force: true }) }
+})
+
+test('a repair may change a lecture file but never lose it (BUB-655)', () => {
+  const mutable = new Set(['analysis-reading-a.json'])
+  deepStrictEqual(unexpectedFiles(['analysis-reading-a.json', 'products/answer.pdf'], ['products/analysis.pdf'], mutable), [])
+  deepStrictEqual(unexpectedFiles(['config.json'], ['analysis-reading-a.json'], mutable), ['config.json', 'analysis-reading-a.json'])
 })
