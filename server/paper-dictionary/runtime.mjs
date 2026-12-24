@@ -575,7 +575,10 @@ export function createPaperDictionaryRuntime({
   function formBaseView(base, viewSenses, seen) {
     const usesForm = new RegExp(`(?<![\\p{L}\\p{M}])${base.form}(?![\\p{L}\\p{M}])`, 'iu')
     // 句里可能同时有原形的别的变形（「is there is being addressed」），加粗要落在本页这个词形上；区间按 code point 数。
+    // 判过的那一处本来就是这个词形的不改（同一句出现两次时不能挪到第一处，BUB-701）。
     const markForm = example => {
+      const marked = example.highlightRanges?.length === 1 && [...example.text].slice(...example.highlightRanges[0]).join('')
+      if (marked && marked.toLowerCase() === base.form.toLowerCase()) return example
       const hit = usesForm.exec(example.text)
       const start = [...example.text.slice(0, hit.index)].length
       return { ...example, highlightRanges: [[start, start + [...hit[0]].length]] }

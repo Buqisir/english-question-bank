@@ -107,6 +107,8 @@ export type OtterExample = {
   exampleId: string
   text: string
   highlightRanges?: [start: number, end: number][]
+  /** 例句比卷面那一句句首少掉的字数（题号空格、圆点）；跳回卷面的位置要加上它。没少就没有这个字段（BUB-701）。 */
+  textOffset?: number
   zh?: string
   source: {
     paperId: string
