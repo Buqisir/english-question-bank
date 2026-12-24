@@ -712,18 +712,27 @@ async function pushConnectedSpeech(paperId) {
   console.log(JSON.stringify({ paperId, ...result, status: 'connected_speech_uploaded' }))
 }
 
-// 阅读小卡（BUB-694）：软发布后整份写进侧库，再读回来比。线上已有的卡这份里没有时不盖，除非加 --replace。
+// 阅读小卡（BUB-694）：软发布后整份写进侧库，再读回来比。
+// 线上还是这台机器上次传的那份才换；别人改过、写过的不盖，除非看过以后加 --replace。上次传的内容指纹记在定稿旁边。
 export async function pushReadingCards(paperId, { file = option('--file'), replace = process.argv.includes('--replace'), request = api } = {}) {
   if (!file) fail('push-reading-cards requires --file <PUT body>')
   const route = `/api/reading-cards/${encodeURIComponent(paperId)}`
-  const { overwriteConcepts: _overwrite, ...body } = JSON.parse(readFileSync(path.resolve(file), 'utf8'))
+  const { overwriteConcepts: _overwrite, ...cards } = JSON.parse(readFileSync(path.resolve(file), 'utf8'))
   const read = async () => { try { return await request(route) } catch (error) { if (error.status === 404) return null; throw error } }
-  const ids = new Set(body.cards.map(({ id }) => id))
-  const others = ((await read())?.cards ?? []).filter(({ id }) => !ids.has(id)).map(({ id }) => id)
-  if (others.length && !replace) fail(`线上有 ${others.length} 张卡这份里没有（${others.slice(0, 5).join('、')}），没有上传。确认要换掉再加 --replace`)
+  const { cardsContent, isImportCard } = await import('../reading-cards/import-cards.mjs')
+  const lastFile = path.join(path.dirname(path.resolve(file)), 'reading-cards-uploaded.json')
+  const last = existsSync(lastFile) ? JSON.parse(readFileSync(lastFile, 'utf8')).content : null
+  const online = await read()
+  if (!online?.cards.length && !cards.cards.length) return console.log(JSON.stringify({ paperId, cards: 0, status: 'reading_cards_none' }))
+  const now = cardsContent(paperId, online ?? {})
+  if (online?.cards.length && ![last, cardsContent(paperId, cards)].includes(now) && !replace) fail(`线上的 ${online.cards.length} 张不是这台机器上次传的那份，别处写过或改过，没有上传。先看线上改了什么，确认要换掉再加 --replace`)
+  // 共用条目里只有本卷自己编号的可以跟着改。
+  const own = Object.keys(cards.concepts ?? {}).filter(id => isImportCard(paperId, id))
+  const body = { ...cards, ...(own.length ? { overwriteConcepts: own } : {}) }
   await request(route, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
   const stored = await read()
-  if (digestJson(stored?.cards ?? null) !== digestJson(body.cards)) fail('阅读小卡读回来和上传的不一样')
+  if (digestJson(stored?.cards ?? null) !== digestJson(body.cards) || cardsContent(paperId, stored) !== cardsContent(paperId, cards)) fail('阅读小卡读回来和上传的不一样')
+  writeFileSync(lastFile, `${JSON.stringify({ paperId, content: cardsContent(paperId, stored) })}\n`)
   console.log(JSON.stringify({ paperId, cards: stored.cards.length, status: 'reading_cards_uploaded' }))
 }
 

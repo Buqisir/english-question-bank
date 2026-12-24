@@ -119,27 +119,53 @@ test('the publish request waits longer than the memory wait plus the result wait
   assert.equal(typeof sent.dispatcher?.dispatch, 'function')
 })
 
-test('reading cards are read back after the upload, and cards somebody else put online are not dropped (BUB-694)', async () => {
+test('reading cards: what went up last time may be replaced, what anybody else wrote or changed may not (BUB-694)', async () => {
   const dir = mkdtempSync(path.join(tmpdir(), 'eqb-push-cards-'))
   const file = path.join(dir, 'cards.json')
-  const upload = ids => writeFileSync(file, JSON.stringify({ paperId: 'paper-x', cards: ids.map(id => ({ id })), overwriteConcepts: ['c'] }))
+  const [A, B, C] = ['x-r1-aaaaaaaa', 'x-r1-bbbbbbbb', 'x-r2-aaaaaaaa']
+  const paper = (ids, concept = '甲') => ({ paperId: 'paper-x', cards: ids.map(id => ({ id, conceptId: id })), concepts: Object.fromEntries(ids.map(id => [id, { concept }])) })
+  const upload = (...args) => writeFileSync(file, JSON.stringify({ ...paper(...args), overwriteConcepts: ['somebody-elses'] }))
   let online = null
+  let asked = null
   const request = async (_route, init) => {
-    if (init?.method === 'PUT') { online = JSON.parse(init.body); return { ok: true } }
+    if (init?.method === 'PUT') { ({ overwriteConcepts: asked, ...online } = JSON.parse(init.body)); return { ok: true } }
     if (!online) throw Object.assign(new Error('not found'), { status: 404 })
     return online
   }
   const push = extra => pushReadingCards('paper-x', { file, replace: false, request, ...extra })
+  const ids = () => online.cards.map(({ id }) => id)
   try {
-    upload(['a', 'b'])
+    upload([A, B])
     await push()
-    assert.deepEqual(online, { paperId: 'paper-x', cards: [{ id: 'a' }, { id: 'b' }] }, 'a shared entry is never overwritten from here')
-    upload(['a'])
-    await assert.rejects(push(), /线上有 1 张卡这份里没有（b）/u)
-    assert.equal(online.cards.length, 2)
+    assert.deepEqual([ids(), asked], [[A, B], [A, B]], 'only this paper’s own entries may be rewritten')
+    upload([A, B], '改过的解释')
+    await push()
+    assert.equal(online.concepts[A].concept, '改过的解释')
+    upload([C])
+    await push()
+    assert.deepEqual(ids(), [C], 'a rewritten passage')
+    upload([])
+    await push()
+    assert.deepEqual(ids(), [], 'every card refused')
+
+    upload([A])
+    await push()
+    online = structuredClone(online)
+    online.cards[0].here = '别处改的'
+    await assert.rejects(push(), /别处写过或改过/u)
+    assert.equal(online.cards[0].here, '别处改的')
     await push({ replace: true })
-    assert.equal(online.cards.length, 1)
-    await assert.rejects(push({ request: async (route, init) => (init ? {} : { cards: [{ id: 'a', nth: 1 }] }) }), /读回来和上传的不一样/u)
+    assert.equal(online.cards[0].here, undefined)
+    online = paper(['by-hand-1'])
+    await assert.rejects(push(), /别处写过或改过/u)
+    rmSync(path.join(dir, 'reading-cards-uploaded.json'))
+    online = paper([A])
+    await push()
+    online = paper([A], '另一台机器传的')
+    rmSync(path.join(dir, 'reading-cards-uploaded.json'))
+    await assert.rejects(push(), /别处写过或改过/u, 'no record of the last upload')
+
+    await assert.rejects(push({ replace: true, request: async (route, init) => (init ? {} : online) }), /读回来和上传的不一样/u)
     await assert.rejects(push({ request: async () => { throw Object.assign(new Error('HTTP 502'), { status: 502 }) } }), /502/u)
   } finally { rmSync(dir, { recursive: true, force: true }) }
 })

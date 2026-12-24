@@ -282,17 +282,20 @@ function readingCardParts({ paperId, online, local: { readingCards: local } }) {
   if (cards.unread) return [unread(name, cards.unread)]
   if (!Object.keys(cards.digests).length) return [part(name, NOT_NEEDED, '本卷没有能出小卡的题型')]
   if (local?.unread) return [unread('本机小卡定稿', local.unread)]
-  const waiting = local?.waitingOwner.length ? [part('等 Owner 审的小卡', OWNER, list(local.waitingOwner.map(({ anchor, ruleNo, ruleWhy }) => `「${anchor}」可能违反第 ${ruleNo} 条：${ruleWhy}`)))] : []
+  const waiting = local?.waitingOwner.length ? [part('等 Owner 审的小卡', OWNER, list(local.waitingOwner.map(({ anchor, ruleNo, ruleWhy, suggestDrop }) => `「${anchor}」可能违反第 ${ruleNo} 条：${ruleWhy}${suggestDrop ? `（建议删：${suggestDrop}）` : ''}`)))] : []
   const command = `node scripts/import-pipeline/fast-import.mjs cards ${paperId}`
   const fits = local && Object.entries(cards.digests).every(([groupId, digest]) => local.digests[groupId] === digest)
+  // Cards written by hand elsewhere stay the ones that count; the finished file here never replaces them.
+  const differs = local && !cards.elsewhere && local.content !== cards.content
+  const unused = () => (local.none.length ? `不用出：${list(local.none.map(({ group, reason }) => `${group} ${reason}`))}` : `写过 ${local.written} 张，核对后都没留`)
   const judge = () => {
+    // Before anything else: a rewritten passage is mended by this upload, and a card dropped here must not stay online.
+    if (differs && fits) return [cards.ids.length ? STALE : MISSING, cards.ids.length ? `线上 ${cards.ids.length} 张和本机定稿 ${local.count} 张不是同一份` : `本机定稿 ${local.count} 张没传上去`, { fix: 'cards' }]
     if (cards.missing.length) return [STALE, `${cards.missing.length} 张页面不显示：${list(cards.missing)}`]
     if (cards.wrongAnswer.length) return [STALE, `题目那句和现在的答案对不上：${list(cards.wrongAnswer)}`]
-    const absent = (local?.ids ?? []).filter(id => !cards.ids.includes(id))
-    if (absent.length && !fits) return [STALE, '写好以后题面或答案变过，变过的篇要重写']
-    if (absent.length) return [MISSING, `本机定稿有 ${absent.length} 张没传上去`, { fix: 'cards' }]
+    if (differs) return [STALE, '写好以后题面或答案变过，变过的篇要重写']
     if (cards.ids.length) return [OK, `${cards.ids.length} 张${cards.bySentence ? `，其中 ${cards.bySentence} 张靠原句找回` : ''}`, { show: true }]
-    if (local) return fits ? [NOT_NEEDED, local.waitingOwner.length ? '其余的都不用出' : `不用出：${list(local.none.map(({ group, reason }) => `${group} ${reason}`))}`] : [STALE, '写好以后题面或答案变过，变过的篇要重写']
+    if (local) return fits ? [NOT_NEEDED, local.waitingOwner.length ? '其余的都不用出' : unused()] : [STALE, '写好以后题面或答案变过，变过的篇要重写']
     if (firstUploadedAt?.unread) return [MISSING, `查不到：${firstUploadedAt.unread}`, { unread: true }]
     return firstUploadedAt < READING_CARDS_SINCE ? [MISSING, '等旧卷批量补', { batch: true }] : [MISSING, `没有写，运行 ${command}`]
   }

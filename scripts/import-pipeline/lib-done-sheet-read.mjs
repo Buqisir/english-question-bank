@@ -7,7 +7,7 @@ import path from 'node:path'
 import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { LISTENING_RECORDING_CHECK_FILE } from '../../server/paper-import/listeningRecordingCheckFile.mjs'
 import { SPELLING_REVIEW_FILE } from '../../server/paper-import/spellingReview.mjs'
-import { IMPORT_CARDS_FILE, IMPORT_CARDS_SCHEMA, onlineCards } from '../reading-cards/import-cards.mjs'
+import { IMPORT_CARDS_FILE, IMPORT_CARDS_SCHEMA, cardsContent, onlineCards } from '../reading-cards/import-cards.mjs'
 import { PACK_CHECK_FILE } from '../paper-walk/block-pdf.mjs'
 import { ANALYSIS_FILES, DONE_DECISIONS_FILE, DONE_DECISIONS_SCHEMA, DONE_SHEET_FILE, PROFILED } from './lib-done-sheet.mjs'
 import { readBlindSolve } from './lib-blind-solve.mjs'
@@ -192,7 +192,7 @@ export function readLocal({ paperDir, work, fast, blindSolveRequired, seriesFile
       if (!existsSync(file)) return null
       const cards = readJson(file)
       if (cards.schemaVersion !== IMPORT_CARDS_SCHEMA) throw new Error(`格式不认识：${cards.schemaVersion}`)
-      return { digests: cards.groups, ids: cards.body.cards.map(({ id }) => id), waitingOwner: cards.waitingOwner, none: cards.none }
+      return { digests: cards.groups, content: cardsContent(cards.paperId, cards.body), count: cards.body.cards.length, written: cards.counts.written, waitingOwner: cards.waitingOwner, none: cards.none }
     }),
     walks: read(() => readWalks(fast)),
     renditionUploads: read(() => { const file = path.join(fast, 'state.json'); return existsSync(file) ? readJson(file).data?.listeningRenditionUploads ?? {} : {} }),

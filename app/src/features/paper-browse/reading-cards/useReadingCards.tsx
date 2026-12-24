@@ -113,6 +113,8 @@ export function useReadingCards({ paperId, source, hostRef, enabled, wordCardOpe
   const close = useCallback(() => setOpenCard(null), [])
   // 换卷、换版本：开着的卡跟着收。
   const shown = openCard && spots.some(spot => spot.placed.card === openCard.card) ? openCard : null
+  // 选项里的卡开着时收起讲评：标记收走，卡也算关了，再开讲评不会自己弹出来。
+  if (openCard && !shown && located.some(spot => spot.placed.card === openCard.card)) setOpenCard(null)
   // 卡开着时，正文里它讲的那个词组垫一层浅灰。只画高亮层，不动卷面。
   const shownSpot = shown && spots.find(spot => spot.placed.card === shown.card)
   useEffect(() => {

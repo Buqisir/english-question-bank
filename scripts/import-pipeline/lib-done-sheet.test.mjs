@@ -24,7 +24,7 @@ const ANALYSES = {
 }
 
 // Where the cards sit on the page is import-cards.test.mjs's; here the stored document says it.
-const judgeCards = ({ stored }) => ({ digests: { [group('reading-a')]: 'text-1' }, ids: (stored?.cards ?? []).map(({ id }) => id),
+const judgeCards = ({ stored }) => ({ digests: { [group('reading-a')]: 'text-1' }, ids: (stored?.cards ?? []).map(({ id }) => id), content: JSON.stringify(stored?.cards ?? []), elsewhere: false,
   bySentence: 0, missing: [], wrongAnswer: [], ...stored?.judged })
 // Answers like the server, so one removed thing online is one line changed in `routes`.
 function server({ version = 'v1', revisionId = 'rev-1' } = {}) {
@@ -131,7 +131,7 @@ test('reading cards: what is stored, where it sits, and what the finished file o
     if (stored === undefined) delete site.routes[route]
     else site.routes[route] = stored
     site.routes[`/api/import-agent-reviews/papers/${paperId}`] = { revisions: [{ createdAt: uploaded }] }
-    const sheet = await sheetOf(site, { local: { readingCards: cards && { digests: { [group('reading-a')]: 'text-1' }, ids: ['c-1'], waitingOwner: [], none: [], ...cards } } })
+    const sheet = await sheetOf(site, { local: { readingCards: cards && { digests: { [group('reading-a')]: 'text-1' }, content: '[{"id":"c-1"}]', count: 1, written: 1, waitingOwner: [], none: [], ...cards } } })
     return [item(sheet, 'readingCards').status, doneSheetFixes(sheet), partOf(sheet, 'readingCards', '阅读小卡').reason ?? '', sheet]
   }
   const online = extra => ({ cards: [{ id: 'c-1' }], judged: extra })
@@ -142,7 +142,13 @@ test('reading cards: what is stored, where it sits, and what the finished file o
   // Written here, not online: uploaded by done-check only while it still fits the version online.
   assert.deepEqual((await judged(undefined, {})).slice(0, 2), ['缺', ['cards']])
   assert.deepEqual((await judged(undefined, { digests: { [group('reading-a')]: 'text-0' } })).slice(0, 2), ['过期', []])
-  assert.deepEqual((await judged(undefined, { ids: [], none: [{ group: 'reading-a', reason: '没有生僻的背景' }] })).slice(0, 3), ['本卷不需要', [], '不用出：reading-a 没有生僻的背景'])
+  assert.deepEqual((await judged(undefined, { content: '[]', count: 0, none: [{ group: 'reading-a', reason: '没有生僻的背景' }] })).slice(0, 3), ['本卷不需要', [], '不用出：reading-a 没有生僻的背景'])
+  assert.equal((await judged(undefined, { content: '[]', count: 0, written: 3 }))[2], '写过 3 张，核对后都没留')
+  // The finished file changed after the upload: a card reworded, one the Owner refused, all of them gone.
+  for (const [content, count] of [['[{"id":"c-1","here":"改过"}]', 1], ['[]', 0]]) assert.deepEqual((await judged(online(), { content, count })).slice(0, 2), ['过期', ['cards']], content)
+  // A rewritten passage: the old cards online no longer show, and the upload is what mends it.
+  assert.deepEqual((await judged(online({ missing: ['「x」词组不在这一篇里了'] }), { content: '[{"id":"c-2"}]' })).slice(0, 2), ['过期', ['cards']])
+  assert.deepEqual((await judged(online({ elsewhere: true }), { content: '[]', count: 0 })).slice(0, 2), ['齐了', []], 'cards written elsewhere are not swapped for ours')
   const [status, , , sheet] = await judged(online(), { waitingOwner: [{ anchor: 'temple', ruleNo: 2, ruleWhy: '评价了信仰' }] })
   assert.deepEqual([status, sheet.complete, sheet.done], ['等 Owner', true, false])
   // By the date the server knows, not by whether this machine has the files.

@@ -14,6 +14,7 @@ import { normalizeContentText } from '../../shared/content-fingerprint/fingerpri
 import { digestJson } from '../../shared/paper-canonical/stable.mjs'
 import { buildSelectionSourceFromConsumption } from '../../shared/paper-selection/sourceProjection.mjs'
 import { findAnchor, locateReadingCards, READING_CARD_KINDS } from '../../shared/reading-cards/cards.mjs'
+import { ReadingCardsError } from '../../server/reading-cards/store.mjs'
 import { buildPaperCards, insideQuestionButton } from './build.mjs'
 import { whyMissing } from './check-online.mjs'
 
@@ -148,6 +149,15 @@ export function checkProblems(checkRequest, check) {
   })
 }
 
+// 编号跟着词组走、不跟着序号走：草稿删掉一张，别的卡不会顶上它的编号，决定和共用条目就不会落到另一张卡上。
+const cardId = (paperId, round, { group, anchor }) => `${paperId.replace(/^paper-/u, '')}-r${round}-${short([group, anchor])}`
+const short = value => digestJson(value).slice('sha256:'.length, 'sha256:'.length + 8)
+/** 是不是导题流程编的号（本卷编号-r轮次-词组指纹）。 */
+export const isImportCard = (paperId, id) => id.startsWith(`${paperId.replace(/^paper-/u, '')}-r`) && /-r\d+-[0-9a-f]{8}$/u.test(id)
+/** 一份卷的内容指纹：卡，加上这条流程自己编号的共用条目。本机定稿和线上比，看是不是同一份。 */
+export const cardsContent = (paperId, { cards = [], concepts = {} } = {}) => digestJson([cards,
+  Object.entries(concepts).filter(([id]) => isImportCard(paperId, id) && cards.some(({ conceptId }) => conceptId === id)).sort(([a], [b]) => (a < b ? -1 : 1))])
+
 /** 线上这一版的小卡现状，给完工单用：stored 是存着的原样，没有就是 null。 */
 export function onlineCards({ stored, consumption, answerKey, source = buildSelectionSourceFromConsumption(consumption) }) {
   const groups = cardGroups({ source, consumption, answerKey })
@@ -155,6 +165,7 @@ export function onlineCards({ stored, consumption, answerKey, source = buildSele
   const cards = stored?.cards ?? []
   const { placed, missing } = locateReadingCards(source, cards)
   return { digests: Object.fromEntries(groups.map(({ groupId, digest }) => [groupId, digest])), ids: cards.map(({ id }) => id),
+    content: cardsContent(stored?.paperId, stored ?? {}), elsewhere: cards.length > 0 && cards.every(({ id }) => !isImportCard(stored.paperId, id)),
     bySentence: placed.filter(hit => hit.bySentence).length, missing: missing.map(card => `「${card.anchor}」${whyMissing(source, card)}`),
     wrongAnswer: cards.filter(({ groupId, questionNo, questionLine }) => {
       const answer = answers.get(`${groupId} ${questionNo}`)
@@ -163,7 +174,6 @@ export function onlineCards({ stored, consumption, answerKey, source = buildSele
 }
 
 const roundName = round => `round-${round}`
-const cardId = (paperId, round, index) => `${paperId.replace(/^paper-/u, '')}-r${round}-${index + 1}`
 const FIXABLE = ['anchor', 'category', 'title', 'concept', 'here', 'question', 'questionLine', 'flag', 'conceptId']
 
 /**
@@ -206,7 +216,7 @@ export function advanceCards({ dir, paperId, groups, source, concepts = {} }) {
     if (wrong.length) return { action: 'fix-draft', ...at, problems: wrong }
     const requests = new Map(request.groups.map(group => [group.group, group]))
     const cards = draft.groups.filter(({ group }) => requests.has(group)).flatMap(({ group, cards: own }) => own.map(card => ({ group, ...card })))
-      .map((card, index) => ({ ...card, id: cardId(paperId, round, index) }))
+      .map(card => ({ ...card, id: cardId(paperId, round, card) }))
     none.push(...draft.groups.filter(entry => owner.get(entry.group) === round && !entry.cards.length).map(entry => ({ group: entry.group, reason: entry.none })))
     if (!cards.length) continue
     const spelled = card => (card.conceptId ? { ...card, ...request.concepts[card.conceptId] } : card)
@@ -227,20 +237,31 @@ export function advanceCards({ dir, paperId, groups, source, concepts = {} }) {
     for (const card of cards.filter(({ group }) => owner.get(group) === round)) {
       counts.written += 1
       const found = checked.get(card.id)
-      const decision = decisions.get(card.id)
+      // 决定只对当时那张卡、当时那条意见算数：卡改过、重新核对出别的问题，都要重新定。
+      const of = short([toCheck.find(({ id }) => id === card.id), found.verdict, found.problem ?? '', found.suggestion ?? ''])
+      const said = decisions.get(card.id)
+      const decision = said?.decision || said?.card ? said : null
+      const bad = problem => open.push({ id: card.id, of, group: card.group, anchor: card.anchor, ...found, need: problem })
+      if (decision && decision.of !== of) { bad('以前的决定不是对着现在这张卡和这条意见写的，重新定'); continue }
       let final = card
       const changes = Object.fromEntries(Object.entries(decision?.card ?? {}).filter(([key]) => FIXABLE.includes(key)))
-      if (decision?.decision === 'drop' && decision.reason?.trim()) { counts.dropped += 1; continue }
-      if (found.verdict === 'ok') {
+      // 写卡的和核对的，有一个觉得可能违反就扣着，建议删的也给 Owner 看到。条号和理由只留在本机，不上传。
+      const rule = found.ruleNo ? found : card.ruleNo ? card : null
+      let suggestDrop = null
+      if (decision?.decision === 'drop' && decision.reason?.trim()) {
+        if (!rule) { counts.dropped += 1; continue }
+        suggestDrop = decision.reason
+      } else if (found.verdict === 'ok') {
         counts.ok += 1
         // 核对说可以，主 Agent 自己又改了一处的，也要写理由。
         if (Object.keys(changes).length && decision.reason?.trim()) final = { ...card, ...changes }
       } else {
-        const bad = problem => open.push({ id: card.id, group: card.group, anchor: card.anchor, ...found, need: problem })
         if (!['adopt', 'reject'].includes(decision?.decision) || !decision.reason?.trim()) { bad('要定采纳还是不采纳，写理由'); continue }
         if (decision.decision === 'reject') counts.kept += 1
-        else if (found.verdict === 'drop') { counts.dropped += 1; continue }
-        else {
+        else if (found.verdict === 'drop') {
+          if (!rule) { counts.dropped += 1; continue }
+          suggestDrop = decision.reason
+        } else {
           if (!Object.keys(changes).length) { bad('采纳了，card 里要写改成什么'); continue }
           counts.fixed += 1
           final = { ...card, ...changes }
@@ -248,16 +269,15 @@ export function advanceCards({ dir, paperId, groups, source, concepts = {} }) {
       }
       if (decision?.sharedNote) sharedNotes.push({ id: card.id, conceptId: card.conceptId ?? null, note: decision.sharedNote })
       const wrongNow = cardProblems(final, requests.get(card.group), request.concepts)
-      if (wrongNow.length) { open.push({ id: card.id, group: card.group, anchor: final.anchor, ...found, need: `改过以后：${wrongNow.join('；')}` }); continue }
+      if (wrongNow.length) { bad(`改过以后：${wrongNow.join('；')}`); continue }
       const shown = spelled(final)
       const row = { ...shown, sources: found.sources?.length ? found.sources.map(({ url }) => url) : shown.sources ?? [], groupId: requests.get(card.group).groupId, checkedOn: found.sources?.[0]?.checkedOn ?? null }
-      // 写卡的和核对的，有一个觉得可能违反就扣着。条号和理由只留在本机，不上传。
-      const rule = found.ruleNo ? found : final.ruleNo ? final : null
       if (rule) {
-        const said = decision?.owner
-        if (said === 'no') { counts.dropped += 1; continue }
-        // 只有 Owner 本人的消息算数，所以要写出处。
-        if (said !== 'yes' || !/^cmsg_/u.test(decision.ownerRef ?? '')) { waitingOwner.push({ id: card.id, group: card.group, anchor: row.anchor, title: row.title, concept: row.concept, here: row.here, sources: row.sources, ruleNo: rule.ruleNo, ruleWhy: rule.ruleWhy }); continue }
+        // 只有 Owner 本人的消息算数，所以要写出处；他看过以后又改了字，要重新给他看。
+        const seen = short([row.anchor, row.category, row.title, row.concept, row.here, row.questionLine ?? ''])
+        const answered = /^cmsg_/u.test(said?.ownerRef ?? '') && said.ownerOf === seen ? said.owner : null
+        if (answered === 'no') { counts.dropped += 1; continue }
+        if (answered !== 'yes') { waitingOwner.push({ id: card.id, of: seen, ...(suggestDrop ? { suggestDrop } : {}), group: card.group, anchor: row.anchor, title: row.title, concept: row.concept, here: row.here, sources: row.sources, ruleNo: rule.ruleNo, ruleWhy: rule.ruleWhy }); continue }
         if (row.flag === ASK_OWNER) row.flag = ''
       }
       rows.push(row)
@@ -265,7 +285,13 @@ export function advanceCards({ dir, paperId, groups, source, concepts = {} }) {
   }
   if (open.length) return { action: 'decide', open, file: decisionsFile }
   const shared = rows.filter(({ conceptId }) => conceptId)
-  const { body, problems } = buildPaperCards({ paperId, source, rows, conceptIds: Object.fromEntries(shared.map(({ id, conceptId }) => [id, conceptId])) })
+  let built
+  // 比如两张卡标在同一处：是要改哪张的问题，停下来定，不当成程序出错。
+  try { built = buildPaperCards({ paperId, source, rows, conceptIds: Object.fromEntries(shared.map(({ id, conceptId }) => [id, conceptId])) }) } catch (error) {
+    if (!(error instanceof ReadingCardsError)) throw error
+    return { action: 'decide', file: decisionsFile, open: [{ id: '定稿', anchor: '', need: error.message }] }
+  }
+  const { body, problems } = built
   if (problems.length) return { action: 'decide', file: decisionsFile, open: problems.map(({ id, reason }) => ({ id, anchor: rows.find(row => row.id === id)?.anchor, need: reason })) }
   // 共用条目只引用，不重传：内容和出处都以线上存的为准。
   for (const { conceptId } of shared) delete body.concepts[conceptId]
@@ -273,7 +299,7 @@ export function advanceCards({ dir, paperId, groups, source, concepts = {} }) {
     body, waitingOwner, none, sharedNotes, counts } }
 }
 
-export const DECISION_FORMAT = '{ "decisions": [{ "id": "…", "decision": "adopt" | "reject" | "drop"（核对只说要改，你看完决定不出）, "reason": "…", "card": { 采纳「改」时写改过的字段 } }] }'
+export const DECISION_FORMAT = '{ "decisions": [{ "id": "…", "of": "照抄这条的 of", "decision": "adopt" | "reject" | "drop"（核对只说要改，你看完决定不出）, "reason": "…", "card": { 采纳「改」时写改过的字段 } }] }'
 
 const RULES = 'prompts/reading-cards-v1.md'
 const CHECK_RULES = 'prompts/reading-cards-check-v1.md'
@@ -297,8 +323,8 @@ export function checkPrompt({ directory, today }) {
 }
 
 export const problemLines = list
-export const openLines = open => list(open.map(({ id, anchor, verdict, problem, suggestion, need }) =>
-  `${id}「${anchor}」${verdict ? `核对说${{ ok: '可以', fix: '要改', drop: '删掉' }[verdict]}` : ''}${problem ? `：${problem}` : ''}${suggestion ? `　建议：${suggestion}` : ''}　→ ${need}`))
+export const openLines = open => list(open.map(({ id, of, anchor, verdict, problem, suggestion, need }) =>
+  `${id}${of ? `（of ${of}）` : ''}「${anchor}」${verdict ? `核对说${{ ok: '可以', fix: '要改', drop: '删掉' }[verdict]}` : ''}${problem ? `：${problem}` : ''}${suggestion ? `　建议：${suggestion}` : ''}　→ ${need}`))
 
 if (import.meta.main) {
   const [mode, directory] = process.argv.slice(2)

@@ -81,7 +81,8 @@ test('write, check, decide, done; a rerun at any point asks for the same thing a
   const [first, second] = request.cards.map(({ id }) => id)
   write('round-1/check.json', checkAll(request, { [first]: { verdict: 'fix', problem: '原文没说', suggestion: '改成……' }, [second]: { verdict: 'drop', problem: '学生都知道' } }))
   assert.deepEqual(twice().open.map(({ id }) => id), [first, second])
-  const decide = (id, extra) => ({ id, decision: 'adopt', reason: '对', ...extra })
+  const seen = new Map(step().open.map(({ id, of }) => [id, of]))
+  const decide = (id, extra) => ({ id, of: seen.get(id), decision: 'adopt', reason: '对', ...extra })
   write('decisions.json', { decisions: [decide(first), decide(second)] })
   assert.match(step().open[0].need, /改成什么/)
   write('decisions.json', { decisions: [decide(first, { card: { here: '这里要选 B。' } }), decide(second)] })
@@ -127,9 +128,12 @@ test('sensitive cards wait for the Owner’s own message; a shared entry is refe
   assert.deepEqual([document.waitingOwner.map(({ anchor }) => anchor), document.body.cards.map(({ conceptId }) => conceptId), document.body.concepts], [['control group'], ['calling'], {}])
   assert.deepEqual([document.waitingOwner[0].ruleNo, document.waitingOwner[0].ruleWhy], [3, '像在说一群人'])
   const [{ id }] = request.cards
-  write('decisions.json', { decisions: [{ id, owner: 'yes' }] })
-  assert.equal(step(paper(), bank).document.waitingOwner.length, 1, 'no message named')
-  write('decisions.json', { decisions: [{ id, owner: 'yes', ownerRef: 'cmsg_1' }] })
+  const ownerOf = document.waitingOwner[0].of
+  for (const [lacking, why] of [[{ ownerOf }, 'no message named'], [{ ownerRef: 'cmsg_1' }, 'not said which words he saw'], [{ ownerRef: 'cmsg_1', ownerOf: 'other' }, 'the words changed since']]) {
+    write('decisions.json', { decisions: [{ id, owner: 'yes', ...lacking }] })
+    assert.equal(step(paper(), bank).document.waitingOwner.length, 1, why)
+  }
+  write('decisions.json', { decisions: [{ id, owner: 'yes', ownerRef: 'cmsg_1', ownerOf }] })
   const { body } = step(paper(), bank).document
   assert.equal(body.cards.length, 2)
   assert.doesNotMatch(JSON.stringify(body), /ruleNo|像在说一群人/u, 'the rule stays on this machine')
@@ -143,10 +147,43 @@ test('the main agent may drop a card the checker only wanted changed, with a rea
   Object.assign(check.cards[0], { verdict: 'fix', problem: '说大了', suggestion: '改小' })
   write('round-1/check.json', check)
   const [{ id }] = check.cards
-  write('decisions.json', { decisions: [{ id, decision: 'drop' }] })
+  const [{ of }] = step().open
+  write('decisions.json', { decisions: [{ id, of, decision: 'drop' }] })
   assert.equal(step().action, 'decide', 'no reason')
-  write('decisions.json', { decisions: [{ id, decision: 'drop', reason: '改完没剩什么可说的' }] })
+  write('decisions.json', { decisions: [{ id, of, decision: 'drop', reason: '改完没剩什么可说的' }] })
   assert.deepEqual([step().document.body.cards.length, step().document.counts.dropped], [0, 1])
+  // Another finding on the same card: the old decision was not about it.
+  check.cards[0].problem = '事实不对'
+  write('round-1/check.json', check)
+  assert.match(step().open[0].need, /重新定/)
+  // Over the line as well: the Owner sees it, with the reason it should go.
+  Object.assign(check.cards[0], { ruleNo: 3, ruleWhy: '像在说一群人' })
+  write('round-1/check.json', check)
+  write('decisions.json', { decisions: [{ id, of: step().open[0].of, decision: 'drop', reason: '没出处' }] })
+  assert.deepEqual(step().document.waitingOwner.map(({ suggestDrop }) => suggestDrop), ['没出处'])
+}))
+
+test('what was decided about one card never lands on another when the draft loses a card', () => workspace(({ write, read, step }) => {
+  step()
+  const soft = card({ anchor: 'soft water', question: null, questionLine: '' })
+  const draft = cards => ({ groups: [{ group: 'reading-a', cards }, { group: 'cloze', cards: [], none: '没有' }] })
+  write('round-1/draft.json', draft([card(), soft]))
+  step()
+  const ids = read('round-1/check-request.json').cards.map(({ id }) => id)
+  write('round-1/draft.json', draft([soft]))
+  step()
+  assert.deepEqual(read('round-1/check-request.json').cards.map(({ id }) => id), [ids[1]])
+}))
+
+test('two cards on the same spot stop for a decision instead of failing', () => workspace(({ write, read, step }) => {
+  step()
+  write('round-1/draft.json', { groups: [{ group: 'reading-a', cards: [card(), card({ anchor: 'soft water', question: null, questionLine: '' })] }, { group: 'cloze', cards: [], none: '没有' }] })
+  step()
+  const check = checkAll(read('round-1/check-request.json'))
+  Object.assign(check.cards[1], { verdict: 'fix', problem: '词组不对', suggestion: '换词组' })
+  write('round-1/check.json', check)
+  write('decisions.json', { decisions: [{ id: check.cards[1].id, of: step().open[0].of, decision: 'adopt', reason: '对', card: { anchor: 'control group' } }] })
+  assert.match(step().open[0].need, /同一处/)
 }))
 
 test('a card the checker finds over the line is held too, never dropped; both must name the rule', () => workspace(({ write, read, step }) => {
@@ -173,9 +210,12 @@ test('a card the checker finds over the line is held too, never dropped; both mu
 test('what is online: gone cards and an answer that no longer matches are told apart from none', () => {
   const now = paper()
   const [{ groupId }] = now.groups
-  const stored = { cards: [{ id: 'c-1', groupId, leafKind: 'paragraph', textHash: '0'.repeat(16), anchor: 'control group', nth: 0, questionNo: 21, questionLine: '所以选 A。' }] }
+  const stored = { paperId: 'paper-x', cards: [{ id: 'c-1', groupId, leafKind: 'paragraph', textHash: '0'.repeat(16), anchor: 'control group', nth: 0, questionNo: 21, questionLine: '所以选 A。' }] }
   const seen = onlineCards({ stored, ...now })
   assert.deepEqual([seen.ids, seen.missing.length, seen.wrongAnswer], [['c-1'], 1, ['「control group」第 21 题']])
+  assert.equal(seen.elsewhere, true)
+  const ours = onlineCards({ stored: { paperId: 'paper-x', cards: [{ ...stored.cards[0], id: 'x-r2-0123abcd' }] }, ...now })
+  assert.equal(ours.elsewhere, false)
   const none = onlineCards({ stored: null, ...now })
   assert.deepEqual([none.ids, none.missing, Object.keys(none.digests).length], [[], [], 2])
 })

@@ -3050,7 +3050,7 @@ async function lecture(ctx) {
   if (installed.withoutContract.length) say(`没有解析的题组：\n${withoutContractText(installed.withoutContract)}`)
   say(`讲评已装回本卷。Owner 授权送生产后：绑定生产，运行 fast-import.mjs submit ${ctx.paperId}，线上只出这一版。`)
   // The cards read the finished lecture. They never hold up the submission (BUB-694).
-  if (existsSync(cardsPath(ctx))) paperDone = true
+  if (existsSync(cardsPath(ctx)) && cardsStillFit(ctx)) paperDone = true
   else {
     say(`接着写阅读小卡：${cardsCommand(ctx)}。没写完也可以先送审和软发布，完工单会算缺。`)
     setNext(nextFeed, cardsCommand(ctx))
@@ -3061,6 +3061,19 @@ async function lecture(ctx) {
 
 const cardsPath = ctx => path.join(ctx.fast, IMPORT_CARDS_FILE)
 const cardsCommand = ctx => `node scripts/import-pipeline/fast-import.mjs cards ${ctx.paperId}`
+
+// The passages as they stand in this paper: what the cards are written on, and what they are checked against.
+function readingCardGroups(ctx) {
+  const { consumption, paperAsset } = buildLocalReviewProjection(ctx.paperDir, { requireAnalyses: true })
+  const source = buildSelectionSourceFromConsumption(consumption)
+  return { source, groups: cardGroups({ source, consumption, answerKey: paperAsset.answerKey }) }
+}
+
+// The finished file still belongs to these passages and answers.
+function cardsStillFit(ctx) {
+  const { groups } = readJson(cardsPath(ctx))
+  return readingCardGroups(ctx).groups.every(({ groupId, digest }) => groups[groupId] === digest)
+}
 
 // The entries every paper shares. Only their absence is tolerated: a card then writes its own.
 async function sharedCardConcepts(ctx) {
@@ -3080,9 +3093,7 @@ async function cards(ctx) {
   const rel = file => path.relative(root, file)
   const resume = cardsCommand(ctx)
   const dir = path.join(ctx.fast, 'reading-cards')
-  const { consumption, paperAsset } = buildLocalReviewProjection(ctx.paperDir, { requireAnalyses: true })
-  const source = buildSelectionSourceFromConsumption(consumption)
-  const groups = cardGroups({ source, consumption, answerKey: paperAsset.answerKey })
+  const { source, groups } = readingCardGroups(ctx)
   const step = advanceCards({ dir, paperId: ctx.paperId, groups, source, concepts: groups.length ? await sharedCardConcepts(ctx) : {} })
   if (step.action === 'write' || step.action === 'check') {
     const writing = step.action === 'write'
@@ -3104,7 +3115,7 @@ async function cards(ctx) {
   const { counts, waitingOwner, sharedNotes, body } = step.document
   writeJson(cardsPath(ctx), step.document)
   say(`阅读小卡写好：${body.cards.length} 张（写了 ${counts.written} 张，核对改 ${counts.fixed} 张、删 ${counts.dropped} 张）：${rel(cardsPath(ctx))}`)
-  if (waitingOwner.length) say(`等 Owner 审的 ${waitingOwner.length} 张先不放，每批攒成一次给他审。他定了以后在 ${rel(path.join(dir, 'decisions.json'))} 该条写 owner（yes 或 no）和 ownerRef（他那条消息的编号），再运行 ${resume}：\n${problemLines(waitingOwner.map(({ id, anchor, title, ruleNo, ruleWhy }) => `${id}「${anchor}」${title}：可能违反第 ${ruleNo} 条，${ruleWhy}`))}`)
+  if (waitingOwner.length) say(`等 Owner 审的 ${waitingOwner.length} 张先不放，每批攒成一次给他审。他定了以后在 ${rel(path.join(dir, 'decisions.json'))} 该条写 owner（yes 或 no）、ownerRef（他那条消息的编号）和 ownerOf（照抄 of），再运行 ${resume}：\n${problemLines(waitingOwner.map(({ id, of, anchor, title, ruleNo, ruleWhy, suggestDrop }) => `${id}（of ${of}）「${anchor}」${title}：可能违反第 ${ruleNo} 条，${ruleWhy}${suggestDrop ? `；建议删：${suggestDrop}` : ''}`))}`)
   if (sharedNotes.length) say(`要改全站共用条目的，交小卡指导线程定：\n${problemLines(sharedNotes.map(({ id, conceptId, note }) => `${conceptId ?? id}：${note}`))}`)
   if (ctx.state.steps['soft-publish']?.finishedAt) await uploadReadingCards(ctx)
   paperDone = true
@@ -3117,8 +3128,11 @@ async function uploadReadingCards(ctx) {
     return
   }
   const { body } = readJson(cardsPath(ctx))
-  if (!body.cards.length) return
   if (target.local) { say('⚠ 现在绑的是本机 Review，阅读小卡没有上传'); return }
+  if (!cardsStillFit(ctx)) {
+    say(`⚠ 阅读小卡写好以后题面或答案变过，没有上传，变过的篇要重写：${cardsCommand(ctx)}`)
+    return
+  }
   const file = path.join(ctx.fast, 'reading-cards-upload.json')
   writeJson(file, body)
   try {
