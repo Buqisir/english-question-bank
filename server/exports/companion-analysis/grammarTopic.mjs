@@ -71,10 +71,11 @@ export function grammarTopic(blank, lead = '') {
   if (facet === 'given.conversion.noun-to-verb') return join('词形转换', ['名词变动词'])
   const conversion = facet.match(/^given\.conversion\.(\w+)-to-(\w+)$/u)
   if (conversion && POS[conversion[1]] && POS[conversion[2]]) {
-    // Same part of speech on both sides (engineer → engineering): what is
-    // tested is the suffix, not a change of part of speech.
+    // Same part of speech on both sides (engineer → engineering, attractive →
+    // unattractive): what is tested is the affix, not a change of part of speech.
     const [, from, to] = conversion
-    return join('词形转换', [from === to ? `${POS[from]}加后缀` : `${POS[from]}变${POS[to]}`])
+    const affix = route === 'negative-prefix' ? '加否定前缀' : '加后缀'
+    return join('词形转换', [from === to ? `${POS[from]}${affix}` : `${POS[from]}变${POS[to]}`])
   }
   if (facet === 'given.noun.number') return '名词的数'
   if (facet === 'given.noun.genitive') return '名词的格'
