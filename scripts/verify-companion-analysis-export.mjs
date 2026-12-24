@@ -610,6 +610,7 @@ for (const file of readdirSync(new URL('../server/exports/companion-analysis/', 
   const { grammarTopic } = await import('../server/exports/companion-analysis/grammarTopic.mjs')
   const finite = 'grammar-fill.given.verb.finite'
   assert.equal(grammarTopic({ facetKey: finite, tense: 'progressive', answer: 'was fixing' }), '谓语动词（过去进行时）')
+  assert.equal(grammarTopic({ facetKey: finite, tense: 'present', voice: 'active', answer: 'are', similarityProfile: { route: 'present-progressive-current-action' } }), '谓语动词（现在进行时）', 'are ____ now questioning')
   assert.equal(grammarTopic({ facetKey: finite, tense: 'other', voice: 'passive' }), '谓语动词（情态动词后，被动）')
   assert.equal(grammarTopic({ facetKey: finite, tense: 'other', voice: 'active' }), '谓语动词', 'an unsettled detail is left out')
   assert.equal(grammarTopic({ facetKey: 'grammar-fill.given.verb.non-finite', role: 'attributive', form: 'done', similarityForm: 'done' }), '非谓语动词（作定语，done）')

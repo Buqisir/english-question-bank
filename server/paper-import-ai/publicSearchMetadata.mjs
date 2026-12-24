@@ -296,7 +296,12 @@ export function finalizePublicSearchMetadata({ authored: input, materialization,
   return sidecar
 }
 
-/** Text around the blank: before it in its own sentence with the other blanks filled in, and what is printed right after it. */
+function textUntilNextBlank(parts) {
+  const end = parts.findIndex(part => part.kind !== 'text')
+  return parts.slice(0, end < 0 ? parts.length : end).map(part => part.text).join('')
+}
+
+/** Text around the blank: before it in its own sentence with the other blanks filled in, and what is printed after it up to the next blank. */
 function textAroundBlank(materialization, group, blankId, answers) {
   const answerOf = (id) => answers.get(group.questions.find((question) => question.blankId === id)?.questionId)
   for (const block of proseParagraphs(materialization, group)) {
@@ -305,7 +310,7 @@ function textAroundBlank(materialization, group, blankId, answers) {
     for (const [index, part] of content.entries()) {
       if (part.kind === 'text') before += part.text
       else if (['blank', 'blank_ref'].includes(part.kind)) {
-        if (part.blankId === blankId) return { before: before.split(/[.!?]["'”’)]*\s+/).at(-1), after: content[index + 1]?.text ?? '' }
+        if (part.blankId === blankId) return { before: before.split(/[.!?]["'”’)]*\s+/).at(-1), after: textUntilNextBlank(content.slice(index + 1)) }
         before += ` ${answerAlternatives(answerOf(part.blankId))[0] ?? ''} `
       }
     }

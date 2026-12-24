@@ -129,6 +129,17 @@ for (const [index, profile, message] of [
   assert(conflicts[0].allowedValues.route.length > 0)
   assert.deepEqual(validatePublicSearchMetadata({ sidecar: finalizePublicSearchMetadata({ authored: conflicting, ...binding }), ...binding }), [])
 }
+// is ____ now questioning: the doing is printed after the blank, here in a separate text run (BUB-663).
+for (const [printed, expected] of [['now questioning that idea ', []], ['nothing but a dream ', ['PUBLIC_METADATA_GRAMMAR_LABEL_CONFLICT']]]) {
+  const across = structuredClone(binding)
+  const group = across.materialization.groups.find(group => group.family === 'grammar-fill')
+  const { blankId } = group.questions[0]
+  const { content } = group.blocks.find(block => block.content?.some(part => part.blankId === blankId))
+  content.splice(content.findIndex(part => part.blankId === blankId) + 1, 0, { kind: 'text', text: ' (be) ' }, { kind: 'text', text: printed })
+  const progressive = structuredClone(authored)
+  progressive.groups.find(group => group.family === 'grammar-fill').metadata.questions[0].similarityProfile.route = 'present-progressive-current-action'
+  assert.deepEqual(validateAuthoredPublicSearchMetadata({ authored: progressive, ...across }).map(({ code }) => code), expected, printed)
+}
 const reorderedRoute = structuredClone(badRoute)
 reorderedRoute.groups.reverse()
 const reorderedIndex = reorderedRoute.groups.findIndex(group => group.family === 'grammar-fill')
