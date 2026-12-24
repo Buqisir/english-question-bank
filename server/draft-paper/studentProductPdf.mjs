@@ -10,6 +10,21 @@ const economyProfile = 'student-friendly-economy-v2'
 const coverLiftProfile = 'student-friendly-cover-lift-v2'
 const normalHeights = { application: 65, continuation: 57 }
 
+// The title or subtitle inside an atomic heading+figure pair carries break-after:avoid.
+// Paged.js then chains that avoid back through the passage letter and moves a
+// whole passage that fits to the next page, leaving page 1 with only the
+// title and「A」(hangzhou 2026-04 three-province paper). The pair is already
+// unbreakable, so the inner avoid adds nothing.
+export const HEADING_FIGURE_FIX_CSS = '.canonical-reading-heading-figure>.canonical-reading-title,.canonical-reading-heading-figure>.canonical-reading-subtitle{break-after:auto!important;page-break-after:auto!important}'
+
+const headingWithFigure = /class="canonical-reading-heading-figure"><(?:p|h3) class="canonical-reading-(?:sub)?title"/
+
+// The mark a saved plan's layout carries when it was made with the rule above.
+const HEADING_FIGURE_FIX = 'v1'
+export const hasHeadingWithFigure = html => headingWithFigure.test(html)
+export const withHeadingFigureFix = html =>
+  html.replace('</head>', `<style data-pdf-heading-figure-fix="${HEADING_FIGURE_FIX}">${HEADING_FIGURE_FIX_CSS}</style></head>`)
+
 export function studentProductPolicy(edition, listeningCount, { economyPageLimit = 8, largeCompletePageLimit = 12, largeNoListeningPageLimit = 10 } = {}) {
   if (!STUDENT_PRODUCT_EDITIONS.includes(edition)) throw new Error('Unknown student product')
   validateProductPageLimits({ economyPageLimit, largeCompletePageLimit, largeNoListeningPageLimit })
@@ -22,8 +37,10 @@ export function studentProductPolicy(edition, listeningCount, { economyPageLimit
 }
 
 export function validateStudentProductLayout(layout, edition) {
-  const keys = ['profile', 'fontSizePt', 'figureLayout', 'answerBoxHeightsMm']
-  if (!layout || Object.keys(layout).sort().join() !== keys.sort().join()
+  // headingFigure is optional: only a plan made with the heading+figure rule names it (BUB-688).
+  const marked = layout !== null && typeof layout === 'object' && Object.hasOwn(layout, 'headingFigure')
+  const keys = ['profile', 'fontSizePt', 'figureLayout', 'answerBoxHeightsMm', ...(marked ? ['headingFigure'] : [])]
+  if (!layout || (marked && layout.headingFigure !== HEADING_FIGURE_FIX) || Object.keys(layout).sort().join() !== keys.sort().join()
     || !(edition === 'economy8' ? [STUDENT_PRODUCT_PROFILE, economyProfile, coverLiftProfile] : [STUDENT_PRODUCT_PROFILE, coverLiftProfile]).includes(layout.profile)
     || !STUDENT_PRODUCT_EDITIONS.includes(edition)
     || !(edition === 'economy8' ? [12, 10.5] : [12]).includes(layout.fontSizePt)
@@ -93,7 +110,7 @@ ${figureLayout === 'float80' ? `
   // This profile overrides the opening margin only after ordinary searches fail;
   // keep historical CSS byte-for-byte unchanged for saved layout replay.
   if (layout.profile === coverLiftProfile) css += '.canonical-paper-opening{margin-top:-25.5pt!important}'
-  return html.replace(margin, 'margin: 21mm 20mm 24mm 20mm;')
+  return (layout.headingFigure ? withHeadingFigureFix(html) : html).replace(margin, 'margin: 21mm 20mm 24mm 20mm;')
     .replace('</head>', `<style data-pdf-student-product="${layout.profile}"${layout.profile === economyProfile || (layout.profile === coverLiftProfile && edition === 'economy8') ? ' data-pdf-economy-balance="v1"' : ''}>${css}</style></head>`)
 }
 
@@ -145,7 +162,7 @@ async function restoreAnswerSpace(fit, layout, { measure, accept, canMeasure }) 
 
 const insufficientPages = result => result.pageCount + Math.max(0, result.inspection.length - 1) < 8
 
-async function planStudentProduct(html, { edition, render, economyPageLimit = 8, largeCompletePageLimit = 12, largeNoListeningPageLimit = 10 }) {
+async function planStudentProduct(html, { edition, render, headingFigure = false, economyPageLimit = 8, largeCompletePageLimit = 12, largeNoListeningPageLimit = 10 }) {
   const policy = studentProductPolicy(edition, edition === 'largeComplete' ? 2 : 0, { economyPageLimit, largeCompletePageLimit, largeNoListeningPageLimit })
   const accept = result => acceptableWriting(result, html)
   const withinPages = result => policy.atMost ? result.pageCount <= policy.targetPages : result.pageCount === policy.targetPages
@@ -153,7 +170,7 @@ async function planStudentProduct(html, { edition, render, economyPageLimit = 8,
   const fontSizes = edition === 'economy8' ? economyPageLimit >= 9 ? [10.5] : [12, 10.5] : [12]
   const layoutFor = (fontSizePt, figureLayout, application, continuation, coverLift = false) => ({
     profile: coverLift ? coverLiftProfile : edition === 'economy8' ? economyProfile : STUDENT_PRODUCT_PROFILE, fontSizePt, figureLayout,
-    answerBoxHeightsMm: { application, continuation } })
+    answerBoxHeightsMm: { application, continuation }, ...(headingFigure ? { headingFigure: HEADING_FIGURE_FIX } : {}) })
   let searchedCandidates = 0
   let regularAllOverLimit = true
   const hasResponse = family => new RegExp(`class="[^"]*\\bcanonical-${family}-response\\b`).test(html)
@@ -332,15 +349,6 @@ async function renderExplicitStudentProduct(html, {
     searchedCandidates, explicitPlan: true, timing: finishPaginationTiming(timed.timing) }
 }
 
-// The subtitle inside an atomic heading+figure pair carries break-after:avoid.
-// Paged.js then chains that avoid back through the passage letter and moves a
-// whole passage that fits to the next page, leaving page 1 with only the
-// title and「A」(hangzhou 2026-04 three-province paper). The pair is already
-// unbreakable, so the inner avoid adds nothing.
-export const HEADING_FIGURE_FIX_CSS = '.canonical-reading-heading-figure>.canonical-reading-subtitle{break-after:auto!important;page-break-after:auto!important}'
-
-const subtitleWithFigure = /class="canonical-reading-heading-figure"><p class="canonical-reading-subtitle"/
-
 const mergeAttempts = (first, second) => {
   const candidates = [...first.timing?.candidates ?? [], ...second.timing?.candidates ?? []]
     .map((row, index) => ({ ...row, index: index + 1 }))
@@ -438,18 +446,47 @@ export async function keepHeadingsWithText(html, planned, { edition, render, eco
   return { ...planned, strandedHeadingGroupIds: stranded, ...mergeAttempts(planned, { searchedCandidates, timing: timed.timing }) }
 }
 
-// Applied only once the ordinary pass finds no fitting layout, so every
-// layout that already fits keeps its CSS byte for byte (BUB-635). A plan
-// chosen with the fix can overflow without it, so its replay also retries on
-// overflow. When the second pass finds no layout either, the first verdict
-// stands; a timeout or a full queue stays itself, because the import widens the
-// page limit on "does not fit" and a passing fault must not do that.
 const noFit = ['PAPER_FIXED_PAGE_IMPOSSIBLE', 'PAPER_LAYOUT_OVERFLOW']
-const retryWithHeadingFigureFix = (run, codes) => async (html, options) => {
-  try { return await run(html, options) } catch (error) {
-    if (!codes.includes(error.code) || !subtitleWithFigure.test(html)) throw error
+const strandedTails = result => result.inspection.filter(group => group.strandedOptionRows).length
+
+// BUB-688: a break that starts the cloze on a new page can leave its last one or two
+// questions alone on the page after. Look for other breaks that keep all of them
+// together with the headings, in the same layout and page count; if there are
+// none the plan stands. A plan without such a tail is returned as it was.
+async function keepClozeTail(html, planned, { edition, render, economyPageLimit = 8, largeCompletePageLimit = 12, largeNoListeningPageLimit = 10 }) {
+  if (!strandedTails(planned)) return planned
+  const policy = studentProductPolicy(edition, edition === 'largeComplete' ? 2 : 0, { economyPageLimit, largeCompletePageLimit, largeNoListeningPageLimit })
+  const accept = result => result.pageCount === planned.pageCount && acceptableWriting(result, html)
+    && !strandedTails(result) && !result.inspection.some(group => group.looseOptionRows)
+    && strandedHeadingGroupIds(result.inspection).length <= (planned.strandedHeadingGroupIds?.length ?? 0)
+  const timed = timedCandidateRender(render, { edition, accepts: accept })
+  const source = applyStudentProductLayout(html, planned.layout, edition)
+  let searchedCandidates = 0
+  const measure = (...args) => { searchedCandidates += 1; return timed.measure(...args, planned.layout) }
+  let found = {}
+  try {
+    const natural = await measure(applyPlannedGroupBreaks(source, []), { inspect: inspectGroups })
+    found = await searchFixedPagePdf(source, { ...policy, natural, accept, renderLimit: 13, render: measure,
+      balanceWhitespace: policy.atMost, rejectOverflowCandidates: true })
+  } catch (error) {
+    if (!noFit.includes(error.code) && error.name !== 'TimeoutError' && error.code !== 'RENDER_TIMEOUT') throw error
+    found = error.fixedPageFit ?? {}
+  }
+  const { strandedHeadingGroupIds: _named, ...rest } = planned
+  const named = found.inspection && strandedHeadingGroupIds(found.inspection)
+  return { ...(found.inspection ? { ...rest, ...found, ...(named.length ? { strandedHeadingGroupIds: named } : {}) } : planned),
+    ...mergeAttempts(planned, { searchedCandidates, timing: timed.timing }) }
+}
+
+// Runs `first`, and `second` only when the first finds no fitting layout. When
+// neither fits, the first verdict stands; a timeout or a full queue stays itself,
+// because the import widens the page limit on "does not fit" and a passing fault
+// must not do that.
+async function firstThatFits(first, second, codes) {
+  try { return await first() } catch (error) {
+    if (!codes.includes(error.code)) throw error
     try {
-      const result = await run(html.replace('</head>', `<style data-pdf-heading-figure-fix="v1">${HEADING_FIGURE_FIX_CSS}</style></head>`), options)
+      const result = await second()
       return { ...result, ...mergeAttempts(error, result) }
     } catch (retryError) {
       const merged = mergeAttempts(error, retryError)
@@ -459,13 +496,64 @@ const retryWithHeadingFigureFix = (run, codes) => async (html, options) => {
   }
 }
 
-export const planStudentProductPdf = retryWithHeadingFigureFix(async (html, options) =>
-  keepHeadingsWithText(html, await planStudentProduct(html, options), options), ['PAPER_FIXED_PAGE_IMPOSSIBLE'])
+// BUB-688: a paper with a heading+figure pair is planned with the rule first,
+// and its layout says so; if nothing fits, the ordinary rules get their turn.
+export async function planStudentProductPdf(html, { headingFigure = true, ...options }) {
+  const plan = async marked => keepClozeTail(html,
+    await keepHeadingsWithText(html, await planStudentProduct(html, { ...options, headingFigure: marked }), options), options)
+  if (!headingFigure || !hasHeadingWithFigure(html)) return plan(false)
+  return firstThatFits(() => plan(true), () => plan(false), ['PAPER_FIXED_PAGE_IMPOSSIBLE'])
+}
+
 // A saved plan replays exactly and only reports a stranded heading. A repair,
 // which re-renders the paper anyway, asks for the plan that keeps it.
-export const renderExplicitStudentProductPdf = retryWithHeadingFigureFix(async (html, { keepHeadings = false, ...options }) => {
-  const replay = await renderExplicitStudentProduct(html, options)
-  const stranded = strandedHeadingGroupIds(replay.inspection)
-  if (!stranded.length) return replay
-  return keepHeadings ? keepHeadingsWithText(html, replay, options) : { ...replay, strandedHeadingGroupIds: stranded }
-}, noFit)
+async function replayStudentProduct(html, { keepHeadings = false, ...options }) {
+  const run = async (source) => {
+    const replay = await renderExplicitStudentProduct(source, options)
+    const stranded = strandedHeadingGroupIds(replay.inspection)
+    if (!stranded.length) return replay
+    if (!keepHeadings) return { ...replay, strandedHeadingGroupIds: stranded }
+    const kept = await keepHeadingsWithText(source, replay, options)
+    return strandedTails(kept) > strandedTails(replay) ? keepClozeTail(source, kept, options) : kept
+  }
+  // An unmarked plan keeps its CSS byte for byte. One chosen with the rule before
+  // plans were marked (BUB-635) overflows without it, so its replay retries.
+  if (options.layout?.headingFigure || !hasHeadingWithFigure(html)) return run(html)
+  return firstThatFits(() => run(html), () => run(withHeadingFigureFix(html)), noFit)
+}
+
+// The saved plan with the heading+figure rule. Same pagination: the plan stays as
+// it is. Otherwise the edition is planned anew, because its breaks were chosen
+// around the page the old rules left empty. No edition may grow, and the economy
+// edition keeps its page count.
+async function replanHeadingFigure(html, replay, options) {
+  const { edition, layout } = options
+  try {
+    const styled = await renderExplicitStudentProduct(html, { ...options, layout: { ...layout, headingFigure: HEADING_FIGURE_FIX } })
+    if (styled.pageCount === replay.pageCount && JSON.stringify(styled.inspection) === JSON.stringify(replay.inspection)) return {}
+  } catch (error) { if (!noFit.includes(error.code)) throw error }
+  let planned
+  try {
+    planned = await keepClozeTail(html,
+      await keepHeadingsWithText(html, await planStudentProduct(html, { ...options, headingFigure: true }), options), options)
+  } catch (error) {
+    if (!noFit.includes(error.code)) throw error
+    return { left: '重新规划排不下' }
+  }
+  if (edition === 'economy8' ? planned.pageCount !== replay.pageCount : planned.pageCount > replay.pageCount) {
+    return { left: `重新规划后 ${replay.pageCount}→${planned.pageCount} 页` }
+  }
+  return { planned }
+}
+
+// `headingFigureUnmarked` tells a repair that this saved plan predates the rule.
+// With keepHeadings the repair gets the new plan, plus the old replay to compare.
+export async function renderExplicitStudentProductPdf(html, options) {
+  if (options.layout?.headingFigure || !hasHeadingWithFigure(html)) return replayStudentProduct(html, options)
+  if (!options.keepHeadings) return { ...await replayStudentProduct(html, options), headingFigureUnmarked: true }
+  const replay = await replayStudentProduct(html, { ...options, keepHeadings: false })
+  const { planned, left } = await replanHeadingFigure(html, replay, options)
+  if (planned) return { ...planned, headingFigureReplay: replay }
+  const kept = replay.strandedHeadingGroupIds ? await replayStudentProduct(html, options) : replay
+  return { ...kept, ...(left ? { headingFigureLeft: left } : {}) }
+}

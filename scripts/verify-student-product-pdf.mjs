@@ -105,6 +105,48 @@ const geometry = source => ({
   assert.deepEqual([...profiles], ['student-friendly-economy-v2'])
 }
 
+// BUB-688: moving the cloze heading must not leave the last cloze question alone on
+// the page after. Another break that keeps both is taken; otherwise the heading wins.
+{
+  const ids = ['reading-a', 'reading-b', 'cloze']
+  const clozeHtml = html.replace('<body>', `<body>${ids.map(id => `<section data-canonical-group-id="${id}"></section>`).join('')}`)
+  const hasBreak = (source, id) => source.includes(`data-canonical-group-id="${id}" data-pdf-planned-break`)
+  const paper = helps => async source => {
+    const [earlier, moved] = [hasBreak(source, 'reading-b'), hasBreak(source, 'cloze')]
+    return { pageCount: 9, inspection: [
+      { id: 'reading-a', type: 'reading', pages: [1, 2] },
+      { id: 'reading-b', type: 'reading', pages: [earlier ? 3 : 2] },
+      { id: 'cloze', type: 'cloze', pages: [5, 6], ...(moved ? { strandedOptionRows: 1 } : earlier && helps ? {} : { strandedHeadingPage: 4 }) },
+      ...inspection] }
+  }
+  const { layout } = await planStudentProductPdf(clozeHtml, { edition: 'largeNoListening', render: async () => ({ pageCount: 9,
+    inspection: [...ids.map((id, index) => ({ id, type: 'reading', pages: [index + 1] })), ...inspection] }) })
+  for (const helps of [true, false]) {
+    const revised = await renderExplicitStudentProductPdf(clozeHtml, { edition: 'largeNoListening', layout,
+      plannedBreakGroupIds: [], keepHeadings: true, render: paper(helps) })
+    assert.deepEqual([revised.plannedBreakGroupIds.includes('reading-b'), revised.plannedBreakGroupIds.includes('cloze'),
+      revised.pageCount, revised.strandedHeadingGroupIds], [helps, !helps, 9, undefined])
+  }
+}
+
+// BUB-688: planning from scratch asks for the same rule, but it never costs a page.
+{
+  const clozeHtml = html.replace('<body>', '<body><section data-canonical-group-id="reading-a"></section><section data-canonical-group-id="cloze"></section>')
+  const fragment = (page, pageTailLines) => ({ page, height: 600, lineHeight: 20, pageTailLines })
+  for (const [pages, strands, loose, chosen] of [[8, false, false, true], [8, true, false, false], [9, false, false, false], [8, false, true, false]]) {
+    const planned = await planStudentProductPdf(clozeHtml, { edition: 'largeNoListening', render: async source => {
+      const moved = source.includes('data-canonical-group-id="cloze" data-pdf-planned-break')
+      const other = /data-canonical-group-id="(?!cloze)[^"]+" data-pdf-planned-break/.test(source)
+      // `strands`: moving the cloze strands its last row. Otherwise staying does, and moving takes `pages` pages;
+      // `loose`: then only the first row stays with the passage, which is no better.
+      return { pageCount: other ? 11 : moved ? pages : 8, inspection: [
+        { id: 'reading-a', type: 'reading', pages: [1], fragments: [fragment(1, moved === strands ? 1 : 9)] },
+        { id: 'cloze', type: 'cloze', pages: moved ? [2] : [1, 2], fragments: [fragment(2, 1)], ...(moved === strands ? { strandedOptionRows: 1 } : loose ? { looseOptionRows: 1 } : {}) }, ...inspection] }
+    } })
+    assert.equal(planned.plannedBreakGroupIds.includes('cloze'), chosen, `${pages} pages, moving strands: ${strands}, first row apart: ${loose}`)
+  }
+}
+
 // Atomic split recovery is a single legal group-break retry per profile.
 // Keep it through semantic search, writing-space restoration and plan replay.
 {
@@ -288,50 +330,76 @@ assert.deepEqual(mediaRestored.layout.answerBoxHeightsMm, { application: 65, con
 }
 await assert.rejects(() => planStudentProductPdf(html, { edition: 'largeComplete', render: async () => ({ pageCount: 13, inspection }) }),
   error => error.code === 'PAPER_FIXED_PAGE_IMPOSSIBLE')
-// BUB-635: only a paper with a heading+figure pair that otherwise fits nowhere gets the pair's break fix.
+// BUB-688: a paper with a heading+figure pair is planned with the pair's break fix, and its layout says so.
 {
   const paired = html.replace('</body>', '<div class="canonical-reading-heading-figure"><p class="canonical-reading-subtitle"></p></div></body>')
   assert.notEqual(paired, html)
   const fixed = source => source.includes('data-pdf-heading-figure-fix="v1"')
+  const failure = code => Object.assign(new Error(code), { code })
+  const plan = (source, render, edition = 'largeComplete') => planStudentProductPdf(source, { edition, render })
+  const replay = (source, { layout, plannedBreakGroupIds }, render, options = {}) => renderExplicitStudentProductPdf(source, {
+    edition: 'largeComplete', layout, plannedBreakGroupIds, render, ...options })
   const sources = []
-  const render = async source => { sources.push(source); return { pageCount: fixed(source) ? 12 : 13, inspection } }
-  const result = await planStudentProductPdf(paired, { edition: 'largeComplete', render })
-  assert.equal(result.pageCount, 12)
-  assert.equal(fixed(sources[0]), false)
-  const replay = await renderExplicitStudentProductPdf(paired, { edition: 'largeComplete', layout: result.layout,
-    plannedBreakGroupIds: result.plannedBreakGroupIds, render })
-  assert.equal(replay.pageCount, 12)
-  assert.equal(result.searchedCandidates, result.timing.candidates.length, 'both passes are counted')
-  assert.equal(result.timing.candidates.at(-1).index, result.timing.candidates.length)
-  // A plan chosen with the fix can overflow on the replay's first, unfixed pass.
-  const overflow = () => Object.assign(new Error('overflow'), { code: 'PAPER_LAYOUT_OVERFLOW' })
-  const replayOverflow = html => renderExplicitStudentProductPdf(html, { edition: 'largeComplete', layout: result.layout,
-    plannedBreakGroupIds: result.plannedBreakGroupIds, render: async source => {
-      if (!fixed(source)) throw overflow()
-      return { pageCount: 12, inspection }
-    } })
-  const recovered = await replayOverflow(paired)
-  assert.equal(recovered.pageCount, 12)
-  assert.deepEqual([recovered.searchedCandidates, recovered.timing.candidates.map(row => row.error)], [2, ['PAPER_LAYOUT_OVERFLOW', undefined]])
-  await assert.rejects(() => replayOverflow(html), { code: 'PAPER_LAYOUT_OVERFLOW' })
+  const both = async source => { sources.push(source); return { pageCount: fixed(source) ? 11 : 12, inspection } }
+  const marked = await plan(paired, both)
+  assert.deepEqual([marked.pageCount, marked.layout.headingFigure, sources.every(fixed)], [11, 'v1', true])
+  sources.length = 0
+  const again = await replay(paired, marked, both)
+  assert.deepEqual([again.pageCount, sources.length, fixed(sources[0]), again.headingFigureUnmarked], [11, 1, true, undefined], 'a marked plan replays once, with the fix')
+  assert.equal(sources[0].split('data-pdf-heading-figure-fix').length, 2, 'the fix is added once')
+  assert.equal((await plan(paired.replace('<p class="canonical-reading-subtitle"></p>', '<h3 class="canonical-reading-title"></h3>'), both)).layout.headingFigure, 'v1', 'a title over a figure pushes its passage the same way')
+  sources.length = 0
+  const plain = await plan(html, both)
+  assert.deepEqual([plain.pageCount, 'headingFigure' in plain.layout, sources.some(fixed)], [12, false, false], 'a paper without the pair is untouched')
+  // Nothing fits with the fix: the ordinary rules still get their turn, unmarked.
+  const ordinary = await plan(paired, async source => ({ pageCount: fixed(source) ? 13 : 12, inspection }))
+  assert.deepEqual([ordinary.pageCount, 'headingFigure' in ordinary.layout], [12, false])
+  assert.equal(ordinary.searchedCandidates, ordinary.timing.candidates.length, 'both passes are counted')
+  assert.equal(ordinary.timing.candidates.at(-1).index, ordinary.timing.candidates.length)
   // Only "does not fit" may widen the import's page limit: a timeout in the second pass stays a timeout.
-  const secondPass = code => planStudentProductPdf(paired, { edition: 'largeComplete', render: async source => {
-    if (fixed(source)) throw Object.assign(new Error(code), { code })
+  const secondPass = code => plan(paired, async source => {
+    if (!fixed(source)) throw failure(code)
     return { pageCount: 13, inspection }
-  } })
+  })
   await assert.rejects(() => secondPass('PDF_RENDER_TIMEOUT'), error => error.code === 'PDF_RENDER_TIMEOUT'
     && error.timing.candidates.at(-1).error === 'PDF_RENDER_TIMEOUT' && error.timing.candidates.length > 1
     && error.searchedCandidates === error.timing.candidates.length)
   await assert.rejects(() => secondPass('PAPER_LAYOUT_OVERFLOW'), { code: 'PAPER_FIXED_PAGE_IMPOSSIBLE' })
-  // The fix only reaches a subtitle, so a title over a figure earns no second search.
+
+  // A plan saved before the mark replays as it was printed; one that needs the fix to fit (BUB-635) retries with it.
+  const { headingFigure: _mark, ...layout } = marked.layout
+  const old = { layout, plannedBreakGroupIds: [] }
   sources.length = 0
-  await assert.rejects(() => planStudentProductPdf(paired.replace('canonical-reading-subtitle', 'canonical-reading-title'),
-    { edition: 'largeComplete', render: async source => { sources.push(source); return { pageCount: 13, inspection } } }),
-  { code: 'PAPER_FIXED_PAGE_IMPOSSIBLE' })
-  assert.equal(sources.some(fixed), false)
-  sources.length = 0
-  await planStudentProductPdf(paired, { edition: 'largeComplete', render: async source => { sources.push(source); return { pageCount: 12, inspection } } })
-  assert.equal(sources.some(fixed), false, 'a layout that already fits keeps its CSS')
+  const unmarked = await replay(paired, old, both)
+  assert.deepEqual([unmarked.pageCount, sources.map(fixed), unmarked.headingFigureUnmarked, 'headingFigure' in unmarked.layout], [12, [false], true, false])
+  const overflowing = async source => {
+    if (!fixed(source)) throw failure('PAPER_LAYOUT_OVERFLOW')
+    return { pageCount: 12, inspection }
+  }
+  const recovered = await replay(paired, old, overflowing)
+  assert.deepEqual([recovered.pageCount, recovered.searchedCandidates, recovered.timing.candidates.map(row => row.error)],
+    [12, 2, ['PAPER_LAYOUT_OVERFLOW', undefined]])
+  await assert.rejects(() => replay(html, old, overflowing), { code: 'PAPER_LAYOUT_OVERFLOW' })
+
+  // A repair plans the edition anew when the fix changes the pagination: the old break, chosen around the empty page, goes.
+  const cloze = paired.replace('<body>', '<body><section data-canonical-group-id="reading-a"></section><section data-canonical-group-id="cloze"></section>')
+  const oldBreak = { layout: { ...layout, answerBoxHeightsMm: { application: 40, continuation: 40 } }, plannedBreakGroupIds: ['cloze'] }
+  const groups = page => [{ id: 'reading-a', type: 'reading', pages: [page] }, { id: 'cloze', type: 'cloze', pages: [4] }, ...inspection]
+  const emptyPage = fixedPages => async source => ({ pageCount: fixed(source) ? fixedPages : 12, inspection: groups(fixed(source) ? 1 : 2) })
+  const replanned = await replay(cloze, oldBreak, emptyPage(11), { keepHeadings: true })
+  assert.deepEqual([replanned.pageCount, replanned.plannedBreakGroupIds, replanned.layout.headingFigure, replanned.layout.answerBoxHeightsMm, replanned.headingFigureReplay.pageCount],
+    [11, [], 'v1', { application: 65, continuation: 57 }, 12])
+  const same = await replay(cloze, oldBreak, async () => ({ pageCount: 12, inspection: groups(1) }), { keepHeadings: true })
+  assert.deepEqual([same.plannedBreakGroupIds, same.layout, same.headingFigureReplay, same.headingFigureLeft], [['cloze'], oldBreak.layout, undefined, undefined],
+    'the same pagination keeps the saved plan, unmarked')
+  // No edition grows, and the economy edition keeps its page count exactly, also under a nine-page ceiling.
+  const grown = await replay(cloze, oldBreak, async source => ({ pageCount: fixed(source) ? 12 : 11, inspection: groups(fixed(source) ? 1 : 2) }), { keepHeadings: true })
+  assert.deepEqual([grown.pageCount, grown.plannedBreakGroupIds, grown.headingFigureLeft], [11, ['cloze'], '重新规划后 11→12 页'])
+  const economyLayout = { profile: 'student-friendly-economy-v2', fontSizePt: 10.5, figureLayout: 'natural', answerBoxHeightsMm: { application: 65, continuation: 57 } }
+  const economy = await renderExplicitStudentProductPdf(cloze, { edition: 'economy8', economyPageLimit: 9, layout: economyLayout, plannedBreakGroupIds: [], keepHeadings: true,
+    render: async source => ({ pageCount: fixed(source) ? 8 : 9, inspection: groups(fixed(source) ? 1 : 2) }) })
+  assert.deepEqual([economy.pageCount, economy.layout, economy.headingFigureLeft], [9, economyLayout, '重新规划后 9→8 页'])
+  assert.throws(() => applyStudentProductLayout(paired, { ...layout, headingFigure: 'v2' }, 'largeComplete'), /Invalid/)
 }
 
 // Keqiao: 27–32mm cannot contain the supplied continuation starters. These
@@ -733,20 +801,32 @@ try {
   // BUB-635: with the pair's break fix, a subtitle still shares its figure's page wherever it falls.
   // The page carries the print renderer's own styles, so losing its atomic pair rule fails here.
   const printed = buildPrintHtml({ items: [], versionType: 'student', title: 'Pair', paperFontCss: rendererPaperFontCss() })
-  const pairPages = new Set()
-  for (let height = 150; height <= 250; height += 10) {
-    const source = applyStudentProductLayout(printed.replace('</head>', `<style data-pdf-heading-figure-fix="v1">${HEADING_FIGURE_FIX_CSS}</style></head>`)
-      .replace('</body>', `<p style="height:${height}mm">Passage</p><div class="canonical-reading-heading-figure"><p class="canonical-reading-subtitle">Getting there</p>
-      <figure class="canonical-reading-figure" style="height:40mm"></figure></div><p>Tail</p></body>`), layout, 'largeNoListening')
-    const [subtitle, figure] = (await renderPaginatedPaper(source, { inspect: page => page.evaluate(() => {
-      const pages = [...document.querySelectorAll('.pagedjs_page')]
-      return ['.canonical-reading-subtitle', '.canonical-reading-figure'].map(selector =>
-        pages.indexOf(document.querySelector(`.pagedjs_pages ${selector}`).closest('.pagedjs_page')) + 1)
-    }) })).inspection
-    assert.equal(subtitle, figure, `subtitle and figure split at ${height}mm`)
-    pairPages.add(figure)
+  for (const [role, tag] of [['subtitle', 'p'], ['title', 'h3']]) {
+    const pairPages = new Set()
+    for (let height = 150; height <= 250; height += 10) {
+      const source = applyStudentProductLayout(printed.replace('</head>', `<style data-pdf-heading-figure-fix="v1">${HEADING_FIGURE_FIX_CSS}</style></head>`)
+        .replace('</body>', `<p style="height:${height}mm">Passage</p><div class="canonical-reading-heading-figure"><${tag} class="canonical-reading-${role}">Getting there</${tag}>
+        <figure class="canonical-reading-figure" style="height:40mm"></figure></div><p>Tail</p></body>`), layout, 'largeNoListening')
+      const [subtitle, figure] = (await renderPaginatedPaper(source, { inspect: page => page.evaluate(() => {
+        const pages = [...document.querySelectorAll('.pagedjs_page')]
+        return ['.canonical-reading-heading-figure>:first-child', '.canonical-reading-figure'].map(selector =>
+          pages.indexOf(document.querySelector(`.pagedjs_pages ${selector}`).closest('.pagedjs_page')) + 1)
+      }) })).inspection
+      assert.equal(subtitle, figure, `${role} and figure split at ${height}mm`)
+      pairPages.add(figure)
+    }
+    assert.deepEqual([...pairPages], [1, 2], 'the heights cover both sides of the page end')
   }
-  assert.deepEqual([...pairPages], [1, 2], 'the heights cover both sides of the page end')
+  // BUB-688: the inspection names one or two cloze rows alone on the last page, not three.
+  const tailRows = new Set()
+  for (let height = 150; height <= 200; height += 10) {
+    const rows = Array.from({ length: 6 }, (_, index) =>
+      `<div class="question" data-canonical-question-id="q${index}" style="height:10mm;margin:0;break-inside:avoid">Row</div>`).join('')
+    const { pageCount, inspection: [cloze] } = await renderPaginatedPaper(applyStudentProductLayout(printed.replace('</body>',
+      `<p style="height:${height}mm;margin:0">Passage</p><section data-canonical-group-id="cloze" data-canonical-group-type="cloze">${rows}</section></body>`), layout, 'largeNoListening'), { inspect: inspectGroups })
+    if (pageCount === 2) tailRows.add(cloze.strandedOptionRows)
+  }
+  assert.deepEqual([...tailRows].slice(0, 3), [1, 2, undefined])
   const economyLayout = { ...layout, profile: 'student-friendly-economy-v2', fontSizePt: 10.5 }
   assert.throws(() => applyStudentProductLayout(html, { ...economyLayout, fontSizePt: 12 }, 'largeNoListening'), /Invalid/)
   const balanceHtml = body => `<html><head><style>@page{size:A4;margin: 21mm 24mm 24mm 24mm;}

@@ -1,4 +1,4 @@
-import { STUDENT_PRODUCT_PROFILE, applyStudentProductLayout } from './studentProductPdf.mjs'
+import { STUDENT_PRODUCT_PROFILE, applyStudentProductLayout, hasHeadingWithFigure, withHeadingFigureFix } from './studentProductPdf.mjs'
 
 // draft-paper-v2 step 1 (spec section 5): the teacher draft's 学生卷 is one
 // fixed layout. 小四 (12pt) body, natural figures and the standard answer box
@@ -58,7 +58,8 @@ function keepContinuationTailWithBox(html) {
 export function applyDraftStudentLayout(html) {
   // 'largeComplete' only selects the validation bounds for a 12pt layout; the
   // layout CSS is the same for every student edition at this profile.
-  const laidOut = applyStudentProductLayout(html, { ...DRAFT_STUDENT_LAYOUT,
+  // A subtitle with its figure must not push the whole passage to the next page (BUB-688).
+  const laidOut = applyStudentProductLayout(hasHeadingWithFigure(html) ? withHeadingFigureFix(html) : html, { ...DRAFT_STUDENT_LAYOUT,
     answerBoxHeightsMm: { ...DRAFT_STUDENT_LAYOUT.answerBoxHeightsMm } }, 'largeComplete')
   return keepContinuationTailWithBox(laidOut).replace('</head>', `${draftKeepTogetherStyle(laidOut)}</head>`)
 }
