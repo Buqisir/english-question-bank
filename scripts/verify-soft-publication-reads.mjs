@@ -24,6 +24,7 @@ import { finalizeReviewFixture, freezeReviewFixture } from './lib/reviewPublicat
 import { decodePaperBrowseOpen } from '../shared/paper-browse/mediaTransport.mjs'
 import { waitForDictionary } from './lib/dictionaryReady.mjs'
 import { checkDataRoots } from './lib/checkDataRoots.mjs'
+import { webm } from '../test-fixtures/listening-renditions/webm.mjs'
 
 process.env.EQB_ANALYZED_PACKAGE_FIXTURE_ONLY = '1'
 const { makeReviewRoot } = await import('./verify-universal-nck1-publish.mjs')
@@ -365,22 +366,27 @@ try {
   setVisibility('staff')
 
   // 省流量 Opus 音轨：侧库按 playback sha 挂上，跟 MP3 同一可见性、同缓存头、同样支持 Range。
-  const opusBytes = Buffer.from('opus-rendition-fixture')
-  let opusPlaybackSha
-  async function verifyOpus(headers, visible) {
-    if (visible && !opusPlaybackSha) {
-      const screen = JSON.parse(await check(owner, `/api/paper-canonical/consumption?paperId=${paperId}`, 200))
-      opusPlaybackSha = screen.listeningAudio?.sha256
-      assert.match(opusPlaybackSha, /^sha256:[0-9a-f]{64}$/u)
-      const renditions = path.join(directory, 'listening-rec/renditions')
-      const hex = opusPlaybackSha.slice('sha256:'.length)
-      mkdirSync(renditions, { recursive: true })
-      writeFileSync(path.join(renditions, `${hex}.opus24.webm`), opusBytes)
-      writeFileSync(path.join(renditions, `${hex}.opus24.json`), JSON.stringify({ schemaVersion: 'listening-rendition-v1',
-        playbackSha256: opusPlaybackSha, rendition: 'opus24', mediaType: 'audio/webm', sha256: 'sha256:fixture',
-        byteLength: opusBytes.length, durationSeconds: 1 }))
+  let opusBytes
+  // 卷还只有 Owner 可见时由导题账号传（BUB-667）：它能传，但仍打不开这份卷；普通账号既看不到也传不了。
+  async function uploadOpus() {
+    const screen = JSON.parse(await check(owner, `/api/paper-canonical/consumption?paperId=${paperId}`, 200))
+    opusBytes = Buffer.from(webm({ durationMs: screen.listeningAudio.durationSeconds * 1000 }))
+    const put = async (headers, id = paperId) => {
+      const response = await fetch(`http://127.0.0.1:${port}/api/listening-renditions/${id}/opus24`, { method: 'PUT', headers, body: opusBytes })
+      return [response.status, await response.json()]
     }
-    if (!opusPlaybackSha) return
+    assert.equal(createPublicationReader(db, null).resolveReadablePublication(paperId), null)
+    assert.deepEqual(await put(member), [403, { error: 'forbidden' }])
+    assert.equal((await put(agent, 'paper-unknown'))[0], 404)
+    const [status, meta] = await put(agent)
+    assert.deepEqual([status, meta.ok, meta.playbackSha256], [200, true, screen.listeningAudio.sha256], JSON.stringify(meta))
+    for (const route of [`/api/paper-canonical/consumption?paperId=${paperId}`, `/paper-assets/${paperId}/latest/listening/playback-opus24.webm`]) {
+      assert.ok([403, 404].includes((await fetch(`http://127.0.0.1:${port}${route}`, { headers: agent })).status), route)
+    }
+  }
+  async function verifyOpus(headers, visible) {
+    if (visible && !opusBytes) await uploadOpus()
+    if (!opusBytes) return
     const opus = `/paper-assets/${paperId}/latest/listening/playback-opus24.webm`
     if (visible) {
       const screen = JSON.parse(await check(headers, `/api/paper-canonical/consumption?paperId=${paperId}`, 200))

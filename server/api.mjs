@@ -106,7 +106,7 @@ import { createReadingCardsRoutes } from './reading-cards/routes.mjs'
 import { createUnitPackStore } from './unit-pack/store.mjs'
 import { createUnitPackRoutes, readVisibleUnitPack } from './unit-pack/routes.mjs'
 import { createListeningRenditionStore, renditionForAssetPath } from './listening-renditions/store.mjs'
-import { createListeningRenditionRoutes } from './listening-renditions/routes.mjs'
+import { createListeningRenditionRoutes, isAgentRenditionUpload } from './listening-renditions/routes.mjs'
 import { createGrammarSingleBlankStore } from './grammar-single-blank/store.mjs'
 import { createGrammarSingleBlankRoutes, resolveGrammarItemsForRequest, grammarSingleBlankEnabled, ownerOrImportAgent as canReadGrammarQcQueue, PRINTS_DRAFT_BLOCKS, waitForGrammarRefresh } from './grammar-single-blank/routes.mjs'
 import { createDraftBlockKinds } from './draft-paper/draftPaperBlocks.mjs'
@@ -4897,7 +4897,8 @@ async function handleRequest(request, response) {
       await waitForRendererBuildId()
     }
 
-    const publicationActor = url.pathname.startsWith('/api/public/') ? null : authResult
+    const publicationActor = url.pathname.startsWith('/api/public/') ? null
+      : isAgentRenditionUpload(request.method, url.pathname, authResult.session) ? SIMILAR_VECTOR_BUILD_ACTOR : authResult
     const handled = await withPublicationReader(publicationActor, openDatabase, response, async () => {
       if (['GET', 'HEAD'].includes(request.method) && url.pathname.startsWith('/paper-assets/')) {
         const resolved = resolveStaticPublicationPath(url.pathname, requestPublicationReader(), paperAssetsDir)
