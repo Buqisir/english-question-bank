@@ -129,7 +129,7 @@ check('先复习，剩下的时间才给新词，只给 0、5、10', () => {
   assert.deepEqual(words(0, { mode: 'back' }), { reviews: 0, newWords: 0 })
   assert.deepEqual(words(50, { reviewed: 70 }), { reviews: 20, newWords: 0 })
   assert.equal(dayMode({ idleDays: 2, dueToday: 180, capacity: 90 }), 'normal')
-  assert.equal(dayMode({ idleDays: 3, dueToday: 1, capacity: 90 }), 'back')
+  assert.deepEqual([0, 5, 44, 45].map((dueToday) => dayMode({ idleDays: 3, dueToday, capacity: 90 })), ['normal', 'normal', 'normal', 'back'])
   assert.equal(dayMode({ idleDays: 0, dueToday: 181, capacity: 90 }), 'back')
 })
 
@@ -425,14 +425,20 @@ check('半夜往回拨、0 点有两次的地方，算头一次', () => {
   for (const hour of ['04', '05', '06', '23']) assert.equal(startOfLocalDay(new Date(`2026-11-01T${hour}:30:00Z`), 'America/Havana'), '2026-11-01T04:00:00.000Z', hour)
 })
 
-check('停了几天、但没有可复习的：照平常给新词，不会一连几天打开都是空的', () => {
+check('停了几天、但没有可复习的，或只有几张：照平常给新词；到期满半天的量才先只复习', () => {
   const me = student()
   for (const card of me.session().newWords) me.answer(card, 'easy')
   now = new Date(START.getTime() + 4 * DAY)
   const { mode, reviews, newWords } = me.session()
   assert.deepEqual([mode, reviews.length, newWords.length], ['normal', 0, 10])
-  me.seed(3, { from: 500 })
-  assert.deepEqual([me.session().mode, me.session().newWords.length], ['back', 0], '有可复习的，还是先复习')
+  const again = (count, from) => {
+    me.seed(count, { from })
+    const day = me.session()
+    return [day.mode, day.reviews.length, day.newWords.length]
+  }
+  assert.deepEqual(again(3, 500), ['normal', 3, 10])
+  assert.deepEqual(again(41, 600), ['normal', 44, 5])
+  assert.deepEqual(again(1, 700), ['back', 45, 0])
 })
 
 check('背词背得再多，今日听力的听写照样出；旧单词页的上限照旧两样都算', () => {

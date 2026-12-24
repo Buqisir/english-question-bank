@@ -53,6 +53,8 @@ export const PLAN = Object.freeze({
   notebookPerGroup: 3,
   /** 中间空了几个整天算「停了几天回来」。周五背、周一回来空两天，不算。 */
   backAfterIdleDays: 3,
+  /** 停了几天，还要到期不少于一天量的这么多，才算。 */
+  backWhenDueShare: 0.5,
   /** 到期超过一天量的几倍，也按回来处理。 */
   backWhenDueTimes: 2,
   /** 间隔到这个天数，auto 从三选一改成自己想再翻。 */
@@ -74,9 +76,9 @@ export function secondsPerReview(durationsMs) {
 export const dailyCapacity = (minutes, secondsEach) => Math.floor((minutes * 60) / secondsEach)
 
 /** idleDays：今天之前中间空了几个整天，从没背过是 0。dueToday：今天零点时，今天该复习几张。
- * 没有可复习的就不算回来：不然不给新词、也没有复习，学生答不了，明天打开还是空的。 */
+ * 停了几天、但到期的不到半天的量，照平常：几下就背完了，不该挡着新词；一张都没有时更会天天打开都是空的。 */
 export function dayMode({ idleDays, dueToday, capacity }) {
-  return (idleDays >= PLAN.backAfterIdleDays && dueToday > 0) || dueToday > capacity * PLAN.backWhenDueTimes ? 'back' : 'normal'
+  return (idleDays >= PLAN.backAfterIdleDays && dueToday >= Math.max(1, capacity * PLAN.backWhenDueShare)) || dueToday > capacity * PLAN.backWhenDueTimes ? 'back' : 'normal'
 }
 
 /** 今天还能复习几张、学几个新词。reviewed、learned：今天已经做了多少；due：还有几张等着。 */
