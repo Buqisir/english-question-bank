@@ -7,7 +7,12 @@ import { spawn } from 'node:child_process'
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { sha256 } from '../../shared/paper-canonical/stable.mjs'
-import { analysisEdges, createEnvelope, EDGE_RULE_VERSION } from './rule.mjs'
+import { runNamed } from '../observability.mjs'
+import { runSliced } from '../search/libraryScan.mjs'
+import { analysisEdgeSteps, createEnvelope, EDGE_RULE_VERSION } from './rule.mjs'
+
+/** 主线程上的活（翻卷库、算起止）都用这个名字排队，一小段一小段做（server/search/backgroundTurns.mjs）。 */
+const TASK = 'listening-edges'
 
 const SAMPLE_RATE = 16_000
 const DECODE_TIMEOUT_MS = 120_000
@@ -36,7 +41,7 @@ export function decodeEnvelope(file) {
     const timer = setTimeout(() => child.kill('SIGKILL'), DECODE_TIMEOUT_MS)
     child.unref()
     child.stdout.unref?.()
-    child.stdout.on('data', chunk => envelope.push(chunk))
+    child.stdout.on('data', chunk => runNamed(TASK, () => envelope.push(chunk)))
     child.once('error', error => { clearTimeout(timer); reject(error) })
     child.once('close', code => {
       clearTimeout(timer)
@@ -46,15 +51,12 @@ export function decodeEnvelope(file) {
   })
 }
 
-/** 每份卷版本号最高的发布目录。 */
-function newestVersionDirs(paperAssetsDir) {
-  if (!existsSync(paperAssetsDir)) return []
-  return readdirSync(paperAssetsDir).flatMap(paperId => {
-    const versions = path.join(paperAssetsDir, paperId, 'versions')
-    if (!existsSync(versions)) return []
-    const newest = Math.max(0, ...readdirSync(versions).map(name => Number(/^v([1-9]\d*)$/.exec(name)?.[1] ?? 0)))
-    return newest ? [path.join(versions, `v${newest}`)] : []
-  })
+/** 一份卷版本号最高的发布目录，没有就是 null。 */
+function newestVersionDir(paperDir) {
+  const versions = path.join(paperDir, 'versions')
+  if (!existsSync(versions)) return null
+  const newest = Math.max(0, ...readdirSync(versions).map(name => Number(/^v([1-9]\d*)$/.exec(name)?.[1] ?? 0)))
+  return newest ? path.join(versions, `v${newest}`) : null
 }
 
 /**
@@ -62,7 +64,7 @@ function newestVersionDirs(paperAssetsDir) {
  * edgesOf(baseDir)：算好了给 { 句 id: [[起, 止], …] }；没算好给 null，并排到最前面去算（readOnly 只读缓存，词典 worker 用）。
  */
 export function createListeningEdgeStore({ paperAssetsDir, cacheDir, enabled = listeningEdgesEnabled(), decode = decodeEnvelope,
-  listBaseDirs = () => newestVersionDirs(paperAssetsDir), readOnly = false, restMs = REST_MS,
+  readOnly = false, restMs = REST_MS,
   blockedBy = () => null, busyRetryMs = BUSY_RETRY_MS, logger = console } = {}) {
   const memory = new Map()
   const keys = new Map()
@@ -102,20 +104,26 @@ export function createListeningEdgeStore({ paperAssetsDir, cacheDir, enabled = l
     try { return remember(key, JSON.parse(readFileSync(cached, 'utf8')).edges ?? null) } catch { return null }
   }
 
+  function* computeSteps(baseDir, files, envelope) {
+    const analysis = JSON.parse(readFileSync(files.analysis, 'utf8'))
+    yield 'read-analysis'
+    const edges = yield* analysisEdgeSteps(envelope, analysis)
+    // 算的时候文件换了：这份不要，下次按新的算。
+    if (filesOf(baseDir)?.key !== files.key) return
+    mkdirSync(cacheDir, { recursive: true })
+    const temp = `${files.cached}.tmp-${process.pid}`
+    try {
+      writeFileSync(temp, JSON.stringify({ rule: EDGE_RULE_VERSION, dir: path.relative(paperAssetsDir, baseDir), edges }))
+      renameSync(temp, files.cached)
+    } catch (error) { rmSync(temp, { force: true }); throw error }
+  }
+
   async function compute(baseDir) {
     const files = filesOf(baseDir)
     if (!files || hasFailed(files.key) || existsSync(files.cached)) return
     try {
-      const analysis = JSON.parse(readFileSync(files.analysis, 'utf8'))
-      const edges = analysisEdges(await decode(files.playback), analysis)
-      // 算的时候文件换了：这份不要，下次按新的算。
-      if (filesOf(baseDir)?.key !== files.key) return
-      mkdirSync(cacheDir, { recursive: true })
-      const temp = `${files.cached}.tmp-${process.pid}`
-      try {
-        writeFileSync(temp, JSON.stringify({ rule: EDGE_RULE_VERSION, dir: path.relative(paperAssetsDir, baseDir), edges }))
-        renameSync(temp, files.cached)
-      } catch (error) { rmSync(temp, { force: true }); throw error }
+      const envelope = await decode(files.playback) // 解码在 ffmpeg 进程里，等的时候不占位
+      await runSliced(computeSteps(baseDir, files, envelope), { task: TASK, lastStep: 'write' })
     } catch (error) {
       failed.set(files.key, Date.now())
       logger.warn(`[listening-edges] ${path.relative(paperAssetsDir, baseDir)}：${error.message}`)
@@ -158,16 +166,23 @@ export function createListeningEdgeStore({ paperAssetsDir, cacheDir, enabled = l
     return null
   }
 
-  /** 把现在发布着的卷里还没算过的排上。算过的只看两个文件的大小和时间。 */
+  /** 把现在发布着的卷里还没算过的排上，返回排了几份。算过的只看两个文件的大小和时间。 */
+  function* queueSteps() {
+    let added = 0
+    if (!existsSync(paperAssetsDir)) return added
+    for (const paperId of readdirSync(paperAssetsDir)) {
+      const baseDir = newestVersionDir(path.join(paperAssetsDir, paperId))
+      const files = baseDir && filesOf(baseDir)
+      if (files && !hasFailed(files.key) && !queue.includes(baseDir) && !existsSync(files.cached)) { queue.push(baseDir); added += 1 }
+      yield 'paper'
+    }
+    return added
+  }
+
   async function warm() {
     if (!enabled) return
     const started = Date.now()
-    let added = 0
-    for (const baseDir of await listBaseDirs()) {
-      const files = filesOf(baseDir)
-      if (files && !hasFailed(files.key) && !queue.includes(baseDir) && !existsSync(files.cached)) { queue.push(baseDir); added += 1 }
-      await new Promise(resolve => setImmediate(resolve))
-    }
+    const added = await runSliced(queueSteps(), { task: TASK })
     if (!added) return
     await run()
     if (!queue.length) logger.info(`[listening-edges] 补算 ${added} 份，${Math.round((Date.now() - started) / 1000)} 秒`)

@@ -42,6 +42,7 @@ const SCANS = {
   'server/search/paperSurfaceAvailability.mjs': [1, 'sliced,logged', 'built in slices by the question-group list prewarm'],
   'server/listening-rec/labelStore.mjs': [1, 'sliced,logged', 'listening labels: warm() and refresh() build in slices'],
   'server/grammar-single-blank/store.mjs': [1, 'sliced,logged', 'grammar blanks: warm() and refresh() build in slices, the old snapshot serves meanwhile'],
+  'server/listening-edges/store.mjs': [1, 'sliced', 'sentence edges: queues the papers not computed yet, after the start and every 15 minutes; no request waits for it'],
   'server/api.mjs': [1, 'sliced', 'analysis cards of the full question-group list, drained by its sliced prewarm'],
   'server/figures/owningPaper.mjs': [1, 'logged', 'draft print: the paper named by the group\'s source row is tried first'],
   'server/search/teachingFacets.mjs': [1, '', 'createTeachingFacetIndex: scripts only; the API uses paperFacetIndexes'],
@@ -84,6 +85,7 @@ const STARTUP = {
   warmLibraryIndexes: 'paper-facets, then grammar-single-blank',
   'listeningRecLabelStore.warm': 'listening-rec',
   scheduleQuestionGroupListPrewarm: 'question-groups',
+  'listeningEdges.start': 'listening-edges',
   scheduleInsightsWarm: 'its own worker; the main thread only projects the dictionary entries',
 }
 
