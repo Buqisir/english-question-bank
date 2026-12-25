@@ -738,6 +738,15 @@
     "swap": "前者说的是买得划算的东西，后者说的是双方说定的事，互换后读不通。"
    }
   },
+  "w:blessing": {
+   "s1/s2": {
+    "examples": {
+     "w:blessing#s1": "The old man gave the couple his blessing.",
+     "w:blessing#s2": "Losing that job was a blessing in disguise."
+    },
+    "swap": "前者是对人的祝愿，后者是一件好事，互换后都读不通。"
+   }
+  },
   "w:belonging": {
    "s1/s2": {
     "examples": {

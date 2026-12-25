@@ -221,6 +221,8 @@ if (pending.length) throw new Error(`${pending.length} 条教学义项还没对�
 const gaokaoCount = (sense) => sense.counts?.gaokao || 0
 const mockCount = (sense) => sense.counts?.mock || 0
 
+const isFormOf = (base, own) => Boolean(own) && base.forms.some(({ form }) => form === own.headword)
+
 function wordCandidates(word) {
   const { entry, teaching } = word
   const byId = new Map()
@@ -238,6 +240,10 @@ function wordCandidates(word) {
     if (hit && hit.entry.entryId !== entry.entryId) {
       for (const sense of hit.entry.senses) if (gaokaoCount(sense) > 0 && !Object.prototype.hasOwnProperty.call(moves, sense.senseId)) add(sense.senseId)
     }
+  }
+  // 从这个词搬到它的变形自己的词条的义项（paint 的「画作」→ painting），出过卡的还算这个词的，卡跟过去。
+  for (const [from, to] of Object.entries(moves)) {
+    if (to && from.startsWith(`${entry.entryId}#`) && hadCard.has(resolveMove(from)) && isFormOf(entry, senseById.get(resolveMove(from))?.entry)) add(resolveMove(from))
   }
   return { list: [...byId.values()], aligned }
 }

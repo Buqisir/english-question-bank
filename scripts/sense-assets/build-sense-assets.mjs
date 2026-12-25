@@ -253,6 +253,8 @@ for (const n of REGISTERED_BATCHES) {
   }
   for (const item of batch.items) {
     const { senseId, movedFrom, redirectedEntry } = resolveSense(item.otterSenseId)
+    // 义项撤下、写明没有去处的（moves 里是 null）：图留在批次文件里，不再用。
+    if (!senseId && movesFile.moves[item.otterSenseId] === null) continue
     if (!senseId) { problems.push({ kind: `batch-${n}-sense-gone`, seq: item.seq ?? item.batchIndex, senseId: item.otterSenseId, redirectedEntry }); continue }
     if (item.promotesToPrimary) {
       const marks = promoteMarks.get(senseId) ?? []

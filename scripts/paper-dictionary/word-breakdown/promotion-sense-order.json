@@ -2663,6 +2663,25 @@
     }
    ],
    "reason": "第五批：完形选项用到、单词下缺的意思（规划 12-23）"
+  },
+  "blessing": {
+   "gloss": {
+    "w:blessing#s1": "祝福；赐福"
+   },
+   "add": [
+    {
+     "pos": "n.",
+     "zh": "幸事；好事",
+     "note": "a blessing in disguise。"
+    }
+   ],
+   "reason": "a blessing in disguise 是幸事，和「祝福」换不通，分成两义（内容线程 12-24）"
+  },
+  "manufacture": {
+   "gloss": {
+    "w:manufacture#s2": "制造"
+   },
+   "reason": "「制造业」归 manufacturing（内容线程 12-24）"
   }
  }
 }

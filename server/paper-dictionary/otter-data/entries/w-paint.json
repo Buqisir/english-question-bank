@@ -64,8 +64,8 @@
     }
   ],
   "counts": {
-    "gaokao": 39,
-    "mock": 180
+    "gaokao": 29,
+    "mock": 137
   },
   "unassignedCounts": {
     "gaokao": 3,
@@ -139,78 +139,6 @@
           "target": {
             "start": 54,
             "end": 59
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:paint#s2",
-      "pos": "n.",
-      "glossZh": "画作",
-      "pronunciationId": "w:paint#p-main",
-      "note": "painting。",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 10,
-        "mock": 43
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:paint#e-a5a1966547374975",
-          "text": "They __55__ learned that the painting they __56__ was called “The Girl with Two Chairs.” They __57__ the other painting and learned that it was __58__ Paul Gauguin’s “Still Life of Fruit on a Table with a Small Dog.” The __59__ called the Italian Culture Ministry; the official confirmed that the paintings were __60__ and worth as much as $50 million.",
-          "source": {
-            "paperId": "paper-gaokao-2020-national-ii",
-            "paperTitle": "2020年普通高等学校招生全国统一考试英语（全国Ⅱ卷）",
-            "groupId": "group:paper-gaokao-2020-national-ii:cloze",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-gaokao-2020-national-ii:cloze:4",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 29,
-            "end": 37
-          }
-        },
-        {
-          "exampleId": "w:paint#e-6a53e5e07accf07b",
-          "text": "To understand a painting, we’re taught to look for color, composition, and light.",
-          "source": {
-            "paperId": "paper-gaokao-2022-zhejiang-jun",
-            "paperTitle": "2022 年 6 月浙江高考英语",
-            "groupId": "group:paper-gaokao-2022-zhejiang-jun:grammar-fill",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-gaokao-2022-zhejiang-jun:grammar-fill:1",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 16,
-            "end": 24
-          }
-        },
-        {
-          "exampleId": "w:paint#e-d5281b7d3d27fab5",
-          "text": "What impression did the first painting give the woman?",
-          "source": {
-            "paperId": "paper-gaokao-2024-zhejiang-jan",
-            "paperTitle": "2024年1月浙江高考英语",
-            "groupId": "group:paper-gaokao-2024-zhejiang-jan:listening.long-form",
-            "locator": {
-              "question": 15,
-              "questionId": "question:listening:15",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 30,
-            "end": 38
           }
         }
       ]
@@ -502,8 +430,8 @@
     }
   ],
   "droppedSenses": [],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-24",
   "relatedPhrases": [
     "w:paint-over"
   ]

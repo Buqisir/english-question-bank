@@ -697,6 +697,35 @@ check('a contraction is not cut to its pronoun, nor at the end of several words'
   check('saved sense ids are not rewritten', JSON.stringify(stored()) === JSON.stringify(['being w:being#s4', 'found w:found#s4']), stored().join())
 }
 
+// BUB-596: a sense that left the base word for the entry of its own form (paint 画作 → painting) takes its saved places
+// along; the places of the other senses stay with the base word.
+{
+  const text = 'They paint walls. The painting is old.'
+  papers.set('paper-own-form', paperFixture({ paperId: 'paper-own-form', body: text }))
+  const formRuntime = makeRuntime('own-form.sqlite')
+  for (const word of ['paint', 'painting']) {
+    const at = text.lastIndexOf(word)
+    const from = word === 'paint' ? text.indexOf(word) : at
+    await formRuntime.add('local', v1Body('reading-a/body', from, from + word.length, word, `mutation-own-${word}`, 'paper-own-form'))
+  }
+  const db = database('own-form.sqlite')()
+  const before = db.prepare('SELECT id, surface FROM vocabulary_notebook_occurrences ORDER BY surface').all()
+  // As saved before the move: both under paint, 画作 judged as paint#s2.
+  const base = db.prepare("SELECT id FROM vocabulary_notebook_words WHERE word_key = 'w:paint'").get().id
+  db.prepare("UPDATE vocabulary_notebook_occurrences SET word_id = ?, sense_id = CASE surface WHEN 'paint' THEN 'w:paint#s4' ELSE 'w:paint#s2' END").run(base)
+  db.prepare("DELETE FROM vocabulary_notebook_words WHERE id <> ?").run(base)
+  db.close()
+  const list = () => Object.fromEntries(formRuntime.listWords('local', {}, { viewer }).items.map(item => [item.wordKey, item]))
+  const moved = list()
+  check('the saved painting moves to its own word, with its gloss and sound; paint keeps its own place', Object.keys(moved).sort().join() === 'w:paint,w:painting'
+    && moved['w:painting'].gloss.senseId === 'w:painting#s1' && moved['w:painting'].headword === 'painting' && JSON.stringify(moved['w:painting'].pronunciations).includes('peɪnɪŋ')
+    && moved['w:paint'].gloss.senseId === 'w:paint#s4', JSON.stringify(moved))
+  const after = database('own-form.sqlite')()
+  check('the saved places keep their ids, so review cards follow', JSON.stringify(after.prepare('SELECT id, surface FROM vocabulary_notebook_occurrences ORDER BY surface').all()) === JSON.stringify(before))
+  after.close()
+  check('reading the list again changes nothing', JSON.stringify(list()) === JSON.stringify(moved))
+}
+
 // A word the otter dictionary lacks stays surface:/lemma: and is upgraded when the dictionary knows its form.
 const missingOtter = { available: true, findId: () => null, entryById: () => null, findOccurrence: () => null }
 let currentOtter = missingOtter

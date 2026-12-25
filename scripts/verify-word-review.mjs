@@ -59,6 +59,7 @@ addContext('u2', 0, 'other', 'Another user owns this other word.', 'other')
 addContext('u3', 0, 'same', 'The same word in paper one.', 'same', { legacy: true })
 addContext('u3', 1, 'same', 'The same word again in paper two.', 'same')
 addContext('u5', 0, 'café', 'Le café — we met at the café near school.', 'café', { entryId: 'w:cafe', senseId: 's1' })
+addContext('u-own-form', 0, 'paint', 'The painting shows a quiet village.', 'painting', { entryId: 'w:paint', senseId: 'w:paint#s2' })
 seed.close()
 
 let now = new Date('2026-12-10T02:00:00.000Z') // 北京时间 10:00
@@ -122,6 +123,24 @@ check('future-dated offline answers are clamped to the server clock', (() => {
   const result = runtime.answer('u1', { answers: [{ clientMutationId: 'future', cardId: target.id, rating: 'good', reviewedAt: '2030-01-01T00:00:00Z' }] }).results[0]
   return result.status === 'saved' && new Date(result.due).getTime() - now.getTime() < 2 * 24 * 60 * 60 * 1000
 })())
+
+// BUB-596：paint 的「画作」搬到 painting：收词改挂到 painting 以后，旧卡的进度跟过去，不另出新卡。
+{
+  const old = runtime.queue('u-own-form', {}).cards
+  runtime.answer('u-own-form', { answers: [{ clientMutationId: 'own-form', cardId: old[0].id, rating: 'good', reviewedAt: now.toISOString() }] })
+  const own = openUserDatabase()
+  const cards = () => own.prepare("SELECT id, headword, entry_id, reps, stability, due FROM word_review_cards WHERE user_id = 'u-own-form'").all()
+  // 搬走以前的卡：编号还是 paint#s2。
+  own.prepare("UPDATE word_review_cards SET anchor_json = json_set(anchor_json, '$.sense', 'sense:w:paint#s2', '$.shown', 'sense:w:paint#s2') WHERE user_id = 'u-own-form'").run()
+  const [before] = cards()
+  own.prepare("UPDATE vocabulary_notebook_words SET word_key = 'w:painting', entry_id = 'w:painting', headword = 'painting' WHERE user_id = 'u-own-form'").run()
+  runtime.queue('u-own-form', {})
+  const after = cards()
+  check('a card whose sense moved to the entry of its own form keeps its progress under the new headword', old.length === 1 && after.length === 1
+    && after[0].id === before.id && after[0].headword === 'painting' && after[0].entry_id === 'w:painting' && after[0].reps === 1
+    && after[0].stability === before.stability && after[0].due === before.due, JSON.stringify([before, after]))
+  own.close()
+}
 
 const db = openUserDatabase()
 // 删一个、留一个没答过的词（后面分别看「删卡」和「没答过算新词」）。

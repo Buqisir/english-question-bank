@@ -871,6 +871,27 @@ export function createVocabularyNotebookRuntime({
     })
   }
 
+  // A sense that left the base word for the entry of its own form (paint 画作 → painting, BUB-596): the saved places of
+  // that sense move to the word of that form, their review cards and schedules follow. found 找到 → find stays found:
+  // the learner saved that form, and find is not a form of it.
+  function followMovedSenses(userId, words, occurrences) {
+    const otter = otterDictionary()
+    if (!otter) return false
+    const byId = new Map(words.map(word => [word.id, word]))
+    const moves = []
+    for (const row of occurrences) {
+      const { senseId, entryId, moved } = redirects.sense(row.sense_id)
+      const word = byId.get(row.word_id)
+      if (!moved || !senseId || !word?.entry_id || word.entry_id === entryId) continue
+      const own = otter.entryById(entryId)
+      if (own && otter.entryById(word.entry_id)?.forms?.some(({ form }) => form === own.headword)) moves.push({ row, word: wordFromOtterEntry(own) })
+    }
+    if (!moves.length) return false
+    return writeBack('sense-follow', store => {
+      for (const { row, word } of moves) store.moveOccurrence(userId, row.id, word)
+    })
+  }
+
   function focusFor(row, anchor, alignment) {
     if (!anchor || alignment === 'missing') return null
     if (anchor.source === 'listening') {
@@ -1019,7 +1040,11 @@ export function createVocabularyNotebookRuntime({
     const options = readWordsQuery(query)
     let words = withStore(false, store => store.listWords(userId))
     if (upgradeByForm(userId, words)) words = withStore(false, store => store.listWords(userId))
-    const occurrences = withStore(false, store => store.occurrencesOfUser(userId))
+    let occurrences = withStore(false, store => store.occurrencesOfUser(userId))
+    if (followMovedSenses(userId, words, occurrences)) {
+      words = withStore(false, store => store.listWords(userId))
+      occurrences = withStore(false, store => store.occurrencesOfUser(userId))
+    }
     const byWord = new Map()
     for (const row of occurrences) {
       if (!byWord.has(row.word_id)) byWord.set(row.word_id, [])

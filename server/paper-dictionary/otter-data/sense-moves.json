@@ -33,7 +33,15 @@
     "w:used#s4": "w:use#s1",
     "w:disappointed#s2": "w:disappoint#s1",
     "w:gifted#s3": "w:gift#s4",
-    "w:frightened#s2": "w:frighten#s1"
+    "w:frightened#s2": "w:frighten#s1",
+    "w:paint#s2": "w:painting#s1",
+    "w:book#s3": "w:booking#s1",
+    "w:belong#s4": "w:belonging#s2",
+    "w:suffer#s5": "w:suffering#s1",
+    "w:bless#s4": "w:blessing#s1", "w:bless#s5": "w:blessing#s2",
+    "w:shoot#s14": "w:shot#s2", "w:shoot#s15": "w:shot#s5", "w:shoot#s11": "w:shot#s1", "w:shoot#s12": "w:shot#s5", "w:shoot#s17": "w:shot#s2", "w:shoot#s18": "w:shot#s4", "w:shoot#s19": "w:shot#s2", "w:shoot#s13": null,
+    "w:cool#s9": "w:cooler#s1",
+    "w:cut#s19": "w:cutting#s1"
   },
   "rehome": {
     "w:used-to-do#s1": "w:used-to#s1",

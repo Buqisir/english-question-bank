@@ -42,6 +42,12 @@ const STAGE = { senior: 1, junior: 0.4, offSyllabus: 0.5 }
 
 const otter = loadOtterEntries()
 const moves = readJson('server/paper-dictionary/otter-data/sense-moves.json').moves
+// 批次和判档表按画的时候的义项编号记；义项撤下、改挂以后跟到新家（paint 的「画作」→ painting），没有去处的（null）不算。
+const liveSense = (senseId) => {
+  let id = senseId
+  for (let i = 0; i < 6 && id && Object.prototype.hasOwnProperty.call(moves, id); i += 1) id = moves[id]
+  return id
+}
 const redirects = readJson('server/paper-dictionary/otter-data/entry-redirects.json').redirects
 const assets = new Map(readJson('server/paper-dictionary/otter-data/sense-assets-v2.json').rows.map((row) => [row.senseId, row]))
 const batch2 = new Map(readJson(`${P}/batch-002.json`).items.map((item) => [item.otterSenseId, item]))
@@ -51,12 +57,13 @@ const inFlight = new Map()
 for (let n = 1; existsSync(new URL(`${P}/batch-${String(n).padStart(3, '0')}.json`, ROOT)); n += 1) {
   for (const item of readJson(`${P}/batch-${String(n).padStart(3, '0')}.json`).items) {
     if (!['draw', 'library-pick'].includes(item.drawStatus ?? 'draw')) continue
-    const image = assets.get(item.otterSenseId)?.image
-    if (image?.display && !image.conceptFrom) continue
-    inFlight.set(item.otterSenseId, [...(inFlight.get(item.otterSenseId) ?? []), n])
+    const senseId = liveSense(item.otterSenseId)
+    const image = assets.get(senseId)?.image
+    if (!senseId || (image?.display && !image.conceptFrom)) continue
+    inFlight.set(senseId, [...(inFlight.get(senseId) ?? []), n])
   }
 }
-const grades = new Map(readJson(`${P}/sense-drawability-v1.json`).rows.map((row) => [row.senseId, row.grade]))
+const grades = new Map(readJson(`${P}/sense-drawability-v1.json`).rows.map((row) => [liveSense(row.senseId), row.grade]).filter(([senseId]) => senseId))
 const phraseRows = readJson(`${P}/phrase-drawability-v1.json`).rows
 const actionPhrases = new Set(phraseRows.filter((row) => row.action).map((row) => row.senseId))
 for (const row of phraseRows) {
