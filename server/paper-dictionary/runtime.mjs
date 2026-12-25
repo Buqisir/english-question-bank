@@ -51,7 +51,7 @@ import { isExtraEntryId } from './extraEntryCards.mjs'
 import { paperVocabularyTableSteps, paperVocabularyViewer } from './paperVocabulary.mjs'
 import { enrichWithGaokao, sharedGaokaoVocabulary } from './gaokao.mjs'
 import { buildSenseCandidates, createSensePickAdapter } from './sensePick.mjs'
-import { createOtterFrequency, GROUP_TYPES } from './frequency.mjs'
+import { createOtterFrequency, GROUP_TYPES, readLevelTables } from './frequency.mjs'
 import { sharedInsightsClient } from './otterInsightsClient.mjs'
 import { sectionLabel } from './otter.mjs'
 import { formCounts } from './formBases.mjs'
@@ -681,7 +681,7 @@ export function createPaperDictionaryRuntime({
   let frequencyIndex
   function frequencyData() {
     if (!otter?.available) throw serviceError('DICTIONARY_UNAVAILABLE', '词典暂不可用', 503)
-    frequencyIndex ??= createOtterFrequency({ otter, levels: otter.curriculumLevels })
+    frequencyIndex ??= createOtterFrequency({ otter, levels: otter.curriculumLevels, levelTables: readLevelTables(rootDir) })
     return frequencyIndex
   }
 

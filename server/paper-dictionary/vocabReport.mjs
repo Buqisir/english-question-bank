@@ -39,7 +39,7 @@ export const onSyllabus = (tables, surface) => ON_SYLLABUS.has(tables.words.get(
 
 /**
  * 词条页、点词卡的「超纲」标签：归类只记在 words.json 一处，先看点的那个写法，再看词头；表里没有才看词条自己的 indexTier。
- * 语气词、缩写、拼音不算课标词，也不算超纲。难度、看板、找题筛选仍读 indexTier，和这里无关。
+ * 语气词、缩写、拼音不算课标词，也不算超纲。看板的超纲档也用它（frequency.levelOf）；难度、找题筛选仍读 indexTier，和这里无关。
  */
 // 词头和表里那一行只是同形：wed「结婚」、mar「损坏」，不是星期三、三月的缩写。
 const LABEL_HOMOGRAPHS = new Set(['x:wed', 'x:mar'])
@@ -507,7 +507,7 @@ export function createVocabReports({ rootDir, tables = null, reference = null, n
     }
   } }
   function* read(index, { paperId, version = null, viewer, lexicon, textbookDir = null }) {
-    loaded ??= readVocabReportTables(rootDir)
+    loaded ??= sharedVocabTables(rootDir)
     headwords ??= new Set(Object.values(loaded.unfamiliar).filter(item => item.headword).map(item => item.headword))
     junior ??= readJuniorGlosses(rootDir)
     compare ??= readVocabReference(rootDir)

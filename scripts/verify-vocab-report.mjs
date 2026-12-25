@@ -23,11 +23,14 @@ import { createOtterInsightRoutes } from '../server/paper-dictionary/otterInsigh
 import { loadEntryMetaAsync } from '../server/paper-dictionary/otterInsightsEngine.mjs'
 import { openOtterDictionary } from '../server/paper-dictionary/otter.mjs'
 import { createExtraEntryCards } from '../server/paper-dictionary/extraEntryCards.mjs'
+import { LEVELS, levelOf, readCurriculumLevels } from '../server/paper-dictionary/frequency.mjs'
+import { CURRICULUM_DERIVED_LIST, CURRICULUM_ROOT_LIST } from '../server/paper-dictionary/otterMatch.mjs'
+import { knownTier } from '../shared/paper-dictionary/strayWord.mjs'
 import { runStepsSync } from '../server/paper-dictionary/steps.mjs'
 import { withPublicationReader } from '../server/paper-canonical/visibility.mjs'
 import { splitSentences } from '../shared/paper-selection/segmentation.mjs'
 import { VOCAB_REFERENCE_FILE, measuredReport, placeInRange, selectReference, vocabReference } from '../server/paper-dictionary/vocabReference.mjs'
-import { PENDING_LIMIT, VOCAB_CLASSES, VOCAB_REPORT_DATA_DIR, classifyPassage, createVocabReports, glossItems, passageTextSha, percentages, readJuniorGlosses,
+import { PENDING_LIMIT, VOCAB_CLASSES, VOCAB_REPORT_DATA_DIR, classifyPassage, createVocabReports, glossItems, passageTextSha, percentages, readJuniorGlosses, wordForm,
   offSyllabusLabel, onSyllabus, preloadVocabTableSteps, readVocabReportTables, reportFamilyOf, sentenceSha, sharedVocabTables, vocabLexicon, vocabReportTables, withSenseGlosses } from '../server/paper-dictionary/vocabReport.mjs'
 
 const rootDir = path.resolve(import.meta.dirname, '..')
@@ -82,6 +85,26 @@ try {
     assert.deepEqual(wrong, [], '「超纲」标签和词汇报告的归类不一致')
     // 报告还没归类、标签仍看 indexTier 的词条：只许减。新词条先在判断表里归类。
     assert(unjudged.formal <= 498 && unjudged.extra <= 6467, `没归类的词条变多了：${JSON.stringify(unjudged)}`)
+    // 看板分档、词条页标签、报告归类三处对得上：标签由上面和报告对过，看板的「超纲」档就是有标签的那些。
+    const levels = readCurriculumLevels(rootDir)
+    const total = {}
+    for (const entry of formal) {
+      const level = levelOf(entry, levels, tables)
+      total[level] = (total[level] ?? 0) + 1
+      assert.equal(level === 'beyond', offSyllabusLabel(tables, entry), `${entry.entryId} 看板在 ${level} 档，和标签不一致`)
+      // 看板从词典底座读，那边只存了 lists 和两个标记，分出来的档要一样。
+      const stored = [...entry.lists ?? [], ...entry.curriculumRoot ? [CURRICULUM_ROOT_LIST] : [], ...knownTier(entry) ? [CURRICULUM_DERIVED_LIST] : []]
+      assert.equal(levelOf({ headword: entry.headword, kind: entry.kind, lists: stored }, levels, tables), level, `${entry.entryId} 两条读法分的档不一样`)
+      const judged = tables.words.get(wordForm(entry.headword))?.[0]
+      if (level === 'lateDerived') assert.equal(judged, 'only-3100', entry.entryId)
+      if (level === 'derived') assert([undefined, 'derived', 'listed-derived'].includes(judged), `${entry.entryId} 报告归成 ${judged}，看板写课标派生词`)
+      assert(LEVELS.includes(level), entry.entryId)
+    }
+    assert.equal(Object.values(total).reduce((sum, n) => sum + n, 0), formal.length)
+    for (const [headword, indexTier, want] of [['beggar', 'derived', 'beyond'], ['academy', 'offSyllabus', 'derived'], ['controversy', 'offSyllabus', 'lateDerived'], ['oh', 'offSyllabus', 'other']]) {
+      assert.equal(levelOf({ headword, kind: 'word', indexTier }, levels, tables), want, headword)
+    }
+    console.log(`ok 看板分档和标签、报告一致：${JSON.stringify(total)}`)
     const byId = new Map(formal.map(entry => [entry.entryId, entry]))
     for (const [id, surface, want] of [['w:beggar', null, true], ['w:rebound', null, true], ['w:unwind', null, true], ['w:academy', null, false], ['w:bacterial', null, false],
       ['w:oh', null, false], ['w:etc', null, false], ['w:hutong', null, false], ['w:strike', 'stroke', false], ['w:beggar', 'beggars', true]]) {

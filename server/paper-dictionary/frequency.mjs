@@ -6,6 +6,7 @@ import { entryRedirects } from './entryRedirects.mjs'
 import { paperSourceOf, paperYearOf } from './paperIds.mjs'
 import { CURRICULUM_DERIVED_LIST, CURRICULUM_ROOT_LIST } from './otterMatch.mjs'
 import { knownTier } from '../../shared/paper-dictionary/strayWord.mjs'
+import { offSyllabusLabel, sharedVocabTables, wordForm } from './vocabReport.mjs'
 
 /**
  * 真题词频看板和按词找篇章（獭獭词典第一档）。
@@ -31,7 +32,9 @@ const SORTS = new Set(['recent', 'real', 'papers', 'alpha'])
 // 看板默认只看高中词（必修 + 选择性必修），初中的 the、make、help 这类词次数高但不是备课要盯的词。
 // root：课标只收了派生词的词根（contribute ← contribution，curriculumRoot），只进「全部」，不归超纲（规划线程 12-16 定）。
 // derived：由课标词派生、合成的常用词（carefully、wildlife，indexTier，BUB-518 12-17 升词条），同样只进「全部」、不归超纲。
-export const LEVELS = ['required', 'elective', 'initial', 'beyond', 'phrase', 'root', 'derived']
+// 超纲、派生两档听词汇报告的归类（words.json，BUB-634），和词条页的「超纲」标签同一个判断：
+// lateDerived：基础词只在 3100 词表里的派生词（controversy）；other：课标词的另一种写法、语气词、缩写、拼音，不写标签。
+export const LEVELS = ['required', 'elective', 'initial', 'beyond', 'phrase', 'root', 'derived', 'lateDerived', 'other']
 const LEVEL_FILTERS = {
   senior: new Set(['required', 'elective']),
   required: new Set(['required']),
@@ -52,13 +55,31 @@ export function readCurriculumLevels(rootDir) {
   }
 }
 
-export function levelOf({ headword, kind, lists = [], curriculumRoot = false, indexTier = null }, levels) {
+/** 看板分档用的判断表；没有表（测试用的空目录）就照词条自己的标记分。 */
+export function readLevelTables(rootDir) {
+  try {
+    return sharedVocabTables(rootDir)
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error
+    return null
+  }
+}
+
+export function levelOf({ headword, kind, lists = [], curriculumRoot = false, indexTier = null }, levels, tables = null) {
   if (kind === 'phrase') return 'phrase'
   const tagged = levels.get(String(headword).toLowerCase())
   if (tagged) return tagged
-  if (curriculumRoot || lists.includes(CURRICULUM_ROOT_LIST)) return 'root'
-  if (knownTier({ indexTier }) || lists.includes(CURRICULUM_DERIVED_LIST)) return 'derived'
-  return lists.length ? 'required' : 'beyond'
+  const root = curriculumRoot || lists.includes(CURRICULUM_ROOT_LIST)
+  const known = knownTier({ indexTier }) || lists.includes(CURRICULUM_DERIVED_LIST)
+  if (tables && offSyllabusLabel(tables, { headword, kind, lists, curriculumRoot: root, indexTier: known ? 'derived' : null })) return 'beyond'
+  if (root) return 'root'
+  if (!known && lists.length) return 'required'
+  if (tables) {
+    const judged = tables.words.get(wordForm(headword))?.[0]
+    if (judged === 'only-3100') return 'lateDerived'
+    return ['derived', 'listed-derived'].includes(judged) || !judged && known ? 'derived' : 'other'
+  }
+  return known ? 'derived' : 'beyond'
 }
 export const FREQUENCY_PAGE_MAX = 100
 
@@ -203,7 +224,7 @@ export function frequencyPage(rows, { sort = 'papers', level = 'senior', type = 
   }
 }
 
-export function createOtterFrequency({ otter, readShards, levels = new Map() }) {
+export function createOtterFrequency({ otter, readShards, levels = new Map(), levelTables = null }) {
   let index
   let building = null
   let failedAt = 0
@@ -249,7 +270,7 @@ export function createOtterFrequency({ otter, readShards, levels = new Map() }) 
       const { entryId, headword, kind, lists = [], curriculumRoot, indexTier, counts } = all[i]
       rows.push({
         entryId, headword, kind: kind === 'phrase' ? 'phrase' : 'word',
-        level: levelOf({ headword, kind, lists, curriculumRoot, indexTier }, levels),
+        level: levelOf({ headword, kind, lists, curriculumRoot, indexTier }, levels, levelTables),
         counts: countsFor(current, entryId, { isHidden, mockTotal: counts?.mock }),
       })
     }

@@ -6,6 +6,7 @@
 //   node scripts/paper-dictionary/word-breakdown/promote-entries.mjs --ecdict ecdict.csv [--words a,b,c] [--dry-run]
 //
 // 收哪些词：promotion-scope.json（338 卷正文里真题≥1 卷或总≥5 卷的拆词表词，规划线程 12-17 统计口径）。
+// 新升的词先在 otter-data/vocab-report/words.json 归类（契约第 9 节「加单词词条之前先归类」），不然 verify-vocab-report 会红。
 // 每个词：
 // - 义项取底层词典 eqb-dictionary.sqlite 的 core（一个 core 都没有才用 common），不收旧义/古/废/专名；
 //   origin dictionary、folded、计数 0（同 12-16 升课标词根、补教材词条的做法），判义后才变成真题/模拟义。

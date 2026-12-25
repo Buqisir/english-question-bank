@@ -3,7 +3,7 @@
 // 同一套形状，前端不用改；看不到的卷按读者分档（员工 all、其余 public），撤下的卷底座里已经没有。
 // 计数口径（规划 12-14）：非歧义、去掉误配标记的全部出现，不要求已判义；答案区不算。
 // 只有主线程上才有的东西（出处名、题组名、义项中文、能否打开）由 runtime 补。
-import { frequencyPage, levelOf, readCurriculumLevels } from './frequency.mjs'
+import { frequencyPage, levelOf, readCurriculumLevels, readLevelTables } from './frequency.mjs'
 
 // 看板整表按读者分档缓存：库变了（generation）也至少隔这么久才重建，重建期间先给旧表。
 export const BOARD_MIN_REBUILD_MS = 60_000
@@ -40,7 +40,8 @@ export function createOtterReads({ rootDir, levels = null, now = () => Date.now(
     }
     if (step.value.gaokaoPapers.byEntry !== fresh?.byEntry) papersKept.set(audience, { value: step.value.gaokaoPapers, at: now() })
     const levelMap = levelsNow()
-    const rows = step.value.rows.map(({ lists, ...row }) => ({ ...row, level: levelOf({ headword: row.headword, kind: row.kind, lists }, levelMap) }))
+    const tables = readLevelTables(rootDir)
+    const rows = step.value.rows.map(({ lists, ...row }) => ({ ...row, level: levelOf({ headword: row.headword, kind: row.kind, lists }, levelMap, tables) }))
     return { rows, generation: step.value.generation, dirty: step.value.dirty, builtAt: now() }
   }
   function boardFor(index, viewer) {
