@@ -256,6 +256,24 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:course#e-32e58615120271cd",
+          "text": "How about going straight to the main course?",
+          "source": {
+            "paperId": "paper-mock-hebei-tangshan-2025-01",
+            "paperTitle": "河北省唐山市 2025 届高三上学期 1 月期末考试英语",
+            "groupId": "group:paper-mock-hebei-tangshan-2025-01:listening.short-dialogue",
+            "locator": {
+              "paragraphId": "listening-text-2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 37,
+            "end": 43
+          }
+        },
+        {
           "exampleId": "w:course#e-557fd53852a29bf4",
           "text": "Sometimes she prepares traditional Brazilian dishes __48__ her native home; other times she __49__ dinner courses with her favorite beers.",
           "source": {
@@ -322,8 +340,8 @@
       "reason": "航海、音乐或狩猎专门义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-25",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

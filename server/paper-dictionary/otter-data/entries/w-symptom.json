@@ -129,6 +129,24 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:symptom#e-4c3487eebf4ac772",
+          "text": "Cleaning up gum does not solve the problem of plastic pollution – it merely treats the symptom.",
+          "source": {
+            "paperId": "paper-mock-zhuji-2026-05-gaosan-adaptability-exam",
+            "paperTitle": "诸暨市2026年5月高三适应性考试试题（英语）",
+            "groupId": "group:paper-mock-zhuji-2026-05-gaosan-adaptability-exam:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-zhuji-2026-05-gaosan-adaptability-exam:reading-c:4",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 87,
+            "end": 94
+          }
+        },
+        {
           "exampleId": "w:symptom#e-2d688839a260a611",
           "text": "He started to see bad teeth as more than just a __52__ of pain but a symptom of the ways that lower-income people around the world are __53__ by health systems.",
           "source": {
@@ -151,6 +169,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-25"
 }

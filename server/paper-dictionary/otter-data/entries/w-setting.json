@@ -202,6 +202,24 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:setting#e-89ed4c9b12a68c5b",
+          "text": "Check privacy settings on every app and site you use.",
+          "source": {
+            "paperId": "paper-mock-anhui-hefei-2026-02-first",
+            "paperTitle": "2026年合肥市高三第一次教学质量检测英语",
+            "groupId": "group:paper-mock-anhui-hefei-2026-02-first:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-anhui-hefei-2026-02-first:reading-a:4",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 14,
+            "end": 22
+          }
+        },
+        {
           "exampleId": "w:setting#e-72eb505e13be46a1",
           "text": "How To Set Up Privacy Settings",
           "source": {
@@ -321,6 +339,6 @@
       "reason": "动词用法归入 set"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-23"
+  "version": 5,
+  "updatedAt": "2026-12-25"
 }

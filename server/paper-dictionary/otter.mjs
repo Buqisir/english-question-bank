@@ -2,7 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { readFile, readdir } from 'node:fs/promises'
 import path from 'node:path'
 import { splitSentences } from '../../shared/paper-selection/segmentation.mjs'
-import { isErrorCorrectionGroup, isStemExample, readableExamples } from './exampleRules.mjs'
+import { isErrorCorrectionGroup, isStemExample, leadingBlankLength, readableExamples } from './exampleRules.mjs'
 import { codePointOffset, hashPhraseBlock, locatePhraseOccurrence, normalizePhraseText } from '../../shared/paper-dictionary/phraseOccurrence.mjs'
 import { createBoundedLru } from '../paper-translation/boundedLru.mjs'
 import { gaokaoHeadwordVariants } from './gaokao.mjs'
@@ -26,6 +26,7 @@ import { isStandardSearchForm, lookupSearchForms } from './store.mjs'
 
 const normalize = (text) => text.normalize('NFC').trim()
 export const cleanExample = (text) => text.trim().replace(/^(?:[■□●○•▪▫‣◦]\s*)+/, '')
+const shownText = ({ text, source }) => cleanExample([...text].slice(leadingBlankLength(text, source?.groupId)).join(''))
 export const occurrenceKey = (...parts) => JSON.stringify(parts)
 // 单词义项的释义里写在括号里的短语：「按自己的方式或条件（on one's own terms）」。这种短语没有自己的词条，查它要能进这个单词（BUB-611）。
 const GLOSS_PHRASE = /（((?:[a-z'’-]+ )+[a-z'’-]+)）/gu
@@ -78,13 +79,13 @@ export function exampleSourceLabel(paperId, paperTitle, groupId) {
 function prepareEntry(entry, highlights) {
   for (const sense of entry.senses) {
     const shown = sense.examples.filter(example => !isStemExample(example) && !isErrorCorrectionGroup(example.source?.groupId))
-    sense.examples = readableExamples(shown, { textOf: example => cleanExample(example.text),
+    sense.examples = readableExamples(shown, { textOf: shownText,
       isOption: example => example.source?.locator?.option !== undefined })
     for (const example of sense.examples) {
       const { paperId, paperTitle, groupId } = example.source
       const ranges = highlights?.[occurrenceKey(sense.senseId, example.exampleId)]
       if (ranges) example.highlightRanges = ranges
-      markExample(example, entry, cleanExample(example.text))
+      markExample(example, entry, shownText(example))
       example.source.label = exampleSourceLabel(paperId, paperTitle, groupId)
     }
   }

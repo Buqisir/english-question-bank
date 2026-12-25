@@ -159,6 +159,24 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:throw#e-37bf9c86d3144550",
+          "text": "Moments later, we caught an edge I hadn’t noticed, and the canoe tipped, throwing us both into freezing water.",
+          "source": {
+            "paperId": "paper-mock-shandong-zibo-2026-03-first",
+            "paperTitle": "淄博市2025-2026学年度高三模拟考试英语试题",
+            "groupId": "group:paper-mock-shandong-zibo-2026-03-first:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-zibo-2026-03-first:reading-b:4",
+              "sentence": 6
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 73,
+            "end": 81
+          }
+        },
+        {
           "exampleId": "w:throw#e-62b3bc55dd97596a",
           "text": "He throws his arms and legs out __37__ he were flying, his eyes wide with __38__.",
           "source": {
@@ -431,8 +449,8 @@
       "reason": "具体领域用法"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-22",
+  "version": 5,
+  "updatedAt": "2026-12-25",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

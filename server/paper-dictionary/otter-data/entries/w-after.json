@@ -128,6 +128,24 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:after#e-ea0c27558ea0d1b0",
+          "text": "But she quickly reminded herself that the ice lynx no longer existed, and real scientists didn’t chase after unrealistic dreams.",
+          "source": {
+            "paperId": "paper-mock-chongqing-2026-01-first-joint-diagnostic-test",
+            "paperTitle": "2026年重庆高三第一次联合诊断检测英语",
+            "groupId": "group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:writing-continuation:3",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 103,
+            "end": 108
+          }
+        },
+        {
           "exampleId": "w:after#e-eb76e48e262c0b4d",
           "text": "Between the girl making my __45__ seem small and the pure boredom of jogging, I decided that the only __46__ I’d ever run again is if a big dog was running after me!",
           "source": {
@@ -237,8 +255,8 @@
       "reason": "交通工具的专门用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-25",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

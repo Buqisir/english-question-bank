@@ -218,6 +218,24 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:feature#e-9631bdd608379be9",
+          "text": "Isn’t there one feature that appeals to you?",
+          "source": {
+            "paperId": "paper-mock-guangxi-nanning-2026-04-senior-three-teaching-quality-survey",
+            "paperTitle": "南宁市2026年4月高中毕业班教学质量调研英语试卷",
+            "groupId": "group:paper-mock-guangxi-nanning-2026-04-senior-three-teaching-quality-survey:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-6",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 16,
+            "end": 23
+          }
+        },
+        {
           "exampleId": "w:feature#e-88e023af94e9b976",
           "text": "extensive features, paid plans start at $29 per month.",
           "source": {
@@ -284,6 +302,6 @@
       "reason": "语言学专门义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-25"
 }

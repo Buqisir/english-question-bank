@@ -30,8 +30,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-25",
   "headword": "leading edge",
   "senses": [
     {
@@ -42,6 +42,24 @@
       "folded": false,
       "legacySenseIds": [],
       "examples": [
+        {
+          "exampleId": "w:leading-edge#e-d8f082dcdcb07ffd",
+          "text": "Furthermore, many large accounts are legacy figures from an earlier era – they are the establishment, not the leading edge.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bayi-2026-01-fifth-monthly",
+            "paperTitle": "重庆八中高2026届1月适应性月考（五）",
+            "groupId": "group:paper-mock-chongqing-bayi-2026-01-fifth-monthly:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-bayi-2026-01-fifth-monthly:reading-c:1",
+              "sentence": 5
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 110,
+            "end": 122
+          }
+        },
         {
           "exampleId": "w:leading-edge#e-b97a88af87cf40ef",
           "text": "and have our students be benefiting and being at the leading edge of that?”",

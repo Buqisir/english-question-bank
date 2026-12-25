@@ -348,6 +348,24 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:eye#e-8659af263ed112f4",
+          "text": "This discovery opened new opportunities for tracking “the mind’s eye,” Van Ede says, and so decoding what information the brain is using to plan future action.",
+          "source": {
+            "paperId": "paper-mock-hunan-jiuxiao-2025-m1",
+            "paperTitle": "湖南省2025届高三九校联盟第一次联考英语",
+            "groupId": "group:paper-mock-hunan-jiuxiao-2025-m1:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-hunan-jiuxiao-2025-m1:reading-d:4",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 65,
+            "end": 68
+          }
+        },
+        {
           "exampleId": "w:eye#e-738c843b4cf2dd71",
           "text": "movie in our mind’s eye, which fits, as contemporary humans are a visually engaged species.",
           "source": {
@@ -401,8 +419,8 @@
       "reason": "棋类术语"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-23",
+  "version": 5,
+  "updatedAt": "2026-12-25",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

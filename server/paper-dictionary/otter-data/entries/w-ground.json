@@ -287,6 +287,24 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:ground#e-3ad935ee27e35aad",
+          "text": "It is developed through continuous learning, actively seeking constructive criticism, and, most crucially, by grounding self-assessment in measurable standards, such as test scores, recorded progress, or expert feedback, rather than merely relying on subjective feelings.",
+          "source": {
+            "paperId": "paper-mock-guangdong-2026-04-second",
+            "paperTitle": "2026年普通高等学校招生全国统一考试模拟测试（二）英语试题",
+            "groupId": "group:paper-mock-guangdong-2026-04-second:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangdong-2026-04-second:reading-c:5",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 110,
+            "end": 119
+          }
+        },
+        {
           "exampleId": "w:ground#e-ccedb9218b5a8fb9",
           "text": "These AI tool recommendations come from real, practical use, so you can trust that they’re grounded in what",
           "source": {
@@ -692,8 +710,8 @@
       "reason": "历史计量术语"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-25",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

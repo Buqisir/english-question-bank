@@ -222,6 +222,24 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:band#e-1457aa10141ecdd9",
+          "text": "Almost everyone was looking up, yet he was pointing down. __49__ his finger, I saw distinct, wavy bands of alternating light and dark floating at my feet.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-05-tenth",
+            "paperTitle": "巴蜀中学2026届高考适应性月考卷（十）",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-05-tenth:cloze",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:cloze:4",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 98,
+            "end": 103
+          }
+        },
+        {
           "exampleId": "w:band#e-5fab91f5c6b0aad7",
           "text": "his finger, I saw distinct, wavy bands of alternating light and dark floating at my feet.",
           "source": {
@@ -308,8 +326,8 @@
       "reason": "历史或专业用法。"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-25",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

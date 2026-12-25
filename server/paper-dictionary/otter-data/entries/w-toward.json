@@ -128,6 +128,24 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:toward#e-db8e18bab6b59d3f",
+          "text": "These data are also biased toward certain species with attractive or eye-catching features.",
+          "source": {
+            "paperId": "paper-gaokao-2024-i",
+            "paperTitle": "2024年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2024-i:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2024-i:reading-d:5",
+              "sentence": 4
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 27,
+            "end": 33
+          }
+        },
+        {
           "exampleId": "w:toward#e-e085d71297348023",
           "text": "What is Nick’s attitude towards sharing the house with his mother-in-law?",
           "source": {
@@ -297,6 +315,6 @@
       "reason": "古旧或专名"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-25"
 }

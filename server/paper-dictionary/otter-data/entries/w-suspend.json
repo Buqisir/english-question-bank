@@ -75,6 +75,24 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:suspend#e-4a998a8526a7ec39",
+          "text": "Crucially, Opal also allows users to suspend the block for short periods of time without feeling like failures; when the scheduled break time elapses, the blockage automatically continues.",
+          "source": {
+            "paperId": "paper-mock-hunan-nine-school-alliance-2026-first-joint-exam",
+            "paperTitle": "湖南省2026届高三九校联盟第一次联考",
+            "groupId": "group:paper-mock-hunan-nine-school-alliance-2026-first-joint-exam:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-hunan-nine-school-alliance-2026-first-joint-exam:reading-b:5",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 37,
+            "end": 44
+          }
+        },
+        {
           "exampleId": "w:suspend#e-cdf7c9e314b50c85",
           "text": "Suspending tree-planting for a few decades.",
           "source": {
@@ -200,6 +218,24 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:suspend#e-cc97ed4fff4a483d",
+          "text": "The physics teacher’s chalk __42__ in mid-air, suspended above the blackboard.",
+          "source": {
+            "paperId": "paper-mock-liaoning-2025-09-senior-three-joint-exam",
+            "paperTitle": "辽宁省名校联盟2025年高三9月份联合考试英语试题",
+            "groupId": "group:paper-mock-liaoning-2025-09-senior-three-joint-exam:cloze",
+            "locator": {
+              "paragraphId": "block:paper-mock-liaoning-2025-09-senior-three-joint-exam:cloze:1",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 47,
+            "end": 56
+          }
+        },
+        {
           "exampleId": "w:suspend#e-f78370f6e8f5c8d8",
           "text": "manner of speaking, live on – one last hope, suspended in a frozen cloud.",
           "source": {
@@ -240,6 +276,6 @@
       "reason": "航空专义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 4,
+  "updatedAt": "2026-12-25"
 }

@@ -33,8 +33,8 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-25",
   "headword": "by way of sth",
   "senses": [
     {
@@ -45,6 +45,24 @@
       "folded": false,
       "legacySenseIds": [],
       "examples": [
+        {
+          "exampleId": "w:by-way-of#e-f586f0fed925b731",
+          "text": "By way of more than 20 processes, these fresh __57__ (leaf) are refined (精制) into premium matcha, destined for teacups around the world.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-10-third",
+            "paperTitle": "巴蜀中学2026届高考适应性月考卷（三）",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:1",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 0,
+            "end": 9
+          }
+        },
         {
           "exampleId": "w:by-way-of#e-f0c0caf102f89963",
           "text": "confirmed, by way of an experiment in which they asked dogs to imitate actions modeled by a",

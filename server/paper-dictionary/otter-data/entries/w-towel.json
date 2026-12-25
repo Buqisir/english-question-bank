@@ -163,6 +163,24 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:towel#e-5a55d5cb4236f82d",
+          "text": "“We need paper towels __47__!”",
+          "source": {
+            "paperId": "paper-mock-zhejiang-zhuji-2025-12-first",
+            "paperTitle": "诸暨市2025年12月高三诊断性考试英语试题",
+            "groupId": "group:paper-mock-zhejiang-zhuji-2025-12-first:cloze",
+            "locator": {
+              "paragraphId": "block:paper-mock-zhejiang-zhuji-2025-12-first:cloze:2",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 15,
+            "end": 21
+          }
+        },
+        {
           "exampleId": "w:towel#e-ae7c5e26226f8c48",
           "text": "“We need paper towels __47__!” I instructed, my voice surprisingly __48__.",
           "source": {
@@ -203,6 +221,6 @@
       "reason": "罕用义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-25"
 }

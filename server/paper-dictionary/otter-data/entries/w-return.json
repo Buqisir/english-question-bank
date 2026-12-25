@@ -571,6 +571,24 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:return#e-590679110b2922e2",
+          "text": "• 30-day return policy: items can be returned or exchanged within 30 days of delivery.",
+          "source": {
+            "paperId": "paper-mock-fujian-fuzhou-2026-05-senior-three-quality-test",
+            "paperTitle": "2025-2026学年福州市高三年级五月质量检测英语试题",
+            "groupId": "group:paper-mock-fujian-fuzhou-2026-05-senior-three-quality-test:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-fuzhou-2026-05-senior-three-quality-test:reading-a:12",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 9,
+            "end": 15
+          }
+        },
+        {
           "exampleId": "w:return#e-7a1b3a31fa6da030",
           "text": "● Free postage label and free returns if you decide not to go ahead",
           "source": {
@@ -959,8 +977,8 @@
       "reason": "矿业专门义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-25",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

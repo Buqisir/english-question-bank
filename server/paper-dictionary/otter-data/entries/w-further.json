@@ -75,6 +75,24 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:further#e-ae2f071418f33d92",
+          "text": "Note also the facts important for your purpose as well as anything which leads you to further research.",
+          "source": {
+            "paperId": "paper-gaokao-2021-ii",
+            "paperTitle": "2021年普通高等学校招生全国统一考试（新高考Ⅱ）英语试题",
+            "groupId": "group:paper-gaokao-2021-ii:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2021-ii:seven-choices:5",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 93,
+            "end": 100
+          }
+        },
+        {
           "exampleId": "w:further#e-62e4d7859bc3617a",
           "text": "They should take further training.",
           "source": {
@@ -305,8 +323,8 @@
     }
   ],
   "droppedSenses": [],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-25",
   "relatedPhrases": [
     "w:look-no-further"
   ]

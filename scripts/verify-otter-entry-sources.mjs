@@ -119,6 +119,12 @@ check('duplicate sense ids are asked once', calls.filter(call => call.senseId ==
   check('a sentence with several blanks gives way to a readable one', await pickBlanks([1, 2, 3, 4, 5, 6, 7]) === sentence)
   check('it is still used when the sense has nothing else', await pickBlanks([1, 2]) === crowded)
   check('the bracketed prompt of a blank is never an example', await pickBlanks([8]) === undefined)
+  // 七选五句首的空是前面整整一句：去掉，加粗和回到卷面的位置跟着算。
+  const seven = { ...index, senseOccurrencesById: () => [row({ id: 8, groupId: 'group:p-public:seven-choices', sentenceText: '__38__ The sighted man helped them all.', start: 11, end: 18 })],
+    pageSenseOccurrences: () => ({ after: 99, done: true, rows: [{ id: 8, role: 'passage', tier: 'mock', year: 2024 }] }) }
+  const cutBlank = (await fillSenseExamples({ index: seven, entryId: 'w:sight', senseIds: ['w:sight#s8'], viewer: { staff: false }, access: open })).examples['w:sight#s8']
+  check('the blank in front of a seven-choices sentence is cut', cutBlank?.text === 'The sighted man helped them all.' && cutBlank.textOffset === 7
+    && cutBlank.text.slice(...cutBlank.highlightRanges[0]) === 'sighted', JSON.stringify(cutBlank))
   // 头六条都不能用：接着看第七条，不是就此没有例句。
   const many = { ...index, pageSenseOccurrences: () => ({ after: 99, done: true, rows: [1, 2, 3, 4, 5, 6, 7].map(id => ({ id, role: 'passage', tier: id < 7 ? 'gaokao' : 'mock', year: 2024 })) }),
     senseOccurrencesById: (entryId, senseId, ids) => ids.map(id => row({ id, ...(id < 7 ? { cutAtTitle: true } : {}) })) }

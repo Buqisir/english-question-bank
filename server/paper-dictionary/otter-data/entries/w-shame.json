@@ -219,6 +219,24 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:shame#e-83bca5416368b65e",
+          "text": "Maybe you’ve tried to shame or scare yourself into going to the gym by recounting the health risks of not moving.",
+          "source": {
+            "paperId": "paper-mock-tianyu-2026-m4",
+            "paperTitle": "2025-2026学年第二学期天域全国名校协作体联考",
+            "groupId": "group:paper-mock-tianyu-2026-m4:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-tianyu-2026-m4:seven-choices:2",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 22,
+            "end": 27
+          }
+        },
+        {
           "exampleId": "w:shame#e-fa4330c302b5deb2",
           "text": "There has been a lot of parent shaming and __45__ nowadays, creating a sense that every parent is potentially going to be __46__.",
           "source": {
@@ -246,6 +264,6 @@
       "reason": "罕见旧义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-25"
 }

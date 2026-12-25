@@ -292,6 +292,24 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:judge#e-cb75b2a24eaafee2",
+          "text": "Additionally, kids can also submit poems, which are also judged in the competition.",
+          "source": {
+            "paperId": "paper-mock-hubei-wuchang-2026-01-senior-three-january-survey-exam",
+            "paperTitle": "武汉市武昌区2026届高三年级元月调研考试 英语试题",
+            "groupId": "group:paper-mock-hubei-wuchang-2026-01-senior-three-january-survey-exam:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-7",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 57,
+            "end": 63
+          }
+        },
+        {
           "exampleId": "w:judge#e-09efce89a178a218",
           "text": "Proposals will be judged by a panel of 3 librarians and 2 literature teachers based on the following criteria:",
           "source": {
@@ -332,8 +350,8 @@
       "reason": "历史或专名用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-25",
   "relatedPhrases": [
     "w:judge-a-book-by-its-cover"
   ]

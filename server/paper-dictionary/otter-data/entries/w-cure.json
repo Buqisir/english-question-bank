@@ -76,6 +76,24 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:cure#e-b48f70cf5564e2b9",
+          "text": "I told him they thought the scales were magical and could cure all kinds of diseases.",
+          "source": {
+            "paperId": "paper-mock-shandong-jiuwu-2026-final",
+            "paperTitle": "九五高中协作体2026届高考最后一卷 英语",
+            "groupId": "group:paper-mock-shandong-jiuwu-2026-final:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-jiuwu-2026-final:writing-continuation:6",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 58,
+            "end": 62
+          }
+        },
+        {
           "exampleId": "w:cure#e-0a8b36090c829004",
           "text": "Cure the diseased cattle.",
           "source": {
@@ -261,6 +279,6 @@
       "reason": "宗教历史义或罕见俚语"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-25"
 }

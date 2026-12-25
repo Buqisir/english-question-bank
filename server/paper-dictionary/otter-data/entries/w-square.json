@@ -208,6 +208,24 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:square#e-0c5cc6787d006a24",
+          "text": "He taught me about all the pieces and showed me how they moved: the king could move one square in any direction, and the game was won by trapping him; pawns(兵) moved straight forward; knights(马) moved in an L-shape and could leap over other pieces...",
+          "source": {
+            "paperId": "paper-mock-shandong-jinan-2026-04-second-mock",
+            "paperTitle": "济南市2026届高三第二次模拟考试英语试题卷",
+            "groupId": "group:paper-mock-shandong-jinan-2026-04-second-mock:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-jinan-2026-04-second-mock:writing-continuation:5",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 88,
+            "end": 94
+          }
+        },
+        {
           "exampleId": "w:square#e-e1edf5ffb3d49bb7",
           "text": "Write one letter in each square",
           "source": {
@@ -353,8 +371,8 @@
       "reason": "专业义或专名"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-25",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

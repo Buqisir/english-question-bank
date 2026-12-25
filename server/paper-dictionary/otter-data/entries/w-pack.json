@@ -345,6 +345,24 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:pack#e-f699af68b7a602c2",
+          "text": "However, though it’s nice to get a few cents off a pack of sausages, it would help even more if they could sometimes __61__ (offer) in smaller packs.",
+          "source": {
+            "paperId": "paper-gaokao-2024-zhejiang-jan",
+            "paperTitle": "2024年1月浙江高考英语",
+            "groupId": "group:paper-gaokao-2024-zhejiang-jan:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2024-zhejiang-jan:grammar-fill:4",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 51,
+            "end": 55
+          }
+        },
+        {
           "exampleId": "w:pack#e-d1fbccd91342eee0",
           "text": "■ Pack of Cards (no 6’s or 9’s)",
           "source": {
@@ -437,8 +455,8 @@
       "reason": "语境不足"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-20",
+  "version": 5,
+  "updatedAt": "2026-12-25",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

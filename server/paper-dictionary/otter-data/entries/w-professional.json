@@ -268,6 +268,24 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:professional#e-8736871b90224d2a",
+          "text": "One study found that most people felt they had to suppress(抑制) some aspect of their personality at work to appear professional.",
+          "source": {
+            "paperId": "paper-mock-hunan-new-gaokao-teaching-research-alliance-2026-04-second-joint-exam",
+            "paperTitle": "2026届新高考教学教研联盟高三第二次联考 英语试卷",
+            "groupId": "group:paper-mock-hunan-new-gaokao-teaching-research-alliance-2026-04-second-joint-exam:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-hunan-new-gaokao-teaching-research-alliance-2026-04-second-joint-exam:reading-c:5",
+              "sentence": 5
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 114,
+            "end": 126
+          }
+        },
+        {
           "exampleId": "w:professional#e-a4bbf84231b7c5d1",
           "text": "images that look consistent and professional.",
           "source": {
@@ -300,6 +318,24 @@
       },
       "folded": false,
       "examples": [
+        {
+          "exampleId": "w:professional#e-f86efe25606e7d54",
+          "text": "One of the ways we make our research accessible around the world is through providing professional education.",
+          "source": {
+            "paperId": "paper-mock-cq-nankai-2026-03-sixth-quality-test",
+            "paperTitle": "重庆市高2026届高三第六次质量检测",
+            "groupId": "group:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-a:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 86,
+            "end": 98
+          }
+        },
         {
           "exampleId": "w:professional#e-3b28090fad4f1988",
           "text": "Over several hours, he would tell me about how he had __45__ a two-year professional school to quickly find a job __46__ highways in order to help support his family.",
@@ -400,6 +436,6 @@
       "reason": "过时的委婉称呼"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 4,
+  "updatedAt": "2026-12-25"
 }

@@ -160,6 +160,24 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:target#e-e94d3cf24cfb2de5",
+          "text": "A particular target is “ultra-processed foods” (UPFs), heavily processed foods like ice-cream or instant noodles.",
+          "source": {
+            "paperId": "paper-mock-jiangxi-nanchang-2025-m1",
+            "paperTitle": "南昌市2025届高三第一次模拟测试",
+            "groupId": "group:paper-mock-jiangxi-nanchang-2025-m1:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangxi-nanchang-2025-m1:reading-d:4",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 13,
+            "end": 19
+          }
+        },
+        {
           "exampleId": "w:target#e-ce53f1ba22b54f16",
           "text": "tend to be kept in remote places and their value has risen, making them appealing targets.",
           "source": {
@@ -346,6 +364,6 @@
       "reason": "专业义、历史用法或专名"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-12-20"
+  "version": 4,
+  "updatedAt": "2026-12-25"
 }

@@ -162,6 +162,24 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:breathe#e-78df724bc406445d",
+          "text": "“Oh, my goodness,” she breathed, her screen now showing a few manageable messages.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-shengzhou-2026-may-gaokao-subject-adaptability-exam-v2",
+            "paperTitle": "2026年5月嵊州市高(选)考科目适应性考试英语试题",
+            "groupId": "group:paper-mock-zhejiang-shengzhou-2026-may-gaokao-subject-adaptability-exam-v2:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-zhejiang-shengzhou-2026-may-gaokao-subject-adaptability-exam-v2:writing-continuation:6",
+              "sentence": 7
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 23,
+            "end": 31
+          }
+        },
+        {
           "exampleId": "w:breathe#e-a7519343f1e3ab01",
           "text": "he breathed, a warm light of hope returning to his eyes.",
           "source": {
@@ -255,8 +273,8 @@
       "reason": "宗教或特定旧用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-25",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

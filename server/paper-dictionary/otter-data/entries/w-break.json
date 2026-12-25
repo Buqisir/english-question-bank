@@ -430,6 +430,24 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:break#e-58201d6869f9b16f",
+          "text": "Maybe I didn’t want to draw attention to myself by breaking conventions in social settings.",
+          "source": {
+            "paperId": "paper-mock-jiangxi-ganzhou-2026-03-baseline-exam",
+            "paperTitle": "赣州市2026年高三年级摸底考试英语试题",
+            "groupId": "group:paper-mock-jiangxi-ganzhou-2026-03-baseline-exam:cloze",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangxi-ganzhou-2026-03-baseline-exam:cloze:2",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 51,
+            "end": 59
+          }
+        },
+        {
           "exampleId": "w:break#e-50500dbecea6e59c",
           "text": "He is to be __42__ for these exercises, but what really delights him is that this money will fund his __43__ in Break The Rules Day.",
           "source": {
@@ -716,8 +734,8 @@
       "reason": "行业、运动或历史专门用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-25",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

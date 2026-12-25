@@ -379,6 +379,24 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:offer#e-3d7de537655e94e6",
+          "text": "If we want it, we need to make an offer right away.",
+          "source": {
+            "paperId": "paper-mock-anhui-jiangnan-ten-schools-2026-march-senior-three-comprehensive-quality-test",
+            "paperTitle": "「江南十校」2026届高三综合素质检测英语试题卷",
+            "groupId": "group:paper-mock-anhui-jiangnan-ten-schools-2026-march-senior-three-comprehensive-quality-test:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-6",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 34,
+            "end": 39
+          }
+        },
+        {
           "exampleId": "w:offer#e-a7ed2e11ad173616",
           "text": "● Fair, expert valuation, with one clear offer for the whole box",
           "source": {
@@ -453,6 +471,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-25"
 }

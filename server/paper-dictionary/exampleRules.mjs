@@ -55,6 +55,11 @@ export function isInsideName(text, start, end) {
 const BLANK = /[_＿]{2,}(?:\s*\d+\s*[_＿]{2,})?/gu
 export const hasManyBlanks = text => (String(text ?? '').match(BLANK)?.length ?? 0) > 1
 
+// 七选五句首的空（__38__ For fans, styling them…）是前面整整一句，不属于这句话：取例句、读词条例句时去掉，连同前面的圆点。返回要去掉几个码点。
+// 只认七选五：完形、语法填空句首的空（__53__ I left early）是这句话的一部分。
+const LEADING_BLANK = /^\s*(?:[■□●○•▪▫‣◦]\s*)*[_＿]{2,}(?:\s*\d+\s*[_＿]{2,})?\s*(?=[“"‘'(（]?\p{Lu})/u
+export const leadingBlankLength = (text, groupId) => (/seven-choices/u.test(groupId ?? '') ? [...(LEADING_BLANK.exec(text)?.[0] ?? '')].length : 0)
+
 // 目标词就是要填的那个空：语法填空括号里的提示词（__56__ (begin) computer classes），那里给的是原形，不是句子里的词，
 // 不能当例句。括号里不止这一个词的（__39__ (especially applicable in an urban setting)）是正文，照用。start、end 是句内码点。
 export function isBlankPrompt(text, start, end) {

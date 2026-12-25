@@ -639,6 +639,24 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:light#e-a2a7affa80333ee1",
+          "text": "Liam did not answer at once, but the eager light in his eyes said everything.",
+          "source": {
+            "paperId": "paper-mock-guangdong-shenzhen-2026-03-first",
+            "paperTitle": "2026年深圳市高三年级第一次调研考试英语",
+            "groupId": "group:paper-mock-guangdong-shenzhen-2026-03-first:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangdong-shenzhen-2026-03-first:writing-continuation:6",
+              "sentence": 5
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 43,
+            "end": 48
+          }
+        },
+        {
           "exampleId": "w:light#e-3bfded6204d4a6da",
           "text": "she lost what she calls the “knitting light” for a while.",
           "source": {
@@ -666,8 +684,8 @@
       "reason": "专门用法或同形旧义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-25",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

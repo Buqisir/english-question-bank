@@ -55,6 +55,24 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:rather#e-105c2130b416fa62",
+          "text": "“We hope __58__ (present) the rather abstract Go game and AI in a visual context, and initiate dialogues with minimalist art, conceptual art and expressionism.”",
+          "source": {
+            "paperId": "paper-gaokao-2025-i",
+            "paperTitle": "2025年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2025-i:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2025-i:grammar-fill:3",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 30,
+            "end": 36
+          }
+        },
+        {
           "exampleId": "w:rather#e-6722eefb7cdece0e",
           "text": "of English, some Chinese words are rather difficult to pronounce.",
           "source": {
@@ -153,8 +171,8 @@
       "reason": "古旧义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-25",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

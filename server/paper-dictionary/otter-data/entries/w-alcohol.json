@@ -111,6 +111,24 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:alcohol#e-55c462f40ba59bfb",
+          "text": "According to standards set by the Department of Health and Social Care, drinks must contain less than 0.05% alcohol by volume (abv) to be considered alcohol-free.",
+          "source": {
+            "paperId": "paper-mock-cq-nankai-2025-03-seventh-quality-test",
+            "paperTitle": "重庆市高2025届高三第七次质量检测 高三英语试题卷",
+            "groupId": "group:paper-mock-cq-nankai-2025-03-seventh-quality-test:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-cq-nankai-2025-03-seventh-quality-test:reading-d:3",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 108,
+            "end": 115
+          }
+        },
+        {
           "exampleId": "w:alcohol#e-ea0510b2ff2df450",
           "text": "The only __40__ to pay for the groceries was to take off the __41__ she could do without: a bottle of rubbing alcohol （医用酒精）and a bar of soap.",
           "source": {
@@ -152,6 +170,6 @@
       "reason": "词源相关的旧义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-25"
 }

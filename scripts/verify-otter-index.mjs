@@ -22,8 +22,9 @@ import { createHash } from 'node:crypto'
 import { createOtterIndexService } from '../server/paper-dictionary/otterService.mjs'
 import { createOtterWriter } from '../server/paper-dictionary/otterWriter.mjs'
 import { REHOMED_BEFORE_RECORD } from '../server/paper-dictionary/senseMoves.mjs'
-import { hasManyBlanks, isBlankPrompt, isCutAtTitle, isErrorCorrectionGroup, isHalfSentence, isInsideName, isReadableSentence, readableExamples } from '../server/paper-dictionary/exampleRules.mjs'
+import { hasManyBlanks, isBlankPrompt, isCutAtTitle, isErrorCorrectionGroup, isHalfSentence, isInsideName, isReadableSentence, leadingBlankLength, readableExamples } from '../server/paper-dictionary/exampleRules.mjs'
 import { openOtterDictionary, readOtterOccurrence } from '../server/paper-dictionary/otter.mjs'
+import { exampleOf, poorExampleSenses } from './paper-dictionary/otter-index/better-examples.mjs'
 import { readSenseSkipList } from '../server/paper-dictionary/senseSkipList.mjs'
 import { buildFormBases, formCounts, formSnapshotFrom, formSnapshotPath, readFormBases } from '../server/paper-dictionary/formBases.mjs'
 import { shortPaperTitle } from '../shared/paper-title/shortPaperTitle.mjs'
@@ -949,12 +950,31 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
       assert(halves === 0 || !body, `${sense.senseId} shows a cut-off sentence next to a whole one`)
       halfOnly += halves > 0
       const kind = { textOf: ({ text }) => text, isOption: ({ source }) => source.locator?.option !== undefined }
+      assert(sense.examples.every(({ text, source }) => leadingBlankLength(text, source.groupId) === 0), `${sense.senseId}: starts with the blank of another sentence`)
       const crowded = sense.examples.some(({ text }) => hasManyBlanks(text))
       assert(!crowded || !sense.examples.some(example => isReadableSentence(example, kind)), `${sense.senseId} shows a sentence full of blanks next to a readable one`)
       assert(sense.examples.every(({ text, highlightRanges: [[start, end]] = [[0, 0]] }) => !isBlankPrompt(text, start, end)), `${sense.senseId}: the word is the blank itself`)
     }
   }
   assert(halfOnly > 0, 'senses whose only sentence is cut off keep it')
+  const found = (text, surface, over = {}) => { const start = [...text.slice(0, text.lastIndexOf(surface))].length
+    return exampleOf({ entry: 'w:x', sense: 'w:x#s1', paper: 'paper-x', title: 'x', tier: 'mock', group: 'group:paper-x:cloze', paragraph: 'p1', hash: 'h',
+      sentence: 1, start, end: start + [...surface].length, surface, text, before: '', after: '', ...over }, { headword: surface }) }
+  const walk = found('  I’ll walk you over there. ', 'walk')
+  assert.deepEqual([walk.text, walk.target], ['I’ll walk you over there.', { start: 7, end: 11 }], 'the target stays the place in the paper')
+  const seven = { group: 'group:paper-x:seven-choices' }
+  assert.equal(found('__38__ For fans, styling them helps.', 'styling', seven).text, 'For fans, styling them helps.', 'the blank of a missing sentence is cut')
+  assert.equal(found('__38__ For fans, styling them helps.', 'styling').text, '__38__ For fans, styling them helps.', 'a cloze blank belongs to its sentence')
+  assert.equal(leadingBlankLength('__38__ of them like it.', seven.group), 0)
+  assert.equal(found('He meant out west, where', 'out west'), null, 'a short cut-off sentence is not picked either')
+  assert.equal(found('I’ll walk you there.', 'walk', { group: 'group:paper-x:writing-short-error-correction' }), null)
+  // 只有多空句、半截句可出的义项只许减（BUB-710）。涨了：照 better-examples.mjs 开头的步骤从生产索引另找句子；减了就把这两个数调低。
+  const poor = poorExampleSenses(formDictionary, readdirSync(path.join(dataDir, 'entries')).map(name => JSON.parse(readFileSync(path.join(dataDir, 'entries', name), 'utf8')).entryId))
+  const atMost = { blanks: 9, half: 38 }
+  for (const [kind, limit] of Object.entries(atMost)) {
+    const list = poor.filter(item => item.kind === kind).map(({ senseId }) => senseId)
+    assert(list.length <= limit, `${list.length} senses (at most ${limit}) can only show a sentence that is ${kind === 'half' ? 'cut off' : 'full of blanks'}: ${list.join(', ')}`)
+  }
   // The base section is about the page's own form (BUB-599): every sentence contains it and bolds it, not another form of
   // the base verb ("the traffic demand that is there is being addressed"), and the counts are of that form.
   const formRuntime = createPaperDictionaryRuntime({ rootDir, env: { QUESTION_BANK_PAPER_DICTIONARY: '1', QUESTION_BANK_OTTER_READS: 'git' } })

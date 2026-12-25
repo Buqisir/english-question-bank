@@ -364,6 +364,24 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:solid#e-69ea345656d70f5e",
+          "text": "Water is infinitely adaptable: it changes into liquid, solid or gas with temperature shifts and takes the shape of any container it is in.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-jiyang-2026-04-joint-exam",
+            "paperTitle": "2026年4月稽阳联谊学校高三联考英语试卷",
+            "groupId": "group:paper-mock-zhejiang-jiyang-2026-04-joint-exam:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-zhejiang-jiyang-2026-04-joint-exam:reading-b:4",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 55,
+            "end": 60
+          }
+        },
+        {
           "exampleId": "w:solid#e-5fe5c5a5fcf3457a",
           "text": "batteries, for example by replacing the liquid electrolyte (电解质) with a more fire-resistant solid or",
           "source": {
@@ -424,6 +442,6 @@
       "reason": "专业缩写或俚语"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-25"
 }

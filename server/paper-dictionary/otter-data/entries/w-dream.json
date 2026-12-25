@@ -302,6 +302,24 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:dream#e-64cd539b3f7aadc6",
+          "text": "He once dreamed he was a butterfly.",
+          "source": {
+            "paperId": "paper-mock-fujian-prestigious-schools-2026-02-entrance-exam",
+            "paperTitle": "福建名校联盟全国优质校2026届高三二月大联考英语试题",
+            "groupId": "group:paper-mock-fujian-prestigious-schools-2026-02-entrance-exam:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-prestigious-schools-2026-02-entrance-exam:seven-choices:3",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 8,
+            "end": 15
+          }
+        },
+        {
           "exampleId": "w:dream#e-cb39fe22825b6126",
           "text": "That night I dream of seagulls calling, their cries rising and falling with the",
           "source": {
@@ -381,8 +399,8 @@
       "reason": "大写同形缩略词"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-25",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

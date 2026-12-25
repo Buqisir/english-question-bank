@@ -43,8 +43,8 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-25",
   "headword": "stop short",
   "senses": [
     {
@@ -55,6 +55,24 @@
       "folded": false,
       "legacySenseIds": [],
       "examples": [
+        {
+          "exampleId": "w:stop-short#e-171b5719717b0734",
+          "text": "It stopped short of calling it a fight against authority, instead __64__ (describe) it as “a way to seek improvement”.",
+          "source": {
+            "paperId": "paper-mock-zj-wenzhou-2026-m2",
+            "paperTitle": "温州市普通高中2026届高三第二次适应性考试",
+            "groupId": "group:paper-mock-zj-wenzhou-2026-m2:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-mock-zj-wenzhou-2026-m2:grammar-fill:3",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 3,
+            "end": 16
+          }
+        },
         {
           "exampleId": "w:stop-short#e-6512340a90e4e27c",
           "text": "actually wanted to drop the class at one point, but stopped short because I didn’t want to give him the satisfaction of my chickening out.",

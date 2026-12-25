@@ -360,6 +360,24 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:hold#e-5d1b4b9df0b41e09",
+          "text": "Kareiva explains that nature is like an airplane, and species are the rivets (铆钉) that hold it together.",
+          "source": {
+            "paperId": "paper-mock-cq-nankai-2026-05-ninth-quality-test",
+            "paperTitle": "重庆市高2026届高三年级第九次质量检测 英语学科试题卷",
+            "groupId": "group:paper-mock-cq-nankai-2026-05-ninth-quality-test:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-05-ninth-quality-test:reading-c:2",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 87,
+            "end": 91
+          }
+        },
+        {
           "exampleId": "w:hold#e-bea13fc630a6d9f6",
           "text": "to instruct the children whose shoes were held together with string was a surprise.",
           "source": {
@@ -1189,8 +1207,8 @@
       "reason": "体育、博彩或航空专门用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-25",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

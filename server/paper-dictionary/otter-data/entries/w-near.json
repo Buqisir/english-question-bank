@@ -215,6 +215,24 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:near#e-022c56c9934caf27",
+          "text": "As a freezing cold winter draws near, the winter blues often sets in – a low mood marked by feeling sadder, less energized or less interested in activities than usual.",
+          "source": {
+            "paperId": "paper-mock-shandong-yantai-2026-03-first-diagnostic-test",
+            "paperTitle": "烟台市2026年高考第一次诊断性测试英语试题卷",
+            "groupId": "group:paper-mock-shandong-yantai-2026-03-first-diagnostic-test:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-yantai-2026-03-first-diagnostic-test:seven-choices:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 32,
+            "end": 36
+          }
+        },
+        {
           "exampleId": "w:near#e-ae892d8b870512bf",
           "text": "As our __47__ day drew near, I settled on a new price ($0) and",
           "source": {
@@ -321,8 +339,8 @@
       "reason": "车马、计算机或方言用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-25",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

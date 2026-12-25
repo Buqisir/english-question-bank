@@ -372,6 +372,24 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:into#e-d9f088e034aeeebe",
+          "text": "Beneath California lie faults (断层)—places where rocks slide past, over, under, or into one another.",
+          "source": {
+            "paperId": "paper-mock-henan-four-cities-2026-01",
+            "paperTitle": "河南省洛阳、许昌、平顶山、济源四市2025—2026学年高三年级第二次质量检测英语试题",
+            "groupId": "group:paper-mock-henan-four-cities-2026-01:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-henan-four-cities-2026-01:reading-c:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 82,
+            "end": 86
+          }
+        },
+        {
           "exampleId": "w:into#e-dd8b9d0c83653acf",
           "text": "Mom always __43__ here that, as many times as I __44__ across the lawn after that, I never again __45__ into that tree.",
           "source": {
@@ -685,8 +703,8 @@
       "reason": "专门用法或同形缩写"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-25",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

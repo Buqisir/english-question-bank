@@ -140,6 +140,24 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:miss#e-79f8629d55fa3ee5",
+          "text": "And then, at the end of the lesson, one child asked me a question: “Have you always wanted to be a __46__, Miss?”",
+          "source": {
+            "paperId": "paper-gaokao-2026-ii",
+            "paperTitle": "2026年普通高等学校招生全国统一考试（全国II卷）英语学科试题卷",
+            "groupId": "group:paper-gaokao-2026-ii:cloze",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2026-ii:cloze:2",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 107,
+            "end": 111
+          }
+        },
+        {
           "exampleId": "w:miss#e-52aaf62e473dc1ba",
           "text": "And then, at the end of the lesson, one child asked me a question: “Have you always wanted to be a __46__, Miss?” I explained that when I was his age, I actually wanted to be a writer, but I didn’t think I quite had what it __47__.",
           "source": {
@@ -618,8 +636,8 @@
       "reason": "缩写或专业用法"
     }
   ],
-  "version": 5,
-  "updatedAt": "2026-12-23",
+  "version": 6,
+  "updatedAt": "2026-12-25",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

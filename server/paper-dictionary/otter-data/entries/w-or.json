@@ -180,6 +180,24 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:or#e-b47ee49b823d41ac",
+          "text": "You’ll find it at the doctor’s office, at the gym, and in online calculators: the body mass index, or BMI.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-jiyang-2024-11",
+            "paperTitle": "2024年11月稽阳联谊学校高三联考英语试题",
+            "groupId": "group:paper-mock-zhejiang-jiyang-2024-11:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-zhejiang-jiyang-2024-11:reading-c:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 99,
+            "end": 101
+          }
+        },
+        {
           "exampleId": "w:or#e-529583bd6a82f1b5",
           "text": "It was signed(签名) “Bonnato” or so he thought, but when he __51__ it, he only found “Bonnard,” a French __52__ he had never heard of.",
           "source": {
@@ -240,8 +258,8 @@
       "reason": "同形术语"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25",
+  "version": 3,
+  "updatedAt": "2026-12-25",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

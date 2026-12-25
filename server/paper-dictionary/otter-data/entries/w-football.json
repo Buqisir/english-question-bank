@@ -186,6 +186,24 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:football#e-145b3a7b139f8132",
+          "text": "They then worked on the first Soccket football to be produced in large numbers.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-changzhou-2026-01-senior-three-first-semester-final-survey",
+            "paperTitle": "常州市2025-2026学年第一学期高三期末质量调研 英语",
+            "groupId": "group:paper-mock-jiangsu-changzhou-2026-01-senior-three-first-semester-final-survey:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangsu-changzhou-2026-01-senior-three-first-semester-final-survey:reading-b:16",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 38,
+            "end": 46
+          }
+        },
+        {
           "exampleId": "w:football#e-47db590a30144502",
           "text": "Just under 150g heavier than a regulation soccer ball, the Soccket football had the capacity to store",
           "source": {
@@ -246,6 +264,6 @@
       "reason": "美国政治非正式称呼"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-25"
 }

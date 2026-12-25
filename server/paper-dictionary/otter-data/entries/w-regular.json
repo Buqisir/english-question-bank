@@ -280,6 +280,24 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:regular#e-99f3eac776f81703",
+          "text": "In a chaotic world, being a regular makes me feel that there are always places where things stay the same.",
+          "source": {
+            "paperId": "paper-mock-guangdong-shenzhen-2026-04-second",
+            "paperTitle": "2026年深圳市高三年级第二次调研考试英语试题",
+            "groupId": "group:paper-mock-guangdong-shenzhen-2026-04-second:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangdong-shenzhen-2026-04-second:reading-b:2",
+              "sentence": 5
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 28,
+            "end": 35
+          }
+        },
+        {
           "exampleId": "w:regular#e-20517b7cc4664bdc",
           "text": "She was __49__ absolutely everything, nothing was right and I was rather __50__ that she became a “regular”.",
           "source": {
@@ -377,6 +395,6 @@
       "reason": "历法术语"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-25"
 }

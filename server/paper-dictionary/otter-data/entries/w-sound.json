@@ -337,6 +337,24 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:sound#e-5040bef206099281",
+          "text": "Working at the crossroads of science, business, and society, she knew that to give sound advice on turning science into real products, she first had to understand the science deeply.",
+          "source": {
+            "paperId": "paper-mock-shandong-zaozhuang-2026-05-third-mock",
+            "paperTitle": "枣庄市2026届高三第三次模拟考试英语试题",
+            "groupId": "group:paper-mock-shandong-zaozhuang-2026-05-third-mock:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-zaozhuang-2026-05-third-mock:reading-b:2",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 83,
+            "end": 88
+          }
+        },
+        {
           "exampleId": "w:sound#e-404fd9c97c63514f",
           "text": "I hope Jacky will always trust me fully, but I know that, as he gets __41__, it will need more effort and sound judgment __42__.",
           "source": {
@@ -482,8 +500,8 @@
       "reason": "罕用义或行业专称"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-25",
   "relatedPhrases": [
     "w:safe-and-sound",
     "w:sounding-board"

@@ -201,6 +201,24 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:happy#e-787650043023b7c4",
+          "text": "I wish you a very happy and fruitful stay in Indiana.",
+          "source": {
+            "paperId": "paper-gaokao-2023-i",
+            "paperTitle": "2023年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2023-i:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-9",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 18,
+            "end": 23
+          }
+        },
+        {
           "exampleId": "w:happy#e-928344f1baaa712c",
           "text": "After we __45__ them up and pay, I mention to the clerks that it is Andrew’s __46__, and they wish him a happy one.",
           "source": {
@@ -241,8 +259,8 @@
       "reason": "常见于少量搭配，语料无清晰独立例证"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-25",
   "relatedPhrases": [
     "w:happy-birthday"
   ]

@@ -50,8 +50,8 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-26",
   "headword": "hold (sth) together",
   "senses": [
     {
@@ -62,6 +62,24 @@
       "folded": false,
       "legacySenseIds": [],
       "examples": [
+        {
+          "exampleId": "w:hold-together#e-755b3fb72229250d",
+          "text": "So for them to move to Elkhead, Colo. to instruct the children whose shoes were held together with string was a surprise.",
+          "source": {
+            "paperId": "paper-gaokao-2022-national-b",
+            "paperTitle": "2022 年普通高等学校招生全国统一考试英语（全国乙卷）",
+            "groupId": "group:paper-gaokao-2022-national-b:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2022-national-b:reading-b:1",
+              "sentence": 5
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 80,
+            "end": 93
+          }
+        },
         {
           "exampleId": "w:hold-together#e-8266d0a9de8548ae",
           "text": "to instruct the children whose shoes were held together with string was a surprise.",

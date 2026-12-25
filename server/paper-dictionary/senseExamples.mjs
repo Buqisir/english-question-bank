@@ -2,7 +2,7 @@
 // 规划线程 2026-12-11 定（BUB-479）：只给缺例句的义项、每个义项 1 句、一个词条最多补 MAX_SENSES 个义项；
 // 索引没就绪（pending / 未启用）就不补；补来的句子只取当前读者打得开的卷，所以出处一定能点。
 // 词条页先出来，这一步由前端在词条渲染后另发请求，不挡首屏。
-import { isBlankPrompt, isErrorCorrectionGroup, isInsideName, isReadableSentence, readableExamples } from './exampleRules.mjs'
+import { isBlankPrompt, isErrorCorrectionGroup, isInsideName, isReadableSentence, leadingBlankLength, readableExamples } from './exampleRules.mjs'
 import { sectionLabel, shortPaperTitle } from './otter.mjs'
 
 export const MAX_SENSES = 5
@@ -13,8 +13,8 @@ const MIN_SENTENCE_POINTS = 24
 /** 索引里的一句（sentenceText、start/end 按 code point）→ 词条例句的样子。 */
 export function exampleFrom(item) {
   const points = [...item.sentenceText]
-  // 和 git 例句一样去掉句首空白，偏移跟着挪。
-  let lead = 0
+  // 和 git 例句一样去掉句首空白和七选五句首的空，偏移跟着挪；回到卷面时用 textOffset 加回来。
+  let lead = leadingBlankLength(item.sentenceText, item.groupId)
   while (lead < points.length && /\s/u.test(points[lead])) lead += 1
   const text = points.slice(lead).join('').trimEnd()
   const start = item.start - lead
@@ -24,6 +24,7 @@ export function exampleFrom(item) {
     exampleId: `index:${item.paperId}:${item.blockKey}:${item.sentence}:${item.start}`,
     text,
     highlightRanges: [[start, end]],
+    ...(lead ? { textOffset: lead } : {}),
     source: {
       paperId: item.paperId,
       paperTitle: item.paperTitle,

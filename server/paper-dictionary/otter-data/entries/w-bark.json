@@ -199,6 +199,24 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:bark#e-83e4eac2a5f8b4b5",
+          "text": "In fact, it had fresh new, green leaves growing on it and the burnt bark was starting to grow back too.",
+          "source": {
+            "paperId": "paper-mock-jiangxi-nanchang-2025-m1",
+            "paperTitle": "南昌市2025届高三第一次模拟测试",
+            "groupId": "group:paper-mock-jiangxi-nanchang-2025-m1:cloze",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangxi-nanchang-2025-m1:cloze:2",
+              "sentence": 5
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 68,
+            "end": 72
+          }
+        },
+        {
           "exampleId": "w:bark#e-1c799ba5d43bde0f",
           "text": "like her bark; they’re light-colored, not dark.",
           "source": {
@@ -280,8 +298,8 @@
       "reason": "罕见或专门用法。"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-25",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

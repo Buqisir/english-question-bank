@@ -128,6 +128,24 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:anger#e-ae059e17a772b3cf",
+          "text": "His refusal to apologize angered me more.",
+          "source": {
+            "paperId": "paper-mock-guangdong-huizhou-2026-01-second-survey",
+            "paperTitle": "惠州市2026届高三第二次调研考试英语",
+            "groupId": "group:paper-mock-guangdong-huizhou-2026-01-second-survey:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangdong-huizhou-2026-01-second-survey:writing-continuation:5",
+              "sentence": 6
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 25,
+            "end": 32
+          }
+        },
+        {
           "exampleId": "w:anger#e-98c647e7c6e29750",
           "text": "season, VAR made oversights which angered a lot of managers, players and fans.",
           "source": {
@@ -150,8 +168,8 @@
     }
   ],
   "droppedSenses": [],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-25",
   "relatedPhrases": [
     "w:beside-oneself-with-anger"
   ]

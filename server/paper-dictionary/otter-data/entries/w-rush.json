@@ -307,6 +307,24 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:rush#e-00506829ece8a4e0",
+          "text": "Fear rushed through my body.",
+          "source": {
+            "paperId": "paper-mock-guangdong-huizhou-2026-01-second-survey",
+            "paperTitle": "惠州市2026届高三第二次调研考试英语",
+            "groupId": "group:paper-mock-guangdong-huizhou-2026-01-second-survey:cloze",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangdong-huizhou-2026-01-second-survey:cloze:3",
+              "sentence": 10
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 5,
+            "end": 11
+          }
+        },
+        {
           "exampleId": "w:rush#e-f095531769f02836",
           "text": "rushing water and debris (碎片), the two made it to the steps of a nearby train station.",
           "source": {
@@ -453,8 +471,8 @@
       "reason": "体育专门义"
     }
   ],
-  "version": 6,
-  "updatedAt": "2026-12-23",
+  "version": 7,
+  "updatedAt": "2026-12-25",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

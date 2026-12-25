@@ -200,6 +200,24 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:section#e-aa75223e5070de65",
+          "text": "Thanks, but I’m actually looking for the kids’ clothing section.",
+          "source": {
+            "paperId": "paper-mock-fujian-putian-2026-03-second-quality-test",
+            "paperTitle": "莆田市2026届高中毕业班第二次质量调研测试试卷 英语试题卷",
+            "groupId": "group:paper-mock-fujian-putian-2026-03-second-quality-test:listening.short-dialogue",
+            "locator": {
+              "paragraphId": "listening-text-2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 56,
+            "end": 63
+          }
+        },
+        {
           "exampleId": "w:section#e-ade87a81b4797d38",
           "text": "The rhino section will be open to the public.",
           "source": {
@@ -431,6 +449,6 @@
       "reason": "英国法律专门义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-25"
 }

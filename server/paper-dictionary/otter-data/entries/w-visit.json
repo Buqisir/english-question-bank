@@ -225,6 +225,24 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:visit#e-6290255bc2d84c6d",
+          "text": "Why do we look up reviews for a hotel we’ve already stayed at, a movie we’ve watched, or even a doctor we’ve visited?",
+          "source": {
+            "paperId": "paper-mock-shandong-jiuwu-2026-final",
+            "paperTitle": "九五高中协作体2026届高考最后一卷 英语",
+            "groupId": "group:paper-mock-shandong-jiuwu-2026-final:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-jiuwu-2026-final:reading-b:1",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 109,
+            "end": 116
+          }
+        },
+        {
           "exampleId": "w:visit#e-170a823d46648407",
           "text": "Unless I have to be out of town, each week I take my mother to do her __36__ and visit the doctor, providing __37__ and transportation.",
           "source": {
@@ -494,8 +512,8 @@
       "reason": "较少见的宗教或文学用法"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-23",
+  "version": 5,
+  "updatedAt": "2026-12-25",
   "relatedPhrases": [
     "w:pay-a-visit"
   ]

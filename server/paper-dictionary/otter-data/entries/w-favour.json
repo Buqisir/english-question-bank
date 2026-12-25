@@ -174,6 +174,24 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:favour#e-bd788625db43cbcf",
+          "text": "Studies indicate that medical terms like “obese” are least favored, while more neutral descriptions such as “in a larger body,” “unhealthy weight,” and “overweight” find greater acceptance among certain populations.",
+          "source": {
+            "paperId": "paper-mock-anhui-jiangnan-ten-schools-2026-march-senior-three-comprehensive-quality-test",
+            "paperTitle": "「江南十校」2026届高三综合素质检测英语试题卷",
+            "groupId": "group:paper-mock-anhui-jiangnan-ten-schools-2026-march-senior-three-comprehensive-quality-test:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-anhui-jiangnan-ten-schools-2026-march-senior-three-comprehensive-quality-test:reading-b:4",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 59,
+            "end": 66
+          }
+        },
+        {
           "exampleId": "w:favour#e-107680673b36302d",
           "text": "They are favored by architects",
           "source": {
@@ -432,8 +450,8 @@
       "reason": "历史专门义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-25",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

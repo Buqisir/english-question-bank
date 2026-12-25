@@ -213,6 +213,24 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:romantic#e-c50ee6753479bb87",
+          "text": "The bronze “Galloping Horse Treading on a Flying Swallow” from the Eastern Han Dynasty __59__ (celebrate) for its romantic charm.",
+          "source": {
+            "paperId": "paper-mock-shandong-binzhou-2026-03-first",
+            "paperTitle": "滨州市2026年高考第一次模拟考试英语试题",
+            "groupId": "group:paper-mock-shandong-binzhou-2026-03-first:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-binzhou-2026-03-first:grammar-fill:3",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 114,
+            "end": 122
+          }
+        },
+        {
           "exampleId": "w:romantic#e-a46e38dfe8f980e6",
           "text": "through several distinct periods, including the Renaissance, Baroque, Classical, Romantic, and",
           "source": {
@@ -285,6 +303,6 @@
       "reason": "通常用 Romance 作定语"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-25"
 }

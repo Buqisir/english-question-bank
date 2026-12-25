@@ -59,6 +59,24 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:beard#e-94d083fdd09203f5",
+          "text": "True, and I can't wait to see their faces when they meet the goats with their funny beards.",
+          "source": {
+            "paperId": "paper-mock-fujian-mingxiao-2025-11-midterm",
+            "paperTitle": "全国名校联盟2026届高三上学期期中考试英语试题",
+            "groupId": "group:paper-mock-fujian-mingxiao-2025-11-midterm:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-6",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 84,
+            "end": 90
+          }
+        },
+        {
           "exampleId": "w:beard#e-45fabce36e8a0c92",
           "text": "He drove a big, charcoal-colored __41__ through Georgia's August heat – no reindeer, no beard, just __42__ grace.",
           "source": {
@@ -86,6 +104,6 @@
       "reason": "专名、专业或罕见用法。"
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-25"
 }

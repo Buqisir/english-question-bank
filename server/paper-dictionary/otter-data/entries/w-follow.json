@@ -737,6 +737,24 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:follow#e-1d81048c721dc221",
+          "text": "On the other hand, a noticeably small following now packs a punch.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bayi-2026-01-fifth-monthly",
+            "paperTitle": "重庆八中高2026届1月适应性月考（五）",
+            "groupId": "group:paper-mock-chongqing-bayi-2026-01-fifth-monthly:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-bayi-2026-01-fifth-monthly:reading-c:2",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 38,
+            "end": 47
+          }
+        },
+        {
           "exampleId": "w:follow#e-bb90dce7d340d397",
           "text": "Since setting out on the journey, the __47__ lover has not only managed to __48__ an impressive set of muscles – but also a huge following on social media.",
           "source": {
@@ -849,8 +867,8 @@
       "reason": "常作 follow-through，单独作名词罕见"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-23",
+  "version": 5,
+  "updatedAt": "2026-12-25",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

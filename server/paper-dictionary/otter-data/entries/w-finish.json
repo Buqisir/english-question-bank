@@ -206,6 +206,24 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:finish#e-b792378df3bc612d",
+          "text": "That may be just what I need to help me cross the finish line.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-03-seventh",
+            "paperTitle": "巴蜀中学2026届高考适应性月考卷（七）",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices:5",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 50,
+            "end": 56
+          }
+        },
+        {
           "exampleId": "w:finish#e-56f4769c9fe6eb2e",
           "text": "Her __42__ came because she was carrying a __43__ across the finish line.",
           "source": {
@@ -325,8 +343,8 @@
       "reason": "养殖专业义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-25",
   "relatedPhrases": [
     "w:finish-off",
     "w:finish-up",

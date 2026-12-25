@@ -151,6 +151,24 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:diet#e-f0014be4bf56fb52",
+          "text": "I was reading a diet book the other day.",
+          "source": {
+            "paperId": "paper-mock-anhui-jiangnan-ten-schools-2026-march-senior-three-comprehensive-quality-test",
+            "paperTitle": "「江南十校」2026届高三综合素质检测英语试题卷",
+            "groupId": "group:paper-mock-anhui-jiangnan-ten-schools-2026-march-senior-three-comprehensive-quality-test:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-8",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 16,
+            "end": 20
+          }
+        },
+        {
           "exampleId": "w:diet#e-965e11c14256c3cd",
           "text": "Go on a diet.",
           "source": {
@@ -224,6 +242,6 @@
       "reason": "历史专门用法、其他语境或同形缩写"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-25"
 }

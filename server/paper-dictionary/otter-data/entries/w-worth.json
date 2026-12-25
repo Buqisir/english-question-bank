@@ -133,6 +133,24 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:worth#e-25e16bd3d4170974",
+          "text": "They take up space and aren’t worth anything.”",
+          "source": {
+            "paperId": "paper-mock-hubei-xiangyang-2026-03-senior-three-unified-survey-test",
+            "paperTitle": "2026年3月襄阳市高三年级统一调研测试英语试题卷",
+            "groupId": "group:paper-mock-hubei-xiangyang-2026-03-senior-three-unified-survey-test:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-hubei-xiangyang-2026-03-senior-three-unified-survey-test:writing-continuation:3",
+              "sentence": 6
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 30,
+            "end": 35
+          }
+        },
+        {
           "exampleId": "w:worth#e-469ed95903f91d49",
           "text": "The __59__ called the Italian Culture Ministry; the official confirmed that the paintings were __60__ and worth as much as $50 million.",
           "source": {
@@ -304,8 +322,8 @@
       "reason": "旧用法或专名"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-25",
   "relatedPhrases": [
     "w:worth-it"
   ]

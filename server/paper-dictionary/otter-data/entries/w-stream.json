@@ -322,6 +322,24 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:stream#e-5156792976241ef0",
+          "text": "This advancement changes how music streaming services tailor playlists to individual users, making them more enjoyable.",
+          "source": {
+            "paperId": "paper-mock-henan-zhengzhou-2026-01-first",
+            "paperTitle": "郑州市2026年高中毕业年级第一次质量预测高三英语适应性试题",
+            "groupId": "group:paper-mock-henan-zhengzhou-2026-01-first:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-henan-zhengzhou-2026-01-first:reading-d:1",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 35,
+            "end": 44
+          }
+        },
+        {
           "exampleId": "w:stream#e-35d5c2e712a62c7c",
           "text": "We order deliveries to __49__ traffic, stream movies to skip theaters, and work __50__ to save commute (通勤) time.",
           "source": {
@@ -362,6 +380,6 @@
       "reason": "洋流专名"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-25"
 }

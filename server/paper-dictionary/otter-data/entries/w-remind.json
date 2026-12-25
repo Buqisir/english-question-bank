@@ -78,6 +78,24 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:remind#e-d16adfab93412364",
+          "text": "Students are reminded not to carry sharp things such as knives and swords.",
+          "source": {
+            "paperId": "paper-gaokao-2024-national-a",
+            "paperTitle": "2024 年普通高等学校招生全国统一考试英语（全国甲卷）",
+            "groupId": "group:paper-gaokao-2024-national-a:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-10",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 13,
+            "end": 21
+          }
+        },
+        {
           "exampleId": "w:remind#e-309642c6e83a65c1",
           "text": "It reminds her that children don’t enter life __47__ to take risks or unwilling to __48__ again when they fall down.",
           "source": {
@@ -210,6 +228,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-25"
 }

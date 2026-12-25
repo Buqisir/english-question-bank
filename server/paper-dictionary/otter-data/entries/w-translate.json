@@ -81,6 +81,24 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:translate#e-b7dd826ce3a4cf17",
+          "text": "Now, in the crowded relief center, she translated Arabic for other displaced families while her husband stirred a large pot of vegetable stew – familiar Syrian flavors, their small offering in the chaos.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bayi-2026-01-fifth-monthly",
+            "paperTitle": "重庆八中高2026届1月适应性月考（五）",
+            "groupId": "group:paper-mock-chongqing-bayi-2026-01-fifth-monthly:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-bayi-2026-01-fifth-monthly:writing-continuation:3",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 39,
+            "end": 49
+          }
+        },
+        {
           "exampleId": "w:translate#e-326bcaf1ba54d16b",
           "text": "In a study led by Ellen Langer of Harvard University, researchers asked people to translate sentences into a",
           "source": {
@@ -375,6 +393,6 @@
       "reason": "罕用义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-25"
 }

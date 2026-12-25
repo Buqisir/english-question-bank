@@ -261,6 +261,24 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:wave#e-ad461c2f85388c21",
+          "text": "Led by physicist Yao Xuri from Beijing Institute of Technology, the team has built a device that photographs the tiny, imperceptible vibrations that sound waves generate on objects.",
+          "source": {
+            "paperId": "paper-mock-guangdong-guangzhou-2026-03-first",
+            "paperTitle": "2026年广州市普通高中毕业班综合测试（一）英语试卷",
+            "groupId": "group:paper-mock-guangdong-guangzhou-2026-03-first:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangdong-guangzhou-2026-03-first:reading-d:2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 155,
+            "end": 160
+          }
+        },
+        {
           "exampleId": "w:wave#e-c4227d47143aed60",
           "text": "of the slow waves that are dominant during sleep.",
           "source": {
@@ -652,8 +670,8 @@
       "reason": "专门用法或同形词"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-25",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

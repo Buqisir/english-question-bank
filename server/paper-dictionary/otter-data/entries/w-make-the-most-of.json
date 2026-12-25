@@ -53,8 +53,8 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-25",
   "headword": "make the most of",
   "senses": [
     {
@@ -68,6 +68,24 @@
         "w:most#s6"
       ],
       "examples": [
+        {
+          "exampleId": "w:make-the-most-of#e-649ae98365849485",
+          "text": "I have the same 24 hours in a day as you do, but I have made specific choices that allow me to make the most of every day and still feel happy and relaxed.",
+          "source": {
+            "paperId": "paper-gaokao-2022-zhejiang-jan",
+            "paperTitle": "2022年1月浙江高考英语",
+            "groupId": "group:paper-gaokao-2022-zhejiang-jan:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2022-zhejiang-jan:seven-choices:1",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 95,
+            "end": 111
+          }
+        },
         {
           "exampleId": "w:make-the-most-of#e-c70e24d783abc76b",
           "text": "than half of people are planning to make the most of the long, warm summer days to get jobs done.",

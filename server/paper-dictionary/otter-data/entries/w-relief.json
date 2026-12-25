@@ -235,6 +235,24 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:relief#e-f5f0cb62beb7fc72",
+          "text": "Another significant work is “The Six Steeds of Zhaoling,” Tang stone reliefs（浮雕）which Sun sees __60__ the beginning of thematic creation in Chinese art.",
+          "source": {
+            "paperId": "paper-mock-shandong-binzhou-2026-03-first",
+            "paperTitle": "滨州市2026年高考第一次模拟考试英语试题",
+            "groupId": "group:paper-mock-shandong-binzhou-2026-03-first:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-binzhou-2026-03-first:grammar-fill:3",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 69,
+            "end": 76
+          }
+        },
+        {
           "exampleId": "w:relief#e-b384f2b86b8e9182",
           "text": "F Assyrian Lion Hunt reliefs (An ancient king’s triumph over nature), Room 10",
           "source": {
@@ -275,8 +293,8 @@
       "reason": "体育专门义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-25",
   "relatedPhrases": [
     "w:breathe-a-sigh-of-relief"
   ]

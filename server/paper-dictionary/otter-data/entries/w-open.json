@@ -591,6 +591,24 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:open#e-0456f473319d0b04",
+          "text": "And current studies suggest that those with higher intellectual humility are more open to negotiating and exploring information.",
+          "source": {
+            "paperId": "paper-mock-fujian-putian-2026-03-second-quality-test",
+            "paperTitle": "莆田市2026届高中毕业班第二次质量调研测试试卷 英语试题卷",
+            "groupId": "group:paper-mock-fujian-putian-2026-03-second-quality-test:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-putian-2026-03-second-quality-test:seven-choices:4",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 82,
+            "end": 86
+          }
+        },
+        {
           "exampleId": "w:open#e-5fd7a2a25bb2386a",
           "text": "In the course of a couple of hours, he __53__ me just how much one can gain from __54__ with an open mind, and a willingness to __55__ with locals from all walks of life.",
           "source": {
@@ -1130,8 +1148,8 @@
       "reason": "独立派生词"
     }
   ],
-  "version": 5,
-  "updatedAt": "2026-12-23",
+  "version": 6,
+  "updatedAt": "2026-12-25",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

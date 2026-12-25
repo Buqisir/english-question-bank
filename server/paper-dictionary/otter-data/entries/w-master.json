@@ -286,6 +286,24 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:master#e-d7a91ad09e6becec",
+          "text": "She traveled to Daoming in person to receive training from Zhao Sijin, the master inheritor of Daoming bamboo weaving.",
+          "source": {
+            "paperId": "paper-mock-shandong-yantai-2026-03-first-diagnostic-test",
+            "paperTitle": "烟台市2026年高考第一次诊断性测试英语试题卷",
+            "groupId": "group:paper-mock-shandong-yantai-2026-03-first-diagnostic-test:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-yantai-2026-03-first-diagnostic-test:grammar-fill:3",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 75,
+            "end": 81
+          }
+        },
+        {
           "exampleId": "w:master#e-7b760cb02924ce2e",
           "text": "One of my most defining moments was meeting a master woodworker, whose philosophy __52__ with me: every project, no matter how small, was a(n) __53__ to leave a bit of your soul behind.",
           "source": {
@@ -326,6 +344,6 @@
       "reason": "专门用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-25"
 }
