@@ -826,6 +826,12 @@ respectively. The three snapshots, `paper-assets/`, and `user-space/` go under
 the UTC timestamp prefix. Those trees are seeded from the newest earlier dated
 prefix with `--copy-dest` (unchanged files are copied inside R2, BUB-540), so each
 prefix is still a full copy; `EQB_R2_COPY_DEST=off` uploads them in full.
+After each dated tree is copied, every local file unchanged since the snapshots must
+match in R2, or the run fails, says so on the Owner's phone (ntfy) and prunes nothing
+(BUB-705). Files written later are only listed in `DEFERRED-new-files.txt`; the next run
+must have them. Restore only from a prefix that holds `COMPLETE.txt`. Prefixes up to
+2026-12-24 predate that marker: those up to `20261223T193001Z` finished according to the
+log; `20261224T193001Z` did not and lacks `user-space/` and the small app data.
 Retention prunes dated prefixes only. For restore,
 use the selected dated prefix and its `import-ops-files/` and `private-blobs/`
 directories for older backups, or the shared `files/` locations for new backups.
