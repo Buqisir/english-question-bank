@@ -528,6 +528,8 @@ try {
   // 最多 4 项同时跑：全开一起跑，机器忙时会等超时。
   const results = []
   let next = 0
+  // 构建占满这个进程，开发服务器跟着不应声：先自己跑完，再放别的。
+  if (picked[0]?.[0] === 'builtPage') results[next++] = (await Promise.allSettled([builtPage()]))[0]
   await Promise.all(Array.from({ length: 4 }, async () => {
     while (next < picked.length) {
       const index = next++
