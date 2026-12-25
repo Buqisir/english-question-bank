@@ -36,8 +36,9 @@ export function recordingClusters(shingleSets) {
   }
 }
 
-/** 同 recordingClusters，每 STEP_EVERY 段让出一次（labelStore 后台分片建快照用）。 */
-const STEP_EVERY = 200
+/** 同 recordingClusters，每 STEP_EVERY 段让出一次（labelStore 后台分片建快照用）。
+ * 平时没人碰的片段会被换到磁盘，200 段一步要先读回 5 MB，生产上卡 0.3 秒（BUB-650）。 */
+const STEP_EVERY = 20
 export function* recordingClusterSteps(shingleSets) {
   const parent = shingleSets.map((_, index) => index)
   const find = index => {

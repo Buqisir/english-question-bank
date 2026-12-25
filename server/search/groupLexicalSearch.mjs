@@ -232,7 +232,7 @@ function fieldTokens(field, value) {
 }
 
 const BUILD_STEP_DOCUMENTS = 5
-const BUILD_STEP_POSTINGS = 40_000
+const BUILD_STEP_POSTINGS = 4_000
 const isCjkChar = char => /[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/.test(char)
 
 /**
@@ -272,7 +272,9 @@ export function* buildLexicalIndexSteps(documents, { weights = LEXICAL_FIELD_WEI
   const tfs = new Float32Array(size)
   const masks = new Uint8Array(size)
   yield 'allocate'
-  const postings = new Map()
+  // 逐个词片把清单换成它在大数组里的位置，沿用同一个 Map：另建一个的话，Map 每次扩容要一口气搬完全部词片，
+  // 切得再细也拦不住（BUB-650）。
+  const postings = building
   // 单个汉字的查询词要能命中含这个字的二字片段：记下每个字出现在哪些中文词片里。
   const tokensByChar = new Map()
   let cursor = 0
@@ -297,8 +299,6 @@ export function* buildLexicalIndexSteps(documents, { weights = LEXICAL_FIELD_WEI
     }
   }
   yield 'pack'
-  building.clear()
-  yield 'release'
   let total = 0
   for (const length of lengths) total += length
   const averageLength = documents.length ? total / documents.length || 1 : 1
