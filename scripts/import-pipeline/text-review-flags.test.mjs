@@ -248,7 +248,7 @@ test('whole-turn admission binds the original turn and only changes transcript t
 test('the last printed turn that nobody says goes with its label; other turns stay', () => {
   const text = 'W: Sounds great. See you Tuesday then.\nM: I agre.\nW: See you.\nM: Goodbye.'
   const { audio, evidence } = listeningInsertionFixture(text, null)
-  const apply = (source, turnIndex, before, heard, ...more) => {
+  const apply = (source, turnIndex, before, heard, more = []) => {
     const document = { listening: { state: 'captured', transcript: [{ segmentId: evidence.segmentId, text: source }] }, groups: [], answers: [] }
     const bytes = Buffer.from(JSON.stringify(document))
     const report = prepareSpellingReview(bytes)
@@ -256,16 +256,18 @@ test('the last printed turn that nobody says goes with its label; other turns st
     for (const target of report.targets) Object.assign(target, source.includes('agre.') ? { decision: 'correct', corrections: [
       { start: source.indexOf('agre'), before: 'agre', after: 'agree', category: 'spelling', certainty: 'unambiguous', reason: '拼写。' }] } : { decision: 'unchanged' })
     const base = { segmentId: evidence.segmentId, audioSha256: audio.sha256, occurrence: evidence.occurrence, startSeconds: 14, endSeconds: 19, reason: '录音里没有这一句。' }
-    report.listeningEdits = [{ ...base, scope: 'turn', turnIndex, start: source.lastIndexOf(before), before, after: '', evidence: heard }, ...more.map(edit => ({ ...base, ...edit }))]
+    report.listeningEdits = [{ ...base, scope: 'turn', turnIndex, ...(more === 'early' ? {} : { endSeconds: evidence.occurrence.endSeconds }), start: source.lastIndexOf(before), before, after: '', evidence: heard }, ...(Array.isArray(more) ? more : []).map(edit => ({ ...base, ...edit }))]
     return applySpellingReview(bytes, Buffer.from(JSON.stringify(report)), audio).listening.transcript[0].text
   }
   const both = heard => ({ 'parakeet-v2': heard, 'whisper-turbo': heard })
   const kept = 'W: Sounds great. See you Tuesday then.\nM: I agree.\nW: See you.'
   assert.equal(apply(text, 3, 'Goodbye.', both('I agree. See you.')), kept)
-  assert.equal(apply(text, 3, 'Goodbye.', both('I agree. See you.'), { start: text.indexOf('Tuesday'), before: 'Tuesday', after: 'Monday', evidence: both('See you Monday then. I agree') }),
+  assert.equal(apply(text, 3, 'Goodbye.', both('I agree. See you.'), [{ start: text.indexOf('Tuesday'), before: 'Tuesday', after: 'Monday', evidence: both('See you Monday then. I agree') }]),
     kept.replace('Tuesday', 'Monday'))
   assert.throws(() => apply(text, 3, 'Goodbye.', both('I agree. See you. Goodbye.')), /two engines/)
   assert.throws(() => apply(text, 3, 'Goodbye.', { 'whisper-turbo': 'I agree. See you.', 'whisper-large-v3': 'I agree. See you.' }), /two engines/)
+  // A clip that stops before the end cannot show that nothing follows.
+  assert.throws(() => apply(text, 3, 'Goodbye.', both('I agree. See you.'), 'early'), /heard to its end/)
   assert.throws(() => apply(text, 2, 'See you.', both('I agree. Goodbye.')), /same speaker label/)
   assert.throws(() => apply('M: Goodbye.', 0, 'Goodbye.', both('Hello.')), /same speaker label/)
 })

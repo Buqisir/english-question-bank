@@ -446,7 +446,11 @@ function resolveTurnEdit(edit, original, text, spelling, insertions) {
     // The printed last turn that the recording does not have (2025 新高考Ⅱ text 6 「M: Goodbye.」, BUB-700) goes with
     // its label and line break. Anywhere else the turns around it would run together.
     const kept = text.slice(0, resolved.labelStart).trimEnd().length
-    if (kept && !text.slice(end).trim()) return { ...edit, start: kept, before: text.slice(kept) }
+    if (kept && !text.slice(end).trim()) {
+      // A clip that stops earlier says nothing about the turn.
+      if (!(edit.endSeconds >= edit.occurrence.endSeconds - 0.05)) fail('removing a listening turn needs the recording heard to its end')
+      return { ...edit, start: kept, before: text.slice(kept) }
+    }
   }
   if (!isListeningTurnReplacement(text, resolved, edit.after)) {
     fail('listening turn replacement must be one line with the same speaker label and only numeric colons')

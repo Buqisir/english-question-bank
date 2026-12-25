@@ -166,7 +166,7 @@ tool stages these files before validation and finalizes them with the corrected
 transcript in one candidate. Retain the source bytes and reviewed navigation.
 
 原文最后一轮整句录音里没有时，`listeningEdits` 用 `scope: "turn"`、`after` 写空，连同说话人标签一起删；两套识别都要听到前一句、
-听不到这一句。只能删最后一轮。
+听不到这一句，`endSeconds` 要到这一段录音的末尾。只能删最后一轮，原文印成一行的不行。
 
 改完原文，讲评里还引着旧原文写法的英文会让命令停下（讲解、错项、大意、整段和逐句译文、词语都查，
 换了词形或标点也算，中文里单写的数字也查），停单逐条写位置和引文。在 `--analysis` 的讲评里改好再跑；题干和选项印着的写法不算。
