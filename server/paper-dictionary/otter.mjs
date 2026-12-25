@@ -2,7 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { readFile, readdir } from 'node:fs/promises'
 import path from 'node:path'
 import { splitSentences } from '../../shared/paper-selection/segmentation.mjs'
-import { isErrorCorrectionGroup, isStemExample, withoutHalfSentences } from './exampleRules.mjs'
+import { isErrorCorrectionGroup, isStemExample, readableExamples } from './exampleRules.mjs'
 import { codePointOffset, hashPhraseBlock, locatePhraseOccurrence, normalizePhraseText } from '../../shared/paper-dictionary/phraseOccurrence.mjs'
 import { createBoundedLru } from '../paper-translation/boundedLru.mjs'
 import { gaokaoHeadwordVariants } from './gaokao.mjs'
@@ -74,7 +74,7 @@ export function exampleSourceLabel(paperId, paperTitle, groupId) {
 function prepareEntry(entry, highlights) {
   for (const sense of entry.senses) {
     const shown = sense.examples.filter(example => !isStemExample(example) && !isErrorCorrectionGroup(example.source?.groupId))
-    sense.examples = withoutHalfSentences(shown, { textOf: example => cleanExample(example.text),
+    sense.examples = readableExamples(shown, { textOf: example => cleanExample(example.text),
       isOption: example => example.source?.locator?.option !== undefined })
     for (const example of sense.examples) {
       const { paperId, paperTitle, groupId } = example.source

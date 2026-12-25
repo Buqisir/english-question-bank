@@ -109,6 +109,16 @@ check('duplicate sense ids are asked once', calls.filter(call => call.senseId ==
     entryId: 'w:sight', senseIds: ['w:sight#s8'], viewer: { staff: false }, access: open })).examples['w:sight#s8']?.text
     check(`${Object.keys(over)[0]}: never an example, the next row is used`, await pick([8]) === undefined && await pick([8, 9]) === sentence)
   }
+  // 真题句里挖了好几个空：让位给读得通的，哪怕排在后面一批；只有它时照出。语法填空括号里的提示词从不当例句。
+  const crowded = 'They __55__ learned that the sighted man they __56__ was a painter.'
+  const blanks = { ...index, senseOccurrencesById: (entryId, senseId, ids) => ids.map(id => row({ id, ...(id < 7 ? { sentenceText: crowded, start: 28, end: 35 } : {}),
+    ...(id === 8 ? { sentenceText: 'It is not unusual for graders __56__ (sight) birds in the park.', start: 38, end: 43 } : {}) })) }
+  const pickBlanks = async ids => (await fillSenseExamples({ index: { ...blanks, pageSenseOccurrences: () => ({ after: 99, done: true,
+    rows: ids.map(id => ({ id, role: 'passage', tier: id < 7 ? 'gaokao' : 'mock', year: 2024 })) }) },
+  entryId: 'w:sight', senseIds: ['w:sight#s8'], viewer: { staff: false }, access: open })).examples['w:sight#s8']?.text
+  check('a sentence with several blanks gives way to a readable one', await pickBlanks([1, 2, 3, 4, 5, 6, 7]) === sentence)
+  check('it is still used when the sense has nothing else', await pickBlanks([1, 2]) === crowded)
+  check('the bracketed prompt of a blank is never an example', await pickBlanks([8]) === undefined)
   // 头六条都不能用：接着看第七条，不是就此没有例句。
   const many = { ...index, pageSenseOccurrences: () => ({ after: 99, done: true, rows: [1, 2, 3, 4, 5, 6, 7].map(id => ({ id, role: 'passage', tier: id < 7 ? 'gaokao' : 'mock', year: 2024 })) }),
     senseOccurrencesById: (entryId, senseId, ids) => ids.map(id => row({ id, ...(id < 7 ? { cutAtTitle: true } : {}) })) }

@@ -70,5 +70,5 @@ test('全部词条例句：标出的字就是台账那一处的词，没有换�
   console.log(JSON.stringify(count))
   assert.deepEqual(unplaced, [])
   assert.deepEqual(wrong, [])
-  assert.ok(count.examples > 20000)
+  assert.ok(count.examples > 19000)
 })

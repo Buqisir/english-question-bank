@@ -22,7 +22,7 @@ import { createHash } from 'node:crypto'
 import { createOtterIndexService } from '../server/paper-dictionary/otterService.mjs'
 import { createOtterWriter } from '../server/paper-dictionary/otterWriter.mjs'
 import { REHOMED_BEFORE_RECORD } from '../server/paper-dictionary/senseMoves.mjs'
-import { isCutAtTitle, isErrorCorrectionGroup, isHalfSentence, isInsideName, withoutHalfSentences } from '../server/paper-dictionary/exampleRules.mjs'
+import { hasManyBlanks, isBlankPrompt, isCutAtTitle, isErrorCorrectionGroup, isHalfSentence, isInsideName, isReadableSentence, readableExamples } from '../server/paper-dictionary/exampleRules.mjs'
 import { openOtterDictionary, readOtterOccurrence } from '../server/paper-dictionary/otter.mjs'
 import { readSenseSkipList } from '../server/paper-dictionary/senseSkipList.mjs'
 import { buildFormBases, formCounts, formSnapshotFrom, formSnapshotPath, readFormBases } from '../server/paper-dictionary/formBases.mjs'
@@ -770,12 +770,29 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
   assert.equal(isHalfSentence('A) Fill in the form (in English) before you leave.'), false)
   for (const text of ['a) Fill in the form before you leave.', 'You can 1) call us, 2) write to us or 3) visit.', 'x-rays are harmful.',
     'Read the notes (see page 2) before you leave today.']) assert.equal(isHalfSentence(text), false, text)
-  const pick = (...items) => withoutHalfSentences(items.map(([text, option]) => ({ text, option })),
+  const pick = (...items) => readableExamples(items.map(([text, option]) => ({ text, option })),
     { textOf: item => item.text, isOption: item => Boolean(item.option) }).map(item => item.text)
   const [cut, phrase, body] = [['she praised his talent for acting on stage.'], ['His acting talent.', true], ['He has a talent for music.']]
   assert.deepEqual(pick(cut, phrase), [cut[0], phrase[0]], 'an option phrase does not replace a cut-off sentence')
   assert.deepEqual(pick(cut, phrase, body), [body[0], phrase[0]], 'a whole sentence of the passage takes the first place')
   assert.deepEqual(pick(phrase, cut, body), [phrase[0], body[0]], 'the order stays when the first one is not dropped')
+  // 一句里挖了两个以上的空读不通（BUB-710），让位给最多一个空的完整句；只有它时照出。
+  const blanks = ['They __55__ learned that the painting they __56__ was called a treasure.']
+  const oneBlank = ['His __41__ to the music was full of excitement.']
+  assert.equal(hasManyBlanks(blanks[0]), true)
+  assert.equal(hasManyBlanks(oneBlank[0]), false)
+  assert.equal(hasManyBlanks('He was __41 __ and then left.'), false, 'a blank with its number inside is one blank')
+  assert.deepEqual(pick(blanks, oneBlank, body), [oneBlank[0], body[0]])
+  assert.deepEqual(pick(oneBlank, blanks, phrase), [oneBlank[0], phrase[0]])
+  assert.deepEqual(pick(blanks, phrase), [blanks[0], phrase[0]], 'an option phrase does not replace a sentence with blanks')
+  assert.deepEqual(pick(blanks), blanks)
+  assert.deepEqual(pick(cut, blanks, phrase, body), [body[0], phrase[0]])
+  // 语法填空括号里的提示词就是那个空，不当例句。
+  const isPrompt = (text, word) => { const start = [...text.slice(0, text.lastIndexOf(word))].length; return isBlankPrompt(text, start, start + word.length) }
+  assert.equal(isPrompt('It is not unusual for graders __56__ (begin) computer classes.', 'begin'), true)
+  assert.equal(isPrompt('It is not unusual for graders __56__ (begin) computer classes.', 'classes'), false)
+  assert.equal(isPrompt('He saw a(n) __41__ in the yard (garden) today.', 'garden'), false)
+  assert.equal(isPrompt('It is __39__ (especially applicable in an urban setting).', 'urban'), false)
   // 片名、店名里的词不说明词义。
   const inName = (text, word) => { const start = [...text.slice(0, text.indexOf(word))].length; return isInsideName(text, start, start + word.length) }
   assert.equal(inName('The result was Project Wild Thing, a film about children.', 'Thing'), true)
@@ -803,6 +820,10 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
       const body = sense.examples.some(({ text, source }) => !isHalfSentence(text) && source.locator?.option === undefined)
       assert(halves === 0 || !body, `${sense.senseId} shows a cut-off sentence next to a whole one`)
       halfOnly += halves > 0
+      const kind = { textOf: ({ text }) => text, isOption: ({ source }) => source.locator?.option !== undefined }
+      const crowded = sense.examples.some(({ text }) => hasManyBlanks(text))
+      assert(!crowded || !sense.examples.some(example => isReadableSentence(example, kind)), `${sense.senseId} shows a sentence full of blanks next to a readable one`)
+      assert(sense.examples.every(({ text, highlightRanges: [[start, end]] = [[0, 0]] }) => !isBlankPrompt(text, start, end)), `${sense.senseId}: the word is the blank itself`)
     }
   }
   assert(halfOnly > 0, 'senses whose only sentence is cut off keep it')
