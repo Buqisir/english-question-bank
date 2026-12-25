@@ -11,6 +11,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { readJson, ROOT } from './sources.mjs'
+import { shortGloss } from '../../shared/word-books/shortGloss.mjs'
 import { plainPos } from '../../shared/word-books/pos.mjs'
 import { quizImageRank, wordBookFile, wordBookText } from '../../server/word-review/wordBook.mjs'
 
@@ -148,7 +149,7 @@ export function runtimeCard({ card, sense, forms = [], rotation = [], basePath, 
     pos: plainPos(card.pos),
     ipa: { uk: card.phonetics?.uk ?? null, us: card.phonetics?.us ?? null },
     audio: card.audio ? { uk: audio('uk'), us: audio('us') } : null,
-    gloss: card.glossShort,
+    gloss: shortGloss(card.gloss),
     glossFull: card.gloss,
     distractors: choices,
     image: main[0] ? picture(basePath.images, main[0]) : null,
