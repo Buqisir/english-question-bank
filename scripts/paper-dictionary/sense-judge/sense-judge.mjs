@@ -118,7 +118,10 @@ async function api(method, url, body, { restartRetry = CONCENTRATED } = {}) {
   let started = 0
   const response = await fetchThroughDeploy(async () => {
     // 等部署可能等上 25 分钟，重发前再看一眼停写标记。
-    if (url.includes('/api/paper-dictionary/sense-')) await waitStopFile()
+    if (url.includes('/api/paper-dictionary/sense-')) {
+      await waitStopFile()
+      if (CONCENTRATED && method !== 'GET') await waitQuietWindow()
+    }
     started = Date.now() // 等网站更新的时间不算进响应耗时
     return fetch(`${BASE}${url}`, { method, headers: { cookie, ...(body && { 'content-type': 'application/json' }) },
       body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(120_000) })
@@ -812,16 +815,17 @@ async function apply(dir, { dryRun = false, maxRows = 5000 } = {}) {
     appendFileSync(path.join(LIBRARY, 'auto-swept.ndjson'), [...new Set(accepted.map(row => row.paperId))]
       .map(paperId => JSON.stringify({ at, paperId, release: true })).join('\n') + '\n')
   }
-  if (!dryRun && accepted.length && existsSync(path.join(LIBRARY, 'manifest.json'))) {
-    const file = path.join(dir, 'agent-rows.ndjson')
-    writeLines(file, accepted)
+  if (!dryRun && existsSync(path.join(LIBRARY, 'manifest.json'))) {
+    if (accepted.length) writeLines(path.join(dir, 'agent-rows.ndjson'), accepted)
     // 短句和选项（带 rowClass 的行）不进近邻样本库：孤立的一两个词不是用法样本。
+    // 先落 samples-pending 再入库，入库成功才删：这些行已记进 written，入库失败的话下次 apply 从这里补。
+    const pending = path.join(dir, 'samples-pending.ndjson')
     const samples = accepted.filter(row => !row.rowClass)
-    if (samples.length) {
-      const sampleFile = samples.length === accepted.length ? file : path.join(dir, 'agent-samples.ndjson')
-      if (sampleFile !== file) writeLines(sampleFile, samples)
-      execFileSync(PYTHON, [path.join(here, 'neighbor.py'), 'add', '--rows', sampleFile, '--library', LIBRARY, '--source', 'agent'],
+    if (samples.length) appendFileSync(pending, samples.map(row => JSON.stringify(row) + '\n').join(''))
+    if (existsSync(pending)) {
+      execFileSync(PYTHON, [path.join(here, 'neighbor.py'), 'add', '--rows', pending, '--library', LIBRARY, '--source', 'agent'],
         { stdio: ['ignore', 'inherit', 'inherit'] })
+      rmSync(pending)
     }
   }
   const { added, rejudged, same } = result.kinds ?? {}
@@ -1457,8 +1461,9 @@ export function rebuildItems(delta, { skipLines = [], noSense = [], functionWord
     if (held(item)) { skipped.inPendingPhrase += 1; return false }
     return true
   })
+  // 项数按去掉台账之前的算：有一项判过「没有合适义」的题，剩下几项也不能单独写。
   const sizes = new Map()
-  for (const item of items) { const question = clozeQuestion(item); if (question) sizes.set(question, (sizes.get(question) ?? 0) + 1) }
+  for (const item of queue.items.filter(item => !item.candidates.every(id => functionWords.has(id)))) { const question = clozeQuestion(item); if (question) sizes.set(question, (sizes.get(question) ?? 0) + 1) }
   return { skipped, items: items.map(item => {
     const question = clozeQuestion(item)
     return { ...packetItem(item, queue, 0), pendingClass: rebuildClass(item, { seenEntries, judgedBlocks }),
@@ -1558,7 +1563,11 @@ export function markPhraseSwept(dir, packet, answers, { dryRun = false, incomple
     return JSON.stringify({ at: new Date().toISOString(), pick: answer.pick, entryIds: item.entries.map(entry => entry.entryId),
       ...anchorOf(item) })
   })
-  if (skip.length) appendFileSync(path.join(LIBRARY, 'phrase-skip.ndjson'), skip.join('\n') + '\n')
+  // 同一目录重跑不重复记。
+  const skipFile = path.join(LIBRARY, 'phrase-skip.ndjson')
+  const known = new Set(readLines(skipFile).map(line => `${skipKey(line)}|${line.pick}`))
+  const fresh = skip.filter(line => !known.has(`${skipKey(JSON.parse(line))}|${JSON.parse(line).pick}`))
+  if (fresh.length) appendFileSync(skipFile, fresh.join('\n') + '\n')
   // 短语判成误配，里面挂起的实词要回到待判：放回这些卷，下次 daily 重读（指导验收 12-22；漏了这步，2,336 处一直没人判）。
   const released = [...new Set(answers.filter(answer => answer.pick === 'NONE').map(answer => byIdx.get(answer.idx).paperId))]
   if (released.length) appendFileSync(path.join(LIBRARY, 'auto-swept.ndjson'), released

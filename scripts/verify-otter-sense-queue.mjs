@@ -1528,6 +1528,8 @@ async function verifyRebuildPack() {
   const out = rebuildItems(queue, { functionWords: new Set(['w:the']), seenEntries: { 'w:take-part': ['x'], 'w:game': ['x'] }, judgedBlocks: new Set([`p|${old}|h`]) })
   assert.deepEqual(out.items.map(item => [item.surface, item.pendingClass]), [['take part', 'changed-text'], ['new', 'new-entry'], ['game', 'changed-text'], ['game', 'other'], ['game', 'cloze-option'], ['new', 'cloze-option']])
   assert.deepEqual(out.skipped, { functionWords: 1, inPendingPhrase: 1 })
+  const none = { ...queue.items.at(-1), paperId: 'p', senseIds: ['w:new#s1'] }
+  assert.deepEqual(rebuildItems(queue, { noSense: [none] }).items.filter(item => item.optionGroup).map(item => item.optionGroupSize), [2], 'an option settled as no-sense still counts, so the rest of its question stays held')
   assert.ok(out.items.every(item => item.paperId === 'p'), 'delta files carry the paper id at the top only')
   const [first] = rebuildItems({ ...queue, items: [{ ...queue.items[0], sentenceText: 'take part' }] }).items
   assert.equal(first.rowClass, 'short')
