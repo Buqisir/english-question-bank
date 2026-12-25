@@ -1613,33 +1613,48 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     return { accepted: accepted.length, ...counts, rejected, touched: touched.size }
   }
 
+  // 有标注的卷，含已不在库里的。沿主键一份一份跳着找，不扫整张表。
+  function annotatedPapers() {
+    const next = q('SELECT MIN(paper_id) AS id FROM sense_annotation WHERE paper_id > ?')
+    const papers = []
+    for (let id = next.get('').id; id !== null; id = next.get(id).id) papers.push(id)
+    return papers
+  }
+
   // sense-moves.json 的 rehome 表（词条合并）：被并义项的标注按同一位置换到保留词条的义项上，来源、规则版本、判义时间
   // 照抄，旧行删掉；保留词条在该位置已有标注的只删旧行。值为 null（作废）的不动。返回 writeSenseMoves 收的格式。
   // 标注按位置 + 词条存，行还没出现也能先写：之后的增量重建把保留词条的新行直接读成已判（annotationFor），
   // 所以这里不碰出现行、不排重新匹配。
-  function rehomePlans(moves) {
+  // 一份卷一份卷地找：一句扫完整张标注表在生产上占住写线程 28 秒（12-24，80 万行，读 458 MB）。
+  // 给 paperId 只找那份；不给就找全部（检查和小库用）。
+  function rehomePlans(moves, paperId = null) {
     const pairs = Object.entries(moves ?? {}).filter(([from, to]) => typeof to === 'string' && to.includes('#') && from !== to)
     if (!pairs.length) return []
+    if (paperId === null) return annotatedPapers().flatMap(id => rehomePlans(moves, id))
     const claimed = new Set()
-    const items = q(`SELECT a.*, m.value AS target, EXISTS (SELECT 1 FROM sense_annotation b WHERE b.paper_id = a.paper_id
-        AND b.group_id = a.group_id AND b.locator = a.locator AND b.sentence = a.sentence AND b.start_cp = a.start_cp
-        AND b.end_cp = a.end_cp AND b.entry_id = substr(m.value, 1, instr(m.value, '#') - 1)) AS judged
-      FROM sense_annotation a JOIN json_each(?) m ON a.sense_id = m.key ORDER BY a.paper_id, a.rowid`)
-      .all(JSON.stringify(Object.fromEntries(pairs))).map(row => {
+    const targets = new Map(pairs)
+    const has = q(`SELECT 1 FROM sense_annotation WHERE paper_id = ? AND group_id = ? AND locator = ? AND sentence = ? AND start_cp = ?
+        AND end_cp = ? AND entry_id = ?`)
+    // 先按词条在主键索引里筛（主键末列就是 entry_id），只有被并词条的行才去读整行。
+    const items = q(`SELECT * FROM sense_annotation WHERE rowid IN (SELECT rowid FROM sense_annotation
+        WHERE paper_id = ? AND entry_id IN (SELECT value FROM json_each(?))) ORDER BY rowid`)
+      .all(paperId, JSON.stringify([...new Set(pairs.map(([from]) => from.split('#')[0]))]))
+      .filter(row => targets.has(row.sense_id)).map(row => {
+        const target = targets.get(row.sense_id)
         const old = { paperId: row.paper_id, groupId: row.group_id, locator: row.locator, sentence: row.sentence, start: row.start_cp,
           end: row.end_cp, entryId: row.entry_id, surface: row.surface, blockHash: row.block_hash, senseId: row.sense_id,
           source: row.source, ruleVersion: row.rule_version, annotatedAt: row.annotated_at }
-        const entryId = row.target.split('#')[0]
+        const entryId = target.split('#')[0]
         const key = JSON.stringify([row.paper_id, row.group_id, row.locator, row.sentence, row.start_cp, row.end_cp, entryId])
-        const kept = Boolean(row.judged) || claimed.has(key)
+        const kept = Boolean(has.get(row.paper_id, row.group_id, row.locator, row.sentence, row.start_cp, row.end_cp, entryId)) || claimed.has(key)
         claimed.add(key)
         return { paperId: row.paper_id, blockKey: null, groupId: row.group_id, locator: row.locator, sentence: row.sentence,
           start: row.start_cp, end: row.end_cp, blockHash: row.block_hash, entryId: row.entry_id,
-          outcome: kept ? 'targetKept' : 'moved', to: row.target, oldRows: 1,
-          ops: [{ op: 'delete', row: old }, ...(kept ? [] : [{ op: 'insert', row: { ...old, entryId, senseId: row.target } }])],
+          outcome: kept ? 'targetKept' : 'moved', to: target, oldRows: 1,
+          ops: [{ op: 'delete', row: old }, ...(kept ? [] : [{ op: 'insert', row: { ...old, entryId, senseId: target } }])],
           occurrence: null, rematch: false, undoRematch: true }
       })
-    return [...Map.groupBy(items, item => item.paperId)].map(([paperId, own]) => ({ paperId, items: own }))
+    return items.length ? [{ paperId, items }] : []
   }
 
   // 义项改挂（senseMoves.mjs 归类好的 plans，每份卷一项）：一次调用一个事务。标注表按 ops 逐行改，日志每处一行；
@@ -2488,7 +2503,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
       }
     },
     get generation() { return Number(meta('generation') ?? 0) },
-    replacePaper, replacePaperSteps, writeOpen: () => stepsOpen, removePaper, removePaperSteps, fillPaperCountsSteps, syncSenseSkipSteps, markPaperFailed, recomputeStats, recomputeStatsSteps, recomputeAllStats, auditStatsSteps, writeSenseAnnotations, rehomePlans, writeSenseMoves, writeSenseMisfits,
+    replacePaper, replacePaperSteps, writeOpen: () => stepsOpen, removePaper, removePaperSteps, fillPaperCountsSteps, syncSenseSkipSteps, markPaperFailed, recomputeStats, recomputeStatsSteps, recomputeAllStats, auditStatsSteps, writeSenseAnnotations, annotatedPapers, rehomePlans, writeSenseMoves, writeSenseMisfits,
     syncEntries, syncEntriesSteps, indexedPapers, matchKeys, hasMatchKeys, applyMatchKeys, transcriptPapers, grammarFillPapers,
     papersWithTokensSteps, recentFrom, statEntryIds, dirtyEntryIds, pendingIndexes, pendingQueueIndexes, obsoleteIndexes, listsReady,
     setHeavyStep: fn => { heavyStep = fn ?? (() => false) }, warmIndexSteps,
