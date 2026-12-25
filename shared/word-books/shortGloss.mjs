@@ -8,6 +8,8 @@ const SEPARATOR = /[；;，,、/]/u
 // 讲用法和归类的括号，不是意思的一部分。
 const USAGE = /用于|用在|常用|常与|后接|指|强调|加强|语气|称呼|总称|宾格|单位|体裁|学科|构成|表示|回应/u
 const SHORT_NOTE = 6
+// 整项都在讲用法的（「百分之……，跟在数字后面」的后半句）不是意思。「跟在……后面」是意思，「用于擦拭的布」也是。
+const USAGE_ITEM = /^(?:用于|用在|跟在|后接|后跟|常与)[^…]*(?:前|后|前面|后面|连用)$/u
 
 /** 按分隔号切开，括号里的不切。 */
 function items(text) {
@@ -38,6 +40,7 @@ function withNeededNotes(item) {
 export function shortGloss(gloss) {
   const text = String(gloss ?? '').replace(/…+|\.{3,}/gu, '……').trim()
   // 只有括号的释义（「（构成疑问或否定）」）去掉就空了，照原样给。
-  const kept = items(text).map((item) => withNeededNotes(item).replace(/[\s.。]/gu, '')).filter(Boolean)
+  const kept = items(text).map((item) => withNeededNotes(item).replace(/[\s.。]/gu, ''))
+    .filter((item, i) => item && (i === 0 || !USAGE_ITEM.test(item)))
   return kept.slice(0, 2).join('；') || text
 }
