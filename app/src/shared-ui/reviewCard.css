@@ -56,6 +56,15 @@
   font: italic 400 18px var(--card-serif);
 }
 
+/* 一项释义一整块；项内只在词和词之间折，两行长短差不多。 */
+.eqb-gloss-item {
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  word-break: keep-all;
+}
+
 .eqb-review-card-sentence {
   font: 400 20px/1.5 var(--card-serif);
   overflow-wrap: anywhere;
@@ -76,6 +85,10 @@
   height: 1em;
   border-bottom: 2px solid var(--eqb-color-text);
   vertical-align: -0.1em;
+}
+
+.eqb-review-card-gap {
+  white-space: nowrap;
 }
 
 .eqb-review-card-picture {
@@ -125,6 +138,19 @@
   font-size: 17px;
 }
 
+/* 没有配图：真题这句就是主角，和配图的句子一个样子。 */
+.eqb-review-card[data-plain] .eqb-review-card-exam {
+  justify-items: center;
+  padding: 0;
+  background: none;
+  text-align: center;
+}
+
+.eqb-review-card[data-plain] .eqb-review-card-exam .eqb-review-card-sentence {
+  font-size: 20px;
+  line-height: 1.5;
+}
+
 .eqb-review-card-note {
   color: var(--eqb-color-text-secondary);
   font-size: 15px;
@@ -148,7 +174,8 @@
     font-size: 32px;
   }
 
-  .eqb-review-card-sentence {
+  .eqb-review-card-sentence,
+  .eqb-review-card[data-plain] .eqb-review-card-exam .eqb-review-card-sentence {
     font-size: 18px;
   }
 

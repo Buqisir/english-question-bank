@@ -29,14 +29,54 @@ function placesOf(text: string, words: readonly (string | null | undefined)[]) {
     .map(match => ({ start: match.index, end: match.index + match[0].length }))
 }
 
-export function StudySentence({ text, places, blank }: { text: string; places: readonly { start: number; end: number }[]; blank?: boolean }) {
+const zhWords = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter('zh', { granularity: 'word' }) : null
+
+/** 词和词之间才能折行（样式里 keep-all 挡住别处；标点后面照常能折）。 */
+function byWord(text: string): ReactNode[] {
+  if (!zhWords) return [text]
+  const parts: ReactNode[] = []
+  let word = false
+  for (const { segment, index, isWordLike } of zhWords.segment(text)) {
+    if (word && isWordLike) parts.push(<wbr key={index} />)
+    parts.push(segment)
+    word = isWordLike === true
+  }
+  return parts
+}
+
+/**
+ * 释义：括号外的「；」隔开的每一项是一整块，一行放不下先整项换行，还放不下才在项内按词折，不把一个词拆成两行。
+ * lead 是词性这类要和第一项待在一起的。
+ */
+export function GlossText({ text, lead }: { text: string; lead?: ReactNode }) {
+  const items: string[] = []
+  let depth = 0
+  let from = 0
+  for (let at = 0; at < text.length; at += 1) {
+    if (/[（(]/u.test(text[at])) depth += 1
+    else if (/[）)]/u.test(text[at])) depth = Math.max(0, depth - 1)
+    else if (text[at] === '；' && !depth) { items.push(text.slice(from, at + 1)); from = at + 1 }
+  }
+  if (from < text.length) items.push(text.slice(from))
+  return <>{items.map((item, index) => <span key={index} className="eqb-gloss-item">{index === 0 && lead}{byWord(item)}</span>)}</>
+}
+
+/** 规则变形的词尾（inspired 的 ed）：填进去的是原形，词尾印在空后面才读得通。去 e、双写、变 y 的不拆。 */
+function endingOf(form: string, headword: string) {
+  const ending = form.toLowerCase().startsWith(headword.toLowerCase()) ? form.slice(headword.length) : ''
+  return /^(?:s|es|d|ed|ing|r|er|st|est|['’]s)$/iu.test(ending) ? ending : ''
+}
+
+export function StudySentence({ text, places, blank, headword = '' }: { text: string; places: readonly { start: number; end: number }[]; blank?: boolean; headword?: string }) {
   // 只剩半边引号的句子，缺的那半只在这里画，位置不用挪（BUB-572）。
   const quotes = missingQuotes(text)
   const parts: ReactNode[] = []
   let from = 0
   for (const { start, end } of places) {
+    const ending = blank && endingOf(text.slice(start, end), headword)
     parts.push(text.slice(from, start), blank
-      ? <span key={start} className="eqb-review-card-blank" role="img" aria-label="空格" />
+      ? <span key={start} className="eqb-review-card-gap"><span className="eqb-review-card-blank" role="img" aria-label="空格" />
+        {ending && <span className="eqb-review-card-ending">{ending}</span>}</span>
       : <strong key={start} className="eqb-review-card-target">{text.slice(start, end)}</strong>)
     from = end
   }
@@ -47,9 +87,9 @@ function Picture({ picture, headword, blank, filled }: { picture: ReviewCardPict
   const [broken, setBroken] = useState(false)
   const places = picture.en ? placesOf(picture.en, blank && !filled ? [picture.highlight, headword] : [picture.highlight]) : []
   return <figure className="eqb-review-card-picture">
-    {!broken && <img src={picture.src} alt={blank && !filled ? '' : picture.alt} draggable={false} onError={() => setBroken(true)} />}
+    {!broken && <img decoding="sync" src={picture.src} alt={blank && !filled ? '' : picture.alt} draggable={false} onError={() => setBroken(true)} />}
     {picture.en && <figcaption>
-      <StudySentence text={picture.en} places={places} blank={blank && !filled} />
+      <StudySentence text={picture.en} places={places} blank={blank && !filled} headword={headword} />
       {picture.zh && <span>{picture.zh}</span>}
     </figcaption>}
   </figure>
@@ -75,7 +115,7 @@ export function ReviewCard({ face, headword, pos, ipa, gloss, picture, sentence,
 }) {
   if (face === 'blank') return <div className="eqb-review-card" data-face="blank">
     {picture?.en ? <Picture picture={picture} headword={headword} blank filled={filled} />
-      : sentence && <StudySentence text={sentence.en} blank={!filled} places={filled ? [sentence.target] : merge([sentence.target, ...placesOf(sentence.en, [sentence.en.slice(sentence.target.start, sentence.target.end), headword])])} />}
+      : sentence && <StudySentence text={sentence.en} blank={!filled} headword={headword} places={filled ? [sentence.target] : merge([sentence.target, ...placesOf(sentence.en, [sentence.en.slice(sentence.target.start, sentence.target.end), headword])])} />}
   </div>
 
   const head = <div className="eqb-review-card-head">
@@ -92,7 +132,7 @@ export function ReviewCard({ face, headword, pos, ipa, gloss, picture, sentence,
   const exam = sentence && sentence.en !== picture?.en ? sentence : null
   return <div className="eqb-review-card" data-face="back" data-plain={!picture || undefined}>
     {head}
-    <p className="eqb-review-card-gloss">{pos && <i lang={/^[a-z]/u.test(pos) ? 'en' : undefined}>{pos}</i>} {gloss}</p>
+    <p className="eqb-review-card-gloss"><GlossText text={gloss} lead={pos && <><i lang={/^[a-z]/u.test(pos) ? 'en' : undefined}>{pos}</i> </>} /></p>
     {picture && <Picture picture={picture} headword={headword} />}
     {exam && (!note || !picture) && <section className="eqb-review-card-exam" aria-label="真题里的句子">
       <StudySentence text={exam.en} places={[exam.target]} />

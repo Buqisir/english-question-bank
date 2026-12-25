@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react'
 export function createStudyFiles() {
   const urls = new Map<string, string>()
   const asked = new Set<string>()
+  /** 图先解好码，换到那张时和字一起出来。 */
+  const decoded: HTMLImageElement[] = []
   return {
     prepare(paths: readonly string[]) {
       for (const path of paths) {
@@ -12,13 +14,23 @@ export function createStudyFiles() {
         fetch(path).then(response => {
           if (!response.ok) throw new Error(String(response.status))
           return response.blob()
-        }).then(blob => { urls.set(path, URL.createObjectURL(blob)) }).catch(() => { asked.delete(path) })
+        }).then(async blob => {
+          const url = URL.createObjectURL(blob)
+          if (blob.type.startsWith('image/')) {
+            const image = new Image()
+            image.src = url
+            decoded.push(image)
+            await image.decode().catch(() => {})
+          }
+          urls.set(path, url)
+        }).catch(() => { asked.delete(path) })
       }
     },
     urlOf: (path: string) => urls.get(path) ?? path,
     dispose() {
       for (const url of urls.values()) URL.revokeObjectURL(url)
       urls.clear()
+      decoded.length = 0
       asked.clear()
     },
   }

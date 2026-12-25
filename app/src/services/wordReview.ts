@@ -60,8 +60,8 @@ export type WordReviewSummary = {
   mastery: { fresh: number; learning: number; known: number }
   total: number
   reviewedToday: number
-  /** 背词页今天给几个，和 session 同一套算法；today、due、newToday 是旧算法，对不上。done：今天已经背了几个。 */
-  plan: { reviews: number; newWords: number; minutes: number; done: number }
+  /** 背词页今天给几个，和 session 同一套算法；today、due、newToday 是旧算法，对不上。done：今天已经背了几个；bookWords：选了的词书一共几个词。 */
+  plan: { reviews: number; newWords: number; minutes: number; done: number; bookWords: number }
 }
 
 function timeZone() {

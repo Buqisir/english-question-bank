@@ -222,7 +222,7 @@ export function listeningTodayRow(summary) {
  * @param options.now            测试用
  * @param options.timeZone       学习者的时区，错题「隔天做对才算会」按它分天
  */
-export function buildMySpaceOverview({ db, learnerId, listening = true, labelSnapshot = null, listeningToday, reviewToday = 0, bankDb = null, sourceNames = createSourceNames(), now = new Date(), timeZone }) {
+export function buildMySpaceOverview({ db, learnerId, listening = true, labelSnapshot = null, listeningToday, wordStudy = null, bankDb = null, sourceNames = createSourceNames(), now = new Date(), timeZone }) {
   const shelf = {}
   const today = []
 
@@ -261,7 +261,12 @@ export function buildMySpaceOverview({ db, learnerId, listening = true, labelSna
     candidates.push({ module: 'drafts', kind: 'continue', source: 'draft-paper', id, title, itemCount, at: updatedAt, ...(preview ? { preview } : {}) })
   }
   // 今天背词：没有「最近动过」的时间，排在后面。
-  if (reviewToday > 0) candidates.push({ module: 'vocabulary', kind: 'due', source: 'word-review', count: reviewToday, at: null })
+  // 一个都没背过的不报数（像没做完的作业），只介绍有什么可背：kind 是 intro，页面判断「桌上空着」时不算它。
+  if (wordStudy?.studied) {
+    if (wordStudy.today > 0) candidates.push({ module: 'vocabulary', kind: 'due', source: 'word-review', count: wordStudy.today, at: null })
+  } else if (wordStudy && (wordStudy.bookWords || wordStudy.notebookWords)) {
+    candidates.push({ module: 'vocabulary', kind: 'intro', source: 'word-review', bookWords: wordStudy.bookWords, notebookWords: wordStudy.notebookWords, at: null })
+  }
   // 我的进展（二期）：听力按设问类型数做对 / 做过；没作答就不给这个键，页面整层不出。
   const progress = {}
   if (listening && hasTable(db, 'listening_attempts')) {

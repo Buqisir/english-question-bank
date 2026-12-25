@@ -38,6 +38,9 @@ export const mySpaceCopy = {
   wordReview: '今天背词',
   wordReviewMeta: (count: number) => `${count} 个`,
   wordReviewAction: '去背',
+  wordIntro: '獭獭背词',
+  wordIntroMeta: (bookWords: number, notebookWords: number) => bookWords ? `高中课标词 ${bookWords.toLocaleString('en-US')} 个` : `生词本 ${notebookWords.toLocaleString('en-US')} 个`,
+  wordIntroAction: '开始',
   groupType: (type: string) => GROUP_TYPE_NAMES[type] ?? '',
 
   notebooks: '听力题本',

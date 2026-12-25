@@ -118,15 +118,18 @@
   color: var(--eqb-color-danger-text);
 }
 
-.eqb-button[data-tone='quiet']:hover:not(:disabled, [aria-disabled='true']),
-.eqb-button[data-tone='subtle']:hover:not(:disabled, [aria-disabled='true']),
-.eqb-button[data-tone='strong']:hover:not(:disabled, [aria-disabled='true']) {
-  background: var(--eqb-color-state-hover);
-  color: var(--eqb-color-text);
-}
+/* 悬停底只给真有悬停的设备：触屏点完，浏览器还认为停在那只键上，底色会一直留着（BUB-405，2026-12-24）。 */
+@media (hover: hover) {
+  .eqb-button[data-tone='quiet']:hover:not(:disabled, [aria-disabled='true']),
+  .eqb-button[data-tone='subtle']:hover:not(:disabled, [aria-disabled='true']),
+  .eqb-button[data-tone='strong']:hover:not(:disabled, [aria-disabled='true']) {
+    background: var(--eqb-color-state-hover);
+    color: var(--eqb-color-text);
+  }
 
-.eqb-button[data-tone='danger']:hover:not(:disabled, [aria-disabled='true']) {
-  background: var(--eqb-color-state-hover);
+  .eqb-button[data-tone='danger']:hover:not(:disabled, [aria-disabled='true']) {
+    background: var(--eqb-color-state-hover);
+  }
 }
 
 /* 打开着的触发键（菜单、弹出面板开着时 aria-expanded=true）：保持选中的样子——选中底、墨字，
@@ -147,8 +150,10 @@
   font-weight: 600;
 }
 
-.eqb-button[data-tone='primary']:hover:not(:disabled, [aria-disabled='true']) {
-  background: var(--eqb-color-accent-fill-hover);
+@media (hover: hover) {
+  .eqb-button[data-tone='primary']:hover:not(:disabled, [aria-disabled='true']) {
+    background: var(--eqb-color-accent-fill-hover);
+  }
 }
 
 /* 石板墨填充：只给短标签（DESIGN.md §2 Ink-Action Rule）。 */
@@ -158,8 +163,10 @@
   font-weight: 600;
 }
 
-.eqb-button[data-tone='solid']:hover:not(:disabled, [aria-disabled='true']) {
-  background: var(--eqb-color-action-hover);
+@media (hover: hover) {
+  .eqb-button[data-tone='solid']:hover:not(:disabled, [aria-disabled='true']) {
+    background: var(--eqb-color-action-hover);
+  }
 }
 
 /* 建议：对卷面的一条建议，点了就采纳（草稿卷「建议前置分页」，2026-11-15 加）。不是主键，不抢墨：
@@ -185,9 +192,11 @@
 }
 
 /* 悬停：和透明底几种一样垫悬停灰、字提到墨色。 */
-.eqb-button[data-tone='suggest']:hover:not(:disabled, [aria-disabled='true']) {
-  background: var(--eqb-color-state-hover);
-  color: var(--eqb-color-text);
+@media (hover: hover) {
+  .eqb-button[data-tone='suggest']:hover:not(:disabled, [aria-disabled='true']) {
+    background: var(--eqb-color-state-hover);
+    color: var(--eqb-color-text);
+  }
 }
 
 /* 放在会滑动悬停底的列表里（FluidHoverList，比如顶栏）时，底由列表画，按钮自己不再垫，
