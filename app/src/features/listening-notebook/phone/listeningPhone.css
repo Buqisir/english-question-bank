@@ -652,56 +652,13 @@
     line-height: 1.5;
   }
 
-  .material-practice[data-phase='answer'] .notebook-choice {
-    align-items: center;
-    gap: var(--eqb-space-3);
-    min-height: 52px;
+  /* 行的样子在共享的 ChoiceList 里，这里只管行里的英文和组下面的空。 */
+  .material-practice[data-phase='answer'] .eqb-choices {
     margin-bottom: var(--eqb-space-2);
-    padding: var(--eqb-space-2) var(--eqb-space-3);
-    border: 1px solid var(--eqb-color-border);
-    border-radius: var(--eqb-radius-card);
-    background: var(--eqb-color-paper);
-    transition: background-color var(--motion-state), border-color var(--motion-state);
-    -webkit-tap-highlight-color: transparent;
   }
 
-  .material-practice[data-phase='answer'] .notebook-choice > .notebook-paper {
+  .eqb-choice > .notebook-paper {
     line-height: 1.45;
-  }
-
-  .material-practice[data-phase='answer'] .notebook-choice input {
-    position: absolute;
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  .material-practice[data-phase='answer'] .notebook-choice:has(input:checked) {
-    border-color: var(--eqb-color-action);
-    background: var(--eqb-color-state-selected);
-    box-shadow: inset 0 0 0 1px var(--eqb-color-action);
-  }
-
-  .material-practice[data-phase='answer'] .notebook-choice:has(input:focus-visible) {
-    outline: 2px solid var(--eqb-color-action);
-    outline-offset: 2px;
-  }
-
-  .notebook-choice-letter {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 30px;
-    height: 30px;
-    border-radius: var(--eqb-radius-circle);
-    background: var(--eqb-color-desk);
-    font-size: var(--eqb-font-size-sm);
-    font-weight: 600;
-    transition: background-color var(--motion-state), color var(--motion-state);
-  }
-
-  .notebook-choice:has(input:checked) > .notebook-choice-letter {
-    background: var(--eqb-color-action);
-    color: var(--eqb-color-paper);
   }
 
   .material-answer-bar {
