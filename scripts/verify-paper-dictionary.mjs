@@ -2083,7 +2083,7 @@ async function verifyBrowser() {
       !(await phraseHref('experienced', false, { optionClass: 'cloze-option', leadSenseId: null })).includes('wordSense')
       && (await phraseHref('experienced', true, {})).includes('wordSense='))
     // 超纲词条（BUB-595）：同一张卡，标「超纲」，没有「本文」，不去问本文义。
-    const extraWordCard = await optionCard('abhorrent', openOtterDictionary(rootDir).entryById('x:abhorrent'), null, { otterSenseId: null })
+    const extraWordCard = await optionCard('abhorrent', { ...openOtterDictionary(rootDir).entryById('x:abhorrent'), offSyllabus: true }, null, { otterSenseId: null })
     check('an extra entry uses the usual card: 超纲, IPA, part of speech and gloss, no 本文 and no sense call',
       ['超纲', '/əbˈhɒrənt/', 'adj.', '令人憎恨的', '完整词条'].every(text => extraWordCard.text.includes(text))
       && !extraWordCard.text.includes('本文') && extraWordCard.senseCalls === 0, JSON.stringify(extraWordCard))

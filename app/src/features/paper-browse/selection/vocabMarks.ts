@@ -7,8 +7,8 @@ import { blockWordLocator } from '../../../../../shared/paper-selection/indexTex
 import type { PaperVocabReport, VocabReportPassage } from '../../../services/paperDictionary.ts'
 import type { PaperSelectionSourceView } from './mapDomSelection.ts'
 
-/** 查词卡里的一行；null 是普通词、派生词、有注释的词，不加。senseId：熟词生义说的是哪个义项。 */
-export type VocabVerdict = { line: string | null; senseId?: string }
+/** 查词卡里的一行；null 是普通词、派生词、有注释的词，不加。senseId：熟词生义说的是哪个义项。off：这一处算超纲。 */
+export type VocabVerdict = { line: string | null; senseId?: string; off?: true }
 type Span = { streamId: string; start: number; end: number }
 export type VocabMark = Span & { colour?: 'red' | 'yellow'; verdict: VocabVerdict }
 
@@ -46,7 +46,7 @@ export function vocabMarksOf(report: PaperVocabReport, source: PaperSelectionSou
     for (const token of passage.tokens) {
       if (token.class === 'pending') continue
       const span = spanOf(token)
-      if (span) marks.push({ ...span, verdict: { line: tokenLine(token) }, ...(passage.status === 'ready' && token.colour ? { colour: token.colour } : {}) })
+      if (span) marks.push({ ...span, verdict: { line: tokenLine(token), ...(token.colour === 'red' ? { off: true as const } : {}) }, ...(passage.status === 'ready' && token.colour ? { colour: token.colour } : {}) })
     }
     // 生义排在后面找得到：课标词同一处已有一条不带话的。
     for (const sense of passage.senses) {

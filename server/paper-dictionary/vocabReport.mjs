@@ -14,6 +14,7 @@ import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { wordOrdinal } from '../../shared/paper-selection/indexText.mjs'
 import { splitSentences } from '../../shared/paper-selection/segmentation.mjs'
+import { knownTier } from '../../shared/paper-dictionary/strayWord.mjs'
 import { judgedPhraseParts, coveredByParts } from './phraseCover.mjs'
 import { measuredReport, readVocabReference, vocabReference } from './vocabReference.mjs'
 
@@ -35,6 +36,22 @@ export const reportFamilyOf = groupId => {
 const ON_SYLLABUS = new Set(['derived', 'only-3100', 'listed-derived', 'listed', 'variant', 'number'])
 /** 题干、选项里点的词：同一写法在表里已归为课标、派生或只在 3100，词卡就不出旧的「超纲」标签（报告只判正文，不能两处说法相反）。 */
 export const onSyllabus = (tables, surface) => ON_SYLLABUS.has(tables.words.get(wordForm(surface))?.[0])
+
+/**
+ * 词条页、点词卡的「超纲」标签：归类只记在 words.json 一处，先看点的那个写法，再看词头；表里没有才看词条自己的 indexTier。
+ * 语气词、缩写、拼音不算课标词，也不算超纲。难度、看板、找题筛选仍读 indexTier，和这里无关。
+ */
+// 词头和表里那一行只是同形：wed「结婚」、mar「损坏」，不是星期三、三月的缩写。
+const LABEL_HOMOGRAPHS = new Set(['x:wed', 'x:mar'])
+export function offSyllabusLabel(tables, entry, surface = null) {
+  if (entry.kind === 'phrase' || entry.properName || entry.yiwuLists?.length || entry.lists?.some(list => list === '3000' || list === '3100')) return false
+  for (const word of LABEL_HOMOGRAPHS.has(entry.entryId) ? [] : [surface, entry.headword]) {
+    const row = word ? tables.words.get(wordForm(word)) : null
+    if (word && NUMBERS.has(wordForm(word))) return false
+    if (row && row[0] !== 'split') return row[0] === 'off'
+  }
+  return !entry.curriculumRoot && !knownTier(entry)
+}
 
 const RANK = { junior: 0, senior: 1, only3100: 2, none: 9 }
 const WORD = /[A-Za-zÀ-ÿ]+(?:[’'][A-Za-z]+)*(?:-[A-Za-zÀ-ÿ]+(?:[’'][A-Za-z]+)*)*/gu
@@ -227,7 +244,7 @@ export function classifyPassage(source, { family, judgment = null, lexicon, tabl
     if (word.length === 1 && !['a', 'i', 'o'].includes(word)) return { class: 'excluded', why: 'abbreviation' }
     if (is('pinyin') || judgment?.pinyin?.includes(word)) return { class: 'excluded', why: 'pinyin' }
     let rank = lexicon.best(word)
-    if (rank === RANK.none && word.endsWith('s') && !row && !lexicon.derivedFrom(word)) rank = lexicon.best(word.slice(0, -1))
+    if (rank === RANK.none && /[^s]s$/u.test(word) && !row && !lexicon.derivedFrom(word)) rank = lexicon.best(word.slice(0, -1))
     if (rank === RANK.none && word.includes('’')) {
       const head = word.split('’')[0]
       rank = lexicon.best(head) < RANK.none ? lexicon.best(head) : RANK.junior
