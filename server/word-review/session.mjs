@@ -8,6 +8,7 @@ import {
 } from './plan.mjs'
 
 const KNOWN_STABILITY_DAYS = 21
+const isKnown = (row) => row.state === State.Review && row.stability >= KNOWN_STABILITY_DAYS
 
 /** 今天给哪几张：复习哪些、新词哪些、几分钟。背词页（buildSession）和首页的「今天几个」（planOf）都从这里来，不会对不上。 */
 function pickToday({
@@ -165,7 +166,9 @@ export function buildSession(input) {
   next.newWords = Math.min(next.newWords, freshLeft)
 
   const learnedKeys = new Map(cards.filter((row) => row.reps > 0)
-    .flatMap((row) => keysOf.get(row.id).map((key) => [key, row.state === State.Review && row.stability >= KNOWN_STABILITY_DAYS])))
+    .flatMap((row) => keysOf.get(row.id).map((key) => [key, isKnown(row)])))
+  // 生词本：它自己的卡，加上和它共用的词书卡。
+  const fromNotebook = cards.filter((row) => row.source_kind === 'notebook' || row.anchor.placeIds?.length)
   const inBook = bookWords.filter(({ senseKey }) => learnedKeys.has(senseKey))
   return {
     asOf: at.toISOString(),
@@ -175,6 +178,7 @@ export function buildSession(input) {
     doneToday,
     tomorrow: { count: next.reviews + next.newWords, minutes: minutesFor({ ...next, secondsEach }) },
     bookProgress: { learned: inBook.length, known: inBook.filter(({ senseKey }) => learnedKeys.get(senseKey)).length, total: bookWords.length },
+    notebookProgress: { learned: fromNotebook.filter((row) => row.reps > 0).length, known: fromNotebook.filter(isKnown).length, total: fromNotebook.length },
     reviews: reviewCards,
     newWords: newCards,
   }

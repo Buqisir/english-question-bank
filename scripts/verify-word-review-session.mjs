@@ -499,6 +499,24 @@ check('自动收词关着、有的生词后来没了释义：首页的数还是�
   assert.equal(me.session().newWords.length, 4)
 })
 
+check('生词本的进度：和词书共用的卡两边都算，只在词书里的不算；关了自动收词照样给', () => {
+  const me = student()
+  assert.deepEqual(me.session().notebookProgress, { learned: 0, known: 0, total: 0 })
+  me.answer(bookCard(0), 'good')
+  me.answer(bookCard(1), 'good')
+  me.collect(name(0))
+  me.collect(name(2))
+  me.collect(name(3))
+  me.session()
+  me.answer({ cardId: me.cards().find((card) => card.headword === name(2)).id }, 'good')
+  me.db.prepare('UPDATE word_review_cards SET state = 2, stability = 30 WHERE headword = ?').run(name(0))
+  const progress = () => { const { bookProgress, notebookProgress } = me.session(); return [bookProgress, notebookProgress] }
+  const expected = [{ learned: 3, known: 1, total: 40 }, { learned: 2, known: 1, total: 3 }]
+  assert.deepEqual(progress(), expected)
+  me.review.savePrefs('u', { autoFromNotebook: false })
+  assert.deepEqual(progress(), expected)
+})
+
 check('退回旧版时并过的卡，换回来不能撤', () => {
   const me = student()
   me.seed(1)
