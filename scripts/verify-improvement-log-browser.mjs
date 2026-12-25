@@ -2,7 +2,8 @@
 // 改进日志（BUB-639）在真页面上走一遍：真服务器（要登录的模式）、真前端、真 Chromium。
 //   学生扫码听写页（不登录）：断网时先不发、连上再发；抛错、渲染出错、代码块加载失败各一条，同一个错只记一次，
 //     一次打开最多 20 条；离开时补报按下后卡住的一次；日志里没有分享码。
-//   老师：整卷双击点词、词典搜一个没有的词、断网查词；草稿卷删一篇再撤销，各有对应的一条，没有账号。
+//     渲染出错有兜底页，重新加载能恢复。
+//   老师：点个人空间时代码取不到，有兜底页，后退和重新加载都能恢复；整卷双击点词、词典搜一个没有的词、断网查词；草稿卷删一篇再撤销，各有对应的一条，没有账号。
 //   接口回 500、总开关关掉：页面照常；关掉后服务器一条不写，页面这次打开不再发。
 import assert from 'node:assert/strict'
 import { spawn, spawnSync } from 'node:child_process'
@@ -112,7 +113,12 @@ async function guestFlow(browser, base) {
   await page.goto(dictationUrl(base))
   const [render] = await waitForEntry('渲染出错', entry => entry.event === 'error' && entry.visit !== thrown.visit)
   assert.match(render.at || '', /features\/listening-dictation\/\w+\.tsx?:\d+:\d+$/)
-  pass('React 没接住的渲染报错记到了，带位置')
+  // 错误边界接住以后（BUB-708）照样要记到；页面换成「页面暂时打不开」，修好后点「重新加载」能回来。
+  await page.getByText('页面暂时打不开').waitFor()
+  await page.unroute('**/api/public/listening-dictations/**')
+  await page.getByRole('button', { name: '重新加载' }).click()
+  await page.getByText('没有找到这份听写单').waitFor()
+  pass('渲染报错：有兜底页不空白，记到了，带位置；重新加载能恢复')
 
   await page.route('**/PublicListeningDictationPage.tsx*', route => route.abort())
   await page.goto(dictationUrl(base))
@@ -199,6 +205,26 @@ async function teacherFlow(browser, base) {
   assert.ok(login.ok(), '老师能登录')
   const { cookies } = await context.storageState()
   await waitForDictionary(base, { cookie: cookies.map(({ name, value }) => `${name}=${value}`).join('; ') })
+
+  // 开着首页时页面代码取不到了（赶上部署）：不空白，后退回得去，重新加载进得去那一页（BUB-708）。
+  await page.goto(`${base}/`)
+  const mySpace = page.getByRole('button', { name: '个人空间' }).first()
+  await mySpace.waitFor()
+  await page.route('**/MySpaceHome.tsx*', route => route.abort())
+  await mySpace.click()
+  const broken = page.getByText('页面暂时打不开')
+  await broken.waitFor()
+  const [lost] = await waitForEntry('点进去的页面代码取不到', entry => entry.event === 'chunk' && entry.accountType === 'teacher')
+  assert.equal(lost.file, 'MySpaceHome.tsx')
+  assert.equal(await page.evaluate(() => document.documentElement.matches('[data-page-pending], [data-page-veil]')), false)
+  await page.goBack()
+  await mySpace.click()
+  await broken.waitFor()
+  await page.unroute('**/MySpaceHome.tsx*')
+  await page.getByRole('button', { name: '重新加载' }).click()
+  await page.locator('.my-space-home, [class*="my-space"]').first().waitFor()
+  assert.equal(await broken.count(), 0)
+  pass('开着页面时代码取不到：有兜底页，记到了；后退和重新加载都能恢复')
 
   await page.goto(`${base}/?view=word&w=town`)
   const box = page.getByPlaceholder('输入单词或短语')

@@ -1,5 +1,5 @@
 import { tracePaperOpen } from './services/paperOpenTrace'
-import { StrictMode } from 'react'
+import { StrictMode, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 import './index.css'
@@ -7,6 +7,7 @@ import { preloadPaperFonts } from './shared-ui/papersurface/preloadPaperFonts.ts
 import { discardPaperBrowseBoot, readPaperBrowseTarget, readPaperSheetItems, startPaperBrowseBoot,
   startPaperSheetBoot } from './auth/paperBrowseBoot.ts'
 import { installClientLog, reportPageError } from './services/clientLog.ts'
+import { PageErrorBoundary } from './components/PageErrorBoundary.tsx'
 import { readMotionMs } from './shared-ui/waitDotsMotion.ts'
 // 启动壳和启动失败页（等待第五轮，2026-11-15）：只有壳的标记和样式，不拿页面代码；页面代码块照旧按需加载（verify-launch-deploy Slice 1）。
 import {
@@ -99,6 +100,11 @@ const publicVocabularyDictationRequest = getPublicVocabularyDictationRequest()
 
 const root = createRoot(document.getElementById('root')!)
 
+/** 每个页面都从这里挂上：外面有兜底，出错时不会整页空白（BUB-708）。 */
+function renderPage(page: ReactNode) {
+  root.render(<StrictMode><PageErrorBoundary>{page}</PageErrorBoundary></StrictMode>)
+}
+
 async function bootstrap() {
   const params = new URLSearchParams(window.location.search)
   // 「我的错题」曾借题本的地址（notebookId=mistakes），书签和旧链接换成通用地址 ?view=mistakes（听力题本规划 D）。
@@ -110,25 +116,21 @@ async function bootstrap() {
   if (params.get('view') === 'listening-notebook-share') {
     // 页面代码没到时留着 index.html 里的启动壳（獭石标志从水里浮上来），不另画一张卡片（BUB-583）。下面两处一样。
     const { SharedListeningNotebookPage } = await import('./features/listening-notebook/SharedListeningNotebookPage.tsx')
-    root.render(
-      <StrictMode>
-        <SharedListeningNotebookPage shareId={params.get('shareId') ?? ''} />
-      </StrictMode>,
-    )
+    renderPage(<SharedListeningNotebookPage shareId={params.get('shareId') ?? ''} />)
     return
   }
 
   // 听句填词（BUB-483）：学生扫码页不登录；课堂播放页要登录，不挂整站外壳，投屏只放这一块。
   if (params.get('view') === 'listening-dictation') {
     const { PublicListeningDictationPage } = await import('./features/listening-dictation/PublicListeningDictationPage.tsx')
-    root.render(<StrictMode><PublicListeningDictationPage code={params.get('code') ?? ''} /></StrictMode>)
+    renderPage(<PublicListeningDictationPage code={params.get('code') ?? ''} />)
     return
   }
   if (params.get('view') === 'listening-dictation-play') {
     const [{ ListeningDictationPlayPage }, { AuthGate }] = await Promise.all([
       import('./features/listening-dictation/ListeningDictationPlayPage.tsx'), import('./auth/AuthGate.tsx'),
     ])
-    root.render(<StrictMode><AuthGate><ListeningDictationPlayPage id={params.get('id') ?? ''} /></AuthGate></StrictMode>)
+    renderPage(<AuthGate><ListeningDictationPlayPage id={params.get('id') ?? ''} /></AuthGate>)
     return
   }
 
@@ -143,21 +145,13 @@ async function bootstrap() {
       <PublicVocabularyDictationBootShell phaseDelay={breatheCycle ? `-${Math.round(bootStartedAt % breatheCycle)}ms` : undefined} />,
     ))
     const { VocabularyDictationPage } = await import('./features/vocabulary-dictation/VocabularyDictationPage.tsx')
-    root.render(
-      <StrictMode>
-        <VocabularyDictationPage {...publicVocabularyDictationRequest} bootStartedAt={bootStartedAt} />
-      </StrictMode>,
-    )
+    renderPage(<VocabularyDictationPage {...publicVocabularyDictationRequest} bootStartedAt={bootStartedAt} />)
     return
   }
 
   if (publicVocabularyShareId !== null) {
     const { VocabularyListenPage } = await import('./features/vocabulary-listen/VocabularyListenPage.tsx')
-    root.render(
-      <StrictMode>
-        <VocabularyListenPage shareId={publicVocabularyShareId} />
-      </StrictMode>,
-    )
+    renderPage(<VocabularyListenPage shareId={publicVocabularyShareId} />)
     return
   }
 
@@ -174,7 +168,7 @@ async function bootstrap() {
     const [{ OpsReviewPage }, { AuthGate }] = await Promise.all([
       import('./features/ops-review/OpsReviewPage.tsx'), import('./auth/AuthGate.tsx'),
     ])
-    root.render(<StrictMode><AuthGate><OpsReviewPage /></AuthGate></StrictMode>)
+    renderPage(<AuthGate><OpsReviewPage /></AuthGate>)
     return
   }
 
@@ -187,13 +181,7 @@ async function bootstrap() {
     paperTarget ? import('./features/paper-browse/paperBrowsePageLoader.ts').then((loader) => loader.loadPaperBrowsePage()).catch(() => null) : null,
   ])
   tracePaperOpen('bootstrap-ready')
-  root.render(
-    <StrictMode>
-      <AuthGate>
-        <App />
-      </AuthGate>
-    </StrictMode>,
-  )
+  renderPage(<AuthGate><App /></AuthGate>)
 }
 
 void bootstrap().catch((error) => {
