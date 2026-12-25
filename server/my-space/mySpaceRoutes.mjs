@@ -167,7 +167,7 @@ export function createMySpaceRoutes() {
       if (context.wordReview && context.session?.accountKind !== 'import_agent') {
         try {
           const { plan, started, mastery } = timeServerPhase('overview_review', () => context.wordReview.summary(learnerId, { learner: 'self', timeZone: url.searchParams.get('tz') || undefined, sync: !wordsSynced, viewer: viewerFromContext(context) }))
-          wordStudy = { today: plan.reviews + plan.newWords, studied: started, bookWords: plan.bookWords, notebookWords: mastery.fresh }
+          wordStudy = { today: plan.reviews + plan.newWords, studied: started, bookWords: plan.bookWords, firstWord: plan.firstWord, notebookWords: mastery.fresh }
         } catch (error) {
           console.warn(`[my-space] word review count skipped: ${error?.message ?? error}`)
         }
