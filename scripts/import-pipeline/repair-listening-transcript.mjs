@@ -17,7 +17,8 @@ import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { freezeWithReplan } from './lib-freeze-replan.mjs'
 import { listeningWordsUnderSpeakers } from './lib-listening-words-under-speakers.mjs'
 import { alignReviewedListeningSentences } from './listening-sentence-align.mjs'
-import { assertTranslationsKept, connectedSpeechToRelabel } from './lib-listening-text-edits.mjs'
+import { assertNoOldWording } from './lib-listening-old-wording.mjs'
+import { assertTranslationsKept, connectedSpeechToRelabel, listeningOptionTexts } from './lib-listening-text-edits.mjs'
 import { openMessage, refreshRecordingCheck } from './listening-recording-check.mjs'
 import { LISTENING_RECORDING_CHECK_FILE } from '../../server/paper-import/listeningRecordingCheckFile.mjs'
 import { hydratedEvidenceBase, hydrateReviewRevision, prepareReviewPush, reviewCandidate,
@@ -96,7 +97,7 @@ export function refreshAnalysis(bundle, materialization, aligned, changedSegment
     .filter(sentence => !sentence.zh).map(({ id, en }) => ({ segmentId, id, en })))
 }
 
-async function prepare({ paper, revision, edits, analysis, 'analysis-dir': analysisDir, 'work-dir': workDir, 'sealed-dir': sealedDir, 'recording-check': recordingCheck }) {
+async function prepare({ paper, revision, edits, analysis, 'analysis-dir': analysisDir, 'work-dir': workDir, 'sealed-dir': sealedDir, 'recording-check': recordingCheck, 'old-wording': oldWording }) {
   const work = path.resolve(workDir)
   const sealed = sealedDir ? path.resolve(sealedDir) : path.join(work, 'sealed')
   const bundle = path.join(work, 'bundle')
@@ -192,7 +193,12 @@ async function prepare({ paper, revision, edits, analysis, 'analysis-dir': analy
   const changedSegments = new Set(newEdits.map(({ segmentId }) => segmentId))
   const untranslated = refreshAnalysis(bundle, loaded.materialization, aligned, changedSegments, speakerSegments, analysis)
   const listeningIn = directory => path.join(directory, LISTENING_STAGED_ANALYSIS_FILE_NAME)
-  if (existsSync(listeningIn(bundle))) assertTranslationsKept(readJson(listeningIn(sealed)), readJson(listeningIn(bundle)))
+  let keptWording = []
+  if (existsSync(listeningIn(bundle))) {
+    const lectures = [sealed, bundle].map(directory => readJson(listeningIn(directory)))
+    assertTranslationsKept(...lectures)
+    keptWording = assertNoOldWording(...lectures, listeningOptionTexts(loaded.materialization), oldWording ? readJson(oldWording) : [])
+  }
   // Beside the work folder, which each run starts empty: reasons and what the engines heard are kept.
   const checkDir = `${work}.recording-check`
   const compared = await refreshRecordingCheck({ paperDir: bundle, work: checkDir, base: evidenceBase, log: line => console.error(line) })
@@ -226,7 +232,7 @@ async function prepare({ paper, revision, edits, analysis, 'analysis-dir': analy
   writeJson(path.join(work, 'relabel-connected-speech.json'), relabelConnectedSpeech)
   console.log(JSON.stringify({ paperId: paper, expectedBaseRevisionId: base.id, ...binding,
     alignment: aligned.map(({ segment, degraded, reasons, sentences }) => ({ segment, degraded, reasons, sentences: sentences.length })),
-    untranslated, relabelConnectedSpeech, status: 'local_finalized' }, null, 2))
+    untranslated, relabelConnectedSpeech, ...(keptWording.length ? { keptWording } : {}), status: 'local_finalized' }, null, 2))
 }
 
 async function main() {
@@ -234,10 +240,10 @@ async function main() {
     paper: { type: 'string' }, revision: { type: 'string' }, edits: { type: 'string' },
     analysis: { type: 'string' }, 'analysis-dir': { type: 'string' },
     'work-dir': { type: 'string' }, 'sealed-dir': { type: 'string' },
-    'recording-check': { type: 'string' }, 'dry-run': { type: 'boolean' }, push: { type: 'boolean' },
+    'recording-check': { type: 'string' }, 'old-wording': { type: 'string' }, 'dry-run': { type: 'boolean' }, push: { type: 'boolean' },
   } })
   if (!options['work-dir'] || Boolean(options.push) === Boolean(options['dry-run'])) {
-    throw new Error('用法：repair-listening-transcript.mjs --work-dir DIR (--dry-run --paper ID --revision REV --edits JSON [--analysis JSON] [--analysis-dir DIR] [--sealed-dir DIR] [--recording-check FILE] | --push)')
+    throw new Error('用法：repair-listening-transcript.mjs --work-dir DIR (--dry-run --paper ID --revision REV --edits JSON [--analysis JSON] [--analysis-dir DIR] [--sealed-dir DIR] [--recording-check FILE] [--old-wording FILE] | --push)')
   }
   if (options.push) {
     const work = path.resolve(options['work-dir'])

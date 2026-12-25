@@ -25,7 +25,7 @@ import { analysisPdfDigest } from './lib-fast-products.mjs'
 import { labelNewLecture } from './lib-grammar-label.mjs'
 import { SEARCH_METADATA_FILE } from './lib-search-metadata-replay.mjs'
 import { mergeReviewedListeningAnalysis } from './lib-listening-analysis.mjs'
-import { assertTranslationsKept, connectedSpeechToRelabel, editListeningTexts, refreshSentenceTimes } from './lib-listening-text-edits.mjs'
+import { assertTranslationsKept, connectedSpeechToRelabel, editListeningTexts, listeningOptionTexts, refreshSentenceTimes } from './lib-listening-text-edits.mjs'
 import { alignReviewedListeningSentences } from './listening-sentence-align.mjs'
 import { readUploadReceipt, writeUploadReceipt } from './lib-review-upload.mjs'
 import { hydrateReviewRevision, hydratedEvidenceBase, prepareReviewPush, reviewCandidate, uploadReviewBundle } from './review.mjs'
@@ -372,8 +372,7 @@ function merge(work, only, resolves, { translationFix, labels } = {}) {
       const output = NCK1_LISTENING_STAGED_ANALYSIS.path
       const stored = readFileSync(path.join(sealed, output))
       if (listeningFix?.edits) {
-        const { bytes, changes } = editListeningTexts(stored, listeningFix, Object.fromEntries(effective.listening.questions
-          .map(({ canonicalNumber, stem, options }) => [`question:listening:${canonicalNumber}`, [stem, ...options.map(option => option.text)]])))
+        const { bytes, changes } = editListeningTexts(stored, listeningFix, listeningOptionTexts(effective))
         writeFileSync(path.join(bundle, output), bytes)
         for (const { target, field, before, after } of changes) console.warn(`${target} ${field}\n  - ${before}\n  + ${after}`)
       } else writeFileSync(path.join(bundle, output), fixListeningTranslation(stored, listeningFix))
