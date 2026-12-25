@@ -7,9 +7,10 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { createWordBook, quizImageRank, WORD_BOOK_IDS, wordBookFile } from '../server/word-review/wordBook.mjs'
+import { shortGloss } from '../shared/word-books/shortGloss.mjs'
 import { plainPos } from '../shared/word-books/pos.mjs'
 import { usableExamSentence, wholeSentence } from './word-books/build-runtime-books.mjs'
-import { loadOtterEntries, readJson } from './word-books/sources.mjs'
+import { foldHeadword, loadOtterEntries, readJson } from './word-books/sources.mjs'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 execFileSync(process.execPath, ['scripts/word-books/build-word-books.mjs', '--rules'], { cwd: root, stdio: ['ignore', 'inherit', 'inherit'] })
@@ -17,6 +18,12 @@ execFileSync(process.execPath, ['scripts/word-books/build-word-books.mjs', '--ru
 const { moves } = readJson('server/paper-dictionary/otter-data/sense-moves.json')
 const senses = new Map()
 for (const entry of loadOtterEntries().values()) for (const sense of entry.senses) senses.set(sense.senseId, sense)
+// 词头 → 它现在各个意思的短释义：干扰项只能是其中一条。
+const shortGlossesOf = new Map()
+for (const { headword, senses: own } of loadOtterEntries().values()) {
+  const key = foldHeadword(headword)
+  shortGlossesOf.set(key, new Set([...(shortGlossesOf.get(key) ?? []), ...own.map((sense) => shortGloss(sense.glossZh))]))
+}
 const live = (id) => senses.has(id) && !Object.hasOwn(moves, id)
 for (const row of readJson('data/vocabulary/word-books/sense-alignment-v1.json').rows) {
   assert.ok(row.senseId === null || live(row.senseId), `对照表 ${row.headword}「${row.teachingSense}」指到的 ${row.senseId} 不在用`)
@@ -39,6 +46,8 @@ for (const bookId of WORD_BOOK_IDS) {
     const card = cards.get(senseKey)
     const label = `${bookId} ${senseKey}`
     assert.ok(senseKey === `sense:${card.senseId}` && entryId === card.entryId && live(card.senseId), `${label} 不在用，先重跑 build-word-books.mjs，再跑 build-runtime-books.mjs`)
+    assert.equal(card.gloss, shortGloss(card.glossFull), `${label} 短释义不是按完整释义算的`)
+    for (const { text, fromHeadword } of card.distractors) assert.ok(shortGlossesOf.get(foldHeadword(fromHeadword))?.has(text), `${label} 干扰项「${text}」不是 ${fromHeadword} 现在的释义，重跑 build-word-books.mjs 和 build-runtime-books.mjs`)
     const { en, target } = card.example
     assert.ok(target.start >= 0 && target.end > target.start && target.end <= en.length, `${label} 例句标不出目标词`)
     assert.ok(!/^\s*[（(][^）)]*\p{Script=Han}/u.test(en.slice(target.end)), `${label} 目标词后面紧跟着中文注释，等于给了答案：${en}`)

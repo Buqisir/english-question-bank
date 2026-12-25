@@ -131,14 +131,15 @@ const picture = (base, { image, caption }) => ({
 /** 能给学生看的图。句子图离开它的句子看不懂，没有句子就不要。 */
 const showable = ({ image, caption }) => Boolean(image?.display && image.set && (image.mode !== 'sentence-scene' || caption?.english))
 
-export function runtimeCard({ card, sense, forms = [], rotation = [], basePath, used = new Set() }) {
+export function runtimeCard({ card, sense, forms = [], rotation = [], basePath, glossOf, used = new Set() }) {
   const main = [{ image: card.image, caption: card.image?.boundExample }].filter(showable)
   const headword = card.headwordForm ?? card.headword
   const rank = ({ caption }) => quizImageRank({ en: caption?.english, target: rangeOf(caption?.english ?? '', caption?.highlight) }, headword)
   const others = rotation.map((image) => ({ image, caption: image.caption })).filter(showable).sort((a, b) => rank(a) - rank(b))
   const example = exampleOf(card, sense, { main, others }, new Set([card.headword, ...forms].map((form) => form.toLowerCase())), used)
   if (!example) throw new Error(`${card.senseId}：真题句、教学句、图上的句子一句都没有`)
-  const choices = card.distractors.map(({ gloss, fromHeadword }) => ({ text: gloss, fromHeadword }))
+  // 文字按来源词现在的释义算，不抄卡片文件里存的那份：那份可能是旧规则出的。
+  const choices = card.distractors.map(({ fromSenseId, fromHeadword }) => ({ text: shortGloss(glossOf.get(fromSenseId)), fromHeadword }))
   if (choices.length !== 2) throw new Error(`${card.senseId}：干扰项不是两个`)
   const audio = (accent) => (card.audio?.accents.includes(accent) ? `${basePath.audio[accent]}/${card.audio.file}` : null)
   return {
@@ -165,6 +166,7 @@ export function buildRuntimeBook({ bookId, senses }) {
   const { items } = readJson(`${DATA}/books/${bookId}-v1.json`)
   const catalog = readJson(`${DATA}/catalog-v1.json`)
   const basePath = { audio: catalog.audio.basePath, images: catalog.images.basePath }
+  const glossOf = new Map(cards.map((card) => [card.senseId, card.gloss]))
   const cardOf = new Map(cards.map((card) => [card.key, card]))
   const rotationOf = new Map(readJson('server/paper-dictionary/otter-data/sense-assets-v2.json').rows.map((row) => [row.senseId, row.rotation]))
   const seen = new Set()
@@ -178,7 +180,7 @@ export function buildRuntimeBook({ bookId, senses }) {
       const entry = readJson(`server/paper-dictionary/otter-data/entries/${card.entryId.replaceAll(':', '-')}.json`)
       const sense = entry.senses.find(({ senseId }) => senseId === card.senseId)
       if (!sense) throw new Error(`${card.senseId} 不在词典里，先重跑 build-word-books.mjs`)
-      return runtimeCard({ card, sense, forms: entry.forms.map((form) => form.form ?? form), rotation: rotationOf.get(card.senseId) ?? [], basePath, used })
+      return runtimeCard({ card, sense, forms: entry.forms.map((form) => form.form ?? form), rotation: rotationOf.get(card.senseId) ?? [], basePath, glossOf, used })
     })
 }
 
