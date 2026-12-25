@@ -4,23 +4,53 @@ import { REQUEST_TIMEOUT_MS, takeBackReview, flushStudyOutbox, OPEN_MODE_USER, p
 
 // 单词复习接口（server/word-review）。作答进学习记录待发箱（studyOutbox.ts），断网也能做完今天的卡。
 
-export type IntervalLabel = { unit: 'minute' | 'hour' | 'day'; value: number }
+export type StudyPicture = { src: string; width: number | null; height: number | null; alt: string; en: string | null; zh: string | null; highlight: string | null }
+export type StudyExample = { en: string; zh: string | null; target: { start: number; end: number }; from: { label: string; anchor: Record<string, unknown> | null } | null }
+export type StudyChoice = { text: string; right: boolean; fromHeadword: string | null }
 
-export type WordReviewCard = {
-  id: string
-  kind: 'recognize' | 'cloze' | 'dictation'
+/** 背词的一张卡。接口说明在 Linear BUB-698；字段名以服务端 server/word-review/session.mjs 为准。 */
+export type StudyCard = {
+  /** 课程新词还没有卡，是 null；作答时带 senseKey。 */
+  cardId: string | null
+  senseKey: string
+  source: 'notebook' | 'course'
   headword: string
-  ipa: string | null
-  sentence: string
-  target: { start: number; end: number }
-  source: { label: string; kind: string; anchor: { paperId?: string; groupId?: string } & Record<string, unknown> }
-  /** 词性，写法和词条页一样（n.、v.、短语）；早先存的释义没有。 */
   pos: string | null
-  glosses: Record<string, string>
-  isNew: boolean
-  next: { again: IntervalLabel; good: IntervalLabel }
-  /** 这一轮里「忘了」以后再出时，两个键上的间隔。 */
-  nextAfterAgain?: { again: IntervalLabel; good: IntervalLabel }
+  ipa: { uk: string | null; us: string | null }
+  audio: { uk: string | null; us: string | null } | null
+  gloss: string
+  glossFull: string
+  ask: 'choice' | 'self'
+  choices: StudyChoice[] | null
+  image: StudyPicture | null
+  altImage: StudyPicture | null
+  example: StudyExample | null
+  nextIfGood: string
+  leech: boolean
+}
+
+export type StudyPrefs = {
+  dailyMinutes: 8 | 12 | 20
+  checkMode: 'auto' | 'choice' | 'self'
+  accent: 'uk' | 'us'
+  books: string[]
+  autoFromNotebook: boolean
+}
+
+type Progress = { learned: number; known: number; total: number }
+
+export type StudySession = {
+  asOf: string
+  /** back：停了几天或到期太多，今天不给新词。 */
+  mode: 'normal' | 'back'
+  prefs: StudyPrefs
+  estimateMinutes: number
+  doneToday: { reviewed: number; learned: number }
+  reviews: StudyCard[]
+  newWords: StudyCard[]
+  tomorrow: { count: number; minutes: number }
+  bookProgress: Progress
+  notebookProgress: Progress
 }
 
 export type WordReviewSummary = {
@@ -42,14 +72,29 @@ function timeZone() {
   }
 }
 
-/** 今天要复习的卡。上次没传上的先补发；还没传上的卡最后答的是「记得」就不再出；「忘了」的照样出。 */
-export async function fetchWordReviewQueue(userId: string) {
+/** 认一张卡：有卡号的比卡号，课程新词比词义。 */
+export const studyCardKey = (card: { cardId: string | null; senseKey: string | null }) => card.cardId ?? card.senseKey ?? ''
+
+/** 取今天的一份。上次没传上的先补发；还没传上的，最后答对的不再出，答错的照样出。more：再学一组新词。 */
+export async function fetchStudySession(userId: string, { more = false } = {}): Promise<StudySession> {
   await flushStudyOutbox(userId)
-  // 读之前和读之后都看一眼：读的这会儿刚传上的，服务器排这份队列时可能还没有。
+  // 读之前和读之后都看一眼：读的这会儿刚传上的，服务器排这一份时可能还没有。
   const answered = pendingRecords(userId)
-  const result = await requestJson<{ asOf: string; cards: WordReviewCard[] }>(`/api/word-review/queue?tz=${encodeURIComponent(timeZone())}`)
-  const lastRating = new Map([...answered, ...pendingRecords(userId)].flatMap((item) => item.kind === 'review' ? [[item.cardId, item.rating] as const] : []))
-  return { ...result, cards: result.cards.filter((card) => (lastRating.get(card.id) ?? 'again') === 'again') }
+  const session = await requestJson<StudySession>(`/api/word-review/session?tz=${encodeURIComponent(timeZone())}${more ? '&more=1' : ''}`)
+  const last = new Map<string, ReviewRating>()
+  for (const item of [...answered, ...pendingRecords(userId)]) {
+    if (item.kind !== 'review') continue
+    for (const key of [item.cardId, item.senseKey]) if (key) last.set(key, item.rating)
+  }
+  const waiting = (card: StudyCard) => (last.get(card.cardId ?? '') ?? last.get(card.senseKey) ?? 'again') === 'again'
+  return { ...session, reviews: session.reviews.filter(waiting), newWords: session.newWords.filter(waiting) }
+}
+
+/** 改背词设置：只带要改的，返回改完的整份。 */
+export function saveStudyPrefs(changes: Partial<StudyPrefs>) {
+  return requestJson<StudyPrefs>('/api/word-review/prefs', {
+    method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(changes),
+  })
 }
 
 export function fetchWordReviewSummary() {

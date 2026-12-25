@@ -1,26 +1,65 @@
-/* 复习卡（ReviewCard.tsx）。颜色、圆角只用 tokens.css；纸用 Surface 的 sheet。 */
-
+/* 背词的卡面（ReviewCard.tsx）。颜色、圆角只用 tokens.css；撑满外面给的高度。 */
 .eqb-review-card {
-  padding: 28px 28px 24px;
+  --card-serif: 'EQB Termes', 'EQB Source Han Serif', serif;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--eqb-space-3);
+  min-width: 0;
+  min-height: 0;
+  text-align: center;
 }
 
-.eqb-review-card-cue {
+.eqb-review-card :is(h1, p, figure) {
+  margin: 0;
+}
+
+.eqb-review-card:is([data-face='front'], [data-face='blank'], [data-plain]) {
+  justify-content: center;
+  gap: var(--eqb-space-4);
+}
+
+.eqb-review-card-head {
   display: flex;
-  align-items: baseline;
-  gap: 8px;
-  margin: 0 0 16px;
-  font-size: var(--eqb-font-size-md);
+  flex-direction: column;
+  align-items: center;
+  gap: var(--eqb-space-1);
+}
+
+.eqb-review-card-head h1 {
+  font: 700 40px/1.15 var(--card-serif);
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+
+.eqb-review-card-head h1[data-long] {
+  font-size: 34px;
+}
+
+.eqb-review-card-head > :is(.eqb-button, span) {
+  color: var(--eqb-color-text-secondary);
+  font-size: 15px;
+}
+
+.eqb-review-card-head > .eqb-button {
+  height: 36px;
+}
+
+.eqb-review-card-gloss {
+  font-size: 20px;
   font-weight: 600;
-  color: var(--eqb-color-text);
+  line-height: 1.4;
+}
+
+.eqb-review-card-gloss i {
+  color: var(--eqb-color-text-muted);
+  font: italic 400 18px var(--card-serif);
 }
 
 .eqb-review-card-sentence {
-  margin: 0;
-  font-family: 'Times New Roman', Times, serif;
-  font-size: 22px;
-  line-height: 1.55;
-  color: var(--eqb-color-text);
+  font: 400 20px/1.5 var(--card-serif);
   overflow-wrap: anywhere;
+  text-wrap: pretty;
 }
 
 .eqb-review-card-target {
@@ -32,32 +71,117 @@
 }
 
 .eqb-review-card-blank {
-  font-weight: 700;
-  white-space: nowrap;
+  display: inline-block;
+  width: 4.2em;
+  height: 1em;
+  border-bottom: 2px solid var(--eqb-color-text);
+  vertical-align: -0.1em;
+}
+
+.eqb-review-card-picture {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--eqb-space-3);
+  width: 100%;
+  min-height: 0;
+}
+
+/* 图只占剩下的高度：基准是 0，不按图自己的大小撑。 */
+.eqb-review-card-picture img {
+  flex: 1 1 0;
+  width: 100%;
+  height: 0;
+  min-height: 150px;
+  max-height: 330px;
+  object-fit: contain;
+}
+
+.eqb-review-card-picture figcaption {
+  display: grid;
+  gap: var(--eqb-space-1);
+}
+
+.eqb-review-card :is(figcaption, .eqb-review-card-exam) > span {
   color: var(--eqb-color-text-secondary);
+  font-size: 15px;
 }
 
-.eqb-review-card-source {
-  margin: 14px 0 0;
-  font-size: var(--eqb-font-size-xs);
-  color: var(--eqb-color-text-muted);
+.eqb-review-card-exam,
+.eqb-review-card-note {
+  padding: var(--eqb-space-3) var(--eqb-space-4);
+  border-radius: var(--eqb-radius-card);
+  background: var(--eqb-color-bg);
+  text-align: start;
 }
 
-.eqb-review-card-back {
-  margin-top: 20px;
-  padding-top: 20px;
-  border-top: 1px solid var(--eqb-color-border-subtle);
+.eqb-review-card-exam {
+  display: grid;
+  gap: var(--eqb-space-1);
 }
 
-@media (max-width: 600px) {
-  .eqb-review-card { padding: 22px 18px 18px; }
-  .eqb-review-card-sentence { font-size: 20px; }
+.eqb-review-card-exam .eqb-review-card-sentence {
+  font-size: 17px;
 }
 
-.eqb-review-card-letters {
-  margin-left: 4px;
-  font-family: var(--eqb-font-sans, inherit);
-  font-size: var(--eqb-font-size-xs);
-  font-weight: 400;
-  color: var(--eqb-color-text-muted);
+.eqb-review-card-note {
+  color: var(--eqb-color-text-secondary);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.eqb-review-card-note b {
+  color: var(--eqb-color-text);
+  font: 700 17px var(--card-serif);
+}
+
+/* 矮屏（带地址栏的小手机）：先收字号和图，不让作答键掉出屏幕。 */
+@media (max-height: 700px) {
+  .eqb-review-card,
+  .eqb-review-card:is([data-face='front'], [data-face='blank'], [data-plain]) {
+    gap: var(--eqb-space-2);
+  }
+
+  .eqb-review-card-head h1,
+  .eqb-review-card-head h1[data-long] {
+    font-size: 32px;
+  }
+
+  .eqb-review-card-sentence {
+    font-size: 18px;
+  }
+
+  .eqb-review-card-picture {
+    gap: var(--eqb-space-2);
+  }
+
+  .eqb-review-card-picture img {
+    min-height: 96px;
+  }
+
+  .eqb-review-card-exam {
+    padding-block: var(--eqb-space-2);
+  }
+}
+
+@media (max-height: 600px) {
+  .eqb-review-card[data-face='back'] .eqb-review-card-head {
+    flex-flow: row wrap;
+    align-items: baseline;
+    justify-content: center;
+  }
+
+  .eqb-review-card-gloss {
+    font-size: 17px;
+  }
+
+  .eqb-review-card :is(figcaption, .eqb-review-card-exam) > span {
+    font-size: 14px;
+  }
+
+  .eqb-review-card-exam .eqb-review-card-sentence {
+    font-size: 16px;
+    line-height: 1.4;
+  }
 }
