@@ -40,7 +40,7 @@ export function quizOrder(size: number) {
 export function quizAsks(card: StudyCard, group: readonly StudyCard[], audible: boolean): StudyAsk[] {
   const canFill = group.filter(other => !sameWord(other, card)).length >= FILL_OPTIONS - 1
   const asks: StudyAsk[] = []
-  if (canFill && card.altImage?.en && card.altImage.highlight) asks.push('fill')
+  if (canFill && card.altImage?.en && card.altImage.target) asks.push('fill')
   if (card.choices && audible) asks.push('listen')
   if (canFill && card.example && !asks.includes('fill')) asks.push('cloze')
   if (card.choices) asks.push('choice')

@@ -454,7 +454,7 @@ check('设置：默认值、部分更新、旧页面存一次不丢新设置、�
 check('听写的概况里没有背词的数；首页不同步生词本时也算得出', () => {
   const me = student()
   assert.equal(me.review.summary('u', { timeZone: TZ, sources: 'listening' }).plan, undefined)
-  assert.deepEqual(me.review.summary('u', { timeZone: TZ, sync: false }).plan, { reviews: 0, newWords: 10, minutes: 7, done: 0, bookWords: BOOKWORDS })
+  assert.deepEqual(me.review.summary('u', { timeZone: TZ, sync: false }).plan, { reviews: 0, newWords: 10, minutes: 7, done: 0, bookWords: 40 })
 })
 
 check('半夜往回拨、0 点有两次的地方，算头一次', () => {

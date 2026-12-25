@@ -172,7 +172,7 @@ export async function readTask(page, cards) {
   const left = (text, words) => letters(words.reduce((rest, word) => rest.replaceAll(new RegExp(`(?<![\\p{L}])${word}(?![\\p{L}])`, 'giu'), ''), text))
   const card = all.find(item => {
     if (!options.includes(item.headword)) return false
-    if (screen.image) return Boolean(item.altImage?.en) && letters(screen.sentence) === left(item.altImage.en, [item.altImage.highlight, item.headword])
+    if (screen.image) return Boolean(item.altImage?.en) && letters(screen.sentence) === left(item.altImage.en, [item.altImage.en.slice(item.altImage.target.start, item.altImage.target.end), item.headword])
     const { en, target } = item.example
     return letters(screen.sentence) === left(en, [en.slice(target.start, target.end), item.headword])
   })
