@@ -2293,9 +2293,11 @@ export const softPublishMemoryBusy = MEMORY_BUSY
 // Loaded on use: checks copy this file next to only its static imports.
 const prepareSearchPhrases = async (...args) => (await import('../search-phrases/after-publish.mjs')).prepareSearchPhrasesAfterPublish(...args)
 const checkReadingCards = async (...args) => (await import('../reading-cards/check-online.mjs')).checkReadingCardsAfterPublish(...args)
+const noteConnectedSpeech = async (...args) => (await import('../connected-speech/after-publish.mjs')).connectedSpeechBeforePublish(...args)
+const checkConnectedSpeech = async (...args) => (await import('../connected-speech/after-publish.mjs')).connectedSpeechAfterPublish(...args)
 
 export async function softPublish(paperId, { request = api, requireDependency = requireSimilarDependency,
-  fill = fillSimilarVectorsAfterPublish, phrases = prepareSearchPhrases, cards = checkReadingCards } = {}) {
+  fill = fillSimilarVectorsAfterPublish, phrases = prepareSearchPhrases, cards = checkReadingCards, speechBefore = noteConnectedSpeech, speech = checkConnectedSpeech } = {}) {
   const revisionId = option('--revision')
   if (!/^rev-[a-f0-9-]{36}$/u.test(revisionId || '')) fail('soft-publish requires --revision <exact latest Candidate revision ID>')
   // repair.mjs and fast-import.mjs fill the vectors after they have recorded the publish. Called
@@ -2311,10 +2313,14 @@ export async function softPublish(paperId, { request = api, requireDependency = 
   if (skip) {
     console.log(JSON.stringify({ paperId, revisionId, status: 'owner_promotes', reason: skip }, null, 2))
     console.error(`⚠ Owner 转正后还要查这卷的搜法：node scripts/import-pipeline/review.mjs search-phrases-pending --paper ${paperId} --out <file>`)
+    console.error(`⚠ 有听力的卷还要查连读标注：node scripts/connected-speech/after-publish.mjs ${paperId}`)
     if (fillHere) reportVectors(vectorFillAfterOwnerPublish(paperId))
     return
   }
-  if (fillHere) requireDependency()
+  if (fillHere) {
+    requireDependency()
+    await speechBefore(paperId)
+  }
   const result = await withMemoryBusyRetry(() => request(
     `/api/import-agent-reviews/papers/${encodeURIComponent(paperId)}/revisions/${encodeURIComponent(revisionId)}/soft-publish`,
     { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
@@ -2341,6 +2347,8 @@ export async function softPublish(paperId, { request = api, requireDependency = 
     // A fresh directory each run: rerunning must not clear what the workers already wrote.
     await phrases(paperId, mkdtempSync(path.join(tmpdir(), `eqb-soft-publish-${paperId}-`)))
     await cards(paperId)
+    // BUB-704: connected-speech marks the new version left behind go on a list, for `after-publish.mjs --pending`.
+    await speech(paperId)
   }
 }
 
