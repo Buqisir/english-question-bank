@@ -238,6 +238,12 @@ test('notes that still quote what only the old transcript said are found; the wo
   // Other marks, a note on a new field, and words left out.
   assert.deepEqual(left('M: You didn’t ask Stella, did you?', 'M: You asked Stella, did you?', { vocabulary: [{ word: "didn't ask", zh: '没问' }] }), [`${T}/vocabulary/0/word didn't ask`])
   assert.deepEqual(left('M: You get to the car now.', 'M: You get out of the car now.', { summaryZh: '他 get … to the car。' }), [`${T}/summaryZh get … to the car`])
+  // Figures in the Chinese, a speaker mark and several sentences in one quote.
+  const moved = ['W: It leaves at 9:45, gate 6.', 'W: It leaves at 9:50, gate 6.']
+  assert.deepEqual(left(...moved, { summaryZh: '火车 9：45 出发，6 号口。' }), [`${T}/summaryZh 9:45`])
+  assert.deepEqual(left(...moved, { summaryZh: '火车 9:45 出发。' }, {}, options), [])
+  assert.deepEqual(left(...moved, { summaryZh: 'leaves at 9:45，就是 9:45。' }), [`${T}/summaryZh leaves at 9:45`])
+  assert.deepEqual(left('M: How old is he?\nW: He is ten.', 'M: How old is he?\nW: He is six.', { summaryZh: 'How old is he? W: He is ten' }), [`${T}/summaryZh How old is he? W: He is ten`])
   // A segment that did not change is not read.
   assert.deepEqual(left('M: Hi.', 'M: Hi.', { summaryZh: 'smelt' }), [])
   assert.deepEqual(oldWording(null, lecture('M: Hi.')), [])

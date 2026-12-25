@@ -198,7 +198,8 @@ async function prepare({ paper, revision, edits, analysis, 'analysis-dir': analy
     const lectures = [sealed, bundle].map(directory => readJson(listeningIn(directory)))
     assertTranslationsKept(...lectures)
     keptWording = assertNoOldWording(...lectures, listeningOptionTexts(loaded.materialization), oldWording ? readJson(oldWording) : [])
-  }
+    if (keptWording.length) writeJson(path.join(work, 'kept-old-wording.json'), keptWording)
+  } else if (oldWording) throw new Error('这份卷没有听力讲评，用不上 --old-wording')
   // Beside the work folder, which each run starts empty: reasons and what the engines heard are kept.
   const checkDir = `${work}.recording-check`
   const compared = await refreshRecordingCheck({ paperDir: bundle, work: checkDir, base: evidenceBase, log: line => console.error(line) })

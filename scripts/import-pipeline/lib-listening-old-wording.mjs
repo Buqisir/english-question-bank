@@ -32,13 +32,18 @@ export function oldWording(before, after, printed = {}) {
     const now = [spoken(material.transcript), ...(material.questionIds ?? []).flatMap(id => printed[id] ?? []).map(wordsOf)]
     const gone = words => [same, akin].some(equal => says(old, words, equal) && !now.some(source => says(source, words, equal)))
     const read = [...notes(material, segment), ...(material.questionIds ?? []).flatMap(id => [...notes(after.questions?.[id], id)])]
-    return read.flatMap(([at, value]) => [...new Set(quotes(value))].filter(quote => {
-      // 「选 B」 names an option.
-      if (/^[A-H]$/u.test(quote)) return false
-      const parts = quote.split(/\.{3}|…|\//u).map(wordsOf).filter(words => words.length)
-      // A quote may join its words freely; then a word of it that is gone still tells.
-      return parts.some(words => gone(words) || words.some(word => /\p{L}{4}|\d/u.test(word) && gone([word])))
-    }).map(quote => ({ at, quote })))
+    return read.flatMap(([at, value]) => {
+      const found = [...new Set(quotes(value))].filter(quote => {
+        // 「选 B」 names an option.
+        if (/^[A-H]$/u.test(quote)) return false
+        const parts = quote.split(/\.{3}|[…/;?!]|\.\s|(?<!\p{L})[MW]:/u).map(wordsOf).filter(words => words.length)
+        // A quote may join its words freely; then a word of it that is gone still tells.
+        return parts.some(words => gone(words) || words.some(word => /\p{L}{4}|\d/u.test(word) && gone([word])))
+      })
+      // A figure also stands alone in the Chinese: 「火车 9:45 出发」.
+      const figures = [...new Set(value.normalize('NFKC').match(/(?<![\p{Script=Latin}\d])\d+(?:[:.,]\d+)*/gu) ?? [])]
+      return [...found, ...figures.filter(figure => gone([figure]) && !found.some(quote => wordsOf(quote).includes(figure)))].map(quote => ({ at, quote }))
+    })
   })
 }
 
