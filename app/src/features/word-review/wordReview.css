@@ -302,6 +302,10 @@
   text-align: center;
 }
 
+.word-study-summary > .eqb-notice {
+  align-self: center;
+}
+
 .word-study-summary > .eqb-scene {
   align-self: center;
 }
