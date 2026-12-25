@@ -15,6 +15,9 @@ import { foldHeadword, loadOtterEntries, readJson } from './word-books/sources.m
 const root = fileURLToPath(new URL('..', import.meta.url))
 execFileSync(process.execPath, ['scripts/word-books/build-word-books.mjs', '--rules'], { cwd: root, stdio: ['ignore', 'inherit', 'inherit'] })
 
+// 词书和重新生成的一致：手改过、忘了重出、位置标错都在这里拦下。
+execFileSync(process.execPath, ['scripts/word-books/build-runtime-books.mjs', '--check'], { cwd: root, stdio: ['ignore', 'inherit', 'inherit'] })
+
 const { moves } = readJson('server/paper-dictionary/otter-data/sense-moves.json')
 const senses = new Map()
 for (const entry of loadOtterEntries().values()) for (const sense of entry.senses) senses.set(sense.senseId, sense)

@@ -58,12 +58,12 @@ export function wholeSentence(text) {
 const fromPassage = ({ groupId, locator }) => Boolean(locator.paragraphId) && !/error-correction|writing[-.]application/u.test(groupId)
 
 /**
- * 短而干净、标得出目标词的真题句：不带题号空格（__47__）、是完整的一句、不带中文注释。
+ * 短而干净、标得出目标词的真题句：不带题号空格（__47__）、标点前后空格没排错、是完整的一句、不带中文注释。
  * notes: true 放宽到可以带卷面上的中文注释，但不能紧跟在目标词后面（那就是答案）。
  */
 export function usableExamSentence({ text, target, tier, source }, { notes = false } = {}) {
   const chinese = notes ? /^\s*[（(]\p{Script=Han}/u.test(text.slice(target?.end)) : /\p{Script=Han}/u.test(text)
-  return tier === 'gaokao' && fromPassage(source) && text.length <= MAX_SENTENCE && !chinese && !/_{2,}|…|\n|\s{2,}|--|%\p{L}/u.test(text)
+  return tier === 'gaokao' && fromPassage(source) && text.length <= MAX_SENTENCE && !chinese && !/_{2,}|…|\n|\s{2,}|--|%\p{L}|\s[,;.!?]|,\p{L}/u.test(text)
     && !/^(?:Paragraph|Para\.?)\s*\d/iu.test(text) && wholeSentence(text)
     && Number.isInteger(target?.start) && target.end > target.start && target.end <= text.length
 }
