@@ -442,6 +442,12 @@ function resolveTurnEdit(edit, original, text, spelling, insertions) {
   }
   const before = text.slice(start, end)
   if (hasListeningTurnSpeakerLabel(before)) fail('listening turn edit contains a speaker label')
+  if (!edit.after) {
+    // The printed last turn that the recording does not have (2025 新高考Ⅱ text 6 「M: Goodbye.」, BUB-700) goes with
+    // its label and line break. Anywhere else the turns around it would run together.
+    const kept = text.slice(0, resolved.labelStart).trimEnd().length
+    if (kept && !text.slice(end).trim()) return { ...edit, start: kept, before: text.slice(kept) }
+  }
   if (!isListeningTurnReplacement(text, resolved, edit.after)) {
     fail('listening turn replacement must be one line with the same speaker label and only numeric colons')
   }
@@ -502,7 +508,8 @@ function applyListeningEdits(materialization, edits, audio, original, spelling, 
     if (engines.some(([engine, heard]) => !listeningEditEngines.has(engine) || typeof heard !== 'string' || !heard.trim())) {
       fail('invalid listening edit engine evidence')
     }
-    const supported = independentEngines(turn ? engines : engines.filter(([, heard]) => supportsListeningEdit(text, edit, heard)))
+    const supported = independentEngines(turn && edit.after ? engines
+      : engines.filter(([, heard]) => supportsListeningEdit(text, resolved, heard)))
     if (supported < 2) {
       fail('listening edit requires supporting transcription from two engines, whisper models counting as one')
     }
