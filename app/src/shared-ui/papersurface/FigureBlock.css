@@ -84,7 +84,7 @@
 }
 
 [data-figure-layout="stacked"] [data-figure-card="rounded"] {
-  border-radius: 0.6em;
+  border-radius: 8px;
 }
 
 /* 上下排时字都是正文大小，也不转。 */
