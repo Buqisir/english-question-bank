@@ -170,7 +170,7 @@
 }
 
 @keyframes word-study-in {
-  from { opacity: 0.4; }
+  from { opacity: 0.6; }
 }
 
 .word-study :is(h1, h3, p) {
@@ -190,6 +190,10 @@
   color: var(--eqb-color-text-muted);
   font-size: var(--eqb-font-size-control);
   text-decoration: none;
+}
+
+[data-plain] .word-study-source {
+  justify-self: center;
 }
 
 .word-study-listen {

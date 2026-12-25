@@ -15,18 +15,18 @@ import './reviewCard.css'
  * 图的说明（alt）会说出意思，挖空时不写进页面。真题的句子没有中文，配图的句子有。
  * 图占剩下的高度，屏幕矮就缩；图没取到就不留空框。作答键不在卡里，由页面放在底边。
  */
-export type ReviewCardPicture = { src: string; alt: string; en: string | null; zh: string | null; highlight: string | null }
+export type ReviewCardPicture = { src: string; alt: string; en: string | null; zh: string | null; target: { start: number; end: number } | null }
 export type ReviewCardSentence = { en: string; zh?: string | null; target: { start: number; end: number } }
 export type ReviewCardPlayback = { play: () => void; state: AudioIconState }
 
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
-/** 句子里要标出来（或挖掉）的几处。挖空时连词头一起挖，免得同一句别处把答案写出来。 */
-function placesOf(text: string, words: readonly (string | null | undefined)[]) {
-  const forms = [...new Set(words.filter((word): word is string => Boolean(word)))].sort((a, b) => b.length - a.length)
-  if (!forms.length) return []
-  return [...text.matchAll(new RegExp(`(?<![\\p{L}\\p{N}])(?:${forms.map(escape).join('|')})(?![\\p{L}\\p{N}])`, 'giu'))]
+/** 挖空的几处：目标词，加上同一句别处的同一个词，免得把答案写出来。 */
+function blanksOf(text: string, target: { start: number; end: number } | null, headword: string) {
+  const forms = [...new Set([target ? text.slice(target.start, target.end) : headword, headword])].sort((a, b) => b.length - a.length)
+  const same = [...text.matchAll(new RegExp(`(?<![\\p{L}\\p{N}])(?:${forms.map(escape).join('|')})(?![\\p{L}\\p{N}])`, 'giu'))]
     .map(match => ({ start: match.index, end: match.index + match[0].length }))
+  return merge(target ? [target, ...same] : same)
 }
 
 const zhWords = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter('zh', { granularity: 'word' }) : null
@@ -61,10 +61,10 @@ export function GlossText({ text, lead }: { text: string; lead?: ReactNode }) {
   return <>{items.map((item, index) => <span key={index} className="eqb-gloss-item">{index === 0 && lead}{byWord(item)}</span>)}</>
 }
 
-/** 规则变形的词尾（inspired 的 ed）：填进去的是原形，词尾印在空后面才读得通。去 e、双写、变 y 的不拆。 */
+/** 规则变形的词尾（inspired 的 ed），和短语剩下的词（rely on 的 on）：填进去的是原形，词尾印在空后面才读得通。去 e、双写、变 y 的不拆。 */
 function endingOf(form: string, headword: string) {
   const ending = form.toLowerCase().startsWith(headword.toLowerCase()) ? form.slice(headword.length) : ''
-  return /^(?:s|es|d|ed|ing|r|er|st|est|['’]s)$/iu.test(ending) ? ending : ''
+  return /^(?:s|es|d|ed|ing|r|er|st|est|['’]s|(?: \p{L}+)+)$/iu.test(ending) ? ending : ''
 }
 
 export function StudySentence({ text, places, blank, headword = '' }: { text: string; places: readonly { start: number; end: number }[]; blank?: boolean; headword?: string }) {
@@ -85,7 +85,8 @@ export function StudySentence({ text, places, blank, headword = '' }: { text: st
 
 function Picture({ picture, headword, blank, filled }: { picture: ReviewCardPicture; headword: string; blank?: boolean; filled?: boolean }) {
   const [broken, setBroken] = useState(false)
-  const places = picture.en ? placesOf(picture.en, blank && !filled ? [picture.highlight, headword] : [picture.highlight]) : []
+  const marked = picture.target ? [picture.target] : []
+  const places = picture.en && blank && !filled ? blanksOf(picture.en, picture.target, headword) : marked
   return <figure className="eqb-review-card-picture">
     {!broken && <img decoding="sync" src={picture.src} alt={blank && !filled ? '' : picture.alt} draggable={false} onError={() => setBroken(true)} />}
     {picture.en && <figcaption>
@@ -115,7 +116,7 @@ export function ReviewCard({ face, headword, pos, ipa, gloss, picture, sentence,
 }) {
   if (face === 'blank') return <div className="eqb-review-card" data-face="blank">
     {picture?.en ? <Picture picture={picture} headword={headword} blank filled={filled} />
-      : sentence && <StudySentence text={sentence.en} blank={!filled} headword={headword} places={filled ? [sentence.target] : merge([sentence.target, ...placesOf(sentence.en, [sentence.en.slice(sentence.target.start, sentence.target.end), headword])])} />}
+      : sentence && <StudySentence text={sentence.en} blank={!filled} headword={headword} places={filled ? [sentence.target] : blanksOf(sentence.en, sentence.target, headword)} />}
   </div>
 
   const head = <div className="eqb-review-card-head">
@@ -125,7 +126,7 @@ export function ReviewCard({ face, headword, pos, ipa, gloss, picture, sentence,
   if (face === 'front') return <div className="eqb-review-card" data-face="front">
     {head}
     {sentence ? <StudySentence text={sentence.en} places={[sentence.target]} />
-      : picture?.en && <StudySentence text={picture.en} places={placesOf(picture.en, [picture.highlight])} />}
+      : picture?.en && <StudySentence text={picture.en} places={picture.target ? [picture.target] : []} />}
   </div>
 
   // 配图的句子就是真题那句时，只说一遍。
