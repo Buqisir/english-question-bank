@@ -3,8 +3,11 @@
 import { lemmaCandidates } from '../../shared/listening-rec/dictation.mjs'
 import { quotes } from './lib-listening-text-edits.mjs'
 
-const wordsOf = value => String(value ?? '').normalize('NFKC').replace(/[’‘]/gu, "'").toLowerCase()
-  .match(/\d+(?:[:.,]\d+)*|\p{L}+(?:'\p{L}+)*/gu) ?? []
+// 5,000 is one figure, 「9:45,10:30」 are two; 「7点30」 is 7:30.
+const FIGURE = /\d+(?:,\d{3}(?!\d))*(?:[:.]\d+)*/u.source
+const plain = value => String(value ?? '').normalize('NFKC').replace(/(\d)点(?=\d\d(?!\d))/gu, '$1:')
+const wordsOf = value => (plain(value).replace(/[’‘]/gu, "'").toLowerCase()
+  .match(new RegExp(`${FIGURE}|\\p{L}+(?:'\\p{L}+)*`, 'gu')) ?? []).map(word => word.replace(/(?<=\d),/gu, ''))
 
 // A note may write 「leave」 where the speaker says leaves.
 const formsOf = word => [word, ...lemmaCandidates(word.replace(/'s$/u, ''))]
@@ -36,13 +39,14 @@ export function oldWording(before, after, printed = {}) {
       const found = [...new Set(quotes(value))].filter(quote => {
         // 「选 B」 names an option.
         if (/^[A-H]$/u.test(quote)) return false
-        const parts = quote.split(/\.{3}|[…/;?!]|\.\s|(?<!\p{L})[MW]:/u).map(wordsOf).filter(words => words.length)
+        const parts = [/\.{3}|[…/]/u, /\.{3}|[…/;?!]|\.\s|(?<!\p{L})[MW]:/u].flatMap(ends => quote.split(ends)).map(wordsOf).filter(words => words.length)
         // A quote may join its words freely; then a word of it that is gone still tells.
         return parts.some(words => gone(words) || words.some(word => /\p{L}{4}|\d/u.test(word) && gone([word])))
       })
       // A figure also stands alone in the Chinese: 「火车 9:45 出发」.
-      const figures = [...new Set(value.normalize('NFKC').match(/(?<![\p{Script=Latin}\d])\d+(?:[:.,]\d+)*/gu) ?? [])]
-      return [...found, ...figures.filter(figure => gone([figure]) && !found.some(quote => wordsOf(quote).includes(figure)))].map(quote => ({ at, quote }))
+      const chinese = plain(quotes(value).reduce((left, quote) => left.replace(quote, ' '), value))
+      const figures = [...new Set(chinese.match(new RegExp(`(?<![\\p{Script=Latin}\\d])${FIGURE}`, 'gu')) ?? [])]
+      return [...found, ...figures.filter(figure => gone(wordsOf(figure)))].map(quote => ({ at, quote }))
     })
   })
 }

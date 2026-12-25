@@ -242,7 +242,10 @@ test('notes that still quote what only the old transcript said are found; the wo
   const moved = ['W: It leaves at 9:45, gate 6.', 'W: It leaves at 9:50, gate 6.']
   assert.deepEqual(left(...moved, { summaryZh: '火车 9：45 出发，6 号口。' }), [`${T}/summaryZh 9:45`])
   assert.deepEqual(left(...moved, { summaryZh: '火车 9:45 出发。' }, {}, options), [])
-  assert.deepEqual(left(...moved, { summaryZh: 'leaves at 9:45，就是 9:45。' }), [`${T}/summaryZh leaves at 9:45`])
+  assert.deepEqual(left(...moved, { summaryZh: 'leaves at 9:45，选 A。' }), [`${T}/summaryZh leaves at 9:45`])
+  assert.deepEqual(left(...moved, { summaryZh: 'leaves at 9:45，就是 9:45，10:30 到，9点45 走。' }), [`${T}/summaryZh leaves at 9:45`, `${T}/summaryZh 9:45`])
+  assert.deepEqual(left('M: 5,000 people.', 'M: 6,000 people.', { summaryZh: '来了 5000 人，5,000 张票。' }), [`${T}/summaryZh 5000`, `${T}/summaryZh 5,000`])
+  assert.deepEqual(left('M: Mr. Lee met Mr. Ray and Lee.', 'M: Mr. Roy met Mr. Ray and Lee.', { summaryZh: '见了 Mr. Lee。' }), [`${T}/summaryZh Mr. Lee`])
   assert.deepEqual(left('M: How old is he?\nW: He is ten.', 'M: How old is he?\nW: He is six.', { summaryZh: 'How old is he? W: He is ten' }), [`${T}/summaryZh How old is he? W: He is ten`])
   // A segment that did not change is not read.
   assert.deepEqual(left('M: Hi.', 'M: Hi.', { summaryZh: 'smelt' }), [])
