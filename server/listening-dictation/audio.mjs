@@ -29,7 +29,8 @@ export function audioUnavailable() {
 
 /**
  * 按句子算剪哪几截、剪完每句在新音频里的起止。
- * sources：[{ key, sha256, byteLength, path }]；sentences：[{ sourceKey, start, end, previousEnd, nextStart }]（秒，原录音时间）。
+ * sources：[{ key, sha256, byteLength, path }]；sentences：[{ sourceKey, start, end, previousEnd, nextStart, fitted }]（秒，原录音时间）。
+ * fitted：起止已经按整卷录音的停顿定好（server/listening-edges，BUB-669），直接照着剪。
  */
 export function planDictationAudio(sentences) {
   if (!sentences.length || sentences.length > maxChunks) return null
@@ -44,7 +45,8 @@ export function planDictationAudio(sentences) {
     const to = round(Math.min(end + POST_ROLL, Number.isFinite(sentence.nextStart) ? Math.max(end, sentence.nextStart) : end + POST_ROLL))
     const audioAt = offset + DICTATION_AUDIO_PAD
     chunks.push({ sourceKey, from, to })
-    marks.push({ start, end, previousEnd: finiteOrNull(sentence.previousEnd), nextStart: finiteOrNull(sentence.nextStart) })
+    marks.push({ start, end, previousEnd: finiteOrNull(sentence.previousEnd), nextStart: finiteOrNull(sentence.nextStart),
+      ...(sentence.fitted && { fitted: true }) })
     timings.push({ start: round(audioAt + (start - from)), end: round(audioAt + (end - from)) })
     offset = round(audioAt + (to - from))
   }
@@ -59,7 +61,9 @@ function finiteOrNull(value) { return Number.isFinite(value) ? value : null }
 // （2024 新课标 I 卷 88 句实测：开头 41 句、结尾 65 句剪口上有人声）。所以剪之前看一眼波形，
 // 把剪口挪到离标注最近的一段停顿里：开头留 60 ms 静音、结尾留 100 ms。找不到停顿就退到最安静的 10 ms，
 // 每截再加 15 ms 淡入淡出，不出咔哒声。
-export const DICTATION_REFINE_VERSION = 'dict-cut-1'
+// 只看这一小截，会把词尾 t、p、k 爆破前的停顿当成句末（8 份卷 745 句里 242 句少了最后一个音），
+// 所以整卷录音算过起止的句子（fitted）不走这里，这套只给还没算好的卷兜底（dict-cut-2）。
+export const DICTATION_REFINE_VERSION = 'dict-cut-2'
 const FRAME = 0.01
 const MIN_GAP_FRAMES = 7
 const HEAD_KEEP = 0.06
@@ -215,6 +219,7 @@ async function refineWithFiles(plan, files, timeoutMs) {
   for (const [index, chunk] of plan.chunks.entries()) {
     const mark = plan.marks?.[index]
     if (!mark) { cuts.push(null); continue }
+    if (mark.fitted) { cuts.push({ from: mark.start, to: mark.end }); continue }
     const windowStart = Math.max(0, mark.start - WINDOW_PAD)
     const remaining = timeoutMs - (Date.now() - started)
     if (remaining <= 0) throw audioUnavailable()

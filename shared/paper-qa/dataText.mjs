@@ -4,10 +4,13 @@
 //   W4.option-period-mismatch: inside one question some options end with a full stop, some do not.
 //   W8.paragraph-not-split: one very long paragraph.
 //   W12.title-as-body: a passage opens with a line that reads like its title but is set as body text.
+//   M1.stray-underline (lib-stray-underline.mjs): a line under words no question asks about.
 //   X4.page-mark: what recognition made of a mark in the page margin stands in a listening script.
 //   X5.same-speaker-twice: two turns in a row carry the same speaker in a dialogue.
 //   X7.empty-speaker: a speaker's label with no words, right before the next label.
+//   X9.turns-on-one-line: the next speaker starts in the middle of a line of a dialogue.
 //   X6.turn-cut: a line of a dialogue that names no speaker follows one that ended: one person's words, cut.
+//   X8.spaced-dots: "p. m.", "co. uk", "U. K." or ". . ." in a listening script: the player ends a sentence at each dot.
 
 export const DATA_TEXT_RULES_VERSION = 'data-text-rules-v1'
 
@@ -94,9 +97,30 @@ const LABELLED = /^\s*(?:[(（]?\d+[)）.．]\s*)?(?:【原文】)?[A-Z][A-Za-z.
  * same person's turn, cut where the page wrapped or turned. A cut in mid-sentence is joined on reading
  * (listening-sentences/lineWraps.mjs), and Chinese or marked notes belong to X1.
  */
+// Initials of a person ("J. K. Rowling") are printed with a space and stay.
+// "Plan A." before "M: Good idea." is a speaker's label, and "Net profit rose." a new sentence.
+const SPACED_DOTS = /\b(?:[ap]\.[ \t]+m|[AP]\.[ \t]+M|U\.[ \t]+[KS])\b(?![ \t]*[:：])\.?|\S*@[ \t]+\S+|\S+\.[ \t]+(?:com|co|org|net|edu|gov)\b(?!-)\S*(?:[ \t]+uk\b)?|\b(?:com|co|org|net|edu|gov)\.[ \t]+(?:uk|cn|au)\b|\.(?:[ \t]+\.)+/gu
+export const spacedDots = (text) => [...String(text ?? '').matchAll(SPACED_DOTS)].map(([found]) => found.replace(/\s+/gu, ' '))
+
 export function cutTurns(text) {
   const lines = String(text ?? '').split('\n').map((line) => line.trim()).filter(Boolean)
   if (lines.filter((line) => LABELLED.test(line)).length < 2) return []
   return lines.filter((line, index) => index && !LABELLED.test(line) && !/\p{Script=Han}|^[^\p{L}\p{N}“‘"'(—–]/u.test(line)
     && /[.!?…]["'”’)）]*$/u.test(lines[index - 1]))
 }
+
+const TURN_IN_LINE = new RegExp(`(?<=[.!?…”’"')] ?)${WHO}`, 'gu')
+
+/**
+ * Turns that start on another person's line, each with the line: the page prints one turn a line, and the
+ * student loses who says what. The same person labelled again on one line is X5's.
+ */
+export function turnsInLines(text) {
+  return String(text ?? '').split('\n').map((line) => line.trim()).flatMap((line) => {
+    const labels = [line.match(FIRST_LABEL)?.[0], ...(line.match(TURN_IN_LINE) || [])]
+    return labels[0] ? labels.flatMap((label, index) => index && speakerOf(label) !== speakerOf(labels[index - 1]) ? [line] : []) : []
+  })
+}
+
+const FIRST_LABEL = new RegExp(`^${WHO}`, 'u')
+const speakerOf = (label) => label.replace(/[\s:：]/gu, '').replace('Woman', 'W').replace('Man', 'M')

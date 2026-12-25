@@ -400,7 +400,8 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .vocabulary-listen-control-row button:hover:not(:disabled),
+  /* :not(:disabled) 包 :where：不加权重，才不会盖过下面主键自己的悬停色（BUB-699）。 */
+  .vocabulary-listen-control-row button:hover:where(:not(:disabled)),
   .vocabulary-listen-settings button:where(:not(.eqb-segmented-option)):hover {
     border-color: transparent;
     background: var(--eqb-color-state-hover);

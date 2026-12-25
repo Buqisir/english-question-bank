@@ -2,6 +2,9 @@
 import type { ReadingCard } from '../../../shared/reading-cards/cards.mjs'
 import { apiFetch, readJsonResponse } from './httpClient'
 
+/** 配图的地址带内容指纹：换图就换地址，浏览器可以一直留着。 */
+export const readingCardPictureUrl = (picture: string) => `/api/reading-cards/pictures/${picture}.svg`
+
 export async function fetchReadingCards(paperId: string, signal: AbortSignal): Promise<ReadingCard[]> {
   try {
     const response = await apiFetch(`/api/reading-cards?paperId=${encodeURIComponent(paperId)}`, { signal })

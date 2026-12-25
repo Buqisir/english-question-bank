@@ -181,7 +181,6 @@
 .dictation-task-list a:hover,
 .dictation-task-selection-panel button:where(:not(.eqb-segmented-option, .eqb-info-button)):hover,
 .dictation-record-list button:hover,
-.dictation-suggestion-control button:hover,
 .dictation-suggestion-panel button:hover,
 .dictation-review-actions button:hover,
 .dictation-review-row button:hover {
@@ -404,6 +403,12 @@
   border-color: var(--action);
   background: var(--action);
   color: var(--eqb-color-paper);
+}
+
+/* 「推荐下一轮」那一行的键都是实心键，悬停用自己的色，不跟上面普通键的淡灰（BUB-699）。 */
+.dictation-suggestion-control button:hover:not(:disabled) {
+  border-color: var(--eqb-color-action-hover);
+  background: var(--eqb-color-action-hover);
 }
 
 .dictation-selection-actions details {
@@ -648,6 +653,11 @@
 .dictation-download-menu > .dictation-download-items button:hover {
   border-color: transparent;
   background: transparent;
+}
+
+/* 认词结果页的这个菜单：滑块按整行画，指着的那个键自己再垫一层，分得出是「下载」还是「另存为」。 */
+.meaning-recall-download-menu > .dictation-download-items .dictation-download-option button:hover:not(:disabled) {
+  background: var(--eqb-color-state-hover);
 }
 
 .dictation-created-results .dictation-download-menu > div,
@@ -1252,7 +1262,8 @@
 
 /* 认词首页「顺序」、结果页「听写发音」是 SegmentedField（切换组那一轮 2026-11-15）：用 :where(:not(.eqb-segmented-option)) 排除，
  * 不然这三条（底、悬停、焦点）会盖过 field.css 分段选择的透明底、无边、胶囊圆角和选中项的 e1。
- * 包 :where 是为了权重不变：下载菜单里的键（.dictation-download-menu > div button 等）原来靠权重赢这几条，照旧赢。 */
+ * 包 :where 是为了权重不变：下载菜单里的键（.dictation-download-menu > div button 等）原来靠权重赢这几条，照旧赢；
+ * 悬停的底见 .meaning-recall-download-menu 那条。 */
 .meaning-recall-home button:where(:not(.eqb-segmented-option, .eqb-info-button)),
 .meaning-recall-result button:where(:not(.eqb-segmented-option, .eqb-info-button)),
 .meaning-recall-stage button {
@@ -1271,9 +1282,10 @@
   font-weight: 500;
 }
 
-.meaning-recall-home button:where(:not(.eqb-segmented-option, .eqb-info-button)):hover:not(:disabled),
-.meaning-recall-result button:where(:not(.eqb-segmented-option, .eqb-info-button)):hover:not(:disabled),
-.meaning-recall-stage button:hover:not(:disabled) {
+/* :not(:disabled) 包 :where：不加权重，才不会盖过下面主键、「答错」和选中项自己的底（BUB-699）。 */
+.meaning-recall-home button:where(:not(.eqb-segmented-option, .eqb-info-button)):hover:where(:not(:disabled)),
+.meaning-recall-result button:where(:not(.eqb-segmented-option, .eqb-info-button)):hover:where(:not(:disabled)),
+.meaning-recall-stage button:hover:where(:not(:disabled)) {
   border-color: transparent;
   background: var(--eqb-color-state-hover);
   color: var(--eqb-color-text);
@@ -1286,6 +1298,11 @@
   border-color: var(--action);
   background: var(--action);
   color: var(--eqb-color-paper);
+}
+
+:is(.meaning-recall-home, .meaning-recall-result, .meaning-recall-stage) button:is(.is-primary, .is-correct):hover:not(:disabled) {
+  border-color: var(--eqb-color-action-hover);
+  background: var(--eqb-color-action-hover);
 }
 
 .meaning-recall-home button:where(:not(.eqb-segmented-option, .eqb-info-button)):focus-visible,
@@ -1375,6 +1392,11 @@
   border-color: transparent;
   background: var(--eqb-color-danger-soft);
   color: var(--eqb-color-danger-text);
+}
+
+/* 悬停和共享 Button danger 一样：垫桌色，字还是危险色。结果表里选中的「错」不变。 */
+.meaning-recall-stage button.is-wrong:hover:not(:disabled) {
+  background: var(--eqb-color-state-hover);
 }
 
 .meaning-recall-result-list fieldset button.is-selected.is-wrong {

@@ -1,6 +1,6 @@
 // 一张小卡（BUB-647）。电脑上是贴着标记的浮层（Popover），手机（≤640）是底部面板（DockedSheet），里面的内容同一份。
 // 出处不给学生看。和题目有关的那句：讲评开着才给；讲评没开时只说第几题会用到，点了打开讲评。
-import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { ReadingCard } from '../../../../../shared/reading-cards/cards.mjs'
 import { CARD_MARK_SELECTOR } from '../../../shared-ui/cardMarkHost.ts'
@@ -8,6 +8,8 @@ import { ChevronRight, X } from '../../../icons'
 import { Button } from '../../../shared-ui/Button.tsx'
 import { DockedSheet } from '../../../shared-ui/DockedSheet.tsx'
 import { Popover } from '../../../shared-ui/Popover.tsx'
+import { ensurePaperFontRuns } from '../../../shared-ui/papersurface/paperFontLoader.ts'
+import { readingCardPictureUrl } from '../../../services/readingCards.ts'
 import { focusCardAnchor, liftAboveSheet } from './cardAnchor.ts'
 import './readingCards.css'
 
@@ -25,6 +27,13 @@ export type ReadingCardViewProps = {
   /** 打开这道题的讲评；题组里找不到这道题时不给，只写字。 */
   onOpenLecture?: (keyboard: boolean) => void
   onClose: () => void
+}
+
+/** 标题下面的图（BUB-695）。先占好位置，图到了卡不跳；读不到就收掉，和没有图一样。只是装饰，读屏跳过。 */
+function Picture({ picture }: { picture: string }) {
+  const [broken, setBroken] = useState(false)
+  if (broken) return null
+  return <img className="reading-card-picture" src={readingCardPictureUrl(picture)} alt="" width={240} height={120} draggable={false} onError={() => setBroken(true)} />
 }
 
 function QuestionLine({ card, answers, onOpenLecture }: Pick<ReadingCardViewProps, 'card' | 'answers' | 'onOpenLecture'>) {
@@ -53,6 +62,9 @@ export function ReadingCardView({ card, anchor, narrow, projector, instant, answ
   const closeRef = useRef(onClose)
   useEffect(() => { closeRef.current = onClose })
   const explained = answers === 'shown' || !card.testsThis
+
+  // 标题用卷面的宋体粗体。卷面只取自己用到的字，标题里别的汉字要另取，不然「硬水」两个字一粗一细。
+  useEffect(() => { ensurePaperFontRuns([{ text: card.title, bold: true, italic: false }]).catch(() => {}) }, [card.title])
 
   // 关卡把焦点还给打开它的键。只有用键盘关的才画焦点框。
   const keyboardRef = useRef(false)
@@ -112,6 +124,7 @@ export function ReadingCardView({ card, anchor, narrow, projector, instant, answ
         <Button tone="subtle" size="sm" className="reading-card-close" icon={<X size={16} />} label="关闭小卡" onClick={close} />
       </div>
       <p className="reading-card-title" lang="en">{card.title}</p>
+      {explained && card.picture && <Picture picture={card.picture} />}
       {explained && card.concept && <p className="reading-card-text">{card.concept}</p>}
       {explained && card.here && <p className="reading-card-text">{card.here}</p>}
       <QuestionLine card={card} answers={answers} onOpenLecture={onOpenLecture} />

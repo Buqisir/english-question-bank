@@ -53,10 +53,11 @@ import { produceNck1MaterializationFromStructures } from '../paper-import/nck1Do
 import { resolveListeningSourceDecision } from '../paper-import/listeningSourceDecision.mjs'
 import { verifyCrossPageParagraphJoinEvidence } from '../paper-import/crossPageParagraphJoinEvidence.mjs'
 import { reclassifyOcrVisualTables } from '../paper-import/ocrVisualTableReclassification.mjs'
+import { projectOcrTextLineTables } from '../paper-import/ocrTextLineTable.mjs'
 import { rasterPdfRegion } from './pdfRegionRaster.mjs'
 import { applySpellingReview, verifyTerminalWhitespaceSourceEvidence, SPELLING_REVIEW_FILE } from '../paper-import/spellingReview.mjs'
 import { applyListeningInstructionCorrection, LISTENING_INSTRUCTION_CORRECTION_FILE } from '../paper-import/listeningInstructionCorrection.mjs'
-import { applyReviewedParagraphJoins, moveWritingRefs, verifyParagraphJoinReview, PARAGRAPH_JOIN_REVIEW_FILE, PARAGRAPH_JOIN_REVIEW_INPUT_KEY } from '../paper-import/paragraphJoinReview.mjs'
+import { applyReviewedParagraphJoins, moveWritingRefs, readsMaterialJoins, verifyParagraphJoinReview, PARAGRAPH_JOIN_REVIEW_FILE, PARAGRAPH_JOIN_REVIEW_INPUT_KEY } from '../paper-import/paragraphJoinReview.mjs'
 import { applyWritingGivensReview, verifyWritingGivensReview, WRITING_GIVENS_REVIEW_FILE, WRITING_GIVENS_REVIEW_INPUT_KEY } from '../paper-import/writingGivensReview.mjs'
 import {
   NCK1_IMAGE_BUNDLE_MEDIA_TYPE,
@@ -684,7 +685,7 @@ function validateBundle(materialization, input, options) {
   const issues = validateNck1SourceMaterialization(materialization, options)
     .map((item) => adapterIssue(item.code, item.message, item.path))
   if (Array.isArray(materialization?.sourceCoverage?.visuals)
-    && materialization.sourceCoverage.visuals.some(v => v && Object.hasOwn(v, 'ocrReclassification'))
+    && materialization.sourceCoverage.visuals.some(v => v && (Object.hasOwn(v, 'ocrReclassification') || Object.hasOwn(v, 'ocrTextTable')))
     && !input.ocrSourceBytes) issues.push(adapterIssue('MATERIALIZATION_OCR_EVIDENCE_REQUIRED', 'OCR visual reclassification requires sealed OCR source bytes'))
   const documentsById = new Map(input.documents.map((entry) => [entry.documentId, entry]))
   const mediaById = new Map(input.media.map((entry) => [entry.mediaId, entry]))
@@ -2703,9 +2704,10 @@ function appendOcrReadingSourceEmphasis(source, raw, documentsById, ocrSourceByt
         throw new Error('Authored listening transcript must replay exactly, without unresolved source boundaries')
       }
     }
+    const textTables = new Set(raw.sourceCoverage.visuals.filter(visual => Object.hasOwn(visual, 'ocrTextTable')).map(visual => visual.targetId))
     let expected = null
     if (confirmation.schemaVersion === NCK1_OCR_CONFIRMATION_SCHEMA_VERSION_V3
-      || (['nck1-source-materialization-v12', 'nck1-source-materialization-v16'].includes(raw.schemaVersion) && raw.paragraphJoins)) {
+      || textTables.size || (raw.paragraphJoins && readsMaterialJoins(raw, confirmation))) {
       const question = raw.documents.find(document => !document.renditionOf && document.role === 'question_source')
       const answer = raw.documents.find(document => !document.renditionOf && document.role === 'official_answers')
       // Reuse the producer's source-order parser, not the mutable Candidate's
@@ -2717,7 +2719,8 @@ function appendOcrReadingSourceEmphasis(source, raw, documentsById, ocrSourceByt
         issues: [], sourceVisuals: resolved.sourceVisuals, mediaInventory: raw.media,
         codePrefix: 'NCK1_OCR',
       }).materialization : { groups: [], sourceCoverage: { visuals: resolved.sourceVisuals } })
-      if (raw.paragraphJoins && ['nck1-source-materialization-v8', 'nck1-source-materialization-v9', 'nck1-source-materialization-v10', 'nck1-source-materialization-v11', 'nck1-source-materialization-v12', 'nck1-source-materialization-v13', 'nck1-source-materialization-v14', 'nck1-source-materialization-v15', 'nck1-source-materialization-v16'].includes(raw.schemaVersion)) {
+      if (raw.paragraphJoins && (!textTables.size || confirmation.schemaVersion === NCK1_OCR_CONFIRMATION_SCHEMA_VERSION_V3 || readsMaterialJoins(raw, confirmation))
+        && ['nck1-source-materialization-v8', 'nck1-source-materialization-v9', 'nck1-source-materialization-v10', 'nck1-source-materialization-v11', 'nck1-source-materialization-v12', 'nck1-source-materialization-v13', 'nck1-source-materialization-v14', 'nck1-source-materialization-v15', 'nck1-source-materialization-v16'].includes(raw.schemaVersion)) {
         paragraphJoins = verifyCrossPageParagraphJoinEvidence(raw, {
           evidence, confirmation, confirmationBytes: ocrSourceBytes.confirmationBytes, resolved,
           expected: retainedParagraphJoinBaseline(raw, evidence, confirmation) ?? expected, authorityRef,
@@ -2725,14 +2728,24 @@ function appendOcrReadingSourceEmphasis(source, raw, documentsById, ocrSourceByt
         })
       }
     }
+    const flatten = blocks => blocks.flatMap(block => block.kind === 'framed_columns'
+      ? block.columns.flatMap(column => flatten(column.blocks)) : [block])
+    if (textTables.size && confirmation.schemaVersion === NCK1_OCR_CONFIRMATION_SCHEMA_VERSION_V2) {
+      // A version 2 confirmation has no visual inventory to replay below, so the declared tables are proved here.
+      projectOcrTextLineTables(raw, expected, confirmation, evidence)
+      const neighbours = groups => groups.flatMap(group => flatten(group.blocks).flatMap((block, index, ordered) => (textTables.has(block.blockId)
+        ? [{ slotId: group.slotId, before: ordered[index - 1]?.source ?? null, after: ordered[index + 1]?.source ?? null }] : [])))
+      if (digestJson(neighbours(raw.groups)) !== digestJson(neighbours(expected.groups))) {
+        throw new Error('OCR text-line table must keep its place between the confirmed source paragraphs')
+      }
+    }
     if (confirmation.schemaVersion === NCK1_OCR_CONFIRMATION_SCHEMA_VERSION_V3) {
-      const flatten = blocks => blocks.flatMap(block => block.kind === 'framed_columns'
-        ? block.columns.flatMap(column => flatten(column.blocks)) : [block])
       const blocks = raw.groups.flatMap(group => flatten(group.blocks))
       const replacement = replaceOcrStructuredAnswerRegions(raw, expected, resolved, confirmation, evidence)
       for (const [id, parent] of reclassifyOcrVisualTables(raw, expected, resolved, confirmation)) {
         replacement.replacements.set(id, parent)
       }
+      projectOcrTextLineTables(raw, expected, confirmation, evidence)
       restoredParagraphs = replacement.paragraphs
       const expectedGroups = expected.groups
       const hasTrimCandidate = resolved.contentMedia.some(parent => raw.media.some(media =>

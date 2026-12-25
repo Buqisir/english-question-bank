@@ -1,0 +1,151 @@
+#!/usr/bin/env node
+// 听力每句从哪放到哪（BUB-669）。防住的错：
+//   - 照讲评里存着的时间放，句末最后一个音被切掉；或者放过头，带出下一句；
+//   - 把词尾 t、p、k 爆破前的那点停顿当成句末；
+//   - 存着的时间被改掉，连读标注认不出句子；
+//   - 还没算好的时候让浏览器记一年旧时间；重新发布后还用旧的。
+import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+import test from 'node:test'
+import { analysisEdges, createEnvelope, sentenceEdges, sentencesWithEdges } from '../server/listening-edges/rule.mjs'
+import { createListeningEdgeStore, decodeEnvelope } from '../server/listening-edges/store.mjs'
+import { sendPaperAssetStatic } from '../server/paper-import/paperAssetStatic.mjs'
+import { listeningAnalysisReader } from '../server/paper-dictionary/otterInsightsEngine.mjs'
+import { applyDictationCuts, planDictationAudio, refineDictationPlan } from '../server/listening-dictation/audio.mjs'
+import { sha256 } from '../shared/paper-canonical/stable.mjs'
+
+const RATE = 16_000
+/** parts：[起, 止, 音量]，其余是很轻的底噪。 */
+function recording(seconds, parts) {
+  const samples = new Int16Array(seconds * RATE)
+  for (let index = 0; index < samples.length; index += 1) {
+    const at = index / RATE
+    const volume = parts.find(([from, to]) => at >= from && at < to)?.[2] ?? 0
+    samples[index] = Math.round(Math.sin(at * 2 * Math.PI * 440) * volume * 12_000 + (index % 2 ? 6 : -6))
+  }
+  return Buffer.from(samples.buffer)
+}
+function envelopeOf(bytes) {
+  const envelope = createEnvelope(RATE)
+  // 故意按奇数字节切块：管道给的块不保证对齐。
+  for (let at = 0; at < bytes.length; at += 4_097) envelope.push(bytes.subarray(at, at + 4_097))
+  return envelope.values()
+}
+const near = (actual, expected, message, by = 0.03) => assert(Math.abs(actual - expected) <= by, `${message}：${actual}，应为 ${expected} 左右`)
+
+// 第一句 1.0–3.0，词尾 t：2.75–2.85 闭口、2.85–3.0 很轻的爆破；停到 3.9；第二句 3.9–5.5。
+const parts = [[1, 2.75, 1], [2.85, 3, 0.08], [3.9, 5.5, 1]]
+const marks = [{ start: 0.7, end: 2.72, chars: 20 }, { start: 2.9, end: 5.2, chars: 20 }]
+
+test('句末放到最后一个音念完，句首不带大段空白，两句不互相压着', () => {
+  const [first, second] = sentenceEdges(envelopeOf(recording(8, parts)), marks)
+  near(first.start, 0.88, '第一句从开口前一点起')
+  near(first.end, 3.2, '第一句放到爆破音之后')
+  near(second.start, 3.78, '第二句从开口前一点起')
+  near(second.end, 5.7, '最后一句留一点尾巴')
+})
+
+test('两句连着说：在最安静处分开，不重叠', () => {
+  const [first, second] = sentenceEdges(envelopeOf(recording(6, [[1, 3, 1], [3, 3.05, 0.03], [3.05, 5, 1]])), [{ start: 1, end: 2.9, chars: 10 }, { start: 2.95, end: 5, chars: 10 }])
+  near(first.end, 3.02, '分在轻的那一下', 0.04)
+  assert.equal(first.end, second.start)
+})
+
+test('两句连着说、旁边更安静的地方在下一句第一个词后面：不把那个词划给上一句', () => {
+  // 句界 3.0 只轻一点；3.2 处是下一句词中间的闭口，安静得多。
+  const [first] = sentenceEdges(envelopeOf(recording(6, [[1, 2.98, 1], [2.98, 3.02, 0.7], [3.02, 3.2, 1], [3.2, 3.24, 0.03], [3.24, 5, 1]])), [{ start: 1, end: 3, chars: 10 }, { start: 3, end: 5, chars: 10 }])
+  near(first.end, 3, '分在句界上', 0.05)
+})
+
+test('标注明显错位的句子不挪起点，不会剩零点几秒', () => {
+  const edges = sentenceEdges(envelopeOf(recording(8, parts)), [{ start: 0.9, end: 2.9, chars: 200 }, { start: 3.8, end: 5.4, chars: 20 }])
+  assert(edges[0].start <= 0.9 && edges[0].end >= 2.9)
+})
+
+const sentence = (id, en, at, first, second, extra = {}) => ({ id, en, utf16Start: at, utf16End: at + en.length, passes: [first, second].map(([start, end]) => ({ start, end })), ...extra })
+const transcript = 'I put it on the cart. Thank you.'
+const analysis = {
+  schemaVersion: 'listening-analysis-v1', paperId: 'paper-x', sourceAssetVersion: 1, questions: {},
+  materials: { a: { segmentId: 'a', transcript, questionIds: [], sentences: [
+    sentence('a:1', 'I put it on the cart.', 0, [0.7, 2.72], [8.7, 10.72]), sentence('a:2', 'Thank you.', 22, [2.9, 5.2], [10.9, 13.2])] } },
+}
+const both = [...parts, ...parts.map(([from, to, volume]) => [from + 8, to + 8, volume])]
+
+test('合过的折行取头一截的起、末一截的止；越过录音这一段就夹住；对不上的整段原样', () => {
+  const edges = analysisEdges(envelopeOf(recording(16, both)), analysis)
+  const merged = [{ ...analysis.materials.a.sentences[0], mergedIds: ['a:1', 'a:2'] }]
+  const [out] = sentencesWithEdges(merged, edges, { startSeconds: 0.95, endSeconds: 13.6 })
+  assert.deepEqual(out.passes, [{ start: 0.95, end: edges['a:2'][0][1] }, { start: edges['a:1'][1][0], end: 13.6 }])
+  assert.equal(sentencesWithEdges(merged, { 'a:1': edges['a:1'] }), merged)
+})
+
+test('卷子页、词条页、听写都用算好的起止；存着的文件和不带参数的地址不变；换了发布重新算', async () => {
+  const root = mkdtempSync(path.join(tmpdir(), 'listening-edges-'))
+  try {
+    const assets = path.join(root, 'assets')
+    const base = path.join(assets, 'paper-x', 'versions', 'v1')
+    mkdirSync(path.join(base, 'analyses'), { recursive: true })
+    mkdirSync(path.join(base, 'listening'), { recursive: true })
+    const playback = path.join(base, 'listening', 'playback.mp3')
+    const file = path.join(base, 'analyses', 'listening-analysis-v1.json')
+    const encoded = spawnSync('ffmpeg', ['-loglevel', 'error', '-f', 's16le', '-ar', String(RATE), '-ac', '1', '-i', 'pipe:0', '-ar', '24000', '-b:a', '96k', playback], { input: recording(16, both) })
+    assert.equal(encoded.status, 0, String(encoded.stderr))
+    const stored = JSON.stringify(analysis)
+    writeFileSync(file, stored)
+
+    const url = '/paper-assets/paper-x/versions/v1/analyses/listening-analysis-v1.json'
+    let decodes = 0
+    let busy = 'publication'
+    const decode = target => { decodes += 1; return decodeEnvelope(target) }
+    const store = createListeningEdgeStore({ paperAssetsDir: assets, cacheDir: path.join(root, 'cache'), decode, restMs: 0, enabled: true, blockedBy: () => busy, busyRetryMs: 20, logger: { warn() {}, info() {} } })
+    const serve = (query, edges = store) => {
+      let headers
+      let body
+      sendPaperAssetStatic({ method: 'GET', headers: {}, url: url + query }, { writeHead(_status, value) { headers = value }, end(bytes) { body = String(bytes) } },
+        url, assets, 'private, max-age=31536000, immutable', { listeningEdges: edges })
+      return { headers, passes: JSON.parse(body).materials.a.sentences.map(({ passes }) => passes[0]) }
+    }
+    const original = analysis.materials.a.sentences.map(({ passes }) => passes[0])
+
+    const waiting = serve('?sentences=5')
+    assert.deepEqual(waiting.passes, original, '没算好先给存着的时间')
+    assert.equal(waiting.headers['cache-control'], 'private, no-store', '没算好不能让浏览器记住')
+    const reader = () => listeningAnalysisReader(assets, { edgesOf: createListeningEdgeStore({ paperAssetsDir: assets, cacheDir: path.join(root, 'cache'), readOnly: true, enabled: true }).edgesOf })('paper-x', 'v1')
+    assert.equal(reader().pending, true)
+
+    await new Promise(resolve => setTimeout(resolve, 100))
+    assert.equal(decodes, 0, '发卷、出 PDF、内存紧时停下来等')
+    busy = null
+    await store.warm()
+    for (let wait = 0; wait < 100 && !store.edgesOf(base); wait += 1) await new Promise(resolve => setTimeout(resolve, 50))
+    const ready = serve('?sentences=5')
+    near(ready.passes[0].end, 3.2, '整卷页第一句放完最后一个音', 0.05)
+    assert.match(ready.headers['cache-control'], /immutable/)
+    assert.deepEqual(serve('').passes, original, '不带参数的地址还是存着的时间（离线标注脚本按它认句子）')
+    assert.deepEqual(serve('?sentences=5', { enabled: false, edgesOf: () => null }).passes, original, '关掉后照旧')
+    assert.equal(readFileSync(file, 'utf8'), stored, '存着的讲评一个字节都没动')
+    const heard = reader()
+    assert.equal(heard.pending, undefined)
+    assert.equal(heard.sentences.get('a:1').end, ready.passes[0].end, '词条页和整卷页同一个止点')
+
+    // 听写：定好的起止直接剪，不再按小窗口另找一次。
+    const [first, second] = ready.passes
+    const plan = planDictationAudio([{ sourceKey: 'p', ...first, nextStart: second.start, fitted: true }])
+    const bytes = readFileSync(playback)
+    const refined = await refineDictationPlan({ plan, sources: [{ key: 'p', root: assets, path: playback, byteLength: bytes.length, sha256: sha256(bytes) }] }, 10_000)
+    assert.deepEqual(refined.chunks.map(({ from, to }) => ({ start: from, end: to })), [first])
+    assert.deepEqual(applyDictationCuts(plan, [{ from: first.start, to: first.end }]).chunks, refined.chunks)
+
+    const before = decodes
+    await store.warm()
+    assert.equal(decodes, before, '算过的不重算')
+    writeFileSync(file, JSON.stringify({ ...analysis, sourceAssetVersion: 2 }))
+    assert.equal(store.edgesOf(base), null, '讲评换了，旧结果作废')
+    for (let wait = 0; wait < 100 && !store.edgesOf(base); wait += 1) await new Promise(resolve => setTimeout(resolve, 50))
+    assert(store.edgesOf(base), '自动重新算')
+    assert.equal(decodes, before + 1)
+  } finally { rmSync(root, { recursive: true, force: true }) }
+})

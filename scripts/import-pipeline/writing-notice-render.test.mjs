@@ -82,13 +82,15 @@ for (const family of ['application', 'continuation']) {
 // HTML hashes to the BUB-524 values (cf149c1d…, a24dd9b8…).
 // Re-frozen for BUB-615: the only byte change is the lone-closing-line rule in the inlined
 // paperLayout.css. Without that rule the Print HTML hashes to efb207f3…, d174e083….
+// Re-frozen for BUB-697: the only byte change is the table word-wrap rules in the inlined
+// readingLayout.css. With the earlier file the Print HTML hashes to 47b9f46e…, 1ee5ee29….
 const historicalBytes = {
   application: [
-    'sha256:47b9f46e73791c6d3c2e655ebcb1bb575ec41e4a985803cf1e8192de079a835a',
+    'sha256:1cad90d8efedd19aa3ee4d261e0607e4deac3ab9be1156dff6a3d9303f5f1b61',
     'sha256:c827915df351bb080345067928ff441c15026820bcd6fce45fe6731936adbaf2',
   ],
   continuation: [
-    'sha256:1ee5ee29ab5b04f85e7d9fdd2b620958a89e6088703ed31520c564a971a60707',
+    'sha256:3033156d6f97796c05f204d754d179fa577601449511f5b67c8e67fd60bd2c4a',
     'sha256:c43d753fc6ea66db129ff714b35cc33c27fc6c63d3ac9381c09ef3df68c2f79a',
   ],
 }

@@ -34,6 +34,7 @@ import {
   createListeningMaterialProjectionRoutes,
   readCurrentListeningMaterialProjection,
 } from '../server/search/listeningMaterialProjection.mjs'
+import { mergeReviewedListeningAnalysis } from './import-pipeline/lib-listening-analysis.mjs'
 import { makeFixture } from './verify-nck1-source-materialization.mjs'
 
 const materialization = makeFixture({ listening: true })
@@ -129,6 +130,18 @@ heardAnalysis.questions['question:listening:1'].distractors = [
   { label: 'C', explanationZh: '7:40 是公交车发车的时间，不是怎么去。' },
 ]
 assert.equal(validateListeningAnalysis(heardAnalysis, { materialization: heardMaterialization, requireHeardDistractors: true }).ok, true)
+// A new draft translates every sentence the page shows; a stored analysis is merged as it is (BUB-679).
+const heardSentences = [...heardTranscript.matchAll(/[^?.]+[?.]/gu)].map(({ 0: en, index }, n) => ({ id: `text:1:${n + 1}`, en: en.trim(),
+  utf16Start: index + en.length - en.trimStart().length, utf16End: index + en.length, passes: [{ start: n, end: n + 1 }] }))
+const heardDraft = (...ids) => ({ ...structuredClone(heardAnalysis), materials: { ...heardAnalysis.materials,
+  'text:1': { ...heardAnalysis.materials['text:1'], sentences: ids.map(id => ({ id, zh: '译文。' })) } } })
+const mergeHeard = options => mergeReviewedListeningAnalysis(heardMaterialization, [{ segment: 'text:1', sentences: heardSentences }], options)
+const heardIds = heardSentences.map(({ id }) => id)
+assert.equal(heardIds.length, 2)
+assert.throws(() => mergeHeard({ authored: heardDraft(heardIds[0]), requireHeardDistractors: true }), /缺 1 句[\s\S]*text:1:2「M: No/u)
+assert.throws(() => mergeHeard({ authored: heardDraft(), requireHeardDistractors: true }), /缺 2 句/u)
+assert.deepEqual(mergeHeard({ authored: heardDraft(...heardIds), requireHeardDistractors: true }).materials['text:1'].sentences.map(({ zh }) => zh), ['译文。', '译文。'])
+assert.equal(mergeHeard({ staged: heardDraft(heardIds[0]) }).materials['text:1'].sentences.filter(({ zh }) => zh).length, 1)
 const heardRequest = buildListeningAnalysisAgentRequest({ materialization: heardMaterialization })
 assert.deepEqual(heardRequest.sourceGroup.material.materials[0].questions[0].wrongOptions, {
   B: { heardInRecording: ['Drive', 'lake'], mustExplain: true },

@@ -303,7 +303,7 @@ test('an earlier join extended at both ends in one run keeps all its blocks (BUB
 })
 
 test('a freeze that found no fitting layout names its edition; other failures name none (BUB-551)', async () => {
-  const { unplannableEdition } = await import('./repair-from-walk.mjs')
+  const { unplannableEdition } = await import('./lib-freeze-replan.mjs')
   equal(unplannableEdition('largeNoListening: (node:1) ExperimentalWarning: SQLite\n未在有界搜索内找到合格的大字版；未删改正文或裁切答题框'), 'largeNoListening')
   equal(unplannableEdition('economy8: 未在有界搜索内找到合格的经济版'), 'economy8')
   equal(unplannableEdition('largeComplete: Error: 字体缺字'), null)
@@ -314,6 +314,15 @@ test('a file named by its first hash keeps its name when its content is rebound'
   const file = `listening-review-evidence/rule-${before}.json`
   equal(rebindDigests(`{"path":"${file}","sha256":"sha256:${before}"}`, reboundHashPairs([{ file, before, after }])),
     `{"path":"${file}","sha256":"sha256:${after}"}`)
+})
+
+test('a re-cut after a script edit names every clip it moved, and answers only the edge a finding names (BUB-682)', async () => {
+  const { movedClips } = await import('./repair-from-walk.mjs')
+  const review = (...starts) => ({ groups: starts.map((startSeconds, i) => ({ segmentId: `s${i + 6}`, playback: { startSeconds, endSeconds: 641 } })) })
+  const finding = ruleId => ({ key: ruleId, ruleId, detail: { segmentId: 's7' } })
+  const { fixed, skipped, moved } = movedClips([finding('L1.x'), finding('L3.x')], review(1.2, 521.4, 650), review(1.8, 519.8, 650))
+  deepStrictEqual([fixed, skipped.map(({ key }) => key), moved.map(({ segmentId }) => segmentId)], [['L1.x'], ['L3.x'], ['s6', 's7']])
+  deepStrictEqual(movedClips([finding('L3.x')], review(1.2, 521.4), review(1.2, 519.8)).fixed, [])
 })
 
 test('extending an earlier join keeps its no-space breaks and adds its own (BUB-605)', async () => {
@@ -608,4 +617,26 @@ test('rewritten references step aside while a paper without a listening review f
     throws(() => withSealedReferences(sealed, bundle, () => { throw new Error('stop') }), /stop/)
     equal(readFileSync(file, 'utf8'), 'new')
   } finally { rmSync(root, { recursive: true, force: true }) }
+})
+
+test('BUB-688: a heading+figure edition may lose its empty page, and nothing else', async () => {
+  const { changedPages, samePrintedText } = await import('./repair-from-walk.mjs')
+  const before = { 'largeNoListening.pdf': 10, 'economy8.pdf': 8 }
+  const figure = (sameText = true, pages = 10) => [{ edition: 'largeNoListening', pageCount: { before: pages, after: 9 }, sameText }]
+  const changed = (reflowed, after, headingFigure) => changedPages({ before, reflowed: { ...before, ...reflowed }, after: { ...before, ...after }, headingFigure })
+  const nine = { 'largeNoListening.pdf': 9 }
+  deepStrictEqual(changed({}, nine, figure()), [])
+  deepStrictEqual(changed({}, nine, figure(false)), [{ name: 'largeNoListening.pdf', from: 10, to: 9, reason: '正文不同' }], 'fewer pages with other text is refused')
+  deepStrictEqual(changed({}, {}, figure(false)).length, 1, 'other text is refused even on the same page count')
+  deepStrictEqual(changed(nine, nine), [{ name: 'largeNoListening.pdf', from: 10, to: 9 }], 'an edition without the pair may not lose a page')
+  deepStrictEqual(changed(nine, nine, figure(true, 9)).length, 1, 'the page was lost without the rule: something else changed')
+  deepStrictEqual(changed({ 'largeNoListening.pdf': 11 }, { 'largeNoListening.pdf': 11 }, figure()).length, 1, 'a page more is refused')
+  deepStrictEqual(changed({}, { 'largeNoListening.pdf': 11 }, figure()), [], 'moving a stranded heading may add a page (BUB-686)')
+  deepStrictEqual(changed({ 'economy8.pdf': 7 }, { ...nine, 'economy8.pdf': 7 }, figure()), [{ name: 'economy8.pdf', from: 8, to: 7 }])
+  const { freezeWithReplan } = await import('./lib-freeze-replan.mjs')
+  const frozen = freezeWithReplan('/nowhere', {}, () => ({ status: 0, stdout: '{"headingFigureEditions":["largeNoListening"]}\n', stderr: '' }))
+  deepStrictEqual([frozen.headingFigures, frozen.extraPages], [['largeNoListening'], []], 'the freeze names the editions to compare')
+  deepStrictEqual(samePrintedText('A big  cat\n英语试题第 1 页（共 10 页）\n\fsat.', 'A big cat sat.\n英语试题第1 页 (共9 页)'), true)
+  deepStrictEqual(samePrintedText('A big cat sat.', 'A cat sat.'), false)
+  deepStrictEqual(samePrintedText('A. one two  B. three\n   four', 'A. one  B. three four\n   two'), true, 'cells that wrap elsewhere read in another order')
 })

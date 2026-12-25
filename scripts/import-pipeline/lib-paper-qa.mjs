@@ -9,7 +9,7 @@
 // Candidates are listed for the Agent and never block. Listening edge rules (L1–L3) report under
 // product "listening" from the finish-time cache (lib-listening-edge-gate.mjs). Data rules (A1, shared/paper-qa/answerKey.mjs)
 // run on the effective materialization and report under product "data"; so do the paragraph splits (S1/S2),
-// spliced text (X1–X7) and the text rules shared with the walk (W4, W8, W12, S4; BUB-679). scan-library.mjs runs
+// spliced text (X1–X9) and the text rules shared with the walk (W4, W8, W12, S4; BUB-679). scan-library.mjs runs
 // the same data rules over the published library.
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -19,7 +19,8 @@ import path from 'node:path'
 import { GOLDEN_TEXT_RULES_VERSION, checkGoldenText, checkParagraphSplits, checkSevenChoiceFill, checkStrayQuestionNumbers, unbalancedQuotes } from '../../shared/paper-qa/goldenText.mjs'
 import { PDF_LAYOUT_RULES_VERSION, checkPdfLayout, parseBboxLayout } from '../../shared/paper-qa/pdfLayout.mjs'
 import { ANSWER_KEY_RULES_VERSION, checkGrammarAnswerCase } from '../../shared/paper-qa/answerKey.mjs'
-import { DATA_TEXT_RULES_VERSION, cutTurns, isLongParagraph, looksLikeTitle, optionPeriodsDiffer, pageMarksIn, sameSpeakerTwice, emptySpeakers } from '../../shared/paper-qa/dataText.mjs'
+import { DATA_TEXT_RULES_VERSION, cutTurns, isLongParagraph, looksLikeTitle, optionPeriodsDiffer, pageMarksIn, sameSpeakerTwice, spacedDots, emptySpeakers, turnsInLines } from '../../shared/paper-qa/dataText.mjs'
+import { STRAY_UNDERLINE_RULE } from './lib-stray-underline.mjs'
 import { WORD_SPLIT_OLD_IDS, WORD_SPLIT_RULES_VERSION, checkWordSplits } from '../../shared/paper-qa/wordSplit.mjs'
 import { SPLICED_TEXT_RULES_VERSION, checkSplicedText } from '../../shared/paper-qa/splicedText.mjs'
 import { LISTENING_ANALYSIS_RULES_VERSION, checkListeningAnalysis } from '../../shared/paper-qa/listeningAnalysis.mjs'
@@ -169,7 +170,7 @@ function wordSplitIssues(materialization, words, isKnown) {
   return isKnown ? settleWords([...issues.values()], isKnown) : [...issues.values()]
 }
 
-export function dataQaIssues(materialization, { words = dictionaryWords(), sourceReferences = null, materialized = null, writingGivens = [], paragraphJoins = [], lineWraps = [], overwritten = [], listeningSegments = [], listeningAnalysis = null, pageMarks = new Set(), isKnown = openFullDictionary() } = {}) {
+export function dataQaIssues(materialization, { words = dictionaryWords(), sourceReferences = null, materialized = null, writingGivens = [], paragraphJoins = [], lineWraps = [], overwritten = [], listeningSegments = [], listeningAnalysis = null, pageMarks = new Set(), underlines = [], isKnown = openFullDictionary() } = {}) {
   const answers = new Map((materialization?.answers || []).map((answer) => [answer.questionId, answer.value]))
   const issues = []
   for (const group of materialization?.groups || []) {
@@ -196,7 +197,7 @@ export function dataQaIssues(materialization, { words = dictionaryWords(), sourc
   }
   return [...sourceEssayIssues(sourceReferences, materialized), ...issues, ...writingGivensIssues(materialization, writingGivens), ...wordSplitIssues(materialization, words, isKnown),
     ...paragraphSplitIssues(materialization, { paragraphJoins, lineWraps }), ...overwrittenLineIssues(overwritten),
-    ...splicedTextIssues(materialization, listeningSegments), ...pageMarkIssues(materialization, pageMarks), ...speakerIssues(materialization, pageMarks),
+    ...splicedTextIssues(materialization, listeningSegments), ...pageMarkIssues(materialization, pageMarks), ...spacedDotIssues(materialization), ...speakerIssues(materialization, pageMarks), ...underlines.map(strayUnderlineIssue),
     ...optionPeriodIssues(materialization), ...sevenChoiceIssues(materialization, answers), ...passageShapeIssues(materialization, paragraphJoins),
     ...checkListeningAnalysis(listeningAnalysis).map(({ ruleId, level, excerpt, message }) => dataIssue(ruleId, level, 'listening', excerpt, message))]
 }
@@ -211,20 +212,35 @@ function pageMarkIssues(materialization, pageMarks) {
       `听力原文（${segment.segmentId}）里夹了一行每页页首都有的字，是页眉或页边标记，不是录音里的话；对照原卷删掉`)))
 }
 
+// X8 (BUB-700)
+function spacedDotIssues(materialization) {
+  return (materialization?.listening?.transcript || []).flatMap((segment) => [...new Set(spacedDots(segment.text))]
+    .map((found) => dataIssue('X8.spaced-dots', 'fail', segment.segmentId, found,
+      `听力原文（${segment.segmentId}）里「${found}」中间多了空格，点句子播放时会从点号处断开；去掉空格`)))
+}
+
 // X5 (BUB-682's 38 真题): a wrong W or M prints and reads as the other person.
 // X6 (BUB-679): the page prints one turn, the script shows two lines.
+// X9 (BUB-679): the page prints one turn a line; one finding for the segment, since they are put right together.
 // X7 (BUB-679): a label without words; until it is put right, X5 and X6 would point the wrong way in that segment.
 function speakerIssues(materialization, pageMarks) {
   return (materialization?.listening?.transcript || []).flatMap((segment) => {
     const empty = emptySpeakers(segment.text).map((line) => dataIssue('X7.empty-speaker', 'fail', segment.segmentId, line,
       `听力原文（${segment.segmentId}）里有个说话人标签后面是空的，紧跟着又是一个标签；对原卷把标签放回各自那句，多出来的删掉`))
     if (empty.length) return empty
-    return [...sameSpeakerTwice(segment.text).map(({ before, line }) => dataIssue('X5.same-speaker-twice', 'candidate', segment.segmentId, `${before.length > 40 ? `…${before.slice(-40)}` : before} / ${line.slice(0, 80)}`,
+    const joined = turnsInLines(segment.text)
+    return [...joined.slice(0, 1).map((line) => dataIssue('X9.turns-on-one-line', 'candidate', segment.segmentId, line.slice(0, 80),
+      `听力原文（${segment.segmentId}）里有 ${joined.length} 处换了说话人却没换行；对原卷核过，在说话人标签前换行，字不改`)),
+    ...sameSpeakerTwice(segment.text).map(({ before, line }) => dataIssue('X5.same-speaker-twice', 'candidate', segment.segmentId, `${before.length > 40 ? `…${before.slice(-40)}` : before} / ${line.slice(0, 80)}`,
       `听力原文（${segment.segmentId}）里同一个说话人连着说了两轮；听录音看是不是标错了人，还是本来就是一个人分两行`)),
     ...cutTurns(segment.text).filter((line) => !pageMarks.has(line)).map((line) => dataIssue('X6.turn-cut', 'candidate', segment.segmentId, line.slice(0, 80),
       `听力原文（${segment.segmentId}）里这一行没有说话人，上一行又已说完，多半是同一个人的话被拆成两行；对原卷核过就接回上一行，原卷自己另起一行的不用改`))]
   })
 }
+
+// M1: `underlines` are the lines under words of an ordinary passage that no question asks about (strayUnderlines).
+const strayUnderlineIssue = ({ itemId, text }) => dataIssue(STRAY_UNDERLINE_RULE, 'fail', itemId, text,
+  `文章里画着线（${itemId}），却没有一题考它，多半是出卷时从网页带来的链接：去掉这处画线，字不动；文章本身是网页或通知的保留，记 source-as-is`)
 
 // W4: the walk's rule, on the options as stored.
 function optionPeriodIssues(materialization) {

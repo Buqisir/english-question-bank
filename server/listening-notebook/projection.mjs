@@ -1,7 +1,8 @@
 import { projectCanonicalConsumerGroup } from '../../shared/paper-canonical/consumerProjection.mjs'
 import { immutablePublicationSourceForConsumption } from '../paper-canonical/publication.mjs'
 import { listeningAnalysisForReading } from '../../shared/listening-sentences/printedQuestionMarks.mjs'
-import { readCommittedAssetJson, requestPublicationReader } from '../paper-canonical/visibility.mjs'
+import { analysisWithEdges } from '../listening-edges/rule.mjs'
+import { committedAssetPaths, readCommittedAssetJson, requestPublicationReader } from '../paper-canonical/visibility.mjs'
 import { answerCorrectionsByQuestion, effectiveAnswer } from '../paper-import/answerCorrections.mjs'
 import { readPublishedAnswerCorrections } from '../paper-import/sourceReferencePublication.mjs'
 import { optionFingerprint, questionFingerprint } from '../../shared/content-fingerprint/fingerprint.mjs'
@@ -56,7 +57,7 @@ export function listeningNotebookRowTargets(rows) {
 const contentOf = ({ stem, options }) => questionFingerprint({ family: 'listening', stem, options })
 const sourceChanged = () => notebookError(409, 'LISTENING_NOTEBOOK_SOURCE_CHANGED', '试卷已更新，请刷新后重新选题。')
 
-export function createListeningNotebookProjection({ loadCanonicalConsumption, paperAssetsDir, openDatabase, listeningRenditionStore = null }) {
+export function createListeningNotebookProjection({ loadCanonicalConsumption, paperAssetsDir, openDatabase, listeningRenditionStore = null, listeningEdges = null }) {
   const reader = requestPublicationReader()
   const papers = new Map()
   const archives = new Map()
@@ -113,6 +114,13 @@ export function createListeningNotebookProjection({ loadCanonicalConsumption, pa
     return { question: { questionId, questionNo, stem, options, officialAnswer, answer }, segment }
   }
 
+  // 逐句的起止换成「从哪放到哪」（BUB-669）：存着的时间句末偏早。还没算好的卷照旧给存着的时间。
+  function withPlayedEdges(analysis, { source, consumption, row }) {
+    const paths = listeningEdges?.enabled && committedAssetPaths(paperAssetsDir, source.paperId, row, row.legacy || row.is_current === 1)
+    const edges = paths && listeningEdges.edgesOf(paths.baseDir)
+    return edges ? analysisWithEdges(analysis, edges, id => consumption.listeningAudio?.segments?.find(entry => entry.segmentId === id)) : analysis
+  }
+
   function segmentContent(paper, segment, question) {
     if (!segment) return { audio: null, transcript: null, material: null, analysis: null }
     const { source, consumption, row } = paper
@@ -121,7 +129,7 @@ export function createListeningNotebookProjection({ loadCanonicalConsumption, pa
       const sidecar = readCommittedAssetJson(paperAssetsDir, paperId, row, 'analyses/listening-analysis-v1.json')
       paper.analyses = sidecar?.schemaVersion === 'listening-analysis-v1'
         && sidecar.paperId === paperId && sidecar.sourceAssetVersion === sourceAssetVersion
-        ? listeningAnalysisForReading(sidecar) : null
+        ? withPlayedEdges(listeningAnalysisForReading(sidecar), paper) : null
     }
     const { segmentId, questionIds } = segment
     const material = paper.analyses?.materials?.[segmentId]

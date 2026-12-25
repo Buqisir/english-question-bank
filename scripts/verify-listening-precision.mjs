@@ -44,7 +44,8 @@ const transcriptLines = lines.map(([s, en]) => `${s}: ${en}`)
 const lineStart = index => transcriptLines.slice(0, index).reduce((sum, line) => sum + line.length + 1, 0) + lines[index][0].length + 2
 const sentences = lines.map(([speaker, en, zh], index) => ({
   id: `${segmentId}:${index + 1}`, speaker, en, zh, utf16Start: lineStart(index), utf16End: lineStart(index) + en.length,
-  passes: [{ start: index * 2, end: index * 2 + 1.9 }],
+  // 头两句首尾相接（中间没有停顿的句子就是这样）：句末停也要停得住。
+  passes: [{ start: index * 2, end: index * 2 + (index === 0 ? 2 : 1.9) }],
   ...(index === 2 ? { questionNumbers: [1] } : {}),
 }))
 const at = (sentence, word) => sentence.indexOf(word)
@@ -214,6 +215,42 @@ try {
   await page.waitForFunction(() => document.querySelector('audio').paused, null, { timeout: 4000 })
   const stopped = await audio()
   assert.ok(stopped.time >= 1.85 && stopped.time < 2.1, `auto-stop pauses at the sentence end (${stopped.time.toFixed(2)} s)`)
+  // 停住以后仍算停在念完的那句：接着放放完下一句；下一句、回句首都从这句算起，不跳过一句。
+  const firstSentence = async () => {
+    await page.locator('.listening-follow-play').nth(0).click()
+    await stopsNear(2, 'the first sentence')
+    await page.evaluate(() => document.activeElement.blur())
+  }
+  const stopsNear = async (seconds, what) => {
+    await page.waitForFunction(() => !document.querySelector('audio').paused)
+    await page.waitForFunction(() => document.querySelector('audio').paused, null, { timeout: 6000 })
+    const { time } = await audio()
+    assert.ok(Math.abs(time - seconds) < 0.2, `${what} stops at ${seconds} s (stopped at ${time.toFixed(2)} s)`)
+  }
+  // 焦点留在句子的播放键上时，空格是再按一次那个键。
+  await page.evaluate(() => document.activeElement.blur())
+  await page.keyboard.press(' ')
+  await stopsNear(3.9, 'play after an auto-stop')
+  await firstSentence()
+  await page.keyboard.press('ArrowRight')
+  await stopsNear(3.9, 'next after an auto-stop')
+  await firstSentence()
+  await page.keyboard.press('ArrowUp')
+  await stopsNear(2, 'replay after an auto-stop')
+  // 点第 3 句的连读片段，放完再按播放：接着放到第 3 句末，不会以为前一句刚念完马上停。
+  await page.locator('.listening-follow-play').nth(1).click()
+  await stopsNear(3.9, 'the second sentence')
+  await page.locator('.listening-follow-line').nth(2).locator('[data-at]', { hasText: /^tha$/ }).click()
+  await page.waitForFunction(() => document.querySelector('audio').paused && document.querySelector('audio').currentTime > 4.3)
+  await page.locator('.ts-explain').getByRole('button', { name: '收起说明' }).click()
+  await page.locator('body').click({ position: { x: 5, y: 5 } })
+  await page.keyboard.press(' ')
+  await stopsNear(5.9, 'play after a clip')
+  // 「听原句」停住后再点一次，还是停在这一句末。
+  for (const what of ['the evidence sentence', 'the evidence sentence again']) {
+    await page.getByRole('button', { name: '听原句' }).click()
+    await stopsNear(5.9, what)
+  }
   await page.getByRole('button', { name: '句末停' }).click()
 
   // 5. 语速、连读层开关记在本机。
@@ -232,6 +269,23 @@ try {
   await page.waitForTimeout(300)
   assert.equal(await page.locator('.ts-legend, .ts-cs').count(), 0, 'no marks, no legend')
   assert.equal(await page.locator('.ts-cue').count(), 2, 'cue words still show')
+
+  // 6a. 最后一句的止点正好等于、或晚于这一段录音的末尾（BUB-669）：循环照样放满 3 遍，不会被段尾先停掉。
+  const lastPass = sentences.at(-1).passes[0]
+  for (const end of [10, 10.4]) {
+    lastPass.end = end
+    await openReview()
+    await page.evaluate(() => {
+      window.replays = 0
+      document.querySelector('audio').addEventListener('seeked', event => { if (event.target.currentTime < 8.3) window.replays += 1 })
+    })
+    await page.locator('.listening-follow-play').last().click()
+    await page.keyboard.press('r')
+    await page.waitForFunction(() => window.replays >= 2, null, { timeout: 3000 }).catch(() => {})
+    await page.waitForFunction(() => document.querySelector('audio').paused, null, { timeout: 9000 })
+    assert.equal(await page.evaluate(() => window.replays), 3, `the last sentence loops three times when it ends at ${end} s of a 10 s segment`)
+  }
+  lastPass.end = 9.9
 
   // 6b. 电脑上双击选词：第一下开始的播放被撤回，停在原处，只留下选中的词。
   const beforeDouble = await audio()

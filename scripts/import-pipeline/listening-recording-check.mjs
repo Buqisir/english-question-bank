@@ -21,7 +21,7 @@ import { LISTENING_RECORDING_CHECK_FILE, RECORDING_CHECK_SCHEMA } from '../../se
 import { digestJson } from '../../shared/paper-canonical/stable.mjs'
 import { LISTENING_RULE_EVIDENCE_VERSION } from '../../shared/paper-canonical/listeningRuleEvidence.mjs'
 import { describeDifference, isOpen, judgeSegment, materialQuestions, playbackCuts, recordingCheckIssues, requiredGroups, sha256, spokenText,
-  transcriptSha256, wantsOtherReading } from './lib-listening-recording-check.mjs'
+  readRecordingCheck, timedSegments, transcriptSha256, untimedSentences, wantsOtherReading } from './lib-listening-recording-check.mjs'
 import { LISTENING_SPEAKERS, medianPitchHz, sentencesFromRuns } from './lib-listening-speakers.mjs'
 import { timedReading, units } from './listening-transcript-check-alignment.mjs'
 import { engineFingerprint, localEngines, withWork } from './listening-transcript-check-engines.mjs'
@@ -109,6 +109,21 @@ function pitchSamples(audio) {
   return samples
 }
 
+// Louder than -45 dB for a tenth of a second is somebody speaking.
+export function silenceIn(read) {
+  let samples = null
+  return ({ startSeconds, endSeconds }) => {
+    samples ??= read()
+    const rate = LISTENING_SPEAKERS.sampleRate, size = Math.round(rate / 10)
+    for (let from = Math.max(0, Math.round(startSeconds * rate)); from + size <= Math.min(samples.length, endSeconds * rate); from += size) {
+      let sum = 0
+      for (let i = from; i < from + size; i++) sum += samples[i] ** 2
+      if (Math.sqrt(sum / size) > 10 ** (-45 / 20)) return false
+    }
+    return true
+  }
+}
+
 function readReasons(work) {
   const file = path.join(work, REASONS_FILE)
   if (!existsSync(file)) return new Map()
@@ -124,11 +139,12 @@ function readReasons(work) {
  * is the same one, so an edited transcript costs no listening; a material whose cut moved is heard again
  * unless the kept words still settle it. A second reading is heard only when the first leaves
  * something open; what lies between two readings always is, with the end of one and the start of the next.
+ * @param timedIds the materials whose sentence times are asked for as well (timedSegments); all of them by default
  * @param cuts a listening review with cuts, before the paper has its own (after-proofread); only the first
  *   reading is compared then, which the cut step already heard
  * @returns { record, open, reminders }
  */
-export async function checkAgainstRecording({ paperDir, work, segmentIds = null, cuts = null, readingsDir = null, output = null, log = () => {} }) {
+export async function checkAgainstRecording({ paperDir, work, segmentIds = null, timedIds = segmentIds, cuts = null, readingsDir = null, output = null, log = () => {} }) {
   const { materialization } = loadNck1ReviewSource(paperDir)
   const review = cuts ?? readJson(path.join(paperDir, 'listening-review-v1.json'))
   const audio = path.join(paperDir, 'materialization/listening-audio/playback.mp3')
@@ -226,6 +242,10 @@ export async function checkAgainstRecording({ paperDir, work, segmentIds = null,
   })
   for (const [i, { job, clips }] of (await clipsOf(gaps, '两遍之间')).entries()) job.readings.push(...clips.map(clip => ({ engine: clip.engine, between: gaps[i].between, ...clip })))
   jobs.forEach(judge)
+  // Other cuts than the paper's own have no sentence times.
+  const untimed = cuts || !jobs.length ? new Map() : untimedSentences(paperDir, materialization, jobs.map(({ group }) => group.segmentId).filter(id => !timedIds || timedIds.includes(id)),
+    new Map(jobs.flatMap(({ reasons: given }) => [...given])), silenceIn(() => pitchSamples(audio)))
+  for (const job of jobs) job.differences.push(...untimed.get(job.group.segmentId) ?? [])
 
   const segments = new Map(segmentIds ? kept : [])
   for (const { group, cut, readings, voices, differences } of jobs) {
@@ -248,10 +268,11 @@ export async function checkAgainstRecording({ paperDir, work, segmentIds = null,
  */
 export async function refreshRecordingCheck({ paperDir, work, base = null, log }) {
   const { materialization } = loadNck1ReviewSource(paperDir)
-  const { required } = requiredGroups(paperDir, materialization, base)
+  const scope = requiredGroups(paperDir, materialization, base)
+  const { required } = scope
   if (!required.length) return { checked: [], open: [], reminders: [] }
   const segmentIds = required.map(({ segmentId }) => segmentId)
-  return { checked: segmentIds, ...await checkAgainstRecording({ paperDir, work, segmentIds, log }) }
+  return { checked: segmentIds, ...await checkAgainstRecording({ paperDir, work, segmentIds, timedIds: timedSegments(scope, readRecordingCheck(paperDir)), log }) }
 }
 
 /** The stop every upload passes (review.mjs prepareReviewPush). */

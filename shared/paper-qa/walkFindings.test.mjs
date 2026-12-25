@@ -14,7 +14,7 @@ test('rules route by root cause: paper content to repair, site code to a ticket'
   assert.deepEqual(routeOf('P1.title-orphan'), { rootCause: 5, route: 'code-ticket' })
   assert.deepEqual(routeOf('L1.cue-tone-residue'), { rootCause: 3, route: 'repair' })
   assert.deepEqual(routeOf('W0.page-not-loaded'), { rootCause: 5, route: 'owner' })
-  assert.deepEqual(routeOf('X9.something-new'), { rootCause: 8, route: 'owner' })
+  assert.deepEqual(routeOf('X99.something-new'), { rootCause: 8, route: 'owner' })
 })
 
 test('answer changes repair only when the Owner allowed that rule; content candidates go to repair', () => {

@@ -200,6 +200,29 @@ test('X7: a speaker label without words stops the import, and the lines after it
   assert.deepEqual(dataQaIssues(paper, { words: new Set() }).map(({ ruleId, level }) => [ruleId, level, routeOf(ruleId).route]), [['X7.empty-speaker', 'fail', 'source-check']])
 })
 
+test('X8: a space inside p.m., an address or an ellipsis of a listening script stops the import (BUB-700)', async () => {
+  const { spacedDots } = await import('../../shared/paper-qa/dataText.mjs')
+  assert.deepEqual(spacedDots('It’s 2:00 p. m. now, from 10 a. m.\nW: Richard@ visiontech. co. uk. But . . . it is in the U. K.').map(found => found.trim()),
+    ['p. m.', 'a. m.', 'Richard@ visiontech.', 'co. uk', '. . .', 'U. K.'])
+  assert.deepEqual(spacedDots('At 2:00 p.m. M: mikelee@gilbert.com? See www.eqb.com. Come in. J. K. Rowling is here... I am. Me too. So what?'), [])
+  for (const text of ['W: Let’s go with Plan A.\nM: Good idea.', 'You need more vitamin A. M: Really?', 'Thank you. Co-workers often help.', 'Sales fell. Net profit rose.']) assert.deepEqual(spacedDots(text), [], text)
+  const { dataQaIssues } = await import('./lib-paper-qa.mjs')
+  const { routeOf } = await import('../../shared/paper-qa/walkFindings.mjs')
+  const paper = { groups: [], listening: { transcript: [{ segmentId: 'segment-1', text: 'W: It’s 2:00 p. m. now.' }] } }
+  assert.deepEqual(dataQaIssues(paper, { words: new Set() }).map(({ ruleId, level }) => [ruleId, level, routeOf(ruleId).route]), [['X8.spaced-dots', 'fail', 'repair']])
+})
+
+test('X9: another speaker starting in the middle of a line asks for a look, once a segment (BUB-679)', async () => {
+  const { turnsInLines } = await import('../../shared/paper-qa/dataText.mjs')
+  assert.deepEqual(turnsInLines('W: Yes, sure. M: Here I am.\nW: When?'), ['W: Yes, sure. M: Here I am.'])
+  assert.deepEqual(turnsInLines('Woman: Is it “M: The Movie”?\nMan: Yes. Man: It is.\nW: Size M: ten left.'), [], 'the same person, or a letter in a sentence')
+  const { dataQaIssues } = await import('./lib-paper-qa.mjs')
+  const { routeOf } = await import('../../shared/paper-qa/walkFindings.mjs')
+  const paper = { groups: [], listening: { transcript: [{ segmentId: 'segment-1', text: 'W: Hi. M: Oh.\nW: Come in. M: Thanks.' }] } }
+  assert.deepEqual(dataQaIssues(paper, { words: new Set() }).map(({ ruleId, level, message }) => [ruleId, level, routeOf(ruleId).route, /有 2 处/u.test(message)]),
+    [['X9.turns-on-one-line', 'candidate', 'source-check', true]])
+})
+
 test('the import stops before the Candidate digest until every promised given is in the box or decided (BUB-558)', async () => {
   const { writingGivensStop } = await import('./lib-paper-qa.mjs')
   const paper = (notice, skeleton = []) => ({ groups: [{ groupId: 'group:x:writing-application', family: 'application-writing',

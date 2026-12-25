@@ -1,0 +1,358 @@
+{
+  "schemaVersion": "figure-block-v1",
+  "canvas": {
+    "width": 600,
+    "height": 330
+  },
+  "fontSize": 13,
+  "parts": [
+    {
+      "id": "club-frame",
+      "kind": "line",
+      "points": [
+        [
+          10,
+          10
+        ],
+        [
+          280,
+          10
+        ],
+        [
+          280,
+          130
+        ],
+        [
+          10,
+          130
+        ],
+        [
+          10,
+          10
+        ]
+      ]
+    },
+    {
+      "id": "trip-frame",
+      "kind": "line",
+      "points": [
+        [
+          320,
+          10
+        ],
+        [
+          590,
+          10
+        ],
+        [
+          590,
+          130
+        ],
+        [
+          320,
+          130
+        ],
+        [
+          320,
+          10
+        ]
+      ]
+    },
+    {
+      "id": "stall-frame",
+      "kind": "line",
+      "points": [
+        [
+          10,
+          200
+        ],
+        [
+          590,
+          200
+        ],
+        [
+          590,
+          320
+        ],
+        [
+          10,
+          320
+        ],
+        [
+          10,
+          200
+        ]
+      ]
+    },
+    {
+      "id": "hub-club",
+      "kind": "line",
+      "points": [
+        [
+          145,
+          130
+        ],
+        [
+          230,
+          150
+        ]
+      ]
+    },
+    {
+      "id": "hub-trip",
+      "kind": "line",
+      "points": [
+        [
+          455,
+          130
+        ],
+        [
+          370,
+          150
+        ]
+      ]
+    },
+    {
+      "id": "hub",
+      "kind": "box",
+      "shape": "ellipse",
+      "rect": {
+        "x": 170,
+        "y": 142,
+        "w": 260,
+        "h": 46
+      },
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "Things to do at school this spring",
+              "marks": [
+                "bold"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-name",
+      "kind": "text",
+      "rect": {
+        "x": 20,
+        "y": 14,
+        "w": 250,
+        "h": 20
+      },
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "Garden Club",
+              "marks": [
+                "bold"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-words",
+      "kind": "text",
+      "rect": {
+        "x": 20,
+        "y": 36,
+        "w": 250,
+        "h": 88
+      },
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "Members meet by the back gate every Tuesday. They plant beans, water the beds and take home what they grow."
+            }
+          ]
+        }
+      ],
+      "align": "left"
+    },
+    {
+      "id": "trip-name",
+      "kind": "text",
+      "rect": {
+        "x": 330,
+        "y": 14,
+        "w": 250,
+        "h": 20
+      },
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "Museum Trip",
+              "marks": [
+                "bold"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trip-words",
+      "kind": "text",
+      "rect": {
+        "x": 330,
+        "y": 36,
+        "w": 250,
+        "h": 88
+      },
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "A bus leaves at nine on Saturday. Bring a packed lunch and a notebook, and come back with three questions."
+            }
+          ]
+        }
+      ],
+      "align": "left"
+    },
+    {
+      "id": "stall-name",
+      "kind": "text",
+      "rect": {
+        "x": 20,
+        "y": 206,
+        "w": 560,
+        "h": 20
+      },
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "Cake Stall",
+              "marks": [
+                "bold"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cake",
+      "kind": "path",
+      "rect": {
+        "x": 60,
+        "y": 232,
+        "w": 80,
+        "h": 60
+      },
+      "viewBox": {
+        "width": 80,
+        "height": 60
+      },
+      "label": "一块蛋糕",
+      "layers": [
+        {
+          "d": "M4 56L4 26L76 26L76 56Z",
+          "fill": "#444444"
+        },
+        {
+          "d": "M36 24L36 6L44 6L44 24Z",
+          "fill": "#888888"
+        }
+      ]
+    },
+    {
+      "id": "stall-time",
+      "kind": "text",
+      "rect": {
+        "x": 170,
+        "y": 236,
+        "w": 190,
+        "h": 40
+      },
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "Friday, after lessons"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stall-place",
+      "kind": "text",
+      "rect": {
+        "x": 380,
+        "y": 236,
+        "w": 190,
+        "h": 40
+      },
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "In the main hall"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stall-note",
+      "kind": "text",
+      "rect": {
+        "x": 20,
+        "y": 296,
+        "w": 560,
+        "h": 20
+      },
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "All the money goes to the library."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "stack": [
+    "hub",
+    {
+      "card": [
+        "club-name",
+        "club-words"
+      ],
+      "shape": "rounded"
+    },
+    {
+      "card": [
+        "trip-name",
+        "trip-words"
+      ],
+      "shape": "rounded"
+    },
+    {
+      "card": [
+        "stall-name",
+        "cake",
+        {
+          "row": [
+            "stall-time",
+            "stall-place"
+          ],
+          "framed": true
+        },
+        "stall-note"
+      ]
+    }
+  ]
+}

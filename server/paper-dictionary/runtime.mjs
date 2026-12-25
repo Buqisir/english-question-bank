@@ -56,7 +56,8 @@ import { sharedInsightsClient } from './otterInsightsClient.mjs'
 import { sectionLabel } from './otter.mjs'
 import { formCounts } from './formBases.mjs'
 import { matchSideRows, selectionSpans, spanArgs } from './sideLookup.mjs'
-import { onSyllabus, readVocabReportTables } from './vocabReport.mjs'
+import { onSyllabus, preloadVocabTables, sharedVocabTables } from './vocabReport.mjs'
+import { runNamed, startNamed } from '../observability.mjs'
 // 词条的频次徽章等 insights worker 的上限：超时就不出徽章（词条照常）。
 const BADGE_WAIT_MS = 3000
 // 卷面点词等底座出现行最多这么久（目标热 < 20 ms、冷 < 200 ms）；超过当没有行。慢于 LOOKUP_SLOW_MS 记一笔。
@@ -144,7 +145,10 @@ export function createPaperDictionaryRuntime({
       })
   }
   if (enabled) {
-    if (otterLoad === 'async') startOtterLoad()
+    if (otterLoad === 'async') {
+      startOtterLoad()
+      void preloadVocabTables(rootDir ?? '.', { build: work => runNamed('vocab-tables', work) })
+    }
     else {
       otter = openOtterDictionary(rootDir)
       otterStatus = 'ready'
@@ -402,13 +406,11 @@ export function createPaperDictionaryRuntime({
     return { source, slices }
   }
 
-  // 词汇报告的判断表（一千多个词形），第一次点词时读。
-  let vocabReportTables = null
+  // 词汇报告的判断表。没有表：标签照旧，只试一次。
+  let noVocabTables = null
   const vocabTables = () => {
-    if (!vocabReportTables) {
-      try { vocabReportTables = readVocabReportTables(rootDir ?? '.') } catch { vocabReportTables = { words: new Map() } } // 没有表：标签照旧
-    }
-    return vocabReportTables
+    if (noVocabTables) return noVocabTables
+    try { return sharedVocabTables(rootDir ?? '.') } catch { return (noVocabTables = { words: new Map() }) }
   }
 
   function completeWord({ stream, segment }) {
@@ -418,11 +420,14 @@ export function createPaperDictionaryRuntime({
 
   async function lookup({ body, context, requestId = randomUUID(), userId }) {
     // BUB-554: the body names the paper; validate it in the worker before the synchronous open.
-    requireAuth(context)
-    await prepareBodyCanonicalTargets(context, bodyPaperTargets(body))
-    const { source, slices } = resolveSelection({
-      body, context, userId, schemaVersion: DICTIONARY_REQUEST_SCHEMA,
+    // 主线程上的几段各有名字（lookup:*），卡顿日志里看得出是哪一段（BUB-653）。这一段记到第一个 await 为止。
+    await runNamed('lookup:before', () => {
+      requireAuth(context)
+      return prepareBodyCanonicalTargets(context, bodyPaperTargets(body))
     })
+    const { source, slices } = runNamed('lookup:source', () => resolveSelection({
+      body, context, userId, schemaVersion: DICTIONARY_REQUEST_SCHEMA,
+    }))
     const [slice] = slices
     const word = slices.length === 1 ? completeWord(slice) : null
     if (!word && slices.length === 1 && !/\S\s+\S/.test(slice.selectedText)) {
@@ -430,6 +435,7 @@ export function createPaperDictionaryRuntime({
     }
     // 这一处的出现行：默认读词典底座（worker 里查），QUESTION_BANK_OTTER_LOOKUP=git 或没有底座时读 git 分片（留一个发版周期）。
     const side = await sideOccurrences({ body, slices, word, context })
+    const matched = startNamed('lookup:match')
     // 缩写（10 am、LED、U. S.）按表给词条或释义，这一处的出现行挂在别的词条上（be、lead）时不用（BUB-595 收尾）。
     const short = word?.abbreviation ?? null
     const hits = side ? side.hits
@@ -483,7 +489,9 @@ export function createPaperDictionaryRuntime({
         dictionaryVersion: legacy.meta?.dictionary_version || DICTIONARY_SCHEMA,
         status: 'not-found', entries: [], attribution: '',
       }
-    return fitPayload({
+    matched()
+    const view = await withRelatedPhrases(entry, { context })
+    return runNamed('lookup:reply', () => fitPayload({
       schemaVersion: DICTIONARY_RESPONSE_SCHEMA,
       requestId,
       sourceRevision: source.sourceRevision,
@@ -493,7 +501,7 @@ export function createPaperDictionaryRuntime({
       entries: lexical.entries,
       truncated: false,
       attribution: lexical.attribution,
-      otter: await withRelatedPhrases(entry, { context }),
+      otter: view,
       // 完形、七选五、语法选择的选项（cloze-option）：判过的义项只作排序（leadSenseId），本文义恒为空，前端就不会标「本文」。
       otterSenseId: option ? null : judgedSenseId,
       ...(option ? { optionClass: CLOZE_OPTION, leadSenseId: judgedSenseId ?? short?.senseId ?? null }
@@ -503,7 +511,7 @@ export function createPaperDictionaryRuntime({
       ...(word && onSyllabus(vocabTables(), word.surface) ? { onSyllabus: true } : {}),
       ...(lookupSource ? { lookupSource } : {}),
       ...(side?.state && side.state !== 'ok' ? { lookupSideState: side.state } : {}),
-    })
+    }))
   }
 
   // 卷面点词、划选读底座的出现行（规划线程 12-19）。worker 在跑长任务时小请求要排队，等不过 LOOKUP_WAIT_MS 就当这一处
@@ -539,7 +547,7 @@ export function createPaperDictionaryRuntime({
     }
     if (tookMs >= LOOKUP_SLOW_MS) console.info(`[paper-dictionary] lookup side-rows slow ${JSON.stringify({ paperId: body.paperId, tookMs })}`)
     if (answer.state !== 'ok') return empty(answer.state)
-    const { match, hits } = matchSideRows({ spans, answers: answer.spans, word, otter })
+    const { match, hits } = runNamed('lookup:rows', () => matchSideRows({ spans, answers: answer.spans, word, otter }))
     const state = states.every(item => item === 'ok') ? 'ok' : states.find(item => item !== 'ok')
     return { state, match, hits }
   }
@@ -567,7 +575,10 @@ export function createPaperDictionaryRuntime({
   function formBaseView(base, viewSenses, seen) {
     const usesForm = new RegExp(`(?<![\\p{L}\\p{M}])${base.form}(?![\\p{L}\\p{M}])`, 'iu')
     // 句里可能同时有原形的别的变形（「is there is being addressed」），加粗要落在本页这个词形上；区间按 code point 数。
+    // 判过的那一处本来就是这个词形的不改（同一句出现两次时不能挪到第一处，BUB-701）。
     const markForm = example => {
+      const marked = example.highlightRanges?.length === 1 && [...example.text].slice(...example.highlightRanges[0]).join('')
+      if (marked && marked.toLowerCase() === base.form.toLowerCase()) return example
       const hit = usesForm.exec(example.text)
       const start = [...example.text.slice(0, hit.index)].length
       return { ...example, highlightRanges: [[start, start + [...hit[0]].length]] }
@@ -589,6 +600,7 @@ export function createPaperDictionaryRuntime({
     if (!entry) return null
     // 超纲词条（x:）没有例句、出现行和频次，直接给。
     if (isExtraEntryId(entry.entryId)) return entry
+    let viewed = startNamed('word-entry:senses')
     // 例句出处：撤下的卷不出例句；当前读者打不开的卷（生产里没有、或软发布而不是员工）例句照出，
     // 出处只给文字不给链接（linkable: false）。规划线程 2026-12-11 定（BUB-479）。
     const viewSenses = list => list.map(sense => ({
@@ -611,6 +623,7 @@ export function createPaperDictionaryRuntime({
     if (side) {
       // 读路径切换后（契约 §8.3）：词典底座的计数，在 insights worker 里查。底座没就绪、这个词在更新中或 worker 出错时
       // 不给徽章（词条照常出），不回落 git 数据（两套口径不混着显示）。
+      viewed()
       try {
         // 徽章可以不出：等 worker 最多 BADGE_WAIT_MS，词条照常先给（eqb-reviewer 12-15）。
         const summary = await callSide(side, 'otterSummary', { entryIds: [entry.entryId] }, { timeoutMs: BADGE_WAIT_MS })
@@ -619,6 +632,7 @@ export function createPaperDictionaryRuntime({
       } catch {
         frequency = null
       }
+      viewed = startNamed('word-entry:build')
     } else if (!forPassages) {
       try {
         frequency = frequencyData().summary(entry, { isHidden: id => Boolean(paperHidden(id)) })
@@ -626,8 +640,10 @@ export function createPaperDictionaryRuntime({
         frequency = null
       }
     }
-    return { ...entry, senses: dedupeEntryAssets(senses), ...(base && { formBase: formBaseView(base, viewSenses, side && frequency) }), ...(entry.relatedPhrases && { relatedPhraseLinks: otter.relatedPhrases(entry) }),
+    const built = { ...entry, senses: dedupeEntryAssets(senses), ...(base && { formBase: formBaseView(base, viewSenses, side && frequency) }), ...(entry.relatedPhrases && { relatedPhraseLinks: otter.relatedPhrases(entry) }),
       ...(frequency && { frequency }), ...(side && { frequencySource: 'index' }) }
+    viewed()
+    return built
   }
 
   async function entry({ surface, entryId, context, userId }) {

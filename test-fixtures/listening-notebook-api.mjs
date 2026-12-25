@@ -407,6 +407,8 @@ export async function verifyListeningNotebookApi() {
     child = spawn(process.execPath, [`--import=data:text/javascript,${encodeURIComponent(probeSource)}`, 'server/api.mjs'], { cwd: repository, env: {
       ...process.env, PATH: `${gate.bin}${path.delimiter}${process.env.PATH}`,
       QUESTION_BANK_API_PORT: String(port), QUESTION_BANK_DB: bankPath,
+      // 这里数分享剪辑跑了几次 ffmpeg；后台算句子起止（BUB-669）也用 ffmpeg，关掉免得混进去。
+      QUESTION_BANK_LISTENING_EDGES: 'off',
       USER_DATA_DB: userPath, QUESTION_BANK_PAPER_ASSET_ROOT: assets, QUESTION_BANK_USER_SPACE_ROOT: path.join(directory, 'space'),
       QUESTION_BANK_IMPORT_OPS_ROOT: path.join(directory, 'ops'), QUESTION_BANK_IMPORT_OPS_DB: path.join(directory, 'ops.sqlite'),
       QUESTION_BANK_BLOB_ROOT: path.join(directory, 'blobs'), QUESTION_BANK_FILE_STORE: 'local',

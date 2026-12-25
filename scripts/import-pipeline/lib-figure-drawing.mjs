@@ -101,14 +101,18 @@ export function confirmedWords(evidence, confirmation, extraction) {
     .filter(item => item.observationIds.length && item.observationIds.filter(id => held.has(id)).length >= item.observationIds.length * 0.8).map(item => item.text)
 }
 
-function wordKeys(confirmed, words, letter) {
+function wordKeys(confirmed, words, option) {
+  const letter = option?.printed && option.letter
   const [said, drawn] = [confirmed, words].map(list => tokens(list.join(' ')))
   const apart = wordsApart(said, drawn)
   // The page prints the letters of picture options beside them, so a letter in the picture would show twice.
   if (letter && apart) apart.missing = apart.missing.filter((word, at, all) => !/^[A-D]$/u.test(word) && !(word === '.' && /^[A-D]$/u.test(all[at - 1])))
   const keys = !said.length && drawn.length ? [`字 校对稿里没有这张图的字，机器对不了，要逐字看：「${words.join(' / ')}」`]
     : apart && (apart.missing.length || apart.extra.length) ? [wordKey(apart)] : []
-  return letter && words.some(word => new RegExp(`^\\s*${letter}\\s*[.．]?\\s*$`, 'u').test(word)) ? [...keys, `字 图里还有选项字母「${letter}」，网页和 PDF 会在图外再印一遍`] : keys
+  const drawnLetter = option && words.some(word => new RegExp(`^\\s*${option.letter}\\s*[.．]?\\s*$`, 'u').test(word))
+  if (letter && drawnLetter) keys.push(`字 图里还有选项字母「${letter}」，网页和 PDF 会在图外再印一遍`)
+  if (option && !option.printed && !drawnLetter) keys.push(`字 这份卷图外不印选项字母，图里也没有「${option.letter}」`)
+  return keys
 }
 
 const partWords = part => part.paragraphs.map(paragraph => paragraph.runs.map(run => run.text).join('')).join(' ')
@@ -349,7 +353,7 @@ export async function planFigureDrawings({ materialization, evidence, confirmati
       next = plan.materialization
       files.push({ path: plan.path, bytes: plan.bytes })
       shown = plan.bytes
-      keys = wordKeys(confirmed, words, figure.use === 'option' ? optionLabel(materialization.groups, mediaId) : null)
+      keys = wordKeys(confirmed, words, figure.use === 'option' ? optionLetter(materialization.groups, mediaId) : null)
     }
     // A model's picture follows the page by eye, not by the dot: the Owner has seen the two side by side.
     const whole = greys(shown, width, height), drawn = lines ? greys(lines, width, height) : whole
@@ -366,10 +370,13 @@ export async function planFigureDrawings({ materialization, evidence, confirmati
   return { materialization: next, files, installed, looks, missing, waiting, refused }
 }
 
-function optionLabel(node, mediaId) {
+// The letter of an option's picture, and whether the page prints it beside the picture. A measured layout with
+// letters of size 0 prints none: there the picture must hold it, or the options stay unnamed (长郡 2025-10, 第 34 题).
+function optionLetter(node, mediaId) {
   if (!node || typeof node !== 'object') return null
-  if (node.figure?.mediaId === mediaId) return node.label ?? null
-  for (const child of Object.values(node)) { const found = optionLabel(child, mediaId); if (found) return found }
+  const option = Array.isArray(node.options) && node.options.find(entry => entry?.figure?.mediaId === mediaId)
+  if (option) return { letter: option.label, printed: node.figureLayout?.intent?.labelFontSizePt !== 0 }
+  for (const child of Object.values(node)) { const found = optionLetter(child, mediaId); if (found) return found }
   return null
 }
 

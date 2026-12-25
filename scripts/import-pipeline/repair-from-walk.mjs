@@ -5,11 +5,11 @@
 // latest Candidate), uploads a new Candidate and soft-publishes it to staff. It never touches public
 // publication or answers outside the Owner-approved rules. The same input reruns to the same result.
 // The last stdout line is the result JSON the walk loop reads.
-import { spawnSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 import { deepStrictEqual } from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
-import { homedir } from 'node:os'
+import { homedir, tmpdir } from 'node:os'
 import path from 'node:path'
 import { parseArgs } from 'node:util'
 import { finalizeContentSubject, finalizeInventory, finalizeProjection } from '../../server/import-review/finalizeComputation.mjs'
@@ -21,15 +21,17 @@ import { isDetachedSourceReferenceRaster, sourceReferenceFigurePath } from '../.
 import { ANSWER_CORRECTIONS_FILE, validateAnswerCorrections } from '../../server/paper-import/answerCorrections.mjs'
 import { applySpellingReview } from '../../server/paper-import/spellingReview.mjs'
 import { PAPER_PAGINATION_PLAN_FILE_NAME } from '../../server/paper-import/paginationPlan.mjs'
-import { mergeListeningSentenceAnalysis } from '../../server/paper-import-ai/analyzeListening.mjs'
+import { LISTENING_STAGED_ANALYSIS_FILE_NAME, mergeListeningSentenceAnalysis, sentencesFollowAlignment } from '../../server/paper-import-ai/analyzeListening.mjs'
 import { alignReviewedListeningSentences } from './listening-sentence-align.mjs'
 import { digestJson, sha256, stableStringify } from '../../shared/paper-canonical/stable.mjs'
 import { isAdjacentCjkText } from '../../shared/paper-canonical/crossPageParagraphJoin.mjs'
 import { IN_IMAGE_OPTION_LABELS_VERSION_V2 } from '../../shared/paper-canonical/inImageOptionLabels.mjs'
 import { prepareSealedCandidate, pushPreparedCandidate } from './lecture-redo.mjs'
-import { PARAGRAPH_JOIN_REVIEW_FILE, isTightBreak, needsJoinSpace, verifyParagraphJoinReview } from '../../server/paper-import/paragraphJoinReview.mjs'
+import { PARAGRAPH_JOIN_REVIEW_FILE, effectiveParagraphJoins, isTightBreak, needsJoinSpace, readsMaterialJoins, verifyParagraphJoinReview } from '../../server/paper-import/paragraphJoinReview.mjs'
 import { buildNck1AnalysisGroup, nck1AnalysisParagraphText } from '../../server/import-review/nck1AnalysisProjection.mjs'
 import { LISTENING_REVIEW_FILE, LISTENING_RULES, repairListeningCuts } from './lib-listening-repair.mjs'
+import { freezeWithReplan, lastJson } from './lib-freeze-replan.mjs'
+import { assertTranslationsKept, connectedSpeechToRelabel } from './lib-listening-text-edits.mjs'
 import { LOST_READING_RULE, restoreLostReadings, timeRestoredSentences, writeRestored } from './lib-listening-lost-reading.mjs'
 import { STRUCTURE_RULES, blockItem, chainJoinPairs, effectiveText, joinMainLine, joinSeparator, mergeParagraphSummaries, verifyParagraphJoin, verifyParagraphNotSplit } from './lib-structure-repair.mjs'
 import { detect } from './detect-line-wrap-splits.mjs'
@@ -51,7 +53,10 @@ import { MISPLACED_LINE_RULE, planMisplacedLine, verifySameRowSplit } from './li
 import { SPLICED_TEXT_RULE, planSplicedCut } from './lib-spliced-text.mjs'
 import { TRANSCRIPT_TAIL_RULE, planTranscriptTail } from './lib-transcript-tail.mjs'
 import { CLEAN_PICTURE_RULE, planCleanPicture } from './lib-clean-picture.mjs'
+import { FIGURE_BLOCK_RULE, planFigureBlock } from './lib-figure-block.mjs'
+import { STRAY_UNDERLINE_RULE, planStrayUnderline } from './lib-stray-underline.mjs'
 import { BLOCK_POINTER, TABLE_IMAGE_RULE, bindTables, planTableImages } from './lib-table-image.mjs'
+import { TEXT_TABLE_RULE, planTextTables } from './lib-text-table.mjs'
 import { readUploadReceipt, writeUploadReceipt } from './lib-review-upload.mjs'
 import { requireSimilarDependency } from '../similar/after-publish.mjs'
 import { replaySearchMetadata, SEARCH_METADATA_FILE } from './lib-search-metadata-replay.mjs'
@@ -122,6 +127,8 @@ export function classifyFindings(report) {
   const lines = []
   const images = []
   const pictures = []
+  const figures = []
+  const underlines = []
   const tails = []
   const strays = []
   const spliced = []
@@ -129,6 +136,7 @@ export function classifyFindings(report) {
   const labels = []
   const lostReadings = []
   const headings = []
+  const textTables = []
   for (const finding of report.findings.filter(item => item.route === 'repair')) {
     const { ruleId } = finding
     if (TEXT_REPAIR_RULES.has(ruleId)) text.push(finding)
@@ -141,7 +149,10 @@ export function classifyFindings(report) {
     else if (ruleId === SPLICED_TEXT_RULE) spliced.push(finding)
     else if (ruleId === MISPLACED_ESSAY_RULE || ruleId === RECAPTURE_ESSAYS_RULE) essays.push(finding)
     else if (ruleId === TABLE_IMAGE_RULE) images.push(finding)
+    else if (ruleId === TEXT_TABLE_RULE) textTables.push(finding)
     else if (ruleId === CLEAN_PICTURE_RULE) pictures.push(finding)
+    else if (ruleId === FIGURE_BLOCK_RULE) figures.push(finding)
+    else if (ruleId === STRAY_UNDERLINE_RULE) underlines.push(finding)
     else if (ruleId === GRAMMAR_LABEL_RULE || ruleId === MISSING_METADATA_RULE) labels.push(finding)
     else if (LISTENING_RULES.test(ruleId)) listening.push(finding)
     else if (ruleId === LOST_READING_RULE) lostReadings.push(finding)
@@ -155,7 +166,7 @@ export function classifyFindings(report) {
       skipped.push({ key: finding.key, reason })
     }
   }
-  return { text, options, answers, structure, listening, spelling, promptGivens, lines, tails, spliced, strays, essays, images, pictures, labels, lostReadings, headings, skipped, owner }
+  return { text, options, answers, structure, listening, spelling, promptGivens, lines, tails, spliced, strays, essays, images, pictures, figures, underlines, labels, lostReadings, headings, textTables, skipped, owner }
 }
 
 // The walk reads the printed number from the page, so it may come as a string ("3").
@@ -199,6 +210,8 @@ export function textFindingFixed(finding, changes) {
 
 // --- projection helpers ------------------------------------------------------------------------
 
+const confirmationOf = bundle => (existsSync(path.join(bundle, CONFIRMATION_FILE)) ? readJson(path.join(bundle, CONFIRMATION_FILE)) : null)
+
 // The words the lectures quote, as the sealed canonical paper shows them, group by group in the order of the
 // materialization. They change with every edit (carryTextEdit), so the next edit reads the text before it.
 // The paper keeps the halves of a joined paragraph; `joins` are the ones the lectures may already read as one.
@@ -207,7 +220,7 @@ function lectureTexts(directory, documents, reviewJoins) {
     ? buildNck1SealedReviewProjection(directory, hydratedEvidenceBase(directory).revision, { requireAnalyses: true })
     : buildLocalReviewProjection(directory, { requireAnalyses: true })
   const joins = [
-    ...(projection.materialization.paragraphJoins ?? []).map(join => ({ ...join, space: (left, right) => (!join.joiner || needsJoinSpace(left, right) && !isAdjacentCjkText(left, right) ? join.separator : '') })),
+    ...(readsMaterialJoins(projection.materialization, confirmationOf(directory)) ? projection.materialization.paragraphJoins ?? [] : []).map(join => ({ ...join, space: (left, right) => (!join.joiner || needsJoinSpace(left, right) && !isAdjacentCjkText(left, right) ? join.separator : '') })),
     ...reviewJoins.map(join => ({ ...join, space: (left, right, index) => (needsJoinSpace(left, right, { hyphen: join.noSpaceBefore?.includes(index) ?? false }) ? ' ' : '') })),
   ]
   return projection.materialization.groups.map((source, order) => {
@@ -483,7 +496,10 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
   restored.push(...cutStrayText({ bundle, plan, documents, fixed, skipped }))
   // 0a'. Tables cropped as pictures become tables: same bound files, same reflow.
   restored.push(...tablesFromImages({ bundle, plan, documents, fixed, skipped }))
+  restored.push(...tablesFromText({ bundle, plan, documents, fixed, skipped }))
   restored.push(...cleanPictures({ bundle, plan, fixed, skipped }))
+  restored.push(...drawFigures({ bundle, plan, documents, fixed, skipped }))
+  restored.push(...cutUnderlines({ bundle, plan, fixed, skipped }))
   restored.push(...markHeadings({ bundle, plan, fixed, skipped }))
   // 0. Structure first: a join changes the materialization every later step is bound to.
   const joins = applyStructureRepairs({ bundle, plan, documents, fixed, skipped, owner })
@@ -663,7 +679,9 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
     const legacy = nameReferencesProducer(bundle)
     const pairs = Object.keys(oldIdentity).map(key => [oldIdentity[key], identity[key]])
     const rebound = []
-    reboundFiles = new Set(legacy ? [SOURCE_REFERENCES_FILE] : [])
+    const references = [sealed, bundle].map(directory => path.join(directory, SOURCE_REFERENCES_FILE)).filter(existsSync)
+    const followed = references.length === 2 && sha256(readFileSync(references[0])) !== sha256(readFileSync(references[1])) // writeSource
+    reboundFiles = new Set(legacy || followed ? [SOURCE_REFERENCES_FILE] : [])
     // Retained navigation keeps the finalized evidence byte for byte.
     const rebindable = name => !NOT_REBOUND.test(name) && !(transcriptChanged && (LISTENING_EVIDENCE.test(name) || name === LISTENING_REVIEW_FILE))
     for (const file of jsonFiles(bundle).filter(rebindable)) {
@@ -697,7 +715,7 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
   // 4. Listening clips re-cut by the listening cut rule (listening-recut.mjs), after every rebind,
   // against the transcript the review is checked with (the effective, reviewed source).
   let listeningChanged = false
-  let evidenceFiles = [], restoredListening = null
+  let evidenceFiles = [], restoredListening = null, recutClips = []
   if (plan.lostReadings.length) {
     // The replay judges the current text, so it also covers a transcript edited in this run.
     if (plan.listening.length) fail('同一轮不能既补回听力的一遍又重切别的段：分两轮做')
@@ -723,11 +741,31 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
     listeningChanged = true
   }
   if (plan.listening.length) {
-    const transcript = loadNck1ReviewSource(bundle).materialization.listening?.transcript ?? []
-    const cuts = repairListeningCuts({ directory: bundle, findings: plan.listening, transcript })
-    fixed.push(...cuts.fixed)
-    skipped.push(...cuts.skipped)
-    if (cuts.review) { writeFileSync(path.join(bundle, LISTENING_REVIEW_FILE), jsonText(cuts.review)); listeningChanged = true }
+    const lecture = documents['analysis-listening.json']
+    // A script edited earlier keeps its clips without rule evidence for the new words, so its kept recognition is
+    // replayed against today's script first (BUB-682).
+    if (readJson(path.join(bundle, LISTENING_REVIEW_FILE)).method === RETAINED_LISTENING_NAVIGATION) {
+      const recut = recutEditedScript(bundle, plan.listening, lecture)
+      fixed.push(...recut.fixed)
+      skipped.push(...recut.skipped)
+      if (recut.restored) {
+        evidenceFiles = writeRestored(bundle, recut.restored)
+        if (lecture) documents['analysis-listening.json'] = recut.lecture
+        recutClips = recut.moved
+        listeningChanged = true
+      }
+    } else {
+      const { transcript = [] } = loadNck1ReviewSource(bundle).materialization.listening ?? {}
+      const cuts = repairListeningCuts({ directory: bundle, findings: plan.listening, transcript })
+      fixed.push(...cuts.fixed)
+      skipped.push(...cuts.skipped)
+      if (cuts.review) {
+        writeFileSync(path.join(bundle, LISTENING_REVIEW_FILE), jsonText(cuts.review))
+        const unmatched = timeMovedClips(bundle, lecture, plan.listening.filter(finding => cuts.fixed.includes(finding.key)).map(finding => finding.detail.segmentId))
+        if (unmatched.length) fail(`重切后${unmatched.join('；')}`)
+        listeningChanged = true
+      }
+    }
   }
   // A writing lecture that carries the printed essays follows them when a correction changes their wording.
   const printedEssays = directory => sourceEssays(directory, loadNck1ReviewSource(directory)).printed
@@ -743,7 +781,7 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
     writeFileSync(path.join(bundle, name), text)
     lectureFiles.push(name)
   }
-  return { fixed, skipped, owner, changes, joins, restored, givensAdded, listeningChanged, evidenceFiles, restoredListening, labels, answerItems: answerItems.map(entry => entry.item), lectureFiles, lectureMentions: [...new Set(lectureReview)], identity, policyUpgraded, absenceReview, reboundFiles: [...reboundFiles] }
+  return { fixed, skipped, owner, changes, joins, restored, givensAdded, listeningChanged, evidenceFiles, restoredListening, recutClips, labels, answerItems: answerItems.map(entry => entry.item), lectureFiles, lectureMentions: [...new Set(lectureReview)], identity, policyUpgraded, absenceReview, reboundFiles: [...reboundFiles] }
 }
 
 export function followPrintedEssays(documents, before, after, gained = {}) {
@@ -760,7 +798,59 @@ export function followPrintedEssays(documents, before, after, gained = {}) {
   }
 }
 
-// Block ids of every joined paragraph: the review overlay's joins and the ones the materialization carries.
+// A moved clip lets in or leaves out the first or last word of a sentence, so the sentence times follow.
+function timeMovedClips(bundle, lecture, segmentIds) {
+  if (!lecture) return []
+  const { transcript } = loadNck1ReviewSource(bundle).materialization.listening
+  return realignCutSentences(bundle, lecture, [{ targets: segmentIds.map(id => `/listening/transcript/${transcript.findIndex(segment => segment.segmentId === id)}/text`) }])
+}
+
+const RECUT_REFUSED = new Set(['LOST_READING_STOPPED', 'LISTENING_REVIEW_INVALID', 'REPAIR_STOPPED'])
+
+/**
+ * Re-cuts the named segments of a paper whose script was edited after its clips were cut. All of it happens in
+ * a copy: the caller gets files to write, or every finding skipped with its reason, and the round goes on.
+ * `moved` lists every clip that changed, the unnamed ones too: a replay brings in an old edge that stands
+ * further out than the validator allows.
+ */
+export function recutEditedScript(bundle, findings, lecture, { source = editedScript, time = timeMovedClips } = {}) {
+  const copy = mkdtempSync(path.join(tmpdir(), 'eqb-recut-'))
+  try {
+    cpSync(bundle, copy, { recursive: true })
+    const { loaded, subject } = source(copy)
+    const before = readJson(path.join(copy, LISTENING_REVIEW_FILE))
+    const restored = restoreLostReadings({ directory: copy, findings: [], loaded, subject, recut: new Set(findings.map(finding => finding.detail?.segmentId)) })
+    writeRestored(copy, restored)
+    const review = repairListeningCuts({ directory: copy, findings, transcript: loaded.materialization.listening.transcript }).review ?? restored.review
+    const { fixed, skipped, moved } = movedClips(findings, before, review)
+    if (!fixed.length) return { restored: null, moved: [], fixed, skipped }
+    writeFileSync(path.join(copy, LISTENING_REVIEW_FILE), jsonText(review))
+    const timed = lecture && structuredClone(lecture)
+    const unmatched = time(copy, timed, moved.map(clip => clip.segmentId))
+    if (unmatched.length) fail(`重切后${unmatched.join('；')}`)
+    return { restored: { ...restored, review }, lecture: timed, moved, fixed, skipped }
+  } catch (error) {
+    if (!RECUT_REFUSED.has(error.code)) throw error
+    return { restored: null, moved: [], fixed: [], skipped: findings.map(finding => ({ key: finding.key, reason: `改过原文的卷没能重切：${error.message}` })) }
+  } finally { rmSync(copy, { recursive: true, force: true }) }
+}
+
+function editedScript(bundle) {
+  const loaded = loadNck1ReviewSource(bundle)
+  return { loaded, subject: listeningReviewSubject(loaded, importLocalReviewCandidate(bundle, loaded).candidate) }
+}
+
+// Which findings the new cuts answer, and every clip they change.
+export function movedClips(findings, before, review) {
+  const clip = ({ groups }, segmentId) => groups.find(group => group.segmentId === segmentId)?.playback ?? null
+  const edge = (from, { ruleId, detail }) => clip(from, detail?.segmentId)?.[ruleId.startsWith('L3.') ? 'endSeconds' : 'startSeconds']
+  const answered = finding => edge(before, finding) !== edge(review, finding)
+  const moved = review.groups.map(({ segmentId, playback }) => ({ segmentId, from: clip(before, segmentId), to: playback ?? null }))
+    .filter(({ from, to }) => digestJson(from) !== digestJson(to))
+  return { moved, fixed: findings.filter(answered).map(finding => finding.key),
+    skipped: findings.filter(finding => !answered(finding)).map(finding => ({ key: finding.key, reason: '按现在的原文重切，这一侧切不出来或不用动' })) }
+}
+
 // Where the paper prints bold, italic or underlined words. A bundle whose source cannot be read this way
 // repairs as before: the review validator still refuses an edit that crosses a mark.
 function sourceEmphasis(bundle, materializationBytes) {
@@ -769,7 +859,8 @@ function sourceEmphasis(bundle, materializationBytes) {
   } catch { return undefined }
 }
 
-const joinedBlocks = bundle => [...reviewedJoins(bundle), ...(readJson(path.join(bundle, MATERIALIZATION_FILE)).paragraphJoins ?? [])]
+// Block ids of every joined paragraph: the review overlay's joins and the ones the materialization carries.
+const joinedBlocks = bundle => effectiveParagraphJoins(readJson(path.join(bundle, MATERIALIZATION_FILE)), reviewedJoins(bundle), confirmationOf(bundle))
   .map(join => (join.fragments ?? []).map(fragment => fragment.blockId))
 
 // O1 (BUB-607): the sealed text, its confirmation and the review targets change together; the join
@@ -782,13 +873,52 @@ const BOUND_BY_NAME = new Set([WRITING_GIVENS_REVIEW_FILE])
 // inside the materialization. So are the tables made from pictures earlier (`ocrReclassification`)
 // and the joins and in-image option labels inside the materialization, whose proof the compiler runs
 // again on the new text.
-// Version 2 of the option labels also binds a measured layout to the whole decision, so it is not rebound here.
-export const rebindConfirmation = (materialization, confirmationSha256, confirmationDigest) => ({ ...materialization,
-  ...(materialization.inImageOptionLabels ? { inImageOptionLabels: materialization.inImageOptionLabels.map(decision => (decision.schemaVersion === IN_IMAGE_OPTION_LABELS_VERSION_V2 ? decision : { ...decision, confirmationDigest })) } : {}),
-  ...(materialization.listeningSourceDecision ? { listeningSourceDecision: { ...materialization.listeningSourceDecision, confirmationSha256 } } : {}),
-  ...(materialization.paragraphJoins ? { paragraphJoins: materialization.paragraphJoins.map(join => (Object.hasOwn(join, 'confirmationSha256') ? { ...join, confirmationSha256 } : join)) } : {}) })
+// Version 2 of the option labels also binds a measured layout to the whole decision, so the digests of
+// that decision, of the measurement and of the layout intent are renewed with it.
+export const rebindConfirmation = (materialization, confirmationSha256, confirmationDigest) => {
+  const next = { ...materialization,
+    ...(materialization.inImageOptionLabels ? { inImageOptionLabels: materialization.inImageOptionLabels.map(decision => ({ ...decision, confirmationDigest })) } : {}),
+    ...(materialization.listeningSourceDecision ? { listeningSourceDecision: { ...materialization.listeningSourceDecision, confirmationSha256 } } : {}),
+    ...(materialization.paragraphJoins ? { paragraphJoins: materialization.paragraphJoins.map(join => (Object.hasOwn(join, 'confirmationSha256') ? { ...join, confirmationSha256 } : join)) } : {}) }
+  const measured = (next.inImageOptionLabels ?? []).filter(decision => decision.schemaVersion === IN_IMAGE_OPTION_LABELS_VERSION_V2)
+  if (!measured.length) return next
+  return { ...next, groups: next.groups.map(group => {
+    const decisions = measured.filter(decision => decision.groupId === group.groupId)
+    return !decisions.length ? group : { ...group, questions: group.questions.map(question => {
+      const decision = decisions.find(entry => entry.questionId === question.questionId)
+      return decision ? { ...question, figureLayout: layoutForDecision(question.figureLayout, decision) } : question
+    }) }
+  }) }
+}
+function layoutForDecision({ intent, measurementEvidenceBody }, decision) {
+  const measurement = { ...measurementEvidenceBody, labelEvidence: { ...measurementEvidenceBody.labelEvidence, decisionDigest: digestJson(decision) } }
+  const { intentDigest: _, ...rest } = { ...intent, measurementEvidence: { ...intent.measurementEvidence, evidenceDigest: digestJson(measurement) } }
+  return { intent: { ...rest, intentDigest: digestJson(rest) }, measurementEvidenceBody: measurement }
+}
+
+// Two records name the whole confirmation though each judged one part of it: the answer-book figures a
+// person read as no essay (source references), and version 2 option labels (one printed page). They follow
+// a changed confirmation only while the part they judged is the same; the readers prove the rest again.
+export function judgedPartChanged(bundle, confirmation) {
+  const before = readJson(path.join(bundle, CONFIRMATION_FILE))
+  const materialization = readJson(path.join(bundle, MATERIALIZATION_FILE))
+  const documentOf = (root, documentId) => (root.documents ?? []).filter(document => document.documentId === documentId)
+  const same = (a, b) => a.length === 1 && digestJson(a) === digestJson(b)
+  const references = path.join(bundle, SOURCE_REFERENCES_FILE)
+  for (const { sourceDocumentSha256 } of existsSync(references) ? readJson(references).figureExclusions ?? [] : []) {
+    const documentId = materialization.documents?.find(document => document.sha256 === sourceDocumentSha256)?.documentId
+    if (!same(documentOf(before, documentId), documentOf(confirmation, documentId))) return '答案册的确认稿变了，「这张配图不是范文」的判断要人重看'
+  }
+  for (const { schemaVersion, parentSource } of materialization.inImageOptionLabels ?? []) {
+    if (schemaVersion !== IN_IMAGE_OPTION_LABELS_VERSION_V2) continue
+    const page = root => documentOf(root, parentSource.documentId).flatMap(document => document.pages.filter(entry => entry.page === parentSource.page))
+    if (!same(page(before), page(confirmation))) return '选项图所在那一页的确认稿变了，选项图的标注要人重看'
+  }
+  return null
+}
 // `confirmationKept`: a repair that leaves the confirmed text alone; the given writing text then follows (writeSource).
-function boundToSource(bundle, { confirmationKept = false } = {}) {
+// `groupsKept`: only marks change, so given writing text follows too, but the confirmed text does get new bytes.
+function boundToSource(bundle, { confirmationKept = false, groupsKept = confirmationKept } = {}) {
   const old = [MATERIALIZATION_FILE, CONFIRMATION_FILE].map(file => sha256(readFileSync(path.join(bundle, file))))
   const confirmation = digestJson(readJson(path.join(bundle, CONFIRMATION_FILE)))
   const own = new Set([CONFIRMATION_FILE, REVIEW_FILE, PARAGRAPH_JOIN_REVIEW_FILE, LISTENING_INSTRUCTION_CORRECTION_FILE, ANSWER_CORRECTIONS_FILE])
@@ -796,10 +926,15 @@ function boundToSource(bundle, { confirmationKept = false } = {}) {
     let text = readFileSync(path.join(bundle, file), 'utf8')
     if (file === MATERIALIZATION_FILE) {
       const own = rebindConfirmation(JSON.parse(text), null, null)
-      for (const visual of own.sourceCoverage?.visuals ?? []) delete visual.ocrReclassification
+      for (const visual of own.sourceCoverage?.visuals ?? []) { delete visual.ocrReclassification; delete visual.ocrTextTable }
       text = JSON.stringify(own)
     }
-    return (!confirmationKept && (text.includes(old[1]) || text.includes(confirmation))) || (text.includes(old[0]) && NOT_REBOUND.test(file) || (!confirmationKept && BOUND_BY_NAME.has(file)))
+    if (file === SOURCE_REFERENCES_FILE) {
+      const own = JSON.parse(text)
+      for (const exclusion of own.figureExclusions ?? []) delete exclusion.confirmationDigest
+      text = JSON.stringify(own)
+    }
+    return (!confirmationKept && (text.includes(old[1]) || text.includes(confirmation))) || (text.includes(old[0]) && NOT_REBOUND.test(file) || (!groupsKept && BOUND_BY_NAME.has(file)))
   })
   return bound.length ? `${bound.join('、')} 绑着旧的源稿，这条返修还不会跟着改，交人工` : null
 }
@@ -827,7 +962,16 @@ export function writeSource(bundle, { materialization, confirmation, review, cut
   // The answer book's essay is no part of the printed frame, so it may change under one (O6).
   const framed = (groups = []) => groups.map(group => group.writingTask ? { ...group, writingTask: { ...group.writingTask, officialModelAnswer: null } } : group)
   if (givens) deepStrictEqual(framed(materialization.groups), framed(before.groups), '作文框给定内容绑着旧的正文，正文不能动')
-  if (confirmation) bindTables(materialization, confirmation)
+  if (confirmation) {
+    const judged = judgedPartChanged(bundle, confirmation)
+    if (judged) fail(judged)
+    bindTables(materialization, confirmation)
+    const references = path.join(bundle, SOURCE_REFERENCES_FILE)
+    const own = existsSync(references) ? readJson(references) : null
+    if (own?.figureExclusions?.length) {
+      write(SOURCE_REFERENCES_FILE, { ...own, figureExclusions: own.figureExclusions.map(entry => ({ ...entry, confirmationDigest: digestJson(confirmation) })) })
+    }
+  }
   const confirmationSha256 = confirmation ? write(CONFIRMATION_FILE, confirmation) : sha256(readFileSync(path.join(bundle, CONFIRMATION_FILE)))
   const materializationSha256 = write(MATERIALIZATION_FILE, confirmation ? rebindConfirmation(materialization, confirmationSha256, digestJson(confirmation)) : materialization)
   if (existsSync(path.join(bundle, LISTENING_INSTRUCTION_CORRECTION_FILE))) {
@@ -868,6 +1012,41 @@ export function cleanPictures({ bundle, plan, fixed, skipped }) {
     cleaned.push({ key: finding.key, reason: planned.basis, mediaId: finding.detail.mediaId, added: [planned.path], removed, targets: [planned.path] })
   }
   return cleaned
+}
+
+// V3 (BUB-619): a picture that can be native is drawn as a figure block, and lectures may point at its parts.
+export function drawFigures({ bundle, plan, documents, fixed, skipped }) {
+  const drawn = []
+  for (const finding of plan.figures) {
+    const read = file => readJson(path.join(bundle, file))
+    const refused = plan.figures.filter(entry => entry.detail?.mediaId === finding.detail?.mediaId).length > 1 ? '同一张图写了两条，合成一条'
+      : boundToSource(bundle, { confirmationKept: true })
+    const planned = refused ? { reason: refused } : planFigureBlock({ materialization: read(MATERIALIZATION_FILE), documents, readBlock: readJson,
+      readFile: file => readFileSync(path.join(bundle, file)) }, finding)
+    if (planned.reason) { skipped.push({ key: finding.key, reason: planned.reason }); continue }
+    if (planned.picture) writeFileSync(path.join(bundle, planned.picture.path), planned.picture.bytes)
+    writeSource(bundle, { materialization: planned.materialization, confirmation: null, review: read(REVIEW_FILE) })
+    for (const name of planned.lectures) documents[name] = planned.documents[name]
+    fixed.push(finding.key)
+    drawn.push({ key: finding.key, reason: finding.detail.reason, mediaId: finding.detail.mediaId, lectures: planned.lectures, ...(planned.picture && { added: [planned.picture.path] }), targets: [`/media/${finding.detail.mediaId}/figureBlock`] })
+  }
+  return drawn
+}
+
+// M1: an underline that no question uses comes off; the words under it stay.
+export function cutUnderlines({ bundle, plan, fixed, skipped }) {
+  const cut = []
+  for (const finding of plan.underlines) {
+    const read = file => readJson(path.join(bundle, file))
+    const refused = !existsSync(path.join(bundle, CONFIRMATION_FILE)) ? '这份卷没有封存 OCR 确认稿，画线不在这里，交人工' : boundToSource(bundle, { groupsKept: true })
+    const planned = refused ? { reason: refused } : planStrayUnderline({ materialization: read(MATERIALIZATION_FILE), confirmation: read(CONFIRMATION_FILE) }, finding)
+    const reason = planned.reason ?? judgedPartChanged(bundle, planned.confirmation)
+    if (reason) { skipped.push({ key: finding.key, reason }); continue }
+    writeSource(bundle, { materialization: read(MATERIALIZATION_FILE), confirmation: planned.confirmation, review: read(REVIEW_FILE) })
+    fixed.push(finding.key)
+    cut.push({ key: finding.key, reason: finding.detail.reason, text: finding.detail.text, targets: [planned.target] })
+  }
+  return cut
 }
 
 // S9 (BUB-640): a title or section head sealed as another role gets its own; no text moves.
@@ -919,6 +1098,8 @@ export function tablesFromImages({ bundle, plan, documents, fixed, skipped }) {
     summaries: existsSync(at(SUMMARIES_FILE)) ? readJson(at(SUMMARIES_FILE)) : null }, plan.images)
   skipped.push(...refused)
   if (!next) return []
+  const judged = judgedPartChanged(bundle, next.confirmation)
+  if (judged) return refuse(judged)
   writeSource(bundle, next)
   if (tables.some(table => table.blocks)) {
     if (next.report) writeFileSync(at(OCR_REPORT_FILE), jsonText(next.report))
@@ -933,6 +1114,33 @@ export function tablesFromImages({ bundle, plan, documents, fixed, skipped }) {
     for (const file of removed) rmSync(at(file))
     fixed.push(key)
     return { key, reason: declaration?.basis ?? basis, mediaId, removed, paragraphs: Boolean(blocks), targets: (blocks ?? [null]).map((_, index) => `/groups/${groupIndex}/blocks/${finalIndex + index}`) }
+  })
+}
+
+// Table rows confirmed as running text become a table (lib-text-table.mjs); the confirmation is only read.
+export function tablesFromText({ bundle, plan, documents, fixed, skipped }) {
+  const findings = plan.textTables ?? []
+  if (!findings.length) return []
+  const at = file => path.join(bundle, file)
+  const read = file => (existsSync(at(file)) ? readJson(at(file)) : null)
+  const refuse = reason => { skipped.push(...findings.map(finding => ({ key: finding.key, reason }))); return [] }
+  if (![EVIDENCE_FILE, CONFIRMATION_FILE].every(file => existsSync(at(file)))) return refuse('这份卷没有封存 OCR 证据，证明不了表格的字')
+  if (plan.text.length || plan.spelling.length) return refuse('改字和改表格要分两轮做')
+  const blocked = boundToSource(bundle, { confirmationKept: true }) ?? movesBlocks(bundle, plan)
+  if (blocked) return refuse(blocked)
+  // A sidecar which names one of the paragraphs would be left pointing at nothing.
+  const own = new Set([MATERIALIZATION_FILE, REVIEW_FILE, OCR_REPORT_FILE, SUMMARIES_FILE, SEARCH_METADATA_FILE])
+  const quoting = jsonFiles(bundle).filter(file => !own.has(file) && !file.startsWith('signals/') && !file.startsWith('products/')).map(file => readJson(at(file)))
+  const { next, tables, refused } = planTextTables({ materialization: read(MATERIALIZATION_FILE), evidence: read(EVIDENCE_FILE),
+    confirmation: read(CONFIRMATION_FILE), review: read(REVIEW_FILE), report: read(OCR_REPORT_FILE), summaries: read(SUMMARIES_FILE), documents, quoting }, findings)
+  skipped.push(...refused)
+  if (!next) return []
+  writeSource(bundle, { materialization: next.materialization, confirmation: null, review: next.review })
+  if (next.report) writeFileSync(at(OCR_REPORT_FILE), jsonText(next.report))
+  if (next.summaries) writeFileSync(at(SUMMARIES_FILE), jsonText(next.summaries))
+  return tables.map(({ key, basis, pointer, blockIds, retiredCorrections, removedSummaries, reviewNotes }) => {
+    fixed.push(key)
+    return { key, reason: basis, paragraphs: true, blockIds, retiredCorrections, removedSummaries, ...(reviewNotes ? { reviewNotes } : {}), targets: [pointer] }
   })
 }
 
@@ -1038,7 +1246,11 @@ export function realignCutSentences(bundle, lecture, cuts) {
   return cut.flatMap(({ segmentId }) => {
     const material = lecture.materials[segmentId]
     const { sentences } = merged.materials[segmentId]
-    if (said(sentences) !== said(material.sentences)) return [`${segmentId} 截短后重排的分句和原来的对不上`]
+    if (said(sentences) !== said(material.sentences)) {
+      // An older split the server still accepts for these clips stays as it is.
+      return sentences && sentencesFollowAlignment(material, sentences, aligned.find(({ segment }) => segment === segmentId).passes) ? []
+        : [`${segmentId} 改动后重排的分句和原来的对不上`]
+    }
     material.sentences = sentences
     return []
   })
@@ -1085,7 +1297,8 @@ export function restoreLines({ bundle, plan, documents, fixed, skipped }) {
       confirmation: readJson(at(CONFIRMATION_FILE)), review: readJson(at(REVIEW_FILE)),
       report: existsSync(at(OCR_REPORT_FILE)) ? readJson(at(OCR_REPORT_FILE)) : null, documents,
       joins: joinedBlocks(bundle), summaries: existsSync(at(SUMMARIES_FILE)) ? readJson(at(SUMMARIES_FILE)) : null }, finding)
-    if (planned.reason) { skipped.push({ key: finding.key, reason: planned.reason }); continue }
+    const refused = planned.reason ?? (planned.confirmation && judgedPartChanged(bundle, planned.confirmation))
+    if (refused) { skipped.push({ key: finding.key, reason: refused }); continue }
     if (planned.moved) {
       writeSource(bundle, planned)
       if (planned.report) writeFileSync(at(OCR_REPORT_FILE), jsonText(planned.report))
@@ -1383,47 +1596,20 @@ function applyStructureRepairs({ bundle, plan, documents, fixed, skipped, owner 
     breaks: blockIds.slice(1).filter((blockId, index) => provedBreaks.has(`${blockIds[index]}\u0000${blockId}`)).length }))
 }
 
-// The edition named by a failed parallel freeze («largeNoListening: …») when the fixed-page
-// planner found no fitting layout inside its bounded search.
-export function unplannableEdition(stderr) {
-  const match = /(?:^|\n)([A-Za-z0-9]+): [\s\S]*?未在有界搜索内找到合格的/u.exec(stderr)
-  return match?.[1] ?? null
+// One extra page per large edition, declared for one paper; more than that is asked for each time.
+export function declaredPageLimits(value = {}) {
+  const allowed = { largeCompletePageLimit: 13, largeNoListeningPageLimit: 11 }
+  for (const [key, limit] of Object.entries(value)) if (allowed[key] !== limit) fail('大字版加页只接受大字全卷 13、大字无听力 11')
+  return value
 }
-
-// BUB-551: an edition's explicit plan in pagination-plan.json is rendered once, with no search.
-// A join or a text edit can leave it stale (a box no longer fits). Such an edition loses its
-// explicit plan and goes back to automatic planning; the receipt names it. Every other failure
-// stays a failure, and nothing is dropped for papers that freeze as they are.
-function freezeWithReplan(bundle) {
-  const replanned = []
-  for (;;) {
-    const run = spawnSync(process.execPath, [path.join(import.meta.dirname, 'freeze-products.mjs'), '--paper-dir', bundle, '--parallel'],
-      { stdio: ['ignore', 'pipe', 'pipe'], encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
-    if (run.stdout) process.stdout.write(run.stdout)
-    if (run.stderr) process.stderr.write(run.stderr)
-    if (run.status === 0) {
-      const { strandedHeadingEditions = [], pagesBeforeHeadings = {} } = lastJson(run.stdout)
-      return { replanned, strandedHeadings: strandedHeadingEditions, pagesBeforeHeadings }
-    }
-    const edition = unplannableEdition(run.stderr ?? '')
-    const planFile = path.join(bundle, PAPER_PAGINATION_PLAN_FILE_NAME)
-    const plan = edition && existsSync(planFile) ? JSON.parse(readFileSync(planFile, 'utf8')) : null
-    if (!plan?.editions?.[edition] || replanned.includes(edition)) fail(`重冻 PDF 失败（freeze-products 退出 ${run.status}）`)
-    delete plan.editions[edition]
-    writeFileSync(planFile, jsonText(plan))
-    replanned.push(edition)
-    rmSync(path.join(bundle, 'products'), { recursive: true, force: true })
-  }
-}
-
-const lastJson = stdout => JSON.parse(stdout.trim().split('\n').pop())
 
 // BUB-686: a repair prints the paper again anyway, so an old saved plan which leaves a section
 // heading alone at the foot of a page is revised here. What cannot move within the page limit
-// keeps its layout and is named in the receipt.
-function moveStrandedHeadings(bundle, editions) {
+// keeps its layout and is named in the receipt. BUB-688: so is a plan made before the
+// heading+figure rule, which left most of a page empty; `beforeDir` gets those PDFs without it.
+function moveStrandedHeadings(bundle, stranded, headingFigures, beforeDir) {
   const run = spawnSync(process.execPath, [path.join(import.meta.dirname, 'freeze-products.mjs'), '--keep-headings',
-    '--paper-dir', bundle, '--editions', editions.join(',')], { stdio: ['ignore', 'pipe', 'inherit'], encoding: 'utf8' })
+    '--paper-dir', bundle, '--stranded', stranded.join(','), '--heading-figure', headingFigures.join(','), '--before-dir', beforeDir], { stdio: ['ignore', 'pipe', 'inherit'], encoding: 'utf8' })
   if (run.status !== 0) fail(`页底标题重排失败（退出 ${run.status}）`)
   const report = lastJson(run.stdout)
   if (report.revised.length) {
@@ -1438,7 +1624,31 @@ function moveStrandedHeadings(bundle, editions) {
 export const reflowedPages = (pages, pagesBeforeHeadings = {}) => Object.fromEntries(Object.entries(pages)
   .map(([name, count]) => [name, pagesBeforeHeadings[name.replace(/\.pdf$/u, '')] ?? count]))
 
-function freezeAndCheck({ bundle, sealed, base, applied }) {
+// The printed characters without page numbers and spacing, in no order: another font size wraps table
+// cells and paired options elsewhere, and pdftotext then reads the same text in another order. A lost,
+// repeated or changed character still shows.
+const printedText = text => text.replace(/英语试题\s*第\s*\d+\s*页\s*[（(]\s*共\s*\d+\s*页\s*[）)]/gu, '').replace(/\s+/gu, '').split('').sort().join('')
+export const samePrintedText = (a, b) => printedText(a) === printedText(b)
+const pdfText = file => execFileSync('pdftotext', ['-layout', file, '-'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
+
+/**
+ * Editions whose page count changed without leave. `headingFigure` rows are editions replanned
+ * with the heading+figure rule (BUB-688): `before` is their page count without the rule, and
+ * `sameText` whether both PDFs print the same characters. Such an edition may lose the empty page
+ * and nothing else.
+ */
+export function changedPages({ before, reflowed, after, headingFigure = [] }) {
+  const rows = new Map(headingFigure.map(row => [`${row.edition}.pdf`, row]))
+  return Object.keys(before).filter(name => Object.hasOwn(after, name)).flatMap((name) => {
+    const row = rows.get(name)
+    if (!row) return before[name] === reflowed[name] ? [] : [{ name, from: before[name], to: reflowed[name] }]
+    if (!row.sameText) return [{ name, from: before[name], to: after[name], reason: '正文不同' }]
+    if (reflowed[name] === before[name] || after[name] === before[name] || (row.pageCount.before === before[name] && after[name] < before[name])) return []
+    return [{ name, from: before[name], to: after[name] }]
+  })
+}
+
+function freezeAndCheck({ bundle, sealed, base, applied, pageLimits }) {
   const listPdfs = () => Object.fromEntries(readdirSync(path.join(bundle, 'products')).filter(name => name.endsWith('.pdf'))
     .map(name => [name, pdfPages(path.join(bundle, 'products', name))]))
   const before = listPdfs()
@@ -1446,18 +1656,33 @@ function freezeAndCheck({ bundle, sealed, base, applied }) {
   const metadataOnly = applied.labels.length > 0 && !applied.lectureFiles.length && !applied.changes.length && !applied.joins.length
     && !applied.answerItems.length && !applied.givensAdded && !applied.listeningChanged && !applied.restored.length
   if (!metadataOnly) rmSync(path.join(bundle, 'products'), { recursive: true })
-  const { replanned, strandedHeadings, pagesBeforeHeadings } = metadataOnly ? { replanned: [], strandedHeadings: [] } : freezeWithReplan(bundle)
+  const { replanned, extraPages, strandedHeadings, headingFigures, pagesBeforeHeadings } = metadataOnly
+    ? { replanned: [], extraPages: [], strandedHeadings: [], headingFigures: [] } : freezeWithReplan(bundle, pageLimits)
   // Page counts are compared before headings move: that step may add a page within the limit.
   const reflowed = reflowedPages(listPdfs(), pagesBeforeHeadings)
-  const headings = strandedHeadings.length ? moveStrandedHeadings(bundle, strandedHeadings) : null
+  let headings = null
+  if (strandedHeadings.length || headingFigures.length) {
+    const beforeDir = mkdtempSync(path.join(tmpdir(), 'eqb-heading-figure-'))
+    try {
+      headings = moveStrandedHeadings(bundle, strandedHeadings, headingFigures, beforeDir)
+      headings.headingFigure = headings.headingFigure.map(row => ({ ...row, sameText: samePrintedText(
+        ...[beforeDir, path.join(bundle, 'products')].map(dir => pdfText(path.join(dir, `${row.edition}.pdf`)))) }))
+    } finally { rmSync(beforeDir, { recursive: true, force: true }) }
+    if (!Object.values(headings).some(rows => rows.length)) headings = null
+  }
   const after = listPdfs()
   // The receipt says so when the freeze dropped an old listening-only lecture PDF.
   const analysisRetired = analysisPdfRetired(before, after, buildLocalReviewProjection(bundle))
   const expected = Object.keys(before).filter(name => !(analysisRetired && name === 'analysis.pdf'))
   if (JSON.stringify(Object.keys(after).sort()) !== JSON.stringify(expected.sort())) fail('重冻后的 PDF 款式与原版不同')
-  const moved = expected.filter(name => before[name] !== reflowed[name])
+  // A run that only moves clips prints the same words; the lecture PDF then changes pages only because its layout is newer (BUB-682).
+  const clipsOnly = applied.listeningChanged && !applied.restoredListening && !applied.changes.length && !applied.answerItems.length && applied.lectureFiles.every(name => name === 'analysis-listening.json')
+  const moved = changedPages({ before, reflowed, after, headingFigure: headings?.headingFigure })
+    .filter(({ name }) => !(clipsOnly && name === 'analysis.pdf'))
+  const lostText = moved.filter(({ reason }) => reason)
+  if (lostText.length) fail(`小标题配图重排前后正文不同：${lostText.map(({ name }) => name).join('，')}`)
   // A joined paragraph, a restored line, a table that was a picture or an added given line may reflow; a run that also edits text must keep every page.
-  if (moved.length && ((!applied.joins.length && !applied.givensAdded && !applied.restored.length) || applied.changes.length)) fail(`重冻后页数变了：${moved.map(name => `${name} ${before[name]}→${reflowed[name]}`).join('，')}`)
+  if (moved.length && ((!applied.joins.length && !applied.givensAdded && !applied.restored.length) || applied.changes.length)) fail(`重冻后页数变了：${moved.map(({ name, from, to }) => `${name} ${from}→${to}`).join('，')}`)
   const { manifest } = prepareReviewPush(bundle, { expectedBaseRevisionId: base.id })
   if (manifest.visibleStructureDigest !== base.manifest.visibleStructureDigest) fail('题目结构发生变化')
   if (!applied.changes.length && !applied.joins.length && !applied.givensAdded && !applied.restored.length) {
@@ -1482,7 +1707,7 @@ function freezeAndCheck({ bundle, sealed, base, applied }) {
     || (applied.recordingChecked && file === LISTENING_RECORDING_CHECK_FILE)
     || (applied.listeningChanged && file === LISTENING_REVIEW_FILE) || applied.evidenceFiles.includes(file)
     || (applied.policyUpgraded && file === 'config.json')
-    || ((replanned.length || headings?.revised.length) && file === PAPER_PAGINATION_PLAN_FILE_NAME)
+    || ((replanned.length || extraPages.length || headings?.revised.length) && file === PAPER_PAGINATION_PLAN_FILE_NAME)
   const unexpected = [...changed.filter(file => !declared(file)), ...removed]
   if (unexpected.length) fail(`返修改到了不该改的文件：${unexpected.join('，')}`)
 
@@ -1502,7 +1727,7 @@ function freezeAndCheck({ bundle, sealed, base, applied }) {
   const answers = projection.paperAsset.answerKey?.answers ?? {}
   const missed = applied.answerItems.filter(item => answers[item.questionId]?.answer !== item.correctedAnswer)
   if (missed.length) fail(`本地投影的生效答案没变：${missed.map(item => item.questionId).join('，')}`)
-  return { manifest, changed, pdfPages: { before, after }, replanned, headings, analysisRetired }
+  return { manifest, changed, pdfPages: { before, after }, replanned, extraPages, headings, analysisRetired }
 }
 
 const joinedBreaksOf = joins => (joins ?? []).reduce((sum, join) => sum + (join.breaks ?? join.blockIds.length - 1), 0)
@@ -1515,8 +1740,10 @@ export function recordPublication(result, published) {
   return result
 }
 
-/** @param recordingCheck a record made earlier for this old paper; it goes out with this version */
-export async function repairFromWalk({ paperId, findingsFile, round, work, dryRun = false, recordingCheck }) {
+/** @param recordingCheck a record made earlier for this old paper; it goes out with this version
+ *  @param pageLimits an extra page declared for this paper's large editions, used only when the default cannot fit */
+export async function repairFromWalk({ paperId, findingsFile, round, work, dryRun = false, recordingCheck, pageLimits = {} }) {
+  declaredPageLimits(pageLimits)
   const bytes = readFileSync(findingsFile)
   const report = JSON.parse(bytes.toString('utf8'))
   if (report.schemaVersion !== WALK_FINDINGS_VERSION || report.paperId !== paperId) fail('走查文件版本或卷号不符')
@@ -1537,7 +1764,7 @@ export async function repairFromWalk({ paperId, findingsFile, round, work, dryRu
   const plan = classifyFindings(report)
   const result = { paperId, fromRevisionId: report.revisionId, revisionId: null, softPublished: false,
     fixed: [], skipped: plan.skipped, owner: plan.owner }
-  if (!plan.text.length && !plan.options.length && !plan.answers.length && !plan.structure.length && !plan.listening.length && !plan.spelling.length && !plan.promptGivens.length && !plan.lines.length && !plan.tails.length && !plan.spliced.length && !plan.strays.length && !plan.essays.length && !plan.images.length && !plan.pictures.length && !plan.labels.length && !plan.lostReadings.length && !plan.headings.length) {
+  if (!plan.text.length && !plan.options.length && !plan.answers.length && !plan.structure.length && !plan.listening.length && !plan.spelling.length && !plan.promptGivens.length && !plan.lines.length && !plan.tails.length && !plan.spliced.length && !plan.strays.length && !plan.essays.length && !plan.images.length && !plan.pictures.length && !plan.figures.length && !plan.underlines.length && !plan.labels.length && !plan.lostReadings.length && !plan.headings.length && !plan.textTables.length) {
     if (!existsSync(requestFile)) writeFileSync(requestFile, jsonText(identity))
     writeUploadReceipt(resultFile, result)
     return result
@@ -1569,19 +1796,24 @@ export async function repairFromWalk({ paperId, findingsFile, round, work, dryRu
         writeUploadReceipt(resultFile, result)
         return result
       }
+      const listening = [sealed, bundle].map(directory => path.join(directory, LISTENING_STAGED_ANALYSIS_FILE_NAME))
+      const heard = listening.every(file => existsSync(file)) ? listening.map(readJson) : null
+      if (heard) assertTranslationsKept(...heard)
       // A changed transcript or cut is compared with the recording again; reasons stay in the work folder.
       const compared = await refreshRecordingCheck({ paperDir: bundle, work: directory, base: hydratedEvidenceBase(bundle), log: line => console.error(line) })
       if (compared.open.length) fail(openMessage(compared.open, directory))
       applied.recordingChecked = compared.checked.length > 0
-      const checked = freezeAndCheck({ bundle, sealed, base, applied })
+      const checked = freezeAndCheck({ bundle, sealed, base, applied, pageLimits })
+      const relabel = heard ? connectedSpeechToRelabel(...heard) : []
+      if (relabel.length) result.relabelConnectedSpeech = relabel
       writeFileSync(path.join(staging, 'manifest.json'), jsonText(checked.manifest))
       writeFileSync(path.join(staging, 'merge-receipt.json'), jsonText({ baseRevisionId: base.id,
         bundleDigest: checked.manifest.bundleDigest, merged: checked.changed, resolvesIssueIds: [] }))
       writeFileSync(path.join(staging, 'repair-receipt.json'), jsonText({ schemaVersion: 'repair-from-walk-receipt-v1',
         ...result, baseRevisionId: base.id, bundleDigest: checked.manifest.bundleDigest, changedFiles: checked.changed,
-        pdfPages: checked.pdfPages, replannedEditions: checked.replanned, ...(checked.headings ? { movedHeadings: checked.headings } : {}), analysisPdfRetired: checked.analysisRetired, textEdits: applied.changes.map(change => ({ jsonPointer: change.jsonPointer,
+        pdfPages: checked.pdfPages, replannedEditions: checked.replanned, ...(checked.extraPages.length ? { extraPages: checked.extraPages } : {}), ...(checked.headings ? { movedHeadings: checked.headings } : {}), analysisPdfRetired: checked.analysisRetired, textEdits: applied.changes.map(change => ({ jsonPointer: change.jsonPointer,
           edits: change.edits.map(({ ruleId, start, before, after, category }) => ({ ruleId, start, before, after, category })) })),
-        joins: applied.joins, restoredLines: applied.restored, ...(applied.restoredListening ? { restoredListening: applied.restoredListening } : {}), promptGivens: applied.givensAdded, answers: applied.answerItems, labels: applied.labels, lectureFiles: applied.lectureFiles, ...(applied.absenceReview ? { absenceReview: applied.absenceReview } : {}), identity: applied.identity }))
+        joins: applied.joins, restoredLines: applied.restored, ...(applied.restoredListening ? { restoredListening: applied.restoredListening } : {}), ...(applied.recutClips.length ? { recutClips: applied.recutClips } : {}), promptGivens: applied.givensAdded, answers: applied.answerItems, labels: applied.labels, lectureFiles: applied.lectureFiles, ...(applied.absenceReview ? { absenceReview: applied.absenceReview } : {}), identity: applied.identity }))
       renameSync(staging, ready)
     } finally {
       rmSync(staging, { recursive: true, force: true })
@@ -1593,7 +1825,7 @@ export async function repairFromWalk({ paperId, findingsFile, round, work, dryRu
     await pushPreparedCandidate(directory)
   }
   const prepared = readJson(path.join(directory, 'ready', 'repair-receipt.json'))
-  Object.assign(result, { fixed: prepared.fixed, skipped: prepared.skipped, owner: prepared.owner, joinedBreaks: joinedBreaksOf(prepared.joins), ...(prepared.lectureMentions ? { lectureMentions: prepared.lectureMentions } : {}) })
+  Object.assign(result, { fixed: prepared.fixed, skipped: prepared.skipped, owner: prepared.owner, ...(prepared.relabelConnectedSpeech ? { relabelConnectedSpeech: prepared.relabelConnectedSpeech } : {}), joinedBreaks: joinedBreaksOf(prepared.joins), ...(prepared.lectureMentions ? { lectureMentions: prepared.lectureMentions } : {}) })
   const uploaded = readUploadReceipt(receipt)
   result.revisionId = uploaded.revision.id
   let published = readUploadReceipt(path.join(directory, 'soft-publish.json'))
@@ -1621,13 +1853,16 @@ export function printResult(result, { log = console.log, error = console.error }
 }
 
 async function main() {
-  const { values, positionals } = parseArgs({ allowPositionals: true, options: { round: { type: 'string' }, work: { type: 'string' }, 'dry-run': { type: 'boolean' }, 'recording-check': { type: 'string' } } })
+  const { values, positionals } = parseArgs({ allowPositionals: true, options: { round: { type: 'string' }, work: { type: 'string' }, 'dry-run': { type: 'boolean' }, 'recording-check': { type: 'string' },
+    'large-complete-page-limit': { type: 'string' }, 'large-no-listening-page-limit': { type: 'string' } } })
   const [paperId, findingsFile] = positionals
   if (!paperId || !findingsFile || positionals.length !== 2 || !values.round) {
-    throw new Error('用法：repair-from-walk.mjs <paperId> <walk-findings.json> --round <1|2> [--work DIR] [--recording-check FILE]')
+    throw new Error('用法：repair-from-walk.mjs <paperId> <walk-findings.json> --round <1|2> [--work DIR] [--recording-check FILE] [--large-complete-page-limit 13] [--large-no-listening-page-limit 11]')
   }
   const result = await repairFromWalk({ paperId, findingsFile: path.resolve(findingsFile), round: Number(values.round),
-    work: values.work && path.resolve(values.work), dryRun: values['dry-run'] === true, recordingCheck: values['recording-check'] && path.resolve(values['recording-check']) })
+    work: values.work && path.resolve(values.work), dryRun: values['dry-run'] === true, recordingCheck: values['recording-check'] && path.resolve(values['recording-check']),
+    pageLimits: Object.fromEntries([['largeCompletePageLimit', values['large-complete-page-limit']], ['largeNoListeningPageLimit', values['large-no-listening-page-limit']]]
+      .flatMap(([key, value]) => (value === undefined ? [] : [[key, Number(value)]]))) })
   printResult(result)
 }
 

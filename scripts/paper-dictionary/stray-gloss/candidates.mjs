@@ -39,7 +39,7 @@ export function collectWords(sentences, { maxExamples = 3 } = {}) {
       row.count++
       row.papers.add(paperId)
       if (real) row.realPapers.add(paperId)
-      if (row.examples.length < maxExamples && !row.examples.some(example => example.paperId === paperId)) {
+      if (row.examples.length < maxExamples && !row.examples.some(example => example.paperId === paperId || example.sentence === sentence)) {
         row.examples.push({ paperId, groupId, sentence })
       }
     }
@@ -119,8 +119,8 @@ export function createCandidateFilter() {
         || (/men$/u.test(last) && lemma === `${last.slice(0, -3)}man`) || /children$/u.test(last)) return head + lemma
       // 连字符词末段的规则复数（hand-holds → hand-hold）：ECDICT 原形表不收规则变化，末段单数查得到就并。
       if (head && /[^s]s$/u.test(last) && found(last.slice(0, -1))) return head + last.slice(0, -1)
-      // 前缀 + 动词变形（co-founded → co-found、re-elected → re-elect）；well-dressed 这类形容词不动。
-      if (/^(?:co|re|pre|un|mis|over|under|out|self)-$/u.test(head)) {
+      // 前缀 co-/re- + 动词变形（co-founded → co-found、re-elected → re-elect）；well-dressed、pre-seeded、over-touristed 这类形容词不动。
+      if (/^(?:co|re)-$/u.test(head)) {
         const stem = stems(last).find(found)
         if (stem) return head + stem
       }

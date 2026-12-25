@@ -1,9 +1,7 @@
 #!/usr/bin/env node
 import { deepStrictEqual } from 'node:assert'
-import { execFileSync } from 'node:child_process'
 import { copyFileSync, cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { finalizeContentSubject, finalizeInventory, finalizeProjection } from '../../server/import-review/finalizeComputation.mjs'
 import { validateAgentOcrCorrectionReceipt } from '../../server/import-review/importReviewStore.mjs'
@@ -16,7 +14,10 @@ import { SOURCE_REFERENCES_FILE } from '../../server/paper-import/sourceReferenc
 import { SPELLING_REVIEW_FILE, verifyListeningEditOccurrences } from '../../server/paper-import/spellingReview.mjs'
 import { importCanonicalCandidate } from '../../shared/paper-canonical/compiler.mjs'
 import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
+import { freezeWithReplan } from './lib-freeze-replan.mjs'
+import { listeningWordsUnderSpeakers } from './lib-listening-words-under-speakers.mjs'
 import { alignReviewedListeningSentences } from './listening-sentence-align.mjs'
+import { assertTranslationsKept, connectedSpeechToRelabel } from './lib-listening-text-edits.mjs'
 import { openMessage, refreshRecordingCheck } from './listening-recording-check.mjs'
 import { LISTENING_RECORDING_CHECK_FILE } from '../../server/paper-import/listeningRecordingCheckFile.mjs'
 import { hydratedEvidenceBase, hydrateReviewRevision, prepareReviewPush, reviewCandidate,
@@ -152,7 +153,7 @@ async function prepare({ paper, revision, edits, analysis, 'analysis-dir': analy
   }
   const baseReview = before.reviewedListening.review
   verifyListeningEditOccurrences(Buffer.from(JSON.stringify({ listeningEdits: newEdits })), baseReview, () => baseReview)
-  spelling.listeningEdits = [...(spelling.listeningEdits ?? []), ...newEdits]
+  spelling.listeningEdits = listeningWordsUnderSpeakers(spelling.listeningEdits ?? [], newEdits)
   writeJson(spellingPath, spelling)
   const loaded = loadNck1ReviewSource(bundle)
   deepStrictEqual(transcriptText(loaded.materialization), transcriptText(before.materialization))
@@ -190,13 +191,15 @@ async function prepare({ paper, revision, edits, analysis, 'analysis-dir': analy
   writeJson(path.join(work, 'alignment.json'), aligned)
   const changedSegments = new Set(newEdits.map(({ segmentId }) => segmentId))
   const untranslated = refreshAnalysis(bundle, loaded.materialization, aligned, changedSegments, speakerSegments, analysis)
+  const listeningIn = directory => path.join(directory, LISTENING_STAGED_ANALYSIS_FILE_NAME)
+  if (existsSync(listeningIn(bundle))) assertTranslationsKept(readJson(listeningIn(sealed)), readJson(listeningIn(bundle)))
   // Beside the work folder, which each run starts empty: reasons and what the engines heard are kept.
   const checkDir = `${work}.recording-check`
   const compared = await refreshRecordingCheck({ paperDir: bundle, work: checkDir, base: evidenceBase, log: line => console.error(line) })
   if (compared.open.length) throw new Error(openMessage(compared.open, checkDir))
   if (existsSync(path.join(bundle, 'products'))) renameSync(path.join(bundle, 'products'), path.join(work, 'previous-products'))
-  execFileSync(process.execPath, [fileURLToPath(new URL('./freeze-products.mjs', import.meta.url)),
-    '--paper-dir', bundle, '--parallel'], { stdio: 'inherit' })
+  const { replanned } = freezeWithReplan(bundle)
+  if (replanned.length) console.log(`这几款原来的手工排版放不下了，改用自动排版：${replanned.join('、')}`)
   const { manifest } = prepareReviewPush(bundle, { expectedBaseRevisionId: base.id })
   const local = { ...manifest, manifest, id: 'rev-local-transcript-repair', reviewKind: 'candidate',
     rendererBuildId: manifest.producerBuildId, evidenceBase: { revision: base, directory: sealed } }
@@ -215,12 +218,15 @@ async function prepare({ paper, revision, edits, analysis, 'analysis-dir': analy
   if (!subject.ok) throw new Error(`本地 finalize 无法封存：${subject.reasonCode}`)
   writeJson(path.join(work, 'manifest.json'), manifest)
   if (untranslated.length) {
-    console.error(`这 ${untranslated.length} 句没有译文（旧译文对不上新原文的已清空），请通过 --analysis 补上，整段译文也要一起核对：\n${
+    console.error(`这 ${untranslated.length} 句线上本来就没有逐句译文，可以通过 --analysis 补上，整段译文也要一起核对：\n${
       untranslated.map(({ segmentId, id, en }) => `${segmentId} ${id} ${en}`).join('\n')}`)
   }
+  // Every segment's times are worked out again, so more than the edited ones can be here.
+  const relabelConnectedSpeech = existsSync(listeningIn(bundle)) ? connectedSpeechToRelabel(readJson(listeningIn(sealed)), readJson(listeningIn(bundle))) : []
+  writeJson(path.join(work, 'relabel-connected-speech.json'), relabelConnectedSpeech)
   console.log(JSON.stringify({ paperId: paper, expectedBaseRevisionId: base.id, ...binding,
     alignment: aligned.map(({ segment, degraded, reasons, sentences }) => ({ segment, degraded, reasons, sentences: sentences.length })),
-    untranslated, status: 'local_finalized' }, null, 2))
+    untranslated, relabelConnectedSpeech, status: 'local_finalized' }, null, 2))
 }
 
 async function main() {

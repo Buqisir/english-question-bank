@@ -183,6 +183,7 @@ export function resolveDictationPlayback(context, sheet, { publicOnly = false } 
     sentences.push({
       sourceKey: paperId, start: pass.start, end: pass.end,
       previousEnd: list[index - 1]?.passes?.[0]?.end, nextStart: list[index + 1]?.passes?.[0]?.start,
+      fitted: sentence.fitted === true,
     })
     items.push({ no: item.no, available: true })
   }

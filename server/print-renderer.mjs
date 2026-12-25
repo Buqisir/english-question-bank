@@ -47,6 +47,7 @@ import { readingFigureOptionStyles, measuredReadingFigureStyles } from '../share
 import { hasSourceBulletLines } from '../shared/papersurface/readingParagraphLayout.mjs'
 import { paperBlankPattern } from '../shared/papersurface/blankPattern.mjs'
 import { sourceMarksAttr, displaysBold } from '../shared/papersurface/sourceMarks.mjs'
+import { tableWordsOverflow } from '../shared/papersurface/tableWordFit.mjs'
 import {
   grammarFillBlankRulingForRhythm,
   paperBlankRuling,
@@ -599,7 +600,8 @@ function canonicalMediaPresentationAttributes(media, extraStyle = '') {
 function renderCanonicalInlineNodes(nodes, tableCell = false) {
   return nodes.map((node) => {
     if (node.kind === 'media_ref') {
-      const src = `data:${node.mediaArtifact.mimeType};base64,${node.mediaArtifact.encodedBytes}`
+      const shown = node.mediaArtifact.displayVariant ?? node.mediaArtifact
+      const src = `data:${shown.mimeType};base64,${shown.encodedBytes}`
       return `<img class="canonical-reading-table-media" data-canonical-content-node-id="${escapeHtml(node.nodeId)}" data-canonical-media-id="${escapeHtml(node.mediaId)}"${canonicalMediaPresentationAttributes(node.media)} src="${escapeHtml(src)}" alt="${escapeHtml(node.alt)}">`
     }
     const marks = node.marks ? ` data-source-marks="${escapeHtml(sourceMarksAttr(node.marks))}"` : ''
@@ -667,12 +669,12 @@ function renderCanonicalReadingParagraph(block, { columnHeading = false } = {}) 
   return `<${tag} class="${className}" data-canonical-block-id="${escapeHtml(block.nodeId)}" data-canonical-block-kind="paragraph" data-canonical-reading-role="${block.role}" data-canonical-reading-rhythm-role="${rhythmRole}"${headingAttr}${bulletAttr}>${renderCanonicalInlineNodes(block.inlines)}</${tag}>`
 }
 
-function renderCanonicalReadingTable(block) {
+function renderCanonicalReadingTable(block, options) {
   const widths = block.columnWidths
   const colgroup = widths
     ? `<colgroup>${widths.map(width => `<col style="width:${width / widths.reduce((sum, share) => sum + share, 0) * 100}%">`).join('')}</colgroup>` : ''
 
-  return `<table class="canonical-reading-table" data-canonical-block-id="${escapeHtml(block.nodeId)}" data-canonical-block-kind="table" data-canonical-reading-rhythm-role="native_table_line" data-canonical-table-columns="${block.columnCount}"${widths ? ' data-canonical-table-widths="" style="table-layout:fixed"' : ''}>${colgroup}<tbody>${block.rows.map((row) => `<tr data-canonical-row-id="${escapeHtml(row.rowId)}">${row.cells.map((cell) => `<td colspan="${cell.columnSpan}" rowspan="${cell.rowSpan}" data-canonical-cell-id="${escapeHtml(cell.cellId)}" data-canonical-column-start="${cell.columnStart}">${renderCanonicalInlineNodes(cell.inlines, true)}</td>`).join('')}</tr>`).join('')}</tbody></table>`
+  return `<table class="canonical-reading-table" data-canonical-block-id="${escapeHtml(block.nodeId)}" data-canonical-block-kind="table" data-canonical-reading-rhythm-role="native_table_line" data-canonical-table-columns="${block.columnCount}"${widths ? ' data-canonical-table-widths="" style="table-layout:fixed"' : tableWordsOverflow(block, options) ? ' data-canonical-table-tight=""' : ''}>${colgroup}<tbody>${block.rows.map((row) => `<tr data-canonical-row-id="${escapeHtml(row.rowId)}">${row.cells.map((cell) => `<td colspan="${cell.columnSpan}" rowspan="${cell.rowSpan}" data-canonical-cell-id="${escapeHtml(cell.cellId)}" data-canonical-column-start="${cell.columnStart}">${renderCanonicalInlineNodes(cell.inlines, true)}</td>`).join('')}</tr>`).join('')}</tbody></table>`
 }
 
 function renderCanonicalReadingColumnChild(block, columnHeadingId) {
@@ -681,7 +683,7 @@ function renderCanonicalReadingColumnChild(block, columnHeadingId) {
       columnHeading: columnHeadingId === block.nodeId,
     })
   }
-  if (block.kind === 'table') return renderCanonicalReadingTable(block)
+  if (block.kind === 'table') return renderCanonicalReadingTable(block, { framed: true })
   rejectCanonicalPrint(
     `Canonical Reading framed_columns child ${block?.kind || 'unknown'} is not representable`,
   )
@@ -951,7 +953,8 @@ function renderCanonicalQuestionOptions(
     const measured = question.figureLayout && measuredReadingFigureStyles(question.figureLayout)
     return `<div style="overflow-x:auto;max-width:100%"><div data-canonical-figure-options="" style="${css(measured?.bank || readingFigureOptionStyles.bank)}">${question.options.map((option, index) => {
       const { mediaId, mediaArtifact } = option.figure
-      return `<div data-canonical-option-id="${escapeHtml(option.optionId)}" style="${css(measured ? { display: 'contents' } : readingFigureOptionStyles.option)}"><span style="${css(measured?.options[index].label || {})}">${escapeHtml(option.label)}.</span><img src="data:${escapeHtml(mediaArtifact.mimeType)};base64,${escapeHtml(mediaArtifact.encodedBytes)}" alt="Option ${escapeHtml(option.label)}" data-canonical-media-id="${escapeHtml(mediaId)}" data-canonical-media-sha256="${escapeHtml(mediaArtifact.sha256)}" style="${css(measured?.options[index].image || readingFigureOptionStyles.image)}"></div>`
+      const shown = mediaArtifact.displayVariant ?? mediaArtifact
+      return `<div data-canonical-option-id="${escapeHtml(option.optionId)}" style="${css(measured ? { display: 'contents' } : readingFigureOptionStyles.option)}"><span style="${css(measured?.options[index].label || {})}">${escapeHtml(option.label)}.</span><img src="data:${escapeHtml(shown.mimeType)};base64,${escapeHtml(shown.encodedBytes)}" alt="Option ${escapeHtml(option.label)}" data-canonical-media-id="${escapeHtml(mediaId)}" data-canonical-media-sha256="${escapeHtml(shown.sha256)}" style="${css(measured?.options[index].image || readingFigureOptionStyles.image)}"></div>`
     }).join('')}</div></div>`
   }
   const placement = translateAbcdPlanToPointPlacement(question.layoutPlan)

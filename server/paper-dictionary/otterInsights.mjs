@@ -544,6 +544,7 @@ export function heardSentences(index, entryId, { viewer, listeningFor, limit = 5
   const perPaperCount = new Map()
   const items = []
   let truncated = false
+  let edgesPending = false
   for (const { row } of ranked) {
     if ((perPaperCount.get(row.paper_id) ?? 0) >= perPaper) continue
     if (!cache.has(row.paper_id)) {
@@ -553,6 +554,7 @@ export function heardSentences(index, entryId, { viewer, listeningFor, limit = 5
     const listening = cache.get(row.paper_id)
     const timing = listening?.sentences.get(row.source_sentence_id)
     if (!timing || timing.textSha !== row.source_text_sha) continue
+    if (listening.pending) edgesPending = true
     // 索引偏移是句内 code point；换成 block 内 UTF-16，和连读标记同口径。只留和目标词相交或紧挨着的标记。
     const [from, to] = utf16Range(row.text, row.sentence_start + row.start_cp, row.sentence_start + row.end_cp)
     const marks = marksNear(listening.marks?.get(row.source_sentence_id), [from, to])
@@ -565,7 +567,8 @@ export function heardSentences(index, entryId, { viewer, listeningFor, limit = 5
     if (items.length >= limit) break
   }
   // shown = 本次给出的句数（凑够 limit 就停，不是全库总数）；truncated = 读满卷数上限后停下。
-  return { entryId, version: INSIGHTS_VERSION, shown: items.length, truncated, items }
+  // edgesPending：有的卷还没算好「从哪放到哪」，先用讲评里的时间，这份结果别留久。
+  return { entryId, version: INSIGHTS_VERSION, shown: items.length, truncated, items, ...(edgesPending && { edgesPending }) }
 }
 
 // 只留和目标词相交或紧挨着的连读标记（标记和 target 都是 block 内 UTF-16 偏移）。

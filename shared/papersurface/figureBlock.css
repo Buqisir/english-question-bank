@@ -30,6 +30,27 @@ figure[style*="max-height:none"] > .figure-block {
   --stroke: 0.08em;
 }
 
+/* 卷里的图常只有三四百像素宽，字才五到九像素，取整到整像素就看得出跳动、圆边被切平。
+   出 PDF 时里面按 8 倍大小排好，再缩回原大小；外面占的地方不变，字和线仍是矢量。
+   contain: size 让放大排的内容不算进分页。手机上下排的图字本来就大，直接打印时照旧。 */
+@media print {
+  .figure-block[data-figure-layout="wide"] {
+    position: relative;
+    aspect-ratio: var(--ratio);
+    contain: size layout;
+  }
+
+  [data-figure-layout="wide"] > .figure-block-sheet {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 800%;
+    font-size: calc(var(--type) * 8);
+    transform: scale(0.125);
+    transform-origin: 0 0;
+  }
+}
+
 .figure-block-lines {
   position: absolute;
   inset: 0;
@@ -165,6 +186,15 @@ figure[style*="max-height:none"] > .figure-block {
   border-radius: 0.6em;
 }
 
+/* 椭圆两头窄，字离两头远一点。 */
+[data-figure-shape="ellipse"] {
+  border-radius: 50%;
+}
+
+[data-figure-shape="ellipse"]:where(:not([data-figure-turned])) .figure-block-words {
+  padding-inline: 12%;
+}
+
 /* 花边框：外框、一圈花纹、内框。 */
 :is([data-figure-border="double"], [data-figure-border="hatch"],
     [data-figure-border="stripes"], [data-figure-border="cross"]) {
@@ -210,6 +240,11 @@ figure[style*="max-height:none"] > .figure-block {
   display: block;
   width: 100%;
   height: 100%;
+}
+
+/* 描的画贴着自己的边时，那条边不能被取整切掉；照片要靠边裁，不放开。 */
+[data-figure-part="path"] > .figure-block-drawing {
+  overflow: visible;
 }
 
 .figure-block-drawing path {

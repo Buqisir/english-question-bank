@@ -10,8 +10,16 @@
   outline: none;
 }
 
-.ps-figure-block > :last-child {
+/* 图下的按键和它们的弹层。卷面是宋体，这些属于界面，用站上的字体（和 index.css 根上的一样）：
+   弹层跟着卷面字体走时，标题要等那套字下载完才出来，第一次打开会空一下。 */
+.ps-figure-view {
   align-self: stretch;
+  flex-shrink: 0;
+  font-family: Inter, "PingFang SC", "Hiragino Sans GB", ui-sans-serif, system-ui, sans-serif;
+}
+
+.ps-figure-view:focus {
+  outline: none;
 }
 
 /* ── 上下排 ─────────────────────────────────────────── */
@@ -52,6 +60,33 @@
   padding: 6px 12px;
 }
 
+/* 椭圆两头窄，字往中间收。 */
+[data-figure-layout="stacked"] [data-figure-shape="ellipse"] .figure-block-words {
+  padding: 8px 26px;
+}
+
+/* 高亮的底色垫在字那一层，跟着椭圆走。 */
+[data-figure-shape="ellipse"] > .figure-block-words {
+  border-radius: inherit;
+}
+
+/* 一组构件共用一个外框：占满一行，里面照样上下排，挨得近一点。 */
+[data-figure-layout="stacked"] [data-figure-card] {
+  --gap: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  align-items: center;
+  align-self: stretch;
+  box-sizing: border-box;
+  padding: 8px 12px;
+  border: var(--stroke) solid currentColor;
+}
+
+[data-figure-layout="stacked"] [data-figure-card="rounded"] {
+  border-radius: 8px;
+}
+
 /* 上下排时字都是正文大小，也不转。 */
 [data-figure-layout="stacked"] .figure-block-words {
   font-size: 1em;
@@ -76,6 +111,118 @@
   border-left: var(--stroke) solid currentColor;
 }
 
+/* 原图里那条线有箭头：小段线放长，指着的那一头加上箭头。 */
+[data-figure-layout="stacked"] [data-figure-pointed] {
+  --link: 22px;
+  margin-top: calc(var(--link) - var(--gap));
+}
+
+[data-figure-layout="stacked"] [data-figure-pointed]::before {
+  height: var(--link);
+}
+
+[data-figure-layout="stacked"] .figure-block-tip {
+  position: absolute;
+  bottom: calc(100% + var(--stroke));
+  left: calc(50% + var(--stroke) / 2);
+  width: 10px;
+  height: 9px;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform: translateX(-50%);
+}
+
+[data-figure-layout="stacked"] [data-figure-tip="up"] {
+  bottom: calc(100% + var(--stroke) + var(--link) - 9px);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+/* 展开的那一项已经往下多占了 10px。 */
+[data-figure-layout="stacked"] [data-figure-fan] + [data-figure-pointed] {
+  margin-top: calc(var(--link) - 10px);
+}
+
+[data-figure-layout="stacked"] [data-figure-fan] + [data-figure-joined]:not([data-figure-pointed])::before {
+  height: max(var(--gap), 10px);
+}
+
+/* 线收在箭头里面，不从尖上露出来。 */
+[data-figure-layout="stacked"] [data-figure-pointed]:has(> [data-figure-tip="up"])::before {
+  height: calc(var(--link) - 6px);
+}
+
+/* 几个框都和上面同一个构件用箭头相连：左边共用一条竖线，到顶上折回中间。 */
+[data-figure-layout="stacked"] [data-figure-rail] {
+  --rail: 18px;
+  /* 没有框线的构件，竖线不用再让出框线那一点。 */
+  --edge: 0px;
+  align-self: stretch;
+  margin-left: calc(var(--rail) + 4px);
+}
+
+[data-figure-layout="stacked"] [data-figure-rail][data-figure-part="box"]:not([data-figure-border="none"]) {
+  --edge: var(--stroke);
+}
+
+[data-figure-layout="stacked"] [data-figure-rail="first"] {
+  --link: 32px;
+}
+
+[data-figure-layout="stacked"] [data-figure-rail]:not([data-figure-rail="first"]) {
+  margin-top: 0;
+}
+
+/* 竖线，连同伸向自己的一小段横线。 */
+[data-figure-layout="stacked"] [data-figure-rail]::after {
+  content: "";
+  position: absolute;
+  top: calc(-1 * var(--gap) - var(--stroke));
+  bottom: 50%;
+  left: calc(-1 * var(--rail) - var(--edge));
+  width: var(--rail);
+  border: solid currentColor;
+  border-width: 0 0 var(--stroke) var(--stroke);
+  box-sizing: border-box;
+}
+
+[data-figure-layout="stacked"] [data-figure-rail]:not([data-figure-rail="last"])::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  bottom: calc(-1 * var(--stroke));
+  left: calc(-1 * var(--rail) - var(--edge));
+  height: auto;
+  border-left: var(--stroke) solid currentColor;
+}
+
+[data-figure-layout="stacked"] .figure-block-elbow {
+  position: absolute;
+  bottom: calc(100% + var(--stroke) + var(--gap));
+  left: calc(-1 * var(--rail) - var(--edge));
+  width: calc(50% + var(--rail) - (var(--rail) + 4px) / 2 + var(--edge) + var(--stroke) / 2);
+  height: calc(var(--link) - var(--gap));
+  box-sizing: border-box;
+  border: solid currentColor;
+  border-width: 0 var(--stroke) var(--stroke) 0;
+}
+
+[data-figure-layout="stacked"] [data-figure-rail]:has(> [data-figure-tip="up"]) > .figure-block-elbow {
+  height: calc(var(--link) - var(--gap) - 6px);
+}
+
+[data-figure-layout="stacked"] [data-figure-rail] > [data-figure-tip="up"] {
+  left: calc(50% - (var(--rail) + 4px) / 2);
+}
+
+[data-figure-layout="stacked"] [data-figure-tip="right"] {
+  bottom: 50%;
+  left: -9px;
+  width: 9px;
+  height: 10px;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  transform: translateY(50%);
+}
+
 /* 并排的一行（树的分叉、图配文字）。 */
 [data-figure-layout="stacked"] [data-figure-row] {
   position: relative;
@@ -94,8 +241,17 @@
   padding-top: var(--drop);
 }
 
-[data-figure-layout="stacked"] [data-figure-row][data-figure-joined]::before {
+[data-figure-layout="stacked"] [data-figure-row][data-figure-pointed] {
+  --drop: 20px;
+}
+
+[data-figure-layout="stacked"] [data-figure-row][data-figure-joined]::before,
+[data-figure-layout="stacked"] [data-figure-row] > [data-figure-tip="up"] {
   bottom: 100%;
+}
+
+[data-figure-layout="stacked"] [data-figure-row] > [data-figure-tip="up"] {
+  margin-bottom: calc(var(--link) - 9px);
 }
 
 [data-figure-layout="stacked"] [data-figure-row][data-figure-joined] > .figure-block-part::before {
@@ -120,7 +276,7 @@
   left: 50%;
 }
 
-[data-figure-layout="stacked"] [data-figure-row][data-figure-joined] > .figure-block-part:last-child::after {
+[data-figure-layout="stacked"] [data-figure-row][data-figure-joined] > .figure-block-part:not(:has(+ .figure-block-part))::after {
   right: 50%;
 }
 
@@ -169,11 +325,28 @@
 }
 
 /* 单独占一排的画按它在原图里的宽度放，不压成小图标。 */
-[data-figure-layout="stacked"] .figure-block-sheet > :is([data-figure-part="path"], [data-figure-part="image"]) {
+[data-figure-layout="stacked"] :is(.figure-block-sheet, [data-figure-card]) > :is([data-figure-part="path"], [data-figure-part="image"]) {
   width: max(var(--w), 88px);
 }
 
-[data-figure-layout="stacked"] .figure-block-sheet > .figure-block-part > .figure-block-drawing {
+/* 共用竖线的画也占满一行，竖线才对得上；画本身照旧的宽度。 */
+[data-figure-layout="stacked"] :is(.figure-block-sheet, [data-figure-card]) > [data-figure-rail]:is([data-figure-part="path"], [data-figure-part="image"]) {
+  width: auto;
+}
+
+[data-figure-layout="stacked"] [data-figure-rail] > .figure-block-drawing {
+  width: max(var(--w), 88px);
+}
+
+[data-figure-layout="stacked"] :is(.figure-block-sheet, [data-figure-card]) > [data-figure-rail]:is([data-figure-part="path"], [data-figure-part="image"])::after {
+  width: calc(var(--rail) + (100% - max(var(--w), 88px)) / 2);
+}
+
+[data-figure-layout="stacked"] :is(.figure-block-sheet, [data-figure-card]) > [data-figure-rail]:is([data-figure-part="path"], [data-figure-part="image"]) > [data-figure-tip="right"] {
+  left: calc((100% - max(var(--w), 88px)) / 2 - 9px);
+}
+
+[data-figure-layout="stacked"] :is(.figure-block-sheet, [data-figure-card]) > .figure-block-part > .figure-block-drawing {
   max-height: none;
 }
 
@@ -183,8 +356,8 @@
   gap: 4px;
   align-self: stretch;
   margin-top: 4px;
-  /* 卷面是宋体，这个键属于界面，用站上的字体（和 index.css 根上的一样）。 */
-  font-family: Inter, "PingFang SC", "Hiragino Sans GB", ui-sans-serif, system-ui, sans-serif;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .ps-figure-block-original {
@@ -201,6 +374,11 @@
   display: block;
   max-width: none;
   height: auto;
+}
+
+/* 放大的普通插图：标记框按图的比例摆。 */
+.ps-figure-picture {
+  position: relative;
 }
 
 /* ── 讲评高亮：颜色和正文依据同一套（PaperSurface.css） ───── */
@@ -322,7 +500,7 @@
   }
 
   /* 按键和开着的弹层都不印。 */
-  .ps-figure-block > :last-child {
+  .ps-figure-view {
     display: none;
   }
 }

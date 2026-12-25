@@ -48,6 +48,14 @@
   line-height: 1.4;
 }
 
+/* 和标题的 8px 是合并的，所以上面写足 10px。 */
+.reading-card-picture {
+  display: block;
+  width: 240px;
+  height: 120px;
+  margin: 10px auto;
+}
+
 .reading-card-text + .reading-card-text {
   margin-block-start: var(--eqb-space-2);
 }

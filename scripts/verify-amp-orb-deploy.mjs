@@ -3950,6 +3950,36 @@ for (const item of deployReplay) {
   const actual = looksLikeMigration(item.diff) ? 'migration' : 'code-only'
   assert(actual === item.expected, `deploy replay ${item.target.slice(0, 9)} -> ${item.expected} (got ${actual})`)
 }
+// BUB-703: a53fb4716 (deployed as part of 4bdd0311b) added one runtime import below `import { ensureLearnerResumeShape }`. An import in
+// the hunk header is not evidence by itself; everything the hunk itself shows still is.
+const importHeader = "import { ensureLearnerResumeShape } from './user-data/learnerResume.mjs'"
+const importContext = " import { createUnitPackRoutes } from './unit-pack/routes.mjs'"
+for (const [name, header, lines, expected] of [
+  ['a runtime import below a schema import', importHeader, [importContext, "+import { createListeningEdgeStore } from './listening-edges/store.mjs'"], 'code-only'],
+  ['the same with a header cut short by git', "import { ensureCanonicalPublicationDatabaseShape } from './paper-canonical/publica", [importContext, "+import { a } from './a.mjs'"], 'code-only'],
+  ['another function behind the same name', importHeader, [importContext, "-import { a } from './a.mjs'", "+import { b as a } from './a.mjs'"], 'migration'],
+  ['a schema import added', importHeader, [importContext, "+import { ensureNewShape } from './new.mjs'"], 'migration'],
+  ['a schema import removed', importHeader, [importContext, "-import { ensureOldShape } from './old.mjs'"], 'migration'],
+  ['a startup-data import added', importHeader, [importContext, "+import { backfillUsage } from './usage.mjs'"], 'migration'],
+  ['a module with a schema path', importHeader, [importContext, "+import { apply } from './reviewSchema.mjs'"], 'migration'],
+  ['a schema function that starts in the hunk', importHeader, [importContext, ' ', ' function installTables(db) {', '+  addMore(db)'], 'migration'],
+  ['a table list that starts in the hunk', importHeader, [importContext, ' const reviewSchema = [', "+  'one more line',"], 'migration'],
+  ['table SQL just below the imports', importHeader, [importContext, '+const T = `CREATE TABLE IF NOT EXISTS t (id TEXT)`'], 'migration'],
+  ['startup data SQL just below the imports', importHeader, [importContext, " db.prepare('DELETE FROM t').run()", '+again()'], 'migration'],
+  ['a schema call among the imports', importHeader, [importContext, '+ensureNewShape(db)'], 'migration'],
+  ['ordinary code below the imports', importHeader, [importContext, '+later()'], 'migration'],
+  ['code after an import on one line', importHeader, [importContext, "+import { a } from './a.mjs'; run()"], 'migration'],
+  ['another module behind the same name', importHeader, [importContext, "-import { a } from './store.mjs'", "+import { a } from './storeV2.mjs'"], 'migration'],
+  ['an import removed', importHeader, [importContext, "-import { a } from './a.mjs'"], 'migration'],
+  ['a module loaded only for its effects', importHeader, [importContext, "+import './bootstrap.mjs'"], 'migration'],
+  ['a dynamic import is not an import statement', "import('./ensureShape.mjs')", ["+import { a } from './a.mjs'"], 'migration'],
+  ['a schema call on the header import line', "import { a } from './a.mjs'; ensureShape(db)", ["+import { b } from './b.mjs'"], 'migration'],
+  ['a schema function header still counts', 'export function ensureLearnerResumeShape(db) {', ["+import { a } from './a.mjs'"], 'migration'],
+]) {
+  const actual = looksLikeMigration(['diff --git a/server/api.mjs b/server/api.mjs', '--- a/server/api.mjs', '+++ b/server/api.mjs',
+    `@@ -100,16 +100,17 @@ ${header}`, ...lines].join('\n')) ? 'migration' : 'code-only'
+  assert(actual === expected, `import hunk header: ${name} -> ${expected} (got ${actual})`)
+}
 // Owner 2026-12-05: main Verify cancels superseded runs and Deploy only queues. A
 // workflow_run Deploy whose trigger is no longer main must neither deploy an unverified
 // main nor fail red; the newer commit's own Verify -> Deploy chain owns it.

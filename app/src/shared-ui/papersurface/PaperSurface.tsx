@@ -23,13 +23,15 @@
 import { Fragment, useMemo, useCallback, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 import './PaperSurface.css'
 import { PaperFontGate } from './PaperFontGate'
-import { FigureBlock } from './FigureBlock.tsx'
+import { FigureBlock, PictureView } from './FigureBlock.tsx'
 import { legacyPaperTablePlaceholder } from './paperSurfaceFontRuns'
 import { paperSurfaceTokens } from '../../../../shared/papersurface/tokens.mjs'
 import { paperSurfaceAnchorAttrs } from '../../../../shared/papersurface/anchorKeys.mjs'
+import { useNarrowTableFit } from './useNarrowTableFit'
 import { readingFigureOptionStyles, measuredReadingFigureStyles } from '../../../../shared/papersurface/readingFigureOptions.mjs'
 import { hasSourceBulletLines } from '../../../../shared/papersurface/readingParagraphLayout.mjs'
 import { sourceMarksAttr, displaysBold } from '../../../../shared/papersurface/sourceMarks.mjs'
+import { tableWordsOverflow } from '../../../../shared/papersurface/tableWordFit.mjs'
 import {
   applicationWritingNoticeLines,
   writingNoticeDisplayInlines,
@@ -738,7 +740,8 @@ function renderCanonicalReadingInlines(
 ): ReactNode {
   return inlines.map((inline) => {
     if (inline.kind === 'media_ref') {
-      const src = `data:${inline.mediaArtifact.mimeType};base64,${inline.mediaArtifact.encodedBytes}`
+      const shown = inline.mediaArtifact.displayVariant ?? inline.mediaArtifact
+      const src = `data:${shown.mimeType};base64,${shown.encodedBytes}`
       const presentation = inline.media.presentation
       return (
         <img
@@ -811,18 +814,23 @@ function CanonicalReadingParagraph({
 
 function CanonicalReadingTable({
   block,
+  framed = false,
 }: {
   block: CanonicalReadingSurfaceTableBlock
+  framed?: boolean
 }): ReactNode {
+  const tableRef = useNarrowTableFit()
   return (
     <table
       key={block.nodeId}
+      ref={tableRef}
       className="ps-canonical-reading-table"
       data-canonical-block-id={block.nodeId}
       data-canonical-block-kind="table"
       data-canonical-reading-rhythm-role="native_table_line"
       data-canonical-table-columns={block.columnCount}
       data-canonical-table-widths={block.columnWidths ? '' : undefined}
+      data-canonical-table-tight={!block.columnWidths && tableWordsOverflow(block, { framed }) ? '' : undefined}
       style={block.columnWidths ? { tableLayout: 'fixed' } : undefined}
     >
       {block.columnWidths && <colgroup>{block.columnWidths.map((width, index) => (
@@ -863,7 +871,7 @@ function renderCanonicalReadingColumnChild(
     )
   }
   if (block.kind === 'table') {
-    return <CanonicalReadingTable key={block.nodeId} block={block} />
+    return <CanonicalReadingTable key={block.nodeId} block={block} framed />
   }
   throw new Error(
     `Canonical Reading framed_columns child ${String((block as { kind?: string }).kind)} is not representable`,
@@ -983,6 +991,7 @@ function CanonicalSourceFigure({
           } : undefined}
         />
       ))}
+      {!block.media.figureBlock && <PictureView image={imageRef} widthRatio={presentation?.widthRatio} />}
       {block.caption && (
         <figcaption>
           {block.captionInlines.map((inline) => (
@@ -1775,8 +1784,8 @@ function PaperSurfaceOptionList({
     }
     const measured = figureLayout && measuredReadingFigureStyles(figureLayout)
     return (
-      <div style={{ overflowX: 'auto', maxWidth: '100%' }}>
-      <ol data-canonical-figure-options="" style={(measured?.bank || readingFigureOptionStyles.bank) as CSSProperties}>
+      <div className="ps-figure-options">
+      <ol data-canonical-figure-options="" data-canonical-figure-measured={measured ? '' : undefined} style={(measured?.bank || readingFigureOptionStyles.bank) as CSSProperties}>
         {options.map((option, index) => (
           <li key={option.label} style={(measured ? { display: 'contents' } : readingFigureOptionStyles.option) as CSSProperties}
             data-canonical-option-id={canonicalOptionIds?.[index]}
@@ -1785,7 +1794,8 @@ function PaperSurfaceOptionList({
             <img src={option.figure!.src} alt={`Option ${option.label}`}
               data-canonical-media-id={option.figure!.mediaId}
               data-canonical-media-sha256={option.figure!.sha256}
-              style={(measured?.options[index].image || readingFigureOptionStyles.image) as CSSProperties} />
+              // The narrow stack drops the measured height and keeps its proportions.
+              style={(measured ? { ...measured.options[index].image, aspectRatio: `${figureLayout!.placements[index].imageWidthPt} / ${figureLayout!.placements[index].imageHeightPt}` } : readingFigureOptionStyles.image) as CSSProperties} />
           </li>
         ))}
       </ol>

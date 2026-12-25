@@ -259,11 +259,13 @@ function evaluateBlock(model, units, from, to, span, target, options) {
   const hasApplication = units.slice(from, to + 1).some(unit => unit.application)
   const hasContinuation = units.slice(from, to + 1).some(unit => unit.continuation)
   const box = { ...STANDARD_BOX }
+  const leading = () => largestLeading(model, units, from, to, span, box, options)
+    ?? (options.lastTry?.(from, to, span, box) ? options.min : null)
   const own = () => ({ ...(hasApplication ? { application: box.application } : {}), ...(hasContinuation ? { continuation: box.continuation } : {}) })
-  if (!hasApplication && !hasContinuation) return { lh: largestLeading(model, units, from, to, span, box, options), box: {} }
+  if (!hasApplication && !hasContinuation) return { lh: leading(), box: {} }
   let best = null
   for (let step = 0; step < 12; step += 1) {
-    const lh = largestLeading(model, units, from, to, span, box, options)
+    const lh = leading()
     if (lh !== null && (!best || lh > best.lh)) best = { lh, box: own() }
     if (lh !== null && lh >= target) return { lh, box: own() }
     if (box.application <= options.floor.application && box.continuation <= options.floor.continuation) break
@@ -425,7 +427,11 @@ export function blankInBox(measured) {
 // Hard check (BUB-524 acceptance): every given text in a writing box
 // (Dear…/Yours…, the two continuation starters) shows in full inside its box.
 // A box that clips or pushes out its given text is an overflow of that family.
-export async function inspectBlockProduct(page) {
+// A unit that starts on the next page can leave an empty shell at the foot of
+// this one (嘉兴 2025-12); nothing of it is printed there, so it is not counted.
+// `shells` keeps counting them: 有听力小字 has its own layout rules, and guidance
+// (12-24) wants its results unchanged.
+export async function inspectBlockProduct(page, { shells = false } = {}) {
   const groups = await inspectGroups(page)
   const clipped = await page.evaluate(() => {
     const failures = []
@@ -534,20 +540,22 @@ export async function inspectBlockProduct(page) {
     return out
   })
   // Per unit (group plus its section chrome): the height it has on each page.
-  const unitPages = await page.evaluate(() => {
+  const least = shells ? -1 : 1
+  const unitPages = await page.evaluate(least => {
     const pages = [...document.querySelectorAll('.pagedjs_page')]
     const out = {}
     for (const element of document.querySelectorAll('.pagedjs_page [data-pdf-unit]')) {
       const unit = element.getAttribute('data-pdf-unit')
       const pageNumber = pages.indexOf(element.closest('.pagedjs_page')) + 1
       const rect = element.getBoundingClientRect()
+      if (rect.height < least) continue
       ;(out[unit] ||= {})[pageNumber] = ((out[unit] ||= {})[pageNumber] || 0) + rect.height
     }
     return out
-  })
+  }, least)
   // Lines a unit brings onto its first page, inside its group (not the section
   // chrome before it): body text lines (headings excluded) and option lines.
-  const unitStartLines = await page.evaluate(() => {
+  const unitStartLines = await page.evaluate(least => {
     const pages = [...document.querySelectorAll('.pagedjs_page')]
     const heading = '.section-header,.canonical-reading-title,.canonical-reading-passage-letter,.canonical-reading-subtitle,.canonical-reading-column-heading,.reading-meta-instruction,[data-canonical-writing-chrome-role],h1,h2,h3,h4'
     const option = '.canonical-options,.options-inline,.options-grid--listening,.canonical-option-bank-item,.canonical-option-bank-region'
@@ -555,7 +563,7 @@ export async function inspectBlockProduct(page) {
     for (const element of document.querySelectorAll('.pagedjs_page [data-pdf-unit]')) {
       const unit = element.getAttribute('data-pdf-unit')
       const pageNumber = pages.indexOf(element.closest('.pagedjs_page')) + 1
-      if (out[unit] && out[unit].page <= pageNumber) continue
+      if ((out[unit] && out[unit].page <= pageNumber) || element.getBoundingClientRect().height < least) continue
       const body = new Set(); const options = new Set()
       for (const group of element.querySelectorAll('[data-canonical-group-id]')) {
         const walker = document.createTreeWalker(group, NodeFilter.SHOW_TEXT)
@@ -572,7 +580,7 @@ export async function inspectBlockProduct(page) {
       out[unit] = { page: pageNumber, bodyLines: body.size, optionLines: options.size, figures }
     }
     return out
-  })
+  }, least)
   return { groups, clipped, applicationRoom, boxRoom, figureGaps, orphanFigures, unitPages, unitStartLines }
 }
 
@@ -585,7 +593,7 @@ async function renderPlan(html, edition, plan, render, { generatePdf = true, fig
   const failedScales = {}
   let result
   for (let round = 0; ; round += 1) {
-    result = await render(buildBlockHtml(parts, plan, { extraCss: figureCss(html, scales) }), { inspect: inspectBlockProduct, generatePdf })
+    result = await render(buildBlockHtml(parts, plan, { extraCss: figureCss(html, scales) }), { inspect: page => inspectBlockProduct(page, { shells: edition === 'listening8' }), generatePdf })
     if (result.inspection.clipped.length) {
       throw Object.assign(new Error(`写作框里给定的文字没有完整显示：${result.inspection.clipped.join(', ')}`), {
         code: 'PAPER_LAYOUT_OVERFLOW', answerBoxFamily: result.inspection.clipped[0],
@@ -830,6 +838,64 @@ async function applicationRoomInBlocks({ html, edition, units, blocks, result, m
   return found ?? { blocks, result, tight: true }
 }
 
+// A spill adds its excess to the block's last unit as a fixed height, but the
+// excess is mostly a question that could not be split and moved on whole, so it
+// says little about a smaller leading (漳州 2026-05: 89pt over at 14.75pt, none
+// at 14pt). A block that only those heights rule out, and that has not been
+// rendered at the tier's smallest leading, may be rendered there once.
+export function lastTryFor(measured, units, min) {
+  const spilled = []
+  const tried = new Set()
+  const key = (from, to, span) => `${from}-${to}/${span}`
+  return {
+    spill(block) {
+      spilled.push(block)
+      if (block.lh <= min + 1e-9) tried.add(key(block.from, block.to, block.span))
+    },
+    allows: (from, to, span, box) => !tried.has(key(from, to, span))
+      && spilled.some(block => block.to >= from && block.to <= to) && fits(measured, units, from, to, span, min, box),
+    /** The lowest leading at which this block spilled, or null. */
+    failedAt: block => spilled.filter(entry => key(entry.from, entry.to, entry.span) === key(block.from, block.to, block.span))
+      .reduce((least, entry) => least === null ? entry.lh : Math.min(least, entry.lh), null),
+  }
+}
+
+function withinSpread(plan, spread) {
+  const leading = plan.map(block => block.lh)
+  return spread === null || Math.max(...leading) - Math.min(...leading) <= spread + 1e-9
+}
+
+// Guidance 12-24: the same added height makes a block skip leadings that fit
+// (青岛 2026-02: spilled at 15.75pt, planned at 15pt, fits at 15.5pt). A finished
+// plan gets them back, up to one step under the spill, and then the blocks held
+// down with it; boxes, page count and every unit's pages stay. `attempt(plan)`
+// renders and returns the result, or null when anything else changed.
+export async function raiseLeading({ plan, result, failedAt, spread, max, attempt }) {
+  const start = plan
+  let gained = 0
+  const at = (index, lh) => plan.map((block, i) => i === index ? { ...block, lh } : block)
+  for (let index = 0; index < plan.length; index += 1) {
+    const failed = failedAt(plan[index])
+    if (failed === null) continue
+    for (let lh = roundStep(failed - STEP); lh > plan[index].lh + 1e-9; lh = roundStep(lh - STEP)) {
+      const next = at(index, lh)
+      const tried = withinSpread(next, spread) && await attempt(next)
+      if (tried) { gained = Math.max(gained, lh - plan[index].lh); plan = next; result = tried; break }
+    }
+  }
+  if (gained && spread !== null) {
+    // Tightest first: it holds the others down.
+    for (const index of plan.map((_, i) => i).sort((a, b) => plan[a].lh - plan[b].lh)) {
+      if (plan[index].lh > start[index].lh) continue
+      const lh = Math.min(max, roundStep(plan[index].lh + gained))
+      const next = at(index, lh)
+      const tried = lh > plan[index].lh && withinSpread(next, spread) && await attempt(next)
+      if (tried) { plan = next; result = tried }
+    }
+  }
+  return { plan, result }
+}
+
 // Plan + verify one tier. Spills add the measured excess to the block's last
 // unit and replan (never below the tier's minimum leading); a box that its
 // own given text overflows raises that family's floor by 5mm and replans.
@@ -838,7 +904,11 @@ async function planTier(html, edition, parts, model, tier, render, log, profile 
   const options = { ...tier, comfort: profile.comfort, max: profile.max, floor: tier.floor ?? floorFor(html, profile.fontSizePt) }
   if (tier.forced?.size) options.starts = new Set([...(options.starts ?? []), ...tier.forced])
   const calibrated = structuredClone(model)
-  let solution = solveBlockPlan(calibrated, units, options)
+  const measured = structuredClone(model) // without what spills added
+  const known = lastTryFor(measured, units, options.min)
+  const solve = () => solveBlockPlan(calibrated, units, options)
+    ?? (tier.afterSpill ? solveBlockPlan(calibrated, units, { ...options, lastTry: known.allows }) : null)
+  let solution = solve()
   if (!solution) log.push({ tier: tier.tier, writing: tier.writing, clozeStart: tier.clozeStart, unsolvable: true })
   for (let round = 0; solution && round < MAX_VERIFY_ROUNDS; round += 1) {
     let result
@@ -855,8 +925,9 @@ async function planTier(html, edition, parts, model, tier, render, log, profile 
         const index = units.findIndex(unit => unit.id === error.splitGroupId)
         if (index < 0) return null
         calibrated.units[index].fixedPt += 24
+        measured.units[index].fixedPt += 24
       }
-      solution = solveBlockPlan(calibrated, units, options)
+      solution = solve()
       continue
     }
     const spill = findSpill(solution.plan, units, result)
@@ -867,11 +938,22 @@ async function planTier(html, edition, parts, model, tier, render, log, profile 
       spill: spill ? units[solution.plan[spill.index].from].id : null, blank, lowStart: low.map(index => units[index].id), ...(intact ? {} : { writingSplit: writingSplits(result) }) })
     if (low.length) {
       options.starts = new Set([...(options.starts ?? []), ...low])
-      solution = solveBlockPlan(calibrated, units, options)
+      solution = solve()
       continue
     }
     if (!spill && !blank.length && intact && result.pageCount <= tier.budget) {
-      return { solution, result, rounds: round + 1 }
+      const raised = edition !== 'noListening8' ? { plan: solution.plan, result } : await raiseLeading({ plan: solution.plan, result, failedAt: known.failedAt, spread: options.spread, max: options.max,
+        attempt: async plan => {
+          let tried
+          try { tried = await renderPlan(html, edition, plan, render, { figureScales: result.figureScales ?? {} }) } catch (error) {
+            if (error.code !== 'PAPER_LAYOUT_OVERFLOW') throw error
+            return null
+          }
+          const kept = sameLayout(result, tried) && writingIntact(tried, units) && !lowStarts(plan, tried, model.areaPt, tier.startRule ?? START_RULE.flex).length
+          log.push({ tier: tier.tier, raise: plan.map(block => block.lh), pages: tried.pageCount, kept })
+          return kept ? tried : null
+        } })
+      return { plan: solution.plan, result, rounds: round + 1, raised: raised.plan === solution.plan ? null : raised }
     }
     // Fable 12-18 (D): a writing prompt that left its box's page moves into a
     // one-page block of its own, where its box may yield to fit it.
@@ -880,13 +962,15 @@ async function planTier(html, edition, parts, model, tier, render, log, profile 
     if (split.length) {
       options.starts = new Set([...(options.starts ?? []), ...split])
       options.single = new Set([...(options.single ?? []), ...split])
-      solution = solveBlockPlan(calibrated, units, options)
+      solution = solve()
       continue
     }
     if (!spill) return null
+    known.spill(solution.plan[spill.index])
     calibrated.units[solution.plan[spill.index].to].fixedPt += spill.overPt + PAGE_SLACK_PT
-    solution = solveBlockPlan(calibrated, units, options)
+    solution = solve()
   }
+  if (!solution && !log.at(-1).unsolvable) log.push({ tier: tier.tier, writing: tier.writing, clozeStart: tier.clozeStart, unsolvable: true })
   return null
 }
 
@@ -929,19 +1013,42 @@ async function planNoListening8(html, render, tiers = NO_LISTENING_TIERS, forced
   const attempts = tiers.flatMap(tier => clozeLayouts(tier, layouts, parts.units).flatMap(layout => tier.startRule === START_RULE.strict
     ? [[tier, layout], [{ ...tier, startRule: START_RULE.flex, lowStartAccepted: true }, layout]]
     : [[tier, layout]]))
-  for (const [tier, layout] of attempts) {
+  // Before a third A3 sheet (or giving up), the tiers so far get one more pass in
+  // which a spill alone rules nothing out (see lastTryFor). Papers that fit in
+  // the first pass are planned as before.
+  const threeSheets = tier => tier.tier.startsWith('comfort12')
+  const passes = [false, true].flatMap(more => {
+    const same = attempts.filter(([tier]) => threeSheets(tier) === more)
+    return [...same, ...same.map(([tier, layout]) => [{ ...tier, afterSpill: true }, layout])]
+  })
+  const spilled = new Set() // attempts the first pass found unsolvable after a spill
+  for (const [tier, layout] of passes) {
+    const name = JSON.stringify([tier.tier, tier.budget, tier.floor, tier.lowStartAccepted, layout.writing, layout.clozeStart])
+    if (tier.afterSpill && !spilled.has(name)) continue
+    const from = log.length
     const fit = await planTier(html, 'noListening8', parts, model, { ...tier, ...layout, forced }, render, log)
+    if (!fit && log.slice(from).some(entry => entry.spill) && log.at(-1).unsolvable) spilled.add(name)
     if (fit) {
-      const { blocks, result, tight } = await roomInBlocks({ html, edition: 'noListening8', units: parts.units, blocks: fit.solution.plan, result: fit.result,
+      const room = ({ plan: planned, result: rendered }) => roomInBlocks({ html, edition: 'noListening8', units: parts.units, blocks: planned, result: rendered,
         min: lowestLeading(tier.tier), startRule: tier.startRule, areaPt: model.areaPt, floor: floorFor(html, LARGE.fontSizePt).continuation, render, log })
+      let { raised } = fit
+      let roomy = await room(raised ?? fit)
+      // The raised leading must not cost the application box its room.
+      if (raised && roomy.tight) {
+        const plain = await room(fit)
+        if (!plain.tight) { raised = null; roomy = plain }
+      }
+      const { blocks, result, tight } = roomy
+      const recovered = [...(tier.afterSpill ? ['spill'] : []), ...(raised ? ['leading'] : [])]
       const record = (name, planned, rendered) => ({ ...planRecord('noListening8', name, parts.units, planned, rendered, fit.rounds),
         ...(layout.clozeStart === false ? { clozeStartInfeasible: true } : {}),
         ...(tier.lowStartAccepted && lowStarts(planned, rendered, model.areaPt, START_RULE.strict).length ? { lowStartAccepted: true } : {}) })
       return { pdfBytes: result.pdfBytes, pageCount: result.pageCount, inspection: result.inspection,
         writing: layout.writing, plan: { ...record(tierForLeading(tier.tier, Math.min(...blocks.map(block => block.lh))), blocks, result),
-          ...(tight ? { applicationGivenTight: true } : {}) },
-        // Before the application box took its room: 有听力大字 replans from here.
-        ...(blocks === fit.solution.plan ? {} : { basePlan: record(tier.tier, fit.solution.plan, fit.result) }), log }
+          ...(recovered.length ? { recovered } : {}), ...(tight ? { applicationGivenTight: true } : {}) },
+        // Before the leading was raised and the boxes took their room:
+        // 有听力大字 replans from here.
+        ...(blocks === fit.plan ? {} : { basePlan: { ...record(tier.tier, fit.plan, fit.result), ...(tier.afterSpill ? { recovered: ['spill'] } : {}) } }), log }
     }
   }
   throw planError('无听力大字：四级阶梯都排不进（≤12 页、行距 ≥14pt），不降字号；列给 Owner', { log })
@@ -1089,6 +1196,7 @@ async function planListeningComfort(html, render, noListeningPlan, bodyHtml = nu
         floor: floorFor(html, LARGE.fontSizePt).continuation, render, log })
       return { pdfBytes: roomy.result.pdfBytes, pageCount: roomy.result.pageCount, inspection: roomy.result.inspection,
         plan: { ...planRecord('listeningComfort', tierForLeading(body.tier, Math.min(...roomy.blocks.slice(1).map(block => block.lh))), units, roomy.blocks, roomy.result, round + 1),
+          ...(body.recovered ? { recovered: body.recovered } : {}),
           ...(roomy.tight ? { applicationGivenTight: true } : {}) }, log }
     }
     if (!spill || spill.index !== 0 || lh - STEP < LISTENING_COMFORT.min - 1e-9) break
@@ -1381,7 +1489,7 @@ async function planListening8(html, render) {
       floor: { ...boxFloor }, startRule: START_RULE.flex, ...layout }
     const fit = await planTier(html, 'listening8', parts, model, tier, render, log, SMALL_OVER)
     if (fit) {
-      const { blocks, result, tight } = await roomInBlocks({ html, edition: 'listening8', units, blocks: fit.solution.plan, result: fit.result,
+      const { blocks, result, tight } = await roomInBlocks({ html, edition: 'listening8', units, blocks: fit.plan, result: fit.result,
         min: tier.min, startRule: tier.startRule, areaPt: model.areaPt, floor: floor.continuation, render, log })
       return { pdfBytes: result.pdfBytes, pageCount: result.pageCount, inspection: result.inspection,
         writing: layout.writing, plan: { ...planRecord('listening8', 'over', units, blocks, result, fit.rounds), ...(tight ? { applicationGivenTight: true } : {}) }, log }
@@ -1412,10 +1520,11 @@ export function validateBlockPlan(plan, edition) {
   const lhRange = edition === 'listening8' ? [SMALL.min, SMALL_OVER.max] : [14, LARGE.max]
   const box = plan?.answerBoxHeightsMm
   const scales = plan?.figureScales
-  if (!plan || Object.keys(plan).filter(key => !['figureScales', 'clozeStartInfeasible', 'lowStartAccepted', 'orphanAccepted', 'applicationGivenTight'].includes(key)).sort().join() !== [...keys].sort().join()
+  if (!plan || Object.keys(plan).filter(key => !['figureScales', 'clozeStartInfeasible', 'lowStartAccepted', 'orphanAccepted', 'applicationGivenTight', 'recovered'].includes(key)).sort().join() !== [...keys].sort().join()
     || (plan.clozeStartInfeasible !== undefined && plan.clozeStartInfeasible !== true)
     || (plan.lowStartAccepted !== undefined && plan.lowStartAccepted !== true)
     || (plan.applicationGivenTight !== undefined && plan.applicationGivenTight !== true)
+    || (plan.recovered !== undefined && (!Array.isArray(plan.recovered) || !plan.recovered.length || plan.recovered.some(entry => !['spill', 'leading'].includes(entry))))
     || (plan.orphanAccepted !== undefined && (plan.orphanAccepted !== true || plan.tier !== 'continuous'))
     || (scales !== undefined && (!scales || typeof scales !== 'object' || Array.isArray(scales) || !Object.keys(scales).length
       || Object.values(scales).some(scale => typeof scale !== 'number' || scale < FIGURE_MIN_SCALE || scale >= 1)))

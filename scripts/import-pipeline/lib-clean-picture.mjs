@@ -171,9 +171,14 @@ function leavesOnlyWhite({ pdfBytes, page, old, crop, sideways, upright, density
 }
 
 // The range a new picture covers. It keeps the old figure and names every word it brings in or leaves out.
+// A measured option picture fills the box measured on the page (readingFigureOptions.mjs), whatever its shape.
+const measuredOption = (node, mediaId) => Boolean(node && typeof node === 'object' && (node.figureLayout && node.options?.some(option => option.figure?.mediaId === mediaId)
+  || Object.values(node).some(child => measuredOption(child, mediaId))))
+
 function newRange({ materialization, sourceBytes, media, evidence, region, added, dropped }) {
   const { documentId, page, region: old } = media.extraction
   const crop = region ?? old
+  if (!same(crop, old) && measuredOption(materialization.groups, media.mediaId)) return { reason: '选项图的位置和大小照原卷量过，换范围会拉扁，交人工' }
   const observations = evidence?.documents.find(entry => entry.documentId === documentId)?.pages.find(entry => entry.page === page)?.observations
   if (!observations) return { reason: '这份卷没有封存 OCR 证据，证明不了图里的字' }
   const gained = texts(observations.filter(entry => holds(crop, entry) && !holds(old, entry)))

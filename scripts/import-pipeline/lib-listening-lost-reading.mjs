@@ -55,8 +55,10 @@ function judgment(streams, playback) {
 /**
  * `loaded` is the bundle's effective source, `subject` the identity its listening review must carry.
  * Returns the review to write, the evidence files to add and to drop, and the aligned sentences.
+ * `recut` names segments that take the rule's own cut for today's text: a script edited after the first cut
+ * may begin or end with a word the old cut leaves out (BUB-682). One the rule cannot cut keeps its clip.
  */
-export function restoreLostReadings({ directory, findings, loaded, subject }) {
+export function restoreLostReadings({ directory, findings, loaded, subject, recut = new Set() }) {
   const audio = path.join(directory, PLAYBACK)
   const old = readJson(path.join(directory, LISTENING_REVIEW_FILE))
   const transcript = loaded.materialization.listening.transcript
@@ -86,6 +88,7 @@ export function restoreLostReadings({ directory, findings, loaded, subject }) {
     const groups = old.groups.map((group, index) => {
       const finding = wanted.get(group.segmentId)
       const found = machine.find(item => item.segmentId === group.segmentId)
+      if (recut.has(group.segmentId) && found?.decision === 'usable') return fresh.groups.find(item => item.segmentId === group.segmentId)
       if (finding) return restored({ group, floor: Math.max(0, ...old.groups.slice(0, index).map(item => item.playback?.endSeconds ?? 0)), found: lost(found, group.playback), finding, streams, pauses: silence.pauses })
       if (group.occurrences.some(occurrence => occurrence.evidencePaths.some(file => !kept.has(file)))) {
         fail(`${group.segmentId} 引用的识别稿没能带进重放`)
@@ -107,7 +110,7 @@ export function restoreLostReadings({ directory, findings, loaded, subject }) {
       }
     }
     const added = fresh.evidence.map(item => ({ path: item.path, bytes: readFileSync(path.join(result.attempt, item.path)) }))
-    const moved = groups.flatMap((group, i) => wanted.has(group.segmentId) || digestJson(group.playback) === digestJson(old.groups[i].playback) ? []
+    const moved = groups.flatMap((group, i) => wanted.has(group.segmentId) || recut.has(group.segmentId) || digestJson(group.playback) === digestJson(old.groups[i].playback) ? []
       : [{ segmentId: group.segmentId, from: old.groups[i].playback, to: group.playback }])
     return { review, moved, added, dropped: old.evidence.map(item => item.path).filter(file => !kept.has(file)), aligned }
   } finally { rmSync(output, { recursive: true, force: true }) }

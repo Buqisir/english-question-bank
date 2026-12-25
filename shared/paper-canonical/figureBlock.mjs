@@ -3,7 +3,7 @@
 // 坐标一律用原图的像素坐标（canvas 的长宽比必须和原图一致），所以打印时占的地方不变。
 // 只收声明式数据，不收 SVG 或 HTML 源码。格式说明见 docs/architecture/figure-block.md。
 
-import { FIGURE_PARAGRAPH_JOIN, FIGURE_WHOLE, figureContrast } from '../papersurface/figureBlockTree.mjs'
+import { FIGURE_PARAGRAPH_JOIN, FIGURE_WHOLE, figureContrast, figureLinks } from '../papersurface/figureBlockTree.mjs'
 
 const VERSION = 'figure-block-v1'
 const ID = /^[a-z0-9][a-z0-9-]{0,63}$/
@@ -121,15 +121,23 @@ export function assertFigureBlock(block, media) {
     claim(part.id, where)
     byId.set(part.id, part)
     if (part.kind === 'line') {
-      keys(part, ['id', 'kind', 'points'], ['from', 'to', 'arrow', 'label'], where)
+      keys(part, ['id', 'kind', 'points'], ['from', 'to', 'arrow', 'label', 'outline', 'fill'], where)
       points(part.points, 2, width, height, `${where}.points`)
       if (Object.hasOwn(part, 'arrow') && !['start', 'end', 'both'].includes(part.arrow)) throw new Error(`${where}.arrow: unsupported`)
       if (Object.hasOwn(part, 'label')) text(part.label, `${where}.label`)
+      if (Object.hasOwn(part, 'outline')) {
+        points(part.outline, 3, width, height, `${where}.outline`)
+        if (!part.arrow) throw new Error(`${where}.outline: only for an arrow, say which end it points to`)
+      }
+      if (Object.hasOwn(part, 'fill')) {
+        colour(part.fill, `${where}.fill`)
+        if (!part.outline) throw new Error(`${where}.fill: only with an outline`)
+      }
       return
     }
     if (part.kind === 'box') {
       keys(part, ['id', 'kind', 'rect'], ['shape', 'border', 'paragraphs', 'label', 'fill', ...WORDING], where)
-      if (Object.hasOwn(part, 'shape') && !['rect', 'rounded'].includes(part.shape)) throw new Error(`${where}.shape: unsupported`)
+      if (Object.hasOwn(part, 'shape') && !['rect', 'rounded', 'ellipse'].includes(part.shape)) throw new Error(`${where}.shape: unsupported`)
       if (Object.hasOwn(part, 'border') && !BORDERS.includes(part.border)) throw new Error(`${where}.border: unsupported`)
       if (Object.hasOwn(part, 'paragraphs') === Object.hasOwn(part, 'label')) {
         throw new Error(`${where}: a box has either paragraphs or, when empty, a label`)
@@ -169,6 +177,7 @@ export function assertFigureBlock(block, media) {
     if (Object.hasOwn(part, 'color')) colour(part.color, `${where}.color`)
     if (Object.hasOwn(part, 'size') && !(Number.isFinite(part.size) && part.size > 0 && part.size <= height)) throw new Error(`${where}.size: invalid`)
     if (Object.hasOwn(part, 'rotate') && !(Number.isFinite(part.rotate) && part.rotate !== 0 && Math.abs(part.rotate) <= 90)) throw new Error(`${where}.rotate: -90 to 90, not 0`)
+    if (part.shape === 'ellipse' && !['none', 'single'].includes(part.border ?? 'single')) throw new Error(`${where}.shape: an ellipse has a plain border`)
     if (part.rotate && part.border && !['none', 'single'].includes(part.border)) throw new Error(`${where}.rotate: not inside a fancy border`)
   })
   const worded = block.parts.filter(part => part.paragraphs)
@@ -197,24 +206,37 @@ export function assertFigureBlock(block, media) {
     if (!byId.has(id) || byId.get(id).kind === 'line' || seen.has(id)) throw new Error(`${where}: unknown or repeated part ${id}`)
     seen.add(id)
   }
-  block.stack.forEach((entry, index) => {
-    const where = `${at}.stack/${index}`
+  const order = (stack, place, inCard) => stack.forEach((entry, index) => {
+    const where = `${place}/${index}`
     if (typeof entry === 'string') placed(entry, where)
     else if (isRecord(entry) && Object.hasOwn(entry, 'row')) {
       keys(entry, ['row'], ['framed'], where)
       if (!Array.isArray(entry.row) || entry.row.length < 2 || entry.row.length > 3) throw new Error(`${where}.row: two or three parts`)
       if (Object.hasOwn(entry, 'framed') && entry.framed !== true) throw new Error(`${where}.framed: only true`)
       entry.row.forEach(id => placed(id, where))
+    } else if (isRecord(entry) && Object.hasOwn(entry, 'card')) {
+      // 一组构件共用一个外框：组里照样上下排，不能再套一组。
+      keys(entry, ['card'], ['shape'], where)
+      if (inCard) throw new Error(`${where}.card: not inside another card`)
+      if (!Array.isArray(entry.card) || entry.card.length === 0) throw new Error(`${where}.card: expected order`)
+      if (Object.hasOwn(entry, 'shape') && entry.shape !== 'rounded') throw new Error(`${where}.shape: only rounded`)
+      order(entry.card, `${where}.card`, true)
     } else {
       // 展开：从上一排的 fan 那一格往下拉开两条线，中间夹着 part，下面是它展开的内容。
       keys(entry, ['fan', 'part'], [], where)
-      const above = block.stack[index - 1]
+      const above = stack[index - 1]
       if (!(above === entry.fan || above?.row?.includes(entry.fan))) throw new Error(`${where}.fan: must be in the entry above`)
       placed(entry.part, where)
     }
   })
+  order(block.stack, `${at}.stack`, false)
   const missing = block.parts.find(part => part.kind !== 'line' && !seen.has(part.id))
   if (missing) throw new Error(`${at}.stack: ${missing.id} is not placed`)
+  // 手机上下排不照原位置画线：有箭头的线要能在相邻两项之间画出来，不然学生看不出先后。
+  const shown = new Set([block.stack, ...block.stack.flatMap(entry => entry.card ? [entry.card] : [])]
+    .flatMap(stack => figureLinks({ parts: block.parts, stack })).flatMap(link => link?.lines ?? []))
+  const lost = block.parts.find(part => part.arrow && !shown.has(part.id))
+  if (lost) throw new Error(`${at}.stack: arrow ${lost.id} is lost on phones, name its two ends (from, to) and list them one right after the other (one part, then the part or the whole row it is tied to), or keep the picture whole`)
   return block
 }
 

@@ -24,11 +24,11 @@ const blockOf = (paths, words) => ({ schemaVersion: 'figure-block-v1', canvas: {
 const NAMES = [text('left', 'Boys 40%', 8, 86), text('right', 'Girls 54%', 58, 86)]
 
 let count = 0
-function setup({ use = 'content', observations = [], items = [] } = {}) {
+function setup({ use = 'content', observations = [], items = [], letterInPicture = false } = {}) {
   const mediaId = 'media:p:1'
   const start = { documents: [{ documentId: 'q', sha256: sha256(pdf) }], media: [{ mediaId, usage: 'content', kind: 'figure', sha256: 'sha256:old', pixelWidth: 100, pixelHeight: 100,
     extraction: { kind: 'pdf_crop', documentId: 'q', page: 1, region, density: 144 } }],
-  groups: use === 'option' ? [{ questions: [{ options: [{ label: 'A', figure: { mediaId } }] }] }] : [] }
+  groups: use === 'option' ? [{ questions: [{ ...(letterInPicture && { figureLayout: { intent: { labelFontSizePt: 0 } } }), options: [{ label: 'A', figure: { mediaId } }] }] }] : [] }
   const evidence = { documents: [{ documentId: 'q', pages: [{ page: 1, observations }] }] }
   const confirmation = { documents: [{ documentId: 'q', pages: [{ page: 1, orderedItems: items }] }] }
   const cut = planFigureRecut({ materialization: start, evidence, sourceBytes: () => pdf })
@@ -122,6 +122,16 @@ test('a drawing of an earlier cut, or none, is asked for; one that waits for the
   deepStrictEqual((await plan({ baseSha256: 'sha256:before', route: 'block', figureBlock: blockOf([SQUARE, BAR], NAMES) })).missing.map(({ stale }) => stale), [true])
   const { waiting, installed } = await plan({ route: 'picture', waiting: '噪点多，描线会糊' })
   deepStrictEqual([waiting[0].reason, installed], ['噪点多，描线会糊', []])
+})
+
+test('where the page leaves the letter to the picture, a drawing without it stops', async () => {
+  const { here, plan } = setup({ use: 'option', letterInPicture: true, observations: [word('1', 'A.', 0.01, 0.01, 0.06)], items: [{ observationIds: ['1'], text: 'A.' }] })
+  const open = async more => {
+    writeFileSync(path.join(here, 'a.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="${SQUARE}${BAR}"/>${more}</svg>`)
+    return (await plan({ route: 'vector', svg: 'a.svg' })).open.filter(key => key.startsWith('字')).join('\n')
+  }
+  match(await open(''), /图里也没有「A」/u)
+  equal(await open('<text x="2" y="6" font-size="5">A.</text>'), '')
 })
 
 test('a picture option is drawn as vectors at 600 ppi without its letter', async () => {

@@ -190,7 +190,10 @@ function upsertIssue(title, body, pause = false) {
 //      a shape version, a database path or a migration/backfill name;
 //   2. it lies in, or shows the start of, a schema or startup-data function or constant
 //      (git's hunk header names the enclosing top-level one, so a long CREATE TABLE body
-//      is caught however far the change is from its first line);
+//      is caught however far the change is from its first line). An import statement up there
+//      encloses nothing, so it is ignored when the change only adds one-line `import … from`
+//      lines without a schema or startup-data name; any other change, such as another
+//      implementation behind a name already in use, keeps it as evidence (BUB-703);
 //   3. its context shows schema DDL, a journal-mode switch or a shape call, or, in server/api.mjs, where the
 //      startup sequence lives, data-changing SQL;
 //   4. its file is .sql or named for a schema.
@@ -223,6 +226,9 @@ const CONTEXT_PATTERN = anyOf([...SCHEMA_SQL,
   String.raw`\b(?:const|let)\s+\w*(?:shape|schema|migrat|backfill)\w*\s*=\s*[\[\x60'"]`])
 const STARTUP_CONTEXT_PATTERN = anyOf(DATA_SQL)
 const HUNK_HEADER_PATTERN = anyOf([...SCHEMA_SQL, SCHEMA_NAME])
+const IMPORT_HEADER_PATTERN = /^\s*import\s+[\w{*'"$][^;()]*$/u
+const ADDED_IMPORT_PATTERN = /^\+import\s[^;()`'"]+\sfrom\s+(['"])[^'"]+\1\s*$/u
+const SCHEMA_NAME_PATTERN = anyOf([SCHEMA_NAME])
 function protectedDiffLooksLikeMigration(diff) {
   const hunks = []
   let file = ''
@@ -239,7 +245,9 @@ function protectedDiffLooksLikeMigration(diff) {
   return hunks.some(({ file: name, header, lines }) => {
     const changed = lines.filter(line => /^[+-]/u.test(line))
     if (changed.length === 0 || name.endsWith('.test.mjs')) return false
-    return name.endsWith('.sql') || /schema[^/]*$/iu.test(name) || HUNK_HEADER_PATTERN.test(header)
+    const headerCounts = !IMPORT_HEADER_PATTERN.test(header)
+      || changed.some(line => !ADDED_IMPORT_PATTERN.test(line) || SCHEMA_NAME_PATTERN.test(line))
+    return name.endsWith('.sql') || /schema[^/]*$/iu.test(name) || (headerCounts && HUNK_HEADER_PATTERN.test(header))
       || changed.some(line => CHANGED_LINE_PATTERN.test(line))
       || lines.some(line => CONTEXT_PATTERN.test(line)
         || (name === 'server/api.mjs' && STARTUP_CONTEXT_PATTERN.test(line)))

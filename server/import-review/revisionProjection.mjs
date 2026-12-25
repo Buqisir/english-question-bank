@@ -491,7 +491,8 @@ export function loadNck1ReviewSource(rootDir, { preparingSpelling = false, prepa
   return {
     config,
     manifest,
-    paragraphJoins: effectiveParagraphJoins(materialization, reviewedJoins),
+    paragraphJoins: effectiveParagraphJoins(materialization, reviewedJoins,
+      sourceInput.ocrSourceBytes ? JSON.parse(Buffer.from(sourceInput.ocrSourceBytes.confirmationBytes).toString()) : null),
     ...(writingGivens ? { writingGivens } : {}),
     // Spelling reports bind the original bytes and UTF-16 coordinates. Keep
     // the validated count overlay in sourceInput for later Candidate replay,

@@ -141,7 +141,7 @@ export function buildListeningAnalysisAgentRequest({
     '',
     'Exact allowed topic taxonomy:',
     JSON.stringify(TOPIC_LABEL_TAXONOMY.map(({ theme, themeGroup, subtopic }) => ({ theme, themeGroup, subtopic })), null, 2),
-    ...(sentenceTargets ? ['Copy each id from sentenceTargets and translate its en. Omit entries you cannot translate. '
+    ...(sentenceTargets ? ['Copy each id from sentenceTargets and translate its en. Translate every entry, even one word: a missing one stops the import. '
       + 'The importer supplies sentence text, timing, offsets and question links.'] : []),
   ].join('\n')
   return {
@@ -188,7 +188,27 @@ function withFilledGaps(sentences, generated, clips) {
   })
 }
 
-export function sentencesFollowAlignment({ segmentId, transcript, sentences: stored }, generated, clips = []) {
+// The last sentence reaches the word its clip's end was judged on. Sentences sealed before that end where the
+// one recognition ended its last word; the alignment names that end (`shortEndSeconds`) and they pass as they are.
+// A sentence no recogniser matched used to get an even share of the silence; now it gets the time another sealed
+// recognition or the other reading gives it (BUB-700). `former` is that older alignment, whole: older papers pass on it.
+export function sentencesFollowAlignment(material, generated, clips = []) {
+  if (followsWithEnds(material, generated, clips)) return true
+  return clips.length > 0 && clips.every(({ former }) => former) && followsWithEnds(material,
+    generated.map((sentence, i) => ({ ...sentence, passes: sentence.passes.map((_, n) => {
+      const [start, end] = clips[n].former.times[i]
+      return { start, end }
+    }) })), clips.map(({ former }) => former))
+}
+
+function followsWithEnds(material, generated, clips) {
+  const end = clips.at(-1)?.shortEndSeconds
+  if (followsAlignment(material, generated, clips)) return true
+  return end !== undefined && followsAlignment(material, generated.with(-1, { ...generated.at(-1),
+    passes: generated.at(-1).passes.with(-1, { ...generated.at(-1).passes.at(-1), end }) }), clips)
+}
+
+function followsAlignment({ segmentId, transcript, sentences: stored }, generated, clips) {
   const sentences = withFilledGaps(stored, generated, clips)
   if (digestJson(sentences) === digestJson(generated)) return true
   const folded = mergeLineWrappedSentences(transcript, sentences)

@@ -163,7 +163,7 @@ test('reading: no sources; answers only when the paper answers are readable; bro
 test('routes: only Owner and the import agent may upload; reading never errors for a paper without cards', async () => {
   const { root, store } = workspace()
   try {
-    const [get, list, stored, put] = createReadingCardsRoutes()
+    const [get, list, , , stored, put] = createReadingCardsRoutes()
     const call = async (route, session, extra = {}) => {
       let sent
       await route.handle({ request: {}, response: { setHeader() {} }, match: [null, PAPER], url: new URL(`http://x/api/reading-cards?paperId=${PAPER}`),
@@ -176,13 +176,13 @@ test('routes: only Owner and the import agent may upload; reading never errors f
     const agent = { role: 'member', accountKind: 'import_agent' }
     for (const route of [list, stored]) assert.equal((await call(route, { role: 'member', accountKind: 'human' })).status, 403)
     assert.equal((await call(stored, agent)).status, 404)
-    assert.deepEqual((await call(list, agent)).value, { papers: [], concepts: {} })
+    assert.deepEqual((await call(list, agent)).value, { papers: [], concepts: {}, pictures: {} })
     assert.equal((await call(put, { role: 'member', accountKind: 'import_agent' })).status, 200)
     assert.equal((await call(put, { role: 'owner', accountKind: 'human' })).status, 200)
     assert.equal((await call(get, { role: 'member', accountKind: 'human' })).value.cards.length, 1)
     // 读回的原样能直接再 PUT 回去：出处、共用条目编号都在，没用到的条目不带。
     const kept = (await call(stored, agent)).value
     assert.deepEqual(kept, { ...body(), concepts: { 'hard-water': concepts()['hard-water'] } })
-    assert.deepEqual((await call(list, agent)).value, { papers: [{ paperId: PAPER, cards: 1, withoutSentence: 1 }], concepts: concepts() })
+    assert.deepEqual((await call(list, agent)).value, { papers: [{ paperId: PAPER, cards: 1, withoutSentence: 1 }], concepts: concepts(), pictures: {} })
   } finally { rmSync(root, { recursive: true, force: true }) }
 })

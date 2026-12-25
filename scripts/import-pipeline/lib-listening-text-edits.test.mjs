@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { editListeningTexts } from './lib-listening-text-edits.mjs'
+import { connectedSpeechToRelabel, editListeningTexts, lostTranslations, refreshSentenceTimes } from './lib-listening-text-edits.mjs'
 
 const Q = 'question:listening:6'
 const analysis = {
@@ -134,4 +134,86 @@ test('named speakers keep their turns', () => {
   Object.assign(named.materials[T], { transcript: 'Tom: I am stressed.\nAnn: Take a walk.', translationZh: '汤姆：我很紧张。\n安：去散步。' })
   assert.throws(() => editListeningTexts(Buffer.from(JSON.stringify(named)), { paperId: 'paper-x', edits: [
     edit(T, 'translationZh', '汤姆：', '安德：'), edit(T, 'translationZh', '安：', '汤姆：')] }, options), /行数或说话人/u)
+})
+
+test('changing the Chinese takes the times the aligner gives today, and stops on sentences that are not the same', () => {
+  const row = (id, en, utf16Start, ...times) => ({ id, en, zh: '译。', speaker: 'M', utf16Start, utf16End: utf16Start + en.length, passes: times.map(start => ({ start, end: 5 })) })
+  const paper = (...sentences) => Buffer.from(JSON.stringify({ materials: { [T]: { segmentId: T, questionIds: [], transcript: 'M: I am\nlate.\nM: Bye.', sentences } }, questions: {} }, null, 2))
+  const aligned = (sentences, more) => [{ segment: T, sentences, passes: [{}], ...more }]
+  const stored = paper(row(`${T}:1`, 'I am late.', 3, 1), row(`${T}:2`, 'Bye.', 17, 3))
+  const now = [row(`${T}:1`, 'I am late.', 3, 1.4), row(`${T}:2`, 'Bye.', 17, 3)]
+  const { bytes: fresh, changes } = refreshSentenceTimes(stored, aligned(now))
+  assert.deepEqual(changes.map(({ id }) => id), [`${T}:1`])
+  assert.equal(fresh.toString(), stored.toString().replace('"start": 1,', '"start": 1.4,'), 'nothing but the time differs')
+  assert.equal(refreshSentenceTimes(fresh, aligned(now)).bytes, fresh)
+  for (const other of [{ en: 'Else.' }, { id: `${T}:9` }, { speaker: 'W' }, { utf16Start: 4 }, { passes: [...now[0].passes, ...now[0].passes] }]) {
+    assert.throws(() => refreshSentenceTimes(stored, aligned([{ ...now[0], ...other }, now[1]])), /一处也没改[^]*分句不一样/u)
+  }
+  assert.throws(() => refreshSentenceTimes(stored, aligned([now[0]])), /分句不一样/u)
+  assert.throws(() => refreshSentenceTimes(stored, aligned(now, { degraded: true, reasons: ['没找到'] })), /没找到/u)
+  assert.throws(() => refreshSentenceTimes(stored, []), /没有这一段/u)
+  // Split where the paper broke the line: kept while its times are today's, never half old and half new.
+  const wrapped = [row(`${T}:1`, 'I am', 3, 1), row(`${T}:2`, 'late.', 8, 2), row(`${T}:3`, 'Bye.', 17, 3)]
+  const whole = start => [{ ...row(`${T}:1`, 'I am\nlate.', 3, start) }, row(`${T}:2`, 'Bye.', 17, 3)]
+  const old = paper(...wrapped)
+  assert.equal(refreshSentenceTimes(old, aligned(whole(1))).bytes, old)
+  assert.throws(() => refreshSentenceTimes(old, aligned(whole(1.4), { passes: [{ former: { times: [[1, 5], [3, 5]] } }] })), /分句不一样/u)
+})
+
+test('a segment is named for new connected-speech marks when its words or its first reading move', () => {
+  const paper = (...sentences) => ({ materials: { [T]: { sentences } } })
+  const row = (en, start, second = 9) => ({ id: 's:1', en, passes: [{ start, end: 5 }, { start: second, end: 10 }] })
+  const named = after => connectedSpeechToRelabel(paper(row('Hi.', 1)), paper(after))
+  assert.deepEqual(named(row('Hi.', 1.004, 8)), [], 'the second reading carries no marks')
+  assert.deepEqual(named(row('Hi.', 1.4)), [{ segment: T, sentences: ['s:1'] }])
+  assert.deepEqual(named(row('Ho.', 1)), [{ segment: T, sentences: ['s:1'] }])
+  assert.deepEqual(connectedSpeechToRelabel(paper(row('Hi.', 1)), { materials: { [T]: {} } }), [{ segment: T, sentences: [], unmarkable: true }])
+  assert.deepEqual(connectedSpeechToRelabel(null, { materials: { [T]: {} } }), [])
+})
+
+test('a sentence stored without its Chinese takes what the whole translation has left', () => {
+  const paper = (zh, rows, edits) => {
+    const bare = structuredClone(analysis)
+    Object.assign(bare.materials[T], { transcript: 'M: Tired.\nW: Walk.\nM: Sleep.', translationZh: zh, sentences: rows.map((row, i) => ({ id: `s:${i + 1}`, en: 'Hi.', ...(row ? { zh: row } : {}) })) })
+    return JSON.parse(editListeningTexts(Buffer.from(JSON.stringify(bare)), { paperId: 'paper-x', edits }, options).bytes).materials[T].sentences.map(({ zh }) => zh)
+  }
+  const whole = '男：我很累。\n女：去散步。\n男：睡个好觉。', rows = ['我很累。', '去散步。', null]
+  const fill = (id, zh) => edit(T, `sentences/s:${id}`, '', zh)
+  assert.deepEqual(paper(whole, rows, [fill(3, '睡个好觉。')]), ['我很累。', '去散步。', '睡个好觉。'])
+  assert.deepEqual(paper(whole, ['我累了。', '去散步。', null], [fill(3, '睡个好觉。')]), ['我累了。', '去散步。', '睡个好觉。'], 'another sentence is worded differently')
+  for (const wrong of ['去散步。', '睡', '好觉。', '睡个大觉。']) {
+    for (const first of ['我很累。', '我累了。']) assert.throws(() => paper(whole, [first, '去散步。', null], [fill(3, wrong)]), /这个位置的整句/u)
+  }
+  assert.throws(() => paper(whole, rows, [fill(3, '睡个好觉。'), edit(T, 'translationZh', '睡个好觉', '好好睡觉')]), /这个位置的整句/u)
+  // Each at its own place, and nothing of the next one with it.
+  const four = '我很累。去散步。睡个好觉。再见。'
+  for (const [stored, ...fills] of [
+    [['我累了。', '去散步。', null, '再见。'], fill(3, '我很累。')], [[null, '去散步。', null, '再见。'], fill(3, '我很累。')],
+    [[null, '去散步。', null, '再见。'], fill(1, '我很'), fill(3, '累。睡个好觉。')], [['我很累。', null, null, '再见。'], fill(2, '去散步。睡个好觉。')],
+    [['我很累。', null, null, '再见。'], fill(2, '去散'), fill(3, '步。睡个好觉。')],
+  ]) assert.throws(() => paper(four, stored, fills), /这个位置的整句/u)
+  assert.equal(paper('行，好的。没问题。好的。', [null, '好的。'], [fill(1, '行，好的。没问题。')])[0], '行，好的。没问题。')
+  assert.deepEqual(paper('好的。再见。好的。', [null, null, '好的。'], [fill(1, '好的。'), fill(2, '再见。')]), ['好的。', '再见。', '好的。'])
+  assert.throws(() => paper(whole, rows, [fill(3, '男：睡个好觉。')]), /不带/u)
+  for (const field of ['sentences/s:1', 'sentences/s:9', 'summaryZh']) assert.throws(() => paper(whole, rows, [edit(T, field, '', '去散步。')]), /才能是空的/u)
+  assert.throws(() => paper(whole, rows, [edit(T, 'summaryZh', ' ', '去散步。')]), /五项/u)
+})
+
+test('a sentence that had its Chinese and has it no longer is named; one that never had it is not', () => {
+  const paper = rows => ({ materials: { [T]: { sentences: rows.map(([en, zh], i) => ({ id: `s:${i + 1}`, en, ...(zh ? { zh } : {}) })) } } })
+  const lost = (before, after) => lostTranslations(paper(before), paper(after)).map(({ id }) => id)
+  const old = [['I am', '我'], ['late.', '迟到了。'], ['Bye.']]
+  assert.deepEqual(lost(old, [['I am\nlate.', '我迟到了。'], ['Bye.']]), [])
+  assert.deepEqual(lost(old, [['I am\nlate.'], ['Bye.']]), ['s:1'])
+  assert.deepEqual(lost(old, []), ['整段'])
+  assert.deepEqual(lost([['Hi.']], [['Ho.']]), [])
+  // Never had it: reworded, joined or split, it still never had it.
+  const kept = ['Good to hear.', '真好。']
+  assert.deepEqual(lost([kept, ['See you to-morrow.']], [kept, ['See you tomorrow.']]), [])
+  assert.deepEqual(lost([kept, ['See you'], ['tomorrow then.']], [kept, ['See you\ntomorrow then.']]), [])
+  assert.deepEqual(lost([kept, ['See you. Bye now.']], [kept, ['See you.'], ['Bye now.']]), [])
+  // The same words twice are told apart by their place; a sentence with no word in common by what is left there.
+  assert.deepEqual(lost([['Yes.', '是。'], kept, ['Yes.']], [['Yes.'], kept, ['Yes.']]), ['s:1'])
+  assert.deepEqual(lost([['Yes.', '是。'], kept], [['Yeah.'], kept]), ['s:1'])
+  assert.deepEqual(lost([kept], [kept, ['Quite new.']]), [], 'a sentence that was not there had none')
 })

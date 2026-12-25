@@ -100,6 +100,9 @@ export const PRECOMPUTE_MIN_INTERVAL_MS = 6 * 60 * 60 * 1000
 export const PRECOMPUTE_RETRY_MS = 10 * 60 * 1000
 const PRECOMPUTE_CHECK_MS = 60 * 1000
 
+// 「听里怎么读」里有句子的起止还没算好时，结果只留这么久（BUB-669）。
+const EDGES_PENDING_KEEP_MS = 60_000
+
 // 主线程每个请求里的同步部分超过这么久就记一条日志（从接口入口包到交给 worker / 返回）。
 const MAIN_THREAD_WARN_MS = 50
 // 投影前等词典载好最多这么久（接口已经在 api.mjs 等过 OTTER_WAIT_MS；这里主要是定时补扫在启动后不久就要它）。
@@ -163,7 +166,9 @@ export function createOtterInsightRoutes({ now = () => Date.now(), bandsMinInter
     const full = `${key}\u0000${stamp}`
     if (cache.has(full)) return cache.get(full)
     const value = compute()
-    value.catch(() => { if (cache.get(full) === value) cache.delete(full) })
+    const drop = () => { if (cache.get(full) === value) cache.delete(full) }
+    // 句子的起止还没算好（edgesPending）：只留一会儿，算好了能换上。
+    value.then(result => { if (result?.edgesPending) setTimeout(drop, EDGES_PENDING_KEEP_MS).unref() }, drop)
     if (cache.size >= 2000) cache.delete(cache.keys().next().value)
     cache.set(full, value)
     return value
@@ -340,16 +345,19 @@ export function createOtterInsightRoutes({ now = () => Date.now(), bandsMinInter
       const version = url.searchParams.get('version')
       if (!ID.test(paperId) || (version !== null && !/^v[1-9]\d*$/u.test(version))) return send(response, 400, { error: '试卷编号不对' })
       const missing = () => send(response, 404, { error: '没有这份卷的词汇报告' })
-      if (isHidden(paperId)) return missing()
+      if (runNamed('vocab-report:before', () => isHidden(paperId))) return missing() // 可能是第一次打开发布读取器
       const textbookDir = context.unitPackStore?.directoryOf?.('pep-2019') ?? null
       const asked = performance.now()
       return insights.call(context.otterIndex, 'vocabReport', { paperId, version, viewer, textbookDir }).then(report => timedSync(url.pathname, () => {
         // 算的时候卷子可能刚撤下或换了可见范围：发布读取器会记住第一次读到的，先换新的再查。
-        requestPublicationReader({ refresh: true })
-        if (!report || isHidden(paperId)) return missing()
+        if (runNamed('vocab-report:visibility', () => {
+          requestPublicationReader({ refresh: true })
+          return !report || isHidden(paperId)
+        })) return missing()
         const senses = context.paperDictionary?.otterDictionary?.()?.senseEntries
         const glossOf = senseId => senses?.get(senseId.split('#')[0])?.senses.find(sense => sense.senseId === senseId)?.glossZh ?? null
-        send(response, 200, withSenseGlosses(report, glossOf), { 'server-timing': `worker;dur=${(performance.now() - asked).toFixed(1)}` })
+        const body = runNamed('vocab-report:glosses', () => withSenseGlosses(report, glossOf))
+        runNamed('vocab-report:send', () => send(response, 200, body, { 'server-timing': `worker;dur=${(performance.now() - asked).toFixed(1)}` }))
       }))
     })),
     defineRoute('GET', /^\/api\/paper-dictionary\/group-difficulty$/, guard(({ response, context, viewer }) => {
@@ -379,7 +387,7 @@ export function createOtterInsightRoutes({ now = () => Date.now(), bandsMinInter
       const entryId = entryParam(match)
       return cached(context, `heard:${entryId}:${viewer.staff}`, () => insights.call(context.otterIndex, 'heard', { entryId, viewer }))
         .then(result => timedSync(url.pathname, () => (result
-          ? send(response, 200, withConnectedSpeech(visibleItems(result, isHidden), context.connectedSpeechStore))
+          ? send(response, 200, { ...withConnectedSpeech(visibleItems(result, isHidden), context.connectedSpeechStore), edgesPending: undefined })
           : send(response, 503, { error: '词典索引还没启用' }))))
     }, { needsMeta: false })),
   ]

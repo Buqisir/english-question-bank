@@ -5,6 +5,7 @@
 // 2. 找题断网时说的是网络，能重试；翻页接着列；点开一段整屏做，退出回到刚才翻到的地方。
 // 3. 题本里挑两段换到别的题本，只发一次请求，撤销把服务器给的那份原样发回去。
 // 4. 我的错题「今天重练」只练到期的，不给看上次的答案，顶栏说第几段。
+// 5. 断网重练不丢作答；6. 进度格：没练过空、上次有错半格、上次全对整格。
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
@@ -270,6 +271,24 @@ try {
     state.listFails = false
     await button('重试').click()
     await page.getByText('没取到最新的，先看上次的。').waitFor({ state: 'detached' })
+    assert.deepEqual(state.errors, [])
+    await context.close()
+  }
+  // 6：进度格涂多少：没练过空，上次有错半格，上次全对整格；超过 20 段的长条里，有错那一截只填下半。
+  {
+    const shelf = (id, marks) => ({ ...book(id, id, marks.length), progress: { units: marks.length, practised: marks.length, wrong: 1, marks } })
+    const { context, page, state } = await open('?view=my-space&spaceSection=listening-notebooks',
+      { notebooks: [shelf('nb-short', ['right', 'wrong', 'new', 'new']), shelf('nb-long', [...Array(12).fill('right'), ...Array(6).fill('wrong'), ...Array(6).fill('new')])] })
+    await page.locator('.unit-track').nth(1).waitFor()
+    // 每种格子涂了几成：[宽, 高]。
+    const filled = nth => page.locator('.unit-track').nth(nth).evaluate(track => Object.fromEntries([...track.children].map(cell => {
+      const ink = getComputedStyle(cell, '::before')
+      const part = (value, whole) => ink.content === 'none' ? 0 : Math.round(parseFloat(value) / whole * 10) / 10
+      return [cell.dataset.mark, [part(ink.width, cell.clientWidth), part(ink.height, cell.clientHeight)]]
+    })))
+    assert.deepEqual(await filled(0), { right: [1, 1], wrong: [0.5, 1], new: [0, 0] }, '一格一段')
+    assert.deepEqual(await filled(1), { right: [1, 1], wrong: [1, 0.5], new: [0, 0] }, '比例条')
+    if (process.argv[2]) await page.locator('.lphone-shelf').screenshot({ path: `${process.argv[2]}/进度格.png` })
     assert.deepEqual(state.errors, [])
     await context.close()
   }

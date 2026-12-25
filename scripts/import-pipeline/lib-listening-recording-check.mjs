@@ -10,6 +10,7 @@
 //             also one the transcript leaves out and half of them hear
 //   gap       both engines hear words between two readings that belong to neither
 //   speaker   the recording has man and woman the other way round for the whole material
+//   untimed   nobody found where the sentence is said, so a tap would play silence (BUB-700)
 //   mismatch  the recording is about something else (wrong cut); no reason settles this
 // Reminders, never open: a name written another way (it stops when the questions print it the way
 // it was heard: then the transcript is wrong, or both spellings matter), a short turn whose pitch fits the other label, and
@@ -26,6 +27,7 @@ import { LISTENING_RECORDING_CHECK_FILE, RECORDING_CHECK_SCHEMA } from '../../se
 import { RECORDING_TRANSCRIPT_ID } from '../../server/paper-import/nck1DocxMaterializationProducer.mjs'
 import { listeningEditSpeakerLabels } from '../../server/paper-import/spellingReview.mjs'
 import { align, units } from './listening-transcript-check-alignment.mjs'
+import { alignReviewedListeningSentences } from './listening-sentence-align.mjs'
 import { projectListeningSpokenText } from './lib-listening-segment-rule.mjs'
 import { SPEAKER_BACKFILL } from './backfill-listening-speakers.mjs'
 
@@ -584,6 +586,24 @@ export function judgeSegment(group, { readings, voices }, questions, reasons = n
     .map(item => reasons.get(item.key) ? { ...item, reason: reasons.get(item.key) } : item)
 }
 
+/**
+ * Sentences whose place in the recording nobody found: no engine matched them in either reading, so their
+ * time is an even share of the silence and a tap plays nothing. A material without any times is one
+ * difference, with the reasons, unless the sentences that caused it are known (BUB-700).
+ * @param quiet ({ startSeconds, endSeconds }) => true where the recording is silent; only when it is at hand
+ */
+export function untimedSentences(paperDir, materialization, segmentIds, reasons = new Map(), quiet = () => false) {
+  const review = readJson(path.join(paperDir, 'listening-review-v1.json'))
+  const aligned = alignReviewedListeningSentences(materialization, review, file => readJson(path.join(paperDir, file)))
+  return new Map(aligned.filter(({ segment }) => segmentIds.includes(segment)).map(({ segment, sentences, degraded, reasons: causes }) => [segment,
+    withRepeats(degraded && (causes.includes('word-level ASR unavailable') || !sentences.some(({ passes }) => passes.some(({ lost }) => lost))) ? [difference({ segmentId: segment, kind: 'untimed',
+      written: '整段', heard: { 整段: causes.join('；') }, before: '', after: '', extra: ['整段', ...causes] })] : sentences.flatMap(({ en, passes }, i) => passes.flatMap((time, n) => {
+      const silent = time.from && quiet({ startSeconds: time.start, endSeconds: time.end })
+      return time.interpolated || time.lost || silent ? [difference({ segmentId: segment, kind: 'untimed', written: en, heard: { [`第${n + 1}遍`]: silent ? '这里没有声音' : '对不上' },
+        before: sentences[i - 1]?.en ?? '', after: sentences[i + 1]?.en ?? '', extra: [`第${n + 1}遍`], ...(time.start === null ? {} : { atSeconds: time.start }) })] : []
+    }))).map(item => reasons.get(item.key) ? { ...item, reason: reasons.get(item.key) } : item)]))
+}
+
 // ---- The record and the gate -------------------------------------------------------------------
 
 const readJson = file => JSON.parse(readFileSync(file, 'utf8'))
@@ -620,6 +640,8 @@ HOLD.maybe = `先看是不是人名，不是就照录音改；是人名就${HOLD
 export const describeDifference = item => {
   const heard = Object.entries(item.heard).map(([who, what]) => `${who}「${what}」`).join('，')
   const where = `${item.segmentId}${item.atSeconds === undefined ? '' : ` ${item.atSeconds} 秒`}`
+  if (item.kind === 'untimed' && item.heard.整段) return `${where} [${item.key}] 整段没有逐句时间（${item.heard.整段}），点句子播放不了。先核对切点、遍数和原文；都对就写原因`
+  if (item.kind === 'untimed') return `${where} [${item.key}] 逐句时间找不到：「${item.written}」${item.extra}${item.heard[item.extra]}。录音没念就改原文；断句断坏了就改原文的标点或空格；念了只是识别没听出来，写原因`
   if (item.kind === 'mismatch') return `${where} [${item.key}] 识别和原文大范围对不上，先核对切点和段号`
   const printed = item.printed ? `（${item.printed}${item.hold ? `：${HOLD[item.hold]}` : ''}）` : ''
   // The last words of a material that nobody hears are often cut off, not wrong (2023 新高考二 第 4 段).
@@ -636,7 +658,8 @@ export function requiredGroups(paperDir, materialization, base) {
   const reviewFile = path.join(paperDir, 'listening-review-v1.json')
   const cuts = playbackCuts(existsSync(reviewFile) ? readJson(reviewFile) : null)
   const playable = (materialization?.listening?.transcript ?? []).filter(({ segmentId }) => cuts.has(segmentId))
-  if (!base) return { required: playable, cuts }
+  const all = { required: playable, changed: new Set(playable.map(({ segmentId }) => segmentId)), cuts }
+  if (!base) return all
   const files = base.revision.manifest?.files ?? []
   const digestOf = name => { const file = path.join(paperDir, name); return existsSync(file) ? sha256(readFileSync(file)) : null }
   const recordChanged = digestOf(LISTENING_RECORDING_CHECK_FILE) !== (files.find(file => file.path === LISTENING_RECORDING_CHECK_FILE)?.sha256 ?? null)
@@ -644,14 +667,22 @@ export function requiredGroups(paperDir, materialization, base) {
   const baseFile = path.join(paperDir, LISTENING_BASE_FILE)
   const before = existsSync(baseFile) ? readJson(baseFile) : null
   const sealedAudio = files.find(file => file.path === PLAYBACK)?.sha256
-  if (sealedAudio && sealedAudio !== digestOf(PLAYBACK)) return { required: playable, cuts }
+  if (sealedAudio && sealedAudio !== digestOf(PLAYBACK)) return all
   const sources = files.filter(({ path: name }) => /^(?:materialization\/[^/]+\.json|spelling-review-v1\.json|listening-review-v1\.json)$/u.test(name))
   // Without the note of what was sealed, only untouched source files prove that nothing changed.
   const untouched = before?.revisionId === base.revision.id
     ? ({ segmentId, ...group }) => before.segments[segmentId]?.transcriptSha256 === transcriptSha256(group) && sameCut(before.segments[segmentId].cut, cuts.get(segmentId))
     : sources.length && sources.every(file => digestOf(file.path) === file.sha256) ? () => true : () => false
-  return { withoutNote: before?.revisionId !== base.revision.id, required: playable.filter(group => recorded.has(group.segmentId) || !untouched(group)), cuts }
+  const changed = new Set(playable.filter(group => !untouched(group)).map(({ segmentId }) => segmentId))
+  return { withoutNote: before?.revisionId !== base.revision.id, required: playable.filter(({ segmentId }) => recorded.has(segmentId) || changed.has(segmentId)), changed, cuts }
 }
+
+/**
+ * The materials whose sentence times this version answers for: what it changed, and what already carries a verdict
+ * on them. A record from before BUB-700 says nothing about them elsewhere.
+ */
+export const timedSegments = ({ required, changed }, record) => required.map(({ segmentId }) => segmentId)
+  .filter(id => changed.has(id) || record?.segments.find(({ segmentId }) => segmentId === id)?.differences.some(({ kind }) => kind === 'untimed'))
 
 /**
  * What stands between this paper and "checked against the recording". Read-only and quick: the
@@ -663,7 +694,8 @@ export function requiredGroups(paperDir, materialization, base) {
 export function recordingCheckIssues(paperDir, materialization, { base = null } = {}) {
   const transcript = materialization?.listening?.transcript ?? []
   if (!transcript.length) return []
-  const { required, cuts, withoutNote } = requiredGroups(paperDir, materialization, base)
+  const scope = requiredGroups(paperDir, materialization, base)
+  const { required, cuts, withoutNote } = scope
   const issues = []
   const whole = (code, message) => [...issues, { segmentId: null, code, message }]
   if (!base) {
@@ -677,6 +709,8 @@ export function recordingCheckIssues(paperDir, materialization, { base = null } 
   const audio = path.join(paperDir, PLAYBACK)
   if (!existsSync(audio) || record.audioSha256 !== sha256(readFileSync(audio))) return whole('AUDIO_CHANGED', '录音在核对以后换过')
   const checked = new Map(record.segments.map(segment => [segment.segmentId, segment]))
+  const reasonsOf = segment => new Map((segment?.differences ?? []).map(item => [item.key, item.reason]))
+  const untimed = untimedSentences(paperDir, materialization, timedSegments(scope, record), new Map(record.segments.flatMap(segment => [...reasonsOf(segment)])))
   for (const group of required) {
     const { segmentId } = group
     const segment = checked.get(segmentId)
@@ -685,8 +719,10 @@ export function recordingCheckIssues(paperDir, materialization, { base = null } 
     else if (segment.transcriptSha256 !== transcriptSha256(group)) add('TEXT_CHANGED', '原文在核对以后改过')
     else if (!sameCut(segment.cut, cuts.get(segmentId))) add('CUT_CHANGED', '切点在核对以后动过')
     else {
-      const reasons = new Map(segment.differences.map(item => [item.key, item.reason]))
-      const open = judgeSegment(group, segment, materialQuestions(materialization, group), reasons).filter(isOpen)
+      const lost = untimed.get(segmentId) ?? []
+      // Silence was measured when the record was made; it is not measured again here.
+      const silent = segment.differences.filter(item => item.kind === 'untimed' && !lost.some(({ key }) => key === item.key))
+      const open = [...judgeSegment(group, segment, materialQuestions(materialization, group), reasonsOf(segment)), ...lost, ...silent].filter(isOpen)
       for (const item of open) issues.push({ segmentId, code: 'NO_REASON', message: describeDifference(item) })
     }
   }

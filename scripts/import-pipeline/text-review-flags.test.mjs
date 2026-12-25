@@ -799,6 +799,46 @@ test('a transcript printed with turn lines but no labels may gain labels on exac
   assert.throws(() => apply('M: Are you coming?\nW: No, I was busy. Sorry.'), /only speaker labels/)
 })
 
+test('a speaker label printed inside a line can be given its own line, and nothing else changes (BUB-682)', () => {
+  const source = 'W: Would you like to see them?\nW: Yes, sure. M: Here I am. And here.'
+  const bytes = Buffer.from(JSON.stringify({ listening: { state: 'captured',
+    transcript: [{ segmentId: 'listening-text-1', questionNumbers: [1], text: source }] } }))
+  const report = { ...prepareSpellingReview(bytes), reviewedBy: 'import_agent', reviewedAt: '2026-12-10T00:00:00Z' }
+  report.targets.forEach(target => { target.decision = 'unchanged' })
+  const audio = { sha256: `sha256:${'a'.repeat(64)}`, durationSeconds: 60 }
+  const speaker = { segmentId: 'listening-text-1', audioSha256: audio.sha256, occurrence: { startSeconds: 10, endSeconds: 30 },
+    startSeconds: 10, endSeconds: 30, scope: 'speaker', start: 0, before: source,
+    evidence: { path: 'listening-review-evidence/reviewed.json', sha256: `sha256:${'b'.repeat(64)}` }, reason: '标签挤在行中间。' }
+  const apply = after => applySpellingReview(bytes, Buffer.from(JSON.stringify({ ...report, listeningEdits: [{ ...speaker, after }] })), audio)
+    .listening.transcript[0].text
+  const fixed = 'W: Would you like to see them?\nW: Yes, sure.\nM: Here I am. And here.'
+  assert.equal(apply(fixed), fixed)
+  assert.throws(() => apply(fixed.replace('M: ', '')), /only speaker labels|supported labels/)
+  assert.throws(() => apply(fixed.replace('here.', 'there.')), /only speaker labels/)
+  assert.throws(() => apply(source.replace(' M: ', ' ')), /only speaker labels/)
+  assert.throws(() => apply(source.replace('Yes, sure. M: ', 'Yes,\nM: sure. ')), /only speaker labels/)
+  assert.throws(() => apply(fixed.replace('\nM: ', '\nW: ')), /only speaker labels/)
+})
+
+test('whisper-turbo and whisper-large-v3 count as one witness for a listening edit (BUB-682)', () => {
+  const text = 'I will meet you at the old station today.'
+  const bytes = Buffer.from(JSON.stringify({ listening: { state: 'captured', transcript: [{ segmentId: 'listening-text-1', questionNumbers: [1], text }] } }))
+  const report = { ...prepareSpellingReview(bytes), reviewedBy: 'import_agent', reviewedAt: '2026-12-10T00:00:00Z' }
+  report.targets.forEach(target => { target.decision = 'unchanged' })
+  const audio = { sha256: `sha256:${'a'.repeat(64)}`, durationSeconds: 60 }
+  const heard = text.replace('old', 'cold')
+  const edit = { segmentId: 'listening-text-1', audioSha256: audio.sha256, occurrence: { startSeconds: 10, endSeconds: 30 },
+    startSeconds: 12, endSeconds: 20, start: text.indexOf('old'), before: 'old', after: 'cold', reason: '按录音改。' }
+  const turn = { ...edit, scope: 'turn', turnIndex: 0, start: 0, before: text, after: heard }
+  const apply = (item, engines) => applySpellingReview(bytes, Buffer.from(JSON.stringify({ ...report,
+    listeningEdits: [{ ...item, evidence: Object.fromEntries(engines.map(engine => [engine, heard])) }] })), audio).listening.transcript[0].text
+  for (const item of [edit, turn]) {
+    assert.throws(() => apply(item, ['whisper-turbo', 'whisper-large-v3']), /two engines/)
+    assert.equal(apply(item, ['whisper-large-v3', 'parakeet-v2']), heard)
+    assert.equal(apply(item, ['whisper-turbo', 'parakeet-v2']), heard)
+  }
+})
+
 test('owner_edit fixes a wrongly printed stretch only with the approval, never blanks, answer keys or half a word (BUB-612)', () => {
   const text = 'In the 21th century, __41__ the rapid growth AI. Perez said, 21.'
   const bytes = Buffer.from(JSON.stringify({ groups: [{ blocks: [{ text }] }], answers: [{ questionId: 'q1', value: 'growth AI' }] }))

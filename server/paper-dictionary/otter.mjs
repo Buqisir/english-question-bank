@@ -8,6 +8,7 @@ import { createBoundedLru } from '../paper-translation/boundedLru.mjs'
 import { gaokaoHeadwordVariants } from './gaokao.mjs'
 import { createOtterSearch, createOtterSearchSteps, normalizeSearch } from './otterSearch.mjs'
 import { nounPossessiveBase } from '../../shared/paper-dictionary/nounPossessive.mjs'
+import { otherSpellings } from '../../shared/paper-dictionary/otherSpellings.mjs'
 import { spelledForms, withoutAccents } from '../../shared/paper-dictionary/spelledForms.mjs'
 import { offSyllabusTier } from '../../shared/paper-dictionary/strayWord.mjs'
 import { readFormBases } from './formBases.mjs'
@@ -19,6 +20,7 @@ import { formAltsOf } from '../../shared/paper-dictionary/formOnlySenseMatch.mjs
 
 // 卷子短名已搬到 shared/paper-title（听力题本也用）；这里保留转出口，按旧位置引用的分支照样能用。
 export { shortPaperTitle }
+import { markExample } from './exampleMark.mjs'
 import { SHARED_FORMS, sharedFormSide } from '../../shared/paper-dictionary/sharedForms.mjs'
 import { isStandardSearchForm, lookupSearchForms } from './store.mjs'
 
@@ -75,10 +77,10 @@ function prepareEntry(entry, highlights) {
     sense.examples = withoutHalfSentences(shown, { textOf: example => cleanExample(example.text),
       isOption: example => example.source?.locator?.option !== undefined })
     for (const example of sense.examples) {
-      example.text = cleanExample(example.text)
       const { paperId, paperTitle, groupId } = example.source
       const ranges = highlights?.[occurrenceKey(sense.senseId, example.exampleId)]
       if (ranges) example.highlightRanges = ranges
+      markExample(example, entry, cleanExample(example.text))
       example.source.label = exampleSourceLabel(paperId, paperTitle, groupId)
     }
   }
@@ -383,6 +385,21 @@ function finishOtterDictionary({ dir, entriesDir, files, headwords, aliases, phr
     }
     return null
   }
+  // 另一种英美拼写（summarise → summarize，BUB-518，规划 12-24）：换过写法后正好是某个单词词条的词头、变体或变形才算。
+  let wordForms = null
+  function otherSpelling(surface) {
+    const word = normalizeSearch(surface)
+    if (!/^[a-z]+$/u.test(word)) return null
+    if (!wordForms) {
+      wordForms = new Map()
+      const add = (form, entryId) => { const key = form.toLowerCase(); if (!wordForms.has(key)) wordForms.set(key, entryId) }
+      const words = searchEntries.filter(entry => entry.kind === 'word')
+      for (const { entryId, headword, variants } of words) for (const form of [headword, ...variants ?? []]) add(form, entryId)
+      for (const { entryId, forms } of words) for (const { form } of forms ?? []) add(form, entryId)
+    }
+    const hit = otherSpellings(word).find(form => wordForms.has(form))
+    return hit ? { entryId: wordForms.get(hit), alternatives: [] } : null
+  }
   // 词头以宾语空位收尾的短语（do away with sth、find fault with sb/sth、by virtue of sth）：查的是不带空位的
   // 几个固定词时，补上常见的空位写法再试一次，只认短语词条。卷面划选和查词框都走这里。
   const SLOT_TAILS = [' sth', ' sb', ' sb/sth', ' sth/sb', ' doing sth', ' do sth', " sb's"]
@@ -395,9 +412,23 @@ function finishOtterDictionary({ dir, entriesDir, files, headwords, aliases, phr
     }
     return null
   }
+  // 连字符词落到动词短语上（hands-on → hand sth on、follow-up → follow (sth) up、worn-out → wear out）：
+  // 那个短语只算相关词条，不拿它的释义当这个词的意思（BUB-401 stray-5 老规矩，规划线程 12-17 重申）。
+  // 查词给空，前端改走拆词卡（侧表有整体意思先给整体意思，没有就给拆解），短语进「相关短语」链接。
+  // 同一串词的固定短语（long-term → long term、face-to-face → face to face）照常给。
+  const PLACEHOLDER = /\(?\b(?:sth|sb|sb\/sth|sth\/sb|one's|oneself|somebody|something)\b\)?/u
+  function hyphenOnVerbPhrase(surface, result) {
+    const word = normalizeSearch(surface)
+    if (!result || !word.includes('-')) return false
+    const entry = searchById.get(result.entryId)
+    if (entry?.kind !== 'phrase') return false
+    const headword = normalizeSearch(entry.headword)
+    return PLACEHOLDER.test(headword) || headword.replace(/-/gu, ' ') !== word.replace(/-/gu, ' ')
+  }
   function search(surface, db, find) {
-    const result = rawSearch(surface, db, find) ?? spellingVariant(surface, db, find) ?? phraseStartingWith(surface)
-      ?? phraseWithSlotTail(surface, db, find)
+    const raw = rawSearch(surface, db, find)
+    const result = (hyphenOnVerbPhrase(surface, raw) ? null : raw) ?? spellingVariant(surface, db, find)
+      ?? otherSpelling(surface) ?? phraseStartingWith(surface) ?? phraseWithSlotTail(surface, db, find)
     if (!result || !redirects.size) return result
     const entryId = keptId(result.entryId)
     const seen = new Set([entryId])

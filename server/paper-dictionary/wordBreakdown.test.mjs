@@ -157,6 +157,8 @@ test('正式词条和拆词表、侧表不重叠（真表；升了词条的词�
   for (const file of readdirSync(path.join(dir, 'entries'))) {
     const entry = JSON.parse(readFileSync(path.join(dir, 'entries', file), 'utf8'))
     for (const form of [entry.headword, ...entry.variants ?? [], ...(entry.forms ?? []).map(item => item.form)]) {
+      // 动词短语的连字符写法（plug sth in 的 plug-in）查词不给短语释义，照样走侧表（BUB-401）。
+      if (entry.kind === 'phrase' && form.includes('-') && form !== entry.headword) continue
       owner.set(String(form).toLowerCase(), entry.entryId)
     }
   }

@@ -11,7 +11,7 @@ import { passageFingerprint } from '../shared/content-fingerprint/fingerprint.mj
 import { buildPaperCards, sharedConceptIds } from './reading-cards/build.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const unit = spawnSync(process.execPath, ['--test', path.join(root, 'server/reading-cards/readingCards.test.mjs'),
+const unit = spawnSync(process.execPath, ['--test', path.join(root, 'server/reading-cards/readingCards.test.mjs'), path.join(root, 'server/reading-cards/pictures.test.mjs'),
   path.join(root, 'scripts/reading-cards/check-online.test.mjs'), path.join(root, 'scripts/reading-cards/fill-sentences.test.mjs'),
   path.join(root, 'scripts/reading-cards/import-cards.test.mjs')], { cwd: root, stdio: 'inherit' })
 if (unit.status !== 0) process.exit(unit.status ?? 1)
@@ -29,11 +29,13 @@ const P2 = 'They are on the same page today.'
 const OPTION = 'Usually more is better.'
 const STEM = 'What does the control group drink?'
 const CHOICE = 'plain water'
+const [PICTURE, GONE] = ['a'.repeat(32), 'b'.repeat(32)]
+const DRAWING = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 512"><path d="M100 100h800v300h-800z"/></svg>'
 const base = { groupId: GROUP, leafKind: 'paragraph', nth: 0, here: '在这篇里的意思。', concept: '通常的意思。', questionNo: null, testsThis: false }
 const cards = [
-  { ...base, id: 'c1', category: '跨学科 · 化学', title: 'hard water', textHash: passageFingerprint(P1), anchor: 'hard water', questionNo: 33, questionLine: '所以选 A。' },
-  { ...base, id: 'c2', category: '跨学科 · 心理学', title: 'control group', textHash: passageFingerprint(P1), anchor: 'control group' },
-  { ...base, id: 'c3', category: '俗语', title: 'on the same page', textHash: passageFingerprint(P2), anchor: 'on the same page', questionNo: 34, questionLine: '所以选 B。', testsThis: true },
+  { ...base, id: 'c1', category: '跨学科 · 化学', title: 'hard water', textHash: passageFingerprint(P1), anchor: 'hard water', questionNo: 33, questionLine: '所以选 A。', picture: PICTURE },
+  { ...base, id: 'c2', category: '跨学科 · 心理学', title: 'control group', textHash: passageFingerprint(P1), anchor: 'control group', picture: GONE },
+  { ...base, id: 'c3', category: '俗语', title: 'on the same page', textHash: passageFingerprint(P2), anchor: 'on the same page', questionNo: 34, questionLine: '所以选 B。', testsThis: true, picture: PICTURE },
   { ...base, id: 'c4', category: '百科', title: 'more', textHash: passageFingerprint(OPTION), anchor: 'more', leafKind: 'option-bank' },
   { ...base, id: 'c6', category: '百科', title: 'stem', textHash: passageFingerprint(STEM), anchor: 'control group', leafKind: 'question-stem' },
   { ...base, id: 'c7', category: '百科', title: 'choice', textHash: passageFingerprint(CHOICE), anchor: 'plain', leafKind: 'option' },
@@ -90,7 +92,7 @@ function Fixture() {
 }
 createRoot(document.getElementById('root')).render(h(Fixture))
 `
-const html = `<!doctype html><html lang="zh"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width" /><style>body{font:17px/1.7 serif;margin:40px;max-width:420px}p{margin:0 0 260px}</style></head><body><div id="root"></div>
+const html = `<!doctype html><html lang="zh"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width" /><style>body{font:17px/1.7 serif;margin:40px;max-width:420px}p{margin:0 0 400px}</style></head><body><div id="root"></div>
 <script>window.__fixture = ${JSON.stringify({ P1, P2, OPTION, GROUP, STEM, CHOICE, source })}</script><script type="module" src="/__reading-cards.js"></script></body></html>`
 const vite = await createServer({
   root: path.join(root, 'app'), logLevel: 'error', appType: 'custom', server: { host: '127.0.0.1', port: 0, fs: { allow: [root] } },
@@ -113,10 +115,12 @@ await vite.listen()
 const url = `http://127.0.0.1:${vite.httpServer.address().port}/__reading-cards`
 const browser = await chromium.launch({ headless: true, channel: 'chromium' })
 
+const servePicture = route => (route.request().url().endsWith(`${PICTURE}.svg`) ? route.fulfill({ contentType: 'image/svg+xml', body: DRAWING }) : route.fulfill({ status: 404, body: '{}' }))
 async function openPage(options, reply = { json: { paperId: 'paper-x', cards } }) {
   const page = await browser.newPage(options)
   page.on('pageerror', error => check('no page error', false, error.message))
   await page.route('**/api/reading-cards*', route => route.fulfill(reply))
+  await page.route('**/api/reading-cards/pictures/*', servePicture)
   await page.goto(url)
   await page.waitForSelector('#p1')
   return page
@@ -177,6 +181,16 @@ try {
 
   await page.locator(MARK).nth(0).click()
   check('closed lecture: explanation shown, answer line withheld', /通常的意思/.test(await card(page).innerText()) && /第 33 题会用到，打开讲评/.test(await card(page).innerText()) && !/选 A/.test(await page.content()), await card(page).innerText())
+  const picture = page.locator('.reading-card-picture')
+  const place = () => page.evaluate(() => {
+    const box = selector => document.querySelector(selector).getBoundingClientRect()
+    const [title, drawn, text, whole] = [box('.reading-card-title'), box('.reading-card-picture'), box('.reading-card-text'), box('.reading-card')]
+    return { size: [drawn.width, drawn.height].map(Math.round), above: Math.round(drawn.top - title.bottom), below: Math.round(text.top - drawn.bottom), off: Math.round(Math.abs(drawn.left + drawn.right - whole.left - whole.right)) }
+  })
+  await picture.evaluate(image => image.decode())
+  const placed = await place()
+  check('the picture sits between the title and the explanation: 240 by 120, centred, 10px above and below', JSON.stringify(placed) === JSON.stringify({ size: [240, 120], above: 10, below: 10, off: 0 }), placed)
+  check('the picture is decoration: empty alt, nothing for a screen reader', await picture.getAttribute('alt') === '')
   const shownOn = () => page.evaluate(selector => [
     [...document.querySelectorAll(selector)].map(mark => mark.querySelectorAll('path[fill="currentColor"]').length).join(''),
     [...(CSS.highlights.get('reading-card') ?? [])].map(String).join('|'),
@@ -199,7 +213,12 @@ try {
   check('open while the paragraph is rewritten or highlighted: the tint stays on the phrase', during.every(now => now === '200 hard water'), during)
   check('opening a card closes the word card and never clicks the paper', (await page.evaluate(() => window.__log.join())) === 'open')
   await page.locator(MARK).nth(2).click()
-  check('only one card; when the question asks this phrase nothing is explained', await card(page).count() === 1 && !/意思/.test(await card(page).innerText()) && /第 34 题考的就是它，打开讲评/.test(await card(page).innerText()), await card(page).innerText())
+  check('only one card; when the question asks this phrase nothing is explained', await card(page).count() === 1 && !/意思/.test(await card(page).innerText()) && /第 34 题考的就是它，打开讲评/.test(await card(page).innerText()) && await picture.count() === 0, await card(page).innerText())
+  await page.keyboard.press('Escape')
+  await page.locator(MARK).nth(1).click()
+  await page.waitForTimeout(100)
+  check('a picture that cannot be read leaves no gap', await picture.count() === 0 && /通常的意思/.test(await card(page).innerText()))
+  await page.locator(MARK).nth(2).click()
   await page.keyboard.press('Escape')
   check('closed: every mark is back to lines, no tint left', await shownOn() === '000 ', await shownOn())
   check('Escape closes and returns focus to the mark', await card(page).count() === 0 && await page.evaluate(() => document.activeElement?.getAttribute('aria-label')) === '俗语：on the same page')
@@ -217,7 +236,7 @@ try {
   check('the lecture entry opens the same card with the answer line', /选 A/.test(await card(page).innerText()))
   await page.evaluate(() => window.__set({ hidden: true }))
   await page.locator(MARK).nth(2).click()
-  check('projector with the answer still hidden: no explanation, no answer line', !/意思|选 B/.test(await card(page).innerText()) && /显示答案后再看/.test(await card(page).innerText()), await card(page).innerText())
+  check('projector with the answer still hidden: no explanation, no answer line', !/意思|选 B/.test(await card(page).innerText()) && await picture.count() === 0 && /显示答案后再看/.test(await card(page).innerText()), await card(page).innerText())
   const grown = await page.locator('.reading-card-title').evaluate(node => ({ zoom: node.currentCSSZoom, box: node.closest('.reading-card-popover').getBoundingClientRect().toJSON() }))
   check('projector: the card grows with the lecture column and stays on screen', Math.abs(grown.zoom - 1.6) < 0.001 && grown.box.left >= 0 && grown.box.right <= 1000 && grown.box.bottom <= 1100, grown)
   await page.mouse.click(900, 700)
@@ -323,6 +342,9 @@ try {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
   const phone = await context.newPage()
   await phone.route('**/api/reading-cards*', route => route.fulfill({ json: { paperId: 'paper-x', cards } }))
+  let release
+  const held = new Promise(resolve => { release = resolve })
+  await phone.route('**/api/reading-cards/pictures/*', async route => { await held; await servePicture(route) })
   await phone.goto(url)
   await phone.waitForSelector(MARK)
   const icon = await phone.locator(`${MARK} svg`).nth(2).boundingBox()
@@ -330,6 +352,16 @@ try {
   await phone.waitForTimeout(400)
   check('phone: a tap 18px off the icon still opens the bottom sheet', await phone.locator('.reading-card-sheet .reading-card').count() === 1)
   check('phone: the paper click behind that tap is swallowed', !(await phone.evaluate(() => window.__log.join())).includes('paper click'))
+  await phone.locator('.reading-card-close').tap()
+  await phone.waitForTimeout(400)
+  await phone.locator(MARK).nth(0).tap()
+  await phone.waitForTimeout(400)
+  const height = () => phone.locator('.reading-card-sheet .reading-card').evaluate(node => node.getBoundingClientRect().height)
+  const waiting = await height()
+  release()
+  await phone.locator('.reading-card-picture').evaluate(image => image.decode())
+  const box = await phone.locator('.reading-card-picture').boundingBox()
+  check('phone: same size, and the card does not move when the picture arrives', await height() === waiting && box.width === 240 && box.height === 120, [waiting, await height(), box])
   const ring = () => phone.evaluate(() => getComputedStyle(document.activeElement.matches('[data-card-mark]') ? document.activeElement.firstElementChild : document.activeElement).outlineStyle)
   await phone.locator('.reading-card-close').tap()
   await phone.waitForTimeout(400)

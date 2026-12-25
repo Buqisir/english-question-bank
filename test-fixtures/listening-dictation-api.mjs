@@ -3,6 +3,7 @@
 // 和不存在的短码同一个回答；别人的听写单看不到；剪出来的音频能放、时长和计划一致。
 import '../scripts/lib/reviewTestLockRoot.mjs'
 import assert from 'node:assert/strict'
+import { dictationClipIdentity, planDictationAudio } from '../server/listening-dictation/audio.mjs'
 import { execFileSync, spawn } from 'node:child_process'
 import { once } from 'node:events'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -93,7 +94,7 @@ export async function verifyListeningDictationApi() {
     bank.exec('BEGIN IMMEDIATE')
     recordCanonicalPublicationCurrent(bank, ref, visibility)
     bank.exec('COMMIT')
-    return ref
+    return { ...ref, listeningAudio: manifest.listeningAudio }
   }
 
   function identity(name, role) {
@@ -108,7 +109,7 @@ export async function verifyListeningDictationApi() {
     ensureAgentTokenShape(users)
     const owner = identity('owner', 'owner')
     const member = identity('member', 'member')
-    publish(publicPaper, 'public')
+    const { listeningAudio } = publish(publicPaper, 'public')
     publish(staffPaper, 'staff')
 
     const reservation = createServer()
@@ -123,6 +124,7 @@ export async function verifyListeningDictationApi() {
       QUESTION_BANK_BLOB_ROOT: path.join(directory, 'blobs'), QUESTION_BANK_FILE_STORE: 'local',
       QUESTION_BANK_LISTENING_REC_ROOT: path.join(directory, 'listening-rec'),
       QUESTION_BANK_LISTENING_DICTATION: 'on', QUESTION_BANK_LISTENING_DICTATION_CACHE: path.join(directory, 'dictation-cache'),
+      QUESTION_BANK_LISTENING_EDGES: 'on', QUESTION_BANK_LISTENING_EDGES_WAIT: 'off', QUESTION_BANK_LISTENING_EDGES_CACHE: path.join(directory, 'edges-cache'),
     }, stdio: ['pipe', 'pipe', 'inherit'] })
     let startup = ''
     await Promise.race([new Promise(resolve => child.stdout.on('data', chunk => {
@@ -200,6 +202,22 @@ export async function verifyListeningDictationApi() {
     assert.equal(ranged.status, 206)
     assert.equal((await fetch(origin + played.audio.url, { method: 'HEAD' })).status, 200)
     assert.equal((await fetch(`${origin}${publicApi}/${saved.code}/audio/${'0'.repeat(64)}`)).status, 404)
+
+    // 每句从哪放到哪在后台算好以后（BUB-669）换一条音频；算好之前打开的页面拿着旧地址，照样能放。
+    const storedPlan = planDictationAudio([{ start: 0.5, end: 3, nextStart: 3.2 }, { start: 3.2, end: 5.9, previousEnd: 3 }]
+      .map(sentence => ({ sourceKey: publicPaper, ...sentence })))
+    const storedClip = dictationClipIdentity(storedPlan, [{ key: publicPaper, sha256: listeningAudio.sha256, byteLength: listeningAudio.byteLength }])
+    let fitted = played
+    for (let wait = 0; wait < 100 && fitted.audio.url.endsWith(storedClip); wait += 1) {
+      await new Promise(resolve => setTimeout(resolve, 100))
+      fitted = await request(null, `${publicApi}/${saved.code}`, 200)
+    }
+    assert(!fitted.audio.url.endsWith(storedClip), '算好以后播放页要换成新的起止')
+    for (const clip of [storedClip, fitted.audio.url.split('/').at(-1)]) {
+      assert.equal((await fetch(`${origin}${publicApi}/${saved.code}/audio/${clip}`)).status, 200)
+      assert.equal((await fetch(`${origin}${api}/${saved.id}/audio/${clip}`, { headers: member.headers })).status, 200)
+      assert.equal((await fetch(`${origin}${publicApi}/${staffSaved.code}/audio/${clip}`)).status, 404, '内部卷的听写仍然放不出来')
+    }
 
     // 内部卷的短码、不存在的短码、坏短码：对外同一个 404。
     const unknown = await request(null, `${publicApi}/ZZZZZZ`, 404)
