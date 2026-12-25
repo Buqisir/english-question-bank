@@ -15,6 +15,7 @@ import { WordReviewHome } from './WordReviewHome.tsx'
 import { WordReviewSettings } from './WordReviewSettings.tsx'
 import { WordReviewStudy } from './WordReviewStudy.tsx'
 import { WordReviewSummary } from './WordReviewSummary.tsx'
+import { useStudyFiles } from './studyFiles.ts'
 import { audioOf, useWordPlayer } from './wordPlayer.ts'
 import '../listening-notebook/phone/listeningPhone.css'
 import '../my-space/MySpacePage.css'
@@ -48,8 +49,9 @@ export function WordReviewPage({ shellNav, onBack }: { shellNav: AppTopbarNav; o
   const [settings, setSettings] = useState(false)
   const [prefsFailed, setPrefsFailed] = useState(false)
   const unsent = useUnsentCount(userId)
-  const player = useWordPlayer()
-  const { stop, unlock, prepare } = player
+  const files = useStudyFiles()
+  const player = useWordPlayer(files)
+  const { stop, unlock } = player
   /** 这一轮做到哪了，出来时首页先照它减。 */
   const latest = useRef<StudyRun | null>(null)
   const reads = useRef(0)
@@ -92,14 +94,13 @@ export function WordReviewPage({ shellNav, onBack }: { shellNav: AppTopbarNav; o
     if (!cards.length) return
     unlock()
     // 录音和图先取好，路上断网也能背完。
-    prepare(cards.flatMap(card => audioOf(card, from.prefs.accent) ?? []))
-    for (const picture of cards.flatMap(card => [card.image, card.altImage])) if (picture) keepPicture(picture.src)
+    files.prepare(cards.flatMap(card => [card.image?.src, card.altImage?.src, audioOf(card, from.prefs.accent)]).filter(path => path != null))
     const run = planRun({ reviews, newWords })
     latest.current = run
     setMore('idle')
     setTrip({ id: Date.now(), run, result: null })
     enter()
-  }, [enter, prepare, unlock])
+  }, [enter, files, unlock])
 
   const onStep = useCallback((run: StudyRun) => { latest.current = run }, [])
   const onDone = useCallback((run: StudyRun) => {
@@ -134,7 +135,7 @@ export function WordReviewPage({ shellNav, onBack }: { shellNav: AppTopbarNav; o
     return trip.result
       ? <WordReviewSummary result={trip.result} session={session} unsent={unsent} moreState={more} onClose={leave} onMore={learnMore}
         onContinue={() => start(session, session.reviews, session.newWords)} />
-      : <WordReviewStudy key={trip.id} initial={trip.run} accent={session.prefs.accent} userId={userId} player={player} onStep={onStep} onDone={onDone} onExit={leave} />
+      : <WordReviewStudy key={trip.id} initial={trip.run} accent={session.prefs.accent} userId={userId} player={player} files={files} onStep={onStep} onDone={onDone} onExit={leave} />
   }
 
   return <div className="my-space-page">
@@ -148,14 +149,4 @@ export function WordReviewPage({ shellNav, onBack }: { shellNav: AppTopbarNav; o
     </main>
     {settings && session && <WordReviewSettings prefs={session.prefs} failed={prefsFailed} onChange={savePrefs} onClose={() => setSettings(false)} />}
   </div>
-}
-
-/** 取过的图留一个引用，断网时浏览器还能拿出来画。 */
-const pictures = new Map<string, HTMLImageElement>()
-function keepPicture(src: string) {
-  if (pictures.has(src)) return
-  const image = new Image()
-  image.onerror = () => pictures.delete(src)
-  image.src = src
-  pictures.set(src, image)
 }

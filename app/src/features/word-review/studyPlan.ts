@@ -109,7 +109,7 @@ export function skipKnown(run: StudyRun): StudyRun {
   const task = currentTask(run)
   if (task?.stage !== 'guess') return run
   return {
-    ...run, at: run.at + 1,
+    at: run.at + 1, marks: { ...run.marks, [run.at]: 'right' },
     tasks: run.tasks.filter((item, index) => index <= run.at || item.card !== task.card),
   }
 }

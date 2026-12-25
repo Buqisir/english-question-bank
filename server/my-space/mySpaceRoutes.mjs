@@ -161,11 +161,12 @@ export function createMySpaceRoutes() {
           wordsSynced = true
         } catch { listeningToday = undefined }
       }
-      // 该复习的词：复习引擎自己数（先把新收的生词同步成卡）；读不出来就没有这一行，不挡首页。
+      // 今天背词：和背词页同一个数（复习加新词），复习引擎自己数（先把新收的生词同步成卡）；读不出来就没有这一行，不挡首页。
       let reviewToday = 0
       if (context.wordReview && context.session?.accountKind !== 'import_agent') {
         try {
-          reviewToday = timeServerPhase('overview_review', () => context.wordReview.summary(learnerId, { learner: 'self', timeZone: url.searchParams.get('tz') || undefined, sync: !wordsSynced, viewer: viewerFromContext(context) }).today)
+          const { plan } = timeServerPhase('overview_review', () => context.wordReview.summary(learnerId, { learner: 'self', timeZone: url.searchParams.get('tz') || undefined, sync: !wordsSynced, viewer: viewerFromContext(context) }))
+          reviewToday = plan.reviews + plan.newWords
         } catch (error) {
           console.warn(`[my-space] word review count skipped: ${error?.message ?? error}`)
         }

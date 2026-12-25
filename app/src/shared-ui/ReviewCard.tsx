@@ -66,7 +66,7 @@ export function ReviewCard({ face, headword, pos, ipa, gloss, picture, sentence,
   sentence?: ReviewCardSentence | null
   /** 真题句子下面的出处，页面给。 */
   source?: ReactNode
-  /** 答案面最下面的一句话，给了就不放真题句子。 */
+  /** 答案面最下面的一句话，给了就不放真题句子（没有图时两样都放）。 */
   note?: ReactNode
   /** 挖空的那处填上（答对以后），别处不动。 */
   filled?: boolean
@@ -94,11 +94,12 @@ export function ReviewCard({ face, headword, pos, ipa, gloss, picture, sentence,
     {head}
     <p className="eqb-review-card-gloss">{pos && <i lang={/^[a-z]/u.test(pos) ? 'en' : undefined}>{pos}</i>} {gloss}</p>
     {picture && <Picture picture={picture} headword={headword} />}
-    {note ? <p className="eqb-review-card-note">{note}</p> : exam && <section className="eqb-review-card-exam" aria-label="真题里的句子">
+    {exam && (!note || !picture) && <section className="eqb-review-card-exam" aria-label="真题里的句子">
       <StudySentence text={exam.en} places={[exam.target]} />
       {exam.zh && <span>{exam.zh}</span>}
       {source}
     </section>}
+    {note && <p className="eqb-review-card-note">{note}</p>}
   </div>
 }
 

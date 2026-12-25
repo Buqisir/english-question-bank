@@ -97,7 +97,8 @@ export function createStudent({ wordBooks, glossOf } = {}) {
 /** 把一个学生接到一个浏览器环境里。state.mode：ok、offline（断网）、broken（服务器出错）。 */
 export async function connect(browser, student, { edit = session => session, ...options } = {}) {
   const context = await browser.newContext({ deviceScaleFactor: 2, ...options })
-  const state = { mode: 'ok', user: 'u1', posts: [], pageErrors: [] }
+  /** cards：给过页面的卡，按词头找。 */
+  const state = { mode: 'ok', user: 'u1', posts: [], pageErrors: [], cards: new Map() }
   await context.route('**/api/**', async route => {
     const request = route.request()
     const url = new URL(request.url())
@@ -110,7 +111,11 @@ export async function connect(browser, student, { edit = session => session, ...
     if (body) state.posts.push({ pathname: url.pathname, body })
     try {
       switch (url.pathname) {
-        case '/api/word-review/session': return await route.fulfill({ json: edit(student.runtime.session(state.user, { ...student.zone, more: url.searchParams.get('more') === '1' })) })
+        case '/api/word-review/session': {
+          const session = edit(student.runtime.session(state.user, { ...student.zone, more: url.searchParams.get('more') === '1' }))
+          for (const card of [...session.reviews, ...session.newWords]) state.cards.set(card.headword, card)
+          return await route.fulfill({ json: session })
+        }
         case '/api/word-review/summary': return await route.fulfill({ json: student.runtime.summary(state.user, student.zone) })
         case '/api/word-review/answers': return await route.fulfill({ json: student.runtime.answer(state.user, body) })
         case '/api/word-review/undo': return await route.fulfill({ json: student.runtime.undo(state.user, body) })
@@ -121,5 +126,67 @@ export async function connect(browser, student, { edit = session => session, ...
     }
     return route.fulfill({ json: {} })
   })
-  return { context, state }
+  async function open() {
+    const page = await context.newPage()
+    page.setDefaultTimeout(10_000)
+    page.on('pageerror', error => state.pageErrors.push(error.message))
+    return page
+  }
+  return { context, state, open }
+}
+
+/** 现在这一屏在问什么：问法、是哪张卡、对的是第几个选项。看不出来就报错（说明页面没把题说清）。 */
+export async function readTask(page, cards) {
+  const screen = await page.evaluate(() => {
+    const card = document.querySelector('.eqb-review-card')
+    return {
+      face: card?.dataset.face ?? (document.querySelector('.word-study-listen') ? 'listen' : null),
+      head: document.querySelector('.word-study-body h1')?.textContent ?? null,
+      image: document.querySelector('.eqb-review-card img')?.getAttribute('src') ?? null,
+      sentence: card?.querySelector('.eqb-review-card-sentence')?.textContent ?? null,
+      options: [...document.querySelectorAll('.eqb-choice')].map(node => node.children[1].textContent),
+      title: document.querySelector('.topbar-page-title')?.textContent ?? '',
+      progress: document.querySelector('.word-study-body')?.getAttribute('aria-label') ?? '',
+    }
+  })
+  const all = [...cards.values()]
+  const { options } = screen
+  if (!options.length) return { ...screen, ask: screen.face === 'front' ? 'self' : 'answer', card: cards.get(screen.head) }
+  if (screen.face === 'front') {
+    const card = cards.get(screen.head)
+    return { ...screen, ask: 'choice', card, right: options.indexOf(card.gloss) }
+  }
+  if (screen.face === 'listen') {
+    const card = all.find(item => item.choices && item.choices.every(choice => options.includes(choice.text)))
+    return { ...screen, ask: 'listen', card, right: options.indexOf(card.gloss) }
+  }
+  // 图可能是取好放在内存里的，认不出地址：按挖空那句认。
+  const around = (text, start) => screen.sentence.startsWith(text.slice(0, start)) && options.some(word => text.toLowerCase().includes(word.toLowerCase()))
+  const card = screen.image ? all.find(item => options.includes(item.headword) && item.altImage?.en && around(item.altImage.en, item.altImage.en.toLowerCase().indexOf(item.altImage.highlight.toLowerCase())))
+    : all.find(item => options.includes(item.headword) && item.example && screen.sentence.includes(item.example.en.slice(0, item.example.target.start)))
+  return { ...screen, ask: screen.image ? 'fill' : 'cloze', card, right: options.indexOf(card.headword) }
+}
+
+const wait = (page, before) => page.waitForFunction(text => document.querySelector('.word-study-body')?.innerText !== text || !document.querySelector('.word-study-bar'), before)
+const bodyText = page => page.evaluate(() => document.querySelector('.word-study-body')?.innerText ?? '')
+
+/** 答一步：对、错都走完到下一张为止。返回这一步问的是什么。 */
+export async function answerTask(page, cards, { right = true, known = false } = {}) {
+  const task = await readTask(page, cards)
+  const before = await bodyText(page)
+  const press = name => page.getByRole('button', { name }).click()
+  if (task.ask === 'answer') await press(/下一个词|小测这/)
+  else if (task.ask === 'self') {
+    await press('看意思')
+    if (task.progress.startsWith('新词')) await press('下一个词')
+    else await press(right ? /记得/ : /忘了/)
+  } else {
+    await page.locator('.eqb-choice').nth(right ? task.right : (task.right + 1) % task.options.length).click()
+    if (task.progress.startsWith('新词')) await press(right ? known ? '早就认识' : '学一下' : '学这个词')
+    else if (!right) await press('下一个')
+  }
+  await wait(page, before)
+  // 下一张画好、上一张那 0.6 秒过去。
+  await page.waitForFunction(() => !document.querySelector('.word-study-next'))
+  return task
 }

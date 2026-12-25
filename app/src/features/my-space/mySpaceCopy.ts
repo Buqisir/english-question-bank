@@ -35,9 +35,9 @@ export const mySpaceCopy = {
   listeningToday: '今日听力',
   listeningTodayMeta: (remaining: number) => `还剩 ${remaining} 项`,
   listeningTodayAction: '去听',
-  wordReview: '该复习的词',
+  wordReview: '今天背词',
   wordReviewMeta: (count: number) => `${count} 个`,
-  wordReviewAction: '复习',
+  wordReviewAction: '去背',
   groupType: (type: string) => GROUP_TYPE_NAMES[type] ?? '',
 
   notebooks: '听力题本',

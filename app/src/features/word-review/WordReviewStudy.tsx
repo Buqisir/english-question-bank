@@ -11,6 +11,7 @@ import { StickyActionBar } from '../../shared-ui/StickyActionBar.tsx'
 import { UnitTrack } from '../../shared-ui/UnitTrack.tsx'
 import { VolumeFeedbackIcon } from '../../icons/MotionIcons'
 import { advance, comeBackText, currentTask, daysUntil, fillOptions, groupOf, mark, progressOf, skipKnown, type StudyRun } from './studyPlan.ts'
+import type { StudyFiles } from './studyFiles.ts'
 import { audioOf, ipaOf, useSoundState, type WordPlayer } from './wordPlayer.ts'
 
 /** 答对以后停这么久再换下一个；点一下可以早走。 */
@@ -34,11 +35,12 @@ function SourceLink({ card }: { card: StudyCard }) {
     {from.label}<ChevronRight size={14} aria-hidden="true" /></a>
 }
 
-export function WordReviewStudy({ initial, accent, userId, player, onStep, onDone, onExit }: {
+export function WordReviewStudy({ initial, accent, userId, player, files, onStep, onDone, onExit }: {
   initial: StudyRun
   accent: 'uk' | 'us'
   userId: string
   player: WordPlayer
+  files: StudyFiles
   /** 每走一步都报一次，中途退出时首页知道做到哪了。 */
   onStep: (run: StudyRun) => void
   onDone: (run: StudyRun) => void
@@ -58,6 +60,8 @@ export function WordReviewStudy({ initial, accent, userId, player, onStep, onDon
   const task = currentTask(run)!
   const { card, stage, ask } = task
   const clip = audioOf(card, accent)
+  // 图取好了用手上那份；这一张画出来以后不再换，免得闪一下。
+  const [picture, altPicture] = useMemo(() => [card.image, card.altImage].map(item => item && { ...item, src: files.urlOf(item.src) }), [card, files])
   const { play } = player
   const soundState = useSoundState(player)
 
@@ -178,7 +182,7 @@ export function WordReviewStudy({ initial, accent, userId, player, onStep, onDon
   }, [])
 
   const face = {
-    headword: card.headword, pos: card.pos, ipa: ipaOf(card, accent), gloss: card.gloss, picture: card.image, sentence: card.example,
+    headword: card.headword, pos: card.pos, ipa: ipaOf(card, accent), gloss: card.gloss, picture, sentence: card.example,
     source: <SourceLink card={card} />,
     playback: clip ? { play: () => play(clip), state: soundState } : undefined,
   }
@@ -199,7 +203,7 @@ export function WordReviewStudy({ initial, accent, userId, player, onStep, onDon
     bar = <Button tone="primary" size="pill" onClick={next}>下一个</Button>
   } else if (asksChoice) {
     content = <>
-      {ask === 'fill' ? <ReviewCard face="blank" {...face} filled={right} picture={card.altImage} />
+      {ask === 'fill' ? <ReviewCard face="blank" {...face} filled={right} picture={altPicture} />
         : ask === 'cloze' ? <ReviewCard face="blank" {...face} filled={right} picture={null} />
           : ask === 'listen' ? <button type="button" className="word-study-listen" aria-label="再听一遍" onClick={() => clip && play(clip)}>
             <span className="word-study-listen-disc"><VolumeFeedbackIcon size={30} state={soundState} /></span>
@@ -220,13 +224,11 @@ export function WordReviewStudy({ initial, accent, userId, player, onStep, onDon
     bar = <div className="word-study-flip" data-undo={last ? '' : undefined}>{last && undoKey}<Button tone="primary" size="pill" onClick={flip}>看意思</Button></div>
   } else {
     content = <ReviewCard face="back" {...face} />
-    bar = <div className="word-study-pair">{stage === 'guess' ? <>
-      <Button tone="strong" size="pill" onClick={know}>早就认识</Button>
-      <Button tone="primary" size="pill" onClick={skipTeach}>下一个词</Button>
-    </> : <>
+    // 没有选项的新词判不出猜没猜对，不给「早就认识」：都进小测。
+    bar = stage === 'guess' ? <Button tone="primary" size="pill" onClick={skipTeach}>下一个词</Button> : <div className="word-study-pair">
       <Button tone="strong" size="pill" onClick={() => rate(false)}><span className="word-study-key">忘了<small>末尾再来</small></span></Button>
       <Button tone="primary" size="pill" onClick={() => rate(true)}><span className="word-study-key">记得<small>{comeBackText(task.again ? 1 : daysUntil(card.nextIfGood))}</small></span></Button>
-    </>}</div>
+    </div>
   }
 
   const progress = progressOf(run)
