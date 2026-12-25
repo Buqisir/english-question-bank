@@ -478,7 +478,7 @@ export async function fetchPaperVocabReport(paperId: string, version: string | n
 // —— 真题词频看板、按词找篇章（獭獭词典第一档，2026-12-10）——
 
 export type OtterGroupType = 'reading' | 'sevenChoices' | 'cloze' | 'grammarFill' | 'listening' | 'writing' | 'errorCorrection' | 'other'
-export type OtterLevel = 'required' | 'elective' | 'initial' | 'beyond' | 'phrase' | 'root' | 'derived' | 'lateDerived' | 'other'
+export type OtterLevel = 'required' | 'elective' | 'initial' | 'beyond' | 'phrase' | 'root' | 'derived' | 'late' | 'lateDerived' | 'other'
 export type OtterLevelFilter = 'senior' | 'required' | 'elective' | 'initial' | 'beyond' | 'phrase' | 'all'
 export type OtterFrequencySort = 'recent' | 'real' | 'mock' | 'papers' | 'alpha'
 

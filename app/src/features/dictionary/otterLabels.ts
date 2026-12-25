@@ -22,12 +22,13 @@ export const LEVEL_LABELS: Record<OtterLevel, string> = {
   phrase: '短语',
   root: '课标词根',
   derived: '课标派生词',
+  late: '3100 词',
   lateDerived: '3100 派生词',
   other: '',
 }
 
 export const LEVEL_FILTERS: { key: OtterLevelFilter; label: string; levels: OtterLevel[] }[] = [
-  { key: 'senior', label: '高中词', levels: ['required', 'elective'] },
+  { key: 'senior', label: '高中词', levels: ['required', 'elective', 'late'] },
   { key: 'required', label: '必修', levels: ['required'] },
   { key: 'elective', label: '选择性必修', levels: ['elective'] },
   { key: 'phrase', label: '短语', levels: ['phrase'] },

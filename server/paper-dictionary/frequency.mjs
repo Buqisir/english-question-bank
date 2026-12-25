@@ -33,10 +33,11 @@ const SORTS = new Set(['recent', 'real', 'papers', 'alpha'])
 // root：课标只收了派生词的词根（contribute ← contribution，curriculumRoot），只进「全部」，不归超纲（规划线程 12-16 定）。
 // derived：由课标词派生、合成的常用词（carefully、wildlife，indexTier，BUB-518 12-17 升词条），同样只进「全部」、不归超纲。
 // 超纲、派生两档听词汇报告的归类（words.json，BUB-634），和词条页的「超纲」标签同一个判断：
-// lateDerived：基础词只在 3100 词表里的派生词（controversy）；other：课标词的另一种写法、语气词、缩写、拼音，不写标签。
-export const LEVELS = ['required', 'elective', 'initial', 'beyond', 'phrase', 'root', 'derived', 'lateDerived', 'other']
+// late：只在 3100 词表里的词（bias），和必修、选择性必修一起进「高中词」；lateDerived：由这类词派生的（controversy）；
+// other：课标词的另一种写法、语气词、缩写、拼音，和在 3000 里但附录没标层级的（dad、bye），不写标签；义教课标有的算 initial。
+export const LEVELS = ['required', 'elective', 'initial', 'beyond', 'phrase', 'root', 'derived', 'late', 'lateDerived', 'other']
 const LEVEL_FILTERS = {
-  senior: new Set(['required', 'elective']),
+  senior: new Set(['required', 'elective', 'late']),
   required: new Set(['required']),
   elective: new Set(['elective']),
   initial: new Set(['initial']),
@@ -73,9 +74,12 @@ export function levelOf({ headword, kind, lists = [], curriculumRoot = false, in
   const known = knownTier({ indexTier }) || lists.includes(CURRICULUM_DERIVED_LIST)
   if (tables && offSyllabusLabel(tables, { headword, kind, lists, curriculumRoot: root, indexTier: known ? 'derived' : null })) return 'beyond'
   if (root) return 'root'
-  if (!known && lists.length) return 'required'
+  // 附录里没标层级的不猜：义教课标有的算初中；只在 3100 的单独一档，其余不写标签。
+  const row = tables?.words.get(wordForm(headword))
+  if (!known && row?.[0] === 'listed' && row[1] === 'junior') return 'initial'
+  if (!known && lists.length) return lists.includes('3100') && !lists.includes('3000') ? 'late' : 'other'
   if (tables) {
-    const judged = tables.words.get(wordForm(headword))?.[0]
+    const judged = row?.[0]
     if (judged === 'only-3100') return 'lateDerived'
     return ['derived', 'listed-derived'].includes(judged) || !judged && known ? 'derived' : 'other'
   }

@@ -88,6 +88,7 @@ try {
     // 看板分档、词条页标签、报告归类三处对得上：标签由上面和报告对过，看板的「超纲」档就是有标签的那些。
     const levels = readCurriculumLevels(rootDir)
     const total = {}
+    const unmarked = [] // 在 3000 里、附录却没标层级的
     for (const entry of formal) {
       const level = levelOf(entry, levels, tables)
       total[level] = (total[level] ?? 0) + 1
@@ -99,7 +100,14 @@ try {
       if (level === 'lateDerived') assert.equal(judged, 'only-3100', entry.entryId)
       if (level === 'derived') assert([undefined, 'derived', 'listed-derived'].includes(judged), `${entry.entryId} 报告归成 ${judged}，看板写课标派生词`)
       assert(LEVELS.includes(level), entry.entryId)
+      const tagged = levels.get(entry.headword.toLowerCase())
+      if (['required', 'elective'].includes(level)) assert.equal(tagged, level, `${entry.entryId} 课标附录没标 ${level}`)
+      if (level === 'initial') assert(tagged === 'initial' || entry.yiwuLists?.length, `${entry.entryId} 附录和义教课标都没标初中`)
+      if (!tagged && entry.yiwuLists?.length && entry.lists?.length) assert.equal(level, 'initial', `${entry.entryId} 义教课标有，在 words.json 写 ["listed","junior"]`)
+      if (level === 'late') assert(entry.lists.includes('3100') && !entry.lists.includes('3000'), entry.entryId)
+      if (level === 'other' && entry.lists?.includes('3000')) unmarked.push(entry.headword)
     }
+    assert(unmarked.length <= 12, `附录没标层级的 3000 词变多了：${unmarked.join(' ')}`)
     assert.equal(Object.values(total).reduce((sum, n) => sum + n, 0), formal.length)
     for (const [headword, indexTier, want] of [['beggar', 'derived', 'beyond'], ['academy', 'offSyllabus', 'derived'], ['controversy', 'offSyllabus', 'lateDerived'], ['oh', 'offSyllabus', 'other']]) {
       assert.equal(levelOf({ headword, kind: 'word', indexTier }, levels, tables), want, headword)
