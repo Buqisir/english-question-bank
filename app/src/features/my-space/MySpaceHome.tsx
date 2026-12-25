@@ -3,7 +3,7 @@
  * 调研：https://claude.ai/artifact/M3isQ1HiprNC7GtbJU59Xv 。
  *
  * 一页四段，从上到下：窗外（小海湾）、桌上（正在做的）、架子（我的东西）、我的进展。
- * - 桌上最多一大两小：正在组的草稿卷是一张摊开的卷子，听力和该复习的词是两件小的。没有就不摆，不凑数。
+ * - 桌上最多一大两小：正在组的草稿卷是一张摊开的卷子，听力和今天背词是两件小的。没有就不摆，不凑数。
  * - 架子六件位置写死（草稿卷、听力题本、生词本、过生词、已保存的 PDF、字帖），不按最近用过换位置：东西一直在原处才找得到。
  *   还没有的留一个浅印子和一句话。厚薄跟着份数走。单独一个去处的东西自己占一件，不挂在别的东西下面当小字。
  * - 画面（shared-ui/deskObjects）全部 aria-hidden，点它等于点旁边的名字；读屏和键盘只走文字链接。
@@ -52,7 +52,7 @@ export type MySpaceHomeNav = {
   onOpenVocabularyNotebook?: (paperId?: string) => void
   /** 过生词；给了 setId 就直接打开那一组。 */
   onOpenVocabularyReview?: (setId?: string) => void
-  /** 该复习的词（单词复习页）。 */
+  /** 今天背词（单词复习页）。 */
   onOpenWordReview?: () => void
   /** 去找题页（刚注册、桌上还空着时）。 */
   onFindQuestions: () => void
