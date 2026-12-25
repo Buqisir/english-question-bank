@@ -150,6 +150,8 @@ try {
   assert.deepEqual(reviewed.of('quoll'), ['pending/unjudged'])
   assert.deepEqual(reviewed.of('grue'), ['explained/defined'])
   assert.deepEqual(reviewed.of('rose'), ['excluded/name', 'junior/list'], '同一写法大小写分开认')
+  assert.deepEqual(run('He saw Marvo a day ago. Marvo’s day.', { textSha: 'x', names: ['Marvo'] }).of('a'), ['junior/list'], '专名后面的 a 是另一个词')
+  assert.deepEqual(run('Marvo’s day.', { textSha: 'x', names: ['Marvo'] }).of('marvo'), ['excluded/name'], '专名的所有格也算专名')
   assert.deepEqual(reviewed.of('bill'), ['junior/list', 'excluded/name'], '同一写法按那一句的第几次单独定')
   for (const token of reviewed.tokens) assert.equal(passage.slice(token.start, token.end).toLowerCase(), token.form)
   assert.deepEqual(run(passage, { ...judgment, asked: ['vendor'] }).of('vendor'), ['excluded/asked'], '猜词题考的词也不标黄')

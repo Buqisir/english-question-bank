@@ -50,6 +50,11 @@ const NUMBERS = new Set(('zero one ones two three four five six seven eight nine
 
 const curly = text => text.replaceAll("'", '’')
 export const wordForm = surface => curly(surface.toLowerCase()).replace(/(’s|’)$/u, '')
+// 专名带所有格（Swift’s、James’）时连着算；后面隔开的 a、I 是另一个词。
+const nameEnd = (text, hit) => {
+  const end = hit.index + hit[0].length
+  return end + (/^’s?(?![a-z])/u.exec(text.slice(end, end + 3))?.[0].length ?? 0)
+}
 const escape = text => text.replace(/[.*+?^${}()|[\]\\/]/gu, '\\$&')
 const sha = text => createHash('sha256').update(text, 'utf8').digest('hex').slice(0, 12)
 /** 判定时的正文指纹：只看词的次序，空白、标点、题号和提示词不算（排版返修不必重判）。 */
@@ -185,9 +190,9 @@ export function classifyPassage(source, { family, judgment = null, lexicon, tabl
   const changed = reviewed && judgment.textSha !== passageTextSha(source)
   const names = []
   for (const name of [...judgment?.names ?? []].sort((a, b) => b.length - a.length)) {
-    for (const hit of text.matchAll(new RegExp(`(?<![A-Za-z])${escape(curly(name))}(?![a-z])`, 'gu'))) names.push([hit.index, hit.index + hit[0].length + 2, 'name', name])
+    for (const hit of text.matchAll(new RegExp(`(?<![A-Za-z])${escape(curly(name))}(?![a-z])`, 'gu'))) names.push([hit.index, nameEnd(text, hit), 'name', name])
   }
-  for (const hit of text.matchAll(URL_LIKE)) names.push([hit.index, hit.index + hit[0].length + 2, 'url', null])
+  for (const hit of text.matchAll(URL_LIKE)) names.push([hit.index, nameEnd(text, hit), 'url', null])
   const notes = new Map()
   for (const hit of text.matchAll(NOTE)) {
     const form = wordForm(hit[1])
