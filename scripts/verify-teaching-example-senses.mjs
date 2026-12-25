@@ -7,6 +7,7 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { createWordBook, WORD_BOOK_IDS, wordBookFile } from '../server/word-review/wordBook.mjs'
+import { usableExamSentence, wholeSentence } from './word-books/build-runtime-books.mjs'
 import { loadOtterEntries, readJson } from './word-books/sources.mjs'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
@@ -18,6 +19,13 @@ for (const entry of loadOtterEntries().values()) for (const sense of entry.sense
 const live = (id) => senses.has(id) && !Object.hasOwn(moves, id)
 for (const row of readJson('data/vocabulary/word-books/sense-alignment-v1.json').rows) {
   assert.ok(row.senseId === null || live(row.senseId), `对照表 ${row.headword}「${row.teachingSense}」指到的 ${row.senseId} 不在用`)
+}
+
+// 真题例句只要整句：选项里的半句、标题、只剩半边引号的都不行，正常的陈述句要认得。
+for (const half of ['Provincial government officials.', 'To pursue further education.', 'In a church on the edge of town.', '“Think of a rubber band.', 'Putting more effort into renewables every year.',
+  'Unexpected Benefits of Volunteering as a Family.', 'The design of Galton’s experiment on this page.']) assert.ok(!wholeSentence(half), `半句没拦住：${half}`)
+for (const whole of ['The crowd surrounded her at a respectful distance.', 'He pulled and bit the wire.', 'In 1511, Tan wrote a book about her life.', 'Writing an essay is a difficult process.', 'Jeff broke two eggs into a plate.']) {
+  assert.ok(wholeSentence(whole), `整句没认出来：${whole}`)
 }
 
 // 上线用的精简词书（BUB-698）：词义撤了或搬走了要重出，不然学生学到的是词典里没有的意思。
@@ -32,6 +40,10 @@ for (const bookId of WORD_BOOK_IDS) {
     assert.ok(senseKey === `sense:${card.senseId}` && entryId === card.entryId && live(card.senseId), `${label} 不在用，先重跑 build-word-books.mjs，再跑 build-runtime-books.mjs`)
     const { en, target } = card.example
     assert.ok(target.start >= 0 && target.end > target.start && target.end <= en.length, `${label} 例句标不出目标词`)
+    if (card.example.from) {
+      assert.ok(senses.get(card.senseId).examples.some((example) => example.text === en && example.source.groupId === card.example.from.groupId && usableExamSentence(example, { notes: true })),
+        `${label} 真题例句要是正文里的整句（不用选项和题干）：${en}`)
+    }
     assert.ok(card.gloss && card.distractors.length === 2 && new Set([card.gloss, ...card.distractors.map(({ text }) => text)]).size === 3, `${label} 三个选项不对`)
     for (const src of [card.image?.src, ...card.altImages.map((image) => image.src), card.audio?.uk, card.audio?.us]) {
       if (src) assert.ok(existsSync(`${root}/app/public${src}`), `${label} 缺 ${src}`)

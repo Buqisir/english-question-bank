@@ -28,14 +28,41 @@ function rangeOf(sentence, highlight) {
   return match ? { start: match.index, end: match.index + match[0].length } : null
 }
 
+// 一定是谓语的几种：助动词、be、情态动词；人称代词后面紧跟的词；和过去分词不同形的过去式；实义动词的 -s / -ed 后面紧跟宾语。
+// 单看词形分不出的（built 可能是修饰语）不算。
+const FINITE = /\b(?:am|is|are|was|were|has|have|had|do|does|did|can|could|will|would|shall|should|may|might|must|cannot)\b|\p{L}[’'](?:re|ve|ll|m|d)\b|n[’']t\b|\b(?:it|that|there|he|she|what|who|here)[’']s\b/iu
+const SUBJECT_VERB = /\b(?:I|[Yy]ou|[Hh]e|[Ss]he|[Ii]t|[Ww]e|[Tt]hey|[Tt]here|[Ee]veryone|[Pp]eople)\s+(?!and\b|or\b|to\b|of\b|in\b|on\b|at\b|for\b|with\b|from\b|by\b|as\b|but\b|the\b|a\b|an\b|my\b|your\b|his\b|her\b)(?:\p{L}+ly\s+)?\p{L}{2,}/u
+const PAST = /\p{L}\s(?:broke|gave|took|went|came|began|ran|wrote|saw|knew|grew|threw|drove|chose|spoke|rose|fell|ate|drank|sang|flew|wore|drew|became|forgot|woke|shook|stole|swam)\b/u
+const VERB_OBJECT = /\p{L}\s(?:\p{Ll}{2,}(?:[^s\P{Ll}]s|ed)|stood|found|made|left|felt|kept|held|brought|told|said|met|sat|led|built|won|lost|sent|spent|bought|taught|thought|caught|put)\s(?:the|an?|his|her|their|its|our|my|your|them|him|us|me|it)\b/u
+/** 开头是介词短语、不定式或 -ing：后面要有逗号，逗号后面是一句。 */
+const OPENS_HALF = /^(?:To|By|In|On|At|For|From|With|Without|After|Before|Of|About|Through|During|As|If|When|While|Because|Although|Though|Since|Unless|Until|Whether|That|Which|Who|Whose|\p{Lu}\p{L}+ing)\b/u
+const count = (text, mark) => text.split(mark).length - 1
+
+/** 是不是完整的一句：至少 6 个词，有主语和谓语，引号括号成对。宁可漏掉好句子（有教学句顶上），不放半句进来。 */
+export function wholeSentence(text) {
+  if (!/^["“‘]?\p{Lu}/u.test(text) || !/[.!?]["”’]?$/u.test(text)) return false
+  if (count(text, '“') !== count(text, '”') || count(text, '"') % 2 || count(text, '(') !== count(text, ')') || count(text, '（') !== count(text, '）')) return false
+  // 句子里夹着的另一句的后半截（… said. He …）也不要。
+  const plain = text.replace(/["“”‘]/gu, '')
+  if ((plain.match(/[\p{L}\p{N}][\p{L}\p{N}’'.-]*/gu) ?? []).length < 6) return false
+  const hasClause = (part) => [FINITE, SUBJECT_VERB, PAST, VERB_OBJECT].some((sign) => sign.test(part))
+  if (!OPENS_HALF.test(plain)) return hasClause(plain)
+  const comma = plain.indexOf(',')
+  // -ing 开头的也可能是主语（Reading is …）：助动词要在前几个词里。
+  return (comma > 0 && hasClause(plain.slice(comma + 1))) || (/^\p{Lu}\p{L}+ing\b/u.test(plain) && FINITE.test(plain.split(/\s+/u).slice(1, 5).join(' ')))
+}
+
+/** 只要连续文本里的句子：选项和题干在台账里只有题号、没有段落号。改错题的原文故意有错，应用文的是写作要求，也不要。 */
+const fromPassage = ({ groupId, locator }) => Boolean(locator.paragraphId) && !/error-correction|writing[-.]application/u.test(groupId)
+
 /**
  * 短而干净、标得出目标词的真题句：不带题号空格（__47__）、是完整的一句、不带中文注释。
  * notes: true 放宽到可以带卷面上的中文注释，但不能紧跟在目标词后面（那就是答案）。
  */
-export function usableExamSentence({ text, target, tier }, { notes = false } = {}) {
+export function usableExamSentence({ text, target, tier, source }, { notes = false } = {}) {
   const chinese = notes ? /^\s*[（(]\p{Script=Han}/u.test(text.slice(target?.end)) : /\p{Script=Han}/u.test(text)
-  return tier === 'gaokao' && text.length <= MAX_SENTENCE && !chinese && !/_{2,}|…|\n|\s{2,}/u.test(text)
-    && /^["'“‘]?[A-Z]/u.test(text) && /[.!?]["'”’]?$/u.test(text)
+  return tier === 'gaokao' && fromPassage(source) && text.length <= MAX_SENTENCE && !chinese && !/_{2,}|…|\n|\s{2,}|--|%\p{L}/u.test(text)
+    && wholeSentence(text)
     && Number.isInteger(target?.start) && target.end > target.start && target.end <= text.length
 }
 
@@ -65,21 +92,20 @@ function surfaceOf({ source, target }, entryId) {
   return ledgers.get(paperId).get([entryId, locator.paragraphId ?? locator.questionId, locator.sentence, target.start, target.end].join('|'))
 }
 
-function exampleOf(card, sense, pictures, spellings) {
-  const exam = (options) => {
-    const best = (sense?.examples ?? []).filter((example) => usableExamSentence(example, options) && targetFits(example, { surface: surfaceOf(example, card.entryId), spellings }))
-      .sort((a, b) => Math.abs(a.text.length - IDEAL_SENTENCE) - Math.abs(b.text.length - IDEAL_SENTENCE) || a.exampleId.localeCompare(b.exampleId))[0]
-    return best ? { en: best.text, zh: null, target: { start: best.target.start, end: best.target.end },
-      from: { paperId: best.source.paperId, groupId: best.source.groupId } } : null
-  }
-  const clean = exam()
-  if (clean) return clean
-  const written = [...card.teachingExamples, ...pictures.flatMap(({ caption }) => caption ?? [])]
-  for (const { english, chinese, highlight } of written) {
+/** used：前面的卡已经用过的句子。能不重就不重，都用过了才重。 */
+function exampleOf(card, sense, pictures, spellings, used) {
+  const exam = (options) => (sense?.examples ?? [])
+    .filter((example) => usableExamSentence(example, options) && targetFits(example, { surface: surfaceOf(example, card.entryId), spellings }))
+    .sort((a, b) => Math.abs(a.text.length - IDEAL_SENTENCE) - Math.abs(b.text.length - IDEAL_SENTENCE) || a.exampleId.localeCompare(b.exampleId))
+    .map(({ text, target, source }) => ({ en: text, zh: null, target: { start: target.start, end: target.end }, from: { paperId: source.paperId, groupId: source.groupId } }))
+  const written = [...card.teachingExamples, ...pictures.flatMap(({ caption }) => caption ?? [])].flatMap(({ english, chinese, highlight }) => {
     const target = rangeOf(english, highlight)
-    if (target) return { en: english, zh: chinese ?? null, target, from: null }
-  }
-  return exam({ notes: true })
+    return target ? [{ en: english, zh: chinese ?? null, target, from: null }] : []
+  })
+  const all = [...exam(), ...written, ...exam({ notes: true })]
+  const best = all.find(({ en }) => !used.has(en)) ?? all[0] ?? null
+  if (best) used.add(best.en)
+  return best
 }
 
 const picture = (base, { image, caption }) => ({
@@ -90,10 +116,10 @@ const picture = (base, { image, caption }) => ({
 /** 能给学生看的图。句子图离开它的句子看不懂，没有句子就不要。 */
 const showable = ({ image, caption }) => Boolean(image?.display && image.set && (image.mode !== 'sentence-scene' || caption?.english))
 
-export function runtimeCard({ card, sense, forms = [], rotation = [], basePath }) {
+export function runtimeCard({ card, sense, forms = [], rotation = [], basePath, used = new Set() }) {
   const main = [{ image: card.image, caption: card.image?.boundExample }].filter(showable)
   const others = rotation.map((image) => ({ image, caption: image.caption })).filter(showable)
-  const example = exampleOf(card, sense, [...main, ...others], new Set([card.headword, ...forms].map((form) => form.toLowerCase())))
+  const example = exampleOf(card, sense, [...main, ...others], new Set([card.headword, ...forms].map((form) => form.toLowerCase())), used)
   if (!example) throw new Error(`${card.senseId}：真题句、教学句、图上的句子一句都没有`)
   const choices = card.distractors.map(({ gloss, fromHeadword }) => ({ text: gloss, fromHeadword }))
   if (choices.length !== 2) throw new Error(`${card.senseId}：干扰项不是两个`)
@@ -125,6 +151,7 @@ export function buildRuntimeBook({ bookId, senses }) {
   const cardOf = new Map(cards.map((card) => [card.key, card]))
   const rotationOf = new Map(readJson('server/paper-dictionary/otter-data/sense-assets-v2.json').rows.map((row) => [row.senseId, row.rotation]))
   const seen = new Set()
+  const used = new Set()
   // 真题里出现得多的在前，一样多按词频。
   return [...items].sort((a, b) => b.counts.gaokao - a.counts.gaokao || rankOf(a) - rankOf(b))
     .flatMap((item) => (senses === 'all' ? item.cards : item.cards.slice(0, 1)))
@@ -134,7 +161,7 @@ export function buildRuntimeBook({ bookId, senses }) {
       const entry = readJson(`server/paper-dictionary/otter-data/entries/${card.entryId.replaceAll(':', '-')}.json`)
       const sense = entry.senses.find(({ senseId }) => senseId === card.senseId)
       if (!sense) throw new Error(`${card.senseId} 不在词典里，先重跑 build-word-books.mjs`)
-      return runtimeCard({ card, sense, forms: entry.forms.map((form) => form.form ?? form), rotation: rotationOf.get(card.senseId) ?? [], basePath })
+      return runtimeCard({ card, sense, forms: entry.forms.map((form) => form.form ?? form), rotation: rotationOf.get(card.senseId) ?? [], basePath, used })
     })
 }
 
