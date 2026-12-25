@@ -700,7 +700,8 @@ export function createWordReviewRuntime({
           total: counts.total || 0,
           reviewedToday: store.answeredCardsSince(userId, learner, dayStart, kinds),
           // 背词页今天给几个。上面几个数是旧页面用的，按旧的每日上限算。
-          ...(sources === 'listening' ? {} : { plan: planOf(wordsToday(store, db, userId, { learner, at, timeZone, prefs, unread, viewer })) }),
+          // started：背过没有（答过任何一次单词）。没背过的首页不显示当天的数。
+          ...(sources === 'listening' ? {} : { started: Boolean(store.lastWordAnswer(userId, learner)), plan: planOf(wordsToday(store, db, userId, { learner, at, timeZone, prefs, unread, viewer })) }),
         }
       })
     },

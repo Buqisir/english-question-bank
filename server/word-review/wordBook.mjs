@@ -85,6 +85,15 @@ export function createWordBooks(books = Object.fromEntries(WORD_BOOK_IDS.map((id
   }
 }
 
+/**
+ * 小测里先给哪张图：选项是单词原形，句中也是原形的读得通，排最前；再是句中变了形的；没有句子的最后。
+ * 构建时按它排，出卡时只在最好的那一档里轮换。
+ */
+export const quizImageRank = ({ en, target }, headword) => {
+  if (!en || !target) return 2
+  return en.slice(target.start, target.end).toLowerCase() === headword.toLowerCase() ? 0 : 1
+}
+
 export function wordBookText(cards, head = {}) {
   const lines = cards.map((card) => JSON.stringify(card))
   const index = cards.map((card, i) => [card.senseKey, card.entryId, Buffer.byteLength(lines[i])])

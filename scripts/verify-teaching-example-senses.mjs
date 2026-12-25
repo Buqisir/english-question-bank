@@ -6,7 +6,8 @@ import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { createWordBook, WORD_BOOK_IDS, wordBookFile } from '../server/word-review/wordBook.mjs'
+import { createWordBook, quizImageRank, WORD_BOOK_IDS, wordBookFile } from '../server/word-review/wordBook.mjs'
+import { plainPos } from '../shared/word-books/pos.mjs'
 import { usableExamSentence, wholeSentence } from './word-books/build-runtime-books.mjs'
 import { loadOtterEntries, readJson } from './word-books/sources.mjs'
 
@@ -41,6 +42,12 @@ for (const bookId of WORD_BOOK_IDS) {
     const { en, target } = card.example
     assert.ok(target.start >= 0 && target.end > target.start && target.end <= en.length, `${label} 例句标不出目标词`)
     assert.ok(!/^\s*[（(][^）)]*\p{Script=Han}/u.test(en.slice(target.end)), `${label} 目标词后面紧跟着中文注释，等于给了答案：${en}`)
+    assert.equal(card.pos, plainPos(card.pos), `${label} 词性写法没统一：${card.pos}`)
+    for (const image of [card.image, ...card.altImages]) {
+      if (image?.en) assert.ok(image.target && !/^\p{L}/u.test(image.en.slice(image.target.end)) && !/\p{L}$/u.test(image.en.slice(0, image.target.start)), `${label} 图的句子标不出整个目标词：${image.en}`)
+    }
+    const ranks = card.altImages.map((image) => quizImageRank(image, card.headword))
+    assert.ok(ranks.every((rank, i) => i === 0 || rank >= ranks[i - 1]), `${label} 小测的图没把原形的排前面`)
     if (card.example.from) {
       assert.ok(senses.get(card.senseId).examples.some((example) => example.text === en && example.source.groupId === card.example.from.groupId && usableExamSentence(example, { notes: true })),
         `${label} 真题例句要是正文里的整句（不用选项和题干）：${en}`)

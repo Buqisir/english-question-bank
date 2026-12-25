@@ -11,7 +11,8 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { readJson, ROOT } from './sources.mjs'
-import { wordBookFile, wordBookText } from '../../server/word-review/wordBook.mjs'
+import { plainPos } from '../../shared/word-books/pos.mjs'
+import { quizImageRank, wordBookFile, wordBookText } from '../../server/word-review/wordBook.mjs'
 
 export const BOOKS = [{ bookId: 'gaokao-core', senses: 'primary' }]
 export const MAX_SENTENCE = 130
@@ -20,11 +21,11 @@ const IDEAL_SENTENCE = 75
 
 const DATA = 'data/vocabulary/word-books'
 
-/** 句中的目标词（UTF-16 区间）；先按整词找，再按写法找。 */
+/** 句中的目标词（UTF-16 区间）；先按整词找；没有就找含着它的那个词（标的是 mushroom，句里是 mushrooms）。 */
 function rangeOf(sentence, highlight) {
   if (!highlight) return null
   const escaped = highlight.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')
-  const match = new RegExp(`(?<![\\p{L}\\p{N}])${escaped}(?![\\p{L}\\p{N}])`, 'iu').exec(sentence) ?? new RegExp(escaped, 'iu').exec(sentence)
+  const match = new RegExp(`(?<![\\p{L}\\p{N}])${escaped}(?![\\p{L}\\p{N}])`, 'iu').exec(sentence) ?? new RegExp(`\\p{L}*${escaped}\\p{L}*`, 'iu').exec(sentence)
   return match ? { start: match.index, end: match.index + match[0].length } : null
 }
 
@@ -123,6 +124,7 @@ function exampleOf(card, sense, { main, others }, spellings, used) {
 const picture = (base, { image, caption }) => ({
   src: `${base}/${image.set}/${image.file}`, width: image.width ?? null, height: image.height ?? null, alt: image.alt ?? '',
   en: caption?.english ?? null, zh: caption?.chinese ?? null, highlight: caption?.highlight ?? null,
+  target: caption?.english ? rangeOf(caption.english, caption.highlight) : null,
 })
 
 /** 能给学生看的图。句子图离开它的句子看不懂，没有句子就不要。 */
@@ -130,7 +132,9 @@ const showable = ({ image, caption }) => Boolean(image?.display && image.set && 
 
 export function runtimeCard({ card, sense, forms = [], rotation = [], basePath, used = new Set() }) {
   const main = [{ image: card.image, caption: card.image?.boundExample }].filter(showable)
-  const others = rotation.map((image) => ({ image, caption: image.caption })).filter(showable)
+  const headword = card.headwordForm ?? card.headword
+  const rank = ({ caption }) => quizImageRank({ en: caption?.english, target: rangeOf(caption?.english ?? '', caption?.highlight) }, headword)
+  const others = rotation.map((image) => ({ image, caption: image.caption })).filter(showable).sort((a, b) => rank(a) - rank(b))
   const example = exampleOf(card, sense, { main, others }, new Set([card.headword, ...forms].map((form) => form.toLowerCase())), used)
   if (!example) throw new Error(`${card.senseId}：真题句、教学句、图上的句子一句都没有`)
   const choices = card.distractors.map(({ gloss, fromHeadword }) => ({ text: gloss, fromHeadword }))
@@ -140,8 +144,8 @@ export function runtimeCard({ card, sense, forms = [], rotation = [], basePath, 
     senseKey: `sense:${card.senseId}`,
     entryId: card.entryId,
     senseId: card.senseId,
-    headword: card.headwordForm ?? card.headword,
-    pos: card.pos,
+    headword,
+    pos: plainPos(card.pos),
     ipa: { uk: card.phonetics?.uk ?? null, us: card.phonetics?.us ?? null },
     audio: card.audio ? { uk: audio('uk'), us: audio('us') } : null,
     gloss: card.glossShort,

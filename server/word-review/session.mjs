@@ -2,7 +2,9 @@
 // 接口说明：Linear BUB-698。不给任何「积压、逾期、欠几天」的数：学生停几天回来，看到的只是今天这一份。
 import { createEmptyCard, Rating, State } from 'ts-fsrs'
 import { shortGloss } from '../../shared/word-books/shortGloss.mjs'
+import { plainPos } from '../../shared/word-books/pos.mjs'
 import { cardStateFromRow } from './store.mjs'
+import { quizImageRank } from './wordBook.mjs'
 import {
   DAY_MS, dailyCapacity, dayMode, loadCounter, localDayAfter, minutesFor, mixNewWords, orderChoices, PLAN, portion, secondsPerReview, spreadDue, startOfLocalDay,
 } from './plan.mjs'
@@ -121,13 +123,14 @@ export function buildSession(input) {
     ], keys[0], dayStart) : null
     const settled = row?.state === State.Review && row.scheduled_days >= PLAN.selfFromDays
     const wantsSelf = prefs.checkMode === 'self' || (prefs.checkMode === 'auto' && settled)
-    const alternatives = content?.altImages ?? []
+    const ranks = (content?.altImages ?? []).map((image) => quizImageRank(image, content.headword))
+    const alternatives = (content?.altImages ?? []).filter((_, i) => ranks[i] === Math.min(...ranks))
     return {
       cardId: row?.id ?? null,
       senseKey: keys[0],
       source: row?.source_kind ?? 'course',
       headword: row?.source_kind === 'notebook' ? row.headword : content?.headword ?? row.headword,
-      pos: gloss?.pos ?? content?.pos ?? null,
+      pos: plainPos(gloss?.pos ?? content?.pos),
       ipa: content?.ipa ?? { uk: null, us: row?.ipa ?? null },
       audio: content?.audio ?? null,
       gloss: short,
