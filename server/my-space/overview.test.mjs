@@ -420,7 +420,7 @@ test('overview carries the preview of the draft on the desk and of the one on th
   assert.deepEqual(overview.shelf.drafts.recent.map(row => [row.id, row.preview?.paragraphs[0]]), [['d2', undefined], ['d1', 'Text A']])
   // 没背过：只介绍，不报今天几个；没有可背的就没有这一行。
   const rowsOf = wordStudy => buildMySpaceOverview({ db, learnerId: 'u1', wordStudy }).today.rows.filter(row => row.source === 'word-review')
-  assert.deepEqual(rowsOf({ today: 10, studied: false, bookWords: 1499, notebookWords: 3 }), [{ module: 'vocabulary', kind: 'intro', source: 'word-review', bookWords: 1499, notebookWords: 3, at: null }])
+  assert.deepEqual(rowsOf({ today: 10, studied: false, bookWords: 1499, notebookWords: 3, firstWord: 'paragraph' }), [{ module: 'vocabulary', kind: 'intro', source: 'word-review', bookWords: 1499, notebookWords: 3, firstWord: 'paragraph', at: null }])
   assert.deepEqual(rowsOf({ today: 0, studied: false, bookWords: 0, notebookWords: 0 }), [])
   assert.deepEqual(rowsOf({ today: 0, studied: true, bookWords: 1499, notebookWords: 0 }), [])
   // 题库读不出来：没有小样，首页照常。

@@ -265,7 +265,7 @@ export function buildMySpaceOverview({ db, learnerId, listening = true, labelSna
   if (wordStudy?.studied) {
     if (wordStudy.today > 0) candidates.push({ module: 'vocabulary', kind: 'due', source: 'word-review', count: wordStudy.today, at: null })
   } else if (wordStudy && (wordStudy.bookWords || wordStudy.notebookWords)) {
-    candidates.push({ module: 'vocabulary', kind: 'intro', source: 'word-review', bookWords: wordStudy.bookWords, notebookWords: wordStudy.notebookWords, at: null })
+    candidates.push({ module: 'vocabulary', kind: 'intro', source: 'word-review', bookWords: wordStudy.bookWords, notebookWords: wordStudy.notebookWords, firstWord: wordStudy.firstWord ?? null, at: null })
   }
   // 我的进展（二期）：听力按设问类型数做对 / 做过；没作答就不给这个键，页面整层不出。
   const progress = {}

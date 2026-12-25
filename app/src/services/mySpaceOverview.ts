@@ -13,7 +13,7 @@ export type TodayRow = TodayBase & (
   | { kind: 'continue'; source: 'draft-paper'; id: string; title: string; itemCount: number; preview?: DraftPreview }
   | { kind: 'due'; source: 'word-review'; count: number }
   /** 一个词都没背过：只介绍，不算「正在做的」。 */
-  | { kind: 'intro'; source: 'word-review'; bookWords: number; notebookWords: number }
+  | { kind: 'intro'; source: 'word-review'; bookWords: number; notebookWords: number; firstWord: string | null }
   | { kind: 'due'; source: 'listening-dictation'; count: number }
   | { kind: 'due'; source: 'listening-today'; remaining: number; total: number }
 )

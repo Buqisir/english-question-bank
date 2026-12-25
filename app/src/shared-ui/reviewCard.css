@@ -45,6 +45,12 @@
   height: 36px;
 }
 
+/* 没有录音只写音标：和带喇叭的键一样高、两边一样留空。 */
+.eqb-review-card-head > span {
+  padding-inline: var(--eqb-space-2);
+  line-height: 36px;
+}
+
 .eqb-review-card-gloss {
   font-size: 20px;
   font-weight: 600;
@@ -81,10 +87,22 @@
 
 .eqb-review-card-blank {
   display: inline-block;
-  width: 4.2em;
+  width: max(4.2em, var(--gap-letters, 0) * 0.6em);
   height: 1em;
   border-bottom: 2px solid var(--eqb-color-text);
   vertical-align: -0.1em;
+}
+
+.eqb-review-card-filled {
+  display: grid;
+}
+
+.eqb-review-card-filled > p {
+  grid-area: 1 / 1;
+}
+
+.eqb-review-card-filled > [aria-hidden] {
+  visibility: hidden;
 }
 
 .eqb-review-card-gap {

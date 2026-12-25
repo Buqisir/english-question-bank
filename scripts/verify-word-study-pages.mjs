@@ -281,6 +281,20 @@ async function awkward([width, height]) {
       await page.getByText('这轮末尾再问一次').waitFor({ state: 'detached' })
       continue
     }
+    if ((task.ask === 'fill' || task.ask === 'cloze') && !seen.has(`填${label}`)) {
+      seen.add(`填${label}`)
+      const places = () => page.evaluate(() => ['.eqb-review-card img', '.eqb-review-card-sentence', '.eqb-review-card figcaption', '.eqb-choices'].map(name => {
+        const box = document.querySelector(name)?.getBoundingClientRect()
+        return box && [name, box.top, ...(name.endsWith('sentence') ? [] : [box.height])].map(value => typeof value === 'number' ? Math.round(value) : value)
+      }))
+      const before = await places()
+      await page.locator('.eqb-choice').nth(task.right).click()
+      await page.locator('.eqb-review-card-filled').waitFor()
+      assert.deepEqual(await places(), before, `${name} ${label} 填上以后图或句子动了`)
+      if (shots) await page.screenshot({ path: `${shots}/${name}-填上-${label}.png` })
+      await page.waitForFunction(() => !document.querySelector('.word-study-next'))
+      continue
+    }
     await answerTask(page, state.cards)
   }
   assert.ok([...seen].some(label => label.includes('cloze')), '生词本的新词要看句子填词')

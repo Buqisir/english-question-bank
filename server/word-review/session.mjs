@@ -92,11 +92,14 @@ function pickToday({
 
 /**
  * 首页的「今天几个」：和 session 同一份，只数个数，不拼卡片内容。done：今天已经背了几个；bookWords：选了的词书一共几个词。
+ * firstWord：还没背过的学生，词书第一个词是什么（首页小词卡上写它）；背过的不给。
  * 不读释义：没有释义的生词同步时已经收起，读不出的也已经剔掉。自动收词关着时没人收，才逐张读。
  */
 export function planOf(input) {
-  const { reviews, newWords, bookWords, estimateMinutes, doneToday } = pickToday({ ...input, glossOf: input.prefs.autoFromNotebook ? null : input.glossOf })
-  return { reviews: reviews.length, newWords: newWords.length, minutes: estimateMinutes, done: doneToday.reviewed + doneToday.learned, bookWords: bookWords.length }
+  const { reviews, newWords, bookWords, started, estimateMinutes, doneToday } = pickToday({ ...input, glossOf: input.prefs.autoFromNotebook ? null : input.glossOf })
+  const first = started.length ? null : bookWords[0]?.senseKey
+  const firstWord = first ? input.wordBooks.read([first]).get(first)?.headword ?? null : null
+  return { reviews: reviews.length, newWords: newWords.length, minutes: estimateMinutes, done: doneToday.reviewed + doneToday.learned, bookWords: bookWords.length, firstWord }
 }
 
 export function buildSession(input) {

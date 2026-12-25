@@ -188,6 +188,7 @@ export function WordReviewStudy({ initial, accent, userId, player, files, onStep
   }
   const undoKey = last ? <Button tone="subtle" size="lg" busy={undo === 'busy'} onClick={() => void takeBack()}>改上一个</Button> : <span />
 
+  const gapLetters = ask === 'fill' || ask === 'cloze' ? Math.max(...items.map(item => item.id.length)) : 0
   let content: ReactNode
   let bar: ReactNode
   if (stage === 'teach') {
@@ -203,8 +204,8 @@ export function WordReviewStudy({ initial, accent, userId, player, files, onStep
     bar = <Button tone="primary" size="pill" onClick={next}>下一个</Button>
   } else if (asksChoice) {
     content = <>
-      {ask === 'fill' ? <ReviewCard face="blank" {...face} filled={right} picture={altPicture} />
-        : ask === 'cloze' ? <ReviewCard face="blank" {...face} filled={right} picture={null} />
+      {ask === 'fill' ? <ReviewCard face="blank" {...face} filled={right} gapLetters={gapLetters} picture={altPicture} />
+        : ask === 'cloze' ? <ReviewCard face="blank" {...face} filled={right} gapLetters={gapLetters} picture={null} />
           : ask === 'listen' ? <button type="button" className="word-study-listen" aria-label="再听一遍" onClick={() => clip && play(clip)}>
             <span className="word-study-listen-disc"><VolumeFeedbackIcon size={30} state={soundState} /></span>
             <span>{picked === null ? '听发音，选意思' : <b lang="en">{card.headword}</b>}</span>
