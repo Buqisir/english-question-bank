@@ -523,7 +523,7 @@ export function createVocabularyNotebookStore(db) {
   // Move one occurrence to another word (a v1 entry that held two different words after relinking).
   function moveOccurrence(userId, occurrenceId, word) {
     return runTransaction(db, () => {
-      const row = db.prepare(`SELECT word_id FROM vocabulary_notebook_occurrences WHERE user_id = ? AND id = ?`).get(userId, occurrenceId)
+      const row = db.prepare(`SELECT word_id, created_at FROM vocabulary_notebook_occurrences WHERE user_id = ? AND id = ?`).get(userId, occurrenceId)
       if (!row) return null
       let target = findWordByKey(userId, word.wordKey)
       const timestamp = nowIso()
@@ -534,10 +534,13 @@ export function createVocabularyNotebookStore(db) {
             id, user_id, word_key, entry_id, kind, headword, pronunciation_json, created_at, updated_at, last_added_at
           ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         `).run(id, userId, word.wordKey, word.entryId ?? null, word.kind || 'word', word.headword,
-          JSON.stringify(word.pronunciations || []), timestamp, timestamp, timestamp)
+          JSON.stringify(word.pronunciations || []), row.created_at, timestamp, row.created_at)
         target = { id }
       }
       if (target.id === row.word_id) return target.id
+      // 收录时间跟着原句走：挪词不是新收，不能跳到「最近收的」最前面。
+      db.prepare(`UPDATE vocabulary_notebook_words SET last_added_at = MAX(last_added_at, ?), created_at = MIN(created_at, ?), updated_at = ?
+        WHERE user_id = ? AND id = ?`).run(row.created_at, row.created_at, timestamp, userId, target.id)
       db.prepare(`UPDATE vocabulary_notebook_occurrences SET word_id = ?, updated_at = ? WHERE user_id = ? AND id = ?`)
         .run(target.id, timestamp, userId, occurrenceId)
       dropEmptyWord(userId, row.word_id)
