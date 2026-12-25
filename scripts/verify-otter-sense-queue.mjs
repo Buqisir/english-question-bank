@@ -302,9 +302,9 @@ try {
   }
   // 客户端把要重判的处单独成批、带 allowRejudge：不带会被「不悄悄改判」拒收；维持原义项的，来源也不更新、一直留在清单里。
   {
-    const { writeChunks } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
-    assert.deepEqual(writeChunks([{ n: 1 }, { n: 2, staleSense: 'x' }, { n: 3 }], 1).map(({ allowRejudge, chunk }) => [allowRejudge, chunk[0].n]),
-      [[false, 1], [false, 3], [true, 2]])
+    const { splitStale, annotationBody } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+    assert.deepEqual(splitStale([{ n: 1 }, { n: 2, staleSense: 'x' }, { n: 3 }])
+      .map(part => [annotationBody('agent', part, {}).allowRejudge ?? false, part.map(row => row.n)]), [[false, [1, 3]], [true, [2]]])
     const send = (senseId, extra) => writeSenseRows(index, grown, { source: 'agent', ruleVersion: 'agent-v1', ...extra,
       rows: [{ ...anchor(staleSky), entryId: 'w:sky', senseId }] })
     assert.deepEqual((await send('w:sky#s2', {})).rejected.map(item => item.reason), ['alreadyJudged'])
@@ -434,6 +434,8 @@ try {
   const whole = pendingForPaper(index, senseEntries, 'paper-mock-queue', { priority: readSensePriority(root) })
   assert.deepEqual(fromDictionary.payload, JSON.parse(JSON.stringify(whole)), 'the route uses the loaded dictionary\'s sense entries')
   assert(fromDictionary.bytes > 0 && fromDictionary.head['content-type'].startsWith('application/json'), 'the worker\'s bytes go out as JSON')
+  // 判义接口带进程启动时间（只在员工/导题账号接口上，不进公开 /api/health），集中判据此认出冷重启。
+  assert(!Number.isNaN(Date.parse(fromDictionary.headers['x-eqb-started-at'])), 'the sense queue tells when the server process started')
   // kind / limit / cursor（规划线程 12-13）：worker 里筛选分页；inBudget 按整份卷算，翻完等于整份筛出来的。
   const phrasePaper = pendingForPaper(index, senseEntries, 'paper-mock-phrase', { priority: readSensePriority(root) })
   const isPhrase = item => item.candidates.some(id => phrasePaper.entries[id]?.kind === 'phrase')
@@ -782,6 +784,20 @@ try {
   console.log('ok agent packet keeps integer anchors; marked text in its own field')
 }
 
+// 短句和选项（rowClass）：答案行带着类别走，选项一题四项同进同出，少一处整包不发（指导验收线程 2026-12-22）。
+{
+  const { agentRow, optionGroupProblem } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+  const option = (start, group = '41', size = 4) => agentRow({ paperId: 'p', blockKey: 'b', sentence: 1, start, end: start + 1, blockHash: 'h',
+    surface: 'a', sentenceText: 'a', rowClass: 'cloze-option', optionGroup: group, optionGroupSize: size }, 'w:a', 'w:a#s1')
+  assert.equal(option(0).rowClass, 'cloze-option')
+  assert.equal(optionGroupProblem([0, 1, 2, 3].map(start => option(start))), null)
+  assert.match(optionGroupProblem([0, 1, 2].map(start => option(start))), /应写 4 处，实际 3 处/)
+  assert.match(optionGroupProblem([option(0, '41', 1), option(1, '42', 2)]), /42 应写 2 处/)
+  assert.match(optionGroupProblem([{ ...option(0), optionGroup: undefined }]), /缺 optionGroup/)
+  assert.equal(optionGroupProblem([{ paperId: 'p', rowClass: 'short' }, { paperId: 'p' }]), null)
+  console.log('ok option rows go out four together or not at all; short rows keep their class')
+}
+
 // 写回硬检查：提交了却 0 接受、或拒收 > 5% 就失败，带上服务端 reason 计数。
 {
   const { writeBackProblem } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
@@ -860,6 +876,10 @@ try {
       [[0, 'w:make', 1], [1, 'w:make', 3], [2, 'w:take', 2], [3, 'w:take', 50]],
       'gaokao only, function words out, duplicates once, rows of one entry together, idx renumbered')
     assert.equal(agentPackItems(packets, skip, 3).length, 2, 'a group that does not fit waits for tomorrow')
+    // --tier mock（集中判模拟卷）：只收模拟卷，真题不进；all 两档都收。
+    assert.deepEqual(agentPackItems(packets, skip, 10, new Set(), new Set(), { tiers: new Set(['mock']) }).map(item => [item.tier, item.start]),
+      [['mock', 40]], 'mock tier packs only mock rows')
+    assert.equal(agentPackItems(packets, skip, 10, new Set(), new Set(), { tiers: new Set(['gaokao', 'mock']) }).length, 5, 'all packs both tiers')
     const text = groupedText(items)
     assert.equal(text.split('w:make#s1').length - 1, 1, 'senses listed once per group')
     assert.match(text, /w:take#s2 {2}v\. 义2（折叠义）/)
@@ -876,6 +896,21 @@ try {
       { ...row(3, 'w:engage'), sentenceText: 'engaged' }]], skip, 10, new Set(), new Set(), { gaokaoFirst: new Set(['w:engage']) })
     assert.deepEqual(first.map(item => [item.entries[0].entryId, item.tier]), [['w:engage', 'gaokao'], ['w:make', 'gaokao']],
       'gaokao-first entries lead among gaokao rows; no mock rows, bare words still skipped')
+    // 句中专名（指导验收 12-21）：句中连着的大写词（New York、Habitat Restoration Team）不进题包；句首、标题式大写行、
+    // 列表项、词头本身大写（Chinese）、单个人名（Mark）、相邻是缩写（AI）的照常进包。
+    const { isProperNameItem } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+    const nameAt = (text, word, headword = word.toLowerCase()) => ({ ...row(0, `w:${headword}`), sentenceText: text,
+      start: text.indexOf(word), end: text.indexOf(word) + word.length, entries: [{ entryId: `w:${headword}`, headword, senses: senses(`w:${headword}`) }] })
+    for (const [text, word] of [['I moved to New York last year.', 'New'], ['I moved to New York last year.', 'York'],
+      ['What is the aim of the Habitat Restoration Team?', 'Restoration'], ['They walked from the Marin Headlands to the sea.', 'Headlands']])
+      assert(isProperNameItem(nameAt(text, word)), `${word} in "${text}" is a name`)
+    for (const [text, word, headword] of [['New ideas came to us during the trip.', 'New'], ['What does Mark say about live drawing?', 'Mark'],
+      ['Ways to Teach Kids Work Ethic Early', 'Work'], ['• Visual Art Submission: please send a sketch.', 'Submission'],
+      ['He met Chinese Students there in May.', 'Chinese', 'Chinese'], ['As we learn from AI Design, it is smart.', 'Design'],
+      ['We had a good rest after the long walk.', 'good']])
+      assert(!isProperNameItem(nameAt(text, word, headword)), `${word} in "${text}" is not skipped as a name`)
+    assert.deepEqual(agentPackItems([[nameAt('I moved to New York last year.', 'York'), row(1, 'w:make')]], skip, 10).map(item => item.entries[0].entryId),
+      ['w:make'], 'a mid-sentence name stays out of the Agent packet')
     // 判不出（UNSURE）的处 7 天内不再出题包（规划 12-17）。
     const { recentAgentUnsure, agentItemKey } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
     const day = 86400_000
@@ -1102,6 +1137,148 @@ print(json.dumps({'left': [r['s'] for r in rows if r and r['s'] in M], 'size': l
   assert.equal(posFormMismatch(one('give-up', 'int.', { kind: 'phrase' }), null, none), null, 'phrases are left alone')
   assert.equal(posMismatchOf({ entryId: 'w:greetings' }, { 'w:greetings': { headword: 'greetings', kind: 'word', senses: [{ pos: 'int.' }] } }), 'minor-pos',
     'the queue shape (entries keyed by id, no entryId inside) is read the same way')
+  // 集中判（12-20）：写回切块 ≤500 行 ≤4 卷；PT 4:00–4:30 不写；滚动 1 小时按账本 at 算。
+  const { writeChunks, chunkGapMs, inQuietWindow, inReadQuietWindow, rowsInLastHour, readsInLastHour } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+  const rowsOf = (paper, n) => Array.from({ length: n }, (_, i) => ({ paperId: paper, start: i }))
+  const chunks = writeChunks([...rowsOf('p1', 700), ...rowsOf('p2', 10), ...rowsOf('p3', 10), ...rowsOf('p4', 10), ...rowsOf('p5', 10), ...rowsOf('p6', 10)])
+  assert(chunks.every(chunk => chunk.length <= 500 && new Set(chunk.map(row => row.paperId)).size <= 4), 'every chunk has at most 500 rows and 4 papers')
+  assert.equal(chunks.flat().length, 750, 'no row is lost or doubled')
+  assert.equal(inQuietWindow(new Date('2026-12-21T12:10:00Z')), true, '04:10 PT is the self-check window')
+  assert.equal(inQuietWindow(new Date('2026-12-21T12:31:00Z')), false, '04:31 PT writes again')
+  assert.equal(inQuietWindow(new Date('2026-12-21T11:59:00Z')), false, '03:59 PT is fine')
+  assert.equal(inQuietWindow(new Date('2026-12-21T08:00:00Z')), true, '00:00 PT starts the PDF batch window')
+  assert.equal(inQuietWindow(new Date('2026-12-21T10:29:00Z')), true, '02:29 PT is still the PDF batch window')
+  assert.equal(inQuietWindow(new Date('2026-12-21T10:30:00Z')), false, '02:30 PT writes again')
+  assert.equal(inQuietWindow(new Date('2026-12-21T07:59:00Z')), false, '23:59 PT is fine')
+  assert.equal(inReadQuietWindow(new Date('2026-12-21T09:00:00Z')), false, 'reads go on during the PDF window')
+  assert.equal(inReadQuietWindow(new Date('2026-12-21T12:10:00Z')), true, 'reads pause for the 04:00 self-check')
+  // 重启后 5 分钟内的超时线先等 2 分钟重试一次（指导验收 12-21：09:41 PT 部署后 26 秒读头 1,023 ms，冷缓存）。
+  // 中途停下只记真发出去的行（eqb-reviewer 12-21 Must Fix）：第一块拒收超 5%，后两块不发、不算写回。
+  const { writeBackConcentrated } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+  const many = Array.from({ length: 1200 }, (_, i) => ({ paperId: 'paper-mock-a', blockKey: 'b', sentence: i, start: 0, end: 1, entryId: 'w:x', senseId: 'w:x#s1' }))
+  const posted = []
+  const stopped = await writeBackConcentrated('agent', many, { waitSlot: async () => {}, record: () => {}, pause: async () => {},
+    send: async (_source, chunk) => { posted.push(chunk.length); return { accepted: chunk.length - 30, rejected: chunk.slice(0, 30).map(row => ({ row, reason: 'stale' })) } } })
+  assert.deepEqual(posted, [500], 'a mostly rejected chunk stops the next ones')
+  assert.equal(stopped.sent.length, 500)
+  assert.equal(stopped.unsent.length, 700, 'unsent rows come back to the caller, not counted as written')
+  assert.match(stopped.problem, /拒收 30 处/)
+  const whole = await writeBackConcentrated('agent', many, { waitSlot: async () => {}, record: () => {}, pause: async () => {},
+    send: async (_source, chunk) => ({ accepted: chunk.length, rejected: [] }) })
+  assert.equal(whole.sent.length, 1200); assert.equal(whole.unsent.length, 0); assert.equal(whole.problem, null)
+  // 改判标记和规则版本号；被退回的行不进抽查账。
+  const { rejudgeOptions, annotationBody, acceptedRows } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+  const argv = (...rest) => ['node', 'sense-judge.mjs', ...rest]
+  assert.deepEqual(rejudgeOptions(argv('daily')), { allowRejudge: false, ruleVersion: null })
+  assert.deepEqual(rejudgeOptions(argv('apply', '/w', '--allow-rejudge', '--rule-version', 'agent-legacy-rejudge-1')), { allowRejudge: true, ruleVersion: 'agent-legacy-rejudge-1' })
+  assert.throws(() => rejudgeOptions(argv('apply', '/w', '--allow-rejudge')), /--rule-version/, 'a rejudge must carry its own rule version')
+  assert.throws(() => rejudgeOptions(argv('apply', '/w', '--allow-rejudge', '--rule-version', 'agent-v1')), /日常/)
+  assert.throws(() => rejudgeOptions(argv('daily', '--allow-rejudge', '--rule-version', 'agent-x-1')), /只能用在 apply/)
+  assert.throws(() => rejudgeOptions(argv('apply', '/w', '--rule-version')), /不对/)
+  const plain = annotationBody('agent', many.slice(0, 1))
+  assert.equal(plain.ruleVersion, 'agent-v1'); assert.equal('allowRejudge' in plain, false, 'ordinary writes never carry the flag')
+  const flagged = annotationBody('agent', many.slice(0, 1), { allowRejudge: true, ruleVersion: 'agent-legacy-rejudge-1' })
+  assert.deepEqual([flagged.ruleVersion, flagged.allowRejudge, flagged.rows.length], ['agent-legacy-rejudge-1', true, 1])
+  const spots = [1, 2, 3].map(start => ({ paperId: 'p', blockKey: 'b', sentence: 0, start, end: start + 1, blockHash: 'h', surface: 'x' }))
+  assert.deepEqual(acceptedRows(spots, [{ row: spots[1], reason: 'alreadyJudged' }]).map(row => row.start), [1, 3], 'refused rows are not booked')
+  const counted = await writeBackConcentrated('agent', many, { waitSlot: async () => {}, record: () => {}, pause: async () => {},
+    send: async (_source, chunk) => ({ accepted: chunk.length, added: chunk.length - 2, rejudged: 1, same: 1, rejected: [] }) })
+  assert.deepEqual(counted.kinds, { added: 1194, rejudged: 3, same: 3 })
+  let calls = 0
+  const broken = await writeBackConcentrated('agent', many, { waitSlot: async () => {}, record: () => {}, pause: async () => {},
+    send: async (_source, chunk) => { if (++calls === 2) throw Object.assign(new Error('HTTP 502'), { status: 502 }); return { accepted: chunk.length, rejected: [] } } })
+  assert.equal(broken.sent.length, 500, 'a server error keeps the rows of the chunks before it booked')
+  assert.equal(broken.unsent.length, 700, 'the failed chunk and the rest come back as unsent')
+  assert.equal(broken.problem, 'HTTP 502')
+  const { hourlyLimit } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+  assert.equal(hourlyLimit(undefined, 10_000, 500, 'X'), 10_000, 'unset keeps the default')
+  assert.equal(hourlyLimit('30000', 10_000, 500, 'X'), 30_000)
+  for (const bad of ['abc', '0', '499', '1.5', '-1']) assert.throws(() => hourlyLimit(bad, 10_000, 500, 'X'), /不对/, `${bad} must not silently lift or freeze the cap`)
+  const { justRestarted, RESTART_GRACE_MS } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+  const bootAt = '2026-12-21T17:38:30Z'
+  assert.equal(RESTART_GRACE_MS, 300_000)
+  assert.equal(justRestarted(bootAt, Date.parse('2026-12-21T17:41:24Z')), true, '3 minutes after a restart counts as cold')
+  assert.equal(justRestarted(bootAt, Date.parse('2026-12-21T17:43:31Z')), false, 'past 5 minutes a slow read is a slow server')
+  assert.equal(justRestarted(null, Date.parse('2026-12-21T17:41:24Z')), false, 'no start time from the server: no grace')
+  assert.equal(justRestarted('not a date'), false)
+  assert.equal(justRestarted('2026-12-21T17:45:00Z', Date.parse('2026-12-21T17:41:24Z')), false, 'a start time in the future (clock skew) gives no grace')
+  // 读题变慢（指导验收 12-21 20:46 PT）：1–3 秒照用、不重读、不歇，只记日志；>3 秒和 5xx 立刻停。
+  const { slowReadAction, readQueueConcentrated, resumePoint } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+  // 判写分开：写过的工作目录不再写；同一卷重判过（新目录）要再写。最终释义只改题面，不改义项 id。
+  const { heldToWrite, withFinalGlosses } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+  assert.deepEqual(heldToWrite([{ paperId: 'a', work: '/w1' }, { paperId: 'a', work: '/w2' }, { paperId: 'b', work: '/w3' }],
+    [{ paperId: 'a', work: '/w1' }]).map(line => line.work), ['/w2', '/w3'])
+  assert.deepEqual(withFinalGlosses({ idx: 1, entries: [{ entryId: 'w:role', senses: [{ senseId: 'w:role#s3', glossZh: '旧' }, { senseId: 'w:role#s1', glossZh: '角色' }] }] },
+    { glosses: { 'w:role#s1': { glossZh: '角色；作用', cue: '戏里' } }, merges: { 'w:role#s5': { to: 'w:role#s3', glossZh: '职责' } } }).entries[0].senses,
+  [{ senseId: 'w:role#s3', glossZh: '职责' }, { senseId: 'w:role#s1', glossZh: '角色；作用〔看：戏里〕' }])
+  {
+    const base = Date.parse('2026-12-21T10:00:00Z')
+    const at = minutes => new Date(base + minutes * 60_000).toISOString()
+    const ledger12 = Array.from({ length: 12 }, (_, index) => ({ at: at(index), paperId: `p${index}` }))
+    assert.deepEqual([1000, 1019, 3000, 3001].map(slowReadAction), ['ok', 'slow', 'slow', 'stop'])
+    const readOnce = async (first, { ledger = ledger12 } = {}) => {
+      const log = []; let fetched = 0
+      const outcome = await readQueueConcentrated('now', async () => {
+        fetched += 1
+        if (first instanceof Error) throw first
+        return { queue: `took ${first}`, headerMs: first, bytes: 9 }
+      }, { reads: () => ledger, record: entry => log.push(entry) }).catch(error => error)
+      return { outcome, fetched, log }
+    }
+    const one = await readOnce(1294)
+    assert.deepEqual([one.outcome, one.fetched], ['took 1294', 1], 'a slow result is used, not read again')
+    assert.deepEqual([one.log[0].paperId, one.log[0].headerMs, one.log[0].bytes, one.log[0].afterIdle, one.log[0].action], ['now', 1294, 9, false, 'slow'])
+    const cold = await readOnce(1294, { ledger: [{ at: at(0), paperId: 'a' }, { at: at(6), paperId: 'now' }] })
+    assert.equal(cold.log[0].afterIdle, true, 'the first read after more than five minutes is marked')
+    const verySlow = await readOnce(3500)
+    assert.deepEqual([verySlow.outcome.readSlow, verySlow.fetched, verySlow.log[0].action], [true, 1, 'stop'], 'over 3 s: stop at once')
+    const down = await readOnce(Object.assign(new Error('HTTP 503'), { status: 503 }))
+    assert.deepEqual([down.outcome.status, down.fetched], [503, 1], '5xx: stop at once')
+    assert.equal((await readOnce(400)).log.length, 0)
+  }
+  await verifyStopFile()
+  await verifyNoSense()
+  await verifyAutoSplit()
+  // 续跑：读了没写完的卷要重读，写完的才跳过。
+  const resumed = resumePoint(
+    [{ at: '2026-12-21T16:00:00Z', paperId: 'a' }, { at: '2026-12-21T16:01:00Z', paperId: 'b' }, { at: '2026-12-21T15:00:00Z', paperId: 'c' }],
+    [{ at: '2026-12-21T16:00:40Z', paperId: 'a' }, { at: '2026-12-21T15:00:40Z', paperId: 'c' }], '2026-12-21T15:58:00Z')
+  assert.deepEqual([...resumed.finished], ['a'], 'only papers finished since then are skipped')
+  assert.deepEqual(resumed.unfinished, ['b'], 'read but not written back: read it again')
+  const hourNow = Date.parse("2026-12-21T10:00:00Z")
+  const ledger = [{ at: '2026-12-21T08:59:00Z', rows: 500 }, { at: '2026-12-21T09:01:00Z', rows: 500 }, { at: '2026-12-21T09:59:00Z', rows: 300 }]
+  assert.equal(rowsInLastHour(ledger, hourNow), 800, 'only the last 60 minutes count')
+  assert.equal(chunkGapMs(500, 40_000), 45_000, 'a full chunk waits long enough to stay under the hourly limit even in a short window')
+  assert.equal(chunkGapMs(10, 40_000), 20_000, 'small chunks still wait at least 20 seconds')
+  assert.equal(readsInLastHour(ledger, hourNow), 2)
+  // 撤下的同形混入义项（BUB-561）：判义不列、不写 sense-moves.json 的 moves 键。
+  {
+    const { resolveMoves, senseMoves, movedPick, movedLedgerRow, moveSingleSense, packetItem: pack } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+    const moves = senseMoves()
+    assert.deepEqual(movedPick('w:feeling#s6', ['w:feeling', 'w:feel']), { senseId: 'w:feel#s1' })
+    assert.deepEqual(movedPick('w:found#s4', ['w:found', 'w:find']), { senseId: 'w:find#s1' })
+    assert.deepEqual(movedPick('w:left#s5', ['w:left', 'w:leave']), { senseId: 'w:leave#s1' })
+    assert.deepEqual(movedPick('w:being#s4', ['w:being', 'w:be']), { senseId: null, reason: 'movedNull' })
+    assert.deepEqual(movedPick('w:feeling#s6', ['w:feeling']), { senseId: null, reason: 'movedNoCandidate' })
+    assert.deepEqual(movedPick('w:feel#s1', ['w:feel']), { senseId: 'w:feel#s1' }, 'other senses pass through')
+    assert.deepEqual(movedPick('w:old#s2', ['w:old'], new Map([['w:old#s2', 'w:kept#s1']]), new Map([['w:old', 'w:kept']])),
+      { senseId: 'w:kept#s1' }, 'a merged entry in an older packet counts as its kept entry')
+    assert.deepEqual(movedPick('w:used-to-do#s1', ['w:used-to-do']), { senseId: 'w:used-to#s1' }, 'phrase merges keep their kept phrase')
+    assert.equal(resolveMoves({ 'w:a#s1': 'p:b#s1' }, id => id === 'p:b').get('w:a#s1'), null, 'a phrase target counts as none')
+    assert.equal(resolveMoves({ 'w:a#s1': 'w:b#s1', 'w:b#s1': 'w:c#s1' }).get('w:a#s1'), 'w:c#s1', 'chains end at the last target')
+    for (const to of moves.values()) assert.ok(!to || !moves.has(to), 'no target is itself withdrawn')
+    assert.deepEqual(movedLedgerRow({ entryId: 'w:feeling', senseId: 'w:feeling#s6', at: 1 }), { entryId: 'w:feel', senseId: 'w:feel#s1', at: 1 })
+    const single = moveSingleSense({ items: [
+      { candidates: ['w:argument'], singleSense: 'w:argument#s2' }, { candidates: ['w:being'], singleSense: 'w:being#s4' },
+      { candidates: ['w:feeling'], singleSense: 'w:feeling#s6' }, { candidates: ['w:cat'], singleSense: 'w:cat#s1' }] })
+    assert.deepEqual(single.queue.items.map(item => item.singleSense), ['w:argument#s1', null, null, 'w:cat#s1'])
+    assert.deepEqual(single.counts, { movedNull: 1, movedNoCandidate: 1 })
+    const feeling = pack({ paperId: 'p', blockKey: 'b', sentence: 0, start: 0, end: 7, surface: 'Feeling', sentenceText: 'Feeling tired, he left.', candidates: ['w:feeling', 'w:feel'] },
+      { paper: { tier: 'mock' }, entries: { 'w:feeling': { headword: 'feeling', senses: [{ senseId: 'w:feeling#s1' }, { senseId: 'w:feeling#s6' }] }, 'w:feel': { headword: 'feel', senses: [{ senseId: 'w:feel#s1' }] } } }, 0)
+    assert.deepEqual(feeling.entries.flatMap(entry => entry.senses.map(sense => sense.senseId)), ['w:feeling#s1', 'w:feel#s1'], 'withdrawn senses are not offered')
+    console.log('ok withdrawn senses (sense-moves): never offered or written; picks go to their target or to Agent')
+  }
+  console.log('ok concentrated run: chunks of 500 rows / 4 papers, 04:00–04:30 PT quiet, rolling one-hour budget')
   console.log('ok single sense: a lone sense whose part of speech does not fit the headword goes to Agent')
   console.log('ok queue order gaokao first; auto budget fills the cap only while review-2 holds')
 }
@@ -1211,4 +1388,116 @@ async function verifyJudgedPhraseFixedWords() {
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }
+}
+
+// 近邻 / 单义项的原始结果怎么分流（指导验收 12-21）：虚词不写也不交 Agent，单义项短语交 Agent，单义项实词先查再写，近邻实词照写。
+async function verifyAutoSplit() {
+  const { splitPicks, staleRows } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+  const sentenceText = 'They closely watched the of take part sky tonight.'
+  const at = (surface, entryId, extra = {}) => { const start = sentenceText.indexOf(surface)
+    return { blockKey: 'b', sentence: 0, start, end: start + surface.length, surface, sentenceText, candidates: [entryId], ...extra } }
+  const items = [at('closely', 'w:closely'), at('watched', 'w:watch'), at('of', 'w:of'), at('take part', 'w:take-part'), at('sky', 'w:sky')]
+  const senses = (...ids) => ids.map(senseId => ({ senseId, pos: 'n.' }))
+  const queue = { items, entries: { 'w:closely': { kind: 'word', senses: senses('w:closely#s1') }, 'w:watch': { kind: 'word', senses: senses('w:watch#s1', 'w:watch#s2') },
+    'w:of': { kind: 'word', senses: senses('w:of#s1', 'w:of#s2') }, 'w:take-part': { kind: 'phrase', senses: senses('w:take-part#s1') },
+    'w:sky': { kind: 'word', senses: senses('w:sky#s1', 'w:sky#s2') } } }
+  const pick = (i, source) => ({ blockKey: 'b', sentence: 0, start: items[i].start, end: items[i].end, entryId: items[i].candidates[0], senseId: `${items[i].candidates[0]}#s1`, source })
+  const out = splitPicks(queue, { picks: [pick(0, 'single-sense'), pick(1, 'neighbor'), pick(2, 'neighbor'), pick(3, 'single-sense')], rest: [4] }, new Set(['w:of']))
+  assert.deepEqual(out.autoReady.map(row => row.entryId), ['w:watch'], 'only neighbor content words are written directly')
+  assert.deepEqual(out.singleCheck.map(row => row.entryId), ['w:closely'], 'single-sense content words wait for the entry check')
+  assert.deepEqual(out.rest, [4, 3], 'a one-sense phrase goes to Agent; function words go nowhere')
+  assert.equal(out.functionWords, 1)
+  assert.equal(staleRows([{ source: 'neighbor' }, { source: 'neighbor', rule: 'neighbor-b-v1' }, { source: 'neighbor', rule: 'neighbor-d-v1' }, { source: 'single-sense' }]).length, 2,
+    'flush refuses neighbor rows judged under another rule')
+  console.log('ok auto split: function words are left alone, one-sense phrases go to Agent, one-sense words wait for the entry check')
+
+  // 规则 D：少样本义项贴得近、或两个义项中心分不开，就不判。要 numpy；没有就明说跳过。
+  const { execFileSync } = await import('node:child_process')
+  const python = process.env.SENSE_PYTHON ?? 'python3'
+  try { execFileSync(python, ['-c', 'import numpy'], { stdio: 'ignore' }) } catch { console.log('skip neighbor rule D: no numpy here'); return }
+  const result = execFileSync(python, ['-c', `
+import sys, json; sys.path.insert(0, sys.argv[1])
+import numpy as np, neighbor as N
+def unit(a): return np.array([np.cos(a), np.sin(a)], np.float32)
+def case(groups):
+    meta, vec = [], []
+    for sense, angle, count in groups:
+        for i in range(count): meta.append({'s': sense}); vec.append(unit(angle + i * 1e-4))
+    return N.decide(unit(0), list(range(len(meta))), np.array(vec), meta)
+print(json.dumps([case([('a', 0.05, 20), ('b', 1.5, 20)]), case([('a', 0.05, 20), ('b', 1.5, 3)]), case([('a', 0.05, 20), ('b', 0.2, 3)]), case([('a', 0.05, 20), ('b', 0.3, 20)])]))
+`, fileURLToPath(new URL('./paper-dictionary/sense-judge/', import.meta.url))], { encoding: 'utf8' })
+  assert.deepEqual(JSON.parse(result), [['a', 10], ['a', 10], null, null], 'far senses are judged; a thin sense close by, or two close centres, are not')
+  console.log('ok neighbor rule D: a thin sense close by or two close centres stop the vote')
+}
+
+// 没有合适义台账：判过的处不再进任何一路；正文改过（blockHash 变）或词条多了没看过的义项，就放回。
+async function verifyNoSense() {
+  const { dropNoSense } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+  const at = (start, blockHash = 'h') => ({ paperId: 'p', blockKey: 'b', sentence: 0, start, end: start + 3, blockHash })
+  const items = [{ ...at(0), candidates: ['w:hot'] }, { ...at(5), candidates: ['w:hot'] }, { ...at(9, 'new'), candidates: ['w:hot'] }, { ...at(14), candidates: ['w:hot', 'w:heat'] }]
+  const queue = senses => ({ items, entries: { 'w:hot': { senses: senses.map(senseId => ({ senseId })) }, 'w:heat': { senses: [{ senseId: 'w:heat#s1' }] } } })
+  const lines = [{ ...at(0), senseIds: ['w:hot#s1', 'w:hot#s2'] }, { ...at(9), senseIds: ['w:hot#s1', 'w:hot#s2'] }, { ...at(14), senseIds: ['w:hot#s1', 'w:hot#s2'] }]
+  const starts = value => value.items.map(item => item.start)
+  assert.deepEqual(starts(dropNoSense(queue(['w:hot#s1', 'w:hot#s2']), lines)), [5, 9, 14], 'only the settled place is skipped; a changed block or an unseen candidate entry comes back')
+  assert.deepEqual(starts(dropNoSense(queue(['w:hot#s1', 'w:hot#s3']), lines)), [0, 5, 9, 14], 'a sense nobody has looked at brings the place back')
+  assert.equal(dropNoSense(queue(['w:hot#s1']), []).items.length, 4)
+  console.log('ok no-sense ledger: settled places stay out until the text or the senses change')
+}
+
+// 停写标记在时，daily / flush / apply 三条路都发不出请求；进程被暂停再放行（部署守护的做法）也一样；删掉标记才发。
+async function verifyStopFile() {
+  const { spawn } = await import('node:child_process')
+  const { createServer } = await import('node:http')
+  const { once } = await import('node:events')
+  const { inQuietWindow } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+  const root = mkdtempSync(path.join(tmpdir(), 'otter-stop-file-'))
+  const hits = []
+  const server = createServer((request, response) => {
+    hits.push(`${request.headers['x-run'] ?? ''}${request.method} ${request.url}`)
+    request.resume()
+    request.on('end', () => { response.setHeader('content-type', 'application/json'); response.end(JSON.stringify({ papers: [], accepted: 1, rejected: [] })) })
+  }).listen(0, '127.0.0.1')
+  await once(server, 'listening')
+  const row = { paperId: 'p', blockKey: '["g","paragraph","b"]', sentence: 0, start: 0, end: 3, blockHash: 'h', surface: 'run' }
+  const runs = ['daily', 'flush', 'apply'].map(name => {
+    const library = path.join(root, name, 'library'); const work = path.join(root, name, 'work')
+    mkdirSync(library, { recursive: true }); mkdirSync(work)
+    const marker = path.join(library, 'stop-writing.json')
+    writeFileSync(marker, JSON.stringify({ at: '2026-12-21T20:42:00-08:00', reason: 'check' }))
+    writeFileSync(path.join(work, 'queue.json'), '{"items":[],"entries":{}}')
+    writeFileSync(path.join(work, 'auto-rows.ndjson'), JSON.stringify({ ...row, entryId: 'w:run', senseId: 'w:run#s1', source: 'neighbor', rule: 'neighbor-d-v1' }) + '\n')
+    writeFileSync(path.join(work, 'packet.ndjson'), JSON.stringify({ ...row, idx: 0, entries: [{ entryId: 'w:run', senses: [{ senseId: 'w:run#s1' }] }] }) + '\n')
+    writeFileSync(path.join(work, 'answers.ndjson'), '{"idx":0,"pick":"w:run#s1"}\n')
+    if (name === 'flush') writeFileSync(path.join(library, 'paper-held.ndjson'), JSON.stringify({ paperId: 'p', work }) + '\n')
+    const args = { daily: ['daily', '--concentrated', '--max', '1'], flush: ['flush', '--concentrated', '--idle-minutes', '1'], apply: ['apply', work, '--concentrated'] }[name]
+    const child = spawn(process.execPath, [fileURLToPath(new URL('./paper-dictionary/sense-judge/sense-judge.mjs', import.meta.url)), ...args], {
+      env: { ...process.env, EQB_SENSE_BASE: `http://127.0.0.1:${server.address().port}`, EQBANK_AGENT_CLOUD_PASSWORD: 'x', OTTER_SENSE_LIBRARY: library,
+        NO_PROXY: '127.0.0.1', no_proxy: '127.0.0.1' }, stdio: ['ignore', 'ignore', 'pipe'] })
+    const run = { name, child, marker, log: '' }
+    child.stderr.on('data', chunk => { run.log += chunk })
+    return run
+  })
+  const until = async (test, what) => {
+    for (let i = 0; i < 150; i += 1) { if (test()) return; await new Promise(resolve => setTimeout(resolve, 100)) }
+    assert.fail(`${what}\n${runs.map(run => `${run.name}: ${run.log}`).join('\n')}`)
+  }
+  try {
+    await until(() => runs.every(run => run.log.includes('停写标记在')), 'every path waits at the marker')
+    for (const run of runs) run.child.kill('SIGSTOP')
+    for (const run of runs) run.child.kill('SIGCONT')
+    await new Promise(resolve => setTimeout(resolve, 6_000))
+    assert.deepEqual(hits, [], 'nothing is sent while the marker is there, also after stop and continue')
+    for (const run of runs) assert.equal(run.child.exitCode, null, `${run.name} waits instead of ending`)
+    // 只删 flush 的标记：它接着发，另外两条仍不发。
+    rmSync(runs[1].marker)
+    if (!inQuietWindow()) {
+      await until(() => hits.some(hit => hit.includes('POST /api/paper-dictionary/sense-annotations')), 'after the marker is gone the write goes out')
+      assert.equal(hits.filter(hit => hit.includes('GET /api/paper-dictionary')).length, 0, 'daily is still held')
+    }
+  } finally {
+    for (const run of runs) run.child.kill('SIGKILL')
+    server.close()
+    rmSync(root, { recursive: true, force: true })
+  }
+  console.log('ok stop file: daily, flush and apply send nothing while it exists, also after SIGSTOP/SIGCONT')
 }

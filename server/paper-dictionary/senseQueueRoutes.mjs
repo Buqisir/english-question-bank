@@ -15,6 +15,10 @@ import { listQueuePapers, pendingForPaper, queuePage, queuePageOptions, readGaok
 
 const WRITE_MAX_BYTES = 4_000_000
 const STALE_WAIT_MS = 5000
+// 进程启动时间（ISO）：只放在这些员工/导题账号接口的响应头里，不进公开的 /api/health。
+// 集中判义据此分辨「刚重启、页缓存是冷的」和「站点真的变慢」（重启后 5 分钟内的超时线先等 2 分钟重试一次）。
+export const PROCESS_STARTED_AT = new Date(Date.now() - process.uptime() * 1000).toISOString()
+export const STARTED_AT_HEADER = 'x-eqb-started-at'
 const PAPER_ID_PATTERN = /^paper-[a-zA-Z0-9-]{1,160}$/
 
 function allowed(context) {
@@ -87,6 +91,7 @@ export function createSenseQueueRoutes({ rootDir, logger = console, insights = n
       context.sendJson(response, 403, { error: 'forbidden' })
       return
     }
+    response.setHeader(STARTED_AT_HEADER, PROCESS_STARTED_AT)
     const index = context.otterIndex
     if (!index?.ready || !index.db) {
       context.sendJson(response, 503, { error: '獭獭词典出现索引还没启用', code: 'OTTER_INDEX_NOT_READY' })

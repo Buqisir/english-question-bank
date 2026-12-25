@@ -4,6 +4,11 @@
 上下文向量：bert-base-uncased（固定版本）最后 4 层之和，目标词各子词取平均，归一化，int8 存。
 采纳规则 B（2026-12-10 盲测，规划线程验收）：同词条已判样本里找 10 个近邻；
   判成该词最常见义项要 10 票全同，判成其余义项要 ≥9 票，且都要与义项中心向量的判断一致。
+规则 D（2026-12-21，指导验收线程定，在 B 上再加两道「不判」）：
+  ①样本不到 9 条的义项凑不满票、永远选不出；它最像的样本和第 10 近邻只差 ≤0.04 就不判，交 Agent。
+  ②选中的义项中心和第二名中心的相似度差 ≤0.06 也不判。
+  ③选中的义项在样本库里不到 20 条也不判，交 Agent（2026-12-24 加）。
+  留一卷离线测（样本库里 Agent 判过的实词）：B 96.9% → D 97.8%，约 17% 转 Agent。
 样本库只收 agent、editor、legacy 的标注；neighbor、single-sense、legacy-moved 不回灌。
 
 用法：
@@ -19,15 +24,19 @@ from senseform import form_matches, live_row, read_moves  # noqa: E402  按词�
 
 MODEL = 'bert-base-uncased'
 REVISION = '86b5e0934494bd15c9632b12f734a8a67f723594'
-RULE = 'neighbor-b-v1'
+RULE = 'neighbor-d-v1'
 LIBRARY_SOURCES = {'agent', 'editor', 'legacy'}
 K = 10
+RARE_GAP = 0.04
+CENTRE_MARGIN = 0.06
+MIN_SAMPLES = 20
 
 
 def load_model():
     import torch
     from transformers import AutoModel, AutoTokenizer
-    torch.set_num_threads(max(1, os.cpu_count() or 1))
+    # 读题和写回同时算向量时，两边线程数加起来别超过核数，超了会慢十几倍（12-21 实测）。
+    torch.set_num_threads(int(os.environ.get('OTTER_SENSE_THREADS') or os.cpu_count() or 1))
     tok = AutoTokenizer.from_pretrained(MODEL, revision=REVISION)
     model = AutoModel.from_pretrained(MODEL, revision=REVISION, output_hidden_states=True).eval()
     return torch, tok, model
@@ -90,8 +99,14 @@ def write_shard(path, vectors, meta, note):
     return manifest
 
 
+def move_meta(meta, moves):
+    """撤下的义项（BUB-561，sense-moves.json）：投票之前就把样本的义项和词条一起换成去处，免得 feeling#s6 和 feel#s1 分开计票。
+    没有去处（None）的样本留着参加投票，投中它的处交 Agent；直接删掉会让其余义项虚高。样本库原文件不改。"""
+    return [{**m, 's': moves[m['s']], 'e': moves[m['s']].split('#')[0]} if moves.get(m['s']) else m for m in meta]
+
+
 def decide(query, rows, vectors, meta):
-    """Rule B over library rows of the candidate entries. Returns (senseId, votes) or None."""
+    """Rule D over library rows of the candidate entries. Returns (senseId, votes) or None."""
     if len(rows) < 3:
         return None
     rows = np.array(rows)
@@ -103,12 +118,20 @@ def decide(query, rows, vectors, meta):
     majority = collections.Counter(labels).most_common(1)[0][0]
     if count < (K if best == majority else K - 1) or len(top) < K:
         return None
+    counts = collections.Counter(labels)
+    if counts[best] < MIN_SAMPLES:
+        return None
+    tenth = float(sims[top[-1]])
+    if any(counts[labels[i]] < K - 1 and labels[i] != best and tenth - float(sims[i]) <= RARE_GAP for i in range(len(labels))):
+        return None
     centre = {}
     for sense in set(labels):
         mask = np.array([label == sense for label in labels])
         c = vectors[rows[mask]].mean(0)
         centre[sense] = float((c / max(np.linalg.norm(c), 1e-6)) @ query)
     if max(centre, key=centre.get) != best:
+        return None
+    if any(centre[best] - value <= CENTRE_MARGIN for sense, value in centre.items() if sense != best):
         return None
     return best, count
 
@@ -147,6 +170,8 @@ def candidate_rows(item, entries, by_entry, meta, released):
 def cmd_judge(args):
     queue = json.load(open(args.queue))
     items = queue['items']
+    moves = json.load(open(args.moves)) if args.moves else {}
+    moved = collections.Counter()
     picks, rest = [], []
     library = None
     if args.library and os.path.exists(os.path.join(args.library, 'manifest.json')):
@@ -159,13 +184,19 @@ def cmd_judge(args):
         text, a, b = item.get('sentenceText') or '', item['start'], item['end']
         ok = ''.join(list(text)[a:b]).lower() == (item.get('surface') or '').lower()
         spans.append((text, a, b) if ok else ('', 0, 0))
-    vectors = embed(spans) if library is not None and items else np.zeros((len(items), 768), np.int8)
+    if args.vectors:  # 重判已读过的卷（rejudge）：向量上次算过，直接用
+        vectors = np.load(args.vectors)
+        if len(vectors) != len(items):
+            sys.exit(f'{args.vectors} 有 {len(vectors)} 行，题目 {len(items)} 处，对不上')
+    else:
+        vectors = embed(spans) if library is not None and items else np.zeros((len(items), 768), np.int8)
     by_entry = collections.defaultdict(list)
     held = set()
     released = set()
     entries = queue.get('entries') or {}
     if library is not None:
         manifest, lib_vectors, lib_meta = library
+        lib_meta = move_meta(lib_meta, moves)
         # 近邻停用名单（规划 12-18）：名单里的词条近邻一律不判、交 Agent，与样本数无关；移出名单由人定。
         held = {h['e'] for h in manifest.get('heldEntries', [])}
         # 按词形停用（规划 12-20）：放回的（词条，词形）由规划看过日报后写进 manifest.releasedForms。
@@ -195,11 +226,15 @@ def cmd_judge(args):
             hit = decide(query, rows, lib_vectors, lib_meta)
             if hit:
                 sense, votes = hit
-                picks.append({**anchor, 'entryId': sense.split('#')[0], 'senseId': sense, 'source': 'neighbor', 'votes': votes})
+                if sense in moves:
+                    moved['movedNull'] += 1
+                    rest.append(i)
+                    continue
+                picks.append({**anchor, 'entryId': sense.split('#')[0], 'senseId': sense, 'source': 'neighbor', 'rule': RULE, 'votes': votes})
                 continue
         rest.append(i)
     np.save(args.out.replace('.json', '') + '.vectors.npy', vectors)
-    json.dump({'rule': RULE, 'picks': picks, 'rest': rest}, open(args.out, 'w'), ensure_ascii=False)
+    json.dump({'rule': RULE, 'picks': picks, 'rest': rest, 'moved': dict(moved)}, open(args.out, 'w'), ensure_ascii=False)
     tally = collections.Counter(p['source'] for p in picks)
     print(json.dumps({'items': len(items), 'neighbor': tally['neighbor'], 'singleSense': tally['single-sense'], 'rest': len(rest)}))
 
@@ -242,7 +277,7 @@ def cmd_build(args):
 def main():
     parser = argparse.ArgumentParser()
     sub = parser.add_subparsers(dest='command', required=True)
-    j = sub.add_parser('judge'); j.add_argument('--queue', required=True); j.add_argument('--library'); j.add_argument('--out', required=True)
+    j = sub.add_parser('judge'); j.add_argument('--queue', required=True); j.add_argument('--library'); j.add_argument('--moves'); j.add_argument('--vectors'); j.add_argument('--out', required=True)
     a = sub.add_parser('add'); a.add_argument('--rows', required=True); a.add_argument('--library', required=True); a.add_argument('--source', required=True)
     b = sub.add_parser('build'); b.add_argument('--data', required=True); b.add_argument('--vectors', required=True)
     b.add_argument('--moves'); b.add_argument('--library', required=True)
