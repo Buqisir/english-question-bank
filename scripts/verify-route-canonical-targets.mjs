@@ -74,6 +74,7 @@ const EXPLICIT = {
   'server/paper-browse/paperBrowseOpen.mjs::^\\/api\\/paper-browse\\/open$': 'prepare and open share one read snapshot (preparedWorkset)',
   'server/paper-browse/paperBrowseOpen.mjs::^\\/api\\/paper-browse\\/slice$': 'prepare and open share one read snapshot (preparedWorkset)',
   'server/paper-canonical/consumerRoutes.mjs::^\\/api\\/paper-canonical\\/consumption$': 'prepare and open share one read snapshot',
+  'server/paper-dictionary/routes.mjs::^\\/api\\/paper-dictionary\\/papers\\/([^/]+)\\/vocabulary$': 'the paper is prepared while the vocab report is computed (BUB-707)',
   'server/community/reportRoutes.mjs::^\\/api\\/community\\/reports$': 'the paper comes from the body',
   'server/my-space/mySpaceRoutes.mjs::^\\/api\\/my-space\\/artifacts$': 'the draft comes from the body',
   'server/listening-rec/routes.mjs::^\\/api\\/listening-attempts$': 'the attempted papers come from the body (userRoute inputTargets)',

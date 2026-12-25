@@ -471,8 +471,9 @@ check('unreadable paper refused', refused)
   const { list, judged } = offReport
   let answer = async () => judged
   let asked = 0
+  let wantedPaper = 'paper-test'
   const route = createPaperDictionaryRoutes().find(item => item.method === 'GET' && item.pattern.test('/api/paper-dictionary/papers/paper-test/vocabulary'))
-  shareInsightsClient(() => ({ call: async (index, op, args) => { asked += 1; check('route asks for this paper as this viewer', op === 'vocabReport' && args.paperId === 'paper-test' && args.viewer.staff === false); return answer() } }))
+  shareInsightsClient(() => ({ call: async (index, op, args) => { asked += 1; check('route asks for this paper as this viewer', op === 'vocabReport' && args.paperId === wantedPaper && args.viewer.staff === false); return answer() } }))
   const offWords = async more => {
     let body = null
     const url = new URL('http://localhost/api/paper-dictionary/papers/paper-test/vocabulary')
@@ -488,6 +489,31 @@ check('unreadable paper refused', refused)
   answer = async () => judged
   const withReport = await offWords()
   check('route falls back when the worker is down, then uses the report', asked === 2 && /quoll/u.test(without) && /bred/u.test(withReport) && !/quoll/u.test(withReport), `${asked} ${without} / ${withReport}`)
+  // 报告和开卷同时开始（BUB-707）；先回来的报告不能先发，读不了的人什么也拿不到。
+  const running = []
+  let openPaper
+  let giveReport
+  let reads = 0
+  answer = () => { running.push('report'); return new Promise(resolve => { giveReport = () => resolve(judged) }) }
+  const waiting = offWords({
+    prepareCanonicalTargets: targets => { running.push(targets.map(target => `${target.paperId}/${target.consumerId}`).join()); return new Promise(resolve => { openPaper = resolve }) },
+    withReadablePaperGroupWorkset: (input, callback) => { reads += 1; return callback({ consumption }) },
+    otterIndex: { ...context.otterIndex, generation: 'route-together', listPaperOccurrences: () => list },
+  })
+  await new Promise(resolve => setTimeout(resolve, 5))
+  check('route: the report and the paper start together', running.sort().join() === 'paper-test/screen,report', `${running}`)
+  giveReport?.()
+  await new Promise(resolve => setTimeout(resolve, 5))
+  check('route: a report that is back first waits for the paper', reads === 0, `${reads}`)
+  answer = async () => judged
+  openPaper()
+  check('route: then the same answer', await waiting === withReport && reads > 0)
+  let sent = null
+  wantedPaper = 'paper-hidden'
+  await route.handle({ request: {}, response: { setHeader() {}, writeHead(status) { sent = [status] }, end(value) { sent.push(value) } }, match: route.pattern.exec('/api/paper-dictionary/papers/paper-hidden/vocabulary'),
+    url: new URL('http://localhost/api/paper-dictionary/papers/paper-hidden/vocabulary'),
+    context: { ...context, paperDictionary: { otter: { ...otter, available: true } }, prepareCanonicalTargets: async () => {} } }).catch(error => { sent = [String(error)] })
+  check('route: a reader without this paper gets 404 and none of the report', sent[0] === 404 && !/quoll|bred|passages/u.test(sent[1]), sent.join())
   shareInsightsClient(null)
 }
 
