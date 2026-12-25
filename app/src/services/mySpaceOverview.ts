@@ -3,7 +3,7 @@
 import { apiErrorFromResponse, apiFetch, apiPath } from './httpClient.ts'
 import { timeZoneHeaders, type CoveOverview } from '../features/cove/coveApi.ts'
 
-// 今天：每个模块最多一行（听力、草稿卷、该复习的词；以后老师布置的），服务器按最近动过排好、最多三行。
+// 今天：每个模块最多一行（听力、草稿卷、今天背词；以后老师布置的），服务器按最近动过排好、最多三行。
 /** 草稿卷小样：第一个读得到的题组的开头（server/my-space/draftPreview.mjs）；听力组只有题干。 */
 export type DraftPreview = { groupType: string; paragraphs: string[]; stems: Array<{ no: string; stem: string }> }
 

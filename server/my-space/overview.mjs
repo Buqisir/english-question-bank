@@ -216,7 +216,7 @@ export function listeningTodayRow(summary) {
  * @param options.listening      是否带听力（导题账号没有听力题本）
  * @param options.labelSnapshot  listeningRecLabelStore.getSnapshot()，可为 null
  * @param options.listeningToday 今日听力那一行（server/listening-today/routes.mjs todayListeningSummary），给了就用它代替 listeningTodayRow；null 表示今天没有要做的
- * @param options.reviewToday    今天该复习几张词卡（server/word-review summary().today）；0 或不给就没有这一行
+ * @param options.reviewToday    今天还要背几个词（server/word-review summary().plan，复习加新词）；0 或不给就没有这一行
  * @param options.bankDb         题库（只读），给了才读草稿卷小样
  * @param options.sourceNames    卷号换成卷名（server/paper-title/sourceNames.mjs）
  * @param options.now            测试用
@@ -260,7 +260,7 @@ export function buildMySpaceOverview({ db, learnerId, listening = true, labelSna
     const { id, title, itemCount, updatedAt, preview } = drafts.resume
     candidates.push({ module: 'drafts', kind: 'continue', source: 'draft-paper', id, title, itemCount, at: updatedAt, ...(preview ? { preview } : {}) })
   }
-  // 该复习的词：没有「最近动过」的时间，排在后面。
+  // 今天背词：没有「最近动过」的时间，排在后面。
   if (reviewToday > 0) candidates.push({ module: 'vocabulary', kind: 'due', source: 'word-review', count: reviewToday, at: null })
   // 我的进展（二期）：听力按设问类型数做对 / 做过；没作答就不给这个键，页面整层不出。
   const progress = {}
