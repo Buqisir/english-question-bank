@@ -3,6 +3,7 @@ import type { StudyCard, StudySession } from '../../services/wordReview.ts'
 import { Button } from '../../shared-ui/Button.tsx'
 import { DeskWordCards } from '../../shared-ui/deskObjects/DeskObjects.tsx'
 import { Notice } from '../../shared-ui/Notice.tsx'
+import { GlossText } from '../../shared-ui/ReviewCard.tsx'
 import { Row, RowChevron, RowList } from '../../shared-ui/Row.tsx'
 import { UnitTrack, type UnitMark } from '../../shared-ui/UnitTrack.tsx'
 import { GROUP_SIZE } from './studyPlan.ts'
@@ -32,11 +33,13 @@ function BookRow({ title, progress, onOpen }: { title: string; progress: StudySe
 /** 「再看一眼」：这一轮答错过的词。 */
 export function MissedWords({ cards }: { cards: readonly StudyCard[] }) {
   if (!cards.length) return null
+  // 有的有图有的没有：没图的把那一格空着，字对得齐。
+  const pictured = cards.some(card => card.image)
   return <section className="lphone-section" aria-labelledby="word-study-missed">
     <header><h3 id="word-study-missed">再看一眼</h3></header>
     <RowList>{cards.map(card => <Row key={card.senseKey} padding="home" className="word-study-missed">
-      {card.image && <img src={card.image.src} alt="" />}
-      <div><b lang="en">{card.headword}</b><span>{card.gloss}</span></div>
+      {card.image ? <img src={card.image.src} alt="" /> : pictured && <i aria-hidden="true" />}
+      <div><b lang="en">{card.headword}</b><span><GlossText text={card.gloss} /></span></div>
     </Row>)}</RowList>
   </section>
 }

@@ -6,7 +6,7 @@ import type { ReviewAnswerMode, ReviewRating } from '../../services/studyOutbox.
 import { Button } from '../../shared-ui/Button.tsx'
 import { ChoiceList, type ChoiceListItem } from '../../shared-ui/ChoiceList.tsx'
 import { Notice } from '../../shared-ui/Notice.tsx'
-import { ReviewCard } from '../../shared-ui/ReviewCard.tsx'
+import { GlossText, ReviewCard } from '../../shared-ui/ReviewCard.tsx'
 import { StickyActionBar } from '../../shared-ui/StickyActionBar.tsx'
 import { UnitTrack } from '../../shared-ui/UnitTrack.tsx'
 import { VolumeFeedbackIcon } from '../../icons/MotionIcons'
@@ -71,7 +71,7 @@ export function WordReviewStudy({ initial, accent, userId, player, files, onStep
       items: fillOptions(card, group).map(word => ({ id: word, text: <span lang="en">{word}</span> })), answer: card.headword,
     }
     const choices = card.choices ?? []
-    return { items: choices.map((choice, index) => ({ id: String(index), text: <span>{choice.text}</span> })), answer: String(choices.findIndex(choice => choice.right)) }
+    return { items: choices.map((choice, index) => ({ id: String(index), text: <span><GlossText text={choice.text} /></span> })), answer: String(choices.findIndex(choice => choice.right)) }
   }, [ask, card, group])
 
   const asksChoice = ask !== 'self' && stage !== 'teach'

@@ -148,7 +148,9 @@ export async function readTask(page, cards) {
       face: card?.dataset.face ?? (document.querySelector('.word-study-listen') ? 'listen' : null),
       head: document.querySelector('.word-study-body h1')?.textContent ?? null,
       image: document.querySelector('.eqb-review-card img')?.getAttribute('src') ?? null,
-      sentence: card?.querySelector('.eqb-review-card-sentence')?.textContent ?? null,
+      // 空后面印着的词尾（inspired 的 ed）不算句子剩下的字。
+      sentence: (node => { const copy = node?.cloneNode(true); copy?.querySelectorAll('.eqb-review-card-ending').forEach(ending => ending.remove()); return copy?.textContent ?? null })(card?.querySelector('.eqb-review-card-sentence')),
+      ending: card?.querySelector('.eqb-review-card-ending')?.textContent ?? '',
       options: [...document.querySelectorAll('.eqb-choice')].map(node => node.children[1].textContent),
       title: document.querySelector('.topbar-page-title')?.textContent ?? '',
       progress: document.querySelector('.word-study-body')?.getAttribute('aria-label') ?? '',

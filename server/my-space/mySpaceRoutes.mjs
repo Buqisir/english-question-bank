@@ -162,11 +162,12 @@ export function createMySpaceRoutes() {
         } catch { listeningToday = undefined }
       }
       // 今天背词：和背词页同一个数（复习加新词），复习引擎自己数（先把新收的生词同步成卡）；读不出来就没有这一行，不挡首页。
-      let reviewToday = 0
+      // 一个都没背过的学生不报「今天几个」，只说有什么可背。
+      let wordStudy = null
       if (context.wordReview && context.session?.accountKind !== 'import_agent') {
         try {
-          const { plan } = timeServerPhase('overview_review', () => context.wordReview.summary(learnerId, { learner: 'self', timeZone: url.searchParams.get('tz') || undefined, sync: !wordsSynced, viewer: viewerFromContext(context) }))
-          reviewToday = plan.reviews + plan.newWords
+          const { plan, mastery } = timeServerPhase('overview_review', () => context.wordReview.summary(learnerId, { learner: 'self', timeZone: url.searchParams.get('tz') || undefined, sync: !wordsSynced, viewer: viewerFromContext(context) }))
+          wordStudy = { today: plan.reviews + plan.newWords, studied: mastery.learning + mastery.known > 0, bookWords: plan.bookWords, notebookWords: mastery.fresh }
         } catch (error) {
           console.warn(`[my-space] word review count skipped: ${error?.message ?? error}`)
         }
@@ -183,7 +184,7 @@ export function createMySpaceRoutes() {
           listening,
           listeningToday,
           labelSnapshot,
-          reviewToday,
+          wordStudy,
           bankDb: bank,
           sourceNames: context.sourceNames,
           timeZone,

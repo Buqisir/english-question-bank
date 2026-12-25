@@ -12,6 +12,8 @@ export type TodayRow = TodayBase & (
   | { kind: 'continue'; source: 'listening-notebook'; id: string; title: string; remaining: number }
   | { kind: 'continue'; source: 'draft-paper'; id: string; title: string; itemCount: number; preview?: DraftPreview }
   | { kind: 'due'; source: 'word-review'; count: number }
+  /** 一个词都没背过：只介绍，不算「正在做的」。 */
+  | { kind: 'intro'; source: 'word-review'; bookWords: number; notebookWords: number }
   | { kind: 'due'; source: 'listening-dictation'; count: number }
   | { kind: 'due'; source: 'listening-today'; remaining: number; total: number }
 )
@@ -53,10 +55,10 @@ export async function fetchMySpaceOverview(signal?: AbortSignal): Promise<MySpac
 }
 
 // 低带宽 / 断网（方案「手机端、低带宽地区与残障学生」）：汇总在本机留一份，读不到时先显示上次的。
-// v2（12-11）：今天不再有 weakness 行。v3（12-23）：小海湾换成花田，cove 的字段全换了。v4（12-23 晚）：架子多了过生词。旧缓存整份作废，读的时候顺手删掉。
+// v2（12-11）：今天不再有 weakness 行。v3（12-23）：小海湾换成花田，cove 的字段全换了。v4（12-23 晚）：架子多了过生词。v5（12-24）：没背过词的多了 intro 行。旧缓存整份作废，读的时候顺手删掉。
 // 改了汇总里任何一段的字段，就在这里升一版：页面会先拿缓存直接画。
-const CACHE_PREFIX = 'eqb.my-space.overview.v4:'
-const RETIRED_CACHE_PREFIXES = ['eqb.my-space.overview.v1:', 'eqb.my-space.overview.v2:', 'eqb.my-space.overview.v3:']
+const CACHE_PREFIX = 'eqb.my-space.overview.v5:'
+const RETIRED_CACHE_PREFIXES = ['eqb.my-space.overview.v1:', 'eqb.my-space.overview.v2:', 'eqb.my-space.overview.v3:', 'eqb.my-space.overview.v4:']
 
 export function readCachedOverview(userId: string): MySpaceOverview | null {
   try {
