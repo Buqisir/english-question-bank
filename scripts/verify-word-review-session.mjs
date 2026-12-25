@@ -9,6 +9,7 @@ import { createWordReviewRuntime } from '../server/word-review/runtime.mjs'
 import { createWordBook, createWordBooks, wordBookText } from '../server/word-review/wordBook.mjs'
 import { dailyCapacity, dayMode, loadCounter, localDayAfter, mixNewWords, orderChoices, portion, secondsPerReview, spreadDue, startOfLocalDay } from '../server/word-review/plan.mjs'
 import { shortGloss } from '../shared/word-books/shortGloss.mjs'
+import { plainPos } from '../shared/word-books/pos.mjs'
 
 const sensesMoved = JSON.parse(readFileSync(new URL('../server/paper-dictionary/otter-data/sense-moves.json', import.meta.url), 'utf8')).moves
 const dir = mkdtempSync(path.join(tmpdir(), 'word-review-session-'))
@@ -17,7 +18,7 @@ const TZ = 'Asia/Shanghai'
 const START = new Date('2026-12-10T02:00:00Z') // 北京时间上午 10 点
 let now = START
 
-const picture = (name) => ({ src: `/${name}.svg`, width: 4, height: 3, alt: name, en: `A ${name}.`, zh: name, highlight: name })
+const picture = (name) => ({ src: `/${name}.svg`, width: 4, height: 3, alt: name, en: `A ${name}.`, zh: name, highlight: name, target: { start: 2, end: 2 + name.length } })
 const name = (i) => `lex${String.fromCharCode(97 + Math.floor(i / 26), 97 + (i % 26))}`
 const bookCard = (i, word = name(i), sense = 1) => ({
   senseKey: `sense:w:${word}#s${sense}`, entryId: `w:${word}`, senseId: `w:${word}#s${sense}`, headword: word, pos: 'n.',
@@ -186,6 +187,38 @@ check('第一天：10 个新词，字段齐全；没作答不建卡', () => {
   assert.ok(card.nextIfGood >= '2026-12-10T16:00:00.000Z', '最早明天')
   assert.equal(me.cards().length, 0)
   assert.deepEqual(me.session(), day, '重进一模一样')
+})
+
+check('小测的图：句中是原形的先给，有原形就只在原形里换；没有原形才用变了形的', () => {
+  const shown = (word, bad) => {
+    const card = { ...bookCard(0, word), altImages: bad.map((form, i) => ({ ...picture(form), src: `/${i}.svg` })) }
+    const me = student({ wordBooks: booksOf([card]) })
+    const seen = []
+    for (let i = 0; i < 4; i += 1) {
+      const day = me.session()
+      const [item] = [...day.reviews, ...day.newWords]
+      seen.push(item.altImage.src)
+      me.answer(item, 'again', { answerMode: 'quiz' })
+      now = new Date(now.getTime() + DAY)
+    }
+    now = START
+    return seen
+  }
+  assert.deepEqual(new Set(shown('inspire', ['inspired', 'inspire', 'Inspire'])), new Set(['/1.svg', '/2.svg']))
+  assert.deepEqual(new Set(shown('apply', ['applied', 'applies'])), new Set(['/0.svg', '/1.svg']))
+})
+
+check('词性写法统一；summary 的 started：答过一次才是 true，撤销了又是 false，听力那边不带', () => {
+  assert.deepEqual(['noun', 'n.', '数词构式', 'abbr.', 'phr.', '感叹词', 'prep. / adv.', 'v. / modal v.', 'interj. / 感叹词', null].map(plainPos),
+    ['n.', 'n.', 'n.', '缩写', '短语', 'int.', 'prep. / adv.', 'v. / modal v.', 'int.', null])
+  const me = student()
+  const started = () => me.review.summary('u', { timeZone: TZ }).started
+  assert.equal(started(), false)
+  const { id } = me.answer(me.session().newWords[0], 'good')
+  assert.equal(started(), true)
+  me.review.undo('u', { clientMutationId: id })
+  assert.equal(started(), false)
+  assert.ok(!('started' in me.review.summary('u', { timeZone: TZ, sources: 'listening' })))
 })
 
 check('新词按词义作答才建卡；「早就认识」直接排远；同一条重发不重复，也不多建卡', () => {
