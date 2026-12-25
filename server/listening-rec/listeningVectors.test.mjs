@@ -17,7 +17,7 @@ import { createListeningRecLabelStore } from './labelStore.mjs'
 import {
   LISTENING_VECTOR_CALIBRATIONS, listPendingListeningVectors, listeningVectorHealthCounts, validateListeningVectorsDocument,
 } from './listeningVectors.mjs'
-import { recordingClusters, recordingShingles } from './recordings.mjs'
+import { recordingClusters, recordingClusterSteps, recordingShingles } from './recordings.mjs'
 import { materialKey, rankMaterials, scaleTopic, seedOf } from './rank.mjs'
 import { createListeningRecRoutes, listeningTopicEngine } from './routes.mjs'
 import { captureLogLines } from '../observability.mjs'
@@ -266,6 +266,10 @@ test('topic scaling and the conservative fallback stay inside 0..1', () => {
   assert.equal(scaleTopic(CAL.topicHigh + 0.2, CAL), 1)
   const fallback = scaleTopic(CAL.fallbackSimilarity, CAL)
   assert.ok(fallback > 0 && fallback < scaleTopic(CAL.strong, CAL), 'fallback is well below 「场景相近」')
+})
+
+test('recordings: clustering yields every 20 materials, so that one step reads little back from swap', () => {
+  assert.ok([...recordingClusterSteps(Array.from({ length: 400 }, () => null))].length >= 40)
 })
 
 test('recordings: an adapted copy of the same recording clusters with it; different recordings do not', async () => {
