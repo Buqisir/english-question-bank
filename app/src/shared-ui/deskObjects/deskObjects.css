@@ -276,6 +276,8 @@
 }
 
 .eqb-desk-object[data-object='cards-small'] .eqb-desk-face { padding: 16px 5px 0 17px; }
+/* 长一点的词从环下面开始写，九个字母也写得全。 */
+.eqb-desk-object[data-object='cards-small'] .eqb-desk-face:has([data-long]) { padding: 19px 4px 0 8px; }
 .eqb-desk-object[data-object='cards-small'] .eqb-desk-word { font-size: 13px; }
 .eqb-desk-object[data-object='cards-small'] .eqb-desk-word[data-long] { font-size: 12px; }
 

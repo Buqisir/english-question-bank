@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useState, type CSSProperties, type ReactNode } from 'react'
 import { missingQuotes } from '../../../shared/paper-dictionary/halfQuotes.mjs'
 import type { AudioIconState } from '../icons/MotionIcons'
 import { PronunciationButton } from './PronunciationButton.tsx'
@@ -61,13 +61,13 @@ export function GlossText({ text, lead }: { text: string; lead?: ReactNode }) {
   return <>{items.map((item, index) => <span key={index} className="eqb-gloss-item">{index === 0 && lead}{byWord(item)}</span>)}</>
 }
 
-/** 规则变形的词尾（inspired 的 ed），和短语剩下的词（rely on 的 on）：填进去的是原形，词尾印在空后面才读得通。去 e、双写、变 y 的不拆。 */
+/** 规则变形的词尾（inspired 的 ed），和短语剩下的词（figured out 的 d out）：填进去的是原形，词尾印在空后面才读得通。去 e、双写、变 y 的不拆。 */
 function endingOf(form: string, headword: string) {
   const ending = form.toLowerCase().startsWith(headword.toLowerCase()) ? form.slice(headword.length) : ''
-  return /^(?:s|es|d|ed|ing|r|er|st|est|['’]s|(?: \p{L}+)+)$/iu.test(ending) ? ending : ''
+  return /^(?:s|es|d|ed|ing|r|er|st|est|['’]s)?(?: \p{L}+)*$/iu.test(ending) ? ending : ''
 }
 
-export function StudySentence({ text, places, blank, headword = '' }: { text: string; places: readonly { start: number; end: number }[]; blank?: boolean; headword?: string }) {
+export function StudySentence({ text, places, blank, headword = '', hidden }: { text: string; places: readonly { start: number; end: number }[]; blank?: boolean; headword?: string; hidden?: boolean }) {
   // 只剩半边引号的句子，缺的那半只在这里画，位置不用挪（BUB-572）。
   const quotes = missingQuotes(text)
   const parts: ReactNode[] = []
@@ -80,23 +80,32 @@ export function StudySentence({ text, places, blank, headword = '' }: { text: st
       : <strong key={start} className="eqb-review-card-target">{text.slice(start, end)}</strong>)
     from = end
   }
-  return <p className="eqb-review-card-sentence" lang="en">{quotes.before}{parts}{text.slice(from)}{quotes.after}</p>
+  return <p className="eqb-review-card-sentence" lang="en" aria-hidden={hidden}>{quotes.before}{parts}{text.slice(from)}{quotes.after}</p>
 }
 
-function Picture({ picture, headword, blank, filled }: { picture: ReviewCardPicture; headword: string; blank?: boolean; filled?: boolean }) {
+/** 填词的句子。填上以后把挖空的那句藏在底下占着位置：填的词比空短，句子少一行，图也不跟着跳。 */
+function FillSentence({ text, target, headword, filled }: { text: string; target: { start: number; end: number } | null; headword: string; filled: boolean }) {
+  const blank = blanksOf(text, target, headword)
+  if (!filled) return <StudySentence text={text} places={blank} blank headword={headword} />
+  return <div className="eqb-review-card-filled">
+    <StudySentence text={text} places={target ? [target] : []} />
+    <StudySentence text={text} places={blank} blank headword={headword} hidden />
+  </div>
+}
+
+function Picture({ picture, headword, blank = false, filled = false }: { picture: ReviewCardPicture; headword: string; blank?: boolean; filled?: boolean }) {
   const [broken, setBroken] = useState(false)
-  const marked = picture.target ? [picture.target] : []
-  const places = picture.en && blank && !filled ? blanksOf(picture.en, picture.target, headword) : marked
   return <figure className="eqb-review-card-picture">
     {!broken && <img decoding="sync" src={picture.src} alt={blank && !filled ? '' : picture.alt} draggable={false} onError={() => setBroken(true)} />}
     {picture.en && <figcaption>
-      <StudySentence text={picture.en} places={places} blank={blank && !filled} headword={headword} />
+      {blank ? <FillSentence text={picture.en} target={picture.target} headword={headword} filled={filled} />
+        : <StudySentence text={picture.en} places={picture.target ? [picture.target] : []} />}
       {picture.zh && <span>{picture.zh}</span>}
     </figcaption>}
   </figure>
 }
 
-export function ReviewCard({ face, headword, pos, ipa, gloss, picture, sentence, source, note, filled = false, playback }: {
+export function ReviewCard({ face, headword, pos, ipa, gloss, picture, sentence, source, note, filled = false, gapLetters = 0, playback }: {
   face: 'front' | 'blank' | 'back'
   headword: string
   pos?: string | null
@@ -111,12 +120,14 @@ export function ReviewCard({ face, headword, pos, ipa, gloss, picture, sentence,
   note?: ReactNode
   /** 挖空的那处填上（答对以后），别处不动。 */
   filled?: boolean
+  /** 选项里最长的词几个字母：空按它留宽，填上不会多折一行。每个选项一样宽，看不出是哪个。 */
+  gapLetters?: number
   /** 没有录音就不给，只写音标。 */
   playback?: ReviewCardPlayback
 }) {
-  if (face === 'blank') return <div className="eqb-review-card" data-face="blank">
+  if (face === 'blank') return <div className="eqb-review-card" data-face="blank" style={{ '--gap-letters': gapLetters } as CSSProperties}>
     {picture?.en ? <Picture picture={picture} headword={headword} blank filled={filled} />
-      : sentence && <StudySentence text={sentence.en} blank={!filled} headword={headword} places={filled ? [sentence.target] : blanksOf(sentence.en, sentence.target, headword)} />}
+      : sentence && <FillSentence text={sentence.en} target={sentence.target} headword={headword} filled={filled} />}
   </div>
 
   const head = <div className="eqb-review-card-head">

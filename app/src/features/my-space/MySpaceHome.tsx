@@ -124,7 +124,7 @@ function slipFor(row: TodayRow, overview: MySpaceOverview, nav: MySpaceHomeNav):
   }
   if (row.kind === 'intro') {
     return nav.onOpenWordReview ? { key: row.module, title: copy.wordIntro, meta: copy.wordIntroMeta(row.bookWords, row.notebookWords), action: copy.wordIntroAction,
-      object: <DeskWordCards small word={overview.shelf.vocabulary?.latest?.headword ?? ''} layers={3} />,
+      object: <DeskWordCards small word={row.firstWord ?? overview.shelf.vocabulary?.latest?.headword ?? ''} layers={3} />,
       to: { href: href.wordReview, onOpen: nav.onOpenWordReview } } : null
   }
   if (row.kind !== 'due') return null
