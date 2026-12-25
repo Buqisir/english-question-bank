@@ -6,6 +6,7 @@
 //   after-publish.mjs --pending            整批发完后，把名单里的一份一份重算；还有没清的就失败，列出是哪几份
 //   加 --accept-fewer "原因"（和 --redo 一起）  标注变少、人看过没问题时，写明原因放行
 // 标注按「原文 + 第一遍起止时间」对句，返修改了原文或切点，那几句就不显示、也不报错。没算成之前不动线上旧标注，没变的句子照常显示。
+// 名单默认在 imports/ 下，会随检出和云端会话一起没掉：批量发卷要设 EQB_CONNECTED_SPEECH_PENDING，见 docs/cuts/remote-repair/connected-speech.md。
 // 只处理刚发布的卷，不要拿去遍历题库。退出码：0 对得上，1 对不上或名单没清完，2 没查成或没补成。
 import { execFile, execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
@@ -31,6 +32,7 @@ export function pendingList(env = process.env) {
     renameSync(`${file}.tmp-${process.pid}`, file)
   }
   return {
+    file,
     all: read,
     get: paperId => read()[paperId] ?? null,
     set: (paperId, entry) => { const list = read(); write({ ...list, [paperId]: { ...list[paperId], ...entry, at: new Date().toISOString() } }) },
@@ -83,24 +85,27 @@ export async function readConnectedSpeech(paperId, get) {
 const countMarked = marked => Object.values(marked).reduce((sum, own) => sum + Object.keys(own).length, 0)
 
 /**
- * 有标注的句子比发布前少了没有，为什么。原文或时间改过、句子没了，少了说得通；没改过的句子丢了标注，
- * 或整段本来有、现在一句都没有，说不通（多半是标注文件空了或漏段）。
+ * 有标注的句子比发布前少了没有，为什么。
+ * changed：句子改过或没了，说得通。unexplained：没改过的句子丢了标注，或整段变空，多半是标注文件空了或漏段，重算能补。
+ * gone：整段没有逐句时间了，或整份听力讲评都没了，重算补不回来，要人看。
  */
 export function fewerThanBefore(before, now) {
   const counts = { before: countMarked(before), after: countMarked(now.marked) }
-  if (counts.after >= counts.before) return null
-  const changed = [], unexplained = []
+  const changed = [], unexplained = [], gone = []
   for (const [segment, own] of Object.entries(before)) {
     const lost = Object.keys(own).filter(id => !now.marked[segment]?.[id])
     if (!lost.length) continue
-    const same = lost.filter(id => now.timed[segment]?.[id] === own[id])
-    const emptied = now.timed[segment] && !now.marked[segment]
+    if (!now.timed[segment]) {
+      gone.push(`${segment} 本来 ${lost.length} 句有标注，现在${now.untimed.includes(segment) ? '没有逐句时间了' : '线上没有这一段了'}`)
+      continue
+    }
+    const same = lost.filter(id => now.timed[segment][id] === own[id])
+    const emptied = !now.marked[segment]
     if (emptied) unexplained.push(`${segment} 本来 ${Object.keys(own).length} 句有标注，现在一句都没有`)
     else if (same.length) unexplained.push(`${segment} 有 ${same.length} 句没改过，标注却没了`)
     if (!emptied && lost.length > same.length) changed.push(`${segment} 有 ${lost.length - same.length} 句改过或没了`)
-    if (!now.timed[segment]) changed.push(`${segment} 没有逐句时间了，标不了`)
   }
-  return { ...counts, changed, unexplained }
+  return counts.after < counts.before || unexplained.length || gone.length ? { ...counts, changed, unexplained, gone } : null
 }
 
 export function reportOf({ paperId, sentences, relabelConnectedSpeech: stale, untimed, marked, fewer }) {
@@ -108,7 +113,7 @@ export function reportOf({ paperId, sentences, relabelConnectedSpeech: stale, un
   const lines = [!sentences ? `${paperId}：没有能标连读的听力句子`
     : `${lost ? '⚠ ' : ''}${paperId}：连读标注 ${sentences - lost}/${sentences} 句对得上，${countMarked(marked)} 句有标注${lost ? `；对不上的：${stale.map(row => `${row.segment}（${row.sentences.length} 句）`).join('、')}` : ''}`]
   if (untimed.length) lines.push(`  · 没有逐句时间，标不了：${untimed.join('、')}`)
-  if (fewer) lines.push(`  · 有标注的句子从 ${fewer.before} 句变成 ${fewer.after} 句：${[...fewer.unexplained, ...fewer.changed].join('；')}`)
+  if (fewer) lines.push(`  · 有标注的句子从 ${fewer.before} 句变成 ${fewer.after} 句：${[...fewer.gone, ...fewer.unexplained, ...fewer.changed].join('；')}`)
   return lines.join('\n')
 }
 
@@ -117,10 +122,10 @@ function settle(result, { pending, revisionId, acceptFewer = null }) {
   const { paperId, relabelConnectedSpeech } = result
   const before = pending.get(paperId)?.before
   const fewer = before && !relabelConnectedSpeech.length ? fewerThanBefore(before, result) : null
-  const unexplained = Boolean(fewer?.unexplained.length) && !acceptFewer
-  const ok = !relabelConnectedSpeech.length && !unexplained
+  const open = acceptFewer ? [] : [...(fewer?.gone ?? []), ...(fewer?.unexplained ?? [])]
+  const ok = !relabelConnectedSpeech.length && !open.length
   if (ok) pending.clear(paperId)
-  else pending.set(paperId, { revisionId, relabelConnectedSpeech, reason: unexplained ? `标注变少，说不通：${fewer.unexplained.join('；')}` : '原文或切点变了，标注对不上' })
+  else pending.set(paperId, { revisionId, relabelConnectedSpeech, reason: open.length ? `标注变少，说不通：${open.join('；')}` : '原文或切点变了，标注对不上' })
   return { ...result, fewer, ok }
 }
 
@@ -154,7 +159,13 @@ export async function redoConnectedSpeech(paperId, get, { label = labelOnThisMac
   for (let attempt = 1; attempt <= attempts; attempt += 1) {
     const revisionId = await revisionOf(paperId, get)
     const online = await readConnectedSpeech(paperId, get)
-    if (!online.relabelConnectedSpeech.length && !fewerThanBefore(pending.get(paperId)?.before ?? {}, online)?.unexplained.length) return settle(online, { pending, revisionId })
+    // Labelling again helps a stale sentence or an emptied segment, not one that lost its times or its lecture.
+    const lost = fewerThanBefore(pending.get(paperId)?.before ?? {}, online)
+    if (!online.relabelConnectedSpeech.length && (acceptFewer || !lost?.unexplained.length)) {
+      const settled = settle(online, { pending, revisionId, acceptFewer })
+      if (!settled.ok) throw new Error(`重算补不回来，要人看。${reportOf(settled)}`)
+      return settled
+    }
     const work = mkdtempSync(path.join(os.tmpdir(), 'eqb-connected-speech-'))
     try {
       const files = { paperId, analysis: path.join(work, 'analysis.json'), audio: path.join(work, 'playback.mp3'), out: path.join(work, 'marks.json') }
@@ -232,10 +243,11 @@ async function main(argv) {
     return revisionId
   }
   if (argv.length === 1 && argv[0] === '--pending') {
-    if (!Object.keys(pendingList().all()).length) return console.log('待重算名单是空的')
+    console.log(`待重算名单：${pendingList().file}`)
+    if (!Object.keys(pendingList().all()).length) return console.log('名单是空的')
     const left = Object.entries(await redoPending(await onlineSession({ write: true }), { revisionOf }))
     if (!left.length) return console.log('名单清完了')
-    console.error(`⚠ 还有 ${left.length} 份没清：\n${left.map(([paperId, { reason }]) => `  ${paperId}：${reason}`).join('\n')}`)
+    console.error(`⚠ 还有 ${left.length} 份没清（${pendingList().file}）：\n${left.map(([paperId, { reason }]) => `  ${paperId}：${reason}`).join('\n')}`)
     process.exitCode = 1
     return
   }

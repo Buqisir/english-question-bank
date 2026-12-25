@@ -104,6 +104,23 @@ test('fewer marked sentences: a changed sentence explains it, an emptied segment
   assert.equal(pending.get(P), null)
 })
 
+test('a publish that lost the lecture, or the sentence times of a segment, stays on the list until a person gives the reason', async () => {
+  const untimed = lecture()
+  untimed.materials['text-2'].sentences = [{ id: 't2:1', en: 'Line t2:1.' }]
+  for (const [analysis, why] of [[null, /线上没有这一段了/], [untimed, /text-2 本来 1 句有标注，现在没有逐句时间了/]]) {
+    const s = site(), pending = newList(), deps = { pending, revisionOf: s.revisionOf, label: () => assert.fail('labelling cannot bring them back') }
+    s.state.stored = labelled(s.state.analysis)
+    await noteBefore(P, s.get, deps)
+    s.state.analysis = analysis
+    assert.equal((await checkConnectedSpeech(P, s.get, deps)).ok, false)
+    assert.match(pending.get(P).reason, why)
+    await assert.rejects(redoConnectedSpeech(P, s.get, deps), /重算补不回来/)
+    assert.deepEqual(Object.keys(pending.all()), [P])
+    assert.equal((await redoConnectedSpeech(P, s.get, { ...deps, acceptFewer: '这一版没有听力' })).ok, true)
+    assert.deepEqual(pending.all(), {})
+  }
+})
+
 test('a paper without a listening lecture costs one read; a failed read is an error', async () => {
   const none = site({ analysis: null })
   assert.equal((await readConnectedSpeech(P, none.get)).sentences, 0)
