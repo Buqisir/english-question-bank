@@ -150,7 +150,8 @@
   --word-study-side: max(var(--eqb-page-gutter), calc((100% - 600px) / 2));
 }
 
-.word-study > .unit-track,
+/* 线上样式表的先后和本地不一样（听力那份可能排在后面），盖它的规则要重一级，不能靠写在后面。 */
+.notebook-task.word-study > .unit-track,
 .word-study > .word-study-body {
   padding-inline: var(--word-study-side);
 }
@@ -232,7 +233,7 @@
   color: var(--eqb-color-paper);
 }
 
-.eqb-sticky-action-bar.word-study-bar {
+.word-study > .eqb-sticky-action-bar.word-study-bar {
   display: grid;
   align-content: center;
   box-sizing: border-box;
@@ -241,7 +242,7 @@
   padding-inline: var(--word-study-side);
 }
 
-.word-study-bar .eqb-button[data-size='pill'] {
+.word-study > .word-study-bar .eqb-button[data-size='pill'] {
   width: 100%;
   font-weight: 600;
   box-shadow: none;
@@ -329,6 +330,12 @@
 
 .word-study-summary > p {
   color: var(--eqb-color-text-secondary);
+}
+
+/* 还没写字时也占一行；用汉字占，和写上以后一样高。 */
+.word-study-tomorrow:empty::before {
+  content: '明';
+  visibility: hidden;
 }
 
 .word-study-summary .lphone-section {

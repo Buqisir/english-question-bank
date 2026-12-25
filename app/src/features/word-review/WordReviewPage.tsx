@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useCurrentUser } from '../../auth/AuthGate.tsx'
 import { AppTopbar, type AppTopbarNav } from '../../components/AppTopbar'
 import { fetchStudySession, saveStudyPrefs, type StudyCard, type StudyPrefs, type StudySession } from '../../services/wordReview.ts'
-import { OPEN_MODE_USER, useUnsentCount } from '../../services/studyOutbox.ts'
+import { onStudyOutboxSent, OPEN_MODE_USER, pendingRecords, useUnsentCount } from '../../services/studyOutbox.ts'
 import { EmptyState } from '../../shared-ui/EmptyState.tsx'
 import { pageColumnProps } from '../../shared-ui/pageColumnProps.ts'
 import { ensurePaperFonts } from '../../shared-ui/papersurface/paperFontLoader'
@@ -109,6 +109,22 @@ export function WordReviewPage({ shellNav, onBack }: { shellNav: AppTopbarNav; o
     setTrip(value => value && { ...value, result: resultOf(run) })
     window.scrollTo({ top: 0 })
   }, [takeAnswered])
+
+  // 背完页要写明天几个：这一轮的作答都传到了再问服务器。没传完、没取到就不写，传到了再问。
+  const asksTomorrow = Boolean(trip?.result && session && !session.tomorrow && !session.reviews.length && !session.newWords.length)
+  useEffect(() => {
+    if (!asksTomorrow) return
+    let gone = false
+    const ask = () => {
+      fetchStudySession(userId).then(({ tomorrow }) => {
+        if (gone || pendingRecords(userId).some(record => record.kind === 'review')) return
+        setSession(value => value && { ...value, tomorrow })
+      }).catch(() => {})
+    }
+    ask()
+    const off = onStudyOutboxSent(userId, ask)
+    return () => { gone = true; off() }
+  }, [asksTomorrow, userId])
 
   const learnMore = () => {
     setMore('busy')

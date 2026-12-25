@@ -67,7 +67,7 @@ export function WordReviewHome({ session, missed, unsent, moreState, onStart, on
   if (nothing) text = '还没选要背的词。'
   else if (done) {
     title = session.doneToday.reviewed + session.doneToday.learned ? '今天背完了' : '今天没有要背的词'
-    text = tomorrow.count ? `明天大约 ${tomorrow.count} 个，${tomorrow.minutes} 分钟。` : null
+    text = tomorrow?.count ? `明天大约 ${tomorrow.count} 个，${tomorrow.minutes} 分钟。` : null
   } else if (back) text = <>先把最容易捡回来的 {reviews.length} 个过一遍，{minutesText(session.estimateMinutes)}。<br />新词等这些稳了再加。</>
   else text = <>{[reviews.length && `复习 ${reviews.length} 个`, newWords.length && `新词 ${newWords.length} 个`].filter(Boolean).join('，')}<br />{minutesText(session.estimateMinutes)}</>
 

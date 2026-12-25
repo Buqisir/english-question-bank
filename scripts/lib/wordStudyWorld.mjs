@@ -5,7 +5,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
-import { createServer } from '../../app/node_modules/vite/dist/node/index.js'
+import { build, createServer, preview } from '../../app/node_modules/vite/dist/node/index.js'
 import { createVocabularyNotebookStore, ensureVocabularyNotebookShape } from '../../server/vocabulary-notebook/store.mjs'
 import { createWordReviewRuntime } from '../../server/word-review/runtime.mjs'
 
@@ -32,6 +32,14 @@ export async function servePage(name, main) {
   })
   await vite.listen()
   return { origin: `http://127.0.0.1:${vite.httpServer.address().port}`, close: () => vite.close() }
+}
+
+/** 真的正式构建（整个 app），样式和代码按包拆开，先后和开发时不一样。 */
+export async function serveBuild(name) {
+  const outDir = mkdtempSync(path.join(tmpdir(), `${name}-`))
+  await build({ root: `${root}/app`, configFile: `${root}/app/vite.config.ts`, logLevel: 'error', build: { outDir, emptyOutDir: true } })
+  const server = await preview({ root: `${root}/app`, configFile: false, logLevel: 'error', build: { outDir }, preview: { port: 0, host: '127.0.0.1' } })
+  return { origin: `http://127.0.0.1:${server.httpServer.address().port}`, close: async () => { await server.close(); rmSync(outDir, { recursive: true, force: true }) } }
 }
 
 export const studyPageMain = `

@@ -7,6 +7,7 @@ import { Button } from '../../shared-ui/Button.tsx'
 import { ChoiceList, type ChoiceListItem } from '../../shared-ui/ChoiceList.tsx'
 import { Notice } from '../../shared-ui/Notice.tsx'
 import { GlossText, ReviewCard } from '../../shared-ui/ReviewCard.tsx'
+import { preloadScene } from '../../shared-ui/sceneFiles.ts'
 import { StickyActionBar } from '../../shared-ui/StickyActionBar.tsx'
 import { UnitTrack } from '../../shared-ui/UnitTrack.tsx'
 import { VolumeFeedbackIcon } from '../../icons/MotionIcons'
@@ -87,6 +88,9 @@ export function WordReviewStudy({ initial, accent, userId, player, files, onStep
     window.scrollTo({ top: 0 })
     if (clip && (stage === 'teach' || ask === 'listen')) play(clip)
   }, [run.at, clip, stage, ask, play])
+
+  // 背完页的獭獭一开始就取好：到了就在，中途断网也有。
+  useEffect(() => preloadScene('done'), [])
 
   const step = useCallback((next: StudyRun, from: Answered | null) => {
     onStep(next)

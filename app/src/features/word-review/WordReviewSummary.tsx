@@ -28,7 +28,8 @@ export function WordReviewSummary({ result, session, unsent, moreState, onContin
       <h1>{left ? '这一轮背完了' : '今天背完了'}</h1>
       {parts.length > 0 && <p>{parts.join('；')}</p>}
       <MissedWords cards={result.missed} />
-      {!left && session.tomorrow.count > 0 && <p>明天大约 {session.tomorrow.count} 个，{session.tomorrow.minutes} 分钟。</p>}
+      {/* 等作答传完才知道明天几个：先空一行占住，来了不挤动别的。 */}
+      {!left && unsent === 0 && <p className="word-study-tomorrow">{session.tomorrow && session.tomorrow.count > 0 && `明天大约 ${session.tomorrow.count} 个，${session.tomorrow.minutes} 分钟。`}</p>}
       {unsent > 0 && <Notice kind="info">{`还有 ${unsent} 条没传上，联网后自动补传`}</Notice>}
       {moreState === 'failed' && <Notice kind="error">新词没取到，联网后再点一次</Notice>}
     </main>
