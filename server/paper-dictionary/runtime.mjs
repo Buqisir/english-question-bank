@@ -57,7 +57,7 @@ import { sectionLabel } from './otter.mjs'
 import { formCounts } from './formBases.mjs'
 import { matchSideRows, selectionSpans, spanArgs } from './sideLookup.mjs'
 import { runStepsSync } from './steps.mjs'
-import { offSyllabusLabel, preloadVocabTables, sharedVocabTables } from './vocabReport.mjs'
+import { offSyllabusLabel, preloadVocabTableSteps, sharedVocabTables } from './vocabReport.mjs'
 import { runNamed, startNamed } from '../observability.mjs'
 // 词条的频次徽章等 insights worker 的上限：超时就不出徽章（词条照常）。
 const BADGE_WAIT_MS = 3000
@@ -149,8 +149,8 @@ export function createPaperDictionaryRuntime({
   if (enabled) {
     if (otterLoad === 'async') {
       startOtterLoad()
-      void preloadVocabTables(rootDir ?? '.', { build: work => runNamed('vocab-tables', work) })
-        .then(() => buildTables(paperVocabularyTableSteps())).catch(() => { /* 用到时照旧读 */ })
+      void preloadVocabTableSteps(rootDir ?? '.')
+        .then(steps => buildTables((function* () { yield* steps; yield* paperVocabularyTableSteps() })())).catch(() => { /* 用到时照旧读 */ })
     }
     else {
       otter = openOtterDictionary(rootDir)

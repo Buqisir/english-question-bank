@@ -2309,7 +2309,9 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
   // Every entry with its counts for one audience (the board), in steps. The gaokao papers per entry are one key-range
   // read per entry (12-15 prod snapshot: 82 MB cold for 4,000 entries), so the caller keeps them between boards and
   // passes them back while the papers have not changed (papersStamp): sense writes, which move the generation many
-  // times an hour, do not change which papers an entry is in. Option hits come from one scan of the facet rows.
+  // times an hour, do not change which papers an entry is in. A step per entry, its facet rows by key (they lie in
+  // entry order, so it reads the same pages a scan does): one scan in one step held the worker 2.8 s on a cold disk,
+  // with an entry page waiting behind it (BUB-653).
   // A misfit mark (§7.5) can take an entry out of a paper, so the last misfit log id is part of the stamp too.
   const papersStampNow = () => {
     const row = q("SELECT COUNT(*) AS n, TOTAL(LENGTH(paper_id)) AS len, MAX(indexed_at) AS at FROM paper_index WHERE status = 'indexed'").get()
@@ -2320,29 +2322,24 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     assertListReadAllowed('boardRows')
     const audience = audienceOf(viewer)
     const papersStamp = papersStampNow()
-    // One scan of the facet rows (12-15 prod: 150 thousand rows, 8 MB) for every entry's read counts.
-    const stats = new Map()
+    // Taken first: what is written while the steps run shows as newer than this table.
+    const generation = Number(meta('generation') ?? 0)
     const fromYear = statsFromYear()
-    for (const row of q(`SELECT entry_id, tier, year, group_type, role, n FROM entry_facet WHERE audience = ? AND ambiguous = 0
-      AND role IN ('passage', 'option')`).iterate(audience)) {
-      if (!stats.has(row.entry_id)) stats.set(row.entry_id, blankCounts())
-      addReadFacet(stats.get(row.entry_id), row, fromYear)
-    }
-    yield
     const papers = gaokaoPapers?.stamp === papersStamp ? gaokaoPapers.byEntry : new Map()
     const reuse = papers.size > 0 || gaokaoPapers?.stamp === papersStamp
     const rows = []
     for (const entry of q('SELECT entry_id, kind, headword, lists_json FROM entry ORDER BY entry_id').all()) {
-      const stat = stats.get(entry.entry_id)
-      if (stat?.real && !reuse) {
-        papers.set(entry.entry_id, gaokaoPapersOf().get(entry.entry_id, audience).n)
-        if (papers.size % 50 === 0) yield
+      yield
+      const counts = blankCounts()
+      for (const row of readFacetsOf().all(entry.entry_id, audience)) addReadFacet(counts, row, fromYear)
+      if (counts.real) {
+        if (!reuse) papers.set(entry.entry_id, gaokaoPapersOf().get(entry.entry_id, audience).n)
+        counts.papers = papers.get(entry.entry_id) ?? 0
       }
       rows.push({ entryId: entry.entry_id, headword: entry.headword, kind: entry.kind === 'phrase' ? 'phrase' : 'word',
-        lists: parseJson(entry.lists_json, []),
-        counts: !stat ? blankCounts() : { ...stat, papers: stat.real ? papers.get(entry.entry_id) ?? 0 : 0 } })
+        lists: parseJson(entry.lists_json, []), counts })
     }
-    return { rows, dirty: dirtyEntryIds().length, generation: Number(meta('generation') ?? 0),
+    return { rows, dirty: dirtyEntryIds().length, generation,
       gaokaoPapers: { stamp: papersStamp, byEntry: papers } }
   }
   // An entry's question groups, real papers first and newer first (the group rows' order), each with up to

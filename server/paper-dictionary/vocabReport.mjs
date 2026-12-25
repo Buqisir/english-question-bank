@@ -105,13 +105,24 @@ export function sharedVocabTables(rootDir) {
   if (!sharedTables.has(root)) sharedTables.set(root, readVocabReportTables(root))
   return sharedTables.get(root)
 }
-/** build 包住解析那一段（同步），调用方给它记名。没有表或读坏了什么都不做：用到时再报。 */
-export async function preloadVocabTables(rootDir, { build = work => work() } = {}) {
-  try {
-    const root = path.resolve(rootDir)
-    const texts = await Promise.all(TABLE_FILES.map(name => readFile(path.join(root, name), 'utf8')))
-    if (!sharedTables.has(root)) build(() => sharedTables.set(root, parseTables(texts)))
-  } catch { /* sharedVocabTables 用到时照旧 */ }
+/** 启动后预读：文件异步读好，返回分步的解析（一步一张，最后一步拼成表），由服务的后台队列来跑。没有表或读坏了什么都不做：用到时再报。 */
+export async function preloadVocabTableSteps(rootDir) {
+  const root = path.resolve(rootDir)
+  const texts = await Promise.all(TABLE_FILES.map(name => readFile(path.join(root, name), 'utf8'))).catch(() => [])
+  return (function* () {
+    try {
+      const parsed = []
+      for (const [at, text] of texts.entries()) {
+        if (sharedTables.has(root)) return
+        parsed.push(JSON.parse(text))
+        yield `vocab-report:${path.basename(TABLE_FILES[at], '.json')}`
+      }
+      if (!parsed.length || sharedTables.has(root)) return
+      const [words, passages, senses] = parsed
+      sharedTables.set(root, vocabReportTables({ words, passages, senses }))
+      yield 'vocab-report:tables'
+    } catch { /* sharedVocabTables 用到时照旧 */ }
+  })()
 }
 export function vocabReportTables({ words, passages, senses }) {
   const version = sha(JSON.stringify([VOCAB_REPORT_RULES, words, passages, senses]))

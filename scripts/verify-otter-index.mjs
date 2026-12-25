@@ -1948,6 +1948,12 @@ async function verifyReads(file, rootDir) {
     const student = reads.summary(index, { entryIds: ['w:address'] })
     assert.equal(student.realPapers, 0)
     assert.equal(student.entries['w:address'].counts.real, 0)
+    // The board is built an entry at a time, so the worker can answer a word lookup between any two (BUB-653).
+    const boardSteps = index.boardRowsSteps({ viewer: staff })
+    let boardStep = boardSteps.next()
+    let pauses = 0
+    for (; !boardStep.done; boardStep = boardSteps.next()) pauses += 1
+    assert(pauses >= boardStep.value.rows.length && pauses > 0, `${pauses} pauses for ${boardStep.value.rows.length} entries`)
     // Board: the same page shape as the git version.
     const board = await reads.board(index, { query: { sort: 'real', level: 'all', q: 'address' }, ...staff })
     const row = board.items.find(item => item.entryId === 'w:address')
