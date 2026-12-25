@@ -166,6 +166,10 @@
 }
 
 @media (max-height: 600px) {
+  .eqb-review-card-picture img {
+    min-height: 64px;
+  }
+
   .eqb-review-card[data-face='back'] .eqb-review-card-head {
     flex-flow: row wrap;
     align-items: baseline;

@@ -2,6 +2,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react'
 import { trackAudioIconState } from '../../hooks/useAudioIconState.ts'
 import type { AudioIconState } from '../../icons/MotionIcons'
 import type { StudyCard } from '../../services/wordReview.ts'
+import type { StudyFiles } from './studyFiles.ts'
 
 /** 选的口音没有录音就用另一个。 */
 export const audioOf = (card: StudyCard, accent: 'uk' | 'us') => card.audio?.[accent] ?? card.audio?.uk ?? card.audio?.us ?? null
@@ -13,10 +14,9 @@ function silence() {
   return URL.createObjectURL(new Blob([bytes], { type: 'audio/wav' }))
 }
 
-/** 背词的发音：整轮只用一个 audio。录音先取好放在内存里，断网也能念。 */
-function createWordPlayer() {
+/** 背词的发音：整轮只用一个 audio。 */
+function createWordPlayer(urlOf: (path: string) => string) {
   const audio = new Audio()
-  const clips = new Map<string, string>()
   const listeners = new Set<() => void>()
   let state: AudioIconState = 'idle'
   let turn = 0
@@ -37,32 +37,19 @@ function createWordPlayer() {
       audio.src = url
       void audio.play().catch(() => {}).finally(() => URL.revokeObjectURL(url))
     },
-    prepare(urls: readonly string[]) {
-      for (const url of new Set(urls)) {
-        if (clips.has(url)) continue
-        fetch(url).then(response => response.ok ? response.blob() : null).then(blob => {
-          if (blob && !clips.has(url)) clips.set(url, URL.createObjectURL(blob))
-        }).catch(() => {})
-      }
-    },
     play(url: string) {
       const mine = turn += 1
-      audio.src = clips.get(url) ?? url
+      audio.src = urlOf(url)
       set('waiting')
       audio.play().catch(() => { if (turn === mine) set('idle') })
     },
     stop() { turn += 1; audio.pause() },
-    dispose() {
-      audio.pause()
-      for (const clip of clips.values()) URL.revokeObjectURL(clip)
-      clips.clear()
-    },
   }
 }
 
-export function useWordPlayer() {
-  const [player] = useState(createWordPlayer)
-  useEffect(() => () => player.dispose(), [player])
+export function useWordPlayer(files: StudyFiles) {
+  const [player] = useState(() => createWordPlayer(files.urlOf))
+  useEffect(() => () => player.stop(), [player])
   return player
 }
 export type WordPlayer = ReturnType<typeof createWordPlayer>
