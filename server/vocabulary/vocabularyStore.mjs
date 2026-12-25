@@ -1581,7 +1581,8 @@ function rowToEntry(row, sourceTitle, sourceEdition, includeExampleCandidates = 
   return includeExampleCandidates ? entry : applyVocabularyVisualOverride(entry)
 }
 
-export function getVocabularyProgram(db, programId, { includeExampleCandidates = false } = {}) {
+/** 词表除词条外的部分。source：拼词条时要用的书名、版本。 */
+export function getVocabularyProgramHead(db, programId) {
   const row = db.prepare('SELECT * FROM vocabulary_programs WHERE id = ?').get(programId)
   if (!row) return null
   const groups = db.prepare(`
@@ -1596,10 +1597,7 @@ export function getVocabularyProgram(db, programId, { includeExampleCandidates =
     startOrder: group.start_order,
     endOrder: group.end_order,
   }))
-  const entries = db.prepare('SELECT * FROM vocabulary_entries WHERE program_id = ? ORDER BY source_order')
-    .all(programId)
-    .map((entry) => rowToEntry(entry, row.source_title, row.source_edition, includeExampleCandidates))
-  return {
+  return { source: { title: row.source_title, edition: row.source_edition }, head: {
     id: row.id,
     version: row.version,
     title: row.title,
@@ -1610,8 +1608,24 @@ export function getVocabularyProgram(db, programId, { includeExampleCandidates =
     structure: parseJson(row.structure_json, {}),
     availability: row.availability ?? 'available',
     groups,
-    entries,
+  } }
+}
+
+/** 按书里的次序取词条。limit：只取这么多，next 是下一批的 after；取完了 next 为 null。次序号在一本里不重复（表上有约束）。 */
+export function listVocabularyProgramEntries(db, programId, source, { after = null, limit = null, includeExampleCandidates = false } = {}) {
+  const rows = db.prepare(`
+    SELECT * FROM vocabulary_entries WHERE program_id = ? AND source_order > ? ORDER BY source_order LIMIT ?
+  `).all(programId, after ?? -Infinity, limit ?? -1)
+  return {
+    entries: rows.map((row) => rowToEntry(row, source.title, source.edition, includeExampleCandidates)),
+    next: limit !== null && rows.length === limit ? rows.at(-1).source_order : null,
   }
+}
+
+export function getVocabularyProgram(db, programId, { includeExampleCandidates = false } = {}) {
+  const program = getVocabularyProgramHead(db, programId)
+  if (!program) return null
+  return { ...program.head, entries: listVocabularyProgramEntries(db, programId, program.source, { includeExampleCandidates }).entries }
 }
 
 export function listVocabularyPrograms(db, { includeHidden = false } = {}) {

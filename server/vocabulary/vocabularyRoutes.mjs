@@ -6,6 +6,7 @@ import {
   deleteVocabularyPrintJob,
   readVocabularyPrintJob,
 } from './vocabularyPrintJobs.mjs'
+import { readVocabularyProgramResponse, sendVocabularyProgramResponse } from './programResponse.mjs'
 import {
   VocabularyStoreError,
   buildCombinedVocabularyPrintPayload,
@@ -28,7 +29,6 @@ import {
   getVocabularyDictationRecord,
   getVocabularyDictationTask,
   getVocabularyMeaningRecallRecord,
-  getVocabularyProgram,
   getVocabularyProgress,
   getVocabularyReviewRun,
   getVocabularySet,
@@ -355,14 +355,13 @@ export function createVocabularyRoutes() {
       }
     }),
 
-    defineRoute('GET', /^\/api\/vocabulary\/programs\/([^/]+)$/, ({ response, match, context }) => {
-      const programId = decodePathPart(match[1])
-      const program = withBankDb(context, true, (db) => getVocabularyProgram(db, programId))
-      if (!program) {
+    defineRoute('GET', /^\/api\/vocabulary\/programs\/([^/]+)$/, async ({ request, response, match, context }) => {
+      const bytes = await readVocabularyProgramResponse(context.openDatabase, decodePathPart(match[1]))
+      if (!bytes) {
         context.sendJson(response, 404, { error: 'program_not_found' })
         return
       }
-      context.sendJson(response, 200, { program })
+      await sendVocabularyProgramResponse({ request, response }, bytes)
     }),
 
     defineRoute('GET', /^\/api\/vocabulary\/students$/, ({ response, context }) => {
