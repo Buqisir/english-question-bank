@@ -40,6 +40,7 @@ for (const bookId of WORD_BOOK_IDS) {
     assert.ok(senseKey === `sense:${card.senseId}` && entryId === card.entryId && live(card.senseId), `${label} 不在用，先重跑 build-word-books.mjs，再跑 build-runtime-books.mjs`)
     const { en, target } = card.example
     assert.ok(target.start >= 0 && target.end > target.start && target.end <= en.length, `${label} 例句标不出目标词`)
+    assert.ok(!/^\s*[（(][^）)]*\p{Script=Han}/u.test(en.slice(target.end)), `${label} 目标词后面紧跟着中文注释，等于给了答案：${en}`)
     if (card.example.from) {
       assert.ok(senses.get(card.senseId).examples.some((example) => example.text === en && example.source.groupId === card.example.from.groupId && usableExamSentence(example, { notes: true })),
         `${label} 真题例句要是正文里的整句（不用选项和题干）：${en}`)
