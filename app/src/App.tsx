@@ -1651,10 +1651,7 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
   if (view === 'word-review') {
     return (
       <PageShellBoundary fallback={pageFallback}>
-        <WordReviewPage
-          onBack={() => openVocabularyNotebook(null)}
-          onOpenOrigin={(paperId, groupId) => openPaperBrowse(paperId, groupId)}
-        />
+        <WordReviewPage shellNav={shellNav} onBack={paperBrowseOnBackToWorkbench} />
       </PageShellBoundary>
     )
   }

@@ -4,7 +4,7 @@ import { Row, RowChevron, RowList } from '../../shared-ui/Row.tsx'
 import { fetchWordReviewSummary, type WordReviewSummary } from '../../services/wordReview.ts'
 
 /**
- * 生词本列表顶上一行「今天复习 N 张」（线程「做学生复习和多语言释义」）。
+ * 生词本列表顶上一行「今天背 N 个词」（线程「做学生复习和多语言释义」）。
  * 自己读 /api/word-review/summary；读不到或一张卡都没有就不显示，不挡生词本。
  */
 export function WordReviewTodayRow({ onOpen, className }: { onOpen: () => void; className?: string }) {
@@ -15,7 +15,8 @@ export function WordReviewTodayRow({ onOpen, className }: { onOpen: () => void; 
     return () => { cancelled = true }
   }, [])
   if (!summary || summary.total === 0) return null
-  const title = summary.today > 0 ? `今天复习 ${summary.today} 张` : '今天复习完了'
+  const today = summary.plan.reviews + summary.plan.newWords
+  const title = today > 0 ? `今天背 ${today} 个词` : '今天背完了'
   return (
     <section className={className ? `home-section ${className}` : 'home-section'} aria-label="复习">
       <RowList>
