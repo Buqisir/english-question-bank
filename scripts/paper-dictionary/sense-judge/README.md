@@ -16,6 +16,7 @@
 - Agent 盲审（2026-12-16）：`agent-review --count 30 --since <当天 UTC 0 点>` 抽当天 Agent 写回的处，题包交新起的独立子代理作答（只给题），`review-apply` 后不一致的交另一个新起子代理盲裁，`review-settle` 记在 `review-results.ndjson`（rule `agent-review-1`，和近邻 review-2 分开），停不停由当天的 `review-decide` 判。7 天滚动 < 95% 或单日 < 85% 时 `manifest.agentDisabled`，`apply` 拒绝写回，报规划线程。
 - 缺例句义项优先（2026-12-16）：`agent-pack ... --priority <名单>`（每行一个 entryId，或 JSON 数组 / `{ entryIds | entries | items }`），名单词条的处排最前，模拟卷读到也收，但只收正文和选项、不收题干。名单来自存储线程 `otter-dictionary/stem-only-senses/`。daily 输出另有 `pendingContentByTier`（去掉虚词名单的实词待判，服务端还在数时为 null）。
 - 判不出的处跳过（2026-12-17，规划线程定）：Agent 题包 `apply` 时把 UNSURE 的处记进样本库目录的 `agent-unsure.ndjson`（锚点字段同 `phrase-skip.ndjson`，另加 `entryIds`），7 天内 `agent-pack` 不再收这些处；近邻、单义项照常判。
+- 重建新增自动进清单（2026-12-25，指导验收线程定）：全卷重建后，存储线程把新增待判处导进 `rebuild-delta/<日期>/papers/`；`daily` 每次收尾自动给没出过包的目录出一个 Agent 题包（`<日期>/agent-pack/`，出过记 `packed.json`），也可以手动 `rebuild-pack <目录>`。真题模拟都收，分四类记数：完形选项、新词条、这段文字没判过、其余。只读文件，不连服务器；写回照常 `apply`。
 - 没有合适义台账（2026-12-24，指导验收线程定）：判过「现有义项都不合适」的单词处记在样本库目录 `no-sense.ndjson`（锚点字段加 `reason`、`senseIds`＝当时看过的全部义项），`run`/`daily` 读到就跳过，近邻、单义项、Agent 都不再判，免得撤掉的错义被写回来。正文改过（`blockHash` 变）或词条多了没看过的义项，这处自动放回。
 - 样本少的义项不用近邻（2026-12-24，指导验收线程定）：近邻选中的义项在样本库里不到 20 条（`MIN_SAMPLES`）就不判，交 Agent。以前按旧规则判过的不因此重判，所以规则名仍是 `neighbor-d-v1`。
 - 写死的虚词判法（2026-12-24）：there be 和地点在前的倒装 → be「有」；主语在前说在哪 → be「在」。you 能换成 anyone 又不是对读者说 → 泛指，说不准 → 「你」。for、in、with 相近义拿不准时选更常见的一个。没判过的虚词不补判。

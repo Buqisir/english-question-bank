@@ -1112,7 +1112,11 @@ async function daily({ max = 20, maxRows = 5000, maxAuto = maxRows, fill = false
   for (const result of results) for (const [why, count] of Object.entries(result.posMismatch ?? {})) posMismatch[why] = (posMismatch[why] ?? 0) + count
   // 有新义项、自动挂起的词条（日报列出）。
   const newSenseHeld = Object.assign({}, ...results.map(result => result.newSenseHeld ?? {}))
-  console.log(JSON.stringify({ papers: todo.length, rowsLeft: Math.max(0, left()), pendingByTier, pendingContentByTier, posMismatch, newSenseHeld, results, failed }, null, 2))
+  // 出题包失败只记下来，不挡当天日报；没记「出过包」，下次 daily 自动重来。
+  const rebuilds = dryRun ? [] : unpackedRebuilds(REBUILD_DELTA).map(delta => {
+    try { return rebuildPack(delta) } catch (error) { return { sources: [delta], error: error.message } }
+  })
+  console.log(JSON.stringify({ papers: todo.length, rebuilds, rowsLeft: Math.max(0, left()), pendingByTier, pendingContentByTier, posMismatch, newSenseHeld, results, failed }, null, 2))
   if (failed) throw new Error(failed)
 }
 
@@ -1382,6 +1386,70 @@ function agentPack(dirs, { maxRows = AGENT_PACK_DEFAULT_ROWS, priorityFile = nul
   say(`Agent 题包 ${items.length} 处（来自 ${dirs.length} 个目录共 ${all} 处，虚词跳过 ${skipped}，7 天内判不出的跳过 ${unsureSkipped}，已判短语里的单词跳过 ${inPhraseSkipped}，1–3 个词的句子跳过 ${bareSkipped}，句中专名跳过 ${properSkipped}）：看 ${path.join(dir, 'grouped.md')}，`
     + `答案按 idx 写 ${path.join(dir, 'answers.ndjson')}，再跑 sense-judge.mjs apply ${dir}`)
   return dir
+}
+
+// 全卷重建新增的待判处自动进清单（指导验收线程 12-24）。存储线程每次重建后把新增的处导进 <增量目录>/<日期>/papers/*.json
+// （契约 §7.1「重建增量文件」）。以前新词条的处只靠每日任务一天读 12 份卷慢慢捞、模拟卷又不进 Agent 题包，攒了 4.5 万处才发现。
+// 这里只读文件、不连服务器：真题模拟都收，虚词、已判短语里的词、台账里定过的处照样跳过，按来由分四类记数：
+// cloze-option 完形选项（一题四项同进同出）、new-entry 新词条、changed-text 这段文字没判过（多为返修段）、other 其余。
+export const REBUILD_CLASSES = ['cloze-option', 'new-entry', 'changed-text', 'other']
+const blockHashKey = row => `${row.paperId}|${row.blockKey}|${row.blockHash}`
+const clozeQuestion = item => {
+  let key
+  try { key = JSON.parse(item.blockKey) } catch { return null }
+  return /:cloze(\b|$)/.test(key[0]) && key[1] === 'option' ? String(key[2]).split(':').slice(0, -2).join(':') : null
+}
+export function rebuildClass(item, { seenEntries = {}, judgedBlocks = new Set() } = {}) {
+  if (clozeQuestion(item)) return 'cloze-option'
+  if ((item.newCandidates ?? []).some(id => !seenEntries[id])) return 'new-entry'
+  return judgedBlocks.has(blockHashKey(item)) ? 'other' : 'changed-text'
+}
+export function rebuildItems(queue, { skipLines = [], noSense = [], functionWords = agentSkipEntries(), seenEntries = {}, judgedBlocks = new Set() } = {}) {
+  const isPhrase = item => (item.candidates ?? []).some(id => queue.entries?.[id]?.kind === 'phrase')
+  const kept = dropNoSense(dropSkippedPhrases(queue, new Set(skipLines.map(skipKey)),
+    new Set(skipLines.filter(line => line.pick === 'UNSURE').map(skipKey))), noSense)
+  const held = phraseHold(kept, isPhrase)
+  const skipped = { functionWords: 0, inPendingPhrase: 0 }
+  const items = kept.items.filter(item => {
+    if (item.candidates.every(id => functionWords.has(id))) { skipped.functionWords += 1; return false }
+    if (held(item)) { skipped.inPendingPhrase += 1; return false }
+    return true
+  })
+  const sizes = new Map()
+  for (const item of items) { const question = clozeQuestion(item); if (question) sizes.set(question, (sizes.get(question) ?? 0) + 1) }
+  return { skipped, items: items.map(item => {
+    const question = clozeQuestion(item)
+    return { ...packetItem(item, queue, 0), pendingClass: rebuildClass(item, { seenEntries, judgedBlocks }),
+      ...(question ? { rowClass: 'cloze-option', optionGroup: question, optionGroupSize: sizes.get(question) } : {}) }
+  }) }
+}
+const REBUILD_DELTA = process.env.OTTER_REBUILD_DELTA || path.join(LIBRARY, '..', 'rebuild-delta')
+const REBUILD_PACKED = 'packed.json'
+export const unpackedRebuilds = root => !existsSync(root) ? [] : readdirSync(root).sort()
+  .filter(name => existsSync(path.join(root, name, 'papers')) && !existsSync(path.join(root, name, REBUILD_PACKED))).map(name => path.join(root, name))
+export function rebuildPack(delta) {
+  const seenFile = path.join(LIBRARY, 'seen-senses.json')
+  const context = { skipLines: readLines(path.join(LIBRARY, 'phrase-skip.ndjson')), noSense: readLines(path.join(LIBRARY, NO_SENSE_FILE)),
+    seenEntries: existsSync(seenFile) ? readJson(seenFile) : {},
+    judgedBlocks: new Set(readLines(path.join(LIBRARY, 'picks-ledger.ndjson')).filter(row => row.anchor).map(row => blockHashKey(row.anchor))) }
+  const files = readdirSync(path.join(delta, 'papers')).filter(name => name.endsWith('.json')).sort()
+  const skipped = { functionWords: 0, inPendingPhrase: 0 }
+  const rows = files.flatMap(name => {
+    const result = rebuildItems(readJson(path.join(delta, 'papers', name)), context)
+    for (const key of Object.keys(skipped)) skipped[key] += result.skipped[key]
+    return result.items
+  }).map((item, idx) => ({ ...item, idx }))
+  const counts = Object.fromEntries(REBUILD_CLASSES.map(name => [name, rows.filter(row => row.pendingClass === name).length]))
+  const summary = { agentPack: true, at: new Date().toISOString(), sources: [delta], papers: files.length, rows: rows.length, counts, skipped }
+  const dir = path.join(delta, 'agent-pack')
+  mkdirSync(dir, { recursive: true })
+  writeLines(path.join(dir, 'packet.ndjson'), rows)
+  writeFileSync(path.join(dir, 'grouped.md'), groupedText(rows))
+  writeFileSync(path.join(dir, 'summary.json'), JSON.stringify(summary, null, 2))
+  // 最后才记「出过包」：中途失败，下次重来。
+  writeFileSync(path.join(delta, REBUILD_PACKED), JSON.stringify(summary, null, 2))
+  say(`重建新增待判 ${rows.length} 处（${files.length} 份卷）：${REBUILD_CLASSES.map(name => `${name} ${counts[name]}`).join('，')}；虚词跳过 ${skipped.functionWords}，待判短语里的词先挂起 ${skipped.inPendingPhrase}。题包 ${dir}`)
+  return summary
 }
 
 export const skipKey = row => [row.paperId, row.blockKey, row.sentence, row.start, row.end, row.blockHash].join('|')
@@ -1735,6 +1803,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const main = {
     run: () => run(target, { work: option(args, '--work'), stale: args.includes('--stale'), dryRun }),
     flush: () => flush({ idleMinutes: Number(option([command, ...args], '--idle-minutes', 30)) }),
+    'rebuild-pack': () => rebuildPack(target),
     apply: () => apply(target, { dryRun, maxRows: Number(option(args, '--max-rows', 5000)) }),
     daily: () => daily({ max: Number(option(args, '--max', 20)), maxRows: Number(option(args, '--max-rows', 5000)),
       maxAuto: Number(option(args, '--max-auto', option(args, '--max-rows', 5000))),
@@ -1754,7 +1823,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     'agent-review': () => review({ count: Number(option(args, '--count', 30)), since: option(args, '--since', null), source: 'agent' }),
   }[command]
   if (!main) {
-    say('用法：sense-judge.mjs run <paperId> [--stale] | flush --concentrated [--idle-minutes 30] | apply <work> [--max-rows M] | daily [--max N] [--max-rows M] [--fill] [--stale] | phrases [--max N] [--max-rows M] [--work DIR] | review [--count 50] [--minority N] [--since ISO] [--source neighbor|single-sense] | review-apply <work> | review-settle <work> | review-decide [--reenable] | form-status | agent-pack <work...> [--max-rows 1500] [--priority FILE] [--gaokao-first FILE] [--tier gaokao|mock|all] | agent-review [--count 30] [--since ISO]（可加 --dry-run 不写回，但读卷仍占当天 12 份额度；daily 不加 --fill 时自动两路用满剩余额度、不走 review-2 封顶）')
+    say('用法：sense-judge.mjs run <paperId> [--stale] | flush --concentrated [--idle-minutes 30] | apply <work> [--max-rows M] | daily [--max N] [--max-rows M] [--fill] [--stale] | phrases [--max N] [--max-rows M] [--work DIR] | review [--count 50] [--minority N] [--since ISO] [--source neighbor|single-sense] | review-apply <work> | review-settle <work> | review-decide [--reenable] | form-status | rebuild-pack <增量目录> | agent-pack <work...> [--max-rows 1500] [--priority FILE] [--gaokao-first FILE] [--tier gaokao|mock|all] | agent-review [--count 30] [--since ISO]（可加 --dry-run 不写回，但读卷仍占当天 12 份额度；daily 不加 --fill 时自动两路用满剩余额度、不走 review-2 封顶）')
     process.exit(2)
   }
   Promise.resolve().then(main).catch(error => { say(error.message); process.exit(1) })

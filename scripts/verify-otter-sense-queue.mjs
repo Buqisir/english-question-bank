@@ -1280,6 +1280,7 @@ print(json.dumps({'left': [r['s'] for r in rows if r and r['s'] in M], 'size': l
   }
   await verifyStopFile()
   await verifyNoSense()
+  await verifyRebuildPack()
   await verifyAutoSplit()
   // 续跑：读了没写完的卷要重读，写完的才跳过。
   const resumed = resumePoint(
@@ -1484,6 +1485,31 @@ async function verifyNoSense() {
   assert.deepEqual(starts(dropNoSense(queue(['w:hot#s1', 'w:hot#s3']), lines)), [0, 5, 9, 14], 'a sense nobody has looked at brings the place back')
   assert.equal(dropNoSense(queue(['w:hot#s1']), []).items.length, 4)
   console.log('ok no-sense ledger: settled places stay out until the text or the senses change')
+}
+
+// 重建新增的处自动出题包：四类记数、模拟卷也收、虚词和待判短语里的词不收、出过包的不再出。
+async function verifyRebuildPack() {
+  const { rebuildItems, unpackedRebuilds } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+  const block = (role, id) => JSON.stringify(['group:p:cloze', role, id])
+  const at = (blockKey, start, end, surface, candidates) => ({ paperId: 'p', blockKey, sentence: 1, start, end, blockHash: 'h', surface, sentenceText: 'we take part in the new game', candidates, newCandidates: candidates })
+  const text = block('paragraph', 'block:1')
+  const old = block('paragraph', 'block:2')
+  const option = block('option', 'question:p:41:aa:0')
+  const word = (id, kind = 'word') => ({ headword: id.slice(2), kind, senses: [{ senseId: `${id}#s1`, glossZh: 'x' }] })
+  const queue = { paper: { paperId: 'p', tier: 'mock' }, entries: { 'w:take-part': word('w:take-part', 'phrase'), 'w:part': word('w:part'), 'w:the': word('w:the'), 'w:new': word('w:new'), 'w:game': word('w:game') },
+    items: [at(text, 3, 12, 'take part', ['w:take-part']), at(text, 8, 12, 'part', ['w:part']), at(text, 16, 19, 'the', ['w:the']), at(text, 20, 23, 'new', ['w:new']),
+      at(text, 24, 28, 'game', ['w:game']), at(old, 24, 28, 'game', ['w:game']), at(option, 24, 28, 'game', ['w:game']), at(option, 20, 23, 'new', ['w:new'])] }
+  const out = rebuildItems(queue, { functionWords: new Set(['w:the']), seenEntries: { 'w:take-part': ['x'], 'w:game': ['x'] }, judgedBlocks: new Set([`p|${old}|h`]) })
+  assert.deepEqual(out.items.map(item => [item.surface, item.pendingClass]), [['take part', 'changed-text'], ['new', 'new-entry'], ['game', 'changed-text'], ['game', 'other'], ['game', 'cloze-option'], ['new', 'cloze-option']])
+  assert.deepEqual(out.skipped, { functionWords: 1, inPendingPhrase: 1 })
+  assert.deepEqual(out.items.slice(-2).map(item => [item.optionGroup, item.optionGroupSize]), [['question:p:41', 2], ['question:p:41', 2]])
+  const root = mkdtempSync(path.join(tmpdir(), 'otter-rebuild-'))
+  for (const name of ['a', 'b', 'c']) mkdirSync(path.join(root, name, name === 'c' ? 'x' : 'papers'), { recursive: true })
+  writeFileSync(path.join(root, 'a', 'packed.json'), '{}')
+  assert.deepEqual(unpackedRebuilds(root), [path.join(root, 'b')])
+  assert.deepEqual(unpackedRebuilds(path.join(root, 'none')), [])
+  rmSync(root, { recursive: true, force: true })
+  console.log('ok rebuild pack: new places are packed once, in four classes, mock papers included')
 }
 
 // 停写标记在时，daily / flush / apply 三条路都发不出请求；进程被暂停再放行（部署守护的做法）也一样；删掉标记才发。
