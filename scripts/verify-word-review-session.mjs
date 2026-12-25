@@ -50,7 +50,9 @@ function student({ wordBooks = books, missing = () => false } = {}) {
     session(options = {}) {
       const today = review.session('u', { timeZone: TZ, ...options })
       if (!options.more) {
-        const { plan } = review.summary('u', { timeZone: TZ, ...options })
+        const { plan: { bookWords, firstWord, ...plan }, started } = review.summary('u', { timeZone: TZ, ...options })
+        assert.equal(bookWords, today.bookProgress.total, '首页写的词书词数和背词页对不上')
+        if (started) assert.equal(firstWord, null, '背过的不再给词书第一个词')
         assert.deepEqual(plan, { reviews: today.reviews.length, newWords: today.newWords.length, minutes: today.estimateMinutes, done: today.doneToday.reviewed + today.doneToday.learned }, '首页的数和背词页对不上')
       }
       return today

@@ -48,7 +48,8 @@ export type StudySession = {
   doneToday: { reviewed: number; learned: number }
   reviews: StudyCard[]
   newWords: StudyCard[]
-  tomorrow: { count: number; minutes: number }
+  /** 刚答完、还没按这些作答重算时是 null（本页置的，服务器总给）。 */
+  tomorrow: { count: number; minutes: number } | null
   bookProgress: Progress
   notebookProgress: Progress
 }

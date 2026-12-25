@@ -3,7 +3,7 @@
 // 带一个目录参数时另存截图：node scripts/verify-word-study-pages.mjs <目录>
 import assert from 'node:assert/strict'
 import { mkdirSync } from 'node:fs'
-import { answerTask, chromium, connect, createStudent, readTask, servePage, studyPageMain } from './lib/wordStudyWorld.mjs'
+import { answerTask, chromium, connect, createStudent, readTask, serveBuild, servePage, studyPageMain } from './lib/wordStudyWorld.mjs'
 
 const shots = process.argv[2]
 if (shots) mkdirSync(shots, { recursive: true })
@@ -52,6 +52,34 @@ async function fits(page, name, { scrolls = false } = {}) {
   assert.deepEqual(size.hidden, [], `${name} 有内容比框宽`)
 }
 
+/**
+ * 正式构建按代码包排样式表，背词那份可能排在听力那份前面，和开发时不一样（2026-12-24 底栏的键和进度条就这样被撑满过）。
+ * 把它放最前、放最后各算一遍，不一样的就是靠写在后面才生效的：给那条选择器加重一级。
+ */
+async function anyOrder(page, name) {
+  const wrong = await page.evaluate(() => {
+    const sheet = [...document.querySelectorAll('style[data-vite-dev-id]')].find(node => node.dataset.viteDevId.endsWith('/wordReview.css'))
+    if (!sheet) return ['找不到 wordReview.css']
+    const still = document.head.appendChild(document.createElement('style'))
+    still.textContent = '*,*::before,*::after{animation:none!important;transition:none!important}'
+    const nodes = [...document.querySelectorAll('#root *, .eqb-sheet *')]
+    const snap = () => nodes.map(node => { const style = getComputedStyle(node); return Object.fromEntries([...style].map(key => [key, style.getPropertyValue(key)])) })
+    const next = sheet.nextSibling
+    const parent = sheet.parentNode
+    document.head.append(sheet)
+    const last = snap()
+    document.head.prepend(sheet)
+    const first = snap()
+    parent.insertBefore(sheet, next)
+    still.remove()
+    return nodes.flatMap((node, index) => {
+      const keys = Object.keys(last[index]).filter(key => last[index][key] !== first[index][key])
+      return keys.length ? [`${node.tagName} ${node.getAttribute('class')}：${keys.slice(0, 6).map(key => `${key} ${last[index][key]} / ${first[index][key]}`).join('；')}`] : []
+    })
+  })
+  assert.deepEqual(wrong, [], `${name} 有样式靠排在后面才生效`)
+}
+
 /** 一整份：复习、两组新词，有对有错；每次作答服务器都记了，答案不先露出来，首页的数和服务器一样。 */
 async function wholeSession() {
   const { student, page, state, context } = await world(it => it.study(3))
@@ -60,6 +88,14 @@ async function wholeSession() {
   assert.match(await counts(page), new RegExp(`复习 ${today.reviews.length} 个，新词 10 个`))
   assert.equal(student.runtime.summary('u1', student.zone).plan.reviews, today.reviews.length)
   const before = student.logs()
+  // 背完页写过的每一个「明天大约几个」都记下来：先写错再跳也算错。
+  await page.evaluate(() => {
+    window.__tomorrows = []
+    new MutationObserver(() => {
+      const text = document.querySelector('.word-study-tomorrow')?.textContent
+      if (text && window.__tomorrows.at(-1) !== text) window.__tomorrows.push(text)
+    }).observe(document.body, { childList: true, subtree: true, characterData: true })
+  })
   await begin(page)
   const seen = []
   const firstTime = new Set()
@@ -88,9 +124,14 @@ async function wholeSession() {
   await allSent(page)
   assert.equal(student.logs() - before, recorded, '记下的条数和作答对得上')
   assert.ok(!FORBIDDEN.test(await page.locator('body').innerText()))
+  // 明天几个等这一轮传完才写，写的就是服务器的数；回首页还是这个数。
+  const tomorrow = `明天大约 ${student.session().tomorrow.count} 个`
+  await page.locator('.word-study-tomorrow').getByText(tomorrow).waitFor()
+  assert.equal(await page.evaluate(() => window.__tomorrows.length), 1, '「明天大约几个」写了又改')
   await shot(page, '背完了')
   await page.getByRole('button', { name: '完成' }).click()
   await page.getByRole('heading', { name: '今天背完了' }).waitFor()
+  await page.getByText(tomorrow).waitFor()
   assert.equal(total(student.session()), 0)
   await page.getByRole('button', { name: '再学 5 个新词' }).click()
   await page.getByText('新词 1/5').waitFor()
@@ -148,15 +189,17 @@ async function offline() {
   }
   await page.waitForLoadState('networkidle')
   state.mode = 'offline'
-  await context.route('**/vocabulary-assets/**', route => route.abort('internetdisconnected'))
+  for (const files of ['**/vocabulary-assets/**', '**/brand/scenes/**']) await context.route(files, route => route.abort('internetdisconnected'))
   let broken = 0
   while (await studying(page) && !await page.locator('.word-study-summary').count()) {
     broken += await page.evaluate(() => [...document.querySelectorAll('.eqb-review-card img')].filter(image => image.complete && !image.naturalWidth).length)
     await answerTask(page, state.cards)
   }
   assert.equal(broken, 0, '断网时图还能画')
+  await page.waitForFunction(() => document.querySelector('.word-study-summary img')?.naturalWidth > 0, null, { timeout: 1000 }).catch(() => assert.fail('背完页的獭獭没有先取好'))
   const waiting = await pending(page)
   await page.getByText(`还有 ${waiting} 条没传上，联网后自动补传`).waitFor()
+  assert.equal(await page.getByText('明天大约').count(), 0, '没传上时不写明天几个')
   await shot(page, '断网背完')
   await page.getByRole('button', { name: '完成' }).click()
   await page.getByRole('heading', { name: '今天背完了' }).waitFor()
@@ -246,6 +289,7 @@ async function awkward([width, height]) {
   const { page, state, context } = await world(it => { it.study(3); for (const word of ['glimmer', 'wander', 'quiver']) it.collect(word) },
     { viewport: { width, height }, ...(width < 700 && { isMobile: true, hasTouch: true }), edit })
   await fits(page, `${name} 首页`)
+  await anyOrder(page, `${name} 首页`)
   await shot(page, `${name}-首页`)
   await begin(page)
   const seen = new Set()
@@ -259,7 +303,7 @@ async function awkward([width, height]) {
       if (['s', 'ed', 'ing'].includes(form.slice(task.card.headword.length)) && form.toLowerCase().startsWith(task.card.headword.toLowerCase())) assert.ok(task.ending, `${form} 该印词尾`)
     }
     await fits(page, `${name} ${label}`)
-    if (!seen.has(label)) { seen.add(label); await shot(page, `${name}-${label}`) }
+    if (!seen.has(label)) { seen.add(label); await anyOrder(page, `${name} ${label}`); await shot(page, `${name}-${label}`) }
     if (task.ask === 'self' && !seen.has(`翻${label}`)) {
       seen.add(`翻${label}`)
       await page.getByRole('button', { name: '看意思' }).click()
@@ -267,6 +311,7 @@ async function awkward([width, height]) {
       const sentences = await page.locator('.eqb-review-card-sentence').allInnerTexts()
       assert.equal(new Set(sentences).size, sentences.length, `同一句出了两次：${sentences}`)
       await shot(page, `${name}-翻开-${label}`)
+      await anyOrder(page, `${name} 翻开 ${label}`)
       await page.getByRole('button', { name: /记得|下一个词/ }).click()
       await page.locator('.word-study-body').waitFor()
       continue
@@ -277,6 +322,7 @@ async function awkward([width, height]) {
       await page.getByText('这轮末尾再问一次').waitFor()
       await fits(page, `${name} 选错 ${label}`)
       await shot(page, `${name}-选错-${label}`)
+      await anyOrder(page, `${name} 选错 ${label}`)
       await page.getByRole('button', { name: '下一个' }).click()
       await page.getByText('这轮末尾再问一次').waitFor({ state: 'detached' })
       continue
@@ -300,6 +346,7 @@ async function awkward([width, height]) {
   assert.ok([...seen].some(label => label.includes('cloze')), '生词本的新词要看句子填词')
   await fits(page, `${name} 背完了`, { scrolls: true })
   await shot(page, `${name}-背完了`)
+  await anyOrder(page, `${name} 背完了`)
   assert.deepEqual(state.pageErrors, [])
   await context.close()
 }
@@ -312,6 +359,7 @@ async function settings() {
   await page.waitForFunction(() => document.querySelector('.word-study-settings-tile span').textContent.includes('20 分钟'))
   assert.equal(student.session().prefs.dailyMinutes, 20)
   await shot(page, '设置')
+  await anyOrder(page, '设置')
   state.mode = 'broken'
   await page.getByRole('radio', { name: '美音' }).click()
   await page.getByText('没存上，联网后再改一次').waitFor()
@@ -428,11 +476,53 @@ async function accountSwitch() {
   await context.close()
 }
 
+/** 正式构建里量一遍：底栏的键不撑满电脑，进度条和题同宽，键在栏里不出界。 */
+async function builtPage() {
+  const built = await serveBuild('word-study-build')
+  try {
+    for (const size of [SIZES[0], SIZES[3]]) {
+      const student = createStudent()
+      students.push(student)
+      student.study(2)
+      const wide = size[0] > 1000
+      const { open, state, context } = await connect(browser, student, wide ? DESKTOP : PHONE)
+      const page = await open()
+      await page.goto(`${built.origin}/?view=word-review`)
+      await page.locator('.word-study-home:not([aria-hidden])').waitFor()
+      const name = `正式构建 ${size.join('x')}`
+      await fits(page, `${name} 首页`)
+      await shot(page, `${name}-首页`)
+      await begin(page)
+      for (let step = 0; await studying(page) && !await page.locator('.word-study-summary').count(); step += 1) {
+        if (step < 12) {
+          await readTask(page, state.cards)
+          const box = await page.evaluate(() => {
+            const of = selector => { const rect = document.querySelector(selector)?.getBoundingClientRect(); return rect && { left: rect.left, width: rect.width, height: rect.height } }
+            return { track: of('.word-study > .unit-track'), body: of('.word-study-body'), bar: of('.word-study-bar'), key: of('.word-study-bar .eqb-button[data-size="pill"]') }
+          })
+          assert.ok(Math.abs(box.track.width - (wide ? box.body.width : size[0])) < 1 || box.track.width < box.body.width, `${name} 进度条比题宽：${JSON.stringify(box)}`)
+          if (box.key) assert.ok(box.key.width <= box.body.width && box.key.height <= 60 && box.bar.height < 100, `${name} 底栏的键撑大了：${JSON.stringify(box)}`)
+          await fits(page, `${name} 第 ${step + 1} 题`)
+          await shot(page, `${name}-${step + 1}`)
+        }
+        await answerTask(page, state.cards)
+      }
+      await page.getByText('今天背完了').waitFor()
+      await page.locator('.word-study-tomorrow').getByText('明天大约').waitFor()
+      await shot(page, `${name}-背完了`)
+      assert.deepEqual(state.pageErrors, [])
+      await context.close()
+    }
+  } finally {
+    await built.close()
+  }
+}
+
 let failed = false
 try {
   // 先开一页让 Vite 把模块转好，后面几项同时跑才不互相等。
   await (await world()).context.close()
-  const runs = { wholeSession, undo, offline, keyboard, comeBack, settings, leaveAndReturn, reducedMotion, twoTabs, accountSwitch, ...Object.fromEntries(SIZES.map(size => [`awkward ${size.join('x')}`, () => awkward(size)])) }
+  const runs = { builtPage, wholeSession, undo, offline, keyboard, comeBack, settings, leaveAndReturn, reducedMotion, twoTabs, accountSwitch, ...Object.fromEntries(SIZES.map(size => [`awkward ${size.join('x')}`, () => awkward(size)])) }
   const only = process.env.ONLY?.split(',')
   const picked = Object.entries(runs).filter(([name]) => !only || only.some(item => name.startsWith(item)))
   // 最多 4 项同时跑：全开一起跑，机器忙时会等超时。

@@ -24,6 +24,8 @@ export function withoutAnswered(session: StudySession, run: StudyRun): StudySess
   const learned = session.newWords.filter(card => counted.has(card.senseKey)).length
   return {
     ...session, reviews, newWords,
+    // 明天几个要等这些作答传到服务器才算得准，先不写。
+    tomorrow: counted.size ? null : session.tomorrow,
     estimateMinutes: reviews.length + newWords.length ? Math.round(newWordMinutes(newWords.length) + reviewMinutes(session, reviews.length)) : 0,
     doneToday: { reviewed: session.doneToday.reviewed + session.reviews.filter(card => counted.has(card.senseKey)).length, learned: session.doneToday.learned + learned },
   }

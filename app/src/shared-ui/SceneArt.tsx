@@ -6,6 +6,8 @@
  * 只能由 <picture> 在外面换。图是装饰，对读屏隐藏。
  */
 
+import { useState } from 'react'
+import { sceneFile } from './sceneFiles.ts'
 import './emptyState.css'
 
 export type SceneName =
@@ -19,10 +21,13 @@ export type SceneName =
   | 'wait' | 'boot'
 
 export function SceneArt({ scene }: { scene: SceneName }) {
+  // 画上去以后不再换地址，换了动画会从头来。
+  const [files, setFiles] = useState(() => ({ scene, moving: sceneFile(scene), still: sceneFile(scene, true) }))
+  if (files.scene !== scene) setFiles({ scene, moving: sceneFile(scene), still: sceneFile(scene, true) })
   return (
     <picture className="eqb-scene" data-scene-name={scene} aria-hidden="true">
-      <source media="(prefers-reduced-motion: reduce)" srcSet={`/brand/scenes/still/${scene}.svg`} />
-      <img src={`/brand/scenes/${scene}.svg`} alt="" draggable={false} />
+      <source media="(prefers-reduced-motion: reduce)" srcSet={files.still} />
+      <img src={files.moving} alt="" draggable={false} />
     </picture>
   )
 }
