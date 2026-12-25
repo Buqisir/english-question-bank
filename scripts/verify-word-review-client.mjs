@@ -12,7 +12,7 @@ const vite = await createServer({
 const card = (word, extra = {}) => ({
   cardId: null, senseKey: `sense:${word}`, headword: word, gloss: `${word} 义`, ask: 'choice',
   audio: { uk: `/${word}.mp3`, us: null }, choices: [{ text: '甲', right: true, fromHeadword: null }, { text: '乙', right: false, fromHeadword: 'x' }, { text: '丙', right: false, fromHeadword: 'y' }],
-  image: null, altImage: { src: `/${word}.svg`, en: `A ${word}.`, highlight: word }, example: { en: `One ${word}.`, zh: null, target: { start: 4, end: 4 + word.length }, from: null }, ...extra,
+  image: null, altImage: { src: `/${word}.svg`, en: `A ${word}.`, highlight: word, target: { start: 2, end: 2 + word.length } }, example: { en: `One ${word}.`, zh: null, target: { start: 4, end: 4 + word.length }, from: null }, ...extra,
 })
 const plain = word => card(word, { choices: null, audio: null, altImage: null, ask: 'self' })
 const steps = run => run.tasks.map(task => `${task.stage}:${task.card.headword}:${task.ask}`)

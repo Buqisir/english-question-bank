@@ -18,7 +18,7 @@ export function WordReviewTodayRow({ onOpen, className }: { onOpen: () => void; 
   if (!summary) return null
   const today = summary.plan.reviews + summary.plan.newWords
   const { bookWords } = summary.plan
-  const studied = summary.mastery.learning + summary.mastery.known > 0
+  const studied = summary.started
   // 没有卡、也没选词书：没什么可背的。
   if (summary.total === 0 && today === 0) return null
   // 一个都没背过的不报数，只说有什么可背。
@@ -29,7 +29,7 @@ export function WordReviewTodayRow({ onOpen, className }: { onOpen: () => void; 
         <Row padding="home" className="home-row" action={{ kind: 'button', label: title, onClick: onOpen }}>
           <span className="home-row-icon" aria-hidden="true"><Card size={16} /></span>
           <span className="home-row-text"><span className="home-row-title">{title}</span>
-            {!studied && <span className="home-row-meta">{mySpaceCopy.wordIntroMeta(bookWords, summary.mastery.fresh)}</span>}</span>
+            {!studied && <span className="home-row-detail">{mySpaceCopy.wordIntroMeta(bookWords, summary.mastery.fresh)}</span>}</span>
           <span className="home-row-aside"><RowChevron /></span>
         </Row>
       </RowList>

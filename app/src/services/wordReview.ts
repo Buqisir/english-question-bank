@@ -4,7 +4,7 @@ import { REQUEST_TIMEOUT_MS, takeBackReview, flushStudyOutbox, OPEN_MODE_USER, p
 
 // 单词复习接口（server/word-review）。作答进学习记录待发箱（studyOutbox.ts），断网也能做完今天的卡。
 
-export type StudyPicture = { src: string; width: number | null; height: number | null; alt: string; en: string | null; zh: string | null; highlight: string | null }
+export type StudyPicture = { src: string; width: number | null; height: number | null; alt: string; en: string | null; zh: string | null; highlight: string | null; /** 目标词在 en 里的位置，标整个词。 */ target: { start: number; end: number } | null }
 export type StudyExample = { en: string; zh: string | null; target: { start: number; end: number }; from: { label: string; anchor: Record<string, unknown> | null } | null }
 export type StudyChoice = { text: string; right: boolean; fromHeadword: string | null }
 
@@ -60,6 +60,8 @@ export type WordReviewSummary = {
   mastery: { fresh: number; learning: number; known: number }
   total: number
   reviewedToday: number
+  /** 背过没有：答过任何一次单词。 */
+  started: boolean
   /** 背词页今天给几个，和 session 同一套算法；today、due、newToday 是旧算法，对不上。done：今天已经背了几个；bookWords：选了的词书一共几个词。 */
   plan: { reviews: number; newWords: number; minutes: number; done: number; bookWords: number }
 }
