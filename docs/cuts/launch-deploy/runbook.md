@@ -312,6 +312,14 @@ do not prune. The current one-time controller installation route is documented
 in `../controlled-ssh-maintenance/plan.md`; the historical maintenance CLI below
 must not be revived.
 
+Before the switch, every deploy and explicit rollback also copies `dist/assets` of the
+current and target versions to `/opt/eqb/retained-assets/assets` (BUB-708). Caddy looks
+there when the current version lacks a file, so a page left open across a deploy still
+loads its own files. Copies go once 14 days pass since the last deploy whose old or new
+version had them, or earlier, longest unused first, above 2 GiB. The host journal line
+`EQB_RETAINED_ASSETS` has the counts; a failure is logged there and never stops a deploy.
+The directory can be deleted at any time: the next deploy starts it again.
+
 Ordinary deployment also compares the current and target Git trees before
 staging. Any change to the versioned controller/systemd/Caddy files or to the
 named startup/recovery and high-authority persistence owners fails before build

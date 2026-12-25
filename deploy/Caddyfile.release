@@ -90,14 +90,36 @@ eqbank.cc, www.eqbank.cc {
 		file_server
 	}
 
+	# BUB-708: a page left open across a deploy still asks for the files of its own version. The deploy
+	# controller keeps those for 14 days in retained-assets; look there when the current version lacks one.
+	# Only a file that is there gets the one-year cache: with it on a 404, a browser could go on believing
+	# the file is missing.
 	handle /assets/* {
+		@replaced {
+			not file {
+				root /opt/eqb/current/app/dist
+			}
+			file {
+				root /opt/eqb/retained-assets
+			}
+		}
 		root * /opt/eqb/current/app/dist
-		header Cache-Control "public, max-age=31536000, immutable"
+		root @replaced /opt/eqb/retained-assets
+		header Cache-Control "no-store"
+		header {
+			match status 200 206 304
+			Cache-Control "public, max-age=31536000, immutable"
+		}
 		file_server
 	}
 
+	# The page itself names the current files, so the browser must ask each time (a 304 when unchanged).
 	handle {
 		root * /opt/eqb/current/app/dist
+		header {
+			match header Content-Type text/html*
+			Cache-Control "no-cache"
+		}
 		try_files {path} /index.html
 		file_server
 	}
