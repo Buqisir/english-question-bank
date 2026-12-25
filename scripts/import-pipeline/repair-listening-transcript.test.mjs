@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { test } from 'node:test'
 import { LISTENING_STAGED_ANALYSIS_FILE_NAME } from '../../server/paper-import-ai/analyzeListening.mjs'
-import { refreshAnalysis } from './repair-listening-transcript.mjs'
+import { lectureLeftOut, refreshAnalysis } from './repair-listening-transcript.mjs'
 
 const lines = (texts, speaker) => {
   let start = 0
@@ -37,4 +37,17 @@ test('editing one sentence of a monologue keeps the other translations and names
 test('a sentence that gained a speaker never inherits the unlabelled translation', t => {
   throws(() => refresh(t, ['Hello all.', 'Thank you.'], ['Hello all.', 'Thank you.'], { speakers: ['seg'], to: { speaker: 'M' } }),
     /缺少逐句译文/u)
+})
+
+test('names the unedited segments whose authored lecture is left out', () => {
+  const lecture = (zh, reasonZh, start) => ({ materials: Object.fromEntries(['a', 'b', 'c'].map(id => [id, { segmentId: id, questionIds: [`q-${id}`],
+    transcript: 'Hello.', translationZh: '你好。', sentences: [{ id: 's1', en: 'Hello.', utf16Start: start, ...id === 'b' && zh ? { zh } : {} }] }])),
+  questions: { 'q-a': { reasonZh: '甲' }, 'q-b': { reasonZh: '乙' }, 'q-c': { reasonZh } } })
+  const before = lecture(null, '丙', 0)
+  deepStrictEqual(lectureLeftOut(before, lecture(null, '丙', 3), new Set()), [])
+  deepStrictEqual(lectureLeftOut(before, lecture('你好。', '新', 0), new Set()), ['b', 'c'])
+  deepStrictEqual(lectureLeftOut(before, lecture('你好。', '新', 0), new Set(['b'])), ['c'])
+  const words = lecture(null, '丙', 0)
+  words.materials.a.words = [{ en: 'hello', zh: '你好' }]
+  deepStrictEqual(lectureLeftOut(before, words, new Set()), ['a'])
 })

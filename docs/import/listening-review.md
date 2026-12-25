@@ -159,7 +159,9 @@ per segment.
 
 Use `repair-listening-transcript.mjs --dry-run` against the exact sealed revision.
 If the bundle has listening teaching text, supply its replacement with
-`--analysis` and preserve existing sentence translations. When needed, pass a
+`--analysis` and preserve existing sentence translations. Only edited segments
+take it: `lectureNotCarried` lists the others whose wording differs, and those need
+`lecture-redo.mjs merge --only listening-unit` before the same publish. When needed, pass a
 nonempty `--analysis-dir` containing only existing non-listening analysis files
 to replace. Inputs and their copies in the bundle must be regular files. The
 tool stages these files before validation and finalizes them with the corrected

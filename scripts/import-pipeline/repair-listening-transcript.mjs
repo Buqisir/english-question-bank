@@ -2,7 +2,7 @@
 import { deepStrictEqual } from 'node:assert'
 import { copyFileSync, cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
-import { parseArgs } from 'node:util'
+import { isDeepStrictEqual, parseArgs } from 'node:util'
 import { finalizeContentSubject, finalizeInventory, finalizeProjection } from '../../server/import-review/finalizeComputation.mjs'
 import { validateAgentOcrCorrectionReceipt } from '../../server/import-review/importReviewStore.mjs'
 import { NCK1_STAGED_ANALYSIS_FILES } from '../../server/import-review/nck1AnalysisProjection.mjs'
@@ -32,6 +32,21 @@ const transcriptText = ({ listening, ...source }) => ({
 })
 const boundSidecars = ['paragraph-summaries-v1.json', 'public-search-metadata-v1.json',
   'agent-ocr-correction-report-v2.json', 'pagination-plan.json', SOURCE_REFERENCES_FILE]
+
+/**
+ * Segments this command leaves alone although `authored` words their lecture differently: only the edited segments
+ * take the authored lecture. Four rewritten 浙江 lectures lost most of their new text here unnoticed (BUB-682, 12-24).
+ */
+export function lectureLeftOut(before, authored, changedSegments) {
+  // Everything counts, so a field added later does too, except what every command works out again.
+  const words = (lecture, id) => {
+    const { sentences = [], ...material } = lecture.materials?.[id] ?? {}
+    return { ...material, sentences: sentences.map(({ id: _id, utf16Start, utf16End, passes, zh, ...sentence }) => ({ ...sentence, zh: zh ?? null })),
+      questions: (material.questionIds ?? []).map(question => lecture.questions?.[question]) }
+  }
+  return Object.keys(before.materials).filter(id => !changedSegments.has(id) && authored.materials?.[id]
+    && !isDeepStrictEqual(words(before, id), words(authored, id)))
+}
 
 /** Returns the sentences left without a translation, so the caller can say which ones need one. */
 export function refreshAnalysis(bundle, materialization, aligned, changedSegments, speakerSegments, replacement) {
@@ -191,6 +206,8 @@ async function prepare({ paper, revision, edits, analysis, 'analysis-dir': analy
   }
   writeJson(path.join(work, 'alignment.json'), aligned)
   const changedSegments = new Set(newEdits.map(({ segmentId }) => segmentId))
+  const lectureNotCarried = analysis && existsSync(path.join(bundle, LISTENING_STAGED_ANALYSIS_FILE_NAME))
+    ? lectureLeftOut(readJson(path.join(bundle, LISTENING_STAGED_ANALYSIS_FILE_NAME)), readJson(analysis), changedSegments) : []
   const untranslated = refreshAnalysis(bundle, loaded.materialization, aligned, changedSegments, speakerSegments, analysis)
   const listeningIn = directory => path.join(directory, LISTENING_STAGED_ANALYSIS_FILE_NAME)
   let keptWording = []
@@ -228,13 +245,18 @@ async function prepare({ paper, revision, edits, analysis, 'analysis-dir': analy
     console.error(`这 ${untranslated.length} 句线上本来就没有逐句译文，可以通过 --analysis 补上，整段译文也要一起核对：\n${
       untranslated.map(({ segmentId, id, en }) => `${segmentId} ${id} ${en}`).join('\n')}`)
   }
+  writeJson(path.join(work, 'lecture-not-carried.json'), lectureNotCarried)
+  if (lectureNotCarried.length) console.error(notCarriedMessage(lectureNotCarried))
   // Every segment's times are worked out again, so more than the edited ones can be here.
   const relabelConnectedSpeech = existsSync(listeningIn(bundle)) ? connectedSpeechToRelabel(readJson(listeningIn(sealed)), readJson(listeningIn(bundle))) : []
   writeJson(path.join(work, 'relabel-connected-speech.json'), relabelConnectedSpeech)
   console.log(JSON.stringify({ paperId: paper, expectedBaseRevisionId: base.id, ...binding,
     alignment: aligned.map(({ segment, degraded, reasons, sentences }) => ({ segment, degraded, reasons, sentences: sentences.length })),
-    untranslated, relabelConnectedSpeech, ...(keptWording.length ? { keptWording } : {}), status: 'local_finalized' }, null, 2))
+    untranslated, relabelConnectedSpeech, ...(lectureNotCarried.length ? { lectureNotCarried } : {}), ...(keptWording.length ? { keptWording } : {}), status: 'local_finalized' }, null, 2))
 }
+
+const notCarriedMessage = segments => `这几段没改英文，--analysis 里改过的讲解没有带上：${segments.join('、')}。`
+  + '本版 --push 之后先别发布：对新版本跑 lecture-redo.mjs prepare，把同一份讲解放成 listening-unit 的草稿，merge --only listening-unit、push，再发布一次。'
 
 async function main() {
   const { values: options } = parseArgs({ options: {
@@ -254,6 +276,9 @@ async function main() {
     }
     const result = await uploadReviewBundle(path.join(work, 'bundle'), manifest, path.join(work, 'upload-timeline.jsonl'))
     console.log(JSON.stringify({ revisionId: result.revision.id }))
+    const notCarried = path.join(work, 'lecture-not-carried.json')
+    const segments = existsSync(notCarried) ? readJson(notCarried) : []
+    if (segments.length) console.error(notCarriedMessage(segments))
   } else {
     if (!options.paper || !options.revision || !options.edits) throw new Error('dry-run 需要 --paper、--revision 和 --edits')
     await prepare(options)
