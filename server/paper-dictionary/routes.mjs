@@ -5,7 +5,7 @@ import { defineRoute, readJsonRouteBody } from '../router/index.mjs'
 import { MAX_DICTIONARY_BODY_BYTES } from '../../shared/paper-dictionary/constants.mjs'
 import { assertJsonContentType, assertSameOrigin } from '../paper-translation/csrf.mjs'
 import { createPaperDictionaryRuntime } from './runtime.mjs'
-import { readPaperVocabulary } from './paperVocabulary.mjs'
+import { readPaperVocabularyInTurns } from './paperVocabulary.mjs'
 import { createOtterInsightRoutes } from './otterInsightRoutes.mjs'
 import { sharedInsightsClient } from './otterInsightsClient.mjs'
 import { otterViewerFromRequest } from './otterViewer.mjs'
@@ -155,7 +155,8 @@ export function createPaperDictionaryRoutes() {
       }
       try {
         const report = await vocabReportFor(context, paperId)
-        const result = readPaperVocabulary({ context, paperId, version, otter: runtime.otter, report })
+        const result = await readPaperVocabularyInTurns({ context, paperId, version, otter: runtime.otter, report },
+          { refreshAccess: () => requestPublicationReader({ refresh: true }) })
         if (!result) {
           sendPrivateJson(response, 404, { error: '这份卷还没有进词典', code: 'PAPER_VOCABULARY_NOT_INDEXED' })
           return
@@ -315,7 +316,7 @@ export function createPaperDictionaryRoutes() {
 export { createPaperDictionaryRuntime }
 
 // 超纲词跟着词汇报告走（BUB-634）。报告在 worker 里算，算过的有缓存；取不到（索引没启用、worker 停用或超时）就照旧口径。
-// 看不看得到这份卷由后面的 readPaperVocabulary 判。
+// 看不看得到这份卷由后面的 readPaperVocabularyInTurns 判。
 async function vocabReportFor(context, paperId) {
   const client = context.otterIndex?.ready ? sharedInsightsClient(context) : null
   if (!client || client.halted?.()) return null
@@ -331,7 +332,7 @@ async function vocabReportFor(context, paperId) {
   }
 }
 
-// BUB-554: the paper vocabulary opens its paper (readPaperVocabulary); a signed-out
+// BUB-554: the paper vocabulary opens its paper (readPaperVocabularyInTurns); a signed-out
 // reader in enforced mode is refused before it, so nothing is prepared for one.
 function paperVocabularyTargets(input) {
   if (input.context?.authMode === 'enforced' && !input.context?.session?.userId) return []

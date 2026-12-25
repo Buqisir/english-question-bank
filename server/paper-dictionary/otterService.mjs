@@ -17,7 +17,7 @@ export { listCurrentPublications, loadPaperForIndex, readScopeExclusions } from 
 // - inProcess runs the writer on this thread: tests and nothing else (the server forbids main-thread writes,
 //   forbidMainThreadOtterWrites, so in the server it fails at its first write).
 // Rollback switch: QUESTION_BANK_OTTER_INDEX_ENABLED=0 stops every write (reads keep the file as it is).
-const READ_FUNCTIONS = ['status', 'listPaperOccurrences', 'listPaperBlocks', 'listBlockOccurrences', 'listPaperStrays', 'getSentence', 'paperTitle', 'entryStats',
+const READ_FUNCTIONS = ['status', 'listPaperOccurrences', 'listPaperOccurrencesSteps', 'listPaperBlocks', 'listBlockOccurrences', 'listPaperStrays', 'getSentence', 'paperTitle', 'entryStats',
   'pageSenseOccurrences', 'senseOccurrencesById', 'frequencyBoard', 'listsReady']
 
 const writerError = (message, code) => Object.assign(new Error(message), { code, status: 503 })

@@ -1,15 +1,21 @@
 #!/usr/bin/env node
-// 本卷词汇（paper-vocabulary-v1）规则和答案隔离的检查：用合成数据，不读生产、不读大文件。
+// 本卷词汇（paper-vocabulary-v1）规则和答案隔离的检查：用合成数据，不读生产；词条小卡那段载一次仓库里的真词典。
+import fs from 'node:fs'
+import { syncBuiltinESMExports } from 'node:module'
+import path from 'node:path'
 import {
   blankExample,
   buildPaperVocabulary,
+  buildPaperVocabularySteps,
   isFunctionWord,
   markBlanks,
   paperVocabularyViewer,
   readPaperVocabulary,
+  readPaperVocabularyInTurns,
   reportOffSyllabus,
   supplementIndexOccurrences,
 } from '../server/paper-dictionary/paperVocabulary.mjs'
+import { openOtterDictionary } from '../server/paper-dictionary/otter.mjs'
 import { createPaperDictionaryRoutes } from '../server/paper-dictionary/routes.mjs'
 import { shareInsightsClient } from '../server/paper-dictionary/otterInsightsClient.mjs'
 import { baseRelation, vocabMarksOf, vocabVerdictAt } from '../app/src/features/paper-browse/selection/vocabMarks.ts'
@@ -335,6 +341,119 @@ try {
   refused = error.code === 'PUBLICATION_NOT_FOUND'
 }
 check('unreadable paper refused', refused)
+
+// 接口用的分步读法（BUB-554）：中途让出主线程，所以要守住版本、读权限，同时来的请求只算一次。
+{
+  const at = (generation, extra = {}) => ({ ...context, otterIndex: { ...context.otterIndex, generation, ...extra } })
+  const ask = (ctx, options) => readPaperVocabularyInTurns({ context: ctx, paperId: 'paper-test', otter }, options)
+  const plain = at('turns-plain')
+  const inTurns = JSON.stringify(await ask(plain))
+  plain.otterIndex.generation = 'turns-sync'
+  check('in turns: the same answer as in one go', inTurns === JSON.stringify(readPaperVocabulary({ context: plain, paperId: 'paper-test', otter })))
+
+  let before = indexedCalls
+  const shared = at('turns-shared')
+  const other = { ...shared, session: { userId: 'u2', role: 'teacher' } }
+  const [first, second] = await Promise.all([ask(shared), ask(other)])
+  check('in turns: two readers at once, computed once', indexedCalls === before + 1 && first === second, `${indexedCalls - before}`)
+  before = indexedCalls
+  await Promise.all([ask(at('turns-roles')), ask({ ...at('turns-roles'), session: { userId: 'o', role: 'owner', accountKind: 'human' } })])
+  check('in turns: staff and learner are never mixed', indexedCalls === before + 2, `${indexedCalls - before}`)
+
+  // 合用的那次出错：两个人都报错，下一个人重新算，不会一直拿到那次的错。
+  let broken = true
+  const failing = at('turns-failing', { listPaperOccurrences: (...args) => { if (broken) throw new Error('index broke'); return context.otterIndex.listPaperOccurrences(...args) } })
+  const outcomes = await Promise.allSettled([ask(failing), ask(failing)])
+  broken = false
+  check('in turns: a failed computation is not kept', outcomes.every(item => item.status === 'rejected') && (await ask(failing))?.source === 'index')
+
+  // 算到一半底座换代：重算；每次都变就一口气算完，不无限重来。
+  const changing = times => {
+    let left = times
+    const ctx = at('turns-changing-' + times)
+    const stats = ctx.otterIndex.entryStats
+    let round = 0
+    ctx.otterIndex.listPaperOccurrences = (...args) => { round += 1; return context.otterIndex.listPaperOccurrences(...args) }
+    ctx.otterIndex.entryStats = ids => { if (left > 0) { left -= 1; ctx.otterIndex.generation += '+' } return Object.fromEntries(Object.keys(stats(ids)).map(id => [id, { gaokao: round, mock: 0 }])) }
+    return { ctx, rounds: () => round }
+  }
+  const rounds = async times => {
+    const { ctx, rounds: done } = changing(times)
+    const result = await ask(ctx)
+    return `${done()}/${result.items.find(item => !item.stray).counts.gaokao}`
+  }
+  check('in turns: no change, one pass', await rounds(0) === '1/1', await rounds(0))
+  check('in turns: the index moved on, computed again on the new one', await rounds(1) === '2/2')
+  check('in turns: it keeps moving, ends with one pass in one go', await rounds(9) === '3/3')
+
+  // 算的途中卷被撤下：这次就不给。
+  let readable = true
+  const withdrawn = { ...at('turns-withdrawn'), withReadablePaperGroupWorkset: (input, callback) => {
+    if (!readable) throw Object.assign(new Error('not readable'), { code: 'PUBLICATION_NOT_FOUND' })
+    return callback({ consumption })
+  } }
+  let code = null
+  try { await ask(withdrawn, { refreshAccess: () => { readable = false } }) } catch (error) { code = error.code }
+  check('in turns: a paper withdrawn meanwhile is not sent', code === 'PUBLICATION_NOT_FOUND', String(code))
+}
+
+// 词条小卡（BUB-554）：本卷词汇一次要几百个词条，不许再读词条文件；它读到的字段，小卡和词条文件要一样。
+{
+  const real = openOtterDictionary(path.resolve(import.meta.dirname, '..'))
+  const all = real.listEntries()
+  const every = all.filter((entry, at) => at % 9 === 0 || entry.indexTier || entry.kind === 'phrase' && at % 3 === 0)
+  const blocksOf = Math.ceil(every.length / 40)
+  const big = {
+    paper: { paperId: 'paper-cards', title: 'cards' },
+    blocks: Array.from({ length: blocksOf }, (_, at) => ({ blockKey: `b${at}`, groupId: 'group:p:reading-a', groupType: 'reading', blockKind: 'paragraph', paragraphId: `p${at}`, text: 'One short sentence.' })),
+    rows: every.map((entry, at) => ({ entryId: entry.entryId, senseId: real.senseEntries.get(entry.entryId)?.senses.at(-1)?.senseId ?? null, surface: entry.headword,
+      blockKey: `b${Math.floor(at / 40)}`, groupId: 'group:p:reading-a', groupType: 'reading', blockKind: 'paragraph', paragraphId: `p${Math.floor(at / 40)}`,
+      questionId: null, optionLabel: null, sentence: 1, start: at % 40, end: at % 40 + 1, sentenceText: 'One short sentence.', role: 'passage', isCorrect: null, ambiguous: false })),
+    strays: [],
+  }
+  const build = entryById => buildPaperVocabulary({ occurrences: big, entryById, findId: real.findId, answers: true })
+  const files = new Map()
+  const { readFileSync } = fs
+  fs.readFileSync = (file, ...rest) => { if (String(file).includes(`${path.sep}entries${path.sep}`)) files.set(String(file), 1); return readFileSync(file, ...rest) }
+  syncBuiltinESMExports()
+  let cards
+  let fileReads
+  try { cards = build(real.wordCardById); fileReads = files.size } finally { fs.readFileSync = readFileSync; syncBuiltinESMExports() }
+  check('word cards: no entry file is read', fileReads === 0, `${fileReads}`)
+  let opened = 0
+  const byCards = readPaperVocabulary({ context: { ...context, otterIndex: { ...context.otterIndex, generation: 'cards' } }, paperId: 'paper-test',
+    otter: { ...otter, wordCardById: otter.entryById, entryById: () => { opened += 1; return null } } })
+  check('the paper vocabulary asks for word cards, not entries', opened === 0 && byCards.items.length > 0, `${opened}`)
+  // 不列字段名：凡是读到了、词条文件里有而小卡里没有或不同的，都算漏。
+  const missed = new Set()
+  const guard = (card, full, at) => new Proxy(card, { get(target, key) {
+    const mine = target[key]
+    const theirs = full?.[key]
+    if (typeof key === 'symbol' || typeof mine === 'function') return mine
+    if (mine && theirs && typeof mine === 'object') return guard(mine, theirs, `${at}.${Array.isArray(target) ? '*' : key}`)
+    // 词条文件里没写和小卡里的空值（空清单、false、null）是同一个意思。
+    const empty = value => value === undefined || value === null || value === false || value === '' || Array.isArray(value) && !value.length
+    if (mine !== theirs && !(empty(mine) && empty(theirs))) missed.add(`${at}.${key}`)
+    return mine
+  } })
+  const full = new Map(every.map(entry => [entry.entryId, real.entryById(entry.entryId)]))
+  const guarded = build(id => {
+    const card = real.wordCardById(id)
+    return card && guard(card, full.get(id) ?? real.entryById(id), card.kind)
+  })
+  check('word cards: every field that is read is the same as in the entry file', missed.size === 0, [...missed].slice(0, 8).join())
+  check('word cards: same vocabulary as from the entry files', cards.items.length > 500 && JSON.stringify(cards) === JSON.stringify(build(id => full.get(id) ?? real.entryById(id)))
+    && JSON.stringify(guarded) === JSON.stringify(cards), `${cards.items.length}`)
+  const mergedIds = Object.keys(JSON.parse(readFileSync(new URL('../server/paper-dictionary/otter-data/entry-redirects.json', import.meta.url), 'utf8')).redirects)
+  check('word cards: a merged entry gives the kept entry', mergedIds.length > 0 && mergedIds.every(id => real.wordCardById(id)?.entryId === real.entryById(id)?.entryId
+    && real.wordCardById(id).entryId !== id), `${mergedIds.length}`)
+  check('word cards: an unknown entry has none', real.wordCardById('w:no-such-entry') === null && real.wordCardById('x:no-such-entry') === null)
+  let steps = 0
+  let largest = 0
+  const statsFor = ids => { largest = Math.max(largest, ids.length); return {} }
+  for (const steady = buildPaperVocabularySteps({ occurrences: big, entryById: real.wordCardById, findId: real.findId, answers: true, statsFor }); !steady.next().done;) steps += 1
+  check('built in small steps', largest <= 50 && steps >= 2 * Math.floor(every.length / 50), `${steps} steps for ${every.length} entries, ${largest} at once`)
+}
 
 // 接口：先向词典 worker 要报告；要不到就照旧口径，不报错，下一次还会再要。
 {

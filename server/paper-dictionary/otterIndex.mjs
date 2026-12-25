@@ -10,6 +10,7 @@ import { isCutAtTitle } from './exampleRules.mjs'
 import { knownTier } from '../../shared/paper-dictionary/strayWord.mjs'
 import { CURRICULUM_DERIVED_LIST, CURRICULUM_ROOT_LIST, fold, tokens } from './otterMatch.mjs'
 import { coveredByParts, judgedPhraseParts } from './phraseCover.mjs'
+import { runStepsSync } from './steps.mjs'
 
 // A continuation-writing heading (「Paragraph 1:」, also 「Paragraph 1 It was…」 with no colon): not indexed
 // (otterIndexer isWritingPromptHeading) and dropped from files built before the rule (dropWritingPromptRowsSteps).
@@ -141,6 +142,7 @@ function blockLocation(row) {
   }
 }
 
+const PAPER_ROWS_STEP = 500
 function occurrenceRow(row, viewer) {
   return {
     entryId: row.entry_id, senseId: row.sense_id ?? null, senseSource: row.sense_source ?? null, surface: row.surface,
@@ -1810,16 +1812,24 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
   const paperRow = (paperId, viewer) => q(`SELECT * FROM paper_index p WHERE p.paper_id = ? AND p.status = 'indexed'
     AND ${visibleSql(viewer)}`).get(paperId)
 
-  function listPaperOccurrences(paperId, { viewer } = {}) {
+  const listPaperOccurrences = (paperId, options) => runStepsSync(listPaperOccurrencesSteps(paperId, options))
+
+  // 分步（BUB-554）：库在头一步里读完（strays：连游离词一起读），后面几步只整理读出来的行。
+  // 几条查询不在同一个读事务里，写线程可能在中间提交：要给人看或存下来的，读的一方算完再核一次代次。
+  function* listPaperOccurrencesSteps(paperId, { viewer, strays = false } = {}) {
     const paper = paperRow(paperId, viewer)
     if (!paper) return null
     const blocks = paperBlocks(paperId, viewer)
-    const rows = q(`SELECT o.*, b.block_kind, b.locator, b.paragraph_id, b.question_id, b.option_label, b.is_correct, b.block_hash,
+    const stored = q(`SELECT o.*, b.block_kind, b.locator, b.paragraph_id, b.question_id, b.option_label, b.is_correct, b.block_hash,
       b.source_sentence_id, b.source_text_sha FROM occurrence o JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key
       WHERE o.paper_id = ? ORDER BY o.ordinal, o.sentence, o.start_cp, o.end_cp, o.entry_id`).all(paperId)
-      .filter(row => viewer?.answers || row.role !== 'answer')
-      .map(row => occurrenceRow(row, viewer))
-    return { paper: paperSummary(paper), blocks, rows }
+    const found = strays ? listPaperStrays(paperId, { viewer }) ?? [] : null
+    const rows = []
+    for (let at = 0; at < stored.length; at += PAPER_ROWS_STEP) {
+      yield
+      for (const row of stored.slice(at, at + PAPER_ROWS_STEP)) if (viewer?.answers || row.role !== 'answer') rows.push(occurrenceRow(row, viewer))
+    }
+    return { paper: paperSummary(paper), blocks, rows, ...(found ? { strays: found } : {}) }
   }
 
   const paperBlocks = (paperId, viewer) => q('SELECT * FROM block WHERE paper_id = ? ORDER BY ordinal').all(paperId)
@@ -2484,7 +2494,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     setHeavyStep: fn => { heavyStep = fn ?? (() => false) }, warmIndexSteps,
     indexesBuilt() { listsReadyCache = null },
     fillListKeysSteps, pendingListIndexes, fillListTablesSteps, tablesReady, lastSql: () => lastSql,
-    listPaperOccurrences, listPaperBlocks, listBlockOccurrences, listPaperStrays, getSentence, occurrencesAt, entryStats, paperTitle, pageSenseOccurrences, senseOccurrencesById, frequencyBoard,
+    listPaperOccurrences, listPaperOccurrencesSteps, listPaperBlocks, listBlockOccurrences, listPaperStrays, getSentence, occurrencesAt, entryStats, paperTitle, pageSenseOccurrences, senseOccurrencesById, frequencyBoard,
     dropWritingPromptRowsSteps, listEntryOccurrencesFast, listEntryPassagesFast, realPapers, entrySummaries, boardRowsSteps, entryPassageGroups,
     // Test oracle only (verify-otter-index, verify-otter-stat-deltas): reads every row of the entry, no list index
     // behind it. No route or service read calls it (verify-otter-index checks server/ for it).
@@ -2737,7 +2747,7 @@ export function emptyOtterIndex(reason) {
     available: false, ready: false, reason, readOnly: true, db: null,
     status: () => ({ ready: false, papers: 0, failed: 0, occurrences: 0, matcherVersion: null, asOf: null, generation: 0, reason }),
     generation: 0,
-    listPaperOccurrences: nothing, listPaperBlocks: nothing, listBlockOccurrences: nothing, listPaperStrays: nothing, getSentence: nothing, paperTitle: nothing, entryStats: () => ({}),
+    listPaperOccurrences: nothing, listPaperOccurrencesSteps: function* () { return null }, listPaperBlocks: nothing, listBlockOccurrences: nothing, listPaperStrays: nothing, getSentence: nothing, paperTitle: nothing, entryStats: () => ({}),
     pageSenseOccurrences: () => ({ pending: true, rows: [], after: 0, done: true }),
     senseOccurrencesById: () => [],
     frequencyBoard: () => ({ total: 0, asOf: null, items: [] }),

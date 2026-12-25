@@ -1081,6 +1081,12 @@ try {
   // One place at a time (BUB-587): the same blocks and rows as the whole read, hidden from the same readers.
   for (const viewer of [undefined, { answers: true }]) {
     const whole = index.listPaperOccurrences('paper-gaokao-2025-otter', { viewer })
+    // 本卷词汇分步读同一份：库在头一步里读完，后面几步只整理。
+    const steps = index.listPaperOccurrencesSteps('paper-gaokao-2025-otter', { viewer, strays: true })
+    let step = steps.next()
+    assert.equal(step.done, false, 'the rows are arranged after a yield')
+    while (!step.done) step = steps.next()
+    assert.deepEqual(step.value, { ...whole, strays: index.listPaperStrays('paper-gaokao-2025-otter', { viewer }) }, 'in steps: the same rows, blocks and stray words')
     assert.deepEqual(index.listPaperBlocks('paper-gaokao-2025-otter', { viewer }), whole.blocks)
     for (const { blockKey } of withAnswers.blocks) {
       assert.deepEqual(index.listBlockOccurrences('paper-gaokao-2025-otter', blockKey, { viewer }),
@@ -1552,6 +1558,11 @@ try {
   reconciling = false
   await prober
   const full = probing.index.listPaperOccurrences('paper-gaokao-2024-probe', { viewer: { staff: true } }).rows.length
+  // 网站主线程拿到的是这层转发：没转发的话，本卷词汇会悄悄退回一口气读。
+  const probeSteps = probing.index.listPaperOccurrencesSteps('paper-gaokao-2024-probe', { viewer: { staff: true } })
+  let probeStep = probeSteps.next()
+  while (!probeStep.done) probeStep = probeSteps.next()
+  assert.deepEqual(probeStep.value, probing.index.listPaperOccurrences('paper-gaokao-2024-probe', { viewer: { staff: true } }), 'the service forwards the read in steps')
   assert(full > 0)
   assert(during.every(rows => rows === 0 || rows === full), `reads never see half a paper: ${JSON.stringify(during)}`)
   const queuedWrites = await Promise.all(writes)

@@ -124,6 +124,14 @@ export function senseEntryOf({ entryId, kind = 'word', headword, senses = [], va
   }) }
 }
 
+/**
+ * 词条小卡里 searchEntries、senseEntries 都没有的几样：音标、是否标着超纲、各义项的次数（真题、模拟交替排）。
+ * 小卡给本卷词汇这类「一次要几百个词条、但不看例句」的地方用：词条文件平均 8 KB，大半是例句；一份卷约 900 个词条，
+ * 超过 fileEntry 的 300 条缓存，逐个读文件要在主线程卡 0.3–1.6 秒（BUB-554）。
+ */
+const cardRestOf = ({ ipa, outOfSyllabus, senses = [] }) => ({ ipa, outOfSyllabus,
+  senseCounts: senses.flatMap(({ counts }) => [counts?.gaokao ?? 0, counts?.mock ?? 0]) })
+
 // 搜索里算「常见词」用的高考词表词头（各变体折叠后）。
 const commonWordsOf = vocabulary => new Set((vocabulary?.entries ?? []).flatMap(({ headword }) =>
   gaokaoHeadwordVariants(headword).map(({ folded }) => normalizeSearch(folded))))
@@ -266,6 +274,7 @@ function createOtterBuilder(rootDir) {
   const searchEntries = []
   const paperTitles = new Map()
   const senseEntries = new Map()
+  const cardRest = new Map()
   // 词形 → 共用它的单词词条（lives：life、live）。aliases 里这种词形是 null，点词时由 sharedForm 定先后。
   const shared = new Map()
   const acronyms = new Set()
@@ -308,16 +317,19 @@ function createOtterBuilder(rootDir) {
       }
     }
     const senseEntry = senseEntryOf(parsed)
-    if (senseEntry) senseEntries.set(senseEntry.entryId, senseEntry)
+    if (senseEntry) {
+      senseEntries.set(senseEntry.entryId, senseEntry)
+      cardRest.set(entryId, cardRestOf(parsed))
+    }
   }
   return { entriesDir, searchEntries, add, finish: (index, vocabulary, search = null, extras = createExtraEntryCards({})) => finishOtterDictionary({
-    rootDir, dir, entriesDir, files, headwords, aliases, phraseAliases, phraseEntries, searchEntries, paperTitles, senseEntries,
+    rootDir, dir, entriesDir, files, headwords, aliases, phraseAliases, phraseEntries, searchEntries, paperTitles, senseEntries, cardRest,
     shared, index, vocabulary, search, extras,
   }) }
 }
 
 function finishOtterDictionary({ dir, entriesDir, files, headwords, aliases, phraseAliases, phraseEntries, searchEntries,
-  paperTitles, senseEntries, shared, index, vocabulary, search: builtSearch, extras }) {
+  paperTitles, senseEntries, cardRest, shared, index, vocabulary, search: builtSearch, extras }) {
   const { legacySentences = {}, exampleHighlights = {}, phrasesAvailable = false } = index ?? {}
   const shards = createBoundedLru({ maxEntries: OTTER_OCCURRENCE_CACHE_SIZE })
   const entries = createBoundedLru({ maxEntries: 300 })
@@ -508,6 +520,21 @@ function finishOtterDictionary({ dir, entriesDir, files, headwords, aliases, phr
     if (!mergedHeadwords.has(to)) mergedHeadwords.set(to, [])
     mergedHeadwords.get(to).push(headwordOf.get(from))
   }
+  // 同 entryById，只给小卡（没有例句），不读文件；超纲词条（x:）本来就在内存里，照给。
+  function wordCardById(entryId) {
+    let id = keptId(entryId)
+    if (isExtraEntryId(entryId)) {
+      const extra = extras.entryById(entryId)
+      if (extra) return extra
+      id = findId(entryId.slice(2))
+    }
+    const rest = cardRest.get(id)
+    if (!rest) return null
+    const { kind, headword, lists, counts, pattern, curriculumRoot, indexTier } = searchById.get(id)
+    return { entryId: id, kind, headword, ipa: rest.ipa, lists, counts, pattern, outOfSyllabus: rest.outOfSyllabus, curriculumRoot, indexTier,
+      senses: senseEntries.get(id).senses.map((sense, at) => ({ senseId: sense.senseId, pos: sense.pos, glossZh: sense.glossZh,
+        folded: sense.folded, counts: { gaokao: rest.senseCounts[at * 2], mock: rest.senseCounts[at * 2 + 1] } })) }
+  }
   // 被并的旧词条 id 给保留词条，带 redirectedFrom（BUB-512）：词条页、在卷子里、生词本读的都是保留词条。
   function entryById(entryId) {
     if (isExtraEntryId(entryId)) return extraEntryById(entryId)
@@ -631,6 +658,7 @@ function finishOtterDictionary({ dir, entriesDir, files, headwords, aliases, phr
     isOffSyllabus: entryId => offSyllabus.has(entryId),
     paperLabel: paperId => shortPaperTitle(paperId, paperTitles.get(paperId) ?? ''),
     entryById,
+    wordCardById,
     judgedSense,
     findId,
     paperRows,

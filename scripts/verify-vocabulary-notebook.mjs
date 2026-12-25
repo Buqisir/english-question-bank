@@ -63,6 +63,8 @@ check('an ambiguous form is kept only when flash names one headword', parseNoteb
 // The matcher on main (scripts/paper-dictionary/dict-update) is the one the otter index runs; its rows are
 // what listPaperOccurrences returns. A notebook anchor for the same word must be the same coordinates.
 const otter = openOtterDictionary(rootDir)
+// 换掉几个词条的词典：词条和小卡是同一份数据，要一起换。
+const otterWith = (entryById, more = {}) => ({ ...otter, ...more, entryById, wordCardById: entryById })
 const matchEntries = new Map()
 for (const name of readdirSync(path.join(rootDir, 'server/paper-dictionary/otter-data/entries')).filter(file => file.endsWith('.json'))) {
   const { entryId, kind = 'word', headword, variants = [], forms = [], lists = [], pattern = null } =
@@ -785,7 +787,7 @@ check('words without an entry are kept by the extra entry, with its gloss; a wor
     item: { paperId: 'paper-short', anchor: { source: 'listening', groupId: 'listening-1', segmentId: 'seg-1', sentenceId: 's1', sentenceText: heard, start: 21, end: 23 } } })
   check('10 am in a transcript is a.m. too', short.listWords('local', {}, { viewer }).items.find(item => item.wordKey === 'w:a.m.')?.occurrenceCount === 2)
 }
-currentOtter = { ...otter, entryById: id => id === 'x:accordion' ? { ...approach, redirectedFrom: id } : otter.entryById(id) }
+currentOtter = otterWith(id => id === 'x:accordion' ? { ...approach, redirectedFrom: id } : otter.entryById(id))
 const promoted = extraRuntime.listWords('local', {}, { viewer }).items
 check('a word saved by an extra entry moves to its own entry once there is one', promoted.some(item => item.wordKey === 'w:approach' && item.occurrenceCount === 2)
   && !promoted.some(item => item.wordKey === 'x:accordion'), JSON.stringify(promoted.map(item => item.wordKey)))
@@ -839,11 +841,11 @@ check('an otter word needs no model sense pick; the translation is still stored'
   check('no gloss is stored with the word or the card', db.prepare('SELECT COUNT(*) AS n FROM vocabulary_notebook_occurrences WHERE gloss_zh IS NOT NULL').get().n === 0
     && db.prepare('SELECT COUNT(*) AS n FROM word_review_cards WHERE gloss_zh IS NOT NULL').get().n === 0)
   db.close()
-  shownOtter = { ...otter, entryById: id => { const entry = otter.entryById(id); return id === 'w:adopt' ? { ...entry, senses: entry.senses.map((sense, n) => n ? sense : { ...sense, glossZh: '改过的释义' }) } : entry } }
+  shownOtter = otterWith(id => { const entry = otter.entryById(id); return id === 'w:adopt' ? { ...entry, senses: entry.senses.map((sense, n) => n ? sense : { ...sense, glossZh: '改过的释义' }) } : entry })
   check('a gloss changed in the dictionary reaches a card saved before', cards().adopt.glosses['zh-Hans'] === '改过的释义')
   // A word neither dictionary explains stays in the notebook and out of review until it has an entry.
   const today = () => review.summary('local', { viewer }).today
-  shownOtter = { ...otter, entryById: id => id === 'x:accordion' || id === 'w:adopt' ? null : otter.entryById(id), findId: text => text === 'adopted' ? null : otter.findId(text), findFallbackId: () => null }
+  shownOtter = otterWith(id => id === 'x:accordion' || id === 'w:adopt' ? null : otter.entryById(id), { findId: text => text === 'adopted' ? null : otter.findId(text), findFallbackId: () => null })
   const without = cards()
   check('the queue and today’s count leave out words without a gloss, the notebook keeps them', !without.accordion && !without.adopt
     && Object.values(without).every(card => card.glosses['zh-Hans']) && today() === Object.keys(without).length && Object.keys(without).length === 4
