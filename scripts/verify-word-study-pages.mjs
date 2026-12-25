@@ -137,8 +137,15 @@ async function undo() {
 async function offline() {
   const { student, page, state, context } = await world(it => it.study(2))
   const before = student.logs()
+  // 图和录音都取好了才断网：networkidle 早就到过一次，等不到后面这些。
+  const pictures = [...state.cards.values()].flatMap(card => [card.image?.src, card.altImage?.src]).filter(Boolean)
+  const got = new Set()
+  page.on('requestfinished', request => got.add(new URL(request.url()).pathname))
   await begin(page)
-  // 图和录音取好。
+  for (let tries = 0; pictures.some(src => !got.has(src)); tries += 1) {
+    assert.ok(tries < 100, `这些图没有先取好：${pictures.filter(src => !got.has(src))}`)
+    await page.waitForTimeout(100)
+  }
   await page.waitForLoadState('networkidle')
   state.mode = 'offline'
   await context.route('**/vocabulary-assets/**', route => route.abort('internetdisconnected'))
@@ -218,16 +225,28 @@ async function comeBack() {
 
 const LONG = { headword: 'responsibility', gloss: '（对某人、某事或某项工作负有的）责任；（社会、道义上的）义务', glossFull: '责任；义务' }
 /** 难排的卡：长词、长释义、没有图、没有录音、生词本里没有选项的词。每种窗口都不溢出。 */
+const placeOf = ({ en, highlight }) => {
+  const start = Math.max(0, en.indexOf(highlight ?? ''))
+  return { start, end: start + (highlight ?? '').length }
+}
 async function awkward([width, height]) {
   const name = `${width}x${height}`
-  const edit = session => ({
+  // 每次抽到的词不同，有的词没有配图：要图的两张从有图的词里挑。
+  const edit = session => {
+    const pictured = session.reviews.filter(card => card.image)
+    const same = pictured.find(card => session.reviews.indexOf(card) > 1)
+    assert.ok(same, '夹具里没有带图的复习词')
+    return {
     ...session,
     reviews: session.reviews.map((card, index) => index === 0 ? {
-      ...card, ...LONG, ask: 'choice', choices: [{ text: LONG.gloss, right: true, fromHeadword: null }, { text: '国际性的；两国或多国之间的（交流、合作）', right: false, fromHeadword: 'international' }, { text: '能力', right: false, fromHeadword: 'ability' }],
-      image: { ...card.image, en: 'It is my responsibility to water the flowers in the classroom every day.', zh: '每天给教室里的花浇水是我的责任。', highlight: 'responsibility' },
-      example: { en: 'Parents have a responsibility to see that their children are taught to think for themselves instead of simply following what everyone else around them happens to be doing.', zh: null, target: { start: 15, end: 29 }, from: card.example.from },
-    } : index === 1 ? { ...card, ask: 'self', image: null, altImage: null, audio: null } : card),
-  })
+      ...card, ...LONG, ask: 'choice', choices: [{ text: LONG.gloss, right: true, fromHeadword: null }, { text: '国际性的；两国或多国之间的（交流、合作）', right: false, fromHeadword: 'international' }, { text: '在（船、飞机、火车等）上；登上', right: false, fromHeadword: 'aboard' }],
+      image: { ...pictured[0].image, en: 'It is my responsibility to water the flowers in the classroom every day.', zh: '每天给教室里的花浇水是我的责任。', highlight: 'responsibility' },
+      example: { en: 'Parents have a responsibility to see that their children are taught to think for themselves instead of simply following what everyone else around them happens to be doing.', zh: null, target: { start: 15, end: 29 }, from: card.example?.from ?? null },
+    } : index === 1 ? { ...card, ask: 'self', image: null, altImage: null, audio: null }
+      // 真题句子和配图的句子是同一句。
+      : card === same ? { ...card, ask: 'self', example: { en: card.image.en, zh: null, target: placeOf(card.image), from: card.example?.from ?? null } } : card),
+    }
+  }
   const { page, state, context } = await world(it => { it.study(3); for (const word of ['glimmer', 'wander', 'quiver']) it.collect(word) },
     { viewport: { width, height }, ...(width < 700 && { isMobile: true, hasTouch: true }), edit })
   await fits(page, `${name} 首页`)
@@ -236,13 +255,15 @@ async function awkward([width, height]) {
   const seen = new Set()
   for (let step = 0; await studying(page) && !await page.locator('.word-study-summary').count(); step += 1) {
     const task = await readTask(page, state.cards)
-    const label = `${task.title}-${task.ask}${task.card?.choices ? '' : '-没选项'}${task.head === LONG.headword ? '-长词' : ''}${task.card && !task.card.image ? '-没图' : ''}`
+    const label = `${task.title}-${task.ask}${task.card?.choices ? '' : '-没选项'}${task.head === LONG.headword ? '-长词' : ''}${task.card && !task.card.image ? '-没图' : ''}${task.card?.image && task.card.example?.en === task.card.image.en ? '-同一句' : ''}`
     await fits(page, `${name} ${label}`)
     if (!seen.has(label)) { seen.add(label); await shot(page, `${name}-${label}`) }
     if (task.ask === 'self' && !seen.has(`翻${label}`)) {
       seen.add(`翻${label}`)
       await page.getByRole('button', { name: '看意思' }).click()
       await fits(page, `${name} 翻开 ${label}`)
+      const sentences = await page.locator('.eqb-review-card-sentence').allInnerTexts()
+      assert.equal(new Set(sentences).size, sentences.length, `同一句出了两次：${sentences}`)
       await shot(page, `${name}-翻开-${label}`)
       await page.getByRole('button', { name: /记得|下一个词/ }).click()
       await page.locator('.word-study-body').waitFor()
@@ -398,7 +419,15 @@ try {
   const runs = { wholeSession, undo, offline, keyboard, comeBack, settings, leaveAndReturn, reducedMotion, twoTabs, accountSwitch, ...Object.fromEntries(SIZES.map(size => [`awkward ${size.join('x')}`, () => awkward(size)])) }
   const only = process.env.ONLY?.split(',')
   const picked = Object.entries(runs).filter(([name]) => !only || only.some(item => name.startsWith(item)))
-  const results = await Promise.allSettled(picked.map(([, run]) => run()))
+  // 最多 4 项同时跑：全开一起跑，机器忙时会等超时。
+  const results = []
+  let next = 0
+  await Promise.all(Array.from({ length: 4 }, async () => {
+    while (next < picked.length) {
+      const index = next++
+      results[index] = (await Promise.allSettled([picked[index][1]()]))[0]
+    }
+  }))
   results.forEach((result, index) => {
     if (result.status === 'fulfilled') return
     failed = true

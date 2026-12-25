@@ -79,7 +79,7 @@ export function WordReviewHome({ session, missed, unsent, moreState, onStart, on
     <h1>獭獭背词</h1>
     <section className="lphone-today" aria-labelledby="word-study-today">
       <div className="lphone-today-text"><h3 id="word-study-today">{title}</h3>{text && <p>{text}</p>}</div>
-      <DeskWordCards word={onTop?.headword ?? ''} ipa={onTop && ipaOf(onTop, prefs.accent)} layers={onTop ? 3 : 0} empty={!onTop} />
+      {onTop && <DeskWordCards word={onTop.headword} ipa={ipaOf(onTop, prefs.accent)} layers={3} />}
       {nothing ? <Button tone="primary" size="pill" onClick={onSettings}>选要背的词</Button>
         : !done ? <Button tone="primary" size="pill" onClick={() => onStart(reviews, newWords)}>开始背</Button>
           : !back && <Button tone="strong" size="pill" busy={moreState === 'busy'} onClick={onMore}>再学 {GROUP_SIZE} 个新词</Button>}
