@@ -379,10 +379,12 @@ try {
   const bin = join(fixtureDir, 'bin')
   mkdirSync(bin)
   // Make the no-rclone case deterministic without hiding backup dependencies.
-  for (const command of ['bash', 'date', 'dirname', 'env', 'grep', 'mkdir', 'node', 'sort', 'sqlite3', 'timeout']) {
+  for (const command of ['bash', 'cat', 'comm', 'date', 'dirname', 'env', 'find', 'grep', 'mkdir', 'mktemp', 'mv', 'node', 'sed', 'sort', 'sqlite3', 'tail', 'timeout', 'wc']) {
     const executable = execFileSync('sh', ['-c', 'command -v "$1"', 'sh', command], { encoding: 'utf8' }).trim()
     symlinkSync(executable, join(bin, command))
   }
+  // rm runs with the caller's own PATH: some sandboxes put a guard in front of it that looks for the next one.
+  writeFileSync(join(bin, 'rm'), `#!/bin/sh\nPATH='${process.env.PATH}' exec rm "$@"\n`, { mode: 0o755 })
   for (const dir of [paperAssetRoot, userSpaceRoot, importOpsRoot, blobRoot]) mkdirSync(dir)
   writeFileSync(join(importOpsRoot, 'revision.bin'), 'review fixture')
   writeFileSync(join(blobRoot, 'blob.bin'), 'immutable object fixture')
@@ -410,6 +412,7 @@ try {
     EQB_R2_REMOTE: backupRemote,
     EQB_SNAPSHOT_DIR: snapshotDir,
     EQB_R2_BWLIMIT: '2M',
+    EQB_TEST_RCLONE_MISSING: '^$',
     // Never let a host's real app env file redirect fixture paths.
     EQB_APP_ENV_FILE: join(fixtureDir, 'no-app.env'),
     // Not backfilled yet: the optional dictionary index is skipped, not an error.
@@ -460,7 +463,18 @@ try {
   printf '%s\000' "$@"
   printf '\000'
 } >> "$EQB_TEST_RCLONE_ARGS"
+# check: everything matches except names listed in EQB_TEST_RCLONE_MISSING; a paper published
+# meanwhile appears on disk during the copy (EQB_TEST_PUBLISH).
+if [ "$1" = copy ] && [ -n "$EQB_TEST_PUBLISH" ] && [ "$2" = "$QUESTION_BANK_PAPER_ASSET_ROOT" ]; then
+  i=0; while [ "$i" -lt "$EQB_TEST_PUBLISH" ]; do i=$((i + 1)); echo new > "$2/new-$i.bin"; done
+fi
+if [ "$1" = copy ] && [ "$2" = "$QUESTION_BANK_PAPER_ASSET_ROOT" ]; then eval "$EQB_TEST_ON_ASSETS"; fi
+case "$1:$2" in copy:*/import-ops.sqlite) eval "$EQB_TEST_ON_SNAPSHOTS" ;; esac
 case "$1:$3" in copy:*"$EQB_TEST_RCLONE_FAIL_DEST"*) [ -n "$EQB_TEST_RCLONE_FAIL_DEST" ] && exit 1 ;; esac
+if [ "$1" = check ]; then
+  (cd "$2" && find . -type f) | sed 's|^\./||' | grep -vE "$EQB_TEST_RCLONE_MISSING" > "$6"
+  exit 1
+fi
 [ "$1" = lsf ] && [ -n "$EQB_TEST_RCLONE_LSF_FAIL" ] && exit 5
 [ "$1" = lsf ] && [ -n "$EQB_TEST_RCLONE_LSF" ] && printf '%b' "$EQB_TEST_RCLONE_LSF"
 exit 0
@@ -477,7 +491,7 @@ exit 0
     })
     assert(result.stdout?.includes(completion), `backup ${mode} completes copies with the fixture rclone`)
     const calls = existsSync(argsPath) ? readFileSync(argsPath, 'utf8').split('\0\0') : []
-    const copies = calls.filter((call) => call.startsWith('copy\0'))
+    const copies = calls.filter((call) => call.startsWith('copy\0') && !call.includes('/COMPLETE.txt\0'))
     const expected = ['copy', importOpsRoot, `${backupRemote}/files/import-ops/files`,
       '--exclude', '/.review-upload-parts/**', ...copyFlags].join('\0')
     assert(copies.length === 7 && copies.filter((call) => call.includes('\0--exclude\0')).length === 1
@@ -491,7 +505,7 @@ exit 0
     const result = spawnSync(backupScriptPath, [], { encoding: 'utf8',
       env: { ...backupEnv, EQB_TEST_RCLONE_ARGS: argsPath, EQB_TEST_RCLONE_FAIL_DEST: '/files/published-blobs' } })
     const copies = (existsSync(argsPath) ? readFileSync(argsPath, 'utf8').split('\0\0') : [])
-      .filter((call) => call.startsWith('copy\0')).map((call) => call.split('\0'))
+      .filter((call) => call.startsWith('copy\0') && !call.includes('/COMPLETE.txt\0')).map((call) => call.split('\0'))
     assert(result.status !== 0 && result.stdout.includes('==> Push complete.')
       && copies.some((call) => call[1].endsWith('/question-bank.sqlite'))
       && copies.some((call) => call[1].endsWith('/INCOMPLETE-immutable-files.txt') && /\/\d{8}T\d{6}Z\/$/.test(call[2]))
@@ -499,12 +513,96 @@ exit 0
     `backup: a failed immutable-file copy still pushes the snapshots, marks the prefix incomplete and fails the run (${copies.length} copies)`)
   }
   {
+    // BUB-705 (2026-12-24): one failed tree ended the run, so user files, vectors, feedback and
+    // listening labels were never copied, and nobody was told. Now every step runs, old files
+    // must match in R2, files written meanwhile are only listed, and a failure reaches the phone.
+    const papers = join(fixtureDir, 'bub705-papers')
+    const users = join(fixtureDir, 'bub705-users')
+    const appEnv = join(fixtureDir, 'bub705.env')
+    const alerts = join(fixtureDir, 'bub705-alerts')
+    writeFileSync(appEnv, 'EQB_ALERT_NTFY_TOPIC=fixture\n')
+    const preload = join(fixtureDir, 'bub705-fetch.mjs')
+    writeFileSync(preload, `import { appendFileSync } from 'node:fs'
+globalThis.fetch = async (url, init) => { appendFileSync(${JSON.stringify(alerts)}, url + ' ' + init.body + '\\n'); return new Response('ok') }
+`)
+    const run = (name, extra = {}) => {
+      for (const dir of [papers, users]) { rmSync(dir, { recursive: true, force: true }); mkdirSync(dir) }
+      writeFileSync(join(papers, 'old.bin'), 'old')
+      for (let i = 0; i < 25; i += 1) writeFileSync(join(papers, `paper-${i}.bin`), 'paper')
+      writeFileSync(join(users, 'user.bin'), 'user')
+      rmSync(alerts, { force: true })
+      const argsPath = join(fixtureDir, `bub705-${name}.args`)
+      const result = spawnSync(backupScriptPath, [], { encoding: 'utf8', env: { ...backupEnv, EQB_APP_ENV_FILE: appEnv,
+        NODE_OPTIONS: `--import=${preload}`, QUESTION_BANK_PAPER_ASSET_ROOT: papers, QUESTION_BANK_USER_SPACE_ROOT: users,
+        EQB_TEST_RCLONE_LSF: '20260101T000000Z/\n20260102T000000Z/\n', EQB_BACKUP_RETENTION_COUNT: '1',
+        EQB_TEST_RCLONE_ARGS: argsPath, ...extra } })
+      const calls = (existsSync(argsPath) ? readFileSync(argsPath, 'utf8').split('\0\0') : []).map((call) => call.split('\0'))
+      return { result, calls, alert: existsSync(alerts) ? readFileSync(alerts, 'utf8') : '',
+        copied: (suffix) => calls.some((call) => call[0] === 'copy' && (call[1].endsWith(suffix) || call[2].endsWith(suffix))),
+        purged: calls.some((call) => call[0] === 'purge') }
+    }
+    const good = run('good')
+    assert(good.result.status === 0 && good.result.stdout.includes('==> Backup complete.') && good.purged && !good.alert
+      && good.copied('/COMPLETE.txt') && !good.copied('/DEFERRED-new-files.txt') && !good.copied('/INCOMPLETE-dated-files.txt'),
+    `BUB-705: a complete run prunes and sends no note (${good.result.stderr.trim()})`)
+    const raced = run('raced', { EQB_TEST_PUBLISH: '3', EQB_TEST_RCLONE_MISSING: 'new-', EQB_TEST_RCLONE_FAIL_DEST: '/paper-assets' })
+    assert(raced.result.status === 0 && raced.purged && !raced.alert && raced.copied('/user-space') && raced.copied('/DEFERRED-new-files.txt')
+      && raced.result.stderr.includes('3 file(s) written during this run')
+      && raced.calls.some((call) => call[0] === 'check' && call[1] === papers && !call.includes('--size-only')),
+    `BUB-705: papers published during the run do not fail it; they are listed, and contents are compared after an rclone error (${raced.result.stderr.trim()})`)
+    const lost = run('lost', { EQB_TEST_PUBLISH: '3', EQB_TEST_RCLONE_MISSING: 'new-|old' })
+    assert(lost.result.status !== 0 && !lost.purged && lost.copied('/user-space') && lost.copied('/INCOMPLETE-dated-files.txt') && !lost.copied('/COMPLETE.txt')
+      && lost.result.stderr.includes('not in R2: paper-assets/old.bin') && lost.alert.includes('paper-assets 有 1 个旧文件没有传上')
+      && !lost.alert.includes('old.bin'),
+    `BUB-705: one missing old file fails the run even when rclone reports success, after the later steps, without pruning, with a phone note (${lost.result.stderr.trim()})`)
+    const flood = run('flood', { EQB_TEST_PUBLISH: '4', EQB_TEST_RCLONE_MISSING: 'new-', EQB_BACKUP_MAX_DEFERRED: '3' })
+    assert(flood.result.status !== 0 && !flood.purged && flood.alert.includes('数量不正常'), 'BUB-705: too many new files left out still fails the run')
+    const snapshotLost = run('snapshot', { EQB_TEST_RCLONE_MISSING: '^user-data\\.sqlite$' })
+    assert(snapshotLost.result.status !== 0 && snapshotLost.copied('/user-space') && snapshotLost.alert.includes('database-snapshots 有 1 个'),
+      'BUB-705: a database snapshot missing from R2 fails the run and later steps still run')
+    const replaced = run('replaced', { EQB_TEST_ON_ASSETS: 'echo republished > "$2/old.bin"', EQB_TEST_RCLONE_MISSING: 'old' })
+    assert(replaced.result.status === 0 && replaced.copied('/COMPLETE.txt') && replaced.copied('/DEFERRED-new-files.txt'),
+      `BUB-705: an existing paper republished during the run is deferred, not reported lost (${replaced.result.stderr.trim()})`)
+    const emptied = run('emptied', { EQB_TEST_ON_ASSETS: 'rm -r "$2"; mkdir "$2"' })
+    const gone = run('gone', { EQB_TEST_ON_ASSETS: 'rm -r "$2"' })
+    const noSnapshot = run('no-snapshot', { EQB_TEST_ON_SNAPSHOTS: 'rm "${2%/*}/user-data.sqlite"' })
+    assert([emptied, gone, noSnapshot].every(({ result, purged, copied, alert }) => result.status !== 0 && !purged && alert
+      && !copied('/COMPLETE.txt') && copied('/user-space')),
+    `BUB-705: a tree that empties or disappears, or a local snapshot that is gone, fails the run and keeps the older backups (${[emptied, gone, noSnapshot].map(({ result }) => result.status)})`)
+    const corruptIndex = join(fixtureDir, 'bub705-otter.sqlite')
+    writeFileSync(corruptIndex, 'not a database'.repeat(300))
+    const index = run('index', { QUESTION_BANK_OTTER_INDEX_PATH: corruptIndex })
+    assert(index.result.status !== 0 && !index.copied('/COMPLETE.txt') && !index.purged && index.alert.includes('词典索引'),
+      'BUB-705: older backups are pruned only by a run that left COMPLETE.txt, so not after a dictionary index failure')
+    const killed = run('killed', { EQB_TEST_ON_ASSETS: 'kill -TERM "$PPID"' })
+    assert(killed.result.status === 143 && killed.alert.includes('中途退出') && !killed.copied('/COMPLETE.txt') && !killed.purged,
+      `BUB-705: a run stopped by TERM sends the note and leaves no COMPLETE marker (${killed.result.status})`)
+    const realFind = execFileSync('sh', ['-c', 'command -v find'], { encoding: 'utf8' }).trim()
+    const findRun = (name, message) => {
+      rmSync(join(bin, 'find'))
+      writeFileSync(join(bin, 'find'), `#!/bin/sh\n'${realFind}' "$@"\n[ "$1" = . ] || { echo "find: 'x': ${message}" >&2; exit 1; }\n`, { mode: 0o755 })
+      const outcome = run(name)
+      rmSync(join(bin, 'find'))
+      symlinkSync(realFind, join(bin, 'find'))
+      return outcome
+    }
+    const renamed = findRun('find-race', 'No such file or directory')
+    const unreadable = findRun('find-denied', 'Permission denied')
+    assert(renamed.result.status === 0 && renamed.copied('/COMPLETE.txt')
+      && unreadable.result.status !== 0 && unreadable.copied('/user-space') && !unreadable.copied('/COMPLETE.txt') && unreadable.alert.includes('没能完整列出文件'),
+    'BUB-705: a directory renamed while it is listed is fine; any other listing error fails the run at the end')
+    const relative = run('relative', { QUESTION_BANK_USER_SPACE_ROOT: 'data/users' })
+    assert(relative.result.status !== 0 && relative.result.stderr.includes('not an absolute path'), 'BUB-705: a relative root is refused, not skipped')
+    const early = run('early', { USER_DATA_DB: join(fixtureDir, 'no-such.sqlite') })
+    assert(early.result.status !== 0 && early.alert.includes('中途退出'), 'BUB-705: a run that stops before the push also sends the note')
+  }
+  {
     // The host unit's RCLONE_BWLIMIT day/night timetable must not be overridden by a flag.
     const argsPath = join(fixtureDir, 'timetable.args')
     const env = { ...backupEnv, EQB_TEST_RCLONE_ARGS: argsPath, RCLONE_BWLIMIT: '08:00,1M 23:30,3M' }
     delete env.EQB_R2_BWLIMIT
     const result = spawnSync(backupScriptPath, [], { encoding: 'utf8', env })
-    const copies = (existsSync(argsPath) ? readFileSync(argsPath, 'utf8').split('\0\0') : []).filter((call) => call.startsWith('copy\0'))
+    const copies = (existsSync(argsPath) ? readFileSync(argsPath, 'utf8').split('\0\0') : []).filter((call) => call.startsWith('copy\0') && !call.includes('/COMPLETE.txt\0'))
     assert(result.stdout.includes('==> Push complete.') && copies.length === 7 && copies.every((call) => !call.includes('\0--bwlimit\0')),
       'backup: with RCLONE_BWLIMIT set and no EQB_R2_BWLIMIT, no --bwlimit flag overrides the timetable')
     // 2026-12-18: paper assets needed rclone's last default pass; every copy retries longer.
@@ -519,7 +617,7 @@ exit 0
       const argsPath = join(fixtureDir, `copy-dest-${name}.args`)
       const result = spawnSync(backupScriptPath, [], { encoding: 'utf8', env: { ...backupEnv, ...extra, EQB_TEST_RCLONE_ARGS: argsPath } })
       const copies = (existsSync(argsPath) ? readFileSync(argsPath, 'utf8').split('\0\0') : [])
-        .filter((call) => call.startsWith('copy\0')).map((call) => call.split('\0'))
+        .filter((call) => call.startsWith('copy\0') && !call.includes('/COMPLETE.txt\0')).map((call) => call.split('\0'))
       return { result, copies }
     }
     const listing = '20261216T193001Z/\n20261217T193001Z/\nfiles/\notter-annotations/\n29991231T000000Z/\n'
@@ -560,7 +658,7 @@ writeFileSync(process.argv[process.argv.indexOf('--out') + 1], JSON.stringify({ 
       const argsPath = join(fixtureDir, `otter-${name}.args`)
       const result = spawnSync(backupScriptPath, [], { encoding: 'utf8', env: { ...otterEnv, ...extra, EQB_TEST_RCLONE_ARGS: argsPath } })
       const copies = (existsSync(argsPath) ? readFileSync(argsPath, 'utf8').split('\0\0') : [])
-        .filter((call) => call.startsWith('copy\0')).map((call) => call.split('\0'))
+        .filter((call) => call.startsWith('copy\0') && !call.includes('/COMPLETE.txt\0')).map((call) => call.split('\0'))
       return { result, copies }
     }
     const exported = runOtter('export', { EQB_OTTER_EXPORT_FORCE: '1' })
