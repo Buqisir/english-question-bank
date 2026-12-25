@@ -1,5 +1,5 @@
 // 背词页检查共用的台子：vite 出页面，真的单词复习服务端（真词书、临时用户库），接口在浏览器里接过去。
-// verify-word-study-pages.mjs 和 verify-study-outbox-pages.mjs 用。
+// verify-word-study-pages.mjs 用。
 import { createRequire } from 'node:module'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -43,7 +43,7 @@ import { AuthGate } from '/src/auth/AuthGate.tsx'
 import { WordReviewPage } from '/src/features/word-review/WordReviewPage.tsx'
 const h = React.createElement
 function View() {
-  const [view, setView] = React.useState('review')
+  const [view, setView] = React.useState(new URLSearchParams(location.search).get('page') ?? 'review')
   window.__go = setView
   const nav = { user: { username: '同学' }, onLogout() {}, onOpenMySpace() {}, onOpenDictionary() {} }
   return view === 'review' ? h(WordReviewPage, { shellNav: nav, onBack() { setView('home') } }) : h('main', { id: 'home' }, '别的页')
@@ -80,7 +80,8 @@ export function createStudent({ wordBooks, glossOf } = {}) {
       }
       offset = 0
     },
-    collect(word, { sentence = `The ${word} thing is here.`, gloss = `${word} 的意思` } = {}) {
+    /** 句子每个词不一样，挖空以后才认得出是谁。 */
+    collect(word, { sentence = `The ${word} is near the ${[...word].reverse().join('')}.`, gloss = `${word} 的意思` } = {}) {
       const at = sentence.indexOf(word)
       notebook.addOccurrence('u1', {
         clientMutationId: `add-${seq += 1}`, digest: `d${seq}`, paperId: 'p1', sourceRevision: 'r1', paperTitle: '2024 新课标 I 卷', groupId: 'g1', groupLabel: '阅读 A', groupOrder: 1,
@@ -109,6 +110,10 @@ export async function connect(browser, student, { edit = session => session, ...
     if (request.method() !== 'GET' && state.mode === 'broken') return route.fulfill({ status: 500, json: { error: 'x' } })
     const body = request.method() === 'GET' ? null : request.postDataJSON()
     if (body) state.posts.push({ pathname: url.pathname, body })
+    // 待发箱带着记录是谁的：登录的人换了，服务器不收（和真的路由一样）。
+    const owner = request.headers()['x-eqb-owner']
+    if (body && owner && owner !== state.user) return route.fulfill({ status: 409, json: { code: 'study_owner_changed' } })
+    if (state.slowMs) await new Promise(resolve => setTimeout(resolve, state.slowMs))
     try {
       switch (url.pathname) {
         case '/api/word-review/session': {
@@ -160,10 +165,15 @@ export async function readTask(page, cards) {
     const card = all.find(item => item.choices && item.choices.every(choice => options.includes(choice.text)))
     return { ...screen, ask: 'listen', card, right: options.indexOf(card.gloss) }
   }
-  // 图可能是取好放在内存里的，认不出地址：按挖空那句认。
-  const around = (text, start) => screen.sentence.startsWith(text.slice(0, start)) && options.some(word => text.toLowerCase().includes(word.toLowerCase()))
-  const card = screen.image ? all.find(item => options.includes(item.headword) && item.altImage?.en && around(item.altImage.en, item.altImage.en.toLowerCase().indexOf(item.altImage.highlight.toLowerCase())))
-    : all.find(item => options.includes(item.headword) && item.example && screen.sentence.includes(item.example.en.slice(0, item.example.target.start)))
+  // 图可能是取好放在内存里的，认不出地址：按挖空后剩下的字认。
+  const letters = text => text.toLowerCase().replace(/[^\p{L}]/gu, '')
+  const left = (text, words) => letters(words.reduce((rest, word) => rest.replaceAll(new RegExp(`(?<![\\p{L}])${word}(?![\\p{L}])`, 'giu'), ''), text))
+  const card = all.find(item => {
+    if (!options.includes(item.headword)) return false
+    if (screen.image) return Boolean(item.altImage?.en) && letters(screen.sentence) === left(item.altImage.en, [item.altImage.highlight, item.headword])
+    const { en, target } = item.example
+    return letters(screen.sentence) === left(en, [en.slice(target.start, target.end), item.headword])
+  })
   return { ...screen, ask: screen.image ? 'fill' : 'cloze', card, right: options.indexOf(card.headword) }
 }
 
