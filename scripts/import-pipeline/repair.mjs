@@ -18,6 +18,7 @@ import { readUploadReceipt, writeUploadReceipt } from './lib-review-upload.mjs'
 import { pushPreparedCandidate, prepareSealedCandidate } from './lecture-redo.mjs'
 import { fillSimilarVectorsAfterPublish, requireSimilarDependency, unfinishedVectorFill, vectorFillAfterOwnerPublish, vectorFillStarted } from '../similar/after-publish.mjs'
 import { checkReadingCardsAfterPublish } from '../reading-cards/online-cards.mjs'
+import { connectedSpeechAfterPublish, connectedSpeechBeforePublish } from '../connected-speech/after-publish.mjs'
 import { prepareSearchPhrasesAfterPublish } from '../search-phrases/after-publish.mjs'
 import { analysisPdfRetired } from './lib-fast-products.mjs'
 import { replaySearchMetadata, SEARCH_METADATA_FILE } from './lib-search-metadata-replay.mjs'
@@ -436,7 +437,8 @@ function apply(work) {
 }
 
 export function softPublish(work, { fillAfterPublish = fillSimilarVectorsAfterPublish, phrasesAfterPublish = prepareSearchPhrasesAfterPublish,
-  cardsAfterPublish = checkReadingCardsAfterPublish, requireDependency = requireSimilarDependency, exec = execFileSync } = {}) {
+  cardsAfterPublish = checkReadingCardsAfterPublish, speechBeforePublish = connectedSpeechBeforePublish, speechAfterPublish = connectedSpeechAfterPublish,
+  requireDependency = requireSimilarDependency, exec = execFileSync } = {}) {
   const request = readJson(path.join(work, 'request.json'))
   const upload = readUploadReceipt(path.join(work, 'upload-receipt.json'))
   const revisionId = upload?.revision?.id
@@ -447,6 +449,7 @@ export function softPublish(work, { fillAfterPublish = fillSimilarVectorsAfterPu
     stop(`已经软发布过；结果不明时只读对账，不要重发${unfinished.length ? `。相似篇章向量还没补完，运行：${unfinished.join(' 和 ')}` : ''}`)
   }
   requireDependency()
+  speechBeforePublish(request.paperId)
   const startedAt = new Date().toISOString()
   writeUploadReceipt(done, { revisionId, startedAt })
   let output
@@ -476,6 +479,8 @@ export function softPublish(work, { fillAfterPublish = fillSimilarVectorsAfterPu
     phrasesAfterPublish(request.paperId, work)
     // BUB-694: name the reading cards whose own sentence the repair changed (read-only, warn only).
     cardsAfterPublish(request.paperId)
+    // BUB-704: marks sit on a sentence's text and cut, so a listening repair leaves some behind.
+    speechAfterPublish(request.paperId, { redo: true })
   } else if (outcome === 'skipped_owner_promotes') {
     recordVectors(vectorFillAfterOwnerPublish(request.paperId))
   }
