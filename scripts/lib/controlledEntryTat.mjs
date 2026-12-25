@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { gzipSync } from 'node:zlib'
+import { brotliCompressSync } from 'node:zlib'
 import { parseControlledTransaction } from './ampOrbDeploy.mjs'
 
 const hash = value => createHash('sha256').update(value).digest('hex')
@@ -11,6 +11,7 @@ export const CONTROLLED_ENTRY_FILES = Object.freeze([
 
 // Bytes only; this neither reads credentials nor dispatches. No archive paths,
 // links, download, background unit or second installer state machine.
+// Brotli, not gzip: the controller outgrew the 64 KiB command limit (BUB-708).
 export function buildControlledEntryTat({ files, planText, terminalText }) {
   const plan = JSON.parse(planText)
   const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/u
@@ -30,16 +31,16 @@ export function buildControlledEntryTat({ files, planText, terminalText }) {
     return [name, { content, digest: hash(bytes) }]
   })))
   const bundle = JSON.stringify({ payload, planText, terminalText })
-  const encoded = gzipSync(bundle, { level: 9 }).toString('base64')
+  const encoded = brotliCompressSync(bundle).toString('base64')
   const node = `
 import fs from 'node:fs';
-import { gunzipSync } from 'node:zlib';
+import { brotliDecompressSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 const hash = value => createHash('sha256').update(value).digest('hex');
 try {
 if (process.getuid() !== 0 || process.getgid() !== 0) throw 0;
-const bytes = gunzipSync(Buffer.from('${encoded}', 'base64'), {maxOutputLength: 2097152});
+const bytes = brotliDecompressSync(Buffer.from('${encoded}', 'base64'), {maxOutputLength: 2097152});
 if (hash(bytes) !== '${hash(bundle)}') throw 0;
 const input = JSON.parse(bytes);
 for (const name of ['/opt', '/opt/eqb', '/opt/eqb/deployments']) {
