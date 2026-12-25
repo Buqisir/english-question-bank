@@ -4,7 +4,9 @@
   "kind": "word",
   "lists": [],
   "indexTier": "opaque",
-  "variants": [],
+  "variants": [
+    "sympathise"
+  ],
   "ipa": {
     "uk": "/ˈsɪmpəθaɪz/",
     "us": "/ˈsɪmpəθaɪz/"
@@ -51,6 +53,27 @@
         "participle",
         "past"
       ]
+    },
+    {
+      "form": "sympathises",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "sympathising",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "sympathised",
+      "tags": [
+        "participle",
+        "past"
+      ]
     }
   ],
   "counts": {
@@ -90,6 +113,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-25"
 }

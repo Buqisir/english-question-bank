@@ -19,7 +19,9 @@
       }
     ]
   },
-  "variants": [],
+  "variants": [
+    "publicise"
+  ],
   "ipa": {
     "uk": "/ˈpʌblɪsaɪz/",
     "us": "/ˈpʌblɪsaɪz/"
@@ -66,6 +68,27 @@
         "present",
         "third-person"
       ]
+    },
+    {
+      "form": "publicised",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "publicising",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "publicises",
+      "tags": [
+        "present",
+        "third-person"
+      ]
     }
   ],
   "counts": {
@@ -92,6 +115,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-25"
 }

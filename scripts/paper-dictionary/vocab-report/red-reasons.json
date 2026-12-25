@@ -313,7 +313,7 @@
     "federal": {"unrelated":["feed"]},
     "filter": {"unrelated":["file"]},
     "filters": {"unrelated":["file"]},
-    "finale": {"root":["final","finalist"],"unrelated":["finally","find","fine"]},
+    "finale": {"root":["final","finalist","finalize"],"unrelated":["finally","find","fine"]},
     "finger-wagging": {"part":["finger"],"unrelated":["wage"]},
     "finless": {"unrelated":["final","finalist","finally","finance","find","fine","finely"]},
     "flair": {"unrelated":["flat"]},

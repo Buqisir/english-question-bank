@@ -4,7 +4,9 @@
   "kind": "word",
   "lists": [],
   "indexTier": "offSyllabus",
-  "variants": [],
+  "variants": [
+    "esthetic"
+  ],
   "ipa": {
     "uk": "/esˈθetɪk/",
     "us": "/esˈθetɪk/"
@@ -30,6 +32,12 @@
   "forms": [
     {
       "form": "aesthetics",
+      "tags": [
+        "plural"
+      ]
+    },
+    {
+      "form": "esthetics",
       "tags": [
         "plural"
       ]
@@ -72,6 +80,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-23"
+  "version": 3,
+  "updatedAt": "2026-12-25"
 }

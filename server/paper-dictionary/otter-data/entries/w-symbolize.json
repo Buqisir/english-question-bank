@@ -19,7 +19,9 @@
       }
     ]
   },
-  "variants": [],
+  "variants": [
+    "symbolise"
+  ],
   "ipa": {
     "uk": "/ˈsɪmbəlaɪz/",
     "us": "/ˈsɪmbəlaɪz/"
@@ -63,6 +65,27 @@
         "participle",
         "past"
       ]
+    },
+    {
+      "form": "symbolises",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "symbolising",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "symbolised",
+      "tags": [
+        "participle",
+        "past"
+      ]
     }
   ],
   "counts": {
@@ -102,6 +125,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-25"
 }

@@ -1,4 +1,4 @@
-{"version":3445920069,"source":"ECDICT (https://github.com/skywind3000/ECDICT), MIT License, Copyright (c) 2025 Linwei","inputs":{"ecdict.csv":"sha256:d1ecbdf9ee2b920afb6f430ca6b6bb9f559588cf0dff86e04bd255f9390843cc","gloss-overrides.json":"sha256:b09c9ac96e53ed20be70c9a9b21f661c83ad89ef51388bf1b3b1faa4a2bb20e8"},"note":"超纲词条：课标词条和构词法都覆盖不到的词。由 scripts/paper-dictionary/extra-entries/build-extra-entries.mjs 生成，不要手改（校验会比对 entriesSha256）。","entriesSha256":"cd649145c1f906f3a75e5a25efa4dfa36b308592b6d1b934ab46b7de64015651","entries":{"x:aarhus":{"headword":"Aarhus","phonetic":"'ɔ:hu:s","glosses":[{"pos":"n.","zh":"奥胡斯（丹麦城市）"}],"name":true},
+{"version":1057360119,"source":"ECDICT (https://github.com/skywind3000/ECDICT), MIT License, Copyright (c) 2025 Linwei","inputs":{"ecdict.csv":"sha256:d1ecbdf9ee2b920afb6f430ca6b6bb9f559588cf0dff86e04bd255f9390843cc","gloss-overrides.json":"sha256:b09c9ac96e53ed20be70c9a9b21f661c83ad89ef51388bf1b3b1faa4a2bb20e8"},"note":"超纲词条：课标词条和构词法都覆盖不到的词。由 scripts/paper-dictionary/extra-entries/build-extra-entries.mjs 生成，不要手改（校验会比对 entriesSha256）。","entriesSha256":"3f0608f72fdbe6d2fb3a0747403b947c972f78ac745730a2c40368187afd70cf","entries":{"x:aarhus":{"headword":"Aarhus","phonetic":"'ɔ:hu:s","glosses":[{"pos":"n.","zh":"奥胡斯（丹麦城市）"}],"name":true},
 "x:ab":{"headword":"ab","phonetic":"æb","glosses":[{"pos":"prep.","zh":"从, 自"}],"rank":30644},
 "x:aback":{"headword":"aback","phonetic":"ә'bæk","glosses":[{"pos":"adv.","zh":"向后, 朝后, 突然, 船顶风地"}],"rank":11826},
 "x:abalone":{"headword":"abalone","phonetic":"æbә'lәuni","glosses":[{"pos":"n.","zh":"鲍"}],"rank":27076},
@@ -2725,7 +2725,6 @@
 "x:espouse":{"headword":"espouse","phonetic":"i'spauz","glosses":[{"pos":"vt.","zh":"支持, 赞成, 嫁, 娶"}],"tags":["gre"],"rank":9966},
 "x:espy":{"headword":"espy","phonetic":"i'spai","glosses":[{"pos":"vt.","zh":"看出, 望见, 发现"}],"tags":["gre"],"rank":41170},
 "x:esteem":{"headword":"esteem","phonetic":"i'sti:m","glosses":[{"pos":"n.","zh":"尊敬, 尊重"},{"pos":"vt.","zh":"尊敬, 尊重, 认为"}],"tags":["ky","toefl","ielts"],"rank":9623},
-"x:esthetic":{"headword":"esthetic","phonetic":"es'θetik","glosses":[{"pos":"a.","zh":"审美的"}],"tags":["cet6"],"rank":19901},
 "x:estimable":{"headword":"estimable","phonetic":"'estimәbl","glosses":[{"pos":"a.","zh":"可尊敬的, 可估计的"}],"tags":["toefl","gre"],"rank":27308},
 "x:estonia":{"headword":"Estonia","phonetic":"es'tәuniә","glosses":[{"pos":"n.","zh":"爱沙尼亚"}],"name":true},
 "x:estrange":{"headword":"estrange","phonetic":"i'streindʒ","glosses":[{"pos":"vt.","zh":"使疏远, 离间, 使离开"}],"tags":["gre"],"rank":37800},

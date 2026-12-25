@@ -4,7 +4,9 @@
   "kind": "word",
   "lists": [],
   "indexTier": "opaque",
-  "variants": [],
+  "variants": [
+    "categorise"
+  ],
   "ipa": {
     "uk": "/ˈkætɪɡəˌraɪz/",
     "us": "/ˈkætəɡəˌraɪz/"
@@ -48,6 +50,27 @@
         "participle",
         "past"
       ]
+    },
+    {
+      "form": "categorises",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "categorising",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "categorised",
+      "tags": [
+        "participle",
+        "past"
+      ]
     }
   ],
   "counts": {
@@ -74,6 +97,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-25"
 }

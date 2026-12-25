@@ -19,7 +19,9 @@
       }
     ]
   },
-  "variants": [],
+  "variants": [
+    "characterise"
+  ],
   "ipa": {
     "uk": "/ˈkærəktəraɪz/",
     "us": "/ˈkerəktəraɪz/"
@@ -63,6 +65,27 @@
         "participle",
         "past"
       ]
+    },
+    {
+      "form": "characterises",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "characterising",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "characterised",
+      "tags": [
+        "participle",
+        "past"
+      ]
     }
   ],
   "counts": {
@@ -102,6 +125,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-25"
 }

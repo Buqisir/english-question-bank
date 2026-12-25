@@ -4,7 +4,9 @@
   "kind": "word",
   "lists": [],
   "indexTier": "opaque",
-  "variants": [],
+  "variants": [
+    "labourer"
+  ],
   "ipa": {
     "uk": "/ˈleɪbərə/",
     "us": "/ˈleɪbərər/"
@@ -30,6 +32,12 @@
   "forms": [
     {
       "form": "laborers",
+      "tags": [
+        "plural"
+      ]
+    },
+    {
+      "form": "labourers",
       "tags": [
         "plural"
       ]
@@ -59,6 +67,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-25"
 }

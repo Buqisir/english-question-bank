@@ -23,7 +23,9 @@
       }
     ]
   },
-  "variants": [],
+  "variants": [
+    "skilfully"
+  ],
   "ipa": {
     "uk": "/ˈskɪlfəli/",
     "us": "/ˈskɪlfəli/"
@@ -71,6 +73,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-25"
 }
