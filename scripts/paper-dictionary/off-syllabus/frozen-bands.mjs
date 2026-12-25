@@ -4,6 +4,11 @@
 //   node scripts/paper-dictionary/off-syllabus/frozen-bands.mjs --index <otter.sqlite>            报三个数：用上冻结结果的、
 //     对不上指纹按现在的词条算的（列出题组）、文件里已没有对应正文的；再报冻结和现算差几篇
 //   node scripts/paper-dictionary/off-syllabus/frozen-bands.mjs --index <otter.sqlite> --write    把现算的结果冻结成文件（已有文件时不写，先删掉它）
+//   node scripts/paper-dictionary/off-syllabus/frozen-bands.mjs --index <otter.sqlite> --add <输出>   只补新篇：文件里没有的正文
+//     按本检出的词条补进去，已有的一条不改；写到 <输出>，拿它替换 otter-data/frozen-bands.json。要用线上那一版的检出跑
+//     （服务器上直接跑 /opt/eqb/current 里的这个脚本），这样补进去的就是现在显示的档
+//   node scripts/paper-dictionary/off-syllabus/frozen-bands.mjs --index <otter.sqlite> --check        推词条或全量重建之前跑：
+//     库里有没冻结的正文就报错退出，先 --add 再推
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
@@ -36,6 +41,30 @@ export function frozenReport(rows, frozen) {
     moved: used.filter(row => frozen.get(row.fingerprint).band !== row.band) }
 }
 
+/** 现算的每篇 → { 指纹: [覆盖率, 档位] }。 */
+export function passagesOf(rows) {
+  const passages = {}
+  for (const row of rows) {
+    const value = [row.coverage, row.band]
+    // 同一篇正文出现在几份卷里，算出来应该一样；不一样说明指纹没包住影响难度的东西。
+    if (passages[row.fingerprint] && String(passages[row.fingerprint]) !== String(value)) throw new Error(`同一正文两个难度：${row.groupId}`)
+    passages[row.fingerprint] = value
+  }
+  return passages
+}
+
+/** 只补新篇：已有的指纹原样留着，返回 { body, added: [指纹] }。 */
+export function addPassages(body, rows) {
+  if (body.bandVersion !== DIFFICULTY_BANDS.version) throw new Error(`冻结文件是 ${body.bandVersion} 的分界线，现在是 ${DIFFICULTY_BANDS.version}`)
+  const fresh = passagesOf(rows.filter(row => !Object.hasOwn(body.passages, row.fingerprint)))
+  return { body: { ...body, passages: { ...body.passages, ...fresh } }, added: Object.keys(fresh).sort() }
+}
+
+export function bandsText({ note, frozenAt, bandVersion, passages }) {
+  const lines = Object.keys(passages).sort().map(key => `    ${JSON.stringify(key)}: ${JSON.stringify(passages[key])}`)
+  return `{\n  "note": ${JSON.stringify(note)},\n  "frozenAt": ${JSON.stringify(frozenAt)},\n  "bandVersion": ${JSON.stringify(bandVersion)},\n  "passages": {\n${lines.join(',\n')}\n  }\n}\n`
+}
+
 export const reportLine = ({ used, missed, unused, moved }) =>
   `用上冻结结果 ${used.length} 篇，对不上指纹按现在的词条算 ${missed.length} 篇，文件里没有对应正文 ${unused.length} 条；冻结挡住的跳档 ${moved.length} 篇`
 
@@ -46,29 +75,38 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const args = process.argv.slice(2)
   const file = args[args.indexOf('--index') + 1]
   if (!args.includes('--index') || !file) throw new Error('要给 --index <otter.sqlite>')
+  if (['--write', '--add', '--check'].filter(flag => args.includes(flag)).length > 1) throw new Error('--write、--add、--check 一次只给一个')
+  const addTo = args.includes('--add') ? args[args.indexOf('--add') + 1] : null
+  if (args.includes('--add') && (!addTo || addTo.startsWith('--'))) throw new Error('--add 要给输出文件')
   const db = new DatabaseSync(file, { readOnly: true })
   const rows = currentBands({ db, ready: true }, loadLexicon())
+  if (rows.length === 0) throw new Error('这份索引里没有会分档的正文')
   if (args.includes('--write')) {
     // 推了新词条以后误跑，会把想保住的结果盖掉。
-    if (existsSync(FROZEN_BANDS_FILE)) throw new Error('已有冻结文件；确实要重冻结就先删掉它')
-    if (rows.length === 0) throw new Error('这份索引里没有会分档的正文')
-    const passages = {}
-    for (const row of rows) {
-      const value = [row.coverage, row.band]
-      // 同一篇正文出现在几份卷里，算出来应该一样；不一样说明指纹没包住影响难度的东西。
-      if (passages[row.fingerprint] && String(passages[row.fingerprint]) !== String(value)) throw new Error(`同一正文两个难度：${row.groupId}`)
-      passages[row.fingerprint] = value
-    }
-    const lines = Object.keys(passages).sort().map(key => `    ${JSON.stringify(key)}: ${JSON.stringify(passages[key])}`)
-    writeFileSync(FROZEN_BANDS_FILE, `{\n  "note": "临时：补词条期间阅读难度照旧显示，见 otterInsights.mjs frozenBandsOf；切换时删掉本文件",\n  "frozenAt": ${JSON.stringify(new Date().toISOString().slice(0, 10))},\n  "bandVersion": ${JSON.stringify(DIFFICULTY_BANDS.version)},\n  "passages": {\n${lines.join(',\n')}\n  }\n}\n`)
-    console.log(`冻结 ${rows.length} 篇，${lines.length} 个指纹`)
+    if (existsSync(FROZEN_BANDS_FILE)) throw new Error('已有冻结文件；要补新篇用 --add，确实要重冻结就先删掉它')
+    const passages = passagesOf(rows)
+    writeFileSync(FROZEN_BANDS_FILE, bandsText({ note: '临时：补词条期间阅读难度照旧显示，见 otterInsights.mjs frozenBandsOf；切换时删掉本文件',
+      frozenAt: new Date().toISOString().slice(0, 10), bandVersion: DIFFICULTY_BANDS.version, passages }))
+    console.log(`冻结 ${rows.length} 篇，${Object.keys(passages).length} 个指纹`)
+  } else if (addTo) {
+    const { body, added } = addPassages(JSON.parse(readFileSync(FROZEN_BANDS_FILE, 'utf8')), rows)
+    writeFileSync(addTo, bandsText(body))
+    const report = frozenReport(rows, frozenBandsOf(body))
+    console.log(`补了 ${added.length} 个指纹；${reportLine(report)}`)
   } else {
     const frozen = existsSync(FROZEN_BANDS_FILE) && frozenBandsOf(JSON.parse(readFileSync(FROZEN_BANDS_FILE, 'utf8')))
-    if (!frozen) console.log('没有冻结文件，或分界线换了版本：全部按现在的词条算')
-    else {
+    if (!frozen) {
+      console.log('没有冻结文件，或分界线换了版本：全部按现在的词条算')
+      // 切换口径以后就不该再跑 --check；这时报错，免得把「没冻结」当成「都冻结了」。
+      if (args.includes('--check')) process.exitCode = 1
+    } else {
       const report = frozenReport(rows, frozen)
       console.log(reportLine(report))
       for (const row of report.missed) console.log(`  按现在的词条算 ${row.groupId} ${row.coverage} ${row.band}`)
+      if (args.includes('--check') && report.missed.length) {
+        console.error(`有 ${report.missed.length} 篇没冻结，推词条或全量重建会让它们跳档：先用 --add 补`)
+        process.exitCode = 1
+      }
     }
   }
 }

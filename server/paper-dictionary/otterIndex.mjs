@@ -1626,7 +1626,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
   // 标注按位置 + 词条存，行还没出现也能先写：之后的增量重建把保留词条的新行直接读成已判（annotationFor），
   // 所以这里不碰出现行、不排重新匹配。
   // 一份卷一份卷地找：一句扫完整张标注表在生产上占住写线程 28 秒（12-24，80 万行，读 458 MB）。
-  // 给 paperId 只找那份；不给就找全部（检查和小库用）。
+  // 给 paperId 只找那份；不给就找全部（对比新旧结果时用）。
   function rehomePlans(moves, paperId = null) {
     const pairs = Object.entries(moves ?? {}).filter(([from, to]) => typeof to === 'string' && to.includes('#') && from !== to)
     if (!pairs.length) return []

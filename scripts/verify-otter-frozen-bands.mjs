@@ -4,6 +4,7 @@
 // 用仓库里的样卷走服务里同一条路（createInsightsEngine().bands），再报三个数。生产库上看三个数：
 //   node scripts/paper-dictionary/off-syllabus/frozen-bands.mjs --index <otter.sqlite>
 import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -12,7 +13,7 @@ import { openOtterIndex } from '../server/paper-dictionary/otterIndex.mjs'
 import { createIndexMatcher, indexPaper, readMatchEntries } from '../server/paper-dictionary/otterIndexer.mjs'
 import { DIFFICULTY_BANDS, bandFingerprint, difficultyLexicon, frozenBandsOf, passageDifficulty } from '../server/paper-dictionary/otterInsights.mjs'
 import { FROZEN_BANDS_FILE, createInsightsEngine } from '../server/paper-dictionary/otterInsightsEngine.mjs'
-import { currentBands, frozenReport, loadLexicon, reportLine } from './paper-dictionary/off-syllabus/frozen-bands.mjs'
+import { addPassages, bandsText, currentBands, frozenReport, loadLexicon, reportLine } from './paper-dictionary/off-syllabus/frozen-bands.mjs'
 import { samplePapers } from './paper-dictionary/off-syllabus/snapshot.mjs'
 
 const rootDir = path.resolve(import.meta.dirname, '..')
@@ -49,7 +50,39 @@ try {
   for (const broken of [null, {}, { bandVersion: DIFFICULTY_BANDS.version }]) assert.throws(() => frozenBandsOf(broken), /broken/u, 'a broken file never means unfrozen')
   const short = passageDifficulty(index, 'p-same', { minTokens: 100_000, lexicon: difficultyLexicon(entries, { lemmas, frozen }) }).passages
   assert.deepEqual(short.map(item => item.band), ['hard'], 'a frozen passage keeps its label below the length gate')
+  // 只补新篇（--add）：已有的一条不改，没有的按现算的补，补完没有对不上的；写出来的和现有文件同一种格式。
+  const own = currentBands(index, difficultyLexicon(entries, { lemmas }))
+  const before = structuredClone(body)
+  const { body: filled, added } = addPassages(body, own)
+  assert.deepEqual(body, before, 'the given file is not changed in place')
+  assert.deepEqual(added, [own.find(row => row.paperId === 'p-edited').fingerprint], 'only the passage that is not in the file yet')
+  assert.deepEqual(filled.passages[bandFingerprint(texts)], [0.901, 'hard'], 'a frozen passage stays as it was')
+  assert.equal(frozenReport(own, frozenBandsOf(filled)).missed.length, 0, 'nothing left unfrozen')
+  assert.deepEqual(addPassages(filled, own).added, [], 'a second run adds nothing')
+  assert.throws(() => addPassages({ ...body, bandVersion: 'vocab-band-0' }, own), /分界线/u)
+  if (existsSync(FROZEN_BANDS_FILE)) {
+    const text = readFileSync(FROZEN_BANDS_FILE, 'utf8')
+    assert.equal(bandsText(JSON.parse(text)), text, 'the same layout, so adding passages only adds lines')
+  }
   console.log('ok frozen bands: by English letters only, edited text recomputed, void after new band lines')
+
+  // 命令行：--check 有没冻结的篇就非零退出；--add 补完再查为 0；两个开关一起给要报错。
+  const tool = (...flags) => spawnSync(process.execPath, [path.join(rootDir, 'scripts/paper-dictionary/off-syllabus/frozen-bands.mjs'),
+    '--index', path.join(directory, 'otter.sqlite'), ...flags], { encoding: 'utf8' })
+  if (existsSync(FROZEN_BANDS_FILE)) {
+    const check = tool('--check')
+    assert.equal(check.status, 1, check.stderr)
+    assert.match(check.stderr, /没冻结/u)
+    const output = path.join(directory, 'frozen.json')
+    const add = tool('--add', output)
+    assert.equal(add.status, 0, add.stderr)
+    const kept = JSON.parse(readFileSync(FROZEN_BANDS_FILE, 'utf8')).passages
+    const next = JSON.parse(readFileSync(output, 'utf8')).passages
+    for (const key of Object.keys(kept)) assert.deepEqual(next[key], kept[key], `${key} unchanged`)
+    assert(Object.keys(next).length > Object.keys(kept).length, 'new passages added')
+  }
+  assert.match(tool('--add', path.join(directory, 'x.json'), '--check').stderr, /一次只给一个/u)
+  console.log('ok frozen bands tool: --check fails on unfrozen passages, --add only adds')
 
   // ---- 样卷：服务里同一条路 ----
   const load = file => import(pathToFileURL(path.join(rootDir, file)))
