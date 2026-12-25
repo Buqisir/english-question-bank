@@ -4,7 +4,9 @@
   "kind": "word",
   "lists": [],
   "indexTier": "opaque",
-  "variants": [],
+  "variants": [
+    "customise"
+  ],
   "ipa": {
     "uk": "/ˈkʌstəmaɪz/",
     "us": "/ˈkʌstəmaɪz/"
@@ -48,6 +50,27 @@
         "participle",
         "past"
       ]
+    },
+    {
+      "form": "customises",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "customising",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "customised",
+      "tags": [
+        "participle",
+        "past"
+      ]
     }
   ],
   "counts": {
@@ -74,6 +97,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-25"
 }

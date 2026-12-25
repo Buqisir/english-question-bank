@@ -4,7 +4,9 @@
   "kind": "word",
   "lists": [],
   "indexTier": "opaque",
-  "variants": [],
+  "variants": [
+    "energise"
+  ],
   "ipa": {
     "uk": "/ˈenədʒaɪz/",
     "us": "/ˈenərdʒaɪz/"
@@ -48,6 +50,27 @@
         "participle",
         "past"
       ]
+    },
+    {
+      "form": "energises",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "energising",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "energised",
+      "tags": [
+        "participle",
+        "past"
+      ]
     }
   ],
   "counts": {
@@ -87,6 +110,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-25"
 }

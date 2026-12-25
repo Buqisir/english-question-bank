@@ -4,7 +4,9 @@
   "kind": "word",
   "lists": [],
   "indexTier": "derived",
-  "variants": [],
+  "variants": [
+    "overemphasise"
+  ],
   "ipa": {
     "uk": "/ˌəʊvərˈemfəsaɪz/",
     "us": "/ˌoʊvərˈemfəsaɪz/"
@@ -51,6 +53,27 @@
         "present",
         "third-person"
       ]
+    },
+    {
+      "form": "overemphasised",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "overemphasising",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "overemphasises",
+      "tags": [
+        "present",
+        "third-person"
+      ]
     }
   ],
   "counts": {
@@ -77,6 +100,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-23"
+  "version": 2,
+  "updatedAt": "2026-12-25"
 }

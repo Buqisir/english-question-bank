@@ -1,14 +1,55 @@
 {
  "note": "给已有词条补写法和变形（BUB-596，338 份卷里点不到、判不了的）：连字符和英美拼写并进已有词条的 variants，漏掉的规则变形补进 forms。apply-entry-fixes 落到词条；认错的变形反过来写在 server/paper-dictionary/otter-entry-overrides.json 的 excludedForms。",
  "entries": {
+  "w:aesthetic": {
+   "variants": [
+    "esthetic"
+   ],
+   "forms": [
+    {
+     "form": "esthetics",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
   "w:after-school": {
    "variants": [
     "afterschool"
    ]
   },
+  "w:anthropomorphize": {
+   "forms": [
+    {
+     "form": "anthropomorphising",
+     "tags": [
+      "participle",
+      "present"
+     ]
+    },
+    {
+     "form": "anthropomorphises",
+     "tags": [
+      "present",
+      "third-person"
+     ]
+    }
+   ]
+  },
   "w:backward": {
    "variants": [
     "backwards"
+   ]
+  },
+  "w:bacteria": {
+   "forms": [
+    {
+     "form": "bacterium",
+     "tags": [
+      "singular"
+     ]
+    }
    ]
   },
   "w:bath": {
@@ -37,15 +78,81 @@
     "breath-taking"
    ]
   },
+  "w:capitalize": {
+   "variants": [
+    "capitalise"
+   ],
+   "forms": [
+    {
+     "form": "capitalises",
+     "tags": [
+      "present",
+      "third-person"
+     ]
+    },
+    {
+     "form": "capitalising",
+     "tags": [
+      "participle",
+      "present"
+     ]
+    },
+    {
+     "form": "capitalised",
+     "tags": [
+      "participle",
+      "past"
+     ]
+    }
+   ]
+  },
   "w:carefree": {
    "variants": [
     "care-free"
+   ]
+  },
+  "w:categorize": {
+   "variants": [
+    "categorise"
+   ],
+   "forms": [
+    {
+     "form": "categorises",
+     "tags": [
+      "present",
+      "third-person"
+     ]
+    },
+    {
+     "form": "categorising",
+     "tags": [
+      "participle",
+      "present"
+     ]
+    },
+    {
+     "form": "categorised",
+     "tags": [
+      "participle",
+      "past"
+     ]
+    }
    ]
   },
   "w:cellphone": {
    "forms": [
     {
      "form": "cellphones",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  "w:centimetre": {
+   "forms": [
+    {
+     "form": "centimetres",
      "tags": [
       "plural"
      ]
@@ -66,6 +173,39 @@
      "tags": [
       "participle",
       "present"
+     ]
+    }
+   ]
+  },
+  "w:characterisation": {
+   "variants": [
+    "characterization"
+   ]
+  },
+  "w:characterize": {
+   "variants": [
+    "characterise"
+   ],
+   "forms": [
+    {
+     "form": "characterises",
+     "tags": [
+      "present",
+      "third-person"
+     ]
+    },
+    {
+     "form": "characterising",
+     "tags": [
+      "participle",
+      "present"
+     ]
+    },
+    {
+     "form": "characterised",
+     "tags": [
+      "participle",
+      "past"
      ]
     }
    ]
@@ -173,6 +313,17 @@
     "co-existence"
    ]
   },
+  "w:commercialize": {
+   "forms": [
+    {
+     "form": "commercialises",
+     "tags": [
+      "present",
+      "third-person"
+     ]
+    }
+   ]
+  },
   "w:costly": {
    "forms": [
     {
@@ -185,6 +336,34 @@
      "form": "costliest",
      "tags": [
       "superlative"
+     ]
+    }
+   ]
+  },
+  "w:customize": {
+   "variants": [
+    "customise"
+   ],
+   "forms": [
+    {
+     "form": "customises",
+     "tags": [
+      "present",
+      "third-person"
+     ]
+    },
+    {
+     "form": "customising",
+     "tags": [
+      "participle",
+      "present"
+     ]
+    },
+    {
+     "form": "customised",
+     "tags": [
+      "participle",
+      "past"
      ]
     }
    ]
@@ -203,6 +382,77 @@
       "superlative"
      ]
     }
+   ]
+  },
+  "w:decarbonize": {
+   "variants": [
+    "decarbonise"
+   ],
+   "forms": [
+    {
+     "form": "decarbonising",
+     "tags": [
+      "participle",
+      "present"
+     ]
+    },
+    {
+     "form": "decarbonised",
+     "tags": [
+      "past",
+      "participle"
+     ]
+    },
+    {
+     "form": "decarbonises",
+     "tags": [
+      "present",
+      "third-person"
+     ]
+    }
+   ]
+  },
+  "w:diarrhoea": {
+   "forms": [
+    {
+     "form": "diarrheas",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  "w:digitalize": {
+   "variants": [
+    "digitalise"
+   ],
+   "forms": [
+    {
+     "form": "digitalised",
+     "tags": [
+      "past",
+      "participle"
+     ]
+    },
+    {
+     "form": "digitalising",
+     "tags": [
+      "participle",
+      "present"
+     ]
+    },
+    {
+     "form": "digitalises",
+     "tags": [
+      "present",
+      "third-person"
+     ]
+    }
+   ]
+  },
+  "w:disorganized": {
+   "variants": [
+    "disorganised"
    ]
   },
   "w:downward": {
@@ -259,9 +509,75 @@
     }
    ]
   },
+  "w:energize": {
+   "variants": [
+    "energise"
+   ],
+   "forms": [
+    {
+     "form": "energises",
+     "tags": [
+      "present",
+      "third-person"
+     ]
+    },
+    {
+     "form": "energising",
+     "tags": [
+      "participle",
+      "present"
+     ]
+    },
+    {
+     "form": "energised",
+     "tags": [
+      "participle",
+      "past"
+     ]
+    }
+   ]
+  },
+  "w:enrollment": {
+   "forms": [
+    {
+     "form": "enrollments",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  "w:estrogen": {
+   "variants": [
+    "oestrogen"
+   ],
+   "forms": [
+    {
+     "form": "oestrogens",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
   "w:favorable": {
    "variants": [
     "favourable"
+   ]
+  },
+  "w:favorably": {
+   "variants": [
+    "favourably"
+   ]
+  },
+  "w:fertilization": {
+   "forms": [
+    {
+     "form": "fertilizations",
+     "tags": [
+      "plural"
+     ]
+    }
    ]
   },
   "w:fertilizer": {
@@ -290,9 +606,42 @@
     }
    ]
   },
+  "w:finalize": {
+   "variants": [
+    "finalise"
+   ],
+   "forms": [
+    {
+     "form": "finalises",
+     "tags": [
+      "present",
+      "third-person"
+     ]
+    },
+    {
+     "form": "finalising",
+     "tags": [
+      "participle",
+      "present"
+     ]
+    },
+    {
+     "form": "finalised",
+     "tags": [
+      "participle",
+      "past"
+     ]
+    }
+   ]
+  },
   "w:firsthand": {
    "variants": [
     "first-hand"
+   ]
+  },
+  "w:fulfillment": {
+   "variants": [
+    "fulfilment"
    ]
   },
   "w:full-time": {
@@ -348,6 +697,17 @@
   "w:humanlike": {
    "variants": [
     "human-like"
+   ]
+  },
+  "w:idealize": {
+   "forms": [
+    {
+     "form": "idealises",
+     "tags": [
+      "present",
+      "third-person"
+     ]
+    }
    ]
   },
   "w:internalise": {
@@ -419,6 +779,19 @@
     }
    ]
   },
+  "w:laborer": {
+   "variants": [
+    "labourer"
+   ],
+   "forms": [
+    {
+     "form": "labourers",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
   "w:leaf": {
    "forms": [
     {
@@ -465,6 +838,16 @@
   "w:lifelong": {
    "variants": [
     "life-long"
+   ]
+  },
+  "w:litre": {
+   "forms": [
+    {
+     "form": "liters",
+     "tags": [
+      "plural"
+     ]
+    }
    ]
   },
   "w:long-standing": {
@@ -533,9 +916,39 @@
     "mid-term"
    ]
   },
+  "w:millimetre": {
+   "forms": [
+    {
+     "form": "millimetres",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
   "w:mindset": {
    "variants": [
     "mind-set"
+   ]
+  },
+  "w:misjudgment": {
+   "forms": [
+    {
+     "form": "misjudgments",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  "w:modernisation": {
+   "forms": [
+    {
+     "form": "modernisations",
+     "tags": [
+      "plural"
+     ]
+    }
    ]
   },
   "w:night-time": {
@@ -605,9 +1018,52 @@
     "off-line"
    ]
   },
+  "w:ok": {
+   "variants": [
+    "okay"
+   ],
+   "forms": [
+    {
+     "form": "okays",
+     "tags": [
+      "present",
+      "third-person"
+     ]
+    },
+    {
+     "form": "okayed",
+     "tags": [
+      "past",
+      "participle"
+     ]
+    },
+    {
+     "form": "okaying",
+     "tags": [
+      "present",
+      "participle"
+     ]
+    }
+   ]
+  },
   "w:on-site": {
    "variants": [
     "onsite"
+   ]
+  },
+  "w:optimization": {
+   "forms": [
+    {
+     "form": "optimizations",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  "w:organizational": {
+   "variants": [
+    "organisational"
    ]
   },
   "w:organizer": {
@@ -619,6 +1075,34 @@
      "form": "organisers",
      "tags": [
       "plural"
+     ]
+    }
+   ]
+  },
+  "w:overemphasize": {
+   "variants": [
+    "overemphasise"
+   ],
+   "forms": [
+    {
+     "form": "overemphasised",
+     "tags": [
+      "participle",
+      "past"
+     ]
+    },
+    {
+     "form": "overemphasising",
+     "tags": [
+      "participle",
+      "present"
+     ]
+    },
+    {
+     "form": "overemphasises",
+     "tags": [
+      "present",
+      "third-person"
      ]
     }
    ]
@@ -651,6 +1135,49 @@
     }
    ]
   },
+  "w:polarization": {
+   "forms": [
+    {
+     "form": "polarizations",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  "w:popularization": {
+   "variants": [
+    "popularisation"
+   ]
+  },
+  "w:popularize": {
+   "variants": [
+    "popularise"
+   ],
+   "forms": [
+    {
+     "form": "popularised",
+     "tags": [
+      "past",
+      "participle"
+     ]
+    },
+    {
+     "form": "popularising",
+     "tags": [
+      "participle",
+      "present"
+     ]
+    },
+    {
+     "form": "popularises",
+     "tags": [
+      "present",
+      "third-person"
+     ]
+    }
+   ]
+  },
   "w:prioritize": {
    "variants": [
     "prioritise"
@@ -675,6 +1202,34 @@
      "tags": [
       "participle",
       "past"
+     ]
+    }
+   ]
+  },
+  "w:publicize": {
+   "variants": [
+    "publicise"
+   ],
+   "forms": [
+    {
+     "form": "publicised",
+     "tags": [
+      "participle",
+      "past"
+     ]
+    },
+    {
+     "form": "publicising",
+     "tags": [
+      "participle",
+      "present"
+     ]
+    },
+    {
+     "form": "publicises",
+     "tags": [
+      "present",
+      "third-person"
      ]
     }
    ]
@@ -751,6 +1306,24 @@
       "past"
      ]
     }
+   ]
+  },
+  "w:realization": {
+   "variants": [
+    "realisation"
+   ],
+   "forms": [
+    {
+     "form": "realisations",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  "w:recognizable": {
+   "variants": [
+    "recognisable"
    ]
   },
   "w:recyclable": {
@@ -861,14 +1434,72 @@
     }
    ]
   },
+  "w:revitalization": {
+   "variants": [
+    "revitalisation"
+   ]
+  },
+  "w:revolutionize": {
+   "variants": [
+    "revolutionise"
+   ],
+   "forms": [
+    {
+     "form": "revolutionises",
+     "tags": [
+      "present",
+      "third-person"
+     ]
+    },
+    {
+     "form": "revolutionising",
+     "tags": [
+      "participle",
+      "present"
+     ]
+    },
+    {
+     "form": "revolutionised",
+     "tags": [
+      "participle",
+      "past"
+     ]
+    }
+   ]
+  },
   "w:secondhand": {
    "variants": [
     "second-hand"
    ]
   },
+  "w:self-defense": {
+   "forms": [
+    {
+     "form": "self-defences",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  "w:skepticism": {
+   "forms": [
+    {
+     "form": "skepticisms",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
   "w:skilful": {
    "variants": [
     "skillful"
+   ]
+  },
+  "w:skillfully": {
+   "variants": [
+    "skilfully"
    ]
   },
   "w:socialize": {
@@ -983,6 +1614,90 @@
     "story-telling"
    ]
   },
+  "w:summarize": {
+   "variants": [
+    "summarise"
+   ],
+   "forms": [
+    {
+     "form": "summarises",
+     "tags": [
+      "present",
+      "third-person"
+     ]
+    },
+    {
+     "form": "summarising",
+     "tags": [
+      "participle",
+      "present"
+     ]
+    },
+    {
+     "form": "summarised",
+     "tags": [
+      "participle",
+      "past"
+     ]
+    }
+   ]
+  },
+  "w:symbolize": {
+   "variants": [
+    "symbolise"
+   ],
+   "forms": [
+    {
+     "form": "symbolises",
+     "tags": [
+      "present",
+      "third-person"
+     ]
+    },
+    {
+     "form": "symbolising",
+     "tags": [
+      "participle",
+      "present"
+     ]
+    },
+    {
+     "form": "symbolised",
+     "tags": [
+      "participle",
+      "past"
+     ]
+    }
+   ]
+  },
+  "w:sympathize": {
+   "variants": [
+    "sympathise"
+   ],
+   "forms": [
+    {
+     "form": "sympathises",
+     "tags": [
+      "present",
+      "third-person"
+     ]
+    },
+    {
+     "form": "sympathising",
+     "tags": [
+      "participle",
+      "present"
+     ]
+    },
+    {
+     "form": "sympathised",
+     "tags": [
+      "participle",
+      "past"
+     ]
+    }
+   ]
+  },
   "w:team": {
    "forms": [
     {
@@ -1027,6 +1742,11 @@
       "present"
      ]
     }
+   ]
+  },
+  "w:time-honored": {
+   "variants": [
+    "time-honoured"
    ]
   },
   "w:to-do": {
@@ -1100,6 +1820,26 @@
     }
    ]
   },
+  "w:vocalization": {
+   "forms": [
+    {
+     "form": "vocalizations",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  "w:watercolor": {
+   "forms": [
+    {
+     "form": "watercolors",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
   "w:wearable": {
    "forms": [
     {
@@ -1141,44 +1881,6 @@
      "form": "zookeepers",
      "tags": [
       "plural"
-     ]
-    }
-   ]
-  },
-  "w:ok": {
-   "variants": [
-    "okay"
-   ],
-   "forms": [
-    {
-     "form": "okays",
-     "tags": [
-      "present",
-      "third-person"
-     ]
-    },
-    {
-     "form": "okayed",
-     "tags": [
-      "past",
-      "participle"
-     ]
-    },
-    {
-     "form": "okaying",
-     "tags": [
-      "present",
-      "participle"
-     ]
-    }
-   ]
-  },
-  "w:bacteria": {
-   "forms": [
-    {
-     "form": "bacterium",
-     "tags": [
-      "singular"
      ]
     }
    ]

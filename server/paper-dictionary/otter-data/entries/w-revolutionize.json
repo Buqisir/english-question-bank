@@ -19,7 +19,9 @@
       }
     ]
   },
-  "variants": [],
+  "variants": [
+    "revolutionise"
+  ],
   "ipa": {
     "uk": "/ˌrevəˈluːʃəˌnaɪz/",
     "us": "/ˌrevəˈluːʃəˌnaɪz/"
@@ -63,6 +65,27 @@
         "participle",
         "past"
       ]
+    },
+    {
+      "form": "revolutionises",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "revolutionising",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "revolutionised",
+      "tags": [
+        "participle",
+        "past"
+      ]
     }
   ],
   "counts": {
@@ -89,6 +112,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-25"
 }

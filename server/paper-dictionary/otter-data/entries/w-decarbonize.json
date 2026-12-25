@@ -23,7 +23,9 @@
       }
     ]
   },
-  "variants": [],
+  "variants": [
+    "decarbonise"
+  ],
   "ipa": {
     "uk": "/ˌdiːˈkɑːbənaɪz/",
     "us": "/ˌdiːˈkɑːrbənaɪz/"
@@ -67,6 +69,27 @@
         "present",
         "third-person"
       ]
+    },
+    {
+      "form": "decarbonising",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "decarbonised",
+      "tags": [
+        "past",
+        "participle"
+      ]
+    },
+    {
+      "form": "decarbonises",
+      "tags": [
+        "present",
+        "third-person"
+      ]
     }
   ],
   "counts": {
@@ -93,6 +116,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-25"
 }

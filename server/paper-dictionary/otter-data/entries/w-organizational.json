@@ -4,7 +4,9 @@
   "kind": "word",
   "lists": [],
   "indexTier": "opaque",
-  "variants": [],
+  "variants": [
+    "organisational"
+  ],
   "ipa": {
     "uk": "/ˌɔːɡənaɪˈzeɪʃənl/",
     "us": "/ˌɔːrɡənəˈzeɪʃənl/"
@@ -52,6 +54,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-21"
+  "version": 3,
+  "updatedAt": "2026-12-25"
 }
