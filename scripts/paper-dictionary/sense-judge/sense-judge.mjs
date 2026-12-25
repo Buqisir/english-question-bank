@@ -116,7 +116,9 @@ async function api(method, url, body, { restartRetry = CONCENTRATED } = {}) {
   if (HOLD_WRITES && method !== 'GET' && url.includes('/api/paper-dictionary/')) throw new Error(`--hold-writes 下不许写生产：${method} ${url}`)
   if (!cookie) await login()
   let started = 0
-  const response = await fetchThroughDeploy(() => {
+  const response = await fetchThroughDeploy(async () => {
+    // 等部署可能等上 25 分钟，重发前再看一眼停写标记。
+    if (url.includes('/api/paper-dictionary/sense-')) await waitStopFile()
     started = Date.now() // 等网站更新的时间不算进响应耗时
     return fetch(`${BASE}${url}`, { method, headers: { cookie, ...(body && { 'content-type': 'application/json' }) },
       body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(120_000) })
@@ -474,12 +476,19 @@ export function stalePapers(papers, sweptLines, now = Date.now()) {
 // 没有合适义台账 no-sense.ndjson（指导验收线程 12-24）：Agent 判过「现有义项都不合适」的单词处，近邻、单义项、Agent 都不再判，
 // 免得撤掉的错义被自动写回来。行里记下当时看过的全部义项 { at, reason, senseIds, ...锚点 }；词条之后多了没看过的义项，这处自动放回重判。
 export const NO_SENSE_FILE = 'no-sense.ndjson'
-export function dropNoSense(queue, lines) {
+// Agent 题包里单词答 NONE 的记账行；短语走 phrase-skip，要重判的走 stale-none。同一处同一组义项只记一次。
+export function noSenseLines(answers, known, at) {
+  const line = ({ item, note }) => ({ at, reason: note ?? 'agent-none', senseIds: item.entries.flatMap(entry => entry.senses.map(sense => sense.senseId)).sort(), ...anchorOf(item) })
+  const key = row => `${skipKey(row)}|${[...row.senseIds ?? []].sort().join()}`
+  const seen = new Set(known.map(key))
+  return answers.filter(({ item }) => !item.staleSense && !isPhraseRow(item)).map(line).filter(row => row.senseIds.length && !seen.has(key(row)))
+}
+export function dropNoSense(queue, lines, moves = senseMoves()) {
   const seen = new Map()
-  for (const line of lines) seen.set(skipKey(line), new Set([...seen.get(skipKey(line)) ?? [], ...line.senseIds]))
+  for (const line of lines) seen.set(skipKey(line), new Set([...seen.get(skipKey(line)) ?? [], ...line.senseIds ?? []]))
   const settled = item => {
     const known = seen.get(skipKey(item))
-    const senses = (item.candidates ?? [item.entryId]).flatMap(id => (queue.entries?.[id]?.senses ?? []).map(sense => sense.senseId))
+    const senses = (item.candidates ?? [item.entryId]).flatMap(id => (queue.entries?.[id]?.senses ?? []).map(sense => sense.senseId)).filter(id => !moves.has(id))
     return Boolean(known) && senses.length > 0 && senses.every(id => known.has(id))
   }
   return { ...queue, items: (queue.items ?? []).filter(item => !settled(item)) }
@@ -637,7 +646,7 @@ async function run(paperId, { work, dryRun = false, rowBudget = Infinity, stale 
   // 有新义项、样本还不够的词条：近邻自动不判、交 Agent（neighbor.py sense_holds），够 9 条自动放回。
   const newSenseHeld = judged.newSenseHeld ?? {}
   if (Object.keys(newSenseHeld).length) say(`有新义项、样本不到 9 条，自动挂起 ${Object.keys(newSenseHeld).length} 个词条：${Object.keys(newSenseHeld).join('、')}`)
-  if (judged.onceSingle?.length) {
+  if (!dryRun && judged.onceSingle?.length) {
     const file = path.join(LIBRARY, 'single-recheck.ndjson')
     const due = singleRowsToRecheck(judged.onceSingle, newSenseHeld, readLines(path.join(LIBRARY, 'picks-ledger.ndjson')), readLines(file))
     if (due.length) {
@@ -676,6 +685,26 @@ async function run(paperId, { work, dryRun = false, rowBudget = Infinity, stale 
     + `短语里挂起 ${held}`)
   if (packet.length) say(`Agent 判 ${path.join(dir, 'packet.ndjson')}，答案写 ${path.join(dir, 'answers.ndjson')}，再跑 sense-judge.mjs apply ${dir}`)
   return summary
+}
+
+// 同一目录再跑 apply 时接着写：上次已收下的（written.ndjson，同一处同一义项）不重发、不再进样本库。
+// 完形缺项的整题扣下（held），别的行照写；按上限切开时也不拆题。先看题全不全，再去掉写过的。
+const writtenKey = row => `${skipKey(row)}|${row.senseId}`
+const optionKey = row => row.rowClass === 'cloze-option' ? `${row.paperId}|${row.optionGroup}` : null
+export function applyPlan(rows, written = [], maxRows = Infinity) {
+  const counts = new Map()
+  for (const row of rows) if (optionKey(row)) counts.set(optionKey(row), (counts.get(optionKey(row)) ?? 0) + 1)
+  const short = row => row.optionGroup && Number.isInteger(row.optionGroupSize) && counts.get(optionKey(row)) < row.optionGroupSize
+  const held = rows.filter(row => optionKey(row) && short(row))
+  const whole = rows.filter(row => !held.includes(row))
+  const problem = optionGroupProblem(whole)
+  if (problem) throw new Error(problem)
+  const done = new Set(written.map(writtenKey))
+  const todo = whole.filter(row => !done.has(writtenKey(row)))
+  const later = new Set(todo.slice(maxRows).map(optionKey).filter(Boolean))
+  const send = todo.slice(0, maxRows).filter(row => !later.has(optionKey(row)))
+  const sending = new Set(send)
+  return { send, held, already: whole.length - todo.length, deferred: todo.filter(row => !sending.has(row)) }
 }
 
 async function apply(dir, { dryRun = false, maxRows = 5000 } = {}) {
@@ -722,9 +751,13 @@ async function apply(dir, { dryRun = false, maxRows = 5000 } = {}) {
   if (rehomed || withdrawn.length) say(`撤下的义项（sense-moves）：改写成去处 ${rehomed} 处，没有去处、不写的 ${withdrawn.filter(row => row.reason === 'movedNull').length} 处，去处不在候选里、不写的 ${withdrawn.filter(row => row.reason === 'movedNoCandidate').length} 处`)
   if (withdrawn.length) say(`换不了的编号（明细在 ${path.join(dir, 'withdrawn.ndjson')}）：${[...new Set(withdrawn.map(row => row.pick))].join('、')}`)
   // 超出额度的答案存进 deferred.ndjson，下次用同一目录 apply 时不必重判。
-  const deferred = rows.splice(maxRows)
-  const optionProblem = optionGroupProblem(rows)
-  if (optionProblem) throw new Error(optionProblem)
+  const writtenFile = path.join(dir, 'written.ndjson')
+  const plan = applyPlan(rows, readLines(writtenFile), maxRows)
+  const { deferred } = plan
+  rows.splice(0, rows.length, ...plan.send)
+  writeLines(path.join(dir, 'held-options.ndjson'), plan.held)
+  if (plan.already) say(`上次已写回的 ${plan.already} 处不重发`)
+  if (plan.held.length) say(`完形整题没判全，扣下 ${plan.held.length} 处（${path.join(dir, 'held-options.ndjson')}）`)
   writeLines(path.join(dir, 'deferred.ndjson'), deferred)
   if (deferred.length) say(`只写回前 ${maxRows} 处，其余 ${deferred.length} 处存进 ${path.join(dir, 'deferred.ndjson')}，留待以后`)
   writeLines(path.join(dir, 'new-senses.ndjson'), newSenses)
@@ -736,8 +769,14 @@ async function apply(dir, { dryRun = false, maxRows = 5000 } = {}) {
     if (lines.length) appendFileSync(file, lines.map(line => JSON.stringify(line)).join('\n') + '\n')
     say(`要重判的处里 ${staleNone.length} 处没有合适的义项，记进 ${file}，旧判等存储线程清理`)
   }
+  const isAgentPack = existsSync(path.join(dir, 'summary.json')) && readJson(path.join(dir, 'summary.json')).agentPack
+  if (!dryRun && isAgentPack && existsSync(LIBRARY)) {
+    const file = path.join(LIBRARY, NO_SENSE_FILE)
+    const lines = noSenseLines(newSenses, readLines(file), new Date().toISOString())
+    if (lines.length) appendFileSync(file, lines.map(line => JSON.stringify(line)).join('\n') + '\n')
+  }
   // 待判短语答了 NONE：挂在它里面的重判处放回可判，stale 数却没变，所以把这些卷从 stale-swept 放回。
-  const freed = new Set(newSenses.filter(({ item }) => item.entries.some(entry => /\s/.test(entry.headword ?? ''))).map(({ item }) => item.paperId))
+  const freed = new Set(newSenses.filter(({ item }) => isPhraseRow(item)).map(({ item }) => item.paperId))
   if (!dryRun && freed.size && existsSync(LIBRARY)) {
     const at = new Date().toISOString()
     appendFileSync(path.join(LIBRARY, STALE_SWEPT_FILE), [...freed].map(paperId => JSON.stringify({ at, paperId, release: true }) + '\n').join(''))
@@ -756,6 +795,7 @@ async function apply(dir, { dryRun = false, maxRows = 5000 } = {}) {
   const result = await writeBack('agent', rows, { dryRun })
   // 集中模式中途停下（拒收或变慢）时，没发出去的答案放回 deferred.ndjson，不当成已写回记账、进样本库。
   const accepted = acceptedRows(result.sent ?? rows, result.rejected)
+  if (!dryRun && accepted.length) appendFileSync(writtenFile, accepted.map(row => JSON.stringify({ ...anchorOf(row), senseId: row.senseId }) + '\n').join(''))
   if (result.unsent?.length) {
     deferred.push(...result.unsent)
     writeLines(path.join(dir, 'deferred.ndjson'), deferred)
@@ -1404,10 +1444,12 @@ export function rebuildClass(item, { seenEntries = {}, judgedBlocks = new Set() 
   if ((item.newCandidates ?? []).some(id => !seenEntries[id])) return 'new-entry'
   return judgedBlocks.has(blockHashKey(item)) ? 'other' : 'changed-text'
 }
-export function rebuildItems(queue, { skipLines = [], noSense = [], functionWords = agentSkipEntries(), seenEntries = {}, judgedBlocks = new Set() } = {}) {
+export function rebuildItems(delta, { skipLines = [], noSense = [], functionWords = agentSkipEntries(), seenEntries = {}, judgedBlocks = new Set(), staleNone = [] } = {}) {
+  // 增量文件只在顶层写 paperId，每处自己没有；不补的话写回全被拒（incomplete），各台账的键也对不上。
+  const queue = { ...delta, items: delta.items.map(item => ({ ...item, paperId: delta.paper.paperId })) }
   const isPhrase = item => (item.candidates ?? []).some(id => queue.entries?.[id]?.kind === 'phrase')
-  const kept = dropNoSense(dropSkippedPhrases(queue, new Set(skipLines.map(skipKey)),
-    new Set(skipLines.filter(line => line.pick === 'UNSURE').map(skipKey))), noSense)
+  const kept = dropNoSense(dropStaleNone(dropSkippedPhrases(queue, new Set(skipLines.map(skipKey)),
+    new Set(skipLines.filter(line => line.pick === 'UNSURE').map(skipKey))), staleNone), noSense)
   const held = phraseHold(kept, isPhrase)
   const skipped = { functionWords: 0, inPendingPhrase: 0 }
   const items = kept.items.filter(item => {
@@ -1420,17 +1462,19 @@ export function rebuildItems(queue, { skipLines = [], noSense = [], functionWord
   return { skipped, items: items.map(item => {
     const question = clozeQuestion(item)
     return { ...packetItem(item, queue, 0), pendingClass: rebuildClass(item, { seenEntries, judgedBlocks }),
-      ...(question ? { rowClass: 'cloze-option', optionGroup: question, optionGroupSize: sizes.get(question) } : {}) }
+      ...(question ? { rowClass: 'cloze-option', optionGroup: question, optionGroupSize: sizes.get(question) }
+        : isBareItem(item) ? { rowClass: 'short' } : {}) }
   }) }
 }
 const REBUILD_DELTA = process.env.OTTER_REBUILD_DELTA || path.join(LIBRARY, '..', 'rebuild-delta')
 const REBUILD_PACKED = 'packed.json'
 export const unpackedRebuilds = root => !existsSync(root) ? [] : readdirSync(root).sort()
-  .filter(name => existsSync(path.join(root, name, 'papers')) && !existsSync(path.join(root, name, REBUILD_PACKED))).map(name => path.join(root, name))
+  // summary.json 是导出的最后一步：没有它就是还没导完，等下次。
+  .filter(name => existsSync(path.join(root, name, 'papers')) && existsSync(path.join(root, name, 'summary.json')) && !existsSync(path.join(root, name, REBUILD_PACKED))).map(name => path.join(root, name))
 export function rebuildPack(delta) {
   const seenFile = path.join(LIBRARY, 'seen-senses.json')
   const context = { skipLines: readLines(path.join(LIBRARY, 'phrase-skip.ndjson')), noSense: readLines(path.join(LIBRARY, NO_SENSE_FILE)),
-    seenEntries: existsSync(seenFile) ? readJson(seenFile) : {},
+    staleNone: readLines(path.join(LIBRARY, STALE_NONE_FILE)), seenEntries: existsSync(seenFile) ? readJson(seenFile) : {},
     judgedBlocks: new Set(readLines(path.join(LIBRARY, 'picks-ledger.ndjson')).filter(row => row.anchor).map(row => blockHashKey(row.anchor))) }
   const files = readdirSync(path.join(delta, 'papers')).filter(name => name.endsWith('.json')).sort()
   const skipped = { functionWords: 0, inPendingPhrase: 0 }
@@ -1470,6 +1514,7 @@ export function autoSweptPapers(lines, papers = [], now = Date.now()) {
 }
 
 // 短语误配放回的卷：放回时间晚于「写完」的，那条「写完」不算数，这份卷要再读一遍（集中判的 --skip-done-since 也听它）。
+const isPhraseRow = item => item.entries.some(entry => /\s/.test(entry.headword ?? ''))
 export const PHRASE_NONE_RELEASE = 'phrase-none'
 export function doneAfterRelease(doneLines, sweptLines) {
   const released = new Map()
@@ -1497,9 +1542,14 @@ export function splitInsidePhrase(rows, spans) {
 export function markPhraseSwept(dir, packet, answers, { dryRun = false, incomplete = false } = {}) {
   const summaryPath = path.join(dir, 'summary.json')
   if (dryRun || !existsSync(summaryPath)) return
-  // run/daily 的目录也有 summary.json，但没有 papers：只处理 phrases 出的短语题包。
-  const papers = readJson(summaryPath).papers
-  if (!Array.isArray(papers)) return
+  // run/daily 的目录也有 summary.json，但没有 papers：只处理 phrases 出的短语题包，和 Agent 题包（agent-pack、rebuild-pack）里的短语行。
+  const { papers: listed, agentPack } = readJson(summaryPath)
+  if (!Array.isArray(listed) && !agentPack) return
+  const papers = Array.isArray(listed) ? listed : []
+  if (!Array.isArray(listed)) {
+    const phraseIdx = new Set(packet.filter(isPhraseRow).map(item => item.idx))
+    answers = answers.filter(answer => phraseIdx.has(answer.idx))
+  }
   // 误配（NONE）、拿不准（UNSURE）的处记进跳过清单（规划线程 12-13 定：误配标记上线前每天跳过，清单落文件）。
   const byIdx = new Map(packet.map(item => [item.idx, item]))
   // 要重判的短语（BUB-604）答 NONE 只记 stale-none：phrase-skip 是永久跳过，义项集合变了也放不回来。

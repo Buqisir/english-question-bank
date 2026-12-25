@@ -820,6 +820,16 @@ print(json.dumps([sense_holds(ents, lib('w:grew#n', n) + lib('w:unlike#s1', 40),
   assert.match(optionGroupProblem([option(0, '41', 1), option(1, '42', 2)]), /42 应写 2 处/)
   assert.match(optionGroupProblem([{ ...option(0), optionGroup: undefined }]), /缺 optionGroup/)
   assert.equal(optionGroupProblem([{ paperId: 'p', rowClass: 'short' }, { paperId: 'p' }]), null)
+  // 接着写：写过的不重发，缺项的整题扣下，按上限切时不拆题。
+  const { applyPlan } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+  const plain = start => ({ ...option(start), start: 100 + start, rowClass: undefined, optionGroup: undefined, optionGroupSize: undefined })
+  const pack = [plain(0), option(0, '41', 2), option(1, '41', 2), plain(1), option(5, '42', 4)]
+  const plan1 = applyPlan(pack, [], 2)
+  assert.deepEqual([plan1.send, plan1.held, plan1.deferred], [[pack[0]], [pack[4]], [pack[1], pack[2], pack[3]]])
+  const plan2 = applyPlan(pack, plan1.send)
+  assert.deepEqual([plan2.send, plan2.already, plan2.deferred], [[pack[1], pack[2], pack[3]], 1, []])
+  assert.deepEqual(applyPlan(pack, [pack[1]]).send, [pack[0], pack[2], pack[3]], 'a question cut mid-way is finished, not held')
+  assert.equal(applyPlan([plain(0)], [{ ...plain(0), senseId: 'w:a#s2' }]).send.length, 1, 'a changed answer is sent again')
   console.log('ok option rows go out four together or not at all; short rows keep their class')
 }
 
@@ -1354,6 +1364,15 @@ async function verifyPhraseSweep() {
       ? readFileSync(path.join(library, name), 'utf8').trim().split('\n').filter(Boolean).map(line => JSON.parse(line)) : []
     call(runDir, {})
     assert.equal(lines('phrase-skip.ndjson').length, 0, 'run/daily work dirs never feed the phrase skip list')
+    const agentDir = work('agent')
+    writeFileSync(path.join(agentDir, 'summary.json'), JSON.stringify({ agentPack: true, papers: 2 }))
+    call(agentDir, {})
+    assert.equal(lines('phrase-skip.ndjson').length, 0, 'word rows of an agent pack are not phrases')
+    packet[0].entries[0].headword = 'kind of'
+    call(agentDir, {})
+    assert.equal(lines('phrase-skip.ndjson').length, 1, 'phrase rows of an agent pack are')
+    assert.equal(lines('auto-swept.ndjson').at(-1).reason, 'phrase-none')
+    rmSync(path.join(library, 'phrase-skip.ndjson'))
     call(phraseDir, { incomplete: true })
     assert.equal(lines('phrase-skip.ndjson').length, 1, 'NONE anchors are skipped even when the write-back had a problem')
     assert.equal(lines('phrase-swept.ndjson').length, 0, 'a problem or deferred rows keep papers unswept')
@@ -1484,6 +1503,13 @@ async function verifyNoSense() {
   assert.deepEqual(starts(dropNoSense(queue(['w:hot#s1', 'w:hot#s2']), lines)), [5, 9, 14], 'only the settled place is skipped; a changed block or an unseen candidate entry comes back')
   assert.deepEqual(starts(dropNoSense(queue(['w:hot#s1', 'w:hot#s3']), lines)), [0, 5, 9, 14], 'a sense nobody has looked at brings the place back')
   assert.equal(dropNoSense(queue(['w:hot#s1']), []).items.length, 4)
+  // 题包里答 NONE 的单词记账：短语、要重判的不进；记过的不重记；记完下次就跳过。
+  const { noSenseLines } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+  const none = (start, headword, extra = {}) => ({ pick: 'NONE', item: { ...at(start), surface: 'hot', entries: [{ entryId: 'w:hot', headword, senses: [{ senseId: 'w:hot#s2' }, { senseId: 'w:hot#s1' }] }], ...extra } })
+  const fresh = noSenseLines([none(5, 'hot'), none(20, 'hot up'), none(24, 'hot', { staleSense: 'w:hot#s1' })], [], '2026-12-25T00:00:00Z')
+  assert.deepEqual(fresh.map(line => [line.start, line.senseIds]), [[5, ['w:hot#s1', 'w:hot#s2']]])
+  assert.equal(noSenseLines([none(5, 'hot')], fresh, 'x').length, 0)
+  assert.deepEqual(starts(dropNoSense(queue(['w:hot#s1', 'w:hot#s2', 'w:hot#s9']), fresh, new Map([['w:hot#s9', null]]))), [0, 9, 14], 'a withdrawn sense was never on offer')
   console.log('ok no-sense ledger: settled places stay out until the text or the senses change')
 }
 
@@ -1491,7 +1517,7 @@ async function verifyNoSense() {
 async function verifyRebuildPack() {
   const { rebuildItems, unpackedRebuilds } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
   const block = (role, id) => JSON.stringify(['group:p:cloze', role, id])
-  const at = (blockKey, start, end, surface, candidates) => ({ paperId: 'p', blockKey, sentence: 1, start, end, blockHash: 'h', surface, sentenceText: 'we take part in the new game', candidates, newCandidates: candidates })
+  const at = (blockKey, start, end, surface, candidates) => ({ blockKey, sentence: 1, start, end, blockHash: 'h', surface, sentenceText: 'we take part in the new game', candidates, newCandidates: candidates })
   const text = block('paragraph', 'block:1')
   const old = block('paragraph', 'block:2')
   const option = block('option', 'question:p:41:aa:0')
@@ -1502,10 +1528,16 @@ async function verifyRebuildPack() {
   const out = rebuildItems(queue, { functionWords: new Set(['w:the']), seenEntries: { 'w:take-part': ['x'], 'w:game': ['x'] }, judgedBlocks: new Set([`p|${old}|h`]) })
   assert.deepEqual(out.items.map(item => [item.surface, item.pendingClass]), [['take part', 'changed-text'], ['new', 'new-entry'], ['game', 'changed-text'], ['game', 'other'], ['game', 'cloze-option'], ['new', 'cloze-option']])
   assert.deepEqual(out.skipped, { functionWords: 1, inPendingPhrase: 1 })
+  assert.ok(out.items.every(item => item.paperId === 'p'), 'delta files carry the paper id at the top only')
+  const [first] = rebuildItems({ ...queue, items: [{ ...queue.items[0], sentenceText: 'take part' }] }).items
+  assert.equal(first.rowClass, 'short')
+  assert.equal(rebuildItems(queue, { skipLines: [{ ...out.items[0], pick: 'NONE' }] }).items.some(item => item.surface === 'take part'), false)
   assert.deepEqual(out.items.slice(-2).map(item => [item.optionGroup, item.optionGroupSize]), [['question:p:41', 2], ['question:p:41', 2]])
   const root = mkdtempSync(path.join(tmpdir(), 'otter-rebuild-'))
   for (const name of ['a', 'b', 'c']) mkdirSync(path.join(root, name, name === 'c' ? 'x' : 'papers'), { recursive: true })
   writeFileSync(path.join(root, 'a', 'packed.json'), '{}')
+  assert.deepEqual(unpackedRebuilds(root), [], 'an export without summary.json is still running')
+  for (const name of ['a', 'b']) writeFileSync(path.join(root, name, 'summary.json'), '{}')
   assert.deepEqual(unpackedRebuilds(root), [path.join(root, 'b')])
   assert.deepEqual(unpackedRebuilds(path.join(root, 'none')), [])
   rmSync(root, { recursive: true, force: true })

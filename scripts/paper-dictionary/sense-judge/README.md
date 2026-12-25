@@ -5,7 +5,7 @@
 - 何时跑：每份卷软发布并走查后跑一次 `run <paperId>`（失败只告警，不挡发布）；云端定时任务每天加州时间凌晨跑 `daily` 兜底（Owner 定的上限：每轮最多 20 卷、写回 5000 处，串行，5xx 或单次接口超过 30 秒就停；Agent 题包用 `apply --max-rows <daily 输出的 rowsLeft>` 写回），再跑一次 `review` 复核 50 处。批量软发布时一次一份。
 - 依赖：`pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu && pip install -r requirements.txt`，首次会下 bert-base-uncased（约 440 MB，huggingface.co）。
 - 样本库：`OTTER_SENSE_LIBRARY`，默认 `/mnt/project-files/otter-dictionary/sense-library`（云端会话缓存；权威副本以后放 R2）。没有样本库时近邻跳过、全交 Agent（本地 Mac 就是这样）。样本库只收 agent、editor、legacy 的标注，近邻、单义项、legacy-moved 不回灌。
-- 规则（2026-12-10 盲测，规划线程验收）：10 近邻，判成该词最常见义项要 10 票全同，其余义项 ≥9 票，都要与义项中心一致；模拟卷单义项词直接定（来源 single-sense），真题不走这条捷径。
+- 规则（2026-12-10 盲测，规划线程验收）：10 近邻，判成该词最常见义项要 10 票全同，其余义项 ≥9 票，都要与义项中心一致；单义项词 12-21 起不再直接写：落工作目录的 `single-check.ndjson`，按词条让 Agent 查「对不对得上」（词条可能缺义项，抽样 58/60），对得上的才写。
 - 短语里的单词（2026-12-11）：落在待判短语范围内的单词行先挂起，不交近邻、单义项和 Agent，等短语行判完；Agent 题包里短语行排在前面。短语积压期间 `daily --max-auto 3000`：近邻和单义项合计最多 3000 处，其余 2000 处额度留给 Agent。
 - 复核（review-2，2026-12-11 规划线程定）：`review --count 50` 只抽近邻判过的处出题包（不给答案；`--minority N` 保证少数义项至少 N 处，`--since` 限定时间）。作答 `pick` 填义项、`UNSURE`，或 `MATCH`（挂错词条，如 drawing room 挂到 draw）。`review-apply` 把和近邻一致的直接算对，不一致的出盲裁题包 `adjudicate.ndjson`（两个义项随机排成 A / B，看不出哪边是近邻），由另起的一次独立判断填 `A`/`B`/`both`（两说都通，算可接受）/`match`；`review-settle` 只把裁定近邻错的算错，匹配问题单列计数不计对错。停用看 7 天滚动合计：一致率 < 95%，或少数义项（至少 10 处）< 90%；单日低于 85% 立即停。`review-settle` 只记账；停用判断一天只算一次（规划线程 12-19 定）：当天所有复核都结算完后跑 `review-decide`，按 PT 当日合计 + 7 天滚动判 review-2 和 agent-review-1，结果记 `review-decisions.ndjson`，同一天第二次不再判。停用后规划线程同意、当天合计达标（一致率 ≥95%、少数义项 ≥90%）用 `review-decide --reenable` 重新启用。每天的近邻抽查不少于 50 处。
 - 预算沿用 dict-update：真题和短语全判，模拟卷每词每卷最多 2 处；`otter-data/sense-priority.json` 的词不限。预算外的待判处留着，以后放宽预算或近邻样本多了再判。
@@ -16,8 +16,9 @@
 - Agent 盲审（2026-12-16）：`agent-review --count 30 --since <当天 UTC 0 点>` 抽当天 Agent 写回的处，题包交新起的独立子代理作答（只给题），`review-apply` 后不一致的交另一个新起子代理盲裁，`review-settle` 记在 `review-results.ndjson`（rule `agent-review-1`，和近邻 review-2 分开），停不停由当天的 `review-decide` 判。7 天滚动 < 95% 或单日 < 85% 时 `manifest.agentDisabled`，`apply` 拒绝写回，报规划线程。
 - 缺例句义项优先（2026-12-16）：`agent-pack ... --priority <名单>`（每行一个 entryId，或 JSON 数组 / `{ entryIds | entries | items }`），名单词条的处排最前，模拟卷读到也收，但只收正文和选项、不收题干。名单来自存储线程 `otter-dictionary/stem-only-senses/`。daily 输出另有 `pendingContentByTier`（去掉虚词名单的实词待判，服务端还在数时为 null）。
 - 判不出的处跳过（2026-12-17，规划线程定）：Agent 题包 `apply` 时把 UNSURE 的处记进样本库目录的 `agent-unsure.ndjson`（锚点字段同 `phrase-skip.ndjson`，另加 `entryIds`），7 天内 `agent-pack` 不再收这些处；近邻、单义项照常判。
-- 重建新增自动进清单（2026-12-25，指导验收线程定）：全卷重建后，存储线程把新增待判处导进 `rebuild-delta/<日期>/papers/`；`daily` 每次收尾自动给没出过包的目录出一个 Agent 题包（`<日期>/agent-pack/`，出过记 `packed.json`），也可以手动 `rebuild-pack <目录>`。真题模拟都收，分四类记数：完形选项、新词条、这段文字没判过、其余。只读文件，不连服务器；写回照常 `apply`。
-- 没有合适义台账（2026-12-24，指导验收线程定）：判过「现有义项都不合适」的单词处记在样本库目录 `no-sense.ndjson`（锚点字段加 `reason`、`senseIds`＝当时看过的全部义项），`run`/`daily` 读到就跳过，近邻、单义项、Agent 都不再判，免得撤掉的错义被写回来。正文改过（`blockHash` 变）或词条多了没看过的义项，这处自动放回。
+- 重建新增自动进清单（2026-12-25，指导验收线程定）：全卷重建后，存储线程把新增待判处导进 `rebuild-delta/<日期>/papers/`；`daily` 每次收尾自动给没出过包的目录出一个 Agent 题包（`<日期>/agent-pack/`，出过记 `packed.json`），也可以手动 `rebuild-pack <目录>`。真题模拟都收，分四类记数：完形选项、新词条、这段文字没判过、其余。导出目录有 `summary.json` 才算导完。只读文件，不连服务器；写回照常 `apply`。
+- `apply` 接着写（2026-12-25）：收下的行记在题包目录 `written.ndjson`，同一目录再跑不重发、不重复进样本库；完形一题没判全的整题扣进 `held-options.ndjson`，其余照写。
+- 没有合适义台账（2026-12-24，指导验收线程定）：Agent 题包 `apply` 时答 NONE 的单词处（交之前先复查一遍 NONE）记在样本库目录 `no-sense.ndjson`（锚点字段加 `reason`、`senseIds`＝当时看过的全部义项），`run`/`daily` 读到就跳过，近邻、单义项、Agent 都不再判，免得撤掉的错义被写回来。正文改过（`blockHash` 变）或词条多了没看过的义项，这处自动放回。
 - 样本少的义项不用近邻（2026-12-24，指导验收线程定）：近邻选中的义项在样本库里不到 20 条（`MIN_SAMPLES`）就不判，交 Agent。以前按旧规则判过的不因此重判，所以规则名仍是 `neighbor-d-v1`。
 - 写死的虚词判法（2026-12-24）：there be 和地点在前的倒装 → be「有」；主语在前说在哪 → be「在」。you 能换成 anyone 又不是对读者说 → 泛指，说不准 → 「你」。for、in、with 相近义拿不准时选更常见的一个。没判过的虚词不补判。
 - 近邻停用名单（2026-12-18，规划线程定）：样本库 `manifest.json` 的 `heldEntries`（`[{e, at, reason}]`）里的词条，近邻一律不判、交 Agent，和样本数无关。移出名单由规划线程同意（如 would：s4、s8 各攒够 10 条 Agent 样本后报规划）。
