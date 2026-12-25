@@ -163,6 +163,8 @@ PDF 里三处都成了一段，四款页数不变，本地 finalize 通过。W8 
 后续：对加宽区间补一份 Whisper 窗口作 supplemental asr_window 再引用（校验器已留这条路），单做。
 只算走查指出的那一侧：L1/L2 要起点挪了、L3 要终点挪了才记已修；首末遍和片段边缘之间原有的间隙保持不变。
 
+发布后的连读标注怎么查、怎么补，批量发卷要做什么：[connected-speech.md](connected-speech.md)。
+
 ## 已知限制
 
 - 命令核实不了 `approval` 是否真是 Owner 同意的；出处由走查或返修线程填写，回执会原样记录。
