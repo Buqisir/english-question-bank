@@ -62,7 +62,7 @@ const fromPassage = ({ groupId, locator }) => Boolean(locator.paragraphId) && !/
 export function usableExamSentence({ text, target, tier, source }, { notes = false } = {}) {
   const chinese = notes ? /^\s*[（(]\p{Script=Han}/u.test(text.slice(target?.end)) : /\p{Script=Han}/u.test(text)
   return tier === 'gaokao' && fromPassage(source) && text.length <= MAX_SENTENCE && !chinese && !/_{2,}|…|\n|\s{2,}|--|%\p{L}/u.test(text)
-    && wholeSentence(text)
+    && !/^(?:Paragraph|Para\.?)\s*\d/iu.test(text) && wholeSentence(text)
     && Number.isInteger(target?.start) && target.end > target.start && target.end <= text.length
 }
 
@@ -92,17 +92,29 @@ function surfaceOf({ source, target }, entryId) {
   return ledgers.get(paperId).get([entryId, locator.paragraphId ?? locator.questionId, locator.sentence, target.start, target.end].join('|'))
 }
 
-/** used：前面的卡已经用过的句子。能不重就不重，都用过了才重。 */
-function exampleOf(card, sense, pictures, spellings, used) {
+/** used：前面的卡已经用过的句子。能不重就不重，都用过了才重。学生先看这一句猜意思，再看主图和图下的句子，所以也避开主图那句。 */
+function exampleOf(card, sense, { main, others }, spellings, used) {
   const exam = (options) => (sense?.examples ?? [])
     .filter((example) => usableExamSentence(example, options) && targetFits(example, { surface: surfaceOf(example, card.entryId), spellings }))
     .sort((a, b) => Math.abs(a.text.length - IDEAL_SENTENCE) - Math.abs(b.text.length - IDEAL_SENTENCE) || a.exampleId.localeCompare(b.exampleId))
     .map(({ text, target, source }) => ({ en: text, zh: null, target: { start: target.start, end: target.end }, from: { paperId: source.paperId, groupId: source.groupId } }))
-  const written = [...card.teachingExamples, ...pictures.flatMap(({ caption }) => caption ?? [])].flatMap(({ english, chinese, highlight }) => {
+  const written = (rows) => rows.flatMap(({ english, chinese, highlight }) => {
     const target = rangeOf(english, highlight)
     return target ? [{ en: english, zh: chinese ?? null, target, from: null }] : []
   })
-  const all = [...exam(), ...written, ...exam({ notes: true })]
+  const captionsOf = (pictures) => pictures.flatMap(({ caption }) => caption ?? [])
+  const underMain = new Set(captionsOf(main).map(({ english }) => english))
+  // 小测先用第一张轮换图：它的句子也别先给学生看过。
+  const inQuiz = new Set(captionsOf(others.slice(0, 1)).map(({ english }) => english))
+  const teaching = written(card.teachingExamples)
+  const passages = exam()
+  const fresh = ({ en }) => !underMain.has(en) && !inQuiz.has(en)
+  const all = [
+    ...passages.filter(fresh), ...teaching.filter(fresh), ...written(captionsOf(others.slice(1))).filter(fresh),
+    ...[...passages, ...teaching].filter(({ en }) => !underMain.has(en)),
+    // 实在没有别的：和主图同一句，页面上去重。
+    ...passages, ...teaching, ...written(captionsOf([...main, ...others])), ...exam({ notes: true }),
+  ]
   const best = all.find(({ en }) => !used.has(en)) ?? all[0] ?? null
   if (best) used.add(best.en)
   return best
@@ -119,7 +131,7 @@ const showable = ({ image, caption }) => Boolean(image?.display && image.set && 
 export function runtimeCard({ card, sense, forms = [], rotation = [], basePath, used = new Set() }) {
   const main = [{ image: card.image, caption: card.image?.boundExample }].filter(showable)
   const others = rotation.map((image) => ({ image, caption: image.caption })).filter(showable)
-  const example = exampleOf(card, sense, [...main, ...others], new Set([card.headword, ...forms].map((form) => form.toLowerCase())), used)
+  const example = exampleOf(card, sense, { main, others }, new Set([card.headword, ...forms].map((form) => form.toLowerCase())), used)
   if (!example) throw new Error(`${card.senseId}：真题句、教学句、图上的句子一句都没有`)
   const choices = card.distractors.map(({ gloss, fromHeadword }) => ({ text: gloss, fromHeadword }))
   if (choices.length !== 2) throw new Error(`${card.senseId}：干扰项不是两个`)
@@ -181,7 +193,7 @@ function main() {
     }
     const count = (test) => cards.filter(test).length
     console.log(`${book.bookId}：${cards.length} 张，${(bytes / 1024 / 1024).toFixed(2)} MB；真题句 ${count((card) => card.example.from)}，`
-      + `没有主图 ${count((card) => !card.image)}，没有轮换图 ${count((card) => !card.altImages.length)}，没有录音 ${count((card) => !card.audio)}`)
+      + `和主图同一句 ${count((card) => card.image?.en === card.example.en)}，没有主图 ${count((card) => !card.image)}，没有轮换图 ${count((card) => !card.altImages.length)}，没有录音 ${count((card) => !card.audio)}`)
   }
 }
 
