@@ -168,7 +168,9 @@ transcript in one candidate. Retain the source bytes and reviewed navigation.
 改完原文，讲评里还引着旧原文写法的英文会让命令停下（讲解、错项、大意、整段和逐句译文、词语都查，
 换了词形或标点也算，中文里单写的数字也查），停单逐条写位置和引文。在 `--analysis` 的讲评里改好再跑；题干和选项印着的写法不算。
 确认不用改的写进 `--old-wording FILE`：`[{ "at", "quote", "reason" }]`，前两项照抄停单，理由写中文，留在工作目录的 `kept-old-wording.json`。
-`repair-from-walk.mjs` 用同一条规则，只列在 `lectureMentions` 里请人看，不停。
+`repair-from-walk.mjs` 用同一条规则，只列在 `lectureMentions` 里，不停；改听力原文先跑 `--dry-run`，有条目就处理完再软发布。
+过了检查不等于没问题：话没变、只换了说话人，或英文数字词改了（twenty 改 thirty，讲评写「20 美元」），
+它认不出。换了说话人、改了数字的段，讲评要由人整段重读。
 
 ## Correct repetition instructions without rewriting sources
 
