@@ -1,5 +1,5 @@
 // 獭獭背词的页面（BUB-405，Chromium，真词书 + 真复习服务端）：走完一整份、撤销、断网背完再联网、键盘、停几天回来、
-// 没有选项 / 没有图 / 没有录音的词、设置、中途退出和刷新、各种窗口都不溢出。不写死哪个词是什么意思：词书重建后会变。
+// 没有选项 / 没有图 / 没有录音的词、设置、中途退出和刷新、两个标签页同时补发、换账号、各种窗口都不溢出。不写死哪个词是什么意思：词书重建后会变。
 // 带一个目录参数时另存截图：node scripts/verify-word-study-pages.mjs <目录>
 import assert from 'node:assert/strict'
 import { mkdirSync } from 'node:fs'
@@ -330,11 +330,72 @@ async function reducedMotion() {
   await context.close()
 }
 
+/** 没传上就走：别的页联网也会补发；两个标签页同时补发，每条只记一次。 */
+async function twoTabs() {
+  const { student, page, state, context, open } = await world(it => it.study(3))
+  const before = student.logs()
+  const count = student.session().reviews.length
+  const second = await open()
+  await second.goto(`${site.origin}/check?page=home`)
+  await second.locator('#home').waitFor()
+  await begin(page)
+  state.mode = 'offline'
+  for (let i = 0; i < 4; i += 1) await answerTask(page, state.cards, { right: i !== 1 })
+  // 接口好了、作答还没传上：答对的不再出，答错的还出。
+  state.mode = 'broken'
+  await page.getByRole('button', { name: '退出' }).click()
+  await page.getByText(`复习 ${count - 3} 个`).waitFor()
+  await page.getByText('还有 4 条没传上').waitFor()
+  await page.evaluate(() => window.__go('home'))
+  await page.locator('#home').waitFor()
+  state.mode = 'ok'
+  state.slowMs = 150
+  await Promise.all([reconnect(page), reconnect(second)])
+  await allSent(page)
+  await page.waitForTimeout(400)
+  // 不查只发一次：机器很忙时另一页晚一点才看到本机已删，会再发一遍，服务器按编号去重。
+  assert.equal(new Set(state.posts.flatMap(({ body }) => body.answers?.map(({ clientMutationId }) => clientMutationId) ?? [])).size, 4)
+  assert.equal(student.logs(), before + 4, '每条只记一次')
+  assert.deepEqual(state.pageErrors, [])
+  await context.close()
+}
+
+/** 没传上时换了账号：不发到别人名下；原来的人再登录才补发。 */
+async function accountSwitch() {
+  const { student, page, state, context } = await world(it => it.study(3))
+  const before = student.logs()
+  await begin(page)
+  state.mode = 'offline'
+  await answerTask(page, state.cards)
+  await page.waitForTimeout(200)
+  assert.equal(await pending(page), 1)
+  // 别的标签页换了人，这一页还不知道：服务器拒收，留着。
+  state.mode = 'ok'
+  state.user = 'u2'
+  const refused = page.waitForResponse(response => response.url().endsWith('/answers') && response.status() === 409)
+  await reconnect(page)
+  await refused
+  assert.equal(await pending(page), 1)
+  // 这一页刷新后是新的人：上一个人的不发。
+  const posts = state.posts.length
+  await page.reload()
+  await page.getByRole('button', { name: '开始背' }).waitFor()
+  await reconnect(page)
+  await page.waitForTimeout(300)
+  assert.equal(state.posts.length, posts)
+  assert.equal(await page.getByText('没传上').count(), 0)
+  state.user = 'u1'
+  await page.reload()
+  await allSent(page)
+  assert.equal(student.logs(), before + 1)
+  await context.close()
+}
+
 let failed = false
 try {
   // 先开一页让 Vite 把模块转好，后面几项同时跑才不互相等。
   await (await world()).context.close()
-  const runs = { wholeSession, undo, offline, keyboard, comeBack, settings, leaveAndReturn, reducedMotion, ...Object.fromEntries(SIZES.map(size => [`awkward ${size.join('x')}`, () => awkward(size)])) }
+  const runs = { wholeSession, undo, offline, keyboard, comeBack, settings, leaveAndReturn, reducedMotion, twoTabs, accountSwitch, ...Object.fromEntries(SIZES.map(size => [`awkward ${size.join('x')}`, () => awkward(size)])) }
   const only = process.env.ONLY?.split(',')
   const picked = Object.entries(runs).filter(([name]) => !only || only.some(item => name.startsWith(item)))
   const results = await Promise.allSettled(picked.map(([, run]) => run()))

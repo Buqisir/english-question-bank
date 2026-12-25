@@ -367,12 +367,19 @@ try {
   await check('还没传上的复习卡，记得的不再出，最后答「忘了」的还出', async () => {
     answer = offline
     for (const [cardId, rating] of [['c1', 'again'], ['c1', 'good'], ['c3', 'again']]) review.answerReviewCard('dora', { cardId, rating })
+    // 词书的新词没有卡号，按词义认。
+    review.answerReviewCard('dora', { cardId: null, senseKey: 'sense:n1', rating: 'easy' })
+    review.answerReviewCard('dora', { cardId: null, senseKey: 'sense:n2', rating: 'again' })
     await settle()
     const fetchAnswers = globalThis.fetch
-    globalThis.fetch = async url => String(url).includes('/queue') ? json(200, { asOf: '', cards: [{ id: 'c1' }, { id: 'c2' }, { id: 'c3' }] }) : offline()
-    const { cards } = await review.fetchWordReviewQueue('dora')
+    globalThis.fetch = async url => String(url).includes('/session') ? json(200, {
+      reviews: ['c1', 'c2', 'c3'].map(cardId => ({ cardId, senseKey: `sense:${cardId}` })),
+      newWords: ['n1', 'n2', 'n3'].map(word => ({ cardId: null, senseKey: `sense:${word}` })),
+    }) : offline()
+    const { reviews, newWords } = await review.fetchStudySession('dora')
     globalThis.fetch = fetchAnswers
-    assert.deepEqual(cards.map(({ id }) => id), ['c2', 'c3'])
+    assert.deepEqual(reviews.map(({ cardId }) => cardId), ['c2', 'c3'])
+    assert.deepEqual(newWords.map(({ senseKey }) => senseKey), ['sense:n2', 'sense:n3'])
   }, 'dora')
 
   await check('背词新词还没有卡：按词义编号存和发，后来有了卡号也按先后到', async () => {
