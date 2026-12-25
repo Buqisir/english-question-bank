@@ -6,7 +6,7 @@
 }
 
 .word-study-shell > * {
-  max-width: 640px;
+  max-width: var(--eqb-measure);
   margin-inline: auto;
 }
 
@@ -101,7 +101,7 @@
 .word-study-settings {
   display: grid;
   gap: var(--eqb-space-5);
-  max-width: 640px;
+  max-width: var(--eqb-measure);
   margin-inline: auto;
   padding-bottom: calc(var(--eqb-space-3) + env(safe-area-inset-bottom));
 }
@@ -124,7 +124,7 @@
   min-height: 44px;
 }
 
-.word-study-settings > .eqb-button {
+.word-study-settings > .eqb-button[data-size='pill'][data-tone='primary'] {
   width: 100%;
   font-weight: 600;
   box-shadow: none;
@@ -284,11 +284,11 @@
   font-weight: 600;
 }
 
-/* motion-signature：答对的勾从左往右画出来，160 ms，只演一次（Owner 2026-12-24 点头的样子里定的）。减少动态效果时直接在。 */
 .word-study-tick {
   display: inline-flex;
   color: var(--eqb-color-success);
-  animation: word-study-tick 160ms var(--ease-out);
+  /* motion-signature：答对的勾从左往右画出来，160 ms，只演一次（Owner 2026-12-24 点头的样子里定的）。减少动态效果时直接在。 */
+  animation: word-study-tick 160ms var(--ease-out); /* token-exempt：时长是定样时给的 */
 }
 
 @keyframes word-study-tick {
