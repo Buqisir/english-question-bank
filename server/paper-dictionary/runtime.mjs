@@ -48,7 +48,7 @@ import { isVerbSense, pastTenseOnly, senseFitsForm } from '../../shared/paper-di
 import { exampleFrom, fillSenseExamples } from './senseExamples.mjs'
 import { createWordBreakdowns } from './wordBreakdown.mjs'
 import { isExtraEntryId } from './extraEntryCards.mjs'
-import { paperVocabularyViewer } from './paperVocabulary.mjs'
+import { paperVocabularyViewer, preloadPaperVocabularyTables } from './paperVocabulary.mjs'
 import { enrichWithGaokao, sharedGaokaoVocabulary } from './gaokao.mjs'
 import { buildSenseCandidates, createSensePickAdapter } from './sensePick.mjs'
 import { createOtterFrequency, GROUP_TYPES } from './frequency.mjs'
@@ -147,7 +147,8 @@ export function createPaperDictionaryRuntime({
   if (enabled) {
     if (otterLoad === 'async') {
       startOtterLoad()
-      void preloadVocabTables(rootDir ?? '.', { build: work => runNamed('vocab-tables', work) })
+      const build = work => runNamed('vocab-tables', work)
+      void preloadVocabTables(rootDir ?? '.', { build }).then(() => preloadPaperVocabularyTables({ build }))
     }
     else {
       otter = openOtterDictionary(rootDir)

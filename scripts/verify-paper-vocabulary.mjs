@@ -10,9 +10,12 @@ import {
   isFunctionWord,
   markBlanks,
   paperVocabularyViewer,
+  preloadPaperVocabularyTables,
   readPaperVocabulary,
   readPaperVocabularyInTurns,
   reportOffSyllabus,
+  sharedCurriculumIndex,
+  sharedSenseFamiliarity,
   supplementIndexOccurrences,
 } from '../server/paper-dictionary/paperVocabulary.mjs'
 import { openOtterDictionary } from '../server/paper-dictionary/otter.mjs'
@@ -341,6 +344,14 @@ try {
   refused = error.code === 'PUBLICATION_NOT_FOUND'
 }
 check('unreadable paper refused', refused)
+
+// 两张共享表启动后先读好，一次一张；读坏了不出错，用到时再读（BUB-554）。
+{
+  const built = []
+  await preloadPaperVocabularyTables({ build: work => { built.push(work()); if (built.length === 1) throw new Error('bad table') } })
+  check('preload: both tables, each on its own, one failure does not stop the other', built.length === 2
+    && built[0] === sharedCurriculumIndex() && built[1] === sharedSenseFamiliarity())
+}
 
 // 接口用的分步读法（BUB-554）：中途让出主线程，所以要守住版本、读权限，同时来的请求只算一次。
 {
