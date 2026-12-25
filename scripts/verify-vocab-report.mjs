@@ -5,10 +5,11 @@
 // - 待核的词、没判的义项不报数，页面拿半份结果当整份显示；
 // - 判断表里混进考题句子、定义原文或课本释义（仓库是公开的）；
 // - 「词表」的超纲词和报告标红的词对不上（同一页两个标签两种说法）；
+// - 词条页、点词卡的「超纲」标签和报告的归类对不上；
 // - 换对照来源、换释义时动到归类、比例和标色；
 // - 判定数据和现算结果不一致（带 --judgments 时逐词对，原料只在项目文件夹里，CI 不跑这一段）。
 import assert from 'node:assert/strict'
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
@@ -21,12 +22,16 @@ import { createIndexMatcher, indexPaper, readMatchEntries } from '../server/pape
 import { createOtterInsightRoutes } from '../server/paper-dictionary/otterInsightRoutes.mjs'
 import { loadEntryMetaAsync } from '../server/paper-dictionary/otterInsightsEngine.mjs'
 import { openOtterDictionary } from '../server/paper-dictionary/otter.mjs'
+import { createExtraEntryCards } from '../server/paper-dictionary/extraEntryCards.mjs'
+import { LEVELS, levelOf, readCurriculumLevels } from '../server/paper-dictionary/frequency.mjs'
+import { CURRICULUM_DERIVED_LIST, CURRICULUM_ROOT_LIST } from '../server/paper-dictionary/otterMatch.mjs'
+import { knownTier } from '../shared/paper-dictionary/strayWord.mjs'
 import { runStepsSync } from '../server/paper-dictionary/steps.mjs'
 import { withPublicationReader } from '../server/paper-canonical/visibility.mjs'
 import { splitSentences } from '../shared/paper-selection/segmentation.mjs'
 import { VOCAB_REFERENCE_FILE, measuredReport, placeInRange, selectReference, vocabReference } from '../server/paper-dictionary/vocabReference.mjs'
-import { PENDING_LIMIT, VOCAB_CLASSES, VOCAB_REPORT_DATA_DIR, classifyPassage, createVocabReports, glossItems, passageTextSha, percentages, readJuniorGlosses,
-  onSyllabus, preloadVocabTables, readVocabReportTables, reportFamilyOf, sentenceSha, sharedVocabTables, vocabLexicon, vocabReportTables, withSenseGlosses } from '../server/paper-dictionary/vocabReport.mjs'
+import { PENDING_LIMIT, VOCAB_CLASSES, VOCAB_REPORT_DATA_DIR, classifyPassage, createVocabReports, glossItems, passageTextSha, percentages, readJuniorGlosses, wordForm,
+  offSyllabusLabel, onSyllabus, preloadVocabTableSteps, readVocabReportTables, reportFamilyOf, sentenceSha, sharedVocabTables, vocabLexicon, vocabReportTables, withSenseGlosses } from '../server/paper-dictionary/vocabReport.mjs'
 
 const rootDir = path.resolve(import.meta.dirname, '..')
 // 词形表里查不到、但当基础词没错的：according（课标收 according to）、physical（physics 同族，课标收 physical education）、headline（head + line）、Oscar（专名）。
@@ -40,7 +45,7 @@ const read = name => JSON.parse(readFileSync(path.join(rootDir, VOCAB_REPORT_DAT
 const files = { words: read('words.json'), passages: read('passages.json'), senses: read('senses.json') }
 const tables = readVocabReportTables(rootDir)
 const juniorGlosses = readJuniorGlosses(rootDir)
-// 题干、选项里点的词：表里归在课标内的不出旧的「超纲」标签；红词、没判过的照旧。
+// 题干、选项里的词：表里归在课标内的不进「词表」的超纲词；红词、没判过的照旧。
 assert.deepEqual(['scholar', 'Evolution', 'evolved', 'rotted', 'zzz'].map(word => onSyllabus(tables, word)), [true, true, true, false, false])
 const lexicon = (await loadEntryMetaAsync(rootDir)).vocabWords()
 
@@ -54,6 +59,67 @@ try {
   for (const [form, row] of Object.entries(files.words.words)) {
     assert(/^[a-zà-ÿ’.-]{1,40}$/u.test(form) && KINDS.has(row[0]) && row.length <= 2, form)
     assert((row[1] ?? '').split(' + ').every(part => /^-?[A-Za-zà-ÿ’. -]{0,24}$/u.test(part)), `${form} 的基础词只能是词：${row[1]}`)
+  }
+  // 「超纲」标签（词条页、点词卡）和报告的归类两头对：归成超纲的都有，归成别类的都没有。
+  {
+    const data = name => path.join(rootDir, 'server/paper-dictionary/otter-data', name)
+    const json = file => JSON.parse(readFileSync(file, 'utf8'))
+    const formal = readdirSync(data('entries')).filter(name => name.endsWith('.json')).map(name => json(path.join(data('entries'), name))).filter(entry => entry.kind !== 'phrase')
+    const doc = json(data('extra-entries.json'))
+    const cards = createExtraEntryCards({ doc, lemmas: {} })
+    const extra = Object.keys(doc.entries).map(id => cards.entryById(id)).filter(Boolean)
+    // 词条自己超纲，只是和课标词的变形、缩写同形（毛毡 felt、锯 saw、横档 rung）：标签跟词条自己走。
+    const SAME_SPELLING = new Set(['w:felt', 'w:rung', 'w:saw', 'w:smelt', 'w:spoke', 'w:dove', 'x:doves', 'x:tights', 'x:wed', 'x:mar'])
+    const wrong = []
+    const unjudged = { formal: 0, extra: 0 }
+    for (const [kind, entries] of Object.entries({ formal, extra })) {
+      for (const entry of entries) {
+        if (entry.properName) { assert.equal(offSyllabusLabel(tables, entry), false, entry.entryId); continue }
+        const label = offSyllabusLabel(tables, entry)
+        const { tokens } = classifyPassage(entry.headword, { family: 'reading-a', judgment: { textSha: passageTextSha(entry.headword) }, lexicon, tables })
+        const classes = new Set(tokens.map(token => token.class))
+        if (classes.has('pending')) { if (label) unjudged[kind]++; continue }
+        if (label !== (classes.has('off') || SAME_SPELLING.has(entry.entryId))) wrong.push(`${entry.entryId} ${label ? '多' : '缺'}`)
+      }
+    }
+    assert.deepEqual(wrong, [], '「超纲」标签和词汇报告的归类不一致')
+    // 报告还没归类、标签仍看 indexTier 的词条：只许减。新词条先在判断表里归类。
+    assert(unjudged.formal <= 498 && unjudged.extra <= 6467, `没归类的词条变多了：${JSON.stringify(unjudged)}`)
+    // 看板分档、词条页标签、报告归类三处对得上：标签由上面和报告对过，看板的「超纲」档就是有标签的那些。
+    const levels = readCurriculumLevels(rootDir)
+    const total = {}
+    const unmarked = [] // 在 3000 里、附录却没标层级的
+    for (const entry of formal) {
+      const level = levelOf(entry, levels, tables)
+      total[level] = (total[level] ?? 0) + 1
+      assert.equal(level === 'beyond', offSyllabusLabel(tables, entry), `${entry.entryId} 看板在 ${level} 档，和标签不一致`)
+      // 看板从词典底座读，那边只存了 lists 和两个标记，分出来的档要一样。
+      const stored = [...entry.lists ?? [], ...entry.curriculumRoot ? [CURRICULUM_ROOT_LIST] : [], ...knownTier(entry) ? [CURRICULUM_DERIVED_LIST] : []]
+      assert.equal(levelOf({ headword: entry.headword, kind: entry.kind, lists: stored }, levels, tables), level, `${entry.entryId} 两条读法分的档不一样`)
+      const judged = tables.words.get(wordForm(entry.headword))?.[0]
+      if (level === 'lateDerived') assert.equal(judged, 'only-3100', entry.entryId)
+      if (level === 'derived') assert([undefined, 'derived', 'listed-derived'].includes(judged), `${entry.entryId} 报告归成 ${judged}，看板写课标派生词`)
+      assert(LEVELS.includes(level), entry.entryId)
+      const tagged = levels.get(entry.headword.toLowerCase())
+      if (['required', 'elective'].includes(level)) assert.equal(tagged, level, `${entry.entryId} 课标附录没标 ${level}`)
+      if (level === 'initial') assert(tagged === 'initial' || entry.yiwuLists?.length, `${entry.entryId} 附录和义教课标都没标初中`)
+      if (!tagged && entry.yiwuLists?.length && entry.lists?.length) assert.equal(level, 'initial', `${entry.entryId} 义教课标有，在 words.json 写 ["listed","junior"]`)
+      if (level === 'late') assert(entry.lists.includes('3100') && !entry.lists.includes('3000'), entry.entryId)
+      if (level === 'other' && entry.lists?.includes('3000')) unmarked.push(entry.headword)
+    }
+    assert(unmarked.length <= 12, `附录没标层级的 3000 词变多了：${unmarked.join(' ')}`)
+    assert.equal(Object.values(total).reduce((sum, n) => sum + n, 0), formal.length)
+    for (const [headword, indexTier, want] of [['beggar', 'derived', 'beyond'], ['academy', 'offSyllabus', 'derived'], ['controversy', 'offSyllabus', 'lateDerived'], ['oh', 'offSyllabus', 'other']]) {
+      assert.equal(levelOf({ headword, kind: 'word', indexTier }, levels, tables), want, headword)
+    }
+    console.log(`ok 看板分档和标签、报告一致：${JSON.stringify(total)}`)
+    const byId = new Map(formal.map(entry => [entry.entryId, entry]))
+    for (const [id, surface, want] of [['w:beggar', null, true], ['w:rebound', null, true], ['w:unwind', null, true], ['w:academy', null, false], ['w:bacterial', null, false],
+      ['w:oh', null, false], ['w:etc', null, false], ['w:hutong', null, false], ['w:strike', 'stroke', false], ['w:beggar', 'beggars', true]]) {
+      assert.equal(offSyllabusLabel(tables, byId.get(id), surface), want, `${id} ${surface ?? ''}`)
+    }
+    assert.equal(offSyllabusLabel({ words: new Map() }, byId.get('w:academy')), true, '没有判断表时照 indexTier')
+    console.log(`ok 「超纲」标签和报告一致：${formal.length + extra.length} 个词条，没归类的 ${unjudged.formal + unjudged.extra} 个`)
   }
   assert.deepEqual(Object.keys(files.passages).sort(), ['passages', 'schema'])
   const FIELDS = new Set(['textSha', 'names', 'noted', 'defined', 'asked', 'pinyin', 'at'])
@@ -150,6 +216,8 @@ try {
   assert.deepEqual(reviewed.of('quoll'), ['pending/unjudged'])
   assert.deepEqual(reviewed.of('grue'), ['explained/defined'])
   assert.deepEqual(reviewed.of('rose'), ['excluded/name', 'junior/list'], '同一写法大小写分开认')
+  assert.deepEqual(run('He saw Marvo a day ago. Marvo’s day.', { textSha: 'x', names: ['Marvo'] }).of('a'), ['junior/list'], '专名后面的 a 是另一个词')
+  assert.deepEqual(run('Marvo’s day.', { textSha: 'x', names: ['Marvo'] }).of('marvo'), ['excluded/name'], '专名的所有格也算专名')
   assert.deepEqual(reviewed.of('bill'), ['junior/list', 'excluded/name'], '同一写法按那一句的第几次单独定')
   for (const token of reviewed.tokens) assert.equal(passage.slice(token.start, token.end).toLowerCase(), token.form)
   assert.deepEqual(run(passage, { ...judgment, asked: ['vendor'] }).of('vendor'), ['excluded/asked'], '猜词题考的词也不标黄')
@@ -473,22 +541,20 @@ try {
   {
     const root = path.join(directory, 'tables-root')
     cpSync(path.join(rootDir, VOCAB_REPORT_DATA_DIR), path.join(root, VOCAB_REPORT_DATA_DIR), { recursive: true })
-    let built = 0
-    const build = work => { built += 1; work() }
-    await preloadVocabTables(root, { build })
+    const steps = [...await preloadVocabTableSteps(root)]
+    assert.deepEqual(steps, ['words', 'passages', 'senses', 'tables'].map(name => `vocab-report:${name}`), '一步一张表')
     rmSync(root, { recursive: true, force: true })
     const shared = sharedVocabTables(root)
     assert.equal(shared.version, tables.version, '预读的和直接读的一样')
     assert.equal(sharedVocabTables(`${root}/.`), shared, '同一个仓库根只有一份')
-    await preloadVocabTables(root, { build })
-    assert.equal(built, 1, '已经有了不再重建')
+    assert.deepEqual([...await preloadVocabTableSteps(root)], [], '已经有了不再重建')
     const missing = path.join(directory, 'no-tables')
-    await preloadVocabTables(missing)
+    assert.deepEqual([...await preloadVocabTableSteps(missing)], [])
     assert.throws(() => sharedVocabTables(missing), '没有表：预读不报，用到时照旧报')
     // 点词那边只能走这一份：谁再自己读一遍，主线程又会多一次同步读。
     for (const name of ['runtime.mjs', 'paperVocabulary.mjs']) {
       const source = readFileSync(path.join(rootDir, 'server/paper-dictionary', name), 'utf8')
-      assert.ok(source.includes('sharedVocabTables(') && !source.includes('readVocabReportTables'), name)
+      assert.ok(!source.includes('readVocabReportTables'), name)
     }
     console.log('ok 判断表：启动后预读，主线程共用一份')
   }

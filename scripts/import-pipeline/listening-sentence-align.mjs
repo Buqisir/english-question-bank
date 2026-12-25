@@ -382,6 +382,11 @@ function borrowSentenceTimes(passes, others, sentences, readings) {
     const beside = [[before, timings[before]], [after, timings[after]]].filter(([j]) => j >= 0)
     const opens = at(after, 'start'), closes = at(before, 'end')
     if (opens !== null && timings[after].start < moved.end && opens >= moved.end - 0.1 && opens < timings[after].end - 0.3) timings[after] = { ...timings[after], start: Math.max(opens, moved.end) }
+    // Or the engine put all of the next sentence on this one's sound (2025 新高考Ⅱ 第 6 段 "Oh!").
+    const ends = at(after, 'end'), limit = timings.slice(after + 1).find(item => item.start !== null)?.start ?? bounds.endSeconds
+    if (opens !== null && timings[after].start < moved.end && timings[after].end <= opens && opens >= moved.end - 0.1 && ends <= limit + 0.1) {
+      timings[after] = { ...timings[after], start: Math.max(opens, moved.end), end: Math.min(ends, limit), approx: true, from: 'reading' }
+    }
     if (closes !== null && timings[before].end > moved.start && closes <= moved.start + 0.1 && closes > timings[before].start + 0.3) timings[before] = { ...timings[before], end: Math.min(closes, moved.start) }
     if (fits(timings, i, moved, bounds)) place(timings, i, moved, bounds, 'reading')
     else for (const [j, old] of beside) timings[j] = old

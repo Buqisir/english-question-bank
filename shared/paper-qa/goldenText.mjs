@@ -200,11 +200,32 @@ const TERMINAL = /[.!?:;…"”’)\]—–]$/u
 // under a title, a name such as rPET; and a dash that frames a heading (「—DAY 1—」).
 const standsAlone = (current, next) => addressSpans(next)[0]?.start === 0 || /^www[ .]/u.test(next)
   || (/^by \p{Lu}/u.test(next) && looksLikeTitle(current))
+// The upper half stops inside a bracket the lower one closes (「restock（补 ⏎ 给）. Then」), or inside a
+// Chinese sentence of a writing prompt (「助力缓解 ⏎ 高中学生心理压力」): neither can be the end of a paragraph.
+// 「注意：」, 「内容包括：」 and 「增加：…」 open lines of their own in many papers.
+const HAN = /\p{Script=Han}/gu
+const PROMPT_LINE = /^\p{Script=Han}{1,10}[：:]/u
+const LIST_NUMBER = /^(?:\d{1,2}|[A-Za-z])[)）]\s/u
+const opensBracket = (text) => [...text].reduce((depth, mark) => /[（([【［]/u.test(mark) ? depth + 1 : /[）)\]】］]/u.test(mark) ? Math.max(0, depth - 1) : depth, 0) > 0
+export function cutInPhrase(upper, lower) {
+  const [current, next] = [String(upper ?? '').trim(), String(lower ?? '').trim()]
+  if (opensBracket(current) && !LIST_NUMBER.test(next) && /^[^（([【［]*[）)\]】］]/u.test(next)) return 'bracket'
+  const chinese = (current.match(HAN) ?? []).length > current.length / 4
+  return chinese && current.length >= 30 && /[\p{Script=Han}，、）)]$/u.test(current) && /^\p{Script=Han}/u.test(next) && !PROMPT_LINE.test(next) ? 'chinese' : null
+}
+
 export function checkParagraphSplits(paragraphs) {
   const findings = []
   for (let index = 0; index + 1 < paragraphs.length; index += 1) {
     const current = String(paragraphs[index] ?? '').trimEnd()
     const next = String(paragraphs[index + 1] ?? '').trimStart()
+    const cut = cutInPhrase(current, next)
+    if (cut) {
+      findings.push({ ruleId: 'S1.paragraph-split', level: 'candidate', paragraphIndex: index,
+        excerpt: `${current.slice(-24)} ⏎ ${next.slice(0, 24)}`,
+        message: cut === 'bracket' ? '括号没收口就断成了两段，疑似误拆段' : '中文句子没说完就断成了两段，疑似误拆段' })
+      continue
+    }
     if (!current || !next || !/[A-Za-z]/u.test(current)) continue
     if (standsAlone(current, next)) continue
     const lowerStart = /^[a-z][a-z’'-]*(?![A-Za-z0-9])/u.test(next)

@@ -92,6 +92,26 @@ test('a short sentence put on the silence before it goes with its neighbour to w
   assert.equal(right[0][1].from, 'recognition', 'nothing moves where the passes agree')
 })
 
+test('a next sentence put wholly on the sound of a lost one goes back to where the other pass has it', () => {
+  // The engine writes "Oh" on the end of the line it did not catch (2025 新高考Ⅱ 第 6 段).
+  const lines = SCRIPT.with(2, 'Oh.')
+  const document = { listening: { transcript: [{ ...DOCUMENT.listening.transcript[0], text: lines.map((line, i) => `${i % 2 ? 'M' : 'W'}: ${line}`).join('\n') }] } }
+  const said = (from, lost) => {
+    let at = from
+    return lines.flatMap((line, i) => {
+      const start = lost && i === 2 ? at - 2.2 : at
+      at += line.split(' ').length * 0.4 + 1.5
+      return lost && i === 1 ? [] : line.split(' ').map((text, k) => ({ text, start: start + k * 0.4, end: start + k * 0.4 + 0.35 }))
+    })
+  }
+  const times = (first, second) => alignListeningSentences({ document, review: REVIEW, apple: window(first, second), whisper: [] }).segments[0].sentences.slice(1, 4).map(({ passes }) => passes)
+  for (const [first, second, n] of [[said(2, true), said(50), 0], [said(2), said(50, true), 1]]) {
+    const found = times(first, second)
+    for (const passes of found) near(passes[n].start, passes[1 - n].start + (n ? 48 : -48))
+    assert.deepEqual(found.map(passes => passes[n].from), ['reading', 'reading', undefined])
+  }
+})
+
 test('two performances tell each other nothing', () => {
   // The second reading is slower: each sentence comes 0.4 s later than the one before it did.
   const found = align(window(reading(2, { 1: null }), reading(50, {}, 0.4)))

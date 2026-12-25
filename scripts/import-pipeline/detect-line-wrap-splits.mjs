@@ -9,6 +9,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { parseArgs } from 'node:util'
+import { cutInPhrase } from '../../shared/paper-qa/goldenText.mjs'
 import { blockItem, blockText, lineStarts, pageEdgeItem, pageFrame, startsWithBlank, verifyParagraphJoin } from './lib-structure-repair.mjs'
 
 const INDENT = 0.012
@@ -66,7 +67,8 @@ export function exclusion(upper, lower, { afterStop = false } = {}) {
   if (LABEL_LINE.test(a) || LABEL_LINE.test(b)) return '通知类分行（Date:/Time: 等）'
   if (LETTER.test(a) || LETTER.test(b)) return '书信格式'
   if (a.length < 12) return '上段太短，像标题或署名'
-  if ([a, b].some(text => (text.match(/\p{Script=Han}/gu) ?? []).length > text.length / 4)) return '中文为主（题目要求等）'
+  // A writing prompt cut in mid-sentence is one paragraph all the same; the page still has to prove it.
+  if (!cutInPhrase(a, b) && [a, b].some(text => (text.match(/\p{Script=Han}/gu) ?? []).length > text.length / 4)) return '中文为主（题目要求等）'
   // A one-line title set in body role: every word of four letters or more capitalised.
   const title = text => {
     const long = text.split(/\s+/u).filter(word => /^\p{L}{4,}/u.test(word))

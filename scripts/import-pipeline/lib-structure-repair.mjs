@@ -22,7 +22,7 @@ const same = (a, b) => digestJson(a) === digestJson(b)
 const CJK = /\p{Script=Han}/u
 const CLOZE_MAIN_LINE_LIMIT = 30
 export const SENTENCE_END = /[.!?。！？]["”’)）]?$/u
-export const OPEN_END = /(?:,|(?:^|\s)(?:in|on|at|of|to|for|from|with|by|about|into|than|as|the|a|an|and|but|or|nor|so|that|which|who|whose|if|when|while|because|is|are|was|were|be|been|being|am|has|have|had|do|does|did|will|would|can|could|shall|should|may|might|must|not|its|their|his|her|our|your|my))$/iu
+export const OPEN_END = /(?:[,，、]|(?:^|\s)(?:in|on|at|of|to|for|from|with|by|about|into|than|as|the|a|an|and|but|or|nor|so|that|which|who|whose|if|when|while|because|is|are|was|were|be|been|being|am|has|have|had|do|does|did|will|would|can|could|shall|should|may|might|must|not|its|their|his|her|our|your|my))$/iu
 
 // Paragraph text as the page prints it: a blank shows its number.
 export function blockText(block) {

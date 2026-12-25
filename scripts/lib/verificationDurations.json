@@ -433,7 +433,7 @@
   "scripts/verify-word-review-client.mjs": 3,
   "scripts/verify-word-review-senses.mjs": 0.5,
   "scripts/verify-word-review.mjs": 0.2,
-  "scripts/verify-word-study-pages.mjs": 67,
+  "scripts/verify-word-study-pages.mjs": 90,
   "scripts/verify-workshop-documents.mjs": 3.5,
   "server/draft-paper/blockStudentPdf.test.mjs": 0.1,
   "server/draft-paper/draftCanonicalPrepare.test.mjs": 1.1,

@@ -695,6 +695,7 @@ const paperDictionaryRuntime = createPaperDictionaryRuntime({
   // BUB-491: load the otter dictionary in the background; dictionary routes wait for it (see OTTER_WAIT_MS).
   otterLoad: 'async',
   senseAssets: createSenseAssets({ build: steps => runSliced(steps, { task: 'sense-assets' }) }),
+  buildTables: steps => runSliced(steps, { task: 'paper-vocabulary-tables' }),
   // BUB-559: the load takes turns with the index builds, first in line; a lookup that waits hurries it.
   loadOtterAsync: async (dictionaryRoot, options) => {
     const ticket = backgroundTurns.enter('otter-dictionary')

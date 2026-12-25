@@ -211,7 +211,7 @@ export function WordFrequencyBoard({ onOpenWord }: { onOpenWord: (entryId: strin
             <span className="word-frequency-rank">{item.rank}</span>
             <span className="word-frequency-word">
               <span lang="en">{item.headword}</span>
-              {(query.level === 'senior' || searching) && item.level !== 'phrase' && <small>{LEVEL_LABELS[item.level]}</small>}
+              {(query.level === 'senior' || searching) && item.level !== 'phrase' && LEVEL_LABELS[item.level] && <small>{LEVEL_LABELS[item.level]}</small>}
             </span>
             <span className="word-frequency-recent">
               <b>{query.type ? item.counts.byType[query.type] ?? 0 : item.counts.papers}</b>

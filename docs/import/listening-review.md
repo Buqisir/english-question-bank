@@ -165,6 +165,21 @@ to replace. Inputs and their copies in the bundle must be regular files. The
 tool stages these files before validation and finalizes them with the corrected
 transcript in one candidate. Retain the source bytes and reviewed navigation.
 
+原文最后一轮整句录音里没有时，`listeningEdits` 用 `scope: "turn"`、`after` 写空，连同说话人标签一起删；两套识别都要听到前一句、
+听不到这一句，`endSeconds` 要到这一段录音的末尾。只能删最后一轮，原文印成一行的不行。
+命令只看你给的那一遍，录音检查也是一遍对上就不再听第二遍，所以删之前：
+
+1. 两遍都听，`reason` 里分别写两遍末尾听到了什么。
+2. 任何一遍念全了就不能删，先查切点。
+3. 只听到半个词，或两遍不一样，先列给 Owner 定。
+
+改完原文，讲评里还引着旧原文写法的英文会让命令停下（讲解、错项、大意、整段和逐句译文、词语都查，
+换了词形或标点也算，中文里单写的数字也查），停单逐条写位置和引文。在 `--analysis` 的讲评里改好再跑；题干和选项印着的写法不算。
+确认不用改的写进 `--old-wording FILE`：`[{ "at", "quote", "reason" }]`，前两项照抄停单，理由写中文，留在工作目录的 `kept-old-wording.json`。
+`repair-from-walk.mjs` 用同一条规则，只列在 `lectureMentions` 里，不停；改听力原文先跑 `--dry-run`，有条目就处理完再软发布。
+过了检查不等于没问题：话没变、只换了说话人，或英文数字词改了（twenty 改 thirty，讲评写「20 美元」），
+它认不出。换了说话人、改了数字的段，讲评要由人整段重读。
+
 ## Correct repetition instructions without rewriting sources
 
 The Owner's `verified-recording-count-v1` policy permits only changing the

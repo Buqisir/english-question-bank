@@ -22,7 +22,7 @@ import { createHash } from 'node:crypto'
 import { createOtterIndexService } from '../server/paper-dictionary/otterService.mjs'
 import { createOtterWriter } from '../server/paper-dictionary/otterWriter.mjs'
 import { REHOMED_BEFORE_RECORD } from '../server/paper-dictionary/senseMoves.mjs'
-import { isCutAtTitle, isErrorCorrectionGroup, isHalfSentence, isInsideName, withoutHalfSentences } from '../server/paper-dictionary/exampleRules.mjs'
+import { hasManyBlanks, isBlankPrompt, isCutAtTitle, isErrorCorrectionGroup, isHalfSentence, isInsideName, isReadableSentence, readableExamples } from '../server/paper-dictionary/exampleRules.mjs'
 import { openOtterDictionary, readOtterOccurrence } from '../server/paper-dictionary/otter.mjs'
 import { readSenseSkipList } from '../server/paper-dictionary/senseSkipList.mjs'
 import { buildFormBases, formCounts, formSnapshotFrom, formSnapshotPath, readFormBases } from '../server/paper-dictionary/formBases.mjs'
@@ -770,12 +770,29 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
   assert.equal(isHalfSentence('A) Fill in the form (in English) before you leave.'), false)
   for (const text of ['a) Fill in the form before you leave.', 'You can 1) call us, 2) write to us or 3) visit.', 'x-rays are harmful.',
     'Read the notes (see page 2) before you leave today.']) assert.equal(isHalfSentence(text), false, text)
-  const pick = (...items) => withoutHalfSentences(items.map(([text, option]) => ({ text, option })),
+  const pick = (...items) => readableExamples(items.map(([text, option]) => ({ text, option })),
     { textOf: item => item.text, isOption: item => Boolean(item.option) }).map(item => item.text)
   const [cut, phrase, body] = [['she praised his talent for acting on stage.'], ['His acting talent.', true], ['He has a talent for music.']]
   assert.deepEqual(pick(cut, phrase), [cut[0], phrase[0]], 'an option phrase does not replace a cut-off sentence')
   assert.deepEqual(pick(cut, phrase, body), [body[0], phrase[0]], 'a whole sentence of the passage takes the first place')
   assert.deepEqual(pick(phrase, cut, body), [phrase[0], body[0]], 'the order stays when the first one is not dropped')
+  // 一句里挖了两个以上的空读不通（BUB-710），让位给最多一个空的完整句；只有它时照出。
+  const blanks = ['They __55__ learned that the painting they __56__ was called a treasure.']
+  const oneBlank = ['His __41__ to the music was full of excitement.']
+  assert.equal(hasManyBlanks(blanks[0]), true)
+  assert.equal(hasManyBlanks(oneBlank[0]), false)
+  assert.equal(hasManyBlanks('He was __41 __ and then left.'), false, 'a blank with its number inside is one blank')
+  assert.deepEqual(pick(blanks, oneBlank, body), [oneBlank[0], body[0]])
+  assert.deepEqual(pick(oneBlank, blanks, phrase), [oneBlank[0], phrase[0]])
+  assert.deepEqual(pick(blanks, phrase), [blanks[0], phrase[0]], 'an option phrase does not replace a sentence with blanks')
+  assert.deepEqual(pick(blanks), blanks)
+  assert.deepEqual(pick(cut, blanks, phrase, body), [body[0], phrase[0]])
+  // 语法填空括号里的提示词就是那个空，不当例句。
+  const isPrompt = (text, word) => { const start = [...text.slice(0, text.lastIndexOf(word))].length; return isBlankPrompt(text, start, start + word.length) }
+  assert.equal(isPrompt('It is not unusual for graders __56__ (begin) computer classes.', 'begin'), true)
+  assert.equal(isPrompt('It is not unusual for graders __56__ (begin) computer classes.', 'classes'), false)
+  assert.equal(isPrompt('He saw a(n) __41__ in the yard (garden) today.', 'garden'), false)
+  assert.equal(isPrompt('It is __39__ (especially applicable in an urban setting).', 'urban'), false)
   // 片名、店名里的词不说明词义。
   const inName = (text, word) => { const start = [...text.slice(0, text.indexOf(word))].length; return isInsideName(text, start, start + word.length) }
   assert.equal(inName('The result was Project Wild Thing, a film about children.', 'Thing'), true)
@@ -803,6 +820,10 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
       const body = sense.examples.some(({ text, source }) => !isHalfSentence(text) && source.locator?.option === undefined)
       assert(halves === 0 || !body, `${sense.senseId} shows a cut-off sentence next to a whole one`)
       halfOnly += halves > 0
+      const kind = { textOf: ({ text }) => text, isOption: ({ source }) => source.locator?.option !== undefined }
+      const crowded = sense.examples.some(({ text }) => hasManyBlanks(text))
+      assert(!crowded || !sense.examples.some(example => isReadableSentence(example, kind)), `${sense.senseId} shows a sentence full of blanks next to a readable one`)
+      assert(sense.examples.every(({ text, highlightRanges: [[start, end]] = [[0, 0]] }) => !isBlankPrompt(text, start, end)), `${sense.senseId}: the word is the blank itself`)
     }
   }
   assert(halfOnly > 0, 'senses whose only sentence is cut off keep it')
@@ -1081,6 +1102,12 @@ try {
   // One place at a time (BUB-587): the same blocks and rows as the whole read, hidden from the same readers.
   for (const viewer of [undefined, { answers: true }]) {
     const whole = index.listPaperOccurrences('paper-gaokao-2025-otter', { viewer })
+    // 本卷词汇分步读同一份：库在头一步里读完，后面几步只整理。
+    const steps = index.listPaperOccurrencesSteps('paper-gaokao-2025-otter', { viewer, strays: true })
+    let step = steps.next()
+    assert.equal(step.done, false, 'the rows are arranged after a yield')
+    while (!step.done) step = steps.next()
+    assert.deepEqual(step.value, { ...whole, strays: index.listPaperStrays('paper-gaokao-2025-otter', { viewer }) }, 'in steps: the same rows, blocks and stray words')
     assert.deepEqual(index.listPaperBlocks('paper-gaokao-2025-otter', { viewer }), whole.blocks)
     for (const { blockKey } of withAnswers.blocks) {
       assert.deepEqual(index.listBlockOccurrences('paper-gaokao-2025-otter', blockKey, { viewer }),
@@ -1552,6 +1579,11 @@ try {
   reconciling = false
   await prober
   const full = probing.index.listPaperOccurrences('paper-gaokao-2024-probe', { viewer: { staff: true } }).rows.length
+  // 网站主线程拿到的是这层转发：没转发的话，本卷词汇会悄悄退回一口气读。
+  const probeSteps = probing.index.listPaperOccurrencesSteps('paper-gaokao-2024-probe', { viewer: { staff: true } })
+  let probeStep = probeSteps.next()
+  while (!probeStep.done) probeStep = probeSteps.next()
+  assert.deepEqual(probeStep.value, probing.index.listPaperOccurrences('paper-gaokao-2024-probe', { viewer: { staff: true } }), 'the service forwards the read in steps')
   assert(full > 0)
   assert(during.every(rows => rows === 0 || rows === full), `reads never see half a paper: ${JSON.stringify(during)}`)
   const queuedWrites = await Promise.all(writes)
@@ -1937,6 +1969,12 @@ async function verifyReads(file, rootDir) {
     const student = reads.summary(index, { entryIds: ['w:address'] })
     assert.equal(student.realPapers, 0)
     assert.equal(student.entries['w:address'].counts.real, 0)
+    // The board is built an entry at a time, so the worker can answer a word lookup between any two (BUB-653).
+    const boardSteps = index.boardRowsSteps({ viewer: staff })
+    let boardStep = boardSteps.next()
+    let pauses = 0
+    for (; !boardStep.done; boardStep = boardSteps.next()) pauses += 1
+    assert(pauses >= boardStep.value.rows.length && pauses > 0, `${pauses} pauses for ${boardStep.value.rows.length} entries`)
     // Board: the same page shape as the git version.
     const board = await reads.board(index, { query: { sort: 'real', level: 'all', q: 'address' }, ...staff })
     const row = board.items.find(item => item.entryId === 'w:address')

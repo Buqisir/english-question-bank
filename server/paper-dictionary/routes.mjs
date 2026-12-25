@@ -1,11 +1,11 @@
-import { pathPaperTarget } from '../paper-canonical/routeCanonicalTargets.mjs'
+import { prepareBodyCanonicalTargets } from '../paper-canonical/routeCanonicalTargets.mjs'
 import { randomUUID } from 'node:crypto'
 import { runNamed } from '../observability.mjs'
 import { defineRoute, readJsonRouteBody } from '../router/index.mjs'
 import { MAX_DICTIONARY_BODY_BYTES } from '../../shared/paper-dictionary/constants.mjs'
 import { assertJsonContentType, assertSameOrigin } from '../paper-translation/csrf.mjs'
 import { createPaperDictionaryRuntime } from './runtime.mjs'
-import { readPaperVocabulary } from './paperVocabulary.mjs'
+import { readPaperVocabularyInTurns } from './paperVocabulary.mjs'
 import { createOtterInsightRoutes } from './otterInsightRoutes.mjs'
 import { sharedInsightsClient } from './otterInsightsClient.mjs'
 import { otterViewerFromRequest } from './otterViewer.mjs'
@@ -134,7 +134,6 @@ export function createPaperDictionaryRoutes() {
         sendPrivateJson(response, error.status || 500, { error: userMessage(error.code) })
       }
     }),
-    // BUB-554: canonicalTargets (paperVocabularyTargets) opens the paper in the worker first.
     // 本卷词汇表（獭獭第五期）：超纲词、低频课标词、熟词生义、短语、考点词。要登录；卷面权限沿用卷子本身。
     defineRoute('GET', /^\/api\/paper-dictionary\/papers\/([^/]+)\/vocabulary$/, async ({ response, match, url, context }) => {
       let paperId = ''
@@ -154,8 +153,16 @@ export function createPaperDictionaryRoutes() {
         return
       }
       try {
-        const report = await vocabReportFor(context, paperId)
-        const result = readPaperVocabulary({ context, paperId, version, otter: runtime.otter, report })
+        // 词汇报告不用开好的卷面：和 worker 开卷同时开始（BUB-707），所以卷子在这里备，不走 canonicalTargets。
+        // 两样都回来以后才判这个人能不能读这份卷；报告先回来也不会先发。
+        const [report] = await Promise.all([
+          vocabReportFor(context, paperId),
+          prepareBodyCanonicalTargets(context, [{ paperId, consumerId: 'screen', ...(version ? { version } : {}) }]),
+        ])
+        // 等的时候卷子可能撤下或换了可见范围：发布读取器会记住第一次读到的，换新的再查。
+        requestPublicationReader({ refresh: true })
+        const result = await readPaperVocabularyInTurns({ context, paperId, version, otter: runtime.otter, report },
+          { refreshAccess: () => requestPublicationReader({ refresh: true }) })
         if (!result) {
           sendPrivateJson(response, 404, { error: '这份卷还没有进词典', code: 'PAPER_VOCABULARY_NOT_INDEXED' })
           return
@@ -168,7 +175,7 @@ export function createPaperDictionaryRoutes() {
           code: error?.code || 'PAPER_VOCABULARY_FAILED',
         })
       }
-    }, { canonicalTargets: paperVocabularyTargets }),
+    }),
     defineRoute('GET', /^\/api\/paper-dictionary\/frequency$/, async ({ response, url, context }) => {
       try {
         const read = name => url.searchParams.get(name) ?? undefined
@@ -315,25 +322,15 @@ export function createPaperDictionaryRoutes() {
 export { createPaperDictionaryRuntime }
 
 // 超纲词跟着词汇报告走（BUB-634）。报告在 worker 里算，算过的有缓存；取不到（索引没启用、worker 停用或超时）就照旧口径。
-// 看不看得到这份卷由后面的 readPaperVocabulary 判。
+// 看不看得到这份卷由后面的 readPaperVocabularyInTurns 判。
 async function vocabReportFor(context, paperId) {
   const client = context.otterIndex?.ready ? sharedInsightsClient(context) : null
   if (!client || client.halted?.()) return null
   try {
     const viewer = otterViewerFromRequest(context)
-    const report = await client.call(context.otterIndex, 'vocabReport', { paperId, version: null, viewer, textbookDir: context.unitPackStore?.directoryOf?.('pep-2019') ?? null }, { timeoutMs: 5000 })
-    // 等的时候卷子可能撤下或换了可见范围：发布读取器会记住第一次读到的，换新的再查。
-    requestPublicationReader({ refresh: true })
-    return report
+    return await client.call(context.otterIndex, 'vocabReport', { paperId, version: null, viewer, textbookDir: context.unitPackStore?.directoryOf?.('pep-2019') ?? null }, { timeoutMs: 5000 })
   } catch (error) {
     console.warn(`[paper-vocabulary] no vocab report for ${paperId}: ${error.message}`)
     return null
   }
-}
-
-// BUB-554: the paper vocabulary opens its paper (readPaperVocabulary); a signed-out
-// reader in enforced mode is refused before it, so nothing is prepared for one.
-function paperVocabularyTargets(input) {
-  if (input.context?.authMode === 'enforced' && !input.context?.session?.userId) return []
-  return pathPaperTarget(input)
 }

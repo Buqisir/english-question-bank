@@ -14,6 +14,7 @@ import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { wordOrdinal } from '../../shared/paper-selection/indexText.mjs'
 import { splitSentences } from '../../shared/paper-selection/segmentation.mjs'
+import { knownTier } from '../../shared/paper-dictionary/strayWord.mjs'
 import { judgedPhraseParts, coveredByParts } from './phraseCover.mjs'
 import { measuredReport, readVocabReference, vocabReference } from './vocabReference.mjs'
 
@@ -36,6 +37,22 @@ const ON_SYLLABUS = new Set(['derived', 'only-3100', 'listed-derived', 'listed',
 /** 题干、选项里点的词：同一写法在表里已归为课标、派生或只在 3100，词卡就不出旧的「超纲」标签（报告只判正文，不能两处说法相反）。 */
 export const onSyllabus = (tables, surface) => ON_SYLLABUS.has(tables.words.get(wordForm(surface))?.[0])
 
+/**
+ * 词条页、点词卡的「超纲」标签：归类只记在 words.json 一处，先看点的那个写法，再看词头；表里没有才看词条自己的 indexTier。
+ * 语气词、缩写、拼音不算课标词，也不算超纲。看板的超纲档也用它（frequency.levelOf）；难度、找题筛选仍读 indexTier，和这里无关。
+ */
+// 词头和表里那一行只是同形：wed「结婚」、mar「损坏」，不是星期三、三月的缩写。
+const LABEL_HOMOGRAPHS = new Set(['x:wed', 'x:mar'])
+export function offSyllabusLabel(tables, entry, surface = null) {
+  if (entry.kind === 'phrase' || entry.properName || entry.yiwuLists?.length || entry.lists?.some(list => list === '3000' || list === '3100')) return false
+  for (const word of LABEL_HOMOGRAPHS.has(entry.entryId) ? [] : [surface, entry.headword]) {
+    const row = word ? tables.words.get(wordForm(word)) : null
+    if (word && NUMBERS.has(wordForm(word))) return false
+    if (row && row[0] !== 'split') return row[0] === 'off'
+  }
+  return !entry.curriculumRoot && !knownTier(entry)
+}
+
 const RANK = { junior: 0, senior: 1, only3100: 2, none: 9 }
 const WORD = /[A-Za-zÀ-ÿ]+(?:[’'][A-Za-z]+)*(?:-[A-Za-zÀ-ÿ]+(?:[’'][A-Za-z]+)*)*/gu
 const HAN = '\\u4e00-\\u9fff'
@@ -50,6 +67,11 @@ const NUMBERS = new Set(('zero one ones two three four five six seven eight nine
 
 const curly = text => text.replaceAll("'", '’')
 export const wordForm = surface => curly(surface.toLowerCase()).replace(/(’s|’)$/u, '')
+// 专名带所有格（Swift’s、James’）时连着算；后面隔开的 a、I 是另一个词。
+const nameEnd = (text, hit) => {
+  const end = hit.index + hit[0].length
+  return end + (/^’s?(?![a-z])/u.exec(text.slice(end, end + 3))?.[0].length ?? 0)
+}
 const escape = text => text.replace(/[.*+?^${}()|[\]\\/]/gu, '\\$&')
 const sha = text => createHash('sha256').update(text, 'utf8').digest('hex').slice(0, 12)
 /** 判定时的正文指纹：只看词的次序，空白、标点、题号和提示词不算（排版返修不必重判）。 */
@@ -83,13 +105,24 @@ export function sharedVocabTables(rootDir) {
   if (!sharedTables.has(root)) sharedTables.set(root, readVocabReportTables(root))
   return sharedTables.get(root)
 }
-/** build 包住解析那一段（同步），调用方给它记名。没有表或读坏了什么都不做：用到时再报。 */
-export async function preloadVocabTables(rootDir, { build = work => work() } = {}) {
-  try {
-    const root = path.resolve(rootDir)
-    const texts = await Promise.all(TABLE_FILES.map(name => readFile(path.join(root, name), 'utf8')))
-    if (!sharedTables.has(root)) build(() => sharedTables.set(root, parseTables(texts)))
-  } catch { /* sharedVocabTables 用到时照旧 */ }
+/** 启动后预读：文件异步读好，返回分步的解析（一步一张，最后一步拼成表），由服务的后台队列来跑。没有表或读坏了什么都不做：用到时再报。 */
+export async function preloadVocabTableSteps(rootDir) {
+  const root = path.resolve(rootDir)
+  const texts = await Promise.all(TABLE_FILES.map(name => readFile(path.join(root, name), 'utf8'))).catch(() => [])
+  return (function* () {
+    try {
+      const parsed = []
+      for (const [at, text] of texts.entries()) {
+        if (sharedTables.has(root)) return
+        parsed.push(JSON.parse(text))
+        yield `vocab-report:${path.basename(TABLE_FILES[at], '.json')}`
+      }
+      if (!parsed.length || sharedTables.has(root)) return
+      const [words, passages, senses] = parsed
+      sharedTables.set(root, vocabReportTables({ words, passages, senses }))
+      yield 'vocab-report:tables'
+    } catch { /* sharedVocabTables 用到时照旧 */ }
+  })()
 }
 export function vocabReportTables({ words, passages, senses }) {
   const version = sha(JSON.stringify([VOCAB_REPORT_RULES, words, passages, senses]))
@@ -185,9 +218,9 @@ export function classifyPassage(source, { family, judgment = null, lexicon, tabl
   const changed = reviewed && judgment.textSha !== passageTextSha(source)
   const names = []
   for (const name of [...judgment?.names ?? []].sort((a, b) => b.length - a.length)) {
-    for (const hit of text.matchAll(new RegExp(`(?<![A-Za-z])${escape(curly(name))}(?![a-z])`, 'gu'))) names.push([hit.index, hit.index + hit[0].length + 2, 'name', name])
+    for (const hit of text.matchAll(new RegExp(`(?<![A-Za-z])${escape(curly(name))}(?![a-z])`, 'gu'))) names.push([hit.index, nameEnd(text, hit), 'name', name])
   }
-  for (const hit of text.matchAll(URL_LIKE)) names.push([hit.index, hit.index + hit[0].length + 2, 'url', null])
+  for (const hit of text.matchAll(URL_LIKE)) names.push([hit.index, nameEnd(text, hit), 'url', null])
   const notes = new Map()
   for (const hit of text.matchAll(NOTE)) {
     const form = wordForm(hit[1])
@@ -222,7 +255,7 @@ export function classifyPassage(source, { family, judgment = null, lexicon, tabl
     if (word.length === 1 && !['a', 'i', 'o'].includes(word)) return { class: 'excluded', why: 'abbreviation' }
     if (is('pinyin') || judgment?.pinyin?.includes(word)) return { class: 'excluded', why: 'pinyin' }
     let rank = lexicon.best(word)
-    if (rank === RANK.none && word.endsWith('s') && !row && !lexicon.derivedFrom(word)) rank = lexicon.best(word.slice(0, -1))
+    if (rank === RANK.none && /[^s]s$/u.test(word) && !row && !lexicon.derivedFrom(word)) rank = lexicon.best(word.slice(0, -1))
     if (rank === RANK.none && word.includes('’')) {
       const head = word.split('’')[0]
       rank = lexicon.best(head) < RANK.none ? lexicon.best(head) : RANK.junior
@@ -474,7 +507,7 @@ export function createVocabReports({ rootDir, tables = null, reference = null, n
     }
   } }
   function* read(index, { paperId, version = null, viewer, lexicon, textbookDir = null }) {
-    loaded ??= readVocabReportTables(rootDir)
+    loaded ??= sharedVocabTables(rootDir)
     headwords ??= new Set(Object.values(loaded.unfamiliar).filter(item => item.headword).map(item => item.headword))
     junior ??= readJuniorGlosses(rootDir)
     compare ??= readVocabReference(rootDir)

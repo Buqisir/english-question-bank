@@ -51,7 +51,7 @@ function sameTurns(material, before) {
 }
 
 // English as the reader sees it, with the figure before it (「50 dollars」), and whether a source says it word for word.
-const quotes = value => value.match(/(?:\p{Sc}?\d[\d:.,]*[%-]?\s?)?\p{Script=Latin}(?:[^\p{Script=Han}（）“”《》，。；：、？！\n]*[\p{Script=Latin}\d])?/gu) ?? []
+export const quotes = value => value.match(/(?:\p{Sc}?\d[\d:.,]*[%-]?\s?)?\p{Script=Latin}(?:[^\p{Script=Han}（）“”《》，。；：、？！\n]*[\p{Script=Latin}\d])?/gu) ?? []
 const says = (source, quote) => source.split(quote).some((left, index, parts) => index < parts.length - 1
   && !/(?:[\p{Script=Latin}\d]|\p{Script=Latin}['’]|\d[,.:])$/u.test(left) && !/^(?:[\p{Script=Latin}\d]|['’]\p{Script=Latin})/u.test(parts[index + 1]) && !(/\d$/u.test(quote) && /^[,.:]\d/u.test(parts[index + 1])))
 
@@ -196,7 +196,11 @@ function fillsFit({ sentences, translationZh }, filled) {
     && new RegExp(`^${parts.join('')}${loose || !beside ? `.{${least},}` : ''}$`, 'su').test(whole)
 }
 
-/** `optionTexts` is { questionId: [stem, option texts] }, from the paper itself. */
+/** { questionId: [stem, option texts] }, from the paper itself. */
+export const listeningOptionTexts = ({ listening }) => Object.fromEntries((listening?.questions ?? [])
+  .map(({ canonicalNumber, stem, options }) => [`question:listening:${canonicalNumber}`, [stem, ...options.map(option => option.text)]]))
+
+/** `optionTexts` comes from listeningOptionTexts. */
 export function editListeningTexts(bytes, { paperId, edits, ...rest }, optionTexts) {
   const stored = Buffer.from(bytes).toString('utf8')
   const analysis = JSON.parse(stored)

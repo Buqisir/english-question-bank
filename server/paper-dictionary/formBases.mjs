@@ -4,7 +4,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { missingQuotes } from '../../shared/paper-dictionary/halfQuotes.mjs'
-import { isCutAtTitle, isErrorCorrectionGroup } from './exampleRules.mjs'
+import { hasManyBlanks, isBlankPrompt, isCutAtTitle, isErrorCorrectionGroup } from './exampleRules.mjs'
 import { readSenseSkipList } from './senseSkipList.mjs'
 import { paperSourceOf, paperYearOf } from './paperIds.mjs'
 import { readSharedForms } from './sharedForms.mjs'
@@ -41,11 +41,12 @@ const readJson = file => JSON.parse(readFileSync(file, 'utf8'))
 const wordOf = form => new RegExp(`(?<![\\p{L}\\p{M}])${form}(?![\\p{L}\\p{M}])`, 'iu')
 // 单看读不顺的开头（And that’s what mattered…、They could…）往后排；长度越接近 60 个字符越靠前。
 const LEANING = /^["“‘]?(?:and|but|so|or|because|it|they|he|she|this|that|these|those)\b/iu
+// 挖了两个以上空的句子最后才用（先于真题、模拟之分）。
 // 引号只剩一半或不成对的（页面会补，但多半是从对话中间切开的）、写作给的段首提示也往后排。
 const exampleKey = ({ tier, text }) => {
   const quotes = missingQuotes(text)
   const odd = quotes.before || quotes.after || text.split('“').length !== text.split('”').length
-  return [tier === 'gaokao' ? 0 : 1, Math.abs(text.length - 60) + (LEANING.test(text) ? 60 : 0) + (odd ? 60 : 0)
+  return [hasManyBlanks(text) ? 1 : 0, tier === 'gaokao' ? 0 : 1, Math.abs(text.length - 60) + (LEANING.test(text) ? 60 : 0) + (odd ? 60 : 0)
     + (/^Paragraph \d/u.test(text) ? 200 : 0)]
 }
 const compareKeys = (a, b) => a.map((value, at) => value - b[at]).find(Boolean) ?? 0
@@ -62,8 +63,9 @@ export function formSnapshotFrom(lines, takenAt) {
     else if (row.k === 'count') (at(row).counts[row.entry] ??= {})[row.paper] = [row.n, row.groups]
     else if (row.k === 'example') {
       const { k: _k, form: _form, before, after, ...example } = row
-      // 短文改错的错句、被 Mrs. 切断的句子不当例句，和词条例句同一条规则。
-      if (isErrorCorrectionGroup(row.group) || isCutAtTitle(row.text, before, after)) continue
+      // 短文改错的错句、被 Mrs. 切断的句子、语法填空括号里的提示词不当例句，和词条例句同一条规则。
+      if (isErrorCorrectionGroup(row.group) || isCutAtTitle(row.text, before, after)
+        || isBlankPrompt(row.text, row.start, row.end)) continue
       at(row).examples.push(example)
     } else throw new Error(`看不懂的一行：${JSON.stringify(row).slice(0, 120)}`)
   }

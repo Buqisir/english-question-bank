@@ -77,6 +77,7 @@ const YIELDERS = {
   'server/paper-dictionary/otterReads.mjs': 'dictionary: one request reads its own rows',
   'server/paper-dictionary/senseExamples.mjs': 'dictionary: one request reads its own rows',
   'server/paper-dictionary/frequency.mjs': 'dictionary: built for the request that asks',
+  'server/paper-dictionary/paperVocabulary.mjs': 'dictionary: one paper vocabulary, built for the request that asks',
 }
 // What server.listen starts -> its background task, or where the work runs instead
 const STARTUP = {

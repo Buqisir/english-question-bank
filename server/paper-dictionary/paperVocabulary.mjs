@@ -17,6 +17,8 @@ import { gaokaoHeadwordVariants } from './gaokao.mjs'
 import { sectionLabel, shortPaperTitle } from './otter.mjs'
 import { onSyllabus, sharedVocabTables } from './vocabReport.mjs'
 import { immutablePublicationSourceForConsumption } from '../paper-canonical/publication.mjs'
+import { startNamed } from '../observability.mjs'
+import { runSteps, runStepsSync } from './steps.mjs'
 
 const REPO_ROOT = path.join(import.meta.dirname, '../..')
 export const PAPER_VOCABULARY_SCHEMA = 'paper-vocabulary-v1'
@@ -86,6 +88,14 @@ export function sharedCurriculumIndex() {
   sharedCurriculum ??= buildCurriculumIndex(JSON.parse(readFileSync(
     new URL('../../server/vocabulary-data/gaokao-frequency-source-content-v1.json', import.meta.url), 'utf8')))
   return sharedCurriculum
+}
+
+/** 服务启动后先读好上面两张表，一张一步，免得重启后头一份卷来读（BUB-554）。读坏了什么都不做：用到时再报。 */
+export function* paperVocabularyTableSteps() {
+  try { sharedCurriculumIndex() } catch { /* 用到时照旧 */ }
+  yield 'curriculum'
+  try { sharedSenseFamiliarity() } catch { /* 用到时照旧 */ }
+  yield 'sense-familiarity'
 }
 
 // 释义里的汉字二字组（单字释义就用单字），括号里的补充说明不算。
@@ -485,7 +495,13 @@ export function reportOffSyllabus(report, occurrences, tables = sharedVocabTable
   }
 }
 
-export function buildPaperVocabulary({
+export function buildPaperVocabulary(input) {
+  return runStepsSync(buildPaperVocabularySteps(input))
+}
+
+// 分步：每 yield 一次，主线程上可以让出一次（BUB-554）。
+const STEP_ENTRIES = 50
+export function* buildPaperVocabularySteps({
   occurrences,
   facts = { numbers: new Map(), prompts: [] },
   entryById,
@@ -515,6 +531,7 @@ export function buildPaperVocabulary({
   // 有词条的按词条的档算，不再按构词法拆。glow/glowing 两边都作候选、候选全是超纲词时只有一个词条能选，取词头就是这个写法的那条，不因歧义整个漏掉。
   const strayRows = new Set(strayWords(occurrences, { findId, entryById, isOffSyllabus, curriculum, thresholds, answers }).offSyllabusRows)
   const picked = pickOffSyllabusCandidates(occurrences.rows, { isOffSyllabus, entryById })
+  yield
   const offSyllabusListed = new Set([...strayRows].filter(row => !row.ambiguous || picked.has(row)).map(row => row.entryId))
   occurrences.rows.forEach((row, order) => {
     if (row.ambiguous && !picked.has(row)) return
@@ -551,6 +568,7 @@ export function buildPaperVocabulary({
     }
   }
 
+  yield
   // 语法填空的答案原文（块类型 answer，只在能看答案时才有）。
   const answerText = new Map(answers ? occurrences.blocks.filter(block => block.blockKind === 'answer' && block.questionId)
     .map(block => [String(block.questionId).split('#')[0], String(block.text ?? '').trim()]) : [])
@@ -573,9 +591,18 @@ export function buildPaperVocabulary({
   }
   for (const entryId of promptsByEntry.keys()) if (!byEntry.has(entryId)) byEntry.set(entryId, [])
 
-  const stats = statsFor ? statsFor([...byEntry.keys()]) : {}
+  const stats = {}
+  if (statsFor) {
+    const ids = [...byEntry.keys()]
+    for (let at = 0; at < ids.length; at += STEP_ENTRIES) {
+      yield
+      Object.assign(stats, statsFor(ids.slice(at, at + STEP_ENTRIES)))
+    }
+  }
   const items = []
+  let entriesDone = 0
   for (const [entryId, rows] of byEntry) {
+    if (entriesDone++ % STEP_ENTRIES === 0) yield
     const entry = entryById(entryId)
     if (!entry) continue
     rows.sort(rowOrder)
@@ -708,6 +735,7 @@ export function buildPaperVocabulary({
       example: exampleText && exampleAt ? { ...exampleText, ...exampleAt } : null,
     })
   }
+  yield
   items.push(...strayItems(occurrences, { findId, entryById, isOffSyllabus, curriculum, thresholds, sentenceText, facts, positionOf, answers, offSyllabus, offWithoutEntry }))
 
   // 没有正文行的语法填空提示词：按题号排在它那一组的位置。
@@ -975,26 +1003,30 @@ function supplementFromGit(occurrences, { paperId, otter, consumption, answers, 
   }
 }
 
-// report：这份卷的词汇报告（worker 算好的），取不到时为 null，超纲词照旧口径。
-export function readPaperVocabulary({ context, paperId, otter, version = null, report = null }) {
+// 这个人能不能读这份卷（withReadablePaperGroupWorkset 判，软发布卷只给员工；读不了就抛错），和这时的缓存键。
+// 键里有这份卷的发布摘要和底座的代次（接口契约第 5 节）：判义写回、返修、补录开启后旧结果自动作废。
+function openPaperVocabulary({ context, paperId, version = null, report = null }) {
   const viewer = paperVocabularyViewer(context)
   const input = { paperId, consumerId: 'screen', ...(version ? { version } : {}) }
-  // withReadablePaperGroupWorkset 同时做了「这个人能不能读这份卷」的判断（软发布卷只给员工）。
   const consumption = context.withReadablePaperGroupWorkset
     ? context.withReadablePaperGroupWorkset(input, ({ consumption: result }) => result)
     : context.loadCanonicalConsumption(input)
   const index = context.otterIndex
-  // 底座的代次进缓存键（接口契约第 5 节）：判义写回、补录开启后旧结果自动作废。
-  const cacheKey = JSON.stringify([paperId, consumption.publicationDigest ?? consumption.sourceAssetVersion,
+  const key = JSON.stringify([paperId, consumption.publicationDigest ?? consumption.sourceAssetVersion,
     viewer.answers, viewer.staff, PAPER_VOCABULARY_RULE_VERSION, report?.rulesVersion ?? null, index?.ready ? index.generation ?? 'index' : 'legacy'])
-  const cached = vocabularyCache.get(cacheKey)
-  if (cached) return cached
+  return { viewer, consumption, index, key }
+}
 
+// 回 { result, keep }；keep 为 false 的只用这一次，不留缓存。
+function* paperVocabularySteps({ viewer, consumption, index }, { paperId, otter, version = null, report = null }) {
   const facts = consumptionFacts(consumption)
   let occurrences = null
   let source = 'legacy'
   if (index?.ready) {
-    occurrences = index.listPaperOccurrences(paperId, { viewer })
+    yield
+    // 出现行、块、游离词在同一步里读完，中间不让出。
+    occurrences = index.listPaperOccurrencesSteps ? yield* index.listPaperOccurrencesSteps(paperId, { viewer, strays: true })
+      : index.listPaperOccurrences(paperId, { viewer })
     // 底座只存当前版；请求的是别的版本（?version=v1）就退回 git 数据，免得题号和正文对不上。
     const wanted = immutablePublicationSourceForConsumption(consumption)?.versionName
     if (occurrences && version && wanted && occurrences.paper?.versionName && occurrences.paper.versionName !== wanted) occurrences = null
@@ -1005,6 +1037,7 @@ export function readPaperVocabulary({ context, paperId, otter, version = null, r
       }
     }
   }
+  yield
   const publication = immutablePublicationSourceForConsumption(consumption)
   if (occurrences && source === 'index') {
     occurrences = supplementIndexOccurrences(occurrences, { paperId, otter, consumption, answers: viewer.answers,
@@ -1021,11 +1054,18 @@ export function readPaperVocabulary({ context, paperId, otter, version = null, r
     occurrences = { ...occurrences, paper: { ...occurrences.paper, title: publication.paperTitle,
       shortTitle: occurrences.paper.shortTitle ?? shortPaperTitle(paperId, publication.paperTitle) } }
   }
+  yield
   const offSyllabus = source === 'index' ? reportOffSyllabus(report, occurrences) : null
-  const result = buildPaperVocabulary({
+  // 两张表进程里只读一次；头一次各占一步。
+  yield
+  sharedCurriculumIndex()
+  yield
+  sharedSenseFamiliarity()
+  yield
+  const result = yield* buildPaperVocabularySteps({
     occurrences,
     facts,
-    entryById: otter.entryById,
+    entryById: otter.wordCardById ?? otter.entryById,
     findId: otter.findId,
     ...otter.isOffSyllabus ? { isOffSyllabus: otter.isOffSyllabus } : {},
     statsFor: source === 'index' ? ids => index.entryStats(ids, { viewer }) : null,
@@ -1035,9 +1075,63 @@ export function readPaperVocabulary({ context, paperId, otter, version = null, r
   })
   // 报告判完了却对不上正文（算的时候索引刚好换版）：这一次照旧口径，不留缓存。
   const misaligned = source === 'index' && !offSyllabus && report?.passages?.some(passage => passage.status === 'ready')
-  if (result && !misaligned) {
-    vocabularyCache.set(cacheKey, result)
-    while (vocabularyCache.size > VOCABULARY_CACHE_ENTRIES) vocabularyCache.delete(vocabularyCache.keys().next().value)
+  return { result, keep: Boolean(result) && !misaligned }
+}
+
+function keepPaperVocabulary(key, { result, keep }) {
+  if (!keep) return
+  vocabularyCache.set(key, result)
+  while (vocabularyCache.size > VOCABULARY_CACHE_ENTRIES) vocabularyCache.delete(vocabularyCache.keys().next().value)
+}
+
+// report：这份卷的词汇报告（worker 算好的），取不到时为 null，超纲词照旧口径。
+// 一口气算完；听写出题这类同步的地方用。接口用 readPaperVocabularyInTurns。
+export function readPaperVocabulary(request) {
+  const opened = openPaperVocabulary(request)
+  const cached = vocabularyCache.get(opened.key)
+  if (cached) return cached
+  const made = runStepsSync(paperVocabularySteps(opened, request))
+  keepPaperVocabulary(opened.key, made)
+  return made.result
+}
+
+const vocabularyInTurns = new Map()
+const TURN_SLICE_MS = 8
+
+async function computeInTurns(opened, request) {
+  let endNamed = startNamed('paper-vocabulary')
+  const pause = async () => {
+    endNamed()
+    await new Promise(resolve => setImmediate(resolve))
+    endNamed = startNamed('paper-vocabulary')
   }
-  return result
+  try { return await runSteps(paperVocabularySteps(opened, request), { sliceMs: TURN_SLICE_MS, pause }) } finally { endNamed() }
+}
+
+/**
+ * 同 readPaperVocabulary，分步算，中途让出主线程（BUB-554）。同一份卷、同一种身份同时来的请求合用一次计算。
+ * 每个请求算完后都再判一次能不能读。键变了（底座换代、卷换版）说明前后几步可能读到两个版本：重算一次；再变就一口气算完。
+ * refreshAccess：再判之前调，让发布读取器放下这次请求开头记住的可见范围。
+ */
+export async function readPaperVocabularyInTurns(request, { refreshAccess = () => {} } = {}) {
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    const opened = openPaperVocabulary(request)
+    const cached = vocabularyCache.get(opened.key)
+    if (cached) return cached
+    let running = vocabularyInTurns.get(opened.key)
+    const joined = Boolean(running)
+    if (!running) {
+      running = computeInTurns(opened, request).finally(() => vocabularyInTurns.delete(opened.key))
+      vocabularyInTurns.set(opened.key, running)
+    }
+    const made = await running
+    refreshAccess()
+    // 合用的那次报告对不上正文，只够发起它的请求用：自己带着自己的报告再算。
+    if (joined && made.result && !made.keep) continue
+    if (openPaperVocabulary(request).key === opened.key) {
+      keepPaperVocabulary(opened.key, made)
+      return made.result
+    }
+  }
+  return readPaperVocabulary(request)
 }

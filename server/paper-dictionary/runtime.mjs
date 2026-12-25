@@ -48,15 +48,16 @@ import { isVerbSense, pastTenseOnly, senseFitsForm } from '../../shared/paper-di
 import { exampleFrom, fillSenseExamples } from './senseExamples.mjs'
 import { createWordBreakdowns } from './wordBreakdown.mjs'
 import { isExtraEntryId } from './extraEntryCards.mjs'
-import { paperVocabularyViewer } from './paperVocabulary.mjs'
+import { paperVocabularyTableSteps, paperVocabularyViewer } from './paperVocabulary.mjs'
 import { enrichWithGaokao, sharedGaokaoVocabulary } from './gaokao.mjs'
 import { buildSenseCandidates, createSensePickAdapter } from './sensePick.mjs'
-import { createOtterFrequency, GROUP_TYPES } from './frequency.mjs'
+import { createOtterFrequency, GROUP_TYPES, readLevelTables } from './frequency.mjs'
 import { sharedInsightsClient } from './otterInsightsClient.mjs'
 import { sectionLabel } from './otter.mjs'
 import { formCounts } from './formBases.mjs'
 import { matchSideRows, selectionSpans, spanArgs } from './sideLookup.mjs'
-import { onSyllabus, preloadVocabTables, sharedVocabTables } from './vocabReport.mjs'
+import { runStepsSync } from './steps.mjs'
+import { offSyllabusLabel, preloadVocabTableSteps, sharedVocabTables } from './vocabReport.mjs'
 import { runNamed, startNamed } from '../observability.mjs'
 // 词条的频次徽章等 insights worker 的上限：超时就不出徽章（词条照常）。
 const BADGE_WAIT_MS = 3000
@@ -96,6 +97,7 @@ export function createPaperDictionaryRuntime({
   loadOtterAsync = openOtterDictionaryAsync,
   onOtterLoad = () => {},
   otterRetryMs = 60_000,
+  buildTables = runStepsSync, // the server passes its queue (runSliced in api.mjs)
   senseAssets = createSenseAssets({ file: path.join(rootDir ?? '.', 'server', 'paper-dictionary', 'otter-data', 'sense-assets-v2.json') }),
 } = {}) {
   const enabled = featureEnabled(env)
@@ -147,7 +149,8 @@ export function createPaperDictionaryRuntime({
   if (enabled) {
     if (otterLoad === 'async') {
       startOtterLoad()
-      void preloadVocabTables(rootDir ?? '.', { build: work => runNamed('vocab-tables', work) })
+      void preloadVocabTableSteps(rootDir ?? '.')
+        .then(steps => buildTables((function* () { yield* steps; yield* paperVocabularyTableSteps() })())).catch(() => { /* 用到时照旧读 */ })
     }
     else {
       otter = openOtterDictionary(rootDir)
@@ -490,7 +493,7 @@ export function createPaperDictionaryRuntime({
         status: 'not-found', entries: [], attribution: '',
       }
     matched()
-    const view = await withRelatedPhrases(entry, { context })
+    const view = await withRelatedPhrases(entry, { context, surface: word?.surface })
     return runNamed('lookup:reply', () => fitPayload({
       schemaVersion: DICTIONARY_RESPONSE_SCHEMA,
       requestId,
@@ -508,7 +511,6 @@ export function createPaperDictionaryRuntime({
         : short?.senseId && !judgedSenseId ? { leadSenseId: short.senseId } : {}),
       ...(phrases.length ? { phrases } : {}),
       ...(shared ? { alternatives: shared.alternatives } : {}),
-      ...(word && onSyllabus(vocabTables(), word.surface) ? { onSyllabus: true } : {}),
       ...(lookupSource ? { lookupSource } : {}),
       ...(side?.state && side.state !== 'ok' ? { lookupSideState: side.state } : {}),
     }))
@@ -596,10 +598,11 @@ export function createPaperDictionaryRuntime({
   }
 
   // forPassages：给「在卷子里」用，打不开的卷的例句保留定位（那边按题组归句子，出处链接另由 item.linkable 管）。
-  async function withRelatedPhrases(entry, { forPassages = false, context = null } = {}) {
+  async function withRelatedPhrases(entry, { forPassages = false, context = null, surface = null } = {}) {
     if (!entry) return null
+    const label = offSyllabusLabel(vocabTables(), entry, surface) ? { offSyllabus: true } : {}
     // 超纲词条（x:）没有例句、出现行和频次，直接给。
-    if (isExtraEntryId(entry.entryId)) return entry
+    if (isExtraEntryId(entry.entryId)) return { ...entry, ...label }
     let viewed = startNamed('word-entry:senses')
     // 例句出处：撤下的卷不出例句；当前读者打不开的卷（生产里没有、或软发布而不是员工）例句照出，
     // 出处只给文字不给链接（linkable: false）。规划线程 2026-12-11 定（BUB-479）。
@@ -640,7 +643,7 @@ export function createPaperDictionaryRuntime({
         frequency = null
       }
     }
-    const built = { ...entry, senses: dedupeEntryAssets(senses), ...(base && { formBase: formBaseView(base, viewSenses, side && frequency) }), ...(entry.relatedPhrases && { relatedPhraseLinks: otter.relatedPhrases(entry) }),
+    const built = { ...entry, ...label, senses: dedupeEntryAssets(senses), ...(base && { formBase: formBaseView(base, viewSenses, side && frequency) }), ...(entry.relatedPhrases && { relatedPhraseLinks: otter.relatedPhrases(entry) }),
       ...(frequency && { frequency }), ...(side && { frequencySource: 'index' }) }
     viewed()
     return built
@@ -652,7 +655,7 @@ export function createPaperDictionaryRuntime({
       ? entryId.length <= MAX_WORD_UTF16 && requireOtter().entryById(entryId)
       : surface && surface.length <= MAX_WORD_UTF16
         && (requireOtter().find(surface) ?? otter.entryById(otter.sharedForm?.(surface)?.entryId ?? otter.findFallbackId?.(surface, dictionary().db) ?? ''))
-    return withRelatedPhrases(found, { context })
+    return withRelatedPhrases(found, { context, surface })
   }
 
   // 读路径（契约 §8.3，规划 12-14「先切换」）：默认读词典底座，三处查询只在 insights worker 里跑；
@@ -678,7 +681,7 @@ export function createPaperDictionaryRuntime({
   let frequencyIndex
   function frequencyData() {
     if (!otter?.available) throw serviceError('DICTIONARY_UNAVAILABLE', '词典暂不可用', 503)
-    frequencyIndex ??= createOtterFrequency({ otter, levels: otter.curriculumLevels })
+    frequencyIndex ??= createOtterFrequency({ otter, levels: otter.curriculumLevels, levelTables: readLevelTables(rootDir) })
     return frequencyIndex
   }
 

@@ -83,8 +83,6 @@ export type PaperDictionaryResponse = {
   otterSenseId?: string | null
   /** 选区在完形、七选五、语法选择的选项里（BUB-594）：不标「本文」、不问本文义；leadSenseId 是判过的义项，只用来排第一。 */
   optionClass?: 'cloze-option'
-  /** 同一写法在词汇报告的判断表里已归为课标、派生或只在 3100（BUB-634）：不出旧的「超纲」标签。 */
-  onSyllabus?: true
   leadSenseId?: string | null
   /** 这个词形也是别的词条的变形（lives：life、live），卡片上写「也可能是」。 */
   alternatives?: OtterEntryLink[]
@@ -158,7 +156,9 @@ export type OtterEntry = {
   curriculumRoot?: boolean
   /** 由课标词派生、合成的常用词升的词条（carefully、wildlife；opaque 是拆了看不出意思的 participant）：算已知，不挂标签。 */
   indexTier?: 'derived' | 'compound' | 'opaque' | 'offSyllabus'
-  /** 国名、地名、语言名：不算超纲词，不标「超纲」（BUB-596）。 */
+  /** 「超纲」标签（BUB-634）：服务器按词汇报告的归类定，点词和词条页同一个函数；页面不自己看 indexTier。 */
+  offSyllabus?: true
+  /** 国名、地名、语言名：不算超纲词（BUB-596）。 */
   properName?: true
   /** 构词行（BUB-518）：派生/合成的拆法，或课标词根的相关词。 */
   morphology?: {
@@ -478,7 +478,7 @@ export async function fetchPaperVocabReport(paperId: string, version: string | n
 // —— 真题词频看板、按词找篇章（獭獭词典第一档，2026-12-10）——
 
 export type OtterGroupType = 'reading' | 'sevenChoices' | 'cloze' | 'grammarFill' | 'listening' | 'writing' | 'errorCorrection' | 'other'
-export type OtterLevel = 'required' | 'elective' | 'initial' | 'beyond' | 'phrase' | 'root' | 'derived'
+export type OtterLevel = 'required' | 'elective' | 'initial' | 'beyond' | 'phrase' | 'root' | 'derived' | 'late' | 'lateDerived' | 'other'
 export type OtterLevelFilter = 'senior' | 'required' | 'elective' | 'initial' | 'beyond' | 'phrase' | 'all'
 export type OtterFrequencySort = 'recent' | 'real' | 'mock' | 'papers' | 'alpha'
 

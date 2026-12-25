@@ -32,8 +32,8 @@ type EntryProps = {
   senseId?: string | null
   /** 选项里判过的义项（BUB-594）：只排第一，不标「本文」、不滚过去，行数和没判过的一样。 */
   leadSenseId?: string | null
-  /** 从卷面点出来的词在词汇报告里的判定（BUB-634）：有就不出「超纲」标签（报告按这一篇判，两个口径不同），line 写在释义下面。 */
-  verdict?: { line: string | null } | null
+  /** 从卷面点出来的词在词汇报告里的判定（BUB-634）：off 决定这一处出不出「超纲」标签，line 写在释义下面。 */
+  verdict?: { line: string | null; off?: true } | null
   onClose?: () => void
 } & (
   | {
@@ -81,6 +81,9 @@ export function DictionaryEntry(props: EntryProps) {
   const lead = context ? undefined : entry?.senses.find(sense => sense.senseId === props.leadSenseId)
   const full = props.density === 'full'
   const onLists = Boolean(entry?.lists.some(list => list === '3000' || list === '3100'))
+  // 「超纲」：卷里点的词以报告对这一处的判断为先（专名、文中写明意思的不出），别处按服务器给的词的归类。
+  const offSyllabus = props.verdict ? Boolean(props.verdict.off) : Boolean(entry?.offSyllabus)
+  const listLabel = !entry || isPhrase || entry.properName ? null : offSyllabus ? '超纲' : onLists && !entry.curriculumRoot && !entry.indexTier ? '高考词汇' : null
   const headless = props.density === 'full' && Boolean(props.headless)
   const relatedPhrases = entry?.relatedPhraseLinks ?? []
   const relatedOpen = openRelatedEntryId === entry?.entryId
@@ -250,7 +253,7 @@ export function DictionaryEntry(props: EntryProps) {
       }}>回到原句</ButtonLink>}
       {!headless && <header className="otter-entry-heading">
         {title && <Title ref={titleRef} tabIndex={full ? -1 : undefined} lang="en">{title}</Title>}
-        {entry && !isPhrase && !entry.curriculumRoot && (!entry.indexTier || entry.indexTier === 'offSyllabus') && !entry.properName && (!props.verdict || onLists) && <Chip>{onLists ? '高考词汇' : '超纲'}</Chip>}
+        {entry && listLabel && <Chip>{listLabel}</Chip>}
         {quick?.fallback && <Chip>通用词典</Chip>}
         {quick?.menu}
         {props.onClose && <Button size="sm" className="otter-close" label={full ? '关闭完整词条' : '关闭'} icon={<X size={16} />} onClick={props.onClose} />}

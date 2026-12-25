@@ -166,6 +166,9 @@ function decodeCursor(cursor) {
   }
 }
 
+// 列表、复习卡一次要很多个词条，只看释义和次数：用常驻内存的小卡，不逐个读词条文件（BUB-554）。
+const cardOf = (otter, entryId) => (otter?.wordCardById ?? otter?.entryById)?.(entryId) ?? null
+
 export function createVocabularyNotebookRuntime({
   rootDir,
   openUserDatabase,
@@ -441,7 +444,7 @@ export function createVocabularyNotebookRuntime({
   // its base entry: found "找到" → find) is read where it is now, and the word stays the one the learner saved.
   function glossFor(word, row, viewer = null) {
     const otter = otterDictionary()
-    const entry = word?.entry_id && otter ? otter.entryById(word.entry_id) : null
+    const entry = word?.entry_id && otter ? cardOf(otter, word.entry_id) : null
     if (entry?.senses?.length) {
       const resolved = row?.sense_id ? redirects.sense(row.sense_id) : null
       const senseId = resolved?.senseId ?? null
@@ -456,7 +459,7 @@ export function createVocabularyNotebookRuntime({
         return placed ? { pos: placed.sense.pos || null, text: placed.sense.glossZh || null, senseId: placed.sense.senseId, pending: false }
           : { pos: null, text: null, senseId: null, pending: true, unread: !otterIndex() }
       }
-      const home = resolved?.moved && resolved.entryId !== entry.entryId ? otter.entryById(resolved.entryId) : entry
+      const home = resolved?.moved && resolved.entryId !== entry.entryId ? cardOf(otter, resolved.entryId) : entry
       const sense = senseId ? home?.senses.find(item => item.senseId === senseId) : null
       if (sense) return { pos: sense.pos || null, text: sense.glossZh || null, senseId: sense.senseId, pending: false }
       // 超纲词条没有判义：早先存过释义的词改挂到它以后，仍显示存的那条，不换成 ECDICT 的第一义。
@@ -672,7 +675,7 @@ export function createVocabularyNotebookRuntime({
           .flatMap(block => paper.rowsOf(block.blockKey)).filter(row => !row.ambiguous).map(row => row.entryId))
       },
       inSyllabus(entryId) {
-        const entry = otterDictionary()?.entryById(entryId)
+        const entry = cardOf(otterDictionary(), entryId)
         return Boolean(entry && (entry.curriculumRoot || entry.lists?.length))
       },
     }
@@ -982,7 +985,7 @@ export function createVocabularyNotebookRuntime({
     }
     const otter = otterDictionary()
     for (const id of ids) {
-      const entry = otter?.entryById(id)
+      const entry = cardOf(otter, id)
       if (entry?.counts) result.set(id, { gaokao: entry.counts.gaokao ?? 0, mock: entry.counts.mock ?? 0, papers: null,
         realPapers: null, byYear: null, years: null, source: 'dictionary' })
     }

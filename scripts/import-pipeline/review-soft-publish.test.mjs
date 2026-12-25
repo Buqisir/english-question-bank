@@ -77,11 +77,11 @@ test('only a direct soft publish fills the vectors and checks the search phrases
       await softPublish('paper-x', { requireDependency: () => steps.push('check'),
         request: async (_url, options) => { if (!options) return latest; steps.push('publish'); return { status: 'published' } },
         fill: (paperId) => { steps.push(`fill ${paperId}`); return { status: 'failed', later: 'the command' } },
-        phrases: (paperId) => { steps.push(`phrases ${paperId}`) }, cards: (paperId) => { steps.push(`cards ${paperId}`) }, ...deps })
+        phrases: (paperId) => { steps.push(`phrases ${paperId}`) }, cards: (paperId) => { steps.push(`cards ${paperId}`) }, speechBefore: (paperId) => { steps.push(`speech before ${paperId}`) }, speech: (paperId) => { steps.push(`speech ${paperId}`) }, ...deps })
     } catch (error) { steps.push(error.message) } finally { process.argv = argv }
     return steps
   }
-  assert.deepEqual(await run([]), ['check', 'publish', 'fill paper-x', 'phrases paper-x', 'cards paper-x'])
+  assert.deepEqual(await run([]), ['check', 'speech before paper-x', 'publish', 'fill paper-x', 'phrases paper-x', 'cards paper-x', 'speech paper-x'])
   assert.match(warned.mock.calls.at(-1).arguments[0], /未完成.*\n {2}the command/u)
   assert.deepEqual(await run(['--fill-by-caller']), ['publish'])
   assert.deepEqual(await run([], { requireDependency: () => { throw new Error('missing') } }), ['missing'], 'nothing was published')

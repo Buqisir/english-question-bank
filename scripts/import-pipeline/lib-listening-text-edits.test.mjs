@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { assertNoOldWording, oldWording } from './lib-listening-old-wording.mjs'
 import { connectedSpeechToRelabel, editListeningTexts, lostTranslations, refreshSentenceTimes } from './lib-listening-text-edits.mjs'
 
 const Q = 'question:listening:6'
@@ -216,4 +217,47 @@ test('a sentence that had its Chinese and has it no longer is named; one that ne
   assert.deepEqual(lost([['Yes.', '是。'], kept, ['Yes.']], [['Yes.'], kept, ['Yes.']]), ['s:1'])
   assert.deepEqual(lost([['Yes.', '是。'], kept], [['Yeah.'], kept]), ['s:1'])
   assert.deepEqual(lost([kept], [kept, ['Quite new.']]), [], 'a sentence that was not there had none')
+})
+
+test('notes that still quote what only the old transcript said are found; the words the paper prints are not', () => {
+  const lecture = (transcript, more = {}, question = {}) => ({ materials: { [T]: { segmentId: T, questionIds: [Q], transcript, translationZh: '男：好。', ...more } },
+    questions: { [Q]: { questionId: Q, officialAnswer: 'A', reasonZh: '选 A。', ...question } } })
+  const left = (was, now, more, question, printed = {}) => oldWording(lecture(was), lecture(now, more, question), printed).map(({ at, quote }) => `${at} ${quote}`)
+  // 2021 新高考Ⅰ, 2024 新高考Ⅰ and 2023 浙江 1 月.
+  const garden = ['M: He smelt the flowers.', 'M: He smelled the flowers.']
+  assert.deepEqual(left(...garden, {}, { distractors: [{ label: 'A', explanationZh: '他只是闻了闻（smelt the flowers）。' }] }), [`${Q}/distractors/0/explanationZh smelt the flowers`])
+  assert.deepEqual(left(...garden, {}, { reasonZh: '动词 smell，花 the flowers，选 A。' }), [])
+  const train = ['W: No, the next train leaves at 9:45 at platform 11.', 'W: No, the next train leaves at a quarter to ten at platform 11.']
+  const options = { [Q]: ['When does it leave?', 'At 9:45.', 'At 11:00.'] }
+  assert.deepEqual(left(...train, {}, { reasonZh: '她说 the next train leaves at 9:45，选 A。' }, options), [`${Q}/reasonZh the next train leaves at 9:45`])
+  assert.deepEqual(left(...train, {}, { reasonZh: '车 leave at 9:45，选 A。' }, options), [`${Q}/reasonZh leave at 9:45`], 'in another form')
+  assert.deepEqual(left(...train, {}, { reasonZh: 'a quarter to ten 就是 at 9:45，选 A。' }, options), [])
+  const actor = ['W: Andy Clarkes – the leading actor.', 'W: Andy Clarks – the leading actor.']
+  assert.deepEqual(left(...actor, { translationZh: '女：Andy Clarkes，主演。', sentences: [{ id: 's:1', en: 'Andy Clarks – the leading actor.', zh: 'Andy Clarkes，主演。', speaker: 'W' }] }, { reasonZh: 'Mr. Clarke 是主演，Clarks’ 剧，选 A。' }),
+    [`${T}/translationZh Andy Clarkes`, `${T}/sentences/0/zh Andy Clarkes`, `${Q}/reasonZh Mr. Clarke`])
+  // Other marks, a note on a new field, and words left out.
+  assert.deepEqual(left('M: You didn’t ask Stella, did you?', 'M: You asked Stella, did you?', { vocabulary: [{ word: "didn't ask", zh: '没问' }] }), [`${T}/vocabulary/0/word didn't ask`])
+  assert.deepEqual(left('M: You get to the car now.', 'M: You get out of the car now.', { summaryZh: '他 get … to the car。' }), [`${T}/summaryZh get … to the car`])
+  // Figures in the Chinese, a speaker mark and several sentences in one quote.
+  const moved = ['W: It leaves at 9:45, gate 6.', 'W: It leaves at 9:50, gate 6.']
+  assert.deepEqual(left(...moved, { summaryZh: '火车 9：45 出发，6 号口。' }), [`${T}/summaryZh 9:45`])
+  assert.deepEqual(left(...moved, { summaryZh: '火车 9:45 出发。' }, {}, options), [])
+  assert.deepEqual(left(...moved, { summaryZh: 'leaves at 9:45，选 A。' }), [`${T}/summaryZh leaves at 9:45`])
+  assert.deepEqual(left(...moved, { summaryZh: 'leaves at 9:45，就是 9:45，10:30 到，9点45 走。' }), [`${T}/summaryZh leaves at 9:45`, `${T}/summaryZh 9:45`])
+  assert.deepEqual(left('M: 5,000 people.', 'M: 6,000 people.', { summaryZh: '来了 5000 人，5,000 张票。' }), [`${T}/summaryZh 5000`, `${T}/summaryZh 5,000`])
+  assert.deepEqual(left('M: Mr. Lee met Mr. Ray and Lee.', 'M: Mr. Roy met Mr. Ray and Lee.', { summaryZh: '见了 Mr. Lee。' }), [`${T}/summaryZh Mr. Lee`])
+  assert.deepEqual(left('M: How old is he?\nW: He is ten.', 'M: How old is he?\nW: He is six.', { summaryZh: 'How old is he? W: He is ten' }), [`${T}/summaryZh How old is he? W: He is ten`])
+  // A segment that did not change is not read.
+  assert.deepEqual(left('M: Hi.', 'M: Hi.', { summaryZh: 'smelt' }), [])
+  assert.deepEqual(oldWording(null, lecture('M: Hi.')), [])
+})
+
+test('old wording stops the repair until it is changed or let through with a reason', () => {
+  const lecture = (transcript, summaryZh) => ({ materials: { [T]: { questionIds: [], transcript, summaryZh } }, questions: {} })
+  const was = lecture('M: He smelt it.', ''), now = lecture('M: He smelled it.', '他 smelt it。')
+  const item = { at: `${T}/summaryZh`, quote: 'smelt it' }
+  assert.throws(() => assertNoOldWording(was, now, {}), /这 1 处还引着旧写法[^]*smelt it/u)
+  assert.throws(() => assertNoOldWording(was, now, {}, [item]), /理由写中文/u)
+  assert.throws(() => assertNoOldWording(was, lecture('M: He smelled it.', '他闻了。'), {}, [{ ...item, reason: '讲词形' }]), /对不上现在的讲评/u)
+  assert.deepEqual(assertNoOldWording(was, now, {}, [{ ...item, reason: '讲词形' }]), [{ ...item, reason: '讲词形' }])
 })

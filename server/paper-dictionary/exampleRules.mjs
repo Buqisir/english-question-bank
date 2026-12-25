@@ -51,13 +51,30 @@ export function isInsideName(text, start, end) {
   return /^\s+\p{Lu}\p{L}/u.test(after) || (previous.length > 1 && CAPITAL.test(previous.at(-1)) && !/[,;)]$/u.test(before))
 }
 
-/** 半截句让位给完整句，词条例句和从侧库补的例句共用。textOf、isOption 说明怎么从一条里取句子、怎么认出它来自选项。 */
-export function withoutHalfSentences(items, { textOf, isOption }) {
+// 完形原句一句里挖了两个以上的空（They __55__ learned that the painting they __56__ was called…），学生读不通；一个空的照用（BUB-710）。
+const BLANK = /[_＿]{2,}(?:\s*\d+\s*[_＿]{2,})?/gu
+export const hasManyBlanks = text => (String(text ?? '').match(BLANK)?.length ?? 0) > 1
+
+// 目标词就是要填的那个空：语法填空括号里的提示词（__56__ (begin) computer classes），那里给的是原形，不是句子里的词，
+// 不能当例句。括号里不止这一个词的（__39__ (especially applicable in an urban setting)）是正文，照用。start、end 是句内码点。
+export function isBlankPrompt(text, start, end) {
+  const points = [...text]
+  return /[_＿]{2,}\s*[(（]\s*$/u.test(points.slice(0, start).join('')) && /^\s*[)）]/u.test(points.slice(end).join(''))
+}
+
+// 排得上第一句的：正文里的完整句，最多一个空。选项里的多是短语（His acting talent.），不算。
+export const isReadableSentence = (item, { textOf, isOption }) => !isOption(item) && !isHalfSentence(textOf(item)) && !hasManyBlanks(textOf(item))
+
+/** 半截句、多空句让位给读得通的完整句，词条例句和从侧库补的例句共用；只有它们时照出。textOf、isOption 说明怎么从一条里取句子、怎么认出它来自选项。 */
+export function readableExamples(items, { textOf, isOption }) {
   const finished = items.filter(item => !isUnfinished(textOf(item)))
   const shown = finished.length ? finished : items
-  // 选项里的多是短语（His acting talent.），不能顶掉切开的半句：正文里有完整句才换，第一句由它接上。
-  const whole = shown.filter(item => !isHalfSentence(textOf(item)))
-  const body = whole.find(item => !isOption(item))
-  if (!body) return shown
-  return whole[0] === shown[0] ? whole : [body, ...whole.filter(item => item !== body)]
+  // 选项短语不能顶掉正文的句子：正文里有更好的才换，第一句由它接上。
+  const yieldTo = (list, poor, body) => {
+    if (!body) return list
+    const kept = list.filter(item => !poor(textOf(item)))
+    return kept[0] === list[0] ? kept : [body, ...kept.filter(item => item !== body)]
+  }
+  const whole = yieldTo(shown, isHalfSentence, shown.find(item => !isOption(item) && !isHalfSentence(textOf(item))))
+  return yieldTo(whole, hasManyBlanks, whole.find(item => isReadableSentence(item, { textOf, isOption })))
 }

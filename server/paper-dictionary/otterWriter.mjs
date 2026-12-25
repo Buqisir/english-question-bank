@@ -504,13 +504,17 @@ export function createOtterWriter({
     const done = JSON.parse(target.meta('sense_moves_rehomed') ?? 'null')
       ?? (target.meta('sense_moves_digest') === null ? [] : REHOMED_BEFORE_RECORD)
     const added = Object.fromEntries(Object.entries(rehome).filter(([from]) => !done.includes(from)))
-    const plans = syncStep('sense-moves', () => target.rehomePlans(added))
-    const rows = plans.reduce((sum, plan) => sum + plan.items.length, 0)
-    const phase = track('sense-moves-write')
+    // 找一份写一份，中间让出：找和写之间不隔别的写入，拿到的不会是旧行；中断了摘要没写，下一轮接着做。
+    const phase = track('sense-moves')
+    let rows = 0
     try {
-      for (const [i, plan] of plans.entries()) {
-        if (i) await phase.pause()
-        target.writeSenseMoves([plan], { actor: 'auto:rehome', reason: 'sense-moves.json rehome', ruleVersion: `rehome-${digest}` })
+      for (const paperId of Object.keys(added).length ? target.annotatedPapers() : []) {
+        const plans = target.rehomePlans(added, paperId)
+        if (plans.length) {
+          target.writeSenseMoves(plans, { actor: 'auto:rehome', reason: 'sense-moves.json rehome', ruleVersion: `rehome-${digest}` })
+          rows += plans[0].items.length
+        }
+        await phase.pause()
       }
     } finally { phase.done() }
     target.setMeta('sense_moves_rehomed', JSON.stringify([...new Set([...done, ...Object.keys(rehome)])].sort()))

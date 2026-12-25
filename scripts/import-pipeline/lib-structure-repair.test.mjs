@@ -300,6 +300,16 @@ test('a blank next to the break no longer stops a join; list brackets still do (
   }
 })
 
+test('a Chinese writing prompt joins only when it is cut in mid-sentence', async () => {
+  const { exclusion } = await import('./detect-line-wrap-splits.mjs')
+  const block = text => ({ content: [{ kind: 'text', text }] })
+  const prompt = '假定你是李华，你校英语报最近开设了“A Letter to the Principal (校长)”栏目，助力缓解'
+  equal(exclusion(block(prompt), block('高中学生心理压力。请你向该栏目投稿，内容包括：')), null)
+  equal(exclusion(block('你校正在举办创意写作大赛(Creative'), block('Writing Contest)。请你写一则广播稿')), null)
+  equal(exclusion(block(prompt), block('内容包括：1. 压力的成因')), '中文为主（题目要求等）')
+  equal(joinSeparator(prompt, '高中学生心理压力。'), '')
+})
+
 test('a line-end hyphen joins with no space and keeps the hyphen', () => {
   equal(joinSeparator('include AI-', 'generated images'), '')
   equal(joinSeparator('the well-', 'Known Road'), ' ')

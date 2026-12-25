@@ -110,7 +110,7 @@ test('只有口头语或空白：不列出任何题，由页面显示默认列�
   for (const query of ['的', '   ', '想找一篇', '有没有']) assert.deepEqual(searchLexicalIndex(index, query).hits, [], query)
 })
 
-test('分步建索引和一次建完结果一样，分步建（每 5 组、打包每 4 万条倒排让出一次）', () => {
+test('分步建索引和一次建完结果一样，分步建（每 5 组、打包每 4 千条倒排让出一次）', () => {
   const documents = Array.from({ length: 120 }, (_, index) => doc(`d${index}`, { profile: index % 2 ? '海洋' : '森林' }))
   const steps = buildLexicalIndexSteps(documents)
   let yields = 0
@@ -121,6 +121,35 @@ test('分步建索引和一次建完结果一样，分步建（每 5 组、打�
     searchLexicalIndex(step.value, '海洋').hits.map(hit => hit.groupId),
     searchLexicalIndex(buildLexicalIndex(documents), '海洋').hits.map(hit => hit.groupId),
   )
+})
+
+test('打包时每步最多 4 千条倒排（加最后一个词片），也不另建大 Map', () => {
+  const letters = number => [...String(number).padStart(5, '0')].map(digit => 'bcdfghjklm'[digit]).join('')
+  const documents = Array.from({ length: 300 }, (_, index) => doc(`d${index}`, {
+    english: Array.from({ length: 80 }, (__, word) => `${letters(index * 80 + word)} qu${letters(word)}`).join(' '),
+  }))
+  const steps = buildLexicalIndexSteps(documents)
+  const set = Map.prototype.set
+  let packing = false
+  let packSteps = 0
+  let largestGrown = 0
+  Map.prototype.set = function (key, value) {
+    const before = this.size
+    set.call(this, key, value)
+    if (packing && this.size > before) largestGrown = Math.max(largestGrown, this.size)
+    return this
+  }
+  let step
+  try {
+    while (!(step = steps.next()).done) {
+      if (step.value === 'allocate') packing = true
+      if (step.value === 'pack') packSteps += 1
+    }
+  } finally { Map.prototype.set = set }
+  assert.ok(step.value.postings.size > 20_000, `terms ${step.value.postings.size}`)
+  assert.ok(packSteps >= Math.floor(step.value.docs.length / 4_300), `pack steps ${packSteps}, postings ${step.value.docs.length}`)
+  // 一边打包一边长大的 Map，扩容那一下要搬完全部词片，步子切得再细也拦不住。
+  assert.ok(largestGrown < 1000, `a Map grew to ${largestGrown} while packing`)
 })
 
 test('接口返回里只有题组号、分数、命中字段和查询词段，没有正文', () => {

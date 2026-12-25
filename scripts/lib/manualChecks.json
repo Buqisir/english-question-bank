@@ -52,6 +52,7 @@
   "scripts/verify-vocabulary-meaning-recall.mjs": "Owner 自用的过生词模块已冻结，按 scripts/README.md 只手动跑。",
   "scripts/verify-vocabulary-migration.mjs": "Owner 自用的过生词模块已冻结，按 scripts/README.md 只手动跑。",
   "scripts/verify-vocabulary-rendered-behavior.mjs": "Owner 自用的过生词模块已冻结，按 scripts/README.md 只手动跑。",
+  "scripts/verify-vocabulary-program-response.mjs": "Owner 自用的过生词模块已冻结，按 scripts/README.md 只手动跑。",
   "scripts/verify-vocabulary-visual-overrides.mjs": "Owner 自用的过生词模块已冻结，按 scripts/README.md 只手动跑。",
   "scripts/vocabulary/verify-gaokao-original-svg.py": "Owner 自用的过生词模块已冻结，按 scripts/README.md 只手动跑。"
 }

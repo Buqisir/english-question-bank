@@ -10,6 +10,7 @@ import { isCutAtTitle } from './exampleRules.mjs'
 import { knownTier } from '../../shared/paper-dictionary/strayWord.mjs'
 import { CURRICULUM_DERIVED_LIST, CURRICULUM_ROOT_LIST, fold, tokens } from './otterMatch.mjs'
 import { coveredByParts, judgedPhraseParts } from './phraseCover.mjs'
+import { runStepsSync } from './steps.mjs'
 
 // A continuation-writing heading (「Paragraph 1:」, also 「Paragraph 1 It was…」 with no colon): not indexed
 // (otterIndexer isWritingPromptHeading) and dropped from files built before the rule (dropWritingPromptRowsSteps).
@@ -141,6 +142,7 @@ function blockLocation(row) {
   }
 }
 
+const PAPER_ROWS_STEP = 500
 function occurrenceRow(row, viewer) {
   return {
     entryId: row.entry_id, senseId: row.sense_id ?? null, senseSource: row.sense_source ?? null, surface: row.surface,
@@ -1611,33 +1613,48 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     return { accepted: accepted.length, ...counts, rejected, touched: touched.size }
   }
 
+  // 有标注的卷，含已不在库里的。沿主键一份一份跳着找，不扫整张表。
+  function annotatedPapers() {
+    const next = q('SELECT MIN(paper_id) AS id FROM sense_annotation WHERE paper_id > ?')
+    const papers = []
+    for (let id = next.get('').id; id !== null; id = next.get(id).id) papers.push(id)
+    return papers
+  }
+
   // sense-moves.json 的 rehome 表（词条合并）：被并义项的标注按同一位置换到保留词条的义项上，来源、规则版本、判义时间
   // 照抄，旧行删掉；保留词条在该位置已有标注的只删旧行。值为 null（作废）的不动。返回 writeSenseMoves 收的格式。
   // 标注按位置 + 词条存，行还没出现也能先写：之后的增量重建把保留词条的新行直接读成已判（annotationFor），
   // 所以这里不碰出现行、不排重新匹配。
-  function rehomePlans(moves) {
+  // 一份卷一份卷地找：一句扫完整张标注表在生产上占住写线程 28 秒（12-24，80 万行，读 458 MB）。
+  // 给 paperId 只找那份；不给就找全部（对比新旧结果时用）。
+  function rehomePlans(moves, paperId = null) {
     const pairs = Object.entries(moves ?? {}).filter(([from, to]) => typeof to === 'string' && to.includes('#') && from !== to)
     if (!pairs.length) return []
+    if (paperId === null) return annotatedPapers().flatMap(id => rehomePlans(moves, id))
     const claimed = new Set()
-    const items = q(`SELECT a.*, m.value AS target, EXISTS (SELECT 1 FROM sense_annotation b WHERE b.paper_id = a.paper_id
-        AND b.group_id = a.group_id AND b.locator = a.locator AND b.sentence = a.sentence AND b.start_cp = a.start_cp
-        AND b.end_cp = a.end_cp AND b.entry_id = substr(m.value, 1, instr(m.value, '#') - 1)) AS judged
-      FROM sense_annotation a JOIN json_each(?) m ON a.sense_id = m.key ORDER BY a.paper_id, a.rowid`)
-      .all(JSON.stringify(Object.fromEntries(pairs))).map(row => {
+    const targets = new Map(pairs)
+    const has = q(`SELECT 1 FROM sense_annotation WHERE paper_id = ? AND group_id = ? AND locator = ? AND sentence = ? AND start_cp = ?
+        AND end_cp = ? AND entry_id = ?`)
+    // 先按词条在主键索引里筛（主键末列就是 entry_id），只有被并词条的行才去读整行。
+    const items = q(`SELECT * FROM sense_annotation WHERE rowid IN (SELECT rowid FROM sense_annotation
+        WHERE paper_id = ? AND entry_id IN (SELECT value FROM json_each(?))) ORDER BY rowid`)
+      .all(paperId, JSON.stringify([...new Set(pairs.map(([from]) => from.split('#')[0]))]))
+      .filter(row => targets.has(row.sense_id)).map(row => {
+        const target = targets.get(row.sense_id)
         const old = { paperId: row.paper_id, groupId: row.group_id, locator: row.locator, sentence: row.sentence, start: row.start_cp,
           end: row.end_cp, entryId: row.entry_id, surface: row.surface, blockHash: row.block_hash, senseId: row.sense_id,
           source: row.source, ruleVersion: row.rule_version, annotatedAt: row.annotated_at }
-        const entryId = row.target.split('#')[0]
+        const entryId = target.split('#')[0]
         const key = JSON.stringify([row.paper_id, row.group_id, row.locator, row.sentence, row.start_cp, row.end_cp, entryId])
-        const kept = Boolean(row.judged) || claimed.has(key)
+        const kept = Boolean(has.get(row.paper_id, row.group_id, row.locator, row.sentence, row.start_cp, row.end_cp, entryId)) || claimed.has(key)
         claimed.add(key)
         return { paperId: row.paper_id, blockKey: null, groupId: row.group_id, locator: row.locator, sentence: row.sentence,
           start: row.start_cp, end: row.end_cp, blockHash: row.block_hash, entryId: row.entry_id,
-          outcome: kept ? 'targetKept' : 'moved', to: row.target, oldRows: 1,
-          ops: [{ op: 'delete', row: old }, ...(kept ? [] : [{ op: 'insert', row: { ...old, entryId, senseId: row.target } }])],
+          outcome: kept ? 'targetKept' : 'moved', to: target, oldRows: 1,
+          ops: [{ op: 'delete', row: old }, ...(kept ? [] : [{ op: 'insert', row: { ...old, entryId, senseId: target } }])],
           occurrence: null, rematch: false, undoRematch: true }
       })
-    return [...Map.groupBy(items, item => item.paperId)].map(([paperId, own]) => ({ paperId, items: own }))
+    return items.length ? [{ paperId, items }] : []
   }
 
   // 义项改挂（senseMoves.mjs 归类好的 plans，每份卷一项）：一次调用一个事务。标注表按 ops 逐行改，日志每处一行；
@@ -1810,16 +1827,24 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
   const paperRow = (paperId, viewer) => q(`SELECT * FROM paper_index p WHERE p.paper_id = ? AND p.status = 'indexed'
     AND ${visibleSql(viewer)}`).get(paperId)
 
-  function listPaperOccurrences(paperId, { viewer } = {}) {
+  const listPaperOccurrences = (paperId, options) => runStepsSync(listPaperOccurrencesSteps(paperId, options))
+
+  // 分步（BUB-554）：库在头一步里读完（strays：连游离词一起读），后面几步只整理读出来的行。
+  // 几条查询不在同一个读事务里，写线程可能在中间提交：要给人看或存下来的，读的一方算完再核一次代次。
+  function* listPaperOccurrencesSteps(paperId, { viewer, strays = false } = {}) {
     const paper = paperRow(paperId, viewer)
     if (!paper) return null
     const blocks = paperBlocks(paperId, viewer)
-    const rows = q(`SELECT o.*, b.block_kind, b.locator, b.paragraph_id, b.question_id, b.option_label, b.is_correct, b.block_hash,
+    const stored = q(`SELECT o.*, b.block_kind, b.locator, b.paragraph_id, b.question_id, b.option_label, b.is_correct, b.block_hash,
       b.source_sentence_id, b.source_text_sha FROM occurrence o JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key
       WHERE o.paper_id = ? ORDER BY o.ordinal, o.sentence, o.start_cp, o.end_cp, o.entry_id`).all(paperId)
-      .filter(row => viewer?.answers || row.role !== 'answer')
-      .map(row => occurrenceRow(row, viewer))
-    return { paper: paperSummary(paper), blocks, rows }
+    const found = strays ? listPaperStrays(paperId, { viewer }) ?? [] : null
+    const rows = []
+    for (let at = 0; at < stored.length; at += PAPER_ROWS_STEP) {
+      yield
+      for (const row of stored.slice(at, at + PAPER_ROWS_STEP)) if (viewer?.answers || row.role !== 'answer') rows.push(occurrenceRow(row, viewer))
+    }
+    return { paper: paperSummary(paper), blocks, rows, ...(found ? { strays: found } : {}) }
   }
 
   const paperBlocks = (paperId, viewer) => q('SELECT * FROM block WHERE paper_id = ? ORDER BY ordinal').all(paperId)
@@ -2284,7 +2309,9 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
   // Every entry with its counts for one audience (the board), in steps. The gaokao papers per entry are one key-range
   // read per entry (12-15 prod snapshot: 82 MB cold for 4,000 entries), so the caller keeps them between boards and
   // passes them back while the papers have not changed (papersStamp): sense writes, which move the generation many
-  // times an hour, do not change which papers an entry is in. Option hits come from one scan of the facet rows.
+  // times an hour, do not change which papers an entry is in. A step per entry, its facet rows by key (they lie in
+  // entry order, so it reads the same pages a scan does): one scan in one step held the worker 2.8 s on a cold disk,
+  // with an entry page waiting behind it (BUB-653).
   // A misfit mark (§7.5) can take an entry out of a paper, so the last misfit log id is part of the stamp too.
   const papersStampNow = () => {
     const row = q("SELECT COUNT(*) AS n, TOTAL(LENGTH(paper_id)) AS len, MAX(indexed_at) AS at FROM paper_index WHERE status = 'indexed'").get()
@@ -2295,29 +2322,24 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     assertListReadAllowed('boardRows')
     const audience = audienceOf(viewer)
     const papersStamp = papersStampNow()
-    // One scan of the facet rows (12-15 prod: 150 thousand rows, 8 MB) for every entry's read counts.
-    const stats = new Map()
+    // Taken first: what is written while the steps run shows as newer than this table.
+    const generation = Number(meta('generation') ?? 0)
     const fromYear = statsFromYear()
-    for (const row of q(`SELECT entry_id, tier, year, group_type, role, n FROM entry_facet WHERE audience = ? AND ambiguous = 0
-      AND role IN ('passage', 'option')`).iterate(audience)) {
-      if (!stats.has(row.entry_id)) stats.set(row.entry_id, blankCounts())
-      addReadFacet(stats.get(row.entry_id), row, fromYear)
-    }
-    yield
     const papers = gaokaoPapers?.stamp === papersStamp ? gaokaoPapers.byEntry : new Map()
     const reuse = papers.size > 0 || gaokaoPapers?.stamp === papersStamp
     const rows = []
     for (const entry of q('SELECT entry_id, kind, headword, lists_json FROM entry ORDER BY entry_id').all()) {
-      const stat = stats.get(entry.entry_id)
-      if (stat?.real && !reuse) {
-        papers.set(entry.entry_id, gaokaoPapersOf().get(entry.entry_id, audience).n)
-        if (papers.size % 50 === 0) yield
+      yield
+      const counts = blankCounts()
+      for (const row of readFacetsOf().all(entry.entry_id, audience)) addReadFacet(counts, row, fromYear)
+      if (counts.real) {
+        if (!reuse) papers.set(entry.entry_id, gaokaoPapersOf().get(entry.entry_id, audience).n)
+        counts.papers = papers.get(entry.entry_id) ?? 0
       }
       rows.push({ entryId: entry.entry_id, headword: entry.headword, kind: entry.kind === 'phrase' ? 'phrase' : 'word',
-        lists: parseJson(entry.lists_json, []),
-        counts: !stat ? blankCounts() : { ...stat, papers: stat.real ? papers.get(entry.entry_id) ?? 0 : 0 } })
+        lists: parseJson(entry.lists_json, []), counts })
     }
-    return { rows, dirty: dirtyEntryIds().length, generation: Number(meta('generation') ?? 0),
+    return { rows, dirty: dirtyEntryIds().length, generation,
       gaokaoPapers: { stamp: papersStamp, byEntry: papers } }
   }
   // An entry's question groups, real papers first and newer first (the group rows' order), each with up to
@@ -2478,13 +2500,13 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
       }
     },
     get generation() { return Number(meta('generation') ?? 0) },
-    replacePaper, replacePaperSteps, writeOpen: () => stepsOpen, removePaper, removePaperSteps, fillPaperCountsSteps, syncSenseSkipSteps, markPaperFailed, recomputeStats, recomputeStatsSteps, recomputeAllStats, auditStatsSteps, writeSenseAnnotations, rehomePlans, writeSenseMoves, writeSenseMisfits,
+    replacePaper, replacePaperSteps, writeOpen: () => stepsOpen, removePaper, removePaperSteps, fillPaperCountsSteps, syncSenseSkipSteps, markPaperFailed, recomputeStats, recomputeStatsSteps, recomputeAllStats, auditStatsSteps, writeSenseAnnotations, annotatedPapers, rehomePlans, writeSenseMoves, writeSenseMisfits,
     syncEntries, syncEntriesSteps, indexedPapers, matchKeys, hasMatchKeys, applyMatchKeys, transcriptPapers, grammarFillPapers,
     papersWithTokensSteps, recentFrom, statEntryIds, dirtyEntryIds, pendingIndexes, pendingQueueIndexes, obsoleteIndexes, listsReady,
     setHeavyStep: fn => { heavyStep = fn ?? (() => false) }, warmIndexSteps,
     indexesBuilt() { listsReadyCache = null },
     fillListKeysSteps, pendingListIndexes, fillListTablesSteps, tablesReady, lastSql: () => lastSql,
-    listPaperOccurrences, listPaperBlocks, listBlockOccurrences, listPaperStrays, getSentence, occurrencesAt, entryStats, paperTitle, pageSenseOccurrences, senseOccurrencesById, frequencyBoard,
+    listPaperOccurrences, listPaperOccurrencesSteps, listPaperBlocks, listBlockOccurrences, listPaperStrays, getSentence, occurrencesAt, entryStats, paperTitle, pageSenseOccurrences, senseOccurrencesById, frequencyBoard,
     dropWritingPromptRowsSteps, listEntryOccurrencesFast, listEntryPassagesFast, realPapers, entrySummaries, boardRowsSteps, entryPassageGroups,
     // Test oracle only (verify-otter-index, verify-otter-stat-deltas): reads every row of the entry, no list index
     // behind it. No route or service read calls it (verify-otter-index checks server/ for it).
@@ -2737,7 +2759,7 @@ export function emptyOtterIndex(reason) {
     available: false, ready: false, reason, readOnly: true, db: null,
     status: () => ({ ready: false, papers: 0, failed: 0, occurrences: 0, matcherVersion: null, asOf: null, generation: 0, reason }),
     generation: 0,
-    listPaperOccurrences: nothing, listPaperBlocks: nothing, listBlockOccurrences: nothing, listPaperStrays: nothing, getSentence: nothing, paperTitle: nothing, entryStats: () => ({}),
+    listPaperOccurrences: nothing, listPaperOccurrencesSteps: function* () { return null }, listPaperBlocks: nothing, listBlockOccurrences: nothing, listPaperStrays: nothing, getSentence: nothing, paperTitle: nothing, entryStats: () => ({}),
     pageSenseOccurrences: () => ({ pending: true, rows: [], after: 0, done: true }),
     senseOccurrencesById: () => [],
     frequencyBoard: () => ({ total: 0, asOf: null, items: [] }),

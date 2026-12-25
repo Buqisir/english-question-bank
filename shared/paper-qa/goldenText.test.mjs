@@ -101,6 +101,20 @@ test('paragraph split candidates', () => {
   assert.equal(checkParagraphSplits(['It was a short story written', 'by Stephen Ball last year.']).length, 1)
 })
 
+test('a paragraph cut inside a bracket or a Chinese sentence is a split', () => {
+  const cut = (...pair) => checkParagraphSplits(pair).length
+  assert.equal(cut('before returning to the regional capital to refuel and restock（补', '给）. Then it starts all over again.'), 1)
+  assert.equal(cut('an allergen (the substance causing the', 'Reaction). What has happened is'), 1)
+  assert.equal(cut('假定你是李华，你校英语报最近开设了“A Letter to the Principal (校长)”栏目，助力缓解', '高中学生心理压力。请你向该栏目投稿，内容包括：'), 1)
+  assert.equal(cut('你想邀请外教Mr. Smith参加你们班的集体活动跳长绳(long rope jumping)，请你在今天放学以前', '请你写一封邮件给他，内容包括：'), 1)
+  for (const whole of [['请你给英国朋友Chris写一封邮件，和他分享你们班在公园上美术课的这次经历，', '内容包括：'], ['3. 活动反响', '注意：'],
+    ['参考词汇：科技馆(Science and Technology Museum)以及学校附近的其他公共场馆和展览', '注意：'],
+    ['文中共有10处语言错误，每句中最多有两处。每处错误仅涉及一个单词的增加、删除或修改', '增加：在缺词处加一个漏字符号'],
+    ['假定你是李华，你校将举办英语戏剧节，请你给外教写一封邮件邀请他参加，并说明具体安排', '活动的时间和地点：周五下午'],
+    ['Things to bring (for the whole class', '1) a pen'], ['Things to bring (for the whole class', 'A) a pen'],
+    ['See the list (below.', 'Next (in June) we meet.']]) assert.equal(cut(...whole), 0, whole.join(' / '))
+})
+
 test('stray question numbers in running text', () => {
   const text = 'Paragraph 1:\n47. Read the passage below and continue it.'
   assert.equal(checkStrayQuestionNumbers(text, { questionNumbers: [46, 47], prose: true })[0].level, 'fail')

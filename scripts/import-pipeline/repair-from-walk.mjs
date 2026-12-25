@@ -31,7 +31,8 @@ import { PARAGRAPH_JOIN_REVIEW_FILE, effectiveParagraphJoins, isTightBreak, need
 import { buildNck1AnalysisGroup, nck1AnalysisParagraphText } from '../../server/import-review/nck1AnalysisProjection.mjs'
 import { LISTENING_REVIEW_FILE, LISTENING_RULES, repairListeningCuts } from './lib-listening-repair.mjs'
 import { freezeWithReplan, lastJson } from './lib-freeze-replan.mjs'
-import { assertTranslationsKept, connectedSpeechToRelabel } from './lib-listening-text-edits.mjs'
+import { oldWording } from './lib-listening-old-wording.mjs'
+import { assertTranslationsKept, connectedSpeechToRelabel, listeningOptionTexts } from './lib-listening-text-edits.mjs'
 import { LOST_READING_RULE, restoreLostReadings, timeRestoredSentences, writeRestored } from './lib-listening-lost-reading.mjs'
 import { STRUCTURE_RULES, blockItem, chainJoinPairs, effectiveText, joinMainLine, joinSeparator, mergeParagraphSummaries, verifyParagraphJoin, verifyParagraphNotSplit } from './lib-structure-repair.mjs'
 import { detect } from './detect-line-wrap-splits.mjs'
@@ -269,9 +270,9 @@ export function carryEdits(texts, documents, changes) {
   return found
 }
 
-/** Notes that still hold a corrected word, in the lectures the edits can reach. */
+/** Notes that still hold a corrected word, in the lectures the edits can reach. A transcript has its own rule (oldWording). */
 export function mentionsLeft(texts, documents, changes) {
-  return changes.flatMap(change => lecturesOfEdit(texts, documents, change).flatMap(name => (
+  return changes.filter(({ jsonPointer }) => !TRANSCRIPT_TARGET.test(jsonPointer)).flatMap(change => lecturesOfEdit(texts, documents, change).flatMap(name => (
     lectureMentions({ [name]: documents[name] }, [change], stillPrinted(texts[/^\/groups\/(\d+)\//u.exec(change.jsonPointer)?.[1]], documents[name])))))
 }
 
@@ -1798,7 +1799,12 @@ export async function repairFromWalk({ paperId, findingsFile, round, work, dryRu
       }
       const listening = [sealed, bundle].map(directory => path.join(directory, LISTENING_STAGED_ANALYSIS_FILE_NAME))
       const heard = listening.every(file => existsSync(file)) ? listening.map(readJson) : null
-      if (heard) assertTranslationsKept(...heard)
+      if (heard) {
+        assertTranslationsKept(...heard)
+        // Listed, not stopped on: this command cannot change the notes of a listening lecture.
+        const old = oldWording(...heard, listeningOptionTexts(loadNck1ReviewSource(bundle).materialization)).map(({ at, quote }) => `${LISTENING_STAGED_ANALYSIS_FILE_NAME}/${at}：${quote}`)
+        if (old.length) result.lectureMentions = [...applied.lectureMentions, ...old]
+      }
       // A changed transcript or cut is compared with the recording again; reasons stay in the work folder.
       const compared = await refreshRecordingCheck({ paperDir: bundle, work: directory, base: hydratedEvidenceBase(bundle), log: line => console.error(line) })
       if (compared.open.length) fail(openMessage(compared.open, directory))
