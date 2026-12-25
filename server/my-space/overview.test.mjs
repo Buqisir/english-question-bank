@@ -415,9 +415,14 @@ test('overview carries the preview of the draft on the desk and of the one on th
   add('d1', '2026-12-01 10:00:00', ['a'])
   add('d2', '2026-12-02 10:00:00', ['b'])
   const bankDb = bankWith([['a', 'reading', 'Text A'], ['b', 'reading', 'Text B']])
-  const overview = buildMySpaceOverview({ db, learnerId: 'u1', bankDb, reviewToday: 12 })
+  const overview = buildMySpaceOverview({ db, learnerId: 'u1', bankDb, wordStudy: { today: 12, studied: true, bookWords: 1499, notebookWords: 0 } })
   assert.deepEqual(overview.today.rows.map(row => [row.source, row.preview?.paragraphs[0] ?? row.count]), [['draft-paper', 'Text B'], ['word-review', 12]])
   assert.deepEqual(overview.shelf.drafts.recent.map(row => [row.id, row.preview?.paragraphs[0]]), [['d2', undefined], ['d1', 'Text A']])
+  // 没背过：只介绍，不报今天几个；没有可背的就没有这一行。
+  const rowsOf = wordStudy => buildMySpaceOverview({ db, learnerId: 'u1', wordStudy }).today.rows.filter(row => row.source === 'word-review')
+  assert.deepEqual(rowsOf({ today: 10, studied: false, bookWords: 1499, notebookWords: 3 }), [{ module: 'vocabulary', kind: 'intro', source: 'word-review', bookWords: 1499, notebookWords: 3, at: null }])
+  assert.deepEqual(rowsOf({ today: 0, studied: false, bookWords: 0, notebookWords: 0 }), [])
+  assert.deepEqual(rowsOf({ today: 0, studied: true, bookWords: 1499, notebookWords: 0 }), [])
   // 题库读不出来：没有小样，首页照常。
   bankDb.close()
   const plain = buildMySpaceOverview({ db, learnerId: 'u1', bankDb })

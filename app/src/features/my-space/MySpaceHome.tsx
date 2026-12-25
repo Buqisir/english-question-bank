@@ -122,6 +122,11 @@ function slipFor(row: TodayRow, overview: MySpaceOverview, nav: MySpaceHomeNav):
     return nav.onOpenNotebook ? { key: row.module, object: <DeskHeadphones />, title: row.title, meta: copy.continueNotebookMeta(row.remaining),
       action: copy.continueNotebookAction, to: { href: href.notebook(row.id), onOpen: () => nav.onOpenNotebook?.(row.id) } } : null
   }
+  if (row.kind === 'intro') {
+    return nav.onOpenWordReview ? { key: row.module, title: copy.wordIntro, meta: copy.wordIntroMeta(row.bookWords, row.notebookWords), action: copy.wordIntroAction,
+      object: <DeskWordCards small word={overview.shelf.vocabulary?.latest?.headword ?? ''} layers={3} />,
+      to: { href: href.wordReview, onOpen: nav.onOpenWordReview } } : null
+  }
   if (row.kind !== 'due') return null
   if (row.source === 'listening-today') {
     return nav.onOpenListeningToday ? { key: row.module, object: <DeskHeadphones />, title: copy.listeningToday, meta: copy.listeningTodayMeta(row.remaining),
@@ -180,7 +185,7 @@ function NowSection({ overview, nav, blank }: { overview: MySpaceOverview; nav: 
             <li key={slip.key} className="my-space-slip" data-desk-lift="">
               <ObjectLink to={slip.to} className="my-space-slip-object">{slip.object}</ObjectLink>
               <span className="my-space-slip-text"><b>{slip.title}</b><span className="my-space-muted">{slip.meta}</span></span>
-              <ButtonLink tone={!draft && index === 0 ? 'primary' : 'strong'} size="lg" icon={<ArrowRight size={16} />} href={slip.to.href} onClick={follow(slip.to.onOpen)}
+              <ButtonLink tone={!draft && !blank && index === 0 ? 'primary' : 'strong'} size="lg" icon={<ArrowRight size={16} />} href={slip.to.href} onClick={follow(slip.to.onOpen)}
                 aria-label={`${slip.action}，${slip.title}，${slip.meta}`}>{slip.action}</ButtonLink>
             </li>
           ))}
@@ -382,7 +387,7 @@ export function MySpaceHome({ userId, shellNav, nav, onBackToWorkbench, onReturn
   }, [waiting, load.state, onReturnContentReady])
 
   const overview = load.state === 'loaded' ? load.overview : null
-  const blank = overview !== null && overview.today.rows.length === 0 && Object.keys(overview.shelf).length === 0
+  const blank = overview !== null && overview.today.rows.every(row => row.kind === 'intro') && Object.keys(overview.shelf).length === 0
   const showStale = load.state === 'loaded' && load.stale && !refreshing
   // 窗：画面挂上以后入口仍只给 owner（外层不给 onOpenCove 就不出）；没有窗时桌上的东西从页题下面开始摆。
   const cove = !waiting && overview?.cove && nav.onOpenCove ? overview.cove : null

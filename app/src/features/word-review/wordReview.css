@@ -77,7 +77,8 @@
   gap: var(--eqb-space-3);
 }
 
-.word-study-missed img {
+.word-study-missed > :is(img, i) {
+  flex: none;
   width: 72px;
   height: 54px;
   object-fit: contain;
@@ -159,11 +160,17 @@
   min-width: 0;
   padding-block: var(--eqb-space-3) var(--eqb-space-4);
   outline: none;
+}
+
+/* 换题：框、线、底栏原地不动，旧字直接换成新字，只有字和图轻轻亮起来。不从全透明起，免得一天几十次闪白。 */
+.word-study-body > .eqb-review-card,
+.word-study-listen,
+.word-study .eqb-choice > :nth-child(2) {
   animation: word-study-in var(--motion-reveal-panel);
 }
 
 @keyframes word-study-in {
-  from { opacity: 0; }
+  from { opacity: 0.4; }
 }
 
 .word-study :is(h1, h3, p) {
@@ -308,6 +315,7 @@
 
 .word-study-summary > .eqb-scene {
   align-self: center;
+  margin-bottom: var(--eqb-space-3);
 }
 
 .word-study-summary h1 {
@@ -340,13 +348,16 @@
     gap: var(--eqb-space-2);
   }
 
-  .word-study-summary > .eqb-scene {
-    max-height: 120px;
+  .word-study-summary > .eqb-scene > img {
+    width: auto;
+    height: 120px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .word-study > .word-study-body,
+  .word-study-body > .eqb-review-card,
+  .word-study-listen,
+  .word-study .eqb-choice > :nth-child(2),
   .word-study-tick {
     animation: none;
   }
