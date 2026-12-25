@@ -90,12 +90,12 @@ export function sharedCurriculumIndex() {
   return sharedCurriculum
 }
 
-/** 服务启动后先读好上面两张表，一次一张、中间让出，免得重启后头一份卷来读（BUB-554）。读坏了什么都不做：用到时再报。 */
-export async function preloadPaperVocabularyTables({ build = work => work() } = {}) {
-  for (const table of [sharedCurriculumIndex, sharedSenseFamiliarity]) {
-    await new Promise(resolve => setImmediate(resolve))
-    try { build(table) } catch { /* 用到时照旧 */ }
-  }
+/** 服务启动后先读好上面两张表，一张一步，免得重启后头一份卷来读（BUB-554）。读坏了什么都不做：用到时再报。 */
+export function* paperVocabularyTableSteps() {
+  try { sharedCurriculumIndex() } catch { /* 用到时照旧 */ }
+  yield 'curriculum'
+  try { sharedSenseFamiliarity() } catch { /* 用到时照旧 */ }
+  yield 'sense-familiarity'
 }
 
 // 释义里的汉字二字组（单字释义就用单字），括号里的补充说明不算。

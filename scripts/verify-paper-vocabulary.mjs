@@ -10,7 +10,7 @@ import {
   isFunctionWord,
   markBlanks,
   paperVocabularyViewer,
-  preloadPaperVocabularyTables,
+  paperVocabularyTableSteps,
   readPaperVocabulary,
   readPaperVocabularyInTurns,
   reportOffSyllabus,
@@ -345,12 +345,13 @@ try {
 }
 check('unreadable paper refused', refused)
 
-// 两张共享表启动后先读好，一次一张；读坏了不出错，用到时再读（BUB-554）。
+// 两张共享表启动后先读好，一张一步，由服务的后台队列来跑（verify-startup-turns 看它真的跑了）（BUB-554）。
 {
-  const built = []
-  await preloadPaperVocabularyTables({ build: work => { built.push(work()); if (built.length === 1) throw new Error('bad table') } })
-  check('preload: both tables, each on its own, one failure does not stop the other', built.length === 2
-    && built[0] === sharedCurriculumIndex() && built[1] === sharedSenseFamiliarity())
+  const steps = paperVocabularyTableSteps()
+  const labels = [steps.next().value]
+  const first = sharedCurriculumIndex()
+  labels.push(steps.next().value)
+  check('preload: both tables, one a step', labels.join() === 'curriculum,sense-familiarity' && steps.next().done && first.size > 0 && sharedSenseFamiliarity().size > 0)
 }
 
 // 接口用的分步读法（BUB-554）：中途让出主线程，所以要守住版本、读权限，同时来的请求只算一次。

@@ -48,7 +48,7 @@ import { isVerbSense, pastTenseOnly, senseFitsForm } from '../../shared/paper-di
 import { exampleFrom, fillSenseExamples } from './senseExamples.mjs'
 import { createWordBreakdowns } from './wordBreakdown.mjs'
 import { isExtraEntryId } from './extraEntryCards.mjs'
-import { paperVocabularyViewer, preloadPaperVocabularyTables } from './paperVocabulary.mjs'
+import { paperVocabularyTableSteps, paperVocabularyViewer } from './paperVocabulary.mjs'
 import { enrichWithGaokao, sharedGaokaoVocabulary } from './gaokao.mjs'
 import { buildSenseCandidates, createSensePickAdapter } from './sensePick.mjs'
 import { createOtterFrequency, GROUP_TYPES } from './frequency.mjs'
@@ -57,6 +57,7 @@ import { sectionLabel } from './otter.mjs'
 import { formCounts } from './formBases.mjs'
 import { matchSideRows, selectionSpans, spanArgs } from './sideLookup.mjs'
 import { onSyllabus, preloadVocabTables, sharedVocabTables } from './vocabReport.mjs'
+import { runStepsSync } from './steps.mjs'
 import { runNamed, startNamed } from '../observability.mjs'
 // 词条的频次徽章等 insights worker 的上限：超时就不出徽章（词条照常）。
 const BADGE_WAIT_MS = 3000
@@ -96,6 +97,7 @@ export function createPaperDictionaryRuntime({
   loadOtterAsync = openOtterDictionaryAsync,
   onOtterLoad = () => {},
   otterRetryMs = 60_000,
+  buildTables = runStepsSync, // the server passes its queue (runSliced in api.mjs)
   senseAssets = createSenseAssets({ file: path.join(rootDir ?? '.', 'server', 'paper-dictionary', 'otter-data', 'sense-assets-v2.json') }),
 } = {}) {
   const enabled = featureEnabled(env)
@@ -147,8 +149,8 @@ export function createPaperDictionaryRuntime({
   if (enabled) {
     if (otterLoad === 'async') {
       startOtterLoad()
-      const build = work => runNamed('vocab-tables', work)
-      void preloadVocabTables(rootDir ?? '.', { build }).then(() => preloadPaperVocabularyTables({ build }))
+      void preloadVocabTables(rootDir ?? '.', { build: work => runNamed('vocab-tables', work) })
+        .then(() => buildTables(paperVocabularyTableSteps())).catch(() => { /* 用到时照旧读 */ })
     }
     else {
       otter = openOtterDictionary(rootDir)

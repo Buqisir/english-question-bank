@@ -18,6 +18,7 @@ export const BACKGROUND_TASKS = Object.freeze([
   'similar-vectors', // similar search
   'group-search', // find questions
   'question-groups',
+  'paper-vocabulary-tables', // the first paper vocabulary reads them itself until then
   'sense-assets', // pictures in dictionary entries; entries answer without them meanwhile
   'grammar-single-blank',
   'grammar-qc-queue', // the QC queue of one request

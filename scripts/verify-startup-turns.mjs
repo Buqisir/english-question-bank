@@ -44,7 +44,7 @@ try {
   const built = () => [...output.matchAll(/"ev":"background-build","task":"([\w-]+)"/gu)].map(match => match[1])
   const loaded = () => output.includes('"ev":"otter-dictionary-load"')
   const deadline = Date.now() + 90_000
-  const expected = ['sense-assets', 'listening-rec'] // what an empty library still builds
+  const expected = ['paper-vocabulary-tables', 'sense-assets', 'listening-rec'] // what an empty library still builds
   const finished = () => loaded() && expected.every(task => built().includes(task))
   while (Date.now() < deadline && child.exitCode === null && !finished()) {
     await new Promise(resolve => setTimeout(resolve, 250))
