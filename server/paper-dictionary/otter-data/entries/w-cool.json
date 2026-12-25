@@ -71,7 +71,7 @@
   ],
   "counts": {
     "gaokao": 15,
-    "mock": 172
+    "mock": 171
   },
   "unassignedCounts": {
     "gaokao": 1,
@@ -400,19 +400,6 @@
       "examples": []
     },
     {
-      "senseId": "w:cool#s9",
-      "pos": "n.",
-      "glossZh": "便携式保冷箱（cooler）",
-      "pronunciationId": "w:cool#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": []
-    },
-    {
       "senseId": "w:cool#s10",
       "pos": "adj.",
       "glossZh": "能接受的；不介意的（cool with）",
@@ -452,8 +439,8 @@
       "reason": "同形缩写或俚语"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-24",
   "relatedPhrases": [
     "w:cool-beans",
     "w:cool-down",

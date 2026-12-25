@@ -51,8 +51,8 @@
     }
   ],
   "counts": {
-    "gaokao": 0,
-    "mock": 0
+    "gaokao": 1,
+    "mock": 22
   },
   "unassignedCounts": {
     "gaokao": 0,
@@ -64,16 +64,74 @@
       "pos": "n.",
       "glossZh": "痛苦；苦难",
       "pronunciationId": "w:suffering#p-main",
-      "origin": "dictionary",
+      "origin": "gaokao",
       "counts": {
-        "gaokao": 0,
-        "mock": 0
+        "gaokao": 1,
+        "mock": 22
       },
-      "folded": true,
-      "examples": []
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:suffering#e-16762fc8d4869150",
+          "text": "After Charlie had a heart attack, Tindale says, she was prepared to put him to sleep, but Farber’s treatments eased her dog’s suffering so much that she was able to keep him alive for an additional five months.",
+          "source": {
+            "paperId": "paper-gaokao-2024-i",
+            "paperTitle": "2024年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2024-i:reading-b",
+            "locator": {
+              "paragraph": 3,
+              "paragraphId": "block:paper-gaokao-2024-i:reading-b:3",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 126,
+            "end": 135
+          }
+        },
+        {
+          "exampleId": "w:suffering#e-2f7d75ce5376ce91",
+          "text": "Coined in a 2021 tweet, it refers to a situation in which people read or watch a sci-fi story but focus on its futuristic tech – which, in the original stories, is often the very source of human suffering – rather than the story’s actual point.",
+          "source": {
+            "paperId": "paper-hz-2026-apr-gaosan-quality",
+            "paperTitle": "2025学年第二学期杭州市高三年级教学质量检测",
+            "groupId": "group:paper-hz-2026-apr-gaosan-quality:reading-d",
+            "locator": {
+              "paragraph": 2,
+              "paragraphId": "block:paper-hz-2026-apr-gaosan-quality:reading-d:2",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 195,
+            "end": 204
+          }
+        },
+        {
+          "exampleId": "w:suffering#e-bbd7bbbae8ac8361",
+          "text": "I’d gone through suffering since my diagnosis.",
+          "source": {
+            "paperId": "paper-mock-hubei-five-cities-2025-09-senior-three-first-quality-monitoring",
+            "paperTitle": "湖北省十堰、荆门、恩施、咸宁、黄石五地市州2026届高三第一次质量监测 英语试题",
+            "groupId": "group:paper-mock-hubei-five-cities-2025-09-senior-three-first-quality-monitoring:reading-b",
+            "locator": {
+              "paragraph": 1,
+              "paragraphId": "block:paper-mock-hubei-five-cities-2025-09-senior-three-first-quality-monitoring:reading-b:1",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 17,
+            "end": 26
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-22"
+  "version": 2,
+  "updatedAt": "2026-12-24"
 }

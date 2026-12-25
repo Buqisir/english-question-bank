@@ -57,8 +57,8 @@
     }
   ],
   "counts": {
-    "gaokao": 5,
-    "mock": 76
+    "gaokao": 4,
+    "mock": 61
   },
   "unassignedCounts": {
     "gaokao": 1,
@@ -258,60 +258,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:belong#s4",
-      "pos": "n.",
-      "glossZh": "归属感",
-      "pronunciationId": "w:belong#p-main",
-      "note": "名词 belonging，常用 a sense of belonging。",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 1,
-        "mock": 15
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:belong#e-26e2e576203af6df",
-          "text": "Children need a sense of belonging",
-          "source": {
-            "paperId": "paper-gaokao-2021-national-a",
-            "paperTitle": "2021年普通高等学校招生全国统一考试（全国甲卷）",
-            "groupId": "group:paper-gaokao-2021-national-a:reading-c",
-            "locator": {
-              "question": 31,
-              "questionId": "question:paper-gaokao-2021-national-a:31",
-              "option": "C",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 25,
-            "end": 34
-          }
-        },
-        {
-          "exampleId": "w:belong#e-acc85858a6f98599",
-          "text": "Unlike the home or work setting, these environments – from ancient public squares to today’s cafés – have long been essential hubs (中心) of connection, fostering a sense of belonging, lively interaction, and community spirit.",
-          "source": {
-            "paperId": "paper-mock-chongqing-bashu-2026-05-tenth",
-            "paperTitle": "巴蜀中学2026届高考适应性月考卷（十）",
-            "groupId": "group:paper-mock-chongqing-bashu-2026-05-tenth:reading-c",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-c:2",
-              "sentence": 3
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 172,
-            "end": 181
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -320,6 +266,6 @@
       "reason": "单数属于罕见用法；通常用复数 belongings。"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-24"
 }

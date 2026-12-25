@@ -76,7 +76,7 @@
     {
       "senseId": "w:manufacture#s2",
       "pos": "n.",
-      "glossZh": "制造；制造业",
+      "glossZh": "制造",
       "pronunciationId": "w:manufacture#p-main",
       "origin": "dictionary",
       "counts": {
@@ -88,6 +88,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-22"
+  "version": 3,
+  "updatedAt": "2026-12-24"
 }

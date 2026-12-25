@@ -89,10 +89,10 @@ export const textWords = text => text.replace(new RegExp(`[（(][^()（）]*[${H
 /** 题干、选项的词数：1998、30% 这类也算一个。 */
 export const choiceWords = text => text.split(WORD_BREAK).filter(part => /[A-Za-z0-9]/u.test(part)).length
 
-const TABLE_FILES = ['words.json', 'passages.json', 'senses.json'].map(name => path.join(VOCAB_REPORT_DATA_DIR, name))
+const TABLE_FILES = [...['words.json', 'passages.json', 'senses.json'].map(name => path.join(VOCAB_REPORT_DATA_DIR, name)), 'server/paper-dictionary/otter-data/sense-moves.json']
 const parseTables = texts => {
-  const [words, passages, senses] = texts.map(text => JSON.parse(text))
-  return vocabReportTables({ words, passages, senses })
+  const [words, passages, senses, { moves }] = texts.map(text => JSON.parse(text))
+  return vocabReportTables({ words, passages, senses, moves })
 }
 export function readVocabReportTables(rootDir) {
   return parseTables(TABLE_FILES.map(name => readFileSync(path.join(rootDir, name), 'utf8')))
@@ -118,18 +118,37 @@ export async function preloadVocabTableSteps(rootDir) {
         yield `vocab-report:${path.basename(TABLE_FILES[at], '.json')}`
       }
       if (!parsed.length || sharedTables.has(root)) return
-      const [words, passages, senses] = parsed
-      sharedTables.set(root, vocabReportTables({ words, passages, senses }))
+      const [words, passages, senses, { moves }] = parsed
+      sharedTables.set(root, vocabReportTables({ words, passages, senses, moves }))
       yield 'vocab-report:tables'
     } catch { /* sharedVocabTables 用到时照旧 */ }
   })()
 }
-export function vocabReportTables({ words, passages, senses }) {
+/** moves：撤下的义项 → 现在的义项（sense-moves.json）。表按判的时候的编号记，判过的跟着义项走：paint 的「画作」搬到 painting，不用重判。 */
+export function vocabReportTables({ words, passages, senses: written, moves = {} }) {
+  const senses = movedSenses(written, moves)
   const version = sha(JSON.stringify([VOCAB_REPORT_RULES, words, passages, senses]))
   const judged = new Map()
   for (const [entryId, list] of Object.entries(senses.judged ?? {})) for (const id of list) judged.set(`${entryId}#${id}`, false)
   for (const id of Object.keys(senses.unfamiliar ?? {})) judged.set(id, true)
   return { version, words: new Map(Object.entries(words.words)), passages: passages.passages ?? {}, judged, unfamiliar: senses.unfamiliar ?? {}, sources: senses.sources ?? [] }
+}
+
+function movedSenses(senses, moves) {
+  const unfamiliar = { ...senses.unfamiliar }
+  const judged = Object.fromEntries(Object.entries(senses.judged ?? {}).map(([entryId, list]) => [entryId, [...list]]))
+  const kept = id => (Object.hasOwn(moves, id) ? moves[id] : id)
+  const known = id => Object.hasOwn(unfamiliar, id) || (judged[id.split('#')[0]] ?? []).includes(id.split('#')[1])
+  const own = new Set(Object.values(moves).filter(id => id && known(id)))
+  // 几条并成一条、有的算生义有的不算时，算生义；去处自己判过的不动。
+  for (const [from, to] of Object.entries(moves)) {
+    if (to && !own.has(to) && Object.hasOwn(unfamiliar, from)) unfamiliar[to] ??= { ...unfamiliar[from], from: from.split('#')[0] }
+  }
+  for (const [from, to] of Object.entries(moves)) {
+    if (to && !known(to) && known(from)) (judged[to.split('#')[0]] ??= []).push(to.split('#')[1])
+  }
+  for (const [id, item] of Object.entries(unfamiliar)) if (item.taught?.some(sense => kept(sense) !== sense)) unfamiliar[id] = { ...item, taught: item.taught.map(kept).filter(Boolean) }
+  return { ...senses, unfamiliar, judged }
 }
 
 const rankOf = ({ lists = [], yiwuLists = [] }) => yiwuLists.length ? RANK.junior
@@ -685,7 +704,7 @@ export function* reportSteps({ paperId, passages, senseRows, lexicon, tables, te
         const { hit: around, ...sentence } = inSentence(row.start, row.end)
         senses.push({ ...place, start: row.start, end: row.end, ...sentence, ...(around ? { quote: quoteOf(around.text, row.start - around.from, row.end - around.from) } : {}), word, nth: wordOrdinal(block.text, word, points.slice(0, row.start).join('').length), senseId: row.senseId, by: item.by,
           ...(item.taught ? { taughtFrom: item.taught }
-            : { taught: mergeGlosses(item.by === 'pep-junior-old' ? junior.get(row.senseId.split('#')[0]) : [], textbook.get(item.headword) ?? []).join('；') || null }) })
+            : { taught: mergeGlosses(item.by === 'pep-junior-old' ? junior.get(item.from ?? row.senseId.split('#')[0]) : [], textbook.get(item.headword) ?? []).join('；') || null }) })
       }
       for (const state of seen.values()) if (state === 'pending') pendingSenses += 1
       offset = end + 1

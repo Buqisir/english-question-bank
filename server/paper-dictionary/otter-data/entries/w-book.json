@@ -59,8 +59,8 @@
     }
   ],
   "counts": {
-    "gaokao": 185,
-    "mock": 904
+    "gaokao": 184,
+    "mock": 888
   },
   "unassignedCounts": {
     "gaokao": 1,
@@ -211,60 +211,6 @@
       ]
     },
     {
-      "senseId": "w:book#s3",
-      "pos": "n.",
-      "glossZh": "预订；预约",
-      "pronunciationId": "w:book#p-main",
-      "note": "booking。",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 1,
-        "mock": 16
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:book#e-0b30cbab059601a9",
-          "text": "Make a booking.",
-          "source": {
-            "paperId": "paper-gaokao-2021-ii",
-            "paperTitle": "2021年普通高等学校招生全国统一考试（新高考Ⅱ）英语试题",
-            "groupId": "group:paper-gaokao-2021-ii:reading-a",
-            "locator": {
-              "question": 21,
-              "questionId": "question:paper-gaokao-2021-ii:21",
-              "option": "C",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 7,
-            "end": 14
-          }
-        },
-        {
-          "exampleId": "w:book#e-006e3834c4485d64",
-          "text": "“If I don’t have a booking at a special __49__, I like to perform on the streets of Edinburgh.",
-          "source": {
-            "paperId": "paper-mock-chongqing-bashu-2026-10-sixth",
-            "paperTitle": "重庆市巴蜀中学校高2026届第六次质量检测",
-            "groupId": "group:paper-mock-chongqing-bashu-2026-10-sixth:cloze",
-            "locator": {
-              "paragraph": 5,
-              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:11",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 19,
-            "end": 26
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:book#s4",
       "pos": "n.",
       "glossZh": "账簿；记录册",
@@ -344,8 +290,8 @@
       "reason": "专业或方言义。"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-24",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

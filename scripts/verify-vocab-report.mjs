@@ -146,6 +146,18 @@ try {
   }
   console.log(`ok 判断表：${Object.keys(files.words.words).length} 个词形、${Object.keys(files.passages.passages).length} 篇、${Object.keys(files.senses.unfamiliar).length} 个生义，没有句子、定义原文和释义`)
 
+  // 义项撤下、搬到别的词条后，判过的跟过去（paint 的「画作」→ painting），课本释义仍按原来的词查。
+  {
+    const senses = { sources: [], unfamiliar: { 'w:a#s1': { by: 'pep-junior-old' }, 'w:c#s1': { by: 'dictionary', taught: ['w:a#s2', 'w:c#s2'] } }, judged: { 'w:a': ['s2', 's3', 's4'], 'w:d': ['s1'] } }
+    const moved = vocabReportTables({ words: { words: {} }, passages: {}, senses, moves: { 'w:a#s1': 'w:b#s1', 'w:a#s2': 'w:b#s1', 'w:a#s3': 'w:b#s2', 'w:a#s4': null, 'w:x#s1': 'w:d#s1' } })
+    assert.deepEqual([moved.judged.get('w:b#s1'), moved.judged.get('w:b#s2'), moved.judged.get('w:b#s3'), moved.judged.get('w:d#s1')], [true, false, undefined, false])
+    assert.deepEqual([moved.unfamiliar['w:b#s1'], moved.unfamiliar['w:c#s1'].taught], [{ by: 'pep-junior-old', from: 'w:a' }, ['w:b#s1', 'w:c#s2']])
+    // 真表里搬走的义项，判过的在新编号上都查得到。
+    const { moves } = JSON.parse(readFileSync(path.join(rootDir, 'server/paper-dictionary/otter-data/sense-moves.json'), 'utf8'))
+    for (const [from, to] of Object.entries(moves)) if (to && tables.judged.has(from)) assert(tables.judged.has(to), `${from} 判过，搬到 ${to} 后查不到`)
+    assert.equal(tables.judged.get('w:painting#s1'), false)
+  }
+
   // 红词固定检查：拆得到课标词头的，每个都要有理由；理由对不上现在拆出来的也报错。派生词的基础词要真是基础词。
   const checked = JSON.parse(readFileSync(path.join(rootDir, 'scripts/paper-dictionary/vocab-report/red-reasons.json'), 'utf8'))
   // 词典里算已知的也要查：课标只收了派生词的词根（curriculumRoot，locate ← location）、课标词的派生词（indexTier derived）。
@@ -540,9 +552,10 @@ try {
   // ---- 4b. 主线程共用的判断表：预读好之后，点词和本卷词汇拿同一份，不再同步读文件（BUB-653） ----
   {
     const root = path.join(directory, 'tables-root')
-    cpSync(path.join(rootDir, VOCAB_REPORT_DATA_DIR), path.join(root, VOCAB_REPORT_DATA_DIR), { recursive: true })
+    // 义项改挂表也在预读的几份里（判过的跟着义项走）。
+    for (const item of [VOCAB_REPORT_DATA_DIR, 'server/paper-dictionary/otter-data/sense-moves.json']) cpSync(path.join(rootDir, item), path.join(root, item), { recursive: true })
     const steps = [...await preloadVocabTableSteps(root)]
-    assert.deepEqual(steps, ['words', 'passages', 'senses', 'tables'].map(name => `vocab-report:${name}`), '一步一张表')
+    assert.deepEqual(steps, ['words', 'passages', 'senses', 'sense-moves', 'tables'].map(name => `vocab-report:${name}`), '一步一张表')
     rmSync(root, { recursive: true, force: true })
     const shared = sharedVocabTables(root)
     assert.equal(shared.version, tables.version, '预读的和直接读的一样')

@@ -53,7 +53,7 @@
   ],
   "counts": {
     "gaokao": 28,
-    "mock": 215
+    "mock": 214
   },
   "unassignedCounts": {
     "gaokao": 10,
@@ -440,39 +440,6 @@
       ]
     },
     {
-      "senseId": "w:cut#s19",
-      "pos": "n.",
-      "glossZh": "（供扦插的）插枝；插穗（cutting）",
-      "pronunciationId": "w:cut#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:cut#e-a3a61b20067fa01f",
-          "text": "Start by removing the lower leaves from each cutting, leaving one or two leaves on the stems (茎).",
-          "source": {
-            "paperId": "paper-mock-henan-zhengzhou-2026-04-second",
-            "paperTitle": "郑州市2026年高中毕业年级第二次质量预测英语试题",
-            "groupId": "group:paper-mock-henan-zhengzhou-2026-04-second:seven-choices",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-mock-henan-zhengzhou-2026-04-second:seven-choices:3",
-              "sentence": 3
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 45,
-            "end": 52
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:cut#s-new-f663ccbb0536ffd3",
       "pos": "v.",
       "glossZh": "切断（电、水等的供应）",
@@ -492,8 +459,8 @@
       "reason": "俚语或专门义"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-23",
+  "version": 5,
+  "updatedAt": "2026-12-24",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [
