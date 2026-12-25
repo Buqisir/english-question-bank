@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Button } from '../../shared-ui/Button'
 import { ChipToggle } from '../../shared-ui/Chip'
+import { ChoiceList } from '../../shared-ui/ChoiceList'
 import { InfoButton } from '../../shared-ui/InfoButton'
 import { Notice } from '../../shared-ui/Notice'
 import { StickyActionBar } from '../../shared-ui/StickyActionBar'
@@ -37,12 +38,14 @@ export function MaterialAnswerView({ entries, state, player, audio, audioBlocked
   const questions = <div className="material-answer-questions">
     {entries.map((entry, index) => <fieldset key={entry.id} className="notebook-choices" disabled={state.unlocking}>
       <legend className="notebook-paper" lang="en">{entry.question.questionNo}. {entry.question.stem}</legend>
-      {entry.question.options.map(option => <label className="notebook-choice" key={option.optionId}>
+      {wide ? entry.question.options.map(option => <label className="notebook-choice" key={option.optionId}>
         <input type="radio" name={`material-answer-${entry.id}`} checked={state.answers[index].choice === option.optionId}
           onChange={() => onPick(index, option.optionId)} />
-        {wide ? <span className="notebook-paper" lang="en">{option.label}. {option.text}</span>
-          : <><span className="notebook-choice-letter" aria-hidden="true">{option.label}</span><span className="notebook-paper" lang="en">{option.text}</span></>}
-      </label>)}
+        <span className="notebook-paper" lang="en">{option.label}. {option.text}</span>
+      </label>)
+        : <ChoiceList name={`material-answer-${entry.id}`} picked={state.answers[index].choice} onPick={optionId => onPick(index, optionId)}
+          items={entry.question.options.map(option => ({ id: option.optionId, letter: option.label,
+            text: <span className="notebook-paper" lang="en">{option.text}</span> }))} />}
     </fieldset>)}
   </div>
   // 雾薄荷每页一处：没选完时是「播放」，都选好了换到「核对答案」。
