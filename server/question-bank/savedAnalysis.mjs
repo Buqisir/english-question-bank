@@ -1,6 +1,6 @@
 // 读写已经存下的解析结果和话题标签。
 import { randomUUID } from 'node:crypto'
-import { normalizeTopicLabelPayload } from '../../shared/topics/topicTaxonomy.mjs'
+import { clampConfidence, normalizeTopicLabelPayload } from '../../shared/topics/topicTaxonomy.mjs'
 import { openDatabase } from '../user-data/bankDatabase.mjs'
 import { optionalString, normalizeAnswerValue } from './payload.mjs'
 

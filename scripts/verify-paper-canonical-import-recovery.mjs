@@ -2111,6 +2111,28 @@ function verifyRound9Boundaries() {
     assert.equal(fresh.publish.versionName, 'v4')
   })
 
+  // BUB-711: a rollback from before `.rollback-backups` deleted its `.latest-prev-*` copy before its journal.
+  // Stopped between the two, recovery only has the journal left to remove.
+  for (const oldName of [true, false]) round9(`A-old-journal-${oldName ? 'cleaned' : 'lost-backup'}`, ctx => {
+    assert.equal(ctx.ordinary().status, 'published')
+    assert.equal(ctx.ordinary().status, 'published')
+    assert.equal(rollbackPaperImportPublication({
+      paperAssetsDir: ctx.root, db: ctx.bank, paperId: importPaperId, versionName: 'v1',
+    }).status, 'rolled_back')
+    const id = '00000000-0000-0000-0000-000000000711'
+    writeFileSync(ctx.importMarker, JSON.stringify({
+      schemaVersion: 'paper-import-latest-swap-v1', phase: 'latest_prepared', operation: 'rollback', targetVersion: 'v1',
+      tempLatest: `.latest-tmp-${id}`, previousLatest: oldName ? `.latest-prev-${id}` : `.rollback-backups/${id}`, hadLatest: true,
+    }))
+    const latest = snapshotTree(ctx.latest)
+    const recover = () => recoverInterruptedPaperImportPublish({ db: ctx.bank, paperAssetsDir: ctx.root, paperId: importPaperId })
+    if (oldName) assert.equal(recover().finalized, true)
+    else assert.throws(recover, error => error.code === 'ROLLBACK_EVIDENCE_AMBIGUOUS' && !(error.cause instanceof ReferenceError))
+    assert.equal(existsSync(ctx.importMarker), !oldName)
+    assert.equal(ctx.currentVersion(), 'v1')
+    assert.deepEqual(snapshotTree(ctx.latest), latest)
+  })
+
   round9('A-immediate-legacy', ctx => {
     assert.equal(ctx.ordinary().status, 'published')
     assert.equal(ctx.ordinary().status, 'published')

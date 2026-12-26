@@ -72,6 +72,7 @@
 | `reviewUploadMetrics.test.mjs` (`server/import-review/`) | BUB-492：捕获导题上传、定稿分段日志丢了每段自己的主线程 CPU 和读盘，以及卡顿日志认不出正在跑哪一段 |
 | `questionGroupListCache.test.mjs` (`server/question-bank/`) | BUB-477：捕获题库写入后整份题组列表仍用旧缓存（WAL 和普通日志两种模式、同一时刻连续写、WAL 检查点后重用）、题库没变时不重建、缓存条目数、BUB-487 同一份同一时间只建一次（建的时候来的请求等它）和建的时候发布不进缓存、草稿卷按钮状态和按草稿重建的结果不一致；员工和普通读者分开缓存的 HTTP 检查在 `verify-user-scope.mjs` |
 | `questionGroupOrder.test.mjs` (`server/question-bank/`) | BUB-488：捕获题组列表排序（按卷、按卷内位置）又去读篇章正文、试卷和题组的整行（冷启动时一片就要把这几张表读一遍）：查询计划必须走 `idx_passages_id_source`、`idx_question_groups_list_order`、`idx_sources_list_order` 三个覆盖索引，有没有这些索引排出来都和原来的连表排序同一个顺序（含按年份/地区筛选），`schema.sql` 里有这三个索引 |
+| `topicLabels.test.mjs` (`server/question-bank/`) | BUB-711：捕获保存题组话题标签时报错（曾用了没定义的 `clampConfidence`），以及置信度没压到 0 到 1 之间 |
 | `reviewFileRegistry.test.mjs` (`shared/import-storage/`) | 存储规则 ADR-0028：捕获送审文件未登记仍收、超预算或内嵌长 base64（≥64 KiB）不拦、旧格式 rule.json 被新预算误拦 |
 | `sourceReferenceFigureFiles.test.mjs` (`server/paper-import/`) | BUB-493 存储规则 S1/S2：写作配图分离存（`source-references/figures/<sha>.png`）后读回不逐字节一致、文件缺失/被改/改名仍放行、答案页 dataUrl 变化、登记表不收配图或仍收内嵌 base64、送审前没分离或误改已封存原样的 sidecar、发布目录多写/少写配图 |
 | `verify-figure-block.mjs` | BUB-619 图形块：坏数据或对不上的构件引用没被拒收、编译时丢了构件、卷面或手机上字出框、打印占的地方和原图不一样、打印带出高亮层，以及没有图形块的卷打印被改动 |
@@ -419,6 +420,7 @@ verifiers test historical libraries and do not require a live Orb controller.
 | `verify-motion-tokens.mjs` | motion-pass gate: `app/src/**/*.css` (excluding PaperSurface.css contract file) has no `ease-in`, no `transition: all`, and no bare hand-written transition/animation durations outside `token-exempt`-tagged loading or signature moments | yes |
 | `verify-lecture-panel-css.mjs` | lecture-css-restore gate: 讲评五解析面板 (pi-ps-analysis/cloze/gf/seven/writing) 活 TSX 用到的每个类必须有 CSS 定义或在 hook-only 白名单（含白名单防陈旧 + paperBrowsePage.css @import 加载链断言）——retire 刀样式陪葬事故的可执行形态 | yes |
 | `verify-unused-css.mjs` | BUB-670：捕获删了组件没删样式，或新写的样式里 class 拼错、从没人用（2026-12-23 清出约 3,600 行，App.css 占一半多）。例外写进脚本里的 KEEP 名单并注明理由。顺带查 `App.css` 只有 `@import`，不写规则 | yes |
+| `verify-undefined-names.mjs` | BUB-711：捕获 `server`、`shared`、`scripts` 的 `.mjs` 用了没定义的名字（漏 import、删了函数没删调用）。这些目录没有类型检查，要走到那一行才报错；2026-12-26 查出 3 处，其中一处让旧格式的回滚记录永远恢复不了。用 app 里的 ESLint 只跑 `no-undef`，约 20 秒 | yes |
 | `verify-solid-button-hover.mjs` | BUB-699：捕获鼠标指着主键、「答对」「答错」这类实心键时，底色被同一个样式文件里普通键的淡灰悬停底盖掉（`button:hover:not(:disabled)` 权重比主键高）。只比同一个文件里外层对得上的键；跨文件的、带 class 的普通键不查 | yes |
 | `verify-radius-family.mjs` | design-canon-v2 gate: every `border-radius` in `app/src/**/*.css` is in the DESIGN.md radius ladder {0, 4, 8, 12, 16, 999px, 50%}; historical off-family literals grandfathered per file×value as a shrink-only ratchet (the 77 `6px` removed from the family 2026-11-13 were migrated the same day; one print-only rule remains) | yes |
 | `verify-page-width.mjs` | 版心 gate (DESIGN.md §5, Owner 2026-12-07): any `width` / `max-width` / `min-width` literal ≥ 640px in `app/src/**/*.css` must be in the per-file baseline (paper pages, popovers, table min-widths; shrink-only ratchet), and every `AppTopbar` outside the paper pages must pass `pageWidth` so the topbar shares the page column | yes |

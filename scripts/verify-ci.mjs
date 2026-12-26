@@ -65,6 +65,7 @@ const storageScripts = [
   'server/import-review/reviewUploadMetrics.test.mjs',
   'server/question-bank/questionGroupListCache.test.mjs',
   'server/question-bank/questionGroupOrder.test.mjs',
+  'server/question-bank/topicLabels.test.mjs',
   'shared/import-storage/reviewFileRegistry.test.mjs',
   'server/paper-import/sourceReferenceFigureFiles.test.mjs',
   'scripts/import-pipeline/review-upload.test.mjs',
@@ -406,6 +407,7 @@ const registry = {
   'scripts/verify-motion-tokens.mjs',
   'scripts/verify-lecture-panel-css.mjs',
   'scripts/verify-unused-css.mjs',
+  'scripts/verify-undefined-names.mjs',
   'scripts/verify-solid-button-hover.mjs',
   'scripts/verify-radius-family.mjs',
   'scripts/verify-page-width.mjs',
@@ -616,6 +618,7 @@ const paperDataScripts = [
   'scripts/verify-paper-group-ownership.mjs',
   'scripts/verify-import-pagination-qa.mjs',
   'scripts/verify-paper-canonical-import-pilot-fixes.mjs',
+  'scripts/verify-undefined-names.mjs',
 ]
 const securityScripts = [
   'scripts/verify-paper-group-ownership.mjs',
@@ -643,6 +646,7 @@ const securityScripts = [
   'scripts/verify-paper-translation-cache.mjs',
   'scripts/verify-paper-translation-routes.mjs',
   'scripts/verify-unused-css.mjs',
+  'scripts/verify-undefined-names.mjs',
 ]
 const uniqueRegistered = (scripts) => [...new Set(scripts)].filter(
   (script) => registry.scripts.includes(script),
@@ -678,6 +682,8 @@ const sentenceAnalysisScripts = uniqueRegistered([
 ])
 // 删组件留下的样式在哪一档都可能出现（讲评面板算 paper 档），这条只要约 2 秒，两档都带上（BUB-670）。
 paperScripts.push('scripts/verify-unused-css.mjs')
+// 没定义的名字在哪一档改代码都可能出现，除界面档外都带上，约 20 到 30 秒（BUB-711）。
+paperScripts.push('scripts/verify-undefined-names.mjs')
 paperScripts.push(...sentenceAnalysisScripts.filter((script) => !paperScripts.includes(script)))
 // Full retains process/scheduler/policy metatests and the OCR responsiveness
 // diagnostic; ordinary feature work excludes them from the derived set, rather
@@ -706,8 +712,9 @@ const featureScripts = uniqueRegistered([
   'scripts/verify-listening-signal.mjs',
   // The shared HTTP client also remains covered for ordinary feature changes.
   'scripts/verify-h11a-http-client.mjs',
-  // Explicit because paper and security carry it too (BUB-670).
+  // Explicit because paper and security carry them too (BUB-670, BUB-711).
   'scripts/verify-unused-css.mjs',
+  'scripts/verify-undefined-names.mjs',
 ])
 const importPaperScripts = uniqueRegistered([
   'scripts/verify-import-pagination-qa.mjs',
@@ -743,6 +750,7 @@ const importPaperScripts = uniqueRegistered([
   'scripts/verify-print-renderer.mjs',
   'scripts/verify-figure-render.mjs',
   'scripts/verify-import-paper-routing.mjs',
+  'scripts/verify-undefined-names.mjs',
 ])
 // Owner 2026-12-06 (CI split across runners): a long check runs as several
 // registered entries so the parts can land on different runners. Packs and

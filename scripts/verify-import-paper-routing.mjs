@@ -28,6 +28,10 @@ assert.equal(materialization.pack, 'import-paper')
 const ownershipGuard = 'scripts/verify-paper-group-ownership.mjs'
 assert.equal(materialization.scripts.filter(script => script === ownershipGuard).length, 1,
   'import pack runs the ownership layer exactly once')
+// 查没定义的名字的检查管的是所有脚本，不算导题自己的一层，和 ownership 一样单独数（BUB-711）。
+const undefinedNames = 'scripts/verify-undefined-names.mjs'
+assert.equal(materialization.scripts.filter(script => script === undefinedNames).length, 1,
+  'import pack runs the undefined-name check exactly once')
 // CI registers some long checks as parts (verify-ci.mjs splitChecks); count each
 // parent check once so the bounds keep measuring independent failure layers.
 const { splitChecks } = JSON.parse(spawnSync(process.execPath, ['scripts/verify-ci.mjs', '--list-json'], {
@@ -35,7 +39,7 @@ const { splitChecks } = JSON.parse(spawnSync(process.execPath, ['scripts/verify-
 }).stdout)
 const parentOf = script => Object.keys(splitChecks).find(parent => splitChecks[parent].includes(script)) ?? script
 const materializationChecks = [...new Set(materialization.scripts.map(parentOf))]
-const importFailureLayers = materializationChecks.filter(script => script !== ownershipGuard)
+const importFailureLayers = materializationChecks.filter(script => script !== ownershipGuard && script !== undefinedNames)
 assert(importFailureLayers.length >= 10, 'import pack keeps independent failure layers')
 assert(importFailureLayers.length <= 32, 'import pack includes signal audio, Review target, summary, search metadata and public consumer failure layers')
 for (const required of [

@@ -94,7 +94,7 @@ function optionalString(value) {
   return typeof value === 'string' ? value.trim() : ''
 }
 
-function clampConfidence(value) {
+export function clampConfidence(value) {
   const number = Number(value)
   if (!Number.isFinite(number)) return 0
   return Math.max(0, Math.min(1, number))
