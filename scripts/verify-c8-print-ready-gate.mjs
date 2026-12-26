@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { readApiSource } from './lib/apiSource.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const rootDir = path.resolve(__dirname, '..')
@@ -25,7 +26,7 @@ function assert(name, condition, details = '') {
 
 console.log('C8 verify: print-ready gate')
 
-const server = read('server/api.mjs')
+const server = readApiSource()
 const draftStore = read('server/draft-paper/draftPaperStore.mjs')
 
 assert('server exports shared isGroupPrintReady gate', /export function isGroupPrintReady\(db,\s*groupId\)/.test(server))

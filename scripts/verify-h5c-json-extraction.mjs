@@ -13,6 +13,7 @@ import {
   extractFirstJson,
   safeTruncate,
 } from '../server/ai-providers/jsonExtraction.mjs'
+import { readApiSource } from './lib/apiSource.mjs'
 import { createVerifier, readText, repoRootFrom } from './lib/verifyScope.mjs'
 
 const root = repoRootFrom(import.meta.url)
@@ -90,7 +91,7 @@ verifier.assert(safeTruncate('abcdef', 3) === 'abc…', 'safeTruncate truncates 
 verifier.assert(safeTruncate(123) === '', 'safeTruncate non-string -> empty')
 
 verifier.section('Extraction seam')
-const apiSource = readText(root, 'server/api.mjs')
+const apiSource = readApiSource()
 const moduleSource = readText(root, 'server/ai-providers/jsonExtraction.mjs')
 
 const moved = [
@@ -119,6 +120,6 @@ verifier.assert(!/function extractBalancedJson\(/.test(apiSource) && !/function 
 verifier.assert(/function extractBalancedJsonCandidates\(/.test(moduleSource), 'live extractBalancedJsonCandidates retained in module')
 // no circular import
 verifier.assert(!/from ['"]\.\.\/api\.mjs['"]/.test(moduleSource) && !/from ['"]\.\.\/\.\.\/server\/api\.mjs['"]/.test(moduleSource), 'module does not import from api.mjs')
-verifier.assert(apiSource.includes("from './ai-providers/jsonExtraction.mjs'"), 'api.mjs imports the extracted leaf')
+verifier.assert(apiSource.includes("from '../ai-providers/jsonExtraction.mjs'"), 'api.mjs imports the extracted leaf')
 
 verifier.summary()

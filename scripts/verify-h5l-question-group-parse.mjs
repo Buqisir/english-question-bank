@@ -29,6 +29,7 @@ import {
   createQuestionGroupParseImplementation,
 } from '../server/ai-parse/questionGroupParseService.mjs'
 import * as moduleNamespace from '../server/ai-parse/questionGroupParseService.mjs'
+import { readApiSource } from './lib/apiSource.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const repoRoot = path.resolve(__dirname, '..')
@@ -529,8 +530,8 @@ function assertSourceGuards() {
 //    This is the H5-L truth that supersedes any "api.mjs defines parse*ByQuestionGroup" proxy.
 // ============================================================
 function assertApiIntegration() {
-  const apiSrc = readFileSync(path.join(repoRoot, 'server', 'api.mjs'), 'utf8')
-  assert('api.mjs imports createQuestionGroupParseImplementation', /import\s*\{\s*createQuestionGroupParseImplementation\s*\}\s*from\s*'\.\/ai-parse\/questionGroupParseService\.mjs'/.test(apiSrc))
+  const apiSrc = readApiSource()
+  assert('api.mjs imports createQuestionGroupParseImplementation', /import\s*\{\s*createQuestionGroupParseImplementation\s*\}\s*from\s*'\.\/questionGroupParseService\.mjs'/.test(apiSrc))
   assert('api.mjs calls the factory', /createQuestionGroupParseImplementation\(\{/.test(apiSrc))
   // The 4 owners are no longer DEFINED with a body in api.mjs — only the thin hoisted wrappers remain.
   // The wrapper bodies delegate to the *Impl bindings, so assert the impl aliases exist.

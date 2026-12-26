@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 import { Readable } from 'node:stream'
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { readApiSource } from './lib/apiSource.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const rootDir = path.resolve(__dirname, '..')
@@ -32,6 +33,7 @@ console.log('H1 verify: router skeleton')
 
 const routerSource = read('server/router/index.mjs')
 const apiSource = read('server/api.mjs')
+const apiAndParts = readApiSource()
 const verifyCiSource = read('scripts/verify-ci.mjs')
 const scriptsReadme = read('scripts/README.md')
 
@@ -123,10 +125,15 @@ assert('readJsonRouteBody emits no U+FFFD on chunk-split multi-byte UTF-8', !utf
 assert('api imports router skeleton', apiSource.includes("from './router/index.mjs'"))
 assert('api defines H1 route registry', /const h1Routes = \[/.test(apiSource))
 assert('api moves only health route into H1 registry', /defineRoute\('GET', \/\^\\\/api\\\/health/.test(apiSource))
-assert('api no longer has inline health if branch', !apiSource.includes("url.pathname === '/api/health'"))
+assert('api no longer has inline health if branch', !apiAndParts.includes("url.pathname === '/api/health'"))
 assert('api uses server route registry', apiSource.includes('await runRoutes(serverRoutes'))
 // Health check S9 (Owner 2026-12-09): every /api/ai/* route is gone, inline ones included.
-assert('api has no /api/ai/* routes left', !apiSource.includes("'/api/ai/"))
+assert('api has no /api/ai/* routes left', !apiAndParts.includes("'/api/ai/"))
+// BUB-670: api.mjs wires the parts together; a part that imports it back would load in a cycle.
+const importsApi = readdirSync(path.join(rootDir, 'server'), { recursive: true })
+  .filter((file) => file.endsWith('.mjs') && !file.endsWith('.test.mjs') && !file.split(path.sep).includes('node_modules'))
+  .filter((file) => /(?:from|import)\s*\(?\s*['"][^'"]*\/api\.mjs['"]/u.test(read(path.join('server', file))))
+assert('no server module imports api.mjs', importsApi.length === 0, importsApi.join(', '))
 assert('router does not contain Draft Paper routes', !/draft-papers|my-space|paper-import|exports\/pdf/.test(routerSource))
 assert('verify-ci includes H1 router skeleton verify', verifyCiSource.includes('verify-h1-router-skeleton.mjs'))
 assert('scripts README documents H1 router skeleton verify', scriptsReadme.includes('verify-h1-router-skeleton.mjs'))

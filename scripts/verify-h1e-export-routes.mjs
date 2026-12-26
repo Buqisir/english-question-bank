@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createExportRoutes } from '../server/exports/exportRoutes.mjs'
+import { readApiSource } from './lib/apiSource.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const rootDir = path.resolve(__dirname, '..')
@@ -48,7 +49,7 @@ function routeByPath(routes, pathname, method = 'POST') {
 
 console.log('H1-E verify: export route extraction')
 
-const api = read('server/api.mjs')
+const api = readApiSource()
 const routeSource = read('server/exports/exportRoutes.mjs')
 const verifyCi = read('scripts/verify-ci.mjs')
 const scriptsReadme = read('scripts/README.md')

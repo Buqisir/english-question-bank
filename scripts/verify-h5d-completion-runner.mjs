@@ -23,6 +23,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { createCompletionRunner } from '../server/ai-providers/completionRunner.mjs'
+import { readApiSource } from './lib/apiSource.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const repoRoot = path.resolve(__dirname, '..')
@@ -105,7 +106,7 @@ async function run() {
   // ========================================================================
   // 1. Re-import surface / used-but-undefined guard (the H5-B lesson)
   // ========================================================================
-  const apiSource = readFileSync(path.join(repoRoot, 'server/api.mjs'), 'utf8')
+  const apiSource = readApiSource()
 
   // The full move-set returned by the factory.
   const moveSet = [

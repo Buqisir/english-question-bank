@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createQuestionGroupRoutes } from '../server/question-bank/questionGroupRoutes.mjs'
+import { readApiSource } from './lib/apiSource.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const rootDir = path.resolve(__dirname, '..')
@@ -102,7 +103,9 @@ async function dispatch(routes, method, pathname, context, body = {}) {
 
 console.log('H1-G verify: question-group route extraction')
 
-const api = read('server/api.mjs')
+const api = readApiSource()
+// 只看 serverContext 那一段：函数搬出去以后 api.mjs 开头也 import 同样的名字。
+const contextSource = /const serverContext = \{([\s\S]*?)\n\}/.exec(api)?.[1] || ''
 const routeSource = read('server/question-bank/questionGroupRoutes.mjs')
 const verifyCi = read('scripts/verify-ci.mjs')
 const scriptsReadme = read('scripts/README.md')
@@ -154,7 +157,7 @@ for (const contextName of [
   'saveSevenChoicesParseResult',
   'updateQuestionGroup',
 ]) {
-  assert(`api exposes ${contextName} through context`, new RegExp(`\\b${contextName},`).test(api))
+  assert(`api exposes ${contextName} through context`, new RegExp(`\\b${contextName},`).test(contextSource))
 }
 
 assert('api exposes local Qwen flag through context without TDZ constant', api.includes("localQwenEnabled: process.env.QUESTION_BANK_ENABLE_LOCAL_QWEN === '1'"))

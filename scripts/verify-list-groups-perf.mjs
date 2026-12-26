@@ -43,11 +43,11 @@ if (!existsSync(dbPath)) {
   process.exit(2)
 }
 
-const server = readFileSync(path.join(rootDir, 'server/api.mjs'), 'utf8')
+const server = readFileSync(path.join(rootDir, 'server/question-bank/questionGroupCards.mjs'), 'utf8')
 
 // --- source assertion: selectQuestionGroupCards no longer calls isGroupPrintReady per row ---
 const cardsFnStart = server.indexOf('function selectQuestionGroupCards(')
-const cardsFnEnd = server.indexOf('\nfunction listQuestionGroups(')
+const cardsFnEnd = server.length // the cards file ends with these builders; the list lives in questionGroupList.mjs
 assert('selectQuestionGroupCards found', cardsFnStart !== -1 && cardsFnEnd !== -1 && cardsFnEnd > cardsFnStart)
 const selectQuestionGroupCardsSource = server.slice(cardsFnStart, cardsFnEnd)
 assert(

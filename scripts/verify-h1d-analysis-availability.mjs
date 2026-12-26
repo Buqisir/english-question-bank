@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createPaperSurfaceAnalysisAvailability } from '../server/search/paperSurfaceAvailability.mjs'
+import { readApiSource } from './lib/apiSource.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const rootDir = path.resolve(__dirname, '..')
@@ -26,7 +27,7 @@ function assert(name, condition, details = '') {
 
 console.log('H1-D verify: PaperSurface analysis availability owner')
 
-const api = read('server/api.mjs')
+const api = readApiSource()
 const availabilitySource = read('server/search/paperSurfaceAvailability.mjs')
 const verifyCi = read('scripts/verify-ci.mjs')
 const scriptsReadme = read('scripts/README.md')
@@ -42,7 +43,7 @@ assert('availability module imports and uses the published asset path resolver',
   availabilitySource.includes("import { publishedAssetPaths } from '../paper-canonical/visibility.mjs'")
     && availabilitySource.includes('publishedAssetPaths(paperAssetsDir, entry.name, { indexed: true })'))
 
-assert('api imports availability owner module', api.includes("from './search/paperSurfaceAvailability.mjs'"))
+assert('api imports availability owner module', api.includes("from './paperSurfaceAvailability.mjs'"))
 assert('api instantiates one availability owner', api.includes('const paperSurfaceAnalysisAvailability = createPaperSurfaceAnalysisAvailability({ paperAssetsDir })'))
 assert('api no longer owns availability cache variable', !api.includes('let paperSurfaceAnalysisAvailabilityByGroupIdCache = null'))
 assert('api no longer owns PaperSurface href builder', !api.includes('function buildPaperSurfaceHref'))

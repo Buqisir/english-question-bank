@@ -29,6 +29,7 @@ import { createDraftPaperStore } from '../server/draft-paper/draftPaperStore.mjs
 import { createPublicationReader } from '../server/paper-canonical/visibility.mjs'
 import { ensureCanonicalPublicationDatabaseShape } from '../server/paper-canonical/publication.mjs'
 import { createCanonicalConsumerRuntime } from '../server/paper-canonical/consumerRuntime.mjs'
+import { readApiSource } from './lib/apiSource.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const rootDir = path.resolve(__dirname, '..')
@@ -430,7 +431,7 @@ try {
   rmSync(ownershipRoot, { recursive: true, force: true })
 }
 
-const apiSource = read('server/api.mjs')
+const apiSource = readApiSource()
 assert(
   'paperAssetsDir is injected into the draftPaperStore factory call',
   /createDraftPaperStore\(\{[\s\S]{0,400}paperAssetsDir,[\s\S]{0,400}\}\)/.test(apiSource),

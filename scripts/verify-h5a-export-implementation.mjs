@@ -3,6 +3,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { createExportImplementation } from '../server/exports/exportImplementation.mjs'
+import { readApiSource } from './lib/apiSource.mjs'
 import { createVerifier, readText, repoRootFrom } from './lib/verifyScope.mjs'
 
 const root = repoRootFrom(import.meta.url)
@@ -72,7 +73,7 @@ try {
 
 verifier.section('Extraction seam')
 
-const apiSource = readText(root, 'server/api.mjs')
+const apiSource = readApiSource()
 const routesSource = readText(root, 'server/exports/exportRoutes.mjs')
 const implementationSource = readText(root, 'server/exports/exportImplementation.mjs')
 

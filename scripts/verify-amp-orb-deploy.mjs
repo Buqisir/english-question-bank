@@ -24,7 +24,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import * as fs from 'node:fs'
-import { gunzipSync } from 'node:zlib'
+import { brotliDecompressSync, gunzipSync } from 'node:zlib'
 import { runInNewContext } from 'node:vm'
 
 import {
@@ -3483,6 +3483,7 @@ function controllerFixture({
     restarts: [],
     advanced: false,
     pruningLogs: [],
+    assetLogs: [],
     hostConfigurationChange,
     persistenceAuthorityChange,
     stableLauncherChange,
@@ -3517,7 +3518,7 @@ function controllerFixture({
   }
   const currentSha = () => path.basename(readlinkSync(path.join(root, 'current')))
   const dependencies = {
-    log(message) { state.pruningLogs.push(message) },
+    log(message) { (message.startsWith('EQB_RETAINED_ASSETS ') ? state.assetLogs : state.pruningLogs).push(message) },
     runSource(command, args) {
       state.sourceCalls.push([command, ...args])
       const joined = args.join(' ')
@@ -4192,6 +4193,117 @@ for (const history of ['missing', 'ambiguous']) {
       && existsSync(path.join(fixture.root, 'releases', pruneObsoleteSha))
       && existsSync(path.join(fixture.root, 'releases', '.staging-stale')),
     `${history} rollback history skips all pruning while allowing deployment`)
+  } finally { rmSync(fixture.root, { recursive: true, force: true }) }
+}
+
+section('BUB-708: files of replaced versions stay available for pages still open')
+
+const DAY_MS = 24 * 60 * 60 * 1000
+function assetFixture(options) {
+  const fixture = controllerFixture(options)
+  const store = path.join(fixture.root, 'retained-assets', 'assets')
+  let now = Date.parse('2026-12-25T12:00:00.000Z')
+  fixture.dependencies.now = () => now
+  const write = (directory, files) => {
+    for (const [name, text] of Object.entries(files)) {
+      mkdirSync(path.dirname(path.join(directory, name)), { recursive: true })
+      writeFileSync(path.join(directory, name), text)
+    }
+  }
+  const dist = sha => path.join(fixture.root, 'releases', sha, 'app', 'dist', 'assets')
+  const build = fixture.dependencies.runBuild
+  fixture.dependencies.runBuild = (command, args, context) => {
+    build(command, args, context)
+    if (args.at(-1) === 'build') {
+      write(path.join(context.release, 'app', 'dist', 'assets'), { 'App-new.js': 'new app', 'shared.js': 'same', 'paper-fonts/han.woff2': 'font' })
+    }
+  }
+  write(dist(oldSha), { 'App-old.js': 'old app', 'shared.js': 'same', 'paper-fonts/han.woff2': 'font' })
+  return { ...fixture, store, write, dist,
+    pass: ms => { now += ms },
+    used: (name, at) => utimesSync(path.join(store, name), at / 1000, at / 1000),
+    now: () => now,
+    names: () => readdirSync(store, { recursive: true }).filter(name => statSync(path.join(store, name)).isFile()).sort().join(','),
+    log: () => JSON.parse(fixture.state.assetLogs.at(-1).slice('EQB_RETAINED_ASSETS '.length)) }
+}
+
+for (const migrate of [false, true]) {
+  const fixture = assetFixture({ persistenceAuthorityChange: migrate })
+  try {
+    const result = await runController({ originalCommand: migrate
+      ? `deploy-reviewed-persistence ${newSha} ${deploymentChangedPathDigest(['server/api.mjs'])}` : `deploy ${newSha}`,
+    config: fixture.config, dependencies: fixture.dependencies })
+    assert(result.exitCode === 0 && fixture.currentSha() === newSha
+      && fixture.names() === 'App-new.js,App-old.js,paper-fonts/han.woff2,shared.js'
+      && readFileSync(path.join(fixture.store, 'App-old.js'), 'utf8') === 'old app',
+    `${migrate ? 'reviewed-persistence' : 'ordinary'} deploy keeps the files of the version it replaces, folders included`)
+    assert((statSync(path.join(fixture.store, 'App-old.js')).mode & 0o777) === 0o644
+      && [fixture.store, path.dirname(fixture.store), path.join(fixture.store, 'paper-fonts')]
+        .every(directory => (statSync(directory).mode & 0o777) === 0o755)
+      && !existsSync(path.join(fixture.root, 'retained-assets', '.copying')),
+    'Caddy can read the kept files, and no half-written copy is left')
+    assert(fixture.log().copied === 4 && !fixture.log().failed && !Object.keys(result.output).some(key => /asset/iu.test(key)),
+      'the journal has the counts and the receipt is unchanged')
+  } finally { rmSync(fixture.root, { recursive: true, force: true }) }
+}
+
+{
+  const fixture = assetFixture()
+  try {
+    fixture.write(fixture.store, { 'expired.js': 'x', 'recent.js': 'x', 'App-old.js': 'cut' })
+    fixture.used('expired.js', fixture.now() - 14 * DAY_MS - 1000)
+    fixture.used('recent.js', fixture.now() - 14 * DAY_MS + 1000)
+    // Live for a month: the age counts from now, when it is replaced, not from when it was first stored.
+    fixture.used('App-old.js', fixture.now() - 30 * DAY_MS)
+    await runPruneFixture(fixture)
+    assert(fixture.names() === 'App-new.js,App-old.js,paper-fonts/han.woff2,recent.js,shared.js'
+      && fixture.log().removed === 1 && readFileSync(path.join(fixture.store, 'App-old.js'), 'utf8') === 'old app',
+    'only files unused for 14 days are removed, and a file cut short is copied again')
+
+    fixture.pass(13 * DAY_MS)
+    writePruneHistory(fixture, { targetSha: newSha, previousSha: oldSha, finishedAt: '2027-01-01T00:00:00.000Z' }, 'newest.json')
+    const rolledBack = await runPruneFixture(fixture, oldSha)
+    assert(rolledBack.exitCode === 0 && fixture.currentSha() === oldSha && fixture.names().includes('App-new.js')
+      && statSync(path.join(fixture.store, 'App-new.js')).mtimeMs === fixture.now(),
+    'after a rollback the files of the version rolled back from stay for another 14 days')
+  } finally { rmSync(fixture.root, { recursive: true, force: true }) }
+}
+
+{
+  const fixture = assetFixture({ failCandidateHealth: true })
+  try {
+    const result = await runPruneFixture(fixture)
+    assert(result.output.rolledBack === true && fixture.currentSha() === oldSha && fixture.names().includes('App-new.js'),
+      'a page opened on a version that failed and was rolled back can still load its files')
+  } finally { rmSync(fixture.root, { recursive: true, force: true }) }
+}
+
+{
+  const fixture = assetFixture()
+  try {
+    fixture.write(fixture.store, { 'older.js': 'x'.repeat(500), 'newer.js': 'x'.repeat(500) })
+    fixture.used('older.js', fixture.now() - 2 * DAY_MS)
+    fixture.used('newer.js', fixture.now() - DAY_MS)
+    fixture.config.retainedAssetsMaxBytes = 700
+    await runPruneFixture(fixture)
+    assert(!fixture.names().includes('older.js') && fixture.names().includes('newer.js'), 'over the size cap the longest unused go first')
+    fixture.config.retainedAssetsMaxBytes = 1
+    fixture.state.mainSha = newSha
+    await runPruneFixture(fixture)
+    assert(fixture.names() === 'App-new.js,paper-fonts/han.woff2,shared.js', 'the size cap never removes a file of the version in use')
+  } finally { rmSync(fixture.root, { recursive: true, force: true }) }
+}
+
+for (const [name, block] of [
+  ['a link in place of the folder', fixture => symlinkSync(path.join(fixture.root, 'shared'), path.join(fixture.root, 'retained-assets'))],
+  ['a file in place of the folder', fixture => writeFileSync(path.join(fixture.root, 'retained-assets'), 'x')],
+]) {
+  const fixture = assetFixture()
+  try {
+    block(fixture)
+    const result = await runPruneFixture(fixture)
+    assert(result.exitCode === 0 && fixture.currentSha() === newSha && fixture.log().failed === 'UNSAFE_DIRECTORY'
+      && !existsSync(path.join(fixture.root, 'shared', 'assets')), `${name}: nothing is kept, the deploy goes on`)
   } finally { rmSync(fixture.root, { recursive: true, force: true }) }
 }
 
@@ -5760,7 +5872,7 @@ assert(uncoveredSchemaModules.length === 0,
 // exceptions hold a lazy ALTER or a version read, never a CREATE; an edit within 8 lines of
 // one still counts. Startup data changes under a neutral name are outside this check.
 const NAMELESS_SCHEMA_OWNERS = new Set([
-  'server/api.mjs openUserDatabase', 'server/draft-paper/draftPaperStore.mjs createDraftPaperStore',
+  'server/user-data/userDatabase.mjs openUserDatabase', 'server/draft-paper/draftPaperStore.mjs createDraftPaperStore',
   'server/paper-canonical/groupOwnershipAssets.mjs withPublicationJournalLock',
 ])
 const unnamedSchemaOwners = new Set()
@@ -6936,6 +7048,11 @@ const caddy = readText(ROOT, 'deploy/Caddyfile.release')
 assert(service.includes('WorkingDirectory=/opt/eqb/current'), 'systemd runs only the atomic current release')
 assert(service.includes('--env-file-if-exists=/opt/eqb/shared/.env'), 'systemd keeps production environment outside releases')
 assert(caddy.includes('root * /opt/eqb/current/app/dist'), 'Caddy serves only the atomic current release')
+assert(/@replaced \{\s+not file \{\s+root \/opt\/eqb\/current\/app\/dist\s+\}\s+file \{\s+root \/opt\/eqb\/retained-assets\s+\}\s+\}/u.test(caddy)
+  && caddy.includes('root @replaced /opt/eqb/retained-assets'), 'BUB-708: Caddy looks for a replaced version\'s file where the controller keeps it')
+assert(/header Cache-Control "no-store"\s+header \{\s+match status 200 206 304\s+Cache-Control "public, max-age=31536000, immutable"/u.test(caddy)
+  && /match header Content-Type text\/html\*\s+Cache-Control "no-cache"/u.test(caddy),
+'BUB-708: a missing file is never cached for a year, and the page itself is checked each time')
 assert(!caddy.includes('/opt/eqb/english-question-bank/app/dist'), 'Caddy no longer serves the mutable source checkout')
 
 section('Production activation is Owner-authorized and bounded')
@@ -7117,7 +7234,7 @@ section('One-time TAT delivery uses the reviewed installer without another state
     const descriptors = new Map()
     const source = prepared.command.split("<<'EQB_ENTRY'\n")[1].split('\nEQB_ENTRY')[0]
       .replace(/^import .*;$/gmu, '').replaceAll('/opt', root)
-    const context = { Buffer, gunzipSync, createHash,
+    const context = { Buffer, brotliDecompressSync, createHash,
       fs: { ...fs, lstatSync: name => Object.assign(fs.lstatSync(name), { uid: 0, gid: 0 }),
         openSync: (name, flags) => { const fd = fs.openSync(name, flags); descriptors.set(fd, name); return fd },
         fsyncSync: fd => { fs.fsyncSync(fd); synced.push(descriptors.get(fd)) },

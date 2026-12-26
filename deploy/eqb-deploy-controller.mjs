@@ -26,6 +26,7 @@ import {
   statSync,
   statfsSync,
   symlinkSync,
+  utimesSync,
   writeFileSync,
 } from 'node:fs'
 import path from 'node:path'
@@ -57,6 +58,10 @@ const LONG_JOB_WAIT_MS = 5 * 60_000
 const PUBLICATION_WAIT_MS = 16 * 60_000
 const LONG_JOB_POLL_MS = 2_000
 const YIELD_LEASE_MS = 3 * 60_000
+// BUB-708: how long a page left open can still load the files of the version it came from. One deploy
+// adds about 4 MB (measured 2026-12-24), so two weeks take about 0.5 GB; the cap only guards the disk.
+const RETAINED_ASSETS_MS = 14 * 24 * 60 * 60_000
+const RETAINED_ASSETS_MAX_BYTES = 2 * 1024 * 1024 * 1024
 export const HOST_CONFIGURATION_PATHS = Object.freeze([
   'deploy/Caddyfile.release',
   'deploy/eqb-release.service',
@@ -873,6 +878,84 @@ function pruneReleases(config, dependencies, currentSha, targetSha) {
   return result
 }
 
+// BUB-708: `current` moves to the new version at once, so a page opened before a deploy asked for files
+// that were gone and went blank. Caddy looks here when the current version lacks a file. The modified
+// time of a stored file is the last deploy whose old or new version had it: age counts from then.
+// These are copies because a sealed release must not contain linked files. The caller holds the deploy
+// lock. A failure is logged and never stops the deploy.
+function retainAssets(config, dependencies, shas) {
+  const result = { copied: 0, removed: 0, files: 0, bytes: 0 }
+  try {
+    const now = dependencies.now?.() ?? Date.now()
+    const store = path.join(config.root, 'retained-assets')
+    const top = path.join(store, 'assets')
+    const ownDirectory = directory => {
+      if (!pathEntryExists(directory)) mkdirSync(directory)
+      const state = lstatSync(directory)
+      if (!state.isDirectory() || state.uid !== config.controllerUid) {
+        throw Object.assign(new Error('Retained assets directory is unsafe'), { code: 'UNSAFE_DIRECTORY' })
+      }
+      chmodSync(directory, 0o755)
+    }
+    ownDirectory(store)
+    // A copy cut off by a crash stays outside the served directory and is replaced by the next one.
+    const temporary = path.join(store, '.copying')
+    const inUse = new Set()
+    const keep = (source, target) => {
+      ownDirectory(target)
+      for (const name of readdirSync(source)) {
+        const from = path.join(source, name)
+        const to = path.join(target, name)
+        const state = lstatSync(from)
+        if (state.isDirectory()) { keep(from, to); continue }
+        if (!state.isFile()) continue
+        if (!pathEntryExists(to) || lstatSync(to).size !== state.size) {
+          rmSync(temporary, { force: true })
+          copyFileSync(from, temporary)
+          chmodSync(temporary, 0o644)
+          renameSync(temporary, to)
+          result.copied += 1
+        }
+        utimesSync(to, now / 1000, now / 1000)
+        inUse.add(to)
+      }
+    }
+    for (const sha of new Set(shas)) {
+      const assets = path.join(releaseDirectory(config, sha), 'app', 'dist', 'assets')
+      if (existsSync(assets)) keep(assets, top)
+    }
+
+    const stored = []
+    const list = directory => {
+      for (const name of readdirSync(directory)) {
+        const file = path.join(directory, name)
+        const state = lstatSync(file)
+        if (state.isDirectory()) list(file)
+        else stored.push({ file, size: state.size, usedAt: state.mtimeMs })
+      }
+    }
+    if (pathEntryExists(top)) list(top)
+    result.files = stored.length
+    result.bytes = stored.reduce((sum, { size }) => sum + size, 0)
+    for (const { file, size, usedAt } of stored.sort((a, b) => a.usedAt - b.usedAt)) {
+      if (inUse.has(file)) continue
+      if (now - usedAt <= RETAINED_ASSETS_MS
+        && result.bytes <= (config.retainedAssetsMaxBytes ?? RETAINED_ASSETS_MAX_BYTES)) break
+      rmSync(file)
+      result.removed += 1
+      result.files -= 1
+      result.bytes -= size
+    }
+  } catch (error) {
+    result.failed = /^[A-Z][A-Z0-9_]{0,63}$/u.test(error.code || '') ? error.code : 'RETAIN_ERROR'
+  }
+  try {
+    const message = `EQB_RETAINED_ASSETS ${JSON.stringify({ targetSha: shas.at(-1), ...result })}\n`
+    if (dependencies.log) dependencies.log(message)
+    else process.stderr.write(message)
+  } catch { /* Logging failure must not affect activation or rollback. */ }
+}
+
 function prepareRelease(config, dependencies, sha) {
   const finalDirectory = releaseDirectory(config, sha)
   if (existsSync(finalDirectory)) {
@@ -1601,6 +1684,7 @@ async function deploy(config, dependencies, targetSha, reviewedCodeOnlyDigest = 
       }
       readReleaseMarker(config, targetSha)
       rolledBackFrom = previousSha
+      retainAssets(config, dependencies, [previousSha, targetSha])
       endYield = await yieldLongJobs(config, dependencies)
     } else {
       const fetchedSha = fetchMain(config, dependencies)
@@ -1615,6 +1699,7 @@ async function deploy(config, dependencies, targetSha, reviewedCodeOnlyDigest = 
         else process.stderr.write(message)
       } catch { /* Logging failure must not affect activation or rollback. */ }
       staged = prepareRelease(config, dependencies, targetSha).staged
+      retainAssets(config, dependencies, [previousSha, targetSha])
       if (previousSha !== targetSha) {
         checkCandidate(config, dependencies, targetSha)
         endYield = await yieldLongJobs(config, dependencies)
@@ -1897,6 +1982,7 @@ async function deployReviewedPersistence(
       throw controllerFailure('REVIEWED_PERSISTENCE_DIFF_MISMATCH', 'Protected diff is not the reviewed diff')
     }
     staged = prepareRelease(config, dependencies, targetSha).staged
+    retainAssets(config, dependencies, [previousSha, targetSha])
     // Before the candidate check: a publication after it would change the bank, and the changed snapshot
     // would be verified again while the site is stopped. The check can outlast the lease (a publication that
     // slips in then costs only that second verification), so ask once more.

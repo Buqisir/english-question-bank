@@ -234,8 +234,11 @@ async function teacherFlow(browser, base) {
   assert.match(missing.time, /T\d\d:00:00\.000Z$/, '查词只留到小时')
   await box.fill('river'); await box.press('Enter')
   await waitForEntry('查得到的词', entry => entry.word === 'river' && entry.result !== 'not-found' && entry.result !== 'error')
+  // 记录在服务器上先写好，页面晚一步才翻到 river；没翻到就后退，会退过头，退到上面的个人空间。
+  await page.waitForURL(url => url.searchParams.get('w') === 'w:river')
   await context.setOffline(true)
-  await page.goBack().catch(() => {})
+  await page.goBack()
+  await page.waitForURL(url => url.searchParams.get('w') === 'town')
   await box.fill('water'); await box.press('Enter')
   await page.waitForTimeout(500)
   await context.setOffline(false)
