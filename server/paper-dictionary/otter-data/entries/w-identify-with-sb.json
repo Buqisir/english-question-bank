@@ -20,6 +20,35 @@
           "slot": "sb"
         }
       ]
+    ],
+    "inflects": true,
+    "contexts": [
+      {
+        "notIs": [
+          "identified"
+        ]
+      },
+      {
+        "is": [
+          "identified"
+        ],
+        "before": [
+          "i",
+          "you",
+          "he",
+          "she",
+          "we",
+          "they",
+          "who",
+          "have",
+          "has",
+          "had",
+          ":name",
+          ":ly",
+          "never",
+          "always"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -32,14 +61,14 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
-  "headword": "identify with sb",
+  "version": 2,
+  "updatedAt": "2026-12-26",
+  "headword": "identify with sb/sth",
   "senses": [
     {
       "senseId": "w:identify-with-sb#s1",
       "pos": "短语",
-      "glossZh": "对某人有共鸣；对某人的处境感同身受",
+      "glossZh": "对……有共鸣；感同身受",
       "origin": "dictionary",
       "folded": true,
       "legacySenseIds": [

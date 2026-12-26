@@ -1,0 +1,70 @@
+{
+  "entryId": "w:taper-off",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "taper",
+      "off"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "taper",
+        "off"
+      ],
+      [
+        "tapers",
+        "off"
+      ],
+      [
+        "tapered",
+        "off"
+      ],
+      [
+        "tapering",
+        "off"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-26",
+  "headword": "taper off",
+  "senses": [
+    {
+      "senseId": "w:taper-off#s1",
+      "pos": "短语",
+      "glossZh": "逐渐减少；逐渐减弱",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

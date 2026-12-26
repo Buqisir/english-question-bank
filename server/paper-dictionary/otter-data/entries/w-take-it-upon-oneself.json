@@ -1,0 +1,69 @@
+{
+  "entryId": "w:take-it-upon-oneself",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "take",
+      "it",
+      "upon",
+      "oneself"
+    ],
+    "separable": false,
+    "inflects": true,
+    "alternatives": [
+      [
+        "take",
+        "it",
+        "upon",
+        "oneself"
+      ],
+      [
+        "take",
+        "it",
+        "on",
+        "oneself"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-26",
+  "headword": "take it upon oneself",
+  "senses": [
+    {
+      "senseId": "w:take-it-upon-oneself#s1",
+      "pos": "短语",
+      "glossZh": "主动承担（做某事）；自作主张",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

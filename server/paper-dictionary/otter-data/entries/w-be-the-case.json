@@ -37,6 +37,13 @@
         "the",
         "case"
       ]
+    ],
+    "contexts": [
+      {
+        "notInside": [
+          "not"
+        ]
+      }
     ]
   },
   "ipa": {

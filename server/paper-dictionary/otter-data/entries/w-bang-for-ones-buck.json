@@ -1,0 +1,72 @@
+{
+  "entryId": "w:bang-for-ones-buck",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "bang",
+      "for",
+      {
+        "slot": "one's"
+      },
+      "buck"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "bang",
+        "for",
+        {
+          "slot": "one's"
+        },
+        "buck"
+      ],
+      [
+        "bang",
+        "for",
+        "the",
+        "buck"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-26",
+  "headword": "bang for one's buck",
+  "senses": [
+    {
+      "senseId": "w:bang-for-ones-buck#s1",
+      "pos": "短语",
+      "glossZh": "花的钱或力气换来的回报；划算程度",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

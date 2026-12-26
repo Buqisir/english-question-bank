@@ -36,7 +36,8 @@
         "account",
         "of"
       ]
-    ]
+    ],
+    "modifiers": "account"
   },
   "ipa": {
     "uk": null,

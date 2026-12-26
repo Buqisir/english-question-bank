@@ -20,7 +20,8 @@
           "slot": "doing"
         }
       ]
-    ]
+    ],
+    "inflects": true
   },
   "ipa": {
     "uk": null,

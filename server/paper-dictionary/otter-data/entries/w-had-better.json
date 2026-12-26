@@ -13,14 +13,103 @@
       [
         "had",
         "better"
+      ],
+      [
+        "i",
+        "better"
+      ],
+      [
+        "you",
+        "better"
+      ],
+      [
+        "we",
+        "better"
+      ],
+      [
+        "they",
+        "better"
+      ],
+      [
+        "he",
+        "better"
+      ],
+      [
+        "she",
+        "better"
       ]
     ],
     "contexts": [
       {
+        "notIs": [
+          "i",
+          "you",
+          "we",
+          "they",
+          "he",
+          "she"
+        ],
         "after": [
           ":verb",
           "not",
           ":edge"
+        ]
+      },
+      {
+        "is": [
+          "i",
+          "you",
+          "we",
+          "they",
+          "he",
+          "she"
+        ],
+        "before": [
+          ":edge",
+          "but",
+          "then",
+          "well",
+          "think",
+          "guess",
+          "maybe"
+        ],
+        "after": [
+          ":verb",
+          "not",
+          "be"
+        ]
+      },
+      {
+        "is": [
+          "i",
+          "you",
+          "we",
+          "they",
+          "he",
+          "she"
+        ],
+        "before": [
+          "and",
+          "so"
+        ],
+        "after": [
+          ":verb",
+          "not",
+          "be"
+        ],
+        "notAfter": [
+          "understand",
+          "appreciate",
+          "serve",
+          "manage",
+          "handle",
+          "protect",
+          "prepare",
+          "support",
+          "reflect",
+          "suit",
+          "know",
+          "see"
         ]
       }
     ]
@@ -36,7 +125,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 3,
-  "updatedAt": "2026-12-15",
+  "updatedAt": "2026-12-26",
   "headword": "had better",
   "senses": [
     {

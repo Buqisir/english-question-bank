@@ -1,0 +1,66 @@
+{
+  "entryId": "w:pass-up",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "pass",
+      "up"
+    ],
+    "separable": true,
+    "inflects": true,
+    "alternatives": [
+      [
+        "pass",
+        "up"
+      ],
+      [
+        "pass",
+        {
+          "slot": "sth"
+        },
+        "up"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-26",
+  "headword": "pass sth up",
+  "senses": [
+    {
+      "senseId": "w:pass-up#s1",
+      "pos": "短语",
+      "glossZh": "放过，错过（机会等）",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

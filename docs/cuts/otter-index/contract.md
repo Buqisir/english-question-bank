@@ -60,7 +60,7 @@
 - `role`：`passage`（正文、听力原文）| `stem` | `option`（含选项库）| `answer`（文字答案，如语法填空答案词形）。
 - `senseSource`：`null`（未判义）| `legacy`（从 git 旧标注迁来）| `agent` | `neighbor` | `single-sense`（单义项直接定）| `legacy-moved`（同形词条清理时按 sense-moves.json 改挂的旧标注，复核前不当近邻样本）| `editor`。
 - `ambiguous`：一个词形对应多个词条时，每个候选各出一行，`ambiguous:true`，同一处的候选 `candidateGroup` 相同。**计数不算 ambiguous 行**，判义后定下的那一行变成普通行。同形词条的白名单 `otter-data/shared-forms.json`（如 found→[w:found, w:find]）的 `forms` 里的词形也出歧义候选，只影响出现索引，不改词条显示和查词；不在表里的同形词仍由同形词头独占。补录时旧标注按 `otter-data/sense-moves.json` 改挂（null = 作废，留作待判）。
-- 短语重叠：一处只留一个短语行（`phraseWinners`：词数多 → 字符长 → 起点早 → 终点早 → entryId 字母序）。**部分重叠时先到的短语留下，另一个不建行**（如 gets out of hand 被 get out of 盖住）；这是已知限制，留错的行走误配标记，不改规则（BUB-509，本地 338 卷统计见 bub-509/twin-phrases-plan.md D 节）。
+- 短语重叠：一处只留一个短语行（`phraseWinners`：词数多 → 字符长 → 起点早 → 终点早 → entryId 字母序）。**部分重叠时先到的短语留下，另一个不建行**（如 gets out of hand 被 get out of 盖住）；这是已知限制，留错的行走误配标记，不改规则（BUB-509，本地 338 卷统计见 bub-509/twin-phrases-plan.md D 节）。例外（`otter-match-9`，BUB-715）：整个落在另一个短语两段固定词之间的，两行都留——Where are first aid workers supposed to 里 first aid 和 be supposed to 各一行，cancel each other out 里 each other 照留。判断只看 parts，所以中间的词点开归它自己；`pattern.modifiers` 夹修饰词的行（`whole`）仍按整段算。
 - 短语词条的 `pattern.followedBy`（可选）：匹配到的最后一个词后面紧跟的记号必须在这个列表里。w:that-is 用 `[","]`，只收「that is, …」这种「即」，不收定语从句里的 that is（a system that is gaining）。它属于 pattern，改动会改匹配指纹，走增量重建。
 - 短语词条的 form 带标签 `parts-only` 时，匹配器不把它当连续写法去找，只用来让 `locatePhraseOccurrence` 认出带空位模式的固定词（so … that 的「so that」）。用在和另一个词条的词头同形、会同段平局的写法上（so that 归 w:so-that-phrase，so tired that 仍归 w:so-that）。加减这个标签会改该词条的匹配指纹，走增量重建。
 - 带空位（`{slot}`）的短语词条，新加的 form 一律标 `parts-only`。不标的话，匹配器会把它当连续写法再找一遍，同一个跨度会出两行。例如 take sth out on sb 补了 took out on 这个写法，它和 took it out on 会各命中一次。另外，form 文本里的 one's 会被当成「任意物主代词」空位，所以 no one's 这种字面写法也只能标 `parts-only`。
@@ -88,6 +88,14 @@
 - `pattern.registeredOnly: "<原因>"`（可选，BUB-600）：不放名单。变形后大半是字面用法、又写不出前后文条件的短语（held in April、sat with my daughter）标上它，仍只认登记过的写法；值是一句原因，不能空。能写出条件的用 `pattern.contexts`，不要标它。它进匹配指纹。
 - 连着写的两个词（动词＋小品词 / 介词）只是碰巧挨着的不算（`otter-match-8`，BUB-611，`phraseSlots.mjs`），三种：首词是名词（`nounHere`：the first step in、a tiny spot on；只看原形和最高级、序数词后面的 -ing，过去式和原形同形的 cut、set 不管）；介词归后面的时间（`timeAfter`：came in 2021、the result in three days；go on that day 不算）；run、walk、fall、lie 这类动词＋介词＋地点（`placeOnly`：ran down the hallway）。只查同词条里首词另有动词变形的两词写法；police、the young、couple 这类带复数谓语的主语，「复数名词＋介词短语」和「A and B」作主语（teachers in the city look for、Tom and his wife look for），省 that 的定语从句（the problem our team deal with）和 demanded that … 后面的原形不算名词。
 - `pattern.plain: ["noun" | "time" | "place"]`（可选，BUB-611）：上面三种里，这个短语自己就包括的不查：a focus on、the call for（noun），falls on Sunday（time），fall into the water「掉进」（place）。写错值 verify-otter-index 会报错。它进匹配指纹。
+- 认得出中间隔了东西的短语（`otter-match-9`，BUB-715）：
+  - be 短语的否定和倒装：aren't / weren't 这类缩写、缩写后夹一个副词（You're not supposed to）、句首或疑问词后面最多 5 个词的名词短语主语（Where are new school helpers supposed to；主语里不许有 -ing，句子中间的 are 不算）。
+  - 「动词＋小品词」没登记宾语空位的，中间可以夹一个宾格代词，后面还可以有 all / both（check you in、hurry her up，`pronounFits`）。in、on、over 这些后面又接名词短语、up 后面是地点、out of / away from 都不算。只有自己带动词变形的词条才放开（right away 不算）。
+  - `pattern.noObject: "<原因>"`（可选）：不许夹代词的词条，值是一句原因（lay her down 不是 lie down）。它改的是展开出来的写法，已在匹配指纹里。
+  - 宾语长度：小品词前仍最多 3 个词，前面有 a couple of、the rest of 这类时去掉它再数；宾语后面还有两个以上固定词的（into account、in check、to life）最多 8 个词，要以限定词或所有格开头，里面的介词只许是 of（`longObject`）。
+  - 括号里只有中文的注释不算句子里的词，短语可以跨过它（turn the trophy (奖杯) over），行的 parts 不含注释。
+  - `{ slot: 'measure' }`：差多少的说法（a little、five minutes、2,000 steps），写在 run late、fall short 的 alternatives 里。`{ slot: 'adverb' }` 也可以直接写在 alternatives 里（known internationally as）。
+  - 最后一个 sb / sth 空位可以正好是填空（when it comes to __44__），也可以带开引号；位置只盖固定词。固定词本身是空的认不了，也不把答案填进去认（会泄露答案，见工单）。
 - 首词也是名词的短语（plan on、dawn on），放开出来的变形前后要看得出是动词（`phraseSlots.mjs` 的 `verbHere`）；后面是 through 的不查。
 - be / had / would 开头的短语认缩写（I’m、we’d、it’s）和倒装（Are you、Would you）；`be to` 不展开；词条 `forms` 里本来就有不带 be 的写法时也不展开。`one's` 后面的名词认复数（their minds），中间可以有 own。
 - `pattern.separable: true` 的「动词＋小品词」：动词和小品词连着写时也认变形。中间的宾语不收缩写、不收 let it dig in 这种宾语自己做动作的写法。宾语最后一个词是动词、前面是代词、复数名词、单数名词或人名的都算这种（does the woman get up、made the team stand out）。首词是 do 的疑问句挡不全，do 开头的不标 separable。标 separable 前要确认没有同形不同义的短语（put in place、clock up）。

@@ -33,6 +33,41 @@
       [
         "fell",
         "short"
+      ],
+      [
+        "fall",
+        {
+          "slot": "measure"
+        },
+        "short"
+      ],
+      [
+        "falling",
+        {
+          "slot": "measure"
+        },
+        "short"
+      ],
+      [
+        "falls",
+        {
+          "slot": "measure"
+        },
+        "short"
+      ],
+      [
+        "fallen",
+        {
+          "slot": "measure"
+        },
+        "short"
+      ],
+      [
+        "fell",
+        {
+          "slot": "measure"
+        },
+        "short"
       ]
     ]
   },

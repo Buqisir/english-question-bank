@@ -1,0 +1,77 @@
+{
+  "entryId": "w:the-world-over",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "the",
+      "world",
+      "over"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "the",
+        "world",
+        "over"
+      ],
+      [
+        "all",
+        "the",
+        "world",
+        "over"
+      ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "there",
+          "here",
+          "time",
+          ":det",
+          ":num"
+        ]
+      }
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-26",
+  "headword": "the world over",
+  "senses": [
+    {
+      "senseId": "w:the-world-over#s1",
+      "pos": "短语",
+      "glossZh": "世界各地；全世界",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

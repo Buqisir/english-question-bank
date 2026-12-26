@@ -72,6 +72,9 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-26",
+  "relatedPhrases": [
+    "w:up-to-date-phrase"
+  ]
 }

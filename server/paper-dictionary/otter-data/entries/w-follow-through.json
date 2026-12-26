@@ -59,6 +59,9 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-23"
+  "version": 2,
+  "updatedAt": "2026-12-26",
+  "relatedPhrases": [
+    "w:follow-through-phrase"
+  ]
 }

@@ -14,7 +14,8 @@
         "lock",
         "to"
       ]
-    ]
+    ],
+    "inflects": true
   },
   "ipa": {
     "uk": null,

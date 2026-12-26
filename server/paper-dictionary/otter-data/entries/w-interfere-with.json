@@ -14,7 +14,8 @@
         "interfere",
         "with"
       ]
-    ]
+    ],
+    "inflects": true
   },
   "ipa": {
     "uk": null,

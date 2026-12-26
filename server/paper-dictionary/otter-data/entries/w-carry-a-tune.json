@@ -1,0 +1,61 @@
+{
+  "entryId": "w:carry-a-tune",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "carry",
+      "a",
+      "tune"
+    ],
+    "separable": false,
+    "inflects": true,
+    "alternatives": [
+      [
+        "carry",
+        "a",
+        "tune"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-26",
+  "headword": "carry a tune",
+  "senses": [
+    {
+      "senseId": "w:carry-a-tune#s1",
+      "pos": "短语",
+      "glossZh": "唱准曲调；唱歌不走调",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

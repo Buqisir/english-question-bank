@@ -1,0 +1,79 @@
+{
+  "entryId": "w:pull-in",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "pull",
+      "in"
+    ],
+    "separable": false,
+    "inflects": true,
+    "alternatives": [
+      [
+        "pull",
+        "in"
+      ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          ":det"
+        ]
+      }
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-26",
+  "headword": "pull in",
+  "senses": [
+    {
+      "senseId": "w:pull-in#s1",
+      "pos": "短语",
+      "glossZh": "（车）进站；（车）停靠路边",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    },
+    {
+      "senseId": "w:pull-in#s2",
+      "pos": "短语",
+      "glossZh": "吸引；招来",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

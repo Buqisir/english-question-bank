@@ -14,6 +14,41 @@
       [
         "be",
         "yourself"
+      ],
+      [
+        "be",
+        "not",
+        "myself"
+      ],
+      [
+        "be",
+        "not",
+        "yourself"
+      ],
+      [
+        "be",
+        "not",
+        "himself"
+      ],
+      [
+        "be",
+        "not",
+        "herself"
+      ],
+      [
+        "be",
+        "not",
+        "ourselves"
+      ],
+      [
+        "be",
+        "not",
+        "yourselves"
+      ],
+      [
+        "be",
+        "not",
+        "themselves"
       ]
     ],
     "contexts": [
@@ -24,6 +59,29 @@
           "was",
           "were",
           "am"
+        ],
+        "notInside": [
+          "not"
+        ]
+      },
+      {
+        "inside": [
+          "not"
+        ],
+        "after": [
+          ":edge",
+          "lately",
+          "today",
+          "tonight",
+          "recently",
+          "anymore",
+          "right",
+          "these",
+          "at",
+          "since",
+          "when",
+          "and",
+          "but"
         ]
       }
     ]
@@ -38,8 +96,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-26",
   "headword": "be yourself",
   "senses": [
     {
@@ -150,6 +208,18 @@
         "gaokao": 1,
         "mock": 8
       }
+    },
+    {
+      "senseId": "w:be-yourself#s-new-14eb23411eeec615",
+      "pos": "短语",
+      "glossZh": "（not yourself）状态不对；不像平时",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],

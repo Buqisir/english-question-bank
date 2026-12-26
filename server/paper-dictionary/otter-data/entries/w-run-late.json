@@ -28,6 +28,34 @@
       [
         "runs",
         "late"
+      ],
+      [
+        "run",
+        {
+          "slot": "measure"
+        },
+        "late"
+      ],
+      [
+        "running",
+        {
+          "slot": "measure"
+        },
+        "late"
+      ],
+      [
+        "ran",
+        {
+          "slot": "measure"
+        },
+        "late"
+      ],
+      [
+        "runs",
+        {
+          "slot": "measure"
+        },
+        "late"
       ]
     ]
   },

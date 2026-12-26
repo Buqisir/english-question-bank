@@ -31,7 +31,8 @@
         "the",
         "show"
       ]
-    ]
+    ],
+    "inflects": true
   },
   "ipa": {
     "uk": null,

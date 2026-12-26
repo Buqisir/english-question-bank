@@ -1,0 +1,69 @@
+{
+  "entryId": "w:take-sb-aback",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "take",
+      {
+        "slot": "sb"
+      },
+      "aback"
+    ],
+    "separable": false,
+    "inflects": true,
+    "alternatives": [
+      [
+        "take",
+        {
+          "slot": "sb"
+        },
+        "aback"
+      ],
+      [
+        "take",
+        "aback"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-26",
+  "headword": "take sb aback",
+  "senses": [
+    {
+      "senseId": "w:take-sb-aback#s1",
+      "pos": "短语",
+      "glossZh": "使大吃一惊；使愣住（常用 be taken aback）",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

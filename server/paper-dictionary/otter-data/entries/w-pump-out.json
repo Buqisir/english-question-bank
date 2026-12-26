@@ -1,0 +1,79 @@
+{
+  "entryId": "w:pump-out",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "pump",
+      "out"
+    ],
+    "separable": true,
+    "inflects": true,
+    "alternatives": [
+      [
+        "pump",
+        "out"
+      ],
+      [
+        "pump",
+        {
+          "slot": "sb/sth"
+        },
+        "out"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-26",
+  "headword": "pump sth out",
+  "senses": [
+    {
+      "senseId": "w:pump-out#s1",
+      "pos": "短语",
+      "glossZh": "大量生产出；源源不断地产出",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    },
+    {
+      "senseId": "w:pump-out#s2",
+      "pos": "短语",
+      "glossZh": "（用泵）抽出；排出",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

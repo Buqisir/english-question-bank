@@ -1,0 +1,61 @@
+{
+  "entryId": "w:bring-oneself-to-do",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "bring",
+      "oneself",
+      "to"
+    ],
+    "separable": false,
+    "inflects": true,
+    "alternatives": [
+      [
+        "bring",
+        "oneself",
+        "to"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-26",
+  "headword": "bring oneself to do sth",
+  "senses": [
+    {
+      "senseId": "w:bring-oneself-to-do#s1",
+      "pos": "短语",
+      "glossZh": "（常用于否定）说服自己、鼓起勇气去做某事",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

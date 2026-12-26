@@ -1,0 +1,65 @@
+{
+  "entryId": "w:brush-up-on",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "brush",
+      "up",
+      "on"
+    ],
+    "separable": false,
+    "inflects": true,
+    "alternatives": [
+      [
+        "brush",
+        "up",
+        "on"
+      ],
+      [
+        "brush",
+        "up"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-26",
+  "headword": "brush up (on) sth",
+  "senses": [
+    {
+      "senseId": "w:brush-up-on#s1",
+      "pos": "短语",
+      "glossZh": "复习，重温（荒疏的知识或技能）",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

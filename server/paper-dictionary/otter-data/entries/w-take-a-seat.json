@@ -35,7 +35,44 @@
         "took",
         "a",
         "seat"
+      ],
+      [
+        "take",
+        {
+          "slot": "one's"
+        },
+        "seat"
       ]
+    ],
+    "contexts": [
+      {
+        "inside": [
+          "a",
+          "your",
+          "his",
+          "her",
+          "our",
+          "their"
+        ]
+      },
+      {
+        "inside": [
+          "my"
+        ],
+        "is": [
+          "took",
+          "taking"
+        ]
+      },
+      {
+        "inside": [
+          "my"
+        ],
+        "before": [
+          "i",
+          "and"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -53,8 +90,8 @@
       "tags": []
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-12-18",
+  "version": 3,
+  "updatedAt": "2026-12-26",
   "headword": "take a seat",
   "senses": [
     {

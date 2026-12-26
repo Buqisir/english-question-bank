@@ -16,7 +16,8 @@
         "away",
         "from"
       ]
-    ]
+    ],
+    "inflects": true
   },
   "ipa": {
     "uk": null,

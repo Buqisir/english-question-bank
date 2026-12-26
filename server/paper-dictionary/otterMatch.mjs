@@ -8,7 +8,7 @@ import { KNOWN_TIERS } from '../../shared/paper-dictionary/strayWord.mjs'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { inlineText } from '../agent-api/agentPassage.mjs'
-import { MAX_COORDINATED, MAX_MODIFIERS, contextFits, coordinatedObject, endsInParticle, hasMiddleObject, hasMiddleSlot, isAdverb, isModifierSlot, isObjectSlot, modifiersFit, objectFits, phraseSlotForms, verbFits, verbHere, nounHere, placeOnly, timeAfter } from './phraseSlots.mjs'
+import { MAX_COORDINATED, MAX_LONG_OBJECT, MAX_MODIFIERS, contextFits, coordinatedObject, endsInParticle, hasMiddleObject, hasMiddleSlot, isAdverb, isModifierSlot, isObjectSlot, longObject, measureLengths, modifiersFit, objectFits, pronounFits, pronounLength, quantityOf, takesPronoun, clauseSubject, phraseSlotForms, verbFits, verbHere, nounHere, placeOnly, timeAfter } from './phraseSlots.mjs'
 import { isPartsOnlyForm, isStandardSearchForm } from './store.mjs'
 
 export const fold = text => normalizePhraseText(text).text.toLowerCase().replace(/^([ap])\.\s*m\.?$/u, '$1.m.')
@@ -109,6 +109,8 @@ const CONTRACTED = { be: ["i'm", "you're", "he's", "she's", "it's", "we're", "th
   had: ["i'd", "you'd", "he'd", "she'd", "it'd", "we'd", "they'd"] }
 CONTRACTED.would = CONTRACTED.had
 const FINITE_BE = ['am', 'is', 'are', 'was', 'were']
+// aren't you supposed to、weren't able to（BUB-715）。
+const NEGATED_BE = ["isn't", "aren't", "wasn't", "weren't"]
 const INVERTED = { be: FINITE_BE, would: ['would'], had: [] }
 const SUBJECT_PRONOUNS = new Set(['i', 'you', 'he', 'she', 'it', 'we', 'they', 'this', 'that', 'these', 'those', 'there', 'people', 'everyone', 'anyone'])
 
@@ -183,9 +185,17 @@ export function phrasePatternsOf(entry, verbForms, formsOf, nounPlurals) {
   const bare = new Set([...plain, ...(entry.pattern?.alternatives ?? []).map(phraseText)])
   if (Object.hasOwn(CONTRACTED, opener)) for (const pattern of entry.pattern.alternatives) {
     if (pattern[0] !== opener || pattern.length === 1 || (opener === 'be' && bare.has(phraseText(pattern.slice(1))))) continue
-    for (const word of CONTRACTED[opener]) push([word, ...pattern.slice(1)])
+    for (const word of [...CONTRACTED[opener], ...opener === 'be' ? NEGATED_BE : []]) push([word, ...pattern.slice(1)])
+    // You're not supposed to、I'm still able to：缩写后面也可以有一个副词。
+    if (opener === 'be' && entry.pattern.inflects) for (const word of [...CONTRACTED.be, ...NEGATED_BE]) push([word, { slot: 'adverb' }, ...pattern.slice(1)])
     // be to 只剩一个 to，倒装认不出来（was there to help、are the requirements to be）。
-    if (pattern[1] !== 'to') for (const word of INVERTED[opener]) push([word, { slot: 'subject' }, ...pattern.slice(1)])
+    if (pattern[1] !== 'to') for (const word of [...INVERTED[opener], ...opener === 'be' ? NEGATED_BE : []]) push([word, { slot: 'subject' }, ...pattern.slice(1)])
+  }
+  // check you in、hurry her up：没登记宾语空位的「动词＋小品词」，中间可以是一个宾格代词。
+  if (!entry.pattern?.registeredOnly && !entry.pattern?.noObject && !(entry.pattern?.alternatives ?? []).some(hasMiddleSlot)) for (const pattern of entry.pattern?.alternatives ?? []) {
+    // right away 的 right 虽然也能当动词，词条自己没有别的动词写法，不算。
+    if (!takesPronoun(pattern) || !verbForms.has(fold(opener)) || !(entry.pattern.inflects || entry.pattern.alternatives.some(other => verbForms.get(fold(opener)).includes(other[0])))) continue
+    for (const verb of [opener, ...verbForms.get(fold(opener))]) push([verb, { slot: 'pronoun' }, pattern[1]])
   }
   if (entry.pattern?.swaps) for (const words of swappedTokens(entry.pattern)) {
     for (const verb of [words[0], ...verbForms.get(fold(words[0])) ?? []]) push([verb, ...words.slice(1)])
@@ -269,6 +279,7 @@ export function* matcherSteps(entries, { ambiguous = false, strays = false, shar
   const plainWords = ({ pattern: { plain = [], tokens: [verb] } }, items, fixed) => (!plain.includes('noun') && nounHere(items, fixed, slotForms))
     || (!plain.includes('time') && timeAfter(items, fixed)) || (!plain.includes('place') && placeOnly(fold(verb), items, fixed, slotForms))
   const coordinated = words => coordinatedObject(words, slotForms)
+  coordinated.long = words => longObject(words, slotForms)
   yield
   for (const entry of entries.values()) {
     if (++built % 250 === 0) yield
@@ -286,10 +297,10 @@ export function* matcherSteps(entries, { ambiguous = false, strays = false, shar
         const fits = slot ? (items, fixed) => modifiersFit({ words: items.slice(fixed[0] + 1, fixed[1]).map(item => item.word).filter(word => word !== '-'),
           before: items[fixed[0] - 1]?.word, after: items[fixed.at(-1) + 1]?.word, verb: fold(entry.pattern.tokens[0]), slot, verbForms: allVerbForms })
           : guarded ? (items, fixed) => objectFits(items, fixed, slotForms)
-            : entry.pattern?.inflects && expanded.includes(pattern) ? (items, fixed) => verbFits(items, fixed, slotForms, pattern)
+            : pattern[1]?.slot === 'pronoun' ? pronounFits : entry.pattern?.inflects && expanded.includes(pattern) ? (items, fixed) => verbFits(items, fixed, slotForms, pattern)
               : opened.includes(pattern) ? (items, fixed) => verbHere(items, fixed, slotForms, fold(entry.pattern.tokens[0])) : null
         // 连着写的「动词＋小品词 / 介词」：先看这几个词是不是只是碰巧挨着（BUB-611）。
-        const verbHead = pattern.length === 2 && endsInParticle(pattern, true) && typeof pattern[0] === 'string' && patterns.some(other => other !== pattern && other.at(-1) === pattern[1] && allVerbForms.has(fold(String(other[0]))))
+        const verbHead = pattern.length === 2 && endsInParticle(pattern, true) && typeof pattern[0] === 'string' && patterns.some(other => other !== pattern && other[1]?.slot !== 'pronoun' && other.at(-1) === pattern[1] && allVerbForms.has(fold(String(other[0]))))
         phraseIndex.get(first).push({ entry, pattern, check, fits, verbHead, whole: Boolean(entry.pattern?.modifiers) && expanded.includes(pattern) })
       }
     } else if (indexedWordEntry(entry)) {
@@ -328,12 +339,14 @@ export function* matcherSteps(entries, { ambiguous = false, strays = false, shar
         return { word: fold(t[0]), start, end, capital: /^\p{Lu}/u.test(t[0]), ...occurrenceWord(raw, start, end) }
       })
       const items = empty.test(groupId) && gap.test(text) ? breakAtGaps(cut, text, origin) : cut
+      // turn the trophy (奖杯) over：括号里的中文注释不是句子里的词，配短语时跳过（BUB-715）。
+      const plainItems = withoutGlosses(items)
       // cut：词尾不算进这一处的长度（author's 只盖 author）。
-      const add = (entry, fixed, extra, check = entry, cut = 0) => {
+      const add = (entry, fixed, extra, check = entry, cut = 0, from = items) => {
         const parts = []
         for (const j of fixed) {
-          if (fixed.includes(j - 1)) parts.at(-1)[1] = items[j].end - cut
-          else parts.push([items[j].start, items[j].end - cut])
+          if (fixed.includes(j - 1) && !from[j].afterGloss) parts.at(-1)[1] = from[j].end - cut
+          else parts.push([from[j].start, from[j].end - cut])
         }
         const [start, end] = [parts[0][0], parts.at(-1)[1]]
         const span = indexPhraseOccurrence(raw, { start: origin, text }, [start, end],
@@ -369,9 +382,11 @@ export function* matcherSteps(entries, { ambiguous = false, strays = false, shar
           strayRows.push({ sentence: i + 1, sentenceStart: span.sentenceStart, start: span.start, end: span.end,
             surface: span.surface, fold: item.word })
         }
+        const at = plainItems === items ? j : plainItems.indexOf(item)
+        if (at < 0) continue
         for (const { entry, pattern, check, fits, whole, verbHead } of [...phraseIndex.get(item.word) ?? [], ...phraseIndex.get(null) ?? []]) {
-          for (const fixed of matchPattern(pattern, items, j, coordinated)) {
-            if (fixed.length && followedAsRequired(entry, items, fixed) && !(fixed.length > 1 && items[fixed.at(-1)].word === 'at' && AT_PHRASE.has(items[fixed.at(-1) + 1]?.word)) && !(verbHead && plainWords(entry, items, fixed)) && (!entry.pattern?.contexts || contextFits(entry.pattern.contexts, items, fixed, slotForms)) && (!fits || fits(items, fixed))) add(entry, fixed, whole ? { whole } : undefined, check)
+          for (const fixed of matchPattern(pattern, plainItems, at, coordinated)) {
+            if (fixed.length && followedAsRequired(entry, plainItems, fixed) && !(fixed.length > 1 && plainItems[fixed.at(-1)].word === 'at' && AT_PHRASE.has(plainItems[fixed.at(-1) + 1]?.word)) && !(verbHead && plainWords(entry, plainItems, fixed)) && (!entry.pattern?.contexts || contextFits(entry.pattern.contexts, plainItems, fixed, slotForms)) && (!fits || fits(plainItems, fixed))) add(entry, fixed, whole ? { whole } : undefined, check, 0, plainItems)
           }
         }
       }
@@ -402,9 +417,36 @@ function followedAsRequired(entry, items, fixed) {
   return !required?.length || required.includes(items[fixed.at(-1) + 1]?.word)
 }
 
+// 括号里有中文、没有英文的一段整个去掉；后一个词标 afterGloss，固定词不能跨过它连成一段。没有注释时原样返回。
+function withoutGlosses(items) {
+  if (!items.some(({ word }) => /^\p{Script=Han}/u.test(word))) return items
+  const out = []
+  let afterGloss = false
+  for (let i = 0; i < items.length; i++) {
+    if (/^[(（]$/u.test(items[i].word)) {
+      let end = i + 1
+      while (end < items.length && !/^[()（）]$/u.test(items[end].word)) end++
+      const inside = items.slice(i + 1, end)
+      if (/^[)）]$/u.test(items[end]?.word ?? '') && inside.some(({ word }) => /\p{Script=Han}/u.test(word)) && !inside.some(({ word }) => /\p{Script=Latin}/u.test(word))) {
+        afterGloss = out.length > 0
+        i = end
+        continue
+      }
+    }
+    if (afterGloss) items[i].afterGloss = true
+    out.push(items[i])
+    afterGloss = false
+  }
+  return out.length === items.length ? items : out
+}
+
 // 倒装里的主语：一个主格代词，或一个大写的名字（was Mike supposed to），或 the 加一两个词（would the man like to）。
 function subjectEnds(items, at) {
   const { word, capital } = items[at]
+  const nouns = clauseSubject(items, at)
+  if (nouns.length) return nouns
+  // as these people are known：指示词后面可以还有一两个词。
+  if (word === 'these' || word === 'those' || word === 'this') return [1, 2, 3].filter(length => items.slice(at + 1, at + length).every(item => slotWord.test(item.word))).map(length => at + length)
   if (SUBJECT_PRONOUNS.has(word) || (capital && slotWord.test(word))) return [at + 1]
   return word === 'the' || pronounPossessive.test(word) ? [2, 3].filter(length => items.slice(at + 1, at + length).every(item => slotWord.test(item.word))).map(length => at + length) : []
 }
@@ -445,9 +487,28 @@ function matchPattern(pattern, items, at, coordinated, step = 0, fixed = []) {
     return matches
   }
   if (token.slot === 'subject') return subjectEnds(items, at).flatMap(end => matchPattern(pattern, items, end, coordinated, step + 1, fixed))
+  if (token.slot === 'pronoun') {
+    const length = pronounLength(items, at)
+    return length ? matchPattern(pattern, items, at + length, coordinated, step + 1, fixed) : []
+  }
+  if (token.slot === 'measure') return measureLengths(items, at).flatMap(length => matchPattern(pattern, items, at + length, coordinated, step + 1, fixed))
   if (token.slot === 'adverb') return isAdverb(item.word) ? matchPattern(pattern, items, at + 1, coordinated, step + 1, fixed) : []
+  // 句末的宾语正好是完形、语法填空的空（when it came to __44__、take it out on __53__ people，BUB-715）：固定词都齐了，照认。
+  if (step > 0 && step === pattern.length - 1 && isObjectSlot(token) && (item.word === '_' || item.word === GAP_BREAK)) return [fixed]
+  // 句末的宾语带引号（boiled values down to “social justice”）：引号不算词。
+  if (step > 0 && step === pattern.length - 1 && isObjectSlot(token) && /^[“"‘]$/u.test(item.word) && slotWord.test(items[at + 1]?.word ?? '')) return [fixed]
   for (let length = 1; length <= 3 && slotWord.test(items[at + length - 1]?.word ?? ''); length++) {
     matches.push(...matchPattern(pattern, items, at + length, coordinated, step + 1, fixed))
+  }
+  if (step > 0 && step < pattern.length - 1 && isObjectSlot(token)) {
+    const words = []
+    const long = pattern.length - step > 2
+    for (let i = at; i < items.length && words.length < MAX_LONG_OBJECT && slotWord.test(items[i].word); i++) {
+      words.push(items[i].word)
+      if (words.length <= 3) continue
+      const quantity = quantityOf(words)
+      if ((quantity && words.length - quantity <= 3) || (long && coordinated.long(words))) matches.push(...matchPattern(pattern, items, i + 1, coordinated, step + 1, fixed))
+    }
   }
   // 中间的宾语是「A and B」「A, B and C」时可以更长（bring stories of adventure, world cultures and wild places to life）。
   if (step > 0 && step < pattern.length - 1 && isObjectSlot(token)) {
@@ -470,13 +531,18 @@ export function phraseWinners(rows, priority = () => 0) {
   // whole：中间夹修饰词的（made a lot of sense）按整段比长短，不让里面的 a lot of 抢走；和一字不差的词条（play a leading role in）
   // 一样长时让后者。each other 相当于一个代词，词数一样时让给夹着它的短语（cancel each other out，BUB-600）。
   const parts = row => row.whole ? [[row.start, row.end]] : row.parts ?? [[row.start, row.end]]
+  // 夹在空位里的词不算这个短语的：are first aid workers supposed to 的 first aid 照样自己成一行（BUB-715）。中间夹修饰词的（whole）照旧整段算。
+  const betweenParts = (outer, inner) => {
+    const [from, to] = envelope(inner).map(at => at - outer.sentenceStart)
+    return parts(outer).some(([, end], i, all) => i + 1 < all.length && end <= from && to <= all[i + 1][0])
+  }
   const length = row => parts(row).reduce((sum, [a, b]) => sum + b - a, 0)
   const words = row => parts(row).reduce((sum, [a, b]) =>
     sum + [...row.sentenceText].slice(a, b).join('').split(/\s+/u).length, 0)
   for (const row of [...rows].sort((a, b) => priority(b) - priority(a) || words(b) - words(a) || AS_PRONOUN.has(a.entryId) - AS_PRONOUN.has(b.entryId) || length(b) - length(a) ||
     Boolean(a.whole) - Boolean(b.whole) ||
     envelope(a)[0] - envelope(b)[0] || envelope(a)[1] - envelope(b)[1] || a.entryId.localeCompare(b.entryId))) {
-    if (!accepted.some(previous => overlap(envelope(previous), envelope(row)))) accepted.push(row)
+    if (!accepted.some(previous => overlap(envelope(previous), envelope(row)) && !betweenParts(previous, row) && !betweenParts(row, previous))) accepted.push(row)
   }
   return accepted
 }

@@ -16,7 +16,8 @@
         "in",
         "on"
       ]
-    ]
+    ],
+    "inflects": true
   },
   "ipa": {
     "uk": null,

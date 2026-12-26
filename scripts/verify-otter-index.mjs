@@ -113,6 +113,49 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
     assert(!phrasesIn("I haven't seen you for ages.").includes('w:see-you=seen you'))
     // BUB-509：夹宾语的动词变形、护栏、名词所有格、省略号旁断句。每条是一类，不是一个词。
     for (const [raw, row] of [
+      // BUB-715：否定、倒装、副词隔开的 be 短语
+      ["Aren't you supposed to be at school?", "w:be-supposed-to=Aren't you supposed to"],
+      ["You're not supposed to run here.", "w:be-supposed-to=You're not supposed to"],
+      ['Where are new school helpers supposed to wait?', 'w:be-supposed-to=are new school helpers supposed to'],
+      ["We weren't able to swim.", "w:be-able-to=weren't able to"],
+      ['It is a fish known locally as the king.', 'w:be-known-as=known locally as'],
+      ['The Reds, as these players are known, won.', 'w:be-known-as=as these players are known'],
+      // 动词和小品词之间夹宾格代词
+      ['Please hurry him up.', 'w:hurry-up=hurry him up'],
+      ['I will check you in now.', 'w:check-in=check you in'],
+      ['The noise kept us up all night.', 'w:keep-up=kept us up'],
+      // 超过三个词的宾语
+      ['Take the size of the room into account.', 'w:take-into-account=Take the size of the room into account'],
+      ['She took the rest of the day off.', 'w:take-off=took the rest of the day off'],
+      // 括号里的中文注释不算词；注释后面的短语照认
+      ['He turned the medal (奖牌) over to me.', 'w:turn-sth-over-to-sb=turned the medal (奖牌) over to'],
+      ['Eat more grain (谷物) such as rice.', 'w:such-as=such as'],
+      // 差多少
+      ['The train was running ten minutes late.', 'w:run-late=running ten minutes late'],
+      ['We fell 1,500 steps short.', 'w:fall-short=fell 1,500 steps short'],
+      // 句末的宾语是空，或带引号
+      ['It is hard when it comes to __44__.', 'w:when-it-comes-to-sth=when it comes to'],
+      ['He boiled it down to “hard work”.', 'w:boil-sth-down-to-sth=boiled it down to'],
+      // 主语和动词之间隔着副词
+      ['That pretty well sums up my day.', 'w:sum-up=sums up'],
+      ['You better go home.', 'w:had-better=You better'],
+      ['Please take your seats.', 'w:take-a-seat=take your seats'],
+      ['They light up. Parts of the city’s network light up at night.', 'w:light-up=light up'],
+      // 新词条和补的写法
+      ["I'm not myself today.", "w:be-yourself=I'm not myself"],
+      ['We will see the job through to the end.', 'w:see-through=see the job through'],
+      ['She learned the poem off by heart.', 'w:by-heart=off by heart'],
+      ['When he came to, the room was dark.', 'w:come-to=came to'],
+      ['Take our school for example.', 'w:take-for-example=Take our school for example'],
+      ['I took my seat.', 'w:take-a-seat=took my seat'],
+      ['Take, for example, our school.', 'w:take-for-example=Take, for example'],
+      ["Don't worry, I've got your back.", 'w:have-sbs-back=got your back'],
+      ['Please take out your front door key.', 'w:take-out=take out'],
+      ['They took over the phone lines.', 'w:take-over=took over'],
+      ['Hurry him up a bit.', 'w:hurry-up=Hurry him up'],
+      ['Here is to our team!', 'w:heres-to=Here is to'],
+      ['It is high time we left.', 'w:high-time=high time'],
+      ['He identified with the hero.', 'w:identify-with-sb=identified with'],
       // 夹宾语时首词变形
       ['Their sons woke their mother up.', 'w:wake-sb-up=woke their mother up'],
       ['They boiled the data down to a shape.', 'w:boil-sth-down-to-sth=boiled the data down to'],
@@ -510,6 +553,45 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
       ['It makes the effort worthwhile.', 'w:make-an-effort'],
       ['We had a super fun time.', 'w:have-fun'],
       ['You know that big box of corn?', 'w:you-know'],
+      // BUB-715：代词后面的小品词其实是普通介词；倒装的主语不跨分词、不从句中起；take one's place 不是 take place
+      ['He pushed it up the hill.', 'w:push-up'],
+      ['She put it in the box.', 'w:put-in'],
+      ['Join us in what we do.', 'w:join-in'],
+      ['Finish it, get it by then.', 'w:get-by'], // noObject
+      ['Lay her down gently.', 'w:lie-down'], // noObject
+      ['Are you going out for lunch?', 'w:be-out-for'],
+      ['These ideas, in turn, are mapped onto goods.', 'w:be-onto-sth'],
+      ['She took her place by the door.', 'w:take-place'],
+      ['It can make you better understand us.', 'w:had-better'],
+      ['Money is provided for your trip.', 'w:provide-for-sb'],
+      ['Here, take my seat.', 'w:take-a-seat'], // 让座
+      ['The people identified with this illness sleep less.', 'w:identify-with-sb'], // 被确诊
+      ['I saw a bird through the trees.', 'w:see-through'],
+      ['Blind children can see again through the operation.', 'w:see-through'],
+      ['He came to the door.', 'w:come-to'],
+      ['The town they came to, Rome, was old.', 'w:come-to'],
+      ['We got her back home.', 'w:have-sbs-back'], // 接她回来
+      ['We finally got her back.', 'w:have-sbs-back'],
+      ['It is great to have her back here.', 'w:have-sbs-back'],
+      ['Have your back checked by a doctor.', 'w:have-sbs-back'],
+      ['Our goal here is to learn.', 'w:heres-to'],
+      ['Break it in two.', 'w:break-in'],
+      ['Push it up a hill.', 'w:push-up'],
+      ['We work in groups and we better understand each other.', 'w:had-better'],
+      ['She had a ball in her hand.', 'w:have-a-ball'],
+      ['First off the bus was Tom.', 'w:first-off'],
+      ['He has high time pressure.', 'w:high-time'],
+      ['He went some way to the shop.', 'w:go-some-way-towards'],
+      ['The world over there is big.', 'w:the-world-over'],
+      ['He knocked the keys out of my hand.', 'w:knock-out'],
+      ['The test was marked out of 100.', 'w:mark-out'],
+      ['They plan a day out.', 'w:plan-out'],
+      ['They took notes for example.', 'w:take-for-example'],
+      ['The steps we take, for example, seem small.', 'w:take-for-example'],
+      ['Order food and take cards over the phone.', 'w:take-over'],
+      ['It is late, so it makes sense that we stop.', 'w:so-that'],
+      ['It came to nothing.', 'w:come-to'],
+      ['I am not myself a doctor.', 'w:be-yourself'],
       // BUB-600：末词是普通介词的不放开；放开的几类误配各一条
       ['The show was held in April.', 'w:hold-in'], // 不放开（registeredOnly）
       ['The meeting was held on Monday.', 'w:hold-on'], // 前后文
@@ -648,6 +730,8 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
           assert(Array.isArray(others) && others.every(word => word === fold(word) && !/\s/u.test(word)), `${entry.entryId} swaps ${token} lists folded words`)
         }
         if (entry.pattern?.plain !== undefined) assert(entry.pattern.plain.length > 0 && entry.pattern.plain.every(kind => ['noun', 'time', 'place'].includes(kind)), `${entry.entryId} plain lists noun, time or place`)
+        // 中间不能夹代词的也要写明原因（BUB-715）。
+        if (entry.pattern?.noObject !== undefined) assert(typeof entry.pattern.noObject === 'string' && entry.pattern.noObject.length > 10, `${entry.entryId} noObject gives the reason`)
         // 不放开的词条要写明原因（BUB-600）。
         if (entry.pattern?.registeredOnly !== undefined) assert(typeof entry.pattern.registeredOnly === 'string' && entry.pattern.registeredOnly.length > 10, `${entry.entryId} registeredOnly gives the reason`)
         if (entry.pattern?.contexts === undefined) continue
@@ -806,6 +890,16 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
     .filter(row => twinMatch.phraseIds.has(row.entryId))).sort((a, b) => a.sentence - b.sentence).map(row => [row.entryId, row.surface])
   assert.deepEqual(twins, [['w:so-that-phrase', 'so that'], ['w:so-that', 'so tired that'], ['w:go-up-to', 'went up to']],
     JSON.stringify(twins))
+  // BUB-715：整个夹在空位里的短语照旧自己成一行；只搭上一半的、共用一个词的仍然只留一个；中间夹修饰词的整段算。
+  for (const [raw, want] of [
+    ['Where are first aid workers supposed to wait?', ['w:be-supposed-to', 'w:first-aid']],
+    ['The errors cancel each other out.', ['w:cancel-out', 'w:each-other']],
+    ['This note will bring you up to date.', ['w:up-to-date-phrase']],
+  ]) {
+    const kept = phraseWinners(twinMatch('paper-x', { ...sample, raw, hash: hashPhraseBlock(raw) })
+      .filter(row => twinMatch.phraseIds.has(row.entryId))).map(row => row.entryId).sort()
+    assert.deepEqual(kept, want, raw)
+  }
   // pattern.followedBy: w:that-is「即」only before a comma, not in a relative clause (判义 12-16).
   const thatIsText = 'Magic is a form of entertainment that is based on pretending. That is by design. Most of them, that is, the older ones, stayed.'
   const thatIs = twinMatch('paper-x', { ...sample, raw: thatIsText, hash: hashPhraseBlock(thatIsText) })
@@ -2276,6 +2370,7 @@ function verifyMatcherFieldsFingerprinted(real) {
     'entry.pattern.plain': () => changes('w:focus-on', entry => ({ ...entry, pattern: { ...entry.pattern, plain: undefined } })),
     'entry.pattern.separable': () => changes('w:switch-off', entry => ({ ...entry, pattern: { ...entry.pattern, separable: false } })),
     'entry.pattern.registeredOnly': () => changes('w:hold-in', entry => ({ ...entry, pattern: { ...entry.pattern, registeredOnly: undefined } })),
+    'entry.pattern.noObject': () => changes('w:lie-down', entry => ({ ...entry, pattern: { ...entry.pattern, noObject: undefined } }), 'w:lie'),
     'entry.pattern.followedBy': () => changes('w:that-is', entry => ({ ...entry, pattern: { ...entry.pattern, followedBy: undefined } })),
     // 下面四个只决定单词进不进索引：进不进就是有没有 key。
     'entry.lists': () => changes('w:look', entry => ({ ...entry, lists: [] })),

@@ -75,6 +75,37 @@
       {
         "notBefore": [
           "piece"
+        ],
+        "notInside": [
+          ":det",
+          ":object",
+          "me",
+          "you",
+          "him",
+          "her",
+          "it",
+          "us",
+          "them"
+        ]
+      },
+      {
+        "notBefore": [
+          "piece"
+        ],
+        "inside": [
+          ":det",
+          ":object",
+          "me",
+          "you",
+          "him",
+          "her",
+          "it",
+          "us",
+          "them"
+        ],
+        "notNear": [
+          "phone",
+          "telephone"
         ]
       }
     ]
@@ -326,8 +357,8 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-11-24",
+  "version": 2,
+  "updatedAt": "2026-12-26",
   "origin": "gaokao",
   "folded": false
 }

@@ -1,0 +1,112 @@
+{
+  "entryId": "w:have-sbs-back",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "have",
+      {
+        "slot": "one's"
+      },
+      "back"
+    ],
+    "separable": false,
+    "inflects": true,
+    "alternatives": [
+      [
+        "have",
+        {
+          "slot": "one's"
+        },
+        "back"
+      ],
+      [
+        "have",
+        "got",
+        {
+          "slot": "one's"
+        },
+        "back"
+      ],
+      [
+        "got",
+        {
+          "slot": "one's"
+        },
+        "back"
+      ]
+    ],
+    "contexts": [
+      {
+        "inside": [
+          "my",
+          "your",
+          "his",
+          "our",
+          "their",
+          "other's"
+        ],
+        "after": [
+          ":edge",
+          "no",
+          "whatever",
+          "and",
+          "if",
+          "when",
+          "through",
+          "during",
+          "all",
+          "always",
+          "every",
+          "here",
+          "because",
+          "whenever",
+          "throughout",
+          "too",
+          "anyway",
+          "on"
+        ]
+      }
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-26",
+  "headword": "have sb's back",
+  "senses": [
+    {
+      "senseId": "w:have-sbs-back#s1",
+      "pos": "短语",
+      "glossZh": "支持某人；做某人的后盾",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

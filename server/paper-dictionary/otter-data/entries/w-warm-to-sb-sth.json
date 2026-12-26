@@ -25,9 +25,13 @@
       {
         "notAfter": [
           ":verb"
+        ],
+        "notIs": [
+          "warming"
         ]
       }
-    ]
+    ],
+    "inflects": true
   },
   "ipa": {
     "uk": null,

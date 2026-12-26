@@ -31,6 +31,13 @@
       [
         "seen",
         "through"
+      ],
+      [
+        "see",
+        {
+          "slot": "sth"
+        },
+        "through"
       ]
     ],
     "contexts": [
@@ -41,6 +48,44 @@
           "window",
           "windows",
           "glass"
+        ],
+        "notInside": [
+          ":det",
+          ":object",
+          "me",
+          "you",
+          "him",
+          "her",
+          "it",
+          "us",
+          "them",
+          "again",
+          "clearly",
+          "only"
+        ]
+      },
+      {
+        "inside": [
+          ":det",
+          ":object",
+          "me",
+          "you",
+          "him",
+          "her",
+          "it",
+          "us",
+          "them"
+        ],
+        "after": [
+          ":edge",
+          "to",
+          "until",
+          "till"
+        ],
+        "notInside": [
+          "again",
+          "clearly",
+          "only"
         ]
       }
     ]
@@ -55,8 +100,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-26",
   "headword": "see through",
   "senses": [
     {

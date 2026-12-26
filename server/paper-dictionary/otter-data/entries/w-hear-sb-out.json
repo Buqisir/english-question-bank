@@ -1,0 +1,81 @@
+{
+  "entryId": "w:hear-sb-out",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "hear",
+      {
+        "slot": "sb"
+      },
+      "out"
+    ],
+    "separable": false,
+    "inflects": true,
+    "alternatives": [
+      [
+        "hear",
+        {
+          "slot": "sb"
+        },
+        "out"
+      ]
+    ],
+    "contexts": [
+      {
+        "inside": [
+          "me",
+          "him",
+          "her",
+          "us",
+          "them",
+          "you",
+          "it",
+          "people",
+          "everyone",
+          "others"
+        ]
+      }
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-26",
+  "headword": "hear sb out",
+  "senses": [
+    {
+      "senseId": "w:hear-sb-out#s1",
+      "pos": "短语",
+      "glossZh": "听某人把话说完",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

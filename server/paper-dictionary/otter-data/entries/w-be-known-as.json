@@ -20,6 +20,180 @@
       [
         "known",
         "as"
+      ],
+      [
+        "known",
+        {
+          "slot": "adverb"
+        },
+        "as"
+      ],
+      [
+        "as",
+        {
+          "slot": "subject"
+        },
+        "is",
+        "known"
+      ],
+      [
+        "as",
+        {
+          "slot": "subject"
+        },
+        "is",
+        {
+          "slot": "adverb"
+        },
+        "known"
+      ],
+      [
+        "as",
+        {
+          "slot": "subject"
+        },
+        "are",
+        "known"
+      ],
+      [
+        "as",
+        {
+          "slot": "subject"
+        },
+        "are",
+        {
+          "slot": "adverb"
+        },
+        "known"
+      ],
+      [
+        "as",
+        {
+          "slot": "subject"
+        },
+        "was",
+        "known"
+      ],
+      [
+        "as",
+        {
+          "slot": "subject"
+        },
+        "was",
+        {
+          "slot": "adverb"
+        },
+        "known"
+      ],
+      [
+        "as",
+        {
+          "slot": "subject"
+        },
+        "were",
+        "known"
+      ],
+      [
+        "as",
+        {
+          "slot": "subject"
+        },
+        "were",
+        {
+          "slot": "adverb"
+        },
+        "known"
+      ],
+      [
+        "as",
+        "they're",
+        "known"
+      ],
+      [
+        "as",
+        "they're",
+        {
+          "slot": "adverb"
+        },
+        "known"
+      ],
+      [
+        "as",
+        "it's",
+        "known"
+      ],
+      [
+        "as",
+        "it's",
+        {
+          "slot": "adverb"
+        },
+        "known"
+      ],
+      [
+        "as",
+        "he's",
+        "known"
+      ],
+      [
+        "as",
+        "he's",
+        {
+          "slot": "adverb"
+        },
+        "known"
+      ],
+      [
+        "as",
+        "she's",
+        "known"
+      ],
+      [
+        "as",
+        "she's",
+        {
+          "slot": "adverb"
+        },
+        "known"
+      ],
+      [
+        "as",
+        "i'm",
+        "known"
+      ],
+      [
+        "as",
+        "i'm",
+        {
+          "slot": "adverb"
+        },
+        "known"
+      ],
+      [
+        "as",
+        "we're",
+        "known"
+      ],
+      [
+        "as",
+        "we're",
+        {
+          "slot": "adverb"
+        },
+        "known"
+      ],
+      [
+        "as",
+        "you're",
+        "known"
+      ],
+      [
+        "as",
+        "you're",
+        {
+          "slot": "adverb"
+        },
+        "known"
       ]
     ],
     "contexts": [

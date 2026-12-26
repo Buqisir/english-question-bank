@@ -32,7 +32,38 @@
         "makes",
         "fun",
         "of"
+      ],
+      [
+        "make",
+        "fun"
+      ],
+      [
+        "makes",
+        "fun"
+      ],
+      [
+        "making",
+        "fun"
+      ],
+      [
+        "made",
+        "fun"
       ]
+    ],
+    "contexts": [
+      {
+        "inside": [
+          "fun"
+        ]
+      },
+      {
+        "notIs": [
+          "made"
+        ],
+        "after": [
+          ":edge"
+        ]
+      }
     ]
   },
   "ipa": {

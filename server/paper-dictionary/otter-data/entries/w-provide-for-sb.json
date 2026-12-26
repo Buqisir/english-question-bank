@@ -26,9 +26,14 @@
         "notSentence": [
           "what",
           "which"
+        ],
+        "notIs": [
+          "provided",
+          "providing"
         ]
       }
-    ]
+    ],
+    "inflects": true
   },
   "ipa": {
     "uk": null,

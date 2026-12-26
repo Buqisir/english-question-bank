@@ -27,6 +27,9 @@ import { PARAGRAPH_HEADING } from './otterIndex.mjs'
 //   同一版（BUB-620）：10 am 的 am 归 a.m.；IT、WHO 这类和普通词同形的缩写哪个词条都不归（abbreviations.mjs 的 occurrenceWord）。
 // otter-match-9（BUB-603）：卷面合成一段的几截按一块匹配（joinedPassage.mjs）；切句改用 indexSentences，Mr.、U. S.、
 //   「“What?” she asked」、听力的印刷折行不再断成两句。判过的位置重建时跟着换（placeMoves.mjs）。
+//   同一版（BUB-715）：be 短语的否定和倒装认全（aren't you supposed to、You're not supposed to）；「动词＋小品词」中间可以夹宾格代词
+//   （check you in，词条的 noObject 除外）；带两个以上固定词的短语宾语放到 8 个词（take the size of the room into account）；括号里的中文注释
+//   不算词；差多少的说法（measure 空位）；句末的宾语可以是空或带引号；整个夹在空位里的短语自己也留一行。
 export const OTTER_MATCHER_VERSION = 'otter-match-9'
 // 听力原文切句的输入版本 = 服务端合并句规则版本（BUB-478）：变了只重建有听力原文块的卷。
 export const OTTER_LISTENING_INPUT_VERSION = LINE_WRAP_RULE_VERSION

@@ -46,7 +46,10 @@ export function verbFits(items, fixed, forms, pattern) {
   const before = items[fixed[0] - 1]?.word
   if (BEFORE_NOUN.has(before)) return false
   if (standsAlone(items, fixed)) return true // 完形选项里的 locks onto
-  return !forms.plurals.has(items[fixed[0]].word) || SUBJECT.has(before) || !fixed.slice(1).every(index => NOT_IN_OBJECT.has(items[index].word))
+  // That pretty well sums up my view：主语和动词之间隔着副词。
+  let at = fixed[0] - 1
+  while (at > 0 && (isAdverb(items[at].word) || items[at].word === 'well' || items[at].word === 'pretty')) at--
+  return !forms.plurals.has(items[fixed[0]].word) || SUBJECT.has(before) || (at < fixed[0] - 1 && SUBJECT.has(items[at]?.word)) || !fixed.slice(1).every(index => NOT_IN_OBJECT.has(items[index].word))
 }
 
 // 只写在 pattern.alternatives、词条没登记成 form 的动词短语（BUB-600）：首词的原形或 s 形也是名词时（book in、colors in、a big smile on、
@@ -85,6 +88,8 @@ const ADJECTIVE_TOO = words('major minor key short good big high low long light 
 const LINKS_NOUN = words('in at on of to from with during aboard like near around for by across inside outside under over behind beside against without within throughout')
 const PLURAL_HEAD = words('people those men women children many some few most several others both all')
 const pluralSubject = (items, verb, at, forms) => {
+  // which parts of the AI's network light up：限定词后面还有所有格，从限定词算起。
+  if (/['’]s$/u.test(items[at].word) && DETERMINERS.has(items[at - 1]?.word)) at--
   const [noun, outer] = [items[verb - 1].word, items[at - 1]?.word]
   const single = noun === 'child' || hasPlural(noun, forms.plurals) || forms.plurals.has(noun.replace(/y$/u, 'ies')) || forms.plurals.has(noun.replace(/fe?$/u, 'ves'))
   if (!outer || ADJECTIVE_TOO.has(noun) || !single) return false
@@ -171,6 +176,51 @@ export function coordinatedObject(object, forms) {
       && !(((forms.inflected.has(word) && !ALSO_ADJECTIVE.has(word)) || /[a-z]{3}ed$/u.test(word)) && !DETERMINERS.has(item[j - 1]))))
 }
 
+// ——超过三个词的宾语（BUB-715）——
+// get a couple of chapters in：前面是「一些」这类量词的，去掉量词再数词数。返回量词占几个词。
+export const quantityOf = object => {
+  const prefix = [['a', 'couple', 'of'], ['the', 'rest', 'of'], ['a', 'number', 'of'], ['a', 'pair', 'of'], ['a', 'piece', 'of'], ...QUANTITY_OF].find(words => words.every((word, i) => object[i] === word))
+  return prefix && object.length > prefix.length ? prefix.length : 0
+}
+// take the size of the room into account、keep the three most common pests in check：后面还有两个以上固定词的短语，碰巧凑成的可能很小，
+// 宾语放到 MAX_LONG_OBJECT 个词。要以限定词开头，里面只许有 of 一种介词，不许有代词、助动词，也不许有明显的谓语。
+export const MAX_LONG_OBJECT = 8
+export const longObject = (object, forms) => (DETERMINERS.has(object[0]) || /['’]s$/u.test(object[0])) && !UNFINISHED.has(object.at(-1)) && object.at(-1) !== 'of'
+  && object.every((word, i) => word === 'of' ? i > 1 : !NOT_IN_OBJECT.has(word) && !(PRONOUNS.has(word) && !(word === 'people' || word === 'things'))
+    && !(i > 0 && forms.sForms.has(word) && !forms.plurals.has(word)))
+// ——动词和小品词之间夹一个宾格代词（check you in、hurry her up、pack it all in，BUB-715）——
+// 只管词条没登记宾语空位的「动词＋小品词」。名词作宾语分不开（the sign up、keep the kids up），代词分得开。
+// in、on、over 这些后面又接名词短语的是普通介词（put it in a drawer、carry me on her back）；out of、away from 是字面的「弄出去」。
+// 及物以后意思不同的（keep up 跟上 / keep me up 让我睡不着）标 pattern.noObject 并写明原因。
+const OBJECT_FORMS = words('me you him her it us them')
+const FLOATING = words('all both')
+const FREE_PARTICLES = words('up out away back together apart around')
+const TAKES_OBJECT_PARTICLES = words('up out away back together apart around in on off over down through by along aside forward')
+export const takesPronoun = pattern => pattern.length === 2 && pattern.every(token => typeof token === 'string') && TAKES_OBJECT_PARTICLES.has(pattern[1])
+export const pronounLength = (items, at) => OBJECT_FORMS.has(items[at]?.word) ? (FLOATING.has(items[at + 1]?.word) ? 2 : 1) : 0
+export function pronounFits(items, fixed) {
+  const particle = items[fixed.at(-1)].word
+  const next = items[fixed.at(-1) + 1]?.word
+  if ((particle === 'out' && next === 'of') || (particle === 'away' && next === 'from')) return false
+  if (next === 'what' || next === 'which' || next === 'whatever') return false // join you in what you're doing
+  // push it up the hill：后面是「限定词＋地点」的是普通介词；wake me up the next morning 不是。
+  const amount = (next === 'a' || next === 'an') && ['bit', 'little', 'while', 'lot'].includes(items[fixed.at(-1) + 2]?.word) // hurry him up a bit
+  if (!amount && (particle === 'up' || particle === 'around') && (DEFINITE.has(next) || next === 'a' || next === 'an') && ![items[fixed.at(-1) + 2], items[fixed.at(-1) + 3]].some(item => WHEN.has(item?.word) || TIME_WORD.has(item?.word))) return false
+  if (FREE_PARTICLES.has(particle)) return true
+  // break it in two、put it in three boxes：数词也算接了宾语。
+  return !CONTEXT_CLASSES[':object'](next) && !DETERMINERS.has(next) && !COUNT_WORD.has(next) && !CONTEXT_CLASSES[':num'](next)
+}
+// ——表示差多少的说法（running five minutes late、fall 2,000 steps short、a little late，BUB-715）。返回占几个词——
+export function measureLengths(items, at) {
+  const word = i => items[at + i]?.word
+  if (word(0) === 'a' && (word(1) === 'little' || word(1) === 'bit')) return word(1) === 'little' && word(2) === 'bit' ? [3] : [2]
+  let length = 0
+  if (word(0) === 'half' && (word(1) === 'an' || word(1) === 'a')) length = 2
+  else if (/^\p{N}/u.test(word(0) ?? '')) { length = 1; while (word(length) === ',' && /^\p{N}{3}$/u.test(word(length + 1) ?? '')) length += 2 }
+  else if (/^(?:a|an|two|three|four|five|six|seven|eight|nine|ten|fifteen|twenty|thirty|forty|fifty|several|few)$/u.test(word(0) ?? '')) length = 1
+  return length && /^[a-z]+$/u.test(word(length) ?? '') ? [length + 1] : []
+}
+
 const TAKES_BARE_VERB = words('do does did let lets letting make makes made making help helps helped helping see sees saw seen seeing hear hears heard hearing watch watches watched watching')
 const BARE_OWNER = words('my your his our their its')
 const WHOLE_OBJECT = words('me him it them us')
@@ -189,6 +239,10 @@ export function objectFits(items, fixed, forms) {
   if (BACK_BEFORE.has(last) && object.at(-1) === 'back' && beforeBack
     && !(ARTICLE_OR_OWNER.has(beforeBack) && (beforeBack !== 'her' || PREPOSITION_TOO.has(last)))) object.pop()
   if (object[1] === 'of' && object.length > 2 && QUANTIFIER.has(object[0])) object.splice(0, 2)
+  const quantity = quantityOf(object)
+  if (quantity) object.splice(0, quantity)
+  // take the strength of the wind into account：longObject 已经看过，of 前后各是一个名词短语，后面只看最后一段。
+  if (fixed.length - at > 1 && object.length > 3 && object.includes('of') && longObject(object, forms)) object.splice(0, object.lastIndexOf('of') + 1)
   // Saturday and Sunday、my team, coach and fans：并列的宾语过了 coordinatedObject，后面只看最后一项（开头的词 start 还是整个宾语的）。
   const [start] = object
   if (object.some(word => COORDINATOR.has(word))) {
@@ -277,6 +331,20 @@ export const pluralFormsOf = entry => [...new Set((entry.forms ?? []).filter(({ 
 // 有 -ing 变形的词头当动词看。它进单词自己的匹配键（matchKeysSteps 的 verb），变了，含这个词头的卷重配。
 export const isVerbEntry = entry => (entry.forms ?? []).some(({ form }) => /[a-z]ing$/iu.test(form))
 const IRREGULAR_PLURALS = words('men women children people feet teeth mice geese lives wives media data criteria phenomena')
+
+// 句首或疑问词后面的倒装：主语可以是不带 the 的名词短语（Aren't goals supposed to、Where are first aid workers supposed to，BUB-715）。
+// at 是 be 后面那个词的下标，返回主语可能的结尾。
+export function clauseSubject(items, at) {
+  const be = items[at - 1]
+  if (!(BE.has(be.word) || /^(?:is|are|was|were)n['’]t$/u.test(be.word))) return []
+  const asked = QUESTION_WORD.has(items[at - 2]?.word) && CONTEXT_CLASSES[':edge'](items[at - 3]?.word)
+  if (at > 1 && !be.capital && !asked) return []
+  // 主格代词自己就是整个主语，后面至多一个副词（Are you almost done with；Are you going out for 不算）。
+  if (SUBJECT_PRONOUN.has(items[at]?.word)) return isAdverb(items[at + 1]?.word) || items[at + 1]?.word === 'almost' ? [at + 1, at + 2] : [at + 1]
+  const ends = []
+  for (let i = at; i < at + 5 && /^\p{L}/u.test(items[i]?.word ?? '') && !NOT_IN_OBJECT.has(items[i].word) && !/[a-z]ing$/u.test(items[i].word); i++) ends.push(i + 1)
+  return ends
+}
 
 // ——前后文条件（BUB-568）——
 // 有些短语只看这几个词分不出来：kind of（有点）和 what kind of、for all（尽管）和 for all ages、I see（明白了）和 I see plastic。

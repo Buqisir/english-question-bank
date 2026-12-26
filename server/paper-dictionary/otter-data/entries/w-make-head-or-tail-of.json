@@ -1,0 +1,72 @@
+{
+  "entryId": "w:make-head-or-tail-of",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "make",
+      "head",
+      "or",
+      "tail",
+      "of"
+    ],
+    "separable": false,
+    "inflects": true,
+    "alternatives": [
+      [
+        "make",
+        "head",
+        "or",
+        "tail",
+        "of"
+      ],
+      [
+        "make",
+        "heads",
+        "or",
+        "tails",
+        "of"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-26",
+  "headword": "make head or tail of sth",
+  "senses": [
+    {
+      "senseId": "w:make-head-or-tail-of#s1",
+      "pos": "短语",
+      "glossZh": "（常用于否定）弄懂；理出头绪",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

@@ -14,6 +14,36 @@
         "save",
         "for"
       ]
+    ],
+    "inflects": true,
+    "contexts": [
+      {
+        "notIs": [
+          "saved"
+        ],
+        "notAfter": [
+          "years",
+          "months",
+          "weeks",
+          "decades"
+        ]
+      },
+      {
+        "is": [
+          "saved"
+        ],
+        "before": [
+          "i",
+          "you",
+          "he",
+          "she",
+          "we",
+          "they",
+          "had",
+          "have",
+          "has"
+        ]
+      }
     ]
   },
   "ipa": {
