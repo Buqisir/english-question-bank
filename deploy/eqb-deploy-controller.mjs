@@ -837,6 +837,30 @@ function latestActivation(config, currentSha, progress = () => {}) {
   return latest
 }
 
+// BUB-718: a job that runs for hours (the R2 backup, a build) keeps files of the version it started
+// from open. Returns the names under releases/ that any running process has open, runs or stands in.
+// A node script started by hand from elsewhere is not seen: node closes a script after reading it.
+// An unreadable process list throws, and then nothing is pruned.
+function releasesInUse(releases, processes = '/proc') {
+  const prefix = `${realpathSync(releases)}${path.sep}`
+  const names = new Set()
+  const unlessGone = read => {
+    try { return read() } catch (error) {
+      if (['ENOENT', 'ESRCH'].includes(error.code)) return null
+      throw error
+    }
+  }
+  for (const pid of readdirSync(processes).filter(name => /^\d+$/u.test(name))) {
+    const directory = path.join(processes, pid)
+    const descriptors = unlessGone(() => readdirSync(path.join(directory, 'fd'))) || []
+    for (const link of ['cwd', 'exe', ...descriptors.map(name => path.join('fd', name))]) {
+      const target = unlessGone(() => readlinkSync(path.join(directory, link)))
+      if (target?.startsWith(prefix)) names.add(target.slice(prefix.length).split(path.sep)[0])
+    }
+  }
+  return names
+}
+
 function pruneReleases(config, dependencies, currentSha, targetSha) {
   const result = { pruned: [] }
   let stage = 'history-directory'
@@ -855,9 +879,15 @@ function pruneReleases(config, dependencies, currentSha, targetSha) {
     filename = 'releases'
     const releases = path.join(config.root, 'releases')
     const filesystem = dependencies.releaseFilesystem || { lstatSync, rmSync }
+    stage = 'releases-in-use'
+    const inUse = releasesInUse(releases, dependencies.processes)
     for (const name of readdirSync(releases).sort()) {
       if (keep.has(name) || !(SHA.test(name) || name.startsWith('.staging-')
         || name.startsWith('.candidate-health-'))) continue
+      if (inUse.has(name)) {
+        result.inUse = [...(result.inUse || []), name]
+        continue
+      }
       filename = name
       stage = 'release-metadata'
       const directory = path.join(releases, name)
@@ -876,6 +906,17 @@ function pruneReleases(config, dependencies, currentSha, targetSha) {
       : /^[A-Z][A-Z0-9_]{0,63}$/u.test(error.code || '') ? error.code : 'PRUNE_ERROR'
   }
   return result
+}
+
+function pruneReleasesAndLog(config, dependencies, currentSha, targetSha) {
+  const pruning = pruneReleases(config, dependencies, currentSha, targetSha)
+  // Receipt readers reject unknown fields, so retain diagnostics in the
+  // controller journal without changing the wire receipt or rollback path.
+  try {
+    const message = `EQB_RELEASE_PRUNE ${JSON.stringify({ targetSha, ...pruning })}\n`
+    if (dependencies.log) dependencies.log(message)
+    else process.stderr.write(message)
+  } catch { /* Logging failure must not affect activation or rollback. */ }
 }
 
 // BUB-708: `current` moves to the new version at once, so a page opened before a deploy asked for files
@@ -1219,10 +1260,11 @@ function restoreDatabaseSnapshots(config, dependencies, snapshots) {
 
 // 2026-12-10: every migration deploy left a full copy of the three databases here and
 // nothing removed them; 24 copies (24 GiB, import-ops alone is 1.7 GiB) filled the
-// system disk to 85%. Keep the newest few for manual inspection; the daily R2 backup
+// system disk to 85%. Automatic rollback uses only the copy of its own deploy; keep one more
+// (BUB-718) so that two deploys in a day can still be compared by hand. The daily R2 backup
 // keeps 14 days of all three databases. Never prune while a transaction is pending,
 // because its state file points at its snapshot.
-const RETAINED_DATABASE_SNAPSHOTS = 3
+const RETAINED_DATABASE_SNAPSHOTS = 2
 const DATABASE_SNAPSHOT_DIRECTORY = /^snapshots-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u
 
 function pruneDatabaseSnapshots(stateRoot, keep = RETAINED_DATABASE_SNAPSHOTS) {
@@ -1690,14 +1732,7 @@ async function deploy(config, dependencies, targetSha, reviewedCodeOnlyDigest = 
       const fetchedSha = fetchMain(config, dependencies)
       if (fetchedSha !== targetSha) throw new Error('Production source main does not match target SHA')
       assertOrdinaryReleaseBoundary(config, dependencies, previousSha, targetSha, reviewedCodeOnlyDigest)
-      const pruning = pruneReleases(config, dependencies, previousSha, targetSha)
-      // Receipt v2 readers reject unknown fields, so retain diagnostics in the
-      // controller journal without changing the wire receipt or rollback path.
-      try {
-        const message = `EQB_RELEASE_PRUNE ${JSON.stringify({ targetSha, ...pruning })}\n`
-        if (dependencies.log) dependencies.log(message)
-        else process.stderr.write(message)
-      } catch { /* Logging failure must not affect activation or rollback. */ }
+      pruneReleasesAndLog(config, dependencies, previousSha, targetSha)
       staged = prepareRelease(config, dependencies, targetSha).staged
       retainAssets(config, dependencies, [previousSha, targetSha])
       if (previousSha !== targetSha) {
@@ -2100,6 +2135,9 @@ async function deployReviewedPersistence(
     syncDirectory(path.dirname(statePath))
     pruneDatabaseSnapshotsAfterTransaction(stateRoot)
   }
+  // BUB-718: three such deploys in a row left four unused 3.3 GB versions behind. Only after a success,
+  // whose receipt above names the version to keep for a rollback; a failed deploy removes nothing.
+  if (failureCode === null) pruneReleasesAndLog(config, dependencies, targetSha, targetSha)
   return { receipt, receiptPath }
 }
 

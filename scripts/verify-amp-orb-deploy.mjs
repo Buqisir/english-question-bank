@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
-import { execFileSync, spawnSync } from 'node:child_process'
+import { execFileSync, spawn, spawnSync } from 'node:child_process'
+import { once } from 'node:events'
 import { createHash, randomUUID } from 'node:crypto'
 import {
   appendFileSync,
@@ -3517,7 +3518,10 @@ function controllerFixture({
     transportWrapperPath,
   }
   const currentSha = () => path.basename(readlinkSync(path.join(root, 'current')))
+  const processes = path.join(root, 'processes')
+  mkdirSync(processes)
   const dependencies = {
+    processes,
     log(message) { (message.startsWith('EQB_RETAINED_ASSETS ') ? state.assetLogs : state.pruningLogs).push(message) },
     runSource(command, args) {
       state.sourceCalls.push([command, ...args])
@@ -4521,9 +4525,68 @@ for (const failHealth of [false, true]) {
       originalCommand: `deploy-reviewed-persistence ${newSha} ${deploymentChangedPathDigest(['server/api.mjs'])}`,
       config: fixture.config, dependencies: fixture.dependencies,
     })
-    assert(result.exitCode === 0 && fixture.state.pruningLogs.length === 0
+    assert(result.exitCode === 0 && pruningResult(fixture).pruned.join(',') === pruneObsoleteSha
+      && readdirSync(path.join(fixture.root, 'releases')).sort().join(',') === [oldSha, newSha].sort().join(','),
+    'BUB-718: a successful reviewed-persistence deployment keeps only the live version and the one before it')
+  } finally { rmSync(fixture.root, { recursive: true, force: true }) }
+}
+
+for (const failure of ['failLiveDatabaseOnce', 'failPostTrafficHealth']) {
+  const fixture = controllerFixture({ persistenceAuthorityChange: true, [failure]: true })
+  try {
+    writePruneHistory(fixture)
+    writeReleaseMarker(fixture.root, pruneObsoleteSha)
+    const result = await runController({
+      originalCommand: `deploy-reviewed-persistence ${newSha} ${deploymentChangedPathDigest(['server/api.mjs'])}`,
+      config: fixture.config, dependencies: fixture.dependencies,
+    })
+    assert(result.exitCode !== 0 && fixture.state.pruningLogs.length === 0
       && existsSync(path.join(fixture.root, 'releases', pruneObsoleteSha)),
-    'reviewed-persistence deployment retains old releases and never runs ordinary pruning')
+    `BUB-718: a failed reviewed-persistence deployment removes no version (${failure})`)
+  } finally { rmSync(fixture.root, { recursive: true, force: true }) }
+}
+
+if (existsSync('/proc/self/fd')) {
+  // A real shell that runs a script of an old version from elsewhere, as the R2 backup does,
+  // and one that only stands in an old version.
+  for (const [command, standsIn] of [
+    [`deploy ${newSha}`, false], [`deploy ${newSha}`, true],
+    [`deploy-reviewed-persistence ${newSha} ${deploymentChangedPathDigest(['server/api.mjs'])}`, false],
+  ]) {
+    const fixture = controllerFixture({ persistenceAuthorityChange: !command.startsWith('deploy ') })
+    let job
+    try {
+      writePruneHistory(fixture)
+      const idleSha = 'c'.repeat(40)
+      for (const sha of [pruneObsoleteSha, idleSha]) writeReleaseMarker(fixture.root, sha)
+      const script = path.join(fixture.root, 'releases', pruneObsoleteSha, 'job.sh')
+      writeFileSync(script, 'echo ready\nread -r line\n:\n')
+      job = spawn('/bin/bash', standsIn ? ['-c', 'echo ready; read -r line; :'] : [script],
+        { cwd: standsIn ? path.dirname(script) : '/', stdio: ['pipe', 'pipe', 'ignore'] })
+      await once(job.stdout, 'data')
+      symlinkSync(`/proc/${job.pid}`, path.join(fixture.dependencies.processes, String(job.pid)))
+      const result = await runController({ originalCommand: command, config: fixture.config, dependencies: fixture.dependencies })
+      const pruning = pruningResult(fixture)
+      assert(result.exitCode === 0 && existsSync(script) && pruning.inUse.join(',') === pruneObsoleteSha
+        && pruning.pruned.join(',') === idleSha,
+      `BUB-718: a version that a running job still uses is kept (${command.split(' ')[0]}, ${standsIn ? 'works in it' : 'runs its script'})`)
+    } finally {
+      job?.kill()
+      rmSync(fixture.root, { recursive: true, force: true })
+    }
+  }
+}
+
+{
+  const fixture = controllerFixture()
+  try {
+    writePruneHistory(fixture)
+    writeReleaseMarker(fixture.root, pruneObsoleteSha)
+    fixture.dependencies.processes = path.join(fixture.root, 'missing')
+    const result = await runPruneFixture(fixture)
+    assert(result.exitCode === 0 && pruningResult(fixture).pruneStage === 'releases-in-use'
+      && existsSync(path.join(fixture.root, 'releases', pruneObsoleteSha)),
+    'BUB-718: without a readable process list no version is removed and the deploy goes on')
   } finally { rmSync(fixture.root, { recursive: true, force: true }) }
 }
 
@@ -5187,9 +5250,8 @@ assert(
 {
   const left = readdirSync(reviewedStateRoot).filter(name => name.startsWith('snapshots-')).sort()
   const fresh = left.filter(name => !oldSnapshotNames.includes(name))
-  assert(left.length === 3 && fresh.length === 1
-    && left.includes(oldSnapshotNames[2]) && left.includes(oldSnapshotNames[3]),
-  `successful reviewed-persistence deploy keeps only the newest three database snapshots (${left.join(', ')})`)
+  assert(left.length === 2 && fresh.length === 1 && left.includes(oldSnapshotNames[3]),
+  `successful reviewed-persistence deploy keeps only the newest two database snapshots (${left.join(', ')})`)
 }
 const ensureInvocation = reviewedSuccess.state.runtimeEnsureInvocation
 const ensureRelease = path.join(reviewedSuccess.root, 'releases', newSha)

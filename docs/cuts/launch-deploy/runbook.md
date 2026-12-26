@@ -307,8 +307,12 @@ unsafe or ambiguous history aborts all pruning; sanitized journal diagnostics
 identify the stage, filename and error code. Deletion errors retain the already
 deleted list and never change deployment/rollback outcomes. Only controller-owned
 real directories are removed, including eligible stale staging/health directories;
-interrupted build/runtime-owned directories remain. Reviewed-persistence deploys
-do not prune. The current one-time controller installation route is documented
+interrupted build/runtime-owned directories remain. A reviewed-persistence deploy
+prunes after it succeeded, down to current + previous, and keeps the newest two
+`snapshots-*` copies of the databases (each about 2.8 GB); a failed one removes no
+version. A version that a running process still uses (the R2 backup runs from the
+one it started in) is kept and listed as `inUse` in the `EQB_RELEASE_PRUNE` journal
+line (BUB-718). The current one-time controller installation route is documented
 in `../controlled-ssh-maintenance/plan.md`; the historical maintenance CLI below
 must not be revived.
 

@@ -7,7 +7,7 @@
 //   which SQLite would otherwise replay onto the restored file.
 // Shorter downtime (BUB-609): an unchanged database backs up to the same bytes, so its
 // snapshot is not checked twice; WAL files are told apart by their header.
-// Disk cleanup (2026-12-10): old snapshot directories are pruned to the newest three,
+// Disk cleanup (2026-12-10): old snapshot directories are pruned to the newest two,
 // never while a transaction state file is pending, and nothing else is touched.
 import { execFileSync, spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -175,9 +175,9 @@ export async function verifyControllerDatabaseFiles({ assert, section }) {
     rmSync(path.join(stateRoot, 'active.json'))
     const removed = pruneDatabaseSnapshots(stateRoot).sort()
     const remaining = readdirSync(stateRoot).sort()
-    assert(removed.join() === snapshotNames.slice(0, 2).join()
-      && remaining.join() === ['incidents', 'snapshots-not-a-uuid', ...snapshotNames.slice(2)].sort().join(),
-    `snapshot cleanup keeps the newest three snapshot directories and nothing else (${remaining.join(', ')})`)
+    assert(removed.join() === snapshotNames.slice(0, 3).join()
+      && remaining.join() === ['incidents', 'snapshots-not-a-uuid', ...snapshotNames.slice(3)].sort().join(),
+    `snapshot cleanup keeps the newest two snapshot directories and nothing else (${remaining.join(', ')})`)
   } finally {
     rmSync(root, { recursive: true, force: true })
   }
