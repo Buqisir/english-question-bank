@@ -56,18 +56,26 @@ function blockReader(db) {
 
 /** moves：{ 旧义项: 去处 | null }；match：现行匹配器（createIndexMatcher）。plan(paperId) 只看这一份卷。 */
 export function createSenseMovePlanner(db, { moves, match }) {
-  const table = JSON.stringify(moves)
   const blocksOf = blockReader(db)
   const annotationsAt = db.prepare(`${ANNOTATION_AT} AND entry_id = ?`)
   const misfitAt = db.prepare(`SELECT block_hash, surface FROM sense_misfit WHERE paper_id = ? AND group_id = ? AND locator = ?
     AND sentence = ? AND start_cp = ? AND end_cp = ? AND entry_id = ? AND status = 'active'`)
   const surfaceAt = db.prepare(`SELECT surface FROM occurrence WHERE paper_id = ? AND block_key = ? AND sentence = ? AND start_cp = ? AND end_cp = ? LIMIT 1`)
-  const oldRows = db.prepare(`SELECT a.* FROM sense_annotation a JOIN json_each(?) m ON a.sense_id = m.key WHERE a.paper_id = ?
-    ORDER BY a.group_id, a.sentence, a.start_cp, a.end_cp, a.entry_id, a.locator`)
-  const paperIds = () => db.prepare(`SELECT DISTINCT a.paper_id AS id FROM sense_annotation a JOIN json_each(?) m ON a.sense_id = m.key ORDER BY 1`)
-    .all(table).map(row => row.id)
+  // 一份卷一份卷地找，先按词条在主键索引里筛，只有表里的词条才去读整行：一句扫完整张标注表在生产上占住写线程十几秒，
+  // 期间别的写入都得等（同 otterIndex rehomePlans）。义项的词条就是这一行的词条，按词条筛不会漏。
+  const oldRows = db.prepare(`SELECT * FROM sense_annotation WHERE rowid IN (SELECT rowid FROM sense_annotation
+    WHERE paper_id = ? AND entry_id IN (SELECT value FROM json_each(?)))
+    ORDER BY group_id, sentence, start_cp, end_cp, entry_id, locator`)
+  const movedEntries = JSON.stringify([...new Set(Object.keys(moves).map(entryOf))])
+  const nextPaper = db.prepare('SELECT MIN(paper_id) AS id FROM sense_annotation WHERE paper_id > ?')
+  // 有标注的卷都给出来，没有旧义项的卷 plan 里读完行就返回。
+  function* paperIds() {
+    for (let id = nextPaper.get('').id; id !== null; id = nextPaper.get(id).id) yield id
+  }
 
   function plan(paperId) {
+    const rows = oldRows.all(paperId, movedEntries).filter(row => Object.hasOwn(moves, row.sense_id)).map(annotationOf)
+    if (!rows.length) return { paperId, rows: 0, items: [], rejected: [] }
     const blocks = blocksOf(paperId)
     const matched = new Map()
     const candidatesOf = block => {
@@ -81,7 +89,6 @@ export function createSenseMovePlanner(db, { moves, match }) {
     const rejected = []
     const claimed = new Set()
     const seen = new Set()
-    const rows = oldRows.all(table, paperId).map(annotationOf)
     for (const row of rows) {
       const block = blocks.at(row.groupId, row.locator)
       if (!block) { rejected.push({ row, reason: 'unknownBlock' }); continue }

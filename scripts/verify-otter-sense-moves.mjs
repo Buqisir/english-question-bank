@@ -12,6 +12,7 @@ import { DatabaseSync } from 'node:sqlite'
 import { openOtterDictionary } from '../server/paper-dictionary/otter.mjs'
 import { openOtterIndex } from '../server/paper-dictionary/otterIndex.mjs'
 import { createOtterWriter } from '../server/paper-dictionary/otterWriter.mjs'
+import { createSenseMovePlanner } from '../server/paper-dictionary/senseMoves.mjs'
 import { createSenseMoveRoutes, parseSenseMoveBody } from '../server/paper-dictionary/senseMoveRoutes.mjs'
 import { matchSideRows } from '../server/paper-dictionary/sideLookup.mjs'
 import { siblingKey } from '../server/word-review/runtime.mjs'
@@ -262,6 +263,18 @@ try {
   await writer.reconcile()
   assertSame(tables(file), after, 'moving again gives the same tables')
   await writer.stop()
+  // Every statement of the planner finds its rows through an index: one pass over the whole annotation table held the
+  // write thread for 10-20 s in production while other writes waited.
+  withDb(file, db => {
+    const used = []
+    const spy = { prepare: sql => { used.push(sql); return db.prepare(sql) } }
+    const planner = createSenseMovePlanner(spy, { moves: MOVES, match: Object.assign(() => [], { phraseIds: new Set() }) })
+    for (const paperId of planner.paperIds()) planner.plan(paperId)
+    const scans = used.flatMap(sql => db.prepare(`EXPLAIN QUERY PLAN ${sql}`).all(...Array((sql.match(/\?/g) ?? []).length).fill(null))
+      .map(row => row.detail).filter(detail => /^SCAN (sense_|occurrence|block|a\b)/.test(detail)))
+    assert(used.length >= 6, `${used.length} statements seen`)
+    assert.deepEqual(scans, [], 'planning reads no whole table')
+  })
   // Planned while a paper is being rewritten in steps: the plan waits for the commit, it never reads half a paper.
   {
     const bigId = 'paper-mock-moves-big'
