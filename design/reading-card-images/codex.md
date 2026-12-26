@@ -2,9 +2,9 @@
 
 在仓库 Buqisir/english-question-bank 的分支 claude/project-thread-owy4ad 上工作，先 git pull。只做小卡配图，不碰词图的批次文件。
 
-**任务：** `design/reading-card-images/` 下共 14 批。batch-01 到 08（真题）已经画完；现在画 batch-09 到 batch-14（模拟卷，共 313 张，提示词已全部推齐），按批号一批接一批连着画完，不用停下来等 Owner。
+**任务：** `design/reading-card-images/` 下 batch-01 到 08（真题）已经画完；现在画模拟卷 batch-09 到 batch-46，共约 2,150 张。提示词边写边推，按批号一批接一批连着画完，不用停下来等 Owner。
 1. 当前批：编号最小、`prompts.json` 里 ready 为 true、还有图没画完的 batch-NN。按 items 的 seq 画。
-2. 画完一批就提交、推送，再 git pull，接着画下一批。batch-14 画完后先别结束：每 10 分钟 git pull 一次，看有没有要重画的（见第 3 条）或新的批次，连续 2 小时都没有再结束。
+2. 画完一批就提交、推送，再 git pull，接着画下一批。手上的批次画完了、下一批还没推上来时，每 10 分钟 git pull 一次等它，别结束。batch-46 画完后，再等 2 小时看有没有要重画的（见第 3 条），没有再结束。
 3. 每次 git pull 后，先看前面几批有没有要补的：outputFile 在那批 done.json 里找不到的，先补上。重画的图会换新文件名（末尾多 -r2）。
 
 这些图放在阅读小卡的标题下面，讲的是「这是什么」。卡里显示成 240×120 像素，所以主角要大，细节要少。
