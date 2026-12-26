@@ -36,8 +36,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-26",
   "headword": "in order",
   "senses": [
     {
@@ -152,6 +152,54 @@
       }
     },
     {
+      "senseId": "w:in-order#s3",
+      "pos": "短语",
+      "glossZh": "适当；合乎情理；（在当时）有必要",
+      "origin": "gaokao",
+      "folded": false,
+      "legacySenseIds": [
+        "w:order#s9",
+        "w:in#s86"
+      ],
+      "examples": [
+        {
+          "exampleId": "w:be-in-order#e-ad02097315b13fbb",
+          "text": "So a trip to the local store for milk and supplies was in order.",
+          "source": {
+            "paperId": "paper-gaokao-2023-four-provinces-feb",
+            "paperTitle": "2023年2月四省联考英语",
+            "groupId": "group:paper-gaokao-2023-four-provinces-feb:writing-continuation",
+            "locator": {
+              "paragraph": 5,
+              "paragraphId": "block:paper-gaokao-2023-four-provinces-feb:writing-continuation:5",
+              "sentence": 4
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 51,
+            "end": 63
+          },
+          "parts": [
+            [
+              51,
+              63
+            ]
+          ],
+          "highlightRanges": [
+            [
+              51,
+              63
+            ]
+          ]
+        }
+      ],
+      "counts": {
+        "gaokao": 1,
+        "mock": 0
+      }
+    },
+    {
       "senseId": "w:in-order#s2",
       "pos": "短语",
       "glossZh": "按顺序；依次",
@@ -257,26 +305,11 @@
         "gaokao": 0,
         "mock": 7
       }
-    },
-    {
-      "senseId": "w:in-order#s3",
-      "pos": "短语",
-      "glossZh": "适当；合乎程序",
-      "origin": "dictionary",
-      "folded": true,
-      "legacySenseIds": [
-        "w:order#s9"
-      ],
-      "examples": [],
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      }
     }
   ],
   "droppedSenses": [],
   "counts": {
-    "gaokao": 1,
+    "gaokao": 2,
     "mock": 9
   },
   "unassignedCounts": {

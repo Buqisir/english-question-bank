@@ -132,12 +132,14 @@ function readOptional(file) {
 }
 
 // otter-data/entry-redirects.json：并进别的词条的旧词条（源）。词条文件、查词都留着，但它不再参与匹配，
-// 出处自然为空；读侧跳到保留词条由 BUB-512 做。标在词条对象上（redirectTo），传给写入线程时跟着结构化克隆走。
+// 出处自然为空；读侧跳到保留词条由 BUB-512 做。带 match: true 的短语（BUB-716）写法照旧认，行记到保留词条名下。标在词条对象上（redirectTo），传给写入线程时跟着结构化克隆走。
 export function markRedirects(entries, text) {
   if (text === null) return
-  for (const [from, { to }] of Object.entries(JSON.parse(text).redirects ?? {})) {
+  for (const [from, { to, match = false }] of Object.entries(JSON.parse(text).redirects ?? {})) {
     const entry = entries.get(from)
-    if (entry) entry.redirectTo = to
+    if (!entry) continue
+    entry.redirectTo = to
+    if (match) entry.redirectMatch = true
   }
 }
 
@@ -156,7 +158,7 @@ export function matcherVersionFor(entries) {
   for (const entry of [...entries.values()].sort((a, b) => a.entryId.localeCompare(b.entryId))) {
     hash.update(JSON.stringify([entry.entryId, entry.kind, entry.headword, entry.variants, entry.lists, entry.textbookLists ?? [], entry.pattern,
       entry.forms.map(form => isPartsOnlyForm(form.tags) ? `${form.form}#parts-only` : form.form),
-      ...entry.redirectTo ? [{ redirectTo: entry.redirectTo }] : [], ...entry.curriculumRoot ? [{ curriculumRoot: true }] : [],
+      ...entry.redirectTo ? [{ redirectTo: entry.redirectTo, ...entry.redirectMatch ? { match: true } : {} }] : [], ...entry.curriculumRoot ? [{ curriculumRoot: true }] : [],
       ...entry.indexTier ? [{ indexTier: entry.indexTier }] : [], ...entry.kind === 'phrase' ? [] : [{ spelled: spelledForms(entry) }]]))
   }
   hash.update(JSON.stringify(entries.sharedForms ?? {}))
@@ -200,17 +202,18 @@ export function* matchKeysSteps(entries) {
   for (const entry of entries.values()) {
     if (++done % 100 === 0) yield
     // A redirected entry has no key, like a deleted one: changedMatchKeys scans its old keys, which covers its old rows.
-    if (entry.redirectTo) continue
+    // One that still matches for the kept entry keeps its key, with the kept entry in the fingerprint.
+    if (entry.redirectTo && !entry.redirectMatch) continue
     if (entry.kind === 'phrase') {
       // 首词变形展开的 pattern 进指纹（没有展开的短语指纹和以前一样）和词集，见 otterMatch phrasePatternsOf。
       const { patterns, expanded, opened } = phrasePatternsOf(entry, verbForms, formsOf, nounPlurals)
       const base = patterns.slice(0, patterns.length - expanded.length)
       // pattern.followedBy（that is 只在逗号前算）也改匹配结果；没有它的短语指纹和以前一样。
       const followedBy = [...entry.pattern?.followedBy?.length ? [{ followedBy: entry.pattern.followedBy }] : [],
-        ...entry.pattern?.contexts ? [{ contexts: entry.pattern.contexts }] : [],
+        ...entry.pattern?.contexts ? [{ contexts: entry.pattern.contexts, ...entry.pattern.gap ? { gap: entry.pattern.gap } : {} }] : [],
         // 首词兼名词、要过 verbHere 的写法（BUB-600）；不放开的词条带着原因。
         ...opened.length ? [{ opened }] : [], ...entry.pattern?.plain ? [{ plain: entry.pattern.plain }] : [], ...entry.pattern?.registeredOnly ? [{ registeredOnly: true }] : [],
-        ...entry.pattern?.separable ? [{ separable: true }] : []]
+        ...entry.pattern?.separable ? [{ separable: true }] : [], ...entry.redirectTo ? [{ rowsOf: entry.redirectTo }] : []]
       // 夹宾语的和展开变形的，护栏看首词是不是也是名词复数（hands、tears，phraseSlots.mjs）：复数标签变了，这个短语要重配。
       const pluralFirst = [...new Set(patterns.filter(pattern => hasMiddleSlot(pattern) || (entry.pattern?.inflects && expanded.includes(pattern)) || opened.includes(pattern)).map(pattern => fold(String(pattern[0]))))].filter(word => plurals.has(word)).sort()
       // have a look、have fun 的护栏还看全部动词变形（had taken a good look，modifiersFit），变形取决于标签，单词的指纹里没有。

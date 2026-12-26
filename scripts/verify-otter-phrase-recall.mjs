@@ -35,6 +35,8 @@ const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const dir = path.join(rootDir, 'server/paper-dictionary/otter-data/occurrences')
 const entries = readMatchEntries(rootDir)
 const match = createIndexMatcher(entries)
+// 撤下的义项（used to「习惯于」）归到别的词条的，这一处就该认成那条。
+const { moves } = JSON.parse(readFileSync(path.join(rootDir, 'server/paper-dictionary/otter-data/sense-moves.json'), 'utf8'))
 const keptId = id => { const entry = entries.get(id); return entry?.redirectTo ?? id }
 
 const gold = new Map()
@@ -42,7 +44,7 @@ for (const name of readdirSync(dir)) {
   for (const line of readFileSync(path.join(dir, name), 'utf8').split('\n')) {
     if (!line.includes('"sentenceText"')) continue
     const row = JSON.parse(line)
-    const want = keptId(row.entryId)
+    const want = keptId((moves[row.senseId] ?? row.entryId).split('#')[0])
     if (entries.get(want)?.kind !== 'phrase') continue
     gold.set(JSON.stringify([row.paperId, row.groupId, row.sentenceText, row.start, row.end, want]), { ...row, want })
   }
@@ -100,7 +102,7 @@ for (const [entryId, sense, start, end, sentence] of agentRows) {
   if (checked.has(at)) continue
   checked.add(at)
   const over = rowsOf(sentence).won.filter(row => row.sentenceStart + row.start < end && start < row.sentenceStart + row.end)
-  if (over.some(row => row.entryId === keptId(entryId))) continue
+  if (over.some(row => row.entryId === keptId((moves[`${entryId}#${sense}`] ?? entryId).split('#')[0]))) continue
   lost.add(at)
   const by = over.map(row => row.entryId).join(' ')
   const known = dropped.get(at)

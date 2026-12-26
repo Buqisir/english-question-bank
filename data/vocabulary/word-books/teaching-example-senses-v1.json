@@ -5266,7 +5266,7 @@
 {"id":"gaokao-frequency-1754-afford:c","english":"Can you afford to go on vacation this year?","senseId":"w:afford#s1"},
 {"id":"gaokao-frequency-1755-tooth:a","english":"Brush your teeth twice a day.","senseId":"w:tooth#s1"},
 {"id":"gaokao-frequency-1755-tooth:b","english":"The dentist pulled out my bad tooth.","senseId":"w:tooth#s1"},
-{"id":"gaokao-frequency-1755-tooth:c","english":"She has a sweet tooth and loves chocolate.","senseId":"w:have-a-sweet-tooth#s1"},
+{"id":"gaokao-frequency-1755-tooth:c","english":"She has a sweet tooth and loves chocolate.","senseId":"w:sweet-tooth#s1"},
 {"id":"gaokao-frequency-1756-blanket:a","english":"Please put a blanket on the bed.","senseId":"w:blanket#s1"},
 {"id":"gaokao-frequency-1756-blanket:b","english":"She wrapped herself in a warm blanket.","senseId":"w:blanket#s1"},
 {"id":"gaokao-frequency-1756-blanket:c","english":"The baby was covered with a soft blanket.","senseId":"w:blanket#s1"},

@@ -183,8 +183,9 @@ export function phrasePatternsOf(entry, verbForms, formsOf, nounPlurals) {
   const opener = entry.pattern?.tokens?.[0]
   const phraseText = pattern => pattern.filter(token => typeof token === 'string' || isOnes(token)).map(token => typeof token === 'string' ? token : "one's").join(' ')
   const bare = new Set([...plain, ...(entry.pattern?.alternatives ?? []).map(phraseText)])
+  // 列了不带 be 的写法就不展开缩写；两种都要的（wasn't used to、people not used to it）标 pattern.contracted，长的那种赢（BUB-716）。
   if (Object.hasOwn(CONTRACTED, opener)) for (const pattern of entry.pattern.alternatives) {
-    if (pattern[0] !== opener || pattern.length === 1 || (opener === 'be' && bare.has(phraseText(pattern.slice(1))))) continue
+    if (pattern[0] !== opener || pattern.length === 1 || (opener === 'be' && !entry.pattern.contracted && bare.has(phraseText(pattern.slice(1))))) continue
     for (const word of [...CONTRACTED[opener], ...opener === 'be' ? NEGATED_BE : []]) push([word, ...pattern.slice(1)])
     // You're not supposed to、I'm still able to：缩写后面也可以有一个副词。
     if (opener === 'be' && entry.pattern.inflects) for (const word of [...CONTRACTED.be, ...NEGATED_BE]) push([word, { slot: 'adverb' }, ...pattern.slice(1)])
@@ -224,8 +225,14 @@ const formsForMatching = entry => [entry.headword, ...entry.variants,
 export function phraseChecker(entries) {
   const verbForms = verbFormsOf(entries)
   const nounPlurals = nounPluralsOf(entries)
-  return entry => entry.kind === 'phrase'
-    ? withCheckForms(entry, phrasePatternsOf(entry, verbForms, formsForMatching, nounPlurals).checkForms) : entry
+  // 并进来、写法照旧认的旧词条（redirectMatch）记在保留词条名下，核对时也认它们的写法。
+  const merged = Map.groupBy([...entries.values()].filter(entry => entry.redirectMatch), entry => entry.redirectTo)
+  const checked = entry => withCheckForms(entry, phrasePatternsOf(entry, verbForms, formsForMatching, nounPlurals).checkForms)
+  return entry => entry.kind !== 'phrase' ? entry
+    : withCheckForms(checked(entry), (merged.get(entry.entryId) ?? []).flatMap(old => {
+      const { headword, variants, forms } = checked(old)
+      return [headword, ...variants, ...forms.map(({ form }) => form)]
+    }))
 }
 
 export function matcher(entries, options) {
@@ -283,8 +290,11 @@ export function* matcherSteps(entries, { ambiguous = false, strays = false, shar
   yield
   for (const entry of entries.values()) {
     if (++built % 250 === 0) yield
-    if (entry.redirectTo) continue // merged into another entry (otter-data/entry-redirects.json): it makes no rows
+    // Merged into another entry (otter-data/entry-redirects.json): it makes no rows of its own. With match: true
+    // (BUB-716) its pattern still matches, as rows of the kept entry, so the places judged under it stay where they are.
+    if (entry.redirectTo && !entry.redirectMatch) continue
     if (entry.kind === 'phrase') {
+      const owner = entry.redirectTo ? entries.get(entry.redirectTo) : entry
       const { patterns, expanded, checkForms, opened } = phrasePatternsOf(entry, verbForms, formsOf, nounPlurals)
       const check = withCheckForms(entry, checkForms)
       for (const pattern of patterns) {
@@ -301,7 +311,7 @@ export function* matcherSteps(entries, { ambiguous = false, strays = false, shar
               : opened.includes(pattern) ? (items, fixed) => verbHere(items, fixed, slotForms, fold(entry.pattern.tokens[0])) : null
         // 连着写的「动词＋小品词 / 介词」：先看这几个词是不是只是碰巧挨着（BUB-611）。
         const verbHead = pattern.length === 2 && endsInParticle(pattern, true) && typeof pattern[0] === 'string' && patterns.some(other => other !== pattern && other[1]?.slot !== 'pronoun' && other.at(-1) === pattern[1] && allVerbForms.has(fold(String(other[0]))))
-        phraseIndex.get(first).push({ entry, pattern, check, fits, verbHead, whole: Boolean(entry.pattern?.modifiers) && expanded.includes(pattern) })
+        phraseIndex.get(first).push({ entry, owner, pattern, check, fits, verbHead, whole: Boolean(entry.pattern?.modifiers) && expanded.includes(pattern) })
       }
     } else if (indexedWordEntry(entry)) {
       for (const form of formsOf(entry)) {
@@ -324,6 +334,10 @@ export function* matcherSteps(entries, { ambiguous = false, strays = false, shar
   // one paragraph) still gives the event loop back; the plain call runs it to the end.
   function* steps(paperId, block) {
     const { raw, groupId, kind, id, hash } = block
+    // 完形选项的空前空后几个词（blocksOf 的 gap）：只给标了 pattern.gap 的短语看（BUB-716）。
+    const around = block.gap && [block.gap.before, block.gap.after].map(side => tokens(side).map(t => ({ word: fold(t[0]), capital: /^\p{Lu}/u.test(t[0]) })))
+    const fitsGap = (entry, items, fixed) => Boolean(around && entry.pattern.gap && fixed.length === items.length)
+      && contextFits(entry.pattern.gap, [...around[0], ...items, ...around[1]], fixed.map(at => at + around[0].length), slotForms)
     const source = { paperId, groupId, [kind === 'paragraph' ? 'paragraphId' : 'questionId']: id, blockHash: hash }
     const rows = new Map()
     const strayRows = []
@@ -384,9 +398,9 @@ export function* matcherSteps(entries, { ambiguous = false, strays = false, shar
         }
         const at = plainItems === items ? j : plainItems.indexOf(item)
         if (at < 0) continue
-        for (const { entry, pattern, check, fits, whole, verbHead } of [...phraseIndex.get(item.word) ?? [], ...phraseIndex.get(null) ?? []]) {
+        for (const { entry, owner, pattern, check, fits, whole, verbHead } of [...phraseIndex.get(item.word) ?? [], ...phraseIndex.get(null) ?? []]) {
           for (const fixed of matchPattern(pattern, plainItems, at, coordinated)) {
-            if (fixed.length && followedAsRequired(entry, plainItems, fixed) && !(fixed.length > 1 && plainItems[fixed.at(-1)].word === 'at' && AT_PHRASE.has(plainItems[fixed.at(-1) + 1]?.word)) && !(verbHead && plainWords(entry, plainItems, fixed)) && (!entry.pattern?.contexts || contextFits(entry.pattern.contexts, plainItems, fixed, slotForms)) && (!fits || fits(plainItems, fixed))) add(entry, fixed, whole ? { whole } : undefined, check, 0, plainItems)
+            if (fixed.length && followedAsRequired(entry, plainItems, fixed) && !(fixed.length > 1 && plainItems[fixed.at(-1)].word === 'at' && AT_PHRASE.has(plainItems[fixed.at(-1) + 1]?.word)) && !(verbHead && plainWords(entry, plainItems, fixed)) && (!entry.pattern?.contexts || contextFits(entry.pattern.contexts, plainItems, fixed, slotForms) || fitsGap(entry, plainItems, fixed)) && (!fits || fits(plainItems, fixed))) add(owner, fixed, whole ? { whole } : undefined, check, 0, plainItems)
           }
         }
       }
@@ -550,6 +564,18 @@ export function phraseWinners(rows, priority = () => 0) {
 // answers: mark options as correct and add short text answers (grammar-fill word forms) as
 // 'answer' blocks. Only the publication indexer asks for them; callers gate answer data.
 const answerLetters = answer => typeof answer === 'string' && /^[A-G]+$/u.test(answer.trim()) ? new Set(answer.trim()) : null
+// 正文里 __45__ 前后各最多四个词，不出这一句、不过别的空。没有这个空（阅读题）给 null。
+function gapWords(passage, number) {
+  for (const text of passage) {
+    const parts = typeof text === 'string' ? text.split(new RegExp(`_{2,}\\s*${String(number).replace(/[^\p{L}\p{N}]/gu, '\\$&')}\\s*_{2,}`, 'u')) : []
+    if (parts.length !== 2) continue
+    const near = part => part.replace(/_{2,}\s*\d+\s*_{2,}/gu, '.')
+    return { before: near(parts[0]).split(/[.!?…]/u).at(-1).trim().split(/\s+/u).slice(-4).join(' '),
+      after: near(parts[1]).split(/[.!?…]/u)[0].trim().split(/\s+/u).slice(0, 4).join(' ') }
+  }
+  return null
+}
+
 export function blocksOf(paper, { answers = false } = {}) {
   const blocks = {}
   for (const group of paper.groups) {
@@ -569,6 +595,7 @@ export function blocksOf(paper, { answers = false } = {}) {
       // 卷面合成一段的几截（joinedPassage.mjs）：各截的原编号和块内 code point 区间。
       if (block && p.parts) block.parts = p.parts.map(part => ({ id: part.paragraphId, start: part.start, end: part.start + [...part.text].length }))
     })
+    const passage = (group.passage?.paragraphs ?? []).map(p => p.text ?? inlineText(p.nodes) ?? '')
     for (const q of group.questions ?? []) {
       const number = q.number ?? q.questionNo
       const id = q.questionId ?? `question:${number}`
@@ -583,6 +610,8 @@ export function blocksOf(paper, { answers = false } = {}) {
         const block = add('option', `${id}#option=${o.label}`, { question: number, option: o.label }, text,
           o.optionId && o.optionId !== `option:${id}:${o.label}` ? o.optionId : `${id}:${hash}:${ordinal}`)
         if (answers && block) block.correct = answerLetters(q.answer)?.has(o.label) ?? null
+        const gapAround = block && gapWords(passage, number)
+        if (gapAround) block.gap = gapAround
       }
       const text = typeof q.answer === 'string' ? q.answer.trim() : ''
       if (answers && text && !answerLetters(text) && /\p{Script=Latin}/u.test(text) && text.split(/\s+/u).length <= 8) {

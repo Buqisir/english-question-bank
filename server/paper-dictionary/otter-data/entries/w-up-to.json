@@ -26,8 +26,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-26",
   "headword": "up to",
   "senses": [
     {
@@ -254,7 +254,9 @@
       "glossZh": "由……决定；由……负责",
       "origin": "gaokao",
       "folded": false,
-      "legacySenseIds": [],
+      "legacySenseIds": [
+        "w:up#s81"
+      ],
       "examples": [
         {
           "exampleId": "w:up-to#e-e2a41239acabd6b9",
@@ -353,7 +355,7 @@
       "note": "常用 It’s up to sb。",
       "counts": {
         "gaokao": 1,
-        "mock": 7
+        "mock": 9
       }
     },
     {
@@ -483,7 +485,7 @@
   "droppedSenses": [],
   "counts": {
     "gaokao": 13,
-    "mock": 99
+    "mock": 101
   },
   "unassignedCounts": {
     "gaokao": 0,

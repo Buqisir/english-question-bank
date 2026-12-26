@@ -155,6 +155,7 @@ function reviewedPlace(row, image, caption) {
   const fix = reviewFix(row, image, caption)
   if (!fix) return placeImage(row, image, caption)
   if (fix.action === 'sentence') return placeImage(row, image, captionFrom(fix.sentence))
+  if (fix.action === 'tags') return placeImage(row, { ...image, ...fix.tags, tagSource: 'reviewed' }, caption)
   if (fix.action === 'drop') return row.otherImages.push({ ...image, caption, display: false, displayReason: 'caption-review-drop' })
   const target = rowFor(resolveSense(fix.to).senseId ?? fix.to)
   if (image.fromWord) addWord(target, image.fromWord)
@@ -332,7 +333,8 @@ for (const n of REGISTERED_BATCHES) {
     }
     if (movedFrom) {
       const fix = reviewFix(row, image, usableCaption)
-      if (!fix || fix.action === 'sentence') { withdrawnImages.push({ row, image, caption: fix ? captionFrom(fix.sentence) : usableCaption }); continue }
+      if (fix?.action === 'tags') Object.assign(image, fix.tags, { tagSource: 'reviewed' })
+      if (!fix || fix.action === 'sentence' || fix.action === 'tags') { withdrawnImages.push({ row, image, caption: fix?.sentence ? captionFrom(fix.sentence) : usableCaption }); continue }
     }
     reviewedPlace(row, image, usableCaption)
   }

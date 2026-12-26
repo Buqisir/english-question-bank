@@ -55,9 +55,9 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
-  "headword": "mess with sth",
+  "version": 2,
+  "updatedAt": "2026-12-26",
+  "headword": "mess with sb/sth",
   "senses": [
     {
       "senseId": "w:mess-with-sth#s1",
@@ -105,6 +105,22 @@
         "gaokao": 0,
         "mock": 1
       }
+    },
+    {
+      "senseId": "w:mess-with-sth#s-new-3a269355ccc6f4e4",
+      "pos": "短语",
+      "glossZh": "招惹某人；找某人的麻烦",
+      "note": "mess with sb。",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [
+        "w:mess#s7"
+      ],
+      "examples": []
     }
   ],
   "droppedSenses": [],

@@ -2,7 +2,10 @@
   "entryId": "w:carry-away",
   "kind": "phrase",
   "lists": [],
-  "variants": [],
+  "variants": [
+    "be carried away",
+    "get carried away"
+  ],
   "pattern": {
     "tokens": [
       "carry",
@@ -50,8 +53,8 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-26",
   "headword": "carry (sb/sth) away",
   "senses": [
     {
@@ -107,7 +110,10 @@
       "glossZh": "兴奋或激动得忘乎所以",
       "origin": "dictionary",
       "folded": true,
-      "legacySenseIds": [],
+      "legacySenseIds": [
+        "w:away#s12",
+        "w:carry#s6"
+      ],
       "examples": [],
       "note": "常用 get carried away。",
       "counts": {

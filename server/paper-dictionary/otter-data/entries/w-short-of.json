@@ -26,10 +26,123 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-26",
   "headword": "short of",
   "senses": [
+    {
+      "senseId": "w:short-of#s1",
+      "pos": "短语",
+      "glossZh": "缺少；缺乏",
+      "origin": "gaokao",
+      "folded": false,
+      "legacySenseIds": [
+        "w:short#s5"
+      ],
+      "examples": [
+        {
+          "exampleId": "w:be-short-of#e-13c1d3e5c3516816",
+          "text": "They are short of time.",
+          "source": {
+            "paperId": "paper-gaokao-2026-ii",
+            "paperTitle": "2026年普通高等学校招生全国统一考试（全国II卷）英语学科试题卷",
+            "groupId": "group:paper-gaokao-2026-ii:listening.long-form",
+            "locator": {
+              "question": 15,
+              "questionId": "question:listening:15#option=A",
+              "option": "A",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 5,
+            "end": 17
+          },
+          "parts": [
+            [
+              5,
+              17
+            ]
+          ],
+          "highlightRanges": [
+            [
+              5,
+              17
+            ]
+          ]
+        },
+        {
+          "exampleId": "w:be-short-of#e-3f99f2552acc1149",
+          "text": "He is short of money.",
+          "source": {
+            "paperId": "paper-gaokao-2020-zhejiang-jul",
+            "paperTitle": "2020 年 7 月浙江高考英语",
+            "groupId": "group:paper-gaokao-2020-zhejiang-jul:listening.long-form",
+            "locator": {
+              "question": 11,
+              "questionId": "question:listening:11#option=A",
+              "option": "A",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 3,
+            "end": 14
+          },
+          "parts": [
+            [
+              3,
+              14
+            ]
+          ],
+          "highlightRanges": [
+            [
+              3,
+              14
+            ]
+          ]
+        },
+        {
+          "exampleId": "w:be-short-of#e-1cf4ac9d58763d2f",
+          "text": "He is short of money",
+          "source": {
+            "paperId": "paper-gaokao-2020-ii",
+            "paperTitle": "2020年普通高等学校招生全国统一考试（新高考Ⅱ）英语试题",
+            "groupId": "group:paper-gaokao-2020-ii:listening.long-form",
+            "locator": {
+              "question": 11,
+              "questionId": "question:listening:11#option=A",
+              "option": "A",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 3,
+            "end": 14
+          },
+          "parts": [
+            [
+              3,
+              14
+            ]
+          ],
+          "highlightRanges": [
+            [
+              3,
+              14
+            ]
+          ]
+        }
+      ],
+      "note": "常用 be short of sth。",
+      "counts": {
+        "gaokao": 3,
+        "mock": 3
+      }
+    },
     {
       "senseId": "w:short-of#s2",
       "pos": "短语",
@@ -138,83 +251,6 @@
       }
     },
     {
-      "senseId": "w:short-of#s1",
-      "pos": "短语",
-      "glossZh": "缺少；缺乏",
-      "origin": "mock",
-      "folded": false,
-      "legacySenseIds": [],
-      "examples": [
-        {
-          "exampleId": "w:short-of#e-b1c2d77f9878517d",
-          "text": "Within a matter of moments, I began to feel rather short of breath.",
-          "source": {
-            "paperId": "paper-mock-zhejiang-jingcheng-alliance-2025-12-senior-three-adaptability-joint-exam",
-            "paperTitle": "2025学年第一学期浙江省精诚联盟适应性联考 高三英语",
-            "groupId": "group:paper-mock-zhejiang-jingcheng-alliance-2025-12-senior-three-adaptability-joint-exam:writing-continuation",
-            "locator": {
-              "paragraph": 7,
-              "paragraphId": "block:paper-mock-zhejiang-jingcheng-alliance-2025-12-senior-three-adaptability-joint-exam:writing-continuation:7",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 51,
-            "end": 59
-          },
-          "parts": [
-            [
-              51,
-              59
-            ]
-          ],
-          "highlightRanges": [
-            [
-              51,
-              59
-            ]
-          ]
-        },
-        {
-          "exampleId": "w:short-of#e-072f8f2a36e895cd",
-          "text": "When it comes to body fat, we aren’t short of unkind words for it.",
-          "source": {
-            "paperId": "paper-mock-chongqing-bashu-2026-10-fifth",
-            "paperTitle": "巴蜀中学2026届高考适应性月考卷（五）",
-            "groupId": "group:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices:1",
-              "sentence": 4
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 37,
-            "end": 45
-          },
-          "parts": [
-            [
-              37,
-              45
-            ]
-          ],
-          "highlightRanges": [
-            [
-              37,
-              45
-            ]
-          ]
-        }
-      ],
-      "note": "常用 be short of sth。",
-      "counts": {
-        "gaokao": 0,
-        "mock": 2
-      }
-    },
-    {
       "senseId": "w:short-of#s3",
       "pos": "短语",
       "glossZh": "除非采取……；在不采取……的情况下",
@@ -230,8 +266,8 @@
   ],
   "droppedSenses": [],
   "counts": {
-    "gaokao": 1,
-    "mock": 5
+    "gaokao": 4,
+    "mock": 6
   },
   "unassignedCounts": {
     "gaokao": 0,

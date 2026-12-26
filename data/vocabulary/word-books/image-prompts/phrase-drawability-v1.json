@@ -271,6 +271,10 @@
 {"senseId": "w:would-like#s1", "gloss": "想要；想做某事", "grade": "N"},
 {"senseId": "w:yes-and-no#s1", "gloss": "既是也不是；得看怎么说", "grade": "N"},
 {"senseId": "w:you-know#s1", "gloss": "你知道吧；你也知道（口语插入语，用于停顿或引起注意）", "grade": "N"},
-{"senseId": "w:you-would-think#s1", "gloss": "按理会以为……", "grade": "N"}
+{"senseId": "w:you-would-think#s1", "gloss": "按理会以为……", "grade": "N"},
+{"senseId": "w:fighting-chance#s1", "gloss": "一线胜算；经努力仍有望成功的机会", "grade": "N"},
+{"senseId": "w:hot-on#s1", "gloss": "对……很热衷", "grade": "N"},
+{"senseId": "w:boil-down-to#s2", "gloss": "把……概括为几个要点", "grade": "N"},
+{"senseId": "w:in-order#s3", "gloss": "适当；合乎情理；（在当时）有必要", "grade": "N"}
  ]
 }

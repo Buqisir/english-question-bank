@@ -368,6 +368,7 @@ function finishOtterDictionary({ dir, entriesDir, files, headwords, aliases, phr
     if (!phraseStarts) {
       phraseStarts = new Map()
       for (const { entryId, headword, counts } of phraseEntries.values()) {
+        if (redirects.has(entryId)) continue
         const first = normalizeSearch(headword).split(' ')[0]
         const score = (counts?.gaokao ?? 0) + (counts?.mock ?? 0)
         const list = phraseStarts.get(first) ?? phraseStarts.set(first, []).get(first)
@@ -694,7 +695,8 @@ function finishOtterDictionary({ dir, entriesDir, files, headwords, aliases, phr
         counts: base.counts, examples: base.examples }
     },
     relatedPhrases(entry) {
-      return [...new Set(entry.relatedPhrases)]
+      // 指到被并的旧短语的，换成保留词条（a big deal → big deal），两条都指时只出一条。
+      return [...new Set((entry.relatedPhrases ?? []).map(keptId))].filter(id => id !== entry.entryId)
         // 短语词条指回同义的单词词条（artificial intelligence → AI）时，单词也能点过去。
         .map(id => phraseEntries.get(id) ?? (entry.kind === 'phrase' ? searchById.get(id) : null))
         .filter(Boolean)

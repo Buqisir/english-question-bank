@@ -17,6 +17,7 @@
 //                例外登记 verb-form-exemptions.json：词头本身就是变形，或以名词、形容词为主。对全部单词词条查
 //   spacedSpelling 单词词条的写法带空格（AI 的 artificial intelligence）：匹配器按单个词找，永远对不上，
 //                必须有同写法的短语词条，并且两边 relatedPhrases 互相指。比较级、最高级不算。对全部单词词条查
+//   phraseTwins  同一个短语立了两条（big deal / a big deal）：并成一条，或写进 phrase-twins.json。对全部短语词条查
 // 确实例外的写进 EXCEPTIONS，带理由；义项对的例外写进 promotion-sense-pairs.json。
 
 const JUNK = /[()?@;\\]|ːː|əj|ɒː|auː/u
@@ -244,4 +245,38 @@ export function spacedSpellingProblems(entries) {
 export function phraseVariantProblems(entries, redirected = new Set()) {
   const words = new Map(entries.filter(entry => entry.kind === 'word' && !redirected.has(entry.entryId)).map(entry => [entry.headword.toLowerCase(), entry.entryId]))
   return entries.filter(entry => entry.kind === 'phrase').flatMap(entry => (entry.variants ?? []).filter(item => words.has(item.toLowerCase())).map(item => `${entry.entryId} ${item} → ${words.get(item.toLowerCase())}`))
+}
+
+// —— 同一个短语立两条（内容线程 2026-12-26，BUB-716）——
+// 去掉 sb、sth、one's、oneself、a、the、省略号、括号里的字和开头的 be 以后，和别的短语词条（或它的写法、并进它的旧词条）一样，就算一对：
+// big deal / a big deal、to blame / be to blame。要么并成一条（entry-redirects.json，写 match: true 让原来的写法照旧认），
+// 要么写进 phrase-twins.json 说明为什么分开。两条互相抢同一句，判过的那条会被顶掉。
+const TWIN_FILLER = new Set(['sb', 'sth', 'sb/sth', "sb's", "one's", 'oneself', 'somebody', 'something', 'a', 'an', 'the', '…', 'sth/doing', 'sth/sb', 'do', 'doing'])
+export function phraseTwinKey(text) {
+  const words = text.toLowerCase().replace(/[‘’]/gu, "'").replace(/[（(][^)）]*[)）]/gu, ' ').replace(/\.\.\./gu, ' … ').replace(/[,，]/gu, ' ').trim().split(/\s+/u)
+  const kept = words.filter((word, at) => !TWIN_FILLER.has(word) && !(at === 0 && word === 'be'))
+  return kept.length ? kept.join(' ') : words.join(' ')
+}
+
+export function phraseTwins(entries, redirects = {}) {
+  const phrases = entries.filter(entry => entry.kind === 'phrase')
+  const keptId = id => redirects[id]?.to ?? id
+  // 词头对词头、词头对写法都比；写法对写法不比（两条都列了同一个写法是另一回事）。
+  const heads = new Map(), spellings = new Map()
+  const put = (map, key, id) => (map.get(key) ?? map.set(key, new Set()).get(key)).add(id)
+  for (const entry of phrases) {
+    const id = keptId(entry.entryId)
+    put(heads, phraseTwinKey(entry.headword), id)
+    const written = (entry.pattern?.alternatives ?? []).filter(words => words.every(word => typeof word === 'string')).map(words => words.join(' '))
+    for (const text of [entry.headword, ...entry.variants ?? [], ...written]) put(spellings, phraseTwinKey(text), id)
+  }
+  const pairs = new Set()
+  for (const [key, ids] of heads) for (const id of ids) for (const other of spellings.get(key)) if (other !== id) pairs.add([id, other].sort().join('/'))
+  return [...pairs].sort()
+}
+
+export function phraseTwinProblems(entries, redirects, allowed) {
+  const found = new Set(phraseTwins(entries, redirects))
+  return [...[...found].filter(pair => !allowed[pair]?.trim()).map(pair => `${pair} 是同一个短语：并成一条，或在 phrase-twins.json 写明为什么分开`),
+    ...Object.keys(allowed).filter(pair => !found.has(pair)).map(pair => `${pair} 不用再登记`)]
 }

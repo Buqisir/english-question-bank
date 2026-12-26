@@ -30,24 +30,10 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-26",
   "headword": "good deal",
   "senses": [
-    {
-      "senseId": "w:good-deal#s1",
-      "pos": "短语",
-      "glossZh": "大量；相当多；很大程度",
-      "origin": "dictionary",
-      "folded": true,
-      "legacySenseIds": [],
-      "examples": [],
-      "note": "用作 a good deal，后接名词时用 a good deal of。",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      }
-    },
     {
       "senseId": "w:good-deal#s2",
       "pos": "短语",

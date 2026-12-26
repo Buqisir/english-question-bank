@@ -40,8 +40,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-26",
   "headword": "it turns out",
   "senses": [
     {
@@ -86,6 +86,37 @@
           ]
         },
         {
+          "exampleId": "w:it-turns-out-that#e-2cdf611cf1454c18",
+          "text": "It turns out that pet transporting pays quite well at about $30,000 per year before tax.",
+          "source": {
+            "paperId": "paper-gaokao-2022-zhejiang-jan",
+            "paperTitle": "2022年1月浙江高考英语",
+            "groupId": "group:paper-gaokao-2022-zhejiang-jan:reading-a",
+            "locator": {
+              "paragraph": 5,
+              "paragraphId": "block:paper-gaokao-2022-zhejiang-jan:reading-a:5",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 0,
+            "end": 17
+          },
+          "parts": [
+            [
+              0,
+              17
+            ]
+          ],
+          "highlightRanges": [
+            [
+              0,
+              17
+            ]
+          ]
+        },
+        {
           "exampleId": "w:it-turns-out#e-de5637916178c485",
           "text": "It turns out they use a previously unknown type of Moon compass（指南针）— never seen before in the animal kingdom.",
           "source": {
@@ -115,50 +146,19 @@
               12
             ]
           ]
-        },
-        {
-          "exampleId": "w:it-turns-out#e-f5f569585d390bd5",
-          "text": "Experience, it turns out, can solidify errors just as easily as it corrects them.",
-          "source": {
-            "paperId": "paper-mock-shanxi-taiyuan-2026-04-second",
-            "paperTitle": "太原市2026年高三年级模拟考试（二）",
-            "groupId": "group:paper-mock-shanxi-taiyuan-2026-04-second:reading-c",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-mock-shanxi-taiyuan-2026-04-second:reading-c:2",
-              "sentence": 5
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 12,
-            "end": 24
-          },
-          "parts": [
-            [
-              12,
-              24
-            ]
-          ],
-          "highlightRanges": [
-            [
-              12,
-              24
-            ]
-          ]
         }
       ],
       "note": "可接 that 从句，that 可省；也可作插入语。",
       "counts": {
-        "gaokao": 1,
-        "mock": 11
+        "gaokao": 2,
+        "mock": 29
       }
     }
   ],
   "droppedSenses": [],
   "counts": {
-    "gaokao": 1,
-    "mock": 11
+    "gaokao": 2,
+    "mock": 29
   },
   "unassignedCounts": {
     "gaokao": 0,

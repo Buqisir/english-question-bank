@@ -8,6 +8,7 @@ import { parseArgs } from 'node:util'
 import { agentReader, blocksOf, json, localPaper, ndjson, readLegacy, rowLocator,
   tierOf, validPaperId } from './source.mjs'
 import { matcher, phraseChecker, phraseWinners } from './match.mjs'
+import { markRedirects } from '../../../server/paper-dictionary/otterIndexer.mjs'
 import { reanchorLegacy } from './legacyAnchors.mjs'
 import { budget, editorialSense, legacyRecord, makeRecord, normalizedSentenceKey, position, recordRows, reusePicks, sentencesOf,
   UNMARKED, unresolved, verifiedLegacyHit } from './annotations.mjs'
@@ -52,11 +53,13 @@ for (const file of readdirSync(dir('entries')).filter(f => f.endsWith('.json')))
   entries.set(entry.entryId, entry)
 }
 let checker
-const checkEntry = entry => (checker ??= phraseChecker(entries))(entry)
-// 并进别的词条的旧词条（otter-data/entry-redirects.json）不参与匹配，和出现索引一致；词条本身照常读写。
+const checkEntry = entry => (checker ??= phraseChecker(matchEntries()))(entry)
+// 并进别的词条的旧词条（otter-data/entry-redirects.json）不参与匹配；带 match 的写法照旧认、行记到保留词条，和出现索引一致。
+// 标在副本上，词条本身照常读写。
 const matchEntries = () => {
-  const redirects = JSON.parse(read(dir('entry-redirects.json')) ?? '{}').redirects ?? {}
-  return new Map([...entries].filter(([id]) => !Object.hasOwn(redirects, id)))
+  const marked = new Map([...entries].map(([id, entry]) => [id, { ...entry }]))
+  markRedirects(marked, read(dir('entry-redirects.json')))
+  return marked
 }
 // 同形词归谁和出现索引一致（shared-forms.json）：led、saw、felt、spoke 平时归动词，LED、a saw 归名词。
 const matchOptions = () => {

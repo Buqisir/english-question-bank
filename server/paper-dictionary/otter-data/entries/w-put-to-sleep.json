@@ -46,8 +46,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-26",
   "headword": "put sb/sth to sleep",
   "senses": [
     {
@@ -57,7 +57,8 @@
       "origin": "dictionary",
       "folded": true,
       "legacySenseIds": [
-        "w:put#s23"
+        "w:put#s23",
+        "w:sleep#s4"
       ],
       "examples": [],
       "counts": {

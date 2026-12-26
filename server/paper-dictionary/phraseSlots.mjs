@@ -368,7 +368,7 @@ const HYPHEN_NUMBER = /^(?:one|two|three|four|five|six|seven|eight|nine|ten|twen
 const NOT_PLURAL = words('his its is was has does this us always as less yes perhaps sometimes gives makes takes needs gets means')
 const DEMONSTRATIVE_AFTER = words('of in on at to for with by from about after')
 const NOT_A_NOUN_AFTER = words('that this two three four five six seven eight nine ten once twice makes helps gives means takes')
-export const CONTEXT_CLASS_NAMES = [...Object.keys(CONTEXT_CLASSES), ':verb', ':name', ':plural', ':place']
+export const CONTEXT_CLASS_NAMES = [...Object.keys(CONTEXT_CLASSES), ':verb', ':ing', ':name', ':plural', ':place']
 // :place（只用在 after / notAfter）：后面是「限定词 ＋ 最多两个词 ＋ 地点名词」，on、in、by、at 是普通介词（feeding on the ground、
 // played at the park）；地点词只是修饰后面名词的（take on a building project）不算。要有限定词：feed on trees、work on campus life 不算；land、grass 不在里面（live on the land、feed on the grass 是真短语）。
 const PLACE_NOUN = words('ground floor beach sand street streets road river lake sea ocean mountain mountains hill hills forest woods park garden yard field fields '
@@ -392,7 +392,7 @@ const ADVERBS = words('also now still not always already often just only even qu
   + 'today currently perhaps later')
 export const isAdverb = word => ADVERBS.has(word) || CONTEXT_CLASSES[':ly'](word)
 const QUESTION_WORD = words('what which how why when where who') // 句首大写，不是人名
-const listed = (list, item, forms) => list.some(name => name === ':place' ? false : name === ':verb' ? forms.verbs.has(item?.word)
+const listed = (list, item, forms) => list.some(name => name === ':place' ? false : name === ':verb' ? forms.verbs.has(item?.word) : name === ':ing' ? forms.participles.has(item?.word)
   : name === ':plural' ? forms.sForms.has(item?.word) && !NOT_PLURAL.has(item.word) : name === ':det' && item?.relative ? false : name === ':name' ? Boolean(item?.capital) && !QUESTION_WORD.has(item.word) : name.startsWith(':') ? CONTEXT_CLASSES[name](item?.word) : name === item?.word)
 
 export function contextFits(contexts, items, fixed, forms) {

@@ -26,8 +26,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-12-23",
+  "version": 2,
+  "updatedAt": "2026-12-26",
   "headword": "sweet tooth",
   "senses": [
     {
@@ -36,7 +36,9 @@
       "glossZh": "（have a sweet tooth）爱吃甜食",
       "origin": "dictionary",
       "folded": true,
-      "legacySenseIds": [],
+      "legacySenseIds": [
+        "w:tooth#s3"
+      ],
       "examples": [],
       "counts": {
         "gaokao": 0,

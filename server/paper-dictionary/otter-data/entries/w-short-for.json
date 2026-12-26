@@ -26,8 +26,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-26",
   "headword": "short for",
   "senses": [
     {
@@ -36,7 +36,9 @@
       "glossZh": "是……的简称或缩写",
       "origin": "gaokao",
       "folded": false,
-      "legacySenseIds": [],
+      "legacySenseIds": [
+        "w:short#s7"
+      ],
       "examples": [
         {
           "exampleId": "w:short-for#e-1c1ebee4a05809b6",
@@ -99,18 +101,49 @@
               71
             ]
           ]
+        },
+        {
+          "exampleId": "w:be-short-for#e-a95f83bf90772e02",
+          "text": "FOBO is short for “Fear of a Better Option”.",
+          "source": {
+            "paperId": "paper-mock-hunan-new-gaokao-teaching-research-alliance-2026-04-second-joint-exam",
+            "paperTitle": "2026届新高考教学教研联盟高三第二次联考 英语试卷",
+            "groupId": "group:paper-mock-hunan-new-gaokao-teaching-research-alliance-2026-04-second-joint-exam:seven-choices",
+            "locator": {
+              "paragraph": 1,
+              "paragraphId": "block:paper-mock-hunan-new-gaokao-teaching-research-alliance-2026-04-second-joint-exam:seven-choices:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 5,
+            "end": 17
+          },
+          "parts": [
+            [
+              5,
+              17
+            ]
+          ],
+          "highlightRanges": [
+            [
+              5,
+              17
+            ]
+          ]
         }
       ],
       "counts": {
         "gaokao": 1,
-        "mock": 1
+        "mock": 2
       }
     }
   ],
   "droppedSenses": [],
   "counts": {
     "gaokao": 1,
-    "mock": 1
+    "mock": 2
   },
   "unassignedCounts": {
     "gaokao": 0,

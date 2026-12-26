@@ -135,7 +135,7 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
       ['We fell 1,500 steps short.', 'w:fall-short=fell 1,500 steps short'],
       // 句末的宾语是空，或带引号
       ['It is hard when it comes to __44__.', 'w:when-it-comes-to-sth=when it comes to'],
-      ['He boiled it down to “hard work”.', 'w:boil-sth-down-to-sth=boiled it down to'],
+      ['He boiled it down to “hard work”.', 'w:boil-down-to=boiled it down to'],
       // 主语和动词之间隔着副词
       ['That pretty well sums up my day.', 'w:sum-up=sums up'],
       ['You better go home.', 'w:had-better=You better'],
@@ -158,7 +158,7 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
       ['He identified with the hero.', 'w:identify-with-sb=identified with'],
       // 夹宾语时首词变形
       ['Their sons woke their mother up.', 'w:wake-sb-up=woke their mother up'],
-      ['They boiled the data down to a shape.', 'w:boil-sth-down-to-sth=boiled the data down to'],
+      ['They boiled the data down to a shape.', 'w:boil-down-to=boiled the data down to'],
       ['He got things wrong.', 'w:get-sth-wrong=got things wrong'],
       ['They kept the animals in check.', 'w:keep-sth-in-check=kept the animals in check'],
       ['It instantly takes me back to my childhood.', 'w:take-back=takes me back'],
@@ -306,7 +306,7 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
       ['They cancel each other out.', 'w:cancel-out=cancel each other out'],
       ['He was kicked out of the club.', 'w:kick-sb-out=kicked out'],
       ['It brings us closer together.', 'w:bring-together=brings us closer together'],
-      ['It turned out that he was right.', 'w:it-turns-out-that=It turned out that'],
+      ['It turned out that he was right.', 'w:it-turns-out=It turned out that'],
       ['That competition opened many doors.', 'w:open-the-door=opened many doors'],
       // 完形选项里只有短语本身；夹着 each other 的；动词没有单词词形的
       ['grew on', 'w:grow-on=grew on'],
@@ -604,7 +604,6 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
       ['He takes the correct turn and continues on.', 'w:take-on'],
       ['You should cut a short slit.', 'w:cut-short'],
       ['She was there to help.', 'w:be-to'], // 倒装
-      ['What is he up to now?', 'w:be-up-to-sb'],
       ['They train their thinking skills through tests.', 'w:think-through'],
       ['She opened the door and smiled.', 'w:open-the-door'],
       ['Pick up the kids on time.', 'w:kid-on'],
@@ -911,13 +910,15 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
   const { redirects } = JSON.parse(readFileSync(path.join(dataDir, 'entry-redirects.json'), 'utf8'))
   const { moves = {}, rehome = {} } = JSON.parse(readFileSync(path.join(dataDir, 'sense-moves.json'), 'utf8'))
   const sensesOf = id => JSON.parse(readFileSync(path.join(dataDir, 'entries', `${id.replace(':', '-')}.json`), 'utf8')).senses
-  for (const [from, { to, notMoved = [] }] of Object.entries(redirects)) {
+  for (const [from, { to, notMoved = [], requeue = [] }] of Object.entries(redirects)) {
     assert(real.has(from) && real.has(to), `redirect ${from} -> ${to}: both entries exist`)
     assert(!redirects[to] && from !== to, `redirect ${from} -> ${to} is not a chain or a loop`)
     assert.equal(real.get(from).redirectTo, to, 'readMatchEntries marks the redirect')
     for (const { senseId } of sensesOf(from)) {
       assert(Object.hasOwn(rehome, senseId) || notMoved.includes(senseId), `redirect ${from}: sense ${senseId} has no rehome target and is not notMoved`)
       const target = rehome[senseId]
+      // requeue: one old sense spreads over several kept senses, so its places are judged again (null target).
+      assert.equal(requeue.includes(senseId), Object.hasOwn(rehome, senseId) && target === null, `redirect ${from}: ${senseId} without a target is listed as requeue`)
       if (target) assert(sensesOf(target.split('#')[0]).some(sense => sense.senseId === target), `rehome ${senseId} -> ${target} exists`)
     }
   }
@@ -1138,6 +1139,12 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
   for (const senseId of REHOMED_BEFORE_RECORD) assert(Object.hasOwn(rehome, senseId), `${senseId} was copied before the record of done keys`)
   for (const [senseId, target] of Object.entries(rehome)) {
     const from = senseId.split('#')[0]
+    // used to「习惯于」 (BUB-716): one sense of a living phrase that is the same sense as another phrase. It is also in
+    // moves, so stored ids resolve; both patterns changed with it, so its papers are matched again in the same reconcile.
+    if (!redirects[from] && target && moves[senseId] === target) {
+      assert(real.get(from).kind === 'phrase' && real.get(target.split('#')[0]).kind === 'phrase', `rehome ${senseId}: phrases only`)
+      continue
+    }
     assert(redirects[from], `rehome ${senseId}: only senses of a redirected entry are re-homed`)
     assert(target === null || target.split('#')[0] === redirects[from].to, `rehome ${senseId} -> ${target}: into the entry it redirects to`)
   }
@@ -1156,6 +1163,68 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
   assert(!redirectedRows.some(id => redirects[id]), `redirected entries make no rows: ${redirectedRows}`)
   assert(redirectedRows.includes('w:how-about-sth') && redirectedRows.includes('w:bring-to-life'), `the kept entries take them: ${redirectedRows}`)
   assert(!matchKeysFor(real).has('w:how-about-doing-sth'), 'a redirected entry has no match key')
+  // match: true (BUB-716): the merged entry's own spellings still match, at the same place and under the same
+  // conditions, but the row belongs to the kept entry, so what was judged there moves over without a re-judge.
+  const phraseRows = (entries, raw) => {
+    const match = createIndexMatcher(entries)
+    return phraseWinners(match('paper-x', { ...sample, raw, hash: hashPhraseBlock(raw) }).filter(row => match.phraseIds.has(row.entryId)))
+      .map(row => [row.entryId, row.surface])
+  }
+  for (const [raw, was, now] of [
+    ['Exams are a big deal.', ['w:a-big-deal', 'a big deal'], 'w:big-deal'],
+    ["I'm not short of ideas.", ['w:be-short-of', "I'm not short of"], 'w:short-of'],
+    ['Nobody is to blame for it.', ['w:be-to-blame', 'is to blame'], 'w:to-blame'],
+  ]) {
+    assert.deepEqual(phraseRows(unmarked, raw).find(([id]) => id === was[0]), was, raw)
+    assert.deepEqual(phraseRows(real, raw), [[now, was[1]]], raw)
+  }
+  for (const [raw, want] of [
+    ['They named me after my grandmother.', [['w:name-after', 'named me after']]],
+    ['He has grown used to the noise.', [['w:be-used-to', 'grown used to']]],
+    ["She wasn't used to it.", [['w:be-used-to', "wasn't used to"]]],
+    ['It suits those used to the cold.', [['w:be-used-to', 'used to']]],
+    // 下面三组：习惯于、过去常常、被用来（都不是）
+    ['It suits people used to living alone.', [['w:be-used-to', 'used to']]],
+    ['It suits people not used to noise.', [['w:be-used-to', 'used to']]],
+    ['He is not used to people staring.', [['w:be-used-to', 'is not used to']]],
+    ['He must be used to it.', [['w:be-used-to', 'be used to']]],
+    ['I will never be used to it.', [['w:be-used-to', 'be used to']]],
+    ['He was just too used to it.', [['w:be-used-to', 'used to']]],
+    ['I am used to long walks.', [['w:be-used-to', 'am used to']]],
+    ['They used to long for it.', [['w:used-to', 'used to']]],
+    ['We used to cool it with ice.', [['w:used-to', 'used to']]],
+    ['I used to slow down here.', [['w:used-to', 'used to']]],
+    ['He never used to smoke.', [['w:used-to', 'used to']]],
+    ['Many more used to live here.', [['w:used-to', 'used to']]],
+    ['Far more used to be done by hand.', [['w:used-to', 'used to']]],
+    ['It can be used to their advantage.', []],
+    ['The knife is just not used to cut bread.', []],
+    ['The water, not used to drink, was dirty.', []],
+    ['It can be used to digitize photos.', []],
+    ['It suits children not used to sharing.', [['w:be-used-to', 'used to']]],
+    ['He is not as shy as he used to be.', [['w:used-to', 'used to']]],
+    ['He used to skateboard here.', [['w:used-to', 'used to']]],
+  ]) assert.deepEqual(phraseRows(real, raw).filter(([id]) => /used-to|name/u.test(id)), want, raw)
+  // 完形选项只印 used to：填进空里看，够不上「习惯于」的归 used to（过去常常）。空前空后只给标了 pattern.gap 的短语看。
+  for (const [text, want] of [
+    ['I became so __45__ pressing flowers.', 'w:be-used-to'], ['He sat down and __45__ the game.', 'w:be-used-to'], ['She has grown __45__ it.', 'w:be-used-to'],
+    ['I am __45__ the noise.', 'w:be-used-to'], ['I was so ____45____ the noise.', 'w:be-used-to'], ['We are not __45__ such food.', 'w:be-used-to'], ['They were __45__ working hard.', 'w:be-used-to'],
+    ['We __45__ play here. It was fun.', 'w:used-to'], ['My father __45__ live there.', 'w:used-to'], ['Go now. __45__', 'w:used-to'],
+  ]) {
+    const cloze = { paperId: 'paper-gap', groups: [{ groupId: 'group:gap:cloze', passage: { paragraphs: [{ paragraphId: 'p', text }] },
+      questions: [{ number: 45, options: [{ label: 'A', content: 'used to' }, { label: 'B', content: 'good at' }] }] }] }
+    const block = Object.values(blocksOf(cloze)).find(item => item.kind === 'option' && item.raw === 'used to')
+    const match = createIndexMatcher(real)
+    assert.deepEqual(phraseWinners(match('paper-gap', block).filter(row => match.phraseIds.has(row.entryId))).map(row => row.entryId), [want], text)
+  }
+  const realKeys = matchKeysFor(real)
+  for (const [from, { to, match = false }] of Object.entries(redirects)) {
+    assert.equal(realKeys.has(from), match, `${from}: a match key only when its spellings still match`)
+    if (!match) continue
+    assert(real.get(from).kind === 'phrase' && real.get(to).kind === 'phrase', `${from}: match is for phrases`)
+    const plain = new Map([...real].map(([id, entry]) => [id, id === from ? { ...entry, redirectTo: undefined, redirectMatch: undefined } : entry]))
+    assert.notEqual(matchKeysFor(plain).get(from).fp, realKeys.get(from).fp, `${from}: merging changes its fingerprint, so its papers are matched again`)
+  }
   // Lookup (search / find / findId) lands on the kept entry, never on a redirected one (BUB-512).
   const otter = openOtterDictionary(path.resolve(import.meta.dirname, '..'))
   for (const [query, kept] of [['how about doing', 'w:how-about-sth'], ['be based on', 'w:base-on'], ['little ones', 'w:little-one'],
@@ -1187,7 +1256,7 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
     for (const line of readFileSync(path.join(occurrenceDir, name), 'utf8').split('\n')) {
       if (!line.includes('"entryId":"w:') || !line.trim()) continue
       const row = JSON.parse(line)
-      if (redirects[row.entryId] && row.senseId) assert(resolver.sense(row.senseId).senseId, `${name}: ${row.senseId} has no rehome target`)
+      if (redirects[row.entryId] && row.senseId && !redirects[row.entryId].requeue?.includes(row.senseId)) assert(resolver.sense(row.senseId).senseId, `${name}: ${row.senseId} has no rehome target`)
     }
   }
   // entryById: an old id gives the kept entry marked redirectedFrom; the kept entry lists the old headwords
@@ -2371,6 +2440,9 @@ function verifyMatcherFieldsFingerprinted(real) {
     'entry.pattern.separable': () => changes('w:switch-off', entry => ({ ...entry, pattern: { ...entry.pattern, separable: false } })),
     'entry.pattern.registeredOnly': () => changes('w:hold-in', entry => ({ ...entry, pattern: { ...entry.pattern, registeredOnly: undefined } })),
     'entry.pattern.noObject': () => changes('w:lie-down', entry => ({ ...entry, pattern: { ...entry.pattern, noObject: undefined } }), 'w:lie'),
+    'entry.pattern.gap': () => changes('w:be-used-to', entry => ({ ...entry, pattern: { ...entry.pattern, gap: undefined } })),
+    'entry.pattern.contracted': () => changes('w:be-used-to', entry => ({ ...entry, pattern: { ...entry.pattern, contracted: undefined } })),
+    'entry.redirectMatch': () => changes('w:big-deal', entry => ({ ...entry, redirectTo: 'w:deal-with', redirectMatch: true })),
     'entry.pattern.followedBy': () => changes('w:that-is', entry => ({ ...entry, pattern: { ...entry.pattern, followedBy: undefined } })),
     // 下面四个只决定单词进不进索引：进不进就是有没有 key。
     'entry.lists': () => changes('w:look', entry => ({ ...entry, lists: [] })),

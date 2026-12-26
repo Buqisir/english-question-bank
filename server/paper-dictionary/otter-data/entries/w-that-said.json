@@ -36,8 +36,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-26",
   "headword": "that said",
   "senses": [
     {
@@ -145,14 +145,28 @@
       ],
       "counts": {
         "gaokao": 1,
-        "mock": 8
+        "mock": 9
       }
+    },
+    {
+      "senseId": "w:that-said#s-new-d53c1aba79106fa8",
+      "pos": "短语",
+      "glossZh": "说完这一点；接下来",
+      "note": "用 that being said，结束前一个话题或引出补充说明。",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": []
     }
   ],
   "droppedSenses": [],
   "counts": {
     "gaokao": 1,
-    "mock": 8
+    "mock": 9
   },
   "unassignedCounts": {
     "gaokao": 0,

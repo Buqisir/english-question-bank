@@ -17,14 +17,6 @@
     ],
     "contexts": [
       {
-        "after": [
-          "long",
-          "cool",
-          "slow",
-          "quiet"
-        ]
-      },
-      {
         "before": [
           "i",
           "you",
@@ -112,7 +104,14 @@
           ":be",
           "get",
           "getting",
-          "got"
+          "got",
+          "not",
+          "too",
+          "very",
+          "quite"
+        ],
+        "notAfter": [
+          ":ing"
         ]
       },
       {
@@ -195,12 +194,22 @@
           ":be",
           "get",
           "getting",
-          "got"
+          "got",
+          "not",
+          "too",
+          "very",
+          "quite"
+        ],
+        "notAfter": [
+          ":ing"
         ]
       },
       {
-        "notAfter": [
-          ":verb"
+        "before": [
+          ":edge"
+        ],
+        "after": [
+          ":edge"
         ]
       }
     ]
@@ -215,8 +224,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-26",
   "headword": "used to",
   "senses": [
     {
@@ -328,120 +337,12 @@
         "gaokao": 2,
         "mock": 3
       }
-    },
-    {
-      "senseId": "w:used-to#s2",
-      "pos": "短语",
-      "glossZh": "习惯于；已适应",
-      "origin": "gaokao",
-      "folded": false,
-      "legacySenseIds": [],
-      "examples": [
-        {
-          "exampleId": "w:used-to#e-fb55b54e5c229017",
-          "text": "In the Digital Age, we’re used to having what we need immediately and right at our fingertips.",
-          "source": {
-            "paperId": "paper-gaokao-2023-national-a",
-            "paperTitle": "2023 年普通高等学校招生全国统一考试英语（全国甲卷）",
-            "groupId": "group:paper-gaokao-2023-national-a:seven-choices",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-gaokao-2023-national-a:seven-choices:2",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 26,
-            "end": 33
-          },
-          "parts": [
-            [
-              26,
-              33
-            ]
-          ],
-          "highlightRanges": [
-            [
-              26,
-              33
-            ]
-          ]
-        },
-        {
-          "exampleId": "w:used-to#e-3c2920cae3a28fad",
-          "text": "While the younger generations prefer to communicate visually, for those used to working with traditional tools like email, it may feel like a learning curve(曲线).",
-          "source": {
-            "paperId": "paper-gaokao-2020-national-ii",
-            "paperTitle": "2020年普通高等学校招生全国统一考试英语（全国Ⅱ卷）",
-            "groupId": "group:paper-gaokao-2020-national-ii:seven-choices",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-gaokao-2020-national-ii:seven-choices:5",
-              "sentence": 3
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 72,
-            "end": 79
-          },
-          "parts": [
-            [
-              72,
-              79
-            ]
-          ],
-          "highlightRanges": [
-            [
-              72,
-              79
-            ]
-          ]
-        },
-        {
-          "exampleId": "w:used-to#e-c3b1f3f5ce5b4f13",
-          "text": "I had been so used to the work mode that I didn’t realize I was bringing it into family life.",
-          "source": {
-            "paperId": "paper-mock-guangdong-2026-04-second",
-            "paperTitle": "2026年普通高等学校招生全国统一考试模拟测试（二）英语试题",
-            "groupId": "group:paper-mock-guangdong-2026-04-second:cloze",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-mock-guangdong-2026-04-second:cloze:2",
-              "sentence": 8
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 14,
-            "end": 21
-          },
-          "parts": [
-            [
-              14,
-              21
-            ]
-          ],
-          "highlightRanges": [
-            [
-              14,
-              21
-            ]
-          ]
-        }
-      ],
-      "note": "用于 be、get 或 grow used to，to 后接名词、代词或动名词。",
-      "counts": {
-        "gaokao": 2,
-        "mock": 7
-      }
     }
   ],
   "droppedSenses": [],
   "counts": {
-    "gaokao": 4,
-    "mock": 10
+    "gaokao": 2,
+    "mock": 3
   },
   "unassignedCounts": {
     "gaokao": 0,

@@ -50,8 +50,8 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-26",
   "headword": "name sb/sth after sb/sth",
   "senses": [
     {
@@ -60,7 +60,9 @@
       "glossZh": "以某人或某物的名字命名",
       "origin": "mock",
       "folded": false,
-      "legacySenseIds": [],
+      "legacySenseIds": [
+        "w:name#s8"
+      ],
       "examples": [
         {
           "exampleId": "w:name-after#e-8f65159cef4a3582",

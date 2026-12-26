@@ -42,8 +42,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-26",
   "headword": "leave behind",
   "senses": [
     {
@@ -157,7 +157,7 @@
     {
       "senseId": "w:leave-behind#s2",
       "pos": "短语",
-      "glossZh": "把……抛在身后；舍弃（过去的梦想等）",
+      "glossZh": "把……抛在身后；放下（往事、梦想等）",
       "origin": "mock",
       "folded": false,
       "legacySenseIds": [],
@@ -192,11 +192,43 @@
               35
             ]
           ]
+        },
+        {
+          "exampleId": "w:be-left-behind#e-b77b70e604add7ca",
+          "text": "Painful things should be left behind.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-hangzhou-2025-11-first-semester-teaching-quality-test",
+            "paperTitle": "2025-2026学年第一学期杭州市高三年级教学质量检测英语学科试题卷",
+            "groupId": "group:paper-mock-zhejiang-hangzhou-2025-11-first-semester-teaching-quality-test:reading-b",
+            "locator": {
+              "question": 26,
+              "questionId": "question:paper-mock-zhejiang-hangzhou-2025-11-first-semester-teaching-quality-test:26#option=C",
+              "option": "C",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 22,
+            "end": 36
+          },
+          "parts": [
+            [
+              22,
+              36
+            ]
+          ],
+          "highlightRanges": [
+            [
+              22,
+              36
+            ]
+          ]
         }
       ],
       "counts": {
         "gaokao": 0,
-        "mock": 1
+        "mock": 2
       }
     },
     {
@@ -474,12 +506,12 @@
   ],
   "droppedSenses": [],
   "counts": {
-    "gaokao": 0,
-    "mock": 15
+    "gaokao": 6,
+    "mock": 17
   },
   "unassignedCounts": {
-    "gaokao": 0,
-    "mock": 0
+    "gaokao": 6,
+    "mock": 1
   },
   "origin": "mock",
   "folded": false

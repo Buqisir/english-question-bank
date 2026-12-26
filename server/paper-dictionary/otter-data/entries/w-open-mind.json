@@ -30,8 +30,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-26",
   "headword": "open mind",
   "senses": [
     {
@@ -40,7 +40,9 @@
       "glossZh": "开放的心态；愿意考虑不同的意见或可能性",
       "origin": "mock",
       "folded": false,
-      "legacySenseIds": [],
+      "legacySenseIds": [
+        "w:mind#s12"
+      ],
       "examples": [
         {
           "exampleId": "w:open-mind#e-cd7c3aa08230a428",

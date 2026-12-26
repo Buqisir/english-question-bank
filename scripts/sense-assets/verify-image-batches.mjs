@@ -152,7 +152,7 @@ const IS_NOUN = /(^|[ /])n\./
 const captionReviewPath = join(PROMPTS, 'primary-caption-review-v1.json')
 const captionReviewRows = existsSync(captionReviewPath) ? JSON.parse(readFileSync(captionReviewPath, 'utf8')).rows : []
 const captionReviewed = new Set(captionReviewRows.map((r) => `${r.senseId}|${r.file}`))
-const captionMovedAway = new Set(captionReviewRows.filter((r) => r.action !== 'sentence').map((r) => `${r.senseId}|${r.file}`))
+const captionMovedAway = new Set(captionReviewRows.filter((r) => !['sentence', 'tags'].includes(r.action)).map((r) => `${r.senseId}|${r.file}`))
 const posMismatch = (item) => {
   const info = posBySense.get(item.otterSenseId)
   const word = String(item.headword ?? '').toLowerCase()

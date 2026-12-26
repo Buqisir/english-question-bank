@@ -5,7 +5,9 @@
   "variants": [
     "being used to",
     "is used to",
-    "was used to"
+    "was used to",
+    "grow used to",
+    "become used to"
   ],
   "pattern": {
     "tokens": [
@@ -39,6 +41,20 @@
         "been",
         "used",
         "to"
+      ],
+      [
+        "grow",
+        "used",
+        "to"
+      ],
+      [
+        "become",
+        "used",
+        "to"
+      ],
+      [
+        "used",
+        "to"
       ]
     ],
     "contexts": [
@@ -61,6 +77,18 @@
           "have",
           "has",
           "had"
+        ],
+        "notIs": [
+          "used",
+          "grow",
+          "grows",
+          "grew",
+          "grown",
+          "growing",
+          "become",
+          "becomes",
+          "became",
+          "becoming"
         ]
       },
       {
@@ -76,10 +104,873 @@
           "would",
           "must",
           "should"
+        ],
+        "notIs": [
+          "used",
+          "grow",
+          "grows",
+          "grew",
+          "grown",
+          "growing",
+          "become",
+          "becomes",
+          "became",
+          "becoming"
+        ]
+      },
+      {
+        "is": [
+          "grow",
+          "grows",
+          "grew",
+          "grown",
+          "growing",
+          "become",
+          "becomes",
+          "became",
+          "becoming"
+        ],
+        "notAfter": [
+          ":verb"
+        ]
+      },
+      {
+        "is": [
+          "grow",
+          "grows",
+          "grew",
+          "grown",
+          "growing",
+          "become",
+          "becomes",
+          "became",
+          "becoming"
+        ],
+        "after": [
+          "long",
+          "cool",
+          "slow",
+          "quiet"
+        ]
+      },
+      {
+        "is": [
+          "used"
+        ],
+        "notAfter": [
+          ":verb",
+          ":edge"
+        ],
+        "notBefore": [
+          ":be",
+          "can",
+          "could",
+          "may",
+          "might",
+          "will",
+          "would",
+          "must",
+          "should",
+          "i",
+          "you",
+          "he",
+          "she",
+          "it",
+          "we",
+          "they",
+          "there",
+          "who",
+          "which",
+          "that",
+          "people",
+          "everyone",
+          "nobody",
+          ":name",
+          "uncle",
+          "aunt",
+          "cousin",
+          "son",
+          "daughter",
+          "neighbor",
+          "neighbour",
+          "husband",
+          "wife",
+          "mother",
+          "father",
+          "mom",
+          "mum",
+          "dad",
+          "parents",
+          "grandmother",
+          "grandfather",
+          "grandma",
+          "grandpa",
+          "friend",
+          "friends",
+          "brother",
+          "sister",
+          "family",
+          "life",
+          "teacher",
+          "teachers",
+          "man",
+          "woman",
+          "women",
+          "men",
+          "children",
+          "kids",
+          "students",
+          "boss",
+          "factory",
+          "company",
+          "school",
+          "class",
+          "team",
+          "village",
+          "town",
+          "government",
+          "club",
+          "farm",
+          "neighbors",
+          "neighbours",
+          "residents",
+          "villagers",
+          "farmers",
+          "workers",
+          "boys",
+          "girls",
+          "boy",
+          "girl",
+          "couple",
+          "tribe",
+          "grandparents",
+          "police",
+          "doctors",
+          "doctor",
+          "scientists",
+          "here",
+          "somebody",
+          "someone",
+          "everybody"
+        ]
+      },
+      {
+        "is": [
+          "used"
+        ],
+        "after": [
+          "long",
+          "cool",
+          "slow",
+          "quiet"
+        ],
+        "notBefore": [
+          ":be",
+          "can",
+          "could",
+          "may",
+          "might",
+          "will",
+          "would",
+          "must",
+          "should",
+          "i",
+          "you",
+          "he",
+          "she",
+          "it",
+          "we",
+          "they",
+          "there",
+          "who",
+          "which",
+          "that",
+          "people",
+          "everyone",
+          "nobody",
+          ":name",
+          "uncle",
+          "aunt",
+          "cousin",
+          "son",
+          "daughter",
+          "neighbor",
+          "neighbour",
+          "husband",
+          "wife",
+          "mother",
+          "father",
+          "mom",
+          "mum",
+          "dad",
+          "parents",
+          "grandmother",
+          "grandfather",
+          "grandma",
+          "grandpa",
+          "friend",
+          "friends",
+          "brother",
+          "sister",
+          "family",
+          "life",
+          "teacher",
+          "teachers",
+          "man",
+          "woman",
+          "women",
+          "men",
+          "children",
+          "kids",
+          "students",
+          "boss",
+          "factory",
+          "company",
+          "school",
+          "class",
+          "team",
+          "village",
+          "town",
+          "government",
+          "club",
+          "farm",
+          "neighbors",
+          "neighbours",
+          "residents",
+          "villagers",
+          "farmers",
+          "workers",
+          "boys",
+          "girls",
+          "boy",
+          "girl",
+          "couple",
+          "tribe",
+          "grandparents",
+          "police",
+          "doctors",
+          "doctor",
+          "scientists",
+          "here",
+          "somebody",
+          "someone",
+          "everybody"
+        ]
+      },
+      {
+        "is": [
+          "used"
+        ],
+        "before": [
+          "too",
+          "very"
+        ],
+        "notBefore": [
+          ":be"
+        ],
+        "notAfter": [
+          ":edge"
+        ]
+      },
+      {
+        "is": [
+          "used"
+        ],
+        "before": [
+          "not",
+          "quite",
+          "so",
+          "more"
+        ],
+        "notBefore": [
+          ":be"
+        ],
+        "notAfter": [
+          ":verb",
+          ":edge"
+        ]
+      },
+      {
+        "is": [
+          "used"
+        ],
+        "before": [
+          "not",
+          "quite",
+          "so",
+          "more"
+        ],
+        "notBefore": [
+          ":be"
+        ],
+        "after": [
+          "people",
+          "noise",
+          "crowds"
+        ]
+      },
+      {
+        "is": [
+          "used"
+        ],
+        "after": [
+          "people",
+          "noise",
+          "crowds"
+        ],
+        "notBefore": [
+          ":be",
+          "i",
+          "you",
+          "he",
+          "she",
+          "it",
+          "we",
+          "they",
+          "there",
+          "who",
+          "which",
+          "that",
+          "people",
+          "everyone",
+          "nobody",
+          ":name",
+          "uncle",
+          "aunt",
+          "cousin",
+          "son",
+          "daughter",
+          "neighbor",
+          "neighbour",
+          "husband",
+          "wife",
+          "mother",
+          "father",
+          "mom",
+          "mum",
+          "dad",
+          "parents",
+          "grandmother",
+          "grandfather",
+          "grandma",
+          "grandpa",
+          "friend",
+          "friends",
+          "brother",
+          "sister",
+          "family",
+          "life",
+          "teacher",
+          "teachers",
+          "man",
+          "woman",
+          "women",
+          "men",
+          "children",
+          "kids",
+          "students",
+          "boss",
+          "factory",
+          "company",
+          "school",
+          "class",
+          "team",
+          "village",
+          "town",
+          "government",
+          "club",
+          "farm",
+          "neighbors",
+          "neighbours",
+          "residents",
+          "villagers",
+          "farmers",
+          "workers",
+          "boys",
+          "girls",
+          "boy",
+          "girl",
+          "couple",
+          "tribe",
+          "grandparents",
+          "police",
+          "doctors",
+          "doctor",
+          "scientists",
+          "here",
+          "somebody",
+          "someone",
+          "everybody"
+        ]
+      },
+      {
+        "notIs": [
+          "used"
+        ],
+        "after": [
+          "people",
+          "noise",
+          "crowds"
+        ]
+      },
+      {
+        "is": [
+          "used"
+        ],
+        "after": [
+          ":ing"
+        ],
+        "notBefore": [
+          ":be"
+        ]
+      },
+      {
+        "is": [
+          "be"
+        ],
+        "after": [
+          "it",
+          "this",
+          "that",
+          "these",
+          "those",
+          "the",
+          "a",
+          "an",
+          "my",
+          "your",
+          "his",
+          "her",
+          "its",
+          "our",
+          "their",
+          "such",
+          ":ing"
+        ],
+        "notNear": [
+          "advantage",
+          "extent",
+          "effect",
+          "full",
+          "end",
+          "potential",
+          "maximum"
         ]
       }
     ],
-    "inflects": true
+    "inflects": true,
+    "contracted": true,
+    "gap": [
+      {
+        "is": [
+          "used"
+        ],
+        "notAfter": [
+          ":verb",
+          ":edge"
+        ],
+        "notBefore": [
+          ":be",
+          "can",
+          "could",
+          "may",
+          "might",
+          "will",
+          "would",
+          "must",
+          "should",
+          "i",
+          "you",
+          "he",
+          "she",
+          "it",
+          "we",
+          "they",
+          "there",
+          "who",
+          "which",
+          "that",
+          "people",
+          "everyone",
+          "nobody",
+          ":name",
+          "uncle",
+          "aunt",
+          "cousin",
+          "son",
+          "daughter",
+          "neighbor",
+          "neighbour",
+          "husband",
+          "wife",
+          "mother",
+          "father",
+          "mom",
+          "mum",
+          "dad",
+          "parents",
+          "grandmother",
+          "grandfather",
+          "grandma",
+          "grandpa",
+          "friend",
+          "friends",
+          "brother",
+          "sister",
+          "family",
+          "life",
+          "teacher",
+          "teachers",
+          "man",
+          "woman",
+          "women",
+          "men",
+          "children",
+          "kids",
+          "students",
+          "boss",
+          "factory",
+          "company",
+          "school",
+          "class",
+          "team",
+          "village",
+          "town",
+          "government",
+          "club",
+          "farm",
+          "neighbors",
+          "neighbours",
+          "residents",
+          "villagers",
+          "farmers",
+          "workers",
+          "boys",
+          "girls",
+          "boy",
+          "girl",
+          "couple",
+          "tribe",
+          "grandparents",
+          "police",
+          "doctors",
+          "doctor",
+          "scientists",
+          "here",
+          "somebody",
+          "someone",
+          "everybody"
+        ]
+      },
+      {
+        "is": [
+          "used"
+        ],
+        "after": [
+          "long",
+          "cool",
+          "slow",
+          "quiet"
+        ],
+        "notBefore": [
+          ":be",
+          "can",
+          "could",
+          "may",
+          "might",
+          "will",
+          "would",
+          "must",
+          "should",
+          "i",
+          "you",
+          "he",
+          "she",
+          "it",
+          "we",
+          "they",
+          "there",
+          "who",
+          "which",
+          "that",
+          "people",
+          "everyone",
+          "nobody",
+          ":name",
+          "uncle",
+          "aunt",
+          "cousin",
+          "son",
+          "daughter",
+          "neighbor",
+          "neighbour",
+          "husband",
+          "wife",
+          "mother",
+          "father",
+          "mom",
+          "mum",
+          "dad",
+          "parents",
+          "grandmother",
+          "grandfather",
+          "grandma",
+          "grandpa",
+          "friend",
+          "friends",
+          "brother",
+          "sister",
+          "family",
+          "life",
+          "teacher",
+          "teachers",
+          "man",
+          "woman",
+          "women",
+          "men",
+          "children",
+          "kids",
+          "students",
+          "boss",
+          "factory",
+          "company",
+          "school",
+          "class",
+          "team",
+          "village",
+          "town",
+          "government",
+          "club",
+          "farm",
+          "neighbors",
+          "neighbours",
+          "residents",
+          "villagers",
+          "farmers",
+          "workers",
+          "boys",
+          "girls",
+          "boy",
+          "girl",
+          "couple",
+          "tribe",
+          "grandparents",
+          "police",
+          "doctors",
+          "doctor",
+          "scientists",
+          "here",
+          "somebody",
+          "someone",
+          "everybody"
+        ]
+      },
+      {
+        "is": [
+          "used"
+        ],
+        "before": [
+          "too",
+          "very"
+        ],
+        "notBefore": [
+          ":be"
+        ],
+        "notAfter": [
+          ":edge"
+        ]
+      },
+      {
+        "is": [
+          "used"
+        ],
+        "before": [
+          "not",
+          "quite",
+          "so",
+          "more"
+        ],
+        "notBefore": [
+          ":be"
+        ],
+        "notAfter": [
+          ":verb",
+          ":edge"
+        ]
+      },
+      {
+        "is": [
+          "used"
+        ],
+        "before": [
+          "not",
+          "quite",
+          "so",
+          "more"
+        ],
+        "notBefore": [
+          ":be"
+        ],
+        "after": [
+          "people",
+          "noise",
+          "crowds"
+        ]
+      },
+      {
+        "is": [
+          "used"
+        ],
+        "after": [
+          "people",
+          "noise",
+          "crowds"
+        ],
+        "notBefore": [
+          ":be",
+          "i",
+          "you",
+          "he",
+          "she",
+          "it",
+          "we",
+          "they",
+          "there",
+          "who",
+          "which",
+          "that",
+          "people",
+          "everyone",
+          "nobody",
+          ":name",
+          "uncle",
+          "aunt",
+          "cousin",
+          "son",
+          "daughter",
+          "neighbor",
+          "neighbour",
+          "husband",
+          "wife",
+          "mother",
+          "father",
+          "mom",
+          "mum",
+          "dad",
+          "parents",
+          "grandmother",
+          "grandfather",
+          "grandma",
+          "grandpa",
+          "friend",
+          "friends",
+          "brother",
+          "sister",
+          "family",
+          "life",
+          "teacher",
+          "teachers",
+          "man",
+          "woman",
+          "women",
+          "men",
+          "children",
+          "kids",
+          "students",
+          "boss",
+          "factory",
+          "company",
+          "school",
+          "class",
+          "team",
+          "village",
+          "town",
+          "government",
+          "club",
+          "farm",
+          "neighbors",
+          "neighbours",
+          "residents",
+          "villagers",
+          "farmers",
+          "workers",
+          "boys",
+          "girls",
+          "boy",
+          "girl",
+          "couple",
+          "tribe",
+          "grandparents",
+          "police",
+          "doctors",
+          "doctor",
+          "scientists",
+          "here",
+          "somebody",
+          "someone",
+          "everybody"
+        ]
+      },
+      {
+        "is": [
+          "used"
+        ],
+        "after": [
+          ":ing"
+        ],
+        "notBefore": [
+          ":be"
+        ]
+      },
+      {
+        "before": [
+          ":be",
+          "get",
+          "gets",
+          "got",
+          "getting",
+          "gotten",
+          "grow",
+          "grows",
+          "grew",
+          "grown",
+          "growing",
+          "become",
+          "becomes",
+          "became",
+          "becoming"
+        ],
+        "notAfter": [
+          ":verb",
+          ":edge"
+        ]
+      },
+      {
+        "before": [
+          ":be",
+          "get",
+          "gets",
+          "got",
+          "getting",
+          "gotten",
+          "grow",
+          "grows",
+          "grew",
+          "grown",
+          "growing",
+          "become",
+          "becomes",
+          "became",
+          "becoming"
+        ],
+        "after": [
+          ":ing",
+          "people",
+          "noise",
+          "crowds"
+        ]
+      }
+    ]
   },
   "ipa": {
     "uk": null,
@@ -104,20 +995,82 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-26",
   "headword": "be used to sth/doing sth",
   "senses": [
     {
       "senseId": "w:be-used-to#s1",
       "pos": "短语",
       "glossZh": "习惯于；已适应",
-      "origin": "mock",
+      "origin": "gaokao",
       "folded": false,
       "legacySenseIds": [
         "w:to#s14"
       ],
       "examples": [
+        {
+          "exampleId": "w:used-to#e-fb55b54e5c229017",
+          "text": "In the Digital Age, we’re used to having what we need immediately and right at our fingertips.",
+          "source": {
+            "paperId": "paper-gaokao-2023-national-a",
+            "paperTitle": "2023 年普通高等学校招生全国统一考试英语（全国甲卷）",
+            "groupId": "group:paper-gaokao-2023-national-a:seven-choices",
+            "locator": {
+              "paragraph": 3,
+              "paragraphId": "block:paper-gaokao-2023-national-a:seven-choices:2",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 26,
+            "end": 33
+          },
+          "parts": [
+            [
+              26,
+              33
+            ]
+          ],
+          "highlightRanges": [
+            [
+              26,
+              33
+            ]
+          ]
+        },
+        {
+          "exampleId": "w:used-to#e-3c2920cae3a28fad",
+          "text": "While the younger generations prefer to communicate visually, for those used to working with traditional tools like email, it may feel like a learning curve(曲线).",
+          "source": {
+            "paperId": "paper-gaokao-2020-national-ii",
+            "paperTitle": "2020年普通高等学校招生全国统一考试英语（全国Ⅱ卷）",
+            "groupId": "group:paper-gaokao-2020-national-ii:seven-choices",
+            "locator": {
+              "paragraph": 4,
+              "paragraphId": "block:paper-gaokao-2020-national-ii:seven-choices:5",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 72,
+            "end": 79
+          },
+          "parts": [
+            [
+              72,
+              79
+            ]
+          ],
+          "highlightRanges": [
+            [
+              72,
+              79
+            ]
+          ]
+        },
         {
           "exampleId": "w:be-used-to#e-fc835c5e2d0033d9",
           "text": "As an enthusiastic rock climber, Sam was used to occasional minor injuries.",
@@ -148,87 +1101,24 @@
               48
             ]
           ]
-        },
-        {
-          "exampleId": "w:be-used-to#e-1cf34fbf13d0deb5",
-          "text": "“It is probably related to the drama-based process, where you are used to trying to think and feel as the character,” she added.",
-          "source": {
-            "paperId": "paper-mock-nb-2026-m2",
-            "paperTitle": "宁波市2025学年第二学期高考模拟考试",
-            "groupId": "group:paper-mock-nb-2026-m2:reading-c",
-            "locator": {
-              "paragraph": 5,
-              "paragraphId": "block:paper-mock-nb-2026-m2:reading-c:5",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 62,
-            "end": 73
-          },
-          "parts": [
-            [
-              62,
-              73
-            ]
-          ],
-          "highlightRanges": [
-            [
-              62,
-              73
-            ]
-          ]
-        },
-        {
-          "exampleId": "w:be-used-to#e-b371d919b8d8939f",
-          "text": "They were used to their old lifestyle.",
-          "source": {
-            "paperId": "paper-mock-anhui-hefei-2026-04-second-teaching-quality-test",
-            "paperTitle": "2026年合肥市高三第二次教学质量检测英语试卷",
-            "groupId": "group:paper-mock-anhui-hefei-2026-04-second-teaching-quality-test:listening.long-form",
-            "locator": {
-              "question": 19,
-              "questionId": "question:listening:19#option=C",
-              "option": "C",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 5,
-            "end": 17
-          },
-          "parts": [
-            [
-              5,
-              17
-            ]
-          ],
-          "highlightRanges": [
-            [
-              5,
-              17
-            ]
-          ]
         }
       ],
-      "note": "to 是介词，后接名词、代词或动名词。",
+      "note": "也说 grow、become used to。to 是介词，后接名词、代词或动名词。",
       "counts": {
-        "gaokao": 0,
-        "mock": 4
+        "gaokao": 2,
+        "mock": 11
       }
     }
   ],
   "droppedSenses": [],
   "counts": {
-    "gaokao": 0,
-    "mock": 4
+    "gaokao": 2,
+    "mock": 11
   },
   "unassignedCounts": {
     "gaokao": 0,
     "mock": 0
   },
-  "origin": "mock",
+  "origin": "gaokao",
   "folded": false
 }

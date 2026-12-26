@@ -52,8 +52,8 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-26",
   "headword": "beat (sb) up",
   "senses": [
     {
@@ -119,20 +119,6 @@
       "pos": "短语",
       "glossZh": "破旧不堪的；伤痕累累的",
       "note": "作定语时通常写作 beat-up。",
-      "origin": "dictionary",
-      "folded": true,
-      "legacySenseIds": [],
-      "examples": [],
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      }
-    },
-    {
-      "senseId": "w:beat-up#s4",
-      "pos": "短语",
-      "glossZh": "反复责怪自己",
-      "note": "用作 beat oneself up，常接 over 或 about。",
       "origin": "dictionary",
       "folded": true,
       "legacySenseIds": [],

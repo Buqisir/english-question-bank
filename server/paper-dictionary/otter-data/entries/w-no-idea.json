@@ -26,18 +26,82 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-26",
   "headword": "no idea",
   "senses": [
     {
       "senseId": "w:no-idea#s1",
       "pos": "短语",
       "glossZh": "完全不知道；一点也不清楚",
-      "origin": "mock",
+      "origin": "gaokao",
       "folded": false,
-      "legacySenseIds": [],
+      "legacySenseIds": [
+        "w:idea#s5"
+      ],
       "examples": [
+        {
+          "exampleId": "w:have-no-idea#e-dd8c08ce3b3f7b0f",
+          "text": "“I had no idea about what I’d find there and I wasn’t nervous, I just wanted to do it.",
+          "source": {
+            "paperId": "paper-gaokao-2022-national-a",
+            "paperTitle": "2022年普通高等学校招生全国统一考试英语（全国甲卷）",
+            "groupId": "group:paper-gaokao-2022-national-a:reading-c",
+            "locator": {
+              "paragraph": 3,
+              "paragraphId": "block:paper-gaokao-2022-national-a:reading-c:3",
+              "sentence": 4
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 3,
+            "end": 14
+          },
+          "parts": [
+            [
+              3,
+              14
+            ]
+          ],
+          "highlightRanges": [
+            [
+              3,
+              14
+            ]
+          ]
+        },
+        {
+          "exampleId": "w:have-no-idea#e-7b27da4c7ee40e5e",
+          "text": "Halfway down the page you realize that you have no idea what you have read.",
+          "source": {
+            "paperId": "paper-gaokao-2026-zhejiang-jan",
+            "paperTitle": "2026年1月普通高等学校招生全国统一考试英语试卷",
+            "groupId": "group:paper-gaokao-2026-zhejiang-jan:seven-choices",
+            "locator": {
+              "paragraph": 1,
+              "paragraphId": "block:paper-gaokao-2026-zhejiang-jan:seven-choices:1",
+              "sentence": 4
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 43,
+            "end": 55
+          },
+          "parts": [
+            [
+              43,
+              55
+            ]
+          ],
+          "highlightRanges": [
+            [
+              43,
+              55
+            ]
+          ]
+        },
         {
           "exampleId": "w:no-idea#e-6d62ccba67e35506",
           "text": "I had no future plans, no idea what I would do next.",
@@ -68,43 +132,12 @@
               30
             ]
           ]
-        },
-        {
-          "exampleId": "w:no-idea#e-e7abd5b133093495",
-          "text": "Those apples were just what I needed for my persistent morning sickness, but I’d no idea at the time that this neighbour would be an antidote for life’s struggles.",
-          "source": {
-            "paperId": "paper-mock-zj-2026-03-m171",
-            "paperTitle": "2025-2026学年第二学期浙江省名校协作体高三英语试题卷",
-            "groupId": "group:paper-mock-zj-2026-03-m171:reading-b",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-mock-zj-2026-03-m171:reading-b:2",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 81,
-            "end": 88
-          },
-          "parts": [
-            [
-              81,
-              88
-            ]
-          ],
-          "highlightRanges": [
-            [
-              81,
-              88
-            ]
-          ]
         }
       ],
       "note": "常用 have no idea，口语中也可单独作答。",
       "counts": {
-        "gaokao": 0,
-        "mock": 3
+        "gaokao": 2,
+        "mock": 16
       }
     },
     {
@@ -123,13 +156,13 @@
   ],
   "droppedSenses": [],
   "counts": {
-    "gaokao": 0,
-    "mock": 3
+    "gaokao": 2,
+    "mock": 16
   },
   "unassignedCounts": {
     "gaokao": 0,
     "mock": 0
   },
-  "origin": "mock",
+  "origin": "gaokao",
   "folded": false
 }

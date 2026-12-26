@@ -2,7 +2,12 @@
   "entryId": "w:rock-and-roll",
   "kind": "phrase",
   "lists": [],
-  "variants": [],
+  "variants": [
+    "rock 'n' roll",
+    "rock'n'roll",
+    "rock & roll",
+    "rock-and-roll"
+  ],
   "pattern": {
     "tokens": [
       "rock",
@@ -58,8 +63,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-26",
   "headword": "rock and roll",
   "senses": [
     {
@@ -131,9 +136,6 @@
     }
   ],
   "droppedSenses": [],
-  "relatedPhrases": [
-    "w:rock-n-roll"
-  ],
   "counts": {
     "gaokao": 0,
     "mock": 0

@@ -112,6 +112,165 @@
     },
     "w:disk": {
       "to": "w:disc"
+    },
+    "w:name-a-after-b": {
+      "to": "w:name-after",
+      "match": true
+    },
+    "w:be-on-to": {
+      "to": "w:be-onto-sth",
+      "match": true
+    },
+    "w:a-big-deal": {
+      "to": "w:big-deal",
+      "match": true
+    },
+    "w:a-fighting-chance": {
+      "to": "w:fighting-chance",
+      "match": true
+    },
+    "w:great-outdoors": {
+      "to": "w:the-great-outdoors",
+      "match": true
+    },
+    "w:boil-sth-down-to-sth": {
+      "to": "w:boil-down-to",
+      "match": true
+    },
+    "w:be-bent-on-doing-sth": {
+      "to": "w:be-bent-on-sth",
+      "match": true
+    },
+    "w:would-sooner-do-sth": {
+      "to": "w:would-sooner",
+      "match": true
+    },
+    "w:apply-oneself-to-sth": {
+      "to": "w:apply-oneself",
+      "match": true
+    },
+    "w:mess-with-sb": {
+      "to": "w:mess-with-sth",
+      "match": true
+    },
+    "w:put-an-animal-to-sleep": {
+      "to": "w:put-to-sleep",
+      "match": true
+    },
+    "w:on-ones-side": {
+      "to": "w:be-on-ones-side",
+      "match": true
+    },
+    "w:be-short-for": {
+      "to": "w:short-for",
+      "match": true
+    },
+    "w:be-hot-on-sth": {
+      "to": "w:hot-on",
+      "match": true
+    },
+    "w:be-in-business": {
+      "to": "w:in-business",
+      "match": true
+    },
+    "w:be-down-to-sth": {
+      "to": "w:down-to",
+      "match": true
+    },
+    "w:be-to-blame": {
+      "to": "w:to-blame",
+      "match": true
+    },
+    "w:be-short-of": {
+      "to": "w:short-of",
+      "match": true
+    },
+    "w:get-dolled-up": {
+      "to": "w:be-dolled-up",
+      "match": true
+    },
+    "w:be-up-to-sb": {
+      "to": "w:up-to",
+      "match": true
+    },
+    "w:ones-heart-is-in-ones-mouth": {
+      "to": "w:heart-in-ones-mouth",
+      "match": true
+    },
+    "w:have-a-sweet-tooth": {
+      "to": "w:sweet-tooth",
+      "match": true
+    },
+    "w:end-of-the-day": {
+      "to": "w:at-the-end-of-the-day",
+      "match": true
+    },
+    "w:its-all-good": {
+      "to": "w:all-good",
+      "match": true
+    },
+    "w:it-turns-out-that": {
+      "to": "w:it-turns-out",
+      "match": true
+    },
+    "w:that-being-said": {
+      "to": "w:that-said",
+      "match": true
+    },
+    "w:just-around-the-corner": {
+      "to": "w:around-the-corner",
+      "match": true
+    },
+    "w:over-and-over-again": {
+      "to": "w:over-and-over",
+      "match": true
+    },
+    "w:right-then-and-there": {
+      "to": "w:then-and-there",
+      "match": true
+    },
+    "w:strike-up-a-conversation": {
+      "to": "w:strike-up",
+      "match": true
+    },
+    "w:cant-wait-to-do": {
+      "to": "w:cant-wait",
+      "match": true
+    },
+    "w:on-ones-behalf": {
+      "to": "w:on-behalf-of-sb",
+      "match": true
+    },
+    "w:in-ones-honour": {
+      "to": "w:in-honour-of",
+      "match": true
+    },
+    "w:with-an-open-mind": {
+      "to": "w:open-mind",
+      "match": true
+    },
+    "w:have-no-idea": {
+      "to": "w:no-idea",
+      "match": true
+    },
+    "w:be-in-order": {
+      "to": "w:in-order",
+      "match": true
+    },
+    "w:be-carried-away": {
+      "to": "w:carry-away",
+      "match": true
+    },
+    "w:be-left-behind": {
+      "to": "w:leave-behind",
+      "match": true,
+      "requeue": [
+        "w:be-left-behind#s1"
+      ]
+    },
+    "w:rock-n-roll": {
+      "to": "w:rock-and-roll",
+      "match": true
     }
   }
 }

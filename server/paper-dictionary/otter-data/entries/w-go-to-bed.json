@@ -56,8 +56,8 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-26",
   "headword": "go to bed",
   "senses": [
     {
@@ -178,20 +178,6 @@
       "folded": true,
       "legacySenseIds": [],
       "examples": [],
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      }
-    },
-    {
-      "senseId": "w:go-to-bed#s3",
-      "pos": "短语",
-      "glossZh": "与某人发生性关系",
-      "origin": "dictionary",
-      "folded": true,
-      "legacySenseIds": [],
-      "examples": [],
-      "note": "用 go to bed with sb。",
       "counts": {
         "gaokao": 0,
         "mock": 0

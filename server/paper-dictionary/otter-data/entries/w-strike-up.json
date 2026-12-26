@@ -51,8 +51,8 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-26",
   "headword": "strike up",
   "senses": [
     {
@@ -61,7 +61,9 @@
       "glossZh": "主动攀谈；开始建立关系",
       "origin": "mock",
       "folded": false,
-      "legacySenseIds": [],
+      "legacySenseIds": [
+        "w:strike#s12"
+      ],
       "examples": [
         {
           "exampleId": "w:strike-up#e-ec338077fb53f425",

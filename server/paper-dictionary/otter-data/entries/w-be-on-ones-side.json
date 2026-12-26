@@ -41,8 +41,8 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-26",
   "headword": "be on one's side",
   "senses": [
     {
@@ -52,7 +52,8 @@
       "origin": "gaokao",
       "folded": false,
       "legacySenseIds": [
-        "w:side#s7"
+        "w:side#s7",
+        "w:on#s15"
       ],
       "examples": [
         {

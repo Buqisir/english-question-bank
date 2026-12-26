@@ -50,7 +50,7 @@
       "tags": []
     }
   ],
-  "version": 2,
+  "version": 3,
   "updatedAt": "2026-12-26",
   "headword": "hold (sth) together",
   "senses": [
@@ -114,20 +114,6 @@
       ],
       "counts": {
         "gaokao": 1,
-        "mock": 0
-      }
-    },
-    {
-      "senseId": "w:hold-together#s2",
-      "pos": "短语",
-      "glossZh": "稳住情绪；在压力下撑住",
-      "origin": "dictionary",
-      "folded": true,
-      "legacySenseIds": [],
-      "examples": [],
-      "note": "常用 hold it together。",
-      "counts": {
-        "gaokao": 0,
         "mock": 0
       }
     }

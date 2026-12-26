@@ -19,7 +19,8 @@ function check(name, ok, detail = '') {
 // BUB-512: a card of a merged entry's sense and a card of the kept sense are the same sense (one per session).
 check('merged entry sense cards are siblings of the kept sense',
   siblingKey({ entry_id: 'w:used-to-do', sense_id: 'w:used-to-do#s1' }) === siblingKey({ entry_id: 'w:used-to', sense_id: 'w:used-to#s1' })
-  && siblingKey({ entry_id: 'w:used-to', sense_id: 'w:used-to#s2' }) === 'sense:w:used-to#w:used-to#s2')
+  && siblingKey({ entry_id: 'w:used-to', sense_id: 'w:used-to#s2' }) === siblingKey({ entry_id: 'w:be-used-to', sense_id: 'w:be-used-to#s1' })
+  && siblingKey({ entry_id: 'w:used-to', sense_id: 'w:used-to#s1' }) === 'sense:w:used-to#w:used-to#s1')
 check('two cards of one entry without a judged sense show the same back, so one comes per session',
   siblingKey({ entry_id: 'w:adopt', lexical_key: 'adopt', gloss_zh: '采用' }) === siblingKey({ entry_id: 'w:adopt', lexical_key: 'adopt', gloss_zh: null }))
 function throwsCode(fn, code) {

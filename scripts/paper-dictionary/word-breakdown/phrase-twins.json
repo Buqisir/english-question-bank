@@ -1,0 +1,32 @@
+{
+  "note": "去掉 sb、sth、one's、冠词和开头的 be 以后写法一样、有意分成两条的短语词条，值是理由。查法见 entry-lint.mjs 的 phraseTwins（BUB-716）。",
+  "pairs": {
+    "w:a-good-deal/w:good-deal": "a good deal 是大量，good deal 是划算的交易",
+    "w:a-great-deal/w:a-great-deal-of": "带不带 of 各一条，后面能不能接名词不同",
+    "w:apply-oneself/w:apply-yourself": "待内容线程定，并的话放下一笔（2026-12-26 查出）",
+    "w:as-much-as/w:as-much-slot-as-slot": "连着写的有「多达、几乎等于」等义，中间夹名词的只有「一样多」",
+    "w:at-best/w:at-ones-best": "充其量，和处于最佳状态，两个意思",
+    "w:at-risk-of/w:at-the-risk-of": "有危险，和冒着危险，两个意思",
+    "w:be-made-for/w:make-for": "天生适合、专为……设计，和促成、朝……走去，意思不重叠",
+    "w:be-used-to/w:used-to": "习惯于，和过去常常，两个意思",
+    "w:beat-oneself-up/w:beat-up": "自责，和痛打，两个意思",
+    "w:bring-oneself-to-do/w:bring-to": "说服自己去做，和使苏醒、使总数达到，两个意思",
+    "w:come-to/w:come-to-do-sth": "苏醒，和渐渐开始做，两个意思",
+    "w:go-for-the-gold/w:going-for-gold": "待内容线程定，并的话放下一笔（2026-12-26 查出）",
+    "w:head-up/w:heads-up": "领导，和提前的提醒，两个意思",
+    "w:keep-to/w:keep-to-oneself": "遵守，和独来独往，两个意思",
+    "w:lay-down/w:lie-down": "两个动词；lay down 只是 lie down 的过去式",
+    "w:let-go/w:let-oneself-go": "放手，和尽情投入，两个意思",
+    "w:like-that/w:something-like-that": "像那样的，和差不多是那样，两个意思",
+    "w:make-a-difference/w:make-the-difference": "有影响，和起决定作用，两个意思",
+    "w:make-of/w:make-something-of": "由……制成、怎么看待，和有所成就，两个意思",
+    "w:make-ones-way/w:make-way": "朝某处前进，和让路，两个意思",
+    "w:not-so-much/w:not-so-much-a-as-b": "放在句末的「没那么」，和「与其说……不如说」，两个意思",
+    "w:play-a-part/w:play-ones-part": "起作用、扮演角色，和尽自己的一份力，两个意思",
+    "w:so-as-to/w:so-slot-as-to-slot": "为了，和如此……以至于，两个意思",
+    "w:so-that/w:so-that-phrase": "如此……以至于，和以便，两个意思",
+    "w:such-as/w:such-slot-as-slot": "例如，和像……这样的，两种用法",
+    "w:take-ones-place/w:take-place": "就位，和发生，两个意思",
+    "w:take-the-time/w:take-time": "特意抽出时间（一个义），和需要时间、抽出时间（两个义），主要意思不同"
+  }
+}

@@ -38,8 +38,8 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-26",
   "headword": "boil (sth) down to sth",
   "senses": [
     {
@@ -125,22 +125,62 @@
       "pos": "短语",
       "glossZh": "把……概括为几个要点",
       "note": "用作 boil sth down to sth。",
-      "origin": "dictionary",
-      "folded": true,
+      "origin": "mock",
+      "folded": false,
       "legacySenseIds": [
         "w:boil#s4"
       ],
-      "examples": [],
+      "examples": [
+        {
+          "exampleId": "w:boil-sth-down-to-sth#e-ce265bee6f85f64f",
+          "text": "Through geometric analysis, researchers boiled the data down to a shape.",
+          "source": {
+            "paperId": "paper-mock-shandong-zibo-2026-05-stage-quality-test",
+            "paperTitle": "淄博市2025—2026学年度高三教学质量阶段性检测英语试题",
+            "groupId": "group:paper-mock-shandong-zibo-2026-05-stage-quality-test:reading-d",
+            "locator": {
+              "paragraph": 2,
+              "paragraphId": "block:paper-mock-shandong-zibo-2026-05-stage-quality-test:reading-d:2",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 40,
+            "end": 63
+          },
+          "parts": [
+            [
+              40,
+              46
+            ],
+            [
+              56,
+              63
+            ]
+          ],
+          "highlightRanges": [
+            [
+              40,
+              46
+            ],
+            [
+              56,
+              63
+            ]
+          ]
+        }
+      ],
       "counts": {
         "gaokao": 0,
-        "mock": 0
+        "mock": 1
       }
     }
   ],
   "droppedSenses": [],
   "counts": {
     "gaokao": 0,
-    "mock": 2
+    "mock": 3
   },
   "unassignedCounts": {
     "gaokao": 0,

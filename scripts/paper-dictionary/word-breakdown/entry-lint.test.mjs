@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { isCausativePair, isSameGlossPair, lintPromotedEntry, participleSenseProblems, phraseVariantProblems, senseLedgerProblems, sensePairProblems, spacedSpellingProblems, spellingVariantPairs, verbFormProblems } from './entry-lint.mjs'
+import { isCausativePair, isSameGlossPair, lintPromotedEntry, participleSenseProblems, phraseVariantProblems, senseLedgerProblems, sensePairProblems, spacedSpellingProblems, spellingVariantPairs, verbFormProblems, phraseTwinProblems, phraseTwins } from './entry-lint.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..')
 const dataDir = path.join(root, 'server/paper-dictionary/otter-data')
@@ -161,4 +161,25 @@ test('an adjective sense used only as a participle must name that form', () => {
   assert.deepEqual(participleSenseProblems(entry({ examples, form: 'addicted' })), [])
   assert.deepEqual(participleSenseProblems(entry({ examples: [...examples, { text: 'An addict brain.', target: { start: 3, end: 9 } }] })), [])
   assert.deepEqual(liveEntries().flatMap(participleSenseProblems), [])
+})
+
+test('one phrase does not get two entries: 去掉 sb、冠词、开头的 be 后一样的要合并或写明理由', () => {
+  const phrase = (id, headword, variants = []) => ({ entryId: `w:${id}`, headword, variants, kind: 'phrase' })
+  const big = phrase('big-deal', 'big deal')
+  for (const other of [phrase('a-big-deal', 'a big deal'), phrase('be-a-big-deal', 'be a big deal'), phrase('x', 'the big deal (sb)'), phrase('y', 'major thing', ['a big deal'])]) {
+    assert.deepEqual(phraseTwins([big, other]), [[big.entryId, other.entryId].sort().join('/')], other.headword)
+  }
+  assert.deepEqual(phraseTwins([big, phrase('big-day', 'big day')]), [])
+  assert.deepEqual(phraseTwins([phrase('name-after', 'name sb/sth after sb/sth'), phrase('n2', 'name … after …')]).length, 1)
+  // 并好的不算；再立一条和并掉的旧写法一样的，照样报。
+  const redirects = { 'w:a-big-deal': { to: 'w:big-deal', match: true } }
+  assert.deepEqual(phraseTwins([big, phrase('a-big-deal', 'a big deal')], redirects), [])
+  assert.equal(phraseTwins([phrase('used-to', 'used to'), phrase('old', 'get accustomed to'), phrase('new', 'get accustomed to sth')], { 'w:old': { to: 'w:used-to' } }).length, 1)
+  assert.equal(phraseTwinProblems([big, phrase('a-big-deal', 'a big deal')], {}, { 'w:a-big-deal/w:big-deal': ' ' }).length, 1)
+  assert.deepEqual(phraseTwinProblems([big, phrase('a-big-deal', 'a big deal')], {}, { 'w:a-big-deal/w:big-deal': '理由' }), [])
+  assert.equal(phraseTwinProblems([big], {}, { 'w:a-big-deal/w:big-deal': '理由' }).length, 1)
+  const { redirects: live } = JSON.parse(readFileSync(path.join(dataDir, 'entry-redirects.json'), 'utf8'))
+  const all = readdirSync(entriesDir).filter(file => file.startsWith('w-')).map(file => JSON.parse(readFileSync(path.join(entriesDir, file), 'utf8')))
+  const { pairs } = JSON.parse(readFileSync(path.join(root, 'scripts/paper-dictionary/word-breakdown/phrase-twins.json'), 'utf8'))
+  assert.deepEqual(phraseTwinProblems(all, live, pairs), [])
 })

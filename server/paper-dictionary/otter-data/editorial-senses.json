@@ -2097,5 +2097,26 @@
     "pos": "短语",
     "glossZh": "把……留到（以后）；为……留着",
     "note": "save sth for later。"
+  },
+  "w:be-onto-sth#s-new-fdeaeabd2206307f": {
+    "entryId": "w:be-onto-sth",
+    "senseId": "w:be-onto-sth#s-new-fdeaeabd2206307f",
+    "pos": "短语",
+    "glossZh": "识破某人的把戏；察觉隐情",
+    "note": "be onto sb。"
+  },
+  "w:mess-with-sth#s-new-3a269355ccc6f4e4": {
+    "entryId": "w:mess-with-sth",
+    "senseId": "w:mess-with-sth#s-new-3a269355ccc6f4e4",
+    "pos": "短语",
+    "glossZh": "招惹某人；找某人的麻烦",
+    "note": "mess with sb。"
+  },
+  "w:that-said#s-new-d53c1aba79106fa8": {
+    "entryId": "w:that-said",
+    "senseId": "w:that-said#s-new-d53c1aba79106fa8",
+    "pos": "短语",
+    "glossZh": "说完这一点；接下来",
+    "note": "用 that being said，结束前一个话题或引出补充说明。"
   }
 }

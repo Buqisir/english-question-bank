@@ -32,8 +32,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-26",
   "headword": "can't wait",
   "senses": [
     {
@@ -42,7 +42,9 @@
       "glossZh": "迫不及待；热切盼望",
       "origin": "mock",
       "folded": false,
-      "legacySenseIds": [],
+      "legacySenseIds": [
+        "w:wait#s3"
+      ],
       "examples": [
         {
           "exampleId": "w:cant-wait#e-4ad9952a7a24790c",
@@ -141,7 +143,7 @@
       "note": "常接 to do sth 或 for sb/sth。",
       "counts": {
         "gaokao": 0,
-        "mock": 11
+        "mock": 13
       }
     },
     {
@@ -161,7 +163,7 @@
   "droppedSenses": [],
   "counts": {
     "gaokao": 0,
-    "mock": 11
+    "mock": 13
   },
   "unassignedCounts": {
     "gaokao": 0,
