@@ -10,6 +10,7 @@ import { createWordBook, quizImageRank, WORD_BOOK_IDS, wordBookFile } from '../s
 import { shortGloss } from '../shared/word-books/shortGloss.mjs'
 import { plainPos } from '../shared/word-books/pos.mjs'
 import { usableExamSentence, wholeSentence } from './word-books/build-runtime-books.mjs'
+import { ownerPrimaries, settledPrimaries } from './word-books/primary-cards.mjs'
 import { foldHeadword, loadOtterEntries, readJson } from './word-books/sources.mjs'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
@@ -48,6 +49,22 @@ for (const whole of ['The crowd surrounded her at a respectful distance.', 'He p
   const mainOf = ({ cards: [key] }) => `sense:${key.slice('sense:'.length).split('#').slice(1).join('#')}`
   assert.deepEqual(items.filter((item) => !listed.has(mainOf(item))).map(({ headword }) => headword), [], '有词的主卡不在上线的词书里')
   assert.equal(listed.size, new Set(items.map(mainOf)).size, '上线的词书有多出来的卡')
+}
+
+// 主卡不自动换：换了，又不是并义项跟着走、不在 primary-cards-v1.json 的 changes 里、也不是 Owner 指定的，就红。
+{
+  const { moves, rehome = {} } = readJson('server/paper-dictionary/otter-data/sense-moves.json')
+  const goesTo = { ...moves, ...rehome }
+  const resolve = (senseId) => { let id = senseId; while (id && Object.hasOwn(goesTo, id)) id = goesTo[id]; return id }
+  const lock = readJson('data/vocabulary/word-books/primary-cards-v1.json')
+  const settled = settledPrimaries(lock, resolve)
+  const owner = ownerPrimaries()
+  const items = ['gaokao-core-v1', 'junior-screen-v1'].flatMap((name) => readJson(`data/vocabulary/word-books/books/${name}.json`).items)
+  const switched = items.map(({ gaokaoEntryId: id, headword, cards: [key] }) => ({ headword, now: key.split('#').slice(1).join('#'), settled: resolve(owner.get(id)) ?? settled.get(id) }))
+    .filter((row) => row.now !== row.settled)
+  assert.deepEqual(switched, [], '主卡换了：真要换就在 primary-cards-v1.json 的 changes 里写一行带理由')
+  assert.throws(() => settledPrimaries({ primary: { a: 'w:x#s1' }, changes: [{ gaokaoEntryId: 'a', headword: 'x', from: 'w:x#s1', to: 'w:x#s2', reason: '' }] }, resolve), /没写理由/u)
+  assert.throws(() => settledPrimaries({ primary: { a: 'w:x#s1' }, changes: [{ gaokaoEntryId: 'a', headword: 'x', from: 'w:x#s3', to: 'w:x#s2', reason: '更常考' }] }, resolve), /不是现在的主卡/u)
 }
 
 // 上线用的精简词书（BUB-698）：词义撤了或搬走了要重出，不然学生学到的是词典里没有的意思。

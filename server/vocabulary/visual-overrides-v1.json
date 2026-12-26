@@ -14423,13 +14423,13 @@
    }
   },
   "gaokao-frequency-2332-mature": {
-   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-mature--s3--b006--v3.svg",
-   "alt": "配图：这些小树要好多年才能长成。",
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/gaokao-frequency-2332-mature--mature-teen-caring-siblings--v3.svg",
+   "alt": "配图：虽然她才十六岁，但以她的年龄来说非常成熟稳重。",
    "version": "word-books-eqb-original-svg-v2",
    "example": {
     "candidateId": "v",
-    "english": "The young trees will take years to mature.",
-    "chinese": "这些小树要好多年才能长成。",
+    "english": "Although she is only sixteen, she is very mature for her age.",
+    "chinese": "虽然她才十六岁，但以她的年龄来说非常成熟稳重。",
     "highlight": "mature"
    },
    "binding": {
@@ -26290,18 +26290,18 @@
    }
   },
   "gaokao-frequency-0198-interest": {
-   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v1/gaokao-frequency-0198-interest.svg",
-   "alt": "女生伏在显微镜前观察并在本子上画细胞，旁边有叶片和玻片",
-   "version": "word-books-eqb-original-svg-v1",
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-interest--s5--b007--v3.svg",
+   "alt": "配图：汤姆对昆虫感兴趣。",
+   "version": "word-books-eqb-original-svg-v2",
    "example": {
-    "candidateId": "a",
-    "english": "She has a great interest in science.",
-    "chinese": "她对科学有浓厚的兴趣。",
-    "highlight": "interest"
+    "candidateId": "v",
+    "english": "Tom is interested in insects.",
+    "chinese": "汤姆对昆虫感兴趣。",
+    "highlight": "interested"
    },
    "binding": {
     "mode": "sentence-scene",
-    "sentenceId": "candidate-a",
+    "sentenceId": "candidate-v",
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },

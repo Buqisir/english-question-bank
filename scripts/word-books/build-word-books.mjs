@@ -15,7 +15,7 @@ import { ROOT, readJson, loadOtterEntries, buildHeadwordIndex, loadGaokao, match
 import { rankSenses, confident, normalizePos, sourcePosSet, substringOnlyMatch, splitGloss } from './align-lib.mjs'
 import { shortGloss } from '../../shared/word-books/shortGloss.mjs'
 import { pickDistractors } from './distractors.mjs'
-import { REGISTERED_BATCHES } from '../sense-assets/registered-batches.mjs'
+import { PRIMARY_FILE, ownerPrimaries, settledPrimaries } from './primary-cards.mjs'
 
 const VERSION = 'word-books-v1'
 const OUT = new URL('data/vocabulary/word-books/', ROOT)
@@ -113,14 +113,7 @@ for (const row of senseAssets.rows) {
   })
 }
 // Owner 改教常用义项的词（第 002 批 replacedSense，12-15 PT）：主卡换成新义项，不再按真题次数选。
-const primaryOverride = new Map()
-for (const n of REGISTERED_BATCHES) {
-  const path = `data/vocabulary/word-books/image-prompts/batch-${String(n).padStart(3, '0')}.json`
-  if (!existsSync(new URL(path, ROOT))) continue
-  for (const item of readJson(path).items) {
-    if (item.replacedSense && item.gaokaoEntryId) primaryOverride.set(item.gaokaoEntryId, item.otterSenseId)
-  }
-}
+const primaryOverride = ownerPrimaries()
 const audio = {}
 const audioBase = {}
 for (const accent of ['american', 'british']) {
@@ -341,6 +334,11 @@ function sameMeaningOtherPos(a, b) {
   return left.some((x) => right.has(x))
 }
 
+// 主卡不自动换（内容线程 2026-12-26 定）：换掉的那张会从学过它的学生的词书里消失，新的又当新词出。定下来的主卡、要换的和理由都在 primary-cards-v1.json。
+const primaryCards = readJson(PRIMARY_FILE)
+const settledPrimary = settledPrimaries(primaryCards, resolveMove)
+const newPrimaries = new Map()
+
 const wordItems = new Map()
 for (const word of words) {
   if (!word.entry) continue
@@ -355,12 +353,15 @@ for (const word of words) {
   })
   // 出卡规则（内容线程 12-22 定，每次生成重算，不留名单）：
   // 1 真题出现过的义项；2 教学词表教、模拟卷 5 次以上的义项；
-  // 3 每个词一张主卡：先看真题次数，再看模拟次数；所有义项都不到 5 次时，优先有教学例句的教学义（Owner 指定的主卡不变）；
+  // 3 每个词一张主卡：定过的不换（primary-cards-v1.json），新收的词先看真题次数，再看模拟次数；所有义项都不到 5 次时，优先有教学例句的教学义（Owner 指定的主卡不变）；
   // 4 已经出过的卡，模拟 5 次以上，或是教学义而且还有判对的教学例句，就留着。
   const id = (item) => item.sense.senseId
   const taughtWithExample = (item) => aligned.has(id(item)) && examplesBySense.get(id(item))?.length > 0
   const rare = !gaokaoCount(sorted[0].sense) && mockCount(sorted[0].sense) < TAUGHT_MOCK_MIN
-  const primary = (id(sorted[0]) !== forced && rare && sorted.find(taughtWithExample)) || sorted[0]
+  const settled = sorted.find((item) => id(item) === settledPrimary.get(word.g.entryId))
+  if (!settled && settledPrimary.has(word.g.entryId) && id(sorted[0]) !== forced) throw new Error(`${word.g.headword} 的主卡 ${settledPrimary.get(word.g.entryId)} 不在了，也没有去处：在 ${PRIMARY_FILE} 的 changes 里写明换成哪一条`)
+  const primary = id(sorted[0]) === forced ? sorted[0] : settled || (rare && sorted.find(taughtWithExample)) || sorted[0]
+  if (!settledPrimary.has(word.g.entryId)) newPrimaries.set(word.g.entryId, id(primary))
   const earns = (item) => gaokaoCount(item.sense) > 0
     || (mockCount(item.sense) >= TAUGHT_MOCK_MIN && (aligned.has(id(item)) || hadCard.has(id(item))))
     || (hadCard.has(id(item)) && taughtWithExample(item))
@@ -627,6 +628,14 @@ function buildReport() {
       juniorScreen: imageStats(junior),
     },
   }
+}
+
+// 新收的词第一次选出的主卡记下来，以后不自动换。
+if (newPrimaries.size) {
+  if (CHECK) throw new Error(`${newPrimaries.size} 个新词的主卡还没记进 ${PRIMARY_FILE}：重新跑 node scripts/word-books/build-word-books.mjs`)
+  const primary = Object.entries({ ...primaryCards.primary, ...Object.fromEntries(newPrimaries) }).sort(([a], [b]) => (a < b ? -1 : 1))
+  const rows = (list) => list.join(',\n')
+  writeFileSync(new URL(PRIMARY_FILE, ROOT), `{\n "schemaVersion": ${JSON.stringify(primaryCards.schemaVersion)},\n "note": ${JSON.stringify(primaryCards.note)},\n "changes": [\n${rows(primaryCards.changes.map((row) => JSON.stringify(row)))}\n ],\n "primary": {\n${rows(primary.map(([id, senseId]) => `${JSON.stringify(id)}: ${JSON.stringify(senseId)}`))}\n }\n}\n`)
 }
 
 let drift = 0
