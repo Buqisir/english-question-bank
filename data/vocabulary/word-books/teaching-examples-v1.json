@@ -1,6 +1,6 @@
 {
  "schemaVersion": "word-books-teaching-examples-v2",
- "note": "词书卡上教学例句的两处人工决定。added：Owner 批过的新写句（status new-owner-approved 才上卡），直接挂在 senseId 上。hidden：避开宗教、暴力的句子（规划 12-18 定），判了义项但不上卡。其余例句的义项在 teaching-example-senses-v1.json。",
+ "note": "词书卡上教学例句的两处人工决定。added：Owner 批过的新写句（status new-owner-approved 才上卡），直接挂在 senseId 上。hidden：避开宗教、暴力的句子（规划 12-18 定），判了义项但不上卡。其余例句的义项在 teaching-example-senses-v1.json。hiddenExam：单独看读不懂、或看不出这个意思的真题句，学生的卡上不出（build-runtime-books.mjs）。",
  "added": [
   {
    "senseId": "w:bless#s1",
@@ -78,5 +78,11 @@
    "id": "gaokao-frequency-1531-strike:a",
    "english": "The boxer struck his opponent with a powerful blow."
   }
+ ],
+ "hiddenExam": [
+  { "exampleId": "w:section#e-f92152b144973a04", "reason": "说的是表上的一栏，不是篇章的一节" },
+  { "exampleId": "w:medium#e-f1591aa1e77ce76c", "reason": "单独看像在说一种语言手段，看不出「媒介」" },
+  { "exampleId": "w:material#e-6788e8c13e0bd35a", "reason": "离了原文不知道 him 是谁" },
+  { "exampleId": "w:independent#e-88eae0b9b5617690", "reason": "independent study 是「自主研究」这门课，看不出「不受人支配」" }
  ]
 }

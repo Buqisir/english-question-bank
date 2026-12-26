@@ -11,7 +11,7 @@
   "vocabOnlyKept": 13,
   "captionReviewKept": 63,
   "otherSense": 2,
-  "firstMeaning": 406,
+  "firstMeaning": 383,
   "offMeaning": 9
  },
  "missing": [
@@ -2566,6 +2566,22 @@
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
+  "gaokao-frequency-1038-signal": {
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-signal--s4-r--b032--v3.svg",
+   "alt": "配图：船上传来了灯光信号。",
+   "version": "word-books-eqb-original-svg-v2",
+   "example": {
+    "candidateId": "v",
+    "english": "A light signal came from the boat.",
+    "chinese": "船上传来了灯光信号。",
+    "highlight": "signal"
+   },
+   "binding": {
+    "mode": "sentence-scene",
+    "sentenceId": "candidate-v",
+    "displayContract": "image_and_exact_sentence_with_target_highlight"
+   }
+  },
   "gaokao-frequency-0989-content": {
    "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/gaokao-frequency-0989-content--girl-book-content--v3.svg",
    "alt": "配图：这本书的内容非常有趣。",
@@ -2687,22 +2703,6 @@
     "english": "From the train window we watched the landscape change.",
     "chinese": "我们从火车窗口看着风景变化。",
     "highlight": "landscape"
-   },
-   "binding": {
-    "mode": "sentence-scene",
-    "sentenceId": "candidate-v",
-    "displayContract": "image_and_exact_sentence_with_target_highlight"
-   }
-  },
-  "gaokao-frequency-1038-signal": {
-   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-signal--s1--b016r1--v3.svg",
-   "alt": "配图：火车在红色信号灯前停下了。",
-   "version": "word-books-eqb-original-svg-v2",
-   "example": {
-    "candidateId": "v",
-    "english": "The train stopped at a red signal.",
-    "chinese": "火车在红色信号灯前停下了。",
-    "highlight": "signal"
    },
    "binding": {
     "mode": "sentence-scene",
@@ -7879,14 +7879,14 @@
    }
   },
   "gaokao-frequency-1877-jam": {
-   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/gaokao-frequency-1877-jam--cars-jam-road--v3.svg",
-   "alt": "配图：假期前，几百辆车把道路堵住了。",
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-jam--s2--b006--v3.svg",
+   "alt": "配图：回家路上我们被堵在了路上。",
    "version": "word-books-eqb-original-svg-v2",
    "example": {
     "candidateId": "v",
-    "english": "Hundreds of cars jammed the road before the holiday.",
-    "chinese": "假期前，几百辆车把道路堵住了。",
-    "highlight": "jammed"
+    "english": "On the way home, we were stuck in a traffic jam.",
+    "chinese": "回家路上我们被堵在了路上。",
+    "highlight": "jam"
    },
    "binding": {
     "mode": "sentence-scene",
@@ -15079,18 +15079,18 @@
    }
   },
   "gaokao-frequency-2313-occasion": {
-   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/gaokao-frequency-2313-occasion--few-occasions-museum-r--v3.svg",
-   "alt": "配图：那次野餐是认识新邻居的好机会。",
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-occasion--s2--b006--v3.svg",
+   "alt": "配图：这是一个正式场合，请穿着得体。",
    "version": "word-books-eqb-original-svg-v2",
    "example": {
-    "candidateId": "v",
-    "english": "The picnic was a good occasion to meet the new neighbours.",
-    "chinese": "那次野餐是认识新邻居的好机会。",
+    "candidateId": "a",
+    "english": "This is a formal occasion, so please dress appropriately.",
+    "chinese": "这是一个正式场合，请穿着得体。",
     "highlight": "occasion"
    },
    "binding": {
     "mode": "sentence-scene",
-    "sentenceId": "candidate-v",
+    "sentenceId": "candidate-a",
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
@@ -17222,6 +17222,22 @@
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
+  "gaokao-frequency-2299-licence-license": {
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-license--s2--b047--v3.svg",
+   "alt": "配图：她今天拿到了驾驶证。",
+   "version": "word-books-eqb-original-svg-v2",
+   "example": {
+    "candidateId": "v",
+    "english": "She got her driver's license today.",
+    "chinese": "她今天拿到了驾驶证。",
+    "highlight": "license"
+   },
+   "binding": {
+    "mode": "sentence-scene",
+    "sentenceId": "candidate-v",
+    "displayContract": "image_and_exact_sentence_with_target_highlight"
+   }
+  },
   "gaokao-frequency-2461-whale": {
    "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-whale--s1--b024r1--v3.svg",
    "alt": "配图：一头鲸在我们船边跃出了水面。",
@@ -17958,22 +17974,6 @@
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
-  "gaokao-frequency-2299-licence-license": {
-   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-license--s1--b029--v3.svg",
-   "alt": "配图：新开的面包店把营业许可证挂在了墙上。",
-   "version": "word-books-eqb-original-svg-v2",
-   "example": {
-    "candidateId": "v",
-    "english": "The new bakery has hung its business license on the wall.",
-    "chinese": "新开的面包店把营业许可证挂在了墙上。",
-    "highlight": "license"
-   },
-   "binding": {
-    "mode": "sentence-scene",
-    "sentenceId": "candidate-v",
-    "displayContract": "image_and_exact_sentence_with_target_highlight"
-   }
-  },
   "gaokao-frequency-2641-cruel": {
    "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/gaokao-frequency-2641-cruel--wild-bird-tiny-cage--v3.svg",
    "alt": "配图：把野鸟关在小笼子里是残忍的。",
@@ -18134,6 +18134,22 @@
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
+  "gaokao-frequency-2048-faith": {
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/gaokao-frequency-2048-faith--s1--b005--v3.svg",
+   "alt": "配图：团队非常信任他们的教练。",
+   "version": "word-books-eqb-original-svg-v2",
+   "example": {
+    "candidateId": "c",
+    "english": "The team has great faith in their coach.",
+    "chinese": "团队非常信任他们的教练。",
+    "highlight": "faith"
+   },
+   "binding": {
+    "mode": "sentence-scene",
+    "sentenceId": "candidate-c",
+    "displayContract": "image_and_exact_sentence_with_target_highlight"
+   }
+  },
   "gaokao-frequency-2390-prohibit": {
    "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-prohibit--s1--b025r1--v3.svg",
    "alt": "配图：夏天海滩禁止带狗。",
@@ -18159,6 +18175,22 @@
     "english": "An expert safely removed an old bomb from the field.",
     "chinese": "一位专家把田里的一枚旧炸弹安全移除了。",
     "highlight": "bomb"
+   },
+   "binding": {
+    "mode": "sentence-scene",
+    "sentenceId": "candidate-v",
+    "displayContract": "image_and_exact_sentence_with_target_highlight"
+   }
+  },
+  "gaokao-frequency-2497-bet": {
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/gaokao-frequency-2497-bet--s3--b005--v3.svg",
+   "alt": "配图：我打赌你不能在十分钟内完成比赛。",
+   "version": "word-books-eqb-original-svg-v2",
+   "example": {
+    "candidateId": "v",
+    "english": "The boys bet on who would win the race.",
+    "chinese": "男孩们打赌谁会赢得赛跑。",
+    "highlight": "bet"
    },
    "binding": {
     "mode": "sentence-scene",
@@ -18342,22 +18374,6 @@
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
-  "gaokao-frequency-2048-faith": {
-   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/gaokao-frequency-2048-faith--s1--b005--v3.svg",
-   "alt": "配图：团队非常信任他们的教练。",
-   "version": "word-books-eqb-original-svg-v2",
-   "example": {
-    "candidateId": "c",
-    "english": "The team has great faith in their coach.",
-    "chinese": "团队非常信任他们的教练。",
-    "highlight": "faith"
-   },
-   "binding": {
-    "mode": "sentence-scene",
-    "sentenceId": "candidate-c",
-    "displayContract": "image_and_exact_sentence_with_target_highlight"
-   }
-  },
   "gaokao-frequency-2114-greenhouse": {
    "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-greenhouse--s1--b025r1--v3.svg",
    "alt": "配图：西红柿整个冬天都在温室里生长。",
@@ -18407,13 +18423,13 @@
    }
   },
   "gaokao-frequency-2346-politics": {
-   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/gaokao-frequency-2346-politics--student-in-politics-lecture--v3.svg",
-   "alt": "配图：她在大学选择学习政治学和历史。",
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-politics--s1--b030--v3.svg",
+   "alt": "配图：她从政是为了帮助自己的家乡。",
    "version": "word-books-eqb-original-svg-v2",
    "example": {
     "candidateId": "v",
-    "english": "She chose to study politics and history at university.",
-    "chinese": "她在大学选择学习政治学和历史。",
+    "english": "She went into politics to help her home town.",
+    "chinese": "她从政是为了帮助自己的家乡。",
     "highlight": "politics"
    },
    "binding": {
@@ -18598,6 +18614,22 @@
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
+  "gaokao-frequency-2745-negotiate": {
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-negotiate--s1--b038--v3.svg",
+   "alt": "配图：他们为地毯的价格谈了一个小时。",
+   "version": "word-books-eqb-original-svg-v2",
+   "example": {
+    "candidateId": "v",
+    "english": "They negotiated the price of the rug for an hour.",
+    "chinese": "他们为地毯的价格谈了一个小时。",
+    "highlight": "negotiated"
+   },
+   "binding": {
+    "mode": "sentence-scene",
+    "sentenceId": "candidate-v",
+    "displayContract": "image_and_exact_sentence_with_target_highlight"
+   }
+  },
   "gaokao-frequency-2834-garlic": {
    "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-garlic--s1--b025r3--v3.svg",
    "alt": "配图：他用刀面把大蒜拍开剥皮。",
@@ -18691,22 +18723,6 @@
    "binding": {
     "mode": "sentence-scene",
     "sentenceId": "candidate-a",
-    "displayContract": "image_and_exact_sentence_with_target_highlight"
-   }
-  },
-  "gaokao-frequency-2497-bet": {
-   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/gaokao-frequency-2497-bet--s3--b005--v3.svg",
-   "alt": "配图：我打赌你不能在十分钟内完成比赛。",
-   "version": "word-books-eqb-original-svg-v2",
-   "example": {
-    "candidateId": "v",
-    "english": "The boys bet on who would win the race.",
-    "chinese": "男孩们打赌谁会赢得赛跑。",
-    "highlight": "bet"
-   },
-   "binding": {
-    "mode": "sentence-scene",
-    "sentenceId": "candidate-v",
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
@@ -18879,22 +18895,6 @@
     "english": "Grandpa has an ache in his knee when it rains.",
     "chinese": "一下雨，爷爷膝盖就隐隐作痛。",
     "highlight": "ache"
-   },
-   "binding": {
-    "mode": "sentence-scene",
-    "sentenceId": "candidate-v",
-    "displayContract": "image_and_exact_sentence_with_target_highlight"
-   }
-  },
-  "gaokao-frequency-2745-negotiate": {
-   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-negotiate--s2--b025r2--v3.svg",
-   "alt": "配图：她在集市上把地毯砍到了更低的价格。",
-   "version": "word-books-eqb-original-svg-v2",
-   "example": {
-    "candidateId": "v",
-    "english": "She negotiated a lower price for the rug at the market.",
-    "chinese": "她在集市上把地毯砍到了更低的价格。",
-    "highlight": "negotiated"
    },
    "binding": {
     "mode": "sentence-scene",
@@ -20807,13 +20807,13 @@
    }
   },
   "gaokao-frequency-2715-amateur": {
-   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/gaokao-frequency-2715-amateur--amateur-photographer-birds--v3.svg",
-   "alt": "配图：我叔叔是业余摄影爱好者，周末会去拍鸟。",
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-amateur--s2--b034--v3.svg",
+   "alt": "配图：他是个业余天文爱好者。",
    "version": "word-books-eqb-original-svg-v2",
    "example": {
     "candidateId": "v",
-    "english": "My uncle is an amateur photographer who takes pictures of birds on weekends.",
-    "chinese": "我叔叔是业余摄影爱好者，周末会去拍鸟。",
+    "english": "He is an amateur astronomer.",
+    "chinese": "他是个业余天文爱好者。",
     "highlight": "amateur"
    },
    "binding": {
@@ -21526,6 +21526,22 @@
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
+  "gaokao-frequency-2623-basin": {
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-basin--s2--b036--v3.svg",
+   "alt": "配图：许多小河流入这个盆地。",
+   "version": "word-books-eqb-original-svg-v2",
+   "example": {
+    "candidateId": "v",
+    "english": "Many small rivers run into this basin.",
+    "chinese": "许多小河流入这个盆地。",
+    "highlight": "basin"
+   },
+   "binding": {
+    "mode": "sentence-scene",
+    "sentenceId": "candidate-v",
+    "displayContract": "image_and_exact_sentence_with_target_highlight"
+   }
+  },
   "gaokao-frequency-2673-clone": {
    "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/gaokao-frequency-2673-clone--s3--b005--v3.svg",
    "alt": "配图：该公司计划克隆这种稀有植物物种。",
@@ -22022,6 +22038,22 @@
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
+  "gaokao-frequency-2320-extension": {
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/gaokao-frequency-2320-extension--road-extension-being-built--v3.svg",
+   "alt": "配图：道路的扩建将减少交通拥堵。",
+   "version": "word-books-eqb-original-svg-v2",
+   "example": {
+    "candidateId": "a",
+    "english": "The extension of the road will reduce traffic congestion.",
+    "chinese": "道路的扩建将减少交通拥堵。",
+    "highlight": "extension"
+   },
+   "binding": {
+    "mode": "sentence-scene",
+    "sentenceId": "candidate-a",
+    "displayContract": "image_and_exact_sentence_with_target_highlight"
+   }
+  },
   "gaokao-frequency-2571-horrible": {
    "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-horrible--s2--b049r1--v3.svg",
    "alt": "配图：汤难喝极了。",
@@ -22031,22 +22063,6 @@
     "english": "The soup tasted horrible.",
     "chinese": "汤难喝极了。",
     "highlight": "horrible"
-   },
-   "binding": {
-    "mode": "sentence-scene",
-    "sentenceId": "candidate-v",
-    "displayContract": "image_and_exact_sentence_with_target_highlight"
-   }
-  },
-  "gaokao-frequency-2623-basin": {
-   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-basin--s1--b026r2--v3.svg",
-   "alt": "配图：男孩用一盆冷水洗脸。",
-   "version": "word-books-eqb-original-svg-v2",
-   "example": {
-    "candidateId": "v",
-    "english": "The boy washed his face in a basin of cold water.",
-    "chinese": "男孩用一盆冷水洗脸。",
-    "highlight": "basin"
    },
    "binding": {
     "mode": "sentence-scene",
@@ -22534,6 +22550,22 @@
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
+  "gaokao-frequency-2888-nail": {
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-nail--s1--b026r2--v3.svg",
+   "alt": "配图：宝宝睡着时，爸爸给她剪了指甲。",
+   "version": "word-books-eqb-original-svg-v2",
+   "example": {
+    "candidateId": "v",
+    "english": "Dad trimmed the baby's nails while she slept.",
+    "chinese": "宝宝睡着时，爸爸给她剪了指甲。",
+    "highlight": "nails"
+   },
+   "binding": {
+    "mode": "sentence-scene",
+    "sentenceId": "candidate-v",
+    "displayContract": "image_and_exact_sentence_with_target_highlight"
+   }
+  },
   "gaokao-frequency-2954-enterprise": {
    "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/gaokao-frequency-2954-enterprise--woman-works-at-large-enterprise--v3.svg",
    "alt": "配图：她在上海一家大型企业工作。",
@@ -22646,22 +22678,6 @@
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
-  "gaokao-frequency-2320-extension": {
-   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/gaokao-frequency-2320-extension--road-extension-being-built--v3.svg",
-   "alt": "配图：道路的扩建将减少交通拥堵。",
-   "version": "word-books-eqb-original-svg-v2",
-   "example": {
-    "candidateId": "a",
-    "english": "The extension of the road will reduce traffic congestion.",
-    "chinese": "道路的扩建将减少交通拥堵。",
-    "highlight": "extension"
-   },
-   "binding": {
-    "mode": "sentence-scene",
-    "sentenceId": "candidate-a",
-    "displayContract": "image_and_exact_sentence_with_target_highlight"
-   }
-  },
   "gaokao-frequency-2342-b-c": {
    "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/gaokao-frequency-2342-b-c--ancient-olympic-race--v3.svg",
    "alt": "配图：第一届奥运会于公元前776年举行。",
@@ -22755,6 +22771,22 @@
    "binding": {
     "mode": "sentence-scene",
     "sentenceId": "candidate-v",
+    "displayContract": "image_and_exact_sentence_with_target_highlight"
+   }
+  },
+  "gaokao-frequency-2772-choke": {
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/gaokao-frequency-2772-choke--s3--b005--v3.svg",
+   "alt": "配图：听到这个消息，她激动得哽咽了。",
+   "version": "word-books-eqb-original-svg-v2",
+   "example": {
+    "candidateId": "a",
+    "english": "She choked with emotion when she heard the news.",
+    "chinese": "听到这个消息，她激动得哽咽了。",
+    "highlight": "choked"
+   },
+   "binding": {
+    "mode": "sentence-scene",
+    "sentenceId": "candidate-a",
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
@@ -22879,6 +22911,22 @@
     "english": "She used a ruler and a compass for her geometry homework.",
     "chinese": "她用尺子和圆规做几何作业。",
     "highlight": "geometry"
+   },
+   "binding": {
+    "mode": "sentence-scene",
+    "sentenceId": "candidate-v",
+    "displayContract": "image_and_exact_sentence_with_target_highlight"
+   }
+  },
+  "gaokao-frequency-2975-noble": {
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-noble--s2--b046--v3.svg",
+   "alt": "配图：她出身于一个古老的贵族家庭。",
+   "version": "word-books-eqb-original-svg-v2",
+   "example": {
+    "candidateId": "v",
+    "english": "She comes from an old noble family.",
+    "chinese": "她出身于一个古老的贵族家庭。",
+    "highlight": "noble"
    },
    "binding": {
     "mode": "sentence-scene",
@@ -23286,22 +23334,6 @@
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
-  "gaokao-frequency-2772-choke": {
-   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/gaokao-frequency-2772-choke--s3--b005--v3.svg",
-   "alt": "配图：听到这个消息，她激动得哽咽了。",
-   "version": "word-books-eqb-original-svg-v2",
-   "example": {
-    "candidateId": "a",
-    "english": "She choked with emotion when she heard the news.",
-    "chinese": "听到这个消息，她激动得哽咽了。",
-    "highlight": "choked"
-   },
-   "binding": {
-    "mode": "sentence-scene",
-    "sentenceId": "candidate-a",
-    "displayContract": "image_and_exact_sentence_with_target_highlight"
-   }
-  },
   "gaokao-frequency-2783-murder": {
    "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/gaokao-frequency-2783-murder--reader-finishes-mystery-novel--v3.svg",
    "alt": "配图：小说里是谁杀害了那位有钱的老人？",
@@ -23343,22 +23375,6 @@
     "english": "She put her letter on the desk and resigned.",
     "chinese": "她把辞职信放在桌上，辞了职。",
     "highlight": "resigned"
-   },
-   "binding": {
-    "mode": "sentence-scene",
-    "sentenceId": "candidate-v",
-    "displayContract": "image_and_exact_sentence_with_target_highlight"
-   }
-  },
-  "gaokao-frequency-2888-nail": {
-   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-nail--s1--b026r2--v3.svg",
-   "alt": "配图：宝宝睡着时，爸爸给她剪了指甲。",
-   "version": "word-books-eqb-original-svg-v2",
-   "example": {
-    "candidateId": "v",
-    "english": "Dad trimmed the baby's nails while she slept.",
-    "chinese": "宝宝睡着时，爸爸给她剪了指甲。",
-    "highlight": "nails"
    },
    "binding": {
     "mode": "sentence-scene",
@@ -23715,22 +23731,6 @@
    "binding": {
     "mode": "sentence-scene",
     "sentenceId": "candidate-a",
-    "displayContract": "image_and_exact_sentence_with_target_highlight"
-   }
-  },
-  "gaokao-frequency-2975-noble": {
-   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-noble--s2--b046--v3.svg",
-   "alt": "配图：她出身于一个古老的贵族家庭。",
-   "version": "word-books-eqb-original-svg-v2",
-   "example": {
-    "candidateId": "v",
-    "english": "She comes from an old noble family.",
-    "chinese": "她出身于一个古老的贵族家庭。",
-    "highlight": "noble"
-   },
-   "binding": {
-    "mode": "sentence-scene",
-    "sentenceId": "candidate-v",
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },

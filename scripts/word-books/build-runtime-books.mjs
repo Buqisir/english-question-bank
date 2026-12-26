@@ -80,6 +80,9 @@ export function targetFits({ text, target }, { surface, spellings }) {
   return (surface ? marked === surface : spellings.has(marked.toLowerCase())) && !letter(text[target.start - 1]) && !letter(text[target.end])
 }
 
+// 人工挑出来不上卡的真题句（teaching-examples-v1.json 的 hiddenExam）。
+const hiddenExam = new Set(readJson(`${DATA}/teaching-examples-v1.json`).hiddenExam.map(({ exampleId }) => exampleId))
+
 const ledgers = new Map()
 /** 台账里这一处卷面上的词。 */
 function surfaceOf({ source, target }, entryId) {
@@ -97,7 +100,7 @@ function surfaceOf({ source, target }, entryId) {
 /** used：前面的卡已经用过的句子。能不重就不重，都用过了才重。学生先看这一句猜意思，再看主图和图下的句子，所以也避开主图那句。 */
 function exampleOf(card, sense, { main, others }, spellings, used) {
   const exam = (options) => (sense?.examples ?? [])
-    .filter((example) => usableExamSentence(example, options) && targetFits(example, { surface: surfaceOf(example, card.entryId), spellings }))
+    .filter((example) => !hiddenExam.has(example.exampleId) && usableExamSentence(example, options) && targetFits(example, { surface: surfaceOf(example, card.entryId), spellings }))
     .sort((a, b) => Math.abs(a.text.length - IDEAL_SENTENCE) - Math.abs(b.text.length - IDEAL_SENTENCE) || a.exampleId.localeCompare(b.exampleId))
     .map(({ text, target, source }) => ({ en: text, zh: null, target: { start: target.start, end: target.end }, from: { paperId: source.paperId, groupId: source.groupId } }))
   const written = (rows) => rows.flatMap(({ english, chinese, highlight }) => {
