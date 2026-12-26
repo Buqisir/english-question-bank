@@ -5,7 +5,7 @@
 // 对着底座原文换算（indexText.mjs）。
 import { codePointOffset, hashPhraseBlock } from '../../shared/paper-dictionary/phraseOccurrence.mjs'
 import { nounPossessiveTail } from '../../shared/paper-dictionary/nounPossessive.mjs'
-import { leafPieces } from '../../shared/paper-selection/indexText.mjs'
+import { leafPieces, wholeLeaf } from '../../shared/paper-selection/indexText.mjs'
 import { isClozeOption } from '../../shared/paper-selection/clozeOption.mjs'
 import { leafLocator } from './otter.mjs'
 
@@ -20,32 +20,46 @@ function leafSource(stream, leaf) {
   }
 }
 
-// slices: resolveSelection 的结果（{ stream, segment }）。一块一条：块内 code point 区间 [from, to)。
+// slices: resolveSelection 的结果（{ stream, segment }）。一段一条：块内 code point 区间 [from, to)。
+// 印刷折行、跨页合成的段另带 parts（选到的各截，形状一样）：底座里这份卷还没按整段重建时，worker 退回按截查（BUB-603）。
 export function selectionSpans(slices) {
   const spans = []
   for (const { stream, segment } of slices) {
+    const spanOf = (leaf, piece, locator) => {
+      const { text } = piece
+      return {
+        stream, leaf, text,
+        groupId: stream.groupId,
+        locator,
+        page: { text, blanks: piece.blanks },
+        blockHash: hashPhraseBlock(text),
+        from: codePointOffset(text, Math.max(0, segment.start - piece.start)),
+        to: codePointOffset(text, Math.min(piece.end, segment.end) - piece.start),
+        whole: segment.start >= piece.start && segment.end <= piece.end,
+      }
+    }
     for (const leaf of stream.leaves) {
       if (leaf.end <= segment.start || leaf.start >= segment.end) continue
-      for (const piece of leafPieces(stream.text, leaf)) {
-        if (piece.end <= segment.start || piece.start >= segment.end) continue
-        const { text } = piece
-        spans.push({
-          stream, leaf, text,
-          groupId: stream.groupId,
-          locator: leaf.sourceParts?.length ? piece.id : leafLocator(leaf),
-          page: { text, blanks: piece.blanks },
-          blockHash: hashPhraseBlock(text),
-          from: codePointOffset(text, Math.max(0, segment.start - piece.start)),
-          to: codePointOffset(text, Math.min(piece.end, segment.end) - piece.start),
-          whole: segment.start >= piece.start && segment.end <= piece.end,
-        })
+      const span = spanOf(leaf, wholeLeaf(stream.text, leaf), leafLocator(leaf))
+      if (leaf.sourceParts?.length) {
+        span.parts = leafPieces(stream.text, leaf).filter(piece => piece.end > segment.start && piece.start < segment.end)
+          .slice(0, AT_MAX_SPANS).map(piece => spanOf(leaf, piece, piece.id))
       }
+      spans.push(span)
     }
   }
   return spans.slice(0, AT_MAX_SPANS)
 }
 
-export const spanArgs = spans => spans.map(({ groupId, locator, blockHash, from, to, page }) => ({ groupId, locator, blockHash, from, to, page }))
+export const spanArgs = spans => spans.map(({ groupId, locator, blockHash, from, to, page, parts }) =>
+  ({ groupId, locator, blockHash, from, to, page, ...(parts?.length ? { parts: spanArgs(parts) } : {}) }))
+
+// 按截查到的（via: 'parts'），把那一条换成各截各一条，后面就和一块一条时一样对。
+function flatSpans(spans, answers) {
+  const pairs = spans.flatMap((span, at) => answers?.[at]?.via === 'parts'
+    ? span.parts.map((part, index) => [part, answers[at].parts[index]]) : [[span, answers?.[at]]])
+  return { spans: pairs.map(([span]) => span), answers: pairs.map(([, answer]) => answer) }
+}
 
 // 行的偏移是句内的（句首去掉空白后起算），加上 sentenceStart 换成块内。
 const leafRange = row => [row.sentenceStart + row.start, row.sentenceStart + row.end]
@@ -59,7 +73,8 @@ const leafParts = row => (row.parts?.length ? row.parts : [[row.start, row.end]]
  * 返回 { match, hits }：match 是单词这一处的词条和本文义（未判义时 senseId 为 null）；hits 是覆盖选区的短语，
  * 和 git 读法同一形状（{ entry, sense, exact, source, glossZh? }）。未判义的短语给第一个义项、列前两个义项的中文，不标本文义。
  */
-export function matchSideRows({ spans, answers, word, otter }) {
+export function matchSideRows({ spans: asked, answers: answered, word, otter }) {
+  const { spans, answers } = flatSpans(asked, answered)
   const hits = []
   let match = null
   let wordRows = 0

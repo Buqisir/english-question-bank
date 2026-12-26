@@ -1,6 +1,8 @@
 import { mergeLineWrappedAnalysis } from '../../shared/listening-sentences/lineWraps.mjs'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
+import { withJoinedPassage } from '../../shared/analysis/joinedPassage.mjs'
+import { inlineText } from '../agent-api/agentPassage.mjs'
 import { agentPaperDetail } from '../agent-api/agentCatalog.mjs'
 import { publishedAgentSource } from '../agent-api/agentSources.mjs'
 import { withPublicationReader } from '../paper-canonical/visibility.mjs'
@@ -43,6 +45,20 @@ function tierFor(paperId, sourceType) {
 
 // The same projection the dictionary tool read through the Agent API (view=dictionary), so the
 // locators of the occurrence rows and the sense annotations kept from git agree.
+// 印刷折行、跨页拆开的一段，卷面合成了一段，导题原文里还是几截：按已发布的合段结果接起来，段落编号用第一截的，
+// 各截的编号和区间留在 parts 里（BUB-603）。没合段的题组原样返回。
+export function joinPrintedParagraphs(groups, canonicalGroups) {
+  const blocksById = new Map((canonicalGroups ?? []).map(group => [group.identity.groupId, group.content?.blocks]))
+  return groups.map(group => {
+    const paragraphs = group.passage?.paragraphs
+    const blocks = blocksById.get(group.groupId)
+    if (!paragraphs || !blocks) return group
+    const worded = paragraphs.map(paragraph => ({ ...paragraph, text: paragraph.text ?? inlineText(paragraph.nodes) }))
+    const joined = withJoinedPassage({ ...group, passage: { ...group.passage, paragraphs: worded } }, blocks)
+    return joined.passage.paragraphs === worded ? group : joined
+  })
+}
+
 export async function loadPaperForIndex({ openDatabase, paperAssetsDir }, ref) {
   return withPublicationReader(STAFF_ACTOR, () => openDatabase({ readOnly: true }), { setHeader() {} }, () => {
     const db = openDatabase({ readOnly: true })
@@ -60,9 +76,10 @@ export async function loadPaperForIndex({ openDatabase, paperAssetsDir }, ref) {
       const title = meta?.paperName || entry.asset.paper?.title || ref.paper_id
       const detail = agentPaperDetail({ paperId: ref.paper_id, title, asset: entry.asset, groupIds: entry.groupIds,
         readSource: () => publishedAgentSource(baseDir, entry.publicationDigest) })
+      const canonical = readJson(path.join(baseDir, 'canonical', 'canonical-question-groups-v1.json'))
       const analysis = readJson(path.join(baseDir, 'analyses', 'listening-analysis-v1.json'))
       return {
-        paperId: ref.paper_id, title, groups: detail.groups, versionName: entry.versionName,
+        paperId: ref.paper_id, title, groups: joinPrintedParagraphs(detail.groups, canonical?.groups), versionName: entry.versionName,
         publicationDigest: entry.publicationDigest, visibility: ref.visibility, tier: tierFor(ref.paper_id, sourceType),
         // 逐句和题本、整卷页读到的一样：印刷折行拆开的句子合回一句（BUB-478）。
         year: meta?.year ?? null, listeningAnalysis: analysis?.paperId === ref.paper_id ? mergeLineWrappedAnalysis(analysis) : null,

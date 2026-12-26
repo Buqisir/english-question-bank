@@ -18,7 +18,7 @@ import { hashPhraseBlock } from '../shared/paper-dictionary/phraseOccurrence.mjs
 import { classifyCompleteEnglishWord } from '../shared/paper-dictionary/wordToken.mjs'
 import { alignIndexText, indexRangeOf, leafPieces, locateBlockWord, locateFocusWord, wordOrdinal } from '../shared/paper-selection/indexText.mjs'
 import { buildSelectionSourceFromConsumption, streamsFromProjectedGroup } from '../shared/paper-selection/sourceProjection.mjs'
-import { anchorFromSelection, pagePlace } from '../shared/vocabulary-notebook/anchor.mjs'
+import { anchorFromSelection, pagePlaces } from '../shared/vocabulary-notebook/anchor.mjs'
 import { DEFAULT_FULL_SEED_STORE, seedFullCanonicalStore } from './lib/canonicalFullSeed.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -134,7 +134,7 @@ try {
           // 生词本：同一处的锚点（卷面写法）也找到这一行。
           let anchor
           try { ({ anchor } = anchorFromSelection(stream, shown.start, shown.end)) } catch { continue } // 短语跨了卷面的句子
-          const place = pagePlace(stream, anchor)
+          const [place] = pagePlaces(stream, anchor)
           assert.deepEqual(indexRangeOf(place.piece, block.text, place.from, place.to), [from, to], `${where} 生词本 ${row.surface}`)
           // 生词本的标记按卷面写法画，画在原处。
           assert.deepEqual(locateFocusWord(source, { paragraphId: anchor.blockId, sentence: anchor.sentence, start: anchor.start, end: anchor.end }, 'page'),

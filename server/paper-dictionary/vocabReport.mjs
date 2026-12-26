@@ -13,6 +13,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { wordOrdinal } from '../../shared/paper-selection/indexText.mjs'
+import { indexSentences } from '../../shared/paper-selection/indexSentences.mjs'
 import { splitSentences } from '../../shared/paper-selection/segmentation.mjs'
 import { knownTier } from '../../shared/paper-dictionary/strayWord.mjs'
 import { judgedPhraseParts, coveredByParts } from './phraseCover.mjs'
@@ -334,6 +335,7 @@ export function classifyPassage(source, { family, judgment = null, lexicon, tabl
 // 词典里没有的词没有变形表，注释只认单复数（biopsies（活检）管到 biopsy）。
 const numberForms = form => [`${form}s`, ...(/[^aeiou]y$/u.test(form) ? [`${form.slice(0, -1)}ies`] : []), ...(/ies$/u.test(form) ? [`${form.slice(0, -3)}y`] : []),
   ...(/[^su]s$/u.test(form) ? [form.slice(0, -1)] : [])]
+// 句子指纹的切句和 vocab-report/build-tables.mjs 一样，不跟索引的切句走（换了，单独定过的词会找不到原句）。
 const sentencesIn = text => {
   const list = []
   let offset = 0
@@ -628,7 +630,7 @@ function choiceStat({ family, choices }) {
 
 /** 这一段切好的句子（码位），卷面跳回用：第几句（从 1 起）、句内起止，口径同契约第 3 节。 */
 function sentencePlaces(text, cp) {
-  const list = splitSentences(text).map(({ start, end, text: sentence }, at) => {
+  const list = indexSentences(text).map(({ start, end, text: sentence }, at) => {
     const lead = sentence.length - sentence.trimStart().length
     return { number: at + 1, from: cp(start + lead), to: cp(end), text: sentence.trim() }
   })

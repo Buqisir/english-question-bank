@@ -547,6 +547,10 @@ export function createPaperDictionaryRuntime({
       console.info(`[paper-dictionary] lookup side-rows stale-block ${JSON.stringify({ paperId: body.paperId,
         locators: spans.filter((_, at) => answer.spans[at]?.state === 'stale').map(span => span.locator) })}`)
     }
+    if (answer.state === 'ok' && answer.spans.some(item => item.via === 'parts')) {
+      // 这份卷的合段还没重建进底座，按截查到了（BUB-603 过渡期）；重建完不该再出现。
+      console.info(`[paper-dictionary] lookup side-rows via-parts ${JSON.stringify({ paperId: body.paperId })}`)
+    }
     if (tookMs >= LOOKUP_SLOW_MS) console.info(`[paper-dictionary] lookup side-rows slow ${JSON.stringify({ paperId: body.paperId, tookMs })}`)
     if (answer.state !== 'ok') return empty(answer.state)
     const { match, hits } = runNamed('lookup:rows', () => matchSideRows({ spans, answers: answer.spans, word, otter }))

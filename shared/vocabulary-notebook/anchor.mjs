@@ -1,10 +1,11 @@
 import { createHash } from 'node:crypto'
 import { splitSentences } from '../paper-selection/segmentation.mjs'
-import { leafPieces } from '../paper-selection/indexText.mjs'
+import { leafPieces, wholeLeaf } from '../paper-selection/indexText.mjs'
 import { classifyCompleteEnglishWord } from '../paper-dictionary/wordToken.mjs'
 import { codePointOffset, hashPhraseBlock, indexPhraseOccurrence } from '../paper-dictionary/phraseOccurrence.mjs'
 
-// Notebook anchors use the otter occurrence index's coordinates (docs/cuts/otter-index/contract.md §3):
+// Notebook anchors use the otter occurrence index's blocks (docs/cuts/otter-index/contract.md §3) with their own sentence
+// numbers: the index joins some sentences (indexSentences), so the two are compared by position in the block only:
 // one block = one screen leaf (paragraph, stem, option, bank item); sentence = splitSentences(block) index from 1;
 // start/end = code points from the sentence's first non-space character; blockHash = hashPhraseBlock(block).
 
@@ -134,17 +135,17 @@ export function anchorFromSelection(stream, start, end) {
   }
 }
 
-// Where a paper anchor sits in the index's own block: the piece of the leaf that block covers (print-line
-// joins make one leaf out of several blocks) and the anchor's code point range inside it. null: the anchor
-// is not wholly inside one piece.
-export function pagePlace(stream, anchor) {
+// Where a paper anchor may sit in the index: [{ piece, from, to }], the anchor's code point range in the whole leaf,
+// then in the print fragment that holds it (a joined paragraph in a paper not indexed since BUB-603).
+export function pagePlaces(stream, anchor) {
   const leaf = leavesOf(stream).find(item => String(blockFields(stream, item).blockId) === String(anchor.blockId))
-  if (!leaf) return null
+  if (!leaf) return []
   const text = stream.text.slice(leaf.start, leaf.end)
   const from = leaf.start + utf16At(text, anchor.sentenceStart + anchor.start)
   const to = leaf.start + utf16At(text, anchor.sentenceStart + anchor.end)
-  const piece = leafPieces(stream.text, leaf).find(item => item.start <= from && to <= item.end)
-  return piece ? { piece, from: codePointOffset(piece.text, from - piece.start), to: codePointOffset(piece.text, to - piece.start) } : null
+  const fragment = leaf.sourceParts?.length ? leafPieces(stream.text, leaf).find(item => item.start <= from && to <= item.end) : null
+  return [wholeLeaf(stream.text, leaf), ...fragment ? [fragment] : []].map(piece =>
+    ({ piece, from: codePointOffset(piece.text, from - piece.start), to: codePointOffset(piece.text, to - piece.start) }))
 }
 
 // Sentence-relative code points → UTF-16 offsets inside the sentence text.

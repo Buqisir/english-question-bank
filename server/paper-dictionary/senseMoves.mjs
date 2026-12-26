@@ -168,6 +168,8 @@ export function createSenseMoveUndoPlanner(db, { ruleVersion, senseExists }) {
     .filter(senseId => !senseExists(senseId)).sort()
   const blocksOf = blockReader(db)
   const anyAt = db.prepare(ANNOTATION_AT)
+  // 日志里是当时的位置。这一块后来换过位置（合段、换切句规则，placeMoves.mjs）就认不回去了，哈希没变也一样，只能靠快照。
+  const movedAfter = db.prepare(`SELECT 1 FROM place_move_log WHERE paper_id = ? AND kind = 'block' AND group_id = ? AND old_locator = ? AND at >= ? LIMIT 1`)
 
   function plan(paperId) {
     const blocks = blocksOf(paperId)
@@ -180,6 +182,10 @@ export function createSenseMoveUndoPlanner(db, { ruleVersion, senseExists }) {
       const item = { paperId, blockKey, groupId: log.group_id, sentence: log.sentence, start: log.start_cp, end: log.end_cp,
         blockHash: log.block_hash, entryId: log.entry_id }
       const reject = reason => rejected.push({ row: { ...item, logId: log.id }, reason })
+      if ([...new Set([log.locator, ...block?.locators ?? []])].some(locator => movedAfter.get(paperId, log.group_id, locator, log.at))) {
+        reject('placesMoved')
+        continue
+      }
       if (blockKey && !block) { reject('unknownBlock'); continue }
       if (block && block.blockHash !== log.block_hash) { reject('blockHashMismatch'); continue }
       const place = [log.sentence, log.start_cp, log.end_cp]

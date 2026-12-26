@@ -28,7 +28,7 @@ import { CURRICULUM_DERIVED_LIST, CURRICULUM_ROOT_LIST } from '../server/paper-d
 import { knownTier } from '../shared/paper-dictionary/strayWord.mjs'
 import { runStepsSync } from '../server/paper-dictionary/steps.mjs'
 import { withPublicationReader } from '../server/paper-canonical/visibility.mjs'
-import { splitSentences } from '../shared/paper-selection/segmentation.mjs'
+import { indexSentences } from '../shared/paper-selection/indexSentences.mjs'
 import { VOCAB_REFERENCE_FILE, measuredReport, placeInRange, selectReference, vocabReference } from '../server/paper-dictionary/vocabReference.mjs'
 import { PENDING_LIMIT, VOCAB_CLASSES, VOCAB_REPORT_DATA_DIR, classifyPassage, createVocabReports, glossItems, passageTextSha, percentages, readJuniorGlosses, wordForm,
   offSyllabusLabel, onSyllabus, preloadVocabTableSteps, readVocabReportTables, reportFamilyOf, sentenceSha, sharedVocabTables, vocabLexicon, vocabReportTables, withSenseGlosses } from '../server/paper-dictionary/vocabReport.mjs'
@@ -385,7 +385,7 @@ try {
     assert(item.stat.words >= item.stat.counted, `${item.family} 词数含人名`)
     for (const spot of [...item.tokens, ...item.senses]) {
       const text = textOf.get(item.blocks[spot.block].paragraphId).text
-      const sentence = splitSentences(text)[spot.sentence - 1].text.trim()
+      const sentence = indexSentences(text)[spot.sentence - 1].text.trim()
       assert.equal([...sentence].slice(spot.start - spot.sentenceStart, spot.end - spot.sentenceStart).join(''), spot.word, '第几句、句内起止对得上')
     }
     for (const { quote, word } of item.senses) assert(quote.length === 2 && quote.join('').length < 100 && word)

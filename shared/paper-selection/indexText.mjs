@@ -1,21 +1,31 @@
 // 卷面文字和词典底座文字互换位置的唯一一处（BUB-245 子单）。
 //
-// 底座按导题原文存块：空写成「__60__ (reveal)」，印刷折行的两半各是一块。卷面（选区来源的叶子）写成
-// 「60(reveal)」，两半合成一段；中文注释「word（中文）next」卷面写成「word (中文) next」，哪种题都有。
+// 底座按导题原文存块：空写成「__60__ (reveal)」，卷面（选区来源的叶子）写成「60(reveal)」；中文注释「word（中文）next」卷面写成「word (中文) next」，哪种题都有。
 // 所以这些块两边哈希必不同，句序和偏移也可能不同。凡是拿卷面位置找底座的行、
 // 或拿底座的位置回卷面标出来的地方，都先过这里：
-//   leafPieces       一个叶子按底座的块切开（多数就一块）
+// 印刷折行、跨页的一段，底座从 BUB-603 起和卷面一样是一整块，编号用第一截的；还没重建的卷仍是一截一块。
+// 所以按编号找时：编号是叶子的就看整段（第一截是整段的前缀，旧位置照样对），别的编号看那一截。
+//   wholeLeaf        整个叶子当一块
+//   leafPieces       一个叶子按导题原来的各截切开（多数就一截）
 //   alignIndexText   一块卷面文字和底座那一块逐字对齐；除了空和中文注释括号的写法，任何一个字不同就不认（卷子返修过）
 //   findQuoteRange   解析的引文（抄自导题原文）在一块卷面文字里的位置，注释括号的写法不同也找得到
 //   blockWordLocator、locateBlockWord  反方向：底座某一块里第几个这样写的词（词汇报告给的就是这种，wordOrdinal 数）在卷面哪里
 //   locateFocusWord  反方向：底座的（段落, 句序, 句内起止）在卷面哪里。浏览器手上没有底座原文，按导题的写法拼（indexWordings）
 // 这个文件浏览器也用，不要引 node 模块。
+import { indexSentences } from './indexSentences.mjs'
 import { splitSentences } from './segmentation.mjs'
 
 const isSpace = char => /\s/u.test(char)
 const plain = char => (char === '‘' || char === '’' ? "'" : char)
 
-/** 叶子按底座的块切：{ id, start, end, text, blanks }；start/end 是 stream 内 UTF-16，blanks 是块内 UTF-16。 */
+/** 整个叶子：形状和 leafPieces 的一项一样。 */
+export const wholeLeaf = (streamText, leaf) => ({ id: leaf.id, start: leaf.start, end: leaf.end,
+  text: streamText.slice(leaf.start, leaf.end), blanks: leaf.blanks ?? [] })
+
+const pieceById = (streamText, leaf, id) => leaf.id === id ? wholeLeaf(streamText, leaf)
+  : leafPieces(streamText, leaf).find(item => item.id === id)
+
+/** 叶子按导题的各截切：{ id, start, end, text, blanks }；start/end 是 stream 内 UTF-16，blanks 是块内 UTF-16。 */
 export function leafPieces(streamText, leaf) {
   const parts = leaf.sourceParts?.length ? leaf.sourceParts : [{ id: leaf.id, start: 0, end: leaf.end - leaf.start }]
   return parts.map(part => ({
@@ -283,8 +293,8 @@ function findWord(sentence, word, near) {
 }
 
 /** 在一段文字里按「句序 + 去掉首尾空白后的句内 code point」取 UTF-16 区间；给了 word 就要对得上。 */
-function rangeInText(text, { sentence: number, start, end, word }) {
-  const sentence = splitSentences(text)[number - 1]
+function rangeInText(text, { sentence: number, start, end, word }, split) {
+  const sentence = split(text)[number - 1]
   if (!sentence) return null
   const origin = sentence.start + (sentence.text.length - sentence.text.trimStart().length)
   // 生词本里的 U. S. 会被切成两句，尾巴在下一句（BUB-617）：这种写法才往后接着数。
@@ -300,30 +310,33 @@ function rangeInText(text, { sentence: number, start, end, word }) {
 /**
  * 一处（{ paragraphId, sentence, start, end, word? }）在卷面的 stream 区间（UTF-16）；找不到返回 null。
  * coordinates：偏移按底座的写法算（'index'，词条页、单元页跳回来）还是按卷面的写法算（'page'，生词本的标记）；
- * 先按说明的那种找，再试另一种。没有空、没有合段的段落两种一样。都对不上（卷子返修过，或前面有中文注释、偏移差一两个字）时在那一句里按词形找最近的一处。
+ * 先按说明的那种找，再试另一种。底座的句序按 indexSentences 数，以前的链接和生词本按 splitSentences 数，两种切法都试。没有空、没有合段的段落两种一样。都对不上（卷子返修过，或前面有中文注释、偏移差一两个字）时在那一句里按词形找最近的一处。
  */
 export function locateFocusWord(source, target, coordinates = 'index') {
   for (const stream of source.streams) {
     for (const leaf of stream.leaves) {
       if (leaf.kind !== 'paragraph') continue
-      const piece = leafPieces(stream.text, leaf).find(item => item.id === target.paragraphId)
+      const piece = pieceById(stream.text, leaf, target.paragraphId)
       if (!piece) continue
       const onPage = () => {
-        const range = leaf.id === target.paragraphId ? rangeInText(stream.text.slice(leaf.start, leaf.end), target) : null
+        const range = leaf.id === target.paragraphId ? rangeInText(stream.text.slice(leaf.start, leaf.end), target, splitSentences) : null
         return range && [leaf.start + range[0], leaf.start + range[1]]
       }
       const inIndex = () => {
-        for (const wording of indexWordings(piece)) {
-          const range = rangeInText(wording, target)
+        for (const split of [indexSentences, splitSentences]) for (const wording of indexWordings(piece)) {
+          const range = rangeInText(wording, target, split)
           const shown = range && alignIndexText(piece, wording)?.toPage(...range)
           if (shown) return [piece.start + shown[0], piece.start + shown[1]]
         }
         return null
       }
       const nearby = () => {
-        const sentence = target.word ? splitSentences(piece.text)[target.sentence - 1] : null
-        const found = sentence && findWord(sentence.text, target.word, target.start)
-        return found && [piece.start + sentence.start + found[0], piece.start + sentence.start + found[1]]
+        for (const split of target.word ? coordinates === 'page' ? [splitSentences] : [indexSentences, splitSentences] : []) {
+          const sentence = split(piece.text)[target.sentence - 1]
+          const found = sentence && findWord(sentence.text, target.word, target.start)
+          if (found) return [piece.start + sentence.start + found[0], piece.start + sentence.start + found[1]]
+        }
+        return null
       }
       const range = (coordinates === 'page' ? onPage() ?? inIndex() : inIndex() ?? onPage()) ?? nearby()
       return range ? { streamId: stream.streamId, start: range[0], end: range[1] } : null
@@ -342,7 +355,7 @@ export function blockWordLocator(source) {
   const blocks = new Map()
   for (const stream of source.streams) for (const leaf of stream.leaves) {
     if (leaf.kind !== 'paragraph') continue
-    for (const piece of leafPieces(stream.text, leaf)) {
+    for (const piece of [wholeLeaf(stream.text, leaf), ...leaf.sourceParts?.length ? leafPieces(stream.text, leaf) : []]) {
       if (!blocks.has(piece.id)) blocks.set(piece.id, { streamId: stream.streamId, piece, text: null, words: new Map() })
     }
   }

@@ -10,7 +10,7 @@
 // 答案派生的行（role answer、选项 isCorrect）只在 viewer.answers 时才用；答案隔离是高风险项。
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
-import { splitSentences } from '../../shared/paper-selection/segmentation.mjs'
+import { sentencesByRule } from '../../shared/paper-selection/indexSentences.mjs'
 import { buildSelectionSourceFromConsumption } from '../../shared/paper-selection/sourceProjection.mjs'
 import { knownTier } from '../../shared/paper-dictionary/strayWord.mjs'
 import { gaokaoHeadwordVariants } from './gaokao.mjs'
@@ -137,8 +137,8 @@ function utf16Offset(text, codePoints) {
   return units
 }
 
-function sentenceOf(blockText, sentenceNo) {
-  const sentence = splitSentences(blockText ?? '')[sentenceNo - 1]
+function sentenceOf(block, sentenceNo) {
+  const sentence = sentencesByRule(block?.text ?? '', block?.sentenceRule)[sentenceNo - 1]
   return sentence ? sentence.text : null
 }
 
@@ -178,7 +178,7 @@ export function blankExample(blocks, groupId, number, fill = null) {
 function blankIn(blocks, groupId, number, fill, marker) {
   for (const block of blocks) {
     if (block.groupId !== groupId || block.blockKind !== 'paragraph') continue
-    const sentences = splitSentences(block.text ?? '')
+    const sentences = sentencesByRule(block.text ?? '', block.sentenceRule)
     for (let index = 0; index < sentences.length; index += 1) {
       const raw = sentences[index].text.trim()
       const match = marker.exec(raw)
@@ -523,9 +523,9 @@ export function* buildPaperVocabularySteps({
   occurrences.blocks.forEach((block, index) => { if (!groupIndex.has(block.groupId)) groupIndex.set(block.groupId, index) })
   const positionOf = row => (blockIndex.get(row.blockKey) ?? groupIndex.get(row.groupId) ?? occurrences.blocks.length) * 100_000
     + (row.sentence ?? 0) * 1_000 + Math.min(row.start ?? 0, 999)
-  const blockText = new Map(occurrences.blocks.map(block => [block.blockKey, block.text]))
+  const blockByKey = new Map(occurrences.blocks.map(block => [block.blockKey, block]))
   const sentenceText = row => row.sentenceText
-    ?? sentenceOf(blockText.get(row.blockKey), row.sentence)
+    ?? sentenceOf(blockByKey.get(row.blockKey), row.sentence)
   const byEntry = new Map()
   // 升了词条的超纲词（indexTier offSyllabus，BUB-596）仍按「超纲词」那套口径收：大写开头、被短语盖住的照旧不列；
   // 有词条的按词条的档算，不再按构词法拆。glow/glowing 两边都作候选、候选全是超纲词时只有一个词条能选，取词头就是这个写法的那条，不因歧义整个漏掉。
@@ -647,7 +647,7 @@ export function* buildPaperVocabularySteps({
         if (row.groupType === 'cloze' && row.role === 'option' && row.isCorrect === true
           && (kind === 'phrase' || !phraseAnswerBlocks.has(row.blockKey))) {
           // 考点写整个选项（turned to），不只写这个词。
-          const option = (blockText.get(row.blockKey) ?? row.sentenceText ?? row.surface).trim()
+          const option = (blockByKey.get(row.blockKey)?.text ?? row.sentenceText ?? row.surface).trim()
           keywords.push({ kind: 'cloze', number: questionNumber(row.questionId, facts.numbers), surface: option, prompt: null, row })
         }
         if (row.groupType === 'grammarFill' && row.role === 'answer') {

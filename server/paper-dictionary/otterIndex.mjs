@@ -10,6 +10,7 @@ import { isCutAtTitle } from './exampleRules.mjs'
 import { knownTier } from '../../shared/paper-dictionary/strayWord.mjs'
 import { CURRICULUM_DERIVED_LIST, CURRICULUM_ROOT_LIST, fold, tokens } from './otterMatch.mjs'
 import { coveredByParts, judgedPhraseParts } from './phraseCover.mjs'
+import { legacyBlocks, matchMovedBlocks, placeMover, sentenceSpans } from './placeMoves.mjs'
 import { runStepsSync } from './steps.mjs'
 
 // A continuation-writing heading (「Paragraph 1:」, also 「Paragraph 1 It was…」 with no colon): not indexed
@@ -47,7 +48,8 @@ CREATE TABLE IF NOT EXISTS block (
   paper_id TEXT NOT NULL, block_key TEXT NOT NULL, ordinal INTEGER NOT NULL, group_id TEXT NOT NULL,
   group_type TEXT NOT NULL, block_kind TEXT NOT NULL, locator TEXT NOT NULL, paragraph_id TEXT,
   question_id TEXT, option_label TEXT, is_correct INTEGER, text TEXT NOT NULL, block_hash TEXT NOT NULL,
-  source_sentence_id TEXT, source_text_sha TEXT, aliases_json TEXT, PRIMARY KEY (paper_id, block_key));
+  source_sentence_id TEXT, source_text_sha TEXT, aliases_json TEXT,
+  parts_json TEXT, sentence_rule TEXT, PRIMARY KEY (paper_id, block_key));
 CREATE TABLE IF NOT EXISTS occurrence (
   id INTEGER PRIMARY KEY, paper_id TEXT NOT NULL, block_key TEXT NOT NULL, group_id TEXT NOT NULL,
   group_type TEXT NOT NULL, ordinal INTEGER NOT NULL, sentence INTEGER NOT NULL, sentence_start INTEGER NOT NULL,
@@ -76,6 +78,22 @@ CREATE TABLE IF NOT EXISTS sense_misfit_log (
   id INTEGER PRIMARY KEY, at TEXT NOT NULL, action TEXT NOT NULL, paper_id TEXT NOT NULL, group_id TEXT NOT NULL,
   locator TEXT NOT NULL, sentence INTEGER NOT NULL, start_cp INTEGER NOT NULL, end_cp INTEGER NOT NULL,
   entry_id TEXT NOT NULL, block_hash TEXT, actor TEXT NOT NULL, reason TEXT, rule_version TEXT, detail TEXT);
+-- Judged places carried to another position when their paper was matched again (placeMoves.mjs, BUB-603): its print-line
+-- fragments became one block, or the sentence rule changed. kind: 'annotation' or 'misfit' = the table the row sits in
+-- (new_* NULL: the place could not be carried and the row was left at its old position); 'block' = one row per fragment
+-- whose places changed (no entry, sentence 0, start/end = its range in the old and the new block);
+-- 'annotation-replaced' / 'misfit-replaced' = a row that applied to nothing and gave its place to a carried one.
+CREATE TABLE IF NOT EXISTS place_move_log (
+  id INTEGER PRIMARY KEY, at TEXT NOT NULL, kind TEXT NOT NULL, paper_id TEXT NOT NULL, group_id TEXT NOT NULL,
+  entry_id TEXT NOT NULL, old_locator TEXT NOT NULL, old_sentence INTEGER NOT NULL, old_start INTEGER NOT NULL,
+  old_end INTEGER NOT NULL, old_hash TEXT, new_locator TEXT, new_sentence INTEGER, new_start INTEGER, new_end INTEGER,
+  new_hash TEXT);
+CREATE INDEX IF NOT EXISTS place_move_log_paper ON place_move_log (paper_id, id);
+-- The blocks of a paper that failed to index or was withdrawn while it holds judged places: the next build carries those
+-- places from here (movePlacesSteps) and clears it.
+CREATE TABLE IF NOT EXISTS retired_block (
+  paper_id TEXT NOT NULL, block_key TEXT NOT NULL, group_id TEXT NOT NULL, locator TEXT NOT NULL, text TEXT NOT NULL,
+  block_hash TEXT NOT NULL, aliases_json TEXT, parts_json TEXT, sentence_rule TEXT, PRIMARY KEY (paper_id, block_key));
 CREATE TABLE IF NOT EXISTS entry_stat (
   entry_id TEXT NOT NULL, audience TEXT NOT NULL, gaokao INTEGER NOT NULL, mock INTEGER NOT NULL,
   gaokao_recent5 INTEGER NOT NULL, papers INTEGER NOT NULL, unassigned_gaokao INTEGER NOT NULL,
@@ -133,6 +151,8 @@ const decodeCursor = cursor => {
 }
 const encodeCursor = offset => Buffer.from(String(offset)).toString('base64url')
 const pageSize = (limit, fallback = 50) => Math.max(1, Math.min(MAX_PAGE, Number.parseInt(limit, 10) || fallback))
+
+const RETIRED_COLUMNS = 'block_key, group_id, locator, text, block_hash, aliases_json, parts_json, sentence_rule'
 
 function blockLocation(row) {
   return {
@@ -222,6 +242,12 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
       // list indexes give an entry's rows in display order without reading them. NULL until fillListKeysSteps.
       for (const column of ['tier_rank', 'year_key']) {
         if (!columns.has(column)) db.exec(`ALTER TABLE occurrence ADD COLUMN ${column} INTEGER`)
+      }
+      // Where a joined paragraph's print fragments sit in the block's text, and the sentence rule its rows were cut by
+      // (NULL: splitSentences, before BUB-603).
+      const blockColumns = new Set(db.prepare('PRAGMA table_info(block)').all().map(column => column.name))
+      for (const column of ['parts_json', 'sentence_rule']) {
+        if (!blockColumns.has(column)) db.exec(`ALTER TABLE block ADD COLUMN ${column} TEXT`)
       }
       // Each paper's occurrence count and how many still lack a sense, kept by every write of its rows, so the
       // sense queue's paper list reads ~300 rows instead of the whole occurrence table. NULL until the writer
@@ -968,7 +994,8 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
   const blockValues = (paper, block) => [paper.paperId, block.blockKey, block.ordinal, block.groupId, block.groupType, block.blockKind,
     block.locator, block.paragraphId ?? null, block.questionId ?? null, block.optionLabel ?? null,
     block.isCorrect === null || block.isCorrect === undefined ? null : Number(block.isCorrect), block.text, block.blockHash,
-    block.sourceSentenceId ?? null, block.sourceTextSha ?? null, block.aliases?.length ? JSON.stringify(block.aliases) : null]
+    block.sourceSentenceId ?? null, block.sourceTextSha ?? null, block.aliases?.length ? JSON.stringify(block.aliases) : null,
+    block.parts?.length ? JSON.stringify(block.parts) : null, block.sentenceRule ?? null]
   const strayValues = (paper, stray) => [paper.paperId, stray.blockKey, stray.sentence, stray.sentenceStart, stray.start, stray.end,
     stray.surface, stray.fold, stray.lemma ?? null]
   const insertRow = (table, values) => q(`INSERT INTO ${table} (${PAPER_COLUMNS[table].join(', ')})
@@ -1004,6 +1031,95 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
       }))
     }
     return wanted
+  }
+
+  // Carries the paper's saved senses and misfits from the stored blocks to the new ones (placeMoves.mjs), before the rows
+  // are matched to them. In the write's transaction: the stored blocks it reads are the ones about to be replaced.
+  function* movePlacesSteps(paper, blocks) {
+    const blocksIn = table => q(`SELECT ${RETIRED_COLUMNS} FROM ${table} WHERE paper_id = ?`)
+      .all(paper.paperId).map(row => ({ blockKey: row.block_key, groupId: row.group_id, locator: row.locator, text: row.text,
+        blockHash: row.block_hash, aliases: parseJson(row.aliases_json, []) ?? [], parts: parseJson(row.parts_json, null), sentenceRule: row.sentence_rule }))
+    const moved = { annotation: 0, misfit: 0, left: 0, replaced: 0 }
+    let stored = blocksIn('block')
+    if (!stored.length) stored = blocksIn('retired_block')
+    if (!stored.length && hasSavedPlaces(paper.paperId)) stored = legacyBlocks(blocks)
+    q('DELETE FROM retired_block WHERE paper_id = ?').run(paper.paperId)
+    const pairs = matchMovedBlocks(stored, blocks)
+    if (!pairs.length) return moved
+    const saved = {}
+    for (const [kind, table] of [['annotation', 'sense_annotation'], ['misfit', 'sense_misfit']]) {
+      saved[kind] = Map.groupBy(q(`SELECT rowid AS stored_rowid, * FROM ${table} WHERE paper_id = ?`).all(paper.paperId),
+        row => JSON.stringify([row.group_id, row.locator]))
+    }
+    yield
+    const writes = []
+    const lost = new Map()
+    const placed = new Set()
+    const changed = []
+    for (const pair of pairs) {
+      const { old, next } = pair
+      const locators = [old.locator, ...old.aliases]
+      const rows = ['annotation', 'misfit'].flatMap(kind => locators.flatMap(locator =>
+        (saved[kind].get(JSON.stringify([old.groupId, locator])) ?? []).map(row => ({ kind, row }))))
+      const chars = [...old.text]
+      const spans = sentenceSpans(old.text, old.sentenceRule)
+      const same = old.blockKey === next.blockKey && old.blockHash === next.blockHash
+        && JSON.stringify(spans) === JSON.stringify(sentenceSpans(next.text, next.sentenceRule))
+      if (same) continue
+      changed.push(pair)
+      const move = placeMover(pair)
+      for (const item of rows) {
+        const { row } = item
+        if (placed.has(`${item.kind}${row.stored_rowid}`)) continue
+        const [origin, until] = spans[row.sentence - 1] ?? []
+        // Its offsets run past the end of its sentence: saved when the sentence was cut longer, so no row ever took it since.
+        // It stays where it is. Carried, it would land on the place of the row that does apply (a few hundred in production).
+        if (origin !== undefined && origin + row.end_cp > until) continue
+        // Saved for another wording of the block (or a place that no longer reads the same): it did not apply before either.
+        if (row.block_hash ? row.block_hash !== old.blockHash
+          : origin === undefined || chars.slice(origin + row.start_cp, origin + row.end_cp).join('') !== row.surface) continue
+        const to = move({ locator: row.locator, sentence: row.sentence, start: row.start_cp, end: row.end_cp })
+        if (to === null) continue
+        if (to === false) { lost.set(`${item.kind}${row.stored_rowid}`, item); continue }
+        placed.add(`${item.kind}${row.stored_rowid}`)
+        const hash = row.block_hash ? next.blockHash : null
+        if (to.locator === row.locator && to.sentence === row.sentence && to.start === row.start_cp && hash === row.block_hash) continue
+        writes.push({ ...item, to, hash })
+      }
+      if (heavy()) yield
+    }
+    const log = q(`INSERT INTO place_move_log (at, kind, paper_id, group_id, entry_id, old_locator, old_sentence, old_start, old_end,
+      old_hash, new_locator, new_sentence, new_start, new_end, new_hash) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+    const at = new Date(now()).toISOString()
+    const record = ({ kind, row, to, hash }) => log.run(at, kind, row.paper_id, row.group_id, row.entry_id, row.locator, row.sentence,
+      row.start_cp, row.end_cp, row.block_hash, to?.locator ?? null, to?.sentence ?? null, to?.start ?? null, to?.end ?? null, hash ?? null)
+    for (const { old, next, from, to, shift } of changed) {
+      const end = Math.min(to, [...old.text].length)
+      log.run(at, 'block', paper.paperId, old.groupId, '', old.locator, 0, from, end, old.blockHash, next.locator, 0, from + shift, end + shift, next.blockHash)
+    }
+    for (const [key, item] of lost) if (!placed.has(key)) { record(item); moved.left++ }
+    // All old rows go first: a sentence that moved up may land on the place another moved row still holds.
+    const tables = { annotation: 'sense_annotation', misfit: 'sense_misfit' }
+    let done = 0
+    const page = () => ++done % WRITE_STEP_ROWS === 0 || heavy()
+    for (const { kind, row } of writes) {
+      q(`DELETE FROM ${tables[kind]} WHERE rowid = ?`).run(row.stored_rowid)
+      if (page()) yield
+    }
+    for (const write of writes) {
+      const { kind, row, to, hash } = write
+      const { stored_rowid: _, ...values } = { ...row, locator: to.locator, sentence: to.sentence, start_cp: to.start, end_cp: to.end, block_hash: hash }
+      const columns = Object.keys(values)
+      // Only a row that applied to nothing can still hold the place (another wording, a longer sentence): it gives way.
+      const held = q(`SELECT * FROM ${tables[kind]} WHERE paper_id = ? AND group_id = ? AND locator = ? AND sentence = ? AND start_cp = ? AND end_cp = ? AND entry_id = ?`)
+        .get(row.paper_id, row.group_id, to.locator, to.sentence, to.start, to.end, row.entry_id)
+      if (held) { record({ kind: `${kind}-replaced`, row: held }); moved.replaced++ }
+      q(`INSERT OR REPLACE INTO ${tables[kind]} (${columns.join(', ')}) VALUES (${columns.map(() => '?').join(', ')})`).run(...Object.values(values))
+      record(write)
+      moved[kind]++
+      if (page()) yield
+    }
+    return moved
   }
 
   // How the stored rows of a paper differ from the wanted ones, reading only: { table: { insert, update, remove } } with
@@ -1159,6 +1275,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     const tick = () => ++since >= WRITE_STEP_ROWS || heavy() ? (since = 0, true) : false
     try {
       const scopeBefore = recompute ? captureScope(paper.paperId, null) : null
+      const places = yield* movePlacesSteps(paper, blocks)
       const plan = recompute ? yield* planPaperDiffSteps(paper, blocks, rows, strays) : null
       const before = plan?.entries ?? q('SELECT DISTINCT entry_id FROM occurrence WHERE paper_id = ?').all(paper.paperId).map(r => r.entry_id)
       if (!plan) yield* deletePaperRowsSteps(paper.paperId)
@@ -1198,6 +1315,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
       bump()
       const result = { touched: touched.length,
         occurrences: q('SELECT occurrence_count AS n FROM paper_index WHERE paper_id = ?').get(paper.paperId).n }
+      if (places.annotation || places.misfit || places.left) result.places = places
       if (plan) {
         const { insert, update, remove } = plan.occurrence
         result.changed = { inserted: insert.length, updated: update.length, removed: remove.length, stored: plan.stored }
@@ -1455,6 +1573,16 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
   }
   const dirtyEntryIds = () => q('SELECT entry_id FROM stat_dirty').all().map(row => row.entry_id)
 
+  const hasSavedPlaces = paperId => Boolean(q('SELECT 1 FROM sense_annotation WHERE paper_id = ? LIMIT 1').get(paperId)
+    ?? q('SELECT 1 FROM sense_misfit WHERE paper_id = ? LIMIT 1').get(paperId))
+  // Keeps a paper's blocks for its next build before they go, when it holds judged places. A paper with no blocks (failed
+  // again, or withdrawn after failing) keeps what it already has.
+  function retireBlocks(paperId) {
+    if (!q('SELECT 1 FROM block WHERE paper_id = ? LIMIT 1').get(paperId)) return
+    q('DELETE FROM retired_block WHERE paper_id = ?').run(paperId)
+    if (hasSavedPlaces(paperId)) q(`INSERT INTO retired_block (paper_id, ${RETIRED_COLUMNS}) SELECT paper_id, ${RETIRED_COLUMNS} FROM block WHERE paper_id = ?`).run(paperId)
+  }
+
   function deletePaperRows(paperId) {
     for (const _ of deletePaperRowsSteps(paperId)) { /* drain */ }
   }
@@ -1485,6 +1613,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
       const before = q('SELECT DISTINCT entry_id FROM occurrence WHERE paper_id = ?').all(paperId).map(r => r.entry_id)
       const scopeBefore = recompute ? captureScope(paperId, null) : null
       yield
+      retireBlocks(paperId)
       yield* deletePaperRowsSteps(paperId)
       q('DELETE FROM paper_index WHERE paper_id = ?').run(paperId)
       if (recompute) yield* applyScopeDeltaSteps(paperId, null, scopeBefore, { rows: [], member: new Map() })
@@ -1505,6 +1634,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
   function markPaperFailed(paper, error) {
     transaction(() => {
       markDirty(q('SELECT DISTINCT entry_id FROM occurrence WHERE paper_id = ?').all(paper.paperId).map(r => r.entry_id))
+      retireBlocks(paper.paperId)
       deletePaperRows(paper.paperId)
       q(`INSERT INTO paper_index (paper_id, version_name, publication_digest, visibility, tier, year, title, short_title,
           matcher_version, indexed_at, status, error) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'failed', ?)
@@ -1849,7 +1979,8 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
 
   const paperBlocks = (paperId, viewer) => q('SELECT * FROM block WHERE paper_id = ? ORDER BY ordinal').all(paperId)
     .filter(block => viewer?.answers || block.block_kind !== 'answer')
-    .map(block => ({ ...blockLocation(block), locator: block.locator, text: block.text, blockHash: block.block_hash }))
+    .map(block => ({ ...blockLocation(block), locator: block.locator, text: block.text, blockHash: block.block_hash,
+      sentenceRule: block.sentence_rule ?? null }))
 
   // 只看一处的调用方（生词本）用这两个：整份卷的出现行有三四千条，第一次读要占主线程两三百毫秒，
   // 同时发出的点词因此等不到底座的回包（BUB-587，生产 12-22 实测）。
@@ -1881,12 +2012,13 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
   // 卷面点词、划选（规划线程 12-19）：一份卷里几块各取一段的出现行。块按（题组, 定位）找，块哈希对不上（卷返修后还没重建）
   // 回 stale；卷没索引好回 notIndexed，读者看不到的卷回 hidden，都不给行。答案块只给看得到答案的读者。
   // spans: [{ groupId, locator, blockHash, from, to, page? }]，from/to 是块内 code point；行的偏移照表里存的（句内，另给 sentenceStart）。
+  // parts（合段的各截，形状同 span）：整段对不上、各截都对得上时按截回，{ state: 'ok', via: 'parts', parts: [每截一份] }。
   // page（卷面文字 + 空的区间）：带空、带中文注释的块两边写法不同，对着这一块的原文换算，at 是换好的区间；还有别的字不同就仍是 stale。
   function occurrencesAt(paperId, spans, { viewer } = {}) {
     const paper = q('SELECT visibility, status FROM paper_index WHERE paper_id = ?').get(paperId)
     if (!paper || paper.status !== 'indexed') return { state: 'notIndexed', spans: [] }
     if (!viewer?.staff && paper.visibility !== 'public') return { state: 'hidden', spans: [] }
-    return { state: 'ok', spans: spans.map(span => {
+    const answerOf = span => {
       const block = q('SELECT block_key, block_hash, block_kind, text FROM block WHERE paper_id = ? AND group_id = ? AND locator = ?')
         .get(paperId, String(span.groupId), String(span.locator))
       if (!block || (block.block_kind === 'answer' && !viewer?.answers)) return { state: 'noBlock', rows: [] }
@@ -1906,6 +2038,12 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
           ambiguous: Boolean(row.ambiguous), candidateGroup: row.candidate_group ?? null,
           parts: row.parts_json ? JSON.parse(row.parts_json) : null }))
       return { state: 'ok', ...(stale ? { at: [from, to] } : {}), rows }
+    }
+    return { state: 'ok', spans: spans.map(span => {
+      const answer = answerOf(span)
+      if (answer.state === 'ok' || !span.parts?.length) return answer
+      const parts = span.parts.map(answerOf)
+      return parts.every(part => part.state === 'ok') ? { state: 'ok', via: 'parts', parts, rows: [] } : answer
     }) }
   }
 
@@ -2673,7 +2811,7 @@ const WRITE_OPEN_WAIT = 'write-open'
 // The columns replacePaperSteps writes, in the order of its value lists (its plan refers to them by number).
 const PAPER_COLUMNS = {
   block: ['paper_id', 'block_key', 'ordinal', 'group_id', 'group_type', 'block_kind', 'locator', 'paragraph_id', 'question_id',
-    'option_label', 'is_correct', 'text', 'block_hash', 'source_sentence_id', 'source_text_sha', 'aliases_json'],
+    'option_label', 'is_correct', 'text', 'block_hash', 'source_sentence_id', 'source_text_sha', 'aliases_json', 'parts_json', 'sentence_rule'],
   occurrence: ['paper_id', 'block_key', 'group_id', 'group_type', 'ordinal', 'sentence', 'sentence_start', 'start_cp', 'end_cp',
     'surface', 'entry_id', 'sense_id', 'sense_source', 'role', 'ambiguous', 'candidate_group', 'parts_json', 'tier_rank', 'year_key'],
   stray_word: ['paper_id', 'block_key', 'sentence', 'sentence_start', 'start_cp', 'end_cp', 'surface', 'fold', 'lemma'],

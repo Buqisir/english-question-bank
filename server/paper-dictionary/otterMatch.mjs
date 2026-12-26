@@ -1,4 +1,4 @@
-import { splitSentences } from '../../shared/paper-selection/segmentation.mjs'
+import { indexSentences } from '../../shared/paper-selection/indexSentences.mjs'
 import { hashPhraseBlock, indexPhraseOccurrence, locatePhraseOccurrence,
   isNounPossessive, normalizePhraseText } from '../../shared/paper-dictionary/phraseOccurrence.mjs'
 import { nounPossessiveBase } from '../../shared/paper-dictionary/nounPossessive.mjs'
@@ -317,7 +317,7 @@ export function* matcherSteps(entries, { ambiguous = false, strays = false, shar
     const rows = new Map()
     const strayRows = []
     const normalized = normalizePhraseText(raw)
-    for (const [i, sentence] of splitSentences(raw).entries()) {
+    for (const [i, sentence] of indexSentences(raw).entries()) {
       const text = sentence.text.trim()
       if (!text) continue
       const origin = sentence.start + sentence.text.length - sentence.text.trimStart().length
@@ -497,9 +497,12 @@ export function blocksOf(paper, { answers = false } = {}) {
       blocks[key] = { kind, raw, hash, rawHash, locator, groupId, id }
       return blocks[key]
     }
-    group.passage?.paragraphs?.forEach((p, index) =>
-      add('paragraph', p.paragraphId ?? p.blockId ?? `paragraph:${index + 1}`,
-        { paragraph: index + 1 }, p.text ?? inlineText(p.nodes)))
+    group.passage?.paragraphs?.forEach((p, index) => {
+      const block = add('paragraph', p.paragraphId ?? p.blockId ?? `paragraph:${index + 1}`,
+        { paragraph: index + 1 }, p.text ?? inlineText(p.nodes))
+      // 卷面合成一段的几截（joinedPassage.mjs）：各截的原编号和块内 code point 区间。
+      if (block && p.parts) block.parts = p.parts.map(part => ({ id: part.paragraphId, start: part.start, end: part.start + [...part.text].length }))
+    })
     for (const q of group.questions ?? []) {
       const number = q.number ?? q.questionNo
       const id = q.questionId ?? `question:${number}`

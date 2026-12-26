@@ -5,7 +5,7 @@
 
 import { createHash } from 'node:crypto'
 import { STRAY_CLASSIFIER_VERSION, createStrayClassifier, knownWordForms, offSyllabusTier } from '../../shared/paper-dictionary/strayWord.mjs'
-import { splitSentences } from '../../shared/paper-selection/segmentation.mjs'
+import { indexSentences, sentencesByRule } from '../../shared/paper-selection/indexSentences.mjs'
 import { exampleSourceLabel } from './otter.mjs'
 
 export const INSIGHTS_VERSION = 'otter-insights-2'
@@ -117,7 +117,7 @@ function* passageDifficultySteps(index, paperId, { viewer, lexicon, minTokens = 
     const group = groups.get(block.group_id)
     group.keys.add(block.block_key)
     if (lexicon.frozen && BANDED_TYPES.has(block.group_type)) group.texts.push(block.text)
-    group.sentences += Math.max(1, splitSentences(block.text).length)
+    group.sentences += Math.max(1, indexSentences(block.text).length)
   }
   // 每篇正文里命中的单词词条：已知词条（lexicon.knownEntries）算认识；其余（只有教材词表标记的 w:、超纲 x:、
   // 判成超纲的词条）算超纲，进分母不算覆盖，不能因为有了词条就从分母里消失。
@@ -368,7 +368,7 @@ export function collocations(index, entryId, {
   // 一条 SQL 取出目标词所在句子里的全部单词命中（按 paper_id + ordinal + sentence 走 occurrence_paper 索引），
   // 不再逐句查询。
   const rows = db.prepare(`SELECT t.paper_id, t.block_key, t.sentence, t.sentence_start, t.start_cp AS t_start,
-      t.end_cp AS t_end, o.entry_id, o.start_cp, o.end_cp, b.block_hash, b.text, b.group_id, p.title
+      t.end_cp AS t_end, o.entry_id, o.start_cp, o.end_cp, b.block_hash, b.text, b.sentence_rule, b.group_id, p.title
     FROM occurrence t
     JOIN paper_index p ON p.paper_id = t.paper_id
     JOIN block b ON b.paper_id = t.paper_id AND b.block_key = t.block_key
@@ -415,7 +415,7 @@ export function collocations(index, entryId, {
     form.literals.set(literal, (form.literals.get(literal) ?? 0) + 1)
     if (!form.example) {
       // 例句给整句文本和两处高亮（句内 code point），词条页直接画，不再回查。
-      const sentence = splitSentences(row.text)[row.sentence - 1]?.text ?? null
+      const sentence = sentencesByRule(row.text, row.sentence_rule)[row.sentence - 1]?.text ?? null
       form.example = { paperId: row.paper_id, groupId: row.group_id, label: exampleSourceLabel(row.paper_id, row.title, row.group_id),
         text: sentence?.trimEnd() ?? null,
         highlights: [[row.t_start, row.t_end], [row.start_cp, row.end_cp]].sort((a, b) => a[0] - b[0]) }
@@ -794,7 +794,7 @@ export async function scanEntryInsights(index, { viewer, viewers = null, headwor
       }
     },
   })
-  const exampleBlock = db.prepare(`SELECT b.text, b.group_id, p.title FROM block b JOIN paper_index p ON p.paper_id = b.paper_id
+  const exampleBlock = db.prepare(`SELECT b.text, b.sentence_rule, b.group_id, p.title FROM block b JOIN paper_index p ON p.paper_id = b.paper_id
     WHERE b.paper_id = ? AND b.block_key = ?`)
   const exampleFromKey = key => {
     const [paperId, blockKey, sentence, ranges] = key.split('\u0000').map(flat)
@@ -802,7 +802,7 @@ export async function scanEntryInsights(index, { viewer, viewers = null, headwor
     const block = exampleBlock.get(paperId, blockKey)
     if (!block) return null
     // 例句复制成独立字符串（切片会一直拖着整段原文）。
-    const text = flat(splitSentences(block.text)[Number(sentence) - 1]?.text?.trimEnd() ?? null)
+    const text = flat(sentencesByRule(block.text, block.sentence_rule)[Number(sentence) - 1]?.text?.trimEnd() ?? null)
     return { paperId, groupId: block.group_id, label: flat(exampleSourceLabel(paperId, block.title, block.group_id)), text,
       highlights: [[ls, le], [rs, re]].sort((a, b) => a[0] - b[0]) }
   }

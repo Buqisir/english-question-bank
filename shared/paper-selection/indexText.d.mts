@@ -2,6 +2,7 @@ export type IndexBlank = { start: number; end: number; no: number | string; hint
 export type IndexPiece = { id: string; start: number; end: number; text: string; blanks: IndexBlank[] }
 type LeafSource = { id: string; start: number; end: number; sourceParts?: Array<{ id: string; start: number; end: number }>; blanks?: IndexBlank[] }
 type RangeMap = (from: number, to: number) => [number, number] | null
+export function wholeLeaf(streamText: string, leaf: LeafSource): IndexPiece
 export function leafPieces(streamText: string, leaf: LeafSource): IndexPiece[]
 export function alignIndexText(piece: { text: string; blanks?: IndexBlank[] }, indexText: string): { toIndex: RangeMap; toPage: RangeMap } | null
 export function findQuoteRange(text: string, quote: string): [number, number] | null

@@ -1139,9 +1139,11 @@ evilRuntime.close()
           const joinedLeaf = leaves[1]
           const due = joinedText.indexOf('Due to')
           const spans = selectionSpans([{ stream: streams[0], segment: { start: joinedLeaf.start + due, end: joinedLeaf.start + due + 6 } }])
-          check('the projection puts source parts on a joined body paragraph only, and spans land in the right source block',
+          check('the projection puts source parts on a joined body paragraph only, and a span asks for the whole paragraph with its source block behind it',
             !leaves[0].sourceParts && !leaves[2]?.sourceParts && joinedLeaf.start === 7
             && JSON.stringify(spans.map(({ locator, from, to, whole }) => ({ locator, from, to, whole })))
+              === JSON.stringify([{ locator: 'block:x:p1', from: due, to: due + 6, whole: true }])
+            && JSON.stringify(spans[0].parts.map(({ locator, from, to, whole }) => ({ locator, from, to, whole })))
               === JSON.stringify([{ locator: 'block:x:p2', from: laterText.indexOf('Due to'), to: laterText.indexOf('Due to') + 6, whole: true }]),
             JSON.stringify({ leaves, spans: spans.map(({ locator, from, to }) => ({ locator, from, to })) }))
         }
@@ -1159,10 +1161,12 @@ evilRuntime.close()
         activeSource = phraseSource
         check('side rows: a word in the first half of a joined paragraph gives its in-text sense',
           gave.otter?.entryId === 'w:give' && gave.otterSenseId === 'w:give#s1' && gave.lookupSource === 'side-rows', JSON.stringify(gave))
-        check('side rows: a phrase in a later half is looked up in its own source block, offsets from that block',
+        check('side rows: a phrase in a later half is asked for in the whole paragraph, and found in its own source block while the paper is not rebuilt',
           due.otter?.entryId === 'w:due-to' && due.lookupSource === 'side-rows'
-          && JSON.stringify(dueSpans) === JSON.stringify([{ groupId: 'g', locator: 'p2', blockHash: hashPhraseBlock(laterText),
-            from: laterText.indexOf('Due to'), to: laterText.indexOf('Due to') + 6, page: { text: laterText, blanks: [] } }]), JSON.stringify({ due, dueSpans }))
+          && JSON.stringify(dueSpans) === JSON.stringify([{ groupId: 'g', locator: 'p1', blockHash: hashPhraseBlock(joinedText),
+            from: joinedText.indexOf('Due to'), to: joinedText.indexOf('Due to') + 6, page: { text: joinedText, blanks: [] },
+            parts: [{ groupId: 'g', locator: 'p2', blockHash: hashPhraseBlock(laterText),
+              from: laterText.indexOf('Due to'), to: laterText.indexOf('Due to') + 6, page: { text: laterText, blanks: [] } }] }]), JSON.stringify({ due, dueSpans }))
       }
       {
         // 点 give's（名词所有格）：前端给的选区带 's，底座的行只盖 give，要对得上；没有行时按去尾后的词查词条。

@@ -5,6 +5,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { splitSentences } from '../../shared/paper-selection/segmentation.mjs'
+import { indexSentences } from '../../shared/paper-selection/indexSentences.mjs'
 import { hashPhraseBlock } from '../../shared/paper-dictionary/phraseOccurrence.mjs'
 import { createStrayClassifier, knownWordForms, offSyllabusTier } from '../../shared/paper-dictionary/strayWord.mjs'
 import { createIndexMatcher, readMatchEntries } from '../../server/paper-dictionary/otterIndexer.mjs'
@@ -245,7 +246,7 @@ const GAP = /_{2,}|＿|\(\s*\d{1,2}\s*\)|（\s*\d{1,2}\s*）|\b\d{1,2}\s*\.\s*(?
 const PRONOUN_START = /^["“‘']?(?:He|She|They|It|This|That|These|Those|Him|Her|Them|His|Their|Its)\b/u
 
 export function sentenceText(blockText, sentence) {
-  const part = splitSentences(blockText)[sentence - 1]
+  const part = indexSentences(blockText)[sentence - 1]
   return part ? part.text.trim() : null
 }
 
@@ -318,7 +319,7 @@ export function collectOccurrences(index, data, item, { audience = 'public', tie
     }
   }
   // sentenceCount：这段切出几句，段落译文按句配对时要中英句数相等。
-  return rows.map(row => ({ ...row, text: sentenceText(row.blockText, row.sentence), sentenceCount: splitSentences(row.blockText).length, blockText: undefined }))
+  return rows.map(row => ({ ...row, text: sentenceText(row.blockText, row.sentence), sentenceCount: indexSentences(row.blockText).length, blockText: undefined }))
 }
 
 const isIndexed = (data, entryId) => {

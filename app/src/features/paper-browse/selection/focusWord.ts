@@ -3,12 +3,12 @@
  *
  * 地址里带「段落 + 句序 + 句内起止」：
  *   focusParagraphId=…&focusSentence=2&focusStart=12&focusEnd=22&focusWord=addressing
- * 偏移口径和词典出现索引一致（otter-index-contract-v1 §3）：句子用 splitSentences 切，序号从 1 开始；
+ * 偏移口径和词典出现索引一致（otter-index-contract-v1 §3）：句子用 indexSentences 切，序号从 1 开始；
  * 起止是去掉首尾空白后的句内 code point，不是 UTF-16。
  *
  * 不改卷面 DOM：用卷面的选区投影（source.streams）把偏移换成 DOM Range，再交给 CSS Custom Highlight
  * 画底色。分页、打印、PDF 都不受影响。浏览器不支持 Highlight（Safari 17.2 之前）时只滚到段落。
- * 带空的段落（「60(reveal)」）和印刷折行合成的段落，底座的写法和卷面不同：先按底座的写法找，再换算回卷面（indexText.mjs）。
+ * 带空的段落（「60(reveal)」），底座的写法和卷面不同：先按底座的写法找，再换算回卷面（indexText.mjs）。
  * 卷子出了新版本、偏移对不上时，先按 focusWord 在那一句里找一次；还找不到就只停在段落上，不报错。
  */
 import { locateFocusWord, type FocusWordTarget } from '../../../../../shared/paper-selection/indexText.mjs'

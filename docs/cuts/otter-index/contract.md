@@ -32,12 +32,24 @@
 ## 3. 偏移口径（和现有 occurrences/*.ndjson 一致）
 
 - 一个 block = 一段正文 / 一个题干 / 一个选项 / 选项库一项 / 一个文字答案。
-- `sentence`：block 原文用 `shared/paper-selection/segmentation.mjs` 的 `splitSentences` 切句后的序号，**从 1 开始**。
+- `sentence`：block 原文用 `shared/paper-selection/indexSentences.mjs` 的 `indexSentences` 切句后的序号（§3.1；`otter-match-9` 以前是 `splitSentences`），**从 1 开始**。
 - `start`/`end`：**句内**偏移，单位是 code point（不是 UTF-16），相对句子起点（原文，未归一化）。
 - `sentenceStart`：句子在 block 原文里的 code point 起点。所以 block 内偏移 = `sentenceStart + start`。
 - `parts`：可分离短语的各段 `[[s,e],…]`，同样是句内 code point；单词为 null。
 - `blockHash`：`hashPhraseBlock(text)`。卷子出新版本后，前端/复习卡用它校验，对不上就退到段落级，不报错。
 - 稳定锚点（复习卡、跳转用）：`{ paperId, versionName, groupId, paragraphId|questionId, sentence, start, end, blockHash }`。
+
+### 3.1 合段、切句和换位置（BUB-603，`otter-match-9`）
+
+- **一块 = 卷面一段**。印刷折行、跨页拆开的几截，按已发布的合段结果（`shared/analysis/joinedPassage.mjs`，和解析同一份）接成一块；`locator`、`paragraph_id`、`block_key` 用第一截的原编号，等于卷面 `leaf.id`。各截的原编号和块内 code point 区间在 `parts_json`：`[{ id, start, end }]`，没合段的块为 null。别放进 `aliases_json`：那里的别名和本块同坐标，各截带位移。
+- 第一截是整段的前缀，所以旧位置照样成立：编号是第一截的看整段，别的编号看那一截（`indexText.mjs`）。
+- **切句**：`indexSentences` 在 `splitSentences` 上只并不拆，接回称谓、人名和国名缩写、引语后的「she asked」、听力原文的折行；引号里的几句不并。规则编号 `INDEX_SENTENCE_RULE` 存在 `block.sentence_rule`（null = `splitSentences`）。改并句规则：换编号，旧编号的切法留在 `placeMoves.mjs`，再升 `OTTER_MATCHER_VERSION`。
+- 按句序回切一块原文的，都用 `sentencesByRule(text, block.sentence_rule)`：重建完以前，库里还有旧规则的块；git 旧数据没有规则编号，按 `splitSentences`。生词本锚点、划选翻译、词汇报告的句子指纹仍用 `splitSentences`，**两边只能比块内位置，不能比句序**。
+- **换位置**（`placeMoves.mjs`）：重建一份卷的事务里，先把判义和误配标记从旧块换到新块，再配出现行。旧位置 → 旧块内 → 新块内 → 新位置；旧块（或那一截）的原文要和新块对应处逐字相同，不同的留在原处等重判。合起来、拆开都走这一条。返回的 `places: { annotation, misfit, left }` 是搬了几条、搬不动几条。
+- 建失败或撤下的卷，块要删、判义还在：删前把块存进 `retired_block`，下次建成时从这里换位置再清掉。这张表上线前就没了块的卷，用新块的各截按旧切法还原（`legacyBlocks`）。
+- 重建前导出、还没交回的待判清单作废，重建后重新导出（句序变了，块哈希不一定变）。
+- `place_move_log` 每条一行（`kind` = `annotation` / `misfit`，`new_*` 为 null 是搬不动的；`kind = 'block'` 是哪一截换到了哪里），也是「旧键 → 新键」对照表。换过位置的块，以前的改挂批次撤不了（`placesMoved`），只能靠快照。
+- 点词按整段查；这份卷还没重建时退回按截查（回 `via: 'parts'`，日志 `via-parts`）。
 
 ## 4. 枚举
 
