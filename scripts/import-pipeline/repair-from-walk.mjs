@@ -15,7 +15,7 @@ import { parseArgs } from 'node:util'
 import { finalizeContentSubject, finalizeInventory, finalizeProjection } from '../../server/import-review/finalizeComputation.mjs'
 import { validateAgentOcrCorrectionReceipt } from '../../server/import-review/importReviewStore.mjs'
 import { buildNck1SealedReviewProjection, loadNck1ReviewSource, sourceEssays } from '../../server/import-review/revisionProjection.mjs'
-import { RETAINED_LISTENING_NAVIGATION, listeningReviewSubject } from '../../server/paper-import/listeningReview.mjs'
+import { RETAINED_LISTENING_NAVIGATION, listeningReviewSubject, validateListeningReview } from '../../server/paper-import/listeningReview.mjs'
 import { SOURCE_REFERENCES_FILE, parseSourceReferencesBytes, sourceReferenceFigures } from '../../server/paper-import/sourceReferences.mjs'
 import { isDetachedSourceReferenceRaster, sourceReferenceFigurePath } from '../../server/paper-import/sourceReferenceImages.mjs'
 import { ANSWER_CORRECTIONS_FILE, validateAnswerCorrections } from '../../server/paper-import/answerCorrections.mjs'
@@ -33,6 +33,7 @@ import { LISTENING_REVIEW_FILE, LISTENING_RULES, repairListeningCuts } from './l
 import { freezeWithReplan, lastJson } from './lib-freeze-replan.mjs'
 import { oldWording } from './lib-listening-old-wording.mjs'
 import { assertTranslationsKept, connectedSpeechToRelabel, listeningOptionTexts } from './lib-listening-text-edits.mjs'
+import { ownerHeardSegments, recutBesideHeard } from './lib-listening-owner-heard.mjs'
 import { LOST_READING_RULE, restoreLostReadings, timeRestoredSentences, writeRestored } from './lib-listening-lost-reading.mjs'
 import { STRUCTURE_RULES, blockItem, chainJoinPairs, effectiveText, joinMainLine, joinSeparator, mergeParagraphSummaries, verifyParagraphJoin, verifyParagraphNotSplit } from './lib-structure-repair.mjs'
 import { detect } from './detect-line-wrap-splits.mjs'
@@ -744,8 +745,9 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
   if (plan.listening.length) {
     const lecture = documents['analysis-listening.json']
     // A script edited earlier keeps its clips without rule evidence for the new words, so its kept recognition is
-    // replayed against today's script first (BUB-682).
-    if (readJson(path.join(bundle, LISTENING_REVIEW_FILE)).method === RETAINED_LISTENING_NAVIGATION) {
+    // replayed against today's script first (BUB-682). A review the rule did not write goes the same way.
+    const { method } = readJson(path.join(bundle, LISTENING_REVIEW_FILE))
+    if (method === RETAINED_LISTENING_NAVIGATION || method === 'audio_source_comparison') {
       const recut = recutEditedScript(bundle, plan.listening, lecture)
       fixed.push(...recut.fixed)
       skipped.push(...recut.skipped)
@@ -820,6 +822,7 @@ export function recutEditedScript(bundle, findings, lecture, { source = editedSc
     cpSync(bundle, copy, { recursive: true })
     const { loaded, subject } = source(copy)
     const before = readJson(path.join(copy, LISTENING_REVIEW_FILE))
+    if (ownerHeardSegments(copy, before).size) return besideHeard({ copy, findings, lecture, loaded, subject, before, time })
     const restored = restoreLostReadings({ directory: copy, findings: [], loaded, subject, recut: new Set(findings.map(finding => finding.detail?.segmentId)) })
     writeRestored(copy, restored)
     const review = repairListeningCuts({ directory: copy, findings, transcript: loaded.materialization.listening.transcript }).review ?? restored.review
@@ -832,8 +835,22 @@ export function recutEditedScript(bundle, findings, lecture, { source = editedSc
     return { restored: { ...restored, review }, lecture: timed, moved, fixed, skipped }
   } catch (error) {
     if (!RECUT_REFUSED.has(error.code)) throw error
-    return { restored: null, moved: [], fixed: [], skipped: findings.map(finding => ({ key: finding.key, reason: `改过原文的卷没能重切：${error.message}` })) }
+    return { restored: null, moved: [], fixed: [], skipped: findings.map(finding => ({ key: finding.key, reason: `没能重切：${error.message}` })) }
   } finally { rmSync(copy, { recursive: true, force: true }) }
+}
+
+// A paper that also holds segments the Owner listened to: those keep their cut, the named ones take the start
+// the finding gives.
+function besideHeard({ copy, findings, lecture, loaded, subject, before, time }) {
+  const { fixed, skipped, ...restored } = recutBesideHeard({ directory: copy, findings, subject, materialization: loaded.materialization })
+  if (!fixed.length) return { restored: null, moved: [], fixed, skipped }
+  writeRestored(copy, restored)
+  validateListeningReview(copy, restored.review, subject, loaded.materialization.listening.transcript, path.join(copy, 'materialization/listening-audio/playback.mp3'))
+  const { moved } = movedClips(findings, before, restored.review)
+  const timed = lecture && structuredClone(lecture)
+  const unmatched = time(copy, timed, moved.map(clip => clip.segmentId))
+  if (unmatched.length) fail(`重切后${unmatched.join('；')}`)
+  return { restored, lecture: timed, moved, fixed, skipped }
 }
 
 function editedScript(bundle) {

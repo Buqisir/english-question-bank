@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
+import { HEARD_REASON, ownerHeardSegments } from './lib-listening-owner-heard.mjs'
 import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { LISTENING_RULE_EVIDENCE_VERSION } from '../../shared/paper-canonical/listeningRuleEvidence.mjs'
 
@@ -23,7 +24,9 @@ export async function retainOwnerListening({ paperDir, attempt, report, verify, 
   const owner = JSON.parse(bytes)
   if (!['audio_source_comparison', 'agent_asr_comparison'].includes(owner.method)) return null
   const agent = owner.method === 'agent_asr_comparison'
-  const label = agent ? 'AI 对照 ASR 判定' : 'Owner 听核'
+  // The method alone does not say a person listened: a re-cut paper mixes heard and recognised segments (BUB-682).
+  const heard = !agent && [...ownerHeardSegments(paperDir, owner).values()].includes(HEARD_REASON)
+  const label = agent ? 'AI 对照 ASR 判定' : heard ? 'Owner 听核' : '对照录音的切点'
   if (digestJson(owner.subject) !== digestJson(report.subject)) {
     log(`听力音频或来源已变化，旧 ${label}结论已失效；重新安装分段结果`)
     return null
@@ -40,5 +43,5 @@ export async function retainOwnerListening({ paperDir, attempt, report, verify, 
   log(`保留已校验且绑定当前分段的 ${label}结果`)
   return { sidecar, sha256: sha256(bytes), groups: owner.groups.length,
     usable: owner.groups.filter(group => group.decision === 'usable').length,
-    retainedOwnerReview: !agent, ...(agent ? { retainedAgentReview: true, method: owner.method, label } : {}) }
+    retainedOwnerReview: heard, ...(agent ? { retainedAgentReview: true, method: owner.method, label } : {}) }
 }

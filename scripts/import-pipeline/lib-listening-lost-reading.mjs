@@ -13,6 +13,7 @@ import { validateListeningReview } from '../../server/paper-import/listeningRevi
 import { mergeListeningSentenceAnalysis } from '../../server/paper-import-ai/analyzeListening.mjs'
 import { LISTENING_RULE_EVIDENCE_VERSION, listeningNavigationGroup } from '../../shared/paper-canonical/listeningRuleEvidence.mjs'
 import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
+import { ownerHeardSegments } from './lib-listening-owner-heard.mjs'
 import { LISTENING_REVIEW_FILE, reviewWords } from './lib-listening-repair.mjs'
 import { dropAnnouncements, edgeWords } from './listening-recut.mjs'
 import { listeningAsrTokens } from './lib-listening-segment-rule.mjs'
@@ -66,6 +67,8 @@ export function restoreLostReadings({ directory, findings, loaded, subject, recu
   if (!METHODS.has(old.method)) fail(`听力审查方式是 ${old.method}，不能按识别稿补回`)
   const wanted = new Map(findings.map(finding => [finding.detail?.segmentId, finding]))
   if (wanted.size !== findings.length) fail('同一段写了两条改法')
+  const heard = [...ownerHeardSegments(directory, old)].filter(([segmentId]) => wanted.has(segmentId) || recut.has(segmentId))
+  if (heard.length) fail(heard.map(([segmentId, reason]) => `${segmentId}：${reason}`).join('；'))
   const notes = old.evidence.filter(item => item.kind === 'review_notes').map(item => readJson(path.join(directory, item.path)))
     .find(record => record.schemaVersion === LISTENING_RULE_EVIDENCE_VERSION)
   const output = mkdtempSync(path.join(tmpdir(), 'eqb-lost-reading-'))

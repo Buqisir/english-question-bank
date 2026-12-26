@@ -82,6 +82,13 @@ Materialization digest 封存，旧 revision 不变。修改后运行既有
 逐句时间按两遍重算。能和听力原文的改动同一轮做，不能和 `L1`–`L3` 同一轮。同卷别的段也漏了一遍却没写的、起点落在第一遍中间的、译文没逐句写全的都拒收。
 识别稿看不出前面还有一遍的，或原来是对照录音听审的，也拒收，要重新导听力。
 
+听力里有几段的切点是 Owner 听着定的（那几段引用 `owner-listening-*.json`，或引用的笔记里写着 Owner），别的段要改起点时，照旧写 `L1`、`L2` 规则号，
+`detail` 加两项（BUB-682）：`startSeconds`（对照录音定的新起点，在安静处，后面第一个词是正文）和 `recognition`
+（绝对路径，本机 Whisper 把新起点到原止点这一段重新识别一遍的记录：`engine`、`language`、`audioSha256`、`startSeconds`、`endSeconds`、`result.segments`，带逐词时间）。
+没点名的段和旧证据逐字节不变，重切的段理由写「重新识别，没有人听过」。点名的段是 Owner 听过的就停，要先问他；逐句时间补不出也停。
+一段有没有人听过，看它引用的是不是听核记录，不看整份的 `method`。笔记只是提到 Owner 的也先停，停单会写明，看过笔记再定。
+带 v2 切分规则记录，或别的段带着识别稿首末词依据的卷，服务端不收这样混着写，命令会停下说明，还不能这样重切。
+
 返修改了听力原文或切点的段，要重新对录音才能送审（BUB-687）；没碰过的段不要求，旧卷没有记录也照样能返修别处。
 `repair-from-walk.mjs` 和 `repair-listening-transcript.mjs` 改完会自己对，对不上就停，按停单改原文，或在停单写明的
 `recording-check-reasons.json` 写中文理由后重跑。已经用 `listening-recording-check.mjs <卷目录> --work <目录>` 对好的，

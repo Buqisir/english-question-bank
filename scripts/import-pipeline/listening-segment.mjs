@@ -171,7 +171,7 @@ export function remeasureListeningReplaySilence(audio, durationSeconds, saved) {
   return measured
 }
 
-function engineDescriptor(file, bytes, record, durationSeconds) {
+export function engineDescriptor(file, bytes, record, durationSeconds) {
   const engine = record.engine || {}
   const failed = Boolean(record.error) || !Array.isArray(record.result?.segments ?? record.segments)
   return { path: file, sha256: digest(bytes), byteLength: bytes.length,

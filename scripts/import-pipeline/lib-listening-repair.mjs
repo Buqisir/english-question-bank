@@ -6,6 +6,7 @@
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { validateListeningReview } from '../../server/paper-import/listeningReview.mjs'
+import { ownerHeardSegments } from './lib-listening-owner-heard.mjs'
 import { evidenceWords, recutListeningSegment } from './listening-recut.mjs'
 import { measureListeningEdgeSilence, measureListeningSilence } from './listening-segment.mjs'
 
@@ -65,7 +66,11 @@ export function repairListeningCuts({ directory, findings, transcript }) {
   const skipped = []
   const file = path.join(directory, LISTENING_REVIEW_FILE)
   let review = JSON.parse(readFileSync(file, 'utf8'))
-  const skipAll = reason => ({ review: null, fixed, skipped: findings.map(finding => ({ key: finding.key, reason })) })
+  const heard = ownerHeardSegments(directory, review)
+  skipped.push(...findings.filter(finding => heard.has(finding.detail?.segmentId)).map(({ key, detail }) => ({ key, reason: heard.get(detail.segmentId) })))
+  findings = findings.filter(finding => !heard.has(finding.detail?.segmentId))
+  if (!findings.length) return { review: null, fixed, skipped }
+  const skipAll = reason => ({ review: null, fixed, skipped: [...skipped, ...findings.map(finding => ({ key: finding.key, reason }))] })
   if (!ADJUSTABLE.has(review.method)) return skipAll(`听力审查方式是 ${review.method}，不能按 ASR 调切点`)
   const validate = candidate => validateListeningReview(directory, candidate, review.subject, transcript, path.join(directory, PLAYBACK))
   try { validate(review) } catch (error) { return skipAll(`封存的听力审查本身没通过校验：${error.message}`) }

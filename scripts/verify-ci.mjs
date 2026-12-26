@@ -95,6 +95,7 @@ const storageScripts = [
   'scripts/import-pipeline/lib-listening-sentence-times.test.mjs',
   'scripts/import-pipeline/lib-listening-words-under-speakers.test.mjs',
   'scripts/import-pipeline/lib-listening-lost-reading.test.mjs',
+  'scripts/import-pipeline/lib-listening-owner-heard.test.mjs',
   'scripts/import-pipeline/backfill-listening-speakers.test.mjs',
   'scripts/import-pipeline/repair-listening-transcript.test.mjs',
   'server/import-review/agentHardPublish.test.mjs',

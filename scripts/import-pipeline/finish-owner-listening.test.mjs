@@ -7,7 +7,7 @@ import { retainOwnerListening } from './lib-finish-owner-listening.mjs'
 import { withListeningRuleFixture } from '../lib/listeningRuleEvidenceFixture.mjs'
 import { validateListeningReview } from '../../server/paper-import/listeningReview.mjs'
 
-function setup(t, { changed = false, sidecar = true } = {}) {
+function setup(t, { changed = false, sidecar = true, heard = true } = {}) {
   const scratch = path.resolve('.scratch')
   mkdirSync(scratch, { recursive: true })
   const root = mkdtempSync(path.join(scratch, 'finish-owner-listening-'))
@@ -20,8 +20,13 @@ function setup(t, { changed = false, sidecar = true } = {}) {
     writeFileSync(path.join(dir, name), bytes)
     return { path: name, kind: 'review_notes', sha256: sha256(bytes), byteLength: bytes.length }
   }
-  const owner = { method: 'audio_source_comparison', subject: { audio: 'same' },
-    evidence: [evidence(paperDir, 'old')], groups: [{ decision: 'usable' }] }
+  const rule = evidence(paperDir, 'old')
+  const note = { path: 'listening-review-evidence/owner-listening-1.json', kind: 'review_notes' }
+  const text = Buffer.from('{}')
+  writeFileSync(path.join(paperDir, note.path), text)
+  Object.assign(note, { sha256: sha256(text), byteLength: text.length })
+  const owner = { method: 'audio_source_comparison', subject: { audio: 'same' }, evidence: [rule, note],
+    groups: [{ segmentId: 's1', decision: 'usable', occurrences: [{ evidencePaths: [heard ? note.path : rule.path] }] }] }
   const report = { ...owner, method: 'asr_source_comparison', evidence: [evidence(attempt, changed ? 'new' : 'old')] }
   const file = path.join(paperDir, 'listening-review-v1.json')
   if (sidecar) writeFileSync(file, JSON.stringify(owner))
@@ -30,6 +35,7 @@ function setup(t, { changed = false, sidecar = true } = {}) {
 
 for (const scenario of [
   { name: '相同切分保留已验证的 Owner 结果', retain: true },
+  { name: '没有一段引用听核记录时不说成 Owner 听过', retain: true, heard: false },
   { name: '切分变化时记录失效并安装机器结果', changed: true },
   { name: '没有 sidecar 时安装机器结果', sidecar: false },
 ]) {
@@ -42,6 +48,8 @@ for (const scenario of [
     assert.equal(installed, scenario.retain ? 0 : 1)
     assert.equal(verified, scenario.retain ? 1 : 0)
     if (scenario.retain) assert.deepEqual(readFileSync(fixture.file), original)
+    if (scenario.retain) assert.equal(result.retainedOwnerReview, scenario.heard !== false)
+    if (scenario.heard === false) assert.doesNotMatch(logs.join('\n'), /Owner/u)
     if (scenario.changed) assert.match(logs.join('\n'), /旧 Owner 听核结论已失效/u)
   })
 }
