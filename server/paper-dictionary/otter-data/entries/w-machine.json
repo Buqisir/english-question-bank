@@ -69,12 +69,12 @@
     {
       "senseId": "w:machine#s1",
       "pos": "n.",
-      "glossZh": "机器",
+      "glossZh": "机器；计算机",
       "pronunciationId": "w:machine#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 12,
-        "mock": 103
+        "gaokao": 17,
+        "mock": 126
       },
       "folded": false,
       "examples": [
@@ -138,77 +138,6 @@
       ]
     },
     {
-      "senseId": "w:machine#s2",
-      "pos": "n.",
-      "glossZh": "计算机",
-      "pronunciationId": "w:machine#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 5,
-        "mock": 23
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:machine#e-139537c300a86178",
-          "text": "A machine can now not only beat you at chess, it can also outperform you in debate.",
-          "source": {
-            "paperId": "paper-gaokao-2023-zhejiang-jan",
-            "paperTitle": "2023年1月浙江高考英语",
-            "groupId": "group:paper-gaokao-2023-zhejiang-jan:reading-c",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-gaokao-2023-zhejiang-jan:reading-c:1",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 2,
-            "end": 9
-          }
-        },
-        {
-          "exampleId": "w:machine#e-cf6a724ef49c830a",
-          "text": "What Hammond is referring to is the question of meaning, and meaning is central to what distinguishes the least intelligent of humans from the most intelligent of machines.",
-          "source": {
-            "paperId": "paper-gaokao-2023-zhejiang-jan",
-            "paperTitle": "2023年1月浙江高考英语",
-            "groupId": "group:paper-gaokao-2023-zhejiang-jan:reading-c",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-gaokao-2023-zhejiang-jan:reading-c:4",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 163,
-            "end": 171
-          }
-        },
-        {
-          "exampleId": "w:machine#e-a4e0d5416f88a26b",
-          "text": "Though many companies use algorithms (算法) to weed out fake reviews, Azimi points out that the machines are programmed by humans, and given our limited ability to spot fake reviews, this isn’t a good sign.",
-          "source": {
-            "paperId": "paper-gaokao-2026-zhejiang-jan",
-            "paperTitle": "2026年1月普通高等学校招生全国统一考试英语试卷",
-            "groupId": "group:paper-gaokao-2026-zhejiang-jan:reading-c",
-            "locator": {
-              "paragraph": 5,
-              "paragraphId": "block:paper-gaokao-2026-zhejiang-jan:reading-c:5",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 94,
-            "end": 102
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:machine#s3",
       "pos": "n.",
       "glossZh": "严密运转的组织",
@@ -241,8 +170,8 @@
       "reason": "专门用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-26",
   "origin": "gaokao",
   "folded": false
 }

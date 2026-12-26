@@ -76,12 +76,12 @@
     {
       "senseId": "w:special#s1",
       "pos": "adj.",
-      "glossZh": "与众不同的",
+      "glossZh": "特别的；与众不同的；有特殊意义的",
       "pronunciationId": "w:special#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 16,
-        "mock": 87
+        "gaokao": 26,
+        "mock": 120
       },
       "folded": false,
       "examples": [
@@ -140,77 +140,6 @@
           "target": {
             "start": 50,
             "end": 57
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:special#s2",
-      "pos": "adj.",
-      "glossZh": "有特殊意义的",
-      "pronunciationId": "w:special#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 10,
-        "mock": 33
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:special#e-2fcb61d2df770672",
-          "text": "I have a special place in my heart for libraries.",
-          "source": {
-            "paperId": "paper-gaokao-2020-national-ii",
-            "paperTitle": "2020年普通高等学校招生全国统一考试英语（全国Ⅱ卷）",
-            "groupId": "group:paper-gaokao-2020-national-ii:reading-d",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-gaokao-2020-national-ii:reading-d:1",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 9,
-            "end": 16
-          }
-        },
-        {
-          "exampleId": "w:special#e-ec8cf67a963bd438",
-          "text": "It was a special time to bond with my children and it filled them with the wonderment of books.",
-          "source": {
-            "paperId": "paper-gaokao-2020-national-ii",
-            "paperTitle": "2020年普通高等学校招生全国统一考试英语（全国Ⅱ卷）",
-            "groupId": "group:paper-gaokao-2020-national-ii:reading-d",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-gaokao-2020-national-ii:reading-d:4",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 9,
-            "end": 16
-          }
-        },
-        {
-          "exampleId": "w:special#e-425d593789f5116c",
-          "text": "Although technology might make day-to-day communication possible, extra effort goes a long way on special days.",
-          "source": {
-            "paperId": "paper-gaokao-2022-national-b",
-            "paperTitle": "2022 年普通高等学校招生全国统一考试英语（全国乙卷）",
-            "groupId": "group:paper-gaokao-2022-national-b:seven-choices",
-            "locator": {
-              "paragraph": 10,
-              "paragraphId": "block:paper-gaokao-2022-national-b:seven-choices:10",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 98,
-            "end": 105
           }
         }
       ]
@@ -353,8 +282,8 @@
       "reason": "游戏或行业特称"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-26",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

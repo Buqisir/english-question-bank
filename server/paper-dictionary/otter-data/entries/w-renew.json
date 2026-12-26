@@ -62,7 +62,7 @@
     {
       "senseId": "w:renew#s1",
       "pos": "v.",
-      "glossZh": "使恢复如新",
+      "glossZh": "（使）恢复；更新；重新开始",
       "pronunciationId": "w:renew#p-main",
       "origin": "dictionary",
       "counts": {
@@ -76,19 +76,6 @@
       "senseId": "w:renew#s2",
       "pos": "v.",
       "glossZh": "补充；更换",
-      "pronunciationId": "w:renew#p-main",
-      "origin": "dictionary",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "folded": true,
-      "examples": []
-    },
-    {
-      "senseId": "w:renew#s3",
-      "pos": "v.",
-      "glossZh": "重新开始",
       "pronunciationId": "w:renew#p-main",
       "origin": "dictionary",
       "counts": {
@@ -114,6 +101,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-23"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

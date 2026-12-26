@@ -115,20 +115,7 @@
     {
       "senseId": "w:reuse#s1",
       "pos": "v.",
-      "glossZh": "重新利用旧物",
-      "pronunciationId": "w:reuse#p-main",
-      "origin": "dictionary",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "folded": true,
-      "examples": []
-    },
-    {
-      "senseId": "w:reuse#s2",
-      "pos": "v.",
-      "glossZh": "再次或换处使用",
+      "glossZh": "重新利用；再次使用",
       "pronunciationId": "w:reuse#p-main",
       "origin": "dictionary",
       "counts": {
@@ -153,6 +140,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-23"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

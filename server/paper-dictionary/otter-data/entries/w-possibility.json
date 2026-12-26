@@ -60,22 +60,9 @@
   },
   "senses": [
     {
-      "senseId": "w:possibility#s1",
-      "pos": "n.",
-      "glossZh": "可能性",
-      "pronunciationId": "w:possibility#p-main",
-      "origin": "dictionary",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "folded": true,
-      "examples": []
-    },
-    {
       "senseId": "w:possibility#s2",
       "pos": "n.",
-      "glossZh": "可能的事；选择",
+      "glossZh": "可能性；可能的事",
       "pronunciationId": "w:possibility#p-main",
       "origin": "dictionary",
       "counts": {
@@ -87,6 +74,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-26"
 }

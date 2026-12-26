@@ -55,20 +55,7 @@
     {
       "senseId": "w:generally#s1",
       "pos": "adv.",
-      "glossZh": "通常；一般情况下",
-      "pronunciationId": "w:generally#p-main",
-      "origin": "dictionary",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "folded": true,
-      "examples": []
-    },
-    {
-      "senseId": "w:generally#s2",
-      "pos": "adv.",
-      "glossZh": "大体上；笼统地说",
+      "glossZh": "通常；一般来说；大体上",
       "pronunciationId": "w:generally#p-main",
       "origin": "dictionary",
       "counts": {
@@ -80,6 +67,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-26"
 }

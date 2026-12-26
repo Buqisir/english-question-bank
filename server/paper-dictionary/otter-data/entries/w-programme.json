@@ -78,85 +78,14 @@
   },
   "senses": [
     {
-      "senseId": "w:programme#s1",
-      "pos": "n.",
-      "glossZh": "课程项目",
-      "pronunciationId": "w:programme#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 10,
-        "mock": 31
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:programme#e-c9a9b29a4df072b0",
-          "text": "Why did Jennifer choose the program at Ministry Saint Joseph's Hospital in Marshfield?",
-          "source": {
-            "paperId": "paper-gaokao-2020-i",
-            "paperTitle": "2020年普通高等学校招生全国统一考试（新高考Ⅰ）英语试题",
-            "groupId": "group:paper-gaokao-2020-i:reading-b",
-            "locator": {
-              "question": 25,
-              "questionId": "question:paper-gaokao-2020-i:25",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 28,
-            "end": 35
-          }
-        },
-        {
-          "exampleId": "w:programme#e-ede4724e1b395ab0",
-          "text": "The Pre-College Program offers non-credit courses.",
-          "source": {
-            "paperId": "paper-gaokao-2021-eight-provinces-jan",
-            "paperTitle": "2021年1月八省联考英语",
-            "groupId": "group:paper-gaokao-2021-eight-provinces-jan:reading-a",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-gaokao-2021-eight-provinces-jan:reading-a:2",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 16,
-            "end": 23
-          }
-        },
-        {
-          "exampleId": "w:programme#e-15a38a39454e1a92",
-          "text": "As a Friend, your membership provides essential annual support to help sustain the continued excellence and diversity of the Museum’s educational programs.",
-          "source": {
-            "paperId": "paper-gaokao-2025-eight-provinces-jan",
-            "paperTitle": "2025年高考综合改革适应性演练英语",
-            "groupId": "group:paper-gaokao-2025-eight-provinces-jan:seven-choices",
-            "locator": {
-              "paragraph": 6,
-              "paragraphId": "block:paper-gaokao-2025-eight-provinces-jan:seven-choices:6",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 146,
-            "end": 154
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:programme#s2",
       "pos": "n.",
-      "glossZh": "有组织的计划",
+      "glossZh": "计划；项目；（学习、培训）课程",
       "pronunciationId": "w:programme#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 22,
-        "mock": 71
+        "gaokao": 32,
+        "mock": 102
       },
       "folded": false,
       "examples": [
@@ -572,6 +501,6 @@
       "reason": "较少见的比喻义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-12-23"
+  "version": 4,
+  "updatedAt": "2026-12-26"
 }

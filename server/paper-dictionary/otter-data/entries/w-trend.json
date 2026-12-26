@@ -66,12 +66,12 @@
     {
       "senseId": "w:trend#s1",
       "pos": "n.",
-      "glossZh": "趋势",
+      "glossZh": "趋势；潮流；流行风尚",
       "pronunciationId": "w:trend#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 5,
-        "mock": 64
+        "gaokao": 8,
+        "mock": 127
       },
       "folded": false,
       "examples": [
@@ -135,78 +135,6 @@
       ]
     },
     {
-      "senseId": "w:trend#s2",
-      "pos": "n.",
-      "glossZh": "流行风尚",
-      "pronunciationId": "w:trend#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 3,
-        "mock": 63
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:trend#e-75eba38b68772917",
-          "text": "To follow the latest trend.",
-          "source": {
-            "paperId": "paper-gaokao-2022-i",
-            "paperTitle": "2022年普通高等学校招生全国统一考试英语（新高考Ⅰ卷）",
-            "groupId": "group:paper-gaokao-2022-i:listening.long-form",
-            "locator": {
-              "question": 15,
-              "questionId": "question:listening:15",
-              "option": "A",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 21,
-            "end": 26
-          }
-        },
-        {
-          "exampleId": "w:trend#e-f95cbf4fa7a444ec",
-          "text": "Recently, a leisurely walking trend known as ColorWalk, also referred to as Color Hunting overseas, has gained immense popularity among young people on social media in China and around the world.",
-          "source": {
-            "paperId": "paper-mock-cq-nankai-2026-05-ninth-quality-test",
-            "paperTitle": "重庆市高2026届高三年级第九次质量检测 英语学科试题卷",
-            "groupId": "group:paper-mock-cq-nankai-2026-05-ninth-quality-test:seven-choices",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-mock-cq-nankai-2026-05-ninth-quality-test:seven-choices:1",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 30,
-            "end": 35
-          }
-        },
-        {
-          "exampleId": "w:trend#e-588a2666f68e35f4",
-          "text": "However, a trend on social media, deinfluencing, encourages consumers to be more intentional about their purchases.",
-          "source": {
-            "paperId": "paper-mock-fujian-putian-2026-05-adaptability-exam",
-            "paperTitle": "莆田市2026届高中毕业班适应性练习 英语试题",
-            "groupId": "group:paper-mock-fujian-putian-2026-05-adaptability-exam:reading-c",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-mock-fujian-putian-2026-05-adaptability-exam:reading-c:2",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 11,
-            "end": 16
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:trend#s3",
       "pos": "v.",
       "glossZh": "成为热门话题",
@@ -246,6 +174,6 @@
       "reason": "专门用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

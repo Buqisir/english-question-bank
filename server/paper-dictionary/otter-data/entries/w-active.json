@@ -201,7 +201,7 @@
     {
       "senseId": "w:active#s3",
       "pos": "adj.",
-      "glossZh": "活跃的；正在运作或发挥作用的",
+      "glossZh": "在活动中的；正在运作或发挥作用的",
       "note": "可形容器官、组织、火山或正在使用的账户。",
       "pronunciationId": "w:active#p-main",
       "origin": "gaokao",
@@ -292,6 +292,6 @@
       "reason": "工程或计算机专业义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-24"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

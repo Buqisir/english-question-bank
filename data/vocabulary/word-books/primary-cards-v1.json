@@ -52,7 +52,8 @@
 {"gaokaoEntryId":"gaokao-frequency-2320-extension","headword":"extension","from":"w:extension#s2","to":"w:extension#s3","reason":"按卷数"},
 {"gaokaoEntryId":"gaokao-frequency-2772-choke","headword":"choke","from":"w:choke#s3","to":"w:choke#s1","reason":"按卷数"},
 {"gaokaoEntryId":"gaokao-frequency-2888-nail","headword":"nail","from":"w:nail#s1","to":"w:nail#s2","reason":"按卷数"},
-{"gaokaoEntryId":"gaokao-frequency-2975-noble","headword":"noble","from":"w:noble#s2","to":"w:noble#s1","reason":"按卷数"}
+{"gaokaoEntryId":"gaokao-frequency-2975-noble","headword":"noble","from":"w:noble#s2","to":"w:noble#s1","reason":"按卷数"},
+{"gaokaoEntryId":"gaokao-frequency-1976-skip","headword":"skip","from":"w:skip#s4","to":"w:skip#s1","reason":"按卷数"}
  ],
  "primary": {
 "gaokao-frequency-0001-the": "w:the#s4",

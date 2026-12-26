@@ -38,22 +38,9 @@
   },
   "senses": [
     {
-      "senseId": "w:sustainable#s1",
-      "pos": "adj.",
-      "glossZh": "能长期维持的",
-      "pronunciationId": "w:sustainable#p-main",
-      "origin": "dictionary",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "folded": true,
-      "examples": []
-    },
-    {
       "senseId": "w:sustainable#s2",
       "pos": "adj.",
-      "glossZh": "可持续的；环保的",
+      "glossZh": "可持续的；能长期维持的；环保的",
       "pronunciationId": "w:sustainable#p-main",
       "origin": "dictionary",
       "counts": {
@@ -65,6 +52,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-26"
 }

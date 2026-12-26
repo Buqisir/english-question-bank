@@ -214,12 +214,12 @@
     {
       "senseId": "w:perform#s3",
       "pos": "v.",
-      "glossZh": "表现",
+      "glossZh": "表现；运作（得好或不好）",
       "pronunciationId": "w:perform#p-main",
       "origin": "gaokao",
       "counts": {
         "gaokao": 4,
-        "mock": 25
+        "mock": 33
       },
       "folded": false,
       "examples": [
@@ -281,80 +281,9 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:perform#s4",
-      "pos": "v.",
-      "glossZh": "运作；发挥效能",
-      "pronunciationId": "w:perform#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 8
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:perform#e-32951b80be653f5e",
-          "text": "Most EVs in the world today are powered by lithium-ion (锂离子) batteries, which perform differently in cold and warm weather.",
-          "source": {
-            "paperId": "paper-mock-anhui-hefei-2026-04-second-teaching-quality-test",
-            "paperTitle": "2026年合肥市高三第二次教学质量检测英语试卷",
-            "groupId": "group:paper-mock-anhui-hefei-2026-04-second-teaching-quality-test:reading-d",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-mock-anhui-hefei-2026-04-second-teaching-quality-test:reading-d:2",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 78,
-            "end": 85
-          }
-        },
-        {
-          "exampleId": "w:perform#e-729be17e3a4e6e63",
-          "text": "However, not all panels perform the same in real-life conditions.",
-          "source": {
-            "paperId": "paper-mock-fujian-zhangzhou-2026-05-third-teaching-quality-test",
-            "paperTitle": "漳州市2026届高中毕业年级第三次教学质量检测 英语试题",
-            "groupId": "group:paper-mock-fujian-zhangzhou-2026-05-third-teaching-quality-test:reading-a",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-mock-fujian-zhangzhou-2026-05-third-teaching-quality-test:reading-a:1",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 24,
-            "end": 31
-          }
-        },
-        {
-          "exampleId": "w:perform#e-db57081f90c988fd",
-          "text": "This structure performs reliably on long-distance journeys and complex road conditions, where the combustion engine operates efficiently.",
-          "source": {
-            "paperId": "paper-mock-guangdong-2025-12-second-joint-survey",
-            "paperTitle": "广东省2026届普通高中毕业班第二次调研考试英语",
-            "groupId": "group:paper-mock-guangdong-2025-12-second-joint-survey:reading-a",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-mock-guangdong-2025-12-second-joint-survey:reading-a:3",
-              "sentence": 3
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 15,
-            "end": 23
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

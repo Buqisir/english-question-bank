@@ -55,20 +55,7 @@
     {
       "senseId": "w:quickly#s1",
       "pos": "adv.",
-      "glossZh": "迅速地",
-      "pronunciationId": "w:quickly#p-main",
-      "origin": "dictionary",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "folded": true,
-      "examples": []
-    },
-    {
-      "senseId": "w:quickly#s2",
-      "pos": "adv.",
-      "glossZh": "很快；不久后",
+      "glossZh": "迅速地；很快",
       "pronunciationId": "w:quickly#p-main",
       "origin": "dictionary",
       "counts": {
@@ -80,6 +67,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-26"
 }

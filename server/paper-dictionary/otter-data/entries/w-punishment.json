@@ -62,20 +62,7 @@
     {
       "senseId": "w:punishment#s1",
       "pos": "n.",
-      "glossZh": "惩罚",
-      "pronunciationId": "w:punishment#p-main",
-      "origin": "dictionary",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "folded": true,
-      "examples": []
-    },
-    {
-      "senseId": "w:punishment#s2",
-      "pos": "n.",
-      "glossZh": "处罚；刑罚",
+      "glossZh": "惩罚；处罚；刑罚",
       "pronunciationId": "w:punishment#p-main",
       "origin": "dictionary",
       "counts": {
@@ -100,6 +87,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-23"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

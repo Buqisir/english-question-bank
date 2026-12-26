@@ -65,12 +65,12 @@
     {
       "senseId": "w:small#s1",
       "pos": "adj.",
-      "glossZh": "尺寸小的",
+      "glossZh": "小的（尺寸、规模）",
       "pronunciationId": "w:small#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 34,
-        "mock": 84
+        "gaokao": 50,
+        "mock": 125
       },
       "folded": false,
       "examples": [
@@ -200,77 +200,6 @@
           "target": {
             "start": 53,
             "end": 60
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:small#s3",
-      "pos": "adj.",
-      "glossZh": "规模小的",
-      "pronunciationId": "w:small#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 16,
-        "mock": 41
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:small#e-b601232f39124924",
-          "text": "What is an advantage of a smaller business according to Leaney?",
-          "source": {
-            "paperId": "paper-gaokao-2020-zhejiang-jan",
-            "paperTitle": "2020 年 1 月浙江高考英语",
-            "groupId": "group:paper-gaokao-2020-zhejiang-jan:listening.long-form",
-            "locator": {
-              "question": 16,
-              "questionId": "question:listening:16",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 26,
-            "end": 33
-          }
-        },
-        {
-          "exampleId": "w:small#e-8b079deeb6562fc0",
-          "text": "But the study was small and needs to be repeated with far larger groups of people to determine exactly which aspects of an exercise routine make the biggest difference.",
-          "source": {
-            "paperId": "paper-gaokao-2022-ii",
-            "paperTitle": "2022年普通高等学校招生全国统一考试（新高考全国Ⅱ卷）英语",
-            "groupId": "group:paper-gaokao-2022-ii:reading-d",
-            "locator": {
-              "paragraph": 6,
-              "paragraphId": "block:paper-gaokao-2022-ii:reading-d:6",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 18,
-            "end": 23
-          }
-        },
-        {
-          "exampleId": "w:small#e-1a6c57335fbfc7a6",
-          "text": "Ursula has always called the beautiful small town of Beaverton her home.",
-          "source": {
-            "paperId": "paper-gaokao-2026-zhejiang-jan",
-            "paperTitle": "2026年1月普通高等学校招生全国统一考试英语试卷",
-            "groupId": "group:paper-gaokao-2026-zhejiang-jan:cloze",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-gaokao-2026-zhejiang-jan:cloze:1",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 39,
-            "end": 44
           }
         }
       ]
@@ -464,8 +393,8 @@
       "reason": "专名或仅见于固定说法的少见名词义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-26",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

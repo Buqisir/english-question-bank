@@ -55,20 +55,7 @@
     {
       "senseId": "w:dependence#s1",
       "pos": "n.",
-      "glossZh": "依赖；依靠",
-      "pronunciationId": "w:dependence#p-main",
-      "origin": "dictionary",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "folded": true,
-      "examples": []
-    },
-    {
-      "senseId": "w:dependence#s2",
-      "pos": "n.",
-      "glossZh": "身心依赖；依赖性",
+      "glossZh": "依赖；依靠；依赖性",
       "pronunciationId": "w:dependence#p-main",
       "origin": "dictionary",
       "counts": {
@@ -80,6 +67,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-26"
 }

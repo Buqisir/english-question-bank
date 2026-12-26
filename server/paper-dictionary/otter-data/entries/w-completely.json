@@ -55,20 +55,7 @@
     {
       "senseId": "w:completely#s1",
       "pos": "adv.",
-      "glossZh": "彻底地；完全地",
-      "pronunciationId": "w:completely#p-main",
-      "origin": "dictionary",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "folded": true,
-      "examples": []
-    },
-    {
-      "senseId": "w:completely#s2",
-      "pos": "adv.",
-      "glossZh": "完全；十分",
+      "glossZh": "完全地；彻底地；十分",
       "pronunciationId": "w:completely#p-main",
       "origin": "dictionary",
       "counts": {
@@ -80,6 +67,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-26"
 }

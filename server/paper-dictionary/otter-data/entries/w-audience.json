@@ -49,12 +49,12 @@
     {
       "senseId": "w:audience#s1",
       "pos": "n.",
-      "glossZh": "听众；观众",
+      "glossZh": "听众；观众；读者；受众",
       "pronunciationId": "w:audience#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 26,
-        "mock": 81
+        "gaokao": 34,
+        "mock": 100
       },
       "folded": false,
       "examples": [
@@ -118,77 +118,6 @@
       ]
     },
     {
-      "senseId": "w:audience#s2",
-      "pos": "n.",
-      "glossZh": "读者；受众；服务对象",
-      "pronunciationId": "w:audience#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 8,
-        "mock": 19
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:audience#e-1ac5ae82b04f56f4",
-          "text": "When children write for real audiences and real purposes, they can learn to choose their words accordingly.",
-          "source": {
-            "paperId": "paper-gaokao-2022-zhejiang-jun",
-            "paperTitle": "2022 年 6 月浙江高考英语",
-            "groupId": "group:paper-gaokao-2022-zhejiang-jun:seven-choices",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-gaokao-2022-zhejiang-jun:seven-choices:3",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 29,
-            "end": 38
-          }
-        },
-        {
-          "exampleId": "w:audience#e-c5c732da4b680601",
-          "text": "Written communication will give your audience more time to review it, think it over, and follow up with questions.",
-          "source": {
-            "paperId": "paper-gaokao-2025-zhejiang-jan",
-            "paperTitle": "2025年1月普通高等学校招生全国统一考试英语",
-            "groupId": "group:paper-gaokao-2025-zhejiang-jan:seven-choices",
-            "locator": {
-              "paragraph": 10,
-              "paragraphId": "block:paper-gaokao-2025-zhejiang-jan:seven-choices:10",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 37,
-            "end": 45
-          }
-        },
-        {
-          "exampleId": "w:audience#e-cc7a8973f4c712b6",
-          "text": "Deinfluencers are content creators that try to educate and inform their audience about whether those purchases are really worth it.",
-          "source": {
-            "paperId": "paper-mock-fujian-putian-2026-05-adaptability-exam",
-            "paperTitle": "莆田市2026届高中毕业班适应性练习 英语试题",
-            "groupId": "group:paper-mock-fujian-putian-2026-05-adaptability-exam:reading-c",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-mock-fujian-putian-2026-05-adaptability-exam:reading-c:3",
-              "sentence": 3
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 72,
-            "end": 80
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:audience#s3",
       "pos": "n.",
       "glossZh": "正式会见；觐见",
@@ -209,6 +138,6 @@
       "reason": "历史专名。"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

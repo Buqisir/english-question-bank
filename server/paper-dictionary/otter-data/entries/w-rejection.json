@@ -60,22 +60,9 @@
   },
   "senses": [
     {
-      "senseId": "w:rejection#s1",
-      "pos": "n.",
-      "glossZh": "拒绝",
-      "pronunciationId": "w:rejection#p-main",
-      "origin": "dictionary",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "folded": true,
-      "examples": []
-    },
-    {
       "senseId": "w:rejection#s2",
       "pos": "n.",
-      "glossZh": "被拒",
+      "glossZh": "拒绝；被拒",
       "pronunciationId": "w:rejection#p-main",
       "origin": "dictionary",
       "counts": {
@@ -87,6 +74,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-26"
 }

@@ -69,12 +69,12 @@
     {
       "senseId": "w:skip#s1",
       "pos": "v.",
-      "glossZh": "跳过",
+      "glossZh": "跳过；略过；不参加",
       "pronunciationId": "w:skip#p-main",
       "origin": "mock",
       "counts": {
         "gaokao": 0,
-        "mock": 16
+        "mock": 36
       },
       "folded": false,
       "examples": [
@@ -115,21 +115,7 @@
             "start": 46,
             "end": 54
           }
-        }
-      ]
-    },
-    {
-      "senseId": "w:skip#s2",
-      "pos": "v.",
-      "glossZh": "不参加",
-      "pronunciationId": "w:skip#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 20
-      },
-      "folded": false,
-      "examples": [
+        },
         {
           "exampleId": "w:skip#e-7387fea9345dbd4c",
           "text": "Whether it’s skipping a follow-up doctor’s appointment or refusing to read an unsettling news article, this tendency has a name: the “Ostrich (鸵鸟) Effect,” just like the bird supposedly burying its head in the sand.",
@@ -147,26 +133,6 @@
           "target": {
             "start": 13,
             "end": 21
-          }
-        },
-        {
-          "exampleId": "w:skip#e-98039f1979b35b13",
-          "text": "Skip the lecture.",
-          "source": {
-            "paperId": "paper-mock-fujian-quanzhou-2026-05-graduating-adaptability-exam",
-            "paperTitle": "泉州市2026届高中毕业班适应性练习卷 英语试题",
-            "groupId": "group:paper-mock-fujian-quanzhou-2026-05-graduating-adaptability-exam:listening.long-form",
-            "locator": {
-              "question": 13,
-              "questionId": "question:listening:13",
-              "option": "C",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 0,
-            "end": 4
           }
         }
       ]
@@ -441,6 +407,6 @@
       "reason": "行业或地区义、专名"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

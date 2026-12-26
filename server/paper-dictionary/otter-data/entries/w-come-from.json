@@ -42,14 +42,14 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-26",
   "headword": "come from",
   "senses": [
     {
       "senseId": "w:come-from#s1",
       "pos": "短语",
-      "glossZh": "来自；出身于（某地或某种背景）",
+      "glossZh": "（人）来自；出身于",
       "origin": "gaokao",
       "folded": false,
       "legacySenseIds": [],
@@ -158,7 +158,7 @@
     {
       "senseId": "w:come-from#s2",
       "pos": "短语",
-      "glossZh": "源于；由……产生",
+      "glossZh": "（事物）来自；源于；由……产生",
       "origin": "gaokao",
       "folded": false,
       "legacySenseIds": [

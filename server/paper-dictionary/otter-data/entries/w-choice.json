@@ -82,12 +82,12 @@
     {
       "senseId": "w:choice#s1",
       "pos": "n.",
-      "glossZh": "选择；挑选；选择权；选择的余地",
+      "glossZh": "选择；选择权；选中的或可选的人、事物",
       "pronunciationId": "w:choice#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 23,
-        "mock": 144
+        "gaokao": 35,
+        "mock": 185
       },
       "folded": false,
       "examples": [
@@ -152,77 +152,6 @@
       ]
     },
     {
-      "senseId": "w:choice#s3",
-      "pos": "n.",
-      "glossZh": "被选中的人或事物；可供选择的人或事物",
-      "pronunciationId": "w:choice#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 12,
-        "mock": 41
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:choice#e-2c5838c5bb074e15",
-          "text": "The food choices were almost as diverse as the students.",
-          "source": {
-            "paperId": "paper-gaokao-2022-zhejiang-jun",
-            "paperTitle": "2022 年 6 月浙江高考英语",
-            "groupId": "group:paper-gaokao-2022-zhejiang-jun:reading-a",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-gaokao-2022-zhejiang-jun:reading-a:1",
-              "sentence": 5
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 9,
-            "end": 16
-          }
-        },
-        {
-          "exampleId": "w:choice#e-1f064b0a10b0f617",
-          "text": "While farmer’s markets are a solid choice to reduce the journey, Babylon Micro-Farm (BMF) shortens it even more.",
-          "source": {
-            "paperId": "paper-gaokao-2024-ii",
-            "paperTitle": "2024年普通高等学校招生全国统一考试英语（新课标II卷）",
-            "groupId": "group:paper-gaokao-2024-ii:reading-c",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-gaokao-2024-ii:reading-c:1",
-              "sentence": 3
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 35,
-            "end": 41
-          }
-        },
-        {
-          "exampleId": "w:choice#e-7fad44c541be4ff4",
-          "text": "Their first choice is to take flight.",
-          "source": {
-            "paperId": "paper-gaokao-2024-nine-provinces-jan",
-            "paperTitle": "2024年1月九省联考英语",
-            "groupId": "group:paper-gaokao-2024-nine-provinces-jan:reading-b",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-gaokao-2024-nine-provinces-jan:reading-b:3",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 12,
-            "end": 18
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:choice#s4",
       "pos": "adj.",
       "glossZh": "精选的；优质的",
@@ -262,6 +191,6 @@
       "reason": "数学术语、缩写或专名"
     }
   ],
-  "version": 4,
+  "version": 5,
   "updatedAt": "2026-12-26"
 }

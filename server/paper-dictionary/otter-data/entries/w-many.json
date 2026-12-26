@@ -58,13 +58,13 @@
   "senses": [
     {
       "senseId": "w:many#s1",
-      "pos": "det.",
-      "glossZh": "许多",
+      "pos": "det. / pron.",
+      "glossZh": "许多；许多人或事物",
       "pronunciationId": "w:many#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 126,
-        "mock": 123
+        "gaokao": 163,
+        "mock": 143
       },
       "folded": false,
       "examples": [
@@ -198,77 +198,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:many#s3",
-      "pos": "pron.",
-      "glossZh": "许多人或事物",
-      "pronunciationId": "w:many#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 37,
-        "mock": 20
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:many#e-b906551a72e9adeb",
-          "text": "Many of their families were struggling to make ends meet.",
-          "source": {
-            "paperId": "paper-gaokao-2020-i",
-            "paperTitle": "2020年普通高等学校招生全国统一考试（新高考Ⅰ）英语试题",
-            "groupId": "group:paper-gaokao-2020-i:writing-continuation",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-gaokao-2020-i:writing-continuation:material-1",
-              "sentence": 3
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 0,
-            "end": 4
-          }
-        },
-        {
-          "exampleId": "w:many#e-5ef348626025cbc9",
-          "text": "Rome can be pricey for travelers, which is why many choose to stay in a hostel（旅社）.",
-          "source": {
-            "paperId": "paper-gaokao-2021-i",
-            "paperTitle": "2021年普通高等学校招生全国统一考试英语",
-            "groupId": "group:paper-gaokao-2021-i:reading-a",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-gaokao-2021-i:reading-a:1",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 47,
-            "end": 51
-          }
-        },
-        {
-          "exampleId": "w:many#e-fa4645a1b470f8ff",
-          "text": "Besides, working in the garden seems to have a calming effect on Jaramillo’s special education students, many of whom have emotional control issues.",
-          "source": {
-            "paperId": "paper-gaokao-2023-ii",
-            "paperTitle": "2023年普通高等学校招生全国统一考试英语（新课标Ⅱ卷）",
-            "groupId": "group:paper-gaokao-2023-ii:reading-b",
-            "locator": {
-              "paragraph": 5,
-              "paragraphId": "block:paper-gaokao-2023-ii:reading-b:5",
-              "sentence": 3
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 105,
-            "end": 109
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -277,8 +206,8 @@
       "reason": "专名"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-26",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

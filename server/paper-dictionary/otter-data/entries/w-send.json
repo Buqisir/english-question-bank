@@ -69,85 +69,14 @@
   },
   "senses": [
     {
-      "senseId": "w:send#s1",
-      "pos": "v.",
-      "glossZh": "寄送",
-      "pronunciationId": "w:send#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 15,
-        "mock": 27
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:send#e-ef7e77300fc72e28",
-          "text": "“You know that big box of corn Uncle John sent us?",
-          "source": {
-            "paperId": "paper-gaokao-2020-i",
-            "paperTitle": "2020年普通高等学校招生全国统一考试（新高考Ⅰ）英语试题",
-            "groupId": "group:paper-gaokao-2020-i:writing-continuation",
-            "locator": {
-              "paragraph": 9,
-              "paragraphId": "block:paper-gaokao-2020-i:writing-continuation:material-8",
-              "sentence": 4
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 42,
-            "end": 46
-          }
-        },
-        {
-          "exampleId": "w:send#e-4f49381a85af70e3",
-          "text": "\"I often send postcards to family and friends,\" he says to China Daily, \"but you can imagine that after a while, you never receive as many as you send, and you realize that not everyone is into it __32__” Seeking other like-minded souls, however, Paulo started looking in a somewhat unlikely place: online.",
-          "source": {
-            "paperId": "paper-gaokao-2021-zhejiang-jun",
-            "paperTitle": "2021 年 6 月浙江高考英语",
-            "groupId": "group:paper-gaokao-2021-zhejiang-jun:seven-choices",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-gaokao-2021-zhejiang-jun:seven-choices:3",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 9,
-            "end": 13
-          }
-        },
-        {
-          "exampleId": "w:send#e-f7b891c7c2290dba",
-          "text": "In the past year, Detrinidad sent out more than 70,000 plants.",
-          "source": {
-            "paperId": "paper-gaokao-2025-ii",
-            "paperTitle": "2025年普通高等学校招生全国统一考试（新课标Ⅱ）英语试题",
-            "groupId": "group:paper-gaokao-2025-ii:reading-c",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-gaokao-2025-ii:reading-c:1",
-              "sentence": 3
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 29,
-            "end": 33
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:send#s2",
       "pos": "v.",
-      "glossZh": "发送（消息等）",
+      "glossZh": "寄；送；发送",
       "pronunciationId": "w:send#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 16,
-        "mock": 70
+        "gaokao": 31,
+        "mock": 97
       },
       "folded": false,
       "examples": [
@@ -424,8 +353,8 @@
       "reason": "运动专门义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-26",
   "relatedPhrases": [
     "w:send-back",
     "w:send-for",

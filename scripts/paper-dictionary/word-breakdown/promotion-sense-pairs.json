@@ -1647,13 +1647,6 @@
      "w:punishment#s3": "These boots can take a lot of punishment on rocky paths."
     },
     "swap": "不许看电视是受罚；靴子经得起的是磨损，不是挨罚。"
-   },
-   "s2/s3": {
-    "examples": {
-     "w:punishment#s2": "The judge decided on a lighter punishment.",
-     "w:punishment#s3": "These boots can take a lot of punishment on rocky paths."
-    },
-    "swap": "法官定的是刑罚；靴子不受「刑罚」。"
    }
   },
   "w:renew": {
@@ -1670,13 +1663,6 @@
      "w:renew#s4": "You can renew your library books online."
     },
     "swap": "毛巾是换新的，不是「续借」；续借的书没有换成另一本。"
-   },
-   "s3/s4": {
-    "examples": {
-     "w:renew#s3": "They renewed their friendship after ten years.",
-     "w:renew#s4": "You can renew your library books online."
-    },
-    "swap": "友谊是重新开始，不能「续借」；书一直借着，不是「重新开始」。"
    }
   },
   "w:rental": {
@@ -3819,9 +3805,6 @@
   "w:awareness": [
    "s1/s2"
   ],
-  "w:baseline": [
-   "s1/s2"
-  ],
   "w:basically": [
    "s1/s2"
   ],
@@ -3835,9 +3818,6 @@
    "s1/s3"
   ],
   "w:brightness": [
-   "s1/s2"
-  ],
-  "w:carefully": [
    "s1/s2"
   ],
   "w:cater": [
@@ -3861,9 +3841,6 @@
   "w:combination": [
    "s1/s2"
   ],
-  "w:completely": [
-   "s1/s2"
-  ],
   "w:confirmation": [
    "s1/s2"
   ],
@@ -3877,9 +3854,6 @@
    "s1/s2"
   ],
   "w:consistently": [
-   "s1/s2"
-  ],
-  "w:constantly": [
    "s1/s2"
   ],
   "w:constructive": [
@@ -3912,9 +3886,6 @@
    "s1/s2"
   ],
   "w:demonstration": [
-   "s1/s2"
-  ],
-  "w:dependence": [
    "s1/s2"
   ],
   "w:developer": [
@@ -3988,9 +3959,6 @@
   "w:equally": [
    "s1/s2"
   ],
-  "w:establish": [
-   "s3/s8"
-  ],
   "w:exception": [
    "s1/s2"
   ],
@@ -4031,9 +3999,6 @@
    "s1/s2"
   ],
   "w:freezer": [
-   "s1/s2"
-  ],
-  "w:generally": [
    "s1/s2"
   ],
   "w:geometric": [
@@ -4096,9 +4061,6 @@
   "w:inference": [
    "s1/s2"
   ],
-  "w:informal": [
-   "s1/s2"
-  ],
   "w:inspect": [
    "s1/s2"
   ],
@@ -4112,9 +4074,6 @@
    "s1/s2"
   ],
   "w:intensive": [
-   "s1/s2"
-  ],
-  "w:interactive": [
    "s1/s2"
   ],
   "w:interpretation": [
@@ -4213,9 +4172,6 @@
   "w:poisonous": [
    "s1/s2"
   ],
-  "w:possibility": [
-   "s1/s2"
-  ],
   "w:prayer": [
    "s1/s2"
   ],
@@ -4231,17 +4187,11 @@
   "w:protection": [
    "s1/s2"
   ],
-  "w:punishment": [
-   "s1/s2"
-  ],
   "w:purposeful": [
    "s1/s2"
   ],
   "w:quicken": [
    "s2/s3"
-  ],
-  "w:quickly": [
-   "s1/s2"
   ],
   "w:reasonable": [
    "s1/s2"
@@ -4253,9 +4203,6 @@
    "s1/s3"
   ],
   "w:reduction": [
-   "s1/s2"
-  ],
-  "w:rejection": [
    "s1/s2"
   ],
   "w:relation": [
@@ -4292,9 +4239,6 @@
    "s1/s2"
   ],
   "w:reunion": [
-   "s1/s2"
-  ],
-  "w:reuse": [
    "s1/s2"
   ],
   "w:reviewer": [
@@ -4336,9 +4280,6 @@
   "w:smoky": [
    "s1/s2"
   ],
-  "w:softly": [
-   "s1/s2"
-  ],
   "w:specialize": [
    "s1/s2"
   ],
@@ -4375,9 +4316,6 @@
   "w:survivor": [
    "s1/s2"
   ],
-  "w:sustainable": [
-   "s1/s2"
-  ],
   "w:symbolize": [
    "s1/s2"
   ],
@@ -4390,13 +4328,7 @@
   "w:tighten": [
    "s1/s2"
   ],
-  "w:timeless": [
-   "s1/s2"
-  ],
   "w:timely": [
-   "s1/s2"
-  ],
-  "w:tourism": [
    "s1/s2"
   ],
   "w:transformation": [
@@ -4423,9 +4355,6 @@
    "s1/s2"
   ],
   "w:unity": [
-   "s1/s2"
-  ],
-  "w:universal": [
    "s1/s2"
   ],
   "w:unlike": [
@@ -4970,9 +4899,7 @@
    "s2/s3"
   ],
   "w:extreme": [
-   "s1/s2",
-   "s1/s3",
-   "s2/s3"
+   "s1/s2"
   ],
   "w:fairly": [
    "s1/s2"
@@ -5577,9 +5504,7 @@
    "s1/s2"
   ],
   "w:renew": [
-   "s1/s2",
-   "s1/s3",
-   "s2/s3"
+   "s1/s2"
   ],
   "w:renewable": [
    "s1/s2"

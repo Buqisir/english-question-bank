@@ -66,12 +66,12 @@
     {
       "senseId": "w:ruin#s1",
       "pos": "v.",
-      "glossZh": "毁坏",
+      "glossZh": "毁坏；毁掉；使扫兴",
       "pronunciationId": "w:ruin#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 2,
-        "mock": 25
+        "gaokao": 4,
+        "mock": 32
       },
       "folded": false,
       "examples": [
@@ -130,77 +130,6 @@
           "target": {
             "start": 19,
             "end": 23
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:ruin#s2",
-      "pos": "v.",
-      "glossZh": "使扫兴",
-      "pronunciationId": "w:ruin#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 2,
-        "mock": 7
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:ruin#e-18030df18639ae04",
-          "text": "Who hasn’t received an email so annoying that it ruined an entire day?",
-          "source": {
-            "paperId": "paper-gaokao-2020-national-ii",
-            "paperTitle": "2020年普通高等学校招生全国统一考试英语（全国Ⅱ卷）",
-            "groupId": "group:paper-gaokao-2020-national-ii:seven-choices",
-            "locator": {
-              "paragraph": 5,
-              "paragraphId": "block:paper-gaokao-2020-national-ii:seven-choices:6",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 49,
-            "end": 55
-          }
-        },
-        {
-          "exampleId": "w:ruin#e-54c14c0b59f31758",
-          "text": "It is not my intention to point out the central theme of each of the plays in this collection, for that would, indeed, ruin the pleasure of reading, discussing, and thinking about the plays and the effectiveness of the playwright.",
-          "source": {
-            "paperId": "paper-gaokao-2020-zhejiang-jul",
-            "paperTitle": "2020 年 7 月浙江高考英语",
-            "groupId": "group:paper-gaokao-2020-zhejiang-jul:reading-a",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-gaokao-2020-zhejiang-jul:reading-a:2",
-              "sentence": 3
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 119,
-            "end": 123
-          }
-        },
-        {
-          "exampleId": "w:ruin#e-477963c151333e83",
-          "text": "Mary’s mom commented quietly that the delay seemed to have ruined everyone’s mood.",
-          "source": {
-            "paperId": "paper-mock-fujian-prestigious-schools-2026-02-entrance-exam",
-            "paperTitle": "福建名校联盟全国优质校2026届高三二月大联考英语试题",
-            "groupId": "group:paper-mock-fujian-prestigious-schools-2026-02-entrance-exam:writing-continuation",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-mock-fujian-prestigious-schools-2026-02-entrance-exam:writing-continuation:2",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 59,
-            "end": 65
           }
         }
       ]
@@ -310,6 +239,6 @@
       "reason": "少见旧义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

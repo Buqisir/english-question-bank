@@ -141,12 +141,12 @@
     {
       "senseId": "w:train#s2",
       "pos": "v.",
-      "glossZh": "训练",
+      "glossZh": "训练；锻炼",
       "pronunciationId": "w:train#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 13,
-        "mock": 89
+        "gaokao": 21,
+        "mock": 104
       },
       "folded": false,
       "examples": [
@@ -230,79 +230,6 @@
       ]
     },
     {
-      "senseId": "w:train#s3",
-      "pos": "v.",
-      "glossZh": "锻炼",
-      "pronunciationId": "w:train#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 8,
-        "mock": 15
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:train#e-deac252dc79a4630",
-          "text": "You’ll work harder if you train with someone else.",
-          "source": {
-            "paperId": "paper-gaokao-2022-i",
-            "paperTitle": "2022年普通高等学校招生全国统一考试英语（新高考Ⅰ卷）",
-            "groupId": "group:paper-gaokao-2022-i:seven-choices",
-            "locator": {
-              "question": 36,
-              "questionId": "question:paper-gaokao-2022-i:36",
-              "option": "C",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 26,
-            "end": 31
-          }
-        },
-        {
-          "exampleId": "w:train#e-bcaa0dc67fb9bae1",
-          "text": "Train on bicycles.",
-          "source": {
-            "paperId": "paper-gaokao-2025-eight-provinces-jan",
-            "paperTitle": "2025年高考综合改革适应性演练英语",
-            "groupId": "group:paper-gaokao-2025-eight-provinces-jan:reading-d",
-            "locator": {
-              "question": 33,
-              "questionId": "question:paper-gaokao-2025-eight-provinces-jan:33",
-              "option": "A",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 0,
-            "end": 5
-          }
-        },
-        {
-          "exampleId": "w:train#e-4c07e0f1caff7554",
-          "text": "How long does Steve train each day?",
-          "source": {
-            "paperId": "paper-gaokao-2025-zhejiang-jan",
-            "paperTitle": "2025年1月普通高等学校招生全国统一考试英语",
-            "groupId": "group:paper-gaokao-2025-zhejiang-jan:listening.long-form",
-            "locator": {
-              "question": 7,
-              "questionId": "question:listening:7",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 20,
-            "end": 25
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:train#s4",
       "pos": "v.",
       "glossZh": "训练模型",
@@ -374,8 +301,8 @@
       "reason": "罕用或专业"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-21",
+  "version": 5,
+  "updatedAt": "2026-12-26",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

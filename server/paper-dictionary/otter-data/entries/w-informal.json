@@ -40,20 +40,7 @@
     {
       "senseId": "w:informal#s1",
       "pos": "adj.",
-      "glossZh": "非正式的；不拘礼的",
-      "pronunciationId": "w:informal#p-main",
-      "origin": "dictionary",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "folded": true,
-      "examples": []
-    },
-    {
-      "senseId": "w:informal#s2",
-      "pos": "adj.",
-      "glossZh": "日常的；随便的",
+      "glossZh": "非正式的；随便的；日常的",
       "pronunciationId": "w:informal#p-main",
       "origin": "dictionary",
       "counts": {
@@ -65,6 +52,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-26"
 }

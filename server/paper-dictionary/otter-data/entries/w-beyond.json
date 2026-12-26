@@ -113,12 +113,12 @@
     {
       "senseId": "w:beyond#s2",
       "pos": "prep. / adv.",
-      "glossZh": "超出；超过；越过（范围、阶段等）",
+      "glossZh": "超出（范围、阶段、能力、理解等）；超过；越过",
       "pronunciationId": "w:beyond#p-main",
       "origin": "gaokao",
       "counts": {
         "gaokao": 9,
-        "mock": 116
+        "mock": 130
       },
       "folded": false,
       "examples": [
@@ -251,39 +251,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:beyond#s4",
-      "pos": "prep.",
-      "glossZh": "超出能力或理解范围",
-      "pronunciationId": "w:beyond#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 14
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:beyond#e-95787b384e3a3af3",
-          "text": "It aims to push learners slightly beyond their current abilities rather than keeping them within familiar routines.",
-          "source": {
-            "paperId": "paper-mock-fujian-2026-01-first-quality-test",
-            "paperTitle": "福建省厦门市、龙岩市、三明市、南平市、宁德市、福州市部分学校2026届高中毕业班第一次质量检测英语",
-            "groupId": "group:paper-mock-fujian-2026-01-first-quality-test:seven-choices",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-mock-fujian-2026-01-first-quality-test:seven-choices:1",
-              "sentence": 3
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 34,
-            "end": 40
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -292,8 +259,8 @@
       "reason": "文学或宗教用法。"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-26",
   "relatedPhrases": [
     "w:look-beyond",
     "w:see-beyond"

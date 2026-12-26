@@ -65,12 +65,12 @@
     {
       "senseId": "w:identify#s1",
       "pos": "v.",
-      "glossZh": "识别；认出",
+      "glossZh": "识别；认出；找出；确定",
       "pronunciationId": "w:identify#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 6,
-        "mock": 87
+        "gaokao": 11,
+        "mock": 178
       },
       "folded": false,
       "examples": [
@@ -129,77 +129,6 @@
           "target": {
             "start": 12,
             "end": 20
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:identify#s2",
-      "pos": "v.",
-      "glossZh": "查明；确定",
-      "pronunciationId": "w:identify#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 5,
-        "mock": 91
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:identify#e-01a0db39b5495941",
-          "text": "Louise Hartley, who is leading the Tiny Forest project in the UK, explains that the process begins by identifying areas in which a tiny forest could have the biggest influence.",
-          "source": {
-            "paperId": "paper-gaokao-2022-zhejiang-jun",
-            "paperTitle": "2022 年 6 月浙江高考英语",
-            "groupId": "group:paper-gaokao-2022-zhejiang-jun:reading-b",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-gaokao-2022-zhejiang-jun:reading-b:4",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 102,
-            "end": 113
-          }
-        },
-        {
-          "exampleId": "w:identify#e-8e1a646f49264542",
-          "text": "The work helps researchers identify ideal places to plant milkweed and other vegetation that are important to the life cycle of West Coast monarch butterflies.",
-          "source": {
-            "paperId": "paper-gaokao-2023-four-provinces-feb",
-            "paperTitle": "2023年2月四省联考英语",
-            "groupId": "group:paper-gaokao-2023-four-provinces-feb:reading-c",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-gaokao-2023-four-provinces-feb:reading-c:4",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 27,
-            "end": 35
-          }
-        },
-        {
-          "exampleId": "w:identify#e-64fba83e1e89bee0",
-          "text": "She identified two distinct groups: high and low intensity speakers.",
-          "source": {
-            "paperId": "paper-gaokao-2023-four-provinces-feb",
-            "paperTitle": "2023年2月四省联考英语",
-            "groupId": "group:paper-gaokao-2023-four-provinces-feb:reading-d",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-gaokao-2023-four-provinces-feb:reading-d:3",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 4,
-            "end": 14
           }
         }
       ]
@@ -273,8 +202,8 @@
     }
   ],
   "droppedSenses": [],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-26",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

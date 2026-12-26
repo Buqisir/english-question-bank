@@ -55,20 +55,7 @@
     {
       "senseId": "w:timeless#s1",
       "pos": "adj.",
-      "glossZh": "永恒的；不过时的",
-      "pronunciationId": "w:timeless#p-main",
-      "origin": "dictionary",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "folded": true,
-      "examples": []
-    },
-    {
-      "senseId": "w:timeless#s2",
-      "pos": "adj.",
-      "glossZh": "历久弥新的；不过时的",
+      "glossZh": "永恒的；不过时的；历久弥新的",
       "pronunciationId": "w:timeless#p-main",
       "origin": "dictionary",
       "counts": {
@@ -80,6 +67,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-26"
 }

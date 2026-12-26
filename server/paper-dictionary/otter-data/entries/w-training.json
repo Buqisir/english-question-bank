@@ -52,12 +52,12 @@
     {
       "senseId": "w:training#s1",
       "pos": "n.",
-      "glossZh": "训练",
+      "glossZh": "训练；培训",
       "pronunciationId": "w:training#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 34,
-        "mock": 57
+        "gaokao": 42,
+        "mock": 146
       },
       "folded": false,
       "examples": [
@@ -119,78 +119,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:training#s2",
-      "pos": "n.",
-      "glossZh": "培训",
-      "pronunciationId": "w:training#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 8,
-        "mock": 89
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:training#e-9d797b7100baafd4",
-          "text": "Instructors are passionate educators who are experts in their fields and have undergone training and a background check.",
-          "source": {
-            "paperId": "paper-gaokao-2023-zhejiang-jan",
-            "paperTitle": "2023年1月浙江高考英语",
-            "groupId": "group:paper-gaokao-2023-zhejiang-jan:reading-a",
-            "locator": {
-              "paragraph": 15,
-              "paragraphId": "block:paper-gaokao-2023-zhejiang-jan:reading-a:15",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 88,
-            "end": 96
-          }
-        },
-        {
-          "exampleId": "w:training#e-a8a378bc5263e288",
-          "text": "Training and tools will be provided.",
-          "source": {
-            "paperId": "paper-gaokao-2024-i",
-            "paperTitle": "2024年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
-            "groupId": "group:paper-gaokao-2024-i:reading-a",
-            "locator": {
-              "paragraph": 11,
-              "paragraphId": "block:paper-gaokao-2024-i:reading-a:11",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 0,
-            "end": 8
-          }
-        },
-        {
-          "exampleId": "w:training#e-48c5b483ece928de",
-          "text": "It offers training for doctors.",
-          "source": {
-            "paperId": "paper-gaokao-2024-national-a",
-            "paperTitle": "2024 年普通高等学校招生全国统一考试英语（全国甲卷）",
-            "groupId": "group:paper-gaokao-2024-national-a:reading-c",
-            "locator": {
-              "question": 29,
-              "questionId": "question:paper-gaokao-2024-national-a:29",
-              "option": "B",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 10,
-            "end": 18
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -199,6 +127,6 @@
       "reason": "技术义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-12-21"
+  "version": 4,
+  "updatedAt": "2026-12-26"
 }

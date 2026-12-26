@@ -68,12 +68,12 @@
     {
       "senseId": "w:include#s1",
       "pos": "v.",
-      "glossZh": "包括；包含",
+      "glossZh": "包括；包含；把……列入",
       "pronunciationId": "w:include#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 26,
-        "mock": 104
+        "gaokao": 33,
+        "mock": 128
       },
       "folded": false,
       "examples": [
@@ -132,77 +132,6 @@
           "target": {
             "start": 9,
             "end": 17
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:include#s2",
-      "pos": "v.",
-      "glossZh": "纳入；把……列入范围",
-      "pronunciationId": "w:include#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 7,
-        "mock": 24
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:include#e-dda3e360294101b2",
-          "text": "To show the versatility(多面性) of the short play, I have included a guidance play, a radio play and a television play.",
-          "source": {
-            "paperId": "paper-gaokao-2020-zhejiang-jul",
-            "paperTitle": "2020 年 7 月浙江高考英语",
-            "groupId": "group:paper-gaokao-2020-zhejiang-jul:reading-a",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-gaokao-2020-zhejiang-jul:reading-a:2",
-              "sentence": 6
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 55,
-            "end": 63
-          }
-        },
-        {
-          "exampleId": "w:include#e-a3c5f24577da0901",
-          "text": "“Everyone can play a part in reducing waste, whether by not purchasing more food than necessary in your weekly shopping or by asking restaurants to not include the side dish you won’t eat,” Curtin says.",
-          "source": {
-            "paperId": "paper-gaokao-2022-i",
-            "paperTitle": "2022年普通高等学校招生全国统一考试英语（新高考Ⅰ卷）",
-            "groupId": "group:paper-gaokao-2022-i:reading-b",
-            "locator": {
-              "paragraph": 5,
-              "paragraphId": "reading-b-5",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 152,
-            "end": 159
-          }
-        },
-        {
-          "exampleId": "w:include#e-1901248a09668cd4",
-          "text": "Today, more than 70 countries have included the Chinese language in their education systems.",
-          "source": {
-            "paperId": "paper-gaokao-2025-eight-provinces-jan",
-            "paperTitle": "2025年高考综合改革适应性演练英语",
-            "groupId": "group:paper-gaokao-2025-eight-provinces-jan:grammar-fill",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-gaokao-2025-eight-provinces-jan:grammar-fill:4",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 35,
-            "end": 43
           }
         }
       ]
@@ -287,6 +216,6 @@
       "reason": "旧义或技术用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

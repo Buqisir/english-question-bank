@@ -156,7 +156,7 @@ function reviewedPlace(row, image, caption) {
   if (!fix) return placeImage(row, image, caption)
   if (fix.action === 'sentence') return placeImage(row, image, captionFrom(fix.sentence))
   if (fix.action === 'drop') return row.otherImages.push({ ...image, caption, display: false, displayReason: 'caption-review-drop' })
-  const target = rowFor(fix.to)
+  const target = rowFor(resolveSense(fix.to).senseId ?? fix.to)
   if (image.fromWord) addWord(target, image.fromWord)
   // tags = 看过真图写的有没有人、场景类别：早期批次没写标签，推出来的不能进轮换；写了就按写的算。
   const tags = fix.tags ? { ...fix.tags, tagSource: 'reviewed' } : {}
@@ -324,7 +324,7 @@ for (const n of REGISTERED_BATCHES) {
       // 免得已上线的 v3 主图退回 Koboyo；没记 replaces 的（旧图画错，不显示）不会走到这里，Koboyo 照旧当主图，记 promotePending。
       const fix = reviewFix(row, image, usableCaption)
       if (fix?.action === 'drop') { row.otherImages.push({ ...image, caption: usableCaption, display: false, displayReason: 'caption-review-drop' }); continue }
-      if (fix?.action === 'move') { movedImages.push({ target: rowFor(fix.to), image: { ...image, captionMovedFrom: row.senseId }, caption: usableCaption }); continue }
+      if (fix?.action === 'move') { movedImages.push({ target: rowFor(resolveSense(fix.to).senseId ?? fix.to), image: { ...image, captionMovedFrom: row.senseId }, caption: usableCaption }); continue }
       // 同一词条里并掉的义项，轮换图不直接进新家的轮换，和它的主图一起在后面挑。
       if (sameEntryMerge(movedFrom, senseId)) { withdrawnImages.push({ row, image, spare: true, caption: fix?.sentence ? captionFrom(fix.sentence) : usableCaption }); continue }
       ;(row.rotation ??= []).push({ ...image, caption: fix?.sentence ? captionFrom(fix.sentence) : usableCaption, ...(item.promotesToPrimary ? { promotesToPrimary: true } : {}) })
@@ -342,8 +342,10 @@ for (const n of REGISTERED_BATCHES) {
 // 才进轮换；其余收进 otherImages（内容线程 12-26 定）。
 const ROTATION_MAX = 2
 const bookSenses = new Set(readJson('data/vocabulary/word-books/books/gaokao-core-v1.json').items.map((item) => resolveSense(item.cards[0].slice('sense:'.length).split('#').slice(1).join('#')).senseId))
+// 不在高中主卡上、也换掉旧图标的：指导词图绘制与背词 12-26 逐张看过，只换这三个（small、machine、study 的新图只占新释义的一角）。
+const UPGRADE_ICON = new Set(['w:watch#s1', 'w:training#s1', 'w:send#s2'])
 for (const { row, image, caption, spare } of withdrawnImages) {
-  const upgradesIcon = bookSenses.has(row.senseId) && row.image?.style === 'koboyo-icon' && image.style === 'eqb-v3' && image.display && caption
+  const upgradesIcon = (bookSenses.has(row.senseId) || UPGRADE_ICON.has(row.senseId)) && row.image?.style === 'koboyo-icon' && image.style === 'eqb-v3' && image.display && caption
   if (!row.image?.display || (row.image.movedFrom && !spare) || upgradesIcon) { placeImage(row, image, caption); continue }
   const shown = [{ ...row.image, caption: row.caption }, ...(row.rotation ?? [])]
   const fits = !sameEntryMerge(image.movedFrom, row.senseId) ? image.display && image.styleVersion === 3 && caption && !shown.some((img) => img.scene === image.scene)
@@ -375,7 +377,7 @@ for (const [senseId, marks] of promoteMarks) {
   for (const mark of marks) if (mark.slot !== 'rotation' || mark.styleVersion !== 3) problems.push({ kind: 'promote-not-v3-rotation', senseId, mark })
 }
 for (const row of rows.values()) {
-  const reviewed = row.image?.display && row.image.style !== 'koboyo-icon' ? undefined : reviewPromote.get(row.senseId)
+  const reviewed = row.image?.display && row.image.style !== 'koboyo-icon' && !row.image.movedFrom ? undefined : reviewPromote.get(row.senseId)
   const pick = row.rotation?.find((image) => reviewed ? image.file === reviewed : image.promotesToPrimary)
   if (reviewed && !pick) problems.push({ kind: 'review-promote-missing', senseId: row.senseId, file: reviewed })
   if (!pick) {

@@ -72,12 +72,12 @@
     {
       "senseId": "w:join#s1",
       "pos": "v.",
-      "glossZh": "加入（组织）",
+      "glossZh": "加入；参加",
       "pronunciationId": "w:join#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 17,
-        "mock": 72
+        "gaokao": 21,
+        "mock": 140
       },
       "folded": false,
       "examples": [
@@ -212,77 +212,6 @@
       ]
     },
     {
-      "senseId": "w:join#s3",
-      "pos": "v.",
-      "glossZh": "参加（活动）",
-      "pronunciationId": "w:join#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 4,
-        "mock": 68
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:join#e-61f3aa01cedd7b32",
-          "text": "Which program will you join if you’re interested in drawing pictures?",
-          "source": {
-            "paperId": "paper-gaokao-2024-national-a",
-            "paperTitle": "2024 年普通高等学校招生全国统一考试英语（全国甲卷）",
-            "groupId": "group:paper-gaokao-2024-national-a:reading-a",
-            "locator": {
-              "question": 22,
-              "questionId": "question:paper-gaokao-2024-national-a:22",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 23,
-            "end": 27
-          }
-        },
-        {
-          "exampleId": "w:join#e-e719a5f67942c929",
-          "text": "What is a requirement for joining the field trips?",
-          "source": {
-            "paperId": "paper-gaokao-2025-ii",
-            "paperTitle": "2025年普通高等学校招生全国统一考试（新课标Ⅱ）英语试题",
-            "groupId": "group:paper-gaokao-2025-ii:listening.long-form",
-            "locator": {
-              "question": 19,
-              "questionId": "question:listening:19",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 26,
-            "end": 33
-          }
-        },
-        {
-          "exampleId": "w:join#e-e3348a20d3108e85",
-          "text": "The next morning at the table, Mary told Tom she would join the City Marathon.",
-          "source": {
-            "paperId": "paper-mock-fujian-mingxiao-2025-11-midterm",
-            "paperTitle": "全国名校联盟2026届高三上学期期中考试英语试题",
-            "groupId": "group:paper-mock-fujian-mingxiao-2025-11-midterm:writing-continuation",
-            "locator": {
-              "paragraph": 6,
-              "paragraphId": "block:paper-mock-fujian-mingxiao-2025-11-midterm:writing-continuation:6",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 55,
-            "end": 59
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:join#s4",
       "pos": "v.",
       "glossZh": "连接；接合",
@@ -328,8 +257,8 @@
       "reason": "专业用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-26",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

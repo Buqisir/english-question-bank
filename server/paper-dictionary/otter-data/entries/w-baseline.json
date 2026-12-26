@@ -60,22 +60,9 @@
   },
   "senses": [
     {
-      "senseId": "w:baseline#s1",
-      "pos": "n.",
-      "glossZh": "基准线",
-      "pronunciationId": "w:baseline#p-main",
-      "origin": "dictionary",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "folded": true,
-      "examples": []
-    },
-    {
       "senseId": "w:baseline#s2",
       "pos": "n.",
-      "glossZh": "参照基准",
+      "glossZh": "基准；基准线",
       "pronunciationId": "w:baseline#p-main",
       "origin": "dictionary",
       "counts": {
@@ -87,6 +74,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-26"
 }

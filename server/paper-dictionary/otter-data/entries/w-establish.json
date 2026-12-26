@@ -65,12 +65,12 @@
     {
       "senseId": "w:establish#s1",
       "pos": "v.",
-      "glossZh": "创立",
+      "glossZh": "创立；建立；设立",
       "pronunciationId": "w:establish#p-main",
       "origin": "gaokao",
       "counts": {
         "gaokao": 2,
-        "mock": 38
+        "mock": 52
       },
       "folded": false,
       "examples": [
@@ -430,77 +430,6 @@
       ]
     },
     {
-      "senseId": "w:establish#s8",
-      "pos": "v.",
-      "glossZh": "建立；使形成",
-      "pronunciationId": "w:establish#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 14
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:establish#e-8fff2d6e68814392",
-          "text": "Whether you buy art for your home or admire it in galleries and museums, establishing your taste is a personal journey.",
-          "source": {
-            "paperId": "paper-mock-fujian-fuzhou-2025-08-senior-three-first-quality-test",
-            "paperTitle": "2025-2026学年福州市高三年级第一次质量检测 高三英语试题",
-            "groupId": "group:paper-mock-fujian-fuzhou-2025-08-senior-three-first-quality-test:seven-choices",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-mock-fujian-fuzhou-2025-08-senior-three-first-quality-test:seven-choices:1",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 73,
-            "end": 85
-          }
-        },
-        {
-          "exampleId": "w:establish#e-e9405c3670e625ef",
-          "text": "For instance, having a dog establishes a daily walking habit.",
-          "source": {
-            "paperId": "paper-mock-jiangsu-xuzhou-huaian-suqian-lianyungang-2026-01-senior-three-first-survey-test",
-            "paperTitle": "江苏省徐州、淮安、宿迁、连云港四地市2026届高三年级第一次调研测试英语试卷",
-            "groupId": "group:paper-mock-jiangsu-xuzhou-huaian-suqian-lianyungang-2026-01-senior-three-first-survey-test:seven-choices",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-mock-jiangsu-xuzhou-huaian-suqian-lianyungang-2026-01-senior-three-first-survey-test:seven-choices:3",
-              "sentence": 3
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 27,
-            "end": 38
-          }
-        },
-        {
-          "exampleId": "w:establish#e-d6f91211a6c284b2",
-          "text": "Then, other measurements on the entangled particles can establish a key, which can be shared with confidence that nobody can decode it.",
-          "source": {
-            "paperId": "paper-mock-wuhan-2026-03-sanyue-diaoyan",
-            "paperTitle": "武汉市2026届高中毕业生三月调研考试英语试题",
-            "groupId": "group:paper-mock-wuhan-2026-03-sanyue-diaoyan:reading-d",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-mock-wuhan-2026-03-sanyue-diaoyan:reading-d:3",
-              "sentence": 4
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 56,
-            "end": 65
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:establish#s9",
       "pos": "v.",
       "glossZh": "确立（身份或地位）",
@@ -607,6 +536,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

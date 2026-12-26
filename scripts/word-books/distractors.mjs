@@ -85,7 +85,10 @@ export function coarsePos(pos) {
 export const isAbbreviation = ({ pos }) => plainPos(pos) === '缩写'
 
 // 没有共用的字、意思却说得通的，逐对记：「难以置信的」对「不可能的」、「看得见的」对「视觉的」、「取得」对「得分」。
-const NEAR_IN_MEANING = [['w:incredible', 'w:impossible'], ['w:visible', 'w:visual'], ['w:secure', 'w:score']]
+const NEAR_IN_MEANING = [['w:incredible', 'w:impossible'], ['w:visible', 'w:visual'], ['w:secure', 'w:score'],
+  // 第二批合并后释义变宽的（指导词图绘制与背词 12-26）。
+  ['w:identify', 'w:recognise'], ['w:study', 'w:learn'], ['w:class', 'w:course'], ['w:class', 'w:programme'], ['w:course', 'w:programme'], ['w:join', 'w:attend'],
+  ['w:watch', 'w:observe'], ['w:splendid', 'w:special']]
 const nearInMeaning = (a, b) => NEAR_IN_MEANING.some((pair) => pair.includes(a) && pair.includes(b))
 
 function glossShowable(gloss) {

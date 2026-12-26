@@ -10,16 +10,16 @@
   {
    "bookId": "gaokao-core",
    "words": 1499,
-   "cards": 2543
+   "cards": 2538
   },
   {
    "bookId": "junior-screen",
    "words": 1501,
-   "cards": 3846
+   "cards": 3829
   }
  ],
  "cards": {
-  "total": 6387,
+  "total": 6365,
   "withoutStoredExample": [
    "w:hope#s4",
    "w:english#s5",
@@ -60,8 +60,8 @@
  },
  "distractors": {
   "byMethod": {
-   "form-near": 11547,
-   "same-pos-band": 1186,
+   "form-near": 11505,
+   "same-pos-band": 1184,
    "same-pos": 39,
    "any": 2
   },
@@ -69,9 +69,9 @@
  },
  "images": {
   "gaokaoCore": {
-   "cards": 2543,
-   "cardsWithImage": 2482,
-   "cardsWithDisplayableImage": 2479,
+   "cards": 2538,
+   "cardsWithImage": 2477,
+   "cardsWithDisplayableImage": 2474,
    "primaryCards": 1499,
    "primaryWithImage": 1490,
    "primaryWithDisplayableImage": 1490,
@@ -323,6 +323,7 @@
     "estate: 图=个人财产 / 常考=庄园(2)",
     "withdraw: 图=退出 / 常考=取出存款(1)",
     "distant: 图=遥远的 / 常考=疏远的；冷淡的(1)",
+    "skip: 图=跳 / 常考=跳过；略过(0)",
     "apart: 图=分开(的) / 常考=拆开；散开(1)",
     "forecast: 图=预测 / 常考=预测(1)",
     "property: 图=财产 / 常考=性质(1)",
@@ -330,7 +331,6 @@
     "precisely: 图=精确地 / 常考=恰恰；正是(1)",
     "super: 图=超级的 / 常考=极好的(0)",
     "prospect: 图=前途 / 常考=可能发生的事(1)",
-    "skip: 图=跳 / 常考=避开(1)",
     "composition: 图=作文 / 常考=构图；画面布局(1)",
     "mineral: 图=矿物(质) / 常考=矿物的(1)",
     "authority: 图=权力 / 常考=当局；主管机构(1)",
@@ -426,9 +426,9 @@
    }
   },
   "juniorScreen": {
-   "cards": 3846,
-   "cardsWithImage": 3250,
-   "cardsWithDisplayableImage": 3242,
+   "cards": 3829,
+   "cardsWithImage": 3237,
+   "cardsWithDisplayableImage": 3229,
    "primaryCards": 1501,
    "primaryWithImage": 1443,
    "primaryWithDisplayableImage": 1443,
@@ -436,7 +436,7 @@
    "primaryWithBorrowedImage": 1,
    "primaryWithBorrowedDisplayableImage": 1,
    "wordsWithImage": 1489,
-   "imageNotOnPrimarySense": 348,
+   "imageNotOnPrimarySense": 347,
    "imageSenseUnaligned": 0,
    "imageSenseHasNoCard": 25,
    "imageNotOnPrimarySenseWords": [
@@ -474,7 +474,7 @@
     "it: 图=它 / 常考=形式主语(48)",
     "US,U.S.: 图=美国 / 常考=我们(94)",
     "walk: 图=散步 / 常考=步行(65)",
-    "find: 图=发现 / 常考=找到(74)",
+    "find: 图=发现 / 常考=找到；获得（乐趣、安慰等）(74)",
     "few: 图=很少 / 常考=有几个(71)",
     "through: 图=穿过 / 常考=借助(36)",
     "love: 图=爱 / 常考=非常喜欢(59)",
@@ -485,7 +485,7 @@
     "old: 图=旧的 / 常考=年老的；年龄增长的(23)",
     "move: 图=移动 / 常考=搬家；迁居(32)",
     "between: 图=在(或介于)……之间 / 常考=在……之间(45)",
-    "class: 图=班 / 常考=课；课堂(44)",
+    "class: 图=班 / 常考=课；课程(61)",
     "plan: 图=计划 / 常考=计划；方案(36)",
     "over: 图=越过 / 常考=超过；多于(21)",
     "work: 图=工作 / 常考=奏效；起作用(17)",
@@ -512,7 +512,7 @@
     "develop: 图=发展 / 常考=培养；养成(30)",
     "test: 图=测验 / 常考=测试(28)",
     "remember: 图=记住 / 常考=记住；牢记(39)",
-    "program(me ): 图=程序 / 常考=有组织的计划(22)",
+    "program(me ): 图=程序 / 常考=计划；项目(32)",
     "both: 图=两者 / 常考=……和……都；既……又……(22)",
     "project: 图=项目 / 常考=项目(47)",
     "great: 图=伟大的 / 常考=程度大的(23)",
@@ -548,7 +548,6 @@
     "point: 图=指向 / 常考=地点或位置(12)",
     "hold: 图=抓住 / 常考=举办；举行(23)",
     "camp: 图=营地 / 常考=夏令营等有组织的营地活动(25)",
-    "special: 图=特殊的 / 常考=与众不同的(16)",
     "stay: 图=停留 / 常考=保持某种状态(11)",
     "care: 图=在乎 / 常考=照顾；护理(21)",
     "key: 图=钥匙 / 常考=关键的；极其重要的(15)",

@@ -221,7 +221,7 @@
     {
       "senseId": "w:write#s3",
       "pos": "v.",
-      "glossZh": "写下；记录",
+      "glossZh": "写下；写道；记录",
       "pronunciationId": "w:write#p-main",
       "origin": "gaokao",
       "counts": {
@@ -576,8 +576,8 @@
       "reason": "专门用法"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-23",
+  "version": 5,
+  "updatedAt": "2026-12-26",
   "relatedPhrases": [
     "w:write-down",
     "w:write-off",

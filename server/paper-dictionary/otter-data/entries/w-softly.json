@@ -53,22 +53,9 @@
   },
   "senses": [
     {
-      "senseId": "w:softly#s1",
-      "pos": "adv.",
-      "glossZh": "轻柔地；轻轻地",
-      "pronunciationId": "w:softly#p-main",
-      "origin": "dictionary",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "folded": true,
-      "examples": []
-    },
-    {
       "senseId": "w:softly#s2",
       "pos": "adv.",
-      "glossZh": "轻声地；低声地",
+      "glossZh": "轻柔地；轻声地",
       "pronunciationId": "w:softly#p-main",
       "origin": "dictionary",
       "counts": {
@@ -80,6 +67,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-26"
 }

@@ -72,20 +72,7 @@
     {
       "senseId": "w:extreme#s2",
       "pos": "adj.",
-      "glossZh": "极度的",
-      "pronunciationId": "w:extreme#p-main",
-      "origin": "dictionary",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "folded": true,
-      "examples": []
-    },
-    {
-      "senseId": "w:extreme#s3",
-      "pos": "adj.",
-      "glossZh": "过度的；超出常态的",
+      "glossZh": "极度的；极端的；超出常态的",
       "pronunciationId": "w:extreme#p-main",
       "origin": "dictionary",
       "counts": {
@@ -110,6 +97,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-26"
 }

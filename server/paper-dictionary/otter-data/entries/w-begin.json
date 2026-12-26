@@ -79,13 +79,13 @@
     {
       "senseId": "w:begin#s1",
       "pos": "v.",
-      "glossZh": "开始（做某事）；着手",
+      "glossZh": "开始；着手；起始于",
       "pronunciationId": "w:begin#p-main",
       "note": "过去式 began，过去分词 begun。",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 53,
-        "mock": 89
+        "gaokao": 66,
+        "mock": 177
       },
       "folded": false,
       "examples": [
@@ -144,77 +144,6 @@
           "target": {
             "start": 82,
             "end": 87
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:begin#s2",
-      "pos": "v.",
-      "glossZh": "（事件或事物）开始；起始于",
-      "pronunciationId": "w:begin#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 13,
-        "mock": 88
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:begin#e-fb166004eb7623cf",
-          "text": "Before the film began, each woman was asked to help herself to a snack.",
-          "source": {
-            "paperId": "paper-gaokao-2020-i",
-            "paperTitle": "2020年普通高等学校招生全国统一考试（新高考Ⅰ）英语试题",
-            "groupId": "group:paper-gaokao-2020-i:reading-d",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-gaokao-2020-i:reading-d:3",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 16,
-            "end": 21
-          }
-        },
-        {
-          "exampleId": "w:begin#e-dbb5f8aef2764e97",
-          "text": "My life as a tax-paying employed person began in middle school, when, for three whole days, I worked in a baking factory.",
-          "source": {
-            "paperId": "paper-gaokao-2021-i",
-            "paperTitle": "2021年普通高等学校招生全国统一考试英语",
-            "groupId": "group:paper-gaokao-2021-i:cloze",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-gaokao-2021-i:cloze:1",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 40,
-            "end": 45
-          }
-        },
-        {
-          "exampleId": "w:begin#e-27f7d54b1cd70fde",
-          "text": "And that's why, however astonishing Project Debater may seem, the tradition that began with Socrates and Confucius will not end with artificial intelligence.",
-          "source": {
-            "paperId": "paper-gaokao-2023-zhejiang-jan",
-            "paperTitle": "2023年1月浙江高考英语",
-            "groupId": "group:paper-gaokao-2023-zhejiang-jan:reading-c",
-            "locator": {
-              "paragraph": 5,
-              "paragraphId": "block:paper-gaokao-2023-zhejiang-jan:reading-c:5",
-              "sentence": 4
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 81,
-            "end": 86
           }
         }
       ]
@@ -329,8 +258,8 @@
     }
   ],
   "droppedSenses": [],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-26",
   "relatedPhrases": [
     "w:to-begin-with"
   ]

@@ -3,15 +3,15 @@
  "note": "过生词 3000 词条的配图覆盖：服务端读词条（含已冻结的单词纸快照）时把 visual 换成这里的图；带 example 的是 sentence-scene 图，卡上例句一并换成图绑定的那句。withOwnExample=图配卡上自己的例句（direct-sense），withBoundExample=图配绑定例句，unchanged 不在表里（原图已是 direct-sense 好图），vocabOnlyKept=过生词保图例外（词典和背词撤图、单词纸照旧用撤图前的图，批次 withdrawn scope vocab-only），captionReviewKept=主图例句复核只改词典和背词、单词纸照旧（primary-caption-review-v1.json 的 vocabKeep）。由 scripts/word-books/build-vocabulary-visuals.mjs 从词书生成，不要手改。",
  "stats": {
   "words": 3000,
-  "withOwnExample": 515,
-  "withBoundExample": 2481,
-  "unchanged": 504,
+  "withOwnExample": 513,
+  "withBoundExample": 2483,
+  "unchanged": 502,
   "sceneSkipped": 0,
   "missing": 4,
   "vocabOnlyKept": 13,
   "captionReviewKept": 63,
   "otherSense": 2,
-  "firstMeaning": 383,
+  "firstMeaning": 382,
   "offMeaning": 9
  },
  "missing": [
@@ -2726,6 +2726,22 @@
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
+  "gaokao-frequency-0747-beyond": {
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v1/gaokao-frequency-0747-beyond.svg",
+   "alt": "三人围桌交谈，墙上挂着钟，窗外有月亮。",
+   "version": "word-books-eqb-original-svg-v1",
+   "example": {
+    "candidateId": "b",
+    "english": "The meeting continued beyond midnight.",
+    "chinese": "会议持续到午夜之后。",
+    "highlight": "beyond"
+   },
+   "binding": {
+    "mode": "sentence-scene",
+    "sentenceId": "candidate-b",
+    "displayContract": "image_and_exact_sentence_with_target_highlight"
+   }
+  },
   "gaokao-frequency-0623-involve": {
    "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-involve--s1--b016r1--v3.svg",
    "alt": "配图：这份工作要搬重箱子。",
@@ -2771,22 +2787,6 @@
    "binding": {
     "mode": "sentence-scene",
     "sentenceId": "candidate-v",
-    "displayContract": "image_and_exact_sentence_with_target_highlight"
-   }
-  },
-  "gaokao-frequency-0747-beyond": {
-   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v1/gaokao-frequency-0747-beyond.svg",
-   "alt": "三人围桌交谈，墙上挂着钟，窗外有月亮。",
-   "version": "word-books-eqb-original-svg-v1",
-   "example": {
-    "candidateId": "b",
-    "english": "The meeting continued beyond midnight.",
-    "chinese": "会议持续到午夜之后。",
-    "highlight": "beyond"
-   },
-   "binding": {
-    "mode": "sentence-scene",
-    "sentenceId": "candidate-b",
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
@@ -3126,6 +3126,22 @@
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
+  "gaokao-frequency-1580-establish": {
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-establish--s1--b006--v3.svg",
+   "alt": "配图：这家公司成立于1995年。",
+   "version": "word-books-eqb-original-svg-v2",
+   "example": {
+    "candidateId": "a",
+    "english": "The company was established in 1995.",
+    "chinese": "这家公司成立于1995年。",
+    "highlight": "established"
+   },
+   "binding": {
+    "mode": "sentence-scene",
+    "sentenceId": "candidate-a",
+    "displayContract": "image_and_exact_sentence_with_target_highlight"
+   }
+  },
   "gaokao-frequency-2023-seed": {
    "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-seed--s1--b016r1--v3.svg",
    "alt": "配图：有些学生对园艺特别感兴趣，会把种子带回家，开辟自己的菜园。",
@@ -3155,22 +3171,6 @@
    "binding": {
     "mode": "sentence-scene",
     "sentenceId": "candidate-b",
-    "displayContract": "image_and_exact_sentence_with_target_highlight"
-   }
-  },
-  "gaokao-frequency-1580-establish": {
-   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-establish--s1--b006--v3.svg",
-   "alt": "配图：这家公司成立于1995年。",
-   "version": "word-books-eqb-original-svg-v2",
-   "example": {
-    "candidateId": "a",
-    "english": "The company was established in 1995.",
-    "chinese": "这家公司成立于1995年。",
-    "highlight": "established"
-   },
-   "binding": {
-    "mode": "sentence-scene",
-    "sentenceId": "candidate-a",
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
@@ -16054,6 +16054,22 @@
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
+  "gaokao-frequency-1962-trial": {
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/gaokao-frequency-1962-trial--s1--b005--v3.svg",
+   "alt": "配图：我们将进行一次试验来测试这个产品。",
+   "version": "word-books-eqb-original-svg-v2",
+   "example": {
+    "candidateId": "c",
+    "english": "We will conduct a trial to test the product.",
+    "chinese": "我们将进行一次试验来测试这个产品。",
+    "highlight": "trial"
+   },
+   "binding": {
+    "mode": "sentence-scene",
+    "sentenceId": "candidate-c",
+    "displayContract": "image_and_exact_sentence_with_target_highlight"
+   }
+  },
   "gaokao-frequency-2006-metal": {
    "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-metal--s1--b024r3--v3.svg",
    "alt": "配图：磁铁吸起了金属回形针。",
@@ -16246,19 +16262,19 @@
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
-  "gaokao-frequency-1962-trial": {
-   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/gaokao-frequency-1962-trial--s1--b005--v3.svg",
-   "alt": "配图：我们将进行一次试验来测试这个产品。",
+  "gaokao-frequency-1976-skip": {
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-skip--s1--b032--v3.svg",
+   "alt": "配图：她跳过了无聊的章节。",
    "version": "word-books-eqb-original-svg-v2",
    "example": {
-    "candidateId": "c",
-    "english": "We will conduct a trial to test the product.",
-    "chinese": "我们将进行一次试验来测试这个产品。",
-    "highlight": "trial"
+    "candidateId": "v",
+    "english": "She skipped the boring chapters.",
+    "chinese": "她跳过了无聊的章节。",
+    "highlight": "skipped"
    },
    "binding": {
     "mode": "sentence-scene",
-    "sentenceId": "candidate-c",
+    "sentenceId": "candidate-v",
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
@@ -16799,22 +16815,6 @@
     "english": "The librarian searched the database for an old book.",
     "chinese": "图书管理员在数据库里查找一本旧书。",
     "highlight": "database"
-   },
-   "binding": {
-    "mode": "sentence-scene",
-    "sentenceId": "candidate-v",
-    "displayContract": "image_and_exact_sentence_with_target_highlight"
-   }
-  },
-  "gaokao-frequency-1976-skip": {
-   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-skip--s5--b025r3--v3.svg",
-   "alt": "配图：他们手拉手沿着海滩蹦跳着走。",
-   "version": "word-books-eqb-original-svg-v2",
-   "example": {
-    "candidateId": "v",
-    "english": "They skipped along the beach holding hands.",
-    "chinese": "他们手拉手沿着海滩蹦跳着走。",
-    "highlight": "skipped"
    },
    "binding": {
     "mode": "sentence-scene",
@@ -26305,6 +26305,22 @@
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
+  "gaokao-frequency-0262-watch": {
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-watch--s2--b007--v3.svg",
+   "alt": "配图：我们观察鸟儿筑巢。",
+   "version": "word-books-eqb-original-svg-v2",
+   "example": {
+    "candidateId": "v",
+    "english": "We watched the birds build their nest.",
+    "chinese": "我们观察鸟儿筑巢。",
+    "highlight": "watched"
+   },
+   "binding": {
+    "mode": "sentence-scene",
+    "sentenceId": "candidate-v",
+    "displayContract": "image_and_exact_sentence_with_target_highlight"
+   }
+  },
   "gaokao-frequency-0230-away": {
    "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/gaokao-frequency-0230-away--b004--v3.svg",
    "alt": "配图：他一句话没说就走开了。",
@@ -27300,18 +27316,18 @@
    }
   },
   "gaokao-frequency-0500-training": {
-   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/koboyo-full-v1/gaokao-frequency-0500-training--person-training-gym.svg",
-   "alt": "一个人在健身房用哑铃进行训练。",
-   "version": "word-books-koboyo-full-v1",
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-training--s2--b007--v3.svg",
+   "alt": "配图：新护士在医院接受两周培训。",
+   "version": "word-books-eqb-original-svg-v2",
    "example": {
-    "candidateId": "c",
-    "english": "Physical training is important for athletes.",
-    "chinese": "体能训练对运动员很重要。",
+    "candidateId": "v",
+    "english": "New nurses get two weeks of training at the hospital.",
+    "chinese": "新护士在医院接受两周培训。",
     "highlight": "training"
    },
    "binding": {
     "mode": "sentence-scene",
-    "sentenceId": "candidate-c",
+    "sentenceId": "candidate-v",
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
@@ -27418,6 +27434,22 @@
    "binding": {
     "mode": "direct-sense",
     "displayContract": "image_may_appear_with_headword_only"
+   }
+  },
+  "gaokao-frequency-0429-send": {
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-send--s1--b007--v3.svg",
+   "alt": "配图：我给奶奶寄了一张生日卡。",
+   "version": "word-books-eqb-original-svg-v2",
+   "example": {
+    "candidateId": "v",
+    "english": "I sent a birthday card to my grandma.",
+    "chinese": "我给奶奶寄了一张生日卡。",
+    "highlight": "sent"
+   },
+   "binding": {
+    "mode": "sentence-scene",
+    "sentenceId": "candidate-v",
+    "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
   "gaokao-frequency-1178-review": {

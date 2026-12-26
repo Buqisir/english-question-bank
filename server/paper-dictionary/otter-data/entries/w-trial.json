@@ -80,12 +80,12 @@
     {
       "senseId": "w:trial#s1",
       "pos": "n.",
-      "glossZh": "试验",
+      "glossZh": "试验；试用",
       "pronunciationId": "w:trial#p-main",
       "origin": "mock",
       "counts": {
         "gaokao": 0,
-        "mock": 40
+        "mock": 55
       },
       "folded": false,
       "examples": [
@@ -144,58 +144,6 @@
           "target": {
             "start": 35,
             "end": 41
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:trial#s2",
-      "pos": "n.",
-      "glossZh": "试用",
-      "pronunciationId": "w:trial#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 15
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:trial#e-29c1984f0f927ea9",
-          "text": "● Free trial classes for Early Years to Secondary learners",
-          "source": {
-            "paperId": "paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam",
-            "paperTitle": "天一大联考·皖豫名校联盟2025-2026学年高三10月联考英语学科试题卷",
-            "groupId": "group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a:3",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 7,
-            "end": 12
-          }
-        },
-        {
-          "exampleId": "w:trial#e-cfe415120900360c",
-          "text": "The Feast app comes with a 14-day free trial – following the trial, new subscribers pay just £0.99 for their first month, then the subscription auto-renews at £2.99 per month for all users.",
-          "source": {
-            "paperId": "paper-mock-jiangsu-nanjing-yancheng-2026-03-first",
-            "paperTitle": "南京市、盐城市2026届高三年级第一次模拟考试英语试题",
-            "groupId": "group:paper-mock-jiangsu-nanjing-yancheng-2026-03-first:reading-a",
-            "locator": {
-              "paragraph": 10,
-              "paragraphId": "block:paper-mock-jiangsu-nanjing-yancheng-2026-03-first:reading-a:10",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 39,
-            "end": 44
           }
         }
       ]
@@ -287,8 +235,8 @@
       "reason": "语言学专门义或行业用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-26",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

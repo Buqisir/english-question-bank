@@ -52,12 +52,12 @@
     {
       "senseId": "w:effort#s1",
       "pos": "n.",
-      "glossZh": "力气；精力；努力（花了多少劲）",
+      "glossZh": "努力；力气；尝试",
       "pronunciationId": "w:effort#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 19,
-        "mock": 82
+        "gaokao": 33,
+        "mock": 193
       },
       "folded": false,
       "examples": [
@@ -118,79 +118,8 @@
             "end": 88
           }
         }
-      ]
-    },
-    {
-      "senseId": "w:effort#s2",
-      "pos": "n.",
-      "glossZh": "（为做成某事的）努力；尝试",
-      "pronunciationId": "w:effort#p-main",
-      "note": "make an effort to do sth 指「努力做某事」。",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 14,
-        "mock": 111
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:effort#e-6753293f2322558a",
-          "text": "Drinks now contain 45 million fewer kilos of sugar as a result of manufacturers’ efforts to avoid the charge, according to Treasury figures.",
-          "source": {
-            "paperId": "paper-gaokao-2022-national-b",
-            "paperTitle": "2022 年普通高等学校招生全国统一考试英语（全国乙卷）",
-            "groupId": "group:paper-gaokao-2022-national-b:reading-d",
-            "locator": {
-              "paragraph": 5,
-              "paragraphId": "block:paper-gaokao-2022-national-b:reading-d:5",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 81,
-            "end": 88
-          }
-        },
-        {
-          "exampleId": "w:effort#e-67a41ec2570feb18",
-          "text": "Knowing the route is vital to conservation efforts, but James had no way to figure it out – until he got a phone call from Washington State Penitentiary in Walla Walla.",
-          "source": {
-            "paperId": "paper-gaokao-2023-four-provinces-feb",
-            "paperTitle": "2023年2月四省联考英语",
-            "groupId": "group:paper-gaokao-2023-four-provinces-feb:reading-c",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-gaokao-2023-four-provinces-feb:reading-c:1",
-              "sentence": 4
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 43,
-            "end": 50
-          }
-        },
-        {
-          "exampleId": "w:effort#e-a986df948657abc8",
-          "text": "It wasn’t until my 50s that I made an effort to understand Cage.",
-          "source": {
-            "paperId": "paper-mock-chongqing-2026-01-first-joint-diagnostic-test",
-            "paperTitle": "2026年重庆高三第一次联合诊断检测英语",
-            "groupId": "group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b",
-            "locator": {
-              "paragraph": 6,
-              "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b:6",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 38,
-            "end": 44
-          }
-        }
-      ]
+      ],
+      "note": "make an effort to do sth 指「努力做某事」。"
     }
   ],
   "droppedSenses": [
@@ -199,8 +128,8 @@
       "reason": "专业或罕见用法"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-21",
+  "version": 5,
+  "updatedAt": "2026-12-26",
   "relatedPhrases": [
     "w:make-an-effort",
     "w:spare-no-effort"

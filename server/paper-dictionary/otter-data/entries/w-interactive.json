@@ -53,22 +53,9 @@
   },
   "senses": [
     {
-      "senseId": "w:interactive#s1",
-      "pos": "adj.",
-      "glossZh": "相互作用的；互动的",
-      "pronunciationId": "w:interactive#p-main",
-      "origin": "dictionary",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "folded": true,
-      "examples": []
-    },
-    {
       "senseId": "w:interactive#s2",
       "pos": "adj.",
-      "glossZh": "可交互的；互动式的",
+      "glossZh": "互动的；交互式的",
       "pronunciationId": "w:interactive#p-main",
       "origin": "dictionary",
       "counts": {
@@ -80,6 +67,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-26"
 }

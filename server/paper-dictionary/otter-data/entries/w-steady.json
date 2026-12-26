@@ -76,12 +76,12 @@
     {
       "senseId": "w:steady#s1",
       "pos": "adj.",
-      "glossZh": "稳定持续的",
+      "glossZh": "稳定的；平稳的；匀速的",
       "pronunciationId": "w:steady#p-main",
       "origin": "mock",
       "counts": {
         "gaokao": 0,
-        "mock": 48
+        "mock": 50
       },
       "folded": false,
       "examples": [
@@ -140,39 +140,6 @@
           "target": {
             "start": 159,
             "end": 165
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:steady#s2",
-      "pos": "adj.",
-      "glossZh": "速度均匀的",
-      "pronunciationId": "w:steady#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 2
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:steady#e-e8a722dc5786f66f",
-          "text": "Some pick flat roads for steady speed, while others choose hills for a tougher workout.",
-          "source": {
-            "paperId": "paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan",
-            "paperTitle": "A10联盟2026届高三上学期9月学情诊断高三英语试题",
-            "groupId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b:1",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 25,
-            "end": 31
           }
         }
       ]
@@ -321,6 +288,6 @@
       "reason": "运动或罕用名词义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

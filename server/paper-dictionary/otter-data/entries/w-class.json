@@ -70,13 +70,12 @@
     {
       "senseId": "w:class#s1",
       "pos": "n.",
-      "glossZh": "课；课堂；上课时间",
+      "glossZh": "课；课程；课堂；上课时间",
       "pronunciationId": "w:class#p-main",
-      "note": "单节课或正在上课的时段。",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 44,
-        "mock": 86
+        "gaokao": 61,
+        "mock": 157
       },
       "folded": false,
       "examples": [
@@ -135,77 +134,6 @@
           "target": {
             "start": 21,
             "end": 28
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:class#s2",
-      "pos": "n.",
-      "glossZh": "课程",
-      "pronunciationId": "w:class#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 17,
-        "mock": 71
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:class#e-c42b26aebda9165a",
-          "text": "Take an evening class.",
-          "source": {
-            "paperId": "paper-gaokao-2021-eight-provinces-jan",
-            "paperTitle": "2021年1月八省联考英语",
-            "groupId": "group:paper-gaokao-2021-eight-provinces-jan:seven-choices",
-            "locator": {
-              "paragraph": 7,
-              "paragraphId": "block:paper-gaokao-2021-eight-provinces-jan:seven-choices:7",
-              "sentence": 4
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 16,
-            "end": 21
-          }
-        },
-        {
-          "exampleId": "w:class#e-b0d38f6a05358ca3",
-          "text": "actually wanted to drop the class at one point, but stopped short because I didn’t want to give him the satisfaction of my chickening out.",
-          "source": {
-            "paperId": "paper-gaokao-2022-zhejiang-jan",
-            "paperTitle": "2022年1月浙江高考英语",
-            "groupId": "group:paper-gaokao-2022-zhejiang-jan:writing-continuation",
-            "locator": {
-              "paragraph": 7,
-              "paragraphId": "block:paper-gaokao-2022-zhejiang-jan:writing-continuation:7",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 28,
-            "end": 33
-          }
-        },
-        {
-          "exampleId": "w:class#e-d7a03399ee0f3a56",
-          "text": "Urban Sprouts’ classes, at two middle schools and two high schools, include hands-on experiments such as soil testing, flower-and-seed dissection, tastings of fresh or dried produce, and work in the garden.",
-          "source": {
-            "paperId": "paper-gaokao-2023-ii",
-            "paperTitle": "2023年普通高等学校招生全国统一考试英语（新课标Ⅱ卷）",
-            "groupId": "group:paper-gaokao-2023-ii:reading-b",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-gaokao-2023-ii:reading-b:3",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 15,
-            "end": 22
           }
         }
       ]
@@ -505,5 +433,5 @@
     }
   ],
   "version": 3,
-  "updatedAt": "2026-12-25"
+  "updatedAt": "2026-12-26"
 }

@@ -73,12 +73,12 @@
     {
       "senseId": "w:study#s1",
       "pos": "v.",
-      "glossZh": "学习",
+      "glossZh": "学习；攻读",
       "pronunciationId": "w:study#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 18,
-        "mock": 34
+        "gaokao": 25,
+        "mock": 41
       },
       "folded": false,
       "examples": [
@@ -137,77 +137,6 @@
           "target": {
             "start": 62,
             "end": 67
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:study#s2",
-      "pos": "v.",
-      "glossZh": "攻读",
-      "pronunciationId": "w:study#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 7,
-        "mock": 7
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:study#e-8cd8a012a05e6b80",
-          "text": "What did Leaney study for a degree?",
-          "source": {
-            "paperId": "paper-gaokao-2020-zhejiang-jan",
-            "paperTitle": "2020 年 1 月浙江高考英语",
-            "groupId": "group:paper-gaokao-2020-zhejiang-jan:listening.long-form",
-            "locator": {
-              "question": 15,
-              "questionId": "question:listening:15",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 16,
-            "end": 21
-          }
-        },
-        {
-          "exampleId": "w:study#e-2e3930bc305b04d4",
-          "text": "James Barry (c.1789 — 1865) was born Margaret Bulkley in Ireland but, dressed as a man, she was accepted by Edinburgh University to study medicine.",
-          "source": {
-            "paperId": "paper-gaokao-2023-national-b",
-            "paperTitle": "2023 年普通高等学校招生全国统一考试英语（全国乙卷）",
-            "groupId": "group:paper-gaokao-2023-national-b:reading-a",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-gaokao-2023-national-b:reading-a:figure-ed26865ff4e2681b:cell-1-2",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 132,
-            "end": 137
-          }
-        },
-        {
-          "exampleId": "w:study#e-ffab2e1f1d1b4927",
-          "text": "Although she’d had childhood __41__ of exploring the world and studied international business with a desire to pursue a __42__ in Toronto, finding a job proved more __43__ than she’d expected.",
-          "source": {
-            "paperId": "paper-gaokao-2026-zhejiang-jan",
-            "paperTitle": "2026年1月普通高等学校招生全国统一考试英语试卷",
-            "groupId": "group:paper-gaokao-2026-zhejiang-jan:cloze",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-gaokao-2026-zhejiang-jan:cloze:1",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 63,
-            "end": 70
           }
         }
       ]
@@ -565,8 +494,8 @@
       "reason": "戏剧、棋艺或过时用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-26",
   "origin": "gaokao",
   "folded": false
 }
