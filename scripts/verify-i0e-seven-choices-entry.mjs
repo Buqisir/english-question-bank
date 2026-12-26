@@ -12,6 +12,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createPaperSurfaceAnalysisAvailability } from '../server/search/paperSurfaceAvailability.mjs'
+import { readApiSource } from './lib/apiSource.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const rootDir = path.resolve(__dirname, '..')
@@ -90,7 +91,7 @@ assert('ConciergeGroupCard does not hardcode 七选五解析 label', !cardSource
 assert('ConciergeGroupCard performs no fetch', !/\bfetch\s*\(/.test(cardSource))
 
 const availabilitySource = read('server/search/paperSurfaceAvailability.mjs')
-const apiSource = read('server/api.mjs')
+const apiSource = readApiSource()
 assert('availability knows reading label', availabilitySource.includes("label: '阅读解析'"))
 assert('availability knows seven choices label', availabilitySource.includes("label: '七选五解析'"))
 assert('availability reads seven choices analysis file', availabilitySource.includes('seven-choices-analysis-v1.json'))

@@ -3048,17 +3048,25 @@ try {
     consumption: { ...listeningProjection.consumption, paperSourceType: '真题' } }, 'student')
   assert.doesNotMatch(truePrint.body, /data-canonical-mock-name/)
   assert.match(truePrint.body, /data-canonical-cover-title>英 语/)
-  const previousAssetRoot = process.env.QUESTION_BANK_PAPER_ASSET_ROOT
-  try {
-    process.env.QUESTION_BANK_PAPER_ASSET_ROOT = listeningPublication.paperAssetsDir
-    const { isGroupPrintReady, getPrintReadyByGroupId } = await import('../server/api.mjs?listening-publication-readiness')
+  {
+    // The API modules read the asset root once, when they load, so this runs in its own process.
     const groupIds = result.publish.consumers.screen.selections.find((selection) => selection.familyContractId === 'listening').groupIds
-    for (const groupId of groupIds) assert.equal(isGroupPrintReady(listeningPublication.db, groupId).ok, true, 'Published Listening passes the actual draft-add readiness gate')
-    const batch = getPrintReadyByGroupId(listeningPublication.db, groupIds)
-    for (const groupId of groupIds) assert.equal(batch.get(groupId).ok, true, 'Search cards and draft-add agree')
-  } finally {
-    if (previousAssetRoot === undefined) delete process.env.QUESTION_BANK_PAPER_ASSET_ROOT
-    else process.env.QUESTION_BANK_PAPER_ASSET_ROOT = previousAssetRoot
+    const readiness = JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', `
+      const [dbPath, ...groupIds] = process.argv.slice(1)
+      const { DatabaseSync } = await import('node:sqlite')
+      const { isGroupPrintReady, getPrintReadyByGroupId } = await import(${JSON.stringify(new URL('../server/api.mjs', import.meta.url).href)})
+      const db = new DatabaseSync(dbPath, { readOnly: true })
+      const batch = getPrintReadyByGroupId(db, groupIds)
+      const answer = groupIds.map((id) => ({ id, single: isGroupPrintReady(db, id).ok, batch: batch.get(id).ok }))
+      process.stdout.write('\\nREADINESS ' + JSON.stringify(answer) + '\\n', () => process.exit(0))
+    `, path.join(listeningPublication.tempRoot, 'question-bank.sqlite'), ...groupIds], {
+      encoding: 'utf8', env: { ...process.env, QUESTION_BANK_PAPER_ASSET_ROOT: listeningPublication.paperAssetsDir },
+    }).split('\nREADINESS ').at(-1))
+    assert.deepEqual(readiness.map(({ id }) => id), groupIds)
+    for (const { single, batch } of readiness) {
+      assert.equal(single, true, 'Published Listening passes the actual draft-add readiness gate')
+      assert.equal(batch, true, 'Search cards and draft-add agree')
+    }
   }
   listeningPublication.published = result.publish.consumers
   mkdirSync(historicalAudioVersions, { recursive: true })

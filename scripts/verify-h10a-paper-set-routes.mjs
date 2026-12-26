@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { createPaperSetRoutes } from '../server/paper-sets/routes.mjs'
 import { createQuestionGroupRoutes } from '../server/question-bank/questionGroupRoutes.mjs'
 import { runRoutes } from '../server/router/index.mjs'
+import { readApiSource } from './lib/apiSource.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const rootDir = path.resolve(__dirname, '..')
@@ -70,7 +71,9 @@ async function dispatch(routes, method, pathname, context, body = {}) {
 
 console.log('H10-A verify: paper-set route extraction')
 
-const api = read('server/api.mjs')
+const api = readApiSource()
+// 只看 serverContext 那一段：函数搬出去以后 api.mjs 开头也 import 同样的名字。
+const contextSource = /const serverContext = \{([\s\S]*?)\n\}/.exec(api)?.[1] || ''
 const routeSource = read('server/paper-sets/routes.mjs')
 const verifyCi = read('scripts/verify-ci.mjs')
 const scriptsReadme = read('scripts/README.md')
@@ -100,7 +103,7 @@ assert('api imports paper-set routes module', api.includes("from './paper-sets/r
 assert('api registers paper-set routes in serverRoutes', api.includes('...createPaperSetRoutes(),'))
 
 for (const contextName of ['createPaperSet', 'getPaperSet', 'listPaperSets']) {
-  assert(`api exposes ${contextName} through context`, new RegExp(`\\b${contextName},`).test(api))
+  assert(`api exposes ${contextName} through context`, new RegExp(`\\b${contextName},`).test(contextSource))
 }
 assert(
   'api no longer exposes listPaperWorkflowStatuses through context (retired, ADR-0016 cut 3)',

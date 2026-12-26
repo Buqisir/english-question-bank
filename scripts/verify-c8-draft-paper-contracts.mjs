@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { readApiSource } from './lib/apiSource.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const rootDir = path.resolve(__dirname, '..')
@@ -27,13 +28,13 @@ function assert(name, condition, details = '') {
 console.log('C8 verify: draft paper contracts')
 
 // M0-1 user-data split: draft_papers / draft_paper_items schema now lives solely in
-// server/api.mjs's ensureUserDatabaseShape (single source of truth per ADR-0011 /
+// server/user-data/userDatabase.mjs's ensureUserDatabaseShape (single source of truth per ADR-0011 /
 // plan.md decision 2) — data/sql/schema.sql must NOT contain these tables anymore.
 const schema = read('data/sql/schema.sql')
 assert('schema.sql no longer defines draft_papers (moved to user database)', !/CREATE TABLE IF NOT EXISTS draft_papers/.test(schema))
 assert('schema.sql no longer defines draft_paper_items (moved to user database)', !/CREATE TABLE IF NOT EXISTS draft_paper_items/.test(schema))
 
-const server = read('server/api.mjs')
+const server = readApiSource()
 const draftRoutes = read('server/draft-paper/draftPaperRoutes.mjs')
 const draftStore = read('server/draft-paper/draftPaperStore.mjs')
 const ensureUserDbStart = server.indexOf('function ensureUserDatabaseShape')

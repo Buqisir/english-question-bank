@@ -5760,7 +5760,7 @@ assert(uncoveredSchemaModules.length === 0,
 // exceptions hold a lazy ALTER or a version read, never a CREATE; an edit within 8 lines of
 // one still counts. Startup data changes under a neutral name are outside this check.
 const NAMELESS_SCHEMA_OWNERS = new Set([
-  'server/api.mjs openUserDatabase', 'server/draft-paper/draftPaperStore.mjs createDraftPaperStore',
+  'server/user-data/userDatabase.mjs openUserDatabase', 'server/draft-paper/draftPaperStore.mjs createDraftPaperStore',
   'server/paper-canonical/groupOwnershipAssets.mjs withPublicationJournalLock',
 ])
 const unnamedSchemaOwners = new Set()

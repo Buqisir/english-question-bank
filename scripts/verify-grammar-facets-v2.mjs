@@ -28,6 +28,7 @@ import { fileURLToPath } from 'node:url'
 import { FACET_FRAMEWORKS } from '../app/src/features/paper-intelligence/grammarFillFacetRegistry.ts'
 import { analysisConfigs, createTeachingFacetIndex, queryGroupsByTeaching } from '../server/search/teachingFacets.mjs'
 import { validatePaperImportPackage, PAPER_IMPORT_SCHEMA_VERSIONS } from '../server/paper-import/validator.mjs'
+import { readApiSource } from './lib/apiSource.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const rootDir = path.resolve(__dirname, '..')
@@ -328,7 +329,7 @@ assert(
   analysisConfigs.find((c) => c.groupType === 'grammarFill')?.schemaVersion === 'grammar-fill-analysis-v2',
 )
 
-const apiSrc = readRepoFile('server/api.mjs')
+const apiSrc = readApiSource()
 assert(
   'Req 6: server/api.mjs no longer imports/wires createVerbProfileBackfillRoutes',
   !apiSrc.includes('verbProfileBackfillRoutes') && !apiSrc.includes('createVerbProfileBackfillRoutes'),

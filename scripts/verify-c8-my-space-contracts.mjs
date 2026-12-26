@@ -8,6 +8,7 @@ import { DatabaseSync } from 'node:sqlite'
 import { fileURLToPath } from 'node:url'
 import { ensureCanonicalPublicationDatabaseShape } from '../server/paper-canonical/publication.mjs'
 import { withPublicationReader } from '../server/paper-canonical/visibility.mjs'
+import { readApiSource } from './lib/apiSource.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const rootDir = path.resolve(__dirname, '..')
@@ -85,7 +86,7 @@ assert('artifacts table carries user_id', Boolean(mySpaceArtifactsTableBody) && 
 
 // The v2->v3 migration (rebuild + dedup-UPDATE + column ADDs) lives in server/api.mjs's
 // ensureUserDatabaseShape, not here — mySpace.mjs only ever defines the new-form shape.
-const apiSourceForMigration = read('server/api.mjs')
+const apiSourceForMigration = read('server/user-data/userDatabase.mjs')
 const ensureUserDbStartForMySpace = apiSourceForMigration.indexOf('function ensureUserDatabaseShape')
 const ensureUserDbEndForMySpace = apiSourceForMigration.indexOf('function warnIfSharedDatabaseStillHasUserTables', ensureUserDbStartForMySpace)
 const ensureUserDbSourceForMySpace = ensureUserDbStartForMySpace >= 0 && ensureUserDbEndForMySpace > ensureUserDbStartForMySpace
@@ -104,7 +105,7 @@ assert('PRAGMA foreign_keys OFF/ON run outside the transaction (not between BEGI
 assert('rebuild verifies foreign_key_check after my_space_folders swap', /PRAGMA foreign_key_check/.test(ensureUserDbSourceForMySpace))
 assert('post-migration index block creates per-user my_space_artifacts index', /idx_my_space_artifacts_user/.test(ensureUserDbSourceForMySpace) && /ON my_space_artifacts\(user_id, generated_at\)/.test(ensureUserDbSourceForMySpace))
 
-const server = read('server/api.mjs')
+const server = readApiSource()
 const mySpaceRoutes = read('server/my-space/mySpaceRoutes.mjs')
 assert('server imports My Space module', server.includes("from './my-space/mySpace.mjs'"))
 assert('server resolves user-space root env', server.includes('QUESTION_BANK_USER_SPACE_ROOT'))

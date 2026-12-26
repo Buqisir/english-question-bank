@@ -34,7 +34,7 @@ const PREPARE_CALLS = new Set(['prepareBodyCanonicalTargets', 'prepareCanonicalT
 // file -> how its synchronous opener call sites are prepared. Update the count and
 // the reason together when a call site is added or removed.
 const OPENER_SITES = {
-  'server/api.mjs': [2, 'withReadablePaperGroupWorkset itself (callers prepare); legacy playback fallback awaits prepareCanonicalTargets first'],
+  'server/api.mjs': [1, 'legacy playback fallback awaits prepareCanonicalTargets first'],
   'server/community/reportRoutes.mjs': [1, 'submit prepares the body paper (prepareBodyCanonicalTargets)'],
   'server/draft-paper/draftPaperStore.mjs': [3, 'draft routes declare their sources (canonicalTargets by draft id); added groups prepared after the body'],
   'server/listening-notebook/projection.mjs': [3, 'createListeningNotebookProjection: notebook, share, restore, listening-rec (the version an offline answer was given on, too), material/attempt and listening-today routes declare or prepare their papers'],
@@ -42,6 +42,7 @@ const OPENER_SITES = {
   'server/listening-notebook/sharing.mjs': [1, 'shared notebook routes declare their rows\' papers (publicRoute canonicalTargets)'],
   'server/listening-renditions/routes.mjs': [1, 'upload declares its path paper (canonicalTargets)'],
   'server/paper-browse/paperBrowseOpen.mjs': [3, 'open and slice prepare in one snapshot (preparedWorkset); the answer sheet declares canonicalTargets'],
+  'server/paper-canonical/consumptionAccess.mjs': [1, 'withReadablePaperGroupWorkset itself (callers prepare)'],
   'server/paper-canonical/consumerRoutes.mjs': [2, 'consumption prepares with withPreparedCanonicalConsumption'],
   'server/paper-dictionary/paperVocabulary.mjs': [2, 'the paper vocabulary route declares its paper; listening-dictation preview prepares its papers'],
   'server/paper-dictionary/runtime.mjs': [1, 'lookup and sense prepare the body paper before resolveSelection'],

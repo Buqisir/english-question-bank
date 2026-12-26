@@ -8,6 +8,7 @@
 // golden outputs reflect production behavior). Includes an invocation smoke through the factory
 // and a source-level seam guard (module is the sole definer; api.mjs re-imports only what it uses).
 import { createReadingDifficultyNormalizer, isEntityPurposeMentionStem } from '../server/reading-analysis/readingDifficultyNormalizer.mjs'
+import { readApiSource } from './lib/apiSource.mjs'
 import { createVerifier, readText, repoRootFrom } from './lib/verifyScope.mjs'
 
 const root = repoRootFrom(import.meta.url)
@@ -365,7 +366,7 @@ verifier.assert(isEntityPurposeMentionStem('why does the author mention this') =
 
 // ── source-level seam guard (used-but-undefined / sole-definer / no cycle) ──────────────────────
 verifier.section('Extraction seam')
-const apiSource = readText(root, 'server/api.mjs')
+const apiSource = readApiSource()
 const moduleSource = readText(root, 'server/reading-analysis/readingDifficultyNormalizer.mjs')
 
 const movedPrivate = [
@@ -399,13 +400,13 @@ verifier.assert((moduleSource.match(/^export function /gm) || []).length === 2, 
 verifier.assert(/^export function isEntityPurposeMentionStem\(/m.test(moduleSource), 'isEntityPurposeMentionStem is exported')
 verifier.assert(/export function createReadingDifficultyNormalizer\(/.test(moduleSource), 'factory createReadingDifficultyNormalizer exported')
 // api.mjs wires the factory + re-imports the shared predicate
-verifier.assert(apiSource.includes("from './reading-analysis/readingDifficultyNormalizer.mjs'"), 'api.mjs imports the extracted module')
+verifier.assert(apiSource.includes("from '../reading-analysis/readingDifficultyNormalizer.mjs'"), 'api.mjs imports the extracted module')
 verifier.assert(apiSource.includes('createReadingDifficultyNormalizer({'), 'api.mjs calls the factory')
 // api.mjs re-imports the shared predicate and still uses it. (Since H5-K, its sole call site —
 // hasMentionIntentSignal — moved into ai-parse/synonymDifficultyService.mjs, so api.mjs no longer
 // CALLS it directly; it imports the binding and injects it into the H5-K factory. Assert the
 // import + injection rather than a direct `(`-call.)
-verifier.assert(/import \{[^}]*\bisEntityPurposeMentionStem\b[^}]*\} from '\.\/reading-analysis\/readingDifficultyNormalizer\.mjs'/.test(apiSource), 'api.mjs re-imports isEntityPurposeMentionStem')
+verifier.assert(/import \{[^}]*\bisEntityPurposeMentionStem\b[^}]*\} from '\.\.\/reading-analysis\/readingDifficultyNormalizer\.mjs'/.test(apiSource), 'api.mjs re-imports isEntityPurposeMentionStem')
 verifier.assert(/createSynonymDifficultyImplementation\(\{[\s\S]*?\bisEntityPurposeMentionStem\b[\s\S]*?\}\)/.test(apiSource), 'api.mjs injects isEntityPurposeMentionStem into the H5-K synonym-difficulty factory')
 // no cycle: module never imports api.mjs
 verifier.assert(!/from ['"][^'"]*\/api\.mjs['"]/.test(moduleSource) && !/from ['"]\.\.\/api\.mjs['"]/.test(moduleSource), 'module does not import from api.mjs')

@@ -24,6 +24,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createRequire } from 'node:module'
+import { readApiSource } from './lib/apiSource.mjs'
 import { BACKGROUND_TASKS } from '../server/search/backgroundTurns.mjs'
 
 // acorn is a server dependency (server/node_modules).
@@ -43,7 +44,7 @@ const SCANS = {
   'server/listening-rec/labelStore.mjs': [1, 'sliced,logged', 'listening labels: warm() and refresh() build in slices'],
   'server/grammar-single-blank/store.mjs': [1, 'sliced,logged', 'grammar blanks: warm() and refresh() build in slices, the old snapshot serves meanwhile'],
   'server/listening-edges/store.mjs': [1, 'sliced', 'sentence edges: queues the papers not computed yet, after the start and every 15 minutes; no request waits for it'],
-  'server/api.mjs': [1, 'sliced', 'analysis cards of the full question-group list, drained by its sliced prewarm'],
+  'server/question-bank/questionGroupCards.mjs': [1, 'sliced', 'analysis cards of the full question-group list, drained by its sliced prewarm'],
   'server/figures/owningPaper.mjs': [1, 'logged', 'draft print: the paper named by the group\'s source row is tried first'],
   'server/search/teachingFacets.mjs': [1, '', 'createTeachingFacetIndex: scripts only; the API uses paperFacetIndexes'],
   'server/search/similarQuestions.mjs': [1, 'logged', 'raw index for scripts without facetIndexes'],
@@ -161,8 +162,8 @@ function fallbackProblemsOf(sources, pinned, api) {
   }
   if (!/await awaitRouteLibraryIndexes\(LIBRARY_STORE_ROUTES, request\.method, url\.pathname, /.test(api)) problems.push('server/api.mjs no longer waits for LIBRARY_STORE_ROUTES before the routes run')
   // Inside a build in steps, the analysis map comes from the caller: its cache may be emptied between two steps.
-  for (const [body] of api.matchAll(/^function\* [\s\S]*?^\}/gm)) {
-    if (/(?<!\?\? )(?:getPaperSurfaceAnalysisAvailabilityByGroupId|paperSurfaceAnalysisAvailability\.getByGroupId)\(\)/.test(body)) problems.push(`server/api.mjs ${/^function\* (\w+)/.exec(body)[1]} reads the analysis map itself: pass the one scanned in steps`)
+  for (const [body] of api.matchAll(/^(?:export )?function\* [\s\S]*?^\}/gm)) {
+    if (/(?<!\?\? )(?:getPaperSurfaceAnalysisAvailabilityByGroupId|paperSurfaceAnalysisAvailability\.getByGroupId)\(\)/.test(body)) problems.push(`${/function\* (\w+)/.exec(body)[1]} reads the analysis map itself: pass the one scanned in steps`)
   }
   return problems
 }
@@ -262,6 +263,7 @@ function turnProblemsOf(sources, yielders, startup, api, tasks = []) {
   assert.equal(fallbackProblemsOf([], { a: 'why' }, api).length, 1, 'a stale fallback is caught')
   assert.equal(fallbackProblemsOf([], {}, '').length, 1, 'a lost wait is caught')
   assert.equal(fallbackProblemsOf([], {}, `${api}function* steps() {\n  use(getPaperSurfaceAnalysisAvailabilityByGroupId())\n}\n`).length, 1, 'a build that rescans midway is caught')
+  assert.equal(fallbackProblemsOf([], {}, `${api}export function* steps() {\n  use(getPaperSurfaceAnalysisAvailabilityByGroupId())\n}\n`).length, 1, 'an exported build that rescans midway is caught')
   assert.deepEqual(fallbackProblemsOf([], {}, `${api}function* steps(map) {\n  use(map ?? getPaperSurfaceAnalysisAvailabilityByGroupId())\n}\n`), [])
 }
 
@@ -275,7 +277,8 @@ function turnProblemsOf(sources, yielders, startup, api, tasks = []) {
 const sources = serverFiles().map(file => [path.relative(root, file).split(path.sep).join('/'), readFileSync(file, 'utf8')])
 const api = readFileSync(path.join(root, 'server/api.mjs'), 'utf8')
 const problems = [...problemsOf(sources, SCANS), ...turnProblemsOf(sources, YIELDERS, STARTUP, api, BACKGROUND_TASKS),
-  ...fallbackProblemsOf(sources, FALLBACKS, api), ...routeProblemsOf(sources, SNAPSHOT_READERS, STORE_REQUESTS, api)]
+  // The builds in steps live in the files split out of api.mjs.
+  ...fallbackProblemsOf(sources, FALLBACKS, readApiSource()), ...routeProblemsOf(sources, SNAPSHOT_READERS, STORE_REQUESTS, api)]
 for (const problem of problems) console.error(`FAIL ${problem}`)
 if (problems.length) process.exit(1)
 console.log(`PASS ${Object.keys(SCANS).length} files list a library root, all classified; every sliced build takes turns`)

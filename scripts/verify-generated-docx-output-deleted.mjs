@@ -14,6 +14,7 @@ import {
 } from '../shared/paper-canonical/consumers.mjs'
 import { createExportImplementation } from '../server/exports/exportImplementation.mjs'
 import { validatePaperImportPackage } from '../server/paper-import/validator.mjs'
+import { readApiSource } from './lib/apiSource.mjs'
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const read = (relativePath) => readFileSync(path.join(rootDir, relativePath), 'utf8')
@@ -475,7 +476,7 @@ assert.deepEqual(
   'Consumer Contract schema must express only supported output identities',
 )
 
-const apiSource = read('server/api.mjs')
+const apiSource = readApiSource()
 const exportSource = read('server/exports/exportImplementation.mjs')
 const verifyRegistry = read('scripts/verify-ci.mjs')
 for (const [label, source] of [
