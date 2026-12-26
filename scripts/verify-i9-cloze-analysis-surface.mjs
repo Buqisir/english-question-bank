@@ -48,6 +48,7 @@ import { fileURLToPath } from 'node:url'
 
 import { createPaperSurfaceAnalysisAvailability } from '../server/search/paperSurfaceAvailability.mjs'
 import { findAllTextRanges } from '../app/src/features/paper-intelligence/clozeAnalysisSurfaceAdapter.ts'
+import { readPaperBrowsePageSource } from './lib/paperBrowsePageSource.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const rootDir = path.resolve(__dirname, '..')
@@ -187,7 +188,7 @@ assert('Step 2: panel renders correctFit.reason', panelSrc.includes('correctFit.
 assert('Step 2: panel renders distractor list', panelSrc.includes('distractorGlosses') && panelSrc.includes('optionLabel') && panelSrc.includes('meaning'))
 assert('Step 2: panel does not render retired teachingNote', !panelSrc.includes('{analysis.teachingNote}'))
 // 2026-12-21 BUB-556：文章简介、情感线挪到讲评栏「整篇」视图（PaperBrowsePage objectiveWholeMaterial）。
-const pageSrcI9 = readFileSync(path.join(rootDir, 'app/src/features/paper-browse/PaperBrowsePage.tsx'), 'utf8')
+const pageSrcI9 = readPaperBrowsePageSource()
 assert('Step 2: 整篇 renders group overview', pageSrcI9.includes('view.overview') && pageSrcI9.includes('wholeMaterial?.overview'))
 assert('Step 2: 整篇 renders group affectiveArc', pageSrcI9.includes('view.affectiveArc') && pageSrcI9.includes('wholeMaterial?.arc'))
 // Evidence buttons must carry data-pi-evidence-id and data-pi-question-id.

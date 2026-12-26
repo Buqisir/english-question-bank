@@ -23,6 +23,8 @@
 
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { PAPER_BROWSE_PAGE_PARTS } from './lib/paperBrowsePageSource.mjs'
 
 const here = path.dirname(new URL(import.meta.url).pathname)
 const root = path.resolve(here, '..')
@@ -260,7 +262,7 @@ console.log('== negative grep: old error-string pattern has zero residue ==')
     'app/src/workbench/EntryModal.tsx',
     'app/src/paperAssembly/usePaperExports.ts',
     'app/src/features/question-detail/QuestionGroupDetailView.tsx',
-    'app/src/features/paper-browse/PaperBrowsePage.tsx',
+    ...PAPER_BROWSE_PAGE_PARTS.map((part) => path.relative(root, fileURLToPath(part))),
     'app/src/concierge/ConciergeDesk.tsx',
     WORKBENCH_PATH,
   ]) {

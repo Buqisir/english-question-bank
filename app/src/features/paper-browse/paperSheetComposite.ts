@@ -14,7 +14,7 @@
 // A group the sheet cannot draw keeps its place as a visible placeholder.
 import type { PaperAssetV1, PaperContentBlock } from '../../domain/paperAsset'
 import type { WholePaperConsumption } from '../paper-intelligence/canonicalConsumptionClient'
-import type { GroupModel } from './PaperBrowsePage'
+import type { GroupModel } from './paperSheetModels.ts'
 import { findWritingBlockRange } from '../paper-intelligence/writingPageModel.mjs'
 import { projectVisibleStructureBlocks } from './paperBrowseCanonicalAssetProjection'
 import { draftQuestionNumberById, renumberDraftSelection } from '../../../../shared/paper-canonical/draftQuestionNumbers.mjs'

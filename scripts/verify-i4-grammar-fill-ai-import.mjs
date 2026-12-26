@@ -7,6 +7,7 @@ import { buildSupportedMarkerSequence } from './paper-normalization-test-helpers
 import { parseReadingCandidatesFromText, parseReadingDocxBuffer } from '../server/paper-import-ai/docxSplitter.mjs'
 import { buildPaperImportAiPackageFiles } from '../server/paper-import-ai/packageBuilder.mjs'
 import { validatePaperImportPackage } from '../server/paper-import/validator.mjs'
+import { readPaperBrowsePageSource } from './lib/paperBrowsePageSource.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const repoRoot = path.resolve(__dirname, '..')
@@ -353,7 +354,7 @@ function assertRouteContract() {
   // live PaperSurface adapter consumed by `PaperBrowsePage.tsx` (整卷页讲评
   // 态) and `QuestionGroupDetailView.tsx`, per reachability.md §2 — so the
   // assertion re-anchors to that live consumer instead of retiring.
-  const paperBrowseSource = readRepoFile('app/src/features/paper-browse/PaperBrowsePage.tsx')
+  const paperBrowseSource = readPaperBrowsePageSource()
   assert('I4 PaperBrowsePage imports grammar-fill adapter', paperBrowseSource.includes('grammarFillPaperViewAdapter'))
   assert('I4 PaperBrowsePage routes grammar-fill groups', paperBrowseSource.includes("groupType === 'grammarFill'"))
 }

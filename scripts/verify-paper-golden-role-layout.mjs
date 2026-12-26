@@ -10,6 +10,7 @@ import { sevenChoicesRhythm } from '../shared/paper-canonical/sevenChoicesRhythm
 import { grammarFillRhythm } from '../shared/paper-canonical/grammarFillRhythm.mjs'
 import { sectionHeadingRuntime } from '../shared/paper-canonical/sectionHeadingContract.mjs'
 import { hasSourceBulletLines } from '../shared/papersurface/readingParagraphLayout.mjs'
+import { readPaperBrowsePageSource } from './lib/paperBrowsePageSource.mjs'
 import historical from '../standards/paper-canonical/consumers/print-pdf-v44.json' with { type: 'json' }
 
 const bulletInlines = [{ text: '● First entry\n● Second' }, { text: ' entry\n● Third entry' }]
@@ -81,7 +82,7 @@ try {
   // from its last line; the shell gap must not change either semantic step.
   const browseCss = readFileSync('app/src/features/paper-browse/paperBrowsePage.css', 'utf8').replace(/^@import[^;]+;/gm, '')
   const writingCss = readFileSync('app/src/features/paper-intelligence/writingPaperPage.css', 'utf8').replace(/^@import[^;]+;/gm, '')
-  const browseSource = readFileSync('app/src/features/paper-browse/PaperBrowsePage.tsx', 'utf8')
+  const browseSource = readPaperBrowsePageSource()
   const gapExpression = browseSource.match(/'--pb-part-boundary-gap':\s*(`[^`]+`)/)?.[1]
   assert(gapExpression, 'production must bind the common part-boundary gap')
   const followingGap = new Function('sectionHeadingRuntime', `return ${gapExpression}`)(sectionHeadingRuntime)

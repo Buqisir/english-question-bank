@@ -113,8 +113,7 @@ import {
 import {
   grammarFillRhythm,
 } from '../../../../shared/paper-canonical/grammarFillRhythm.mjs'
-import type { GrammarFillScreenRuling } from '../../../../shared/papersurface/blankRuling.mjs'
-import { errorCopy, errorText, isBrowserNetworkFailure, isChineseReason, type ErrorCopy } from '../shared/errorCopy'
+import { errorCopy, errorText, isBrowserNetworkFailure, type ErrorCopy } from '../shared/errorCopy'
 import { tracePaperOpen } from '../../services/paperOpenTrace'
 import { ApiError, apiFetch, apiFetchKeepingNetworkErrors } from '../../services/httpClient.ts'
 import {
@@ -132,20 +131,9 @@ import { DraftAddButton } from '../../shared-ui/DraftAddButton.tsx'
 import { WritingPaperPage, type UnofficialReferenceEssay } from '../paper-intelligence/WritingPaperPage'
 import {
   buildPaperAssetSurfaceModel,
-  type PaperAssetSurfaceModel,
   type ReviewedReadingChoiceAnalysisV1,
 } from '../paper-intelligence/paperAssetSurfaceAdapter.ts'
 import {
-  buildCanonicalConsumptionSurfaceData,
-  buildCanonicalApplicationWritingConsumptionSurfaceData,
-  buildCanonicalContinuationWritingConsumptionSurfaceData,
-  buildCanonicalReadingConsumptionSurfaceData,
-  type CanonicalApplicationWritingPromptBlock,
-  type CanonicalReadingSurfaceBlock,
-} from '../../../../shared/paper-normalization/canonicalPaperGroupSurfaceAdapter.mjs'
-import {
-  projectCanonicalWritingChrome,
-  projectCanonicalConsumerGroup,
   selectConsumerGroupMode,
   selectedFamilyContractIdForGroup,
 } from '../../../../shared/paper-canonical/consumerProjection.mjs'
@@ -155,30 +143,14 @@ import {
 import type { PaperFigureManifestEntry } from '../paper-intelligence/paperAssetSurfaceAdapter.ts'
 import {
   buildSevenChoicesSurfaceModel,
-  type SevenChoicesSurfaceModel,
   type ReviewedSevenChoicesAnalysisV1,
 } from '../paper-intelligence/sevenChoicesSurfaceAdapter.ts'
-import {
-  buildClozePaperView,
-  type ClozePaperViewModel,
-} from '../paper-intelligence/clozePaperViewAdapter.ts'
-import {
-  buildGrammarFillPaperView,
-  type GrammarFillPaperViewModel,
-} from '../paper-intelligence/grammarFillPaperViewAdapter.ts'
 import {
   canonicalModeForGroup,
   canonicalConsumptionForGroup,
   loadScreenConsumption,
   type WholePaperConsumption,
 } from '../paper-intelligence/canonicalConsumptionClient.ts'
-import {
-  buildWritingPaperView,
-  type WritingPaperViewModel,
-} from '../paper-intelligence/writingPaperViewAdapter.ts'
-import {
-  projectAssetBlocksToCanonicalConsumption,
-} from './paperBrowseCanonicalAssetProjection.ts'
 import { resolveScreenPaperAsset } from './paperBrowseSourceCapture.ts'
 import { loadPaperBrowseOpen, loadPaperSlice, type PaperBrowseOpenData } from './paperBrowseOpenClient.ts'
 import type { PaperBrowsePrefetch } from './paperBrowsePrefetch.ts'
@@ -193,7 +165,6 @@ import {
   type GrammarFillAnalysisSurfaceModel,
   type ReviewedGrammarFillAnalysisV1,
 } from '../paper-intelligence/grammarFillAnalysisSurfaceAdapter.ts'
-import { findWritingBlockRange } from '../paper-intelligence/writingPageModel.mjs'
 import { useSevenChoicesPaperHighlights } from '../paper-intelligence/useSevenChoicesPaperHighlights.ts'
 import { SevenChoicesAnalysisPanel } from '../paper-intelligence/SevenChoicesAnalysisPanel'
 import { PaperAssetAnalysisPanel } from '../paper-intelligence/PaperAssetAnalysisPanel'
@@ -230,7 +201,6 @@ import type {
 import { isNarrativeContinuationWritingAnalysis } from '../../domain/paperAsset.ts'
 import type { ListeningAnalysisV1 } from '../../domain/listeningAnalysis.ts'
 import type { QuestionGroupCard } from '../../domain/questionBank'
-import { groupDisplayName, groupSlot, groupSlotName } from '../../domain/groupDisplayName'
 import type { LectureFocus, PaperSurfaceFocusIntent } from '../../../../shared/papersurface/types'
 import { writingPromptBlocksForDisplay } from '../../../../shared/paper-canonical/writingPresentation.mjs'
 import {
@@ -255,49 +225,26 @@ import './paperBrowsePage.css'
 import { prefersReducedMotion, readMotionRole } from '../../shared-ui/flip.ts'
 import { composePaperSheet, numberPaperSheet, projectPaperSliceAsset, type PaperSheetItem,
   type PaperSheetSource } from './paperSheetComposite'
-
-export type GroupModel =
-  | {
-      kind: 'reading'
-      model: {
-        surfaceData: PaperAssetSurfaceModel['surfaceData']
-        overview: string
-        teachingContent: PaperAssetSurfaceModel['teachingContent']
-        analysisByQuestionId: PaperAssetSurfaceModel['analysisByQuestionId']
-        evidenceKindById: PaperAssetSurfaceModel['evidenceKindById']
-        canonicalReadingBlocks: ReadonlyArray<CanonicalReadingSurfaceBlock>
-        canonicalReadingPassageLetter?: 'A' | 'B' | 'C' | 'D'
-        canonicalReadingSemanticSignature: string
-      }
-    }
-  | { kind: 'sevenChoices'; model: SevenChoicesSurfaceModel }
-  | { kind: 'cloze'; model: ClozePaperViewModel }
-  | { kind: 'grammarFill'; model: GrammarFillPaperViewModel }
-  | {
-      kind: 'listening'
-      model: {
-        surfaceData: ReturnType<typeof buildCanonicalConsumptionSurfaceData>['surfaceData']
-      }
-    }
-  | {
-      kind: 'writing'
-      model: Pick<WritingPaperViewModel, 'surfaceData' | 'pageModel'> & {
-        multipleApplicationNotices?: true
-        canonicalPromptBlocks?: ReadonlyArray<CanonicalApplicationWritingPromptBlock>
-        canonicalContinuationMaterialBlocks?: ReadonlyArray<{
-          readonly nodeId: string
-          readonly inlines: ReadonlyArray<{
-            readonly nodeId: string
-            readonly text: string
-          }>
-        }>
-      }
-    }
-  | { kind: 'errorCorrection'; paragraphs: Array<{ paragraphId: string; nodes: Array<{ type: 'text'; text: string }> }> }
-  | { kind: 'unsupported'; groupType: string }
-  /** openHref (draft sheet only): where the placeholder sends the teacher to see the group. */
-  | { kind: 'error'; message: string; openHref?: string }
-
+import {
+  type GroupModel,
+  grammarFillScreenRulingFromSurfaceData,
+  buildPaperSheetModels,
+  canonicalGroupSignatures,
+} from './paperSheetModels.ts'
+import { paperBlockPlan } from './paperBlockPlan.ts'
+import {
+  canonicalWritingNavigationChrome,
+  readingLectureLabel,
+  canonicalRailLabel,
+  railShortLabel,
+  railFullLabel,
+  paperWritingSkipIndices,
+  paperScissorPlan,
+  paperRailParts,
+  paperRailGroupAnchors,
+} from './paperRailModel.ts'
+import { DOCKED_LECTURE_MIN_WIDTH, paperScreenZoomForShell } from './paperBrowseZoom.ts'
+import { PaperBrowseOpeningSkeleton } from './PaperBrowseOpeningSkeleton'
 
 // 「PDF 版本」下拉里答题卡的几项（不是冻结的 PDF 产品，见 downloadAnswerSheet）。
 // 含不含听力按卷子自动判（广东卷不含），判的那项排前面当默认；判错了老师选另一项（规划线程 2026-12-10）。
@@ -550,37 +497,6 @@ function writingTaskTypeForSurface({
     : undefined
 }
 
-function canonicalWritingNavigationChrome({
-  consumption,
-  groupId,
-  renderedGroupIds,
-}: {
-  consumption: WholePaperConsumption
-  groupId: string
-  renderedGroupIds: ReadonlyArray<string>
-}): ReturnType<typeof projectCanonicalWritingChrome> | null {
-  const familyContractId = selectedFamilyContractIdForGroup({
-    consumption,
-    groupId,
-  })
-  if (
-    familyContractId !== 'application-writing'
-    && familyContractId !== 'continuation-writing'
-  ) return null
-  if (
-    canonicalModeForGroup(
-      consumption,
-      familyContractId,
-      groupId,
-    ) !== 'canonical'
-  ) return null
-  return projectCanonicalWritingChrome({
-    consumption,
-    groupId,
-    renderedGroupIds,
-  })
-}
-
 // 讲评态下的显式点选——右边只显示这次点击对应的解析。questionId 为空是
 // 写作组整框点选。null 选择表示右边还没有解析，不跟随滚动。
 type LectureSelection = {
@@ -680,9 +596,6 @@ export function hasExplicitLectureIntent({
 
 // 投屏开关（K1，2026-12-10）：只在 ≥1024px 视口给；更窄的屏（手机、小平板）不出开关，URL 带了也不生效。
 const PROJECTOR_MIN_WIDTH = 1024
-// 投屏时卷面正文 14px × 1.7 ≈ 24px：Owner 12-10 嫌 2 倍时一行太短、段落碎成小句，折中到 1.7（一行约 60 个字母）。
-// 讲评栏的放大写在 paperBrowsePage.css（zoom 1.6，正文 22.4px）。
-const PROJECTOR_PAPER_ZOOM = 1.7
 // 比它窄的屏，讲评栏放进底部停靠面板（和听力题本 MaterialPractice 的 WIDE 同一条线）。
 const LECTURE_SHEET_MAX_WIDTH = 900
 
@@ -713,20 +626,6 @@ function cssAttr(value: string): string {
     return CSS.escape(value)
   }
   return value.replace(/[^a-zA-Z0-9_-]/g, '\\$&')
-}
-
-function grammarFillScreenRulingFromSurfaceData(
-  surfaceData: unknown,
-): GrammarFillScreenRuling | undefined {
-  if (
-    !surfaceData
-    || typeof surfaceData !== 'object'
-    || !('grammarFillScreenRuling' in surfaceData)
-  ) return undefined
-  const ruling = surfaceData.grammarFillScreenRuling
-  return ruling && typeof ruling === 'object'
-    ? ruling as GrammarFillScreenRuling
-    : undefined
 }
 
 // one-sheet-paper: single-sheet typography tokens, injected on
@@ -800,142 +699,6 @@ const paperBrowseContentStyle: PaperBrowseContentStyle = {
   '--ps-page-margin-top': paperSurfaceTokens.pageMarginTop,
 }
 
-// BUB-522（Owner 2026-12-16 选 410 栏 · 讲评字 15）：栏从 440 收到 410，卷面在 1470 宽从 1.15 到 1.20。
-const LECTURE_PANEL_WIDTH = 410
-const RAIL_WIDTH = 120
-const GUTTER_WIDTH = 140
-const PAPER_BASE_WIDTH = 794
-// BUB-522（Owner 2026-12-16）：≥1440 宽目录改成弹出（不再占一栏），纸栏变宽、倍数跟着变大；纸的白边不动。
-const GRID_GAP = 24
-// 794px paper + 410px notes + one gap and shell padding must fit.
-const DOCKED_LECTURE_MIN_WIDTH = 1440
-
-/**
- * 整卷屏幕放大倍数。真卷面和首屏灰块（PaperBrowseOpeningSkeleton）共用，灰块的纸和真纸一样宽。
- * 合并 main（2026-11-15）：能不能停靠讲评照 CSS 的视口断点判（滚动条把 shell 挤窄时也一样），
- * 宽度用去掉 shell 左右内衬后的内宽。
- */
-function paperScreenZoomForShell(shell: HTMLElement, projector = false): number {
-  if (projector) return PROJECTOR_PAPER_ZOOM
-  // Reserve the docked layout even while closed: toggling only moves the paper.
-  // Match CSS's viewport breakpoint even when the scrollbar narrows the shell.
-  const canDockLecture = window.matchMedia(`(min-width: ${DOCKED_LECTURE_MIN_WIDTH}px)`).matches
-  // ≥1440：目录是弹出的，不占栏；只剩纸和讲评栏两栏。
-  const railColumn = canDockLecture ? 0 : RAIL_WIDTH + GRID_GAP
-  const lectureColumn = canDockLecture ? GRID_GAP + LECTURE_PANEL_WIDTH : 0
-  const shellStyle = getComputedStyle(shell)
-  const shellPadding = parseFloat(shellStyle.paddingLeft) + parseFloat(shellStyle.paddingRight)
-  const contentColumnWidth = shell.clientWidth - shellPadding - railColumn - lectureColumn
-  const gutterReserve = canDockLecture ? 0 : GUTTER_WIDTH
-  const available = contentColumnWidth - gutterReserve
-  const raw = Math.max(1, Math.min(1.35, available / PAPER_BASE_WIDTH))
-  return Math.floor(raw / 0.05) * 0.05
-}
-
-// 首屏灰块的目录：照 paper-2026-i 的目录（阅读 5 项、语言运用 2 项、写作 2 项）画，每项一行 32 高（.paper-browse-rail-group）。
-const OPENING_SKELETON_RAIL_PARTS = [5, 2, 2]
-
-/**
- * 整卷页首屏灰块（等待第四轮，2026-11-15；原来是居中一行「正在打开整卷」）。
- * 顶栏照常（调用处画），内容区照真卷面的位置画：左边目录面板、中间一张纸（同宽、同放大倍数、同页边距），
- * 纸上是卷头（标题、注意事项几行）加两组卷面灰块。几何由 paperBrowsePage.css 里和真卷面同一条规则给。
- * 灰块走门槛（调用处 useDelayedBusy）：300ms 内只有读屏那一句；出了至少留 500ms。
- */
-function PaperBrowseOpeningSkeleton({ showSkeleton }: { showSkeleton: boolean }) {
-  // 放大倍数照灰块自己的 shell 量（和真卷面同一个算法，去掉内衬、照视口断点判停靠），
-  // 量完直接写到内容区的 --paper-screen-zoom 上（paperBrowsePage.css 在 .paper-browse-skeleton-content 上给了默认 1，
-  // 要写在它自己身上才盖得过），不经 state（不触发第二次渲染）。
-  const shellRef = useRef<HTMLElement>(null)
-  const contentRef = useRef<HTMLDivElement>(null)
-  useLayoutEffect(() => {
-    const shell = shellRef.current
-    const content = contentRef.current
-    if (!shell || !content) return
-    const apply = () => content.style.setProperty('--paper-screen-zoom', String(paperScreenZoomForShell(shell)))
-    apply()
-    const observer = new ResizeObserver(apply)
-    observer.observe(shell)
-    return () => observer.disconnect()
-  }, [showSkeleton])
-  return (
-    <main ref={shellRef} className="paper-browse-skeleton-shell" role="status" aria-busy="true">
-      <span className="visually-hidden">正在打开整卷</span>
-      {showSkeleton ? <>
-        <nav className="paper-browse-skeleton-rail" aria-hidden="true">
-          <div className="paper-browse-skeleton-rail-panel">
-            {OPENING_SKELETON_RAIL_PARTS.map((count, part) => (
-              <div key={part} className="paper-browse-skeleton-rail-part">
-                <span className="paper-browse-skeleton-rail-label"><Skeleton width={24} height={10} /></span>
-                {Array.from({ length: count }, (_, item) => (
-                  <span key={item} className="paper-browse-skeleton-rail-item"><Skeleton width={28} height={12} /></span>
-                ))}
-              </div>
-            ))}
-          </div>
-        </nav>
-        <div ref={contentRef} className="paper-browse-skeleton-content" aria-hidden="true">
-          <div className="paper-browse-skeleton-sheet">
-            <div className="paper-browse-skeleton-cover">
-              <Skeleton className="paper-browse-skeleton-title" width={72} height={28} />
-              <Skeleton width={72} height={14} />
-              <Skeleton width="78%" height={12} />
-              <Skeleton width="100%" height={12} />
-              <Skeleton width="56%" height={12} />
-              <Skeleton width={180} height={14} />
-            </div>
-            <PaperGroupSkeleton />
-            <PaperGroupSkeleton />
-          </div>
-        </div>
-      </> : null}
-    </main>
-  )
-}
-
-function railGroupLabel(title: string): string {
-  const trimmed = title.trim()
-  const readingLetter = trimmed.match(/^Reading\s+([A-D])$/i)
-  if (readingLetter) return readingLetter[1].toUpperCase()
-  return trimmed.replace(/\s*[（(]\s*满分\s*[\d.]+\s*分\s*[）)]\s*$/, '')
-}
-
-function readingLectureLabel(title: string): string {
-  const label = railGroupLabel(title)
-  if (/^[A-D]$/.test(label)) return `阅读 ${label}`
-  const slotLetter = /^reading\.([a-d])$/i.exec(title.trim())?.[1]
-  return slotLetter ? `阅读 ${slotLetter.toUpperCase()}` : title
-}
-
-// 左栏、讲评标题、浮条用全称，和首页、草稿卷同一套叫法（domain/groupDisplayName.ts；
-// Owner 2026-12-02：「统一好全部中文」，听力叫「听力第一节／第二节」，左栏也用全称）。
-// 这里自成一体、不调外部函数：校验脚本会把它单独取出来跑。
-function canonicalRailLabel(
-  consumption: WholePaperConsumption | null,
-  groupId: string,
-): string | null {
-  const node = consumption?.visibleStructure?.find(
-    (entry) => entry.kind === 'group' && entry.groupId === groupId,
-  )
-  if (node?.kind !== 'group') return null
-  const labels: Record<string, string> = {
-    'listening.short-dialogue': '听力第一节',
-    'listening.long-form': '听力第二节',
-    'reading.a': '阅读 A',
-    'reading.b': '阅读 B',
-    'reading.c': '阅读 C',
-    'reading.d': '阅读 D',
-    'reading.seven-choices': '七选五',
-    'language.cloze': '完形填空',
-    'language.grammar-fill': '语法填空',
-    'writing.short-error-correction': '短文改错',
-    'writing.application': consumption?.profileRef?.profileId === 'national-legacy'
-      ? '书面表达'
-      : '应用文写作',
-    'writing.continuation': '读后续写',
-  }
-  return labels[node.slotId] ?? null
-}
-
 function paperBrowseDisplayTitle(
   asset: PaperAssetV1,
   paperId: string,
@@ -949,36 +712,6 @@ function paperBrowseDisplayTitle(
     }
   }
   return asset.paper.title
-}
-
-// 左栏、浮条用全称，和首页、草稿卷同一套（domain/groupDisplayName.ts，Owner 2026-12-02）。
-// 老卷没有题位代号时，从标题和题库卡片上认。
-// 左栏只有 88 像素宽，五个字的全称放不下（Owner 2026-12-02：「左栏不想加宽……还是不要全称」）。
-// 只有左栏用简称，部分名小标题已经说明是哪一部分；悬停和读屏仍给全称。
-const RAIL_SHORT_LABELS: Record<string, string> = {
-  听力第一节: '第一节',
-  听力第二节: '第二节',
-  完形填空: '完形',
-  语法填空: '语法',
-  应用文写作: '应用文',
-}
-
-function railShortLabel(fullTitle: string): string {
-  const readingLetter = /^阅读 ([A-D])$/.exec(fullTitle)?.[1]
-  if (readingLetter) return `${readingLetter}篇`
-  return RAIL_SHORT_LABELS[fullTitle] ?? fullTitle
-}
-
-function railFullLabel(title: string, card?: QuestionGroupCard): string {
-  const input = card
-    ? { groupType: card.groupType, title: card.title || title, passageTitle: card.passageTitle, section: card.section }
-    : { title }
-  const slot = groupSlot(input)
-  if (slot) return groupSlotName(slot)
-  const labeled = railGroupLabel(title)
-  if (/^[A-D]$/.test(labeled)) return `阅读 ${labeled}`
-  if (card && card.groupType !== 'other' && card.groupType !== 'reading') return groupDisplayName(card)
-  return labeled
 }
 
 function renderSectionHeadingText(text: string): ReactNode {
@@ -1083,315 +816,6 @@ const SIMILAR_RECIPE_SUMMARY: Record<string, string> = {
 // CTA now calls POST /api/similar-passages (seed = the whole group) for
 // these two groupTypes instead of POST /api/similar-questions.
 const SIMILAR_PASSAGES_MODE_GROUP_TYPES = new Set(['cloze', 'sevenChoices'])
-
-// BUB-325: one paper's group models, built from its own consumption and asset.
-// The paper page calls it once; a draft sheet calls it once per source paper.
-export function buildPaperSheetModels({ sourceAsset, canonicalConsumption, resolvedBase, loadedFigures,
-  readingAnalysis, sevenChoicesAnalysis }: Pick<Awaited<ReturnType<typeof loadPaperBrowseOpen>>,
-  'sourceAsset' | 'canonicalConsumption' | 'resolvedBase' | 'loadedFigures' | 'readingAnalysis' | 'sevenChoicesAnalysis'>,
-projectAsset: (asset: PaperAssetV1, consumption: WholePaperConsumption) => PaperAssetV1 = projectAssetBlocksToCanonicalConsumption) {
-  const loadedAsset = projectAsset(sourceAsset, canonicalConsumption)
-  const groupBlocks = loadedAsset.content.blocks.filter(
-    (block): block is Extract<PaperContentBlock, { type: 'group' }> => block.type === 'group',
-  )
-  const renderedGroupIds = groupBlocks.map((block) => block.groupId)
-  // Resolve each Consumer Contract-selected family mode before publishing
-  // any group model. Canonical mode consumes only its projection; explicit
-  // whole-family legacy mode may use the retained legacy renderer.
-  const selectedModels = new Map<string, GroupModel>()
-  for (const block of groupBlocks) {
-    const group = loadedAsset.content.groups[block.groupId]
-    const selectedFamilyContractId =
-      selectedFamilyContractIdForGroup({
-        consumption: canonicalConsumption,
-        groupId: block.groupId,
-      })
-    if (group?.groupType === 'listening') {
-      const listening = buildCanonicalConsumptionSurfaceData({
-        consumption: canonicalConsumptionForGroup(
-          canonicalConsumption,
-          'listening',
-          block.groupId,
-        ),
-        familyContractId: 'listening',
-        groupId: block.groupId,
-      })
-      selectedModels.set(block.groupId, {
-        kind: 'listening',
-        model: { surfaceData: listening.surfaceData },
-      })
-    } else if (group?.groupType === 'cloze') {
-      selectedModels.set(block.groupId, {
-        kind: 'cloze',
-        model: buildClozePaperView({
-          asset: loadedAsset,
-          groupId: block.groupId,
-          canonicalConsumption: canonicalConsumptionForGroup(
-            canonicalConsumption,
-            'cloze',
-            block.groupId,
-          ),
-        }),
-      })
-    } else if (group?.groupType === 'grammarFill') {
-      selectedModels.set(block.groupId, {
-        kind: 'grammarFill',
-        model: buildGrammarFillPaperView({
-          asset: loadedAsset,
-          groupId: block.groupId,
-          canonicalConsumption: canonicalConsumptionForGroup(
-            canonicalConsumption,
-            'grammar-fill',
-            block.groupId,
-          ),
-        }),
-      })
-    } else if (group?.groupType === 'sevenChoices') {
-      let sevenChoicesMode: 'canonical' | 'legacy'
-      try {
-        sevenChoicesMode = canonicalModeForGroup(
-          canonicalConsumption,
-          'seven-choices',
-          block.groupId,
-        )
-      } catch {
-        continue
-      }
-      if (sevenChoicesMode === 'legacy' && !sevenChoicesAnalysis) continue
-      selectedModels.set(block.groupId, {
-        kind: 'sevenChoices',
-        model: buildSevenChoicesSurfaceModel({
-          asset: loadedAsset,
-          analysis: sevenChoicesAnalysis,
-          groupId: block.groupId,
-          ...(sevenChoicesMode === 'canonical'
-            ? {
-                canonicalConsumption: canonicalConsumptionForGroup(
-                  canonicalConsumption,
-                  'seven-choices',
-                  block.groupId,
-                ),
-              }
-            : {}),
-        }),
-      })
-    } else if (group?.groupType === 'reading') {
-      const readingMode = canonicalModeForGroup(
-        canonicalConsumption,
-        'reading',
-        block.groupId,
-      )
-      if (readingMode === 'canonical') {
-        const canonicalReading =
-          buildCanonicalReadingConsumptionSurfaceData({
-            consumption: canonicalConsumptionForGroup(
-              canonicalConsumption,
-              'reading',
-              block.groupId,
-            ),
-            groupId: block.groupId,
-          })
-        const analysisModel = readingAnalysis
-          ? buildPaperAssetSurfaceModel({
-              asset: loadedAsset,
-              analysis: readingAnalysis,
-              groupId: block.groupId,
-              figures: loadedFigures,
-              canonicalFigures: canonicalReading.richBlocks.filter(block => block.kind === 'figure'),
-              canonicalParagraphs: canonicalReading.richBlocks.flatMap(block => block.kind === 'paragraph' ? [block] : []),
-              assetBase: resolvedBase,
-            })
-          : null
-        selectedModels.set(block.groupId, {
-          kind: 'reading',
-          model: {
-            surfaceData: {
-              ...canonicalReading.surfaceData,
-              evidence: analysisModel?.surfaceData.evidence ?? [],
-            },
-            overview: analysisModel?.overview ?? '',
-            teachingContent: analysisModel?.teachingContent ?? null,
-            analysisByQuestionId:
-              analysisModel?.analysisByQuestionId ?? {},
-            evidenceKindById:
-              analysisModel?.evidenceKindById ?? {},
-            canonicalReadingBlocks: canonicalReading.richBlocks,
-            canonicalReadingPassageLetter:
-              canonicalReading.passageLetter,
-            canonicalReadingSemanticSignature:
-              canonicalReading.semanticDigest,
-          },
-        })
-      } else {
-        if (!readingAnalysis) continue
-        selectedModels.set(block.groupId, {
-          kind: 'reading',
-          model: {
-            ...buildPaperAssetSurfaceModel({
-              asset: loadedAsset,
-              analysis: readingAnalysis,
-              groupId: block.groupId,
-              figures: loadedFigures,
-              assetBase: resolvedBase,
-            }),
-            canonicalReadingBlocks: [],
-            canonicalReadingSemanticSignature: '',
-          },
-        })
-      }
-    } else if (
-      group?.groupType === 'writing'
-      && selectedFamilyContractId === 'application-writing'
-    ) {
-      const writingMode = canonicalModeForGroup(
-        canonicalConsumption,
-        'application-writing',
-        block.groupId,
-      )
-      if (writingMode === 'canonical') {
-        const canonicalWriting =
-          buildCanonicalApplicationWritingConsumptionSurfaceData({
-            consumption: canonicalConsumptionForGroup(
-              canonicalConsumption,
-              'application-writing',
-              block.groupId,
-            ),
-            groupId: block.groupId,
-            renderedGroupIds,
-          })
-        selectedModels.set(block.groupId, {
-          kind: 'writing',
-          model: {
-            surfaceData: canonicalWriting.surfaceData,
-            pageModel: canonicalWriting.pageModel,
-            canonicalPromptBlocks: canonicalWriting.promptBlocks,
-            multipleApplicationNotices: canonicalWriting.multipleApplicationNotices,
-          },
-        })
-      } else {
-        selectedModels.set(block.groupId, {
-          kind: 'writing',
-          model: buildWritingPaperView({
-            asset: loadedAsset,
-            groupId: block.groupId,
-          }),
-        })
-      }
-    } else if (
-      group?.groupType === 'writing'
-      && selectedFamilyContractId === 'continuation-writing'
-    ) {
-      const writingMode = canonicalModeForGroup(
-        canonicalConsumption,
-        'continuation-writing',
-        block.groupId,
-      )
-      if (writingMode === 'canonical') {
-        const canonicalWriting =
-          buildCanonicalContinuationWritingConsumptionSurfaceData({
-            consumption: canonicalConsumptionForGroup(
-              canonicalConsumption,
-              'continuation-writing',
-              block.groupId,
-            ),
-            groupId: block.groupId,
-            renderedGroupIds,
-          })
-        selectedModels.set(block.groupId, {
-          kind: 'writing',
-          model: {
-            surfaceData: canonicalWriting.surfaceData,
-            pageModel: canonicalWriting.pageModel,
-            canonicalContinuationMaterialBlocks:
-              canonicalWriting.materialBlocks,
-          },
-        })
-      } else {
-        selectedModels.set(block.groupId, {
-          kind: 'writing',
-          model: buildWritingPaperView({
-            asset: loadedAsset,
-            groupId: block.groupId,
-          }),
-        })
-      }
-    }
-  }
-
-  const models: Record<string, GroupModel> = {}
-  for (const block of groupBlocks) {
-    const group = loadedAsset.content.groups[block.groupId]
-    if (!group) {
-      models[block.groupId] = { kind: 'error', message: '题组数据缺失' }
-      continue
-    }
-    try {
-      if (selectedFamilyContractIdForGroup({ consumption: canonicalConsumption, groupId: block.groupId }) === 'error-correction') {
-        const correction = projectCanonicalConsumerGroup({ consumption: canonicalConsumption,
-          groupId: block.groupId, familyContractId: 'error-correction' }) as { paragraphs: Extract<GroupModel, { kind: 'errorCorrection' }>['paragraphs'] }
-        models[block.groupId] = { kind: 'errorCorrection', paragraphs: correction.paragraphs }
-      } else if (group.groupType === 'listening') {
-        const selectedModel = selectedModels.get(block.groupId)
-        if (!selectedModel) throw new Error('听力消费计划不完整')
-        models[block.groupId] = selectedModel
-      } else if (group.groupType === 'reading') {
-        const selectedModel = selectedModels.get(block.groupId)
-        if (!selectedModel) throw new Error('阅读消费计划不完整')
-        models[block.groupId] = selectedModel
-      } else if (group.groupType === 'sevenChoices') {
-        const selectedModel = selectedModels.get(block.groupId)
-        if (!selectedModel) {
-          if (!sevenChoicesAnalysis) throw new Error('未找到已审阅七选五解析')
-          throw new Error('七选五消费计划不完整')
-        }
-        models[block.groupId] = selectedModel
-      } else if (group.groupType === 'cloze') {
-        models[block.groupId] = selectedModels.get(block.groupId)!
-      } else if (group.groupType === 'grammarFill') {
-        models[block.groupId] = selectedModels.get(block.groupId)!
-      } else if (group.groupType === 'writing') {
-        const selectedModel = selectedModels.get(block.groupId)
-        if (!selectedModel) throw new Error('写作消费计划不完整')
-        models[block.groupId] = selectedModel
-      } else {
-        models[block.groupId] = { kind: 'unsupported', groupType: group.groupType }
-      }
-    } catch (e) {
-      if (!(e instanceof Error && isChineseReason(e.message))) console.error('PaperBrowse group model failed:', block.groupId, e)
-      models[block.groupId] = {
-        kind: 'error',
-        message: errorText(e),
-      }
-    }
-  }
-  return { loadedAsset, models }
-}
-
-// 滚动时 scrollspy 换高亮会让整页重渲；每张题卡原来都重新投影一遍、对整组算 sha256，
-// 只为拿两个签名（Owner 2026-12-05「整卷页上下拉有阻尼感」）。按载入的 consumption 对象记住。
-// The loaded consumption is not deep-frozen, so the projection module's own cache does not apply.
-// Precondition: a consumption is replaced whole (reload, slice, renumber all make new objects), never
-// mutated in place; an in-place edit would leave stale signatures here.
-const groupSignatureCache = new WeakMap<object, Map<string, { semanticSignature?: string; occurrenceSignature?: string }>>()
-function canonicalGroupSignatures(consumption: object, familyContractId: string, groupId: string) {
-  let byGroup = groupSignatureCache.get(consumption)
-  if (!byGroup) {
-    byGroup = new Map()
-    groupSignatureCache.set(consumption, byGroup)
-  }
-  const key = `${familyContractId}\u0000${groupId}`
-  let signatures = byGroup.get(key)
-  if (!signatures) {
-    const projected = projectCanonicalConsumerGroup({
-      consumption: consumption as Parameters<typeof projectCanonicalConsumerGroup>[0]['consumption'],
-      familyContractId,
-      groupId,
-    }) as { semanticSignature?: string; occurrenceSignature?: string }
-    signatures = { semanticSignature: projected.semanticSignature, occurrenceSignature: projected.occurrenceSignature }
-    byGroup.set(key, signatures)
-  }
-  return signatures
-}
 
 /**
  * 整卷页（手机）讲评面板拉起后，点的那道题的题干要露在面板上面（Fable 12-12 11:15 PT）：
@@ -2602,29 +2026,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     })
   }, [similar, lecture, lectureOpen, questionId, focusGroupId, loading, settledTargetKey, productTargetKey, asset, lectureSelection])
 
-  // Block indices already consumed by a writing group's own pageModel (part/
-  // section heading, prompt instruction, 注意 instruction, answerBox — the
-  // full run WritingPaperPage renders around the passage) — the top-level
-  // loop below must not render them a second time. The group's own block
-  // index is excluded from the skip set: that one still renders via
-  // renderGroupCard (the card that mounts WritingPaperPage in the first
-  // place).
-  const writingSkipIndices = useMemo(() => {
-    const skip = new Set<number>()
-    if (!asset) return skip
-    for (const block of asset.content.blocks) {
-      if (block.type !== 'group') continue
-      if (groupModels[block.groupId]?.kind !== 'writing') continue
-      const group = asset.content.groups[block.groupId]
-      if (!group) continue
-      const range = findWritingBlockRange(asset, group)
-      if (!range) continue
-      for (let i = range.startIdx; i <= range.endIdx; i += 1) {
-        if (i !== range.groupIdx) skip.add(i)
-      }
-    }
-    return skip
-  }, [asset, groupModels])
+  const writingSkipIndices = useMemo(() => paperWritingSkipIndices(asset, groupModels), [asset, groupModels])
 
   // dashed-line-unify QA round 2（owner 拍板方案A 2026-07-10，原型
   // prototype-writing-cut.html）：写作卡的选中罩上缘=提示起始线（pi-writing
@@ -2655,115 +2057,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     return () => observer.disconnect()
   }, [asset, groupModels])
 
-  // one-sheet-paper: 剪刀线判定——虚线=题组可搬走内容的起点，见
-  // docs/cuts/one-sheet-paper/plan.md「剪刀线语义」。判定规则纯粹按「节下
-  // 有几个题组」（不 hardcode groupType，天然覆盖阅读的 4-题组节 vs 其余
-  // 单题组节）：
-  //   - 节下多个题组（阅读第一节）：每个题组卡自己前面一条线——每张卡本来
-  //     就精确等于该题组的剪走范围（字母+文章+题目，节标题/节指导语都是
-  //     节层的独立 sibling，不在卡内），不需要合并任何东西。
-  //   - 节下仅一个题组：线在节标题之后、指导语之前——若该题组紧邻的上一个
-  //     block 恰好是 instruction，把这条 instruction 并入题组卡（同一个
-  //     hover/剪走单元，「指导语跟题走」），题组卡自身的顶层 index 位置就
-  //     不再单独渲染（改在 instruction 的 index 位置一次性连着渲染）；没有
-  //     紧邻 instruction 的单题组节（目前没有这种数据，留通用兜底）则直接
-  //     在题组卡自己位置前插线。
-  //   - writing 题组（应用文/续写）整段排除在外：它们的节标题/指导语已经
-  //     被 findWritingBlockRange 圈进 WritingPaperPage 自己的 pageModel
-  //     （forbidden，paper-intelligence/**，不可改），线/hover 范围改用纯
-  //     CSS 兄弟选择器在 paperBrowsePage.css 里对 .pi-writing-section 之后
-  //     的内容画（见该文件注释）。
-  const scissorPlan = useMemo(() => {
-    const scissorGroupIndices = new Set<number>()
-    const mergedGroupByInstructionIndex = new Map<number, { groupId: string; instructionText: string }>()
-    const skipIndices = new Set<number>()
-    // dashed-line-unify (owner 拍板 2026-07-10，原型入档 prototype.html):
-    // 不变量「静息线集合 == 选中线集合」——节末题组（下一块不是可剪题组
-    // 单元）的选中罩下缘在静息时必须有对应淡线，否则选中线凭空出现。
-    const bottomLineGroupIndices = new Set<number>()
-    // 卷末（owner 2026-09-15）：最后一个剪走单元之后再没有卷面内容，纸的
-    // 下边就是它的底界——不画静息底线，选中罩也不画下缘（见 CSS
-    // `--paper-end`），不变量两边同时少一条，仍然相等。
-    const paperEndGroupIndices = new Set<number>()
-    if (!asset) {
-      return { scissorGroupIndices, mergedGroupByInstructionIndex, skipIndices, bottomLineGroupIndices, paperEndGroupIndices }
-    }
-    const blocks = asset.content.blocks
-
-    const sectionGroupCounts = new Map<string, number>()
-    let sectionId: string | null = null
-    for (const block of blocks) {
-      if (block.type === 'sectionHeading') {
-        sectionId = block.sectionId
-        if (!sectionGroupCounts.has(sectionId)) sectionGroupCounts.set(sectionId, 0)
-      } else if (block.type === 'group' && sectionId) {
-        sectionGroupCounts.set(sectionId, (sectionGroupCounts.get(sectionId) ?? 0) + 1)
-      }
-    }
-
-    sectionId = null
-    for (let i = 0; i < blocks.length; i += 1) {
-      const block = blocks[i]
-      if (block.type === 'sectionHeading') {
-        sectionId = block.sectionId
-        continue
-      }
-      if (block.type !== 'group') continue
-      const group = asset.content.groups[block.groupId]
-      if (!group || group.groupType === 'writing') continue
-      const count = sectionId ? sectionGroupCounts.get(sectionId) ?? 0 : 0
-      if (count > 1) {
-        scissorGroupIndices.add(i)
-        continue
-      }
-      if (count === 1) {
-        const prev = blocks[i - 1]
-        if (prev && prev.type === 'instruction') {
-          mergedGroupByInstructionIndex.set(i - 1, { groupId: block.groupId, instructionText: prev.text })
-          skipIndices.add(i)
-        } else {
-          scissorGroupIndices.add(i)
-        }
-      }
-    }
-
-    // 节末判定：题组的下一块若是「instruction」（并入下一组的卡，顶线在）
-    // 或「非写作 group」（其顶线即本组底界），底界有静息线可循；其余
-    // （标题/分页/卷末/写作——写作的静息顶线在其内部提示起始线，不在卡的
-    // 上边界）算节末，补底线。QA round 2（owner 拍板方案A 2026-07-10，
-    // 原型 prototype-writing-cut.html）：写作卡的选中罩上缘随之下移到
-    // 提示起始线（见 paperBrowsePage.css），标题上方的底线不再有歧义——
-    // 就是上一组的底界；35cd609 的写作例外撤销。写作组自身同为剪走单元，
-    // 底界一并记账（下一块按 findWritingBlockRange 圈完的 range 之后算，
-    // 卡内尾随的 instruction/answerBox 不是别人的顶线）。
-    for (let i = 0; i < blocks.length; i += 1) {
-      const block = blocks[i]
-      if (block.type !== 'group') continue
-      const group = asset.content.groups[block.groupId]
-      const isWriting = group?.groupType === 'writing'
-      const isCutUnit = scissorGroupIndices.has(i) || skipIndices.has(i) || isWriting
-      if (!isCutUnit) continue
-      let afterIdx = i + 1
-      if (isWriting && group) {
-        const range = findWritingBlockRange(asset, group)
-        if (range) afterIdx = range.endIdx + 1
-      }
-      const next = blocks[afterIdx]
-      const isPaperEnd = !blocks
-        .slice(afterIdx)
-        .some((b) => b.type === 'group' || b.type === 'sectionHeading' || b.type === 'instruction')
-      if (isPaperEnd) {
-        paperEndGroupIndices.add(i)
-        continue
-      }
-      const nextHasRestingTopLine =
-        next != null &&
-        (next.type === 'instruction' ||
-          (next.type === 'group' && asset.content.groups[next.groupId]?.groupType !== 'writing'))
-      if (!nextHasRestingTopLine) bottomLineGroupIndices.add(i)
-    }
-    return { scissorGroupIndices, mergedGroupByInstructionIndex, skipIndices, bottomLineGroupIndices, paperEndGroupIndices }
-  }, [asset])
+  const scissorPlan = useMemo(() => paperScissorPlan(asset), [asset])
 
   // rail scrollspy — highlight the topmost anchor currently visible in the
   // scroll container. Simple ordering-based arbitration (no pixel-level
@@ -2870,103 +2164,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     return () => window.clearTimeout(timer)
   }, [lectureOpen, lectureSelection, groupModels, selectionAnswerHidden, doubleClickWaitMs])
 
-  // rail-panel（owner 拍板 2026-07-15，原型 B「分段面板」胜出——四变体实拍
-  // 对比后选定）：目录 rail 两级化，节层并入部分。sectionHeading 不再进
-  // rail（「第二节 (共5小题；每小题2.5分，满分12.5分)」整串换行是原版的
-  // 病根），部分行只留洗出来的部分名 + 右侧「满分N分」小字；题组行 = 题组
-  // 名 + 题号胶囊章。卷面里的节标题块照渲染不受影响——只是导航不再逐节。
-  const railParts = useMemo(() => {
-    if (!asset) return []
-    type RailGroup = { anchor: string; title: string; range: string }
-    const parts: Array<{ anchor: string; name: string; score: string | null; groups: RailGroup[] }> = []
-    const renderedGroupIds = asset.content.blocks.flatMap((block) =>
-      block.type === 'group' ? [block.groupId] : [],
-    )
-    let canonicalWritingPart:
-      | { anchor: string; name: string; score: string | null; groups: RailGroup[] }
-      | null = null
-    // 部分标题原文形如「第三部分 语言运用(共两节，满分30分)」：括号段只留
-    // 满分数字，前缀「第X部分」剥掉——分值/序数是卷面措辞，不是导航信息。
-    const stripParens = (s: string) => s.replace(/[（(][^（()）]*[）)]/g, '').trim()
-    const partNameOf = (text: string) => {
-      const m = stripParens(text).match(/^第[一二三四五六七八九十百]+部分\s*(.*)$/)
-      return m && m[1] ? m[1] : stripParens(text)
-    }
-    const scoreOf = (text: string) => {
-      const m = text.match(/满分\s*([\d.]+)\s*分/)
-      return m ? `满分${m[1]}分` : null
-    }
-    for (const [index, block] of asset.content.blocks.entries()) {
-      if (writingSkipIndices.has(index)) continue
-      if (block.type === 'partHeading') {
-        canonicalWritingPart = null
-        parts.push({
-          anchor: block.partId,
-          name: partNameOf(block.text),
-          score: scoreOf(block.text),
-          groups: [],
-        })
-      } else if (block.type === 'group') {
-        const group = asset.content.groups[block.groupId]
-        if (!group) continue
-        const chrome = consumptionForGroup(block.groupId)
-          ? canonicalWritingNavigationChrome({
-              consumption: consumptionForGroup(block.groupId)!,
-              groupId: block.groupId,
-              renderedGroupIds,
-            })
-          : null
-        if (chrome) {
-          if (chrome.part) {
-            canonicalWritingPart = {
-              anchor: chrome.part.partId,
-              name: partNameOf(chrome.part.text),
-              score: scoreOf(chrome.part.text),
-              groups: [],
-            }
-            parts.push(canonicalWritingPart)
-          }
-          if (!chrome.section) continue
-          if (!canonicalWritingPart) {
-            canonicalWritingPart = {
-              anchor: chrome.section.sectionId,
-              name: '',
-              score: null,
-              groups: [],
-            }
-            parts.push(canonicalWritingPart)
-          }
-          canonicalWritingPart.groups.push({
-            anchor: block.groupId,
-            title: chrome.section.text,
-            range: '',
-          })
-          continue
-        }
-        canonicalWritingPart = consumptionForGroup(block.groupId) && selectedFamilyContractIdForGroup({
-          consumption: consumptionForGroup(block.groupId)!, groupId: block.groupId,
-        }) === 'error-correction' ? parts.at(-1) ?? null : null
-        const questionNos = group.questionIds
-          .map((qid) => asset.content.questions[qid]?.questionNo)
-          .filter((no): no is number => typeof no === 'number')
-          .sort((a, b) => a - b)
-        const range = questionNos.length
-          ? questionNos.length === 1
-            ? `${questionNos[0]}`
-            : `${questionNos[0]}-${questionNos[questionNos.length - 1]}`
-          : ''
-        let part = parts[parts.length - 1]
-        if (!part) {
-          // 数据以题组开头（无部分标题）的防御桶：无名部分，不渲染头行
-          part = { anchor: block.groupId, name: '', score: null, groups: [] }
-          parts.push(part)
-        }
-        part.groups.push({ anchor: block.groupId, title: group.title, range })
-      }
-      // sectionHeading: 不进 rail（见上方拍板注释）
-    }
-    return parts
-  }, [asset, canonicalConsumption, writingSkipIndices])
+  const railParts = useMemo(() => paperRailParts(asset, consumptionForGroup, writingSkipIndices), [asset, canonicalConsumption, writingSkipIndices])
 
   const dockedLecture = lectureOpen && (viewportDocked || projectorActive)
   const tocPopover = viewportDocked && !projectorActive
@@ -2975,13 +2173,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   // 窗口变窄或进投屏时目录回到常驻栏，弹出层跟着不显示。
   const tocShown = tocPopover && tocOpen
 
-  const railGroupAnchors = useMemo(() => {
-    const anchors = new Set<string>()
-    for (const part of railParts) {
-      for (const group of part.groups) anchors.add(group.anchor)
-    }
-    return anchors
-  }, [railParts])
+  const railGroupAnchors = useMemo(() => paperRailGroupAnchors(railParts), [railParts])
 
   const effectiveActiveAnchor = useMemo(() => {
     const firstGroupAnchor = railParts[0]?.groups[0]?.anchor ?? null
@@ -3928,297 +3120,29 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     return surfaceEl
   }
 
-  const canonicalReadingGroupIds =
-    canonicalConsumption?.selections.find(
-      (selection) =>
-        selection.familyContractId === 'reading'
-        && selection.mode === 'canonical',
-    )?.groupIds ?? []
-  const nextReadingGroupIdByPredecessorGroupId = new Map(
-    canonicalReadingGroupIds.slice(0, -1).map((groupId, index) => [
-      groupId,
-      canonicalReadingGroupIds[index + 1],
-    ]),
-  )
-  const firstReadingGroupBlockIndex = asset
-    ? asset.content.blocks.findIndex(
-        (block) =>
-          block.type === 'group'
-          && block.groupId === canonicalReadingGroupIds[0],
-      )
-    : -1
-  const lastReadingGroupBlockIndex = asset
-    ? asset.content.blocks.findLastIndex(
-        (block) =>
-          block.type === 'group'
-          && block.groupId
-            === canonicalReadingGroupIds[canonicalReadingGroupIds.length - 1],
-      )
-    : -1
-  const nextSectionAfterReading =
-    asset && lastReadingGroupBlockIndex >= 0
-      ? asset.content.blocks
-          .slice(lastReadingGroupBlockIndex + 1)
-          .find((block) => block.type === 'sectionHeading')
-      : undefined
-  let firstReadingPredecessorBlockIndex = -1
-  let readingChromeStartBlockIndex = firstReadingGroupBlockIndex
-  if (asset && firstReadingGroupBlockIndex >= 0) {
-    for (let index = firstReadingGroupBlockIndex - 1; index >= 0; index -= 1) {
-      const block = asset.content.blocks[index]
-      if (
-        block.type === 'instruction'
-        || block.type === 'sectionHeading'
-        || block.type === 'partHeading'
-      ) {
-        if (firstReadingPredecessorBlockIndex < 0) {
-          firstReadingPredecessorBlockIndex = index
-        }
-        readingChromeStartBlockIndex = index
-        continue
-      }
-      if (block.type === 'pageBreakHint') continue
-      if (block.type === 'group') break
-      break
-    }
-  }
-  const isReadingChromeBlock = (index: number) =>
-    index >= readingChromeStartBlockIndex
-    && index < firstReadingGroupBlockIndex
-  const canonicalSevenChoicesGroupIds =
-    canonicalConsumption?.selections.find(
-      (selection) =>
-        selection.familyContractId === 'seven-choices'
-        && selection.mode === 'canonical',
-    )?.groupIds ?? []
-  const firstSevenChoicesGroupBlockIndex = asset
-    ? asset.content.blocks.findIndex(
-        (block) =>
-          block.type === 'group'
-          && block.groupId === canonicalSevenChoicesGroupIds[0],
-      )
-    : -1
-  const lastSevenChoicesGroupBlockIndex = asset
-    ? asset.content.blocks.findLastIndex(
-        (block) =>
-          block.type === 'group'
-          && block.groupId
-            === canonicalSevenChoicesGroupIds[
-              canonicalSevenChoicesGroupIds.length - 1
-            ],
-      )
-    : -1
-  const nextHeadingAfterSevenChoices = (() => {
-    if (!asset || lastSevenChoicesGroupBlockIndex < 0) return undefined
-    const block = asset.content.blocks
-      .slice(lastSevenChoicesGroupBlockIndex + 1)
-      .find(
-        (candidate) =>
-          candidate.type === 'partHeading'
-          || candidate.type === 'sectionHeading',
-      )
-    if (!block) return undefined
-    return block.type === 'partHeading'
-      ? { id: block.partId, block }
-      : { id: block.sectionId, block }
-  })()
-  const canonicalClozeGroupIds =
-    canonicalConsumption?.selections.find(
-      (selection) =>
-        selection.familyContractId === 'cloze'
-        && selection.mode === 'canonical',
-    )?.groupIds ?? []
-  const firstClozeGroupBlockIndex = asset
-    ? asset.content.blocks.findIndex(
-        (block) =>
-          block.type === 'group'
-          && block.groupId === canonicalClozeGroupIds[0],
-      )
-    : -1
-  const lastClozeGroupBlockIndex = asset
-    ? asset.content.blocks.findLastIndex(
-        (block) =>
-          block.type === 'group'
-          && block.groupId
-            === canonicalClozeGroupIds[
-              canonicalClozeGroupIds.length - 1
-            ],
-      )
-    : -1
-  const nextHeadingAfterCloze = (() => {
-    if (!asset || lastClozeGroupBlockIndex < 0) return undefined
-    const block = asset.content.blocks
-      .slice(lastClozeGroupBlockIndex + 1)
-      .find(
-        (candidate) =>
-          candidate.type === 'partHeading'
-          || candidate.type === 'sectionHeading',
-      )
-    if (!block) return undefined
-    return block.type === 'partHeading'
-      ? { id: block.partId, block }
-      : { id: block.sectionId, block }
-  })()
-  let firstClozePredecessorBlockIndex = -1
-  let clozeChromeStartBlockIndex = firstClozeGroupBlockIndex
-  if (asset && firstClozeGroupBlockIndex >= 0) {
-    for (
-      let index = firstClozeGroupBlockIndex - 1;
-      index >= 0;
-      index -= 1
-    ) {
-      const block = asset.content.blocks[index]
-      if (
-        block.type === 'instruction'
-        || block.type === 'sectionHeading'
-        || block.type === 'partHeading'
-      ) {
-        if (firstClozePredecessorBlockIndex < 0) {
-          firstClozePredecessorBlockIndex = index
-        }
-        clozeChromeStartBlockIndex = index
-        continue
-      }
-      if (block.type === 'pageBreakHint') continue
-      if (block.type === 'group') break
-      break
-    }
-  }
-  const isClozeChromeBlock = (index: number) =>
-    index >= clozeChromeStartBlockIndex
-    && index < firstClozeGroupBlockIndex
-  const canonicalGrammarFillGroupIds =
-    canonicalConsumption?.selections.find(
-      (selection) =>
-        selection.familyContractId === 'grammar-fill'
-        && selection.mode === 'canonical',
-    )?.groupIds ?? []
-  const canonicalApplicationWritingGroupIds =
-    canonicalConsumption?.selections.find(
-      (selection) =>
-        selection.familyContractId === 'application-writing'
-        && selection.mode === 'canonical',
-    )?.groupIds ?? []
-  const lastApplicationWritingGroupBlockIndex = asset
-    ? asset.content.blocks.findLastIndex(
-        (block) =>
-          block.type === 'group'
-          && block.groupId
-            === canonicalApplicationWritingGroupIds[
-              canonicalApplicationWritingGroupIds.length - 1
-            ],
-      )
-    : -1
-  const followingApplicationWritingGroupId = (() => {
-    if (!asset || lastApplicationWritingGroupBlockIndex < 0) return undefined
-    const block = asset.content.blocks
-      .slice(lastApplicationWritingGroupBlockIndex + 1)
-      .find((candidate) => candidate.type === 'group')
-    return block?.type === 'group' ? block.groupId : undefined
-  })()
-  const firstGrammarFillGroupBlockIndex = asset
-    ? asset.content.blocks.findIndex(
-        (block) =>
-          block.type === 'group'
-          && block.groupId === canonicalGrammarFillGroupIds[0],
-      )
-    : -1
-  const lastGrammarFillGroupBlockIndex = asset
-    ? asset.content.blocks.findLastIndex(
-        (block) =>
-          block.type === 'group'
-          && block.groupId
-            === canonicalGrammarFillGroupIds[
-              canonicalGrammarFillGroupIds.length - 1
-            ],
-      )
-    : -1
-  const nextHeadingAfterGrammarFill = (() => {
-    if (!asset || lastGrammarFillGroupBlockIndex < 0) return undefined
-    const block = asset.content.blocks
-      .slice(lastGrammarFillGroupBlockIndex + 1)
-      .find(
-        (candidate) =>
-          candidate.type === 'partHeading'
-          || candidate.type === 'sectionHeading',
-      )
-    if (!block) return undefined
-    return block.type === 'partHeading'
-      ? { id: block.partId, block }
-      : { id: block.sectionId, block }
-  })()
-  const followingGrammarFillGroupId = (() => {
-    if (!asset || lastGrammarFillGroupBlockIndex < 0) return undefined
-    const block = asset.content.blocks
-      .slice(lastGrammarFillGroupBlockIndex + 1)
-      .find((candidate) => candidate.type === 'group')
-    return block?.type === 'group' ? block.groupId : undefined
-  })()
-  let firstGrammarFillPredecessorBlockIndex = -1
-  let grammarFillChromeStartBlockIndex = firstGrammarFillGroupBlockIndex
-  if (asset && firstGrammarFillGroupBlockIndex >= 0) {
-    for (
-      let index = firstGrammarFillGroupBlockIndex - 1;
-      index >= 0;
-      index -= 1
-    ) {
-      const block = asset.content.blocks[index]
-      if (
-        block.type === 'instruction'
-        || block.type === 'sectionHeading'
-      ) {
-        if (firstGrammarFillPredecessorBlockIndex < 0) {
-          firstGrammarFillPredecessorBlockIndex = index
-        }
-        grammarFillChromeStartBlockIndex = index
-        continue
-      }
-      if (block.type === 'pageBreakHint') continue
-      if (block.type === 'group') break
-      break
-    }
-  }
-  const isGrammarFillChromeBlock = (index: number) =>
-    index >= grammarFillChromeStartBlockIndex
-    && index < firstGrammarFillGroupBlockIndex
-  const grammarFillPartContext = (
-    asset
-    && grammarFillChromeStartBlockIndex >= 0
-  )
-    ? asset.content.blocks
-      .slice(0, grammarFillChromeStartBlockIndex)
-      .findLast(
-        (block): block is Extract<PaperContentBlock, { type: 'partHeading' }> =>
-          block.type === 'partHeading',
-      )
-    : undefined
-  let firstSevenChoicesPredecessorBlockIndex = -1
-  let sevenChoicesChromeStartBlockIndex = firstSevenChoicesGroupBlockIndex
-  if (asset && firstSevenChoicesGroupBlockIndex >= 0) {
-    for (
-      let index = firstSevenChoicesGroupBlockIndex - 1;
-      index >= 0;
-      index -= 1
-    ) {
-      const block = asset.content.blocks[index]
-      if (
-        block.type === 'instruction'
-        || block.type === 'sectionHeading'
-        || block.type === 'partHeading'
-      ) {
-        if (firstSevenChoicesPredecessorBlockIndex < 0) {
-          firstSevenChoicesPredecessorBlockIndex = index
-        }
-        sevenChoicesChromeStartBlockIndex = index
-        continue
-      }
-      if (block.type === 'pageBreakHint') continue
-      break
-    }
-  }
-  const isSevenChoicesChromeBlock = (index: number) =>
-    index >= sevenChoicesChromeStartBlockIndex
-    && index < firstSevenChoicesGroupBlockIndex
+  const {
+    canonicalReadingGroupIds,
+    nextReadingGroupIdByPredecessorGroupId,
+    nextSectionAfterReading,
+    firstReadingPredecessorBlockIndex,
+    isReadingChromeBlock,
+    canonicalSevenChoicesGroupIds,
+    nextHeadingAfterSevenChoices,
+    canonicalClozeGroupIds,
+    nextHeadingAfterCloze,
+    firstClozePredecessorBlockIndex,
+    isClozeChromeBlock,
+    canonicalGrammarFillGroupIds,
+    canonicalApplicationWritingGroupIds,
+    followingApplicationWritingGroupId,
+    nextHeadingAfterGrammarFill,
+    followingGrammarFillGroupId,
+    firstGrammarFillPredecessorBlockIndex,
+    isGrammarFillChromeBlock,
+    grammarFillPartContext,
+    firstSevenChoicesPredecessorBlockIndex,
+    isSevenChoicesChromeBlock,
+  } = paperBlockPlan(asset, canonicalConsumption)
 
   // one-sheet-paper: `mergedInstructionText` folds a single-group section's
   // leading 指导语 into this same hover/剪走 unit (owner-ratified rule:

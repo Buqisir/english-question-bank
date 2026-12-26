@@ -263,6 +263,7 @@ import {
 } from '../test-fixtures/paper-canonical/sevenChoicesReferenceFixture.mjs'
 import { findWritingBlockRange } from '../app/src/features/paper-intelligence/writingPageModel.mjs'
 import { buildPaperAssetSurfaceModel } from '../app/src/features/paper-intelligence/paperAssetSurfaceAdapter.ts'
+import { readPaperBrowsePageSource } from './lib/paperBrowsePageSource.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const rootDir = path.resolve(__dirname, '..')
@@ -288,7 +289,7 @@ console.log('paper-browse verify: whole-paper preview page (刀B v1)')
 
 const appSrc = read('app/src/App.tsx')
 const detailViewSrc = read('app/src/features/question-detail/QuestionGroupDetailView.tsx')
-const pageSrc = read('app/src/features/paper-browse/PaperBrowsePage.tsx')
+const pageSrc = readPaperBrowsePageSource()
 const readingAnchorSrc = read('app/src/features/paper-browse/readingEvidenceAnchor.ts')
 const markTextRangeSrc = read('app/src/shared-ui/papersurface/markTextRange.ts')
 const evidenceLineSrc = read(
