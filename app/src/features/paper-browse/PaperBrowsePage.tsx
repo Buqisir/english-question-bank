@@ -86,7 +86,6 @@ import { VerifiedPaperFontScope } from '../../shared-ui/papersurface/PaperFontGa
 import { ensurePaperFontRuns } from '../../shared-ui/papersurface/paperFontLoader'
 import { paperSurfaceFontRuns } from '../../shared-ui/papersurface/paperSurfaceFontRuns'
 import { useLecturePaperFonts } from './useLecturePaperFonts'
-import { nextPaint } from './nextPaint.ts'
 import { preloadPaperFonts } from '../../shared-ui/papersurface/preloadPaperFonts'
 import { ListeningSegmentPlayer, listeningPlayerSwitchEvent } from './ListeningSegmentPlayer'
 import { PaperReviewControls } from './PaperReviewControls'
@@ -128,26 +127,14 @@ import { AppTopbar, type AppTopbarNav } from '../../components/AppTopbar'
 import { FluidHoverList } from '../../components/FluidHoverList'
 import { DownloadFeedbackIcon } from '../../icons/MotionIcons'
 import { DraftAddButton } from '../../shared-ui/DraftAddButton.tsx'
-import { WritingPaperPage, type UnofficialReferenceEssay } from '../paper-intelligence/WritingPaperPage'
-import {
-  buildPaperAssetSurfaceModel,
-  type ReviewedReadingChoiceAnalysisV1,
-} from '../paper-intelligence/paperAssetSurfaceAdapter.ts'
+import { WritingPaperPage } from '../paper-intelligence/WritingPaperPage'
 import {
   selectConsumerGroupMode,
   selectedFamilyContractIdForGroup,
 } from '../../../../shared/paper-canonical/consumerProjection.mjs'
-// figure-render cut: separate import line (not folded into the block
-// above) so verify-paper-browse.mjs's `buildPaperAssetSurfaceModel...from
-// '../paper-intelligence/'` proximity regex keeps matching unchanged.
-import type { PaperFigureManifestEntry } from '../paper-intelligence/paperAssetSurfaceAdapter.ts'
+import type { PaperFigureManifestEntry, ReviewedReadingChoiceAnalysisV1 } from '../paper-intelligence/paperAssetSurfaceAdapter.ts'
+import type { ReviewedSevenChoicesAnalysisV1 } from '../paper-intelligence/sevenChoicesSurfaceAdapter.ts'
 import {
-  buildSevenChoicesSurfaceModel,
-  type ReviewedSevenChoicesAnalysisV1,
-} from '../paper-intelligence/sevenChoicesSurfaceAdapter.ts'
-import {
-  canonicalModeForGroup,
-  canonicalConsumptionForGroup,
   loadScreenConsumption,
   type WholePaperConsumption,
 } from '../paper-intelligence/canonicalConsumptionClient.ts'
@@ -155,16 +142,6 @@ import { resolveScreenPaperAsset } from './paperBrowseSourceCapture.ts'
 import { loadPaperBrowseOpen, loadPaperSlice, type PaperBrowseOpenData } from './paperBrowseOpenClient.ts'
 import type { PaperBrowsePrefetch } from './paperBrowsePrefetch.ts'
 import { usePhoneChromeAutoHide } from './usePhoneChromeAutoHide.ts'
-import {
-  buildClozeAnalysisSurfaceModel,
-  type ClozeAnalysisSurfaceModel,
-  type ReviewedClozeAnalysisV1,
-} from '../paper-intelligence/clozeAnalysisSurfaceAdapter.ts'
-import {
-  buildGrammarFillAnalysisSurfaceModel,
-  type GrammarFillAnalysisSurfaceModel,
-  type ReviewedGrammarFillAnalysisV1,
-} from '../paper-intelligence/grammarFillAnalysisSurfaceAdapter.ts'
 import { useSevenChoicesPaperHighlights } from '../paper-intelligence/useSevenChoicesPaperHighlights.ts'
 import { SevenChoicesAnalysisPanel } from '../paper-intelligence/SevenChoicesAnalysisPanel'
 import { PaperAssetAnalysisPanel } from '../paper-intelligence/PaperAssetAnalysisPanel'
@@ -184,7 +161,6 @@ import {
   WritingLectureV4Rail,
   type EssayVariant,
 } from './WritingLectureV4.tsx'
-import { isContinuationAnalysisV3 } from '../../../../shared/writing/continuationAnalysisV3.mjs'
 // 刀 2 修复轮 ③: 阅读跨栏证据动线 —— import-only 复用解析页 harness 同款
 // 组件（见 PaperIntelligencePaperSurfaceHarness.tsx ~1567 行的接线），零
 // 修改。只对阅读题组接入（卷面显影原则：完形/语法填空原位型只给证据高亮，
@@ -196,10 +172,7 @@ import type {
   PaperAssetV1,
   PaperContentBlock,
   PaperContentGroup,
-  WritingAnalysis,
 } from '../../domain/paperAsset.ts'
-import { isNarrativeContinuationWritingAnalysis } from '../../domain/paperAsset.ts'
-import type { ListeningAnalysisV1 } from '../../domain/listeningAnalysis.ts'
 import type { QuestionGroupCard } from '../../domain/questionBank'
 import type { LectureFocus, PaperSurfaceFocusIntent } from '../../../../shared/papersurface/types'
 import { writingPromptBlocksForDisplay } from '../../../../shared/paper-canonical/writingPresentation.mjs'
@@ -214,7 +187,7 @@ import type { FrozenPaperPdfEdition } from '../../../../shared/paperPdfProducts.
 import { fetchSimilarPassages, fetchSimilarQuestions } from '../../services/similarQuestions.ts'
 import type { SimilarRailRequestState, SimilarToast } from './SimilarQuestionsRailView'
 import { applyPaperSurfaceFocusIntent } from './paperBrowseFocusIntent'
-import { analysisCoversGroup, fetchLectureFile, LECTURE_UNRENDERABLE_TEXT, reportUnrenderableLecture } from './lectureAvailability.ts'
+import { LECTURE_UNRENDERABLE_TEXT } from './lectureAvailability.ts'
 import { usePaperSelectionTranslation } from './selection/usePaperSelectionTranslation'
 import { useReadingCards } from './reading-cards/useReadingCards'
 import './paperBrowsePage.css'
@@ -241,6 +214,7 @@ import {
 } from './paperRailModel.ts'
 import { DOCKED_LECTURE_MIN_WIDTH, paperScreenZoomForShell } from './paperBrowseZoom.ts'
 import { PaperBrowseOpeningSkeleton } from './PaperBrowseOpeningSkeleton'
+import { fetchPaperBrowseSupplement, useLectureAnalysisState, useLoadLectureAnalysis } from './useLectureAnalysis.ts'
 import { cssAttr } from './cssAttr.ts'
 import type { LectureSelection } from './lectureSelection.ts'
 import { useProjector, useProjectorSteps } from './useProjector.ts'
@@ -252,29 +226,6 @@ import { answerSheetChoiceOf, answerSheetValue, usePaperDownloads } from './useP
 
 const SimilarQuestionsRailView = lazy(() => import('./SimilarQuestionsRailView')
   .then(module => ({ default: module.SimilarQuestionsRailView })))
-
-type PaperBrowseSourceReferences = {
-  schemaVersion: string
-  paperId: string
-  groups: { groupId: string; essays?: { entries?: unknown[] } }[]
-}
-
-function isReferenceEssay(value: unknown): value is UnofficialReferenceEssay {
-  const essay = value as UnofficialReferenceEssay | null
-  return Boolean(essay && typeof essay.referenceId === 'string'
-    && (essay.provenance === 'unofficial' || essay.authority === 'source_reference')
-    && Array.isArray(essay.paragraphs) && essay.paragraphs.every(paragraph =>
-      paragraph && typeof paragraph.paragraphId === 'string' && typeof paragraph.text === 'string'))
-}
-
-async function fetchPaperBrowseSupplement<T>(base: string, relativePath: string, signal?: AbortSignal): Promise<T | null> {
-  try {
-    const response = await apiFetchKeepingNetworkErrors(`${base}/${relativePath}`, { signal })
-    return response.ok ? await response.json() as T : null
-  } catch {
-    return null
-  }
-}
 
 // Import agents use the existing reviewer-only endpoints rather than the
 // human aggregation route. Their preview remains separately authorized.
@@ -416,51 +367,6 @@ function paperBrowseFontRuns(
     }
   }
   return text.runs
-}
-
-// 讲评解析按需加载。'unavailable' 表示没有这组的解析，讲评栏显示「解析未发布」；
-// 'unrenderable' 表示解析文件在、但这组显示不出来，讲评栏换一句说法并在控制台留错误（BUB-629）。
-type LectureAnalysisEntry =
-  | { kind: 'listening'; analysis: ListeningAnalysisV1 }
-  | { kind: 'cloze'; model: ClozeAnalysisSurfaceModel }
-  | { kind: 'grammarFill'; model: GrammarFillAnalysisSurfaceModel }
-  | { kind: 'writing'; analysis: WritingAnalysis }
-  | { kind: 'unavailable' }
-  | { kind: 'unrenderable' }
-
-type WritingAnalysisFilePayload = {
-  groups?: Record<string, { writing?: WritingAnalysis } | undefined>
-}
-
-function isRenderableWritingAnalysis(value: unknown): value is WritingAnalysis {
-  if (!value || typeof value !== 'object') return false
-  const analysis = value as Record<string, unknown>
-  if (
-    !['application', 'continuation'].includes(String(analysis.taskType ?? ''))
-    || (analysis.modelAnswer !== undefined && typeof analysis.modelAnswer !== 'string')
-  ) return false
-  if (analysis.taskType === 'application') {
-    return (
-      analysis.highlightExpressions === undefined
-      || Array.isArray(analysis.highlightExpressions)
-    )
-  }
-  if (isNarrativeContinuationWritingAnalysis(analysis)) return true
-  if (isContinuationAnalysisV3(analysis.continuationAnalysis)) return true
-  if (!Array.isArray(analysis.highlightExpressions)) return false
-  const continuationDesign = analysis.continuationDesign
-  if (!continuationDesign || typeof continuationDesign !== 'object') {
-    return false
-  }
-  const design = continuationDesign as Record<string, unknown>
-  return (
-    typeof design.theme === 'string'
-    && Array.isArray(design.paragraphs)
-    && design.paragraphs.length === 2
-    && design.paragraphs.every(
-      (paragraph) => typeof paragraph === 'string',
-    )
-  )
 }
 
 function writingTaskTypeForSurface({
@@ -843,7 +749,6 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   const sheetKey = sheet ? JSON.stringify(sheet) : ''
   const [loadedAsset, setAsset] = useState<PaperAssetV1 | null>(null)
   const [loadedAssetBase, setAssetBase] = useState<string | null>(null)
-  const [unofficialEssays, setUnofficialEssays] = useState<Record<string, UnofficialReferenceEssay[]>>({})
   const [loadedConsumption, setCanonicalConsumption] =
     useState<WholePaperConsumption | null>(null)
   const productTargetKey = JSON.stringify([paperId, version, reviewRevision])
@@ -945,7 +850,6 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   const [errorReason, setErrorReason] = useState('')
   // 出错画哪一张、给哪个键：不在了的画空贝壳；一时没连上的给「重试」。
   const [errorState, setErrorState] = useState<Pick<ErrorCopy, 'kind' | 'retryable'>>({ kind: 'unknown', retryable: true })
-  const [analysisLoadError, setAnalysisLoadError] = useState('')
   const [lecturePaperFontError, setLecturePaperFontError] = useState('')
   const [lectureRailFontError, setLectureRailFontError] = useState('')
   const lecturePaperRef = useRef<HTMLDivElement | null>(null)
@@ -980,12 +884,11 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
         + `max-width:${usableWidthEm}em!important;}`,
     ).join('\n') ?? ''
   const [activeAnchor, setActiveAnchor] = useState<string | null>(null)
-  // 刀 2: 讲评态首次打开时按需补拉的 cloze/grammarFill/writing 解析。
-  const [lectureAnalysisByGroupId, setLectureAnalysisByGroupId] = useState<
-    Record<string, LectureAnalysisEntry>
-  >({})
-  const [lectureAnalysisFetched, setLectureAnalysisFetched] = useState(false)
-  const [lectureAnalysisLoading, setLectureAnalysisLoading] = useState(false)
+  const lectureAnalysis = useLectureAnalysisState()
+  const {
+    unofficialEssays, setUnofficialEssays, analysisLoadError, setAnalysisLoadError, lectureAnalysisByGroupId, setLectureAnalysisByGroupId,
+    lectureAnalysisFetched, setLectureAnalysisFetched, lectureAnalysisLoading, setLectureAnalysisLoading,
+  } = lectureAnalysis
   // 讲评态下的显式点选；null = 右边不显示解析，等待左边点击。
   const [lectureSelection, setLectureSelection] = useState<LectureSelection | null>(null)
   // 成员纠错（社区共建 T3）：打开的报告对话框，和提交后演一次的致谢时刻。
@@ -1555,228 +1458,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     return () => onEmbeddedScreenReady(false)
   }, [embeddedReview, onEmbeddedScreenReady, loading, error, asset, canonicalConsumption, groupModels])
 
-  // Writing and listening sidecars are admitted only when lecture opens.
-  useEffect(() => {
-    if (!lectureOpen || !asset || !assetBase) return
-    const writingGroupIds = Object.entries(asset.content.groups)
-      .filter(([, group]) => group.groupType === 'writing')
-      .map(([groupId]) => groupId)
-    const listeningGroupIds = Object.entries(asset.content.groups)
-      .filter(([, group]) => group.groupType === 'listening')
-      .map(([groupId]) => groupId)
-    if (writingGroupIds.length === 0 && listeningGroupIds.length === 0) return
-    let cancelled = false
-
-    void (async () => {
-      const [writing, listening] = await Promise.all([
-        writingGroupIds.length
-          ? // ?essays=1：服务端读出时把原卷范文的整段接回来（BUB-667），换个地址避开旧的一年缓存。
-          fetchLectureFile<WritingAnalysisFilePayload>(`${assetBase}/analyses/writing-analysis-v1.json?essays=1`)
-          : Promise.resolve(null),
-        listeningGroupIds.length
-          ? // ?sentences=5：服务端读出时合印刷折行（BUB-478）、去掉印着的题号（BUB-638、BUB-665）、每句起止换成放录音用的（BUB-669），换个地址避开旧的一年缓存。
-          fetchLectureFile<ListeningAnalysisV1>(`${assetBase}/analyses/listening-analysis-v1.json?sentences=5`)
-          : Promise.resolve(null),
-      ])
-      if (cancelled) return
-      const entries: Record<string, LectureAnalysisEntry> = {}
-      for (const groupId of writingGroupIds) {
-        const analysis = writing?.analysis?.groups?.[groupId]?.writing
-        if (isRenderableWritingAnalysis(analysis)) entries[groupId] = { kind: 'writing', analysis }
-        else if (writing?.failed) entries[groupId] = { kind: 'unrenderable' }
-        else if (analysis) {
-          reportUnrenderableLecture(groupId, 'writing analysis has an unknown shape')
-          entries[groupId] = { kind: 'unrenderable' }
-        } else entries[groupId] = { kind: 'unavailable' }
-      }
-      const listeningReadable = listening?.analysis?.schemaVersion === 'listening-analysis-v1'
-      if (listening?.analysis && !listeningReadable) {
-        reportUnrenderableLecture('listening', `unknown schemaVersion ${String(listening.analysis.schemaVersion)}`)
-      }
-      for (const groupId of listeningGroupIds) {
-        entries[groupId] = listening?.analysis && listeningReadable
-          ? { kind: 'listening', analysis: listening.analysis }
-          : { kind: listening?.analysis || listening?.failed ? 'unrenderable' : 'unavailable' }
-      }
-      setLectureAnalysisByGroupId((previous) => ({ ...entries, ...previous }))
-    })()
-
-    return (): void => {
-      cancelled = true
-    }
-  }, [lectureOpen, asset, assetBase])
-
-  // Canonical paper models can open independently of their teaching sidecars.
-  useEffect(() => {
-    if (!lectureOpen) return
-    if (lectureAnalysisFetched) return
-    if (!asset || !assetBase || !canonicalConsumption) return
-    let cancelled = false
-    const wholePaperConsumption = canonicalConsumption
-    setLectureAnalysisLoading(true)
-
-    async function loadLectureAnalyses(): Promise<void> {
-      const loadedAsset = asset as PaperAssetV1
-      const base = assetBase as string
-      const groupBlocks = loadedAsset.content.blocks.filter(
-        (block): block is Extract<PaperContentBlock, { type: 'group' }> => block.type === 'group',
-      )
-      const groupIdsByType = (groupType: string): string[] =>
-        groupBlocks
-          .map((block) => block.groupId)
-          .filter((groupId) => loadedAsset.content.groups[groupId]?.groupType === groupType)
-
-      const entries: Record<string, LectureAnalysisEntry> = {}
-
-      const [readingFile, sevenChoicesFile, references] = await Promise.all([
-        groupIdsByType('reading').length
-          ? fetchLectureFile<ReviewedReadingChoiceAnalysisV1>(`${base}/analyses/reading-choice-analysis-v1.json`) : null,
-        groupIdsByType('sevenChoices').length
-          ? fetchLectureFile<ReviewedSevenChoicesAnalysisV1>(`${base}/analyses/seven-choices-analysis-v1.json`) : null,
-        groupIdsByType('writing').length
-          ? fetchPaperBrowseSupplement<PaperBrowseSourceReferences>(base, 'source-references-v1.json') : null,
-      ])
-      const unofficialByGroup: Record<string, UnofficialReferenceEssay[]> = references
-        && /^source-references-v[1-7]$/.test(references.schemaVersion)
-        && references.paperId === loadedAsset.paper.paperId && Array.isArray(references.groups)
-        ? Object.fromEntries(references.groups.flatMap(group =>
-            typeof group?.groupId === 'string' && Array.isArray(group.essays?.entries)
-              ? [[group.groupId, group.essays.entries.filter(isReferenceEssay)]] : [],
-          ))
-        : {}
-      const readingAnalysis = readingFile?.analysis ?? null
-      const sevenChoicesAnalysis = sevenChoicesFile?.analysis ?? null
-      const unrenderable = (groupId: string, error: unknown): void => {
-        reportUnrenderableLecture(groupId, error)
-        entries[groupId] = { kind: 'unrenderable' }
-      }
-      const covers = (analysis: unknown, groupId: string): boolean =>
-        analysisCoversGroup(analysis, groupId, loadedAsset.content.groups[groupId]?.questionIds)
-      // 每一类题的讲评要连着算十几到二十几毫秒。一口气算完会占住刚点开那几帧，讲评栏晚一拍才动，
-      // 所以每一类之前先让出一帧。
-      if (readingAnalysis) await nextPaint()
-      if (cancelled) return
-      const additions: Record<string, GroupModel> = {}
-      for (const groupId of groupIdsByType('reading')) {
-        const entry = groupModels[groupId]
-        if (readingFile?.failed && !(entry?.kind === 'reading' && Object.keys(entry.model.analysisByQuestionId).length)) {
-          entries[groupId] = { kind: 'unrenderable' }
-        }
-        if (!readingAnalysis || entry?.kind !== 'reading' || !entry.model.canonicalReadingBlocks.length) continue
-        try {
-          const model = buildPaperAssetSurfaceModel({
-            asset: loadedAsset, analysis: readingAnalysis, groupId, assetBase: base,
-            canonicalFigures: entry.model.canonicalReadingBlocks.filter(block => block.kind === 'figure'),
-            canonicalParagraphs: entry.model.canonicalReadingBlocks.flatMap(block => block.kind === 'paragraph' ? [block] : []),
-          })
-          additions[groupId] = {
-            kind: 'reading',
-            model: {
-              ...entry.model,
-              surfaceData: { ...entry.model.surfaceData, evidence: model.surfaceData.evidence },
-              overview: model.overview, teachingContent: model.teachingContent,
-              analysisByQuestionId: model.analysisByQuestionId, evidenceKindById: model.evidenceKindById,
-            },
-          }
-        } catch (error) {
-          // Keep the validated reading surface if the optional sidecar is unusable.
-          if (covers(readingAnalysis, groupId)) unrenderable(groupId, error)
-        }
-      }
-      if (sevenChoicesAnalysis) await nextPaint()
-      if (cancelled) return
-      for (const groupId of groupIdsByType('sevenChoices')) {
-        const shown = groupModels[groupId]
-        if (sevenChoicesFile?.failed && !(shown?.kind === 'sevenChoices' && shown.model.chains.length)) {
-          entries[groupId] = { kind: 'unrenderable' }
-        }
-        if (!sevenChoicesAnalysis) continue
-        try {
-          if (canonicalModeForGroup(wholePaperConsumption, 'seven-choices', groupId) !== 'canonical') continue
-          const model = buildSevenChoicesSurfaceModel({
-            asset: loadedAsset, analysis: sevenChoicesAnalysis, groupId, canonicalConsumption: wholePaperConsumption,
-          })
-          additions[groupId] = { kind: 'sevenChoices', model }
-          if (!model.chains.length && covers(sevenChoicesAnalysis, groupId)) {
-            unrenderable(groupId, 'seven-choices chains do not match the paper')
-          }
-        } catch (error) {
-          // The legacy path already obtained any analysis needed for its paper.
-          if (covers(sevenChoicesAnalysis, groupId)
-            && !(shown?.kind === 'sevenChoices' && shown.model.chains.length)) unrenderable(groupId, error)
-        }
-      }
-
-      const clozeGroupIds = groupIdsByType('cloze')
-      if (clozeGroupIds.length > 0) {
-        const { analysis, failed } = await fetchLectureFile<ReviewedClozeAnalysisV1>(`${base}/analyses/cloze-analysis-v1.json`)
-        await nextPaint()
-        if (cancelled) return
-        for (const groupId of clozeGroupIds) {
-          if (!analysis || !covers(analysis, groupId)) {
-            entries[groupId] = { kind: failed ? 'unrenderable' : 'unavailable' }
-            continue
-          }
-          try {
-            entries[groupId] = {
-              kind: 'cloze',
-              model: buildClozeAnalysisSurfaceModel({
-                asset: loadedAsset,
-                analysis,
-                groupId,
-                canonicalConsumption: canonicalConsumptionForGroup(wholePaperConsumption, 'cloze', groupId),
-              }),
-            }
-          } catch (error) {
-            unrenderable(groupId, error)
-          }
-        }
-      }
-
-      const grammarFillGroupIds = groupIdsByType('grammarFill')
-      if (grammarFillGroupIds.length > 0) {
-        const { analysis, failed } = await fetchLectureFile<ReviewedGrammarFillAnalysisV1>(`${base}/analyses/grammar-fill-analysis-v1.json`)
-        await nextPaint()
-        if (cancelled) return
-        for (const groupId of grammarFillGroupIds) {
-          if (!analysis || !covers(analysis, groupId)) {
-            entries[groupId] = { kind: failed ? 'unrenderable' : 'unavailable' }
-            continue
-          }
-          try {
-            entries[groupId] = {
-              kind: 'grammarFill',
-              model: buildGrammarFillAnalysisSurfaceModel({
-                asset: loadedAsset,
-                analysis,
-                groupId,
-                canonicalConsumption: canonicalConsumptionForGroup(wholePaperConsumption, 'grammar-fill', groupId),
-              }),
-            }
-          } catch (error) {
-            unrenderable(groupId, error)
-          }
-        }
-      }
-
-      if (cancelled) return
-      setAnalysisLoadError('')
-      setGroupModels(previous => ({ ...previous, ...additions }))
-      setUnofficialEssays(unofficialByGroup)
-      setLectureAnalysisByGroupId((previous) => ({ ...previous, ...entries }))
-      setLectureAnalysisFetched(true)
-    }
-
-    void loadLectureAnalyses().catch(error => {
-      if (!cancelled) setAnalysisLoadError(errorText(error))
-    }).finally(() => {
-      if (!cancelled) setLectureAnalysisLoading(false)
-    })
-    return (): void => {
-      cancelled = true
-      setLectureAnalysisLoading(false)
-    }
-  }, [lectureOpen, lectureAnalysisFetched, asset, assetBase, canonicalConsumption, groupModels])
+  useLoadLectureAnalysis({ lectureOpen, asset, assetBase, canonicalConsumption, groupModels, setGroupModels, lectureAnalysis })
 
   // A product error can insert a notice above the Screen. Report when
   // that already-started layout change is settled, without delaying Screen.
