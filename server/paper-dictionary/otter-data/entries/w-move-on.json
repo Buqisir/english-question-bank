@@ -53,14 +53,14 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-26",
   "headword": "move on",
   "senses": [
     {
       "senseId": "w:move-on#s1",
       "pos": "短语",
-      "glossZh": "转到下一个话题、任务或阶段",
+      "glossZh": "（使）转到下一个话题、任务或阶段",
       "origin": "mock",
       "folded": false,
       "legacySenseIds": [

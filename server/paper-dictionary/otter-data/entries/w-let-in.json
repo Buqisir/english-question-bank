@@ -46,8 +46,8 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-26",
   "headword": "let (sb/sth) in",
   "senses": [
     {
@@ -160,7 +160,7 @@
     {
       "senseId": "w:let-in#s2",
       "pos": "短语",
-      "glossZh": "与某人交往；结交",
+      "glossZh": "让某人走近自己；向……敞开心扉",
       "origin": "dictionary",
       "folded": true,
       "legacySenseIds": [],

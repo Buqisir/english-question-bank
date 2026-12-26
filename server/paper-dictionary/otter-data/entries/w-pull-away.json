@@ -47,8 +47,8 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-26",
   "headword": "pull away",
   "senses": [
     {
@@ -218,6 +218,19 @@
         "gaokao": 0,
         "mock": 2
       }
+    },
+    {
+      "senseId": "w:pull-away#s-new-27071f20413c0937",
+      "pos": "短语",
+      "glossZh": "把……拉开；拽走",
+      "note": "pull sb away。",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],

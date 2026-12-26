@@ -47,8 +47,8 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-26",
   "headword": "pull up",
   "senses": [
     {
@@ -102,7 +102,7 @@
     {
       "senseId": "w:pull-up#s2",
       "pos": "短语",
-      "glossZh": "把某物往上拉",
+      "glossZh": "把……往上拉；拔起",
       "origin": "mock",
       "folded": false,
       "legacySenseIds": [],

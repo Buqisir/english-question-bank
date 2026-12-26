@@ -42,8 +42,8 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-26",
   "headword": "put (sth) in",
   "senses": [
     {
@@ -360,6 +360,19 @@
         "gaokao": 0,
         "mock": 0
       }
+    },
+    {
+      "senseId": "w:put-in#s-new-8f3dd4fccdd2b023",
+      "pos": "短语",
+      "glossZh": "换（队员）上场",
+      "note": "put a player in。",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],

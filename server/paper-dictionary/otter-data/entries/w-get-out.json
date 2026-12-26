@@ -50,8 +50,8 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-26",
   "headword": "get out",
   "senses": [
     {
@@ -354,6 +354,32 @@
         "gaokao": 0,
         "mock": 0
       }
+    },
+    {
+      "senseId": "w:get-out#s-new-3714391e4be386ec",
+      "pos": "短语",
+      "glossZh": "把……拿出来、弄出来；带……出去",
+      "note": "get sb/sth out。",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:get-out#s-new-d4d079eb0b4f65af",
+      "pos": "短语",
+      "glossZh": "把（话）说出口",
+      "note": "get the words out。",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],

@@ -45,8 +45,8 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-26",
   "headword": "keep up",
   "senses": [
     {
@@ -293,6 +293,19 @@
         "gaokao": 0,
         "mock": 0
       }
+    },
+    {
+      "senseId": "w:keep-up#s-new-691612fa87d4e77c",
+      "pos": "短语",
+      "glossZh": "让……一直挂着、立着",
+      "note": "keep the lights up。",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],

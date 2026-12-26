@@ -2041,5 +2041,47 @@
     "senseId": "w:be-yourself#s-new-14eb23411eeec615",
     "pos": "短语",
     "glossZh": "（not yourself）状态不对；不像平时"
+  },
+  "w:get-out#s-new-3714391e4be386ec": {
+    "entryId": "w:get-out",
+    "senseId": "w:get-out#s-new-3714391e4be386ec",
+    "pos": "短语",
+    "glossZh": "把……拿出来、弄出来；带……出去",
+    "note": "get sb/sth out。"
+  },
+  "w:get-out#s-new-d4d079eb0b4f65af": {
+    "entryId": "w:get-out",
+    "senseId": "w:get-out#s-new-d4d079eb0b4f65af",
+    "pos": "短语",
+    "glossZh": "把（话）说出口",
+    "note": "get the words out。"
+  },
+  "w:put-in#s-new-8f3dd4fccdd2b023": {
+    "entryId": "w:put-in",
+    "senseId": "w:put-in#s-new-8f3dd4fccdd2b023",
+    "pos": "短语",
+    "glossZh": "换（队员）上场",
+    "note": "put a player in。"
+  },
+  "w:pull-away#s-new-27071f20413c0937": {
+    "entryId": "w:pull-away",
+    "senseId": "w:pull-away#s-new-27071f20413c0937",
+    "pos": "短语",
+    "glossZh": "把……拉开；拽走",
+    "note": "pull sb away。"
+  },
+  "w:set-off#s-new-b79101f876d04554": {
+    "entryId": "w:set-off",
+    "senseId": "w:set-off#s-new-b79101f876d04554",
+    "pos": "短语",
+    "glossZh": "使（某人）开始（做某事，或哭、笑、发火等）",
+    "note": "set sb off。"
+  },
+  "w:keep-up#s-new-691612fa87d4e77c": {
+    "entryId": "w:keep-up",
+    "senseId": "w:keep-up#s-new-691612fa87d4e77c",
+    "pos": "短语",
+    "glossZh": "让……一直挂着、立着",
+    "note": "keep the lights up。"
   }
 }

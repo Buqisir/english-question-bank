@@ -27,14 +27,14 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-26",
   "headword": "hurry up",
   "senses": [
     {
       "senseId": "w:hurry-up#s1",
       "pos": "短语",
-      "glossZh": "赶快；快一点",
+      "glossZh": "赶快；快一点；催……快点",
       "origin": "mock",
       "folded": false,
       "legacySenseIds": [
