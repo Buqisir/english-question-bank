@@ -1,0 +1,1149 @@
+{
+ "schemaVersion": "reading-card-images-v1",
+ "batch": 12,
+ "ready": true,
+ "viewBox": "0 0 1024 512",
+ "count": 60,
+ "items": [
+  {
+   "seq": 1,
+   "cardId": "zhejiang-zhenhai-2026-05-31-gaokao-mock-test-27",
+   "title": "cast a line 甩竿",
+   "category": "百科",
+   "concept": "line 在这里是鱼线。钓鱼时挥动鱼竿，把带钩的线远远抛进水里，就叫 cast a line。",
+   "alsoOn": [
+    "jiangsu-zhenjiang-2026-02-senior-three-zero-mock-36",
+    "shandong-weifang-2025-09-senior-three-opening-survey-27"
+   ],
+   "oneThing": "把带钩的鱼线远远甩进水里。",
+   "scene": "A woman in rubber boots stands at the edge of a lake and swings her long rod forward over her shoulder. The thin line flies out in a wide elegant curve over the water, and at its end the little hook with the float is just about to touch the surface.",
+   "mainSubject": "a fishing line flying in a wide curve from a swung rod over a lake",
+   "avoid": "No net, no people in a queue, no caught fish.",
+   "people": "person",
+   "checkNote": "",
+   "outputFile": "zhejiang-zhenhai-2026-05-31-gaokao-mock-test-27--cast-a-line.svg",
+   "prompt": "Black-and-white line illustration for a high-school English reading app. The picture explains one thing; a student must be able to tell what that thing is from the picture alone, at a glance. Clean, even black outlines of medium-heavy weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes, small dark objects and the areas the scene names as solid black. The picture is shown only about 240 by 120 pixels: one large main subject filling the frame, very few details, no tiny objects, plenty of white between shapes. Wide composition, about twice as wide as it is tall. It must look like a real moment or a real thing, not a diagram: no arrows, no thought or speech bubbles, no split panels, no sound lines, no motion symbols, no icons. Absolutely no text, letters, numbers, logos, flags, maps or globes. No frame around the picture. People, when the scene has them, use the standard face of the reference set (eqb-original-svg-v1): natural proportions, slightly large round head, nose one small hook line, eyes small solid ovals, short arc brows, small arc mouth, hair one smooth solid-black mass; plain clean clothes with very few folds; they are busy with what the scene says and do not look at the viewer. Hand-inked lines with slight natural thickness variation. What the student must understand: Throw a fishing line far out into the water. Scene: A woman in rubber boots stands at the edge of a lake and swings her long rod forward over her shoulder. The thin line flies out in a wide elegant curve over the water, and at its end the little hook with the float is just about to touch the surface. Main subject, large and clear: a fishing line flying in a wide curve from a swung rod over a lake. Avoid: No net, no people in a queue, no caught fish."
+  },
+  {
+   "seq": 2,
+   "cardId": "zj-jinhua-2026-apr-m2-12",
+   "title": "E. coli 大肠杆菌",
+   "category": "跨学科 · 生物学",
+   "concept": "一种住在人和动物肠子里的细菌，大多数没有害处，少数几种会让人得很重的病。",
+   "alsoOn": [
+    "tianyu-2026-m4-42",
+    "zj-ningbo-2026-mar-22"
+   ],
+   "oneThing": "住在肠子里的小杆子一样的细菌。",
+   "scene": "A large round view as through a microscope shows a crowd of bacteria shaped like short plump rods with rounded ends, each with a few long wavy threads. Beside it lies a long winding gut with many bends, with a small round window on one bend from which the view is taken.",
+   "mainSubject": "plump rod-shaped bacteria with wavy threads beside an outline of the gut",
+   "avoid": "No faces on the bacteria, no writing, no blood, no toilet.",
+   "people": "none",
+   "checkNote": "",
+   "outputFile": "zj-jinhua-2026-apr-m2-12--e-coli-bacteria.svg",
+   "prompt": "Black-and-white line illustration for a high-school English reading app. The picture explains one thing; a student must be able to tell what that thing is from the picture alone, at a glance. Clean, even black outlines of medium-heavy weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes, small dark objects and the areas the scene names as solid black. The picture is shown only about 240 by 120 pixels: one large main subject filling the frame, very few details, no tiny objects, plenty of white between shapes. Wide composition, about twice as wide as it is tall. It must look like a real moment or a real thing, not a diagram: no arrows, no thought or speech bubbles, no split panels, no sound lines, no motion symbols, no icons. Absolutely no text, letters, numbers, logos, flags, maps or globes. No frame around the picture. People, when the scene has them, use the standard face of the reference set (eqb-original-svg-v1): natural proportions, slightly large round head, nose one small hook line, eyes small solid ovals, short arc brows, small arc mouth, hair one smooth solid-black mass; plain clean clothes with very few folds; they are busy with what the scene says and do not look at the viewer. Hand-inked lines with slight natural thickness variation. What the student must understand: Tiny rod-shaped bacteria that live in the gut. Scene: A large round view as through a microscope shows a crowd of bacteria shaped like short plump rods with rounded ends, each with a few long wavy threads. Beside it lies a long winding gut with many bends, with a small round window on one bend from which the view is taken. Main subject, large and clear: plump rod-shaped bacteria with wavy threads beside an outline of the gut. Avoid: No faces on the bacteria, no writing, no blood, no toilet."
+  },
+  {
+   "seq": 3,
+   "cardId": "zj-jinhua-2026-apr-m2-24",
+   "title": "camper 营员",
+   "category": "百科",
+   "concept": "camp 可以指暑假里的营会，参加的孩子叫 camper。它也可以指露营的人或露营车。",
+   "alsoOn": [
+    "fujian-quanzhou-2026-01-second-quality-monitoring-15",
+    "zj-wenzhou-2026-m1-7"
+   ],
+   "oneThing": "暑假来参加营会的孩子。",
+   "scene": "Between tents and tall trees a girl with a neckerchief, a big backpack and a rolled sleeping bag marches cheerfully toward the camp fire. Other children of the same age with the same neckerchief wave to her, one paddles a canoe on the lake, one carries firewood.",
+   "mainSubject": "a girl with backpack and sleeping bag joining other children between tents at a lake",
+   "avoid": "No camper van, no soldiers, no writing.",
+   "people": "people",
+   "checkNote": "",
+   "outputFile": "zj-jinhua-2026-apr-m2-24--summer-camp-camper.svg",
+   "prompt": "Black-and-white line illustration for a high-school English reading app. The picture explains one thing; a student must be able to tell what that thing is from the picture alone, at a glance. Clean, even black outlines of medium-heavy weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes, small dark objects and the areas the scene names as solid black. The picture is shown only about 240 by 120 pixels: one large main subject filling the frame, very few details, no tiny objects, plenty of white between shapes. Wide composition, about twice as wide as it is tall. It must look like a real moment or a real thing, not a diagram: no arrows, no thought or speech bubbles, no split panels, no sound lines, no motion symbols, no icons. Absolutely no text, letters, numbers, logos, flags, maps or globes. No frame around the picture. People, when the scene has them, use the standard face of the reference set (eqb-original-svg-v1): natural proportions, slightly large round head, nose one small hook line, eyes small solid ovals, short arc brows, small arc mouth, hair one smooth solid-black mass; plain clean clothes with very few folds; they are busy with what the scene says and do not look at the viewer. Hand-inked lines with slight natural thickness variation. What the student must understand: A child who takes part in a summer camp. Scene: Between tents and tall trees a girl with a neckerchief, a big backpack and a rolled sleeping bag marches cheerfully toward the camp fire. Other children of the same age with the same neckerchief wave to her, one paddles a canoe on the lake, one carries firewood. Main subject, large and clear: a girl with backpack and sleeping bag joining other children between tents at a lake. Avoid: No camper van, no soldiers, no writing."
+  },
+  {
+   "seq": 4,
+   "cardId": "zj-jinhua-2026-apr-m2-25",
+   "title": "lean into",
+   "category": "俗语",
+   "concept": "字面是“把身子靠过去”。现在常指不躲着一件事，主动接受它，把它用起来。",
+   "alsoOn": [
+    "shandong-jiuwu-2026-sep-opening-26",
+    "zhejiang-qiangji-alliance-2024-08-senior-three-joint-exam-29"
+   ],
+   "oneThing": "大风迎面来，她不躲，把身子靠上去。",
+   "scene": "A strong wind blows across a beach. Several people turn away from it and duck behind a wall, but one woman has spread out her coat like a sail and leans so far forward into the wind that it carries her, and she laughs.",
+   "mainSubject": "a laughing woman leaning far forward into the strong wind with her coat spread",
+   "avoid": "No fall, no broken umbrella, no wall she leans on.",
+   "people": "people",
+   "checkNote": "",
+   "outputFile": "zj-jinhua-2026-apr-m2-25--lean-into-wind.svg",
+   "prompt": "Black-and-white line illustration for a high-school English reading app. The picture explains one thing; a student must be able to tell what that thing is from the picture alone, at a glance. Clean, even black outlines of medium-heavy weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes, small dark objects and the areas the scene names as solid black. The picture is shown only about 240 by 120 pixels: one large main subject filling the frame, very few details, no tiny objects, plenty of white between shapes. Wide composition, about twice as wide as it is tall. It must look like a real moment or a real thing, not a diagram: no arrows, no thought or speech bubbles, no split panels, no sound lines, no motion symbols, no icons. Absolutely no text, letters, numbers, logos, flags, maps or globes. No frame around the picture. People, when the scene has them, use the standard face of the reference set (eqb-original-svg-v1): natural proportions, slightly large round head, nose one small hook line, eyes small solid ovals, short arc brows, small arc mouth, hair one smooth solid-black mass; plain clean clothes with very few folds; they are busy with what the scene says and do not look at the viewer. Hand-inked lines with slight natural thickness variation. What the student must understand: Accept something difficult and use it instead of avoiding it. Scene: A strong wind blows across a beach. Several people turn away from it and duck behind a wall, but one woman has spread out her coat like a sail and leans so far forward into the wind that it carries her, and she laughs. Main subject, large and clear: a laughing woman leaning far forward into the strong wind with her coat spread. Avoid: No fall, no broken umbrella, no wall she leans on."
+  },
+  {
+   "seq": 5,
+   "cardId": "2026-01-shandong-jinan-gaosan-first-15",
+   "title": "screening 筛查",
+   "category": "跨学科 · 医学",
+   "concept": "screen 平时是“屏幕”。health screening 是在没有症状的时候做检查，好早点发现病。",
+   "alsoOn": [
+    "jiangsu-nantong-2025-06-senior-two-second-semester-final-quality-monitoring-7",
+    "zhejiang-qiangji-alliance-2025-12-senior-three-joint-exam-17"
+   ],
+   "oneThing": "没觉得不舒服，也先去查一查。",
+   "scene": "In a bright clinic a line of quite healthy, cheerful people waits. At the front a nurse measures a smiling man's blood pressure, next to them a doctor shines a small lamp into a woman's eye, and an old man with a sports bag is already putting his jacket on again.",
+   "mainSubject": "healthy cheerful people having their blood pressure and eyes checked",
+   "avoid": "No television or phone screen, no sick beds, no blood, no writing.",
+   "people": "people",
+   "checkNote": "",
+   "outputFile": "2026-01-shandong-jinan-gaosan-first-15--health-screening.svg",
+   "prompt": "Black-and-white line illustration for a high-school English reading app. The picture explains one thing; a student must be able to tell what that thing is from the picture alone, at a glance. Clean, even black outlines of medium-heavy weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes, small dark objects and the areas the scene names as solid black. The picture is shown only about 240 by 120 pixels: one large main subject filling the frame, very few details, no tiny objects, plenty of white between shapes. Wide composition, about twice as wide as it is tall. It must look like a real moment or a real thing, not a diagram: no arrows, no thought or speech bubbles, no split panels, no sound lines, no motion symbols, no icons. Absolutely no text, letters, numbers, logos, flags, maps or globes. No frame around the picture. People, when the scene has them, use the standard face of the reference set (eqb-original-svg-v1): natural proportions, slightly large round head, nose one small hook line, eyes small solid ovals, short arc brows, small arc mouth, hair one smooth solid-black mass; plain clean clothes with very few folds; they are busy with what the scene says and do not look at the viewer. Hand-inked lines with slight natural thickness variation. What the student must understand: A check for illness before there are any signs of it. Scene: In a bright clinic a line of quite healthy, cheerful people waits. At the front a nurse measures a smiling man's blood pressure, next to them a doctor shines a small lamp into a woman's eye, and an old man with a sports bag is already putting his jacket on again. Main subject, large and clear: healthy cheerful people having their blood pressure and eyes checked. Avoid: No television or phone screen, no sick beds, no blood, no writing."
+  },
+  {
+   "seq": 6,
+   "cardId": "2026-01-shandong-jinan-gaosan-first-17",
+   "title": "purse 手提包",
+   "category": "文化背景",
+   "concept": "美国英语里，purse 多指女士的手提包。英国英语里，purse 指放钱的小钱包。",
+   "alsoOn": [
+    "chongqing-bashu-2026-10-first-33",
+    "shandong-weifang-2025-09-senior-three-opening-survey-37"
+   ],
+   "oneThing": "女士随身背的手提包。",
+   "scene": "A large elegant handbag with two handles and a clasp stands open on a table. Out of it peep all sorts of everyday things: keys, a comb, a folded pair of glasses, a small umbrella and a little coin pouch.",
+   "mainSubject": "an open handbag with keys, comb, glasses and a small coin pouch",
+   "avoid": "No people, no brand pattern, no writing, no suitcase.",
+   "people": "none",
+   "checkNote": "",
+   "outputFile": "2026-01-shandong-jinan-gaosan-first-17--purse-handbag.svg",
+   "prompt": "Black-and-white line illustration for a high-school English reading app. The picture explains one thing; a student must be able to tell what that thing is from the picture alone, at a glance. Clean, even black outlines of medium-heavy weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes, small dark objects and the areas the scene names as solid black. The picture is shown only about 240 by 120 pixels: one large main subject filling the frame, very few details, no tiny objects, plenty of white between shapes. Wide composition, about twice as wide as it is tall. It must look like a real moment or a real thing, not a diagram: no arrows, no thought or speech bubbles, no split panels, no sound lines, no motion symbols, no icons. Absolutely no text, letters, numbers, logos, flags, maps or globes. No frame around the picture. People, when the scene has them, use the standard face of the reference set (eqb-original-svg-v1): natural proportions, slightly large round head, nose one small hook line, eyes small solid ovals, short arc brows, small arc mouth, hair one smooth solid-black mass; plain clean clothes with very few folds; they are busy with what the scene says and do not look at the viewer. Hand-inked lines with slight natural thickness variation. What the student must understand: The bag in which a woman carries her things. Scene: A large elegant handbag with two handles and a clasp stands open on a table. Out of it peep all sorts of everyday things: keys, a comb, a folded pair of glasses, a small umbrella and a little coin pouch. Main subject, large and clear: an open handbag with keys, comb, glasses and a small coin pouch. Avoid: No people, no brand pattern, no writing, no suitcase."
+  },
+  {
+   "seq": 7,
+   "cardId": "2026-01-shandong-jinan-gaosan-first-27",
+   "title": "check-in（问问进展）",
+   "category": "俗语",
+   "concept": "check in 平时指办入住或登机手续，也指联系一下，问问情况怎么样。",
+   "alsoOn": [
+    "shandong-qingdao-2026-02-first-semester-final-academic-proficiency-test-12",
+    "shandong-taian-2026-04-second-round-test-28"
+   ],
+   "oneThing": "打个招呼，问问她那边怎么样了。",
+   "scene": "A woman is up on a ladder painting the walls of her new flat. Her friend puts his head round the open door, holds up two cups of tea and raises his eyebrows in a question, and she gives him a tired smile and shows with a hand that it is going so-so.",
+   "mainSubject": "a friend looking in at the door with two cups to see how a woman's painting is going",
+   "avoid": "No hotel, no airport, no suitcase, no thumbs-up.",
+   "people": "people",
+   "checkNote": "",
+   "outputFile": "2026-01-shandong-jinan-gaosan-first-27--check-in-with-friend.svg",
+   "prompt": "Black-and-white line illustration for a high-school English reading app. The picture explains one thing; a student must be able to tell what that thing is from the picture alone, at a glance. Clean, even black outlines of medium-heavy weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes, small dark objects and the areas the scene names as solid black. The picture is shown only about 240 by 120 pixels: one large main subject filling the frame, very few details, no tiny objects, plenty of white between shapes. Wide composition, about twice as wide as it is tall. It must look like a real moment or a real thing, not a diagram: no arrows, no thought or speech bubbles, no split panels, no sound lines, no motion symbols, no icons. Absolutely no text, letters, numbers, logos, flags, maps or globes. No frame around the picture. People, when the scene has them, use the standard face of the reference set (eqb-original-svg-v1): natural proportions, slightly large round head, nose one small hook line, eyes small solid ovals, short arc brows, small arc mouth, hair one smooth solid-black mass; plain clean clothes with very few folds; they are busy with what the scene says and do not look at the viewer. Hand-inked lines with slight natural thickness variation. What the student must understand: Get in touch with someone to ask how things are going. Scene: A woman is up on a ladder painting the walls of her new flat. Her friend puts his head round the open door, holds up two cups of tea and raises his eyebrows in a question, and she gives him a tired smile and shows with a hand that it is going so-so. Main subject, large and clear: a friend looking in at the door with two cups to see how a woman's painting is going. Avoid: No hotel, no airport, no suitcase, no thumbs-up."
+  },
+  {
+   "seq": 8,
+   "cardId": "2026-02-qingdao-gao2-first-term-final-english-6",
+   "title": "well up 涌上来",
+   "category": "俗语",
+   "concept": "well 常见意思是“好”或“井”，作动词指液体向上涌出来。well up 常用来说眼泪或某种感情从心里涌上来。",
+   "alsoOn": [
+    "guangdong-foshan-2026-01-first-30",
+    "shandong-dongying-2026-04-adaptability-a2"
+   ],
+   "oneThing": "眼泪从心里涌上来，满得快溢出。",
+   "scene": "A big close view of an old man's face at a railway platform. His eyes are brimming with tears that are just about to run over, his lips tremble into a smile, and in the shine of his eyes one can see the small figure of a child running toward him with open arms.",
+   "mainSubject": "an old man's eyes brimming with tears as a child runs toward him",
+   "avoid": "No water well, no loud crying, no injury.",
+   "people": "people",
+   "checkNote": "",
+   "outputFile": "2026-02-qingdao-gao2-first-term-final-english-6--well-up-tears.svg",
+   "prompt": "Black-and-white line illustration for a high-school English reading app. The picture explains one thing; a student must be able to tell what that thing is from the picture alone, at a glance. Clean, even black outlines of medium-heavy weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes, small dark objects and the areas the scene names as solid black. The picture is shown only about 240 by 120 pixels: one large main subject filling the frame, very few details, no tiny objects, plenty of white between shapes. Wide composition, about twice as wide as it is tall. It must look like a real moment or a real thing, not a diagram: no arrows, no thought or speech bubbles, no split panels, no sound lines, no motion symbols, no icons. Absolutely no text, letters, numbers, logos, flags, maps or globes. No frame around the picture. People, when the scene has them, use the standard face of the reference set (eqb-original-svg-v1): natural proportions, slightly large round head, nose one small hook line, eyes small solid ovals, short arc brows, small arc mouth, hair one smooth solid-black mass; plain clean clothes with very few folds; they are busy with what the scene says and do not look at the viewer. Hand-inked lines with slight natural thickness variation. What the student must understand: Tears or a feeling rise up from inside. Scene: A big close view of an old man's face at a railway platform. His eyes are brimming with tears that are just about to run over, his lips tremble into a smile, and in the shine of his eyes one can see the small figure of a child running toward him with open arms. Main subject, large and clear: an old man's eyes brimming with tears as a child runs toward him. Avoid: No water well, no loud crying, no injury."
+  },
+  {
+   "seq": 9,
+   "cardId": "anhui-a10-lianmeng-2025-09-xueqing-zhenduan-21",
+   "title": "nonprofit 非营利组织",
+   "category": "百科",
+   "concept": "不以赚钱为目的的组织。它也可以有收入，但赚到的钱要用在自己的事业上，不分给个人。",
+   "alsoOn": [
+    "hubei-huanggang-2025-09-senior-three-first-mock-18",
+    "shandong-yantai-2025-11-senior-three-midterm-academic-proficiency-diagnosis-4"
+   ],
+   "oneThing": "赚到的钱不分给自己，全用来做好事。",
+   "scene": "In a small charity shop a volunteer empties the cash drawer. She does not put the coins in her own pocket but pours all of them into a big funnel in the wall, and from the other end in the next room come out schoolbags, books and bowls of soup for waiting children.",
+   "mainSubject": "coins from a shop drawer turned into schoolbags, books and soup for children",
+   "avoid": "No begging, no ragged clothes, no writing.",
+   "people": "people",
+   "checkNote": "",
+   "outputFile": "anhui-a10-lianmeng-2025-09-xueqing-zhenduan-21--nonprofit-organisation.svg",
+   "prompt": "Black-and-white line illustration for a high-school English reading app. The picture explains one thing; a student must be able to tell what that thing is from the picture alone, at a glance. Clean, even black outlines of medium-heavy weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes, small dark objects and the areas the scene names as solid black. The picture is shown only about 240 by 120 pixels: one large main subject filling the frame, very few details, no tiny objects, plenty of white between shapes. Wide composition, about twice as wide as it is tall. It must look like a real moment or a real thing, not a diagram: no arrows, no thought or speech bubbles, no split panels, no sound lines, no motion symbols, no icons. Absolutely no text, letters, numbers, logos, flags, maps or globes. No frame around the picture. People, when the scene has them, use the standard face of the reference set (eqb-original-svg-v1): natural proportions, slightly large round head, nose one small hook line, eyes small solid ovals, short arc brows, small arc mouth, hair one smooth solid-black mass; plain clean clothes with very few folds; they are busy with what the scene says and do not look at the viewer. Hand-inked lines with slight natural thickness variation. What the student must understand: An organisation that uses its money for its work, not for private gain. Scene: In a small charity shop a volunteer empties the cash drawer. She does not put the coins in her own pocket but pours all of them into a big funnel in the wall, and from the other end in the next room come out schoolbags, books and bowls of soup for waiting children. Main subject, large and clear: coins from a shop drawer turned into schoolbags, books and soup for children. Avoid: No begging, no ragged clothes, no writing."
+  },
+  {
+   "seq": 10,
+   "cardId": "anhui-hefei-2025-m1-11",
+   "title": "odd jobs 零工",
+   "category": "俗语",
+   "concept": "odd 平时是“奇怪的”。odd jobs 是零零碎碎、不固定的活。",
+   "alsoOn": [
+    "cq-nankai-2025-09-first-quality-test-13",
+    "hubei-huazhong-normal-university-first-affiliated-high-school-2026-05-adaptability-test-v2-32"
+   ],
+   "oneThing": "今天修篱笆，明天遛狗：零零碎碎的活。",
+   "scene": "A teenage boy hurries along a street of houses with all the tools for his many little jobs at once: a ladder over his shoulder, a bucket and window cloth in one hand, a paint brush in his pocket, and three dogs on leads in the other hand. Neighbours wave to him from their gardens.",
+   "mainSubject": "a boy hurrying along with a ladder, a bucket, a brush and three dogs on leads",
+   "avoid": "No strange monsters, no office, no money, no writing.",
+   "people": "people",
+   "checkNote": "",
+   "outputFile": "anhui-hefei-2025-m1-11--odd-jobs.svg",
+   "prompt": "Black-and-white line illustration for a high-school English reading app. The picture explains one thing; a student must be able to tell what that thing is from the picture alone, at a glance. Clean, even black outlines of medium-heavy weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes, small dark objects and the areas the scene names as solid black. The picture is shown only about 240 by 120 pixels: one large main subject filling the frame, very few details, no tiny objects, plenty of white between shapes. Wide composition, about twice as wide as it is tall. It must look like a real moment or a real thing, not a diagram: no arrows, no thought or speech bubbles, no split panels, no sound lines, no motion symbols, no icons. Absolutely no text, letters, numbers, logos, flags, maps or globes. No frame around the picture. People, when the scene has them, use the standard face of the reference set (eqb-original-svg-v1): natural proportions, slightly large round head, nose one small hook line, eyes small solid ovals, short arc brows, small arc mouth, hair one smooth solid-black mass; plain clean clothes with very few folds; they are busy with what the scene says and do not look at the viewer. Hand-inked lines with slight natural thickness variation. What the student must understand: Small different pieces of work that come up now and then. Scene: A teenage boy hurries along a street of houses with all the tools for his many little jobs at once: a ladder over his shoulder, a bucket and window cloth in one hand, a paint brush in his pocket, and three dogs on leads in the other hand. Neighbours wave to him from their gardens. Main subject, large and clear: a boy hurrying along with a ladder, a bucket, a brush and three dogs on leads. Avoid: No strange monsters, no office, no money, no writing."
+  },
+  {
+   "seq": 11,
+   "cardId": "guangdong-six-school-alliance-2025-10-second-13",
+   "title": "brain-computer interface 脑机接口",
+   "category": "跨学科 · 计算机",
+   "concept": "interface 是“接口”。脑机接口在大脑和电脑之间搭一条通道：先测出大脑的信号，再由电脑翻译成文字、声音或动作。",
+   "alsoOn": [
+    "anhui-hefei-2025-m1-12",
+    "jiangsu-wuxi-2025-11-senior-three-autumn-midterm-teaching-quality-survey-11"
+   ],
+   "oneThing": "心里一想，机器手就动了。",
+   "scene": "A woman sits in a wheelchair with still arms and wears a light cap with many small round sensors. Thin wires run from the cap to a computer beside her, and from there to a robot arm that brings a cup with a straw to her lips, and she smiles.",
+   "mainSubject": "a woman with a sensor cap moving a robot arm with a cup by thought alone",
+   "avoid": "No opened skull, no pain, no writing on the screen.",
+   "people": "person",
+   "checkNote": "",
+   "outputFile": "guangdong-six-school-alliance-2025-10-second-13--brain-computer-interface.svg",
+   "prompt": "Black-and-white line illustration for a high-school English reading app. The picture explains one thing; a student must be able to tell what that thing is from the picture alone, at a glance. Clean, even black outlines of medium-heavy weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes, small dark objects and the areas the scene names as solid black. The picture is shown only about 240 by 120 pixels: one large main subject filling the frame, very few details, no tiny objects, plenty of white between shapes. Wide composition, about twice as wide as it is tall. It must look like a real moment or a real thing, not a diagram: no arrows, no thought or speech bubbles, no split panels, no sound lines, no motion symbols, no icons. Absolutely no text, letters, numbers, logos, flags, maps or globes. No frame around the picture. People, when the scene has them, use the standard face of the reference set (eqb-original-svg-v1): natural proportions, slightly large round head, nose one small hook line, eyes small solid ovals, short arc brows, small arc mouth, hair one smooth solid-black mass; plain clean clothes with very few folds; they are busy with what the scene says and do not look at the viewer. Hand-inked lines with slight natural thickness variation. What the student must understand: A link by which the brain controls a computer or machine directly. Scene: A woman sits in a wheelchair with still arms and wears a light cap with many small round sensors. Thin wires run from the cap to a computer beside her, and from there to a robot arm that brings a cup with a straw to her lips, and she smiles. Main subject, large and clear: a woman with a sensor cap moving a robot arm with a cup by thought alone. Avoid: No opened skull, no pain, no writing on the screen."
+  },
+  {
+   "seq": 12,
+   "cardId": "anhui-hefei-2025-m1-20",
+   "title": "killer whale 虎鲸",
+   "category": "跨学科 · 生物",
+   "concept": "名字里有 whale（鲸），在分类上属于海豚科，是海豚科里个头最大的一种。",
+   "alsoOn": [
+    "hebei-tangshan-2025-01-26",
+    "shandong-weifang-2025-g2-final-july-15"
+   ],
+   "oneThing": "黑白两色的大海豚，个头最大。",
+   "scene": "A huge orca leaps out of the sea in full length, with its tall upright back fin, white belly and the white oval patch behind the eye clearly visible. A much smaller ordinary dolphin of similar shape jumps beside it like a little cousin.",
+   "mainSubject": "a huge black and white orca leaping beside a small dolphin",
+   "avoid": "No blood, no hunting, no people, no pool.",
+   "people": "none",
+   "checkNote": "眼后一块白斑、肚皮白、背鳍又高又直。",
+   "outputFile": "anhui-hefei-2025-m1-20--killer-whale.svg",
+   "prompt": "Black-and-white line illustration for a high-school English reading app. The picture explains one thing; a student must be able to tell what that thing is from the picture alone, at a glance. Clean, even black outlines of medium-heavy weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes, small dark objects and the areas the scene names as solid black. The picture is shown only about 240 by 120 pixels: one large main subject filling the frame, very few details, no tiny objects, plenty of white between shapes. Wide composition, about twice as wide as it is tall. It must look like a real moment or a real thing, not a diagram: no arrows, no thought or speech bubbles, no split panels, no sound lines, no motion symbols, no icons. Absolutely no text, letters, numbers, logos, flags, maps or globes. No frame around the picture. People, when the scene has them, use the standard face of the reference set (eqb-original-svg-v1): natural proportions, slightly large round head, nose one small hook line, eyes small solid ovals, short arc brows, small arc mouth, hair one smooth solid-black mass; plain clean clothes with very few folds; they are busy with what the scene says and do not look at the viewer. Hand-inked lines with slight natural thickness variation. What the student must understand: The largest member of the dolphin family. Scene: A huge orca leaps out of the sea in full length, with its tall upright back fin, white belly and the white oval patch behind the eye clearly visible. A much smaller ordinary dolphin of similar shape jumps beside it like a little cousin. Main subject, large and clear: a huge black and white orca leaping beside a small dolphin. Avoid: No blood, no hunting, no people, no pool."
+  },
+  {
+   "seq": 13,
+   "cardId": "anhui-hefei-2026-02-first-14",
+   "title": "food security 粮食安全",
+   "category": "跨学科 · 地理",
+   "concept": "指人们随时能得到足够、有营养的食物，中文叫“粮食安全”。食物干不干净、会不会吃坏肚子，是另一个词 food safety。",
+   "alsoOn": [
+    "guangdong-greater-bay-area-2025-10-graduating-joint-mock-3",
+    "jiangsu-suzhou-2025-11-senior-three-first-semester-midterm-8"
+   ],
+   "oneThing": "家里一直有够吃的、有营养的东西。",
+   "scene": "A family sits down to a full, simple meal of rice, vegetables, eggs and beans. Behind them the open pantry is well stocked with sacks of grain, jars and pumpkins that will last a long time, and through the window one sees the ripe field.",
+   "mainSubject": "a family at a full table with a well-stocked pantry and a ripe field behind",
+   "avoid": "No guards, no padlock, no spoiled food, no waste.",
+   "people": "people",
+   "checkNote": "",
+   "outputFile": "anhui-hefei-2026-02-first-14--food-security.svg",
+   "prompt": "Black-and-white line illustration for a high-school English reading app. The picture explains one thing; a student must be able to tell what that thing is from the picture alone, at a glance. Clean, even black outlines of medium-heavy weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes, small dark objects and the areas the scene names as solid black. The picture is shown only about 240 by 120 pixels: one large main subject filling the frame, very few details, no tiny objects, plenty of white between shapes. Wide composition, about twice as wide as it is tall. It must look like a real moment or a real thing, not a diagram: no arrows, no thought or speech bubbles, no split panels, no sound lines, no motion symbols, no icons. Absolutely no text, letters, numbers, logos, flags, maps or globes. No frame around the picture. People, when the scene has them, use the standard face of the reference set (eqb-original-svg-v1): natural proportions, slightly large round head, nose one small hook line, eyes small solid ovals, short arc brows, small arc mouth, hair one smooth solid-black mass; plain clean clothes with very few folds; they are busy with what the scene says and do not look at the viewer. Hand-inked lines with slight natural thickness variation. What the student must understand: Everybody can always get enough healthy food. Scene: A family sits down to a full, simple meal of rice, vegetables, eggs and beans. Behind them the open pantry is well stocked with sacks of grain, jars and pumpkins that will last a long time, and through the window one sees the ripe field. Main subject, large and clear: a family at a full table with a well-stocked pantry and a ripe field behind. Avoid: No guards, no padlock, no spoiled food, no waste."
+  },
+  {
+   "seq": 14,
+   "cardId": "anhui-hefei-2026-02-first-21",
+   "title": "route 攀岩线路",
+   "category": "跨学科 · 体育",
+   "concept": "攀岩时，从岩壁底下爬到顶上的一条固定路径叫 route。每条线路会按难度定级。",
+   "alsoOn": [
+    "hunan-new-gaokao-teaching-research-alliance-2025-04-second-joint-exam-5",
+    "jiangxi-nanchang-2025-m1-13"
+   ],
+   "oneThing": "从岩壁底下到顶上，一条固定的路。",
+   "scene": "A tall rock wall fills the picture. A climber with a helmet and a rope follows one line of holds that winds from the foot of the wall to the top, and metal rings mark every few metres of it; a partner at the bottom holds the rope and traces the line with his raised hand.",
+   "mainSubject": "a climber following one winding line of metal rings up a rock wall",
+   "avoid": "No road, no fall, no writing or figures.",
+   "people": "people",
+   "checkNote": "",
+   "outputFile": "anhui-hefei-2026-02-first-21--climbing-route.svg",
+   "prompt": "Black-and-white line illustration for a high-school English reading app. The picture explains one thing; a student must be able to tell what that thing is from the picture alone, at a glance. Clean, even black outlines of medium-heavy weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes, small dark objects and the areas the scene names as solid black. The picture is shown only about 240 by 120 pixels: one large main subject filling the frame, very few details, no tiny objects, plenty of white between shapes. Wide composition, about twice as wide as it is tall. It must look like a real moment or a real thing, not a diagram: no arrows, no thought or speech bubbles, no split panels, no sound lines, no motion symbols, no icons. Absolutely no text, letters, numbers, logos, flags, maps or globes. No frame around the picture. People, when the scene has them, use the standard face of the reference set (eqb-original-svg-v1): natural proportions, slightly large round head, nose one small hook line, eyes small solid ovals, short arc brows, small arc mouth, hair one smooth solid-black mass; plain clean clothes with very few folds; they are busy with what the scene says and do not look at the viewer. Hand-inked lines with slight natural thickness variation. What the student must understand: A fixed line up a rock face from the bottom to the top. Scene: A tall rock wall fills the picture. A climber with a helmet and a rope follows one line of holds that winds from the foot of the wall to the top, and metal rings mark every few metres of it; a partner at the bottom holds the rope and traces the line with his raised hand. Main subject, large and clear: a climber following one winding line of metal rings up a rock wall. Avoid: No road, no fall, no writing or figures."
+  },
+  {
+   "seq": 15,
+   "cardId": "anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam-11",
+   "title": "鸟的 song 和 call",
+   "category": "跨学科 · 生物",
+   "concept": "song 在这里是鸟鸣。鸟叫常分两类：song 比较长、有旋律，多用来求偶和占地盘；call 比较短，用来报警或互相联络。",
+   "alsoOn": [
+    "guangdong-guangzhou-2025-08-stage-training-5",
+    "hubei-yuanchuang-2025-12-senior-three-first-joint-exam-4"
+   ],
+   "oneThing": "左边唱得又长又好听，右边只短短叫一声报警。",
+   "scene": "One long branch with two birds of the same kind. On the left one sings with head thrown back, a long curling ribbon of music notes flows from its beak and a female listens. On the right the other gives one short sharp cry with a single small mark, as a cat creeps up, and chicks duck in the nest.",
+   "mainSubject": "a bird with a long ribbon of notes beside a bird giving one short cry at a cat",
+   "avoid": "No people, no telephone, no writing, no caught bird.",
+   "people": "none",
+   "checkNote": "",
+   "outputFile": "anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam-11--bird-song-and-call.svg",
+   "prompt": "Black-and-white line illustration for a high-school English reading app. The picture explains one thing; a student must be able to tell what that thing is from the picture alone, at a glance. Clean, even black outlines of medium-heavy weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes, small dark objects and the areas the scene names as solid black. The picture is shown only about 240 by 120 pixels: one large main subject filling the frame, very few details, no tiny objects, plenty of white between shapes. Wide composition, about twice as wide as it is tall. It must look like a real moment or a real thing, not a diagram: no arrows, no thought or speech bubbles, no split panels, no sound lines, no motion symbols, no icons. Absolutely no text, letters, numbers, logos, flags, maps or globes. No frame around the picture. People, when the scene has them, use the standard face of the reference set (eqb-original-svg-v1): natural proportions, slightly large round head, nose one small hook line, eyes small solid ovals, short arc brows, small arc mouth, hair one smooth solid-black mass; plain clean clothes with very few folds; they are busy with what the scene says and do not look at the viewer. Hand-inked lines with slight natural thickness variation. What the student must understand: A song is long and musical; a call is short, for example a warning. Scene: One long branch with two birds of the same kind. On the left one sings with head thrown back, a long curling ribbon of music notes flows from its beak and a female listens. On the right the other gives one short sharp cry with a single small mark, as a cat creeps up, and chicks duck in the nest. Main subject, large and clear: a bird with a long ribbon of notes beside a bird giving one short cry at a cat. Avoid: No people, no telephone, no writing, no caught bird."
+  },
+  {
+   "seq": 16,
+   "cardId": "anhui-jiangnan10-2025-m1-23",
+   "title": "work wonders 效果奇好",
+   "category": "俗语",
+   "concept": "wonder 是“奇迹”。work wonders 指让某件事大大好转，效果好得惊人。",
+   "alsoOn": [
+    "hubei-huanggang-2025-09-senior-three-first-mock-21",
+    "hubei-yuanchuang-alliance-2025-11-senior-three-stage-training-a1"
+   ],
+   "oneThing": "快枯死的花，浇了一点就全活过来了。",
+   "scene": "A windowsill with two identical pots. On the left one the plant hangs down withered and limp; in the right one the same plant, after a few drops from the little bottle in an old woman's hand, stands upright and bursts with big flowers, and she claps a hand to her cheek.",
+   "mainSubject": "a limp plant beside the same plant full of flowers after a few drops from a bottle",
+   "avoid": "No magic wand, no doctor, no writing.",
+   "people": "person",
+   "checkNote": "",
+   "outputFile": "anhui-jiangnan10-2025-m1-23--work-wonders.svg",
+   "prompt": "Black-and-white line illustration for a high-school English reading app. The picture explains one thing; a student must be able to tell what that thing is from the picture alone, at a glance. Clean, even black outlines of medium-heavy weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes, small dark objects and the areas the scene names as solid black. The picture is shown only about 240 by 120 pixels: one large main subject filling the frame, very few details, no tiny objects, plenty of white between shapes. Wide composition, about twice as wide as it is tall. It must look like a real moment or a real thing, not a diagram: no arrows, no thought or speech bubbles, no split panels, no sound lines, no motion symbols, no icons. Absolutely no text, letters, numbers, logos, flags, maps or globes. No frame around the picture. People, when the scene has them, use the standard face of the reference set (eqb-original-svg-v1): natural proportions, slightly large round head, nose one small hook line, eyes small solid ovals, short arc brows, small arc mouth, hair one smooth solid-black mass; plain clean clothes with very few folds; they are busy with what the scene says and do not look at the viewer. Hand-inked lines with slight natural thickness variation. What the student must understand: Have a very good effect. Scene: A windowsill with two identical pots. On the left one the plant hangs down withered and limp; in the right one the same plant, after a few drops from the little bottle in an old woman's hand, stands upright and bursts with big flowers, and she claps a hand to her cheek. Main subject, large and clear: a limp plant beside the same plant full of flowers after a few drops from a bottle. Avoid: No magic wand, no doctor, no writing."
+  },
+  {
+   "seq": 17,
+   "cardId": "anhui-six-schools-2025-02-spring-quality-test-7",
+   "title": "shelter 收容所",
+   "category": "文化背景",
+   "concept": "shelter 本义是“遮风挡雨的地方”，也指给无家可归的人提供临时住处的机构。",
+   "alsoOn": [
+    "hunan-yali-2026-first-26",
+    "liaoning-2024-12-famous-schools-joint-24"
+   ],
+   "oneThing": "给没地方住的人一张床，过一夜。",
+   "scene": "On a cold evening with a few snowflakes the door of a warm, bright house stands open. A friendly helper lets in a mother and her son, who carry a suitcase and a bag, and behind him one sees a row of neatly made beds with blankets and a table with hot soup.",
+   "mainSubject": "a helper letting in a mother and son with a suitcase to a room with rows of beds",
+   "avoid": "No ragged clothes, no people lying in the street, no animals, no writing.",
+   "people": "people",
+   "checkNote": "",
+   "outputFile": "anhui-six-schools-2025-02-spring-quality-test-7--night-shelter.svg",
+   "prompt": "Black-and-white line illustration for a high-school English reading app. The picture explains one thing; a student must be able to tell what that thing is from the picture alone, at a glance. Clean, even black outlines of medium-heavy weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes, small dark objects and the areas the scene names as solid black. The picture is shown only about 240 by 120 pixels: one large main subject filling the frame, very few details, no tiny objects, plenty of white between shapes. Wide composition, about twice as wide as it is tall. It must look like a real moment or a real thing, not a diagram: no arrows, no thought or speech bubbles, no split panels, no sound lines, no motion symbols, no icons. Absolutely no text, letters, numbers, logos, flags, maps or globes. No frame around the picture. People, when the scene has them, use the standard face of the reference set (eqb-original-svg-v1): natural proportions, slightly large round head, nose one small hook line, eyes small solid ovals, short arc brows, small arc mouth, hair one smooth solid-black mass; plain clean clothes with very few folds; they are busy with what the scene says and do not look at the viewer. Hand-inked lines with slight natural thickness variation. What the student must understand: A place that gives people without a home somewhere to stay for a while. Scene: On a cold evening with a few snowflakes the door of a warm, bright house stands open. A friendly helper lets in a mother and her son, who carry a suitcase and a bag, and behind him one sees a row of neatly made beds with blankets and a table with hot soup. Main subject, large and clear: a helper letting in a mother and son with a suitcase to a room with rows of beds. Avoid: No ragged clothes, no people lying in the street, no animals, no writing."
+  },
+  {
+   "seq": 18,
+   "cardId": "anhui-six-schools-2025-02-spring-quality-test-18",
+   "title": "crossword 填字游戏",
+   "category": "百科",
+   "concept": "报纸上常有的文字游戏。每条提示叫 clue，照着提示猜出单词，把字母填进横竖交叉的方格里。",
+   "alsoOn": [
+    "hubei-huanggang-2025-09-senior-three-first-mock-15",
+    "hubei-tengyun-2025-10-senior-three-joint-exam-v2-25"
+   ],
+   "oneThing": "照着提示，把词填进横竖交叉的格子。",
+   "scene": "A man at the breakfast table bends over a newspaper on which a big grid of empty white squares and some black squares can be seen, rows running across and down. He chews his pencil and thinks hard, and his granddaughter on the next chair whispers him an answer.",
+   "mainSubject": "a man with a pencil puzzling over a grid of white and black squares in a newspaper",
+   "avoid": "No letters or figures in the squares, no chessboard, no jigsaw.",
+   "people": "people",
+   "checkNote": "",
+   "outputFile": "anhui-six-schools-2025-02-spring-quality-test-18--crossword-puzzle.svg",
+   "prompt": "Black-and-white line illustration for a high-school English reading app. The picture explains one thing; a student must be able to tell what that thing is from the picture alone, at a glance. Clean, even black outlines of medium-heavy weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes, small dark objects and the areas the scene names as solid black. The picture is shown only about 240 by 120 pixels: one large main subject filling the frame, very few details, no tiny objects, plenty of white between shapes. Wide composition, about twice as wide as it is tall. It must look like a real moment or a real thing, not a diagram: no arrows, no thought or speech bubbles, no split panels, no sound lines, no motion symbols, no icons. Absolutely no text, letters, numbers, logos, flags, maps or globes. No frame around the picture. People, when the scene has them, use the standard face of the reference set (eqb-original-svg-v1): natural proportions, slightly large round head, nose one small hook line, eyes small solid ovals, short arc brows, small arc mouth, hair one smooth solid-black mass; plain clean clothes with very few folds; they are busy with what the scene says and do not look at the viewer. Hand-inked lines with slight natural thickness variation. What the student must understand: A puzzle in which words are filled into crossing rows of squares. Scene: A man at the breakfast table bends over a newspaper on which a big grid of empty white squares and some black squares can be seen, rows running across and down. He chews his pencil and thinks hard, and his granddaughter on the next chair whispers him an answer. Main subject, large and clear: a man with a pencil puzzling over a grid of white and black squares in a newspaper. Avoid: No letters or figures in the squares, no chessboard, no jigsaw."
+  },
+  {
+   "seq": 19,
+   "cardId": "chongqing-2026-01-first-joint-diagnostic-test-11",
+   "title": "King Lear《李尔王》",
+   "category": "跨学科 · 文学",
+   "concept": "莎士比亚的悲剧。老国王要把国土分给三个女儿，听信了两个大女儿的好话，赶走了说实话的小女儿，后来吃尽苦头。",
+   "alsoOn": [
+    "hunan-new-gaokao-teaching-research-alliance-2025-04-second-joint-exam-15",
+    "shandong-qingdao-2026-05-third-adaptive-test-25"
+   ],
+   "oneThing": "老国王听信好话，赶走了说真话的小女儿。",
+   "scene": "In a throne hall an old king with a long white beard sits and breaks a round cake-like crown in two for two smiling elder daughters who bow and flatter at his sides. Angrily he stretches out his arm to send away the youngest daughter, who walks to the door sad but upright.",
+   "mainSubject": "an old king giving two flattering daughters a broken crown and sending the third away",
+   "avoid": "No violence, no blood, no written scroll.",
+   "people": "people",
+   "checkNote": "",
+   "outputFile": "chongqing-2026-01-first-joint-diagnostic-test-11--king-lear.svg",
+   "prompt": "Black-and-white line illustration for a high-school English reading app. The picture explains one thing; a student must be able to tell what that thing is from the picture alone, at a glance. Clean, even black outlines of medium-heavy weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes, small dark objects and the areas the scene names as solid black. The picture is shown only about 240 by 120 pixels: one large main subject filling the frame, very few details, no tiny objects, plenty of white between shapes. Wide composition, about twice as wide as it is tall. It must look like a real moment or a real thing, not a diagram: no arrows, no thought or speech bubbles, no split panels, no sound lines, no motion symbols, no icons. Absolutely no text, letters, numbers, logos, flags, maps or globes. No frame around the picture. People, when the scene has them, use the standard face of the reference set (eqb-original-svg-v1): natural proportions, slightly large round head, nose one small hook line, eyes small solid ovals, short arc brows, small arc mouth, hair one smooth solid-black mass; plain clean clothes with very few folds; they are busy with what the scene says and do not look at the viewer. Hand-inked lines with slight natural thickness variation. What the student must understand: Shakespeare's play about an old king who sends away the one honest daughter. Scene: In a throne hall an old king with a long white beard sits and breaks a round cake-like crown in two for two smiling elder daughters who bow and flatter at his sides. Angrily he stretches out his arm to send away the youngest daughter, who walks to the door sad but upright. Main subject, large and clear: an old king giving two flattering daughters a broken crown and sending the third away. Avoid: No violence, no blood, no written scroll."
+  },
+  {
+   "seq": 20,
+   "cardId": "chongqing-2026-01-first-joint-diagnostic-test-41",
+   "title": "box office 票房",
+   "category": "百科",
+   "concept": "box office 本来是剧院的售票处，后来也指电影卖票的收入。hit 是很受欢迎的作品。",
+   "alsoOn": [
+    "guangdong-greater-bay-area-2025-06-grade-two-final-3",
+    "hubei-mingxiao-2025-09-31"
+   ],
+   "oneThing": "卖票的窗口；票卖得好，钱就滚滚来。",
+   "scene": "In front of a cinema stands a small ticket booth with a round window. A very long line of people winds round the corner to buy tickets, the seller inside hands out strips of tickets with both hands, and the coins already pile up round her to her shoulders.",
+   "mainSubject": "a ticket booth with a very long line and coins piled up round the seller",
+   "avoid": "No cardboard box, no writing, no film picture.",
+   "people": "people",
+   "checkNote": "",
+   "outputFile": "chongqing-2026-01-first-joint-diagnostic-test-41--box-office.svg",
+   "prompt": "Black-and-white line illustration for a high-school English reading app. The picture explains one thing; a student must be able to tell what that thing is from the picture alone, at a glance. Clean, even black outlines of medium-heavy weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes, small dark objects and the areas the scene names as solid black. The picture is shown only about 240 by 120 pixels: one large main subject filling the frame, very few details, no tiny objects, plenty of white between shapes. Wide composition, about twice as wide as it is tall. It must look like a real moment or a real thing, not a diagram: no arrows, no thought or speech bubbles, no split panels, no sound lines, no motion symbols, no icons. Absolutely no text, letters, numbers, logos, flags, maps or globes. No frame around the picture. People, when the scene has them, use the standard face of the reference set (eqb-original-svg-v1): natural proportions, slightly large round head, nose one small hook line, eyes small solid ovals, short arc brows, small arc mouth, hair one smooth solid-black mass; plain clean clothes with very few folds; they are busy with what the scene says and do not look at the viewer. Hand-inked lines with slight natural thickness variation. What the student must understand: The place where tickets are sold, and also the money a film earns. Scene: In front of a cinema stands a small ticket booth with a round window. A very long line of people winds round the corner to buy tickets, the seller inside hands out strips of tickets with both hands, and the coins already pile up round her to her shoulders. Main subject, large and clear: a ticket booth with a very long line and coins piled up round the seller. Avoid: No cardboard box, no writing, no film picture."
+  },
+  {
+   "seq": 21,
+   "cardId": "chongqing-bashu-2026-03-seventh-6",
+   "title": "UVA 和 UVB",
+   "category": "跨学科 · 物理",
+   "concept": "阳光里的两种紫外线。UVA 波长长一些，能照到皮肤更深的地方。UVB 波长短一些，是把皮肤晒伤的主要原因。",
+   "alsoOn": [
+    "hubei-edongnan-2025-11-senior-three-midterm-joint-exam-20",
+    "zhejiang-zhuji-2025-12-first-23"
+   ],
+   "oneThing": "一种照得深，一种只到表面，把皮肤晒伤。",
+   "scene": "The sun shines from above on a big block of skin shown cut open in two layers. On the left long, gently waving rays pass through the thin top layer deep into the thick lower one. On the right short, tightly waving rays stop in the top layer, which is sore and peeling there.",
+   "mainSubject": "long waves going deep into a block of skin and short waves stopping at the sore surface",
+   "avoid": "No people, no writing, no arrows, no bottle.",
+   "people": "none",
+   "checkNote": "",
+   "outputFile": "chongqing-bashu-2026-03-seventh-6--uva-and-uvb.svg",
+   "prompt": "Black-and-white line illustration for a high-school English reading app. The picture explains one thing; a student must be able to tell what that thing is from the picture alone, at a glance. Clean, even black outlines of medium-heavy weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes, small dark objects and the areas the scene names as solid black. The picture is shown only about 240 by 120 pixels: one large main subject filling the frame, very few details, no tiny objects, plenty of white between shapes. Wide composition, about twice as wide as it is tall. It must look like a real moment or a real thing, not a diagram: no arrows, no thought or speech bubbles, no split panels, no sound lines, no motion symbols, no icons. Absolutely no text, letters, numbers, logos, flags, maps or globes. No frame around the picture. People, when the scene has them, use the standard face of the reference set (eqb-original-svg-v1): natural proportions, slightly large round head, nose one small hook line, eyes small solid ovals, short arc brows, small arc mouth, hair one smooth solid-black mass; plain clean clothes with very few folds; they are busy with what the scene says and do not look at the viewer. Hand-inked lines with slight natural thickness variation. What the student must understand: Two kinds of rays from the sun: one goes deeper into the skin, the other burns its surface. Scene: The sun shines from above on a big block of skin shown cut open in two layers. On the left long, gently waving rays pass through the thin top layer deep into the thick lower one. On the right short, tightly waving rays stop in the top layer, which is sore and peeling there. Main subject, large and clear: long waves going deep into a block of skin and short waves stopping at the sore surface. Avoid: No people, no writing, no arrows, no bottle."
+  },
+  {
+   "seq": 22,
+   "cardId": "chongqing-bashu-2026-03-seventh-22",
+   "title": "high street 主街",
+   "category": "文化背景",
+   "concept": "不是“高街”。在英国，它指城镇里商店集中的那条主要街道。",
+   "alsoOn": [
+    "chongqing-bashu-2026-05-tenth-15",
+    "zhejiang-shengzhou-2026-may-gaokao-subject-adaptability-exam-v2-5"
+   ],
+   "oneThing": "英国小城里店铺最集中的那条街。",
+   "scene": "A busy street in a small British town with a row of little shops side by side under striped awnings: a baker with loaves in the window, a butcher, a flower shop with buckets outside and a shoe shop. People with shopping bags stroll along, and a double-decker bus passes.",
+   "mainSubject": "a row of small shops in a British town with shoppers and a double-decker bus",
+   "avoid": "No writing on the shops, no road on a hill or bridge, no flags.",
+   "people": "people",
+   "checkNote": "",
+   "outputFile": "chongqing-bashu-2026-03-seventh-22--british-high-street.svg",
+   "prompt": "Black-and-white line illustration for a high-school English reading app. The picture explains one thing; a student must be able to tell what that thing is from the picture alone, at a glance. Clean, even black outlines of medium-heavy weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes, small dark objects and the areas the scene names as solid black. The picture is shown only about 240 by 120 pixels: one large main subject filling the frame, very few details, no tiny objects, plenty of white between shapes. Wide composition, about twice as wide as it is tall. It must look like a real moment or a real thing, not a diagram: no arrows, no thought or speech bubbles, no split panels, no sound lines, no motion symbols, no icons. Absolutely no text, letters, numbers, logos, flags, maps or globes. No frame around the picture. People, when the scene has them, use the standard face of the reference set (eqb-original-svg-v1): natural proportions, slightly large round head, nose one small hook line, eyes small solid ovals, short arc brows, small arc mouth, hair one smooth solid-black mass; plain clean clothes with very few folds; they are busy with what the scene says and do not look at the viewer. Hand-inked lines with slight natural thickness variation. What the student must understand: The main shopping street of a British town. Scene: A busy street in a small British town with a row of little shops side by side under striped awnings: a baker with loaves in the window, a butcher, a flower shop with buckets outside and a shoe shop. People with shopping bags stroll along, and a double-decker bus passes. Main subject, large and clear: a row of small shops in a British town with shoppers and a double-decker bus. Avoid: No writing on the shops, no road on a hill or bridge, no flags."
+  },
+  {
+   "seq": 23,
+   "cardId": "chongqing-bashu-2026-04-eighth-19",
+   "title": "flow 心流",
+   "category": "跨学科 · 心理学",
+   "concept": "心理学家契克森米哈赖提出的说法：人做一件事时全神贯注，连时间过去多久都没注意到。",
+   "alsoOn": [
+    "chongqing-bashu-2026-05-ninth-27",
+    "shandong-jinan-2025-09-senior-three-opening-baseline-11"
+   ],
+   "oneThing": "太投入了，不知道外面天都黑了。",
+   "scene": "A potter bends over her turning wheel, completely calm and absorbed, her hands round a growing vase. Through the left window behind her the sun still shines, through the right one there are already moon and stars, and her tea and sandwich stand untouched with a cat licking the plate.",
+   "mainSubject": "a potter lost in her work between a window with the sun and a window with the moon",
+   "avoid": "No river, no clock, no stress.",
+   "people": "person",
+   "checkNote": "",
+   "outputFile": "chongqing-bashu-2026-04-eighth-19--state-of-flow.svg",
+   "prompt": "Black-and-white line illustration for a high-school English reading app. The picture explains one thing; a student must be able to tell what that thing is from the picture alone, at a glance. Clean, even black outlines of medium-heavy weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes, small dark objects and the areas the scene names as solid black. The picture is shown only about 240 by 120 pixels: one large main subject filling the frame, very few details, no tiny objects, plenty of white between shapes. Wide composition, about twice as wide as it is tall. It must look like a real moment or a real thing, not a diagram: no arrows, no thought or speech bubbles, no split panels, no sound lines, no motion symbols, no icons. Absolutely no text, letters, numbers, logos, flags, maps or globes. No frame around the picture. People, when the scene has them, use the standard face of the reference set (eqb-original-svg-v1): natural proportions, slightly large round head, nose one small hook line, eyes small solid ovals, short arc brows, small arc mouth, hair one smooth solid-black mass; plain clean clothes with very few folds; they are busy with what the scene says and do not look at the viewer. Hand-inked lines with slight natural thickness variation. What the student must understand: Being so absorbed in something that you do not notice time passing. Scene: A potter bends over her turning wheel, completely calm and absorbed, her hands round a growing vase. Through the left window behind her the sun still shines, through the right one there are already moon and stars, and her tea and sandwich stand untouched with a cat licking the plate. Main subject, large and clear: a potter lost in her work between a window with the sun and a window with the moon. Avoid: No river, no clock, no stress."
+  },
+  {
+   "seq": 24,
+   "cardId": "chongqing-bashu-2026-04-eighth-22",
+   "title": "PFAS 全氟和多氟烷基物质",
+   "category": "跨学科 · 化学",
+   "concept": "一大类人造化合物，分子里碳和氟连得特别牢，在自然环境里很难分解。有些不粘锅和防水衣服的涂层用过它们。",
+   "alsoOn": [
+    "chongqing-bashu-2026-10-first-25",
+    "zhejiang-z20-alliance-2025-12-senior-three-second-joint-exam-11"
+   ],
+   "oneThing": "水珠滑走，什么都不粘；可它本身几乎烂不掉。",
+   "scene": "A fried egg slides all by itself off a tilted smooth pan, and round drops of water roll off the raincoat hung beside it. Below in the earth, among crumbled leaves and an apple core rotted to nothing, an old coated pan lies buried and still shines like new.",
+   "mainSubject": "an egg sliding off a smooth pan, and an old pan still like new in the soil",
+   "avoid": "No people, no writing, no chemical formula, no skull.",
+   "people": "none",
+   "checkNote": "",
+   "outputFile": "chongqing-bashu-2026-04-eighth-22--pfas-coating.svg",
+   "prompt": "Black-and-white line illustration for a high-school English reading app. The picture explains one thing; a student must be able to tell what that thing is from the picture alone, at a glance. Clean, even black outlines of medium-heavy weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes, small dark objects and the areas the scene names as solid black. The picture is shown only about 240 by 120 pixels: one large main subject filling the frame, very few details, no tiny objects, plenty of white between shapes. Wide composition, about twice as wide as it is tall. It must look like a real moment or a real thing, not a diagram: no arrows, no thought or speech bubbles, no split panels, no sound lines, no motion symbols, no icons. Absolutely no text, letters, numbers, logos, flags, maps or globes. No frame around the picture. People, when the scene has them, use the standard face of the reference set (eqb-original-svg-v1): natural proportions, slightly large round head, nose one small hook line, eyes small solid ovals, short arc brows, small arc mouth, hair one smooth solid-black mass; plain clean clothes with very few folds; they are busy with what the scene says and do not look at the viewer. Hand-inked lines with slight natural thickness variation. What the student must understand: Man-made substances that keep things from sticking and hardly ever break down. Scene: A fried egg slides all by itself off a tilted smooth pan, and round drops of water roll off the raincoat hung beside it. Below in the earth, among crumbled leaves and an apple core rotted to nothing, an old coated pan lies buried and still shines like new. Main subject, large and clear: an egg sliding off a smooth pan, and an old pan still like new in the soil. Avoid: No people, no writing, no chemical formula, no skull."
+  },
+  {
+   "seq": 25,
+   "cardId": "chongqing-bashu-2026-04-eighth-31",
+   "title": "birder 观鸟的人",
+   "category": "文化背景",
+   "concept": "birder 是以观鸟为爱好的人。他们到野外找鸟，靠样子和叫声认出是哪一种。",
+   "alsoOn": [
+    "guangdong-guangzhou-2025-08-stage-training-6",
+    "hubei-yuanchuang-2025-12-senior-three-first-joint-exam-5"
+   ],
+   "oneThing": "爱好是到野外找鸟、认鸟的人。",
+   "scene": "At dawn a woman in a sun hat and a vest full of pockets stands quite still in the reeds and looks through binoculars at a rare bird with a big crest on a stalk. An open notebook with a small sketch of the same bird hangs at her belt, and her thermos stands at her feet.",
+   "mainSubject": "a woman in the reeds watching a crested bird through binoculars",
+   "avoid": "No gun, no cage, no angry birds, no writing.",
+   "people": "person",
+   "checkNote": "",
+   "outputFile": "chongqing-bashu-2026-04-eighth-31--birder.svg",
+   "prompt": "Black-and-white line illustration for a high-school English reading app. The picture explains one thing; a student must be able to tell what that thing is from the picture alone, at a glance. Clean, even black outlines of medium-heavy weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes, small dark objects and the areas the scene names as solid black. The picture is shown only about 240 by 120 pixels: one large main subject filling the frame, very few details, no tiny objects, plenty of white between shapes. Wide composition, about twice as wide as it is tall. It must look like a real moment or a real thing, not a diagram: no arrows, no thought or speech bubbles, no split panels, no sound lines, no motion symbols, no icons. Absolutely no text, letters, numbers, logos, flags, maps or globes. No frame around the picture. People, when the scene has them, use the standard face of the reference set (eqb-original-svg-v1): natural proportions, slightly large round head, nose one small hook line, eyes small solid ovals, short arc brows, small arc mouth, hair one smooth solid-black mass; plain clean clothes with very few folds; they are busy with what the scene says and do not look at the viewer. Hand-inked lines with slight natural thickness variation. What the student must understand: A person whose hobby is watching wild birds. Scene: At dawn a woman in a sun hat and a vest full of pockets stands quite still in the reeds and looks through binoculars at a rare bird with a big crest on a stalk. An open notebook with a small sketch of the same bird hangs at her belt, and her thermos stands at her feet. Main subject, large and clear: a woman in the reeds watching a crested bird through binoculars. Avoid: No gun, no cage, no angry birds, no writing."
+  },
+  {
+   "seq": 26,
+   "cardId": "chongqing-bashu-2026-05-ninth-1",
+   "title": "installation 装置艺术",
+   "category": "跨学科 · 艺术",
+   "concept": "installation 平时是“安装”。在艺术里指装置艺术：用各种物件布置出一个空间，整个空间就是作品。",
+   "alsoOn": [
+    "zhejiang-six-school-alliance-2025-04-g2-midterm-2",
+    "zhejiang-xinzhendi-alliance-2025-10-first-joint-exam-3"
+   ],
+   "oneThing": "整间屋子就是作品，人可以走进去。",
+   "scene": "A visitor walks right through a work of art: in a big empty white hall hundreds of open umbrellas hang from the ceiling on threads at different heights, and a rowing boat stands in the middle of a floor strewn with apples. Two others lie on the floor and look up at it.",
+   "mainSubject": "visitors walking through a hall full of hanging umbrellas and a boat among apples",
+   "avoid": "No workman with tools, no picture frames, no writing.",
+   "people": "people",
+   "checkNote": "",
+   "outputFile": "chongqing-bashu-2026-05-ninth-1--art-installation.svg",
+   "prompt": "Black-and-white line illustration for a high-school English reading app. The picture explains one thing; a student must be able to tell what that thing is from the picture alone, at a glance. Clean, even black outlines of medium-heavy weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes, small dark objects and the areas the scene names as solid black. The picture is shown only about 240 by 120 pixels: one large main subject filling the frame, very few details, no tiny objects, plenty of white between shapes. Wide composition, about twice as wide as it is tall. It must look like a real moment or a real thing, not a diagram: no arrows, no thought or speech bubbles, no split panels, no sound lines, no motion symbols, no icons. Absolutely no text, letters, numbers, logos, flags, maps or globes. No frame around the picture. People, when the scene has them, use the standard face of the reference set (eqb-original-svg-v1): natural proportions, slightly large round head, nose one small hook line, eyes small solid ovals, short arc brows, small arc mouth, hair one smooth solid-black mass; plain clean clothes with very few folds; they are busy with what the scene says and do not look at the viewer. Hand-inked lines with slight natural thickness variation. What the student must understand: Art in which a whole space is filled with objects. Scene: A visitor walks right through a work of art: in a big empty white hall hundreds of open umbrellas hang from the ceiling on threads at different heights, and a rowing boat stands in the middle of a floor strewn with apples. Two others lie on the floor and look up at it. Main subject, large and clear: visitors walking through a hall full of hanging umbrellas and a boat among apples. Avoid: No workman with tools, no picture frames, no writing."
+  },
+  {
+   "seq": 27,
+   "cardId": "chongqing-bashu-2026-05-ninth-4",
+   "title": "agency 能动性",
+   "category": "跨学科 · 哲学",
+   "concept": "agency 平时是“代理机构”。哲学和社会科学里，它指人自己做选择、自己采取行动的能力。",
+   "alsoOn": [
+    "guangdong-guangzhou-2026-03-first-14",
+    "zj-2026-xinzhendi-2-3"
+   ],
+   "oneThing": "剪断提线，自己决定往哪边走。",
+   "scene": "A puppet girl has cut through the last of the strings above her with a pair of scissors and now stands on her own feet at a fork in the road. The cut strings and the wooden cross of the puppet player hang uselessly above her, and she sets off firmly down the path that she has chosen.",
+   "mainSubject": "a puppet girl who has cut her strings choosing her own path at a fork",
+   "avoid": "No office, no travel agency, no spies, no writing.",
+   "people": "person",
+   "checkNote": "",
+   "outputFile": "chongqing-bashu-2026-05-ninth-4--human-agency.svg",
+   "prompt": "Black-and-white line illustration for a high-school English reading app. The picture explains one thing; a student must be able to tell what that thing is from the picture alone, at a glance. Clean, even black outlines of medium-heavy weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes, small dark objects and the areas the scene names as solid black. The picture is shown only about 240 by 120 pixels: one large main subject filling the frame, very few details, no tiny objects, plenty of white between shapes. Wide composition, about twice as wide as it is tall. It must look like a real moment or a real thing, not a diagram: no arrows, no thought or speech bubbles, no split panels, no sound lines, no motion symbols, no icons. Absolutely no text, letters, numbers, logos, flags, maps or globes. No frame around the picture. People, when the scene has them, use the standard face of the reference set (eqb-original-svg-v1): natural proportions, slightly large round head, nose one small hook line, eyes small solid ovals, short arc brows, small arc mouth, hair one smooth solid-black mass; plain clean clothes with very few folds; they are busy with what the scene says and do not look at the viewer. Hand-inked lines with slight natural thickness variation. What the student must understand: The power to choose and act for yourself. Scene: A puppet girl has cut through the last of the strings above her with a pair of scissors and now stands on her own feet at a fork in the road. The cut strings and the wooden cross of the puppet player hang uselessly above her, and she sets off firmly down the path that she has chosen. Main subject, large and clear: a puppet girl who has cut her strings choosing her own path at a fork. Avoid: No office, no travel agency, no spies, no writing."
+  },
+  {
+   "seq": 28,
+   "cardId": "chongqing-bashu-2026-05-ninth-10",
+   "title": "cell culture 细胞培养",
+   "category": "跨学科 · 生物",
+   "concept": "culture 在这里不是“文化”，是“培养”。cell culture 是把细胞取出来，放在人工准备的环境里让它们继续生长。",
+   "alsoOn": [
+    "heilongjiang-harbin-2025-07-g2-second-semester-quality-test-17",
+    "zhejiang-xinzhendi-alliance-2025-10-first-joint-exam-13"
+   ],
+   "oneThing": "把细胞养在小盘子里，让它们越长越多。",
+   "scene": "A gloved hand drops liquid from a thin tube into a flat round glass dish. In the dish round cells with dark centres can be seen growing: a few single ones at the edge, some just splitting in two, and a thick carpet of them in the middle.",
+   "mainSubject": "a gloved hand feeding a round dish full of growing and splitting cells",
+   "avoid": "No people's faces, no temple or costume, no writing, no mould.",
+   "people": "hands",
+   "checkNote": "",
+   "outputFile": "chongqing-bashu-2026-05-ninth-10--cell-culture.svg",
+   "prompt": "Black-and-white line illustration for a high-school English reading app. The picture explains one thing; a student must be able to tell what that thing is from the picture alone, at a glance. Clean, even black outlines of medium-heavy weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes, small dark objects and the areas the scene names as solid black. The picture is shown only about 240 by 120 pixels: one large main subject filling the frame, very few details, no tiny objects, plenty of white between shapes. Wide composition, about twice as wide as it is tall. It must look like a real moment or a real thing, not a diagram: no arrows, no thought or speech bubbles, no split panels, no sound lines, no motion symbols, no icons. Absolutely no text, letters, numbers, logos, flags, maps or globes. No frame around the picture. People, when the scene has them, use the standard face of the reference set (eqb-original-svg-v1): natural proportions, slightly large round head, nose one small hook line, eyes small solid ovals, short arc brows, small arc mouth, hair one smooth solid-black mass; plain clean clothes with very few folds; they are busy with what the scene says and do not look at the viewer. Hand-inked lines with slight natural thickness variation. What the student must understand: Cells are kept alive and grown in a dish in the laboratory. Scene: A gloved hand drops liquid from a thin tube into a flat round glass dish. In the dish round cells with dark centres can be seen growing: a few single ones at the edge, some just splitting in two, and a thick carpet of them in the middle. Main subject, large and clear: a gloved hand feeding a round dish full of growing and splitting cells. Avoid: No people's faces, no temple or costume, no writing, no mould."
+  },
+  {
+   "seq": 29,
+   "cardId": "chongqing-bashu-2026-10-fifth-19",
+   "title": "face value",
+   "category": "俗语",
+   "concept": "本来指钱币、邮票上印的金额，也常用来说事情表面上看起来的样子。",
+   "alsoOn": [
+    "cq-nankai-2025-11-third-quality-test-18",
+    "fujian-quanzhou-2026-01-second-quality-monitoring-23"
+   ],
+   "oneThing": "只看盒子外表，以为是大礼；其实里面是空的。",
+   "scene": "A man beams at a magnificent gift box with a giant bow on the counter in front of him and is ready to believe it. From the side we can see what he does not: it is only a painted cardboard front held up by a stick, and behind it sits nothing but a mouse.",
+   "mainSubject": "a man delighted by a splendid gift box that is only a painted front",
+   "avoid": "No face on a coin, no figures, no writing, no crime.",
+   "people": "person",
+   "checkNote": "",
+   "outputFile": "chongqing-bashu-2026-10-fifth-19--face-value.svg",
+   "prompt": "Black-and-white line illustration for a high-school English reading app. The picture explains one thing; a student must be able to tell what that thing is from the picture alone, at a glance. Clean, even black outlines of medium-heavy weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes, small dark objects and the areas the scene names as solid black. The picture is shown only about 240 by 120 pixels: one large main subject filling the frame, very few details, no tiny objects, plenty of white between shapes. Wide composition, about twice as wide as it is tall. It must look like a real moment or a real thing, not a diagram: no arrows, no thought or speech bubbles, no split panels, no sound lines, no motion symbols, no icons. Absolutely no text, letters, numbers, logos, flags, maps or globes. No frame around the picture. People, when the scene has them, use the standard face of the reference set (eqb-original-svg-v1): natural proportions, slightly large round head, nose one small hook line, eyes small solid ovals, short arc brows, small arc mouth, hair one smooth solid-black mass; plain clean clothes with very few folds; they are busy with what the scene says and do not look at the viewer. Hand-inked lines with slight natural thickness variation. What the student must understand: What something seems to be on the surface. Scene: A man beams at a magnificent gift box with a giant bow on the counter in front of him and is ready to believe it. From the side we can see what he does not: it is only a painted cardboard front held up by a stick, and behind it sits nothing but a mouse. Main subject, large and clear: a man delighted by a splendid gift box that is only a painted front. Avoid: No face on a coin, no figures, no writing, no crime."
+  },
+  {
+   "seq": 30,
+   "cardId": "chongqing-bashu-2026-10-first-1",
+   "title": "baby steps",
+   "category": "俗语",
+   "concept": "字面是“婴儿学走路的小步子”，意思是朝一个大目标先迈出的几小步。",
+   "alsoOn": [
+    "guangdong-shenzhen-2025-02-first-17",
+    "jiangsu-yancheng-2025-11-senior-three-first-semester-midterm-exam-27"
+   ],
+   "oneThing": "目标很远，先迈小小的一步。",
+   "scene": "A toddler in a nappy makes its very first wobbly steps with arms spread out, away from its mother's hands. In front of it stretches a long path that leads over many hills to a high mountain with a castle, and it looks at it full of courage.",
+   "mainSubject": "a toddler making its first wobbly steps on a path to a far high mountain",
+   "avoid": "No fall, no running, no flags, no writing.",
+   "people": "people",
+   "checkNote": "",
+   "outputFile": "chongqing-bashu-2026-10-first-1--baby-steps.svg",
+   "prompt": "Black-and-white line illustration for a high-school English reading app. The picture explains one thing; a student must be able to tell what that thing is from the picture alone, at a glance. Clean, even black outlines of medium-heavy weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes, small dark objects and the areas the scene names as solid black. The picture is shown only about 240 by 120 pixels: one large main subject filling the frame, very few details, no tiny objects, plenty of white between shapes. Wide composition, about twice as wide as it is tall. It must look like a real moment or a real thing, not a diagram: no arrows, no thought or speech bubbles, no split panels, no sound lines, no motion symbols, no icons. Absolutely no text, letters, numbers, logos, flags, maps or globes. No frame around the picture. People, when the scene has them, use the standard face of the reference set (eqb-original-svg-v1): natural proportions, slightly large round head, nose one small hook line, eyes small solid ovals, short arc brows, small arc mouth, hair one smooth solid-black mass; plain clean clothes with very few folds; they are busy with what the scene says and do not look at the viewer. Hand-inked lines with slight natural thickness variation. What the student must understand: Small first steps toward a big goal. Scene: A toddler in a nappy makes its very first wobbly steps with arms spread out, away from its mother's hands. In front of it stretches a long path that leads over many hills to a high mountain with a castle, and it looks at it full of courage. Main subject, large and clear: a toddler making its first wobbly steps on a path to a far high mountain. Avoid: No fall, no running, no flags, no writing."
+  },
+  {
+   "seq": 31,
+   "cardId": "chongqing-bashu-2026-10-first-10",
+   "title": "take a back seat",
+   "category": "俗语",
+   "concept": "字面是“坐到后座去”，意思是退到次要的位置，让别的东西排在前面。",
+   "alsoOn": [
+    "shandong-yantai-2025-07-senior-two-second-semester-final-2",
+    "zhejiang-shengzhou-2025-12-gaokao-subject-adaptability-exam-v2-26"
+   ],
+   "oneThing": "让别人开，自己坐到后面去。",
+   "scene": "A car is shown from the side with its roof open. A young woman now sits proudly at the wheel, and her white-haired father, still wearing his driving gloves and cap, has settled comfortably on the seat behind, leans back and lets her drive.",
+   "mainSubject": "a father in driving cap leaning back on the rear seat while his daughter drives",
+   "avoid": "No accident, no quarrel, no taxi, no writing.",
+   "people": "people",
+   "checkNote": "",
+   "outputFile": "chongqing-bashu-2026-10-first-10--take-a-back-seat.svg",
+   "prompt": "Black-and-white line illustration for a high-school English reading app. The picture explains one thing; a student must be able to tell what that thing is from the picture alone, at a glance. Clean, even black outlines of medium-heavy weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes, small dark objects and the areas the scene names as solid black. The picture is shown only about 240 by 120 pixels: one large main subject filling the frame, very few details, no tiny objects, plenty of white between shapes. Wide composition, about twice as wide as it is tall. It must look like a real moment or a real thing, not a diagram: no arrows, no thought or speech bubbles, no split panels, no sound lines, no motion symbols, no icons. Absolutely no text, letters, numbers, logos, flags, maps or globes. No frame around the picture. People, when the scene has them, use the standard face of the reference set (eqb-original-svg-v1): natural proportions, slightly large round head, nose one small hook line, eyes small solid ovals, short arc brows, small arc mouth, hair one smooth solid-black mass; plain clean clothes with very few folds; they are busy with what the scene says and do not look at the viewer. Hand-inked lines with slight natural thickness variation. What the student must understand: Take a less important place and let others lead. Scene: A car is shown from the side with its roof open. A young woman now sits proudly at the wheel, and her white-haired father, still wearing his driving gloves and cap, has settled comfortably on the seat behind, leans back and lets her drive. Main subject, large and clear: a father in driving cap leaning back on the rear seat while his daughter drives. Avoid: No accident, no quarrel, no taxi, no writing."
+  },
+  {
+   "seq": 32,
+   "cardId": "chongqing-bashu-2026-10-first-29",
+   "title": "Bless you",
+   "category": "文化背景",
+   "concept": "Bless you 除了在别人打喷嚏时说，也可以用来道谢，带着祝福的意思。",
+   "alsoOn": [
+    "shandong-weifang-2025-09-senior-three-opening-survey-33",
+    "t8-2025-12-senior-three-joint-assessment-30"
+   ],
+   "oneThing": "别人打了个喷嚏，说一声“保重”。",
+   "scene": "In a train a man sneezes so hard that his hat jumps and his newspaper flies up. The old lady opposite, a complete stranger, leans forward with a warm smile, one hand on her heart, and holds out a clean handkerchief to him.",
+   "mainSubject": "a kind old lady holding out a handkerchief to a stranger who sneezes",
+   "avoid": "No priest, no praying, no doctor, no writing.",
+   "people": "people",
+   "checkNote": "",
+   "outputFile": "chongqing-bashu-2026-10-first-29--bless-you.svg",
+   "prompt": "Black-and-white line illustration for a high-school English reading app. The picture explains one thing; a student must be able to tell what that thing is from the picture alone, at a glance. Clean, even black outlines of medium-heavy weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes, small dark objects and the areas the scene names as solid black. The picture is shown only about 240 by 120 pixels: one large main subject filling the frame, very few details, no tiny objects, plenty of white between shapes. Wide composition, about twice as wide as it is tall. It must look like a real moment or a real thing, not a diagram: no arrows, no thought or speech bubbles, no split panels, no sound lines, no motion symbols, no icons. Absolutely no text, letters, numbers, logos, flags, maps or globes. No frame around the picture. People, when the scene has them, use the standard face of the reference set (eqb-original-svg-v1): natural proportions, slightly large round head, nose one small hook line, eyes small solid ovals, short arc brows, small arc mouth, hair one smooth solid-black mass; plain clean clothes with very few folds; they are busy with what the scene says and do not look at the viewer. Hand-inked lines with slight natural thickness variation. What the student must understand: What people say kindly when someone sneezes. Scene: In a train a man sneezes so hard that his hat jumps and his newspaper flies up. The old lady opposite, a complete stranger, leans forward with a warm smile, one hand on her heart, and holds out a clean handkerchief to him. Main subject, large and clear: a kind old lady holding out a handkerchief to a stranger who sneezes. Avoid: No priest, no praying, no doctor, no writing."
+  },
+  {
+   "seq": 33,
+   "cardId": "chongqing-bashu-2026-10-second-24",
+   "title": "Labubu 的来历",
+   "category": "文化背景",
+   "concept": "Labubu 是画家龙家升笔下的形象，出自他 2015 年推出的绘本系列 The Monsters，灵感来自北欧的民间传说。",
+   "alsoOn": [
+    "chongqing-jiulongpo-2025-11-senior-three-first-semester-midterm-exam-32",
+    "hubei-eleven-school-alliance-2025-12-quality-test-25"
+   ],
+   "oneThing": "画家从北欧老传说里得到灵感，画出了一个小妖怪。",
+   "scene": "An artist sits at a drawing table and draws a little furry forest creature in a picture book. Round him the figures of old northern tales look in from between snowy fir trees: a big-nosed troll, an elf with long ears and a mossy giant.",
+   "mainSubject": "an artist drawing a small furry creature while trolls and elves look on",
+   "avoid": "No copy of a real toy or its face, no shop, no writing.",
+   "people": "people",
+   "checkNote": "",
+   "outputFile": "chongqing-bashu-2026-10-second-24--picture-book-monster-origin.svg",
+   "prompt": "Black-and-white line illustration for a high-school English reading app. The picture explains one thing; a student must be able to tell what that thing is from the picture alone, at a glance. Clean, even black outlines of medium-heavy weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes, small dark objects and the areas the scene names as solid black. The picture is shown only about 240 by 120 pixels: one large main subject filling the frame, very few details, no tiny objects, plenty of white between shapes. Wide composition, about twice as wide as it is tall. It must look like a real moment or a real thing, not a diagram: no arrows, no thought or speech bubbles, no split panels, no sound lines, no motion symbols, no icons. Absolutely no text, letters, numbers, logos, flags, maps or globes. No frame around the picture. People, when the scene has them, use the standard face of the reference set (eqb-original-svg-v1): natural proportions, slightly large round head, nose one small hook line, eyes small solid ovals, short arc brows, small arc mouth, hair one smooth solid-black mass; plain clean clothes with very few folds; they are busy with what the scene says and do not look at the viewer. Hand-inked lines with slight natural thickness variation. What the student must understand: An artist drew this little creature for a picture book, inspired by northern folk tales. Scene: An artist sits at a drawing table and draws a little furry forest creature in a picture book. Round him the figures of old northern tales look in from between snowy fir trees: a big-nosed troll, an elf with long ears and a mossy giant. Main subject, large and clear: an artist drawing a small furry creature while trolls and elves look on. Avoid: No copy of a real toy or its face, no shop, no writing."
+  },
+  {
+   "seq": 34,
+   "cardId": "chongqing-bashu-2026-10-sixth-7",
+   "title": "escapism 暂时逃开现实",
+   "category": "百科",
+   "concept": "靠看故事、玩游戏或幻想，暂时躲开现实里的烦心事和无聊。",
+   "alsoOn": [
+    "hubei-eleven-school-alliance-2025-12-quality-test-30",
+    "liaoning-2025-03-northeast-three-schools-10"
+   ],
+   "oneThing": "外面一团乱，他钻进故事里去了。",
+   "scene": "A gloomy room with a leaking ceiling, a heap of dishes and piles of folders. In the middle a man has climbed with one leg into a huge open book as if through a window, and on the other side he already sees palm trees, a flying carpet and a friendly dragon.",
+   "mainSubject": "a man climbing out of his messy room into the fairy-tale world of a huge book",
+   "avoid": "No prison, no drugs or drink, no readable writing.",
+   "people": "person",
+   "checkNote": "",
+   "outputFile": "chongqing-bashu-2026-10-sixth-7--escapism.svg",
+   "prompt": "Black-and-white line illustration for a high-school English reading app. The picture explains one thing; a student must be able to tell what that thing is from the picture alone, at a glance. Clean, even black outlines of medium-heavy weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes, small dark objects and the areas the scene names as solid black. The picture is shown only about 240 by 120 pixels: one large main subject filling the frame, very few details, no tiny objects, plenty of white between shapes. Wide composition, about twice as wide as it is tall. It must look like a real moment or a real thing, not a diagram: no arrows, no thought or speech bubbles, no split panels, no sound lines, no motion symbols, no icons. Absolutely no text, letters, numbers, logos, flags, maps or globes. No frame around the picture. People, when the scene has them, use the standard face of the reference set (eqb-original-svg-v1): natural proportions, slightly large round head, nose one small hook line, eyes small solid ovals, short arc brows, small arc mouth, hair one smooth solid-black mass; plain clean clothes with very few folds; they are busy with what the scene says and do not look at the viewer. Hand-inked lines with slight natural thickness variation. What the student must understand: Forget real life for a while with stories or games. Scene: A gloomy room with a leaking ceiling, a heap of dishes and piles of folders. In the middle a man has climbed with one leg into a huge open book as if through a window, and on the other side he already sees palm trees, a flying carpet and a friendly dragon. Main subject, large and clear: a man climbing out of his messy room into the fairy-tale world of a huge book. Avoid: No prison, no drugs or drink, no readable writing."
+  },
+  {
+   "seq": 35,
+   "cardId": "chongqing-bashu-2026-10-third-8",
+   "title": "dawn on someone",
+   "category": "俗语",
+   "concept": "dawn 是“天亮”。一件事 dawns on 某人，指这个人开始明白过来。",
+   "alsoOn": [
+    "fujian-putian-2026-05-adaptability-exam-5",
+    "jiangsu-suzhou-nanjing-nine-schools-2025-12-senior-three-first-round-review-joint-assessment-30"
+   ],
+   "oneThing": "像天亮一样，他慢慢明白过来了。",
+   "scene": "A detective sits at a table with three clues before him: a muddy boot, a feather and a cake crumb. Behind his head the sun is just rising over the windowsill, his eyebrows go up, a finger lifts, and he slowly turns to look at the big guilty-looking parrot on the shelf.",
+   "mainSubject": "a detective beginning to understand as the sun rises behind him",
+   "avoid": "No light bulb, no weapon, no body, no writing.",
+   "people": "person",
+   "checkNote": "",
+   "outputFile": "chongqing-bashu-2026-10-third-8--dawn-on-someone.svg",
+   "prompt": "Black-and-white line illustration for a high-school English reading app. The picture explains one thing; a student must be able to tell what that thing is from the picture alone, at a glance. Clean, even black outlines of medium-heavy weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes, small dark objects and the areas the scene names as solid black. The picture is shown only about 240 by 120 pixels: one large main subject filling the frame, very few details, no tiny objects, plenty of white between shapes. Wide composition, about twice as wide as it is tall. It must look like a real moment or a real thing, not a diagram: no arrows, no thought or speech bubbles, no split panels, no sound lines, no motion symbols, no icons. Absolutely no text, letters, numbers, logos, flags, maps or globes. No frame around the picture. People, when the scene has them, use the standard face of the reference set (eqb-original-svg-v1): natural proportions, slightly large round head, nose one small hook line, eyes small solid ovals, short arc brows, small arc mouth, hair one smooth solid-black mass; plain clean clothes with very few folds; they are busy with what the scene says and do not look at the viewer. Hand-inked lines with slight natural thickness variation. What the student must understand: Begin to be understood by someone. Scene: A detective sits at a table with three clues before him: a muddy boot, a feather and a cake crumb. Behind his head the sun is just rising over the windowsill, his eyebrows go up, a finger lifts, and he slowly turns to look at the big guilty-looking parrot on the shelf. Main subject, large and clear: a detective beginning to understand as the sun rises behind him. Avoid: No light bulb, no weapon, no body, no writing."
+  },
+  {
+   "seq": 36,
+   "cardId": "chongqing-bashu-2026-11-fourth-29",
+   "title": "nine-to-five 和 five-to-nine",
+   "category": "俗语",
+   "concept": "nine-to-five 是早上九点到下午五点，指按点上下班的工作。倒过来的 five-to-nine，指上班时间以外属于自己的时间。",
+   "alsoOn": [
+    "cq-nankai-2025-12-fourth-quality-test-25",
+    "zhejiang-hangzhou-wenzhou-jinhua-shaoxing-four-school-alliance-2026-04-midterm-8"
+   ],
+   "oneThing": "白天按点上班，下班后的时间归自己。",
+   "scene": "One woman is shown twice. On the left, in front of a window with a high sun, she sits in a suit at a tidy office desk between other desks. On the right, before a window with the moon, she stands barefoot in a paint-stained shirt and joyfully paints a huge picture.",
+   "mainSubject": "the same woman at an office desk by day and painting joyfully by night",
+   "avoid": "No figures, no clock, no frames, no writing.",
+   "people": "people",
+   "checkNote": "同一个女人画两次。",
+   "outputFile": "chongqing-bashu-2026-11-fourth-29--nine-to-five-and-after.svg",
+   "prompt": "Black-and-white line illustration for a high-school English reading app. The picture explains one thing; a student must be able to tell what that thing is from the picture alone, at a glance. Clean, even black outlines of medium-heavy weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes, small dark objects and the areas the scene names as solid black. The picture is shown only about 240 by 120 pixels: one large main subject filling the frame, very few details, no tiny objects, plenty of white between shapes. Wide composition, about twice as wide as it is tall. It must look like a real moment or a real thing, not a diagram: no arrows, no thought or speech bubbles, no split panels, no sound lines, no motion symbols, no icons. Absolutely no text, letters, numbers, logos, flags, maps or globes. No frame around the picture. People, when the scene has them, use the standard face of the reference set (eqb-original-svg-v1): natural proportions, slightly large round head, nose one small hook line, eyes small solid ovals, short arc brows, small arc mouth, hair one smooth solid-black mass; plain clean clothes with very few folds; they are busy with what the scene says and do not look at the viewer. Hand-inked lines with slight natural thickness variation. What the student must understand: Regular working hours, and the free hours outside them. Scene: One woman is shown twice. On the left, in front of a window with a high sun, she sits in a suit at a tidy office desk between other desks. On the right, before a window with the moon, she stands barefoot in a paint-stained shirt and joyfully paints a huge picture. Main subject, large and clear: the same woman at an office desk by day and painting joyfully by night. Avoid: No figures, no clock, no frames, no writing."
+  },
+  {
+   "seq": 37,
+   "cardId": "chongqing-bayi-2026-01-fifth-monthly-3",
+   "title": "panel 专题讨论",
+   "category": "百科",
+   "concept": "panel 平时是“面板”。在会议上，指几位嘉宾坐在一起，当着听众讨论一个话题。",
+   "alsoOn": [
+    "cq-nankai-2026-01-fifth-quality-test-a1",
+    "shandong-heze-2026-05-second-mock-24"
+   ],
+   "oneThing": "几位嘉宾坐一排，当着听众讨论。",
+   "scene": "On a low stage four guests sit in a row of armchairs behind small microphones, turned to each other. One explains something with both hands, the others listen or shake their heads, and in front of them one sees the backs of the heads of a full hall.",
+   "mainSubject": "four guests in a row on a stage discussing before an audience",
+   "avoid": "No control panel, no writing, no quarrel, no name plates.",
+   "people": "people",
+   "checkNote": "台上正好四个人。",
+   "outputFile": "chongqing-bayi-2026-01-fifth-monthly-3--panel-discussion.svg",
+   "prompt": "Black-and-white line illustration for a high-school English reading app. The picture explains one thing; a student must be able to tell what that thing is from the picture alone, at a glance. Clean, even black outlines of medium-heavy weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes, small dark objects and the areas the scene names as solid black. The picture is shown only about 240 by 120 pixels: one large main subject filling the frame, very few details, no tiny objects, plenty of white between shapes. Wide composition, about twice as wide as it is tall. It must look like a real moment or a real thing, not a diagram: no arrows, no thought or speech bubbles, no split panels, no sound lines, no motion symbols, no icons. Absolutely no text, letters, numbers, logos, flags, maps or globes. No frame around the picture. People, when the scene has them, use the standard face of the reference set (eqb-original-svg-v1): natural proportions, slightly large round head, nose one small hook line, eyes small solid ovals, short arc brows, small arc mouth, hair one smooth solid-black mass; plain clean clothes with very few folds; they are busy with what the scene says and do not look at the viewer. Hand-inked lines with slight natural thickness variation. What the student must understand: A small group of experts who discuss a subject in front of listeners. Scene: On a low stage four guests sit in a row of armchairs behind small microphones, turned to each other. One explains something with both hands, the others listen or shake their heads, and in front of them one sees the backs of the heads of a full hall. Main subject, large and clear: four guests in a row on a stage discussing before an audience. Avoid: No control panel, no writing, no quarrel, no name plates."
+  },
+  {
+   "seq": 38,
+   "cardId": "chongqing-bayi-2026-01-fifth-monthly-23",
+   "title": "withdrawal symptoms 戒断反应",
+   "category": "跨学科 · 医学",
+   "concept": "withdrawal 平时是“撤回”或“取款”。对某样东西有了依赖，突然停掉以后出现的难受反应，叫戒断反应。",
+   "alsoOn": [
+    "zhejiang-hangzhou-xuejun-2025-12-gaokao-adaptability-exam-4",
+    "zhejiang-jiyang-2024-11-25"
+   ],
+   "oneThing": "手机一收走，他就坐立不安。",
+   "scene": "A teenager's phone lies locked in a glass jar on the shelf. He himself walks up and down in front of it, sweating, with dark rings under his eyes, biting his nails, and his free thumb keeps moving in the air as if it were still swiping.",
+   "mainSubject": "a sweating teenager without his phone, thumb still swiping in the air",
+   "avoid": "No drugs, no needles, no bottles, no bank.",
+   "people": "person",
+   "checkNote": "",
+   "outputFile": "chongqing-bayi-2026-01-fifth-monthly-23--withdrawal-symptoms.svg",
+   "prompt": "Black-and-white line illustration for a high-school English reading app. The picture explains one thing; a student must be able to tell what that thing is from the picture alone, at a glance. Clean, even black outlines of medium-heavy weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes, small dark objects and the areas the scene names as solid black. The picture is shown only about 240 by 120 pixels: one large main subject filling the frame, very few details, no tiny objects, plenty of white between shapes. Wide composition, about twice as wide as it is tall. It must look like a real moment or a real thing, not a diagram: no arrows, no thought or speech bubbles, no split panels, no sound lines, no motion symbols, no icons. Absolutely no text, letters, numbers, logos, flags, maps or globes. No frame around the picture. People, when the scene has them, use the standard face of the reference set (eqb-original-svg-v1): natural proportions, slightly large round head, nose one small hook line, eyes small solid ovals, short arc brows, small arc mouth, hair one smooth solid-black mass; plain clean clothes with very few folds; they are busy with what the scene says and do not look at the viewer. Hand-inked lines with slight natural thickness variation. What the student must understand: The bad feelings that come when you stop having something you depend on. Scene: A teenager's phone lies locked in a glass jar on the shelf. He himself walks up and down in front of it, sweating, with dark rings under his eyes, biting his nails, and his free thumb keeps moving in the air as if it were still swiping. Main subject, large and clear: a sweating teenager without his phone, thumb still swiping in the air. Avoid: No drugs, no needles, no bottles, no bank."
+  },
+  {
+   "seq": 39,
+   "cardId": "chongqing-jiulongpo-2025-11-senior-three-first-semester-midterm-exam-30",
+   "title": "value chain 价值链",
+   "category": "跨学科 · 经济",
+   "concept": "一样产品从设计、生产到销售、售后要经过一连串环节，每个环节都给它增加一些价值，合起来叫价值链。",
+   "alsoOn": [
+    "fujian-putian-2026-05-adaptability-exam-2",
+    "zhejiang-hangzhou-xuejun-2025-12-gaokao-adaptability-exam-1"
+   ],
+   "oneThing": "从设计、制造到卖出去，每一环都让它更值钱。",
+   "scene": "Four people stand in a row and pass a chair along, linked like a chain. The first holds only a sketch of it, the second saws rough wood, the third paints and pads it, the last shows the finished beautiful chair to a customer; the pile of coins beside each of them is higher than the one before.",
+   "mainSubject": "four people turning a sketch into a fine chair with a growing pile of coins beside each",
+   "avoid": "No iron chain, no slaves, no writing or figures.",
+   "people": "people",
+   "checkNote": "四堆硬币一堆比一堆高。",
+   "outputFile": "chongqing-jiulongpo-2025-11-senior-three-first-semester-midterm-exam-30--value-chain.svg",
+   "prompt": "Black-and-white line illustration for a high-school English reading app. The picture explains one thing; a student must be able to tell what that thing is from the picture alone, at a glance. Clean, even black outlines of medium-heavy weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes, small dark objects and the areas the scene names as solid black. The picture is shown only about 240 by 120 pixels: one large main subject filling the frame, very few details, no tiny objects, plenty of white between shapes. Wide composition, about twice as wide as it is tall. It must look like a real moment or a real thing, not a diagram: no arrows, no thought or speech bubbles, no split panels, no sound lines, no motion symbols, no icons. Absolutely no text, letters, numbers, logos, flags, maps or globes. No frame around the picture. People, when the scene has them, use the standard face of the reference set (eqb-original-svg-v1): natural proportions, slightly large round head, nose one small hook line, eyes small solid ovals, short arc brows, small arc mouth, hair one smooth solid-black mass; plain clean clothes with very few folds; they are busy with what the scene says and do not look at the viewer. Hand-inked lines with slight natural thickness variation. What the student must understand: All the steps that make a product worth more and more. Scene: Four people stand in a row and pass a chair along, linked like a chain. The first holds only a sketch of it, the second saws rough wood, the third paints and pads it, the last shows the finished beautiful chair to a customer; the pile of coins beside each of them is higher than the one before. Main subject, large and clear: four people turning a sketch into a fine chair with a growing pile of coins beside each. Avoid: No iron chain, no slaves, no writing or figures."
+  },
+  {
+   "seq": 40,
+   "cardId": "chongqing-kangde-2026-05-may-survey-r3-15",
+   "title": "copilot 副驾驶",
+   "category": "跨学科 · 计算机",
+   "concept": "本来指飞机上的副驾驶。微软等公司拿它给 AI 助手起名，如 Microsoft Copilot。",
+   "alsoOn": [
+    "fujian-prestigious-schools-2026-02-entrance-exam-12",
+    "paper-hz-2026-apr-gaosan-quality-25"
+   ],
+   "oneThing": "坐在旁边的副驾驶，帮着你一起飞。",
+   "scene": "A view into the cockpit of an aeroplane from behind the seats. A human pilot holds the controls on the left; on the right seat a friendly small robot with a headset helps him, holds the checklist for him and sets a lever. Clouds and mountains lie ahead.",
+   "mainSubject": "a human pilot with a small robot helping in the seat beside him",
+   "avoid": "No crash, no logo, no readable writing or figures.",
+   "people": "person",
+   "checkNote": "",
+   "outputFile": "chongqing-kangde-2026-05-may-survey-r3-15--copilot.svg",
+   "prompt": "Black-and-white line illustration for a high-school English reading app. The picture explains one thing; a student must be able to tell what that thing is from the picture alone, at a glance. Clean, even black outlines of medium-heavy weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes, small dark objects and the areas the scene names as solid black. The picture is shown only about 240 by 120 pixels: one large main subject filling the frame, very few details, no tiny objects, plenty of white between shapes. Wide composition, about twice as wide as it is tall. It must look like a real moment or a real thing, not a diagram: no arrows, no thought or speech bubbles, no split panels, no sound lines, no motion symbols, no icons. Absolutely no text, letters, numbers, logos, flags, maps or globes. No frame around the picture. People, when the scene has them, use the standard face of the reference set (eqb-original-svg-v1): natural proportions, slightly large round head, nose one small hook line, eyes small solid ovals, short arc brows, small arc mouth, hair one smooth solid-black mass; plain clean clothes with very few folds; they are busy with what the scene says and do not look at the viewer. Hand-inked lines with slight natural thickness variation. What the student must understand: The second pilot, who helps the first one. Scene: A view into the cockpit of an aeroplane from behind the seats. A human pilot holds the controls on the left; on the right seat a friendly small robot with a headset helps him, holds the checklist for him and sets a lever. Clouds and mountains lie ahead. Main subject, large and clear: a human pilot with a small robot helping in the seat beside him. Avoid: No crash, no logo, no readable writing or figures."
+  },
+  {
+   "seq": 41,
+   "cardId": "cq-nankai-2025-09-first-quality-test-35",
+   "title": "rack one’s brain",
+   "category": "俗语",
+   "concept": "绞尽脑汁，拼命地想。",
+   "alsoOn": [
+    "hubei-wuchang-2026-05-6",
+    "zhejiang-jiyang-alliance-2025-11-senior-three-joint-exam-37"
+   ],
+   "oneThing": "拼命想，脑袋都快想破了。",
+   "scene": "A man sits at a small table with both hands clawed into his hair, eyes squeezed shut, sweat on his forehead, and steam coming out of his ears from thinking. Before him stands a locked chest, and the floor round him is covered with crumpled paper.",
+   "mainSubject": "a man thinking so hard that steam comes out of his ears, a locked chest before him",
+   "avoid": "No torture, no brain, no shelf, no writing.",
+   "people": "person",
+   "checkNote": "",
+   "outputFile": "cq-nankai-2025-09-first-quality-test-35--rack-ones-brain.svg",
+   "prompt": "Black-and-white line illustration for a high-school English reading app. The picture explains one thing; a student must be able to tell what that thing is from the picture alone, at a glance. Clean, even black outlines of medium-heavy weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes, small dark objects and the areas the scene names as solid black. The picture is shown only about 240 by 120 pixels: one large main subject filling the frame, very few details, no tiny objects, plenty of white between shapes. Wide composition, about twice as wide as it is tall. It must look like a real moment or a real thing, not a diagram: no arrows, no thought or speech bubbles, no split panels, no sound lines, no motion symbols, no icons. Absolutely no text, letters, numbers, logos, flags, maps or globes. No frame around the picture. People, when the scene has them, use the standard face of the reference set (eqb-original-svg-v1): natural proportions, slightly large round head, nose one small hook line, eyes small solid ovals, short arc brows, small arc mouth, hair one smooth solid-black mass; plain clean clothes with very few folds; they are busy with what the scene says and do not look at the viewer. Hand-inked lines with slight natural thickness variation. What the student must understand: Think as hard as you can. Scene: A man sits at a small table with both hands clawed into his hair, eyes squeezed shut, sweat on his forehead, and steam coming out of his ears from thinking. Before him stands a locked chest, and the floor round him is covered with crumpled paper. Main subject, large and clear: a man thinking so hard that steam comes out of his ears, a locked chest before him. Avoid: No torture, no brain, no shelf, no writing."
+  },
+  {
+   "seq": 42,
+   "cardId": "import-20261026-n123-a3",
+   "title": "pave the way for",
+   "category": "俗语",
+   "concept": "pave 是“铺路面”。pave the way for 是为某件事铺平道路，让它更容易实现。",
+   "alsoOn": [
+    "cq-nankai-2025-11-third-quality-test-29",
+    "shandong-prestigious-school-alliance-2025-11-senior-three-midterm-test-21"
+   ],
+   "oneThing": "前面的人把路铺好，后面的人就走得顺了。",
+   "scene": "Through rough, stony ground a woman lays one flat paving stone after another in front of her. Behind her there is already a smooth road, and along it come a mother with a pram, a boy on a scooter with a helmet and an old man with a stick.",
+   "mainSubject": "a woman laying paving stones through rough ground while people follow easily behind",
+   "avoid": "No machines, no writing, no traffic accident.",
+   "people": "people",
+   "checkNote": "",
+   "outputFile": "import-20261026-n123-a3--pave-the-way.svg",
+   "prompt": "Black-and-white line illustration for a high-school English reading app. The picture explains one thing; a student must be able to tell what that thing is from the picture alone, at a glance. Clean, even black outlines of medium-heavy weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes, small dark objects and the areas the scene names as solid black. The picture is shown only about 240 by 120 pixels: one large main subject filling the frame, very few details, no tiny objects, plenty of white between shapes. Wide composition, about twice as wide as it is tall. It must look like a real moment or a real thing, not a diagram: no arrows, no thought or speech bubbles, no split panels, no sound lines, no motion symbols, no icons. Absolutely no text, letters, numbers, logos, flags, maps or globes. No frame around the picture. People, when the scene has them, use the standard face of the reference set (eqb-original-svg-v1): natural proportions, slightly large round head, nose one small hook line, eyes small solid ovals, short arc brows, small arc mouth, hair one smooth solid-black mass; plain clean clothes with very few folds; they are busy with what the scene says and do not look at the viewer. Hand-inked lines with slight natural thickness variation. What the student must understand: Make it easier for something or someone to follow. Scene: Through rough, stony ground a woman lays one flat paving stone after another in front of her. Behind her there is already a smooth road, and along it come a mother with a pram, a boy on a scooter with a helmet and an old man with a stick. Main subject, large and clear: a woman laying paving stones through rough ground while people follow easily behind. Avoid: No machines, no writing, no traffic accident."
+  },
+  {
+   "seq": 43,
+   "cardId": "cq-nankai-2025-12-fourth-quality-test-37",
+   "title": "melody 和 harmony",
+   "category": "跨学科 · 音乐",
+   "concept": "melody 是旋律，一个音接一个音往下走。harmony 平时是“和谐”，在音乐里是“和声”，指几个音同时响起来的效果。",
+   "alsoOn": [
+    "zhejiang-hangzhou-2025-11-first-semester-teaching-quality-test-29",
+    "zhejiang-hangzhou-2026-05-adaptability-test-9"
+   ],
+   "oneThing": "一个人唱旋律，几个人一起唱出和声。",
+   "scene": "On the left one girl sings alone, and from her mouth single round notes run one behind another in a curving line. On the right three singers stand close together with open mouths, and above them the notes stand in stacks of three, one exactly above the other.",
+   "mainSubject": "one singer with notes in a line and three singers with notes stacked in threes",
+   "avoid": "No writing, no instruments, no fight or handshake.",
+   "people": "people",
+   "checkNote": "左边单个音符连成一串；右边每一叠正好 3 个。",
+   "outputFile": "cq-nankai-2025-12-fourth-quality-test-37--melody-and-harmony.svg",
+   "prompt": "Black-and-white line illustration for a high-school English reading app. The picture explains one thing; a student must be able to tell what that thing is from the picture alone, at a glance. Clean, even black outlines of medium-heavy weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes, small dark objects and the areas the scene names as solid black. The picture is shown only about 240 by 120 pixels: one large main subject filling the frame, very few details, no tiny objects, plenty of white between shapes. Wide composition, about twice as wide as it is tall. It must look like a real moment or a real thing, not a diagram: no arrows, no thought or speech bubbles, no split panels, no sound lines, no motion symbols, no icons. Absolutely no text, letters, numbers, logos, flags, maps or globes. No frame around the picture. People, when the scene has them, use the standard face of the reference set (eqb-original-svg-v1): natural proportions, slightly large round head, nose one small hook line, eyes small solid ovals, short arc brows, small arc mouth, hair one smooth solid-black mass; plain clean clothes with very few folds; they are busy with what the scene says and do not look at the viewer. Hand-inked lines with slight natural thickness variation. What the student must understand: A melody is one note after another; harmony is several notes at the same time. Scene: On the left one girl sings alone, and from her mouth single round notes run one behind another in a curving line. On the right three singers stand close together with open mouths, and above them the notes stand in stacks of three, one exactly above the other. Main subject, large and clear: one singer with notes in a line and three singers with notes stacked in threes. Avoid: No writing, no instruments, no fight or handshake."
+  },
+  {
+   "seq": 44,
+   "cardId": "cq-nankai-2026-03-sixth-quality-test-22",
+   "title": "crowdsource 众包",
+   "category": "百科",
+   "concept": "由很多人各出一点力或各提供一点内容，合起来完成一件事。维基百科就是这样写成的。",
+   "alsoOn": [
+    "guangdong-guangzhou-2025-08-stage-training-7",
+    "hubei-yuanchuang-2025-12-senior-three-first-joint-exam-6"
+   ],
+   "oneThing": "每个人出一小块，合起来就完成了。",
+   "scene": "In a village square lies a giant patchwork blanket that is nearly finished. From all sides dozens of people of all ages come running, each with just one small patch of a different pattern in the hand, and two women sew the newest ones on.",
+   "mainSubject": "dozens of people each bringing one small patch for a giant blanket",
+   "avoid": "No money, no computer, no writing.",
+   "people": "people",
+   "checkNote": "",
+   "outputFile": "cq-nankai-2026-03-sixth-quality-test-22--crowdsourcing.svg",
+   "prompt": "Black-and-white line illustration for a high-school English reading app. The picture explains one thing; a student must be able to tell what that thing is from the picture alone, at a glance. Clean, even black outlines of medium-heavy weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes, small dark objects and the areas the scene names as solid black. The picture is shown only about 240 by 120 pixels: one large main subject filling the frame, very few details, no tiny objects, plenty of white between shapes. Wide composition, about twice as wide as it is tall. It must look like a real moment or a real thing, not a diagram: no arrows, no thought or speech bubbles, no split panels, no sound lines, no motion symbols, no icons. Absolutely no text, letters, numbers, logos, flags, maps or globes. No frame around the picture. People, when the scene has them, use the standard face of the reference set (eqb-original-svg-v1): natural proportions, slightly large round head, nose one small hook line, eyes small solid ovals, short arc brows, small arc mouth, hair one smooth solid-black mass; plain clean clothes with very few folds; they are busy with what the scene says and do not look at the viewer. Hand-inked lines with slight natural thickness variation. What the student must understand: Many people each give a little, and together they finish something big. Scene: In a village square lies a giant patchwork blanket that is nearly finished. From all sides dozens of people of all ages come running, each with just one small patch of a different pattern in the hand, and two women sew the newest ones on. Main subject, large and clear: dozens of people each bringing one small patch for a giant blanket. Avoid: No money, no computer, no writing."
+  },
+  {
+   "seq": 45,
+   "cardId": "cq-nankai-2026-03-sixth-quality-test-29",
+   "title": "quarter 25 美分",
+   "category": "百科",
+   "concept": "quarter 是“四分之一”。美国的 25 美分硬币正好是一美元的四分之一，也叫 quarter。",
+   "alsoOn": [
+    "fujian-zhangzhou-2026-05-third-teaching-quality-test-21",
+    "shandong-zaozhuang-2026-05-third-mock-2"
+   ],
+   "oneThing": "一美元分成四份，一枚就是四分之一。",
+   "scene": "A hand has laid out exactly four equal big round coins on a table side by side. Beside them lies one single banknote with a scroll border, worth as much as the four together, and the other hand holds up one of these coins between thumb and finger next to a cake with one fourth cut out.",
+   "mainSubject": "exactly four equal coins beside one banknote and a cake with one fourth cut out",
+   "avoid": "No figures, no letters, no portrait of a real person, no writing.",
+   "people": "hands",
+   "checkNote": "桌上正好四枚硬币；蛋糕切走四分之一。",
+   "outputFile": "cq-nankai-2026-03-sixth-quality-test-29--quarter-coin.svg",
+   "prompt": "Black-and-white line illustration for a high-school English reading app. The picture explains one thing; a student must be able to tell what that thing is from the picture alone, at a glance. Clean, even black outlines of medium-heavy weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes, small dark objects and the areas the scene names as solid black. The picture is shown only about 240 by 120 pixels: one large main subject filling the frame, very few details, no tiny objects, plenty of white between shapes. Wide composition, about twice as wide as it is tall. It must look like a real moment or a real thing, not a diagram: no arrows, no thought or speech bubbles, no split panels, no sound lines, no motion symbols, no icons. Absolutely no text, letters, numbers, logos, flags, maps or globes. No frame around the picture. People, when the scene has them, use the standard face of the reference set (eqb-original-svg-v1): natural proportions, slightly large round head, nose one small hook line, eyes small solid ovals, short arc brows, small arc mouth, hair one smooth solid-black mass; plain clean clothes with very few folds; they are busy with what the scene says and do not look at the viewer. Hand-inked lines with slight natural thickness variation. What the student must understand: An American coin worth one fourth of a dollar. Scene: A hand has laid out exactly four equal big round coins on a table side by side. Beside them lies one single banknote with a scroll border, worth as much as the four together, and the other hand holds up one of these coins between thumb and finger next to a cake with one fourth cut out. Main subject, large and clear: exactly four equal coins beside one banknote and a cake with one fourth cut out. Avoid: No figures, no letters, no portrait of a real person, no writing."
+  },
+  {
+   "seq": 46,
+   "cardId": "fj-2026-m1-v2-4",
+   "title": "walk-in",
+   "category": "俗语",
+   "concept": "walk-in 指没有预约、直接上门的，比如 walk-in clinic 是不用预约就能去的诊所。",
+   "alsoOn": [
+    "hunan-changjun-2025-08-yande-yingcai-monthly-exam-1-3",
+    "shanxi-taiyuan-2025-m1-3"
+   ],
+   "oneThing": "不用预约，直接走进去就行。",
+   "scene": "The door of a small clinic stands wide open to the street. A man with a hand wrapped in a handkerchief walks straight in from the pavement, and the doctor inside already waves him to a chair in a friendly way; no one asks for a diary and the telephone on the desk is covered in cobwebs.",
+   "mainSubject": "a man with a bandaged hand walking straight in through a clinic's open door",
+   "avoid": "No wardrobe, no blood, no waiting line, no writing.",
+   "people": "people",
+   "checkNote": "",
+   "outputFile": "fj-2026-m1-v2-4--walk-in-clinic.svg",
+   "prompt": "Black-and-white line illustration for a high-school English reading app. The picture explains one thing; a student must be able to tell what that thing is from the picture alone, at a glance. Clean, even black outlines of medium-heavy weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes, small dark objects and the areas the scene names as solid black. The picture is shown only about 240 by 120 pixels: one large main subject filling the frame, very few details, no tiny objects, plenty of white between shapes. Wide composition, about twice as wide as it is tall. It must look like a real moment or a real thing, not a diagram: no arrows, no thought or speech bubbles, no split panels, no sound lines, no motion symbols, no icons. Absolutely no text, letters, numbers, logos, flags, maps or globes. No frame around the picture. People, when the scene has them, use the standard face of the reference set (eqb-original-svg-v1): natural proportions, slightly large round head, nose one small hook line, eyes small solid ovals, short arc brows, small arc mouth, hair one smooth solid-black mass; plain clean clothes with very few folds; they are busy with what the scene says and do not look at the viewer. Hand-inked lines with slight natural thickness variation. What the student must understand: You can come without having made an appointment. Scene: The door of a small clinic stands wide open to the street. A man with a hand wrapped in a handkerchief walks straight in from the pavement, and the doctor inside already waves him to a chair in a friendly way; no one asks for a diary and the telephone on the desk is covered in cobwebs. Main subject, large and clear: a man with a bandaged hand walking straight in through a clinic's open door. Avoid: No wardrobe, no blood, no waiting line, no writing."
+  },
+  {
+   "seq": 47,
+   "cardId": "fujian-2026-01-first-quality-test-2",
+   "title": "牛为什么会产生甲烷",
+   "category": "跨学科 · 环境",
+   "concept": "牛胃里的微生物分解草料时会产生甲烷，大多随着打嗝排出来。甲烷是一种温室气体。",
+   "alsoOn": [
+    "jiangxi-nanchang-2025-09-senior-three-monthly-test-13",
+    "shandong-jiuwu-2026-final-18"
+   ],
+   "oneThing": "牛吃草，打嗝排出甲烷。",
+   "scene": "A big cow stands in a meadow seen from the side. Its belly is shown cut open: chewed grass lies in the large stomach among tiny round microbes from which little puffs of gas rise, travel up the neck and come out of the mouth in one big round burp cloud.",
+   "mainSubject": "a cow burping out a gas cloud from the grass in its stomach",
+   "avoid": "No gas from the rear, no slaughter, no people, no writing.",
+   "people": "none",
+   "checkNote": "",
+   "outputFile": "fujian-2026-01-first-quality-test-2--cow-methane.svg",
+   "prompt": "Black-and-white line illustration for a high-school English reading app. The picture explains one thing; a student must be able to tell what that thing is from the picture alone, at a glance. Clean, even black outlines of medium-heavy weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes, small dark objects and the areas the scene names as solid black. The picture is shown only about 240 by 120 pixels: one large main subject filling the frame, very few details, no tiny objects, plenty of white between shapes. Wide composition, about twice as wide as it is tall. It must look like a real moment or a real thing, not a diagram: no arrows, no thought or speech bubbles, no split panels, no sound lines, no motion symbols, no icons. Absolutely no text, letters, numbers, logos, flags, maps or globes. No frame around the picture. People, when the scene has them, use the standard face of the reference set (eqb-original-svg-v1): natural proportions, slightly large round head, nose one small hook line, eyes small solid ovals, short arc brows, small arc mouth, hair one smooth solid-black mass; plain clean clothes with very few folds; they are busy with what the scene says and do not look at the viewer. Hand-inked lines with slight natural thickness variation. What the student must understand: Cows make a gas called methane when they digest grass, and burp it out. Scene: A big cow stands in a meadow seen from the side. Its belly is shown cut open: chewed grass lies in the large stomach among tiny round microbes from which little puffs of gas rise, travel up the neck and come out of the mouth in one big round burp cloud. Main subject, large and clear: a cow burping out a gas cloud from the grass in its stomach. Avoid: No gas from the rear, no slaughter, no people, no writing."
+  },
+  {
+   "seq": 48,
+   "cardId": "fujian-2026-01-first-quality-test-10",
+   "title": "film camera 胶片相机",
+   "category": "跨学科 · 摄影",
+   "concept": "film 在这里不是“电影”，是“胶卷”。一卷胶卷通常只能拍 24 张或 36 张，拍完要冲洗才能看到照片。",
+   "alsoOn": [
+    "jiangsu-nantong-2026-01-senior-three-academic-quality-monitoring-17",
+    "zhejiang-hangzhou-xuejun-2025-12-gaokao-adaptability-exam-8"
+   ],
+   "oneThing": "装胶卷的老式相机，拍完要冲洗。",
+   "scene": "A solid old camera lies with its back open on a table. A roll of film with little holes along both edges is just being laid in by two hands; beside it more of the strip hangs from a cord with clips, and small dark pictures of a boat and a dog can be seen on it.",
+   "mainSubject": "hands putting a roll of film into an old camera, a developed strip hanging beside it",
+   "avoid": "No cinema, no phone, no writing or figures, no face.",
+   "people": "hands",
+   "checkNote": "",
+   "outputFile": "fujian-2026-01-first-quality-test-10--film-camera.svg",
+   "prompt": "Black-and-white line illustration for a high-school English reading app. The picture explains one thing; a student must be able to tell what that thing is from the picture alone, at a glance. Clean, even black outlines of medium-heavy weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes, small dark objects and the areas the scene names as solid black. The picture is shown only about 240 by 120 pixels: one large main subject filling the frame, very few details, no tiny objects, plenty of white between shapes. Wide composition, about twice as wide as it is tall. It must look like a real moment or a real thing, not a diagram: no arrows, no thought or speech bubbles, no split panels, no sound lines, no motion symbols, no icons. Absolutely no text, letters, numbers, logos, flags, maps or globes. No frame around the picture. People, when the scene has them, use the standard face of the reference set (eqb-original-svg-v1): natural proportions, slightly large round head, nose one small hook line, eyes small solid ovals, short arc brows, small arc mouth, hair one smooth solid-black mass; plain clean clothes with very few folds; they are busy with what the scene says and do not look at the viewer. Hand-inked lines with slight natural thickness variation. What the student must understand: An old camera that uses a roll of film which must be developed. Scene: A solid old camera lies with its back open on a table. A roll of film with little holes along both edges is just being laid in by two hands; beside it more of the strip hangs from a cord with clips, and small dark pictures of a boat and a dog can be seen on it. Main subject, large and clear: hands putting a roll of film into an old camera, a developed strip hanging beside it. Avoid: No cinema, no phone, no writing or figures, no face."
+  },
+  {
+   "seq": 49,
+   "cardId": "fujian-2026-01-first-quality-test-11",
+   "title": "MRI 怎么看大脑活动",
+   "category": "跨学科 · 医学",
+   "concept": "MRI 是磁共振成像，用很强的磁场给身体内部拍图。拍大脑活动时，看的是各处血流和含氧量的变化，变化大的地方就是更活跃的地方。",
+   "alsoOn": [
+    "hubei-five-cities-2025-09-senior-three-first-quality-monitoring-13",
+    "hunan-changjun-2025-10-monthly-exam-2-16"
+   ],
+   "oneThing": "哪里血流多，哪里就更活跃。",
+   "scene": "A brain seen from the side fills the picture. Fine blood vessels run through it, and at one spot at the back they are swollen thick and full, and this spot glows with bright rays; a small ring-shaped scanner surrounds a lying person in the corner, who looks at a picture of a flower.",
+   "mainSubject": "a brain with one glowing spot where the blood vessels are thick and full",
+   "avoid": "No opened skull, no blood drops, no writing, no arrows.",
+   "people": "person",
+   "checkNote": "",
+   "outputFile": "fujian-2026-01-first-quality-test-11--mri-blood-flow.svg",
+   "prompt": "Black-and-white line illustration for a high-school English reading app. The picture explains one thing; a student must be able to tell what that thing is from the picture alone, at a glance. Clean, even black outlines of medium-heavy weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes, small dark objects and the areas the scene names as solid black. The picture is shown only about 240 by 120 pixels: one large main subject filling the frame, very few details, no tiny objects, plenty of white between shapes. Wide composition, about twice as wide as it is tall. It must look like a real moment or a real thing, not a diagram: no arrows, no thought or speech bubbles, no split panels, no sound lines, no motion symbols, no icons. Absolutely no text, letters, numbers, logos, flags, maps or globes. No frame around the picture. People, when the scene has them, use the standard face of the reference set (eqb-original-svg-v1): natural proportions, slightly large round head, nose one small hook line, eyes small solid ovals, short arc brows, small arc mouth, hair one smooth solid-black mass; plain clean clothes with very few folds; they are busy with what the scene says and do not look at the viewer. Hand-inked lines with slight natural thickness variation. What the student must understand: The scan shows where more blood flows in the brain, because that part is working harder. Scene: A brain seen from the side fills the picture. Fine blood vessels run through it, and at one spot at the back they are swollen thick and full, and this spot glows with bright rays; a small ring-shaped scanner surrounds a lying person in the corner, who looks at a picture of a flower. Main subject, large and clear: a brain with one glowing spot where the blood vessels are thick and full. Avoid: No opened skull, no blood drops, no writing, no arrows."
+  },
+  {
+   "seq": 50,
+   "cardId": "fujian-2026-04-provincial-quality-test-a3-3",
+   "title": "camera trap 红外相机",
+   "category": "跨学科 · 生物",
+   "concept": "固定在野外的相机，有动物经过时会自动拍照。名字里有 trap（陷阱），但不会抓住动物。",
+   "alsoOn": [
+    "shandong-binzhou-2026-05-second-mock-10",
+    "t8-joint-2026-04-joint-assessment-2"
+   ],
+   "oneThing": "绑在树上的相机，动物一过就自动拍。",
+   "scene": "In a night forest a small box with a round lens is strapped to a tree trunk. A leopard is just walking past on the path in front of it, caught in the camera's wide flash of light, and looks round in surprise with one paw raised.",
+   "mainSubject": "a leopard surprised by the flash of a camera strapped to a tree",
+   "avoid": "No people, no cage, no iron trap, no solid black over more than a third.",
+   "people": "none",
+   "checkNote": "",
+   "outputFile": "fujian-2026-04-provincial-quality-test-a3-3--camera-trap.svg",
+   "prompt": "Black-and-white line illustration for a high-school English reading app. The picture explains one thing; a student must be able to tell what that thing is from the picture alone, at a glance. Clean, even black outlines of medium-heavy weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes, small dark objects and the areas the scene names as solid black. The picture is shown only about 240 by 120 pixels: one large main subject filling the frame, very few details, no tiny objects, plenty of white between shapes. Wide composition, about twice as wide as it is tall. It must look like a real moment or a real thing, not a diagram: no arrows, no thought or speech bubbles, no split panels, no sound lines, no motion symbols, no icons. Absolutely no text, letters, numbers, logos, flags, maps or globes. No frame around the picture. People, when the scene has them, use the standard face of the reference set (eqb-original-svg-v1): natural proportions, slightly large round head, nose one small hook line, eyes small solid ovals, short arc brows, small arc mouth, hair one smooth solid-black mass; plain clean clothes with very few folds; they are busy with what the scene says and do not look at the viewer. Hand-inked lines with slight natural thickness variation. What the student must understand: A camera fixed in the wild that takes a photo by itself when an animal passes. Scene: In a night forest a small box with a round lens is strapped to a tree trunk. A leopard is just walking past on the path in front of it, caught in the camera's wide flash of light, and looks round in surprise with one paw raised. Main subject, large and clear: a leopard surprised by the flash of a camera strapped to a tree. Avoid: No people, no cage, no iron trap, no solid black over more than a third."
+  },
+  {
+   "seq": 51,
+   "cardId": "fujian-fuzhou-2025-08-senior-three-first-quality-test-4",
+   "title": "premium version 高级版",
+   "category": "百科",
+   "concept": "很多 app 基本功能免费，想用更多内容就要付钱，付费的那一版常叫 premium version。",
+   "alsoOn": [
+    "zj-hangzhou2-2026-mar-6",
+    "zj-huliqu-2025-nov-m1-9"
+   ],
+   "oneThing": "免费的只有基本的，付了钱才给全套。",
+   "scene": "Two phones stand side by side as doors. Through the left one, which is open to all, a boy gets just one plain biscuit. In front of the right one a woman puts a coin into a slot, and it opens onto a table full of cakes, with a crown over the door.",
+   "mainSubject": "a plain biscuit behind the free door and a table full of cakes behind the one with a coin slot",
+   "avoid": "No writing, no figures, no logo.",
+   "people": "people",
+   "checkNote": "",
+   "outputFile": "fujian-fuzhou-2025-08-senior-three-first-quality-test-4--premium-version.svg",
+   "prompt": "Black-and-white line illustration for a high-school English reading app. The picture explains one thing; a student must be able to tell what that thing is from the picture alone, at a glance. Clean, even black outlines of medium-heavy weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes, small dark objects and the areas the scene names as solid black. The picture is shown only about 240 by 120 pixels: one large main subject filling the frame, very few details, no tiny objects, plenty of white between shapes. Wide composition, about twice as wide as it is tall. It must look like a real moment or a real thing, not a diagram: no arrows, no thought or speech bubbles, no split panels, no sound lines, no motion symbols, no icons. Absolutely no text, letters, numbers, logos, flags, maps or globes. No frame around the picture. People, when the scene has them, use the standard face of the reference set (eqb-original-svg-v1): natural proportions, slightly large round head, nose one small hook line, eyes small solid ovals, short arc brows, small arc mouth, hair one smooth solid-black mass; plain clean clothes with very few folds; they are busy with what the scene says and do not look at the viewer. Hand-inked lines with slight natural thickness variation. What the student must understand: The better version of an app that you have to pay for. Scene: Two phones stand side by side as doors. Through the left one, which is open to all, a boy gets just one plain biscuit. In front of the right one a woman puts a coin into a slot, and it opens onto a table full of cakes, with a crown over the door. Main subject, large and clear: a plain biscuit behind the free door and a table full of cakes behind the one with a coin slot. Avoid: No writing, no figures, no logo."
+  },
+  {
+   "seq": 52,
+   "cardId": "fujian-fuzhou-2025-08-senior-three-first-quality-test-8",
+   "title": "sail through",
+   "category": "俗语",
+   "concept": "sail 是“扬帆航行”。sail through 指很轻松地通过考试、检查这类事。",
+   "alsoOn": [
+    "guangdong-shenzhen-2025-02-first-15",
+    "hunan-changjun-2025-10-monthly-exam-2-9"
+   ],
+   "oneThing": "别人满头大汗，他像坐帆船一样轻松过去。",
+   "scene": "Between rows of exam desks where other students sweat and tear their hair, one girl glides past sitting on her own desk like on a boat: a big sheet of paper is its sail, full of wind. She leans back with her hands behind her head and passes smoothly through the finish gate.",
+   "mainSubject": "a girl gliding relaxed on a desk with a sail past sweating students",
+   "avoid": "No sea, no cheating, no writing on the sail.",
+   "people": "people",
+   "checkNote": "",
+   "outputFile": "fujian-fuzhou-2025-08-senior-three-first-quality-test-8--sail-through.svg",
+   "prompt": "Black-and-white line illustration for a high-school English reading app. The picture explains one thing; a student must be able to tell what that thing is from the picture alone, at a glance. Clean, even black outlines of medium-heavy weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes, small dark objects and the areas the scene names as solid black. The picture is shown only about 240 by 120 pixels: one large main subject filling the frame, very few details, no tiny objects, plenty of white between shapes. Wide composition, about twice as wide as it is tall. It must look like a real moment or a real thing, not a diagram: no arrows, no thought or speech bubbles, no split panels, no sound lines, no motion symbols, no icons. Absolutely no text, letters, numbers, logos, flags, maps or globes. No frame around the picture. People, when the scene has them, use the standard face of the reference set (eqb-original-svg-v1): natural proportions, slightly large round head, nose one small hook line, eyes small solid ovals, short arc brows, small arc mouth, hair one smooth solid-black mass; plain clean clothes with very few folds; they are busy with what the scene says and do not look at the viewer. Hand-inked lines with slight natural thickness variation. What the student must understand: Pass a test or a difficult thing very easily. Scene: Between rows of exam desks where other students sweat and tear their hair, one girl glides past sitting on her own desk like on a boat: a big sheet of paper is its sail, full of wind. She leans back with her hands behind her head and passes smoothly through the finish gate. Main subject, large and clear: a girl gliding relaxed on a desk with a sail past sweating students. Avoid: No sea, no cheating, no writing on the sail."
+  },
+  {
+   "seq": 53,
+   "cardId": "fujian-fuzhou-2025-08-senior-three-first-quality-test-21",
+   "title": "sit with something",
+   "category": "俗语",
+   "concept": "字面是“和某样东西坐在一起”。说到感受时，指不急着躲开它，留点时间去体会。",
+   "alsoOn": [
+    "hebei-tangshan-2025-01-25",
+    "zhejiang-zhenan-alliance-2025-10-joint-exam-12"
+   ],
+   "oneThing": "不赶走难过，陪它坐一会儿。",
+   "scene": "On a bench by a lake a woman sits quietly next to a small dark rain cloud, which has settled down on the bench beside her like a companion. She does not shoo it away; she has laid a hand gently on it and looks out calmly over the water.",
+   "mainSubject": "a woman sitting calmly on a bench beside a small rain cloud",
+   "avoid": "No crying fit, no face on the cloud, no other people.",
+   "people": "person",
+   "checkNote": "",
+   "outputFile": "fujian-fuzhou-2025-08-senior-three-first-quality-test-21--sit-with-feeling.svg",
+   "prompt": "Black-and-white line illustration for a high-school English reading app. The picture explains one thing; a student must be able to tell what that thing is from the picture alone, at a glance. Clean, even black outlines of medium-heavy weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes, small dark objects and the areas the scene names as solid black. The picture is shown only about 240 by 120 pixels: one large main subject filling the frame, very few details, no tiny objects, plenty of white between shapes. Wide composition, about twice as wide as it is tall. It must look like a real moment or a real thing, not a diagram: no arrows, no thought or speech bubbles, no split panels, no sound lines, no motion symbols, no icons. Absolutely no text, letters, numbers, logos, flags, maps or globes. No frame around the picture. People, when the scene has them, use the standard face of the reference set (eqb-original-svg-v1): natural proportions, slightly large round head, nose one small hook line, eyes small solid ovals, short arc brows, small arc mouth, hair one smooth solid-black mass; plain clean clothes with very few folds; they are busy with what the scene says and do not look at the viewer. Hand-inked lines with slight natural thickness variation. What the student must understand: Let yourself feel something for a while instead of pushing it away. Scene: On a bench by a lake a woman sits quietly next to a small dark rain cloud, which has settled down on the bench beside her like a companion. She does not shoo it away; she has laid a hand gently on it and looks out calmly over the water. Main subject, large and clear: a woman sitting calmly on a bench beside a small rain cloud. Avoid: No crying fit, no face on the cloud, no other people."
+  },
+  {
+   "seq": 54,
+   "cardId": "fujian-fuzhou-2025-m1-10",
+   "title": "albedo 反照率",
+   "category": "跨学科 · 物理",
+   "concept": "表面把阳光反射回去的比例叫反照率。干净的雪很白，反射掉大部分阳光；颜色变深以后，吸收的热就多了。",
+   "alsoOn": [
+    "jiangsu-suzhou-2025-11-senior-three-first-semester-midterm-12",
+    "zhejiang-hangzhou-wenzhou-jinhua-shaoxing-four-school-alliance-2026-04-midterm-25"
+   ],
+   "oneThing": "白雪把阳光弹回去，深色的地把热吸进来。",
+   "scene": "The sun shines on two surfaces side by side. On the left smooth white snow throws nearly all the rays straight back up into the sky, and a penguin wears sunglasses. On the right dark bare rock swallows the rays, warm air shimmers over it, and the last bit of snow melts.",
+   "mainSubject": "white snow throwing the rays back and dark rock swallowing them",
+   "avoid": "No people, no arrows, no writing, no figures.",
+   "people": "none",
+   "checkNote": "",
+   "outputFile": "fujian-fuzhou-2025-m1-10--albedo-reflection.svg",
+   "prompt": "Black-and-white line illustration for a high-school English reading app. The picture explains one thing; a student must be able to tell what that thing is from the picture alone, at a glance. Clean, even black outlines of medium-heavy weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes, small dark objects and the areas the scene names as solid black. The picture is shown only about 240 by 120 pixels: one large main subject filling the frame, very few details, no tiny objects, plenty of white between shapes. Wide composition, about twice as wide as it is tall. It must look like a real moment or a real thing, not a diagram: no arrows, no thought or speech bubbles, no split panels, no sound lines, no motion symbols, no icons. Absolutely no text, letters, numbers, logos, flags, maps or globes. No frame around the picture. People, when the scene has them, use the standard face of the reference set (eqb-original-svg-v1): natural proportions, slightly large round head, nose one small hook line, eyes small solid ovals, short arc brows, small arc mouth, hair one smooth solid-black mass; plain clean clothes with very few folds; they are busy with what the scene says and do not look at the viewer. Hand-inked lines with slight natural thickness variation. What the student must understand: How much sunlight a surface throws back. Scene: The sun shines on two surfaces side by side. On the left smooth white snow throws nearly all the rays straight back up into the sky, and a penguin wears sunglasses. On the right dark bare rock swallows the rays, warm air shimmers over it, and the last bit of snow melts. Main subject, large and clear: white snow throwing the rays back and dark rock swallowing them. Avoid: No people, no arrows, no writing, no figures."
+  },
+  {
+   "seq": 55,
+   "cardId": "fujian-fuzhou-2026-03-quality-test-1",
+   "title": "push the boundaries",
+   "category": "俗语",
+   "concept": "字面是“把边界往外推”，意思是不守着老样子，去试以前没人做过的事。",
+   "alsoOn": [
+    "fujian-xiamen-2025-g2-final-june-24",
+    "liaoning-2025-03-northeast-three-schools-22"
+   ],
+   "oneThing": "把围墙往外推，去没人去过的地方。",
+   "scene": "A small group of people live inside a round low wooden wall. A young woman leans against it with both hands and all her weight and shoves a whole part of it outward, so that new unknown land with strange flowers comes inside, while the others watch with open mouths.",
+   "mainSubject": "a woman shoving a round wall outward into unknown land",
+   "avoid": "No war, no border guards, no map, no writing.",
+   "people": "people",
+   "checkNote": "",
+   "outputFile": "fujian-fuzhou-2026-03-quality-test-1--push-the-boundaries.svg",
+   "prompt": "Black-and-white line illustration for a high-school English reading app. The picture explains one thing; a student must be able to tell what that thing is from the picture alone, at a glance. Clean, even black outlines of medium-heavy weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes, small dark objects and the areas the scene names as solid black. The picture is shown only about 240 by 120 pixels: one large main subject filling the frame, very few details, no tiny objects, plenty of white between shapes. Wide composition, about twice as wide as it is tall. It must look like a real moment or a real thing, not a diagram: no arrows, no thought or speech bubbles, no split panels, no sound lines, no motion symbols, no icons. Absolutely no text, letters, numbers, logos, flags, maps or globes. No frame around the picture. People, when the scene has them, use the standard face of the reference set (eqb-original-svg-v1): natural proportions, slightly large round head, nose one small hook line, eyes small solid ovals, short arc brows, small arc mouth, hair one smooth solid-black mass; plain clean clothes with very few folds; they are busy with what the scene says and do not look at the viewer. Hand-inked lines with slight natural thickness variation. What the student must understand: Go beyond what people have done before. Scene: A small group of people live inside a round low wooden wall. A young woman leans against it with both hands and all her weight and shoves a whole part of it outward, so that new unknown land with strange flowers comes inside, while the others watch with open mouths. Main subject, large and clear: a woman shoving a round wall outward into unknown land. Avoid: No war, no border guards, no map, no writing."
+  },
+  {
+   "seq": 56,
+   "cardId": "fujian-fuzhou-2026-05-senior-three-quality-test-8",
+   "title": "ride 游乐设施",
+   "category": "百科",
+   "concept": "ride 平时是“骑、乘坐”。在游乐园里，过山车、摩天轮这类坐上去玩的设施叫 ride。",
+   "alsoOn": [
+    "zhejiang-qicai-alliance-2025-08-senior-three-return-school-exam-5",
+    "zj-2026-03-m171-9"
+   ],
+   "oneThing": "坐上去玩的大设施：过山车、摩天轮。",
+   "scene": "In an amusement park a train of small cars full of screaming, laughing people with raised arms rushes down a steep curve of a roller coaster. Behind it turns a big Ferris wheel, and in front a merry-go-round with wooden horses carries small children.",
+   "mainSubject": "laughing people on a roller coaster with a Ferris wheel and a merry-go-round",
+   "avoid": "No horse riding, no accident, no writing.",
+   "people": "people",
+   "checkNote": "",
+   "outputFile": "fujian-fuzhou-2026-05-senior-three-quality-test-8--amusement-park-ride.svg",
+   "prompt": "Black-and-white line illustration for a high-school English reading app. The picture explains one thing; a student must be able to tell what that thing is from the picture alone, at a glance. Clean, even black outlines of medium-heavy weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes, small dark objects and the areas the scene names as solid black. The picture is shown only about 240 by 120 pixels: one large main subject filling the frame, very few details, no tiny objects, plenty of white between shapes. Wide composition, about twice as wide as it is tall. It must look like a real moment or a real thing, not a diagram: no arrows, no thought or speech bubbles, no split panels, no sound lines, no motion symbols, no icons. Absolutely no text, letters, numbers, logos, flags, maps or globes. No frame around the picture. People, when the scene has them, use the standard face of the reference set (eqb-original-svg-v1): natural proportions, slightly large round head, nose one small hook line, eyes small solid ovals, short arc brows, small arc mouth, hair one smooth solid-black mass; plain clean clothes with very few folds; they are busy with what the scene says and do not look at the viewer. Hand-inked lines with slight natural thickness variation. What the student must understand: A machine in a park that people sit on for fun. Scene: In an amusement park a train of small cars full of screaming, laughing people with raised arms rushes down a steep curve of a roller coaster. Behind it turns a big Ferris wheel, and in front a merry-go-round with wooden horses carries small children. Main subject, large and clear: laughing people on a roller coaster with a Ferris wheel and a merry-go-round. Avoid: No horse riding, no accident, no writing."
+  },
+  {
+   "seq": 57,
+   "cardId": "fujian-fuzhou-2026-05-senior-three-quality-test-17",
+   "title": "client 来访者",
+   "category": "跨学科 · 心理学",
+   "concept": "client 平时是“客户”。心理咨询里，来找咨询师的人叫 client，中文叫“来访者”。",
+   "alsoOn": [
+    "shandong-qingdao-2026-05-third-adaptive-test-15",
+    "zhejiang-jingcheng-alliance-2025-12-senior-three-adaptability-joint-exam-10"
+   ],
+   "oneThing": "来找咨询师说心事的人。",
+   "scene": "In a quiet room with a plant and a box of tissues two armchairs stand at an angle. A young man sits in the front one and tells what weighs on him, a big tangled ball of wool in his lap; the counsellor opposite listens closely and has got hold of the first loose end.",
+   "mainSubject": "a young man with a tangled ball of wool talking to a listening counsellor",
+   "avoid": "No shop, no contract, no couch, no doctor's coat.",
+   "people": "people",
+   "checkNote": "",
+   "outputFile": "fujian-fuzhou-2026-05-senior-three-quality-test-17--counselling-client.svg",
+   "prompt": "Black-and-white line illustration for a high-school English reading app. The picture explains one thing; a student must be able to tell what that thing is from the picture alone, at a glance. Clean, even black outlines of medium-heavy weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes, small dark objects and the areas the scene names as solid black. The picture is shown only about 240 by 120 pixels: one large main subject filling the frame, very few details, no tiny objects, plenty of white between shapes. Wide composition, about twice as wide as it is tall. It must look like a real moment or a real thing, not a diagram: no arrows, no thought or speech bubbles, no split panels, no sound lines, no motion symbols, no icons. Absolutely no text, letters, numbers, logos, flags, maps or globes. No frame around the picture. People, when the scene has them, use the standard face of the reference set (eqb-original-svg-v1): natural proportions, slightly large round head, nose one small hook line, eyes small solid ovals, short arc brows, small arc mouth, hair one smooth solid-black mass; plain clean clothes with very few folds; they are busy with what the scene says and do not look at the viewer. Hand-inked lines with slight natural thickness variation. What the student must understand: A person who comes to talk with a counsellor. Scene: In a quiet room with a plant and a box of tissues two armchairs stand at an angle. A young man sits in the front one and tells what weighs on him, a big tangled ball of wool in his lap; the counsellor opposite listens closely and has got hold of the first loose end. Main subject, large and clear: a young man with a tangled ball of wool talking to a listening counsellor. Avoid: No shop, no contract, no couch, no doctor's coat."
+  },
+  {
+   "seq": 58,
+   "cardId": "fujian-nanping-2026-05-second-adaptability-exam-v2-2",
+   "title": "square foot 平方英尺",
+   "category": "跨学科 · 数学",
+   "concept": "英美常用的面积单位，边长 1 英尺（约 30 厘米）的正方形就是 1 平方英尺，约合 0.09 平方米。",
+   "alsoOn": [
+    "fujian-zhangzhou-2026-05-third-teaching-quality-test-a1",
+    "guangdong-shenzhen-2025-02-first-22"
+   ],
+   "oneThing": "一块边长一英尺的方地砖，刚够放下两只脚。",
+   "scene": "Seen from above, a floor is laid with equal square tiles. A pair of men's shoes stands side by side on one single tile and just fills its length from edge to edge, and this tile alone is shaded; a hand holds a short wooden ruler along its side, exactly as long as the tile.",
+   "mainSubject": "a pair of shoes that just fits on one shaded square tile with a ruler of the same length",
+   "avoid": "No figures, no writing, no face, no round tiles.",
+   "people": "hands",
+   "checkNote": "尺子、鞋长、砖的边长三样一样长，砖是正方形。",
+   "outputFile": "fujian-nanping-2026-05-second-adaptability-exam-v2-2--square-foot-tile.svg",
+   "prompt": "Black-and-white line illustration for a high-school English reading app. The picture explains one thing; a student must be able to tell what that thing is from the picture alone, at a glance. Clean, even black outlines of medium-heavy weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes, small dark objects and the areas the scene names as solid black. The picture is shown only about 240 by 120 pixels: one large main subject filling the frame, very few details, no tiny objects, plenty of white between shapes. Wide composition, about twice as wide as it is tall. It must look like a real moment or a real thing, not a diagram: no arrows, no thought or speech bubbles, no split panels, no sound lines, no motion symbols, no icons. Absolutely no text, letters, numbers, logos, flags, maps or globes. No frame around the picture. People, when the scene has them, use the standard face of the reference set (eqb-original-svg-v1): natural proportions, slightly large round head, nose one small hook line, eyes small solid ovals, short arc brows, small arc mouth, hair one smooth solid-black mass; plain clean clothes with very few folds; they are busy with what the scene says and do not look at the viewer. Hand-inked lines with slight natural thickness variation. What the student must understand: The area of a square that is one foot long on each side. Scene: Seen from above, a floor is laid with equal square tiles. A pair of men's shoes stands side by side on one single tile and just fills its length from edge to edge, and this tile alone is shaded; a hand holds a short wooden ruler along its side, exactly as long as the tile. Main subject, large and clear: a pair of shoes that just fits on one shaded square tile with a ruler of the same length. Avoid: No figures, no writing, no face, no round tiles."
+  },
+  {
+   "seq": 59,
+   "cardId": "fujian-nanping-2026-05-second-adaptability-exam-v2-a1",
+   "title": "crowdfunding 众筹",
+   "category": "百科",
+   "concept": "向很多人征集小额资金来办一件事，多通过网络进行。由 crowd（人群）和 funding（筹款）组成。",
+   "alsoOn": [
+    "guangdong-shantou-2026-03-first-7",
+    "jiangsu-nanjing-yancheng-2026-03-first-11"
+   ],
+   "oneThing": "很多人每人出一点钱，把一件事办成。",
+   "scene": "A young inventor stands on a box beside her half-built flying bicycle. A big crowd of ordinary people reaches up, and each of them drops just one small coin into the giant glass jar in front of her, which is already nearly full to the brim.",
+   "mainSubject": "a crowd each dropping one coin into a giant jar beside an inventor's half-built machine",
+   "avoid": "No begging, no bank, no writing, no figures.",
+   "people": "people",
+   "checkNote": "",
+   "outputFile": "fujian-nanping-2026-05-second-adaptability-exam-v2-a1--crowdfunding.svg",
+   "prompt": "Black-and-white line illustration for a high-school English reading app. The picture explains one thing; a student must be able to tell what that thing is from the picture alone, at a glance. Clean, even black outlines of medium-heavy weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes, small dark objects and the areas the scene names as solid black. The picture is shown only about 240 by 120 pixels: one large main subject filling the frame, very few details, no tiny objects, plenty of white between shapes. Wide composition, about twice as wide as it is tall. It must look like a real moment or a real thing, not a diagram: no arrows, no thought or speech bubbles, no split panels, no sound lines, no motion symbols, no icons. Absolutely no text, letters, numbers, logos, flags, maps or globes. No frame around the picture. People, when the scene has them, use the standard face of the reference set (eqb-original-svg-v1): natural proportions, slightly large round head, nose one small hook line, eyes small solid ovals, short arc brows, small arc mouth, hair one smooth solid-black mass; plain clean clothes with very few folds; they are busy with what the scene says and do not look at the viewer. Hand-inked lines with slight natural thickness variation. What the student must understand: Many people each give a little money so that something can be done. Scene: A young inventor stands on a box beside her half-built flying bicycle. A big crowd of ordinary people reaches up, and each of them drops just one small coin into the giant glass jar in front of her, which is already nearly full to the brim. Main subject, large and clear: a crowd each dropping one coin into a giant jar beside an inventor's half-built machine. Avoid: No begging, no bank, no writing, no figures."
+  },
+  {
+   "seq": 60,
+   "cardId": "jiangsu-nanjing-yancheng-2026-03-first-28",
+   "title": "turn a blind eye",
+   "category": "俗语",
+   "concept": "字面是“转过去一只瞎了的眼睛”，指明明看见了，却装作没看见。",
+   "alsoOn": [
+    "fujian-prestigious-schools-2026-02-entrance-exam-17",
+    "liaoning-shenyang-2025-04-northeast-joint-22"
+   ],
+   "oneThing": "明明看见了，却装作没看见。",
+   "scene": "In a museum a boy is drawing a moustache on a marble statue. The guard stands right next to him and has clearly seen it, for one eye still looks over, but he turns his face to the ceiling, holds a hand up beside his eyes and whistles innocently.",
+   "mainSubject": "a museum guard turning his face away while a boy draws on a statue",
+   "avoid": "No blind person, no white cane, no injury, no writing.",
+   "people": "people",
+   "checkNote": "",
+   "outputFile": "jiangsu-nanjing-yancheng-2026-03-first-28--turn-a-blind-eye.svg",
+   "prompt": "Black-and-white line illustration for a high-school English reading app. The picture explains one thing; a student must be able to tell what that thing is from the picture alone, at a glance. Clean, even black outlines of medium-heavy weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes, small dark objects and the areas the scene names as solid black. The picture is shown only about 240 by 120 pixels: one large main subject filling the frame, very few details, no tiny objects, plenty of white between shapes. Wide composition, about twice as wide as it is tall. It must look like a real moment or a real thing, not a diagram: no arrows, no thought or speech bubbles, no split panels, no sound lines, no motion symbols, no icons. Absolutely no text, letters, numbers, logos, flags, maps or globes. No frame around the picture. People, when the scene has them, use the standard face of the reference set (eqb-original-svg-v1): natural proportions, slightly large round head, nose one small hook line, eyes small solid ovals, short arc brows, small arc mouth, hair one smooth solid-black mass; plain clean clothes with very few folds; they are busy with what the scene says and do not look at the viewer. Hand-inked lines with slight natural thickness variation. What the student must understand: Pretend not to notice something wrong. Scene: In a museum a boy is drawing a moustache on a marble statue. The guard stands right next to him and has clearly seen it, for one eye still looks over, but he turns his face to the ceiling, holds a hand up beside his eyes and whistles innocently. Main subject, large and clear: a museum guard turning his face away while a boy draws on a statue. Avoid: No blind person, no white cane, no injury, no writing."
+  }
+ ]
+}
