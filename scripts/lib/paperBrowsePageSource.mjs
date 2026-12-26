@@ -11,6 +11,7 @@ export const PAPER_BROWSE_PAGE_PARTS = [
   new URL('../../app/src/features/paper-browse/paperRailModel.ts', import.meta.url),
   new URL('../../app/src/features/paper-browse/paperBrowseZoom.ts', import.meta.url),
   new URL('../../app/src/features/paper-browse/PaperBrowseOpeningSkeleton.tsx', import.meta.url),
+  new URL('../../app/src/features/paper-browse/usePaperDownloads.tsx', import.meta.url),
 ]
 
 export function readPaperBrowsePageSource() {
