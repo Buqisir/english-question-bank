@@ -8,25 +8,17 @@
   "pattern": {
     "tokens": [
       "name",
-      {
-        "slot": "sth"
-      },
+      "a",
       "after",
-      {
-        "slot": "sth"
-      }
+      "b"
     ],
     "separable": false,
     "alternatives": [
       [
         "name",
-        {
-          "slot": "sth"
-        },
+        "a",
         "after",
-        {
-          "slot": "sth"
-        }
+        "b"
       ]
     ]
   },
