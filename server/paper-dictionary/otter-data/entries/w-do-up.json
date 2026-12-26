@@ -42,8 +42,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-26",
   "headword": "do sth up",
   "senses": [
     {
@@ -63,7 +63,7 @@
     {
       "senseId": "w:do-up#s2",
       "pos": "短语",
-      "glossZh": "翻修；重新装修（房屋等）",
+      "glossZh": "翻修；整修（房屋、旧车等）",
       "origin": "dictionary",
       "folded": true,
       "legacySenseIds": [],

@@ -34,14 +34,14 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
+  "version": 2,
   "updatedAt": "2026-12-26",
   "headword": "pump sth out",
   "senses": [
     {
       "senseId": "w:pump-out#s1",
       "pos": "短语",
-      "glossZh": "大量生产出；源源不断地产出",
+      "glossZh": "大量生产出；源源不断地产出；接连不断地做出（许多次）",
       "origin": "dictionary",
       "folded": true,
       "legacySenseIds": [],

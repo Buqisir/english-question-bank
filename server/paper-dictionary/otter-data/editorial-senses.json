@@ -2083,5 +2083,19 @@
     "pos": "短语",
     "glossZh": "让……一直挂着、立着",
     "note": "keep the lights up。"
+  },
+  "w:be-supposed-to#s-new-9e6d036fb3893837": {
+    "entryId": "w:be-supposed-to",
+    "senseId": "w:be-supposed-to#s-new-9e6d036fb3893837",
+    "pos": "短语",
+    "glossZh": "（人们）普遍认为；据说；按理说应该是（怎样的）",
+    "note": "be supposed to be / do，说的是大家的看法，不是要求。"
+  },
+  "w:save-for#s-new-decc93dc8e4f4551": {
+    "entryId": "w:save-for",
+    "senseId": "w:save-for#s-new-decc93dc8e4f4551",
+    "pos": "短语",
+    "glossZh": "把……留到（以后）；为……留着",
+    "note": "save sth for later。"
   }
 }

@@ -63,8 +63,8 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-26",
   "headword": "be supposed to",
   "senses": [
     {
@@ -284,6 +284,19 @@
         "gaokao": 0,
         "mock": 15
       }
+    },
+    {
+      "senseId": "w:be-supposed-to#s-new-9e6d036fb3893837",
+      "pos": "短语",
+      "glossZh": "（人们）普遍认为；据说；按理说应该是（怎样的）",
+      "note": "be supposed to be / do，说的是大家的看法，不是要求。",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],

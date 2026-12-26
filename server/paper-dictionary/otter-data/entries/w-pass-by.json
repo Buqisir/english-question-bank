@@ -49,8 +49,8 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-26",
   "headword": "pass by",
   "senses": [
     {
@@ -163,7 +163,7 @@
     {
       "senseId": "w:pass-by#s2",
       "pos": "短语",
-      "glossZh": "放过（机会）；忽略",
+      "glossZh": "放过（机会）；忽略；没被（某人）注意到",
       "origin": "dictionary",
       "folded": true,
       "legacySenseIds": [],

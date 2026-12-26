@@ -46,7 +46,7 @@
       "tags": []
     }
   ],
-  "version": 2,
+  "version": 3,
   "updatedAt": "2026-12-26",
   "headword": "let (sb/sth) in",
   "senses": [
@@ -165,7 +165,6 @@
       "folded": true,
       "legacySenseIds": [],
       "examples": [],
-      "note": "旧时牛津大学俚语。",
       "counts": {
         "gaokao": 0,
         "mock": 0
