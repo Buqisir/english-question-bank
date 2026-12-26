@@ -54,6 +54,7 @@ import {
   ROLE_LABELS,
 } from '../app/src/features/paper-intelligence/grammarFillAnalysisSurfaceAdapter.ts'
 import { FACET_FRAMEWORKS, grammarFacetLabelZh } from '../app/src/features/paper-intelligence/grammarFillFacetRegistry.ts'
+import { readPaperBrowsePageSource } from './lib/paperBrowsePageSource.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const rootDir = path.resolve(__dirname, '..')
@@ -372,7 +373,7 @@ try {
   assert('Step 2: panel does NOT render teachingNote (owner cut, data kept)',
     !panelSrc.includes('{analysis.teachingNote}'))
   // 2026-12-21 BUB-556：文章简介挪到讲评栏「整篇」视图；依据引文走共用 LectureEvidenceQuote。
-  const pageSrcI14 = readFileSync(path.join(rootDir, 'app/src/features/paper-browse/PaperBrowsePage.tsx'), 'utf8')
+  const pageSrcI14 = readPaperBrowsePageSource()
   const quoteSrcI14 = readFileSync(path.join(rootDir, 'app/src/features/paper-intelligence/LectureOptionCards.tsx'), 'utf8')
   assert('Step 2: 整篇 renders group overview', pageSrcI14.includes("group.groupType === 'grammarFill' && lectureEntry?.kind === 'grammarFill'") && pageSrcI14.includes('wholeMaterial?.overview'))
   assert('Step 2: evidence buttons carry data-pi-evidence-id', panelSrc.includes('<LectureEvidenceQuote') && quoteSrcI14.includes('data-pi-evidence-id={evidenceId}'))

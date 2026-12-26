@@ -23,6 +23,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { readPaperBrowsePageSource } from './lib/paperBrowsePageSource.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const rootDir = path.resolve(__dirname, '..')
@@ -124,7 +125,7 @@ assert(
 // 2. Survival — reachability.md §2 keep-list still wired to live surfaces
 // ============================================================
 
-const paperBrowseSrc = read('app/src/features/paper-browse/PaperBrowsePage.tsx')
+const paperBrowseSrc = readPaperBrowsePageSource()
 assert(
   'PaperBrowsePage.tsx still imports paperIntelligence.css (shared style source)',
   /import\s*['"]\.\.\/paper-intelligence\/paperIntelligence\.css['"]/.test(paperBrowseSrc),

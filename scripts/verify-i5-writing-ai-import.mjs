@@ -11,6 +11,7 @@ import { buildPaperImportAiPackageFiles } from '../server/paper-import-ai/packag
 import { validatePaperImportPackage } from '../server/paper-import/validator.mjs'
 import { publishPaperImportPackage } from '../server/paper-import/publisher.mjs'
 import { DatabaseSync } from 'node:sqlite'
+import { readPaperBrowsePageSource } from './lib/paperBrowsePageSource.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const repoRoot = path.resolve(__dirname, '..')
@@ -439,7 +440,7 @@ function assertRouteContract() {
   // PaperSurface adapter consumed by `PaperBrowsePage.tsx` (整卷页讲评态)
   // and `QuestionGroupDetailView.tsx`, per reachability.md §2 — so the
   // assertion re-anchors to that live consumer instead of retiring.
-  const paperBrowseSource = readRepoFile('app/src/features/paper-browse/PaperBrowsePage.tsx')
+  const paperBrowseSource = readPaperBrowsePageSource()
   assert('I5 PaperBrowsePage imports writing adapter', paperBrowseSource.includes('writingPaperViewAdapter'))
   assert('I5 PaperBrowsePage routes writing groups', paperBrowseSource.includes("groupType === 'writing'"))
 }

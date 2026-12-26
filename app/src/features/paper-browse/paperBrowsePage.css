@@ -2664,7 +2664,7 @@
  * ≥1440 宽、不投屏：
  * - 目录收成左边贴边的竖条「目录」键（共享 Popover 弹出同一份目录），不再占一栏；
  * - 纸的白边和原卷一样（Owner 12-16 09:06 PT 试过收到 40 后要求改回 91），倍数由
- *   PaperBrowsePage.tsx 的 paperScreenZoomForShell 按 794 算，上限 1.35。
+ *   paperBrowseZoom.ts 的 paperScreenZoomForShell 按 794 算，上限 1.35。
  * 投屏（.paper-browse-page--projector）有自己的三栏和重排，不经过这里；Print / PDF 也不经过这里。 */
 @media screen and (min-width: 1440px) {
   .paper-browse-page:not(.paper-browse-page--projector) .paper-browse-rail {
