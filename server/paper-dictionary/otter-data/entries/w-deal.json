@@ -230,6 +230,20 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:deal#s-new-fe3ae13bfca90ce3",
+      "pos": "n.",
+      "glossZh": "重要的事；大事",
+      "pronunciationId": "w:deal#p-main",
+      "note": "a big deal。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -238,8 +252,8 @@
       "reason": "木材专门用法或专名"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-23",
+  "version": 5,
+  "updatedAt": "2026-12-26",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

@@ -457,6 +457,20 @@
       "origin": "dictionary",
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:honour#s-new-42148968df95e46f",
+      "pos": "n.",
+      "glossZh": "敬意；纪念",
+      "pronunciationId": "w:honour#p-main",
+      "note": "in honour of sb。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -465,8 +479,8 @@
       "reason": "历史或专门用法"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-20",
+  "version": 5,
+  "updatedAt": "2026-12-26",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

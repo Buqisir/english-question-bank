@@ -949,6 +949,20 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:take#s-new-fcfb669182895546",
+      "pos": "v.",
+      "glossZh": "打败；赢过",
+      "pronunciationId": "w:take#p-main",
+      "note": "I can take him。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -957,8 +971,8 @@
       "reason": "专业用法"
     }
   ],
-  "version": 5,
-  "updatedAt": "2026-12-23",
+  "version": 6,
+  "updatedAt": "2026-12-26",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

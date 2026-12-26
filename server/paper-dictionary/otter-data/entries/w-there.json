@@ -270,6 +270,20 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:there#s-new-0801132c9b9d8504",
+      "pos": "int.",
+      "glossZh": "（打招呼、安抚时的语气词，不用译）",
+      "pronunciationId": "w:there#p-main",
+      "note": "hi there、easy there。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -278,7 +292,7 @@
       "reason": "拼写错误"
     }
   ],
-  "version": 5,
+  "version": 6,
   "updatedAt": "2026-12-26",
   "origin": "gaokao",
   "folded": false,

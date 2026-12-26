@@ -591,6 +591,20 @@
       },
       "folded": false,
       "examples": []
+    },
+    {
+      "senseId": "w:through#s-new-970887efd5fc0481",
+      "pos": "adv.",
+      "glossZh": "渡过（难关、危险）；挺过来",
+      "pronunciationId": "w:through#p-main",
+      "note": "pull sb through。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -599,8 +613,8 @@
       "reason": "罕用名词"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-26",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

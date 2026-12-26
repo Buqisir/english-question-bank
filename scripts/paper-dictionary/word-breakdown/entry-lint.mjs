@@ -59,6 +59,17 @@ export function lintPromotedEntry(entry, { senseOrder = {} } = {}) {
   return problems
 }
 
+/** 形容词义的例句全是分词写法（addicted、celebrated），却没标 form：页面会拿原形当词头，学生以为 addict 也能这么用。 */
+export function participleSenseProblems(entry) {
+  const own = new Set([entry.headword, ...entry.variants ?? []].map(text => text.toLowerCase()))
+  const participles = new Set((entry.forms ?? []).filter(({ form, tags }) => tags?.includes('participle') && !own.has(form.toLowerCase())).map(({ form }) => form.toLowerCase()))
+  return (entry.senses ?? []).flatMap(sense => {
+    if (sense.form || !sense.pos.startsWith('adj')) return []
+    const marked = (sense.examples ?? []).filter(({ target }) => target).map(({ text, target }) => text.slice(target.start, target.end).toLowerCase())
+    return marked.length && marked.every(word => participles.has(word)) ? [`${sense.senseId} 只用 ${[...new Set(marked)].join('、')}，没标 form`] : []
+  })
+}
+
 // 同一个词两种写法各有词条（英美拼写、连字符、空格）。写法归一后相同就算一对，对全部词条查：
 //   同是单词或同是短语 → 要并成一个（entry-redirects.json）；一个单词一个短语 → 匹配器两套认法，留两条，relatedPhrases 互相指。
 // 确实不是一个词的、约好以后再并的，写进 SPELLING_EXCEPTIONS，带理由。

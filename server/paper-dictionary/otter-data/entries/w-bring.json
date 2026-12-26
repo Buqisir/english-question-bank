@@ -237,6 +237,20 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:bring#s-new-873fcabb816cd80c",
+      "pos": "v.",
+      "glossZh": "提起（话题）（和 up 连用）",
+      "pronunciationId": "w:bring#p-main",
+      "note": "bring up a subject。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -245,8 +259,8 @@
       "reason": "拟声词或专门用法"
     }
   ],
-  "version": 5,
-  "updatedAt": "2026-12-23",
+  "version": 6,
+  "updatedAt": "2026-12-26",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

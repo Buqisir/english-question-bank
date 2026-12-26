@@ -622,6 +622,20 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:hard#s-new-2af33e8277dbfc4d",
+      "pos": "adj.",
+      "glossZh": "严厉的；苛刻的（和 on 连用）",
+      "pronunciationId": "w:hard#p-main",
+      "note": "be hard on sb。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -630,8 +644,8 @@
       "reason": "语音或赛车专门用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-26",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

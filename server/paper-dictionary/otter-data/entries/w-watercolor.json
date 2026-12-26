@@ -79,9 +79,22 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:watercolor#s2",
+      "pos": "n.",
+      "glossZh": "水彩画",
+      "pronunciationId": "w:watercolor#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

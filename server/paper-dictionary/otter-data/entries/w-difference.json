@@ -145,6 +145,20 @@
       },
       "folded": false,
       "examples": []
+    },
+    {
+      "senseId": "w:difference#s-new-5fcd5fbb31c66f94",
+      "pos": "n.",
+      "glossZh": "影响；作用",
+      "pronunciationId": "w:difference#p-main",
+      "note": "make a difference。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -153,8 +167,8 @@
       "reason": "逻辑、数学或纹章专门用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-26",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

@@ -646,9 +646,14 @@
      "pos": "v.",
      "zh": "做一次（某事，与动作名词连用）",
      "note": "take a walk、take a look。"
+    },
+    {
+     "pos": "v.",
+     "zh": "打败；赢过",
+     "note": "I can take him。"
     }
    ],
-   "reason": "BUB-569：试卷里用到、词条缺的意思（规划 12-21 验收）"
+   "reason": "BUB-569：试卷里用到、词条缺的意思（规划 12-21 验收）；完形选项用，单词下缺的意思，清短语义时不撤（内容线程 12-26）"
   },
   "pay": {
    "add": [
@@ -1260,6 +1265,11 @@
      "pos": "int.",
      "zh": "好了；瞧",
      "note": "There! That’s much better."
+    },
+    {
+     "pos": "int.",
+     "zh": "（打招呼、安抚时的语气词，不用译）",
+     "note": "hi there、easy there。"
     }
    ],
    "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）"
@@ -2024,6 +2034,11 @@
     {
      "pos": "v.",
      "zh": "以（某速度）行驶"
+    },
+    {
+     "pos": "v.",
+     "zh": "（时间、路程等）还剩",
+     "note": "only twenty minutes to go。"
     }
    ],
    "reason": "缺义项第三批：试卷里用到、词条缺的意思（规划 12-22）"
@@ -2383,9 +2398,14 @@
      "pos": "adj.",
      "zh": "安排妥当的；解决了的",
      "form": "sorted"
+    },
+    {
+     "pos": "v.",
+     "zh": "安排好；解决好（和 out 连用）",
+     "note": "sort out the details。"
     }
    ],
-   "reason": "缺义项第三批：试卷里用到、词条缺的意思（规划 12-22）"
+   "reason": "缺义项第三批：试卷里用到、词条缺的意思（规划 12-22）；完形选项用，单词下缺的意思，清短语义时不撤（BUB-715，内容线程 12-26）"
   },
   "broadly": {
    "add": [
@@ -2579,9 +2599,14 @@
      "pos": "v.",
      "zh": "使达到（某个数量、水平）",
      "note": "bring the total to 100。"
+    },
+    {
+     "pos": "v.",
+     "zh": "提起（话题）（和 up 连用）",
+     "note": "bring up a subject。"
     }
    ],
-   "reason": "缺义项第四批：试卷里用到、词条缺的意思（规划 12-23）"
+   "reason": "缺义项第四批：试卷里用到、词条缺的意思（规划 12-23）；完形选项用，单词下缺的意思，清短语义时不撤（BUB-715，内容线程 12-26）"
   },
   "point": {
    "add": [
@@ -2610,9 +2635,14 @@
      "pos": "v.",
      "zh": "处理；应对（和 with 连用）",
      "note": "deal with a problem。"
+    },
+    {
+     "pos": "n.",
+     "zh": "重要的事；大事",
+     "note": "a big deal。"
     }
    ],
-   "reason": "第五批：完形选项用到、单词下缺的意思（规划 12-23）"
+   "reason": "第五批：完形选项用到、单词下缺的意思（规划 12-23）；「大事」完形选项用，清短语义时不撤（内容线程 12-26）"
   },
   "sick": {
    "add": [
@@ -2682,6 +2712,115 @@
     "w:manufacture#s2": "制造"
    },
    "reason": "「制造业」归 manufacturing（内容线程 12-24）"
+  },
+  "watercolor": {
+   "add": [
+    {
+     "pos": "n.",
+     "zh": "水彩画"
+    }
+   ],
+   "reason": "试卷里用到、词条缺的意思（内容线程 12-26）"
+  },
+  "kick": {
+   "add": [
+    {
+     "pos": "v.",
+     "zh": "赶走；开除（和 out 连用）",
+     "note": "be kicked out of school。"
+    }
+   ],
+   "reason": "完形选项用，单词下缺的意思，清短语义时不撤（BUB-715，内容线程 12-26）"
+  },
+  "honour": {
+   "add": [
+    {
+     "pos": "n.",
+     "zh": "敬意；纪念",
+     "note": "in honour of sb。"
+    }
+   ],
+   "reason": "完形选项用，单词下缺的意思，清短语义时不撤（BUB-715，内容线程 12-26）"
+  },
+  "difference": {
+   "add": [
+    {
+     "pos": "n.",
+     "zh": "影响；作用",
+     "note": "make a difference。"
+    }
+   ],
+   "reason": "完形选项用，单词下缺的意思，清短语义时不撤（BUB-715，内容线程 12-26）"
+  },
+  "feel": {
+   "add": [
+    {
+     "pos": "v.",
+     "zh": "同情；体谅（和 for 连用）",
+     "note": "feel for sb。"
+    }
+   ],
+   "reason": "完形选项用，单词下缺的意思，清短语义时不撤（BUB-715，内容线程 12-26）"
+  },
+  "make": {
+   "add": [
+    {
+     "pos": "v.",
+     "zh": "赶到；设法到达；成功做到（常用 make it）",
+     "note": "make it to the station。"
+    }
+   ],
+   "reason": "完形选项用，单词下缺的意思，清短语义时不撤（BUB-715，内容线程 12-26）"
+  },
+  "through": {
+   "add": [
+    {
+     "pos": "adv.",
+     "zh": "渡过（难关、危险）；挺过来",
+     "note": "pull sb through。"
+    }
+   ],
+   "reason": "完形选项用，单词下缺的意思，清短语义时不撤（BUB-715，内容线程 12-26）"
+  },
+  "hard": {
+   "add": [
+    {
+     "pos": "adj.",
+     "zh": "严厉的；苛刻的（和 on 连用）",
+     "note": "be hard on sb。"
+    }
+   ],
+   "reason": "完形选项用，单词下缺的意思，清短语义时不撤（BUB-715，内容线程 12-26）"
+  },
+  "refreshment": {
+   "add": [
+    {
+     "pos": "n.",
+     "zh": "精神焕发；身心的恢复",
+     "note": "a refreshment of the soul。"
+    }
+   ],
+   "reason": "完形选项用，单词下缺的意思，清短语义时不撤（内容线程 12-26）"
+  },
+  "centre": {
+   "add": [
+    {
+     "pos": "v.",
+     "zh": "使平静；使（心绪）稳定下来",
+     "note": "Deep breathing centres me。"
+    }
+   ],
+   "reason": "完形选项用，单词下缺的意思，清短语义时不撤（内容线程 12-26）"
+  },
+  "cooler": {
+   "add": [
+    {
+     "pos": "n.",
+     "zh": "冷却器；制冷装置",
+     "note": "a water cooler。"
+    }
+   ],
+   "reason": "试卷里用到、词条缺的意思（内容线程 12-26）"
   }
  }
 }

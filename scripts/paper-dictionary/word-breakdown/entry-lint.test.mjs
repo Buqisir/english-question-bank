@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { isCausativePair, isSameGlossPair, lintPromotedEntry, phraseVariantProblems, senseLedgerProblems, sensePairProblems, spacedSpellingProblems, spellingVariantPairs, verbFormProblems } from './entry-lint.mjs'
+import { isCausativePair, isSameGlossPair, lintPromotedEntry, participleSenseProblems, phraseVariantProblems, senseLedgerProblems, sensePairProblems, spacedSpellingProblems, spellingVariantPairs, verbFormProblems } from './entry-lint.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..')
 const dataDir = path.join(root, 'server/paper-dictionary/otter-data')
@@ -152,4 +152,13 @@ test('a spaced spelling on a word entry needs its own phrase entry, linked both 
   assert.deepEqual(spacedSpellingProblems([ai, phrase]), [])
   assert.deepEqual(spacedSpellingProblems([{ entryId: 'w:down', headword: 'down', kind: 'word', forms: [{ form: 'farther down', tags: ['comparative'] }] }]), [])
   assert.deepEqual(spacedSpellingProblems(liveEntries()), [])
+})
+
+test('an adjective sense used only as a participle must name that form', () => {
+  const entry = sense => ({ headword: 'addict', forms: [{ form: 'addicted', tags: ['participle', 'past'] }], senses: [{ senseId: 'w:addict#s9', pos: 'adj.', ...sense }] })
+  const examples = [{ text: 'She is addicted to games.', target: { start: 7, end: 15 } }]
+  assert.equal(participleSenseProblems(entry({ examples })).length, 1)
+  assert.deepEqual(participleSenseProblems(entry({ examples, form: 'addicted' })), [])
+  assert.deepEqual(participleSenseProblems(entry({ examples: [...examples, { text: 'An addict brain.', target: { start: 3, end: 9 } }] })), [])
+  assert.deepEqual(liveEntries().flatMap(participleSenseProblems), [])
 })

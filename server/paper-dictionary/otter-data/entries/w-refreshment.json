@@ -64,9 +64,23 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:refreshment#s2",
+      "pos": "n.",
+      "glossZh": "精神焕发；身心的恢复",
+      "pronunciationId": "w:refreshment#p-main",
+      "note": "a refreshment of the soul。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-22"
+  "version": 2,
+  "updatedAt": "2026-12-26"
 }

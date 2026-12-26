@@ -1943,5 +1943,103 @@
     "pos": "v.",
     "glossZh": "使担忧；压在心头（和 on、down 连用）",
     "note": "weigh on her mind。"
+  },
+  "w:go#s-new-a25aef9729d64e08": {
+    "entryId": "w:go",
+    "senseId": "w:go#s-new-a25aef9729d64e08",
+    "pos": "v.",
+    "glossZh": "（时间、路程等）还剩",
+    "note": "only twenty minutes to go。"
+  },
+  "w:there#s-new-0801132c9b9d8504": {
+    "entryId": "w:there",
+    "senseId": "w:there#s-new-0801132c9b9d8504",
+    "pos": "int.",
+    "glossZh": "（打招呼、安抚时的语气词，不用译）",
+    "note": "hi there、easy there。"
+  },
+  "w:deal#s-new-fe3ae13bfca90ce3": {
+    "entryId": "w:deal",
+    "senseId": "w:deal#s-new-fe3ae13bfca90ce3",
+    "pos": "n.",
+    "glossZh": "重要的事；大事",
+    "note": "a big deal。"
+  },
+  "w:bring#s-new-873fcabb816cd80c": {
+    "entryId": "w:bring",
+    "senseId": "w:bring#s-new-873fcabb816cd80c",
+    "pos": "v.",
+    "glossZh": "提起（话题）（和 up 连用）",
+    "note": "bring up a subject。"
+  },
+  "w:difference#s-new-5fcd5fbb31c66f94": {
+    "entryId": "w:difference",
+    "senseId": "w:difference#s-new-5fcd5fbb31c66f94",
+    "pos": "n.",
+    "glossZh": "影响；作用",
+    "note": "make a difference。"
+  },
+  "w:feel#s-new-f527ae7f2dfe322d": {
+    "entryId": "w:feel",
+    "senseId": "w:feel#s-new-f527ae7f2dfe322d",
+    "pos": "v.",
+    "glossZh": "同情；体谅（和 for 连用）",
+    "note": "feel for sb。"
+  },
+  "w:honour#s-new-42148968df95e46f": {
+    "entryId": "w:honour",
+    "senseId": "w:honour#s-new-42148968df95e46f",
+    "pos": "n.",
+    "glossZh": "敬意；纪念",
+    "note": "in honour of sb。"
+  },
+  "w:kick#s-new-8131a3bc677b1da5": {
+    "entryId": "w:kick",
+    "senseId": "w:kick#s-new-8131a3bc677b1da5",
+    "pos": "v.",
+    "glossZh": "赶走；开除（和 out 连用）",
+    "note": "be kicked out of school。"
+  },
+  "w:sort#s-new-86b1298723668265": {
+    "entryId": "w:sort",
+    "senseId": "w:sort#s-new-86b1298723668265",
+    "pos": "v.",
+    "glossZh": "安排好；解决好（和 out 连用）",
+    "note": "sort out the details。"
+  },
+  "w:hard#s-new-2af33e8277dbfc4d": {
+    "entryId": "w:hard",
+    "senseId": "w:hard#s-new-2af33e8277dbfc4d",
+    "pos": "adj.",
+    "glossZh": "严厉的；苛刻的（和 on 连用）",
+    "note": "be hard on sb。"
+  },
+  "w:make#s-new-876e5e0c1639fad1": {
+    "entryId": "w:make",
+    "senseId": "w:make#s-new-876e5e0c1639fad1",
+    "pos": "v.",
+    "glossZh": "赶到；设法到达；成功做到（常用 make it）",
+    "note": "make it to the station。"
+  },
+  "w:through#s-new-970887efd5fc0481": {
+    "entryId": "w:through",
+    "senseId": "w:through#s-new-970887efd5fc0481",
+    "pos": "adv.",
+    "glossZh": "渡过（难关、危险）；挺过来",
+    "note": "pull sb through。"
+  },
+  "w:centre#s-new-3a8df84cb5639470": {
+    "entryId": "w:centre",
+    "senseId": "w:centre#s-new-3a8df84cb5639470",
+    "pos": "v.",
+    "glossZh": "使平静；使（心绪）稳定下来",
+    "note": "Deep breathing centres me。"
+  },
+  "w:take#s-new-fcfb669182895546": {
+    "entryId": "w:take",
+    "senseId": "w:take#s-new-fcfb669182895546",
+    "pos": "v.",
+    "glossZh": "打败；赢过",
+    "note": "I can take him。"
   }
 }

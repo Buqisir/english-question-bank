@@ -730,6 +730,20 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:make#s-new-876e5e0c1639fad1",
+      "pos": "v.",
+      "glossZh": "赶到；设法到达；成功做到（常用 make it）",
+      "pronunciationId": "w:make#p-main",
+      "note": "make it to the station。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -738,8 +752,8 @@
       "reason": "俚语或专门用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25",
+  "version": 3,
+  "updatedAt": "2026-12-26",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

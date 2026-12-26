@@ -52,6 +52,33 @@
   }
  },
  "judged": {
+  "w:cooler": {
+   "s1/s2": {
+    "examples": {
+     "w:cooler#s1": "They packed drinks in a cooler for the picnic.",
+     "w:cooler#s2": "The machine needs a cooler to stop it overheating."
+    },
+    "swap": "野餐带的是装饮料的箱子；机器要的是降温装置，不是箱子"
+   }
+  },
+  "w:refreshment": {
+   "s1/s2": {
+    "examples": {
+     "w:refreshment#s1": "Refreshments were served after the talk.",
+     "w:refreshment#s2": "A walk by the sea brought refreshment to her mind."
+    },
+    "swap": "会后端上来的是茶点；海边散步带来的是精神，不是吃的"
+   }
+  },
+  "w:watercolor": {
+   "s1/s2": {
+    "examples": {
+     "w:watercolor#s1": "She bought a box of watercolor and two brushes.",
+     "w:watercolor#s2": "A watercolor of the old bridge hangs in the hall."
+    },
+    "swap": "挂在厅里的是画，不是颜料；买来的一盒是颜料，不是画"
+   }
+  },
   "w:acceptance": {
    "s1/s4": {
     "examples": {

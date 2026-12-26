@@ -71,9 +71,23 @@
       },
       "folded": false,
       "examples": []
+    },
+    {
+      "senseId": "w:cooler#s2",
+      "pos": "n.",
+      "glossZh": "冷却器；制冷装置",
+      "pronunciationId": "w:cooler#p-main",
+      "note": "a water cooler。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-24"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

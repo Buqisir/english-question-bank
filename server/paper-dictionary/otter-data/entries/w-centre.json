@@ -387,6 +387,20 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:centre#s-new-3a8df84cb5639470",
+      "pos": "v.",
+      "glossZh": "使平静；使（心绪）稳定下来",
+      "pronunciationId": "w:centre#p-main",
+      "note": "Deep breathing centres me。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -395,6 +409,6 @@
       "reason": "专业、运动或工具用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-12-23"
+  "version": 4,
+  "updatedAt": "2026-12-26"
 }

@@ -994,6 +994,20 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:go#s-new-a25aef9729d64e08",
+      "pos": "v.",
+      "glossZh": "（时间、路程等）还剩",
+      "pronunciationId": "w:go#p-main",
+      "note": "only twenty minutes to go。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -1002,8 +1016,8 @@
       "reason": "化学缩写 GO"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-23",
+  "version": 5,
+  "updatedAt": "2026-12-26",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [
