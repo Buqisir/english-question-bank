@@ -5,7 +5,7 @@
 //   node scripts/paper-dictionary/off-syllabus/frozen-bands.mjs --index <otter.sqlite>
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -67,12 +67,19 @@ try {
   console.log('ok frozen bands: by English letters only, edited text recomputed, void after new band lines')
 
   // 命令行：--check 有没冻结的篇就非零退出；--add 补完再查为 0；两个开关一起给要报错。
-  const tool = (...flags) => spawnSync(process.execPath, [path.join(rootDir, 'scripts/paper-dictionary/off-syllabus/frozen-bands.mjs'),
+  const toolFrom = (root, ...flags) => spawnSync(process.execPath, [path.join(root, 'scripts/paper-dictionary/off-syllabus/frozen-bands.mjs'),
     '--index', path.join(directory, 'otter.sqlite'), ...flags], { encoding: 'utf8' })
+  const tool = (...flags) => toolFrom(rootDir, ...flags)
   if (existsSync(FROZEN_BANDS_FILE)) {
     const check = tool('--check')
     assert.equal(check.status, 1, check.stderr)
     assert.match(check.stderr, /没冻结/u)
+    // 服务器上的 /opt/eqb/current 是软链接：从那里跑也要真的查，不能不声不响退出 0。
+    const current = path.join(directory, 'current')
+    symlinkSync(rootDir, current, 'dir')
+    const linked = toolFrom(current, '--check')
+    assert.deepEqual([linked.status, linked.stdout, linked.stderr], [1, check.stdout, check.stderr], 'the same report from a symlinked checkout')
+    assert.match(linked.stdout, /用上冻结结果/u)
     const output = path.join(directory, 'frozen.json')
     const add = tool('--add', output)
     assert.equal(add.status, 0, add.stderr)
@@ -82,7 +89,7 @@ try {
     assert(Object.keys(next).length > Object.keys(kept).length, 'new passages added')
   }
   assert.match(tool('--add', path.join(directory, 'x.json'), '--check').stderr, /一次只给一个/u)
-  console.log('ok frozen bands tool: --check fails on unfrozen passages, --add only adds')
+  console.log('ok frozen bands tool: --check fails on unfrozen passages (also from a symlinked checkout), --add only adds')
 
   // ---- 样卷：服务里同一条路 ----
   const load = file => import(pathToFileURL(path.join(rootDir, file)))

@@ -9,7 +9,7 @@
 //     （服务器上直接跑 /opt/eqb/current 里的这个脚本），这样补进去的就是现在显示的档
 //   node scripts/paper-dictionary/off-syllabus/frozen-bands.mjs --index <otter.sqlite> --check        推词条或全量重建之前跑：
 //     库里有没冻结的正文就报错退出，先 --add 再推
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { pathToFileURL } from 'node:url'
@@ -71,7 +71,8 @@ export const reportLine = ({ used, missed, unused, moved }) =>
 export const loadLexicon = () => difficultyLexicon(readMatchEntries(rootDir),
   { lemmas: JSON.parse(readFileSync(path.join(rootDir, 'shared/paper-dictionary/data/ecdict-lemmas.json'), 'utf8')).lemmas })
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+// 服务器上从 /opt/eqb/current（软链接）跑：不展开就对不上，什么都不查也退出 0，像是通过了。
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   const args = process.argv.slice(2)
   const file = args[args.indexOf('--index') + 1]
   if (!args.includes('--index') || !file) throw new Error('要给 --index <otter.sqlite>')
