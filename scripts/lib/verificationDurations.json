@@ -276,6 +276,7 @@
   "scripts/verify-paper-blocks-numbering.mjs": 0.1,
   "scripts/verify-paper-browse-bootstrap.mjs": 90.5,
   "scripts/verify-paper-browse-prefetch.mjs": 0.6,
+  "scripts/verify-paper-browse-projector-similar.mjs": 31.5,
   "scripts/verify-paper-browse.mjs": 5.3,
   "scripts/verify-paper-browser-contracts.mjs": 13.6,
   "scripts/verify-paper-canonical-abcd-layout.mjs": 1,

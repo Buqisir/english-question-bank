@@ -242,6 +242,7 @@ const lateRegisteredChecks = [
   'scripts/verify-listening-analysis-v1.mjs',
   'scripts/verify-ocr-figure-guard.mjs',
   'scripts/verify-paper-browse-bootstrap.mjs',
+  'scripts/verify-paper-browse-projector-similar.mjs',
   'scripts/verify-paper-export-flow.mjs',
   'scripts/verify-paper-format-authority-v55.mjs',
   'scripts/verify-paper-surface-tokens.mjs',
