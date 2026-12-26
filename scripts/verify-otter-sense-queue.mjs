@@ -809,15 +809,15 @@ print(json.dumps([sense_holds(ents, lib('w:grew#n', n) + lib('w:unlike#s1', 40),
   console.log('ok agent packet keeps integer anchors; marked text in its own field')
 }
 
-// 短句和选项（rowClass）：答案行带着类别走，选项一题四项同进同出，少一处整包不发（指导验收线程 2026-12-22）。
+// 短句和选项（rowClass）：答案行带着类别走，选项每一项都有结论才写这一题（指导验收线程 2026-12-26）。
 {
   const { agentRow, optionGroupProblem } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
   const option = (start, group = '41', size = 4) => agentRow({ paperId: 'p', blockKey: 'b', sentence: 1, start, end: start + 1, blockHash: 'h',
     surface: 'a', sentenceText: 'a', rowClass: 'cloze-option', optionGroup: group, optionGroupSize: size }, 'w:a', 'w:a#s1')
   assert.equal(option(0).rowClass, 'cloze-option')
   assert.equal(optionGroupProblem([0, 1, 2, 3].map(start => option(start))), null)
-  assert.match(optionGroupProblem([0, 1, 2].map(start => option(start))), /应写 4 处，实际 3 处/)
-  assert.match(optionGroupProblem([option(0, '41', 1), option(1, '42', 2)]), /42 应写 2 处/)
+  assert.match(optionGroupProblem([0, 1, 2].map(start => option(start))), /应有 4 处，实际 3 处/)
+  assert.match(optionGroupProblem([option(0, '41', 1), option(1, '42', 2)]), /42 应有 2 处/)
   assert.match(optionGroupProblem([{ ...option(0), optionGroup: undefined }]), /缺 optionGroup/)
   assert.equal(optionGroupProblem([{ paperId: 'p', rowClass: 'short' }, { paperId: 'p' }]), null)
   // 接着写：写过的不重发，缺项的整题扣下，按上限切时不拆题。
@@ -830,7 +830,20 @@ print(json.dumps([sense_holds(ents, lib('w:grew#n', n) + lib('w:unlike#s1', 40),
   assert.deepEqual([plan2.send, plan2.already, plan2.deferred], [[pack[1], pack[2], pack[3]], 1, []])
   assert.deepEqual(applyPlan(pack, [pack[1]]).send, [pack[0], pack[2], pack[3]], 'a question cut mid-way is finished, not held')
   assert.equal(applyPlan([plain(0)], [{ ...plain(0), senseId: 'w:a#s2' }]).send.length, 1, 'a changed answer is sent again')
-  console.log('ok option rows go out four together or not at all; short rows keep their class')
+  // 缺一项：两个人都判没有合适义就写其余三项；没判、拿不准、只有一个人判 NONE、短语答 NONE 的整题不写。
+  const { settledOptions } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+  const three = [0, 1, 2].map(start => option(start))
+  const item = kind => ({ idx: 3, ...option(3), entries: [{ entryId: kind === 'phrase' ? 'w:a-b' : 'w:a', headword: kind === 'phrase' ? 'a b' : 'a', senses: [] }] })
+  const planWith = (answers, kind = 'word') => applyPlan(three, [], Infinity, settledOptions(answers, new Map([[3, item(kind)]])))
+  assert.deepEqual(planWith([{ idx: 3, pick: 'NONE', second: 'NONE' }]).send, three, 'three options go out when both readers find no sense for the fourth')
+  assert.deepEqual(planWith([{ idx: 3, pick: 'NONE', second: 'NONE' }, { idx: 3, pick: 'NONE', second: 'NONE' }]).send, three, 'a repeated answer counts once')
+  for (const [why, answers, kind] of [['not judged', []], ['unsure', [{ idx: 3, pick: 'UNSURE', second: 'NONE' }]], ['one reader only', [{ idx: 3, pick: 'NONE' }]],
+    ['readers disagree', [{ idx: 3, pick: 'NONE', second: 'w:a#s1' }]], ['phrase NONE', [{ idx: 3, pick: 'NONE', second: 'NONE' }], 'phrase']]) {
+    const plan = planWith(answers, kind)
+    assert.deepEqual([plan.send, plan.held], [[], three], `${why}: the whole question stays held`)
+  }
+  assert.deepEqual(applyPlan([...three, plain(0)]).send, [plain(0)], 'other rows still go out')
+  console.log('ok option rows go out once every option is settled; short rows keep their class')
 }
 
 // 短语和里面的单词（指导验收 2026-12-22）：短语判误配 → 单词回到待判、卷重读；短语判成义项 → 单词行不写。
@@ -1509,6 +1522,7 @@ async function verifyNoSense() {
   const fresh = noSenseLines([none(5, 'hot'), none(20, 'hot up'), none(24, 'hot', { staleSense: 'w:hot#s1' })], [], '2026-12-25T00:00:00Z')
   assert.deepEqual(fresh.map(line => [line.start, line.senseIds]), [[5, ['w:hot#s1', 'w:hot#s2']]])
   assert.equal(noSenseLines([none(5, 'hot')], fresh, 'x').length, 0)
+  assert.deepEqual(noSenseLines([{ ...none(5, 'hot'), second: 'NONE' }], fresh, 'x').map(line => line.confirmed), [true], 'the second reader adds a confirmed line')
   assert.deepEqual(starts(dropNoSense(queue(['w:hot#s1', 'w:hot#s2', 'w:hot#s9']), fresh, new Map([['w:hot#s9', null]]))), [0, 9, 14], 'a withdrawn sense was never on offer')
   console.log('ok no-sense ledger: settled places stay out until the text or the senses change')
 }
@@ -1529,7 +1543,15 @@ async function verifyRebuildPack() {
   assert.deepEqual(out.items.map(item => [item.surface, item.pendingClass]), [['take part', 'changed-text'], ['new', 'new-entry'], ['game', 'changed-text'], ['game', 'other'], ['game', 'cloze-option'], ['new', 'cloze-option']])
   assert.deepEqual(out.skipped, { functionWords: 1, inPendingPhrase: 1 })
   const none = { ...queue.items.at(-1), paperId: 'p', senseIds: ['w:new#s1'] }
-  assert.deepEqual(rebuildItems(queue, { noSense: [none] }).items.filter(item => item.optionGroup).map(item => item.optionGroupSize), [2], 'an option settled as no-sense still counts, so the rest of its question stays held')
+  const options = (extra, from = queue) => rebuildItems(from, { functionWords: new Set(['w:the']), ...extra }).items.filter(item => item.optionGroup).map(item => [item.surface, item.optionGroupSize])
+  assert.deepEqual(options({ noSense: [none] }), [['game', 2], ['new', 2]], 'one reader saying no sense: the option is asked again')
+  assert.deepEqual(options({ noSense: [{ ...none, confirmed: true }] }), [['game', 1]], 'both readers: settled, the rest can go')
+  const richer = { ...queue, items: [queue.items.at(-1)], entries: { ...queue.entries, 'w:new': { ...queue.entries['w:new'], senses: [{ senseId: 'w:new#s1' }, { senseId: 'w:new#s2' }] } } }
+  assert.deepEqual(options({ noSense: [{ ...none, confirmed: true }] }, richer), [['new', 1]], 'a new sense brings back the missing option alone; the written ones are not asked')
+  const extraOptions = [at(option, 3, 12, 'take part', ['w:take-part']), at(option, 8, 12, 'part', ['w:part']), at(option, 16, 19, 'the', ['w:the'])]
+  const mixed = { ...queue, items: [...queue.items, ...extraOptions] }
+  assert.deepEqual(options({}, mixed), [['game', 3], ['new', 3], ['take part', 3]], 'function words and words inside a phrase need no verdict')
+  assert.deepEqual(options({ skipLines: [{ ...extraOptions[0], paperId: 'p', pick: 'UNSURE' }] }, mixed), [['game', 3], ['new', 3]], 'an unsure phrase keeps the question held')
   assert.ok(out.items.every(item => item.paperId === 'p'), 'delta files carry the paper id at the top only')
   const [first] = rebuildItems({ ...queue, items: [{ ...queue.items[0], sentenceText: 'take part' }] }).items
   assert.equal(first.rowClass, 'short')

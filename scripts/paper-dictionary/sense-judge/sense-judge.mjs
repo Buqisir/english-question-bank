@@ -312,19 +312,33 @@ export function agentRow(item, entryId, senseId) {
     ...(item.staleSense ? { staleSense: item.staleSense } : {}) }
 }
 
-// 完形等选项一题四项同进同出（指导验收线程 12-22）：题包里 rowClass 是 cloze-option 的行要带 optionGroup（哪一题）
-// 和 optionGroupSize（这一题要写的处数，四项的实词全算上）。写出的处数不等于它，整包不发：只写一部分会漏答案。
-export function optionGroupProblem(rows) {
+// 完形选项按题写（指导验收线程 12-26，取代 12-22 的「四项同进同出」）：每个选项都有明确结论才写这一题，
+// 结论是判了义项、没有合适义（两个人都这么判）、没有词条、或按规则不判（虚词、被短语盖住）；还没判、拿不准、漏答的，整题不写。
+// 前提是 BUB-594（shared/paper-selection/clozeOption.mjs）：选项的词卡不标「本文」，判过没判过一个样子，缺一项不会漏答案。
+// 以后要在选项上恢复「本文」，先回来改这条。判的时候照旧四项一起看，放宽的只是写入。
+// 题包里 rowClass 是 cloze-option 的行带 optionGroup（哪一题）和 optionGroupSize（这一题还要有结论的处数）；
+// settled 是这包里两个人都判「没有合适义」的处数（optionKey → 处数），和写出的处数加起来要等于它，否则整包不发。
+const optionKey = row => row.rowClass === 'cloze-option' ? `${row.paperId}|${row.optionGroup}` : null
+export function settledOptions(answers, byIdx) {
+  const settled = new Map()
+  for (const idx of new Set(answers.filter(answer => answer.pick === 'NONE' && answer.second === 'NONE').map(answer => answer.idx))) {
+    const item = byIdx.get(idx)
+    // 短语答 NONE 只是放回里面的单词，单词还没判，不算有结论。
+    if (item && optionKey(item) && !isPhraseRow(item)) settled.set(optionKey(item), (settled.get(optionKey(item)) ?? 0) + 1)
+  }
+  return settled
+}
+export function optionGroupProblem(rows, settled = new Map()) {
   const groups = new Map()
   for (const row of rows) {
     if (row.rowClass !== 'cloze-option') continue
     if (!row.optionGroup || !Number.isInteger(row.optionGroupSize)) return `选项行缺 optionGroup 或 optionGroupSize：${row.paperId} ${row.blockKey}`
-    const group = groups.get(`${row.paperId}|${row.optionGroup}`) ?? { size: row.optionGroupSize, count: 0 }
+    const group = groups.get(optionKey(row)) ?? { size: row.optionGroupSize, count: settled.get(optionKey(row)) ?? 0 }
     if (group.size !== row.optionGroupSize) return `同一题的 optionGroupSize 不一致：${row.paperId} ${row.optionGroup}`
     group.count += 1
-    groups.set(`${row.paperId}|${row.optionGroup}`, group)
+    groups.set(optionKey(row), group)
   }
-  for (const [key, group] of groups) if (group.count !== group.size) return `选项要一题四项同进同出：${key} 应写 ${group.size} 处，实际 ${group.count} 处`
+  for (const [key, group] of groups) if (group.count !== group.size) return `选项要每项都有结论才写：${key} 应有 ${group.size} 处，实际 ${group.count} 处`
   return null
 }
 
@@ -479,10 +493,11 @@ export function stalePapers(papers, sweptLines, now = Date.now()) {
 // 没有合适义台账 no-sense.ndjson（指导验收线程 12-24）：Agent 判过「现有义项都不合适」的单词处，近邻、单义项、Agent 都不再判，
 // 免得撤掉的错义被自动写回来。行里记下当时看过的全部义项 { at, reason, senseIds, ...锚点 }；词条之后多了没看过的义项，这处自动放回重判。
 export const NO_SENSE_FILE = 'no-sense.ndjson'
-// Agent 题包里单词答 NONE 的记账行；短语走 phrase-skip，要重判的走 stale-none。同一处同一组义项只记一次。
+// Agent 题包里单词答 NONE 的记账行；短语走 phrase-skip，要重判的走 stale-none。同一处同一组义项只记一次；
+// 答案行带 second: 'NONE'（第二个人也这么判）的记 confirmed，完形选项只有这种才算有结论。
 export function noSenseLines(answers, known, at) {
-  const line = ({ item, note }) => ({ at, reason: note ?? 'agent-none', senseIds: item.entries.flatMap(entry => entry.senses.map(sense => sense.senseId)).sort(), ...anchorOf(item) })
-  const key = row => `${skipKey(row)}|${[...row.senseIds ?? []].sort().join()}`
+  const line = ({ item, note, second }) => ({ at, reason: note ?? 'agent-none', ...(second === 'NONE' ? { confirmed: true } : {}), senseIds: item.entries.flatMap(entry => entry.senses.map(sense => sense.senseId)).sort(), ...anchorOf(item) })
+  const key = row => `${skipKey(row)}|${Boolean(row.confirmed)}|${[...row.senseIds ?? []].sort().join()}`
   const seen = new Set(known.map(key))
   return answers.filter(({ item }) => !item.staleSense && !isPhraseRow(item)).map(line).filter(row => row.senseIds.length && !seen.has(key(row)))
 }
@@ -691,16 +706,15 @@ async function run(paperId, { work, dryRun = false, rowBudget = Infinity, stale 
 }
 
 // 同一目录再跑 apply 时接着写：上次已收下的（written.ndjson，同一处同一义项）不重发、不再进样本库。
-// 完形缺项的整题扣下（held），别的行照写；按上限切开时也不拆题。先看题全不全，再去掉写过的。
+// 完形有一项没结论的整题扣下（held），别的行照写；按上限切开时也不拆题。先看题全不全，再去掉写过的。
 const writtenKey = row => `${skipKey(row)}|${row.senseId}`
-const optionKey = row => row.rowClass === 'cloze-option' ? `${row.paperId}|${row.optionGroup}` : null
-export function applyPlan(rows, written = [], maxRows = Infinity) {
-  const counts = new Map()
+export function applyPlan(rows, written = [], maxRows = Infinity, settled = new Map()) {
+  const counts = new Map(settled)
   for (const row of rows) if (optionKey(row)) counts.set(optionKey(row), (counts.get(optionKey(row)) ?? 0) + 1)
   const short = row => row.optionGroup && Number.isInteger(row.optionGroupSize) && counts.get(optionKey(row)) < row.optionGroupSize
   const held = rows.filter(row => optionKey(row) && short(row))
   const whole = rows.filter(row => !held.includes(row))
-  const problem = optionGroupProblem(whole)
+  const problem = optionGroupProblem(whole, settled)
   if (problem) throw new Error(problem)
   const done = new Set(written.map(writtenKey))
   const todo = whole.filter(row => !done.has(writtenKey(row)))
@@ -742,7 +756,7 @@ async function apply(dir, { dryRun = false, maxRows = 5000 } = {}) {
     if (senseId !== answer.pick) rehomed += 1
     rows.push(agentRow(item, senseId.split('#')[0], senseId))
   }
-  // 选项按题同进同出，出包时已按短语拿掉单词，这里不再拆开它。
+  // 选项按题写，出包时已按短语拿掉单词，这里不再拆开它。
   const { inside } = splitInsidePhrase(rows.filter(row => row.rowClass !== 'cloze-option'), loadJudgedPhraseSpans(new Set(rows.map(row => row.paperId))))
   if (inside.length) {
     const drop = new Set(inside)
@@ -755,12 +769,12 @@ async function apply(dir, { dryRun = false, maxRows = 5000 } = {}) {
   if (withdrawn.length) say(`换不了的编号（明细在 ${path.join(dir, 'withdrawn.ndjson')}）：${[...new Set(withdrawn.map(row => row.pick))].join('、')}`)
   // 超出额度的答案存进 deferred.ndjson，下次用同一目录 apply 时不必重判。
   const writtenFile = path.join(dir, 'written.ndjson')
-  const plan = applyPlan(rows, readLines(writtenFile), maxRows)
+  const plan = applyPlan(rows, readLines(writtenFile), maxRows, settledOptions(answers, byIdx))
   const { deferred } = plan
   rows.splice(0, rows.length, ...plan.send)
   writeLines(path.join(dir, 'held-options.ndjson'), plan.held)
   if (plan.already) say(`上次已写回的 ${plan.already} 处不重发`)
-  if (plan.held.length) say(`完形整题没判全，扣下 ${plan.held.length} 处（${path.join(dir, 'held-options.ndjson')}）`)
+  if (plan.held.length) say(`完形有选项没结论，整题扣下 ${plan.held.length} 处（${path.join(dir, 'held-options.ndjson')}）`)
   writeLines(path.join(dir, 'deferred.ndjson'), deferred)
   if (deferred.length) say(`只写回前 ${maxRows} 处，其余 ${deferred.length} 处存进 ${path.join(dir, 'deferred.ndjson')}，留待以后`)
   writeLines(path.join(dir, 'new-senses.ndjson'), newSenses)
@@ -1435,7 +1449,7 @@ function agentPack(dirs, { maxRows = AGENT_PACK_DEFAULT_ROWS, priorityFile = nul
 // 全卷重建新增的待判处自动进清单（指导验收线程 12-24）。存储线程每次重建后把新增的处导进 <增量目录>/<日期>/papers/*.json
 // （契约 §7.1「重建增量文件」）。以前新词条的处只靠每日任务一天读 12 份卷慢慢捞、模拟卷又不进 Agent 题包，攒了 4.5 万处才发现。
 // 这里只读文件、不连服务器：真题模拟都收，虚词、已判短语里的词、台账里定过的处照样跳过，按来由分四类记数：
-// cloze-option 完形选项（一题四项同进同出）、new-entry 新词条、changed-text 这段文字没判过（多为返修段）、other 其余。
+// cloze-option 完形选项（每项都有结论才写这一题）、new-entry 新词条、changed-text 这段文字没判过（多为返修段）、other 其余。
 export const REBUILD_CLASSES = ['cloze-option', 'new-entry', 'changed-text', 'other']
 const blockHashKey = row => `${row.paperId}|${row.blockKey}|${row.blockHash}`
 const clozeQuestion = item => {
@@ -1453,7 +1467,9 @@ export function rebuildItems(delta, { skipLines = [], noSense = [], functionWord
   const queue = { ...delta, items: delta.items.map(item => ({ ...item, paperId: delta.paper.paperId })) }
   const isPhrase = item => (item.candidates ?? []).some(id => queue.entries?.[id]?.kind === 'phrase')
   const kept = dropNoSense(dropStaleNone(dropSkippedPhrases(queue, new Set(skipLines.map(skipKey)),
-    new Set(skipLines.filter(line => line.pick === 'UNSURE').map(skipKey))), staleNone), noSense)
+    new Set(skipLines.filter(line => line.pick === 'UNSURE').map(skipKey))), staleNone),
+    // 完形选项只有一个人判过「没有合适义」的重新出题，等第二个人判。
+    noSense.filter(line => line.confirmed || !clozeQuestion(line)))
   const held = phraseHold(kept, isPhrase)
   const skipped = { functionWords: 0, inPendingPhrase: 0 }
   const items = kept.items.filter(item => {
@@ -1461,9 +1477,10 @@ export function rebuildItems(delta, { skipLines = [], noSense = [], functionWord
     if (held(item)) { skipped.inPendingPhrase += 1; return false }
     return true
   })
-  // 项数按去掉台账之前的算：有一项判过「没有合适义」的题，剩下几项也不能单独写。
+  // 这一题还要有结论的处数：出题的，加上拿不准而挂起的短语（不在题包里，所以整题写不出去）。
+  // 虚词、短语盖住的词、两个人都判没有合适义的，已有结论，不算。
   const sizes = new Map()
-  for (const item of queue.items.filter(item => !item.candidates.every(id => functionWords.has(id)))) { const question = clozeQuestion(item); if (question) sizes.set(question, (sizes.get(question) ?? 0) + 1) }
+  for (const item of [...items, ...kept.heldPhrases ?? []]) { const question = clozeQuestion(item); if (question) sizes.set(question, (sizes.get(question) ?? 0) + 1) }
   return { skipped, items: items.map(item => {
     const question = clozeQuestion(item)
     return { ...packetItem(item, queue, 0), pendingClass: rebuildClass(item, { seenEntries, judgedBlocks }),
