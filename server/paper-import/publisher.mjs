@@ -26,6 +26,7 @@ import {
   beginPaperImportPublish,
   captureUnregisteredImportLatest,
   commitPaperImportLatestSwap,
+  isRollbackBackupName,
   publicPromotionLatest,
   proveRollbackTree,
   recoverPaperImportLatestSwap,
