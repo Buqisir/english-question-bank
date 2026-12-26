@@ -16,6 +16,7 @@ export const PAPER_BROWSE_PAGE_PARTS = [
   new URL('../../app/src/features/paper-browse/lectureSelection.ts', import.meta.url),
   new URL('../../app/src/features/paper-browse/useProjector.ts', import.meta.url),
   new URL('../../app/src/features/paper-browse/useLectureAnalysis.ts', import.meta.url),
+  new URL('../../app/src/features/paper-browse/useSimilarRail.ts', import.meta.url),
 ]
 
 export function readPaperBrowsePageSource() {
