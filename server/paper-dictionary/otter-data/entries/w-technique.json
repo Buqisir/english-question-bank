@@ -47,86 +47,14 @@
   },
   "senses": [
     {
-      "senseId": "w:technique#s1",
-      "pos": "n.",
-      "glossZh": "技巧",
-      "pronunciationId": "w:technique#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 9,
-        "mock": 53
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:technique#e-f3dae889d6cd87d5",
-          "text": "This college-level course in creative storytelling functions as an introduction to a variety of storytelling techniques that appear in different forms of creative writing, such as short fiction and playwriting.",
-          "source": {
-            "paperId": "paper-gaokao-2021-eight-provinces-jan",
-            "paperTitle": "2021年1月八省联考英语",
-            "groupId": "group:paper-gaokao-2021-eight-provinces-jan:reading-a",
-            "locator": {
-              "paragraph": 15,
-              "paragraphId": "block:paper-gaokao-2021-eight-provinces-jan:reading-a:15",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 109,
-            "end": 119
-          }
-        },
-        {
-          "exampleId": "w:technique#e-c77fba1a1a373e28",
-          "text": "I used classical techniques, translated from my college days spent in the darkroom into Photoshop, to achieve the black-and-white image (图像).",
-          "source": {
-            "paperId": "paper-gaokao-2021-national-a",
-            "paperTitle": "2021年普通高等学校招生全国统一考试（全国甲卷）",
-            "groupId": "group:paper-gaokao-2021-national-a:reading-a",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-gaokao-2021-national-a:reading-a:figure-8f50d0ac5d38cb0b:cell-1-2",
-              "sentence": 3
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 17,
-            "end": 27
-          }
-        },
-        {
-          "exampleId": "w:technique#e-827950863e083d10",
-          "text": "Good shooting techniques.",
-          "source": {
-            "paperId": "paper-gaokao-2023-national-b",
-            "paperTitle": "2023 年普通高等学校招生全国统一考试英语（全国乙卷）",
-            "groupId": "group:paper-gaokao-2023-national-b:reading-b",
-            "locator": {
-              "question": 25,
-              "questionId": "question:paper-gaokao-2023-national-b:25",
-              "option": "B",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 14,
-            "end": 24
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:technique#s2",
       "pos": "n.",
-      "glossZh": "具体方法",
+      "glossZh": "技巧；技术；方法",
       "pronunciationId": "w:technique#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 10,
-        "mock": 102
+        "gaokao": 19,
+        "mock": 155
       },
       "folded": false,
       "examples": [
@@ -191,6 +119,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

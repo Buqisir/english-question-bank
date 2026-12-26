@@ -129,12 +129,12 @@
     {
       "senseId": "w:same#s2",
       "pos": "adj.",
-      "glossZh": "相同的",
+      "glossZh": "相同的；一样的",
       "pronunciationId": "w:same#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 19,
-        "mock": 76
+        "gaokao": 25,
+        "mock": 87
       },
       "folded": false,
       "examples": [
@@ -269,77 +269,6 @@
       ]
     },
     {
-      "senseId": "w:same#s4",
-      "pos": "adj.",
-      "glossZh": "一样的（作表语）",
-      "pronunciationId": "w:same#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 6,
-        "mock": 11
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:same#e-25678c9181cd11e4",
-          "text": "Is comprehension the same whether a person reads a text onscreen or on paper?",
-          "source": {
-            "paperId": "paper-gaokao-2024-i",
-            "paperTitle": "2024年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
-            "groupId": "group:paper-gaokao-2024-i:reading-c",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-gaokao-2024-i:reading-c:1",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 21,
-            "end": 25
-          }
-        },
-        {
-          "exampleId": "w:same#e-9cd04e2913625894",
-          "text": "However, for maximizing learning where mental focus and reflection are called for, educators shouldn’t assume all media are the same, even when they contain identical words.",
-          "source": {
-            "paperId": "paper-gaokao-2024-i",
-            "paperTitle": "2024年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
-            "groupId": "group:paper-gaokao-2024-i:reading-c",
-            "locator": {
-              "paragraph": 6,
-              "paragraphId": "block:paper-gaokao-2024-i:reading-c:6",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 128,
-            "end": 132
-          }
-        },
-        {
-          "exampleId": "w:same#e-8635b7e2e75f55b3",
-          "text": "It was the same each day, part of her __44__.",
-          "source": {
-            "paperId": "paper-gaokao-2025-eight-provinces-jan",
-            "paperTitle": "2025年高考综合改革适应性演练英语",
-            "groupId": "group:paper-gaokao-2025-eight-provinces-jan:cloze",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-gaokao-2025-eight-provinces-jan:cloze:1",
-              "sentence": 4
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 11,
-            "end": 15
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:same#s7",
       "pos": "adv.",
       "glossZh": "同样地",
@@ -379,8 +308,8 @@
       "reason": "同形缩写"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-26",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

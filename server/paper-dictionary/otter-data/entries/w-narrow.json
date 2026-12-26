@@ -235,12 +235,12 @@
     {
       "senseId": "w:narrow#s4",
       "pos": "v.",
-      "glossZh": "使缩小",
+      "glossZh": "（使）缩小；（使）变窄",
       "pronunciationId": "w:narrow#p-main",
       "origin": "mock",
       "counts": {
         "gaokao": 0,
-        "mock": 14
+        "mock": 19
       },
       "folded": false,
       "examples": [
@@ -282,21 +282,7 @@
             "start": 0,
             "end": 6
           }
-        }
-      ]
-    },
-    {
-      "senseId": "w:narrow#s5",
-      "pos": "v.",
-      "glossZh": "变窄",
-      "pronunciationId": "w:narrow#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 5
-      },
-      "folded": false,
-      "examples": [
+        },
         {
           "exampleId": "w:narrow#e-33873bb4c70bb2db",
           "text": "Their gill arch (鳃弓) system forms a structure that is widest at the mouth and narrows towards the gullet (食道).",
@@ -358,6 +344,6 @@
       "reason": "语言学、纺织或编程术语"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

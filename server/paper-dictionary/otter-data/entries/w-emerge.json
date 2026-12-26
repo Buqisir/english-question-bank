@@ -136,12 +136,12 @@
     {
       "senseId": "w:emerge#s2",
       "pos": "v.",
-      "glossZh": "开始出现",
+      "glossZh": "出现；显现；形成",
       "pronunciationId": "w:emerge#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 2,
-        "mock": 57
+        "gaokao": 3,
+        "mock": 71
       },
       "folded": false,
       "examples": [
@@ -205,77 +205,6 @@
       ]
     },
     {
-      "senseId": "w:emerge#s3",
-      "pos": "v.",
-      "glossZh": "逐渐显露",
-      "pronunciationId": "w:emerge#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 1,
-        "mock": 14
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:emerge#e-c12eb74d3a8656ec",
-          "text": "Across the 320 submissions, a pattern of categories the researchers call a “nature language\" began to emerge.",
-          "source": {
-            "paperId": "paper-gaokao-2023-ii",
-            "paperTitle": "2023年普通高等学校招生全国统一考试英语（新课标Ⅱ卷）",
-            "groupId": "group:paper-gaokao-2023-ii:reading-d",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-gaokao-2023-ii:reading-d:4",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 102,
-            "end": 108
-          }
-        },
-        {
-          "exampleId": "w:emerge#e-6bd2d2aeb1737637",
-          "text": "If stronger evidence emerges that AI makes people less intelligent, will they care?",
-          "source": {
-            "paperId": "paper-mock-chongqing-bashu-2026-10-first",
-            "paperTitle": "重庆市巴蜀中学高2026届第一次质量检测",
-            "groupId": "group:paper-mock-chongqing-bashu-2026-10-first:reading-d",
-            "locator": {
-              "paragraph": 7,
-              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-d:7",
-              "sentence": 3
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 21,
-            "end": 28
-          }
-        },
-        {
-          "exampleId": "w:emerge#e-fe0a66be2c9e3500",
-          "text": "Then the deeper truth emerged: harmless Dismorphia had evolved to copy the bright warning colours of the Heliconius.",
-          "source": {
-            "paperId": "paper-mock-guangdong-guangzhou-2026-03-first",
-            "paperTitle": "2026年广州市普通高中毕业班综合测试（一）英语试卷",
-            "groupId": "group:paper-mock-guangdong-guangzhou-2026-03-first:reading-b",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-mock-guangdong-guangzhou-2026-03-first:reading-b:3",
-              "sentence": 6
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 22,
-            "end": 29
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:emerge#s-new-cbf74deebd778c74",
       "pos": "adj.",
       "form": "emerging",
@@ -290,6 +219,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 4,
-  "updatedAt": "2026-12-23"
+  "version": 5,
+  "updatedAt": "2026-12-26"
 }

@@ -204,85 +204,14 @@
       ]
     },
     {
-      "senseId": "w:transport#s3",
-      "pos": "n.",
-      "glossZh": "运输",
-      "pronunciationId": "w:transport#p-noun",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 5,
-        "mock": 5
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:transport#e-83a20ed8ff52d259",
-          "text": "For nearly a decade now, Merebeth has been a self-employed pet transport specialist.",
-          "source": {
-            "paperId": "paper-gaokao-2022-zhejiang-jan",
-            "paperTitle": "2022年1月浙江高考英语",
-            "groupId": "group:paper-gaokao-2022-zhejiang-jan:reading-a",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-gaokao-2022-zhejiang-jan:reading-a:1",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 63,
-            "end": 72
-          }
-        },
-        {
-          "exampleId": "w:transport#e-d8e5d63742771bff",
-          "text": "If she wants to visit a new place, she will simply find a pet with transport needs there.",
-          "source": {
-            "paperId": "paper-gaokao-2022-zhejiang-jan",
-            "paperTitle": "2022年1月浙江高考英语",
-            "groupId": "group:paper-gaokao-2022-zhejiang-jan:reading-a",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-gaokao-2022-zhejiang-jan:reading-a:2",
-              "sentence": 3
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 67,
-            "end": 76
-          }
-        },
-        {
-          "exampleId": "w:transport#e-14909493cd71b697",
-          "text": "The results showed that more than half of the emissions (排放) in laboratories like ours came from the production, transport, and technical services linked to lab supplies and equipment.",
-          "source": {
-            "paperId": "paper-mock-anhui-hefei-2026-04-second-teaching-quality-test",
-            "paperTitle": "2026年合肥市高三第二次教学质量检测英语试卷",
-            "groupId": "group:paper-mock-anhui-hefei-2026-04-second-teaching-quality-test:reading-b",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-mock-anhui-hefei-2026-04-second-teaching-quality-test:reading-b:4",
-              "sentence": 3
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 113,
-            "end": 122
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:transport#s4",
       "pos": "n.",
-      "glossZh": "交通运输",
+      "glossZh": "运输；交通运输",
       "pronunciationId": "w:transport#p-noun",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 11,
-        "mock": 35
+        "gaokao": 16,
+        "mock": 40
       },
       "folded": false,
       "examples": [
@@ -352,6 +281,6 @@
       "reason": "历史或专业义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

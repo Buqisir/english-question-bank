@@ -140,12 +140,12 @@
     {
       "senseId": "w:influence#s2",
       "pos": "n.",
-      "glossZh": "影响；作用",
+      "glossZh": "影响；影响力；有影响的人或因素",
       "pronunciationId": "w:influence#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 10,
-        "mock": 56
+        "gaokao": 12,
+        "mock": 72
       },
       "folded": false,
       "examples": [
@@ -207,111 +207,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:influence#s3",
-      "pos": "n.",
-      "glossZh": "影响力",
-      "pronunciationId": "w:influence#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 1,
-        "mock": 13
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:influence#e-5ab48ce47973c83d",
-          "text": "BMF’s global influence.",
-          "source": {
-            "paperId": "paper-gaokao-2024-ii",
-            "paperTitle": "2024年普通高等学校招生全国统一考试英语（新课标II卷）",
-            "groupId": "group:paper-gaokao-2024-ii:reading-c",
-            "locator": {
-              "question": 31,
-              "questionId": "question:paper-gaokao-2024-ii:31",
-              "option": "C",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 13,
-            "end": 22
-          }
-        },
-        {
-          "exampleId": "w:influence#e-1071255a4c37a44a",
-          "text": "With the help of its online influence, Mcvilly and her team are working to build partnerships with sympathetic entrepreneurs and donors to further boost community goals, including tailored mental health and disability support.",
-          "source": {
-            "paperId": "paper-mock-2026-01-shandong-jinan-gaosan-first",
-            "paperTitle": "济南市2026届高三第一次模拟考试",
-            "groupId": "group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b:3",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 28,
-            "end": 37
-          }
-        },
-        {
-          "exampleId": "w:influence#e-b879d0a130e9d57d",
-          "text": "The government has been expanding visa-free access to boost tourism, the economy, and its global influence.",
-          "source": {
-            "paperId": "paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan",
-            "paperTitle": "A10联盟2026届高三上学期9月学情诊断高三英语试题",
-            "groupId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c:2",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 97,
-            "end": 106
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:influence#s4",
-      "pos": "n.",
-      "glossZh": "产生影响的人或因素",
-      "pronunciationId": "w:influence#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 1,
-        "mock": 3
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:influence#e-845c6aececcf1cee",
-          "text": "Of course, our brains can decline as we grow older for lots of reasons-including other environmental influences or genetic factors.",
-          "source": {
-            "paperId": "paper-gaokao-2020-zhejiang-jul",
-            "paperTitle": "2020 年 7 月浙江高考英语",
-            "groupId": "group:paper-gaokao-2020-zhejiang-jul:reading-c",
-            "locator": {
-              "paragraph": 6,
-              "paragraphId": "block:paper-gaokao-2020-zhejiang-jul:reading-c:6",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 101,
-            "end": 111
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -320,6 +215,6 @@
       "reason": "占星或物理专门用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

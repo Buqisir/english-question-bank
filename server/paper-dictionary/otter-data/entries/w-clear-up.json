@@ -58,8 +58,8 @@
       "tags": []
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-12-18",
+  "version": 3,
+  "updatedAt": "2026-12-26",
   "headword": "clear (sth) up",
   "senses": [
     {
@@ -222,7 +222,7 @@
     {
       "senseId": "w:clear-up#s3",
       "pos": "短语",
-      "glossZh": "使（症状）消退",
+      "glossZh": "（症状、皮疹等）（使）消退",
       "origin": "mock",
       "folded": false,
       "legacySenseIds": [],
@@ -262,19 +262,6 @@
       "counts": {
         "gaokao": 0,
         "mock": 1
-      }
-    },
-    {
-      "senseId": "w:clear-up#s4",
-      "pos": "短语",
-      "glossZh": "（症状、皮疹等）消退",
-      "origin": "dictionary",
-      "folded": true,
-      "legacySenseIds": [],
-      "examples": [],
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
       }
     },
     {

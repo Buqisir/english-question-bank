@@ -141,12 +141,12 @@
     {
       "senseId": "w:interview#s2",
       "pos": "n.",
-      "glossZh": "面试",
+      "glossZh": "面试；面谈",
       "pronunciationId": "w:interview#p-main",
       "origin": "gaokao",
       "counts": {
         "gaokao": 1,
-        "mock": 53
+        "mock": 54
       },
       "folded": false,
       "examples": [
@@ -308,39 +308,6 @@
       },
       "folded": true,
       "examples": []
-    },
-    {
-      "senseId": "w:interview#s6",
-      "pos": "n.",
-      "glossZh": "（审查申请时的）面谈",
-      "pronunciationId": "w:interview#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:interview#e-cc8ffff58d135b3a",
-          "text": "Kasper Juul Eriksen, a Danish man living legally in Mississippi with his American wife and four kids, thought his immigration interview would be routine.",
-          "source": {
-            "paperId": "paper-mock-zhejiang-school-consortium-2025-09-senior-three-joint-exam",
-            "paperTitle": "2025-2026学年第一学期浙江省名校协作体试题 高三英语试题",
-            "groupId": "group:paper-mock-zhejiang-school-consortium-2025-09-senior-three-joint-exam:cloze",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-mock-zhejiang-school-consortium-2025-09-senior-three-joint-exam:cloze:1",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 126,
-            "end": 135
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -349,6 +316,6 @@
       "reason": "行业语境用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

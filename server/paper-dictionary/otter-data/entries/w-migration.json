@@ -48,12 +48,12 @@
     {
       "senseId": "w:migration#s1",
       "pos": "n.",
-      "glossZh": "动物迁徙",
+      "glossZh": "迁徙；迁移",
       "pronunciationId": "w:migration#p-main",
       "origin": "gaokao",
       "counts": {
         "gaokao": 1,
-        "mock": 15
+        "mock": 16
       },
       "folded": false,
       "examples": [
@@ -117,39 +117,6 @@
       ]
     },
     {
-      "senseId": "w:migration#s2",
-      "pos": "n.",
-      "glossZh": "人口迁移",
-      "pronunciationId": "w:migration#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:migration#e-cc529603348f39e6",
-          "text": "Food and music – they both nourish and sustain us in different ways as powerful accesses of heart and soul, migration and memory, lineage and legacy.",
-          "source": {
-            "paperId": "paper-mock-hubei-suizhou-2026-01-senior-three-quality-assessment",
-            "paperTitle": "2026年1月随州市普通高中高三年级质量检测 英语试卷",
-            "groupId": "group:paper-mock-hubei-suizhou-2026-01-senior-three-quality-assessment:reading-b",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-mock-hubei-suizhou-2026-01-senior-three-quality-assessment:reading-b:1",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 108,
-            "end": 117
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:migration#s3",
       "pos": "n.",
       "glossZh": "从一个系统转移到另一个系统",
@@ -182,6 +149,6 @@
       "reason": "生物学术语"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

@@ -54,12 +54,12 @@
     {
       "senseId": "w:endangered#s1",
       "pos": "adj.",
-      "glossZh": "濒临灭绝的",
+      "glossZh": "濒临灭绝的；濒危的",
       "pronunciationId": "w:endangered#p-main",
       "origin": "gaokao",
       "counts": {
         "gaokao": 11,
-        "mock": 27
+        "mock": 29
       },
       "folded": false,
       "examples": [
@@ -121,43 +121,9 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:endangered#s2",
-      "pos": "adj.",
-      "glossZh": "面临危险的",
-      "pronunciationId": "w:endangered#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 2
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:endangered#e-52dde35b8fd86082",
-          "text": "Endangered rainforests.",
-          "source": {
-            "paperId": "paper-mock-henan-zhengzhou-2026-01-first",
-            "paperTitle": "郑州市2026年高中毕业年级第一次质量预测高三英语适应性试题",
-            "groupId": "group:paper-mock-henan-zhengzhou-2026-01-first:listening.short-dialogue",
-            "locator": {
-              "question": 5,
-              "questionId": "question:listening:5",
-              "option": "C",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 0,
-            "end": 10
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

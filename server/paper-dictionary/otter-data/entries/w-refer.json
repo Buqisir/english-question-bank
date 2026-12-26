@@ -65,25 +65,12 @@
     {
       "senseId": "w:refer#s5",
       "pos": "v.",
-      "glossZh": "转介（病人等）",
+      "glossZh": "转交；转介",
       "pronunciationId": "w:refer#p-main",
       "origin": "mock",
       "counts": {
         "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": []
-    },
-    {
-      "senseId": "w:refer#s6",
-      "pos": "v.",
-      "glossZh": "提交给（某人或机构）处理",
-      "pronunciationId": "w:refer#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
+        "mock": 2
       },
       "folded": false,
       "examples": []
@@ -108,8 +95,8 @@
       "reason": "计算机术语"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-23",
+  "version": 5,
+  "updatedAt": "2026-12-26",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

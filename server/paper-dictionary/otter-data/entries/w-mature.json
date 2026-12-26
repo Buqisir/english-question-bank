@@ -201,12 +201,12 @@
     {
       "senseId": "w:mature#s3",
       "pos": "v.",
-      "glossZh": "发育成熟",
+      "glossZh": "成熟；长成",
       "pronunciationId": "w:mature#p-main",
       "origin": "gaokao",
       "counts": {
         "gaokao": 1,
-        "mock": 2
+        "mock": 15
       },
       "folded": false,
       "examples": [
@@ -247,74 +247,7 @@
             "start": 151,
             "end": 158
           }
-        }
-      ]
-    },
-    {
-      "senseId": "w:mature#s4",
-      "pos": "v.",
-      "glossZh": "性格变得成熟",
-      "pronunciationId": "w:mature#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 2
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:mature#e-5a9d8779b3ba395d",
-          "text": "He matured into a confident, tough young man, bearing the small scars of a normal childhood.",
-          "source": {
-            "paperId": "paper-mock-hubei-eleven-schools-2026-03-senior-three-march-monthly-exam",
-            "paperTitle": "湖北十一校2026届高三三月月考英语试题",
-            "groupId": "group:paper-mock-hubei-eleven-schools-2026-03-senior-three-march-monthly-exam:reading-b",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-mock-hubei-eleven-schools-2026-03-senior-three-march-monthly-exam:reading-b:4",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 3,
-            "end": 10
-          }
         },
-        {
-          "exampleId": "w:mature#e-f3e6ea3f36bf04e2",
-          "text": "Doing Sports: Experiences to Help Me Mature",
-          "source": {
-            "paperId": "paper-mock-shandong-qingdao-2026-05-third-adaptive-test",
-            "paperTitle": "青岛市2026年高三年级第三次适应性检测",
-            "groupId": "group:paper-mock-shandong-qingdao-2026-05-third-adaptive-test:reading-b",
-            "locator": {
-              "question": 27,
-              "questionId": "question:paper-mock-shandong-qingdao-2026-05-third-adaptive-test:27",
-              "option": "A",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 37,
-            "end": 43
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:mature#s5",
-      "pos": "v.",
-      "glossZh": "发展成熟",
-      "pronunciationId": "w:mature#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 11
-      },
-      "folded": false,
-      "examples": [
         {
           "exampleId": "w:mature#e-a7ac3bb529efccba",
           "text": "Patience is needed as the system matures.",
@@ -333,44 +266,6 @@
           "target": {
             "start": 33,
             "end": 40
-          }
-        },
-        {
-          "exampleId": "w:mature#e-24b5c77aeedf3f26",
-          "text": "Perhaps contrary to some international perceptions, Chinese education has matured and followed a progressive curve in its development, finding better pathways to high performance, creativity and innovation, eschewing old models of rote (死记硬背) and repetition.",
-          "source": {
-            "paperId": "paper-mock-import-20261026-n123",
-            "paperTitle": "黄冈市2025年秋季高三年级期末考试英语试卷",
-            "groupId": "group:paper-mock-import-20261026-n123:reading-b",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-mock-import-20261026-n123:reading-b:2",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 74,
-            "end": 81
-          }
-        },
-        {
-          "exampleId": "w:mature#e-70a9e189bd444d58",
-          "text": "“In this moment in the evolution (进化) of LLMs, looking at word distribution is the right methodology to understand how the technology is affecting the way we communicate,” he says, “But as the models mature, these distributions are going to be harder to distinguish.” Scientists may need to look at broader linguistic trends beyond word choice, such as sentence structure and how ideas are presented.",
-          "source": {
-            "paperId": "paper-mock-shandong-qingdao-2026-sep-opening",
-            "paperTitle": "青岛市2026届高三上学期开学考试英语",
-            "groupId": "group:paper-mock-shandong-qingdao-2026-sep-opening:reading-d",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-mock-shandong-qingdao-2026-sep-opening:reading-d:5",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 200,
-            "end": 206
           }
         }
       ]
@@ -428,6 +323,6 @@
       "reason": "专门用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

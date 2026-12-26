@@ -82,12 +82,12 @@
     {
       "senseId": "w:choice#s1",
       "pos": "n.",
-      "glossZh": "选择；抉择（做出的决定）",
+      "glossZh": "选择；挑选；选择权；选择的余地",
       "pronunciationId": "w:choice#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 17,
-        "mock": 128
+        "gaokao": 23,
+        "mock": 144
       },
       "folded": false,
       "examples": [
@@ -141,77 +141,6 @@
               "paragraph": 1,
               "paragraphId": "block:paper-gaokao-2026-ii:reading-c:1",
               "sentence": 4
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 48,
-            "end": 54
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:choice#s2",
-      "pos": "n.",
-      "glossZh": "选择权；选择的余地",
-      "pronunciationId": "w:choice#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 6,
-        "mock": 16
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:choice#e-eaa04bccd2c8722e",
-          "text": "“I gave him the choice to run or not, and let him decide.”",
-          "source": {
-            "paperId": "paper-gaokao-2022-i",
-            "paperTitle": "2022年普通高等学校招生全国统一考试英语（新高考Ⅰ卷）",
-            "groupId": "group:paper-gaokao-2022-i:writing-continuation",
-            "locator": {
-              "paragraph": 5,
-              "paragraphId": "writing-continuation-5",
-              "sentence": 3
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 16,
-            "end": 22
-          }
-        },
-        {
-          "exampleId": "w:choice#e-4c38789abfb6355d",
-          "text": "After all, I had left him little choice.",
-          "source": {
-            "paperId": "paper-gaokao-2025-i",
-            "paperTitle": "2025年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
-            "groupId": "group:paper-gaokao-2025-i:writing-continuation",
-            "locator": {
-              "paragraph": 6,
-              "paragraphId": "block:paper-gaokao-2025-i:writing-continuation:6",
-              "sentence": 5
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 33,
-            "end": 39
-          }
-        },
-        {
-          "exampleId": "w:choice#e-3edbf5a04d01e2c4",
-          "text": "Unable to keep my eyes open, I decided I had no choice but to finish my homework the next morning.",
-          "source": {
-            "paperId": "paper-gaokao-2026-ii",
-            "paperTitle": "2026年普通高等学校招生全国统一考试（全国II卷）英语学科试题卷",
-            "groupId": "group:paper-gaokao-2026-ii:writing-continuation",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-gaokao-2026-ii:writing-continuation:4",
-              "sentence": 3
             }
           },
           "tier": "gaokao",
@@ -333,6 +262,6 @@
       "reason": "数学术语、缩写或专名"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-12-21"
+  "version": 4,
+  "updatedAt": "2026-12-26"
 }

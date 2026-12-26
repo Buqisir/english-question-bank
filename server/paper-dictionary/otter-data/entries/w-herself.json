@@ -52,12 +52,12 @@
     {
       "senseId": "w:herself#s1",
       "pos": "pron.",
-      "glossZh": "她自己（反身）",
+      "glossZh": "她自己",
       "pronunciationId": "w:herself#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 8,
-        "mock": 60
+        "gaokao": 12,
+        "mock": 80
       },
       "folded": false,
       "examples": [
@@ -121,63 +121,11 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:herself#s2",
-      "pos": "pron.",
-      "glossZh": "她亲自（强调）",
-      "pronunciationId": "w:herself#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 4,
-        "mock": 20
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:herself#e-eb66af6c25fce396",
-          "text": "It didn’t take long for Merebeth to decide to drive the dog there herself.",
-          "source": {
-            "paperId": "paper-gaokao-2022-zhejiang-jan",
-            "paperTitle": "2022年1月浙江高考英语",
-            "groupId": "group:paper-gaokao-2022-zhejiang-jan:reading-a",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-gaokao-2022-zhejiang-jan:reading-a:1",
-              "sentence": 8
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 66,
-            "end": 73
-          }
-        },
-        {
-          "exampleId": "w:herself#e-d07e94ccfa7c5c57",
-          "text": "Skilled at putting up shelves and piecing together furniture, she never pays someone else to do a job she can do herself.",
-          "source": {
-            "paperId": "paper-gaokao-2023-national-a",
-            "paperTitle": "2023 年普通高等学校招生全国统一考试英语（全国甲卷）",
-            "groupId": "group:paper-gaokao-2023-national-a:reading-b",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-gaokao-2023-national-a:reading-b:1",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 113,
-            "end": 120
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-26",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

@@ -68,12 +68,12 @@
     {
       "senseId": "w:improve#s1",
       "pos": "v.",
-      "glossZh": "改善；提高（某事物）",
+      "glossZh": "（使）改善；提高；进步",
       "pronunciationId": "w:improve#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 55,
-        "mock": 177
+        "gaokao": 58,
+        "mock": 196
       },
       "folded": false,
       "examples": [
@@ -136,77 +136,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:improve#s2",
-      "pos": "v.",
-      "glossZh": "变好；进步",
-      "pronunciationId": "w:improve#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 3,
-        "mock": 19
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:improve#e-8171557495c3fa3b",
-          "text": "There’s no better way to improve than to put in those brush miles.",
-          "source": {
-            "paperId": "paper-gaokao-2023-ii",
-            "paperTitle": "2023年普通高等学校招生全国统一考试英语（新课标Ⅱ卷）",
-            "groupId": "group:paper-gaokao-2023-ii:seven-choices",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-gaokao-2023-ii:seven-choices:3",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 25,
-            "end": 32
-          }
-        },
-        {
-          "exampleId": "w:improve#e-525918b2b39fef29",
-          "text": "Then he tried acupuncture, an ancient Chinese practice, and was amazed that he improved after two or three treatments.",
-          "source": {
-            "paperId": "paper-gaokao-2024-i",
-            "paperTitle": "2024年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
-            "groupId": "group:paper-gaokao-2024-i:reading-b",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-gaokao-2024-i:reading-b:2",
-              "sentence": 4
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 79,
-            "end": 87
-          }
-        },
-        {
-          "exampleId": "w:improve#e-71f949b3b9285c83",
-          "text": "He reports that his students are taking more care with their work, and their self-confidence has improved as well.",
-          "source": {
-            "paperId": "paper-gaokao-2024-nine-provinces-jan",
-            "paperTitle": "2024年1月九省联考英语",
-            "groupId": "group:paper-gaokao-2024-nine-provinces-jan:grammar-fill",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-gaokao-2024-nine-provinces-jan:grammar-fill:4",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 97,
-            "end": 105
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -215,8 +144,8 @@
       "reason": "旧义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-26",
   "relatedPhrases": [
     "w:improve-on"
   ]

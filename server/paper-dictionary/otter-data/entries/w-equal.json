@@ -302,66 +302,14 @@
       ]
     },
     {
-      "senseId": "w:equal#s5",
-      "pos": "v.",
-      "glossZh": "等于",
-      "pronunciationId": "w:equal#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 3
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:equal#e-852bba3d8113a798",
-          "text": "For instance, people in America aged 16-24 averaged 7 hours 3 minutes online per day, equaling roughly 17 years of adult life.",
-          "source": {
-            "paperId": "paper-mock-guangdong-shantou-2026-01-final",
-            "paperTitle": "汕头市2025-2026学年度普通高中毕业班教学质量监测英语",
-            "groupId": "group:paper-mock-guangdong-shantou-2026-01-final:reading-c",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-mock-guangdong-shantou-2026-01-final:reading-c:4",
-              "sentence": 3
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 86,
-            "end": 94
-          }
-        },
-        {
-          "exampleId": "w:equal#e-13cceb4e9dc44169",
-          "text": "Her decision __41__ everyone as the trail equals sixteen Mount Everests in length.",
-          "source": {
-            "paperId": "paper-mock-jiangsu-xuzhou-huaian-suqian-lianyungang-2026-01-senior-three-first-survey-test",
-            "paperTitle": "江苏省徐州、淮安、宿迁、连云港四地市2026届高三年级第一次调研测试英语试卷",
-            "groupId": "group:paper-mock-jiangsu-xuzhou-huaian-suqian-lianyungang-2026-01-senior-three-first-survey-test:cloze",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-mock-jiangsu-xuzhou-huaian-suqian-lianyungang-2026-01-senior-three-first-survey-test:cloze:1",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 42,
-            "end": 48
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:equal#s6",
       "pos": "v.",
-      "glossZh": "等同于",
+      "glossZh": "等于；等同于",
       "pronunciationId": "w:equal#p-main",
       "origin": "mock",
       "counts": {
         "gaokao": 0,
-        "mock": 9
+        "mock": 12
       },
       "folded": false,
       "examples": [
@@ -402,6 +350,25 @@
             "start": 19,
             "end": 24
           }
+        },
+        {
+          "exampleId": "w:equal#e-852bba3d8113a798",
+          "text": "For instance, people in America aged 16-24 averaged 7 hours 3 minutes online per day, equaling roughly 17 years of adult life.",
+          "source": {
+            "paperId": "paper-mock-guangdong-shantou-2026-01-final",
+            "paperTitle": "汕头市2025-2026学年度普通高中毕业班教学质量监测英语",
+            "groupId": "group:paper-mock-guangdong-shantou-2026-01-final:reading-c",
+            "locator": {
+              "paragraph": 4,
+              "paragraphId": "block:paper-mock-guangdong-shantou-2026-01-final:reading-c:4",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 86,
+            "end": 94
+          }
         }
       ]
     },
@@ -425,6 +392,6 @@
       "reason": "音乐术语"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

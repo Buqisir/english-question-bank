@@ -45,12 +45,12 @@
     {
       "senseId": "w:myself#s1",
       "pos": "pron.",
-      "glossZh": "我自己（反身宾语）",
+      "glossZh": "我自己",
       "pronunciationId": "w:myself#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 16,
-        "mock": 179
+        "gaokao": 17,
+        "mock": 196
       },
       "folded": false,
       "examples": [
@@ -112,58 +112,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:myself#s2",
-      "pos": "pron.",
-      "glossZh": "我亲自（表强调）",
-      "pronunciationId": "w:myself#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 1,
-        "mock": 17
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:myself#e-ab7f09a5e2475dd7",
-          "text": "My brother, of course, raced off to be with his friends, while I had plenty to do myself.",
-          "source": {
-            "paperId": "paper-gaokao-2020-zhejiang-jul",
-            "paperTitle": "2020 年 7 月浙江高考英语",
-            "groupId": "group:paper-gaokao-2020-zhejiang-jul:seven-choices",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-gaokao-2020-zhejiang-jul:seven-choices:4",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 82,
-            "end": 88
-          }
-        },
-        {
-          "exampleId": "w:myself#e-65ba5f6a17e9c4be",
-          "text": "I designed the decorations on the bike myself.” The bike was covered with colorful ribbons (丝带) and small handmade decorations, and everyone seemed deeply impressed.",
-          "source": {
-            "paperId": "paper-mock-fujian-nanping-2026-05-second-adaptability-exam-v2",
-            "paperTitle": "南平市2026届高三年级第二次适应性练习卷 英语试题",
-            "groupId": "group:paper-mock-fujian-nanping-2026-05-second-adaptability-exam-v2:writing-continuation",
-            "locator": {
-              "paragraph": 5,
-              "paragraphId": "block:paper-mock-fujian-nanping-2026-05-second-adaptability-exam-v2:writing-continuation:5",
-              "sentence": 4
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 39,
-            "end": 45
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -172,8 +120,8 @@
       "reason": "不属于现代标准用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-26",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

@@ -66,12 +66,12 @@
     {
       "senseId": "w:motion#s1",
       "pos": "n.",
-      "glossZh": "移动；运动",
+      "glossZh": "移动；运动；动作",
       "pronunciationId": "w:motion#p-main",
       "origin": "mock",
       "counts": {
         "gaokao": 0,
-        "mock": 45
+        "mock": 51
       },
       "folded": false,
       "examples": [
@@ -136,77 +136,6 @@
       ]
     },
     {
-      "senseId": "w:motion#s2",
-      "pos": "n.",
-      "glossZh": "动作",
-      "pronunciationId": "w:motion#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 6
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:motion#e-a0650ebe9013dba1",
-          "text": "Such a meeting took place in January 2025 in Switzerland, where Chung presented Spectral, a performative art installation featuring painting by robotic arms whose motions are guided by AI that combines data from earlier works with real-time input from an electroencephalogram (脑电图).",
-          "source": {
-            "paperId": "paper-mock-chongqing-bashu-2026-05-ninth",
-            "paperTitle": "巴蜀中学2026届高考适应性月考卷（九）",
-            "groupId": "group:paper-mock-chongqing-bashu-2026-05-ninth:reading-b",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-b:3",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 163,
-            "end": 170
-          }
-        },
-        {
-          "exampleId": "w:motion#e-2c14d93f77df3fbe",
-          "text": "I followed my grandmother’s strong motions, thrilled by the wild sea and her fearlessness.",
-          "source": {
-            "paperId": "paper-mock-cq-nankai-2025-11-third-quality-test",
-            "paperTitle": "重庆市高2026届高三第三次质量检测 英语",
-            "groupId": "group:paper-mock-cq-nankai-2025-11-third-quality-test:reading-b",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-mock-cq-nankai-2025-11-third-quality-test:reading-b:2",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 35,
-            "end": 42
-          }
-        },
-        {
-          "exampleId": "w:motion#e-2484d8278cc0f594",
-          "text": "Still, the familiar motions kept me occupied while the work itself remained still.",
-          "source": {
-            "paperId": "paper-mock-guangdong-2026-03-first",
-            "paperTitle": "2026年普通高等学校招生全国统一考试模拟测试（一）英语试卷",
-            "groupId": "group:paper-mock-guangdong-2026-03-first:reading-b",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-mock-guangdong-2026-03-first:reading-b:2",
-              "sentence": 4
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 20,
-            "end": 27
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:motion#s3",
       "pos": "n.",
       "glossZh": "正式提议",
@@ -239,8 +168,8 @@
       "reason": "历史或专门义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-26",
   "origin": "mock",
   "folded": false,
   "relatedPhrases": [

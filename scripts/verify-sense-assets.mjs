@@ -122,12 +122,12 @@ for (const row of real.rows) {
   assert.ok(group?.borrowable?.some(b => b.image === image.conceptFrom && b.members.includes(row.senseId) && b.reason),
     `${row.senseId} 借图要在 ${image.conceptId} 里逐张写 borrowable（带理由）`)
 }
-// 同义共用图：被借的义项有能显示的、自己的图，借的是它的主图或轮换图里的那张；例句是自己的。
+// 同义共用图：被借的义项有能显示的、自己的图，借的是它的主图、轮换图，或并进来的旧义项原来那张（收在 otherImages）；例句是自己的。
 for (const row of real.rows) {
   if (!row.image?.sharedFrom) continue
   const from = rowById.get(row.image.sharedFrom)
   assert.ok(from?.image?.display && !from.image.sharedFrom && !from.image.conceptFrom && !from.image.derivedFrom, `${row.senseId} 共用的 ${row.image.sharedFrom} 要有自己的图`)
-  assert.ok([from.image, ...(from.rotation ?? [])].some(image => image.file === row.image.file), `${row.senseId} 和被借的图是同一张`)
+  assert.ok([from.image, ...(from.rotation ?? []), ...(from.otherImages ?? [])].some(image => image.file === row.image.file && image.display), `${row.senseId} 和被借的图是同一张`)
   assert.ok(row.caption?.english && row.caption.highlight, `${row.senseId} 共用的图要有自己的图注`)
 }
 // 第二版字段：每张主图、轮换图都有画风、有没有人、场景类别（推不出来的记 null），轮换图的标签必须是批次写的。

@@ -512,6 +512,56 @@ check('词典把两个意思并成一个：两张词书卡并成一张，学得�
   assert.equal(me.answer({ cardId: b.id }, 'good').cardId, a.id, '按并掉的卡号答的还认得')
 })
 
+check('词典里并掉、搬走的每个意思都跟得上：只学过旧的、只学过新的、两边都学过，都只剩一张卡，记录都在，到期日照学得多的那张', () => {
+  const { rehome } = JSON.parse(readFileSync(new URL('../server/paper-dictionary/otter-data/sense-moves.json', import.meta.url), 'utf8'))
+  const pairs = Object.entries({ ...sensesMoved, ...rehome }).filter(([, to]) => to)
+  assert.ok(pairs.length > 100)
+  const at = (senseId, i) => ({ ...bookCard(i % 40), senseKey: `sense:${senseId}`, senseId, entryId: senseId.split('#')[0] })
+  const targets = [...new Set(pairs.map(([, to]) => to))]
+  const wordBooks = booksOf(targets.map(at))
+  const progress = (card) => [card.stability, card.due, card.reps]
+  const problems = []
+  for (const { learned, further } of [{ learned: ['old'], further: 'old' }, { learned: ['new'], further: 'new' }, { learned: ['old', 'new'], further: 'old' }, { learned: ['old', 'new'], further: 'new' }]) {
+    // 一个学生一次学一批互不相干的意思：几个旧义项并进同一个时，分到几个学生。
+    const students = []
+    for (const [from, to] of pairs) {
+      const spot = students.find((group) => !group.some(([, other]) => other === to)) ?? students[students.push([]) - 1]
+      spot.push([from, to])
+    }
+    for (const group of students) {
+      const me = student({ wordBooks })
+      me.seed(group.length * learned.length)
+      const expected = new Map()
+      const point = me.db.prepare('UPDATE word_review_cards SET sense_id = ?, source_id = ?, lexical_key = ?, entry_id = ?, stability = ?, due = ?, reps = ? WHERE id = ?')
+      me.cards().forEach((card, i) => {
+        const [from, to] = group[Math.floor(i / learned.length)]
+        const side = learned[i % learned.length]
+        const senseId = side === 'old' ? from : to
+        const entryId = senseId.split('#')[0]
+        const more = side === further
+        point.run(senseId, `sense:${senseId}`, entryId, entryId, more ? 40 : 6, new Date(START.getTime() + (more ? 20 : 3) * DAY).toISOString(), more ? 6 : 2, card.id)
+        me.db.prepare(`INSERT INTO word_review_log (id, card_id, user_id, client_mutation_id, rating, state_before, reviewed_at, elapsed_days, scheduled_days) VALUES (?, ?, 'u', ?, 3, 2, ?, 1, 1)`)
+          .run(`log-${card.id}`, card.id, `log-${card.id}`, new Date(START.getTime() - DAY).toISOString())
+        if (more) expected.set(to, progress(me.db.prepare('SELECT * FROM word_review_cards WHERE id = ?').get(card.id)))
+      })
+      const before = me.logs().length
+      const day = me.session()
+      const cards = me.cards()
+      if (me.logs().length !== before) problems.push(`作答记录 ${before} → ${me.logs().length}`)
+      if (cards.length !== group.length) problems.push(`${learned} 该剩 ${group.length} 张，剩了 ${cards.length} 张`)
+      const asNew = new Set(day.newWords.map((word) => word.senseKey))
+      for (const [from, to] of group) {
+        if (asNew.has(`sense:${to}`)) problems.push(`${from} → ${to} 学过还当新词出`)
+        const reached = me.review.answer('u', { answers: [{ clientMutationId: `late-${seq += 1}`, cardId: null, senseKey: `sense:${from}`, rating: 'good', reviewedAt: START.toISOString() }] }).results[0]
+        const kept = cards.find((card) => card.id === reached.cardId)
+        if (!kept) problems.push(`${from} → ${to} 用旧编号答题认不到原来的卡`)
+        else if (JSON.stringify(progress(kept)) !== JSON.stringify(expected.get(to))) problems.push(`${from} → ${to} 进度变了：${progress(kept)}`)
+      }
+    }
+  }
+  assert.deepEqual(problems.slice(0, 10), [])
+})
+
 check('生词本里别的词的原句归到词书这张卡：两个词都算在学', () => {
   const [from, to] = Object.entries(sensesMoved).find(([key, value]) => value && key.split('#')[0] !== value.split('#')[0] && !sensesMoved[value])
   const [oldEntry, newEntry] = [from, to].map((id) => id.split('#')[0])

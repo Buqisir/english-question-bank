@@ -66,12 +66,12 @@
     {
       "senseId": "w:hatch#s1",
       "pos": "v.",
-      "glossZh": "孵出；破壳",
+      "glossZh": "（使）孵出；孵化",
       "pronunciationId": "w:hatch#p-main",
       "origin": "mock",
       "counts": {
         "gaokao": 0,
-        "mock": 9
+        "mock": 10
       },
       "folded": false,
       "examples": [
@@ -135,19 +135,6 @@
       ]
     },
     {
-      "senseId": "w:hatch#s2",
-      "pos": "v.",
-      "glossZh": "使孵化",
-      "pronunciationId": "w:hatch#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": []
-    },
-    {
       "senseId": "w:hatch#s3",
       "pos": "n.",
       "glossZh": "舱口（带盖的开口）",
@@ -198,6 +185,6 @@
       "reason": "专门或罕见用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

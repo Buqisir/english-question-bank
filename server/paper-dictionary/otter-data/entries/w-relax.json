@@ -68,12 +68,12 @@
     {
       "senseId": "w:relax#s1",
       "pos": "v.",
-      "glossZh": "放松休息",
+      "glossZh": "（使）放松；休息",
       "pronunciationId": "w:relax#p-main",
       "origin": "gaokao",
       "counts": {
         "gaokao": 2,
-        "mock": 45
+        "mock": 51
       },
       "folded": false,
       "examples": [
@@ -319,39 +319,6 @@
       ]
     },
     {
-      "senseId": "w:relax#s5",
-      "pos": "v.",
-      "glossZh": "使（肌肉）放松",
-      "pronunciationId": "w:relax#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 6
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:relax#e-f800c494fc2c6d64",
-          "text": "This means keeping your head, shoulders, and hips in line, relaxing your shoulders, engaging your core, and avoiding unnecessary tension.",
-          "source": {
-            "paperId": "paper-mock-anhui-hefei-2026-04-second-teaching-quality-test",
-            "paperTitle": "2026年合肥市高三第二次教学质量检测英语试卷",
-            "groupId": "group:paper-mock-anhui-hefei-2026-04-second-teaching-quality-test:seven-choices",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-mock-anhui-hefei-2026-04-second-teaching-quality-test:seven-choices:3",
-              "sentence": 6
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 59,
-            "end": 67
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:relax#s6",
       "pos": "v.",
       "glossZh": "放宽（规定等）",
@@ -400,6 +367,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

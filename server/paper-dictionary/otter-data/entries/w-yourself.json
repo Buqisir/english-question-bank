@@ -45,12 +45,12 @@
     {
       "senseId": "w:yourself#s1",
       "pos": "pron.",
-      "glossZh": "你自己（反身）",
+      "glossZh": "你自己",
       "pronunciationId": "w:yourself#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 57,
-        "mock": 190
+        "gaokao": 58,
+        "mock": 198
       },
       "folded": false,
       "examples": [
@@ -113,39 +113,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:yourself#s2",
-      "pos": "pron.",
-      "glossZh": "你本人（表强调）",
-      "pronunciationId": "w:yourself#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 1,
-        "mock": 8
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:yourself#e-67a855afdade911a",
-          "text": "The boy replied with a __48__ look, “Well, you are telling us to live our dreams when you haven’t even done it yourself.",
-          "source": {
-            "paperId": "paper-gaokao-2026-ii",
-            "paperTitle": "2026年普通高等学校招生全国统一考试（全国II卷）英语学科试题卷",
-            "groupId": "group:paper-gaokao-2026-ii:cloze",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-gaokao-2026-ii:cloze:2",
-              "sentence": 5
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 111,
-            "end": 119
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -154,8 +121,8 @@
       "reason": "地域或特殊书写习惯"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-26",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

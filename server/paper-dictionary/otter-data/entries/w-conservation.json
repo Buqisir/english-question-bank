@@ -49,12 +49,12 @@
     {
       "senseId": "w:conservation#s1",
       "pos": "n.",
-      "glossZh": "保护（环境、野生动植物或自然资源）；节约",
+      "glossZh": "保护（环境、动植物、文物等）；节约",
       "pronunciationId": "w:conservation#p-main",
       "origin": "gaokao",
       "counts": {
         "gaokao": 9,
-        "mock": 96
+        "mock": 103
       },
       "folded": false,
       "examples": [
@@ -118,58 +118,6 @@
       ]
     },
     {
-      "senseId": "w:conservation#s2",
-      "pos": "n.",
-      "glossZh": "（文物等的）保护；保存",
-      "pronunciationId": "w:conservation#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 7
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:conservation#e-fa137bc1db6b0176",
-          "text": "Meyer reached out to conservation librarian Tessa Gadomski for help, who studied them with technology normally used to treat and care for rare books and papers.",
-          "source": {
-            "paperId": "paper-mock-cq-nankai-2025-12-fourth-quality-test",
-            "paperTitle": "重庆市高2026届高三第四次质量检测 英语",
-            "groupId": "group:paper-mock-cq-nankai-2025-12-fourth-quality-test:reading-c",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-mock-cq-nankai-2025-12-fourth-quality-test:reading-c:3",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 21,
-            "end": 33
-          }
-        },
-        {
-          "exampleId": "w:conservation#e-e1f01442fb27110e",
-          "text": "In recent times, conservation work has been carried out to restore parts of Babylon.",
-          "source": {
-            "paperId": "paper-mock-guangdong-2025-12-second-joint-survey",
-            "paperTitle": "广东省2026届普通高中毕业班第二次调研考试英语",
-            "groupId": "group:paper-mock-guangdong-2025-12-second-joint-survey:reading-b",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-mock-guangdong-2025-12-second-joint-survey:reading-b:4",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 17,
-            "end": 29
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:conservation#s3",
       "pos": "n.",
       "glossZh": "（物理）守恒",
@@ -209,6 +157,6 @@
       "reason": "遗传学专门义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

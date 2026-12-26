@@ -828,12 +828,12 @@
     {
       "senseId": "w:hold#s23",
       "pos": "v.",
-      "glossZh": "使保持在某一位置或状态",
+      "glossZh": "（使）保持（某一状态或位置）",
       "pronunciationId": "w:hold#p-main",
       "origin": "mock",
       "counts": {
         "gaokao": 0,
-        "mock": 6
+        "mock": 7
       },
       "folded": false,
       "examples": [
@@ -1067,40 +1067,6 @@
       ]
     },
     {
-      "senseId": "w:hold#s28",
-      "pos": "v.",
-      "glossZh": "保持（某一状态）；维持不变",
-      "pronunciationId": "w:hold#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:hold#e-d6cd482c85c8ce51",
-          "text": "Some people change a lot and some people hold pretty steady.",
-          "source": {
-            "paperId": "paper-mock-zhejiang-jinhua-yiwu-shaoxing-keqiao-2026-05-adaptability-exam",
-            "paperTitle": "金华义乌市、绍兴柯桥区 2026 年 5 月浙江省普通高中适应性考试英语试题",
-            "groupId": "group:paper-mock-zhejiang-jinhua-yiwu-shaoxing-keqiao-2026-05-adaptability-exam:seven-choices",
-            "locator": {
-              "question": 36,
-              "questionId": "question:paper-mock-zhejiang-jinhua-yiwu-shaoxing-keqiao-2026-05-adaptability-exam:36",
-              "option": "E",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 41,
-            "end": 45
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:hold#s29",
       "pos": "v.",
       "glossZh": "把……记在脑中",
@@ -1208,7 +1174,7 @@
     }
   ],
   "version": 4,
-  "updatedAt": "2026-12-25",
+  "updatedAt": "2026-12-26",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

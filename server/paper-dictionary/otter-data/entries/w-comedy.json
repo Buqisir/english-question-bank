@@ -49,12 +49,12 @@
     {
       "senseId": "w:comedy#s1",
       "pos": "n.",
-      "glossZh": "喜剧；喜剧表演（体裁）",
+      "glossZh": "喜剧；喜剧作品",
       "pronunciationId": "w:comedy#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 7,
-        "mock": 12
+        "gaokao": 9,
+        "mock": 24
       },
       "folded": false,
       "examples": [
@@ -118,58 +118,6 @@
       ]
     },
     {
-      "senseId": "w:comedy#s2",
-      "pos": "n.",
-      "glossZh": "一部喜剧作品",
-      "pronunciationId": "w:comedy#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 2,
-        "mock": 12
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:comedy#e-bd0d4db74c0cc62e",
-          "text": "If you are looking for the best comedies on tour and brilliant live music, you should start here.",
-          "source": {
-            "paperId": "paper-gaokao-2022-national-a",
-            "paperTitle": "2022年普通高等学校招生全国统一考试英语（全国甲卷）",
-            "groupId": "group:paper-gaokao-2022-national-a:reading-a",
-            "locator": {
-              "paragraph": 7,
-              "paragraphId": "block:paper-gaokao-2022-national-a:reading-a:7",
-              "sentence": 3
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 32,
-            "end": 40
-          }
-        },
-        {
-          "exampleId": "w:comedy#e-e528fe4910f9165a",
-          "text": "My parents loved playing Stephen Chow movies at home, which turned me into a belated fan of these classic 1990s Hong Kong comedies.",
-          "source": {
-            "paperId": "paper-mock-zj-jinliqu-2026-mar-m2",
-            "paperTitle": "金丽衢十二校2025-2026学年高三第二次联考",
-            "groupId": "group:paper-mock-zj-jinliqu-2026-mar-m2:reading-b",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-mock-zj-jinliqu-2026-mar-m2:reading-b:3",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 122,
-            "end": 130
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:comedy#s3",
       "pos": "n.",
       "glossZh": "滑稽可笑的事",
@@ -209,6 +157,6 @@
       "reason": "历史、文学术语"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

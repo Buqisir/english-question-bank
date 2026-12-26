@@ -66,12 +66,12 @@
     {
       "senseId": "w:site#s1",
       "pos": "n.",
-      "glossZh": "地点",
+      "glossZh": "地点；场地；遗址",
       "pronunciationId": "w:site#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 2,
-        "mock": 109
+        "gaokao": 3,
+        "mock": 133
       },
       "folded": false,
       "examples": [
@@ -95,39 +95,6 @@
           }
         },
         {
-          "exampleId": "w:site#e-d7ba8cbb5fdb1ac8",
-          "text": "These limited-edition publications bring you the newest research and excavation (发掘) updates unique to each of these iconic archaeological sites.",
-          "source": {
-            "paperId": "paper-mock-chongqing-jiulongpo-2025-11-senior-three-first-semester-midterm-exam",
-            "paperTitle": "重庆市九龙坡区2026届高三第一学期期中考试 英语学科 试题卷",
-            "groupId": "group:paper-mock-chongqing-jiulongpo-2025-11-senior-three-first-semester-midterm-exam:reading-a",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-mock-chongqing-jiulongpo-2025-11-senior-three-first-semester-midterm-exam:reading-a:2",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 139,
-            "end": 144
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:site#s2",
-      "pos": "n.",
-      "glossZh": "场地",
-      "pronunciationId": "w:site#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 1,
-        "mock": 24
-      },
-      "folded": false,
-      "examples": [
-        {
           "exampleId": "w:site#e-1e3cf0c05a937ae6",
           "text": "\"Solar projects need to be good neighbors,\" says Jordan Macknick, the head of the Innovative Site Preparation and Impact Reductions on the Environment (InSPIRE) project.",
           "source": {
@@ -147,41 +114,22 @@
           }
         },
         {
-          "exampleId": "w:site#e-f9c72fd61d9419c3",
-          "text": "● Environment: Project sites are rarely near toilets.",
+          "exampleId": "w:site#e-d7ba8cbb5fdb1ac8",
+          "text": "These limited-edition publications bring you the newest research and excavation (发掘) updates unique to each of these iconic archaeological sites.",
           "source": {
-            "paperId": "paper-mock-chongqing-kangde-2026-05-may-survey-r3",
-            "paperTitle": "重庆市康德2026年普通高等学校招生全国统一考试5月调研英语试题",
-            "groupId": "group:paper-mock-chongqing-kangde-2026-05-may-survey-r3:reading-a",
+            "paperId": "paper-mock-chongqing-jiulongpo-2025-11-senior-three-first-semester-midterm-exam",
+            "paperTitle": "重庆市九龙坡区2026届高三第一学期期中考试 英语学科 试题卷",
+            "groupId": "group:paper-mock-chongqing-jiulongpo-2025-11-senior-three-first-semester-midterm-exam:reading-a",
             "locator": {
-              "paragraph": 11,
-              "paragraphId": "block:paper-mock-chongqing-kangde-2026-05-may-survey-r3:reading-a:11",
+              "paragraph": 2,
+              "paragraphId": "block:paper-mock-chongqing-jiulongpo-2025-11-senior-three-first-semester-midterm-exam:reading-a:2",
               "sentence": 1
             }
           },
           "tier": "mock",
           "target": {
-            "start": 23,
-            "end": 28
-          }
-        },
-        {
-          "exampleId": "w:site#e-ae8a7a2e1375a131",
-          "text": "Projects like Shanghai’s “New Columbia Circle” turned an old research site into a lively space that mixes history with modern use.",
-          "source": {
-            "paperId": "paper-mock-fujian-mingxiao-2025-11-midterm",
-            "paperTitle": "全国名校联盟2026届高三上学期期中考试英语试题",
-            "groupId": "group:paper-mock-fujian-mingxiao-2025-11-midterm:reading-c",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-mock-fujian-mingxiao-2025-11-midterm:reading-c:4",
-              "sentence": 3
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 70,
-            "end": 74
+            "start": 139,
+            "end": 144
           }
         }
       ]
@@ -278,6 +226,6 @@
       "reason": "数学和生物医学专用词，可从「地点」理解两个部位义。"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

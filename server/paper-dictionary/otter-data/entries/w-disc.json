@@ -6,7 +6,9 @@
     "3000",
     "3100"
   ],
-  "variants": [],
+  "variants": [
+    "disk"
+  ],
   "ipa": {
     "uk": "/dɪsk/",
     "us": "/dɪsk/"
@@ -35,11 +37,17 @@
       "tags": [
         "plural"
       ]
+    },
+    {
+      "form": "disks",
+      "tags": [
+        "plural"
+      ]
     }
   ],
   "counts": {
     "gaokao": 0,
-    "mock": 2
+    "mock": 4
   },
   "unassignedCounts": {
     "gaokao": 0,
@@ -54,7 +62,7 @@
       "origin": "mock",
       "counts": {
         "gaokao": 0,
-        "mock": 2
+        "mock": 3
       },
       "folded": false,
       "examples": [
@@ -95,21 +103,60 @@
             "start": 43,
             "end": 47
           }
+        },
+        {
+          "exampleId": "w:disk#e-567675b00c6f507e",
+          "text": "dropped: bamboo strips broken, the rattan cord (藤条) in a mess, the carved wooden feeding disk",
+          "source": {
+            "paperId": "paper-mock-jiangsu-changzhou-2026-01-senior-three-first-semester-final-survey",
+            "paperTitle": "常州市2025-2026学年第一学期高三期末质量调研 英语",
+            "groupId": "group:paper-mock-jiangsu-changzhou-2026-01-senior-three-first-semester-final-survey:writing-continuation",
+            "locator": {
+              "paragraph": 10,
+              "paragraphId": "block:paper-mock-jiangsu-changzhou-2026-01-senior-three-first-semester-final-survey:writing-continuation:10",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 89,
+            "end": 93
+          }
         }
       ]
     },
     {
       "senseId": "w:disc#s2",
       "pos": "n.",
-      "glossZh": "唱片；光盘",
+      "glossZh": "唱片；光盘；磁盘",
       "pronunciationId": "w:disc#p-main",
-      "origin": "dictionary",
+      "origin": "mock",
       "counts": {
         "gaokao": 0,
-        "mock": 0
+        "mock": 1
       },
-      "folded": true,
-      "examples": []
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:disk#e-d855ce8945806bbd",
+          "text": "This method allows for extremely high density (密度), with up to 360 TB stored on a 5-inch glass disk.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-jinhua-yiwu-shaoxing-keqiao-2026-05-adaptability-exam",
+            "paperTitle": "金华义乌市、绍兴柯桥区 2026 年 5 月浙江省普通高中适应性考试英语试题",
+            "groupId": "group:paper-mock-zhejiang-jinhua-yiwu-shaoxing-keqiao-2026-05-adaptability-exam:reading-c",
+            "locator": {
+              "paragraph": 2,
+              "paragraphId": "block:paper-mock-zhejiang-jinhua-yiwu-shaoxing-keqiao-2026-05-adaptability-exam:reading-c:2",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 95,
+            "end": 99
+          }
+        }
+      ]
     },
     {
       "senseId": "w:disc#s3",
@@ -132,6 +179,6 @@
       "reason": "同形缩写或专门动词义"
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-26"
 }

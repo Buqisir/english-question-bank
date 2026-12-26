@@ -49,13 +49,13 @@
     {
       "senseId": "w:harmony#s1",
       "pos": "n.",
-      "glossZh": "和谐；融洽",
+      "glossZh": "和谐；融洽；协调",
       "pronunciationId": "w:harmony#p-main",
       "note": "in harmony with 表示「与……和谐相处」。",
       "origin": "gaokao",
       "counts": {
         "gaokao": 4,
-        "mock": 25
+        "mock": 35
       },
       "folded": false,
       "examples": [
@@ -121,59 +121,6 @@
       ]
     },
     {
-      "senseId": "w:harmony#s2",
-      "pos": "n.",
-      "glossZh": "协调一致",
-      "pronunciationId": "w:harmony#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 10
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:harmony#e-63870c8e50746b7b",
-          "text": "Dancers hold glowing lanterns and move in harmony, creating the illusion (错觉) of an ocean of light.",
-          "source": {
-            "paperId": "paper-mock-cq-nankai-2025-09-first-quality-test",
-            "paperTitle": "重庆市高2026届高三第一次质量检测",
-            "groupId": "group:paper-mock-cq-nankai-2025-09-first-quality-test:grammar-fill",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-mock-cq-nankai-2025-09-first-quality-test:grammar-fill:3",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 42,
-            "end": 49
-          }
-        },
-        {
-          "exampleId": "w:harmony#e-ec2a2b30cd05775d",
-          "text": "The visual harmony through symmetrical forms.",
-          "source": {
-            "paperId": "paper-mock-hunan-huaihua-2026-03-nine-school-alliance-second-joint-exam-first-gaokao-mock",
-            "paperTitle": "湖南省2026届高三九校联盟第二次联考&怀化第一次高考模拟考英语试题",
-            "groupId": "group:paper-mock-hunan-huaihua-2026-03-nine-school-alliance-second-joint-exam-first-gaokao-mock:reading-b",
-            "locator": {
-              "question": 25,
-              "questionId": "question:paper-mock-hunan-huaihua-2026-03-nine-school-alliance-second-joint-exam-first-gaokao-mock:25",
-              "option": "B",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 11,
-            "end": 18
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:harmony#s3",
       "pos": "n.",
       "glossZh": "和声",
@@ -197,6 +144,6 @@
       "reason": "专业用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

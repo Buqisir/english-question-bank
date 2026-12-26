@@ -58,12 +58,12 @@
     {
       "senseId": "w:personal#s1",
       "pos": "adj.",
-      "glossZh": "个人的；属于个人的",
+      "glossZh": "个人的；私人的",
       "pronunciationId": "w:personal#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 10,
-        "mock": 155
+        "gaokao": 12,
+        "mock": 193
       },
       "folded": false,
       "examples": [
@@ -123,79 +123,6 @@
           "target": {
             "start": 153,
             "end": 161
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:personal#s2",
-      "pos": "adj.",
-      "glossZh": "私人的；涉及隐私的",
-      "pronunciationId": "w:personal#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 2,
-        "mock": 38
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:personal#e-206896de4cfc1eab",
-          "text": "Personal privacy unprotected.",
-          "source": {
-            "paperId": "paper-gaokao-2021-national-b",
-            "paperTitle": "2021年普通高等学校招生全国统一考试（全国乙卷）",
-            "groupId": "group:paper-gaokao-2021-national-b:reading-d",
-            "locator": {
-              "question": 34,
-              "questionId": "question:paper-gaokao-2021-national-b:34",
-              "option": "A",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 0,
-            "end": 8
-          }
-        },
-        {
-          "exampleId": "w:personal#e-66e24dab19c82c69",
-          "text": "But that didn’t stop China Daily from asking me last week to share a personal story for a video project about the integration of Beijing, Tianjin and Hebei province.",
-          "source": {
-            "paperId": "paper-gaokao-2022-ii",
-            "paperTitle": "2022年普通高等学校招生全国统一考试（新高考全国Ⅱ卷）英语",
-            "groupId": "group:paper-gaokao-2022-ii:reading-b",
-            "locator": {
-              "paragraph": 7,
-              "paragraphId": "block:paper-gaokao-2022-ii:reading-b:7",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 69,
-            "end": 77
-          }
-        },
-        {
-          "exampleId": "w:personal#e-243a44fdf5817b2f",
-          "text": "Stop the man from giving away personal information.",
-          "source": {
-            "paperId": "paper-hz-2026-apr-gaosan-quality",
-            "paperTitle": "2025学年第二学期杭州市高三年级教学质量检测",
-            "groupId": "group:paper-hz-2026-apr-gaosan-quality:listening.long-form",
-            "locator": {
-              "question": 7,
-              "questionId": "question:listening:7",
-              "option": "C",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 30,
-            "end": 38
           }
         }
       ]
@@ -273,6 +200,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

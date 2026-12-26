@@ -139,12 +139,12 @@
     {
       "senseId": "w:explore#s2",
       "pos": "v.",
-      "glossZh": "深入了解",
+      "glossZh": "探索；探讨；深入了解",
       "pronunciationId": "w:explore#p-main",
       "origin": "gaokao",
       "counts": {
         "gaokao": 7,
-        "mock": 109
+        "mock": 134
       },
       "folded": false,
       "examples": [
@@ -206,77 +206,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:explore#s3",
-      "pos": "v.",
-      "glossZh": "探寻（可能性）",
-      "pronunciationId": "w:explore#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 25
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:explore#e-96feb64f91483cf7",
-          "text": "The UK government, for example, is exploring policies that would give tech companies automatic access to creative works unless creators opt out.",
-          "source": {
-            "paperId": "paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam",
-            "paperTitle": "天一大联考·皖豫名校联盟2025-2026学年高三10月联考英语学科试题卷",
-            "groupId": "group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c:4",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 35,
-            "end": 44
-          }
-        },
-        {
-          "exampleId": "w:explore#e-9cf08050a399ba9b",
-          "text": "The class then used critical thinking skills to analyze these dilemmas and explore potential solutions.",
-          "source": {
-            "paperId": "paper-mock-chongqing-bashu-2026-03-seventh",
-            "paperTitle": "巴蜀中学2026届高考适应性月考卷（七）",
-            "groupId": "group:paper-mock-chongqing-bashu-2026-03-seventh:reading-b",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-b:3",
-              "sentence": 6
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 75,
-            "end": 82
-          }
-        },
-        {
-          "exampleId": "w:explore#e-8a4a31c128ec402f",
-          "text": "In an effort to counteract global warming, scientists are exploring techniques for converting atmospheric CO₂ into carbonate minerals, essentially turning carbon into stone.",
-          "source": {
-            "paperId": "paper-mock-chongqing-bashu-2026-04-eighth",
-            "paperTitle": "巴蜀中学2026届高考适应性月考卷（八）",
-            "groupId": "group:paper-mock-chongqing-bashu-2026-04-eighth:reading-c",
-            "locator": {
-              "paragraph": 7,
-              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:7",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 58,
-            "end": 67
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -285,6 +214,6 @@
       "reason": "医学专门义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

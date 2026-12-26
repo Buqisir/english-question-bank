@@ -129,12 +129,12 @@
     {
       "senseId": "w:thing#s2",
       "pos": "n.",
-      "glossZh": "事情",
+      "glossZh": "事情；情况（常用复数 things）",
       "pronunciationId": "w:thing#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 72,
-        "mock": 125
+        "gaokao": 78,
+        "mock": 144
       },
       "folded": false,
       "examples": [
@@ -194,77 +194,6 @@
           "target": {
             "start": 43,
             "end": 48
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:thing#s3",
-      "pos": "n.",
-      "glossZh": "情况",
-      "pronunciationId": "w:thing#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 6,
-        "mock": 19
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:thing#e-aa7e19ceb36650ff",
-          "text": "But like all performances, there are moments when things go wrong.",
-          "source": {
-            "paperId": "paper-gaokao-2021-i",
-            "paperTitle": "2021年普通高等学校招生全国统一考试英语",
-            "groupId": "group:paper-gaokao-2021-i:reading-b",
-            "locator": {
-              "paragraph": 5,
-              "paragraphId": "block:paper-gaokao-2021-i:reading-b:5",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 50,
-            "end": 56
-          }
-        },
-        {
-          "exampleId": "w:thing#e-1f05a207fefbc740",
-          "text": "Things quickly got very intense due to the huge amount of energy required to look after them.",
-          "source": {
-            "paperId": "paper-gaokao-2021-ii",
-            "paperTitle": "2021年普通高等学校招生全国统一考试（新高考Ⅱ）英语试题",
-            "groupId": "group:paper-gaokao-2021-ii:reading-b",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-gaokao-2021-ii:reading-b:4",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 0,
-            "end": 6
-          }
-        },
-        {
-          "exampleId": "w:thing#e-c15688e903765045",
-          "text": "But things were different for their first essay, which was about the question: “Why is writing important?” Most of the essays filled less than one page, and few contained a sentence that could be interpreted as a thesis（论点）statement.",
-          "source": {
-            "paperId": "paper-gaokao-2025-i",
-            "paperTitle": "2025年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
-            "groupId": "group:paper-gaokao-2025-i:reading-b",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-gaokao-2025-i:reading-b:3",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 4,
-            "end": 10
           }
         }
       ]
@@ -394,8 +323,8 @@
       "reason": "专名或历史义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-26",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

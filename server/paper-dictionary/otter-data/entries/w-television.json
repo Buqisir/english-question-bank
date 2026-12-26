@@ -133,12 +133,12 @@
     {
       "senseId": "w:television#s2",
       "pos": "n.",
-      "glossZh": "电视媒介",
+      "glossZh": "电视；电视节目",
       "pronunciationId": "w:television#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 22,
-        "mock": 81
+        "gaokao": 26,
+        "mock": 94
       },
       "folded": false,
       "examples": [
@@ -200,78 +200,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:television#s3",
-      "pos": "n.",
-      "glossZh": "电视节目",
-      "pronunciationId": "w:television#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 4,
-        "mock": 13
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:television#e-cd45d743f5b80848",
-          "text": "Today’s children spend an average of four and a half hours a day looking at screens, split between watching television and using the Internet.",
-          "source": {
-            "paperId": "paper-gaokao-2021-zhejiang-jun",
-            "paperTitle": "2021 年 6 月浙江高考英语",
-            "groupId": "group:paper-gaokao-2021-zhejiang-jun:reading-b",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-gaokao-2021-zhejiang-jun:reading-b:1",
-              "sentence": 5
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 108,
-            "end": 118
-          }
-        },
-        {
-          "exampleId": "w:television#e-e40dde8e16917110",
-          "text": "The UK’s obsession (痴迷) with food is reflected through television scheduling.",
-          "source": {
-            "paperId": "paper-gaokao-2023-national-b",
-            "paperTitle": "2023 年普通高等学校招生全国统一考试英语（全国乙卷）",
-            "groupId": "group:paper-gaokao-2023-national-b:reading-c",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-gaokao-2023-national-b:reading-c:3",
-              "sentence": 4
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 55,
-            "end": 65
-          }
-        },
-        {
-          "exampleId": "w:television#e-567c45c5289b43da",
-          "text": "She watched TV.",
-          "source": {
-            "paperId": "paper-gaokao-2024-ii",
-            "paperTitle": "2024年普通高等学校招生全国统一考试英语（新课标II卷）",
-            "groupId": "group:paper-gaokao-2024-ii:listening.short-dialogue",
-            "locator": {
-              "question": 1,
-              "questionId": "question:listening:1",
-              "option": "A",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 12,
-            "end": 14
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -280,6 +208,6 @@
       "reason": "同形缩写"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

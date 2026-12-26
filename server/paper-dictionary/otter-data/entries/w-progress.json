@@ -88,12 +88,12 @@
     {
       "senseId": "w:progress#s1",
       "pos": "n.",
-      "glossZh": "进步",
+      "glossZh": "进步；进展；进度",
       "pronunciationId": "w:progress#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 14,
-        "mock": 78
+        "gaokao": 23,
+        "mock": 146
       },
       "folded": false,
       "examples": [
@@ -158,80 +158,6 @@
       ]
     },
     {
-      "senseId": "w:progress#s2",
-      "pos": "n.",
-      "glossZh": "进展；进度",
-      "pronunciationId": "w:progress#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 9,
-        "mock": 68
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:progress#e-1ea4a31f83abb19b",
-          "text": "No, I don’t mean posting your progress online.",
-          "source": {
-            "paperId": "paper-gaokao-2021-eight-provinces-jan",
-            "paperTitle": "2021年1月八省联考英语",
-            "groupId": "group:paper-gaokao-2021-eight-provinces-jan:seven-choices",
-            "locator": {
-              "question": 36,
-              "questionId": "question:paper-gaokao-2021-eight-provinces-jan:36",
-              "option": "C",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 30,
-            "end": 38
-          }
-        },
-        {
-          "exampleId": "w:progress#e-3c666dc8b189bde0",
-          "text": "To keep records of her progress.",
-          "source": {
-            "paperId": "paper-gaokao-2024-i",
-            "paperTitle": "2024年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
-            "groupId": "group:paper-gaokao-2024-i:listening.long-form",
-            "locator": {
-              "question": 14,
-              "questionId": "question:listening:14",
-              "option": "A",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 23,
-            "end": 31
-          }
-        },
-        {
-          "exampleId": "w:progress#e-09798f4a016919c6",
-          "text": "Keeping track of task progress.",
-          "source": {
-            "paperId": "paper-mock-fujian-putian-2026-03-second-quality-test",
-            "paperTitle": "莆田市2026届高中毕业班第二次质量调研测试试卷 英语试题卷",
-            "groupId": "group:paper-mock-fujian-putian-2026-03-second-quality-test:reading-d",
-            "locator": {
-              "question": 35,
-              "questionId": "question:paper-mock-fujian-putian-2026-03-second-quality-test:35",
-              "option": "C",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 22,
-            "end": 30
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:progress#s4",
       "pos": "v.",
       "glossZh": "继续推进",
@@ -264,8 +190,8 @@
       "reason": "历史专门义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-26",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

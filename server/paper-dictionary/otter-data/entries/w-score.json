@@ -191,12 +191,12 @@
     {
       "senseId": "w:score#s4",
       "pos": "v.",
-      "glossZh": "得到分数",
+      "glossZh": "得分；得（若干）分",
       "pronunciationId": "w:score#p-main",
       "origin": "gaokao",
       "counts": {
         "gaokao": 2,
-        "mock": 17
+        "mock": 29
       },
       "folded": false,
       "examples": [
@@ -383,58 +383,6 @@
       ]
     },
     {
-      "senseId": "w:score#s7",
-      "pos": "v.",
-      "glossZh": "得分（比赛）",
-      "pronunciationId": "w:score#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 12
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:score#e-1963ad8a233c1834",
-          "text": "Two weeks ago, Corinne had scored extra points for the City Birders by winning a birdsong competition against a Burb Birder named Ashley.",
-          "source": {
-            "paperId": "paper-mock-chongqing-bashu-2026-04-eighth",
-            "paperTitle": "巴蜀中学2026届高考适应性月考卷（八）",
-            "groupId": "group:paper-mock-chongqing-bashu-2026-04-eighth:writing-continuation",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:writing-continuation:3",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 27,
-            "end": 33
-          }
-        },
-        {
-          "exampleId": "w:score#e-80b5730fd6b44f8a",
-          "text": "During a time-out, “Nicholas has never scored.",
-          "source": {
-            "paperId": "paper-mock-guangdong-shantou-2026-01-final",
-            "paperTitle": "汕头市2025-2026学年度普通高中毕业班教学质量监测英语",
-            "groupId": "group:paper-mock-guangdong-shantou-2026-01-final:cloze",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-mock-guangdong-shantou-2026-01-final:cloze:3",
-              "sentence": 3
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 39,
-            "end": 45
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:score#s8",
       "pos": "n.",
       "glossZh": "二十",
@@ -506,8 +454,8 @@
       "reason": "地区用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-26",
   "relatedPhrases": [
     "w:score-points"
   ]

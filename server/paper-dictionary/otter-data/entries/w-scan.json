@@ -65,12 +65,12 @@
     {
       "senseId": "w:scan#s1",
       "pos": "n.",
-      "glossZh": "扫描检查",
+      "glossZh": "扫描；扫描图像",
       "pronunciationId": "w:scan#p-main",
       "origin": "gaokao",
       "counts": {
         "gaokao": 1,
-        "mock": 21
+        "mock": 29
       },
       "folded": false,
       "examples": [
@@ -129,39 +129,6 @@
           "target": {
             "start": 139,
             "end": 144
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:scan#s2",
-      "pos": "n.",
-      "glossZh": "扫描图像",
-      "pronunciationId": "w:scan#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 8
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:scan#e-0beedcd3ed941248",
-          "text": "But when researchers scanning her brain asked her to imagine playing tennis, something striking happened: brain areas linked to movement lit up on her scan.",
-          "source": {
-            "paperId": "paper-mock-hubei-yunxue-2025-10-senior-three-joint-exam",
-            "paperTitle": "2025年湖北云学部分重点高中联盟高三年级10月联考 英语学科试题卷",
-            "groupId": "group:paper-mock-hubei-yunxue-2025-10-senior-three-joint-exam:reading-c",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-mock-hubei-yunxue-2025-10-senior-three-joint-exam:reading-c:1",
-              "sentence": 3
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 151,
-            "end": 155
           }
         }
       ]
@@ -312,12 +279,12 @@
     {
       "senseId": "w:scan#s5",
       "pos": "v.",
-      "glossZh": "用仪器扫描",
+      "glossZh": "扫描",
       "pronunciationId": "w:scan#p-main",
       "origin": "mock",
       "counts": {
         "gaokao": 0,
-        "mock": 14
+        "mock": 17
       },
       "folded": false,
       "examples": [
@@ -379,39 +346,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:scan#s6",
-      "pos": "v.",
-      "glossZh": "用电子设备读取",
-      "pronunciationId": "w:scan#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 3
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:scan#e-0178295d700dd142",
-          "text": "But some Broadway stars who came up the hard way fear that few audience members will bother to scan the QR codes with their phones to see who is performing.",
-          "source": {
-            "paperId": "paper-mock-chongqing-bashu-2026-11-fourth",
-            "paperTitle": "巴蜀中学2026届高考适应性月考卷（四）英语",
-            "groupId": "group:paper-mock-chongqing-bashu-2026-11-fourth:reading-c",
-            "locator": {
-              "paragraph": 5,
-              "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-c:5",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 95,
-            "end": 99
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -420,6 +354,6 @@
       "reason": "韵律学专门义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

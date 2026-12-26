@@ -114,12 +114,12 @@
     {
       "senseId": "w:spread#s2",
       "pos": "v.",
-      "glossZh": "自行传播",
+      "glossZh": "（使）传播；散布",
       "pronunciationId": "w:spread#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 7,
-        "mock": 45
+        "gaokao": 8,
+        "mock": 61
       },
       "folded": false,
       "examples": [
@@ -179,60 +179,6 @@
           "target": {
             "start": 8,
             "end": 14
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:spread#s3",
-      "pos": "v.",
-      "glossZh": "传播（消息）",
-      "pronunciationId": "w:spread#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 1,
-        "mock": 16
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:spread#e-27a1af6dccbeeaff",
-          "text": "By spreading his story via his book.",
-          "source": {
-            "paperId": "paper-gaokao-2021-zhejiang-jan",
-            "paperTitle": "2021 年 1 月浙江高考英语",
-            "groupId": "group:paper-gaokao-2021-zhejiang-jan:reading-a",
-            "locator": {
-              "question": 22,
-              "questionId": "question:paper-gaokao-2021-zhejiang-jan:22",
-              "option": "D",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 3,
-            "end": 12
-          }
-        },
-        {
-          "exampleId": "w:spread#e-d81aa4a5b4739bd9",
-          "text": "Employing AI to spread news stories.",
-          "source": {
-            "paperId": "paper-mock-fujian-fuzhou-2025-08-senior-three-first-quality-test",
-            "paperTitle": "2025-2026学年福州市高三年级第一次质量检测 高三英语试题",
-            "groupId": "group:paper-mock-fujian-fuzhou-2025-08-senior-three-first-quality-test:reading-d",
-            "locator": {
-              "question": 34,
-              "questionId": "question:paper-mock-fujian-fuzhou-2025-08-senior-three-first-quality-test:34",
-              "option": "D",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 16,
-            "end": 22
           }
         }
       ]
@@ -472,8 +418,8 @@
       "reason": "金融、军事、游戏或辩论专义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-26",
   "relatedPhrases": [
     "w:spread-out",
     "w:spread-the-word"

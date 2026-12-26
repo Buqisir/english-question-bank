@@ -69,12 +69,12 @@
     {
       "senseId": "w:sugar#s1",
       "pos": "n.",
-      "glossZh": "糖",
+      "glossZh": "糖；糖类",
       "pronunciationId": "w:sugar#p-main",
       "origin": "gaokao",
       "counts": {
         "gaokao": 16,
-        "mock": 35
+        "mock": 62
       },
       "folded": false,
       "examples": [
@@ -138,58 +138,6 @@
       ]
     },
     {
-      "senseId": "w:sugar#s2",
-      "pos": "n.",
-      "glossZh": "糖类",
-      "pronunciationId": "w:sugar#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 27
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:sugar#e-db8fb8b9591cb24e",
-          "text": "Older “mother trees” often act as hubs, sending extra sugars to younger saplings struggling in shaded areas – a phenomenon called “forest family connections”.",
-          "source": {
-            "paperId": "paper-mock-hunan-changjun-2025-08-yande-yingcai-monthly-exam-1",
-            "paperTitle": "炎德·英才大联考长郡中学2026届高三月考试卷（一）高三英语试题",
-            "groupId": "group:paper-mock-hunan-changjun-2025-08-yande-yingcai-monthly-exam-1:reading-c",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-mock-hunan-changjun-2025-08-yande-yingcai-monthly-exam-1:reading-c:2",
-              "sentence": 5
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 54,
-            "end": 60
-          }
-        },
-        {
-          "exampleId": "w:sugar#e-8fb0c51896b875ac",
-          "text": "Here, the French scientist Daniel Berthelot pursued his goal of creating “factory-made vegetables” – producing sugars and starches（淀粉） directly from light and gas without the intervention of plants.",
-          "source": {
-            "paperId": "paper-mock-shandong-weifang-2025-11-senior-three-midterm-diagnostic-monitoring",
-            "paperTitle": "山东省潍坊市2025-2026学年高三上学期期中阶段性诊断监测 英语学科 试题卷",
-            "groupId": "group:paper-mock-shandong-weifang-2025-11-senior-three-midterm-diagnostic-monitoring:reading-d",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-mock-shandong-weifang-2025-11-senior-three-midterm-diagnostic-monitoring:reading-d:1",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 111,
-            "end": 117
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:sugar#s3",
       "pos": "v.",
       "glossZh": "给……加糖",
@@ -242,6 +190,6 @@
       "reason": "专门义、俚语或专名"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

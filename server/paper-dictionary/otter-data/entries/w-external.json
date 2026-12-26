@@ -55,12 +55,12 @@
     {
       "senseId": "w:external#s1",
       "pos": "adj.",
-      "glossZh": "来自外部的",
+      "glossZh": "外部的；外来的",
       "pronunciationId": "w:external#p-main",
       "origin": "mock",
       "counts": {
         "gaokao": 0,
-        "mock": 38
+        "mock": 52
       },
       "folded": false,
       "examples": [
@@ -124,40 +124,6 @@
       ]
     },
     {
-      "senseId": "w:external#s2",
-      "pos": "adj.",
-      "glossZh": "位于外部的",
-      "pronunciationId": "w:external#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 14
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:external#e-a4da75f3023f4762",
-          "text": "It uses external sensors instead of implants.",
-          "source": {
-            "paperId": "paper-mock-guangdong-six-school-alliance-2025-10-second",
-            "paperTitle": "广东省“六校联盟”2026届高三年级第二次联考英语",
-            "groupId": "group:paper-mock-guangdong-six-school-alliance-2025-10-second:reading-d",
-            "locator": {
-              "question": 32,
-              "questionId": "question:paper-mock-guangdong-six-school-alliance-2025-10-second:32",
-              "option": "A",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 8,
-            "end": 16
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:external#s3",
       "pos": "adj.",
       "glossZh": "对外的",
@@ -177,6 +143,6 @@
       "reason": "哲学专门用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

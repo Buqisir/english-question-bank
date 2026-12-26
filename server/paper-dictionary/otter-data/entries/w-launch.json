@@ -190,12 +190,12 @@
     {
       "senseId": "w:launch#s3",
       "pos": "n.",
-      "glossZh": "推出；发布",
+      "glossZh": "推出；发布；启动",
       "pronunciationId": "w:launch#p-main",
       "origin": "gaokao",
       "counts": {
         "gaokao": 1,
-        "mock": 7
+        "mock": 13
       },
       "folded": false,
       "examples": [
@@ -218,21 +218,7 @@
             "start": 4,
             "end": 10
           }
-        }
-      ]
-    },
-    {
-      "senseId": "w:launch#s4",
-      "pos": "n.",
-      "glossZh": "启动",
-      "pronunciationId": "w:launch#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 6
-      },
-      "folded": false,
-      "examples": [
+        },
         {
           "exampleId": "w:launch#e-b1409288db21bde4",
           "text": "World Food Photography Awards has consistently attracted the very best photographic talent since its launch in 2011.",
@@ -353,8 +339,8 @@
       "reason": "较少用的名词或旧动词"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-26",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

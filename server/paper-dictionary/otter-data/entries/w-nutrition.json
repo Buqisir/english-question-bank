@@ -49,12 +49,12 @@
     {
       "senseId": "w:nutrition#s1",
       "pos": "n.",
-      "glossZh": "营养摄取；营养状况",
+      "glossZh": "营养；营养成分",
       "pronunciationId": "w:nutrition#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 3,
-        "mock": 22
+        "gaokao": 4,
+        "mock": 36
       },
       "folded": false,
       "examples": [
@@ -116,63 +116,9 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:nutrition#s2",
-      "pos": "n.",
-      "glossZh": "营养成分；养分",
-      "pronunciationId": "w:nutrition#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 1,
-        "mock": 14
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:nutrition#e-86409200f8b5190a",
-          "text": "It is rich in nutrition.",
-          "source": {
-            "paperId": "paper-gaokao-2023-national-b",
-            "paperTitle": "2023 年普通高等学校招生全国统一考试英语（全国乙卷）",
-            "groupId": "group:paper-gaokao-2023-national-b:reading-c",
-            "locator": {
-              "question": 28,
-              "questionId": "question:paper-gaokao-2023-national-b:28",
-              "option": "B",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 14,
-            "end": 23
-          }
-        },
-        {
-          "exampleId": "w:nutrition#e-beb9c84843923b38",
-          "text": "Urchins offer little nutrition.",
-          "source": {
-            "paperId": "paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test",
-            "paperTitle": "安徽六校教育研究会2026届高三年级入学素质测试英语试题",
-            "groupId": "group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c",
-            "locator": {
-              "question": 29,
-              "questionId": "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:29",
-              "option": "A",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 21,
-            "end": 30
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

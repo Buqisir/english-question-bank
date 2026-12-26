@@ -55,12 +55,12 @@
     {
       "senseId": "w:mild#s1",
       "pos": "adj.",
-      "glossZh": "（疾病或症状）轻微的",
+      "glossZh": "轻微的；轻度的",
       "pronunciationId": "w:mild#p-main",
       "origin": "mock",
       "counts": {
         "gaokao": 0,
-        "mock": 7
+        "mock": 12
       },
       "folded": false,
       "examples": [
@@ -229,77 +229,6 @@
       ]
     },
     {
-      "senseId": "w:mild#s4",
-      "pos": "adj.",
-      "glossZh": "（感觉、反应等）程度轻的",
-      "pronunciationId": "w:mild#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 5
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:mild#e-1a6207e0f00a27ec",
-          "text": "Paragraph 1: Following her eyes, Mr. Carter’s expression turned to understanding and mild embarrassment.",
-          "source": {
-            "paperId": "paper-mock-hebei-shijiazhuang-2026-03-first-teaching-quality-test",
-            "paperTitle": "2026届石家庄市普通高中学校毕业年级教学质量检测（一）英语试题",
-            "groupId": "group:paper-mock-hebei-shijiazhuang-2026-03-first-teaching-quality-test:writing-continuation",
-            "locator": {
-              "paragraph": 10,
-              "paragraphId": "block:paper-mock-hebei-shijiazhuang-2026-03-first-teaching-quality-test:writing-continuation:10",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 85,
-            "end": 89
-          }
-        },
-        {
-          "exampleId": "w:mild#e-8ac4bb2261e33034",
-          "text": "Currently, hormonal changes were measured: brief periods of “power posing” led to a mild increase in testosterone (linked to confidence) and a significant decrease in cortisol (linked to stress).",
-          "source": {
-            "paperId": "paper-mock-jiangsu-suzhou-nanjing-nine-schools-2025-12-senior-three-first-round-review-joint-assessment",
-            "paperTitle": "25年12月苏州南京两地市九校高三年级一轮复习学情联合调研英语试题",
-            "groupId": "group:paper-mock-jiangsu-suzhou-nanjing-nine-schools-2025-12-senior-three-first-round-review-joint-assessment:reading-c",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-mock-jiangsu-suzhou-nanjing-nine-schools-2025-12-senior-three-first-round-review-joint-assessment:reading-c:3",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 84,
-            "end": 88
-          }
-        },
-        {
-          "exampleId": "w:mild#e-b2ea61f81f0c29de",
-          "text": "Now, when I head back home, I feel a mixture of pride and mild wonder: the place I once thought I’d outgrown has had a facelift I wasn’t expecting.",
-          "source": {
-            "paperId": "paper-mock-shandong-qingdao-2026-03-first-adaptive-test",
-            "paperTitle": "青岛市2026年高三年级第一次适应性检测英语试题",
-            "groupId": "group:paper-mock-shandong-qingdao-2026-03-first-adaptive-test:reading-b",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-mock-shandong-qingdao-2026-03-first-adaptive-test:reading-b:4",
-              "sentence": 7
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 58,
-            "end": 62
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:mild#s5",
       "pos": "adj.",
       "glossZh": "（味道或气味）不浓烈的",
@@ -371,6 +300,6 @@
       "reason": "英国地区性用法，本批无例证"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

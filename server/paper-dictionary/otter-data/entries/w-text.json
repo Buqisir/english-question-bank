@@ -69,12 +69,12 @@
     {
       "senseId": "w:text#s1",
       "pos": "n.",
-      "glossZh": "文章",
+      "glossZh": "文章；文本；书面材料",
       "pronunciationId": "w:text#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 62,
-        "mock": 171
+        "gaokao": 77,
+        "mock": 186
       },
       "folded": false,
       "examples": [
@@ -133,77 +133,6 @@
           "target": {
             "start": 51,
             "end": 55
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:text#s2",
-      "pos": "n.",
-      "glossZh": "书面材料",
-      "pronunciationId": "w:text#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 15,
-        "mock": 15
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:text#e-54b7ea90c8b3c46b",
-          "text": "If you want to tell the history of the whole world, a history that does not privilege one part of humanity, you cannot do it through texts alone, because only some of the world has ever had texts, while most of the world, for most of the time, has not.",
-          "source": {
-            "paperId": "paper-gaokao-2023-national-b",
-            "paperTitle": "2023 年普通高等学校招生全国统一考试英语（全国乙卷）",
-            "groupId": "group:paper-gaokao-2023-national-b:reading-d",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-gaokao-2023-national-b:reading-d:1",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 133,
-            "end": 138
-          }
-        },
-        {
-          "exampleId": "w:text#e-d406dfff559de61f",
-          "text": "Audio(音频) and video can feel more engaging than text, and so university teachers increasingly turn to these technologies – say, assigning an online talk instead of an article by the same person.",
-          "source": {
-            "paperId": "paper-gaokao-2024-i",
-            "paperTitle": "2024年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
-            "groupId": "group:paper-gaokao-2024-i:reading-c",
-            "locator": {
-              "paragraph": 5,
-              "paragraphId": "block:paper-gaokao-2024-i:reading-c:5",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 48,
-            "end": 52
-          }
-        },
-        {
-          "exampleId": "w:text#e-47edf37d9e91b014",
-          "text": "What did people initially think the ancient texts were about?",
-          "source": {
-            "paperId": "paper-gaokao-2026-i",
-            "paperTitle": "2026年普通高等学校招生全国统一考试（全国I卷）英语学科试题卷",
-            "groupId": "group:paper-gaokao-2026-i:listening.long-form",
-            "locator": {
-              "question": 15,
-              "questionId": "question:listening:15",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 44,
-            "end": 49
           }
         }
       ]
@@ -372,6 +301,6 @@
       "reason": "少见义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

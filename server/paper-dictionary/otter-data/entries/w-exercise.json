@@ -141,12 +141,12 @@
     {
       "senseId": "w:exercise#s2",
       "pos": "v.",
-      "glossZh": "锻炼身体",
+      "glossZh": "锻炼；训练",
       "pronunciationId": "w:exercise#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 10,
-        "mock": 25
+        "gaokao": 11,
+        "mock": 28
       },
       "folded": false,
       "examples": [
@@ -282,40 +282,6 @@
       ]
     },
     {
-      "senseId": "w:exercise#s4",
-      "pos": "v.",
-      "glossZh": "训练",
-      "pronunciationId": "w:exercise#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 1,
-        "mock": 3
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:exercise#e-ba22ae36bfcaeb12",
-          "text": "It helps to exercise a person’s mind.",
-          "source": {
-            "paperId": "paper-gaokao-2021-i",
-            "paperTitle": "2021年普通高等学校招生全国统一考试英语",
-            "groupId": "group:paper-gaokao-2021-i:reading-d",
-            "locator": {
-              "question": 32,
-              "questionId": "question:paper-gaokao-2021-i:32",
-              "option": "B",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 12,
-            "end": 20
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:exercise#s5",
       "pos": "v.",
       "glossZh": "行使（权利）",
@@ -348,6 +314,6 @@
       "reason": "少见的宗教或文学用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

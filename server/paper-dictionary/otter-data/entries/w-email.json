@@ -96,8 +96,8 @@
       "pronunciationId": "w:email#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 11,
-        "mock": 74
+        "gaokao": 15,
+        "mock": 104
       },
       "folded": false,
       "examples": [
@@ -161,119 +161,14 @@
       ]
     },
     {
-      "senseId": "w:email#s2",
-      "pos": "n.",
-      "glossZh": "电子邮件通信",
-      "pronunciationId": "w:email#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 4,
-        "mock": 30
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:email#e-1f15eef643da19fc",
-          "text": "While the younger generations prefer to communicate visually, for those used to working with traditional tools like email, it may feel like a learning curve(曲线).",
-          "source": {
-            "paperId": "paper-gaokao-2020-national-ii",
-            "paperTitle": "2020年普通高等学校招生全国统一考试英语（全国Ⅱ卷）",
-            "groupId": "group:paper-gaokao-2020-national-ii:seven-choices",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-gaokao-2020-national-ii:seven-choices:5",
-              "sentence": 3
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 116,
-            "end": 121
-          }
-        },
-        {
-          "exampleId": "w:email#e-b42a4d86e2017ca6",
-          "text": "The tags included email addresses, and soon after the first butterflies took off, James started receiving messages from people who had spotted them.",
-          "source": {
-            "paperId": "paper-gaokao-2023-four-provinces-feb",
-            "paperTitle": "2023年2月四省联考英语",
-            "groupId": "group:paper-gaokao-2023-four-provinces-feb:reading-c",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-gaokao-2023-four-provinces-feb:reading-c:3",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 18,
-            "end": 23
-          }
-        },
-        {
-          "exampleId": "w:email#e-46f9ae162209e4c0",
-          "text": "For an article or book chapter, you will be notified by email when it is available.",
-          "source": {
-            "paperId": "paper-gaokao-2025-zhejiang-jan",
-            "paperTitle": "2025年1月普通高等学校招生全国统一考试英语",
-            "groupId": "group:paper-gaokao-2025-zhejiang-jan:reading-a",
-            "locator": {
-              "paragraph": 9,
-              "paragraphId": "block:paper-gaokao-2025-zhejiang-jan:reading-a:9",
-              "sentence": 3
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 56,
-            "end": 61
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:email#s3",
-      "pos": "v.",
-      "glossZh": "用电子邮件发送",
-      "pronunciationId": "w:email#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 1,
-        "mock": 6
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:email#e-e59f7342547f68e7",
-          "text": "Email him a menu.",
-          "source": {
-            "paperId": "paper-gaokao-2026-i",
-            "paperTitle": "2026年普通高等学校招生全国统一考试（全国I卷）英语学科试题卷",
-            "groupId": "group:paper-gaokao-2026-i:listening.long-form",
-            "locator": {
-              "question": 10,
-              "questionId": "question:listening:10",
-              "option": "C",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 0,
-            "end": 5
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:email#s4",
       "pos": "v.",
-      "glossZh": "发电子邮件",
+      "glossZh": "（给……）发电子邮件；用电子邮件发送",
       "pronunciationId": "w:email#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 1,
-        "mock": 11
+        "gaokao": 2,
+        "mock": 17
       },
       "folded": false,
       "examples": [
@@ -414,6 +309,6 @@
       "reason": "借词的同形义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-12-23"
+  "version": 4,
+  "updatedAt": "2026-12-26"
 }

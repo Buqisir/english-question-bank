@@ -324,12 +324,12 @@
     {
       "senseId": "w:sweet#s6",
       "pos": "n.",
-      "glossZh": "糖果",
+      "glossZh": "糖果；甜食",
       "pronunciationId": "w:sweet#p-main",
       "origin": "mock",
       "counts": {
         "gaokao": 0,
-        "mock": 3
+        "mock": 4
       },
       "folded": false,
       "examples": [
@@ -352,21 +352,7 @@
             "start": 5,
             "end": 11
           }
-        }
-      ]
-    },
-    {
-      "senseId": "w:sweet#s7",
-      "pos": "n.",
-      "glossZh": "甜点",
-      "pronunciationId": "w:sweet#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
+        },
         {
           "exampleId": "w:sweet#e-eb05913ab6a85d8f",
           "text": "Even after eating a large meal, most people can still find room for sweets.",
@@ -395,8 +381,8 @@
       "reason": "专名或专门义"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-23",
+  "version": 5,
+  "updatedAt": "2026-12-26",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

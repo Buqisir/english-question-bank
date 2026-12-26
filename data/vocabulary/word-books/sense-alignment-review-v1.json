@@ -7940,6 +7940,24 @@
    "teachingSense": "暂停",
    "pick": "s1",
    "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0451-reward",
+   "teachingSense": "回报",
+   "pick": "s2",
+   "note": "近义合并后重判：名词「回报」"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1182-movement",
+   "teachingSense": "运动",
+   "pick": "s1",
+   "note": "近义合并后重判：教学例句是行星运行，不是社会运动"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2087-conservation",
+   "teachingSense": "保存",
+   "pick": "s1",
+   "note": "近义合并后重判：文物保护"
   }
  ]
 }

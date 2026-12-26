@@ -49,12 +49,12 @@
     {
       "senseId": "w:wisdom#s1",
       "pos": "n.",
-      "glossZh": "智慧；明智判断力",
+      "glossZh": "智慧",
       "pronunciationId": "w:wisdom#p-main",
       "origin": "gaokao",
       "counts": {
         "gaokao": 2,
-        "mock": 57
+        "mock": 80
       },
       "folded": false,
       "examples": [
@@ -188,77 +188,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:wisdom#s3",
-      "pos": "n.",
-      "glossZh": "由经验传承的智慧",
-      "pronunciationId": "w:wisdom#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 23
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:wisdom#e-7575b393c4a98b78",
-          "text": "These communities serve as guardians of an ancient wisdom and heritage passed down through generations.",
-          "source": {
-            "paperId": "paper-hz-2026-apr-gaosan-quality",
-            "paperTitle": "2025学年第二学期杭州市高三年级教学质量检测",
-            "groupId": "group:paper-hz-2026-apr-gaosan-quality:reading-a",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-hz-2026-apr-gaosan-quality:reading-a:1",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 51,
-            "end": 57
-          }
-        },
-        {
-          "exampleId": "w:wisdom#e-b49fec686b77aa7e",
-          "text": "If successful, this combination of ancient wisdom and cutting-edge technology could not only enhance TCM’s effectiveness but also strengthen its global influence.",
-          "source": {
-            "paperId": "paper-mock-fj-2026-m1-v2",
-            "paperTitle": "全国名校联盟2026届高三联合开学摸底考试",
-            "groupId": "group:paper-mock-fj-2026-m1-v2:grammar-fill",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-mock-fj-2026-m1-v2:grammar-fill:4",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 43,
-            "end": 49
-          }
-        },
-        {
-          "exampleId": "w:wisdom#e-95405b19c89ffe22",
-          "text": "The “Doctrine of the Mean” is more than just an ancient Confucian concept – it’s a living wisdom that connects traditional Chinese culture to modern life.",
-          "source": {
-            "paperId": "paper-mock-import-20261026-n123",
-            "paperTitle": "黄冈市2025年秋季高三年级期末考试英语试卷",
-            "groupId": "group:paper-mock-import-20261026-n123:grammar-fill",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-mock-import-20261026-n123:grammar-fill:4",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 90,
-            "end": 96
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -267,6 +196,6 @@
       "reason": "专名或少见专门用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

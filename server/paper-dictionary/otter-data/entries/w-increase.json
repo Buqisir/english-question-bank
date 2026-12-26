@@ -82,12 +82,12 @@
     {
       "senseId": "w:increase#s1",
       "pos": "v.",
-      "glossZh": "使增加；提高",
+      "glossZh": "（使）增加；提高；增长",
       "pronunciationId": "w:increase#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 20,
-        "mock": 100
+        "gaokao": 30,
+        "mock": 139
       },
       "folded": false,
       "examples": [
@@ -147,78 +147,6 @@
           "target": {
             "start": 31,
             "end": 39
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:increase#s2",
-      "pos": "v.",
-      "glossZh": "增长；上升",
-      "pronunciationId": "w:increase#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 10,
-        "mock": 39
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:increase#e-220a525ae56608fa",
-          "text": "Analyses of a language database also confirmed that there was a global change in the sound of world languages after the Neolithic age, with the use of “f” and “v” increasing remarkably during the last few thousand years.",
-          "source": {
-            "paperId": "paper-gaokao-2022-i",
-            "paperTitle": "2022年普通高等学校招生全国统一考试英语（新高考Ⅰ卷）",
-            "groupId": "group:paper-gaokao-2022-i:reading-d",
-            "locator": {
-              "paragraph": 5,
-              "paragraphId": "reading-d-5",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 163,
-            "end": 173
-          }
-        },
-        {
-          "exampleId": "w:increase#e-2c8d2fd3b6338b33",
-          "text": "Its ridership will increase.",
-          "source": {
-            "paperId": "paper-gaokao-2024-ii",
-            "paperTitle": "2024年普通高等学校招生全国统一考试英语（新课标II卷）",
-            "groupId": "group:paper-gaokao-2024-ii:reading-b",
-            "locator": {
-              "question": 27,
-              "questionId": "question:paper-gaokao-2024-ii:27",
-              "option": "D",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 19,
-            "end": 27
-          }
-        },
-        {
-          "exampleId": "w:increase#e-b0c8895cb845929f",
-          "text": "The number of cars on roads has been increasing rapidly.",
-          "source": {
-            "paperId": "paper-gaokao-2025-i",
-            "paperTitle": "2025年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
-            "groupId": "group:paper-gaokao-2025-i:reading-c",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-gaokao-2025-i:reading-c:4",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 37,
-            "end": 47
           }
         }
       ]
@@ -368,6 +296,6 @@
       "reason": "专业或旧义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-12-20"
+  "version": 4,
+  "updatedAt": "2026-12-26"
 }

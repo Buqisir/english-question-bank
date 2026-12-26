@@ -140,12 +140,12 @@
     {
       "senseId": "w:pressure#s2",
       "pos": "n.",
-      "glossZh": "心理压力",
+      "glossZh": "压力；心理压力",
       "pronunciationId": "w:pressure#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 2,
-        "mock": 68
+        "gaokao": 6,
+        "mock": 96
       },
       "folded": false,
       "examples": [
@@ -206,80 +206,6 @@
           "target": {
             "start": 171,
             "end": 179
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:pressure#s3",
-      "pos": "n.",
-      "glossZh": "来自他人的压力",
-      "pronunciationId": "w:pressure#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 4,
-        "mock": 28
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:pressure#e-b34595e206396059",
-          "text": "Dealing with the pressure from the coach.",
-          "source": {
-            "paperId": "paper-gaokao-2023-i",
-            "paperTitle": "2023年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
-            "groupId": "group:paper-gaokao-2023-i:listening.long-form",
-            "locator": {
-              "question": 15,
-              "questionId": "question:listening:15",
-              "option": "B",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 17,
-            "end": 25
-          }
-        },
-        {
-          "exampleId": "w:pressure#e-3578dd48772c8f9d",
-          "text": "Pressure from her family.",
-          "source": {
-            "paperId": "paper-gaokao-2023-zhejiang-jan",
-            "paperTitle": "2023年1月浙江高考英语",
-            "groupId": "group:paper-gaokao-2023-zhejiang-jan:listening.long-form",
-            "locator": {
-              "question": 8,
-              "questionId": "question:listening:8",
-              "option": "A",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 0,
-            "end": 8
-          }
-        },
-        {
-          "exampleId": "w:pressure#e-d365236e974265c2",
-          "text": "It eases peer pressure.",
-          "source": {
-            "paperId": "paper-gaokao-2025-ii",
-            "paperTitle": "2025年普通高等学校招生全国统一考试（新课标Ⅱ）英语试题",
-            "groupId": "group:paper-gaokao-2025-ii:reading-b",
-            "locator": {
-              "question": 27,
-              "questionId": "question:paper-gaokao-2025-ii:27",
-              "option": "A",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 14,
-            "end": 22
           }
         }
       ]
@@ -428,8 +354,8 @@
       "reason": "罕见用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-26",
   "relatedPhrases": [
     "w:no-pressure"
   ]

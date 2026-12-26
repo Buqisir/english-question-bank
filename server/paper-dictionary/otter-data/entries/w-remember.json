@@ -140,87 +140,14 @@
       ]
     },
     {
-      "senseId": "w:remember#s2",
-      "pos": "v.",
-      "glossZh": "记住",
-      "pronunciationId": "w:remember#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 16,
-        "mock": 16
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:remember#e-e755adab9909e1b7",
-          "text": "To remember all the questions you have when you are not in the doctor’s office, write them down and bring the list with you to your appointment.",
-          "source": {
-            "paperId": "paper-gaokao-2020-ii",
-            "paperTitle": "2020年普通高等学校招生全国统一考试（新高考Ⅱ）英语试题",
-            "groupId": "group:paper-gaokao-2020-ii:seven-choices",
-            "locator": {
-              "paragraph": 10,
-              "paragraphId": "block:paper-gaokao-2020-ii:seven-choices:10",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 3,
-            "end": 11
-          }
-        },
-        {
-          "exampleId": "w:remember#e-5005ffc4cca03efc",
-          "text": "Writing down what the doctor says will help you remember important information.",
-          "source": {
-            "paperId": "paper-gaokao-2020-ii",
-            "paperTitle": "2020年普通高等学校招生全国统一考试（新高考Ⅱ）英语试题",
-            "groupId": "group:paper-gaokao-2020-ii:seven-choices",
-            "locator": {
-              "question": 36,
-              "questionId": "question:paper-gaokao-2020-ii:36",
-              "option": "G",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 48,
-            "end": 56
-          }
-        },
-        {
-          "exampleId": "w:remember#e-f3a55c96d067b999",
-          "text": "Remember important dates",
-          "source": {
-            "paperId": "paper-gaokao-2022-national-b",
-            "paperTitle": "2022 年普通高等学校招生全国统一考试英语（全国乙卷）",
-            "groupId": "group:paper-gaokao-2022-national-b:seven-choices",
-            "locator": {
-              "question": 36,
-              "questionId": "question:paper-gaokao-2022-national-b:36",
-              "option": "A",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 0,
-            "end": 8
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:remember#s3",
       "pos": "v.",
-      "glossZh": "牢记（提醒注意）",
+      "glossZh": "记住；牢记",
       "pronunciationId": "w:remember#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 23,
-        "mock": 41
+        "gaokao": 39,
+        "mock": 57
       },
       "folded": false,
       "examples": [
@@ -391,6 +318,6 @@
       "reason": "少见的遗嘱用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

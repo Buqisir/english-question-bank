@@ -66,12 +66,12 @@
     {
       "senseId": "w:button#s1",
       "pos": "n.",
-      "glossZh": "按钮；按键",
+      "glossZh": "按钮；按键（实物或屏幕上的）",
       "pronunciationId": "w:button#p-main",
       "origin": "mock",
       "counts": {
         "gaokao": 0,
-        "mock": 29
+        "mock": 33
       },
       "folded": false,
       "examples": [
@@ -130,77 +130,6 @@
           "target": {
             "start": 67,
             "end": 73
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:button#s2",
-      "pos": "n.",
-      "glossZh": "（屏幕、网站上的）按钮",
-      "pronunciationId": "w:button#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 4
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:button#e-1025af3680ffea80",
-          "text": "Food, clothing, and other items are stocked（存放）in grocery stores and shopping malls just a short drive from home, and are also often available via delivery after clicking just a few buttons online.",
-          "source": {
-            "paperId": "paper-mock-fujian-putian-2026-05-adaptability-exam",
-            "paperTitle": "莆田市2026届高中毕业班适应性练习 英语试题",
-            "groupId": "group:paper-mock-fujian-putian-2026-05-adaptability-exam:reading-c",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-mock-fujian-putian-2026-05-adaptability-exam:reading-c:1",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 182,
-            "end": 189
-          }
-        },
-        {
-          "exampleId": "w:button#e-e5a5af3c61b23968",
-          "text": "Book online using the booking button.",
-          "source": {
-            "paperId": "paper-mock-hebei-shijiazhuang-2026-04-second-teaching-quality-test",
-            "paperTitle": "石家庄市2026届普通高中学校毕业年级教学质量检测（二）英语试卷",
-            "groupId": "group:paper-mock-hebei-shijiazhuang-2026-04-second-teaching-quality-test:reading-a",
-            "locator": {
-              "paragraph": 12,
-              "paragraphId": "block:paper-mock-hebei-shijiazhuang-2026-04-second-teaching-quality-test:reading-a:12",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 30,
-            "end": 36
-          }
-        },
-        {
-          "exampleId": "w:button#e-aa9fb0a730a72c30",
-          "text": "Create your free Submittable account by clicking the SUBMIT button.",
-          "source": {
-            "paperId": "paper-mock-jiangsu-xuzhou-huaian-suqian-lianyungang-2026-01-senior-three-first-survey-test",
-            "paperTitle": "江苏省徐州、淮安、宿迁、连云港四地市2026届高三年级第一次调研测试英语试卷",
-            "groupId": "group:paper-mock-jiangsu-xuzhou-huaian-suqian-lianyungang-2026-01-senior-three-first-survey-test:reading-a",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-mock-jiangsu-xuzhou-huaian-suqian-lianyungang-2026-01-senior-three-first-survey-test:reading-a:3",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 60,
-            "end": 66
           }
         }
       ]
@@ -310,6 +239,6 @@
       "reason": "专门用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

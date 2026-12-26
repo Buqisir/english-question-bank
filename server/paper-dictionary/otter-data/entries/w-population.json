@@ -52,15 +52,34 @@
     {
       "senseId": "w:population#s1",
       "pos": "n.",
-      "glossZh": "人口（某地居民总数）",
+      "glossZh": "人口；（某地的）居民",
       "pronunciationId": "w:population#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 3,
-        "mock": 9
+        "gaokao": 9,
+        "mock": 20
       },
       "folded": false,
       "examples": [
+        {
+          "exampleId": "w:population#e-17091c4c7c96f775",
+          "text": "Something significant is happening to the world population: it is aging.",
+          "source": {
+            "paperId": "paper-gaokao-2020-zhejiang-jan",
+            "paperTitle": "2020 年 1 月浙江高考英语",
+            "groupId": "group:paper-gaokao-2020-zhejiang-jan:grammar-fill",
+            "locator": {
+              "paragraph": 1,
+              "paragraphId": "block:paper-gaokao-2020-zhejiang-jan:grammar-fill:1",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 48,
+            "end": 58
+          }
+        },
         {
           "exampleId": "w:population#e-44969af3c6e12f75",
           "text": "In the quiet oil town of Drumright, Oklahoma – where the highway passes by empty shops and the population is just under 3,000 – Sarah Hagan is rewriting the rules of math education.",
@@ -97,77 +116,6 @@
           "target": {
             "start": 7,
             "end": 17
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:population#s2",
-      "pos": "n.",
-      "glossZh": "居民（某地或某类地区的人群）",
-      "pronunciationId": "w:population#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 6,
-        "mock": 11
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:population#e-17091c4c7c96f775",
-          "text": "Something significant is happening to the world population: it is aging.",
-          "source": {
-            "paperId": "paper-gaokao-2020-zhejiang-jan",
-            "paperTitle": "2020 年 1 月浙江高考英语",
-            "groupId": "group:paper-gaokao-2020-zhejiang-jan:grammar-fill",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-gaokao-2020-zhejiang-jan:grammar-fill:1",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 48,
-            "end": 58
-          }
-        },
-        {
-          "exampleId": "w:population#e-c519fc16e08b1c92",
-          "text": "Then, one after another, Sydney discovered lots of things that were just sort of there – broad parks, superb beaches, and a culturally diverse population.",
-          "source": {
-            "paperId": "paper-gaokao-2022-national-a",
-            "paperTitle": "2022年普通高等学校招生全国统一考试英语（全国甲卷）",
-            "groupId": "group:paper-gaokao-2022-national-a:reading-d",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-gaokao-2022-national-a:reading-d:1",
-              "sentence": 3
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 143,
-            "end": 153
-          }
-        },
-        {
-          "exampleId": "w:population#e-6854d247d29b8458",
-          "text": "Each stop lasts an average of two days, and during that time the doctors and nurses on board provide rural（乡村）populations with basic medical care, X-ray scans and prescriptions.",
-          "source": {
-            "paperId": "paper-gaokao-2024-national-a",
-            "paperTitle": "2024 年普通高等学校招生全国统一考试英语（全国甲卷）",
-            "groupId": "group:paper-gaokao-2024-national-a:reading-c",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-gaokao-2024-national-a:reading-c:1",
-              "sentence": 3
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 110,
-            "end": 121
           }
         }
       ]
@@ -306,6 +254,6 @@
       "reason": "计算机专门用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

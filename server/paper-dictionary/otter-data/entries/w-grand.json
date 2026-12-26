@@ -73,12 +73,12 @@
     {
       "senseId": "w:grand#s1",
       "pos": "adj.",
-      "glossZh": "宏伟的",
+      "glossZh": "宏伟的；宏大的；盛大的",
       "pronunciationId": "w:grand#p-main",
-      "origin": "mock",
+      "origin": "gaokao",
       "counts": {
-        "gaokao": 0,
-        "mock": 35
+        "gaokao": 1,
+        "mock": 50
       },
       "folded": false,
       "examples": [
@@ -137,58 +137,6 @@
           "target": {
             "start": 90,
             "end": 95
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:grand#s2",
-      "pos": "adj.",
-      "glossZh": "宏大的",
-      "pronunciationId": "w:grand#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 1,
-        "mock": 15
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:grand#e-e574b476da8ed0c3",
-          "text": "For Jacobs, urban communities are organic beings that should be left to grow and change by themselves and not be subject to the grand plans of so-called experts and officials.",
-          "source": {
-            "paperId": "paper-gaokao-2025-eight-provinces-jan",
-            "paperTitle": "2025年高考综合改革适应性演练英语",
-            "groupId": "group:paper-gaokao-2025-eight-provinces-jan:reading-c",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-gaokao-2025-eight-provinces-jan:reading-c:2",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 128,
-            "end": 133
-          }
-        },
-        {
-          "exampleId": "w:grand#e-488c096575eaefb1",
-          "text": "Many of us set grand goals, only to feel discouraged when progress is slow or invisible, failing to realise that lasting success is rarely built in a flash.",
-          "source": {
-            "paperId": "paper-mock-fujian-quanzhou-2026-03-first-simulation-exam",
-            "paperTitle": "泉州市2026届高中毕业班模拟考试（一）高三英语",
-            "groupId": "group:paper-mock-fujian-quanzhou-2026-03-first-simulation-exam:seven-choices",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-mock-fujian-quanzhou-2026-03-first-simulation-exam:seven-choices:2",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 15,
-            "end": 20
           }
         }
       ]
@@ -273,8 +221,8 @@
       "reason": "剧院专名"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-21",
+  "version": 5,
+  "updatedAt": "2026-12-26",
   "origin": "gaokao",
   "folded": false
 }

@@ -59,12 +59,12 @@
     {
       "senseId": "w:art#s1",
       "pos": "n.",
-      "glossZh": "艺术；美术；艺术作品",
+      "glossZh": "艺术；美术；艺术门类",
       "pronunciationId": "w:art#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 69,
-        "mock": 169
+        "gaokao": 94,
+        "mock": 185
       },
       "folded": false,
       "examples": [
@@ -124,78 +124,6 @@
           "target": {
             "start": 34,
             "end": 37
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:art#s2",
-      "pos": "n.",
-      "glossZh": "艺术门类；艺术学科",
-      "pronunciationId": "w:art#p-main",
-      "note": "常用 the arts，可包括文学、音乐、戏剧等。",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 25,
-        "mock": 16
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:art#e-62c7454b4af86822",
-          "text": "\"I’ve started a project to promote the teaching of the arts in our schools.\"",
-          "source": {
-            "paperId": "paper-gaokao-2021-ii",
-            "paperTitle": "2021年普通高等学校招生全国统一考试（新高考Ⅱ）英语试题",
-            "groupId": "group:paper-gaokao-2021-ii:reading-c",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-gaokao-2021-ii:reading-c:2",
-              "sentence": 3
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 55,
-            "end": 59
-          }
-        },
-        {
-          "exampleId": "w:art#e-27f305a172944a45",
-          "text": "In the sciences and arts, those praised as geniuses were most often white men, of European origin.",
-          "source": {
-            "paperId": "paper-gaokao-2021-national-a",
-            "paperTitle": "2021年普通高等学校招生全国统一考试（全国甲卷）",
-            "groupId": "group:paper-gaokao-2021-national-a:reading-d",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-gaokao-2021-national-a:reading-d:3",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 20,
-            "end": 24
-          }
-        },
-        {
-          "exampleId": "w:art#e-28239b491e59323e",
-          "text": "Turner, a 10th-grader at School for Creative and Performing Arts, is a familiar presence on Cincinnati’s stages.",
-          "source": {
-            "paperId": "paper-gaokao-2024-zhejiang-jan",
-            "paperTitle": "2024年1月浙江高考英语",
-            "groupId": "group:paper-gaokao-2024-zhejiang-jan:reading-a",
-            "locator": {
-              "paragraph": 5,
-              "paragraphId": "block:paper-gaokao-2024-zhejiang-jan:reading-a:5",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 60,
-            "end": 64
           }
         }
       ]
@@ -281,8 +209,8 @@
       "reason": "同形名称、缩写或过时用法。"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-26",
   "relatedPhrases": [
     "w:art-is-long-life-is-short",
     "w:work-of-art"

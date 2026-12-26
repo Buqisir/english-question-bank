@@ -525,7 +525,7 @@
 {"senseId":"w:sticky#s1","headword":"sticky","root":"w:stick","affix":"y","decision":"borrow","from":"w:stick#s5","code":"Y","reason":"-y 只改词性或加方式、程度，意思就是 stick 的「粘贴」"},
 {"senseId":"w:straighten#s1","headword":"straighten","root":"w:straight","affix":"en","decision":"no","code":"S","reason":"straight 有图的义项不是这个词用的那个意思"},
 {"senseId":"w:stressful#s1","headword":"stressful","root":"w:stress","affix":"ful","decision":"borrow","from":"w:stress#s3","code":"Y","reason":"-ful 只改词性或加方式、程度，意思就是 stress 的「使感到紧张」"},
-{"senseId":"w:strictly#s1","headword":"strictly","root":"w:strict","affix":"ly","decision":"borrow","from":"w:strict#s1","code":"Y","reason":"-ly 只改词性或加方式、程度，意思就是 strict 的「严厉的」"},
+{"senseId":"w:strictly#s1","headword":"strictly","root":"w:strict","affix":"ly","decision":"borrow","from":"w:strict#s2","code":"Y","reason":"-ly 只改词性或加方式、程度，意思就是 strict 的「严厉的」"},
 {"senseId":"w:strongly#s1","headword":"strongly","root":"w:strong","affix":"ly","decision":"no","code":"S","reason":"strong 有图的义项「强壮的」和这个词的「强有力地」不是同一个意思，单画","recheck":"2026-12-19 规划验收收紧口径后改判"},
 {"senseId":"w:suddenly#s1","headword":"suddenly","root":"w:sudden","affix":"ly","decision":"borrow","from":"w:sudden#s1","code":"Y","reason":"-ly 只改词性或加方式、程度，意思就是 sudden 的「突然的」"},
 {"senseId":"w:sugary#s1","headword":"sugary","root":"w:sugar","affix":"y","decision":"borrow","from":"w:sugar#s1","code":"Y","reason":"-y 只改词性或加方式、程度，意思就是 sugar 的「糖」"},

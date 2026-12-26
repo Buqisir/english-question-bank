@@ -697,6 +697,38 @@ check('a contraction is not cut to its pronoun, nor at the end of several words'
   check('saved sense ids are not rewritten', JSON.stringify(stored()) === JSON.stringify(['being w:being#s4', 'found w:found#s4']), stored().join())
 }
 
+// 近义项合并：表里每一条有去处的旧义项，生词本里存着的都显示去处的释义，不空、不待判、不退成词条第一义；存的编号不改。
+{
+  const { moves, rehome = {} } = JSON.parse(readFileSync(path.join(rootDir, 'server/paper-dictionary/otter-data/sense-moves.json'), 'utf8'))
+  const pairs = Object.entries({ ...moves, ...rehome }).filter(([, to]) => to)
+  const text = 'We found a key.'
+  papers.set('paper-every-move', paperFixture({ paperId: 'paper-every-move', body: text }))
+  const everyRuntime = makeRuntime('every-move.sqlite')
+  await everyRuntime.add('local', v1Body('reading-a/body', 3, 8, 'found', 'mutation-every-move', 'paper-every-move'))
+  const db = database('every-move.sqlite')()
+  const copy = (table, change) => {
+    const row = { ...db.prepare(`SELECT * FROM ${table} LIMIT 1`).get(), ...change }
+    db.prepare(`INSERT INTO ${table} (${Object.keys(row).join(', ')}) VALUES (${Object.keys(row).map(() => '?').join(', ')})`).run(...Object.values(row))
+  }
+  const [word] = db.prepare('SELECT id FROM vocabulary_notebook_words').all()
+  const [place] = db.prepare('SELECT id FROM vocabulary_notebook_occurrences').all()
+  // 每条一个学生，互不影响。
+  pairs.forEach(([from], i) => {
+    const entryId = from.split('#')[0]
+    copy('vocabulary_notebook_words', { id: `word-${i}`, user_id: `move-${i}`, word_key: entryId, entry_id: entryId, headword: entryId.slice(2) })
+    copy('vocabulary_notebook_occurrences', { id: `place-${i}`, user_id: `move-${i}`, word_id: `word-${i}`, sense_id: from, sense_source: 'agent' })
+  })
+  db.prepare('DELETE FROM vocabulary_notebook_occurrences WHERE id = ?').run(place.id)
+  db.prepare('DELETE FROM vocabulary_notebook_words WHERE id = ?').run(word.id)
+  db.close()
+  const wrong = pairs.flatMap(([from, to], i) => {
+    const { items } = everyRuntime.listWords(`move-${i}`, {}, { viewer })
+    const expected = otter.entryById(to.split('#')[0]).senses.find(sense => sense.senseId === to)?.glossZh
+    return items.length === 1 && expected && items[0].gloss.text === expected && items[0].gloss.senseId === to && !items[0].gloss.pending ? [] : [`${from} -> ${to}: ${JSON.stringify(items.map(item => item.gloss))}`]
+  })
+  check(`every withdrawn sense in the notebook shows the gloss it moved to (${pairs.length})`, pairs.length > 100 && wrong.length === 0, wrong.slice(0, 5).join('\n'))
+}
+
 // BUB-596: a sense that left the base word for the entry of its own form (paint 画作 → painting) takes its saved places
 // along; the places of the other senses stay with the base word.
 {

@@ -223,12 +223,12 @@
     {
       "senseId": "w:reward#s4",
       "pos": "v.",
-      "glossZh": "奖励",
+      "glossZh": "奖励；回报",
       "pronunciationId": "w:reward#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 3,
-        "mock": 26
+        "gaokao": 4,
+        "mock": 33
       },
       "folded": false,
       "examples": [
@@ -287,58 +287,6 @@
           "target": {
             "start": 17,
             "end": 25
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:reward#s5",
-      "pos": "v.",
-      "glossZh": "使有所回报",
-      "pronunciationId": "w:reward#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 1,
-        "mock": 7
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:reward#e-84460d5f0371dadf",
-          "text": "The D. C. area is home to many outstanding Chinese restaurants, but diners willing to travel outside the city limits will also be rewarded.",
-          "source": {
-            "paperId": "paper-gaokao-2026-ii",
-            "paperTitle": "2026年普通高等学校招生全国统一考试（全国II卷）英语学科试题卷",
-            "groupId": "group:paper-gaokao-2026-ii:reading-a",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-gaokao-2026-ii:reading-a:2",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 130,
-            "end": 138
-          }
-        },
-        {
-          "exampleId": "w:reward#e-ac5b33fd618cc000",
-          "text": "My effort was rewarded with 187 photos.",
-          "source": {
-            "paperId": "paper-mock-chongqing-nankai-2026-m2",
-            "paperTitle": "重庆市高2026届高三第二次质量检测",
-            "groupId": "group:paper-mock-chongqing-nankai-2026-m2:reading-b",
-            "locator": {
-              "paragraph": 5,
-              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-b:6",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 14,
-            "end": 22
           }
         }
       ]
@@ -420,6 +368,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

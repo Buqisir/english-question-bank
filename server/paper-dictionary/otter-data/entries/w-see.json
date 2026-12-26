@@ -92,12 +92,12 @@
     {
       "senseId": "w:see#s1",
       "pos": "v.",
-      "glossZh": "看见",
+      "glossZh": "看见；看到",
       "pronunciationId": "w:see#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 83,
-        "mock": 74
+        "gaokao": 86,
+        "mock": 114
       },
       "folded": false,
       "examples": [
@@ -520,78 +520,6 @@
       ]
     },
     {
-      "senseId": "w:see#s7",
-      "pos": "v.",
-      "glossZh": "看到……发生",
-      "pronunciationId": "w:see#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 3,
-        "mock": 40
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:see#e-e3f7828c15fd1a9c",
-          "text": "Mike Curtin sees my arugula story all the time – but for him, it’s more like 12 boxes of donated strawberries nearing their last days.",
-          "source": {
-            "paperId": "paper-gaokao-2022-i",
-            "paperTitle": "2022年普通高等学校招生全国统一考试英语（新高考Ⅰ卷）",
-            "groupId": "group:paper-gaokao-2022-i:reading-b",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "reading-b-4",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 12,
-            "end": 16
-          }
-        },
-        {
-          "exampleId": "w:see#e-9f828d9633661704",
-          "text": "It takes ages to see the results.",
-          "source": {
-            "paperId": "paper-gaokao-2022-i",
-            "paperTitle": "2022年普通高等学校招生全国统一考试英语（新高考Ⅰ卷）",
-            "groupId": "group:paper-gaokao-2022-i:reading-c",
-            "locator": {
-              "question": 31,
-              "questionId": "question:paper-gaokao-2022-i:31",
-              "option": "D",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 17,
-            "end": 20
-          }
-        },
-        {
-          "exampleId": "w:see#e-0f79c75ff5386821",
-          "text": "After two years, the second group saw remarkable improvements in heart health.",
-          "source": {
-            "paperId": "paper-gaokao-2022-ii",
-            "paperTitle": "2022年普通高等学校招生全国统一考试（新高考全国Ⅱ卷）英语",
-            "groupId": "group:paper-gaokao-2022-ii:reading-d",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-gaokao-2022-ii:reading-d:3",
-              "sentence": 5
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 34,
-            "end": 37
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:see#s8",
       "pos": "v.",
       "glossZh": "确认",
@@ -723,8 +651,8 @@
       "reason": "独立同形词"
     }
   ],
-  "version": 5,
-  "updatedAt": "2026-12-23",
+  "version": 6,
+  "updatedAt": "2026-12-26",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

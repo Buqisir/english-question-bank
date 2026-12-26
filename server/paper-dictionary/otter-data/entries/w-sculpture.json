@@ -66,12 +66,12 @@
     {
       "senseId": "w:sculpture#s1",
       "pos": "n.",
-      "glossZh": "雕塑作品",
+      "glossZh": "雕塑；雕塑作品；雕塑艺术",
       "pronunciationId": "w:sculpture#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 4,
-        "mock": 41
+        "gaokao": 5,
+        "mock": 47
       },
       "folded": false,
       "examples": [
@@ -135,77 +135,6 @@
       ]
     },
     {
-      "senseId": "w:sculpture#s2",
-      "pos": "n.",
-      "glossZh": "雕塑艺术",
-      "pronunciationId": "w:sculpture#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 1,
-        "mock": 6
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:sculpture#e-d24977a2aaacccaf",
-          "text": "Mesa Arts Center is hosting an eight-week youth arts course on Saturdays to teach artistic skills and knowledge through fun and challenging art classes in a wide variety of art materials, including painting, drawing, mixed media and sculpture, ensuring mentally stimulating sessions for all.",
-          "source": {
-            "paperId": "paper-gaokao-2023-four-provinces-feb",
-            "paperTitle": "2023年2月四省联考英语",
-            "groupId": "group:paper-gaokao-2023-four-provinces-feb:reading-a",
-            "locator": {
-              "paragraph": 12,
-              "paragraphId": "block:paper-gaokao-2023-four-provinces-feb:reading-a:12",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 233,
-            "end": 242
-          }
-        },
-        {
-          "exampleId": "w:sculpture#e-0bf7ca46c7bf3a00",
-          "text": "Discover Edward Allington (1951-2017), a leading voice of the 1980s “New British Sculpture”.",
-          "source": {
-            "paperId": "paper-mock-hubei-wuchang-2026-01-senior-three-january-survey-exam",
-            "paperTitle": "武汉市武昌区2026届高三年级元月调研考试 英语试题",
-            "groupId": "group:paper-mock-hubei-wuchang-2026-01-senior-three-january-survey-exam:reading-a",
-            "locator": {
-              "paragraph": 5,
-              "paragraphId": "block:paper-mock-hubei-wuchang-2026-01-senior-three-january-survey-exam:reading-a:5",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 81,
-            "end": 90
-          }
-        },
-        {
-          "exampleId": "w:sculpture#e-1abb5727de90cabf",
-          "text": "The sculptures represent the phased development of Chinese sculpture and architecture.",
-          "source": {
-            "paperId": "paper-mock-jiangsu-nantong-2026-01-senior-three-academic-quality-monitoring",
-            "paperTitle": "南通市2026届高三学业质量监测英语试卷",
-            "groupId": "group:paper-mock-jiangsu-nantong-2026-01-senior-three-academic-quality-monitoring:grammar-fill",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-mock-jiangsu-nantong-2026-01-senior-three-academic-quality-monitoring:grammar-fill:4",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 59,
-            "end": 68
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:sculpture#s3",
       "pos": "n.",
       "glossZh": "雕塑般的形态",
@@ -258,6 +187,6 @@
       "reason": "生物学专门义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

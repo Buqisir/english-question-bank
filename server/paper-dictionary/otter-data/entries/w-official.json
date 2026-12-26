@@ -237,12 +237,12 @@
     {
       "senseId": "w:official#s4",
       "pos": "adj.",
-      "glossZh": "官方的；正式发布的",
+      "glossZh": "官方的；正式的",
       "pronunciationId": "w:official#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 5,
-        "mock": 46
+        "gaokao": 8,
+        "mock": 57
       },
       "folded": false,
       "examples": [
@@ -304,80 +304,9 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:official#s5",
-      "pos": "adj.",
-      "glossZh": "正式指定或认可的",
-      "pronunciationId": "w:official#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 3,
-        "mock": 11
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:official#e-6eb1b1582d58e6a1",
-          "text": "Mr Titterton is chairman of the Omega Ensemble but has been the group’s official page turner for the past four years.",
-          "source": {
-            "paperId": "paper-gaokao-2021-i",
-            "paperTitle": "2021年普通高等学校招生全国统一考试英语",
-            "groupId": "group:paper-gaokao-2021-i:reading-b",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-gaokao-2021-i:reading-b:2",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 72,
-            "end": 80
-          }
-        },
-        {
-          "exampleId": "w:official#e-c215b01391f18100",
-          "text": "Shirley Fitzgerald, the city’s official historian, told me that in its rush to modernity in the 1970s, Sydney swept aside much of its past, including many of its finest buildings.",
-          "source": {
-            "paperId": "paper-gaokao-2022-national-a",
-            "paperTitle": "2022年普通高等学校招生全国统一考试英语（全国甲卷）",
-            "groupId": "group:paper-gaokao-2022-national-a:reading-d",
-            "locator": {
-              "paragraph": 6,
-              "paragraphId": "block:paper-gaokao-2022-national-a:reading-d:6",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 31,
-            "end": 39
-          }
-        },
-        {
-          "exampleId": "w:official#e-9aff23d7b1a6213e",
-          "text": "In 2010, the UN Department of Global Communications instituted language days for each of the organization’s six official languages.",
-          "source": {
-            "paperId": "paper-gaokao-2025-eight-provinces-jan",
-            "paperTitle": "2025年高考综合改革适应性演练英语",
-            "groupId": "group:paper-gaokao-2025-eight-provinces-jan:grammar-fill",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-gaokao-2025-eight-provinces-jan:grammar-fill:1",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 112,
-            "end": 120
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

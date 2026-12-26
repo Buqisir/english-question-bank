@@ -52,12 +52,12 @@
     {
       "senseId": "w:education#s1",
       "pos": "n.",
-      "glossZh": "教育；教学；培养",
+      "glossZh": "教育；所受的教育",
       "pronunciationId": "w:education#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 16,
-        "mock": 164
+        "gaokao": 35,
+        "mock": 188
       },
       "folded": false,
       "examples": [
@@ -120,81 +120,9 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:education#s2",
-      "pos": "n.",
-      "glossZh": "所受的教育；受教育程度",
-      "pronunciationId": "w:education#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 19,
-        "mock": 24
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:education#e-ae1cb56778b13278",
-          "text": "After high school, Jennifer attended a local technical college, working to pay her tuition（学费）, because there was no extra money set aside for a college education.",
-          "source": {
-            "paperId": "paper-gaokao-2020-i",
-            "paperTitle": "2020年普通高等学校招生全国统一考试（新高考Ⅰ）英语试题",
-            "groupId": "group:paper-gaokao-2020-i:reading-b",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-gaokao-2020-i:reading-b:2",
-              "sentence": 3
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 153,
-            "end": 162
-          }
-        },
-        {
-          "exampleId": "w:education#e-a7acc95fd855feb1",
-          "text": "My dad, George, only had an eighth grade education.",
-          "source": {
-            "paperId": "paper-gaokao-2021-zhejiang-jun",
-            "paperTitle": "2021 年 6 月浙江高考英语",
-            "groupId": "group:paper-gaokao-2021-zhejiang-jun:writing-continuation",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-gaokao-2021-zhejiang-jun:writing-continuation:2",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 41,
-            "end": 50
-          }
-        },
-        {
-          "exampleId": "w:education#e-53097ce9016475d6",
-          "text": "To help the children obtain a basic education.",
-          "source": {
-            "paperId": "paper-gaokao-2023-four-provinces-feb",
-            "paperTitle": "2023年2月四省联考英语",
-            "groupId": "group:paper-gaokao-2023-four-provinces-feb:reading-b",
-            "locator": {
-              "question": 26,
-              "questionId": "question:paper-gaokao-2023-four-provinces-feb:26",
-              "option": "B",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 36,
-            "end": 45
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

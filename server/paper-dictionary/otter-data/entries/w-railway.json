@@ -52,12 +52,12 @@
     {
       "senseId": "w:railway#s1",
       "pos": "n.",
-      "glossZh": "铁路运输系统",
+      "glossZh": "铁路；铁路系统",
       "pronunciationId": "w:railway#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 9,
-        "mock": 7
+        "gaokao": 11,
+        "mock": 12
       },
       "folded": false,
       "examples": [
@@ -119,80 +119,9 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:railway#s2",
-      "pos": "n.",
-      "glossZh": "铁路线路",
-      "pronunciationId": "w:railway#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 2,
-        "mock": 5
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:railway#e-dc727b93ddbc1477",
-          "text": "They could do precisely the same thing to inspect railway lines and other vital aspects of rail infrastructure such as the correct position of railway tracks and switching points.",
-          "source": {
-            "paperId": "paper-gaokao-2022-national-b",
-            "paperTitle": "2022 年普通高等学校招生全国统一考试英语（全国乙卷）",
-            "groupId": "group:paper-gaokao-2022-national-b:reading-c",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-gaokao-2022-national-b:reading-c:2",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 50,
-            "end": 57
-          }
-        },
-        {
-          "exampleId": "w:railway#e-fd619852423d7435",
-          "text": "They could do precisely the same thing to inspect railway lines and other vital aspects of rail infrastructure such as the correct position of railway tracks and switching points.",
-          "source": {
-            "paperId": "paper-gaokao-2022-national-b",
-            "paperTitle": "2022 年普通高等学校招生全国统一考试英语（全国乙卷）",
-            "groupId": "group:paper-gaokao-2022-national-b:reading-c",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-gaokao-2022-national-b:reading-c:2",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 143,
-            "end": 150
-          }
-        },
-        {
-          "exampleId": "w:railway#e-63403a81d67647a2",
-          "text": "Beyond the language and culture he had long studied, he experienced firsthand the realities of Chinese-style modernization: efficient high-speed railways, mobile payment systems, and AI-enabled services.",
-          "source": {
-            "paperId": "paper-mock-hunan-new-gaokao-teaching-research-alliance-2026-04-second-joint-exam",
-            "paperTitle": "2026届新高考教学教研联盟高三第二次联考 英语试卷",
-            "groupId": "group:paper-mock-hunan-new-gaokao-teaching-research-alliance-2026-04-second-joint-exam:reading-b",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-mock-hunan-new-gaokao-teaching-research-alliance-2026-04-second-joint-exam:reading-b:4",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 145,
-            "end": 153
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

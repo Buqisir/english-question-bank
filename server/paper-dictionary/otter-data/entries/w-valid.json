@@ -54,12 +54,12 @@
     {
       "senseId": "w:valid#s1",
       "pos": "adj.",
-      "glossZh": "有效的（符合规定或在有效期内）",
+      "glossZh": "有效的",
       "pronunciationId": "w:valid#p-main",
       "origin": "mock",
       "counts": {
         "gaokao": 0,
-        "mock": 8
+        "mock": 12
       },
       "folded": false,
       "examples": [
@@ -123,58 +123,6 @@
       ]
     },
     {
-      "senseId": "w:valid#s2",
-      "pos": "adj.",
-      "glossZh": "可正常使用的",
-      "pronunciationId": "w:valid#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 4
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:valid#e-0820746614a38839",
-          "text": "• Ensure the email address you provide is valid and correct, or you may not receive critical information, receipts, confirmations, etc.",
-          "source": {
-            "paperId": "paper-mock-jiangsu-xuzhou-huaian-suqian-lianyungang-2026-01-senior-three-first-survey-test",
-            "paperTitle": "江苏省徐州、淮安、宿迁、连云港四地市2026届高三年级第一次调研测试英语试卷",
-            "groupId": "group:paper-mock-jiangsu-xuzhou-huaian-suqian-lianyungang-2026-01-senior-three-first-survey-test:reading-a",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-mock-jiangsu-xuzhou-huaian-suqian-lianyungang-2026-01-senior-three-first-survey-test:reading-a:4",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 42,
-            "end": 47
-          }
-        },
-        {
-          "exampleId": "w:valid#e-5efbf6f990495a8c",
-          "text": "• Visit the official website or scan the designated QR code to submit your contact details (full name, valid phone number, and frequent email address).",
-          "source": {
-            "paperId": "paper-mock-shandong-binzhou-2026-01-senior-three-first-semester-final-exam",
-            "paperTitle": "山东省滨州市2025—2026学年度第一学期期末测试 高三英语试题",
-            "groupId": "group:paper-mock-shandong-binzhou-2026-01-senior-three-first-semester-final-exam:reading-a",
-            "locator": {
-              "paragraph": 5,
-              "paragraphId": "block:paper-mock-shandong-binzhou-2026-01-senior-three-first-semester-final-exam:reading-a:5",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 103,
-            "end": 108
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:valid#s3",
       "pos": "adj.",
       "glossZh": "有充分根据的",
@@ -233,6 +181,6 @@
       "reason": "逻辑学专门用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

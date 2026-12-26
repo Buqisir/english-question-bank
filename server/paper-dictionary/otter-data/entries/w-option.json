@@ -49,12 +49,12 @@
     {
       "senseId": "w:option#s1",
       "pos": "n.",
-      "glossZh": "可供选择的事物或方案",
+      "glossZh": "选择；可选项；选择权",
       "pronunciationId": "w:option#p-main",
       "origin": "gaokao",
       "counts": {
         "gaokao": 3,
-        "mock": 125
+        "mock": 130
       },
       "folded": false,
       "examples": [
@@ -118,20 +118,6 @@
       ]
     },
     {
-      "senseId": "w:option#s2",
-      "pos": "n.",
-      "glossZh": "选择权",
-      "pronunciationId": "w:option#p-main",
-      "note": "如 have the option of doing sth。",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 5
-      },
-      "folded": false,
-      "examples": []
-    },
-    {
       "senseId": "w:option#s3",
       "pos": "n.",
       "glossZh": "期权",
@@ -146,6 +132,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

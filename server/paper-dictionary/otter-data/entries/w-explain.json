@@ -68,12 +68,12 @@
     {
       "senseId": "w:explain#s1",
       "pos": "v.",
-      "glossZh": "（人）解释；说明",
+      "glossZh": "解释；说明",
       "pronunciationId": "w:explain#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 49,
-        "mock": 181
+        "gaokao": 52,
+        "mock": 187
       },
       "folded": false,
       "examples": [
@@ -135,77 +135,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:explain#s2",
-      "pos": "v.",
-      "glossZh": "（事物）是……的原因；说明了为什么",
-      "pronunciationId": "w:explain#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 3,
-        "mock": 6
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:explain#e-7419c1fce1f1bf39",
-          "text": "This could be explained by the bears’ distinguishing the different areas of colour rather than truly counting the dots.",
-          "source": {
-            "paperId": "paper-gaokao-2021-eight-provinces-jan",
-            "paperTitle": "2021年1月八省联考英语",
-            "groupId": "group:paper-gaokao-2021-eight-provinces-jan:reading-d",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-gaokao-2021-eight-provinces-jan:reading-d:4",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 14,
-            "end": 23
-          }
-        },
-        {
-          "exampleId": "w:explain#e-83579ca28df1bfda",
-          "text": "What may explain the bears’ high degree of intelligence?",
-          "source": {
-            "paperId": "paper-gaokao-2021-eight-provinces-jan",
-            "paperTitle": "2021年1月八省联考英语",
-            "groupId": "group:paper-gaokao-2021-eight-provinces-jan:reading-d",
-            "locator": {
-              "question": 34,
-              "questionId": "question:paper-gaokao-2021-eight-provinces-jan:34",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 9,
-            "end": 16
-          }
-        },
-        {
-          "exampleId": "w:explain#e-be87288ce84a4d3e",
-          "text": "This kind of thinking explains why so many people try to avoid arguments.",
-          "source": {
-            "paperId": "paper-gaokao-2024-nine-provinces-jan",
-            "paperTitle": "2024年1月九省联考英语",
-            "groupId": "group:paper-gaokao-2024-nine-provinces-jan:reading-c",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-gaokao-2024-nine-provinces-jan:reading-c:2",
-              "sentence": 7
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 22,
-            "end": 30
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -214,6 +143,6 @@
       "reason": "历史旧义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-12-21"
+  "version": 4,
+  "updatedAt": "2026-12-26"
 }

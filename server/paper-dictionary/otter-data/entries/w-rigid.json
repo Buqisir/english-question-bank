@@ -136,85 +136,14 @@
       ]
     },
     {
-      "senseId": "w:rigid#s2",
-      "pos": "adj.",
-      "glossZh": "僵化的",
-      "pronunciationId": "w:rigid#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 9
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:rigid#e-40d63c99008c03ea",
-          "text": "“By repeatedly avoiding opposing views,” researchers warn, “we build avoidance habits that can harden into rigid thinking patterns over time.”",
-          "source": {
-            "paperId": "paper-mock-2026-01-shandong-jinan-gaosan-first",
-            "paperTitle": "济南市2026届高三第一次模拟考试",
-            "groupId": "group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d:4",
-              "sentence": 4
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 107,
-            "end": 112
-          }
-        },
-        {
-          "exampleId": "w:rigid#e-a93828983ec1bc32",
-          "text": "At a societal level, avoidance may entrench political divides or rigid beliefs.",
-          "source": {
-            "paperId": "paper-mock-fujian-prestigious-schools-2026-02-entrance-exam",
-            "paperTitle": "福建名校联盟全国优质校2026届高三二月大联考英语试题",
-            "groupId": "group:paper-mock-fujian-prestigious-schools-2026-02-entrance-exam:reading-d",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-mock-fujian-prestigious-schools-2026-02-entrance-exam:reading-d:4",
-              "sentence": 3
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 65,
-            "end": 70
-          }
-        },
-        {
-          "exampleId": "w:rigid#e-bd20ac2d8063331e",
-          "text": "Challenging the idea of rigid personality types could make us all happier.",
-          "source": {
-            "paperId": "paper-mock-jiangsu-suzhou-2026-01-senior-three-sunshine-survey",
-            "paperTitle": "苏州市2025-2026学年第一学期学业质量阳光指标调研卷 高三英语",
-            "groupId": "group:paper-mock-jiangsu-suzhou-2026-01-senior-three-sunshine-survey:reading-d",
-            "locator": {
-              "paragraph": 6,
-              "paragraphId": "block:paper-mock-jiangsu-suzhou-2026-01-senior-three-sunshine-survey:reading-d:6",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 24,
-            "end": 29
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:rigid#s3",
       "pos": "adj.",
-      "glossZh": "严格不变通的",
+      "glossZh": "僵化的；严格不变通的",
       "pronunciationId": "w:rigid#p-main",
       "origin": "gaokao",
       "counts": {
         "gaokao": 1,
-        "mock": 6
+        "mock": 15
       },
       "folded": false,
       "examples": [
@@ -284,6 +213,6 @@
       "reason": "行业省称"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

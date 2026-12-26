@@ -65,12 +65,12 @@
     {
       "senseId": "w:qualify#s1",
       "pos": "v.",
-      "glossZh": "取得资格",
+      "glossZh": "（使）取得资格；（使）有资格",
       "pronunciationId": "w:qualify#p-main",
       "origin": "gaokao",
       "counts": {
         "gaokao": 1,
-        "mock": 1
+        "mock": 7
       },
       "folded": false,
       "examples": [
@@ -111,6 +111,25 @@
           "target": {
             "start": 3,
             "end": 10
+          }
+        },
+        {
+          "exampleId": "w:qualify#e-abf893ce299db613",
+          "text": "SIMPLY ANSWER THE QUESTION CORRECTLY TO MAKE YOU QUALIFIED TO WIN.",
+          "source": {
+            "paperId": "paper-mock-shandong-weifang-2025-09-senior-three-opening-survey",
+            "paperTitle": "2025年9月潍坊市高三上学期开学调研监测考试 英语试题",
+            "groupId": "group:paper-mock-shandong-weifang-2025-09-senior-three-opening-survey:reading-a",
+            "locator": {
+              "paragraph": 6,
+              "paragraphId": "block:paper-mock-shandong-weifang-2025-09-senior-three-opening-survey:reading-a:7",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 49,
+            "end": 58
           }
         }
       ]
@@ -276,39 +295,6 @@
       ]
     },
     {
-      "senseId": "w:qualify#s5",
-      "pos": "v.",
-      "glossZh": "使有资格",
-      "pronunciationId": "w:qualify#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 6
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:qualify#e-abf893ce299db613",
-          "text": "SIMPLY ANSWER THE QUESTION CORRECTLY TO MAKE YOU QUALIFIED TO WIN.",
-          "source": {
-            "paperId": "paper-mock-shandong-weifang-2025-09-senior-three-opening-survey",
-            "paperTitle": "2025年9月潍坊市高三上学期开学调研监测考试 英语试题",
-            "groupId": "group:paper-mock-shandong-weifang-2025-09-senior-three-opening-survey:reading-a",
-            "locator": {
-              "paragraph": 6,
-              "paragraphId": "block:paper-mock-shandong-weifang-2025-09-senior-three-opening-survey:reading-a:7",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 49,
-            "end": 58
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:qualify#s6",
       "pos": "v.",
       "glossZh": "晋级",
@@ -341,6 +327,6 @@
       "reason": "杂耍专门义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

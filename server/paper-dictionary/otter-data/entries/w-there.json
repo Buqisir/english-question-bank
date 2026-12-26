@@ -46,12 +46,12 @@
     {
       "senseId": "w:there#s1",
       "pos": "adv.",
-      "glossZh": "在那里",
+      "glossZh": "那里；在那里；到那里",
       "pronunciationId": "w:there#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 49,
-        "mock": 57
+        "gaokao": 55,
+        "mock": 69
       },
       "folded": false,
       "examples": [
@@ -111,78 +111,6 @@
           "target": {
             "start": 64,
             "end": 69
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:there#s2",
-      "pos": "adv.",
-      "glossZh": "到那里",
-      "pronunciationId": "w:there#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 6,
-        "mock": 12
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:there#e-cadc15b305786add",
-          "text": "It didn’t take long for Merebeth to decide to drive the dog there herself.",
-          "source": {
-            "paperId": "paper-gaokao-2022-zhejiang-jan",
-            "paperTitle": "2022年1月浙江高考英语",
-            "groupId": "group:paper-gaokao-2022-zhejiang-jan:reading-a",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-gaokao-2022-zhejiang-jan:reading-a:1",
-              "sentence": 8
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 60,
-            "end": 65
-          }
-        },
-        {
-          "exampleId": "w:there#e-8702a0348c46f606",
-          "text": "Once there, Lenoue was __49__ and later taken to a hospital, where she learned that she had serious injuries in one of her knees.",
-          "source": {
-            "paperId": "paper-gaokao-2023-i",
-            "paperTitle": "2023年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
-            "groupId": "group:paper-gaokao-2023-i:cloze",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-gaokao-2023-i:cloze:3",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 5,
-            "end": 10
-          }
-        },
-        {
-          "exampleId": "w:there#e-49753c18df1f621d",
-          "text": "She has just moved there.",
-          "source": {
-            "paperId": "paper-gaokao-2024-i",
-            "paperTitle": "2024年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
-            "groupId": "group:paper-gaokao-2024-i:listening.long-form",
-            "locator": {
-              "question": 8,
-              "questionId": "question:listening:8",
-              "option": "B",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 19,
-            "end": 24
           }
         }
       ]
@@ -350,8 +278,8 @@
       "reason": "拼写错误"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-23",
+  "version": 5,
+  "updatedAt": "2026-12-26",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

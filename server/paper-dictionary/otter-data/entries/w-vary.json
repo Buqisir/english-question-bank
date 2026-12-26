@@ -65,12 +65,12 @@
     {
       "senseId": "w:vary#s1",
       "pos": "v.",
-      "glossZh": "有所不同；变化",
+      "glossZh": "（使）有所不同；变化；变换",
       "pronunciationId": "w:vary#p-main",
       "origin": "gaokao",
       "counts": {
         "gaokao": 3,
-        "mock": 78
+        "mock": 92
       },
       "folded": false,
       "examples": [
@@ -135,19 +135,6 @@
       ]
     },
     {
-      "senseId": "w:vary#s2",
-      "pos": "v.",
-      "glossZh": "变换（做法等）",
-      "pronunciationId": "w:vary#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 14
-      },
-      "folded": false,
-      "examples": []
-    },
-    {
       "senseId": "w:vary#s-new-f841fc3bbf0f8695",
       "pos": "adj.",
       "form": "varied",
@@ -167,6 +154,6 @@
       "reason": "固定物种名，g1 不表示随意变化的野兔"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-12-20"
+  "version": 4,
+  "updatedAt": "2026-12-26"
 }

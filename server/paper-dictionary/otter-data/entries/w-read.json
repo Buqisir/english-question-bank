@@ -81,8 +81,8 @@
       "note": "过去式及过去分词仍写 read，读 /red/。",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 108,
-        "mock": 146
+        "gaokao": 116,
+        "mock": 166
       },
       "folded": false,
       "examples": [
@@ -146,78 +146,6 @@
       ]
     },
     {
-      "senseId": "w:read#s2",
-      "pos": "v.",
-      "glossZh": "阅读（过去时或过去分词）",
-      "pronunciationId": "w:read#p-past",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 8,
-        "mock": 20
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:read#e-4a19efae9b2c1574",
-          "text": "So two by two,I read library books as fast as I could go: rushing them home in the basket of my bicycle.",
-          "source": {
-            "paperId": "paper-gaokao-2020-zhejiang-jan",
-            "paperTitle": "2020 年 1 月浙江高考英语",
-            "groupId": "group:paper-gaokao-2020-zhejiang-jan:reading-a",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-gaokao-2020-zhejiang-jan:reading-a:3",
-              "sentence": 4
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 16,
-            "end": 20
-          }
-        },
-        {
-          "exampleId": "w:read#e-eb1a5df1c19e0bd0",
-          "text": "When I handed in the essay to my teacher, he read it, laughed out loud, and said, “Great.",
-          "source": {
-            "paperId": "paper-gaokao-2023-i",
-            "paperTitle": "2023年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
-            "groupId": "group:paper-gaokao-2023-i:writing-continuation",
-            "locator": {
-              "paragraph": 6,
-              "paragraphId": "block:paper-gaokao-2023-i:writing-continuation:6",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 45,
-            "end": 49
-          }
-        },
-        {
-          "exampleId": "w:read#e-b80ad7cb4486f297",
-          "text": "If read by someone poorly educated.",
-          "source": {
-            "paperId": "paper-gaokao-2024-ii",
-            "paperTitle": "2024年普通高等学校招生全国统一考试英语（新课标II卷）",
-            "groupId": "group:paper-gaokao-2024-ii:reading-d",
-            "locator": {
-              "question": 32,
-              "questionId": "question:paper-gaokao-2024-ii:32",
-              "option": "A",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 3,
-            "end": 7
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:read#s3",
       "pos": "v.",
       "glossZh": "朗读",
@@ -225,8 +153,8 @@
       "note": "过去式及过去分词读 /red/。",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 20,
-        "mock": 6
+        "gaokao": 21,
+        "mock": 8
       },
       "folded": false,
       "examples": [
@@ -287,39 +215,6 @@
           "target": {
             "start": 20,
             "end": 27
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:read#s4",
-      "pos": "v.",
-      "glossZh": "朗读（过去时）",
-      "pronunciationId": "w:read#p-past",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 1,
-        "mock": 2
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:read#e-483af9269c9b0b3d",
-          "text": "I always read, using different voices, as though I were acting out the stories with my voice and they loved it!",
-          "source": {
-            "paperId": "paper-gaokao-2020-national-ii",
-            "paperTitle": "2020年普通高等学校招生全国统一考试英语（全国Ⅱ卷）",
-            "groupId": "group:paper-gaokao-2020-national-ii:reading-d",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-gaokao-2020-national-ii:reading-d:4",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 9,
-            "end": 13
           }
         }
       ]
@@ -652,8 +547,8 @@
       "reason": "俚语"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-23",
+  "version": 5,
+  "updatedAt": "2026-12-26",
   "relatedPhrases": [
     "w:read-between-the-lines",
     "w:read-in",

@@ -55,12 +55,12 @@
     {
       "senseId": "w:salty#s1",
       "pos": "adj.",
-      "glossZh": "有咸味的",
+      "glossZh": "咸的；含盐的",
       "pronunciationId": "w:salty#p-main",
       "origin": "gaokao",
       "counts": {
         "gaokao": 1,
-        "mock": 4
+        "mock": 7
       },
       "folded": false,
       "examples": [
@@ -125,78 +125,6 @@
       ]
     },
     {
-      "senseId": "w:salty#s2",
-      "pos": "adj.",
-      "glossZh": "含盐的",
-      "pronunciationId": "w:salty#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 3
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:salty#e-7e353245547bbfb5",
-          "text": "These seas are less salty than most, so a freshwater species like the zebra mussel can live there and in nearby lakes.",
-          "source": {
-            "paperId": "paper-mock-hunan-changsha-2026-01-senior-three-mock-exam",
-            "paperTitle": "长沙市2026年高三年级模拟考试 英语",
-            "groupId": "group:paper-mock-hunan-changsha-2026-01-senior-three-mock-exam:reading-c",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-mock-hunan-changsha-2026-01-senior-three-mock-exam:reading-c:2",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 20,
-            "end": 25
-          }
-        },
-        {
-          "exampleId": "w:salty#e-0a078997a1b3be8e",
-          "text": "Northwest of Alexandria on the Nile Delta, this was a popular trading port before earthquakes weakened the land and dragged it below the salty water.",
-          "source": {
-            "paperId": "paper-mock-jiangsu-yangzhou-2026-01-senior-three-first-semester-quality-test",
-            "paperTitle": "扬州市2025-2026学年度第一学期高三摸底质量检测英语试卷",
-            "groupId": "group:paper-mock-jiangsu-yangzhou-2026-01-senior-three-first-semester-quality-test:reading-a",
-            "locator": {
-              "paragraph": 10,
-              "paragraphId": "block:paper-mock-jiangsu-yangzhou-2026-01-senior-three-first-semester-quality-test:reading-a:10",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 137,
-            "end": 142
-          }
-        },
-        {
-          "exampleId": "w:salty#e-440c9920be92cc11",
-          "text": "They need salty water to survive.",
-          "source": {
-            "paperId": "paper-mock-hunan-changsha-2026-01-senior-three-mock-exam",
-            "paperTitle": "长沙市2026年高三年级模拟考试 英语",
-            "groupId": "group:paper-mock-hunan-changsha-2026-01-senior-three-mock-exam:reading-c",
-            "locator": {
-              "question": 29,
-              "questionId": "question:paper-mock-hunan-changsha-2026-01-senior-three-mock-exam:29",
-              "option": "A",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 10,
-            "end": 15
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:salty#s3",
       "pos": "adj.",
       "glossZh": "恼火的",
@@ -217,6 +145,6 @@
       "reason": "低频海事俚语"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

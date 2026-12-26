@@ -93,12 +93,12 @@
     {
       "senseId": "w:humour#s1",
       "pos": "n.",
-      "glossZh": "幽默；诙谐",
+      "glossZh": "幽默；幽默感",
       "pronunciationId": "w:humour#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 2,
-        "mock": 40
+        "gaokao": 3,
+        "mock": 44
       },
       "folded": false,
       "examples": [
@@ -163,79 +163,6 @@
       ]
     },
     {
-      "senseId": "w:humour#s2",
-      "pos": "n.",
-      "glossZh": "幽默感",
-      "pronunciationId": "w:humour#p-main",
-      "note": "常用 a sense of humour。",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 1,
-        "mock": 4
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:humour#e-0482c7a3e3f5f960",
-          "text": "Show a good sense of humor.",
-          "source": {
-            "paperId": "paper-gaokao-2023-four-provinces-feb",
-            "paperTitle": "2023年2月四省联考英语",
-            "groupId": "group:paper-gaokao-2023-four-provinces-feb:listening.long-form",
-            "locator": {
-              "question": 20,
-              "questionId": "question:listening:20",
-              "option": "A",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 21,
-            "end": 26
-          }
-        },
-        {
-          "exampleId": "w:humour#e-b50571a4aaf1c365",
-          "text": "The man I had once assumed was unfriendly turned out to be a retired doctor with a dry sense of humour.",
-          "source": {
-            "paperId": "paper-mock-guangdong-shenzhen-2026-04-second",
-            "paperTitle": "2026年深圳市高三年级第二次调研考试英语试题",
-            "groupId": "group:paper-mock-guangdong-shenzhen-2026-04-second:seven-choices",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-mock-guangdong-shenzhen-2026-04-second:seven-choices:4",
-              "sentence": 3
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 96,
-            "end": 102
-          }
-        },
-        {
-          "exampleId": "w:humour#e-11e9eb92d208d148",
-          "text": "When we think about what makes humans unique, a good sense of humor is often high on the list.",
-          "source": {
-            "paperId": "paper-mock-zhejiang-qiangji-alliance-2025-10-senior-three-joint-exam",
-            "paperTitle": "浙江强基联盟2025年10月高三联考 英语",
-            "groupId": "group:paper-mock-zhejiang-qiangji-alliance-2025-10-senior-three-joint-exam:reading-d",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-mock-zhejiang-qiangji-alliance-2025-10-senior-three-joint-exam:reading-d:1",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 62,
-            "end": 67
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:humour#s3",
       "pos": "n.",
       "glossZh": "心情；情绪",
@@ -269,6 +196,6 @@
       "reason": "历史医学或医学专门用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

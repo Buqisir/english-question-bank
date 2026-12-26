@@ -116,12 +116,12 @@
     {
       "senseId": "w:reinforce#s2",
       "pos": "v.",
-      "glossZh": "强化（行为或习惯）",
+      "glossZh": "强化；巩固",
       "pronunciationId": "w:reinforce#p-main",
       "origin": "mock",
       "counts": {
         "gaokao": 0,
-        "mock": 14
+        "mock": 15
       },
       "folded": false,
       "examples": [
@@ -248,42 +248,9 @@
       },
       "folded": true,
       "examples": []
-    },
-    {
-      "senseId": "w:reinforce#s5",
-      "pos": "v.",
-      "glossZh": "巩固（关系等）",
-      "pronunciationId": "w:reinforce#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:reinforce#e-20649a1cd932d055",
-          "text": "Scientists argue that playful teasing in apes or “laughter” in dogs could serve a similar purpose – breaking the ice and reinforcing relationships.",
-          "source": {
-            "paperId": "paper-mock-zhejiang-qiangji-alliance-2025-10-senior-three-joint-exam",
-            "paperTitle": "浙江强基联盟2025年10月高三联考 英语",
-            "groupId": "group:paper-mock-zhejiang-qiangji-alliance-2025-10-senior-three-joint-exam:reading-d",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-mock-zhejiang-qiangji-alliance-2025-10-senior-three-joint-exam:reading-d:4",
-              "sentence": 3
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 121,
-            "end": 132
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

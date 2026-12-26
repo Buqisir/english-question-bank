@@ -71,12 +71,12 @@
     {
       "senseId": "w:become#s1",
       "pos": "v.",
-      "glossZh": "变成；成为",
+      "glossZh": "变成；成为；变得",
       "pronunciationId": "w:become#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 44,
-        "mock": 119
+        "gaokao": 93,
+        "mock": 199
       },
       "folded": false,
       "examples": [
@@ -140,77 +140,6 @@
       ]
     },
     {
-      "senseId": "w:become#s2",
-      "pos": "v.",
-      "glossZh": "变得；开始处于某种状态",
-      "pronunciationId": "w:become#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 49,
-        "mock": 80
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:become#e-9bfd6dcf8e22b41e",
-          "text": "The lamb had become separated from its __37__, so I jumped out of the tractor to __38__ it while Don stayed in his seat.",
-          "source": {
-            "paperId": "paper-gaokao-2020-zhejiang-jul",
-            "paperTitle": "2020 年 7 月浙江高考英语",
-            "groupId": "group:paper-gaokao-2020-zhejiang-jul:cloze",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-gaokao-2020-zhejiang-jul:cloze:2",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 13,
-            "end": 19
-          }
-        },
-        {
-          "exampleId": "w:become#e-4fade062a2f2ab79",
-          "text": "Apps (short for applications) are becoming increasingly popular nowadays, and for good reason.",
-          "source": {
-            "paperId": "paper-gaokao-2021-eight-provinces-jan",
-            "paperTitle": "2021年1月八省联考英语",
-            "groupId": "group:paper-gaokao-2021-eight-provinces-jan:seven-choices",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-gaokao-2021-eight-provinces-jan:seven-choices:1",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 34,
-            "end": 42
-          }
-        },
-        {
-          "exampleId": "w:become#e-58d2a63d97222c4c",
-          "text": "The father’s face became red.",
-          "source": {
-            "paperId": "paper-gaokao-2023-four-provinces-feb",
-            "paperTitle": "2023年2月四省联考英语",
-            "groupId": "group:paper-gaokao-2023-four-provinces-feb:cloze",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-gaokao-2023-four-provinces-feb:cloze:3",
-              "sentence": 7
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 18,
-            "end": 24
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:become#s3",
       "pos": "v.",
       "glossZh": "适合；与……相称；穿在……身上好看",
@@ -231,6 +160,6 @@
       "reason": "过时义。"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-12-22"
+  "version": 4,
+  "updatedAt": "2026-12-26"
 }

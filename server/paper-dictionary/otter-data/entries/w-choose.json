@@ -78,12 +78,12 @@
     {
       "senseId": "w:choose#s1",
       "pos": "v.",
-      "glossZh": "选择；挑选；选定",
+      "glossZh": "选择；挑选；决定（做某事）",
       "pronunciationId": "w:choose#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 28,
-        "mock": 166
+        "gaokao": 43,
+        "mock": 192
       },
       "folded": false,
       "examples": [
@@ -145,78 +145,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:choose#s2",
-      "pos": "v.",
-      "glossZh": "决定（做或不做某事）",
-      "pronunciationId": "w:choose#p-main",
-      "note": "常用 choose to do。",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 15,
-        "mock": 26
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:choose#e-bf7489ea9500d32d",
-          "text": "With the young unable to afford to leave home and the old at risk of isolation(孤独), more families are choosing to live together.",
-          "source": {
-            "paperId": "paper-gaokao-2020-national-iii",
-            "paperTitle": "2020年普通高等学校招生全国统一考试英语（全国Ⅲ卷）",
-            "groupId": "group:paper-gaokao-2020-national-iii:reading-c",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-gaokao-2020-national-iii:reading-c:1",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 102,
-            "end": 110
-          }
-        },
-        {
-          "exampleId": "w:choose#e-69b9b3ca6890332f",
-          "text": "Why did Jim choose to work from home?",
-          "source": {
-            "paperId": "paper-gaokao-2022-zhejiang-jan",
-            "paperTitle": "2022年1月浙江高考英语",
-            "groupId": "group:paper-gaokao-2022-zhejiang-jan:listening.long-form",
-            "locator": {
-              "question": 16,
-              "questionId": "question:listening:16",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 12,
-            "end": 18
-          }
-        },
-        {
-          "exampleId": "w:choose#e-1611f2fef9ee1070",
-          "text": "There was just one thing I hadn’t counted on: My brother chose to bring his dog Toby, a 50-pound ball of fire.",
-          "source": {
-            "paperId": "paper-gaokao-2025-i",
-            "paperTitle": "2025年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
-            "groupId": "group:paper-gaokao-2025-i:writing-continuation",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-gaokao-2025-i:writing-continuation:3",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 57,
-            "end": 62
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -225,6 +153,6 @@
       "reason": "现代英语通常用 choice 表示"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

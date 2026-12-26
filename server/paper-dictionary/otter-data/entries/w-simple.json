@@ -68,85 +68,14 @@
   },
   "senses": [
     {
-      "senseId": "w:simple#s1",
-      "pos": "adj.",
-      "glossZh": "容易的",
-      "pronunciationId": "w:simple#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 14,
-        "mock": 59
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:simple#e-645d827ffa4d64d0",
-          "text": "The good news is that it’s simple to learn and can be worth the effort.",
-          "source": {
-            "paperId": "paper-gaokao-2020-national-ii",
-            "paperTitle": "2020年普通高等学校招生全国统一考试英语（全国Ⅱ卷）",
-            "groupId": "group:paper-gaokao-2020-national-ii:seven-choices",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-gaokao-2020-national-ii:seven-choices:5",
-              "sentence": 4
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 27,
-            "end": 33
-          }
-        },
-        {
-          "exampleId": "w:simple#e-1e56ed21ec0a0036",
-          "text": "It had simple words and colorful pictures – a perfect match for his age.",
-          "source": {
-            "paperId": "paper-gaokao-2022-ii",
-            "paperTitle": "2022年普通高等学校招生全国统一考试（新高考全国Ⅱ卷）英语",
-            "groupId": "group:paper-gaokao-2022-ii:reading-b",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-gaokao-2022-ii:reading-b:2",
-              "sentence": 3
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 7,
-            "end": 13
-          }
-        },
-        {
-          "exampleId": "w:simple#e-39357f4de64cdc06",
-          "text": "The benefits of print reading particularly shine through when experimenters move from posing simple tasks – like identifying the main idea in a reading passage – to ones that require mental abstraction – such as drawing inferences from a text.",
-          "source": {
-            "paperId": "paper-gaokao-2024-i",
-            "paperTitle": "2024年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
-            "groupId": "group:paper-gaokao-2024-i:reading-c",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-gaokao-2024-i:reading-c:2",
-              "sentence": 3
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 93,
-            "end": 99
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:simple#s2",
       "pos": "adj.",
-      "glossZh": "不复杂的",
+      "glossZh": "简单的；容易的；不复杂的",
       "pronunciationId": "w:simple#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 22,
-        "mock": 93
+        "gaokao": 36,
+        "mock": 152
       },
       "folded": false,
       "examples": [
@@ -334,6 +263,6 @@
       "reason": "旧义或专业用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

@@ -72,12 +72,12 @@
     {
       "senseId": "w:pull#s1",
       "pos": "v.",
-      "glossZh": "拉；拽",
+      "glossZh": "拉；拽；牵引",
       "pronunciationId": "w:pull#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 2,
-        "mock": 54
+        "gaokao": 3,
+        "mock": 58
       },
       "folded": false,
       "examples": [
@@ -136,58 +136,6 @@
           "target": {
             "start": 20,
             "end": 26
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:pull#s2",
-      "pos": "v.",
-      "glossZh": "牵引",
-      "pronunciationId": "w:pull#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 1,
-        "mock": 4
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:pull#e-80c59fa09e0ce560",
-          "text": "Now, every year when my husband pulls our camper out of the garage, we are filled with a sense of __54__, wondering what camping fun and __55__ we will experience next.",
-          "source": {
-            "paperId": "paper-gaokao-2022-i",
-            "paperTitle": "2022年普通高等学校招生全国统一考试英语（新高考Ⅰ卷）",
-            "groupId": "group:paper-gaokao-2022-i:cloze",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "cloze-4",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 32,
-            "end": 37
-          }
-        },
-        {
-          "exampleId": "w:pull#e-c34264da8af17ea7",
-          "text": "The men pulled it from the train station to the new fire station.”",
-          "source": {
-            "paperId": "paper-mock-chongqing-bashu-2026-05-tenth",
-            "paperTitle": "巴蜀中学2026届高考适应性月考卷（十）",
-            "groupId": "group:paper-mock-chongqing-bashu-2026-05-tenth:writing-continuation",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:writing-continuation:4",
-              "sentence": 7
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 8,
-            "end": 14
           }
         }
       ]
@@ -506,8 +454,8 @@
       "reason": "体育术语"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-26",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

@@ -52,12 +52,12 @@
     {
       "senseId": "w:technology#s1",
       "pos": "n.",
-      "glossZh": "技术",
+      "glossZh": "技术；科技",
       "pronunciationId": "w:technology#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 34,
-        "mock": 185
+        "gaokao": 37,
+        "mock": 199
       },
       "folded": false,
       "examples": [
@@ -120,77 +120,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:technology#s2",
-      "pos": "n.",
-      "glossZh": "科技产品",
-      "pronunciationId": "w:technology#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 3,
-        "mock": 14
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:technology#e-0d4e227a8a3eafe2",
-          "text": "Audio(音频) and video can feel more engaging than text, and so university teachers increasingly turn to these technologies – say, assigning an online talk instead of an article by the same person.",
-          "source": {
-            "paperId": "paper-gaokao-2024-i",
-            "paperTitle": "2024年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
-            "groupId": "group:paper-gaokao-2024-i:reading-c",
-            "locator": {
-              "paragraph": 5,
-              "paragraphId": "block:paper-gaokao-2024-i:reading-c:5",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 108,
-            "end": 120
-          }
-        },
-        {
-          "exampleId": "w:technology#e-868a507300532a04",
-          "text": "As new technologies take on increasingly humanlike qualities, there’s been a push to make them genderless.",
-          "source": {
-            "paperId": "paper-gaokao-2025-zhejiang-jan",
-            "paperTitle": "2025年1月普通高等学校招生全国统一考试英语",
-            "groupId": "group:paper-gaokao-2025-zhejiang-jan:reading-d",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-gaokao-2025-zhejiang-jan:reading-d:1",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 7,
-            "end": 19
-          }
-        },
-        {
-          "exampleId": "w:technology#e-3fbf25b34fc5b2a7",
-          "text": "What is the purpose of making new technologies genderless?",
-          "source": {
-            "paperId": "paper-gaokao-2025-zhejiang-jan",
-            "paperTitle": "2025年1月普通高等学校招生全国统一考试英语",
-            "groupId": "group:paper-gaokao-2025-zhejiang-jan:reading-d",
-            "locator": {
-              "question": 32,
-              "questionId": "question:paper-gaokao-2025-zhejiang-jan:32",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 34,
-            "end": 46
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -199,6 +128,6 @@
       "reason": "期刊名中的组成部分"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

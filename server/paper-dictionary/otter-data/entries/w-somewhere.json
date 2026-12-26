@@ -45,12 +45,12 @@
     {
       "senseId": "w:somewhere#s1",
       "pos": "adv.",
-      "glossZh": "在某处",
+      "glossZh": "某个地方；在某处；到某处",
       "pronunciationId": "w:somewhere#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 3,
-        "mock": 9
+        "gaokao": 5,
+        "mock": 14
       },
       "folded": false,
       "examples": [
@@ -109,77 +109,6 @@
           "target": {
             "start": 31,
             "end": 40
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:somewhere#s2",
-      "pos": "adv.",
-      "glossZh": "到某处",
-      "pronunciationId": "w:somewhere#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 2,
-        "mock": 5
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:somewhere#e-57830d010063eb61",
-          "text": "Go somewhere only when the landscape, culture or food deeply draws you.",
-          "source": {
-            "paperId": "paper-gaokao-2024-ii",
-            "paperTitle": "2024年普通高等学校招生全国统一考试英语（新课标II卷）",
-            "groupId": "group:paper-gaokao-2024-ii:seven-choices",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-gaokao-2024-ii:seven-choices:2",
-              "sentence": 4
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 3,
-            "end": 12
-          }
-        },
-        {
-          "exampleId": "w:somewhere#e-3f8358fcba8bceb8",
-          "text": "The best way to ease pressure on over-touristed destinations is to go somewhere else.",
-          "source": {
-            "paperId": "paper-gaokao-2024-ii",
-            "paperTitle": "2024年普通高等学校招生全国统一考试英语（新课标II卷）",
-            "groupId": "group:paper-gaokao-2024-ii:seven-choices",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-gaokao-2024-ii:seven-choices:3",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 70,
-            "end": 79
-          }
-        },
-        {
-          "exampleId": "w:somewhere#e-3e894542c7de68c2",
-          "text": "In slowing down, young Chinese travelers are redefining what it means to go somewhere.",
-          "source": {
-            "paperId": "paper-mock-chongqing-bashu-2026-04-eighth",
-            "paperTitle": "巴蜀中学2026届高考适应性月考卷（八）",
-            "groupId": "group:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill",
-            "locator": {
-              "paragraph": 6,
-              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:6",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 76,
-            "end": 85
           }
         }
       ]
@@ -315,8 +244,8 @@
       "reason": "非通用的人群称呼"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-26",
   "relatedPhrases": [
     "w:somewhere-else"
   ]

@@ -69,12 +69,12 @@
     {
       "senseId": "w:traffic#s1",
       "pos": "n.",
-      "glossZh": "道路交通",
+      "glossZh": "交通；交通流量",
       "pronunciationId": "w:traffic#p-main",
       "origin": "gaokao",
       "counts": {
         "gaokao": 27,
-        "mock": 117
+        "mock": 119
       },
       "folded": false,
       "examples": [
@@ -133,40 +133,6 @@
           "target": {
             "start": 34,
             "end": 41
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:traffic#s2",
-      "pos": "n.",
-      "glossZh": "运输流量",
-      "pronunciationId": "w:traffic#p-main",
-      "note": "也可指空中或水上的往来。",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 2
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:traffic#e-857b75b652777573",
-          "text": "Air traffic controllers ensure planes’ safe navigation.",
-          "source": {
-            "paperId": "paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test",
-            "paperTitle": "安徽六校教育研究会2026届高三年级入学素质测试英语试题",
-            "groupId": "group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices:2",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 11,
-            "end": 18
           }
         }
       ]
@@ -270,6 +236,6 @@
       "reason": "古旧或少见"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

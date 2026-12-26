@@ -187,11 +187,11 @@
     {
       "senseId": "w:more#s3",
       "pos": "adv.",
-      "glossZh": "更（用于构成比较级）",
+      "glossZh": "更；更加；更多地",
       "pronunciationId": "w:more#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 96,
+        "gaokao": 116,
         "mock": 0
       },
       "folded": false,
@@ -255,79 +255,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:more#s4",
-      "pos": "adv.",
-      "glossZh": "（做某事）更多地；程度更深地",
-      "pronunciationId": "w:more#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 20,
-        "mock": 0
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:more#e-6e4b48070b0d8aa0",
-          "text": "Rita cuts in: “We spoke more with Nick because I think it’s a big thing for Nick to live with his mother-in-law.”",
-          "source": {
-            "paperId": "paper-gaokao-2020-national-iii",
-            "paperTitle": "2020年普通高等学校招生全国统一考试英语（全国Ⅲ卷）",
-            "groupId": "group:paper-gaokao-2020-national-iii:reading-c",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-gaokao-2020-national-iii:reading-c:4",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 24,
-            "end": 28
-          }
-        },
-        {
-          "exampleId": "w:more#e-a30f138cd0f8bd71",
-          "text": "As technology develops, young people are writing more than they ever have.",
-          "source": {
-            "paperId": "paper-gaokao-2022-zhejiang-jun",
-            "paperTitle": "2022 年 6 月浙江高考英语",
-            "groupId": "group:paper-gaokao-2022-zhejiang-jun:seven-choices",
-            "locator": {
-              "question": 31,
-              "questionId": "question:paper-gaokao-2022-zhejiang-jun:31",
-              "option": "F",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 49,
-            "end": 53
-          }
-        },
-        {
-          "exampleId": "w:more#e-f49809fa25f4b8ce",
-          "text": "People walk less and drive more.",
-          "source": {
-            "paperId": "paper-gaokao-2025-i",
-            "paperTitle": "2025年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
-            "groupId": "group:paper-gaokao-2025-i:reading-c",
-            "locator": {
-              "question": 28,
-              "questionId": "question:paper-gaokao-2025-i:28",
-              "option": "C",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 27,
-            "end": 31
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -336,8 +263,8 @@
       "reason": "同形专名或旧方言"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25",
+  "version": 3,
+  "updatedAt": "2026-12-26",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

@@ -45,12 +45,12 @@
     {
       "senseId": "w:without#s1",
       "pos": "prep.",
-      "glossZh": "没有；不带",
+      "glossZh": "没有；不",
       "pronunciationId": "w:without#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 15,
-        "mock": 132
+        "gaokao": 29,
+        "mock": 199
       },
       "folded": false,
       "examples": [
@@ -112,77 +112,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:without#s2",
-      "pos": "prep.",
-      "glossZh": "没有做……",
-      "pronunciationId": "w:without#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 14,
-        "mock": 67
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:without#e-eb90d9a65f9818ad",
-          "text": "It’s affordable, and it’s got a fun atmosphere without being too noisy.",
-          "source": {
-            "paperId": "paper-gaokao-2021-i",
-            "paperTitle": "2021年普通高等学校招生全国统一考试英语",
-            "groupId": "group:paper-gaokao-2021-i:reading-a",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-gaokao-2021-i:reading-a:3",
-              "sentence": 3
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 47,
-            "end": 54
-          }
-        },
-        {
-          "exampleId": "w:without#e-4a7cc4bc46e057ee",
-          "text": "When you are first trying to think of ideas for an essay, put your pen to your paper and write nonstop for ten or fifteen minutes without letting your pen leave the paper.",
-          "source": {
-            "paperId": "paper-gaokao-2022-ii",
-            "paperTitle": "2022年普通高等学校招生全国统一考试（新高考全国Ⅱ卷）英语",
-            "groupId": "group:paper-gaokao-2022-ii:seven-choices",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-gaokao-2022-ii:seven-choices:2",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 137,
-            "end": 144
-          }
-        },
-        {
-          "exampleId": "w:without#e-6962f71ba455f5d4",
-          "text": "It might be the time when you helped a friend with their homework, when you did the ironing without being asked, or when you baked cookies after the family had had a tiring day.",
-          "source": {
-            "paperId": "paper-gaokao-2023-i",
-            "paperTitle": "2023年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
-            "groupId": "group:paper-gaokao-2023-i:seven-choices",
-            "locator": {
-              "paragraph": 5,
-              "paragraphId": "block:paper-gaokao-2023-i:seven-choices:5",
-              "sentence": 3
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 92,
-            "end": 99
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -191,8 +120,8 @@
       "reason": "古旧用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-26",
   "relatedPhrases": [
     "w:do-without-sth",
     "w:go-without",

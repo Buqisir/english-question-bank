@@ -69,85 +69,14 @@
   },
   "senses": [
     {
-      "senseId": "w:prepare#s1",
-      "pos": "v.",
-      "glossZh": "备好（所需物品）",
-      "pronunciationId": "w:prepare#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 2,
-        "mock": 48
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:prepare#e-14745ff0ab32ff5b",
-          "text": "His wife prepared a pot of water for us to wash our hands.",
-          "source": {
-            "paperId": "paper-gaokao-2021-eight-provinces-jan",
-            "paperTitle": "2021年1月八省联考英语",
-            "groupId": "group:paper-gaokao-2021-eight-provinces-jan:writing-continuation",
-            "locator": {
-              "paragraph": 5,
-              "paragraphId": "block:paper-gaokao-2021-eight-provinces-jan:writing-continuation:5",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 9,
-            "end": 17
-          }
-        },
-        {
-          "exampleId": "w:prepare#e-5e568b3b649e6f14",
-          "text": "They should also prepare plenty of reusable bags to carry their \"new\" clothes home.",
-          "source": {
-            "paperId": "paper-gaokao-2021-national-a",
-            "paperTitle": "2021年普通高等学校招生全国统一考试（全国甲卷）",
-            "groupId": "group:paper-gaokao-2021-national-a:seven-choices",
-            "locator": {
-              "paragraph": 5,
-              "paragraphId": "block:paper-gaokao-2021-national-a:seven-choices:5",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 17,
-            "end": 24
-          }
-        },
-        {
-          "exampleId": "w:prepare#e-7ace8cf6a1fb7ee0",
-          "text": "Fraser’s team of volunteers prepared the items as recollection is thought to be a powerful tool for striking up much-needed conversation in the elderly.",
-          "source": {
-            "paperId": "paper-mock-chongqing-bashu-2026-04-eighth",
-            "paperTitle": "巴蜀中学2026届高考适应性月考卷（八）",
-            "groupId": "group:paper-mock-chongqing-bashu-2026-04-eighth:reading-b",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:3",
-              "sentence": 4
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 28,
-            "end": 36
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:prepare#s2",
       "pos": "v.",
-      "glossZh": "作准备",
+      "glossZh": "准备；作准备",
       "pronunciationId": "w:prepare#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 10,
-        "mock": 74
+        "gaokao": 12,
+        "mock": 122
       },
       "folded": false,
       "examples": [
@@ -469,6 +398,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 3,
-  "updatedAt": "2026-12-20"
+  "version": 4,
+  "updatedAt": "2026-12-26"
 }

@@ -124,12 +124,12 @@
     {
       "senseId": "w:song#s2",
       "pos": "n.",
-      "glossZh": "鸟鸣",
+      "glossZh": "（鸟和动物的）鸣叫声",
       "pronunciationId": "w:song#p-main",
       "origin": "mock",
       "counts": {
         "gaokao": 0,
-        "mock": 30
+        "mock": 32
       },
       "folded": false,
       "examples": [
@@ -191,39 +191,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:song#s4",
-      "pos": "n.",
-      "glossZh": "（某些动物的）鸣唱声",
-      "pronunciationId": "w:song#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 2
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:song#e-402f9ef4d0478c9e",
-          "text": "Thanks to a dating app and a wild love song down the telephone, the two Skywalker Gibbons are now about to meet – a match that could determine the future of a species.",
-          "source": {
-            "paperId": "paper-mock-cq-nankai-2025-11-third-quality-test",
-            "paperTitle": "重庆市高2026届高三第三次质量检测 英语",
-            "groupId": "group:paper-mock-cq-nankai-2025-11-third-quality-test:seven-choices",
-            "locator": {
-              "paragraph": 7,
-              "paragraphId": "block:paper-mock-cq-nankai-2025-11-third-quality-test:seven-choices:7",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 39,
-            "end": 43
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -232,8 +199,8 @@
       "reason": "非 song 本义的专名"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-26",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

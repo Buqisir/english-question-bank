@@ -164,12 +164,12 @@
     {
       "senseId": "w:favour#s2",
       "pos": "v.",
-      "glossZh": "偏爱",
+      "glossZh": "偏爱；偏向",
       "pronunciationId": "w:favour#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 1,
-        "mock": 29
+        "gaokao": 2,
+        "mock": 36
       },
       "folded": false,
       "examples": [
@@ -248,77 +248,6 @@
           "target": {
             "start": 34,
             "end": 39
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:favour#s3",
-      "pos": "v.",
-      "glossZh": "偏向",
-      "pronunciationId": "w:favour#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 1,
-        "mock": 7
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:favour#e-03aeab3a549681a0",
-          "text": "Moreover, these data are biased and favor certain regions, time periods, and species.",
-          "source": {
-            "paperId": "paper-gaokao-2024-i",
-            "paperTitle": "2024年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
-            "groupId": "group:paper-gaokao-2024-i:reading-d",
-            "locator": {
-              "paragraph": 5,
-              "paragraphId": "block:paper-gaokao-2024-i:reading-d:5",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 36,
-            "end": 41
-          }
-        },
-        {
-          "exampleId": "w:favour#e-fd052cbae719752a",
-          "text": "Even the referees (裁判) favoured the Colombo schools, resulting in our team being robbed of the victory they deserved.",
-          "source": {
-            "paperId": "paper-mock-chongqing-kangde-2025-11-senior-three-survey-test",
-            "paperTitle": "2026年普通高等学校招生全国统一考试11月调研测试卷 英语试题卷",
-            "groupId": "group:paper-mock-chongqing-kangde-2025-11-senior-three-survey-test:reading-b",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-mock-chongqing-kangde-2025-11-senior-three-survey-test:reading-b:3",
-              "sentence": 6
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 23,
-            "end": 31
-          }
-        },
-        {
-          "exampleId": "w:favour#e-8d5808c77b412993",
-          "text": "Modern urban planning also contributes, often favoring traffic flow and large commercial projects over historic areas.",
-          "source": {
-            "paperId": "paper-mock-fujian-mingxiao-2025-11-midterm",
-            "paperTitle": "全国名校联盟2026届高三上学期期中考试英语试题",
-            "groupId": "group:paper-mock-fujian-mingxiao-2025-11-midterm:reading-c",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-mock-fujian-mingxiao-2025-11-midterm:reading-c:2",
-              "sentence": 4
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 46,
-            "end": 54
           }
         }
       ]
@@ -451,7 +380,7 @@
     }
   ],
   "version": 4,
-  "updatedAt": "2026-12-25",
+  "updatedAt": "2026-12-26",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

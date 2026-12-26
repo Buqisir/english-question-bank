@@ -49,12 +49,12 @@
     {
       "senseId": "w:movement#s1",
       "pos": "n.",
-      "glossZh": "移动；运动",
+      "glossZh": "移动；动作；活动",
       "pronunciationId": "w:movement#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 5,
-        "mock": 93
+        "gaokao": 12,
+        "mock": 129
       },
       "folded": false,
       "examples": [
@@ -113,77 +113,6 @@
           "target": {
             "start": 83,
             "end": 91
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:movement#s2",
-      "pos": "n.",
-      "glossZh": "动作",
-      "pronunciationId": "w:movement#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 7,
-        "mock": 36
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:movement#e-a1df8808c87d9cb3",
-          "text": "The magician must keep people from noticing all the movements of his hands and from thinking about the secret parts of his equipment.",
-          "source": {
-            "paperId": "paper-gaokao-2021-eight-provinces-jan",
-            "paperTitle": "2021年1月八省联考英语",
-            "groupId": "group:paper-gaokao-2021-eight-provinces-jan:reading-c",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-gaokao-2021-eight-provinces-jan:reading-c:2",
-              "sentence": 4
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 52,
-            "end": 61
-          }
-        },
-        {
-          "exampleId": "w:movement#e-62e02cf2bba037e9",
-          "text": "For this reason, it is wise to avoid quick, sudden movements near your bird.",
-          "source": {
-            "paperId": "paper-gaokao-2024-nine-provinces-jan",
-            "paperTitle": "2024年1月九省联考英语",
-            "groupId": "group:paper-gaokao-2024-nine-provinces-jan:reading-b",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-gaokao-2024-nine-provinces-jan:reading-b:4",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 51,
-            "end": 60
-          }
-        },
-        {
-          "exampleId": "w:movement#e-704883855c4a805b",
-          "text": "Then, Angela gets us to try the nine movements on our own.",
-          "source": {
-            "paperId": "paper-gaokao-2026-ii",
-            "paperTitle": "2026年普通高等学校招生全国统一考试（全国II卷）英语学科试题卷",
-            "groupId": "group:paper-gaokao-2026-ii:grammar-fill",
-            "locator": {
-              "paragraph": 6,
-              "paragraphId": "block:paper-gaokao-2026-ii:grammar-fill:6",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 37,
-            "end": 46
           }
         }
       ]
@@ -331,6 +260,6 @@
       "reason": "专业用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

@@ -50,85 +50,14 @@
   },
   "senses": [
     {
-      "senseId": "w:danger#s1",
-      "pos": "n.",
-      "glossZh": "危险；危险处境",
-      "pronunciationId": "w:danger#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 3,
-        "mock": 30
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:danger#e-d3396ee9526b7c99",
-          "text": "They often run at high speeds, what may put our lives in danger.",
-          "source": {
-            "paperId": "paper-gaokao-2022-national-b",
-            "paperTitle": "2022 年普通高等学校招生全国统一考试英语（全国乙卷）",
-            "groupId": "group:paper-gaokao-2022-national-b:writing-short-error-correction",
-            "locator": {
-              "paragraph": 8,
-              "paragraphId": "block:paper-gaokao-2022-national-b:writing-short-error-correction:8",
-              "sentence": 7
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 57,
-            "end": 63
-          }
-        },
-        {
-          "exampleId": "w:danger#e-cf8ebfc82ffdd36d",
-          "text": "They use their noses to assess their environment and look out for any signs of danger.",
-          "source": {
-            "paperId": "paper-gaokao-2024-national-a",
-            "paperTitle": "2024 年普通高等学校招生全国统一考试英语（全国甲卷）",
-            "groupId": "group:paper-gaokao-2024-national-a:reading-b",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-gaokao-2024-national-a:reading-b:2",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 79,
-            "end": 85
-          }
-        },
-        {
-          "exampleId": "w:danger#e-600bb37c4d0dd2c4",
-          "text": "When danger approaches, animals seem to follow the ancient proverb: “the enemy of my enemy is my friend.” Researchers have found subtle ways that animals communicate with other species in cooperative defense.",
-          "source": {
-            "paperId": "paper-mock-guangdong-shantou-2026-03-first",
-            "paperTitle": "2026年汕头市普通高考第一次模拟考试英语",
-            "groupId": "group:paper-mock-guangdong-shantou-2026-03-first:reading-d",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-mock-guangdong-shantou-2026-03-first:reading-d:1",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 5,
-            "end": 11
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:danger#s2",
       "pos": "n.",
-      "glossZh": "危险因素；风险；可能发生的坏事",
+      "glossZh": "危险；危险因素；风险",
       "pronunciationId": "w:danger#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 7,
-        "mock": 59
+        "gaokao": 10,
+        "mock": 89
       },
       "folded": false,
       "examples": [
@@ -200,6 +129,6 @@
       "reason": "行业术语或古旧义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

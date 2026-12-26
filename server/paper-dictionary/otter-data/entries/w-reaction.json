@@ -49,12 +49,12 @@
     {
       "senseId": "w:reaction#s1",
       "pos": "n.",
-      "glossZh": "回应；反应",
+      "glossZh": "反应；回应",
       "pronunciationId": "w:reaction#p-main",
       "origin": "gaokao",
       "counts": {
         "gaokao": 2,
-        "mock": 50
+        "mock": 60
       },
       "folded": false,
       "examples": [
@@ -118,58 +118,6 @@
       ]
     },
     {
-      "senseId": "w:reaction#s2",
-      "pos": "n.",
-      "glossZh": "身体反应",
-      "pronunciationId": "w:reaction#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 10
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:reaction#e-df793beb5d895133",
-          "text": "Labeling errors deal with ingredients that might cause a serious allergic reaction – such as eggs, peanuts or shellfish – but aren’t listed on the package.",
-          "source": {
-            "paperId": "paper-mock-cq-nankai-2026-05-ninth-quality-test",
-            "paperTitle": "重庆市高2026届高三年级第九次质量检测 英语学科试题卷",
-            "groupId": "group:paper-mock-cq-nankai-2026-05-ninth-quality-test:reading-a",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-mock-cq-nankai-2026-05-ninth-quality-test:reading-a:4",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 74,
-            "end": 82
-          }
-        },
-        {
-          "exampleId": "w:reaction#e-57abb47ac4c00870",
-          "text": "However, some puzzling autoimmune reactions pointed to the existence of another, more complex regulator.",
-          "source": {
-            "paperId": "paper-mock-guangdong-2025-12-second-joint-survey",
-            "paperTitle": "广东省2026届普通高中毕业班第二次调研考试英语",
-            "groupId": "group:paper-mock-guangdong-2025-12-second-joint-survey:reading-d",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-mock-guangdong-2025-12-second-joint-survey:reading-d:3",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 34,
-            "end": 43
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:reaction#s3",
       "pos": "n.",
       "glossZh": "化学反应",
@@ -228,6 +176,6 @@
       "reason": "历史政治用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

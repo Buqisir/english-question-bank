@@ -84,12 +84,12 @@
     {
       "senseId": "w:refuse#s1",
       "pos": "v.",
-      "glossZh": "拒绝做某事",
+      "glossZh": "拒绝（做、给或接受）",
       "pronunciationId": "w:refuse#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 3,
-        "mock": 54
+        "gaokao": 4,
+        "mock": 69
       },
       "folded": false,
       "examples": [
@@ -153,72 +153,6 @@
       ]
     },
     {
-      "senseId": "w:refuse#s2",
-      "pos": "v.",
-      "glossZh": "拒绝给予",
-      "pronunciationId": "w:refuse#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 1,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:refuse#e-9810a552dfcc1898",
-          "text": "Those who are dressed inappropriately will be refused permission to participate.",
-          "source": {
-            "paperId": "paper-gaokao-2024-ii",
-            "paperTitle": "2024年普通高等学校招生全国统一考试英语（新课标II卷）",
-            "groupId": "group:paper-gaokao-2024-ii:reading-a",
-            "locator": {
-              "paragraph": 14,
-              "paragraphId": "block:paper-gaokao-2024-ii:reading-a:14",
-              "sentence": 4
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 46,
-            "end": 53
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:refuse#s3",
-      "pos": "v.",
-      "glossZh": "拒绝接受",
-      "pronunciationId": "w:refuse#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 14
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:refuse#e-44676847d2075eab",
-          "text": "I regularly refused all the different crowd outings because of panic over emergency.",
-          "source": {
-            "paperId": "paper-mock-hubei-yuanchuang-alliance-2025-11-senior-three-stage-training",
-            "paperTitle": "圆创联盟 湖北省部分中学2026届高三11月阶段训练 英语",
-            "groupId": "group:paper-mock-hubei-yuanchuang-alliance-2025-11-senior-three-stage-training:reading-b",
-            "locator": {
-              "paragraph": 5,
-              "paragraphId": "block:paper-mock-hubei-yuanchuang-alliance-2025-11-senior-three-stage-training:reading-b:5",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 12,
-            "end": 19
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:refuse#s4",
       "pos": "v.",
       "glossZh": "（机器等）无法运转",
@@ -271,6 +205,6 @@
       "reason": "另用 re-fuse，同形异义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

@@ -3,6 +3,7 @@
 
 import { splitGloss, normalizePos } from './align-lib.mjs'
 import { shortGloss } from '../../shared/word-books/shortGloss.mjs'
+import { plainPos } from '../../shared/word-books/pos.mjs'
 
 // 这些字太常见，不算「共用实义字」。
 const WEAK_CHARS = new Set([...'的地得了着过是在有和与或及对把被使让从向于为以之其某些个一人者性化物事'])
@@ -80,6 +81,13 @@ export function coarsePos(pos) {
   return 'other'
 }
 
+/** 缩写（a.m.「上午」）一眼就和普通词分得开，不给普通词当干扰项。 */
+export const isAbbreviation = ({ pos }) => plainPos(pos) === '缩写'
+
+// 没有共用的字、意思却说得通的，逐对记：「难以置信的」对「不可能的」、「看得见的」对「视觉的」、「取得」对「得分」。
+const NEAR_IN_MEANING = [['w:incredible', 'w:impossible'], ['w:visible', 'w:visual'], ['w:secure', 'w:score']]
+const nearInMeaning = (a, b) => NEAR_IN_MEANING.some((pair) => pair.includes(a) && pair.includes(b))
+
 function glossShowable(gloss) {
   const text = String(gloss || '')
   if (/…|\.\.\./.test(text)) return false
@@ -93,11 +101,12 @@ export function pickDistractors(target, pool, { exclude = new Set() } = {}) {
   const siblings = (target.siblingGlosses || []).map(contentChars)
   const pos = coarsePos(target.pos)
   const usable = (cand) => {
-    if (cand.entryId === target.entryId || exclude.has(cand.entryId)) return false
+    if (cand.entryId === target.entryId || exclude.has(cand.entryId) || nearInMeaning(cand.entryId, target.entryId)) return false
     const head = cand.headword.toLowerCase()
     if (head === word || head.includes(' ') !== word.includes(' ')) return false
     if (sameStem(word, head)) return false
     if (!glossShowable(cand.gloss)) return false
+    if (isAbbreviation(cand) && !isAbbreviation(target)) return false
     const chars = contentChars(cand.gloss)
     if (!chars.size || overlaps(chars, own)) return false
     if (siblings.some((set) => overlaps(chars, set))) return false

@@ -69,12 +69,12 @@
     {
       "senseId": "w:serve#s1",
       "pos": "v.",
-      "glossZh": "端上食物",
+      "glossZh": "端上（食物）；供应（餐食）",
       "pronunciationId": "w:serve#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 5,
-        "mock": 19
+        "gaokao": 17,
+        "mock": 27
       },
       "folded": false,
       "examples": [
@@ -133,77 +133,6 @@
           "target": {
             "start": 23,
             "end": 28
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:serve#s2",
-      "pos": "v.",
-      "glossZh": "供应餐饮",
-      "pronunciationId": "w:serve#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 12,
-        "mock": 8
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:serve#e-ae758be8565b97f9",
-          "text": "Serving hard-to-find Thai dishes in an elegant atmosphere, the restaurant is true to Thai cuisine’s roots, yet still manages to add a special twist.",
-          "source": {
-            "paperId": "paper-gaokao-2023-national-a",
-            "paperTitle": "2023 年普通高等学校招生全国统一考试英语（全国甲卷）",
-            "groupId": "group:paper-gaokao-2023-national-a:reading-a",
-            "locator": {
-              "paragraph": 8,
-              "paragraphId": "block:paper-gaokao-2023-national-a:reading-a:8",
-              "sentence": 3
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 0,
-            "end": 7
-          }
-        },
-        {
-          "exampleId": "w:serve#e-f4cc2255e8c4a546",
-          "text": "For two weeks in March, Greenwich Village's Blue Hill restaurant was renamed wastED, and served items like fried skate cartilage, a juice pulp burger, and a dumpster diver's vegetable salad.",
-          "source": {
-            "paperId": "paper-gaokao-2025-ii",
-            "paperTitle": "2025年普通高等学校招生全国统一考试（新课标Ⅱ）英语试题",
-            "groupId": "group:paper-gaokao-2025-ii:reading-d",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-gaokao-2025-ii:reading-d:4",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 89,
-            "end": 95
-          }
-        },
-        {
-          "exampleId": "w:serve#e-b755501585469765",
-          "text": "It also serves a variety of chef’s specials, beef with rice cakes, and more.",
-          "source": {
-            "paperId": "paper-gaokao-2026-ii",
-            "paperTitle": "2026年普通高等学校招生全国统一考试（全国II卷）英语学科试题卷",
-            "groupId": "group:paper-gaokao-2026-ii:reading-a",
-            "locator": {
-              "paragraph": 7,
-              "paragraphId": "block:paper-gaokao-2026-ii:reading-a:7",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 8,
-            "end": 14
           }
         }
       ]
@@ -674,8 +603,8 @@
       "reason": "工艺专门义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-26",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

@@ -79,12 +79,12 @@
     {
       "senseId": "w:reject#s1",
       "pos": "v.",
-      "glossZh": "拒绝接受",
+      "glossZh": "拒绝；不接纳",
       "pronunciationId": "w:reject#p-main",
       "origin": "gaokao",
       "counts": {
         "gaokao": 2,
-        "mock": 18
+        "mock": 24
       },
       "folded": false,
       "examples": [
@@ -200,77 +200,6 @@
       ]
     },
     {
-      "senseId": "w:reject#s3",
-      "pos": "v.",
-      "glossZh": "拒绝接纳（某人）",
-      "pronunciationId": "w:reject#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 6
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:reject#e-42d73b491b749eae",
-          "text": "Instead of seeking immediate reassurance, individuals can pause to ask: Am I truly being rejected, or am I simply anxious?",
-          "source": {
-            "paperId": "paper-mock-cq-nankai-2025-11-third-quality-test",
-            "paperTitle": "重庆市高2026届高三第三次质量检测 英语",
-            "groupId": "group:paper-mock-cq-nankai-2025-11-third-quality-test:reading-d",
-            "locator": {
-              "paragraph": 5,
-              "paragraphId": "block:paper-mock-cq-nankai-2025-11-third-quality-test:reading-d:5",
-              "sentence": 4
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 89,
-            "end": 97
-          }
-        },
-        {
-          "exampleId": "w:reject#e-6dafe7209a2db2de",
-          "text": "Rejection sensitivity means often expecting others to reject you, even when there is no real sign of it.",
-          "source": {
-            "paperId": "paper-mock-guangdong-2026-03-first",
-            "paperTitle": "2026年普通高等学校招生全国统一考试模拟测试（一）英语试卷",
-            "groupId": "group:paper-mock-guangdong-2026-03-first:seven-choices",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-mock-guangdong-2026-03-first:seven-choices:2",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 54,
-            "end": 60
-          }
-        },
-        {
-          "exampleId": "w:reject#e-42b3848f7a0a124a",
-          "text": "I felt looked down upon, degraded, and rejected that day in seventh grade.",
-          "source": {
-            "paperId": "paper-mock-hubei-huanggang-2026-03-senior-three-second-mock",
-            "paperTitle": "黄冈市2026年3月高三年级模拟考试英语试题",
-            "groupId": "group:paper-mock-hubei-huanggang-2026-03-senior-three-second-mock:writing-continuation",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-mock-hubei-huanggang-2026-03-senior-three-second-mock:writing-continuation:2",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 39,
-            "end": 47
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:reject#s4",
       "pos": "n.",
       "glossZh": "不合格品",
@@ -290,6 +219,6 @@
       "reason": "航空专门用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

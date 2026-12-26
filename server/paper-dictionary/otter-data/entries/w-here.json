@@ -46,12 +46,12 @@
     {
       "senseId": "w:here#s1",
       "pos": "adv.",
-      "glossZh": "在这里",
+      "glossZh": "这里；在这里；到这里",
       "pronunciationId": "w:here#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 22,
-        "mock": 106
+        "gaokao": 30,
+        "mock": 111
       },
       "folded": false,
       "examples": [
@@ -110,78 +110,6 @@
           "target": {
             "start": 24,
             "end": 28
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:here#s2",
-      "pos": "adv.",
-      "glossZh": "到这里",
-      "pronunciationId": "w:here#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 8,
-        "mock": 5
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:here#e-f6857b75a6cd91fd",
-          "text": "If you ask the question \"How did you get here?\",",
-          "source": {
-            "paperId": "paper-gaokao-2021-national-b",
-            "paperTitle": "2021年普通高等学校招生全国统一考试（全国乙卷）",
-            "groupId": "group:paper-gaokao-2021-national-b:seven-choices",
-            "locator": {
-              "question": 36,
-              "questionId": "question:paper-gaokao-2021-national-b:36",
-              "option": "C",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 41,
-            "end": 45
-          }
-        },
-        {
-          "exampleId": "w:here#e-c92fdf3dfb08235e",
-          "text": "And here I am, standing in front of her.”",
-          "source": {
-            "paperId": "paper-gaokao-2021-zhejiang-jan",
-            "paperTitle": "2021 年 1 月浙江高考英语",
-            "groupId": "group:paper-gaokao-2021-zhejiang-jan:reading-a",
-            "locator": {
-              "paragraph": 6,
-              "paragraphId": "block:paper-gaokao-2021-zhejiang-jan:reading-a:6",
-              "sentence": 4
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 4,
-            "end": 8
-          }
-        },
-        {
-          "exampleId": "w:here#e-5eab26eec650abc6",
-          "text": "“Coming here calms me down and makes me feel relaxed,” Amber says.",
-          "source": {
-            "paperId": "paper-mock-2026-01-shandong-jinan-gaosan-first",
-            "paperTitle": "济南市2026届高三第一次模拟考试",
-            "groupId": "group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b:4",
-              "sentence": 3
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 8,
-            "end": 12
           }
         }
       ]
@@ -292,8 +220,8 @@
     }
   ],
   "droppedSenses": [],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-26",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

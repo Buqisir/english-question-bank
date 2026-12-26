@@ -52,13 +52,13 @@
     {
       "senseId": "w:height#s1",
       "pos": "n.",
-      "glossZh": "高度；身高",
+      "glossZh": "高度；身高；海拔",
       "pronunciationId": "w:height#p-main",
       "note": "从底部量到顶部。",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 1,
-        "mock": 15
+        "gaokao": 3,
+        "mock": 22
       },
       "folded": false,
       "examples": [
@@ -117,78 +117,6 @@
           "target": {
             "start": 57,
             "end": 63
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:height#s2",
-      "pos": "n.",
-      "glossZh": "高于某基准面的高度",
-      "pronunciationId": "w:height#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 2,
-        "mock": 7
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:height#e-c43ddac4f6302cbd",
-          "text": "The height above sea level.",
-          "source": {
-            "paperId": "paper-gaokao-2025-i",
-            "paperTitle": "2025年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
-            "groupId": "group:paper-gaokao-2025-i:listening.long-form",
-            "locator": {
-              "question": 19,
-              "questionId": "question:listening:19",
-              "option": "C",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 4,
-            "end": 10
-          }
-        },
-        {
-          "exampleId": "w:height#e-a76be59d2f19f465",
-          "text": "But elevation is necessarily relative: only the choice of a reference point allows us to express numerically the height of an object or a location.",
-          "source": {
-            "paperId": "paper-gaokao-2026-ii",
-            "paperTitle": "2026年普通高等学校招生全国统一考试（全国II卷）英语学科试题卷",
-            "groupId": "group:paper-gaokao-2026-ii:reading-c",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-gaokao-2026-ii:reading-c:1",
-              "sentence": 4
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 113,
-            "end": 119
-          }
-        },
-        {
-          "exampleId": "w:height#e-5872478ab9742bb1",
-          "text": "The children were separated into four groups relating to the height above sea level at which they lived: up to 1000 metres, 1001 to 2000 metres, 2001 to 3000 metres or above 3000 metres.",
-          "source": {
-            "paperId": "paper-mock-zhejiang-jiaxing-2025-12-senior-three-first-mock",
-            "paperTitle": "嘉兴市2026届高三第一次模拟考试英语试题",
-            "groupId": "group:paper-mock-zhejiang-jiaxing-2025-12-senior-three-first-mock:reading-d",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-mock-zhejiang-jiaxing-2025-12-senior-three-first-mock:reading-d:2",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 61,
-            "end": 67
           }
         }
       ]
@@ -342,6 +270,6 @@
       "reason": "专业用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

@@ -68,12 +68,12 @@
     {
       "senseId": "w:warn#s1",
       "pos": "v.",
-      "glossZh": "警告（有危险或不良后果）",
+      "glossZh": "警告；告诫",
       "pronunciationId": "w:warn#p-main",
       "origin": "gaokao",
       "counts": {
         "gaokao": 2,
-        "mock": 56
+        "mock": 68
       },
       "folded": false,
       "examples": [
@@ -137,60 +137,6 @@
       ]
     },
     {
-      "senseId": "w:warn#s2",
-      "pos": "v.",
-      "glossZh": "告诫不要做",
-      "pronunciationId": "w:warn#p-main",
-      "note": "warn against sth。",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 12
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:warn#e-db9557b9513516f0",
-          "text": "Productivity experts often advocate sustainable habits and warn against the dangers of going too hard.",
-          "source": {
-            "paperId": "paper-mock-chongqing-bashu-2026-04-eighth",
-            "paperTitle": "巴蜀中学2026届高考适应性月考卷（八）",
-            "groupId": "group:paper-mock-chongqing-bashu-2026-04-eighth:reading-d",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:3",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 59,
-            "end": 63
-          }
-        },
-        {
-          "exampleId": "w:warn#e-228a931b2e26f416",
-          "text": "To warn against overdoing leisure crafting.",
-          "source": {
-            "paperId": "paper-mock-guangdong-shenzhen-2026-04-second",
-            "paperTitle": "2026年深圳市高三年级第二次调研考试英语试题",
-            "groupId": "group:paper-mock-guangdong-shenzhen-2026-04-second:reading-c",
-            "locator": {
-              "question": 31,
-              "questionId": "question:paper-mock-guangdong-shenzhen-2026-04-second:31",
-              "option": "B",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 3,
-            "end": 7
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:warn#s3",
       "pos": "v.",
       "glossZh": "警告离开",
@@ -231,6 +177,6 @@
       "reason": "专名"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

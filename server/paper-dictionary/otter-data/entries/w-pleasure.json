@@ -52,12 +52,12 @@
     {
       "senseId": "w:pleasure#s1",
       "pos": "n.",
-      "glossZh": "愉快；乐趣",
+      "glossZh": "愉快；乐趣；乐事",
       "pronunciationId": "w:pleasure#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 2,
-        "mock": 47
+        "gaokao": 8,
+        "mock": 60
       },
       "folded": false,
       "examples": [
@@ -120,83 +120,11 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:pleasure#s2",
-      "pos": "n.",
-      "glossZh": "令人愉快的事",
-      "pronunciationId": "w:pleasure#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 6,
-        "mock": 13
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:pleasure#e-597748cdbc90a4f7",
-          "text": "But a dictionary can be a pleasure to read.",
-          "source": {
-            "paperId": "paper-gaokao-2024-i",
-            "paperTitle": "2024年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
-            "groupId": "group:paper-gaokao-2024-i:seven-choices",
-            "locator": {
-              "question": 36,
-              "questionId": "question:paper-gaokao-2024-i:36",
-              "option": "D",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 26,
-            "end": 34
-          }
-        },
-        {
-          "exampleId": "w:pleasure#e-83cd453c8ec58890",
-          "text": "One of life's “simplest pleasures” remains “falling into a story” and “tuning the world out”, without “worrying about what someone's going to think of you”, said Demopoulos.",
-          "source": {
-            "paperId": "paper-mock-chongqing-bashu-2026-10-first",
-            "paperTitle": "重庆市巴蜀中学高2026届第一次质量检测",
-            "groupId": "group:paper-mock-chongqing-bashu-2026-10-first:reading-c",
-            "locator": {
-              "paragraph": 7,
-              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-c:7",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 24,
-            "end": 33
-          }
-        },
-        {
-          "exampleId": "w:pleasure#e-8a9861d399b512c1",
-          "text": "Like all life’s profound pleasures, looking at art is a complex business.",
-          "source": {
-            "paperId": "paper-mock-fujian-xiamen-2026-03-senior-three-mock-test",
-            "paperTitle": "厦门市2026届高中毕业班模拟测试",
-            "groupId": "group:paper-mock-fujian-xiamen-2026-03-senior-three-mock-test:reading-c",
-            "locator": {
-              "paragraph": 5,
-              "paragraphId": "block:paper-mock-fujian-xiamen-2026-03-senior-three-mock-test:reading-c:5",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 25,
-            "end": 34
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-26",
   "relatedPhrases": [
     "w:have-the-pleasure",
     "w:its-a-pleasure"

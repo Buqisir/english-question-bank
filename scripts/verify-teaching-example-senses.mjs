@@ -39,6 +39,17 @@ for (const whole of ['The crowd surrounded her at a respectful distance.', 'He p
   assert.ok(wholeSentence(whole), `整句没认出来：${whole}`)
 }
 
+// 高中词书按课标必修、选修的词出，一个词一张主卡，一个都不能少：主卡的义项并掉或搬走后要落到留下的那条上。
+{
+  const required = readJson('server/vocabulary-data/gaokao-frequency-source-content-v1.json').entries.filter(({ curriculumTag }) => ['required', 'elective'].includes(curriculumTag)).map(({ entryId }) => entryId)
+  const { items } = readJson('data/vocabulary/word-books/books/gaokao-core-v1.json')
+  assert.deepEqual(items.map(({ gaokaoEntryId }) => gaokaoEntryId).sort(), [...required].sort(), '高中词书的词和课标必修、选修的词对不上')
+  const listed = new Set(createWordBook(wordBookFile('gaokao-core')).list().map(({ senseKey }) => senseKey))
+  const mainOf = ({ cards: [key] }) => `sense:${key.slice('sense:'.length).split('#').slice(1).join('#')}`
+  assert.deepEqual(items.filter((item) => !listed.has(mainOf(item))).map(({ headword }) => headword), [], '有词的主卡不在上线的词书里')
+  assert.equal(listed.size, new Set(items.map(mainOf)).size, '上线的词书有多出来的卡')
+}
+
 // 上线用的精简词书（BUB-698）：词义撤了或搬走了要重出，不然学生学到的是词典里没有的意思。
 for (const bookId of WORD_BOOK_IDS) {
   const book = createWordBook(wordBookFile(bookId))

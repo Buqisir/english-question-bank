@@ -71,13 +71,13 @@
     {
       "senseId": "w:decide#s1",
       "pos": "v.",
-      "glossZh": "决定；选定；作出判断",
+      "glossZh": "决定",
       "pronunciationId": "w:decide#p-main",
       "note": "decide on sth 指「选定某事物」。",
       "origin": "gaokao",
       "counts": {
         "gaokao": 58,
-        "mock": 191
+        "mock": 195
       },
       "folded": false,
       "examples": [
@@ -139,20 +139,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:decide#s2",
-      "pos": "v.",
-      "glossZh": "决定（结果）；左右（胜负）",
-      "pronunciationId": "w:decide#p-main",
-      "note": "主语是决定结果的人或因素。",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 4
-      },
-      "folded": false,
-      "examples": []
     }
   ],
   "droppedSenses": [
@@ -161,8 +147,8 @@
       "reason": "计算机理论术语或旧义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-26",
   "relatedPhrases": [
     "w:decide-on"
   ]

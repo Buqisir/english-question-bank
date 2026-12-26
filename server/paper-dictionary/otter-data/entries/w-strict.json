@@ -68,87 +68,14 @@
   },
   "senses": [
     {
-      "senseId": "w:strict#s1",
-      "pos": "adj.",
-      "glossZh": "严厉的",
-      "pronunciationId": "w:strict#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 5,
-        "mock": 3
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:strict#e-47252c055486ed61",
-          "text": "She is a strict and smart teacher.",
-          "source": {
-            "paperId": "paper-gaokao-2020-ii",
-            "paperTitle": "2020年普通高等学校招生全国统一考试（新高考Ⅱ）英语试题",
-            "groupId": "group:paper-gaokao-2020-ii:reading-b",
-            "locator": {
-              "question": 27,
-              "questionId": "question:paper-gaokao-2020-ii:27",
-              "option": "B",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 9,
-            "end": 15
-          }
-        },
-        {
-          "exampleId": "w:strict#e-f22efc7d320d0144",
-          "text": "In my ninth-grade writing class last year, I met a cowboy who saved his town, a strict father who demanded his son earn straight A’s, and a modern-day Juliet who died of heartbreak after her parents rejected the love of her young life.",
-          "source": {
-            "paperId": "paper-gaokao-2025-i",
-            "paperTitle": "2025年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
-            "groupId": "group:paper-gaokao-2025-i:reading-b",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-gaokao-2025-i:reading-b:1",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 80,
-            "end": 86
-          }
-        },
-        {
-          "exampleId": "w:strict#e-514b9d670f399692",
-          "text": "His boss was strict.",
-          "source": {
-            "paperId": "paper-mock-chongqing-bashu-2026-03-seventh",
-            "paperTitle": "巴蜀中学2026届高考适应性月考卷（七）",
-            "groupId": "group:paper-mock-chongqing-bashu-2026-03-seventh:listening.long-form",
-            "locator": {
-              "question": 14,
-              "questionId": "question:listening:14",
-              "option": "C",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 13,
-            "end": 19
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:strict#s2",
       "pos": "adj.",
-      "glossZh": "要求严格的",
+      "glossZh": "严格的；严厉的",
       "pronunciationId": "w:strict#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 1,
-        "mock": 69
+        "gaokao": 6,
+        "mock": 72
       },
       "folded": false,
       "examples": [
@@ -251,6 +178,6 @@
       "reason": "旧义或数学专义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

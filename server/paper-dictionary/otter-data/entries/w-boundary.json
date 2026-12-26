@@ -49,12 +49,12 @@
     {
       "senseId": "w:boundary#s1",
       "pos": "n.",
-      "glossZh": "界限；限度；分界",
+      "glossZh": "边界；界限",
       "pronunciationId": "w:boundary#p-main",
       "origin": "mock",
       "counts": {
         "gaokao": 0,
-        "mock": 91
+        "mock": 95
       },
       "folded": false,
       "examples": [
@@ -116,19 +116,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:boundary#s2",
-      "pos": "n.",
-      "glossZh": "边界；分界线",
-      "pronunciationId": "w:boundary#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 4
-      },
-      "folded": false,
-      "examples": []
     }
   ],
   "droppedSenses": [
@@ -137,6 +124,6 @@
       "reason": "专门用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

@@ -49,12 +49,12 @@
     {
       "senseId": "w:protein#s1",
       "pos": "n.",
-      "glossZh": "蛋白质（营养成分）",
+      "glossZh": "蛋白质",
       "pronunciationId": "w:protein#p-main",
       "origin": "gaokao",
       "counts": {
         "gaokao": 6,
-        "mock": 11
+        "mock": 60
       },
       "folded": false,
       "examples": [
@@ -114,78 +114,6 @@
           "target": {
             "start": 93,
             "end": 100
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:protein#s2",
-      "pos": "n.",
-      "glossZh": "一种蛋白质（分子）",
-      "pronunciationId": "w:protein#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 49
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:protein#e-48285d10a5bb71f8",
-          "text": "In particular, they identified lower levels of Kv4.3, a protein regulating how often and how reliably brain cells send signals.",
-          "source": {
-            "paperId": "paper-mock-fujian-zhangzhou-2026-05-third-teaching-quality-test",
-            "paperTitle": "漳州市2026届高中毕业年级第三次教学质量检测 英语试题",
-            "groupId": "group:paper-mock-fujian-zhangzhou-2026-05-third-teaching-quality-test:reading-c",
-            "locator": {
-              "paragraph": 5,
-              "paragraphId": "block:paper-mock-fujian-zhangzhou-2026-05-third-teaching-quality-test:reading-c:5",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 56,
-            "end": 63
-          }
-        },
-        {
-          "exampleId": "w:protein#e-a3a3cb9c0b05fe36",
-          "text": "Enzymes are proteins that speed up chemical reactions inside living things.",
-          "source": {
-            "paperId": "paper-mock-hunan-zhuzhou-2026-01-first",
-            "paperTitle": "株洲市2026届高三年级教学质量统一检测",
-            "groupId": "group:paper-mock-hunan-zhuzhou-2026-01-first:reading-d",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-mock-hunan-zhuzhou-2026-01-first:reading-d:2",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 12,
-            "end": 20
-          }
-        },
-        {
-          "exampleId": "w:protein#e-7b004730cb98bd03",
-          "text": "Plant cells contain special proteins that respond to light.",
-          "source": {
-            "paperId": "paper-mock-zhejiang-qiangji-alliance-2025-12-senior-three-joint-exam",
-            "paperTitle": "浙江强基联盟2025年12月高三联考 英语",
-            "groupId": "group:paper-mock-zhejiang-qiangji-alliance-2025-12-senior-three-joint-exam:reading-d",
-            "locator": {
-              "question": 33,
-              "questionId": "question:paper-mock-zhejiang-qiangji-alliance-2025-12-senior-three-joint-exam:33",
-              "option": "A",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 28,
-            "end": 36
           }
         }
       ]
@@ -263,6 +191,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

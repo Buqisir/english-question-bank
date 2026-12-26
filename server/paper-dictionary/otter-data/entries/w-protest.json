@@ -79,12 +79,12 @@
     {
       "senseId": "w:protest#s1",
       "pos": "n.",
-      "glossZh": "抗议",
+      "glossZh": "抗议；抗议活动",
       "pronunciationId": "w:protest#p-main",
       "origin": "mock",
       "counts": {
         "gaokao": 0,
-        "mock": 10
+        "mock": 15
       },
       "folded": false,
       "examples": [
@@ -143,77 +143,6 @@
           "target": {
             "start": 27,
             "end": 34
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:protest#s2",
-      "pos": "n.",
-      "glossZh": "示威活动",
-      "pronunciationId": "w:protest#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 5
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:protest#e-2fb8b4f4ce280583",
-          "text": "But in the 1970s, people fought back with mass bike protests that pushed the city to build a wide network of cycle lanes (车道).",
-          "source": {
-            "paperId": "paper-mock-jiangsu-yancheng-2025-11-senior-three-first-semester-midterm-exam",
-            "paperTitle": "盐城市2025/2026学年度高三第一学期期中考试 英语",
-            "groupId": "group:paper-mock-jiangsu-yancheng-2025-11-senior-three-first-semester-midterm-exam:reading-c",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-mock-jiangsu-yancheng-2025-11-senior-three-first-semester-midterm-exam:reading-c:2",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 52,
-            "end": 60
-          }
-        },
-        {
-          "exampleId": "w:protest#e-c1717adefd6e0b26",
-          "text": "The anti-Iraq war protest that saw the words NO WAR painted on the sails of the Sydney Opera House in 2003 is represented by the paint tray used for the act.",
-          "source": {
-            "paperId": "paper-mock-zhejiang-hangzhou-2025-11-first-semester-teaching-quality-test",
-            "paperTitle": "2025-2026学年第一学期杭州市高三年级教学质量检测英语学科试题卷",
-            "groupId": "group:paper-mock-zhejiang-hangzhou-2025-11-first-semester-teaching-quality-test:reading-b",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-mock-zhejiang-hangzhou-2025-11-first-semester-teaching-quality-test:reading-b:3",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 18,
-            "end": 25
-          }
-        },
-        {
-          "exampleId": "w:protest#e-eab86a749c62f3b4",
-          "text": "She joined her friends in weekly protests at the office of the natural gas company.",
-          "source": {
-            "paperId": "paper-mock-zj-hangzhou2-2026-mar",
-            "paperTitle": "杭州二中高三年级2026年3月月考",
-            "groupId": "group:paper-mock-zj-hangzhou2-2026-mar:reading-b",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-mock-zj-hangzhou2-2026-mar:reading-b:2",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 33,
-            "end": 41
           }
         }
       ]
@@ -313,6 +242,6 @@
       "reason": "航运专门用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

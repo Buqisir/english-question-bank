@@ -49,13 +49,13 @@
     {
       "senseId": "w:emphasis#s1",
       "pos": "n.",
-      "glossZh": "重视",
+      "glossZh": "强调；重视",
       "pronunciationId": "w:emphasis#p-main",
       "note": "常见 place/put emphasis on sth。",
       "origin": "gaokao",
       "counts": {
         "gaokao": 1,
-        "mock": 7
+        "mock": 9
       },
       "folded": false,
       "examples": [
@@ -119,39 +119,6 @@
       ]
     },
     {
-      "senseId": "w:emphasis#s2",
-      "pos": "n.",
-      "glossZh": "强调",
-      "pronunciationId": "w:emphasis#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 2
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:emphasis#e-7fe7e2084f299d70",
-          "text": "Repeat key points for emphasis.",
-          "source": {
-            "paperId": "paper-mock-zhejiang-a9-alliance-2025-08-senior-three-return-school-exam",
-            "paperTitle": "2026届浙江省A9协作体暑假返校联考 高三英语试题",
-            "groupId": "group:paper-mock-zhejiang-a9-alliance-2025-08-senior-three-return-school-exam:seven-choices",
-            "locator": {
-              "paragraph": 11,
-              "paragraphId": "block:paper-mock-zhejiang-a9-alliance-2025-08-senior-three-return-school-exam:seven-choices:11",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 22,
-            "end": 30
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:emphasis#s3",
       "pos": "n.",
       "glossZh": "重音",
@@ -171,6 +138,6 @@
       "reason": "语音学术语"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

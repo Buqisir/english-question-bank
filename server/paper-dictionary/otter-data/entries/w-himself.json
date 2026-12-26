@@ -52,12 +52,12 @@
     {
       "senseId": "w:himself#s1",
       "pos": "pron.",
-      "glossZh": "他自己（反身）",
+      "glossZh": "他自己",
       "pronunciationId": "w:himself#p-main",
       "origin": "gaokao",
       "counts": {
         "gaokao": 9,
-        "mock": 100
+        "mock": 116
       },
       "folded": false,
       "examples": [
@@ -119,39 +119,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:himself#s2",
-      "pos": "pron.",
-      "glossZh": "他亲自（强调）",
-      "pronunciationId": "w:himself#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 16
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:himself#e-93eacfac1c8eb6f8",
-          "text": "When James Shapland spotted a gap in the market for a dog-friendly café that was half-way between a tiny, trendy coffee shop and a large chain, he started one himself, Coffi Lab – coffi is Welsh for coffee and the lab refers to Labradors (a breed of dog).",
-          "source": {
-            "paperId": "paper-mock-cq-nankai-2025-12-fourth-quality-test",
-            "paperTitle": "重庆市高2026届高三第四次质量检测 英语",
-            "groupId": "group:paper-mock-cq-nankai-2025-12-fourth-quality-test:reading-b",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-mock-cq-nankai-2025-12-fourth-quality-test:reading-b:1",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 159,
-            "end": 166
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -160,8 +127,8 @@
       "reason": "爱尔兰英语地区用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-26",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

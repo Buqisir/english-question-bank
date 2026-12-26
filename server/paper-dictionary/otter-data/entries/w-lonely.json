@@ -58,12 +58,12 @@
     {
       "senseId": "w:lonely#s1",
       "pos": "adj.",
-      "glossZh": "感到孤独的",
+      "glossZh": "孤独的；孤单的",
       "pronunciationId": "w:lonely#p-main",
       "origin": "gaokao",
       "counts": {
         "gaokao": 5,
-        "mock": 29
+        "mock": 36
       },
       "folded": false,
       "examples": [
@@ -158,61 +158,9 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:lonely#s3",
-      "pos": "adj.",
-      "glossZh": "孤身一人的",
-      "pronunciationId": "w:lonely#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 7
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:lonely#e-685e622939e82577",
-          "text": "On December 26, 1985, her lonely struggle ended in violence.",
-          "source": {
-            "paperId": "paper-mock-cq-nankai-2026-03-sixth-quality-test",
-            "paperTitle": "重庆市高2026届高三第六次质量检测",
-            "groupId": "group:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-b",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-b:14",
-              "sentence": 4
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 26,
-            "end": 32
-          }
-        },
-        {
-          "exampleId": "w:lonely#e-0a082630301227f8",
-          "text": "Writing is rewriting and that is the reason why writing – usually held to be such a lonely occupation – is in fact deeply collaborative.",
-          "source": {
-            "paperId": "paper-mock-guangdong-guangzhou-2025-12-survey",
-            "paperTitle": "2026届广州市高三年级调研测试英语",
-            "groupId": "group:paper-mock-guangdong-guangzhou-2025-12-survey:seven-choices",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-mock-guangdong-guangzhou-2025-12-survey:seven-choices:4",
-              "sentence": 3
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 84,
-            "end": 90
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

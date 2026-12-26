@@ -121,12 +121,12 @@
     {
       "senseId": "w:treasure#s2",
       "pos": "n.",
-      "glossZh": "珍贵的财物",
+      "glossZh": "珍宝；珍品；宝藏",
       "pronunciationId": "w:treasure#p-main",
       "origin": "mock",
       "counts": {
         "gaokao": 0,
-        "mock": 8
+        "mock": 46
       },
       "folded": false,
       "examples": [
@@ -167,21 +167,7 @@
             "start": 90,
             "end": 99
           }
-        }
-      ]
-    },
-    {
-      "senseId": "w:treasure#s3",
-      "pos": "n.",
-      "glossZh": "极珍贵的人或事物",
-      "pronunciationId": "w:treasure#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 38
-      },
-      "folded": false,
-      "examples": [
+        },
         {
           "exampleId": "w:treasure#e-fed8a0744c562a93",
           "text": "One person’s trash is another’s treasure.",
@@ -199,44 +185,6 @@
           "target": {
             "start": 32,
             "end": 40
-          }
-        },
-        {
-          "exampleId": "w:treasure#e-efe04923b1cd3b7d",
-          "text": "However, for others like Lambrecht, the preservation of HSL is more than saving a language – it means protecting a cultural treasure for their children.",
-          "source": {
-            "paperId": "paper-mock-hubei-mingxiao-2025-09",
-            "paperTitle": "湖北省部分名校2025-2026学年度上学期高三9月月考",
-            "groupId": "group:paper-mock-hubei-mingxiao-2025-09:reading-b",
-            "locator": {
-              "paragraph": 6,
-              "paragraphId": "block:paper-mock-hubei-mingxiao-2025-09:reading-b:6",
-              "sentence": 4
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 124,
-            "end": 132
-          }
-        },
-        {
-          "exampleId": "w:treasure#e-2a3ef489e480f3c9",
-          "text": "“Farmer painting is a local treasure.",
-          "source": {
-            "paperId": "paper-mock-import-20261026-n090",
-            "paperTitle": "德州市2026年高考诊断性测试英语试题",
-            "groupId": "group:paper-mock-import-20261026-n090:grammar-fill",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-mock-import-20261026-n090:grammar-fill:4",
-              "sentence": 3
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 28,
-            "end": 36
           }
         }
       ]
@@ -261,6 +209,6 @@
       "reason": "专名或过时用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-12-20"
+  "version": 4,
+  "updatedAt": "2026-12-26"
 }

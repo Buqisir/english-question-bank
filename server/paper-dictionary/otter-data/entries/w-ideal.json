@@ -61,12 +61,12 @@
     {
       "senseId": "w:ideal#s1",
       "pos": "adj.",
-      "glossZh": "最合适的；理想的",
+      "glossZh": "理想的；最合适的",
       "pronunciationId": "w:ideal#p-main",
       "origin": "gaokao",
       "counts": {
         "gaokao": 4,
-        "mock": 42
+        "mock": 59
       },
       "folded": false,
       "examples": [
@@ -125,59 +125,6 @@
           "target": {
             "start": 38,
             "end": 43
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:ideal#s2",
-      "pos": "adj.",
-      "glossZh": "理想中完美的",
-      "pronunciationId": "w:ideal#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 17
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:ideal#e-d74100071ad6c724",
-          "text": "Though I felt more present offline, I still imagine that ideal carousel (动态): a blurry selfie with my husband, posed kids’ photo, and overhead shot of local food.",
-          "source": {
-            "paperId": "paper-mock-chongqing-nankai-2026-m2",
-            "paperTitle": "重庆市高2026届高三第二次质量检测",
-            "groupId": "group:paper-mock-chongqing-nankai-2026-m2:reading-b",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-b:1",
-              "sentence": 3
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 57,
-            "end": 62
-          }
-        },
-        {
-          "exampleId": "w:ideal#e-a3fb836ff234045e",
-          "text": "This is why an ideal first draft must strike a delicate balance.",
-          "source": {
-            "paperId": "paper-mock-guangdong-guangzhou-2025-12-survey",
-            "paperTitle": "2026届广州市高三年级调研测试英语",
-            "groupId": "group:paper-mock-guangdong-guangzhou-2025-12-survey:seven-choices",
-            "locator": {
-              "question": 36,
-              "questionId": "question:paper-mock-guangdong-guangzhou-2025-12-survey:36",
-              "option": "E",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 15,
-            "end": 20
           }
         }
       ]
@@ -260,6 +207,6 @@
       "reason": "专门用法或专名"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

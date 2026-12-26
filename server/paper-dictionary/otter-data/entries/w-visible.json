@@ -55,12 +55,12 @@
     {
       "senseId": "w:visible#s1",
       "pos": "adj.",
-      "glossZh": "看得见的",
+      "glossZh": "看得见的；明显的",
       "pronunciationId": "w:visible#p-main",
       "origin": "mock",
       "counts": {
         "gaokao": 0,
-        "mock": 40
+        "mock": 57
       },
       "folded": false,
       "examples": [
@@ -122,42 +122,9 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:visible#s2",
-      "pos": "adj.",
-      "glossZh": "容易察觉的",
-      "pronunciationId": "w:visible#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 17
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:visible#e-da11109d0348403a",
-          "text": "At the next Toastmasters meeting, my anxiety was quite visible.",
-          "source": {
-            "paperId": "paper-mock-fujian-quanzhou-2026-01-second-quality-monitoring",
-            "paperTitle": "泉州市2026届高中毕业班质量监测（二）英语",
-            "groupId": "group:paper-mock-fujian-quanzhou-2026-01-second-quality-monitoring:writing-continuation",
-            "locator": {
-              "paragraph": 7,
-              "paragraphId": "block:paper-mock-fujian-quanzhou-2026-01-second-quality-monitoring:writing-continuation:7",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 55,
-            "end": 62
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

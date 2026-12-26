@@ -171,12 +171,12 @@
     {
       "senseId": "w:release#s3",
       "pos": "v.",
-      "glossZh": "释放（物质或能量）",
+      "glossZh": "释放；放出",
       "pronunciationId": "w:release#p-main",
       "origin": "gaokao",
       "counts": {
         "gaokao": 4,
-        "mock": 67
+        "mock": 70
       },
       "folded": false,
       "examples": [
@@ -402,77 +402,6 @@
       },
       "folded": false,
       "examples": []
-    },
-    {
-      "senseId": "w:release#s9",
-      "pos": "v.",
-      "glossZh": "放出；使显现",
-      "pronunciationId": "w:release#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 3
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:release#e-aabab8b2c828f3e4",
-          "text": "But around the edges of the area, where he hadn’t sprayed or seeded, the additional sunlight released a beautiful surprise.",
-          "source": {
-            "paperId": "paper-mock-fujian-xiamen-2026-05-third-adaptability-exam",
-            "paperTitle": "厦门市2026届高中毕业班适应性练习 英语试题",
-            "groupId": "group:paper-mock-fujian-xiamen-2026-05-third-adaptability-exam:reading-b",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-mock-fujian-xiamen-2026-05-third-adaptability-exam:reading-b:2",
-              "sentence": 6
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 93,
-            "end": 101
-          }
-        },
-        {
-          "exampleId": "w:release#e-aeb87c3ec11e0e11",
-          "text": "Release your creativity as a writer, while learning the tricks of the trade.",
-          "source": {
-            "paperId": "paper-mock-hunan-changjun-2025-10-monthly-exam-2",
-            "paperTitle": "长郡中学2026届高三月考试卷（二）英语学科试题卷",
-            "groupId": "group:paper-mock-hunan-changjun-2025-10-monthly-exam-2:reading-a",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-mock-hunan-changjun-2025-10-monthly-exam-2:reading-a:2",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 0,
-            "end": 7
-          }
-        },
-        {
-          "exampleId": "w:release#e-43af7eee2a91be21",
-          "text": "“I opened a Pandora’s box and released a Frankenstein’s monster,” he reflected, underscoring the unforeseen consequences of creating a popular hybrid.",
-          "source": {
-            "paperId": "paper-mock-zhejiang-six-school-alliance-2026-05-may-joint-exam",
-            "paperTitle": "2026年浙江省六校联盟高三5月联考英语试题卷",
-            "groupId": "group:paper-mock-zhejiang-six-school-alliance-2026-05-may-joint-exam:reading-d",
-            "locator": {
-              "paragraph": 5,
-              "paragraphId": "block:paper-mock-zhejiang-six-school-alliance-2026-05-may-joint-exam:reading-d:5",
-              "sentence": 3
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 30,
-            "end": 38
-          }
-        }
-      ]
     },
     {
       "senseId": "w:release#s10",
@@ -714,6 +643,6 @@
       "reason": "音乐专门义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-12-22"
+  "version": 4,
+  "updatedAt": "2026-12-26"
 }

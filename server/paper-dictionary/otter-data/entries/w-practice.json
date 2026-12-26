@@ -91,12 +91,12 @@
     {
       "senseId": "w:practice#s1",
       "pos": "n.",
-      "glossZh": "练习",
+      "glossZh": "练习；训练",
       "pronunciationId": "w:practice#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 9,
-        "mock": 41
+        "gaokao": 11,
+        "mock": 47
       },
       "folded": false,
       "examples": [
@@ -156,39 +156,6 @@
           "target": {
             "start": 0,
             "end": 8
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:practice#s2",
-      "pos": "n.",
-      "glossZh": "一次训练",
-      "pronunciationId": "w:practice#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 2,
-        "mock": 6
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:practice#e-22e6f94eca024d22",
-          "text": "David had not missed a single practice, and although he always finished his run long after the other children, he did always finish.",
-          "source": {
-            "paperId": "paper-gaokao-2022-i",
-            "paperTitle": "2022年普通高等学校招生全国统一考试英语（新高考Ⅰ卷）",
-            "groupId": "group:paper-gaokao-2022-i:writing-continuation",
-            "locator": {
-              "paragraph": 7,
-              "paragraphId": "writing-continuation-7",
-              "sentence": 5
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 30,
-            "end": 38
           }
         }
       ]
@@ -602,8 +569,8 @@
       "reason": "历史专门用法"
     }
   ],
-  "version": 5,
-  "updatedAt": "2026-12-23",
+  "version": 6,
+  "updatedAt": "2026-12-26",
   "relatedPhrases": [
     "w:in-practice",
     "w:practice-makes-perfect",

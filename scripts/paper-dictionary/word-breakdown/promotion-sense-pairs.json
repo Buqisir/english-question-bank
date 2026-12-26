@@ -3828,9 +3828,6 @@
   "w:childcare": [
    "s1/s2"
   ],
-  "w:clear-up": [
-   "s3/s4"
-  ],
   "w:clinical": [
    "s1/s2"
   ],
@@ -4218,10 +4215,6 @@
   ],
   "w:quickly": [
    "s1/s2"
-  ],
-  "w:read": [
-   "s1/s2",
-   "s3/s4"
   ],
   "w:reasonable": [
    "s1/s2"

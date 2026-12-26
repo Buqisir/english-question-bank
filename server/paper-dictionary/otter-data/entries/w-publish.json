@@ -142,12 +142,12 @@
     {
       "senseId": "w:publish#s2",
       "pos": "v.",
-      "glossZh": "发表（文章、研究等）",
+      "glossZh": "发表（文章、研究、作品等）",
       "pronunciationId": "w:publish#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 8,
-        "mock": 108
+        "gaokao": 11,
+        "mock": 115
       },
       "folded": false,
       "examples": [
@@ -243,78 +243,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:publish#s4",
-      "pos": "v.",
-      "glossZh": "刊发某人的作品",
-      "pronunciationId": "w:publish#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 3,
-        "mock": 7
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:publish#e-9e032c7e8ce4fa23",
-          "text": "He’s a published writer.",
-          "source": {
-            "paperId": "paper-gaokao-2021-national-b",
-            "paperTitle": "2021年普通高等学校招生全国统一考试（全国乙卷）",
-            "groupId": "group:paper-gaokao-2021-national-b:reading-d",
-            "locator": {
-              "question": 35,
-              "questionId": "question:paper-gaokao-2021-national-b:35",
-              "option": "D",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 7,
-            "end": 16
-          }
-        },
-        {
-          "exampleId": "w:publish#e-264861a24a3cd7e1",
-          "text": "If you want to be published, it’s vital to submit a perfect, professionally presented manuscript (原稿).",
-          "source": {
-            "paperId": "paper-gaokao-2024-i",
-            "paperTitle": "2024年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
-            "groupId": "group:paper-gaokao-2024-i:seven-choices",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-gaokao-2024-i:seven-choices:1",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 18,
-            "end": 27
-          }
-        },
-        {
-          "exampleId": "w:publish#e-542dc80bf5b99e83",
-          "text": "The winning stories would go into our kiosk and then you would be a published artist.\"",
-          "source": {
-            "paperId": "paper-gaokao-2024-ii",
-            "paperTitle": "2024年普通高等学校招生全国统一考试英语（新课标II卷）",
-            "groupId": "group:paper-gaokao-2024-ii:reading-b",
-            "locator": {
-              "paragraph": 5,
-              "paragraphId": "block:paper-gaokao-2024-ii:reading-b:5",
-              "sentence": 3
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 68,
-            "end": 77
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -323,6 +251,6 @@
       "reason": "少见旧义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

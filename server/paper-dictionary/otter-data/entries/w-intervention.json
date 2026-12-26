@@ -47,86 +47,14 @@
   },
   "senses": [
     {
-      "senseId": "w:intervention#s1",
-      "pos": "n.",
-      "glossZh": "介入；干预",
-      "pronunciationId": "w:intervention#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 26
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:intervention#e-8048ed6d61cc019a",
-          "text": "The process went naturally without any human intervention.",
-          "source": {
-            "paperId": "paper-mock-hunan-changjun-2025-10-monthly-exam-2",
-            "paperTitle": "长郡中学2026届高三月考试卷（二）英语学科试题卷",
-            "groupId": "group:paper-mock-hunan-changjun-2025-10-monthly-exam-2:reading-c",
-            "locator": {
-              "question": 29,
-              "questionId": "question:paper-mock-hunan-changjun-2025-10-monthly-exam-2:29",
-              "option": "B",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 45,
-            "end": 57
-          }
-        },
-        {
-          "exampleId": "w:intervention#e-aa46c85cab76f2c8",
-          "text": "Their findings showed that bystanders intervened in 91% of cases, and in direct contradiction to the original theory, the presence of more bystanders actually increased the likelihood of intervention, with multiple people often stepping in together.",
-          "source": {
-            "paperId": "paper-mock-jiangsu-nanjing-yancheng-2026-03-first",
-            "paperTitle": "南京市、盐城市2026届高三年级第一次模拟考试英语试题",
-            "groupId": "group:paper-mock-jiangsu-nanjing-yancheng-2026-03-first:reading-d",
-            "locator": {
-              "paragraph": 5,
-              "paragraphId": "block:paper-mock-jiangsu-nanjing-yancheng-2026-03-first:reading-d:5",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 187,
-            "end": 199
-          }
-        },
-        {
-          "exampleId": "w:intervention#e-a3cf333ed290637d",
-          "text": "Oxfam is now calling for urgent political intervention, appealing to governments for increased taxes on what it terms “climate-polluting extreme wealth”.",
-          "source": {
-            "paperId": "paper-mock-shandong-dongying-2026-04-adaptability",
-            "paperTitle": "东营市2026年高三年级4月份适应性测试英语试题",
-            "groupId": "group:paper-mock-shandong-dongying-2026-04-adaptability:reading-a",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-mock-shandong-dongying-2026-04-adaptability:reading-a:5",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 42,
-            "end": 54
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:intervention#s2",
       "pos": "n.",
-      "glossZh": "干预措施",
+      "glossZh": "干预；介入；干预措施",
       "pronunciationId": "w:intervention#p-main",
       "origin": "mock",
       "counts": {
         "gaokao": 0,
-        "mock": 44
+        "mock": 70
       },
       "folded": false,
       "examples": [
@@ -196,6 +124,6 @@
       "reason": "法律专门用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

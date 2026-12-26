@@ -52,12 +52,12 @@
     {
       "senseId": "w:inside#s1",
       "pos": "prep.",
-      "glossZh": "在……里面",
+      "glossZh": "在……里面；到……里面",
       "pronunciationId": "w:inside#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 12,
-        "mock": 81
+        "gaokao": 13,
+        "mock": 85
       },
       "folded": false,
       "examples": [
@@ -121,47 +121,14 @@
       ]
     },
     {
-      "senseId": "w:inside#s2",
-      "pos": "prep.",
-      "glossZh": "到……里面",
-      "pronunciationId": "w:inside#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 1,
-        "mock": 4
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:inside#e-e6f33be2b1cc810c",
-          "text": "I’m unsure now why I thought forcing my head inside the pumpkin would settle the matter, but it seemed to make perfect sense at the time.",
-          "source": {
-            "paperId": "paper-gaokao-2021-zhejiang-jan",
-            "paperTitle": "2021 年 1 月浙江高考英语",
-            "groupId": "group:paper-gaokao-2021-zhejiang-jan:writing-continuation",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-gaokao-2021-zhejiang-jan:writing-continuation:3",
-              "sentence": 4
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 45,
-            "end": 51
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:inside#s3",
       "pos": "adv.",
-      "glossZh": "在里面；在室内",
+      "glossZh": "在里面；到里面；在室内",
       "pronunciationId": "w:inside#p-main",
       "origin": "gaokao",
       "counts": {
         "gaokao": 8,
-        "mock": 66
+        "mock": 93
       },
       "folded": false,
       "examples": [
@@ -221,58 +188,6 @@
           "target": {
             "start": 82,
             "end": 88
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:inside#s4",
-      "pos": "adv.",
-      "glossZh": "到里面",
-      "pronunciationId": "w:inside#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 27
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:inside#e-36bb4c7c948057c3",
-          "text": "Paragraph 2: As her parents stepped inside, Siya spotted an adult cat in the doorway.",
-          "source": {
-            "paperId": "paper-mock-chongqing-bashu-2026-10-third",
-            "paperTitle": "巴蜀中学2026届高考适应性月考卷（三）",
-            "groupId": "group:paper-mock-chongqing-bashu-2026-10-third:writing-continuation",
-            "locator": {
-              "paragraph": 12,
-              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:writing-continuation:12",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 36,
-            "end": 42
-          }
-        },
-        {
-          "exampleId": "w:inside#e-a41623d0986c78c3",
-          "text": "She nodded, her face brightening as she stepped inside.",
-          "source": {
-            "paperId": "paper-mock-chongqing-kangde-2025-11-senior-three-survey-test",
-            "paperTitle": "2026年普通高等学校招生全国统一考试11月调研测试卷 英语试题卷",
-            "groupId": "group:paper-mock-chongqing-kangde-2025-11-senior-three-survey-test:writing-continuation",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-mock-chongqing-kangde-2025-11-senior-three-survey-test:writing-continuation:4",
-              "sentence": 6
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 48,
-            "end": 54
           }
         }
       ]
@@ -391,8 +306,8 @@
       "reason": "体育或交通专门用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-26",
   "relatedPhrases": [
     "w:inside-of"
   ]

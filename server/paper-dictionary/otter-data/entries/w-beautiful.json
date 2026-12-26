@@ -59,12 +59,12 @@
     {
       "senseId": "w:beautiful#s1",
       "pos": "adj.",
-      "glossZh": "美丽的；漂亮的",
+      "glossZh": "美丽的；漂亮的；美好的",
       "pronunciationId": "w:beautiful#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 21,
-        "mock": 87
+        "gaokao": 25,
+        "mock": 128
       },
       "folded": false,
       "examples": [
@@ -126,77 +126,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:beautiful#s2",
-      "pos": "adj.",
-      "glossZh": "优美的；令人愉悦的；出色的",
-      "pronunciationId": "w:beautiful#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 4,
-        "mock": 41
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:beautiful#e-824b7c4fd6e7a141",
-          "text": "The sweep of the land and the stoicism（坚忍）of the people move her to some beautiful writing.",
-          "source": {
-            "paperId": "paper-gaokao-2022-national-b",
-            "paperTitle": "2022 年普通高等学校招生全国统一考试英语（全国乙卷）",
-            "groupId": "group:paper-gaokao-2022-national-b:reading-b",
-            "locator": {
-              "paragraph": 6,
-              "paragraphId": "block:paper-gaokao-2022-national-b:reading-b:6",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 73,
-            "end": 82
-          }
-        },
-        {
-          "exampleId": "w:beautiful#e-09fc111054e48800",
-          "text": "I found that __45__ her perform this ordinary task with such __46__ was both calming and beautiful.",
-          "source": {
-            "paperId": "paper-gaokao-2025-eight-provinces-jan",
-            "paperTitle": "2025年高考综合改革适应性演练英语",
-            "groupId": "group:paper-gaokao-2025-eight-provinces-jan:cloze",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-gaokao-2025-eight-provinces-jan:cloze:2",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 89,
-            "end": 98
-          }
-        },
-        {
-          "exampleId": "w:beautiful#e-8811b86260865bfe",
-          "text": "When a poet uses beautiful language to describe elements of beauty within our world, we may feel shocked.",
-          "source": {
-            "paperId": "paper-mock-guangdong-2025-12-second-joint-survey",
-            "paperTitle": "广东省2026届普通高中毕业班第二次调研考试英语",
-            "groupId": "group:paper-mock-guangdong-2025-12-second-joint-survey:seven-choices",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-mock-guangdong-2025-12-second-joint-survey:seven-choices:3",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 17,
-            "end": 26
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -205,8 +134,8 @@
       "reason": "罕见名词用法。"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-26",
   "relatedPhrases": [
     "w:beautiful-game"
   ]

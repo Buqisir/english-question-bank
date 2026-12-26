@@ -270,12 +270,12 @@
     {
       "senseId": "w:warm#s5",
       "pos": "v.",
-      "glossZh": "变暖",
+      "glossZh": "（使）变暖；（使）暖和",
       "pronunciationId": "w:warm#p-main",
       "origin": "gaokao",
       "counts": {
         "gaokao": 1,
-        "mock": 39
+        "mock": 59
       },
       "folded": false,
       "examples": [
@@ -297,21 +297,7 @@
             "start": 90,
             "end": 95
           }
-        }
-      ]
-    },
-    {
-      "senseId": "w:warm#s6",
-      "pos": "v.",
-      "glossZh": "使暖和",
-      "pronunciationId": "w:warm#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 20
-      },
-      "folded": false,
-      "examples": [
+        },
         {
           "exampleId": "w:warm#e-9351db369faafb2a",
           "text": "The morning sun warmed him, then moved away.",
@@ -392,8 +378,8 @@
       "reason": "专门用法或俚语"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-26",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

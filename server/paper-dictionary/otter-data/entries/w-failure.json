@@ -49,12 +49,12 @@
     {
       "senseId": "w:failure#s1",
       "pos": "n.",
-      "glossZh": "失败",
+      "glossZh": "失败；失败的事",
       "pronunciationId": "w:failure#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 4,
-        "mock": 46
+        "gaokao": 5,
+        "mock": 61
       },
       "folded": false,
       "examples": [
@@ -114,40 +114,6 @@
           "target": {
             "start": 30,
             "end": 37
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:failure#s2",
-      "pos": "n.",
-      "glossZh": "失败之事",
-      "pronunciationId": "w:failure#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 1,
-        "mock": 15
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:failure#e-dd2208630f915246",
-          "text": "It was a failure but the methods deserved praise.",
-          "source": {
-            "paperId": "paper-gaokao-2021-zhejiang-jan",
-            "paperTitle": "2021 年 1 月浙江高考英语",
-            "groupId": "group:paper-gaokao-2021-zhejiang-jan:reading-c",
-            "locator": {
-              "question": 28,
-              "questionId": "question:paper-gaokao-2021-zhejiang-jan:28",
-              "option": "D",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 9,
-            "end": 16
           }
         }
       ]
@@ -433,6 +399,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

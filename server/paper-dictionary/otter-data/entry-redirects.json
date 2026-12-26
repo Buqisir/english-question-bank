@@ -109,6 +109,9 @@
     },
     "w:put-sth-in-place": {
       "to": "w:put-in-place"
+    },
+    "w:disk": {
+      "to": "w:disc"
     }
   }
 }

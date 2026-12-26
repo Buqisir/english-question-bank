@@ -65,12 +65,12 @@
     {
       "senseId": "w:transform#s1",
       "pos": "v.",
-      "glossZh": "彻底改变",
+      "glossZh": "（使）彻底改变",
       "pronunciationId": "w:transform#p-main",
       "origin": "gaokao",
       "counts": {
         "gaokao": 10,
-        "mock": 114
+        "mock": 126
       },
       "folded": false,
       "examples": [
@@ -132,77 +132,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:transform#s2",
-      "pos": "v.",
-      "glossZh": "发生彻底变化",
-      "pronunciationId": "w:transform#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 12
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:transform#e-d5d5effaf5460d4d",
-          "text": "Since ChatGPT’s release three years ago, Artificial Intelligence (AI) has rapidly transformed from an online novelty into essential infrastructure (基础设施).",
-          "source": {
-            "paperId": "paper-mock-chongqing-kangde-2026-05-may-survey-r3",
-            "paperTitle": "重庆市康德2026年普通高等学校招生全国统一考试5月调研英语试题",
-            "groupId": "group:paper-mock-chongqing-kangde-2026-05-may-survey-r3:reading-d",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-mock-chongqing-kangde-2026-05-may-survey-r3:reading-d:1",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 82,
-            "end": 93
-          }
-        },
-        {
-          "exampleId": "w:transform#e-2ad535bd2f097fa4",
-          "text": "So why do children transform from fearless learners into strategic avoiders?",
-          "source": {
-            "paperId": "paper-mock-fujian-prestigious-schools-2026-02-entrance-exam",
-            "paperTitle": "福建名校联盟全国优质校2026届高三二月大联考英语试题",
-            "groupId": "group:paper-mock-fujian-prestigious-schools-2026-02-entrance-exam:reading-d",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-mock-fujian-prestigious-schools-2026-02-entrance-exam:reading-d:3",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 19,
-            "end": 28
-          }
-        },
-        {
-          "exampleId": "w:transform#e-2a88dc2de3e49e9d",
-          "text": "Slowly, my fear transformed into __52__",
-          "source": {
-            "paperId": "paper-mock-guangdong-huizhou-2026-01-second-survey",
-            "paperTitle": "惠州市2026届高三第二次调研考试英语",
-            "groupId": "group:paper-mock-guangdong-huizhou-2026-01-second-survey:cloze",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-mock-guangdong-huizhou-2026-01-second-survey:cloze:3",
-              "sentence": 14
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 16,
-            "end": 27
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -211,6 +140,6 @@
       "reason": "专业义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

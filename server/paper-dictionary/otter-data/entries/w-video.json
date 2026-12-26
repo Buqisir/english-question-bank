@@ -73,85 +73,14 @@
   },
   "senses": [
     {
-      "senseId": "w:video#s1",
-      "pos": "n.",
-      "glossZh": "视频（影像媒介）",
-      "pronunciationId": "w:video#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 12,
-        "mock": 62
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:video#e-99f58f221673ed41",
-          "text": "The researchers analyzed video recordings of 53 child-parent pairs during everyday activities at home and found children who play with puzzles between 26 and 46 months of age have better spatial skills when assessed at 54 months of age.",
-          "source": {
-            "paperId": "paper-gaokao-2020-national-ii",
-            "paperTitle": "2020年普通高等学校招生全国统一考试英语（全国Ⅱ卷）",
-            "groupId": "group:paper-gaokao-2020-national-ii:reading-b",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-gaokao-2020-national-ii:reading-b:3",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 25,
-            "end": 30
-          }
-        },
-        {
-          "exampleId": "w:video#e-ba2efd41004a577a",
-          "text": "Audio(音频) and video can feel more engaging than text, and so university teachers increasingly turn to these technologies – say, assigning an online talk instead of an article by the same person.",
-          "source": {
-            "paperId": "paper-gaokao-2024-i",
-            "paperTitle": "2024年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
-            "groupId": "group:paper-gaokao-2024-i:reading-c",
-            "locator": {
-              "paragraph": 5,
-              "paragraphId": "block:paper-gaokao-2024-i:reading-c:5",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 14,
-            "end": 19
-          }
-        },
-        {
-          "exampleId": "w:video#e-d91df2db98f82991",
-          "text": "The government has struggled to come up with measures to address the problem, particularly in the poorer, rural areas east of the Volga River, including arranging doctor’s appointments by video chat and expanding financial aid programs to motivate doctors to practice medicine in remote parts of the country like Krasnoyarsk.",
-          "source": {
-            "paperId": "paper-gaokao-2024-national-a",
-            "paperTitle": "2024 年普通高等学校招生全国统一考试英语（全国甲卷）",
-            "groupId": "group:paper-gaokao-2024-national-a:reading-c",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-gaokao-2024-national-a:reading-c:3",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 188,
-            "end": 193
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:video#s2",
       "pos": "n.",
-      "glossZh": "一段视频",
+      "glossZh": "视频；录像",
       "pronunciationId": "w:video#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 7,
-        "mock": 133
+        "gaokao": 19,
+        "mock": 195
       },
       "folded": false,
       "examples": [
@@ -243,6 +172,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 3,
-  "updatedAt": "2026-12-22"
+  "version": 4,
+  "updatedAt": "2026-12-26"
 }

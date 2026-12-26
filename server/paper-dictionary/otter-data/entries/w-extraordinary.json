@@ -53,85 +53,14 @@
   },
   "senses": [
     {
-      "senseId": "w:extraordinary#s1",
-      "pos": "adj.",
-      "glossZh": "非同寻常的",
-      "pronunciationId": "w:extraordinary#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 10
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:extraordinary#e-ea3de43630ea256e",
-          "text": "At nine years old, I didn’t realize how extraordinary it was for me and my grandmother to travel from our Black neighborhood to the mainly white Revere Beach.",
-          "source": {
-            "paperId": "paper-mock-cq-nankai-2025-11-third-quality-test",
-            "paperTitle": "重庆市高2026届高三第三次质量检测 英语",
-            "groupId": "group:paper-mock-cq-nankai-2025-11-third-quality-test:reading-b",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-mock-cq-nankai-2025-11-third-quality-test:reading-b:1",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 40,
-            "end": 53
-          }
-        },
-        {
-          "exampleId": "w:extraordinary#e-ac80918983fa75e8",
-          "text": "In The Boy That Could Fly, Michael is an orphan(孤儿) adopted by a loving couple and grows up like any ordinary boy – until something extraordinary happens.",
-          "source": {
-            "paperId": "paper-mock-fujian-quanzhou-2025-09-first-quality-check",
-            "paperTitle": "泉州市2026届高中毕业班质量监测（一）高三英语",
-            "groupId": "group:paper-mock-fujian-quanzhou-2025-09-first-quality-check:seven-choices",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-mock-fujian-quanzhou-2025-09-first-quality-check:seven-choices:1",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 132,
-            "end": 145
-          }
-        },
-        {
-          "exampleId": "w:extraordinary#e-74b36e2cacdbd778",
-          "text": "Once it picks up speed, something extraordinary happens: the hull(船体) lifts entirely out of the water, “flying” half a meter above the surface.",
-          "source": {
-            "paperId": "paper-mock-shandong-jinan-2026-04-second-mock",
-            "paperTitle": "济南市2026届高三第二次模拟考试英语试题卷",
-            "groupId": "group:paper-mock-shandong-jinan-2026-04-second-mock:reading-c",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-mock-shandong-jinan-2026-04-second-mock:reading-c:1",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 34,
-            "end": 47
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:extraordinary#s2",
       "pos": "adj.",
-      "glossZh": "特别出色的",
+      "glossZh": "非凡的；非同寻常的；出色的",
       "pronunciationId": "w:extraordinary#p-main",
       "origin": "mock",
       "counts": {
         "gaokao": 0,
-        "mock": 13
+        "mock": 23
       },
       "folded": false,
       "examples": [
@@ -209,6 +138,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }

@@ -52,12 +52,12 @@
     {
       "senseId": "w:joy#s1",
       "pos": "n.",
-      "glossZh": "喜悦；快乐",
+      "glossZh": "喜悦；快乐；乐事",
       "pronunciationId": "w:joy#p-main",
       "origin": "gaokao",
       "counts": {
         "gaokao": 11,
-        "mock": 156
+        "mock": 184
       },
       "folded": false,
       "examples": [
@@ -119,78 +119,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:joy#s2",
-      "pos": "n.",
-      "glossZh": "乐事；令人快乐的人或事",
-      "pronunciationId": "w:joy#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 28
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:joy#e-f5d6e0f194ea4f30",
-          "text": "To achieve that, I started searching for simple joys.",
-          "source": {
-            "paperId": "paper-mock-cq-nankai-2026-01-fifth-quality-test",
-            "paperTitle": "重庆市高2026届高三第五次质量检测",
-            "groupId": "group:paper-mock-cq-nankai-2026-01-fifth-quality-test:reading-b",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-mock-cq-nankai-2026-01-fifth-quality-test:reading-b:3",
-              "sentence": 6
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 48,
-            "end": 52
-          }
-        },
-        {
-          "exampleId": "w:joy#e-b3aeb42133c57a0e",
-          "text": "— and football, once a terrible source of loneliness for me, has finally become a precious joy I happily share with my whole family.",
-          "source": {
-            "paperId": "paper-mock-cq-nankai-2026-05-ninth-quality-test",
-            "paperTitle": "重庆市高2026届高三年级第九次质量检测 英语学科试题卷",
-            "groupId": "group:paper-mock-cq-nankai-2026-05-ninth-quality-test:reading-b",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-mock-cq-nankai-2026-05-ninth-quality-test:reading-b:4",
-              "sentence": 4
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 91,
-            "end": 94
-          }
-        },
-        {
-          "exampleId": "w:joy#e-498f638b28158685",
-          "text": "Simple joys like birding enrich life.",
-          "source": {
-            "paperId": "paper-mock-guangdong-guangzhou-2025-08-stage-training",
-            "paperTitle": "2026届广州市高三年级8月阶段训练英语",
-            "groupId": "group:paper-mock-guangdong-guangzhou-2025-08-stage-training:reading-b",
-            "locator": {
-              "question": 27,
-              "questionId": "question:paper-mock-guangdong-guangzhou-2025-08-stage-training:27",
-              "option": "C",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 7,
-            "end": 11
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -199,8 +127,8 @@
       "reason": "专名，m15 留空"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-26",
   "relatedPhrases": [
     "w:beside-oneself-with-joy"
   ]

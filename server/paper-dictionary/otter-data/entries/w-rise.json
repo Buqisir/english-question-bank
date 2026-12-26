@@ -147,14 +147,27 @@
       ]
     },
     {
-      "senseId": "w:rise#s2",
+      "senseId": "w:rise#s3",
       "pos": "v.",
-      "glossZh": "向上移动",
+      "glossZh": "起身",
       "pronunciationId": "w:rise#p-main",
       "origin": "mock",
       "counts": {
         "gaokao": 0,
-        "mock": 22
+        "mock": 4
+      },
+      "folded": false,
+      "examples": []
+    },
+    {
+      "senseId": "w:rise#s4",
+      "pos": "v.",
+      "glossZh": "上升；升起",
+      "pronunciationId": "w:rise#p-main",
+      "origin": "mock",
+      "counts": {
+        "gaokao": 0,
+        "mock": 29
       },
       "folded": false,
       "examples": [
@@ -197,32 +210,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:rise#s3",
-      "pos": "v.",
-      "glossZh": "起身",
-      "pronunciationId": "w:rise#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 4
-      },
-      "folded": false,
-      "examples": []
-    },
-    {
-      "senseId": "w:rise#s4",
-      "pos": "v.",
-      "glossZh": "升起（太阳等）",
-      "pronunciationId": "w:rise#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 7
-      },
-      "folded": false,
-      "examples": []
     },
     {
       "senseId": "w:rise#s5",
@@ -731,8 +718,8 @@
       "reason": "服装专门义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-26",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

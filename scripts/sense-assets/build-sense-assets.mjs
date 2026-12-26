@@ -68,6 +68,8 @@ function resolveSense(senseId) {
   return { senseId: id, movedFrom: trail.length ? trail[0] : null }
 }
 
+/** 同一词条里两条义项并成一条（不是搬去别的词条）。 */
+const sameEntryMerge = (movedFrom, senseId) => Boolean(movedFrom && senseId) && movedFrom.split('#')[0] === senseId.split('#')[0]
 const publicFile = (set, file) => existsSync(new URL(`${set}/${file}`, PUBLIC_VISUALS))
 
 // ---------- 1. 第一批图（3000 词，每词一张） ----------
@@ -139,7 +141,8 @@ const captionReviewWaiting = []
 const movedImages = []
 const drawnFiles = new Set(REGISTERED_BATCHES.flatMap((n) => (loadBatch(n)?.done ?? []).map((d) => d.outputFile)))
 function reviewFix(row, image, caption) {
-  const key = `${row.senseId}|${image.file}`
+  // 复核表记的是撤并前的义项编号。
+  const key = [image.movedFrom, row.senseId].map((id) => `${id}|${image.file}`).find((id) => captionReview.has(id))
   const fix = captionReview.get(key)
   if (!fix) return null
   captionReviewUsed.add(key)
@@ -256,7 +259,8 @@ for (const n of REGISTERED_BATCHES) {
     // 义项撤下、写明没有去处的（moves 里是 null）：图留在批次文件里，不再用。
     if (!senseId && movesFile.moves[item.otterSenseId] === null) continue
     if (!senseId) { problems.push({ kind: `batch-${n}-sense-gone`, seq: item.seq ?? item.batchIndex, senseId: item.otterSenseId, redirectedEntry }); continue }
-    if (item.promotesToPrimary) {
+    // 同一词条里并掉的义项，带来的图不顶主图，标记也不算。
+    if (item.promotesToPrimary && !sameEntryMerge(movedFrom, senseId)) {
       const marks = promoteMarks.get(senseId) ?? []
       marks.push({ batch: n, seq: item.seq, file: item.draw?.outputFile ?? item.outputFile, slot: item.slot ?? null, styleVersion: item.styleVersion ?? null })
       promoteMarks.set(senseId, marks)
@@ -321,6 +325,8 @@ for (const n of REGISTERED_BATCHES) {
       const fix = reviewFix(row, image, usableCaption)
       if (fix?.action === 'drop') { row.otherImages.push({ ...image, caption: usableCaption, display: false, displayReason: 'caption-review-drop' }); continue }
       if (fix?.action === 'move') { movedImages.push({ target: rowFor(fix.to), image: { ...image, captionMovedFrom: row.senseId }, caption: usableCaption }); continue }
+      // 同一词条里并掉的义项，轮换图不直接进新家的轮换，和它的主图一起在后面挑。
+      if (sameEntryMerge(movedFrom, senseId)) { withdrawnImages.push({ row, image, spare: true, caption: fix?.sentence ? captionFrom(fix.sentence) : usableCaption }); continue }
       ;(row.rotation ??= []).push({ ...image, caption: fix?.sentence ? captionFrom(fix.sentence) : usableCaption, ...(item.promotesToPrimary ? { promotesToPrimary: true } : {}) })
       continue
     }
@@ -331,10 +337,19 @@ for (const n of REGISTERED_BATCHES) {
     reviewedPlace(row, image, usableCaption)
   }
 }
-// 撤下的义项带过来的图（BUB-561）：新家自己有能显示的主图就不顶掉它，v3 且有图注的进轮换，其余收进 otherImages；没有才当主图。
-for (const { row, image, caption } of withdrawnImages) {
-  if (!row.image?.display || row.image.movedFrom) placeImage(row, image, caption)
-  else if (image.display && image.styleVersion === 3 && caption) (row.rotation ??= []).push({ ...image, caption })
+// 撤下的义项带过来的图（BUB-561）：新家自己有能显示的主图就不顶掉它，没有才当主图；高中词书的主卡只有 Koboyo 图标、带来的是 v3 的也换上（grand 不退回图标）。搬来别的词条的，
+// v3 且有图注的进轮换。同一词条里并掉的，只有高中词书的主卡轮换图不满两张时，v3、标签看过图、有图注、场景和例句不重样的
+// 才进轮换；其余收进 otherImages（内容线程 12-26 定）。
+const ROTATION_MAX = 2
+const bookSenses = new Set(readJson('data/vocabulary/word-books/books/gaokao-core-v1.json').items.map((item) => resolveSense(item.cards[0].slice('sense:'.length).split('#').slice(1).join('#')).senseId))
+for (const { row, image, caption, spare } of withdrawnImages) {
+  const upgradesIcon = bookSenses.has(row.senseId) && row.image?.style === 'koboyo-icon' && image.style === 'eqb-v3' && image.display && caption
+  if (!row.image?.display || (row.image.movedFrom && !spare) || upgradesIcon) { placeImage(row, image, caption); continue }
+  const shown = [{ ...row.image, caption: row.caption }, ...(row.rotation ?? [])]
+  const fits = !sameEntryMerge(image.movedFrom, row.senseId) ? image.display && image.styleVersion === 3 && caption && !shown.some((img) => img.scene === image.scene)
+    : bookSenses.has(row.senseId) && shown.length <= ROTATION_MAX && image.display && image.styleVersion === 3 && image.tagSource !== 'inferred' && caption
+    && !shown.some((img) => img.scene === image.scene || img.caption?.english === caption.english)
+  if (fits) (row.rotation ??= []).push({ ...image, caption })
   else row.otherImages.push({ ...image, caption })
 }
 
@@ -371,13 +386,15 @@ for (const row of rows.values()) {
   const others = row.rotation.filter((image) => image !== pick)
   for (const image of others) delete image.promotesToPrimary
   const { caption: pickCaption, promotesToPrimary: _mark, ...pickImage } = pick
-  if (row.image?.style !== 'koboyo-icon' && !(reviewed || !row.image)) {
+  // 撤下的义项带来、暂时当主图的，让给新家自己标了升主图的那张。
+  if (row.image?.style !== 'koboyo-icon' && !(reviewed || !row.image || row.image.movedFrom)) {
     problems.push({ kind: 'promote-on-non-koboyo', senseId: row.senseId, file: pick.file, primaryStyle: row.image?.style ?? null })
     row.rotation = [{ ...pickImage, caption: pickCaption }, ...others]
     continue
   }
   if (pickImage.style !== 'eqb-v3') problems.push({ kind: 'promote-not-v3', senseId: row.senseId, file: pick.file })
-  if (row.image) row.otherImages.push({ ...row.image, caption: row.caption, display: false, displayReason: row.image.display || !reviewed ? 'koboyo-replaced-by-v3' : row.image.displayReason })
+  if (row.image?.style === 'eqb-v3') row.otherImages.push({ ...row.image, caption: row.caption })
+  else if (row.image) row.otherImages.push({ ...row.image, caption: row.caption, display: false, displayReason: row.image.display || !reviewed ? 'koboyo-replaced-by-v3' : row.image.displayReason })
   row.image = { ...pickImage, displayReason: 'rotation-promoted' }
   row.caption = pickCaption
   if (others.length) row.rotation = others
@@ -451,7 +468,7 @@ for (const item of sharedTable.rows) {
   if (existing?.noImage || existing?.image?.display) continue
   const source = rows.get(fromId)
   const own = source?.image?.display && !source.image.conceptFrom && !source.image.derivedFrom && !source.image.sharedFrom
-  const image = own ? [source.image, ...(source.rotation ?? [])].find((img) => img.file === item.file) : null
+  const image = own ? [source.image, ...(source.rotation ?? []), ...source.otherImages.filter((img) => img.display && img.movedFrom)].find((img) => img.file === item.file) : null
   if (!image) { problems.push({ kind: 'shared-file-not-shown', senseId, from: fromId, file: item.file }); continue }
   if (!item.reason) problems.push({ kind: 'shared-without-reason', senseId })
   const row = rowFor(senseId)
@@ -474,15 +491,17 @@ for (const item of derivedTable.rows) {
   // 自己有图（或定了不配图）的不用借，词根有没有图都不管。
   const existing = rows.get(item.senseId)
   if (existing?.noImage || existing?.image?.display) continue
-  const source = rows.get(item.from)
+  // 词根的义项并走了就跟过去。
+  const fromId = resolveSense(item.from).senseId ?? item.from
+  const source = rows.get(fromId)
   if (!source?.image?.display || source.image.conceptFrom || source.image.derivedFrom || source.image.sharedFrom) { problems.push({ kind: 'derived-source-without-own-image', senseId: item.senseId, from: item.from }); continue }
-  if (senseById.get(item.senseId).entry.derivedFrom !== item.from.split('#')[0]) { problems.push({ kind: 'derived-root-mismatch', senseId: item.senseId, from: item.from }); continue }
+  if (senseById.get(item.senseId).entry.derivedFrom !== fromId.split('#')[0]) { problems.push({ kind: 'derived-root-mismatch', senseId: item.senseId, from: item.from }); continue }
   if (!item.reason) problems.push({ kind: 'derived-borrow-without-reason', senseId: item.senseId })
   const row = rowFor(item.senseId)
   if (row.image) row.otherImages.push({ ...row.image, caption: row.caption })
   const { review, movedFrom, replacedSense, fromWord, teachingSense, ...rest } = source.image
   const alt = rest.alt && !new RegExp(`\\b${source.headword}\\b`, 'i').test(rest.alt) && !/^配图：/.test(rest.alt) ? rest.alt : null
-  row.image = { ...rest, alt, wordBooks: false, derivedFrom: item.from, derivedAffixes: item.affix.split('+'), displayReason: 'derived-borrow' }
+  row.image = { ...rest, alt, wordBooks: false, derivedFrom: fromId, derivedAffixes: item.affix.split('+'), displayReason: 'derived-borrow' }
   row.caption = null
   derivedBorrows.push(item.senseId)
 }

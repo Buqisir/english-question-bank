@@ -135,12 +135,12 @@
     {
       "senseId": "w:positive#s2",
       "pos": "adj.",
-      "glossZh": "有益的",
+      "glossZh": "有益的；积极的；好的",
       "pronunciationId": "w:positive#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 8,
-        "mock": 66
+        "gaokao": 14,
+        "mock": 114
       },
       "folded": false,
       "examples": [
@@ -199,77 +199,6 @@
           "target": {
             "start": 64,
             "end": 72
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:positive#s3",
-      "pos": "adj.",
-      "glossZh": "好的；令人满意的",
-      "pronunciationId": "w:positive#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 6,
-        "mock": 48
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:positive#e-71f05efb09988743",
-          "text": "and emoji can contribute directly to that positive outcome.",
-          "source": {
-            "paperId": "paper-gaokao-2020-national-ii",
-            "paperTitle": "2020年普通高等学校招生全国统一考试英语（全国Ⅱ卷）",
-            "groupId": "group:paper-gaokao-2020-national-ii:seven-choices",
-            "locator": {
-              "paragraph": 6,
-              "paragraphId": "block:paper-gaokao-2020-national-ii:seven-choices:7",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 49,
-            "end": 57
-          }
-        },
-        {
-          "exampleId": "w:positive#e-3e1ef5138feafb93",
-          "text": "● Make sure that the tourism provides positive experiences for both the visitors and the hosts.",
-          "source": {
-            "paperId": "paper-gaokao-2021-national-b",
-            "paperTitle": "2021年普通高等学校招生全国统一考试（全国乙卷）",
-            "groupId": "group:paper-gaokao-2021-national-b:grammar-fill",
-            "locator": {
-              "paragraph": 7,
-              "paragraphId": "block:paper-gaokao-2021-national-b:grammar-fill:7",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 38,
-            "end": 46
-          }
-        },
-        {
-          "exampleId": "w:positive#e-56c3b89cf0bd9633",
-          "text": "He suggested I think about the difference between endings that I wanted for the characters and endings that were right for the characters, endings that satisfied the story even if they didn’t have a traditionally positive outcome.",
-          "source": {
-            "paperId": "paper-gaokao-2024-national-a",
-            "paperTitle": "2024 年普通高等学校招生全国统一考试英语（全国甲卷）",
-            "groupId": "group:paper-gaokao-2024-national-a:reading-d",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-gaokao-2024-national-a:reading-d:1",
-              "sentence": 5
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 213,
-            "end": 221
           }
         }
       ]
@@ -454,6 +383,6 @@
       "reason": "摄影术语"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-26"
 }
