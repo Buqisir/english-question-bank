@@ -62,9 +62,9 @@
 
 - 这是什么：常见的说法是：走完阿巴拉契亚步道，一路上坡的高度加起来，约等于爬 16 次珠穆朗玛峰。
 - 看完要明白：一路上上下下加起来，等于爬十六次珠峰。
-- 画面：A hiker with a big rucksack stands at the start of an endless path that goes up and down over row after row of wooded hills. Above her in the clouds stands a tower of sharp snowy peaks piled one on top of another, sixteen high, just as tall as all her hills together.
-- 不要：No figures, no flags, no arrows, no writing.
-- 画后检查：叠起来的雪峰正好 16 座；画不下可叠成两列，每列 8 座。
+- 画面：A tiny hiker with a big rucksack stands at the foot of a gigantic pile of snowy mountains. Whole rocky mountains with white snow caps are stacked crookedly one on top of another like boulders, each clearly a separate three-cornered peak with its own snow cap and rocky sides, and the pile reaches up through the clouds. The hiker's path winds away over many wooded hills behind.
+- 不要：No tree shape, no pagoda, no figures, no flags, no arrows, no writing.
+- 画后检查：一座座分开的雪山叠起来，不能像松树或宝塔；座数不必正好 16。
 
 ## 10. 路易斯安那的湿地流失（hebei-tangshan-2025-01-5）
 
@@ -335,8 +335,9 @@
 
 - 这是什么：月亮从圆到缺、再到圆，一轮大约 29.5 天。过去有些农民按月亮的圆缺来决定哪天播种、哪天收割，英语叫 planting by the moon。
 - 看完要明白：看月亮圆缺，决定哪天下种。
-- 画面：In the evening an old farmer stands at the edge of his ploughed field with a bag of seed and looks up. Over the hill the moon hangs as a thin sickle, and beside it fainter in one long arc its other shapes, half, full and half again; his grandson already holds the hoe and waits for his nod.
-- 不要：No plants on the moon, no astronaut, no solid black sky, no writing.
+- 画面：In the evening an old farmer stands at the edge of his ploughed field with an open bag of seed under his arm and looks up at one big thin crescent moon low over the hill. With his free hand he is just letting the first seeds fall into the furrow, and his grandson beside him has put down the hoe and looks up at the moon too.
+- 不要：No second moon, no plants on the moon, no astronaut, no solid black sky, no writing.
+- 画后检查：天上只有一个月牙。
 
 ## 48. 看流星雨用不用望远镜（fujian-2026-04-provincial-quality-test-a3-27）
 
