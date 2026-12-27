@@ -367,8 +367,8 @@
 
 - 这是什么：从蓼蓝、菘蓝等植物的叶子里可以得到一种蓝色染料，叫靛蓝。“青，取之于蓝”里的“蓝”就是这类植物。
 - 看完要明白：从植物叶子里得到的蓝色染料，用来染布。
-- 画面：A woman in an apron pulls a cloth with white star patterns on a dark ground out of a deep vat, and her forearms are dark with dye. Fresh leafy plants lie in a basket beside her, and long finished cloths of the same kind flutter on high poles.
-- 不要：No washing machine, no jeans brand, no writing.
+- 画面：A woman with rolled-up sleeves lifts a long dripping cloth out of a big wooden dye tub; the cloth is dark with a pattern of large round white flowers and leaves. Beside the tub stands a basket heaped with fresh leafy branches, and one plain undyed white cloth lies folded over the edge of the basket.
+- 不要：No stars, no cloth on poles, no flags, no writing.
 
 ## 53. SPF 防晒系数（zhejiang-zhuji-2025-12-first-22）
 
