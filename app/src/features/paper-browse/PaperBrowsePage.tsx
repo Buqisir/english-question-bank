@@ -227,10 +227,6 @@ import type { LectureSelection } from './lectureSelection.ts'
 import { useProjector, useProjectorSteps } from './useProjector.ts'
 import { answerSheetChoiceOf, answerSheetValue, usePaperDownloads } from './usePaperDownloads.tsx'
 
-// 「PDF 版本」下拉里答题卡的几项（不是冻结的 PDF 产品，见 downloadAnswerSheet）。
-// 含不含听力按卷子自动判（广东卷不含），判的那项排前面当默认；判错了老师选另一项（规划线程 2026-12-10）。
-// 配色默认墨色加灰；「红色版」是原卡红粉，给彩色打印用（Owner 2026-12-10）。
-
 const SimilarQuestionsRailView = lazy(() => import('./SimilarQuestionsRailView')
   .then(module => ({ default: module.SimilarQuestionsRailView })))
 
