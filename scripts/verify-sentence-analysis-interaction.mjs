@@ -13,7 +13,6 @@ import { quietTokens, tokenStates } from '../app/src/features/paper-browse/selec
 import { capsuleGroups } from '../app/src/features/paper-browse/selection/sentence-analysis/capsuleGroups.ts'
 import { persistentLabelUnits, visibleFlags, visibleRoleUnits, capsuleLabel, legendLabel, legendRolesIn, sentenceLegendRoles, visibleConnectors } from '../app/src/features/paper-browse/selection/sentence-analysis/sentencePresentation.ts'
 import { translationMarks } from '../app/src/features/paper-browse/selection/sentence-analysis/translationHighlight.ts'
-import { strokeTimes } from '../app/src/features/paper-browse/selection/sentence-analysis/highlighter.ts'
 import { underlinePaths } from '../app/src/features/paper-browse/selection/sentence-analysis/underlines.ts'
 
 let passed = 0
@@ -606,13 +605,6 @@ check('a real subject is named once, on its capsule, and its rule opens from the
   assert.equal(capsuleLabel(real, subject, false), '真正主语')
   assert.equal(capsuleLabel(real, subject, false), difficulties(real).find(item => item.unitId === subject.id).label)
   assert.equal(unitBubble(real, subject.id).body, '真正的主语，用 it 代替后放到后面')
-})
-check('one highlighter stroke follows another at an even pace within its time limits', () => {
-  const [first, none, second] = strokeTimes([300, 0, 100])
-  assert.equal(none, undefined)
-  assert.deepEqual([first, second], [{ '--sa-stroke-ms': '270ms', '--sa-stroke-wait': '0ms' }, { '--sa-stroke-ms': '90ms', '--sa-stroke-wait': '270ms' }])
-  assert.equal(strokeTimes([20])[0]['--sa-stroke-ms'], '220ms')
-  assert.equal(strokeTimes([5000])[0]['--sa-stroke-ms'], '560ms')
 })
 check('a difficulty chip keeps clear of the next line, not only of its own word', () => {
   const rows = [

@@ -582,9 +582,9 @@ try {
   await page.locator('.sa-main-btn').click()
   const located = await page.evaluate(() => ({
     background: getComputedStyle(document.querySelector('.sa-main-btn')).backgroundColor,
-    pulse: [...document.querySelectorAll('.sa-guides[data-locate] .sa-fill[data-state="focused"]')].map((node) => getComputedStyle(node).animationName),
+    pulse: [...document.querySelectorAll('.sa-washes[data-locate] .sa-fill[data-state="focused"]')].map((node) => getComputedStyle(node).animationName),
   }))
-  check('定位主句 shows pressed and sweeps the trunk again when already on the main clause', located.background !== 'rgba(0, 0, 0, 0)' && located.pulse.length === 3 && located.pulse.every((name) => name === 'sa-sweep'), JSON.stringify(located))
+  check('定位主句 shows pressed and deepens the trunk again when already on the main clause', located.background !== 'rgba(0, 0, 0, 0)' && located.pulse.length === 3 && located.pulse.every((name) => name.startsWith('sa-fade, sa-locate-')), JSON.stringify(located))
 
   await page.locator('[data-sa-label="c1"]').click()
   await waitBubble('which 在从句中作主语')

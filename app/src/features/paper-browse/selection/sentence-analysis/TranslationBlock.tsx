@@ -1,31 +1,30 @@
-import type { CSSProperties } from 'react'
-import type { TextRange } from '../../../../../../shared/sentence-analysis/types.d.mts'
-import { strokeTimes } from './highlighter'
+import type { SentenceAnalysisV1, TextRange } from '../../../../../../shared/sentence-analysis/types.d.mts'
 import type { TranslationMarks } from './translationHighlight'
 
-function pieces(text: string, { hits, kept }: TranslationMarks) {
-  const cuts = new Set<number>([0, text.length, ...[...hits, ...(kept || [])].flatMap(range => [range.start, range.end])])
+// Cut once at every place a highlight can start or end (unit edges, punctuation), whatever is
+// selected now: the same pieces stay on the page and only change colour, so one highlight fades
+// into the next.
+function pieces(analysis: SentenceAnalysisV1, text: string, { hits, kept }: TranslationMarks) {
+  const cuts = new Set<number>([0, text.length,
+    ...[...analysis.units.flatMap(unit => unit.translationRanges), ...hits, ...(kept || [])].flatMap(range => [range.start, range.end]),
+    ...[...text.matchAll(/[\p{P}\s]+/gu)].flatMap(match => [match.index, match.index + match[0].length])])
   const points = [...cuts].sort((a, b) => a - b)
   const inside = (ranges: TextRange[], start: number, end: number) => ranges.some(range => range.start <= start && range.end >= end)
   return points.slice(0, -1).map((start, index) => {
     const end = points[index + 1]
-    return { text: text.slice(start, end), hit: inside(hits, start, end), quiet: Boolean(kept) && !inside(kept || [], start, end) }
-  }).filter(part => part.text)
+    return { start, text: text.slice(start, end), hit: inside(hits, start, end), quiet: Boolean(kept) && !inside(kept || [], start, end) }
+  })
 }
 
-/** marksKey：换了一处读的地方就换一个值，荧光笔从头再划一遍。 */
-export function TranslationBlock({ text, marks, marksKey }: { text: string; marks: TranslationMarks; marksKey: string }) {
-  const parts = pieces(text, marks)
-  const strokes = strokeTimes(parts.map(part => part.hit ? part.text.length * 17 : 0))
+export function TranslationBlock({ analysis, text, marks }: { analysis: SentenceAnalysisV1; text: string; marks: TranslationMarks }) {
   return (
     <section className="sa-translation">
       <p className="sa-translation-body">
         <span className="sa-translation-label">参考译文</span>
-        {parts.map((part, index) => (
-          part.hit
-            ? <mark key={`${marksKey}-${index}`} className="sa-zh-hit" data-quiet={part.quiet ? '' : undefined}
-              style={strokes[index] as CSSProperties}>{part.text}</mark>
-            : <span key={index} data-quiet={part.quiet ? '' : undefined}>{part.text}</span>
+        {pieces(analysis, text, marks).map((part, index, all) => (
+          <span key={part.start} className={part.hit ? 'sa-translation-part sa-zh-hit' : 'sa-translation-part'}
+            data-from={part.hit && !all[index - 1]?.hit ? '' : undefined} data-to={part.hit && !all[index + 1]?.hit ? '' : undefined}
+            data-quiet={part.quiet ? '' : undefined}>{part.text}</span>
         ))}
       </p>
     </section>

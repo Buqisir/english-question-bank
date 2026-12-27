@@ -1,12 +1,11 @@
 import { glyphOf, mergeLine, rounded, draw } from './relationGeometry'
 import type { Box, Measure, Drawn, MissingRelation, StrokeBand } from './relationGeometry'
 import { useLayoutEffect, useState } from 'react'
-import type { CSSProperties, RefObject } from 'react'
+import type { RefObject } from 'react'
 import { coverage } from '../../../../../../shared/sentence-analysis/derive.mjs'
 import type { FocusState, SentenceAnalysisV1 } from '../../../../../../shared/sentence-analysis/types.d.mts'
 import { underlinePaths, syncHoveredLines } from './underlines'
 import type { GrammarFilter, LineKind, UnderlinePath, UnderlineRun } from './underlines'
-import { strokeTimes } from './highlighter'
 
 // The card may still be scaling in when this runs; transforms do not fire ResizeObserver.
 function localizer(root: HTMLElement) {
@@ -218,7 +217,11 @@ function stateFills(root: HTMLElement): Fill[] {
   })
 }
 
-type Scene = { paths: Drawn[]; fills: Fill[]; lines: UnderlinePath[] }
+// `out`: what the last selection painted and this one does not. It stays under the new wash and
+// fades on the same clock, so a switch hands over instead of blinking through white.
+type Scene = { paths: Drawn[]; fills: Fill[]; lines: UnderlinePath[]; out: Fill[] }
+
+const fillKey = (fill: Fill) => `${fill.state}:${fill.run.first}-${fill.run.last}`
 
 export function RelationLayer({
   sentenceRef,
@@ -239,38 +242,42 @@ export function RelationLayer({
   showRelations?: boolean
   onMissingRelations: (unitId: string, lines: MissingRelation[]) => void
 }) {
-  const [scene, setScene] = useState<Scene>({ paths: [], fills: [], lines: [] })
-  const focusKey = focus.kind === 'main' ? `main:${selectedRole || ''}` : focus.unitId
-  const strokes = strokeTimes(scene.fills.map(fill => fill.state === 'focused' ? fill.run.right - fill.run.left : 0))
+  const [scene, setScene] = useState<Scene>({ paths: [], fills: [], lines: [], out: [] })
+  const focusKey = focus.kind === 'main' ? 'main' : focus.unitId
 
   useLayoutEffect(() => {
     let frame = 0
     let live = true
-    const paint = () => {
+    const paint = (switched = false) => {
       frame = 0
       const root = sentenceRef.current
       if (!live || !root) return
       const strokes = underlines(root)
       const drawn = showRelations ? draw(analysis, focus, { ...measure(root, analysis), strokes: strokes.bands }) : { paths: [], missing: [] }
-      setScene({
+      const fills = stateFills(root)
+      const kept = new Set(fills.map(fillKey))
+      const moving = root.dataset.saMoving !== undefined
+      setScene(last => ({
         paths: drawn.paths,
-        fills: stateFills(root),
+        fills,
         lines: strokes.paths,
-      })
+        out: moving ? [] : (switched ? [...last.out, ...last.fills] : last.out).filter(fill => !kept.has(fillKey(fill)))
+          .filter((fill, index, all) => all.findIndex(other => fillKey(other) === fillKey(fill)) === index),
+      }))
       onMissingRelations(focus.kind === 'unit' ? focus.unitId : '', drawn.missing)
     }
     const schedule = () => {
       if (frame) return
-      frame = window.requestAnimationFrame(paint)
+      frame = window.requestAnimationFrame(() => paint())
     }
     const observer = new ResizeObserver(schedule)
     queueMicrotask(() => {
       if (!live || !sentenceRef.current) return
       observer.observe(sentenceRef.current)
-      paint()
+      paint(true)
     })
     window.addEventListener('resize', schedule)
-    void document.fonts?.ready.then(paint)
+    void document.fonts?.ready.then(() => paint())
     document.fonts?.addEventListener('loadingdone', schedule)
     return () => {
       live = false
@@ -330,9 +337,9 @@ export function RelationLayer({
   return (
     <>
       <svg className="sa-underlay" width="100%" height="100%" aria-hidden="true" data-sa-decoration="">
-        <g key={`fill-${focusKey}-${locate}`} className="sa-guides" data-locate={locate > 0 ? '' : undefined}>
-          {scene.fills.map((fill, index) => <path key={`state-${index}`} className="sa-fill" data-state={fill.state} d={fill.d}
-            style={strokes[index] as CSSProperties} />)}
+        {scene.out.map(fill => <path key={`out-${fillKey(fill)}`} className="sa-fill-out" data-state={fill.state} d={fill.d} />)}
+        <g className="sa-washes" data-locate={locate > 0 ? (locate % 2 ? 'odd' : 'even') : undefined}>
+          {scene.fills.map(fill => <path key={fillKey(fill)} className="sa-fill" data-state={fill.state} d={fill.d} />)}
         </g>
       </svg>
       <svg className="sa-relations" width="100%" height="100%" aria-hidden="true" data-sa-decoration="">

@@ -19,7 +19,7 @@ import { connectorAt, visibleConnectors, canEnterUnit, sentenceHit, hasPersisten
 import { isLexicalObstacle, unitFormPart } from '../../../../../../shared/sentence-analysis/enums.mjs'
 
 const MOVE_MS = 340
-// Outlives the strip's slowest fade-out (--motion-fast, 120ms) before the echo unmounts.
+// Outlives the strip's slowest fade-out (--sa-base, 160ms) before the echo unmounts.
 const ECHO_MS = 200
 
 type RestoredPiece = { text: string; rects: DOMRect[]; next: number | null }
