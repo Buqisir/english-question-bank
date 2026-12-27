@@ -60,8 +60,8 @@
  },
  "distractors": {
   "byMethod": {
-   "form-near": 11505,
-   "same-pos-band": 1184,
+   "form-near": 11503,
+   "same-pos-band": 1186,
    "same-pos": 39,
    "any": 2
   },

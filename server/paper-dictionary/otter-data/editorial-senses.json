@@ -2393,5 +2393,61 @@
     "senseId": "w:way-back#s-new-90595f285b4fdc39",
     "pos": "短语",
     "glossZh": "回去的路"
+  },
+  "w:over#s-new-e5c46cf7a1cdbfb6": {
+    "entryId": "w:over",
+    "senseId": "w:over#s-new-e5c46cf7a1cdbfb6",
+    "pos": "prep.",
+    "glossZh": "（声音）盖过（噪音等）",
+    "note": "shout over the noise。"
+  },
+  "w:reach#s-new-9a55ae5342a81160": {
+    "entryId": "w:reach",
+    "senseId": "w:reach#s-new-9a55ae5342a81160",
+    "pos": "n.",
+    "glossZh": "偏远地带；边缘地区",
+    "note": "常用 the far reaches of。"
+  },
+  "w:run#s-new-a9f19defa0c6af5b": {
+    "entryId": "w:run",
+    "senseId": "w:run#s-new-a9f19defa0c6af5b",
+    "pos": "n.",
+    "glossZh": "（生产、印刷的）一批；一批的数量",
+    "note": "a print run。"
+  },
+  "w:run#s-new-cb289b9f7f24c49e": {
+    "entryId": "w:run",
+    "senseId": "w:run#s-new-cb289b9f7f24c49e",
+    "pos": "n.",
+    "glossZh": "试运行；（演出前的）排练",
+    "note": "a test run。"
+  },
+  "w:small#s-new-7add766243add10b": {
+    "entryId": "w:small",
+    "senseId": "w:small#s-new-7add766243add10b",
+    "pos": "adj.",
+    "glossZh": "渺小的；觉得低人一等的",
+    "note": "常用 feel small。"
+  },
+  "w:space#s-new-f0728ced251b2e56": {
+    "entryId": "w:space",
+    "senseId": "w:space#s-new-f0728ced251b2e56",
+    "pos": "n.",
+    "glossZh": "（心理上的）状态；余地",
+    "note": "a positive mental space。"
+  },
+  "w:take#s-new-d029bfcca2f06f0e": {
+    "entryId": "w:take",
+    "senseId": "w:take#s-new-d029bfcca2f06f0e",
+    "pos": "v.",
+    "glossZh": "（两者相比）宁可选择；更喜欢",
+    "note": "I’ll take A over B。"
+  },
+  "w:work#s-new-e229bc3699919c86": {
+    "entryId": "w:work",
+    "senseId": "w:work#s-new-e229bc3699919c86",
+    "pos": "v.",
+    "glossZh": "耕种（土地）；锻炼（肌肉）；推行（计划）",
+    "note": "work the land、work your muscles。"
   }
 }

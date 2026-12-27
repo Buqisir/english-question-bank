@@ -620,6 +620,20 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:work#s-new-e229bc3699919c86",
+      "pos": "v.",
+      "glossZh": "耕种（土地）；锻炼（肌肉）；推行（计划）",
+      "pronunciationId": "w:work#p-main",
+      "note": "work the land、work your muscles。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -628,8 +642,8 @@
       "reason": "专名或专门用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-12-23",
+  "version": 4,
+  "updatedAt": "2026-12-27",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

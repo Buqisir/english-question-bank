@@ -385,6 +385,20 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:small#s-new-7add766243add10b",
+      "pos": "adj.",
+      "glossZh": "渺小的；觉得低人一等的",
+      "pronunciationId": "w:small#p-main",
+      "note": "常用 feel small。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -393,8 +407,8 @@
       "reason": "专名或仅见于固定说法的少见名词义"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-26",
+  "version": 5,
+  "updatedAt": "2026-12-27",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

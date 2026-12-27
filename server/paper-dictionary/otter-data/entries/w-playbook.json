@@ -56,9 +56,22 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:playbook#s2",
+      "pos": "n.",
+      "glossZh": "剧本",
+      "pronunciationId": "w:playbook#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-23"
+  "version": 2,
+  "updatedAt": "2026-12-27"
 }

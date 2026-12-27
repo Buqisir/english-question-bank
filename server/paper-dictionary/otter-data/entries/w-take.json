@@ -1020,6 +1020,20 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:take#s-new-d029bfcca2f06f0e",
+      "pos": "v.",
+      "glossZh": "（两者相比）宁可选择；更喜欢",
+      "pronunciationId": "w:take#p-main",
+      "note": "I’ll take A over B。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -1028,7 +1042,7 @@
       "reason": "专业用法"
     }
   ],
-  "version": 9,
+  "version": 10,
   "updatedAt": "2026-12-27",
   "origin": "gaokao",
   "folded": false,

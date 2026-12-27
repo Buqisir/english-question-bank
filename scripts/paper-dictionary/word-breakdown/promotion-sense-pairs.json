@@ -4302,6 +4302,15 @@
     },
     "swap": "一个说很多人知道，一个说笑时嘴张得大"
    }
+  },
+  "w:playbook": {
+   "s1/s2": {
+    "examples": {
+     "w:playbook#s1": "The company is rewriting the traditional playbook.",
+     "w:playbook#s2": "Read the whole playbook to learn your part."
+    },
+    "swap": "一个是一套做法，一个是演出用的剧本"
+   }
   }
  },
  "pending": {

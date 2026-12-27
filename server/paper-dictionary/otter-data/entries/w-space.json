@@ -616,6 +616,20 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:space#s-new-f0728ced251b2e56",
+      "pos": "n.",
+      "glossZh": "（心理上的）状态；余地",
+      "pronunciationId": "w:space#p-main",
+      "note": "a positive mental space。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -624,7 +638,7 @@
       "reason": "专名或罕见用法"
     }
   ],
-  "version": 5,
+  "version": 6,
   "updatedAt": "2026-12-27",
   "origin": "gaokao",
   "folded": false,

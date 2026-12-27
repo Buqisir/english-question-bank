@@ -93,9 +93,24 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:undo#s3",
+      "pos": "n.",
+      "form": "undoing",
+      "glossZh": "毁灭；失败的原因",
+      "pronunciationId": "w:undo#p-main",
+      "note": "lead to sb’s undoing。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-22"
+  "version": 3,
+  "updatedAt": "2026-12-27"
 }

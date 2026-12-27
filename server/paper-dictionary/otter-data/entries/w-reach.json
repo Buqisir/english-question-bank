@@ -531,6 +531,20 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:reach#s-new-9a55ae5342a81160",
+      "pos": "n.",
+      "glossZh": "偏远地带；边缘地区",
+      "pronunciationId": "w:reach#p-main",
+      "note": "常用 the far reaches of。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -543,8 +557,8 @@
       "reason": "大写同形缩写"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-23",
+  "version": 5,
+  "updatedAt": "2026-12-27",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

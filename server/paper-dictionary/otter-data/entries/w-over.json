@@ -828,11 +828,25 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:over#s-new-e5c46cf7a1cdbfb6",
+      "pos": "prep.",
+      "glossZh": "（声音）盖过（噪音等）",
+      "pronunciationId": "w:over#p-main",
+      "note": "shout over the noise。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-27",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

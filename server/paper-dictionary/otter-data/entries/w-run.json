@@ -1323,6 +1323,34 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:run#s-new-a9f19defa0c6af5b",
+      "pos": "n.",
+      "glossZh": "（生产、印刷的）一批；一批的数量",
+      "pronunciationId": "w:run#p-main",
+      "note": "a print run。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:run#s-new-cb289b9f7f24c49e",
+      "pos": "n.",
+      "glossZh": "试运行；（演出前的）排练",
+      "pronunciationId": "w:run#p-main",
+      "note": "a test run。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -1335,7 +1363,7 @@
       "reason": "采矿专门义"
     }
   ],
-  "version": 4,
+  "version": 5,
   "updatedAt": "2026-12-27",
   "origin": "gaokao",
   "folded": false,
