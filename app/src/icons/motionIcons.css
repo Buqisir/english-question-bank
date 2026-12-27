@@ -200,13 +200,13 @@ button[data-icon-motion='pointer']:active .eqb-motion-pin svg {
   transform: scaleY(.955);
   transition-duration: var(--motion-micro);
 }
-.eqb-motion-pin svg > g {
-  opacity: 0;
+/* 固定后线条换成反白的实心图，两张叠着交换。 */
+.eqb-motion-pin > span {
   transition: opacity var(--motion-base) var(--ease-out);
 }
-.eqb-motion-pin[data-pinned='true'] svg > g {
-  opacity: 1;
-  transition-delay: var(--motion-micro);
+.eqb-motion-pin[data-pinned='true'] > .eqb-pin-line,
+.eqb-motion-pin:not([data-pinned='true']) > .eqb-pin-solid {
+  opacity: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {

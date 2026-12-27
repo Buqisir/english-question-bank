@@ -1,5 +1,6 @@
 import { extended } from './extended.mjs'
 import { paperSeries } from './paper-series.mjs'
+import { solidOf } from './solid.mjs'
 
 // Family calibration 2026-10-03: keep selected silhouettes; align related frames and internal weights.
 // Current per-family dimensions and exceptions are recorded in craft-rules.md.
@@ -650,4 +651,6 @@ const G2 = {
 }
 const merged = { ...generic, ...domain, ...extended, ...paperSeries }
 for (const [name, v] of Object.entries(G2)) merged[name] = Array.isArray(v) ? sized(v[0], merged[name], v[1]) : sized(v, merged[name])
+// 选中态的反白图（BUB-727，2026-12-27）。
+for (const [name, solid] of Object.entries(solidOf(merged))) merged[name] = { ...merged[name], solid }
 export const all = merged

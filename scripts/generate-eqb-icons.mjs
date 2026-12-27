@@ -35,10 +35,10 @@ function jsxElements(markup) {
 function componentSource(key, icon) {
   const name = componentName(key)
   const line = jsxElements(icon.line)
-  // Fill adds a quiet background; it must not remove pupils, punctuation or noteheads.
-  // solid (note-card only): a filled drawing of its own for the open state, instead of the 16% tint.
+  // solid: the selected state's own filled drawing (design/icon-system-v2-2026-11-02/selected.md), instead of the 16% tint.
+  // Without one, fill only adds a quiet background; it must not remove pupils, punctuation or noteheads.
   const fillLine = icon.solid ? jsxElements(icon.solid) : line
-  const fillShape = icon.fillShape ? jsxElements(icon.fillShape) : ''
+  const fillShape = icon.fillShape && !icon.solid ? jsxElements(icon.fillShape) : ''
   const stroke = icon.strokeWidth === undefined ? '' : ` strokeWidth={${icon.strokeWidth}}`
   // Compound glyphs may need size-specific local strokes without changing the paper/body tier.
   const localTiers = /data-stroke-small=/.test(icon.line + (icon.fillShape ?? ''))
