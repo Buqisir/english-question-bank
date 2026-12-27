@@ -10,6 +10,7 @@ import { bindCardMarkTouch, createCardMarkHost } from '../../../shared-ui/cardMa
 import { paintTextBefore } from '../selection/focusWord.ts'
 import { focusCardAnchor } from './cardAnchor.ts'
 import { createCardMarkPlacement, type CardMarkSpot } from './cardMarkPlacement.ts'
+import { loadCardTitleFont } from './cardTitleFont.ts'
 import { ReadingCardView, type ReadingCardAnswerState } from './ReadingCardView.tsx'
 
 const NARROW = '(max-width: 640px)'
@@ -73,8 +74,10 @@ export function useReadingCards({ paperId, source, hostRef, enabled, wordCardOpe
   useEffect(() => {
     if (!ready || !paperId) return undefined
     const controller = new AbortController()
-    void fetchReadingCards(paperId, controller.signal).then(cards => {
-      if (!controller.signal.aborted) setLoaded({ paperId, cards })
+    void fetchReadingCards(paperId, controller.signal).then(({ cards, titleFontUrl }) => {
+      if (controller.signal.aborted) return
+      if (titleFontUrl) loadCardTitleFont(titleFontUrl, cards.map(card => card.title))
+      setLoaded({ paperId, cards })
     })
     return () => controller.abort()
   }, [paperId, ready])

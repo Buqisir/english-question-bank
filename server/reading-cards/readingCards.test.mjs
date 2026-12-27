@@ -6,6 +6,7 @@ import { test } from 'node:test'
 import { passageFingerprint } from '../../shared/content-fingerprint/fingerprint.mjs'
 import { findAnchor, locateReadingCards, READING_CARDS_SCHEMA, readingCardSentenceHash } from '../../shared/reading-cards/cards.mjs'
 import { createReadingCardsRoutes } from './routes.mjs'
+import { titleFontId } from './titleFont.mjs'
 import { createReadingCardsStore, validateReadingCards, viewOf } from './store.mjs'
 
 const PAPER = 'paper-test-cards'
@@ -184,5 +185,42 @@ test('routes: only Owner and the import agent may upload; reading never errors f
     const kept = (await call(stored, agent)).value
     assert.deepEqual(kept, { ...body(), concepts: { 'hard-water': concepts()['hard-water'] } })
     assert.deepEqual((await call(list, agent)).value, { papers: [{ paperId: PAPER, cards: 1, withoutSentence: 1 }], concepts: concepts(), pictures: {} })
+  } finally { rmSync(root, { recursive: true, force: true }) }
+})
+
+test('the title font holds the bold characters of the titles this viewer may see, under a name of its own', async () => {
+  const { root, paperAssetsDir, store } = workspace()
+  try {
+    const han = { ...concepts(), 'control-group': { ...concepts()['control-group'], title: 'control group 对照组' } }
+    store.writePaper(PAPER, body({ concepts: han, cards: [card(), card({ id: 'c-2', conceptId: 'control-group', leafKind: 'option-bank' })] }))
+    const routes = createReadingCardsRoutes()
+    const get = async (target, cacheControl) => {
+      const url = new URL(target, 'http://x')
+      const sent = {}
+      const response = { setHeader() {}, getHeader: () => cacheControl, writeHead(status, headers) { Object.assign(sent, { status, headers }) }, end(bytes) { sent.bytes = bytes } }
+      const context = { readingCardsStore: store, sendJson: (_response, status, value) => Object.assign(sent, { status, value }) }
+      const route = routes.find(item => item.method === 'GET' && item.pattern.test(url.pathname))
+      await route.handle({ request: {}, response, context, url, match: url.pathname.match(route.pattern) })
+      return sent
+    }
+    const { value } = await get(`/api/reading-cards?paperId=${PAPER}`)
+    assert.match(value.titleFont, /^[0-9a-f]{32}$/)
+    const font = await get(`/api/reading-cards/title-font/${value.titleFont}.otf?paperId=${PAPER}`)
+    assert.equal(font.status, 200)
+    assert.match(font.headers['cache-control'], /immutable/)
+    assert.equal(font.bytes.toString('latin1', 0, 4), 'OTTO')
+    // 员工读还没公开的卷：读卡那一步写了不许存，字体也不许存。
+    assert.equal((await get(`/api/reading-cards/title-font/${value.titleFont}.otf?paperId=${PAPER}`, 'private, no-store')).headers['cache-control'], 'private, no-store')
+    // 上下标不归它管：照卷面的规则由 Termes 的那一片画。
+    assert.equal(titleFontId([{ title: 'CO₂ 对照组' }]), titleFontId([{ title: '对照组 10⁴' }]))
+    assert.equal(titleFontId([{ title: 'CO₂' }]), null)
+    assert.ok(font.bytes.length < 20_000, `${font.bytes.length}`)
+    assert.ok(font.bytes.includes('EQBWebHanSerif') && !font.bytes.includes('SourceHanSerif'))
+    assert.equal((await get(`/api/reading-cards/title-font/${'0'.repeat(32)}.otf?paperId=${PAPER}`)).status, 404)
+    // 答案读不到的人看不到选项里的那张卡，它标题的字也不给。
+    rmSync(path.join(paperAssetsDir, PAPER, 'latest', 'paper-asset.json'))
+    const closed = await get(`/api/reading-cards?paperId=${PAPER}`)
+    assert.equal(closed.value.titleFont, undefined)
+    assert.equal((await get(`/api/reading-cards/title-font/${value.titleFont}.otf?paperId=${PAPER}`)).status, 404)
   } finally { rmSync(root, { recursive: true, force: true }) }
 })

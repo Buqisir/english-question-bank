@@ -136,3 +136,11 @@ export function locateReadingCards(source, cards) {
   }
   return { placed, missing }
 }
+
+/**
+ * 标题里归「标题字体」管的字：汉字、中文标点、全角字，这些只有思源宋体有，服务器切字和页面认字用同一条。
+ * 别的（₂、⁴、→、弯引号）照卷面的规则走，上下标由 Termes 的那一片画。
+ */
+export function titleFontChars(titles) {
+  return [...new Set(titles.join('').match(/[\u2E80-\u9FFF\uF900-\uFAFF\uFF00-\uFFEF\u{20000}-\u{3FFFF}]/gu) ?? [])].sort()
+}

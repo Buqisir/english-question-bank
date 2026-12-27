@@ -42,7 +42,8 @@
 
 .reading-card .reading-card-title {
   margin-block-end: var(--eqb-space-2);
-  font-family: 'EQB Termes', 'EQB Source Han Serif', serif;
+  /* EQB Card Title：这份卷的标题用到的思源宋体粗体字，跟小卡一起取（cardTitleFont.ts）。 */
+  font-family: 'EQB Termes', 'EQB Card Title', 'EQB Source Han Serif', serif;
   font-size: 17px;
   font-weight: 600;
   line-height: 1.4;

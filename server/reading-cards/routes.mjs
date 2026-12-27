@@ -1,5 +1,7 @@
 // 阅读小卡接口（BUB-647）：
 //   GET /api/reading-cards?paperId=   当前请求看得到的那份卷的小卡；看不到、没有卡都是空数组。出处只留给审稿，不发。
+//                                     titleFont 是这些标题的字体的编号，标题全是英文时没有
+//   GET /api/reading-cards/title-font/:id.otf?paperId=   标题字体（titleFont.mjs）；编号和现在这份卷的对不上是 404
 //   PUT /api/reading-cards/:paperId   整份写入一卷（Owner 或导题 Agent 账号），见 store.mjs 的 writePaper
 //   GET /api/reading-cards/papers     哪些卷有小卡、各几张，全站的共用条目和它们的配图（同上，只给 Owner 或导题 Agent 账号）
 //   PUT /api/reading-cards/pictures   写一批配图（BUB-695，同上），见 pictures.mjs 的 write
@@ -7,6 +9,7 @@
 //   GET /api/reading-cards/:paperId   存着的原样，形状同 PUT 的内容（同上）
 import { publicErrorMessage } from '../publicError.mjs'
 import { defineRoute } from '../router/index.mjs'
+import { titleFontBytes, titleFontId } from './titleFont.mjs'
 
 const UPLOAD_MAX_BYTES = 2_000_000
 const PICTURES_MAX_BYTES = 4_000_000
@@ -24,7 +27,29 @@ async function readCards({ response, context, url }) {
   }
   const paperId = url.searchParams.get('paperId') || ''
   try {
-    context.sendJson(response, 200, { paperId, cards: context.readingCardsStore.readForPaper(paperId) })
+    const cards = context.readingCardsStore.readForPaper(paperId)
+    const titleFont = titleFontId(cards)
+    context.sendJson(response, 200, { paperId, cards, ...(titleFont ? { titleFont } : {}) })
+  } catch (error) {
+    sendError(context, response, error)
+  }
+}
+
+/** 只切当前请求看得到的那几张卡的标题，看不到的卡的字也不带出去。 */
+async function readTitleFont({ response, match, context, url }) {
+  try {
+    const cards = context.readingCardsStore?.readForPaper(url.searchParams.get('paperId') || '') ?? []
+    if (titleFontId(cards) !== match[1]) {
+      context.sendJson(response, 404, { error: '没有这份标题字体' })
+      return
+    }
+    const bytes = titleFontBytes(cards)
+    response.writeHead(200, {
+      'content-type': 'font/otf', 'content-length': bytes.length, 'x-content-type-options': 'nosniff',
+      // 员工读还没公开的卷时，读卡那一步已经写明不许存，照它的。
+      'cache-control': response.getHeader('cache-control') ?? 'private, max-age=31536000, immutable',
+    })
+    response.end(bytes)
   } catch (error) {
     sendError(context, response, error)
   }
@@ -100,5 +125,6 @@ export function createReadingCardsRoutes() {
     defineRoute('PUT', /^\/api\/reading-cards\/pictures$/, uploadPictures),
     defineRoute('GET', /^\/api\/reading-cards\/([^/]+)$/, readStored),
     defineRoute('PUT', /^\/api\/reading-cards\/([^/]+)$/, upload),
+    defineRoute('GET', /^\/api\/reading-cards\/title-font\/([0-9a-f]{32})\.otf$/, readTitleFont),
   ]
 }
