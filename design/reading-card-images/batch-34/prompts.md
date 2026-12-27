@@ -140,8 +140,9 @@
 
 - 这是什么：把一个抛起的小球上升、下落的录像倒着放，看上去也合理，因为很多基本物理定律不分时间的先后方向。打碎的杯子却不会自己复原。
 - 看完要明白：抛球倒着放也合理，碎杯子却不会自己复原。
-- 画面：Two film strips lie one below the other. On the upper one a ball rises and falls in a perfectly even arc, frame after frame; on the lower one a cup stands on the table edge, falls and lies in splinters. A boy turns the film handle backwards, and on the wall the splinters fly up into a cup, at which he rubs his eyes.
-- 不要：No clock figures, no arrows, no magic, no writing.
+- 画面：In a dark little cinema room a boy and a girl sit in front with their backs to us and stare at the big screen with raised hands. On the screen the film runs backwards: the pieces of a broken cup rise from the floor in a curve and join up again into a whole cup on the edge of a table. In the row beside them a small child calmly tosses a ball straight up.
+- 不要：No arrows, no film strips, no third hand, no writing.
+- 画后检查：每个人只有两只手。
 
 ## 21. 偏光镜片（chongqing-bashu-2026-03-seventh-5）
 
@@ -196,8 +197,9 @@
 
 - 这是什么：有的望远镜用透镜收集光，有的用弧形的镜面收集光，后一种叫反射式望远镜。
 - 看完要明白：用弧形的大镜子收集光的望远镜。
-- 画面：A short thick telescope tube is shown cut open. Parallel rays from a star fall in, meet a large bowl-shaped mirror at the bottom, are thrown back together onto a small slanted mirror in the middle and from there out at the side into the eye of a girl on a ladder.
-- 不要：No arrows, no dressing mirror, no figures, no solid black sky, no writing.
+- 画面：A short wide telescope tube on a stand is shown cut open from the side, its open end up to the left towards a star. At the closed bottom end of the tube, filling its whole width, lies a big round mirror curved like a shallow bowl that faces the open end. Straight lines of light come in from the star, bounce back off the mirror and meet at a small slanted mirror in the middle, which sends them out sideways into the eyepiece, where a girl looks in.
+- 不要：No mirror on the side wall, no arrows, no figures, no writing.
+- 画后检查：大镜子在镜筒最底端，正对开口；目镜在镜筒侧面靠前。
 
 ## 29. 棉花为什么隔音又隔热（guangxi-nanning-2025-10-first-baseline-test-18）
 
