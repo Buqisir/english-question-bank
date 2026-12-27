@@ -49,6 +49,11 @@
   --sa-base: var(--motion-base, 160ms);
   /* 退到后面的字（看内部时这一层以外的、定位主句时主干以外的）：浅一档，白底上仍有 4.7 : 1，照样读得清。 */
   --sa-quiet: #6b767c;
+  /* motion-signature：换一处读的地方，黄底、译文、变淡的字、连线、解释走同一个钟，整块淡进来、旧的同时淡出去，不紧不慢
+     （Owner 2026-12-27：要原来那种淡入，不要划过去）。按下去的反馈仍走 80 ms，手感不拖。 */
+  --sa-read: 360ms;
+  --sa-ease-read: var(--ease-settle, cubic-bezier(0.25, 0, 0.5, 1));
+  --sa-locate-duration: 1000ms;
 }
 
 .paper-selection-card.paper-sentence-analysis {
@@ -184,7 +189,7 @@
   line-height: 1.6;
   background: var(--sa-state-bg);
   box-shadow: 0 -3px 0 var(--sa-state-bg), 0 3px 0 var(--sa-state-bg);
-  transition: color var(--sa-base) var(--sa-ease-hover), background var(--sa-micro) var(--sa-ease-hover), box-shadow var(--sa-micro) var(--sa-ease-hover);
+  transition: color var(--sa-read) var(--sa-ease-read), background var(--sa-micro) var(--sa-ease-hover), box-shadow var(--sa-micro) var(--sa-ease-hover);
 }
 
 .sa-token {
@@ -205,7 +210,7 @@
 
 .sa-token[data-sa-connector] {
   margin: 0;
-  transition: color var(--sa-micro) var(--sa-ease-hover);
+  transition: color var(--sa-read) var(--sa-ease-read);
 }
 
 .sa-sentence[data-sa-focus-form] .sa-token[data-sa-connector][data-sa-state="focused"] {
@@ -236,7 +241,7 @@
 
 /* 平时点一个成分，别的词不变淡；只有进了内部、定位主句才让别处退后。 */
 .sa-translation-body > * {
-  transition: color var(--sa-base) var(--sa-ease-hover);
+  transition: color var(--sa-read) var(--sa-ease-read), background-color var(--sa-read) var(--sa-ease-read);
 }
 .sa-token[data-quiet],
 .sa-translation-body > [data-quiet] {
@@ -531,6 +536,7 @@
 .sa-underline {
   stroke: var(--sa-ink-soft);
   stroke-width: 1.5px;
+  transition: opacity var(--sa-base) var(--sa-ease-hover);
 }
 
 .sa-underline[data-kind="predicate"] {
@@ -540,7 +546,6 @@
 /* Modifiers recede until the reader selects them, picks their legend item, or hovers them. */
 .sa-underline:is([data-kind="adverbial"], [data-kind="attributive"]):not([data-active]) {
   opacity: .6;
-  transition: opacity var(--sa-micro) var(--sa-ease-hover);
 }
 
 /* Overrides the receding rule above: a hovered unit previews at full ink. */
@@ -553,41 +558,38 @@
   vector-effect: non-scaling-stroke;
 }
 
-.sa-fill[data-state="focused"] {
+:is(.sa-fill, .sa-fill-out)[data-state="focused"] {
   fill: var(--sa-green-wash);
 }
 
-/* motion-signature：荧光笔从左往右划过去，一笔接一笔，译文同时划（highlighter.ts 按长短分时间）。
-   比全站的 --motion-* 慢，因为它就是在带着眼睛从头读到尾；关掉动效时直接是划好的样子。 */
-.sa-underlay .sa-guides {
-  animation: none;
+.sa-fill {
+  animation: sa-fade var(--sa-read) var(--sa-ease-read);
 }
 
-.sa-underlay .sa-fill[data-state="focused"] {
-  animation: sa-sweep var(--sa-stroke-ms) linear var(--sa-stroke-wait) backwards;
+/* Rests at opacity 0, so with motion reduced it is simply gone. */
+.sa-fill-out {
+  opacity: 0;
+  animation: sa-fade-out var(--sa-read) var(--sa-ease-read);
 }
 
-.sa-underlay .sa-fill:is([data-state="related"], [data-state="subject"]) {
-  animation: sa-fade var(--sa-base) var(--sa-ease);
+/* 再点一次「定位主句」：主干的黄慢慢深一点再退回来。奇偶两个名字，才能每点一次重走一遍。 */
+.sa-washes[data-locate="odd"] .sa-fill[data-state="focused"] {
+  animation: sa-fade var(--sa-read) var(--sa-ease-read), sa-locate-odd var(--sa-locate-duration) ease-in-out;
 }
-
-@keyframes sa-sweep {
-  from { clip-path: inset(-1px 100% -1px -1px); }
-  to { clip-path: inset(-1px); }
+.sa-washes[data-locate="even"] .sa-fill[data-state="focused"] {
+  animation: sa-fade var(--sa-read) var(--sa-ease-read), sa-locate-even var(--sa-locate-duration) ease-in-out;
 }
-
-@keyframes sa-sweep-zh {
-  from { background-size: 0 100%; }
-}
-
+@keyframes sa-locate-odd { 45% { fill: #ffdf94; } }
+@keyframes sa-locate-even { 45% { fill: #ffdf94; } }
+@keyframes sa-fade-out { from { opacity: 1; } }
 
 /* The arrow's target must hold its own beside the focus wash. */
-.sa-fill[data-state="related"] {
+:is(.sa-fill, .sa-fill-out)[data-state="related"] {
   fill: var(--sa-related-bg);
 }
 
 /* A dashed edge distinguishes the logical subject from other related words. */
-.sa-fill[data-state="subject"] {
+:is(.sa-fill, .sa-fill-out)[data-state="subject"] {
   fill: var(--sa-subject-bg);
   stroke: var(--sa-subject-edge);
   stroke-width: 1px;
@@ -595,7 +597,7 @@
 }
 
 .sa-guides {
-  animation: sa-fade var(--sa-fast) var(--sa-ease);
+  animation: sa-fade var(--sa-read) var(--sa-ease-read);
 }
 
 .sa-guide {
@@ -637,12 +639,12 @@ from { opacity: 0; }
 }
 
 .sa-zh-hit {
-  padding-block: 2px;
-  border-radius: 4px;
-  background: linear-gradient(var(--sa-green-wash), var(--sa-green-wash)) no-repeat 0 0 / 100% 100%;
-  color: var(--sa-ink);
-  animation: sa-sweep-zh var(--sa-stroke-ms) linear var(--sa-stroke-wait) backwards;
+  background-color: var(--sa-green-wash);
 }
+/* 译文按成分切好就不再重切，每段原地变色；连着的几段只在两头有圆角。 */
+.sa-translation-part { padding-block: 2px; }
+.sa-zh-hit[data-from] { border-start-start-radius: 4px; border-end-start-radius: 4px; }
+.sa-zh-hit[data-to] { border-start-end-radius: 4px; border-end-end-radius: 4px; }
 
 /* Status lines and the difficulty stepper */
 
@@ -1005,11 +1007,10 @@ from { opacity: 0; }
   min-height: 32px;
   border-radius: var(--eqb-radius-control);
   background: var(--eqb-color-bg);
-  transition: background-color var(--sa-base) var(--sa-ease);
+  transition: background-color var(--sa-read) var(--sa-ease-read);
 }
 .sa-detail-strip:not(:has(.sa-bubble-docked)) {
   background-color: transparent;
-  transition: background-color var(--sa-fast) var(--sa-ease-hover);
 }
 @keyframes sa-text-in { from { opacity: 0; } }
 @keyframes sa-text-out { from { opacity: 1; } }
@@ -1031,7 +1032,7 @@ from { opacity: 0; }
   line-height: 22px;
   opacity: 0;
   pointer-events: none;
-  animation: sa-text-out var(--sa-fast) var(--sa-ease-hover);
+  animation: sa-text-out var(--sa-base) var(--sa-ease-hover);
 }
 /* A switch clears the old words faster than the new ones arrive. */
 .sa-detail-strip .sa-bubble-echo[data-swap] {
@@ -1048,7 +1049,7 @@ from { opacity: 0; }
   background: none;
   transform: none;
   box-shadow: none;
-  animation: sa-text-in var(--sa-base) var(--sa-ease);
+  animation: sa-text-in var(--sa-read) var(--sa-ease-read);
 }
 /* Overrides the bubble's wrapping flex row: in the strip the pieces flow as
    one run of text, so a long line wraps mid-sentence instead of pushing the

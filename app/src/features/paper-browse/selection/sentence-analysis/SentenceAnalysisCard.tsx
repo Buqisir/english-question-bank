@@ -276,8 +276,7 @@ export function SentenceAnalysisCard({
               onSelect={(role) => send({ type: 'role', role })} />
             <div ref={setDetailHost} className="sa-detail-slot" />
           </div>
-          {ready.translation ? <TranslationBlock text={ready.translation.textZh} marks={translationMarks(ready, interaction)}
-            marksKey={`${focus.kind === 'unit' ? focus.unitId : ''}:${selectedRole || ''}:${mainActive ? locate : ''}`} /> : null}
+          {ready.translation ? <TranslationBlock analysis={ready} text={ready.translation.textZh} marks={translationMarks(ready, interaction)} /> : null}
         </>
       ) : null}
 
