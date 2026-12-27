@@ -748,7 +748,8 @@ export function QuestionGroupDetailView(props: QuestionGroupDetailViewProps) {
               {showSimilar && (
                 <Button
                   tone="strong"
-                  icon={<Papers size={16} />}
+                  icon={<Papers size={16} variant={similarPassagesOpen ? 'fill' : 'line'} />}
+                  selected={similarPassagesOpen}
                   data-ra-entry="detail-view-similar"
                   data-ra-group-id={selectedDetail.id}
                   aria-expanded={similarPassagesOpen}

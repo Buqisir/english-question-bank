@@ -3222,7 +3222,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
       className="paper-browse-projector-toggle"
       tone={projectorActive ? 'solid' : 'quiet'}
       size="sm"
-      icon={<Maximize size={16} aria-hidden="true" />}
+      icon={<Maximize size={16} variant={projectorActive ? 'fill' : 'line'} aria-hidden="true" />}
       onClick={(event) => {
         // 打开后把焦点从键上拿走：不然紧接着按的空格会再按一次这个键，把投屏又关掉。
         if (!projectorActive) event.currentTarget.blur()
