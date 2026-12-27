@@ -247,6 +247,9 @@ test('notes that still quote what only the old transcript said are found; the wo
   assert.deepEqual(left('M: 5,000 people.', 'M: 6,000 people.', { summaryZh: '来了 5000 人，5,000 张票。' }), [`${T}/summaryZh 5000`, `${T}/summaryZh 5,000`])
   assert.deepEqual(left('M: Mr. Lee met Mr. Ray and Lee.', 'M: Mr. Roy met Mr. Ray and Lee.', { summaryZh: '见了 Mr. Lee。' }), [`${T}/summaryZh Mr. Lee`])
   assert.deepEqual(left('M: How old is he?\nW: He is ten.', 'M: How old is he?\nW: He is six.', { summaryZh: 'How old is he? W: He is ten' }), [`${T}/summaryZh How old is he? W: He is ten`])
+  // The number printed in front of the first speaker went; the lines quoted after it did not.
+  assert.deepEqual(left('4. M: We got 18 kilos.\nW: Not bad.', 'M: We got 18 kilos.\nW: Not bad.', { summaryZh: 'M: We got 18 kilos.' }), [])
+  assert.deepEqual(left('10. Hi, friends!', 'Hi, friends!', { summaryZh: '全程 10 公里。' }), [])
   // A segment that did not change is not read.
   assert.deepEqual(left('M: Hi.', 'M: Hi.', { summaryZh: 'smelt' }), [])
   assert.deepEqual(oldWording(null, lecture('M: Hi.')), [])

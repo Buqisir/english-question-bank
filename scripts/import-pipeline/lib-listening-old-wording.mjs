@@ -30,7 +30,7 @@ export function oldWording(before, after, printed = {}) {
   return Object.entries(after?.materials ?? {}).flatMap(([segment, material]) => {
     const was = before?.materials?.[segment]?.transcript
     if (was === undefined || was === material.transcript) return []
-    const spoken = text => wordsOf(String(text).replace(/^\s*(?:[MW]|Man|Woman)\s*[:：]/gmu, ''))
+    const spoken = text => wordsOf(String(text).replace(/^\s*\d{1,2}[.．、]\s*(?=[A-Z“"‘])/u, '').replace(/^\s*(?:[MW]|Man|Woman)\s*[:：]/gmu, ''))
     const old = spoken(was)
     const now = [spoken(material.transcript), ...(material.questionIds ?? []).flatMap(id => printed[id] ?? []).map(wordsOf)]
     const gone = words => [same, akin].some(equal => says(old, words, equal) && !now.some(source => says(source, words, equal)))

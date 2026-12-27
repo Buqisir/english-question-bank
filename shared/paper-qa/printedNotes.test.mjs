@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { applySpellingReview, prepareSpellingReview, TEXT_REVIEW_POLICY_V4, TEXT_REVIEW_POLICY_V5 } from '../../server/paper-import/spellingReview.mjs'
-import { isPrintedNoteRemoval, printedNoteSpan } from './printedNotes.mjs'
+import { isPrintedNoteRemoval, printedNoteSpan, segmentNumber } from './printedNotes.mjs'
 
 const spanOf = (text, quote) => printedNoteSpan(text, quote, text.indexOf(quote))
 const without = (text, quote) => {
@@ -30,6 +30,20 @@ test('whole printed lines, broadcast cues and note marks come off with the break
     ['W: Nature.\n①本句中 what they 之间存在“不完全爆破”现象，what 最后一个音为爆破音 /t/，立即过渡到后面的摩擦音上去。', '①本句中 what they 之间存在“不完全爆破”现象，what 最后一个音为爆破音 /t/，立即过渡到后面的摩擦音上去。', 'W: Nature.'],
     ['W: Focus.\n③本句中 see it 之间存在“元音和元音的连读”现象：/si: (j)It/。', '③本句中 see it 之间存在“元音和元音的连读”现象：/si: (j)It/。', 'W: Focus.'],
   ]) assert.equal(without(text, quote), after, quote)
+})
+
+test('the number of the script comes off its first line, and no other number does', () => {
+  const span = (text, quote, number) => printedNoteSpan(text, quote, text.indexOf(quote), number)
+  assert.deepEqual([segmentNumber('/listening/transcript/5/text'), segmentNumber('/groups/5/text')], [6, NaN])
+  assert.deepEqual(span('6. W: Honey, hurry.\nM: Yes.', '6.', 6), { start: 0, before: '6. ' })
+  assert.deepEqual(span('10. Hi, friends!', '10.', 10), { start: 0, before: '10. ' })
+  assert.deepEqual(span('6.W: Honey.', '6.', 6), { start: 0, before: '6.' })
+  for (const [text, quote, number] of [
+    ['6. W: Honey.', '6.', 7], ['6. W: Honey.', '6.', undefined], ['W: Take the No.\n6. W: Honey.', '6.', 6],
+    ['6.30 is fine.', '6.', 6], ['6. or later?', '6.', 6], ['6 W: Honey.', '6', 6], ['M: Six.', 'M:', 1], ['6. ', '6.', 6],
+  ]) assert.equal(span(text, quote, number), null, text)
+  // Without the space behind it the line would open with a blank.
+  assert.equal(isPrintedNoteRemoval('6. W: Honey.', { start: 0, before: '6.' }, 6), false)
 })
 
 test('nothing spoken can leave as a printed note', () => {
@@ -90,6 +104,8 @@ test('the server admits not_recorded in a v5 review of a transcript and nowhere 
     return applySpellingReview(own, Buffer.from(JSON.stringify(review))).listening.transcript[0].text
   }
   assert.equal(several('W: Take it①（停5秒） now.\n◆ take 拿', ['①', '（停5秒）', '\n◆ take 拿']), 'W: Take it now.')
+  assert.equal(several('1. W: Take it① now.', ['1. ', '①']), 'W: Take it now.')
+  assert.throws(() => several('2. W: Take it.', ['2. ']), /not_recorded/u)
   for (const [text, parts] of [['W: Take it① （停5秒）now.', ['① ', '（停5秒）']], ['W: Take it.◆ ★Now go.', ['◆ ', '★']], ['（第2题为推断题）\n◆ take 拿', ['（第2题为推断题）\n', '◆ take 拿']]]) {
     assert.throws(() => several(text, parts), /run words together/u, text)
   }
@@ -99,7 +115,7 @@ test('the server admits not_recorded in a v5 review of a transcript and nowhere 
 })
 
 test('a proofreader flag takes the notes out of a new paper line by line', () => {
-  const text = 'W: ①Nature is kind.—Yes.\n①本句中 is kind 存在连读现象。\n◆ kind 善良的'
+  const text = '1. W: ①Nature is kind.—Yes.\n①本句中 is kind 存在连读现象。\n◆ kind 善良的'
   // Not 'captured': such a section would need its audio files here.
   const paper = { ...source, documents: [], media: [], listening: { ...source.listening, state: 'draft', transcript: [{ segmentId: 'listening-text-1', text }] } }
   const paperBytes = Buffer.from(JSON.stringify(paper))
@@ -120,11 +136,11 @@ test('a proofreader flag takes the notes out of a new paper line by line', () =>
         '--flags', path.join(dir, 'flags'), '--output', output, '--paper-dir', dir], { encoding: 'utf8' })
       return { ...result, text: result.status ? null : applySpellingReview(paperBytes, readFileSync(output)).listening.transcript[0].text }
     }
-    const notes = [flag('①', { context: '①Nature' }), flag('①本句中 is kind 存在连读现象。'), flag('◆ kind 善良的')]
+    const notes = [flag('1.', { context: '1. W:' }), flag('①', { context: '①Nature' }), flag('①本句中 is kind 存在连读现象。'), flag('◆ kind 善良的')]
     const done = auto(notes)
     assert.equal(done.status, 0, done.stderr)
     assert.ok(done.text.startsWith('W: Nature is kind.') && done.text.endsWith('Yes.'), done.text)
-    assert.equal(auto([...notes.slice(1), flag('①', { context: '①Nature' })]).status, 0, 'a mark in a line does not join the note lines below')
+    assert.equal(auto([notes[0], ...notes.slice(2), flag('①', { context: '①Nature' })]).status, 0, 'a mark in a line does not join the note lines below')
     for (const [flags, message] of [[[flag('Nature is kind.')], /not a printed note/u], [[flag('◆ kind 善良的', { after: '' })], /takes no "after"/u],
       [[flag('（停10秒）')], /not found/u], [[flag('◆ kind 善良的', { reason: 'gloss' })], /Chinese reason/u]]) {
       const refused = auto(flags)

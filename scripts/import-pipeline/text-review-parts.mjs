@@ -22,7 +22,7 @@ import { MARK_POLICIES } from './lib-text-repair.mjs'
 import { crossesSourceEmphasis, loadSpellingSourceEmphasis, markEditClearOfEmphasis } from './spelling-source-emphasis.mjs'
 import { isSourceMarkCorrection, isSpellingTokenCorrection, TEXT_REVIEW_POLICY_V5 } from '../../server/paper-import/spellingReview.mjs'
 import { proposeGoldenTypography } from '../../shared/paper-qa/goldenTypography.mjs'
-import { notesComeOffCleanly, printedNoteSpan } from '../../shared/paper-qa/printedNotes.mjs'
+import { notesComeOffCleanly, printedNoteSpan, segmentNumber } from '../../shared/paper-qa/printedNotes.mjs'
 
 const TRANSCRIPT = /^\/listening\/transcript\/\d+\/text$/u
 
@@ -354,7 +354,7 @@ function auto(requestPath) {
   const targets = request.report.targets.map((target) => {
     const slot = applied.get(target.jsonPointer)
     for (const { start: at, end, reason } of joinedLines(target.before, slot.notRecorded)) {
-      const span = printedNoteSpan(target.before, target.before.slice(at, end), at)
+      const span = printedNoteSpan(target.before, target.before.slice(at, end), at, segmentNumber(target.jsonPointer))
       if (!span) { problems.push(`${target.jsonPointer}: “${target.before.slice(at, end)}” is not a printed note: name whole lines, or one whole bracket or mark inside a line`); continue }
       // What stands in a note goes with it.
       slot.corrections = slot.corrections.filter(edit => edit.start < span.start || edit.start + edit.before.length > span.start + span.before.length)
