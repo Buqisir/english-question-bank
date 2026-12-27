@@ -1,5 +1,5 @@
 // 语法单空题库的考点、判断路线中文叫法（入口一「语法考点」视图、练习纸块标题、讲评栏「同考点的空」共用）。
-// 考点叫法沿用整卷页讲评的 24 类（app/src/features/paper-intelligence/grammarFillFacetRegistry.ts），
+// 考点 24 类只写在这里，整卷页讲评栏、课件、配相似卡片都引这份。
 // 路线是导题讲评 similarityProfile.route 的受控值（server/paper-import-ai/grammar-fill-similarity-v1.json）。
 // 路线叫法由线程 B 出初稿（2026-12-10），规划线程核对；对不上表的路线照原样显示英文键，不猜。
 

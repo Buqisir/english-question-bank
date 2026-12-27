@@ -70,7 +70,7 @@ const RETRIEVAL_GROUP_TYPES = new Set(['reading', 'sevenChoices', 'cloze', 'gram
 // This is the compatibility mapping owned by analyzeReading.mjs. Public
 // metadata deliberately stores the newer profile vocabulary, while search's
 // established facet API and scorer still consume skill.primary.
-const READING_PRIMARY_SKILL = {
+export const READING_PRIMARY_SKILL = {
   detail: 'detail',
   'paragraph-main-idea': 'mainIdea',
   'passage-main-idea': 'mainIdea',

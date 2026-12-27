@@ -7,15 +7,12 @@
 // 2026-11-23). A detail the data does not settle is left out rather than
 // guessed; an unknown facet prints no line.
 
+import { NON_FINITE_FORM_LABELS } from '../../../shared/analysisLabels.mjs'
 import { isAdverbAnswer } from '../../../shared/grammar-single-blank/labels.mjs'
 
 const ROLE = {
   subject: '作主语', object: '作宾语', predicative: '作表语', attributive: '作定语', adverbial: '作状语',
   'object-complement': '作宾补', 'subject-complement': '作主补', appositive: '作同位语',
-}
-const FORM = {
-  'to-do': 'to do', doing: 'doing', done: 'done', 'to-be-done': 'to be done', 'being-done': 'being done',
-  'having-done': 'having done', 'to-have-done': 'to have done', 'having-been-done': 'having been done',
 }
 const TENSE = {
   past: '一般过去时', present: '一般现在时', 'present-perfect': '现在完成时', 'past-perfect': '过去完成时', progressive: '进行时',
@@ -69,7 +66,7 @@ const SAME_PARTICIPLE = /^(?:become|bet|broadcast|burst|cast|come|cost|cut|forec
 function nonFiniteForm(blank) {
   const [answer, hint] = [blank.answer, blank.hint].map(value => String(value || '').trim().toLowerCase())
   if (answer && answer === hint && !SAME_PARTICIPLE.test(answer)) return 'do'
-  return FORM[blank.similarityForm] || FORM[blank.form]
+  return NON_FINITE_FORM_LABELS[blank.similarityForm] || NON_FINITE_FORM_LABELS[blank.form]
 }
 const nonFiniteDetails = (blank, role, lead = '') => [
   role === 'subject' && FORMAL_IT.test(lead) ? '作真正主语' : ROLE[role],

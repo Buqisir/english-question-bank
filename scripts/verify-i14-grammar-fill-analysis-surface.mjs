@@ -96,7 +96,7 @@ const registryKeys = Object.keys(FACET_FRAMEWORKS).sort()
 assert('Step 0: registry has exactly 24 facets', registryKeys.length === 24,
   `found: ${registryKeys.length}`)
 assert('Step 0: cleft connector has its Chinese display label',
-  FACET_FRAMEWORKS['grammar-fill.no-hint.conjunction.cleft']?.labelZh === '强调句连接标记')
+  FACET_FRAMEWORKS['grammar-fill.no-hint.conjunction.cleft']?.labelZh === '强调句')
 assert('Step 1: ago is labelled 副词, other no-hint prepositions 介词',
   grammarFacetLabelZh('grammar-fill.no-hint.preposition', 'ago') === '副词' &&
   grammarFacetLabelZh('grammar-fill.no-hint.preposition', 'for') === '介词')

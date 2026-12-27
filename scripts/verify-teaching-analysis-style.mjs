@@ -235,8 +235,9 @@ assert.doesNotMatch(clozePanel, />干扰项释义</)
 for (const label of ['前后呼应', '语气照应', '结合语境']) {
   assert.match(clozeSurfaceAdapter, new RegExp(label))
 }
-assert.match(readingSurfaceAdapter, /sourceLexicalTrap: '原词照搬'/)
-assert.doesNotMatch(readingSurfaceAdapter, /原文词钩干扰/)
+const analysisLabels = read('shared/analysisLabels.mjs')
+assert.match(analysisLabels, /sourceLexicalTrap: '原词照搬'/)
+assert.doesNotMatch(readingSurfaceAdapter + analysisLabels, /原文词钩干扰/)
 
 const paper = {
   paperId: 'paper-teaching-style-fixture',

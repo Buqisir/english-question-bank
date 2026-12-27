@@ -2181,6 +2181,9 @@ assert('canonical rail preserves fallback for absent and unknown slots',
   canonicalRailLabel(null, 'missing') === null &&
   canonicalRailLabel({ visibleStructure: [] }, 'missing') === null &&
   canonicalRailLabel({ visibleStructure: [{ kind: 'group', groupId: 'x', slotId: 'future.slot' }] }, 'x') === null)
+assert('读屏念题组用左栏同一套中文名，不念库里的题位代号',
+  pageSrc.includes('aria-label={groupLabel}') && !/aria-label=\{group\?\.title/.test(pageSrc)
+    && /const groupLabel = sheetReadingLabel\(groupId\)\s*\?\? canonicalRailLabel\(consumptionForGroup\(groupId\), groupId\)\s*\?\? \(railFullLabel\(/.test(pageSrc))
 assert('canonical rail labels take precedence over incomplete search cards',
   pageSrc.includes('const fullTitle = canonicalTitle ?? railFullLabel(g.title, card)')
     && pageSrc.includes('const displayTitle = railShortLabel(fullTitle)'))

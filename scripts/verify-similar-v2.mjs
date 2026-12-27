@@ -25,12 +25,19 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
-import { createTeachingFacetIndex, analysisConfigs } from '../server/search/teachingFacets.mjs'
+import { createTeachingFacetIndex, analysisConfigs, READING_PRIMARY_SKILL } from '../server/search/teachingFacets.mjs'
 import {
   createSimilarQuestionsStore,
   createSimilarQuestionsRoutes,
+  NON_FINITE_ROLE_LABELS,
   SimilarQuestionsError,
 } from '../server/search/similarQuestions.mjs'
+import { stampGrammarFillDerivedFields, VALID_ROLE_VALUES } from '../server/paper-import-ai/analyzeGrammarFill.mjs'
+import { NON_FINITE_FORM_LABELS, SKILL_LABELS } from '../shared/analysisLabels.mjs'
+import { GRAMMAR_POINT_LABELS } from '../shared/deck/labels.mjs'
+import { GRAMMAR_FACETS } from '../shared/grammar-single-blank/labels.mjs'
+import { FACET_FRAMEWORKS } from '../app/src/features/paper-intelligence/grammarFillFacetRegistry.ts'
+import { groupDisplayName, groupDisplayRank } from '../shared/groupDisplayName.mjs'
 import { createDailyLimitCounter } from '../server/ai-providers/dailyLimitCounter.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -228,6 +235,7 @@ function buildGroup({
   region = 'FX',
   paperName = paperId,
   displayOrder = 0,
+  title = '',
   topics = [],
   entries, // { questionId: entryObject }
 }) {
@@ -235,7 +243,7 @@ function buildGroup({
   const passageId = nextId('pas')
   insertSource(sourceId, { sourceType, year, region, paperName })
   insertPassage(passageId, { sourceId })
-  insertGroup(groupId, { passageId, groupType: dbGroupType, displayOrder })
+  insertGroup(groupId, { passageId, groupType: dbGroupType, title, displayOrder })
   const questionIds = Object.keys(entries)
   for (const qid of questionIds) insertQuestion(qid, { groupId })
   for (const label of topics) insertTopicLabel(groupId, label)
@@ -428,9 +436,24 @@ buildGroup({
   paperId: 'sq-reading-cand-hit-exam',
   groupId: 'group-sq-reading-cand-hit',
   dbGroupType: 'reading',
+  title: 'reading.c',
+  year: 2020,
+  region: '浙江',
+  paperName: '2020 年 7 月浙江高考英语',
   topics: ['topic-sq-reading'],
   entries: { 'q-sq-reading-cand-hit-1': { skill: { primary: 'inference' } }, 'q-sq-reading-cand-hit-2': { skill: { primary: 'detail' } } },
 })
+// 代号没有中文名：照样入池，但不出小签。
+for (const [side, title] of [['seed', 'reading.a'], ['cand', 'reading.future']]) {
+  buildGroup({
+    paperId: `sq-unnamed-${side}-exam`,
+    groupId: `group-sq-unnamed-${side}`,
+    dbGroupType: 'reading',
+    title,
+    topics: ['topic-sq-unnamed'],
+    entries: { [`q-sq-unnamed-${side}-1`]: { skill: { primary: 'futureSkill' } } },
+  })
+}
 buildGroup({
   paperId: 'sq-reading-cand-miss-exam',
   groupId: 'group-sq-reading-cand-miss',
@@ -839,6 +862,18 @@ assert(
   Boolean(findResult(readingSqResult, 'group-sq-reading-cand-hit')) &&
     reasonKinds(findResult(readingSqResult, 'group-sq-reading-cand-hit')).includes('facet-hit'),
 )
+{
+  const hit = findResult(readingSqResult, 'group-sq-reading-cand-hit')
+  assert('配相似卡片标题写「阅读 C」，不写库里的 reading.c', hit?.title === '阅读 C', hit?.title)
+  assert('卷名开头已有同一年份，副标题不再重复', hit?.sourceLabel === '浙江 2020 年 7 月浙江高考英语', hit?.sourceLabel)
+  assert('配相似小签写中文题型', reasonLabels(hit).includes('同小题题型：推理判断'), JSON.stringify(reasonLabels(hit)))
+  const unnamed = findResult(
+    store.findSimilar(db, { seeds: [{ questionId: 'q-sq-unnamed-seed-1' }] }), 'group-sq-unnamed-cand')
+  assert('没有中文名的代号：照样入池，不出小签，标题退回题型名',
+    unnamed && !reasonKinds(unnamed).includes('facet-hit') && unnamed.title === '阅读'
+      && !/[a-z]{3}/i.test(reasonLabels(unnamed).join('').replaceAll('topic-sq-unnamed', '')),
+    JSON.stringify(unnamed))
+}
 assert(
   '小题相似(reading): skill 不命中候选整组不入池（硬门槛，不是打 0 分留池）',
   !findResult(readingSqResult, 'group-sq-reading-cand-miss'),
@@ -1146,6 +1181,42 @@ if (passagesRoute) {
   assert('route round-trip (/api/similar-passages): 200 status', resp.statusCode === 200)
   const parsed = resp.body ? JSON.parse(resp.body) : null
   assert('route round-trip (/api/similar-passages): body has results array + poolStats', Array.isArray(parsed?.results) && typeof parsed?.poolStats?.totalInPool === 'number')
+}
+
+// ═══ 每个受控代号都有中文名（卡片、讲评栏、课件、伴读 PDF 共用） ═══════════════
+{
+  const missing = (codes, labels) => [...new Set(codes)].filter((code) => !/[\u4e00-\u9fff]/u.test(labels[code] ?? ''))
+  const skills = missing(Object.values(READING_PRIMARY_SKILL), SKILL_LABELS)
+  assert('阅读题型代号都有中文名', skills.length === 0, skills.join(', '))
+  const facetKeys = JSON.parse(read('server/paper-import-ai/grammar-fill-facets-v2.json')).map((entry) => entry.facet_key)
+  const facets = missing(facetKeys, GRAMMAR_POINT_LABELS)
+  assert('语法考点代号都有中文名', facetKeys.length === 24 && facets.length === 0, facets.join(', '))
+  assert('讲评栏、课件、语法考点页的考点叫法是同一份',
+    GRAMMAR_FACETS.every(({ facetKey, label }) => GRAMMAR_POINT_LABELS[facetKey] === label
+      && FACET_FRAMEWORKS[facetKey]?.labelZh === label))
+  const roles = missing([...VALID_ROLE_VALUES], NON_FINITE_ROLE_LABELS)
+  assert('非谓语成分代号都有中文名', roles.length === 0, roles.join(', '))
+  const { blanks } = stampGrammarFillDerivedFields({
+    blanks: Object.fromEntries(['to do', 'doing', 'done', 'to be done', 'being done', 'having done', 'to have done']
+      .map((answer) => [answer, { facetKey: NON_FINITE_VERB_FACET_KEY, answer }])),
+  })
+  const forms = Object.values(blanks).flatMap((blank) => [blank.form, blank.similarityForm].filter(Boolean))
+  const unnamedForms = forms.filter((form) => !Object.hasOwn(NON_FINITE_FORM_LABELS, form) || NON_FINITE_FORM_LABELS[form].includes('-'))
+  assert('非谓语形式都有页面写法', new Set(forms).size === 7 && unnamedForms.length === 0, unnamedForms.join(', '))
+  const slots = [
+    ['listening', 'listening.short-dialogue', '听力第一节'], ['listening', 'listening.long-form', '听力第二节'],
+    ['reading', 'reading.a', '阅读 A'], ['reading', 'reading.d', '阅读 D'],
+    ['seven_choices', 'reading.seven-choices', '七选五'], ['cloze', 'language.cloze', '完形填空'],
+    ['grammar_cloze', 'language.grammar-fill', '语法填空'], ['writing', 'writing.application', '应用文写作'],
+    ['writing', 'writing.short-error-correction', '短文改错'], ['writing', 'writing.continuation', '读后续写'],
+  ]
+  slots.push(['other', 'writing.short-error-correction', '短文改错'], ['other', 'writing.application', '其他'], ['other', '短文改错专练', '其他'])
+  const rank = (groupType, title) => groupDisplayRank({ groupType, title })
+  assert('老卷短文改错排在语法填空之后、写作之前', rank('grammar_cloze', 'grammar-fill') < rank('other', 'writing.short-error-correction')
+    && rank('other', 'writing.short-error-correction') < rank('writing', 'writing.application'))
+  for (const [groupType, title, name] of slots) {
+    assert(`题位代号 ${title} 写成「${name}」`, groupDisplayName({ groupType, title }) === name)
+  }
 }
 
 // ═══ Housekeeping / Forbidden-boundary protection ═══════════════════════

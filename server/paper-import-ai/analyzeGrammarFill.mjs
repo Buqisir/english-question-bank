@@ -47,7 +47,7 @@ const PARENT_FACET_KEYS = new Set([
 const NON_FINITE_FACET = 'grammar-fill.given.verb.non-finite'
 const NOUN_TO_VERB_FACET = 'grammar-fill.given.conversion.noun-to-verb'
 
-const VALID_ROLE_VALUES = new Set([
+export const VALID_ROLE_VALUES = new Set([
   'subject',
   'predicative',
   'object',
