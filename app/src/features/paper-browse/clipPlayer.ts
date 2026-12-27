@@ -20,6 +20,12 @@ export type ClipResult = 'ended' | 'stopped' | 'failed'
 export type ClipPhase = 'idle' | 'playing' | 'buffering' | 'failed'
 export type ClipState = { phase: ClipPhase }
 
+/**
+ * moveTo() 挪了位置就发在 <audio> 上，画进度的地方听它。录音没加载时（preload="none"）改 currentTime 不会有 seeked，
+ * 只听 seeked 的话，没播过先拖进度条，时间还停在 0:00。不能拿 seeked 顶替：这里和逐句控制都靠它知道跳转真的到了。
+ */
+export const clipMovedEvent = 'clip-moved'
+
 /** 放不动满这么久才算缓冲（media-chrome 的加载指示同一个值）。 */
 const BUFFERING_DELAY_MS = 500
 /**
@@ -116,6 +122,7 @@ export class ClipPlayer {
     this.recover()
     if (this.state.phase === 'failed') this.set('idle')
     this.seek(seconds)
+    this.audio.dispatchEvent(new Event(clipMovedEvent))
   }
 
   /**
@@ -221,7 +228,8 @@ export class ClipPlayer {
     globalThis.removeEventListener?.('pagehide', this.noteBuffered)
   }
 
-  private position() {
+  /** 现在在第几秒。跳转还没生效、或上次没放出来时，audio.currentTime 不作准，画进度的地方也读这个。 */
+  position() {
     if (this.seekingTo !== null) return this.seekingTo
     return this.needsLoad ? this.failedAt : this.audio.currentTime
   }
@@ -337,6 +345,8 @@ export class ClipPlayer {
   /** 别处让它出声的：有人接（onOutsidePlay）就交给他；没人接就当成想放，没有句末，放到哪由那边管。 */
   private onPlay = () => {
     if (this.wanted || this.unlocking || this.audio.paused) return
+    // 没报错、只是等太久收了场，又被媒体键放起来：录音是好的，位置回到看 currentTime。
+    if (!this.audio.error) this.needsLoad = false
     if (this.onOutsidePlay) return this.onOutsidePlay()
     this.wanted = true
     this.set('playing')

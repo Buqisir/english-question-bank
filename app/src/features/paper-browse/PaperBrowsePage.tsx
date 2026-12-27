@@ -86,6 +86,7 @@ import { ensurePaperFontRuns } from '../../shared-ui/papersurface/paperFontLoade
 import { paperSurfaceFontRuns } from '../../shared-ui/papersurface/paperSurfaceFontRuns'
 import { useLecturePaperFonts } from './useLecturePaperFonts'
 import { preloadPaperFonts } from '../../shared-ui/papersurface/preloadPaperFonts'
+import { clipMovedEvent, clipPlayer } from './clipPlayer'
 import { ListeningSegmentPlayer, listeningPlayerSwitchEvent } from './ListeningSegmentPlayer'
 import { PaperReviewControls } from './PaperReviewControls'
 import { useAuthLease, useCurrentUser, useIsOpenMode, useIsOwnerView } from '../../auth/AuthGate'
@@ -744,15 +745,15 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   useEffect(() => {
     if (!activeAudio || !audioSegments) return
     const syncSegment = () => {
-      const segment = audioSegments.find(({ startSeconds, endSeconds }) =>
-        activeAudio.currentTime >= startSeconds && activeAudio.currentTime < endSeconds)
+      const at = clipPlayer(activeAudio).position()
+      const segment = audioSegments.find(({ startSeconds, endSeconds }) => at >= startSeconds && at < endSeconds)
       setPlayingSegment((previous) => {
         if (!segment) return previous?.audio === activeAudio ? previous : null
         if (previous?.audio === activeAudio && previous.segmentId === segment.segmentId) return previous
         return { audio: activeAudio, segmentId: segment.segmentId, firstQuestionId: segment.firstQuestionId }
       })
     }
-    const events = ['play', 'timeupdate', 'seeked'] as const
+    const events = ['play', 'timeupdate', 'seeked', clipMovedEvent] as const
     events.forEach((event) => activeAudio.addEventListener(event, syncSegment))
     syncSegment()
     return () => events.forEach((event) => activeAudio.removeEventListener(event, syncSegment))

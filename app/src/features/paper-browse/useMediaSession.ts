@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { clipPlayer } from './clipPlayer'
+import { clipMovedEvent, clipPlayer } from './clipPlayer'
 
 /**
  * 把一段听力材料接到系统媒体控制（锁屏、控制中心、耳机线控、蓝牙耳机）：Media Session API。
@@ -69,8 +69,8 @@ export function useMediaSession(audio: HTMLAudioElement | null, track: MediaSess
     setHandler(media, 'stop', () => latest.current.onPause())
     setHandler(media, 'previoustrack', hasPrevious ? () => latest.current.onPrevious?.() : null)
     setHandler(media, 'nexttrack', hasNext ? () => latest.current.onNext?.() : null)
-    setHandler(media, 'seekbackward', details => seekTo(audio.currentTime - (details.seekOffset || SEEK_STEP)))
-    setHandler(media, 'seekforward', details => seekTo(audio.currentTime + (details.seekOffset || SEEK_STEP)))
+    setHandler(media, 'seekbackward', details => seekTo(clipPlayer(audio).position() - (details.seekOffset || SEEK_STEP)))
+    setHandler(media, 'seekforward', details => seekTo(clipPlayer(audio).position() + (details.seekOffset || SEEK_STEP)))
     setHandler(media, 'seekto', details => {
       if (details.seekTime !== undefined && range.current) seekTo(range.current.startSeconds + details.seekTime)
     })
@@ -99,13 +99,13 @@ export function useMediaSession(audio: HTMLAudioElement | null, track: MediaSess
         media.setPositionState({
           duration,
           playbackRate: audio.playbackRate || 1,
-          position: Math.min(duration, Math.max(0, audio.currentTime - current.startSeconds)),
+          position: Math.min(duration, Math.max(0, clipPlayer(audio).position() - current.startSeconds)),
         })
       } catch { /* 位置不合法时（还没加载）不报。 */ }
     }
     const onChange = () => report(true)
     const onTime = () => report()
-    const events = ['play', 'pause', 'seeked', 'ratechange', 'loadedmetadata'] as const
+    const events = ['play', 'pause', 'seeked', 'ratechange', 'loadedmetadata', clipMovedEvent] as const
     events.forEach(event => audio.addEventListener(event, onChange))
     audio.addEventListener('timeupdate', onTime)
     report(true)
