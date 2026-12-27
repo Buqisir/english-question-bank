@@ -1,5 +1,7 @@
 import { prepareBodyCanonicalTargets } from '../paper-canonical/routeCanonicalTargets.mjs'
 import { randomUUID } from 'node:crypto'
+import path from 'node:path'
+import { readScopeExclusions } from './otterPublications.mjs'
 import { recordServerPhase, withServerTiming } from '../serverTiming.mjs'
 import { runNamed } from '../observability.mjs'
 import { defineRoute, readJsonRouteBody } from '../router/index.mjs'
@@ -11,6 +13,8 @@ import { createOtterInsightRoutes } from './otterInsightRoutes.mjs'
 import { sharedInsightsClient } from './otterInsightsClient.mjs'
 import { otterViewerFromRequest } from './otterViewer.mjs'
 import { requestPublicationReader } from '../paper-canonical/visibility.mjs'
+
+const REPO_ROOT = path.join(import.meta.dirname, '../..')
 
 function sendPrivateJson(response, status, body) {
   if (response.destroyed || response.writableEnded) return
@@ -171,7 +175,10 @@ export function createPaperDictionaryRoutes() {
         // 能读这份卷才记报告等了多久：这一栏也在响应头里，读不了的人不该看出有没有报告。
         recordServerPhase('vocab_report', reportMs)
         if (!result) {
-          sendPrivateJson(response, 404, { error: '这份卷还没有进词典', code: 'PAPER_VOCABULARY_NOT_INDEXED' })
+          // 词典不收的卷（多是高二卷）和建索引用同一份名单，页面据此不说「稍后再来」。
+          sendPrivateJson(response, 404, readScopeExclusions(REPO_ROOT).has(paperId)
+            ? { error: '这份卷不在词汇整理范围', code: 'PAPER_VOCABULARY_OUT_OF_SCOPE' }
+            : { error: '这份卷还没有进词典', code: 'PAPER_VOCABULARY_NOT_INDEXED' })
           return
         }
         sendPrivateJson(response, 200, result)

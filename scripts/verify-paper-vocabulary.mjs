@@ -20,6 +20,7 @@ import {
 } from '../server/paper-dictionary/paperVocabulary.mjs'
 import { openOtterDictionary } from '../server/paper-dictionary/otter.mjs'
 import { createPaperDictionaryRoutes } from '../server/paper-dictionary/routes.mjs'
+import { readScopeExclusions } from '../server/paper-dictionary/otterPublications.mjs'
 import { shareInsightsClient } from '../server/paper-dictionary/otterInsightsClient.mjs'
 import { baseRelation, vocabMarksOf, vocabVerdictAt } from '../app/src/features/paper-browse/selection/vocabMarks.ts'
 import { reportSections } from '../app/src/features/paper-vocabulary/vocabReportModel.ts'
@@ -515,6 +516,8 @@ check('unreadable paper refused', refused)
     url: new URL('http://localhost/api/paper-dictionary/papers/paper-hidden/vocabulary'),
     context: { ...context, paperDictionary: { otter: { ...otter, available: true } }, prepareCanonicalTargets: async () => {} } }).catch(error => { sent = [String(error)] })
   check('route: a reader without this paper gets 404 and none of the report', sent[0] === 404 && !/quoll|bred|passages/u.test(sent[1]), sent.join())
+  // 没进词典的两种：名单里不收的卷说不收，别的说还没进（BUB-712）。名单就是建索引用的那一份。
+  const [excluded] = readScopeExclusions(path.join(import.meta.dirname, '..'))
   const missing = async paperId => {
     let reply = null
     const headers = {}
@@ -526,8 +529,11 @@ check('unreadable paper refused', refused)
         otterIndex: { ...context.otterIndex, generation: 'route-missing', listPaperOccurrences: () => null, listPaperOccurrencesSteps: undefined } } })
     return { ...reply, timing: headers['Server-Timing'] ?? '' }
   }
+  const out = await missing(excluded)
   const notYet = await missing('paper-not-yet')
-  check('route: the wait for the report, the paper and the computing are timed apart', ['vocab_report', 'vocab_wait', 'vocab_compute', 'vocab_busy'].every(name => notYet.timing.includes(`${name};`)), notYet.timing)
+  check('route: an excluded paper says it is out of scope, another says not indexed', out.status === 404 && out.code === 'PAPER_VOCABULARY_OUT_OF_SCOPE'
+    && notYet.status === 404 && notYet.code === 'PAPER_VOCABULARY_NOT_INDEXED', JSON.stringify([out, notYet]))
+  check('route: the wait for the report, the paper and the computing are timed apart', ['vocab_report', 'vocab_wait', 'vocab_compute', 'vocab_busy'].every(name => out.timing.includes(`${name};`)), out.timing)
   shareInsightsClient(null)
 }
 

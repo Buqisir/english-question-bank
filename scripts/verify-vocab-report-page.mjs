@@ -143,6 +143,32 @@ try {
   await late.waitForTimeout(300)
   const folded = await late.locator('.paper-report-sheet').evaluate(node => ({ head: node.querySelector('header').offsetHeight, tall: node.scrollHeight, room: node.clientHeight }))
   assert.ok(folded.head > 45 && folded.tall <= folded.room, JSON.stringify(folded))
+  // 9. 不收词汇的卷两个标签都说不收，不说「稍后再来看」；只是还没整理到的照旧（BUB-712）。
+  for (const [code, words, report] of [
+    ['PAPER_VOCABULARY_OUT_OF_SCOPE', '这份卷不在词汇整理范围', '这份卷不在词汇整理范围'],
+    ['PAPER_VOCABULARY_NOT_INDEXED', '这份卷还没整理词汇，稍后再来看', '这份卷还没核过词汇，稍后再来看'],
+  ]) {
+    const none = await (await browser.newContext({ viewport: { width: 1470, height: 801 } })).newPage()
+    none.on('pageerror', error => pageErrors.push(String(error)))
+    let answer
+    const answered = new Promise(resolve => { answer = resolve })
+    await none.route('**/api/**', async route => {
+      const { pathname } = new URL(route.request().url())
+      if (pathname === '/api/auth/me') return route.fulfill({ json: { authRequired: true, user: { id: 'student', username: '演示学生', role: 'member' } } })
+      if (pathname.endsWith('/vocabulary')) { await answered; return route.fulfill({ status: 404, json: { error: '没有', code } }) }
+      return route.fulfill({ status: 404, json: {} })
+    })
+    await none.goto(`${origin}/?view=paper-vocabulary&paperId=paper-fixture&tab=report`)
+    await none.locator('.paper-vocabulary-title').waitFor()
+    await none.waitForTimeout(300)
+    assert.equal(await none.getByText('稍后再来看').count(), 0, `${code}: 还不知道收不收时不先说稍后`)
+    answer()
+    await none.getByText(report, { exact: true }).waitFor()
+    await none.getByText('词表', { exact: true }).click()
+    await none.getByText(words, { exact: true }).waitFor()
+    assert.equal(await none.getByText(/稍后再来看|不在词汇整理范围/).count(), 1, `${code}: 只说一句`)
+    if (process.env.EQB_SHOT_DIR) await none.screenshot({ path: `${process.env.EQB_SHOT_DIR}/${code}.png` })
+  }
   assert.deepEqual(pageErrors, [])
   console.log('ok: 词汇报告页：读屏、展开、跳回原句、没核完、A4 一页、手机')
 } finally {

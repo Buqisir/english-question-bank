@@ -284,7 +284,7 @@ function ReportPrintSheet({ title, report, passages }: { title: string; report: 
   )
 }
 
-export function PaperVocabReportView({ paperId, version, title, onReady }: { paperId: string; version: string | null; title: string; onReady?: (ready: boolean) => void }) {
+export function PaperVocabReportView({ paperId, version, title, scopeKnown, onReady }: { paperId: string; version: string | null; title: string; scopeKnown: boolean; onReady?: (ready: boolean) => void }) {
   const [attempt, setAttempt] = useState(0)
   const requestKey = `${paperId}|${version ?? ''}|${attempt}`
   const [result, setResult] = useState<{ key: string; data?: PaperVocabReport | null; error?: string }>({ key: '' })
@@ -316,7 +316,8 @@ export function PaperVocabReportView({ paperId, version, title, onReady }: { pap
   }, [ready])
 
   if (current?.error) return <EmptyState scene="offline" role="alert" action={{ label: '重试', onClick: () => setAttempt(n => n + 1) }}>{`${current.error}。`}</EmptyState>
-  if (!current) return <SkeletonGate pending label="正在整理词汇报告" skeleton={<><Skeleton height={180} /><Skeleton height={120} /><Skeleton height={320} /></>} />
+  // 没有报告时，等词表那边说清这份卷收不收，再说「稍后再来看」。
+  if (!current || (!ready && !scopeKnown)) return <SkeletonGate pending label="正在整理词汇报告" skeleton={<><Skeleton height={180} /><Skeleton height={120} /><Skeleton height={320} /></>} />
   if (!report || !ready) return <EmptyState>这份卷还没核过词汇，稍后再来看</EmptyState>
 
   const toggle = (family: string) => {
