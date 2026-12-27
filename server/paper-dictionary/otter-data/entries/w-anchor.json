@@ -85,9 +85,23 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:anchor#s3",
+      "pos": "n.",
+      "glossZh": "（新闻）主播",
+      "pronunciationId": "w:anchor#p-main",
+      "note": "a news anchor。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-22"
+  "version": 2,
+  "updatedAt": "2026-12-27"
 }

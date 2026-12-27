@@ -47,7 +47,7 @@
     {
       "senseId": "w:honeymoon#s1",
       "pos": "n.",
-      "glossZh": "蜜月旅行",
+      "glossZh": "蜜月旅行；（关系的）蜜月期",
       "pronunciationId": "w:honeymoon#p-main",
       "origin": "dictionary",
       "counts": {
@@ -59,6 +59,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-27"
 }

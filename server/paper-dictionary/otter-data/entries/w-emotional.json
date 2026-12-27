@@ -68,7 +68,7 @@
     {
       "senseId": "w:emotional#s2",
       "pos": "adj.",
-      "glossZh": "感情用事的",
+      "glossZh": "情绪激动的；感情用事的",
       "pronunciationId": "w:emotional#p-main",
       "origin": "dictionary",
       "counts": {
@@ -80,6 +80,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-27"
 }

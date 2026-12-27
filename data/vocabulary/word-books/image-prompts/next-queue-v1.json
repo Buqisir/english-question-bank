@@ -163,7 +163,7 @@
 {"senseId":"w:just#s4","headword":"just","kind":"word","pos":"adv.","gloss":"恰好；正是","counts":{"gaokao":39,"mock":18},"grade":"N","stage":"junior","score":0,"caption":null,"hiddenImage":null,"tier":2},
 {"senseId":"w:that#s3","headword":"that","kind":"word","pos":"conj.","gloss":"引出陈述内容","counts":{"gaokao":38,"mock":0},"grade":"N","stage":"junior","score":0,"caption":null,"hiddenImage":null,"tier":2},
 {"senseId":"w:those#s2","headword":"those","kind":"word","pos":"pron.","gloss":"那些人","counts":{"gaokao":38,"mock":75},"grade":"N","stage":"junior","score":0,"caption":null,"hiddenImage":null,"tier":2},
-{"senseId":"w:through#s2","headword":"through","kind":"word","pos":"prep.","gloss":"借助","counts":{"gaokao":36,"mock":100},"grade":"N","stage":"junior","score":0,"caption":null,"hiddenImage":null,"tier":2},
+{"senseId":"w:through#s2","headword":"through","kind":"word","pos":"prep.","gloss":"借助；由于","counts":{"gaokao":36,"mock":100},"grade":"N","stage":"junior","score":0,"caption":null,"hiddenImage":null,"tier":2},
 {"senseId":"w:a#s3","headword":"a","kind":"word","pos":"det.","gloss":"每一；每逢","counts":{"gaokao":34,"mock":0},"grade":"N","stage":"junior","score":0,"caption":null,"hiddenImage":null,"tier":2},
 {"senseId":"w:for#s8","headword":"for","kind":"word","pos":"prep.","gloss":"持续（时间）","counts":{"gaokao":34,"mock":0},"grade":"N","stage":"junior","score":0,"caption":null,"hiddenImage":null,"tier":2},
 {"senseId":"w:you#s3","headword":"you","kind":"word","pos":"pron.","gloss":"任何人（泛指）","counts":{"gaokao":34,"mock":0},"grade":"N","stage":"junior","score":0,"caption":null,"hiddenImage":null,"tier":2},

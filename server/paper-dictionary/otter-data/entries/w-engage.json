@@ -432,6 +432,20 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:engage#s-new-8f765ce3257a7b49",
+      "pos": "v.",
+      "glossZh": "调动；收紧（肌肉）",
+      "pronunciationId": "w:engage#p-main",
+      "note": "engage your core。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -440,8 +454,8 @@
       "reason": "低频法律义"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-23",
+  "version": 5,
+  "updatedAt": "2026-12-27",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

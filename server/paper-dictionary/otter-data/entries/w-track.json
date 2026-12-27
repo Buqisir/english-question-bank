@@ -137,7 +137,7 @@
     {
       "senseId": "w:track#s2",
       "pos": "n.",
-      "glossZh": "铁路轨道",
+      "glossZh": "（铁路等的）轨道",
       "pronunciationId": "w:track#p-main",
       "origin": "gaokao",
       "counts": {
@@ -495,8 +495,8 @@
       "reason": "专业义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-27",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

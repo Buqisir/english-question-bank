@@ -75,7 +75,7 @@
     {
       "senseId": "w:master#s1",
       "pos": "v.",
-      "glossZh": "熟练掌握",
+      "glossZh": "熟练掌握；控制；克服",
       "pronunciationId": "w:master#p-main",
       "origin": "gaokao",
       "counts": {
@@ -344,6 +344,6 @@
       "reason": "专门用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-12-25"
+  "version": 4,
+  "updatedAt": "2026-12-27"
 }

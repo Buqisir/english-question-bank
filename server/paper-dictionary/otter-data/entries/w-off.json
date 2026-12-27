@@ -972,6 +972,34 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:off#s-new-78fe0bc4f3ffac3b",
+      "pos": "adj.",
+      "glossZh": "不对劲的；（食物）变味的",
+      "pronunciationId": "w:off#p-main",
+      "note": "Something is off.",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:off#s-new-744d341e9b3ad43a",
+      "pos": "adv.",
+      "glossZh": "（时间、距离）离现在、离这里还有",
+      "pronunciationId": "w:off#p-main",
+      "note": "two months off。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -980,8 +1008,8 @@
       "reason": "缺上下文，无法在多个用法间判定"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-27",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

@@ -49,9 +49,23 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:oral#s2",
+      "pos": "adj.",
+      "glossZh": "口腔的",
+      "pronunciationId": "w:oral#p-main",
+      "note": "oral health。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-22"
+  "version": 2,
+  "updatedAt": "2026-12-27"
 }

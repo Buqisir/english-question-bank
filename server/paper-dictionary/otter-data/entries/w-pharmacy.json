@@ -56,9 +56,23 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:pharmacy#s2",
+      "pos": "n.",
+      "glossZh": "药学（专业）",
+      "pronunciationId": "w:pharmacy#p-main",
+      "note": "major in pharmacy。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-22"
+  "version": 2,
+  "updatedAt": "2026-12-27"
 }

@@ -66,7 +66,7 @@
     {
       "senseId": "w:discipline#s1",
       "pos": "n.",
-      "glossZh": "学科；专业领域",
+      "glossZh": "学科；专业领域；（体育）分项",
       "pronunciationId": "w:discipline#p-main",
       "origin": "gaokao",
       "counts": {
@@ -290,6 +290,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-27"
 }

@@ -76,7 +76,7 @@
     {
       "senseId": "w:counter#s2",
       "pos": "n.",
-      "glossZh": "柜台",
+      "glossZh": "柜台；（厨房）台面",
       "pronunciationId": "w:counter#p-main",
       "origin": "dictionary",
       "counts": {
@@ -127,6 +127,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-23"
+  "version": 3,
+  "updatedAt": "2026-12-27"
 }

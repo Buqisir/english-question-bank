@@ -71,9 +71,23 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:picker#s2",
+      "pos": "n.",
+      "glossZh": "捡拾工具；夹子",
+      "pronunciationId": "w:picker#p-main",
+      "note": "a litter picker。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-23"
+  "version": 2,
+  "updatedAt": "2026-12-27"
 }

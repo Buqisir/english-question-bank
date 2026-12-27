@@ -151,7 +151,7 @@
     {
       "senseId": "w:take#s2",
       "pos": "v.",
-      "glossZh": "带往",
+      "glossZh": "带往；使进入（某阶段、某水平）",
       "pronunciationId": "w:take#p-main",
       "origin": "gaokao",
       "counts": {
@@ -222,7 +222,7 @@
     {
       "senseId": "w:take#s3",
       "pos": "v.",
-      "glossZh": "乘坐",
+      "glossZh": "乘坐（车、船等）；走（某条路）",
       "pronunciationId": "w:take#p-main",
       "origin": "gaokao",
       "counts": {
@@ -953,9 +953,65 @@
     {
       "senseId": "w:take#s-new-fcfb669182895546",
       "pos": "v.",
-      "glossZh": "打败；赢过",
+      "glossZh": "赢得（比赛、奖项）；打败",
       "pronunciationId": "w:take#p-main",
       "note": "I can take him。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:take#s-new-ee5ff7ab66d17303",
+      "pos": "v.",
+      "glossZh": "担任；承担（角色、职责）",
+      "pronunciationId": "w:take#p-main",
+      "note": "take an active role。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:take#s-new-d8ac394eca81857d",
+      "pos": "v.",
+      "glossZh": "以……为例",
+      "pronunciationId": "w:take#p-main",
+      "note": "Take France, for example.",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:take#s-new-0f4da86bde6f20f9",
+      "pos": "v.",
+      "glossZh": "占用；坐（座位）",
+      "pronunciationId": "w:take#p-main",
+      "note": "This seat is taken.",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:take#s-new-40b486935268dabc",
+      "pos": "v.",
+      "glossZh": "测量（体温、脉搏等）",
+      "pronunciationId": "w:take#p-main",
+      "note": "take sb’s temperature。",
       "origin": "dictionary",
       "counts": {
         "gaokao": 0,
@@ -971,8 +1027,8 @@
       "reason": "专业用法"
     }
   ],
-  "version": 6,
-  "updatedAt": "2026-12-26",
+  "version": 8,
+  "updatedAt": "2026-12-27",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

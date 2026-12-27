@@ -405,6 +405,20 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:strong#s-new-5b8a12b2f21397a6",
+      "pos": "adv.",
+      "glossZh": "强劲地；劲头十足地",
+      "pronunciationId": "w:strong#p-main",
+      "note": "finish strong。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -413,8 +427,8 @@
       "reason": "语法、化学术语或专名"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-23",
+  "version": 5,
+  "updatedAt": "2026-12-27",
   "relatedPhrases": [
     "w:go-strong",
     "w:strong-suit"

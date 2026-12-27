@@ -321,6 +321,19 @@
       },
       "folded": false,
       "examples": []
+    },
+    {
+      "senseId": "w:unit#s-new-a69ade364a325cd2",
+      "pos": "n.",
+      "glossZh": "储物间；隔间（storage unit）",
+      "pronunciationId": "w:unit#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -329,6 +342,6 @@
       "reason": "历史、数学专门义或俚语"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-27"
 }

@@ -217,11 +217,25 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:ever#s-new-fd3b7e13e4f183ea",
+      "pos": "adv.",
+      "glossZh": "究竟；到底（加强疑问）",
+      "pronunciationId": "w:ever#p-main",
+      "note": "How did you ever do it?",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-27",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

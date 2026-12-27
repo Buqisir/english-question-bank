@@ -116,7 +116,7 @@
     {
       "senseId": "w:through#s2",
       "pos": "prep.",
-      "glossZh": "借助",
+      "glossZh": "借助；由于",
       "pronunciationId": "w:through#p-main",
       "origin": "gaokao",
       "counts": {
@@ -605,6 +605,20 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:through#s-new-94465c614e07705d",
+      "pos": "adv.",
+      "glossZh": "（电话）接通",
+      "pronunciationId": "w:through#p-main",
+      "note": "You’re through to…",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -613,8 +627,8 @@
       "reason": "罕用名词"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-26",
+  "version": 5,
+  "updatedAt": "2026-12-27",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

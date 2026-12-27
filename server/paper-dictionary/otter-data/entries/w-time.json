@@ -475,6 +475,20 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:time#s-new-2f9fdd6c59ee59bb",
+      "pos": "n.",
+      "glossZh": "（比赛）成绩；所用时间",
+      "pronunciationId": "w:time#p-main",
+      "note": "a finish time of ten seconds。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -483,8 +497,8 @@
       "reason": "特定场景用语"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-12-23",
+  "version": 4,
+  "updatedAt": "2026-12-27",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

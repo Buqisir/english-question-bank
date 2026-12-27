@@ -77,9 +77,23 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:widely#s3",
+      "pos": "adv.",
+      "glossZh": "（笑得）咧开嘴地",
+      "pronunciationId": "w:widely#p-main",
+      "note": "smile widely。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-23"
+  "version": 3,
+  "updatedAt": "2026-12-27"
 }

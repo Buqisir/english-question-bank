@@ -1310,6 +1310,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:run#s-new-545bcdb7d4779dc4",
+      "pos": "v.",
+      "glossZh": "花费；价格为",
+      "pronunciationId": "w:run#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -1322,8 +1335,8 @@
       "reason": "采矿专门义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-27",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

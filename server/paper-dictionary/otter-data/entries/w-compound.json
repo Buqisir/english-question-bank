@@ -76,7 +76,20 @@
     {
       "senseId": "w:compound#s2",
       "pos": "v.",
-      "glossZh": "使加重；使恶化",
+      "glossZh": "（使）加重；（使）逐步累积放大",
+      "pronunciationId": "w:compound#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:compound#s3",
+      "pos": "adj.",
+      "glossZh": "复合的；叠加的",
       "pronunciationId": "w:compound#p-main",
       "origin": "dictionary",
       "counts": {
@@ -88,6 +101,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-22"
+  "version": 2,
+  "updatedAt": "2026-12-27"
 }

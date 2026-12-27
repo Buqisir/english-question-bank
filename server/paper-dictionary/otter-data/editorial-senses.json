@@ -2033,7 +2033,7 @@
     "entryId": "w:take",
     "senseId": "w:take#s-new-fcfb669182895546",
     "pos": "v.",
-    "glossZh": "打败；赢过",
+    "glossZh": "赢得（比赛、奖项）；打败",
     "note": "I can take him。"
   },
   "w:be-yourself#s-new-14eb23411eeec615": {
@@ -2126,37 +2126,207 @@
     "glossZh": "（管理、监督、规定等）严格的；严密的",
     "note": "tighter oversight。"
   },
-  "w:go-for-the-gold#s-new-13c7025de21c9488": {
-    "entryId": "w:go-for-the-gold",
-    "senseId": "w:go-for-the-gold#s-new-13c7025de21c9488",
-    "pos": "短语",
-    "glossZh": "全力争取最好的结果",
-    "note": "比喻用法。"
+  "w:banana#s-new-b05e588c3932001b": {
+    "entryId": "w:banana",
+    "senseId": "w:banana#s-new-b05e588c3932001b",
+    "pos": "adj.",
+    "glossZh": "疯狂的；发疯的（口语，用 bananas）",
+    "note": "go bananas。"
   },
-  "w:by-oneself#s-new-73b0690f0b8655c9": {
-    "entryId": "w:by-oneself",
-    "senseId": "w:by-oneself#s-new-73b0690f0b8655c9",
-    "pos": "短语",
-    "glossZh": "独自一人；无人陪伴"
+  "w:catch#s-new-1f6c5a255be38fec": {
+    "entryId": "w:catch",
+    "senseId": "w:catch#s-new-1f6c5a255be38fec",
+    "pos": "v.",
+    "glossZh": "看；听（节目、演讲等）",
+    "note": "catch a movie。"
   },
-  "w:by-oneself#s-new-856244cb1db94c31": {
-    "entryId": "w:by-oneself",
-    "senseId": "w:by-oneself#s-new-856244cb1db94c31",
-    "pos": "短语",
-    "glossZh": "靠自己；独力完成"
+  "w:critical#s-new-e5dc64e80784acda": {
+    "entryId": "w:critical",
+    "senseId": "w:critical#s-new-e5dc64e80784acda",
+    "pos": "adj.",
+    "glossZh": "评论界的；评论家的",
+    "note": "critical praise。"
   },
-  "w:by-oneself#s-new-478a7560dace033e": {
-    "entryId": "w:by-oneself",
-    "senseId": "w:by-oneself#s-new-478a7560dace033e",
-    "pos": "短语",
-    "glossZh": "单独来看；就其本身而言",
-    "note": "多用 by itself。"
+  "w:down#s-new-5434f113f851cd0c": {
+    "entryId": "w:down",
+    "senseId": "w:down#s-new-5434f113f851cd0c",
+    "pos": "adv.",
+    "glossZh": "（比分）落后",
+    "note": "down by one point。"
   },
-  "w:by-oneself#s-new-e6a3bbf46cb007f7": {
-    "entryId": "w:by-oneself",
-    "senseId": "w:by-oneself#s-new-e6a3bbf46cb007f7",
-    "pos": "短语",
-    "glossZh": "自动地；自然而然地",
-    "note": "多用 by itself、by themselves，不用人去推动。"
+  "w:engage#s-new-8f765ce3257a7b49": {
+    "entryId": "w:engage",
+    "senseId": "w:engage#s-new-8f765ce3257a7b49",
+    "pos": "v.",
+    "glossZh": "调动；收紧（肌肉）",
+    "note": "engage your core。"
+  },
+  "w:entry#s-new-0d9635a23bf694c6": {
+    "entryId": "w:entry",
+    "senseId": "w:entry#s-new-0d9635a23bf694c6",
+    "pos": "n.",
+    "glossZh": "录入；登记",
+    "note": "data entry。"
+  },
+  "w:ever#s-new-fd3b7e13e4f183ea": {
+    "entryId": "w:ever",
+    "senseId": "w:ever#s-new-fd3b7e13e4f183ea",
+    "pos": "adv.",
+    "glossZh": "究竟；到底（加强疑问）",
+    "note": "How did you ever do it?"
+  },
+  "w:feature#s-new-f7e9884cc9da489a": {
+    "entryId": "w:feature",
+    "senseId": "w:feature#s-new-f7e9884cc9da489a",
+    "pos": "n.",
+    "glossZh": "故事片；长片"
+  },
+  "w:get#s-new-035be2d05de9005d": {
+    "entryId": "w:get",
+    "senseId": "w:get#s-new-035be2d05de9005d",
+    "pos": "v.",
+    "glossZh": "乘坐（公交、火车等）",
+    "note": "get the bus。"
+  },
+  "w:good#s-new-ed9dc5aa52bcd5a3": {
+    "entryId": "w:good",
+    "senseId": "w:good#s-new-ed9dc5aa52bcd5a3",
+    "pos": "adj.",
+    "glossZh": "有效的；可用的（票、证件等）"
+  },
+  "w:hand#s-new-660c851048ec4c82": {
+    "entryId": "w:hand",
+    "senseId": "w:hand#s-new-660c851048ec4c82",
+    "pos": "n.",
+    "glossZh": "掌声",
+    "note": "Give her a big hand."
+  },
+  "w:last#s-new-b242f064ae77d404": {
+    "entryId": "w:last",
+    "senseId": "w:last#s-new-b242f064ae77d404",
+    "pos": "adj.",
+    "glossZh": "最不可能的；最不愿意的",
+    "note": "the last thing I wanted。"
+  },
+  "w:off#s-new-78fe0bc4f3ffac3b": {
+    "entryId": "w:off",
+    "senseId": "w:off#s-new-78fe0bc4f3ffac3b",
+    "pos": "adj.",
+    "glossZh": "不对劲的；（食物）变味的",
+    "note": "Something is off."
+  },
+  "w:off#s-new-744d341e9b3ad43a": {
+    "entryId": "w:off",
+    "senseId": "w:off#s-new-744d341e9b3ad43a",
+    "pos": "adv.",
+    "glossZh": "（时间、距离）离现在、离这里还有",
+    "note": "two months off。"
+  },
+  "w:out#s-new-1ea32ee796711ca3": {
+    "entryId": "w:out",
+    "senseId": "w:out#s-new-1ea32ee796711ca3",
+    "pos": "adv.",
+    "glossZh": "出局；被淘汰"
+  },
+  "w:pass#s-new-628dcfb334a0a8f3": {
+    "entryId": "w:pass",
+    "senseId": "w:pass#s-new-628dcfb334a0a8f3",
+    "pos": "v.",
+    "glossZh": "（表示不要）算了；放弃（机会）",
+    "note": "I’ll pass."
+  },
+  "w:pay#s-new-9e1c336f38516e62": {
+    "entryId": "w:pay",
+    "senseId": "w:pay#s-new-9e1c336f38516e62",
+    "pos": "v.",
+    "glossZh": "付出代价；吃苦头"
+  },
+  "w:refer#s-new-5b2bd8564b037889": {
+    "entryId": "w:refer",
+    "senseId": "w:refer#s-new-5b2bd8564b037889",
+    "pos": "v.",
+    "glossZh": "查阅；参考（refer to）",
+    "note": "refer to a dictionary。"
+  },
+  "w:rise#s-new-e6ec4748e90c9177": {
+    "entryId": "w:rise",
+    "senseId": "w:rise#s-new-e6ec4748e90c9177",
+    "pos": "v.",
+    "glossZh": "耸立；高达"
+  },
+  "w:run#s-new-545bcdb7d4779dc4": {
+    "entryId": "w:run",
+    "senseId": "w:run#s-new-545bcdb7d4779dc4",
+    "pos": "v.",
+    "glossZh": "花费；价格为"
+  },
+  "w:space#s-new-730f6875cc8cc03a": {
+    "entryId": "w:space",
+    "senseId": "w:space#s-new-730f6875cc8cc03a",
+    "pos": "n.",
+    "glossZh": "一段时间",
+    "note": "in the space of a few months。"
+  },
+  "w:strong#s-new-5b8a12b2f21397a6": {
+    "entryId": "w:strong",
+    "senseId": "w:strong#s-new-5b8a12b2f21397a6",
+    "pos": "adv.",
+    "glossZh": "强劲地；劲头十足地",
+    "note": "finish strong。"
+  },
+  "w:take#s-new-ee5ff7ab66d17303": {
+    "entryId": "w:take",
+    "senseId": "w:take#s-new-ee5ff7ab66d17303",
+    "pos": "v.",
+    "glossZh": "担任；承担（角色、职责）",
+    "note": "take an active role。"
+  },
+  "w:take#s-new-d8ac394eca81857d": {
+    "entryId": "w:take",
+    "senseId": "w:take#s-new-d8ac394eca81857d",
+    "pos": "v.",
+    "glossZh": "以……为例",
+    "note": "Take France, for example."
+  },
+  "w:take#s-new-0f4da86bde6f20f9": {
+    "entryId": "w:take",
+    "senseId": "w:take#s-new-0f4da86bde6f20f9",
+    "pos": "v.",
+    "glossZh": "占用；坐（座位）",
+    "note": "This seat is taken."
+  },
+  "w:take#s-new-40b486935268dabc": {
+    "entryId": "w:take",
+    "senseId": "w:take#s-new-40b486935268dabc",
+    "pos": "v.",
+    "glossZh": "测量（体温、脉搏等）",
+    "note": "take sb’s temperature。"
+  },
+  "w:through#s-new-94465c614e07705d": {
+    "entryId": "w:through",
+    "senseId": "w:through#s-new-94465c614e07705d",
+    "pos": "adv.",
+    "glossZh": "（电话）接通",
+    "note": "You’re through to…"
+  },
+  "w:time#s-new-2f9fdd6c59ee59bb": {
+    "entryId": "w:time",
+    "senseId": "w:time#s-new-2f9fdd6c59ee59bb",
+    "pos": "n.",
+    "glossZh": "（比赛）成绩；所用时间",
+    "note": "a finish time of ten seconds。"
+  },
+  "w:unit#s-new-a69ade364a325cd2": {
+    "entryId": "w:unit",
+    "senseId": "w:unit#s-new-a69ade364a325cd2",
+    "pos": "n.",
+    "glossZh": "储物间；隔间（storage unit）"
+  },
+  "w:up#s-new-395a08f08929f2bd": {
+    "entryId": "w:up",
+    "senseId": "w:up#s-new-395a08f08929f2bd",
+    "pos": "adv.",
+    "glossZh": "在（北边、首都等）那边",
+    "note": "up north。"
   }
 }

@@ -569,6 +569,20 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:up#s-new-395a08f08929f2bd",
+      "pos": "adv.",
+      "glossZh": "在（北边、首都等）那边",
+      "pronunciationId": "w:up#p-main",
+      "note": "up north。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -577,8 +591,8 @@
       "reason": "专门用法或同形缩写"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-12-23",
+  "version": 4,
+  "updatedAt": "2026-12-27",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

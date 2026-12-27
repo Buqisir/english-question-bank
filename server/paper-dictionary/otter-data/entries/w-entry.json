@@ -393,6 +393,20 @@
       },
       "folded": false,
       "examples": []
+    },
+    {
+      "senseId": "w:entry#s-new-0d9635a23bf694c6",
+      "pos": "n.",
+      "glossZh": "录入；登记",
+      "pronunciationId": "w:entry#p-main",
+      "note": "data entry。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -401,8 +415,8 @@
       "reason": "数学术语"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-27",
   "relatedPhrases": [
     "w:entry-point"
   ]

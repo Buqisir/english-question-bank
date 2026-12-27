@@ -926,6 +926,13 @@
      "w:crack#s4": "It took them a week to crack the code."
     },
     "swap": "前者说的是严厉查处，后者说的是解开密码或难题，互换后读不通。"
+   },
+   "s1/s5": {
+    "examples": {
+     "w:crack#s1": "There is a crack in the cup.",
+     "w:crack#s5": "We heard a loud crack and the branch fell."
+    },
+    "swap": "一个是看得见的缝，一个是听到的响声"
    }
   },
   "w:spoil": {
@@ -967,6 +974,13 @@
      "w:drift#s2": "The two friends drifted apart."
     },
     "swap": "前者说的是在水上、空中慢慢移动，后者说的是关系变淡，互换后读不通。"
+   },
+   "s3/s4": {
+    "examples": {
+     "w:drift#s3": "The drift of the boat took us far from the shore.",
+     "w:drift#s4": "The car was stuck in a deep drift after the snowstorm."
+    },
+    "swap": "一个是漂走这件事，一个是积起来的雪"
    }
   },
   "w:agent": {
@@ -990,6 +1004,27 @@
      "w:agent#s3": "The AI agent booked a table for me."
     },
     "swap": "前者说的是搞情报的人，后者说的是程序，互换后读不通。"
+   },
+   "s1/s4": {
+    "examples": {
+     "w:agent#s1": "Her agent got her a part in the film.",
+     "w:agent#s4": "A customer service agent answered my call."
+    },
+    "swap": "替演员谈工作的人不是接电话的客服"
+   },
+   "s2/s4": {
+    "examples": {
+     "w:agent#s2": "The agent followed the spy across the city.",
+     "w:agent#s4": "A customer service agent answered my call."
+    },
+    "swap": "跟踪间谍的不是客服"
+   },
+   "s3/s4": {
+    "examples": {
+     "w:agent#s3": "An AI agent can book the tickets for you.",
+     "w:agent#s4": "A customer service agent answered my call."
+    },
+    "swap": "一个是程序，一个是真人"
    }
   },
   "w:weave": {
@@ -1240,6 +1275,20 @@
      "w:dash#s2": "She dashed off a short note."
     },
     "swap": "前者说的是跑得很快，后者说的是写得很快，互换后读不通。"
+   },
+   "s1/s4": {
+    "examples": {
+     "w:dash#s1": "He dashed across the road.",
+     "w:dash#s4": "The rain dashed our hopes of a picnic."
+    },
+    "swap": "一个是人跑，一个是让希望落空"
+   },
+   "s2/s4": {
+    "examples": {
+     "w:dash#s2": "She dashed off a note to her mother.",
+     "w:dash#s4": "The rain dashed our hopes of a picnic."
+    },
+    "swap": "一个是匆匆写，一个是让希望落空"
    }
   },
   "w:cultivate": {
@@ -1955,6 +2004,20 @@
      "w:dull#s2": "The sky was dull and grey."
     },
     "swap": "前者说的是没意思，后者说的是颜色、光线不亮，互换后读不通。"
+   },
+   "s1/s4": {
+    "examples": {
+     "w:dull#s1": "The film was so dull that I fell asleep.",
+     "w:dull#s4": "This knife is too dull to cut bread."
+    },
+    "swap": "一个说没意思，一个说刀不快"
+   },
+   "s2/s4": {
+    "examples": {
+     "w:dull#s2": "It was a dull, grey morning.",
+     "w:dull#s4": "This knife is too dull to cut bread."
+    },
+    "swap": "一个说光线暗，一个说刀不快"
    }
   },
   "w:gear": {
@@ -2279,6 +2342,20 @@
      "w:exclusive#s2": "The club is exclusive and unfriendly."
     },
     "swap": "前者说的是只有特定的人能得到，后者说的是不让别人加入，互换后读不通。"
+   },
+   "s1/s3": {
+    "examples": {
+     "w:exclusive#s1": "Members have exclusive use of the pool.",
+     "w:exclusive#s3": "Read pages 5 to 10 exclusive, that is, pages 6 to 9."
+    },
+    "swap": "一个说只给某些人用，一个说两头的数不算"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:exclusive#s2": "It is an exclusive club that turns most people away.",
+     "w:exclusive#s3": "Read pages 5 to 10 exclusive, that is, pages 6 to 9."
+    },
+    "swap": "一个说不让外人进，一个说两头的数不算"
    }
   },
   "w:distressed": {
@@ -2297,6 +2374,20 @@
      "w:diner#s2": "We ate at a roadside diner."
     },
     "swap": "前者说的是人，后者说的是地方，互换后读不通。"
+   },
+   "s1/s3": {
+    "examples": {
+     "w:diner#s1": "The diners were enjoying their soup.",
+     "w:diner#s3": "The train’s diner serves breakfast until ten."
+    },
+    "swap": "一个是人，一个是车厢"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:diner#s2": "We stopped at a roadside diner for burgers.",
+     "w:diner#s3": "The train’s diner serves breakfast until ten."
+    },
+    "swap": "一个在路边，一个在火车上"
    }
   },
   "w:snap": {
@@ -2415,6 +2506,20 @@
      "w:crown#s2": "The dentist put a crown on his tooth."
     },
     "swap": "前者说的是戴在头上的，后者说的是牙上的，互换后读不通。"
+   },
+   "s1/s4": {
+    "examples": {
+     "w:crown#s1": "The queen wore a gold crown.",
+     "w:crown#s4": "The land belongs to the Crown."
+    },
+    "swap": "戴在头上的是帽子一样的东西，拥有土地的是王室政府"
+   },
+   "s2/s4": {
+    "examples": {
+     "w:crown#s2": "The dentist put a crown on my tooth.",
+     "w:crown#s4": "The land belongs to the Crown."
+    },
+    "swap": "牙医做的是牙套，不是王国政府"
    }
   },
   "w:crane": {
@@ -3752,6 +3857,450 @@
      "w:personally#s3": "Don't take his words personally."
     },
     "swap": "一个是本人出面做，一个是觉得在说自己；「别亲自对待他的话」意思变了"
+   }
+  },
+  "w:anchor": {
+   "s1/s3": {
+    "examples": {
+     "w:anchor#s1": "The ship dropped its anchor near the beach.",
+     "w:anchor#s3": "The news anchor read the headlines."
+    },
+    "swap": "一个是船上的铁锚，一个是念新闻的人"
+   }
+  },
+  "w:backside": {
+   "s1/s2": {
+    "examples": {
+     "w:backside#s1": "There is a map on the backside of the card.",
+     "w:backside#s2": "He slipped and landed on his backside."
+    },
+    "swap": "一个是卡片的背面，一个是人的身体部位"
+   }
+  },
+  "w:brightness": {
+   "s1/s3": {
+    "examples": {
+     "w:brightness#s1": "The brightness of the sun hurt my eyes.",
+     "w:brightness#s3": "The teacher praised the boy for his brightness."
+    },
+    "swap": "一个说光，一个说人聪明；「太阳的聪明」读不通"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:brightness#s2": "Turn down the brightness of the screen.",
+     "w:brightness#s3": "The teacher praised the boy for his brightness."
+    },
+    "swap": "屏幕调的是明暗，不是聪明"
+   }
+  },
+  "w:compensation": {
+   "s1/s2": {
+    "examples": {
+     "w:compensation#s1": "The airline paid her compensation for the lost bag.",
+     "w:compensation#s2": "The job offers good compensation and long holidays."
+    },
+    "swap": "一个是赔损失，一个是付给员工的报酬"
+   }
+  },
+  "w:decay": {
+   "s1/s3": {
+    "examples": {
+     "w:decay#s1": "The fallen leaves slowly decayed.",
+     "w:decay#s3": "The element decays into lead over millions of years."
+    },
+    "swap": "树叶是腐烂，元素是放出射线变成别的元素"
+   }
+  },
+  "w:deliberate": {
+   "s1/s2": {
+    "examples": {
+     "w:deliberate#s1": "It was a deliberate lie, not a mistake.",
+     "w:deliberate#s2": "The old man took slow and deliberate steps."
+    },
+    "swap": "一个说存心，一个说不慌不忙；「从容的谎」意思变了"
+   }
+  },
+  "w:deliberately": {
+   "s1/s2": {
+    "examples": {
+     "w:deliberately#s1": "She deliberately broke the window.",
+     "w:deliberately#s2": "He spoke slowly and deliberately."
+    },
+    "swap": "一个说存心，一个说不慌不忙；「慢慢地、故意地说」意思变了"
+   }
+  },
+  "w:delicacy": {
+   "s1/s2": {
+    "examples": {
+     "w:delicacy#s1": "Snails are a delicacy in France.",
+     "w:delicacy#s2": "The delicacy of the petals means they tear easily."
+    },
+    "swap": "一个是好吃的东西，一个是容易弄坏"
+   }
+  },
+  "w:effective": {
+   "s1/s3": {
+    "examples": {
+     "w:effective#s1": "The medicine is effective against colds.",
+     "w:effective#s3": "The new rules are effective from May 1."
+    },
+    "swap": "一个说管用，一个说从哪天起算"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:effective#s2": "It was an effective speech that won many votes.",
+     "w:effective#s3": "The new rules are effective from May 1."
+    },
+    "swap": "一个说有说服力，一个说从哪天起算"
+   }
+  },
+  "w:garage": {
+   "s1/s2": {
+    "examples": {
+     "w:garage#s1": "She parked the car in the garage.",
+     "w:garage#s2": "The garage repaired my car in two days."
+    },
+    "swap": "一个是停车的地方，一个是修车的店"
+   }
+  },
+  "w:genetics": {
+   "s1/s2": {
+    "examples": {
+     "w:genetics#s1": "He studies genetics at university.",
+     "w:genetics#s2": "Your height depends partly on your genetics."
+    },
+    "swap": "一个是学科，一个是人自带的遗传特征"
+   }
+  },
+  "w:growth": {
+   "s1/s3": {
+    "examples": {
+     "w:growth#s1": "Milk is good for children’s growth.",
+     "w:growth#s3": "The doctor removed a growth from his neck."
+    },
+    "swap": "一个是长大，一个是身上长出的肿块"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:growth#s2": "The country has seen strong economic growth.",
+     "w:growth#s3": "The doctor removed a growth from his neck."
+    },
+    "swap": "一个是数量变多，一个是身上长出的肿块"
+   }
+  },
+  "w:happily": {
+   "s1/s3": {
+    "examples": {
+     "w:happily#s1": "The children played happily in the garden.",
+     "w:happily#s3": "Happily, no one was hurt in the crash."
+    },
+    "swap": "一个说玩得高兴，一个是说话人觉得幸运"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:happily#s2": "I would happily help you move house.",
+     "w:happily#s3": "Happily, no one was hurt in the crash."
+    },
+    "swap": "一个说愿意，一个是说话人觉得幸运"
+   }
+  },
+  "w:harbor": {
+   "s2/s3": {
+    "examples": {
+     "w:harbor#s2": "He still harbors a secret wish to act.",
+     "w:harbor#s3": "The old wall harbors dozens of birds."
+    },
+    "swap": "一个是心里存着想法，一个是给鸟住的地方"
+   }
+  },
+  "w:harmonize": {
+   "s1/s2": {
+    "examples": {
+     "w:harmonize#s1": "The new building harmonizes with the old street.",
+     "w:harmonize#s2": "The sisters harmonized while their father played the guitar."
+    },
+    "swap": "一个说看着相配，一个说一起唱不同声部"
+   }
+  },
+  "w:landmark": {
+   "s1/s3": {
+    "examples": {
+     "w:landmark#s1": "The old tree is a landmark for drivers.",
+     "w:landmark#s3": "The law was a landmark in the fight for equal rights."
+    },
+    "swap": "一个是认路用的东西，一个是重大事件"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:landmark#s2": "The tower is the most famous landmark in the city.",
+     "w:landmark#s3": "The law was a landmark in the fight for equal rights."
+    },
+    "swap": "一个是建筑，一个是重大事件"
+   }
+  },
+  "w:literate": {
+   "s1/s2": {
+    "examples": {
+     "w:literate#s1": "Only half of the villagers were literate.",
+     "w:literate#s2": "Students need to be computer literate."
+    },
+    "swap": "一个说会读写，一个说懂电脑"
+   }
+  },
+  "w:maker": {
+   "s1/s2": {
+    "examples": {
+     "w:maker#s1": "The film maker won a prize.",
+     "w:maker#s2": "Put some water in the coffee maker."
+    },
+    "swap": "一个是人，一个是机器"
+   }
+  },
+  "w:oral": {
+   "s1/s2": {
+    "examples": {
+     "w:oral#s1": "We have an oral exam in English today.",
+     "w:oral#s2": "Brushing your teeth is good for oral health."
+    },
+    "swap": "一个说用嘴讲，一个说嘴里的健康"
+   }
+  },
+  "w:overcharge": {
+   "s1/s2": {
+    "examples": {
+     "w:overcharge#s1": "The taxi driver overcharged us by ten dollars.",
+     "w:overcharge#s2": "If you overcharge the battery, it may get hot."
+    },
+    "swap": "一个是多要钱，一个是电充过头"
+   }
+  },
+  "w:pharmacy": {
+   "s1/s2": {
+    "examples": {
+     "w:pharmacy#s1": "I bought some medicine at the pharmacy.",
+     "w:pharmacy#s2": "She is studying pharmacy at college."
+    },
+    "swap": "一个是买药的店，一个是学的专业"
+   }
+  },
+  "w:picker": {
+   "s1/s2": {
+    "examples": {
+     "w:picker#s1": "The apple pickers start work at dawn.",
+     "w:picker#s2": "Use this litter picker so you don’t have to bend down."
+    },
+    "swap": "一个是人，一个是夹东西的工具"
+   }
+  },
+  "w:presence": {
+   "s1/s3": {
+    "examples": {
+     "w:presence#s1": "Tests showed the presence of lead in the water.",
+     "w:presence#s3": "The actor has a strong stage presence."
+    },
+    "swap": "一个说有这东西，一个说人的气场"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:presence#s2": "He was nervous in the presence of the king.",
+     "w:presence#s3": "The actor has a strong stage presence."
+    },
+    "swap": "一个说在某人面前，一个说人的气场"
+   }
+  },
+  "w:prime": {
+   "s1/s4": {
+    "examples": {
+     "w:prime#s1": "The shop is in a prime spot.",
+     "w:prime#s4": "Seven is a prime number."
+    },
+    "swap": "一个说位置最好，一个是数学里的质数"
+   }
+  },
+  "w:promotion": {
+   "s1/s4": {
+    "examples": {
+     "w:promotion#s1": "She got a promotion to manager.",
+     "w:promotion#s4": "The group works for the promotion of world peace."
+    },
+    "swap": "一个是升职，一个是让和平往前走"
+   },
+   "s2/s4": {
+    "examples": {
+     "w:promotion#s2": "He travelled a lot for the promotion of his new book.",
+     "w:promotion#s4": "The group works for the promotion of world peace."
+    },
+    "swap": "一个是让人知道新书，一个是让和平往前走"
+   },
+   "s3/s4": {
+    "examples": {
+     "w:promotion#s3": "The shop has a promotion on shoes this week.",
+     "w:promotion#s4": "The group works for the promotion of world peace."
+    },
+    "swap": "一个是打折活动，一个是让和平往前走"
+   }
+  },
+  "w:pump": {
+   "s1/s3": {
+    "examples": {
+     "w:pump#s1": "The heart pumps blood around the body.",
+     "w:pump#s3": "He pumped his fist when he won."
+    },
+    "swap": "一个是把血送出去，一个是用力挥拳"
+   }
+  },
+  "w:reader": {
+   "s1/s3": {
+    "examples": {
+     "w:reader#s1": "The writer gets letters from her readers.",
+     "w:reader#s3": "The class uses a simple English reader."
+    },
+    "swap": "一个是人，一个是课本一样的书"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:reader#s2": "I read the novel on my e-book reader.",
+     "w:reader#s3": "The class uses a simple English reader."
+    },
+    "swap": "一个是机器，一个是课本一样的书"
+   }
+  },
+  "w:recorder": {
+   "s1/s3": {
+    "examples": {
+     "w:recorder#s1": "He switched on the tape recorder.",
+     "w:recorder#s3": "He was a careful recorder of village life."
+    },
+    "swap": "一个是机器，一个是人"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:recorder#s2": "She learned to play the recorder at school.",
+     "w:recorder#s3": "He was a careful recorder of village life."
+    },
+    "swap": "一个是乐器，一个是人"
+   }
+  },
+  "w:regulator": {
+   "s1/s2": {
+    "examples": {
+     "w:regulator#s1": "The regulator fined the bank for breaking the rules.",
+     "w:regulator#s2": "The sea is a regulator of the climate."
+    },
+    "swap": "一个是管银行的机构，一个是起调节作用的东西"
+   }
+  },
+  "w:resignation": {
+   "s1/s2": {
+    "examples": {
+     "w:resignation#s1": "He handed in his resignation on Monday.",
+     "w:resignation#s2": "She accepted the bad news with resignation."
+    },
+    "swap": "一个是交上去的辞呈，一个是只好接受的心情"
+   }
+  },
+  "w:rider": {
+   "s1/s2": {
+    "examples": {
+     "w:rider#s1": "The rider fell off his horse.",
+     "w:rider#s2": "Bus riders can now pay by phone."
+    },
+    "swap": "一个骑在马上，一个坐在公交车里"
+   }
+  },
+  "w:scholar": {
+   "s1/s2": {
+    "examples": {
+     "w:scholar#s1": "The scholar has written ten books on history.",
+     "w:scholar#s2": "The young scholars ran home when the school bell rang."
+    },
+    "swap": "一个是做学问的人，一个是上学的孩子"
+   }
+  },
+  "w:sketch": {
+   "s1/s3": {
+    "examples": {
+     "w:sketch#s1": "He drew a quick sketch of the house.",
+     "w:sketch#s3": "The students performed a comedy sketch."
+    },
+    "swap": "一个是画，一个是演的短剧"
+   }
+  },
+  "w:slight": {
+   "s1/s5": {
+    "examples": {
+     "w:slight#s1": "There is a slight smell of gas.",
+     "w:slight#s5": "She was a slight girl with long hair."
+    },
+    "swap": "一个说程度轻，一个说人瘦小"
+   }
+  },
+  "w:sniff": {
+   "s1/s3": {
+    "examples": {
+     "w:sniff#s1": "The dog sniffed the bag.",
+     "w:sniff#s3": "The boy sniffed and wiped away his tears."
+    },
+    "swap": "一个是闻东西，一个是哭时抽鼻子"
+   }
+  },
+  "w:sticky": {
+   "s1/s4": {
+    "examples": {
+     "w:sticky#s1": "My fingers were sticky with honey.",
+     "w:sticky#s4": "It was a hot, sticky night and no one could sleep."
+    },
+    "swap": "一个说粘手，一个说天气闷热"
+   },
+   "s2/s4": {
+    "examples": {
+     "w:sticky#s2": "He found himself in a sticky situation.",
+     "w:sticky#s4": "It was a hot, sticky night and no one could sleep."
+    },
+    "swap": "一个说事情难办，一个说天气闷热"
+   }
+  },
+  "w:tolerance": {
+   "s1/s2": {
+    "examples": {
+     "w:tolerance#s1": "We should show tolerance towards other beliefs.",
+     "w:tolerance#s2": "The parts are made to a tolerance of 0.1 millimetres."
+    },
+    "swap": "一个是对人宽容，一个是零件允许差多少"
+   }
+  },
+  "w:trail": {
+   "s1/s3": {
+    "examples": {
+     "w:trail#s1": "We walked along a mountain trail.",
+     "w:trail#s3": "The hunters followed the trail of the bear."
+    },
+    "swap": "一个是给人走的小路，一个是熊留下的脚印"
+   }
+  },
+  "w:translator": {
+   "s1/s2": {
+    "examples": {
+     "w:translator#s1": "She works as a translator for a publisher.",
+     "w:translator#s2": "The tourist typed the question into his pocket translator."
+    },
+    "swap": "一个是人，一个是机器"
+   }
+  },
+  "w:widely": {
+   "s1/s3": {
+    "examples": {
+     "w:widely#s1": "He has travelled widely in Asia.",
+     "w:widely#s3": "She smiled widely and waved at us."
+    },
+    "swap": "一个说走过很多地方，一个说笑时嘴张得大"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:widely#s2": "The writer is widely known.",
+     "w:widely#s3": "She smiled widely and waved at us."
+    },
+    "swap": "一个说很多人知道，一个说笑时嘴张得大"
    }
   }
  },

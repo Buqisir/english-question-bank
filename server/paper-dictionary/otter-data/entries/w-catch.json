@@ -914,6 +914,20 @@
       },
       "folded": false,
       "examples": []
+    },
+    {
+      "senseId": "w:catch#s-new-1f6c5a255be38fec",
+      "pos": "v.",
+      "glossZh": "看；听（节目、演讲等）",
+      "pronunciationId": "w:catch#p-main",
+      "note": "catch a movie。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -922,8 +936,8 @@
       "reason": "历史、农业或音乐专业用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-27",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

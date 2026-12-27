@@ -86,9 +86,22 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:overcharge#s2",
+      "pos": "v.",
+      "glossZh": "给（电池）充电过度",
+      "pronunciationId": "w:overcharge#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-27"
 }

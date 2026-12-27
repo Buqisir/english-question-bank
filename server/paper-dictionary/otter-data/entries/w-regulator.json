@@ -56,9 +56,23 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:regulator#s2",
+      "pos": "n.",
+      "glossZh": "调节者；调节因子",
+      "pronunciationId": "w:regulator#p-main",
+      "note": "a climate regulator。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-22"
+  "version": 2,
+  "updatedAt": "2026-12-27"
 }

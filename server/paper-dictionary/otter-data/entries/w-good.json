@@ -986,6 +986,19 @@
       },
       "folded": false,
       "examples": []
+    },
+    {
+      "senseId": "w:good#s-new-ed9dc5aa52bcd5a3",
+      "pos": "adj.",
+      "glossZh": "有效的；可用的（票、证件等）",
+      "pronunciationId": "w:good#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -994,8 +1007,8 @@
       "reason": "姓氏专名，g110、g111 留空"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-21",
+  "version": 5,
+  "updatedAt": "2026-12-27",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

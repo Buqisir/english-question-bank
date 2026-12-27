@@ -62,7 +62,7 @@
     {
       "senseId": "w:slipper#s1",
       "pos": "n.",
-      "glossZh": "室内拖鞋",
+      "glossZh": "（室内）拖鞋；浅口便鞋",
       "pronunciationId": "w:slipper#p-main",
       "origin": "dictionary",
       "counts": {
@@ -74,6 +74,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-27"
 }

@@ -81,7 +81,7 @@
     {
       "senseId": "w:cool#s1",
       "pos": "adj.",
-      "glossZh": "凉爽的；凉的",
+      "glossZh": "凉爽的；凉的；（颜色）冷色调的",
       "pronunciationId": "w:cool#p-main",
       "origin": "gaokao",
       "counts": {
@@ -439,8 +439,8 @@
       "reason": "同形缩写或俚语"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-24",
+  "version": 5,
+  "updatedAt": "2026-12-27",
   "relatedPhrases": [
     "w:cool-beans",
     "w:cool-down",

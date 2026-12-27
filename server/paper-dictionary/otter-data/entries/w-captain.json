@@ -124,7 +124,7 @@
     {
       "senseId": "w:captain#s2",
       "pos": "n.",
-      "glossZh": "（运动队的）队长",
+      "glossZh": "（运动队、警队等的）队长",
       "pronunciationId": "w:captain#p-main",
       "origin": "mock",
       "counts": {
@@ -245,6 +245,6 @@
       "reason": "地区或职位专称"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-27"
 }

@@ -1083,6 +1083,20 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:get#s-new-035be2d05de9005d",
+      "pos": "v.",
+      "glossZh": "乘坐（公交、火车等）",
+      "pronunciationId": "w:get#p-main",
+      "note": "get the bus。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -1091,8 +1105,8 @@
       "reason": "专门借词"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-12-22",
+  "version": 4,
+  "updatedAt": "2026-12-27",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

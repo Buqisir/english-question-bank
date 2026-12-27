@@ -60,7 +60,7 @@
     {
       "senseId": "w:alien#s2",
       "pos": "adj.",
-      "glossZh": "外星的；陌生的",
+      "glossZh": "外来的（物种等）；外星的；陌生的",
       "pronunciationId": "w:alien#p-main",
       "origin": "dictionary",
       "counts": {
@@ -72,6 +72,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-22"
+  "version": 2,
+  "updatedAt": "2026-12-27"
 }

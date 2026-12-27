@@ -936,6 +936,19 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:out#s-new-1ea32ee796711ca3",
+      "pos": "adv.",
+      "glossZh": "出局；被淘汰",
+      "pronunciationId": "w:out#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -944,8 +957,8 @@
       "reason": "语境不足或独立词头"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-23",
+  "version": 5,
+  "updatedAt": "2026-12-27",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

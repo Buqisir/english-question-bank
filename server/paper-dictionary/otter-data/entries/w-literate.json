@@ -49,9 +49,23 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:literate#s2",
+      "pos": "adj.",
+      "glossZh": "具备（某方面）知识的",
+      "pronunciationId": "w:literate#p-main",
+      "note": "financially literate。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-22"
+  "version": 2,
+  "updatedAt": "2026-12-27"
 }

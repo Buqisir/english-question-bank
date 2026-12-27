@@ -98,9 +98,23 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:crown#s4",
+      "pos": "n.",
+      "glossZh": "（英国）王国政府；王权",
+      "pronunciationId": "w:crown#p-main",
+      "note": "the British Crown。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-22"
+  "version": 2,
+  "updatedAt": "2026-12-27"
 }

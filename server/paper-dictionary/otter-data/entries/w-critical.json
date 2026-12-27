@@ -281,6 +281,20 @@
       },
       "folded": false,
       "examples": []
+    },
+    {
+      "senseId": "w:critical#s-new-e5dc64e80784acda",
+      "pos": "adj.",
+      "glossZh": "评论界的；评论家的",
+      "pronunciationId": "w:critical#p-main",
+      "note": "critical praise。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -289,8 +303,8 @@
       "reason": "物理或运动专门义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-27",
   "relatedPhrases": [
     "w:critical-mass"
   ]

@@ -69,7 +69,7 @@
     {
       "senseId": "w:rush#s1",
       "pos": "v.",
-      "glossZh": "匆匆赶去",
+      "glossZh": "匆匆赶去；冲向",
       "pronunciationId": "w:rush#p-main",
       "origin": "gaokao",
       "counts": {
@@ -471,8 +471,8 @@
       "reason": "体育专门义"
     }
   ],
-  "version": 7,
-  "updatedAt": "2026-12-25",
+  "version": 8,
+  "updatedAt": "2026-12-27",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

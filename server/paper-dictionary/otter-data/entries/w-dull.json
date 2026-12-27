@@ -87,7 +87,7 @@
     {
       "senseId": "w:dull#s2",
       "pos": "adj.",
-      "glossZh": "暗淡的；阴沉的",
+      "glossZh": "（光线、颜色、天气）暗淡的；阴沉的；（声音）低沉的",
       "pronunciationId": "w:dull#p-main",
       "origin": "dictionary",
       "counts": {
@@ -109,9 +109,23 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:dull#s4",
+      "pos": "adj.",
+      "glossZh": "钝的；不锋利的",
+      "pronunciationId": "w:dull#p-main",
+      "note": "a dull knife。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-22"
+  "version": 2,
+  "updatedAt": "2026-12-27"
 }

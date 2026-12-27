@@ -66,7 +66,7 @@
     {
       "senseId": "w:release#s1",
       "pos": "v.",
-      "glossZh": "释放（被关押的人或动物）；放生",
+      "glossZh": "释放（被关押的人或动物）；放生；让（病人）出院",
       "pronunciationId": "w:release#p-main",
       "origin": "gaokao",
       "counts": {
@@ -643,6 +643,6 @@
       "reason": "音乐专门义"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-26"
+  "version": 5,
+  "updatedAt": "2026-12-27"
 }

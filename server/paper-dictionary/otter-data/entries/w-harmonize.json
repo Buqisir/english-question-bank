@@ -94,9 +94,22 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:harmonize#s2",
+      "pos": "v.",
+      "glossZh": "唱和声",
+      "pronunciationId": "w:harmonize#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-22"
+  "version": 2,
+  "updatedAt": "2026-12-27"
 }

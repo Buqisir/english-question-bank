@@ -199,7 +199,7 @@
     {
       "senseId": "w:power#s3",
       "pos": "n.",
-      "glossZh": "动力",
+      "glossZh": "动力；能量",
       "pronunciationId": "w:power#p-main",
       "origin": "gaokao",
       "counts": {
@@ -617,8 +617,8 @@
       "reason": "历史性机械用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-27",
   "relatedPhrases": [
     "w:knowledge-is-power",
     "w:power-couple",

@@ -472,6 +472,20 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:down#s-new-5434f113f851cd0c",
+      "pos": "adv.",
+      "glossZh": "（比分）落后",
+      "pronunciationId": "w:down#p-main",
+      "note": "down by one point。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -480,8 +494,8 @@
       "reason": "专门术语、俚语或专名"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-23",
+  "version": 5,
+  "updatedAt": "2026-12-27",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

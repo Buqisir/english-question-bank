@@ -352,11 +352,24 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:pay#s-new-9e1c336f38516e62",
+      "pos": "v.",
+      "glossZh": "付出代价；吃苦头",
+      "pronunciationId": "w:pay#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 5,
-  "updatedAt": "2026-12-22",
+  "version": 6,
+  "updatedAt": "2026-12-27",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

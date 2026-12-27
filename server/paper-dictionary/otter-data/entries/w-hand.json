@@ -417,6 +417,20 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:hand#s-new-660c851048ec4c82",
+      "pos": "n.",
+      "glossZh": "掌声",
+      "pronunciationId": "w:hand#p-main",
+      "note": "Give her a big hand.",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -425,8 +439,8 @@
       "reason": "马术专门用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-27",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

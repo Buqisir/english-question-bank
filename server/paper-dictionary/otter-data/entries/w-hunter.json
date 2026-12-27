@@ -62,7 +62,7 @@
     {
       "senseId": "w:hunter#s1",
       "pos": "n.",
-      "glossZh": "猎人",
+      "glossZh": "猎人；捕食其他动物的动物",
       "pronunciationId": "w:hunter#p-main",
       "origin": "dictionary",
       "counts": {
@@ -87,6 +87,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-27"
 }

@@ -85,9 +85,23 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:sketch#s3",
+      "pos": "n.",
+      "glossZh": "（喜剧）短剧；小品",
+      "pronunciationId": "w:sketch#p-main",
+      "note": "a comedy sketch。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-22"
+  "version": 2,
+  "updatedAt": "2026-12-27"
 }

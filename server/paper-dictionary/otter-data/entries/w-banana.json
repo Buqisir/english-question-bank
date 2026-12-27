@@ -159,6 +159,21 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:banana#s-new-b05e588c3932001b",
+      "pos": "adj.",
+      "form": "bananas",
+      "glossZh": "疯狂的；发疯的（口语，用 bananas）",
+      "pronunciationId": "w:banana#p-main",
+      "note": "go bananas。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -167,8 +182,8 @@
       "reason": "专名、冒犯性词语或专业义。"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-27",
   "origin": "mock",
   "folded": false
 }

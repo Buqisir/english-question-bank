@@ -88,9 +88,22 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:trail#s3",
+      "pos": "n.",
+      "glossZh": "踪迹；足迹",
+      "pronunciationId": "w:trail#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-22"
+  "version": 2,
+  "updatedAt": "2026-12-27"
 }

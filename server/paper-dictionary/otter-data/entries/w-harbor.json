@@ -109,9 +109,22 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:harbor#s3",
+      "pos": "v.",
+      "glossZh": "庇护；为……提供栖身处",
+      "pronunciationId": "w:harbor#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-22"
+  "version": 2,
+  "updatedAt": "2026-12-27"
 }

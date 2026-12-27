@@ -111,9 +111,22 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:crack#s5",
+      "pos": "n.",
+      "glossZh": "爆裂声；断裂声",
+      "pronunciationId": "w:crack#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-22"
+  "version": 2,
+  "updatedAt": "2026-12-27"
 }

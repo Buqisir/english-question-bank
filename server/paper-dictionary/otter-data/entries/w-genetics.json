@@ -49,9 +49,22 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:genetics#s2",
+      "pos": "n.",
+      "glossZh": "遗传特征；遗传因素",
+      "pronunciationId": "w:genetics#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-23"
+  "version": 2,
+  "updatedAt": "2026-12-27"
 }

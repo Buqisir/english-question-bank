@@ -85,9 +85,22 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:sniff#s3",
+      "pos": "v.",
+      "glossZh": "抽鼻子；（不屑地）哼一声",
+      "pronunciationId": "w:sniff#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-22"
+  "version": 2,
+  "updatedAt": "2026-12-27"
 }

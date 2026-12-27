@@ -71,9 +71,22 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:rider#s2",
+      "pos": "n.",
+      "glossZh": "（公交、地铁等的）乘客",
+      "pronunciationId": "w:rider#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-27"
 }

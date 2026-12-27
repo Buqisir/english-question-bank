@@ -40,7 +40,7 @@
     {
       "senseId": "w:endurance#s1",
       "pos": "n.",
-      "glossZh": "耐力；忍耐力",
+      "glossZh": "耐力；忍耐力；持久",
       "pronunciationId": "w:endurance#p-main",
       "origin": "dictionary",
       "counts": {
@@ -52,6 +52,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-22"
+  "version": 2,
+  "updatedAt": "2026-12-27"
 }
