@@ -23,6 +23,7 @@ export { shortPaperTitle }
 import { markExample } from './exampleMark.mjs'
 import { SHARED_FORMS, sharedFormSide } from '../../shared/paper-dictionary/sharedForms.mjs'
 import { isStandardSearchForm, lookupSearchForms } from './store.mjs'
+import { runStepsSync } from './steps.mjs'
 
 const normalize = (text) => text.normalize('NFC').trim()
 export const cleanExample = (text) => text.trim().replace(/^(?:[■□●○•▪▫‣◦]\s*)+/, '')
@@ -165,7 +166,7 @@ export function openOtterDictionary(rootDir) {
   const doc = readOptional(() => JSON.parse(readFileSync(extraFile(dir), 'utf8')), null)
   const breakdowns = readOptional(() => JSON.parse(readFileSync(path.join(dir, 'word-breakdowns.json'), 'utf8')).words, {})
   const extras = createExtraEntryCards({ doc, lemmas: doc ? JSON.parse(readFileSync(LEMMA_FILE, 'utf8')).lemmas : {}, breakdowns })
-  return build.finish(index, vocabulary, null, extras)
+  return runStepsSync(build.finishSteps(index, vocabulary, null, extras))
 }
 
 // Each file takes four trips through the event loop (open, stat, read, close). While index builds
@@ -243,25 +244,30 @@ export async function openOtterDictionaryAsync(rootDir, { sliceMs = 5, pause = (
   endSlice()
   await pause()
   sliceStart = performance.now()
-  const extras = createExtraEntryCards({ doc, lemmas: lemmaText === null ? {} : JSON.parse(lemmaText).lemmas, breakdowns })
+  const lemmas = lemmaText === null ? {} : JSON.parse(lemmaText).lemmas
   endSlice()
   await pause()
   sliceStart = performance.now()
-  const steps = createOtterSearchSteps(build.searchEntries, lookupSearchForms, commonWordsOf(vocabulary))
-  let search
-  for (;;) {
-    const { done, value } = steps.next()
-    if (done) { search = value; break }
-    if (performance.now() - sliceStart >= sliceMs) {
-      endSlice()
-      await pause()
-      sliceStart = performance.now()
+  const extras = createExtraEntryCards({ doc, lemmas, breakdowns })
+  endSlice()
+  await pause()
+  sliceStart = performance.now()
+  const sliced = async steps => {
+    for (;;) {
+      const { done, value } = steps.next()
+      if (done) return value
+      if (performance.now() - sliceStart >= sliceMs) {
+        endSlice()
+        await pause()
+        sliceStart = performance.now()
+      }
     }
   }
+  const search = await sliced(createOtterSearchSteps(build.searchEntries, lookupSearchForms, commonWordsOf(vocabulary)))
   endSlice()
   await pause()
   sliceStart = performance.now()
-  const dictionary = build.finish(index, vocabulary, search, extras)
+  const dictionary = await sliced(build.finishSteps(index, vocabulary, search, extras))
   endSlice()
   stats.ms = performance.now() - started
   return dictionary
@@ -332,31 +338,38 @@ function createOtterBuilder(rootDir) {
       cardRest.set(entryId, cardRestOf(parsed))
     }
   }
-  return { entriesDir, searchEntries, add, finish: (index, vocabulary, search = null, extras = createExtraEntryCards({})) => finishOtterDictionary({
+  return { entriesDir, searchEntries, add, finishSteps: (index, vocabulary, search = null, extras = createExtraEntryCards({})) => finishOtterDictionarySteps({
     rootDir, dir, entriesDir, files, headwords, aliases, phraseAliases, phraseEntries, searchEntries, paperTitles, senseEntries, cardRest, glossPhrases,
     shared, index, vocabulary, search, extras,
   }) }
 }
 
-function finishOtterDictionary({ dir, entriesDir, files, headwords, aliases, phraseAliases, phraseEntries, searchEntries,
+// 生成器：每建完一张表让出一次，服务器启动时不占住事件循环。
+function* finishOtterDictionarySteps({ dir, entriesDir, files, headwords, aliases, phraseAliases, phraseEntries, searchEntries,
   paperTitles, senseEntries, cardRest, glossPhrases, shared, index, vocabulary, search: builtSearch, extras }) {
   const { legacySentences = {}, exampleHighlights = {}, phrasesAvailable = false } = index ?? {}
   const shards = createBoundedLru({ maxEntries: OTTER_OCCURRENCE_CACHE_SIZE })
   const entries = createBoundedLru({ maxEntries: 300 })
   const readEntry = name => JSON.parse(readFileSync(path.join(entriesDir, name), 'utf8'))
   const curriculumLevels = curriculumLevelsOf(vocabulary)
+  yield
   const offSyllabus = new Set(searchEntries.filter(offSyllabusTier).map(entry => entry.entryId))
+  yield
   const rawSearch = builtSearch ?? createOtterSearch(searchEntries, lookupSearchForms, commonWordsOf(vocabulary))
   const redirectTables = createEntryRedirects({ dataDir: dir })
   const redirects = redirectTables.entries
+  yield
   const headwordOf = new Map(searchEntries.map(entry => [entry.entryId, entry.headword]))
   const spelled = new Map()
-  for (const entry of searchEntries) {
+  for (const [at, entry] of searchEntries.entries()) {
+    if (at % 256 === 0) yield
     if (entry.kind === 'phrase' || redirectTables.entries.has(entry.entryId)) continue
     for (const form of spelledForms(entry)) if (!spelled.has(form.toLowerCase())) spelled.set(form.toLowerCase(), entry.entryId)
   }
+  yield
   // 同形词头 → 原形（found → find 的过去式，BUB-561）。
   const formBases = new Map(Object.entries(readFormBases(dir)).map(([form, base]) => [base.ownId, { form, ...base }]))
+  yield
   // 并进别的词条的旧词条（entry-redirects.json）：查词只给保留词条（BUB-512）。
   const keptId = entryId => redirects.get(entryId) ?? entryId
   // 只作为短语开头出现的词（according → according to、kung → kung fu）：单查这个词时进以它开头的短语，
