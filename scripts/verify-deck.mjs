@@ -266,6 +266,11 @@ const marked = deckSourceFromPaper({ asset, groupId: READING, readingAnalysis, c
 const markedHtml = generateDeckRecipe(marked, ['passage', 'question']).pages.map(page => page.slide.elements.map(element => element.content ?? '').join('')).join('')
 check('原卷划线：划线词画成下划线（原文页和题目页的原文段）', marked.paragraphs[0].runs?.some(item => item.underline && item.text === 'it')
   && (markedHtml.match(/text-decoration: underline;">(?:<span[^>]*>)?it</gu) ?? []).length >= 2, (markedHtml.match(/.{40}text-decoration: underline;.{40}/gu) ?? []).join(' | '))
+const spaced = clone(canonicalGroup)
+spaced.blocks[0].inlines[0].text = spaced.blocks[0].inlines[0].text.replace(' (试演', '  (试演 ').replace(/(\S)\(试演/u, '$1 (试演')
+const markSpaced = deckSourceFromPaper({ asset, groupId: READING, readingAnalysis, canonicalGroup: spaced })
+check('原卷划线：规范卷和资产只差空格时照样画，印资产原文', spaced.blocks[0].inlines[0].text !== canonicalGroup.blocks[0].inlines[0].text
+  && markSpaced.paragraphs[0].runs?.some(item => item.underline && item.text === 'it') && markSpaced.paragraphs[0].runs.map(item => item.text).join('') === paragraph1.text)
 const markMismatch = deckSourceFromPaper({ asset, groupId: READING, readingAnalysis, canonicalGroup: { blocks: [{ kind: 'paragraph', nodeId: paragraph1.id, inlines: [{ kind: 'text', nodeId: 't1', text: 'Different text', marks: ['underline'] }] }] } })
 check('原卷划线：投影文字和资产原文对不上时不用', !markMismatch.paragraphs[0].runs && markMismatch.fingerprint === reading.fingerprint)
 const figureAsset = clone(asset)

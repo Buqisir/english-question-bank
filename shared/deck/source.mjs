@@ -76,20 +76,21 @@ function figurePlaceholder(value) {
 function markedRuns(paragraph, nodesById) {
   const nodes = nodesById?.get(paragraph.id)
   if (!Array.isArray(nodes) || !nodes.length || nodes.some(node => node?.kind !== 'text' || typeof node.text !== 'string')) return null
-  const chars = []
+  const marked = []
   for (const node of nodes) {
     const marks = Array.isArray(node.marks) ? node.marks : []
-    for (const char of node.text) {
-      // 划线词只画线不加粗（金样卷），同时带 bold 的按只有下划线算。
-      const flags = { underline: marks.includes('underline'), bold: displaysBold(marks) }
-      if (/\s/u.test(char)) {
-        if (!chars.length || chars.at(-1).char === ' ') continue
-        chars.push({ char: ' ', ...flags })
-      } else chars.push({ char, ...flags })
-    }
+    // 划线词只画线不加粗（金样卷），同时带 bold 的按只有下划线算。
+    const flags = { underline: marks.includes('underline'), bold: displaysBold(marks) }
+    for (const char of node.text) if (!/\s/u.test(char)) marked.push({ char, ...flags })
   }
-  while (chars.at(-1)?.char === ' ') chars.pop()
-  if (chars.map(entry => entry.char).join('') !== paragraph.text || !chars.some(entry => entry.underline || entry.bold)) return null
+  // 两边的空白可能不一样（「auditions (试演)」和「auditions(试演)」）：只比字，印的是资产原文；空格两边都划了才划。
+  if (marked.map(entry => entry.char).join('') !== paragraph.text.replace(/\s/gu, '') || !marked.some(entry => entry.underline || entry.bold)) return null
+  let at = 0
+  const chars = Array.from(paragraph.text, char => {
+    if (!/\s/u.test(char)) return marked[at++]
+    const [before, after] = [marked[at - 1], marked[at]]
+    return { char, underline: Boolean(before?.underline && after?.underline), bold: Boolean(before?.bold && after?.bold) }
+  })
   const runs = []
   for (const { char, underline, bold } of chars) {
     const last = runs.at(-1)
