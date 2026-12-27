@@ -204,9 +204,9 @@
 ## 29. saturated fat 饱和脂肪（chongqing-nankai-2026-m2-a1）
 
 - 这是什么：一类脂肪，它的脂肪酸碳链上只有单键、没有双键，室温下一般是固体，肉类和奶制品里比较多。
-- 看完要明白：黄油、肥肉这类，放在室温下还是硬的。
-- 画面：On a table on the left lie a firm block of butter with a slice cut off, a piece of cheese and bacon with thick white strips; a knife stands upright in the butter. On the right in contrast stands a glass jug with liquid olive oil and olives.
-- 不要：No people, no molecules, no fat person, no writing.
+- 看完要明白：黄油、奶酪、肥肉里的脂肪，放在室温下是硬的。
+- 画面：On a kitchen table stand a big solid block of butter with a knife standing upright in it, a wedge of cheese with holes, and a thick slab of meat with a broad white layer of fat along its top edge.
+- 不要：No oil, no olives, no bottles or jugs, no vegetables, no writing.
 
 ## 30. side reaction 副反应（henan-zhengzhou-2026-04-second-11）
 
