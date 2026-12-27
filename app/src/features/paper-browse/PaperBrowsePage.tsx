@@ -3668,8 +3668,11 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
           aside，与 harness 的 shellRef/leftScrollerRef/rightPanelRef 三件套
           一一对应。抽屉态（<1200px）几何意义不大——讲评栏离开文档流叠在
           卷面上，见 paperBrowsePage.css 里同断点的 display:none 收紧。
+          看配相似时讲评换成了候选列表，右边没有依据卡可连，不挂；返回解析
+          再挂上，照原来那条依据画。
         */}
         {lectureOpen && !paperSelection.dictionaryPanel
+          && !(similarView === 'similar' && similarSeed)
           && panelGroupModel?.kind === 'reading'
           && readingEvidenceAnchorReadyId === readingEvidenceLineContext.evidenceId
           && (
