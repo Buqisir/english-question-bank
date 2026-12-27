@@ -13,6 +13,7 @@ import { getDictionaryAudioSnapshot, playDictionaryAudio, subscribeDictionaryAud
 import { SourceLine, SourceLineList } from '../../shared-ui/SourceLine'
 import { exampleSourceHref, exampleWordSpan } from './sourceHref'
 import { EntryOccurrences } from './EntryOccurrences'
+import { isNameOnly, nameSurfaceOf } from './nameCard'
 import { NAME_KIND_LABELS } from './otterLabels'
 import { FrequencyBadge } from '../../shared-ui/FrequencyBadge'
 import { WordInsights } from './WordInsights'
@@ -95,9 +96,9 @@ export function DictionaryEntry(props: EntryProps) {
   const morePhrases = relatedPhrases.length - RELATED_PHRASE_LIMIT
   const pending = quick?.pending ?? Boolean(word && entry === undefined && !error)
   const Title = word ? 'h1' : 'h2'
-  const nameWord = nameMark && quick ? quick.surface.replace(/['’]s?$/u, '') : null
+  const nameWord = nameMark && quick ? nameSurfaceOf(quick.surface) : null
   // 卷面写法不是这个词条的词头（Fuller 查到 full）：音标、释义都不是这个名字的，小卡不列，只留去那个词条的键。
-  const nameOnly = nameWord !== null && nameWord.toLowerCase() !== entry?.headword.toLowerCase()
+  const nameOnly = nameWord !== null && isNameOnly(nameWord, entry?.headword)
   const nameLine = nameWord && nameMark && <p className="otter-gloss" data-name-mark={nameMark.kind}><Chip>本文</Chip> {NAME_KIND_LABELS[nameMark.kind]}
     {nameMark.text && <>，<span lang="en">{nameMark.text}</span></>}</p>
   const title = nameWord ?? entry?.headword ?? (word && isEntryId(word) ? null : word) ?? quick?.surface

@@ -5,7 +5,7 @@ import { DatabaseSync } from 'node:sqlite'
 import { isMainThread } from 'node:worker_threads'
 import { nounPossessiveBase } from '../../shared/paper-dictionary/nounPossessive.mjs'
 import { withoutAccents } from '../../shared/paper-dictionary/spelledForms.mjs'
-import { NAME_MARK_SCHEMA, applyNameMarks, blockNames, namedPlaces, placeKey, planNameMarks, sentenceHasName } from './nameMarks.mjs'
+import { applyNameMarks, blockNames, migrateNameMarks, nameNear as nameNearIn, namedPlaces, placeKey, planNameMarks, sensePlaces, sentenceHasName } from './nameMarks.mjs'
 import { indexRangeOf } from '../../shared/paper-selection/indexText.mjs'
 import { isCutAtTitle } from './exampleRules.mjs'
 import { knownTier } from '../../shared/paper-dictionary/strayWord.mjs'
@@ -70,7 +70,8 @@ CREATE TABLE IF NOT EXISTS sense_annotation (
 -- so a re-index drops the row again; status 'revoked' keeps the record. sense_misfit_log keeps every mark and revoke,
 -- and every clear of an automatic sense annotation (action 'clear', detail = the cleared sense as JSON). Senses moved
 -- to another sense or back to pending (senseMoves.mjs, BUB-561) are there too: 'move', 'move-requeue', 'move-undo',
--- detail = every annotation row deleted, written or changed, which is what an undo restores from.
+-- detail = every annotation row deleted, written or changed, which is what an undo restores from. So are senses replaced
+-- by a name mark ('name-replace') and their undo ('name-undo', nameMarks.mjs, BUB-564).
 CREATE TABLE IF NOT EXISTS sense_misfit (
   paper_id TEXT NOT NULL, group_id TEXT NOT NULL, locator TEXT NOT NULL, sentence INTEGER NOT NULL,
   start_cp INTEGER NOT NULL, end_cp INTEGER NOT NULL, entry_id TEXT NOT NULL, surface TEXT, block_hash TEXT,
@@ -231,7 +232,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
       db.exec('PRAGMA journal_size_limit = 67108864')
       if (manualCheckpoint) db.exec('PRAGMA wal_autocheckpoint = 0')
       db.exec(SCHEMA)
-      db.exec(NAME_MARK_SCHEMA)
+      migrateNameMarks(db)
       db.prepare("INSERT INTO meta (key, value) VALUES ('schema_version', ?) ON CONFLICT(key) DO NOTHING").run(OTTER_INDEX_SCHEMA)
       const schema = db.prepare("SELECT value FROM meta WHERE key = 'schema_version'").get()
       if (schema.value !== OTTER_INDEX_SCHEMA) throw new Error(`otter.sqlite schema ${schema.value} is not ${OTTER_INDEX_SCHEMA}`)
@@ -1992,15 +1993,25 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     return result
   }
 
-  // 专名标记 / 整批撤（契约 §7.9）。rows：planNameMarks 接受的行，执行前在同一个事务里再核一遍。只动 name_mark 和这几份卷的待判数，
-  // 出现行和统计都没变，所以不改 generation。
-  function writeNameMarks(rows, { action, actor, reason = null, ruleVersion }) {
+  // 专名标记 / 替换 / 整批撤（契约 §7.9）。rows：planNameMarks 接受的行，执行前在同一个事务里再核一遍。单纯标记只动 name_mark 和
+  // 这几份卷的待判数，出现行和统计没变，不改 generation；替换和撤回替换会动义项，统计按这几处的差额更新，generation 加 1。
+  function writeNameMarks(rows, { action, actor, reason = null, ruleVersion, senseUsable }) {
     if (typeof actor !== 'string' || !actor) throw new TypeError('name mark actor is required')
     return transaction(() => {
-      const plan = action === 'revoke' ? { accepted: rows, rejected: [] } : planNameMarks(db, rows, { action, ruleVersion })
-      const accepted = applyNameMarks(db, plan.accepted, { action, actor, reason, ruleVersion, at: new Date(now()).toISOString() })
-      for (const paperId of new Set(plan.accepted.map(row => row.paperId))) refreshPaperCounts(paperId)
-      return { accepted, rejected: plan.rejected }
+      const plan = planNameMarks(db, rows, { action, ruleVersion, senseUsable })
+      const at = new Date(now()).toISOString()
+      let accepted = 0
+      let senses = 0
+      for (const [paperId, paperRows] of Map.groupBy(plan.accepted, row => row.paperId)) {
+        const positions = sensePlaces(paperRows)
+        const scope = positions.length ? captureScope(paperId, positions) : null
+        accepted += applyNameMarks(db, paperRows, { action, actor, reason, ruleVersion, at })
+        if (scope) drain(applyScopeDeltaSteps(paperId, positions, scope, captureScope(paperId, positions)))
+        refreshPaperCounts(paperId)
+        senses += positions.length
+      }
+      if (senses) bump()
+      return { accepted, rejected: plan.rejected, senses, ...(plan.notRestored ? { notRestored: plan.notRestored } : {}) }
     })
   }
 
@@ -2123,6 +2134,13 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
       const parts = span.parts.map(answerOf)
       return parts.every(part => part.state === 'ok') ? { state: 'ok', via: 'parts', parts, rows: [] } : answer
     }) }
+  }
+
+  // 听力练习页、题本页点的词是不是专名（nameMarks.mjs 的 nameNear）：看得到这份卷才给。
+  function nameNear(paperId, place, { viewer } = {}) {
+    const paper = q('SELECT visibility, status FROM paper_index WHERE paper_id = ?').get(paperId)
+    if (paper?.status !== 'indexed' || (!viewer?.staff && paper.visibility !== 'public')) return null
+    return nameNearIn({ prepare: q }, paperId, place)
   }
 
   function getSentence(paperId, blockKey, sentence, { viewer } = {}) {
@@ -2722,7 +2740,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     setHeavyStep: fn => { heavyStep = fn ?? (() => false) }, warmIndexSteps,
     indexesBuilt() { listsReadyCache = null },
     fillListKeysSteps, pendingListIndexes, fillListTablesSteps, tablesReady, lastSql: () => lastSql,
-    listPaperOccurrences, listPaperOccurrencesSteps, listPaperBlocks, listBlockOccurrences, listPaperStrays, getSentence, occurrencesAt, entryStats, paperTitle, pageSenseOccurrences, senseOccurrencesById, frequencyBoard,
+    listPaperOccurrences, listPaperOccurrencesSteps, listPaperBlocks, listBlockOccurrences, listPaperStrays, getSentence, occurrencesAt, nameNear, entryStats, paperTitle, pageSenseOccurrences, senseOccurrencesById, frequencyBoard,
     dropWritingPromptRowsSteps, listEntryOccurrencesFast, listEntryPassagesFast, realPapers, entrySummaries, boardRowsSteps, entryPassageGroups,
     // Test oracle only (verify-otter-index, verify-otter-stat-deltas): reads every row of the entry, no list index
     // behind it. No route or service read calls it (verify-otter-index checks server/ for it).

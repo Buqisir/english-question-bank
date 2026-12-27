@@ -22,6 +22,7 @@ import {
   type PaperTranslationStatus,
 } from '../../../services/paperTranslation.ts'
 import { DictionaryFallback, SentencePhrases, dictionaryCopyText, type DictionarySenseState } from './DictionaryCard'
+import { isNameOnly, nameSurfaceOf } from '../../dictionary/nameCard'
 import { NAME_KIND_LABELS } from '../../dictionary/otterLabels'
 import { DictionaryEntry } from '../../dictionary/DictionaryEntry'
 import { breakdownContextOf, notFoundText, precedingWordOf } from '../../dictionary/breakdownContext'
@@ -1084,8 +1085,8 @@ export function usePaperSelectionTranslation({
   ) : null
   // 人名 Fuller 查到的是 full：小卡只说这是人名，去词条的键写明是哪个词，也不收进生词本（BUB-564）。
   const nameMark = otter && !otterSenseId ? dictionaryResult?.nameMark : null
-  const nameSurface = nameMark ? surface.replace(/['’]s?$/u, '') : ''
-  const nameOnly = Boolean(nameMark) && nameSurface.toLowerCase() !== otter?.headword.toLowerCase()
+  const nameSurface = nameMark ? nameSurfaceOf(surface) : ''
+  const nameOnly = Boolean(nameMark) && isNameOnly(surface, otter?.headword)
   const quickCard = snapshot && phase === 'dictionary' ? (
           <DictionaryEntry
             density="quick" entry={otter} verdict={verdict} senseId={otterSenseId} leadSenseId={leadSenseId} nameMark={nameMark} onClose={dismissSelection}

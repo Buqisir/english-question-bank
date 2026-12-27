@@ -194,6 +194,7 @@ async function answer({ id, op, args = {}, sentAt = null }) {
     else if (op === 'senseQueueStale') value = await senseQueueStale()
     else if (op === 'otterSummary') value = reads.summary(indexNow(), args)
     else if (op === 'otterAt') value = reads.at(indexNow(), args)
+    else if (op === 'nameNear') value = reads.nameNear(indexNow(), args)
     else if (op === 'otterPassages') value = reads.passages(indexNow(), args)
     else if (op === 'otterBoard') value = await reads.board(indexNow(), args)
     else throw new Error(`unknown op ${op}`)

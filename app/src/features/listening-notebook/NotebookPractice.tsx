@@ -124,7 +124,7 @@ function NotebookPractice({ entry, answerKey, memory, onAnswer, audioBlocked, on
   const restoring = useRef(false)
   // 原文里选中一个词就查（獭獭词典，和卷面同一张词卡）。
   const transcriptRef = useRef<HTMLElement>(null)
-  const wordLookup = useTextWordLookup({ hostRef: transcriptRef })
+  const wordLookup = useTextWordLookup({ hostRef: transcriptRef, source: entry.source })
   useEffect(() => {
     if (!locked || !response.checked || !response.choice || restoring.current) return
     restoring.current = true

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 把 otter.sqlite 里的义项标注（sense_annotation）导出成 ndjson，作为独立于库文件的第二份备份，
+// 把 otter.sqlite 里的义项标注（sense_annotation）和专名标记（name_mark，行上带 table: 'name_mark'，接在后面）导出成 ndjson，作为独立于库文件的第二份备份，
 // 每周由主机上的备份任务调用后上传 R2。只读打开词典库。
 // 用法：node scripts/paper-dictionary/otter-index/export-annotations.mjs --out <文件.ndjson>
 import { createWriteStream } from 'node:fs'
@@ -22,4 +22,15 @@ for (const row of db.prepare(`SELECT paper_id, group_id, locator, sentence, star
     senseId: row.sense_id, source: row.source, ruleVersion: row.rule_version, annotatedAt: row.annotated_at })}\n`)
   rows++
 }
-out.end(() => { db.close(); console.log(JSON.stringify({ out: values.out, rows })) })
+let nameMarks = 0
+// 还没有这张表的旧库：只导义项。
+if (db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'name_mark'").get()) {
+  for (const row of db.prepare(`SELECT * FROM name_mark ORDER BY paper_id, group_id, locator, sentence, start_cp`).iterate()) {
+    out.write(`${JSON.stringify({ table: 'name_mark', paperId: row.paper_id, groupId: row.group_id, locator: row.locator, sentence: row.sentence,
+      start: row.start_cp, end: row.end_cp, surface: row.surface, blockHash: row.block_hash, kind: row.kind, whole: row.whole_text,
+      full: row.full_text, fullFrom: row.full_from, actor: row.actor, reason: row.reason, ruleVersion: row.rule_version, markedAt: row.marked_at,
+      ...(row.replaced_json ? { replaced: JSON.parse(row.replaced_json) } : {}) })}\n`)
+    nameMarks++
+  }
+}
+out.end(() => { db.close(); console.log(JSON.stringify({ out: values.out, rows, nameMarks })) })

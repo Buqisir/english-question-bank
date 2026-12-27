@@ -2238,6 +2238,39 @@ async function verifyWriterWorker() {
   const annotationSources = service.index.db.prepare('SELECT source FROM sense_annotation WHERE paper_id = ? ORDER BY source').all(papers[0])
     .map(row => row.source)
   assert.deepEqual(annotationSources, ['agent'], 'the Agent annotation stays, the legacy one is gone')
+  // BUB-564: the dry run of name marks is computed in the worker, and its digest is what the write checks.
+  const nameSpot = service.index.db.prepare(`SELECT o.surface FROM occurrence o WHERE o.paper_id = ? AND o.block_key = ? AND o.sentence = ? AND o.start_cp = ?
+    AND o.end_cp = ?`).get(papers[0], legacySpot.block_key, legacySpot.sentence, legacySpot.start_cp, legacySpot.end_cp)
+  const nameRow = { paperId: papers[0], blockKey: legacySpot.block_key, sentence: legacySpot.sentence, start: legacySpot.start_cp, end: legacySpot.end_cp,
+    surface: nameSpot.surface, blockHash: legacySpot.block_hash, kind: 'person' }
+  const namePlan = await service.index.planNameMarks([nameRow, { ...nameRow, start: 0, end: 9999 }], { action: 'mark', ruleVersion: 'names-t1' })
+  assert.deepEqual([namePlan.rows, namePlan.rejected.map(item => item.reason), 'accepted' in namePlan], [1, ['surfaceMismatch'], false])
+  const named = await service.index.writeNameMarks([nameRow], { action: 'mark', actor: 'owner:t', reason: 'BUB-564 worker', ruleVersion: 'names-t1',
+    expect: { rows: namePlan.rows, digest: namePlan.digest } })
+  assert.equal(named.accepted, 1, 'the write accepts the digest planned in the worker')
+  const unnamePlan = await service.index.planNameMarks(null, { action: 'revoke', ruleVersion: 'names-t1' })
+  assert.equal((await service.index.writeNameMarks(null, { action: 'revoke', actor: 'owner:t', reason: 'undo', ruleVersion: 'names-t1',
+    expect: { rows: unnamePlan.rows, digest: unnamePlan.digest } })).accepted, 1)
+  // A judged place turned into a name and back, through the worker: the undo looks the old sense up in the entry files.
+  const entryFile = path.join(root, 'server', 'paper-dictionary', 'otter-data', 'entries', 'w-address.json')
+  mkdirSync(path.dirname(entryFile), { recursive: true })
+  writeFileSync(entryFile, JSON.stringify({ senses: [{ senseId: 'w:address#s1' }] }))
+  const senseAt = () => service.index.db.prepare(`SELECT sense_id, sense_source FROM occurrence WHERE paper_id = ? AND block_key = ? AND sentence = ?
+    AND start_cp = ? AND entry_id = 'w:address'`).get(spot.paper_id, spot.block_key, spot.sentence, spot.start_cp)
+  const judgedAs = { ...senseAt() }
+  const swap = { ...agentAnchor, surface: 'addressed', kind: 'person', old: 'w:address#s1' }
+  const swapPlan = await service.index.planNameMarks([swap], { action: 'replace', ruleVersion: 'names-t2' })
+  const generationThen = service.index.generation
+  const swapped = await service.index.writeNameMarks([swap], { action: 'replace', actor: 'owner:t', reason: 'BUB-564 worker', ruleVersion: 'names-t2',
+    expect: { rows: swapPlan.rows, digest: swapPlan.digest } })
+  assert.deepEqual([swapped.accepted, senseAt().sense_id], [1, null])
+  assert(service.index.generation > generationThen, 'the read side knows the replaced sense')
+  const swapUndo = await service.index.planNameMarks(null, { action: 'revoke', ruleVersion: 'names-t2' })
+  assert.deepEqual([swapUndo.rows, swapUndo.notRestored], [1, []])
+  await service.index.writeNameMarks(null, { action: 'revoke', actor: 'owner:t', reason: 'undo', ruleVersion: 'names-t2',
+    expect: { rows: swapUndo.rows, digest: swapUndo.digest } })
+  assert.deepEqual({ ...senseAt() }, judgedAs)
+  rmSync(entryFile)
   // BUB-561: a sense move through the worker: planned there from the moves file, executed with the dry run's digest.
   const movesFile = path.join(root, 'server', 'paper-dictionary', 'otter-data', 'sense-moves.json')
   mkdirSync(path.dirname(movesFile), { recursive: true })
@@ -2444,6 +2477,7 @@ async function verifyReads(file, rootDir) {
     console.log('ok otter reads: summary, board and passages from the side tables, per audience, in the git shapes')
     return [
       ['otterAt', { paperId: place.paper_id, spans: [span], ...staff }, at],
+      ['nameNear', { paperId: place.paper_id, groupId: place.group_id, word: 'address', before: '', after: '', ...staff }, null],
       ['otterSummary', { entryIds: ['w:address'], ...staff }, summary],
       ['otterBoard', { query: { sort: 'real', level: 'all', q: 'address' }, ...staff }, board],
       ['otterPassages', { entryId: 'w:address', ...staff }, passages],

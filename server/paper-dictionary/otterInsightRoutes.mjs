@@ -4,8 +4,9 @@
 //   GET /api/paper-dictionary/entries/:id/collocations     真题正文里前后常见的词（logDice）
 //   GET /api/paper-dictionary/entries/:id/heard            听力原文里含这个词的句子（时间、录音、连读标记）
 //   GET /api/paper-dictionary/entries/:id/co-options       完形里常和它同组做选项的词
+//   GET /api/paper-dictionary/name-near                    听力原文里点的词是不是人名、地名（BUB-564）
 // 全部只读 otter.sqlite；索引没启用时返回 503，前端整节不出。搭配和完形同组请求时不算，只读 worker 全库预算的结果。
-// 五个都在 worker 线程里算（otterInsightsWorker.mjs），主线程只转发（heard 另缓存结果）：12-11 生产事故里，元数据在主线程同步读
+// 都在 worker 线程里算（otterInsightsWorker.mjs），主线程只转发（heard 另缓存结果）：12-11 生产事故里，元数据在主线程同步读
 // （169 MB，卡 7.6 s）、分档在主线程按卷算（52 s 里 40 多次 100–150 ms）；heard 不读元数据，但冷盘上查 occurrence 加读讲评
 // 文件也在主线程卡过 3.2 s（12-11 20:56 PT）。主线程上只剩 heard 的连读标记（选中的几句）。
 import { createHash } from 'node:crypto'
@@ -360,6 +361,17 @@ export function createOtterInsightRoutes({ now = () => Date.now(), bandsMinInter
         runNamed('vocab-report:send', () => send(response, 200, body, { 'server-timing': `worker;dur=${(performance.now() - asked).toFixed(1)}` }))
       }))
     })),
+    // 听力原文里点的词是不是人名、地名（BUB-564）：没有卷面坐标，拿词和前后文在这个题组的录音稿里找。要登录；看不到的卷当没有。
+    defineRoute('GET', /^\/api\/paper-dictionary\/name-near$/, guard(({ response, url, context, viewer, insights }) => {
+      if (context.authMode === 'enforced' && !context.session?.userId) return send(response, 401, { error: '请先登录后再查词', code: 'not_authenticated' })
+      const [paperId, groupId, word, before, after] = ['paper', 'group', 'w', 'before', 'after'].map(name => url.searchParams.get(name) ?? '')
+      if (!ID.test(paperId) || !groupId || groupId.length > 300 || !word || word.length > 60 || before.length > 200 || after.length > 200) {
+        return send(response, 400, { error: '参数不对' })
+      }
+      if (isHidden(paperId)) return send(response, 200, { nameMark: null })
+      return insights.call(context.otterIndex, 'nameNear', { paperId, groupId, word, before, after, staff: viewer.staff })
+        .then(nameMark => send(response, 200, { nameMark }))
+    }, { needsMeta: false })),
     defineRoute('GET', /^\/api\/paper-dictionary\/group-difficulty$/, guard(({ response, context, viewer }) => {
       const result = groupBands(context, viewer)
       // 首页也会来（比词条页早）：顺带把预算调度起起来。

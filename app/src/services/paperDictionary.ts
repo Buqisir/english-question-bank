@@ -235,6 +235,15 @@ export async function searchOtterEntry(query: string, signal: AbortSignal): Prom
   return { entryId, alternatives }
 }
 
+/** 听力原文里点的词是不是人名、地名（BUB-564）：没有卷面坐标，给词和前后文，服务器在这个题组的录音稿里找。 */
+export async function fetchNameNear(place: { paperId: string; groupId: string; word: string; before: string; after: string },
+  signal: AbortSignal): Promise<OtterNameMark | null> {
+  const params = new URLSearchParams({ paper: place.paperId, group: place.groupId, w: place.word, before: place.before, after: place.after })
+  const response = await apiFetch(`/api/paper-dictionary/name-near?${params}`, { signal })
+  if (!response.ok) throw await apiErrorFromResponse(response)
+  return (await readJsonResponse<{ nameMark: OtterNameMark | null }>(response)).nameMark
+}
+
 /** 拆词卡（BUB-518）：獭獭词典没有词条的派生词。parts 只在拆法可信时给；base 是能点过去的课标词条。 */
 export type WordBreakdown = {
   word: string

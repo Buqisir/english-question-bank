@@ -5,17 +5,18 @@
  * - 词形还原和候选交给 /api/paper-dictionary/search（规划线程 2026-12-10：不用 /entry?w= 直查），再读词条。
  * - 卡片和卷面同一张（DictionaryEntry quick）；桌面贴着选区浮出（SelectionOverlay），手机进底部抽屉（DockedSheet），
  *   上拉是完整词条；桌面「完整词条」新开词条页，不打断正在听的这一段。
- * - 不判本文义（没有句子坐标）；不改原文 DOM。
+ * - 不判本文义（没有句子坐标）；给了 source（哪份卷哪个题组的录音稿）时，按词和前后文查这一处是不是人名、地名（BUB-564）。不改原文 DOM。
  */
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { wordAtSelection, type WordToken } from '../../../../shared/paper-dictionary/wordToken.mjs'
-import { fetchOtterEntry, searchOtterEntry, type OtterEntry, type OtterEntryLink } from '../../services/paperDictionary'
+import { fetchNameNear, fetchOtterEntry, searchOtterEntry, type OtterEntry, type OtterEntryLink, type OtterNameMark } from '../../services/paperDictionary'
 import { ApiError } from '../../services/httpClient'
 import { paintLookupWord } from '../paper-browse/selection/focusWord'
 import { SelectionOverlay } from '../paper-browse/selection/SelectionOverlay'
 import { DictionaryEntry } from './DictionaryEntry'
 import { breakdownContextOf, notFoundText, precedingWordOf, textAround } from './breakdownContext'
+import { isNameOnly } from './nameCard'
 import { WordBreakdown } from './WordBreakdown'
 import { Button, ButtonLink } from '../../shared-ui/Button'
 import { DockedSheet, type DockedSheetSnap } from '../../shared-ui/DockedSheet'
@@ -41,14 +42,24 @@ type Lookup = {
   anchor: { x: number; y: number } | null
   status: 'loading' | 'ready' | 'not-found' | 'error' | 'warming'
   entry: OtterEntry | null
+  nameMark: OtterNameMark | null
   alternatives: OtterEntryLink[]
 }
+
+// 名字标记和词条一起取；词条先到时最多再等这么久，过了就当普通词出卡（不先出 full 再换成 Fuller）。
+const NAME_WAIT_MS = 800
+const NAME_CONTEXT = 120
 
 function wordHref(entryId: string) {
   return `?${new URLSearchParams({ view: 'word', w: entryId })}`
 }
 
-export function useTextWordLookup({ hostRef, enabled: wanted = true }: { hostRef: RefObject<HTMLElement | null>; enabled?: boolean }): ReactNode {
+export function useTextWordLookup({ hostRef, enabled: wanted = true, source }: {
+  hostRef: RefObject<HTMLElement | null>
+  enabled?: boolean
+  /** 这段原文是哪份卷哪个题组的录音稿。 */
+  source?: { paperId: string; groupId: string }
+}): ReactNode {
   // 词典接口要登录：分享页（不在登录门里，没有登录租约）不查，免得学生每选一个词都弹报错。
   const lease = useAuthLease()
   const enabled = wanted && lease !== null
@@ -65,21 +76,28 @@ export function useTextWordLookup({ hostRef, enabled: wanted = true }: { hostRef
     setLookup(null)
   }, [])
 
+  const { paperId, groupId } = source ?? {}
   const run = useCallback(async (token: WordToken, extend: Lookup['extend'], range: Range, anchor: Lookup['anchor']) => {
     const { surface: word, abbreviation } = token
     abortRef.current?.abort()
     const controller = new AbortController()
     abortRef.current = controller
     setSnap('peek')
-    setLookup({ word, token, extend, range, anchor, status: 'loading', entry: null, alternatives: [] })
+    setLookup({ word, token, extend, range, anchor, status: 'loading', entry: null, nameMark: null, alternatives: [] })
+    const around = textAround(range)
+    const naming = paperId && groupId ? fetchNameNear({ paperId, groupId, word,
+      before: around.text.slice(0, around.start - extend.before).slice(-NAME_CONTEXT),
+      after: around.text.slice(around.end + extend.after).slice(0, NAME_CONTEXT) }, controller.signal).catch(() => null) : null
     try {
       // 缩写（10 am、LED）按表给词条，表里没有词条的看拆词卡；不按字母去查（am → be）。
       const found = !abbreviation ? await searchOtterEntry(word, controller.signal)
         : abbreviation.entryId ? { entryId: abbreviation.entryId, alternatives: [] } : null
       const entry = found ? await fetchOtterEntry(found.entryId, controller.signal) : null
+      const nameMark = entry && naming
+        ? await Promise.race([naming, new Promise<null>(resolve => { window.setTimeout(resolve, NAME_WAIT_MS, null) })]) : null
       if (controller.signal.aborted) return
       setLookup(prev => prev && prev.range === range ? {
-        ...prev, status: entry ? 'ready' : 'not-found', entry, alternatives: found?.alternatives ?? [],
+        ...prev, status: entry ? 'ready' : 'not-found', entry, nameMark, alternatives: found?.alternatives ?? [],
       } : prev)
     } catch (error) {
       if (controller.signal.aborted) return
@@ -89,7 +107,7 @@ export function useTextWordLookup({ hostRef, enabled: wanted = true }: { hostRef
       const status = code === 503 ? 'warming' : code === 404 ? 'not-found' : 'error'
       setLookup(prev => prev && prev.range === range ? { ...prev, status } : prev)
     }
-  }, [])
+  }, [paperId, groupId])
 
   // 抬手、松键时看选区：只认宿主里的一个完整英文词。
   useEffect(() => {
@@ -161,10 +179,12 @@ export function useTextWordLookup({ hostRef, enabled: wanted = true }: { hostRef
   useEffect(() => (range && extend && word && paintLookupWord(range, extend.before, extend.after, word)) || undefined, [range, extend, word])
 
   if (!lookup || typeof document === 'undefined') return null
-  const { entry } = lookup
+  const { entry, nameMark } = lookup
+  const nameOnly = Boolean(nameMark) && isNameOnly(lookup.word, entry?.headword)
+  const openText = nameOnly && entry ? <>看 <span lang="en">{entry.headword}</span> 的词条</> : '完整词条'
   const quick = (
     <DictionaryEntry
-      density="quick" entry={entry} leadSenseId={lookup.token.abbreviation?.senseId} onClose={close}
+      density="quick" entry={entry} leadSenseId={lookup.token.abbreviation?.senseId} nameMark={nameMark} onClose={close}
       surface={lookup.word}
       before={precedingWordOf(lookup.range)}
       alternatives={lookup.alternatives}
@@ -174,8 +194,8 @@ export function useTextWordLookup({ hostRef, enabled: wanted = true }: { hostRef
         {(lookup.status === 'error' || lookup.status === 'warming') && <Notice kind="error" action={{ label: '重试', onClick: () => { void run(lookup.token, lookup.extend, lookup.range, lookup.anchor) } }}>{lookup.status === 'warming' ? '词典正在加载，请稍后再试' : '没查到，网络不太稳'}</Notice>}
       </>}
       actions={entry ? (narrow
-        ? <Button size="sm" tone="strong" onClick={() => setSnap('full')}>完整词条</Button>
-        : <ButtonLink size="sm" tone="strong" href={wordHref(entry.entryId)} target="_blank" rel="noopener">完整词条</ButtonLink>)
+        ? nameOnly && snap !== 'peek' ? null : <Button size="sm" tone="strong" onClick={() => setSnap('full')}>{openText}</Button>
+        : <ButtonLink size="sm" tone="strong" href={wordHref(entry.entryId)} target="_blank" rel="noopener">{openText}</ButtonLink>)
         : null}
       menu={null}
     />
@@ -184,7 +204,7 @@ export function useTextWordLookup({ hostRef, enabled: wanted = true }: { hostRef
     return createPortal(
       <DockedSheet label="查词" snap={snap} onSnapChange={setSnap} className="otter-sheet"
         hints={{ peek: '', half: '', full: '' }} peek={quick}>
-        {entry ? <DictionaryEntry density="full" headless entry={entry} leadSenseId={lookup.token.abbreviation?.senseId} surface={lookup.word} /> : null}
+        {entry ? <DictionaryEntry density="full" headless={!nameOnly} entry={entry} leadSenseId={lookup.token.abbreviation?.senseId} nameMark={nameMark} surface={lookup.word} /> : null}
       </DockedSheet>,
       document.body,
     )
