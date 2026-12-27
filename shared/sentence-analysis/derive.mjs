@@ -344,6 +344,9 @@ export function unitDisplayLabel(analysis, unitOrId) {
   } else if (unit.role === 'object' && unit.form !== 'clause' && sameLayer(analysis, unit, 'indirect-object').length > 0) {
     label = '直接宾语'
   }
+  // it 占了前面的位置，后面这个才是真的：名字里直接写明。
+  if (unit.form !== 'clause' && unit.obstacles?.includes('postponed-subject')) label = label.replace(/^主语/, '真正主语')
+  if (unit.form !== 'clause' && unit.obstacles?.includes('postponed-object')) label = label.replace(/^宾语/, '真正宾语')
   const marks = unit.marks || []
   if (marks.includes('direct-speech')) label = `${label}（${markLabel('direct-speech')}）`
   if (marks.includes('explanatory')) label = markLabel('explanatory')
@@ -1072,6 +1075,8 @@ export function unitBubble(analysis, unitId) {
     || (unit.form === 'clause' ? analysis.restores.find((restore) => analysis.units.some((child) => child.id === restore.unitId && child.parentId === unit.id && child.connector)) : null)
   const points = teachingPoints(analysis).filter(item => item.unitId === unitId && item.rule)
   const point = points.find(item => item.attention === 'priority') || points.find(item => item.attention === 'on-demand')
+    // Its capsule is the only entry to this rule: 真正主语 has no second chip below the words.
+    || points.find(item => ['postponed-subject', 'postponed-object'].includes(item.obstacle))
   let body = point ? point.rule : unitBody(analysis, unit)
   // The voice line names the same partner and says more, so it takes the
   // relation line's place.

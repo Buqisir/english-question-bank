@@ -175,11 +175,25 @@ export function canEnterUnit(analysis: SentenceAnalysisV1, unitId: string) {
     && (lineRole(unit) !== null || hasPersistentLabel(analysis, unit)))
 }
 
-export type LegendRole = 'trunk' | 'object' | 'adverbial' | 'attributive' | 'complement'
+// Connector words whose △ shows in this reading scope.
+export function visibleConnectors(analysis: SentenceAnalysisV1, scopeId: string | null = null) {
+  const ids = new Set(selectableUnits(analysis, scopeId).map(unit => unit.id))
+  return analysis.units.filter(unit => unit.connector && (ids.has(unit.id) || ids.has(connectorTarget(analysis, unit).id)))
+}
 
-export function legendRolesIn(units: Unit[]) {
+export type LegendRole = 'trunk' | 'object' | 'complement' | 'attributive' | 'adverbial' | 'connector'
+
+const legendUnits = (analysis: SentenceAnalysisV1, scopeId: string | null) =>
+  [...visibleRoleUnits(analysis, scopeId), ...visibleConnectors(analysis, scopeId)]
+
+export function legendRolesIn(analysis: SentenceAnalysisV1, scopeId: string | null) {
+  return rolesOf(legendUnits(analysis, scopeId))
+}
+
+function rolesOf(units: Unit[]) {
   const roles = new Set<LegendRole>()
   for (const unit of units) {
+    if (unit.connector) roles.add('connector')
     if (unit.role === 'subject' || unit.role === 'predicate') roles.add('trunk')
     const role = lineRole(unit)
     if (role === 'object' || role === 'adverbial' || role === 'attributive' || role === 'complement') roles.add(role)
@@ -191,8 +205,20 @@ export function legendRolesIn(units: Unit[]) {
 // enter, so the legend's width (and the explanation slot beside it) never
 // changes while the card is open.
 export function sentenceLegendRoles(analysis: SentenceAnalysisV1) {
+  return rolesOf(unitsInEveryLayer(analysis))
+}
+
+function unitsInEveryLayer(analysis: SentenceAnalysisV1) {
   const scopes = [null, ...analysis.units.filter(unit => canEnterUnit(analysis, unit.id)).map(unit => unit.id)]
-  return legendRolesIn(scopes.flatMap(scopeId => visibleRoleUnits(analysis, scopeId)))
+  return scopes.flatMap(scopeId => legendUnits(analysis, scopeId))
+}
+
+// 宾语和表语共用波浪线；这句只有其中一种时，图例就写那一种的名字。
+export function legendLabel(analysis: SentenceAnalysisV1, role: GrammarFilter) {
+  if (role !== 'object') return ROLE_LABELS[role]
+  const roles = unitsInEveryLayer(analysis).filter(unit => lineRole(unit) === 'object').map(unit => unit.role)
+  if (!roles.includes('predicative')) return '宾语'
+  return roles.every(item => item === 'predicative') ? '表语' : ROLE_LABELS.object
 }
 
 export function outgoingRelations(analysis: SentenceAnalysisV1, unitId: string) {
@@ -230,7 +256,7 @@ export function relationFallback(analysis: SentenceAnalysisV1, kind: string, tar
 }
 
 export const ROLE_LABELS: Record<GrammarFilter, string> = {
-  trunk: '主语和谓语', subject: '主语', predicate: '谓语', object: '宾语／表语', adverbial: '状语', attributive: '定语', complement: '补语',
+  trunk: '主语和谓语', subject: '主语', predicate: '谓语', object: '宾语／表语', adverbial: '状语', attributive: '定语', complement: '补语', connector: '连接词',
 }
 
 // Keep grammatical roles intact: predicatives remain 表语, not 主补/宾补.
@@ -238,13 +264,19 @@ export function lineRole(unit: Unit): LineKind | null {
   if (unit.connector || unit.role === 'nonfinite-verb') return null
   if (unit.role === 'indirect-object' || unit.role === 'predicative') return 'object'
   if (unit.role === 'subject-complement' || unit.role === 'object-complement') return 'complement'
-  return unit.role && Object.hasOwn(ROLE_LABELS, unit.role) ? unit.role as LineKind : null
+  return unit.role && unit.role !== 'connector' && Object.hasOwn(ROLE_LABELS, unit.role) ? unit.role as LineKind : null
 }
 
 
 export function matchesGrammarFilter(unit: Unit, filter: GrammarFilter) {
+  if (filter === 'connector') return Boolean(unit.connector)
   const role = lineRole(unit)
   return filter === 'trunk' ? role === 'subject' || role === 'predicate' : role === filter
+}
+
+/** 图例选中一类时，这一层里属于这一类的单元。 */
+export function filteredUnits(analysis: SentenceAnalysisV1, scopeId: string | null, filter: GrammarFilter) {
+  return legendUnits(analysis, scopeId).filter(unit => matchesGrammarFilter(unit, filter))
 }
 
 // Difficulty flags shown in a reading scope. A word-level difficulty is about

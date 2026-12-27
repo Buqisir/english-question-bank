@@ -1,7 +1,10 @@
 export type LineKind = 'subject' | 'predicate' | 'object' | 'adverbial' | 'attributive' | 'complement'
-export type GrammarFilter = LineKind | 'trunk'
+export type GrammarFilter = LineKind | 'trunk' | 'connector'
 export type UnderlineRun = { first: number; last: number; left: number; right: number }
 export type UnderlinePath = { kind: LineKind; d: string; dash?: string; unitId?: string; active?: boolean; run?: UnderlineRun }
+
+/** 连接词的小三角；图例里的样子也用它。 */
+export const TRIANGLE = 'M 3.3 11.5 C 4.2 8.7 5.9 5.8 7.4 2.5 C 7.8 1.7 8.2 1.9 8.7 2.8 C 9.8 5.2 11.2 8.2 12.9 11.2 C 13.5 12.2 12.9 12.6 11.8 12.6 C 8.8 12.9 5.6 12.6 2.6 12'
 
 // Hover is paint only and never repaints the stroke layer, so the hovered
 // unit's stroke is marked in place. Both the sentence and the stroke layer

@@ -318,6 +318,7 @@ try {
       legend: document.querySelectorAll('.sa-legend').length,
       pressed: document.querySelector('.sa-main-btn')?.getAttribute('aria-pressed'),
       hit: [...document.querySelectorAll('.sa-zh-hit')].map((node) => node.textContent),
+      loud: [...document.querySelectorAll('.sa-token:not([data-quiet])')].map((node) => node.firstChild.textContent).join(' '),
       stepper: document.querySelectorAll('.sa-stepper, .sa-single-difficulty').length,
     }
   })
@@ -326,6 +327,7 @@ try {
   check('main focus uses word strokes and highlights without relationship wires or a bubble', main.relations === 0 && main.bubble === 0, JSON.stringify(main))
   check('the card has a compact role legend', main.legend === 1, String(main.legend))
   check('定位主句 is pressed on the main clause', main.pressed === 'true', JSON.stringify(main))
+  check('定位主句 sets everything but the trunk back a step', main.loud === main.text, main.loud)
   check('main focus highlights the trunk in the translation', main.hit.join('') === '委员会推迟了决定', JSON.stringify(main.hit))
   check('a sentence without reading obstacles shows no difficulty stepper', main.stepper === 0, String(main.stepper))
   const lines = await page.evaluate(() => {
@@ -412,9 +414,10 @@ try {
   const focused = await page.evaluate(() => ({
     decision: [...document.querySelectorAll('[data-sa-token]')].find((node) => node.firstChild.textContent === 'decision')?.dataset.saState,
     hit: [...document.querySelectorAll('.sa-zh-hit')].map((node) => node.textContent).join(''),
-    guides: [...document.querySelectorAll('.sa-guides')].map((node) => getComputedStyle(node).animationName),
+    guides: [...document.querySelectorAll('.sa-relations > .sa-guides')].map((node) => getComputedStyle(node).animationName),
     drawn: document.querySelectorAll('.sa-relations [pathLength]').length,
     current: [...document.querySelectorAll('.sa-label[data-current]')].map((node) => node.textContent),
+    quiet: document.querySelectorAll('[data-quiet]').length,
     opacity: [...document.querySelectorAll('.sa-token, .sa-label:not([data-yield])')].map((node) => Number(getComputedStyle(node).opacity)),
   }))
   const clauseBubble = await bubbleState()
@@ -423,7 +426,7 @@ try {
   check('the clause is focused, its head is related and its label is current', focused.decision === 'related' && focused.current.join() === '定语从句', JSON.stringify(focused))
   check('the translation highlights the clause', focused.hit === '原定于上周做出的', focused.hit)
   check('new guide lines fade in instead of being drawn', focused.guides.length > 0 && focused.guides.every((name) => name === 'sa-fade') && focused.drawn === 0, JSON.stringify(focused))
-  check('unfocused text is never faded', focused.opacity.every((value) => value === 1), JSON.stringify(focused.opacity.filter((value) => value !== 1).slice(0, 3)))
+  check('unfocused text is never faded', focused.quiet === 0 && focused.opacity.every((value) => value === 1), JSON.stringify(focused.opacity.filter((value) => value !== 1).slice(0, 3)))
   check('the explanation is announced politely', (await page.evaluate(() => window.__announced.at(-1))) === '定语从句：which 在从句中作主语', await page.evaluate(() => window.__announced.at(-1)))
   await page.mouse.move(0, 0)
   await page.waitForTimeout(400)
@@ -464,7 +467,7 @@ try {
   check('the connector marker selects the clause and keeps its explanation', await page.getByRole('button', { name: 'which：定语从句', exact: true }).getAttribute('aria-pressed') === 'true')
   check('connector words never carry a second role underline', await page.locator('[data-sa-connector][data-sa-line]').count() === 0)
   await page.locator('[data-sa-token]').filter({ hasText: /^proposal$/ }).click()
-  await page.getByRole('button', { name: 'if：条件状从', exact: true }).click()
+  await page.getByRole('button', { name: 'if：条件状语从句', exact: true }).click()
   await waitBubble('省略了上文已有或能推知的词')
   const after = await metrics()
   const shifted = before.tokens.find((token, index) => !after.tokens[index] || Math.abs(token.left - after.tokens[index].left) > 0.5 || Math.abs(token.top - after.tokens[index].top) > 0.5)
@@ -570,7 +573,7 @@ try {
     document.execCommand('copy')
     return text
   })
-  check('copying the sentence omits labels and brackets', copied.includes('The committee has postponed') && !copied.includes('定语从句') && !copied.includes('条件状从') && !copied.includes('['), copied)
+  check('copying the sentence omits labels and brackets', copied.includes('The committee has postponed') && !copied.includes('定语从句') && !copied.includes('条件状语从句') && !copied.includes('['), copied)
 
   await page.evaluate(() => window.getSelection().removeAllRanges())
   await page.locator('[data-sa-label="c1"]').click()
@@ -581,7 +584,7 @@ try {
     background: getComputedStyle(document.querySelector('.sa-main-btn')).backgroundColor,
     pulse: [...document.querySelectorAll('.sa-guides[data-locate] .sa-fill[data-state="focused"]')].map((node) => getComputedStyle(node).animationName),
   }))
-  check('定位主句 shows pressed and pulses the trunk when already on the main clause', located.background !== 'rgba(0, 0, 0, 0)' && located.pulse.length === 3 && located.pulse.every((name) => name === 'sa-locate'), JSON.stringify(located))
+  check('定位主句 shows pressed and sweeps the trunk again when already on the main clause', located.background !== 'rgba(0, 0, 0, 0)' && located.pulse.length === 3 && located.pulse.every((name) => name === 'sa-sweep'), JSON.stringify(located))
 
   await page.locator('[data-sa-label="c1"]').click()
   await waitBubble('which 在从句中作主语')

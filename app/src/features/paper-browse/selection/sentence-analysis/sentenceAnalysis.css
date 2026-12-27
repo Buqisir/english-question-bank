@@ -47,7 +47,8 @@
   --sa-micro: var(--motion-micro, 80ms);
   --sa-fast: var(--motion-fast, 120ms);
   --sa-base: var(--motion-base, 160ms);
-  --sa-locate-duration: 480ms;
+  /* 退到后面的字（看内部时这一层以外的、定位主句时主干以外的）：浅一档，白底上仍有 4.7 : 1，照样读得清。 */
+  --sa-quiet: #6b767c;
 }
 
 .paper-selection-card.paper-sentence-analysis {
@@ -183,7 +184,7 @@
   line-height: 1.6;
   background: var(--sa-state-bg);
   box-shadow: 0 -3px 0 var(--sa-state-bg), 0 3px 0 var(--sa-state-bg);
-  transition: background var(--sa-micro) var(--sa-ease-hover), box-shadow var(--sa-micro) var(--sa-ease-hover);
+  transition: color var(--sa-base) var(--sa-ease-hover), background var(--sa-micro) var(--sa-ease-hover), box-shadow var(--sa-micro) var(--sa-ease-hover);
 }
 
 .sa-token {
@@ -231,6 +232,15 @@
 .sa-token[data-keyboard="true"] {
   outline: 1px dashed var(--sa-ink);
   outline-offset: 2px;
+}
+
+/* 平时点一个成分，别的词不变淡；只有进了内部、定位主句才让别处退后。 */
+.sa-translation-body > * {
+  transition: color var(--sa-base) var(--sa-ease-hover);
+}
+.sa-token[data-quiet],
+.sa-translation-body > [data-quiet] {
+  color: var(--sa-quiet);
 }
 
 /* The cleft frame (It was … that) can be taken away, so it reads fainter. */
@@ -516,22 +526,20 @@
   stroke-linejoin: round;
 }
 
+/* 线的深浅只说一件事：深 = 句子骨架（主、谓、宾、表、补，五种基本句型里的成分），浅 = 修饰（定、状）。
+   图例用同样两档，看一眼就能对上。 */
 .sa-underline {
-  stroke: var(--sa-muted);
+  stroke: var(--sa-ink-soft);
   stroke-width: 1.5px;
-  opacity: .95;
 }
 
 .sa-underline[data-kind="predicate"] {
-  stroke: var(--sa-ink-soft);
   stroke-width: 1.75px;
-  opacity: .95;
 }
 
-/* The trunk reads first; other roles stay legible but recede until the
-   reader selects them, picks their legend item, or hovers them. */
-.sa-underline:is([data-kind="object"], [data-kind="adverbial"], [data-kind="attributive"], [data-kind="complement"]):not([data-active]) {
-  opacity: .5;
+/* Modifiers recede until the reader selects them, picks their legend item, or hovers them. */
+.sa-underline:is([data-kind="adverbial"], [data-kind="attributive"]):not([data-active]) {
+  opacity: .6;
   transition: opacity var(--sa-micro) var(--sa-ease-hover);
 }
 
@@ -549,18 +557,29 @@
   fill: var(--sa-green-wash);
 }
 
-.sa-guides[data-locate] {
+/* motion-signature：荧光笔从左往右划过去，一笔接一笔，译文同时划（highlighter.ts 按长短分时间）。
+   比全站的 --motion-* 慢，因为它就是在带着眼睛从头读到尾；关掉动效时直接是划好的样子。 */
+.sa-underlay .sa-guides {
   animation: none;
 }
 
-.sa-guides[data-locate] .sa-fill[data-state="focused"] {
-  animation: sa-locate var(--sa-locate-duration) ease-out;
+.sa-underlay .sa-fill[data-state="focused"] {
+  animation: sa-sweep var(--sa-stroke-ms) linear var(--sa-stroke-wait) backwards;
 }
 
-@keyframes sa-locate {
-  0%, 30% { fill: #ffda80; }
-  100% { fill: var(--sa-green-wash); }
+.sa-underlay .sa-fill:is([data-state="related"], [data-state="subject"]) {
+  animation: sa-fade var(--sa-base) var(--sa-ease);
 }
+
+@keyframes sa-sweep {
+  from { clip-path: inset(-1px 100% -1px -1px); }
+  to { clip-path: inset(-1px); }
+}
+
+@keyframes sa-sweep-zh {
+  from { background-size: 0 100%; }
+}
+
 
 /* The arrow's target must hold its own beside the focus wash. */
 .sa-fill[data-state="related"] {
@@ -618,11 +637,11 @@ from { opacity: 0; }
 }
 
 .sa-zh-hit {
+  padding-block: 2px;
   border-radius: 4px;
-  background: var(--sa-green-wash);
+  background: linear-gradient(var(--sa-green-wash), var(--sa-green-wash)) no-repeat 0 0 / 100% 100%;
   color: var(--sa-ink);
-  box-shadow: 0 -2px 0 var(--sa-green-wash), 0 2px 0 var(--sa-green-wash);
-  transition: background var(--sa-micro) var(--sa-ease-hover);
+  animation: sa-sweep-zh var(--sa-stroke-ms) linear var(--sa-stroke-wait) backwards;
 }
 
 /* Status lines and the difficulty stepper */
@@ -756,6 +775,10 @@ from { opacity: 0; }
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+/* 和句子里的两档一样：骨架深，修饰浅；三角和句子里的一样是绿的。 */
+.sa-legend-stroke:is([data-kind="adverbial"], [data-kind="attributive"]) path { opacity: .6; }
+.sa-legend-item[aria-pressed=true] .sa-legend-stroke path { opacity: 1; }
+.sa-legend-item:not(:disabled) .sa-legend-stroke[data-kind="connector"] path { stroke: var(--sa-label-ink); stroke-width: 2; }
 .sa-legend-pair { display: flex; gap: 12px; }
 .sa-legend-pair > span { display: flex; flex-direction: column; align-items: center; }
 
@@ -975,11 +998,11 @@ from { opacity: 0; }
 .sa-detail-strip {
   box-sizing: border-box;
   flex: 1 1 auto;
-  align-self: stretch;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  min-height: 100%;
+  /* 一句解释就一行高，不撑满给长解释留的地方。 */
+  min-height: 32px;
   border-radius: var(--eqb-radius-control);
   background: var(--eqb-color-bg);
   transition: background-color var(--sa-base) var(--sa-ease);
@@ -1103,16 +1126,22 @@ from { opacity: 0; }
   user-select: none;
 }
 .sa-restore-controls .sa-local-restore-label { margin-right: 0; }
+/* 词还在挪的时候标签的位置没定，这一排等挪完了再出来，不然会先压在旁边的标签上。 */
+.sa-restore-controls { transition: opacity var(--sa-base) var(--sa-ease); }
+.sa-sentence[data-sa-moving] .sa-restore-controls { opacity: 0; transition: none; }
 
 @media (max-width: 479px) {
 .paper-sentence-analysis .sa-head { top: -12px; gap: 4px; }
   .sa-kicker > svg, .sa-main-btn > svg { display: none; }
-  .sa-legend-item { padding-left: 6px; padding-right: 6px; }
+  /* 六类成分加连接词都有时，360 宽也排得下一行。 */
+  .sa-legend { gap: 0; }
+  .sa-legend-item { padding-left: 4px; padding-right: 4px; }
+  .sa-legend-stroke { width: 26px; }
   .sa-legend-pair { gap: 8px; }
   /* 手机上图例和解释轮流用同一行：点开成分时图例让开，关掉就回来，卡不变高。 */
   .sa-detail-row { display: grid; }
   .sa-detail-row > * { grid-area: 1 / 1; min-width: 0; }
-  .sa-detail-row > .sa-legend { margin-left: -6px; z-index: 1; transition: opacity var(--sa-fast) var(--sa-ease-hover); }
+  .sa-detail-row > .sa-legend { margin-left: -4px; z-index: 1; transition: opacity var(--sa-fast) var(--sa-ease-hover); }
   .sa-detail-row:has(.sa-bubble-docked, .sa-enter-action) > .sa-legend { opacity: 0; visibility: hidden; }
   /* 进了内部、还没点成分时，这一行留给图例；返回走卡头的「原句」。 */
   .sa-detail-row:not(:has(.sa-bubble-docked, .sa-enter-action)) .sa-detail-strip { visibility: hidden; }

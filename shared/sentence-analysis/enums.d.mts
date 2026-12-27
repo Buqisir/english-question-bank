@@ -30,7 +30,6 @@ export function senseLabel(sense: string | null | undefined): string
 export function obstacleLabel(obstacle: string): string
 export function markLabel(mark: string): string
 export function connectorLabel(kind: string): string
-export function clauseChipLabel(unit: Unit): string
 export function clauseTitleLabel(unit: Unit): string
 export function adverbialRoleLabel(unit: Unit): string
 export function nonfiniteLabel(unit: Unit): string

@@ -277,12 +277,7 @@ function hasMark(unit, mark) {
   return Boolean(unit?.marks?.includes(mark))
 }
 
-export function clauseChipLabel(unit) {
-  if (unit?.role === 'adverbial' && unit.sense) return `${senseLabel(unit.sense)}状从`
-  if (unit?.role === 'attributive' && hasMark(unit, 'non-restrictive')) return '非限制性定从'
-  return CLAUSE_ROLE_LABELS[unit?.role] || '从句'
-}
-
+// 从句名写全称（时间状语从句），和定语从句、宾语从句一样；不写老师口头的「状从」「定从」。
 export function clauseTitleLabel(unit) {
   if (unit?.role === 'adverbial' && unit.sense) return `${senseLabel(unit.sense)}状语从句`
   if (unit?.role === 'attributive' && hasMark(unit, 'non-restrictive')) return '非限制性定语从句'
@@ -317,7 +312,7 @@ function phraseLike(unit) {
 }
 
 export function unitChipLabel(unit) {
-  if (unit.form === 'clause') return clauseChipLabel(unit)
+  if (unit.form === 'clause') return clauseTitleLabel(unit)
   if (unit.form === 'absolute' || unit.form === 'with-complex') return complexLabel(unit)
   if (phraseLike(unit)) return nonfiniteLabel(unit)
   if (unit.role === 'adverbial' && unit.sense) return `${senseLabel(unit.sense)}状语`
