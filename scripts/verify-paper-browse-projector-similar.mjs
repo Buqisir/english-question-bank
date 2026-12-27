@@ -23,12 +23,29 @@ const actorScope = { authMode: 'enforced', userId: actor.id, role: actor.role, a
 const card = id => ({ id, title: id, groupType: 'reading', questionIds: [], canonicalPaperId: 'paper-other', draftPaperButtonState: 'add', canAddToDraftPaper: true })
 const candidates = ['group-candidate-1', 'group-candidate-2']
 
+// 阅读 A 三道题的最小讲评：正确项各有两处依据，用来看依据虚线。
+const readingA = asset.content.groups[group('reading-a')]
+const evidence = [['para-2022-ii-reading-a-6', 'We offer scholarships to low-income schools and youth organizations'],
+  ['para-2022-ii-reading-a-9', 'We require one chaperone']]
+  .map(([paragraphId, quote], index) => ({ role: index ? 'supporting' : 'primary', paragraphId, quote, anchor: quote }))
+const readingAnalysis = {
+  schemaVersion: 'reading-choice-analysis-v1', paperId, sourceAssetVersion: asset.paper.assetVersion,
+  targetGroups: [group('reading-a')], meta: { reviewStatus: 'reviewed' },
+  groups: { [group('reading-a')]: { overview: '介绍儿童博物馆的团体活动。', discourseStructure: { summary: '分项说明。', paragraphs: [] } } },
+  questions: Object.fromEntries(readingA.questionIds.map(id => [id, {
+    skill: { primary: 'detail' }, questionFocus: '细节理解', stemTranslationZh: '题干译文', locationParaphrases: [],
+    optionAnalysis: asset.content.questions[id].options.map(option => option.label === { [question(21)]: 'C', [question(22)]: 'C', [question(23)]: 'D' }[id]
+      ? { label: option.label, optionTranslationZh: '译文', status: 'correct', evidence }
+      : { label: option.label, optionTranslationZh: '译文', status: 'wrong', trap: { primaryType: 'unsupportedClaim', claim: option.text, explanation: '原文没有提到。' } }),
+  }])),
+}
+
 const server = await createServer({ root: new URL('../app', import.meta.url).pathname, server: { host: '127.0.0.1', port: 0 } })
 await server.listen()
 const origin = server.resolvedUrls.local[0]
 const browser = await chromium.launch({ headless: true, channel: 'chromium' })
 
-async function scenario(name, target, verify, { width = 1470, similarFailures = 0 } = {}) {
+async function scenario(name, target, verify, { width = 1470, similarFailures = 0, analysis = null } = {}) {
   const context = await browser.newContext({ viewport: { width, height: 801 }, reducedMotion: 'reduce' })
   const page = await context.newPage()
   page.setDefaultTimeout(15000)
@@ -50,7 +67,8 @@ async function scenario(name, target, verify, { width = 1470, similarFailures = 
     if (url.pathname.startsWith('/api/draft-papers')) return route.fulfill({ status: 400, json: { error: 'fixture definite reject' } })
     return route.fulfill({ status: 404, json: {} })
   })
-  await page.route('**/paper-assets/**', route => route.fulfill({ status: 404, body: '' }))
+  await page.route('**/paper-assets/**', route => analysis && route.request().url().includes('/analyses/reading-choice-analysis-v1.json')
+    ? route.fulfill({ json: analysis }) : route.fulfill({ status: 404, body: '' }))
   try {
     await page.goto(`${origin}?${new URLSearchParams({ view: 'paper-browse', paperId, version: 'v1', ...target })}`)
     await page.locator('.paper-browse-group-card[data-paper-browse-anchor]').first().waitFor()
@@ -198,6 +216,25 @@ try {
     assert.equal(similar.length, 1)
     assert.equal(await page.locator('.similar-rail').count(), 0)
   })
+
+  await scenario('依据虚线：看配相似时不画，返回解析后回到原来那条', at('reading-a', 22), async page => {
+    const line = page.locator('.pi-line-overlay:not([data-empty="true"]) .pi-line-path')
+    const row = index => page.locator('.paper-browse-lecture-panel [data-pi-option-label="C"] [data-pi-evidence-kind="support"]').nth(index)
+    const marked = () => page.locator('[data-paper-browse-evidence-line-anchor]').first().innerText()
+    await line.waitFor({ state: 'attached' })
+    await row(1).click()
+    await page.waitForFunction(text => document.querySelector('[data-paper-browse-evidence-line-anchor]')?.textContent.includes(text), evidence[1].quote)
+    await line.waitFor({ state: 'attached' })
+    await page.locator('.similar-btn').first().click()
+    await page.locator('.similar-rcard').first().waitFor()
+    await page.waitForTimeout(500)
+    assert.equal(await page.locator('.pi-line-overlay, .pi-line-offscreen-hint').count(), 0)
+    assert.match(await marked(), /one chaperone/)
+    await page.locator('.similar-backlink').click()
+    await line.waitFor({ state: 'attached' })
+    assert.match(await marked(), /one chaperone/)
+    assert.equal(await row(1).getAttribute('aria-pressed'), 'true')
+  }, { analysis: readingAnalysis })
 
   for (const [name, number] of [['cloze', 42], ['seven-choices', 37]]) {
     await scenario(`配相似深链接：${name} 按整篇取`, at(name, number, { similar: '1' }), async (page, similar) => {
