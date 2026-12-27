@@ -377,8 +377,9 @@
 
 - 这是什么：load 平时是“重物、装载”。在电路里，load 指用电的东西，比如灯泡、电动机，中文叫“负载”。
 - 看完要明白：电路里用电的东西：灯泡、小电动机。
-- 画面：A simple ring of wire lies on a table with a battery and an open knife switch, all drawn with thin lines. In it sit two parts drawn strong and thick, a shining lamp and a small motor with a whirling fan, and a hand is just about to put a buzzing bell in as a third.
-- 不要：No heavy sack, no lorry, no plus sign, no face, no writing.
+- 画面：On a table one single unbroken loop of wire joins a small plain battery to two big things that use its power: a shining light bulb in a holder and a small motor whose fan blades whirl and blow a strip of paper. The bulb and the fan are drawn large in front, the battery small behind, and a girl holds her hand in the breeze of the fan.
+- 不要：No switch, no gap in the wire, no plus or minus, no writing.
+- 画后检查：导线是完整一圈，没有断口，没有开关。
 
 ## 54. magnetic suspension 磁悬浮（hubei-huanggang-2025-09-senior-three-first-mock-12）
 
