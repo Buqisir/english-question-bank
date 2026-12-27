@@ -93,7 +93,14 @@ export function DictionaryEntry(props: EntryProps) {
   const morePhrases = relatedPhrases.length - RELATED_PHRASE_LIMIT
   const pending = quick?.pending ?? Boolean(word && entry === undefined && !error)
   const Title = word ? 'h1' : 'h2'
-  const title = entry?.headword ?? (word && isEntryId(word) ? null : word) ?? quick?.surface
+  // 点到的是人名、地名里的词（BUB-564）：小卡是这个名字的卡，词头照卷面写（Rose、Fuller），不挂普通词的考频和标签。
+  const nameMark = entry && !context ? props.nameMark ?? null : null
+  const nameWord = nameMark && quick ? quick.surface.replace(/['’]s?$/u, '') : null
+  // 卷面写法不是这个词条的词头（Fuller 查到 full）：音标、释义都不是这个名字的，小卡不列，只留去那个词条的键。
+  const nameOnly = nameWord !== null && nameWord.toLowerCase() !== entry?.headword.toLowerCase()
+  const nameLine = nameWord && nameMark && <p className="otter-gloss" data-name-mark={nameMark.kind}><Chip>本文</Chip> {NAME_KIND_LABELS[nameMark.kind]}
+    {nameMark.text && <>，<span lang="en">{nameMark.text}</span></>}</p>
+  const title = nameWord ?? entry?.headword ?? (word && isEntryId(word) ? null : word) ?? quick?.surface
   const returnInHistory = Boolean(returnHref && window.history.state?.otterFromSelection)
 
   useEffect(() => {
@@ -176,10 +183,6 @@ export function DictionaryEntry(props: EntryProps) {
   // found 又是 find 的过去式：原形的几个常用义单列一节，卷子里判给原形的更多就排在本词条的义项前面（BUB-561）。
   const formBase = entry?.formBase
   const baseTitle = formBase ? <><span lang="en">{formBase.headword}</span> 的{/^[a-z-]/iu.test(formBase.label) ? ' ' : ''}{formBase.label}</> : null
-  // 点到的是人名、地名里的词（Rose、Gary Fuller）：占「本文」那一行；整个名字不止这一个词时一起写出来。
-  const nameMark = entry && !context ? props.nameMark ?? null : null
-  const nameLine = nameMark && <p className="otter-gloss" data-name-mark={nameMark.kind}><Chip>本文</Chip> {NAME_KIND_LABELS[nameMark.kind]}
-    {nameMark.text && <>，<span lang="en">{nameMark.text}</span></>}</p>
   // 没判出本文义、卷子里这个词形多半是原形的变形（found）：先给原形的义项，再给本词条的「创立」。人名 Rose 不是 rise 的过去式，不给。
   const baseFirst = quick && !context && !nameMark && !formPick && formBase?.first ? formBase.senses[0] : null
   const baseLine = baseFirst && <p className="otter-gloss" data-form-base="">{baseTitle}：<i lang="en">{baseFirst.pos}</i> {baseFirst.glossZh}</p>
@@ -261,11 +264,11 @@ export function DictionaryEntry(props: EntryProps) {
       }}>回到原句</ButtonLink>}
       {!headless && <header className="otter-entry-heading">
         {title && <Title ref={titleRef} tabIndex={full ? -1 : undefined} lang="en">{title}</Title>}
-        {entry && listLabel && <Chip>{listLabel}</Chip>}
+        {entry && listLabel && !nameWord && <Chip>{listLabel}</Chip>}
         {quick?.fallback && <Chip>通用词典</Chip>}
         {quick?.menu}
         {props.onClose && <Button size="sm" className="otter-close" label={full ? '关闭完整词条' : '关闭'} icon={<X size={16} />} onClick={props.onClose} />}
-        {!ownBadgeInBody && !baseFirst && badge}
+        {!ownBadgeInBody && !baseFirst && !nameWord && badge}
       </header>}
       {/* 升了词条的派生词、合成词（BUB-518）：标题下留构词行；拆了看不出意思的（opaque）没有。 */}
       {full && entry?.morphology && <div className="otter-breakdown otter-breakdown--full">
@@ -290,14 +293,13 @@ export function DictionaryEntry(props: EntryProps) {
         ? <WordBreakdown word={word} density="full" notFound={<Notice kind="info">该词暂未加入</Notice>} />
         : <Notice kind="info">该词暂未加入</Notice>)}
       {quick?.notice}
-      {entry && !headless && pronunciations(full ? entry.pronunciations : quickPronunciation ? [quickPronunciation] : [], full)}
+      {entry && !headless && !nameOnly && !(nameWord && nameMark?.kind === 'abbr') && pronunciations(full ? entry.pronunciations : quickPronunciation ? [quickPronunciation] : [], full)}
       {audioError && <Notice kind="error">读音播放失败，请重试</Notice>}
-      {/* 手机上拉时小卡还在上面，那一行已经写过。 */}
-      {!headless && nameLine}
+      {nameLine}
       {quick && <>
         {!lead && baseLine}
-        {quickSense && <p className="otter-gloss">{context && <Chip>本文</Chip>}{nameMark && <span className="otter-usual">平常的意思</span>} <i lang={isPhrase ? undefined : 'en'}>{quickSense.pos}</i> {quickSense.glossZh}</p>}
-        {formSecond && <p className="otter-gloss" data-form-second=""><i lang="en">{formSecond.pos}</i> {formSecond.glossZh}</p>}
+        {quickSense && !nameOnly && <p className="otter-gloss">{context && <Chip>本文</Chip>}{nameMark && <span className="otter-usual">平常的意思</span>} <i lang={isPhrase ? undefined : 'en'}>{quickSense.pos}</i> {quickSense.glossZh}</p>}
+        {formSecond && !nameOnly && <p className="otter-gloss" data-form-second=""><i lang="en">{formSecond.pos}</i> {formSecond.glossZh}</p>}
         {lead && baseLine}
         {props.verdict?.line && <p className="otter-verdict">{props.verdict.line}</p>}
         {quick.fallback}

@@ -22,6 +22,7 @@ import {
   type PaperTranslationStatus,
 } from '../../../services/paperTranslation.ts'
 import { DictionaryFallback, SentencePhrases, dictionaryCopyText, type DictionarySenseState } from './DictionaryCard'
+import { NAME_KIND_LABELS } from '../../dictionary/otterLabels'
 import { DictionaryEntry } from '../../dictionary/DictionaryEntry'
 import { breakdownContextOf, notFoundText, precedingWordOf } from '../../dictionary/breakdownContext'
 import { WordBreakdown } from '../../dictionary/WordBreakdown'
@@ -1079,9 +1080,13 @@ export function usePaperSelectionTranslation({
   const notebook = snapshot?.word && !snapshot.number ? (
     <NotebookAddButton paperId={snapshot.paperId} sourceRevision={snapshot.sourceRevision} segment={snapshot.segments[0]} />
   ) : null
+  // 人名 Fuller 查到的是 full：小卡只说这是人名，去词条的键写明是哪个词，也不收进生词本（BUB-564）。
+  const nameMark = otter && !otterSenseId ? dictionaryResult?.nameMark : null
+  const nameSurface = nameMark ? surface.replace(/['’]s?$/u, '') : ''
+  const nameOnly = Boolean(nameMark) && nameSurface.toLowerCase() !== otter?.headword.toLowerCase()
   const quickCard = snapshot && phase === 'dictionary' ? (
           <DictionaryEntry
-            density="quick" entry={otter} verdict={verdict} senseId={otterSenseId} leadSenseId={leadSenseId} nameMark={dictionaryResult?.nameMark} onClose={dismissSelection}
+            density="quick" entry={otter} verdict={verdict} senseId={otterSenseId} leadSenseId={leadSenseId} nameMark={nameMark} onClose={dismissSelection}
             surface={fallback?.entries.length === 1 ? fallback.entries[0].headword : surface}
             before={precedingWordOf(snapshot.range)}
             alternatives={dictionaryResult?.alternatives}
@@ -1099,11 +1104,11 @@ export function usePaperSelectionTranslation({
             )}
             phrases={sentencePhrases}
             actions={otter ? <>
-              <Button size="sm" tone="strong" autoFocus={restoreQuickFocus || (snapshot.input === 'keyboard' && !snapshot.direct)} onClick={openFullEntry}>完整词条</Button>
+              <Button size="sm" tone="strong" autoFocus={restoreQuickFocus || (snapshot.input === 'keyboard' && !snapshot.direct)} onClick={openFullEntry}>{nameOnly ? <>看 <span lang="en">{otter.headword}</span> 的词条</> : '完整词条'}</Button>
               {otter.kind === 'phrase' && status?.enabled && (
                 <Button size="sm" onClick={() => { void runTranslate(snapshot) }}>翻译</Button>
               )}
-              {notebook}
+              {!nameOnly && notebook}
             </> : notebook}
             menu={<Menu label="更多查词操作" className="otter-menu" triggerSize="sm" items={[
               ...(SENTENCE_ANALYSIS_ENABLED && snapshot.analysisEligible
@@ -1120,6 +1125,10 @@ export function usePaperSelectionTranslation({
                   return
                 }
                 const match = otter.senses.find(item => item.senseId === otterSenseId)
+                if (nameMark) {
+                  void copy([nameSurface, `本文 ${NAME_KIND_LABELS[nameMark.kind]}${nameMark.text ? ` ${nameMark.text}` : ''}`].join('\n'))
+                  return
+                }
                 void copy([otter.headword, match && `本文义 ${match.pos} ${match.glossZh}`].filter(Boolean).join('\n'))
               } },
             ]} />}
@@ -1189,7 +1198,7 @@ export function usePaperSelectionTranslation({
     <DockedSheet label="查词" snap={sheetSnap} onSnapChange={setSheetSnap} className="otter-sheet"
       hints={{ peek: '', half: '', full: '' }}
       peek={quickCard}>
-      {otter ? <DictionaryEntry density="full" headless entry={otter} verdict={verdict} senseId={otterSenseId} leadSenseId={leadSenseId} nameMark={dictionaryResult?.nameMark} surface={surface} /> : null}
+      {otter ? <DictionaryEntry density="full" headless={!nameOnly} entry={otter} verdict={verdict} senseId={otterSenseId} leadSenseId={leadSenseId} nameMark={nameMark} surface={surface} /> : null}
     </DockedSheet>,
     document.body,
   ) : null
@@ -1197,7 +1206,7 @@ export function usePaperSelectionTranslation({
     overlay: <>{overlay}{sheet}</>,
     dictionaryPanel: fullEntryOpen && otter ? (
       <aside className="paper-browse-lecture-panel otter-panel" aria-label="完整词条">
-        <DictionaryEntry density="full" entry={otter} verdict={verdict} senseId={otterSenseId} leadSenseId={leadSenseId} nameMark={dictionaryResult?.nameMark} surface={surface} onClose={() => {
+        <DictionaryEntry density="full" entry={otter} verdict={verdict} senseId={otterSenseId} leadSenseId={leadSenseId} nameMark={nameMark} surface={surface} onClose={() => {
           setRestoreQuickFocus(true)
           setFullEntryOpen(false)
         }} />
