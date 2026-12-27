@@ -170,6 +170,7 @@ test('one phrase does not get two entries: 去掉 sb、冠词、开头的 be 后
     assert.deepEqual(phraseTwins([big, other]), [[big.entryId, other.entryId].sort().join('/')], other.headword)
   }
   assert.deepEqual(phraseTwins([big, phrase('big-day', 'big day')]), [])
+  assert.equal(phraseTwins([phrase('by-oneself', 'by oneself'), phrase('by-herself', 'by herself'), phrase('b3', 'by themselves')]).length, 3)
   assert.deepEqual(phraseTwins([phrase('name-after', 'name sb/sth after sb/sth'), phrase('n2', 'name … after …')]).length, 1)
   // 并好的不算；再立一条和并掉的旧写法一样的，照样报。
   const redirects = { 'w:a-big-deal': { to: 'w:big-deal', match: true } }

@@ -2,7 +2,10 @@
   "entryId": "w:go-for-the-gold",
   "kind": "phrase",
   "lists": [],
-  "variants": [],
+  "variants": [
+    "go for the gold",
+    "go for gold"
+  ],
   "pattern": {
     "tokens": [
       "go",
@@ -41,7 +44,53 @@
         "for",
         "the",
         "gold"
+      ],
+      [
+        "go",
+        "for",
+        "gold"
+      ],
+      [
+        "goes",
+        "for",
+        "gold"
+      ],
+      [
+        "going",
+        "for",
+        "gold"
+      ],
+      [
+        "gone",
+        "for",
+        "gold"
+      ],
+      [
+        "went",
+        "for",
+        "gold"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "ring",
+          "rings",
+          "jewelry",
+          "jewellery",
+          "watch",
+          "coin",
+          "coins",
+          "one",
+          "ones",
+          "chain",
+          "necklace",
+          "mine",
+          "mines",
+          "price",
+          "prices"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -54,14 +103,14 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
-  "headword": "go for the gold",
+  "version": 2,
+  "updatedAt": "2026-12-26",
+  "headword": "go for (the) gold",
   "senses": [
     {
       "senseId": "w:go-for-the-gold#s1",
       "pos": "短语",
-      "glossZh": "力争夺金；全力争取最好成绩",
+      "glossZh": "（比赛中）争夺金牌",
       "origin": "gaokao",
       "folded": false,
       "legacySenseIds": [],
@@ -103,12 +152,58 @@
         "gaokao": 2,
         "mock": 0
       }
+    },
+    {
+      "senseId": "w:go-for-the-gold#s-new-13c7025de21c9488",
+      "pos": "短语",
+      "glossZh": "全力争取最好的结果",
+      "note": "比喻用法。",
+      "counts": {
+        "gaokao": 0,
+        "mock": 1
+      },
+      "origin": "mock",
+      "folded": false,
+      "legacySenseIds": [],
+      "examples": [
+        {
+          "exampleId": "w:going-for-gold#e-60a2a6e745e4c65c",
+          "text": "Fortunately, there is a formula to solve this problem: instead of always going for gold, shoot for the bronze.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-nine-plus-one-alliance-2025-11-senior-three-midterm-exam",
+            "paperTitle": "2025学年第一学期浙江省9+1高中联盟高三年级期中考试 英语试题",
+            "groupId": "group:paper-mock-zhejiang-nine-plus-one-alliance-2025-11-senior-three-midterm-exam:reading-c",
+            "locator": {
+              "paragraph": 1,
+              "paragraphId": "block:paper-mock-zhejiang-nine-plus-one-alliance-2025-11-senior-three-midterm-exam:reading-c:1",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 73,
+            "end": 87
+          },
+          "parts": [
+            [
+              73,
+              87
+            ]
+          ],
+          "highlightRanges": [
+            [
+              73,
+              87
+            ]
+          ]
+        }
+      ]
     }
   ],
   "droppedSenses": [],
   "counts": {
     "gaokao": 2,
-    "mock": 0
+    "mock": 1
   },
   "unassignedCounts": {
     "gaokao": 0,

@@ -16,13 +16,13 @@
  "actionBoost": 1.5,
  "stats": {
   "candidates": 1479,
-  "judged": 1476,
+  "judged": 1475,
   "byGrade": {
    "A": 0,
    "B": 1,
    "C": 0,
-   "N": 1475,
-   "unrated": 3
+   "N": 1474,
+   "unrated": 4
   },
   "byStage": {
    "senior": 207,
@@ -31,7 +31,7 @@
   },
   "stageInFirst200": {
    "senior": 0,
-   "junior": 0,
+   "junior": 1,
    "offSyllabus": 0
   },
   "instructionDownweighted": 0,
@@ -44,8 +44,8 @@
    "A": 0,
    "B": 0,
    "C": 0,
-   "N": 463,
-   "unrated": 0
+   "N": 462,
+   "unrated": 1
   },
   "actionPhrasesToDraw": 0,
   "orderedByConcreteness": 3,
@@ -61,15 +61,15 @@
   },
   "rotationReplacesKoboyo": 4,
   "rotationNeedsPrimaryFirst": 1,
-  "noImage": 1475,
-  "toDraw": 0,
+  "noImage": 1474,
+  "toDraw": 1,
   "conceptReuseExistingImage": 4,
   "conceptSharedNewImage": 0,
   "savedByConcepts": 4,
-  "phrasesInFirst300": 0,
+  "phrasesInFirst300": 1,
   "withHiddenImage": 0,
   "withCaption": 0,
-  "inFlightBatchSenses": 27,
+  "inFlightBatchSenses": 35,
   "problems": 0
  },
  "problems": [],
@@ -77,6 +77,7 @@
 {"senseId":"w:structure#s3","headword":"structure","kind":"word","pos":"n.","gloss":"建筑物","counts":{"gaokao":1,"mock":31},"grade":"unrated","estGrade":"A","stage":"senior","bookRank":989,"score":2.55,"caption":null,"hiddenImage":null,"tier":1,"concept":"c037","reuse":"w:building#s1"},
 {"senseId":"w:study#s5","headword":"study","kind":"word","pos":"n.","gloss":"研究","counts":{"gaokao":114,"mock":97},"grade":"B","stage":"junior","score":38.03,"caption":null,"hiddenImage":null,"tier":2,"concept":"c003","reuse":"w:research#s1"},
 {"senseId":"w:picture#s2","headword":"picture","kind":"word","pos":"n.","gloss":"照片","counts":{"gaokao":17,"mock":41},"grade":"unrated","estGrade":"A","stage":"junior","score":7.62,"caption":null,"hiddenImage":null,"tier":2,"concept":"c057","reuse":"w:photo#s1"},
+{"senseId":"w:by-oneself#s-new-478a7560dace033e","headword":"by oneself","kind":"phrase","pos":"短语","gloss":"单独来看；就其本身而言","counts":{"gaokao":1,"mock":0},"grade":"unrated","stage":"junior","score":0.24,"caption":null,"hiddenImage":null,"tier":2,"drawRank":1},
 {"senseId":"w:journey#s3","headword":"journey","kind":"word","pos":"v.","gloss":"旅行","counts":{"gaokao":1,"mock":5},"grade":"unrated","estGrade":"C","stage":"junior","score":0.23,"caption":null,"hiddenImage":null,"tier":2,"concept":"c024","reuse":"w:travel#s1"}
  ],
  "noImage": [
@@ -760,7 +761,6 @@
 {"senseId":"w:bring-down#s1","headword":"bring (sb/sth) down","kind":"phrase","pos":"短语","gloss":"降低（成本、价格、水平等）","counts":{"gaokao":1,"mock":0},"grade":"N","stage":"junior","score":0,"caption":null,"hiddenImage":null,"tier":2},
 {"senseId":"w:build-upon#s1","headword":"build upon sth","kind":"phrase","pos":"短语","gloss":"在已有成果、经验等基础上继续发展","counts":{"gaokao":1,"mock":0},"grade":"N","stage":"junior","score":0,"caption":null,"hiddenImage":null,"tier":2},
 {"senseId":"w:but#s3","headword":"but","kind":"word","pos":"prep.","gloss":"除了；除……以外","counts":{"gaokao":1,"mock":0},"grade":"N","stage":"junior","score":0,"caption":null,"hiddenImage":null,"tier":2},
-{"senseId":"w:by-itself#s1","headword":"by itself","kind":"phrase","pos":"短语","gloss":"单独地；就其本身而言","counts":{"gaokao":1,"mock":0},"grade":"N","stage":"junior","score":0,"caption":null,"hiddenImage":null,"tier":2},
 {"senseId":"w:by-no-means#s1","headword":"by no means","kind":"phrase","pos":"短语","gloss":"绝不；一点也不","counts":{"gaokao":1,"mock":7},"grade":"N","stage":"senior","score":0,"caption":null,"hiddenImage":null,"tier":2},
 {"senseId":"w:by-now#s1","headword":"by now","kind":"phrase","pos":"短语","gloss":"到现在；到这时","counts":{"gaokao":1,"mock":3},"grade":"N","stage":"junior","score":0,"caption":null,"hiddenImage":null,"tier":2},
 {"senseId":"w:by#s5","headword":"by","kind":"word","pos":"prep.","gloss":"相差；增加或减少（某数量）","counts":{"gaokao":1,"mock":0},"grade":"N","stage":"junior","score":0,"caption":null,"hiddenImage":null,"tier":2},

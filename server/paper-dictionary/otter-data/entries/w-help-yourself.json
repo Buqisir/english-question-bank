@@ -13,7 +13,54 @@
       [
         "help",
         "yourself"
+      ],
+      [
+        "help",
+        "yourselves"
       ]
+    ],
+    "contexts": [
+      {
+        "notBefore": [
+          "can't",
+          "couldn't",
+          "cannot",
+          "not",
+          "hardly",
+          "barely",
+          "never"
+        ],
+        "notAfter": [
+          ":verb",
+          ":ing",
+          "to",
+          "by",
+          "with",
+          "and",
+          "or",
+          "through",
+          "out",
+          "in",
+          "become",
+          "be",
+          "better",
+          "more"
+        ]
+      },
+      {
+        "notBefore": [
+          "can't",
+          "couldn't",
+          "cannot",
+          "not",
+          "hardly",
+          "barely",
+          "never"
+        ],
+        "next": [
+          "and :verb"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -26,8 +73,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-26",
   "headword": "help yourself",
   "senses": [
     {

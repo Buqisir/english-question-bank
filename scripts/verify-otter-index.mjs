@@ -1205,6 +1205,53 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
     ['He is not as shy as he used to be.', [['w:used-to', 'used to']]],
     ['He used to skateboard here.', [['w:used-to', 'used to']]],
   ]) assert.deepEqual(phraseRows(real, raw).filter(([id]) => /used-to|name/u.test(id)), want, raw)
+  // 第二笔（BUB-716）
+  for (const [raw, want] of [
+    ['She applied herself to the task.', [['w:apply-oneself', 'applied herself to']]],
+    ['Always going for gold is tiring.', [['w:go-for-the-gold', 'going for gold']]],
+    ['They went for the gold in Paris.', [['w:go-for-the-gold', 'went for the gold']]],
+    ['She will go for gold rings.', []],
+    // on one's side「支持某人」；侧卧、side table 不是
+    ['My parents are always on my side.', [['w:be-on-ones-side', 'on my side']]],
+    ['With luck on our side, we won.', [['w:be-on-ones-side', 'on our side']]],
+    ['He knew she was on Tom’s side.', [['w:be-on-ones-side', 'was on Tom’s side']]],
+    ['The bike was lying on its side.', []],
+    ['She slept on her side.', []],
+    ['The dog sank down on her side.', []],
+    ['The phone sat on his side table.', []],
+    ['The cat curled up on his side.', []],
+    ['He was asleep on his side.', []],
+    ['He was hit on his side.', []],
+    ['He stayed on his side of the bed.', []],
+    // by oneself 各人称一条
+    ['He fixed it by himself.', [['w:by-oneself', 'by himself']]],
+    ['Harmless by itself, it reacts fast.', [['w:by-oneself', 'by itself']]],
+    ['They learn to grow by themselves.', [['w:by-oneself', 'by themselves']]],
+    ['He hurt others and by himself was sad.', [['w:by-oneself', 'by himself']]],
+    // help oneself (to sth)「自行取用」；帮助自己、忍不住不是
+    ['Help yourself while I am out.', [['w:help-oneself-to-sth', 'Help yourself']]],
+    ['Please help yourselves!', [['w:help-oneself-to-sth', 'help yourselves']]],
+    ['He helped himself to some cake.', [['w:help-oneself-to-sth', 'helped himself to']]],
+    ['Help yourself to water.', [['w:help-oneself-to-sth', 'Help yourself to']]],
+    ['Help yourself to cake.', [['w:help-oneself-to-sth', 'Help yourself to']]],
+    ['Help yourself to chicken.', [['w:help-oneself-to-sth', 'Help yourself to']]],
+    ['Help yourself to ice cream.', [['w:help-oneself-to-sth', 'Help yourself to']]],
+    ['Help yourself to breakfast.', [['w:help-oneself-to-sth', 'Help yourself to']]],
+    ['He helped himself to lunch from the fridge.', [['w:help-oneself-to-sth', 'helped himself to']]],
+    ['They helped themselves to free coffee.', [['w:help-oneself-to-sth', 'helped themselves to']]],
+    ["Never help yourself to other people's food.", [['w:help-oneself-to-sth', 'help yourself to']]],
+    ['Do not help yourself to food without asking.', [['w:help-oneself-to-sth', 'help yourself to']]],
+    ["He couldn't help himself to more.", []],
+    ['You cannot help yourself to get better.', []],
+    ['It helps you help yourself to sleep.', []],
+    ['We admire those who help themselves.', []],
+    ["He couldn't help himself.", []],
+    ["You can't help yourself.", []],
+    ['It is a way to help yourself relax.', []],
+    ['Read to help yourself to relax.', []],
+    ['You can help yourself by reading more.', []],
+    ['You will help yourself and others.', []],
+  ]) assert.deepEqual(phraseRows(real, raw).filter(([id]) => /oneself|side|gold/u.test(id)), want, raw)
   // 完形选项只印 used to：填进空里看，够不上「习惯于」的归 used to（过去常常）。空前空后只给标了 pattern.gap 的短语看。
   for (const [text, want] of [
     ['I became so __45__ pressing flowers.', 'w:be-used-to'], ['He sat down and __45__ the game.', 'w:be-used-to'], ['She has grown __45__ it.', 'w:be-used-to'],

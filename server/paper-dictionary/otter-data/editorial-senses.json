@@ -2125,5 +2125,38 @@
     "pos": "adj.",
     "glossZh": "（管理、监督、规定等）严格的；严密的",
     "note": "tighter oversight。"
+  },
+  "w:go-for-the-gold#s-new-13c7025de21c9488": {
+    "entryId": "w:go-for-the-gold",
+    "senseId": "w:go-for-the-gold#s-new-13c7025de21c9488",
+    "pos": "短语",
+    "glossZh": "全力争取最好的结果",
+    "note": "比喻用法。"
+  },
+  "w:by-oneself#s-new-73b0690f0b8655c9": {
+    "entryId": "w:by-oneself",
+    "senseId": "w:by-oneself#s-new-73b0690f0b8655c9",
+    "pos": "短语",
+    "glossZh": "独自一人；无人陪伴"
+  },
+  "w:by-oneself#s-new-856244cb1db94c31": {
+    "entryId": "w:by-oneself",
+    "senseId": "w:by-oneself#s-new-856244cb1db94c31",
+    "pos": "短语",
+    "glossZh": "靠自己；独力完成"
+  },
+  "w:by-oneself#s-new-478a7560dace033e": {
+    "entryId": "w:by-oneself",
+    "senseId": "w:by-oneself#s-new-478a7560dace033e",
+    "pos": "短语",
+    "glossZh": "单独来看；就其本身而言",
+    "note": "多用 by itself。"
+  },
+  "w:by-oneself#s-new-e6a3bbf46cb007f7": {
+    "entryId": "w:by-oneself",
+    "senseId": "w:by-oneself#s-new-e6a3bbf46cb007f7",
+    "pos": "短语",
+    "glossZh": "自动地；自然而然地",
+    "note": "多用 by itself、by themselves，不用人去推动。"
   }
 }

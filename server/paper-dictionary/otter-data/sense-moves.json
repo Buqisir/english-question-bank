@@ -241,7 +241,8 @@
     "w:go-to-bed#s3": "w:go-to-bed-with#s1",
     "w:good-deal#s1": "w:a-good-deal#s1",
     "w:hold-together#s2": "w:hold-it-together#s1",
-    "w:used-to#s2": "w:be-used-to#s1"
+    "w:used-to#s2": "w:be-used-to#s1",
+    "w:by-oneself#s1": null
   },
   "rehome": {
     "w:used-to-do#s1": "w:used-to#s1",
@@ -330,6 +331,17 @@
     "w:be-left-behind#s1": null,
     "w:be-left-behind#s2": "w:leave-behind#s2",
     "w:rock-n-roll#s1": "w:rock-and-roll#s1",
-    "w:used-to#s2": "w:be-used-to#s1"
+    "w:used-to#s2": "w:be-used-to#s1",
+    "w:apply-yourself#s1": "w:apply-oneself#s1",
+    "w:going-for-gold#s1": "w:go-for-the-gold#s-new-13c7025de21c9488",
+    "w:going-for-gold#s2": "w:go-for-the-gold#s1",
+    "w:by-himself#s1": "w:by-oneself#s-new-73b0690f0b8655c9",
+    "w:by-himself#s2": "w:by-oneself#s-new-856244cb1db94c31",
+    "w:by-herself#s1": "w:by-oneself#s-new-73b0690f0b8655c9",
+    "w:by-herself#s2": "w:by-oneself#s-new-856244cb1db94c31",
+    "w:by-myself#s1": "w:by-oneself#s-new-73b0690f0b8655c9",
+    "w:by-myself#s2": "w:by-oneself#s-new-856244cb1db94c31",
+    "w:by-itself#s1": "w:by-oneself#s-new-478a7560dace033e",
+    "w:help-yourself#s1": "w:help-oneself-to-sth#s1"
   }
 }

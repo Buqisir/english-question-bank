@@ -271,6 +271,34 @@
     "w:rock-n-roll": {
       "to": "w:rock-and-roll",
       "match": true
+    },
+    "w:apply-yourself": {
+      "to": "w:apply-oneself",
+      "match": true
+    },
+    "w:going-for-gold": {
+      "to": "w:go-for-the-gold",
+      "match": true
+    },
+    "w:by-himself": {
+      "to": "w:by-oneself",
+      "match": true
+    },
+    "w:by-herself": {
+      "to": "w:by-oneself",
+      "match": true
+    },
+    "w:by-myself": {
+      "to": "w:by-oneself",
+      "match": true
+    },
+    "w:by-itself": {
+      "to": "w:by-oneself",
+      "match": true
+    },
+    "w:help-yourself": {
+      "to": "w:help-oneself-to-sth",
+      "match": true
     }
   }
 }

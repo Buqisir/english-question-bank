@@ -254,8 +254,9 @@ export function phraseVariantProblems(entries, redirected = new Set()) {
 const TWIN_FILLER = new Set(['sb', 'sth', 'sb/sth', "sb's", "one's", 'oneself', 'somebody', 'something', 'a', 'an', 'the', '…', 'sth/doing', 'sth/sb', 'do', 'doing'])
 export function phraseTwinKey(text) {
   const words = text.toLowerCase().replace(/[‘’]/gu, "'").replace(/[（(][^)）]*[)）]/gu, ' ').replace(/\.\.\./gu, ' … ').replace(/[,，]/gu, ' ').trim().split(/\s+/u)
-  const kept = words.filter((word, at) => !TWIN_FILLER.has(word) && !(at === 0 && word === 'be'))
-  return kept.length ? kept.join(' ') : words.join(' ')
+  const same = words.map(word => /^(?:my|your|him|her|it|one)self$|^(?:our|your|them)selves$/u.test(word) ? 'oneself' : word) // by himself 和 by oneself 是同一个短语
+  const kept = same.filter((word, at) => !TWIN_FILLER.has(word) && !(at === 0 && word === 'be'))
+  return kept.length ? kept.join(' ') : same.join(' ')
 }
 
 export function phraseTwins(entries, redirects = {}) {

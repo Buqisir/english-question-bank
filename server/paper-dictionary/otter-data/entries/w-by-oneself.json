@@ -3,7 +3,14 @@
   "kind": "phrase",
   "lists": [],
   "variants": [
-    "by themselves"
+    "by themselves",
+    "by yourself",
+    "by ourselves",
+    "by yourselves",
+    "by himself",
+    "by herself",
+    "by myself",
+    "by itself"
   ],
   "pattern": {
     "tokens": [
@@ -81,129 +88,303 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-26",
   "headword": "by oneself",
   "senses": [
     {
-      "senseId": "w:by-oneself#s1",
+      "senseId": "w:by-oneself#s-new-73b0690f0b8655c9",
       "pos": "短语",
-      "glossZh": "独自；自行（不靠帮助或干预）",
+      "glossZh": "独自一人；无人陪伴",
+      "counts": {
+        "gaokao": 5,
+        "mock": 9
+      },
       "origin": "gaokao",
       "folded": false,
       "legacySenseIds": [
-        "w:by#s9",
-        "w:themselves#s4"
+        "w:himself#s3",
+        "w:herself#s3",
+        "w:myself#s3"
       ],
       "examples": [
         {
-          "exampleId": "w:by-oneself#e-93fb4372692cefe5",
-          "text": "What is a benefit of decorating a house by oneself?",
+          "exampleId": "w:by-himself#e-9590e43be3080bab",
+          "text": "I looked around and finally spotted David, who was standing by himself off to the side by a fence.",
           "source": {
-            "paperId": "paper-gaokao-2021-eight-provinces-jan",
-            "paperTitle": "2021年1月八省联考英语",
-            "groupId": "group:paper-gaokao-2021-eight-provinces-jan:listening.long-form",
+            "paperId": "paper-gaokao-2022-i",
+            "paperTitle": "2022年普通高等学校招生全国统一考试英语（新高考Ⅰ卷）",
+            "groupId": "group:paper-gaokao-2022-i:writing-continuation",
             "locator": {
-              "question": 16,
-              "questionId": "question:listening:16",
+              "paragraph": 3,
+              "paragraphId": "writing-continuation-3",
               "sentence": 1
             }
           },
           "tier": "gaokao",
           "target": {
-            "start": 40,
-            "end": 50
+            "start": 60,
+            "end": 70
           },
           "parts": [
             [
-              40,
-              50
+              60,
+              70
             ]
           ],
           "highlightRanges": [
             [
-              40,
-              50
+              60,
+              70
             ]
           ]
         },
         {
-          "exampleId": "w:by-oneself#e-1863b3f5d1124505",
-          "text": "For Jacobs, urban communities are organic beings that should be left to grow and change by themselves and not be subject to the grand plans of so-called experts and officials.",
+          "exampleId": "w:by-herself#e-b840558f0406aa84",
+          "text": "She often traveled by herself.",
           "source": {
-            "paperId": "paper-gaokao-2025-eight-provinces-jan",
-            "paperTitle": "2025年高考综合改革适应性演练英语",
-            "groupId": "group:paper-gaokao-2025-eight-provinces-jan:reading-c",
+            "paperId": "paper-gaokao-2021-national-a",
+            "paperTitle": "2021年普通高等学校招生全国统一考试（全国甲卷）",
+            "groupId": "group:paper-gaokao-2021-national-a:listening.long-form",
             "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-gaokao-2025-eight-provinces-jan:reading-c:2",
+              "question": 19,
+              "questionId": "question:listening:19#option=A",
+              "option": "A",
               "sentence": 1
             }
           },
           "tier": "gaokao",
           "target": {
-            "start": 88,
-            "end": 101
+            "start": 19,
+            "end": 29
           },
           "parts": [
             [
-              88,
-              101
+              19,
+              29
             ]
           ],
           "highlightRanges": [
             [
-              88,
-              101
+              19,
+              29
             ]
           ]
         },
         {
-          "exampleId": "w:by-oneself#e-3eeabbd385e95be7",
-          "text": "What should volunteers bring by themselves?",
+          "exampleId": "w:by-herself#e-5e9189ef15ae378c",
+          "text": "She often traveled by herself",
           "source": {
-            "paperId": "paper-mock-liaoning-2025-09-senior-three-joint-exam",
-            "paperTitle": "辽宁省名校联盟2025年高三9月份联合考试英语试题",
-            "groupId": "group:paper-mock-liaoning-2025-09-senior-three-joint-exam:listening.long-form",
+            "paperId": "paper-gaokao-2021-national-b",
+            "paperTitle": "2021年普通高等学校招生全国统一考试（全国乙卷）",
+            "groupId": "group:paper-gaokao-2021-national-b:listening.long-form",
             "locator": {
-              "question": 14,
-              "questionId": "question:listening:14",
+              "question": 19,
+              "questionId": "question:listening:19#option=A",
+              "option": "A",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 19,
+            "end": 29
+          },
+          "parts": [
+            [
+              19,
+              29
+            ]
+          ],
+          "highlightRanges": [
+            [
+              19,
+              29
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "senseId": "w:by-oneself#s-new-856244cb1db94c31",
+      "pos": "短语",
+      "glossZh": "靠自己；独力完成",
+      "counts": {
+        "gaokao": 2,
+        "mock": 3
+      },
+      "origin": "gaokao",
+      "folded": false,
+      "legacySenseIds": [],
+      "examples": [
+        {
+          "exampleId": "w:by-himself#e-8d0a48d90409dc72",
+          "text": "He wanted to read it by himself.",
+          "source": {
+            "paperId": "paper-gaokao-2022-ii",
+            "paperTitle": "2022年普通高等学校招生全国统一考试（新高考全国Ⅱ卷）英语",
+            "groupId": "group:paper-gaokao-2022-ii:reading-b",
+            "locator": {
+              "question": 25,
+              "questionId": "question:paper-gaokao-2022-ii:25#option=D",
+              "option": "D",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 21,
+            "end": 31
+          },
+          "parts": [
+            [
+              21,
+              31
+            ]
+          ],
+          "highlightRanges": [
+            [
+              21,
+              31
+            ]
+          ]
+        },
+        {
+          "exampleId": "w:by-herself#e-356a11c4b4b8758d",
+          "text": "She ran Jackson’s Carnegie Library absolutely by herself.",
+          "source": {
+            "paperId": "paper-gaokao-2020-zhejiang-jan",
+            "paperTitle": "2020 年 1 月浙江高考英语",
+            "groupId": "group:paper-gaokao-2020-zhejiang-jan:reading-a",
+            "locator": {
+              "paragraph": 1,
+              "paragraphId": "block:paper-gaokao-2020-zhejiang-jan:reading-a:1",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 46,
+            "end": 56
+          },
+          "parts": [
+            [
+              46,
+              56
+            ]
+          ],
+          "highlightRanges": [
+            [
+              46,
+              56
+            ]
+          ]
+        },
+        {
+          "exampleId": "w:by-himself#e-f7028dc76f574088",
+          "text": "He is unable to fix the fridge by himself.",
+          "source": {
+            "paperId": "paper-mock-nb-2026-m2",
+            "paperTitle": "宁波市2025学年第二学期高考模拟考试",
+            "groupId": "group:paper-mock-nb-2026-m2:reading-b",
+            "locator": {
+              "question": 26,
+              "questionId": "question:paper-mock-nb-2026-m2:26#option=D",
+              "option": "D",
               "sentence": 1
             }
           },
           "tier": "mock",
           "target": {
-            "start": 29,
-            "end": 42
+            "start": 31,
+            "end": 41
           },
           "parts": [
             [
-              29,
-              42
+              31,
+              41
             ]
           ],
           "highlightRanges": [
             [
-              29,
-              42
+              31,
+              41
             ]
           ]
         }
-      ],
+      ]
+    },
+    {
+      "senseId": "w:by-oneself#s-new-478a7560dace033e",
+      "pos": "短语",
+      "glossZh": "单独来看；就其本身而言",
+      "note": "多用 by itself。",
       "counts": {
-        "gaokao": 2,
-        "mock": 1
-      }
+        "gaokao": 1,
+        "mock": 0
+      },
+      "origin": "gaokao",
+      "folded": false,
+      "legacySenseIds": [
+        "w:itself#s4"
+      ],
+      "examples": [
+        {
+          "exampleId": "w:by-itself#e-f4e41b50008dc894",
+          "text": "Harmless by itself, isoprene interacts rapidly with polluting nitrogen oxides released by vehicles, buildings and industry to form ground-level ozone（臭氧）—a major factor in many breathing problems.",
+          "source": {
+            "paperId": "paper-gaokao-2026-i",
+            "paperTitle": "2026年普通高等学校招生全国统一考试（全国I卷）英语学科试题卷",
+            "groupId": "group:paper-gaokao-2026-i:reading-c",
+            "locator": {
+              "paragraph": 2,
+              "paragraphId": "block:paper-gaokao-2026-i:reading-c:2",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 9,
+            "end": 18
+          },
+          "parts": [
+            [
+              9,
+              18
+            ]
+          ],
+          "highlightRanges": [
+            [
+              9,
+              18
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "senseId": "w:by-oneself#s-new-e6a3bbf46cb007f7",
+      "pos": "短语",
+      "glossZh": "自动地；自然而然地",
+      "note": "多用 by itself、by themselves，不用人去推动。",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": []
     }
   ],
   "droppedSenses": [],
   "counts": {
-    "gaokao": 2,
-    "mock": 1
+    "gaokao": 10,
+    "mock": 13
   },
   "unassignedCounts": {
-    "gaokao": 0,
-    "mock": 0
+    "gaokao": 2,
+    "mock": 1
   },
   "origin": "gaokao",
   "folded": false
