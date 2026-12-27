@@ -292,6 +292,8 @@ export function packetItem(item, queue, idx) {
   const hit = formHit(item, queue.entries)
   return withoutMovedSenses({
     idx, ...anchorOf(item), sentenceText: item.sentenceText, marked: markSentence(item), tier: queue.paper.tier,
+    // 读队列的时刻：之前写回的短语，队列已经算进去了（见 insideJudgedPhrase）。
+    ...(queue.readAt ? { readAt: queue.readAt } : {}),
     // 要重判的处（BUB-604）：现挂的旧义项，和这个词条现在的全部义项编号（答 NONE 时记账用）。
     ...(item.staleSense ? { staleSense: item.staleSense, senseIds: senseIdsOf(queue.entries[item.candidates[0]]) } : {}),
     entries: item.candidates.map(entryId => ({ entryId, headword: queue.entries[entryId]?.headword ?? null,
@@ -307,7 +309,7 @@ export function agentRow(item, entryId, senseId) {
   for (const key of ['sentence', 'start', 'end']) {
     if (!Number.isInteger(anchor[key])) throw new Error(`题包 idx ${item.idx} 的 ${key} 不是整数（旧题包？用 queue.json 重建）`)
   }
-  return { ...anchor, entryId, senseId, sentenceText: item.sentenceText, ...(item.rowClass ? { rowClass: item.rowClass } : {}),
+  return { ...anchor, entryId, senseId, sentenceText: item.sentenceText, ...(item.readAt ? { readAt: item.readAt } : {}), ...(item.rowClass ? { rowClass: item.rowClass } : {}),
     ...(item.optionGroup ? { optionGroup: item.optionGroup, optionGroupSize: item.optionGroupSize } : {}),
     ...(item.staleSense ? { staleSense: item.staleSense } : {}) }
 }
@@ -634,6 +636,7 @@ async function run(paperId, { work, dryRun = false, rowBudget = Infinity, stale 
   const skipped = new Set(skipLines.map(skipKey))
   const unsure = new Set(skipLines.filter(line => line.pick === 'UNSURE').map(skipKey))
   const queueUrl = `/api/paper-dictionary/sense-queue/${encodeURIComponent(paperId)}?include=strays`
+  const readAt = new Date().toISOString()
   // 集中判读题按 slowReadAction 处理变慢；返回 5xx 立刻停、不重试（指导验收 12-21）。
   const fetched = CONCENTRATED
     ? await readQueueConcentrated(paperId, async () => {
@@ -641,6 +644,7 @@ async function run(paperId, { work, dryRun = false, rowBudget = Infinity, stale 
       return { queue, headerMs: lastHeaderMs, bytes: lastBodyBytes }
     })
     : await api('GET', queueUrl)
+  fetched.readAt = readAt
   const { queue: movedQueue, counts: movedSingle } = moveSingleSense(dropFoldedSingleSense(fetched))
   // 重判会改已有判断：只有 --stale 才出这些处，平常的 run / daily / phrases 不出（指导验收 12-23，要先报 Owner）。
   const answered = dropStaleNone(movedQueue, readLines(path.join(LIBRARY, STALE_NONE_FILE)))
@@ -1231,6 +1235,7 @@ async function phrases({ max = PHRASE_DEFAULT_PAPERS, maxRows = 1500, work, anyH
     if (!inWindow()) { say('过了 PT 6:00，今天停止读取'); break }
     if (!(await takeQueueRead(paper.paperId))) { say(queueReadsExhausted().message); break }
     let queue
+    const readAt = new Date().toISOString()
     try {
       // kind=phrase（存储线程 12-14 上线）：服务端只回短语处和它们的词条，响应小得多。
       queue = await api('GET', `/api/paper-dictionary/sense-queue/${encodeURIComponent(paper.paperId)}?kind=phrase`)
@@ -1241,7 +1246,7 @@ async function phrases({ max = PHRASE_DEFAULT_PAPERS, maxRows = 1500, work, anyH
       await sleep(PHRASE_GAP_MS)
       continue
     }
-    queue = dropStale(dropStaleNone(queue, staleNone))
+    queue = { ...dropStale(dropStaleNone(queue, staleNone)), readAt }
     writeFileSync(path.join(dir, 'queues', `${paper.paperId}.json`), JSON.stringify(queue))
     const { rows: all, bare } = phrasePacketRows(queue, skipped)
     skippedBare += bare
@@ -1282,12 +1287,12 @@ export const agentItemKey = item => skipKey(item) + '|' + (item.entryIds ?? item
 export function recentAgentUnsure(lines, now = Date.now()) {
   return new Set(lines.filter(line => now - Date.parse(line.at) < AGENT_UNSURE_DAYS * 86400_000).map(agentItemKey))
 }
-// 已判短语里的单词行（规划 12-17：首日 566 处 UNSURE 里 195 处是这种）：契约是「短语判成义项 → 单词行不判义」，
-// 可单卷队列照样把这些单词行列成待判，存储线程在查。查清前 Agent 题包先挡一道：同卷同句、和一个已有义项的短语
-// 处重叠（短语跨度比这处长）的单词行不出题。只挡短语的固定词：occurrences 带 parts（固定词各自的范围）时按 parts 判；
-// 没有 parts（picks-ledger）时，单词行的词条要是短语词条 id 里的一个词（take-up 里的 take、up）。带空位的短语
-// （set the alarm off）空位里的词（alarm）照常出题（规划 12-17）。已判短语来自两处：git 里的 otter-data/occurrences
-// （有 sentenceText 的行；BUB-510 删掉这个目录后只剩第二处）和 picks-ledger 里短语词条的写回。
+// 已判短语里的单词行（规划 12-17）：契约是「短语判成义项 → 单词行不判义」。线上的待判队列已按库里现在的短语判义
+// 拿掉这些单词行（server/paper-dictionary/phraseCover.mjs，12-17 起），所以这里只补一段空档：读过队列以后才写回的短语。
+// 台账只增不减，短语判义在线上被清掉、改字重发或改认法后那行还在；读队列（readAt）之前的台账行不再当「已判」
+// （指导验收 12-26：733 条这样的短语行挡着单词）。没有 readAt 的旧题包照旧看全部台账。
+// 只挡短语的固定词：有 parts 按 parts 判；台账没有 parts，单词行的词条要是短语词条 id 里的一个词（take-up 里的
+// take、up）。带空位的短语（set the alarm off）空位里的词（alarm）照常出题（规划 12-17）。
 const phraseTokens = entryId => new Set(String(entryId).replace(/^[a-z]+:/, '').split('-').filter(Boolean))
 export function judgedPhraseSpans({ occurrenceLines = [], ledgerLines = [], phraseIds = new Set() } = {}) {
   const spans = []
@@ -1300,7 +1305,7 @@ export function judgedPhraseSpans({ occurrenceLines = [], ledgerLines = [], phra
     if (!line.senseId || !phraseIds.has(line.entryId) || !line.anchor) continue
     const anchor = line.anchor
     spans.push({ key: `${anchor.paperId}|block|${anchor.blockKey}|${anchor.sentence}`, start: anchor.start, end: anchor.end,
-      entryId: line.entryId, parts: null, tokens: phraseTokens(line.entryId) })
+      entryId: line.entryId, parts: null, tokens: phraseTokens(line.entryId), at: line.at ?? null })
   }
   const byKey = new Map()
   for (const span of spans) byKey.set(span.key, [...byKey.get(span.key) ?? [], span])
@@ -1313,7 +1318,7 @@ export function insideJudgedPhrase(item, spans) {
   const fixed = span => span.parts
     ? span.parts.some(([start, end]) => start < item.end && item.start < end)
     : words.some(word => span.tokens.has(word))
-  return keys.some(key => (spans.get(key) ?? []).some(span => !own.has(span.entryId) && span.start < item.end && item.start < span.end
+  return keys.some(key => (spans.get(key) ?? []).some(span => !own.has(span.entryId) && !(item.readAt && span.at && span.at < item.readAt) && span.start < item.end && item.start < span.end
     && span.end - span.start > item.end - item.start && fixed(span)))
 }
 // 句子只有 1–3 个词的处（答案、选项里单列的词）：Agent 判不出（12-17 有 160 处），跳过；缺例句优先的词条除外（规划 12-17）。
@@ -1400,7 +1405,6 @@ export function groupedText(items) {
   return lines.join('\n')
 }
 
-const OCCURRENCES_DIR = path.resolve(here, '../../../server/paper-dictionary/otter-data/occurrences')
 const ENTRIES_DIR = path.resolve(here, '../../../server/paper-dictionary/otter-data/entries')
 function loadJudgedPhraseSpans(paperIds) {
   const phraseIds = new Set()
@@ -1409,9 +1413,8 @@ function loadJudgedPhraseSpans(paperIds) {
     const entry = readJson(path.join(ENTRIES_DIR, name))
     if (entry.kind === 'phrase') phraseIds.add(entry.entryId)
   }
-  const occurrenceLines = [...paperIds].flatMap(paperId => readLines(path.join(OCCURRENCES_DIR, `${paperId}.ndjson`)))
   const ledgerLines = readLines(path.join(LIBRARY, 'picks-ledger.ndjson')).filter(line => paperIds.has(line.paperId))
-  return judgedPhraseSpans({ occurrenceLines, ledgerLines, phraseIds })
+  return judgedPhraseSpans({ ledgerLines, phraseIds })
 }
 
 function agentPack(dirs, { maxRows = AGENT_PACK_DEFAULT_ROWS, priorityFile = null, gaokaoFirstFile = null, tier = 'gaokao' } = {}) {
@@ -1499,9 +1502,11 @@ export function rebuildPack(delta) {
     staleNone: readLines(path.join(LIBRARY, STALE_NONE_FILE)), seenEntries: existsSync(seenFile) ? readJson(seenFile) : {},
     judgedBlocks: new Set(readLines(path.join(LIBRARY, 'picks-ledger.ndjson')).filter(row => row.anchor).map(row => blockHashKey(row.anchor))) }
   const files = readdirSync(path.join(delta, 'papers')).filter(name => name.endsWith('.json')).sort()
+  // 增量是重建后导出的：重建前写回的短语以线上为准（见 insideJudgedPhrase）。
+  const { rebuiltAt: readAt } = readJson(path.join(delta, 'summary.json'))
   const skipped = { functionWords: 0, inPendingPhrase: 0 }
   const rows = files.flatMap(name => {
-    const result = rebuildItems(readJson(path.join(delta, 'papers', name)), context)
+    const result = rebuildItems({ ...readJson(path.join(delta, 'papers', name)), ...(readAt ? { readAt } : {}) }, context)
     for (const key of Object.keys(skipped)) skipped[key] += result.skipped[key]
     return result.items
   }).map((item, idx) => ({ ...item, idx }))

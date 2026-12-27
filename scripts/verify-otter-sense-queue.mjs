@@ -999,6 +999,13 @@ print(json.dumps([sense_holds(ents, lib('w:grew#n', n) + lib('w:unlike#s1', 40),
       ledgerLines: [{ entryId: 'w:take-up', senseId: 'w:take-up#s1', anchor: { paperId: 'p', blockKey: 'b', sentence: 1, start: 0, end: 7 } }] })
     assert(insideJudgedPhrase(word, spans), 'a word inside a judged phrase (git occurrences) is found')
     assert(insideJudgedPhrase({ ...row(7, 'w:up', 'gaokao', 5), end: 7 }, spans), 'a word inside a judged phrase (picks-ledger) is found')
+    // 台账里的短语早于读队列：线上队列还列着这个词，说明那条短语判义已经不在了，照常出题；读队列以后写回的才挡。
+    const dated = judgedPhraseSpans({ phraseIds: new Set(['w:take-up']), ledgerLines: [{ at: '2026-12-21T10:00:00.000Z', entryId: 'w:take-up',
+      senseId: 'w:take-up#s1', anchor: { paperId: 'p', blockKey: 'b', sentence: 1, start: 0, end: 7 } }] })
+    const upAt = readAt => ({ ...row(7, 'w:up', 'gaokao', 5), end: 7, readAt })
+    assert(!insideJudgedPhrase(upAt('2026-12-26T10:00:00.000Z'), dated), 'a phrase line older than the queue read holds nothing back')
+    assert(insideJudgedPhrase(upAt('2026-12-21T09:00:00.000Z'), dated), 'a phrase written after the queue read holds its words back')
+    assert(insideJudgedPhrase(upAt(undefined), dated), 'a packet without readAt keeps the old rule')
     assert(!insideJudgedPhrase({ ...row(8, 'w:it', 'gaokao', 40), end: 42, sentenceText: 'or at least it should be' }, spans), 'words beside the phrase stay')
     assert.equal(agentPackItems([[word]], skip, 10, new Set(), new Set(), { phraseSpans: spans }).length, 0, 'judged-phrase words stay out of the packet')
     // 带空位的短语：只挡固定词，空位里的实词照常出题。
