@@ -1271,7 +1271,7 @@ evilRuntime.close()
           { action: 'mark', actor: 'owner:t', ruleVersion: 'names-t' })
         // 先标专名、后来又判了本文义。
         sideIndex.db.prepare(`INSERT INTO name_mark SELECT ?, group_id, locator, sentence, start_cp, end_cp, surface, block_hash, kind, whole_text, full_text, full_from,
-          actor, reason, rule_version, marked_at FROM name_mark WHERE paper_id = 'paper-side-amb'`).run(phraseSource.paperId)
+          actor, reason, rule_version, marked_at, replaced_json FROM name_mark WHERE paper_id = 'paper-side-amb'`).run(phraseSource.paperId)
         const named = await onPaper('paper-side-amb', 'gave')
         const others = [await onPaper(phraseSource.paperId, 'gave'), await onPaper('paper-side-staff', 'gave'), await onPaper('paper-side-amb', 'made')]
         activeSource = { ...phraseSource, paperId: 'paper-side-amb', streams: phraseSource.streams.map(stream => ({ ...stream, optionClass: 'cloze-option' })) }

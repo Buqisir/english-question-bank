@@ -227,7 +227,7 @@ try {
   const inProcess = { call: (target, op, args) => Promise.resolve().then(() => engine[op](target, args)) }
   const routes = createOtterInsightRoutes({ logger: {}, insights: inProcess, precompute: { checkMs: 0 } })
   const call = async (pathname, context) => {
-    const route = routes.find(item => item.method === 'GET' && item.pattern.test(pathname))
+    const route = routes.find(item => item.method === 'GET' && item.pattern.test(pathname.split('?')[0]))
     const out = { status: 0, body: null, headers: {} }
     const response = { destroyed: false, writableEnded: false, writeHead(status, headers = {}) { out.status = status; out.headers = headers },
       end(text) { out.body = JSON.parse(text); this.writableEnded = true } }
@@ -270,7 +270,7 @@ try {
   const heardRoutes = (options = {}) => createOtterInsightRoutes({ logger: {}, insights: { call: async () => heardResult, ...options.insights },
     isHidden: id => id === 'paper-gaokao-2025-a', ...options })
   const callHeard = async (routeList, pathname) => {
-    const route = routeList.find(item => item.method === 'GET' && item.pattern.test(pathname))
+    const route = routeList.find(item => item.method === 'GET' && item.pattern.test(pathname.split('?')[0]))
     const out = { status: 0, headers: {}, body: null }
     const response = { destroyed: false, writableEnded: false, writeHead(status, headers = {}) { out.status = status; out.headers = headers },
       end(text) { out.body = JSON.parse(text); this.writableEnded = true } }
@@ -321,11 +321,11 @@ try {
 precompute: { checkMs: 0 },
     insights: { call: async (target, op) => (op === 'bands' ? { run: ++runs, groups: {}, publicGroups: {}, computed: 0, timing: {} } : null) } })
   const callWith = async (routeList, pathname, context) => {
-    const route = routeList.find(item => item.method === 'GET' && item.pattern.test(pathname))
+    const route = routeList.find(item => item.method === 'GET' && item.pattern.test(pathname.split('?')[0]))
     const out = { status: 0, body: null }
     const response = { destroyed: false, writableEnded: false, writeHead(status) { out.status = status },
       end(text) { out.body = JSON.parse(text); this.writableEnded = true } }
-    await route.handle({ request: {}, response, url: new URL(`http://x${pathname}`), match: route.pattern.exec(pathname), context })
+    await route.handle({ request: {}, response, url: new URL(`http://x${pathname}`), match: route.pattern.exec(pathname.split('?')[0]), context })
     return out
   }
   const bandsOnce = async () => { const out = await callWith(throttled, '/api/paper-dictionary/group-difficulty', bandsContext); await tick(); return out }
@@ -536,6 +536,20 @@ precompute: { checkMs: 0 },
   assert.deepEqual((await lookup('/api/paper-dictionary/entries/w:courage/co-options')).body.items.map(item => item.entryId), ['w:honesty'])
   assert.equal(sample.before.length, 2, 'the worker result is not changed')
   console.log('ok precomputed routes: no file 503 without retry, examples filtered for the reader')
+
+  // 听力原文点词（BUB-564）：参数原样交给 worker；看不到的卷不问 worker；要登录。
+  const asked = []
+  const namers = createOtterInsightRoutes({ logger: {}, precompute: { checkMs: 0 }, isHidden: id => id === 'paper-gaokao-2025-a',
+    insights: { call: async (target, op, args) => { asked.push([op, args]); return { kind: 'person' } } } })
+  const near = (paper, extra = {}) => callWith(namers, `/api/paper-dictionary/name-near?${new URLSearchParams({ paper, group: 'g:1', w: 'Rose', before: 'Hi, ', after: '.' })}`,
+    { rootDir, otterIndex: index, ...extra })
+  assert.deepEqual((await near('paper-gaokao-2025-b')).body, { nameMark: { kind: 'person' } })
+  assert.deepEqual(asked, [['nameNear', { paperId: 'paper-gaokao-2025-b', groupId: 'g:1', word: 'Rose', before: 'Hi, ', after: '.', staff: asked[0][1].staff }]])
+  assert.deepEqual((await near('paper-gaokao-2025-a')).body, { nameMark: null })
+  assert.equal((await near('paper-gaokao-2025-b', { authMode: 'enforced', session: null })).status, 401)
+  assert.equal((await near('!')).status, 400)
+  assert.equal(asked.length, 1)
+  console.log('ok name-near route')
 
   // 调度：没有结果马上扫；有结果时索引戳变了要静置 10 分钟、离上次扫至少 6 小时；对账时不扫；失败 10 分钟后再试。
   let now = 0

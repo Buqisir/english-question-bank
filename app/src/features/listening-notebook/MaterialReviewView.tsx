@@ -125,7 +125,7 @@ export function MaterialReviewView({ entries, state, player, wide, audio, audioB
   // 原文对照里选中一个词就查（獭獭词典）；精听逐句稿的句子也能选。
   // 窄屏原文本身在底部抽屉里，再弹一层查词抽屉会叠在一起，先不开（规划线程 2026-12-10）。
   const transcriptRef = useRef<HTMLElement>(null)
-  const wordLookup = useTextWordLookup({ hostRef: transcriptRef, enabled: wide })
+  const wordLookup = useTextWordLookup({ hostRef: transcriptRef, enabled: wide, source: entries[0]?.source })
 
   const dictatingNo = dictationCompared ? undefined : entries.find(entry => entry.id === dictating && entry.id === selected)?.question.questionNo
   const dictatingIndex = entries.findIndex(entry => entry.id === dictating && entry.id === selected)

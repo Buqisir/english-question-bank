@@ -366,12 +366,17 @@ index.frequencyBoard({ viewer, sort: 'recent5'|'gaokao'|'mock', kind: 'word'|'ph
 - 日志写 `sense_misfit_log`：`move`、`move-requeue`、`move-undo`，`detail` 存每一行原样。撤回按 `ruleVersion` 读日志恢复；旧义项已不在词条文件里时 409 `OTTER_SENSE_MOVE_OLD_SENSE_GONE`（先回退词条那一笔），这一处后来又判过（`rejudged`）或已变（`changed`）的不撤。
 
 ### 7.9 专名标记（BUB-564，2026-12-27）
-- 表 `name_mark`（`nameMarks.mjs`）：锚点同 sense_annotation，不带 entry_id（专名是这一处的事，一处挂几个词条也只有一行）；surface、block_hash（必填，对不上就不显示）、kind、whole_text（整个名字）、full_text + full_from（缩写全称，`text` 同一篇原文里有、`common` 通行缩写）、actor、reason、rule_version、marked_at。
+- 表 `name_mark`（`nameMarks.mjs`）：锚点同 sense_annotation，不带 entry_id（专名是这一处的事，一处挂几个词条也只有一行）；surface、block_hash（必填，对不上就不显示）、kind、whole_text（整个名字）、full_text + full_from（缩写全称，`text` 同一篇原文里有、`common` 通行缩写）、actor、reason、rule_version、marked_at；replaced_json（替换时撤掉的旧判义或旧标记的原行，跟着这一行一起搬，撤回靠它）。
 - kind 十种：person、animal、place、shop、org、work、brand、dynasty、abbr、other，和前端 `NAME_KIND_LABELS` 一一对应（检查里核对）。
-- 不碰出现行、统计、难度和 generation。标了的几处的单词行不算待判：清单（`pendingSteps`）和每卷计数（`refreshPaperCounts`）同一口径；挂着的短语照常判。
+- 单纯标记不碰出现行、统计、难度和 generation（替换见下）。标了的几处的单词行不算待判：清单（`pendingSteps`）和每卷计数（`refreshPaperCounts`）同一口径；挂着的短语照常判。
 - 读：`occurrencesAt` 每块多按主键读一次，回 `names`；`matchSideRows` 只按位置对，不看词条对没对上。lookup 回包 `nameMark: { kind, text? }`，text 和点到的词一样时不给；`full_from = 'text'` 的全称每次读时在本题组的原文、录音稿里现查，没有了只给「缩写」。判过本文义的以本文义为准，完形类选项（cloze-option）不给。
 - 返修：和判义一起走 `movePlacesSteps`（日志 kind `name`、`name-left:*`、`name-replaced`）。这个词没动、但整个名字在新句子里找不到了，也留在原处不显示。
-- 写：`POST /api/paper-dictionary/name-marks` `{ action: mark|revoke, reason, ruleVersion, rows?, dryRun?, expect? }`，权限同 7.5，一次 1–2000 行。先预演，执行带 `expect: { rows, digest }`，对不上 409 `OTTER_NAME_PLAN_CHANGED`、什么也不写；指纹含类别和名字。revoke 不传行，按 ruleVersion 整批删。拒收：`incomplete`、`duplicate`、`unknownBlock`、`blockHashMismatch`、`surfaceMismatch`、`wholeNotFound`（整名不在这一句）、`fullOutsideText`（题干、选项里的缩写不许带全称）、`fullNotFound`（写着原文里有、其实没有的全称）、`annotated`（单词已判义）、`alreadyMarked`（要改先整批撤）。
+- 听力练习页、题本页（没有卷面坐标）：`GET /api/paper-dictionary/name-near?paper=&group=&w=&before=&after=` 回 `{ nameMark: { kind, text? } | null }`，worker 的 `nameNear` 在这个题组的录音稿里按词和前后各 40 个字母找；找到几处时每处标得都一样才给，有一处没标或判过本文义就不给。只看录音稿，要登录，看不到的卷回 null。
+- 备份：每周的 `export-annotations.mjs` 把 name_mark 接在义项后面，行上带 `table: 'name_mark'`（义项行没有 `table`），结尾报 `rows`、`nameMarks`。
+- 写：`POST /api/paper-dictionary/name-marks` `{ action: mark|replace|revoke, reason, ruleVersion, rows?, dryRun?, expect? }`，权限同 7.5，一次 1–2000 行。先预演（在写入线程上算，主线程只转发），执行带 `expect: { rows, digest }`，对不上 409 `OTTER_NAME_PLAN_CHANGED`、什么也不写；指纹含类别和名字。revoke 不传行，按 ruleVersion 整批删。拒收：`incomplete`、`duplicate`、`unknownBlock`、`blockHashMismatch`、`surfaceMismatch`、`wholeNotFound`（整名不在这一句）、`fullOutsideText`（题干、选项里的缩写不许带全称）、`fullNotFound`（写着原文里有、其实没有的全称）、`annotated`（单词已判义）、`alreadyMarked`（要改走替换）。
+- 替换（`replace`，一次最多 20 行）：以前把名字判成普通意思的，撤旧判、标专名；也能改已有标记的类别和名字。每行带 `old`：现在的义项编号（`w:bill#s1`），或现在的标记 `{ kind, whole?, full? }`；和现在的不一样、这一处还挂着别的单词判义都拒收 `oldMismatch`（回 `now`）；同一处要再换，得用新的规则版本（`sameBatch`）。先标过专名、后来又判了义的一处，两样都存下，撤回时都放回。代码回滚到没有替换的版本时，别撤替换的批次：旧代码只删标记、不放回义项。来源不限，不碰短语判义。
+  - 一个事务做完：删旧判义（别名定位上的也删）、清出现行的义项、写标记和日志（`sense_misfit_log` 的 `name-replace`，旧行原样在 `detail`），统计按这几处的差额更新，generation 加 1。中途出错整批退回。不排整卷重配：判义时删掉的歧义候选要等以后重配才回来，专名照样显示。难度只看命中哪个词条，不变。
+  - 撤回（`revoke`）：换掉的旧判义连同来源、规则版本、判义时间放回；返修搬过位置的放到标记现在的位置。放不回去的标记照撤，列在 `notRestored`：`rejudged` 后来又判过、`reworded` 原文变了、`senseGone` 旧义项词条里没有了、`notACandidate` 这一处后来标了误配。后来又被别的批换掉的，拒收 `replacedLater`，先撤后一批。整份卷不在库里的不动，拒收 `unknownBlock`。日志 `name-undo`。
 - 标什么：题干或选项问「某某是谁、是什么」而标上类别等于给答案的，不标。
 - 回滚：旧代码不认这张表，点词退回普通释义；回滚期间写过的卷待判数会把这几处算回去，下次写这份卷时改正。
 

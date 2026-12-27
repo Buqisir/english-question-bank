@@ -6,7 +6,7 @@ import v8 from 'node:v8'
 import { enterBackgroundStage } from '../observability.mjs'
 import { createStrayLemmatizerAsync, fillStrayLemmasSteps, readExtraEntries, syncExtraEntriesSteps } from './extraEntries.mjs'
 import { OTTER_STATS_VERSION, openOtterIndex, otterIndexPath, planSenseMisfits } from './otterIndex.mjs'
-import { planNameMarks } from './nameMarks.mjs'
+import { planNameMarkSteps } from './nameMarks.mjs'
 import { createEditionReader, createReattachPlanner } from './reattach.mjs'
 import { REHOMED_BEFORE_RECORD, createSenseMovePlanner, createSenseMoveUndoPlanner, senseMoveBatchSteps, senseMoveCounts, senseMoveDigest } from './senseMoves.mjs'
 import { SENSE_SKIP_LIST_FILE, readSenseSkipList } from './senseSkipList.mjs'
@@ -922,24 +922,46 @@ export function createOtterWriter({
     return { ...total, pendingRematch: total.rematch.length > 0, rematchHeld, generation: target.generation }
   }
 
-  // 专名标记 / 整批撤（契约 §7.9）：先对整批重算预演、和 expect 对不上就不写；然后每个事务最多 4 份卷，中间让出。
-  // 之后的块若被同时发卷改掉，那部分拒收。
-  async function writeNameMarks(rows, options, { deadline = Infinity } = {}) {
-    const started = await writable(false, deadline)
-    const plan = planNameMarks(started.db, rows, options)
+  // 专名标记的预演，只读。在这条线程上算：几百行要翻几百个冷页，放主线程上整个网站跟着停。
+  // 每 20 行让一次；对账可能正把一份卷分步重写，每片开始前等写口空出来。
+  async function planNames(rows, options, { deadline = Infinity } = {}) {
+    const steps = planNameMarkSteps((await writable(false, deadline)).db, rows, options)
+    for (;;) {
+      await writable(false, deadline)
+      const step = steps.next()
+      if (step.done) return step.value
+      await sleep(0)
+    }
+  }
+  const nameOptions = options => options.action === 'revoke' ? { ...options, senseUsable: senseUsable() } : options
+  async function planNameMarks(rows, options, limits) {
+    const { accepted: _, ...plan } = await planNames(rows, nameOptions(options), limits)
+    return plan
+  }
+
+  // 专名标记 / 替换 / 整批撤（契约 §7.9）：先对整批重算预演、和 expect 对不上就不写；然后每个事务最多 4 份卷，中间让出。
+  // 之后的块若被同时发卷改掉，那部分拒收。替换（一批最多 20 行）放在一个事务里，中途出错整批退回。
+  async function writeNameMarks(rows, given, { deadline = Infinity } = {}) {
+    const options = nameOptions(given)
+    const plan = await planNames(rows, options, { deadline })
     if (plan.rows !== options.expect.rows || plan.digest !== options.expect.digest) {
       throw Object.assign(new Error(`专名标记预演对不上：现在 ${plan.rows} 行，预演 ${options.expect.rows} 行，请重新预演`),
         { status: 409, code: 'OTTER_NAME_PLAN_CHANGED' })
     }
-    const total = { action: options.action, accepted: 0, rejected: [...plan.rejected] }
-    for (const [i, chunk] of misfitChunks(plan.accepted).entries()) {
+    const total = { action: options.action, accepted: 0, rejected: [...plan.rejected], senses: 0, ...(plan.notRestored ? { notRestored: [] } : {}) }
+    for (const [i, chunk] of (options.action === 'replace' ? [plan.accepted] : misfitChunks(plan.accepted)).entries()) {
       if (!chunk.length) break
       if (i) await sleep(0)
       const result = (await writable(true, deadline)).writeNameMarks(chunk, options)
       total.accepted += result.accepted
+      total.senses += result.senses
       total.rejected.push(...result.rejected)
+      total.notRestored?.push(...result.notRestored)
+      if (result.senses) announce()
     }
-    return total
+    // 换义项是差额更新统计：同 writeSenseAnnotations，差额减到 0 以下留下的提前再对账。
+    if (total.senses && !running) { const left = watchDirty(); if (left && timerDue === null) retryDirty(left) }
+    return { ...total, generation: current()?.generation ?? null }
   }
 
   // 义项改挂 / 撤回（BUB-561，senseMoves.mjs）。行由这里按 sense-moves.json 的 moves 表推出，调用方不传行。
@@ -1042,6 +1064,7 @@ export function createOtterWriter({
     reconcile: run,
     writeSenseAnnotations,
     writeSenseMisfits,
+    planNameMarks,
     writeNameMarks,
     senseMoves,
     // The generation the read side should key its caches on (null before the file is open).
