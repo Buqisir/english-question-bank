@@ -307,8 +307,8 @@
 
 - 这是什么：stain 平时是“污渍、弄脏”。stained glass 指染上颜色的装饰玻璃，常用在窗户上。
 - 看完要明白：一片片有色玻璃拼成的窗。
-- 画面：In a dim stone hall a tall window with a round top is made of many small pieces of glass joined by thick black lines; they form a bird, a tree and a sun. Light falls through it and lays the same pattern on the floor and on a girl's face.
-- 不要：No dirty glass, no cross, no saints.
+- 画面：In a stone hall a very tall window with a round top is made of many small pieces of glass joined by thick black lines; they form a bird, a tree and a sun. A craftsman on a ladder fits the last missing piece of glass into the window with both hands, and more cut pieces lie in a tray on the ladder.
+- 不要：No pattern of light on the person's face or clothes, no cross, no saints.
 
 ## 45. the bush 野外（chongqing-bashu-2026-11-fourth-8）
 
