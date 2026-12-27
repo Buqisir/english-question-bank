@@ -62,8 +62,9 @@
 
 - 这是什么：农历六月前后上市、还没完全长成的大闸蟹叫“六月黄”。这时的蟹壳薄肉嫩。
 - 看完要明白：夏天还没长大的小蟹，壳薄肉嫩。
-- 画面：Two crabs sit side by side on a bamboo steamer in front of a lotus pond in summer: on the left a big autumn one with thick hard shell and very hairy claws; on the right a clearly smaller young one with a thin shell. A cook has cut another small one in half and fries it in a wok, fanning herself.
-- 不要：No sea crab with long legs, no calendar, no writing.
+- 画面：In summer by a lotus pond a cook with a palm-leaf fan holds one small young crab on the flat of her hand, where it fits easily; its thin shell is smooth and its claws have little tufts of hair. In front of her stands a bowl with several more small crabs of the same size, cut in half and coated in flour, ready for the pan.
+- 不要：No big crab, no sea, no writing.
+- 画后检查：所有的蟹都一样小，能放在手心里。
 
 ## 10. Monopoly 大富翁（guangdong-2026-04-second-18）
 
