@@ -308,8 +308,9 @@ if (runs('rest')) {
   const { planSenseMisfits } = await import('../server/paper-dictionary/otterIndex.mjs')
   const paper = [...live.values()].sort((a, b) => index.db.prepare('SELECT COUNT(*) AS n FROM occurrence WHERE paper_id = ?').get(b.paperId).n
     - index.db.prepare('SELECT COUNT(*) AS n FROM occurrence WHERE paper_id = ?').get(a.paperId).n)[0]
+  // Rows that part 4 gave a sense are refused as `annotated`, so the random pick leaves them out.
   const rowsOf = where => index.db.prepare(`SELECT o.paper_id, o.block_key, o.sentence, o.start_cp, o.end_cp, o.entry_id, b.block_hash
-    FROM occurrence o JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key WHERE o.paper_id = ? AND ${where} ORDER BY o.id`).all(paper.paperId)
+    FROM occurrence o JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key WHERE o.paper_id = ? AND o.sense_source IS NULL AND ${where} ORDER BY o.id`).all(paper.paperId)
   const asInput = row => ({ paperId: row.paper_id, blockKey: row.block_key, sentence: row.sentence, start: row.start_cp, end: row.end_cp,
     entryId: row.entry_id, blockHash: row.block_hash })
   const answers = rowsOf("o.role = 'answer'").slice(0, 4)
