@@ -63,16 +63,23 @@ export function placeNewClips({ directory, findings, loaded, subject }) {
   const placed = ruled ? replayWithClips({ directory, old, clips, loaded, subject }) : addClips({ old, clips, subject, heard })
   const bytes = new Map(placed.added.map(item => [item.path, item.bytes]))
   const aligned = alignReviewedListeningSentences(materialization, placed.review, file => JSON.parse(bytes.get(file) ?? readFileSync(path.join(directory, file))))
-  for (const [segmentId, { readings }] of clips) {
+  for (const [segmentId, { readings, notSpoken }] of clips) {
     const segment = aligned.find(item => item.segment === segmentId)
-    const guessed = segment.sentences.filter(({ passes }) => passes.some(pass => pass.interpolated || pass.lost)).map(({ en }) => `「${en}」`)
+    const untimed = pass => pass.interpolated || pass.lost
+    // A printed sentence the recording does not have gets no time; the text repair deletes it next, and that needs this clip.
+    for (const [en, reason] of Object.entries(notSpoken)) {
+      const found = segment.sentences.filter(sentence => sentence.en === en)
+      if (found.length !== 1 || typeof reason !== 'string' || !reason.trim()) fail(`${segmentId} 的 notSpoken 要照抄一句原文，并写明两遍各听到什么：「${en}」`)
+      if (!found[0].passes.every(untimed)) fail(`${segmentId} 的「${en}」在录音里对得上，不能写进 notSpoken`)
+    }
+    const guessed = segment.sentences.filter(({ en, passes }) => passes.some(untimed) && !Object.hasOwn(notSpoken, en)).map(({ en }) => `「${en}」`)
     if (segment.degraded || guessed.length) fail(`${segmentId} 的逐句时间补不出：${guessed.join('') || segment.reasons.join('；')}`)
     if (segment.passCount !== readings.length || segment.passes.some(pass => pass.matchRate < READING_MATCH)) fail(`${segmentId} 的几遍和原文、播放遍数对不上`)
   }
   return { ...placed, aligned }
 }
 
-function newClip({ segmentId, detail: { readings, recognition }, transcript, subject, pauses }) {
+function newClip({ segmentId, detail: { readings, recognition, notSpoken = {} }, transcript, subject, pauses }) {
   const stop = reason => fail(`${segmentId}：${reason}`)
   if (!Array.isArray(readings) || !readings.length || readings.length > 2 || readings.some((range, i) => !Array.isArray(range) || range.length !== 2
     || !range.every(Number.isFinite) || range[0] >= range[1] || range[0] < (readings[i - 1]?.[1] ?? 0))) stop('readings 要逐遍写 [起点, 终点]，先后不重叠')
@@ -96,7 +103,7 @@ function newClip({ segmentId, detail: { readings, recognition }, transcript, sub
     if (heard[0] !== spoken[0] || heard.at(-1) !== spoken.at(-1)) stop(`有一遍听到的是「${said[0].text.trim()} … ${said.at(-1).text.trim()}」，和原文的开头、结尾对不上`)
     if (said[0].startSeconds - from > NEAREST_WORD_SECONDS || to - said.at(-1).endSeconds > NEAREST_WORD_SECONDS) stop('起点或终点离第一个、最后一个识别词太远')
   }
-  return { bytes, evidence, playback, readings, reason: REASON, limits: LIMITS,
+  return { bytes, evidence, playback, readings, notSpoken, reason: REASON, limits: LIMITS,
     occurrences: readings.map(([startSeconds, endSeconds]) => ({ startSeconds, endSeconds, evidencePaths: [evidence.path] })) }
 }
 
