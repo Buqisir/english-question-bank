@@ -59,8 +59,9 @@
 
 - 这是什么：一种很大的海鱼，身子扁圆，看着像只有一个头。它有时侧躺在海面上，像在晒太阳，英文名就是这么来的。
 - 看完要明白：身子又扁又圆、像只有一个头的大海鱼。
-- 画面：A gigantic fish, flat and nearly as round as a plate, with a small mouth, a big eye, one tall fin above and one below and no proper tail, lies on its side at the surface of the sea as if sunbathing. A gull picks at its side, and a diver swimming beside is shorter than it.
-- 不要：No sunflower, no whale, no writing.
+- 画面：Under water, seen exactly from the side, swims one gigantic fish as round as a dinner plate and almost as high as it is long. It has a tiny round mouth and a small eye in front; at the very back, one tall narrow fin stands straight up and one just like it hangs straight down, and behind them the body simply ends in a short wavy edge without any tail. A small diver floats in front of it, not even half as high.
+- 不要：No shark shape, no forked tail, no long body, no writing.
+- 画后检查：身体近圆形；上下两片高鳍都在最后面；没有尾巴，只有一条波浪边。
 
 ## 9. oyster bed 牡蛎礁（shandong-yantai-2026-05-second-adaptability-3）
 
