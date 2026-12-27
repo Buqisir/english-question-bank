@@ -57,15 +57,26 @@ export const withoutCues = line => line.replace(/[◆◇★☆●■▲△◎※
   .replace(/[ \t\u3000]*(?:（[^（）\n]*）|\([^()\n]*\))/gu, part => (isBroadcastCue(part) ? '' : part))
 
 /**
+ * Whether [0, `before`) is the number of the script itself, printed on its first spoken line (天域 2026-m4: 「6. W: Honey, …」;
+ * BUB-730). Only the segment's own number counts, and only in front of a speaker or a capital: 「10 o'clock」 is speech.
+ */
+export const isSegmentNumber = (text, { start, before }, number) => start === 0 && Number.isInteger(number)
+  && new RegExp(`^${number}[.．、] ?$`, 'u').test(before) && /^[A-Z“"‘]/u.test(text.slice(before.length))
+/** The number of the segment a transcript pointer names, counted from 1. */
+export const segmentNumber = pointer => Number(/^\/listening\/transcript\/(\d+)\/text$/u.exec(pointer)?.[1] ?? NaN) + 1
+
+/**
  * Whether taking `before` out of the transcript `text` at `start` removes nothing but printed notes: whole lines that
  * each are one, one bracketed broadcast cue inside a spoken line, or the mark of a note there with the space behind
  * it. A gloss in the speech (「flyers（传单）」) stays, and no two words may run together where something went.
+ * With `number`, the segment's own, that number in front of the first line may go as well.
  */
-export function isPrintedNoteRemoval(text, { start, before }) {
+export function isPrintedNoteRemoval(text, { start, before }, number) {
   if (typeof before !== 'string' || !before.trim() || !Number.isInteger(start) || start < 0
     || text.slice(start, start + before.length) !== before) return false
   const end = start + before.length
   if (!(text.slice(0, start) + text.slice(end)).trim()) return false
+  if (isSegmentNumber(text, { start, before }, number)) return true
   // Whole lines take exactly one of their line breaks along, so the lines around them never run together.
   const opens = start === 0 || text[start - 1] === '\n'
   const wholeLines = opens && (end === text.length || before.endsWith('\n'))
@@ -101,15 +112,15 @@ export function notesComeOffCleanly(text, notes) {
 export const markSpace = (text, start, end) => (/\s/u.test(text[start - 1] ?? '\n') && text[end] === ' ' ? 1 : 0)
 
 /** The whole lines, cue or mark `quote` that stands at `at` in `text`, with the line break or space that set it off; null when it is none. */
-export function printedNoteSpan(text, quote, at) {
+export function printedNoteSpan(text, quote, at, number) {
   if (!quote.trim() || quote.trim() !== quote || !text.startsWith(quote, at)) return null
   let end = at + quote.length
   let start = at
   if ((at === 0 || text[at - 1] === '\n') && (end === text.length || text[end] === '\n')) {
     if (end < text.length) end += 1
     else if (at) start -= 1
-  } else if (NOTE_MARK.test(quote)) end += markSpace(text, start, end)
+  } else if (NOTE_MARK.test(quote) || isSegmentNumber(text, { start, before: text.slice(at, end + (text[end] === ' ' ? 1 : 0)) }, number)) end += markSpace(text, start, end)
   else while (/[ \t\u3000]/u.test(text[start - 1] ?? '')) start -= 1
   const span = { start, before: text.slice(start, end) }
-  return isPrintedNoteRemoval(text, span) ? span : null
+  return isPrintedNoteRemoval(text, span, number) ? span : null
 }

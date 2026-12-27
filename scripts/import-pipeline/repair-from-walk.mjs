@@ -982,6 +982,7 @@ export function writeSource(bundle, { materialization, confirmation, review, cut
     return sha256(Buffer.from(text))
   }
   const before = readJson(path.join(bundle, MATERIALIZATION_FILE))
+  const heard = cut?.startsWith('/listening/transcript/') ? digestJson(before.listening.transcript) : null
   if (cut) {
     const keys = cut.slice(1).split('/')
     const field = keys.pop()
@@ -1008,7 +1009,10 @@ export function writeSource(bundle, { materialization, confirmation, review, cut
   const confirmationSha256 = confirmation ? write(CONFIRMATION_FILE, confirmation) : sha256(readFileSync(path.join(bundle, CONFIRMATION_FILE)))
   const materializationSha256 = write(MATERIALIZATION_FILE, confirmation ? rebindConfirmation(materialization, confirmationSha256, digestJson(confirmation)) : materialization)
   if (existsSync(path.join(bundle, LISTENING_INSTRUCTION_CORRECTION_FILE))) {
-    write(LISTENING_INSTRUCTION_CORRECTION_FILE, { ...readJson(path.join(bundle, LISTENING_INSTRUCTION_CORRECTION_FILE)), materializationSha256 })
+    // It counts how often the recording plays each segment; printed words cut from the text (`cut`) change no count.
+    const record = readJson(path.join(bundle, LISTENING_INSTRUCTION_CORRECTION_FILE))
+    if (heard) deepStrictEqual(record.transcriptDigest, heard, '听力读几遍的记录绑的不是现在的原文')
+    write(LISTENING_INSTRUCTION_CORRECTION_FILE, { ...record, materializationSha256, ...(heard ? { transcriptDigest: digestJson(materialization.listening.transcript) } : {}) })
   }
   if (givens) {
     write(WRITING_GIVENS_REVIEW_FILE, { ...readJson(path.join(bundle, WRITING_GIVENS_REVIEW_FILE)), materializationSha256 })

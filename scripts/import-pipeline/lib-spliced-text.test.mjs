@@ -3,6 +3,7 @@ import { deepStrictEqual, equal, match } from 'node:assert/strict'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
+import { digestJson } from '../../shared/paper-canonical/stable.mjs'
 import { cutSplicedTexts } from './repair-from-walk.mjs'
 import { SPLICED_TEXT_RULE, cutAsCorrection, planSplicedCut } from './lib-spliced-text.mjs'
 
@@ -306,6 +307,9 @@ test('a replayed transcript keeps its source and loses the notes through the rev
     // The server would refuse a gloss inside the speech, so it is not cut either.
     const gloss = { targets: [{ jsonPointer: spokenPointer, before: 'W: A flyer（传单） for you.', corrections: [] }] }
     match(cutAsCorrection(gloss, { review: gloss, pointer: spokenPointer, cut: [10, 14] }, { reason: '词注' }).reason, /重放/u)
+    const own = { targets: [{ jsonPointer: spokenPointer, before: '1. W: Hi.', corrections: [] }] }
+    const number = cutAsCorrection(own, { review: structuredClone(own), pointer: spokenPointer, cut: [0, 3] }, { reason: '小题号' })
+    deepStrictEqual(number.review.targets[0].corrections.map(({ before, category }) => [before, category]), [['1. ', 'not_recorded']])
   } finally { rmSync(directory, { recursive: true }) }
 })
 
@@ -340,4 +344,60 @@ test('the cues and marks of one line come off one after another when the source 
   cut({ edge: 'inside', note: '②' })
   cut({ edge: 'inside', note: '③' })
   equal(valueAt(state, spokenPointer), 'W: First it was pink. It is unique.')
+})
+
+test('the number printed on the first line of a script and our own label above it come off its head', () => {
+  const numbered = fixture(['1. W: Hey, did you go last night?', 'M: What was there?'].join('\n'), spokenPointer)
+  const transcript = numbered.materialization.listening.transcript[0].text
+  numbered.analysis = { questions: {}, materials: { t1: { transcript, translationZh: '女：你昨晚去了吗？男：有什么？',
+    sentences: [{ id: 's1', en: 'Hey, did you go last night?', utf16Start: 6, utf16End: 33 }] } } }
+  const cut = plan(numbered, spoken({ edge: 'start', keep: 'W: Hey', translationKeep: '女：你昨晚' }))
+  equal(cut.reason, undefined)
+  equal(valueAt(cut, spokenPointer), 'W: Hey, did you go last night?\nM: What was there?')
+  const [sentence] = cut.analysis.materials.t1.sentences
+  equal(cut.analysis.materials.t1.transcript.slice(sentence.utf16Start, sentence.utf16End), sentence.en)
+  const whole = structuredClone(numbered.analysis)
+  Object.assign(whole.materials.t1.sentences[0], { en: '1. W: Hey, did you go last night?', utf16Start: 0 })
+  const shorter = plan({ ...numbered, analysis: whole }, spoken({ edge: 'start', keep: 'W: Hey', translationKeep: '女：你昨晚' })).analysis.materials.t1.sentences[0]
+  deepStrictEqual([shorter.en, shorter.utf16Start, shorter.utf16End], ['W: Hey, did you go last night?', 0, 30])
+  whole.materials.t1.sentences[0].zh = '1. 你昨晚去了吗？'
+  match(plan({ ...numbered, analysis: whole }, spoken({ edge: 'start', keep: 'W: Hey', translationKeep: '女：你昨晚' })).reason, /数字开头/u)
+  // A talk runs on over the lines the page wrapped it into.
+  const wrapped = fixture('1. Hi, friends from America! Welcome aboard our bus.', spokenPointer)
+  const page = first => { wrapped.confirmation.documents[0].pages[0].orderedItems = [{ text: first }, { text: 'Welcome aboard our bus.' }]; return plan(wrapped, spoken({ edge: 'start', keep: 'Hi, friends' })) }
+  equal(valueAt(page('1. Hi, friends from America!'), spokenPointer), 'Hi, friends from America! Welcome aboard our bus.')
+  match(page('Hi, friends from America!').reason, /对不上/u)
+  match(page('1.').reason, /对不上/u)
+  // Another number, and words of the talk, stay.
+  match(plan(fixture('2. W: Hey, did you go?\nM: No.', spokenPointer), spoken({ edge: 'start', keep: 'W: Hey' })).reason, /一行中间/u)
+  match(plan(fixture('1. W: Hey, did you go?\nM: No.', spokenPointer), spoken({ edge: 'start', keep: 'did you go' })).reason, /一行中间/u)
+
+  const labelled = fixture(talk.join('\n'), spokenPointer)
+  const label = own => {
+    const text = `${own}\n${talk.join('\n')}`
+    labelled.materialization.listening.transcript[0].text = text
+    labelled.review.targets[0] = { jsonPointer: spokenPointer, before: text, corrections: [] }
+    return plan(labelled, spoken({ edge: 'start', keep: 'Good morning, everyone' }))
+  }
+  equal(valueAt(label('【由录音转写，非官方；未逐词听核】'), spokenPointer), talk.join('\n'))
+  match(label('【由录音转写】').reason, /对不上/u)
+})
+
+test('the record of how often each segment plays follows a transcript that lost its number', () => {
+  const directory = mkdtempSync(path.join(tmpdir(), 'spliced-text-'))
+  try {
+    const { materialization, confirmation, review } = fixture('1. W: Hey, did you go last night?\nM: No.', spokenPointer)
+    const at = file => path.join(directory, file)
+    const source = 'materialization/nck1-source-materialization-v1.json'
+    mkdirSync(at('materialization'))
+    for (const [file, value] of [[source, materialization], ['materialization/nck1-ocr-source-confirmation-v1.json', confirmation], ['spelling-review-v1.json', review],
+      ['listening-instruction-correction-v1.json', { transcriptDigest: digestJson(materialization.listening.transcript), instructions: ['twice'] }]]) writeFileSync(at(file), JSON.stringify(value))
+    const skipped = []
+    cutSplicedTexts({ bundle: directory, plan: { spliced: [{ key: 'k', detail: { ...spoken({ edge: 'start', keep: 'W: Hey' }), reason: '原卷印的小题号' } }] }, documents: {}, fixed: [], skipped })
+    deepStrictEqual(skipped, [])
+    const { listening } = JSON.parse(readFileSync(at(source), 'utf8'))
+    equal(listening.transcript[0].text, 'W: Hey, did you go last night?\nM: No.')
+    const record = JSON.parse(readFileSync(at('listening-instruction-correction-v1.json'), 'utf8'))
+    deepStrictEqual([record.transcriptDigest, record.instructions], [digestJson(listening.transcript), ['twice']])
+  } finally { rmSync(directory, { recursive: true }) }
 })

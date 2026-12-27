@@ -6,7 +6,7 @@ import { digestJson, exactKeys, sha256 } from '../../shared/paper-canonical/stab
 import { extractDocxDocumentParagraphs, DOCX_MEDIA_TYPE } from '../paper-canonical/docxSourceAdapter.mjs'
 import { printedVocabularyNoteStart } from '../../shared/paper-canonical/listeningSourceDecision.mjs'
 import { proposeGoldenTypography } from '../../shared/paper-qa/goldenTypography.mjs'
-import { isPrintedNoteRemoval, notesComeOffCleanly } from '../../shared/paper-qa/printedNotes.mjs'
+import { isPrintedNoteRemoval, notesComeOffCleanly, segmentNumber } from '../../shared/paper-qa/printedNotes.mjs'
 
 export const SPELLING_REVIEW_FILE = 'spelling-review-v1.json'
 export const SPELLING_REVIEW_POLICY = 'spelling-only-v1'
@@ -724,7 +724,7 @@ export function applySpellingReview(materializationBytes, reportBytes, listening
           || !/^\/listening\/transcript\/\d+\/text$/u.test(target.jsonPointer) || correction.certainty !== 'unambiguous'
           || correction.after !== '' || typeof correction.reason !== 'string' || !/\p{Script=Han}/u.test(correction.reason)
           || !Number.isInteger(correction.start) || correction.start < end
-          || !isPrintedNoteRemoval(target.before, correction)
+          || !isPrintedNoteRemoval(target.before, correction, segmentNumber(target.jsonPointer))
           || touchesSpeakerLabel(target.before, correction)) fail(`invalid not_recorded at ${expected.jsonPointer}`)
         corrected += target.before.slice(end, correction.start)
         end = correction.start + correction.before.length

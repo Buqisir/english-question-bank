@@ -1,5 +1,5 @@
 import { TEXT_REVIEW_POLICY_V5 } from '../../server/paper-import/spellingReview.mjs'
-import { HAN, HEADING, NOTE_MARK, SPEAKER, englishRuns, isPrintedNote, isPrintedNoteRemoval, markSpace, withoutCues, words } from '../../shared/paper-qa/printedNotes.mjs'
+import { HAN, HEADING, NOTE_MARK, SPEAKER, englishRuns, isPrintedNote, isPrintedNoteRemoval, isSegmentNumber, markSpace, segmentNumber, withoutCues, words } from '../../shared/paper-qa/printedNotes.mjs'
 
 // Text that the import ran on to a listening transcript or a model essay (BUB-635): exam instructions,
 // question-type notes and glosses on the first, marking rules or a whole answer key on the second.
@@ -17,6 +17,8 @@ const ITEM = /^\s*(?:2[1-9]|[3-9]\d)\s*[.．]/u
 const SCORE = /^\d{1,2}(?:\s*[-–—~～]\s*\d{1,2})?$/u
 const NOTE = /^(?:（[^（）]*）|\([^()]*\))$/u
 const LABELS = /^(?:【[^【】]*】|（[^（）]*）|\([^()]*\)|\s)+$/u
+// Our own words above a transcript that came from the recording (2020 全国Ⅱ、Ⅲ, BUB-730): on no page of the paper.
+const OWN_LABEL = '【由录音转写，非官方；未逐词听核】'
 const given = value => typeof value === 'string' && value.trim() === value && value !== ''
 const onlyAt = (text, part) => {
   const at = text.indexOf(part)
@@ -104,7 +106,8 @@ function essayReason(removed, edge, { script, passages }) {
  * the first (start) or last (end) words that stay. A bracketed note inside a transcript is
  * { edge: 'inside', note, translationNote? } (null when the translation left it out); so is the mark of a note (①, ◆) and a line that opens at least three pages;
  * `near` (`translationNear`) quotes the words around a note that stands there more than once. What goes must stand on the confirmed page line for line,
- * next to the line that stays. Returns { reason } when that cannot be proved, else new copies.
+ * next to the line that stays; only our own label (OWN_LABEL) is on no page. At the start of a transcript the segment's own
+ * number may go from the line that stays (「1. W: …」). Returns { reason } when that cannot be proved, else new copies.
  */
 export function planSplicedCut({ materialization, confirmation, review, analysis = null }, finding) {
   const { jsonPointer, edge, keep, note, near, translationKeep, translationNote, translationNear, reason, ownerRef, coordinatorRef } = finding.detail ?? {}
@@ -134,7 +137,9 @@ export function planSplicedCut({ materialization, confirmation, review, analysis
   const removed = nonBlank(text.slice(from, to)).map(line => line.trim())
   // On the line that stays, only whole labels in front of its first word may go.
   const label = text.slice(text.lastIndexOf('\n', to - 1) + 1, to)
-  if (edge === 'start' && label.trim() && !(LABELS.test(label) && HAN.test(label))) return { reason: '截断处在一行中间，交人工' }
+  const numbered = !essay && edge === 'start' && isSegmentNumber(text, { start: from, before: text.slice(from, to) }, segmentNumber(jsonPointer))
+  const own = !essay && edge === 'start' && text.slice(from, to) === `${OWN_LABEL}\n`
+  if (edge === 'start' && label.trim() && !numbered && !(LABELS.test(label) && HAN.test(label))) return { reason: '截断处在一行中间，交人工' }
   if (edge === 'end' && !text.slice(from).startsWith('\n')) return { reason: '截断处在一行中间，交人工' }
 
   // The whole lines around the cut, the one that stays included, as the confirmed page has them.
@@ -147,8 +152,10 @@ export function planSplicedCut({ materialization, confirmation, review, analysis
   const table = ({ text: rows }) => HAN.test(rows) && !SPEAKER.test(rows) && !englishRuns(rows).length
     && nonBlank(rows).filter(line => line.includes(' | ')).length > 1
     && nonBlank(rows).every(line => line.includes(' | ') || /^\p{Script=Han}{1,8}$/u.test(line.trim()))
+  // The page wraps a talk where the transcript runs on, so of a numbered line its printed first line is enough.
+  const onPage = (printed, line) => printed === line || (numbered && line.startsWith(`${printed} `) && words(printed).length > 3)
   const pages = [...linesOf(() => true), ...linesOf(item => !table(item))]
-  if (!pages.some(lines => lines.some((_, at) => run.every((line, offset) => lines[at + offset] !== undefined && withoutCues(lines[at + offset]) === line)))) {
+  if (!own && !pages.some(lines => lines.some((_, at) => run.every((line, offset) => lines[at + offset] !== undefined && onPage(withoutCues(lines[at + offset]), line))))) {
     return { reason: '要删的字和确认稿里挨着的各行对不上' }
   }
 
@@ -163,7 +170,7 @@ export function planSplicedCut({ materialization, confirmation, review, analysis
   const { listening, groups } = materialization
   const refused = essay ? essayReason(removed, edge, { script: (listening?.transcript ?? []).flatMap(segment => nonBlank(segment.text)),
     passages: groups.filter(group => !group.writingTask).flatMap(group => strings(group)) })
-    : removed.every(line => (edge === 'inside' ? !SPEAKER.test(line) && !englishRuns(line).length : isPrintedNote(line, { glosses: true }))) ? null : '要删的字像是录音内容，交人工'
+    : removed.every(line => (edge === 'inside' ? !SPEAKER.test(line) && !englishRuns(line).length : numbered || isPrintedNote(line, { glosses: true }))) ? null : '要删的字像是录音内容，交人工'
   if (refused) return { reason: refused }
 
   const corrections = moveEdits(target.corrections, cut)
@@ -191,7 +198,7 @@ export function planSplicedCut({ materialization, confirmation, review, analysis
     if (material) {
       const before = applied(reviewed, own)
       const after = applied(without(reviewed, reviewedCut), next.review.listeningEdits?.filter(edit => edit.segmentId === segmentId) ?? [])
-      const refusal = cutLecture(next.analysis, material, { before, after, edge, at: reviewedCut.map(place => shiftTo(place, own)), translationKeep, translationNote, translationNear, removed })
+      const refusal = cutLecture(next.analysis, material, { before, after, edge, at: reviewedCut.map(place => shiftTo(place, own)), translationKeep, translationNote, translationNear, removed, numbered })
       if (refusal) return { reason: refusal }
     }
   }
@@ -206,7 +213,7 @@ export function planSplicedCut({ materialization, confirmation, review, analysis
 export function cutAsCorrection(review, { review: next, pointer, cut: [from, to] }, { reason }) {
   const { before, corrections } = review.targets.find(entry => entry.jsonPointer === pointer)
   const correction = { start: from, before: before.slice(from, to), after: '', category: 'not_recorded', certainty: 'unambiguous', reason }
-  if (!isPrintedNoteRemoval(before, correction)) return { reason: '听力原文由服务器照确认稿重放的卷，只删得掉整行的中文说明、词注，和行内的停顿、播报括注、词注记号' }
+  if (!isPrintedNoteRemoval(before, correction, segmentNumber(pointer))) return { reason: '听力原文由服务器照确认稿重放的卷，只删得掉整行的中文说明、词注，行内的停顿、播报括注、词注记号，和段首自己的题号' }
   const target = next.targets.find(entry => entry.jsonPointer === pointer)
   Object.assign(target, { before, decision: 'correct', note: [target.note, reason].filter(Boolean).join('；'),
     corrections: [...corrections.filter(edit => edit.start + edit.before.length <= from || edit.start >= to), correction].sort((a, b) => a.start - b.start) })
@@ -214,7 +221,7 @@ export function cutAsCorrection(review, { review: next, pointer, cut: [from, to]
 }
 
 /** Cuts the lecture of one transcript the same way; returns why it cannot. */
-function cutLecture(analysis, material, { before, after, edge, at, translationKeep, translationNote, translationNear, removed }) {
+function cutLecture(analysis, material, { before, after, edge, at, translationKeep, translationNote, translationNear, removed, numbered }) {
   if (material.transcript !== before) return '听力讲评里的原文和源稿不同，交人工'
   const gone = before.length - after.length
   // A listening edit that already took part of the run along moves the place; the shorter text tells it then.
@@ -243,6 +250,10 @@ function cutLecture(analysis, material, { before, after, edge, at, translationKe
         // A cue or a mark inside a sentence: its words stay, and the caller times them again.
         const utf16End = end - gone
         sentences.push({ ...sentence, en: after.slice(start, utf16End), ...(sentence.zh && !untranslated ? { zh: sentence.zh.replace(translationNote, '').trim() } : {}), utf16End })
+      } else if (numbered && start === 0 && end > to) {
+        // The number was read into the first sentence.
+        if (/^\s*\d/u.test(sentence.zh ?? '')) return `${sentence.id} 的译文也以数字开头，交人工`
+        sentences.push({ ...sentence, en: after.slice(0, end - gone), utf16End: end - gone })
       } else if (!(start >= from && end <= to)) return `${sentence.id} 跨过了要截断的地方，交人工`
     }
     material.sentences = sentences
