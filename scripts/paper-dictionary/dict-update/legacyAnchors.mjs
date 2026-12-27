@@ -1,4 +1,5 @@
 import { normalizeSearch } from '../../../server/paper-dictionary/otterSearch.mjs'
+import { indexSentences } from '../../../shared/paper-selection/indexSentences.mjs'
 import { splitSentences } from '../../../shared/paper-selection/segmentation.mjs'
 import { locatePhraseOccurrence, normalizePhraseText } from '../../../shared/paper-dictionary/phraseOccurrence.mjs'
 import { position } from './annotations.mjs'
@@ -51,7 +52,7 @@ function sentenceRange(raw, { text, start }) {
 }
 
 function archiveLayouts(raw, current, confirmed, originalQuote) {
-  const layouts = [archiveSentences(raw, false), archiveSentences(raw, true), current]
+  const layouts = [archiveSentences(raw, false), archiveSentences(raw, true), current, splitSentences(raw)]
     .map(layout => layout.map(sentence => sentenceRange(raw, sentence)))
   const anchors = [...Map.groupBy(confirmed, position).values()].map(([row]) =>
     ({ row, form: normalizeSearch(row.surface), quote: originalQuote(row) }))
@@ -70,7 +71,7 @@ export function reanchorLegacy(paperId, block, confirmed, matches, entries, exam
   const review = new Set()
   if (!confirmed.length) return { rows: matches, assigned, reasons, review }
   const normalized = normalizePhraseText(block.raw)
-  const current = splitSentences(block.raw)
+  const current = indexSentences(block.raw) // 匹配行用的切句；旧判义可能按 splitSentences 数，layouts 里两种都有
   const sentences = current.map((item, index) => {
     const { from, sentenceText } = sentenceRange(block.raw, item)
     return { sentence: index + 1, sentenceText, sentenceStart: from, quote: searchOffsets(sentenceText) }

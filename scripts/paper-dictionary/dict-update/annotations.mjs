@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { splitSentences } from '../../../shared/paper-selection/segmentation.mjs'
+import { indexSentences } from '../../../shared/paper-selection/indexSentences.mjs'
 import { normalizePhraseText } from '../../../shared/paper-dictionary/phraseOccurrence.mjs'
 
 export const UNMARKED = 'UNMARKED'
@@ -17,7 +17,7 @@ export function normalizedSentenceKey(row) {
   return sentenceKey({ ...row, sentenceText: quote.text, start, end, parts: ranges })
 }
 
-export const sentencesOf = raw => splitSentences(raw).map(({ text }) => text.trim())
+export const sentencesOf = raw => indexSentences(raw).map(({ text }) => text.trim())
 export const recordRows = record => record.rows.map(row =>
   ({ ...row, sentenceText: row.sentenceText ?? record.sentences[row.sentence - 1] }))
 export const makeRecord = (sentences, rows) => ({
