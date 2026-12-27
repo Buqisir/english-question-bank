@@ -33,8 +33,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-27",
   "headword": "for good",
   "senses": [
     {
@@ -84,6 +84,20 @@
         "gaokao": 0,
         "mock": 1
       }
+    },
+    {
+      "senseId": "w:for-good#s-new-a08a383d4af74b34",
+      "pos": "短语",
+      "glossZh": "（用来）做好事；造福",
+      "note": "如 a force for good。",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": []
     }
   ],
   "droppedSenses": [],

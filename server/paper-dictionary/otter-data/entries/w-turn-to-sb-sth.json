@@ -130,8 +130,8 @@
       "tags": []
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-12-13",
+  "version": 3,
+  "updatedAt": "2026-12-27",
   "headword": "turn to sb/sth",
   "senses": [
     {
@@ -245,7 +245,7 @@
     {
       "senseId": "w:turn-to-sb-sth#s2",
       "pos": "短语",
-      "glossZh": "转向（新的对象）；转而采用",
+      "glossZh": "转而关注、谈起（新的对象）；转而采用",
       "origin": "gaokao",
       "folded": false,
       "legacySenseIds": [
@@ -514,6 +514,19 @@
       },
       "origin": "dictionary",
       "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:turn-to-sb-sth#s-new-d8ea0ddf8d29502b",
+      "pos": "短语",
+      "glossZh": "转过身对着（某人）；把目光转向",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
       "examples": []
     }
   ],

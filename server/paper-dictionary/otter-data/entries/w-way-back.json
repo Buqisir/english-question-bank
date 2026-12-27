@@ -37,8 +37,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-27",
   "headword": "way back",
   "senses": [
     {
@@ -100,6 +100,19 @@
         "gaokao": 0,
         "mock": 0
       }
+    },
+    {
+      "senseId": "w:way-back#s-new-90595f285b4fdc39",
+      "pos": "短语",
+      "glossZh": "回去的路",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": []
     }
   ],
   "droppedSenses": [],

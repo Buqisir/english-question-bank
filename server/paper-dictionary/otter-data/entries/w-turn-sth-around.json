@@ -56,14 +56,14 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-27",
   "headword": "turn sth around",
   "senses": [
     {
       "senseId": "w:turn-sth-around#s1",
       "pos": "短语",
-      "glossZh": "把某物转过来；使改变朝向",
+      "glossZh": "转过身；掉头；把某物转过来",
       "origin": "gaokao",
       "folded": false,
       "legacySenseIds": [],

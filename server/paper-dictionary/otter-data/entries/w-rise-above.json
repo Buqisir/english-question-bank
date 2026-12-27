@@ -45,8 +45,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-27",
   "headword": "rise above",
   "senses": [
     {
@@ -106,6 +106,19 @@
         "gaokao": 0,
         "mock": 0
       }
+    },
+    {
+      "senseId": "w:rise-above#s-new-9683445aaa6d5272",
+      "pos": "短语",
+      "glossZh": "高过；超过（某个高度、数值）",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": []
     }
   ],
   "droppedSenses": [],

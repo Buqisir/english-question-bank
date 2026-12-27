@@ -2328,5 +2328,70 @@
     "pos": "adv.",
     "glossZh": "在（北边、首都等）那边",
     "note": "up north。"
+  },
+  "w:go-down#s-new-97cc37641a396d7d": {
+    "entryId": "w:go-down",
+    "senseId": "w:go-down#s-new-97cc37641a396d7d",
+    "pos": "短语",
+    "glossZh": "沿着（街、路）走"
+  },
+  "w:run-through#s-new-ea5c76c66539e3d2": {
+    "entryId": "w:run-through",
+    "senseId": "w:run-through#s-new-ea5c76c66539e3d2",
+    "pos": "短语",
+    "glossZh": "（展览、活动等）持续到（某日）",
+    "note": "含当天，美式说法。"
+  },
+  "w:step-forward#s-new-a1a196b51eeedd15": {
+    "entryId": "w:step-forward",
+    "senseId": "w:step-forward#s-new-a1a196b51eeedd15",
+    "pos": "短语",
+    "glossZh": "（一步）进展；重大的进步",
+    "note": "作名词，如 a major step forward。"
+  },
+  "w:turn-to-sb-sth#s-new-d8ea0ddf8d29502b": {
+    "entryId": "w:turn-to-sb-sth",
+    "senseId": "w:turn-to-sb-sth#s-new-d8ea0ddf8d29502b",
+    "pos": "短语",
+    "glossZh": "转过身对着（某人）；把目光转向"
+  },
+  "w:let-sb-sth-out#s-new-d9d37df3ce40f181": {
+    "entryId": "w:let-sb-sth-out",
+    "senseId": "w:let-sb-sth-out#s-new-d9d37df3ce40f181",
+    "pos": "短语",
+    "glossZh": "放学；散场",
+    "note": "不带宾语，如 school lets out。"
+  },
+  "w:see-the-world#s-new-4b7f405325462305": {
+    "entryId": "w:see-the-world",
+    "senseId": "w:see-the-world#s-new-4b7f405325462305",
+    "pos": "短语",
+    "glossZh": "看待世界；认识世界",
+    "note": "常说 how sb sees the world。"
+  },
+  "w:for-good#s-new-a08a383d4af74b34": {
+    "entryId": "w:for-good",
+    "senseId": "w:for-good#s-new-a08a383d4af74b34",
+    "pos": "短语",
+    "glossZh": "（用来）做好事；造福",
+    "note": "如 a force for good。"
+  },
+  "w:rise-above#s-new-9683445aaa6d5272": {
+    "entryId": "w:rise-above",
+    "senseId": "w:rise-above#s-new-9683445aaa6d5272",
+    "pos": "短语",
+    "glossZh": "高过；超过（某个高度、数值）"
+  },
+  "w:down-the-road#s-new-5381c347853bbe5a": {
+    "entryId": "w:down-the-road",
+    "senseId": "w:down-the-road#s-new-5381c347853bbe5a",
+    "pos": "短语",
+    "glossZh": "沿着这条路（往前走）"
+  },
+  "w:way-back#s-new-90595f285b4fdc39": {
+    "entryId": "w:way-back",
+    "senseId": "w:way-back#s-new-90595f285b4fdc39",
+    "pos": "短语",
+    "glossZh": "回去的路"
   }
 }

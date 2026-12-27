@@ -79,8 +79,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-27",
   "headword": "run through",
   "senses": [
     {
@@ -320,6 +320,20 @@
         "gaokao": 0,
         "mock": 0
       }
+    },
+    {
+      "senseId": "w:run-through#s-new-ea5c76c66539e3d2",
+      "pos": "短语",
+      "glossZh": "（展览、活动等）持续到（某日）",
+      "note": "含当天，美式说法。",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": []
     }
   ],
   "droppedSenses": [],

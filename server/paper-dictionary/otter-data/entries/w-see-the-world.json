@@ -63,8 +63,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-27",
   "headword": "see the world",
   "senses": [
     {
@@ -112,6 +112,20 @@
         "gaokao": 1,
         "mock": 0
       }
+    },
+    {
+      "senseId": "w:see-the-world#s-new-4b7f405325462305",
+      "pos": "短语",
+      "glossZh": "看待世界；认识世界",
+      "note": "常说 how sb sees the world。",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": []
     }
   ],
   "droppedSenses": [],

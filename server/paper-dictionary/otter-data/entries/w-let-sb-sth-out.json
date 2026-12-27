@@ -47,8 +47,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-27",
   "headword": "let sb/sth out",
   "senses": [
     {
@@ -323,6 +323,20 @@
         "gaokao": 0,
         "mock": 0
       }
+    },
+    {
+      "senseId": "w:let-sb-sth-out#s-new-d9d37df3ce40f181",
+      "pos": "短语",
+      "glossZh": "放学；散场",
+      "note": "不带宾语，如 school lets out。",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": []
     }
   ],
   "droppedSenses": [],

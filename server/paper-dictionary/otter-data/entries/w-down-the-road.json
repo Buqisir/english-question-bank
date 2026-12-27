@@ -28,8 +28,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-27",
   "headword": "down the road",
   "senses": [
     {
@@ -79,6 +79,19 @@
         "gaokao": 1,
         "mock": 0
       }
+    },
+    {
+      "senseId": "w:down-the-road#s-new-5381c347853bbe5a",
+      "pos": "短语",
+      "glossZh": "沿着这条路（往前走）",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": []
     }
   ],
   "droppedSenses": [],
