@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties, MutableRefObject, ReactNode } from 'react'
 import { copyText, difficulties, restoreLayout, unitText, unitDisplayLabel } from '../../../../../../shared/sentence-analysis/derive.mjs'
 import type { LayoutItem, SentenceAnalysisV1 } from '../../../../../../shared/sentence-analysis/types.d.mts'
@@ -62,6 +62,8 @@ export function SentenceAnalysisCard({
   const analysisSlow = useSlowWait(status === 'loading')
   const [detailHost, setDetailHost] = useState<HTMLDivElement | null>(null)
   const cardRef = useRef<HTMLDivElement>(null)
+  const refitRef = useRef<(() => void) | null>(null)
+  const refit = useCallback(() => refitRef.current?.(), [])
   const hasPhrases = Boolean(phrases)
   useLayoutEffect(() => {
     const card = cardRef.current
@@ -86,7 +88,8 @@ export function SentenceAnalysisCard({
       // scrolls; the translation keeps its own space below it. A restore
       // rewrites the sentence and may add a line, so it is measured anew
       // (see the deps) instead of cutting that line in half.
-      card.style.height = `${card.offsetHeight}px`
+      // Rounded up: half a pixel short leaves the sentence scrolling by one.
+      card.style.height = `${Math.ceil(Number.parseFloat(getComputedStyle(card).height))}px`
     }
     sizeFrame()
     const observer = new ResizeObserver(sizeFrame)
@@ -101,12 +104,14 @@ export function SentenceAnalysisCard({
     })
     const sentence = pane?.querySelector<HTMLElement>('.sa-sentence-wrap')
     if (restored && sentence) grow.observe(sentence)
-    const fontsReady = () => { width = -1; sizeFrame() }
-    document.fonts?.addEventListener('loadingdone', fontsReady)
+    // From the word card this one opens at the word card's width and then
+    // widens; the sentence places its labels again a frame later, so the frame
+    // is sized from that layout, not the narrow one.
+    refitRef.current = () => { width = -1; sizeFrame() }
     return () => {
       observer.disconnect()
       grow.disconnect()
-      document.fonts?.removeEventListener('loadingdone', fontsReady)
+      refitRef.current = null
       card.style.height = ''
     }
   }, [ready, textSize, hasPhrases, restored])
@@ -264,6 +269,7 @@ export function SentenceAnalysisCard({
             onFlag={selectFlag}
             localRestoreScopeId={activeRestore?.kind === 'antecedent' ? activeRestore.scopeId : null}
             detailHost={detailHost}
+            onRelayout={refit}
             bubble={bubble}
             onBubbleAction={() => interaction.toggleRestore(bubble?.model.restore?.id)}
           />
