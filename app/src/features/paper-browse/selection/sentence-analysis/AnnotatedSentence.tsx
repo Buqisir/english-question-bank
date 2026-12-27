@@ -11,6 +11,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import type { PointerEvent as ReactPointerEvent, ReactNode } from 'react'
 import { coverage, unitDisplayLabel, unitText, voiceLine } from '../../../../../../shared/sentence-analysis/derive.mjs'
 import type { Difficulty, FocusState, LayoutItem, SentenceAnalysisV1 } from '../../../../../../shared/sentence-analysis/types.d.mts'
+import { ChevronLeft, ChevronRight } from '../../../../icons'
 import { RelationLayer } from './RelationLayer'
 import { syncHoveredLines } from './underlines'
 import type { GrammarFilter } from './underlines'
@@ -518,7 +519,7 @@ export function AnnotatedSentence({
         <button type="button" className="sa-local-action" onMouseDown={event => event.preventDefault()}
           onClick={() => select(localScope.id)}>{capsuleLabel(analysis, localScope, true)}</button>
         {canEnterUnit(analysis, localScope.id) ? <button type="button" className="sa-local-action" aria-label="看内部成分"
-          onMouseDown={event => event.preventDefault()} onClick={() => onEnter(localScope.id)}>看内部 →</button> : null}
+          onMouseDown={event => event.preventDefault()} onClick={() => onEnter(localScope.id)}>看内部<ChevronRight size={14} /></button> : null}
         <button type="button" className="sa-local-action" aria-label="收起局部还原"
           onMouseDown={event => event.preventDefault()} onClick={onBubbleAction}>← 原句</button>
       </span>{localPieces}
@@ -663,14 +664,14 @@ export function AnnotatedSentence({
               <button type="button" className="sa-bubble-action sa-layer-btn sa-enter-action" aria-label="看内部成分"
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={(event) => { event.stopPropagation(); onEnter(focusId) }}>
-                看内部 →
+                看内部<ChevronRight size={14} />
               </button>
             ) : null}
             {scopeId ? (
               <button type="button" className="sa-bubble-action sa-layer-btn sa-back-action" aria-label="返回上一层"
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={(event) => { event.stopPropagation(); onBack() }}>
-                ← 返回
+                <ChevronLeft size={14} />返回
               </button>
             ) : null}
           </span>
