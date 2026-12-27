@@ -10,17 +10,27 @@ import { logError } from './observability.mjs'
 export const PAPER_FONT_RENDER_ORIGIN = 'https://paper-fonts.eqb.invalid'
 const FONT_PATH_PREFIX = '/fonts/paper/'
 
-let fontBytes
-// Read each face once and check its sha256 before any consumer can use it.
-function paperFontBytes() {
-  fontBytes ??= new Map(paperFontFaces.map(({ path, sha256 }) => {
-    const bytes = readFileSync(new URL(`../app/public/fonts/paper/${path}`, import.meta.url))
+const fontBytes = new Map()
+// Read a face once and check its sha256 before any consumer can use it.
+function paperFaceBytes({ path, sha256 }) {
+  let bytes = fontBytes.get(path)
+  if (!bytes) {
+    bytes = readFileSync(new URL(`../app/public/fonts/paper/${path}`, import.meta.url))
     if (createHash('sha256').update(bytes).digest('hex') !== sha256) {
       throw new Error(`Paper font integrity mismatch: ${path}`)
     }
-    return [path, bytes]
-  }))
+    fontBytes.set(path, bytes)
+  }
+  return bytes
+}
+function paperFontBytes() {
+  for (const face of paperFontFaces) paperFaceBytes(face)
   return fontBytes
+}
+
+// One face cut to a few characters, for a page that needs only those.
+export function paperFaceSubset(face, codepoints) {
+  return subsetPaperFaces([{ path: face.path, bytes: paperFaceBytes(face) }], codepoints).get(face.path)
 }
 
 // A face with unicodeRange (the BUB-372 superscript/subscript supplement)

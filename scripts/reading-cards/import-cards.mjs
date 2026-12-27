@@ -15,7 +15,7 @@ import { digestJson } from '../../shared/paper-canonical/stable.mjs'
 import { buildSelectionSourceFromConsumption } from '../../shared/paper-selection/sourceProjection.mjs'
 import { findAnchor, locateReadingCards, READING_CARD_KINDS } from '../../shared/reading-cards/cards.mjs'
 import { ReadingCardsError } from '../../server/reading-cards/store.mjs'
-import { buildPaperCards, insideQuestionButton } from './build.mjs'
+import { buildPaperCards, insideQuestionButton, titleGlyphProblem } from './build.mjs'
 import { whyMissing } from './online-cards.mjs'
 
 export const IMPORT_CARDS_SCHEMA = 'import-reading-cards-v1'
@@ -79,6 +79,7 @@ export function cardProblems(card, request, bank = {}) {
     const [kind, subject, ...more] = text('category').split(' · ')
     if (!READING_CARD_KINDS.includes(kind) || more.length || (kind === '跨学科') !== Boolean(subject)) problems.push('类别要写「跨学科 · 学科名」「文化背景」「俗语」或「百科」')
     if (!text('title')) problems.push('没写标题')
+    else if (titleGlyphProblem(card.title)) problems.push(titleGlyphProblem(card.title))
     if (!text('concept')) problems.push('没写 concept')
     if (text('concept').length > 110) problems.push(`concept 太长：${text('concept').length} 字，110 以内`)
     if (DATED.test(text('concept')) && !YEAR.test(text('concept'))) problems.push('concept 写了会过时的话，要写明年份')

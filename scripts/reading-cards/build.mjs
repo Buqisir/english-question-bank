@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { validateReadingCards } from '../../server/reading-cards/store.mjs'
 import { passageFingerprint } from '../../shared/content-fingerprint/fingerprint.mjs'
+import { checkPaperGlyphs } from '../../shared/paper-qa/paperGlyphs.mjs'
 import { buildSelectionSourceFromConsumption } from '../../shared/paper-selection/sourceProjection.mjs'
 import { findAnchor, locateReadingCards, READING_CARD_LEAF_KINDS, READING_CARDS_SCHEMA, readingCardSentenceHash } from '../../shared/reading-cards/cards.mjs'
 
@@ -24,6 +25,12 @@ export function insideQuestionButton(leaf, source) {
   if (leaf.kind !== 'option') return false
   const questionId = leaf.id.slice(0, leaf.id.lastIndexOf(':'))
   return !source.streams.some(stream => stream.leaves.some(other => other.kind === 'question-stem' && other.id === questionId))
+}
+
+/** 标题用卷面的宋体粗体，里面没有的字会画成别的字体。没问题是 null。 */
+export function titleGlyphProblem(title) {
+  const chars = checkPaperGlyphs(title ?? '').map(({ index, length }) => title.slice(index, index + length))
+  return chars.length ? `标题里的「${chars.join('')}」卷面字体没有，换个写法` : null
 }
 
 /** 小卡表里一份卷的卡 → { body, problems, notes }。body 是 PUT 的内容。 */
@@ -44,6 +51,8 @@ export function buildPaperCards({ paperId, rows, source, conceptIds = {} }) {
     if (!hits.length) { problems.push({ id: row.id, reason: `${row.passage ?? row.groupId}里找不到这个词组` }); return [] }
     const [leaf] = hits
     if (insideQuestionButton(leaf, source)) { problems.push({ id: row.id, reason: '词组在题干或完形选项里，那一行整行是按钮，标记放不进去（读屏走不到）' }); return [] }
+    const missing = titleGlyphProblem(row.title)
+    if (missing) { problems.push({ id: row.id, reason: missing }); return [] }
     let times = 0
     while (findAnchor(leaf.text, row.anchor, times)) times += 1
     if (hits.length > 1 || times > 1) notes.push({ id: row.id, note: `词组出现在 ${hits.length} 处，第一处所在段里 ${times} 次，标第一次` })
