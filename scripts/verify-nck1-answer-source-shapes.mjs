@@ -60,6 +60,7 @@ execFileSync(process.execPath, [
   'shared/paper-qa/paperGlyphs.test.mjs',
   'shared/paper-qa/pdfLayout.test.mjs',
   'shared/paper-qa/splicedText.test.mjs',
+  'shared/paper-qa/printedNotes.test.mjs',
   'shared/paper-qa/wordSplit.test.mjs',
   'shared/paper-qa/writingGivens.test.mjs',
   'shared/paper-qa/writingGivenRoles.test.mjs',

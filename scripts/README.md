@@ -29,7 +29,7 @@
 | `import-pipeline/lib-structure-repair.test.mjs` | 捕获返修把原卷真分段的两段合并（下段首行缩进、上段句号结束且下段大写、不在相邻两页），或把只有首行缩进的长段判成漏分段 |
 | `import-pipeline/lib-line-order.test.mjs` | BUB-693：捕获返修把存错位置的一行放到了原页以外的地方、没有原页依据也照挪，或把原卷另起的一行和上一行合成一段 |
 | `import-pipeline/lib-recapture-essays.test.mjs` | BUB-693：捕获返修补回参考范文时，封存的范文重放不出来也照补、丢了已有的更正，或还有写作内容没收进来却算补完 |
-| `import-pipeline/lib-spliced-text.test.mjs` | BUB-635：捕获截掉误接在听力原文、参考范文首尾的文字时多删了一行录音或范文、没截干净，或讲评的原文、分句、听力更正没跟着移动 |
+| `import-pipeline/lib-spliced-text.test.mjs` | BUB-635：捕获截掉误接在听力原文、参考范文首尾的文字时多删了一行录音或范文、没截干净，或讲评的原文、分句、听力更正没跟着移动；BUB-675 服务器重放原文的卷改动了源稿 |
 | `import-pipeline/lib-listening-repair.test.mjs` | 捕获返修重切听力时改了中间遍的边界、首末词对不上 ASR 证据仍装进去，或原审查被就地改动 |
 | `import-pipeline/lib-listening-text-edits.test.mjs` | 捕获改听力讲解中文时改到原文、引文或别的字段，或在句子对不上时仍写入 |
 | `import-pipeline/lib-listening-lost-reading.test.mjs` | 捕获补回听力漏切的一遍时起点切进说话声或停在题号前仍放行、没漏的段也改、逐句时间不足两遍，或识别稿改名让听力更正失去依据 |
@@ -171,6 +171,7 @@ bytes，不重写旧版，不提升未变的 OCR confirmation/Materialization pr
 | `source-reference-exclusion.test.mjs` | Catches undeclared explanation-image omission, stale PDF/crop/anchor/OCR bindings, duplicate/forged confirmations, essay or scoring images (including labels consumed inside the image) laundered as explanation, multi-image first-declaration deadlock or cross-bound figure options, missing admission closure, and stale reference drafts/requests/products surviving redo; Candidate/UNKNOWN must reject without writes and unmodified source evidence/essay/scoring content must survive. | yes, via `verify-nck1-answer-source-shapes.mjs` |
 | `dataText.test.mjs` (`shared/paper-qa/`)、`scan-library.test.mjs` | BUB-679 走查和导题各写一份选项句号、长段、标题判定而走样；页边标记混进听力原文放行；全库扫描读了旧版本、没用更正后的原文和答案，或把没查的卷当成没问题；答案卷印着范文、库里没存、或存了却没有出处，听力里同一人连说两轮或一个人的话被拆开、说话人标签后面是空的都没报 | yes, via `verify-nck1-answer-source-shapes.mjs` |
 | `listeningAnalysis.test.mjs` (`shared/paper-qa/`) | BUB-682 听力译文漏了整句、讲解把男士的话说成女士说的、给内部看的注留在译文里都没报；或把书上印的词语注释、人名、「女士让男士说明」误报 | yes, via `verify-nck1-answer-source-shapes.mjs` |
+| `printedNotes.test.mjs` (`shared/paper-qa/`) | BUB-675 听力原文里印的停顿、播报、词注、题型说明删不掉，或删它们的通道能碰到英文句子、句中词义括注、说话人，以及题干、选项、短文、范文 | yes, via `verify-nck1-answer-source-shapes.mjs` |
 | `splicedText.test.mjs` (`shared/paper-qa/`) | BUB-673 听力原文、范文里接进中文解析、答案串、占位文字、别的部分的整句，或长度、词数超过录音能读的量仍放行；括号注释、引号里的中文名、「范文一」标签被误拦 | yes, via `verify-nck1-answer-source-shapes.mjs` |
 | `verify-source-reference-scoring-v4.mjs` | p03 标题/段落及 p04 续段的评分图在 compile → capture → admission → answerOnly 分页/PDF 丢失或乱序；伪造区域、重复 ID、越界归属、图片预算漏算，以及旧 v3 bytes/SHA 漂移。表→图的 v4 序列可表达和渲染，但现有 confirmation v3 的 consumed-anchor 拒绝必须保留（方案 A 不在本次范围）。 | yes |
 

@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { cutSplicedTexts } from './repair-from-walk.mjs'
-import { SPLICED_TEXT_RULE, planSplicedCut } from './lib-spliced-text.mjs'
+import { SPLICED_TEXT_RULE, cutAsCorrection, planSplicedCut } from './lib-spliced-text.mjs'
 
 const essayPointer = '/groups/0/writingTask/officialModelAnswer'
 const spokenPointer = '/listening/transcript/0/text'
@@ -239,7 +239,7 @@ test('a transcript cut one line off, unproved or out of step with its records is
   match(plan(speaker, spoken(atEnd)).reason, /录音/u)
 })
 
-test('the repair cuts an essay that ran on into the script its listening lecture quotes, and leaves a replayed transcript alone', () => {
+test('the repair cuts an essay that ran on into the script its listening lecture quotes', () => {
   const directory = mkdtempSync(path.join(tmpdir(), 'spliced-text-'))
   try {
     const { materialization, confirmation, review } = fixture([...essay, ...key].join('\n'), essayPointer)
@@ -250,12 +250,94 @@ test('the repair cuts an essay that ran on into the script its listening lecture
       ['materialization/nck1-ocr-source-confirmation-v1.json', confirmation], ['spelling-review-v1.json', review]]) writeFileSync(at(file), JSON.stringify(value))
     const documents = { 'analysis-listening.json': { materials: { t1: { transcript: script.join('\n') } } }, 'analysis-writing.json': { taskType: 'application', officialModelAnswer: [...essay, ...key].join('\n') } }
     const cut = { key: 'essay', detail: { jsonPointer: essayPointer, edge: 'end', keep: 'Li Hua', ownerRef: 'card', reason: '误接了听力原文' } }
-    const spokenCut = { key: 'spoken', detail: { jsonPointer: spokenPointer, edge: 'end', keep: 'M: Sure.', reason: '误接了词注' } }
     const run = (findings, texts) => { const fixed = [], skipped = []; const cuts = cutSplicedTexts({ bundle: directory, plan: { spliced: findings }, documents: texts, fixed, skipped }); return { cuts, fixed, skipped } }
     match(run([cut], { ...documents, 'analysis-writing.json': { note: `见「${key[3]}」` } }).skipped[0].reason, /还引着/u)
-    const { cuts: [entry], fixed, skipped } = run([cut, spokenCut], documents)
-    deepStrictEqual([fixed, skipped.map(item => item.key), entry.targets, entry.ownerRef], [['essay'], ['spoken'], [essayPointer], 'card'])
-    match(skipped[0].reason, /重放/u)
+    const { cuts: [entry], fixed, skipped } = run([cut], documents)
+    deepStrictEqual([fixed, skipped, entry.targets, entry.ownerRef], [['essay'], [], [essayPointer], 'card'])
     equal(valueAt({ materialization: JSON.parse(readFileSync(at(source), 'utf8')) }, essayPointer), essay.join('\n'))
   } finally { rmSync(directory, { recursive: true }) }
+})
+
+// BUB-675: the server replays this transcript from the confirmed page, so the source stays as printed and the review takes the notes out.
+test('a replayed transcript keeps its source and loses the notes through the review, the lecture following', () => {
+  const directory = mkdtempSync(path.join(tmpdir(), 'spliced-text-'))
+  try {
+    const lines = ['W: The bus is late—again.', 'M: It needs help. ①All of them do.（停10秒）', '①本句中 of them 存在“连读”现象。', '◆ late 迟到']
+    const text = lines.join('\n')
+    const { materialization, confirmation, review } = fixture(text, spokenPointer)
+    const at = file => path.join(directory, file)
+    const source = 'materialization/nck1-source-materialization-v1.json'
+    mkdirSync(at('materialization'))
+    const stored = JSON.stringify({ ...materialization, listeningSourceDecision: { heading: '听力原文' } })
+    writeFileSync(at(source), stored)
+    writeFileSync(at('materialization/nck1-ocr-source-confirmation-v1.json'), JSON.stringify(confirmation))
+    const listeningEdits = [{ segmentId: 't1', start: heard(text).indexOf('late'), before: 'late', after: 'slow' }]
+    writeFileSync(at('spelling-review-v1.json'), JSON.stringify({ ...review, schemaVersion: 'source-text-review-v3', listeningEdits }))
+    writeFileSync(at('config.json'), JSON.stringify({ spellingReview: 'source-text-review-v3' }))
+    const transcript = heard(text).replace('late', 'slow')
+    const sentence = (en, zh, id) => ({ id, en, zh, utf16Start: transcript.indexOf(en), utf16End: transcript.indexOf(en) + en.length })
+    const documents = { 'analysis-listening.json': { questions: {}, materials: { t1: { transcript, translationZh: '车又晚了。它需要帮助。①它们都是。词注：迟到',
+      sentences: [sentence('It needs help.', '它需要帮助。', 's1'), sentence('①All of them do.', '①它们都是。', 's2')] } } } }
+    const run = detail => {
+      const fixed = [], skipped = []
+      cutSplicedTexts({ bundle: directory, plan: { spliced: [{ key: 'k', detail: { jsonPointer: spokenPointer, reason: '原卷印的词注，不是录音', ...detail } }] }, documents, fixed, skipped })
+      return skipped[0]?.reason
+    }
+    const read = file => JSON.parse(readFileSync(at(file), 'utf8'))
+    match(run({ edge: 'end', keep: '（停10秒）', translationKeep: '①它们都是。' }), /没截干净/u)
+    equal(run({ edge: 'inside', note: '（停10秒）', translationNote: null }), undefined)
+    equal(run({ edge: 'end', keep: 'All of them do.', translationKeep: '①它们都是。' }), undefined)
+    match(run({ edge: 'inside', note: '①' }), /translationNote/u)
+    match(run({ edge: 'inside', note: '①', translationNote: null }), /译文里也有/u)
+    equal(run({ edge: 'inside', note: '①', translationNote: '①' }), undefined) // the note line below no longer counts as a second ①
+    equal(readFileSync(at(source), 'utf8'), stored)
+    const next = read('spelling-review-v1.json')
+    equal(next.schemaVersion, 'source-text-review-v5')
+    equal(read('config.json').spellingReview, next.schemaVersion)
+    const [target] = next.targets
+    equal(target.before, text)
+    deepStrictEqual(target.corrections.map(({ before, category }) => [before, category]), [['—', undefined], ['①', 'not_recorded'], ['（停10秒）', 'not_recorded'], [`\n${lines[2]}\n${lines[3]}`, 'not_recorded']])
+    deepStrictEqual(next.listeningEdits, listeningEdits)
+    const material = documents['analysis-listening.json'].materials.t1
+    equal(material.transcript, 'W: The bus is slow – again.\nM: It needs help. All of them do.')
+    equal(material.translationZh, '车又晚了。它需要帮助。它们都是。')
+    deepStrictEqual(material.sentences.map(({ en, zh, utf16Start, utf16End }) => [en, zh, material.transcript.slice(utf16Start, utf16End)]),
+      [['It needs help.', '它需要帮助。', 'It needs help.'], ['All of them do.', '它们都是。', 'All of them do.']])
+    // The server would refuse a gloss inside the speech, so it is not cut either.
+    const gloss = { targets: [{ jsonPointer: spokenPointer, before: 'W: A flyer（传单） for you.', corrections: [] }] }
+    match(cutAsCorrection(gloss, { review: gloss, pointer: spokenPointer, cut: [10, 14] }, { reason: '词注' }).reason, /重放/u)
+  } finally { rmSync(directory, { recursive: true }) }
+})
+
+test('a mark with blanks around it moves the sentences of its lecture, and never glues two words', () => {
+  for (const [before, after] of [['W: Nature. ① I just finished it.', 'W: Nature. I just finished it.'], ['W: ② I just finished it.', 'W: I just finished it.'], ['W: I just① finished it.', 'W: I just finished it.']]) {
+    const input = fixture(before, spokenPointer)
+    const note = /[①②]/u.exec(before)[0]
+    const start = before.indexOf('I just')
+    input.analysis = { questions: {}, materials: { t1: { transcript: before, sentences: [{ id: 's', en: before.slice(start), utf16Start: start, utf16End: before.length }] } } }
+    const planned = plan(input, spoken({ edge: 'inside', note }))
+    equal(planned.reason, undefined, before)
+    equal(valueAt(planned, spokenPointer), after)
+    const [{ en, utf16Start, utf16End }] = planned.analysis.materials.t1.sentences
+    deepStrictEqual([en, after.slice(utf16Start, utf16End)], ['I just finished it.', 'I just finished it.'])
+  }
+  const twice = fixture('M: ⑦Last month he forgot.\nW: ⑦Hmm, right.', spokenPointer)
+  match(plan(twice, spoken({ edge: 'inside', note: '⑦' })).reason, /唯一/u)
+  equal(valueAt(plan(twice, spoken({ edge: 'inside', note: '⑦', near: 'W: ⑦Hmm' })), spokenPointer), 'M: ⑦Last month he forgot.\nW: Hmm, right.')
+  match(plan(fixture('W: kind①ness matters.', spokenPointer), spoken({ edge: 'inside', note: '①' })).reason, /连在一起/u)
+})
+
+test('the cues and marks of one line come off one after another when the source itself is cut', () => {
+  const input = fixture('W: ②First it was pink. ③It is unique.（停5秒）\n②本句中 was pink 存在“失去爆破”现象。', spokenPointer)
+  let state = input
+  const cut = detail => {
+    const planned = plan(state, spoken(detail))
+    equal(planned.reason, undefined, JSON.stringify(detail))
+    state = { ...state, materialization: planned.materialization, review: planned.review }
+  }
+  cut({ edge: 'inside', note: '（停5秒）' })
+  cut({ edge: 'end', keep: 'It is unique.' })
+  cut({ edge: 'inside', note: '②' })
+  cut({ edge: 'inside', note: '③' })
+  equal(valueAt(state, spokenPointer), 'W: First it was pink. It is unique.')
 })

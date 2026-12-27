@@ -1492,6 +1492,13 @@ function validateMaterialization(value, { allowMultipleApplicationNotices = fals
         legacy.listening = { ...legacy.listening, transcript: transcript.map(segment => {
           const notes = notesBySegment.get(segment?.segmentId)
           if (!notes) return segment
+          // The text review may take the notes out of the transcript, all of them (BUB-675). A source that simply
+          // lacks them never gets here unseen: the server replays its transcript from the confirmed page.
+          if (!seen.has(segment.segmentId) && !Object.hasOwn(segment, 'printedVocabularyNotes') && typeof segment.text === 'string'
+            && !notes.some(note => segment.text.includes(note.text))) {
+            seen.add(segment.segmentId)
+            return segment
+          }
           if (seen.has(segment.segmentId) || segment.source?.documentId !== listeningSourceDecision.documentId
             || digestJson(segment.printedVocabularyNotes ?? null) !== digestJson(notes)
             || typeof segment.text !== 'string' || printedVocabularyNoteStart(segment.text, notes) < 0) {
