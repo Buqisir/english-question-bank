@@ -60,6 +60,10 @@ authorization certificate. Retain them when distributing the fonts.
 - Chinese has real regular/bold faces, not italic. Do not synthesize Chinese
   italics or pretend this bundle contains a Chinese sans-serif heading face.
 
+- Reading card titles use a per-paper cut of the bold face, made on request by
+  `server/reading-cards/titleFont.mjs`. It carries its own primary name
+  (**EQBWeb Han Serif**); copyright and license records stay.
+
 ## Integrity and use
 
 `SHA256SUMS` pins the fonts, original legal documents and CSS. Verify with

@@ -8,6 +8,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createServer } from '../app/node_modules/vite/dist/node/index.js'
 import { passageFingerprint } from '../shared/content-fingerprint/fingerprint.mjs'
+import { titleFontBytes, titleFontId } from '../server/reading-cards/titleFont.mjs'
 import { buildPaperCards, sharedConceptIds } from './reading-cards/build.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -337,6 +338,44 @@ try {
     await plain.waitForTimeout(150)
     check(`${name}: the paper is as usual`, await plain.locator(MARK).count() === 0 && await plain.locator('#p1').evaluate(node => node.childNodes.length) === 1 && await plain.locator('[role=alert]').count() === 0)
     await plain.close()
+  }
+
+  // 标题里的字卷面都没用过：字体跟小卡一起到，开卡第一眼就是粗体宋体，不再为一两个字各取一片 90 KB 的分片。
+  const hanCards = [{ ...cards[0], title: 'football 美式橄榄球' }, { ...cards[1], title: '高尔顿的猜牛重' }, { ...cards[2], title: 'CO₂ 二氧化碳与 10⁴ 倍' }]
+  for (const works of [true, false]) {
+    const page = await browser.newPage()
+    const shards = []
+    page.on('request', request => { if (/paper-fonts\/han-700/.test(request.url())) shards.push(request.url()) })
+    await page.route('**/api/reading-cards*', route => route.fulfill({ json: { paperId: 'paper-x', cards: hanCards, titleFont: titleFontId(hanCards) } }))
+    await page.route('**/api/reading-cards/pictures/*', servePicture)
+    await page.route('**/api/reading-cards/title-font/*', route => (works ? route.fulfill({ contentType: 'font/otf', body: titleFontBytes(hanCards) }) : route.fulfill({ status: 404, body: '{}' })))
+    const answered = page.waitForResponse(/title-font/)
+    await page.goto(url)
+    await page.waitForSelector(MARK)
+    await (await answered).finished()
+    await page.waitForTimeout(200)
+    const session = await page.context().newCDPSession(page)
+    await session.send('DOM.enable')
+    await session.send('CSS.enable')
+    // 画每个字真正用的字体；customFont 是网页自己带的，不是系统的后备字体。
+    const drawnWith = async () => {
+      const { root: { nodeId } } = await session.send('DOM.getDocument')
+      const { nodeId: title } = await session.send('DOM.querySelector', { nodeId, selector: '.reading-card-title' })
+      return (await session.send('CSS.getPlatformFontsForNode', { nodeId: title })).fonts.map(font => `${font.familyName}${font.isCustomFont ? '' : '（系统）'} ${font.glyphCount}`).sort()
+    }
+    for (const [index, { title }] of hanCards.entries()) {
+      await page.locator(MARK).nth(index).click()
+      if (!works) await page.waitForFunction(() => document.fonts.status === 'loaded' && [...document.fonts].some(face => face.weight === '700' && face.family.includes('Source Han')), null, { timeout: 20_000 }).then(() => page.waitForTimeout(500))
+      // 上下标那一小片照旧开卡才取，等它到。
+      if (title.includes('₂')) await page.waitForFunction(() => [...document.fonts].some(face => face.weight === '700' && /U\+2074/i.test(face.unicodeRange)), null, { timeout: 5_000 }).then(() => page.waitForTimeout(100), () => {})
+      const fonts = await drawnWith()
+      const han = [...title].filter(char => char > '\u2e7f').length
+      const right = fonts.filter(font => /^EQB ?Web ?Han/.test(font) && !font.includes('系统')).reduce((sum, font) => sum + Number(font.split(' ').at(-1)), 0)
+      if (title.includes('₂')) check(`title font ${works ? 'arrives' : 'cannot be read'}: ₂ and ⁴ are drawn by the paper's own subscript face, nothing by a system font`, fonts.every(font => !font.includes('系统')) && fonts.some(font => /termes/i.test(font)), fonts)
+      check(`title font ${works ? 'arrives with the cards' : 'cannot be read, shards fill in'}: every Han character of「${title}」is the paper's bold serif`, right === han, fonts)
+    }
+    check(works ? 'no 90 KB shard is fetched for a title' : 'without the title font the shards are fetched', works === (shards.length === 0), shards)
+    await page.close()
   }
 
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })

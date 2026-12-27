@@ -55,6 +55,8 @@ test('the self-check catches what needs no web', () => {
   assert.match(bad({ category: '跨学科' }), /类别/)
   assert.match(bad({ concept: '目前最快的纪录。' }), /年份/)
   assert.equal(bad({ concept: '到 2024 年为止，目前最快的纪录。' }), '')
+  assert.match(bad({ title: 'football 美式橄榄球😀' }), /「😀」卷面字体没有/)
+  assert.equal(bad({ title: 'football 美式橄榄球' }), '')
   assert.match(bad({ question: 30 }), /没有第 30 题/)
   const inCloze = extra => bad({ anchor: 'marathon', question: null, questionLine: '', ...extra }, cloze)
   assert.equal(inCloze({}), '')

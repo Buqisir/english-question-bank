@@ -18,3 +18,4 @@ export function sentenceRange(text: string, start: number, end: number): { start
 export function readingCardSentenceHash(text: string, start: number, end: number): string | null
 export function sentenceHashAt(source: Source, placed: PlacedReadingCard): string | null
 export function locateReadingCards(source: Source, cards: readonly ReadingCard[]): { placed: PlacedReadingCard[]; missing: ReadingCard[] }
+export function titleFontChars(titles: readonly string[]): string[]
