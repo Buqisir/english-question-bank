@@ -71,8 +71,8 @@
 
 - 这是什么：简称 RA。美国大学请高年级学生住在宿舍楼里，帮忙照应同学，有问题可以找他们，大家住在一起的规矩也由他们来管。
 - 看完要明白：住在宿舍楼里、照应新生的高年级学生。
-- 画面：In a dormitory corridor an older student in socks and with a big bunch of keys stands at his open door, and three younger ones come to him at once: one has locked herself out in a towel turban, one is homesick with a photo, one holds a dripping tap. He smiles and has a tea pot ready.
-- 不要：No hotel receptionist, no police, no writing.
+- 画面：In the corridor of a student hall an older student with a bunch of keys stands at the open door of his room and welcomes three worried new students. One holds a broken tap that still drips, the second holds a framed photo of her parents and looks homesick, the third carries a pillow and a blanket; in his room behind stand a teapot and cups ready.
+- 不要：No bathrobes or towels, everyone fully dressed, no writing.
 
 ## 11. results day 放榜日（jiangsu-nantong-2025-06-senior-two-second-semester-final-quality-monitoring-18）
 
@@ -198,8 +198,8 @@
 
 - 这是什么：西班牙语里的“美人鱼”，单数是 sirena。英语的 siren 也有相近的来源，指希腊神话里用歌声迷住水手的海妖。
 - 看完要明白：西班牙语里的美人鱼。
-- 画面：On rocks in the sea sit two mermaids with long hair over their shoulders, shell-covered tops and strong scaly tails that end in wide fins. One combs her hair, the other sings and beats the water with her tail; a sailor on a passing ship leans far over the rail and listens spellbound.
-- 不要：No police siren, no nakedness, no film likeness, no writing.
+- 画面：Two mermaids with long hair and scaly fish tails sit on a rock in the sea, both in loose long-sleeved tops. One combs her hair with a shell comb, the other sings with her eyes closed and one hand raised. From the rail of a sailing ship a young sailor leans over and listens, chin in hand.
+- 不要：No bare skin except faces and hands, no writing.
 
 ## 29. sitter 临时看孩子的人（shandong-dezhou-2026-01-senior-three-first-semester-final-survey-test-29）
 
@@ -303,8 +303,8 @@
 
 - 这是什么：英语里有 starving artist 的说法，指一心搞创作、日子过得很穷的艺术家。starving writer 是把艺术家换成了作家。
 - 看完要明白：一心搞创作，穷得只剩一片面包。
-- 画面：In a bare attic under a sloping window a painter wrapped in a blanket paints with full passion a huge splendid picture of a richly laid table with roast and fruit. On his own stool lies only one dry crust, which he shares with a mouse, and the stove is cold with a candle on it.
-- 不要：No starving body shown, no famous painter, no writing.
+- 画面：In a bare attic room with a sloping window a thin painter wrapped in a blanket sits at an easel and paints with shining eyes a table heaped with roast chicken, fruit and cake. On the stool beside him lies all he has to eat, one dry slice of bread, and a mouse looks at it; the small stove is cold and empty.
+- 不要：No bottles, no glasses, no patches on clothes, no writing.
 
 ## 44. state park 州立公园（liaoning-shenyang-2026-01-senior-three-teaching-quality-monitoring-first-32）
 
