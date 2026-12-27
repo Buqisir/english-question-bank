@@ -147,7 +147,7 @@
 
 - 这是什么：wind up 指经过一些事以后，最后到了某个地方或落到某种境地。
 - 看完要明白：本来要去海边，绕来绕去，最后到了雪山上。
-- 画面：A family in swimsuits and sunglasses with a rubber ring and a sunshade stands beside their car, which is stuck at the top of a snowy mountain. Behind them the winding road with many bends can be seen all the way down to the far-off sunny beach, and they look at each other baffled.
+- 画面：A family in sun hats, T-shirts and knee-length shorts with a rubber ring and a sunshade stands beside their car, which is stuck at the top of a snowy mountain. Behind them the winding road with many bends can be seen all the way down to the far-off sunny beach, and they look at each other baffled.
 - 不要：No clock, no wind-up toy, no map, no writing.
 
 ## 22. literature 文献（guangdong-foshan-2026-04-second-20）
