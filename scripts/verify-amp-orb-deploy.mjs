@@ -5857,6 +5857,9 @@ const OWN_DATABASE_FILE_MODULES = new Set([
   // Otter dictionary index (otter.sqlite, 2026-12-10): rebuilt from published papers; sense
   // annotations also stay in git until the backfill is verified.
   'server/paper-dictionary/otterIndex.mjs',
+  // Proper-noun marks: one more table in the same otter.sqlite (BUB-564). Old code ignores it; a batch is
+  // undone by its ruleVersion, and a snapshot is taken by hand before each write.
+  'server/paper-dictionary/nameMarks.mjs',
   // Paste-a-passage source finder (passage-locate.sqlite, F1): a sidecar rebuilt from published papers.
   'server/search/passageLocateIndex.mjs',
 ])
