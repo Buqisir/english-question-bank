@@ -390,6 +390,11 @@ try {
     const slider = bar.getByRole('slider')
     const clock = () => bar.locator('.listening-player-clock').innerText()
     const dragTo = async (share, on = slider) => {
+      // 小卡打开时有放大动画：停了再量滑块，不然差一两像素，时间差 1 秒。
+      await on.evaluate(async node => {
+        const moving = document.getAnimations().filter(item => item.effect?.target?.contains(node) && item.effect.getComputedTiming().iterations !== Infinity)
+        await Promise.all(moving.map(item => item.finished.catch(() => {})))
+      })
       const { x, y, width, height } = await on.boundingBox()
       await page.mouse.move(x + 1, y + height / 2)
       await page.mouse.down()
