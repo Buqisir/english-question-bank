@@ -53,7 +53,7 @@ import { MISPLACED_ESSAY_RULE, planMisplacedEssay } from './lib-misplaced-essay.
 import { RECAPTURE_ESSAYS_RULE, planRecapture, recaptureInput } from './lib-recapture-essays.mjs'
 import { STRAY_TEXT_RULE, planStrayText } from './lib-stray-text.mjs'
 import { MISPLACED_LINE_RULE, planMisplacedLine, verifySameRowSplit } from './lib-line-order.mjs'
-import { SPLICED_TEXT_RULE, planSplicedCut } from './lib-spliced-text.mjs'
+import { SPLICED_TEXT_RULE, cutAsCorrection, planSplicedCut } from './lib-spliced-text.mjs'
 import { TRANSCRIPT_TAIL_RULE, planTranscriptTail } from './lib-transcript-tail.mjs'
 import { CLEAN_PICTURE_RULE, planCleanPicture } from './lib-clean-picture.mjs'
 import { FIGURE_BLOCK_RULE, planFigureBlock } from './lib-figure-block.mjs'
@@ -620,7 +620,7 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
     else skipped.push({ key: finding.key, reason: '源稿里没找到这一处，可能是渲染或分页造成，或者改动会碰到数字、括号、空位，或两边都有强调' })
   }
   let identity = null
-  let policyUpgraded = false
+  let policyUpgraded = cuts.length > 0 && readJson(path.join(sealed, REVIEW_FILE)).schemaVersion !== review.schemaVersion
   let transcriptChanged = cuts.some(entry => entry.targets.some(target => TRANSCRIPT_TARGET.test(target)))
   let reboundFiles = new Set()
   const lectureReview = []
@@ -644,11 +644,7 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
     applySpellingReview(materializationBytes, Buffer.from(JSON.stringify(next)), listeningAudio)
     writeFileSync(path.join(bundle, REVIEW_FILE), jsonText(next))
     if (next.schemaVersion !== review.schemaVersion) {
-      // The config names the review policy; golden typography needs v5 (Owner 2026-12-08).
-      const configFile = path.join(bundle, 'config.json')
-      const config = readJson(configFile)
-      if (config.spellingReview !== review.schemaVersion) fail('config 里的原文审查版本与审查文件不符')
-      writeFileSync(configFile, jsonText({ ...config, spellingReview: next.schemaVersion }))
+      setReviewPolicy(bundle, review.schemaVersion, next.schemaVersion)
       policyUpgraded = true
     }
     // One paragraph change per edited run, so every region stays a single exact splice.
@@ -1181,9 +1177,10 @@ export function tablesFromText({ bundle, plan, documents, fixed, skipped }) {
   })
 }
 
-// The server replays such a transcript from the confirmed page, so a shorter one cannot be sealed.
+// The server replays such a transcript from the confirmed page, so a shorter one cannot be sealed: O3 takes the notes
+// out of it in the text review instead (cutAsCorrection, BUB-675).
 const replaysTranscript = materialization => materialization.schemaVersion === 'nck1-source-materialization-v10' || Boolean(materialization.listeningSourceDecision)
-const REPLAYED = '这份卷的听力原文由服务器照确认稿重放（listeningSourceDecision），截了封不了包，交人工'
+const REPLAYED = '这份卷的听力原文由服务器照确认稿重放（listeningSourceDecision），截不了；混进去的中文说明、词注改用 O3.spliced-text'
 
 // A transcript that ran on into the answer notes ends where the recording does (lib-transcript-tail.mjs).
 export function cutTranscriptTails({ bundle, plan, documents, fixed, skipped }) {
@@ -1293,24 +1290,39 @@ export function realignCutSentences(bundle, lecture, cuts) {
   })
 }
 
+// The config names the review policy; golden typography needs v5 (Owner 2026-12-08), and so do printed notes.
+function setReviewPolicy(bundle, from, to) {
+  if (from === to) return
+  const configFile = path.join(bundle, 'config.json')
+  const config = readJson(configFile)
+  if (config.spellingReview !== from) fail('config 里的原文审查版本与审查文件不符')
+  writeFileSync(configFile, jsonText({ ...config, spellingReview: to }))
+}
+
 // Text of another part of the paper, run on to a transcript or a model essay, comes off (lib-spliced-text.mjs).
 export function cutSplicedTexts({ bundle, plan, documents, fixed, skipped }) {
   const cuts = []
   for (const finding of plan.spliced) {
     const at = file => path.join(bundle, file)
     const read = file => readJson(at(file))
-    const named = existsSync(at(OCR_REPORT_FILE)) && read(OCR_REPORT_FILE).entries.some(entry => entry.materializationTarget?.jsonPointer === finding.detail?.jsonPointer)
+    const replayed = TRANSCRIPT_TARGET.test(finding.detail?.jsonPointer) && replaysTranscript(read(MATERIALIZATION_FILE))
+    const named = !replayed && existsSync(at(OCR_REPORT_FILE)) && read(OCR_REPORT_FILE).entries.some(entry => entry.materializationTarget?.jsonPointer === finding.detail?.jsonPointer)
     const refused = !existsSync(at(CONFIRMATION_FILE)) ? '这份卷没有原卷确认稿，证明不了多出的是哪几行'
       : named ? 'OCR 更正报告里记着这一段，交人工'
-        : TRANSCRIPT_TARGET.test(finding.detail?.jsonPointer) && replaysTranscript(read(MATERIALIZATION_FILE)) ? REPLAYED : boundToSource(bundle, { confirmationKept: true })
+        : replayed ? null : boundToSource(bundle, { confirmationKept: true })
     const planned = refused ? { reason: refused } : planSplicedCut({ materialization: read(MATERIALIZATION_FILE),
       confirmation: read(CONFIRMATION_FILE), review: read(REVIEW_FILE), analysis: documents['analysis-listening.json'] ?? null }, finding)
+    const corrected = replayed && !planned.reason ? cutAsCorrection(read(REVIEW_FILE), planned, finding.detail) : null
+    if (corrected?.reason) planned.reason = corrected.reason
     // The printed essay a writing lecture carries follows by itself (followPrintedEssays); its own words do not.
     // A script run on to an essay is of course still in the listening lecture.
     const lectures = JSON.stringify(Object.entries(documents).filter(([name]) => name !== 'analysis-listening.json').map(([, { officialModelAnswer: _, ...own }]) => own))
     if (!planned.reason && planned.pointer.startsWith('/groups/') && planned.removed.some(line => line.length > 8 && lectures.includes(JSON.stringify(line).slice(1, -1)))) planned.reason = '讲评还引着要删的字，交人工'
     if (planned.reason) { skipped.push({ key: finding.key, reason: planned.reason }); continue }
-    writeSource(bundle, { materialization: planned.materialization, confirmation: null, review: planned.review, cut: planned.pointer })
+    if (corrected) {
+      setReviewPolicy(bundle, read(REVIEW_FILE).schemaVersion, corrected.review.schemaVersion)
+      writeFileSync(at(REVIEW_FILE), jsonText(corrected.review))
+    } else writeSource(bundle, { materialization: planned.materialization, confirmation: null, review: planned.review, cut: planned.pointer })
     if (planned.analysis) documents['analysis-listening.json'] = planned.analysis
     const { reason, ownerRef, coordinatorRef } = finding.detail
     cuts.push({ key: finding.key, reason, ...(ownerRef ? { ownerRef } : {}), ...(coordinatorRef ? { coordinatorRef } : {}), removedLines: planned.removed, targets: [planned.pointer] })

@@ -123,6 +123,14 @@ test('explicit vocabulary notes preserve print and dialogue and reject forged so
     const rejected = importCanonicalCandidate({ ...input, materializationBytes: encode(forged) })
     assert(rejected.issues.length, `public replay must reject ${message}`)
   }
+  // A text review may take out all the declared notes, never some (BUB-675); a source that lacks them fails its replay.
+  const cleaned = structuredClone(applied.materialization)
+  delete cleaned.listening.transcript[5].printedVocabularyNotes
+  cleaned.listening.transcript[5].text = segment.text.slice(0, segment.text.indexOf('\n◆'))
+  assert.deepEqual(validateNck1SourceMaterialization(cleaned), [])
+  assert(importCanonicalCandidate({ ...input, materializationBytes: encode(cleaned) }).issues.length)
+  cleaned.listening.transcript[5].text = segment.text.slice(0, segment.text.lastIndexOf('\n◆'))
+  assert(validateNck1SourceMaterialization(cleaned).length)
   const forged = structuredClone(applied.materialization)
   forged.listening.transcript[5].text += '\nM: This is a spoken line.'
   assert(validateNck1SourceMaterialization(forged).some(({ code }) => code === 'MATERIALIZATION_LISTENING_SOURCE_DECISION_INVALID'))

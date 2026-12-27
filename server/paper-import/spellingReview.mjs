@@ -4,7 +4,9 @@ import { listeningSentenceTargets } from '../../scripts/import-pipeline/listenin
 import { speakerLabel } from '../../scripts/import-pipeline/ocr-line-roles.mjs'
 import { digestJson, exactKeys, sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { extractDocxDocumentParagraphs, DOCX_MEDIA_TYPE } from '../paper-canonical/docxSourceAdapter.mjs'
+import { printedVocabularyNoteStart } from '../../shared/paper-canonical/listeningSourceDecision.mjs'
 import { proposeGoldenTypography } from '../../shared/paper-qa/goldenTypography.mjs'
+import { isPrintedNoteRemoval, notesComeOffCleanly } from '../../shared/paper-qa/printedNotes.mjs'
 
 export const SPELLING_REVIEW_FILE = 'spelling-review-v1.json'
 export const SPELLING_REVIEW_POLICY = 'spelling-only-v1'
@@ -644,8 +646,8 @@ function insertListeningSentences(materialization, insertions, listeningAudio, p
 const touchesSpeakerLabel = (text, { start, before, after }) => after.search(listeningEditSpeakerLabels) >= 0
   || [...text.matchAll(listeningEditSpeakerLabels)].some(label => start < label.index + label[0].length && start + before.length > label.index)
 
-// The numbers a mark fix must keep are the printed ones after the Owner's own edits.
-const withOwnerEdits = target => target.corrections.filter(correction => correction.category === 'owner_edit')
+// The numbers a mark fix must keep are the printed ones after the Owner's own edits and without the printed notes.
+const withOwnerEdits = target => target.corrections.filter(correction => ['owner_edit', 'not_recorded'].includes(correction.category))
   .reduceRight((text, { start, before, after }) => text.slice(0, start) + after + text.slice(start + before.length), target.before)
 
 export function applySpellingReview(materializationBytes, reportBytes, listeningAudio) {
@@ -716,6 +718,18 @@ export function applySpellingReview(materializationBytes, reportBytes, listening
         end = correction.start + correction.before.length
         continue
       }
+      // Printed beside the script and never spoken (BUB-675): the source keeps it, the transcript goes without it.
+      if (report.schemaVersion === TEXT_REVIEW_POLICY_V5 && correction.category === 'not_recorded') {
+        if (!exactKeys(correction, ['start', 'before', 'after', 'category', 'certainty', 'reason'])
+          || !/^\/listening\/transcript\/\d+\/text$/u.test(target.jsonPointer) || correction.certainty !== 'unambiguous'
+          || correction.after !== '' || typeof correction.reason !== 'string' || !/\p{Script=Han}/u.test(correction.reason)
+          || !Number.isInteger(correction.start) || correction.start < end
+          || !isPrintedNoteRemoval(target.before, correction)
+          || touchesSpeakerLabel(target.before, correction)) fail(`invalid not_recorded at ${expected.jsonPointer}`)
+        corrected += target.before.slice(end, correction.start)
+        end = correction.start + correction.before.length
+        continue
+      }
       const terminalValid = terminalWhitespace
         && exactKeys(correction, ['start', 'before', 'after', 'category', 'certainty', 'reason', 'sourceParagraphLocator'])
         && /^\/groups\/\d+\/questions\/\d+\/options\/\d+\/text$/u.test(target.jsonPointer)
@@ -761,9 +775,15 @@ export function applySpellingReview(materializationBytes, reportBytes, listening
       && !sameNumbers(withOwnerEdits(target), corrected)) {
       fail(`source_mark corrections must keep every numeric value at ${expected.jsonPointer}`)
     }
+    const notRecorded = target.corrections.filter(({ category }) => category === 'not_recorded')
+    if (notRecorded.length && !notesComeOffCleanly(target.before, notRecorded)) fail(`not_recorded removals run words together at ${expected.jsonPointer}`)
     const keys = expected.jsonPointer.slice(1).split('/')
     const key = keys.pop()
-    keys.reduce((node, part) => node[part], effective)[key] = corrected
+    const holder = keys.reduce((node, part) => node[part], effective)
+    holder[key] = corrected
+    // A declared vocabulary note the transcript no longer prints leaves its display record too; the declaration stays in the source.
+    if (holder.printedVocabularyNotes && notRecorded.length
+      && printedVocabularyNoteStart(corrected, holder.printedVocabularyNotes) < 0) delete holder.printedVocabularyNotes
     if (hasEdits && keys[0] === 'listening' && keys[1] === 'transcript' && key === 'text' && target.corrections.length) {
       listeningSpelling.set(original.listening.transcript[keys[2]].segmentId, target.corrections)
     }

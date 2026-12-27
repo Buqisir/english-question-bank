@@ -22,6 +22,9 @@ import { MARK_POLICIES } from './lib-text-repair.mjs'
 import { crossesSourceEmphasis, loadSpellingSourceEmphasis, markEditClearOfEmphasis } from './spelling-source-emphasis.mjs'
 import { isSourceMarkCorrection, isSpellingTokenCorrection, TEXT_REVIEW_POLICY_V5 } from '../../server/paper-import/spellingReview.mjs'
 import { proposeGoldenTypography } from '../../shared/paper-qa/goldenTypography.mjs'
+import { notesComeOffCleanly, printedNoteSpan } from '../../shared/paper-qa/printedNotes.mjs'
+
+const TRANSCRIPT = /^\/listening\/transcript\/\d+\/text$/u
 
 function fail(message) {
   console.error(message)
@@ -265,12 +268,24 @@ function occurrences(text, flag, wholeWords, allowWrapped = false) {
 export function findSourceFlagTargets(targets, flag) {
   const uncertain = flag.decision === 'uncertain'
   const locate = (allowWrapped) => targets
-    .map((target) => ({ target, at: occurrences(target.before, flag, !uncertain && flag.category !== 'source_mark', allowWrapped) }))
+    .map((target) => ({ target, at: occurrences(target.before, flag, !uncertain && !['source_mark', 'not_recorded'].includes(flag.category), allowWrapped) }))
     .filter(({ at }) => at.length)
   const exact = locate(false)
   // Preserve every existing literal binding. Only rescue an otherwise missing
   // uncertain note; never broaden a successful historical mapping.
   return exact.length || !uncertain ? exact : locate(true)
+}
+
+// Notes flagged line by line that stand under one another go as one.
+function joinedLines(text, notes) {
+  const runs = []
+  const wholeLine = ({ start, end }) => (start === 0 || text[start - 1] === '\n') && (end === text.length || text[end] === '\n')
+  for (const note of [...notes].sort((left, right) => left.start - right.start)) {
+    const last = runs.at(-1)
+    if (last && note.start >= last.end && wholeLine(last) && wholeLine(note) && /^\s*\n\s*$/u.test(text.slice(last.end, note.start))) Object.assign(last, { end: note.end, reason: last.reason === note.reason ? last.reason : `${last.reason}；${note.reason}` })
+    else runs.push({ ...note })
+  }
+  return runs
 }
 
 function auto(requestPath) {
@@ -283,7 +298,7 @@ function auto(requestPath) {
   const flags = readdirSync(flagsDir).filter((name) => name.endsWith('.json')).sort()
     .flatMap((name) => (readJson(path.join(flagsDir, name)).flags || []).map((flag) => ({ ...flag, file: name })))
   const problems = []
-  const applied = new Map(request.report.targets.map((target) => [target.jsonPointer, { corrections: [], notes: [], reasons: [] }]))
+  const applied = new Map(request.report.targets.map((target) => [target.jsonPointer, { corrections: [], notRecorded: [], notes: [], reasons: [] }]))
   const mapping = []
   const ignoredAnswerFlags = []
   for (const flag of flags) {
@@ -296,10 +311,13 @@ function auto(requestPath) {
     }
     if (uncertain) {
       if (!String(flag.note || '').trim()) { problems.push(`${label}: uncertain flag needs a Chinese note`); continue }
+    } else if (flag.category === 'not_recorded') {
+      if (request.report.schemaVersion !== TEXT_REVIEW_POLICY_V5) { problems.push(`${label}: not_recorded needs ${TEXT_REVIEW_POLICY_V5}, this review is ${request.report.schemaVersion}`); continue }
+      if (Object.hasOwn(flag, 'after') || !/\p{Script=Han}/u.test(flag.reason ?? '')) { problems.push(`${label}: not_recorded takes no "after" and needs a Chinese reason`); continue }
     } else {
       const spelling = flag.category === 'spelling'
       const sourceMark = flag.category === 'source_mark'
-      if (!spelling && !sourceMark && flag.category !== 'grammar') { problems.push(`${label}: category must be spelling, grammar or source_mark`); continue }
+      if (!spelling && !sourceMark && flag.category !== 'grammar') { problems.push(`${label}: category must be spelling, grammar, source_mark or not_recorded`); continue }
       if (sourceMark ? !isSourceMarkCorrection(flag.quote, flag.after) || !/\p{Script=Han}/u.test(flag.reason ?? '')
         : spelling ? !isSpellingTokenCorrection(flag.quote, flag.after)
         : !GRAMMAR_WORDS.test(flag.quote) || !GRAMMAR_WORDS.test(String(flag.after))) {
@@ -311,7 +329,8 @@ function auto(requestPath) {
         continue
       }
     }
-    const hits = findSourceFlagTargets(request.report.targets, flag)
+    const notRecorded = !uncertain && flag.category === 'not_recorded'
+    const hits = findSourceFlagTargets(notRecorded ? request.report.targets.filter(({ jsonPointer }) => TRANSCRIPT.test(jsonPointer)) : request.report.targets, flag)
     // An answer-page flag (a model essay's own slip) may have no reviewable target: warn, keep
     // going (太原 2025 二模: one such flag stopped the whole step).
     if (!hits.length && /^(?:official-)?answers?-/u.test(String(flag.page ?? ''))) { ignoredAnswerFlags.push(label); continue }
@@ -321,6 +340,7 @@ function auto(requestPath) {
       if (index === undefined) { problems.push(`${label}: occurs ${at.length} times in ${target.jsonPointer}; add a longer "context"`); continue }
       const slot = applied.get(target.jsonPointer)
       if (uncertain) slot.notes.push(flag.note.trim())
+      else if (notRecorded) slot.notRecorded.push({ start: index, end: index + flag.quote.length, reason: flag.reason.trim() })
       else {
         slot.corrections.push({ start: index, before: flag.quote, after: flag.after, category: flag.category,
           certainty: 'unambiguous', reason: flag.reason.trim() })
@@ -333,6 +353,16 @@ function auto(requestPath) {
   const crossingAgentCorrections = []
   const targets = request.report.targets.map((target) => {
     const slot = applied.get(target.jsonPointer)
+    for (const { start: at, end, reason } of joinedLines(target.before, slot.notRecorded)) {
+      const span = printedNoteSpan(target.before, target.before.slice(at, end), at)
+      if (!span) { problems.push(`${target.jsonPointer}: “${target.before.slice(at, end)}” is not a printed note: name whole lines, or one whole bracket or mark inside a line`); continue }
+      // What stands in a note goes with it.
+      slot.corrections = slot.corrections.filter(edit => edit.start < span.start || edit.start + edit.before.length > span.start + span.before.length)
+      slot.corrections.push({ ...span, after: '', category: 'not_recorded', certainty: 'unambiguous', reason })
+      slot.reasons.push(reason)
+    }
+    const cleared = slot.corrections.filter(({ category }) => category === 'not_recorded')
+    if (cleared.length && !notesComeOffCleanly(target.before, cleared)) problems.push(`${target.jsonPointer}: without the not_recorded notes two words run together or nothing is left`)
     const ranges = emphasis.get(target.jsonPointer) || []
     const mechanical = request.report.schemaVersion === TEXT_REVIEW_POLICY_V5
       ? withGoldenTypography(target.before, mechanicalCorrections(target.before)) : mechanicalCorrections(target.before)
