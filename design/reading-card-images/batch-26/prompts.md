@@ -84,8 +84,9 @@
 
 - 这是什么：有些数值没法直接量出来，只能用量得到的数据去推算。电池还剩多少电，就要靠电压、电流等算出来。
 - 看完要明白：看不见里面还剩多少，只能量外面的数来推算。
-- 画面：A closed battery as big as a barrel stands on a table, and its inside cannot be seen. An engineer holds two measuring cables to its poles and reads a dial and a thermometer; on her notepad she sketches the same battery, filled to a little over half.
-- 不要：No plus sign, no figures, no country, no writing.
+- 画面：A closed battery as big as a barrel stands on a table, and its inside cannot be seen. Two cables are clipped to its poles and run to a dial, and a thermometer is strapped to its side. Behind the table an engineer looks at the dial and draws on a notepad the same battery, filled to a little over half; one hand holds the pencil, the other the pad.
+- 不要：No plus sign, no figures, no third hand, no writing.
+- 画后检查：人只有两只手：一只拿笔，一只扶本子。
 
 ## 13. tolerance 公差（shandong-zibo-2026-01-senior-three-first-semester-baseline-quality-test-2）
 
@@ -282,9 +283,10 @@
 ## 40. bell curve 钟形曲线（chongqing-nankai-2026-m2-20）
 
 - 这是什么：正态分布画出来的曲线：中间高，两边慢慢低下去，像一口钟。
-- 看完要明白：中间的人最多，两头的人最少，排出来像一口钟。
-- 画面：On a school field pupils have lined up in rows by height: only one very small one at the left end, more and more behind each other toward the middle, where the row is longest, and again only one very tall one at the right end. Seen from above their heads form the smooth outline of a bell, and a bell hangs beside it.
+- 看完要明白：中间的最多，两头的最少，排出来像一口钟。
+- 画面：In a school hall a girl sorts the shoes of the whole school by size into piles on the floor, side by side in a row. At the left end lies one tiny shoe and at the right end one huge shoe; toward the middle the piles of middle-sized shoes grow higher and higher, so that the row of piles has the smooth outline of a bell. On a table beside it stands a real bell of the same outline.
 - 不要：No figures, no axes, no arrows, no writing.
+- 画后检查：从左到右 7 堆，中间一堆最高，两头各只有一只鞋，左小右大。
 
 ## 41. expected value 数学期望（shandong-prestigious-school-alliance-2025-11-senior-three-midterm-test-30）
 
