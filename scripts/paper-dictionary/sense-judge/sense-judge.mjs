@@ -745,7 +745,9 @@ async function apply(dir, { dryRun = false, maxRows = 5000, judgeOnly = false } 
     say(`今天已发出 ${sentBefore} 处，本次最多再写 ${maxRows} 处`)
   }
   const packet = readLines(path.join(dir, 'packet.ndjson'))
-  const answers = readLines(path.join(dir, 'answers.ndjson'))
+  const allAnswers = readLines(path.join(dir, 'answers.ndjson'))
+  // 盲审不过、没审就在这里停，什么账都还没记。
+  const answers = judgeOnly ? reviewedAnswers(dir, packet, allAnswers) : allAnswers
   const byIdx = new Map(packet.map(item => [item.idx, item]))
   const rows = []
   const newSenses = []
@@ -1632,6 +1634,65 @@ export function openPicks(packet, answers, rows) {
     return [placeKey(item), all.includes(null) ? null : all.includes('UNSURE') ? 'UNSURE' : own(item)]
   }).filter(([, pick]) => pick !== null))
 }
+// 盲审（指导验收 12-26）：每天判的题抽 10%、至少 20 处（不足全抽）给另一个人，只给题不给答案。
+//   open-review <题包>  出 blind/packet.ndjson 和 blind/grouped.md；答案写 blind/answers.ndjson。没审过不能结账。
+//   不一致的不进等写，记进 open-differ.ndjson，算没结论，下次重新出题，而且必进盲审（不占 10% 的名额）：
+//   第二次一致就进等写，还不一致记「拿不准」留空，算有结论。这份卷重发、正文改了、词条换了义项，这笔账作废。
+//   一致率只算随机抽的，< 85% 整包停下。
+export const OPEN_DIFFER_FILE = 'open-differ.ndjson'
+export const differKey = (item, versionName, sensesOf) => JSON.stringify([placeKey(item), versionName ?? null, item.entries.map(entry => [entry.entryId, sensesOf(entry.entryId)])])
+export function openReviewSample(packet, again, seed) {
+  const must = packet.filter(again).map(item => ({ ...item, again: true }))
+  const rest = packet.filter(item => !again(item))
+  return [...must, ...shuffled(rest, seed).slice(0, openReviewSize(rest.length))].sort((a, b) => a.idx - b.idx)
+}
+function openDiffer(dir) {
+  const versions = new Map(readJson(path.join(dir, OPEN_BOOKS_FILE)).map(book => [book.paperId, book.versionName]))
+  const sensesOf = openSenses()
+  return item => differKey(item, versions.get(item.paperId), sensesOf)
+}
+export const OPEN_REVIEW_FLOOR = 0.85
+export const openReviewSize = count => Math.min(count, Math.max(20, Math.ceil(count / 10)))
+function openReview(dir) {
+  const packet = readLines(path.join(dir, 'packet.ndjson'))
+  const blind = path.join(dir, 'blind')
+  if (existsSync(path.join(blind, 'packet.ndjson'))) throw new Error(`已经抽过了：${blind}，不重抽`)
+  mkdirSync(blind, { recursive: true })
+  const keyOf = openDiffer(dir)
+  const differed = new Set(readLines(path.join(LIBRARY, OPEN_DIFFER_FILE)).map(line => line.key))
+  const sample = openReviewSample(packet, item => differed.has(keyOf(item)), dir)
+  writeFileSync(path.join(blind, 'grouped.md'), groupedText(sample))
+  writeLines(path.join(blind, 'packet.ndjson'), sample)
+  say(`抽 ${sample.length} / ${packet.length} 处（上次不一致、这次必审的 ${sample.filter(item => item.again).length}）：把 ${path.join(blind, 'grouped.md')} 交给没看过答案的人，答案写 ${path.join(blind, 'answers.ndjson')}`)
+}
+// 两边的答案 → 第一次不一致的（differ）、第二次还不一致的（unsettled）和一致率。漏答的报错，不当一致。纯函数。
+export function openReviewResult(sample, answers, blind) {
+  const mine = new Map(answers.map(line => [line.idx, line.pick]))
+  const other = new Map(blind.map(line => [line.idx, line.pick]))
+  const missing = sample.filter(item => !other.has(item.idx)).length
+  if (missing) throw new Error(`盲审还有 ${missing} 处没答`)
+  const judged = sample.filter(item => mine.has(item.idx))
+  const differ = judged.filter(item => mine.get(item.idx) !== other.get(item.idx)).map(item => item.idx)
+  const again = new Set(sample.filter(item => item.again).map(item => item.idx))
+  const first = differ.filter(idx => !again.has(idx))
+  const drawn = judged.filter(item => !again.has(item.idx)).length
+  return { sampled: judged.length, differ: first, unsettled: differ.filter(idx => again.has(idx)), agreement: drawn ? (drawn - first.length) / drawn : 1 }
+}
+function reviewedAnswers(dir, packet, answers) {
+  if (!packet.length) return answers
+  const sample = readLines(path.join(dir, 'blind', 'packet.ndjson'))
+  if (!sample.length) throw new Error(`还没盲审：先跑 open-review ${dir}`)
+  const { sampled, differ, unsettled, agreement } = openReviewResult(sample, answers, readLines(path.join(dir, 'blind', 'answers.ndjson')))
+  appendFileSync(path.join(LIBRARY, 'open-review.ndjson'), JSON.stringify({ at: new Date().toISOString(), work: dir, sampled, differ: differ.length, unsettled: unsettled.length, agreement }) + '\n')
+  say(`盲审 ${sampled} 处，不一致 ${differ.length} 处，第二次还不一致、记拿不准的 ${unsettled.length} 处`)
+  if (agreement < OPEN_REVIEW_FLOOR) throw new Error(`盲审一致率 ${(agreement * 100).toFixed(1)}%，低于 ${OPEN_REVIEW_FLOOR * 100}%：整包不记账，报指导验收线程`)
+  const drop = new Set(differ)
+  const keyOf = openDiffer(dir)
+  const lines = packet.filter(item => drop.has(item.idx)).map(item => JSON.stringify({ at: new Date().toISOString(), key: keyOf(item), work: dir }) + '\n')
+  if (lines.length) appendFileSync(path.join(LIBRARY, OPEN_DIFFER_FILE), lines.join(''))
+  const unsure = new Set(unsettled)
+  return answers.filter(line => !drop.has(line.idx)).map(line => unsure.has(line.idx) ? { idx: line.idx, pick: 'UNSURE' } : line)
+}
 function settleOpen(dir, packet, answers, rows) {
   const at = new Date().toISOString()
   const picks = openPicks(packet, answers, rows)
@@ -1660,6 +1721,8 @@ function settleOpen(dir, packet, answers, rows) {
 }
 async function openPack(only) {
   if (!['phrase', 'word'].includes(only)) throw new Error('open-pack 要给 --only phrase 或 --only word')
+  // 每份卷重读一次；按平常每天 12 份，攒下的卷要分几天才写完。Owner 点过的批次走集中读的上限，一个时段写完。
+  if (!CONCENTRATED) throw new Error('open-pack 要带 --concentrated（集中读的上限）')
   requireLedgers()
   // external：走别的题包写的（集中判、单独请 Owner 点头的批次），这里只占账，不出包。
   const waiting = openWaiting().filter(line => !line.external)
@@ -1669,7 +1732,7 @@ async function openPack(only) {
   // 写之前重读：短语刚写进去，或这几天别处写过、重发过，已经不在待判里的不写。
   const queues = []
   for (const paperId of new Set(lines.map(line => line.paperId))) {
-    if (!(await takeQueueRead(paperId))) { say(`${queueReadsExhausted().message}，没读到的卷留到下次出包`); break }
+    if (!(await takeQueueRead(paperId))) { throw queueReadsExhausted() }
     queues.push({ ...await api('GET', `/api/paper-dictionary/sense-queue/${encodeURIComponent(paperId)}`), paperId, readAt: new Date().toISOString() })
     await sleep(PHRASE_GAP_MS)
   }
@@ -2053,6 +2116,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     'rebuild-pack': () => rebuildPack(target),
     'open-plan': () => openPlanCommand(),
     'open-read': () => openRead({ max: Number(option(args, '--max', QUEUE_READS_PER_DAY)), maxRows: Number(option(args, '--max-rows', AGENT_PACK_DEFAULT_ROWS)) }),
+    'open-review': () => openReview(target),
     'open-pack': () => openPack(option([command, ...args], '--only', null)),
     apply: () => apply(target, { dryRun, judgeOnly: args.includes('--judge-only'), maxRows: Number(option(args, '--max-rows', 5000)) }),
     daily: () => daily({ max: Number(option(args, '--max', 20)), maxRows: Number(option(args, '--max-rows', 5000)),
@@ -2073,7 +2137,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     'agent-review': () => review({ count: Number(option(args, '--count', 30)), since: option(args, '--since', null), source: 'agent' }),
   }[command]
   if (!main) {
-    say('用法：sense-judge.mjs run <paperId> [--stale] | open-plan | open-read [--max 12] [--max-rows 1500] | open-pack --only phrase|word | flush --concentrated [--idle-minutes 30] | apply <work> [--max-rows M] [--judge-only] | daily [--max N] [--max-rows M] [--fill] [--stale] | phrases [--max N] [--max-rows M] [--work DIR] | review [--count 50] [--minority N] [--since ISO] [--source neighbor|single-sense] | review-apply <work> | review-settle <work> | review-decide [--reenable] | form-status | rebuild-pack <增量目录> | agent-pack <work...> [--max-rows 1500] [--priority FILE] [--gaokao-first FILE] [--tier gaokao|mock|all] | agent-review [--count 30] [--since ISO]（可加 --dry-run 不写回，但读卷仍占当天 12 份额度；daily 不加 --fill 时自动两路用满剩余额度、不走 review-2 封顶）')
+    say('用法：sense-judge.mjs run <paperId> [--stale] | open-plan | open-read [--max 12] [--max-rows 1500] | open-review <题包> | open-pack --only phrase|word --concentrated | flush --concentrated [--idle-minutes 30] | apply <work> [--max-rows M] [--judge-only] | daily [--max N] [--max-rows M] [--fill] [--stale] | phrases [--max N] [--max-rows M] [--work DIR] | review [--count 50] [--minority N] [--since ISO] [--source neighbor|single-sense] | review-apply <work> | review-settle <work> | review-decide [--reenable] | form-status | rebuild-pack <增量目录> | agent-pack <work...> [--max-rows 1500] [--priority FILE] [--gaokao-first FILE] [--tier gaokao|mock|all] | agent-review [--count 30] [--since ISO]（可加 --dry-run 不写回，但读卷仍占当天 12 份额度；daily 不加 --fill 时自动两路用满剩余额度、不走 review-2 封顶）')
     process.exit(2)
   }
   Promise.resolve().then(main).catch(error => { say(error.message); process.exit(1) })

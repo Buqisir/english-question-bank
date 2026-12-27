@@ -35,5 +35,5 @@
 - 按空着的实词每日判义（2026-12-26，指导验收线程定；口径见 `openPlaces.mjs`）：只判不写，写库按批另请 Owner 点头。
   1. `open-plan` 只读一次总表：没读过、发布版本变了、待判行数比账上多、留空的词条换了义项的卷才列出来，真题在前；还报等写数和挂起超过 30 天的词条数。
   2. `open-read [--max 12] [--max-rows 1500]` 读这些卷出题包，全交 Agent，不走近邻和单义项直判。完形按题、短句照出；一份卷整份进包，装不下的（新导的整卷）列在 `tooBig`，走集中判。要 `manifest.openDaily: true` 才跑。
-  3. 答完跑 `apply <题包> --judge-only`：判好的记进 `open-waiting.ndjson`，留空有结论的行数记进 `open-settled.ndjson`；没结论的下次还读。
-  4. Owner 点头后 `open-pack --only phrase` → `apply`，再 `open-pack --only word` → `apply`。出包前每份卷重读一次队列；短语没写完不出单词包。
+  3. 答完先盲审：`open-review <题包>` 抽 10%（至少 20 处）交给没看过答案的人，答案写 `blind/answers.ndjson`；不一致的不进等写，记进 `open-differ.ndjson`，下次重出时必进盲审（不占 10% 的名额），第二次一致才进等写，还不一致记拿不准留空；卷重发、正文改了或词条换了义项，这笔账作废。随机抽的一致率低于 85% 整包停下。再跑 `apply <题包> --judge-only`：判好的记进 `open-waiting.ndjson`，留空有结论的行数记进 `open-settled.ndjson`；没结论的下次还读。
+  4. Owner 点头后 `open-pack --only phrase --concentrated` → `apply`，再 `open-pack --only word --concentrated` → `apply`。出包前每份卷重读一次队列；短语没写完不出单词包。

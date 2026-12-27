@@ -911,6 +911,19 @@ print(json.dumps([sense_holds(ents, lib('w:grew#n', n) + lib('w:unlike#s1', 40),
   assert.deepEqual(picksOf([{ idx: 0, pick: 'w:fund#s1' }, { idx: 1, pick: 'UNSURE' }]), ['UNSURE', 'UNSURE'])
   assert.deepEqual(picksOf([{ idx: 0, pick: 'w:fund#s1' }, { idx: 1, pick: 'NONE' }]), [])
   assert.deepEqual(picksOf([{ idx: 0, pick: 'w:fund#s1' }, { idx: 1, pick: 'NONE', second: 'NONE' }]), ['w:fund#s1', 'NONE'])
+  // 盲审：抽 10%、至少 20 处；不一致的挑出来，漏答报错。
+  const { openReviewResult, openReviewSize, openReviewSample, differKey } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+  assert.deepEqual([7, 100, 1500].map(openReviewSize), [7, 20, 150])
+  const sample = [{ idx: 0 }, { idx: 1 }]
+  const mine = [{ idx: 0, pick: 'a' }, { idx: 1, pick: 'NONE' }]
+  assert.deepEqual(openReviewResult(sample, mine, [{ idx: 0, pick: 'a' }, { idx: 1, pick: 'b' }]), { sampled: 2, differ: [1], unsettled: [], agreement: 0.5 })
+  // 上次不一致的必进盲审，不占名额；还不一致算拿不准，不算进一致率。卷重发、词条换了义项，旧账对不上。
+  const many = Array.from({ length: 30 }, (_, idx) => ({ idx }))
+  const drawn = openReviewSample(many, item => item.idx < 3, 'seed')
+  assert.deepEqual([drawn.length, drawn.filter(item => item.again).map(item => item.idx)], [23, [0, 1, 2]])
+  assert.deepEqual(openReviewResult([{ idx: 0 }, { idx: 1, again: true }], mine, [{ idx: 0, pick: 'a' }, { idx: 1, pick: 'b' }]), { sampled: 2, differ: [], unsettled: [1], agreement: 1 })
+  assert.equal(new Set([['v1', 'a'], ['v2', 'a'], ['v1', 'a,b']].map(([version, ids]) => differKey(items[1], version, () => ids))).size, 3)
+  assert.throws(() => openReviewResult(sample, mine, [{ idx: 0, pick: 'a' }]), /1 处没答/)
   assert.deepEqual(heldTooLong([{ e: 'w:a', at: '2026-11-01' }, { e: 'w:b', at: '2026-12-18' }], Date.parse('2026-12-27')), ['w:a'])
   console.log('ok open places: a paper is read when its version, its count or its senses changed; judged places wait for the write')
 }
