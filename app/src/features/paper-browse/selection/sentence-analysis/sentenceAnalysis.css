@@ -27,10 +27,10 @@
   --sa-detail-bg: var(--desk-surface, #FFFFFF);
   --sa-detail-edge: var(--desk-line, #E6EDF1);
   --sa-green: var(--sa-label-ink);
-  /* 正在读的成分：全站悬停 / 选中那种雾蓝（tokens.css 的 #1F5A7A 叠层），盖在白底上写成不透明，动画里不会叠深。
-     不用黄：卷面讲评里琥珀色专指错项的陷阱。 */
-  --sa-green-wash: color-mix(in srgb, #1F5A7A 16%, #fff);
-  --sa-related-bg: color-mix(in srgb, #1F5A7A 5%, #fff);
+  /* 正在读的成分：荧光笔黄（Owner 2026-12-27：黄色高亮保留）。浅一档是和它有关的词，用品牌的晨黄（BRAND.md 雾色）。
+     只管「正在读这里」；绿仍是「能点开」，讲评里的琥珀色仍是错项陷阱，三种不混用。 */
+  --sa-green-wash: #ffe8ad;
+  --sa-related-bg: #fcf0d2;
   --sa-text-edge: var(--eqb-color-text-faint, #94a4ac);
   --sa-related-edge: var(--sa-text-edge);
   --sa-subject-bg: var(--sa-green-wash);
@@ -558,15 +558,13 @@
 }
 
 @keyframes sa-locate {
-  0%, 30% { fill: color-mix(in srgb, #1F5A7A 28%, #fff); }
+  0%, 30% { fill: #ffda80; }
   100% { fill: var(--sa-green-wash); }
 }
 
 /* The arrow's target must hold its own beside the focus wash. */
 .sa-fill[data-state="related"] {
   fill: var(--sa-related-bg);
-  stroke: var(--sa-related-edge);
-  stroke-width: 1px;
 }
 
 /* A dashed edge distinguishes the logical subject from other related words. */
