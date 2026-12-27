@@ -57,7 +57,7 @@
 import { communityLine, communityShortLine, useCommunityUsage } from '../community/communityUsage.ts'
 import { RateDialog, type RateTarget } from '../community/RateDialog.tsx'
 import { Fragment, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { AlertTriangle, BoardList, BookOpen, ExternalLink, List, Maximize, PaperLined, Presentation, RefreshCw, Scissors, Star } from '../../icons'
+import { AlertTriangle, BoardList, BookOpen, ExternalLink, List, Maximize, PaperLined, Presentation, RefreshCw, Star } from '../../icons'
 import { copybookFromSourceHref } from '../copybook/copybookLinks.ts'
 import { ThanksMoment } from '../../shared-ui/ThanksMoment.tsx'
 import { ReportProblemDialog, type ReportTarget } from '../member-reports/ReportProblemDialog.tsx'
@@ -123,7 +123,6 @@ import {
   resolveGrammarFillPublicGeometryFixture,
 } from '../../../../shared/paper-canonical/grammarFillPublicGeometryFixtures.mjs'
 import { AppTopbar, type AppTopbarNav } from '../../components/AppTopbar'
-import { FluidHoverList } from '../../components/FluidHoverList'
 import { DownloadFeedbackIcon } from '../../icons/MotionIcons'
 import { DraftAddButton } from '../../shared-ui/DraftAddButton.tsx'
 import { WritingPaperPage } from '../paper-intelligence/WritingPaperPage'
@@ -195,7 +194,6 @@ import {
   canonicalWritingNavigationChrome,
   readingLectureLabel,
   canonicalRailLabel,
-  railShortLabel,
   railFullLabel,
   paperWritingSkipIndices,
   paperScissorPlan,
@@ -204,6 +202,8 @@ import {
 } from './paperRailModel.ts'
 import { DOCKED_LECTURE_MIN_WIDTH, paperScreenZoomForShell } from './paperBrowseZoom.ts'
 import { PaperBrowseOpeningSkeleton } from './PaperBrowseOpeningSkeleton'
+import { PaperRailPanel } from './PaperRailPanel.tsx'
+import { usePaperRail } from './usePaperRail.ts'
 import { LectureAnalysisBody } from './LectureAnalysisBody.tsx'
 import { objectiveWholeMaterial, renderUnrenderableLecture } from './lectureMaterial.tsx'
 import { writingTaskTypeForSurface } from './writingTaskType.ts'
@@ -1105,9 +1105,6 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   usePhoneChromeAutoHide(pageRef, shellRef, !loading && asset !== null && !embeddedReview)
   const rightPanelRef = useRef<HTMLElement | null>(null)
   const [paperPositionVersion, setPaperPositionVersion] = useState(0)
-  const railNavRef = useRef<HTMLElement | null>(null)
-  const railPanelRef = useRef<HTMLDivElement | null>(null)
-  const [railVerticallyCentered, setRailVerticallyCentered] = useState(true)
   // BUB-522：≥1440（非投屏）目录收成左边一个「目录」键，点开弹出同一份目录。
   const [tocOpen, setTocOpen] = useState(false)
   const tocTriggerRef = useRef<HTMLButtonElement | null>(null)
@@ -1116,15 +1113,6 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
       && window.matchMedia(`(min-width: ${DOCKED_LECTURE_MIN_WIDTH}px)`).matches,
   )
   const [railClickedAnchor, setRailClickedAnchor] = useState<string | null>(null)
-  const previousRailPlateAnchorRef = useRef<string | null>(null)
-  const [railActivePlate, setRailActivePlate] = useState<{
-    top: number
-    left: number
-    width: number
-    height: number
-    motion: 'none' | 'adjacent' | 'relocate'
-    revision: number
-  } | null>(null)
   // similar-rail (E2): 提示的停留计时 2026-11-15 起在共用 Toast 里（SimilarQuestionsRailView），这里原来的计时 ref 删了。
 
   // 标记程序化滚动即将发生，给钢琴键 scrollspy 一段沉降窗口。
@@ -1628,8 +1616,6 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     if (activeAnchor && railGroupAnchors.has(activeAnchor)) return activeAnchor
     return firstGroupAnchor
   }, [activeAnchor, railClickedAnchor, railGroupAnchors, railParts])
-  const effectiveRailAnchorRef = useRef(effectiveActiveAnchor)
-  effectiveRailAnchorRef.current = effectiveActiveAnchor
 
   useEffect(() => {
     function releaseRailClickLock(event: Event): void {
@@ -1658,95 +1644,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     }
   }, [])
 
-  const updateRailActivePlate = useCallback((animate = false): void => {
-    const panel = railPanelRef.current
-    const anchor = effectiveRailAnchorRef.current
-    if (!panel || !anchor) {
-      setRailActivePlate(null)
-      return
-    }
-    const activeButton = panel.querySelector<HTMLButtonElement>(
-      `[data-paper-browse-rail-anchor="${cssAttr(anchor)}"]`,
-    )
-    if (!activeButton) {
-      setRailActivePlate(null)
-      return
-    }
-    const panelRect = panel.getBoundingClientRect()
-    const buttonRect = activeButton.getBoundingClientRect()
-    const anchors = railParts.flatMap((part) => part.groups.map((group) => group.anchor))
-    const previousIndex = previousRailPlateAnchorRef.current
-      ? anchors.indexOf(previousRailPlateAnchorRef.current)
-      : -1
-    const nextIndex = anchors.indexOf(anchor)
-    const previousButton = previousIndex >= 0
-      ? panel.querySelector<HTMLButtonElement>(
-          `[data-paper-browse-rail-anchor="${cssAttr(anchors[previousIndex])}"]`,
-        )
-      : null
-    // Wrapped sections are separate columns: consecutive groups there are
-    // not visual neighbours, so do not sweep the plate diagonally across them.
-    const sameColumn = previousButton !== null
-      && Math.abs(previousButton.getBoundingClientRect().left - buttonRect.left) < 1
-    const motion = animate && previousIndex >= 0 && nextIndex >= 0
-      ? Math.abs(previousIndex - nextIndex) === 1 && sameColumn ? 'adjacent' : 'relocate'
-      : 'none'
-    previousRailPlateAnchorRef.current = anchor
-    setRailActivePlate((previous) => ({
-      top: buttonRect.top - panelRect.top + panel.scrollTop,
-      left: buttonRect.left - panelRect.left + panel.scrollLeft,
-      width: buttonRect.width,
-      height: buttonRect.height,
-      motion,
-      revision: motion === 'relocate' ? (previous?.revision ?? 0) + 1 : previous?.revision ?? 0,
-    }))
-  }, [railParts])
-
-  useLayoutEffect(() => {
-    if (loading || !asset) return
-    updateRailActivePlate(true)
-  }, [effectiveActiveAnchor, asset, loading, updateRailActivePlate, tocShown])
-
-  useLayoutEffect(() => {
-    if (loading || !asset) return
-    const panel = railPanelRef.current
-    const rail = railNavRef.current
-    if (!panel) return
-
-    const syncGeometry = (): void => updateRailActivePlate(false)
-    const observer = new ResizeObserver(syncGeometry)
-    observer.observe(panel)
-    if (rail) observer.observe(rail)
-
-    window.addEventListener('resize', syncGeometry)
-    panel.addEventListener('scroll', syncGeometry, { passive: true })
-
-    return (): void => {
-      observer.disconnect()
-      window.removeEventListener('resize', syncGeometry)
-      panel.removeEventListener('scroll', syncGeometry)
-    }
-  }, [asset, dockedLecture, loading, railParts, updateRailActivePlate, tocShown])
-
-  useLayoutEffect(() => {
-    const rail = railNavRef.current
-    if (!rail) return
-
-    const syncRailVerticalCenter = (): void => {
-      const maxHeight = window.innerHeight - 48
-      setRailVerticallyCentered(rail.scrollHeight <= maxHeight)
-    }
-
-    syncRailVerticalCenter()
-    const observer = new ResizeObserver(syncRailVerticalCenter)
-    observer.observe(rail)
-    window.addEventListener('resize', syncRailVerticalCenter)
-
-    return (): void => {
-      observer.disconnect()
-      window.removeEventListener('resize', syncRailVerticalCenter)
-    }
-  }, [asset, dockedLecture, railParts])
+  const { railNavRef, railPanelRef, railVerticallyCentered, railActivePlate } = usePaperRail({ railParts, effectiveActiveAnchor, asset, loading, dockedLecture, tocShown })
 
   useLayoutEffect(() => {
     if (loading || !asset) return
@@ -3311,99 +3209,6 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     }
   }
 
-  function renderQuietRail(compact: boolean): ReactNode {
-    return (
-      <div
-        ref={railPanelRef}
-        className={`paper-browse-rail-panel${
-          compact ? ' paper-browse-rail-panel--compact' : ''
-        }`}
-      >
-        {railActivePlate && (
-          <span
-            key={railActivePlate.revision}
-            className={`paper-browse-rail-current paper-browse-rail-current--${railActivePlate.motion}`}
-            aria-hidden="true"
-            style={{
-              width: `${railActivePlate.width}px`,
-              height: `${railActivePlate.height}px`,
-              transform: `translate(${railActivePlate.left}px, ${railActivePlate.top}px)`,
-            }}
-          />
-        )}
-        {railParts.map((part, partIndex) => (
-          <div
-            // A draft sheet can hold two writing parts from different
-            // source papers with the same part id (BUB-325).
-            key={`${part.anchor}:${partIndex}`}
-            className={`paper-browse-rail-part${
-              partIndex === 0 ? ' paper-browse-rail-part--first' : ''
-            }`}
-          >
-            {part.name && (
-              <button
-                type="button"
-                className="paper-browse-rail-part-head"
-                aria-label={`${part.name}，前往本部分第一个题组`}
-                onClick={() => scrollToAnchor(part.anchor)}
-              >
-                <span className="paper-browse-rail-part-name">{part.name}</span>
-              </button>
-            )}
-            <FluidHoverList
-              as="div"
-              axis="y"
-              itemSelector=".paper-browse-rail-group"
-              className="paper-browse-rail-group-list"
-              gapClick={false}
-            >
-              {part.groups.map((g) => {
-                const isActive = g.anchor === effectiveActiveAnchor
-                const card = questionGroupById.get(g.anchor)
-                // Use the same task name in both rail widths, with
-                // 「书面表达」 for the national-legacy application slot.
-                const canonicalTitle = sheetReadingLabel(g.anchor) ?? canonicalRailLabel(consumptionForGroup(g.anchor), g.anchor)
-                const fullTitle = canonicalTitle ?? railFullLabel(g.title, card)
-                const displayTitle = railShortLabel(fullTitle)
-                const inCurrentDraft = card?.draftPaperButtonState === 'in_current_draft'
-                const ariaLabel = inCurrentDraft
-                  ? `${fullTitle}，已在草稿卷`
-                  : fullTitle
-                return (
-                  <button
-                    key={g.anchor}
-                    type="button"
-                    data-paper-browse-rail-anchor={g.anchor}
-                    className={`paper-browse-rail-group${
-                      isActive ? ' paper-browse-rail-group--active' : ''
-                    }`}
-                    aria-current={isActive ? 'true' : undefined}
-                    aria-label={ariaLabel}
-                    title={fullTitle}
-                    onClick={() => scrollToAnchor(g.anchor)}
-                  >
-                    <span className="paper-browse-rail-group-label">
-                      <span className="paper-browse-rail-group-title">{displayTitle}</span>
-                      {inCurrentDraft && (
-                        <span
-                          className="paper-browse-rail-scissors"
-                          title="已在草稿卷"
-                          aria-label="已在草稿卷"
-                        >
-                          <Scissors size={14} />
-                        </span>
-                      )}
-                    </span>
-                  </button>
-                )
-              })}
-            </FluidHoverList>
-          </div>
-        ))}
-      </div>
-    )
-  }
-
   useProjectorSteps({ projectorActive, asset, lectureSelection, dictionaryOpen, scrollerRef, answerHidden, setAnswerRevealed,
     selectLectureQuestion, setActiveAnchor, suppressScrollspyClear })
 
@@ -3755,10 +3560,14 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
                 placement="right"
                 className="paper-browse-toc-popover"
               >
-                {renderQuietRail(false)}
+                <PaperRailPanel compact={false} railPanelRef={railPanelRef} railActivePlate={railActivePlate} railParts={railParts} effectiveActiveAnchor={effectiveActiveAnchor}
+                  questionGroupById={questionGroupById} sheetReadingLabel={sheetReadingLabel} consumptionForGroup={consumptionForGroup} scrollToAnchor={scrollToAnchor} />
               </Popover>
             </>
-          ) : renderQuietRail(dockedLecture)}
+          ) : (
+            <PaperRailPanel compact={dockedLecture} railPanelRef={railPanelRef} railActivePlate={railActivePlate} railParts={railParts} effectiveActiveAnchor={effectiveActiveAnchor}
+              questionGroupById={questionGroupById} sheetReadingLabel={sheetReadingLabel} consumptionForGroup={consumptionForGroup} scrollToAnchor={scrollToAnchor} />
+          )}
         </nav>
         {paperSelection.overlay}
         {readingCards.overlay}

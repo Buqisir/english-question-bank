@@ -1993,9 +1993,9 @@ assert(
 
 assert(
   '72. 挑题态与讲评态复用同一 88px directory surface；真实部分头在两态均保留',
-  pageSrc.includes('function renderQuietRail(compact: boolean)') &&
+  pageSrc.includes('export function PaperRailPanel({ compact,') &&
     pageSrc.includes("compact ? ' paper-browse-rail-panel--compact' : ''") &&
-    pageSrc.includes('renderQuietRail(dockedLecture)') &&
+    pageSrc.includes('<PaperRailPanel compact={dockedLecture}') &&
     !pageSrc.includes('renderPianoRail') &&
     !pageSrc.includes('paper-browse-piano-') &&
     /\.paper-browse-rail(?:,\s*\.paper-browse-skeleton-rail)?\s*\{[^}]*width:\s*88px[^}]*margin-left:\s*-8px/.test(pageCssSrc) &&

@@ -20,6 +20,8 @@ export const PAPER_BROWSE_PAGE_PARTS = [
   new URL('../../app/src/features/paper-browse/LectureAnalysisBody.tsx', import.meta.url),
   new URL('../../app/src/features/paper-browse/lectureMaterial.tsx', import.meta.url),
   new URL('../../app/src/features/paper-browse/writingTaskType.ts', import.meta.url),
+  new URL('../../app/src/features/paper-browse/usePaperRail.ts', import.meta.url),
+  new URL('../../app/src/features/paper-browse/PaperRailPanel.tsx', import.meta.url),
 ]
 
 export function readPaperBrowsePageSource() {

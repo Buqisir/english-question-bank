@@ -351,6 +351,8 @@ export function paperRailParts(
   return parts
 }
 
+export type PaperRailParts = ReturnType<typeof paperRailParts>
+
 export function paperRailGroupAnchors(railParts: ReturnType<typeof paperRailParts>) {
   const anchors = new Set<string>()
   for (const part of railParts) {
