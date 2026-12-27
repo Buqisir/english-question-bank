@@ -110,6 +110,7 @@ export function DraftAddIcon({ done, size = 16, cut = false }: MotionProps & { d
 
 export function PinFeedbackIcon({ pinned, size = 16 }: MotionProps & { pinned: boolean }) {
   return <span className="eqb-motion eqb-motion-pin" data-pinned={pinned} style={{ width: size, height: size }} aria-hidden="true">
-    <Pin size={size} variant="fill" />
+    <span className="eqb-pin-line"><Pin size={size} /></span>
+    <span className="eqb-pin-solid"><Pin size={size} variant="fill" /></span>
   </span>
 }
