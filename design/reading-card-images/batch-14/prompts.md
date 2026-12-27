@@ -27,8 +27,8 @@
 
 - 这是什么：本来是纽约的一条大街。它附近集中了几十家大剧院，Broadway 也用来指这些剧院和那里演的戏。
 - 看完要明白：纽约一条街，两边全是大剧院。
-- 画面：A New York street in the evening between tall buildings with theatre after theatre, each with a brightly lit canopy full of light bulbs over the entrance. Elegantly dressed people stream in, and on the nearest roof edge a line of dancers with top hats kick up their legs.
-- 不要：No writing or pictures on the canopies, no flags, no solid black sky.
+- 画面：A New York street in the evening between tall buildings. On both sides stands theatre after theatre, each with a canopy edged with a single row of round light bulbs over the entrance. Elegantly dressed people stream in, and through the wide open doors of the nearest theatre you see a stage with big curtains and two singers in top hats and tailcoats.
+- 不要：No writing or pictures on the canopies, plain white undersides, no flags, nobody on the roofs.
 
 ## 5. medium 创作材料（shandong-binzhou-2026-05-second-mock-4）
 
