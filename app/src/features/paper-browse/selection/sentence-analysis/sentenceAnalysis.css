@@ -47,7 +47,8 @@
   --sa-micro: var(--motion-micro, 80ms);
   --sa-fast: var(--motion-fast, 120ms);
   --sa-base: var(--motion-base, 160ms);
-  /* 退到后面的字（看内部时这一层以外的、定位主句时主干以外的）：浅一档，白底上仍有 4.7 : 1，照样读得清。 */
+  /* 退到后面的字（看内部时这一层以外的、定位主句时主干以外的）：白底上 4.7 : 1，正文读得清的下限是 4.5。
+     并排比过四档（12-27）：再深（5.5）和正在读的字拉不开，再浅（3.6、2.6）回头看全句要费眼。 */
   --sa-quiet: #6b767c;
   /* motion-signature：换一处读的地方，黄底、译文、变淡的字、连线、解释走同一个钟，整块淡进来、旧的同时淡出去，不紧不慢
      （Owner 2026-12-27：要原来那种淡入，不要划过去）。按下去的反馈仍走 80 ms，手感不拖。 */
@@ -247,6 +248,8 @@
 .sa-translation-body > [data-quiet] {
   color: var(--sa-quiet);
 }
+/* 退后的词，头上脚下的记号跟着退：绿三角还能点，仍有 3 : 1 以上。 */
+.sa-token[data-quiet] .sa-ink-connector:not(:hover, :focus-visible) path { opacity: .62; }
 
 /* The cleft frame (It was … that) can be taken away, so it reads fainter. */
 
