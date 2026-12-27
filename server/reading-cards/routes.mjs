@@ -8,6 +8,7 @@
 //   GET /api/reading-cards/pictures/:id.svg   一张配图，登录就能看；地址带内容指纹，换图就换地址
 //   GET /api/reading-cards/:paperId   存着的原样，形状同 PUT 的内容（同上）
 import { publicErrorMessage } from '../publicError.mjs'
+import { runNamed } from '../observability.mjs'
 import { defineRoute } from '../router/index.mjs'
 import { titleFontBytes, titleFontId } from './titleFont.mjs'
 
@@ -68,7 +69,11 @@ function refused({ response, context }) {
 async function listPapers({ response, context }) {
   if (refused({ response, context })) return
   try {
-    context.sendJson(response, 200, { papers: context.readingCardsStore.listPapers(), concepts: context.readingCardsStore.readConcepts(), pictures: context.readingCardsStore.listPictures() })
+    context.sendJson(response, 200, {
+      papers: runNamed('reading-cards:papers', () => context.readingCardsStore.listPapers()),
+      concepts: runNamed('reading-cards:concepts', () => context.readingCardsStore.readConcepts()),
+      pictures: runNamed('reading-cards:picture-list', () => context.readingCardsStore.listPictures()),
+    })
   } catch (error) {
     sendError(context, response, error)
   }
@@ -101,11 +106,11 @@ async function receive({ request, response, context }, maxBytes, write) {
   }
 }
 
-const upload = input => receive(input, UPLOAD_MAX_BYTES, body => input.context.readingCardsStore.writePaper(decodeURIComponent(input.match[1]), body))
-const uploadPictures = input => receive(input, PICTURES_MAX_BYTES, body => input.context.readingCardsStore.writePictures(body))
+const upload = input => receive(input, UPLOAD_MAX_BYTES, body => runNamed('reading-cards:write-paper', () => input.context.readingCardsStore.writePaper(decodeURIComponent(input.match[1]), body)))
+const uploadPictures = input => receive(input, PICTURES_MAX_BYTES, body => runNamed('reading-cards:write-pictures', () => input.context.readingCardsStore.writePictures(body)))
 
 async function readPicture({ response, match, context }) {
-  const bytes = context.readingCardsStore?.readPicture(match[1])
+  const bytes = runNamed('reading-cards:read-picture', () => context.readingCardsStore?.readPicture(match[1]))
   if (!bytes) {
     context.sendJson(response, 404, { error: '没有这张图' })
     return

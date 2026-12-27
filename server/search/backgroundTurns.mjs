@@ -9,7 +9,7 @@
 //    come back for it within `stuckMs` (waiting on something else) loses it until it does.
 // Only main-thread work takes turns. Worker threads do not (docs/architecture/in-process-state.md).
 import { setImmediate as yieldToEventLoop } from 'node:timers/promises'
-import { enterBackgroundStage, logEvent, noteNamedWork } from '../observability.mjs'
+import { enterBackgroundStage, logEvent, startNamed } from '../observability.mjs'
 
 /** Every sliced background build, most important first. */
 export const BACKGROUND_TASKS = Object.freeze([
@@ -106,18 +106,19 @@ export function createBackgroundTurns({
     // The slice now running, by the process clock (`now` may be a test's): what a loop-stall line counts for this task.
     // A slice must not await anything but turn(): call rest() before waiting for files, or the wait counts as running
     // and the line blames this task for someone else's stall.
-    let sliceAt = null
-    const endSlice = () => {
-      if (sliceAt !== null) noteNamedWork(name, sliceAt)
-      sliceAt = null
+    // `parts` (runSliced's longest step) goes into its slow-segment line.
+    let endNamed = null
+    const endSlice = parts => {
+      endNamed?.({ parts })
+      endNamed = null
     }
     tickets.add(ticket)
     let left = false
     return {
       /** Hands the event loop back; resolves when this task may run its next slice. */
-      async turn() {
+      async turn(parts = null) {
         if (left) throw new Error(`Background task "${name}" asked for a turn after leaving`)
-        endSlice()
+        endSlice(parts)
         await pause()
         ticket.seen = now()
         if (active === ticket && !ticket.overdue && ticket.usedMs + now() - ticket.since > limitMs) {
@@ -125,12 +126,12 @@ export function createBackgroundTurns({
           log('background-turn-passed', { task: name, reason: 'limit', heldMs: Math.round(ticket.usedMs + now() - ticket.since) })
         }
         const next = first()
-        if (active === ticket && (!next || next === ticket)) { sliceAt = performance.now(); return }
+        if (active === ticket && (!next || next === ticket)) { endNamed = startNamed(name); return }
         await new Promise(resolve => {
           ticket.resume = resolve
           if (active === null || active === ticket) give(first())
         })
-        if (!left) sliceAt = performance.now()
+        if (!left) endNamed = startNamed(name)
       },
       /** This task now waits for something other than the main thread (files): others may run. */
       rest() {
@@ -138,9 +139,9 @@ export function createBackgroundTurns({
         if (active !== ticket) return
         passOn()
       },
-      leave() {
+      leave(parts = null) {
         if (left) return
-        endSlice()
+        endSlice(parts)
         left = true
         tickets.delete(ticket)
         hurried.delete(name)

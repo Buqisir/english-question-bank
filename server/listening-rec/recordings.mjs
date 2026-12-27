@@ -52,7 +52,7 @@ export function* recordingClusterSteps(shingleSets) {
   const postings = new Map()
   for (let index = 0; index < shingleSets.length; index += 1) {
     const set = shingleSets[index]
-    if (index % STEP_EVERY === 0) yield index
+    if (index % STEP_EVERY === 0) yield `recordings:postings:${index}`
     if (!usable(set)) continue
     for (const shingle of set) {
       let list = postings.get(shingle)
@@ -62,7 +62,7 @@ export function* recordingClusterSteps(shingleSets) {
   }
   for (let index = 0; index < shingleSets.length; index += 1) {
     const set = shingleSets[index]
-    if (index % STEP_EVERY === 0) yield index
+    if (index % STEP_EVERY === 0) yield `recordings:pairs:${index}`
     if (!usable(set)) continue
     const shared = new Map()
     for (const shingle of set) {

@@ -515,6 +515,19 @@ check('unreadable paper refused', refused)
     url: new URL('http://localhost/api/paper-dictionary/papers/paper-hidden/vocabulary'),
     context: { ...context, paperDictionary: { otter: { ...otter, available: true } }, prepareCanonicalTargets: async () => {} } }).catch(error => { sent = [String(error)] })
   check('route: a reader without this paper gets 404 and none of the report', sent[0] === 404 && !/quoll|bred|passages/u.test(sent[1]), sent.join())
+  const missing = async paperId => {
+    let reply = null
+    const headers = {}
+    wantedPaper = paperId
+    const { pathname } = new URL(`http://localhost/api/paper-dictionary/papers/${paperId}/vocabulary`)
+    const response = { setHeader(name, value) { headers[name] = value }, writeHead(status) { reply = { status } }, end(value) { Object.assign(reply, JSON.parse(value)) } }
+    await route.handle({ request: { url: pathname }, response, match: route.pattern.exec(pathname), url: new URL(pathname, 'http://localhost'),
+      context: { ...context, withReadablePaperGroupWorkset: (input, callback) => callback({ consumption }), paperDictionary: { otter: { ...otter, paperRows: () => null, available: true } },
+        otterIndex: { ...context.otterIndex, generation: 'route-missing', listPaperOccurrences: () => null, listPaperOccurrencesSteps: undefined } } })
+    return { ...reply, timing: headers['Server-Timing'] ?? '' }
+  }
+  const notYet = await missing('paper-not-yet')
+  check('route: the wait for the report, the paper and the computing are timed apart', ['vocab_report', 'vocab_wait', 'vocab_compute', 'vocab_busy'].every(name => notYet.timing.includes(`${name};`)), notYet.timing)
   shareInsightsClient(null)
 }
 

@@ -58,6 +58,7 @@ export async function runSliced(steps, {
   const ticket = turns.enter(task, { urgent })
   const longestStep = { ms: 0, label: '' }
   let longestSlice = 0
+  let sliceStep = { longestStepMs: 0, step: '' }
   try {
     const queued = now()
     await ticket.turn()
@@ -71,7 +72,9 @@ export async function runSliced(steps, {
       const stepStart = now()
       const { done, value } = steps.next()
       const stepMs = now() - stepStart
-      if (stepMs > longestStep.ms) Object.assign(longestStep, { ms: stepMs, label: done ? lastStep : String(value ?? 'step') })
+      const label = done ? lastStep : String(value ?? 'step')
+      if (stepMs > longestStep.ms) Object.assign(longestStep, { ms: stepMs, label })
+      if (stepMs > sliceStep.longestStepMs) sliceStep = { longestStepMs: stepMs, step: label.replace(/^paper-[^:]+/, 'paper') } // which kind of step, not which paper
       if (done) {
         const stats = {
           ms: Math.round(now() - started), waitedMs: Math.round(started - queued),
@@ -84,12 +87,13 @@ export async function runSliced(steps, {
       }
       if (now() - sliceStart >= sliceMs) {
         longestSlice = Math.max(longestSlice, now() - sliceStart)
-        await ticket.turn()
+        await ticket.turn(sliceStep)
+        sliceStep = { longestStepMs: 0, step: '' }
         sliceStart = now()
       }
     }
   } finally {
-    ticket.leave()
+    ticket.leave(sliceStep)
   }
 }
 

@@ -2059,7 +2059,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     const found = strays ? listPaperStrays(paperId, { viewer }) ?? [] : null
     const rows = []
     for (let at = 0; at < stored.length; at += PAPER_ROWS_STEP) {
-      yield
+      yield at ? 'rows' : 'read-index'
       for (const row of stored.slice(at, at + PAPER_ROWS_STEP)) if (viewer?.answers || row.role !== 'answer') rows.push(occurrenceRow(row, viewer))
     }
     return { paper: paperSummary(paper), blocks, rows, ...(found ? { strays: found } : {}) }

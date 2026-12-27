@@ -6,25 +6,34 @@ export function runStepsSync(steps) {
 }
 
 // pause：让出时调（worker 在这里先答排队的点词）。timing 收 { ms, busyMs, worstSliceMs, pauses }，worstSliceMs 是两次让出之间最长的一段。
-export async function runSteps(steps, { sliceMs = 15, pause = () => new Promise(resolve => setImmediate(resolve)), timing = {} } = {}) {
+// timing.sliceStep 是当前（pause 时是刚结束的）这一段里最长的一步 { ms, label }：标签是这一步末尾 yield 出来的字符串，最后一步叫 lastStep。
+export async function runSteps(steps, { sliceMs = 15, pause = () => new Promise(resolve => setImmediate(resolve)), timing = {}, lastStep = 'finish' } = {}) {
   const started = performance.now()
-  Object.assign(timing, { ms: 0, busyMs: 0, worstSliceMs: 0, pauses: 0 })
+  Object.assign(timing, { ms: 0, busyMs: 0, worstSliceMs: 0, pauses: 0, sliceStep: null })
   let sliceStart = started
   const endSlice = () => {
     const took = performance.now() - sliceStart
     timing.busyMs += took
     timing.worstSliceMs = Math.max(timing.worstSliceMs, took)
   }
+  const next = () => {
+    const at = performance.now()
+    const step = steps.next()
+    const ms = performance.now() - at
+    if (ms > (timing.sliceStep?.ms ?? 0)) timing.sliceStep = { ms, label: step.done ? lastStep : String(step.value ?? 'step') }
+    return step
+  }
   try {
-    let step = steps.next()
+    let step = next()
     while (!step.done) {
       if (performance.now() - sliceStart >= sliceMs) {
         endSlice()
         timing.pauses++
         await pause()
+        timing.sliceStep = null
         sliceStart = performance.now()
       }
-      step = steps.next()
+      step = next()
     }
     return step.value
   } finally {

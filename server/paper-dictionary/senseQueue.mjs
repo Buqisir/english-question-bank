@@ -4,6 +4,7 @@
 // sense-priority.json 里的词不受这个上限。歧义组（同一处的几个候选词条）整组出、整组算一处。
 import { readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
+import { startNamed } from '../observability.mjs'
 import { senseEntryOf } from './otter.mjs'
 import { formMatches } from '../../shared/paper-dictionary/formOnlySenseMatch.mjs'
 import { namedPlaces, placeKey } from './nameMarks.mjs'
@@ -435,14 +436,18 @@ export async function writeSenseRows(index, entries, body) {
   const counts = { added: 0, rejudged: 0, same: 0 }
   const accepted = []
   const rejected = []
-  for (const row of rows) {
+  // BUB-712: this loop holds the main thread; how much of it reads word entries (files) and how much the side database.
+  const parts = { rows: rows.length, entryMs: 0, occurrenceMs: 0 }
+  const timed = (key, work) => { const at = performance.now(); try { return work() } finally { parts[key] += performance.now() - at } }
+  const endNamed = startNamed('sense-write:check-rows', { db: 'otter' })
+  try { for (const row of rows) {
     const valid = row && typeof row.paperId === 'string' && typeof row.blockKey === 'string'
       && Number.isInteger(row.sentence) && Number.isInteger(row.start) && Number.isInteger(row.end)
       && typeof row.entryId === 'string' && typeof row.senseId === 'string' && typeof row.blockHash === 'string' && row.blockHash.length >= 8
     if (!valid) { rejected.push({ row, reason: 'incomplete' }); continue }
-    const entry = entries.get(row.entryId)
+    const entry = timed('entryMs', () => entries.get(row.entryId))
     if (!entry?.senses.some(sense => sense.senseId === row.senseId)) { rejected.push({ row, reason: 'unknownSense' }); continue }
-    const here = candidateAt.all(row.paperId, row.blockKey, row.sentence, row.start, row.end)
+    const here = timed('occurrenceMs', () => candidateAt.all(row.paperId, row.blockKey, row.sentence, row.start, row.end))
     const hit = here.find(item => item.entry_id === row.entryId)
     if (!hit) { rejected.push({ row, reason: 'notACandidate' }); continue }
     if (source !== 'agent' && isStaleSingle(hit, entries)) { rejected.push({ row, reason: 'staleNeedsAgent' }); continue }
@@ -463,7 +468,7 @@ export async function writeSenseRows(index, entries, body) {
     accepted.push({ paperId: row.paperId, blockKey: row.blockKey, sentence: row.sentence, start: row.start, end: row.end,
       entryId: row.entryId, senseId: row.senseId, blockHash: row.blockHash, surface: typeof row.surface === 'string' ? row.surface : undefined,
       ...(staleOnly ? { staleSense: row.staleSense, keepJudged: !mayReplace } : {}) })
-  }
+  } } finally { endNamed({ parts }) }
   if (dryRun) return { dryRun: true, accepted: accepted.length, ...counts, rejected, touched: 0 }
   if (!accepted.length) return { accepted: 0, ...counts, rejected, touched: 0 }
   const result = await index.writeSenseAnnotations(accepted, { source, ruleVersion, allowRejudge, candidatesOnly: true })
