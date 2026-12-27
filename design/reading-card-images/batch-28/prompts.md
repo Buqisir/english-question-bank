@@ -358,7 +358,7 @@
 
 - 这是什么：美国中餐馆里的一种炸卷，皮比春卷厚，里面包着卷心菜和肉。它不是我们说的“蛋卷”。
 - 看完要明白：皮厚、炸得起泡的卷，里面是卷心菜和肉。
-- 画面：Two thick fried rolls with a bubbly crust lie large on a plate, one cut slantwise so that one sees the filling of shredded cabbage, carrot and meat. A small bowl of sauce and a folded fortune biscuit lie beside; a thin crisp spiral biscuit roll of eggs lies apart, quite different.
+- 画面：Two thick fried rolls with a bubbly crust lie large on a plate, one cut slantwise so that one sees the filling of shredded cabbage, carrot and meat. A small bowl of sauce and a folded fortune biscuit lie beside.
 - 不要：No people, no writing.
 
 ## 52. emotional support animal 情感支持动物（guangxi-nanning-2025-10-first-baseline-test-12）
