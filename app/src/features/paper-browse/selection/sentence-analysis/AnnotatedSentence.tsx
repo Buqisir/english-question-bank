@@ -84,8 +84,8 @@ export function AnnotatedSentence({
   const wrapRef = useRef<HTMLDivElement>(null)
   const sentenceRef = useRef<HTMLDivElement>(null)
   const reserveRef = useRef<HTMLDivElement>(null)
-  const geometryRef = useRef({ width: 0, fontSize: '', top: LABEL_TOP_SPACE, line: 0, analysis, captured: false,
-    resting: new Map<string, { top: number; line: number }>() })
+  const geometryRef = useRef({ width: 0, fontSize: '', top: LABEL_TOP_SPACE, line: 0, lifts: new Map<string, number>(), analysis, captured: false,
+    resting: new Map<string, { top: number; line: number; lifts: Map<string, number> }>() })
   const dragRef = useRef({ x: 0, y: 0, moved: false })
   const rectsRef = useRef<{ key: string; rects: Map<number, DOMRect>; inserts: RestoredPiece[] }>({ key: layoutKey, rects: new Map(), inserts: [] })
   const [hover, setHover] = useState<number | null>(null)
@@ -309,7 +309,7 @@ export function AnnotatedSentence({
     const newLayout = geometryRef.current.width !== root.offsetWidth || geometryRef.current.fontSize !== fontSize
       || geometryRef.current.analysis !== analysis
     if (newLayout) {
-      geometryRef.current = { width: root.offsetWidth, fontSize, top: LABEL_TOP_SPACE, line: 0, analysis, captured: false, resting: new Map() }
+      geometryRef.current = { width: root.offsetWidth, fontSize, top: LABEL_TOP_SPACE, line: 0, lifts: new Map(), analysis, captured: false, resting: new Map() }
     }
     wrap.style.minHeight = ''
     // Each reading state (layer, substitution) has a resting layout with
@@ -317,11 +317,11 @@ export function AnnotatedSentence({
     const stateKey = `${scopeId || ''}|${layoutKey || ''}`
     const resting = !leaving && !focusId && !mainActive && !selectedRole && !logicalSubjectActive && !openFlagId && !detail?.key
     const frame = leaving ? undefined : geometryRef.current.resting.get(stateKey)
-    const hidden = placeDecorations(root, wrap, reserveRef.current, frame && !resting
+    const { crowded: hidden, lifts } = placeDecorations(root, wrap, reserveRef.current, frame && !resting
       ? { ...frame, locked: true }
-      : { top: geometryRef.current.top, line: geometryRef.current.line, locked: false })
+      : { top: geometryRef.current.top, line: geometryRef.current.line, lifts: geometryRef.current.lifts, locked: false })
     if (resting && !frame) {
-      geometryRef.current.resting.set(stateKey, { top: Number.parseFloat(wrap.style.paddingTop), line: Number.parseFloat(root.style.lineHeight) })
+      geometryRef.current.resting.set(stateKey, { top: Number.parseFloat(wrap.style.paddingTop), line: Number.parseFloat(root.style.lineHeight), lifts })
     }
     setCrowdedId(focusId && hidden.includes(focusId) ? focusId : '')
     // The baseline is the plain sentence only. Capturing it inside a layer, a
@@ -329,6 +329,7 @@ export function AnnotatedSentence({
     if (!geometryRef.current.captured && plainLayout) {
       geometryRef.current.top = Number.parseFloat(wrap.style.paddingTop)
       geometryRef.current.line = Number.parseFloat(root.style.lineHeight)
+      geometryRef.current.lifts = lifts
       geometryRef.current.captured = true
     }
     if (reserveRef.current) reserveRef.current.style.height = '0px'

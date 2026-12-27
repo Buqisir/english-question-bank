@@ -4,10 +4,11 @@ import { copyText, difficulties, restoreLayout, unitText, unitDisplayLabel } fro
 import type { LayoutItem, SentenceAnalysisV1 } from '../../../../../../shared/sentence-analysis/types.d.mts'
 import { useSentenceInteraction } from './useSentenceInteraction'
 import { sentenceCardView, translationRanges } from './sentenceCardView'
-import { ChevronLeft, ChevronRight, Target, SentenceAnalysis, X } from '../../../../icons'
+import { ChevronLeft, ChevronRight, RefreshCw, Target, SentenceAnalysis, X } from '../../../../icons'
 import { CopyFeedbackIcon } from '../../../../icons/MotionIcons'
 import { iconMotionInput } from '../../../../icons/motionInput'
 import { useClipboardCopy } from '../../../../hooks/useClipboardCopy'
+import { Button } from '../../../../shared-ui/Button.tsx'
 import { InlineWaitDots } from '../../../../shared-ui/WaitDots.tsx'
 import { Skeleton, SkeletonGate } from '../../../../shared-ui/Skeleton.tsx'
 import { useSlowWait } from '../../../../shared-ui/useDelayedBusy.ts'
@@ -81,7 +82,9 @@ export function SentenceAnalysisCard({
       if (row && slot) slot.style.height = `${measureDetailHeight(row, slot, lines)}px`
       card.style.height = ''
       // Keep the frame steady during inspection. Only the analysis pane
-      // scrolls; the translation keeps its own space below it.
+      // scrolls; the translation keeps its own space below it. A restore
+      // rewrites the sentence and may add a line, so it is measured anew
+      // (see the deps) instead of cutting that line in half.
       card.style.height = `${card.offsetHeight}px`
     }
     sizeFrame()
@@ -89,14 +92,23 @@ export function SentenceAnalysisCard({
     observer.observe(card)
     const slot = card.querySelector<HTMLElement>('.sa-detail-row .sa-detail-slot')
     if (slot) observer.observe(slot)
+    // The restored sentence settles once more after its words have moved.
+    const pane = card.querySelector<HTMLElement>('.sa-analysis-scroll')
+    const grow = new ResizeObserver(() => {
+      const missing = pane ? pane.scrollHeight - pane.clientHeight : 0
+      if (missing > 1) card.style.height = `${card.offsetHeight + missing}px`
+    })
+    const sentence = pane?.querySelector<HTMLElement>('.sa-sentence-wrap')
+    if (restored && sentence) grow.observe(sentence)
     const fontsReady = () => { width = -1; sizeFrame() }
     document.fonts?.addEventListener('loadingdone', fontsReady)
     return () => {
       observer.disconnect()
+      grow.disconnect()
       document.fonts?.removeEventListener('loadingdone', fontsReady)
       card.style.height = ''
     }
-  }, [ready, textSize, hasPhrases])
+  }, [ready, textSize, hasPhrases, restored])
   const flags = useMemo(() => {
     if (!ready) return []
     return visibleFlags(ready, difficulties(ready), scopeId)
@@ -136,12 +148,12 @@ export function SentenceAnalysisCard({
       ref={cardRef}
       className="paper-selection-card paper-sentence-analysis"
       data-sa-status={status}
-      style={textSize ? { '--sa-text-size': `${textSize}px`, '--sa-legend-size': `${textSize}px` } as CSSProperties : undefined}
+      style={textSize ? { '--sa-text-size': `${textSize}px` } as CSSProperties : undefined}
     >
       <div className="sa-head">
         <span className="sa-kicker">
           <SentenceAnalysis size={16} />
-          <span className="sa-heading"><strong>句子分析</strong></span>
+          句子分析
         </span>
         {ready && scopePath.length > 0 ? <nav className="sa-reading-nav" aria-label="阅读层级">
           <div className="sa-reading-trail">
@@ -166,43 +178,37 @@ export function SentenceAnalysisCard({
             </span>
           ) : null}
           {ready && flags.length === 1 ? (
-            <button type="button" className="sa-single-difficulty" aria-label={`查看难点：${flags[0].label}`}
+            <Button tone="subtle" size="sm" className="sa-single-difficulty" aria-label={`查看难点：${flags[0].label}`}
               aria-pressed={flagIndex === 0} onMouseDown={event => event.preventDefault()} onClick={() => selectFlag(flags[0].id)}>
               难点 · {flags[0].label}
-            </button>
+            </Button>
           ) : ready && flags.length > 1 ? (
             <div className="sa-stepper" role="group" aria-label="难点切换">
               <span className="sa-stepper-label">难点</span>
-              <button type="button" className="sa-icon-btn" aria-label="上一个难点" onMouseDown={(event) => event.preventDefault()} onClick={() => step(-1)}>
-                <ChevronLeft size={16} />
-              </button>
-              <span className="sa-stepper-count" aria-live="off">{flagIndex >= 0 ? flagIndex + 1 : '–'}/{flags.length}</span>
-              <button type="button" className="sa-icon-btn" aria-label="下一个难点" onMouseDown={(event) => event.preventDefault()} onClick={() => step(1)}>
-                <ChevronRight size={16} />
-              </button>
+              <Button tone="subtle" size="sm" icon={<ChevronLeft size={16} />} label="上一个难点" onMouseDown={(event) => event.preventDefault()} onClick={() => step(-1)} />
+              {/* 还没打开难点时只报总数，不写「–/3」。 */}
+              <span className="sa-stepper-count" aria-live="off">{flagIndex >= 0 ? `${flagIndex + 1}/${flags.length}` : `${flags.length} 处`}</span>
+              <Button tone="subtle" size="sm" icon={<ChevronRight size={16} />} label="下一个难点" onMouseDown={(event) => event.preventDefault()} onClick={() => step(1)} />
             </div>
           ) : null}
           {ready ? (
-            <button
-              type="button"
+            <Button
+              tone="subtle"
+              size="sm"
+              icon={<Target size={16} />}
               className="sa-main-btn"
               aria-pressed={mainActive}
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => send({ type: 'main' })}
             >
-              <Target size={16} />
               定位主句
-            </button>
+            </Button>
           ) : null}
-          <button type="button" className="sa-icon-btn" {...iconMotionInput} onMouseDown={(event) => event.preventDefault()} onClick={copy}
-            disabled={clipboard.state === 'pending'} aria-busy={clipboard.state === 'pending'}
-            title={clipboard.error || undefined} aria-label={clipboard.copied ? '已复制' : clipboard.error ? '复制未成功，重试' : '复制'}>
-            <CopyFeedbackIcon size={16} state={clipboard.state} />
-          </button>
+          <Button tone="subtle" size="sm" {...iconMotionInput} onMouseDown={(event) => event.preventDefault()} onClick={copy}
+            busy={clipboard.state === 'pending'} iconShowsBusy icon={<CopyFeedbackIcon size={16} state={clipboard.state} />}
+            title={clipboard.error || undefined} label={clipboard.copied ? '已复制' : clipboard.error ? '复制未成功，重试' : '复制'} />
           {onClose ? (
-            <button type="button" className="sa-icon-btn" onMouseDown={(event) => event.preventDefault()} onClick={onClose} aria-label="关闭">
-              <X size={16} />
-            </button>
+            <Button tone="subtle" size="sm" icon={<X size={16} />} label="关闭" onMouseDown={(event) => event.preventDefault()} onClick={onClose} />
           ) : null}
         </div>
       </div>
@@ -226,7 +232,7 @@ export function SentenceAnalysisCard({
       {status === 'error' ? (
         <div className="sa-status">
           <p className="paper-selection-card-error">{errorMessage || '分析失败，请重试'}</p>
-          {onRetry ? <button type="button" className="paper-selection-retry" onMouseDown={(event) => event.preventDefault()} onClick={onRetry}>重试</button> : null}
+          {onRetry ? <Button tone="strong" size="sm" className="paper-selection-retry" icon={<RefreshCw size={16} />} onMouseDown={(event) => event.preventDefault()} onClick={onRetry}>重试</Button> : null}
         </div>
       ) : null}
 
@@ -265,9 +271,9 @@ export function SentenceAnalysisCard({
           ) : null}
           </div>
           <div className="sa-detail-row">
-            <div ref={setDetailHost} className="sa-detail-slot" />
             <GrammarLegend analysis={ready} scopeId={scopeId} selected={selectedRole}
               onSelect={(role) => send({ type: 'role', role })} />
+            <div ref={setDetailHost} className="sa-detail-slot" />
           </div>
           {ready.translation ? <TranslationBlock text={ready.translation.textZh} ranges={focus.kind === 'main' && !mainActive ? [] : translationRanges(ready, focus)} /> : null}
         </>

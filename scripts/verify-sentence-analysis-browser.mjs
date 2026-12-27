@@ -294,7 +294,7 @@ try {
     }
   })
   const shape = await layoutOf()
-  check('the card shares one detail row between the explanation slot and the legend', shape.panels === 0 && shape.blocks.join('|') === 'sa-head|sa-analysis-scroll|sa-detail-row|sa-translation' && shape.detail.join('|') === 'sa-detail-slot|sa-legend', JSON.stringify(shape))
+  check('the card shares one detail row between the explanation slot and the legend', shape.panels === 0 && shape.blocks.join('|') === 'sa-head|sa-analysis-scroll|sa-detail-row|sa-translation' && shape.detail.join('|') === 'sa-legend|sa-detail-slot', JSON.stringify(shape))
   check('the card has no structure summary line', await page.locator('.sa-summary').count() === 0)
   check('the card has no trunk-only or slash mode', await page.getByRole('button', { name: '只看主干' }).count() === 0 && await page.getByRole('button', { name: '断句' }).count() === 0)
   await page.waitForFunction(() => document.querySelectorAll('.sa-underline').length > 0)
@@ -367,7 +367,7 @@ try {
     const style = getComputedStyle(node)
     return { size: style.fontSize, weight: style.fontWeight, lineHeight: Number.parseFloat(style.lineHeight) / Number.parseFloat(style.fontSize) }
   })
-  check('without a paper size the sentence uses the 14px regular serif on roomy lines', font.size === '14px' && (font.weight === '400' || font.weight === 'normal') && font.lineHeight > 3, JSON.stringify(font))
+  check('without a paper size the sentence uses the 14px regular serif with room for underlines', font.size === '14px' && (font.weight === '400' || font.weight === 'normal') && font.lineHeight > 2.2, JSON.stringify(font))
   const fonts = await page.evaluate(() => new Set([...document.querySelectorAll('[data-sa-token]')].map((node) => getComputedStyle(node).fontWeight)).size)
   check('no token changes weight', fonts === 1)
 
@@ -653,7 +653,7 @@ try {
   check('solid difficulty labels sit below their words', flagged.flags.map((flag) => flag.text).join(' ') === '部分倒装 拆分' && flagged.flags.every((flag) => flag.top >= flag.token.bottom - 1), JSON.stringify(flagged.flags))
   const flagClash = collisions(flagged)
   check('difficulty labels never sit on other labels or words', flagClash.clash.length === 0 && flagClash.onText.length === 0, JSON.stringify(flagClash))
-  check('the stepper starts with no difficulty open', await page.locator('.sa-stepper-count').textContent() === '–/2')
+  check('the stepper starts with no difficulty open', await page.locator('.sa-stepper-count').textContent() === '2 处')
   await page.locator('.sa-stepper button[aria-label="下一个难点"]').click()
   await waitBubble('只把助动词提到主语前')
   const first = await bubbleState()
