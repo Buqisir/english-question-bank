@@ -13,6 +13,7 @@ import { reanchorLegacy } from './legacyAnchors.mjs'
 import { budget, editorialSense, legacyRecord, makeRecord, normalizedSentenceKey, position, recordRows, reusePicks, sentencesOf,
   UNMARKED, unresolved, verifiedLegacyHit } from './annotations.mjs'
 import { codePointOffset, locatePhraseOccurrence, normalizePhraseText } from '../../../shared/paper-dictionary/phraseOccurrence.mjs'
+import { indexSentences } from '../../../shared/paper-selection/indexSentences.mjs'
 import { splitSentences } from '../../../shared/paper-selection/segmentation.mjs'
 
 const { positionals: [command], values: args } = parseArgs({ allowPositionals: true, options: {
@@ -84,13 +85,16 @@ const targetIdentity = paper => paper ? [paper.revisionId ?? null, paper.status,
 function rawChanged(previous, block, saved) {
   if (previous.rawHash) return previous.rawHash !== block.rawHash
   if (!saved) return false
-  const sentences = splitSentences(block.raw)
-  return JSON.stringify(saved.sentences) !== JSON.stringify(sentences.map(({ text }) => text.trim())) ||
-    saved.rows.some(({ sentence, sentenceStart }) => {
-      const source = sentences[sentence - 1]
-      return source && sentenceStart != null && sentenceStart !== codePointOffset(block.raw,
-        source.start + source.text.length - source.text.trimStart().length)
-    })
+  // 合段前存的记录按 splitSentences 切句，两种切法对得上一种就不算改字
+  return ![indexSentences, splitSentences].some(split => {
+    const sentences = split(block.raw)
+    return JSON.stringify(saved.sentences) === JSON.stringify(sentences.map(({ text }) => text.trim())) &&
+      !saved.rows.some(({ sentence, sentenceStart }) => {
+        const source = sentences[sentence - 1]
+        return source && sentenceStart != null && sentenceStart !== codePointOffset(block.raw,
+          source.start + source.text.length - source.text.trimStart().length)
+      })
+  })
 }
 
 async function targetsFor(local) {
