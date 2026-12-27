@@ -384,6 +384,12 @@ export function* buildPaperIndexSteps(paper, { match, lemmatize = null }) {
   return { blocks, rows, strays }
 }
 
+// Just the blocks of a paper as they were stored before otter-match-9 (one per print-line fragment, no sentence rule):
+// the wording earlier judgements were saved against (reattach.mjs).
+export const plainBlocks = paper => [...Object.values(blocksOf(paper, { answers: true })), ...transcriptBlocks(paper)]
+  .map(block => ({ groupId: block.groupId, locator: String(block.id), aliases: (block.aliases ?? []).map(String), text: block.raw,
+    blockHash: block.hash, sentenceRule: null }))
+
 const isPhrase = (row, match) => match.phraseIds.has(row.entryId)
 
 export function createIndexMatcher(entries) {

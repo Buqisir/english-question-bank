@@ -11,6 +11,7 @@ import { knownTier } from '../../shared/paper-dictionary/strayWord.mjs'
 import { CURRICULUM_DERIVED_LIST, CURRICULUM_ROOT_LIST, fold, tokens } from './otterMatch.mjs'
 import { coveredByParts, judgedPhraseParts } from './phraseCover.mjs'
 import { legacyBlocks, matchMovedBlocks, placeMover, sentenceSpans } from './placeMoves.mjs'
+import { changedBlankSentences, createTextMover } from './textMoves.mjs'
 import { runStepsSync } from './steps.mjs'
 
 // A continuation-writing heading (「Paragraph 1:」, also 「Paragraph 1 It was…」 with no colon): not indexed
@@ -1035,7 +1036,9 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
 
   // Carries the paper's saved senses and misfits from the stored blocks to the new ones (placeMoves.mjs), before the rows
   // are matched to them. In the write's transaction: the stored blocks it reads are the ones about to be replaced.
-  function* movePlacesSteps(paper, blocks) {
+  // A block whose wording changed carries the judged words the edit left alone (textMoves.mjs, BUB-720). What stays behind
+  // keeps its row, is logged with the reason ('annotation-left:edited') and shows again if the old wording comes back.
+  function* movePlacesSteps(paper, blocks, rows) {
     const blocksIn = table => q(`SELECT ${RETIRED_COLUMNS} FROM ${table} WHERE paper_id = ?`)
       .all(paper.paperId).map(row => ({ blockKey: row.block_key, groupId: row.group_id, locator: row.locator, text: row.text,
         blockHash: row.block_hash, aliases: parseJson(row.aliases_json, []) ?? [], parts: parseJson(row.parts_json, null), sentenceRule: row.sentence_rule }))
@@ -1045,7 +1048,10 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     if (!stored.length && hasSavedPlaces(paper.paperId)) stored = legacyBlocks(blocks)
     q('DELETE FROM retired_block WHERE paper_id = ?').run(paper.paperId)
     const pairs = matchMovedBlocks(stored, blocks)
-    if (!pairs.length) return moved
+    const byKey = new Map(blocks.map(block => [block.blockKey, block]))
+    const whole = new Set(pairs.filter(({ from, to, old }) => from === 0 && to >= [...old.text].length).map(pair => pair.old))
+    const reworded = stored.filter(old => byKey.get(old.blockKey)?.text !== old.text && !whole.has(old))
+    if (!pairs.length && !reworded.length) return moved
     const saved = {}
     for (const [kind, table] of [['annotation', 'sense_annotation'], ['misfit', 'sense_misfit']]) {
       saved[kind] = Map.groupBy(q(`SELECT rowid AS stored_rowid, * FROM ${table} WHERE paper_id = ?`).all(paper.paperId),
@@ -1088,6 +1094,44 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
       }
       if (heavy()) yield
     }
+    const behind = []
+    if (reworded.length) {
+      const textMove = createTextMover(reworded, stored, blocks)
+      const blanks = changedBlankSentences(stored, blocks)
+      if (blanks.length) moved.blanks = blanks
+      const candidates = new Set(rows.map(row => JSON.stringify([row.blockKey, row.sentence, row.start, row.end, row.entryId])))
+      const taken = new Set()
+      for (const old of reworded) {
+        for (const kind of ['annotation', 'misfit']) for (const locator of [old.locator, ...old.aliases]) {
+          for (const row of saved[kind].get(JSON.stringify([old.groupId, locator])) ?? []) {
+            const id = `${kind}${row.stored_rowid}`
+            if (placed.has(id) || lost.has(id) || (row.block_hash && row.block_hash !== old.blockHash)) continue
+            const to = textMove(old, { sentence: row.sentence, start: row.start_cp, end: row.end_cp, surface: row.surface })
+            if (to === null) continue
+            placed.add(id)
+            let reason = typeof to === 'string' ? to : null
+            if (!reason) {
+              const place = [to.sentence, to.start, to.end]
+              const key = JSON.stringify([kind, to.next.blockKey, ...place, row.entry_id])
+              const judged = kind === 'annotation' && [to.next.locator, ...to.next.aliases ?? []].some(at => (saved.annotation.get(JSON.stringify([to.next.groupId, at])) ?? [])
+                .some(other => other !== row && other.block_hash === to.next.blockHash && other.sentence === to.sentence && other.start_cp === to.start && other.end_cp === to.end))
+              if (judged || taken.has(key)) reason = 'judged'
+              else if (!candidates.has(JSON.stringify([to.next.blockKey, ...place, row.entry_id]))) reason = 'notCandidate'
+              else {
+                taken.add(key)
+                writes.push({ kind, row, to, hash: to.next.blockHash, surface: to.surface })
+                moved.reworded = (moved.reworded ?? 0) + 1
+              }
+            }
+            if (!reason) continue
+            behind.push({ kind: `${kind}-left:${reason}`, row })
+            // Saved without a wording it would apply wherever the same letters stand at its offsets: tie it to its own.
+            if (!row.block_hash) writes.push({ kind, row, to: { locator: row.locator, sentence: row.sentence, start: row.start_cp, end: row.end_cp }, hash: old.blockHash, quiet: true })
+          }
+        }
+        if (heavy()) yield
+      }
+    }
     const log = q(`INSERT INTO place_move_log (at, kind, paper_id, group_id, entry_id, old_locator, old_sentence, old_start, old_end,
       old_hash, new_locator, new_sentence, new_start, new_end, new_hash) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
     const at = new Date(now()).toISOString()
@@ -1096,6 +1140,11 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     for (const { old, next, from, to, shift } of changed) {
       const end = Math.min(to, [...old.text].length)
       log.run(at, 'block', paper.paperId, old.groupId, '', old.locator, 0, from, end, old.blockHash, next.locator, 0, from + shift, end + shift, next.blockHash)
+    }
+    for (const old of reworded) log.run(at, 'block', paper.paperId, old.groupId, '', old.locator, 0, 0, [...old.text].length, old.blockHash, null, null, null, null, null)
+    for (const item of behind) {
+      record(item)
+      moved.behind = (moved.behind ?? 0) + 1
     }
     for (const [key, item] of lost) if (!placed.has(key)) { record(item); moved.left++ }
     // All old rows go first: a sentence that moved up may land on the place another moved row still holds.
@@ -1106,18 +1155,21 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
       q(`DELETE FROM ${tables[kind]} WHERE rowid = ?`).run(row.stored_rowid)
       if (page()) yield
     }
-    for (const write of writes) {
+    // The tied ones first: a carried row may land on their place, and then it wins.
+    for (const write of [...writes.filter(write => write.quiet), ...writes.filter(write => !write.quiet)]) {
       const { kind, row, to, hash } = write
-      const { stored_rowid: _, ...values } = { ...row, locator: to.locator, sentence: to.sentence, start_cp: to.start, end_cp: to.end, block_hash: hash }
+      const { stored_rowid: _, ...values } = { ...row, group_id: to.next?.groupId ?? row.group_id, locator: to.locator, sentence: to.sentence,
+        start_cp: to.start, end_cp: to.end, block_hash: hash, ...(write.surface ? { surface: write.surface } : {}) }
       const columns = Object.keys(values)
       // Only a row that applied to nothing can still hold the place (another wording, a longer sentence): it gives way.
       const held = q(`SELECT * FROM ${tables[kind]} WHERE paper_id = ? AND group_id = ? AND locator = ? AND sentence = ? AND start_cp = ? AND end_cp = ? AND entry_id = ?`)
         .get(row.paper_id, row.group_id, to.locator, to.sentence, to.start, to.end, row.entry_id)
       if (held) { record({ kind: `${kind}-replaced`, row: held }); moved.replaced++ }
       q(`INSERT OR REPLACE INTO ${tables[kind]} (${columns.join(', ')}) VALUES (${columns.map(() => '?').join(', ')})`).run(...Object.values(values))
+      if (page()) yield
+      if (write.quiet) continue
       record(write)
       moved[kind]++
-      if (page()) yield
     }
     return moved
   }
@@ -1275,7 +1327,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     const tick = () => ++since >= WRITE_STEP_ROWS || heavy() ? (since = 0, true) : false
     try {
       const scopeBefore = recompute ? captureScope(paper.paperId, null) : null
-      const places = yield* movePlacesSteps(paper, blocks)
+      const places = yield* movePlacesSteps(paper, blocks, rows)
       const plan = recompute ? yield* planPaperDiffSteps(paper, blocks, rows, strays) : null
       const before = plan?.entries ?? q('SELECT DISTINCT entry_id FROM occurrence WHERE paper_id = ?').all(paper.paperId).map(r => r.entry_id)
       if (!plan) yield* deletePaperRowsSteps(paper.paperId)
@@ -1315,7 +1367,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
       bump()
       const result = { touched: touched.length,
         occurrences: q('SELECT occurrence_count AS n FROM paper_index WHERE paper_id = ?').get(paper.paperId).n }
-      if (places.annotation || places.misfit || places.left) result.places = places
+      if (places.annotation || places.misfit || places.left || places.behind || places.blanks) result.places = places
       if (plan) {
         const { insert, update, remove } = plan.occurrence
         result.changed = { inserted: insert.length, updated: update.length, removed: remove.length, stored: plan.stored }
@@ -1812,11 +1864,14 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
         const positions = [...new Map(items.filter(item => item.blockKey && item.occurrence)
           .map(item => [JSON.stringify([item.blockKey, item.sentence, item.start, item.end]), [item.blockKey, item.sentence, item.start, item.end]])).values()]
         const scope = positions.length ? captureScope(paperId, positions) : null
+        // 一份卷里先删完再写：一条判义的新位置可能正被这一批里另一条的旧位置占着（reattach.mjs）。
+        const placeOf = row => [row.paperId, row.groupId, row.locator, row.sentence, row.start, row.end, row.entryId]
+        for (const { op, row } of items.flatMap(item => item.ops)) if (op === 'delete') one(remove.run(...placeOf(row), row.senseId), row)
         for (const item of items) {
           for (const { op, row, to } of item.ops) {
-            const place = [row.paperId, row.groupId, row.locator, row.sentence, row.start, row.end, row.entryId]
-            if (op === 'delete') one(remove.run(...place, row.senseId), row)
-            else if (op === 'sense') one(change.run(to, ...place, row.senseId), row)
+            const place = placeOf(row)
+            if (op === 'delete') continue
+            if (op === 'sense') one(change.run(to, ...place, row.senseId), row)
             else insert.run(...place, row.surface, row.blockHash, row.senseId, row.source, row.ruleVersion, row.annotatedAt)
           }
           const position = [paperId, item.blockKey, item.sentence, item.start, item.end]

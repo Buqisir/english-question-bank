@@ -12,7 +12,7 @@
 import { createHash } from 'node:crypto'
 import { MISFIT_REMATCH_MAX_PAPERS } from './otterIndex.mjs'
 
-export const SENSE_MOVE_ACTIONS = Object.freeze(['move', 'undo'])
+export const SENSE_MOVE_ACTIONS = Object.freeze(['move', 'reattach', 'undo'])
 export const SENSE_MOVE_MAX_PAPERS = MISFIT_REMATCH_MAX_PAPERS
 export const REQUEUED_SOURCES = Object.freeze(['legacy', 'legacy-moved'])
 // BUB-561 之前的写入线程按 rehome 复制标注（旧行留着）时，表里就有的键。以前的库没有「处理过哪些键」的记录，这些键一律算处理过：
@@ -164,10 +164,12 @@ export function createSenseMoveUndoPlanner(db, { ruleVersion, senseExists }) {
   const logs = db.prepare(`SELECT * FROM sense_misfit_log WHERE action IN ('move', 'move-requeue') AND rule_version = ? ORDER BY id`)
     .all(ruleVersion).filter(row => !undone.has(row.id)).map(row => ({ ...row, detail: parse(row.detail) }))
   const byPaper = Map.groupBy(logs, row => row.paper_id)
-  const missingSenses = [...new Set(logs.flatMap(row => row.detail.ops.filter(op => op.op !== 'insert').map(op => op.row.senseId)))]
+  // 挂回（reattach）删掉的旧行本来就没生效，义项撤了也能原样放回去。
+  const missingSenses = [...new Set(logs.filter(row => row.detail.outcome !== 'reattached').flatMap(row => row.detail.ops.filter(op => op.op !== 'insert').map(op => op.row.senseId)))]
     .filter(senseId => !senseExists(senseId)).sort()
   const blocksOf = blockReader(db)
   const anyAt = db.prepare(ANNOTATION_AT)
+  const rowAt = db.prepare(`${ANNOTATION_AT} AND entry_id = ?`)
   // 日志里是当时的位置。这一块后来换过位置（合段、换切句规则，placeMoves.mjs）就认不回去了，哈希没变也一样，只能靠快照。
   const movedAfter = db.prepare(`SELECT 1 FROM place_move_log WHERE paper_id = ? AND kind = 'block' AND group_id = ? AND old_locator = ? AND at >= ? LIMIT 1`)
 
@@ -175,6 +177,10 @@ export function createSenseMoveUndoPlanner(db, { ruleVersion, senseExists }) {
     const blocks = blocksOf(paperId)
     const items = []
     const rejected = []
+    // 挂回（reattach）的新位置可能就是同一批里某一条的旧位置：占着的要是这批自己写进去的、也一起撤，就不算后来改过。
+    const spot = row => placeKey(row.groupId, row.locator, row.sentence, row.start, row.end, row.entryId)
+    const inserted = new Map((byPaper.get(paperId) ?? []).flatMap(log => log.detail.ops.filter(op => op.op === 'insert').map(op => [spot(op.row), { id: log.id, senseId: op.row.senseId }])))
+    const needs = new Map()
     // 同一处连着改过几次的，后改的先撤。
     for (const log of [...byPaper.get(paperId) ?? []].reverse()) {
       const { blockKey, ops, occurrence, rematch } = log.detail
@@ -191,9 +197,21 @@ export function createSenseMoveUndoPlanner(db, { ruleVersion, senseExists }) {
       const place = [log.sentence, log.start_cp, log.end_cp]
       const now = new Map((block?.locators ?? [log.locator]).flatMap(locator => anyAt.all(paperId, log.group_id, locator, ...place))
         .map(annotationOf).map(row => [placeKey(row.locator, row.entryId), row]))
-      const at = row => now.get(placeKey(row.locator, row.entryId))
+      // 按每条自己的位置找：挂回（reattach）的旧位置和新位置不是同一处。
+      const at = row => {
+        const stored = rowAt.get(paperId, row.groupId, row.locator, row.sentence, row.start, row.end, row.entryId)
+        return stored && annotationOf(stored)
+      }
       if ([...now.values()].some(row => row.annotatedAt > log.at)) { reject('rejudged'); continue }
-      const intact = ops.every(op => op.op === 'delete' ? !at(op.row)
+      const freed = row => {
+        const stored = at(row)
+        if (!stored) return true
+        const mine = inserted.get(spot(row))
+        if (mine?.senseId !== stored.senseId) return false
+        if (mine.id !== log.id) needs.set(log.id, [...needs.get(log.id) ?? [], mine.id])
+        return true
+      }
+      const intact = ops.every(op => op.op === 'delete' ? freed(op.row)
         : at(op.row)?.senseId === (op.op === 'sense' ? op.to : op.row.senseId))
       if (!intact) { reject('changed'); continue }
       items.push({ ...item, outcome: 'undone', reason: null, oldRows: ops.filter(op => op.op !== 'insert').length, undoes: log.id,
@@ -204,6 +222,15 @@ export function createSenseMoveUndoPlanner(db, { ruleVersion, senseExists }) {
         occurrence: !occurrence ? null : occurrence.op === 'sense' ? { op: 'sense', from: occurrence.to, to: occurrence.from }
           : { op: 'clear', from: null, entries: ops.filter(op => op.op === 'insert').map(op => op.row.entryId) },
         rematch: Boolean(rematch) })
+    }
+    // 占着旧位置的那一条自己撤不了，这一条也撤不了。
+    for (let again = true; again;) {
+      const kept = new Set(items.map(item => item.undoes))
+      const at = items.findIndex(item => (needs.get(item.undoes) ?? []).some(id => !kept.has(id)))
+      again = at >= 0
+      if (again) for (const { undoes, blockKey, groupId, sentence, start, end, blockHash, entryId } of items.splice(at, 1)) {
+        rejected.push({ row: { paperId, blockKey, groupId, sentence, start, end, blockHash, entryId, logId: undoes }, reason: 'changed' })
+      }
     }
     return { paperId, rows: byPaper.get(paperId)?.length ?? 0, items, rejected }
   }
@@ -241,12 +268,15 @@ export function* senseMoveBatchSteps(db, planner, { action, ruleVersion, maxPape
   const later = []
   const refused = []
   const rejected = []
+  const left = {}
   let full = false
   for (const paperId of planner.paperIds()) {
     if (full && !all) break
+    if (planner.prepare) yield* planner.prepare(paperId)
     const plan = planner.plan(paperId)
     yield
     rejected.push(...plan.rejected)
+    for (const [reason, n] of Object.entries(plan.left ?? {})) left[reason] = (left[reason] ?? 0) + n
     if (!plan.items.length) { if (plan.rejected.length) refused.push(plan); continue }
     const rematch = plan.items.some(item => item.rematch) && !waiting.has(paperId)
     if (plans.length >= maxPapers || (rematch && waiting.size >= MISFIT_REMATCH_MAX_PAPERS)) {
@@ -260,6 +290,8 @@ export function* senseMoveBatchSteps(db, planner, { action, ruleVersion, maxPape
   const digest = digestOf(action, ruleVersion, plans)
   return { action, plans, rejected, papers: plans.length, rows: plans.reduce((sum, plan) => sum + plan.items.length, 0),
     counts: countsOf(plans), digest,
+    // 挂回：看过的卷里没挂的旧判义，按原因计数（reattach.mjs）。
+    ...(Object.keys(left).length ? { left } : {}),
     // 整卷都拒收的卷没有要改的，不进这一批也不进剩下的；单列出来，几份数加起来才等于表里的总行数。
     rejectedOnly: { papers: refused.length, ...countsOf(refused) },
     ...(all ? { remaining: { papers: later.length, ...countsOf(later) } } : {}) }

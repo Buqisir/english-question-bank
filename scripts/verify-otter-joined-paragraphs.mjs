@@ -173,14 +173,14 @@ try {
   const split = write(asset)
   assert.equal(split.places.left, 0)
   assert.deepEqual(places(), before, '返修又拆开：判过的回到各截')
-  // 字也改了的那一截不搬。
+  // 字也改了的那一截：没改到的词照样跟着走，紧挨着改动的（coins there → here）和正好在接缝上的（number）留在原处重判（textMoves.mjs）。
   const edited = structuredClone(asset)
   edited.groups[0].passage.paragraphs[1].text = 'number of coins here. Mr. Lee lost a ring and'
   const editedJoined = { ...edited, groups: joinPrintedParagraphs(edited.groups, canonical) }
   write(editedJoined)
   const kept = places().map(row => row[3])
-  const inSecond = judged.filter(row => row.blockKey.includes('block:x:2')).map(row => row.senseId)
-  assert.deepEqual(kept.sort(), judged.map(row => row.senseId).filter(id => !inSecond.includes(id)).sort(), '改过字的那一截要重判，别的截不受影响')
+  const inSecond = oldRows.filter(row => row.surface !== 'boat').flatMap((row, at) => ['coins', 'number'].includes(row.surface) ? [judged[at].senseId] : [])
+  assert.deepEqual(kept.sort(), judged.map(row => row.senseId).filter(id => !inSecond.includes(id)).sort(), '紧挨着改动和接缝的两处要重判，别的不受影响')
 
   // ---- 换过位置以后，以前的改挂批次撤不了 ----
   db.prepare(`INSERT INTO sense_misfit_log (at, action, paper_id, group_id, locator, sentence, start_cp, end_cp, entry_id, block_hash, actor, reason, rule_version, detail)

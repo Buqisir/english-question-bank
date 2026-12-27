@@ -6,6 +6,7 @@ import v8 from 'node:v8'
 import { enterBackgroundStage } from '../observability.mjs'
 import { createStrayLemmatizerAsync, fillStrayLemmasSteps, readExtraEntries, syncExtraEntriesSteps } from './extraEntries.mjs'
 import { OTTER_STATS_VERSION, openOtterIndex, otterIndexPath, planSenseMisfits } from './otterIndex.mjs'
+import { createEditionReader, createReattachPlanner } from './reattach.mjs'
 import { REHOMED_BEFORE_RECORD, createSenseMovePlanner, createSenseMoveUndoPlanner, senseMoveBatchSteps, senseMoveCounts, senseMoveDigest } from './senseMoves.mjs'
 import { SENSE_SKIP_LIST_FILE, readSenseSkipList } from './senseSkipList.mjs'
 import { OTTER_GRAMMAR_FILL_INPUT_VERSION, OTTER_LISTENING_INPUT_VERSION, OTTER_MATCHER_VERSION, WRITING_PROMPT_RULE, changedMatchKeys, createIndexMatcherSteps, indexPaperSliced, matchKeysSteps,
@@ -629,6 +630,9 @@ export function createOtterWriter({
           sliceMs: RECOMPUTE_SLICE_MS, stillCurrent, recompute: !bulk }).finally(() => phase.done())
         if (!written) { result.skipped++; again = true; continue }
         result.indexed++
+        const { reworded = 0, behind = 0, blanks = [] } = written.places ?? {}
+        if (reworded || behind) logger.info?.(`[otter-index] ${ref.paper_id}: reworded, ${reworded} judged places carried, ${behind} left behind`)
+        for (const blank of blanks) logger.info?.(`[otter-index] ${ref.paper_id}: blank sentence changed, check its options ${JSON.stringify(blank)}`)
         if (written.changed) {
           const { inserted, updated, removed: gone, stored } = written.changed
           logger.info?.(`[otter-index] ${ref.paper_id}: ${inserted} rows in, ${updated} updated, ${gone} out of ${stored} stored; writer held ${written.heldMs} ms`)
@@ -955,6 +959,10 @@ export function createOtterWriter({
         throw Object.assign(new Error(`要放回的旧义项词条里没有了（${planner.missingSenses.slice(0, 5).join('、')}${planner.missingSenses.length > 5 ? ` 等 ${planner.missingSenses.length} 个` : ''}），先把词条那一笔回退再撤回`),
           { status: 409, code: 'OTTER_SENSE_MOVE_OLD_SENSE_GONE' })
       }
+    } else if (action === 'reattach') {
+      const { moves = {} } = JSON.parse(readFileSync(senseMovesFile, 'utf8'))
+      planner = createReattachPlanner(target.db, { editions: createEditionReader({ openDatabase, paperAssetsDir }), moves,
+        fixes: JSON.parse(readFileSync(path.join(path.dirname(senseMovesFile), 'reattach-fixes.json'), 'utf8')).places, senseUsable: senseUsable(), ruleVersion })
     } else {
       const all = await matchEntries()
       match ??= await sliced('build-matcher', createIndexMatcherSteps(all))
@@ -985,9 +993,11 @@ export function createOtterWriter({
     const changed = []
     const rematch = []
     let accepted = 0
-    for (let at = 0; at < plans.length; at += MISFIT_CHUNK_PAPERS) {
+    // 挂回要拿旧版原文再比一遍，一份卷一步。
+    const chunk = action === 'reattach' ? 1 : MISFIT_CHUNK_PAPERS
+    for (let at = 0; at < plans.length; at += chunk) {
       target = await writable(at > 0, deadline)
-      const now = plans.slice(at, at + MISFIT_CHUNK_PAPERS).filter(plan => {
+      const now = plans.slice(at, at + chunk).filter(plan => {
         const same = senseMoveDigest(action, ruleVersion, [planner.plan(plan.paperId)]) === senseMoveDigest(action, ruleVersion, [plan])
         if (!same) changed.push(plan.paperId)
         return same
@@ -997,7 +1007,7 @@ export function createOtterWriter({
       rematch.push(...result.rematch)
       written.push(...now)
       announce()
-      if (at + MISFIT_CHUNK_PAPERS < plans.length) await sleep(0)
+      if (at + chunk < plans.length) await sleep(0)
     }
     if (rematch.length) schedule(0)
     else if (!running) { const left = watchDirty(); if (left && timerDue === null) retryDirty(left) }

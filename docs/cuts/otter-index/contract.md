@@ -45,11 +45,20 @@
 - 第一截是整段的前缀，所以旧位置照样成立：编号是第一截的看整段，别的编号看那一截（`indexText.mjs`）。
 - **切句**：`indexSentences` 在 `splitSentences` 上只并不拆，接回称谓、人名和国名缩写、引语后的「she asked」、听力原文的折行；引号里的几句不并。规则编号 `INDEX_SENTENCE_RULE` 存在 `block.sentence_rule`（null = `splitSentences`）。改并句规则：换编号，旧编号的切法留在 `placeMoves.mjs`，再升 `OTTER_MATCHER_VERSION`。
 - 按句序回切一块原文的，都用 `sentencesByRule(text, block.sentence_rule)`：重建完以前，库里还有旧规则的块；git 旧数据没有规则编号，按 `splitSentences`。生词本锚点、划选翻译、词汇报告的句子指纹仍用 `splitSentences`，**两边只能比块内位置，不能比句序**。
-- **换位置**（`placeMoves.mjs`）：重建一份卷的事务里，先把判义和误配标记从旧块换到新块，再配出现行。旧位置 → 旧块内 → 新块内 → 新位置；旧块（或那一截）的原文要和新块对应处逐字相同，不同的留在原处等重判。合起来、拆开都走这一条。返回的 `places: { annotation, misfit, left }` 是搬了几条、搬不动几条。
+- **换位置**（`placeMoves.mjs`）：重建一份卷的事务里，先把判义和误配标记从旧块换到新块，再配出现行。旧位置 → 旧块内 → 新块内 → 新位置；旧块（或那一截）的原文要和新块对应处逐字相同，不同的看 §3.2。合起来、拆开都走这一条。返回的 `places: { annotation, misfit, left }` 是搬了几条、搬不动几条。
 - 建失败或撤下的卷，块要删、判义还在：删前把块存进 `retired_block`，下次建成时从这里换位置再清掉。这张表上线前就没了块的卷，用新块的各截按旧切法还原（`legacyBlocks`）。
 - 重建前导出、还没交回的待判清单作废，重建后重新导出（句序变了，块哈希不一定变）。
 - `place_move_log` 每条一行（`kind` = `annotation` / `misfit`，`new_*` 为 null 是搬不动的；`kind = 'block'` 是哪一截换到了哪里），也是「旧键 → 新键」对照表。换过位置的块，以前的改挂批次撤不了（`placesMoved`），只能靠快照。
 - 点词按整段查；这份卷还没重建时退回按截查（回 `via: 'parts'`，日志 `via-parts`）。
+
+### 3.2 改过字重新发布（BUB-720）
+
+- 块哈希跟着整块原文走，改一个词整块的判义就都不作数。所以重配一份卷时，原文变了的块按词和新原文比（`textMoves.mjs`），没改到的词的判义和误配标记跟到新位置，再配出现行。
+- **能跟过去的条件**：同一题组里（段号可以变、可以拆并、换次序）以两边都只出现一次的连续三个词为锚（不到六个词的短截还要：所在的两句话六成以上的词一样，或同一句里相邻的另一截认得准、间隔没怎么变），这条的词全在没改的一截里，左右各还有一个没改的词，或两边都在句首、句尾；标点、引号、空格不算改动；写法相同；词条在新位置仍是候选；那一处没有更新的判断。
+- **不跟的留在原处**（跟过去的那条正好落在它的位置上时让位，记 `annotation-replaced`），写 `place_move_log`，`kind` 是 `annotation-left:<原因>`（误配标记是 `misfit-left:`）：`edited` 改了，`beside` 紧挨着改动，`choice` 完形题组里原文变了的选项，`judged` 已有新判断，`notCandidate` 不再是候选。改回原来的字又会显示。返回的 `places` 多 `reworded`（跟过去几条）和 `behind`（留下几条）。
+- 完形空那一句改了、选项自己没动的，选项的判义照样显示；这样的题（题组、题号、改前改后的句子）在 `places.blanks` 里，写入线程打一行日志，交判义看意思变没变。
+- 原文改过的块也写一行 `kind = 'block'`（`new_*` 为 null）：以前的改挂批次撤不了。
+- **上线前的存量**走改挂接口 `action: 'reattach'`（`reattach.mjs`，§7.8 的预演、`expect`、撤回都一样）：旧位置按以前各版的原文认，有块哈希的认哈希；没有哈希的，那一块里至少三条写法全对得上才认；都认不出的看同一句里离得最近的 2–4 条旧判义，位移一致、全段只有一处对得上才挂，选项不走这条。来源和时间照旧，规则版本写这一批的。现在那一处按现原文已经有判义的（哪怕还没重配）不顶；`legacy` 来源、改挂去处在别的词条的不挂（同 §7.8 退回待判）；人看过要改或不挂的几处写在 `otter-data/reattach-fixes.json`。撤回放回去的本来就是没生效的旧行，不查旧义项还在不在。
 
 ## 4. 枚举
 
@@ -350,7 +359,7 @@ index.frequencyBoard({ viewer, sort: 'recent5'|'gaokao'|'mock', kind: 'word'|'ph
 - 保险：放开后前三天每天 `review --source single-sense --count 10` 抽这批直判写回，计入 review-2、日报单列；错 1 处以上就清空名单、部署停用并报规划线程。
 
 ### 7.8 旧义项改挂（BUB-561，2026-12-21）
-- `POST /api/paper-dictionary/sense-moves`（`senseMoveRoutes.mjs`）`{ action: move|undo, reason, ruleVersion, maxPapers?, dryRun?, expect? }`，只给 Owner 人类账号和导题账号。改哪些行由写入线程按 `moves` 表推出，调用方不传行，多传参数 400。
+- `POST /api/paper-dictionary/sense-moves`（`senseMoveRoutes.mjs`）`{ action: move|reattach|undo, reason, ruleVersion, maxPapers?, dryRun?, expect? }`，只给 Owner 人类账号和导题账号。改哪些行由写入线程按 `moves` 表推出，调用方不传行，多传参数 400。
 - 归类（一处一类，`senseMoves.mjs`）：`merged` 同词条合并，原地改义项，来源不限；`moved` 换到去处词条，来源、规则版本、判义时间照抄；`targetKept` 去处词条在这一处已判，只删旧判义；`requeued` 退回待判，原因 `null`（没有去处）、`legacy`（旧数据抽查不合格）、`phrase`（去处是短语）、`notCandidate`（现行匹配器在这一处给不出去处词条，或已标误配）；同一处别名定位上的多余旧行计 `duplicates`。拒收：`unknownBlock`、`blockHashMismatch`、`staleTarget`。行数对不平就报错，不写；整卷都拒收的卷单列在 `rejectedOnly`，`counts` + `remaining` + `rejectedOnly` 等于表里的总行数。
 - 预演只读，回这一批和剩下的数。执行必须带 `expect: { rows, digest }`，对不上 409 `OTTER_SENSE_MOVE_PLAN_CHANGED`、什么也不写；写每个事务前按卷再核一次，变了的卷跳过、列在 `changed`。一批最多 15 份卷（含已在等重新匹配的），每个事务最多 4 份。
 - 换词条和退回的卷 `matcher_version` 置空，下次对账重新匹配，去处词条的行和歧义候选这样才回来；重新匹配前这几处显示为未判。
