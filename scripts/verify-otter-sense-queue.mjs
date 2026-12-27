@@ -928,6 +928,68 @@ print(json.dumps([sense_holds(ents, lib('w:grew#n', n) + lib('w:unlike#s1', 40),
   console.log('ok open places: a paper is read when its version, its count or its senses changed; judged places wait for the write')
 }
 
+// 每日判义顺带认专名（BUB-564）：两人盲判，不一致的交第三人；普通词退回判词义；题干和选项里的缩写不带全称。
+{
+  const { NAME_BATCH_ROWS, latestNames, nameAnswer, nameBatches, nameItems, nameRow, nameWords, settleNames, writtenNames } = await import('./paper-dictionary/sense-judge/openNames.mjs')
+  const { openPaperItems, writeNames } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+  const { placeKey } = await import('./paper-dictionary/sense-judge/openPlaces.mjs')
+  const text = 'the wolf Green Hill met ILL staff and Rose'
+  const block = kind => JSON.stringify(['g', kind, 'x'])
+  const at = (surface, kind = 'paragraph', more = {}) => ({ paperId: 'p', blockKey: block(kind), sentence: 1, start: text.indexOf(surface), end: text.indexOf(surface) + surface.length,
+    blockHash: 'h', surface, sentenceText: text, marked: text, tier: 'mock', entries: [{ entryId: `w:${surface.toLowerCase()}`, headword: surface.toLowerCase(), senses: [] }], ...more })
+  const green = at('Green')
+  const packet = [{ ...at('Rose'), idx: 0 }, { ...at('ILL'), idx: 1 }, { ...at('ILL', 'option', { rowClass: 'cloze-option' }), idx: 2 }, { ...at('staff'), idx: 3 }]
+  const answers = [{ idx: 0, pick: 'NONE', name: true }, { idx: 1, pick: 'NONE', name: true }, { idx: 2, pick: 'NONE', name: true }, { idx: 3, pick: 'NONE' }]
+  const items = nameItems([green, green], packet, answers, new Map())
+  assert.deepEqual(items.map(item => [item.idx, item.surface]), [[0, 'Green'], [1, 'Rose'], [2, 'ILL']], 'cloze options and missing senses are not names')
+  assert.deepEqual(nameItems([green], packet, answers, latestNames([{ ...green, state: 'waiting' }])).map(item => item.surface), ['Rose', 'ILL'])
+  assert.throws(() => nameItems([], packet, [{ idx: 0, pick: 'w:rose#s1', name: true }], new Map()), /NONE/)
+  // 答案写不进去的当场报错；题干、选项里的缩写丢掉全称；整名和点到的词一样就不写。
+  const full = { kind: 'abbr', full: 'Inter-Library Loan', fullFrom: 'text' }
+  assert.deepEqual(nameAnswer(at('ILL'), full), full)
+  assert.deepEqual([nameAnswer(at('ILL', 'question'), full), nameAnswer(green, { kind: 'place', whole: 'Green' })], [{ kind: 'abbr' }, { kind: 'place' }])
+  for (const bad of [undefined, { kind: 'river' }, { kind: 'place', whole: 'Green Hills' }, { kind: 'org', full: 'x', fullFrom: 'text' }, { kind: 'abbr', full: 'x' }]) assert.throws(() => nameAnswer(green, bad))
+  const first = [{ idx: 0, kind: 'place', whole: 'Green Hill' }, { idx: 1, kind: 'word' }, { idx: 2, kind: 'abbr' }]
+  const second = [{ idx: 0, kind: 'animal' }, { idx: 1, kind: 'word' }, { idx: 2, kind: 'org' }]
+  assert.deepEqual(settleNames(items, first, second).disputed.map(item => item.idx), [0, 2])
+  const { lines } = settleNames(items, first, second, [{ idx: 0, kind: 'animal' }, { idx: 2, kind: 'brand' }])
+  assert.deepEqual(lines.map(line => [line.state, line.kind ?? null]), [['waiting', 'animal'], ['word', null], ['unsure', null]], 'a third answer nobody else gave settles nothing')
+  // 普通词：规则当专名的，下次照常出词义题。
+  const bill = { paperId: 'q', blockKey: block('paragraph'), sentence: 1, start: 4, end: 8, blockHash: 'h', surface: 'Bill', candidates: ['w:bill'], sentenceText: 'the Bill Please', role: 'passage' }
+  const queue = { paper: { paperId: 'q', tier: 'mock' }, entries: { 'w:bill': { headword: 'bill', kind: 'word', senses: [{ senseId: 'w:bill#s1', glossZh: '账单' }] } },
+    items: [{ ...bill, sentenceText: 'we saw our Bill Please again on the way home', start: 11, end: 15 }] }
+  const read = words => { const { items: asked, names, books } = openPaperItems(queue, { functionWords: new Set(), words }); return [asked.length, names.length, books[0].state] }
+  assert.deepEqual(read(new Set()), [0, 1, 'settled'])
+  const word = { ...queue.items[0], paperId: 'q', state: 'word' }
+  assert.deepEqual(read(nameWords(latestNames([word]))), [1, 0, 'asked'])
+  assert.equal(nameWords(latestNames([word, { ...word, state: 'waiting' }])).size, 0, 'the last line counts')
+  // 写：每批 ≤300 行，先预演再执行；拒收的记原因；拒收超过 5% 停在这一批；别的批次写的只占账。
+  const many = latestNames([...Array.from({ length: 301 }, (_, start) => ({ ...lines[0], start, end: start + 1 })), { ...lines[0], start: 999, external: true }])
+  const batches = nameBatches(many)
+  assert.deepEqual(batches.map(batch => batch.length), [NAME_BATCH_ROWS, 1])
+  assert.deepEqual(Object.keys(nameRow(lines[0])), ['paperId', 'blockKey', 'sentence', 'start', 'end', 'surface', 'blockHash', 'kind'])
+  const run = async (refused, dryRun) => {
+    const sent = []
+    const saved = []
+    const send = async body => { sent.push(body); const rejected = body.rows.slice(0, refused).map(row => ({ row, reason: 'blockHashMismatch' }))
+      const rows = body.rows.length - rejected.length
+      return body.dryRun ? { rows, digest: 'd', rejected } : { accepted: rows, rejected } }
+    const result = await writeNames([batches[0]], { ruleVersion: 'name-x', reason: 'r', dryRun }, { send, waitSlot: async () => {}, record: () => {}, save: rows => saved.push(...rows) }).catch(error => error)
+    return { sent, saved, result }
+  }
+  const wrote = await run(1, false)
+  assert.deepEqual(wrote.sent.map(body => [body.dryRun ?? false, body.expect ?? null]), [[true, null], [false, { rows: 299, digest: 'd' }]])
+  assert.deepEqual([wrote.result, wrote.saved.filter(line => line.state === 'dropped').map(line => line.reason)], [{ accepted: 299, rejected: { blockHashMismatch: 1 } }, ['blockHashMismatch']])
+  const dry = await run(0, true)
+  assert.deepEqual([dry.sent.length, dry.saved.length, dry.result.accepted], [1, 0, 300])
+  const stopped = await run(16, false)
+  assert.match(stopped.result.message, /超过 5%/)
+  assert.equal(stopped.saved.length, 300, 'a stopped batch is still on the books')
+  assert.deepEqual(writtenNames(batches[1], []).map(row => row.state), ['written'])
+  assert.equal(new Set(batches.flat().map(placeKey)).size, 301)
+  console.log('ok open names: two blind readers, a third for disputes, plain words go back to sense judging')
+}
+
 // 写回硬检查：提交了却 0 接受、或拒收 > 5% 就失败，带上服务端 reason 计数。
 {
   const { writeBackProblem } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')

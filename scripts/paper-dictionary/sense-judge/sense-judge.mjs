@@ -5,6 +5,7 @@
 //   sense-judge.mjs run <paperId> [--work DIR] [--dry-run]   取待判清单 → 近邻/单义项写回 → 出 Agent 题包
 //   sense-judge.mjs apply <work> [--max-rows M]                把 Agent 的答案写回（最多 M 处），并把新判的并进近邻样本库
 //         改判已有判断另要 --allow-rejudge --rule-version <名字>，先有 Owner 批准
+//   sense-judge.mjs open-names / open-names-settle / open-names-write  每日判义里的人名、地名、缩写另外两人盲判（openNames.mjs）
 //   sense-judge.mjs open-plan / open-read / open-pack            按「线上还空着的实词」每日判义，只判不写（openPlaces.mjs）
 //   sense-judge.mjs daily [--max N] [--max-rows M] [--max-auto A]  逐份 run（一次一份，卷之间停 3 秒；最多 N 卷、写回 M 处，近邻+单义项最多 A 处）
 //   sense-judge.mjs review [--count 50] [--minority N] [--source neighbor|single-sense]  抽近邻（或单义项直判）判过的处出复核题包（不给出答案；少数义项至少 N 处）
@@ -30,6 +31,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { OPEN_SETTLED_FILE, OPEN_WAITING_FILE, dropWaiting, openBooks, openPlan, placeKey, settleBooks, stillPending, stillWaiting } from './openPlaces.mjs'
+import { OPEN_NAMES_FILE, latestNames, nameBatches, nameItems, nameRow, nameSheet, nameWords, settleNames, writtenNames } from './openNames.mjs'
 import { formAltsOf, formMatches } from '../../../shared/paper-dictionary/formOnlySenseMatch.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
@@ -46,7 +48,7 @@ export function rejudgeOptions(argv) {
   if (at !== -1 && !/^[a-z0-9]+(-[a-z0-9]+)+$/.test(ruleVersion ?? '')) throw new Error(`--rule-version ${ruleVersion ?? ''} 不对：小写字母、数字和连字符`)
   if (allowRejudge && !ruleVersion) throw new Error('--allow-rejudge 要同时给 --rule-version')
   if (allowRejudge && Object.values(RULES).includes(ruleVersion)) throw new Error(`改判不能用日常的规则版本号 ${ruleVersion}`)
-  if ((allowRejudge || ruleVersion) && argv[2] !== 'apply') throw new Error('--allow-rejudge 和 --rule-version 只能用在 apply')
+  if ((allowRejudge && argv[2] !== 'apply') || (ruleVersion && !['apply', 'open-names-write'].includes(argv[2]))) throw new Error('--allow-rejudge 只能用在 apply，--rule-version 只能用在 apply 和 open-names-write')
   return { allowRejudge, ruleVersion }
 }
 const REJUDGE = rejudgeOptions(process.argv)
@@ -113,14 +115,15 @@ export async function waitStopFile({ file = path.join(LIBRARY, STOP_FILE), pause
   return told
 }
 
+const isJudgingUrl = url => /\/api\/paper-dictionary\/(sense-|name-marks)/.test(url)
 async function api(method, url, body, { restartRetry = CONCENTRATED } = {}) {
-  if (url.includes('/api/paper-dictionary/sense-')) await waitStopFile()
+  if (isJudgingUrl(url)) await waitStopFile()
   if (HOLD_WRITES && method !== 'GET' && url.includes('/api/paper-dictionary/')) throw new Error(`--hold-writes 下不许写生产：${method} ${url}`)
   if (!cookie) await login()
   let started = 0
   const response = await fetchThroughDeploy(async () => {
     // 等部署可能等上 25 分钟，重发前再看一眼停写标记。
-    if (url.includes('/api/paper-dictionary/sense-')) {
+    if (isJudgingUrl(url)) {
       await waitStopFile()
       if (CONCENTRATED && method !== 'GET') await waitQuietWindow()
     }
@@ -746,6 +749,9 @@ async function apply(dir, { dryRun = false, maxRows = 5000, judgeOnly = false } 
   }
   const packet = readLines(path.join(dir, 'packet.ndjson'))
   const allAnswers = readLines(path.join(dir, 'answers.ndjson'))
+  // 专名没结账就先记词义的账，这份卷下次不读，那几处就漏了。
+  if (judgeOnly && !existsSync(path.join(dir, 'names', 'settled.json'))
+    && nameItems(readLines(path.join(dir, NAMES_SKIPPED_FILE)), packet, allAnswers, openNamesLedger()).length) throw new Error(`专名还没结账：先跑 open-names ${dir}`)
   // 盲审不过、没审就在这里停，什么账都还没记。
   const answers = judgeOnly ? reviewedAnswers(dir, packet, allAnswers) : allAnswers
   const byIdx = new Map(packet.map(item => [item.idx, item]))
@@ -757,7 +763,8 @@ async function apply(dir, { dryRun = false, maxRows = 5000, judgeOnly = false } 
   for (const answer of answers) {
     const item = byIdx.get(answer.idx)
     if (!item) throw new Error(`答案 idx ${answer.idx} 不在题包里`)
-    if (answer.pick === 'NONE') { newSenses.push({ ...answer, item }); continue }
+    // 专名（name: true）不是缺义项，由 open-names 另外认。
+    if (answer.pick === 'NONE') { if (!answer.name) newSenses.push({ ...answer, item }); continue }
     if (answer.pick === 'UNSURE') { unsure.push(item); continue }
     const entry = item.entries.find(candidate => candidate.senses.some(sense => sense.senseId === answer.pick))
     if (!entry) throw new Error(`答案 idx ${answer.idx} 的 ${answer.pick} 不是这一处候选词条的义项`)
@@ -1569,6 +1576,7 @@ function openSummary(plan, waiting) {
   }
   const manifest = path.join(LIBRARY, 'manifest.json')
   return { gaokao: tiers('gaokao'), mock: tiers('mock'), waitingToWrite: waiting.length,
+    namesToWrite: nameBatches(openNamesLedger()).flat().length,
     heldOver30Days: heldTooLong(existsSync(manifest) ? readJson(manifest).heldEntries ?? [] : []).length,
     toRead: plan.filter(paper => paper.read).map(({ paperId, tier, why, pending, known, fresh }) => ({ paperId, tier, why, pending, known, fresh })) }
 }
@@ -1577,11 +1585,13 @@ async function openPlanCommand() {
   console.log(JSON.stringify(openSummary(plan, waiting), null, 2))
 }
 // 一份卷的队列 → 题（完形按题、1–3 个词的句子带标记；虚词、专名、7 天内拿不准的、等写的不出）和底账。纯函数。
-export function openPaperItems(queue, { waiting = [], context = {}, functionWords = agentSkipEntries(), unsure = new Set() } = {}) {
+// names：按规则当专名、不出词义题的处，交 open-names；words：专名那边两人都说是普通词的，照常出词义题。
+export function openPaperItems(queue, { waiting = [], context = {}, functionWords = agentSkipEntries(), unsure = new Set(), words = new Set() } = {}) {
   const raw = dropStale(queue)
   const { items } = rebuildItems({ ...dropWaiting(raw, waiting), readAt: queue.readAt }, { ...context, functionWords })
-  const asked = items.filter(item => !isProperNameItem(item) && !unsure.has(agentItemKey(item)))
-  return { items: asked, books: openBooks(raw, new Set(asked.map(placeKey)), { functionWords, waiting }) }
+  const isName = item => isProperNameItem(item) && !words.has(placeKey(item))
+  const asked = items.filter(item => !isName(item) && !unsure.has(agentItemKey(item)))
+  return { items: asked, names: items.filter(isName), books: openBooks(raw, new Set(asked.map(placeKey)), { functionWords, waiting }) }
 }
 async function openRead({ max = QUEUE_READS_PER_DAY, maxRows = AGENT_PACK_DEFAULT_ROWS } = {}) {
   if (!Number.isInteger(max) || max < 1 || max > 20) throw new Error('--max 要是 1 到 20 的整数')
@@ -1591,7 +1601,9 @@ async function openRead({ max = QUEUE_READS_PER_DAY, maxRows = AGENT_PACK_DEFAUL
   const { plan, waiting } = await openState()
   const context = rebuildContext()
   const unsure = recentAgentUnsure(readLines(path.join(LIBRARY, AGENT_UNSURE_FILE)))
+  const words = nameWords(openNamesLedger())
   const rows = []
+  const names = []
   const books = []
   const tooBig = []
   for (const paper of plan.filter(paper => paper.read).slice(0, max)) {
@@ -1600,8 +1612,9 @@ async function openRead({ max = QUEUE_READS_PER_DAY, maxRows = AGENT_PACK_DEFAUL
     if (!(await takeQueueRead(paper.paperId))) { say(queueReadsExhausted().message); break }
     const readAt = new Date().toISOString()
     const queue = { ...await api('GET', `/api/paper-dictionary/sense-queue/${encodeURIComponent(paper.paperId)}`), readAt }
-    const result = openPaperItems(queue, { waiting: waiting.filter(line => line.paperId === paper.paperId), context, unsure })
+    const result = openPaperItems(queue, { waiting: waiting.filter(line => line.paperId === paper.paperId), context, unsure, words })
     rows.push(...result.items)
+    names.push(...result.names)
     books.push({ paperId: paper.paperId, versionName: queue.paper.versionName ?? null, places: result.books })
     if (lastHeaderMs > PHRASE_SLOW_MS) { say(`读 ${paper.paperId} 用了 ${lastHeaderMs} ms（> 1 秒），今天停止读取`); break }
     await sleep(PHRASE_GAP_MS)
@@ -1611,10 +1624,79 @@ async function openRead({ max = QUEUE_READS_PER_DAY, maxRows = AGENT_PACK_DEFAUL
   writeLines(path.join(dir, 'packet.ndjson'), packet)
   writeFileSync(path.join(dir, 'grouped.md'), groupedText(packet))
   writeFileSync(path.join(dir, OPEN_BOOKS_FILE), JSON.stringify(books))
+  writeLines(path.join(dir, NAMES_SKIPPED_FILE), names)
   const summary = { agentPack: true, open: true, at: new Date().toISOString(), papers: books.length, rows: packet.length, tooBig, ...openSummary(plan, waiting) }
   writeFileSync(path.join(dir, 'summary.json'), JSON.stringify(summary, null, 2))
   say(`今天读 ${books.length} 份，出题 ${packet.length} 处${tooBig.length ? `，整份装不下、没读的 ${tooBig.length} 份` : ''}：看 ${path.join(dir, 'grouped.md')}，答案写 answers.ndjson，再跑 apply ${dir} --judge-only`)
   console.log(JSON.stringify({ work: dir, ...summary }, null, 2))
+}
+// 专名（BUB-564）：词义题答完以后跑。两个人各写 names/a.ndjson、names/b.ndjson，不一致的由第三个人写 names/c.ndjson。
+//   open-names <题包>         出 names/packet.ndjson、names/grouped.md
+//   open-names-settle <题包>  结账，记进 open-names.ndjson；要在 apply --judge-only 之前跑
+//   open-names-write --concentrated --rule-version <名字> [--dry-run]  Owner 点头后写库：每批先预演，再按预演的 rows、digest 执行
+const NAMES_SKIPPED_FILE = 'names-skipped.ndjson'
+const openNamesLedger = () => latestNames(readLines(path.join(LIBRARY, OPEN_NAMES_FILE)))
+const addNames = lines => { if (lines.length) appendFileSync(path.join(LIBRARY, OPEN_NAMES_FILE), lines.map(line => JSON.stringify(line) + '\n').join('')) }
+function openNames(dir) {
+  const answers = path.join(dir, 'answers.ndjson')
+  const packet = readLines(path.join(dir, 'packet.ndjson'))
+  if (packet.length && !existsSync(answers)) throw new Error('词义题还没答：判词义时认出的专名（pick NONE、name: true）要一起出')
+  const folder = path.join(dir, 'names')
+  if (existsSync(path.join(folder, 'packet.ndjson'))) throw new Error(`已经出过了：${folder}`)
+  const items = nameItems(readLines(path.join(dir, NAMES_SKIPPED_FILE)), packet, readLines(answers), openNamesLedger())
+  mkdirSync(folder, { recursive: true })
+  writeLines(path.join(folder, 'packet.ndjson'), items)
+  writeFileSync(path.join(folder, 'grouped.md'), nameSheet(items))
+  say(`专名题 ${items.length} 处：${path.join(folder, 'grouped.md')}，两个互不看答案的人各写 a.ndjson、b.ndjson，再跑 open-names-settle ${dir}`)
+}
+function openNamesSettle(dir) {
+  const folder = path.join(dir, 'names')
+  const file = name => path.join(folder, name)
+  if (!existsSync(file('packet.ndjson'))) throw new Error(`还没出专名题：先跑 open-names ${dir}`)
+  if (existsSync(file('settled.json'))) throw new Error(`这一包已经结过账：${file('settled.json')}`)
+  const { lines, disputed } = settleNames(readLines(file('packet.ndjson')), readLines(file('a.ndjson')), readLines(file('b.ndjson')),
+    existsSync(file('c.ndjson')) ? readLines(file('c.ndjson')) : null)
+  if (disputed.length && !existsSync(file('c.ndjson'))) {
+    writeFileSync(file('disputed.md'), nameSheet(disputed))
+    throw new Error(`两人不一致 ${disputed.length} 处，没记账：把 ${file('disputed.md')} 交给没看过答案的第三个人，写 c.ndjson 再跑`)
+  }
+  addNames(lines)
+  const totals = {}
+  for (const { state } of lines) totals[state] = (totals[state] ?? 0) + 1
+  writeFileSync(file('settled.json'), JSON.stringify({ rows: lines.length, disputed: disputed.length, ...totals }))
+  say(`专名 ${lines.length} 处记账：${JSON.stringify(totals)}，两人不一致 ${disputed.length} 处`)
+}
+// send / waitSlot / record 可替换，检查里不连服务器、不碰账本。拒收超过 5%、单批超过 15 秒就停；已写的照记。
+export async function writeNames(batches, { ruleVersion, reason, dryRun = false },
+  { send = body => api('POST', '/api/paper-dictionary/name-marks', body), waitSlot = waitWriteSlot, record = recordChunk, save = addNames } = {}) {
+  const total = { accepted: 0, rejected: {} }
+  for (const batch of batches) {
+    const body = { action: 'mark', reason, ruleVersion, rows: batch.map(nameRow) }
+    const plan = await send({ ...body, dryRun: true })
+    let done = { accepted: plan.rows, rejected: plan.rejected }
+    let took = 0
+    if (!dryRun && plan.rows) {
+      await waitSlot(plan.rows)
+      record('name', batch)
+      const started = Date.now()
+      done = await send({ ...body, expect: { rows: plan.rows, digest: plan.digest } })
+      took = Date.now() - started
+    }
+    if (!dryRun) save(writtenNames(batch, done.rejected))
+    total.accepted += done.accepted
+    for (const { reason: why } of done.rejected) total.rejected[why] = (total.rejected[why] ?? 0) + 1
+    if (dryRun) continue
+    if (done.rejected.length / batch.length > 0.05) throw new Error(`这一批 ${batch.length} 处拒收 ${done.rejected.length} 处，超过 5%，停：${JSON.stringify(total)}`)
+    if (took > 15_000) throw new Error(`单批用了 ${took} ms（> 15 秒），停：${JSON.stringify(total)}`)
+  }
+  return total
+}
+async function openNamesWrite(ruleVersion, { dryRun }) {
+  if (!CONCENTRATED) throw new Error('open-names-write 要带 --concentrated')
+  if (!/^[a-z0-9]+(-[a-z0-9]+)+$/.test(ruleVersion ?? '')) throw new Error('open-names-write 要给 --rule-version：小写字母、数字和连字符，按它整批撤')
+  requireLedgers()
+  const total = await writeNames(nameBatches(openNamesLedger()), { ruleVersion, reason: '专名两人盲判一致（每日判义）', dryRun })
+  console.log(JSON.stringify({ dryRun, ruleVersion, ...total }, null, 2))
 }
 // 结账用的答案：键 → 义项、NONE、UNSURE。能写的以 rows 为准（撤下的义项已换成去处）。
 //   完形按题：有一项漏答、或只有一个人判「没有合适义」，整题没结论；有一项拿不准，整题留空。纯函数。
@@ -1698,11 +1780,14 @@ function settleOpen(dir, packet, answers, rows) {
   const picks = openPicks(packet, answers, rows)
   const byKey = new Map(packet.map(item => [placeKey(item), item]))
   const sensesOf = openSenses()
+  // 专名那边说是普通词的，还没判词义：算没结论，下次读到就出题。
+  const words = nameWords(openNamesLedger())
   const settledLines = []
   const waitingLines = []
   const totals = { waiting: 0, settled: 0, open: 0 }
   for (const { paperId, versionName, places } of readJson(path.join(dir, OPEN_BOOKS_FILE))) {
-    const { settled, open, waiting, senses } = settleBooks(places, picks, sensesOf)
+    const { settled, open, waiting, senses } = settleBooks(
+      places.map(place => place.state === 'settled' && words.has(place.key) ? { ...place, state: 'asked' } : place), picks, sensesOf)
     settledLines.push({ at, paperId, versionName, settled, senses })
     for (const [key, { rows: count, covers }] of waiting) {
       const item = byKey.get(key)
@@ -2117,6 +2202,9 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     'open-plan': () => openPlanCommand(),
     'open-read': () => openRead({ max: Number(option(args, '--max', QUEUE_READS_PER_DAY)), maxRows: Number(option(args, '--max-rows', AGENT_PACK_DEFAULT_ROWS)) }),
     'open-review': () => openReview(target),
+    'open-names': () => openNames(target),
+    'open-names-settle': () => openNamesSettle(target),
+    'open-names-write': () => openNamesWrite(REJUDGE.ruleVersion, { dryRun: [command, ...args].includes('--dry-run') }),
     'open-pack': () => openPack(option([command, ...args], '--only', null)),
     apply: () => apply(target, { dryRun, judgeOnly: args.includes('--judge-only'), maxRows: Number(option(args, '--max-rows', 5000)) }),
     daily: () => daily({ max: Number(option(args, '--max', 20)), maxRows: Number(option(args, '--max-rows', 5000)),
@@ -2137,7 +2225,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     'agent-review': () => review({ count: Number(option(args, '--count', 30)), since: option(args, '--since', null), source: 'agent' }),
   }[command]
   if (!main) {
-    say('用法：sense-judge.mjs run <paperId> [--stale] | open-plan | open-read [--max 12] [--max-rows 1500] | open-review <题包> | open-pack --only phrase|word --concentrated | flush --concentrated [--idle-minutes 30] | apply <work> [--max-rows M] [--judge-only] | daily [--max N] [--max-rows M] [--fill] [--stale] | phrases [--max N] [--max-rows M] [--work DIR] | review [--count 50] [--minority N] [--since ISO] [--source neighbor|single-sense] | review-apply <work> | review-settle <work> | review-decide [--reenable] | form-status | rebuild-pack <增量目录> | agent-pack <work...> [--max-rows 1500] [--priority FILE] [--gaokao-first FILE] [--tier gaokao|mock|all] | agent-review [--count 30] [--since ISO]（可加 --dry-run 不写回，但读卷仍占当天 12 份额度；daily 不加 --fill 时自动两路用满剩余额度、不走 review-2 封顶）')
+    say('用法：sense-judge.mjs run <paperId> [--stale] | open-plan | open-read [--max 12] [--max-rows 1500] | open-review <题包> | open-names <题包> | open-names-settle <题包> | open-names-write | open-pack --only phrase|word --concentrated | flush --concentrated [--idle-minutes 30] | apply <work> [--max-rows M] [--judge-only] | daily [--max N] [--max-rows M] [--fill] [--stale] | phrases [--max N] [--max-rows M] [--work DIR] | review [--count 50] [--minority N] [--since ISO] [--source neighbor|single-sense] | review-apply <work> | review-settle <work> | review-decide [--reenable] | form-status | rebuild-pack <增量目录> | agent-pack <work...> [--max-rows 1500] [--priority FILE] [--gaokao-first FILE] [--tier gaokao|mock|all] | agent-review [--count 30] [--since ISO]（可加 --dry-run 不写回，但读卷仍占当天 12 份额度；daily 不加 --fill 时自动两路用满剩余额度、不走 review-2 封顶）')
     process.exit(2)
   }
   Promise.resolve().then(main).catch(error => { say(error.message); process.exit(1) })

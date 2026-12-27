@@ -37,3 +37,10 @@
   2. `open-read [--max 12] [--max-rows 1500]` 读这些卷出题包，全交 Agent，不走近邻和单义项直判。完形按题、短句照出；一份卷整份进包，装不下的（新导的整卷）列在 `tooBig`，走集中判。要 `manifest.openDaily: true` 才跑。
   3. 答完先盲审：`open-review <题包>` 抽 10%（至少 20 处）交给没看过答案的人，答案写 `blind/answers.ndjson`；不一致的不进等写，记进 `open-differ.ndjson`，下次重出时必进盲审（不占 10% 的名额），第二次一致才进等写，还不一致记拿不准留空；卷重发、正文改了或词条换了义项，这笔账作废。随机抽的一致率低于 85% 整包停下。再跑 `apply <题包> --judge-only`：判好的记进 `open-waiting.ndjson`，留空有结论的行数记进 `open-settled.ndjson`；没结论的下次还读。
   4. Owner 点头后 `open-pack --only phrase --concentrated` → `apply`，再 `open-pack --only word --concentrated` → `apply`。出包前每份卷重读一次队列；短语没写完不出单词包。
+  5. 专名标记（2026-12-27，指导验收线程定；写入接口见契约 §7.9，代码在 `openNames.mjs`）：人名、地名、缩写不判词义，改记「这里是人名」。
+     - 出题：`open-read` 按规则跳过的专名，加上判词义时认出来的（答 `pick: "NONE", name: true`，不算缺义项）。词义答完、`apply --judge-only` 之前跑 `open-names <题包>`，两个互不看答案的人各写 `names/a.ndjson`、`names/b.ndjson`，再跑 `open-names-settle <题包>`；不一致的列进 `names/disputed.md` 交第三个人写 `names/c.ndjson`，和前两人都不一样就记拿不准、留空。
+     - 十类：person 人名；animal 动物名；place 地名（含博物馆、剧院、公园）；shop 店名（酒店、餐馆、书店）；org 机构、学校、球队、乐队；work 作品名（含报刊、节目、影视）；brand 品牌、产品、应用；dynasty 朝代；abbr 缩写；other 其他专名（活动、奖项）。`whole` 写整个名字，要原样在这一句里。
+     - 不标的答 `skip`：题干或选项问「某某是谁、是什么」，标上类别就等于给答案的（原文和录音稿里的照标）。是普通词的答 `word`，下次照常出词义题。拿不准答 `unsure`。
+     - 缩写的全称只写原文里有的（`fullFrom: "text"`）或通行的（`"common"`）；题干和选项里的不带全称，写了也会去掉。
+     - 同一份卷里同一写法按题组分开看（一篇里是人，另一篇里可能是狼）。光看一句分不清的，先只读取这一题组的原文再判。
+     - Owner 点头后 `open-names-write --concentrated --rule-version <名字> --dry-run` 看预演，去掉 `--dry-run` 才写：每批 ≤300 行，拒收超过 5% 就停；要撤就按规则版本整批撤。台账 `open-names.ndjson`，等写数在 `open-plan` 的 `namesToWrite`。

@@ -25,7 +25,7 @@ CREATE TABLE IF NOT EXISTS name_mark (
 
 const plain = text => text.replace(/[‘’]/gu, "'").replace(/\s+/gu, ' ')
 /** text 里有没有 wanted（引号写法、换行不计较），两头不能紧挨着字母或数字：International Loan 里没有 National Loan。 */
-function hasWords(text, wanted, flags = 'u') {
+export function hasWords(text, wanted, flags = 'u') {
   const words = plain(wanted).replace(/[\\^$.*+?()[\]{}|]/gu, '\\$&')
   return new RegExp(`(?<![\\p{L}\\p{N}])${words}(?![\\p{L}\\p{N}])`, flags).test(plain(text))
 }
