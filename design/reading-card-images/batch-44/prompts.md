@@ -57,8 +57,8 @@
 
 - 这是什么：家里装的太阳能板发电用不完时，多出来的电可以送进公共电网，很多地方的电力公司会为此付钱。
 - 看完要明白：家里太阳能板用不完的电，送到公共电网去。
-- 画面：A house with solar panels lies in the full sun, and the family is out swimming. From the roof a bright thick line of small sparks runs through the empty house, turns away at the socket and goes out over the pole to the houses of the street, where a neighbour's washing machine and a lamp run with it.
-- 不要：No arrows, no figures, no money, no writing.
+- 画面：Under a bright sun a house has a roof covered with solar panels. Inside, seen through a big open front, all lamps are off and nobody is at home; the family in shirts and trousers is having a picnic on the lawn. A thick cable runs from the panels down the wall and up to a street pole, with little sparks travelling along it, and on to two neighbouring houses, where a washing machine turns and a lamp shines.
+- 不要：No swimming pool, no arrows, no writing.
 
 ## 9. 杜威十进制分类法（shandong-weifang-2026-05-third-mock-exam-23）
 
