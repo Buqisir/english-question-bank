@@ -88,6 +88,7 @@ Materialization digest 封存，旧 revision 不变。修改后运行既有
 这种卷 `readings` 的首尾不能比规则自己切出的范围窄；旧规则把两遍记成两个区间的，重放后照现行规则记成一个，播放起止点不变。
 别的段旧切点落在人声上、又比规则切点窄的，重放时放宽到规则切点，最多 1.5 秒；超过、压到邻段，或那一段 Owner 听过，都停。
 有一遍的首词、末词和原文对不上，补不出逐句时间，或那一段 Owner 听过，都停。不能和 `L1`–`L4` 同一轮。
+原文有一句两遍录音里都没念的，会停在「逐句时间补不出」：`detail` 加 `notSpoken`（`{ "照抄这一句": "两遍各听到什么" }`），先补播放范围，下一步用 `repair-listening-transcript.mjs` 删掉这一句，删完才发布；有一遍对得上就拒收。
 新卷有一段没有播放范围就不能送审：补出来，或在 `fast/done-decisions.json` 的 `noPlayback` 写 `segmentId`、`questionNumbers` 和 `reason`，完工单照样写出来。改已上线的卷不拦。
 
 听力里有几段的切点是 Owner 听着定的（那几段引用 `owner-listening-*.json`，或引用的笔记里写着 Owner），别的段要改起点时，照旧写 `L1`、`L2` 规则号，

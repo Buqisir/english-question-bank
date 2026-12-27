@@ -29,7 +29,7 @@ function wave() {
   return bytes
 }
 
-function paper(t, { reason, playback = null, note } = {}) {
+function paper(t, { reason, playback = null, note, second = [reading(texts[1], 18)] } = {}) {
   const directory = mkdtempSync(path.join(tmpdir(), 'new-clip-test-'))
   t.after(() => rmSync(directory, { recursive: true, force: true }))
   const file = name => path.join(directory, name)
@@ -41,7 +41,7 @@ function paper(t, { reason, playback = null, note } = {}) {
   const materialization = { paperId: 'paper-synthetic', listening: { state: 'captured', transcript, questions: [] },
     sourcePresentation: { instructions: [{ slotId: 'listening.short-dialogue', text: '每段对话读两遍。' }] } }
   const record = { language: 'en', audioSha256: sha256(audio), startSeconds: 0, endSeconds: 24,
-    segments: [reading(texts[0], 3), reading(texts[0], 7), reading(texts[1], 18)] }
+    segments: [reading(texts[0], 3), reading(texts[0], 7), ...second] }
   const keep = (name, body, kind) => {
     const bytes = Buffer.from(JSON.stringify(body))
     writeFileSync(file(name), bytes)
@@ -113,6 +113,18 @@ test('a range in speech, before the announcement, off the text, over its neighbo
     [{ segmentId: 'listening-text-9' }, /没有 listening-text-9/u],
   ]) assert.throws(() => run(finding(detail)), error => error.code === 'NEW_CLIP_STOPPED' && reason.test(error.message), String(reason))
   assert.throws(() => run(finding(), finding()), /两条改法/u)
+})
+
+test('a printed sentence that neither reading has is named with its reason; one that a reading has is refused', t => {
+  const [heard, unheard] = ['Travelers often buy warm lunch', 'Ha!']
+  const said = [14, 18].flatMap(start => [reading(`${heard}.`, start), reading('Before seven.', start + 1.9)])
+  const { finding, whisper, run, loaded } = paper(t, { second: said })
+  loaded.materialization.listening.transcript[1].text = `M: ${heard}. ${unheard} Before seven.`
+  const detail = { recognition: whisper({ said }) }
+  assert.throws(() => run(finding(detail)), /补不出：「Ha!」/u)
+  assert.equal(run(finding({ ...detail, notSpoken: { [unheard]: '两遍都没有这一声' } })).aligned[1].sentences.length, 3)
+  assert.throws(() => run(finding({ ...detail, notSpoken: { [unheard]: ' ' } })), /写明两遍/u)
+  assert.throws(() => run(finding({ ...detail, notSpoken: { [unheard]: '没有', 'Before seven.': '没有' } })), /在录音里对得上/u)
 })
 
 test('what the Owner heard is not recognised again, and the paper says audio once a new clip joins it', t => {
