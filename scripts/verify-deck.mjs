@@ -296,6 +296,102 @@ check('语法填空：页标题是「逐句填空」，给老师的提示只在�
 check('语法填空：空位是带下划线的空格（span，不用 u 标签）', grammarPages.every(page => page.slide.elements.filter(element => roleOf(element.id) === 'item')
   .every(element => element.content.includes('<span style="text-decoration: underline;">&nbsp;') && !/<u>/u.test(element.content))))
 
+// 原卷换页断开的段（BUB-725）：资产里是两半，规范卷里合过。接上后和没断过的一样。
+/** 把一段切成两半（资产），同时给出规范卷里合好的段落块。 */
+function splitParagraph(groupId, index, at) {
+  const broken = clone(asset)
+  const list = broken.content.groups[groupId].passage.paragraphs
+  const canonicalBlocks = list.map(paragraph => ({ kind: 'paragraph', nodeId: paragraph.paragraphId, inlines: [{ kind: 'text', nodeId: `text:${paragraph.paragraphId}:0`, text: paragraph.text }] }))
+  const whole = list[index]
+  const second = { ...whole, paragraphId: `${whole.paragraphId}-second-half`, text: whole.text.slice(at).trim() }
+  list.splice(index, 1, { ...whole, text: whole.text.slice(0, at).trim() }, second)
+  // 和真规范卷一样：接头是 paragraph-join 分隔符，空是 blank_ref。
+  canonicalBlocks[index].inlines = [
+    { kind: 'text', nodeId: `text:${whole.paragraphId}:0`, text: whole.text.slice(0, at).trim() },
+    { kind: 'text', nodeId: 'text:paragraph-join:j1:separator', text: ' ' },
+    { kind: 'text', nodeId: `text:${second.paragraphId}:0`, text: second.text },
+  ]
+  return { asset: broken, canonicalBlocks, firstId: whole.paragraphId, secondId: second.paragraphId }
+}
+{
+  const list = asset.content.groups[GRAMMAR].passage.paragraphs
+  const index = list.findIndex(paragraph => /_{2,}\s*\d+\s*_{2,}/u.test(paragraph.text))
+  const mark = /_{2,}\s*\d+\s*_{2,}/u.exec(list[index].text)
+  const cut = splitParagraph(GRAMMAR, index, mark.index)
+  const joined = deckSourceFromPaper({ asset: cut.asset, groupId: GRAMMAR, grammarFillAnalysis, canonicalBlocks: cut.canonicalBlocks })
+  check('合段：语法填空换页断开的句子接成整句，和没断过的一样',
+    JSON.stringify(joined.blanks.map(blank => [blank.before, blank.after])) === JSON.stringify(grammar.blanks.map(blank => [blank.before, blank.after]))
+    && joined.paragraphs.length === grammar.paragraphs.length, JSON.stringify(joined.blanks[0]))
+}
+{
+  // 依据句落在后半段，讲评还写着后半段自己的 id；篇章结构两半各一行。
+  const base = readingAnalysis.questions['q-zj-2024-jan-024'].optionAnalysis.find(option => option.isCorrect ?? option.evidence?.length)
+  const entry = base.evidence[0]
+  const index = asset.content.groups[READING].passage.paragraphs.findIndex(paragraph => paragraph.paragraphId === entry.paragraphId)
+  const at = asset.content.groups[READING].passage.paragraphs[index].text.indexOf(entry.quote)
+  const cut = splitParagraph(READING, index, at > 0 ? at : at + entry.quote.length)
+  const analysis = clone(readingAnalysis)
+  const holder = at > 0 ? cut.secondId : cut.firstId
+  for (const question of Object.values(analysis.questions)) for (const option of question.optionAnalysis) for (const evidence of option.evidence ?? []) {
+    if (evidence.paragraphId === cut.firstId && evidence.quote === entry.quote) evidence.paragraphId = holder
+  }
+  const rows = analysis.groups[READING].discourseStructure.paragraphs
+  const row = rows.findIndex(item => item.paragraphId === cut.firstId)
+  rows.splice(row + 1, 0, { ...rows[row], paragraphId: cut.secondId, summary: '后半段的说明' })
+  analysis.questions['q-zj-2024-jan-024'].questionFocus = `回到[[${cut.secondId}]]`
+  const joined = deckSourceFromPaper({ asset: cut.asset, groupId: READING, readingAnalysis: analysis, canonicalBlocks: cut.canonicalBlocks })
+  const page = generatePagesOfKind(joined, 'question')[0]
+  check('合段：讲评写着后半段的旧 id，依据、段落记号、篇章结构都落到合好的那段',
+    joined.paragraphs.length === reading.paragraphs.length && joined.unplaced?.length === 0
+    && joined.questions[0].evidence[0]?.paragraphId === cut.firstId && joined.questions[0].evidence[0].place === reading.questions[0].evidence[0].place
+    && joined.questions[0].focus === `回到${reading.paragraphs[index].place}`
+    && joined.structure.length === reading.structure.length && joined.structure[row].summary.includes('后半段的说明')
+    && page.slide.elements.some(element => element.id === 'g:evidence:1'), JSON.stringify([joined.unplaced, joined.questions[0].evidence, joined.structure.map(item => item.place)]))
+}
+{
+  // 夹具里每条依据都对得上；改错一条、段落 id 写错一条，都要报出来。
+  const wrong = clone(readingAnalysis)
+  const evidence = Object.values(wrong.questions).flatMap(question => question.optionAnalysis.flatMap(option => option.evidence ?? []))
+    .filter(entry => reading.paragraphs.some(paragraph => paragraph.id === entry.paragraphId))
+  evidence[0].quote = 'This sentence is not in the passage.'
+  evidence[1].paragraphId = 'no-such-paragraph'
+  const clean = ['a', 'b', 'c', 'd'].map(letter => deckSourceFromPaper({ asset, groupId: `group-zj-2024-jan-reading-${letter}`, readingAnalysis })).filter(Boolean)
+  const reported = deckSourceFromPaper({ asset, groupId: READING, readingAnalysis: wrong }).unplaced
+  check('依据句在原文找不到时报出来，不悄悄丢', clean.length === 4 && clean.every(source => source.unplaced?.length === 0)
+    && reported?.length === 2 && reported[0].includes('This sentence is not'), JSON.stringify([clean.map(source => source.unplaced), reported]))
+}
+{
+  // 依据跨几句、段落又长到放不下时：左栏留下的几句要含整条依据。
+  const long = clone(reading)
+  const filler = Array.from({ length: 30 }, (_, n) => `Filler sentence number ${n} goes on and on to fill the narrow column with words.`).join(' ')
+  const quote = 'Right here the answer starts. It goes on in a second sentence. And it ends in a third one.'
+  long.paragraphs[0] = { ...long.paragraphs[0], text: `${filler} ${quote} ${filler}`, runs: undefined }
+  long.questions[0].evidence = [{ paragraphId: long.paragraphs[0].id, place: long.paragraphs[0].place, quote, start: filler.length + 1, end: filler.length + 1 + quote.length }]
+  const shown = generatePagesOfKind(long, 'question')[0].slide.elements.find(element => element.id === 'g:paragraph:1').content.replace(/<[^>]*>/gu, '')
+  check('每题一页：依据跨三句时，左栏三句都在', shown.includes('answer starts') && shown.includes('ends in a third one') && shown.startsWith('第 1 段…'), shown.slice(0, 300))
+}
+
+// 选项是图的题（BUB-725）：出图，不抛错；没有图时写「见原卷」。
+{
+  const figureOptionAsset = clone(asset)
+  const questionId = figureOptionAsset.content.groups[READING].questionIds[0]
+  figureOptionAsset.content.questions[questionId].options = figureOptionAsset.content.questions[questionId].options.map(({ label }) => ({ label }))
+  const artifact = { mimeType: 'image/png', encodedBytes: QR_IMAGE.split(',')[1], pixelWidth: 532, pixelHeight: 414 }
+  const groupWith = mediaArtifact => ({ blocks: [], questions: [{ questionId, options: ['A', 'B', 'C', 'D'].map(label => ({ label, figure: { mediaId: `media-${label}`, mediaArtifact } })) }] })
+  const sourceWith = canonicalGroup => deckSourceFromPaper({ asset: figureOptionAsset, groupId: READING, readingAnalysis, canonicalGroup })
+  const withFigures = sourceWith(groupWith(artifact))
+  const recipe = generateDeckRecipe(withFigures, deckPageKindOptions(withFigures).map(option => option.kind))
+  checkRecipe('图选项', recipe, { expectKinds: ['question', 'distractor'] })
+  const page = recipe.pages.find(item => item.kind === 'question')
+  const images = page.slide.elements.filter(element => element.type === 'image')
+  check('图选项：四张图按原比例，同一个缩放', images.length === 4 && images.every(image => Math.abs(image.width / image.height - 532 / 414) < 0.01 && image.width >= 120), JSON.stringify(images.map(image => [image.width, image.height])))
+  const noFigures = sourceWith(null)
+  const badType = sourceWith(groupWith({ ...artifact, mimeType: 'image/webp' }))
+  check('图选项：取不到图、图的格式 PPT 不认时写「〔图：见原卷〕」，不抛错', [noFigures, badType].every(source => source.questions[0].options.every(option => option.text === '〔图：见原卷〕' && !option.figure)))
+  check('图选项：指纹跟着图走，文字选项的指纹不变', withFigures.questions[0].fingerprint !== noFigures.questions[0].fingerprint
+    && withFigures.questions[1].fingerprint === reading.questions[1].fingerprint)
+}
+
 const noAnalysis = deckSourceFromPaper({ asset, groupId: GRAMMAR, grammarFillAnalysis: { schemaVersion: 'grammar-fill-analysis-v9' } })
 check('讲评版本不认识时当作没有讲评，不抛错，仍出空和答案', noAnalysis && noAnalysis.blanks.length === 10 && noAnalysis.blanks.every(blank => blank.note === null)
   && deckPageKindOptions(noAnalysis).some(option => option.kind === 'grammar'))
@@ -332,7 +428,7 @@ const tooMany = clone(readingRecipe)
 tooMany.pages = Array.from({ length: 81 }, (_, index) => ({ ...clone(readingRecipe.pages[1]), id: `p:${index}` }))
 const tooBig = clone(readingRecipe)
 tooBig.pages[0].notes = 'x'.repeat(DECK_LIMITS.maxBytes)
-check('配方校验：超过 80 页、512 KB 给一句人话', /80 页/u.test(validateDeckRecipe(tooMany).message ?? '') && /太大/u.test(validateDeckRecipe(tooBig).message ?? ''))
+check('配方校验：超过页数、大小上限给一句人话', /80 页/u.test(validateDeckRecipe(tooMany).message ?? '') && /太大/u.test(validateDeckRecipe(tooBig).message ?? ''))
 check('生成 id 规则', generatedElementId('answer', 2) === 'g:answer:2' && parseGeneratedElementId('u:abc') === null)
 
 // —— 4. 导出 ——

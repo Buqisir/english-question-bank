@@ -1,19 +1,22 @@
 // 课件台的题库数据（BUB-474）：沿用整卷页已有的只读接口，不加服务端接口。
-// - 卷子资产、阅读讲评：整卷页打开接口（loadPaperBrowseOpen，legacyAnalysis 里带阅读分析）；
-// - 阅读原卷划线、加粗：同一接口里的规范卷消费计划，按整卷页同一个投影取这组；
-// - 语法填空讲评：整卷页讲评态同一份只读文件 `${assetBase}/analyses/grammar-fill-analysis-v1.json`。
+// - 卷子资产：整卷页打开接口（loadPaperBrowseOpen）。接口里的 legacyAnalysis 只给老卷用，规范卷上是空的，不从那里取讲评；
+// - 合段、阅读原卷划线和选项图：同一接口里的规范卷消费计划，按整卷页同一个投影取这组；
+// - 讲评：整卷页讲评态同一份只读文件 `${assetBase}/analyses/*.json`。
 // 取不到讲评就当没讲评（生成函数只出有数据的页），不报错。
 import type { AuthLease } from '../../auth/session.ts'
 import { apiFetchKeepingNetworkErrors } from '../../services/httpClient.ts'
 import { loadPaperBrowseOpen } from '../paper-browse/paperBrowseOpenClient.ts'
 import { deckGroupKind, deckSourceFromPaper } from '../../../../shared/deck/source.mjs'
 import { projectCanonicalConsumerGroup } from '../../../../shared/paper-canonical/consumerProjection.mjs'
+import { canonicalGroupBlocks } from '../../../../shared/analysis/joinedPassage.mjs'
 import { canonicalModeForGroup } from '../paper-intelligence/canonicalConsumptionClient.ts'
-import type { DeckPaperAssetInput, DeckSource } from '../../../../shared/deck/source.d.mts'
+import type { DeckGroupKind, DeckPaperAssetInput, DeckSource } from '../../../../shared/deck/source.d.mts'
 
 export type DeckSourceLoad =
   | { status: 'ready'; source: DeckSource }
   | { status: 'unsupported' }
+
+const ANALYSIS_FILES = { reading: 'reading-choice-analysis-v1.json', 'grammar-fill': 'grammar-fill-analysis-v1.json' }
 
 /** 这组题在题库里的页面（扫码回到题库）。 */
 export function deckGroupUrl(paperId: string, groupId: string) {
@@ -29,34 +32,35 @@ export async function loadDeckSource(paperId: string, groupId: string, lease: Au
   const asset = open.sourceAsset as unknown as DeckPaperAssetInput
   const kind = deckGroupKind(asset, groupId)
   if (!kind) return { status: 'unsupported' }
-  let grammarFillAnalysis: unknown = null
-  if (kind === 'grammar-fill') {
-    try {
-      const response = await apiFetchKeepingNetworkErrors(`${open.resolvedBase}/analyses/grammar-fill-analysis-v1.json`, { signal })
-      grammarFillAnalysis = response.ok ? await response.json() : null
-    } catch (error) {
-      if (signal.aborted) throw error
-      grammarFillAnalysis = null
-    }
+  let analysis: unknown = null
+  try {
+    const response = await apiFetchKeepingNetworkErrors(`${open.resolvedBase}/analyses/${ANALYSIS_FILES[kind]}`, { signal })
+    analysis = response.ok ? await response.json() : null
+  } catch (error) {
+    if (signal.aborted) throw error
   }
   signal.throwIfAborted()
   const source = deckSourceFromPaper({
-    canonicalGroup: kind === 'reading' ? readingCanonicalGroup(open.canonicalConsumption, groupId) : null,
+    ...canonicalContent(open.canonicalConsumption, kind, groupId),
     asset,
     groupId,
-    readingAnalysis: kind === 'reading' ? open.readingAnalysis : null,
-    grammarFillAnalysis,
+    readingAnalysis: kind === 'reading' ? analysis : null,
+    grammarFillAnalysis: kind === 'grammar-fill' ? analysis : null,
     qrUrl: deckGroupUrl(paperId, groupId),
   })
+  if (source?.unplaced.length) console.error(`[deck-unplaced] ${groupId}: ${source.unplaced.join(' | ')}`)
   return source ? { status: 'ready', source } : { status: 'unsupported' }
 }
 
-/** 阅读这组的规范卷投影（原卷划线、加粗用，和整卷页同一个投影）；投影不出来就不画划线，不报错。 */
-function readingCanonicalGroup(consumption: Parameters<typeof canonicalModeForGroup>[0], groupId: string) {
+/** 这组的规范卷段落块（合段用）和阅读投影（划线、加粗、标题、选项图用，和整卷页同一个投影）；取不到就按资产原文出，不报错。 */
+function canonicalContent(consumption: Parameters<typeof canonicalModeForGroup>[0], kind: DeckGroupKind, groupId: string): Pick<Parameters<typeof deckSourceFromPaper>[0], 'canonicalBlocks' | 'canonicalGroup'> {
   try {
-    if (canonicalModeForGroup(consumption, 'reading', groupId) !== 'canonical') return null
-    return projectCanonicalConsumerGroup({ consumption, familyContractId: 'reading', groupId }) as Parameters<typeof deckSourceFromPaper>[0]['canonicalGroup']
+    if (canonicalModeForGroup(consumption, kind, groupId) !== 'canonical') return {}
+    return {
+      canonicalBlocks: canonicalGroupBlocks(consumption, kind, groupId),
+      canonicalGroup: kind === 'reading' ? projectCanonicalConsumerGroup({ consumption, familyContractId: 'reading', groupId }) as Parameters<typeof deckSourceFromPaper>[0]['canonicalGroup'] : null,
+    }
   } catch {
-    return null
+    return {}
   }
 }

@@ -35,6 +35,9 @@
 - 段落位置和讲评册同一套（shared/analysis/readingProse.mjs 的 passagePlace，讲评册和讲评屏也用它）：标题、小标题不算段，分节文章用小标题。
 - 讲评文字里的段落记号 `[[paragraphId]]`、`[[paragraphId|原文词]]` 换成段落位置（再加「首句」等），不会印到页上和备注里
   （用 shared/analysis/readingProse.mjs 的 PARAGRAPH_TOKEN 和分句，和讲评册一致）。
+- 原卷换页断开的段先按规范卷接上（ADR-0031，shared/analysis/joinedPassage.mjs），再整理题目、依据和结构；讲评写着后半段旧 id 的也认。
+- 讲评里在原文找不到的依据、结构行记在 `DeckSource.unplaced`，取数层打到控制台（`[deck-unplaced]`），不印到课件上。
+- 选项是图的题：四张图嵌进题目页，先用清晰版；太大或格式 PowerPoint 不认时写「〔图：见原卷〕」。指纹用图的编号，文字选项的指纹规则不变。
 - 原卷划线、加粗：资产的段落是纯文字，划线只在规范卷投影（canonicalGroup）里有；调用方给了才画。
   整段是图表记号 `[表:…]` / `[图:…]` 时印「〔表格：见原卷〕」「〔图：见原卷〕」。
 - 「扫码回到题库」页只在给了 qrImage（先用 loadDeckQrImage 生成）时出；没图就不出这一页。

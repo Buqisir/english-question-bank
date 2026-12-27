@@ -42,7 +42,6 @@ db.close()
 const capture = JSON.parse(readFileSync(path.join(store, paperId, 'versions/v1/paper-asset.json'), 'utf8'))
 const asset = JSON.parse(Buffer.from(capture.documents.find(row => row.roles.includes('asset-projection')).encodedBytes, 'base64'))
 const analysesDir = path.join(rootDir, 'test-fixtures/retired-paper-assets/paper-zj-2024-jan/latest/analyses/')
-const readingAnalysis = JSON.parse(readFileSync(path.join(analysesDir, 'reading-choice-analysis-v1.json'), 'utf8'))
 const actors = {
   open: null,
   owner: { id: 'fixture-owner', username: 'Owner', role: 'owner', accountKind: 'human' },
@@ -54,6 +53,7 @@ await vite.listen()
 const origin = vite.resolvedUrls.local[0].replace(/\/$/u, '')
 const deckUrl = `${origin}/?view=deck&paperId=${paperId}&groupId=${groupId}`
 
+// 打开接口照线上来：规范卷的 legacyAnalysis 恒为空，讲评只能从 /paper-assets/…/analyses/ 取（BUB-725）。
 async function preparePage(context, role, { external, scripts, errors }) {
   const page = await context.newPage()
   page.setDefaultTimeout(20000)
@@ -71,7 +71,7 @@ async function preparePage(context, role, { external, scripts, errors }) {
     const url = new URL(route.request().url())
     if (url.pathname === '/api/auth/me') return route.fulfill({ json: actor ? { authRequired: true, user: actor } : { authRequired: false, user: null } })
     if (url.pathname === '/api/paper-browse/open') {
-      return fulfillPaperBrowseOpenScreen(route, { asset, consumption, legacyAnalysis: { 'reading-choice-analysis-v1.json': readingAnalysis }, ...(actorScope && { actorScope }) })
+      return fulfillPaperBrowseOpenScreen(route, { asset, consumption, legacyAnalysis: {}, ...(actorScope && { actorScope }) })
     }
     if (url.pathname === '/api/question-groups') return route.fulfill({ json: { questionGroups: [] } })
     if (url.pathname === '/api/draft-papers/current') return route.fulfill({ json: { draftSummary: null } })
@@ -171,6 +171,9 @@ async function run(browserType, { label, launch = {}, optional = false }) {
     await until(async () => (await ids()).includes('g:answer:1'))
     const shownIds = await ids()
     // 每题一页是双栏：原文段一直在，依据框是答案的一部分（藏答案时不画）。
+    // 讲评真的取到了：没有讲评时答案框只有「答案 X」，也没有依据框和结构页（BUB-725）。
+    check(`${label}：有讲评的卷，课件带上讲评（结构页、依据、讲解）`, kinds.some(kind => kind.includes('结构'))
+      && shownIds.includes('g:evidence:1') && (await stage.locator('[id$="g:answer:1"]').innerText()).length > 30, `${kinds.join('|')} / ${await stage.locator('[id$="g:answer:1"]').innerText()}`)
     check(`${label}：每题一页有原文段和依据框`, hiddenIds.includes('g:paragraph:1') && !hiddenIds.includes('g:evidence:1')
       && shownIds.includes('g:paragraph:1') && shownIds.includes('g:evidence:1'), `${hiddenIds} / ${shownIds}`)
     check(`${label}：藏起和显示答案`, !hiddenIds.includes('g:answer:1') && shownIds.includes('g:answer:1'), `${hiddenIds} / ${shownIds}`)

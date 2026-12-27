@@ -5,7 +5,9 @@ import { resolveFigureMarker } from '../figures/resolveFigureMarker.mjs'
 import { displaysBold } from '../papersurface/sourceMarks.mjs'
 // 讲评文字里的段落记号 [[paragraphId]]、[[paragraphId|原文词]]：和讲评册（server/exports/companion-analysis）同一套规则和分句。
 import { PARAGRAPH_TOKEN, isTableCell, passagePlace, passageSentences, sentenceOfWords } from '../analysis/readingProse.mjs'
-import { figureEvidenceTexts } from '../analysis/figureEvidence.mjs'
+import { figureEvidenceTexts, isFigureEvidence } from '../analysis/figureEvidence.mjs'
+import { withJoinedPassage } from '../analysis/joinedPassage.mjs'
+import { findQuoteRange } from '../paper-selection/indexText.mjs'
 import { isAdverbAnswer } from '../grammar-single-blank/labels.mjs'
 import { GRAMMAR_POINT_LABELS, SKILL_LABELS, TRAP_LABELS } from './labels.mjs'
 import { deckGroupKind } from './groupKind.mjs'
@@ -23,13 +25,25 @@ const isObject = value => value !== null && typeof value === 'object' && !Array.
 const text = value => (typeof value === 'string' ? value : '')
 const clean = value => text(value).replace(/\s+/gu, ' ').trim()
 
+/** 段落 id → 段落。合过的段（ADR-0031）用哪一半的 id 都找得到：讲评可能写在合段之前。 */
+function paragraphIndex(paragraphs) {
+  return new Map(paragraphs.flatMap(paragraph => [...(paragraph.parts ?? []).map(part => [part.id, paragraph]), [paragraph.id, paragraph]]))
+}
+
+/** 依据句在段落里的位置 [start, end)；讲评写的是后半段的 id 时先从后半段找起。找不到是 null。 */
+function quoteRange(paragraph, paragraphId, quote) {
+  const from = paragraph.parts?.find(part => part.id === paragraphId)?.start ?? 0
+  const hit = from > 0 ? findQuoteRange(paragraph.text.slice(from), quote) : null
+  return hit ? hit.map(at => at + from) : findQuoteRange(paragraph.text, quote)
+}
+
 /**
  * 讲评文字（讲解、错项说明、段落大意、语法讲解）里的段落记号换成学生看得懂的位置：
  * [[paragraphId]] → 段落位置（「第 3 段」、分节文章的小标题、「标题」），[[paragraphId|原文词]] 再加「首句 / 末句 / 第 M 句」；
  * 位置和分句都和讲评册一致（shared/analysis/readingProse.mjs）。认不出的段落写「原文」，残留的 [[ ]] 去掉。
  */
 export function deckProseResolver(paragraphs) {
-  const byId = new Map(paragraphs.map(paragraph => [paragraph.id, paragraph]))
+  const byId = paragraphIndex(paragraphs)
   return value => {
     const source = clean(value)
     if (!source) return ''
@@ -90,6 +104,26 @@ function canonicalNodes(canonicalGroup) {
   return new Map(blocks.filter(block => block?.kind === 'paragraph' && typeof block.nodeId === 'string').map(block => [block.nodeId, block.inlines]))
 }
 
+// 图只嵌 PowerPoint 都认的两种格式；一题四张合起来超过这个字符数（base64）就换小图，再不行写「见原卷」。
+const FIGURE_TYPES = new Set(['image/png', 'image/jpeg'])
+const FIGURE_SET_MAX_CHARS = 900_000
+
+/** 选项是图的题：规范卷里四个选项的图 { id, src, width, height }；不是这种题时为 null，嵌不了图时 src 为 null。 */
+function optionFigures(canonicalGroup, questionId) {
+  const question = (Array.isArray(canonicalGroup?.questions) ? canonicalGroup.questions : []).find(entry => entry?.questionId === questionId)
+  const figures = new Map((question?.options ?? []).filter(option => option?.figure).map(option => [option.label, option.figure]))
+  if (!figures.size) return null
+  const usable = artifact => FIGURE_TYPES.has(artifact?.mimeType) && text(artifact.encodedBytes) && artifact.pixelWidth > 0 && artifact.pixelHeight > 0
+  const list = [...figures]
+  // 和整卷页一样先用清晰版。
+  const picked = [list.map(([, figure]) => figure.mediaArtifact?.displayVariant), list.map(([, figure]) => figure.mediaArtifact)]
+    .find(set => set.every(usable) && set.reduce((sum, artifact) => sum + artifact.encodedBytes.length, 0) <= FIGURE_SET_MAX_CHARS)
+  return new Map(list.map(([label, figure], index) => {
+    const artifact = picked?.[index]
+    return [label, { id: figure.mediaId, src: artifact ? `data:${artifact.mimeType};base64,${artifact.encodedBytes}` : null, width: artifact?.pixelWidth, height: artifact?.pixelHeight }]
+  }))
+}
+
 const SECTION = /^reading\s+([a-d])$/iu
 function groupTitleOf(group, kind) {
   if (kind === 'grammar-fill') return '语法填空'
@@ -103,13 +137,22 @@ function wordCount(paragraphs) {
   return paragraphs.reduce((sum, paragraph) => sum + (paragraph.text.match(/[A-Za-z]+(?:[-'’][A-Za-z]+)*/gu)?.length ?? 0), 0)
 }
 
-function readingQuestions(asset, group, paragraphs, analysis, prose) {
-  const byId = new Map(paragraphs.map(paragraph => [paragraph.id, paragraph]))
+function readingQuestions(asset, group, paragraphs, analysis, prose, canonicalGroup, unplaced) {
+  const byId = paragraphIndex(paragraphs)
   const analyses = isObject(analysis?.questions) ? analysis.questions : {}
   return (group.questionIds ?? []).map(questionId => {
     const question = asset.content.questions[questionId]
     if (!question) return null
     const options = (question.options ?? []).map(option => ({ label: clean(option.label), text: clean(option.text) }))
+    const hasFigureOptions = options.some(option => !option.text)
+    const figureByLabel = hasFigureOptions ? optionFigures(canonicalGroup, questionId) : null
+    const allFigures = options.every(option => !option.text && figureByLabel?.get(option.label)?.src)
+    for (const option of options) {
+      if (option.text) continue
+      const figure = figureByLabel?.get(option.label)
+      if (allFigures) option.figure = { src: figure.src, width: figure.width, height: figure.height }
+      else option.text = '〔图：见原卷〕'
+    }
     const a = isObject(analyses[questionId]) ? analyses[questionId] : null
     const optionAnalysis = Array.isArray(a?.optionAnalysis) ? a.optionAnalysis : []
     for (const option of options) {
@@ -121,8 +164,14 @@ function readingQuestions(asset, group, paragraphs, analysis, prose) {
     const evidenceList = Array.isArray(correct?.evidence) ? correct.evidence : []
     const evidence = [...evidenceList]
       .sort((x, y) => (y?.role === 'primary') - (x?.role === 'primary'))
-      .map(entry => ({ paragraphId: entry?.paragraphId, place: byId.get(entry?.paragraphId)?.place, quote: clean(entry?.quote) }))
-      .filter(entry => entry.place && entry.quote)
+      .flatMap(entry => {
+        const quote = clean(entry?.quote)
+        if (!quote || isFigureEvidence(entry)) return []
+        const paragraph = byId.get(entry.paragraphId)
+        const range = paragraph ? quoteRange(paragraph, entry.paragraphId, quote) : null
+        if (!range) unplaced.push(`第 ${question.questionNo} 题依据：${quote}`)
+        return paragraph ? [{ paragraphId: paragraph.id, place: paragraph.place, quote, ...(range ? { start: range[0], end: range[1] } : {}) }] : []
+      })
     const figures = figureEvidenceTexts(evidenceList).map(text => `见图：${text}`)
     const traps = optionAnalysis
       .filter(entry => entry?.status && entry.status !== 'correct' && isObject(entry.trap))
@@ -146,7 +195,10 @@ function readingQuestions(asset, group, paragraphs, analysis, prose) {
       evidence,
       ...(figures.length ? { figures } : {}),
       traps,
-      fingerprint: questionFingerprint({ family: 'reading', stem: question.stem ?? '', options }),
+      // 选项是图时没有文字可算，用图的编号（文字选项的指纹规则不动）。
+      fingerprint: hasFigureOptions
+        ? hex16(`deck-figure-question-v1\n${normalizeContentText(question.stem)}\n${options.map(({ label, text: words }) => figureByLabel?.get(label)?.id ?? words).join('\n')}`)
+        : questionFingerprint({ family: 'reading', stem: question.stem ?? '', options }),
     }
   }).filter(Boolean)
 }
@@ -204,6 +256,12 @@ function vocabItems(vocabulary, groupId) {
     .filter(item => item.headword)
 }
 
+/** 同一段的两条说明连成一条。 */
+function joinNotes(first, second) {
+  if (!first || !second || first === second) return first || second || null
+  return /[。！？；]$/u.test(first) ? `${first}${second}` : `${first}；${second}`
+}
+
 export function deckSourceFingerprint(source) {
   const body = [
     source.kind,
@@ -219,9 +277,18 @@ export function deckSourceFromPaper(input) {
   const groupId = input?.groupId
   const kind = deckGroupKind(asset, groupId)
   if (!kind) return null
-  const group = asset.content.groups[groupId]
+  // 原卷换页断开的段在规范卷里合过，资产里还是两半：和整卷页、讲评册一样先接上（ADR-0031）。
+  const joined = withJoinedPassage(asset.content.groups[groupId], input.canonicalBlocks)
+  const roles = new Map((input.canonicalGroup?.blocks ?? []).filter(block => block?.role === 'title' || block?.role === 'subtitle').map(block => [block.nodeId, block.role]))
+  const group = !roles.size ? joined : { ...joined, passage: { ...joined.passage, paragraphs: joined.passage.paragraphs
+    .map(paragraph => (roles.has(paragraph.paragraphId) ? { ...paragraph, role: roles.get(paragraph.paragraphId) } : paragraph)) } }
   const paragraphs = (group.passage?.paragraphs ?? [])
-    .map(paragraph => ({ id: paragraph.paragraphId, text: figurePlaceholder(clean(paragraph.text)) }))
+    .map(paragraph => ({
+      id: paragraph.paragraphId,
+      text: figurePlaceholder(clean(paragraph.text)),
+      // 每一半在整理过空白的段落里从哪里开始。
+      ...(paragraph.parts ? { parts: paragraph.parts.map(part => ({ id: part.paragraphId, start: clean(`${Array.from(paragraph.text).slice(0, part.start).join('')}|`).length - 1 })) } : {}),
+    }))
     .filter(paragraph => paragraph.text)
     // place：和讲评册一样的段落位置（标题、小标题不算段）；算不出时写「原文」。
     .map((paragraph, index) => ({ ...paragraph, no: index + 1, place: passagePlace(group, paragraph.id) || '原文' }))
@@ -229,21 +296,28 @@ export function deckSourceFromPaper(input) {
   const reading = kind === 'reading' && READING_ANALYSIS_VERSIONS.has(input.readingAnalysis?.schemaVersion) ? input.readingAnalysis : null
   const grammar = kind === 'grammar-fill' && GRAMMAR_ANALYSIS_VERSIONS.has(input.grammarFillAnalysis?.schemaVersion) ? input.grammarFillAnalysis : null
   const prose = deckProseResolver(paragraphs)
-  const questions = kind === 'reading' ? readingQuestions(asset, group, paragraphs, reading, prose) : []
+  // 讲评里对不上原文的地方：不悄悄丢，交给调用方报出来。
+  const unplaced = []
+  const questions = kind === 'reading' ? readingQuestions(asset, group, paragraphs, reading, prose, input.canonicalGroup, unplaced) : []
   const blanks = kind === 'grammar-fill' ? grammarBlanks(asset, group, paragraphs, grammar, prose) : []
   const nodesById = kind === 'reading' ? canonicalNodes(input.canonicalGroup) : null
   const groupAnalysis = (reading ?? grammar)?.groups?.[groupId]
   const numbers = kind === 'reading' ? questions.map(question => question.no)
     : (group.questionIds ?? []).map(id => asset.content.questions[id]?.questionNo).filter(Number.isInteger)
-  const placeOf = new Map(paragraphs.map(paragraph => [paragraph.id, paragraph.place]))
-  const structure = (Array.isArray(groupAnalysis?.discourseStructure?.paragraphs) ? groupAnalysis.discourseStructure.paragraphs : [])
-    // 讲评里的段落对不上原文时丢掉这一行（按顺序数的段号可能和讲评册差一段）。
-    .map(entry => ({
-      place: placeOf.get(entry?.paragraphId) ?? null,
-      summary: prose(entry?.summary),
-      function: prose(entry?.function) || null,
-    }))
-    .filter(entry => entry.place && entry.summary)
+  const byId = paragraphIndex(paragraphs)
+  const structure = []
+  for (const entry of Array.isArray(groupAnalysis?.discourseStructure?.paragraphs) ? groupAnalysis.discourseStructure.paragraphs : []) {
+    const row = { paragraph: byId.get(entry?.paragraphId), summary: prose(entry?.summary), function: prose(entry?.function) || null }
+    if (!row.summary) continue
+    // 讲评里的段落对不上原文时不列这一行（按顺序数的段号可能和讲评册差一段）。
+    if (!row.paragraph) { unplaced.push(`篇章结构：${row.summary}`); continue }
+    const last = structure.at(-1)
+    // 讲评写在合段之前时，同一段有两行：并成一行。
+    if (last?.paragraph === row.paragraph) {
+      last.summary = joinNotes(last.summary, row.summary)
+      last.function = joinNotes(last.function, row.function)
+    } else structure.push(row)
+  }
   const source = {
     paperId: asset.paper.paperId,
     groupId,
@@ -259,11 +333,12 @@ export function deckSourceFromPaper(input) {
       const runs = markedRuns(paragraph, nodesById)
       return { id: paragraph.id, no: paragraph.no, place: paragraph.place, text: paragraph.text, ...(runs ? { runs } : {}) }
     }),
-    structure,
+    structure: structure.map(({ paragraph, ...row }) => ({ place: paragraph.place, ...row })),
     questions,
     blanks,
     sentences: Array.isArray(input.sentences) ? input.sentences : [],
     vocab: vocabItems(input.vocabulary, groupId),
+    unplaced,
     qrUrl: typeof input.qrUrl === 'string' && /^https:\/\//u.test(input.qrUrl) ? input.qrUrl : null,
   }
   if (!numbers.length) source.questionRange = { from: 0, to: 0 }

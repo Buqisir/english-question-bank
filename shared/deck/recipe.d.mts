@@ -4,7 +4,7 @@
 export declare const DECK_CANVAS: Readonly<{ width: 1000; height: 562.5; ratio: 0.5625 }>
 export declare const DECK_SCHEMA_VERSION: 1
 /** 配方上限：单份序列化后 ≤ 512 KB、≤ 80 页。 */
-export declare const DECK_LIMITS: Readonly<{ maxBytes: 524288; maxPages: 80 }>
+export declare const DECK_LIMITS: Readonly<{ maxBytes: 1572864; maxPages: 80 }>
 
 export type DeckPageKind =
   | 'cover' | 'structure' | 'passage' | 'question' | 'distractor'

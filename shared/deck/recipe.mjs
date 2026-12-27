@@ -2,7 +2,8 @@
 
 export const DECK_CANVAS = Object.freeze({ width: 1000, height: 562.5, ratio: 0.5625 })
 export const DECK_SCHEMA_VERSION = 1
-export const DECK_LIMITS = Object.freeze({ maxBytes: 512 * 1024, maxPages: 80 })
+// 一题四张选项图最多约 0.9 MB（source.mjs 的 FIGURE_SET_MAX_CHARS），再加文字页。
+export const DECK_LIMITS = Object.freeze({ maxBytes: 1536 * 1024, maxPages: 80 })
 export const DECK_PAGE_KINDS = Object.freeze([
   'cover', 'structure', 'passage', 'question', 'distractor', 'sentence', 'vocab', 'grammar', 'qr', 'text', 'blank',
 ])

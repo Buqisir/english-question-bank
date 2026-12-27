@@ -8,7 +8,8 @@ export type { DeckGroupKind }
 /** no：出现顺序；place：和讲评册一样的段落位置（「第 3 段」、分节文章的小标题、「标题」「小标题」，算不出时「原文」）。 */
 export type DeckParagraph = { id: string; no: number; place: string; text: string; runs?: { text: string; underline: boolean; bold: boolean }[] }
 
-export type DeckOption = { label: string; text: string; translationZh?: string }
+/** figure：选项是图时有（data URL），这时 text 为空；图嵌不了时没有 figure，text 写「〔图：见原卷〕」。 */
+export type DeckOption = { label: string; text: string; translationZh?: string; figure?: { src: string; width: number; height: number } }
 
 export type DeckTrap = {
   label: string
@@ -29,8 +30,8 @@ export type DeckQuestion = {
   options: DeckOption[]
   /** 正确选项字母；卷子没有答案时为 null（这时不出答案元素）。 */
   answer: string | null
-  /** 依据句：所在段号和原句；第一条是主依据。 */
-  evidence: { paragraphId: string; place: string; quote: string }[]
+  /** 依据句：所在段号和原句；第一条是主依据。start、end 是它在段落文字里的位置，对不上时没有。 */
+  evidence: { paragraphId: string; place: string; quote: string; start?: number; end?: number }[]
   traps: DeckTrap[]
   /** 题目内容指纹（shared/content-fingerprint 的 questionFingerprint）。 */
   fingerprint: string
@@ -82,6 +83,8 @@ export type DeckSource = {
   blanks: DeckBlank[]
   sentences: DeckSentence[]
   vocab: DeckVocabItem[]
+  /** 讲评里在原文找不到的依据句、篇章结构行（给检查和控制台看，不印到课件上）。 */
+  unplaced: string[]
   /** 二维码地址（这组题在题库里的页面）；为 null 时不出 qr 页。 */
   qrUrl: string | null
   /** 题组内容指纹：原文、题目、空的指纹合起来的哈希。 */
@@ -114,12 +117,14 @@ export type DeckPaperAssetInput = {
   [key: string]: unknown
 }
 
+type DeckFigureArtifact = { mimeType: string; encodedBytes?: string; pixelWidth: number; pixelHeight: number }
+
 export type DeckSourceInput = {
   asset: DeckPaperAssetInput
   groupId: string
   /** 卷名；不给时用 asset.paper.title。 */
   paperTitle?: string | null
-  /** analyses/reading-choice-analysis-v1.json（整卷页打开接口的 legacyAnalysis 里有）。 */
+  /** analyses/reading-choice-analysis-v1.json。 */
   readingAnalysis?: unknown
   /** analyses/grammar-fill-analysis-v1.json。 */
   grammarFillAnalysis?: unknown
@@ -129,18 +134,22 @@ export type DeckSourceInput = {
   sentences?: DeckSentence[] | null
   /** 这组题页面的 https 地址（二维码指向它）；还要在生成时给 qrImage，才出「扫码」页。 */
   qrUrl?: string | null
+  /** 这组题的规范卷段落块（shared/analysis/joinedPassage.mjs 的 canonicalGroupBlocks）：把原卷换页断开的段接上。 */
+  canonicalBlocks?: ReadonlyArray<unknown> | null
   /**
    * 规范卷投影里这组阅读的输出（shared/paper-canonical 的 projectCanonicalConsumerGroup）：
    * 用它顶层 paragraph 块的 inlines[].marks 画原卷划线、加粗：block.nodeId 对资产段落 id、文字和资产原文一致才用；不给就没有划线。
+   * role 用来认标题、小标题；questions 里选项的图用来出图选项。
    */
-  canonicalGroup?: { blocks?: readonly { kind: string; nodeId?: string; inlines?: readonly { kind: string; text?: string; marks?: readonly ('bold' | 'underline')[] }[] }[] } | null
+  canonicalGroup?: { blocks?: readonly { kind: string; nodeId?: string; role?: string; inlines?: readonly { kind: string; text?: string; marks?: readonly ('bold' | 'underline')[] }[] }[]
+    questions?: readonly { questionId: string; options: readonly { label: string; figure?: { mediaId: string; mediaArtifact: DeckFigureArtifact & { displayVariant?: DeckFigureArtifact } } }[] }[] } | null
 }
 
 /**
  * 讲评文字里的段落记号换成位置：[[paragraphId]] → 「第 N 段」，[[paragraphId|原文词]] → 「第 N 段首句 / 末句 / 第 M 句」
  * （分句和讲评册同一套），认不出的写「原文」。deckSourceFromPaper 已对讲解、错项说明、段落大意、语法讲解都用过。
  */
-export declare function deckProseResolver(paragraphs: readonly { id: string; place: string; text: string }[]): (value: unknown) => string
+export declare function deckProseResolver(paragraphs: readonly { id: string; place: string; text: string; parts?: readonly { id: string }[] }[]): (value: unknown) => string
 
 /** 转出 ./groupKind.mjs 的同名函数；页面请直接引 groupKind.mjs（不带依赖）。 */
 export declare function deckGroupKind(asset: DeckPaperAssetInput, groupId: string): DeckGroupKind | null

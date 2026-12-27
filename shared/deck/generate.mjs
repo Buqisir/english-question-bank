@@ -368,21 +368,37 @@ function passagePages(ctx, source) {
   return pages
 }
 
-/** 依据所在段放不下时，只留含依据句的那几句，前后加省略号（保留原卷划线）。 */
-function evidenceWindow(paragraph, quote, keep) {
-  const text = paragraph.text
-  const spans = sentenceSpans(text)
-  const hit = Math.max(0, spans.findIndex(({ start, end }) => {
-    const sentence = text.slice(start, end)
-    return quote && (sentence.includes(quote.slice(0, 40)) || quote.includes(sentence.slice(0, 40)))
-  }))
-  const from = Math.max(0, hit - keep)
-  const to = Math.min(spans.length, hit + keep + 1)
+/** 依据所在段放不下时，只留含依据句的那几句（依据可能跨句），前后加省略号（保留原卷划线）。 */
+function evidenceWindow(paragraph, evidence, keep) {
+  const spans = sentenceSpans(paragraph.text)
+  const hits = spans.flatMap(({ start, end }, index) => (start < (evidence.end ?? 0) && end > (evidence.start ?? 0) ? [index] : []))
+  const from = Math.max(0, (hits[0] ?? 0) - keep)
+  const to = Math.min(spans.length, (hits.at(-1) ?? 0) + keep + 1)
   return [
     ...(from > 0 ? [run('… ')] : []),
     ...paragraphRuns(paragraph, spans[from].start, spans[to - 1].end),
     ...(to < spans.length ? [run(' …')] : []),
   ]
+}
+
+/** 图选项：窄栏两行两列，整宽一行四列；四张同一个比例，不改相对大小。 */
+function figureOptions(ctx, options, { left, top, width, height }) {
+  const cols = width > 600 ? options.length : 2
+  const rows = Math.ceil(options.length / cols)
+  const labelWidth = 44
+  const cellWidth = (width - GAP * (cols - 1)) / cols
+  const cellHeight = (height - GAP * (rows - 1)) / rows
+  const scale = Math.min((cellWidth - labelWidth) / Math.max(...options.map(option => option.figure.width)), cellHeight / Math.max(...options.map(option => option.figure.height)))
+  const rowHeights = Array.from({ length: rows }, (_, row) => Math.max(38, ...options.slice(row * cols, (row + 1) * cols).map(option => option.figure.height * scale)))
+  const elements = options.flatMap((option, index) => {
+    const x = left + (index % cols) * (cellWidth + GAP)
+    const y = top + rowHeights.slice(0, Math.floor(index / cols)).reduce((sum, value) => sum + value + GAP, 0)
+    return [
+      fitText(ctx, 'option', index + 1, { left: x, top: y, width: labelWidth, paragraphs: [[run(`${option.label}.`, { bold: true })]], size: 16, lineHeight: 1 }),
+      { id: generatedElementId('option-figure', index + 1), type: 'image', left: x + labelWidth, top: y, width: option.figure.width * scale, height: option.figure.height * scale, rotate: 0, fixedRatio: true, src: option.figure.src },
+    ]
+  })
+  return { elements, bottom: top + rowHeights.reduce((sum, value) => sum + value, 0) + GAP * (rows - 1) }
 }
 
 function questionPage(ctx, source, question) {
@@ -403,15 +419,25 @@ function questionPage(ctx, source, question) {
   const answerParagraphs = question.answer
     ? [[run('答案 ', { bold: true, color: C.answer }), run(question.answer, { bold: true, color: C.answer })], ...(question.focus ? [[run(question.focus)]] : []), ...(question.figures ?? []).map(text => [run(text)])]
     : null
+  const figures = question.options.length > 0 && question.options.every(option => option.figure)
   let optionsEl = null
   let answerEl = null
-  for (const [optionSize, answerSize] of [[18, 15], [17, 14], [16, 14], [15, 13], [14, 12], [13, 12]]) {
+  if (figures) {
+    // 选项是图：答案框贴着内容区底边，图用剩下的高度。
+    if (answerParagraphs) {
+      answerEl = fitText(ctx, 'answer', 1, { left: rightLeft, top: 0, width: rightWidth, paragraphs: answerParagraphs, size: [15, 14, 13, 12], lineHeight: 1.45, fill: C.answerBg, maxHeight: avail / 2 })
+        ?? fitText(ctx, 'answer', 1, { left: rightLeft, top: 0, width: rightWidth, paragraphs: answerParagraphs, size: 12, lineHeight: 1.35, fill: C.answerBg })
+    }
+    const grid = figureOptions(ctx, question.options, { left: rightLeft, top: contentTop, width: rightWidth, height: avail - (answerEl ? answerEl.height + GAP : 0) })
+    elements.push(...grid.elements)
+    if (answerEl) answerEl.top = grid.bottom + GAP
+  } else for (const [optionSize, answerSize] of [[18, 15], [17, 14], [16, 14], [15, 13], [14, 12], [13, 12]]) {
     optionsEl = fitText(ctx, 'options', 1, { left: rightLeft, top: contentTop, width: rightWidth, paragraphs: optionParagraphs, size: optionSize, lineHeight: 1.45 })
     answerEl = answerParagraphs ? fitText(ctx, 'answer', 1, { left: rightLeft, top: optionsEl.top + optionsEl.height + GAP, width: rightWidth, paragraphs: answerParagraphs, size: answerSize, lineHeight: 1.45, fill: C.answerBg }) : null
     const bottom = answerEl ? answerEl.top + answerEl.height : optionsEl.top + optionsEl.height
     if (bottom <= CONTENT_BOTTOM) break
   }
-  elements.push(optionsEl)
+  if (optionsEl) elements.push(optionsEl)
   if (answerEl) { elements.push(answerEl); answers.push(answerEl.id) }
 
   // 左栏：依据所在段 + 依据框。
@@ -423,7 +449,7 @@ function questionPage(ctx, source, question) {
     for (const size of [16, 15, 14, 13, 12]) {
       evidenceEl = fitText(ctx, 'evidence', 1, { left: MARGIN, top: 0, width: 430, paragraphs: evidenceParagraphs, size: Math.min(size, 15), lineHeight: 1.45, fill: C.answerBg })
       const room = avail - evidenceEl.height - GAP
-      for (const runs of [paragraphRuns(paragraph), evidenceWindow(paragraph, evidence.quote, 2), evidenceWindow(paragraph, evidence.quote, 1), evidenceWindow(paragraph, evidence.quote, 0)]) {
+      for (const runs of [paragraphRuns(paragraph), evidenceWindow(paragraph, evidence, 2), evidenceWindow(paragraph, evidence, 1), evidenceWindow(paragraph, evidence, 0)]) {
         paragraphEl = fitText(ctx, 'paragraph', 1, {
           left: MARGIN, top: contentTop, width: 430,
           paragraphs: [[run(paragraph.place, { color: C.muted })], runs],
@@ -434,7 +460,7 @@ function questionPage(ctx, source, question) {
       if (paragraphEl) break
     }
     if (!paragraphEl) {
-      paragraphEl = fitText(ctx, 'paragraph', 1, { left: MARGIN, top: contentTop, width: 430, paragraphs: [[run(paragraph.place, { color: C.muted })], evidenceWindow(paragraph, evidence.quote, 0)], size: 12, lineHeight: 1.4 })
+      paragraphEl = fitText(ctx, 'paragraph', 1, { left: MARGIN, top: contentTop, width: 430, paragraphs: [[run(paragraph.place, { color: C.muted })], evidenceWindow(paragraph, evidence, 0)], size: 12, lineHeight: 1.4 })
     }
     evidenceEl.top = paragraphEl.top + paragraphEl.height + GAP
     if (evidenceEl.top + evidenceEl.height > CONTENT_BOTTOM) {
@@ -456,7 +482,7 @@ function questionPage(ctx, source, question) {
 
 function distractorPages(ctx, source, question) {
   if (!question.traps.length) return []
-  const rows = question.traps.map(trap => [`${trap.label}. ${trap.text}`, trap.type ?? '—', trap.note])
+  const rows = question.traps.map(trap => [trap.text ? `${trap.label}. ${trap.text}` : `${trap.label}（图）`, trap.type ?? '—', trap.note])
   // 行多放不下一页时分页，每页 ref 带 part；全部保留。
   return tablePages(ctx, source, 'distractor', {
     kicker: `第 ${question.no} 题 · 干扰项`,
