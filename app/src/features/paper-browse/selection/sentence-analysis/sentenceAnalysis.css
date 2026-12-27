@@ -1,9 +1,11 @@
 .paper-selection-card.paper-sentence-analysis {
-  /* 两种颜色，各说一件事：胶囊是品牌薄荷（和「加入草稿卷」同一个），点亮换成荧光笔黄 = 正在读这里，原句、译文同时亮。
-     别的都用全站的灰蓝：键、难点标签、图例、连线（Owner 2026-12-27：灰胶囊闷，用品牌色）。 */
-  --sa-tag-bg: var(--eqb-color-accent-fill, #72bfa4);
-  --sa-tag-hover: var(--eqb-color-accent-fill-hover, #63b497);
-  --sa-tag-ink: var(--eqb-color-accent-fill-ink, #191d18);
+  /* 两种颜色，各说一件事：薄荷 = 这个成分能点开，平时浅、点亮深；荧光笔黄 = 正在读的那几个词和它的译文。
+     两档都从品牌薄荷兑白来（23% / 60%），不另起一种绿（Owner 2026-12-27：灰的闷，整块品牌色太重，要一浅一深两档）。
+     键、难点标签、图例、连线都用全站的灰蓝。 */
+  --sa-tag-bg: color-mix(in srgb, var(--eqb-color-accent-fill, #72bfa4) 23%, #fff);
+  --sa-tag-hover: color-mix(in srgb, var(--eqb-color-accent-fill, #72bfa4) 40%, #fff);
+  --sa-tag-current: color-mix(in srgb, var(--eqb-color-accent-fill, #72bfa4) 60%, #fff);
+  --sa-tag-ink: #1b3a2f;
   --sa-label-bg: var(--eqb-color-desk, #E6EDF0);
   --sa-label-ink: var(--eqb-color-text-secondary, #3f525b);
   --sa-label-edge: var(--eqb-color-border-strong, #c5d3da);
@@ -345,10 +347,10 @@
   color: var(--sa-tag-ink);
 }
 
-/* 点亮的胶囊和它管的那一块同一种黄：看颜色就知道哪几个词归它。 */
+/* 点亮的胶囊深一档，它管的词和译文同时亮黄。 */
 .sa-label[data-current="true"] {
-  background: var(--sa-reading);
-  color: var(--sa-ink);
+  background: var(--sa-tag-current);
+  color: var(--sa-tag-ink);
 }
 
 /* 词下方的难点标签只描边不填色：实底的说「这是什么成分」，描边的说「这里难在哪」。 */
@@ -958,8 +960,8 @@ from { opacity: 0; }
 .sa-label-group:is([data-sa-group="nested"], [data-sa-group="parallel"]) .sa-label::after { inset: 0; }
 .sa-label-group:is([data-sa-group="nested"], [data-sa-group="parallel"]) .sa-label:hover { background: var(--sa-tag-hover); }
 .sa-label-group:is([data-sa-group="nested"], [data-sa-group="parallel"]) .sa-label[data-current="true"] {
-  background: var(--sa-reading);
-  color: var(--sa-ink);
+  background: var(--sa-tag-current);
+  color: var(--sa-tag-ink);
 }
 .sa-shared-label {
   display: inline-flex;
