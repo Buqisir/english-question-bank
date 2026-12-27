@@ -90,6 +90,14 @@ function glideOf(node: Element | null) {
   return node?.getAnimations().find(animation => (animation.effect as KeyframeEffect | null)?.getKeyframes()[0]?.left !== undefined)
 }
 
+const ARRIVING = 1e6
+
+// How far along a word that fades in at its landing place is; its stroke comes in with it.
+function arrivalOf(node: HTMLElement | null) {
+  return node?.dataset.saArrive === undefined ? undefined : node.getAnimations()
+    .find(animation => (animation.effect as KeyframeEffect | null)?.getKeyframes()[0]?.opacity !== undefined && !('transitionProperty' in animation))
+}
+
 function startOffset(animation: Animation | undefined) {
   const frame = (animation?.effect as KeyframeEffect | undefined)?.getKeyframes()[0]
   return { x: Number.parseFloat(String(frame?.left ?? 0)) || 0, y: Number.parseFloat(String(frame?.top ?? 0)) || 0 }
@@ -99,6 +107,8 @@ function startOffset(animation: Animation | undefined) {
 // that started on different lines cannot move as one piece, so mid-move a run
 // breaks wherever this changes and joins again once the words have settled.
 function rise(node: HTMLElement) {
+  // A word fading in at its landing place shares no stroke with one that glides.
+  if (node.dataset.saArrive !== undefined) return ARRIVING
   return node.dataset.saMove === undefined ? 0 : startOffset(glideOf(node)).y
 }
 
@@ -308,7 +318,8 @@ export function RelationLayer({
       if (!path || !run || typeof path.animate !== 'function') continue
       const firstGlide = glideOf(root.querySelector(`[data-sa-token="${run.first}"]`))
       const lastGlide = glideOf(root.querySelector(`[data-sa-token="${run.last}"]`))
-      const clock = firstGlide ?? lastGlide
+      const arrival = arrivalOf(root.querySelector(`[data-sa-token="${run.first}"]`))
+      const clock = arrival ?? firstGlide ?? lastGlide
       const current = following.get(path)
       if (current && current.clock === clock && current.glide.playState === 'running') continue
       current?.glide.cancel()
@@ -316,18 +327,22 @@ export function RelationLayer({
       const from = startOffset(firstGlide)
       const to = startOffset(lastGlide)
       const timing = clock.effect?.getTiming() ?? {}
+      const frames = (clock.effect as KeyframeEffect | null)?.getKeyframes() ?? []
       let glide: Animation
-      if (Math.abs(from.y - to.y) > 0.5) {
+      if (arrival) {
+        glide = path.animate(frames.map(({ opacity, offset, easing }) => ({ opacity, offset, easing })), timing)
+      } else if (Math.abs(from.y - to.y) > 0.5) {
         // The run was split across lines before; it cannot travel as one piece.
         glide = path.animate([{ opacity: 0 }, { opacity: 0, offset: 0.85 }, { opacity: 1 }], timing)
       } else {
         const width = run.right - run.left
         const stretch = width > 0 ? (width + to.x - from.x) / width : 1
         path.style.transformOrigin = `${run.left}px 0px`
-        glide = path.animate([
-          { transform: `translate(${from.x}px, ${from.y}px) scaleX(${stretch})` },
-          { transform: 'translate(0px, 0px) scaleX(1)' },
-        ], timing)
+        const start = `translate(${from.x}px, ${from.y}px) scaleX(${stretch})`
+        // Same beats as the words: hold, travel, rest.
+        glide = path.animate(frames.map(({ offset, easing }, at) => ({
+          transform: at < frames.length - 2 ? start : 'translate(0px, 0px) scaleX(1)', offset, easing,
+        })), timing)
       }
       if (clock.currentTime !== null) glide.currentTime = clock.currentTime
       following.set(path, { clock, glide })

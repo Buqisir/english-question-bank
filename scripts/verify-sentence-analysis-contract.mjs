@@ -28,6 +28,7 @@ import {
   unitText,
 } from '../shared/sentence-analysis/derive.mjs'
 import { alignRestore } from '../shared/sentence-analysis/restore.mjs'
+import { isLayerForm } from '../shared/sentence-analysis/enums.mjs'
 import { coreFixtures, mainSample } from '../shared/sentence-analysis/fixtures/core-samples.mjs'
 import { paperFixtures } from '../shared/sentence-analysis/fixtures/paper-2026-i.mjs'
 import { analysisSentences } from '../shared/sentence-analysis/resolveTarget.mjs'
@@ -478,7 +479,16 @@ if (objectGerund) {
   const bubble = difficultyBubble(core, items[1])
   check('a difficulty bubble offers the restore by its kind', bubble.title === '省略' && bubble.restore?.label === '补全省略', JSON.stringify(bubble))
   check('a connector bubble names what it introduces and its role there', unitBubble(core, 'which').body === 'which 引导定语从句，在从句中作主语', unitBubble(core, 'which').body)
-  check('clause selection retains connector explanations and on-demand ellipsis restoration', unitBubble(core, 'c1').body === 'which 在从句中作主语' && unitBubble(core, 'c3').body === '省略了上文已有或能推知的词' && unitBubble(core, 'c3').restore, `${unitBubble(core, 'c1').body} / ${unitBubble(core, 'c3').body}`)
+  check('clause selection retains connector explanations and on-demand ellipsis restoration', unitBubble(core, 'c1').body === '修饰 decision；which 在从句中作主语' && unitBubble(core, 'c3').body === '省略了上文已有或能推知的词' && unitBubble(core, 'c3').restore, `${unitBubble(core, 'c1').body} / ${unitBubble(core, 'c3').body}`)
+  // 讲解写法（card-rules.md「讲解」）：每个从句和非谓语点开都有一句话，写法只有一种。
+  const lines = [...coreFixtures, ...paperFixtures].flatMap((item) => {
+    const analysis = compileFixture(item, { id: item.id })
+    return analysis.units.filter((unit) => isLayerForm(unit.form) && !analysis.rootClauseIds.includes(unit.id))
+      .map((unit) => ({ at: `${item.id}/${unit.id}`, bubble: unitBubble(analysis, unit.id) }))
+  }).map(({ at, bubble }) => ({ at, text: bubble?.body || bubble?.relation || '' }))
+  check('every clause and nonfinite phrase explains itself when selected', lines.length > 10 && lines.every((item) => item.text), lines.filter((item) => !item.text).map((item) => item.at).join())
+  const odd = lines.filter(({ text }) => /→|——|[。.]$|：/.test(text) || text.split('；').length > 2 || lineWidth(text) > LIMITS.voiceLine)
+  check('explanations share one form: at most two halves joined by ；, no arrows, no closing stop', odd.length === 0, JSON.stringify(odd))
   check('a model note wins in a unit bubble', unitBubble(core, 'n1').body === '说明推迟的理由', unitBubble(core, 'n1').body)
   check('an uncertain relation marks its bubble', unitBubble(byId('uncertain-modifier'), 'pp').uncertain && !unitBubble(core, 'c1').uncertain)
   check('an adjacent component stays silent but still lights its partner', unitBubble(core, 'subj') === null && Boolean(unitPartnerId(core, 'subj')), JSON.stringify(unitBubble(core, 'subj')))

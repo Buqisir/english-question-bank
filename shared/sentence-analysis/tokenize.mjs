@@ -18,6 +18,9 @@ function reject(message) {
   throw error
 }
 
+// Punctuation by kind, but read out with the number beside it (30%, $5): a component keeps it.
+export const MEASURE_SIGN = /^[%‰°℃℉$£€¥]$/u
+
 export function tokenizeSentence(text) {
   if (typeof text !== 'string') reject('sentence text must be a string')
   if (text.length > 0 && text !== text.trim()) reject('sentence text has leading or trailing whitespace')

@@ -647,7 +647,7 @@ function strictProblem(reply, sentence) {
   check('a clause apart from its verb says first what it does there', /^angered 的主语；What 在从句中作宾语$/.test(farBubble?.body || ''), JSON.stringify(farBubble))
   const near = clauseSpans('What he said angered the board.', 'What he said')
   const nearBubble = unitBubble(near, near.units.find((unit) => unit.form === 'clause' && unit.role === 'subject').id)
-  check('a clause beside its verb keeps the connector line alone', nearBubble?.body === 'What 在从句中作宾语', JSON.stringify(nearBubble))
+  check('a clause beside its verb says the same two things as one apart from it', nearBubble?.body === 'angered 的主语；What 在从句中作宾语', JSON.stringify(nearBubble))
   const dont = compileModelReply(JSON.stringify({
     spans: [
       { text: 'Don’t', role: 'predicate' },

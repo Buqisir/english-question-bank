@@ -13,21 +13,16 @@ import { coverage, unitDisplayLabel, unitText, voiceLine } from '../../../../../
 import type { Difficulty, FocusState, LayoutItem, SentenceAnalysisV1 } from '../../../../../../shared/sentence-analysis/types.d.mts'
 import { ChevronLeft, ChevronRight } from '../../../../icons'
 import { RelationLayer } from './RelationLayer'
+import { BeforeReorder, playReorder, takeSnapshot } from './restoreMotion'
+import type { SentenceSnapshot } from './restoreMotion'
 import { syncHoveredLines } from './underlines'
 import type { GrammarFilter } from './underlines'
 import { ConnectorMarker } from './ConnectorMarker'
 import { connectorAt, visibleConnectors, canEnterUnit, sentenceHit, hasPersistentLabel, persistentLabelUnits, capsuleLabel, visibleRoleUnits, outgoingRelations, lineRole, matchesGrammarFilter } from './sentencePresentation'
-import { isLexicalObstacle, unitFormPart } from '../../../../../../shared/sentence-analysis/enums.mjs'
+import { unitFormPart } from '../../../../../../shared/sentence-analysis/enums.mjs'
 
-const MOVE_MS = 340
 // Outlives the strip's slowest fade-out (--sa-base, 160ms) before the echo unmounts.
 const ECHO_MS = 200
-
-type RestoredPiece = { text: string; rects: DOMRect[]; next: number | null }
-
-function reducedMotion() {
-  return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
-}
 
 export function AnnotatedSentence({
   analysis,
@@ -47,7 +42,6 @@ export function AnnotatedSentence({
   locate,
   layout,
   layoutKey,
-  leaving,
   flags,
   openFlagId,
   onFlag,
@@ -74,7 +68,6 @@ export function AnnotatedSentence({
   locate?: number
   layout: LayoutItem[]
   layoutKey: string
-  leaving: LayoutItem[] | null
   flags: Difficulty[]
   openFlagId: string | null
   onFlag: (flagId: string) => void
@@ -91,7 +84,7 @@ export function AnnotatedSentence({
   const geometryRef = useRef({ width: 0, fontSize: '', top: LABEL_TOP_SPACE, line: 0, lifts: new Map<string, number>(), analysis, captured: false,
     resting: new Map<string, { top: number; line: number; lifts: Map<string, number> }>() })
   const dragRef = useRef({ x: 0, y: 0, moved: false })
-  const rectsRef = useRef<{ key: string; rects: Map<number, DOMRect>; inserts: RestoredPiece[] }>({ key: layoutKey, rects: new Map(), inserts: [] })
+  const beforeRef = useRef<SentenceSnapshot | null>(null)
   const [hover, setHover] = useState<number | null>(null)
   const [settled, setSettled] = useState(0)
   const activeFlag = flags.find(flag => flag.id === openFlagId) || null
@@ -143,12 +136,11 @@ export function AnnotatedSentence({
     key: `unit:${focusId}`, unitId: focusId, flagId: null, restored: false,
     model: { title: unitDisplayLabel(analysis, focusedUnit), body: '', uncertain: false, restore: null },
   } : null)
-  const plainLayout = !scopeId && !layoutKey && !leaving && focus.kind === 'main' && !openFlagId && !detail
+  const plainLayout = !scopeId && !layoutKey && focus.kind === 'main' && !openFlagId && !detail
   const showDetailTitle = Boolean(detail && !detail.flagId && focusedUnit
     && (crowdedLabel || (!localFocusLabel && !hasPersistentLabel(analysis, focusedUnit))))
   const tokens = analysis.tokens
   const frame = new Set(analysis.units.filter((unit) => unit.role === 'cleft-frame').flatMap((unit) => [...coverage(analysis, unit.id)]))
-  const kept = leaving ? new Set(leaving.flatMap((item) => (item.kind === 'token' ? [item.index] : []))) : null
 
   // Reflow changes annotation lanes even if the analysis/focus stayed the same.
   useLayoutEffect(() => {
@@ -171,143 +163,6 @@ export function AnnotatedSentence({
     }
   }, [])
 
-  // Move animation: every kept word glides from where it stood before the
-  // order changed. Runs only when the order changes, so hovering mid-move
-  // does not cut it short.
-  useLayoutEffect(() => {
-    const root = sentenceRef.current
-    const previous = rectsRef.current
-    if (!root || previous.key === layoutKey) return undefined
-    if (reducedMotion() || typeof root.animate !== 'function') return undefined
-    const pieces = [...root.querySelectorAll<HTMLElement>('[data-sa-token], .sa-inserted')]
-    const tokenNodes = pieces.filter(node => node.dataset.saToken !== undefined)
-    const animations: Animation[] = []
-    const timing = { duration: MOVE_MS, easing: 'cubic-bezier(0.2, 0, 0, 1)' }
-    const shifts = new Map<HTMLElement, { box: DOMRect; dx: number }>()
-    for (const token of tokenNodes) {
-      const before = previous.rects.get(Number(token.dataset.saToken))
-      const after = token.getClientRects()[0]
-      if (!before || !after) continue
-      const dx = before.left - after.left
-      const dy = (before.top + before.bottom) / 2 - (after.top + after.bottom) / 2
-      shifts.set(token, { box: after, dx })
-      if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) continue
-      token.dataset.saMove = ''
-      // A relative offset moves the inline word as it stands. Transform would
-      // need inline-block, whose taller box shifted every capsule and marker
-      // measured from it for the length of the move.
-      animations.push(token.animate(
-        [{ left: `${dx}px`, top: `${dy}px` }, { left: '0px', top: '0px' }],
-        timing,
-      ))
-    }
-
-    // A restored piece is uncovered left to right exactly as fast as the word
-    // after it makes room, so it fills the opening as it widens. Keyframe
-    // offsets sit on eased progress, which keeps the edge locked to that word.
-    let pending: HTMLElement[] = []
-    const reveal = (next: { box: DOMRect; dx: number } | undefined) => {
-      for (const node of pending) {
-        const box = node.getClientRects()[0]
-        if (!box) continue
-        const from = next ? next.box.left + next.dx : box.left
-        const to = next ? next.box.left : box.right
-        const sameLine = next && Math.abs(next.box.top - box.top) < 4 && to - from > 0.5
-        const start = sameLine ? Math.min(1, Math.max(0, (box.left - from) / (to - from))) : 0
-        const end = sameLine ? Math.min(1, Math.max(start, (box.right - from) / (to - from))) : 1
-        const hidden = `inset(-4px ${box.width + 4}px -4px -4px)`
-        const shown = 'inset(-4px -4px -4px -4px)'
-        animations.push(node.animate([
-          { offset: 0, clipPath: hidden },
-          { offset: start, clipPath: hidden },
-          { offset: end, clipPath: shown },
-          { offset: 1, clipPath: shown },
-        ], timing))
-      }
-      pending = []
-    }
-    for (const node of pieces) {
-      if (node.hasAttribute('data-sa-leaving')) continue
-      if (shifts.has(node)) reveal(shifts.get(node))
-      else if (node.dataset.saToken === undefined) pending.push(node)
-    }
-    reveal(undefined)
-
-    // A piece being taken back stays as a stand-in where it stood and is
-    // covered right to left by the word closing in on it: the reverse of the
-    // reveal, in the same single motion.
-    const ghosts: HTMLElement[] = []
-    const kept = new Set([...root.querySelectorAll<HTMLElement>('.sa-inserted')].map(node => node.textContent))
-    const rootBox = root.getBoundingClientRect()
-    const scale = root.offsetWidth ? rootBox.width / root.offsetWidth : 1
-    const style = getComputedStyle(root)
-    const padLeft = Number.parseFloat(style.paddingLeft) || 0
-    const lineHeight = Number.parseFloat(style.lineHeight) || rootBox.height
-    const width = root.clientWidth - padLeft - (Number.parseFloat(style.paddingRight) || 0)
-    for (const gone of previous.inserts) {
-      const first = gone.rects[0]
-      if (!first || kept.has(gone.text)) continue
-      const ghost = document.createElement('div')
-      ghost.className = 'sa-insert-ghost'
-      ghost.setAttribute('aria-hidden', 'true')
-      ghost.dataset.saDecoration = ''
-      // Laid out on the sentence's own lines from where the piece began, so a
-      // piece that wrapped wraps the same way.
-      const top = (first.top - rootBox.top) / scale + 1 - (lineHeight - (first.height / scale - 2)) / 2
-      Object.assign(ghost.style, {
-        left: `${padLeft}px`, top: `${top}px`, width: `${width}px`, lineHeight: `${lineHeight}px`,
-        textIndent: `${(first.left - rootBox.left) / scale - padLeft}px`,
-      })
-      const piece = document.createElement('span')
-      piece.className = 'sa-inserted'
-      piece.textContent = gone.text
-      ghost.append(piece)
-      root.append(ghost)
-      ghosts.push(ghost)
-      const next = gone.next === null ? undefined : tokenNodes.find(node => Number(node.dataset.saToken) === gone.next)
-      const closing = next && shifts.get(next)
-      const nextBefore = gone.next === null ? undefined : previous.rects.get(gone.next)
-      const from = closing ? closing.box.left + closing.dx : 0
-      const to = closing ? closing.box.left : 0
-      // Only a one-line piece followed on its own line can be tracked by the
-      // closing word; anything else just fades early in the move.
-      if (gone.rects.length !== 1 || !closing || !nextBefore || Math.abs(nextBefore.top - first.top) > 4 || from - to < 0.5) {
-        animations.push(ghost.animate([{ opacity: 1 }, { opacity: 0, offset: 0.4 }, { opacity: 0 }], { ...timing, fill: 'forwards' }))
-        continue
-      }
-      const edge = (x: number) => `inset(-12px ${padLeft + width - (x - rootBox.left) / scale}px -12px -12px)`
-      const start = Math.min(1, Math.max(0, (from - first.right) / (from - to)))
-      const end = Math.min(1, Math.max(start, (from - first.left) / (from - to)))
-      animations.push(ghost.animate([
-        { offset: 0, clipPath: edge(first.right) },
-        { offset: start, clipPath: edge(first.right) },
-        { offset: end, clipPath: edge(first.left) },
-        { offset: 1, clipPath: edge(first.left) },
-      ], { ...timing, fill: 'forwards' }))
-    }
-
-    const clear = () => {
-      for (const token of tokenNodes) delete token.dataset.saMove
-      for (const ghost of ghosts) ghost.remove()
-      delete root.dataset.saMoving
-    }
-    if (animations.length === 0) {
-      clear()
-      return undefined
-    }
-    // Washes and underlines read this to ride along (RelationLayer).
-    root.dataset.saMoving = ''
-    const finish = window.setTimeout(() => {
-      clear()
-      setSettled((count) => count + 1)
-    }, MOVE_MS + 20)
-    return () => {
-      window.clearTimeout(finish)
-      for (const animation of animations) animation.cancel()
-      clear()
-    }
-  }, [layoutKey])
-
   useLayoutEffect(() => {
     const root = sentenceRef.current
     const wrap = wrapRef.current
@@ -322,8 +177,8 @@ export function AnnotatedSentence({
     // Each reading state (layer, substitution) has a resting layout with
     // nothing selected; a selection inside it is locked to that frame.
     const stateKey = `${scopeId || ''}|${layoutKey || ''}`
-    const resting = !leaving && !focusId && !mainActive && !selectedRole && !logicalSubjectActive && !openFlagId && !detail?.key
-    const frame = leaving ? undefined : geometryRef.current.resting.get(stateKey)
+    const resting = !focusId && !mainActive && !selectedRole && !logicalSubjectActive && !openFlagId && !detail?.key
+    const frame = geometryRef.current.resting.get(stateKey)
     const { crowded: hidden, lifts } = placeDecorations(root, wrap, reserveRef.current, frame && !resting
       ? { ...frame, locked: true }
       : { top: geometryRef.current.top, line: geometryRef.current.line, lifts: geometryRef.current.lifts, locked: false })
@@ -341,26 +196,19 @@ export function AnnotatedSentence({
     }
     if (reserveRef.current) reserveRef.current.style.height = '0px'
 
-    const rects = new Map<number, DOMRect>()
-    const inserts: RestoredPiece[] = []
-    let open: RestoredPiece[] = []
-    for (const node of root.querySelectorAll<HTMLElement>('[data-sa-token], .sa-inserted')) {
-      if (node.dataset.saToken !== undefined) {
-        const rect = node.getClientRects()[0]
-        if (rect) rects.set(Number(node.dataset.saToken), rect)
-        for (const piece of open) piece.next = Number(node.dataset.saToken)
-        open = []
-      } else if (!node.hasAttribute('data-sa-leaving')) {
-        const piece = { text: node.textContent || '', rects: [...node.getClientRects()], next: null }
-        inserts.push(piece)
-        open.push(piece)
-      }
-    }
-    rectsRef.current = { key: layoutKey, rects, inserts }
     if (newLayout) onRelayout()
-  }, [analysis, scopeId, focusId, mainActive, selectedRole, logicalSubjectActive, layoutKey, leaving,
+  }, [analysis, scopeId, focusId, mainActive, selectedRole, logicalSubjectActive, layoutKey,
     settled, flags, openFlagId, detail?.key, detail?.model.body, detail?.model.title,
     detail?.model.uncertain, detail?.model.restore?.label, detail?.restored, showDetailTitle, missing, plainLayout, onRelayout])
+
+  // Runs only when the order changes, so hovering mid-move does not cut it short.
+  // After placement above: words are measured where they will rest.
+  useLayoutEffect(() => {
+    const before = beforeRef.current
+    beforeRef.current = null
+    if (!before || !sentenceRef.current || !wrapRef.current) return undefined
+    return playReorder(sentenceRef.current, wrapRef.current, before, () => setSettled(count => count + 1)) || undefined
+  }, [layoutKey])
 
   // Hover changes paint only; it must not rerun label placement or resize the card.
   useLayoutEffect(() => {
@@ -418,7 +266,7 @@ export function AnnotatedSentence({
     // 「真正主语」已经写在词上方的标签里，词下方不再挂一个同名的。
     if (!unit || (persistentUnits.includes(unit) && capsuleLabel(analysis, unit, false) === flag.label)) continue
     // A word-level flag sits under the words it explains.
-    const index = isLexicalObstacle(flag.obstacle) && flag.highlightSpans?.length ? flag.highlightSpans[0].start : firstToken(unit)
+    const index = flag.highlightSpans?.length ? flag.highlightSpans[0].start : firstToken(unit)
     flagsAt.set(index, [...(flagsAt.get(index) || []), flag])
   }
 
@@ -442,7 +290,7 @@ export function AnnotatedSentence({
     const shownText = (value: string) => (item.capitalize ? value[0].toUpperCase() + value.slice(1) : value)
     if (item.kind === 'insert') {
       pieces.push(
-        <ins key={`ins-${position}`} className="sa-inserted" data-sa-inserted="" data-sa-leaving={leaving ? '' : undefined}>
+        <ins key={`ins-${position}`} className="sa-inserted" data-sa-inserted="">
           {shownText(item.text)}
         </ins>,
       )
@@ -474,7 +322,6 @@ export function AnnotatedSentence({
         data-sa-deeper={deeper?.has(index) ? '' : undefined}
         data-sa-state={tokenState?.state}
         data-sa-block={tokenState?.block}
-        data-sa-leaving={kept && !kept.has(index) ? '' : undefined}
         data-keyboard={keyboard && tokenState?.state === 'focused' && focus.kind === 'unit' ? 'true' : undefined}
         onMouseEnter={() => setHover(index)}
       >
@@ -583,7 +430,7 @@ export function AnnotatedSentence({
   }, [echo])
 
   return (
-    <div ref={wrapRef} className="sa-sentence-wrap" 
+    <div ref={wrapRef} className="sa-sentence-wrap"
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onClick={(event) => {
@@ -592,6 +439,7 @@ export function AnnotatedSentence({
           onReset()
         }
       }}>
+      <BeforeReorder layoutKey={layoutKey} take={() => { beforeRef.current = sentenceRef.current && takeSnapshot(sentenceRef.current) }} />
       <div
         ref={sentenceRef}
         className="sa-sentence"
@@ -641,7 +489,7 @@ export function AnnotatedSentence({
           event.preventDefault()
         }}
       >
-        <RelationLayer sentenceRef={sentenceRef} analysis={analysis} focus={focus} selectedRole={selectedRole} locate={locate} repaint={`${layoutKey}:${settled}:${mainActive}:${logicalSubjectActive}:${openFlagId}`} showRelations={!activeFlag || !isLexicalObstacle(activeFlag.obstacle)} onMissingRelations={onMissingRelations} />
+        <RelationLayer sentenceRef={sentenceRef} analysis={analysis} focus={focus} selectedRole={selectedRole} locate={locate} repaint={`${layoutKey}:${settled}:${mainActive}:${logicalSubjectActive}:${openFlagId}`} showRelations={!activeFlag?.highlightSpans} onMissingRelations={onMissingRelations} />
         {pieces}
       </div>
       <div ref={reserveRef} className="sa-detail-reserve" aria-hidden="true" />

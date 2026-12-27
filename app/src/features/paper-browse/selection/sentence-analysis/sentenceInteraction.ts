@@ -13,7 +13,6 @@ export type SentenceInteraction = {
   selection: Selection
   logicalSubjectActive: boolean
   restored: string | null
-  pending: { to: string | null } | null
   keyboard: boolean
   locate: number
 }
@@ -30,17 +29,16 @@ export type SentenceAction =
   | { type: 'move'; focus: FocusState }
   | { type: 'keyboard'; active: boolean }
   | { type: 'logical-subject' }
-  | { type: 'restore-start'; to: string | null }
-  | { type: 'restore-finish'; to: string | null }
+  | { type: 'restore'; to: string | null }
   | { type: 'escape' }
 
 export function initialInteraction(): SentenceInteraction {
   return { scopePath: [], selection: { kind: 'none' }, logicalSubjectActive: false,
-    restored: null, pending: null, keyboard: false, locate: 0 }
+    restored: null, keyboard: false, locate: 0 }
 }
 
 function clearSelection(state: SentenceInteraction): SentenceInteraction {
-  return { ...state, selection: { kind: 'none' }, logicalSubjectActive: false, restored: null, pending: null }
+  return { ...state, selection: { kind: 'none' }, logicalSubjectActive: false, restored: null }
 }
 
 export function interactionView(state: SentenceInteraction) {
@@ -54,7 +52,7 @@ export function interactionView(state: SentenceInteraction) {
 }
 
 export function canEscape(state: SentenceInteraction) {
-  return state.scopePath.length > 0 || state.selection.kind !== 'none' || Boolean(state.restored || state.pending)
+  return state.scopePath.length > 0 || state.selection.kind !== 'none' || Boolean(state.restored)
 }
 
 // All input routes share the same transitions. Presentation and geometry never
@@ -95,11 +93,10 @@ export function reduceInteraction(state: SentenceInteraction, action: SentenceAc
       : { ...clearSelection(state), selection: { kind: 'unit', unitId: action.focus.unitId, flagId: null } }
     case 'keyboard': return { ...state, keyboard: action.active }
     case 'logical-subject': return { ...state, logicalSubjectActive: !state.logicalSubjectActive }
-    case 'restore-start': return { ...state, pending: { to: action.to } }
-    case 'restore-finish': return { ...state, restored: action.to, pending: null }
+    case 'restore': return { ...state, restored: action.to }
     case 'escape': {
       const view = interactionView(state)
-      if (state.scopePath.length && view.focus.kind === 'main' && !view.selectedRole && !view.open && !state.restored && !state.pending) {
+      if (state.scopePath.length && view.focus.kind === 'main' && !view.selectedRole && !view.open && !state.restored) {
         return { ...clearSelection(state), scopePath: state.scopePath.slice(0, -1) }
       }
       return canEscape(state) ? { ...clearSelection(state), keyboard: true } : state

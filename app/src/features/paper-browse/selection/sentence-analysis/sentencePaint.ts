@@ -1,15 +1,16 @@
 import { coverage, mainFocus, trunkTokenIndexes, connectorParts, unitPartnerId, voiceLine } from '../../../../../../shared/sentence-analysis/derive.mjs'
 import type { Difficulty, FocusState, SentenceAnalysisV1, Unit } from '../../../../../../shared/sentence-analysis/types.d.mts'
+import { MEASURE_SIGN } from '../../../../../../shared/sentence-analysis/tokenize.mjs'
 import { connectorAt, hasPersistentLabel, readingUnitAt, lineRole, filteredUnits, outgoingRelations, relationDisplay, sentenceHit } from './sentencePresentation.ts'
 import type { GrammarFilter, LineKind } from './underlines'
-import { isLexicalObstacle } from '../../../../../../shared/sentence-analysis/enums.mjs'
 
 export type TokenState = { state: 'focused' | 'related' | 'subject' | 'hover'; block: string }
 
 const PUNCTUATION = /^[\p{P}\p{S}]+$/u
 
 export function underlineOf(analysis: SentenceAnalysisV1, tokenIndex: number, activeUnits: Unit[], scopeId: string | null): { kind: LineKind; unitId: string; active?: true } | null {
-  if (PUNCTUATION.test(analysis.tokens[tokenIndex].text) || connectorAt(analysis, tokenIndex)) return null
+  const { text } = analysis.tokens[tokenIndex]
+  if (PUNCTUATION.test(text) && !MEASURE_SIGN.test(text) || connectorAt(analysis, tokenIndex)) return null
   const active = activeUnits.find(unit => coverage(analysis, unit.id).has(tokenIndex))
   if (active) {
     const kind = lineRole(active)
@@ -41,7 +42,7 @@ export function tokenStates(analysis: SentenceAnalysisV1, focus: FocusState, hov
     for (const unit of filteredUnits(analysis, scopeId, selectedRole)) mark(coverage(analysis, unit.id), 'focused', unit.id)
   } else if (focus.kind === 'main' && mainActive) {
     for (const unit of mainFocus(analysis).primary) mark(trunkTokenIndexes(analysis, unit), 'focused', unit.id)
-  } else if (focus.kind === 'unit' && difficulty?.unitId === focus.unitId && isLexicalObstacle(difficulty.obstacle) && difficulty.highlightSpans) {
+  } else if (focus.kind === 'unit' && difficulty?.unitId === focus.unitId && difficulty.highlightSpans) {
     for (const span of difficulty.highlightSpans) {
       mark(Array.from({ length: span.end - span.start }, (_, index) => span.start + index), 'focused', difficulty.id)
     }

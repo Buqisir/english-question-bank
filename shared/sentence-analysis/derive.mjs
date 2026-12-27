@@ -734,7 +734,7 @@ const DIFFICULTY_RULES = {
   inversion: '谓语或助动词放到了主语前',
   'full-inversion': '整个谓语放到了主语前',
   'partial-inversion': '只把助动词提到主语前',
-  cleft: '去掉 It is/was … that 后句子仍完整',
+  cleft: '强调句型，去掉 it is/was … that，句子照样完整',
   ellipsis: '省略了上文已有或能推知的词',
   gapping: '省去了与前一分句相同的谓语',
   passive: '',
@@ -844,7 +844,21 @@ function difficultyRule(analysis, unit, obstacle) {
     if (full && fitsLine(full)) return full
     return `${words} 整体引导从句${role}`
   }
+  if (obstacle === 'cleft') {
+    const frame = cleftFrame(analysis, unit)
+    const full = frame ? `强调句型，去掉 ${framePieces(analysis, frame)}，句子照样完整` : ''
+    if (full && fitsLine(full)) return full
+  }
   return DIFFICULTY_RULES[obstacle] || unit.noteZh || ''
+}
+
+function cleftFrame(analysis, unit) {
+  return analysis.units.find((item) => item.role === 'cleft-frame' && item.layerId === unit.layerId) || null
+}
+
+// "it was … that": the words of each piece, with the gap between them shown.
+function framePieces(analysis, frame) {
+  return frame.spans.map((span) => textOfTokenIndexes(analysis, Array.from({ length: span.end - span.start }, (_, index) => span.start + index))).join(' … ')
 }
 
 function restoreFor(analysis, unit, kinds) {
@@ -877,6 +891,8 @@ export function teachingPoints(analysis) {
       if (obstacle === 'fronting' && unit.role === 'adverbial' && unit.form === 'clause'
         && !analysis.units.some(item => item.layerId === unit.layerId && item.obstacles.some(value => value.includes('inversion')))) continue
       const restore = restoreFor(analysis, unit, RESTORE_FOR[obstacle])
+      // The words the point is about: a phrase's own words, or the it was … that around the emphasized part.
+      const words = lexical ? unit.collocationSpans || unit.spans : obstacle === 'cleft' ? cleftFrame(analysis, unit)?.spans : null
       items.push({
         id: `${unit.id}:${obstacle}`,
         unitId: unit.id,
@@ -884,7 +900,7 @@ export function teachingPoints(analysis) {
         label: obstacleLabel(obstacle),
         rule: difficultyRule(analysis, unit, obstacle),
         attention: teachingAttention(unit, obstacle),
-        ...(lexical ? { highlightSpans: unit.collocationSpans || unit.spans } : {}),
+        ...(words ? { highlightSpans: words } : {}),
         restoreId: restore?.id || null,
       })
     }
@@ -910,7 +926,7 @@ function unitBody(analysis, unit) {
   // definition that reads the same under every sentence stays out.
   if (marks.includes('infinitive-complex')) return 'for 后的词是不定式的逻辑主语'
   if (unit.form === 'perfect-participle') return '动作先于谓语动作'
-  if (unit.role === 'cleft-frame') return '强调句框架，去掉后句子仍完整'
+  if (unit.role === 'cleft-frame') return '强调句型的框架，去掉后句子照样完整'
   if (unit.role === 'expletive') return 'there be 句型，真正的主语在 be 后'
   if (unit.form === 'clause') {
     const guide = analysis.units.find((item) => item.parentId === unit.id && item.connector)
@@ -919,13 +935,31 @@ function unitBody(analysis, unit) {
     if (guide?.role && antecedent) return `${words} 指代${antecedent}，在从句中作${roleLabel(guide.role)}`
     if (guide?.role) return `${words} 在从句中作${roleLabel(guide.role)}`
     if (words.toLowerCase() === 'that' && ['appositive', 'attributive'].includes(unit.role)) {
-      return unit.role === 'appositive' ? 'that 在从句中不作成分 → 同位语从句' : 'that 在从句中作成分 → 定语从句'
+      return unit.role === 'appositive' ? 'that 在从句中不作成分，所以是同位语从句' : 'that 在从句中作成分，所以是定语从句'
     }
+    const link = guide ? CLAUSE_LINKS[words.toLowerCase()] : ''
+    if (link && NOUN_CLAUSE_ROLES.includes(unit.role)) return `${words} ${link}，不作成分`
     if (guide) return ''
     if (unit.role === 'attributive') return '省略了关系词'
+    // "how beautiful it is", "whose idea it was": the asking word leads a component of the clause.
+    const start = firstToken(unit)
+    const opener = analysis.tokens[start].text
+    if (WH_WORD.test(opener)) {
+      const lead = analysis.units.find((item) => item.parentId === unit.id && item.role && !item.connector && firstToken(item) === start)
+      return lead ? `${briefText(unitText(analysis, lead))} 在从句中作${roleLabel(lead.role)}` : ''
+    }
+    if (unit.role === 'object' && !quotedLayer(analysis, unit) && !NOT_THAT.test(opener)) return '省略了引导词 that'
   }
   return ''
 }
+
+// The words that open a noun clause without a job inside it. What a subordinator
+// says in an adverbial clause (if 表条件) is already in the capsule: 条件状语从句.
+const WH_WORD = /^(how|what|which|who|whom|whose|when|where|why|whatever|whichever|whoever|however)$/i
+// A missing connector is only called omitted when none of these opens the clause.
+const NOT_THAT = /^(that|if|whether|because|as|["“‘'(])/i
+const NOUN_CLAUSE_ROLES = ['subject', 'object', 'predicative']
+const CLAUSE_LINKS = { that: '只起引导作用', whether: '表示「是否」', if: '表示「是否」' }
 
 function briefText(text) {
   const words = text.split(/\s+/)
@@ -957,17 +991,20 @@ function relationLine(analysis, unit) {
   const verb = () => nearest(analysis, unit, 'predicate', 'before') || nearest(analysis, unit, 'nonfinite-verb', 'before')
   const none = { text: '', targetId: null }
   if (unit.connector) return none
+  // A clause or nonfinite phrase always says what it does in the sentence; for
+  // plain words and phrases beside their partner the lit partner is enough.
+  const structure = isLayerForm(unit.form)
   let partner = null
   let say = () => ''
   // Whether the words are worth saying; the partner lights up either way.
-  let worth = () => apart(analysis, unit, partner)
+  let worth = () => structure || apart(analysis, unit, partner)
   if (unit.role === 'adverbial') {
     const named = target('modifies')
     partner = named || verb()
     // The title already carries the sense (时间状语); only an explicitly
     // recorded, non-adjacent target (PP attachment) adds anything.
     say = (words) => `修饰 ${words}`
-    worth = () => Boolean(named) && apart(analysis, unit, named)
+    worth = () => Boolean(named) && (structure || apart(analysis, unit, named))
   } else if (unit.role === 'attributive' || unit.role === 'appositive') {
     partner = target('modifies')
     if (partner && enclosesUnit(analysis, partner.id, unit.id)) partner = null
@@ -997,7 +1034,7 @@ function relationLine(analysis, unit) {
   }
   const words = briefText(unitTrunkText(analysis, partner))
   const text = words && worth() ? say(words) : ''
-  return { text: text && fitsLine(text) ? text : '', targetId: partner.id }
+  return { text: text && fitsLine(text) ? text : '', targetId: partner.id, apart: apart(analysis, unit, partner) }
 }
 
 const WORD = /[\p{L}\p{N}]/u
@@ -1038,7 +1075,7 @@ export function difficultyBubble(analysis, difficulty) {
 export function voiceLine(analysis, unitOrId) {
   const units = indexUnits(analysis)
   const unit = typeof unitOrId === 'string' ? units.get(unitOrId) : unitOrId
-  if (!unit?.voice) return null
+  if (!unit) return null
   const from = (kind) => analysis.relations.find(relation => relation.kind === kind && relation.from === unit.id
     && relation.certainty === 'certain' && relation.to.length === 1)
   const relation = from('logical-subject')
@@ -1046,6 +1083,9 @@ export function voiceLine(analysis, unitOrId) {
     || (['object-complement', 'subject-complement'].includes(unit.role) ? from('complements') : null)
   const doer = relation ? units.get(relation.to[0]) : null
   if (!doer) return null
+  // Without a recorded voice the doer alone is news only for a structure whose
+  // own line cannot name it: an attributive says 修饰 X, a complement 补充说明 X.
+  if (!unit.voice && (relation.kind !== 'logical-subject' || ['attributive', 'object-complement', 'subject-complement'].includes(unit.role))) return null
   const words = briefText(unitTrunkText(analysis, doer))
   const action = unit.actionZh ? `「${unit.actionZh}」` : '动作'
   const subject = `逻辑主语是 ${words}`
@@ -1056,7 +1096,7 @@ export function voiceLine(analysis, unitOrId) {
     active: [unit.actionZh ? `${subject}，与${action}是主动关系` : '', `${subject}，表示主动`],
     passive: [unit.actionZh ? `${subject}，与${action}是被动关系` : '', `${subject}，表示被动`],
     completed: [unit.actionZh ? `${subject}，表示已经${action}` : '', '表示完成，不是被动'],
-  }[unit.voice] || []
+  }[unit.voice] || [subject]
   const text = options.find(item => item && lineWidth(item) <= LIMITS.voiceLine)
   return text ? { text, targetId: doer.id } : null
 }
@@ -1081,11 +1121,12 @@ export function unitBubble(analysis, unitId) {
   // The voice line names the same partner and says more, so it takes the
   // relation line's place.
   const line = voiceLine(analysis, unit) || relationLine(analysis, unit)
-  // A relation line only exists when the partner sits apart, so a clause far from
-  // its verb says first what it does there; the connector follows if it fits.
-  if (!point && unit.form === 'clause' && body && line.text) {
+  // A clause says first what it does in the sentence, then what its connector
+  // does inside it. Without room for both, the job wins only when its partner
+  // sits apart; right beside it, the connector is the news.
+  if (!point && unit.form === 'clause' && body && line.text && !unusualAntecedent(analysis, unit)) {
     const both = `${line.text}；${body}`
-    body = fitsLine(both) ? both : line.text
+    body = fitsLine(both) ? both : line.apart ? line.text : body
   }
   const relation = body ? '' : line.text
   const uncertain = focusView(analysis, unitId).relations.some((relation) => relation.certainty === 'uncertain')

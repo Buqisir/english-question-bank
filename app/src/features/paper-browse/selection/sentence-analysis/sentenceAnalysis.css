@@ -278,26 +278,16 @@
   box-shadow: inset 0 -1px var(--sa-related-edge);
 }
 
-/* An even fade fills the whole leave phase, so the words that follow start
-   moving as soon as these are gone rather than after a still pause. */
-.sa-token[data-sa-leaving] {
-  opacity: 0;
-  transition: opacity var(--sa-fast) var(--sa-ease-hover);
-}
-
-/* Stand-in for a restored piece being taken back (AnnotatedSentence). */
-.sa-insert-ghost {
+/* motion-signature：「还原」先让、再走、后到，820ms 一个钟（restoreMotion.ts）。这是旧句子的替身，
+   只露出要走的词，淡出去就拆掉。 */
+.sa-sentence-ghost {
   position: absolute;
-  margin: 0;
-  white-space: normal;
   pointer-events: none;
 }
-
-/* A restored piece closes toward its centre, the reverse of how it opened,
-   before the words on either side draw together. */
-.sa-inserted[data-sa-leaving] {
-  clip-path: inset(0 50% 0 50%);
-  transition: clip-path var(--sa-fast) var(--sa-ease-hover);
+.sa-sentence-ghost,
+.sa-sentence-ghost * {
+  animation: none !important;
+  transition: none !important;
 }
 
 /* Washes and underlines ride with their words through a move (RelationLayer
@@ -986,23 +976,30 @@ from { opacity: 0; }
 .sa-head > .sa-kicker, .sa-head-actions { flex-shrink:0; }
 .sa-reading-trail > span { flex-shrink:0; }
 
-/* Details never scroll the sentence or steal its reading position. The
-   explanation shares one row with the legend; the fixed 300px basis makes the
-   wrap depend on card width only, never on the current explanation. */
+/* 句子下面只有这一行。没点时放图例，点中后图例让开、整行给讲解，关掉就回来；两样叠在同一格，
+   卡不变高，宽窄都一样（规范见 spec「说明栏」）。 */
 .sa-detail-row {
-  display: flex;
+  display: grid;
   align-items: center;
-  gap: 12px;
   margin: 0 0 8px;
 }
+.sa-detail-row > * { grid-area: 1 / 1; min-width: 0; }
 .sa-detail-row > .sa-legend {
-  flex: 0 0 auto;
+  justify-self: start;
+  z-index: 1;
   /* 图例键左边留白 8，往左让出来，字贴齐正文左缘。 */
   margin: 0 0 0 -8px;
+  transition: opacity var(--sa-read) var(--sa-ease-read);
 }
+/* 让开时先走一步，讲解再淡进来，两行字不叠在一起。 */
+.sa-detail-row:has(.sa-bubble-docked, .sa-enter-action) > .sa-legend {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--sa-micro) var(--sa-ease-hover), visibility var(--sa-micro) var(--sa-ease-hover);
+}
+/* 进了内部、还没点成分时，这一行留给图例；返回走卡头的「原句」。 */
+.sa-detail-row:not(:has(.sa-bubble-docked, .sa-enter-action)) .sa-layer-nav { display: none; }
 .sa-detail-slot {
-  flex: 1 1 0;
-  min-width: 0;
   display: flex;
   /* Fit a short explanation and its action; longer content scrolls from the top.
      The card sets the height per sentence (detailSpace.ts); 60px is the cap. */
@@ -1012,7 +1009,7 @@ from { opacity: 0; }
   overscroll-behavior: contain;
   scrollbar-width: thin;
 }
-/* 解释和「看内部」是同一句话的两半，挨着排在图例后面，中间一条细线隔开；没点开时什么都不画。 */
+/* 讲解和「看内部」是同一句话的两半，挨着排，从正文左缘起头。 */
 .sa-detail-strip {
   position: relative;
   box-sizing: border-box;
@@ -1023,19 +1020,7 @@ from { opacity: 0; }
   align-items: center;
   /* 一句解释就一行高，不撑满给长解释留的地方。 */
   min-height: 32px;
-  padding-left: 4px;
 }
-.sa-detail-strip::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: calc(50% - 10px);
-  width: 1px;
-  height: 20px;
-  background: var(--eqb-color-border);
-  transition: opacity var(--sa-read) var(--sa-ease-read);
-}
-.sa-detail-strip:not(:has(.sa-bubble-docked, .sa-layer-nav))::before { opacity: 0; }
 @keyframes sa-text-in { from { opacity: 0; } }
 @keyframes sa-text-out { from { opacity: 1; } }
 /* The live text and the echo of the previous one share one cell, so a switch cross-fades in place instead of blinking through empty. */
@@ -1052,7 +1037,7 @@ from { opacity: 0; }
   position: absolute;
   grid-column: 1 / auto;
   min-width: 0;
-  padding: 4px 8px;
+  padding: 4px 8px 4px 0;
   color: var(--sa-ink);
   font-family: var(--sa-sans);
   font-size: 13px;
@@ -1071,7 +1056,7 @@ from { opacity: 0; }
   position: relative;
   inset: auto;
   min-width: 0;
-  padding: 4px 8px;
+  padding: 4px 8px 4px 0;
   border: 0;
   background: none;
   transform: none;
@@ -1096,9 +1081,10 @@ from { opacity: 0; }
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 0 4px;
   white-space: nowrap;
 }
+/* 前面没有讲解时，「看内部」的字也贴齐正文左缘。 */
+.sa-detail-strip:not(:has(.sa-bubble-docked)) .sa-layer-nav > :first-child { margin-left: -8px; }
 .sa-subject-action[aria-pressed="true"] {
   background: var(--sa-reading);
   border: 1px dashed var(--sa-subject-edge);
@@ -1116,7 +1102,10 @@ from { opacity: 0; }
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
   background: var(--sa-related-bg);
+  /* 框等词让出位子再浮出来。 */
+  animation: sa-frame-in var(--sa-read) var(--sa-ease-read) var(--sa-base) backwards;
 }
+@keyframes sa-frame-in { from { border-color: transparent; background-color: transparent; } }
 .sa-local-restore[data-wrap] { white-space: normal; }
 .sa-local-restore-label {
   display: inline-block;
@@ -1156,15 +1145,5 @@ from { opacity: 0; }
   .sa-legend-item { padding-left: 4px; padding-right: 4px; }
   .sa-legend-stroke { width: 26px; }
   .sa-legend-pair { gap: 8px; }
-  /* 手机上图例和解释轮流用同一行：点开成分时图例让开，关掉就回来，卡不变高。 */
-  .sa-detail-row { display: grid; }
-  .sa-detail-row > * { grid-area: 1 / 1; min-width: 0; }
-  .sa-detail-row > .sa-legend { margin-left: -4px; z-index: 1; transition: opacity var(--sa-fast) var(--sa-ease-hover); }
-  .sa-detail-row:has(.sa-bubble-docked, .sa-enter-action) > .sa-legend { opacity: 0; visibility: hidden; }
-  /* 这一行只剩解释，前面没有图例可隔，字贴齐正文左缘。 */
-  .sa-detail-strip { padding-left: 0; }
-  .sa-detail-strip::before { display: none; }
-  .sa-detail-strip :is(.sa-bubble-docked, .sa-bubble-echo) { padding-left: 0; }
-  /* 进了内部、还没点成分时，这一行留给图例；返回走卡头的「原句」。 */
-  .sa-detail-row:not(:has(.sa-bubble-docked, .sa-enter-action)) .sa-detail-strip { visibility: hidden; }
+  .sa-detail-row > .sa-legend { margin-left: -4px; }
 }

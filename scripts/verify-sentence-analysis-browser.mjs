@@ -421,13 +421,19 @@ try {
     opacity: [...document.querySelectorAll('.sa-token, .sa-label:not([data-yield])')].map((node) => Number(getComputedStyle(node).opacity)),
   }))
   const clauseBubble = await bubbleState()
-  check('clicking a clause label explains it in the detail row', clauseBubble && clauseBubble.inDetailRow && clauseBubble.body === 'which 在从句中作主语', JSON.stringify(clauseBubble))
+  check('clicking a clause label explains it in the detail row', clauseBubble && clauseBubble.inDetailRow && clauseBubble.body === '修饰 decision；which 在从句中作主语', JSON.stringify(clauseBubble))
+  await page.waitForFunction(() => getComputedStyle(document.querySelector('.sa-legend')).visibility === 'hidden', null, { timeout: 1000 }).catch(() => {})
+  const shared = await page.evaluate(() => {
+    const [row, legend, bubble, text] = ['.sa-detail-row', '.sa-legend', '.sa-bubble-docked', '.sa-analysis-scroll'].map((item) => document.querySelector(item))
+    return { legend: getComputedStyle(legend).visibility, left: Math.round(bubble.getBoundingClientRect().left - row.getBoundingClientRect().left), edge: Math.round(row.getBoundingClientRect().left - text.getBoundingClientRect().left) }
+  })
+  check('the legend gives its whole row to the explanation, which starts at the text edge', shared.legend === 'hidden' && shared.left === 0, JSON.stringify(shared))
   check('the explanation never covers the words and stays inside the card', clauseBubble && clauseBubble.covers === 0 && clauseBubble.inside, JSON.stringify(clauseBubble))
   check('the clause is focused, its head is related and its label is current', focused.decision === 'related' && focused.current.join() === '定语从句', JSON.stringify(focused))
   check('the translation highlights the clause', focused.hit === '原定于上周做出的', focused.hit)
   check('new guide lines fade in instead of being drawn', focused.guides.length > 0 && focused.guides.every((name) => name === 'sa-fade') && focused.drawn === 0, JSON.stringify(focused))
   check('unfocused text is never faded', focused.quiet === 0 && focused.opacity.every((value) => value === 1), JSON.stringify(focused.opacity.filter((value) => value !== 1).slice(0, 3)))
-  check('the explanation is announced politely', (await page.evaluate(() => window.__announced.at(-1))) === '定语从句：which 在从句中作主语', await page.evaluate(() => window.__announced.at(-1)))
+  check('the explanation is announced politely', (await page.evaluate(() => window.__announced.at(-1))) === '定语从句：修饰 decision；which 在从句中作主语', await page.evaluate(() => window.__announced.at(-1)))
   await page.mouse.move(0, 0)
   await page.waitForTimeout(400)
   await page.locator('.paper-sentence-analysis').screenshot({ path: path.join(shotDir, 'card-focus.png') })
@@ -559,6 +565,7 @@ try {
   const clip = await page.evaluate(() => navigator.clipboard.readText())
   check('复制 includes the sentence, translation, each difficulty rule and restore', clip.includes('The committee has postponed') && clip.includes('委员会推迟了') && clip.includes('省略：省略了上文已有或能推知的词') && clip.includes('补全省略：if the proposal is implemented hastily'), clip)
 
+  await page.waitForFunction(() => !document.querySelector('.sa-sentence-ghost'))
   const copied = await page.evaluate(() => {
     const sentence = document.querySelector('.sa-sentence')
     const range = document.createRange()
@@ -690,6 +697,25 @@ try {
   const splitExpected = await page.evaluate(() => window.__saCard.expected('s1'))
   await page.locator('.sa-bubble-docked .sa-bubble-action:not(.sa-layer-btn)').click()
   const moving = await page.waitForFunction(() => document.querySelector('.sa-sentence[data-sa-moving]'), null, { timeout: 1500 }).then(() => true, () => false)
+  // Any moment of the move: no two words one can read sit on each other, and no word travels across lines.
+  const clash = await page.evaluate(async () => {
+    const found = []
+    const strength = (node) => { let value = 1; for (let at = node; at; at = at.parentElement) value *= Number(getComputedStyle(at).opacity); return getComputedStyle(node).visibility === 'hidden' ? 0 : value }
+    let frames = 0
+    while (document.querySelector('.sa-sentence[data-sa-moving]')) {
+      const words = [...document.querySelectorAll('.sa-token')].filter((node) => strength(node) > 0.5).map((node) => ({ text: node.firstChild.textContent, box: node.getBoundingClientRect(), y: Number.parseFloat(getComputedStyle(node).top) || 0 }))
+      for (const [index, word] of words.entries()) {
+        if (Math.abs(word.y) > 26) found.push(`${word.text} 跨行`)
+        for (const other of words.slice(index + 1)) {
+          if (Math.abs(word.box.top - other.box.top) < 12 && Math.min(word.box.right, other.box.right) - Math.max(word.box.left, other.box.left) > 6) found.push(`${word.text}/${other.text}`)
+        }
+      }
+      frames += 1
+      await new Promise((done) => requestAnimationFrame(done))
+    }
+    return { frames, found: [...new Set(found)], ghosts: document.querySelectorAll('.sa-sentence-ghost').length }
+  })
+  check('还原 never lays one readable word over another, and leaves no stand-in behind', clash.frames > 5 && clash.found.length === 0 && clash.ghosts === 0, JSON.stringify(clash))
   await page.waitForFunction(() => !document.querySelector('.sa-sentence[data-sa-moving]') && document.querySelector('.sa-bubble[data-placed]'), null, { timeout: 3000 })
   const splitRestored = await reading()
   check('还原 glides the kept words into the normal order', moving && splitRestored.join(' ') === splitExpected.join(' ') && splitRestored[0] === 'She', JSON.stringify({ splitRestored, splitExpected, moving }))
@@ -712,7 +738,7 @@ try {
   check('the cleft frame reads fainter than the rest of the sentence', cleft.frame === 3 && cleft.it !== cleft.she && cleft.that === cleft.it, JSON.stringify(cleft))
   check('a single difficulty is opened from its own label, not repeated in the header', await page.locator('.sa-flag').count() === 1 && await page.locator('.sa-stepper').count() === 0)
   await page.locator('.sa-flag', { hasText: '强调句' }).click()
-  await waitBubble('去掉 It is/was')
+  await waitBubble('去掉 It was … that')
   await page.locator('.sa-bubble-docked .sa-bubble-action:not(.sa-layer-btn)').click()
   await page.waitForFunction(() => document.querySelectorAll('[data-sa-frame]').length === 0 && document.querySelector('.sa-bubble[data-placed]'), null, { timeout: 3000 })
   check('还原 of a cleft takes the frame away', (await reading()).join(' ') === 'She moved to London in 1998 .', JSON.stringify(await reading()))
