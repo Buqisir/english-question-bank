@@ -3,8 +3,8 @@
 /** 画布：和 @openmaic/dsl 一致，1000 × 562.5，所有块绝对定位。 */
 export declare const DECK_CANVAS: Readonly<{ width: 1000; height: 562.5; ratio: 0.5625 }>
 export declare const DECK_SCHEMA_VERSION: 1
-/** 配方上限：单份序列化后 ≤ 512 KB、≤ 80 页。 */
-export declare const DECK_LIMITS: Readonly<{ maxBytes: 1572864; maxPages: 80 }>
+/** 配方上限：单份序列化后 ≤ 2.5 MB、≤ 80 页。 */
+export declare const DECK_LIMITS: Readonly<{ maxBytes: 2621440; maxPages: 80 }>
 
 export type DeckPageKind =
   | 'cover' | 'structure' | 'passage' | 'question' | 'distractor'

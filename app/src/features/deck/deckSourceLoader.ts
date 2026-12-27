@@ -35,9 +35,12 @@ export async function loadDeckSource(paperId: string, groupId: string, lease: Au
   let analysis: unknown = null
   try {
     const response = await apiFetchKeepingNetworkErrors(`${open.resolvedBase}/analyses/${ANALYSIS_FILES[kind]}`, { signal })
-    analysis = response.ok ? await response.json() : null
+    if (response.ok) analysis = await response.json()
+    // 没有讲评的卷是 404；别的失败留个记号，免得和「这份卷没有讲评」分不清。
+    else if (response.status !== 404) console.error(`[deck-analysis] ${groupId}: ${response.status}`)
   } catch (error) {
     if (signal.aborted) throw error
+    console.error(`[deck-analysis] ${groupId}`, error)
   }
   signal.throwIfAborted()
   const source = deckSourceFromPaper({
@@ -54,13 +57,13 @@ export async function loadDeckSource(paperId: string, groupId: string, lease: Au
 
 /** 这组的规范卷段落块（合段用）和阅读投影（划线、加粗、标题、选项图用，和整卷页同一个投影）；取不到就按资产原文出，不报错。 */
 function canonicalContent(consumption: Parameters<typeof canonicalModeForGroup>[0], kind: DeckGroupKind, groupId: string): Pick<Parameters<typeof deckSourceFromPaper>[0], 'canonicalBlocks' | 'canonicalGroup'> {
+  let canonicalBlocks: ReturnType<typeof canonicalGroupBlocks> = null
   try {
     if (canonicalModeForGroup(consumption, kind, groupId) !== 'canonical') return {}
-    return {
-      canonicalBlocks: canonicalGroupBlocks(consumption, kind, groupId),
-      canonicalGroup: kind === 'reading' ? projectCanonicalConsumerGroup({ consumption, familyContractId: 'reading', groupId }) as Parameters<typeof deckSourceFromPaper>[0]['canonicalGroup'] : null,
-    }
+    canonicalBlocks = canonicalGroupBlocks(consumption, kind, groupId)
+    if (kind !== 'reading') return { canonicalBlocks }
+    return { canonicalBlocks, canonicalGroup: projectCanonicalConsumerGroup({ consumption, familyContractId: 'reading', groupId }) as Parameters<typeof deckSourceFromPaper>[0]['canonicalGroup'] }
   } catch {
-    return {}
+    return { canonicalBlocks }
   }
 }
