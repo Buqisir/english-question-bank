@@ -83,8 +83,8 @@
 
 - 这是什么：身体受伤或被感染时的一种反应，会红、肿、热、痛。验血也能看出身体里炎症的高低。
 - 看完要明白：受伤的地方又红又肿，又热又疼。
-- 画面：Two hands are held side by side. The left one is normal; on the right one the thumb is swollen thick and round, the skin is stretched tight, heat shimmers above it, and small throbbing curves stand round it, for a thorn sticks in its tip.
-- 不要：No blood, no fire, no face, no writing.
+- 画面：A boy sits on a chair with one trouser leg rolled up and looks at his two bare knees side by side with a pained face. One knee is slim and normal; the other is swollen as big and round as a melon, with tight shiny skin, and his mother holds a cloth bag full of ice cubes against it.
+- 不要：No blood, no wound, no fire, no writing.
 
 ## 13. keyhole surgery 微创手术（shandong-taian-2026-04-second-round-test-15）
 
@@ -118,8 +118,8 @@
 
 - 这是什么：orbit 常见的意思是“轨道”。在医学上，它指容纳眼球的眼眶，orbital bones 就是围成眼眶的骨头。
 - 看完要明白：围着眼睛的一圈骨头。
-- 画面：A friendly profile and front view of a head in thin outline shows the round eyeball sitting in a bony ring; this ring of bones round the eye is drawn thick and dark, all the rest is thin. A tennis ball bounces off the ring and the eye stays safe.
-- 不要：No horror skull, no planets, no blood, no writing.
+- 画面：A friendly eye doctor holds a smooth white model of a human skull in the crook of one arm, seen from the front, and runs a fingertip along the thick rim of bone round one of its two eye hollows. In that hollow sits a round model eyeball; the other hollow is empty and solid black.
+- 不要：No horror, no grin, no glasses or mask, no planets, no blood, no writing.
 
 ## 18. orthopedic 骨科的（t8-joint-2026-04-joint-assessment-a1）
 
@@ -310,9 +310,9 @@
 
 - 这是什么：红山文化的一种玉器，身体弯成一个环，头大、耳朵竖着，有点像猪，所以叫玉猪龙。
 - 看完要明白：弯成一个环的玉器，大头竖耳，像猪。
-- 画面：One large smooth jade object lies on a cloth: a thick body curled into a nearly closed ring with a narrow slit, a big head with two upright rounded ears, large round eyes, wrinkles on the flat snout, and a small hole through the back. A gloved fingertip beside it shows its size.
-- 不要：No dragon with legs and scales, no real pig, no writing.
-- 画后检查：身体无鳞无爪，光滑；头尾之间一条细缝。
+- 画面：In a museum case stands one large smooth jade ornament seen exactly from the side. It is shaped like a thick letterless C: a plump smooth body bends round an open round hole in the middle until the tail end almost touches the chin, with only a narrow gap between them. The big head has two upright rounded ears, one large round eye ringed by a line and a few wrinkles on the short blunt snout. A girl looks at it through the glass.
+- 不要：No legs, no scales, no smile, no coin slot, no real pig, no writing.
+- 画后检查：侧面看是 C 形，中间是通的圆孔，头尾之间一条细缝；身体无鳞无爪。
 
 ## 45. manuscript 手抄本（zhejiang-hangzhou-2026-05-adaptability-test-13）
 
