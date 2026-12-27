@@ -366,8 +366,9 @@
 
 - 这是什么：电影《星球大战》里的一种车，没有轮子，贴着地面悬空飞行。
 - 看完要明白：没有轮子，贴着地面悬空飞的车。
-- 画面：Over a desert plain an open two-seat car without any wheels glides knee-high above the ground, with a rounded nose and three engine tubes at the back. Its shadow lies clearly separate below it, dust whirls behind, and a boy with goggles and a small round robot sit in it; two suns stand in the sky.
-- 不要：No exact film copy, no weapons, no writing.
+- 画面：An open two-seat car without any wheels floats knee-high above a flat stony plain, its clear shadow on the ground beneath it and dust whirling up behind. A woman in a helmet steers it, a boy in a helmet beside her leans out and looks down in wonder at the gap under the car, and a tortoise on the ground looks up at its underside.
+- 不要：No robot, no double sun, no round engines on the back, no film figures, no writing.
+- 画后检查：车底下没有轮子，离地面有明显的空隙。
 
 ## 53. late-night TV 深夜节目（chongqing-bayi-2026-01-fifth-monthly-7）
 
