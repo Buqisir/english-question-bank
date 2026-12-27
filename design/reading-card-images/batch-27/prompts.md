@@ -55,7 +55,7 @@
 
 - 这是什么：牙买加常见的小吃：半圆形的酥皮里包着调过味的肉馅，烤熟了吃。它和汉堡里夹的那块肉饼不是一回事。
 - 看完要明白：半圆形的酥皮，里面包着肉馅。
-- 画面：Two half-moon-shaped pastries with crimped edges and flaky crust lie large on a paper; one has been broken in two, and spicy minced meat steams out of it. Beside them lie a small hot pepper and a slice of coconut, and behind a round flat burger with its bun stands small for contrast.
+- 画面：Two half-moon-shaped pastries with crimped edges and flaky crust lie large on a paper; one has been broken in two, and spicy minced meat steams out of it. Beside them lie a small hot pepper and a slice of coconut.
 - 不要：No people, no flags, no writing.
 
 ## 9. June yellow 六月黄（chongqing-bashu-2026-11-fourth-38）
