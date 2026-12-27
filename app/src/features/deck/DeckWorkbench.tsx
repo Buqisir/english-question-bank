@@ -2,7 +2,7 @@
 // 本文件由 DeckPage 按需加载；编辑器代码块只在这里进来（窄屏和首页、题组详情页都不下载）。
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { AppTopbar, type AppTopbarNav } from '../../components/AppTopbar.tsx'
-import { Copy, Download, Eye, EyeOff, Plus, Presentation, RefreshCw, RotateCcw, Trash, ArrowUp, ArrowDown } from '../../icons'
+import { Copy, Download, Eye, Plus, Presentation, RefreshCw, RotateCcw, Trash, ArrowUp, ArrowDown } from '../../icons'
 import { Button } from '../../shared-ui/Button.tsx'
 import { Dialog } from '../../shared-ui/Dialog.tsx'
 import { Menu } from '../../shared-ui/Menu.tsx'
@@ -252,7 +252,7 @@ export default function DeckWorkbench({ source, initialRecipe, saveFresh, storeK
         disabled={!current || !canUndoDeck(current.history)} onClick={undo} data-deck-action="undo" />
       <Button size="sm" tone="quiet" icon={<RotateCcw size={16} className="deck-icon-mirror" />} label="重做" title="重做（Ctrl+Shift+Z）"
         disabled={!current || !canRedoDeck(current.history)} onClick={redo} data-deck-action="redo" />
-      <Button size="sm" tone="quiet" icon={showAnswers ? <EyeOff size={16} /> : <Eye size={16} />} aria-pressed={showAnswers}
+      <Button size="sm" tone="quiet" icon={<Eye size={16} variant={showAnswers ? 'fill' : 'line'} />} selected={showAnswers} aria-pressed={showAnswers}
         onClick={() => setShowAnswers(on => !on)} data-deck-action="answers">
         {showAnswers ? '藏起答案' : '显示答案'}
       </Button>

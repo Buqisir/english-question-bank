@@ -56,6 +56,10 @@ type ButtonBaseProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' 
   busy?: boolean
   /** 图标自己会演「正在做」（比如 DownloadFeedbackIcon 的 working）：busy 时不换成所以点，让图标自己演。 */
   iconShowsBusy?: boolean
+  /** 带图标的导航项、开关键、打开自己弹层的键：停在这一项或开着时给 true，平时给 false（都要写，不要省）。
+   *  字变正文墨、字重 600，不垫选中灰；图标由调用处同时换成 variant="fill"（反白，BUB-727，
+   *  design/icon-system-v2-2026-11-02/selected.md）。读屏状态照旧写 aria-pressed / aria-current / aria-expanded。 */
+  selected?: boolean
   ref?: Ref<HTMLButtonElement>
 }
 
@@ -71,6 +75,7 @@ export function Button({
   icon,
   busy = false,
   iconShowsBusy = false,
+  selected,
   label,
   children,
   type = 'button',
@@ -98,6 +103,7 @@ export function Button({
       className={className ? `eqb-button ${className}` : 'eqb-button'}
       data-tone={tone}
       data-size={size}
+      data-selected={selected}
       data-icon-only={iconOnly ? '' : undefined}
       aria-label={iconOnly ? label : undefined}
       aria-busy={busy || undefined}

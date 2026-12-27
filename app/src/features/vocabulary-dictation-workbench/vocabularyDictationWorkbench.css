@@ -1064,10 +1064,10 @@
   font-size: 12px;
 }
 
+/* 「重点」「暂停」开着：图标反白、字加粗，不垫灰（BUB-727）。悬停和没开的键一样。 */
 .dictation-review-row button.is-active {
-  border-color: var(--eqb-color-border-strong);
-  background: var(--eqb-color-state-selected);
   color: var(--eqb-color-text);
+  font-weight: 600;
 }
 
 .dictation-review-evidence > span {
@@ -1916,9 +1916,8 @@
   }
 }
 
-/* 灰态底：选中的词组行、选中的复习键，鼠标停上去深一档（选中自己的桌色底会盖住滑块，看不出变化）。 */
-.dictation-set-row.is-selected[data-fluid-hover-active],
-.dictation-review-row button.is-active:hover {
+/* 灰态底：选中的词组行，鼠标停上去深一档（选中自己的桌色底会盖住滑块，看不出变化）。 */
+.dictation-set-row.is-selected[data-fluid-hover-active] {
   background: var(--eqb-color-state-selected-hover);
 }
 

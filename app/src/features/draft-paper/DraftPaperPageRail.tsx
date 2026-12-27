@@ -99,7 +99,7 @@ export function DraftPaperPageRail(props: DraftPaperPageRailProps): ReactNode {
         title="结构（/）"
         onClick={onToggleStructure}
       >
-        <List size={18} aria-hidden="true" />
+        <List size={18} variant={structureOpen ? 'fill' : 'line'} aria-hidden="true" />
         <span>结构</span>
       </button>
       <ol className="draft-page-rail-faces">

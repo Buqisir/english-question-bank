@@ -172,7 +172,7 @@ export function useReadingCards({ paperId, source, hostRef, enabled, wordCardOpe
         {own.map(card => {
           const open = shown?.card === card && !shown.anchor.hasAttribute('data-card-mark')
           return (
-            <Button key={card.id} size="sm" icon={<NoteCard size={14} variant={open ? 'fill' : 'line'} aria-hidden />} aria-haspopup="dialog"
+            <Button key={card.id} size="sm" icon={<NoteCard size={14} variant={open ? 'fill' : 'line'} aria-hidden />} selected={open} aria-haspopup="dialog"
               aria-expanded={open} onClick={event => toggle(card, event.currentTarget, event.detail === 0)}>
               {card.category}：{card.title}
             </Button>

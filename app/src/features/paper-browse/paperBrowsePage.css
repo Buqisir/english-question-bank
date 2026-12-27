@@ -2710,10 +2710,15 @@
   transition: background-color var(--motion-state), color var(--motion-state);
 }
 
-.paper-browse-toc-trigger:hover,
-.paper-browse-toc-trigger[aria-expanded='true'] {
+.paper-browse-toc-trigger:hover {
   background: var(--eqb-color-paper);
   color: var(--eqb-color-text);
+}
+
+/* 目录开着：图标反白、字加粗，底不变（BUB-727）。 */
+.paper-browse-toc-trigger[aria-expanded='true'] {
+  color: var(--eqb-color-text);
+  font-weight: 600;
 }
 
 .paper-browse-toc-trigger:focus-visible {

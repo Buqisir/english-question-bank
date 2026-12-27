@@ -2048,7 +2048,8 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
                       title="重播（空格）" icon={<VolumeFeedbackIcon size={16} state={audioIcon.stateFor(currentEntry.id)} />} onClick={playCurrentEntry}>
                       重播<span className="visually-hidden"> {currentEntry.headword} 的{reviewAccent === 'american' ? '美音' : '英音'}</span>
                     </Button>
-                    <Button tone="quiet" size="md" className="vocabulary-control-reveal" icon={<Eye size={16} />}
+                    <Button tone="quiet" size="md" className="vocabulary-control-reveal"
+                      icon={<Eye size={16} variant={reviewState.revealed ? 'fill' : 'line'} />} selected={reviewState.revealed}
                       aria-expanded={reviewState.revealed} aria-controls="vocabulary-word-hint" aria-keyshortcuts="ArrowRight" title="看提示（→）"
                       onClick={() => reviewState.revealed ? setReviewState((current) => ({ ...current, revealed: false })) : reveal()}>
                       {reviewState.revealed ? '收起提示' : '看提示'}

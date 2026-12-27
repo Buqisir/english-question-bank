@@ -1078,18 +1078,17 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
                   {resultsView === 'passages' ? '按卷看' : '按篇章看'}
                 </Button>
               )}
-            {/* 构件厂第 4 步第八页：换成 shared-ui/Button 墨字大号（高 36，原来也是 36）。展开时用构件的
-                「打开着」样子（桌色底、墨字），原来是把细描边换成石板墨色。
-                开的是筛选面板，不是菜单，不加 aria-haspopup；挂 data-opens-popup 让 button.css 认它是弹出类，
-                展开时照旧垫桌色（Owner 2026-11-14 第 18 条：就地展开的键不垫，「筛选」保持 11-14 认下的样子）。
+            {/* 构件厂第 4 步第八页：换成 shared-ui/Button 墨字大号（高 36，原来也是 36）。展开时图标反白、
+                字墨色加粗，不垫灰（Owner 2026-12-27「只靠反白」，BUB-727；原来挂 data-opens-popup 垫选中灰）。
+                开的是筛选面板，不是菜单，不加 aria-haspopup。
                 首页找题改版第 6 条（2026-12-07）：和结果数同一行，放在右边。 */}
             <Button
               className="concierge-command-filter-toggle"
               tone="subtle"
               size="md"
-              icon={<Sliders size={16} aria-hidden="true" />}
+              icon={<Sliders size={16} variant={filterPanelExpanded ? 'fill' : 'line'} aria-hidden="true" />}
+              selected={filterPanelExpanded}
               aria-expanded={filterPanelExpanded}
-              data-opens-popup=""
               aria-controls={filterPanelId}
               onClick={() => setFilterPanelExpanded((value) => !value)}
             >

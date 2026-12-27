@@ -63,7 +63,7 @@
 .fluid-hover-list:has(
   .concierge-paper-row.is-expanded .concierge-paper-row-head[data-fluid-hover-active],
   .eqb-chip[aria-pressed='true'][data-fluid-hover-active],
-  .eqb-button[aria-expanded='true'][data-fluid-hover-active],
+  .eqb-button[aria-expanded='true']:not([data-selected])[data-fluid-hover-active],
   .dictation-set-row.is-selected[data-fluid-hover-active],
   button.is-current[data-fluid-hover-active]
 )::before {
@@ -82,7 +82,6 @@
   .dictation-task-list article.is-selected,
   .vocabulary-listen-list li button.is-current,
   .listening-player-trigger:hover,
-  .listening-player[data-playing] .listening-player-trigger,
   .vocabulary-handwriting-selector-mode label:is(:hover, .is-selected) span,
   .vocabulary-handwriting-selector-list label:is(:hover, .is-selected),
   .vocabulary-progress-word.is-processed:hover,
