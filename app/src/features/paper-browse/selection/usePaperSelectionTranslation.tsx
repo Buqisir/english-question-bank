@@ -1081,7 +1081,7 @@ export function usePaperSelectionTranslation({
   ) : null
   const quickCard = snapshot && phase === 'dictionary' ? (
           <DictionaryEntry
-            density="quick" entry={otter} verdict={verdict} senseId={otterSenseId} leadSenseId={leadSenseId} onClose={dismissSelection}
+            density="quick" entry={otter} verdict={verdict} senseId={otterSenseId} leadSenseId={leadSenseId} nameMark={dictionaryResult?.nameMark} onClose={dismissSelection}
             surface={fallback?.entries.length === 1 ? fallback.entries[0].headword : surface}
             before={precedingWordOf(snapshot.range)}
             alternatives={dictionaryResult?.alternatives}
@@ -1189,7 +1189,7 @@ export function usePaperSelectionTranslation({
     <DockedSheet label="查词" snap={sheetSnap} onSnapChange={setSheetSnap} className="otter-sheet"
       hints={{ peek: '', half: '', full: '' }}
       peek={quickCard}>
-      {otter ? <DictionaryEntry density="full" headless entry={otter} verdict={verdict} senseId={otterSenseId} leadSenseId={leadSenseId} surface={surface} /> : null}
+      {otter ? <DictionaryEntry density="full" headless entry={otter} verdict={verdict} senseId={otterSenseId} leadSenseId={leadSenseId} nameMark={dictionaryResult?.nameMark} surface={surface} /> : null}
     </DockedSheet>,
     document.body,
   ) : null
@@ -1197,7 +1197,7 @@ export function usePaperSelectionTranslation({
     overlay: <>{overlay}{sheet}</>,
     dictionaryPanel: fullEntryOpen && otter ? (
       <aside className="paper-browse-lecture-panel otter-panel" aria-label="完整词条">
-        <DictionaryEntry density="full" entry={otter} verdict={verdict} senseId={otterSenseId} leadSenseId={leadSenseId} surface={surface} onClose={() => {
+        <DictionaryEntry density="full" entry={otter} verdict={verdict} senseId={otterSenseId} leadSenseId={leadSenseId} nameMark={dictionaryResult?.nameMark} surface={surface} onClose={() => {
           setRestoreQuickFocus(true)
           setFullEntryOpen(false)
         }} />

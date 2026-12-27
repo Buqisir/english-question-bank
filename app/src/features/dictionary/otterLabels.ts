@@ -1,4 +1,4 @@
-import type { OtterGroupType, OtterLevel, OtterLevelFilter } from '../../services/paperDictionary'
+import type { OtterGroupType, OtterLevel, OtterLevelFilter, OtterNameMark } from '../../services/paperDictionary'
 
 export const GROUP_TYPE_ORDER: OtterGroupType[] = ['reading', 'sevenChoices', 'cloze', 'grammarFill', 'listening', 'writing', 'errorCorrection']
 
@@ -38,4 +38,16 @@ export const LEVEL_FILTERS: { key: OtterLevelFilter; label: string; levels: Otte
 
 export function wordHref(entryId: string) {
   return `?${new URLSearchParams({ view: 'word', w: entryId })}`
+}
+
+/** 点词卡「本文」那一行写的专名类别（BUB-564）。 */
+export const NAME_KIND_LABELS: Record<OtterNameMark['kind'], string> = {
+  person: '人名',
+  place: '地名',
+  org: '机构名',
+  work: '作品名',
+  brand: '品牌名',
+  dynasty: '朝代名',
+  abbr: '缩写',
+  other: '专有名词',
 }

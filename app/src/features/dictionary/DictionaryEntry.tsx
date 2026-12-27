@@ -8,11 +8,12 @@ import { Notice } from '../../shared-ui/Notice'
 import { PronunciationButton } from '../../shared-ui/PronunciationButton'
 import { SenseFigure } from '../../shared-ui/SenseFigure'
 import { Skeleton, SkeletonGate } from '../../shared-ui/Skeleton'
-import { fetchOtterEntry, fetchOtterSenseExamples, isEntryId, isExtraEntry, type OtterEntry, type OtterEntryLink, type OtterExample, type OtterFrequencyBadge, type OtterSense } from '../../services/paperDictionary'
+import { fetchOtterEntry, fetchOtterSenseExamples, isEntryId, isExtraEntry, type OtterEntry, type OtterEntryLink, type OtterExample, type OtterFrequencyBadge, type OtterNameMark, type OtterSense } from '../../services/paperDictionary'
 import { getDictionaryAudioSnapshot, playDictionaryAudio, subscribeDictionaryAudio } from '../paper-browse/selection/dictionaryAudio'
 import { SourceLine, SourceLineList } from '../../shared-ui/SourceLine'
 import { exampleSourceHref, exampleWordSpan } from './sourceHref'
 import { EntryOccurrences } from './EntryOccurrences'
+import { NAME_KIND_LABELS } from './otterLabels'
 import { FrequencyBadge } from '../../shared-ui/FrequencyBadge'
 import { WordInsights } from './WordInsights'
 import { BreakdownFormula, WordBreakdown } from './WordBreakdown'
@@ -34,6 +35,8 @@ type EntryProps = {
   leadSenseId?: string | null
   /** 从卷面点出来的词在词汇报告里的判定（BUB-634）：off 决定这一处出不出「超纲」标签，line 写在释义下面。 */
   verdict?: { line: string | null; off?: true } | null
+  /** 这一处是人名、地名、缩写……（按处判好的，BUB-564）：先写明，再列平常的意思。有本文义时不给。 */
+  nameMark?: OtterNameMark | null
   onClose?: () => void
 } & (
   | {
@@ -173,8 +176,12 @@ export function DictionaryEntry(props: EntryProps) {
   // found 又是 find 的过去式：原形的几个常用义单列一节，卷子里判给原形的更多就排在本词条的义项前面（BUB-561）。
   const formBase = entry?.formBase
   const baseTitle = formBase ? <><span lang="en">{formBase.headword}</span> 的{/^[a-z-]/iu.test(formBase.label) ? ' ' : ''}{formBase.label}</> : null
-  // 没判出本文义、卷子里这个词形多半是原形的变形（found）：先给原形的义项，再给本词条的「创立」。
-  const baseFirst = quick && !context && !formPick && formBase?.first ? formBase.senses[0] : null
+  // 点到的是人名、地名里的词（Rose、Gary Fuller）：占「本文」那一行；整个名字不止这一个词时一起写出来。
+  const nameMark = entry && !context ? props.nameMark ?? null : null
+  const nameLine = nameMark && <p className="otter-gloss" data-name-mark={nameMark.kind}><Chip>本文</Chip> {NAME_KIND_LABELS[nameMark.kind]}
+    {nameMark.text && <>，<span lang="en">{nameMark.text}</span></>}</p>
+  // 没判出本文义、卷子里这个词形多半是原形的变形（found）：先给原形的义项，再给本词条的「创立」。人名 Rose 不是 rise 的过去式，不给。
+  const baseFirst = quick && !context && !nameMark && !formPick && formBase?.first ? formBase.senses[0] : null
   const baseLine = baseFirst && <p className="otter-gloss" data-form-base="">{baseTitle}：<i lang="en">{baseFirst.pos}</i> {baseFirst.glossZh}</p>
   const quickPronunciation = entry?.pronunciations.find(item => item.pronunciationId === quickSense?.pronunciationId)
     ?? entry?.pronunciations[0]
@@ -224,7 +231,8 @@ export function DictionaryEntry(props: EntryProps) {
   }
 
   // 原形在前时，词头下不写本词条的卷数（found「创立」几次会被读成 found 一共几次）：各自的卷数跟着各自的义项。
-  const ownBadgeInBody = full && Boolean(formBase?.first)
+  const baseLeads = Boolean(formBase?.first) && !nameMark
+  const ownBadgeInBody = full && baseLeads
 
   const baseLink = formBase && <div className="otter-actions"><ButtonLink size="sm" href={`?${new URLSearchParams({ view: 'word', w: formBase.entryId })}`}>
     看 <span lang="en">{formBase.headword}</span> 的全部意思</ButtonLink></div>
@@ -284,9 +292,11 @@ export function DictionaryEntry(props: EntryProps) {
       {quick?.notice}
       {entry && !headless && pronunciations(full ? entry.pronunciations : quickPronunciation ? [quickPronunciation] : [], full)}
       {audioError && <Notice kind="error">读音播放失败，请重试</Notice>}
+      {/* 手机上拉时小卡还在上面，那一行已经写过。 */}
+      {!headless && nameLine}
       {quick && <>
         {!lead && baseLine}
-        {quickSense && <p className="otter-gloss">{context && <Chip>本文</Chip>} <i lang={isPhrase ? undefined : 'en'}>{quickSense.pos}</i> {quickSense.glossZh}</p>}
+        {quickSense && <p className="otter-gloss">{context && <Chip>本文</Chip>}{nameMark && <span className="otter-usual">平常的意思</span>} <i lang={isPhrase ? undefined : 'en'}>{quickSense.pos}</i> {quickSense.glossZh}</p>}
         {formSecond && <p className="otter-gloss" data-form-second=""><i lang="en">{formSecond.pos}</i> {formSecond.glossZh}</p>}
         {lead && baseLine}
         {props.verdict?.line && <p className="otter-verdict">{props.verdict.line}</p>}
@@ -294,7 +304,7 @@ export function DictionaryEntry(props: EntryProps) {
         {quick.phrases}
         {quick.actions && <div className="otter-actions">{quick.actions}</div>}
       </>}
-      {formBase?.first && baseSection}
+      {baseLeads && baseSection}
       {sections.filter(section => section.senses.length).map(({ title, senses, folded }, index) => (
         <section key={title} aria-label={title} className="otter-senses">
           {folded ? <Button size="sm" aria-expanded={otherOpen} onClick={() => setOtherOpen(!otherOpen)}
@@ -305,7 +315,7 @@ export function DictionaryEntry(props: EntryProps) {
           </ol>}
         </section>
       ))}
-      {!formBase?.first && baseSection}
+      {!baseLeads && baseSection}
       {full && entry && !isExtraEntry(entry) && (props.density === 'full' && props.occurrences ? props.occurrences(entry) : <EntryOccurrences entry={entry} />)}
       {full && relatedPhrases.length > 0 && (
         <section aria-label={isPhrase ? '相关词条' : '相关短语'} className="otter-senses">

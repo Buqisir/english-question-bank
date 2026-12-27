@@ -84,6 +84,8 @@ export type PaperDictionaryResponse = {
   /** 选区在完形、七选五、语法选择的选项里（BUB-594）：不标「本文」、不问本文义；leadSenseId 是判过的义项，只用来排第一。 */
   optionClass?: 'cloze-option'
   leadSenseId?: string | null
+  /** 这一处是人名、地名、缩写……（BUB-564）；判过本文义的、完形类选项里的不给。 */
+  nameMark?: OtterNameMark | null
   /** 这个词形也是别的词条的变形（lives：life、live），卡片上写「也可能是」。 */
   alternatives?: OtterEntryLink[]
   phrases?: OtterPhraseHit[]
@@ -145,6 +147,12 @@ export type OtterFrequencyBadge = {
   counts: Pick<OtterFrequencyCounts, 'real' | 'mock' | 'mockGroups' | 'papers' | 'byYear'>
   years: number[]
   realPapers: number
+}
+
+/** 卷面这一处是哪种专名（按处存，不按词形；BUB-564）。text：整个名字（Gary Fuller）或缩写在原文里的全称；只有这一个词时不给。 */
+export type OtterNameMark = {
+  kind: 'person' | 'place' | 'org' | 'work' | 'brand' | 'dynasty' | 'abbr' | 'other'
+  text?: string
 }
 
 export type OtterEntry = {

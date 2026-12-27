@@ -50,6 +50,7 @@
   color: var(--eqb-color-text-muted);
 }
 .otter-gloss i,
+.otter-gloss[data-name-mark] [lang="en"],
 .otter-example p[lang="en"] { font-family: var(--otter-serif); }
 .otter-entry--full > .eqb-button { justify-self: start; }
 .otter-alternatives { color: var(--desk-muted); font-size: var(--eqb-font-size-control); }
@@ -86,6 +87,8 @@
 }
 .otter-sentence-phrases .eqb-button-label { white-space: normal; text-align: start; }
 .otter-gloss .eqb-chip { vertical-align: middle; }
+/* 点到人名、地名时，下面普通释义前的「平常的意思」（BUB-564）。 */
+.otter-usual { margin-inline-end: var(--eqb-space-1); color: var(--eqb-color-text-muted); font-size: var(--eqb-font-size-control); }
 /* 从卷面点词：这个词在本篇里的身份（词汇报告，BUB-634）。 */
 .otter-verdict { margin: 0; color: var(--eqb-color-text-muted); font-size: var(--eqb-font-size-control); }
 .otter-example { margin-block-start: var(--eqb-space-2); }
