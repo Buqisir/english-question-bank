@@ -9,6 +9,7 @@ import { CardMark } from '../../../shared-ui/CardMark.tsx'
 import { bindCardMarkTouch, createCardMarkHost } from '../../../shared-ui/cardMarkHost.ts'
 import { paintTextBefore } from '../selection/focusWord.ts'
 import { focusCardAnchor } from './cardAnchor.ts'
+import { fetchPicturesNearby } from './cardPicturesAhead.ts'
 import { createCardMarkPlacement, type CardMarkSpot } from './cardMarkPlacement.ts'
 import { loadCardTitleFont } from './cardTitleFont.ts'
 import { ReadingCardView, type ReadingCardAnswerState } from './ReadingCardView.tsx'
@@ -110,6 +111,10 @@ export function useReadingCards({ paperId, source, hostRef, enabled, wordCardOpe
 
   useMarksInPaper(paper, bodySpots)
   useMarksInPaper(paper, optionSpots)
+  useEffect(() => {
+    const pictures = spots.flatMap(({ placed: { card }, host }) => (card.picture ? [{ host, picture: card.picture }] : []))
+    return pictures.length ? fetchPicturesNearby(pictures) : undefined
+  }, [spots])
   const anyMarks = spots.length > 0
   useLayoutEffect(() => (paper && anyMarks ? bindCardMarkTouch(paper) : undefined), [paper, anyMarks])
 
