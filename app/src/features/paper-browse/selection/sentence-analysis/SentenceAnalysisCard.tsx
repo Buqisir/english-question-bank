@@ -5,7 +5,7 @@ import type { LayoutItem, SentenceAnalysisV1 } from '../../../../../../shared/se
 import { useSentenceInteraction } from './useSentenceInteraction'
 import { sentenceCardView } from './sentenceCardView'
 import { translationMarks } from './translationHighlight'
-import { ChevronLeft, ChevronRight, RefreshCw, Target, SentenceAnalysis, X } from '../../../../icons'
+import { ChevronLeft, ChevronRight, RefreshCw, X } from '../../../../icons'
 import { CopyFeedbackIcon } from '../../../../icons/MotionIcons'
 import { iconMotionInput } from '../../../../icons/motionInput'
 import { useClipboardCopy } from '../../../../hooks/useClipboardCopy'
@@ -157,10 +157,7 @@ export function SentenceAnalysisCard({
       style={textSize ? { '--sa-text-size': `${textSize}px` } as CSSProperties : undefined}
     >
       <div className="sa-head">
-        <span className="sa-kicker">
-          <SentenceAnalysis size={16} />
-          句子分析
-        </span>
+        <span className="sa-kicker">句子分析</span>
         {ready && scopePath.length > 0 ? <nav className="sa-reading-nav" aria-label="阅读层级">
           <div className="sa-reading-trail">
             {scopePath.length > 0 ? <button type="button" onClick={() => send({ type: 'path', depth: 0 })}>原句</button> : null}
@@ -183,12 +180,8 @@ export function SentenceAnalysisCard({
               <InlineWaitDots pending size="sm" />
             </span>
           ) : null}
-          {ready && flags.length === 1 ? (
-            <Button tone="subtle" size="sm" className="sa-single-difficulty" aria-label={`查看难点：${flags[0].label}`}
-              aria-pressed={flagIndex === 0} onMouseDown={event => event.preventDefault()} onClick={() => selectFlag(flags[0].id)}>
-              难点 · {flags[0].label}
-            </Button>
-          ) : ready && flags.length > 1 ? (
+          {/* 只有一处难点时，句子里那枚标签就是入口，卡头不再重复一枚。 */}
+          {ready && flags.length > 1 ? (
             <div className="sa-stepper" role="group" aria-label="难点切换">
               <span className="sa-stepper-label">难点</span>
               <Button tone="subtle" size="sm" icon={<ChevronLeft size={16} />} label="上一个难点" onMouseDown={(event) => event.preventDefault()} onClick={() => step(-1)} />
@@ -201,7 +194,6 @@ export function SentenceAnalysisCard({
             <Button
               tone="subtle"
               size="sm"
-              icon={<Target size={16} />}
               className="sa-main-btn"
               aria-pressed={mainActive}
               onMouseDown={(event) => event.preventDefault()}

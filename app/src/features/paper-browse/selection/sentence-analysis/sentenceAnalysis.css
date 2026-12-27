@@ -1,18 +1,11 @@
-/* Tokens are shared with the toolbar entry so it wears the card's green. */
-.paper-selection-card.paper-sentence-analysis,
-.paper-selection-analyze {
-  /* 只有一种颜色：绿 = 这个成分能点开（DESIGN.md §5「有颜色的小块」）。正在读的地方、键、解释都用全站的灰蓝。 */
-  --sa-label-bg: #dcede3;
-  /* Resting capsules sit one step lighter so the selected fill reads clearly. */
-  --sa-label-rest: #e5f1e9;
-  --sa-label-edge: #bcd6c7;
-  /* 绿色小块的悬停 / 选中：绿底上叠灰态底同一种墨蓝，深度和全站一样（Owner 2026-11-17 定 D）。
-     srgb 里 color-mix 两个不透明色 = 把墨蓝按这个比例盖在绿底上；8.7% / 13.9% 对应 tokens.css 的悬停 / 选中再悬停。
-     标签墨字在上面仍有 5.71 / 5.31 : 1。 */
+.paper-selection-card.paper-sentence-analysis {
+  /* 整张卡只有一种颜色：黄 = 正在读这里，胶囊、原句、译文同时亮。别的都用全站的灰蓝：
+     胶囊和词卡上的「高考词汇」同一种（shared-ui/Chip），键和图例同全站的键（Owner 2026-12-27：图标、色块乱，融不进整体）。 */
+  --sa-label-bg: var(--eqb-color-desk, #E6EDF0);
+  --sa-label-ink: var(--eqb-color-text-secondary, #3f525b);
+  --sa-label-edge: var(--eqb-color-border-strong, #c5d3da);
   --sa-action-hover: color-mix(in srgb, #1F5A7A 8.7%, var(--sa-label-bg));
   --sa-action-selected: color-mix(in srgb, #1F5A7A 13.9%, var(--sa-label-bg));
-  --sa-label-active: #5a8a72;
-  --sa-label-ink: #2f5a45;
   --sa-ink: var(--desk-ink, #1B2B33);
   --sa-ink-soft: var(--eqb-color-text-secondary, #3f525b);
   --sa-muted: var(--desk-muted, #5A6C75);
@@ -26,17 +19,15 @@
   --sa-line: var(--desk-line, #E6EDF1);
   --sa-detail-bg: var(--desk-surface, #FFFFFF);
   --sa-detail-edge: var(--desk-line, #E6EDF1);
-  --sa-green: var(--sa-label-ink);
   /* 正在读的成分：荧光笔黄（Owner 2026-12-27：黄色高亮保留）。浅一档是和它有关的词，用品牌的晨黄（BRAND.md 雾色）。
-     只管「正在读这里」；绿仍是「能点开」，讲评里的琥珀色仍是错项陷阱，三种不混用。 */
-  --sa-green-wash: #ffe8ad;
+     只管「正在读这里」，讲评里的琥珀色仍是错项陷阱，两种不混用。 */
+  --sa-reading: #ffe8ad;
   --sa-related-bg: #fcf0d2;
   --sa-text-edge: var(--eqb-color-text-faint, #94a4ac);
   --sa-related-edge: var(--sa-text-edge);
-  --sa-subject-bg: var(--sa-green-wash);
+  --sa-subject-bg: var(--sa-reading);
   --sa-subject-edge: var(--sa-text-edge);
-  --sa-subject-text: var(--sa-label-ink);
-  /* 句子里的词悬停用全站灰态底（2026-11-17 起，原来是绿）：绿只留给「这是一个能点开的成分」本身。 */
+  /* 句子里的词悬停用全站灰态底（2026-11-17 起）。 */
   --sa-hover-bg: var(--sa-chrome-hover);
   --sa-serif: 'EQB Termes', 'EQB Source Han Serif', serif;
   --sa-sans: Inter, 'PingFang SC', 'Hiragino Sans GB', ui-sans-serif, system-ui, sans-serif;
@@ -219,7 +210,7 @@
 }
 
 .sa-sentence[data-sa-focus-form] .sa-token[data-sa-connector][data-sa-state="focused"] {
-  color: var(--sa-green);
+  color: var(--sa-ink);
 }
 
 .sa-token[data-sa-state="hover"],
@@ -252,7 +243,7 @@
 .sa-translation-body > [data-quiet] {
   color: var(--sa-quiet);
 }
-/* 退后的词，头上脚下的记号跟着退：绿三角还能点，仍有 3 : 1 以上。 */
+/* 退后的词，头上脚下的记号跟着退：三角还能点，仍有 3 : 1 以上。 */
 .sa-token[data-quiet] .sa-ink-connector:not(:hover, :focus-visible) path { opacity: .62; }
 
 /* The cleft frame (It was … that) can be taken away, so it reads fainter. */
@@ -327,8 +318,8 @@
   padding: 1px 7px;
   /* Fill alone shapes a capsule; the transparent edge keeps its box size. */
   border: 1px solid transparent;
-  border-radius: var(--eqb-radius-badge);
-  background: var(--sa-label-rest);
+  border-radius: var(--eqb-radius-pill);
+  background: var(--sa-label-bg);
   color: var(--sa-label-ink);
   font-family: var(--sa-sans);
   font-size: 12px;
@@ -351,12 +342,13 @@
   color: var(--sa-label-ink);
 }
 
+/* 点亮的胶囊和它管的那一块同一种黄：看颜色就知道哪几个词归它。 */
 .sa-label[data-current="true"] {
-  background: var(--sa-action-selected);
-  color: var(--sa-label-ink);
+  background: var(--sa-reading);
+  color: var(--sa-ink);
 }
 
-/* Solid labels below the words say why a place is hard; they open the bubble. */
+/* 词下方的难点标签只描边不填色：实底的说「这是什么成分」，描边的说「这里难在哪」。 */
 
 .sa-under {
   position: absolute;
@@ -373,15 +365,15 @@
 .sa-flag {
   position: relative;
   margin: 0;
-  padding: 0 6px;
-  border: 0;
-  border-radius: 4px;
-  background: var(--sa-label-bg);
+  padding: 0 7px;
+  border: 1px solid var(--sa-label-edge);
+  border-radius: var(--eqb-radius-pill);
+  background: var(--sa-surface);
   color: var(--sa-label-ink);
   font-family: var(--sa-sans);
   font-size: 12px;
   font-weight: 500;
-  line-height: 18px;
+  line-height: 16px;
   cursor: pointer;
   /* Placement is measured synchronously. Animating its transform makes the
      next packing pass read an intermediate position and undo the clearance. */
@@ -399,8 +391,9 @@
 }
 
 .sa-flag[data-current="true"] {
-  background: var(--sa-action-selected);
-  color: var(--sa-label-ink);
+  border-color: transparent;
+  background: var(--sa-reading);
+  color: var(--sa-ink);
 }
 
 .sa-label:focus-visible,
@@ -496,14 +489,17 @@
 
 .sa-bubble-action {
   margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
   padding: 0 8px;
   border: 0;
-  border-radius: 4px;
-  background: var(--sa-label-bg);
-  color: var(--sa-label-ink);
+  border-radius: var(--eqb-radius-control);
+  background: transparent;
+  color: var(--sa-ink);
   font: inherit;
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 500;
   line-height: 22px;
   cursor: pointer;
   transition: background var(--sa-micro) var(--sa-ease-hover), color var(--sa-micro) var(--sa-ease-hover);
@@ -566,7 +562,7 @@
 }
 
 :is(.sa-fill, .sa-fill-out)[data-state="focused"] {
-  fill: var(--sa-green-wash);
+  fill: var(--sa-reading);
 }
 
 .sa-fill {
@@ -646,7 +642,7 @@ from { opacity: 0; }
 }
 
 .sa-zh-hit {
-  background-color: var(--sa-green-wash);
+  background-color: var(--sa-reading);
 }
 /* 译文按成分切好就不再重切，每段原地变色；连着的几段只在两头有圆角。 */
 .sa-translation-part { padding-block: 2px; }
@@ -718,7 +714,15 @@ from { opacity: 0; }
 }
 
 .sa-bubble-action:hover {
-  color: var(--sa-label-ink);
+  background: var(--sa-chrome-hover);
+}
+
+/* 点了在原地变一下的键（代入先行词、逻辑主语）带底色；点了走进去的「看内部 / 返回」只有字和箭头。 */
+.sa-bubble-action:not(.sa-layer-btn, [aria-pressed="true"]) {
+  background: var(--sa-label-bg);
+}
+.sa-bubble-action:not(.sa-layer-btn, [aria-pressed="true"]):hover {
+  background: var(--sa-action-hover);
 }
 
 .sa-label:focus-visible {
@@ -784,11 +788,11 @@ from { opacity: 0; }
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-/* 和句子里的两档一样：骨架深，修饰浅；三角和句子里的一样是绿的。 */
+/* 和句子里的两档一样：骨架深，修饰浅。 */
 .sa-legend-stroke:is([data-kind="adverbial"], [data-kind="attributive"]) path { opacity: .6; }
 .sa-legend-item[aria-pressed=true] .sa-legend-stroke path { opacity: 1; }
 .sa-legend-item:not(:disabled) .sa-legend-stroke[data-kind="connector"] path { stroke: var(--sa-label-ink); stroke-width: 2; }
-.sa-legend-pair { display: flex; gap: 12px; }
+.sa-legend-pair { display: flex; gap: 18px; }
 .sa-legend-pair > span { display: flex; flex-direction: column; align-items: center; }
 
 .sa-legend-item:hover:not(:disabled) {
@@ -924,9 +928,9 @@ from { opacity: 0; }
   max-width: var(--sa-label-max-width);
   flex-wrap: wrap;
   border: 1px solid transparent;
-  border-radius: var(--eqb-radius-badge);
+  border-radius: var(--eqb-radius-pill);
   padding: 1px;
-  background: var(--sa-label-rest);
+  background: var(--sa-label-bg);
 }
 .sa-label-group:is([data-sa-group="nested"], [data-sa-group="parallel"]) .sa-label-entry {
   gap: 0;
@@ -941,7 +945,7 @@ from { opacity: 0; }
 }
 .sa-label-group:is([data-sa-group="nested"], [data-sa-group="parallel"]) .sa-label {
   border-color: transparent;
-  border-radius: 4px;
+  border-radius: var(--eqb-radius-pill);
   box-shadow: none;
   background: transparent;
   padding: 0 6px;
@@ -951,8 +955,8 @@ from { opacity: 0; }
 .sa-label-group:is([data-sa-group="nested"], [data-sa-group="parallel"]) .sa-label::after { inset: 0; }
 .sa-label-group:is([data-sa-group="nested"], [data-sa-group="parallel"]) .sa-label:hover { background: var(--sa-action-hover); }
 .sa-label-group:is([data-sa-group="nested"], [data-sa-group="parallel"]) .sa-label[data-current="true"] {
-  background: var(--sa-action-selected);
-  color: var(--sa-label-ink);
+  background: var(--sa-reading);
+  color: var(--sa-ink);
 }
 .sa-shared-label {
   display: inline-flex;
@@ -960,9 +964,9 @@ from { opacity: 0; }
   align-items: center;
   border: 0;
   border-right: 1px solid var(--sa-label-edge);
-  border-radius: 4px 0 0 4px;
+  border-radius: var(--eqb-radius-pill) 0 0 var(--eqb-radius-pill);
   margin-right: 3px;
-  padding: 0 5px 0 6px;
+  padding: 0 6px 0 8px;
   background: transparent;
   color: var(--sa-label-ink);
   font: 500 12px/18px var(--sa-sans);
@@ -1090,19 +1094,9 @@ from { opacity: 0; }
   padding: 0 4px;
   white-space: nowrap;
 }
-/* Logical-subject actions remain mint; the target has its own dashed cue. */
-.sa-subject-action {
-  background: var(--sa-label-bg);
-  border: 1px solid var(--sa-label-edge);
-  color: var(--sa-subject-text);
-}
-.sa-subject-action:hover {
-  background: var(--sa-action-hover);
-}
 .sa-subject-action[aria-pressed="true"] {
-  background: var(--sa-action-selected);
-  border: 1px dashed var(--sa-label-active);
-  color: var(--sa-subject-text);
+  background: var(--sa-reading);
+  border: 1px dashed var(--sa-subject-edge);
 }
 
 /* Antecedent substitution is a bounded local reading, not a new whole sentence. */
@@ -1152,7 +1146,6 @@ from { opacity: 0; }
 
 @media (max-width: 479px) {
 .paper-sentence-analysis .sa-head { top: -12px; gap: 4px; }
-  .sa-kicker > svg, .sa-main-btn > svg { display: none; }
   /* 六类成分加连接词都有时，360 宽也排得下一行。 */
   .sa-legend { gap: 0; }
   .sa-legend-item { padding-left: 4px; padding-right: 4px; }

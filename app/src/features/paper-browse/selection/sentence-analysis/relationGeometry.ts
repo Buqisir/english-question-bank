@@ -320,7 +320,7 @@ export function draw(analysis: SentenceAnalysisV1, focus: FocusState, measured: 
       paths.push({
         id: `${relation.id}-${index}`,
         d: routed.d,
-        color: 'var(--sa-green)',
+        color: 'var(--sa-ink-soft)',
         arrow: [left, target.at, right],
       })
     })

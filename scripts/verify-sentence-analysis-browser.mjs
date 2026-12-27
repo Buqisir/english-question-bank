@@ -319,7 +319,7 @@ try {
       pressed: document.querySelector('.sa-main-btn')?.getAttribute('aria-pressed'),
       hit: [...document.querySelectorAll('.sa-zh-hit')].map((node) => node.textContent),
       loud: [...document.querySelectorAll('.sa-token:not([data-quiet])')].map((node) => node.firstChild.textContent).join(' '),
-      stepper: document.querySelectorAll('.sa-stepper, .sa-single-difficulty').length,
+      stepper: document.querySelectorAll('.sa-stepper').length,
     }
   })
   check('定位主句 tints only the three trunk blocks', main.text === 'The committee has postponed the decision' && main.blocks === 3, JSON.stringify(main))
@@ -710,7 +710,7 @@ try {
     return { it: color('It'), that: color('that'), she: color('she'), frame: document.querySelectorAll('[data-sa-frame]').length }
   })
   check('the cleft frame reads fainter than the rest of the sentence', cleft.frame === 3 && cleft.it !== cleft.she && cleft.that === cleft.it, JSON.stringify(cleft))
-  check('a single difficulty gets one direct button instead of a stepper', await page.locator('.sa-single-difficulty').getAttribute('aria-label') === '查看难点：强调句' && await page.locator('.sa-stepper').count() === 0)
+  check('a single difficulty is opened from its own label, not repeated in the header', await page.locator('.sa-flag').count() === 1 && await page.locator('.sa-stepper').count() === 0)
   await page.locator('.sa-flag', { hasText: '强调句' }).click()
   await waitBubble('去掉 It is/was')
   await page.locator('.sa-bubble-docked .sa-bubble-action:not(.sa-layer-btn)').click()

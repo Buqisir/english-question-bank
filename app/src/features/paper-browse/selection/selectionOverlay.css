@@ -51,26 +51,15 @@
   user-select: none;
 }
 
-/* The entry wears the card's own capsule green (tokens shared from
-   sentenceAnalysis.css), so the toolbar previews what opens. */
-.paper-selection-analyze {
-  background: var(--sa-label-bg);
-  color: var(--sa-label-ink);
-  font-weight: 600;
-}
-
 .paper-selection-btn-icon {
   flex-shrink: 0;
 }
 
 .paper-selection-translate:hover,
 .paper-selection-lookup:hover,
+.paper-selection-analyze:hover,
 .paper-selection-report:hover {
   background: var(--eqb-color-state-hover);
-}
-
-.paper-selection-analyze:hover {
-  background: var(--sa-action-hover);
 }
 
 .paper-selection-translate:active,
@@ -78,10 +67,6 @@
 .paper-selection-analyze:active,
 .paper-selection-report:active {
   transform: scale(var(--motion-press-scale));
-}
-
-.paper-selection-analyze:active {
-  background: var(--sa-action-selected);
 }
 
 .paper-selection-translate:focus-visible,
