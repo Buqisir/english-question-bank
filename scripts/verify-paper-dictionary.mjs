@@ -1759,7 +1759,7 @@ async function verifyBrowser() {
               otter: payload.otter,
               phrases: payload.phrases,
               ...(payload.optionClass ? { optionClass: payload.optionClass, leadSenseId: payload.leadSenseId } : {}),
-              otterSenseId: payload.otterSenseId,
+              otterSenseId: payload.otterSenseId, nameMark: payload.nameMark,
               entries: payload.otter || payload.phrases ? [] : [{
                 entryId: 'adopt', headword: payload.headword, posGroups: [{
                   posGroupIndex: 1, pos: 'verb', posLabel: 'v.', etymologyId: 'et1',
@@ -1864,7 +1864,16 @@ async function verifyBrowser() {
       return Promise.resolve(new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } }))
     }
     const word = new URLSearchParams(location.search).get('w')
-    createRoot(document.getElementById('root')).render(React.createElement(DictionaryEntry, { word, density: 'full' }))
+    // ?mark=：同一个「超纲」词条，有判定行；mark=person 时这一处是人名（BUB-564）。
+    const mark = new URLSearchParams(location.search).get('mark')
+    const rose = { entryId: 'x:rose', version: 1, headword: 'rose', lists: [], variants: [], forms: [], pronunciations: [], offSyllabus: true,
+      counts: { gaokao: 0, mock: 0 }, senses: [{ ...sense, senseId: 'x:rose#s1', pos: 'n.', glossZh: '玫瑰花' }] }
+    const marked = { entry: rose, surface: 'Rose', verdict: { line: '超纲词：判定行', off: true }, nameMark: mark === 'person' ? { kind: 'person', text: 'Rose Hill' } : null }
+    createRoot(document.getElementById('root')).render(mark
+      ? React.createElement(React.Fragment, null,
+        React.createElement(DictionaryEntry, { ...marked, density: 'quick', pending: false, menu: null, actions: null }),
+        React.createElement(DictionaryEntry, { ...marked, density: 'full' }))
+      : React.createElement(DictionaryEntry, { word, density: 'full' }))
   `
   const plugin = {
     name: 'paper-dictionary-harness',
@@ -1962,6 +1971,18 @@ async function verifyBrowser() {
       && (await page.evaluate(() => window.__entryCalls[0])).includes('id=w%3Abe-based-on'))
     check('the kept entry lists the merged headword under 也写作',
       (await page.locator('.otter-alternatives').innerText()).includes('也写作：be based on sth'))
+
+    // 名字不谈超纲（BUB-564）：有专名标记时小卡和完整词条都不出「超纲」标签和判定行；没有标记时照旧。
+    const markedText = async mark => {
+      await page.goto(`http://127.0.0.1:${port}/entry?mark=${mark}`)
+      await page.locator('.otter-entry--full').getByText('玫瑰花').waitFor({ timeout: 15000 })
+      return { quick: await page.locator('.otter-entry--quick').innerText(), full: await page.locator('.otter-entry--full').innerText() }
+    }
+    const asName = await markedText('person')
+    const asWord = await markedText('none')
+    check('a name card says 人名 and never 超纲, in the quick card and the full entry; the same word unmarked still does',
+      asName.quick.includes('人名') && asName.quick.includes('Rose Hill') && !/超纲/u.test(asName.quick + asName.full)
+      && asWord.quick.includes('超纲词：判定行') && asWord.full.includes('超纲'), JSON.stringify({ asName, asWord }))
 
     await page.goto(`http://127.0.0.1:${port}/dict`)
     await page.waitForSelector('#passage', { timeout: 8000 })
@@ -2097,6 +2118,20 @@ async function verifyBrowser() {
       && !extraWordCard.text.includes('本文') && extraWordCard.senseCalls === 0, JSON.stringify(extraWordCard))
     check('the same sense outside an option is still marked 本文',
       (await optionCard('experienced', experience, null, { otterSenseId: 'w:experience#s4' })).glosses[0].includes('本文'))
+
+    // 手机上名字的卡（BUB-564）：点「看 full 的词条」展开后，那个键收走，焦点落在下面词条的词头。
+    await page.goto('about:blank')
+    await page.setViewportSize({ width: 390, height: 800 })
+    await optionCard('Fuller', { ...experience, entryId: 'x:full', headword: 'full', counts: { gaokao: 1, mock: 0 }, senses: [
+      { senseId: 'x:full#s1', pos: 'adj.', glossZh: '满的', origin: 'gaokao', counts: { gaokao: 1, mock: 0 }, examples: [] }] }, null, { nameMark: { kind: 'person', text: 'Gary Fuller' }, otterSenseId: null })
+    const openWord = page.locator('.otter-sheet').getByRole('button', { name: '看 full 的词条' })
+    const offered = await openWord.count()
+    await openWord.click()
+    await page.waitForFunction(() => document.activeElement?.closest('.otter-sheet .otter-entry--full'), null, { timeout: 3000 }).catch(() => {})
+    check('on a phone 看 full 的词条 goes away once the entry is open, and focus moves to its headword',
+      offered === 1 && await openWord.count() === 0 && await page.evaluate(() => document.activeElement?.textContent) === 'full',
+      JSON.stringify({ offered, left: await openWord.count(), focus: await page.evaluate(() => document.activeElement?.outerHTML.slice(0, 200)) }))
+    await page.setViewportSize({ width: 1280, height: 800 })
 
     await page.goto(`http://127.0.0.1:${port}/dict?translation=off`)
     await page.waitForSelector('#passage')

@@ -84,8 +84,10 @@ export function DictionaryEntry(props: EntryProps) {
   const lead = context ? undefined : entry?.senses.find(sense => sense.senseId === props.leadSenseId)
   const full = props.density === 'full'
   const onLists = Boolean(entry?.lists.some(list => list === '3000' || list === '3100'))
-  // 「超纲」：卷里点的词以报告对这一处的判断为先（专名、文中写明意思的不出），别处按服务器给的词的归类。
-  const offSyllabus = props.verdict ? Boolean(props.verdict.off) : Boolean(entry?.offSyllabus)
+  // 点到的是人名、地名里的词（BUB-564）：小卡是这个名字的卡，词头照卷面写（Rose、Fuller），不挂普通词的考频和标签。
+  const nameMark = entry && !context ? props.nameMark ?? null : null
+  // 「超纲」：卷里点的词以报告对这一处的判断为先（专名、文中写明意思的不出），别处按服务器给的词的归类。名字不谈超纲，展开的词条里也不标。
+  const offSyllabus = nameMark ? false : props.verdict ? Boolean(props.verdict.off) : Boolean(entry?.offSyllabus)
   const listLabel = !entry || isPhrase || entry.properName ? null : offSyllabus ? '超纲' : onLists && !entry.curriculumRoot && !entry.indexTier ? '高考词汇' : null
   const headless = props.density === 'full' && Boolean(props.headless)
   const relatedPhrases = entry?.relatedPhraseLinks ?? []
@@ -93,8 +95,6 @@ export function DictionaryEntry(props: EntryProps) {
   const morePhrases = relatedPhrases.length - RELATED_PHRASE_LIMIT
   const pending = quick?.pending ?? Boolean(word && entry === undefined && !error)
   const Title = word ? 'h1' : 'h2'
-  // 点到的是人名、地名里的词（BUB-564）：小卡是这个名字的卡，词头照卷面写（Rose、Fuller），不挂普通词的考频和标签。
-  const nameMark = entry && !context ? props.nameMark ?? null : null
   const nameWord = nameMark && quick ? quick.surface.replace(/['’]s?$/u, '') : null
   // 卷面写法不是这个词条的词头（Fuller 查到 full）：音标、释义都不是这个名字的，小卡不列，只留去那个词条的键。
   const nameOnly = nameWord !== null && nameWord.toLowerCase() !== entry?.headword.toLowerCase()
@@ -301,7 +301,7 @@ export function DictionaryEntry(props: EntryProps) {
         {quickSense && !nameOnly && <p className="otter-gloss">{context && <Chip>本文</Chip>}{nameMark && <span className="otter-usual">平常的意思</span>} <i lang={isPhrase ? undefined : 'en'}>{quickSense.pos}</i> {quickSense.glossZh}</p>}
         {formSecond && !nameOnly && <p className="otter-gloss" data-form-second=""><i lang="en">{formSecond.pos}</i> {formSecond.glossZh}</p>}
         {lead && baseLine}
-        {props.verdict?.line && <p className="otter-verdict">{props.verdict.line}</p>}
+        {!nameMark && props.verdict?.line && <p className="otter-verdict">{props.verdict.line}</p>}
         {quick.fallback}
         {quick.phrases}
         {quick.actions && <div className="otter-actions">{quick.actions}</div>}

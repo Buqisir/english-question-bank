@@ -1045,6 +1045,8 @@ export function usePaperSelectionTranslation({
     if (!otter || !snapshot) return
     if (useSheet) {
       setSheetSnap('full')
+      // 名字的卡展开后那个键就收走了，焦点移到下面词条的词头，免得掉出面板。
+      if (nameOnly) requestAnimationFrame(() => document.querySelector<HTMLElement>('.otter-sheet .otter-entry--full h2')?.focus({ preventScroll: true }))
       return
     }
     if (window.matchMedia('(width > 980px)').matches) {
@@ -1103,7 +1105,7 @@ export function usePaperSelectionTranslation({
                 onRetrySense={() => { void runSense(snapshot) }} onPlayError={setPlayErrorId} />
             )}
             phrases={sentencePhrases}
-            actions={otter ? <>
+            actions={otter ? nameOnly && useSheet && sheetSnap !== 'peek' ? null : <>
               <Button size="sm" tone="strong" autoFocus={restoreQuickFocus || (snapshot.input === 'keyboard' && !snapshot.direct)} onClick={openFullEntry}>{nameOnly ? <>看 <span lang="en">{otter.headword}</span> 的词条</> : '完整词条'}</Button>
               {otter.kind === 'phrase' && status?.enabled && (
                 <Button size="sm" onClick={() => { void runTranslate(snapshot) }}>翻译</Button>

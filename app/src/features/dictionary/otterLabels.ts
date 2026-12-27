@@ -43,7 +43,9 @@ export function wordHref(entryId: string) {
 /** 点词卡「本文」那一行写的专名类别（BUB-564）。 */
 export const NAME_KIND_LABELS: Record<OtterNameMark['kind'], string> = {
   person: '人名',
+  animal: '动物名',
   place: '地名',
+  shop: '店名',
   org: '机构名',
   work: '作品名',
   brand: '品牌名',

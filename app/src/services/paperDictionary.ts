@@ -149,9 +149,9 @@ export type OtterFrequencyBadge = {
   realPapers: number
 }
 
-/** 卷面这一处是哪种专名（按处存，不按词形；BUB-564）。text：整个名字（Gary Fuller）或缩写在原文里的全称；只有这一个词时不给。 */
+/** 卷面这一处是哪种专名（按处存，不按词形；BUB-564）。text：整个名字（Gary Fuller）或缩写在原文里的全称；只有这一个词、和卷面写法一样、缩写全称没有依据时都不给。 */
 export type OtterNameMark = {
-  kind: 'person' | 'place' | 'org' | 'work' | 'brand' | 'dynasty' | 'abbr' | 'other'
+  kind: 'person' | 'animal' | 'place' | 'shop' | 'org' | 'work' | 'brand' | 'dynasty' | 'abbr' | 'other'
   text?: string
 }
 
