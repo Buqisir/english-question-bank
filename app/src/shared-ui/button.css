@@ -134,8 +134,8 @@
  * 只认弹出类（Owner 2026-11-14 第 18 条）：带 aria-haspopup 的（Menu 的触发键都带 menu），
  * 或者调用处挂了 data-opens-popup 的（开的是弹层、面板而不是菜单，加 aria-haspopup 会改读屏语义，所以另用一个只给样式看的属性）。
  * 就地展开收起的键（「收起筛选」「文章简介」「收起进度」、词典卡三个展开键、新建学生的「取消」等）展开后静止时不垫底，
- * 照旧只在悬停时垫。两个条件放在 :where() 里，不加特指度，本条仍是 (0,3,0)，和下面各条的先后关系不变。 */
-.eqb-button:is([data-tone='quiet'], [data-tone='subtle'], [data-tone='strong'])[aria-expanded='true']:where([aria-haspopup]:not([aria-haspopup='false']), [data-opens-popup]) {
+ * 照旧只在悬停时垫。带图标、用 selected 的键不垫灰（反白，见下面 [data-selected]），也用 :where() 排除。两个条件放在 :where() 里，不加特指度，本条仍是 (0,3,0)，和下面各条的先后关系不变。 */
+.eqb-button:is([data-tone='quiet'], [data-tone='subtle'], [data-tone='strong'])[aria-expanded='true']:where([aria-haspopup]:not([aria-haspopup='false']), [data-opens-popup]):where(:not([data-selected])) {
   background: var(--eqb-color-state-selected);
   color: var(--eqb-color-text);
 }
@@ -180,8 +180,23 @@
 }
 
 /* 灰态底：展开着菜单的键（选中）再悬停，深一档。 */
-.eqb-button:is([data-tone='quiet'], [data-tone='subtle'], [data-tone='strong'])[aria-expanded='true']:is(:hover, [data-fluid-hover-active]):not(:disabled, [aria-disabled='true']) {
+.eqb-button:is([data-tone='quiet'], [data-tone='subtle'], [data-tone='strong'])[aria-expanded='true']:where(:not([data-selected])):is(:hover, [data-fluid-hover-active]):not(:disabled, [aria-disabled='true']) {
   background: var(--eqb-color-state-selected-hover);
+}
+
+/* 反白（Button 的 selected，Owner 2026-12-27「只靠反白」，BUB-727）：图标换实心，字变墨、加粗，不垫底。
+ * 悬停照上面透明底几种语气的那条垫悬停灰，和没选中时一样。 */
+.eqb-button:is([data-tone='quiet'], [data-tone='subtle'], [data-tone='strong'])[data-selected='true'] {
+  color: var(--eqb-color-text);
+  font-weight: 600;
+}
+
+/* 触屏点过以后浏览器会一直留着 :hover，灰底会被看成「选中」，关掉了还灰着，所以触屏不垫。
+ * 覆盖：本条 (0,5,0) 盖过上面透明底几种语气的悬停底 (0,4,0)。 */
+@media (hover: none) and (pointer: coarse) {
+  .eqb-button:is([data-tone='quiet'], [data-tone='subtle'], [data-tone='strong'])[data-selected]:hover:not(:disabled, [aria-disabled='true']) {
+    background: transparent;
+  }
 }
 
 /* 悬停：和透明底几种一样垫悬停灰、字提到墨色。 */
@@ -207,7 +222,7 @@
  * 只认「在被滑块选中的那一行里、自己不是列表项」的键，顶栏这种键本身是列表项的照旧不垫底。
  * 覆盖：本条 (0,6,0) 盖过上面「.fluid-hover-list .eqb-button…:hover 透明」(0,5,0)，
  * 也盖过前面打开着的触发键 [aria-expanded='true'] 的选中底 (0,3,0)。 */
-.fluid-hover-list [data-fluid-hover-active] .eqb-button:is([data-tone='quiet'], [data-tone='subtle'], [data-tone='strong']):is(:hover, [aria-expanded='true']:where([aria-haspopup]:not([aria-haspopup='false']), [data-opens-popup])):not(:disabled, [aria-disabled='true'], [data-fluid-hover-active]) {
+.fluid-hover-list [data-fluid-hover-active] .eqb-button:is([data-tone='quiet'], [data-tone='subtle'], [data-tone='strong']):is(:hover, [aria-expanded='true']:where([aria-haspopup]:not([aria-haspopup='false']), [data-opens-popup]):where(:not([data-selected]))):not(:disabled, [aria-disabled='true'], [data-fluid-hover-active]) {
   background: var(--eqb-color-state-hover);
   color: var(--eqb-color-text);
 }

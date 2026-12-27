@@ -56,16 +56,15 @@
   line-height: 1.4;
 }
 
-.eqb-bottom-tab:hover .eqb-bottom-tab-icon {
-  background: var(--eqb-color-state-hover);
+/* 灰底只表示鼠标停在这。只给能悬停的设备：触屏点过以后会一直留着 :hover，灰底会被看成「选中」。 */
+@media (hover: hover) {
+  .eqb-bottom-tab:hover .eqb-bottom-tab-icon {
+    background: var(--eqb-color-state-hover);
+  }
 }
 
 .eqb-bottom-tab[aria-selected='true'] {
   color: var(--eqb-color-text);
-}
-
-.eqb-bottom-tab[aria-selected='true'] .eqb-bottom-tab-icon {
-  background: var(--eqb-color-state-selected);
 }
 
 .eqb-bottom-tab[aria-selected='true'] .eqb-bottom-tab-label {

@@ -3,7 +3,7 @@
  *
  * 可选的知识（怎么排的、为什么这样分、发送了什么）不常驻，收进这里：点开一个 Popover，标题是问句，正文 3 句以内。
  * - 点开，不靠悬停：手机没有悬停。
- * - 静止就看得见（弱墨），悬停、焦点变深，照「入口不能只在悬停时出现」。
+ * - 静止就看得见（弱墨），悬停、焦点变深；开着时图标反白（实心），不垫灰。照「入口不能只在悬停时出现」。
  * - 读屏名称「关于 X 的说明」。点击区照 Button：24px 起，触屏 44px。
  * - 只组合现有 Button 和 Popover，不另写浮层。
  */
@@ -36,7 +36,8 @@ export function InfoButton({ question, topic, placement = 'bottom-start', classN
         tone="subtle"
         size="sm"
         className={['eqb-info-button', className].filter(Boolean).join(' ')}
-        icon={<InfoCircle size={16} />}
+        icon={<InfoCircle size={16} variant={open ? 'fill' : 'line'} />}
+        selected={open}
         label={`关于${topic ?? question.replace(/[？?]$/u, '')}的说明`}
         aria-expanded={open}
         aria-haspopup="dialog"

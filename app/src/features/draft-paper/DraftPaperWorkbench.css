@@ -776,9 +776,13 @@
   transition: background var(--motion-state);
 }
 
-.draft-page-rail-toc:hover,
+.draft-page-rail-toc:hover {
+  background: var(--eqb-color-state-hover);
+}
+
+/* 结构栏开着：图标反白、字加粗，不垫灰（BUB-727）。 */
 .draft-page-rail-toc[aria-expanded='true'] {
-  background: var(--eqb-color-state-selected);
+  font-weight: 600;
 }
 
 .draft-page-rail-toc:focus-visible,

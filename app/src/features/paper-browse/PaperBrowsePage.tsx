@@ -3241,7 +3241,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
       className="paper-browse-lecture-toggle"
       tone={lectureOpen ? 'solid' : 'quiet'}
       size="sm"
-      icon={<Presentation size={16} aria-hidden="true" />}
+      icon={<Presentation size={16} variant={lectureOpen ? 'fill' : 'line'} aria-hidden="true" />}
       onClick={toggleLecturePanel}
       aria-pressed={lectureOpen}
       aria-expanded={lectureOpen}
@@ -3554,7 +3554,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
                 aria-haspopup="dialog"
                 onClick={() => setTocOpen((open) => !open)}
               >
-                <List size={16} aria-hidden="true" />
+                <List size={16} variant={tocShown ? 'fill' : 'line'} aria-hidden="true" />
                 <span className="paper-browse-toc-trigger-label">目录</span>
               </button>
               <Popover

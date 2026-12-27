@@ -288,7 +288,7 @@ export function ListeningSegmentPlayer({ source, label, startSeconds, endSeconds
     <button ref={triggerRef} type="button" className="listening-player-trigger"
       aria-expanded={lecture ? undefined : open} aria-label={`${label}录音${playing ? '（播放中）' : ''}`} title={`${label}录音`}
       onClick={onTrigger}>
-      <Headphones size={16} variant={playing ? 'fill' : 'line'} aria-hidden="true" />
+      <Headphones size={16} variant={playing || (!lecture && open) ? 'fill' : 'line'} aria-hidden="true" />
     </button>
     {lecture && error && <span className="listening-player-audio-error" role="alert">录音未能播放，请重试</span>}
     {!lecture && open && <div ref={cardRef} className="listening-player-card" role="group" aria-label={`${label}录音`}
@@ -656,7 +656,7 @@ function SentenceKeys({ audio, onActivate }: {
     </Button>
     </Tooltip>
     <Tooltip content="单句循环：关 → 3 遍 → 5 遍 → 一直 · 快捷键 R" placement="top">
-      <Button size="sm" tone="subtle" icon={<RefreshCw size={16} aria-hidden="true" />} aria-pressed={total > 0}
+      <Button size="sm" tone="subtle" icon={<RefreshCw size={16} variant={total > 0 ? 'fill' : 'line'} aria-hidden="true" />} selected={total > 0} aria-pressed={total > 0}
       aria-keyshortcuts="R"
       data-loop={total ? (total === Infinity ? '∞' : total) : undefined}
       onClick={() => controller.cycleLoop(LOOP_STEPS)}>
@@ -664,7 +664,7 @@ function SentenceKeys({ audio, onActivate }: {
     </Button>
     </Tooltip>
     <Tooltip content="每句读完自动停" placement="top">
-      <Button size="sm" tone="subtle" icon={<PauseCircle size={16} aria-hidden="true" />} aria-pressed={state.autoStop}
+      <Button size="sm" tone="subtle" icon={<PauseCircle size={16} variant={state.autoStop ? 'fill' : 'line'} aria-hidden="true" />} selected={state.autoStop} aria-pressed={state.autoStop}
       onClick={() => controller.toggleAutoStop()}>
       <span className="listening-sentence-key-label">句末停</span><KeyShort>句末停</KeyShort>
     </Button>

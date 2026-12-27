@@ -594,11 +594,11 @@ export function MySpacePage({ onBackToWorkbench, onOpenDraft, shellNav, notebook
           <aside className="my-space-rail" aria-label="文件夹导航">
               <FluidHoverList as="div" ref={folderFade} axis="xy" itemSelector=".my-space-folder-button" className="my-space-folders" gapClick={false}>
                 <button type="button" className={`my-space-folder-button${!selectedFolderId ? ' is-selected' : ''}`} aria-pressed={!selectedFolderId} onClick={() => selectFolder(null)}>
-                  <Paper size={20} aria-hidden="true" /><span>全部文件</span>
+                  <Paper size={20} variant={!selectedFolderId ? 'fill' : 'line'} aria-hidden="true" /><span>全部文件</span>
                 </button>
                 <button type="button" className={`my-space-folder-button${selectedFolderId === UNCLASSIFIED ? ' is-selected' : ''}`}
                   aria-pressed={selectedFolderId === UNCLASSIFIED} onClick={() => selectFolder(UNCLASSIFIED)}>
-                  <Folder size={20} aria-hidden="true" /><span>未分类</span>
+                  <Folder size={20} variant={selectedFolderId === UNCLASSIFIED ? 'fill' : 'line'} aria-hidden="true" /><span>未分类</span>
                 </button>
                 <p className="my-space-rail-label">文件夹</p>
                 {folders.map((folder) => (
@@ -609,7 +609,7 @@ export function MySpacePage({ onBackToWorkbench, onOpenDraft, shellNav, notebook
                     aria-pressed={selectedFolderId === folder.id}
                     onClick={() => selectFolder(folder.id)}
                   >
-                    <Folder size={20} aria-hidden="true" />
+                    <Folder size={20} variant={selectedFolderId === folder.id ? 'fill' : 'line'} aria-hidden="true" />
                     <span title={folder.name}>{folder.name}</span>
                     <span className="my-space-folder-count">{visibleCounts.get(folder.id) || 0}</span>
                   </button>

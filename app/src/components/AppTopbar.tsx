@@ -303,7 +303,7 @@ export function AppTopbar(props: AppTopbarProps): ReactNode {
       {/* 页面塞进来的按钮（actionsSlot）还是 .ghost-button，等那些页面迁移时再换；
           所以悬停灰块两种都认。「管理」和「退出」中间隔着头像和用户名：鼠标在它们上面时灰块淡出，
           不留在旁边的键上（gapMax，键之间平常只空 4–10px）。 */}
-      <FluidHoverList as="div" axis="x" className="topbar-actions" itemSelector=".ghost-button, .eqb-button:not([aria-current])" gapClick={false} gapMax={16}>
+      <FluidHoverList as="div" axis="x" className="topbar-actions" itemSelector=".ghost-button, .eqb-button" gapClick={false} gapMax={16}>
         {props.actionsSlot && (
           <>
             <span className="topbar-actions-page">{props.actionsSlot}</span>
@@ -316,6 +316,7 @@ export function AppTopbar(props: AppTopbarProps): ReactNode {
             className="topbar-desk-only"
             size={navSize}
             icon={<Settings size={16} variant={props.adminActive ? 'fill' : 'line'} />}
+            selected={Boolean(props.adminActive)}
             onClick={props.onToggleAdmin}
             aria-pressed={props.adminActive}
           >
@@ -326,6 +327,7 @@ export function AppTopbar(props: AppTopbarProps): ReactNode {
           <Button
             size={navSize}
             icon={<Armchair size={16} variant={inMySpace ? 'fill' : 'line'} />}
+            selected={inMySpace}
             onClick={props.onOpenMySpace}
             aria-current={props.currentNav === 'my-space' ? 'page' : inMySpace ? 'true' : undefined}
           >
@@ -336,6 +338,7 @@ export function AppTopbar(props: AppTopbarProps): ReactNode {
           <Button
             size={navSize}
             icon={<DictionaryLookup size={16} variant={props.currentNav === 'dictionary' ? 'fill' : 'line'} />}
+            selected={props.currentNav === 'dictionary'}
             onClick={props.onOpenDictionary}
             aria-current={props.currentNav === 'dictionary' ? 'page' : undefined}
           >

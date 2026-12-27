@@ -39,12 +39,9 @@
   }
 }
 
+/* 开着：图标换反白的实心图（CardMark.tsx），不垫灰。 */
 .eqb-card-mark[aria-expanded='true'] {
   color: var(--eqb-color-text);
-}
-
-.eqb-card-mark[aria-expanded='true'] > .eqb-icon {
-  background: var(--eqb-color-state-selected);
 }
 
 /* data-quiet-focus：鼠标、手指关卡后还回来的焦点，不画框；按了键再画。 */
