@@ -105,7 +105,7 @@
 
 - 这是什么：一顿分量足的热早餐，有鸡蛋、培根、香肠等。只有面包、果酱和咖啡的那种叫 continental breakfast。
 - 看完要明白：鸡蛋、培根、香肠都有的一大盘热早餐。
-- 画面：A huge plate stands in front, crowded with two fried eggs, bacon, sausages, beans, mushrooms, half a grilled tomato and toast, and steam rises from it. Small beside it, for comparison, stands a saucer with one croissant, a pot of jam and a cup of coffee.
+- 画面：A huge plate stands in front, crowded with two fried eggs, bacon, sausages, beans, mushrooms, half a grilled tomato and toast, and steam rises from it. A fork and a knife lie ready beside it.
 - 不要：No people, no writing.
 
 ## 16. general admission 普通票（zhejiang-xinzhendi-alliance-2025-10-first-joint-exam-4）
