@@ -471,7 +471,7 @@ try {
   await page.getByRole('button',{name:'待复习',exact:true}).click()
   const pin=page.getByRole('button',{name:'重点',exact:true})
   await pin.waitFor()
-  const tip=()=>pin.locator('svg').evaluate(n=>{
+  const tip=()=>pin.locator('svg').first().evaluate(n=>{
     const point=new DOMPoint(12,21).matrixTransform(n.getScreenCTM());return {x:point.x,y:point.y}
   })
   const before=await tip(),box=await pin.boundingBox()
@@ -490,7 +490,7 @@ try {
   pinned=true;await pinResponse.fulfill({json:{ok:true}})
   await page.waitForFunction(()=>document.querySelector('.eqb-motion-pin').dataset.pinned==='true')
   await page.waitForTimeout(260)
-  assert.equal(await pin.locator('svg > g').evaluate(n=>getComputedStyle(n).opacity),'1')
+  assert.deepEqual(await pin.locator('.eqb-motion-pin > span').evaluateAll(all=>all.map(n=>getComputedStyle(n).opacity)),['0','1'])
   assert.equal(await page.getByText('保存未成功',{exact:true}).count(),0)
   await page.screenshot({path:path.join(evidence,'workbench-pin.png')})
   console.log('PASS App workbench: anchored pin, pending lock, rejected save and confirmed fill')

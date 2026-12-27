@@ -1,17 +1,20 @@
 #!/usr/bin/env node
 import assert from 'node:assert/strict'
-import { execFileSync } from 'node:child_process'
-import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises'
+import { execFileSync, spawnSync } from 'node:child_process'
+import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createServer } from '../app/node_modules/vite/dist/node/index.js'
+import { all, passage } from '../design/icon-system-2026-09-15/icons-v3.mjs'
 
 const root = new URL('../', import.meta.url).pathname
 const require = createRequire(new URL('../app/package.json', import.meta.url))
 const { createElement } = require('react')
 const { renderToStaticMarkup } = require('react-dom/server')
 const { chromium } = require('playwright')
+// 反白：选中态有自己的实心图（design/icon-system-v2-2026-11-02/selected.md，Owner 2026-12-27）。加一枚就在这里登记。
+const SOLID = ['armchair', 'dictionary-lookup', 'eye', 'folder', 'headphones', 'info-circle', 'list', 'note-card', 'paper', 'pause-circle', 'pin', 'presentation', 'refresh-cw', 'settings', 'sliders', 'star', 'target', 'volume']
 const files = (await readdir(join(root, 'app/src/icons/generated'))).filter((file) => file.endsWith('.tsx'))
 const temp = await mkdtemp(join(tmpdir(), 'eqb-icons-'))
 const vite = await createServer({ root: join(root, 'app'), logLevel: 'error', server: { middlewareMode: true }, appType: 'custom' })
@@ -31,7 +34,7 @@ try {
   }
   browser = await chromium.launch({ channel: 'chromium', executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH })
   const page = await browser.newPage()
-  const failures = await page.evaluate((samples) => {
+  const failures = await page.evaluate(({ samples, SOLID }) => {
     const failures = []
     const parser = new DOMParser()
     // Tiers from 20px up use a stroke thinner than 2.25 (Owner 2026-11-03: 20 -> 2, 24 -> 1.75, 32+ -> 1.5); geometry is unchanged,
@@ -45,16 +48,15 @@ try {
       const line = parse(sample.line)
       const fill = parse(sample.fill)
       fill.querySelector('g[fill-opacity="0.16"]')?.remove()
-      // note-card is the one exception (Owner 2026-12-23): its fill is a solid drawing, card and lifted corner, with no line left.
-      if (sample.name === 'note-card') {
-        const parts = [...fill.querySelectorAll('path')]
-        if (/fill-opacity/.test(sample.fill) || line.children.length !== 2 || parts.length !== 2 || fill.children.length !== 2 || line.innerHTML === fill.innerHTML
-          || parts.some((part) => part.getAttribute('fill') !== 'currentColor' || part.getAttribute('stroke-width') !== '1.5')) failures.push(`note-card/${sample.size}: solid card plus solid corner`)
+      // 反白图是另画的实心图：不带 16% 淡底，和线条版不是同一组笔画。其余图标的 fill 必须保住线条。
+      const solid = SOLID.includes(sample.name)
+      if (solid) {
+        if (/fill-opacity/.test(sample.fill) || !fill.querySelector('[fill="currentColor"]') && sample.name !== 'refresh-cw' || line.innerHTML === fill.innerHTML) failures.push(`${sample.name}/${sample.size}: the selected state needs its own solid drawing, without a tint`)
       } else if (!line.children.length || line.innerHTML !== fill.innerHTML) failures.push(`${sample.name}/${sample.size}: fill lost line geometry`)
       for (const svg of [line, fill]) {
         // Every glyph, Copy included, follows the shared size tiers (Owner 2026-11-02: one pen for the whole set).
         if (svg.getAttribute('stroke-width') !== String(sample.stroke)) failures.push(`${sample.name}/${sample.size}: wrong stroke tier`)
-        if (sample.name in dots && svg.querySelectorAll('circle[fill="currentColor"][stroke="none"]').length !== dots[sample.name]) failures.push(`${sample.name}/${sample.size}: wrong semantic dot count`)
+        if (sample.name in dots && !(solid && svg === fill) && svg.querySelectorAll('circle[fill="currentColor"][stroke="none"]').length !== dots[sample.name]) failures.push(`${sample.name}/${sample.size}: wrong semantic dot count`)
       }
       if (sample.name === 'play') {
         document.body.appendChild(line)
@@ -109,8 +111,6 @@ try {
           const box = arc.getBBox()
           // B is taller without pushing its nose outward. The old 6.962-high arc must fail.
           if (box.height < 8.3 || box.height > 8.7 || box.width < 1.6 || box.width > 1.9 || Math.abs(box.y + box.height / 2 - 12) > 0.02 || Math.abs(box.x + box.width - 21.4) > 0.1) failures.push(`volume/${sample.size}: retain B's taller, flatter centered arc`)
-          const backgrounds = [...parse(sample.fill).querySelectorAll('g path')]
-          if (backgrounds.length !== 1 || backgrounds[0].getAttribute('d') !== body.getAttribute('d')) failures.push(`volume/${sample.size}: tint only the unchanged speaker, never close or shade the arc`)
         }
         line.remove()
       }
@@ -144,24 +144,24 @@ try {
       if (sample.name === 'sliders') {
         document.body.appendChild(line)
         const [rail, ...frames] = line.querySelectorAll('path')
-        const shaded = parse(sample.fill)
-        document.body.appendChild(shaded)
-        const counters = [...shaded.querySelectorAll('g[fill-opacity="0.16"] rect')]
-        if (line.children.length !== 3 || frames.length !== 2 || counters.length !== 2 || frames.some((frame) => frame.getAttribute('fill') !== 'currentColor' || frame.getAttribute('stroke') !== 'none')) {
-          failures.push(`sliders/${sample.size}: B+ requires two light compound frames and two tinted counters, not vertical pills`)
+        if (line.children.length !== 3 || frames.length !== 2 || frames.some((frame) => frame.getAttribute('fill') !== 'currentColor' || frame.getAttribute('stroke') !== 'none')) {
+          failures.push(`sliders/${sample.size}: B+ requires two light compound frames, not vertical pills`)
         } else {
           for (const [i, frame] of frames.entries()) {
             // 第 6 组 SL2：两只拨片各向中间挪 1.25，短边轨道 1.85 → 3.1。
             const [cx, cy] = i === 0 ? [14, 7] : [10, 17]
             const box = frame.getBBox()
-            const hole = counters[i].getBBox()
+            // B+ 选定的宽内洞。
+            const hole = { x: cx - 2.6, y: cy - 1.6, width: 5.2, height: 3.3 }
+            const counter = document.createElementNS('http://www.w3.org/2000/svg', 'rect')
+            for (const [name, value] of Object.entries({ ...hole, rx: 0.8 })) counter.setAttribute(name, value)
+            line.appendChild(counter)
             if (Math.abs(box.width - 9) > 0.01 || Math.abs(box.height - 6.4) > 0.01 || Math.abs(box.x + box.width / 2 - cx) > 0.01 || Math.abs(box.y + box.height / 2 - cy) > 0.01) failures.push(`sliders/${sample.size}: retain B+'s horizontal envelope and unchanged handle centers`)
-            if (Math.abs(hole.width - 5.2) > 0.01 || Math.abs(hole.height - 3.3) > 0.01 || Math.abs(hole.x + hole.width / 2 - cx) > 0.01 || Math.abs(hole.y + hole.height / 2 - cy - 0.05) > 0.01) failures.push(`sliders/${sample.size}: retain the selected wide counter`)
             // Wrong winding fills the hole; old rail endpoints protrude into it at 24px.
             for (let x = hole.x + 0.1; x < hole.x + hole.width; x += 0.2) {
               for (let y = hole.y + 0.1; y < hole.y + hole.height; y += 0.2) {
                 const point = new DOMPoint(x, y)
-                if (counters[i].isPointInFill(point) && (frame.isPointInFill(point) || rail.isPointInStroke(point))) failures.push(`sliders/${sample.size}: keep the counter transparent and clear of rail stubs`)
+                if (counter.isPointInFill(point) && (frame.isPointInFill(point) || rail.isPointInStroke(point))) failures.push(`sliders/${sample.size}: keep the counter transparent and clear of rail stubs`)
               }
             }
             for (const x of [box.x + 0.1, box.x + box.width - 0.1]) {
@@ -173,20 +173,17 @@ try {
             }
           }
         }
-        shaded.remove()
         line.remove()
       }
       if (sample.name === 'headphones') {
         // 全套合一 H2「内倾空心」（Owner 2026-11-03）：一条开口头梁 + 两只同一支笔的空心耳罩，耳罩向里倾，头梁落进耳罩外侧。
         document.body.appendChild(line)
         const [band, ...cups] = line.querySelectorAll('path')
-        const tint = parse(sample.fill).querySelectorAll('g[fill-opacity="0.16"] path')
         if (line.children.length !== 3 || cups.length !== 2 || [band, ...cups].some((p) => p.hasAttribute('fill') || p.hasAttribute('stroke-width'))) {
           failures.push(`headphones/${sample.size}: H2 has one band and two hollow cups drawn with the shared pen`)
         } else {
           if (/[zZ]/.test(band.getAttribute('d'))) failures.push(`headphones/${sample.size}: band stays open`)
           if (cups.some((cup) => !/[zZ]\s*$/.test(cup.getAttribute('d')))) failures.push(`headphones/${sample.size}: each cup is a closed outline`)
-          if (tint.length !== 2) failures.push(`headphones/${sample.size}: the fill state tints only the two cups`)
           const xs = Array.from({ length: 481 }, (_, i) => i / 20)
           const centerAt = (cup, y) => {
             const inside = xs.filter((x) => cup.isPointInFill(new DOMPoint(x, y)))
@@ -243,7 +240,6 @@ try {
         const inkRatio = (box.width + sample.stroke) / (box.height + sample.stroke)
         if (lowerLift < 0.6 || lowerLift > 1 || inkRatio < 1.4 || inkRatio > 1.47) failures.push(`eye/${sample.size}: retain A's wide outline, full upper lid and shallower lower lid`)
         if (line.children.length !== 2 || pupil.getAttribute('cx') !== '12' || pupil.getAttribute('cy') !== '12' || pupil.getAttribute('r') !== '2.645') failures.push(`eye/${sample.size}: retain one outline and the unchanged centered pupil`)
-        if (parse(sample.fill).querySelector('g path')?.getAttribute('d') !== outline.getAttribute('d')) failures.push(`eye/${sample.size}: fill must follow the selected eyelid contour`)
         line.remove()
       }
       if (sample.name === 'printer') {
@@ -413,9 +409,34 @@ try {
       }
     }
     return failures
-  }, samples)
+  }, { samples, SOLID })
   assert.deepEqual(failures, [])
   console.log(`PASS ${files.length} components × 7 sizes × line/fill: geometry, semantic dots, stroke boundary`)
+
+  // 反白图的边距、白缝、白洞（selected.md 第 3 节）：边距 1.25，块与块之间的缝 1.5，挖空的字和洞 1.9。
+  const drawn = Object.fromEntries(Object.entries({ ...all, ...passage }).filter(([, icon]) => icon.solid).map(([name, icon]) => [name, icon.solid]))
+  assert.deepEqual(Object.keys(drawn).sort(), SOLID, 'every solid drawing is registered, and every registered icon has one')
+  await writeFile(join(temp, 'solids.json'), JSON.stringify(drawn))
+  spawnSync(process.execPath, [join(root, 'design/icon-system-2026-09-15/measure-craft.mjs'), '--candidates', join(temp, 'solids.json'), '--out', join(temp, 'solids-out.json')], { stdio: 'pipe' })
+  const measured = JSON.parse(await readFile(join(temp, 'solids-out.json'), 'utf8'))
+  const solids = Array.isArray(measured) ? measured : measured.icons
+  assert.equal(solids.length, SOLID.length)
+  for (const icon of solids) {
+    assert.ok(icon.ink.margin >= 1.25, `${icon.name} solid: margin ${icon.ink.margin}`)
+    assert.ok(icon.gap === null || icon.gap >= 1.5, `${icon.name} solid: seam ${icon.gap}`)
+    assert.ok(icon.holes.every((hole) => hole.width >= 1.9), `${icon.name} solid: hole ${icon.holes.map((hole) => hole.width)}`)
+  }
+  // 会换成 fill 的地方，用到的图标都得有反白图；播放键不是选中态，除外。
+  for (const file of (await readdir(join(root, 'app/src'), { recursive: true })).filter((name) => name.endsWith('.tsx') && !name.startsWith('icons/'))) {
+    const source = await readFile(join(root, 'app/src', file), 'utf8')
+    const names = [...source.matchAll(/<([A-Z]\w+)[^<>]*\bvariant=(?:"fill"|\{[^}]*'fill')/g)].map((match) => match[1])
+    if (source.includes('<BottomTabs')) names.push(...[...source.matchAll(/\bicon: ([A-Z]\w+)/g)].map((match) => match[1]))
+    for (const name of names.filter((name) => !['PlaybackIcon', 'Icon'].includes(name))) {
+      const key = name.replace(/[A-Z]/g, (letter, index) => `${index ? '-' : ''}${letter.toLowerCase()}`)
+      assert.ok(SOLID.includes(key), `${file}: ${name} shows a selected state but has no solid drawing (design/icon-system-v2-2026-11-02/selected.md)`)
+    }
+  }
+  console.log(`PASS ${SOLID.length} solid drawings: registered, margin, seams, holes, and every selected icon in the app has one`)
 
   // The repaired extended glyphs must not regress at the thicker runtime tier.
   const repaired = new Set(['move', 'maximize', 'minimize', 'sort', 'alert-triangle', 'help-circle', 'share', 'document', 'calendar', 'user-plus', 'users', 'user-check', 'underline', 'palette', 'headphones', 'list-ordered', 'bookmark', 'crop'])
