@@ -5,6 +5,7 @@
 //   sense-judge.mjs run <paperId> [--work DIR] [--dry-run]   取待判清单 → 近邻/单义项写回 → 出 Agent 题包
 //   sense-judge.mjs apply <work> [--max-rows M]                把 Agent 的答案写回（最多 M 处），并把新判的并进近邻样本库
 //         改判已有判断另要 --allow-rejudge --rule-version <名字>，先有 Owner 批准
+//   sense-judge.mjs open-plan / open-read / open-pack            按「线上还空着的实词」每日判义，只判不写（openPlaces.mjs）
 //   sense-judge.mjs daily [--max N] [--max-rows M] [--max-auto A]  逐份 run（一次一份，卷之间停 3 秒；最多 N 卷、写回 M 处，近邻+单义项最多 A 处）
 //   sense-judge.mjs review [--count 50] [--minority N] [--source neighbor|single-sense]  抽近邻（或单义项直判）判过的处出复核题包（不给出答案；少数义项至少 N 处）
 //   sense-judge.mjs review-apply <work>                        对比复核作答，不一致的出盲裁题包
@@ -28,6 +29,7 @@ import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readd
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { OPEN_SETTLED_FILE, OPEN_WAITING_FILE, dropWaiting, openBooks, openPlan, placeKey, settleBooks, stillPending, stillWaiting } from './openPlaces.mjs'
 import { formAltsOf, formMatches } from '../../../shared/paper-dictionary/formOnlySenseMatch.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
@@ -728,7 +730,8 @@ export function applyPlan(rows, written = [], maxRows = Infinity, settled = new 
   return { send, held, already: whole.length - todo.length, deferred: todo.filter(row => !sending.has(row)) }
 }
 
-async function apply(dir, { dryRun = false, maxRows = 5000 } = {}) {
+async function apply(dir, { dryRun = false, maxRows = 5000, judgeOnly = false } = {}) {
+  if (judgeOnly && (dryRun || !existsSync(path.join(dir, OPEN_BOOKS_FILE)))) throw new Error('--judge-only 只用在 open-read 出的题包，且不和 --dry-run 一起用')
   if (HOLD_WRITES && !dryRun) throw new Error('--hold-writes 下不能 apply；要核对答案用 --dry-run')
   if (!Number.isInteger(maxRows) || maxRows < 0 || (!CONCENTRATED && maxRows > 5000)) throw new Error('--max-rows 要是 0 到 5000 的整数')
   if (!dryRun) requireLedgers()
@@ -736,7 +739,8 @@ async function apply(dir, { dryRun = false, maxRows = 5000 } = {}) {
     throw new Error(`Agent 单词判义已停用（${readJson(path.join(LIBRARY, 'manifest.json')).agentDisabledReason ?? '盲审不达标'}），先报规划线程`)
   }
   const sentBefore = readSentToday().total
-  if (!CONCENTRATED && maxRows > DAILY_CAP - sentBefore) {
+  if (judgeOnly) maxRows = Infinity // 不写库，不占当天写回上限
+  else if (!CONCENTRATED && maxRows > DAILY_CAP - sentBefore) {
     maxRows = Math.max(0, DAILY_CAP - sentBefore)
     say(`今天已发出 ${sentBefore} 处，本次最多再写 ${maxRows} 处`)
   }
@@ -812,6 +816,11 @@ async function apply(dir, { dryRun = false, maxRows = 5000 } = {}) {
       entryIds: item.entries.map(entry => entry.entryId), paperId: item.paperId, blockKey: item.blockKey, sentence: item.sentence,
       start: item.start, end: item.end, blockHash: item.blockHash }))
     if (lines.length) appendFileSync(ledger, lines.join('\n') + '\n')
+  }
+  if (judgeOnly) {
+    // 每日判义只判不写：答案记进等写的账，写库另等 Owner 点头（open-pack 出写回包）。
+    markPhraseSwept(dir, packet, answers)
+    return settleOpen(dir, packet, answers, rows)
   }
   const result = await writeBack('agent', rows, { dryRun })
   // 集中模式中途停下（拒收或变慢）时，没发出去的答案放回 deferred.ndjson，不当成已写回记账、进样本库。
@@ -1496,11 +1505,14 @@ const REBUILD_PACKED = 'packed.json'
 export const unpackedRebuilds = root => !existsSync(root) ? [] : readdirSync(root).sort()
   // summary.json 是导出的最后一步：没有它就是还没导完，等下次。
   .filter(name => existsSync(path.join(root, name, 'papers')) && existsSync(path.join(root, name, 'summary.json')) && !existsSync(path.join(root, name, REBUILD_PACKED))).map(name => path.join(root, name))
-export function rebuildPack(delta) {
+const rebuildContext = () => {
   const seenFile = path.join(LIBRARY, 'seen-senses.json')
-  const context = { skipLines: readLines(path.join(LIBRARY, 'phrase-skip.ndjson')), noSense: readLines(path.join(LIBRARY, NO_SENSE_FILE)),
+  return { skipLines: readLines(path.join(LIBRARY, 'phrase-skip.ndjson')), noSense: readLines(path.join(LIBRARY, NO_SENSE_FILE)),
     staleNone: readLines(path.join(LIBRARY, STALE_NONE_FILE)), seenEntries: existsSync(seenFile) ? readJson(seenFile) : {},
     judgedBlocks: new Set(readLines(path.join(LIBRARY, 'picks-ledger.ndjson')).filter(row => row.anchor).map(row => blockHashKey(row.anchor))) }
+}
+export function rebuildPack(delta) {
+  const context = rebuildContext()
   const files = readdirSync(path.join(delta, 'papers')).filter(name => name.endsWith('.json')).sort()
   // 增量是重建后导出的：重建前写回的短语以线上为准（见 insideJudgedPhrase）。
   const { rebuiltAt: readAt } = readJson(path.join(delta, 'summary.json'))
@@ -1521,6 +1533,160 @@ export function rebuildPack(delta) {
   writeFileSync(path.join(delta, REBUILD_PACKED), JSON.stringify(summary, null, 2))
   say(`重建新增待判 ${rows.length} 处（${files.length} 份卷）：${REBUILD_CLASSES.map(name => `${name} ${counts[name]}`).join('，')}；虚词跳过 ${skipped.functionWords}，待判短语里的词先挂起 ${skipped.inPendingPhrase}。题包 ${dir}`)
   return summary
+}
+
+// —— 每日判义：按「线上还空着的实词」触发，只判不写（指导验收 12-26；口径和账本见 openPlaces.mjs）——
+// open-plan   只读一次总表，列出今天要读哪几份、多出几处，不读卷、不写任何东西。
+// open-read   按计划读卷（真题先），出一个题包；一份卷要么整份进包，要么今天不读。要 manifest.openDaily 为 true 才跑。
+// apply <题包> --judge-only   答案记进等写的账和各台账，不发写回。
+// open-pack --only phrase|word   Owner 点头后把等写的出成写回包，再照常 apply。先短语；出包前每份卷重读一次队列。
+export const OPEN_BOOKS_FILE = 'open-books.json'
+const openWaiting = () => stillWaiting(readLines(path.join(LIBRARY, OPEN_WAITING_FILE)),
+  readLines(path.join(LIBRARY, 'picks-ledger.ndjson')).filter(row => row.anchor))
+function openSenses() {
+  const catalog = senseCatalog()
+  return id => (catalog.get(id)?.senses ?? []).map(sense => sense.senseId).sort().join(',')
+}
+async function openState() {
+  requireLedgers()
+  const { papers } = await api('GET', '/api/paper-dictionary/sense-queue')
+  const waiting = openWaiting()
+  const sensesOf = openSenses()
+  const wanted = papers.filter(paper => !TIER || paper.tier === TIER)
+  const plan = openPlan([...queueOrder(wanted, paper => paper.pendingContent ?? 1), ...wanted.filter(paper => paper.pendingContent === 0)],
+    { settled: readLines(path.join(LIBRARY, OPEN_SETTLED_FILE)), waiting, sensesOf })
+  return { plan, waiting, sensesOf }
+}
+export const HELD_TOO_LONG_DAYS = 30
+export const heldTooLong = (held, now = Date.now()) => held.filter(item => now - Date.parse(item.at) > HELD_TOO_LONG_DAYS * 86400_000).map(item => item.e)
+function openSummary(plan, waiting) {
+  const tiers = tier => {
+    const rows = plan.filter(paper => paper.tier === tier)
+    return { papers: rows.length, read: rows.filter(paper => paper.read).length, pending: rows.reduce((sum, paper) => sum + (paper.pending ?? 0), 0),
+      fresh: rows.reduce((sum, paper) => sum + paper.fresh, 0), counting: rows.filter(paper => paper.why === 'counting').length }
+  }
+  const manifest = path.join(LIBRARY, 'manifest.json')
+  return { gaokao: tiers('gaokao'), mock: tiers('mock'), waitingToWrite: waiting.length,
+    heldOver30Days: heldTooLong(existsSync(manifest) ? readJson(manifest).heldEntries ?? [] : []).length,
+    toRead: plan.filter(paper => paper.read).map(({ paperId, tier, why, pending, known, fresh }) => ({ paperId, tier, why, pending, known, fresh })) }
+}
+async function openPlanCommand() {
+  const { plan, waiting } = await openState()
+  console.log(JSON.stringify(openSummary(plan, waiting), null, 2))
+}
+// 一份卷的队列 → 题（完形按题、1–3 个词的句子带标记；虚词、专名、7 天内拿不准的、等写的不出）和底账。纯函数。
+export function openPaperItems(queue, { waiting = [], context = {}, functionWords = agentSkipEntries(), unsure = new Set() } = {}) {
+  const raw = dropStale(queue)
+  const { items } = rebuildItems({ ...dropWaiting(raw, waiting), readAt: queue.readAt }, { ...context, functionWords })
+  const asked = items.filter(item => !isProperNameItem(item) && !unsure.has(agentItemKey(item)))
+  return { items: asked, books: openBooks(raw, new Set(asked.map(placeKey)), { functionWords, waiting }) }
+}
+async function openRead({ max = QUEUE_READS_PER_DAY, maxRows = AGENT_PACK_DEFAULT_ROWS } = {}) {
+  if (!Number.isInteger(max) || max < 1 || max > 20) throw new Error('--max 要是 1 到 20 的整数')
+  if (!Number.isInteger(maxRows) || maxRows < 1 || maxRows > 5000) throw new Error('--max-rows 要是 1 到 5000 的整数')
+  const manifest = path.join(LIBRARY, 'manifest.json')
+  if (!existsSync(manifest) || readJson(manifest).openDaily !== true) throw new Error('每日判义没打开（manifest.openDaily）：恢复要 Owner 点头，先用 open-plan 看今天有什么')
+  const { plan, waiting } = await openState()
+  const context = rebuildContext()
+  const unsure = recentAgentUnsure(readLines(path.join(LIBRARY, AGENT_UNSURE_FILE)))
+  const rows = []
+  const books = []
+  const tooBig = []
+  for (const paper of plan.filter(paper => paper.read).slice(0, max)) {
+    // 整份装不下的不读：新导的整卷走集中判，别拆开占掉几天。
+    if (paper.fresh > maxRows - rows.length) { tooBig.push({ paperId: paper.paperId, fresh: paper.fresh }); continue }
+    if (!(await takeQueueRead(paper.paperId))) { say(queueReadsExhausted().message); break }
+    const readAt = new Date().toISOString()
+    const queue = { ...await api('GET', `/api/paper-dictionary/sense-queue/${encodeURIComponent(paper.paperId)}`), readAt }
+    const result = openPaperItems(queue, { waiting: waiting.filter(line => line.paperId === paper.paperId), context, unsure })
+    rows.push(...result.items)
+    books.push({ paperId: paper.paperId, versionName: queue.paper.versionName ?? null, places: result.books })
+    if (lastHeaderMs > PHRASE_SLOW_MS) { say(`读 ${paper.paperId} 用了 ${lastHeaderMs} ms（> 1 秒），今天停止读取`); break }
+    await sleep(PHRASE_GAP_MS)
+  }
+  const dir = mkdtempSync(path.join(tmpdir(), 'otter-sense-open-'))
+  const packet = rows.map((item, idx) => ({ ...item, idx }))
+  writeLines(path.join(dir, 'packet.ndjson'), packet)
+  writeFileSync(path.join(dir, 'grouped.md'), groupedText(packet))
+  writeFileSync(path.join(dir, OPEN_BOOKS_FILE), JSON.stringify(books))
+  const summary = { agentPack: true, open: true, at: new Date().toISOString(), papers: books.length, rows: packet.length, tooBig, ...openSummary(plan, waiting) }
+  writeFileSync(path.join(dir, 'summary.json'), JSON.stringify(summary, null, 2))
+  say(`今天读 ${books.length} 份，出题 ${packet.length} 处${tooBig.length ? `，整份装不下、没读的 ${tooBig.length} 份` : ''}：看 ${path.join(dir, 'grouped.md')}，答案写 answers.ndjson，再跑 apply ${dir} --judge-only`)
+  console.log(JSON.stringify({ work: dir, ...summary }, null, 2))
+}
+// 结账用的答案：键 → 义项、NONE、UNSURE。能写的以 rows 为准（撤下的义项已换成去处）。
+//   完形按题：有一项漏答、或只有一个人判「没有合适义」，整题没结论；有一项拿不准，整题留空。纯函数。
+export function openPicks(packet, answers, rows) {
+  const answer = new Map(answers.map(line => [line.idx, line]))
+  const row = new Map(rows.map(line => [placeKey(line), line.senseId]))
+  const own = item => {
+    const line = answer.get(item.idx)
+    if (!line) return null
+    if (line.pick === 'NONE') return optionKey(item) && !isPhraseRow(item) && line.second !== 'NONE' ? null : 'NONE'
+    return line.pick === 'UNSURE' ? 'UNSURE' : row.get(placeKey(item)) ?? null
+  }
+  const questions = new Map()
+  for (const item of packet) if (optionKey(item)) questions.set(optionKey(item), [...questions.get(optionKey(item)) ?? [], own(item)])
+  return new Map(packet.map(item => {
+    const all = questions.get(optionKey(item)) ?? []
+    return [placeKey(item), all.includes(null) ? null : all.includes('UNSURE') ? 'UNSURE' : own(item)]
+  }).filter(([, pick]) => pick !== null))
+}
+function settleOpen(dir, packet, answers, rows) {
+  const at = new Date().toISOString()
+  const picks = openPicks(packet, answers, rows)
+  const byKey = new Map(packet.map(item => [placeKey(item), item]))
+  const sensesOf = openSenses()
+  const settledLines = []
+  const waitingLines = []
+  const totals = { waiting: 0, settled: 0, open: 0 }
+  for (const { paperId, versionName, places } of readJson(path.join(dir, OPEN_BOOKS_FILE))) {
+    const { settled, open, waiting, senses } = settleBooks(places, picks, sensesOf)
+    settledLines.push({ at, paperId, versionName, settled, senses })
+    for (const [key, { rows: count, covers }] of waiting) {
+      const item = byKey.get(key)
+      waitingLines.push({ at, ...item, pick: picks.get(key), rows: count, covers, ...(isPhraseRow(item) ? { phrase: true } : {}) })
+    }
+    totals.waiting += waiting.size
+    totals.settled += settled
+    totals.open += open
+  }
+  // 先记等写的，再记剩下的：中途断了，下次只会多读一遍，不会漏读。
+  const add = (file, lines) => { if (lines.length) appendFileSync(path.join(LIBRARY, file), lines.map(line => JSON.stringify(line) + '\n').join('')) }
+  add(OPEN_WAITING_FILE, waitingLines)
+  add(OPEN_SETTLED_FILE, settledLines)
+  say(`只判不写：等写 ${totals.waiting} 处；留空有结论 ${totals.settled} 行，还没结论 ${totals.open} 行`)
+  return totals
+}
+async function openPack(only) {
+  if (!['phrase', 'word'].includes(only)) throw new Error('open-pack 要给 --only phrase 或 --only word')
+  requireLedgers()
+  // external：走别的题包写的（集中判、单独请 Owner 点头的批次），这里只占账，不出包。
+  const waiting = openWaiting().filter(line => !line.external)
+  const phrases = waiting.filter(line => line.phrase)
+  if (only === 'word' && phrases.length) throw new Error(`还有 ${phrases.length} 处短语没写，先写短语（open-pack --only phrase）`)
+  const lines = only === 'phrase' ? phrases : waiting
+  // 写之前重读：短语刚写进去，或这几天别处写过、重发过，已经不在待判里的不写。
+  const queues = []
+  for (const paperId of new Set(lines.map(line => line.paperId))) {
+    if (!(await takeQueueRead(paperId))) { say(`${queueReadsExhausted().message}，没读到的卷留到下次出包`); break }
+    queues.push({ ...await api('GET', `/api/paper-dictionary/sense-queue/${encodeURIComponent(paperId)}`), paperId, readAt: new Date().toISOString() })
+    await sleep(PHRASE_GAP_MS)
+  }
+  const readAt = new Map(queues.map(queue => [queue.paperId, queue.readAt]))
+  const { keep, gone } = stillPending(lines.filter(line => readAt.has(line.paperId)), queues)
+  if (gone.length) {
+    appendFileSync(path.join(LIBRARY, OPEN_WAITING_FILE), gone.map(line => JSON.stringify({ ...line, at: new Date().toISOString(), dropped: true }) + '\n').join(''))
+    say(`重读以后不在待判里的 ${gone.length} 处不写`)
+  }
+  // 完形整题的结论在判的那天核过；这里按实际要写的几项重数，免得写回时当成缺项。
+  const sizes = new Map()
+  for (const line of keep) if (optionKey(line)) sizes.set(optionKey(line), (sizes.get(optionKey(line)) ?? 0) + 1)
+  const dir = mkdtempSync(path.join(tmpdir(), 'otter-sense-agent-'))
+  writeLines(path.join(dir, 'packet.ndjson'), keep.map((line, idx) => ({ ...line, idx, readAt: readAt.get(line.paperId), ...(optionKey(line) ? { optionGroupSize: sizes.get(optionKey(line)) } : {}) })))
+  writeLines(path.join(dir, 'answers.ndjson'), keep.map((line, idx) => ({ idx, pick: line.pick })))
+  writeFileSync(path.join(dir, 'summary.json'), JSON.stringify({ agentPack: true, at: new Date().toISOString(), only, rows: keep.length }, null, 2))
+  say(`${only === 'phrase' ? '短语' : '单词'}写回包 ${keep.length} 处：${dir}，打好快照、排上时段后跑 apply ${dir} --concentrated --rule-version <名字>`)
 }
 
 export const skipKey = row => [row.paperId, row.blockKey, row.sentence, row.start, row.end, row.blockHash].join('|')
@@ -1885,7 +2051,10 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     run: () => run(target, { work: option(args, '--work'), stale: args.includes('--stale'), dryRun }),
     flush: () => flush({ idleMinutes: Number(option([command, ...args], '--idle-minutes', 30)) }),
     'rebuild-pack': () => rebuildPack(target),
-    apply: () => apply(target, { dryRun, maxRows: Number(option(args, '--max-rows', 5000)) }),
+    'open-plan': () => openPlanCommand(),
+    'open-read': () => openRead({ max: Number(option(args, '--max', QUEUE_READS_PER_DAY)), maxRows: Number(option(args, '--max-rows', AGENT_PACK_DEFAULT_ROWS)) }),
+    'open-pack': () => openPack(option([command, ...args], '--only', null)),
+    apply: () => apply(target, { dryRun, judgeOnly: args.includes('--judge-only'), maxRows: Number(option(args, '--max-rows', 5000)) }),
     daily: () => daily({ max: Number(option(args, '--max', 20)), maxRows: Number(option(args, '--max-rows', 5000)),
       maxAuto: Number(option(args, '--max-auto', option(args, '--max-rows', 5000))),
       fill: args.includes('--fill'), stale: args.includes('--stale'), dryRun }),
@@ -1904,7 +2073,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     'agent-review': () => review({ count: Number(option(args, '--count', 30)), since: option(args, '--since', null), source: 'agent' }),
   }[command]
   if (!main) {
-    say('用法：sense-judge.mjs run <paperId> [--stale] | flush --concentrated [--idle-minutes 30] | apply <work> [--max-rows M] | daily [--max N] [--max-rows M] [--fill] [--stale] | phrases [--max N] [--max-rows M] [--work DIR] | review [--count 50] [--minority N] [--since ISO] [--source neighbor|single-sense] | review-apply <work> | review-settle <work> | review-decide [--reenable] | form-status | rebuild-pack <增量目录> | agent-pack <work...> [--max-rows 1500] [--priority FILE] [--gaokao-first FILE] [--tier gaokao|mock|all] | agent-review [--count 30] [--since ISO]（可加 --dry-run 不写回，但读卷仍占当天 12 份额度；daily 不加 --fill 时自动两路用满剩余额度、不走 review-2 封顶）')
+    say('用法：sense-judge.mjs run <paperId> [--stale] | open-plan | open-read [--max 12] [--max-rows 1500] | open-pack --only phrase|word | flush --concentrated [--idle-minutes 30] | apply <work> [--max-rows M] [--judge-only] | daily [--max N] [--max-rows M] [--fill] [--stale] | phrases [--max N] [--max-rows M] [--work DIR] | review [--count 50] [--minority N] [--since ISO] [--source neighbor|single-sense] | review-apply <work> | review-settle <work> | review-decide [--reenable] | form-status | rebuild-pack <增量目录> | agent-pack <work...> [--max-rows 1500] [--priority FILE] [--gaokao-first FILE] [--tier gaokao|mock|all] | agent-review [--count 30] [--since ISO]（可加 --dry-run 不写回，但读卷仍占当天 12 份额度；daily 不加 --fill 时自动两路用满剩余额度、不走 review-2 封顶）')
     process.exit(2)
   }
   Promise.resolve().then(main).catch(error => { say(error.message); process.exit(1) })

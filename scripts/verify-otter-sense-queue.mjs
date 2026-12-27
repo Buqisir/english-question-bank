@@ -863,6 +863,58 @@ print(json.dumps([sense_holds(ents, lib('w:grew#n', n) + lib('w:unlike#s1', 40),
   console.log('ok a misfit phrase releases its words; words inside a judged phrase are not written')
 }
 
+// 每日判义按「线上还空着的实词」触发，只判不写（指导验收 2026-12-26）。
+{
+  const { openPlan, stillWaiting, dropWaiting, settleBooks, stillPending, placeKey } = await import('./paper-dictionary/sense-judge/openPlaces.mjs')
+  const { openPaperItems, openPicks, heldTooLong } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+  const paper = (paperId, pendingContent, versionName = 'v1') => ({ paperId, tier: 'gaokao', versionName, pendingContent })
+  const place = (start, end, entryId, more = {}) => ({ paperId: 'p', blockKey: 'b', sentence: 1, start, end, blockHash: 'h', surface: entryId.slice(2),
+    candidates: [entryId], sentenceText: 'they set up a fund and wait for the good news', role: 'passage', ...more })
+  const senses = id => ({ headword: id.slice(2), kind: id === 'w:set-up' ? 'phrase' : 'word', senses: [{ senseId: `${id}#s1`, glossZh: '义' }] })
+  // 要不要读：没读过、版本变了（数量没变也读）、多出来、留空的词条换了义项；没变、变少、服务还在数的不读。
+  const line = (paperId, settled, more) => ({ paperId, versionName: 'v1', settled, ...more })
+  const plan = openPlan([paper('new', 3), paper('same', 3), paper('version', 3, 'v2'), paper('more', 4), paper('less', 2), paper('counting', null),
+    paper('sense', 1), paper('zero', 0), paper('wait', 6)], { sensesOf: () => 'a,b', settled: [line('same', 9), line('same', 3), line('version', 3), line('more', 3),
+    line('less', 3), line('counting', 3), line('sense', 1, { senses: { 'w:x': 'a' } }), line('wait', 2)],
+  waiting: [{ paperId: 'wait', rows: 1, covers: 2 }, { paperId: 'wait', rows: 1 }] })
+  assert.deepEqual(plan.map(row => [row.paperId, row.why, row.fresh]), [['new', 'first', 3], ['same', 'same', 0], ['version', 'version', 0], ['more', 'more', 1],
+    ['less', 'same', 0], ['counting', 'counting', 0], ['sense', 'senses', 0], ['zero', 'empty', 0], ['wait', 'same', 0]])
+  // 一份卷：短语出题，里面的 set、up 先不出；gap 外的词照常；虚词不算。
+  const queue = { paper: { paperId: 'p', tier: 'gaokao' }, readAt: '2026-12-27T00:00:00.000Z',
+    entries: Object.fromEntries(['w:set-up', 'w:set', 'w:up', 'w:fund', 'w:good', 'w:and'].map(id => [id, senses(id)])),
+    items: [place(5, 11, 'w:set-up'), place(5, 8, 'w:set'), place(9, 11, 'w:up'), place(14, 18, 'w:fund'), place(19, 22, 'w:and'), place(36, 40, 'w:good')] }
+  const functionWords = new Set(['w:and', 'w:up'])
+  const { items, books } = openPaperItems(queue, { functionWords })
+  assert.deepEqual(items.map(item => item.surface), ['set-up', 'fund', 'good'])
+  assert(items.every(item => item.readAt === queue.readAt))
+  assert.deepEqual(books.map(row => row.state), ['asked', 'inside', 'asked', 'asked'], 'function words are not on the books')
+  const [phrase, fund, good] = items.map(placeKey)
+  const count = picks => { const { settled, open, waiting } = settleBooks(books, new Map(picks)); return [settled, open, [...waiting.values()].reduce((sum, row) => sum + row.rows + row.covers, 0)] }
+  assert.deepEqual(count([[phrase, 'w:set-up#s1'], [fund, 'NONE'], [good, 'w:good#s1']]), [1, 0, 3], 'a judged phrase takes its words along')
+  assert.deepEqual(count([[phrase, 'NONE'], [fund, 'UNSURE'], [good, 'w:good#s1']]), [2, 1, 1], 'a misfit phrase leaves its words to be judged')
+  assert.deepEqual(count([[phrase, 'UNSURE'], [good, 'w:good#s1']]), [2, 1, 1], 'an unanswered place is not settled')
+  // 判好没写的短语：下次它和它的固定词都不出题。写回以后不再算等写；早先写过又清掉重判的照样算。
+  const waiting = [{ ...items[0], at: '2026-12-27T01:00:00Z', pick: 'w:set-up#s1', phrase: true, rows: 1, covers: 1 }]
+  assert.deepEqual(dropWaiting(queue, waiting).items.map(item => item.surface), ['fund', 'and', 'good'])
+  assert.deepEqual(openPaperItems(queue, { functionWords, waiting }).books.map(row => row.state), ['asked', 'asked'])
+  const ledger = at => [{ at, anchor: items[0] }]
+  assert.equal(stillWaiting(waiting, ledger('2026-12-26T00:00:00Z')).length, 1)
+  assert.equal(stillWaiting(waiting, ledger('2026-12-27T02:00:00Z')).length, 0)
+  assert.equal(stillWaiting([...waiting, { ...waiting[0], dropped: true }]).length, 0)
+  // 写之前重读：离开待判的、块指纹变了的不写。
+  const rows = [{ ...items[1], pick: 'w:fund#s1' }, { ...items[2], blockHash: 'old', pick: 'w:good#s1' }]
+  assert.deepEqual(stillPending(rows, [{ paperId: 'p', items: queue.items }]).keep.map(row => row.surface), ['fund'])
+  // 完形按题：漏一项整题没结论，拿不准一项整题留空，「没有合适义」要两个人。
+  const options = [0, 1].map(idx => ({ ...items[1], idx, start: idx, rowClass: 'cloze-option', optionGroup: 'q1' }))
+  const picksOf = answers => [...openPicks(options, answers, options.map(item => ({ ...item, senseId: 'w:fund#s1' }))).values()]
+  assert.deepEqual(picksOf([{ idx: 0, pick: 'w:fund#s1' }]), [])
+  assert.deepEqual(picksOf([{ idx: 0, pick: 'w:fund#s1' }, { idx: 1, pick: 'UNSURE' }]), ['UNSURE', 'UNSURE'])
+  assert.deepEqual(picksOf([{ idx: 0, pick: 'w:fund#s1' }, { idx: 1, pick: 'NONE' }]), [])
+  assert.deepEqual(picksOf([{ idx: 0, pick: 'w:fund#s1' }, { idx: 1, pick: 'NONE', second: 'NONE' }]), ['w:fund#s1', 'NONE'])
+  assert.deepEqual(heldTooLong([{ e: 'w:a', at: '2026-11-01' }, { e: 'w:b', at: '2026-12-18' }], Date.parse('2026-12-27')), ['w:a'])
+  console.log('ok open places: a paper is read when its version, its count or its senses changed; judged places wait for the write')
+}
+
 // 写回硬检查：提交了却 0 接受、或拒收 > 5% 就失败，带上服务端 reason 计数。
 {
   const { writeBackProblem } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
