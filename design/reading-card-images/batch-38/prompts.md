@@ -64,8 +64,9 @@
 
 - 这是什么：大脑深处的下丘脑里有一小团神经细胞，叫视交叉上核，它让全身的生物钟保持同一个节奏。
 - 看完要明白：大脑深处一小团细胞，指挥全身的钟走同一个节奏。
-- 画面：A sleeping man's head and body are drawn as an outline. Deep in the middle of the brain, right above where the nerves of both eyes meet, sits a tiny conductor with a baton on a small dark dot, and in his heart, liver, stomach and muscles small clocks without figures all swing their pendulums in time to it.
-- 不要：No alarm clock, no figures, no notes, no writing.
+- 画面：A calm woman stands seen from the front, drawn as a simple outline from head to hips. In the middle of her head, inside the brain, a tiny conductor in a tailcoat stands on a little stand and lifts his baton. In her chest and belly sit her heart, liver and stomach, each with a small round clock face on it, and all the clock hands stand at the same angle.
+- 不要：No second face, no figures on the clocks, no bare skin details, no writing.
+- 画后检查：只有一个头、一张脸；三个钟的指针角度一样。
 
 ## 10. 大西洋斑点海豚（zhejiang-beidouxing-alliance-2025-12-senior-three-stage-exam-14）
 
@@ -232,8 +233,9 @@
 
 - 这是什么：joint 平时是“关节”，说到竹子，指的是一节一节的竹节。竹竿中间是空的，外面那一圈叫竹壁，英语用 wall。
 - 看完要明白：竹节叫 joint，竹筒外圈那层叫 wall。
-- 画面：One thick bamboo stem lies large across the picture and is sawn open lengthwise in front. Inside one sees the hollow rooms one after another, closed off from each other by a firm plate at each ring outside; at the sawn end the thick solid ring round the hollow is clearly seen, and a finger traces it.
-- 不要：No knee joint, no brick wall, no writing.
+- 画面：In a bamboo grove with narrow leaves a craftsman holds a thick length of bamboo stem across his knees. It is hollow, and its sawn end faces us as a thick ring round a dark hole; along the stem two swollen ridges run round it, and a small leafy twig grows out of one of them. With one fingertip he strokes a ridge; standing bamboos with the same ridges rise behind him.
+- 不要：No windows cut in the stem, no metal, no arrows, no writing.
+- 画后检查：竹筒完整，只有锯开的一头看得见空心。
 
 ## 33. 给野生动物戴项圈（shandong-qingdao-2026-01-senior-three-partial-student-survey-12）
 
