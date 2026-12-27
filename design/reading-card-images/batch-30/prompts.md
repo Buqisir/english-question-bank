@@ -396,8 +396,8 @@
 
 - 这是什么：protein 是蛋白质。说到买菜、点菜时，也指肉、鱼、蛋、豆腐这类蛋白质多的食物。
 - 看完要明白：肉、鱼、蛋、豆腐这类菜。
-- 画面：A shopping basket stands open on a counter, and in it lie a piece of steak, a whole fish, a box of eggs, a block of tofu, a chicken leg, beans in their pod and a wedge of cheese. Beside it, set apart, stand bread, noodles and an apple that have not been put in.
-- 不要：No muscle man, no powder tub, no people, no writing.
+- 画面：A big shopping basket stands on a kitchen table, filled only with a chicken leg, a whole fish, a box of six eggs, a block of bean curd, a piece of cheese and a few open bean pods, each large and easy to tell apart.
+- 不要：No bread, no noodles, no fruit, nothing beside the basket, no writing.
 
 ## 57. puppy raiser 导盲犬寄养家庭（jiangsu-wuxi-2025-11-senior-three-autumn-midterm-teaching-quality-survey-22）
 
