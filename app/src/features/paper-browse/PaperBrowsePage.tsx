@@ -69,7 +69,6 @@ import { SelectField } from '../../shared-ui/Field.tsx'
 import { SegmentedField } from '../../shared-ui/OptionField.tsx'
 import { ContentSwap } from '../../shared-ui/ContentSwap.tsx'
 import { ObjectiveTeachingContent } from '../paper-intelligence/ObjectiveTeachingContent.tsx'
-import type { ObjectiveTeachingView } from '../paper-intelligence/objectiveTeachingContentAdapter.ts'
 import { Notice } from '../../shared-ui/Notice.tsx'
 import { EmptyState } from '../../shared-ui/EmptyState.tsx'
 import { PaperGroupSkeleton, Skeleton, SkeletonGate } from '../../shared-ui/Skeleton.tsx'
@@ -143,22 +142,15 @@ import { loadPaperBrowseOpen, loadPaperSlice, type PaperBrowseOpenData } from '.
 import type { PaperBrowsePrefetch } from './paperBrowsePrefetch.ts'
 import { usePhoneChromeAutoHide } from './usePhoneChromeAutoHide.ts'
 import { useSevenChoicesPaperHighlights } from '../paper-intelligence/useSevenChoicesPaperHighlights.ts'
-import { SevenChoicesAnalysisPanel } from '../paper-intelligence/SevenChoicesAnalysisPanel'
-import { PaperAssetAnalysisPanel } from '../paper-intelligence/PaperAssetAnalysisPanel'
-import { ClozeAnalysisPanel } from '../paper-intelligence/ClozeAnalysisPanel'
-import { GrammarFillAnalysisPanel } from '../paper-intelligence/GrammarFillAnalysisPanel'
-import { ContinuationAnalysisPanel } from './ContinuationAnalysisPanel'
 import { ListeningAnalysisPanel } from './ListeningAnalysisPanel'
 import {
   getRetainedWritingLecture,
-  RetainedReviewCard,
   referenceEssaysToShow,
 } from './RetainedWritingLecture.tsx'
 import {
   EssayVariantBar,
   essayOf,
   getWritingLectureV4,
-  WritingLectureV4Rail,
   type EssayVariant,
 } from './WritingLectureV4.tsx'
 // 刀 2 修复轮 ③: 阅读跨栏证据动线 —— import-only 复用解析页 harness 同款
@@ -212,6 +204,9 @@ import {
 } from './paperRailModel.ts'
 import { DOCKED_LECTURE_MIN_WIDTH, paperScreenZoomForShell } from './paperBrowseZoom.ts'
 import { PaperBrowseOpeningSkeleton } from './PaperBrowseOpeningSkeleton'
+import { LectureAnalysisBody } from './LectureAnalysisBody.tsx'
+import { objectiveWholeMaterial, renderUnrenderableLecture } from './lectureMaterial.tsx'
+import { writingTaskTypeForSurface } from './writingTaskType.ts'
 import {
   type AddGroupsOutcome,
   SIMILAR_GROUP_TYPE_LABEL,
@@ -370,30 +365,6 @@ function paperBrowseFontRuns(
     }
   }
   return text.runs
-}
-
-function writingTaskTypeForSurface({
-  asset,
-  consumption,
-  groupId,
-}: {
-  asset: PaperAssetV1 | null
-  consumption: WholePaperConsumption | null
-  groupId: string
-}): 'application' | 'continuation' | undefined {
-  if (consumption) {
-    const familyContractId = selectedFamilyContractIdForGroup({
-      consumption,
-      groupId,
-    })
-    if (familyContractId === 'application-writing') return 'application'
-    if (familyContractId === 'continuation-writing') return 'continuation'
-    return undefined
-  }
-  const group = asset?.content.groups[groupId]
-  return group?.writingTaskId
-    ? asset?.content.writingTasks?.[group.writingTaskId]?.taskType
-    : undefined
 }
 
 export type { AddGroupsOutcome } from './useSimilarRail.ts'
@@ -2720,179 +2691,6 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     )
   }
 
-  // 刀 2: 讲评栏身体 —— 当前题组 groupType 对应的解析面板，复用解析页
-  // harness 同款五面板 + adapter。旧的"跳解析页"深读链接已退役（入口带态
-  // 迁移是刀 3），身体不再只是速览+跳转，而是完整解析内容。
-  function renderLectureAnalysisPanel(ctx: {
-    groupId: string
-    group: PaperContentGroup
-    hasActiveQuestion: boolean
-    activeQuestionId: string | null
-    activeEvidenceId: string | null
-    activeOptionLabel: string | null
-  }): ReactNode {
-    const { groupId, group, hasActiveQuestion, activeQuestionId, activeEvidenceId, activeOptionLabel } = ctx
-    const entry = groupModels[groupId]
-    const lectureEntry = lectureAnalysisByGroupId[groupId]
-
-    if (analysisLoadError && !lectureEntry
-      && ['listening', 'writing', 'cloze', 'grammarFill'].includes(group.groupType)) {
-      return <p className="paper-browse-lecture-empty" role="alert">{analysisLoadError}</p>
-    }
-
-    if (lectureEntry?.kind === 'unrenderable') return renderUnrenderableLecture()
-
-    if (group.groupType === 'sevenChoices' && entry?.kind === 'sevenChoices') {
-      const chains = entry.model.chains
-      if (chains.length === 0) {
-        return <p className="paper-browse-lecture-empty">解析未发布</p>
-      }
-      return (
-        <SevenChoicesAnalysisPanel
-          options={entry.model.options}
-          chain={activeQuestionId ? chains.find((chain) => chain.questionId === activeQuestionId) ?? null : null}
-          hasActiveQuestion={hasActiveQuestion}
-          activeOptionLabel={activeOptionLabel}
-          onSelectOption={(label) => handleLectureSelectOption(label, null)}
-          answerHidden={answerHidden}
-        />
-      )
-    }
-
-    if (group.groupType === 'reading' && entry?.kind === 'reading') {
-      const analysis = activeQuestionId ? entry.model.analysisByQuestionId[activeQuestionId] ?? null : null
-      return (
-        <PaperAssetAnalysisPanel
-          // BUB-522：整篇材料挪到「整篇」视图，单题视图只讲这道题。
-          teachingContent={null}
-          analysis={analysis}
-          hasActiveQuestion={hasActiveQuestion}
-          activeOptionLabel={activeOptionLabel}
-          activeEvidenceId={activeEvidenceId}
-          onSelectOption={handleLectureSelectOption}
-          onSelectEvidence={handleLectureSelectEvidence}
-        />
-      )
-    }
-
-    if (group.groupType === 'cloze') {
-      if (lectureEntry?.kind === 'cloze') {
-        const analysis = activeQuestionId
-          ? lectureEntry.model.analysisByQuestionId[activeQuestionId] ?? null
-          : null
-        return (
-          <ClozeAnalysisPanel
-            analysis={analysis}
-            hasActiveQuestion={hasActiveQuestion}
-            activeOptionLabel={activeOptionLabel}
-            activeEvidenceId={activeEvidenceId}
-            onSelectOption={handleLectureSelectOption}
-            onSelectEvidence={handleLectureSelectEvidence}
-          />
-        )
-      }
-      return (
-        // 加载中由调用处的 SkeletonGate 画灰块（2026-11-15 第二轮，原来这里写「解析加载中…」）。
-        <p className="paper-browse-lecture-empty">解析未发布</p>
-      )
-    }
-
-    if (group.groupType === 'grammarFill') {
-      if (lectureEntry?.kind === 'grammarFill') {
-        const analysis = activeQuestionId
-          ? lectureEntry.model.analysisByQuestionId[activeQuestionId] ?? null
-          : null
-        return (
-          <GrammarFillAnalysisPanel
-            analysis={analysis}
-            hasActiveQuestion={hasActiveQuestion}
-            activeEvidenceId={activeEvidenceId}
-            onSelectEvidence={handleLectureSelectEvidence}
-          />
-        )
-      }
-      return (
-        // 加载中由调用处的 SkeletonGate 画灰块（2026-11-15 第二轮，原来这里写「解析加载中…」）。
-        <p className="paper-browse-lecture-empty">解析未发布</p>
-      )
-    }
-
-    if (group.groupType === 'writing') {
-      if (lectureEntry?.kind === 'writing') {
-        const sourceTaskType = writingTaskTypeForSurface({
-          asset,
-          consumption: consumptionForGroup(groupId),
-          groupId,
-        })
-        const retainedLecture = getRetainedWritingLecture({
-          lectureOpen,
-          panelGroupId,
-          groupId,
-          sourceTaskType,
-          analysis: lectureEntry.analysis,
-        })
-        const writingLectureV4 = getWritingLectureV4({
-          lectureOpen,
-          panelGroupId,
-          groupId,
-          sourceTaskType,
-          analysis: lectureEntry.analysis,
-        })
-        if (writingLectureV4) {
-          return (
-            <WritingLectureV4Rail
-              lecture={writingLectureV4}
-              variant={essayVariantByGroupId[groupId] ?? 'standard'}
-            />
-          )
-        }
-        if (retainedLecture?.reviewCard) {
-          return <RetainedReviewCard reviewCard={retainedLecture.reviewCard} />
-        }
-        if (sourceTaskType === 'application' || lectureEntry.analysis.taskType === 'application') {
-          return <p className="paper-browse-lecture-empty">解析未发布</p>
-        }
-        return <ContinuationAnalysisPanel analysis={lectureEntry.analysis} />
-      }
-      return (
-        // 加载中由调用处的 SkeletonGate 画灰块（2026-11-15 第二轮，原来这里写「解析加载中…」）。
-        <p className="paper-browse-lecture-empty">解析未发布</p>
-      )
-    }
-
-    return <p className="paper-browse-lecture-empty">解析未发布</p>
-  }
-
-  /** 解析在、但这组显示不出来（BUB-629）。data-lecture-state 给走查认。 */
-  function renderUnrenderableLecture(): ReactNode {
-    return <p className="paper-browse-lecture-empty" role="alert" data-lecture-state="unrenderable">{LECTURE_UNRENDERABLE_TEXT}</p>
-  }
-
-  /** 「整篇」视图的材料：简介、（完形）情感线、篇章结构 / 全文译文 / 长难句。完形和语法填空的解析按需补拉，没到时为空。 */
-  function objectiveWholeMaterial(groupId: string, group: PaperContentGroup): {
-    overview: string
-    arc: string
-    teachingContent: ObjectiveTeachingView | null
-  } | null {
-    const entry = groupModels[groupId]
-    if (group.groupType === 'reading' && entry?.kind === 'reading') {
-      return { overview: entry.model.overview ?? '', arc: '', teachingContent: entry.model.teachingContent ?? null }
-    }
-    if (group.groupType === 'sevenChoices' && entry?.kind === 'sevenChoices') {
-      return { overview: entry.model.overview ?? '', arc: '', teachingContent: entry.model.teachingContent ?? null }
-    }
-    const lectureEntry = lectureAnalysisByGroupId[groupId]
-    if (group.groupType === 'cloze' && lectureEntry?.kind === 'cloze') {
-      const view = lectureEntry.model.groupView
-      return view ? { overview: view.overview, arc: view.affectiveArc, teachingContent: view.teachingContent } : null
-    }
-    if (group.groupType === 'grammarFill' && lectureEntry?.kind === 'grammarFill') {
-      const view = lectureEntry.model.groupView
-      return view ? { overview: view.overview, arc: '', teachingContent: view.teachingContent } : null
-    }
-    return null
-  }
-
   // 讲评栏内容只跟左边的显式点选；没有点选时走空态。
   function renderLecturePanel(): ReactNode {
     if (!asset) return null
@@ -2933,7 +2731,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     // 阅读、七选五、完形、语法填空同一套讲评栏（Owner 2026-12-21「跟阅读统一」）：栏顶「整篇 | 题号 答案 …」，
     // 「整篇」= 简介 + 篇章结构 / 全文译文 / 长难句卡片，单题只讲这一题。
     const objectiveGroup = OBJECTIVE_LECTURE_GROUP_TYPES.has(group.groupType)
-    const wholeMaterial = objectiveGroup ? objectiveWholeMaterial(groupId, group) : null
+    const wholeMaterial = objectiveGroup ? objectiveWholeMaterial(groupId, group, groupModels, lectureAnalysisByGroupId) : null
     const readingQuestions = objectiveGroup
       ? group.questionIds
           .map((questionId) => ({
@@ -3081,14 +2879,14 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
                         ? <p className="paper-browse-lecture-empty" role="alert">{analysisLoadError}</p>
                         : <p className="paper-browse-lecture-empty">选一道题看讲评</p>)}
                   </div>
-                ) : renderLectureAnalysisPanel({
-                  groupId,
-                  group,
-                  hasActiveQuestion,
-                  activeQuestionId,
-                  activeEvidenceId,
-                  activeOptionLabel,
-                })}
+                ) : (
+                  <LectureAnalysisBody groupId={groupId} group={group} hasActiveQuestion={hasActiveQuestion} activeQuestionId={activeQuestionId}
+                    activeEvidenceId={activeEvidenceId} activeOptionLabel={activeOptionLabel}
+                    asset={asset} lectureOpen={lectureOpen} panelGroupId={panelGroupId} groupModels={groupModels}
+                    lectureAnalysisByGroupId={lectureAnalysisByGroupId} analysisLoadError={analysisLoadError} consumptionForGroup={consumptionForGroup}
+                    essayVariantByGroupId={essayVariantByGroupId} answerHidden={answerHidden}
+                    handleLectureSelectOption={handleLectureSelectOption} handleLectureSelectEvidence={handleLectureSelectEvidence} />
+                )}
                 {!readingWhole && readingCards.lectureEntries(groupId, activeQuestionId)}
               </>
             )}
