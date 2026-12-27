@@ -1,7 +1,7 @@
 // 窄屏（≤ 900px）只读预览（规格第 1、7 节）：竖排各页加「导出 PPT」，不加载编辑器代码块。
 import { useState } from 'react'
 import { AppTopbar, type AppTopbarNav } from '../../components/AppTopbar.tsx'
-import { Download, Eye, EyeOff } from '../../icons'
+import { Download, Eye } from '../../icons'
 import { Button } from '../../shared-ui/Button.tsx'
 import { Notice } from '../../shared-ui/Notice.tsx'
 import { Toast, type ToastKind } from '../../shared-ui/Toast.tsx'
@@ -42,7 +42,7 @@ export default function DeckPreview({ recipe, shellNav, onBack }: DeckPreviewPro
         <h1 className="visually-hidden">{recipe.title}</h1>
         <Notice kind="info">请在电脑上编辑</Notice>
         <div className="deck-preview-actions">
-          <Button tone="quiet" icon={showAnswers ? <EyeOff size={16} /> : <Eye size={16} />} aria-pressed={showAnswers}
+          <Button tone="quiet" icon={<Eye size={16} variant={showAnswers ? 'fill' : 'line'} />} selected={showAnswers} aria-pressed={showAnswers}
             onClick={() => setShowAnswers(on => !on)}>
             {showAnswers ? '藏起答案' : '显示答案'}
           </Button>

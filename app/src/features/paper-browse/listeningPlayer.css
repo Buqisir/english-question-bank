@@ -280,19 +280,14 @@
 
 .listening-player[data-open] .listening-player-trigger,
 .listening-player[data-playing] .listening-player-trigger {
+  /* 开着、正在播：耳机换反白的实心图（ListeningSegmentPlayer.tsx），不垫灰（BUB-727）。 */
   color: var(--paper-ink-strong);
-  /* 正在播：选中底（灰态底统一，Owner 2026-11-17 定 D）；播放图标本身就是不靠灰的标记。 */
-  background: var(--eqb-color-state-selected);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .listening-player-trigger:hover {
     color: var(--paper-ink-strong);
     background: var(--eqb-color-state-hover);
-  }
-
-  .listening-player[data-playing] .listening-player-trigger:hover {
-    background: var(--eqb-color-state-selected-hover);
   }
 }
 
@@ -613,12 +608,6 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--eqb-space-1);
-}
-
-.listening-sentence-keys .eqb-button[aria-pressed='true'] {
-  background: var(--eqb-color-state-selected);
-  color: var(--paper-ink-strong);
-  font-weight: 600;
 }
 
 /* 窄屏：一排图标键，字只给读屏；循环的遍数挂成角标。点按区 44px。 */

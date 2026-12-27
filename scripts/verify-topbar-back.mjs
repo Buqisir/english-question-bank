@@ -69,8 +69,10 @@ assert('a page-owned label wins over history.back()', /const back = props\.backL
 assert('selection → dictionary push records the origin',
   read('app/src/features/paper-browse/selection/usePaperSelectionTranslation.tsx').includes('otterFromSelection: true, ...origin'))
 
-// 激活态：滑块不进当前项（悬停不变色），aria-current 保留。
-assert('fluid hover skips the current item', topbar.includes('itemSelector=".ghost-button, .eqb-button:not([aria-current])"'))
+// 激活态（BUB-727「只靠反白」）：当前项换实心图标、不垫灰底，悬停和别的项一样走滑块；aria-current 保留。
+assert('the hover slider covers the current item too', topbar.includes('itemSelector=".ghost-button, .eqb-button"'))
+assert('no grey block under the current item', !/\[aria-current\][^{]*\{[^}]*background/.test(read('app/src/components/AppTopbar.css')))
+assert('nav items with a solid icon also pass selected', (topbar.match(/variant=\{[^}]+\} \/>\}\n\s+selected=\{/g) ?? []).length === 3)
 assert('aria-current stays on nav items', (topbar.match(/aria-current=/g) ?? []).length >= 2)
 
 if (failed) {

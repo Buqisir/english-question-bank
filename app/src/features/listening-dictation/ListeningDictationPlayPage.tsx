@@ -2,7 +2,7 @@
 // 点「显示答案」才去取整份（含原文和答案），只显示当前这一句。
 import { QRCodeSVG } from 'qrcode.react'
 import { useCallback, useEffect, useState } from 'react'
-import { Eye, EyeOff } from '../../icons'
+import { Eye } from '../../icons'
 import { Button } from '../../shared-ui/Button'
 import { EmptyState } from '../../shared-ui/EmptyState'
 import { OtterWait } from '../../shared-ui/OtterWait'
@@ -124,7 +124,7 @@ export function ListeningDictationPlayPage({ id }: { id: string }) {
             </section>
 
             <section {...surfaceProps({ variant: 'board', padding: 'md' }, 'listening-dictation-answer')} aria-label="本句答案">
-              <Button tone="strong" icon={showAnswer ? <EyeOff size={16} /> : <Eye size={16} />} disabled={state.phase === 'idle'} onClick={revealAnswer}>
+              <Button tone="strong" icon={<Eye size={16} variant={showAnswer ? 'fill' : 'line'} />} selected={showAnswer} aria-expanded={showAnswer} disabled={state.phase === 'idle'} onClick={revealAnswer}>
                 {showAnswer ? '收起答案' : '显示本句答案'}
               </Button>
               {showAnswer && (detailProblem

@@ -422,7 +422,7 @@ export function VocabularyListenPage({ shareId }: { shareId: string }) {
                   <span>{index + 1}</span>
                   <strong>{entry.headword}</strong>
                   <small>{entry.teachingSense}</small>
-                  {index === currentIndex && <Volume size={16} aria-label="当前单词" />}
+                  {index === currentIndex && <Volume size={16} variant="fill" aria-label="当前单词" />}
                 </button>
               </li>
             ))}

@@ -1465,7 +1465,7 @@ export function VocabularyDictationWorkbench({
                         <small>忘记 {word.totalWrong} 次 · 最近 {displayDate(word.lastForgottenDate)}</small>
                       </div>
                       <div><strong>{word.status === 'repeated' ? '常错' : '待复习'}</strong><small>还需 {Math.max(0, 2 - word.currentCorrectDateCount)} 天认词正确{word.paused ? ' · 已暂停' : ''}</small></div>
-                      <div><button type="button" {...iconMotionInput} disabled={busy} className={word.pinned ? 'is-active' : ''} aria-pressed={word.pinned} onClick={() => void toggleFlag(word, 'pinned')}><PinFeedbackIcon size={14} pinned={word.pinned} />重点</button><button type="button" disabled={busy} className={word.paused ? 'is-active' : ''} aria-pressed={word.paused} onClick={() => void toggleFlag(word, 'paused')}><PauseCircle size={14} />暂停</button></div>
+                      <div><button type="button" {...iconMotionInput} disabled={busy} className={word.pinned ? 'is-active' : ''} aria-pressed={word.pinned} onClick={() => void toggleFlag(word, 'pinned')}><PinFeedbackIcon size={14} pinned={word.pinned} />重点</button><button type="button" disabled={busy} className={word.paused ? 'is-active' : ''} aria-pressed={word.paused} onClick={() => void toggleFlag(word, 'paused')}><PauseCircle size={14} variant={word.paused ? 'fill' : 'line'} />暂停</button></div>
                     </div>
                 ))}
               </div>
