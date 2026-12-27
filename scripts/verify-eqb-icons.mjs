@@ -14,7 +14,7 @@ const { createElement } = require('react')
 const { renderToStaticMarkup } = require('react-dom/server')
 const { chromium } = require('playwright')
 // 反白：选中态有自己的实心图（design/icon-system-v2-2026-11-02/selected.md，Owner 2026-12-27）。加一枚就在这里登记。
-const SOLID = ['armchair', 'dictionary-lookup', 'eye', 'folder', 'headphones', 'info-circle', 'list', 'note-card', 'paper', 'pause-circle', 'pin', 'presentation', 'refresh-cw', 'settings', 'sliders', 'star', 'target', 'volume']
+const SOLID = ['armchair', 'dictionary-lookup', 'eye', 'folder', 'headphones', 'info-circle', 'list', 'maximize', 'note-card', 'paper', 'papers', 'pause-circle', 'pin', 'presentation', 'refresh-cw', 'settings', 'sliders', 'star', 'target', 'volume']
 const files = (await readdir(join(root, 'app/src/icons/generated'))).filter((file) => file.endsWith('.tsx'))
 const temp = await mkdtemp(join(tmpdir(), 'eqb-icons-'))
 const vite = await createServer({ root: join(root, 'app'), logLevel: 'error', server: { middlewareMode: true }, appType: 'custom' })
