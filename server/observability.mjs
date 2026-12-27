@@ -12,6 +12,7 @@
 // Every line carries `ev` (event kind) and `t` (ISO time) so a line can be
 // filtered by kind and lined up with Caddy and deploy timestamps.
 
+import { memoryPressureSince } from './memoryPressure.mjs'
 import { responsePhaseFields as phaseFields } from './serverTiming.mjs'
 import { AsyncLocalStorage } from 'node:async_hooks'
 import { randomBytes } from 'node:crypto'
@@ -308,20 +309,33 @@ export function noteNamedWork(stage, startedAt, endedAt = performance.now(), thr
 /**
  * Starts one synchronous stretch of the main thread under a name; call the returned function when it ends, before
  * any await. Its own CPU time, page faults and disk reads go into the stall line with it.
+ * From SLOW_SEGMENT_MS it also gets a `slow-segment` line of its own (BUB-712): the stage, the database it reads (`db`),
+ * the counters, the service's page cache and I/O pressure (`memory`, read only then), and `parts`, where the caller
+ * measured what took how long (`…Ms`, those under 1 ms left out) or counted something.
  */
-export function startNamed(stage) {
+const SLOW_SEGMENT_MS = 100
+export function startNamed(stage, { db = null } = {}) {
   const startedAt = performance.now()
   const before = mainThreadCounters()
-  return () => {
+  return ({ parts = null } = {}) => {
     const endedAt = performance.now()
     if (endedAt - startedAt < NAMED_WORK_MIN_MS) return
-    noteNamedWork(stage, startedAt, endedAt, threadDelta(before, mainThreadCounters()))
+    const thread = threadDelta(before, mainThreadCounters())
+    noteNamedWork(stage, startedAt, endedAt, thread)
+    if (endedAt - startedAt < SLOW_SEGMENT_MS || !isMainThread || !eventsEnabled) return
+    const { id: reqId, route } = requestStore.getStore() ?? {}
+    const shown = Object.entries(parts ?? {}).filter(([key, value]) => !key.endsWith('Ms') || value >= 1)
+      .map(([key, value]) => [key, typeof value === 'number' ? Math.round(value) : value])
+    logEvent('slow-segment', {
+      stage, ...(db ? { db } : {}), ms: Math.round(endedAt - startedAt), ...(reqId ? { reqId, route } : {}), upS: Math.round(process.uptime()),
+      ...(shown.length ? { parts: Object.fromEntries(shown) } : {}), thread, memory: memoryPressureSince(startedAt),
+    })
   }
 }
 
 /** Runs work under a name for `loop-stall` lines (`ran`). Of an async function: the part before its first await. */
-export function runNamed(stage, work) {
-  const end = startNamed(stage)
+export function runNamed(stage, work, options) {
+  const end = startNamed(stage, options)
   try { return work() } finally { end() }
 }
 

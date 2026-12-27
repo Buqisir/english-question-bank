@@ -1,3 +1,6 @@
+import { AsyncResource } from 'node:async_hooks'
+import { runNamed } from '../observability.mjs'
+
 export function defineRoute(method, pattern, handle, options = {}) {
   if (typeof method !== 'string' || !method) {
     throw new TypeError('defineRoute method must be a non-empty string')
@@ -84,15 +87,16 @@ export function readJsonRouteBody(request, { maxBytes = 1_000_000, requireBody =
       }
     })
 
-    request.on('end', () => {
+    // Bound, so that a slow parse is logged with the request it belongs to.
+    request.on('end', AsyncResource.bind(() => {
       try {
         const body = chunks.length ? Buffer.concat(chunks).toString('utf8') : ''
         if (!body && !requireBody) resolve({})
-        else resolve(JSON.parse(body))
+        else resolve(runNamed('request:parse-json', () => JSON.parse(body)))
       } catch {
         reject(new Error('Invalid JSON body'))
       }
-    })
+    }))
 
     request.on('error', reject)
   })

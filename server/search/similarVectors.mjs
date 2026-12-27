@@ -72,13 +72,13 @@ export function* prepareVectorMatrixSteps(vectors, calibration) {
   if (!calibration?.centered || vectors.length < 2) return matrix
   const mean = new Float64Array(EMBEDDING_DIMENSIONS)
   for (let row = 0; row < vectors.length; row += 1) {
-    if (row % 256 === 0) yield row
+    if (row % 256 === 0) yield `matrix:mean:${row}`
     const offset = row * EMBEDDING_DIMENSIONS
     for (let i = 0; i < EMBEDDING_DIMENSIONS; i += 1) mean[i] += matrix[offset + i]
   }
   for (let i = 0; i < EMBEDDING_DIMENSIONS; i += 1) mean[i] /= vectors.length
   for (let row = 0; row < vectors.length; row += 1) {
-    if (row % 256 === 0) yield row
+    if (row % 256 === 0) yield `matrix:centre:${row}`
     const offset = row * EMBEDDING_DIMENSIONS
     let norm = 0
     for (let i = 0; i < EMBEDDING_DIMENSIONS; i += 1) {

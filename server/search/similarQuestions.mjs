@@ -15,6 +15,7 @@ import { LISTENING_VECTORS_SCHEMA_VERSION } from '../../shared/similar/listening
 import { LISTENING_VECTOR_KIND, listPendingListeningVectors } from '../listening-rec/listeningVectors.mjs'
 import { parseClientFeedback } from './similarFeedbackLog.mjs'
 import { libraryIndexesReady, syncLibraryScan } from './libraryScan.mjs'
+import { runNamed } from '../observability.mjs'
 import { recordServerPhase, timeServerPhase, withServerTiming } from '../serverTiming.mjs'
 
 /**
@@ -221,7 +222,11 @@ export function addRawFacets(index, paper) {
 
 // ─── DB metadata (batched per request; small pools, cheap) ────────────────
 
-function fetchGroupDbMeta(db, groupIds) {
+// BUB-712: each read of the question bank is a named segment, so a slow search shows which one waited on the disk.
+const bankRead = (stage, work) => runNamed(`similar:${stage}`, work, { db: 'question-bank' })
+
+const fetchGroupDbMeta = (db, groupIds) => bankRead('group-meta', () => readGroupDbMeta(db, groupIds))
+function readGroupDbMeta(db, groupIds) {
   const ids = Array.from(new Set(groupIds)).filter(Boolean)
   const byId = new Map()
   if (ids.length === 0) return byId
@@ -272,7 +277,8 @@ function fetchGroupDbMeta(db, groupIds) {
 // 所以"同卷"不能按 source_id 分组——同一张试卷的四篇阅读文章共享
 // (year, region, paper_name) 三元组，这才是真正的"同卷"分组键。窗口函数
 // 按这个键分区、display_order 排序出名次（1..n，对应 A..D）。
-function fetchReadingSlots(db, groupIds) {
+const fetchReadingSlots = (db, groupIds) => bankRead('reading-slots', () => readReadingSlots(db, groupIds))
+function readReadingSlots(db, groupIds) {
   const ids = Array.from(new Set(groupIds)).filter(Boolean)
   const byId = new Map()
   if (ids.length === 0) return byId
@@ -311,7 +317,8 @@ function slotLetter(slot) {
   return slot == null ? null : String.fromCharCode(64 + slot)
 }
 
-function fetchTopicLabels(db, groupIds) {
+const fetchTopicLabels = (db, groupIds) => bankRead('topic-labels', () => readTopicLabels(db, groupIds))
+function readTopicLabels(db, groupIds) {
   const ids = Array.from(new Set(groupIds)).filter(Boolean)
   const byId = new Map(ids.map((id) => [id, new Set()]))
   if (ids.length === 0) return byId
@@ -331,7 +338,8 @@ function fetchTopicLabels(db, groupIds) {
   return byId
 }
 
-function resolveSeedRows(db, questionIds) {
+const resolveSeedRows = (db, questionIds) => bankRead('seed-rows', () => readResolveSeedRows(db, questionIds))
+function readResolveSeedRows(db, questionIds) {
   const placeholders = questionIds.map(() => '?').join(', ')
   const rows = db
     .prepare(
@@ -1144,22 +1152,22 @@ async function runSimilarSearch({ request, response, context }, search) {
 
   try {
     const refs = timeServerPhase('similar-draft-refs', () => context.draftPaperStore.readCurrentDraftPaperRefs(context.resolveDataUserId(context)))
-    const db = context.openDatabase({ readOnly: true })
+    const db = bankRead('open', () => context.openDatabase({ readOnly: true }))
     let result
     try {
       let shadow = null
       result = context.withQuestionGroupWorkset(db, workset => {
         let searchResult
-        timeServerPhase('similar-search', () => {
+        timeServerPhase('similar-search', () => runNamed('similar:search', () => {
           if (search === 'findSimilarPassages' && context.similarQuestionsStore.findSimilarPassagesWithShadow) {
             ;({ result: searchResult, shadow = null } = context.similarQuestionsStore.findSimilarPassagesWithShadow(db, input))
           } else {
             searchResult = context.similarQuestionsStore[search](db, input)
           }
-        })
+        }))
         const ids = searchResult.results.map(row => row.groupId)
         const { draftContext } = timeServerPhase('similar-draft-context', () => context.draftPaperStore.projectCurrentDraftPaper(refs, workset))
-        return { ...searchResult, groupCards: timeServerPhase('similar-cards', () => context.selectBoundedQuestionGroupCards(db, ids, draftContext)) }
+        return { ...searchResult, groupCards: timeServerPhase('similar-cards', () => bankRead('cards', () => context.selectBoundedQuestionGroupCards(db, ids, draftContext))) }
       })
       if (search === 'findSimilarPassages') logPassagesShown(context, input, result, shadow)
     } finally {
@@ -1304,7 +1312,7 @@ async function handleSimilarVectorsPending({ response, url, context }) {
         context.listeningRecLabelStore.invalidate?.()
         snapshot = context.listeningRecLabelStore.getSnapshot()
       }
-      context.sendJson(response, 200, listPendingListeningVectors(snapshot, { paperId }))
+      context.sendJson(response, 200, runNamed('similar-vectors:pending', () => listPendingListeningVectors(snapshot, { paperId })))
     } catch (error) {
       context.sendJson(response, error.status || 500, { error: routeErrorMessage(error) })
     }
@@ -1316,7 +1324,7 @@ async function handleSimilarVectorsPending({ response, url, context }) {
   }
   try {
     const snapshot = await context.similarVectorStore.buildInBackground?.() ?? context.similarVectorStore.getSnapshot()
-    const result = listPendingVectors(snapshot, { kind, paperId })
+    const result = runNamed('similar-vectors:pending', () => listPendingVectors(snapshot, { kind, paperId }))
     context.sendJson(response, 200, result)
   } catch (error) {
     context.sendJson(response, error.status || 500, { error: routeErrorMessage(error) })

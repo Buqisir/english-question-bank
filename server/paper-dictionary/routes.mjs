@@ -1,5 +1,6 @@
 import { prepareBodyCanonicalTargets } from '../paper-canonical/routeCanonicalTargets.mjs'
 import { randomUUID } from 'node:crypto'
+import { recordServerPhase, withServerTiming } from '../serverTiming.mjs'
 import { runNamed } from '../observability.mjs'
 import { defineRoute, readJsonRouteBody } from '../router/index.mjs'
 import { MAX_DICTIONARY_BODY_BYTES } from '../../shared/paper-dictionary/constants.mjs'
@@ -135,7 +136,8 @@ export function createPaperDictionaryRoutes() {
       }
     }),
     // 本卷词汇表（獭獭第五期）：超纲词、低频课标词、熟词生义、短语、考点词。要登录；卷面权限沿用卷子本身。
-    defineRoute('GET', /^\/api\/paper-dictionary\/papers\/([^/]+)\/vocabulary$/, async ({ response, match, url, context }) => {
+    defineRoute('GET', /^\/api\/paper-dictionary\/papers\/([^/]+)\/vocabulary$/, input => withServerTiming(input.response, async () => {
+      const { response, match, url, context } = input
       let paperId = ''
       try { paperId = decodeURIComponent(match[1]) } catch { /* 坏编码按编号不对处理 */ }
       if (context?.authMode === 'enforced' && !context?.session?.userId) {
@@ -155,14 +157,19 @@ export function createPaperDictionaryRoutes() {
       try {
         // 词汇报告不用开好的卷面：和 worker 开卷同时开始（BUB-707），所以卷子在这里备，不走 canonicalTargets。
         // 两样都回来以后才判这个人能不能读这份卷；报告先回来也不会先发。
+        const asked = performance.now()
+        let reportMs = 0
         const [report] = await Promise.all([
-          vocabReportFor(context, paperId),
+          vocabReportFor(context, paperId).then(value => { reportMs = performance.now() - asked; return value }),
           prepareBodyCanonicalTargets(context, [{ paperId, consumerId: 'screen', ...(version ? { version } : {}) }]),
         ])
+        recordServerPhase('vocab_wait', performance.now() - asked)
         // 等的时候卷子可能撤下或换了可见范围：发布读取器会记住第一次读到的，换新的再查。
         requestPublicationReader({ refresh: true })
         const result = await readPaperVocabularyInTurns({ context, paperId, version, otter: runtime.otter, report },
           { refreshAccess: () => requestPublicationReader({ refresh: true }) })
+        // 能读这份卷才记报告等了多久：这一栏也在响应头里，读不了的人不该看出有没有报告。
+        recordServerPhase('vocab_report', reportMs)
         if (!result) {
           sendPrivateJson(response, 404, { error: '这份卷还没有进词典', code: 'PAPER_VOCABULARY_NOT_INDEXED' })
           return
@@ -175,7 +182,7 @@ export function createPaperDictionaryRoutes() {
           code: error?.code || 'PAPER_VOCABULARY_FAILED',
         })
       }
-    }),
+    })),
     defineRoute('GET', /^\/api\/paper-dictionary\/frequency$/, async ({ response, url, context }) => {
       try {
         const read = name => url.searchParams.get(name) ?? undefined

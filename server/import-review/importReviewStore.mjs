@@ -48,7 +48,8 @@ import { runReviewDetailWorker } from './runReviewDetailWorker.mjs'
 import { cacheableRevisionTask, revisionTaskKey, runRevisionTask } from './reviewRevisionTasks.mjs'
 import { runReviewListWorker } from './runReviewListWorker.mjs'
 import { markLightReceipt, revisionListRows } from './revisionListRows.mjs'
-import { logEvent, processMemoryMb } from '../observability.mjs'
+import { logEvent, processMemoryMb, runNamed } from '../observability.mjs'
+import { timeTransactions, useConnection, withConnection } from '../sqliteSegments.mjs'
 import { carriedFilesIssue, validateRemovedFiles } from './carriedFiles.mjs'
 import {
   buildImportReviewProjection,
@@ -1096,7 +1097,7 @@ export function createImportReviewStore({
     const db = new DatabaseSync(dbPath, { readOnly: !write })
     db.exec('PRAGMA foreign_keys = ON')
     db.exec(`PRAGMA busy_timeout=${busyTimeoutMs}`)
-    return db
+    return write ? timeTransactions(db, dbPath) : db
   }
   function runWithDb(db, callback) {
     try {
@@ -1108,8 +1109,7 @@ export function createImportReviewStore({
     }
   }
   function withDb(write, callback) {
-    const db = openDb(write)
-    try { return runWithDb(db, callback) } finally { db.close() }
+    return withConnection(`import-ops:${write ? 'write' : 'read'}`, { db: 'import-ops', file: dbPath, write }, () => openDb(write), db => runWithDb(db, callback))
   }
 
   // BUB-681: the API server checks a revision's stored evidence and files off the main thread. Two shapes:
@@ -1160,7 +1160,7 @@ export function createImportReviewStore({
           const wanted = runWithDb(db, plan)
           const checked = checkedEvidence(wanted ? await reviewEvidence.check(wanted.revision, wanted.options) : null)
           return run({
-            write: callback => runWithDb(db, callback),
+            write: callback => useConnection(`import-ops:${name}`, 'import-ops', db, () => runWithDb(db, callback)),
             entered() { if (version() !== before) throw evidenceChanged('database') },
             files: (current, revision) => assertProvenFiles(proof, revision, current),
             evidence: () => checked,
@@ -1764,7 +1764,11 @@ export function createImportReviewStore({
     } finally { release?.(); finishActivity() }
   }
 
-  function finalizeRevisionMeasured(revisionId, timer, prepared = null, status = uploadStatus(revisionId)) {
+  function finalizeRevisionMeasured(...args) {
+    return runNamed('review-finalize', () => finalizeRevisionInTurn(...args))
+  }
+
+  function finalizeRevisionInTurn(revisionId, timer, prepared = null, status = uploadStatus(revisionId)) {
     if (status.revision.voidedUpload) throw storeError('IMPORT_REVIEW_UPLOAD_VOIDED', 'Upload was voided')
     if (status.revision.state !== 'uploading') {
       // Explicit finalize/replay may prepare a pre-upgrade revision. An ordinary

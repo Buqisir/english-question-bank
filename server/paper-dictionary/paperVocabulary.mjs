@@ -18,6 +18,7 @@ import { sectionLabel, shortPaperTitle } from './otter.mjs'
 import { onSyllabus, sharedVocabTables } from './vocabReport.mjs'
 import { immutablePublicationSourceForConsumption } from '../paper-canonical/publication.mjs'
 import { startNamed } from '../observability.mjs'
+import { recordServerPhase, timeServerPhase } from '../serverTiming.mjs'
 import { runSteps, runStepsSync } from './steps.mjs'
 
 const REPO_ROOT = path.join(import.meta.dirname, '../..')
@@ -531,7 +532,7 @@ export function* buildPaperVocabularySteps({
   // 有词条的按词条的档算，不再按构词法拆。glow/glowing 两边都作候选、候选全是超纲词时只有一个词条能选，取词头就是这个写法的那条，不因歧义整个漏掉。
   const strayRows = new Set(strayWords(occurrences, { findId, entryById, isOffSyllabus, curriculum, thresholds, answers }).offSyllabusRows)
   const picked = pickOffSyllabusCandidates(occurrences.rows, { isOffSyllabus, entryById })
-  yield
+  yield 'build:rows'
   const offSyllabusListed = new Set([...strayRows].filter(row => !row.ambiguous || picked.has(row)).map(row => row.entryId))
   occurrences.rows.forEach((row, order) => {
     if (row.ambiguous && !picked.has(row)) return
@@ -568,7 +569,7 @@ export function* buildPaperVocabularySteps({
     }
   }
 
-  yield
+  yield 'build:entries'
   // 语法填空的答案原文（块类型 answer，只在能看答案时才有）。
   const answerText = new Map(answers ? occurrences.blocks.filter(block => block.blockKind === 'answer' && block.questionId)
     .map(block => [String(block.questionId).split('#')[0], String(block.text ?? '').trim()]) : [])
@@ -595,14 +596,14 @@ export function* buildPaperVocabularySteps({
   if (statsFor) {
     const ids = [...byEntry.keys()]
     for (let at = 0; at < ids.length; at += STEP_ENTRIES) {
-      yield
+      yield 'build:entries'
       Object.assign(stats, statsFor(ids.slice(at, at + STEP_ENTRIES)))
     }
   }
   const items = []
   let entriesDone = 0
   for (const [entryId, rows] of byEntry) {
-    if (entriesDone++ % STEP_ENTRIES === 0) yield
+    if (entriesDone++ % STEP_ENTRIES === 0) yield 'build:entries'
     const entry = entryById(entryId)
     if (!entry) continue
     rows.sort(rowOrder)
@@ -735,7 +736,7 @@ export function* buildPaperVocabularySteps({
       example: exampleText && exampleAt ? { ...exampleText, ...exampleAt } : null,
     })
   }
-  yield
+  yield 'build:entries'
   items.push(...strayItems(occurrences, { findId, entryById, isOffSyllabus, curriculum, thresholds, sentenceText, facts, positionOf, answers, offSyllabus, offWithoutEntry }))
 
   // 没有正文行的语法填空提示词：按题号排在它那一组的位置。
@@ -1023,7 +1024,7 @@ function* paperVocabularySteps({ viewer, consumption, index }, { paperId, otter,
   let occurrences = null
   let source = 'legacy'
   if (index?.ready) {
-    yield
+    yield 'facts'
     // 出现行、块、游离词在同一步里读完，中间不让出。
     occurrences = index.listPaperOccurrencesSteps ? yield* index.listPaperOccurrencesSteps(paperId, { viewer, strays: true })
       : index.listPaperOccurrences(paperId, { viewer })
@@ -1037,7 +1038,7 @@ function* paperVocabularySteps({ viewer, consumption, index }, { paperId, otter,
       }
     }
   }
-  yield
+  yield 'rows'
   const publication = immutablePublicationSourceForConsumption(consumption)
   if (occurrences && source === 'index') {
     occurrences = supplementIndexOccurrences(occurrences, { paperId, otter, consumption, answers: viewer.answers,
@@ -1054,14 +1055,14 @@ function* paperVocabularySteps({ viewer, consumption, index }, { paperId, otter,
     occurrences = { ...occurrences, paper: { ...occurrences.paper, title: publication.paperTitle,
       shortTitle: occurrences.paper.shortTitle ?? shortPaperTitle(paperId, publication.paperTitle) } }
   }
-  yield
+  yield 'join-rows'
   const offSyllabus = source === 'index' ? reportOffSyllabus(report, occurrences) : null
   // 两张表进程里只读一次；头一次各占一步。
-  yield
+  yield 'off-syllabus'
   sharedCurriculumIndex()
-  yield
+  yield 'curriculum'
   sharedSenseFamiliarity()
-  yield
+  yield 'sense-familiarity'
   const result = yield* buildPaperVocabularySteps({
     occurrences,
     facts,
@@ -1098,14 +1099,22 @@ export function readPaperVocabulary(request) {
 const vocabularyInTurns = new Map()
 const TURN_SLICE_MS = 8
 
+// 用时记进请求日志（BUB-712）：compute 是从开算到算完，其中 busy 是自己占着主线程的，差的是让出去等别人的。
 async function computeInTurns(opened, request) {
-  let endNamed = startNamed('paper-vocabulary')
+  let endNamed = startNamed('paper-vocabulary', { db: 'otter' })
+  const timing = {}
+  const longestStep = () => ({ longestStepMs: timing.sliceStep?.ms ?? 0, step: timing.sliceStep?.label ?? '' })
   const pause = async () => {
-    endNamed()
+    endNamed({ parts: longestStep() })
     await new Promise(resolve => setImmediate(resolve))
-    endNamed = startNamed('paper-vocabulary')
+    endNamed = startNamed('paper-vocabulary', { db: 'otter' })
   }
-  try { return await runSteps(paperVocabularySteps(opened, request), { sliceMs: TURN_SLICE_MS, pause }) } finally { endNamed() }
+  try { return await runSteps(paperVocabularySteps(opened, request), { sliceMs: TURN_SLICE_MS, pause, timing, lastStep: 'build:finish' }) } finally {
+    endNamed({ parts: longestStep() })
+    recordServerPhase('vocab_compute', timing.ms)
+    recordServerPhase('vocab_busy', timing.busyMs)
+    recordServerPhase('vocab_longest_slice', timing.worstSliceMs)
+  }
 }
 
 /**
@@ -1115,7 +1124,7 @@ async function computeInTurns(opened, request) {
  */
 export async function readPaperVocabularyInTurns(request, { refreshAccess = () => {} } = {}) {
   for (let attempt = 0; attempt < 2; attempt += 1) {
-    const opened = openPaperVocabulary(request)
+    const opened = timeServerPhase('vocab_open', () => openPaperVocabulary(request))
     const cached = vocabularyCache.get(opened.key)
     if (cached) return cached
     let running = vocabularyInTurns.get(opened.key)
@@ -1124,7 +1133,9 @@ export async function readPaperVocabularyInTurns(request, { refreshAccess = () =
       running = computeInTurns(opened, request).finally(() => vocabularyInTurns.delete(opened.key))
       vocabularyInTurns.set(opened.key, running)
     }
+    const waited = performance.now()
     const made = await running
+    if (joined) recordServerPhase('vocab_joined', performance.now() - waited)
     refreshAccess()
     // 合用的那次报告对不上正文，只够发起它的请求用：自己带着自己的报告再算。
     if (joined && made.result && !made.keep) continue
