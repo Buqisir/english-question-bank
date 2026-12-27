@@ -2,6 +2,10 @@
   "version": 1,
   "note": "既是独立词头、又是别的词条词形的词。出现索引里这些词形让两边都作候选（歧义组），判义时定词条；exclusive 里的同形词仍由同形词头独占（如 better、could、they）。-ed/-ing 形容词另有词条时默认进 exclusive（excited、amazing），逐个写法数过、动词用法占 5% 以上的才进 forms（confused、bored、amazed）。sole 只归列出的那个词条；contested 是两个词条共有、又都不是词头的词形，两边都作候选，登记表示看过。四张表要覆盖全部同形情况，scripts/verify-otter-sense-queue.mjs 检查。这和 otter-entry-overrides.json 的 excludedForms 不同：excludedForms 把词形从词条里删掉（词条卡、查词都跟着变）；这里只决定出现索引里谁来认领这个词形。2026-12-10 线程「提速判义并收录超纲词」。 pointed 按写法和前后文直接归一个词条（LED、No. 5、Sun 11.00、a saw），先于其他四张表，写法见 otterMatch.mjs compilePointedForms。",
   "forms": {
+    "accomplished": [
+      "w:accomplished",
+      "w:accomplish"
+    ],
     "accounting": [
       "w:accounting",
       "w:account"
@@ -33,6 +37,10 @@
     "belonging": [
       "w:belonging",
       "w:belong"
+    ],
+    "binding": [
+      "w:binding",
+      "w:bind"
     ],
     "bit": [
       "w:bit",
@@ -237,6 +245,10 @@
     "finding": [
       "w:finding",
       "w:find"
+    ],
+    "forbidding": [
+      "w:forbidding",
+      "w:forbid"
     ],
     "found": [
       "w:found",
@@ -1053,7 +1065,9 @@
         "Nos"
       ],
       "when": [
-        "¶\\.\\s?\\d"
+        "¶\\.\\s?\\d",
+        "\\b(?:at|in|to|on|of|from|by|near) ¶\\s\\d",
+        "\\b(?:[Bb]us|[Tt]rain|[Cc]ar|[Rr]oom|[Ff]light|[Pp]latform|[Gg]ate|[Ss]eat|[Hh]ouse|[Ll]ine) ¶\\.\\s*$"
       ]
     },
     {

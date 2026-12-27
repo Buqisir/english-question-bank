@@ -814,6 +814,12 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
       ["He held a saw's handle.", ['w:saw=saw'], ['w:see=saw']],
       ['A saw is sharp. Vitamin A saw an increase.', ['w:saw=saw', 'w:see=saw'], []],
       ['The answer is no. 20 students came.', ['w:no=no'], ['w:number=no']],
+      ['Stay at No 124 by the sea.', ['w:number=No'], ['w:no=No']],
+      ['You can take bus No.', ['w:number=No'], ['w:no=No']],
+      ['No.', ['w:no=No'], ['w:number=No']],
+      ['No. The bus is full.', ['w:no=No'], ['w:number=No']],
+      ['Did he come by car? No.', ['w:no=No'], ['w:number=No']],
+      ['She felt accomplished after binding the book.', ['w:accomplished=accomplished', 'w:binding=binding'], []],
       // 钟点后的 am / pm，和普通词同形的缩写（BUB-620）。
       ['It opens from 10 am to 5PM.', ['w:a.m.=am', 'w:p.m.=PM'], ['w:be=am']],
       ['In 2020 am I ten? I am.', ['w:be=am'], ['w:a.m.=am']],

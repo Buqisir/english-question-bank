@@ -4311,6 +4311,15 @@
     },
     "swap": "一个是一套做法，一个是演出用的剧本"
    }
+  },
+  "w:accomplished": {
+   "s1/s2": {
+    "examples": {
+     "w:accomplished#s1": "She is an accomplished pianist.",
+     "w:accomplished#s2": "I felt accomplished after cleaning the whole house."
+    },
+    "swap": "一个说别人公认她弹得好，一个说自己心里满足；「有成就感的钢琴家」意思变了"
+   }
   }
  },
  "pending": {
