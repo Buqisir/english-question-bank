@@ -24,10 +24,15 @@ CREATE TABLE IF NOT EXISTS name_mark (
 `
 
 const plain = text => text.replace(/[‘’]/gu, "'").replace(/\s+/gu, ' ')
+/** text 里有没有 wanted（引号写法、换行不计较），两头不能紧挨着字母或数字：International Loan 里没有 National Loan。 */
+function hasWords(text, wanted, flags = 'u') {
+  const words = plain(wanted).replace(/[\\^$.*+?()[\]{}|]/gu, '\\$&')
+  return new RegExp(`(?<![\\p{L}\\p{N}])${words}(?![\\p{L}\\p{N}])`, flags).test(plain(text))
+}
 /** 整个名字还在不在这一句里（引号写法、换行不计较）。 */
 export function sentenceHasName(block, sentence, whole) {
   const [from, to] = sentenceSpans(block.text, block.sentenceRule ?? null)[sentence - 1] ?? []
-  return from !== undefined && plain([...block.text].slice(from, to).join('')).includes(plain(whole))
+  return from !== undefined && hasWords([...block.text].slice(from, to).join(''), whole)
 }
 
 // 库文件还没被新代码的写入线程打开过时没有这张表（只读连接先起来，或刚回滚再升级）：当没有标记。
@@ -40,13 +45,12 @@ function select(db, sql, args) {
 
 /** 全称还在不在这个题组的原文、录音稿里（大小写不计较）。返修可能改的是另一段，所以读的时候现查，改回来又有。 */
 function groupHasFull(db, paperId, groupId, full) {
-  const wanted = plain(full).toLowerCase()
   return db.prepare('SELECT block_kind, text FROM block WHERE paper_id = ? AND group_id = ?').all(paperId, groupId)
-    .some(block => FULL_BLOCKS.has(block.block_kind) && plain(block.text).toLowerCase().includes(wanted))
+    .some(block => FULL_BLOCKS.has(block.block_kind) && hasWords(block.text, full, 'iu'))
 }
 
-/** 这一块里的标记，起止换成块内 code point。原文对不上的不给；写着「原文里有」的全称，原文里没有了就只给类别。 */
-export function blockNames(db, paperId, { groupId, locator, block }) {
+/** 这一块里碰到 [from, to) 的标记，起止换成块内 code point。原文对不上的不给；写着「原文里有」的全称，原文里没有了就只给类别。 */
+export function blockNames(db, paperId, { groupId, locator, block, from, to }) {
   const rows = select(db, `SELECT sentence, start_cp, end_cp, surface, kind, whole_text, full_text, full_from FROM name_mark
     WHERE paper_id = ? AND group_id = ? AND locator = ? AND block_hash = ?`, [paperId, groupId, locator, block.block_hash])
   if (!rows.length) return []
@@ -55,6 +59,7 @@ export function blockNames(db, paperId, { groupId, locator, block }) {
   return rows.flatMap(row => {
     const origin = spans[row.sentence - 1]?.[0]
     if (origin === undefined || chars.slice(origin + row.start_cp, origin + row.end_cp).join('') !== row.surface) return []
+    if (origin + row.start_cp >= to || origin + row.end_cp <= from) return []
     // 缩写只写全称；别的写整个名字。和点到的词一样时不重复写。
     const text = row.kind !== 'abbr' ? row.whole_text
       : row.full_from === 'text' && !groupHasFull(db, paperId, groupId, row.full_text) ? null : row.full_text
@@ -92,6 +97,11 @@ export function planNameMarks(db, rows, { action, ruleVersion }) {
   // 同一块的好几行只切一次句（预演在主线程上跑）。
   const cuts = new Map()
   const cutOf = (key, block) => cuts.get(key) ?? cuts.set(key, { chars: [...block.text], spans: sentenceSpans(block.text, block.sentence_rule ?? null) }).get(key)
+  const fulls = new Map()
+  const fullThere = (paperId, groupId, full) => {
+    const key = JSON.stringify([paperId, groupId, full])
+    return fulls.get(key) ?? fulls.set(key, groupHasFull(db, paperId, groupId, full)).get(key)
+  }
   const accepted = []
   const rejected = []
   const seen = new Set()
@@ -112,9 +122,9 @@ export function planNameMarks(db, rows, { action, ruleVersion }) {
     const [origin, until] = spans[row.sentence - 1] ?? []
     if (origin === undefined || origin + row.end > until
       || chars.slice(origin + row.start, origin + row.end).join('') !== row.surface) { refuse('surfaceMismatch'); continue }
-    if (row.whole && !plain(chars.slice(origin, until).join('')).includes(plain(row.whole))) { refuse('wholeNotFound'); continue }
+    if (row.whole && !hasWords(chars.slice(origin, until).join(''), row.whole)) { refuse('wholeNotFound'); continue }
     if (row.full && !FULL_BLOCKS.has(block.block_kind)) { refuse('fullOutsideText'); continue }
-    if (row.fullFrom === 'text' && !groupHasFull(db, row.paperId, block.group_id, row.full)) { refuse('fullNotFound'); continue }
+    if (row.fullFrom === 'text' && !fullThere(row.paperId, block.group_id, row.full)) { refuse('fullNotFound'); continue }
     if (judgedAt.get(row.paperId, row.blockKey, row.sentence, row.start, row.end)) { refuse('annotated'); continue }
     // 现在有效的标记不盖：要改先按批撤掉。只对得上旧原文的那种不显示，让位。
     const [held] = select(db, `SELECT block_hash FROM name_mark WHERE paper_id = ? AND group_id = ? AND locator = ? AND sentence = ? AND start_cp = ?

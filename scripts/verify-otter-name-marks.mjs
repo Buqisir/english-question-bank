@@ -7,7 +7,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
-import { NAME_KINDS, planNameMarks } from '../server/paper-dictionary/nameMarks.mjs'
+import { NAME_KINDS, planNameMarks, sentenceHasName } from '../server/paper-dictionary/nameMarks.mjs'
 import { createNameMarkRoutes, parseNameMarkBody } from '../server/paper-dictionary/nameMarkRoutes.mjs'
 import { openOtterIndex } from '../server/paper-dictionary/otterIndex.mjs'
 import { createIndexMatcher, indexPaper } from '../server/paper-dictionary/otterIndexer.mjs'
@@ -155,6 +155,11 @@ try {
     assert.deepEqual(at(4, 8, 'Rose', []), { kind: 'person', text: 'Rose Hill' }, '没有出现行也给')
     assert.deepEqual(at(9, 13, 'Rose', [row], { at: [4, 8] }), { kind: 'person', text: 'Rose Hill' }, '带空的段按换算后的位置')
     assert.equal(at(12, 16, 'Hill', []), null)
+    // 名字里的标点照字面比；名单里的写法都要认得。
+    for (const whole of ['Stratford-upon-Avon', 'C++ (Club) [A/B]', 'Eagle Eyes® Navigator™', 'What’s Up?', 'Smith & Sons']) {
+      assert(sentenceHasName({ text: `We saw ${whole.replace('’', "'")} today.` }, 1, whole), whole)
+      assert(!sentenceHasName({ text: `We sawx${whole}x today.` }, 1, whole), whole)
+    }
     console.log('ok 点词按位置对回')
   }
 
@@ -189,6 +194,8 @@ try {
     const index = fresh(apart)
     mark(index, [rowOf(index, 'ILL', 'abbr', { full: 'interlibrary loan', fullFrom: 'text' }, 'p:2')])
     assert.deepEqual(shown(index), { 'p:2 ILL': 'abbr interlibrary loan' })
+    write(index, paperOf([apart[0].replace('Interlibrary Loan', 'Reinterlibrary Loan'), apart[1]]))
+    assert.deepEqual(shown(index), { 'p:2 ILL': 'abbr' }, '只是另一个词的后半截不算')
     write(index, paperOf([apart[0].replace('Interlibrary Loan', 'Book Loan'), apart[1]]))
     assert.deepEqual(shown(index), { 'p:2 ILL': 'abbr' })
     assert.deepEqual(planNameMarks(index.db, [rowOf(index, 'ILL', 'abbr', { full: 'Interlibrary Loan', fullFrom: 'text' }, 'q:1')], { action: 'mark', ruleVersion: 'x' }).rejected.map(item => item.reason), ['fullOutsideText'])

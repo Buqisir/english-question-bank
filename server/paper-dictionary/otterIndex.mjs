@@ -2114,8 +2114,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
           surface: row.surface, entryId: row.entry_id, senseId: row.sense_id ?? null, senseSource: row.sense_source ?? null,
           ambiguous: Boolean(row.ambiguous), candidateGroup: row.candidate_group ?? null,
           parts: row.parts_json ? JSON.parse(row.parts_json) : null }))
-      const names = blockNames({ prepare: q }, paperId, { groupId: String(span.groupId), locator: String(span.locator), block })
-        .filter(name => name.from < to && name.to > from)
+      const names = blockNames({ prepare: q }, paperId, { groupId: String(span.groupId), locator: String(span.locator), block, from, to })
       return { state: 'ok', ...(stale ? { at: [from, to] } : {}), rows, ...(names.length ? { names } : {}) }
     }
     return { state: 'ok', spans: spans.map(span => {
