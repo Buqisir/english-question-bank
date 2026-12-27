@@ -10,6 +10,10 @@ import { errorText } from '../shared/errorCopy'
 import type { LectureSelection } from './lectureSelection.ts'
 import type { SimilarRailRequestState, SimilarToast } from './SimilarQuestionsRailView'
 
+// similar-rail (E2): the four groupTypes E1's engine supports (program.md
+// Q5 — writing excluded, no facet). Keys are the paper-asset (camelCase)
+// groupType — the value the CTA gate already has on hand, decoupling
+// display text from the API response's DB-style (snake_case) groupType.
 export const SIMILAR_SUPPORTED_GROUP_TYPES = new Set(['reading', 'cloze', 'sevenChoices', 'grammarFill'])
 
 export const SIMILAR_GROUP_TYPE_LABEL: Record<string, string> = {
@@ -204,14 +208,14 @@ export function useSimilarDeepLink({ similar, lecture, lectureOpen, questionId, 
   handleSimilarCtaClick: (seed: SimilarSeedSnapshot) => void
 }): void {
   // similar-entrypoints (E3) / similar-passages-entry (E6): 入口带态
-  // `similar=1` 自动打开配相似——一次性（ref guard），且必须等上面那条
-  // effect 把 lectureSelection 真正落到入口预选的题上才触发（种子快照需要
+  // `similar=1` 自动打开配相似——一次性（ref guard），且必须等
+  // PaperBrowsePage.tsx 的预选 effect 把 lectureSelection 真正落到入口预选的题上才触发（种子快照需要
   // lectureSelection.groupId 对应的 group 才能构造，与「换题时讲评栏 body
   // 回落到解析态」的既有联动天然对齐）。走与 CTA 完全相同的路径
   // （handleSimilarCtaClick 本身），不另写一份种子构造。不支持题型 /
   // questionId 查无此题：静默降级——标记一次性已处理但不触发，讲评态照常
-  // 打开，URL 的 `similar` 参数会在上面的 replaceState effect 同步时被
-  // 清掉（不写 similar=1，因为 similarView 从未变成 'similar'）。
+  // 打开，URL 的 `similar` 参数会在 PaperBrowsePage.tsx 的 replaceState effect
+  // 同步时被清掉（不写 similar=1，因为 similarView 从未变成 'similar'）。
   //
   // legacy 自愈 (E6 verify ⑤): cloze/sevenChoices 的旧 `similar=1` 深链
   // （E3 时代由详情页/搜索卡生成，那两处入口已退役自身的深链生成，但已经
@@ -233,7 +237,7 @@ export function useSimilarDeepLink({ similar, lecture, lectureOpen, questionId, 
       similarDeepLinkAppliedRef.current = true // 不支持题型 — 静默降级
       return
     }
-    // 等选中真正落到这道题（上面的预选 effect 落地）。
+    // 等选中真正落到这道题（PaperBrowsePage.tsx 的预选 effect 落地）。
     if (!lectureSelection || lectureSelection.groupId !== targetGroupId || lectureSelection.questionId !== questionId) {
       return
     }

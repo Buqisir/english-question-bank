@@ -181,7 +181,7 @@ try {
     await ignored(page, () => page.keyboard.press('ArrowRight'))
   }, { width: 1000 })
 
-  await scenario('配相似深链接：阅读按小题取一次，点返回解析后不自己再开', at('reading-a', 22, { similar: '1' }), async (page, similar) => {
+  await scenario('配相似深链接：阅读按小题取一次，点返回解析、换题再换回来都不自己再开', at('reading-a', 22, { similar: '1' }), async (page, similar) => {
     await page.locator('.similar-rcard').first().waitFor()
     assert.equal(await page.locator('.similar-rcard').count(), 2)
     assert.deepEqual(similar.map(({ path, body }) => [path, body]), [['/api/similar-questions', { seeds: [{ questionId: question(22) }] }]])
@@ -190,7 +190,13 @@ try {
     await page.waitForFunction(() => !new URL(location.href).searchParams.has('similar'))
     assert.equal(await page.locator('.similar-rcard').count(), 0)
     await page.locator('.similar-btn').first().waitFor()
+    for (const number of [21, 22]) {
+      await page.locator(`.paper-browse-content [data-paper-question-id="${question(number)}"]`).click({ position: { x: 60, y: 12 } })
+      await selected(page, question(number))
+    }
+    await page.waitForTimeout(300)
     assert.equal(similar.length, 1)
+    assert.equal(await page.locator('.similar-rail').count(), 0)
   })
 
   for (const [name, number] of [['cloze', 42], ['seven-choices', 37]]) {

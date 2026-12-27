@@ -624,11 +624,6 @@ function buildGroupRangeLabel(asset: PaperAssetV1, group: PaperContentGroup): st
   return `${questionNos[0]}-${questionNos[questionNos.length - 1]}`
 }
 
-// similar-rail (E2): the four groupTypes E1's engine supports (program.md
-// Q5 — writing excluded, no facet). Keys are the paper-asset (camelCase)
-// groupType — the value the CTA gate already has on hand, decoupling
-// display text from the API response's DB-style (snake_case) groupType.
-
 /**
  * 整卷页（手机）讲评面板拉起后，点的那道题的题干要露在面板上面（Fable 12-12 11:15 PT）：
  * 题干底边不低于面板（拉起后的）顶边上方 12px；题干比可见区还高时，题干顶边贴顶栏下方 12px。本来就露着不动。
