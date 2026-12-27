@@ -199,8 +199,11 @@ function listeningParts({ online, local }) {
   const segments = audio.segments ?? []
   const cut = new Set(segments.flatMap(({ questionNumbers }) => questionNumbers))
   const uncut = online.groups.filter(({ groupType }) => groupType === 'listening').flatMap(group => group.questionNumbers).filter(number => !cut.has(number))
+  const reasons = (local.decisions.noPlayback ?? []).filter(({ reason, questionNumbers }) => reason?.trim() && questionNumbers?.length)
+  const unexplained = uncut.filter(number => !reasons.some(({ questionNumbers }) => questionNumbers.includes(number)))
   const parts = [part('录音', OK),
-    !segments.length ? part('分段', MISSING, '没有分段') : uncut.length ? part('分段', MISSING, `第 ${uncut.join('、')} 题没有分段`) : part('分段', OK)]
+    !segments.length ? part('分段', MISSING, '没有分段') : unexplained.length ? part('分段', MISSING, `第 ${unexplained.join('、')} 题没有分段`)
+      : uncut.length ? part('分段', NOT_NEEDED, reasons.map(({ questionNumbers, reason }) => `第 ${questionNumbers.join('、')} 题放不出单段，${reason}`).join('；')) : part('分段', OK)]
   // The transcript and the sentence times travel in the listening analysis file.
   const file = online.analyses[ANALYSIS_FILES.listening[0]]
   const heard = id => online.transcripts?.[id]

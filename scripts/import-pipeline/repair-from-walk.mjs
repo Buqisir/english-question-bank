@@ -35,6 +35,7 @@ import { oldWording } from './lib-listening-old-wording.mjs'
 import { assertTranslationsKept, connectedSpeechToRelabel, listeningOptionTexts } from './lib-listening-text-edits.mjs'
 import { ownerHeardSegments, recutBesideHeard } from './lib-listening-owner-heard.mjs'
 import { LOST_READING_RULE, restoreLostReadings, timeRestoredSentences, writeRestored } from './lib-listening-lost-reading.mjs'
+import { NEW_CLIP_RULE, placeNewClips, validateNewClips } from './lib-listening-new-clip.mjs'
 import { STRUCTURE_RULES, blockItem, chainJoinPairs, effectiveText, joinMainLine, joinSeparator, mergeParagraphSummaries, verifyParagraphJoin, verifyParagraphNotSplit } from './lib-structure-repair.mjs'
 import { detect } from './detect-line-wrap-splits.mjs'
 import {
@@ -137,6 +138,7 @@ export function classifyFindings(report) {
   const essays = []
   const labels = []
   const lostReadings = []
+  const newClips = []
   const headings = []
   const textTables = []
   for (const finding of report.findings.filter(item => item.route === 'repair')) {
@@ -158,6 +160,7 @@ export function classifyFindings(report) {
     else if (ruleId === GRAMMAR_LABEL_RULE || ruleId === MISSING_METADATA_RULE) labels.push(finding)
     else if (LISTENING_RULES.test(ruleId)) listening.push(finding)
     else if (ruleId === LOST_READING_RULE) lostReadings.push(finding)
+    else if (ruleId === NEW_CLIP_RULE) newClips.push(finding)
     else if (ruleId === G1_RULE_ID && (finding.detail?.promptTitle || finding.detail?.letterTo || finding.detail?.ownerParts)) promptGivens.push(finding)
     else if (ruleId === G2_RULE_ID) promptGivens.push(finding)
     else if (ruleId.startsWith('W4.') && (findingQuestionNo(finding) !== null || findingQuestionId(finding))) options.push(finding)
@@ -168,7 +171,7 @@ export function classifyFindings(report) {
       skipped.push({ key: finding.key, reason })
     }
   }
-  return { text, options, answers, structure, listening, spelling, promptGivens, lines, tails, spliced, strays, essays, images, pictures, figures, underlines, labels, lostReadings, headings, textTables, skipped, owner }
+  return { text, options, answers, structure, listening, spelling, promptGivens, lines, tails, spliced, strays, essays, images, pictures, figures, underlines, labels, lostReadings, newClips, headings, textTables, skipped, owner }
 }
 
 // The walk reads the printed number from the page, so it may come as a string ("3").
@@ -600,7 +603,7 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
   const scriptRules = new Set(plan.text.filter(finding => finding.scripts === true).map(finding => finding.ruleId))
   // Edits made against the recording sit at places in the script, and clips are cut against its words: such a
   // paper keeps the marks of its scripts for a later round. So does a script its lecture cannot follow.
-  const scriptsFree = scriptRules.size > 0 && !plan.listening.length && !plan.lostReadings.length && !cuts.length && !review.listeningEdits?.length && !review.listeningInsertions?.length
+  const scriptsFree = scriptRules.size > 0 && !plan.listening.length && !plan.lostReadings.length && !plan.newClips.length && !cuts.length && !review.listeningEdits?.length && !review.listeningInsertions?.length
   const { review: next, changes } = planReviewTextEdits(review, rules, extra, rules.size ? sourceEmphasis(bundle, materializationBytes) : undefined,
     { scriptRules, transcripts: index => scriptsFree && lectureFollows({ review, rules: scriptRules, index, segment: heard[index], lecture: documents['analysis-listening.json'] }) })
   const restoredTargets = new Set(restored.flatMap(entry => entry.targets))
@@ -718,6 +721,7 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
   // against the transcript the review is checked with (the effective, reviewed source).
   let listeningChanged = false
   let evidenceFiles = [], restoredListening = null, recutClips = []
+  if (plan.newClips.length && (plan.lostReadings.length || plan.listening.length)) fail('同一轮不能既给没有播放范围的段补切点，又动别的段的切点：分两轮做')
   if (plan.lostReadings.length) {
     // The replay judges the current text, so it also covers a transcript edited in this run.
     if (plan.listening.length) fail('同一轮不能既补回听力的一遍又重切别的段：分两轮做')
@@ -740,6 +744,21 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
     const loaded = loadNck1ReviewSource(bundle)
     const { candidate } = importLocalReviewCandidate(bundle, loaded)
     writeFileSync(file, jsonText({ ...readJson(file), subject: listeningReviewSubject(loaded, candidate), method: RETAINED_LISTENING_NAVIGATION }))
+    listeningChanged = true
+  }
+  if (plan.newClips.length) {
+    const { loaded, subject } = editedScript(bundle)
+    try {
+      const placed = placeNewClips({ directory: bundle, findings: plan.newClips, loaded, subject })
+      evidenceFiles = writeRestored(bundle, placed)
+      validateNewClips({ directory: bundle, review: placed.review, subject, loaded })
+      if (documents['analysis-listening.json']) timeRestoredSentences(documents['analysis-listening.json'], placed.aligned, plan.newClips)
+      recutClips = placed.moved
+    } catch (error) {
+      if (!['NEW_CLIP_STOPPED', 'LOST_READING_STOPPED', 'LISTENING_REVIEW_INVALID'].includes(error.code)) throw error
+      fail(`补不上听力段的播放范围：${error.message}`)
+    }
+    fixed.push(...plan.newClips.map(finding => finding.key))
     listeningChanged = true
   }
   if (plan.listening.length) {
@@ -784,7 +803,7 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
     writeFileSync(path.join(bundle, name), text)
     lectureFiles.push(name)
   }
-  return { fixed, skipped, owner, changes, joins, restored, givensAdded, listeningChanged, evidenceFiles, restoredListening, recutClips, labels, answerItems: answerItems.map(entry => entry.item), lectureFiles, lectureMentions: [...new Set(lectureReview)], identity, policyUpgraded, absenceReview, reboundFiles: [...reboundFiles] }
+  return { fixed, skipped, owner, changes, joins, restored, givensAdded, listeningChanged, evidenceFiles, restoredListening, recutClips, newClips: plan.newClips.length, labels, answerItems: answerItems.map(entry => entry.item), lectureFiles, lectureMentions: [...new Set(lectureReview)], identity, policyUpgraded, absenceReview, reboundFiles: [...reboundFiles] }
 }
 
 export function followPrintedEssays(documents, before, after, gained = {}) {
@@ -1670,9 +1689,18 @@ function freezeAndCheck({ bundle, sealed, base, applied, pageLimits }) {
   const listPdfs = () => Object.fromEntries(readdirSync(path.join(bundle, 'products')).filter(name => name.endsWith('.pdf'))
     .map(name => [name, pdfPages(path.join(bundle, 'products', name))]))
   const before = listPdfs()
-  // Search metadata is not printed: a run that changed nothing else keeps the sealed PDFs byte for byte.
-  const metadataOnly = applied.labels.length > 0 && !applied.lectureFiles.length && !applied.changes.length && !applied.joins.length
-    && !applied.answerItems.length && !applied.givensAdded && !applied.listeningChanged && !applied.restored.length
+  // Search metadata is not printed, nor are a new clip and its sentence times: a run that changed nothing else
+  // keeps the sealed PDFs byte for byte. An old lecture PDF would print the lecture, so it is made again.
+  const samePaper = !applied.changes.length && !applied.joins.length && !applied.answerItems.length && !applied.givensAdded && !applied.restored.length
+  const newClipsOnly = samePaper && !applied.labels.length && applied.newClips > 0 && !before['analysis.pdf']
+    && applied.lectureFiles.every(file => file === LISTENING_STAGED_ANALYSIS_FILE_NAME)
+  const metadataOnly = newClipsOnly || (samePaper && applied.labels.length > 0 && !applied.lectureFiles.length && !applied.listeningChanged)
+  // The PDFs name the files they were made from, so that list is written again beside the same bytes, as for a new lecture.
+  if (newClipsOnly) {
+    const kept = spawnSync(process.execPath, [path.join(import.meta.dirname, 'freeze-products.mjs'), '--paper-dir', bundle,
+      '--replay-references-from-revision', base.id], { stdio: ['ignore', 'ignore', 'inherit'] })
+    if (kept.status !== 0) fail(`保留原 PDF 失败（退出 ${kept.status}）`)
+  }
   if (!metadataOnly) rmSync(path.join(bundle, 'products'), { recursive: true })
   const { replanned, extraPages, strandedHeadings, headingFigures, pagesBeforeHeadings } = metadataOnly
     ? { replanned: [], extraPages: [], strandedHeadings: [], headingFigures: [] } : freezeWithReplan(bundle, pageLimits)
@@ -1690,7 +1718,7 @@ function freezeAndCheck({ bundle, sealed, base, applied, pageLimits }) {
   }
   const after = listPdfs()
   // The receipt says so when the freeze dropped an old listening-only lecture PDF.
-  const analysisRetired = analysisPdfRetired(before, after, buildLocalReviewProjection(bundle))
+  const analysisRetired = !newClipsOnly && analysisPdfRetired(before, after, buildLocalReviewProjection(bundle))
   const expected = Object.keys(before).filter(name => !(analysisRetired && name === 'analysis.pdf'))
   if (JSON.stringify(Object.keys(after).sort()) !== JSON.stringify(expected.sort())) fail('重冻后的 PDF 款式与原版不同')
   // A run that only moves clips prints the same words; the lecture PDF then changes pages only because its layout is newer (BUB-682).
@@ -1782,7 +1810,7 @@ export async function repairFromWalk({ paperId, findingsFile, round, work, dryRu
   const plan = classifyFindings(report)
   const result = { paperId, fromRevisionId: report.revisionId, revisionId: null, softPublished: false,
     fixed: [], skipped: plan.skipped, owner: plan.owner }
-  if (!plan.text.length && !plan.options.length && !plan.answers.length && !plan.structure.length && !plan.listening.length && !plan.spelling.length && !plan.promptGivens.length && !plan.lines.length && !plan.tails.length && !plan.spliced.length && !plan.strays.length && !plan.essays.length && !plan.images.length && !plan.pictures.length && !plan.figures.length && !plan.underlines.length && !plan.labels.length && !plan.lostReadings.length && !plan.headings.length && !plan.textTables.length) {
+  if (!plan.text.length && !plan.options.length && !plan.answers.length && !plan.structure.length && !plan.listening.length && !plan.spelling.length && !plan.promptGivens.length && !plan.lines.length && !plan.tails.length && !plan.spliced.length && !plan.strays.length && !plan.essays.length && !plan.images.length && !plan.pictures.length && !plan.figures.length && !plan.underlines.length && !plan.labels.length && !plan.lostReadings.length && !plan.newClips.length && !plan.headings.length && !plan.textTables.length) {
     if (!existsSync(requestFile)) writeFileSync(requestFile, jsonText(identity))
     writeUploadReceipt(resultFile, result)
     return result

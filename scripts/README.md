@@ -34,6 +34,7 @@
 | `import-pipeline/lib-listening-text-edits.test.mjs` | 捕获改听力讲解中文时改到原文、引文或别的字段，或在句子对不上时仍写入 |
 | `import-pipeline/lib-listening-lost-reading.test.mjs` | 捕获补回听力漏切的一遍时起点切进说话声或停在题号前仍放行、没漏的段也改、逐句时间不足两遍，或识别稿改名让听力更正失去依据 |
 | `import-pipeline/lib-listening-owner-heard.test.mjs` | 捕获重切时盖掉 Owner 听着定的切点、动了没点名的段或旧证据，新起点落在说话声里、题号前或离开正文仍放行，或机器重切的段被当成 Owner 听过 |
+| `import-pipeline/lib-listening-new-clip.test.mjs` | 捕获给放不出的听力段补播放范围时动了别的段或旧证据、切进说话声或题号、少一遍仍放行、盖掉 Owner 听过的段，或新卷有一段放不出又没写理由仍能送审 |
 | `import-pipeline/lib-listening-sentence-times.test.mjs` | 捕获识别没对上的句子又被平分时间、两遍不是同一段录音却互相推时间、录音没念的句子没标出来，或旧卷存着的时间重放时被拒 |
 | `import-pipeline/lib-listening-words-under-speakers.test.mjs` | 捕获改过说话人的听力段再改单词时位置错开、标签丢失或挪动，或插在换人处的词归错了人 |
 | `import-pipeline/backfill-listening-speakers.test.mjs` | 捕获老卷补说话人时，两人音高分不开或句子落在对方一侧仍硬标男女，或改动了说话人标签以外的文字 |

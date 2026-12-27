@@ -588,8 +588,31 @@ export function alignReviewedListeningSentences(document, review, readWindow) {
   const apple = windows.find(({ settings }) => /apple/iu.test(settings?.engine))
     ?? windows.find(({ settings }) => /parakeet/iu.test(settings?.engine))
   const whisper = windows.filter(({ settings }) => /whisper/iu.test(settings?.engine))
-  return alignListeningSentences({ document, review, apple: apple ? readWindow(apple.path) : null,
+  const segments = alignListeningSentences({ document, review, apple: apple ? readWindow(apple.path) : null,
     whisper: whisper.map(({ path }) => readWindow(path)) }).segments
+  return segments.map(segment => {
+    const clip = (segment.degraded || segment.sentences.some(isGuessed)) && clipRecognition(review, whisper, segment.segment)
+    if (!clip) return segment
+    const again = alignListeningSentences({ document, review, apple: null, whisper: [readWindow(clip.path)] }).segments
+      .find(item => item.segment === segment.segment)
+    if (again.degraded || again.sentences.some(isGuessed)) return segment
+    if (segment.degraded) return again
+    // A stored lecture may still hold the guessed times (see `former` above).
+    return again.passes.length !== segment.passes.length ? segment : { ...again, passes: again.passes.map((pass, n) => ({ ...pass,
+      former: segment.passes[n].former ?? { ...segment.passes[n], times: segment.sentences.map(({ passes }) => [passes[n].start, passes[n].end]) } })) }
+  })
+}
+
+// A segment the whole-paper recognition failed on may cite one recognition of just its own clip. Pooled with the
+// windows around it, that one is dropped as an overlap; read alone, it gives the times they could not.
+const CLIP_MARGIN_SECONDS = 3
+function clipRecognition(review, whisper, segmentId) {
+  const { playback, occurrences = [] } = review.groups.find(group => group.segmentId === segmentId) ?? {}
+  const cited = new Set(occurrences.flatMap(({ evidencePaths }) => evidencePaths))
+  const clip = playback && cited.size === 1 ? whisper.find(({ path }) => cited.has(path)) : null
+  return clip && clip.window.startSeconds <= playback.startSeconds && clip.window.endSeconds >= playback.endSeconds
+    && playback.startSeconds - clip.window.startSeconds <= CLIP_MARGIN_SECONDS
+    && clip.window.endSeconds - playback.endSeconds <= CLIP_MARGIN_SECONDS ? clip : null
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

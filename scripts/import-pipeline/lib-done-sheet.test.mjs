@@ -459,6 +459,16 @@ test('a segment that cannot be cut into sentences needs a written reason, and th
   assert.match(doneSheetTable(sheet), /t1 按整段播放，录音和原文对不齐/u)
 })
 
+test('a question whose segment plays nothing is missing until the reason is written', async () => {
+  const site = server()
+  const online = await site.online()
+  online.groups.find(({ groupType }) => groupType === 'listening').questionNumbers.push(99)
+  const sheet = noPlayback => buildDoneSheet({ paperId, online, local: local({ decisions: { ...local().decisions, noPlayback } }), ownerPromotes: null }, null)
+  const cuts = noPlayback => partOf(sheet(noPlayback), 'listening', '分段')
+  assert.deepEqual([cuts().status, cuts([{ segmentId: 't9', questionNumbers: [99], reason: '' }]).status], ['缺', '缺'])
+  assert.match(cuts([{ segmentId: 't9', questionNumbers: [99], reason: '录音缺了这一段' }]).reason, /第 99 题放不出单段，录音缺了这一段/u)
+})
+
 test('a new version or a check that died takes the last answer back, but keeps what was there', async () => {
   const dir = mkdtempSync(path.join(tmpdir(), 'eqb-done-'))
   try {

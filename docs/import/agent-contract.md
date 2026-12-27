@@ -82,6 +82,13 @@ Materialization digest 封存，旧 revision 不变。修改后运行既有
 逐句时间按两遍重算。能和听力原文的改动同一轮做，不能和 `L1`–`L3` 同一轮。同卷别的段也漏了一遍却没写的、起点落在第一遍中间的、译文没逐句写全的都拒收。
 识别稿看不出前面还有一遍的，或原来是对照录音听审的，也拒收，要重新导听力。
 
+听力有一段没有播放范围（网页上那几题旁边没有耳机），或能放但旧识别稿太差、排不出逐句时间的（BUB-682），规则号写 `L5.no-playback`，`detail` 写
+`segmentId`、`readings`（逐遍的 `[起点, 终点]`，都在安静处、不含题号）、`recognition`（绝对路径，Whisper large-v3 正好从第一遍起点听到最后一遍终点的记录，
+字段同下一段）和 `sentencesZh`（逐句写全，要能拼回整段译文）。别的段逐字节不变；带 v2 切分规则记录的卷，规则记录会用新识别稿重放一遍，别的段只可能收到规则允许的宽度，回执 `recutClips` 列出动过的段。
+这种卷 `readings` 的首尾不能比规则自己切出的范围窄；旧规则把两遍记成两个区间的，重放后照现行规则记成一个，播放起止点不变。
+有一遍的首词、末词和原文对不上，补不出逐句时间，或那一段 Owner 听过，都停。不能和 `L1`–`L4` 同一轮。
+新卷有一段没有播放范围就不能送审：补出来，或在 `fast/done-decisions.json` 的 `noPlayback` 写 `segmentId`、`questionNumbers` 和 `reason`，完工单照样写出来。改已上线的卷不拦。
+
 听力里有几段的切点是 Owner 听着定的（那几段引用 `owner-listening-*.json`，或引用的笔记里写着 Owner），别的段要改起点时，照旧写 `L1`、`L2` 规则号，
 `detail` 加两项（BUB-682）：`startSeconds`（对照录音定的新起点，在安静处，后面第一个词是正文）和 `recognition`
 （绝对路径，本机 Whisper 把新起点到原止点这一段重新识别一遍的记录：`engine`、`language`、`audioSha256`、`startSeconds`、`endSeconds`、`result.segments`，带逐词时间）。

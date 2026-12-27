@@ -58,8 +58,9 @@ function judgment(streams, playback) {
  * Returns the review to write, the evidence files to add and to drop, and the aligned sentences.
  * `recut` names segments that take the rule's own cut for today's text: a script edited after the first cut
  * may begin or end with a word the old cut leaves out (BUB-682). One the rule cannot cut keeps its clip.
+ * `clips` gives named segments the range placed against the recording (lib-listening-new-clip.mjs).
  */
-export function restoreLostReadings({ directory, findings, loaded, subject, recut = new Set() }) {
+export function restoreLostReadings({ directory, findings, loaded, subject, recut = new Set(), clips = new Map() }) {
   const audio = path.join(directory, PLAYBACK)
   const old = readJson(path.join(directory, LISTENING_REVIEW_FILE))
   const transcript = loaded.materialization.listening.transcript
@@ -91,12 +92,14 @@ export function restoreLostReadings({ directory, findings, loaded, subject, recu
     const groups = old.groups.map((group, index) => {
       const finding = wanted.get(group.segmentId)
       const found = machine.find(item => item.segmentId === group.segmentId)
+      const clip = clips.get(group.segmentId)
+      if (clip) return placed({ group, clip, found, streams: streams.filter(stream => stream.path === clip.evidence.path) })
       if (recut.has(group.segmentId) && found?.decision === 'usable') return fresh.groups.find(item => item.segmentId === group.segmentId)
       if (finding) return restored({ group, floor: Math.max(0, ...old.groups.slice(0, index).map(item => item.playback?.endSeconds ?? 0)), found: lost(found, group.playback), finding, streams, pauses: silence.pauses })
       if (group.occurrences.some(occurrence => occurrence.evidencePaths.some(file => !kept.has(file)))) {
         fail(`${group.segmentId} 引用的识别稿没能带进重放`)
       }
-      return untouched({ group, found, streams })
+      return untouched({ group, found, streams, pauses: silence.pauses })
     })
     for (const segmentId of wanted.keys()) if (!old.groups.some(group => group.segmentId === segmentId)) fail(`听力分段里没有 ${segmentId}`)
     const review = { ...fresh, method: 'agent_asr_comparison', groups }
@@ -138,7 +141,7 @@ function keepNames(attempt, review, old) {
 }
 
 // A segment the finding does not name keeps its cut; the new rule evidence only needs a reason for it.
-function untouched({ group, found, streams }) {
+function untouched({ group, found, streams, pauses }) {
   const { boundaryJudgment, ...rest } = group
   const same = digestJson(listeningNavigationGroup(found)) === digestJson({ segmentId: group.segmentId,
     questionNumbers: group.questionNumbers, decision: group.decision, playback: group.playback, occurrences: group.occurrences })
@@ -148,10 +151,29 @@ function untouched({ group, found, streams }) {
   const near = (range, limit) => found.decision !== 'usable' ? range : { ...range,
     startSeconds: Math.max(range.startSeconds, limit.startSeconds - 1), endSeconds: Math.min(range.endSeconds, limit.endSeconds + 1) }
   const playback = near(group.playback, found.playback)
-  const occurrences = group.occurrences.map((occurrence, i) => near(occurrence, found.occurrences[i]?.playback ?? occurrence))
+  // A recognition that lost the first reading would cut it off here. More than a second goes only where nobody speaks.
+  const silent = (from, to) => to - from <= 1 || pauses.some(pause => pause.startSeconds <= from && to <= pause.endSeconds)
+  if (!silent(group.playback.startSeconds, playback.startSeconds) || !silent(playback.endSeconds, group.playback.endSeconds)) {
+    fail(`${group.segmentId} 重放后会从 ${group.playback.startSeconds}–${group.playback.endSeconds} 剪成 ${playback.startSeconds}–${playback.endSeconds}，剪掉的地方有人声；识别稿可能漏了一遍，对照录音后同一轮补上`)
+  }
+  const occurrences = joinedReadings(found, group.occurrences) ? [oneRange(playback, group.occurrences)]
+    : group.occurrences.map((occurrence, i) => near(occurrence, found.occurrences[i]?.playback ?? occurrence))
   const basis = judgment(streams, playback)
   if (!basis) fail(`${group.segmentId} 原切点的首末词在识别稿里对不上`)
   return { ...rest, playback, occurrences, boundaryJudgment: basis }
+}
+
+// Two readings with only a pause between them were once written as two ranges; the rule now records the one range
+// that holds both. What plays is the same.
+const joinedReadings = (found, occurrences) => found.decision === 'usable' && found.occurrences.length === 1 && occurrences.length > 1
+const oneRange = (playback, occurrences) => ({ ...playback, evidencePaths: [...new Set(occurrences.flatMap(item => item.evidencePaths))] })
+
+function placed({ group, clip, found, streams }) {
+  const basis = judgment(streams, clip.playback)
+  if (!basis) fail(`${group.segmentId} 新播放范围的首末词在识别稿里对不上`)
+  return { segmentId: group.segmentId, questionNumbers: group.questionNumbers, decision: 'usable', reason: clip.reason,
+    limits: clip.limits, playback: clip.playback,
+    occurrences: joinedReadings(found, clip.occurrences) ? [oneRange(clip.playback, clip.occurrences)] : clip.occurrences, boundaryJudgment: basis }
 }
 
 function restored({ group, floor, found, finding, streams, pauses }) {

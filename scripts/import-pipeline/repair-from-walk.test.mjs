@@ -188,6 +188,7 @@ test('classifyFindings routes rules and textFindingFixed matches edits by excerp
     finding('A2.reviewed-answer-space', { detail: { questionNo: 62 } }),
     finding('L1.prompt-tone-before-first-word'), finding('W8.paragraph-not-split'), { ...finding('T1.straight-double-quote'), route: 'owner' },
   ] })
+  equal(classifyFindings({ findings: [finding('L5.no-playback', { detail: { segmentId: 'listening-text-1' } })] }).newClips.length, 1)
   equal(classifyFindings({ findings: [finding('W4.option-period-mismatch', { detail: { questionId: 'question:listening:3' } })] }).options.length, 1)
   deepStrictEqual([plan.text.length, plan.options.length, plan.answers.length, plan.owner.length, plan.skipped.length, plan.structure.length, plan.listening.length], [1, 1, 2, 1, 0, 1, 1])
   const changes = [{ oldText: 'So two by two,I read library books', edits: [{ start: 10, before: 'two,I', after: 'two, I' }] }]

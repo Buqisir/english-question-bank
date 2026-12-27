@@ -47,7 +47,7 @@ import { trailingHeadingHints, trailingHeadingMessage } from './trailing-heading
 import { glanceMessage, sentenceHeadMessage, sentenceHeadsToGlanceAt, shortLinesToGlanceAt, untitledFamilyMessage, unmarkedHeadingMessage, unmarkedHeadings } from './lib-unmarked-headings.mjs'
 import { analysisPdfDigest, declareFastListening, fastProductSet } from './lib-fast-products.mjs'
 import { isVoidedUpload } from './lib-review-upload.mjs'
-import { assertImportSubmissionReady, paperSeriesIssue } from './lib-import-submit-gate.mjs'
+import { assertImportSubmissionReady, paperSeriesIssue, pendingOwnerListeningGroups } from './lib-import-submit-gate.mjs'
 import { LISTENING_SEGMENT_RULE, expectedListeningReadings } from './lib-listening-segment-rule.mjs'
 import { WHISPER_TURBO_SNAPSHOT, listeningRuleCodeSha256, measureListeningEdgeSilence, measureListeningSilence, segmentListening } from './listening-segment.mjs'
 import { stageRecordingTranscript } from './recording-transcript.mjs'
@@ -102,7 +102,7 @@ import { carryLectureDrafts, installLectures, lectureProblemText, lectureSubmitP
 import { LOOK_REQUEST_FILE, LOOK_RESULT_FILE, walkLookItem } from '../paper-walk/look.mjs'
 import { checkOnlinePack } from '../paper-walk/block-pdf.mjs'
 import { DONE_SHEET_FILE, buildDoneSheet, doneSheetFixes, doneSheetHeadline, doneSheetTable } from './lib-done-sheet.mjs'
-import { expireDoneSheet, onlineSession, readLocal, readOnline, readOnlinePassages, readOnlineRevision } from './lib-done-sheet-read.mjs'
+import { expireDoneSheet, onlineSession, readDoneDecisions, readLocal, readOnline, readOnlinePassages, readOnlineRevision } from './lib-done-sheet-read.mjs'
 import { FINDING_DECISION_FORMAT, advanceLectureReview, findingLines, lectureReviewerCount, lectureReviewPrompt, reviewerFile } from './lib-lecture-review.mjs'
 import { LISTENING_LECTURE_GROUP, advanceListeningLectureReview, listeningDraftDigest, listeningLectureReviewers, listeningLectureStop, repairsOnlineVersion } from './lib-listening-lecture-review.mjs'
 import { overwrittenLines } from './lib-line-restore.mjs'
@@ -2703,6 +2703,11 @@ function lineWraps(ctx) {
   }
 }
 
+function unplayableSegments(ctx, materialization) {
+  const file = path.join(ctx.paperDir, 'listening-review-v1.json')
+  return pendingOwnerListeningGroups({ materialization, listeningReview: existsSync(file) ? readJson(file) : null, paperDir: ctx.paperDir })
+}
+
 // Paper QA shared with the online walk-through (lib-paper-qa.mjs). Not cached: it reads the
 // current frozen products every time, so it can never report on stale PDFs.
 function paperQaCheck(ctx) {
@@ -2725,7 +2730,9 @@ function paperQaCheck(ctx) {
   // `listening` is null while no clip is usable; the recording check still has to speak then.
   if (source && hasListening(ctx)) {
     report = withListeningChecks(report, { subject: listening, edges: readListeningEdgeResult(path.join(ctx.fast, 'listening-edges')),
-      recording: recordingCheckIssues(ctx.paperDir, source.materialization, { base: hydratedEvidenceBase(ctx.paperDir) }) })
+      recording: recordingCheckIssues(ctx.paperDir, source.materialization, { base: hydratedEvidenceBase(ctx.paperDir) }),
+      // A version already online may lack them for years; repairing something else does not wait for it.
+      playback: repairsOnlineVersion(ctx) ? {} : { unplayable: unplayableSegments(ctx, source.materialization), reasons: readDoneDecisions(ctx.fast).noPlayback } })
   }
   // Nothing checked (no real PDF yet) leaves the handoff untouched.
   if (report.products.length || report.issues.length) {

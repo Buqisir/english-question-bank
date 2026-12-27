@@ -41,7 +41,7 @@ const firstReading = (text, pause) => {
   return [reading(text.slice(0, cut), 3), reading(text.slice(cut + 1), 8.4 + pause)]
 }
 
-function paper(t, { firstHead = 'Blazing', announced = false, pause = 0, method = 'retained_navigation', playback = secondReading } = {}) {
+function paper(t, { firstHead = 'Blazing', announced = false, pause = 0, method = 'retained_navigation', playback = secondReading, ranges = [secondReading], heard = 'both' } = {}) {
   const directory = mkdtempSync(path.join(tmpdir(), 'lost-reading-test-'))
   t.after(() => rmSync(directory, { recursive: true, force: true }))
   const audio = wave(pause)
@@ -52,7 +52,7 @@ function paper(t, { firstHead = 'Blazing', announced = false, pause = 0, method 
     sourcePresentation: { instructions: [{ slotId: 'listening.long-form', text: '每段对话或独白读两遍。' }] } }
   writeFileSync(path.join(directory, 'source.json'), JSON.stringify(materialization))
   writeFileSync(path.join(directory, 'universal-source-manifest.json'), JSON.stringify({ materializationPath: 'source.json' }))
-  const segments = [...(announced ? [reading('Text 6.', 2.4)] : []), ...firstReading(spoken.replace('Bright', firstHead), pause), reading(spoken, 13.5)]
+  const segments = [...(announced ? [reading('Text 6.', 2.4)] : []), ...(heard === 'both' ? firstReading(spoken.replace('Bright', firstHead), pause) : []), reading(spoken, 13.5)]
   const evidence = Buffer.from(JSON.stringify({ engine: { name: 'Apple SpeechAnalyzer' }, audioSha256: sha256(audio),
     startSeconds: 0, endSeconds: 30, result: { segments } }))
   writeFileSync(path.join(directory, evidencePath), evidence)
@@ -64,7 +64,7 @@ function paper(t, { firstHead = 'Blazing', announced = false, pause = 0, method 
       window: { startSeconds: 0, endSeconds: 30 },
       settings: { engine: 'Apple SpeechAnalyzer/1', model: 'm', language: 'en', vad: false, computeType: 'x' } }],
     groups: [{ segmentId, questionNumbers: [6, 7], decision: 'usable', reason: 'old', limits: ['x'], playback,
-      occurrences: [{ ...secondReading, evidencePaths: [evidencePath] }] }] }
+      occurrences: ranges.map(range => ({ ...range, evidencePaths: [evidencePath] })) }] }
   writeFileSync(path.join(directory, 'listening-review-v1.json'), JSON.stringify(review))
   const run = (startSeconds, segment = segmentId, copies = 1) => restoreLostReadings({ directory, loaded: { materialization }, subject,
     findings: Array.from({ length: copies }, () => ({ key: 'k', detail: { segmentId: segment, startSeconds } })) })
@@ -93,6 +93,24 @@ test('the first reading comes back: one clip with both readings, times for each 
   assert.deepEqual(sentences.map(sentence => [sentence.zh, sentence.passes.length]), [['第一句。', 2], ['第二句。', 2]])
   assert.ok(sentences[0].passes[0].start < 4 && sentences[0].passes[1].start > 13)
   assert.deepEqual(analysis.materials.other.sentences, ['kept'])
+})
+
+test('two readings an older rule wrote as two ranges become the one range the rule records now; what plays is the same', t => {
+  const both = { startSeconds: 2, endSeconds: 21.7 }
+  const ranges = [{ startSeconds: 2, endSeconds: 10.8 }, { startSeconds: 13, endSeconds: 21.7 }]
+  const { directory, subject, loaded } = paper(t, { firstHead: 'Bright', method: 'asr_source_comparison', playback: both, ranges })
+  const occurrences = ranges.map(range => ({ ...range, evidencePaths: [evidencePath] }))
+  const clip = { evidence: { path: evidencePath }, playback: both, occurrences, reason: 'r', limits: ['x'] }
+  for (const clips of [new Map(), new Map([[segmentId, clip]])]) {
+    const { review: { groups: [group] }, moved } = restoreLostReadings({ directory, loaded, subject, findings: [], clips })
+    assert.deepEqual([group.playback, group.occurrences, moved], [both, [{ ...both, evidencePaths: [evidencePath] }], []])
+  }
+})
+
+test('a segment nobody named is not cut down to its second reading when the recognition lost the first', t => {
+  const playback = { startSeconds: 2, endSeconds: 21.7 }
+  const { directory, subject, loaded } = paper(t, { heard: 'second', method: 'asr_source_comparison', playback })
+  assert.throws(() => restoreLostReadings({ directory, loaded, subject, findings: [] }), /剪掉的地方有人声/u)
 })
 
 test('a start that would cut speech, keep the old cut, or stand far from the first word is refused', t => {

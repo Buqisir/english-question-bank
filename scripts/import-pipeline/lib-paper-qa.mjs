@@ -578,7 +578,20 @@ export function withRecordingCheckQa(report, issues) {
     message: '听力原文要以录音为准。原因写在 fast/recording-check-reasons.json，或改原文，再重跑 finish（仅听力返修重跑 listening-redo）', excerpt: message, products: [{ product: 'listening' }] }))] }
 }
 
-export const withListeningChecks = (report, { subject, edges, recording }) => withRecordingCheckQa(withListeningQa(report, subject, edges), recording)
+// A segment without a playback range shows no play button beside its questions; 24 went online that way before
+// anyone looked (BUB-682). Not decidable with source-as-is: it gets a clip, or a reason the done sheet repeats.
+export function withPlaybackQa(report, { unplayable = [], reasons = [] }) {
+  // The done sheet reads the question numbers, so a reason that names others would only fail after publishing.
+  const explained = ({ segmentId, questionNumbers }) => reasons.some(item => item.segmentId === segmentId && item.reason?.trim()
+    && questionNumbers.every(number => item.questionNumbers?.includes(number)))
+  return { ...report, issues: [...report.issues, ...unplayable.filter(segment => !explained(segment)).map(({ segmentId, questionNumbers }) => ({
+    key: issueKey({ ruleId: 'L0.no-playback', excerpt: segmentId }), ruleId: 'L0.no-playback', level: 'fail',
+    message: `第 ${questionNumbers.join('、')} 题这一段没有播放范围，网页上放不出单段录音。用更大的识别模型重听这一段，把两遍的起止补上再重跑 finish；`
+      + `补不出的，在 fast/done-decisions.json 的 noPlayback 里写 { "segmentId", "questionNumbers", "reason" }，完工单会照样写出来`,
+    excerpt: segmentId, products: [{ product: 'listening' }] }))] }
+}
+
+export const withListeningChecks = (report, { subject, edges, recording, playback = {} }) => withPlaybackQa(withRecordingCheckQa(withListeningQa(report, subject, edges), recording), playback)
 
 export function readPaperQaDecisions(file) {
   if (!existsSync(file)) return new Map()
