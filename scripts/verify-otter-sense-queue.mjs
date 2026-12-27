@@ -963,8 +963,8 @@ print(json.dumps([sense_holds(ents, lib('w:grew#n', n) + lib('w:unlike#s1', 40),
   const word = { ...queue.items[0], paperId: 'q', state: 'word' }
   assert.deepEqual(read(nameWords(latestNames([word]))), [1, 0, 'asked'])
   assert.equal(nameWords(latestNames([word, { ...word, state: 'waiting' }])).size, 0, 'the last line counts')
-  // 写：每批 ≤300 行，先预演再执行；拒收的记原因；拒收超过 5% 停在这一批；别的批次写的只占账。
-  const many = latestNames([...Array.from({ length: 301 }, (_, start) => ({ ...lines[0], start, end: start + 1 })), { ...lines[0], start: 999, external: true }])
+  // 写：每批 ≤20 行，先预演再执行；拒收的记原因；拒收超过 5% 停在这一批；别的批次写的只占账。
+  const many = latestNames([...Array.from({ length: NAME_BATCH_ROWS + 1 }, (_, start) => ({ ...lines[0], start, end: start + 1 })), { ...lines[0], start: 999, external: true }])
   const batches = nameBatches(many)
   assert.deepEqual(batches.map(batch => batch.length), [NAME_BATCH_ROWS, 1])
   assert.deepEqual(Object.keys(nameRow(lines[0])), ['paperId', 'blockKey', 'sentence', 'start', 'end', 'surface', 'blockHash', 'kind'])
@@ -978,15 +978,16 @@ print(json.dumps([sense_holds(ents, lib('w:grew#n', n) + lib('w:unlike#s1', 40),
     return { sent, saved, result }
   }
   const wrote = await run(1, false)
-  assert.deepEqual(wrote.sent.map(body => [body.dryRun ?? false, body.expect ?? null]), [[true, null], [false, { rows: 299, digest: 'd' }]])
-  assert.deepEqual([wrote.result, wrote.saved.filter(line => line.state === 'dropped').map(line => line.reason)], [{ accepted: 299, rejected: { blockHashMismatch: 1 } }, ['blockHashMismatch']])
+  assert.deepEqual(wrote.sent.map(body => [body.dryRun ?? false, body.expect ?? null]), [[true, null], [false, { rows: NAME_BATCH_ROWS - 1, digest: 'd' }]])
+  assert.deepEqual([wrote.result, wrote.saved.filter(line => line.state === 'dropped').map(line => line.reason)], [{ accepted: NAME_BATCH_ROWS - 1, rejected: { blockHashMismatch: 1 } }, ['blockHashMismatch']])
   const dry = await run(0, true)
-  assert.deepEqual([dry.sent.length, dry.saved.length, dry.result.accepted], [1, 0, 300])
-  const stopped = await run(16, false)
+  assert.deepEqual([dry.sent.length, dry.saved.length, dry.result.accepted], [1, 0, NAME_BATCH_ROWS])
+  const stopped = await run(2, false)
   assert.match(stopped.result.message, /超过 5%/)
-  assert.equal(stopped.saved.length, 300, 'a stopped batch is still on the books')
+  assert.equal(stopped.saved.length, NAME_BATCH_ROWS, 'a stopped batch is still on the books')
   assert.deepEqual(writtenNames(batches[1], []).map(row => row.state), ['written'])
-  assert.equal(new Set(batches.flat().map(placeKey)).size, 301)
+  assert.equal(new Set(batches.flat().map(placeKey)).size, NAME_BATCH_ROWS + 1)
+  assert(NAME_BATCH_ROWS <= 40, 'a dry run holds the site for about a second at 300 rows')
   console.log('ok open names: two blind readers, a third for disputes, plain words go back to sense judging')
 }
 

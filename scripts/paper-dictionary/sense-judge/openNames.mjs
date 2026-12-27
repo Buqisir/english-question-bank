@@ -10,7 +10,8 @@ import { NAME_KINDS, hasWords } from '../../../server/paper-dictionary/nameMarks
 import { placeKey } from './openPlaces.mjs'
 
 export const OPEN_NAMES_FILE = 'open-names.ndjson'
-export const NAME_BATCH_ROWS = 300
+// 预演在网站主线程上跑：300 行一次会让全站停约 1 秒，10–40 行没有明显停顿（2026-12-27 线上实测）。预演挪出主线程后再调回 300。
+export const NAME_BATCH_ROWS = 20
 /** 不标的三种答案：普通词、不该标、拿不准。 */
 export const NAME_PASSES = Object.freeze(['word', 'skip', 'unsure'])
 const FULL_BLOCKS = new Set(['paragraph', 'transcript'])
@@ -96,7 +97,7 @@ export function settleNames(items, first, second, third = null, at = new Date().
 export const nameRow = line => Object.fromEntries(['paperId', 'blockKey', 'sentence', 'start', 'end', 'surface', 'blockHash', 'kind', 'whole', 'full', 'fullFrom']
   .filter(key => line[key] !== undefined).map(key => [key, line[key]]))
 
-/** 等写的按卷排好，每批 ≤300 行。 */
+/** 等写的按卷排好，每批 ≤ NAME_BATCH_ROWS 行。 */
 export function nameBatches(names, size = NAME_BATCH_ROWS) {
   const rows = [...names.values()].filter(line => line.state === 'waiting' && !line.external).sort((x, y) => x.paperId < y.paperId ? -1 : x.paperId > y.paperId ? 1 : 0)
   return Array.from({ length: Math.ceil(rows.length / size) }, (_, i) => rows.slice(i * size, (i + 1) * size))
