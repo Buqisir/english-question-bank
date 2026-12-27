@@ -348,8 +348,9 @@
 
 - 这是什么：装在屋顶等高处的标志，能随风转动，指出风从哪边来。不少做成公鸡的样子。
 - 看完要明白：屋顶上随风转、告诉人风从哪来的公鸡。
-- 画面：On the ridge of a church roof a metal cock on a rod has turned with its beak right into the wind, which comes as fine lines from the left and bends trees, washing and a scarf all to the right. A real cock on the dunghill below has puffed himself up in the same direction and looks up at him.
-- 不要：No letters for directions, no arrows, no people, no writing.
+- 画面：On the ridge of a church roof a big flat metal rooster stands on a thin upright rod and has swung round to face the wind. Its beak and head look to the left, straight into long curved wind lines that come from the left edge of the picture; its tail streams out to the right. Beside the church the trees bend over to the right, and shirts on a washing line blow out to the right too.
+- 不要：No beak facing away from the wind, no compass, no writing.
+- 画后检查：风从左边来：公鸡的头朝左，尾巴朝右；树和衣服都往右倒。
 
 ## 50. wheel 推着走（guangdong-shenzhen-2026-04-second-28）
 
@@ -362,8 +363,8 @@
 
 - 这是什么：whirlpool 是“漩涡”。whirlpool bath 是会喷出水流、让水转起来的浴缸。
 - 看完要明白：会喷水、让水转起来的浴缸。
-- 画面：A round deep tub is shown cut open at one side. From small nozzles all round its wall strong streams of water with tiny air drops shoot in and make the water turn in a big swirl, in the middle of which a tired marathon runner in swimming trunks sits up to his chest and sighs with bliss; his running shoes stand beside.
-- 不要：No sea danger, no arrows, no writing.
+- 画面：A large round bathtub stands on a tiled floor, seen from above at an angle, with nobody in it. From six round holes in its inside wall strong jets of water shoot in under foam, and the whole surface turns in one big spiral. A duck-shaped bath toy with wide open eyes is whirled round on the spiral, leaving a curved trail. A folded towel and a pair of slippers wait beside the tub.
+- 不要：No people, no swimwear, no writing.
 
 ## 52. windmill 风车（shandong-zaozhuang-2026-05-third-mock-8）
 
