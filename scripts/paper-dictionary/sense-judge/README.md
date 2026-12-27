@@ -43,4 +43,4 @@
      - 不标的答 `skip`：题干或选项问「某某是谁、是什么」，标上类别就等于给答案的（原文和录音稿里的照标）。是普通词的答 `word`，下次照常出词义题。拿不准答 `unsure`。
      - 缩写的全称只写原文里有的（`fullFrom: "text"`）或通行的（`"common"`）；题干和选项里的不带全称，写了也会去掉。
      - 同一份卷里同一写法按题组分开看（一篇里是人，另一篇里可能是狼）。光看一句分不清的，先只读取这一题组的原文再判。
-     - Owner 点头后 `open-names-write --concentrated --rule-version <名字> --dry-run` 看预演，去掉 `--dry-run` 才写：每批 ≤300 行，拒收超过 5% 就停；要撤就按规则版本整批撤。台账 `open-names.ndjson`，等写数在 `open-plan` 的 `namesToWrite`。
+     - Owner 点头后 `open-names-write --concentrated --rule-version <名字> --dry-run` 看预演，去掉 `--dry-run` 才写：每批 ≤20 行（预演占网站主线程，300 行一次会让全站停约 1 秒），拒收超过 5% 就停；要撤就按规则版本整批撤。台账 `open-names.ndjson`，等写数在 `open-plan` 的 `namesToWrite`。
