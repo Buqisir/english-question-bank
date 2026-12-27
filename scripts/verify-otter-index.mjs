@@ -1258,6 +1258,19 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
     ['You can help yourself by reading more.', []],
     ['You will help yourself and others.', []],
   ]) assert.deepEqual(phraseRows(real, raw).filter(([id]) => /oneself|side|gold/u.test(id)), want, raw)
+  // 两个词各用本义的不算短语；点餐问话整句一条（BUB-721）
+  for (const [raw, want] of [
+    ['For here or to go?', [['w:for-here-or-to-go', 'For here or to go']]],
+    ['Is it here or to go?', [['w:for-here-or-to-go', 'here or to go']]],
+    ['Are you ready to go?', []],
+    ['He told me straight out that he was leaving.', [['w:straight-out', 'straight out']]],
+    ['I asked her straight out.', [['w:straight-out', 'straight out']]],
+    ['She got up and went straight out.', []],
+    ['He said he ran straight out into the rain.', []],
+    ['The town leads in rice farming.', []],
+    ['Recent work on bees is promising.', []],
+    ['They still work on the bridge.', [['w:work-on-sth', 'work on']]],
+  ]) assert.deepEqual(phraseRows(real, raw).filter(([id]) => /for-here|straight-out|lead-in|work-on/u.test(id)), want, raw)
   // 完形选项只印 used to：填进空里看，够不上「习惯于」的归 used to（过去常常）。空前空后只给标了 pattern.gap 的短语看。
   for (const [text, want] of [
     ['I became so __45__ pressing flowers.', 'w:be-used-to'], ['He sat down and __45__ the game.', 'w:be-used-to'], ['She has grown __45__ it.', 'w:be-used-to'],

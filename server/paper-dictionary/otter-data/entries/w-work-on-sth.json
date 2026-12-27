@@ -48,7 +48,10 @@
           "any",
           "published",
           "more",
-          "much"
+          "much",
+          "recent",
+          "earlier",
+          "previous"
         ],
         "notAfter": [
           "time"
@@ -66,7 +69,10 @@
           "any",
           "published",
           "more",
-          "much"
+          "much",
+          "recent",
+          "earlier",
+          "previous"
         ],
         "notAfter": [
           "time"
@@ -97,8 +103,8 @@
       "tags": []
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-12-13",
+  "version": 3,
+  "updatedAt": "2026-12-27",
   "headword": "work on sth",
   "senses": [
     {
