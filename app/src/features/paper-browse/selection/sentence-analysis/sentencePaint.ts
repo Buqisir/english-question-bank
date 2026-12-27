@@ -1,6 +1,6 @@
 import { coverage, mainFocus, trunkTokenIndexes, connectorParts, unitPartnerId, voiceLine } from '../../../../../../shared/sentence-analysis/derive.mjs'
 import type { Difficulty, FocusState, SentenceAnalysisV1, Unit } from '../../../../../../shared/sentence-analysis/types.d.mts'
-import { connectorAt, hasPersistentLabel, readingUnitAt, lineRole, visibleRoleUnits, matchesGrammarFilter, outgoingRelations, relationDisplay, sentenceHit } from './sentencePresentation.ts'
+import { connectorAt, hasPersistentLabel, readingUnitAt, lineRole, filteredUnits, outgoingRelations, relationDisplay, sentenceHit } from './sentencePresentation.ts'
 import type { GrammarFilter, LineKind } from './underlines'
 import { isLexicalObstacle } from '../../../../../../shared/sentence-analysis/enums.mjs'
 
@@ -22,6 +22,14 @@ export function underlineOf(analysis: SentenceAnalysisV1, tokenIndex: number, ac
   return { kind, unitId: unit.id }
 }
 
+// 看内部、定位主句时退到后面的词：看内部只留这一层的词，定位主句只留主干。平时点一个成分不淡别的词。
+export function quietTokens(analysis: SentenceAnalysisV1, scopeId: string | null, mainActive: boolean) {
+  const kept = scopeId ? coverage(analysis, scopeId)
+    : mainActive ? new Set(mainFocus(analysis).primary.flatMap(unit => trunkTokenIndexes(analysis, unit))) : null
+  if (!kept?.size) return new Set<number>()
+  return new Set(analysis.tokens.map((_, index) => index).filter(index => !kept.has(index)))
+}
+
 export function tokenStates(analysis: SentenceAnalysisV1, focus: FocusState, hover: number | null, selectedRole: GrammarFilter | null, mainActive: boolean, scopeId: string | null, logicalSubjectActive: boolean, difficulty: Difficulty | null = null) {
   const states = new Map<number, TokenState>()
   const mark = (indexes: Iterable<number>, state: TokenState['state'], block: string) => {
@@ -30,7 +38,7 @@ export function tokenStates(analysis: SentenceAnalysisV1, focus: FocusState, hov
     }
   }
   if (focus.kind === 'main' && selectedRole) {
-    for (const unit of visibleRoleUnits(analysis, scopeId).filter(item => matchesGrammarFilter(item, selectedRole))) mark(coverage(analysis, unit.id), 'focused', unit.id)
+    for (const unit of filteredUnits(analysis, scopeId, selectedRole)) mark(coverage(analysis, unit.id), 'focused', unit.id)
   } else if (focus.kind === 'main' && mainActive) {
     for (const unit of mainFocus(analysis).primary) mark(trunkTokenIndexes(analysis, unit), 'focused', unit.id)
   } else if (focus.kind === 'unit' && difficulty?.unitId === focus.unitId && isLexicalObstacle(difficulty.obstacle) && difficulty.highlightSpans) {

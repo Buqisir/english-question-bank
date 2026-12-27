@@ -39,6 +39,8 @@ function fitPersistentLane(entries: AnnotationEntry[], width: number) {
 }
 
 const ROW_CLEARANCE = 3
+/** 词下方的难点小标签离下一行字再远一点：它说的是上面的词，下一行的黄底也不能碰到它。 */
+const CHIP_CLEARANCE = 8
 const closeAcross = (upper: Box, lower: Box) => upper.left < lower.right + 4 && upper.right > lower.left - 4
 
 /**
@@ -242,10 +244,12 @@ export function packAnnotations(input: AnnotationRow[], width: number, fontSize:
   // 标签挤的那一行自己撑开，别的行不跟着变：长句里常常只有一处挤。
   const lineHeight = Math.max(minimum.line, fontSize * SENTENCE_LINE)
   const lifts = rows.map(() => 0)
+  const chips = new Set(placed.values())
   if (!minimum.locked) {
     for (let index = 1; index < rows.length; index += 1) {
       for (const before of rows[index - 1].boxes) for (const after of rows[index].boxes) {
-        if (closeAcross(before, after)) lifts[index] = Math.max(lifts[index], before.bottom - after.top + ROW_CLEARANCE - lineHeight)
+        if (closeAcross(before, after)) lifts[index] = Math.max(lifts[index], before.bottom - after.top - lineHeight
+          + (chips.has(before) && !chips.has(after) ? CHIP_CLEARANCE : ROW_CLEARANCE))
       }
     }
   }

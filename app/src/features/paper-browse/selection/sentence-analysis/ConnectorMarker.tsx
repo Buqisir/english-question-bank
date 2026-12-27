@@ -1,4 +1,5 @@
 import { connectorTarget } from './sentencePresentation'
+import { TRIANGLE } from './underlines'
 import { unitDisplayLabel } from '../../../../../../shared/sentence-analysis/derive.mjs'
 import type { FocusState, SentenceAnalysisV1, Unit } from '../../../../../../shared/sentence-analysis/types.d.mts'
 
@@ -14,7 +15,7 @@ export function ConnectorMarker({ analysis, connector, focus, onSelect }: {
     onClick={event => { event.stopPropagation(); onSelect(target.id) }}>
     <svg width="13" height="12" viewBox="0 0 16 15" aria-hidden="true">
       <path className="sa-ink-triangle-fill" d="M 3.3 11.5 C 4.2 8.7 5.9 5.8 7.4 2.5 C 7.8 1.7 8.2 1.9 8.7 2.8 C 9.8 5.2 11.2 8.2 12.9 11.2 C 13.5 12.2 12.9 12.6 11.8 12.6 C 8.8 12.9 5.6 12.6 2.6 12 Z" />
-      <path className="sa-ink-triangle-stroke" d="M 3.3 11.5 C 4.2 8.7 5.9 5.8 7.4 2.5 C 7.8 1.7 8.2 1.9 8.7 2.8 C 9.8 5.2 11.2 8.2 12.9 11.2 C 13.5 12.2 12.9 12.6 11.8 12.6 C 8.8 12.9 5.6 12.6 2.6 12" />
+      <path className="sa-ink-triangle-stroke" d={TRIANGLE} />
     </svg>
   </button>
 }

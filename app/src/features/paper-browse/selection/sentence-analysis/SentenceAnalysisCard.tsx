@@ -3,7 +3,8 @@ import type { CSSProperties, MutableRefObject, ReactNode } from 'react'
 import { copyText, difficulties, restoreLayout, unitText, unitDisplayLabel } from '../../../../../../shared/sentence-analysis/derive.mjs'
 import type { LayoutItem, SentenceAnalysisV1 } from '../../../../../../shared/sentence-analysis/types.d.mts'
 import { useSentenceInteraction } from './useSentenceInteraction'
-import { sentenceCardView, translationRanges } from './sentenceCardView'
+import { sentenceCardView } from './sentenceCardView'
+import { translationMarks } from './translationHighlight'
 import { ChevronLeft, ChevronRight, RefreshCw, Target, SentenceAnalysis, X } from '../../../../icons'
 import { CopyFeedbackIcon } from '../../../../icons/MotionIcons'
 import { iconMotionInput } from '../../../../icons/motionInput'
@@ -275,7 +276,8 @@ export function SentenceAnalysisCard({
               onSelect={(role) => send({ type: 'role', role })} />
             <div ref={setDetailHost} className="sa-detail-slot" />
           </div>
-          {ready.translation ? <TranslationBlock text={ready.translation.textZh} ranges={focus.kind === 'main' && !mainActive ? [] : translationRanges(ready, focus)} /> : null}
+          {ready.translation ? <TranslationBlock text={ready.translation.textZh} marks={translationMarks(ready, interaction)}
+            marksKey={`${focus.kind === 'unit' ? focus.unitId : ''}:${selectedRole || ''}:${mainActive ? locate : ''}`} /> : null}
         </>
       ) : null}
 

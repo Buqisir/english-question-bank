@@ -1,11 +1,12 @@
 import { glyphOf, mergeLine, rounded, draw } from './relationGeometry'
 import type { Box, Measure, Drawn, MissingRelation, StrokeBand } from './relationGeometry'
 import { useLayoutEffect, useState } from 'react'
-import type { RefObject } from 'react'
+import type { CSSProperties, RefObject } from 'react'
 import { coverage } from '../../../../../../shared/sentence-analysis/derive.mjs'
 import type { FocusState, SentenceAnalysisV1 } from '../../../../../../shared/sentence-analysis/types.d.mts'
 import { underlinePaths, syncHoveredLines } from './underlines'
 import type { GrammarFilter, LineKind, UnderlinePath, UnderlineRun } from './underlines'
+import { strokeTimes } from './highlighter'
 
 // The card may still be scaling in when this runs; transforms do not fire ResizeObserver.
 function localizer(root: HTMLElement) {
@@ -239,7 +240,8 @@ export function RelationLayer({
   onMissingRelations: (unitId: string, lines: MissingRelation[]) => void
 }) {
   const [scene, setScene] = useState<Scene>({ paths: [], fills: [], lines: [] })
-  const focusKey = focus.kind === 'main' ? 'main' : focus.unitId
+  const focusKey = focus.kind === 'main' ? `main:${selectedRole || ''}` : focus.unitId
+  const strokes = strokeTimes(scene.fills.map(fill => fill.state === 'focused' ? fill.run.right - fill.run.left : 0))
 
   useLayoutEffect(() => {
     let frame = 0
@@ -329,7 +331,8 @@ export function RelationLayer({
     <>
       <svg className="sa-underlay" width="100%" height="100%" aria-hidden="true" data-sa-decoration="">
         <g key={`fill-${focusKey}-${locate}`} className="sa-guides" data-locate={locate > 0 ? '' : undefined}>
-          {scene.fills.map((fill, index) => <path key={`state-${index}`} className="sa-fill" data-state={fill.state} d={fill.d} />)}
+          {scene.fills.map((fill, index) => <path key={`state-${index}`} className="sa-fill" data-state={fill.state} d={fill.d}
+            style={strokes[index] as CSSProperties} />)}
         </g>
       </svg>
       <svg className="sa-relations" width="100%" height="100%" aria-hidden="true" data-sa-decoration="">

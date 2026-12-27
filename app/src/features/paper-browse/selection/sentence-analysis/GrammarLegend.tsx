@@ -1,11 +1,14 @@
 import { useMemo } from 'react'
-import { ROLE_LABELS, legendRolesIn, sentenceLegendRoles, visibleRoleUnits } from './sentencePresentation'
-import { underlinePaths } from './underlines'
+import { legendLabel, legendRolesIn, sentenceLegendRoles } from './sentencePresentation'
+import { TRIANGLE, underlinePaths } from './underlines'
 import type { GrammarFilter, LineKind } from './underlines'
 import type { SentenceAnalysisV1 } from '../../../../../../shared/sentence-analysis/types.d.mts'
 
-function SampleLine({ kind }: { kind: LineKind }) {
-  return <svg className="sa-legend-stroke" width="30" height="9" viewBox="0 0 30 9" aria-hidden="true">
+function SampleLine({ kind }: { kind: LineKind | 'connector' }) {
+  if (kind === 'connector') return <svg className="sa-legend-stroke" data-kind={kind} width="30" height="9" viewBox="-17 2 50 12" aria-hidden="true">
+    <path d={TRIANGLE} />
+  </svg>
+  return <svg className="sa-legend-stroke" data-kind={kind} width="30" height="9" viewBox="0 0 30 9" aria-hidden="true">
     {underlinePaths(kind, 1, 29, 2).map((path, index) => <path key={index} d={path.d} strokeDasharray={path.dash} />)}
   </svg>
 }
@@ -17,7 +20,7 @@ export function GrammarLegend({ analysis, scopeId, selected, onSelect }: {
   onSelect: (role: GrammarFilter) => void
 }) {
   const inSentence = useMemo(() => sentenceLegendRoles(analysis), [analysis])
-  const here = legendRolesIn(visibleRoleUnits(analysis, scopeId))
+  const here = legendRolesIn(analysis, scopeId)
   if (!inSentence.size) return null
   return <div className="sa-legend" role="group" aria-label="句子成分图例">
     {inSentence.has('trunk') && <button className="sa-legend-item sa-legend-trunk" type="button" aria-label="查看主语和谓语"
@@ -28,9 +31,9 @@ export function GrammarLegend({ analysis, scopeId, selected, onSelect }: {
         <span>谓语<SampleLine kind="predicate" /></span>
       </span>
     </button>}
-    {(['object', 'adverbial', 'attributive', 'complement'] as const).filter(role => inSentence.has(role)).map(role => {
+    {(['object', 'complement', 'attributive', 'adverbial', 'connector'] as const).filter(role => inSentence.has(role)).map(role => {
       const present = here.has(role)
-      const label = ROLE_LABELS[role]
+      const label = legendLabel(analysis, role)
       return <button className="sa-legend-item" type="button" key={role} aria-label={`查看${label}`}
         title={present ? `查看${label}，再次点击取消` : `这一层未标出${label}`}
         aria-pressed={selected === role} disabled={!present} onClick={() => onSelect(role)}>

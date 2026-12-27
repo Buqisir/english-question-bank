@@ -9,9 +9,11 @@ import { compileModelReply } from '../server/paper-sentence-analysis/runtime.mjs
 import { PROMPT_EXAMPLES } from '../server/paper-sentence-analysis/prompt.mjs'
 import { initialInteraction, reduceInteraction, interactionView, canEscape } from '../app/src/features/paper-browse/selection/sentence-analysis/sentenceInteraction.ts'
 import { packAnnotations } from '../app/src/features/paper-browse/selection/sentence-analysis/annotationLayout.ts'
-import { tokenStates } from '../app/src/features/paper-browse/selection/sentence-analysis/sentencePaint.ts'
+import { quietTokens, tokenStates } from '../app/src/features/paper-browse/selection/sentence-analysis/sentencePaint.ts'
 import { capsuleGroups } from '../app/src/features/paper-browse/selection/sentence-analysis/capsuleGroups.ts'
-import { persistentLabelUnits, visibleFlags, visibleRoleUnits, capsuleLabel } from '../app/src/features/paper-browse/selection/sentence-analysis/sentencePresentation.ts'
+import { persistentLabelUnits, visibleFlags, visibleRoleUnits, capsuleLabel, legendLabel, legendRolesIn, sentenceLegendRoles, visibleConnectors } from '../app/src/features/paper-browse/selection/sentence-analysis/sentencePresentation.ts'
+import { translationMarks } from '../app/src/features/paper-browse/selection/sentence-analysis/translationHighlight.ts'
+import { strokeTimes } from '../app/src/features/paper-browse/selection/sentence-analysis/highlighter.ts'
 import { underlinePaths } from '../app/src/features/paper-browse/selection/sentence-analysis/underlines.ts'
 
 let passed = 0
@@ -547,4 +549,78 @@ check('a linking being gets no voice line even when the model gives one', () => 
   assert.equal(complement.voice, undefined)
   assert.equal(unitBubble(data, complement.id).relation, '补充说明 him')
 })
+const wordsOf = (value, indexes) => [...indexes].sort((a, b) => a - b).map(index => value.tokens[index].text).join(' ')
+const zhOf = ranges => ranges?.map(range => range.quote).join('|')
+const marksOf = (value, view = {}) => translationMarks(value, { focus: { kind: 'main' }, scopeId: null, mainActive: false, selectedRole: null, ...view })
+const jacobsReply = zh => ({ translationZh: '在雅各布斯看来，城市社区是有机的生命体，应该任由它们自己生长、变化，而不该受制于官员的宏大规划。', spans: [
+  { text: 'For Jacobs', role: 'adverbial', form: 'prepositional', zh: '在雅各布斯看来' }, { text: 'urban communities', role: 'subject', zh: '城市社区' }, { text: 'are', role: 'predicate', zh: '是' },
+  { text: 'organic beings that should be left to grow and change and not be subject to the grand plans of officials', role: 'predicative', ...(zh ? { zh } : {}) },
+  { text: 'that should be left to grow and change and not be subject to the grand plans of officials', role: 'attributive', form: 'clause', head: 'beings' },
+  { text: 'that', role: 'connector', connector: 'relative-pronoun', serves: 'subject' }, { text: 'should be left', role: 'predicate', obstacle: 'passive', zh: '应该任由' },
+  { text: 'to grow and change', role: 'subject-complement', form: 'infinitive', logicalSubject: 'urban communities', voice: 'active', action: '生长、变化', zh: '自己生长、变化' },
+  { text: 'not be', role: 'predicate' }, { text: 'subject to the grand plans of officials', role: 'predicative', zh: '受制于官员的宏大规划' },
+] })
+const compileJacobs = zh => compileModelReply(JSON.stringify(jacobsReply(zh)), 'For Jacobs, urban communities are organic beings that should be left to grow and change and not be subject to the grand plans of officials.', 'test')
+const jacobs = compileJacobs('有机的生命体，应该任由它们自己生长、变化，而不该受制于官员的宏大规划')
+const relative = jacobs.units.find(item => item.form === 'clause' && item.role === 'attributive')
+
+check('only an entered layer or 定位主句 sets the other words back', () => {
+  assert.equal(quietTokens(jacobs, null, false).size, 0)
+  assert.equal(wordsOf(jacobs, quietTokens(jacobs, relative.id, false)), 'For Jacobs , urban communities are organic beings .')
+  assert.match(wordsOf(jacobs, quietTokens(jacobs, null, true)), /^For Jacobs , that should be left .* officials \.$/)
+  assert.equal(marksOf(jacobs, { focus: { kind: 'unit', unitId: relative.id } }).kept, null)
+  assert.equal(zhOf(marksOf(jacobs, { scopeId: relative.id }).kept), '应该任由它们自己生长、变化，而不该受制于官员的宏大规划')
+  assert.deepEqual(marksOf(jacobs, { scopeId: relative.id }).hits, [])
+})
+check('a clause without its own Chinese is highlighted as one phrase, unclaimed words included', () => {
+  assert.equal(zhOf(marksOf(jacobs, { focus: { kind: 'unit', unitId: relative.id } }).hits), '应该任由它们自己生长、变化，而不该受制于官员的宏大规划')
+})
+check('words claimed by another unit stay out of a joined highlight', () => {
+  const text = structuredClone(jacobs)
+  const at = text.translation.textZh.indexOf('而不该')
+  text.units.find(item => item.role === 'adverbial').translationRanges.push({ start: at, end: at + 3, quote: '而不该' })
+  assert.equal(zhOf(marksOf(text, { focus: { kind: 'unit', unitId: relative.id } }).hits), '应该任由它们自己生长、变化|受制于官员的宏大规划')
+})
+check('定位主句 highlights the Chinese of every trunk unit without what hangs inside it', () => {
+  assert.equal(zhOf(marksOf(jacobs, { mainActive: true }).hits), '城市社区是有机的生命体')
+  assert.equal(zhOf(marksOf(compileJacobs(null), { mainActive: true }).hits), '城市社区是')
+  assert.equal(zhOf(marksOf(analysis, { mainActive: true }).hits), '委员会推迟了|决定')
+})
+check('a legend role highlights its Chinese too', () => {
+  assert.equal(zhOf(marksOf(jacobs, { selectedRole: 'trunk' }).hits), '城市社区是')
+})
+check('the legend names every mark in the sentence and nothing it lacks', () => {
+  assert.deepEqual([...sentenceLegendRoles(jacobs)].sort(), ['adverbial', 'attributive', 'complement', 'connector', 'object', 'trunk'])
+  assert.equal(legendLabel(jacobs, 'object'), '表语')
+  assert.equal(legendLabel(analysis, 'object'), '宾语')
+  assert.equal(wordsOf(jacobs, visibleConnectors(jacobs).flatMap(item => [...coverage(jacobs, item.id)])), 'that')
+  assert.equal(legendRolesIn(jacobs, relative.id).has('attributive'), false)
+  const states = tokenStates(jacobs, { kind: 'main' }, null, 'connector', false, null, false)
+  assert.equal(wordsOf(jacobs, states.keys()), 'that')
+})
+check('a real subject is named once, on its capsule, and its rule opens from there', () => {
+  const real = compileModelReply(JSON.stringify({ translationZh: '指出主题不是我的本意。', spans: [
+    { text: 'It', role: 'subject', obstacle: 'dummy-it' }, { text: 'is not', role: 'predicate' }, { text: 'my intention', role: 'predicative' },
+    { text: 'to point out the theme', role: 'subject', form: 'infinitive', obstacle: 'postponed-subject', zh: '指出主题' }] }), 'It is not my intention to point out the theme.', 'test')
+  const subject = real.units.find(item => item.form === 'infinitive')
+  assert.equal(capsuleLabel(real, subject, false), '真正主语')
+  assert.equal(capsuleLabel(real, subject, false), difficulties(real).find(item => item.unitId === subject.id).label)
+  assert.equal(unitBubble(real, subject.id).body, '真正的主语，用 it 代替后放到后面')
+})
+check('one highlighter stroke follows another at an even pace within its time limits', () => {
+  const [first, none, second] = strokeTimes([300, 0, 100])
+  assert.equal(none, undefined)
+  assert.deepEqual([first, second], [{ '--sa-stroke-ms': '270ms', '--sa-stroke-wait': '0ms' }, { '--sa-stroke-ms': '90ms', '--sa-stroke-wait': '270ms' }])
+  assert.equal(strokeTimes([20])[0]['--sa-stroke-ms'], '220ms')
+  assert.equal(strokeTimes([5000])[0]['--sa-stroke-ms'], '560ms')
+})
+check('a difficulty chip keeps clear of the next line, not only of its own word', () => {
+  const rows = [
+    { top: 0, textBottom: 26, boxes: [{ left: 0, right: 200, top: 0, bottom: 26 }], markers: [], entries: [{ id: 0, labelIds: [], actionFor: undefined, hidden: false, x: 0, natural: 0, y: 0, width: 40, height: 18, above: false, current: false, persistent: true }] },
+    { top: 39, textBottom: 26, boxes: [{ left: 0, right: 200, top: 0, bottom: 26 }], markers: [], entries: [] },
+  ]
+  const plan = packAnnotations(rows, 300, 17, { top: 8, line: 0, locked: false })
+  assert.ok(Math.abs(plan.lineHeight + plan.lifts[1] - (26 + 4 + 18 + 8)) < 0.01, JSON.stringify(plan.lifts))
+})
+
 console.log(`OK ${passed} sentence interaction/layout checks`)

@@ -3,7 +3,7 @@ import { CapsuleGroup } from './CapsuleGroup'
 import type { MissingRelation } from './relationGeometry'
 import { LABEL_TOP_SPACE } from './annotationLayout'
 import { placeDecorations } from './measureAnnotations'
-import { tokenStates, underlineOf } from './sentencePaint'
+import { quietTokens, tokenStates, underlineOf } from './sentencePaint'
 import type { TokenState } from './sentencePaint'
 import type { SentenceBubble } from './sentenceCardView'
 import { createPortal } from 'react-dom'
@@ -15,7 +15,7 @@ import { RelationLayer } from './RelationLayer'
 import { syncHoveredLines } from './underlines'
 import type { GrammarFilter } from './underlines'
 import { ConnectorMarker } from './ConnectorMarker'
-import { connectorAt, connectorTarget, selectableUnits, canEnterUnit, sentenceHit, hasPersistentLabel, persistentLabelUnits, capsuleLabel, visibleRoleUnits, outgoingRelations, lineRole, matchesGrammarFilter } from './sentencePresentation'
+import { connectorAt, visibleConnectors, canEnterUnit, sentenceHit, hasPersistentLabel, persistentLabelUnits, capsuleLabel, visibleRoleUnits, outgoingRelations, lineRole, matchesGrammarFilter } from './sentencePresentation'
 import { isLexicalObstacle, unitFormPart } from '../../../../../../shared/sentence-analysis/enums.mjs'
 
 const MOVE_MS = 340
@@ -92,6 +92,7 @@ export function AnnotatedSentence({
   const [settled, setSettled] = useState(0)
   const activeFlag = flags.find(flag => flag.id === openFlagId) || null
   const states = tokenStates(analysis, focus, hover, selectedRole, mainActive, scopeId, logicalSubjectActive, activeFlag)
+  const quiet = quietTokens(analysis, scopeId, mainActive)
   const focusId = focus.kind === 'unit' ? focus.unitId : ''
   const logicalSubjectIds = new Set(focusId ? outgoingRelations(analysis, focusId)
     .filter(relation => relation.kind === 'logical-subject' && relation.certainty === 'certain')
@@ -106,7 +107,7 @@ export function AnnotatedSentence({
   const focusedUnit = analysis.units.find(unit => unit.id === focusId)
   const visibleUnits = visibleRoleUnits(analysis, scopeId)
   const persistentUnits = persistentLabelUnits(analysis, scopeId)
-  const selectable = selectableUnits(analysis, scopeId)
+  const connectors = new Set(visibleConnectors(analysis, scopeId).map(unit => unit.id))
   // A selected structure shows its own range line too, so the legend's stroke
   // for that role is always findable even when a capsule names it.
   const activeUnits = focusedUnit && lineRole(focusedUnit) ? [focusedUnit]
@@ -407,7 +408,8 @@ export function AnnotatedSentence({
   const flagsAt = new Map<number, Difficulty[]>()
   for (const flag of flags) {
     const unit = analysis.units.find((item) => item.id === flag.unitId)
-    if (!unit) continue
+    // 「真正主语」已经写在词上方的标签里，词下方不再挂一个同名的。
+    if (!unit || (persistentUnits.includes(unit) && capsuleLabel(analysis, unit, false) === flag.label)) continue
     // A word-level flag sits under the words it explains.
     const index = isLexicalObstacle(flag.obstacle) && flag.highlightSpans?.length ? flag.highlightSpans[0].start : firstToken(unit)
     flagsAt.set(index, [...(flagsAt.get(index) || []), flag])
@@ -446,8 +448,7 @@ export function AnnotatedSentence({
     previousState = tokenState
     const line = struck ? null : underlineOf(analysis, index, activeUnits, scopeId)
     const candidate = struck ? null : connectorAt(analysis, index)
-    const connector = candidate && selectable.some(unit => unit.id === candidate.id
-      || unit.id === connectorTarget(analysis, candidate).id) ? candidate : null
+    const connector = candidate && connectors.has(candidate.id) ? candidate : null
     const groups = struck ? [] : groupsAt.get(index) || []
     const tokenFlags = struck ? [] : flagsAt.get(index) || []
     const word = item.lowercase ? token.text[0].toLowerCase() + token.text.slice(1) : token.text
@@ -462,6 +463,7 @@ export function AnnotatedSentence({
         data-sa-connector={connector ? '' : undefined}
         data-sa-frame={frame.has(index) ? '' : undefined}
         data-sa-struck={struck ? '' : undefined}
+        data-quiet={quiet.has(index) ? '' : undefined}
         data-sa-deeper={deeper?.has(index) ? '' : undefined}
         data-sa-state={tokenState?.state}
         data-sa-block={tokenState?.block}

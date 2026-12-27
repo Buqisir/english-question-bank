@@ -335,7 +335,7 @@ if (split) {
   const label = (id) => unitDisplayLabel(labels, id)
   check('a predicate followed by a predicative reads 系动词', label('was') === '系动词', label('was'))
   check('the other object beside an indirect object reads 直接宾语', label('book') === '直接宾语', label('book'))
-  check('a non-restrictive attributive clause reads 非限制性定从', label('rel') === '非限制性定从', label('rel'))
+  check('a non-restrictive attributive clause reads 非限制性定语从句', label('rel') === '非限制性定语从句', label('rel'))
   check('an emphasized unit keeps its role and adds 被强调', label('she') === '主语·被强调', label('she'))
   check('a relative pronoun reads as its connector kind', label('which') === '关系代词', label('which'))
 
