@@ -1086,6 +1086,8 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
         // Saved for another wording of the block (or a place that no longer reads the same): it did not apply before either.
         if (row.block_hash ? row.block_hash !== old.blockHash
           : origin === undefined || chars.slice(origin + row.start_cp, origin + row.end_cp).join('') !== row.surface) continue
+        // Read under another sentence rule than it was saved by (blocks rebuilt from the new ones): it is not this word.
+        if (item.kind === 'name' && chars.slice(origin + row.start_cp, origin + row.end_cp).join('') !== row.surface) continue
         const to = move({ locator: row.locator, sentence: row.sentence, start: row.start_cp, end: row.end_cp })
         if (to === null) continue
         if (to === false) { lost.set(`${item.kind}${row.stored_rowid}`, item); continue }
@@ -1148,7 +1150,8 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     for (const old of reworded) log.run(at, 'block', paper.paperId, old.groupId, '', old.locator, 0, 0, [...old.text].length, old.blockHash, null, null, null, null, null)
     for (const item of behind) {
       record(item)
-      moved.behind = (moved.behind ?? 0) + 1
+      const left = item.kind.startsWith('name') ? 'namesBehind' : 'behind'
+      moved[left] = (moved[left] ?? 0) + 1
     }
     for (const [key, item] of lost) if (!placed.has(key)) { record(item); moved.left++ }
     // All old rows go first: a sentence that moved up may land on the place another moved row still holds.
@@ -1371,7 +1374,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
       bump()
       const result = { touched: touched.length,
         occurrences: q('SELECT occurrence_count AS n FROM paper_index WHERE paper_id = ?').get(paper.paperId).n }
-      if (places.annotation || places.misfit || places.name || places.left || places.behind || places.blanks) result.places = places
+      if (places.annotation || places.misfit || places.name || places.namesBehind || places.left || places.behind || places.blanks) result.places = places
       if (plan) {
         const { insert, update, remove } = plan.occurrence
         result.changed = { inserted: insert.length, updated: update.length, removed: remove.length, stored: plan.stored }

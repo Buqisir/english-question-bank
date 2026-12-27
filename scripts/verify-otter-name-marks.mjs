@@ -166,6 +166,7 @@ try {
     ['搬不动：重复的句子认不准', ['Rose came in.', SECOND], ['Rose came in. Rose came in.', SECOND], { 'p:2 ILL': 'abbr Interlibrary Loan' }, ['name-left:edited']],
     ['名字自己改了', [FIRST, SECOND], [FIRST.replace('Bath', 'Paris'), SECOND], { ...BEFORE, 'p:1 Bath': undefined }, ['name-left:edited']],
     ['紧挨着的字改了', [FIRST, SECOND], [FIRST.replace('Then Rose', 'Later Rose'), SECOND], { ...BEFORE, 'p:1 Rose': undefined }, ['name-left:beside']],
+    ['同一句里全称改了：只写缩写', [FIRST, SECOND], [FIRST, SECOND.replace('Interlibrary Loan', 'International Library Loan')], { ...BEFORE, 'p:2 ILL': 'abbr' }, []],
     ['整名的别的部分改了：点到的词没变也不显示', [FIRST, SECOND], [FIRST.replace('Trailhead', 'Park'), SECOND], { ...BEFORE, 'p:1 Battery': undefined }, ['name-left:edited']],
   ]
   for (const [name, before, after, want, left] of cases) {
@@ -180,6 +181,29 @@ try {
     assert.equal(all(index, 'SELECT COUNT(*) AS n FROM name_mark')[0].n, count, `${name}: 一行没丢`)
     write(index, paperOf(before))
     assert.deepEqual(shown(index), was, `${name}: 改回来又都显示`)
+    index.close()
+  }
+  // 全称在另一段、只改那一段：缩写这一段没动，也只写缩写。
+  {
+    const apart = ['The Interlibrary Loan service opened a map room.', 'You can ask ILL for a map.']
+    const index = fresh(apart)
+    mark(index, [rowOf(index, 'ILL', 'abbr', { full: 'interlibrary loan', fullFrom: 'text' }, 'p:2')])
+    assert.deepEqual(shown(index), { 'p:2 ILL': 'abbr interlibrary loan' })
+    write(index, paperOf([apart[0].replace('Interlibrary Loan', 'Book Loan'), apart[1]]))
+    assert.deepEqual(shown(index), { 'p:2 ILL': 'abbr' })
+    assert.deepEqual(planNameMarks(index.db, [rowOf(index, 'ILL', 'abbr', { full: 'Interlibrary Loan', fullFrom: 'text' }, 'q:1')], { action: 'mark', ruleVersion: 'x' }).rejected.map(item => item.reason), ['fullOutsideText'])
+    write(index, paperOf(apart))
+    assert.deepEqual(shown(index), { 'p:2 ILL': 'abbr interlibrary loan' })
+    index.db.exec("DELETE FROM name_mark")
+    assert.deepEqual(planNameMarks(index.db, [rowOf(index, 'ILL', 'abbr', { full: 'Illness Line', fullFrom: 'text' }, 'p:2')], { action: 'mark', ruleVersion: 'x' }).rejected.map(item => item.reason), ['fullNotFound'])
+    index.close()
+  }
+  // 位置和存的写法对不上（旧块丢了、按别的切句规则还原）：不显示，重配时也不动它。
+  {
+    const index = fresh([FIRST, SECOND])
+    mark(index, [rowOf(index, ...spots[0])])
+    index.db.exec('UPDATE name_mark SET start_cp = start_cp + 1, end_cp = end_cp + 1')
+    assert.deepEqual(shown(index), {})
     index.close()
   }
   console.log(`ok 返修：${cases.length} 种改法`)

@@ -369,9 +369,9 @@ index.frequencyBoard({ viewer, sort: 'recent5'|'gaokao'|'mock', kind: 'word'|'ph
 - 表 `name_mark`（`nameMarks.mjs`）：锚点同 sense_annotation，不带 entry_id（专名是这一处的事，一处挂几个词条也只有一行）；surface、block_hash（必填，对不上就不显示）、kind、whole_text（整个名字）、full_text + full_from（缩写全称，`text` 同一篇原文里有、`common` 通行缩写）、actor、reason、rule_version、marked_at。
 - kind 十种：person、animal、place、shop、org、work、brand、dynasty、abbr、other，和前端 `NAME_KIND_LABELS` 一一对应（检查里核对）。
 - 不碰出现行、统计、难度和 generation。标了的几处的单词行不算待判：清单（`pendingSteps`）和每卷计数（`refreshPaperCounts`）同一口径；挂着的短语照常判。
-- 读：`occurrencesAt` 每块多按主键读一次，回 `names`；`matchSideRows` 只按位置对，不看词条对没对上。lookup 回包 `nameMark: { kind, text? }`，text 和点到的词一样时不给。判过本文义的以本文义为准，完形类选项（cloze-option）不给。
+- 读：`occurrencesAt` 每块多按主键读一次，回 `names`；`matchSideRows` 只按位置对，不看词条对没对上。lookup 回包 `nameMark: { kind, text? }`，text 和点到的词一样时不给；`full_from = 'text'` 的全称每次读时在本题组的原文、录音稿里现查，没有了只给「缩写」。判过本文义的以本文义为准，完形类选项（cloze-option）不给。
 - 返修：和判义一起走 `movePlacesSteps`（日志 kind `name`、`name-left:*`、`name-replaced`）。这个词没动、但整个名字在新句子里找不到了，也留在原处不显示。
-- 写：`POST /api/paper-dictionary/name-marks` `{ action: mark|revoke, reason, ruleVersion, rows?, dryRun?, expect? }`，权限同 7.5，一次 1–2000 行。先预演，执行带 `expect: { rows, digest }`，对不上 409 `OTTER_NAME_PLAN_CHANGED`、什么也不写；指纹含类别和名字。revoke 不传行，按 ruleVersion 整批删。拒收：`incomplete`、`duplicate`、`unknownBlock`、`blockHashMismatch`、`surfaceMismatch`、`wholeNotFound`（整名不在这一句）、`fullOutsideText`（题干、选项里的缩写不许带全称）、`annotated`（单词已判义）、`alreadyMarked`（要改先整批撤）。
+- 写：`POST /api/paper-dictionary/name-marks` `{ action: mark|revoke, reason, ruleVersion, rows?, dryRun?, expect? }`，权限同 7.5，一次 1–2000 行。先预演，执行带 `expect: { rows, digest }`，对不上 409 `OTTER_NAME_PLAN_CHANGED`、什么也不写；指纹含类别和名字。revoke 不传行，按 ruleVersion 整批删。拒收：`incomplete`、`duplicate`、`unknownBlock`、`blockHashMismatch`、`surfaceMismatch`、`wholeNotFound`（整名不在这一句）、`fullOutsideText`（题干、选项里的缩写不许带全称）、`fullNotFound`（写着原文里有、其实没有的全称）、`annotated`（单词已判义）、`alreadyMarked`（要改先整批撤）。
 - 标什么：题干或选项问「某某是谁、是什么」而标上类别等于给答案的，不标。
 - 回滚：旧代码不认这张表，点词退回普通释义；回滚期间写过的卷待判数会把这几处算回去，下次写这份卷时改正。
 
