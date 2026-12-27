@@ -1,5 +1,5 @@
 {
- "version": "stray-1-ea2682445027",
+ "version": "stray-1-f64631993b3d",
  "schema": "eqb-stray-glosses-v1",
  "note": "游离词原文义侧表（BUB-518，规划线程 12-16 定）：词典、超纲词条、拆词表都没有整词义的词，由预制代理按原句写的意思。查词落空时与拆词结果合并显示，锚点原句和点词所在段落对上的义项排第一。不进匹配、不触发重建。status: active / withdrawn（撤销保留记录，写 withdrawnReason）。由 scripts/paper-dictionary/stray-gloss/ 生成，别手改。",
  "batches": [
@@ -47,38 +47,6 @@
   }
  ],
  "words": {
-  "add-on": {
-   "forms": [
-    "add-on",
-    "add-ons"
-   ],
-   "transparent": false,
-   "senses": [
-    {
-     "pos": "n.",
-     "zh": "附加物；附加服务",
-     "anchors": [
-      {
-       "paperId": "paper-gaokao-2021-ii",
-       "groupId": "group:paper-gaokao-2021-ii:reading-c",
-       "sentence": "He said that arts education in schools was not just an add-on."
-      },
-      {
-       "paperId": "paper-mock-hunan-huaihua-2026-03-nine-school-alliance-second-joint-exam-first-gaokao-mock",
-       "groupId": "group:paper-mock-hunan-huaihua-2026-03-nine-school-alliance-second-joint-exam-first-gaokao-mock:reading-a",
-       "sentence": "World Nomads is known for inclusive coverage across its plans for more than 250 adventure and sports activities, which many other providers only cover if you purchase an add-on."
-      },
-      {
-       "paperId": "paper-mock-jiangsu-zhenjiang-2026-02-senior-three-zero-mock",
-       "groupId": "group:paper-mock-jiangsu-zhenjiang-2026-02-senior-three-zero-mock:reading-d",
-       "sentence": "The evidence shows that pet-friendly facilities, support with activities, and attentive service outweigh add-ons."
-      }
-     ]
-    }
-   ],
-   "batchId": "sg-20261218-x-2",
-   "status": "active"
-  },
   "all-native": {
    "forms": [
     "all-native"

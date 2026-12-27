@@ -1942,7 +1942,7 @@
     "entryId": "w:go",
     "senseId": "w:go#s-new-a25aef9729d64e08",
     "pos": "v.",
-    "glossZh": "（时间、路程等）还剩",
+    "glossZh": "（时间、路程、数额等）还剩；还差",
     "note": "only twenty minutes to go。"
   },
   "w:there#s-new-0801132c9b9d8504": {
@@ -2118,5 +2118,12 @@
     "pos": "短语",
     "glossZh": "说完这一点；接下来",
     "note": "用 that being said，结束前一个话题或引出补充说明。"
+  },
+  "w:tight#s-new-706e99fd4b2eeb70": {
+    "entryId": "w:tight",
+    "senseId": "w:tight#s-new-706e99fd4b2eeb70",
+    "pos": "adj.",
+    "glossZh": "（管理、监督、规定等）严格的；严密的",
+    "note": "tighter oversight。"
   }
 }

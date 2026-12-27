@@ -71,9 +71,23 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:ending#s2",
+      "pos": "n.",
+      "glossZh": "（单词的）词尾",
+      "pronunciationId": "w:ending#p-main",
+      "note": "an -a ending。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-22"
+  "version": 2,
+  "updatedAt": "2026-12-27"
 }

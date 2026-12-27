@@ -482,6 +482,20 @@
       },
       "folded": false,
       "examples": []
+    },
+    {
+      "senseId": "w:tight#s-new-706e99fd4b2eeb70",
+      "pos": "adj.",
+      "glossZh": "（管理、监督、规定等）严格的；严密的",
+      "pronunciationId": "w:tight#p-main",
+      "note": "tighter oversight。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -490,6 +504,6 @@
       "reason": "俚语或专业义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-27"
 }

@@ -64,9 +64,23 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:tightly#s2",
+      "pos": "adv.",
+      "glossZh": "（管理、控制等）严格地；严密地",
+      "pronunciationId": "w:tightly#p-main",
+      "note": "tightly controlled。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-27"
 }

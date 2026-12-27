@@ -99,9 +99,23 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:tighten#s3",
+      "pos": "v.",
+      "glossZh": "（使）更严格；加强（管控）",
+      "pronunciationId": "w:tighten#p-main",
+      "note": "tighten regulations。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-27"
 }

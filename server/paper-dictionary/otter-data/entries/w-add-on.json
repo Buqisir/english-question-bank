@@ -2,9 +2,7 @@
   "entryId": "w:add-on",
   "kind": "phrase",
   "lists": [],
-  "variants": [
-    "add-on"
-  ],
+  "variants": [],
   "pattern": {
     "tokens": [
       "add",
@@ -45,8 +43,8 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-26",
   "headword": "add sth on",
   "senses": [
     {

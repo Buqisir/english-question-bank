@@ -7015,6 +7015,19 @@
    "row": {
     "kind": "gloss"
    }
+  },
+  {
+   "word": "add-on",
+   "entryId": "w:add-on-word",
+   "row": {},
+   "forms": [
+    {
+     "form": "add-ons",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
   }
  ]
 }

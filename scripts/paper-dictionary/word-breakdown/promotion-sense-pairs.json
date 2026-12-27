@@ -3945,6 +3945,9 @@
   "w:encouragement": [
    "s1/s2"
   ],
+  "w:ending": [
+   "s1/s2"
+  ],
   "w:endless": [
    "s1/s2"
   ],
@@ -4326,6 +4329,11 @@
    "s1/s2"
   ],
   "w:tighten": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:tightly": [
    "s1/s2"
   ],
   "w:timely": [
