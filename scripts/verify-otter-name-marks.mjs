@@ -1,0 +1,211 @@
+#!/usr/bin/env node
+// 专名标记（BUB-564，契约 §7.9）：先预演、对不上就不写、能整批撤；点词按位置读出来；返修时搬得走的跟过去，
+// 搬不动、原文改了的不显示并记原因，改回来又显示；标了的几处不进待判，撤掉又回来；统计和 generation 不动。
+import './lib/reviewTestLockRoot.mjs'
+import assert from 'node:assert/strict'
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+import { DatabaseSync } from 'node:sqlite'
+import { NAME_KINDS, planNameMarks } from '../server/paper-dictionary/nameMarks.mjs'
+import { createNameMarkRoutes, parseNameMarkBody } from '../server/paper-dictionary/nameMarkRoutes.mjs'
+import { openOtterIndex } from '../server/paper-dictionary/otterIndex.mjs'
+import { createIndexMatcher, indexPaper } from '../server/paper-dictionary/otterIndexer.mjs'
+import { createOtterWriter } from '../server/paper-dictionary/otterWriter.mjs'
+import { matchSideRows } from '../server/paper-dictionary/sideLookup.mjs'
+import { pendingForPaper } from '../server/paper-dictionary/senseQueue.mjs'
+
+const word = (headword, forms = []) => [`w:${headword}`, { entryId: `w:${headword}`, kind: 'word', headword, variants: [],
+  forms: forms.map(form => ({ form, tags: [] })), lists: ['3000'], pattern: null, version: 1, senses: [{ senseId: `w:${headword}#s1`, pos: 'n.', glossZh: headword }] }]
+const entries = new Map([word('rose'), word('rise', ['rose']), word('town'), word('bath'), word('battery'), word('ill'), word('map', ['maps'])])
+const match = createIndexMatcher(entries)
+const directory = mkdtempSync(path.join(tmpdir(), 'eqb-otter-names-'))
+const PAPER = 'paper-mock-names'
+const G = 'g:names'
+const FIRST = 'The town has a map. Then Rose went to Bath with a new map. She saw Battery Alexander Trailhead in town.'
+const SECOND = 'Interlibrary Loan (ILL) is free in this town. Rose’s map was lost there.'
+let version = 0
+const paperOf = (paragraphs, stem = 'What does ILL offer?') => ({ paperId: PAPER, title: '专名 英语', tier: 'mock', year: 2026, versionName: `v${++version}`,
+  publicationDigest: `sha256:${version}`, visibility: 'public', groups: [{ groupId: G, groupType: 'reading',
+    passage: { paragraphs: paragraphs.map((text, i) => ({ paragraphId: `p:${i + 1}`, text })) },
+    questions: [{ questionId: 'q:1', number: 1, stem, options: [], answer: 'A' }] }] })
+const write = (index, paper) => indexPaper(index, paper, { match, matcherVersion: 'm' })
+const all = (index, sql, ...args) => index.db.prepare(sql).all(...args).map(row => ({ ...row }))
+const viewer = { staff: true, answers: true }
+const spots = [
+  ['Rose', 'person', { whole: 'Rose' }], ['Bath', 'place', { whole: 'Bath' }], ['Battery', 'place', { whole: 'Battery Alexander Trailhead' }],
+  ['ILL', 'abbr', { whole: 'ILL', full: 'Interlibrary Loan', fullFrom: 'text' }],
+]
+/** 每个写法的头一处；extra.at 换别的一处。 */
+function rowOf(index, surface, kind, extra = {}, locator = null) {
+  const found = all(index, `SELECT o.block_key, o.sentence, o.start_cp, o.end_cp, b.block_hash FROM occurrence o JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key
+    WHERE o.surface = ? AND (? IS NULL OR b.locator = ?) ORDER BY o.ordinal, o.sentence`, surface, locator, locator)[0]
+  assert(found, surface)
+  return { paperId: PAPER, blockKey: found.block_key, sentence: found.sentence, start: found.start_cp, end: found.end_cp, surface, blockHash: found.block_hash, kind, ...extra }
+}
+/** 卷面现在点得出来的标记：在哪一段、哪个词 → 类别和要写的名字。 */
+const shown = index => Object.fromEntries(all(index, 'SELECT group_id, locator, block_hash, text FROM block ORDER BY ordinal').flatMap(block => {
+  const { spans: [answer] } = index.occurrencesAt(PAPER, [{ groupId: block.group_id, locator: block.locator, blockHash: block.block_hash, from: 0, to: 9999 }], { viewer })
+  return (answer.names ?? []).map(name => [`${block.locator} ${[...block.text].slice(name.from, name.to).join('')}`, name.text ? `${name.kind} ${name.text}` : name.kind])
+}))
+const reasons = index => all(index, "SELECT kind FROM place_move_log WHERE kind LIKE 'name%' ORDER BY id").map(row => row.kind)
+const mark = (index, rows, ruleVersion = 'names-1') => {
+  const plan = planNameMarks(index.db, rows, { action: 'mark', ruleVersion })
+  assert.deepEqual(plan.rejected, [])
+  return index.writeNameMarks(plan.accepted.map(({ groupId: _g, locator: _l, ...row }) => row), { action: 'mark', actor: 'owner:u1', reason: '归类', ruleVersion })
+}
+let files = 0
+const fresh = paragraphs => {
+  const index = openOtterIndex({ filePath: path.join(directory, `${++files}.sqlite`) })
+  index.syncEntries(entries)
+  write(index, paperOf(paragraphs))
+  index.setMeta('index_enabled', '1')
+  return index
+}
+const BEFORE = { 'p:1 Rose': 'person', 'p:1 Bath': 'place', 'p:1 Battery': 'place Battery Alexander Trailhead', 'p:2 ILL': 'abbr Interlibrary Loan' }
+
+try {
+  // 前端的类别名和存储允许的类别是同一份。
+  const labels = readFileSync(new URL('../app/src/features/dictionary/otterLabels.ts', import.meta.url), 'utf8').match(/NAME_KIND_LABELS[^{]*\{([^}]*)\}/u)[1]
+  assert.deepEqual([...labels.matchAll(/^\s*(\w+):/gmu)].map(found => found[1]).sort(), [...NAME_KINDS].sort())
+
+  // ---- 写：权限、预演、对不上、拒收、整批撤 ----
+  {
+    const index = fresh([FIRST, SECOND])
+    const rows = spots.map(spot => rowOf(index, ...spot))
+    const call = async (session, body) => {
+      const sent = {}
+      await createNameMarkRoutes()[0].handle({ request: {}, response: { setHeader() {} }, url: new URL('http://x/api/paper-dictionary/name-marks'),
+        context: { authMode: 'enforced', session, readJsonBody: async () => body, sendJson: (_r, status, payload) => Object.assign(sent, { status, payload }),
+          otterIndex: { ready: true, db: index.db, writeNameMarks: (...args) => writer.writeNameMarks(...args) } } })
+      return sent
+    }
+    const bank = new DatabaseSync(path.join(directory, 'bank.sqlite'))
+    const writer = createOtterWriter({ rootDir: directory, openDatabase: () => bank, paperAssetsDir: directory, logger: { info() {}, warn() {}, error() {} },
+      pauseMs: 0, sliceRestMaxMs: 0, entries, env: { QUESTION_BANK_OTTER_INDEX_PATH: path.join(directory, '1.sqlite') } })
+    const owner = { role: 'owner', accountKind: 'human', userId: 'u1' }
+    const body = over => ({ action: 'mark', reason: '两人盲判一致', ruleVersion: 'names-1', rows, ...over })
+    const counts = () => all(index, 'SELECT pending_count, occurrence_count FROM paper_index')[0]
+    const stats = () => all(index, 'SELECT * FROM entry_stat ORDER BY entry_id, audience')
+    const queued = () => pendingForPaper(index, entries, PAPER).items.map(item => `${item.blockKey} ${item.surface}`)
+    assert.equal((await call({ role: 'member', accountKind: 'human' }, body({ dryRun: true }))).status, 403)
+    assert.equal((await call({ role: 'owner', accountKind: 'agent' }, body({ dryRun: true }))).status, 403)
+    for (const [over, says] of [[{}, /预演/], [{ dryRun: true, reason: ' ' }, /reason/], [{ dryRun: true, ruleVersion: undefined }, /ruleVersion/],
+      [{ dryRun: true, action: 'delete' }, /action/], [{ dryRun: true, action: 'revoke' }, /rows/], [{ dryRun: true, rows: [] }, /rows/]]) {
+      assert.throws(() => parseNameMarkBody(body(over)), says)
+    }
+    const [before, countsBefore, statsBefore, queuedBefore] = [index.generation, counts(), stats(), queued()]
+    const dry = await call({ role: 'member', accountKind: 'import_agent', userId: 'a1' }, body({ dryRun: true }))
+    assert.deepEqual([dry.status, dry.payload.rows, dry.payload.papers, dry.payload.rejected], [200, 4, 1, []])
+    assert.deepEqual(shown(index), {}, '预演不写')
+    const wrong = await call(owner, body({ expect: { rows: 4, digest: `sha256:${'0'.repeat(64)}` } }))
+    assert.deepEqual([wrong.status, wrong.payload.code], [409, 'OTTER_NAME_PLAN_CHANGED'])
+    const relabelled = await call(owner, body({ rows: rows.map(row => ({ ...row, kind: row.kind === 'person' ? 'animal' : row.kind })), expect: dry.payload }))
+    assert.equal(relabelled.status, 409, '类别换过也算和预演不同')
+    assert.deepEqual(shown(index), {}, '对不上什么也不写')
+    const done = await call(owner, body({ expect: dry.payload }))
+    assert.deepEqual([done.status, done.payload.accepted, done.payload.rejected], [200, 4, []])
+    assert.deepEqual(shown(index), BEFORE)
+    assert.deepEqual([index.generation, stats()], [before, statsBefore], '统计和 generation 不动')
+
+    // 待判：这几处挂着的单词行都退出；清单和每卷计数一致。
+    const marked = new Set(rows.map(row => `${row.blockKey} ${row.surface}`))
+    const rowsAt = all(index, 'SELECT block_key, surface FROM occurrence').filter(row => marked.has(`${row.block_key} ${row.surface}`)).length
+    assert(rowsAt >= 4)
+    assert.equal(counts().pending_count, countsBefore.pending_count - rowsAt)
+    assert.equal(counts().occurrence_count, countsBefore.occurrence_count)
+    assert.deepEqual(queued(), queuedBefore.filter(item => !marked.has(item)))
+
+    // 拒收：每种一行。
+    const stemIll = rowOf(index, 'ILL', 'abbr', { full: 'Interlibrary Loan', fullFrom: 'text' }, 'q:1')
+    const town = rowOf(index, 'town', 'place')
+    index.writeSenseAnnotations([{ ...town, entryId: 'w:town', senseId: 'w:town#s1' }], { source: 'agent' })
+    const refused = planNameMarks(index.db, [rows[0], { ...rows[1], kind: 'river' }, { ...rows[1], full: 'B', fullFrom: 'text' }, { ...rows[1], blockHash: 'deadbeef00' },
+      { ...rows[2], surface: 'battery' }, { ...rows[2], start: rows[2].start + 1, end: rows[2].end + 1 }, { ...rows[3], blockKey: 'nowhere' }, stemIll, town,
+      { ...rowOf(index, 'Rose', 'person', { whole: 'Rose Hill' }, 'p:2') }], { action: 'mark', ruleVersion: 'names-2' })
+    assert.deepEqual(refused.rejected.map(item => item.reason), ['alreadyMarked', 'incomplete', 'incomplete', 'blockHashMismatch', 'surfaceMismatch', 'surfaceMismatch',
+      'unknownBlock', 'fullOutsideText', 'annotated', 'wholeNotFound'])
+    assert.equal(refused.rows, 0)
+    mark(index, [{ ...stemIll, full: undefined, fullFrom: undefined }], 'names-2')
+    assert.equal(shown(index)['q:1 ILL'], 'abbr', '题干里的缩写只写类别')
+
+    // 整批撤：只撤那一批，待判数回来。
+    const undoDry = await call(owner, { action: 'revoke', reason: '撤', ruleVersion: 'names-1', dryRun: true })
+    assert.equal(undoDry.payload.rows, 4)
+    const undone = await call(owner, { action: 'revoke', reason: '撤', ruleVersion: 'names-1', expect: undoDry.payload })
+    assert.deepEqual([undone.status, undone.payload.accepted], [200, 4])
+    assert.deepEqual(shown(index), { 'q:1 ILL': 'abbr' })
+    assert.equal(counts().pending_count, countsBefore.pending_count - 2, '只剩判过的 town 和题干那处')
+    await writer.stop()
+    bank.close()
+    index.close()
+    console.log('ok 写：权限、预演、拒收、待判数、整批撤')
+  }
+
+  // ---- 点词对回选区 ----
+  {
+    const names = [{ from: 4, to: 8, kind: 'person', text: 'Rose Hill' }]
+    const otter = { entryById: id => entries.get(id), judgedSense: () => ({ entry: entries.get('w:rose'), sense: { senseId: 'w:rose#s1' } }) }
+    const row = { sentence: 1, sentenceStart: 0, start: 4, end: 8, surface: 'Rose', entryId: 'w:rose', senseId: null }
+    const at = (from, to, surface, rows, answer = {}) => matchSideRows({ spans: [{ stream: {}, leaf: { kind: 'paragraph', id: 'p' }, from, to }],
+      answers: [{ state: 'ok', rows, names, ...answer }], word: { surface }, otter }).name
+    assert.deepEqual(at(4, 8, 'Rose', [row]), { kind: 'person', text: 'Rose Hill' })
+    assert.deepEqual(at(4, 10, 'Rose’s', [row]), { kind: 'person', text: 'Rose Hill' }, '点到的是 Rose’s')
+    assert.deepEqual(at(4, 8, 'Rose', [row, { ...row, entryId: 'w:rise' }]), { kind: 'person', text: 'Rose Hill' }, '两个词条拿不准也给')
+    assert.deepEqual(at(4, 8, 'Rose', []), { kind: 'person', text: 'Rose Hill' }, '没有出现行也给')
+    assert.deepEqual(at(9, 13, 'Rose', [row], { at: [4, 8] }), { kind: 'person', text: 'Rose Hill' }, '带空的段按换算后的位置')
+    assert.equal(at(12, 16, 'Hill', []), null)
+    console.log('ok 点词按位置对回')
+  }
+
+  // ---- 返修 ----
+  const cases = [
+    ['搬走：前面插了一段、拆了一段', [FIRST, SECOND], ['A new start here.', 'The town has a map. Then Rose went to Bath with a new map.', 'She saw Battery Alexander Trailhead in town.', SECOND],
+      { 'p:2 Rose': 'person', 'p:2 Bath': 'place', 'p:3 Battery': 'place Battery Alexander Trailhead', 'p:4 ILL': 'abbr Interlibrary Loan' }, []],
+    ['同一段里改了别的句子', [FIRST, SECOND], [FIRST.replace('The town has a map', 'The old town has one map'), SECOND], BEFORE, []],
+    ['搬不动：重复的句子认不准', ['Rose came in.', SECOND], ['Rose came in. Rose came in.', SECOND], { 'p:2 ILL': 'abbr Interlibrary Loan' }, ['name-left:edited']],
+    ['名字自己改了', [FIRST, SECOND], [FIRST.replace('Bath', 'Paris'), SECOND], { ...BEFORE, 'p:1 Bath': undefined }, ['name-left:edited']],
+    ['紧挨着的字改了', [FIRST, SECOND], [FIRST.replace('Then Rose', 'Later Rose'), SECOND], { ...BEFORE, 'p:1 Rose': undefined }, ['name-left:beside']],
+    ['整名的别的部分改了：点到的词没变也不显示', [FIRST, SECOND], [FIRST.replace('Trailhead', 'Park'), SECOND], { ...BEFORE, 'p:1 Battery': undefined }, ['name-left:edited']],
+  ]
+  for (const [name, before, after, want, left] of cases) {
+    const index = fresh(before)
+    const first = before[0] === FIRST ? spots : [spots[0], spots[3]]
+    mark(index, first.map(spot => rowOf(index, ...spot)))
+    const was = shown(index)
+    const count = all(index, 'SELECT COUNT(*) AS n FROM name_mark')[0].n
+    write(index, paperOf(after))
+    assert.deepEqual(shown(index), Object.fromEntries(Object.entries(want).filter(([, value]) => value)), name)
+    assert.deepEqual(reasons(index).filter(kind => kind.includes('-left:')), left, name)
+    assert.equal(all(index, 'SELECT COUNT(*) AS n FROM name_mark')[0].n, count, `${name}: 一行没丢`)
+    write(index, paperOf(before))
+    assert.deepEqual(shown(index), was, `${name}: 改回来又都显示`)
+    index.close()
+  }
+  console.log(`ok 返修：${cases.length} 种改法`)
+
+  // ---- 撤下再上：没有别的判义时，旧块也要留着换位置 ----
+  {
+    const index = fresh([FIRST, SECOND])
+    mark(index, spots.map(spot => rowOf(index, ...spot)))
+    index.removePaper(PAPER)
+    write(index, paperOf(['A new start here.', FIRST, SECOND]))
+    assert.deepEqual(Object.keys(shown(index)), ['p:2 Rose', 'p:2 Bath', 'p:2 Battery', 'p:3 ILL'])
+    index.close()
+    console.log('ok 撤下再上')
+  }
+
+  // ---- 旧库文件还没有这张表时，只读连接照常点词 ----
+  {
+    const index = fresh([FIRST])
+    index.db.exec('DROP TABLE name_mark')
+    index.close()
+    const readOnly = openOtterIndex({ filePath: path.join(directory, `${files}.sqlite`), readOnly: true })
+    assert.deepEqual(shown(readOnly), {})
+    assert(pendingForPaper(readOnly, entries, PAPER).items.length > 0)
+    readOnly.close()
+    console.log('ok 没有表时当没有标记')
+  }
+} finally {
+  rmSync(directory, { recursive: true, force: true })
+}

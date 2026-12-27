@@ -785,7 +785,7 @@ export function usePaperSelectionTranslation({
   }, [dictionaryStatus, status])
 
   useEffect(() => {
-    if (phase !== 'dictionary' || !snapshot?.word || !dictionaryResult || dictionaryResult.otterSenseId || dictionaryResult.optionClass
+    if (phase !== 'dictionary' || !snapshot?.word || !dictionaryResult || dictionaryResult.otterSenseId || dictionaryResult.optionClass || dictionaryResult.nameMark
       || (dictionaryResult.otter && isExtraEntry(dictionaryResult.otter))
       || (!dictionaryResult.otter && !dictionaryResult.entries.length)) return undefined
     scheduleSense(snapshot, dictionaryResult.otter)

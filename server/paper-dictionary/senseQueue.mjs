@@ -6,6 +6,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { senseEntryOf } from './otter.mjs'
 import { formMatches } from '../../shared/paper-dictionary/formOnlySenseMatch.mjs'
+import { namedPlaces, placeKey } from './nameMarks.mjs'
 import { roleOf } from './otterIndex.mjs'
 import { addPhraseParts, coveredByParts, phrasePartsOf } from './phraseCover.mjs'
 import { runStepsSync } from './steps.mjs'
@@ -204,6 +205,8 @@ export function* pendingSteps(index, entries, paperId, { priority = new Set(), s
   const { pending, judgedParts, bounds } = yield* paperRowsSteps(db, paperId, entries)
   const sentenceAt = sentenceReader(db, paperId, bounds)
   const isPhraseId = id => entries.get(id)?.kind === 'phrase'
+  // 标了专名的几处不再判词义（BUB-564）；挂着短语的照常判。
+  const named = namedPlaces(db, paperId)
   const items = []
   const byPlace = new Map()
   // 每处在卷里的位置（第一行的排序键），分页游标用：判义写回会让前面的处离开队列，按位置续翻不会跳过或重复。
@@ -214,6 +217,8 @@ export function* pendingSteps(index, entries, paperId, { priority = new Set(), s
     if (!block) continue
     if (judgedParts.size && !isPhraseId(row.entry_id)
       && coveredByParts(judgedParts, row.block_key, row.sentence, row.start_cp, row.end_cp)) continue
+    if (row.sense_id === null && !isPhraseId(row.entry_id)
+      && named.has(placeKey(row.block_key, row.sentence, row.start_cp, row.end_cp))) continue
     const place = row.candidate_group !== null && row.candidate_group !== undefined
       ? `g:${row.candidate_group}` : `o:${row.id}`
     let item = byPlace.get(place)

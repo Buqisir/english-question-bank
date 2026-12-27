@@ -509,6 +509,8 @@ export function createPaperDictionaryRuntime({
       otterSenseId: option ? null : judgedSenseId,
       ...(option ? { optionClass: CLOZE_OPTION, leadSenseId: judgedSenseId ?? short?.senseId ?? null }
         : short?.senseId && !judgedSenseId ? { leadSenseId: short.senseId } : {}),
+      // 人名、地名、缩写……（BUB-564）：判过本文义的以本文义为准；完形类选项不给。
+      ...(side?.name && !option && !judgedSenseId ? { nameMark: side.name } : {}),
       ...(phrases.length ? { phrases } : {}),
       ...(shared ? { alternatives: shared.alternatives } : {}),
       ...(lookupSource ? { lookupSource } : {}),
@@ -553,9 +555,9 @@ export function createPaperDictionaryRuntime({
     }
     if (tookMs >= LOOKUP_SLOW_MS) console.info(`[paper-dictionary] lookup side-rows slow ${JSON.stringify({ paperId: body.paperId, tookMs })}`)
     if (answer.state !== 'ok') return empty(answer.state)
-    const { match, hits } = runNamed('lookup:rows', () => matchSideRows({ spans, answers: answer.spans, word, otter }))
+    const { match, hits, name } = runNamed('lookup:rows', () => matchSideRows({ spans, answers: answer.spans, word, otter }))
     const state = states.every(item => item === 'ok') ? 'ok' : states.find(item => item !== 'ok')
-    return { state, match, hits }
+    return { state, match, hits, name }
   }
 
   function admitEntry(context, userId) {

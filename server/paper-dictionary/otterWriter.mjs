@@ -6,6 +6,7 @@ import v8 from 'node:v8'
 import { enterBackgroundStage } from '../observability.mjs'
 import { createStrayLemmatizerAsync, fillStrayLemmasSteps, readExtraEntries, syncExtraEntriesSteps } from './extraEntries.mjs'
 import { OTTER_STATS_VERSION, openOtterIndex, otterIndexPath, planSenseMisfits } from './otterIndex.mjs'
+import { planNameMarks } from './nameMarks.mjs'
 import { createEditionReader, createReattachPlanner } from './reattach.mjs'
 import { REHOMED_BEFORE_RECORD, createSenseMovePlanner, createSenseMoveUndoPlanner, senseMoveBatchSteps, senseMoveCounts, senseMoveDigest } from './senseMoves.mjs'
 import { SENSE_SKIP_LIST_FILE, readSenseSkipList } from './senseSkipList.mjs'
@@ -921,6 +922,26 @@ export function createOtterWriter({
     return { ...total, pendingRematch: total.rematch.length > 0, rematchHeld, generation: target.generation }
   }
 
+  // 专名标记 / 整批撤（契约 §7.9）：先对整批重算预演、和 expect 对不上就不写；然后每个事务最多 4 份卷，中间让出。
+  // 之后的块若被同时发卷改掉，那部分拒收。
+  async function writeNameMarks(rows, options, { deadline = Infinity } = {}) {
+    const started = await writable(false, deadline)
+    const plan = planNameMarks(started.db, rows, options)
+    if (plan.rows !== options.expect.rows || plan.digest !== options.expect.digest) {
+      throw Object.assign(new Error(`专名标记预演对不上：现在 ${plan.rows} 行，预演 ${options.expect.rows} 行，请重新预演`),
+        { status: 409, code: 'OTTER_NAME_PLAN_CHANGED' })
+    }
+    const total = { action: options.action, accepted: 0, rejected: [...plan.rejected] }
+    for (const [i, chunk] of misfitChunks(plan.accepted).entries()) {
+      if (!chunk.length) break
+      if (i) await sleep(0)
+      const result = (await writable(true, deadline)).writeNameMarks(chunk, options)
+      total.accepted += result.accepted
+      total.rejected.push(...result.rejected)
+    }
+    return total
+  }
+
   // 义项改挂 / 撤回（BUB-561，senseMoves.mjs）。行由这里按 sense-moves.json 的 moves 表推出，调用方不传行。
   // 预演只读，给这一批和剩下的数；执行必须带预演的 expect，对不上就 409、什么也不写。写入每个事务最多 4 份卷，写之前在同一个
   // 同步步骤里按卷再归类一次，和这一批的预演不一样的卷跳过（changed），下一批再来。
@@ -1021,6 +1042,7 @@ export function createOtterWriter({
     reconcile: run,
     writeSenseAnnotations,
     writeSenseMisfits,
+    writeNameMarks,
     senseMoves,
     // The generation the read side should key its caches on (null before the file is open).
     generation() { return current()?.generation ?? null },

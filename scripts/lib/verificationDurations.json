@@ -263,6 +263,7 @@
   "scripts/verify-otter-joined-paragraphs.mjs": 1,
   "scripts/verify-otter-reworded.mjs": 1,
   "scripts/verify-otter-phrase-recall.mjs": 20,
+  "scripts/verify-otter-name-marks.mjs": 1,
   "scripts/verify-otter-sense-misfits.mjs": 1.2,
   "scripts/verify-otter-sense-moves.mjs": 3,
   "scripts/verify-otter-sense-queue.mjs": 1.7,

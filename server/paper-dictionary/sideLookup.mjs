@@ -77,6 +77,7 @@ export function matchSideRows({ spans: asked, answers: answered, word, otter }) 
   const { spans, answers } = flatSpans(asked, answered)
   const hits = []
   let match = null
+  let name = null
   let wordRows = 0
   // 点 author's 选中的是整个词，出现行只盖 author：结尾按去尾后的词对。
   const tail = word ? nounPossessiveTail(word.surface) : 0
@@ -86,6 +87,9 @@ export function matchSideRows({ spans: asked, answers: answered, word, otter }) 
     const source = leafSource(span.stream, span.leaf)
     // 带空的块：worker 把选区换成了底座那一块里的区间。
     const [from, to] = answer.at ?? [span.from, span.to]
+    // 这一处标了专名（BUB-564）：只看位置，不管挂了哪个词条、有没有出现行。
+    const named = word && answer.names?.find(item => item.from === from && (item.to === to || item.to === to - tail))
+    if (named) name = { kind: named.kind, ...(named.text ? { text: named.text } : {}) }
     for (const row of answer.rows) {
       const { entry, sense } = row.senseId ? otter.judgedSense(row.entryId, row.senseId) : { entry: otter.entryById(row.entryId), sense: null }
       if (!entry) continue
@@ -119,5 +123,5 @@ export function matchSideRows({ spans: asked, answers: answered, word, otter }) 
     const kept = unique.get(key)
     if (!kept || (!kept.judged && hit.judged)) unique.set(key, hit)
   }
-  return { match: match || null, hits: [...unique.values()], wordRows }
+  return { match: match || null, hits: [...unique.values()], wordRows, name }
 }

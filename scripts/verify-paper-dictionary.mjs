@@ -1263,6 +1263,26 @@ evilRuntime.close()
       const amb = await onPaper('paper-side-amb', 'gave')
       check('side rows: one place carrying two entries is not guessed (word form, no sense)',
         amb.otter?.entryId === 'w:give' && amb.otterSenseId === null && amb.lookupSource === 'surface', JSON.stringify(amb))
+      {
+        // 专名标记（BUB-564）按位置给，不管词条对没对上；判过本文义的、完形类选项、学生看不到的卷不给。
+        const name = (paperId, blockKey, text) => ({ paperId, blockKey, sentence: 1, start: text.indexOf('gave'), end: text.indexOf('gave') + 4, surface: 'gave',
+          blockHash: hashPhraseBlock(text), kind: 'person', whole: 'gave it' })
+        const written = sideIndex.writeNameMarks([name('paper-side-amb', 'k-p1', phraseText), name('paper-side-staff', 'k-p1', phraseText)],
+          { action: 'mark', actor: 'owner:t', ruleVersion: 'names-t' })
+        // 先标专名、后来又判了本文义。
+        sideIndex.db.prepare(`INSERT INTO name_mark SELECT ?, group_id, locator, sentence, start_cp, end_cp, surface, block_hash, kind, whole_text, full_text, full_from,
+          actor, reason, rule_version, marked_at FROM name_mark WHERE paper_id = 'paper-side-amb'`).run(phraseSource.paperId)
+        const named = await onPaper('paper-side-amb', 'gave')
+        const others = [await onPaper(phraseSource.paperId, 'gave'), await onPaper('paper-side-staff', 'gave'), await onPaper('paper-side-amb', 'made')]
+        activeSource = { ...phraseSource, paperId: 'paper-side-amb', streams: phraseSource.streams.map(stream => ({ ...stream, optionClass: 'cloze-option' })) }
+        const at = phraseText.indexOf('gave')
+        others.push((await lookup({ schemaVersion: 'paper-dictionary-request-v1', paperId: 'paper-side-amb', sourceRevision: phraseSource.sourceRevision,
+          segments: [{ streamId: 'passage', start: at, end: at + 4, selectedText: 'gave' }] }, sideContext)).parsed)
+        activeSource = phraseSource
+        check('side rows: a place marked as a name says so even when its entry is not settled; a judged place, a cloze option, a hidden paper and other words do not',
+          written.accepted === 2 && JSON.stringify(named.nameMark) === JSON.stringify({ kind: 'person', text: 'gave it' })
+          && others.every(item => item.otter && !('nameMark' in item)), JSON.stringify({ written, named: named.nameMark, others: others.map(item => item.nameMark ?? null) }))
+      }
       halted = true
       const atBefore = sideCalls.filter(item => item.op === 'otterAt').length
       const stopped = await onPaper(phraseSource.paperId, 'gave')
