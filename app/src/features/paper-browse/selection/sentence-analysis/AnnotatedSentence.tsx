@@ -81,7 +81,7 @@ export function AnnotatedSentence({
   const wrapRef = useRef<HTMLDivElement>(null)
   const sentenceRef = useRef<HTMLDivElement>(null)
   const reserveRef = useRef<HTMLDivElement>(null)
-  const geometryRef = useRef({ width: 0, fontSize: '', top: LABEL_TOP_SPACE, line: 0, lifts: new Map<string, number>(), analysis, captured: false,
+  const geometryRef = useRef({ width: 0, fontSize: '', top: LABEL_TOP_SPACE, line: 0, lifts: new Map<string, number>(), source: analysis.source, captured: false,
     resting: new Map<string, { top: number; line: number; lifts: Map<string, number> }>() })
   const dragRef = useRef({ x: 0, y: 0, moved: false })
   const beforeRef = useRef<SentenceSnapshot | null>(null)
@@ -137,6 +137,8 @@ export function AnnotatedSentence({
     model: { title: unitDisplayLabel(analysis, focusedUnit), body: '', uncertain: false, restore: null },
   } : null)
   const plainLayout = !scopeId && !layoutKey && focus.kind === 'main' && !openFlagId && !detail
+  // 收短那句说明是这一步自带的，不算点中了什么。
+  const restingDetail = Boolean(bubble?.resting)
   const showDetailTitle = Boolean(detail && !detail.flagId && focusedUnit
     && (crowdedLabel || (!localFocusLabel && !hasPersistentLabel(analysis, focusedUnit))))
   const tokens = analysis.tokens
@@ -148,6 +150,8 @@ export function AnnotatedSentence({
     if (!root) return
     let frame = 0
     const schedule = () => {
+      // 词还在走时量到的是半路上的位置；走完那一下会重新排一次。
+      if (root.dataset.saMoving !== undefined) return
       cancelAnimationFrame(frame)
       frame = requestAnimationFrame(() => setSettled(count => count + 1))
     }
@@ -169,19 +173,20 @@ export function AnnotatedSentence({
     if (!root || !wrap) return
     const fontSize = getComputedStyle(root).fontSize
     const newLayout = geometryRef.current.width !== root.offsetWidth || geometryRef.current.fontSize !== fontSize
-      || geometryRef.current.analysis !== analysis
+      || geometryRef.current.source !== analysis.source
     if (newLayout) {
-      geometryRef.current = { width: root.offsetWidth, fontSize, top: LABEL_TOP_SPACE, line: 0, lifts: new Map(), analysis, captured: false, resting: new Map() }
+      geometryRef.current = { width: root.offsetWidth, fontSize, top: LABEL_TOP_SPACE, line: 0, lifts: new Map(), source: analysis.source, captured: false, resting: new Map() }
     }
     wrap.style.minHeight = ''
     // Each reading state (layer, substitution) has a resting layout with
     // nothing selected; a selection inside it is locked to that frame.
     const stateKey = `${scopeId || ''}|${layoutKey || ''}`
-    const resting = !focusId && !mainActive && !selectedRole && !logicalSubjectActive && !openFlagId && !detail?.key
+    const resting = !focusId && !mainActive && !selectedRole && !logicalSubjectActive && !openFlagId && (!detail?.key || restingDetail)
     const frame = geometryRef.current.resting.get(stateKey)
     const { crowded: hidden, lifts } = placeDecorations(root, wrap, reserveRef.current, frame && !resting
       ? { ...frame, locked: true }
-      : { top: geometryRef.current.top, line: geometryRef.current.line, lifts: geometryRef.current.lifts, locked: false })
+      // 撑开的行是按行首那个词记的；词重排以后行首换了人，得重新量。
+      : { top: geometryRef.current.top, line: geometryRef.current.line, lifts: layoutKey ? new Map() : geometryRef.current.lifts, locked: false })
     if (resting && !frame) {
       geometryRef.current.resting.set(stateKey, { top: Number.parseFloat(wrap.style.paddingTop), line: Number.parseFloat(root.style.lineHeight), lifts })
     }
@@ -199,7 +204,7 @@ export function AnnotatedSentence({
     if (newLayout) onRelayout()
   }, [analysis, scopeId, focusId, mainActive, selectedRole, logicalSubjectActive, layoutKey,
     settled, flags, openFlagId, detail?.key, detail?.model.body, detail?.model.title,
-    detail?.model.uncertain, detail?.model.restore?.label, detail?.restored, showDetailTitle, missing, plainLayout, onRelayout])
+    detail?.model.uncertain, detail?.model.restore?.label, detail?.restored, restingDetail, showDetailTitle, missing, plainLayout, onRelayout])
 
   // Runs only when the order changes, so hovering mid-move does not cut it short.
   // After placement above: words are measured where they will rest.

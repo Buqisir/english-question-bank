@@ -698,7 +698,7 @@ try {
   await page.locator('.sa-bubble-docked .sa-bubble-action:not(.sa-layer-btn)').click()
   const moving = await page.waitForFunction(() => document.querySelector('.sa-sentence[data-sa-moving]'), null, { timeout: 1500 }).then(() => true, () => false)
   // Any moment of the move: no two words one can read sit on each other, and no word travels across lines.
-  const clash = await page.evaluate(async () => {
+  const clashes = () => page.evaluate(async () => {
     const found = []
     const strength = (node) => { let value = 1; for (let at = node; at; at = at.parentElement) value *= Number(getComputedStyle(at).opacity); return getComputedStyle(node).visibility === 'hidden' ? 0 : value }
     let frames = 0
@@ -715,6 +715,7 @@ try {
     }
     return { frames, found: [...new Set(found)], ghosts: document.querySelectorAll('.sa-sentence-ghost').length }
   })
+  const clash = await clashes()
   check('还原 never lays one readable word over another, and leaves no stand-in behind', clash.frames > 5 && clash.found.length === 0 && clash.ghosts === 0, JSON.stringify(clash))
   await page.waitForFunction(() => !document.querySelector('.sa-sentence[data-sa-moving]') && document.querySelector('.sa-bubble[data-placed]'), null, { timeout: 3000 })
   const splitRestored = await reading()
@@ -728,6 +729,45 @@ try {
   })
   check('underlines are redrawn on the new order, never spanning the moved words', splitLines.count > 0 && splitLines.widest < splitLines.width * 0.6, JSON.stringify(splitLines))
   await page.locator('.paper-sentence-analysis').screenshot({ path: path.join(shotDir, 'card-split-restored.png') })
+
+  // 收短：同一个键一步步收，最后一下放回来；键不挪、框不变高，词不叠、不跨行。
+  await page.evaluate(() => window.__saCard.render('ok'))
+  await page.waitForSelector('.sa-shorten-btn')
+  await page.waitForTimeout(300)
+  const shortenState = () => page.evaluate(() => {
+    const button = document.querySelector('.sa-shorten-btn')
+    const box = button.getBoundingClientRect()
+    const pane = document.querySelector('.sa-analysis-scroll')
+    return { label: button.textContent, at: [Math.round(box.left), Math.round(box.top), Math.round(box.width)].join(), height: document.querySelector('.paper-sentence-analysis').offsetHeight,
+      top: Math.round(document.querySelector('.sa-sentence:not(.sa-sentence-ghost) [data-sa-token]').getBoundingClientRect().top),
+      scroll: pane.scrollHeight - pane.clientHeight, note: document.querySelector('.sa-bubble-docked .sa-bubble-body')?.textContent || '',
+      action: document.querySelector('.sa-bubble-docked .sa-bubble-action')?.textContent || '', quiet: document.querySelectorAll('.sa-translation-part[data-quiet]').length }
+  })
+  const settledMove = () => page.waitForFunction(() => !document.querySelector('.sa-sentence[data-sa-moving], .sa-sentence-ghost'), null, { timeout: 3000 }).then(() => page.waitForTimeout(80))
+  const whole = await shortenState()
+  const wholeWords = (await reading()).join(' ')
+  const shortened = []
+  for (let step = 0; step < 4; step += 1) {
+    await page.locator('.sa-shorten-btn').click()
+    const clash = await clashes()
+    await settledMove()
+    shortened.push({ ...await shortenState(), words: (await reading()).join(' '), clash })
+  }
+  const trunkOnly = shortened.at(-1)
+  check('收短 puts away one layer per click down to the trunk', trunkOnly.words === 'The committee has postponed the decision .' && shortened.map((item) => item.label).join() === '再收一层,再收一层,再收一层,放回来', JSON.stringify(shortened))
+  check('收短 keeps its button, its frame and the first line where they were', shortened.every((item) => item.at === whole.at && Math.abs(item.height - whole.height) <= 8 && Math.abs(item.top - whole.top) <= 2 && item.scroll <= 1), JSON.stringify([whole, ...shortened]))
+  check('收短 says what went, fades its Chinese, and offers the way back', shortened.every((item) => item.note.startsWith('收起了') && item.quiet > 0) && shortened.slice(0, -1).every((item) => item.action === '放回来') && trunkOnly.note.endsWith('剩下主干') && !trunkOnly.action, JSON.stringify(shortened))
+  check('收短 never lays one readable word over another or across lines', shortened.every((item) => item.clash.frames > 5 && !item.clash.found.length && !item.clash.ghosts), JSON.stringify(shortened.map((item) => item.clash)))
+  await page.locator('[data-sa-token]', { hasText: 'postponed' }).click()
+  check('a part of the shortened sentence can still be read', (await reading()).join(' ') === trunkOnly.words && await page.locator('[data-sa-token][data-sa-state="focused"]').count() === 2)
+  await page.locator('.paper-sentence-analysis').screenshot({ path: path.join(shotDir, 'card-shortened.png') })
+  await page.locator('.sa-shorten-btn').click()
+  await settledMove()
+  const back = await shortenState()
+  check('放回来 gives back the whole sentence', (await reading()).join(' ') === wholeWords && back.label === '收短' && back.quiet === 0 && back.at === whole.at, JSON.stringify(back))
+  await page.evaluate(() => window.__saCard.render('ok', 'gerund-object'))
+  await page.waitForSelector('.sa-sentence [data-sa-token]')
+  check('a sentence with nothing to put away has no 收短', await page.locator('.sa-shorten-btn').count() === 0)
 
   await page.evaluate(() => window.__saCard.render('ok', 'cleft'))
   await page.waitForSelector('.sa-flag')

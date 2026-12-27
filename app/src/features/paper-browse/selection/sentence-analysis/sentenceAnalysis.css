@@ -463,6 +463,11 @@
   background: var(--sa-chrome-selected-hover);
 }
 
+/* 收短 / 再收一层 / 放回来共用一个位置：按最长的四个字留宽，连着点不用挪鼠标。 */
+.sa-head-actions .sa-shorten-btn {
+  min-width: calc(4em + 16px);
+}
+
 .sa-bubble-title {
   color: var(--sa-ink);
   font-weight: 600;

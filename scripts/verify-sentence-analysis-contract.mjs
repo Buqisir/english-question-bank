@@ -27,6 +27,7 @@ import {
   unitPartnerId,
   unitText,
 } from '../shared/sentence-analysis/derive.mjs'
+import { shortenedAnalysis, shortenLayout, shortenNote, shortenSteps, shortenText } from '../shared/sentence-analysis/shorten.mjs'
 import { alignRestore } from '../shared/sentence-analysis/restore.mjs'
 import { isLayerForm } from '../shared/sentence-analysis/enums.mjs'
 import { coreFixtures, mainSample } from '../shared/sentence-analysis/fixtures/core-samples.mjs'
@@ -646,6 +647,59 @@ broken((value) => {
   value.status = 'partial'
   value.gaps = ['x'.repeat(140 * 1024)]
 }, 'SIZE_LIMIT', 'SIZE_LIMIT serialized')
+
+// 收短：每一步的英文逐字核过，都还是一句话。
+const SHORTENED = {
+  'core-main': [
+    'The committee has postponed the decision which was expected last week, citing concerns that the proposal could undermine public trust.',
+    'The committee has postponed the decision which was expected, citing concerns.',
+    'The committee has postponed the decision, citing concerns.',
+    'The committee has postponed the decision.',
+  ],
+  'relative-layers': ['The teacher smiled.'],
+  'unicode-appositive': ['The café’s owner smiled at the children’s drawings.'],
+  'repeated-books': ['The book is better than the book.'],
+  // 否定提前引起的倒装、比较、宾语从句、没有修饰的短句都没有可收的。
+  'split-predicate': [], 'object-clause': [], 'subject-clause': [], 'gerund-object': [], 'coordinated-predicates': [],
+  'gd-b-stillness': [
+    'What I once called wasted time was the stillness before courage—the quiet reward of writing.',
+    'What I once called wasted time was the stillness before courage.',
+  ],
+  'gd-d-power': [
+    'Even after the power is switched off, the resistance level remains, thus allowing memristors to function like tiny memory units.',
+    'The resistance level remains.',
+  ],
+}
+const shortSamples = [...coreFixtures, ...paperFixtures].map((item) => [item.id, compileFixture(item)])
+for (const [id, expected] of Object.entries(SHORTENED)) {
+  const sample = shortSamples.find((item) => item[0] === id)[1]
+  const actual = shortenSteps(sample).map((_, index) => shortenText(sample, index + 1))
+  check(`收短 ${id} reads as a sentence at every step`, JSON.stringify(actual) === JSON.stringify(expected), JSON.stringify(actual, null, 2))
+}
+const shortProblems = shortSamples.flatMap(([id, sample]) => shortenSteps(sample).flatMap((_, index) => {
+  const step = index + 1
+  const text = shortenText(sample, step)
+  const shown = new Set(shortenLayout(sample, step).map((item) => item.index))
+  const left = shortenedAnalysis(sample, step)
+  const problems = []
+  if (text.length >= (step > 1 ? shortenText(sample, step - 1) : sample.source.sentenceText).length) problems.push('没变短')
+  if (!/^["“]?[A-Z]/.test(text) || !/[.!?]["”]?$/.test(text)) problems.push('句首句末不对')
+  if (/[,;—] ?[.;,]|\s[,.;]| {2}/.test(text)) problems.push('标点落单')
+  if (lineWidth(shortenNote(sample, step)) > LIMITS.noteLine) problems.push('讲解太长')
+  if (primaryUnits(sample).some((unit) => !left.units.some((other) => other.id === unit.id))) problems.push('主干少了成分')
+  if (left.units.some((unit) => unit.spans.some((span) => !shown.has(span.start)))) problems.push('标签指着看不见的词')
+  if (left.relations.some((relation) => ![relation.from, ...relation.to].every((unitId) => left.units.some((unit) => unit.id === unitId)))) problems.push('关系指着看不见的成分')
+  return problems.map((problem) => `${id} 第 ${step} 步 ${problem}：${text}`)
+}))
+check('收短 only ever shortens, keeps the trunk whole and leaves nothing pointing at hidden words', shortProblems.length === 0, shortProblems.join('\n  '))
+{
+  // released by vehicles 不会先剩一个 released；省了谓语的后半句留着它的状语。
+  const agent = shortSamples.flatMap(([id, sample]) => shortenSteps(sample).flat().filter((unitId) => /^by\b/.test(unitText(sample, unitId))).map((unitId) => `${id}:${unitText(sample, unitId)}`))
+  check('收短 never leaves a bare participle behind', agent.length === 0, agent.join(','))
+  const main = shortSamples.find((item) => item[0] === 'core-main')[1]
+  check('收短 says what each step put away, and when only the trunk is left', shortenNote(main, 1) === '收起了 could undermine 的条件状语'
+    && shortenNote(main, 4).endsWith('；剩下主干'), JSON.stringify([shortenNote(main, 1), shortenNote(main, 4)]))
+}
 
 const layerCycle = structuredClone(base)
 layerCycle.units.push(

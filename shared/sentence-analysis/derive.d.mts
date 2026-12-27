@@ -47,4 +47,7 @@ export function enclosesUnit(analysis: SentenceAnalysisV1, targetId: string, uni
 export function unitBubble(analysis: SentenceAnalysisV1, unitId: string): BubbleModel | null
 export function restoreSummary(analysis: SentenceAnalysisV1, restoreId: string): string | null
 export function restoreLayout(analysis: SentenceAnalysisV1, restoreId: string | null): LayoutItem[]
+export function settleLayout(analysis: SentenceAnalysisV1, items: ({ kind: 'token'; index: number; lowercase: boolean; struck?: boolean } | { kind: 'insert'; text: string })[]): LayoutItem[]
+export function briefText(text: string): string
+export function fitsLine(text: string): boolean
 export function copyText(analysis: SentenceAnalysisV1): string

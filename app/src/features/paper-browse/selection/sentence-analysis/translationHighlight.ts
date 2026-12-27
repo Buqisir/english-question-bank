@@ -56,13 +56,18 @@ function unitRanges(analysis: SentenceAnalysisV1, unit: Unit, text: string) {
   return unit.translationRanges.length > 0 ? tidy(text, unit.translationRanges) : innerRanges(analysis, unit, text)
 }
 
-function without(text: string, ranges: TextRange[], cuts: TextRange[]) {
+function subtract(text: string, ranges: TextRange[], cuts: TextRange[]) {
   let rest = ranges
   for (const cut of cuts) {
     rest = rest.flatMap(range => cut.start >= range.end || cut.end <= range.start ? [range]
       : [piece(text, range.start, Math.max(range.start, cut.start)), piece(text, Math.min(range.end, cut.end), range.end)])
   }
-  return rest.flatMap(range => {
+  return rest
+}
+
+// 划黄的几段两头不带标点。
+function without(text: string, ranges: TextRange[], cuts: TextRange[]) {
+  return subtract(text, ranges, cuts).flatMap(range => {
     const head = range.quote.length - range.quote.replace(/^[\p{P}\s]+/u, '').length
     const body = range.quote.slice(head).replace(/[\p{P}\s]+$/u, '')
     return body ? [piece(text, range.start + head, range.start + head + body.length)] : []
@@ -84,9 +89,15 @@ function mainRanges(analysis: SentenceAnalysisV1, text: string) {
 
 export function translationMarks(analysis: SentenceAnalysisV1, view: {
   focus: FocusState; scopeId: string | null; mainActive: boolean; selectedRole: GrammarFilter | null
-}): TranslationMarks {
+}, hiddenIds: string[] = []): TranslationMarks {
   const text = analysis.translation?.textZh
   if (!text) return { hits: [], kept: null }
+  if (hiddenIds.length) {
+    // 收短：收起来的成分，译文里对应的那几段也变淡，不划黄。
+    const gone = analysis.units.filter(unit => hiddenIds.includes(unit.id)).flatMap(unit => unitRanges(analysis, unit, text))
+    const { hits, kept } = translationMarks(analysis, view)
+    return { hits: without(text, hits, gone), kept: subtract(text, kept || [piece(text, 0, text.length)], gone) }
+  }
   const { focus, scopeId, mainActive, selectedRole } = view
   if (mainActive) {
     const hits = mainRanges(analysis, text)

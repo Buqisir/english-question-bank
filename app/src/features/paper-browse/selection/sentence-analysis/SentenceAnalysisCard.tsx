@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties, MutableRefObject, ReactNode } from 'react'
 import { copyText, difficulties, restoreLayout, unitText, unitDisplayLabel } from '../../../../../../shared/sentence-analysis/derive.mjs'
+import { shortenLayout, shortenedAnalysis, shortenSteps } from '../../../../../../shared/sentence-analysis/shorten.mjs'
 import type { LayoutItem, SentenceAnalysisV1 } from '../../../../../../shared/sentence-analysis/types.d.mts'
 import { useSentenceInteraction } from './useSentenceInteraction'
 import { sentenceCardView } from './sentenceCardView'
@@ -56,7 +57,7 @@ export function SentenceAnalysisCard({
 }) {
   const ready = (status === 'ok' || status === 'partial') && analysis?.status !== 'unavailable' ? analysis : null
   const interaction = useSentenceInteraction(ready)
-  const { scopePath, scopeId, focus, mainActive, logicalSubjectActive, selectedRole, open, restored, keyboard, locate, send } = interaction
+  const { scopePath, scopeId, focus, mainActive, logicalSubjectActive, selectedRole, open, restored, shortened, keyboard, locate, send } = interaction
   const clipboard = useClipboardCopy()
   // 等待第四轮（2026-11-15）：句子分析等过 10 秒，「分析中」那一行多说一句。
   const analysisSlow = useSlowWait(status === 'loading')
@@ -115,13 +116,36 @@ export function SentenceAnalysisCard({
       card.style.height = ''
     }
   }, [ready, textSize, hasPhrases, restored])
+  // 收短时外框不动，键和译文留在原处；偶尔有标签比原来多占几像素，补上，不出滚动条。
+  useLayoutEffect(() => {
+    const card = cardRef.current
+    const pane = card?.querySelector<HTMLElement>('.sa-analysis-scroll')
+    const sentence = pane?.querySelector<HTMLElement>('.sa-sentence-wrap')
+    if (!card || !pane || !sentence || !shortened) return undefined
+    let frame = 0
+    const observer = new ResizeObserver(() => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => {
+        const missing = pane.scrollHeight - pane.clientHeight
+        if (missing > 1) card.style.height = `${card.offsetHeight + missing}px`
+      })
+    })
+    observer.observe(sentence)
+    return () => {
+      cancelAnimationFrame(frame)
+      observer.disconnect()
+    }
+  }, [shortened])
   const flags = useMemo(() => {
     if (!ready) return []
     return visibleFlags(ready, difficulties(ready), scopeId)
   }, [ready, scopeId])
-  const layout = useMemo<LayoutItem[]>(() => (ready ? restoreLayout(ready, restored) : []), [ready, restored])
+  const steps = useMemo(() => (ready ? shortenSteps(ready).length : 0), [ready])
+  // 收短后标签、划线、讲解都照眼前剩下的词来；整句的分析留给译文和难点切换。
+  const shown = useMemo(() => (ready && shortened ? shortenedAnalysis(ready, shortened) : ready), [ready, shortened])
+  const layout = useMemo<LayoutItem[]>(() => (!ready ? [] : shortened ? shortenLayout(ready, shortened) : restoreLayout(ready, restored)), [ready, restored, shortened])
 
-  const { flagIndex, bubble, announcement, activeRestore } = sentenceCardView(ready, flags, interaction)
+  const { flagIndex, bubble, announcement, activeRestore } = sentenceCardView(ready, shown, flags, interaction)
   const reset = () => send({ type: 'reset' })
   const selectUnit = (unitId: string) => send({ type: 'select-unit', unitId })
   const enter = (unitId: string) => send({ type: 'enter', unitId })
@@ -189,6 +213,18 @@ export function SentenceAnalysisCard({
               <Button tone="subtle" size="sm" icon={<ChevronRight size={16} />} label="下一个难点" onMouseDown={(event) => event.preventDefault()} onClick={() => step(1)} />
             </div>
           ) : null}
+          {/* 一个位置管到底：一步步收，收到主干后同一处再点放回来。 */}
+          {ready && steps > 0 ? (
+            <Button
+              tone="subtle"
+              size="sm"
+              className="sa-shorten-btn"
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => send({ type: 'shorten', to: shortened < steps ? shortened + 1 : 0 })}
+            >
+              {!shortened ? '收短' : shortened < steps ? '再收一层' : '放回来'}
+            </Button>
+          ) : null}
           {ready ? (
             <Button
               tone="subtle"
@@ -237,7 +273,7 @@ export function SentenceAnalysisCard({
         <>
           <div className="sa-analysis-scroll" role="region" aria-label="句子分析内容" tabIndex={0}>
           <AnnotatedSentence
-            analysis={ready}
+            analysis={shown || ready}
             focus={focus}
             mainActive={mainActive}
             logicalSubjectActive={logicalSubjectActive}
@@ -253,7 +289,7 @@ export function SentenceAnalysisCard({
             onKeyboard={(active) => send({ type: 'keyboard', active })}
             locate={focus.kind === 'main' ? locate : 0}
             layout={layout}
-            layoutKey={restored || ''}
+            layoutKey={restored || (shortened ? `shorten:${shortened}` : '')}
             flags={flags}
             openFlagId={open?.kind === 'flag' ? open.id : null}
             onFlag={selectFlag}
@@ -261,18 +297,18 @@ export function SentenceAnalysisCard({
             detailHost={detailHost}
             onRelayout={refit}
             bubble={bubble}
-            onBubbleAction={() => interaction.toggleRestore(bubble?.model.restore?.id)}
+            onBubbleAction={() => (bubble?.resting ? send({ type: 'shorten', to: 0 }) : interaction.toggleRestore(bubble?.model.restore?.id))}
           />
           {status === 'partial' && ready.gaps && ready.gaps.length > 0 ? (
             <p className="sa-status">部分结构未能分析：{ready.gaps.join('、')}</p>
           ) : null}
           </div>
           <div className="sa-detail-row">
-            <GrammarLegend analysis={ready} scopeId={scopeId} selected={selectedRole}
+            <GrammarLegend analysis={shown || ready} scopeId={scopeId} selected={selectedRole}
               onSelect={(role) => send({ type: 'role', role })} />
             <div ref={setDetailHost} className="sa-detail-slot" />
           </div>
-          {ready.translation ? <TranslationBlock analysis={ready} text={ready.translation.textZh} marks={translationMarks(ready, interaction)} /> : null}
+          {ready.translation ? <TranslationBlock analysis={ready} text={ready.translation.textZh} marks={translationMarks(ready, interaction, shortened ? shortenSteps(ready).slice(0, shortened).flat() : [])} /> : null}
         </>
       ) : null}
 

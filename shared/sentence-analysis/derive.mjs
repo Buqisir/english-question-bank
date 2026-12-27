@@ -801,7 +801,7 @@ const RESTORE_FOR = {
   'double-comparative': ['rewrite', 'normal-order'],
 }
 
-function fitsLine(text) {
+export function fitsLine(text) {
   return lineWidth(text) <= LIMITS.noteLine
 }
 
@@ -961,7 +961,7 @@ const NOT_THAT = /^(that|if|whether|because|as|["“‘'(])/i
 const NOUN_CLAUSE_ROLES = ['subject', 'object', 'predicative']
 const CLAUSE_LINKS = { that: '只起引导作用', whether: '表示「是否」', if: '表示「是否」' }
 
-function briefText(text) {
+export function briefText(text) {
   const words = text.split(/\s+/)
   return words.length > 7 ? `${words.slice(0, 4).join(' ')} … ${words.slice(-2).join(' ')}` : text
 }
@@ -1181,7 +1181,6 @@ export function restoreSummary(analysis, restoreId) {
 
 export function restoreLayout(analysis, restoreId) {
   const { tokens } = analysis
-  const text = analysis.source.sentenceText
   const restore = restoreId ? analysis.restores.find((item) => item.id === restoreId) : null
   const scope = restore ? indexUnits(analysis).get(restore.scopeId) : null
   const items = []
@@ -1208,6 +1207,14 @@ export function restoreLayout(analysis, restoreId) {
       if (position >= 0) items.splice(position, 0, { kind: 'token', index, lowercase: false, struck: true })
     }
   }
+  return settleLayout(analysis, items)
+}
+
+// Spaces and the opening capital for a sentence whose words were moved, added
+// or taken away.
+export function settleLayout(analysis, items) {
+  const { tokens } = analysis
+  const text = analysis.source.sentenceText
   const shown = (item) => (item.kind === 'insert' ? item.text : tokens[item.index].text)
   const capital = /^[A-Z]/.test(tokens[0]?.text || '')
   return items.map((item, position) => {
