@@ -1,16 +1,25 @@
 import { difficultyBubble, unitBubble, restoreSummary, restoreText, focusView, unitText, unitDisplayLabel } from '../../../../../../shared/sentence-analysis/derive.mjs'
 import type { Difficulty, SentenceAnalysisV1, BubbleModel } from '../../../../../../shared/sentence-analysis/types.d.mts'
+import { shortenNote, shortenSteps, shortenText } from '../../../../../../shared/sentence-analysis/shorten.mjs'
 import { legendLabel } from './sentencePresentation.ts'
 import type { interactionView } from './sentenceInteraction'
 
-export type SentenceBubble = { key: string; model: BubbleModel; unitId: string; flagId: string | null; restored: boolean }
+export type SentenceBubble = { key: string; model: BubbleModel; unitId: string; flagId: string | null; restored: boolean; resting?: boolean }
 
-export function sentenceCardView(ready: SentenceAnalysisV1 | null, flags: Difficulty[], view: ReturnType<typeof interactionView>) {
-  const { open, focus, restored, selectedRole, mainActive } = view
+/** whole 是整句的分析；ready 是眼前这句的（收短后只剩看得见的成分）。 */
+export function sentenceCardView(whole: SentenceAnalysisV1 | null, ready: SentenceAnalysisV1 | null, flags: Difficulty[], view: ReturnType<typeof interactionView>) {
+  const { open, focus, restored, selectedRole, mainActive, shortened, scopeId } = view
   const activeRestore = ready?.restores.find(item => item.id === restored)
   const flagIndex = open?.kind === 'flag' ? flags.findIndex((flag) => flag.id === open.id) : -1
   const bubble: SentenceBubble | null = (() => {
-    if (!ready || !open) return null
+    if (!ready) return null
+    if (whole && shortened && !open && !mainActive && !selectedRole && !scopeId) {
+      return { key: `shorten:${shortened}`, unitId: '', flagId: null, restored: false, resting: true,
+        model: { title: '', body: shortenNote(whole, shortened), relation: '', relationTargetId: null, uncertain: false,
+          // 收到主干时卡头那枚键就是「放回来」，这里不再重复。
+          restore: shortened < shortenSteps(whole).length ? { id: '', label: '放回来', kindLabel: '' } : null } }
+    }
+    if (!open) return null
     if (open.kind === 'flag') {
       const flag = flags[flagIndex]
       if (!flag) return null
@@ -32,6 +41,7 @@ export function sentenceCardView(ready: SentenceAnalysisV1 | null, flags: Diffic
       return restore ? `${restore.kind === 'antecedent' ? '局部代入' : '已还原'}：${restoreText(ready, restore)}` : ''
     }
     const relationOnly = bubble && !bubble.flagId && !bubble.model.body && !bubble.model.restore && !bubble.model.uncertain
+    if (whole && bubble?.resting) return `${shortened >= shortenSteps(whole).length ? '主干' : '收短后'}：${shortenText(whole, shortened)}`
     if (bubble && !relationOnly) return `${bubble.model.title}${bubble.model.uncertain ? '（不确定）' : ''}：${bubble.model.body}`
     if (selectedRole && focus.kind === 'main') return `查看${legendLabel(ready, selectedRole)}`
     if (focus.kind === 'unit') {

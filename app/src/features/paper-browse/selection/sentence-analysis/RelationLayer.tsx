@@ -342,6 +342,9 @@ export function RelationLayer({
         // Same beats as the words: hold, travel, rest.
         glide = path.animate(frames.map(({ offset, easing }, at) => ({
           transform: at < frames.length - 2 ? start : 'translate(0px, 0px) scaleX(1)', offset, easing,
+          // The words move by `left`, on the main thread. A transform alone runs on the compositor and
+          // gets a frame or two ahead of them; a property it cannot take keeps both on one clock.
+          left: at < frames.length - 2 ? '1px' : '0px',
         })), timing)
       }
       if (clock.currentTime !== null) glide.currentTime = clock.currentTime

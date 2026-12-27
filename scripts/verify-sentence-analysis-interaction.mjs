@@ -72,6 +72,32 @@ check('restoration is one step: the words that go and the words that come share 
   assert.equal(state.restored, 'restore')
   assert.equal(reduce(state, { type: 'back' }).restored, null)
 })
+check('收短 steps, survives reading a part, and gives way to 还原 and the difficulty stepper', () => {
+  let state = reduce(selected, { type: 'shorten', to: 1 })
+  assert.equal(state.shortened, 1)
+  assert.equal(state.selection.kind, 'none')
+  state = reduce(state, { type: 'select-unit', unitId: unit.id })
+  assert.equal(state.shortened, 1)
+  assert.equal(reduce(state, { type: 'main' }).shortened, 1)
+  assert.equal(reduce(state, { type: 'restore', to: 'restore' }).shortened, 0)
+  assert.equal(reduce(state, { type: 'select-flag', unitId: unit.id, flagId: 'flag', step: true }).shortened, 0)
+  state = reduce(state, { type: 'escape' })
+  assert.equal(state.shortened, 1)
+  assert.equal(canEscape(state), true)
+  state = reduce(state, { type: 'escape' })
+  assert.equal(state.shortened, 0)
+  assert.equal(canEscape(state), false)
+})
+check('收短 sets the Chinese of what was put away back a step', () => {
+  const text = analysis.translation.textZh
+  const gone = analysis.units.filter(item => item.role === 'attributive' && item.translationRanges.length)
+  assert.ok(gone.length)
+  const view = { focus: { kind: 'main' }, scopeId: null, mainActive: false, selectedRole: null }
+  const { kept, hits } = translationMarks(analysis, view, gone.map(item => item.id))
+  assert.deepEqual(hits, [])
+  for (const item of gone.flatMap(entry => entry.translationRanges)) assert.ok(kept.every(range => range.end <= item.start || range.start >= item.end))
+  assert.ok(kept.some(range => range.end === text.length))
+})
 check('logical subject wins over the selected nonfinite structure and toggles off', () => {
   const data = sample('object-complement')
   const relation = data.relations.find(item => item.kind === 'logical-subject')

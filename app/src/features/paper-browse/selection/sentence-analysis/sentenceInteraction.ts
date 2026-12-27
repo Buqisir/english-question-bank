@@ -13,6 +13,8 @@ export type SentenceInteraction = {
   selection: Selection
   logicalSubjectActive: boolean
   restored: string | null
+  /** 收短到第几步，0 是原句。点成分、看主句时留着；还原和切换难点先放回原句。 */
+  shortened: number
   keyboard: boolean
   locate: number
 }
@@ -30,11 +32,12 @@ export type SentenceAction =
   | { type: 'keyboard'; active: boolean }
   | { type: 'logical-subject' }
   | { type: 'restore'; to: string | null }
+  | { type: 'shorten'; to: number }
   | { type: 'escape' }
 
 export function initialInteraction(): SentenceInteraction {
   return { scopePath: [], selection: { kind: 'none' }, logicalSubjectActive: false,
-    restored: null, keyboard: false, locate: 0 }
+    restored: null, shortened: 0, keyboard: false, locate: 0 }
 }
 
 function clearSelection(state: SentenceInteraction): SentenceInteraction {
@@ -52,7 +55,7 @@ export function interactionView(state: SentenceInteraction) {
 }
 
 export function canEscape(state: SentenceInteraction) {
-  return state.scopePath.length > 0 || state.selection.kind !== 'none' || Boolean(state.restored)
+  return state.scopePath.length > 0 || state.selection.kind !== 'none' || Boolean(state.restored) || state.shortened > 0
 }
 
 // All input routes share the same transitions. Presentation and geometry never
@@ -67,7 +70,7 @@ export function reduceInteraction(state: SentenceInteraction, action: SentenceAc
     }
     case 'select-flag': {
       const same = !action.step && state.selection.kind === 'unit' && state.selection.flagId === action.flagId
-      return { ...clearSelection(state), keyboard: action.step ? false : state.keyboard,
+      return { ...clearSelection(state), keyboard: action.step ? false : state.keyboard, shortened: action.step ? 0 : state.shortened,
         selection: same ? { kind: 'none' } : { kind: 'unit', unitId: action.unitId, flagId: action.flagId } }
     }
     case 'enter': {
@@ -93,12 +96,14 @@ export function reduceInteraction(state: SentenceInteraction, action: SentenceAc
       : { ...clearSelection(state), selection: { kind: 'unit', unitId: action.focus.unitId, flagId: null } }
     case 'keyboard': return { ...state, keyboard: action.active }
     case 'logical-subject': return { ...state, logicalSubjectActive: !state.logicalSubjectActive }
-    case 'restore': return { ...state, restored: action.to }
+    case 'restore': return { ...state, restored: action.to, shortened: action.to ? 0 : state.shortened }
+    case 'shorten': return { ...clearSelection(state), scopePath: [], shortened: action.to }
     case 'escape': {
       const view = interactionView(state)
       if (state.scopePath.length && view.focus.kind === 'main' && !view.selectedRole && !view.open && !state.restored) {
         return { ...clearSelection(state), scopePath: state.scopePath.slice(0, -1) }
       }
+      if (state.selection.kind === 'none' && !state.restored && state.shortened) return { ...state, shortened: 0 }
       return canEscape(state) ? { ...clearSelection(state), keyboard: true } : state
     }
   }

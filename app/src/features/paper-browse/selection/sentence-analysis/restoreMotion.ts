@@ -8,6 +8,12 @@ import { Component } from 'react'
  * 只有不会撞上别的词才平移，所以整段里没有两个词叠在一起，也没有词斜着飞过别的行。
  */
 const RESTORE_MS = 820
+/** 走得远的多给一点时间：超过 200px 起每像素加 0.6ms，最多到 1080ms，快慢感觉才一样。 */
+const FAR = 200
+const FAR_MS = 0.6
+const FAR_MAX_MS = 1080
+/** 走得远时后到的词再等一等，等前面的词差不多停稳。 */
+const FAR_IN_START = 0.74
 const EASE_IN_OUT = 'cubic-bezier(0.45, 0, 0.25, 1)'
 /** 让：占前 38%。 */
 const OUT_END = 0.38
@@ -143,12 +149,20 @@ export function playReorder(root: HTMLElement, host: HTMLElement, snapshot: Sent
   const oldLine = lineOf(snapshot.tokens)
   const newLine = lineOf(new Map(words.map(({ index, after }) => [index, after])))
   const gliding = inOrder(words.filter(({ index }) => oldLine.get(index) === newLine.get(index)).map(({ index, after }) => ({ index, from: place.get(index) as number, width: after.width })))
-  const timing: KeyframeAnimationOptions = { duration: RESTORE_MS, easing: 'linear', fill: 'both' }
+  // 前面换了词的标点不自己走：一个句号单独横穿整行，看着像飞虫。它在落点淡进来。
+  words.forEach(({ index, node }, at) => {
+    const before = snapshot.order[(place.get(index) ?? 0) - 1]
+    if (/^[\p{P}]+$/u.test(node.firstChild?.textContent || '') && before !== words[at - 1]?.index) gliding.delete(index)
+  })
+  const farthest = Math.max(0, ...words.map(({ index, after, before }) => (gliding.has(index) && before ? Math.abs(before.left - after.left) : 0)))
+  const duration = Math.round(Math.min(FAR_MAX_MS, RESTORE_MS + Math.max(0, farthest - FAR) * FAR_MS))
+  const inStart = IN_START + (FAR_IN_START - IN_START) * (duration - RESTORE_MS) / (FAR_MAX_MS - RESTORE_MS)
+  const timing: KeyframeAnimationOptions = { duration, easing: 'linear', fill: 'both' }
   const animations: Animation[] = []
   const arrive = (node: HTMLElement) => {
     node.dataset.saArrive = ''
     animations.push(node.animate([
-      { opacity: 0 }, { opacity: 0, offset: IN_START, easing: 'ease-out' }, { opacity: 1 },
+      { opacity: 0 }, { opacity: 0, offset: inStart, easing: 'ease-out' }, { opacity: 1 },
     ], timing))
   }
   for (const { node, index, after, before } of words) {
@@ -156,7 +170,8 @@ export function playReorder(root: HTMLElement, host: HTMLElement, snapshot: Sent
       arrive(node)
       continue
     }
-    const dx = before.left - after.left
+    // 对右边：句首的词换成大写会宽几像素，多出来的那点朝外，不挤后面的词。
+    const dx = before.right - after.right
     const dy = (before.top + before.bottom - after.top - after.bottom) / 2
     if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) continue
     node.dataset.saMove = ''
@@ -188,6 +203,6 @@ export function playReorder(root: HTMLElement, host: HTMLElement, snapshot: Sent
   }
   // Washes and underlines read this to ride along (RelationLayer).
   root.dataset.saMoving = ''
-  const finish = window.setTimeout(() => { clear(); onDone() }, RESTORE_MS + 20)
+  const finish = window.setTimeout(() => { clear(); onDone() }, duration + 20)
   return () => { window.clearTimeout(finish); clear() }
 }
