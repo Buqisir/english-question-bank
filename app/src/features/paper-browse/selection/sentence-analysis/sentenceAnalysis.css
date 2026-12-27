@@ -93,6 +93,9 @@
   scrollbar-color: var(--eqb-color-border-strong) transparent;
   overscroll-behavior: contain;
   overflow-anchor: none;
+  /* 左右各借 6px，焦点框不贴着字，也不被裁掉；正文位置不变。 */
+  margin-inline: -6px;
+  padding-inline: 6px;
 }
 
 .sa-analysis-scroll:focus-visible {
@@ -178,9 +181,10 @@
   cursor: default;
 }
 
-.sa-sentence:focus-visible {
-  outline: 2px solid var(--sa-ink);
-  outline-offset: 4px;
+/* 键盘走到原句时框住整块；已经点亮了某个成分，亮处就是位置，不再套一圈框。 */
+.sa-analysis-scroll:has(.sa-sentence[data-sa-focus="main"]:focus-visible) {
+  outline: 2px solid var(--eqb-color-action);
+  outline-offset: -2px;
   border-radius: 8px;
 }
 
@@ -999,22 +1003,30 @@ from { opacity: 0; }
   overscroll-behavior: contain;
   scrollbar-width: thin;
 }
-/* 一块地方，有解释才有底色；没点开时什么都不画，不留一块空灰底。 */
+/* 解释和「看内部」是同一句话的两半，挨着排在图例后面，中间一条细线隔开；没点开时什么都不画。 */
 .sa-detail-strip {
+  position: relative;
   box-sizing: border-box;
   flex: 1 1 auto;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, auto) auto;
+  justify-content: start;
   align-items: center;
   /* 一句解释就一行高，不撑满给长解释留的地方。 */
   min-height: 32px;
-  border-radius: var(--eqb-radius-control);
-  background: var(--eqb-color-bg);
-  transition: background-color var(--sa-read) var(--sa-ease-read);
+  padding-left: 4px;
 }
-.sa-detail-strip:not(:has(.sa-bubble-docked)) {
-  background-color: transparent;
+.sa-detail-strip::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: calc(50% - 10px);
+  width: 1px;
+  height: 20px;
+  background: var(--eqb-color-border);
+  transition: opacity var(--sa-read) var(--sa-ease-read);
 }
+.sa-detail-strip:not(:has(.sa-bubble-docked, .sa-layer-nav))::before { opacity: 0; }
 @keyframes sa-text-in { from { opacity: 0; } }
 @keyframes sa-text-out { from { opacity: 1; } }
 /* The live text and the echo of the previous one share one cell, so a switch cross-fades in place instead of blinking through empty. */
@@ -1024,9 +1036,12 @@ from { opacity: 0; }
   grid-column: 1;
   justify-self: start;
 }
-/* Rests at opacity 0, so with motion reduced it is simply gone. */
+/* Rests at opacity 0, so with motion reduced it is simply gone. Out of flow:
+   a long old line must not hold the new line's button away from its words. */
 .sa-detail-strip .sa-bubble-echo {
   display: block;
+  position: absolute;
+  grid-column: 1 / auto;
   min-width: 0;
   padding: 4px 8px;
   color: var(--sa-ink);
@@ -1063,15 +1078,16 @@ from { opacity: 0; }
    so the measured slot and the live strip could disagree. */
 .sa-detail-strip :is(.sa-bubble-docked, .sa-bubble-echo) > * { vertical-align: top; }
 .sa-detail-strip :is(.sa-bubble-docked, .sa-bubble-echo) > * + * { margin-left: 8px; }
-/* 看内部 and 返回 occupy the same spot at the strip's right end, 返回 last. */
+/* 看内部 / 返回 follow the words they belong to. */
 .sa-layer-nav {
+  position: relative;
   grid-row: 1;
   grid-column: 2;
-  justify-self: end;
+  animation: sa-text-in var(--sa-read) var(--sa-ease-read);
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 0 4px 0 8px;
+  padding: 0 4px;
   white-space: nowrap;
 }
 /* Logical-subject actions remain mint; the target has its own dashed cue. */
@@ -1147,6 +1163,10 @@ from { opacity: 0; }
   .sa-detail-row > * { grid-area: 1 / 1; min-width: 0; }
   .sa-detail-row > .sa-legend { margin-left: -4px; z-index: 1; transition: opacity var(--sa-fast) var(--sa-ease-hover); }
   .sa-detail-row:has(.sa-bubble-docked, .sa-enter-action) > .sa-legend { opacity: 0; visibility: hidden; }
+  /* 这一行只剩解释，前面没有图例可隔，字贴齐正文左缘。 */
+  .sa-detail-strip { padding-left: 0; }
+  .sa-detail-strip::before { display: none; }
+  .sa-detail-strip :is(.sa-bubble-docked, .sa-bubble-echo) { padding-left: 0; }
   /* 进了内部、还没点成分时，这一行留给图例；返回走卡头的「原句」。 */
   .sa-detail-row:not(:has(.sa-bubble-docked, .sa-enter-action)) .sa-detail-strip { visibility: hidden; }
 }

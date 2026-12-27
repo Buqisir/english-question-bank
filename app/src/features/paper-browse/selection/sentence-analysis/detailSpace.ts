@@ -7,7 +7,7 @@ type Piece = { className: string; text: string }
 
 const MAX_HEIGHT = 60
 const MIN_HEIGHT = 32
-// Layer buttons sit outside the explanation bubble, at the slot's right end.
+// Layer buttons sit outside the explanation bubble, right behind it.
 const NAV = 'sa-layer-btn'
 const BACK: Piece = { className: `sa-bubble-action ${NAV} sa-back-action`, text: '← 返回' }
 const ENTER: Piece = { className: `sa-bubble-action ${NAV} sa-enter-action`, text: '看内部 →' }

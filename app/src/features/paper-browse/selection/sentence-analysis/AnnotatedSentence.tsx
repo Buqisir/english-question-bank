@@ -656,10 +656,9 @@ export function AnnotatedSentence({
           {detailContent}
         </div>
         ) : null}
-        {/* The way in and the way out share the strip's right end, so entering
-            and returning never move the pointer. */}
+        {/* The way in and the way out sit right behind the words they belong to. */}
         {layerNav ? (
-          <span className="sa-layer-nav" role="group" aria-label="阅读层级">
+          <span key={`nav:${focusId}:${scopeId}`} className="sa-layer-nav" role="group" aria-label="阅读层级">
             {enterAction ? (
               <button type="button" className="sa-bubble-action sa-layer-btn sa-enter-action" aria-label="看内部成分"
                 onMouseDown={(event) => event.preventDefault()}
