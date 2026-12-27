@@ -260,8 +260,8 @@
 
 - 这是什么：conveyor belt 是工厂里的“传送带”。海水有冷有热、有咸有淡，密度不同，会推动全球的海水缓慢流动，科学家用传送带来比喻它。
 - 看完要明白：冷水下沉、暖水上浮，海水像传送带一样慢慢转。
-- 画面：A long tank of ocean is shown cut open like a landscape. At the icy left end cold water sinks beside an iceberg to the bottom, creeps along the sea floor as a wide band, rises at the warm right end with palms and flows back at the surface; a turtle and a bottle ride on it like on a factory belt.
-- 不要：No globe, no map, no arrows, no figures, no people, no writing.
+- 画面：The sea is cut open like a tank. In the water runs one huge endless conveyor belt made of wavy water, turning on two big rollers. Its upper side lies at the surface and carries a turtle, a small boat and a drifting bottle from a sunny palm beach towards an iceberg; its lower side lies on the sea floor in the dark and carries two deep-sea fish and a crab back the other way.
+- 不要：No arrows, no factory, no people, no writing.
 
 ## 38. 冰川前的软泥（zhejiang-shengzhou-2025-12-gaokao-subject-adaptability-exam-v2-32）
 
