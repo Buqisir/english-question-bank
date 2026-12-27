@@ -408,13 +408,15 @@ export type PaperVocabulary = {
   items: PaperVocabularyItem[]
 }
 
-export async function fetchPaperVocabulary(paperId: string, version: string | null, signal: AbortSignal): Promise<PaperVocabulary | null> {
+/** null：还没整理到；'out-of-scope'：这份卷不收词汇，以后也不会有。 */
+export async function fetchPaperVocabulary(paperId: string, version: string | null, signal: AbortSignal): Promise<PaperVocabulary | 'out-of-scope' | null> {
   const params = new URLSearchParams(version ? { version } : {})
   const query = params.size ? `?${params}` : ''
   const response = await apiFetch(`/api/paper-dictionary/papers/${encodeURIComponent(paperId)}/vocabulary${query}`, { signal })
   if (response.status === 404) {
     const error = await apiErrorFromResponse(response)
     if (error.code === 'PAPER_VOCABULARY_NOT_INDEXED') return null
+    if (error.code === 'PAPER_VOCABULARY_OUT_OF_SCOPE') return 'out-of-scope'
     throw error
   }
   if (!response.ok) throw await apiErrorFromResponse(response)

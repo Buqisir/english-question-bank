@@ -130,7 +130,7 @@ export function PaperVocabularyPage({ paperId, version, shellNav, onBack, onOpen
   const [attempt, setAttempt] = useState(0)
   // 结果带上是哪一次请求的：换卷、重试时旧结果自动作废，不在 effect 里先清空。
   const requestKey = `${paperId}|${version ?? ''}|${attempt}`
-  const [result, setResult] = useState<{ key: string; data?: PaperVocabulary | null; error?: string }>({ key: '' })
+  const [result, setResult] = useState<{ key: string; data?: PaperVocabulary | 'out-of-scope' | null; error?: string }>({ key: '' })
   const [filter, setFilter] = useState<PaperVocabularyCategory | 'all'>('all')
   const [sortMode, setSortMode] = useState<SortMode>('paper')
   const [printMode, setPrintMode] = useState<PrintMode>('full')
@@ -152,9 +152,10 @@ export function PaperVocabularyPage({ paperId, version, shellNav, onBack, onOpen
     return () => controller.abort()
   }, [paperId, version, requestKey])
   const current = result.key === requestKey ? result : null
-  const data = current?.data
+  const outOfScope = current?.data === 'out-of-scope'
+  const data = current?.data === 'out-of-scope' ? undefined : current?.data
   const error = current?.error ?? ''
-  const settled = data !== undefined || Boolean(error)
+  const settled = current?.data !== undefined || Boolean(error)
 
   useEffect(() => {
     // 打印完回到完整版，免得下次在屏幕上看到的还是紧凑版的样子。
@@ -222,7 +223,8 @@ export function PaperVocabularyPage({ paperId, version, shellNav, onBack, onOpen
             options={[{ value: 'words', label: '词表' }, { value: 'report', label: '词汇报告' }]} onChange={openTab} />
           {tab === 'report' && reportReady && !printBlocked && <Button tone="strong" className="paper-vocabulary-print" onClick={() => window.print()}>打印 A4</Button>}
         </header>
-        {tab === 'report' && <PaperVocabReportView paperId={paperId} version={version} title={title ?? '本卷'} onReady={setReportReady} />}
+        {outOfScope && <EmptyState>这份卷不在词汇整理范围</EmptyState>}
+        {tab === 'report' && !outOfScope && <PaperVocabReportView paperId={paperId} version={version} title={title ?? '本卷'} scopeKnown={settled} onReady={setReportReady} />}
         {tab === 'report' && reportReady && printBlocked && <Notice kind="info">这个应用里不能打印，用系统浏览器打开再打印</Notice>}
         {tab === 'words' && <>
         {!settled && <SkeletonGate pending label="正在整理本卷词汇" skeleton={<>
