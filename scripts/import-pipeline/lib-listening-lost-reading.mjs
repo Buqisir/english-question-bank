@@ -27,6 +27,8 @@ const LOST = 'READING_BEFORE_FIRST_HEAD'
 const NEAREST_WORD_SECONDS = 1.5
 const READING_MATCH = 0.8
 const SAME_LENGTH = 0.94
+// An old edge on speech moves out at most this far; further may let in another reading or the next segment.
+const WIDEN_SECONDS = 1.5
 const METHODS = new Set(['asr_source_comparison', 'agent_asr_comparison', 'retained_navigation'])
 
 const readJson = file => JSON.parse(readFileSync(file, 'utf8'))
@@ -68,7 +70,8 @@ export function restoreLostReadings({ directory, findings, loaded, subject, recu
   if (!METHODS.has(old.method)) fail(`听力审查方式是 ${old.method}，不能按识别稿补回`)
   const wanted = new Map(findings.map(finding => [finding.detail?.segmentId, finding]))
   if (wanted.size !== findings.length) fail('同一段写了两条改法')
-  const heard = [...ownerHeardSegments(directory, old)].filter(([segmentId]) => wanted.has(segmentId) || recut.has(segmentId))
+  const ear = ownerHeardSegments(directory, old)
+  const heard = [...ear].filter(([segmentId]) => wanted.has(segmentId) || recut.has(segmentId))
   if (heard.length) fail(heard.map(([segmentId, reason]) => `${segmentId}：${reason}`).join('；'))
   const notes = old.evidence.filter(item => item.kind === 'review_notes').map(item => readJson(path.join(directory, item.path)))
     .find(record => record.schemaVersion === LISTENING_RULE_EVIDENCE_VERSION)
@@ -97,11 +100,13 @@ export function restoreLostReadings({ directory, findings, loaded, subject, recu
       if (recut.has(group.segmentId) && found?.decision === 'usable') return fresh.groups.find(item => item.segmentId === group.segmentId)
       if (finding) return restored({ group, floor: Math.max(0, ...old.groups.slice(0, index).map(item => item.playback?.endSeconds ?? 0)), found: lost(found, group.playback), finding, streams, pauses: silence.pauses })
       if (group.occurrences.some(occurrence => occurrence.evidencePaths.some(file => !kept.has(file)))) {
-        fail(`${group.segmentId} 引用的识别稿没能带进重放`)
+        // Notes are never replayed, so a segment the Owner listened to always stops here.
+        fail(ear.has(group.segmentId) ? `${group.segmentId}：${ear.get(group.segmentId)}` : `${group.segmentId} 引用的识别稿没能带进重放`)
       }
       return untouched({ group, found, streams, pauses: silence.pauses })
     })
     for (const segmentId of wanted.keys()) if (!old.groups.some(group => group.segmentId === segmentId)) fail(`听力分段里没有 ${segmentId}`)
+    assertApart(groups)
     const review = { ...fresh, method: 'agent_asr_comparison', groups }
     validateListeningReview(result.attempt, review, subject, transcript, audio)
     const aligned = alignReviewedListeningSentences(loaded.materialization, review, file => readJson(path.join(result.attempt, file)))
@@ -120,6 +125,15 @@ export function restoreLostReadings({ directory, findings, loaded, subject, recu
       : [{ segmentId: group.segmentId, from: old.groups[i].playback, to: group.playback }])
     return { review, moved, added, dropped: old.evidence.map(item => item.path).filter(file => !kept.has(file)), aligned }
   } finally { rmSync(output, { recursive: true, force: true }) }
+}
+
+/** A clip that moved out must still stay clear of the segments around it. */
+export function assertApart(groups) {
+  let end = 0
+  for (const { segmentId, playback } of groups) {
+    if (playback && playback.startSeconds < end) fail(`${segmentId} 的播放范围压到上一段`)
+    end = playback?.endSeconds ?? end
+  }
 }
 
 // A replay copies the retained recognition byte for byte under new names. The old names stay, because
@@ -148,8 +162,20 @@ function untouched({ group, found, streams, pauses }) {
   if (same) return rest
   if (!group.playback) return group
   // Newer cuts sit closer to the speech. Past the validator's one second the old edge comes in, never further out.
-  const near = (range, limit) => found.decision !== 'usable' ? range : { ...range,
-    startSeconds: Math.max(range.startSeconds, limit.startSeconds - 1), endSeconds: Math.min(range.endSeconds, limit.endSeconds + 1) }
+  // An old edge inside the rule's cut that falls on speech takes the rule's: the validator refuses it anyway, and it
+  // clips the last word (BUB-682, 重庆八中 segment 3 ended 0.3 seconds before "lover" did).
+  const quiet = seconds => pauses.some(pause => pause.startSeconds < seconds && seconds < pause.endSeconds)
+  const out = (edge, cut, inside) => {
+    if (!inside || quiet(edge)) return edge
+    if (Math.abs(cut - edge) > WIDEN_SECONDS) fail(`${group.segmentId} 的切点 ${edge} 秒落在人声上，规则要放宽到 ${cut} 秒，超过 ${WIDEN_SECONDS} 秒；可能带进另一遍或邻段，对照录音后再补`)
+    return cut
+  }
+  const near = (range, limit) => {
+    if (found.decision !== 'usable') return range
+    const startSeconds = Math.max(range.startSeconds, limit.startSeconds - 1), endSeconds = Math.min(range.endSeconds, limit.endSeconds + 1)
+    return { ...range, startSeconds: out(startSeconds, limit.startSeconds, startSeconds > limit.startSeconds),
+      endSeconds: out(endSeconds, limit.endSeconds, endSeconds < limit.endSeconds) }
+  }
   const playback = near(group.playback, found.playback)
   // A recognition that lost the first reading would cut it off here. More than a second goes only where nobody speaks.
   const silent = (from, to) => to - from <= 1 || pauses.some(pause => pause.startSeconds <= from && to <= pause.endSeconds)

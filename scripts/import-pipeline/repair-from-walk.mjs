@@ -508,7 +508,7 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
   restored.push(...markHeadings({ bundle, plan, fixed, skipped }))
   // 0. Structure first: a join changes the materialization every later step is bound to.
   const joins = applyStructureRepairs({ bundle, plan, documents, fixed, skipped, owner })
-  const materializationBytes = readFileSync(path.join(bundle, MATERIALIZATION_FILE))
+  const materializationBytes = readFileSync(path.join(bundle, materializationFileOf(bundle)))
   const materialization = JSON.parse(materializationBytes.toString('utf8'))
 
   // 0b. Writing-box text the prompt settles (ADR-0032) and the reviewed place of printed lines (BUB-615):
@@ -1717,6 +1717,8 @@ function freezeAndCheck({ bundle, sealed, base, applied, pageLimits }) {
       '--replay-references-from-revision', base.id], { stdio: ['ignore', 'ignore', 'inherit'] })
     if (kept.status !== 0) fail(`保留原 PDF 失败（退出 ${kept.status}）`)
   }
+  // Early answer sidecars do not name their producer, and a fresh freeze has no sealed base to replay them from.
+  if (!metadataOnly && nameReferencesProducer(bundle)) applied.reboundFiles.push(SOURCE_REFERENCES_FILE)
   if (!metadataOnly) rmSync(path.join(bundle, 'products'), { recursive: true })
   const { replanned, extraPages, strandedHeadings, headingFigures, pagesBeforeHeadings } = metadataOnly
     ? { replanned: [], extraPages: [], strandedHeadings: [], headingFigures: [] } : freezeWithReplan(bundle, pageLimits)
@@ -1801,6 +1803,10 @@ export function recordPublication(result, published) {
   if (published.unfinished?.length) result.unfinished = published.unfinished
   return result
 }
+
+/** Early imports (2026-04 绍兴) keep the captured source under another name, which the manifest gives. Steps that rewrite it still need the usual name. */
+export const materializationFileOf = bundle => existsSync(path.join(bundle, MATERIALIZATION_FILE)) ? MATERIALIZATION_FILE
+  : readJson(path.join(bundle, 'universal-source-manifest.json')).materializationPath
 
 /** @param recordingCheck a record made earlier for this old paper; it goes out with this version
  *  @param pageLimits an extra page declared for this paper's large editions, used only when the default cannot fit */

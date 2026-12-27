@@ -7,12 +7,13 @@ import { validateListeningReview } from '../../server/paper-import/listeningRevi
 import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { sentencesFollowAlignment } from '../../server/paper-import-ai/analyzeListening.mjs'
 import { alignReviewedListeningSentences } from './listening-sentence-align.mjs'
-import { restoreLostReadings, timeRestoredSentences, writeRestored } from './lib-listening-lost-reading.mjs'
+import { assertApart, restoreLostReadings, timeRestoredSentences, writeRestored } from './lib-listening-lost-reading.mjs'
 
 const spoken = 'Bright birds gather beside our quiet river while travelers can buy lunch for twenty dollars before seven. We enjoy the peaceful village over there.'
 const segmentId = 'listening-text-6'
 const transcript = [{ segmentId, questionNumbers: [6, 7], text: `M: ${spoken}` }]
 const evidencePath = 'listening-review-evidence/old-apple.json'
+const ownerPath = 'listening-review-evidence/owner-listening-x.json'
 const secondReading = { startSeconds: 13, endSeconds: 21.5 }
 
 // Tone where someone speaks: readings at 3–10.2 s and 13.5–20.7 s, quiet elsewhere.
@@ -41,7 +42,7 @@ const firstReading = (text, pause) => {
   return [reading(text.slice(0, cut), 3), reading(text.slice(cut + 1), 8.4 + pause)]
 }
 
-function paper(t, { firstHead = 'Blazing', announced = false, pause = 0, method = 'retained_navigation', playback = secondReading, ranges = [secondReading], heard = 'both' } = {}) {
+function paper(t, { firstHead = 'Blazing', announced = false, pause = 0, method = 'retained_navigation', playback = secondReading, ranges = [secondReading], heard = 'both', owner = false } = {}) {
   const directory = mkdtempSync(path.join(tmpdir(), 'lost-reading-test-'))
   t.after(() => rmSync(directory, { recursive: true, force: true }))
   const audio = wave(pause)
@@ -64,7 +65,12 @@ function paper(t, { firstHead = 'Blazing', announced = false, pause = 0, method 
       window: { startSeconds: 0, endSeconds: 30 },
       settings: { engine: 'Apple SpeechAnalyzer/1', model: 'm', language: 'en', vad: false, computeType: 'x' } }],
     groups: [{ segmentId, questionNumbers: [6, 7], decision: 'usable', reason: 'old', limits: ['x'], playback,
-      occurrences: ranges.map(range => ({ ...range, evidencePaths: [evidencePath] })) }] }
+      occurrences: ranges.map(range => ({ ...range, evidencePaths: [evidencePath, ...(owner ? [ownerPath] : [])] })) }] }
+  if (owner) {
+    const note = Buffer.from(JSON.stringify({ status: 'x' }))
+    writeFileSync(path.join(directory, ownerPath), note)
+    review.evidence.push({ path: ownerPath, sha256: sha256(note), byteLength: note.length, kind: 'review_notes', window: null, settings: null })
+  }
   writeFileSync(path.join(directory, 'listening-review-v1.json'), JSON.stringify(review))
   const run = (startSeconds, segment = segmentId, copies = 1) => restoreLostReadings({ directory, loaded: { materialization }, subject,
     findings: Array.from({ length: copies }, () => ({ key: 'k', detail: { segmentId: segment, startSeconds } })) })
@@ -111,6 +117,23 @@ test('a segment nobody named is not cut down to its second reading when the reco
   const playback = { startSeconds: 2, endSeconds: 21.7 }
   const { directory, subject, loaded } = paper(t, { heard: 'second', method: 'asr_source_comparison', playback })
   assert.throws(() => restoreLostReadings({ directory, loaded, subject, findings: [] }), /剪掉的地方有人声/u)
+})
+
+test('an old edge on speech moves out to the rule\'s cut, never far, never where the Owner listened (BUB-682)', t => {
+  const cut = (endSeconds, extra) => {
+    const playback = { startSeconds: 2, endSeconds }
+    const { directory, subject, loaded } = paper(t, { firstHead: 'Bright', method: 'asr_source_comparison', playback, ranges: [playback], ...extra })
+    return () => restoreLostReadings({ directory, loaded, subject, findings: [] })
+  }
+  // The last word is spoken until 20.7 s.
+  const { review: { groups: [{ playback }] }, moved } = cut(20.4)()
+  assert.ok(playback.startSeconds === 2 && playback.endSeconds >= 20.7 && playback.endSeconds <= 21.9, JSON.stringify(playback))
+  assert.deepEqual(moved.map(({ to }) => to), [playback])
+  assert.throws(cut(19), /超过 1\.5 秒/u)
+  assert.throws(cut(20.4, { owner: true }), /Owner 听过/u)
+  const group = (segmentId, startSeconds, endSeconds) => ({ segmentId, playback: { startSeconds, endSeconds } })
+  assert.throws(() => assertApart([group('a', 1, 5.2), { segmentId: 'b', playback: null }, group('c', 5, 9)]), /c 的播放范围压到上一段/u)
+  assertApart([group('a', 1, 5), group('b', 5, 9)])
 })
 
 test('a start that would cut speech, keep the old cut, or stand far from the first word is refused', t => {

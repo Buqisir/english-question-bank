@@ -12,7 +12,7 @@ import {
 } from './lib-text-repair.mjs'
 import { lectureFixtures, lostQuotes, sentenceEdits, smallEdits } from './lecture-quotes-fixture.mjs'
 import { carryLectureQuotes, codePointRegion, locateRegion, remapRange } from './lib-lecture-quotes.mjs'
-import { carryEdits, carryTextEdit, classifyFindings, findingQuestionNo, followPrintedEssays, mentionsLeft, optionsPointer, paragraphChangesFor, printResult, reboundHashPairs, stillPrinted, textFindingFixed, withSealedReferences } from './repair-from-walk.mjs'
+import { carryEdits, carryTextEdit, classifyFindings, findingQuestionNo, followPrintedEssays, materializationFileOf, mentionsLeft, optionsPointer, paragraphChangesFor, printResult, reboundHashPairs, stillPrinted, textFindingFixed, withSealedReferences } from './repair-from-walk.mjs'
 
 const target = (jsonPointer, before, corrections = []) => ({ jsonPointer, before, sourceLocator: { kind: 'fixture' },
   decision: corrections.length ? 'correct' : 'unchanged', note: '', corrections })
@@ -640,4 +640,14 @@ test('BUB-688: a heading+figure edition may lose its empty page, and nothing els
   deepStrictEqual(samePrintedText('A big  cat\n英语试题第 1 页（共 10 页）\n\fsat.', 'A big cat sat.\n英语试题第1 页 (共9 页)'), true)
   deepStrictEqual(samePrintedText('A big cat sat.', 'A cat sat.'), false)
   deepStrictEqual(samePrintedText('A. one two  B. three\n   four', 'A. one  B. three four\n   two'), true, 'cells that wrap elsewhere read in another order')
+})
+
+test('an early import whose captured source has another name is still found through its manifest (BUB-682)', t => {
+  const bundle = mkdtempSync(path.join(tmpdir(), 'repair-source-name-'))
+  t.after(() => rmSync(bundle, { recursive: true, force: true }))
+  mkdirSync(path.join(bundle, 'materialization'))
+  writeFileSync(path.join(bundle, 'universal-source-manifest.json'), JSON.stringify({ materializationPath: 'materialization/attempt/other.json' }))
+  equal(materializationFileOf(bundle), 'materialization/attempt/other.json')
+  writeFileSync(path.join(bundle, 'materialization/nck1-source-materialization-v1.json'), '{}')
+  equal(materializationFileOf(bundle), 'materialization/nck1-source-materialization-v1.json')
 })

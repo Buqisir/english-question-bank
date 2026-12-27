@@ -86,6 +86,7 @@ Materialization digest 封存，旧 revision 不变。修改后运行既有
 `segmentId`、`readings`（逐遍的 `[起点, 终点]`，都在安静处、不含题号）、`recognition`（绝对路径，Whisper large-v3 正好从第一遍起点听到最后一遍终点的记录，
 字段同下一段）和 `sentencesZh`（逐句写全，要能拼回整段译文）。别的段逐字节不变；带 v2 切分规则记录的卷，规则记录会用新识别稿重放一遍，别的段只可能收到规则允许的宽度，回执 `recutClips` 列出动过的段。
 这种卷 `readings` 的首尾不能比规则自己切出的范围窄；旧规则把两遍记成两个区间的，重放后照现行规则记成一个，播放起止点不变。
+别的段旧切点落在人声上、又比规则切点窄的，重放时放宽到规则切点，最多 1.5 秒；超过、压到邻段，或那一段 Owner 听过，都停。
 有一遍的首词、末词和原文对不上，补不出逐句时间，或那一段 Owner 听过，都停。不能和 `L1`–`L4` 同一轮。
 新卷有一段没有播放范围就不能送审：补出来，或在 `fast/done-decisions.json` 的 `noPlayback` 写 `segmentId`、`questionNumbers` 和 `reason`，完工单照样写出来。改已上线的卷不拦。
 
