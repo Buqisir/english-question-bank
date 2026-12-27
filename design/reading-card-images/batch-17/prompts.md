@@ -270,8 +270,8 @@
 
 - 这是什么：长在肚子里、包在肝和肠等器官周围的脂肪。皮肤下面的那层脂肪叫皮下脂肪。
 - 看完要明白：藏在肚子里、包着内脏的脂肪。
-- 画面：The body of a man from chest to hips is shown like a plain outline with a view inside: a thin even layer lies under the skin, but round the liver and the bowels sit thick padded lumps that press against them.
-- 不要：No blood, no naked skin details, no mocking, no scales, no writing.
+- 画面：A man with a round belly looks down at it. A big round window in his belly shows a liver, a stomach and a coil of intestines, squeezed tightly from all sides by many plump soft cushions that fill every gap between them, and the organs look cramped.
+- 不要：No weighing scales, no food, no blood, no writing, no mocking face.
 
 ## 39. 夜里赶路的候鸟（zhejiang-z20-plus-alliance-2026-05-senior-three-third-academic-diagnostic-19）
 
