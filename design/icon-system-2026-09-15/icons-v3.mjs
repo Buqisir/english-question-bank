@@ -544,12 +544,13 @@ export const domain = {
   },
   // Owner selected BookOpen B: spread the pages gently; keep shared TypeReading helpers unchanged.
   'book-open': { zh: '打开书本', lucide: 'book-open', line: `<path d="M12 6 C10.3 4.875 8 4.5 3.5 4.5 V17.5 C8 17.5 10.3 17.875 12 19 C13.7 17.875 16 17.5 20.5 17.5 V4.5 C16 4.5 13.7 4.875 12 6 Z"/><path d="M12 6 V19"/>`, fillShape: `<path d="M12 6 C10.3 4.875 8 4.5 3.5 4.5 V17.5 C8 17.5 10.3 17.875 12 19 C13.7 17.875 16 17.5 20.5 17.5 V4.5 C16 4.5 13.7 4.875 12 6 Z"/>` },
-  // 句法解析 G1.1：SVO 下方三端承接，连接采用局部 2 / 2.4 线重；字母为实心路径。
+  // 句子分析（Owner 2026-12-27 觉得原来的 SVO 三个字母丑，重画）：就是这张卡的样子，一枚标签、一句话、标签管的那几个词下面的浪线。
+  //   标签和浪线同宽、对齐，句子比它们长：分析的是句子里的一段。候选和检查见 candidates/sentence-analysis-2026-12-27.json。
   'sentence-analysis': {
-    zh: '句法解析',
+    zh: '句子分析',
     lucide: null,
-    line: `<path d="M4.85 16.5 V17.25 Q4.85 19 6.6 19 H17.75 Q19.5 19 19.5 17.25 V16.5 M12 19 V16.5"/><path d="M4.75 .6 C3.95 .05 3.05 -.15 2.25 .05 C.9 .25 .15 1.05 .15 2.2 C.15 3.35 .95 3.85 2.2 4.2 L3 4.42 Q3.8 4.65 3.8 5.3 Q3.8 6.1 2.55 6.1 Q1.25 6.1 .55 5.35 L0 6.65 Q1.05 7.5 2.65 7.5 C4.25 7.5 5.15 6.6 5.15 5.2 C5.15 3.95 4.45 3.3 3.05 2.9 L2.25 2.67 Q1.5 2.45 1.5 1.98 Q1.5 1.25 2.55 1.25 Q3.5 1.25 4.15 1.8 Z" transform="translate(2.25 4) scale(1 1.2)" fill="currentColor" fill-rule="evenodd" stroke="none"/><path d="M0 0 H1.6 L3 5.4 L4.4 0 H6 L3.9 7.5 H2.1 Z" transform="translate(9 4) scale(1 1.2)" fill="currentColor" fill-rule="evenodd" stroke="none"/><path d="M2.75 0 C.9 0 0 1.35 0 3.75 C0 6.15 .9 7.5 2.75 7.5 C4.6 7.5 5.5 6.15 5.5 3.75 C5.5 1.35 4.6 0 2.75 0 Z M2.75 1.45 C3.65 1.45 3.95 2.2 3.95 3.75 C3.95 5.3 3.65 6.05 2.75 6.05 C1.85 6.05 1.55 5.3 1.55 3.75 C1.55 2.2 1.85 1.45 2.75 1.45 Z" transform="translate(16.75 4) scale(1 1.2)" fill="currentColor" fill-rule="evenodd" stroke="none"/>`,
-    fillShape: '',
+    line: `${rr(2.9, 3, 12.4, 6.9, 3.45)}<path d="M2.9 14.2 H21.1"/><path d="M2.9 19.8 Q4.95 18.1 7 19.8 Q9.05 21.5 11.1 19.8 Q13.15 18.1 15.3 19.8"/>`,
+    fillShape: rr(2.9, 3, 12.4, 6.9, 3.45),
   },
   // 查词：原 D「词在镜中」，第 6 组（Owner 2026-11-02）D1 换成和搜索同一只镜 + 镜心实心 A；2026-11-17 起只留镜（见下）。
   'dictionary-lookup': {
