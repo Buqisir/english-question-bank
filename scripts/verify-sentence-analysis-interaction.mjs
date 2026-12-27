@@ -29,12 +29,11 @@ check('selecting a component again clears its highlight and explanation together
 })
 check('a new component clears restoration, logical-subject and legend state', () => {
   let state = reduce(selected, { type: 'logical-subject' })
-  state = reduce(state, { type: 'restore-start', to: 'restore' })
+  state = reduce(state, { type: 'restore', to: 'restore' })
   state = reduce(state, { type: 'role', role: 'attributive' })
   const view = interactionView(state)
   assert.equal(view.selectedRole, 'attributive')
   assert.equal(view.logicalSubjectActive, false)
-  assert.equal(view.pending, null)
   assert.equal(view.open, null)
   assert.equal(view.restored, null)
 })
@@ -68,13 +67,9 @@ check('difficulty stepping keeps the chosen difficulty open; direct repeat toggl
   assert.equal(reduce(state, action).selection.kind, 'none')
   assert.equal(reduce(state, { ...action, step: true }).selection.flagId, 'flag')
 })
-check('restoration has separate leaving and committed phases', () => {
-  let state = reduce(selected, { type: 'restore-start', to: 'restore' })
-  assert.equal(state.restored, null)
-  assert.equal(state.pending.to, 'restore')
-  state = reduce(state, { type: 'restore-finish', to: 'restore' })
+check('restoration is one step: the words that go and the words that come share one move', () => {
+  const state = reduce(selected, { type: 'restore', to: 'restore' })
   assert.equal(state.restored, 'restore')
-  assert.equal(state.pending, null)
   assert.equal(reduce(state, { type: 'back' }).restored, null)
 })
 check('logical subject wins over the selected nonfinite structure and toggles off', () => {

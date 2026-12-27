@@ -1,7 +1,7 @@
 import { LIMITS, lineWidth } from '../../shared/sentence-analysis/constants.mjs'
 import { CONNECTORS, LAYER_FORMS, MARKS, NONFINITE_FORMS, OBSTACLES, isLexicalObstacle, RESTORE_KINDS, ROLES, SENSES, VOICES } from '../../shared/sentence-analysis/enums.mjs'
 import { aliasOf, alignRestore, foldWord as fold } from '../../shared/sentence-analysis/restore.mjs'
-import { tokenizeSentence } from '../../shared/sentence-analysis/tokenize.mjs'
+import { MEASURE_SIGN, tokenizeSentence } from '../../shared/sentence-analysis/tokenize.mjs'
 
 export const SPAN_ROLES = [...ROLES.filter((role) => role !== 'head'), 'connector', 'main']
 export const SPAN_FORMS = ['clause', ...NONFINITE_FORMS, 'prepositional', 'adjective-phrase', 'absolute', 'with-complex']
@@ -102,10 +102,15 @@ function keepsPair(tokens, start, end, edge) {
   return false
 }
 
+// A sign read with its number (30%, $5) belongs to the component; a comma does not.
+function isEdgePunctuation(token) {
+  return !isWordToken(token) && !MEASURE_SIGN.test(token.text)
+}
+
 function trimPunctuation(tokens, range) {
   let { start, end } = range
-  while (end > start + 1 && !isWordToken(tokens[end - 1]) && !keepsPair(tokens, start, end, end - 1)) end -= 1
-  while (start < end - 1 && !isWordToken(tokens[start]) && !keepsPair(tokens, start, end, start)) start += 1
+  while (end > start + 1 && isEdgePunctuation(tokens[end - 1]) && !keepsPair(tokens, start, end, end - 1)) end -= 1
+  while (start < end - 1 && isEdgePunctuation(tokens[start]) && !keepsPair(tokens, start, end, start)) start += 1
   return { start, end }
 }
 

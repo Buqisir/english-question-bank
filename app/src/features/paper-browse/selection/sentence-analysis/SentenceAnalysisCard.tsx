@@ -56,7 +56,7 @@ export function SentenceAnalysisCard({
 }) {
   const ready = (status === 'ok' || status === 'partial') && analysis?.status !== 'unavailable' ? analysis : null
   const interaction = useSentenceInteraction(ready)
-  const { scopePath, scopeId, focus, mainActive, logicalSubjectActive, selectedRole, open, restored, pending, keyboard, locate, send } = interaction
+  const { scopePath, scopeId, focus, mainActive, logicalSubjectActive, selectedRole, open, restored, keyboard, locate, send } = interaction
   const clipboard = useClipboardCopy()
   // 等待第四轮（2026-11-15）：句子分析等过 10 秒，「分析中」那一行多说一句。
   const analysisSlow = useSlowWait(status === 'loading')
@@ -120,7 +120,6 @@ export function SentenceAnalysisCard({
     return visibleFlags(ready, difficulties(ready), scopeId)
   }, [ready, scopeId])
   const layout = useMemo<LayoutItem[]>(() => (ready ? restoreLayout(ready, restored) : []), [ready, restored])
-  const nextLayout = useMemo<LayoutItem[] | null>(() => (ready && pending ? restoreLayout(ready, pending.to) : null), [ready, pending])
 
   const { flagIndex, bubble, announcement, activeRestore } = sentenceCardView(ready, flags, interaction)
   const reset = () => send({ type: 'reset' })
@@ -255,7 +254,6 @@ export function SentenceAnalysisCard({
             locate={focus.kind === 'main' ? locate : 0}
             layout={layout}
             layoutKey={restored || ''}
-            leaving={nextLayout}
             flags={flags}
             openFlagId={open?.kind === 'flag' ? open.id : null}
             onFlag={selectFlag}

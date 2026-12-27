@@ -1,5 +1,5 @@
 import { coverage as unitCoverage, unitText, unitDisplayLabel, connectorTarget, enclosesUnit } from '../../../../../../shared/sentence-analysis/derive.mjs'
-import { isLayerForm, isLexicalObstacle, unitFormPart } from '../../../../../../shared/sentence-analysis/enums.mjs'
+import { isLayerForm, unitFormPart } from '../../../../../../shared/sentence-analysis/enums.mjs'
 import type { Difficulty, SentenceAnalysisV1, Unit } from '../../../../../../shared/sentence-analysis/types.d.mts'
 import type { GrammarFilter, LineKind } from './underlines'
 
@@ -279,15 +279,15 @@ export function filteredUnits(analysis: SentenceAnalysisV1, scopeId: string | nu
   return legendUnits(analysis, scopeId).filter(unit => matchesGrammarFilter(unit, filter))
 }
 
-// Difficulty flags shown in a reading scope. A word-level difficulty is about
-// its words, not the unit it hangs on: inside an unopened structure it moves
+// Difficulty flags shown in a reading scope. A difficulty about certain words (a
+// phrase, the it was … that of a cleft) is about them, not the unit it hangs on: inside an unopened structure it moves
 // out to the nearest visible unit, keeping its own highlight.
 export function visibleFlags(analysis: SentenceAnalysisV1, flags: Difficulty[], scopeId: string | null = null) {
   const ids = new Set(visibleRoleUnits(analysis, scopeId).map(unit => unit.id))
   const parents = new Map(analysis.units.map(unit => [unit.id, unit.parentId]))
   return flags.flatMap((flag) => {
     if (ids.has(flag.unitId)) return [flag]
-    if (!isLexicalObstacle(flag.obstacle)) return []
+    if (!flag.highlightSpans) return []
     let id = parents.get(flag.unitId)
     for (let depth = 0; id && !ids.has(id) && depth < analysis.units.length; depth += 1) id = parents.get(id)
     return id && ids.has(id) ? [{ ...flag, unitId: id }] : []
