@@ -40,10 +40,16 @@
           "instead",
           ":det",
           "makes",
-          "made"
+          "made",
+          "i've",
+          "i'll",
+          "i'm"
         ],
         "notAfter": [
           "way"
+        ],
+        "notLast": [
+          "of"
         ]
       }
     ]
@@ -66,7 +72,7 @@
     }
   ],
   "version": 3,
-  "updatedAt": "2026-12-26",
+  "updatedAt": "2026-12-27",
   "headword": "so … that …",
   "senses": [
     {

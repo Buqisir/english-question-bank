@@ -589,7 +589,7 @@ try {
     assertSameIndex(file, base, 'listening input change')
     console.log(`ok incremental versions: algorithm change rebuilds all ${total}, listening input change rebuilds the ${transcripts.length} with transcripts`)
   }
-  // 语法填空含空句规则（gap-tokens-1）变了，或库里还没有这项 meta（规则之前建的库）：只重建有语法填空题组的卷。
+  // 语法填空含空句规则（GRAMMAR_FILL_GAP_RULE）变了，或库里还没有这项 meta（规则之前建的库）：只重建有语法填空题组的卷。
   for (const before of ['gap-tokens-0', null]) {
     const file = copyOf(base)
     const fills = read(file, "SELECT DISTINCT paper_id FROM block WHERE group_id LIKE '%grammar-fill%' ORDER BY 1").map(row => row.paper_id)

@@ -1,0 +1,75 @@
+{
+  "entryId": "w:bread-and-butter",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "bread",
+      "and",
+      "butter"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "bread",
+        "and",
+        "butter"
+      ]
+    ],
+    "contexts": [
+      {
+        "before": [
+          "about",
+          "my",
+          "your",
+          "his",
+          "her",
+          "our",
+          "their",
+          "'s"
+        ]
+      }
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-27",
+  "headword": "bread and butter",
+  "senses": [
+    {
+      "senseId": "w:bread-and-butter#s1",
+      "pos": "短语",
+      "glossZh": "生计；赖以谋生的事",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "note": "字面义是面包配黄油。",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

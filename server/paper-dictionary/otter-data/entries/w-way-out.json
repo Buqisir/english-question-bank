@@ -18,6 +18,30 @@
         "ways",
         "out"
       ]
+    ],
+    "contexts": [
+      {
+        "notBefore": [
+          "my",
+          "your",
+          "his",
+          "her",
+          "our",
+          "their"
+        ]
+      },
+      {
+        "sentence": [
+          "find",
+          "finds",
+          "finding",
+          "found",
+          "only",
+          "see",
+          "know",
+          "knew"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -31,7 +55,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-27",
   "headword": "way out",
   "senses": [
     {

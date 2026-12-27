@@ -43,6 +43,12 @@
       {
         "notIs": [
           "keys"
+        ],
+        "notBefore": [
+          ":det",
+          ":be",
+          "office",
+          "also"
         ]
       }
     ]
@@ -58,7 +64,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-27",
   "headword": "key sth in",
   "senses": [
     {

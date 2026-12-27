@@ -1,0 +1,65 @@
+{
+  "entryId": "w:chamber-of-commerce",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "chamber",
+      "of",
+      "commerce"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "chamber",
+        "of",
+        "commerce"
+      ],
+      [
+        "chambers",
+        "of",
+        "commerce"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-27",
+  "headword": "chamber of commerce",
+  "senses": [
+    {
+      "senseId": "w:chamber-of-commerce#s1",
+      "pos": "短语",
+      "glossZh": "商会",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

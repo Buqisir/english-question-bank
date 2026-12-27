@@ -51,16 +51,33 @@
           "much",
           "recent",
           "earlier",
-          "previous"
+          "previous",
+          "after"
         ],
         "notAfter": [
-          "time"
+          "time",
+          "monday",
+          "tuesday",
+          "wednesday",
+          "thursday",
+          "friday",
+          "saturday",
+          "sunday",
+          "mondays",
+          "tuesdays",
+          "wednesdays",
+          "thursdays",
+          "fridays",
+          "saturdays",
+          "sundays",
+          "stage"
         ],
         "notNear": [
           "ship",
           "farm",
           "farms",
-          "ground"
+          "ground",
+          "floor"
         ]
       },
       {
@@ -72,10 +89,26 @@
           "much",
           "recent",
           "earlier",
-          "previous"
+          "previous",
+          "after"
         ],
         "notAfter": [
-          "time"
+          "time",
+          "monday",
+          "tuesday",
+          "wednesday",
+          "thursday",
+          "friday",
+          "saturday",
+          "sunday",
+          "mondays",
+          "tuesdays",
+          "wednesdays",
+          "thursdays",
+          "fridays",
+          "saturdays",
+          "sundays",
+          "stage"
         ],
         "near": [
           "project",
@@ -84,6 +117,9 @@
           "models",
           "plan",
           "plans"
+        ],
+        "notNear": [
+          "floor"
         ]
       }
     ]

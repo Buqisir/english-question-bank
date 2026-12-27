@@ -14,6 +14,16 @@
         "about",
         "time"
       ]
+    ],
+    "contexts": [
+      {
+        "before": [
+          ":be",
+          "it's",
+          "that's",
+          ":edge"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -27,7 +37,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-27",
   "headword": "about time",
   "senses": [
     {

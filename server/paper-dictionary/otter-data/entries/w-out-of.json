@@ -14,6 +14,18 @@
         "out",
         "of"
       ]
+    ],
+    "contexts": [
+      {
+        "notBefore": [
+          "level",
+          "levels",
+          "leveling",
+          "levelling",
+          "leveled",
+          "levelled"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -27,7 +39,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 3,
-  "updatedAt": "2026-12-23",
+  "updatedAt": "2026-12-27",
   "headword": "out of",
   "senses": [
     {

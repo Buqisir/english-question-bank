@@ -40,6 +40,14 @@
       {
         "notIs": [
           "gone"
+        ],
+        "notAfter": [
+          "foot"
+        ],
+        "notNear": [
+          "stage",
+          "road",
+          "internet"
         ]
       },
       {
@@ -441,7 +449,7 @@
   ],
   "droppedSenses": [],
   "version": 2,
-  "updatedAt": "2026-12-13",
+  "updatedAt": "2026-12-27",
   "origin": "gaokao",
   "folded": false
 }

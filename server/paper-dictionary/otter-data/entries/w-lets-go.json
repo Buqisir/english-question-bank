@@ -19,7 +19,9 @@
       {
         "notAfter": [
           "over",
-          "through"
+          "through",
+          "for",
+          "with"
         ]
       }
     ]
@@ -35,7 +37,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-27",
   "headword": "let's go",
   "senses": [
     {

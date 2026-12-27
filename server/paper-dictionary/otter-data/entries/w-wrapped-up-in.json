@@ -1,0 +1,81 @@
+{
+  "entryId": "w:wrapped-up-in",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "wrapped",
+      "up",
+      "in"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "wrapped",
+        "up",
+        "in"
+      ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "a",
+          "an",
+          "paper"
+        ],
+        "notNear": [
+          "blanket",
+          "blankets",
+          "coat",
+          "coats",
+          "scarf",
+          "towel",
+          "jacket",
+          "clothes",
+          "sweater",
+          "quilt"
+        ]
+      }
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-27",
+  "headword": "be wrapped up in sth",
+  "senses": [
+    {
+      "senseId": "w:wrapped-up-in#s1",
+      "pos": "短语",
+      "glossZh": "全身心投入；忙得顾不上别的",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

@@ -37,6 +37,13 @@
         "a",
         "realisation"
       ]
+    ],
+    "contexts": [
+      {
+        "notBefore": [
+          "it"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -50,7 +57,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 2,
-  "updatedAt": "2026-12-22",
+  "updatedAt": "2026-12-27",
   "headword": "come to a conclusion",
   "senses": [
     {

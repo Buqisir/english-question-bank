@@ -28,6 +28,17 @@
         "follows",
         "on"
       ]
+    ],
+    "contexts": [
+      {
+        "notBefore": [
+          "a",
+          "large",
+          "huge",
+          "big",
+          "strong"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -41,7 +52,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-27",
   "headword": "follow on",
   "senses": [
     {

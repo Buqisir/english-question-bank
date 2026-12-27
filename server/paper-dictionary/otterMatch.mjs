@@ -17,11 +17,11 @@ const slotWord = /^[\p{Script=Latin}\d][\p{Script=Latin}\p{M}\d'-]*$/u
 const pronounPossessive = /^(?:my|your|his|her|its|our|their|one's)$/u
 const empty = /\b(?:grammar-fill)\b/u
 const gap = /__+[\s\d]*__+|_{3,}|_{2,}\s*\d+\s*_{2,}/u
-// 语法填空含空的句子（规则 gap-tokens-1，规划 12-19）：以前整句不建行（真题七成的句子因此没进索引，Owner 12-19
+// 语法填空含空的句子（规则 gap-tokens-2，规划 12-19）：以前整句不建行（真题七成的句子因此没进索引，Owner 12-19
 // 报 underdeveloped 真题 0 次）。现在空（连同前面的题号「57.」）和括号提示词「(be)」「（absorb）」各换成一个断点，
 // 其余词照常匹配，偏移仍按原文；断点不是词，短语和 sb/sth 空位都不跨过它。只管语法填空：完形、七选五的空
 // 本来就不是词，照旧。改这里的行为要升 GRAMMAR_FILL_GAP_RULE（服务端只重建含语法填空题组的卷）。
-export const GRAMMAR_FILL_GAP_RULE = 'gap-tokens-1'
+export const GRAMMAR_FILL_GAP_RULE = 'gap-tokens-2'
 const gapSpan = /(?:\d+\s*\.?\s*)?(?:__+[\s\d]*__+|_{3,}|_{2,}\s*\d+\s*_{2,})/gu
 const hintSpan = /[(（]\s*[a-z][a-z' -]*\s*[)）]/gu
 const GAP_BREAK = '\u0000'
@@ -37,6 +37,20 @@ function breakAtGaps(items, text, origin) {
     else out.push({ word: GAP_BREAK, start: item.start, end: item.end })
   }
   return out
+}
+// __63__ (carry) out（BUB-724）：提示的动词就印在空后面，后面的小品词跟着它，合起来是 carry out。只给「动词＋小品词」短语看：断点换成
+// 提示词，括号不连进高亮（afterGloss 起断开的另一段）。空填什么形式不管，提示词也不另成一行。
+const hintWord = /^\s*[(（]\s*([a-z]+)\s*[)）]/u
+function hintsAsVerbs(items, text, origin) {
+  const hints = new Map([...text.matchAll(gapSpan)].flatMap(gap => {
+    const hint = text.slice(gap.index + gap[0].length).match(hintWord)
+    if (!hint) return []
+    const end = gap.index + gap[0].length + hint[0].length
+    const start = gap.index + gap[0].length + hint[0].indexOf(hint[1])
+    return [[origin + end, { word: hint[1], start: origin + start, end: origin + start + hint[1].length, hint: true }]]
+  }))
+  return hints.size ? items.map((item, i) => (item.word === GAP_BREAK && hints.get(item.end))
+    || (items[i - 1]?.word === GAP_BREAK && hints.has(items[i - 1].end) ? { ...item, afterGloss: true } : item)) : items
 }
 
 // ambiguous: keep every candidate of a form shared by several entries (flagged) instead of
@@ -283,7 +297,8 @@ export function* matcherSteps(entries, { ambiguous = false, strays = false, shar
   const allVerbForms = new Set([...verbForms.values()].flat())
   const slotForms = phraseSlotForms(entries, fold, indexedWordEntry)
   // 词条标 pattern.plain 的那几类不查（a focus on 还是这个短语，见 contract.md §4）。
-  const plainWords = ({ pattern: { plain = [], tokens: [verb] } }, items, fixed) => (!plain.includes('noun') && nounHere(items, fixed, slotForms))
+  // 括号里的提示词是动词，不查名词那一类（The hall __57__ (turn) into）。
+  const plainWords = ({ pattern: { plain = [], tokens: [verb] } }, items, fixed) => (!plain.includes('noun') && !items[fixed[0]].hint && nounHere(items, fixed, slotForms))
     || (!plain.includes('time') && timeAfter(items, fixed)) || (!plain.includes('place') && placeOnly(fold(verb), items, fixed, slotForms))
   const coordinated = words => coordinatedObject(words, slotForms)
   coordinated.long = words => longObject(words, slotForms)
@@ -297,6 +312,8 @@ export function* matcherSteps(entries, { ambiguous = false, strays = false, shar
       const owner = entry.redirectTo ? entries.get(entry.redirectTo) : entry
       const { patterns, expanded, checkForms, opened } = phrasePatternsOf(entry, verbForms, formsOf, nounPlurals)
       const check = withCheckForms(entry, checkForms)
+      // 首词有动词变形的写法（dates back、walks of life）；close to（离……近）没有，(close) to the public 不算它。
+      const verbal = patterns.some(([head]) => typeof head === 'string' && allVerbForms.has(fold(head)))
       for (const pattern of patterns) {
         const first = typeof pattern[0] === 'string' ? fold(pattern[0]) : null
         if (!phraseIndex.has(first)) phraseIndex.set(first, [])
@@ -311,7 +328,7 @@ export function* matcherSteps(entries, { ambiguous = false, strays = false, shar
               : opened.includes(pattern) ? (items, fixed) => verbHere(items, fixed, slotForms, fold(entry.pattern.tokens[0])) : null
         // 连着写的「动词＋小品词 / 介词」：先看这几个词是不是只是碰巧挨着（BUB-611）。
         const verbHead = pattern.length === 2 && endsInParticle(pattern, true) && typeof pattern[0] === 'string' && patterns.some(other => other !== pattern && other[1]?.slot !== 'pronoun' && other.at(-1) === pattern[1] && allVerbForms.has(fold(String(other[0]))))
-        phraseIndex.get(first).push({ entry, owner, pattern, check, fits, verbHead, whole: Boolean(entry.pattern?.modifiers) && expanded.includes(pattern) })
+        phraseIndex.get(first).push({ entry, owner, pattern, check, fits, verbHead, verbal, whole: Boolean(entry.pattern?.modifiers) && expanded.includes(pattern) })
       }
     } else if (indexedWordEntry(entry)) {
       for (const form of formsOf(entry)) {
@@ -355,6 +372,7 @@ export function* matcherSteps(entries, { ambiguous = false, strays = false, shar
       const items = empty.test(groupId) && gap.test(text) ? breakAtGaps(cut, text, origin) : cut
       // turn the trophy (奖杯) over：括号里的中文注释不是句子里的词，配短语时跳过（BUB-715）。
       const plainItems = withoutGlosses(items)
+      const hinted = items === cut ? items : hintsAsVerbs(items, text, origin)
       // cut：词尾不算进这一处的长度（author's 只盖 author）。
       const add = (entry, fixed, extra, check = entry, cut = 0, from = items) => {
         const parts = []
@@ -404,6 +422,14 @@ export function* matcherSteps(entries, { ambiguous = false, strays = false, shar
           }
         }
       }
+      if (hinted !== items) for (const [at, item] of hinted.entries()) {
+        if (!item.hint) continue
+        for (const { entry, owner, pattern, check, fits, verbHead, verbal } of phraseIndex.get(item.word) ?? []) {
+          for (const fixed of matchPattern(pattern, hinted, at, coordinated)) {
+            if (hintFits(pattern, verbal, hinted, fixed, slotForms) && followedAsRequired(entry, hinted, fixed) && !(verbHead && plainWords(entry, hinted, fixed)) && (!entry.pattern?.contexts || contextFits(entry.pattern.contexts, hinted, fixed, slotForms)) && (!fits || fits(hinted, fixed))) add(owner, fixed, undefined, check, 0, hinted)
+          }
+        }
+      }
       yield
     }
     const result = [...rows.values()]
@@ -420,6 +446,12 @@ export function* matcherSteps(entries, { ambiguous = false, strays = false, shar
   match.steps = steps
   return match
 }
+
+// 提示词是动词、后面紧跟着小品词或固定名词的才认。in、at 多半是普通介词（(hold) in Beijing、(play) at banquets），只认写了宾语位的
+// （engage in sth）；to 后面是动词原形的是不定式（(tie) to endure）。
+const AFTER_HINT = new Set(['out', 'up', 'off', 'down', 'away', 'back', 'over', 'through', 'across', 'along', 'forward', 'into', 'on', 'to', 'for', 'with', 'from', 'of', 'about', 'apart', 'aside', 'together', 'place', 'part', 'advantage', 'full', 'care'])
+const hintFits = (pattern, verbal, items, fixed, forms) => verbal && (AFTER_HINT.has(pattern[1]) || (/^(?:in|at)$/u.test(pattern[1]) && pattern.length > 2))
+  && !(pattern[1] === 'to' && pattern.length === 2 && forms.verbs.has(items[fixed.at(-1) + 1]?.word))
 
 // stopped talking at once、getting at least 150 minutes：at 归后面的固定搭配。
 const AT_PHRASE = new Set(['once', 'least', 'times'])

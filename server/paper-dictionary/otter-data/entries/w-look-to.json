@@ -35,6 +35,9 @@
         "notNear": [
           "left",
           "right"
+        ],
+        "notIs": [
+          "look"
         ]
       },
       {
@@ -58,6 +61,18 @@
           "scientists",
           "technology"
         ]
+      },
+      {
+        "is": [
+          "look"
+        ],
+        "notNear": [
+          "left",
+          "right"
+        ],
+        "notSentence": [
+          "how"
+        ]
       }
     ]
   },
@@ -77,7 +92,7 @@
     }
   ],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-27",
   "headword": "look to",
   "senses": [
     {

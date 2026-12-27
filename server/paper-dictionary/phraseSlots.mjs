@@ -351,6 +351,7 @@ export function clauseSubject(items, at) {
 // 词条写 pattern.contexts = [条件, …]，满足其中一条才算。一条里写了的都要满足：
 //   is / notIs 首词是（不是）其中之一；before / after 前、后一个词是其中之一，notBefore / notAfter 不是其中任何一个；
 //   inside / notInside 首尾两词之间有（没有）其中之一（inside 连固定词也看：narrow the gap 的 the）；sentence 这一句里有其中之一，notSentence 没有；near / notNear 后面四个词里有（没有）；
+//   earlier 前一个词再往前四个词里有其中之一，碰到标点就停（In life there are 的 in）；notLast 紧挨着末词的不是其中之一（so much of that 的 of）；
 //   next 紧跟着的几个词是其中一串（'the next day'、'more than'，逐词对）。
 // 词表里除了照写的词，还可以写这些类：
 const CONTEXT_CLASSES = {
@@ -395,6 +396,13 @@ const QUESTION_WORD = words('what which how why when where who') // 句首大写
 const listed = (list, item, forms) => list.some(name => name === ':place' ? false : name === ':verb' ? forms.verbs.has(item?.word) : name === ':ing' ? forms.participles.has(item?.word)
   : name === ':plural' ? forms.sForms.has(item?.word) && !NOT_PLURAL.has(item.word) : name === ':det' && item?.relative ? false : name === ':name' ? Boolean(item?.capital) && !QUESTION_WORD.has(item.word) : name.startsWith(':') ? CONTEXT_CLASSES[name](item?.word) : name === item?.word)
 
+// at 前面最多四个词，从近到远，到标点为止。
+function earlierWords(items, at) {
+  const found = []
+  for (let i = at - 1; i >= Math.max(0, at - 4) && /^[\p{L}\p{N}]/u.test(items[i].word); i--) found.push(items[i])
+  return found
+}
+
 export function contextFits(contexts, items, fixed, forms) {
   // 完形选项整个就是这个短语（grew on、took after）：没有前后文可看，要求后面有词的条件不算它不满足。
   // to 结尾的除外（come to 是「到」还是「逐渐」，正看后面）。
@@ -419,7 +427,9 @@ export function contextFits(contexts, items, fixed, forms) {
     && (!rule.sentence || items.some(item => rule.sentence.includes(item.word)))
     && !(rule.notSentence && items.some(item => rule.notSentence.includes(item.word)))
     && (!rule.near || items.slice(at, at + 4).some(item => listed(rule.near, item, forms)))
-    && !(rule.notNear && items.slice(at, at + 4).some(item => listed(rule.notNear, item, forms))))
+    && !(rule.notNear && items.slice(at, at + 4).some(item => listed(rule.notNear, item, forms)))
+    && (!rule.earlier || earlierWords(items, fixed[0] - 1).some(item => listed(rule.earlier, item, forms)))
+    && !(rule.notLast && inside.length && listed(rule.notLast, inside.at(-1), forms)))
 }
 
 // 只看进索引的单词词条：它们的词形一改，指纹就变，含这个词形的卷会重配，所以 sForms、participles 不用另进指纹。

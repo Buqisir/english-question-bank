@@ -18,6 +18,13 @@
         "help",
         "me"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "out"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -31,7 +38,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 2,
-  "updatedAt": "2026-12-25",
+  "updatedAt": "2026-12-27",
   "headword": "can you help me",
   "senses": [
     {

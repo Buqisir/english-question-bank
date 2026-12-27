@@ -25,7 +25,20 @@
         "in"
       ]
     ],
-    "registeredOnly": "末词多半是普通介词（held in April、sat with my daughter），放开后大半误配"
+    "registeredOnly": "末词多半是普通介词（held in April、sat with my daughter），放开后大半误配",
+    "contexts": [
+      {
+        "sentence": [
+          "file",
+          "files",
+          "data",
+          "computer",
+          "system",
+          "program",
+          "memory"
+        ]
+      }
+    ]
   },
   "ipa": {
     "uk": null,
@@ -38,7 +51,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-27",
   "headword": "read (sb/sth) in",
   "senses": [
     {

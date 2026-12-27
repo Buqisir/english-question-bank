@@ -1,0 +1,65 @@
+{
+  "entryId": "w:take-a-lot-out-of-sb",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "take",
+      "a",
+      "lot",
+      "out",
+      "of"
+    ],
+    "separable": false,
+    "inflects": true,
+    "alternatives": [
+      [
+        "take",
+        "a",
+        "lot",
+        "out",
+        "of"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-27",
+  "headword": "take a lot out of sb",
+  "senses": [
+    {
+      "senseId": "w:take-a-lot-out-of-sb#s1",
+      "pos": "短语",
+      "glossZh": "让人精疲力竭；很耗精力",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

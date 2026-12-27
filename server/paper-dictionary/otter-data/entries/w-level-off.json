@@ -18,6 +18,46 @@
       [
         "level",
         "out"
+      ],
+      [
+        "levels",
+        "off"
+      ],
+      [
+        "leveled",
+        "off"
+      ],
+      [
+        "levelled",
+        "off"
+      ],
+      [
+        "leveling",
+        "off"
+      ],
+      [
+        "levelling",
+        "off"
+      ],
+      [
+        "levels",
+        "out"
+      ],
+      [
+        "leveled",
+        "out"
+      ],
+      [
+        "levelled",
+        "out"
+      ],
+      [
+        "leveling",
+        "out"
+      ],
+      [
+        "levelling",
+        "out"
       ]
     ]
   },
@@ -32,7 +72,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 1,
-  "updatedAt": "2026-12-26",
+  "updatedAt": "2026-12-27",
   "headword": "level off",
   "senses": [
     {

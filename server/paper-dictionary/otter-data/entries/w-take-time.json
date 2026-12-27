@@ -33,6 +33,13 @@
         "took",
         "time"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "off"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -46,7 +53,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-27",
   "headword": "take time",
   "senses": [
     {

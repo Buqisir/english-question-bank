@@ -720,7 +720,7 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
     ]) assert(!phrasesIn(raw).some(row => row.startsWith(`${id}=`)), `${raw} must not give ${id}, got ${phrasesIn(raw).join('; ')}`)
     {
       // pattern.contexts 的写法：键、词类拼错了会静默地全挡或全放。
-      const KEYS = new Set(['is', 'notIs', 'before', 'notBefore', 'after', 'notAfter', 'inside', 'notInside', 'sentence', 'notSentence', 'near', 'notNear', 'next'])
+      const KEYS = new Set(['is', 'notIs', 'before', 'notBefore', 'after', 'notAfter', 'inside', 'notInside', 'sentence', 'notSentence', 'near', 'notNear', 'next', 'earlier', 'notLast'])
       let withContexts = 0
       for (const entry of real.values()) {
         // swaps 的键拼错了（不在 tokens 里）也是静默不生效。
@@ -899,7 +899,7 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
   for (const [raw, want] of [
     ['Where are first aid workers supposed to wait?', ['w:be-supposed-to', 'w:first-aid']],
     ['The errors cancel each other out.', ['w:cancel-out', 'w:each-other']],
-    ['This note will bring you up to date.', ['w:up-to-date-phrase']],
+    ['This note will bring you up to date.', ['w:bring-sb-up-to-date']],
   ]) {
     const kept = phraseWinners(twinMatch('paper-x', { ...sample, raw, hash: hashPhraseBlock(raw) })
       .filter(row => twinMatch.phraseIds.has(row.entryId))).map(row => row.entryId).sort()
@@ -1271,6 +1271,38 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
     ['Recent work on bees is promising.', []],
     ['They still work on the bridge.', [['w:work-on-sth', 'work on']]],
   ]) assert.deepEqual(phraseRows(real, raw).filter(([id]) => /for-here|straight-out|lead-in|work-on/u.test(id)), want, raw)
+  // 被更长的写法抢走的、拆成单词会误解的（BUB-724）：看整句归哪条
+  const realMatch = createIndexMatcher(real)
+  const winners = raw => phraseWinners(realMatch('p', { raw, groupId: 'x', kind: 'paragraph', id: 'b', hash: hashPhraseBlock(raw) }).filter(row => realMatch.phraseIds.has(row.entryId))).map(row => row.entryId)
+  for (const [raw, want] of [
+    ['Can you help me out?', ['w:help-out']], ['Can you help me?', ['w:can-you-help-me']],
+    ['He takes time off in June.', ['w:take-off']], ['Because of course they know.', ['w:of-course']],
+    ["Let's go for a swim.", ['w:go-for']], ["Let's go home.", ['w:lets-go']],
+    ['The light went on and off.', ['w:on-and-off']],
+    ['He found a way out of it.', ['w:way-out']], ['Take football for instance.', ['w:take-for-example']],
+    ["Golf isn't my cup of tea.", ['w:ones-cup-of-tea']], ['She drank her cup of tea.', []],
+    ['Writing is about his bread and butter.', ['w:bread-and-butter']], ['We ate bread and butter.', []],
+    ['The plan departs from tradition.', ['w:depart-from']], ['The train departs from Platform 2.', []],
+    ['I was out of breath.', ['w:out-of-breath']], ['He never pulls his weight.', ['w:pull-ones-weight']],
+    ['Profits are levelling out.', ['w:level-off']], ['Come to think of it, no.', ['w:come-to-think-of-it']],
+    ['That is so kind of him.', []], ['It is kind of warm.', ['w:kind-of']], ['Life there is slow.', []],
+    ['Traffic there is heavy.', []], ['A lot of kids there were tired.', ['w:a-lot-of']], ['In life there are no shortcuts.', ['w:there-be']],
+    ['In the air there is a smell.', ['w:there-be']], ['For children there are games.', ['w:there-be']],
+    ['Among the students there was a boy.', ['w:there-be']], ['In winter, traffic there is slow.', []],
+    ['There were so many of them that we left.', ['w:there-be', 'w:so-that']], ['He is so fond of music that he sings.', ['w:so-that']],
+    ['She felt so proud of him that she cried.', ['w:so-that']], ['He was so full of joy that he sang.', ['w:so-that']],
+    ['So much of that work is new.', []],
+    ['I work on Sundays.', []], ['They were wrapped up in their work.', ['w:wrapped-up-in']], ['She was wrapped up in her coat.', ['w:wrap-up']],
+    ['The key in the lock is mine.', []], ['It took them over a day.', []], ['He read more about time.', []],
+    ['She stood tall.', ['w:stand-tall']], ['The Milky Way is wide.', ['w:milky-way']], ['It is just so-so.', ['w:so-so']],
+  ]) assert.deepEqual(winners(raw), want, raw)
+  // 语法填空：括号里的动词和后面的小品词、固定名词合成短语（gap-tokens-2）
+  const filled = raw => phraseWinners(realMatch('p', { raw, groupId: 'group:p:grammar-fill', kind: 'paragraph', id: 'b', hash: hashPhraseBlock(raw) }).filter(row => realMatch.phraseIds.has(row.entryId))).map(row => [row.entryId, row.parts?.length ?? 1])
+  for (const [raw, want] of [
+    ['The plan __57__ (carry) out last year.', [['w:carry-out', 2]]], ['The show __57__ (take) place in May.', [['w:take-place', 2]]],
+    ['They __57__ (engage) in the work.', [['w:engage-in-sth', 2]]], ['The show __57__ (hold) in Rome.', []], ['The hall __57__ (turn) into a museum.', [['w:turn-into', 2]]],
+    ['The ties __57__ (tie) to endure.', []], ['The rooms __57__ (close) to the public.', []], ['He was taken __57__ account of.', []],
+  ]) assert.deepEqual(filled(raw), want, raw)
   // 完形选项只印 used to：填进空里看，够不上「习惯于」的归 used to（过去常常）。空前空后只给标了 pattern.gap 的短语看。
   for (const [text, want] of [
     ['I became so __45__ pressing flowers.', 'w:be-used-to'], ['He sat down and __45__ the game.', 'w:be-used-to'], ['She has grown __45__ it.', 'w:be-used-to'],

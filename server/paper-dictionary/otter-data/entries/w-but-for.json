@@ -32,7 +32,6 @@
           "wouldn't",
           "could",
           "couldn't",
-          "might",
           "i'd",
           "he'd",
           "she'd",
@@ -132,7 +131,7 @@
   ],
   "droppedSenses": [],
   "version": 1,
-  "updatedAt": "2026-11-24",
+  "updatedAt": "2026-12-27",
   "origin": "mock",
   "folded": false
 }

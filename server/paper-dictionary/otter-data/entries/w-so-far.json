@@ -14,6 +14,20 @@
         "so",
         "far"
       ]
+    ],
+    "contexts": [
+      {
+        "notBefore": [
+          "go",
+          "went",
+          "travel",
+          "travels",
+          "travelled",
+          "traveled",
+          "come",
+          "back"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -27,7 +41,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-27",
   "headword": "so far",
   "senses": [
     {

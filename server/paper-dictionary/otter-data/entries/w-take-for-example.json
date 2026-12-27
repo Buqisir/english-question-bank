@@ -33,6 +33,25 @@
         ",",
         "for",
         "example"
+      ],
+      [
+        "take",
+        {
+          "slot": "sth"
+        },
+        "for",
+        "instance"
+      ],
+      [
+        "take",
+        "for",
+        "instance"
+      ],
+      [
+        "take",
+        ",",
+        "for",
+        "instance"
       ]
     ],
     "contexts": [
@@ -105,7 +124,7 @@
   ],
   "version": 1,
   "updatedAt": "2026-12-26",
-  "headword": "take … for example",
+  "headword": "take … for example / instance",
   "senses": [
     {
       "senseId": "w:take-for-example#s1",

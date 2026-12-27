@@ -61,6 +61,12 @@
           "have",
           "has",
           "had"
+        ],
+        "notAfter": [
+          "you",
+          "her",
+          "him",
+          "them"
         ]
       }
     ]
@@ -76,7 +82,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-27",
   "headword": "kind of",
   "senses": [
     {

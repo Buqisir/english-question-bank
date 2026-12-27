@@ -14,6 +14,13 @@
         "because",
         "of"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "course"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -27,7 +34,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-27",
   "headword": "because of",
   "senses": [
     {

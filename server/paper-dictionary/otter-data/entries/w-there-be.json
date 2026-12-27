@@ -55,6 +55,78 @@
       [
         "there's"
       ]
+    ],
+    "contexts": [
+      {
+        "notBefore": [
+          "traffic",
+          "pollution",
+          "life",
+          "ice",
+          "kids",
+          "staff",
+          "people",
+          "salary",
+          "prices",
+          "weather",
+          "food",
+          "air",
+          "children",
+          "students",
+          "rent"
+        ]
+      },
+      {
+        "earlier": [
+          "in",
+          "on",
+          "at",
+          "for",
+          "with",
+          "among",
+          "under",
+          "to",
+          "from",
+          "between",
+          "behind",
+          "inside",
+          "outside",
+          "near",
+          "above",
+          "around",
+          "beyond",
+          "beneath",
+          "throughout",
+          "during",
+          "besides",
+          "despite",
+          "amid",
+          "over",
+          "across",
+          "along",
+          "by",
+          "within",
+          "without",
+          "below",
+          "beside"
+        ]
+      },
+      {
+        "before": [
+          "people",
+          "kids",
+          "children",
+          "students",
+          "staff"
+        ],
+        "after": [
+          "who",
+          "that",
+          "in",
+          "at",
+          "on"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -85,7 +157,7 @@
     }
   ],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-27",
   "headword": "there be",
   "senses": [
     {
