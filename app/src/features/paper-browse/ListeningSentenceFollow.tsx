@@ -5,7 +5,7 @@ import type { ListeningSentence } from '../../domain/listeningAnalysis'
 import { Check } from '../../icons'
 import { PlaybackIcon } from '../../icons/MotionIcons'
 import { paperSurfaceTokens } from '../../../../shared/papersurface/tokens.mjs'
-import { clipPlayer } from './clipPlayer'
+import { clipMovedEvent, clipPlayer } from './clipPlayer'
 import { ListeningTransport, listeningPlayerSeekEvent } from './ListeningSegmentPlayer'
 import { useSentencePlayback } from './sentencePlayback'
 import { ConnectedSpeechExplanation, ConnectedSpeechLegend, MarkedSentence, TranscriptMarksInfo } from '../../shared-ui/ConnectedSpeechMarks'
@@ -303,7 +303,7 @@ export function ListeningSentenceFollow({ sentences = noSentences, marks, audio,
     const onSeeking = () => {
       lastAudioTime = undefined
     }
-    const playbackEvents = ['timeupdate', 'seeked'] as const
+    const playbackEvents = ['timeupdate', 'seeked', clipMovedEvent] as const
     audio.addEventListener('play', onPlay)
     audio.addEventListener('pause', onPause)
     audio.addEventListener('ended', onPause)

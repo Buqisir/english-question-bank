@@ -10,7 +10,7 @@ globalThis.sessionStorage = { getItem: key => session.get(key) ?? null, setItem:
 const reports = []
 mock.method(globalThis, 'fetch', async (url, init) => { reports.push(JSON.parse(init.body)); return new Response('{}') })
 
-const { ClipPlayer } = await import('./clipPlayer.ts')
+const { ClipPlayer, clipMovedEvent } = await import('./clipPlayer.ts')
 
 const MP3 = '/rec/playback.mp3'
 const OPUS = '/rec/playback-opus24.webm'
@@ -498,6 +498,35 @@ test('没放出来之后换段：moveTo 重新加载并停在新位置，不出�
   assert.equal(player.getState().phase, 'idle')
   assert.ok(audio.paused)
   assert.equal(audio.currentTime, 20)
+})
+
+for (const ignoresEarlySeek of [false, true]) {
+  test(`没播过先拖进度条：不等加载就说位置挪了，也不冒充 seeked（浏览器${ignoresEarlySeek ? '不' : ''}认加载前的跳转）`, async () => {
+    audio.preload = 'none'
+    audio.ignoresEarlySeek = ignoresEarlySeek
+    player.setSource({ url: MP3 })
+    audio.generation += 1 // preload="none"：给了地址也不去取
+    const heard = []
+    for (const type of [clipMovedEvent, 'seeked']) audio.addEventListener(type, () => heard.push([type, player.position()]))
+    for (const seconds of [20, 35, 5]) player.moveTo(seconds)
+    await pass(100)
+    assert.deepEqual(heard, [[clipMovedEvent, 20], [clipMovedEvent, 35], [clipMovedEvent, 5]])
+    assert.equal(audio.readyState, 0)
+  })
+}
+
+test('等太久收了场，再从媒体键放起来：显示的位置跟着走，不停在断的地方', async () => {
+  player.setSource({ url: MP3 })
+  player.playOn({ startSeconds: 0, endSeconds: 60 })
+  await pass(3000)
+  audio.stall()
+  await pass(62_000)
+  assert.equal(player.getState().phase, 'failed')
+  audio.heal()
+  void audio.play()
+  await pass(5000)
+  assert.ok(audio.currentTime > 7)
+  assert.equal(player.position(), audio.currentTime)
 })
 
 test('加载前用户拖过进度：加载好不拉回原来的位置', async () => {

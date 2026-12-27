@@ -11,7 +11,7 @@ import { Tooltip } from '../../shared-ui/Tooltip'
 import { WaitDots } from '../../shared-ui/WaitDots'
 import { useDelayedBusy } from '../../shared-ui/useDelayedBusy'
 import { LISTENING_RATES, applyListeningRate, readListeningRate } from './listeningRate'
-import { clipPlayer, type ClipPhase } from './clipPlayer'
+import { clipMovedEvent, clipPlayer, type ClipPhase } from './clipPlayer'
 import { LOOP_STEPS, useSentencePlayback } from './sentencePlayback'
 import { formatAudioSize, listeningAudioBytes, pickListeningRendition, saveDataToggleAvailable, setSaveDataPreference, useSaveData } from './listeningAudioSource'
 import type { ListeningAudioSource } from './listeningAudioSource'
@@ -151,7 +151,7 @@ export function ListeningSegmentPlayer({ source, label, startSeconds, endSeconds
       if (stopAtEnd(audio)) return
       if (!lecture && open && now - lastUpdate >= PROGRESS_UPDATE_MS) {
         lastUpdate = now
-        setPosition(Math.max(0, audio.currentTime - startSeconds))
+        setPosition(Math.max(0, clipPlayer(audio).position() - startSeconds))
       }
       frame = requestAnimationFrame(tick)
     }
@@ -221,6 +221,19 @@ export function ListeningSegmentPlayer({ source, label, startSeconds, endSeconds
     }
   }, [open, lecture, size, waveWidth])
 
+  // 没播过先拖进度条：录音还没加载，浏览器不报 seeked。
+  useEffect(() => {
+    const audio = audioRef.current
+    if (!audio || lecture) return
+    const onMoved = () => {
+      const moved = Math.min(duration, Math.max(0, clipPlayer(audio).position() - startSeconds))
+      setPosition(moved)
+      if (moved > 0) setStarted(true)
+    }
+    audio.addEventListener(clipMovedEvent, onMoved)
+    return () => audio.removeEventListener(clipMovedEvent, onMoved)
+  }, [lecture, duration, startSeconds])
+
   function play() {
     const audio = audioRef.current
     if (!audio) return
@@ -266,10 +279,10 @@ export function ListeningSegmentPlayer({ source, label, startSeconds, endSeconds
         const audio = audioRef.current!
         // Media events still enforce the boundary when background tabs suspend rAF.
         if (stopAtEnd(audio)) return
-        if (!playing) setPosition(Math.min(duration, Math.max(0, audio.currentTime - startSeconds)))
+        if (!playing) setPosition(Math.min(duration, Math.max(0, clipPlayer(audio).position() - startSeconds)))
       }}
       onSeeked={() => {
-        if (!lecture) setPosition(Math.min(duration, Math.max(0, audioRef.current!.currentTime - startSeconds)))
+        if (!lecture) setPosition(Math.min(duration, Math.max(0, clipPlayer(audioRef.current!).position() - startSeconds)))
       }}
     />
     <button ref={triggerRef} type="button" className="listening-player-trigger"
@@ -285,7 +298,7 @@ export function ListeningSegmentPlayer({ source, label, startSeconds, endSeconds
         <PlaybackIcon playing={playing} size={14} variant="fill" />
       </button>
       <ListeningProgress key={label} {...{ label, startSeconds, endSeconds, marks, position, started }} width={waveWidth} buffering={phase === 'buffering'}
-        readPosition={() => (audioRef.current?.currentTime ?? startSeconds) - startSeconds}
+        readPosition={() => (audioRef.current ? clipPlayer(audioRef.current).position() : startSeconds) - startSeconds}
         onSeek={(seconds) => seekAudio(audioRef.current, startSeconds, endSeconds, seconds)}
         jumpTo={(seconds) => {
           seekAudio(audioRef.current, startSeconds, endSeconds, seconds)
@@ -486,7 +499,7 @@ export function ListeningTransport({ audio, onActivate, sentenceControls, onPlay
     let lastUpdate = -Infinity
     const syncProgress = () => {
       lastUpdate = performance.now()
-      setTime(audio.currentTime)
+      setTime(clipPlayer(audio).position())
     }
     const onTimeUpdate = () => {
       if (performance.now() - lastUpdate >= PROGRESS_UPDATE_MS) syncProgress()
@@ -496,7 +509,7 @@ export function ListeningTransport({ audio, onActivate, sentenceControls, onPlay
       setPlaying(!audio.paused)
       setRate(audio.playbackRate)
     }
-    const events = ['play', 'pause', 'ended', 'seeked', 'ratechange', 'loadstart'] as const
+    const events = ['play', 'pause', 'ended', 'seeked', 'ratechange', 'loadstart', clipMovedEvent] as const
     // 记住的语速：这条录音还没开始播时套上（播放中别人调过的不改）。
     if (audio.paused && audio.currentTime === 0) applyListeningRate(audio, readListeningRate())
     events.forEach(event => audio.addEventListener(event, sync))
@@ -538,7 +551,7 @@ export function ListeningTransport({ audio, onActivate, sentenceControls, onPlay
       </button>}
       {range && <ListeningProgress key={range.label} {...range} showDuration buffering={phase === 'buffering'}
         position={Math.min(range.endSeconds - range.startSeconds, Math.max(0, time - range.startSeconds))}
-        readPosition={() => (audio?.currentTime ?? range.startSeconds) - range.startSeconds}
+        readPosition={() => (audio ? clipPlayer(audio).position() : range.startSeconds) - range.startSeconds}
         onSeek={(seconds) => seekAudio(audio ?? null, range.startSeconds, range.endSeconds, seconds)}
         jumpTo={(seconds) => {
           seekAudio(audio ?? null, range.startSeconds, range.endSeconds, seconds)

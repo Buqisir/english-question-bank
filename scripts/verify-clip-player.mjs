@@ -9,7 +9,7 @@
 //      连着听连材料也没取到时停在这一段，不一路跳到最后；
 //   4. 整卷页的播放条和讲评栏、题本用的播放条：没取到 → 说清楚 → 网好了再按能放；放到一半断 → 「正在缓冲」，
 //      进度条和后面的键不挪位置 → 自己接上；省流量音轨放不了 → 换回 MP3 接着放，不报错；
-//      没放出来后拖进度、没加载完时双击查词，再按播放都从该在的地方放；「⋯」里的大小跟着正在放的那条。
+//      没播过先拖进度条，时间、读屏数值、锁屏进度马上跟上，不去取录音；没放出来后拖进度、没加载完时双击查词，再按播放都从该在的地方放；「⋯」里的大小跟着正在放的那条。
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { createRequire } from 'node:module'
@@ -91,6 +91,7 @@ import '/src/index.css'
 import '/src/App.css'
 import '/src/features/paper-browse/paperBrowsePage.css'
 import { ListeningSegmentPlayer } from '/src/features/paper-browse/ListeningSegmentPlayer.tsx'
+import { useMediaSession } from '/src/features/paper-browse/useMediaSession.ts'
 import { ListeningSentenceFollow } from '/src/features/paper-browse/ListeningSentenceFollow.tsx'
 const query = new URLSearchParams(location.search)
 const source = { url: '/rec/sheet.wav?page=' + query.get('page'), byteLength: 9 * 1024 * 1024, renditions: JSON.parse(query.get('renditions')) }
@@ -98,9 +99,12 @@ if (source.renditions.length) localStorage.setItem('eqb-listening-save-data-v1',
 const sentences = ['First sentence here.', 'Second sentence here.'].map((en, index) => ({ id: 's' + index, speaker: 'W', en, text: en, zh: '',
   passes: [{ start: 4 + index * 36, end: 34 + index * 36 }] }))
 const h = React.createElement
+const track = { title: '测试', artist: '', album: '', startSeconds: 2, endSeconds: 100 }
+const handlers = { onPlay() {}, onPause() {} }
 function Fixture() {
   const [audio, setAudio] = useState(null)
   const attach = useCallback((_id, node) => setAudio(node), [])
+  useMediaSession(audio, track, handlers)
   return h('div', { style: { padding: '160px 16px 16px' } },
     h(ListeningSegmentPlayer, { source, label: '测试', startSeconds: 2, endSeconds: 100, playerId: 'p', dataSaver: true, onActivate() {}, onPlayerAudio: attach }),
     h('div', { style: { marginTop: 48, maxWidth: 420 } }, h(ListeningSentenceFollow, { audio, sentences, precision: true, onActivate() {} })))
@@ -304,6 +308,13 @@ try {
     const page = await (await browser.newContext()).newPage()
     page.setDefaultTimeout(20_000)
     await page.route('**/api/**', route => route.fulfill({ status: 404, json: {} }))
+    // 锁屏控制：记下报出去的进度和挂上的动作。
+    await page.addInitScript(() => {
+      window.lockScreen = []
+      window.mediaActions = {}
+      MediaSession.prototype.setPositionState = state => { window.lockScreen.push(state.position) }
+      MediaSession.prototype.setActionHandler = (action, handler) => { window.mediaActions[action] = handler }
+    })
     await page.goto(`${base}/player-fixture?page=${key}&renditions=${encodeURIComponent(JSON.stringify(renditions))}`)
     const card = page.locator('.listening-player-card')
     const bar = page.locator('.listening-transport')
@@ -372,6 +383,51 @@ try {
     await player.moving(48)
     assert.ok(await player.time() < 58, '从进度条中间（约 0:51）放起')
   }
+  // 没播过先拖进度条：录音还没去取（preload="none"），浏览器不报 seeked，时间也要马上跟上（BUB-719）。
+  const playerDragBeforeLoad = async () => {
+    const player = await openPlayer('playerG', { mode: 'down' })
+    const { page, bar, card } = player
+    const slider = bar.getByRole('slider')
+    const clock = () => bar.locator('.listening-player-clock').innerText()
+    const dragTo = async (share, on = slider) => {
+      const { x, y, width, height } = await on.boundingBox()
+      await page.mouse.move(x + 1, y + height / 2)
+      await page.mouse.down()
+      await page.mouse.move(x + width * share, y + height / 2, { steps: 4 })
+      await page.mouse.up()
+      await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))))
+    }
+    const lockScreen = () => page.evaluate(() => window.lockScreen.at(-1))
+    for (const [share, shown] of [[0.505, '0:49'], [0.25, '0:24'], [0.75, '1:13']]) {
+      await dragTo(share)
+      assert.equal(await clock(), `${shown} / 1:38`, '没播过先拖')
+      assert.ok(Math.abs(Number(await slider.getAttribute('aria-valuenow')) - 98 * share) <= 1)
+      assert.ok(Math.abs(await lockScreen() - 98 * share) <= 1, '锁屏进度')
+    }
+    await slider.press('ArrowRight')
+    assert.equal(await clock(), '1:18 / 1:38', '方向键接着刚拖到的地方走')
+    await page.evaluate(() => window.mediaActions.seekto({ seekTime: 30 }))
+    await page.waitForFunction(() => document.querySelector('.listening-transport .listening-player-clock').textContent === '0:30 / 1:38')
+    assert.equal(await lockScreen(), 30)
+    assert.equal(await page.evaluate(() => document.querySelector('audio').readyState), 0, '拖一拖不去取录音')
+    // 断网：按了放不出来，时间留在拖到的地方；再拖照样跟。
+    await player.open()
+    await card.getByText('录音未能播放，点 ▶ 重试').waitFor()
+    assert.equal(await clock(), '0:30 / 1:38', '没放出来时不退回开头')
+    assert.equal(await card.locator('.listening-player-clock').innerText(), '0:30')
+    await dragTo(0.505, card.getByRole('slider'))
+    assert.equal(await clock(), '0:49 / 1:38')
+    assert.equal(await card.locator('.listening-player-clock').innerText(), '0:49')
+    // 网好了：从拖到的地方放；播放中连着拖，停在最后一次的地方接着放。
+    player.net.mode = 'ok'
+    await player.press()
+    await player.moving(51)
+    for (const share of [0.2, 0.6, 0.3]) await dragTo(share, card.getByRole('slider'))
+    const { at, shown } = await page.evaluate(() => ({ at: document.querySelector('audio').currentTime - 2,
+      shown: document.querySelector('.listening-transport [role=slider]').getAttribute('aria-valuenow') }))
+    assert.ok(Math.abs(Number(shown) - at) <= 1.5 && at >= 28 && at < 34, `播放中连着拖：在 ${at}，显示 ${shown}`)
+    await player.moving(at + 2)
+  }
   // 录音还没下来时双击录音稿查词：第一下要放的那一句要整个撤回，再按播放从段首放。
   const doubleClickBeforeLoad = async () => {
     const player = await openPlayer('playerE', { mode: 'down' })
@@ -392,7 +448,7 @@ try {
     await player.page.getByText('整卷录音约 3 MB').waitFor()
   }
   await Promise.all([todayDictation(), replay(), replayNextMissing(), unit()])
-  await Promise.all([playerNotFetched(), playerBuffering(), playerFallsBack(), playerSeekAfterFailure(), doubleClickBeforeLoad(), playerShowsSize()])
+  await Promise.all([playerNotFetched(), playerBuffering(), playerFallsBack(), playerSeekAfterFailure(), playerDragBeforeLoad(), doubleClickBeforeLoad(), playerShowsSize()])
   console.log(`clip player: ok (${engine})`)
 } finally {
   await browser?.close()
