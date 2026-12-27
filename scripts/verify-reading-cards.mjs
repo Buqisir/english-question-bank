@@ -378,6 +378,32 @@ try {
     await page.close()
   }
 
+  // 配图趁空闲先取：只取停下来看的这一屏和上下各半屏的，省流量时一张不取。（拦请求会关掉浏览器缓存，「点开不再取第二遍」这里验不了。）
+  for (const saver of [false, true]) {
+    const page = await browser.newPage({ viewport: { width: 1000, height: 800 } })
+    const asked = []
+    const pictured = cards.map((item, index) => ({ ...item, picture: String(index).repeat(32) }))
+    await page.addInitScript(on => localStorage.setItem('eqb-listening-save-data-v1', on ? 'on' : 'off'), saver)
+    await page.route('**/api/reading-cards*', route => route.fulfill({ json: { paperId: 'paper-x', cards: pictured } }))
+    await page.route('**/api/reading-cards/pictures/*', route => { asked.push(route.request().url().at(-5)); return route.fulfill({ contentType: 'image/svg+xml', headers: { 'cache-control': 'max-age=3600' }, body: DRAWING }) })
+    await page.goto(url)
+    await page.addStyleTag({ content: '#p2 { margin-top: 3000px } body { padding-bottom: 3000px }' })
+    await page.waitForSelector(MARK)
+    await page.waitForTimeout(900)
+    const first = asked.join('')
+    // 一路滚过去再滚回来，中间不停。
+    const far = await page.locator('#p2').evaluate(node => node.getBoundingClientRect().top + scrollY - 300)
+    await page.evaluate(async y => { scrollTo(0, y); await new Promise(resolve => setTimeout(resolve, 80)); scrollTo(0, 0) }, far)
+    await page.waitForTimeout(900)
+    const passed = asked.join('')
+    await page.evaluate(y => scrollTo(0, y), far)
+    await page.waitForTimeout(900)
+    const stopped = asked.join('')
+    if (saver) check('data saver on: no picture is fetched ahead', stopped === '', stopped)
+    else check('pictures near the screen are fetched before a card is opened, the far one only once the reader stops there', [...first].sort().join('') === '01' && passed === first && stopped === `${first}2`, [first, passed, stopped])
+    await page.close()
+  }
+
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
   const phone = await context.newPage()
   await phone.route('**/api/reading-cards*', route => route.fulfill({ json: { paperId: 'paper-x', cards } }))
