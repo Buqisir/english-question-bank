@@ -137,7 +137,7 @@
     {
       "senseId": "w:release#s2",
       "pos": "n.",
-      "glossZh": "释放（被拘禁者）",
+      "glossZh": "释放（被拘禁者）；（病人）出院",
       "pronunciationId": "w:release#p-main",
       "origin": "gaokao",
       "counts": {
@@ -643,6 +643,6 @@
       "reason": "音乐专门义"
     }
   ],
-  "version": 5,
+  "version": 6,
   "updatedAt": "2026-12-27"
 }

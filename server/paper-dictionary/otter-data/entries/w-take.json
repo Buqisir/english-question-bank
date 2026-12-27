@@ -789,6 +789,7 @@
       "pos": "v.",
       "glossZh": "接受",
       "pronunciationId": "w:take#p-main",
+      "note": "take a job、take an offer、take advice。",
       "origin": "gaokao",
       "counts": {
         "gaokao": 5,
@@ -1027,7 +1028,7 @@
       "reason": "专业用法"
     }
   ],
-  "version": 8,
+  "version": 9,
   "updatedAt": "2026-12-27",
   "origin": "gaokao",
   "folded": false,
