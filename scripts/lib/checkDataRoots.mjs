@@ -3,6 +3,10 @@
 // data/import-ops.sqlite, and a leftover data/logs/similar-feedback failed 11 assertions of
 // verify-launch-deploy (BUB-582, 2026-12-22). Spread right after ...process.env; the check's own
 // settings follow and win. scripts/verify-architecture-housekeeping.mjs requires it.
+// The import below gives each check its own startup lock. The default one is shared by the whole machine:
+// of two checks starting servers in the same second, the loser skipped ensureDatabaseShape and then
+// answered 500 "no such column: ai_difficulty_score" (verify-pa-only-add-detail-consistency, 2026-12-27).
+import './reviewTestLockRoot.mjs'
 import path from 'node:path'
 
 export const checkDataRoots = (dir) => {
