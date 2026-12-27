@@ -1,6 +1,8 @@
 // Measured geometry in, positions out. No DOM, React state, or grammar decisions.
 // Clearance between the card head and whatever sits highest above the first row.
 export const LABEL_TOP_SPACE = 8
+/** 行距的起点（字号的倍数）；标签挤的那一行再单独撑开。原来 3.15，而且一处挤整句都撑。 */
+export const SENTENCE_LINE = 2.3
 export type Box = { left: number; right: number; top: number; bottom: number }
 export type AnnotationEntry = {
   id: number; labelIds: string[]; actionFor: string | undefined; hidden: boolean;
@@ -8,7 +10,8 @@ export type AnnotationEntry = {
   above: boolean; current: boolean; persistent: boolean
 }
 export type AnnotationRow = { top: number; textBottom: number; boxes: Box[]; markers: Box[]; entries: AnnotationEntry[] }
-export type LayoutMinimum = { top: number; line: number; locked: boolean }
+/** lifts：某一行要多撑开的高度，记在那一行的第一个词上（measureAnnotations.ts）。 */
+export type LayoutMinimum = { top: number; line: number; locked: boolean; lifts?: Map<string, number> }
 
 /** Keep reading order while sharing a little movement between neighbours. */
 function fitPersistentLane(entries: AnnotationEntry[], width: number) {
@@ -205,7 +208,7 @@ export function packAnnotations(input: AnnotationRow[], width: number, fontSize:
       }
     }
   }
-  easeAcrossRows(rows, placed, width, fontSize * 3.15)
+  easeAcrossRows(rows, placed, width, fontSize * SENTENCE_LINE)
   if (minimum.locked) {
     // The resting layout is the frame: a selection never opens the leading or
     // the top margin. What only the selection adds must fit the space between
@@ -236,19 +239,19 @@ export function packAnnotations(input: AnnotationRow[], width: number, fontSize:
       else crowded.push(...entry.labelIds)
     }
   }
-  let lineHeight = Math.max(minimum.line, fontSize * 3.15)
+  // 标签挤的那一行自己撑开，别的行不跟着变：长句里常常只有一处挤。
+  const lineHeight = Math.max(minimum.line, fontSize * SENTENCE_LINE)
+  const lifts = rows.map(() => 0)
   if (!minimum.locked) {
     for (let index = 1; index < rows.length; index += 1) {
       for (const before of rows[index - 1].boxes) for (const after of rows[index].boxes) {
-        if (closeAcross(before, after)) lineHeight = Math.max(lineHeight, before.bottom - after.top + ROW_CLEARANCE)
+        if (closeAcross(before, after)) lifts[index] = Math.max(lifts[index], before.bottom - after.top + ROW_CLEARANCE - lineHeight)
       }
     }
   }
   // Rows are measured from the line box, whose upper half-leading already holds
-  // the first capsule lane; only what rises beyond it needs top padding. They
-  // were measured at the baseline leading, so add what the wider leading adds.
-  const grown = (lineHeight - Math.max(minimum.line, fontSize * 3.15)) / 2
-  const topExtent = rows[0] ? Math.min(0, ...rows[0].entries.map(entry => rows[0].top + grown + entry.y)) : 0
+  // the first capsule lane; only what rises beyond it needs top padding.
+  const topExtent = rows[0] ? Math.min(0, ...rows[0].entries.map(entry => rows[0].top + entry.y)) : 0
   const paddingTop = minimum.locked ? minimum.top : Math.max(minimum.top, LABEL_TOP_SPACE, -topExtent + LABEL_TOP_SPACE)
-  return { entries, crowded, lineHeight, paddingTop }
+  return { entries, crowded, lineHeight, lifts, paddingTop }
 }

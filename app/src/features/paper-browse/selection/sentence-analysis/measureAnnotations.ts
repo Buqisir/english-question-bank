@@ -1,5 +1,17 @@
-import { packAnnotations } from './annotationLayout'
+import { SENTENCE_LINE, packAnnotations } from './annotationLayout'
 import type { AnnotationRow, LayoutMinimum } from './annotationLayout'
+
+const pen = document.createElement('canvas').getContext('2d')
+
+/** 一行的基线以上要占多高，这一行才比平常多出 lift：放一根这么高、不占宽的支柱（sentenceAnalysis.css 的 --sa-lift）。 */
+function strutHeight(root: HTMLElement, lineHeight: number, lift: number) {
+  if (!pen) return 0
+  pen.font = getComputedStyle(root).font
+  const { fontBoundingBoxAscent: ascent, fontBoundingBoxDescent: descent } = pen.measureText('x')
+  return lineHeight / 2 + (ascent - descent) / 2 + lift
+}
+
+const tokenKey = (token: HTMLElement) => token.dataset.saToken ?? `+${token.textContent}`
 
 export function placeDecorations(root: HTMLElement, wrap: HTMLElement, reserve: HTMLElement | null, minimum: LayoutMinimum) {
   root.style.setProperty('--sa-label-max-width', `${root.offsetWidth}px`)
@@ -12,7 +24,18 @@ export function placeDecorations(root: HTMLElement, wrap: HTMLElement, reserve: 
   }
   const fontSize = Number.parseFloat(getComputedStyle(root).fontSize)
   // Measure from a stable baseline, never from the previous collision result.
-  root.style.lineHeight = `${Math.max(minimum.line, fontSize * 3.15)}px`
+  root.style.lineHeight = `${Math.max(minimum.line, fontSize * SENTENCE_LINE)}px`
+  const tokens = [...root.querySelectorAll<HTMLElement>('[data-sa-token], [data-sa-inserted]')]
+  const baseLine = Math.max(minimum.line, fontSize * SENTENCE_LINE)
+  const lifted = new Map(minimum.lifts)
+  const applyLifts = () => {
+    for (const token of tokens) {
+      const lift = lifted.get(tokenKey(token))
+      if (lift) token.style.setProperty('--sa-lift', `${strutHeight(root, baseLine, lift)}px`)
+      else token.style.removeProperty('--sa-lift')
+    }
+  }
+  applyLifts()
   for (const region of root.querySelectorAll<HTMLElement>('.sa-local-restore')) {
     delete region.dataset.wrap
     // white-space is inherited: nowrap here keeps the region whole; only a
@@ -24,11 +47,12 @@ export function placeDecorations(root: HTMLElement, wrap: HTMLElement, reserve: 
   const width = root.offsetWidth
   const bindings = new Map<number, { node: HTMLElement; anchor: HTMLElement }>()
   const rows: AnnotationRow[] = []
-  for (const token of root.querySelectorAll<HTMLElement>('[data-sa-token], [data-sa-inserted]')) {
+  const firstWords = new Map<AnnotationRow, HTMLElement>()
+  for (const token of tokens) {
     for (const rect of token.getClientRects()) {
       const top = (rect.top - origin.top) / scale
       let row = rows.find(item => Math.abs(item.top - top) < 3)
-      if (!row) { row = { top, textBottom: 0, boxes: [], markers: [], entries: [] }; rows.push(row) }
+      if (!row) { row = { top, textBottom: 0, boxes: [], markers: [], entries: [] }; rows.push(row); firstWords.set(row, token) }
       // Selecting a structure draws a range line under words that had none;
       // keep room for it always so the selection never reopens the leading.
       const bottom = (rect.bottom - origin.top) / scale - row.top + 6
@@ -86,6 +110,13 @@ export function placeDecorations(root: HTMLElement, wrap: HTMLElement, reserve: 
   }
   const plan = packAnnotations(rows, width, fontSize, minimum)
   root.style.lineHeight = `${plan.lineHeight}px`
+  if (!minimum.locked) {
+    plan.lifts.forEach((lift, index) => {
+      const word = firstWords.get(rows[index])
+      if (lift > 0 && word) lifted.set(tokenKey(word), Math.max(lift, lifted.get(tokenKey(word)) ?? 0))
+    })
+    applyLifts()
+  }
   wrap.style.paddingTop = `${plan.paddingTop}px`
   const fresh = root.getBoundingClientRect()
   // Read all final coordinates before writing transforms. Transforms do not
@@ -105,5 +136,5 @@ export function placeDecorations(root: HTMLElement, wrap: HTMLElement, reserve: 
     const overflow = (lastBottom - fresh.bottom) / scale
     reserve.style.marginTop = `${overflow > 0 ? overflow + 6 : 0}px`
   }
-  return plan.crowded
+  return { crowded: plan.crowded, lifts: lifted }
 }
