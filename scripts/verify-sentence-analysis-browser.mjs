@@ -724,6 +724,19 @@ try {
   await page.waitForTimeout(200)
   const narrow = collisions(await decorations())
   check('labels do not collide on a narrow card', narrow.clash.length === 0, JSON.stringify(narrow.clash))
+  // 从词卡点进来时卡片先是词卡那么窄、再变宽：框按变宽后的原句定高，下面不多空一截，也不多出滚动。
+  const frameSlack = () => page.evaluate(() => {
+    const pane = document.querySelector('.sa-analysis-scroll')
+    return { pane: pane.clientHeight, slack: pane.clientHeight - document.querySelector('.sa-sentence-wrap').offsetHeight }
+  })
+  const narrowFrame = await frameSlack()
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.waitForTimeout(200)
+  const wideFrame = await frameSlack()
+  check('the frame follows the sentence when the card widens', narrowFrame.pane > wideFrame.pane
+    && Math.abs(narrowFrame.slack) <= 1 && Math.abs(wideFrame.slack) <= 1, JSON.stringify({ narrowFrame, wideFrame }))
+  await page.setViewportSize({ width: 420, height: 800 })
+  await page.waitForTimeout(200)
   await page.screenshot({ path: path.join(shotDir, 'main-420.png') })
   await page.evaluate(() => { document.documentElement.style.fontSize = '200%' })
   check('a 200% root font does not resize the sentence', await page.locator('.sa-sentence').evaluate((node) => getComputedStyle(node).fontSize) === '14px')

@@ -54,6 +54,7 @@ export function AnnotatedSentence({
   onBubbleAction,
   detailHost,
   localRestoreScopeId,
+  onRelayout,
 }: {
   analysis: SentenceAnalysisV1
   focus: FocusState
@@ -80,6 +81,8 @@ export function AnnotatedSentence({
   onBubbleAction: () => void
   detailHost: HTMLDivElement | null
   localRestoreScopeId: string | null
+  /** 换了宽度、字号或字体，原句重新排好之后叫一声，卡片按新的高度定框。 */
+  onRelayout: () => void
 }) {
   const wrapRef = useRef<HTMLDivElement>(null)
   const sentenceRef = useRef<HTMLDivElement>(null)
@@ -157,10 +160,12 @@ export function AnnotatedSentence({
     }
     const observer = new ResizeObserver(schedule)
     observer.observe(root)
-    document.fonts?.addEventListener('loadingdone', schedule)
+    // New glyph widths can move words to other lines at the same width.
+    const fontsReady = () => { geometryRef.current.width = 0; schedule() }
+    document.fonts?.addEventListener('loadingdone', fontsReady)
     return () => {
       observer.disconnect()
-      document.fonts?.removeEventListener('loadingdone', schedule)
+      document.fonts?.removeEventListener('loadingdone', fontsReady)
       cancelAnimationFrame(frame)
     }
   }, [])
@@ -351,9 +356,10 @@ export function AnnotatedSentence({
       }
     }
     rectsRef.current = { key: layoutKey, rects, inserts }
+    if (newLayout) onRelayout()
   }, [analysis, scopeId, focusId, mainActive, selectedRole, logicalSubjectActive, layoutKey, leaving,
     settled, flags, openFlagId, detail?.key, detail?.model.body, detail?.model.title,
-    detail?.model.uncertain, detail?.model.restore?.label, detail?.restored, showDetailTitle, missing, plainLayout])
+    detail?.model.uncertain, detail?.model.restore?.label, detail?.restored, showDetailTitle, missing, plainLayout, onRelayout])
 
   // Hover changes paint only; it must not rerun label placement or resize the card.
   useLayoutEffect(() => {
