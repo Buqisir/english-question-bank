@@ -381,14 +381,16 @@ function evidenceWindow(paragraph, evidence, keep) {
   ]
 }
 
-/** 图选项：窄栏两行两列，整宽一行四列；四张同一个比例，不改相对大小。 */
+/** 图选项：两列或一行排开，哪种图大用哪种；四张同一个比例，不改相对大小。 */
 function figureOptions(ctx, options, { left, top, width, height }) {
-  const cols = width > 600 ? options.length : 2
-  const rows = Math.ceil(options.length / cols)
   const labelWidth = 44
-  const cellWidth = (width - GAP * (cols - 1)) / cols
-  const cellHeight = (height - GAP * (rows - 1)) / rows
-  const scale = Math.min((cellWidth - labelWidth) / Math.max(...options.map(option => option.figure.width)), cellHeight / Math.max(...options.map(option => option.figure.height)))
+  const [{ cols, rows, cellWidth, scale }] = [options.length, 2].map(cols => {
+    const rows = Math.ceil(options.length / cols)
+    const cellWidth = (width - GAP * (cols - 1)) / cols
+    const cellHeight = (height - GAP * (rows - 1)) / rows
+    const scale = Math.min((cellWidth - labelWidth) / Math.max(...options.map(option => option.figure.width)), cellHeight / Math.max(...options.map(option => option.figure.height)))
+    return { cols, rows, cellWidth, scale }
+  }).sort((a, b) => b.scale - a.scale)
   const rowHeights = Array.from({ length: rows }, (_, row) => Math.max(38, ...options.slice(row * cols, (row + 1) * cols).map(option => option.figure.height * scale)))
   const elements = options.flatMap((option, index) => {
     const x = left + (index % cols) * (cellWidth + GAP)

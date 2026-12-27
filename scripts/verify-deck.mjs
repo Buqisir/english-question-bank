@@ -390,6 +390,15 @@ function splitParagraph(groupId, index, at) {
   const page = recipe.pages.find(item => item.kind === 'question')
   const images = page.slide.elements.filter(element => element.type === 'image')
   check('图选项：四张图按原比例，同一个缩放', images.length === 4 && images.every(image => Math.abs(image.width / image.height - 532 / 414) < 0.01 && image.width >= 120), JSON.stringify(images.map(image => [image.width, image.height])))
+  const imagesOf = (width, height) => {
+    const source = deckSourceFromPaper({ asset: figureOptionAsset, groupId: READING, canonicalGroup: groupWith({ ...artifact, pixelWidth: width, pixelHeight: height }) })
+    const pageElements = generatePagesOfKind(source, 'question')[0].slide.elements
+    return { images: pageElements.filter(element => element.type === 'image'), bottom: Math.max(...pageElements.filter(element => !isDecoration(element)).map(element => element.top + element.height)) }
+  }
+  const [wide, tall] = [imagesOf(470, 154), imagesOf(250, 590)]
+  check('图选项：没讲评时整宽一栏，宽图排两行、高图排一行，都尽量大', new Set(wide.images.map(image => image.top)).size === 2 && wide.images[0].width > 300
+    && new Set(tall.images.map(image => image.top)).size === 1 && tall.images[0].height > 200 && wide.bottom <= DECK_CANVAS.height && tall.bottom <= DECK_CANVAS.height,
+  JSON.stringify([wide, tall]))
   const noFigures = sourceWith(null)
   const badType = sourceWith(groupWith({ ...artifact, mimeType: 'image/webp' }))
   check('图选项：取不到图、图的格式 PPT 不认时写「〔图：见原卷〕」，不抛错', [noFigures, badType].every(source => source.questions[0].options.every(option => option.text === '〔图：见原卷〕' && !option.figure)))
