@@ -17,6 +17,7 @@ import { joinedParagraphId, withJoinedPassage } from '../../../../shared/analysi
 import { segmentPaperText } from '../../../../shared/papersurface/segmentPaperText.mjs'
 import { resolveFigureMarker } from '../../../../shared/figures/resolveFigureMarker.mjs'
 import { readingProseText, type ReadingProseGroup } from '../../../../shared/analysis/readingProse.mjs'
+import { SKILL_LABELS, TRAP_LABELS } from '../../../../shared/analysisLabels.mjs'
 import { figureEvidenceTexts } from '../../../../shared/analysis/figureEvidence.mjs'
 import type {
   PaperEvidence,
@@ -185,25 +186,6 @@ const SECTION_BY_READING_GROUP_ID: Record<string, string> = {
   'group-2024-jslk-reading-b': 'B',
   'group-2024-jslk-reading-c': 'C',
   'group-2024-jslk-reading-d': 'D',
-}
-
-const skillLabels: Record<string, string> = {
-  detail: '细节理解',
-  inference: '推理判断',
-  mainIdea: '主旨大意',
-  wordMeaning: '词义猜测',
-  authorPurpose: '写作目的',
-  attitude: '态度观点',
-  title: '标题归纳',
-  structure: '篇章结构',
-}
-
-const trapLabels: Record<string, string> = {
-  sourceLexicalTrap: '原词照搬',
-  polarityReversal: '黑白颠倒',
-  scopeShift: '范围偷换',
-  entityMismatch: '对象错配',
-  unsupportedClaim: '无中生有',
 }
 
 export function buildPaperAssetSurfaceModel(
@@ -499,7 +481,7 @@ function buildAnalysisViews(
     out[questionId] = {
       questionId,
       questionNo: String(question.questionNo),
-      skillLabel: skillLabels[questionAnalysis.skill?.primary] ?? questionAnalysis.skill?.primary ?? '阅读理解',
+      skillLabel: SKILL_LABELS[questionAnalysis.skill?.primary] ?? '阅读理解',
       questionFocus: questionAnalysis.questionFocus,
       stem: question.stem,
       stemTranslationZh: questionAnalysis.stemTranslationZh,
@@ -542,11 +524,11 @@ function buildAnalysisViews(
           translationZh: row?.optionTranslationZh ?? '',
           status: row?.status ?? 'wrong',
           trapLabel: trap
-            ? trapLabels[trap.primaryType] ?? trap.primaryType
+            ? TRAP_LABELS[trap.primaryType] ?? null
             : null,
           trapPrimaryType: trap?.primaryType ?? null,
           trapSecondaryLabel: trap?.secondaryType
-            ? trapLabels[trap.secondaryType] ?? trap.secondaryType
+            ? TRAP_LABELS[trap.secondaryType] ?? null
             : null,
           trapSubtype: trap && 'subtype' in trap ? formatTrapSubtype(trap.subtype) : null,
           trapExplanation: row && row.status === 'wrong' && trap
@@ -617,7 +599,7 @@ function withPassagePlaces<T extends { questions: Record<string, unknown>; group
   return { ...analysis, questions, groups }
 }
 
-function formatTrapSubtype(subtype: string): string {
+function formatTrapSubtype(subtype: string): string | null {
   const labels: Record<string, string> = {
     oppositeAction: '动作相反',
     oppositeAttitude: '态度相反',
@@ -630,7 +612,7 @@ function formatTrapSubtype(subtype: string): string {
     understatement: '范围缩小',
     conditionRemoved: '条件丢失',
   }
-  return labels[subtype] ?? subtype
+  return labels[subtype] ?? null
 }
 
 function describeTrap(option: OptionAnalysisItem): string {

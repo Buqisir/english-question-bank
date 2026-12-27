@@ -42,7 +42,6 @@ import { useRowReveal } from '../../shared-ui/useRowReveal.ts'
 import { SimilarCardSkeletons } from './SimilarCardSkeletons.tsx'
 import type { QuestionGroupCard, SimilarPassagesResponse } from '../../domain/questionBank'
 import { sendSimilarPassageFeedback, similarFeedbackFields } from '../../services/similarQuestions.ts'
-import { groupDisplayName, groupSlot } from '../../domain/groupDisplayName'
 import { paperSourceName } from '../../domain/paperSourceName'
 import './similarPassagesPanel.css'
 
@@ -197,12 +196,11 @@ export function SimilarPassagesPanel(props: SimilarPassagesPanelProps): ReactNod
               {(limit ? request.data.results.slice(0, limit) : request.data.results).map((result) => {
                 const card = questionGroupById.get(result.groupId)
                 const isThin = !card
-                const title = rail && card && groupSlot(card) ? groupDisplayName(card) : result.title
                 const source = rail && card?.paperName ? paperSourceName(card.paperName) : result.sourceLabel
                 const cardInner = (
                   <>
                     <div className="similar-rcard-body">
-                      <div className="similar-rcard-title">{title}</div>
+                      <div className="similar-rcard-title">{result.title}</div>
                       <div className="similar-rcard-source" title={rail ? result.sourceLabel : undefined}>{source}</div>
                       <div className="similar-rcard-chips">
                         {(rail ? result.reasons.slice(0, 2) : result.reasons).map((reason, index) => (
@@ -252,7 +250,7 @@ export function SimilarPassagesPanel(props: SimilarPassagesPanelProps): ReactNod
                     data-group-id={result.groupId}
                     action={{
                       kind: 'link',
-                      label: `${title}，${source}，打开详情`,
+                      label: `${result.title}，${source}，打开详情`,
                       href: `?view=detail&groupId=${encodeURIComponent(card.id)}`,
                       // 反馈只记站内左键点开（Row 只在这时调 onNavigate）；中键、修饰键开新标签的不记。只发不等，失败不挡跳转。
                       onNavigate: () => {

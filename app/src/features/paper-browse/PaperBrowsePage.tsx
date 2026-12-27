@@ -2456,6 +2456,10 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
       .join(' ')
     const readingSuccessorGroupId =
       nextReadingGroupIdByPredecessorGroupId.get(groupId)
+    // 读屏念的名字和左栏同一套叫法，不念库里的题位代号。
+    const groupLabel = sheetReadingLabel(groupId)
+      ?? canonicalRailLabel(consumptionForGroup(groupId), groupId)
+      ?? (railFullLabel(group?.title ?? '', questionGroupById.get(groupId)) || '题组')
 
     return (
       <Fragment key={`group-${index}`}>
@@ -2495,7 +2499,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
                 ]
               : undefined
           }
-          aria-label={group?.title || groupId}
+          aria-label={groupLabel}
           data-dock-active={pickingGroups && groupId === effectiveActiveAnchor ? 'true' : undefined}
           tabIndex={pickingGroups ? -1 : undefined}
           onClick={pickingGroups ? (event) => {

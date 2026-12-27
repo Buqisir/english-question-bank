@@ -3,7 +3,10 @@ import { publicErrorMessage } from '../publicError.mjs'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { defineRoute } from '../router/index.mjs'
-import { displayPaperRegion } from '../../shared/paperRegion.mjs'
+import { displayPaperRegion, paperSourceLabel } from '../../shared/paperRegion.mjs'
+import { NON_FINITE_FORM_LABELS, SKILL_LABELS } from '../../shared/analysisLabels.mjs'
+import { GRAMMAR_FACETS } from '../../shared/grammar-single-blank/labels.mjs'
+import { groupDisplayName } from '../../shared/groupDisplayName.mjs'
 import { analysisConfigs, readPublicFacetEntries } from './teachingFacets.mjs'
 import { SimilarVectorsError, VECTOR_KINDS, listPendingVectors, rankByVector } from './similarVectors.mjs'
 import { SEARCH_PHRASES_KIND, listPendingSearchPhrases } from './searchPhrases.mjs'
@@ -68,6 +71,8 @@ const GROUP_TYPE_LABELS = {
   grammar_cloze: '语法填空',
   writing: '写作',
   continuation: '读后续写',
+  listening: '听力',
+  other: '其他',
 }
 
 // facetKey values carry the 'grammar-fill.' prefix on disk (see
@@ -77,7 +82,7 @@ const FINITE_VERB_FACET_KEY = 'grammar-fill.given.verb.finite'
 const NON_FINITE_VERB_FACET_KEY = 'grammar-fill.given.verb.non-finite'
 
 // Non-finite syntactic role labels, including gerund apposition.
-const NON_FINITE_ROLE_LABELS = {
+export const NON_FINITE_ROLE_LABELS = {
   adverbial: '状语',
   appositive: '同位语',
   attributive: '定语',
@@ -86,6 +91,29 @@ const NON_FINITE_ROLE_LABELS = {
   predicative: '表语',
   'object-complement': '宾语补足语',
   'subject-complement': '主语补足语',
+}
+
+const GRAMMAR_FACET_LABELS = Object.fromEntries(GRAMMAR_FACETS.map(({ facetKey, label }) => [facetKey, label]))
+
+/**
+ * 卡片上的小签给老师看，只写中文名。表里没有的代号不写；一个中文名都没有就不出这个小签，
+ * 分数照算。受控代号是不是都有中文名由 verify-similar-v2 查。
+ */
+function facetHitTerm(prefix, codes, labels) {
+  if (codes.length === 0) return { value: 0, reason: null }
+  const names = [...new Set(codes.filter((code) => Object.hasOwn(labels, code)).map((code) => labels[code]))]
+  return { value: 99, reason: names.length > 0 ? { kind: 'facet-hit', label: `${prefix}${names.join('/')}` } : null }
+}
+
+/** 卡片标题：库里的 title 存的是题位代号（reading.a），给人看的一律换成「阅读 A」。 */
+function resultTitle(dbMeta, paperMeta) {
+  return groupDisplayName({ groupType: dbMeta.groupType, title: dbMeta.title || paperMeta.groupTitle })
+}
+
+/** 卡片副标题「年份 地区 卷名」：卷名开头已经是同一年就不再写一遍（2020 年 7 月浙江高考英语）。 */
+function resultSource(dbMeta, paperMeta) {
+  const named = dbMeta.year != null && new RegExp(`^${dbMeta.year}(?!\\d)`, 'u').test((dbMeta.paperName || '').trim())
+  return paperSourceLabel({ ...dbMeta, year: named ? null : dbMeta.year }) || paperMeta.paperTitle || ''
 }
 
 const DEFAULT_LIMIT = 20
@@ -369,10 +397,6 @@ function booleanTerm({ matched, kind, label }) {
   return { value: 99, reason: { kind, label } }
 }
 
-function stripFacetKeyPrefix(facetKey) {
-  return facetKey.startsWith('grammar-fill.') ? facetKey.slice('grammar-fill.'.length) : facetKey
-}
-
 function classifyGrammarFillBranch(facetKey) {
   if (facetKey === FINITE_VERB_FACET_KEY) return 'finite'
   if (facetKey === NON_FINITE_VERB_FACET_KEY) return 'non-finite'
@@ -529,9 +553,8 @@ function findSimilarPassagesByRules(db, input, { getTeachingFacetIndex, getRawIn
     return {
       groupId: entry.groupId,
       paperId: paperMeta.paperId || null,
-      title: dbMeta.title || paperMeta.groupTitle || entry.groupId,
-      sourceLabel:
-        [dbMeta.year, dbMeta.region, dbMeta.paperName].filter(Boolean).join(' ') || paperMeta.paperTitle || '',
+      title: resultTitle(dbMeta, paperMeta),
+      sourceLabel: resultSource(dbMeta, paperMeta),
       score,
       reasons,
       _year: dbMeta.year ?? -Infinity,
@@ -616,9 +639,8 @@ function findSimilarPassagesByVector(db, input, { getTeachingFacetIndex, getRawI
     return {
       groupId: row.groupId,
       paperId: paperMeta.paperId || row.paperId,
-      title: dbMeta.title || paperMeta.groupTitle || row.groupId,
-      sourceLabel:
-        [dbMeta.year, dbMeta.region, dbMeta.paperName].filter(Boolean).join(' ') || paperMeta.paperTitle || '',
+      title: resultTitle(dbMeta, paperMeta),
+      sourceLabel: resultSource(dbMeta, paperMeta),
       score: row.final,
       similarity: row.similarity,
       band: row.band,
@@ -684,7 +706,7 @@ function findSimilarPassages(db, input, deps) {
 
 function readingSmallQuestionPrimary(seedTargets, candidate) {
   const matched = matchedValues(seedTargets.skills, candidate.facets.skills)
-  return booleanTerm({ matched: matched.length > 0, kind: 'facet-hit', label: `同小题题型：${matched.join('/')}` })
+  return facetHitTerm('同小题题型：', matched, SKILL_LABELS)
 }
 
 function nonFiniteRolePrimary(seedTargets, candidate) {
@@ -701,18 +723,14 @@ function nonFiniteRolePrimary(seedTargets, candidate) {
       break
     }
   }
-  const roleLabel = matchedRoles.map((role) => NON_FINITE_ROLE_LABELS[role] || role).join('/')
-  const label = form ? `同款：非谓语作${roleLabel} · ${form}` : `同款：非谓语作${roleLabel}`
-  return booleanTerm({ matched: true, kind: 'facet-hit', label })
+  const term = facetHitTerm('同款：非谓语作', matchedRoles, NON_FINITE_ROLE_LABELS)
+  if (term.reason && Object.hasOwn(NON_FINITE_FORM_LABELS, form)) term.reason.label += ` · ${NON_FINITE_FORM_LABELS[form]}`
+  return term
 }
 
 function otherFacetKeyPrimary(seedTargets, candidate) {
   const matchedKeys = matchedValues(seedTargets.facetKeys, candidate.facets.facetKeys)
-  return booleanTerm({
-    matched: matchedKeys.length > 0,
-    kind: 'facet-hit',
-    label: `同考点：${matchedKeys.map(stripFacetKeyPrefix).join('/')}`,
-  })
+  return facetHitTerm('同考点：', matchedKeys, GRAMMAR_FACET_LABELS)
 }
 
 function finiteVerbVectorPrimary(seedTargets, candidate) {
@@ -977,9 +995,8 @@ function findSimilar(db, input, { getTeachingFacetIndex, getRawIndex }) {
     return {
       groupId: entry.groupId,
       paperId: paperMeta.paperId || null,
-      title: dbMeta.title || paperMeta.groupTitle || entry.groupId,
-      sourceLabel:
-        [dbMeta.year, dbMeta.region, dbMeta.paperName].filter(Boolean).join(' ') || paperMeta.paperTitle || '',
+      title: resultTitle(dbMeta, paperMeta),
+      sourceLabel: resultSource(dbMeta, paperMeta),
       score,
       reasons,
       matchedQuestionIds,

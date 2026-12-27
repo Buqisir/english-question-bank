@@ -55,7 +55,7 @@ export function readingLectureLabel(title: string): string {
   return slotLetter ? `阅读 ${slotLetter.toUpperCase()}` : title
 }
 
-// 左栏、讲评标题、浮条用全称，和首页、草稿卷同一套叫法（domain/groupDisplayName.ts；
+// 左栏、讲评标题、浮条用全称，和首页、草稿卷同一套叫法（shared/groupDisplayName.mjs；
 // Owner 2026-12-02：「统一好全部中文」，听力叫「听力第一节／第二节」，左栏也用全称）。
 // 这里自成一体、不调外部函数：校验脚本会把它单独取出来跑。
 export function canonicalRailLabel(
@@ -85,7 +85,7 @@ export function canonicalRailLabel(
   return labels[node.slotId] ?? null
 }
 
-// 左栏、浮条用全称，和首页、草稿卷同一套（domain/groupDisplayName.ts，Owner 2026-12-02）。
+// 左栏、浮条用全称，和首页、草稿卷同一套（shared/groupDisplayName.mjs，Owner 2026-12-02）。
 // 老卷没有题位代号时，从标题和题库卡片上认。
 // 左栏只有 88 像素宽，五个字的全称放不下（Owner 2026-12-02：「左栏不想加宽……还是不要全称」）。
 // 只有左栏用简称，部分名小标题已经说明是哪一部分；悬停和读屏仍给全称。

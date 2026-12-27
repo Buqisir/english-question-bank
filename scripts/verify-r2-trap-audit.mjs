@@ -413,6 +413,16 @@ function buildFixtureAnalysis(groupId, questionId) {
   assert('fixture control option D (unsuspended): trapSuspension is null', optionD.trapSuspension === null)
   assert('fixture control option D (unsuspended): trapLabel present', typeof optionD.trapLabel === 'string' && optionD.trapLabel.length > 0)
   assert('fixture control option D (unsuspended): trapExplanation present', optionD.trapExplanation === 'CONTROL_EXPLANATION_MARKER')
+
+  const unknown = buildFixtureAnalysis(groupId, questionId)
+  const question = unknown.questions[questionId]
+  question.skill.primary = 'mysterySkill'
+  Object.assign(question.optionAnalysis[3].trap, { primaryType: 'mysteryTrap', secondaryType: 'mysterySecond', subtype: 'mysterySubtype' })
+  const unknownView = buildPaperAssetSurfaceModel({ asset: buildFixtureAsset(groupId, questionId), analysis: unknown, groupId }).analysisByQuestionId[questionId]
+  const unknownD = unknownView.options.find((o) => o.label === 'D')
+  assert('表里没有的题型和错法不把代号印给人看，判断用的字段不变',
+    unknownView.skillLabel === '阅读理解' && !unknownD.trapLabel && !unknownD.trapSecondaryLabel && !unknownD.trapSubtype && unknownD.trapPrimaryType === 'mysteryTrap',
+    JSON.stringify([unknownView.skillLabel, unknownD.trapLabel, unknownD.trapSecondaryLabel, unknownD.trapSubtype]))
 }
 
 // ── PaperAssetAnalysisPanel.tsx (panel) — static source check ─────────────
