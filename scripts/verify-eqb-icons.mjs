@@ -14,7 +14,7 @@ const { createElement } = require('react')
 const { renderToStaticMarkup } = require('react-dom/server')
 const { chromium } = require('playwright')
 // 反白：选中态有自己的实心图（design/icon-system-v2-2026-11-02/selected.md，Owner 2026-12-27）。加一枚就在这里登记。
-const SOLID = ['armchair', 'book-open', 'dictionary-lookup', 'eye', 'folder', 'headphones', 'info-circle', 'list', 'maximize', 'note-card', 'paper', 'paper-download', 'papers', 'pause-circle', 'pin', 'presentation', 'refresh-cw', 'settings', 'sliders', 'star', 'target', 'volume']
+const SOLID = ['armchair', 'book-open', 'eye', 'folder', 'headphones', 'info-circle', 'list', 'maximize', 'note-card', 'otter-dictionary', 'paper', 'paper-download', 'papers', 'pause-circle', 'pin', 'presentation', 'refresh-cw', 'settings', 'sliders', 'star', 'target', 'volume']
 const files = (await readdir(join(root, 'app/src/icons/generated'))).filter((file) => file.endsWith('.tsx'))
 const temp = await mkdtemp(join(tmpdir(), 'eqb-icons-'))
 const vite = await createServer({ root: join(root, 'app'), logLevel: 'error', server: { middlewareMode: true }, appType: 'custom' })
@@ -42,7 +42,7 @@ try {
     const displayRelief = (stroke) => Math.max(0, 2.25 - stroke)
     // Independent semantic expectations: these dots are the glyph, not decoration.
     // EyeOff B omits its pupil; ListMusic E2 uses an ear with no notehead.
-    const dots = { ellipsis: 3, grip: 6, eye: 1, 'eye-off': 0, 'info-circle': 1, 'help-circle': 1, 'alert-triangle': 1, 'list-music': 0 }
+    const dots = { ellipsis: 3, grip: 6, eye: 1, 'eye-off': 0, 'info-circle': 1, 'help-circle': 1, 'alert-triangle': 1, 'list-music': 0, 'otter-dictionary': 2 }
     for (const sample of samples) {
       const parse = (markup) => parser.parseFromString(markup, 'image/svg+xml').documentElement
       const line = parse(sample.line)

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Armchair, ArrowLeft, DictionaryLookup, PaperCheck, LogOut, Pencil, Settings } from '../icons'
+import { Armchair, ArrowLeft, OtterDictionary, PaperCheck, LogOut, Pencil, Settings } from '../icons'
 import { Button } from '../shared-ui/Button.tsx'
 import { Menu, type MenuEntry } from '../shared-ui/Menu.tsx'
 import { FluidHoverList } from './FluidHoverList.tsx'
@@ -337,7 +337,7 @@ export function AppTopbar(props: AppTopbarProps): ReactNode {
         {(props.onOpenDictionary || props.currentNav === 'dictionary') && (
           <Button
             size={navSize}
-            icon={<DictionaryLookup size={16} variant={props.currentNav === 'dictionary' ? 'fill' : 'line'} />}
+            icon={<OtterDictionary size={16} variant={props.currentNav === 'dictionary' ? 'fill' : 'line'} />}
             selected={props.currentNav === 'dictionary'}
             onClick={props.onOpenDictionary}
             aria-current={props.currentNav === 'dictionary' ? 'page' : undefined}
