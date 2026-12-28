@@ -233,7 +233,7 @@
 - 依据：按结构定：同位语和它说明的名词能互换位置，带了时间副词就换不动，说的是一个状态。
 - 例：**Once a fishing village**, the town now lives on tourism.／**A keen walker**, she knew every path.
 
-**G39　remember／recall／imagine／mind ＋某人＋ doing**
+**G39　remember／recall／imagine／envision／mind ＋某人＋ doing**
 - 讲法：某人和 -ing 合成一整块作宾语，某人是 -ing 的逻辑主语，不讲宾语补足语。记得、想象、介意的是这整件事。see、hear、watch、notice、find、keep、catch 后面的才讲宾补。
 - 依据：Quirk 等 1985 第 16.42 节把 remember 一类归为「带主语的 -ing 从句作宾语」；remember 不在 16.53 那张看见、听见类的名单里。课堂上叫动名词的复合结构。
 - 例：I remember **my uncle singing on the boat**.
