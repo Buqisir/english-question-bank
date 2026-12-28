@@ -221,3 +221,8 @@
 - 讲法：it 是形式宾语，后面的 when 从句、if 从句是真正的宾语；从句的词义仍讲「当……的时候」。前面有名词能让 it 指，也照这样讲。
 - 依据：Swan《Practical English Usage》形式宾语 it 条把 I like it when … 这一类单独列出（看的是网上转录版 learnercraft.github.io，没核对原书）；「从句是真正的宾语」按结构定：like 必须有宾语。
 - 例：I love **it when the garden is quiet**.
+
+**G37　It was ＋时间或地点，where／when ＋从句**
+- 讲法：逗号后面的 where、when 从句讲成非限制性定语从句，说明前面那个时间、地点，不讲成强调句。强调句只认 that、who（没有逗号）。
+- 依据：课堂上的强调句型只用 that／who；Hewings《Advanced Grammar in Use》说强调句用 where／when 只见于非正式英语（看的是语法博客的转引，没核对原书）。
+- 例：It was in *the old harbour*, **where my uncle mended nets**.

@@ -135,7 +135,8 @@ export function alignRestore(tokens, scopes, text, { borrowFirst = false, allowB
 
 export function restoreDisplay(sentenceText, tokens, segments) {
   const pieces = segments.map((segment) => {
-    if ('text' in segment) return { text: segment.text, inserted: true }
+    // 还原里多写的一个逗号不是补出来的词，不加方括号。
+    if ('text' in segment) return { text: segment.text, inserted: /[\p{L}\p{N}]/u.test(segment.text) }
     let text = sentenceText.slice(tokens[segment.start].start, tokens[segment.end - 1].end)
     if (segment.lowercase) text = text[0].toLowerCase() + text.slice(1)
     return { text, inserted: false }
