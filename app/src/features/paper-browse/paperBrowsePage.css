@@ -928,15 +928,18 @@
   border-radius: 4px;
 }
 
-/* 獭獭举着牌子的时候占满剩下的高，獭獭在正中偏上。 */
+/* 獭獭指黑板的时候占满剩下的高，獭獭在正中偏上。 */
 .paper-browse-lecture-body--otter {
   flex: 1;
 }
 
 .paper-browse-lecture-otter {
+  display: flex;
   flex: 1;
-  align-content: center;
-  padding: var(--eqb-space-4) 0 56px;
+  flex-direction: column;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: var(--eqb-space-4) 4px 56px;
 }
 
 /* 手机底部面板里没有栏的上内边距。 */
@@ -947,14 +950,7 @@
 }
 
 .eqb-docked-sheet .paper-browse-lecture-otter {
-  --otter-sign-width: 190px;
-  gap: var(--eqb-space-2);
-  padding: 0 0 var(--eqb-space-4);
-}
-
-/* 半屏里上面还有答案那一行：獭獭小一号，牌子和那句话不用往下翻就看得到。 */
-.eqb-docked-sheet .paper-browse-lecture-body--otter[data-lecture-state='unpublished'] .paper-browse-lecture-otter {
-  --otter-sign-width: 148px;
+  padding: 0 4px var(--eqb-space-4);
 }
 
 .paper-browse-reading-overview {

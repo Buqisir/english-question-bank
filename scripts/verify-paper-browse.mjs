@@ -1175,11 +1175,11 @@ assert(
   'missing one or more of the seed branches in selectLectureQuestion',
 )
 assert(
-  '讲评栏 shows the otter sign 「还没做好」 when a group has no lecture, for every group type (BUB-739)',
+  '讲评栏 shows the otter board 「还没做好」 when a group has no lecture, for every group type (BUB-739)',
   /const unpublished = [^\n]*readiness === 'none'/.test(pageSrc)
     && (pageSrc.match(/renderLectureOtter\(groupId\)/g) || []).length >= 2
-    && /opened \? '还没做好'/.test(readFileSync(path.join(rootDir, 'app/src/features/paper-browse/LectureOtterSign.tsx'), 'utf8')),
-  'expected an opened group without a lecture to fall back to the shared otter sign',
+    && /opened \? '还没做好'/.test(readFileSync(path.join(rootDir, 'app/src/features/paper-browse/LectureOtterBoard.tsx'), 'utf8')),
+  'expected an opened group without a lecture to fall back to the shared otter board',
 )
 assert(
   '讲评栏 tells "analysis exists but cannot render" apart from 「还没做好」 and leaves a tagged console error (BUB-629)',
@@ -1686,10 +1686,10 @@ assert(
   'missing the debounced setActiveAnchor commit in the scrollspy observer',
 )
 assert(
-  'lecture empty-state is the otter sign, which asks for a click on the sign or a question (BUB-739)',
+  'lecture empty-state is the otter at the board, whose caption also points to the questions on the paper (BUB-739)',
   !/滚动到题组查看速览/.test(pageSrc)
     && !/滚动卷面或点选题目后/.test(pageSrc)
-    && /点牌子，或者点卷面上的一道题。/.test(readFileSync(path.join(rootDir, 'app/src/features/paper-browse/LectureOtterSign.tsx'), 'utf8')),
+    && /也可以直接点卷面上的题。/.test(readFileSync(path.join(rootDir, 'app/src/features/paper-browse/LectureOtterBoard.tsx'), 'utf8')),
   'empty-state copy missing or still describes scroll-follow',
 )
 assert(
@@ -2193,11 +2193,11 @@ assert('canonical rail labels take precedence over incomplete search cards',
 // (a draft sheet's group answers to its own source paper) and lets a draft
 // sheet name a passage by its draft letter (sheetReadingLabel); outside a
 // sheet both reduce to the page's consumption and no override, as below.
-// BUB-739：讲评栏头、獭獭牌子、跟随卡片同一个名字，都从 lectureGroupTitle 来（草稿卷的字母排在前面，其余用跟随卡片的组名）。
+// BUB-739：讲评栏头、獭獭的黑板、跟随卡片同一个名字，都从 lectureGroupTitle 来（草稿卷的字母排在前面，其余用跟随卡片的组名）。
 assert('lecture title and the follow card share one group name',
   /function lectureGroupTitle\(groupId: string\)[^\n]*\n\s*return sheetReadingLabel\(groupId\) \?\? dockGroups\.find\(/.test(pageSrc)
     && /<LecturePanelHead title=\{panelGroupId && group \? lectureGroupTitle\(panelGroupId\) : null\}/.test(pageSrc)
-    && /<LectureOtterSign[^\n]*title=\{groupId \? lectureGroupTitle\(groupId\) : null\}/.test(pageSrc))
+    && /<LectureOtterBoard[^\n]*title=\{groupId \? lectureGroupTitle\(groupId\) : null\}/.test(pageSrc))
 const titleFunction = pageSrc.match(/function paperBrowseDisplayTitle\([\s\S]*?\n\}/)?.[0]
 const displayTitle = new Function(`${stripTypeScriptTypes(titleFunction)}; return paperBrowseDisplayTitle`)()
 const titleAsset = {

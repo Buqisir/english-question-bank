@@ -2150,7 +2150,7 @@ async function main() {
         }
 
         // 题先选好、解析后到（BUB-647：从小卡打开讲评，或刚开讲评就点题）：解析到了要补上依据，和解析到了再点这道题一样；
-        // 等的时候不写「解析未发布」，獭獭也不举「还没做好」。
+        // 等的时候不写「解析未发布」，獭獭的黑板也不写「还没做好」。
         const evidence = []
         const lectureFile = path.join(rootDir, 'test-fixtures/retired-paper-assets', new URL(page.url()).searchParams.get('paperId'), 'latest/analyses/reading-choice-analysis-v1.json')
         for (const early of [true, false]) {
@@ -2176,6 +2176,11 @@ async function main() {
 
         // 讲评栏换题（BUB-522 跟进，Owner 2026-12-17「点题比较跳」）：点卷面上的另一道题，100ms 内讲评栏有回应（不再等 500ms 双击窗口）；
         // 讲解区走共享 ContentSwap：旧内容的替身淡出、新内容淡入，不一帧硬切；落定后替身卸掉。
+        // 样卷没配讲评文件；没有讲评的组只有獭獭和「还没做好」，没有讲解可换（BUB-739）。这里给它一份再重开。
+        await page.route('**/analyses/reading-choice-analysis-v1.json*', route => route.fulfill({ path: lectureFile }))
+        await page.goto(page.url().replace(/[?&](lecture|questionId)=[^&]*/g, ''))
+        await page.locator('.paper-browse-content .ps-question-stem-button').first().waitFor()
+        await page.waitForTimeout(1500)
         await page.locator('.paper-browse-lecture-toggle').click()
         await page.waitForTimeout(900)
         const stems = page.locator('.paper-browse-content .ps-question-stem-button')

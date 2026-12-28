@@ -86,20 +86,15 @@ const HELD = {
 const THANKS = path.join(ROOT, 'app/src/shared-ui/thanks')
 // 内联进网页，剪裁的编号要和别的图错开
 const layer = id => fs.readFileSync(D + id + '.svg', 'utf8').replace(/<\/?svg[^>]*>/g, '').replaceAll('givec', 'eqb-thanks-body')
-const WATERLINE = `<path d="M4 912C4 888 30 880 64 882Q94 874 124 882T184 882T244 882T304 882T364 882T424 882T484 882T544 882T604 882L646 882C680 880 706 890 706 906C706 924 672 930 632 930H74C28 930 4 928 4 912Z" fill="${C.pale}"/>`
 for (const [name, held] of Object.entries(HELD)) {
-  fs.writeFileSync(path.join(THANKS, `otter-${name}.svg`), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 6 710 926"><clipPath id="eqb-thanks-waterline"><path d="M0 0H710V912H0Z"/></clipPath><g clip-path="url(#eqb-thanks-waterline)">${layer('give')}<g id="held">${held}</g>${layer('give-paws')}</g>${WATERLINE}</svg>\n`)
+  const water = `<path d="M4 912C4 888 30 880 64 882Q94 874 124 882T184 882T244 882T304 882T364 882T424 882T484 882T544 882T604 882L646 882C680 880 706 890 706 906C706 924 672 930 632 930H74C28 930 4 928 4 912Z" fill="${C.pale}"/>`
+  fs.writeFileSync(path.join(THANKS, `otter-${name}.svg`), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 6 710 926"><clipPath id="eqb-thanks-waterline"><path d="M0 0H710V912H0Z"/></clipPath><g clip-path="url(#eqb-thanks-waterline)">${layer('give')}<g id="held">${held}</g>${layer('give-paws')}</g>${water}</svg>\n`)
 }
 
-// 举牌子的獭獭（shared-ui/OtterSign.tsx 内联）：牌子是网页里真的键，夹在身子和爪子中间，所以身子、爪子分两张，画布和致谢时刻一样大。
-// 眼睛单独挂 class，进场时眨一下。
-const SIGN = path.join(ROOT, 'app/src/shared-ui/otterSign')
-fs.mkdirSync(SIGN, { recursive: true })
-const signBody = fs.readFileSync(D + 'give.svg', 'utf8').replace(/<\/?svg[^>]*>/g, '').replaceAll('givec', 'eqb-otter-sign-body')
-  .replace(/<circle (cx="(?:251|459)" cy="152.8")/g, '<circle class="eye" $1')
-if (signBody.split('class="eye"').length !== 3) throw new Error('OtterSign: body-give.svg 里找不到两只眼睛')
-fs.writeFileSync(path.join(SIGN, 'body.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 6 710 926"><clipPath id="eqb-otter-sign-waterline"><path d="M0 0H710V912H0Z"/></clipPath><g clip-path="url(#eqb-otter-sign-waterline)">${signBody}</g>${WATERLINE}</svg>\n`)
-fs.writeFileSync(path.join(SIGN, 'paws.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 6 710 926">${layer('give-paws')}</svg>\n`)
+// 指黑板的獭獭（shared-ui/OtterBoard.tsx 内联）：只有獭獭，黑板和教鞭是网页元素。
+const BOARD = path.join(ROOT, 'app/src/shared-ui/otterBoard')
+fs.mkdirSync(BOARD, { recursive: true })
+fs.writeFileSync(path.join(BOARD, 'otter.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="30 20 632 946">${layer('card').replaceAll('cardc', 'eqb-otter-board-body')}</svg>\n`)
 
 // 登录页：往下潜的一只（LoginPage 内联，画布和原来一样大，位置和摆动都在 LoginPage.css）
 resetIds(95)
