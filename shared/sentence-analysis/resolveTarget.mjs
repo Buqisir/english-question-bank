@@ -59,13 +59,22 @@ function quoteStandsAlone(text) {
 function trimLoneQuotes(piece) {
   let { start, end, text } = piece
   const opening = text.match(/^\s*(?:“|")\s*/u)?.[0]
-  if (opening && quoteOpen(text)) {
+  // "“Maybe,” she said, “but no.": the first mark has its own partner; the second one runs on.
+  const openingPaired = /^\s*“[^“]*”/u.test(text)
+  if (opening && !openingPaired && quoteOpen(text)) {
     start += opening.length
     text = text.slice(opening.length)
   }
+  // "… Trost says.“": an opening mark at the end belongs to the next sentence.
+  const next = text.match(/\s*“\s*$/u)?.[0]
+  if (next) {
+    end -= next.length
+    text = text.slice(0, text.length - next.length)
+  }
   const closing = text.match(/\s*(?:”|")\s*$/u)?.[0]
   const unmatched = (text.match(/”/g) || []).length > (text.match(/“/g) || []).length || (text.match(/"/g) || []).length % 2 === 1
-  if (closing && unmatched) {
+  const closingPaired = /“[^“”]*”\s*$/u.test(text)
+  if (closing && !closingPaired && unmatched) {
     end -= closing.length
     text = text.slice(0, text.length - closing.length)
   }

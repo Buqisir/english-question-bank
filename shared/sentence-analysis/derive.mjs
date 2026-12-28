@@ -372,16 +372,46 @@ const LEAD_WORDS = new Set(['not', 'to', 'the', 'a', 'an', 'of', 'in', 'on', 'at
 const HELPERS = /^(can|could|will|would|shall|should|may|might|must|can[’']t|cannot|couldn[’']t|won[’']t|wouldn[’']t|shouldn[’']t|[’'](?:ll|d)|not)$/i
 const PASSING = /^(then|still|also|even|often|later|probably|maybe|perhaps|just|now|always|never|finally|eventually|immediately)$/i
 
+// "are not overstuffing … or contributing …": the first word alone would pair are with
+// contributing, so a verb group that opens with a helper is named whole.
+const GROUP_OPENER = /^(am|is|are|was|were|be|been|being|have|has|had|having|[’'](?:m|re|s|ve|d|ll))$/i
+const GROUP_WORDS = 4
+// -ly words that open a noun phrase rather than a verb group.
+const NOT_ADVERB = /^(only|early|family|daily|weekly|monthly|yearly|friendly|lovely|lonely|elderly|likely|unlikely|costly|deadly|lively|orderly|silly|ugly|holy|curly|assembly|supply|reply|ally|july|italy|fly|jelly|belly|bully|rally)$/i
+
+function verbGroupAt(analysis, index) {
+  return analysis.units.find((unit) => ['predicate', 'nonfinite-verb'].includes(unit.role) && unit.spans[0].start <= index && index < unit.spans[0].end)
+}
+
 // "can find … and schedule …": can serves both, so the pair is find / schedule;
 // "and then left" is joined at left. The lit words keep every one of them.
-function pairStarts(parts) {
+function pairStarts(analysis, parts, ranges) {
   const lists = parts.map((part) => part.split(/\s+/))
   const shared = HELPERS.test(lists[0][0]) && !lists[1].slice(0, 2).some((word) => HELPERS.test(word))
   return lists.map((words, index) => {
     let from = 0
     while (from < words.length - 1 && (PASSING.test(words[from]) || shared && index === 0 && HELPERS.test(words[from]))) from += 1
-    return partStart(words.slice(from).join(' '))
+    // "and ultimately leads", "and soon discovered": an adverb right before the verb is not what is joined.
+    if (from === 0 && words.length > 1 && (/^(soon|again)$/i.test(words[0]) || /^[a-z]{3,}ly$/i.test(words[0]) && !NOT_ADVERB.test(words[0]))
+      && verbGroupAt(analysis, ranges[index][1]) && !verbGroupAt(analysis, ranges[index][0])) from = 1
+    const group = verbGroup(analysis, ranges[index], words.slice(from))
+    return group || partStart(words.slice(from).join(' '))
   })
+}
+
+function verbGroup(analysis, indexes, words) {
+  if (words.length <= 3 || !GROUP_OPENER.test(words[0])) return ''
+  const at = indexes.find((index) => analysis.tokens[index].text.toLowerCase() === words[0].toLowerCase())
+  if (at === undefined) return ''
+  const unit = verbGroupAt(analysis, at)
+  if (!unit || unit.spans[0].start !== at) return ''
+  // "having lost his mind": the noun of the idiom stands apart, so only its first run is named.
+  const run = Array.from({ length: unit.spans[0].end - at }, (_, offset) => at + offset)
+  const text = run.length > 1 ? textOfTokenIndexes(analysis, run) : unitText(analysis, unit)
+  const length = text.split(/\s+/).length
+  if (length < 2 || length > GROUP_WORDS) return ''
+  if (run.length > 1 && unit.spans.length > 1) return `${text} …`
+  return Math.max(...unit.spans.map((span) => span.end)) > indexes.at(-1) ? text : `${text} …`
 }
 
 // Clicking a coordinator highlights both parts in the sentence, so the
@@ -422,7 +452,7 @@ function connectorDescription(analysis, connector, brief = false) {
       return ['subject', 'predicate'].every((role) => analysis.units.some((unit) => unit.role === role && unit.layerId === connector.layerId && inside.has(firstToken(unit))))
     })
     if (whole) return '连接前后两句'
-    const [first, second] = brief ? pairStarts(parts) : parts
+    const [first, second] = brief ? pairStarts(analysis, parts, ranges) : parts
     const earlier = brief && connector.connector === 'coordinator' ? earlierMembers(analysis, connector, ranges[0][0]) : []
     if (earlier.length > 0) {
       const line = [...earlier, first, second].join(' / ')

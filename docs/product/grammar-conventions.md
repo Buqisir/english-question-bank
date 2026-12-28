@@ -199,3 +199,8 @@
 - 讲法：主语是 it、没有所指时，it 是形式主语，后面的 doing 是真正的主语，但 doing 不能挪到句首；主语是实在的东西时，doing 是 worth 的宾语，逻辑上又以句子的主语为宾语。
 - 依据：Swan《Practical English Usage》形式主语 it 条把 It's worth going to … 列为例句，worth 条说 -ing 不能提到句首（看的是网上转录版，没核对原书）。
 - 例：**It’s worth asking** twice.／This trail is **worth walking**.
+
+**G33　called / named / titled ＋ 名字**
+- 讲法：不管是谓语（is called X）还是名词后面的定语（a town called X），X 都叫主语补足语，说明被叫的那个人或东西。只有主动句（They called him X）里才叫宾语补足语。
+- 依据：按结构定。被动时，原来的宾语成了被说明的主语，补足语跟着它走。
+- 例：a small town **called Fernhill**（Fernhill 说明 town）
