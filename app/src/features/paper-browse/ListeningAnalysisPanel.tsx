@@ -48,21 +48,19 @@ export function ListeningAnalysisPanel({ title, answers, analysis, groupQuestion
   const heading = [number && `第 ${number} 段`, range && `第 ${range} 题`].filter(Boolean).join(' · ')
 
   return <div className="listening-analysis-panel">
-    <header className="listening-analysis-section-heading">
-      <h4>{title}</h4>
-      {answers && <>
+    {/* 组名在栏头（LecturePanelHead），这里只放全节答案。 */}
+    {answers && <header className="listening-analysis-section-heading">
         <button type="button" className="listening-quiet-control" aria-expanded={answersOpen} aria-controls={answersId}
           onClick={() => setOpenAnswerSection(answersOpen ? null : title)}>全节答案</button>
         <p className="paper-browse-answer-row" id={answersId} hidden={!answersOpen}>{answers}</p>
-      </>}
-    </header>
+    </header>}
     {onReturnToPlayback && playback?.segmentId && playback.segmentId !== segmentId
       && <button type="button" className="listening-quiet-control" onClick={onReturnToPlayback}>回到当前句</button>}
     {material && analysis ? <ListeningMaterial key={material.segmentId} {...{ material, analysis, allowed, heading, audio, onActivate, answerHidden, onRevealAnswer }} />
       : <>
         {heading && <h5>{heading}</h5>}
         {audio && <ListeningTransport audio={audio} onActivate={onActivate} />}
-        <p className="paper-browse-lecture-empty" role={fontError ? 'alert' : undefined}>{fontError || unavailable}</p>
+        {(fontError || unavailable) && <p className="paper-browse-lecture-empty" role={fontError ? 'alert' : undefined}>{fontError || unavailable}</p>}
       </>}
   </div>
 }

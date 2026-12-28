@@ -563,7 +563,7 @@ try {
     assert.equal(new URL(page.url()).searchParams.has('questionId'), false)
     assert.equal(new URL(page.url()).searchParams.has('similar'), false)
     await lectureToggle.click()
-    await lecturePanel.getByText('选一道题看讲评', { exact: true }).waitFor()
+    await lecturePanel.locator('.eqb-otter-sign-board').waitFor()
     assert.equal(new URL(page.url()).searchParams.get('lecture'), '1')
     assert.equal(new URL(page.url()).searchParams.has('questionId'), false)
 
@@ -587,7 +587,7 @@ try {
     await navigate(page, '?' + conflictingEntry)
     await ready(page, 'Scoped paper title')
     await page.waitForURL(url => url.searchParams.get('paperId') === paperId && !url.searchParams.has('questionId'))
-    await lecturePanel.getByText('选一道题看讲评', { exact: true }).waitFor()
+    await lecturePanel.locator('.eqb-otter-sign-board').waitFor()
     assert.equal(setup.reads.length, 1)
     assert.equal(calls.open, 3)
   }, { version, focusGroupId: groupId, lecture: '1', questionId })

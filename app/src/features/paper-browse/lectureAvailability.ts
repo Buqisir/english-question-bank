@@ -1,7 +1,7 @@
 import { apiFetchKeepingNetworkErrors } from '../../services/httpClient.ts'
 export { analysisCoversGroup } from '../../../../shared/analysis/analysisCoversGroup.mjs'
 
-/** 解析文件在、但这一组显示不出来时的说法。「解析未发布」只留给真的没有解析的组（BUB-629）。 */
+/** 解析文件在、但这一组显示不出来时的说法。「还没做好」只留给真的没有解析的组（BUB-629）。 */
 export const LECTURE_UNRENDERABLE_TEXT = '这组解析暂时显示不了'
 
 /** 「有解析却显示不出来」的组在控制台错误里都以这个开头，走查（BUB-627）按它找；没拿到文件的另用 [lecture-load-failed]。 */
