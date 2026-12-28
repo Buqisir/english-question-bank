@@ -1203,6 +1203,20 @@ function compiles(reply, sentence) {
   ])
   check('and 后面先来一个副词时，连接的仍是动词', bubble(soon, 'and') === 'moved … / found a job', bubble(soon, 'and'))
   const quotes = (text) => analysisSentences(text).map((sentence) => sentence.text.trim())
+  const due = written('Prices rose due to the drought.', [
+    { text: 'Prices', role: 'subject' }, { text: 'rose', role: 'predicate' },
+    { text: 'due to the drought', role: 'adverbial', form: 'prepositional', sense: 'cause' }, { text: 'the drought', role: 'object' },
+  ])
+  check('due to 当一个介词说', bubble(due, 'the drought') === 'due to 的宾语', bubble(due, 'the drought'))
+  const trails = written('They walked old trails, the ends of which were unknown.', [
+    { text: 'They', role: 'subject' }, { text: 'walked', role: 'predicate' }, { text: 'old trails', role: 'object' },
+    { text: 'the ends of which were unknown', role: 'attributive', form: 'clause', head: 'trails', mark: 'non-restrictive' },
+    { text: 'the ends of which', role: 'subject' }, { text: 'of which', role: 'connector', connector: 'relative-pronoun', serves: 'attributive' },
+    { text: 'were', role: 'predicate' }, { text: 'unknown', role: 'predicative' },
+  ])
+  check('of which 收在主语末尾，从句不算省略关系词', !bubble(trails, 'the ends of which were unknown').includes('省略'), bubble(trails, 'the ends of which were unknown'))
+  check('句子开头就是空，也从那里断开', quotes('We had rice and bean soup. __12__ (make) by my aunt, it was gone in minutes.')[1]?.startsWith('__12__'), JSON.stringify(quotes('We had rice and bean soup. __12__ (make) by my aunt, it was gone in minutes.')))
+  check('句中的空不断开', quotes('Dr. __13__ walked in and __14__ said nothing.').length === 1, JSON.stringify(quotes('Dr. __13__ walked in and __14__ said nothing.')))
   check('一句话里引号断开两次，前后两对各自留着', quotes('“The rain has stopped,” she said, “but the road is wet. We should wait a little longer.”')[0] === '“The rain has stopped,” she said, “but the road is wet.', JSON.stringify(quotes('“The rain has stopped,” she said, “but the road is wet. We should wait a little longer.”')))
 }
 

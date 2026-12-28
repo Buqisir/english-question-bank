@@ -89,12 +89,16 @@ function bracketOpen(text) {
   return (rest.match(/[(（]/gu) || []).length > (rest.match(/[)）]/gu) || []).length
 }
 
+// "… bean soup. __63__ makes …": an underscore never looks like the start of a sentence to
+// the segmenter, so a blank there stands in as a capitalised word of the same length.
+const BLANK_AFTER_STOP = /([.!?]\s+)(__\d+__)/gu
+
 // Intl.Segmenter also breaks after titles (Mrs. Calloway) and inside quotes
 // ("Out of order. Sorry."); the shared splitter stays as-is for its other
 // consumers, and sentence analysis re-joins those pieces here. Full sentences inside
 // one quote are then given back one by one.
 export function analysisSentences(text) {
-  const raw = splitSentences(text)
+  const raw = splitSentences(text.replace(BLANK_AFTER_STOP, (whole, stop, blank) => stop + 'X'.padEnd(blank.length, 'x')))
   const slice = (from, to) => text.slice(raw[from].start, raw[to].end)
   const joinable = (from, to) => !slice(from, to).trim().includes('\n')
   const sentences = []
