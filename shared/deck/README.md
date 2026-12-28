@@ -11,7 +11,7 @@
 | `groupKind.mjs` | `deckGroupKind`：这组题能不能做课件。不带依赖，整卷页静态引这个，别引 source.mjs |
 | `source.mjs` | `deckSourceFromPaper`：把卷子资产和讲评数据整理成生成函数吃的 `DeckSource`（引了讲评分句 shared/analysis/readingProse.mjs，只在课件台的代码块里加载） |
 | `generate.mjs` | 十种页面的生成：`deckPageKindOptions`（开始页列表）、`generateDeckRecipe`（一键生成）、`generatePagesOfKind`（加一页）、`regenerateDeckPage`（重新生成这一页）、文字页和空白页 |
-| `flow.mjs` | `flowAfterResize`：改字让一个文本框变高时，下面的内容往下让 |
+| `flow.mjs` | `reflow`：改字让一个文本框变高时，下面的内容往下让 |
 | `measure.mjs` | 文字测量（可注入）：Node 里用估算，浏览器里用 canvas |
 | `export.mjs` | `exportDeckPptx`：@openmaic/exporter 出 pptx，补「点击出现」，DEFLATE 重新打包 |
 
@@ -53,7 +53,8 @@
 - 标色块要对上字：原文、题干、选项三种框（`DECK_EXACT_LINE_ROLES`）在 PPT 里改成固定行距（`exactLineSpacing`），画布里中文字的行高收到 1。导出器原来写百分比，各字体行高不同，块会一行行错开。
 - 老师把字改长、框自动变高时，下面的内容一行行往下让，不压字（`flow.mjs`，编辑器的 `history.ts` 调用；所有页型的生成文本框都一样）。
   放得下时行距不变，放不下先收行距；再不够就让最下面的伸出页底，由老师调小字号。每题一页本来就排满，多一行能放下，多两行以上讲解卡多半会伸出去。
-  页脚不动，老师自己加的框不推别人。标色块按生成时的字摆，在标色的字前面加字，色块不会跟着挪。
+  页脚不动，老师自己加的框不推别人。原来的位置记在这一页的 `slide.flowRest`（跟着撤销、保存走），字删回去就回到原处；老师拖过、加过、删过元素后以新位置为准。
+  标色块按生成时的字摆，在标色的字前面加字，色块不会跟着挪。
 - 干扰项错因默认不勾（错因已经在每题一页上），行多时分页，每页 ref 带 part。语法当堂练的页标题是「逐句填空」，「点一下显示答案」只写在备注里。
 
 ## 导出

@@ -235,6 +235,23 @@ async function run(browserType, { label, launch = {}, optional = false }) {
       flowed.at(-1).back = (await layout()).every(item => Math.abs(item.top - at(settled, item.id).top) < 0.6)
     }
     check(`${label}：题干、选项改长后，下面的内容往下让、不压字，撤销后回到原处`, flowed.every(item => item.grew > 10 && item.gap > -2 && Math.abs(item.excerpt) < 0.6 && item.back), JSON.stringify(flowed))
+    // 题干改长、再改一下选项、再回题干把多的字删掉：中间改过别的框，下面的内容仍回到原处。
+    const extra = ' and some more words that make this box longer than it was before'.repeat(2)
+    const leave = async () => {
+      await page.mouse.click(1420, 700)
+      await until(async () => !(await editing()))
+    }
+    await typeLonger('g:stem:1', extra)
+    await leave()
+    const pushed = at(await layout(), 'g:option:3').textTop - at(settled, 'g:option:3').textTop
+    await typeLonger('g:option:1', '。')
+    await leave()
+    await typeLonger('g:stem:1', '')
+    for (let i = 0; i < extra.length; i += 1) await page.keyboard.press('Backspace')
+    const backAgain = await until(async () => (await layout()).every(item => Math.abs(item.top - at(settled, item.id).top) < 0.6), 3000)
+    await leave()
+    check(`${label}：题干改长、改过选项、再把题干删回去，下面的内容回到原处`, pushed > 10 && backAgain, `推下去 ${pushed}`)
+    for (let i = 0; i < 12 && await page.locator('[data-deck-action="undo"]').isEnabled(); i += 1) await page.keyboard.press('Control+z')
     await page.locator('[data-deck-action="answers"]').click()
 
     // 加一页（空白页），再用 Delete 直接删掉，提示里点「撤销」放回来，再删一次。

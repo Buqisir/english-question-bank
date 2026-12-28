@@ -51,11 +51,8 @@ function moveLine(line, shiftAt) {
   return { ...line, top, start, end, ...(line.cubic ? { cubic: [[line.cubic[0][0], start[1]], [line.cubic[1][0], end[1]]] } : {}) }
 }
 
-/**
- * elements 是改字之前的版面，id 这个文本框要变成 height 高。返回新版面；没有要动的元素保持原对象。
- * 只往下让、不往上收：height 变回去时拿同一份 elements 再算一次，就回到原处。
- */
-export function flowAfterResize(elements, id, height) {
+/** elements 是没推过的版面，id 这个文本框要变成 height 高。返回新版面；没有要动的元素保持原对象。 */
+function flowAfterResize(elements, id, height) {
   const target = elements.find(element => element.id === id)
   if (!target || target.type !== 'text' || target.vertical || target.rotate) return elements
   const resized = elements.map(element => element === target ? { ...target, height } : element)
@@ -64,7 +61,12 @@ export function flowAfterResize(elements, id, height) {
 
   const edge = bottomOf(target)
   const flows = element => isGeneratedElementId(element.id) && !FIXED_ROLES.has(parseGeneratedElementId(element.id).role)
-  const rows = rowsBelow(elements.filter(element => element !== target && !isLine(element) && flows(element)), edge)
+  // 贴在一个框最后一行上的标签（选项右下角的错因）跟着它自己的框走：改的就是那个框才动，旁边框的不动。
+  const sitsOn = (tag, box) => tag !== box && tag.type === 'text' && flows(tag) && topOf(tag) > topOf(box) && topOf(tag) < bottomOf(box)
+    && tag.left >= box.left && tag.left + tag.width <= box.left + box.width + TOUCH
+  const beside = elements.filter(element => element !== target && element.type === 'text' && flows(element) && topOf(element) < edge - TOUCH)
+  const staysPut = element => beside.some(box => sitsOn(element, box))
+  const rows = rowsBelow(elements.filter(element => element !== target && !isLine(element) && flows(element) && !sitsOn(element, target) && !staysPut(element)), edge)
   let moved = rows
   for (const gap of GAPS) {
     moved = shiftRows(rows, edge, edge + grown, gap)
@@ -74,17 +76,35 @@ export function flowAfterResize(elements, id, height) {
   // 垫在这个框底下的底色块跟着长高。
   const isBacking = element => element.type === 'shape' && flows(element) && element.top <= topOf(target) && element.left <= target.left
     && element.top + element.height >= edge && element.left + element.width >= target.left + target.width
-  // 贴在这个框最后一行上的标签（选项右下角的错因）跟着最后一行走。
-  const isTag = element => element.type === 'text' && flows(element) && topOf(element) > topOf(target) && topOf(element) < edge
-    && element.left >= target.left && element.left + element.width <= target.left + target.width + TOUCH
 
   return resized.map(element => {
     if (element.id === id) return element
+    // 老师自己画的线整条挪，弯度不动。
+    if (isLine(element) && !flows(element)) return shiftAt(element.top) ? { ...element, top: element.top + shiftAt(element.top) } : element
     if (isLine(element)) return shiftAt(element.top + element.start[1]) || shiftAt(element.top + element.end[1]) ? moveLine(element, shiftAt) : element
     if (isBacking(element)) return { ...element, height: element.height + grown }
     if (isGeneratedElementId(element.id) && !flows(element)) return element
-    if (isTag(element)) return { ...element, top: element.top + grown }
+    if (sitsOn(element, target)) return { ...element, top: element.top + grown }
+    if (staysPut(element)) return element
     const shift = shiftAt(topOf(element))
     return shift ? { ...element, top: element.top + shift } : element
   })
+}
+
+const GEOMETRY = ['top', 'height', 'start', 'end', 'cubic']
+const geometryOf = element => Object.fromEntries(GEOMETRY.filter(key => element[key] !== undefined).map(key => [key, element[key]]))
+
+/**
+ * id 这个文本框自动调成 height 高，下面的内容跟着让。rest 记着被推过的元素原来在哪（存在这一页的 slide.flowRest 里，
+ * 跟着撤销、保存走）：每次都从原来的版面重新推一遍，所以改过别的框、撤销过、重开过，删回去仍然回到原处。
+ */
+export function reflow(elements, rest, id, height) {
+  const base = elements.map(element => rest?.[element.id] ? { ...element, ...rest[element.id] } : element)
+  const heights = elements.flatMap((element, index) => {
+    const now = element.id === id ? height : element.height
+    return element.type === 'text' && now !== base[index].height ? [{ id: element.id, now, top: base[index].top }] : []
+  }).sort((a, b) => a.top - b.top)
+  const placed = heights.reduce((layout, box) => flowAfterResize(layout, box.id, box.now), base)
+  const moved = base.filter((element, index) => JSON.stringify(geometryOf(element)) !== JSON.stringify(geometryOf(placed[index])))
+  return { elements: placed, rest: Object.fromEntries(moved.map(element => [element.id, geometryOf(element)])) }
 }

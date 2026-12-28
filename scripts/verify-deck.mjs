@@ -21,7 +21,7 @@ const { deckSourceFromPaper, deckProseResolver } = await import('../shared/deck/
 const { deckGroupKind } = await import('../shared/deck/groupKind.mjs')
 const { passagePlace: companionPassagePlace } = await import('../server/exports/companion-analysis/reading.mjs')
 const { deckPageKindOptions, generateDeckRecipe, generatePagesOfKind, generateDeckPage, regenerateDeckPage, createTextPage, createBlankPage, DECK_DECORATION_ROLES } = await import('../shared/deck/generate.mjs')
-const { flowAfterResize } = await import('../shared/deck/flow.mjs')
+const { reflow } = await import('../shared/deck/flow.mjs')
 const { DECK_TEXT_PADDING } = await import('../shared/deck/measure.mjs')
 const { exportDeckPptx, addClickReveal, slideShapes, matchRevealShapes } = await import('../shared/deck/export.mjs')
 // 导出库从 app/node_modules 直接按文件取（包是纯 ESM 且 exports 不含 require 条件；shared/deck 本身不 import 它们）。
@@ -474,6 +474,7 @@ function splitParagraph(groupId, index, at) {
 
 // 改字让框变高：下面的内容往下让，不压字（标题、题干、原文、选项都一样）。
 {
+  const flowAfterResize = (elements, id, height) => reflow(elements, undefined, id, height).elements
   const inkOf = element => { const pad = element.type === 'text' && !element.fill ? DECK_TEXT_PADDING : 0; return { ...element, top: element.top + pad, bottom: element.top + element.height - pad } }
   const blocks = elements => elements.filter(element => (element.type === 'text' || element.type === 'table') && roleOf(element.id) !== 'footer').map(inkOf)
   const covers = (a, b) => a.top < b.bottom - 1 && b.top < a.bottom - 1 && a.left < b.left + b.width - 1 && b.left < a.left + a.width - 1
@@ -506,6 +507,20 @@ function splitParagraph(groupId, index, at) {
   const optionA = elements.find(element => element.id === 'g:option:1')
   const longerA = flowAfterResize(elements, 'g:option:1', optionA.height + 28)
   check('改字变高：选项多一行，右下角的错因标签跟着最后一行走，旁边选项的不动', tagTop(longerA, 'tag-a') === tagTop(elements, 'tag-a') + 28 && tagTop(longerA, 'tag-b') === tagTop(elements, 'tag-b'))
+  // 旁边的选项更高：改矮的那个，高的没动，它的标签也不动。
+  const uneven = elements.map(element => element.id === 'g:option:2' ? { ...element, height: element.height + 28 } : roleOf(element.id) === 'tag-b' ? { ...element, top: element.top + 28 } : element)
+  check('改字变高：旁边的选项更高时，它的错因标签不动', tagTop(flowAfterResize(uneven, 'g:option:1', optionA.height + 28), 'tag-b') === tagTop(uneven, 'tag-b'))
+  const curve = { id: 'u:curve', type: 'line', left: 100, top: 300, width: 2, start: [0, 0], end: [200, 20], cubic: [[60, 90], [140, -60]] }
+  const curved = flowAfterResize([...elements, curve], 'g:excerpt:1', elements.find(element => element.id === 'g:excerpt:1').height + 60).find(element => element.id === 'u:curve')
+  check('改字变高：老师画的曲线整条往下挪，弯度不变', curved.top > curve.top && JSON.stringify([curved.start, curved.end, curved.cubic]) === JSON.stringify([curve.start, curve.end, curve.cubic]))
+  // 题干变高、再改选项、再把题干删回去：选项以外的都回到原处；选项也删回去就和原来一模一样。
+  const stem = elements.find(element => element.id === 'g:stem:1')
+  let state = reflow(elements, undefined, 'g:stem:1', stem.height + 60)
+  state = reflow(state.elements, state.rest, 'g:option:1', optionA.height + 28)
+  state = reflow(state.elements, state.rest, 'g:stem:1', stem.height)
+  const optionBack = topOf(state.elements, 'g:option:1') === optionA.top
+  state = reflow(state.elements, state.rest, 'g:option:1', optionA.height)
+  check('改字变高：中间改过别的框，删回去仍回到原处', optionBack && JSON.stringify(state.elements) === JSON.stringify(elements) && Object.keys(state.rest).length === 0)
   check('改字变高：老师自己加的框跟着往下走，但它变高时不推生成的内容', topOf(grown, 'u:note') > note.top
     && flowAfterResize([...elements, note], 'u:note', 200).every(element => element.id === 'u:note' || elements.includes(element)))
 }
