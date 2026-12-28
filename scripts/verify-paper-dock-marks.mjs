@@ -56,7 +56,8 @@ const check = (label, ok, detail = '') => {
   console.log(`${ok ? 'PASS' : 'FAIL'} ${label}${ok || detail === '' ? '' : `：${detail}`}`)
 }
 
-async function open(name, viewport, { withReport = true, ...options } = {}) {
+async function open(name, viewport, { withReport = true, reportDown = 0, ...options } = {}) {
+  let down = reportDown
   const context = await browser.newContext({ viewport, ...options })
   const page = await context.newPage()
   page.setDefaultTimeout(15000)
@@ -69,6 +70,7 @@ async function open(name, viewport, { withReport = true, ...options } = {}) {
     if (url.pathname === '/api/question-groups') return route.fulfill({ json: { questionGroups: [] } })
     if (url.pathname === '/api/draft-papers/current') return route.fulfill({ json: { draftSummary: null } })
     if (url.pathname === '/api/reading-cards') return route.fulfill({ json: { paperId, cards } })
+    if (url.pathname.endsWith('/vocab-report') && down > 0) { down -= 1; return route.fulfill({ status: 503, json: {} }) }
     if (withReport && url.pathname.endsWith('/vocab-report')) return route.fulfill({ json: report })
     if (url.pathname === '/api/paper-dictionary/status') return route.fulfill({ json: { schemaVersion: 'paper-dictionary-status-v1', enabled: true, available: true, phrasesAvailable: true,
       dictionaryVersion: null, reason: 'missing', sensePick: { enabled: false, reason: 'disabled' }, limits: { maxWordUtf16: 128, maxBodyBytes: 8192, maxResponseBytes: 65536 } } })
@@ -162,6 +164,7 @@ async function desktop() {
   await at(readingB)
   await page.mouse.click(...await wordAt('storytelling'))
   await card.waitFor()
+  await page.waitForTimeout(600)
   check('单击亮着的词出它的词卡，不打开讲评', /storytelling/u.test(await words(card)) && await page.locator('.paper-browse-lecture-panel').count() === 0)
   await page.keyboard.press('Escape')
   await card.waitFor({ state: 'detached' })
@@ -221,6 +224,10 @@ async function without() {
   await page.waitForTimeout(500)
   check('没有词汇报告的卷不出「词汇显色」', await key.count() === 0)
   await done()
+  const flaky = await open('报告先坏一次', { width: 1470, height: 801 }, { reportDown: 1 })
+  await flaky.at(readingB)
+  check('报告第一次没取到，过几秒自己补上开关', await flaky.key.waitFor({ timeout: 12000 }).then(() => true, () => false))
+  await flaky.done()
 }
 
 async function phone() {
@@ -244,10 +251,18 @@ async function phone() {
     await page.waitForTimeout(300)
     await page.touchscreen.tap(...await wordAt('match'))
     await card.waitFor()
+    await page.waitForTimeout(700)
     check(`${width}：点亮着的词出词卡，不开讲评`, /match/u.test(await words(card)) && await page.locator('.paper-browse-lecture-panel').count() === 0)
     await shot('词卡')
     await done()
   }
+  // 窄窗口（没有停靠位）：横成一行，开关也在「⋯」里。
+  const { page, at, dock, lit, done } = await open('窄窗口', { width: 1280, height: 801 })
+  await at(readingB)
+  await dock.locator('.paper-browse-group-dock-more').click()
+  await page.getByRole('menuitemcheckbox', { name: '标出超纲词' }).click()
+  check('1280：卡片一行，从「⋯」里能亮起来', (await dock.boundingBox()).height <= 60 && await lit() === OFF, await lit())
+  await done()
 }
 
 try {

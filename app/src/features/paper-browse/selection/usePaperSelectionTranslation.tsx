@@ -253,23 +253,28 @@ export function usePaperSelectionTranslation({
   const askForReport = useEffectEvent(() => onLookup?.())
   const cardOpen = phase === 'dictionary'
   useEffect(() => { if (cardOpen) askForReport() }, [cardOpen])
+  // 换卷时卷面容器会先卸掉、过一会儿才挂回来，报告可能先到：每次渲染后认一遍，挂回来就补画。
+  const [paper, setPaper] = useState<HTMLElement | null>(null)
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- 就是要每次渲染后比一次；认到同一个就不再更新
+  useLayoutEffect(() => {
+    if (hostRef.current !== paper) setPaper(hostRef.current)
+  })
   // 标色：卷面重画（开合讲评、换手机布局、字体到了重新分页）后原来的 Range 会落空，正文节点一变就重画一次。
   useEffect(() => {
-    const host = hostRef.current
-    if (!vocabLit || !vocabMarks || !source || !host) return
-    let clear = paintVocabMarks(vocabMarks, vocabLit, source, host)
+    if (!vocabLit || !vocabMarks || !source || !paper) return
+    let clear = paintVocabMarks(vocabMarks, vocabLit, source, paper)
     let frame = 0
     const observer = new MutationObserver(() => {
       cancelAnimationFrame(frame)
-      frame = requestAnimationFrame(() => { clear(); clear = paintVocabMarks(vocabMarks, vocabLit, source, host) })
+      frame = requestAnimationFrame(() => { clear(); clear = paintVocabMarks(vocabMarks, vocabLit, source, paper) })
     })
-    observer.observe(host, { childList: true, subtree: true, characterData: true })
+    observer.observe(paper, { childList: true, subtree: true, characterData: true })
     return () => { observer.disconnect(); cancelAnimationFrame(frame); clear() }
-  }, [hostRef, source, vocabLit, vocabMarks])
+  }, [paper, source, vocabLit, vocabMarks])
   // 亮着颜色的词单击就查（BUB-739，Owner 2026-12-28），等于替老师选中它；没颜色的照旧双击。
   // 拖选、连点、按着修饰键不插手。在捕获阶段拦下，同一下不再去点题、开讲评。
   useEffect(() => {
-    const host = hostRef.current
+    const host = paper
     if (!vocabLit || !vocabMarks || !host) return undefined
     let down: PointerEvent | null = null
     let frame = 0
@@ -316,7 +321,7 @@ export function usePaperSelectionTranslation({
       host.removeEventListener('pointermove', onMove)
       host.removeEventListener('pointerleave', onLeave)
     }
-  }, [hostRef, vocabLit, vocabMarks])
+  }, [paper, vocabLit, vocabMarks])
   // 点 p. m. 的 m：整个缩写都标出来，词卡关掉就清。
   const lookedUp = phase === 'dictionary' ? snapshot : null
   useEffect(() => (lookedUp?.extend
