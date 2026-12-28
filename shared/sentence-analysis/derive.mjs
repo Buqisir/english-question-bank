@@ -864,6 +864,10 @@ function difficultyRule(analysis, unit, obstacle) {
   }
   if (obstacle === 'cleft') {
     const frame = cleftFrame(analysis, unit)
+    // 否定、疑问的强调句去掉框架就变了意思，不说「去掉以后照样完整」。
+    const own = unit.layerId ? unitText(analysis, analysis.units.find((item) => item.id === unit.layerId)) : ''
+    if (/\bit (?:was|is)(?:n[’']t|,? not)\b/i.test(own)) return fitsLine(`强调句型，否定的是 ${unitText(analysis, unit)}`) ? `强调句型，否定的是 ${unitText(analysis, unit)}` : '强调句型，否定的是被强调的部分'
+    if (/\b(?:is|was) it that\b/i.test(own)) return '强调句型的疑问说法，is it that 只起强调作用'
     const full = frame ? `强调句型，去掉 ${framePieces(analysis, frame)}，句子照样完整` : ''
     if (full && fitsLine(full)) return full
   }

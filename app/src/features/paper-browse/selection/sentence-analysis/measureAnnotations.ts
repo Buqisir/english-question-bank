@@ -22,7 +22,7 @@ const tokenKey = (token: HTMLElement) => token.dataset.saToken ?? `+${token.text
 
 export function placeDecorations(root: HTMLElement, wrap: HTMLElement, reserve: HTMLElement | null, minimum: LayoutMinimum) {
   root.style.setProperty('--sa-label-max-width', `${root.offsetWidth}px`)
-  const nodes = [...root.querySelectorAll<HTMLElement>('.sa-label-group, .sa-flag, .sa-restore-controls')]
+  const nodes = [...root.querySelectorAll<HTMLElement>('.sa-label-group, .sa-flag')]
   const markers = [...root.querySelectorAll<HTMLElement>('.sa-ink-connector')]
   for (const node of [...nodes, ...root.querySelectorAll<HTMLElement>('.sa-under')]) {
     node.style.transform = ''

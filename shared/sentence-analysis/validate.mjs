@@ -35,6 +35,7 @@ const RESTORE_FIELDS = new Set(['id', 'unitId', 'scopeId', 'kind', 'segments'])
 const SOURCE_SEGMENT_FIELDS = new Set(['start', 'end', 'lowercase'])
 const INSERTED_SEGMENT_FIELDS = new Set(['text'])
 const TRANSLATION_FIELDS = new Set(['textZh'])
+const NEGATION = /\b(?:not|never|no|neither|nor|none|nothing|nobody|cannot|hardly|scarcely|barely|seldom|rarely|little|few|only)\b|n[’']t\b/gi
 const CRUX_FIELDS = new Set(['textZh', 'spans'])
 const ID_RE = /^[a-z][a-z0-9-]{0,39}$/
 
@@ -316,6 +317,13 @@ export function validateSentenceAnalysis(value) {
       if (!scope) push('DANGLING_REF', `${path}.scopeId`, 'restore scope is missing')
       else if (!LAYER_FORMS.includes(scope.form)) push('RESTORE_SEGMENT', `${path}.scopeId`, 'restore scope must be a clause or a layer')
       checkRestoreSegments(restore.segments, scope ? coverageOf(scope) : null, path, push)
+      // 换语序不能换意思：原来有几处否定，还原以后也得有几处（It wasn’t X that … 去掉框架就反了）。
+      if (scope && ['normal-order', 'rewrite'].includes(restore.kind) && Array.isArray(restore.segments) && tokens) {
+        const scopeText = [...coverageOf(scope)].map((token) => tokens[token]?.text).join(' ')
+        const kept = restore.segments.map((segment) => ('text' in Object(segment) ? segment.text
+          : tokens.slice(segment?.start, segment?.end).map((token) => token.text).join(' '))).join(' ')
+        if ((kept.match(NEGATION) || []).length < (scopeText.match(NEGATION) || []).length) push('RESTORE_MEANING', `${path}.segments`, 'a reordered sentence must keep its negation')
+      }
     })
   }
 

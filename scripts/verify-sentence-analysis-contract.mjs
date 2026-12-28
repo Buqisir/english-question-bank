@@ -719,6 +719,11 @@ check('收短 only ever shortens, keeps the trunk whole and leaves nothing point
     && rule(125, 'full-inversion') === '主语在后面，是 80-year-old Ruth Xavier', `${rule(62, 'parenthesis')} / ${rule(125, 'full-inversion')}`)
   const broken = Object.entries(trial).filter(([, item]) => !validateSentenceAnalysis(item).ok).map(([id]) => id)
   check('「难点」那一句是数据里的一项，过得了检查', broken.length === 0 && Object.values(trial).every((item) => item.crux.textZh), broken.join())
+  // It wasn’t the dictionary that got me there：去掉框架，意思就反了。
+  const reversed = structuredClone(trial[31])
+  reversed.restores.push({ id: 's9', unitId: 'u3', scopeId: 'c0', kind: 'normal-order', segments: [{ start: 7, end: 9 }, { start: 10, end: 15 }] })
+  check('还原不许丢掉否定，否定的强调句不说「去掉以后照样完整」', validateSentenceAnalysis(reversed).errors?.some((error) => error.code === 'RESTORE_MEANING')
+    && rule(31, 'cleft') === '强调句型，否定的是 the dictionary', rule(31, 'cleft'))
   const long = structuredClone(trial[62])
   long.crux.textZh = '难'.repeat(LIMITS.noteLine + 1)
   const astray = structuredClone(trial[62])

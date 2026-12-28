@@ -323,7 +323,7 @@ export function AnnotatedSentence({
     const shownText = (value: string) => (item.capitalize ? value[0].toUpperCase() + value.slice(1) : value)
     if (item.kind === 'insert') {
       pieces.push(
-        <ins key={`ins-${position}`} className="sa-inserted" data-sa-inserted="">
+        <ins key={`ins-${position}`} className="sa-inserted" data-sa-inserted="" data-mark={/^[^\w]+$/.test(item.text) ? '' : undefined}>
           {shownText(item.text)}
         </ins>,
       )
@@ -394,15 +394,7 @@ export function AnnotatedSentence({
 
   const pieces = localScope ? [...beforePieces,
     <span key="local-restore" className="sa-local-restore" role="group" aria-label="局部还原">
-      <span className="sa-restore-controls" data-sa-decoration="" onClick={event => event.stopPropagation()}>
-        <span className="sa-local-restore-label">局部还原</span>
-        <button type="button" className="sa-local-action" onMouseDown={event => event.preventDefault()}
-          onClick={() => select(localScope.id)}>{capsuleLabel(analysis, localScope, true)}</button>
-        {canEnterUnit(analysis, localScope.id) ? <button type="button" className="sa-local-action" aria-label="看内部成分"
-          onMouseDown={event => event.preventDefault()} onClick={() => onEnter(localScope.id)}>看内部<ChevronRight size={14} /></button> : null}
-        <button type="button" className="sa-local-action" aria-label="收起局部还原"
-          onMouseDown={event => event.preventDefault()} onClick={onBubbleAction}>← 原句</button>
-      </span>{localPieces}
+      {localPieces}
     </span>, ...afterPieces] : beforePieces
 
   const detailContent = detail ? (
