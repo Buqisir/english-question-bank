@@ -797,7 +797,15 @@ from { opacity: 0; }
 .sa-legend-item[aria-pressed=true] .sa-legend-stroke path { opacity: 1; }
 .sa-legend-item:not(:disabled) .sa-legend-stroke[data-kind="connector"] path { stroke: var(--sa-label-ink); stroke-width: 2; }
 .sa-legend-pair { display: flex; gap: 18px; }
-.sa-legend-pair > span { display: flex; flex-direction: column; align-items: center; }
+.sa-legend-part { display: flex; flex-direction: column; align-items: center; transition: color var(--sa-read) var(--sa-ease-read); }
+.sa-legend-part path { transition: opacity var(--sa-read) var(--sa-ease-read), stroke-width var(--sa-read) var(--sa-ease-read); }
+.sa-legend-part [data-other] { color: var(--sa-quiet); }
+/* 点中的成分只有名字可说时，图例留在原位：它那一项变深，别的退后，和句子里退后的字同一档。 */
+.sa-legend[data-focused] .sa-legend-item:not(:disabled) .sa-legend-part { color: var(--sa-quiet); }
+.sa-legend[data-focused] .sa-legend-item:not(:disabled) .sa-legend-stroke[data-kind] path { stroke: currentColor; }
+/* 上一条带 :not(:disabled)，这里要写得一样重。 */
+.sa-legend[data-focused] .sa-legend-item:not(:disabled) .sa-legend-part[data-current] { color: var(--sa-ink); }
+.sa-legend[data-focused] .sa-legend-part[data-current] path { opacity: 1; stroke-width: 2; }
 
 .sa-legend-item:hover:not(:disabled) {
   background: var(--sa-chrome-hover);
@@ -990,7 +998,7 @@ from { opacity: 0; }
 
 .sa-head > .sa-kicker, .sa-head-actions { flex-shrink:0; }
 
-/* 句子下面只有这一行。没点时放图例，点中后图例让开、整行给讲解，关掉就回来；两样叠在同一格，
+/* 句子下面只有这一行。没点时放图例，点中后有话要讲就让开、整行给讲解，关掉就回来；两样叠在同一格，
    卡不变高，宽窄都一样（规范见 spec「说明栏」）。 */
 .sa-detail-row {
   display: grid;
@@ -1003,7 +1011,8 @@ from { opacity: 0; }
   z-index: 1;
   /* 图例键左边留白 8，往左让出来，字贴齐正文左缘。 */
   margin: 0 0 0 -8px;
-  transition: opacity var(--sa-read) var(--sa-ease-read);
+  /* 回来时等讲解先淡下去。 */
+  transition: opacity var(--sa-read) var(--sa-ease-read) var(--sa-fast);
 }
 /* 让开时先走一步，讲解再淡进来，两行字不叠在一起。 */
 .sa-detail-row:has(.sa-bubble-docked) > .sa-legend {

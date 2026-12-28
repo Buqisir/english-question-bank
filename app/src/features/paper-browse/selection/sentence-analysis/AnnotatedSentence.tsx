@@ -19,7 +19,7 @@ import type { SentenceSnapshot } from './restoreMotion'
 import { syncHoveredLines } from './underlines'
 import type { GrammarFilter } from './underlines'
 import { ConnectorMarker } from './ConnectorMarker'
-import { connectorAt, visibleConnectors, canEnterUnit, sentenceHit, hasPersistentLabel, persistentLabelUnits, capsuleLabel, visibleRoleUnits, outgoingRelations, lineRole, matchesGrammarFilter } from './sentencePresentation'
+import { connectorAt, visibleConnectors, canEnterUnit, sentenceHit, hasPersistentLabel, legendName, persistentLabelUnits, capsuleLabel, visibleRoleUnits, outgoingRelations, lineRole, matchesGrammarFilter } from './sentencePresentation'
 import { unitFormPart } from '../../../../../../shared/sentence-analysis/enums.mjs'
 
 /** 胶囊的宽：12px 的字加两边留白。里层那个词离得够开，两枚各站各的，不用连在一起。 */
@@ -151,11 +151,13 @@ export function AnnotatedSentence({
   const deeper = focusedUnit && !bubble?.flagId && !bubble?.restored && focusId !== scopeId
     && canEnterUnit(analysis, focusId) ? coverage(analysis, focusId) : null
   // 名字只写一处：胶囊已经写着的，说明栏不重复；别的成分（主语、谓语、普通短语…）名字都在说明栏开头。
+  // 只有一个名字可说、图例上又有它时，不为两个字收走图例，名字在图例上亮出来（GrammarLegend）。
   // 并列的第二枚胶囊只写 ②，全名也在说明栏。
   const named = Boolean(focusedUnit && hasPersistentLabel(analysis, focusedUnit)
     && (focusId === scopeId || capsuleLabel(analysis, focusedUnit, false) === capsuleLabel(analysis, focusedUnit, true)))
   const enterAction = Boolean(deeper)
-  const detail = meaningfulBubble || (focusedUnit && !bubble?.flagId && (!named || fallbackLines.length || subjectAction || formText || enterAction) ? {
+  const nameElsewhere = named || Boolean(legendName(analysis, focusedUnit))
+  const detail = meaningfulBubble || (focusedUnit && !bubble?.flagId && (!nameElsewhere || fallbackLines.length || subjectAction || formText || enterAction) ? {
     key: `unit:${focusId}`, unitId: focusId, flagId: null, restored: false,
     model: { title: unitDisplayLabel(analysis, focusedUnit), body: '', uncertain: false, restore: null },
   } : null)

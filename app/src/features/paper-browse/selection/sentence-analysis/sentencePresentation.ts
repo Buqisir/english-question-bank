@@ -221,6 +221,17 @@ export function legendLabel(analysis: SentenceAnalysisV1, role: GrammarFilter) {
   return roles.every(item => item === 'predicative') ? '表语' : ROLE_LABELS.object
 }
 
+/** 点中的成分只有一个名字可说、图例上正好写着它时，就在图例上读：返回图例里的那个名字。
+    「时间状语」「谓语（被动）」比图例多说了一点，系动词图例里没有，都照旧写在说明栏。 */
+export function legendName(analysis: SentenceAnalysisV1, unit: Unit | null | undefined) {
+  const role = unit ? lineRole(unit) : null
+  if (!unit || !role) return null
+  const name = unitDisplayLabel(analysis, unit)
+  const filter = role === 'subject' || role === 'predicate' ? 'trunk' : role as LegendRole
+  if (!sentenceLegendRoles(analysis).has(filter)) return null
+  return ROLE_LABELS[role].split('／').includes(name) ? name : null
+}
+
 export function outgoingRelations(analysis: SentenceAnalysisV1, unitId: string) {
   const parent = analysis.units.find(unit => unit.id === unitId)
   const core = compoundCore(analysis, parent)
