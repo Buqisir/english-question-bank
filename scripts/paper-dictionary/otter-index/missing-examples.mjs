@@ -16,7 +16,7 @@ import { exampleOf } from './better-examples.mjs'
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..')
 const entriesDir = path.join(rootDir, 'server/paper-dictionary/otter-data/entries')
 export const PER_SENSE = 2
-const KEEP = 4
+const KEEP = 8
 
 /** 候选的先后：真题优先，再是读着干净的（没有空、不以续写段首标记 Paragraph 1: 开头、目标词不是句中大写的书名店名），
  *  不是推断来的、长短合适的（7–28 词），最后新卷优先。专有名词每句都大写，先后不受影响。 */
