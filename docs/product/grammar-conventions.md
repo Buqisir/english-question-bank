@@ -215,3 +215,8 @@
 - 讲法：定语从句，说明前面的名词是哪个样子的；从句里不缺主语也不缺宾语，as 是从属连词。as seen 是省了 it is。
 - 依据：Sato 2023（*English Corpus Studies* 30，第 72–73 页）转引 Yagi 1996、Huddleston & Pullum 2002 第 1150 页：这种 as 从句和前面的名词是一个整体（两本原书没核对）。
 - 例：The village **as we know it** dates from 1850.
+
+**G36　like / love / hate / appreciate it when 或 if ＋从句**
+- 讲法：it 是形式宾语，后面的 when 从句、if 从句是真正的宾语；从句的词义仍讲「当……的时候」。前面有名词能让 it 指，也照这样讲。
+- 依据：Swan《Practical English Usage》形式宾语 it 条把 I like it when … 这一类单独列出（看的是网上转录版 learnercraft.github.io，没核对原书）；「从句是真正的宾语」按结构定：like 必须有宾语。
+- 例：I love **it when the garden is quiet**.
