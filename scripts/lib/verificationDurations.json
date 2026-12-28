@@ -1,4 +1,5 @@
 {
+  "scripts/backup-r2-content.test.mjs": 34.9,
   "scripts/import-pipeline/answer-only-coverage.test.mjs": 0,
   "scripts/import-pipeline/asr-slot.test.mjs": 3.1,
   "scripts/import-pipeline/backfill-listening-speakers.test.mjs": 1.9,
