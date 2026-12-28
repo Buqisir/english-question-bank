@@ -192,7 +192,7 @@ try {
   check('the picture sits between the title and the explanation: 240 by 120, centred, 10px above and below', JSON.stringify(placed) === JSON.stringify({ size: [240, 120], above: 10, below: 10, off: 0 }), placed)
   check('the picture is decoration: empty alt, nothing for a screen reader', await picture.getAttribute('alt') === '')
   const shownOn = () => page.evaluate(selector => [
-    [...document.querySelectorAll(selector)].map(mark => mark.querySelectorAll('path[fill="currentColor"]').length).join(''),
+    [...document.querySelectorAll(selector)].map(mark => mark.querySelectorAll('.eqb-icon-face[opacity="1"] path[fill="currentColor"]').length).join(''),
     [...(CSS.highlights.get('reading-card') ?? [])].map(String).join('|'),
   ].join(' '), MARK)
   check('open: only that mark turns solid, and its phrase is tinted', await shownOn() === '200 hard water', await shownOn())
@@ -232,7 +232,7 @@ try {
   await page.locator('.reading-card-lecture').click()
   check('the question row opens that lecture', (await page.evaluate(() => window.__log.at(-1))) === 'lecture q33' && await card(page).count() === 0)
   await page.locator('#lecture button').click()
-  check('opened from the lecture: that entry is solid, the phrase in the text is tinted', await page.locator('#lecture button path[fill="currentColor"]').count() === 2 && await shownOn() === '00000 hard water', await shownOn())
+  check('opened from the lecture: that entry is solid, the phrase in the text is tinted', await page.locator('#lecture button .eqb-icon-face[opacity="1"] path[fill="currentColor"]').count() === 2 && await shownOn() === '00000 hard water', await shownOn())
   check('the lecture entry opens the same card with the answer line', /选 A/.test(await card(page).innerText()))
   await page.evaluate(() => window.__set({ hidden: true }))
   await page.locator(MARK).nth(2).click()
