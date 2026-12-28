@@ -956,13 +956,13 @@ const NOTE_FIRST = new Set([
 // Recognition is retained even when it does not warrant a standing badge.
 // Basic constructions need a sentence-specific reason to become a reading obstacle.
 const ON_DEMAND_OBSTACLES = new Set([
-  'comparison', 'as-comparison', 'comparative', 'multiple-comparison', 'double-comparative',
+  'comparison', 'as-comparison', 'comparative', 'multiple-comparison',
   'ellipsis', 'passive', 'parenthesis', 'fronting', 'negation', 'total-negation',
 ])
 const PRIORITY_OBSTACLES = new Set([
   'subjunctive', 'subjunctive-present', 'subjunctive-past', 'subjunctive-future',
   'inversion', 'full-inversion', 'partial-inversion', 'gapping', 'split', 'separation',
-  'partial-negation', 'double-negation', 'transferred-negation', 'implied-negation',
+  'partial-negation', 'double-negation', 'transferred-negation', 'implied-negation', 'double-comparative',
 ])
 
 function teachingAttention(unit, obstacle) {

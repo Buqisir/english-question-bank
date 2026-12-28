@@ -172,6 +172,7 @@
 
 **G27　时间名词＋ when 从句**
 - 讲法：定语从句，when 说明这个时间；有逗号的是非限制性定语从句。
+- 例外：时间短语在句首，逗号后面的 when 从句说的是一个一下子就完成的动作，后面紧接主句（On a cold morning, *when she opened the door*, a wind hit her），when 从句讲成时间状语：它说的是主句什么时候发生，不是说明那是怎样的早晨。
 - 依据：按结构定。
 - 例：Come in *early spring*, **when the hills turn green**.
 
