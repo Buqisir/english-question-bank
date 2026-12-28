@@ -9,10 +9,8 @@ import { OtterKeyDraft } from './OtterKeyDraft'
 import './lecturePanelDraft.css'
 
 const variant = new URLSearchParams(window.location.search).get('lec') ?? 'a'
-// 「小卡」「长难句」由另一条线做，这里只排位置，数字是示意。
-function useMarks() { const [card, setCard] = useState(true), [long, setLong] = useState(false); return { card, setCard, long, setLong } }
 
-// 词汇显色：数是真的（词汇报告），超纲、3100 的颜色是真开关；熟词生义的颜色截图时另画。下面四格既是图例，也是开关。
+// 词汇显色：数是真的（词汇报告），超纲、3100 的颜色是真开关；长难句还没做，先占位。
 const COLOUR_ICON = <><path d="M3.6 4.4H20.4M3.6 12H6.2M3.6 19.6H14" /></>
 function ColourIcon({ on }: { on: boolean }) {
   return <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -21,8 +19,10 @@ function ColourIcon({ on }: { on: boolean }) {
 type Kind = 'off' | 'sense'
 // 一次只看一类（Owner 12-28 8:19 AM PT）：打开先看超纲（只在 3100 的跟着标黄），点「生义」就换成生义。换篇、关了再开都记着。
 let litKind: Kind = 'off'
-export function MarkRowsDraft({ counts, vocabOn, onVocab }: { counts: { off: number; late: number; sense: number; share?: number; max?: number } | null; vocabOn: boolean; onVocab: () => void }) {
-  const { card, setCard, long, setLong } = useMarks()
+let cardsOn = true
+export function MarkRowsDraft({ counts, vocabOn, onVocab, cards }: { counts: { off: number; late: number; sense: number; share?: number; max?: number } | null; vocabOn: boolean; onVocab: () => void; cards: number }) {
+  const [card, setCard] = useState(cardsOn)
+  useEffect(() => { cardsOn = card; document.documentElement.dataset.cards = card ? 'on' : 'off' }, [card])
   const [kind, setKind] = useState(litKind)
   useEffect(() => { document.documentElement.dataset.vc = vocabOn ? kind : '' }, [vocabOn, kind])
   return <>
@@ -35,21 +35,15 @@ export function MarkRowsDraft({ counts, vocabOn, onVocab }: { counts: { off: num
           {counts.max !== undefined && <small data-over={counts.share! > counts.max || undefined}>占 <b>{counts.share}%</b>，真题最多 {counts.max}%</small>}</p>
         : <p><span data-kind="sense"><i aria-hidden="true" />熟词生义 {counts.sense}</span><small>点词看这里的意思</small></p>}
     </div>}
-    <Button tone="quiet" size="md" className="pb-dock-row pb-dock-mark" selected={long} aria-pressed={long} onClick={() => setLong(!long)}
-      icon={<MarkIcon on={long} />}>长难句<span className="n">4</span></Button>
-    <Button tone="quiet" size="md" className="pb-dock-row pb-dock-mark" selected={card} aria-pressed={card} onClick={() => setCard(!card)}
-      icon={<NoteCard size={16} variant={card ? 'fill' : 'line'} aria-hidden="true" />}>小卡<span className="n">5</span></Button>
+    <Button tone="quiet" size="md" className="pb-dock-row pb-dock-mark" disabled title="还没做，先占个位置" icon={<MarkIcon on={false} />}>长难句</Button>
+    {cards > 0 && <Button tone="quiet" size="md" className="pb-dock-row pb-dock-mark" selected={card} aria-pressed={card} onClick={() => setCard(!card)}
+      icon={<NoteCard size={16} variant={card ? 'fill' : 'line'} aria-hidden="true" />}>小卡<span className="n">{cards}</span></Button>}
   </>
 }
 
 export function LecturePanelHeadDraft({ title, onClose }: { title: string | null; onClose: () => void }) {
-  const { card, setCard, long, setLong } = useMarks()
   return <div className="pb-lecture-head" data-paper-ui="">
     <h3>{title ?? '讲评'}</h3>
-    {title && <span className="pb-lecture-head-marks">
-      <Button tone="quiet" size="sm" selected={card} aria-pressed={card} aria-label="小卡，5 处" title="小卡" onClick={() => setCard(!card)} icon={<NoteCard size={16} variant={card ? 'fill' : 'line'} aria-hidden="true" />}>5</Button>
-      <Button tone="quiet" size="sm" selected={long} aria-pressed={long} aria-label="长难句，4 处" title="长难句" onClick={() => setLong(!long)} icon={<MarkIcon on={long} />}>4</Button>
-    </span>}
     <Button tone="quiet" size="sm" className="pb-lecture-close" label="关闭讲评" title="关闭讲评" onClick={onClose} icon={<X size={16} aria-hidden="true" />} />
   </div>
 }

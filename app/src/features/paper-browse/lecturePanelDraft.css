@@ -41,5 +41,7 @@
 :root ::highlight(vocab-off), :root ::highlight(vocab-late) { color: currentcolor; text-decoration: none; background-color: transparent; }
 :root[data-vc~=off] ::highlight(vocab-off) { background-color: #ffbfb8; }
 :root[data-vc~=off] ::highlight(vocab-late) { background-color: #fff0b0; }
-:root[data-vc~=sense] ::highlight(v-sense) { background-color: #cfe0ff; }
+:root[data-vc~=sense] ::highlight(vocab-sense) { background-color: #cfe0ff; }
 @media (max-width: 1439.98px) { .pb-dock-legend { display: none; } }
+
+:root[data-cards=off] [data-card-mark] { visibility: hidden; }

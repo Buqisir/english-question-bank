@@ -3721,7 +3721,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
           ))}
           <Button tone="quiet" size="md" className="pb-dock-row" icon={<Presentation size={16} variant="line" aria-hidden="true" />} selected={false}
             aria-expanded={false} onClick={() => { setLectureOpen(true); selectLectureGroup(activeDockGroup.groupId) }}>讲评</Button>
-          <MarkRowsDraft counts={dockVocab(activeDockGroup.groupId)} vocabOn={vocabMarksOn} onVocab={() => setVocabMarksOn(on => !on)} />
+          <MarkRowsDraft counts={dockVocab(activeDockGroup.groupId)} vocabOn={vocabMarksOn} onVocab={() => setVocabMarksOn(on => !on)}
+            cards={readingCards.marks.filter(spot => spot.placed.card.groupId === activeDockGroup.groupId).length} />
           <span className="paper-browse-group-dock-divider pb-dock-mark" aria-hidden="true" />
           <Menu
             label="更多"

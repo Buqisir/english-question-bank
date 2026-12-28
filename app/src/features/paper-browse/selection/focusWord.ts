@@ -118,6 +118,7 @@ export function paintStreamRanges(name: string, spans: readonly { streamId: stri
 export function paintVocabMarks(marks: readonly VocabMark[], source: PaperSelectionSourceView, host: Element): () => void {
   const clears = ([['vocab-off', 'red'], ['vocab-late', 'yellow']] as const).map(([name, colour]) =>
     paintStreamRanges(name, marks.filter(mark => mark.colour === colour), { source, host, priority: -1 }))
+  clears.push(paintStreamRanges('vocab-sense', marks.filter(mark => mark.senseLit), { source, host, priority: -1 }))
   return () => { for (const clear of clears) clear?.() }
 }
 
