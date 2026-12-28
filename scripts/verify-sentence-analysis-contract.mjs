@@ -93,6 +93,10 @@ check('full sentences inside one quote are read one by one, without a lone quote
     === 'She read the essay twice, laughed out loud and said, “Great.|Now, write it again.|I did.'
   && sentenceTexts('A sign reading “Out of order until the end of next month. Sorry for that.” hung on the door.').length === 1
 ))
+check('a bracket inside a sentence does not end it', (
+  sentenceTexts('Don’t beat yourself up if one (or a few!) doesn’t make it. Try again.').length === 2
+  && sentenceTexts('The hall is open (10:00 a.m. to noon.) Come early. (Bring a friend. Bring two.)').length > 2
+))
 check('an unclosed quote does not swallow the paragraph', sentenceTexts('“Never closes. One. Two. Three. Four. Five. Six.').length === 7)
 check('sentences never join across a line break', sentenceTexts('It ends with Dr.\nNext paragraph.').length === 2)
 check('hyphenated word stays one token', tokenText('well-known')[0] === 'well-known')

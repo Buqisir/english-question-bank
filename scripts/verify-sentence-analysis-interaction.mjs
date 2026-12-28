@@ -373,6 +373,24 @@ check('merging redundant grammar cores preserves their precise collocation', () 
   assert.equal(flags.length, 1)
   assert.equal(highlighted(data, flags[0]), 'responsible for')
 })
+check('an object says which preposition or participle it belongs to, not the nearest predicate', () => {
+  const sentence = 'They are formed by touching the lower lip to the upper teeth, a sign of how it works and how it grows.'
+  const data = compileModelReply(JSON.stringify({ spans: [
+    { text: 'They', role: 'subject' }, { text: 'are formed', role: 'predicate' },
+    { text: 'by touching the lower lip to the upper teeth', role: 'adverbial', form: 'prepositional' },
+    { text: 'touching', role: 'nonfinite-verb' }, { text: 'the lower lip', role: 'object' },
+    { text: 'to the upper teeth', role: 'adverbial', form: 'prepositional', head: 'touching' },
+    { text: 'a sign of how it works and how it grows', role: 'appositive' },
+    { text: 'how it works', role: 'object', form: 'clause' }, { text: 'it', role: 'subject' }, { text: 'works', role: 'predicate' },
+    { text: 'and', role: 'connector', connector: 'coordinator' },
+    { text: 'how it grows', role: 'object', form: 'clause' }, { text: 'it', role: 'subject', occurrence: 2 }, { text: 'grows', role: 'predicate' },
+  ] }), sentence, 'test')
+  const said = (words) => JSON.stringify(unitBubble(data, data.units.find((unit) => unitText(data, unit) === words).id))
+  assert.ok(!said('the lower lip').includes('are formed'))
+  assert.ok(said('how it works').includes('of 的宾语'))
+  assert.ok(said('how it grows').includes('of 的宾语'))
+  assert.ok(data.units.some((unit) => unitText(data, unit) === 'to the upper teeth'))
+})
 check('idioms, metaphors and rare senses are their own difficulties with exact highlights', () => {
   const sentence = 'Those words warmed my heart and eased my fear of being “over the hill.”'
   const data = compileModelReply(JSON.stringify({ spans: [

@@ -90,7 +90,7 @@ function isWordToken(token) {
   return token.kind !== 'punct'
 }
 
-const PAIRS = { ')': '(', ']': '[', '”': '“', '’': '‘', '"': '"', "'": "'" }
+const PAIRS = { ')': '(', '）': '（', ']': '[', '”': '“', '’': '‘', '"': '"', "'": "'" }
 
 function keepsPair(tokens, start, end, edge) {
   const text = tokens[edge].text
@@ -501,6 +501,9 @@ function settleSameRoleNesting(spans, tokens) {
     })
   }
   for (const [container, list] of members) {
+    // "by touching the lower lip to the upper teeth": the inner adverbial belongs to touching,
+    // which stands before it, so it does not repeat the outer one.
+    if (spans.some((verb) => ['nonfinite-verb', 'predicate'].includes(verb.role) && holds(container, verb) && list.every((member) => verb.end <= member.start))) continue
     if (list.length > 1 && joined(list)) container.form = 'coordination'
     else if (list.length > 1) cores.add(container)
     else if (!layered(list[0])) {
@@ -945,6 +948,7 @@ export function spansToAuthoring(reply, sentenceText, { lenient = false, exactOc
     const list = unit.obstacles
     if (unit.form !== 'clause' || !list?.includes('ellipsis') || members(unit.id, 'predicate').length > 0 || borrowedPredicates(unit.id).length === 0) continue
     list.splice(list.indexOf('ellipsis'), 1, 'gapping')
+    if (unit.focusObstacles) unit.focusObstacles = unit.focusObstacles.map((item) => (item === 'ellipsis' ? 'gapping' : item))
   }
   for (const layerId of layerIds) {
     for (const subject of members(layerId, 'subject')) {
