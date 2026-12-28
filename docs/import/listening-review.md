@@ -187,6 +187,12 @@ transcript in one candidate. Retain the source bytes and reviewed navigation.
 过了检查不等于没问题：话没变、只换了说话人，或英文数字词改了（twenty 改 thirty，讲评写「20 美元」），
 它认不出。换了说话人、改了数字的段，讲评要由人整段重读。
 
+### 段首第一个词压过切点（BUB-750）
+
+停顿后的第一个词，识别会往前拉长、盖住静音，起点就落到切点外面，整段算不出逐句时间。
+只有首词（末词同理）、对上了原文、超出不到 1 秒、段内还剩 0.3 秒以上的，时间收到切点；切点不动，别的词在外面照旧停。
+收过的在回执 `clippedWords` 里写段号、第几遍和原来超出多少秒。去掉这个词再比两遍，相差超过 0.5 秒的不放行，原因写在 `alignment` 的 `reasons` 里。
+
 ## Correct repetition instructions without rewriting sources
 
 The Owner's `verified-recording-count-v1` policy permits only changing the

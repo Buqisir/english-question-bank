@@ -256,9 +256,13 @@ test('the last word may end past the clip by less than a second, short of the ne
 })
 
 test('readings that differ by over half a second after clipping are listed, not passed', () => {
-  const slow = reviewed({ review: cutAt(1.3, 49.6), first: { 0: { 0: { start: 0.9 } } } })
+  // The rest of the first sentence and the start of the next come 0.9 s later the first time.
+  const later = Object.fromEntries(reading(2).slice(1, 7).map(({ start, end }, k) => [k + 1, { start: start + 0.9, end: end + 0.9 }]))
+  const slow = reviewed({ review: cutAt(1.6, 49.6), first: { 0: { ...stretched(0.8, 2.5), ...later } } })
   assert.equal(slow.degraded, true)
-  assert.match(slow.reasons.join(), /sentence 1: clipped at the segment's edge, the readings last 1\.80 and 1\.10 s/u)
+  assert.match(slow.reasons.join(), /sentence 1: clipped at the segment's edge, the readings last 4\.60 and 3\.90 s/u)
+  // The second reading's own first word is stretched over its pause: that says nothing about how long it takes.
+  assert.equal(reviewed({ review: cutAt(1.6, 47), first: { 0: stretched(0.8, 2.5), 1: { 0: { start: 48.8 } } } }).degraded, false)
 })
 
 test('a segment that had its times keeps every one of them', () => {

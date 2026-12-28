@@ -438,6 +438,17 @@ function clipEdgeWords(matched, bounds) {
   return clipped
 }
 
+// How long each reading takes beside the clipped word. The other reading's word may be stretched over its own pause, with
+// no edge to stop it, so the time runs from the word's inner end: over the rest of its sentence, seven words at least.
+// Where a reading lacks that word, the whole sentence is measured.
+function besideClipped(passes, side, sentenceWords, index) {
+  const words = passes.map(({ matched }) => side === 'head' ? matched : matched.toReversed())
+  const far = words[0].slice(0, Math.max(sentenceWords, 7)).findLastIndex((word, i) => word && words[1][i])
+  if (far > 0 && words.every(([word]) => word)) return words.map(list => side === 'head'
+    ? list[far].endSeconds - list[0].endSeconds : list[0].startSeconds - list[far].startSeconds)
+  return passes.map(({ timings }) => timings[index].start === null ? null : timings[index].end - timings[index].start)
+}
+
 function matchPass(source, sentences, sentenceStarts, bounds, words, reasons, pass, clip = false) {
   const { matched } = align(source, wordsIn(words, bounds), sentenceStarts)
   const clipped = clip ? clipEdgeWords(matched, bounds) : {}
@@ -629,10 +640,10 @@ function alignMaterial({ material, sentences }, review, instructions, asr, gaps,
   if (passes.length === 2 && passes[1].timings[0]?.start < passes[0].timings.at(-1)?.end) {
     reasons.add('pass 2 starts before pass 1 ends')
   }
-  // Both readings of a sentence take about as long. Where they do not after clipping, someone looks first.
+  // Both readings take about as long. Where they do not beside a clipped word, someone looks first.
   if (passes.length === 2) for (const [side, index] of [['head', 0], ['tail', sentences.length - 1]]) {
     if (passes.every(({ clipped }) => clipped[side] === undefined)) continue
-    const [one, two] = passes.map(({ timings }) => timings[index].start === null ? null : timings[index].end - timings[index].start)
+    const [one, two] = besideClipped(passes, side, sentences.at(index).tokens.length, index)
     if (one !== null && two !== null && Math.abs(one - two) > CLIPPED_READINGS_APART_SECONDS + epsilon) {
       reasons.add(`sentence ${index + 1}: ${CLIPPED}, the readings last ${one.toFixed(2)} and ${two.toFixed(2)} s`)
     }
