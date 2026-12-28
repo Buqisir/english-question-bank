@@ -163,73 +163,6 @@
       "examples": []
     },
     {
-      "senseId": "w:let#s12",
-      "pos": "v.",
-      "glossZh": "放开拘束；尽情发挥（let loose / let oneself go）",
-      "pronunciationId": "w:let#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 2
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:let#e-f8f4b520cd8d3f18",
-          "text": "Really let yourself go in thinking of different approaches to the subject.",
-          "source": {
-            "paperId": "paper-mock-shandong-weifang-2026-04-second-mock",
-            "paperTitle": "2026届山东省潍坊市高考第二次模拟考试英语试卷",
-            "groupId": "group:paper-mock-shandong-weifang-2026-04-second-mock:reading-a",
-            "locator": {
-              "paragraph": 11,
-              "paragraphId": "block:paper-mock-shandong-weifang-2026-04-second-mock:reading-a:11",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 7,
-            "end": 10
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:let#s13",
-      "pos": "v.",
-      "glossZh": "对某人敞开心扉（let sb in）",
-      "pronunciationId": "w:let#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 2
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:let#e-e8ab4f565ed311bd",
-          "text": "The best way to calm an overthinking mind is to let someone else in.",
-          "source": {
-            "paperId": "paper-mock-shandong-zaozhuang-2026-05-third-mock",
-            "paperTitle": "枣庄市2026届高三第三次模拟考试英语试题",
-            "groupId": "group:paper-mock-shandong-zaozhuang-2026-05-third-mock:seven-choices",
-            "locator": {
-              "question": 36,
-              "questionId": "question:paper-mock-shandong-zaozhuang-2026-05-third-mock:36",
-              "option": "G",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 48,
-            "end": 51
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:let#s14",
       "pos": "v.",
       "glossZh": "放松警惕（let one’s guard down）",
@@ -270,8 +203,8 @@
       "reason": "专门或古旧用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [
@@ -285,6 +218,7 @@
     "w:let-sb-know",
     "w:let-sb-sth-out",
     "w:let-sth-slide",
-    "w:let-up"
+    "w:let-up",
+    "w:let-loose"
   ]
 }

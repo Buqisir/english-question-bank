@@ -151,96 +151,6 @@
       ]
     },
     {
-      "senseId": "w:bear#s4",
-      "pos": "v.",
-      "glossZh": "结出果实；取得成果（bear fruit）",
-      "pronunciationId": "w:bear#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 2,
-        "mock": 2
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:bear#e-dfa8f2a5e4ab55c2",
-          "text": "That willpower bore fruit when Jennifer graduated from University of Wisconsin-Eau Claire and became the first in her large family to earn a bachelor's degree.",
-          "source": {
-            "paperId": "paper-gaokao-2020-i",
-            "paperTitle": "2020年普通高等学校招生全国统一考试（新高考Ⅰ）英语试题",
-            "groupId": "group:paper-gaokao-2020-i:reading-b",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-gaokao-2020-i:reading-b:1",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao"
-        },
-        {
-          "exampleId": "w:bear#e-620981f6e1965efe",
-          "text": "They bear a lot of fruit soon.",
-          "source": {
-            "paperId": "paper-gaokao-2024-i",
-            "paperTitle": "2024年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
-            "groupId": "group:paper-gaokao-2024-i:listening.long-form",
-            "locator": {
-              "question": 15,
-              "questionId": "question:listening:15",
-              "option": "C",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao"
-        },
-        {
-          "exampleId": "w:bear#e-ce0afe1bfc9cca30",
-          "text": "A microconnection may bear lasting fruit.",
-          "source": {
-            "paperId": "paper-mock-shandong-jinan-2026-05-third",
-            "paperTitle": "济南市2026届高三针对性训练英语试题",
-            "groupId": "group:paper-mock-shandong-jinan-2026-05-third:seven-choices",
-            "locator": {
-              "paragraph": 5,
-              "paragraphId": "block:paper-mock-shandong-jinan-2026-05-third:seven-choices:5",
-              "sentence": 2
-            }
-          },
-          "tier": "mock"
-        }
-      ]
-    },
-    {
-      "senseId": "w:bear#s5",
-      "pos": "v.",
-      "glossZh": "表明；给某事作证（bear witness to）",
-      "pronunciationId": "w:bear#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 1,
-        "mock": 0
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:bear#e-25bc237b75cbc76a",
-          "text": "It bore witness to her efforts.",
-          "source": {
-            "paperId": "paper-gaokao-2026-i",
-            "paperTitle": "2026年普通高等学校招生全国统一考试（全国I卷）英语学科试题卷",
-            "groupId": "group:paper-gaokao-2026-i:reading-b",
-            "locator": {
-              "question": 26,
-              "questionId": "question:paper-gaokao-2026-i:26",
-              "option": "C",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao"
-        }
-      ]
-    },
-    {
       "senseId": "w:bear#s2",
       "pos": "v.",
       "glossZh": "承受痛苦或压力；承担责任及后果",
@@ -388,64 +298,6 @@
       ]
     },
     {
-      "senseId": "w:bear#s7",
-      "pos": "v.",
-      "glossZh": "记住；把某事考虑进去（bear in mind）",
-      "pronunciationId": "w:bear#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:bear#e-467f2af075fbcba3",
-          "text": "Despite these considerations, it’s worth bearing in mind the courses of action we mentally rehearse （彩排）.",
-          "source": {
-            "paperId": "paper-mock-shandong-weifang-2025-09-senior-three-opening-survey",
-            "paperTitle": "2025年9月潍坊市高三上学期开学调研监测考试 英语试题",
-            "groupId": "group:paper-mock-shandong-weifang-2025-09-senior-three-opening-survey:reading-c",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-mock-shandong-weifang-2025-09-senior-three-opening-survey:reading-c:4",
-              "sentence": 1
-            }
-          },
-          "tier": "mock"
-        }
-      ]
-    },
-    {
-      "senseId": "w:bear#s9",
-      "pos": "v.",
-      "glossZh": "朝某人或某处逼近；猛烈来袭（bear down）",
-      "pronunciationId": "w:bear#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:bear#e-3e3112f2ec609878",
-          "text": "Days earlier, as the worst winter storm in decades bore down, Yvonne had repeatedly warned Joey not to leave his group home.",
-          "source": {
-            "paperId": "paper-mock-zj-jinliqu-2026-mar-m2",
-            "paperTitle": "金丽衢十二校2025-2026学年高三第二次联考",
-            "groupId": "group:paper-mock-zj-jinliqu-2026-mar-m2:writing-continuation",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-mock-zj-jinliqu-2026-mar-m2:writing-continuation:3",
-              "sentence": 1
-            }
-          },
-          "tier": "mock"
-        }
-      ]
-    },
-    {
       "senseId": "w:bear#s8",
       "pos": "v.",
       "glossZh": "出生；生育（过去分词常用 born 或 borne）",
@@ -480,8 +332,8 @@
       "reason": "牌戏和地区俚语"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-12-22",
+  "version": 4,
+  "updatedAt": "2026-12-28",
   "relatedPhrases": [
     "w:bear-down",
     "w:bear-fruit",

@@ -125,78 +125,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:than#s6",
-      "pos": "phr.",
-      "glossZh": "不只是；不仅仅（more than）",
-      "pronunciationId": "w:than#p-weak",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 20
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:than#e-5411b78a1b7fe356",
-          "text": "Driven by her love for pets and fellow humans, she started IronBark DogPark, which is more than a place for pets to play and serves as a career platform for the disabled individuals and at-risk youth.",
-          "source": {
-            "paperId": "paper-mock-2026-01-shandong-jinan-gaosan-first",
-            "paperTitle": "济南市2026届高三第一次模拟考试",
-            "groupId": "group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b:1",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 91,
-            "end": 95
-          }
-        },
-        {
-          "exampleId": "w:than#e-f0c8ff3a34461fc0",
-          "text": "Getting the most out of going to galleries involves more than just showing up.",
-          "source": {
-            "paperId": "paper-mock-fujian-xiamen-2026-03-senior-three-mock-test",
-            "paperTitle": "厦门市2026届高中毕业班模拟测试",
-            "groupId": "group:paper-mock-fujian-xiamen-2026-03-senior-three-mock-test:reading-c",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-mock-fujian-xiamen-2026-03-senior-three-mock-test:reading-c:1",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 57,
-            "end": 61
-          }
-        },
-        {
-          "exampleId": "w:than#e-13bd55ea26810f9a",
-          "text": "It is more than a tool.",
-          "source": {
-            "paperId": "paper-mock-fujian-xiamen-2026-05-third-adaptability-exam",
-            "paperTitle": "厦门市2026届高中毕业班适应性练习 英语试题",
-            "groupId": "group:paper-mock-fujian-xiamen-2026-05-third-adaptability-exam:listening.long-form",
-            "locator": {
-              "question": 7,
-              "questionId": "question:listening:7",
-              "option": "A",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 11,
-            "end": 15
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -205,8 +133,8 @@
       "reason": "历史用法或专名"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [
@@ -222,6 +150,7 @@
     "w:no-more-than",
     "w:nothing-more-than",
     "w:other-than",
-    "w:rather-than"
+    "w:rather-than",
+    "w:more-than"
   ]
 }

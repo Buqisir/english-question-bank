@@ -544,39 +544,6 @@
       ]
     },
     {
-      "senseId": "w:stand#s17",
-      "pos": "短语",
-      "glossZh": "静止；停滞",
-      "pronunciationId": "w:stand#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:stand#e-62538778adf6f519",
-          "text": "Until suddenly, time stood still.",
-          "source": {
-            "paperId": "paper-mock-guangdong-shenzhen-2026-03-first",
-            "paperTitle": "2026年深圳市高三年级第一次调研考试英语",
-            "groupId": "group:paper-mock-guangdong-shenzhen-2026-03-first:reading-b",
-            "locator": {
-              "paragraph": 5,
-              "paragraphId": "block:paper-mock-guangdong-shenzhen-2026-03-first:reading-b:5",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 21,
-            "end": 26
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:stand#s18",
       "pos": "v.",
       "glossZh": "作为；可视为",
@@ -648,52 +615,6 @@
       ]
     },
     {
-      "senseId": "w:stand#s19",
-      "pos": "短语",
-      "glossZh": "支持；维护",
-      "pronunciationId": "w:stand#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": []
-    },
-    {
-      "senseId": "w:stand#s20",
-      "pos": "短语",
-      "glossZh": "有可能；有机会",
-      "pronunciationId": "w:stand#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:stand#e-4ac636e056ef033f",
-          "text": "Because birds only have so much energy to chirp, singing when they stand the best chance of being heard makes sense.",
-          "source": {
-            "paperId": "paper-mock-zhejiang-a9-alliance-2025-08-senior-three-return-school-exam",
-            "paperTitle": "2026届浙江省A9协作体暑假返校联考 高三英语试题",
-            "groupId": "group:paper-mock-zhejiang-a9-alliance-2025-08-senior-three-return-school-exam:reading-c",
-            "locator": {
-              "paragraph": 5,
-              "paragraphId": "block:paper-mock-zhejiang-a9-alliance-2025-08-senior-three-return-school-exam:reading-c:5",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 67,
-            "end": 72
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:stand#s21",
       "pos": "v.",
       "glossZh": "处于某种地位或境况",
@@ -733,7 +654,7 @@
       "reason": "行业与运动术语"
     }
   ],
-  "version": 5,
+  "version": 6,
   "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
@@ -761,6 +682,7 @@
     "w:stand-up-for",
     "w:stand-up-to",
     "w:stand-with",
-    "w:take-a-stand"
+    "w:take-a-stand",
+    "w:stand-still"
   ]
 }

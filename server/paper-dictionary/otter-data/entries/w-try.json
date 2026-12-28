@@ -390,59 +390,6 @@
       ]
     },
     {
-      "senseId": "w:try#s9",
-      "pos": "短语",
-      "glossZh": "参加选拔；试演",
-      "pronunciationId": "w:try#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 2
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:try#e-fe2711f6a65fae4e",
-          "text": "Maybe back at the community theater, where I’d just tried out for a play and felt easy with the assistant director, a woman my age who I could imagine becoming a friend.",
-          "source": {
-            "paperId": "paper-mock-tianyu-2026-m4",
-            "paperTitle": "2025-2026学年第二学期天域全国名校协作体联考",
-            "groupId": "group:paper-mock-tianyu-2026-m4:reading-b",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-mock-tianyu-2026-m4:reading-b:1",
-              "sentence": 4
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 52,
-            "end": 57
-          }
-        },
-        {
-          "exampleId": "w:try#e-e580aa1a5ee92a19",
-          "text": "Try out for the basketball team.",
-          "source": {
-            "paperId": "paper-mock-zhejiang-jingcheng-alliance-2026-may-adaptive-joint-exam",
-            "paperTitle": "2025-2026学年第二学期浙江省精诚联盟适应性联考高三英语学科练习",
-            "groupId": "group:paper-mock-zhejiang-jingcheng-alliance-2026-may-adaptive-joint-exam:listening.short-dialogue",
-            "locator": {
-              "question": 5,
-              "questionId": "question:listening:5",
-              "option": "B",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 0,
-            "end": 3
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:try#s-new-a6ac902d5c8f93a8",
       "pos": "adj.",
       "form": "trying",
@@ -463,14 +410,15 @@
       "reason": "体育、器具或计算机专门用法"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-23",
+  "version": 5,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [
     "w:try-ones-best",
     "w:try-ones-hand-at",
     "w:try-sth-on",
-    "w:try-sth-out"
+    "w:try-sth-out",
+    "w:try-out-for"
   ]
 }

@@ -275,19 +275,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:happy#s5",
-      "pos": "短语",
-      "glossZh": "酒吧酒水优惠时段",
-      "pronunciationId": "w:happy#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": []
     }
   ],
   "droppedSenses": [
@@ -296,9 +283,10 @@
       "reason": "常见于少量搭配，语料无清晰独立例证"
     }
   ],
-  "version": 5,
+  "version": 6,
   "updatedAt": "2026-12-28",
   "relatedPhrases": [
-    "w:happy-birthday"
+    "w:happy-birthday",
+    "w:happy-hour"
   ]
 }

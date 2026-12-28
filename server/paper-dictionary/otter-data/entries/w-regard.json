@@ -357,59 +357,6 @@
       },
       "folded": true,
       "examples": []
-    },
-    {
-      "senseId": "w:regard#s8",
-      "pos": "短语",
-      "glossZh": "关于；就……而言（in regard to）",
-      "pronunciationId": "w:regard#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 7
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:regard#e-e33f060e5cd6cc75",
-          "text": "Barrett notes that differences between men and women in regard to dream recall are “modest” and that there are greater differences within each gender than between the genders.",
-          "source": {
-            "paperId": "paper-mock-zhejiang-beidouxing-alliance-2026-05-second-semester-stage-exam",
-            "paperTitle": "2025-2026学年第二学期浙江北斗星盟阶段性考试 高三年级英语学科试题",
-            "groupId": "group:paper-mock-zhejiang-beidouxing-alliance-2026-05-second-semester-stage-exam:seven-choices",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-mock-zhejiang-beidouxing-alliance-2026-05-second-semester-stage-exam:seven-choices:3",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 56,
-            "end": 62
-          }
-        },
-        {
-          "exampleId": "w:regard#e-a3b77f55a8be4956",
-          "text": "In regard to this phenomenon, researchers have identified several scientific explanations.",
-          "source": {
-            "paperId": "paper-mock-zhejiang-zhenan-alliance-2025-10-joint-exam",
-            "paperTitle": "2025-2026学年第一学期浙南名校联盟十月联考英语学科试题卷",
-            "groupId": "group:paper-mock-zhejiang-zhenan-alliance-2025-10-joint-exam:seven-choices",
-            "locator": {
-              "question": 36,
-              "questionId": "question:paper-mock-zhejiang-zhenan-alliance-2025-10-joint-exam:36",
-              "option": "G",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 3,
-            "end": 9
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -418,11 +365,12 @@
       "reason": "旧义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [
-    "w:in-this-regard"
+    "w:in-this-regard",
+    "w:in-regard-to"
   ]
 }

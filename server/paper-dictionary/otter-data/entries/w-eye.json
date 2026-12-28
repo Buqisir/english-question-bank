@@ -373,57 +373,6 @@
       ]
     },
     {
-      "senseId": "w:eye#s13",
-      "pos": "n.",
-      "glossZh": "想象中看见事物的能力（mind’s eye）",
-      "pronunciationId": "w:eye#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:eye#e-8659af263ed112f4",
-          "text": "This discovery opened new opportunities for tracking “the mind’s eye,” Van Ede says, and so decoding what information the brain is using to plan future action.",
-          "source": {
-            "paperId": "paper-mock-hunan-jiuxiao-2025-m1",
-            "paperTitle": "湖南省2025届高三九校联盟第一次联考英语",
-            "groupId": "group:paper-mock-hunan-jiuxiao-2025-m1:reading-d",
-            "locator": {
-              "paragraphId": "block:paper-mock-hunan-jiuxiao-2025-m1:reading-d:4",
-              "sentence": 3
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 65,
-            "end": 68
-          }
-        },
-        {
-          "exampleId": "w:eye#e-738c843b4cf2dd71",
-          "text": "movie in our mind’s eye, which fits, as contemporary humans are a visually engaged species.",
-          "source": {
-            "paperId": "paper-mock-jiangsu-changzhou-2026-01-senior-three-first-semester-final-survey",
-            "paperTitle": "常州市2025-2026学年第一学期高三期末质量调研 英语",
-            "groupId": "group:paper-mock-jiangsu-changzhou-2026-01-senior-three-first-semester-final-survey:reading-c",
-            "locator": {
-              "paragraph": 19,
-              "paragraphId": "block:paper-mock-jiangsu-changzhou-2026-01-senior-three-first-semester-final-survey:reading-c:19",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 20,
-            "end": 23
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:eye#s14",
       "pos": "短语",
       "glossZh": "意见一致（see eye to eye）",
@@ -456,7 +405,7 @@
       "reason": "棋类术语"
     }
   ],
-  "version": 6,
+  "version": 7,
   "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
@@ -473,6 +422,7 @@
     "w:turn-a-blind-eye-to-sth",
     "w:under-the-watchful-eye-of",
     "w:with-an-eye-to",
-    "w:without-batting-an-eye"
+    "w:without-batting-an-eye",
+    "w:minds-eye"
   ]
 }

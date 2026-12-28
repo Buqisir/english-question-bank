@@ -472,60 +472,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:test#s8",
-      "pos": "n.",
-      "glossZh": "试管（test tube）",
-      "pronunciationId": "w:test#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 2
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:test#e-891a57bf2b583105",
-          "text": "The test tubes were knocked over.",
-          "source": {
-            "paperId": "paper-mock-jiangsu-nanjing-yancheng-2026-01-first-semester-final-survey",
-            "paperTitle": "南京市、盐城市2025-2026学年度第一学期期末调研测试 高三英语",
-            "groupId": "group:paper-mock-jiangsu-nanjing-yancheng-2026-01-first-semester-final-survey:listening.long-form",
-            "locator": {
-              "question": 9,
-              "questionId": "question:listening:9",
-              "option": "B",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 4,
-            "end": 8
-          }
-        },
-        {
-          "exampleId": "w:test#e-9425532f3097ac25",
-          "text": "The girl knocked the test tubes over.",
-          "source": {
-            "paperId": "paper-mock-shandong-taian-2026-01-first-semester-quality-assessment",
-            "paperTitle": "山东省泰安市2025-2026学年第一学期普通高中质量检测 高三年级英语试卷",
-            "groupId": "group:paper-mock-shandong-taian-2026-01-first-semester-quality-assessment:listening.long-form",
-            "locator": {
-              "question": 9,
-              "questionId": "question:listening:9",
-              "option": "B",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 21,
-            "end": 25
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -542,6 +488,7 @@
     "w:put-to-the-test",
     "w:stand-the-test-of-time",
     "w:teach-to-the-test",
-    "w:test-out"
+    "w:test-out",
+    "w:test-tube"
   ]
 }

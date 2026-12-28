@@ -462,19 +462,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:rest#s10",
-      "pos": "短语",
-      "glossZh": "使平息；让……成为过去（lay sth to rest）",
-      "pronunciationId": "w:rest#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 2
-      },
-      "folded": false,
-      "examples": []
     }
   ],
   "droppedSenses": [
@@ -487,8 +474,8 @@
       "reason": "金融专门用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

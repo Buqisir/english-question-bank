@@ -343,39 +343,6 @@
       ]
     },
     {
-      "senseId": "w:board#s10",
-      "pos": "短语",
-      "glossZh": "供人交流想法并征求意见的对象（sounding board）",
-      "pronunciationId": "w:board#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:board#e-55a1bb779503daf8",
-          "text": "The Student Leader can act as a resource, a helping hand, a sounding board or just a person to talk to whatever the issue might be.",
-          "source": {
-            "paperId": "paper-mock-jiangsu-zhenjiang-2026-02-senior-three-zero-mock",
-            "paperTitle": "镇江市2025-2026学年上学期高三“零模”英语试卷",
-            "groupId": "group:paper-mock-jiangsu-zhenjiang-2026-02-senior-three-zero-mock:reading-a",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-mock-jiangsu-zhenjiang-2026-02-senior-three-zero-mock:reading-a:3",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 69,
-            "end": 74
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:board#s11",
       "pos": "短语",
       "glossZh": "听取并认真考虑（take sth on board）",
@@ -395,8 +362,8 @@
       "reason": "行业义或圈内用法。"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

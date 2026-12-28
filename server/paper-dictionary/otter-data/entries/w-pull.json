@@ -286,19 +286,6 @@
       "examples": []
     },
     {
-      "senseId": "w:pull#s14",
-      "pos": "v.",
-      "glossZh": "驶离；开出（pull out）",
-      "pronunciationId": "w:pull#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": []
-    },
-    {
       "senseId": "w:pull#s15",
       "pos": "n.",
       "glossZh": "拉力；牵引力",
@@ -347,39 +334,6 @@
           "target": {
             "start": 37,
             "end": 41
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:pull#s16",
-      "pos": "v.",
-      "glossZh": "镇定下来；振作起来（pull oneself together）",
-      "pronunciationId": "w:pull#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 3
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:pull#e-db867db71d78cd01",
-          "text": "So, she pulled herself together for her first class.",
-          "source": {
-            "paperId": "paper-mock-jiangsu-zhenjiang-2025-09-senior-three-opening-monitor",
-            "paperTitle": "2025~2026学年第一学期镇江市高三期初监测 英语",
-            "groupId": "group:paper-mock-jiangsu-zhenjiang-2025-09-senior-three-opening-monitor:cloze",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-mock-jiangsu-zhenjiang-2025-09-senior-three-opening-monitor:cloze:2",
-              "sentence": 5
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 8,
-            "end": 14
           }
         }
       ]
@@ -454,8 +408,8 @@
       "reason": "体育术语"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-26",
+  "version": 5,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [
@@ -471,6 +425,7 @@
     "w:pull-sth-off",
     "w:pull-through",
     "w:pull-together",
-    "w:pull-up"
+    "w:pull-up",
+    "w:pull-oneself-together"
   ]
 }

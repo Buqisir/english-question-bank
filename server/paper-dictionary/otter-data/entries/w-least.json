@@ -199,39 +199,6 @@
       ]
     },
     {
-      "senseId": "w:least#s7",
-      "pos": "adv.",
-      "glossZh": "丝毫；一点儿（in the least，常用于否定句）",
-      "pronunciationId": "w:least#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:least#e-987a3bdee5839862",
-          "text": "My mother’s parents did not care in the least about insects.",
-          "source": {
-            "paperId": "paper-mock-t8-2025-12-senior-three-joint-assessment",
-            "paperTitle": "2026届T8高三部分重点中学12月联合测评 高三年级英语试题卷",
-            "groupId": "group:paper-mock-t8-2025-12-senior-three-joint-assessment:reading-b",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-mock-t8-2025-12-senior-three-joint-assessment:reading-b:2",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 40,
-            "end": 45
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:least#s8",
       "pos": "adv.",
       "glossZh": "最后但同样重要的是（last but not least）",
@@ -266,14 +233,15 @@
     }
   ],
   "droppedSenses": [],
-  "version": 4,
-  "updatedAt": "2026-12-22",
+  "version": 5,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [
     "w:at-least",
     "w:at-the-very-least",
     "w:not-least",
-    "w:to-say-the-least"
+    "w:to-say-the-least",
+    "w:in-the-least"
   ]
 }

@@ -433,39 +433,6 @@
       ]
     },
     {
-      "senseId": "w:bite#s10",
-      "pos": "短语",
-      "glossZh": "揽下超出能力的事（bite off more than one can chew）",
-      "pronunciationId": "w:bite#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:bite#e-c84281ba8354b714",
-          "text": "By 2 a. m., sitting on a cold rock with sweat freezing beneath my clothes, I felt I had bitten off more than I could chew – this mountain was too much for me.",
-          "source": {
-            "paperId": "paper-mock-cq-nankai-2025-11-third-quality-test",
-            "paperTitle": "重庆市高2026届高三第三次质量检测 英语",
-            "groupId": "group:paper-mock-cq-nankai-2025-11-third-quality-test:writing-continuation",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-mock-cq-nankai-2025-11-third-quality-test:writing-continuation:4",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 88,
-            "end": 94
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:bite#s11",
       "pos": "n.",
       "glossZh": "（食物的）嚼劲",
@@ -505,8 +472,8 @@
       "reason": "俚语或专业义。"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

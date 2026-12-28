@@ -233,39 +233,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:sum#s6",
-      "pos": "n.",
-      "glossZh": "中式点心（dim sum）",
-      "pronunciationId": "w:sum#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 8
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:sum#e-528d6c4e310f3247",
-          "text": "In my family, Saturday mornings were for dim sum (点心).",
-          "source": {
-            "paperId": "paper-mock-shandong-qingdao-2026-03-first-adaptive-test",
-            "paperTitle": "青岛市2026年高三年级第一次适应性检测英语试题",
-            "groupId": "group:paper-mock-shandong-qingdao-2026-03-first-adaptive-test:cloze",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-mock-shandong-qingdao-2026-03-first-adaptive-test:cloze:1",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 45,
-            "end": 48
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -274,11 +241,12 @@
       "reason": "复合词或专有计量单位"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-22",
+  "version": 5,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [
-    "w:sum-up"
+    "w:sum-up",
+    "w:dim-sum"
   ]
 }

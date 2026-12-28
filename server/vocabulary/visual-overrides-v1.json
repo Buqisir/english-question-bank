@@ -24847,22 +24847,6 @@
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
-  "gaokao-frequency-0007-in": {
-   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/koboyo-full-v1/gaokao-frequency-0007-in--person-bagging-book.svg",
-   "alt": "一名女子把一本书放进敞开的手提袋",
-   "version": "word-books-koboyo-full-v1",
-   "example": {
-    "candidateId": "a",
-    "english": "The book is in the bag.",
-    "chinese": "书在包里。",
-    "highlight": "in"
-   },
-   "binding": {
-    "mode": "sentence-scene",
-    "sentenceId": "candidate-a",
-    "displayContract": "image_and_exact_sentence_with_target_highlight"
-   }
-  },
   "gaokao-frequency-0188-run": {
    "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-run--s2--b007--v3.svg",
    "alt": "配图：跑步是塑造体形的好方法，几乎人人都能做。",
@@ -24876,6 +24860,22 @@
    "binding": {
     "mode": "sentence-scene",
     "sentenceId": "candidate-v",
+    "displayContract": "image_and_exact_sentence_with_target_highlight"
+   }
+  },
+  "gaokao-frequency-0007-in": {
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/koboyo-full-v1/gaokao-frequency-0007-in--person-bagging-book.svg",
+   "alt": "一名女子把一本书放进敞开的手提袋",
+   "version": "word-books-koboyo-full-v1",
+   "example": {
+    "candidateId": "a",
+    "english": "The book is in the bag.",
+    "chinese": "书在包里。",
+    "highlight": "in"
+   },
+   "binding": {
+    "mode": "sentence-scene",
+    "sentenceId": "candidate-a",
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },

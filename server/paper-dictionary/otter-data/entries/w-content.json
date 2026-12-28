@@ -311,35 +311,6 @@
       ]
     },
     {
-      "senseId": "w:content#s6",
-      "pos": "v.",
-      "glossZh": "让自己满足于现有条件（content oneself with）",
-      "pronunciationId": "w:content#p-predicative",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 2
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:content#e-e6ce85c36a63ee9a",
-          "text": "After college, I contented myself with staying with them at home.",
-          "source": {
-            "paperId": "paper-mock-hubei-five-cities-2025-09-senior-three-first-quality-monitoring",
-            "paperTitle": "湖北省十堰、荆门、恩施、咸宁、黄石五地市州2026届高三第一次质量监测 英语试题",
-            "groupId": "group:paper-mock-hubei-five-cities-2025-09-senior-three-first-quality-monitoring:writing-continuation",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-mock-hubei-five-cities-2025-09-senior-three-first-quality-monitoring:writing-continuation:3",
-              "sentence": 4
-            }
-          },
-          "tier": "mock"
-        }
-      ]
-    },
-    {
       "senseId": "w:content#s5",
       "pos": "n.",
       "glossZh": "里面装着的物品或组成成分（常用复数）",
@@ -375,6 +346,9 @@
       "reason": "议会和高等数学专用"
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-28",
+  "relatedPhrases": [
+    "w:content-oneself-with"
+  ]
 }

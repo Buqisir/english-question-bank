@@ -223,67 +223,6 @@
       ]
     },
     {
-      "senseId": "w:minute#s6",
-      "pos": "n.",
-      "glossZh": "最后一刻（the last minute）",
-      "pronunciationId": "w:minute#p-time",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 5
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:minute#e-3db02b9289a4dbdf",
-          "text": "There are many reasons we wait until the last minute to do what we should have done days, weeks, or months ago.",
-          "source": {
-            "paperId": "paper-mock-cq-nankai-2025-12-fourth-quality-test",
-            "paperTitle": "重庆市高2026届高三第四次质量检测 英语",
-            "groupId": "group:paper-mock-cq-nankai-2025-12-fourth-quality-test:seven-choices",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-mock-cq-nankai-2025-12-fourth-quality-test:seven-choices:2",
-              "sentence": 3
-            }
-          },
-          "tier": "mock"
-        },
-        {
-          "exampleId": "w:minute#e-c0e24b4520635b7c",
-          "text": "Leave them all to the last minute.",
-          "source": {
-            "paperId": "paper-mock-zhejiang-jingcheng-alliance-2025-12-senior-three-adaptability-joint-exam",
-            "paperTitle": "2025学年第一学期浙江省精诚联盟适应性联考 高三英语",
-            "groupId": "group:paper-mock-zhejiang-jingcheng-alliance-2025-12-senior-three-adaptability-joint-exam:listening.long-form",
-            "locator": {
-              "question": 13,
-              "questionId": "question:listening:13",
-              "option": "B",
-              "sentence": 1
-            }
-          },
-          "tier": "mock"
-        },
-        {
-          "exampleId": "w:minute#e-af89cca7f749ce1e",
-          "text": "Register for the race at the last minute.",
-          "source": {
-            "paperId": "paper-mock-jiangsu-suzhou-2025-11-senior-three-first-semester-midterm",
-            "paperTitle": "江苏省苏州市2025-2026学年第一学期高三期中考试英语",
-            "groupId": "group:paper-mock-jiangsu-suzhou-2025-11-senior-three-first-semester-midterm:reading-a",
-            "locator": {
-              "question": 22,
-              "questionId": "question:paper-mock-jiangsu-suzhou-2025-11-senior-three-first-semester-midterm:22",
-              "option": "D",
-              "sentence": 1
-            }
-          },
-          "tier": "mock"
-        }
-      ]
-    },
-    {
       "senseId": "w:minute#s3",
       "pos": "adj.",
       "glossZh": "极小的；细微到很难看见的",
@@ -344,19 +283,6 @@
       "note": "这个义项重音在第二个音节。"
     },
     {
-      "senseId": "w:minute#s4",
-      "pos": "n.",
-      "glossZh": "一……就……（the minute）",
-      "pronunciationId": "w:minute#p-time",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": []
-    },
-    {
       "senseId": "w:minute#s5",
       "pos": "n.",
       "glossZh": "会议纪要（复数 minutes）",
@@ -376,10 +302,11 @@
       "reason": "历史计量用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25",
+  "version": 3,
+  "updatedAt": "2026-12-28",
   "relatedPhrases": [
     "w:just-a-minute",
-    "w:last-minute"
+    "w:last-minute",
+    "w:the-minute"
   ]
 }

@@ -111,19 +111,6 @@
       ]
     },
     {
-      "senseId": "w:dash#s2",
-      "pos": "v.",
-      "glossZh": "匆匆写完（dash off）",
-      "pronunciationId": "w:dash#p-main",
-      "origin": "dictionary",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "folded": true,
-      "examples": []
-    },
-    {
       "senseId": "w:dash#s3",
       "pos": "n.",
       "glossZh": "猛冲；急奔",
@@ -151,6 +138,9 @@
     }
   ],
   "droppedSenses": [],
-  "version": 3,
-  "updatedAt": "2026-12-28"
+  "version": 4,
+  "updatedAt": "2026-12-28",
+  "relatedPhrases": [
+    "w:dash-off"
+  ]
 }

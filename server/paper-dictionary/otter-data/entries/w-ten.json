@@ -115,19 +115,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:ten#s-new-383708b2f8fb6cdb",
-      "pos": "n.",
-      "glossZh": "（复数）数十（tens of）",
-      "pronunciationId": "w:ten#p-main",
-      "origin": "dictionary",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "folded": true,
-      "examples": []
     }
   ],
   "droppedSenses": [
@@ -136,8 +123,11 @@
       "reason": "同形缩写"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-23",
+  "version": 7,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
-  "folded": false
+  "folded": false,
+  "relatedPhrases": [
+    "w:tens-of"
+  ]
 }

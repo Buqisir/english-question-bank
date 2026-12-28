@@ -353,58 +353,6 @@
       "examples": []
     },
     {
-      "senseId": "w:strike#s14",
-      "pos": "短语",
-      "glossZh": "引起共鸣（strike a chord）",
-      "pronunciationId": "w:strike#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 3
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:strike#e-008b8417885d6f38",
-          "text": "Mark Twain’s words strike a deep chord (心弦) with writers, “The difference between the right word and the almost right word is the difference between lightning and a lightning bug.” This quote shows the tiring process of rewriting a novel.",
-          "source": {
-            "paperId": "paper-mock-hunan-changsha-2026-01-senior-three-mock-exam",
-            "paperTitle": "长沙市2026年高三年级模拟考试 英语",
-            "groupId": "group:paper-mock-hunan-changsha-2026-01-senior-three-mock-exam:reading-b",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-mock-hunan-changsha-2026-01-senior-three-mock-exam:reading-b:1",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 19,
-            "end": 25
-          }
-        },
-        {
-          "exampleId": "w:strike#e-147f9b6134b40ed2",
-          "text": "Its words struck a chord: “Self-awareness grows when we face our doubts, not flee from them.”",
-          "source": {
-            "paperId": "paper-mock-hunan-huaihua-2026-03-nine-school-alliance-second-joint-exam-first-gaokao-mock",
-            "paperTitle": "湖南省2026届高三九校联盟第二次联考&怀化第一次高考模拟考英语试题",
-            "groupId": "group:paper-mock-hunan-huaihua-2026-03-nine-school-alliance-second-joint-exam-first-gaokao-mock:writing-continuation",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-mock-hunan-huaihua-2026-03-nine-school-alliance-second-joint-exam-first-gaokao-mock:writing-continuation:4",
-              "sentence": 4
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 10,
-            "end": 16
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:strike#s15",
       "pos": "v.",
       "glossZh": "发出某种音调",
@@ -510,8 +458,8 @@
       "reason": "误配或专业义"
     }
   ],
-  "version": 5,
-  "updatedAt": "2026-12-23",
+  "version": 6,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [
@@ -521,6 +469,7 @@
     "w:strike-fear-into-ones-heart",
     "w:strike-sb-as",
     "w:strike-up",
-    "w:strike-up-a-conversation"
+    "w:strike-up-a-conversation",
+    "w:strike-a-chord"
   ]
 }

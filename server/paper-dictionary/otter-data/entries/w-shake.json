@@ -300,77 +300,6 @@
       "examples": []
     },
     {
-      "senseId": "w:shake#s11",
-      "pos": "v.",
-      "glossZh": "打破常规、改变现状（shake up）",
-      "pronunciationId": "w:shake#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 4
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:shake#e-6d94742a0f9176ac",
-          "text": "Another plus to shaking things up with your exercise routine, especially if you prefer one activity, is that it helps prevent the plateau (高原) effect.",
-          "source": {
-            "paperId": "paper-mock-jiangsu-suzhou-wuxi-changzhou-zhenjiang-2026-05-senior-three-teaching-survey-2",
-            "paperTitle": "2025～2026学年度苏锡常镇四市高三教学情况调研（二）英语试题",
-            "groupId": "group:paper-mock-jiangsu-suzhou-wuxi-changzhou-zhenjiang-2026-05-senior-three-teaching-survey-2:seven-choices",
-            "locator": {
-              "paragraph": 5,
-              "paragraphId": "block:paper-mock-jiangsu-suzhou-wuxi-changzhou-zhenjiang-2026-05-senior-three-teaching-survey-2:seven-choices:5",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 16,
-            "end": 23
-          }
-        },
-        {
-          "exampleId": "w:shake#e-4b53fb8a523efede",
-          "text": "Another area VR is shaking up is the gaming industry, as it enhances a game’s storytelling by making players part of its world.",
-          "source": {
-            "paperId": "paper-mock-jiangsu-yangzhou-2026-01-senior-three-first-semester-quality-test",
-            "paperTitle": "扬州市2025-2026学年度第一学期高三摸底质量检测英语试卷",
-            "groupId": "group:paper-mock-jiangsu-yangzhou-2026-01-senior-three-first-semester-quality-test:reading-d",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-mock-jiangsu-yangzhou-2026-01-senior-three-first-semester-quality-test:reading-d:4",
-              "sentence": 3
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 19,
-            "end": 26
-          }
-        },
-        {
-          "exampleId": "w:shake#e-2104915ea83f817c",
-          "text": "That’s why it’s important to shake things up every now and again.",
-          "source": {
-            "paperId": "paper-mock-liaoning-2025-09-senior-three-joint-exam",
-            "paperTitle": "辽宁省名校联盟2025年高三9月份联合考试英语试题",
-            "groupId": "group:paper-mock-liaoning-2025-09-senior-three-joint-exam:seven-choices",
-            "locator": {
-              "paragraph": 5,
-              "paragraphId": "block:paper-mock-liaoning-2025-09-senior-three-joint-exam:seven-choices:5",
-              "sentence": 4
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 29,
-            "end": 34
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:shake#s-new-acfcca2c5963661b",
       "pos": "v.",
       "glossZh": "摆脱（情绪、念头）",
@@ -427,7 +356,7 @@
       "reason": "物理学专门义"
     }
   ],
-  "version": 6,
+  "version": 7,
   "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
@@ -435,6 +364,7 @@
     "w:shake-hands",
     "w:shake-off",
     "w:shake-ones-hand",
-    "w:shake-ones-head"
+    "w:shake-ones-head",
+    "w:shake-up"
   ]
 }

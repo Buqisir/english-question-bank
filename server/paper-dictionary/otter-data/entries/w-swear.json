@@ -127,22 +127,12 @@
       },
       "folded": true,
       "examples": []
-    },
-    {
-      "senseId": "w:swear#s3",
-      "pos": "v.",
-      "glossZh": "深信……有效（swear by）",
-      "pronunciationId": "w:swear#p-main",
-      "origin": "dictionary",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "folded": true,
-      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-28",
+  "relatedPhrases": [
+    "w:swear-by"
+  ]
 }

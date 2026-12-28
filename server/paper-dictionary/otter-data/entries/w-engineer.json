@@ -306,58 +306,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:engineer#s6",
-      "pos": "n.",
-      "glossZh": "基因改造（genetic engineering）",
-      "pronunciationId": "w:engineer#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 3
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:engineer#e-c6ed24a2a56f22d9",
-          "text": "Both supporters and critics of genetic engineering say that the apple could be a turning point in the nation’s debate with extreme opinions over genetically modified organisms (GMOs).",
-          "source": {
-            "paperId": "paper-mock-hubei-edongnan-2025-11-senior-three-midterm-joint-exam",
-            "paperTitle": "2025年11月鄂东南省级示范高中教育教学改革联盟学校期中联考 英语学科 试题卷",
-            "groupId": "group:paper-mock-hubei-edongnan-2025-11-senior-three-midterm-joint-exam:seven-choices",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-mock-hubei-edongnan-2025-11-senior-three-midterm-joint-exam:seven-choices:2",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 39,
-            "end": 50
-          }
-        },
-        {
-          "exampleId": "w:engineer#e-af6563930d6118ed",
-          "text": "“We can use the tomato or Etuberosum to perhaps do some genetic engineering to improve the potato,” Knapp says.",
-          "source": {
-            "paperId": "paper-mock-shandong-weifang-2025-09-senior-three-opening-survey",
-            "paperTitle": "2025年9月潍坊市高三上学期开学调研监测考试 英语试题",
-            "groupId": "group:paper-mock-shandong-weifang-2025-09-senior-three-opening-survey:reading-d",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-mock-shandong-weifang-2025-09-senior-three-opening-survey:reading-d:3",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 64,
-            "end": 75
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -370,6 +318,9 @@
       "reason": "历史军事用语"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-28",
+  "relatedPhrases": [
+    "w:genetic-engineering"
+  ]
 }
