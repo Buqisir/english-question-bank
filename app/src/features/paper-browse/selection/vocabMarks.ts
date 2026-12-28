@@ -10,7 +10,10 @@ import type { PaperSelectionSourceView } from './mapDomSelection.ts'
 /** 查词卡里的一行；null 是普通词、派生词、有注释的词，不加。senseId：熟词生义说的是哪个义项。off：这一处算超纲。 */
 export type VocabVerdict = { line: string | null; senseId?: string; off?: true }
 type Span = { streamId: string; start: number; end: number }
-export type VocabMark = Span & { colour?: 'red' | 'yellow'; verdict: VocabVerdict }
+/** colour：超纲红、只在 3100 黄、熟词生义蓝；没核完的篇没有颜色。 */
+export type VocabMark = Span & { colour?: 'red' | 'yellow' | 'blue'; verdict: VocabVerdict }
+/** 「词汇显色」一次只看一类（Owner 2026-12-28）：off 超纲（连同只在 3100 的），sense 熟词生义。 */
+export type VocabLit = 'off' | 'sense'
 
 /**
  * 词和它的课标词是什么关系：compound 由几个词合成；from 由它派生；kin 是倒推的（obvious 和 obviously），
@@ -51,7 +54,7 @@ export function vocabMarksOf(report: PaperVocabReport, source: PaperSelectionSou
     // 生义排在后面找得到：课标词同一处已有一条不带话的。
     for (const sense of passage.senses) {
       const span = spanOf(sense)
-      if (span) marks.push({ ...span, verdict: { line: senseLine(sense), senseId: sense.senseId } })
+      if (span) marks.push({ ...span, verdict: { line: senseLine(sense), senseId: sense.senseId }, ...(passage.status === 'ready' ? { colour: 'blue' as const } : {}) })
     }
   }
   return marks

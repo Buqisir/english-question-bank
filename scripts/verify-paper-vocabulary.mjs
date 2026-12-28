@@ -49,7 +49,7 @@ function check(name, condition, details = '') {
     const start = text.indexOf(word)
     return vocabVerdictAt(from, { streamId: 's', start, end: start + word.length }, sense)
   }
-  check('report: red and yellow words are painted', marks.filter(mark => mark.colour).map(mark => `${text.slice(mark.start, mark.end)}/${mark.colour}`).join() === 'rotted/red,lip/yellow')
+  check('report: red, yellow and blue words are painted', marks.filter(mark => mark.colour).map(mark => `${text.slice(mark.start, mark.end)}/${mark.colour}`).join() === 'rotted/red,lip/yellow,ran/blue,rather/blue')
   check('report: an off-list word says so', at('rotted').line === '超纲词，3000、3100 词表都没有')
   check('report: an only-3100 word, inflected or not, has no base', at('lip').line === '只在 3100 词表里')
   const evolution = vocabMarksOf({ passages: [{ ...passage('ready'), tokens: [{ ...spot('scholars'), class: 'senior', base: 'evolve', colour: 'yellow' }] }] }, source)

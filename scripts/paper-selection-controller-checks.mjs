@@ -10,6 +10,7 @@ export function selectionControllerHarnessSource(rootDir) {
 import React, { useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import { usePaperSelectionTranslation } from '/@fs/${rootDir}/app/src/features/paper-browse/selection/usePaperSelectionTranslation.tsx'
+import { usePaperMarks } from '/@fs/${rootDir}/app/src/features/paper-browse/usePaperMarks.ts'
 import { mapDomRangeToSegments } from '/@fs/${rootDir}/app/src/features/paper-browse/selection/mapDomSelection.ts'
 
 const requests = []
@@ -62,12 +63,14 @@ function source(paperId, revision) {
 // 词汇报告（BUB-634）：p1 的 Alpha 红、p2 的 second 黄；第三篇没核完，不该有颜色。
 const word = (block, text, colour) => ({ block, word: text, nth: 0, class: 'off', colour })
 const vocabReport = { paper: { status: 'partial' }, passages: [
-  { status: 'ready', blocks: [{ paragraphId: 'p1' }, { paragraphId: 'p2' }], tokens: [word(0, 'Alpha', 'red'), word(1, 'second', 'yellow')], senses: [] },
+  { status: 'ready', blocks: [{ paragraphId: 'p1' }, { paragraphId: 'p2' }], tokens: [word(0, 'Alpha', 'red'), word(1, 'second', 'yellow')],
+    senses: [{ block: 0, word: 'first', nth: 0, senseId: 'w:first#s2', by: 'dictionary', here: '首先', taught: '第一' }] },
   { status: 'partial', blocks: [{ paragraphId: 'p2' }], tokens: [word(0, 'Beta', 'red')], senses: [] },
 ] }
-function Fixture({ paperId, consumption, marks = false, layout = 0 }) {
+function Fixture({ paperId, consumption, lit = null, own = false, layout = 0 }) {
+  const marks = window.__paperMarks = usePaperMarks()
   const hostRef = useRef(null)
-  const selection = usePaperSelectionTranslation({ paperId, consumption, hostRef, vocabReport, vocabMarksOn: marks })
+  const selection = usePaperSelectionTranslation({ paperId, consumption, hostRef, vocabReport, vocabLit: own ? marks.painted : lit })
   // 和整卷页一样：点卷面先问一声，要等双击窗口就排队（BUB-622）。
   const onClick = () => {
     const apply = () => window.__lectureFocus.push(paperId)
@@ -100,7 +103,7 @@ function render(paperId = 'controller-paper', revision = 'revision-1', vocab = {
 window.__selectionController = {
   requests, render,
   /** 词汇标色现在画在哪些词上；没挂在页面上的不算。 */
-  vocabMarks: () => Object.fromEntries(['vocab-off', 'vocab-late'].map((name) => [name,
+  vocabMarks: () => Object.fromEntries(['vocab-off', 'vocab-late', 'vocab-sense'].map((name) => [name,
     [...(CSS.highlights.get(name) ?? [])].filter((range) => range.startContainer.isConnected).map((range) => range.toString()).join()])),
   /** 手指按一下卷面（held 毫秒后抬起；end 传 pointercancel 就是滑动滚屏）：结束时旧选区还在，和真触屏一样。 */
   async press(id, held, end = 'pointerup') {
@@ -109,6 +112,15 @@ window.__selectionController = {
     target.dispatchEvent(new PointerEvent('pointerdown', init))
     await new Promise((resolve) => setTimeout(resolve, held))
     target.dispatchEvent(new PointerEvent(end, init))
+  },
+  /** 亮着的（没亮就按字面找的）那个词正中间，给真鼠标点。 */
+  wordAt(id, word) {
+    const text = document.getElementById(id).firstChild
+    const range = document.createRange()
+    range.setStart(text, text.data.indexOf(word))
+    range.setEnd(text, text.data.indexOf(word) + word.length)
+    const box = range.getBoundingClientRect()
+    return [box.left + box.width / 2, box.top + box.height / 2]
   },
   /** 点一下卷面，紧接着在同一拍里做 then：不靠计时抢在双击窗口前面。 */
   clickThen(id, then) {
@@ -197,11 +209,13 @@ export async function verifySelectionController(page, baseUrl, check) {
   }
   const hostHtml = () => page.locator('#controller-host').innerHTML()
   const plain = await hostHtml()
-  const marked = JSON.stringify({ 'vocab-off': 'Alpha', 'vocab-late': 'second' })
-  const none = JSON.stringify({ 'vocab-off': '', 'vocab-late': '' })
+  const marked = JSON.stringify({ 'vocab-off': 'Alpha', 'vocab-late': 'second', 'vocab-sense': '' })
+  const sensed = JSON.stringify({ 'vocab-off': '', 'vocab-late': '', 'vocab-sense': 'first' })
+  const none = JSON.stringify({ 'vocab-off': '', 'vocab-late': '', 'vocab-sense': '' })
   check('vocabulary marks are off by default', await vocab({}) === none)
-  check('turning vocabulary marks on paints only judged passages', await vocab({ marks: true }) === marked)
-  check('vocabulary marks survive the paper being redrawn', await vocab({ marks: true, layout: 1 }) === marked)
+  check('turning vocabulary marks on paints only judged passages', await vocab({ lit: 'off' }) === marked)
+  check('vocabulary marks survive the paper being redrawn', await vocab({ lit: 'off', layout: 1 }) === marked)
+  check('the two classes are never painted together', await vocab({ lit: 'sense', layout: 1 }) === sensed)
   check('turning vocabulary marks off clears them and never touches the text', await vocab({ layout: 1 }) === none && await hostHtml() === plain)
 
   // BUB-622：第一次碰卷面才去取翻译状态，状态到了会重置划词，但不能连累正在等双击窗口的那次点题。
@@ -211,6 +225,41 @@ export async function verifySelectionController(page, baseUrl, check) {
   await page.waitForTimeout(700)
   check('the first click on the paper loads the translation status', before === 0 && await page.evaluate(() => window.__statusRequests) === 1)
   check('the translation status arriving does not drop the lecture click that is waiting', (await focused()).join() === 'controller-paper')
+  // BUB-739：亮着的词单击就选中它、同一下不去点题；没亮的词单击照旧点题；拖着走、按着修饰键不插手。
+  const tap = async (id, word, act = (x, y) => page.mouse.click(x, y)) => {
+    await page.evaluate(() => { getSelection().removeAllRanges(); window.__lectureFocus.splice(0) })
+    await act(...await page.evaluate((args) => window.__selectionController.wordAt(...args), [id, word]))
+    await page.waitForTimeout(700)
+    return page.evaluate(() => [getSelection().toString().trim(), window.__lectureFocus.length].join())
+  }
+  await vocab({ lit: 'off' })
+  check('a click on a lit word selects it and does not also open the lecture', await tap('controller-p1', 'Alpha') === 'Alpha,0')
+  await page.keyboard.press('Escape')
+  check('a click on an unlit word still only opens the lecture', await tap('controller-p1', 'first') === ',1')
+  check('a double click on an unlit word still selects it', (await tap('controller-p1', 'first', (x, y) => page.mouse.dblclick(x, y))).startsWith('first,'))
+  await page.keyboard.press('Escape')
+  check('a modifier click on a lit word is left alone', !(await tap('controller-p1', 'Alpha', async (x, y) => {
+    await page.keyboard.down('Alt'); await page.mouse.click(x, y); await page.keyboard.up('Alt')
+  })).startsWith('Alpha'))
+  await vocab({ lit: 'sense' })
+  check('after switching class the other class is no longer clickable', await tap('controller-p1', 'Alpha') === ',1' && await tap('controller-p1', 'first') === 'first,0')
+  await page.keyboard.press('Escape')
+  // 选句、分析卡占着卷面时先不画，放开自己回来；选了什么一直没变，别人占着的放不掉。
+  const held = async (act) => {
+    await page.evaluate(act)
+    await page.waitForTimeout(120)
+    return page.evaluate(() => [window.__selectionController.vocabMarks()['vocab-off'], window.__paperMarks.chosen, window.__paperMarks.kind].join())
+  }
+  await vocab({ own: true })
+  check('choosing a class paints it', await held(() => window.__paperMarks.choose('off')) === 'Alpha,off,off')
+  check('while something else holds the paper the choice stays but is not painted', await held(() => window.__paperMarks.hold('pick')) === ',off,off')
+  check('a click on a word whose colour is on hold does not look it up', await tap('controller-p1', 'Alpha') === ',1')
+  check('a holder cannot release for the one that took over', await held(() => { window.__paperMarks.hold('analysis'); window.__paperMarks.release('pick') }) === ',off,off')
+  check('releasing the paper brings the colours back', await held(() => window.__paperMarks.release('analysis')) === 'Alpha,off,off')
+  check('turning the colours off remembers the class', await held(() => { window.__paperMarks.choose('sense'); window.__paperMarks.choose(null) }) === ',,sense')
+  await vocab({})
+  await page.evaluate(() => { getSelection().removeAllRanges(); window.__lectureFocus.splice(0) })
+
   await page.evaluate(() => window.__selectionController.clickThen('controller-p1', () => {}))
   await page.waitForTimeout(700)
   check('a later click focuses the lecture after the double-click wait', (await focused()).length === 1)

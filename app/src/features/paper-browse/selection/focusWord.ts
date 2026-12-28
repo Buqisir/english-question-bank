@@ -13,7 +13,7 @@
  */
 import { locateFocusWord, type FocusWordTarget } from '../../../../../shared/paper-selection/indexText.mjs'
 import { domRangeLocator, streamRangeToDomRange, type PaperSelectionSourceView } from './mapDomSelection'
-import type { VocabMark } from './vocabMarks'
+import type { VocabLit, VocabMark } from './vocabMarks'
 
 export const FOCUS_WORD_HIGHLIGHT = 'otter-focus'
 const FADE_STEPS = ['otter-focus-fade-1', 'otter-focus-fade-2', 'otter-focus-fade-3']
@@ -114,11 +114,25 @@ export function paintStreamRanges(name: string, spans: readonly { streamId: stri
   return paintRanges(api, name, ranges, priority)
 }
 
-/** 词汇报告的标色（vocabMarks.ts）：在点词、跳回、生词本的标记下面。 */
-export function paintVocabMarks(marks: readonly VocabMark[], source: PaperSelectionSourceView, host: Element): () => void {
-  const clears = ([['vocab-off', 'red'], ['vocab-late', 'yellow']] as const).map(([name, colour]) =>
+const VOCAB_HIGHLIGHTS = { off: [['vocab-off', 'red'], ['vocab-late', 'yellow']], sense: [['vocab-sense', 'blue']] } as const
+
+/** 词汇报告的标色（vocabMarks.ts），一次只画一类：在点词、跳回、生词本的标记下面。 */
+export function paintVocabMarks(marks: readonly VocabMark[], lit: VocabLit, source: PaperSelectionSourceView, host: Element): () => void {
+  const clears = VOCAB_HIGHLIGHTS[lit].map(([name, colour]) =>
     paintStreamRanges(name, marks.filter(mark => mark.colour === colour), { source, host, priority: -1 }))
   return () => { for (const clear of clears) clear?.() }
+}
+
+/** 这一点上亮着颜色的词；没点中返回 null。只量 target 里的那几个词，不量整卷。 */
+export function litWordAt(lit: VocabLit, target: Element, x: number, y: number): Range | null {
+  const highlights = (globalThis.CSS as unknown as { highlights?: { get(name: string): Iterable<Range> | undefined } } | undefined)?.highlights
+  for (const [name] of VOCAB_HIGHLIGHTS[lit]) {
+    for (const range of highlights?.get(name) ?? []) {
+      if (range.startContainer.isConnected && range.intersectsNode(target)
+        && [...range.getClientRects()].some(box => x >= box.left - 1 && x <= box.right + 1 && y >= box.top && y <= box.bottom)) return range
+    }
+  }
+  return null
 }
 
 export const LOOKUP_WORD_HIGHLIGHT = 'otter-lookup'
