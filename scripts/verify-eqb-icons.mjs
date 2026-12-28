@@ -14,7 +14,7 @@ const { createElement } = require('react')
 const { renderToStaticMarkup } = require('react-dom/server')
 const { chromium } = require('playwright')
 // 反白：选中态有自己的实心图（design/icon-system-v2-2026-11-02/selected.md，Owner 2026-12-27）。加一枚就在这里登记。
-const SOLID = ['armchair', 'book-open', 'eye', 'folder', 'headphones', 'info-circle', 'list', 'maximize', 'note-card', 'otter-dictionary', 'paper', 'paper-download', 'papers', 'pause-circle', 'pin', 'presentation', 'refresh-cw', 'settings', 'sliders', 'star', 'target', 'volume']
+const SOLID = ['armchair', 'book-open', 'eye', 'folder', 'headphones', 'info-circle', 'list', 'maximize', 'note-card', 'notebook', 'otter-dictionary', 'paper', 'paper-download', 'paper-x', 'papers', 'pause-circle', 'pin', 'presentation', 'refresh-cw', 'settings', 'sliders', 'star', 'target', 'volume']
 // 有反白图的图标把两张都画出来、一张透明（淡过去，Owner 2026-12-27）；下面只量看得见的那张。
 const shownFace = (markup) => markup.replace(/<g class="eqb-icon-face" opacity="(\d)">(.*?)<\/g>/g, (_, opacity, inner) => opacity === '1' ? inner : '')
 const files = (await readdir(join(root, 'app/src/icons/generated'))).filter((file) => file.endsWith('.tsx'))

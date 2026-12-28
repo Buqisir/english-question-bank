@@ -19,8 +19,6 @@ function ColourIcon({ on }: { on: boolean }) {
   return <EqbIcon size={16} aria-hidden="true"><path d={PALETTE_BODY} fill={on ? 'currentColor' : 'none'} />
     <g fill={on ? 'var(--eqb-color-paper, #fff)' : 'currentColor'} stroke="none"><circle cx="6.953" cy="12.242" r="1.7" /><circle cx="10.838" cy="9.091" r="1.7" /><circle cx="16.088" cy="8.567" r="1.7" /></g></EqbIcon>
 }
-// 「记错题」：和「标记答对」那张卷同一张纸，勾换成叉。正式做时进图标库（paper-x）。
-export const MistakeIcon = () => <EqbIcon size={16} aria-hidden="true"><path d="M7.383 3.009 H16.617 Q19.776 3.009 19.776 6.168 V14.819 C19.776 18.415 16.957 20.991 13.458 20.991 H7.383 Q4.224 20.991 4.224 17.832 V6.168 Q4.224 3.009 7.383 3.009 Z" /><path d="M19.776 14.819 H16.52 Q13.458 14.819 13.458 17.881 V20.991" /><path d="M9.6 6.8 L13.6 10.8 M13.6 6.8 L9.6 10.8" /></EqbIcon>
 type Kind = 'off' | 'sense'
 // 一次只看一类（Owner 12-28 8:19 AM PT）：打开先看超纲（只在 3100 的跟着标黄），点「生义」就换成生义。换篇、关了再开都记着。
 let litKind: Kind = 'off'
