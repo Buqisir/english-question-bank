@@ -17,7 +17,17 @@ export type DeckTrap = {
   /** 错因中文名，如「原词照搬」；没有分类时为 null。 */
   type: string | null
   note: string
+  /** 错因分类原名，如 sourceLexicalTrap；生成页按它配色。 */
+  key: string | null
+  /** 错因对照：选项说的、原文说的；词真在选项、原文里才有。 */
+  optionSide: string | null
+  sourceSide: string | null
+  /** 这个错项在原文里的出处；讲评没给或对不上原文时为 null。 */
+  spot: DeckSpot | null
 }
+
+/** 原文里的一处：text 等于这段文字的 [start, end)。 */
+export type DeckSpot = { paragraphId: string; place: string; text: string; start: number; end: number }
 
 export type DeckQuestion = {
   id: string
@@ -32,7 +42,17 @@ export type DeckQuestion = {
   answer: string | null
   /** 依据句：所在段号和原句；第一条是主依据。start、end 是它在段落文字里的位置，对不上时没有。 */
   evidence: { paragraphId: string; place: string; quote: string; start?: number; end?: number }[]
+  /** 依据是图时，「见图：…」的说明。 */
+  figures?: string[]
   traps: DeckTrap[]
+  /** 正确项和原文的对应说法（讲评的 locationParaphrases）：说明、关系、选项里的词、原文里的词、在原文哪里。 */
+  correctNote: string | null
+  correctRelation: string | null
+  correctSource: string | null
+  correctTarget: string | null
+  correctSpot: DeckSpot | null
+  /** 题干关键词和它在原文里对应的地方。 */
+  stemLocate: { stemText: string; spot: DeckSpot } | null
   /** 题目内容指纹（shared/content-fingerprint 的 questionFingerprint）。 */
   fingerprint: string
 }
@@ -78,12 +98,12 @@ export type DeckSource = {
   overview: string | null
   paragraphs: DeckParagraph[]
   /** 语篇结构：每段大意和作用。没有讲评数据时为空。 */
-  structure: { place: string; summary: string; function: string | null }[]
+  structure: { paragraphId: string; place: string; summary: string; function: string | null }[]
   questions: DeckQuestion[]
   blanks: DeckBlank[]
   sentences: DeckSentence[]
   vocab: DeckVocabItem[]
-  /** 讲评里在原文找不到的依据句、篇章结构行（给检查和控制台看，不印到课件上）。 */
+  /** 讲评和原文、答案对不上的地方，一条一句话：引文找不到、答案不一致、没有答案。列在开始页给老师核对，不印到课件上。 */
   unplaced: string[]
   /** 二维码地址（这组题在题库里的页面）；为 null 时不出 qr 页。 */
   qrUrl: string | null

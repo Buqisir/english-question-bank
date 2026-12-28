@@ -8,6 +8,7 @@ import { Toast, type ToastKind } from '../../shared-ui/Toast.tsx'
 import { DECK_PAGE_KIND_LABELS } from '../../../../shared/deck/generate.mjs'
 import type { DeckRecipeV1 } from '../../../../shared/deck/recipe.d.mts'
 import DeckSlideView from './openmaic/DeckSlideView.tsx'
+import { hiddenWhenAnswersShown } from './deckRecipe.ts'
 import { exportAndDownloadDeck } from './deckExport.ts'
 
 export type DeckPreviewProps = {
@@ -55,7 +56,7 @@ export default function DeckPreview({ recipe, shellNav, onBack }: DeckPreviewPro
             <li key={page.id} className="deck-preview-page" aria-label={`第 ${index + 1} 页 · ${DECK_PAGE_KIND_LABELS[page.kind]}`}>
               <span className="deck-thumb-no" aria-hidden="true">{index + 1}</span>
               <div className="deck-preview-frame">
-                <DeckSlideView slide={page.slide} hiddenElementIds={showAnswers ? undefined : page.answerElementIds} />
+                <DeckSlideView slide={page.slide} hiddenElementIds={showAnswers ? hiddenWhenAnswersShown(page) : page.answerElementIds} />
               </div>
             </li>
           ))}

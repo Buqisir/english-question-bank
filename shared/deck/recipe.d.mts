@@ -7,7 +7,7 @@ export declare const DECK_SCHEMA_VERSION: 1
 export declare const DECK_LIMITS: Readonly<{ maxBytes: 2621440; maxPages: 80 }>
 
 export type DeckPageKind =
-  | 'cover' | 'structure' | 'passage' | 'question' | 'distractor'
+  | 'cover' | 'structure' | 'passage' | 'question' | 'paraphrase' | 'distractor'
   | 'sentence' | 'vocab' | 'grammar' | 'qr' | 'text' | 'blank'
 export declare const DECK_PAGE_KINDS: readonly DeckPageKind[]
 
@@ -124,6 +124,15 @@ export declare function newDeckPageId(): string
  * 页上已不存在的 id 跳过；非生成 id 各自成一步，排在最后。
  */
 export declare function revealSteps(page: DeckPage): string[][]
+
+/** 只在自己那一步显示、下一下点击就收起的元素（讲解卡、指向原文出处的箭头、错项出处标色）。 */
+export declare function isTransientRevealId(id: string): boolean
+/** 放映放到第 step 步（0 = 一下都没点）时要藏起来的元素：还没讲到的，加上前面几步里讲完就收起的。 */
+export declare function hiddenAtStep(page: DeckPage, step: number): string[]
+/** 逐项讲解的那几步（每题一页）：讲哪个选项、是放映的第几下。别的页为空。 */
+export declare function explainSteps(page: DeckPage): { label: string; step: number }[]
+/** 文字底下有标色块的文本框角色（原文、题干、选项）：行高在画布和 PPT 里都正好是 lineHeight × 字号。 */
+export declare const DECK_EXACT_LINE_ROLES: readonly string[]
 
 /** answerElementIds 里页上已不存在的 id（生成函数的自检；老师删掉答案框后也会出现）。 */
 export declare function missingAnswerElements(page: DeckPage): string[]

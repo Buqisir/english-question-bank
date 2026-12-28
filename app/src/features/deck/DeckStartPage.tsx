@@ -1,7 +1,10 @@
-// 开始页（规格第 1 节第 2 条）：这组题能生成的页面类型，勾选和页数，「生成 N 页课件」，「从空白开始」。
+// 开始页（规格第 1 节第 2 条）：这组题能生成的页面类型，勾选和页数，「生成 N 页课件」，「从空白开始」；
+// 讲评和原文、答案对不上的地方折在按钮上面，生成前先看一眼。
 import { useMemo, useState } from 'react'
+import { ChevronDown } from '../../icons'
 import { Button } from '../../shared-ui/Button.tsx'
 import { Checkbox } from '../../shared-ui/Checkbox.tsx'
+import { FoldSection } from '../../shared-ui/FoldSection.tsx'
 import { Surface } from '../../shared-ui/Surface.tsx'
 import { Toast } from '../../shared-ui/Toast.tsx'
 import { deckPageKindOptions } from '../../../../shared/deck/generate.mjs'
@@ -60,6 +63,12 @@ export function DeckStartPage({ source, onGenerate, onBlank }: DeckStartPageProp
           </ul>
         </fieldset>
       </Surface>
+      {source.unplaced.length ? (
+        <FoldSection className="deck-start-check" summaryClassName="deck-start-check-title"
+          summary={open => <>讲评有 {source.unplaced.length} 处要核对<ChevronDown size={16} aria-hidden="true" data-open={open ? '' : undefined} /></>}>
+          <ul>{source.unplaced.map((item, index) => <li key={index}>{item}</li>)}</ul>
+        </FoldSection>
+      ) : null}
       <div className="deck-start-actions">
         <Button tone="primary" size="lg" disabled={pageCount === 0} busy={generating} onClick={() => {
           setGenerating(true)

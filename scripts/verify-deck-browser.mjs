@@ -3,7 +3,7 @@
 //
 // 课件台一期 A（BUB-473）：清华编辑器适配层和生成页在真浏览器里的行为（Chromium；装了 WebKit 时也跑 WebKit）。
 // - 生成页用 @openmaic/renderer 画出来，文本框和表格的文字都不溢出框（文字测量用浏览器 canvas）。
-// - 编辑画布：元素 id 带冒号（g:answer:1、u:…）时，点选后浮动工具条锚在该元素上；藏答案生效；
+// - 编辑画布：元素 id 带冒号（g:answer-bg:1、u:…）时，点选后浮动工具条锚在该元素上；藏答案生效；
 //   复制粘贴出来的新元素 id 是 u:；点进文本框打字改字，撤销、重做（改到换行也行）；改过的字导出到 pptx 里。
 // - 全程没有站外请求。
 import { createServer as createNetServer } from 'node:net'
@@ -60,6 +60,8 @@ window.__exportSample = async index => {
 }
 const editPage = structuredClone(recipes[0].pages.find(page => page.kind === 'question'))
 editPage.slide.elements.push({ id: 'u:teacher01', type: 'text', left: 520, top: 470, width: 200, height: 40, rotate: 0, content: '<p style="font-size: 14px;">teacher note</p>', defaultFontName: 'Microsoft YaHei', defaultColor: '#2C2820', lineHeight: 1.4, paragraphSpace: 0 })
+window.__answerId = editPage.slide.elements.find(element => element.id.startsWith('g:answer-bg:')).id
+window.__evidenceId = editPage.slide.elements.find(element => element.id.startsWith('g:hl-ev')).id
 window.__prefix = DECK_EDITOR_ELEMENT_ID_PREFIX
 
 function Editor() {
@@ -163,6 +165,8 @@ async function run(browserType, { optional = false, launch = {} } = {}) {
   try {
     await page.goto(`http://127.0.0.1:${port}/`)
     await page.waitForFunction(() => window.__ready && document.querySelectorAll('[data-page]').length > 0, null, { timeout: 60000 })
+    // 答案出现在第几下看这题有没有题干定位，id 里的序号不固定。
+    const { answerId, evidenceId } = await page.evaluate(() => ({ answerId: window.__answerId, evidenceId: window.__evidenceId }))
     // 不用固定毫秒等待（CI 慢机器上会偶发失败）：一律等条件成立，等不到就让后面的检查带着现场报错。
     const until = (condition, arg, timeout = 15000) => page.waitForFunction(condition, arg, { timeout, polling: 50 }).then(() => true, () => false)
     // 每页都画出了元素、字体加载完，再量溢出。
@@ -189,6 +193,58 @@ async function run(browserType, { optional = false, launch = {} } = {}) {
     const pages = await page.locator('[data-page]').count()
     check(`${label}：生成的 ${pages} 页文字都不溢出框`, overflow.length === 0, overflow.slice(0, 5).join('; '))
 
+    // 每题一页：错因标签放在选项行尾的空处，真字体下不能压到选项的字。
+    const collisions = await page.evaluate(() => {
+      const textRects = node => {
+        const rects = []
+        const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT)
+        while (walker.nextNode()) {
+          if (!walker.currentNode.textContent.trim()) continue
+          const range = document.createRange()
+          range.selectNodeContents(walker.currentNode)
+          rects.push(...range.getClientRects())
+        }
+        return rects.filter(rect => rect.width > 1 && rect.height > 1)
+      }
+      const hit = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 4 && b.top < a.bottom - 4
+      const out = []
+      let tagCount = 0
+      for (const [index, node] of [...document.querySelectorAll('[data-page="question"]')].entries()) {
+        const parts = role => [...node.querySelectorAll('.slide-element')].filter(element => new RegExp(`g:${role}:\\d+$`, 'u').test(element.id))
+        const words = parts('option').flatMap(textRects)
+        for (const tag of parts('tag-[a-d]')) { tagCount += 1; if (textRects(tag).some(rect => words.some(word => hit(rect, word)))) out.push(`${index + 1}/${tag.id}`) }
+      }
+      return { tagCount, out }
+    })
+    // 标色块（依据、出处、选项里的词）的上下居中要和它底下那行字一致：差半行以上就是标错行了。
+    const drift = await page.evaluate(() => {
+      const out = []
+      let count = 0
+      for (const [index, node] of [...document.querySelectorAll('[data-page="question"]')].entries()) {
+        const all = [...node.querySelectorAll('.slide-element')]
+        const lines = all.filter(element => /g:(?:excerpt|stem|option):\d+$/u.test(element.id)).flatMap(element => {
+          const rects = []
+          const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT)
+          while (walker.nextNode()) {
+            const range = document.createRange()
+            range.selectNodeContents(walker.currentNode)
+            rects.push(...range.getClientRects())
+          }
+          return rects.filter(rect => rect.width > 1)
+        })
+        for (const mark of all.filter(element => /g:hl-[a-z0-9-]+:\d+$/u.test(element.id))) {
+          const box = (mark.querySelector('svg') ?? mark).getBoundingClientRect()
+          const middle = box.top + box.height / 2
+          const under = lines.filter(line => line.left < box.right - 4 && line.right > box.left + 4).map(line => Math.abs(line.top + line.height / 2 - middle))
+          count += 1
+          if (!(Math.min(...under) <= 4)) out.push(`${index + 1}/${mark.id} ${Math.min(...under).toFixed(1)}`)
+        }
+      }
+      return { count, out }
+    })
+    check(`${label}：每题一页的标色块和底下那行字对齐`, drift.count >= 20 && drift.out.length === 0, JSON.stringify(drift))
+    check(`${label}：每题一页的错因标签不压选项的字`, collisions.tagCount >= 16 && collisions.out.length === 0, JSON.stringify(collisions))
+
     const prefix = await page.evaluate(() => window.__prefix)
     const domId = id => `#${prefix}${id}`.replace(/:/gu, '\\:')
     // 编辑器里带 id 的是 0×0 的定位壳，真正的框是里面的 .base-element-*。
@@ -198,14 +254,14 @@ async function run(browserType, { optional = false, launch = {} } = {}) {
       const r = el.getBoundingClientRect()
       return { x: r.x, y: r.y, width: r.width, height: r.height }
     }, [`${prefix}${id}`])
-    check(`${label}：藏答案时答案框和依据不画`, await page.locator(`#editor ${domId('g:answer:1')}`).count() === 0
-      && await page.locator(`#editor ${domId('g:evidence:1')}`).count() === 0 && await page.locator(`#editor ${domId('g:title:1')}`).count() === 1)
+    check(`${label}：藏答案时答案底色和依据标色不画`, await page.locator(`#editor ${domId(answerId)}`).count() === 0
+      && await page.locator(`#editor ${domId(evidenceId)}`).count() === 0 && await page.locator(`#editor ${domId('g:stem:1')}`).count() === 1)
     await page.evaluate(() => window.__setHide(false))
-    await until(([selector]) => document.querySelector(selector) !== null, [`#editor ${domId('g:answer:1')}`])
-    check(`${label}：显示答案后答案框出来`, await page.locator(`#editor ${domId('g:answer:1')}`).count() === 1)
+    await until(([selector]) => document.querySelector(selector) !== null, [`#editor ${domId(answerId)}`])
+    check(`${label}：显示答案后答案底色和依据标色出来`, await page.locator(`#editor ${domId(answerId)}`).count() === 1 && await page.locator(`#editor ${domId(evidenceId)}`).count() === 1)
 
     // 点选带冒号 id 的元素：工具条锚在它上面（不锚到缩略图里同 id 的元素）。
-    for (const id of ['g:answer:1', 'u:teacher01']) {
+    for (const id of [answerId, 'u:teacher01']) {
       const box = await boxOf(id)
       await page.mouse.click(box.x + 3, box.y + box.height / 2)
       await until(([wanted]) => JSON.stringify(window.__selection()).includes(wanted)
@@ -241,24 +297,24 @@ async function run(browserType, { optional = false, launch = {} } = {}) {
     check(`${label}：复制粘贴出来的元素 id 是 u:`, added.length === 1 && /^u:[a-z0-9]{12}$/u.test(added[0]), `新增 ${JSON.stringify(added)}`)
 
     // 改字、撤销、重做、导出。
-    const titleBox = await boxOf('g:title:1')
+    const titleBox = await boxOf('g:stem:1')
     await page.mouse.click(titleBox.x + titleBox.width / 2, titleBox.y + titleBox.height / 2)
-    await until(() => JSON.stringify(window.__selection()).includes('g:title:1'))
+    await until(() => JSON.stringify(window.__selection()).includes('g:stem:1'))
     await page.mouse.click(titleBox.x + titleBox.width / 2, titleBox.y + titleBox.height / 2)
     await until(() => document.activeElement?.isContentEditable === true)
     await page.keyboard.press('End')
     await page.keyboard.type(' ZZQ')
     await page.mouse.click(1050, 880)
-    const titleHas = text => until(([wanted, present]) => window.__slide().elements.find(element => element.id === 'g:title:1').content.includes(wanted) === present, [text, true])
+    const titleHas = text => until(([wanted, present]) => window.__slide().elements.find(element => element.id === 'g:stem:1').content.includes(wanted) === present, [text, true])
     await titleHas('ZZQ')
-    const edited = await page.evaluate(() => window.__slide().elements.find(element => element.id === 'g:title:1').content)
+    const edited = await page.evaluate(() => window.__slide().elements.find(element => element.id === 'g:stem:1').content)
     check(`${label}：点进文本框能改字`, edited.includes('ZZQ'), edited.slice(0, 200))
     await page.evaluate(() => window.__undo())
-    await until(() => !window.__slide().elements.find(element => element.id === 'g:title:1').content.includes('ZZQ'))
-    const undone = await page.evaluate(() => window.__slide().elements.find(element => element.id === 'g:title:1').content)
+    await until(() => !window.__slide().elements.find(element => element.id === 'g:stem:1').content.includes('ZZQ'))
+    const undone = await page.evaluate(() => window.__slide().elements.find(element => element.id === 'g:stem:1').content)
     await page.evaluate(() => window.__redo())
     await titleHas('ZZQ')
-    const redone = await page.evaluate(() => window.__slide().elements.find(element => element.id === 'g:title:1').content)
+    const redone = await page.evaluate(() => window.__slide().elements.find(element => element.id === 'g:stem:1').content)
     check(`${label}：撤销、重做`, !undone.includes('ZZQ') && redone.includes('ZZQ'))
     const exported = await page.evaluate(() => window.__export())
     check(`${label}：改过的字导出到 pptx，答案带点击出现`, exported.bytes > 1000 && exported.xml.includes('ZZQ') && exported.xml.includes('<p:timing>'))
@@ -266,49 +322,50 @@ async function run(browserType, { optional = false, launch = {} } = {}) {
     // 标题改到换行，撤销后编辑器可能补一笔自动调高，重做不能因此没了（BUB-473）。先退回没改过的标题。
     // 编辑器补不补要看时机：框高本来就对时它不补，等它会偶发超时（BUB-742）。所以撤销后由检查补一笔。
     await page.evaluate(() => window.__undo())
-    await until(() => !window.__slide().elements.find(element => element.id === 'g:title:1').content.includes('ZZQ'))
-    const title = await boxOf('g:title:1')
+    await until(() => !window.__slide().elements.find(element => element.id === 'g:stem:1').content.includes('ZZQ'))
+    const title = await boxOf('g:stem:1')
     await page.mouse.click(title.x + title.width / 2, title.y + title.height / 2)
-    await until(() => JSON.stringify(window.__selection()).includes('g:title:1'))
+    await until(() => JSON.stringify(window.__selection()).includes('g:stem:1'))
     await page.mouse.click(title.x + title.width / 2, title.y + title.height / 2)
     await until(() => document.activeElement?.isContentEditable === true)
     await page.keyboard.press('End')
-    const titleHeight = () => page.evaluate(() => window.__slide().elements.find(element => element.id === 'g:title:1').height)
+    const titleHeight = () => page.evaluate(() => window.__slide().elements.find(element => element.id === 'g:stem:1').height)
     const heightBeforeTyping = await titleHeight()
     // 一次写入，编辑器只存一步，撤销一次就退回原来的标题。
     await page.keyboard.insertText(' with more words so that this title wraps onto another line and then one more WRAPPED')
     await page.mouse.click(1050, 880)
-    const wrapped = present => until(([wanted]) => window.__slide().elements.find(element => element.id === 'g:title:1').content.includes('WRAPPED') === wanted, [present])
-    const grew = await wrapped(true) && await until(([before]) => window.__slide().elements.find(element => element.id === 'g:title:1').height > before, [heightBeforeTyping])
+    const wrapped = present => until(([wanted]) => window.__slide().elements.find(element => element.id === 'g:stem:1').content.includes('WRAPPED') === wanted, [present])
+    const grew = await wrapped(true) && await until(([before]) => window.__slide().elements.find(element => element.id === 'g:stem:1').height > before, [heightBeforeTyping])
     await page.evaluate(() => window.__undo())
     const undoneWrap = await wrapped(false)
     // 补一笔和重做连着做，中间不等：编辑器自己那笔来不来、早来晚来都不影响结果。
-    await page.evaluate(() => window.__autoSizeThenRedo('g:title:1'))
+    await page.evaluate(() => window.__autoSizeThenRedo('g:stem:1'))
     const redoneWrap = await wrapped(true)
     check(`${label}：改到换行，撤销后框的高度调过，仍能重做`, grew && undoneWrap && redoneWrap, JSON.stringify({ grew, undoneWrap, redoneWrap }))
 
     // 同一个框连改几步，每步都换行：撤销、重做到哪一步，框高都要和那一步的字配得上（BUB-742）。
     const titleNow = () => page.evaluate(() => {
-      const { content, height } = window.__slide().elements.find(element => element.id === 'g:title:1')
+      const { content, height } = window.__slide().elements.find(element => element.id === 'g:stem:1')
       return { text: new DOMParser().parseFromString(content, 'text/html').body.textContent, height }
     })
     const titleIs = wanted => until(([text, height]) => {
-      const now = window.__slide().elements.find(element => element.id === 'g:title:1')
+      const now = window.__slide().elements.find(element => element.id === 'g:stem:1')
       return new DOMParser().parseFromString(now.content, 'text/html').body.textContent === text && (typeof height === 'number' ? now.height === height : now.height < height.below)
     }, [wanted.text, wanted.height], 5000)
     const editTitle = async () => {
       await page.mouse.click(title.x + 30, title.y + 20)
-      await until(() => JSON.stringify(window.__selection()).includes('g:title:1'))
+      await until(() => JSON.stringify(window.__selection()).includes('g:stem:1'))
       await page.mouse.click(title.x + 30, title.y + 20)
       await until(() => document.activeElement?.isContentEditable === true)
       await page.keyboard.press('Control+End')
     }
     // 打一段字，等字和框高都记好（框高 = 画出来的字高 + 上下边距 20，见编辑器 TextAutoSize）。
+    // 光标在题干的中文那段末尾，字小、一行长，同一句打两遍才够换一行。
     const typeStep = async text => {
-      await page.keyboard.insertText(text)
+      await page.keyboard.insertText(text.repeat(2))
       await until(([wanted]) => {
-        const now = window.__slide().elements.find(element => element.id === 'g:title:1')
-        const live = document.querySelector('[data-text-auto-size="g:title:1"]')
+        const now = window.__slide().elements.find(element => element.id === 'g:stem:1')
+        const live = document.querySelector('[data-text-auto-size="g:stem:1"]')
         return now.content.includes(wanted) && live !== null && now.height === Math.ceil(parseFloat(getComputedStyle(live).height) + 20)
       }, [text.trim()])
       return titleNow()

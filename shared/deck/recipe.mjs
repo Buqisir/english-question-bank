@@ -5,7 +5,7 @@ export const DECK_SCHEMA_VERSION = 1
 // 一题四张选项图最多约 0.9 MB（source.mjs 的 FIGURE_SET_MAX_CHARS），留出两道这样的题和复制一页的余地。
 export const DECK_LIMITS = Object.freeze({ maxBytes: 2560 * 1024, maxPages: 80 })
 export const DECK_PAGE_KINDS = Object.freeze([
-  'cover', 'structure', 'passage', 'question', 'distractor', 'sentence', 'vocab', 'grammar', 'qr', 'text', 'blank',
+  'cover', 'structure', 'passage', 'question', 'paraphrase', 'distractor', 'sentence', 'vocab', 'grammar', 'qr', 'text', 'blank',
 ])
 
 const GENERATED_ID = /^g:([a-z][a-z0-9-]*):([1-9][0-9]*)$/u
@@ -36,6 +36,12 @@ export function parseGeneratedElementId(id) {
   return match ? { role: match[1], index: Number(match[2]) } : null
 }
 
+/** 文字底下有标色块的文本框（原文、题干、选项）：画布和 PPT 里每行都要正好 lineHeight × 字号高，块才对得上字。 */
+export const DECK_EXACT_LINE_ROLES = Object.freeze(['excerpt', 'stem', 'option'])
+
+/** 只在自己那一步显示、下一下点击就收起的元素（讲解卡、指向原文出处的箭头、错项出处标色）。 */
+export const isTransientRevealId = id => /^g:(arrow-[a-z]+|explain-[a-z]|hl-[a-z](-[a-z0-9]+)*):\d+$/u.test(id)
+
 export function revealSteps(page) {
   const present = new Set((page?.slide?.elements ?? []).map(element => element.id))
   const byIndex = new Map()
@@ -48,6 +54,20 @@ export function revealSteps(page) {
     byIndex.get(parsed.index).push(id)
   }
   return [...[...byIndex.entries()].sort((a, b) => a[0] - b[0]).map(([, ids]) => ids), ...extra]
+}
+
+/** 放映放到第 step 步时要藏起来的元素：还没讲到的，和前面几步里讲完就收起的。导出的 PPT 按同一条规矩写退出动画。 */
+export function hiddenAtStep(page, step) {
+  const steps = revealSteps(page)
+  return [...steps.slice(step).flat(), ...steps.slice(0, Math.max(0, step - 1)).flat().filter(isTransientRevealId)]
+}
+
+/** 逐项讲解的那几步：[{ label: 'A', step: 3 }]，step 是放映时点到第几下。四张讲解卡占同一个地方，改字时要一张张翻。 */
+export function explainSteps(page) {
+  return revealSteps(page).flatMap((ids, index) => ids.flatMap(id => {
+    const label = /^explain-([a-z])$/u.exec(parseGeneratedElementId(id)?.role ?? '')?.[1]
+    return label ? [{ label: label.toUpperCase(), step: index + 1 }] : []
+  }))
 }
 
 const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value)

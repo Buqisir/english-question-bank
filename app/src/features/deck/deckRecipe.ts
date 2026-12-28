@@ -2,7 +2,8 @@
 import { createCanvasTextMeasurer } from '../../../../shared/deck/measure.mjs'
 import { createBlankPage, deckPageKindOptions, generateDeckRecipe } from '../../../../shared/deck/generate.mjs'
 import type { TextMeasurer } from '../../../../shared/deck/measure.d.mts'
-import type { DeckPageKind, DeckRecipeV1 } from '../../../../shared/deck/recipe.d.mts'
+import { hiddenAtStep, revealSteps } from '../../../../shared/deck/recipe.mjs'
+import type { DeckPage, DeckPageKind, DeckRecipeV1, DeckSlide } from '../../../../shared/deck/recipe.d.mts'
 import type { DeckSource } from '../../../../shared/deck/source.d.mts'
 
 let measurer: TextMeasurer | null = null
@@ -40,6 +41,21 @@ export async function deckQrImage(source: DeckSource): Promise<string | null> {
 /** 已取到的二维码图（没取过或取不到为 null）。 */
 export function knownDeckQrImage(source: DeckSource): string | null {
   return source.qrUrl ? qrImages.get(source.qrUrl) ?? null : null
+}
+
+const shownAnswerViews = new WeakMap<DeckSlide, readonly string[]>()
+
+/**
+ * 「显示答案」时这一页要藏的元素：每题一页的四张讲解卡占同一个地方，照放映最后一步的样子只留一张。
+ * 按 slide 记住结果，没改过的页引用不变，缩略图不用重画。
+ */
+export function hiddenWhenAnswersShown(page: DeckPage): readonly string[] {
+  let hidden = shownAnswerViews.get(page.slide)
+  if (!hidden) {
+    hidden = hiddenAtStep(page, revealSteps(page).length)
+    shownAnswerViews.set(page.slide, hidden)
+  }
+  return hidden
 }
 
 export async function generateDeck(source: DeckSource, kinds: readonly DeckPageKind[]): Promise<DeckRecipeV1> {

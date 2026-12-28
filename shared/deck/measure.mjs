@@ -37,8 +37,8 @@ function tokens(runs) {
   return out
 }
 
-function measureWith(widthOf) {
-  return spec => {
+function measureWith(widthOf, scale = 1) {
+  const measure = spec => {
     const inner = Math.max(1, spec.width - DECK_TEXT_PADDING * 2)
     const lineHeight = spec.fontSize * spec.lineHeight
     let lines = 0
@@ -64,6 +64,49 @@ function measureWith(widthOf) {
     const gaps = Math.max(0, spec.paragraphs.length - 1) * (spec.paragraphGap ?? 0)
     return { lines, height: lines * lineHeight + gaps }
   }
+  measure.widthOf = (text, fontSize, run) => widthOf(text, fontSize, run) / scale
+  return measure
+}
+
+/**
+ * 按和测量同一套断行，算一段文字里某个字符区间落在第几行、横向从哪到哪（相对文本框左上角，含内边距）。
+ * 返回每行一个矩形 { x, y, w, h }。paragraphs 只取第一段。
+ */
+export function locateRange(measure, spec, from, to) {
+  const widthOf = measure.widthOf
+  if (!widthOf) return []
+  const inner = Math.max(1, spec.width - DECK_TEXT_PADDING * 2)
+  const lineHeight = spec.fontSize * spec.lineHeight
+  const placed = []
+  let line = 0
+  let x = 0
+  let offset = 0
+  for (const { text, run } of tokens(spec.paragraphs[0])) {
+    const trimmed = text.replace(/\s+$/u, '')
+    const full = widthOf(text, spec.fontSize, run)
+    const visible = trimmed === text ? full : widthOf(trimmed, spec.fontSize, run)
+    if (x + visible > inner && x > 0) { line += 1; x = 0 }
+    placed.push({ start: offset, end: offset + text.length, line, x, w: visible, text, run })
+    x += full
+    offset += text.length
+  }
+  const rects = new Map()
+  for (const token of placed) {
+    if (token.end <= from || token.start >= to) continue
+    // 区间只占这个词的一部分时按字符比例截。
+    const a = Math.max(from, token.start) - token.start
+    const b = Math.min(to, token.end) - token.start
+    const len = Math.max(1, token.text.replace(/\s+$/u, '').length)
+    const x0 = token.x + token.w * Math.min(1, a / len)
+    const x1 = token.x + token.w * Math.min(1, b / len)
+    const rect = rects.get(token.line) ?? { x0, x1 }
+    rect.x0 = Math.min(rect.x0, x0)
+    rect.x1 = Math.max(rect.x1, x1)
+    rects.set(token.line, rect)
+  }
+  return [...rects.entries()].map(([lineIndex, { x0, x1 }]) => ({
+    x: DECK_TEXT_PADDING + x0, y: DECK_TEXT_PADDING + lineIndex * lineHeight, w: Math.max(4, x1 - x0), h: lineHeight,
+  }))
 }
 
 export function estimateTextMeasurer() {
@@ -93,7 +136,7 @@ export function createCanvasTextMeasurer() {
       cache.set(key, width)
     }
     return width
-  })
+  }, 1.02)
 }
 
 /** 文本框高度：测出的文字高 + 上下内边距，再留 8% 余量，取整。 */

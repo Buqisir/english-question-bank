@@ -4,11 +4,12 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState, type KeyboardE
 import { AppTopbar, type AppTopbarNav } from '../../components/AppTopbar.tsx'
 import { Copy, Download, Eye, Plus, Presentation, RefreshCw, RotateCcw, Trash, ArrowUp, ArrowDown } from '../../icons'
 import { Button } from '../../shared-ui/Button.tsx'
+import { ChipToggle } from '../../shared-ui/Chip.tsx'
 import { Dialog } from '../../shared-ui/Dialog.tsx'
 import { Menu } from '../../shared-ui/Menu.tsx'
 import { Toast, type ToastKind } from '../../shared-ui/Toast.tsx'
 import { DECK_PAGE_KIND_LABELS, createBlankPage, createTextPage, deckPageKindOptions, generatePagesOfKind, regenerateDeckPage } from '../../../../shared/deck/generate.mjs'
-import { newDeckPageId } from '../../../../shared/deck/recipe.mjs'
+import { explainSteps, hiddenAtStep, newDeckPageId } from '../../../../shared/deck/recipe.mjs'
 import type { DeckPage, DeckPageKind, DeckRecipeV1 } from '../../../../shared/deck/recipe.d.mts'
 import type { DeckSource } from '../../../../shared/deck/source.d.mts'
 import DeckEditorCanvas from './openmaic/DeckEditorCanvas.tsx'
@@ -19,7 +20,7 @@ import {
 } from './openmaic/history.ts'
 import type { DeckEditorSelection, DeckEditorTransaction } from './openmaic/DeckEditorCanvas.tsx'
 import { createDeckSaver, hasUnsavedDeck } from './deckAutosave.ts'
-import { deckMeasure, deckQrImage, knownDeckQrImage } from './deckRecipe.ts'
+import { deckMeasure, deckQrImage, hiddenWhenAnswersShown, knownDeckQrImage } from './deckRecipe.ts'
 import { exportAndDownloadDeck } from './deckExport.ts'
 import { DeckSlideshow } from './DeckSlideshow.tsx'
 
@@ -70,6 +71,7 @@ export default function DeckWorkbench({ source, initialRecipe, saveFresh, storeK
   const [currentKey, setCurrentKey] = useState(() => pages[0]?.key ?? '')
   const [selection, setSelection] = useState<DeckEditorSelection>(DECK_EMPTY_SELECTION)
   const [showAnswers, setShowAnswers] = useState(false)
+  const [explaining, setExplaining] = useState<string | null>(null)
   const [addOpen, setAddOpen] = useState(false)
   const [pending, setPending] = useState<Pending>(null)
   const [toast, setToast] = useState<ToastState | null>(null)
@@ -242,8 +244,12 @@ export default function DeckWorkbench({ source, initialRecipe, saveFresh, storeK
   }, [currentKey])
 
   const addOptions = useMemo(() => deckPageKindOptions(source, { measure: deckMeasure(), qrImage: knownDeckQrImage(source) }), [source])
-  const hiddenOf = (page: WorkPage) => showAnswers ? undefined : page.meta.answerElementIds
+  const hiddenOf = (page: WorkPage) => showAnswers ? hiddenWhenAnswersShown(toDeckPage(page)) : page.meta.answerElementIds
   const slide = current ? currentDeckSlide(current.history) : null
+  // 每题一页的四张讲解卡占同一个地方：显示答案时挑一项，画布停在放映讲到这一项的样子，这张卡和它的箭头就能改。
+  const explains = current && showAnswers ? explainSteps(toDeckPage(current)) : []
+  const explained = explains.find(item => item.label === explaining) ?? explains.at(-1)
+  const hiddenOnStage = current && explained ? hiddenAtStep(toDeckPage(current), explained.step) : current && hiddenOf(current)
   const pendingIndex = pending ? pages.findIndex(page => page.key === pending.key) : -1
 
   const actions = (
@@ -331,6 +337,16 @@ export default function DeckWorkbench({ source, initialRecipe, saveFresh, storeK
           </div>
         </nav>
         <section className="deck-stage" aria-label="编辑这一页">
+          {explained && (
+            <div className="deck-stage-explains" role="group" aria-label="看哪一项的讲解">
+              {explains.map(item => (
+                <ChipToggle key={item.label} pressed={item === explained} data-deck-explain={item.label}
+                  onClick={() => { setExplaining(item.label); setSelection(DECK_EMPTY_SELECTION) }}>
+                  讲 {item.label}
+                </ChipToggle>
+              ))}
+            </div>
+          )}
           {current && slide && (
             <DeckEditorCanvas
               key={current.key}
@@ -339,7 +355,7 @@ export default function DeckWorkbench({ source, initialRecipe, saveFresh, storeK
               selection={selection}
               onSelectionChange={setSelection}
               onTransaction={onTransaction}
-              hiddenElementIds={hiddenOf(current)}
+              hiddenElementIds={hiddenOnStage}
             />
           )}
         </section>

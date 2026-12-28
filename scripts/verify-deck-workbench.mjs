@@ -80,7 +80,13 @@ async function preparePage(context, role, { external, scripts, errors }) {
   await page.route('**/paper-assets/**', route => {
     const match = /\/analyses\/([a-z0-9-]+\.json)$/u.exec(new URL(route.request().url()).pathname)
     if (match) {
-      try { return route.fulfill({ contentType: 'application/json', body: readFileSync(path.join(analysesDir, match[1])) }) } catch { /* 404 below */ }
+      try {
+        // 把第 24 题 C 项的出处改成原文里没有的一句，开始页要列出来。
+        const body = JSON.parse(readFileSync(path.join(analysesDir, match[1]), 'utf8'))
+        const trap = body.questions?.['q-zj-2024-jan-024']?.optionAnalysis?.find(option => option.label === 'C')
+        if (trap?.trapEvidence) trap.trapEvidence[0].quote = 'This sentence is not in the passage.'
+        return route.fulfill({ json: body })
+      } catch { /* 404 below */ }
     }
     return route.fulfill({ status: 404, body: '' })
   })
@@ -116,6 +122,14 @@ async function run(browserType, { label, launch = {}, optional = false }) {
     await page.goto(deckUrl)
     const generate = page.getByRole('button', { name: /^生成 \d+ 页课件$/u })
     await generate.waitFor()
+    // 讲评和原文对不上的地方（第 24 题 C 项的出处）在开始页列出来，点开能看；干扰项错因默认不勾，同义替换汇总默认勾。
+    const toCheck = page.getByRole('button', { name: '讲评有 1 处要核对' })
+    await toCheck.click()
+    const item = page.locator('.deck-start-check li')
+    await item.waitFor()
+    check(`${label}：开始页列出讲评里要核对的地方`, (await item.innerText()).includes('第 24 题 C 项'))
+    if (process.env.SHOTS) await page.waitForTimeout(400).then(() => page.screenshot({ path: path.join(process.env.SHOTS, '开始页.png') }))
+    check(`${label}：开始页默认勾同义替换汇总，不勾干扰项错因`, await page.locator('input[data-deck-kind="paraphrase"]').isChecked() && !await page.locator('input[data-deck-kind="distractor"]').isChecked())
     await generate.click()
     const stage = page.locator('.deck-stage')
     const title = stage.locator('[id="eqb-deck-edit-g:title:1"]')
@@ -123,7 +137,8 @@ async function run(browserType, { label, launch = {}, optional = false }) {
     const thumbs = page.locator('.deck-thumb')
     const pageCount = await thumbs.count()
     check(`${label}：生成了课件`, pageCount >= 4, `页数 ${pageCount}`)
-    const underlinedNow = () => thumbs.evaluateAll(nodes => nodes.map(node => /text-decoration: underline;?">When was the last time/u.test(node.innerHTML)))
+    // 原文页从第 1 段头上印起；题目页只摆依据句前后几句，从「Ages ago」起。
+    const underlinedNow = () => thumbs.evaluateAll(nodes => nodes.map(node => /text-decoration: underline;?">(?:When was the last time|Ages ago, right)/u.test(node.innerHTML)))
     await until(async () => (await underlinedNow()).filter(Boolean).length >= 2)
     const underlined = await underlinedNow()
     const kinds = await thumbs.evaluateAll(nodes => nodes.map(node => node.getAttribute('aria-label') ?? ''))
@@ -156,7 +171,7 @@ async function run(browserType, { label, launch = {}, optional = false }) {
     await page.locator('.deck-preview-page').first().waitFor()
     await until(async () => (await page.locator('.deck-preview').innerText()).includes('ZZQ'))
     const narrowText = await page.locator('.deck-preview').innerText()
-    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.setViewportSize({ width: 1470, height: 801 })
     await title.waitFor()
     await until(async () => (await title.innerText()).includes('ZZQ'))
     check(`${label}：窗口变窄再变宽，改过的字还在`, narrowText.includes('ZZQ') && (await title.innerText()).includes('ZZQ'), await title.innerText())
@@ -168,15 +183,26 @@ async function run(browserType, { label, launch = {}, optional = false }) {
     const ids = () => stage.locator('.slide-element').evaluateAll(items => items.map(item => item.id.replace(/^eqb-deck-edit-/u, '')))
     const hiddenIds = await ids()
     await page.locator('[data-deck-action="answers"]').click()
-    await until(async () => (await ids()).includes('g:answer:1'))
+    const isAnswerBg = id => id.startsWith('g:answer-bg:')
+    const isEvidence = id => id.startsWith('g:hl-ev')
+    await until(async () => (await ids()).some(isAnswerBg))
     const shownIds = await ids()
-    // 每题一页是双栏：原文段一直在，依据框是答案的一部分（藏答案时不画）。
-    // 讲评真的取到了：没有讲评时答案框只有「答案 X」，也没有依据框和结构页（BUB-725）。
+    // 每题一页：原文、题干、选项一直在；依据标色、答案底色、讲解卡是答案的一部分（藏答案时不画）。
+    // 讲评真的取到了：没有讲评时没有依据标色、讲解卡和结构页（BUB-725）。
+    const card = stage.locator('[id*="g:explain-"]').first()
     check(`${label}：有讲评的卷，课件带上讲评（结构页、依据、讲解）`, kinds.some(kind => kind.includes('结构'))
-      && shownIds.includes('g:evidence:1') && (await stage.locator('[id$="g:answer:1"]').innerText()).length > 30, `${kinds.join('|')} / ${await stage.locator('[id$="g:answer:1"]').innerText()}`)
-    check(`${label}：每题一页有原文段和依据框`, hiddenIds.includes('g:paragraph:1') && !hiddenIds.includes('g:evidence:1')
-      && shownIds.includes('g:paragraph:1') && shownIds.includes('g:evidence:1'), `${hiddenIds} / ${shownIds}`)
-    check(`${label}：藏起和显示答案`, !hiddenIds.includes('g:answer:1') && shownIds.includes('g:answer:1'), `${hiddenIds} / ${shownIds}`)
+      && shownIds.some(isEvidence) && (await card.innerText()).length > 30, `${kinds.join('|')} / ${shownIds}`)
+    check(`${label}：每题一页有原文、题干、四个选项和依据标色`, [hiddenIds, shownIds].every(list => ['g:excerpt:1', 'g:stem:1', 'g:option:1', 'g:option:4'].every(id => list.includes(id)))
+      && !hiddenIds.some(isEvidence) && shownIds.some(isEvidence), `${hiddenIds} / ${shownIds}`)
+    check(`${label}：藏起和显示答案`, !hiddenIds.some(isAnswerBg) && shownIds.some(isAnswerBg), `${hiddenIds} / ${shownIds}`)
+    // 四张讲解卡占同一个地方：一次只画一张，点「讲 A」就换成 A 的卡和箭头，能选中能改。
+    const cardsOf = list => list.filter(id => id.startsWith('g:explain-')).join()
+    await page.locator('[data-deck-explain="A"]').click()
+    await until(async () => cardsOf(await ids()) === 'g:explain-a:3')
+    const withA = await ids()
+    if (process.env.SHOTS) await page.waitForTimeout(400).then(() => page.screenshot({ path: path.join(process.env.SHOTS, '课件台讲A.png') }))
+    check(`${label}：显示答案时一次只画一张讲解卡，点「讲 A」换到 A`, cardsOf(shownIds) === 'g:explain-d:6' && cardsOf(withA) === 'g:explain-a:3' && withA.includes('g:arrow-a:3')
+      && await page.locator('[data-deck-explain="A"]').getAttribute('aria-pressed') === 'true', `${cardsOf(shownIds)} / ${cardsOf(withA)}`)
     await page.locator('[data-deck-action="answers"]').click()
 
     // 加一页（空白页），再用 Delete 直接删掉，提示里点「撤销」放回来，再删一次。
@@ -209,10 +235,27 @@ async function run(browserType, { label, launch = {}, optional = false }) {
     const inFullscreen = () => page.evaluate(() => document.fullscreenElement?.classList.contains('deck-show') ?? false)
     const fullscreen = await until(inFullscreen, 3000)
     const before = await show.innerText()
-    check(`${label}：放映第一步前原文段可见`, await show.getAttribute('data-deck-show-step') === '0' && before.includes('When was the last time'), before.slice(0, 80))
+    check(`${label}：放映第一步前原文段可见`, await show.getAttribute('data-deck-show-step') === '0' && before.includes('I spread some throws'), before.slice(0, 80))
+    // 夹具这题六步：依据 → 答案 → A–D 逐项讲。一步一步点，每步记下画出来的元素。
+    const shownAt = async step => {
+      await until(async () => await show.getAttribute('data-deck-show-step') === String(step))
+      return show.locator('.slide-element').evaluateAll(items => items.map(item => /g:[a-z0-9-]+:\d+$/u.exec(item.id)?.[0]).filter(Boolean))
+    }
+    const atSteps = [await shownAt(0)]
+    for (let step = 1; step <= 6; step += 1) {
+      await page.keyboard.press('Space')
+      atSteps.push(await shownAt(step))
+      if (process.env.SHOTS) await page.waitForTimeout(400).then(() => page.screenshot({ path: path.join(process.env.SHOTS, `放映第${step}步.png`) }))
+    }
+    const cardsAt = atSteps.map(list => list.filter(id => id.startsWith('g:explain-')).join())
+    check(`${label}：放映逐项讲解，讲完一项就收起讲解卡和箭头，答案一直在`, cardsAt.join('|') === '|||g:explain-a:3|g:explain-b:4|g:explain-c:5|g:explain-d:6'
+      && atSteps[3].includes('g:arrow-a:3') && !atSteps[4].includes('g:arrow-a:3') && atSteps.slice(2).every(list => list.some(isAnswerBg) && list.some(isEvidence)), JSON.stringify(cardsAt))
+    await page.keyboard.press('ArrowLeft')
+    const backAt5 = await shownAt(5)
+    check(`${label}：放映退回一步，上一项的讲解卡和箭头回来`, backAt5.includes('g:explain-c:5') && !backAt5.includes('g:explain-d:6') && backAt5.sort().join() === atSteps[5].sort().join())
     await page.keyboard.press('Space')
-    await until(async () => await show.getAttribute('data-deck-show-step') === '1')
-    const revealed = await show.getAttribute('data-deck-show-step') === '1' && (await show.innerText()).length > before.length
+    await shownAt(6)
+    const revealed = !atSteps[0].some(isAnswerBg) && !atSteps[1].some(isAnswerBg) && atSteps[2].some(isAnswerBg)
     await show.click()
     await until(async () => await show.getAttribute('data-deck-show-page') === String(questionIndex + 2))
     const next = await show.getAttribute('data-deck-show-page')
@@ -339,7 +382,7 @@ async function run(browserType, { label, launch = {}, optional = false }) {
 
     // 3) 首页不下载课件台代码。
     const home = { external: seen.external, scripts: [], errors: seen.errors }
-    const homeContext = await browser.newContext({ viewport: { width: 1440, height: 900 } })
+    const homeContext = await browser.newContext({ viewport: { width: 1470, height: 801 } })
     const homePage = await preparePage(homeContext, 'open', home)
     await homePage.goto(`${origin}/`)
     await homePage.waitForLoadState('networkidle')
@@ -349,7 +392,7 @@ async function run(browserType, { label, launch = {}, optional = false }) {
     // 4) 只对 staff：member 开地址是「暂不可用」，整卷页没有入口；owner 有入口。
     for (const role of ['member', 'owner']) {
       const roleSeen = { external: seen.external, scripts: [], errors: seen.errors }
-      const roleContext = await browser.newContext({ viewport: { width: 1440, height: 900 } })
+      const roleContext = await browser.newContext({ viewport: { width: 1470, height: 801 } })
       const rolePage = await preparePage(roleContext, role, roleSeen)
       if (role === 'member') {
         await rolePage.goto(deckUrl)

@@ -15,7 +15,7 @@ export type DeckExportDeps = {
 export type DeckExportOptions = {
   /**
    * 答案怎么放：'click'（默认）答案元素在 PowerPoint 里点击出现，按 revealSteps 分步；
-   * 'shown' 答案直接显示；'hidden' 去掉答案元素（学生版：接口留着，一期页面不放入口）。
+   * 'shown' 答案直接显示（每题一页照放映最后一步的样子，不把四张讲解卡叠在一起）；'hidden' 去掉答案元素（学生版：接口留着，一期页面不放入口）。
    * 'click' 时某个答案元素在 pptx 里对不上形状或对出多个，这个答案改为直接显示并 onWarning，
    * 绝不把动画挂到别的形状上。
    */
@@ -52,7 +52,7 @@ export declare function exportDeckPptx(recipe: DeckRecipeV1, deps: DeckExportDep
 
 /**
  * 补丁本身（导出检查也单独用）：给 pptx 的第 i 页按 steps[i] 加点击出现（淡入）的时间线，
- * 每步一次点击、组内同时出现；再整体 DEFLATE 重新打包。steps[i] 里是该页上元素的 id，
+ * 每步一次点击、组内同时出现，上一步里讲完就收的元素（isTransientRevealId）同时退出；再整体 DEFLATE 重新打包。steps[i] 里是该页上元素的 id，
  * 用 elements[i]（该页导出时的元素，顺序照画布）把元素对到 pptx 里的形状。
  * 每页还会去掉段内重复的 <a:pPr>（见 dedupeParagraphProps）。
  * size 是导出时用的页面尺寸（默认 standard，即导出器原样）；不是 standard 时顺便改写 presentation.xml 的页面尺寸。
@@ -68,18 +68,21 @@ export declare function addClickReveal(
 /** 一段（<a:p>）里只留段首的 <a:pPr>：导出器给每个 run 都写了一个，不合 OOXML。addClickReveal 对每页都做。 */
 export declare function dedupeParagraphProps(xml: string): string
 
+/** 原文、题干、选项文本框的行距改成固定磅值（lineHeight × 字号）：导出器写的是百分比，PPT 里标色块会对不上字。addClickReveal 对每页都做。 */
+export declare function exactLineSpacing(xml: string, elements: DeckSlide['elements']): string
+
 export type DeckPptxShape = { tag: string; id: string; x: number | null; y: number | null; cx: number | null; cy: number | null }
 /** pptx 一页 XML 里的顶层形状（id 和几何，EMU）。 */
 export declare function slideShapes(xml: string): DeckPptxShape[]
 /**
  * 把一页的答案步骤对到形状 id：按导出器 0.1.0 每种元素出几个形状逐个对，再核对几何。
- * shown 是对不上或对出多个、改为直接显示的元素。
+ * resolved 是元素 id → 形状 id；shown 是对不上或对出多个、改为直接显示的元素。
  */
 export declare function matchRevealShapes(
   shapes: readonly DeckPptxShape[],
   elements: DeckSlide['elements'],
   steps: string[][],
   size?: DeckPptxSize,
-): { groups: string[][]; shown: { id: string; reason: string }[] }
+): { groups: string[][]; shown: { id: string; reason: string }[]; resolved?: Map<string, string> }
 
 export type { DeckPage }

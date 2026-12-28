@@ -16,11 +16,12 @@ import { fileURLToPath } from 'node:url'
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const appModules = path.join(rootDir, 'app/node_modules')
 
-const { validateDeckRecipe, revealSteps, generatedElementId, parseGeneratedElementId, DECK_CANVAS, DECK_LIMITS, missingAnswerElements } = await import('../shared/deck/recipe.mjs')
+const { validateDeckRecipe, revealSteps, hiddenAtStep, isTransientRevealId, generatedElementId, parseGeneratedElementId, DECK_CANVAS, DECK_LIMITS, missingAnswerElements } = await import('../shared/deck/recipe.mjs')
 const { deckSourceFromPaper, deckProseResolver } = await import('../shared/deck/source.mjs')
 const { deckGroupKind } = await import('../shared/deck/groupKind.mjs')
 const { passagePlace: companionPassagePlace } = await import('../server/exports/companion-analysis/reading.mjs')
 const { deckPageKindOptions, generateDeckRecipe, generatePagesOfKind, generateDeckPage, regenerateDeckPage, createTextPage, createBlankPage, DECK_DECORATION_ROLES } = await import('../shared/deck/generate.mjs')
+const { DECK_TEXT_PADDING } = await import('../shared/deck/measure.mjs')
 const { exportDeckPptx, addClickReveal, slideShapes, matchRevealShapes } = await import('../shared/deck/export.mjs')
 // 导出库从 app/node_modules 直接按文件取（包是纯 ESM 且 exports 不含 require 条件；shared/deck 本身不 import 它们）。
 const { exportPptx } = await import(path.join(appModules, '@openmaic/exporter/dist/pptx.js'))
@@ -154,6 +155,24 @@ check('只有阅读和语法填空能做课件', deckGroupKind(asset, READING) =
 
 const roleOf = id => parseGeneratedElementId(id)?.role
 const isDecoration = element => DECK_DECORATION_ROLES.includes(roleOf(element.id))
+const plainText = element => (element?.content ?? '').replace(/<[^>]*>/gu, '').replace(/&nbsp;/gu, ' ')
+/**
+ * 每题一页是叠着画的：标色块、答案底色在字下面，箭头走页边，错因标签放在选项行尾的空处（字压不压字由 verify-deck-browser 量真画面），
+ * 四张讲解卡轮流占同一个地方。所以按点击一步步看，只比当时看得见的正文框，框的内边距不算。
+ */
+const TEXT_ROLES = new Set(['kicker', 'excerpt', 'stem', 'option', 'option-figure', 'explain-a', 'explain-b', 'explain-c', 'explain-d', 'footer'])
+const inner = element => (element.type === 'text' ? { left: element.left + DECK_TEXT_PADDING, top: element.top + DECK_TEXT_PADDING, width: element.width - DECK_TEXT_PADDING * 2, height: element.height - DECK_TEXT_PADDING * 2 } : element)
+function questionPageOverlaps(page) {
+  const found = new Set()
+  for (let step = 0; step <= revealSteps(page).length; step += 1) {
+    const hidden = new Set(hiddenAtStep(page, step))
+    const seen = page.slide.elements.filter(element => TEXT_ROLES.has(roleOf(element.id)) && !hidden.has(element.id))
+    for (let i = 0; i < seen.length; i += 1) for (let j = i + 1; j < seen.length; j += 1) {
+      if (overlaps(inner(seen[i]), inner(seen[j]))) found.add(`第 ${step} 步 ${seen[i].id} × ${seen[j].id}`)
+    }
+  }
+  return [...found]
+}
 const overlaps = (a, b) => a.left < b.left + b.width && b.left < a.left + a.width && a.top < b.top + b.height && b.top < a.top + a.height
 
 function checkRecipe(label, recipe, { expectKinds }) {
@@ -165,10 +184,16 @@ function checkRecipe(label, recipe, { expectKinds }) {
   for (const page of recipe.pages) {
     const elements = page.slide.elements
     for (const element of elements) {
+      if (element.type === 'line') {
+        const points = [element.start, element.end, ...(element.cubic ?? [])].map(([x, y]) => [x + element.left, y + element.top])
+        if (points.some(([x, y]) => x < 0 || y < 0 || x > DECK_CANVAS.width || y > DECK_CANVAS.height)) outside.push(`${page.kind}/${element.id}`)
+        continue
+      }
       if (element.left < 0 || element.top < 0 || element.left + element.width > DECK_CANVAS.width + 0.01 || element.top + element.height > DECK_CANVAS.height + 0.01) {
         outside.push(`${page.kind}/${element.id} ${element.left},${element.top},${element.width}×${element.height}`)
       }
     }
+    if (page.kind === 'question') { overlap.push(...questionPageOverlaps(page)); continue }
     const blocks = elements.filter(element => !isDecoration(element))
     for (let i = 0; i < blocks.length; i += 1) for (let j = i + 1; j < blocks.length; j += 1) {
       if (overlaps(blocks[i], blocks[j])) overlap.push(`${page.kind}: ${blocks[i].id} × ${blocks[j].id}`)
@@ -190,13 +215,41 @@ check('阅读 B：整理出 4 题、5 段、依据和干扰项', reading.questio
 const QR_IMAGE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='
 const readingOptions = deckPageKindOptions(reading, { qrImage: QR_IMAGE })
 check('阅读 B：开始页列出的类和默认勾选（干扰项、二维码默认不勾；没数据的长难句、词汇不列）',
-  readingOptions.map(option => option.kind).join(',') === 'cover,structure,passage,question,distractor,qr'
+  readingOptions.map(option => option.kind).join(',') === 'cover,structure,passage,question,paraphrase,distractor,qr'
   && readingOptions.filter(option => !option.defaultSelected).map(option => option.kind).join(',') === 'distractor,qr'
   && readingOptions.find(option => option.kind === 'question').pageCount === 4)
 const readingRecipe = generateDeckRecipe(reading, readingOptions.map(option => option.kind), { qrImage: QR_IMAGE })
-checkRecipe('阅读 B', readingRecipe, { expectKinds: ['cover', 'structure', 'passage', 'question', 'distractor', 'qr'] })
+checkRecipe('阅读 B', readingRecipe, { expectKinds: ['cover', 'structure', 'passage', 'question', 'paraphrase', 'distractor', 'qr'] })
 const questionPage = readingRecipe.pages.find(page => page.kind === 'question')
-check('阅读 B：每题一页的答案框和依据一次点击一起出现', JSON.stringify(revealSteps(questionPage)) === JSON.stringify([['g:answer:1', 'g:evidence:1']]))
+{
+  // 点击顺序：依据标绿 → 答案和错因标签 → A、B、C、D 逐项讲；讲解卡、箭头、错项标色讲完就收，正确项的标色留着。
+  const steps = revealSteps(questionPage)
+  const roles = steps.map(step => step.map(roleOf))
+  check('阅读 B：每题一页先标依据，再出答案和四个标签，然后 A–D 逐项讲', steps.length === 6 && roles[0].every(role => role.startsWith('hl-ev'))
+    && [...roles[1]].sort().join(',') === 'answer-bg,focus,tag-a,tag-b,tag-c,tag-d' && roles.slice(2).every(step => step.filter(role => role.startsWith('explain-')).length === 1), JSON.stringify(steps))
+  const cards = steps.slice(2).map(step => plainText(questionPage.slide.elements.find(element => step.includes(element.id) && roleOf(element.id).startsWith('explain-'))))
+  check('阅读 B：讲解卡依次讲 A、B、C、D，写着对错', ['A', 'B', 'C', 'D'].every((label, index) => cards[index].includes(label === reading.questions[0].answer ? `✓ ${label} 正确` : ` ${label} `)), cards.map(card => card.slice(0, 30)).join(' | '))
+  const at = [0, 1, 2, 3, 4, 5, 6].map(step => new Set(hiddenAtStep(questionPage, step)))
+  const all = questionPage.answerElementIds
+  check('阅读 B：每一步只有一张讲解卡，前一项的箭头和标色收起，依据、答案、正确项的标色一直在',
+    at[0].size === all.length && at.slice(3).every((hidden, index) => {
+      const shown = all.filter(id => !hidden.has(id))
+      return shown.filter(id => roleOf(id).startsWith('explain-')).join() === `g:explain-${'abcd'[index]}:${index + 3}` && shown.filter(isTransientRevealId).every(id => parseGeneratedElementId(id).index === index + 3)
+        && [...steps[0], ...steps[1]].every(id => shown.includes(id))
+    }) && !at[6].has('g:hl-opt-1:4'), JSON.stringify(at.map(hidden => hidden.size)))
+  // 考点那句话会点出答案：没点之前页面上不能有，学生版里也不能有。
+  const before = questionPage.slide.elements.filter(element => at[0].has(element.id) === false).map(plainText).join(' ')
+  const focus = reading.questions[0].focus.split(/[，。；;]/u)[0]
+  check('阅读 B：考点那句话和答案一起出来，没点之前看不到', plainText(questionPage.slide.elements.find(element => roleOf(element.id) === 'focus')).includes(focus) && !before.includes(focus) && before.includes('第 24 题'), before.slice(0, 80))
+  const [excerpt, stem, option, card] = ['excerpt', 'stem', 'option', 'explain-a'].map(role => questionPage.slide.elements.find(element => roleOf(element.id) === role))
+  check('阅读 B：从上到下是原文、题干、选项、讲解卡，选项带中文', excerpt.top < stem.top && stem.top < option.top && option.top < card.top
+    && questionPage.slide.elements.filter(element => roleOf(element.id) === 'option').every((element, index) => plainText(element).includes(reading.questions[0].options[index].text) && plainText(element).includes(reading.questions[0].options[index].translationZh)))
+  const paraphrase = readingRecipe.pages.find(page => page.kind === 'paraphrase')
+  const rows = paraphrase.slide.elements.find(element => element.type === 'table').data.slice(1)
+  const withPair = reading.questions.filter(question => question.correctSource && question.correctTarget)
+  check('同义替换汇总：每行是选项的说法、原文的说法和段落位置，没有对应说法的题不列', rows.length > 0 && rows.length <= withPair.length
+    && rows.every(row => { const cells = row.map(cell => cell.text.replace(/<[^>]*>/gu, '')); return withPair.some(question => cells[0].startsWith(String(question.no)) && cells[3] === question.correctSpot.place) }), JSON.stringify(rows.map(row => row.map(cell => cell.text))))
+}
 
 check('二维码页：没有二维码图时不出（不出只有网址的页），有图时页上是图', !deckPageKindOptions(reading).some(option => option.kind === 'qr')
   && generatePagesOfKind(reading, 'qr').length === 0
@@ -208,7 +261,7 @@ const timesSpans = [...passageHtml.matchAll(/<span style="font-family: Times New
 check('中英混排：含中文的英文段落按字符分字体，「试演」不在 Times 里，前后英文在', passageHtml.includes('试演')
   && timesSpans.every(text => !/[一-鿿]/u.test(text)) && timesSpans.some(text => text.includes('I was conducting auditions (')) && timesSpans.some(text => text.startsWith(') for my play')),
   timesSpans.filter(text => /audition|for my play/u.test(text)).join(' | '))
-const answerHtml = readingRecipe.pages.find(page => page.kind === 'question').slide.elements.find(element => element.id === 'g:answer:1').content
+const answerHtml = questionPage.slide.elements.filter(element => roleOf(element.id).startsWith('explain-')).map(element => element.content).join('')
 check('中英混排：中文讲解里的英文词和数字单独用 Times', /<span style="font-family: Times New Roman;">[^<]*it[^<]*<\/span>/u.test(answerHtml), answerHtml.slice(0, 300))
 
 // 讲评文字里的段落记号：换成「第 N 段」「第 N 段首句」，不漏到页上。
@@ -224,7 +277,7 @@ firstQuestion.questionFocus = '回到[[para-zj-2024-jan-reading-b-1|I spread som
 const tokenSource = deckSourceFromPaper({ asset, groupId: READING, readingAnalysis: tokenAnalysis })
 const tokenPages = generateDeckRecipe(tokenSource, ['question']).pages
 check('段落记号：讲评里的记号不会出现在生成页和备注上', tokenSource.questions[0].focus.startsWith('回到第 1 段')
-  && tokenPages.every(page => !/\[\[|\]\]/u.test(JSON.stringify(page.slide.elements) + page.notes)), tokenSource.questions[0].focus)
+  && tokenPages.every(page => !/\[\[|\]\]/u.test(page.slide.elements.map(element => element.content ?? '').join('') + page.notes)), tokenSource.questions[0].focus)
 
 // 段落位置和讲评册一致：阅读 A 首段是标题，不算段（讲评册 passagePlace 写「第 2 段」的，课件也写「第 2 段」）。
 {
@@ -347,11 +400,11 @@ function splitParagraph(groupId, index, at) {
   const joined = deckSourceFromPaper({ asset: cut.asset, groupId: READING, readingAnalysis: analysis, canonicalBlocks: cut.canonicalBlocks })
   const page = generatePagesOfKind(joined, 'question')[0]
   check('合段：讲评写着后半段的旧 id，依据、段落记号、篇章结构都落到合好的那段',
-    joined.paragraphs.length === reading.paragraphs.length && joined.unplaced?.length === 0
+    joined.paragraphs.length === reading.paragraphs.length && joined.unplaced.join() === reading.unplaced.join()
     && joined.questions[0].evidence[0]?.paragraphId === cut.firstId && joined.questions[0].evidence[0].place === reading.questions[0].evidence[0].place
     && joined.questions[0].focus === `回到${reading.paragraphs[index].place}`
     && joined.structure.length === reading.structure.length && joined.structure[row].summary.includes('后半段的说明')
-    && page.slide.elements.some(element => element.id === 'g:evidence:1'), JSON.stringify([joined.unplaced, joined.questions[0].evidence, joined.structure.map(item => item.place)]))
+    && page.slide.elements.some(element => roleOf(element.id).startsWith('hl-ev1')), JSON.stringify([joined.unplaced, joined.questions[0].evidence, joined.structure.map(item => item.place)]))
 }
 {
   // 夹具里每条依据都对得上；改错一条、段落 id 写错一条，都要报出来。
@@ -362,18 +415,58 @@ function splitParagraph(groupId, index, at) {
   evidence[1].paragraphId = 'no-such-paragraph'
   const clean = ['a', 'b', 'c', 'd'].map(letter => deckSourceFromPaper({ asset, groupId: `group-zj-2024-jan-reading-${letter}`, readingAnalysis })).filter(Boolean)
   const reported = deckSourceFromPaper({ asset, groupId: READING, readingAnalysis: wrong }).unplaced
-  check('依据句在原文找不到时报出来，不悄悄丢', clean.length === 4 && clean.every(source => source.unplaced?.length === 0)
-    && reported?.length === 2 && reported[0].includes('This sentence is not'), JSON.stringify([clean.map(source => source.unplaced), reported]))
+  check('依据句在原文找不到时报出来，不悄悄丢', clean.length === 4 && clean.every(source => source.unplaced.every(item => !item.includes('找不到') && !item.includes('对不上')))
+    && reported?.length === 2 && reported.some(item => item.includes('This sentence is not')), JSON.stringify([clean.map(source => source.unplaced), reported]))
 }
 {
-  // 依据跨几句、段落又长到放不下时：左栏留下的几句要含整条依据。
+  // 答案栏和讲评说的不是同一个选项：这题的讲解不能用，只出原题和答案，并报出来；别的题照常。
+  const swapped = { ...asset, answerKey: { answers: { ...asset.answerKey.answers, [reading.questions[0].id]: { answer: 'C' } } } }
+  const source = deckSourceFromPaper({ asset: swapped, groupId: READING, readingAnalysis })
+  const [first, second] = generatePagesOfKind(source, 'question')
+  check('答案和讲评不一致：这题只出题目和答案，不出讲反的讲解，并报出来', source.unplaced.some(item => item.includes('第 24 题答案是 C，讲评按 B 讲'))
+    && JSON.stringify(revealSteps(first)) === '[["g:answer-bg:1","g:tag-c:1"]]' && !first.slide.elements.some(element => /^(?:excerpt|explain-.)$/u.test(roleOf(element.id)))
+    && second.slide.elements.some(element => roleOf(element.id).startsWith('explain-')), JSON.stringify([source.unplaced, revealSteps(first)]))
+}
+{
+  // 卷子没有这题的答案：对不了讲评，不出「谁对谁错」，只出题目和译文，并报出来。
+  const { [reading.questions[0].id]: _gone, ...rest } = asset.answerKey.answers
+  const source = deckSourceFromPaper({ asset: { ...asset, answerKey: { answers: rest } }, groupId: READING, readingAnalysis })
+  const [page] = generatePagesOfKind(source, 'question')
+  check('卷子没有答案的题：不出讲解卡和对错标签，译文还在，并报出来', source.unplaced.some(item => item.includes('第 24 题卷子里没有答案')) && page.answerElementIds.length === 0
+    && page.slide.elements.some(element => roleOf(element.id) === 'option' && plainText(element).includes('那部戏剧')), JSON.stringify([source.unplaced, page.answerElementIds]))
+}
+{
+  // 选项特别长、没有依据：字一档档缩小，讲解卡不压页脚、不出画布。
+  const wordy = clone(reading)
+  Object.assign(wordy.questions[0], { evidence: [], correctSpot: null, stemLocate: null })
+  wordy.questions[0].options.forEach(option => { option.text = 'This option keeps going with a good many words so that it needs several lines. '.repeat(3).trim(); option.translationZh = '这个选项很长很长，要占好几行才写得下。'.repeat(3) })
+  const [page] = generatePagesOfKind(wordy, 'question')
+  check('每题一页：没有依据、选项特别长时缩小字号，不压页脚', page.slide.elements.filter(element => element.type === 'text' && roleOf(element.id) !== 'footer').every(element => element.top + element.height <= 519) && questionPageOverlaps(page).length === 0,
+    page.slide.elements.filter(element => element.type === 'text').map(element => `${element.id} ${Math.round(element.top + element.height)}`).join(', '))
+  // 分节文章用小标题当段落位置：标题长短不一时，流程图各列对齐、不出画布。
+  const sectioned = clone(reading)
+  sectioned.structure.forEach((row, index) => { if (index % 2) row.place = 'A Rather Long Section Heading In The Text' })
+  for (const [label, structure] of [['流程图', sectioned.structure], ['竖排', [...sectioned.structure, ...sectioned.structure.slice(0, 2)]]]) {
+    const elements = generatePagesOfKind({ ...sectioned, structure }, 'structure').flatMap(item => item.slide.elements)
+    const blocks = elements.filter(element => element.type !== 'line' && !isDecoration(element) && roleOf(element.id) !== 'footer')
+    check(`语篇结构（${label}）：段名长短不一也不越过页脚`, blocks.every(element => element.top + element.height <= 519), blocks.map(element => `${element.id} ${Math.round(element.top + element.height)}`).join(', '))
+  }
+}
+{
+  // 依据跨几句、段落又长到放不下时：留下的几句要含整条依据。
   const long = clone(reading)
   const filler = Array.from({ length: 30 }, (_, n) => `Filler sentence number ${n} goes on and on to fill the narrow column with words.`).join(' ')
   const quote = 'Right here the answer starts. It goes on in a second sentence. And it ends in a third one.'
   long.paragraphs[0] = { ...long.paragraphs[0], text: `${filler} ${quote} ${filler}`, runs: undefined }
   long.questions[0].evidence = [{ paragraphId: long.paragraphs[0].id, place: long.paragraphs[0].place, quote, start: filler.length + 1, end: filler.length + 1 + quote.length }]
-  const shown = generatePagesOfKind(long, 'question')[0].slide.elements.find(element => element.id === 'g:paragraph:1').content.replace(/<[^>]*>/gu, '')
-  check('每题一页：依据跨三句时，左栏三句都在', shown.includes('answer starts') && shown.includes('ends in a third one') && shown.startsWith('第 1 段…'), shown.slice(0, 300))
+  const shown = generatePagesOfKind(long, 'question')[0].slide.elements.find(element => roleOf(element.id) === 'excerpt').content.replace(/<[^>]*>/gu, '')
+  check('每题一页：依据跨三句时，三句都在，前面的句子省略', shown.includes('answer starts') && shown.includes('ends in a third one') && /^第 1 段\s*…/u.test(shown), shown.slice(0, 300))
+  // 依据长到最小的字也摆不下：只出题目和答案，不抛错（抛了整份课件都生成不出来）。
+  const huge = clone(long)
+  huge.paragraphs[0].text = Array.from({ length: 12 }, () => filler).join(' ')
+  huge.questions[0].evidence = [{ paragraphId: huge.paragraphs[0].id, place: huge.paragraphs[0].place, quote: huge.paragraphs[0].text, start: 0, end: huge.paragraphs[0].text.length }]
+  const [page] = generatePagesOfKind(huge, 'question')
+  check('每题一页：依据长到一页放不下时只出题目和答案，不抛错', !page.slide.elements.some(element => roleOf(element.id) === 'excerpt') && page.slide.elements.some(element => roleOf(element.id) === 'answer-bg') && questionPageOverlaps(page).length === 0)
 }
 
 // 选项是图的题（BUB-725）：出图，不抛错；没有图时写「见原卷」。
@@ -396,7 +489,7 @@ function splitParagraph(groupId, index, at) {
     return { images: pageElements.filter(element => element.type === 'image'), bottom: Math.max(...pageElements.filter(element => !isDecoration(element)).map(element => element.top + element.height)) }
   }
   const [wide, tall] = [imagesOf(470, 154), imagesOf(250, 590)]
-  check('图选项：没讲评时整宽一栏，宽图排两行、高图排一行，都尽量大', new Set(wide.images.map(image => image.top)).size === 2 && wide.images[0].width > 300
+  check('图选项：没讲评时整宽一栏，宽图排两行、高图排一行，都尽量大', new Set(wide.images.map(image => image.top)).size === 2 && wide.images[0].width > 240
     && new Set(tall.images.map(image => image.top)).size === 1 && tall.images[0].height > 200 && wide.bottom <= DECK_CANVAS.height && tall.bottom <= DECK_CANVAS.height,
   JSON.stringify([wide, tall]))
   const noFigures = sourceWith(null)
@@ -412,7 +505,7 @@ check('讲评版本不认识时当作没有讲评，不抛错，仍出空和答�
 const noReading = deckSourceFromPaper({ asset, groupId: READING })
 check('阅读没有讲评时：没有结构、干扰项、依据，问题页只出答案', noReading.structure.length === 0
   && !deckPageKindOptions(noReading).some(option => option.kind === 'structure' || option.kind === 'distractor' || option.kind === 'qr')
-  && generatePagesOfKind(noReading, 'question').every(page => JSON.stringify(page.answerElementIds) === '["g:answer:1"]'))
+  && generatePagesOfKind(noReading, 'question').every(page => page.answerElementIds.length === 2 && revealSteps(page).length === 1 && page.answerElementIds.every(id => /^(?:answer-bg|tag-[a-d])$/u.test(roleOf(id)))))
 check('题组内容指纹稳定、内容变了就变', sourceOf(READING).fingerprint === reading.fingerprint
   && deckSourceFromPaper({ asset: { ...asset, answerKey: { answers: { ...asset.answerKey.answers, 'q-zj-2024-jan-024': { answer: 'C' } } } }, groupId: READING, readingAnalysis }).fingerprint !== reading.fingerprint)
 
@@ -436,8 +529,8 @@ check('配方校验：同页元素 id 重复、超过 64 字都判坏', validate
   && validateDeckRecipe(longId).problems?.some(problem => problem.code === 'bad-element-id'))
 const deletedAnswer = clone(readingRecipe)
 const deletedPage = deletedAnswer.pages.find(page => page.kind === 'question')
-deletedPage.slide.elements = deletedPage.slide.elements.filter(element => element.id !== 'g:answer:1')
-check('配方校验：老师删了答案框不算坏，这一步只剩依据', validateDeckRecipe(deletedAnswer).ok && JSON.stringify(revealSteps(deletedPage)) === '[["g:evidence:1"]]')
+deletedPage.slide.elements = deletedPage.slide.elements.filter(element => element.id !== 'g:answer-bg:2')
+check('配方校验：老师删了答案底色不算坏，这一步只剩标签', validateDeckRecipe(deletedAnswer).ok && revealSteps(deletedPage)[1].join() === 'g:tag-a:2,g:tag-b:2,g:tag-c:2,g:tag-d:2,g:focus:2')
 const tooMany = clone(readingRecipe)
 tooMany.pages = Array.from({ length: 81 }, (_, index) => ({ ...clone(readingRecipe.pages[1]), id: `p:${index}` }))
 const tooBig = clone(readingRecipe)
@@ -465,6 +558,14 @@ for (const [label, recipe] of [['阅读 B', readingRecipe], ['语法填空', gra
   check(`导出 ${label}：有答案的页带点击出现，点击数等于步数`, withAnswers.every(([page, xml]) => /<p:timing>/u.test(xml)
     && (xml.match(/nodeType="clickEffect"/gu)?.length ?? 0) === revealSteps(page).length)
     && recipe.pages.map((page, index) => [page, slides[index]]).filter(([page]) => !page.answerElementIds.length).every(([, xml]) => !/<p:timing>/u.test(xml)))
+  if (label === '阅读 B') {
+    const xml = slides[recipe.pages.indexOf(questionPage)]
+    const transient = questionPage.answerElementIds.filter(isTransientRevealId).filter(id => parseGeneratedElementId(id).index < revealSteps(questionPage).length)
+    check('导出阅读 B：讲解卡、箭头讲到下一项时退出（最后一项留着）', transient.length > 0 && xml.match(/presetClass="exit"/gu)?.length === transient.length, `${xml.match(/presetClass="exit"/gu)?.length} / ${transient.length}`)
+    const shapeOf = words => xml.match(/<p:sp>[\s\S]*?<\/p:sp>/gu).find(shape => shape.includes(words))
+    check('导出阅读 B：原文、题干、选项用固定行距（标色块才对得上字），讲解卡不动', [shapeOf('I spread some throws'), shapeOf('<a:t>24. </a:t>'), shapeOf('<a:t>The play.</a:t>')]
+      .every(shape => shape && !/<a:lnSpc><a:spcPct/u.test(shape) && /<a:lnSpc><a:spcPts/u.test(shape)) && /<a:lnSpc><a:spcPct/u.test(shapeOf('<a:t>✓ B') ?? ''))
+  }
   const paragraphs = slides.flatMap(xml => xml.match(/<a:p>[\s\S]*?<\/a:p>/gu) ?? [])
   check(`导出 ${label}：每段最多一个段落属性 <a:pPr>，且在段首（导出器原样每个 run 一个）`, paragraphs.length > 0
     && paragraphs.every(paragraph => (paragraph.match(/<a:pPr\b/gu)?.length ?? 0) <= 1 && (!/<a:pPr\b/u.test(paragraph) || /^<a:p><a:pPr\b/u.test(paragraph))),
@@ -481,7 +582,7 @@ for (const [label, recipe] of [['阅读 B', readingRecipe], ['语法填空', gra
     const result = await exportDeckPptx({ ...readingRecipe, pages: [questionPage] }, deps, size ? { size } : {})
     const { zip, slides } = await unzip(result.data)
     const presentation = await zip.file('ppt/presentation.xml').async('string')
-    const answer = questionPage.slide.elements.find(element => element.id === 'g:answer:1')
+    const answer = questionPage.slide.elements.find(element => roleOf(element.id) === 'answer-bg')
     return { sldSz: /<p:sldSz[^>]*>/u.exec(presentation)[0], xml: slides[0], answer }
   }
   const wide = await sizeOf()
@@ -493,9 +594,11 @@ for (const [label, recipe] of [['阅读 B', readingRecipe], ['语法填空', gra
 }
 const hidden = await exportDeckPptx(readingRecipe, deps, { answers: 'hidden' })
 const shown = await exportDeckPptx(readingRecipe, deps, { answers: 'shown' })
-check('导出学生版去掉答案、显示版没有动画', (await unzip(hidden.data)).slides.every((xml, index) => !/<p:timing>/u.test(xml) && (readingRecipe.pages[index].kind !== 'question' || !/<a:t>依据 ?<\/a:t>/u.test(xml)))
-  && (await unzip(shown.data)).slides.some(xml => /<a:t>依据 ?<\/a:t>/u.test(xml))
+check('导出学生版去掉答案、显示版没有动画', (await unzip(hidden.data)).slides.every((xml, index) => !/<p:timing>/u.test(xml) && (readingRecipe.pages[index].kind !== 'question' || !/<a:t>✓ ?<\/a:t>/u.test(xml)))
+  && (await unzip(shown.data)).slides.some(xml => /<a:t>✓ ?<\/a:t>/u.test(xml))
   && (await unzip(shown.data)).slides.every(xml => !/<p:timing>/u.test(xml)))
+check('导出显示版：每题一页只留一张讲解卡（放映最后一步的样子），四张不叠在一起', (await unzip(shown.data)).slides.filter((_, index) => readingRecipe.pages[index].kind === 'question')
+  .every(xml => (xml.match(/<a:t>\S [ABCD] ?<\/a:t>/gu) ?? []).length === 1))
 
 // 对形状的硬规矩：用真导出器出一页，再改元素顺序和几何。
 const box = (id, left, top, extra = {}) => ({ id, type: 'text', left, top, width: 300, height: 80, rotate: 0, content: `<p>${id}</p>`, defaultFontName: 'Microsoft YaHei', defaultColor: '#000000', lineHeight: 1.4, paragraphSpace: 0, ...extra })

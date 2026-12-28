@@ -7,7 +7,7 @@ import { displaysBold } from '../papersurface/sourceMarks.mjs'
 import { PARAGRAPH_TOKEN, isTableCell, passagePlace, passageSentences, sentenceOfWords } from '../analysis/readingProse.mjs'
 import { figureEvidenceTexts, isFigureEvidence } from '../analysis/figureEvidence.mjs'
 import { withJoinedPassage } from '../analysis/joinedPassage.mjs'
-import { findQuoteRange } from '../paper-selection/indexText.mjs'
+import { findQuoteRange, findQuoteRanges } from '../paper-selection/indexText.mjs'
 import { isAdverbAnswer } from '../grammar-single-blank/labels.mjs'
 import { GRAMMAR_POINT_LABELS, SKILL_LABELS, TRAP_LABELS } from './labels.mjs'
 import { deckGroupKind } from './groupKind.mjs'
@@ -36,6 +36,24 @@ function quoteRange(paragraph, paragraphId, quote) {
   const hit = from > 0 ? findQuoteRange(paragraph.text.slice(from), quote) : null
   return hit ? hit.map(at => at + from) : findQuoteRange(paragraph.text, quote)
 }
+
+const isWordChar = char => char !== undefined && /[\p{L}\p{N}]/u.test(char)
+/** 引文在原文里的位置 { paragraphId, place, text, start, end }；给了段落 id 只在那一段找，否则取第一处（要整词）。找不到是 null。 */
+function placeQuote(paragraphs, byId, paragraphId, value) {
+  const quote = clean(value)
+  if (!quote) return null
+  const given = byId.get(paragraphId)
+  for (const paragraph of given ? [given] : paragraphs) {
+    const range = given ? quoteRange(paragraph, paragraphId, quote)
+      : findQuoteRanges(paragraph.text, quote).find(([start, end]) => !(isWordChar(quote[0]) && isWordChar(paragraph.text[start - 1])) && !(isWordChar(quote.at(-1)) && isWordChar(paragraph.text[end])))
+    if (range) return { paragraphId: paragraph.id, place: paragraph.place, text: paragraph.text.slice(...range), start: range[0], end: range[1] }
+  }
+  return null
+}
+
+/** 去掉大小写、标点、空白的差别后，a 里有没有 b。 */
+const plainWords = value => ` ${clean(value).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `
+const hasWords = (a, b) => plainWords(b).trim() !== '' && plainWords(a).includes(plainWords(b))
 
 /**
  * 讲评文字（讲解、错项说明、段落大意、语法讲解）里的段落记号换成学生看得懂的位置：
@@ -154,13 +172,18 @@ function readingQuestions(asset, group, paragraphs, analysis, prose, canonicalGr
       if (allFigures) option.figure = { src: figure.src, width: figure.width, height: figure.height }
       else option.text = '〔图：见原卷〕'
     }
-    const a = isObject(analyses[questionId]) ? analyses[questionId] : null
+    const answer = clean(asset.answerKey?.answers?.[questionId]?.answer) || null
+    const raw = isObject(analyses[questionId]) ? analyses[questionId] : null
+    // 讲评按另一个答案讲的、或卷子没有答案对不了的：讲解不能用，这题只出原题、译文和答案，报出来。
+    const taught = clean((Array.isArray(raw?.optionAnalysis) ? raw.optionAnalysis : []).find(entry => entry?.status === 'correct')?.label)
+    const usable = !taught || taught === answer
+    if (!usable) unplaced.push(answer ? `第 ${question.questionNo} 题答案是 ${answer}，讲评按 ${taught} 讲，讲解没放进课件` : `第 ${question.questionNo} 题卷子里没有答案，讲解没放进课件`)
+    const a = usable ? raw : null
     const optionAnalysis = Array.isArray(a?.optionAnalysis) ? a.optionAnalysis : []
     for (const option of options) {
-      const translated = optionAnalysis.find(entry => entry?.label === option.label)?.optionTranslationZh
+      const translated = (Array.isArray(raw?.optionAnalysis) ? raw.optionAnalysis : []).find(entry => entry?.label === option.label)?.optionTranslationZh
       if (typeof translated === 'string' && translated.trim()) option.translationZh = clean(translated)
     }
-    const answer = clean(asset.answerKey?.answers?.[questionId]?.answer) || null
     const correct = optionAnalysis.find(entry => entry?.status === 'correct')
     const evidenceList = Array.isArray(correct?.evidence) ? correct.evidence : []
     const evidence = [...evidenceList]
@@ -170,25 +193,53 @@ function readingQuestions(asset, group, paragraphs, analysis, prose, canonicalGr
         if (!quote || isFigureEvidence(entry)) return []
         const paragraph = byId.get(entry.paragraphId)
         const range = paragraph ? quoteRange(paragraph, entry.paragraphId, quote) : null
-        if (!range) unplaced.push(`第 ${question.questionNo} 题依据：${quote}`)
+        if (!range) unplaced.push(`第 ${question.questionNo} 题依据在原文里找不到：${quote}`)
         return paragraph ? [{ paragraphId: paragraph.id, place: paragraph.place, quote, ...(range ? { start: range[0], end: range[1] } : {}) }] : []
       })
     const figures = figureEvidenceTexts(evidenceList).map(text => `见图：${text}`)
     const traps = optionAnalysis
       .filter(entry => entry?.status && entry.status !== 'correct' && isObject(entry.trap))
-      .map(entry => ({
-        label: clean(entry.label),
-        text: options.find(option => option.label === entry.label)?.text ?? '',
-        type: TRAP_LABELS[entry.trap.primaryType] ?? null,
-        note: prose(entry.trap.relationNote || entry.trap.explanation),
-      }))
+      .map(entry => {
+        const { trap } = entry
+        const words = options.find(option => option.label === entry.label)?.text ?? ''
+        // 错因对照：选项说的 ⇄ 原文说的。两边的词要真在选项、原文里，不然连起来念不通，只留讲解。
+        const optionSide = [trap.optionHighlight, trap.optionEntity, trap.optionText].map(clean).find(value => value && hasWords(words, value)) ?? null
+        const sourceSide = trap.primaryType === 'unsupportedClaim' ? null
+          : [trap.sourceHighlight, trap.sourceEntity, trap.sourceText].map(clean).find(value => value && paragraphs.some(paragraph => hasWords(paragraph.text, value))) ?? null
+        // 这个错项在原文里的出处：讲评给的错项依据优先，没有再按对照的原文词找。
+        const spots = [...(Array.isArray(entry.trapEvidence) ? entry.trapEvidence : []).map(ev => placeQuote(paragraphs, byId, ev?.paragraphId, ev?.quote)),
+          placeQuote(paragraphs, byId, null, trap.sourceQuote), placeQuote(paragraphs, byId, null, sourceSide)].filter(Boolean)
+        const label = clean(entry.label)
+        for (const ev of Array.isArray(entry.trapEvidence) ? entry.trapEvidence : []) {
+          if (clean(ev?.quote) && !isFigureEvidence(ev) && !placeQuote(paragraphs, byId, ev.paragraphId, ev.quote)) unplaced.push(`第 ${question.questionNo} 题 ${label} 项的出处在原文里找不到：${clean(ev.quote)}`)
+        }
+        const spot = spots.find(entry => sourceSide && hasWords(entry.text, sourceSide)) ?? spots[0] ?? null
+        return {
+          label,
+          text: words,
+          type: TRAP_LABELS[trap.primaryType] ?? null,
+          note: prose(trap.relationNote || trap.explanation),
+          key: typeof trap.primaryType === 'string' ? trap.primaryType : null,
+          optionSide,
+          sourceSide,
+          spot,
+        }
+      })
       .filter(trap => trap.label && trap.note)
+    // 正确项和原文的对应说法、题干关键词在原文里的位置（locationParaphrases）。
+    const paraphrases = Array.isArray(a?.locationParaphrases) ? a.locationParaphrases.filter(isObject) : []
+    const paraphrase = paraphrases.find(entry => entry.sourceRole === 'correctOption')
+    const correctSpot = paraphrase ? placeQuote(paragraphs, byId, paraphrase.targetParagraphId, paraphrase.targetText) : null
+    if (paraphrase && clean(paraphrase.targetText) && !correctSpot) unplaced.push(`第 ${question.questionNo} 题同义替换的原文找不到：${clean(paraphrase.targetText)}`)
+    const answerText = options.find(option => option.label === answer)?.text ?? ''
+    const stemEntry = paraphrases.find(entry => entry.sourceRole === 'stem' && hasWords(question.stem, entry.sourceText))
+    const stemSpot = stemEntry ? placeQuote(paragraphs, byId, stemEntry.targetParagraphId, stemEntry.targetText) : null
     const skillKey = a?.skill?.primary
     return {
       id: questionId,
       no: question.questionNo,
       stem: clean(question.stem),
-      stemZh: prose(a?.stemTranslationZh) || null,
+      stemZh: prose(raw?.stemTranslationZh) || null,
       skill: SKILL_LABELS[skillKey] ?? null,
       focus: prose(a?.questionFocus) || null,
       options,
@@ -196,6 +247,12 @@ function readingQuestions(asset, group, paragraphs, analysis, prose, canonicalGr
       evidence,
       ...(figures.length ? { figures } : {}),
       traps,
+      correctNote: prose(paraphrase?.note) || null,
+      correctRelation: typeof paraphrase?.relationType === 'string' ? paraphrase.relationType : null,
+      correctSource: correctSpot && hasWords(answerText, paraphrase.sourceText) ? clean(paraphrase.sourceText) : null,
+      correctTarget: correctSpot ? clean(paraphrase.targetText) : null,
+      correctSpot,
+      stemLocate: stemSpot ? { stemText: clean(stemEntry.sourceText), spot: stemSpot } : null,
       // 选项是图时没有文字可算，用图的编号（文字选项的指纹规则不动）。
       fingerprint: hasFigureOptions
         ? hex16(`deck-figure-question-v1\n${normalizeContentText(question.stem)}\n${options.map(({ label, text: words }) => figureByLabel?.get(label)?.id ?? words).join('\n')}`)
@@ -297,7 +354,7 @@ export function deckSourceFromPaper(input) {
   const reading = kind === 'reading' && READING_ANALYSIS_VERSIONS.has(input.readingAnalysis?.schemaVersion) ? input.readingAnalysis : null
   const grammar = kind === 'grammar-fill' && GRAMMAR_ANALYSIS_VERSIONS.has(input.grammarFillAnalysis?.schemaVersion) ? input.grammarFillAnalysis : null
   const prose = deckProseResolver(paragraphs)
-  // 讲评里对不上原文的地方：不悄悄丢，交给调用方报出来。
+  // 讲评和原文、答案对不上的地方：不悄悄丢，交给调用方报出来。
   const unplaced = []
   const questions = kind === 'reading' ? readingQuestions(asset, group, paragraphs, reading, prose, input.canonicalGroup, unplaced) : []
   const blanks = kind === 'grammar-fill' ? grammarBlanks(asset, group, paragraphs, grammar, prose) : []
@@ -311,7 +368,7 @@ export function deckSourceFromPaper(input) {
     const row = { paragraph: byId.get(entry?.paragraphId), summary: prose(entry?.summary), function: prose(entry?.function) || null }
     if (!row.summary) continue
     // 讲评里的段落对不上原文时不列这一行（按顺序数的段号可能和讲评册差一段）。
-    if (!row.paragraph) { unplaced.push(`篇章结构：${row.summary}`); continue }
+    if (!row.paragraph) { unplaced.push(`篇章结构有一行对不上段落：${row.summary}`); continue }
     const last = structure.at(-1)
     // 讲评写在合段之前时，同一段有两行：并成一行。
     if (last?.paragraph === row.paragraph) {
@@ -334,7 +391,7 @@ export function deckSourceFromPaper(input) {
       const runs = markedRuns(paragraph, nodesById)
       return { id: paragraph.id, no: paragraph.no, place: paragraph.place, text: paragraph.text, ...(runs ? { runs } : {}) }
     }),
-    structure: structure.map(({ paragraph, ...row }) => ({ place: paragraph.place, ...row })),
+    structure: structure.map(({ paragraph, ...row }) => ({ paragraphId: paragraph.id, place: paragraph.place, ...row })),
     questions,
     blanks,
     sentences: Array.isArray(input.sentences) ? input.sentences : [],

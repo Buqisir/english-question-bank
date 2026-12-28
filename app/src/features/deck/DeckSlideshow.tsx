@@ -1,9 +1,9 @@
 // 放映（规格第 1 节第 6 条）：进入时请求浏览器全屏，浏览器不给就留在页面内全屏。
-// 点一下、空格、→、PageDown 先显示本页答案（按步），再进下一页；←、PageUp 退回；
+// 点一下、空格、→、PageDown 先按步显示本页答案（讲解卡、箭头讲到下一项时收起），再进下一页；←、PageUp 退回；
 // Esc 退出：浏览器全屏时 Esc 先由浏览器退出全屏，fullscreenchange 里跟着关放映，两边同步。
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { revealSteps } from '../../../../shared/deck/recipe.mjs'
+import { hiddenAtStep, revealSteps } from '../../../../shared/deck/recipe.mjs'
 import type { DeckPage } from '../../../../shared/deck/recipe.d.mts'
 import DeckSlideView from './openmaic/DeckSlideView.tsx'
 
@@ -25,7 +25,7 @@ export function DeckSlideshow({ pages, startIndex, onClose }: DeckSlideshowProps
   useEffect(() => { indexRef.current = index; onCloseRef.current = onClose })
   const page = pages[index]
   const steps = revealSteps(page)
-  const hidden = steps.slice(step).flat()
+  const hidden = hiddenAtStep(page, step)
 
   const forward = () => {
     if (step < steps.length) { setStep(step + 1); return }

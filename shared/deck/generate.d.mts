@@ -8,7 +8,7 @@ export type DeckGenerateOptions = {
   measure?: TextMeasurer
   /**
    * 二维码图片（PNG data URL），给 qr 页用；适配层 loadDeckQrImage(source.qrUrl) 生成。
-   * 不给时 qr 页只有网址文字。
+   * 不给时不出 qr 页。
    */
   qrImage?: string | null
 }

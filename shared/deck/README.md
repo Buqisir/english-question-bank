@@ -7,7 +7,7 @@
 
 | 文件 | 内容 |
 | --- | --- |
-| `recipe.mjs` | 配方 v1 的常量、校验 `validateDeckRecipe`、元素 id 规则、答案点击步骤 `revealSteps` |
+| `recipe.mjs` | 配方 v1 的常量、校验 `validateDeckRecipe`、元素 id 规则、答案点击步骤 `revealSteps`、放映到第几步藏哪些 `hiddenAtStep` |
 | `groupKind.mjs` | `deckGroupKind`：这组题能不能做课件。不带依赖，整卷页静态引这个，别引 source.mjs |
 | `source.mjs` | `deckSourceFromPaper`：把卷子资产和讲评数据整理成生成函数吃的 `DeckSource`（引了讲评分句 shared/analysis/readingProse.mjs，只在课件台的代码块里加载） |
 | `generate.mjs` | 十种页面的生成：`deckPageKindOptions`（开始页列表）、`generateDeckRecipe`（一键生成）、`generatePagesOfKind`（加一页）、`regenerateDeckPage`（重新生成这一页）、文字页和空白页 |
@@ -36,12 +36,21 @@
 - 讲评文字里的段落记号 `[[paragraphId]]`、`[[paragraphId|原文词]]` 换成段落位置（再加「首句」等），不会印到页上和备注里
   （用 shared/analysis/readingProse.mjs 的 PARAGRAPH_TOKEN 和分句，和讲评册一致）。
 - 原卷换页断开的段先按规范卷接上（ADR-0031，shared/analysis/joinedPassage.mjs），再整理题目、依据和结构；讲评写着后半段旧 id 的也认。
-- 讲评里在原文找不到的依据、结构行记在 `DeckSource.unplaced`，取数层打到控制台（`[deck-unplaced]`），不印到课件上。
+- 讲评和原文、答案对不上的地方（引文找不到、答案不一致、没有答案）记在 `DeckSource.unplaced`，
+  开始页「讲评有 N 处要核对」列出来，取数层也打到控制台（`[deck-unplaced]`），不印到课件上。内容错只在讲评里改，改完重新生成就对。
+  讲解手写的「第 N 段」和出处不同段不算错：12-28 查过线上 343 份卷，写错的 0 处，都是有意说另一段。
 - 选项是图的题：四张图嵌进题目页，先用清晰版；太大或格式 PowerPoint 不认时写「〔图：见原卷〕」。指纹用图的编号，文字选项的指纹规则不变。
 - 原卷划线、加粗：资产的段落是纯文字，划线只在规范卷投影（canonicalGroup）里有；调用方给了才画。
   整段是图表记号 `[表:…]` / `[图:…]` 时印「〔表格：见原卷〕」「〔图：见原卷〕」。
 - 「扫码回到题库」页只在给了 qrImage（先用 loadDeckQrImage 生成）时出；没图就不出这一页。
-- 干扰项错因行多时分页，每页 ref 带 part。语法当堂练的页标题是「逐句填空」，「点一下显示答案」只写在备注里。
+- 每题一页（BUB-516，Owner 12-28 看过第十版）从上到下是原文、题干、选项 2×2（英文加中文）、讲解卡，全部来自已有讲评，不新造字：
+  - 点击顺序：题干定位标黄（有才出）→ 依据标绿 → 答案和四个标签 → A–D 逐项讲。没有内容的步不占一次点击。
+  - 讲解卡四张占同一个地方，讲到下一项时上一张连同箭头、错项标色一起收起（`isTransientRevealId`）；放映、PPT、「显示答案」都按 `hiddenAtStep` 这一条规矩。课件台显示答案时用「讲 A–讲 D」翻到那一张来改。
+  - 依据在几段就摆几段，中间用省略号；字从 28 往下缩，还放不下才少摆依据前后的句子；依据长到怎么都放不下时只出题目和答案，不抛错。
+  - 错项出处不在这页上时，讲解卡写「原文（第 N 段）」并带上那几个词；对照条两边的词要真在选项、原文里才出。
+  - 答案栏和讲评说的不是同一个选项、或卷子没有答案时，这题不出讲解；考点那句话会点出答案，和答案一起出来。
+- 标色块要对上字：原文、题干、选项三种框（`DECK_EXACT_LINE_ROLES`）在 PPT 里改成固定行距（`exactLineSpacing`），画布里中文字的行高收到 1。导出器原来写百分比，各字体行高不同，块会一行行错开。
+- 干扰项错因默认不勾（错因已经在每题一页上），行多时分页，每页 ref 带 part。语法当堂练的页标题是「逐句填空」，「点一下显示答案」只写在备注里。
 
 ## 导出
 
