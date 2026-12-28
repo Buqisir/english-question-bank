@@ -353,3 +353,16 @@ export function paperRailGroupAnchors(railParts: ReturnType<typeof paperRailPart
   }
   return anchors
 }
+
+/**
+ * 滚动停在的锚点归哪一组（左栏高亮、跟随卡片、獭獭牌子都用它）。大标题和说明也是锚点（reading、language.cloze……），
+ * 停在它们上面时算后面紧跟的那一组；卷尾后面没有组了，算前面最近的一组。认不出的返回 null。
+ */
+export function railGroupAtAnchor(asset: PaperAssetV1, railGroupAnchors: ReadonlySet<string>, anchor: string): string | null {
+  if (railGroupAnchors.has(anchor)) return anchor
+  const blocks = asset.content.blocks as ReadonlyArray<{ type: string; groupId?: string; partId?: string; sectionId?: string; instructionId?: string }>
+  const at = blocks.findIndex((block) => [block.groupId, block.instructionId, block.sectionId, block.partId].includes(anchor))
+  if (at < 0) return null
+  const inRail = (block: { type: string; groupId?: string }) => block.type === 'group' && block.groupId !== undefined && railGroupAnchors.has(block.groupId)
+  return (blocks.slice(at).find(inRail) ?? blocks.slice(0, at).findLast(inRail))?.groupId ?? null
+}
