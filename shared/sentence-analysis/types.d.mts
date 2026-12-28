@@ -75,6 +75,8 @@ export type SentenceAnalysisV1 = {
   relations: Relation[]
   restores: Restore[]
   translation: { textZh: string } | null
+  /** 这句难在哪：一句话，和它说的是哪几个词。打开卡片先读到它。 */
+  crux?: { textZh: string; spans: Array<{ start: number; end: number }> }
   gaps?: string[]
 }
 

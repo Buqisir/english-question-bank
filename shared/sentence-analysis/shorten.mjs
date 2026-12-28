@@ -11,6 +11,7 @@ const NEGATIVE = /^(not|never|no|nor|neither|hardly|scarcely|barely|seldom|rarel
 const BE = /(^|\s)(am|is|are|was|were|be|been|being|'s|'re|'m)$/i
 // 名词自己站不住，要靠后面的定语才说得清：those who …，the one that …，the same … as …
 const LEANING_NOUN = /(^|\s)(those|that|one|ones|he|she|they|anyone|everyone|someone|same|such|way|fact|number|amount|kind|sort|type|lot)$/i
+const LEANING_ADJECTIVE = /(^|\s)(likely|unlikely|able|unable|ready|willing|unwilling|sure|certain|bound|supposed|eager)(\s|$)/i
 // 动词离开这个介词就不成句，或者换了意思。
 const VERB_NEEDS = {
   account: 'for', adapt: 'to', add: 'to', aim: 'at', amount: 'to', apply: 'to', approve: 'of', arrive: 'at in', base: 'on',
@@ -73,6 +74,16 @@ function collapsible(analysis) {
     // 比较、so … that、too … to、the more … the more 两半互相靠着。
     if (unit.sense === 'comparison' && unit.form === 'clause') return true
     const before = analysis.tokens.slice(0, first(own)).map((token) => token.text.toLowerCase())
+    // 越……就越……、开头的疑问词：收走一半，整句就不成立了。
+    if (unit.role === 'adverbial' && (/^the (more|less|\w+er)\b/i.test(text) || /^(why|how|when|where)$/i.test(text))) return true
+    // 省成一小截的条件（More than that, and …）：后半句靠它才说得通。
+    if (unit.role === 'adverbial' && unit.form === 'phrase' && unit.obstacles?.includes('ellipsis')) return true
+    // higher … than：比较的词收走了，than 就没有着落。
+    if (/\b(more|less|fewer|\w{2,}er)\b/i.test(text) && !/\bthan\b/i.test(text)
+      && analysis.units.some((other) => /^than\b/i.test(unitText(analysis, other)) && first(cover.get(other.id)) > Math.max(...own))) return true
+    // likely to …、able to …：不定式是形容词的后半截。
+    if (unit.form === 'infinitive' && unit.role === 'adverbial'
+      && layer.some((other) => other.role === 'predicative' && LEANING_ADJECTIVE.test(unitText(analysis, other)))) return true
     if (/^that\b/i.test(text) && unit.role === 'adverbial' && before.some((token) => token === 'so' || token === 'such')) return true
     if (unit.form === 'infinitive' && unit.role === 'adverbial' && before.slice(-4).some((token) => token === 'too' || token === 'enough')) return true
     if (/^than\b/i.test(text) || /^as\b/i.test(text) && before.slice(-6).some((token) => ['as', 'so', 'such', 'same'].includes(token))) return true
@@ -164,6 +175,15 @@ function hiddenTokens(analysis, step) {
     while (end < count && !/^[)）]$/.test(word(analysis, end))) end += 1
     if (end < count) for (let at = index; at <= end; at += 1) gone.add(at)
   }
+  // 收走的那段正好打头（… told [if they waited], they would …），它后面的逗号跟着它走。
+  const units = new Map(analysis.units.map((unit) => [unit.id, unit]))
+  const leads = new Set(shortenSteps(analysis).slice(0, step).flat().flatMap((id) => {
+    const own = coverage(analysis, id)
+    const layer = units.get(units.get(id).layerId)
+    return layer?.role && first(own) === first(coverage(analysis, layer.id)) ? [Math.max(...own) + 1] : []
+  }))
+  const inRole = (index, role) => analysis.units.some((unit) => unit.role === role && coverage(analysis, unit.id).has(index))
+  const same = (a, b) => word(analysis, a) === word(analysis, b) || /^[—–-]$/.test(word(analysis, a)) && /^[—–-]$/.test(word(analysis, b))
   // 收走的词两边剩下的逗号、破折号：成对的一起走，挨着句首、句末、引导词的也走。
   for (let changed = true; changed;) {
     changed = false
@@ -174,14 +194,22 @@ function hiddenTokens(analysis, step) {
       const cutLeft = left !== index - 1
       const cutRight = right !== index + 1
       if (!cutLeft && !cutRight) continue
-      const opens = cutLeft && (left < 0 || connectors.has(left) || isPunct(analysis, left) && !/[)）”"%]/.test(word(analysis, left)))
+      const opens = cutLeft && (left < 0 || connectors.has(left) || leads.has(index)
+        || isPunct(analysis, left) && !/[)）”"%]/.test(word(analysis, left))
+        // 主语收短以后直接接谓语，中间不留逗号。
+        || inRole(left, 'subject') && inRole(right, 'predicate') && !inRole(right, 'subject') && !inRole(left, 'predicate'))
       const closes = cutRight && (right >= count || isPunct(analysis, right) && !/[(（“"]/.test(word(analysis, right)))
       // 一对逗号夹着的插进来的话整段走了，两个都去掉；后面还接着另一段修饰或并列时留一个。
-      const pair = cutRight && word(analysis, right) === word(analysis, index)
-      if (pair && !needsComma.has(near(right, 1))) gone.add(right)
+      const pair = cutRight && same(index, right)
+      // 引号里收尾的那个逗号留着：“… a part,” Curtin says.
+      if (pair && !needsComma.has(near(right, 1)) && !/^[”"]$/.test(word(analysis, right + 1))) gone.add(right)
       if (opens || closes || pair || cutLeft && cutRight) { gone.add(index); changed = true }
     }
   }
+  // 句末的句号跟着最后一段一起收走了，补回来。
+  let last = count - 1
+  while (last > 0 && isPunct(analysis, last) && !/^[.?!]$/.test(word(analysis, last))) last -= 1
+  if (/^[.?!]$/.test(word(analysis, last))) gone.delete(last)
   return gone
 }
 

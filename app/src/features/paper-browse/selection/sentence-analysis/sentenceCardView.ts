@@ -4,6 +4,9 @@ import { shortenNote, shortenSteps, shortenText } from '../../../../../../shared
 import { legendLabel } from './sentencePresentation.ts'
 import type { interactionView } from './sentenceInteraction'
 
+/** 打开卡片时讲解位置上的名字。 */
+export const CRUX_TITLE = '难在哪'
+
 export type SentenceBubble = { key: string; model: BubbleModel; unitId: string; flagId: string | null; restored: boolean; resting?: boolean }
 
 /** whole 是整句的分析；ready 是眼前这句的（收短后只剩看得见的成分）。 */
@@ -18,6 +21,11 @@ export function sentenceCardView(whole: SentenceAnalysisV1 | null, ready: Senten
         model: { title: '', body: shortenNote(whole, shortened), relation: '', relationTargetId: null, uncertain: false,
           // 收到主干时卡头那枚键就是「放回」，这里不再重复。
           restore: shortened < shortenSteps(whole).length ? { id: '', label: '放回', kindLabel: '' } : null } }
+    }
+    // 什么都没点时，讲解的位置先说这句难在哪；点了别的就让位，再点空白又回来。
+    if (ready.crux && !open && !mainActive && !selectedRole && !scopeId && !shortened && !restored && focus.kind === 'main') {
+      return { key: 'crux', unitId: '', flagId: null, restored: false, resting: true,
+        model: { title: CRUX_TITLE, body: ready.crux.textZh, relation: '', relationTargetId: null, uncertain: false, restore: null } }
     }
     if (!open) return null
     if (open.kind === 'flag') {
@@ -41,7 +49,7 @@ export function sentenceCardView(whole: SentenceAnalysisV1 | null, ready: Senten
       return restore ? `${restore.kind === 'antecedent' ? '局部代入' : '已还原'}：${restoreText(ready, restore)}` : ''
     }
     const relationOnly = bubble && !bubble.flagId && !bubble.model.body && !bubble.model.restore && !bubble.model.uncertain
-    if (whole && bubble?.resting) return `${shortened >= shortenSteps(whole).length ? '主干' : '收短后'}：${shortenText(whole, shortened)}`
+    if (whole && bubble?.resting && shortened) return `${shortened >= shortenSteps(whole).length ? '主干' : '收短后'}：${shortenText(whole, shortened)}`
     if (bubble && !relationOnly) return `${bubble.model.title}${bubble.model.uncertain ? '（不确定）' : ''}：${bubble.model.body}`
     if (selectedRole && focus.kind === 'main') return `查看${legendLabel(ready, selectedRole)}`
     if (focus.kind === 'unit') {

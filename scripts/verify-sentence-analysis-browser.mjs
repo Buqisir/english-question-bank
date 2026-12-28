@@ -36,7 +36,9 @@ function cardHarness() {
   const compiler = fsUrl(path.join(rootDir, 'shared/sentence-analysis/compileFixture.mjs'))
   const derive = fsUrl(path.join(rootDir, 'shared/sentence-analysis/derive.mjs'))
   const overlayCss = fsUrl(path.join(rootDir, 'app/src/features/paper-browse/selection/selectionOverlay.css'))
+  const trial = fsUrl(path.join(rootDir, 'scripts/fixtures/sentence-analysis-trial.json'))
   return `
+import trial from ${JSON.stringify(trial)}
 import React from 'react'
 import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
@@ -50,7 +52,7 @@ const escapeRef = { current: null }
 const root = createRoot(document.getElementById('sa-root'))
 let analysis = null
 function render(status, sampleId = 'core-main', textSize = null) {
-  analysis = compileFixture(coreFixtures.find((item) => item.id === sampleId), { id: sampleId })
+  analysis = trial[sampleId] || compileFixture(coreFixtures.find((item) => item.id === sampleId), { id: sampleId })
   window.__announced = []
   root.render(React.createElement(SentenceAnalysisCard, {
     key: sampleId + ':' + status + ':' + textSize,
@@ -465,7 +467,7 @@ try {
   check('guide lines do not cut through words', guides.paths > 0 && guides.hits === 0, JSON.stringify(guides))
 
   await page.locator('[data-sa-token]').filter({ hasText: /^which/ }).click()
-  await waitBubble('which 引导定语从句')
+  await waitBubble('which 指 decision')
   check('clicking a word inside the selected clause enters it and selects that word', await page.locator('.sa-sentence').getAttribute('data-sa-focus') === 'which' && (await page.locator('.sa-reading-nav').textContent()).includes('原句›定语从句'))
   await page.locator('[data-sa-token]').filter({ hasText: /^which/ }).click()
   check('clicking the selected word again returns to the entered clause', await page.locator('.sa-sentence').getAttribute('data-sa-focus') === 'main' && await page.locator('.sa-reading-nav').count() === 1)
@@ -677,12 +679,12 @@ try {
   check('the stepper opens the first difficulty in reading order with its restore', first.count === '难点 1/2' && first.action?.text === '还原' && first.action.pressed === 'false', JSON.stringify(first))
   check('a difficulty explanation clears the words', first.covers === 0 && first.inside, JSON.stringify(first))
   await page.locator('.sa-stepper button[aria-label="下一个难点"]').click()
-  await waitBubble('谓语被隔开')
+  await waitBubble('合起来读')
   check('the stepper moves to the next difficulty', (await bubbleState()).count === '难点 2/2')
   await page.locator('.sa-stepper button[aria-label="上一个难点"]').click()
   await waitBubble('只把助动词提到主语前')
   await page.locator('.sa-stepper button[aria-label="上一个难点"]').click()
-  await waitBubble('谓语被隔开')
+  await waitBubble('合起来读')
   check('the stepper wraps around to the last difficulty', (await bubbleState()).count === '难点 2/2')
   await page.evaluate(() => window.__saCard.escape())
   await page.locator('.sa-flag', { hasText: '部分倒装' }).click()
@@ -970,13 +972,36 @@ try {
     check(`${width} 宽：整张卡只有 12 / 14 两档字号`, !seen.fonts.length, say(seen.fonts))
   }
   await page.setViewportSize({ width: 344, height: 900 })
-  await page.evaluate(() => window.__saCard.render('ok', 'dummy-it'))
+  await page.evaluate(() => window.__saCard.render('ok', 'split-predicate'))
   await page.waitForSelector('.sa-stepper')
   const head = await page.evaluate(() => ({
     card: document.querySelector('.paper-sentence-analysis').getBoundingClientRect().right,
     edges: [...document.querySelectorAll('.sa-head button')].map((node) => node.getBoundingClientRect().right),
   }))
   check('最窄的手机上卡头几枚键都在卡里', head.edges.length > 3 && head.edges.every((edge) => edge <= head.card - 4), JSON.stringify(head))
+  // 「难在哪」：一打开就在讲解的位置，说到的词垫浅底；点了别的让位，再点空白回来；卡片不变高。
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.evaluate(() => window.__saCard.render('ok'))
+    await page.waitForTimeout(100)
+    await page.evaluate(() => window.__saCard.render('ok', '37'))
+    const look = () => page.evaluate(() => ({
+      text: document.querySelector('.sa-bubble[data-placed]')?.textContent || '',
+      tinted: [...document.querySelectorAll('[data-sa-token][data-sa-state="related"]')].map((node) => node.firstChild.textContent).join(' '),
+      height: document.querySelector('.paper-sentence-analysis').offsetHeight,
+    }))
+    await page.waitForFunction(() => document.querySelector('.sa-bubble[data-placed]')?.textContent.startsWith('难在哪'), null, { timeout: 3000 })
+    const opened = await look()
+    await page.locator('.sa-legend-item', { hasText: '宾语' }).first().click()
+    const picked = await look()
+    await page.locator('.sa-legend-item', { hasText: '宾语' }).first().click()
+    const again = await look()
+    await page.locator('.sa-shorten-btn').click()
+    const shortened = await look()
+    check(`${width} 宽：打开卡片先读到「难在哪」，点别的让位，取消就回来`, opened.tinted === 'Oaks and sweetgums produce' && opened.text.includes('接 produce')
+      && !picked.text.includes('难在哪') && !picked.tinted && again.text === opened.text && again.height === opened.height && picked.height === opened.height
+      && shortened.text.startsWith('收起了') && !shortened.tinted, JSON.stringify({ opened, picked, again, shortened }))
+  }
   await page.setViewportSize({ width: 1280, height: 900 })
   await page.emulateMedia({ reducedMotion: 'no-preference' })
 

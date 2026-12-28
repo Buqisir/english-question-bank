@@ -1,4 +1,4 @@
-import { LIMITS, SCHEMA_VERSION, TOKENIZER_VERSION } from './constants.mjs'
+import { LIMITS, SCHEMA_VERSION, TOKENIZER_VERSION, lineWidth } from './constants.mjs'
 import {
   CONNECTORS,
   FORMS,
@@ -18,7 +18,7 @@ import { tokenizeSentence } from './tokenize.mjs'
 const TOP_FIELDS = new Set([
   'schemaVersion', 'tokenizerVersion', 'source', 'producer', 'status',
   'unavailableReason', 'tokens', 'rootClauseIds', 'units', 'relations',
-  'restores', 'translation', 'gaps',
+  'restores', 'translation', 'gaps', 'crux',
 ])
 const SOURCE_FIELDS = new Set(['paperId', 'sourceRevision', 'streamId', 'start', 'end', 'sentenceText'])
 const PRODUCER_FIELDS = new Set(['kind', 'id'])
@@ -35,6 +35,7 @@ const RESTORE_FIELDS = new Set(['id', 'unitId', 'scopeId', 'kind', 'segments'])
 const SOURCE_SEGMENT_FIELDS = new Set(['start', 'end', 'lowercase'])
 const INSERTED_SEGMENT_FIELDS = new Set(['text'])
 const TRANSLATION_FIELDS = new Set(['textZh'])
+const CRUX_FIELDS = new Set(['textZh', 'spans'])
 const ID_RE = /^[a-z][a-z0-9-]{0,39}$/
 
 function isObject(value) {
@@ -330,6 +331,16 @@ export function validateSentenceAnalysis(value) {
       push('TRANSLATION_RANGE', 'translation.textZh', 'textZh must be a string')
     } else if (value.translation.textZh.length > LIMITS.translationTextZh) {
       push('SIZE_LIMIT', 'translation.textZh', 'translation exceeds 1000 characters')
+    }
+  }
+
+  if (value.crux !== undefined) {
+    if (!isObject(value.crux)) push('CRUX', 'crux', 'crux must be an object')
+    else {
+      for (const key of Object.keys(value.crux)) if (!CRUX_FIELDS.has(key)) push('UNKNOWN_FIELD', `crux.${key}`, `unexpected field ${key}`)
+      if (typeof value.crux.textZh !== 'string' || !value.crux.textZh.trim()) push('CRUX', 'crux.textZh', 'crux needs one line of text')
+      else if (lineWidth(value.crux.textZh) > LIMITS.noteLine) push('SIZE_LIMIT', 'crux.textZh', 'crux must fit one line')
+      checkSpans(value.crux.spans, tokenCount, 'crux.spans', push)
     }
   }
 
