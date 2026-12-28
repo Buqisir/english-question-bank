@@ -321,7 +321,10 @@ function connectorDescription(analysis, connector, brief = false) {
   if (target.id === connector.id) return ''
   const words = brief && target.role === 'attributive' ? outgoing(analysis, target, 'modifies')?.to : null
   if (words?.length === 1 && connector.role && connector.connector.startsWith('relative')) {
-    const said = `${text} 指 ${briefText(unitTrunkText(analysis, words[0]))}，在从句中作${roleLabel(connector.role)}`
+    // "…, which I perceived as a problem": which stands for everything said before it.
+    const covered = coverage(analysis, words[0])
+    const whole = analysis.units.some((unit) => unit.role === 'predicate' && unit.spans.every((span) => covered.has(span.start) && covered.has(span.end - 1)))
+    const said = `${text} 指${whole ? '前面说的整件事' : ` ${briefText(unitTrunkText(analysis, words[0]))}`}，在从句中作${roleLabel(connector.role)}`
     if (!/\s/.test(text) && connector.connector === 'relative-pronoun' && fitsLine(said)) return said
   }
   if (brief && NOUN_CLAUSE_ROLES.includes(target.role)) {
@@ -1036,13 +1039,44 @@ function nearest(analysis, unit, role, prefer) {
   return (prefer === 'before' ? before[0] || after[0] : after[0] || before[0]) || candidates[0] || null
 }
 
+const PREPOSITION = /^(about|above|across|after|against|along|among|around|as|at|before|behind|below|beneath|beside|besides|between|beyond|by|despite|during|except|for|from|in|inside|into|like|near|of|off|on|onto|out|outside|over|past|since|through|throughout|to|toward|towards|under|until|unlike|up|upon|via|with|within|without)$/i
+
+// "of how a city should be", "in what they assumed": the object belongs to the
+// preposition in front of it, not to the nearest verb. A preposition recorded
+// as part of the verb (look at) leaves the verb its object. The second of two
+// joined objects takes the preposition of the first.
+function governingPreposition(analysis, unit) {
+  let at = firstToken(unit) - 1
+  while (at >= 0 && /^["“‘'(]$/.test(analysis.tokens[at].text)) at -= 1
+  if (at < 0) return ''
+  const word = analysis.tokens[at].text
+  if (PREPOSITION.test(word)) {
+    const inVerb = analysis.units.some((item) => ['predicate', 'nonfinite-verb'].includes(item.role)
+      && item.spans.some((span) => span.start <= at && span.end > at))
+    return inVerb ? '' : word.toLowerCase()
+  }
+  let joined = false
+  while (at >= 0 && (!WORD.test(analysis.tokens[at].text) || /^(and|or|but|nor)$/i.test(analysis.tokens[at].text))) {
+    joined ||= WORD.test(analysis.tokens[at].text)
+    at -= 1
+  }
+  if (!joined) return ''
+  const previous = sameLayer(analysis, unit, unit.role).find((item) => item.id !== unit.id && Math.max(...item.spans.map((span) => span.end)) === at + 1)
+  return previous ? governingPreposition(analysis, previous) : ''
+}
+
 function relationLine(analysis, unit) {
   const units = indexUnits(analysis)
   const target = (kind) => {
     const relation = outgoing(analysis, unit, kind)
     return relation?.to.length === 1 ? units.get(relation.to[0]) : null
   }
-  const verb = () => nearest(analysis, unit, 'predicate', 'before') || nearest(analysis, unit, 'nonfinite-verb', 'before')
+  // Phrases open no layer: in "are formed by touching the lower lip", touching shares the
+  // layer of are formed, yet the words that follow it inside the same phrase are its own.
+  const phraseVerb = () => sameLayer(analysis, unit, 'nonfinite-verb')
+    .filter((other) => firstToken(other) < firstToken(unit) && units.get(other.parentId)?.form === 'prepositional' && enclosesUnit(analysis, other.parentId, unit.id))
+    .sort(byFirstToken).at(-1)
+  const verb = () => phraseVerb() || nearest(analysis, unit, 'predicate', 'before') || nearest(analysis, unit, 'nonfinite-verb', 'before')
   const none = { text: '', targetId: null }
   if (unit.connector) return none
   // A clause or nonfinite phrase always says what it does in the sentence; for
@@ -1067,6 +1101,8 @@ function relationLine(analysis, unit) {
     // the named target is the content, so even one seated beside it says so.
     if (unit.role === 'appositive') worth = () => true
   } else if (['object', 'indirect-object', 'predicative'].includes(unit.role)) {
+    const preposition = unit.role === 'object' ? governingPreposition(analysis, unit) : ''
+    if (preposition) return { text: `${preposition} 的宾语`, targetId: null }
     partner = verb()
     say = (words) => `${words} 的${roleLabel(unit.role)}`
   } else if (unit.role === 'object-complement' || unit.role === 'subject-complement') {

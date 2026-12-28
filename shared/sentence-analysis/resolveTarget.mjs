@@ -52,6 +52,14 @@ function trimLoneQuotes(piece) {
   return { start, end, text }
 }
 
+// A bracket opened inside the sentence keeps it open ("if one (or a few!) doesn’t make it").
+function bracketOpen(text) {
+  const from = text.search(/[\p{L}\p{N}][^(（]*[(（]/u)
+  if (from < 0) return false
+  const rest = text.slice(from)
+  return (rest.match(/[(（]/gu) || []).length > (rest.match(/[)）]/gu) || []).length
+}
+
 // Intl.Segmenter also breaks after titles (Mrs. Calloway) and inside quotes
 // ("Out of order. Sorry."); the shared splitter stays as-is for its other
 // consumers, and sentence analysis re-joins those pieces here. Full sentences inside
@@ -70,6 +78,11 @@ export function analysisSentences(text) {
       const next = text.slice(raw[last + 1].start, raw[last + 1].end)
       const initial = (INITIAL_END.test(piece) && /^\s*\p{Lu}/u.test(next)) || (/(?:^|[^\p{L}])\p{Lu}\.\s*$/u.test(piece) && /^\s*\p{Lu}\.\s/u.test(next))
       if ((TITLE_END.test(piece) || initial) && joinable(first, last + 1)) {
+        last += 1
+        continue
+      }
+      const bracketed = (bracketOpen(piece) && /^[^(（]{0,60}[)）]/u.test(next)) || (/[(（][^()（）]*[!?][)）]\s*$/u.test(piece) && /^\s*\p{Ll}/u.test(next))
+      if (bracketed && joinable(first, last + 1)) {
         last += 1
         continue
       }
