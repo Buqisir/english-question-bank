@@ -127,7 +127,15 @@ export function trunkTokenIndexes(analysis, unit) {
       for (const token of coverage(analysis, other.id)) blocked.add(token)
     }
   }
-  return [...coverage(analysis, unit.id)].filter((token) => !blocked.has(token))
+  const kept = [...coverage(analysis, unit.id)].filter((token) => !blocked.has(token))
+  if (['predicate', 'nonfinite-verb'].includes(unit.role)) return kept
+  // "some tips on [making …]": the preposition goes with what was taken away, not with tips.
+  // The for of "waiting for" stays: it is recorded as part of the verb.
+  const verbal = new Set(analysis.units.filter((other) => ['predicate', 'nonfinite-verb'].includes(other.role)).flatMap((other) => [...coverage(analysis, other.id)]))
+  const whole = kept.filter((token) => !(blocked.has(token + 1) && !verbal.has(token) && PREPOSITION.test(analysis.tokens[token].text)
+    // as well as, all along: these close a phrase of their own.
+    && !/^(as|along)$/i.test(analysis.tokens[token].text)))
+  return whole.length > 0 ? whole : kept
 }
 
 export function unitTrunkText(analysis, unitOrId) {
@@ -999,8 +1007,7 @@ function difficultyRule(analysis, unit, obstacle) {
 function concreteRule(analysis, unit, obstacle) {
   const layer = analysis.units.filter((other) => other.layerId === unit.layerId)
   const at = firstToken(unit)
-  // The trunk of "the days of thousands standing …" stops at of; the noun alone is the subject.
-  const brief = (other) => briefText(unitTrunkText(analysis, other)).replace(/\s*[,，]$/, '').replace(/\s+of$/, '')
+  const brief = (other) => briefText(unitTrunkText(analysis, other)).replace(/\s*[,，]$/, '')
   const fit = (text) => (text && fitsLine(text) ? text : '')
   if (obstacle === 'full-inversion') {
     const subject = layer.filter((other) => other.role === 'subject' && firstToken(other) > at).sort(byFirstToken)[0]

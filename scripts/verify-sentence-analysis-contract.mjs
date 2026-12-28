@@ -28,6 +28,7 @@ import {
   unitDisplayLabel,
   unitPartnerId,
   unitText,
+  unitTrunkText,
 } from '../shared/sentence-analysis/derive.mjs'
 import { shortenedAnalysis, shortenLayout, shortenNote, shortenSteps, shortenText } from '../shared/sentence-analysis/shorten.mjs'
 import { alignRestore } from '../shared/sentence-analysis/restore.mjs'
@@ -409,6 +410,19 @@ if (split) {
   const listed = ['ships', 'rivers', 'stars'].map((id) => unitBubble(opener, id)?.relation)
   check('an and that closes a list names every member', unitBubble(opener, 'and')?.body === 'ships / rivers / stars', unitBubble(opener, 'and')?.body)
   check('every item of a list hangs on the preposition before the first', listed.every((line) => line === 'of 的宾语'), listed.join(' / '))
+
+  const tips = compileFixture({
+    sentenceText: 'She gave tips on saving money.',
+    roots: ['root'],
+    units: [
+      { id: 'root', quote: 'She gave tips on saving money.', form: 'clause' },
+      { id: 'she', quote: 'She', form: 'word', role: 'subject', layer: 'root', parent: 'root' },
+      { id: 'gave', quote: 'gave', form: 'verb-group', role: 'predicate', layer: 'root', parent: 'root' },
+      { id: 'tips', quote: 'tips on saving money', form: 'phrase', role: 'object', layer: 'root', parent: 'root' },
+      { id: 'saving', quote: 'saving money', form: 'gerund', role: 'object', layer: 'root', parent: 'tips' },
+    ],
+  })
+  check('the trunk drops a preposition whose object was taken away', unitTrunkText(tips, 'tips') === 'tips', unitTrunkText(tips, 'tips'))
 
   const group = compileFixture({
     sentenceText: 'Not only Tom but also Ann bought apples and pears, the fruit displayed.',
