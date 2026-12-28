@@ -61,18 +61,17 @@ check('locating the main clause clears the path and increments its cue once', ()
   assert.equal(state.locate, 1)
   assert.equal(reduce(state, { type: 'main' }).locate, 2)
 })
-check('difficulty stepping keeps the chosen difficulty open; direct repeat toggles it', () => {
+check('a difficulty label toggles', () => {
   const action = { type: 'select-flag', unitId: unit.id, flagId: 'flag' }
   const state = reduce(selected, action)
   assert.equal(reduce(state, action).selection.kind, 'none')
-  assert.equal(reduce(state, { ...action, step: true }).selection.flagId, 'flag')
 })
 check('restoration is one step: the words that go and the words that come share one move', () => {
   const state = reduce(selected, { type: 'restore', to: 'restore' })
   assert.equal(state.restored, 'restore')
   assert.equal(reduce(state, { type: 'back' }).restored, null)
 })
-check('收短 steps, survives reading a part, and gives way to 还原 and the difficulty stepper', () => {
+check('收短 steps, survives reading a part, and gives way to 还原 and 难点', () => {
   let state = reduce(selected, { type: 'shorten', to: 1 })
   assert.equal(state.shortened, 1)
   assert.equal(state.selection.kind, 'none')
@@ -80,7 +79,12 @@ check('收短 steps, survives reading a part, and gives way to 还原 and the di
   assert.equal(state.shortened, 1)
   assert.equal(reduce(state, { type: 'main' }).shortened, 1)
   assert.equal(reduce(state, { type: 'restore', to: 'restore' }).shortened, 0)
-  assert.equal(reduce(state, { type: 'select-flag', unitId: unit.id, flagId: 'flag', step: true }).shortened, 0)
+  const crux = reduce(state, { type: 'crux' })
+  assert.equal(crux.shortened, 0)
+  assert.equal(interactionView(crux).cruxActive, true)
+  assert.equal(reduce(crux, { type: 'crux' }).selection.kind, 'none')
+  assert.equal(interactionView(reduce(crux, { type: 'main' })).cruxActive, false)
+  assert.equal(reduce(crux, { type: 'escape' }).selection.kind, 'none')
   state = reduce(state, { type: 'escape' })
   assert.equal(state.shortened, 1)
   assert.equal(canEscape(state), true)
@@ -612,7 +616,7 @@ check('a real subject is named once, on its capsule, and its rule opens from the
     { text: 'to point out the theme', role: 'subject', form: 'infinitive', obstacle: 'postponed-subject', zh: '指出主题' }] }), 'It is not my intention to point out the theme.', 'test')
   const subject = real.units.find(item => item.form === 'infinitive')
   assert.equal(capsuleLabel(real, subject, false), '真正主语')
-  // it 和它指的那一段是同一处难点，切换时只算一处。
+  // it 和它指的那一段是同一处难点，只算一处。
   assert.deepEqual(difficulties(real).map(item => item.label), ['形式主语'])
   assert.equal(unitBubble(real, subject.id).body, '真正的主语，用 it 代替后放到后面')
 })

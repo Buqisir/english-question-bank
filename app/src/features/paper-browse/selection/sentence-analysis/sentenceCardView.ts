@@ -4,14 +4,11 @@ import { shortenNote, shortenSteps, shortenText } from '../../../../../../shared
 import { legendLabel } from './sentencePresentation.ts'
 import type { interactionView } from './sentenceInteraction'
 
-/** 打开卡片时讲解位置上的名字。 */
-export const CRUX_TITLE = '难点'
-
 export type SentenceBubble = { key: string; model: BubbleModel; unitId: string; flagId: string | null; restored: boolean; resting?: boolean }
 
 /** whole 是整句的分析；ready 是眼前这句的（收短后只剩看得见的成分）。 */
 export function sentenceCardView(whole: SentenceAnalysisV1 | null, ready: SentenceAnalysisV1 | null, flags: Difficulty[], view: ReturnType<typeof interactionView>) {
-  const { open, focus, restored, selectedRole, mainActive, shortened, scopeId } = view
+  const { open, focus, restored, selectedRole, mainActive, cruxActive, shortened, scopeId } = view
   const activeRestore = ready?.restores.find(item => item.id === restored)
   const flagIndex = open?.kind === 'flag' ? flags.findIndex((flag) => flag.id === open.id) : -1
   const bubble: SentenceBubble | null = (() => {
@@ -22,10 +19,10 @@ export function sentenceCardView(whole: SentenceAnalysisV1 | null, ready: Senten
           // 收到主干时卡头那枚键就是「放回」，这里不再重复。
           restore: shortened < shortenSteps(whole).length ? { id: '', label: '放回', kindLabel: '' } : null } }
     }
-    // 什么都没点时，讲解的位置先说这句的难点；点了别的就让位，再点空白又回来。
-    if (ready.crux && !open && !mainActive && !selectedRole && !scopeId && !shortened && !restored && focus.kind === 'main') {
+    // 点卡头的「难点」才说这一句（Owner 2026-12-28：先自己读，想看再点）。名字在亮着的键上，这里不重复。
+    if (ready.crux && cruxActive) {
       return { key: 'crux', unitId: '', flagId: null, restored: false, resting: true,
-        model: { title: CRUX_TITLE, body: ready.crux.textZh, relation: '', relationTargetId: null, uncertain: false, restore: null } }
+        model: { title: '难点', body: ready.crux.textZh, relation: '', relationTargetId: null, uncertain: false, restore: null } }
     }
     if (!open) return null
     if (open.kind === 'flag') {
@@ -63,5 +60,5 @@ export function sentenceCardView(whole: SentenceAnalysisV1 | null, ready: Senten
     }
     return mainActive ? '主句' : '句子结构'
   })()
-  return { flagIndex, bubble, announcement, activeRestore }
+  return { bubble, announcement, activeRestore }
 }

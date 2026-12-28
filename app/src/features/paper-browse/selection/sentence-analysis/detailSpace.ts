@@ -1,7 +1,6 @@
 import { coverage, difficulties, difficultyBubble, restoreSummary, unitBubble, unitDisplayLabel, unitText, voiceLine } from '../../../../../../shared/sentence-analysis/derive.mjs'
 import type { BubbleModel, SentenceAnalysisV1 } from '../../../../../../shared/sentence-analysis/types.d.mts'
 import { unitFormPart } from '../../../../../../shared/sentence-analysis/enums.mjs'
-import { CRUX_TITLE } from './sentenceCardView'
 import { canEnterUnit, capsuleLabel, hasPersistentLabel, outgoingRelations, relationDisplay, relationFallback } from './sentencePresentation'
 
 type Piece = { className: string; text: string }
@@ -24,7 +23,7 @@ function restorePieces(model: BubbleModel): Piece[] {
  */
 export function detailCandidates(analysis: SentenceAnalysisV1): Piece[][] {
   const lines: Piece[][] = []
-  if (analysis.crux) lines.push([{ className: 'sa-bubble-title', text: CRUX_TITLE }, { className: 'sa-bubble-body', text: analysis.crux.textZh }])
+  if (analysis.crux) lines.push([{ className: 'sa-bubble-body', text: analysis.crux.textZh }])
   for (const flag of difficulties(analysis)) {
     const model = difficultyBubble(analysis, flag)
     lines.push([
