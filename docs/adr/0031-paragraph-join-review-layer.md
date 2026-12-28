@@ -94,7 +94,7 @@ canonical 的合并改成支持 N 个片段：依次把后面的片段接到第�
 
 已知没做的事：
 - 来源引用边车没有 `producerVersion` 的旧模拟卷，候选 digest 一变就过不了现在的准入（`SOURCE_REFERENCES_PRODUCER_VERSION_INVALID`）。本机缓存的 15 份跨页目标里有 4 份这样。这次不修，准入也不放宽（Fable 定的），等以后补上 producerVersion 再处理。BUB-538。
-- Agent API 的自然段编号只认材料自带的合段，覆盖层的合段在那里不合并。这和 compat paperAsset 一样，不影响学生页面和 PDF。BUB-539。
+- compat paperAsset 仍存合并前的两半（见上）。直接读它的页面要自己按 canonical 接回来：课件台（BUB-725）、字帖和 Agent API 的自然段编号（BUB-744，含 BUB-539）都用 `shared/analysis/joinedPassage.mjs`。
 - 第 3 条说的「唯一清单」只对覆盖层成立。材料自带的合段仍按原条件执行（confirmation v3 或材料 v12/v16），讲评那边却不看这个条件，所以 v14 加 confirmation v2、又自带合段的卷，两边仍可能对不上；F2 也不让覆盖层去碰这些块。这次不改，是为了让没有覆盖层的卷逐字节不变。本机缓存里没有这样的卷；以后遇到要另开单，把材料自带合段的执行条件也放进 `effectiveParagraphJoins`。
 - 合段后段落文字带强调标记的，服务端在编译时才拒收（C3），会整份失败；工具写入前只跑结构核验。批量时按单份处理，失败的单独看。
 

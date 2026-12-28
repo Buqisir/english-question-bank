@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { joinedParagraphId, joinPassageParagraphs, resolvePassageRange, withJoinedPassage } from './joinedPassage.mjs'
+import { joinedParagraphId, joinPassageParagraphs, passageJoins, resolvePassageRange, withJoinedPassage } from './joinedPassage.mjs'
 
 const paragraphs = [
   { paragraphId: 'block:a:1', text: 'He said 😀 that' },
@@ -32,6 +32,13 @@ test('halves become one paragraph under the first id, blanks kept, spaced only w
   assert.equal(last, paragraphs[2])
   const [tight] = joinPassageParagraphs(paragraphs, [{ ...joinedBlocks[0], inlines: joinedBlocks[0].inlines.filter(item => item !== separator) }, joinedBlocks[1]])
   assert.equal(tight.text, 'He said 😀 that__41__ was fine.')
+})
+
+test('the joins of a passage are named by their halves, first half first', () => {
+  assert.deepEqual(passageJoins({ passage: { paragraphs } }, joinedBlocks), [['block:a:1', 'block:a:2']])
+  assert.deepEqual(passageJoins({ passage: { paragraphs: paragraphs.map(({ paragraphId }) => ({ paragraphId })) } }, joinedBlocks), [['block:a:1', 'block:a:2']])
+  assert.deepEqual(passageJoins({ passage: { paragraphs } }, null), [])
+  assert.deepEqual(passageJoins({}, joinedBlocks), [])
 })
 
 test('a range resolves whether it addresses the joined paragraph or a half', () => {

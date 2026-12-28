@@ -5,6 +5,9 @@ import assert from 'node:assert/strict'
 import { alignIndexes, fillBlankText, grammarAnswerText, transcriptText, wordCores } from '../shared/copybook/copybookBankText.mjs'
 import { validateCopybookRecipe, defaultCopybookRecipe } from '../shared/copybook/copybookRecipe.mjs'
 import { passageFingerprint } from '../shared/content-fingerprint/fingerprint.mjs'
+import { digestJson } from '../shared/paper-canonical/stable.mjs'
+import { canonicalAuthorityReferences } from '../shared/paper-canonical/authority.mjs'
+import { materialsFromSlice } from '../app/src/features/copybook/copybookBankMaterials.ts'
 
 // Same counting as the 挖空 thread's copybookWords: whitespace tokens that hold a letter or digit.
 const words = text => text.split(/\s+/u).filter(token => /[\p{L}\p{N}]/u.test(token))
@@ -134,6 +137,47 @@ const answersOf = result => result.answerWords.map(index => words(result.text)[i
   const old = validateCopybookRecipe(recipe(block(undefined)))
   assert.equal(old.ok, true)
   assert.equal(old.recipe.blocks[0].source.anchor, null)
+}
+
+// BUB-744：原卷换页、折行断开的一段，卷面合过（ADR-0031），字帖也要抄成一段。走真的取材函数和整卷页同一个投影。
+{
+  const kinds = { reading: 'reading', cloze: 'cloze', essay: 'continuation-writing' }
+  const passages = {
+    reading: ['The town had one library.', 'It was small, and the old', 'keeper knew every reader.', 'Then the flood came.'],
+    cloze: ['She __41__ the door and', 'looked __42__.', 'Nobody was there.'],
+    essay: ['Tom hated the rain.', 'One day his sister asked him to', 'walk the dog.', 'Paragraph 1: He put on his coat.'],
+  }
+  const joins = { reading: [1, 2], cloze: [0, 1], essay: [1, 2] }
+  const paragraphs = id => passages[id].map((text, index) => ({ paragraphId: `${id}:p${index}`, text }))
+  const run = (id, index) => ({ kind: 'text', nodeId: `text:${id}:p${index}:0`, text: passages[id][index] })
+  const blocks = (id, joined) => paragraphs(id).flatMap(({ paragraphId }, index) => {
+    const [left, right] = joined ? joins[id] : []
+    if (index === right) return []
+    const inlines = index === left ? [run(id, left), { kind: 'text', nodeId: 'text:paragraph-join:j:separator', text: ' ' }, run(id, right)] : [run(id, index)]
+    return [{ kind: 'paragraph', nodeId: paragraphId, inlines }]
+  })
+  const plan = joined => ({ disposition: 'ready', paperId: 'paper-x', authorityRef: canonicalAuthorityReferences.at(-1), selections: Object.entries(kinds).map(([groupId, familyContractId]) => {
+    const occurrence = { kind: 'group', groupId, familyContractId, content: { blocks: blocks(groupId, joined) } }
+    return { familyContractId, mode: 'canonical', groupIds: [groupId], projectedOccurrences: [occurrence], projectedOccurrenceDigests: [{ groupId, digest: digestJson(occurrence) }] }
+  }) })
+  const group = (groupId, groupType, extra) => ({ groupId, groupType, passage: { paragraphs: paragraphs(groupId) }, ...extra })
+  const slice = consumption => ({ consumption, asset: {
+    content: {
+      groups: { reading: group('reading', 'reading'), cloze: group('cloze', 'cloze', { questionIds: ['q41', 'q42'] }), essay: group('essay', 'writing') },
+      questions: { q41: { questionNo: 41, options: [{ label: 'A', text: 'opened' }] }, q42: { questionNo: 42, options: [{ label: 'B', text: 'outside' }] } },
+      writingTasks: { w: { groupId: 'essay', taskType: 'continuation', materialText: passages.essay.slice(0, 3).join('\n'), continuationStarters: ['He put on his coat.'] } },
+    },
+    answerKey: { answers: { q41: { answer: 'A' }, q42: { answer: 'B' } } },
+  } })
+  const texts = consumption => Object.fromEntries(materialsFromSlice(slice(consumption), Object.keys(kinds)).filter(item => item.text).map(item => [item.key, item.text.split('\n')]))
+  assert.deepEqual(texts(plan(true)), {
+    'reading:passage': ['The town had one library.', 'It was small, and the old keeper knew every reader.', 'Then the flood came.'],
+    'cloze:filled': ['She opened the door and looked outside.', 'Nobody was there.'],
+    'essay:material': ['Tom hated the rain.', 'One day his sister asked him to walk the dog.'],
+  })
+  // 没有合段的卷、没有规范卷内容的，一个字都不变。
+  assert.deepEqual(texts(plan(false)), texts(undefined))
+  assert.deepEqual(texts(undefined)['essay:material'], passages.essay.slice(0, 3))
 }
 
 console.log('verify-copybook-bank-text: ok')

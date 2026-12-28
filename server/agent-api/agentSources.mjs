@@ -1,5 +1,6 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import path from 'node:path'
+import { passageJoins } from '../../shared/analysis/joinedPassage.mjs'
 import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { inlineText, mediaReference, sourceBlocks } from './agentPassage.mjs'
 
@@ -23,19 +24,23 @@ function isOcrEvidence(descriptor) {
   return descriptor.documentId === `document:${commitment.slice('sha256:'.length).slice(0, 28)}`
 }
 
-function publishedMedia(versionDir, manifest, media) {
+// The published paper's groups by id; empty when the file is missing or not the one the manifest names.
+function readCanonicalGroups(versionDir, manifest) {
+  const file = 'canonical/canonical-question-groups-v1.json'
+  const descriptor = manifest.artifacts?.find(item => item.role === 'question_groups' && item.relativePath === file)
+  if (!descriptor) return new Map()
+  let bytes
+  try { bytes = readFileSync(path.join(versionDir, file)) } catch { return new Map() }
+  if (bytes.length !== descriptor.byteLength || sha256(bytes) !== descriptor.sha256) return new Map()
+  return new Map(JSON.parse(bytes).groups.map(group => [group.identity?.groupId, group]))
+}
+
+function publishedMedia(canonicalGroups, media) {
   const displayById = new Map()
   if (media.some(item => item.displayVariant)) {
-    const file = 'canonical/canonical-question-groups-v1.json'
-    const descriptor = manifest.artifacts?.find(item => item.role === 'question_groups' && item.relativePath === file)
-    if (descriptor) {
-      const bytes = readFileSync(path.join(versionDir, file))
-      if (bytes.length === descriptor.byteLength && sha256(bytes) === descriptor.sha256) {
-        for (const group of JSON.parse(bytes).groups) {
-          for (const item of group.media || []) {
-            if (item.displayVariant) displayById.set(item.mediaId, item.displayVariant)
-          }
-        }
+    for (const group of canonicalGroups().values()) {
+      for (const item of group.media || []) {
+        if (item.displayVariant) displayById.set(item.mediaId, item.displayVariant)
       }
     }
   }
@@ -60,9 +65,12 @@ export function publishedAgentSource(versionDir, publicationDigest) {
     if (sha256(bytes) !== manifest.sourceAssetDigest) return {}
     const materialization = JSON.parse(bytes)
     if (!materialization.schemaVersion?.startsWith('nck1-source-materialization-v')) return {}
+    let groups
+    const canonicalGroups = () => (groups ??= readCanonicalGroups(versionDir, manifest))
     return {
       materialization,
-      media: publishedMedia(versionDir, manifest, materialization.media ?? []),
+      media: publishedMedia(canonicalGroups, materialization.media ?? []),
+      passageJoins: (group, groupId) => passageJoins(group, canonicalGroups().get(groupId)?.content?.blocks),
       readMedia(item) {
         const descriptor = manifest.sourceEvidence?.find(entry => entry.sha256 === item.sha256)
         return readEvidence(versionDir, descriptor)
