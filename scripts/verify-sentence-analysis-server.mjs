@@ -7,8 +7,9 @@ import { createSentenceAnalysisStore } from '../server/paper-sentence-analysis/a
 import { PROMPT_EXAMPLES } from '../server/paper-sentence-analysis/prompt.mjs'
 import { compileModelReply, createPaperSentenceAnalysisRuntime } from '../server/paper-sentence-analysis/runtime.mjs'
 import { spansToAuthoring } from '../server/paper-sentence-analysis/spans.mjs'
-import { unitBubble } from '../shared/sentence-analysis/derive.mjs'
-import { analysisSentences } from '../shared/sentence-analysis/resolveTarget.mjs'
+import { compileFixture } from '../shared/sentence-analysis/compileFixture.mjs'
+import { difficulties, unitBubble, unitText } from '../shared/sentence-analysis/derive.mjs'
+import { analysisSentences, resolveTargetFromStream } from '../shared/sentence-analysis/resolveTarget.mjs'
 import { restoreDisplay } from '../shared/sentence-analysis/restore.mjs'
 import { tokenizeSentence } from '../shared/sentence-analysis/tokenize.mjs'
 
@@ -1126,6 +1127,71 @@ function compiles(reply, sentence) {
     { text: 'is', role: 'predicate' }, { text: 'useful', role: 'predicative' },
   ] }
   check('a generic infinitive gets no invented logical subject', spansToAuthoring(generic, 'To learn is useful.').relations.every(relation => relation.kind !== 'logical-subject'))
+}
+
+// 写稿时报上来的几处讲解毛病（2026-12-28）：句子自造。
+{
+  const written = (sentence, spans) => {
+    const { dropped, ...rest } = spansToAuthoring({ translationZh: '甲', spans }, sentence, { exactOccurrence: true })
+    return { dropped, analysis: compileFixture({ ...rest, sentenceText: sentence }, { id: 'model' }) }
+  }
+  const bubble = ({ analysis }, text) => {
+    const unit = analysis.units.find((item) => unitText(analysis, item) === text && !analysis.rootClauseIds.includes(item.id))
+    const shown = unit && unitBubble(analysis, unit.id)
+    return shown ? [shown.body, shown.relation].filter(Boolean).join('；') : ''
+  }
+  const worth = written('The town is worth visiting again.', [
+    { text: 'The town', role: 'subject' }, { text: 'is', role: 'predicate' }, { text: 'worth', role: 'predicative' },
+    { text: 'visiting again', role: 'object', form: 'gerund' }, { text: 'visiting', role: 'nonfinite-verb' }, { text: 'again', role: 'adverbial' },
+  ])
+  check('worth 后面的动名词是 worth 的宾语', bubble(worth, 'visiting again') === 'worth 的宾语', bubble(worth, 'visiting again'))
+  const ahead = written('As every farmer knows, good soil takes years.', [
+    { text: 'As every farmer knows', role: 'attributive', form: 'clause', head: 'good soil takes years' }, { text: 'As', role: 'connector', connector: 'relative-pronoun', serves: 'object' },
+    { text: 'every farmer', role: 'subject' }, { text: 'knows', role: 'predicate' },
+    { text: 'good soil', role: 'subject' }, { text: 'takes', role: 'predicate' }, { text: 'years', role: 'object' },
+  ])
+  check('放在句首的 As 指后面的话', bubble(ahead, 'As').includes('后面说的整件事') && bubble(ahead, 'As every farmer knows').includes('后面整句'), bubble(ahead, 'As'))
+  const short = written('A short, rather than winding, road is easier.', [
+    { text: 'A short, rather than winding, road', role: 'subject' }, { text: 'rather than winding', role: 'parenthetical', obstacle: 'parenthesis' },
+    { text: 'is', role: 'predicate' }, { text: 'easier', role: 'predicative' },
+  ])
+  const skip = difficulties(short.analysis).concat().map((item) => item.rule).join() || bubble(short, 'rather than winding')
+  check('插在名词短语里的话，说的是短语自己怎么接', skip === '先跳过这一段：short 后面接 road', skip)
+  const nested = written('The water in the river beside the hut is cold.', [
+    { text: 'The water in the river beside the hut', role: 'subject' },
+    { text: 'in the river beside the hut', role: 'attributive', form: 'prepositional', head: 'water' },
+    { text: 'beside the hut', role: 'attributive', form: 'prepositional', head: 'river' },
+    { text: 'is', role: 'predicate' }, { text: 'cold', role: 'predicative' },
+  ])
+  check('定语里再套一层定语，里面那层留得住', nested.analysis.units.some((unit) => unitText(nested.analysis, unit) === 'beside the hut'))
+  const hat = written('She came in, her hat still wet.', [
+    { text: 'She', role: 'subject' }, { text: 'came in', role: 'predicate' }, { text: 'her hat still wet', role: 'adverbial', form: 'absolute' },
+    { text: 'her hat', role: 'logical-subject' }, { text: 'still', role: 'adverbial' }, { text: 'wet', role: 'predicative' },
+  ])
+  check('独立主格里，逻辑主语记在表语上，不记在副词上', bubble(hat, 'wet') === '逻辑主语是 her hat' && bubble(hat, 'still') === '', `${bubble(hat, 'wet')} / ${bubble(hat, 'still')}`)
+  const whose = written('He knows the children whose parents work abroad.', [
+    { text: 'He', role: 'subject' }, { text: 'knows', role: 'predicate' }, { text: 'the children whose parents work abroad', role: 'object' },
+    { text: 'whose parents work abroad', role: 'attributive', form: 'clause', head: 'children' }, { text: 'whose', role: 'connector', connector: 'relative-pronoun', serves: 'attributive' },
+    { text: 'whose parents', role: 'subject' }, { text: 'work', role: 'predicate' }, { text: 'abroad', role: 'adverbial' },
+  ])
+  check('whose 收在主语里面，仍是引导这个从句的词', bubble(whose, 'whose parents work abroad') === '修饰 children；whose 在从句中作定语' && !bubble(whose, 'whose').includes('省略'), bubble(whose, 'whose parents work abroad'))
+  const fine = written('Though it rained, it’s fine now.', [
+    { text: 'Though it rained', role: 'adverbial', form: 'clause', sense: 'concession' }, { text: 'Though', role: 'connector', connector: 'subordinator' },
+    { text: 'it', occurrence: 1, role: 'subject' }, { text: 'rained', role: 'predicate' },
+    { text: 'it', occurrence: 2, role: 'subject' }, { text: '’s', role: 'predicate' }, { text: 'fine', role: 'predicative' }, { text: 'now', role: 'adverbial' },
+  ])
+  check('缩写的 be 连着前面的词一起念', bubble(fine, 'Though it rained') === '修饰 it’s', bubble(fine, 'Though it rained'))
+  const second = written('The tree by the old tree that fell is safe.', [
+    { text: 'The tree by the old tree that fell', role: 'subject' }, { text: 'by the old tree that fell', role: 'attributive', form: 'prepositional', head: 'tree#1' },
+    { text: 'the old tree that fell', role: 'object' }, { text: 'that fell', role: 'attributive', form: 'clause', head: 'tree#2' },
+    { text: 'that', role: 'connector', connector: 'relative-pronoun', serves: 'subject' }, { text: 'fell', role: 'predicate' },
+    { text: 'is', role: 'predicate' }, { text: 'safe', role: 'predicative' },
+  ])
+  const tree = second.analysis.relations.filter((relation) => relation.kind === 'modifies').map((relation) => second.analysis.units.find((unit) => unit.id === relation.to[0]).spans[0].start)
+  check('手写的稿子可以指明是第几个词', tree.join() === '1,5', tree.join())
+  const story = 'Paragraph 2: When the rain stopped, we walked home. It was late.'
+  const label = resolveTargetFromStream({ source: { streams: [{ streamId: 's1', role: 'passage-body', text: story }] }, segment: { streamId: 's1', start: 15, end: 20 }, familyContractId: 'reading' })
+  check('段首提示 Paragraph 2: 不算句子的一部分', label.target?.sentenceText === 'When the rain stopped, we walked home.', JSON.stringify(label))
 }
 
 if (failed > 0) {

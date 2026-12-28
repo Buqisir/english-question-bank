@@ -187,7 +187,11 @@ export function connectorAnchors(analysis, connector) {
 
 // A connector's containing clause is not necessarily the structure it connects.
 export function connectorTarget(analysis, connector) {
-  const parent = indexUnits(analysis).get(connector.parentId)
+  const units = indexUnits(analysis)
+  let parent = units.get(connector.parentId)
+  // "whose motions are guided": whose sits inside the subject, yet it leads the clause that subject opens.
+  while (/^(relative|conjunctive)-/.test(connector.connector) && parent && !isLayerForm(parent.form) && parent.form !== 'coordination'
+    && firstToken(parent) === firstToken(connector) && parent.parentId) parent = units.get(parent.parentId)
   if (!parent) return connector
   const indexes = coverage(analysis, parent.id)
   if (![...coverage(analysis, connector.id)].every(index => indexes.has(index))) return connector
@@ -384,7 +388,9 @@ function pairStarts(parts) {
 // explanation only names where each part starts.
 function partStart(whole) {
   // "havoc (混乱": the closing bracket fell outside the part.
-  const text = whole.replace(/\s*[(（][^)）]*$/, '')
+  const open = whole.replace(/\s*[(（][^)）]*$/, '')
+  // Only the first words are named, so an opening quote would never close.
+  const text = /^[“"]/.test(open) && !/[”"]$/.test(open) ? open.slice(1) : open
   const words = text.split(/\s+/)
   if (words.length <= 3) return text
   const keep = LEAD_WORDS.has(words[0].toLowerCase()) ? 2 : 1
@@ -435,6 +441,9 @@ function connectorDescription(analysis, connector, brief = false) {
     // "sun and weather conditions": the words it joins are not units of their own.
     const holder = indexUnits(analysis).get(connector.parentId)
     if (holder && holder.form !== 'clause') return '连接前后并列的词'
+    // "how and when …": two leading words side by side, neither a unit of its own.
+    const [left, right] = [analysis.tokens[connector.spans[0].start - 1], analysis.tokens[connector.spans.at(-1).end]].map((token) => token?.text || '')
+    if (LEADING_WORD.test(left) && LEADING_WORD.test(right)) return `${left} / ${right}`
     return PAIR_SENSE.find(([words]) => words.test(text))?.[1] || ''
   }
   if (isComparisonConnector(analysis, connector)) return `${text} 用于比较结构`
@@ -444,7 +453,7 @@ function connectorDescription(analysis, connector, brief = false) {
     // "…, which I perceived as a problem": which stands for everything said before it.
     const covered = coverage(analysis, words[0])
     const whole = analysis.units.some((unit) => unit.role === 'predicate' && unit.spans.every((span) => covered.has(span.start) && covered.has(span.end - 1)))
-    const said = `${text} 指${whole ? '前面说的整件事' : ` ${briefText(unitTrunkText(analysis, words[0]))}`}，在从句中作${roleLabel(connector.role)}`
+    const said = `${text} 指${whole ? opensBefore(analysis, target) ? '后面说的整件事' : '前面说的整件事' : ` ${briefText(unitTrunkText(analysis, words[0]))}`}，在从句中作${roleLabel(connector.role)}`
     if (!/\s/.test(text) && connector.connector === 'relative-pronoun' && fitsLine(said)) return said
   }
   if (brief && NOUN_CLAUSE_ROLES.includes(target.role)) {
@@ -740,8 +749,13 @@ function unusualAntecedent(analysis, unit) {
   if (relation?.to.length !== 1) return ''
   const target = indexUnits(analysis).get(relation.to[0])
   if (!target) return ''
-  if (enclosesUnit(analysis, target.id, unit.id)) return '前面整句'
+  if (enclosesUnit(analysis, target.id, unit.id)) return opensBefore(analysis, unit) ? '后面整句' : '前面整句'
   return target.form === 'word' || target.form === 'phrase' ? '' : ` ${briefText(unitText(analysis, target))}`
+}
+
+// "As scientists say, the change …": the clause comes first, so what as stands for is still ahead.
+function opensBefore(analysis, unit) {
+  return analysis.tokens.slice(0, firstToken(unit)).every((token) => token.kind === 'punct')
 }
 
 function clauseRelationLabel(unit, target) {
@@ -1012,7 +1026,7 @@ function difficultyRule(analysis, unit, obstacle) {
 function concreteRule(analysis, unit, obstacle) {
   const layer = analysis.units.filter((other) => other.layerId === unit.layerId)
   const at = firstToken(unit)
-  const brief = (other) => briefText(unitTrunkText(analysis, other)).replace(/\s*[,，]$/, '')
+  const brief = (other) => briefText(unitTrunkText(analysis, other)).replace(/(\s*[,，])+$/, '')
   const fit = (text) => (text && fitsLine(text) ? text : '')
   if (obstacle === 'full-inversion') {
     const subject = layer.filter((other) => other.role === 'subject' && firstToken(other) > at).sort(byFirstToken)[0]
@@ -1027,8 +1041,13 @@ function concreteRule(analysis, unit, obstacle) {
     // 主语和插入的话之间已经有动词了，就不是把主谓隔开。
     if (!verb || !subject || home.some((other) => other.role === 'predicate' && firstToken(other) > firstToken(subject) && firstToken(other) < at)) return ''
     // 插在主语里面的（speech sounds …, such as “f” and “v”, were），只念它前面那半截。
+    // "a flexible, rather than rigid, approach": the phrase goes on after the insertion, so its own next word follows.
+    const hostEnd = host && host.id !== unit.id ? Math.max(...coverage(analysis, host.id)) : -1
+    const resume = analysis.tokens.findIndex((token, index) => index > Math.max(...coverage(analysis, unit.id)) && index <= hostEnd && token.kind !== 'punct')
+    const pause = analysis.tokens.findLastIndex((token, index) => index < at && token.kind !== 'punct')
+    if (resume >= 0) return fit(`先跳过这一段：${analysis.tokens[pause].text} 后面接 ${analysis.tokens[resume].text}`)
     const lead = host && host.id !== unit.id ? textOfTokenIndexes(analysis, [...coverage(analysis, host.id)].filter((index) => index < at)).replace(/\s*[,，]$/, '') : ''
-    return fit(`先跳过这一段：${lead ? briefText(lead) : brief(subject)} 后面接 ${unitText(analysis, verb)}`)
+    return fit(`先跳过这一段：${lead ? briefText(lead) : brief(subject)} 后面接 ${verbWords(analysis, verb)}`)
   }
   if (obstacle === 'ellipsis' && !unit.noteZh && unit.form === 'clause' && unit.role === 'object'
     && !analysis.units.some((other) => other.parentId === unit.id && other.connector)) return '省略了引导词 that'
@@ -1118,6 +1137,7 @@ function unitBody(analysis, unit) {
   if (unit.role === 'expletive') return 'there be 句型，真正的主语在 be 后'
   if (unit.form === 'clause') {
     const guide = analysis.units.find((item) => item.parentId === unit.id && item.connector)
+      || analysis.units.find((item) => item.connector?.startsWith('relative-') && connectorTarget(analysis, item).id === unit.id)
     const words = guide ? unitText(analysis, guide) : ''
     const antecedent = unusualAntecedent(analysis, unit)
     if (guide?.role && antecedent) return `${words} 指代${antecedent}，在从句中作${roleLabel(guide.role)}`
@@ -1191,7 +1211,10 @@ function governingPreposition(analysis, unit) {
   while (at >= 0 && /^(["“‘'(]|both|either|neither)$/i.test(analysis.tokens[at].text)) at -= 1
   if (at < 0) return ''
   const word = analysis.tokens[at].text
-  if (PREPOSITION.test(word)) {
+  // "this rule as well as [what …]": the recorded coordinator is one word here, not the preposition as.
+  const link = (index) => analysis.units.find((item) => item.connector === 'coordinator' && item.spans.length === 1 && item.spans[0].start <= index && index < item.spans[0].end)
+  const coordinator = link(at)
+  if (PREPOSITION.test(word) && !coordinator) {
     const inVerb = analysis.units.some((item) => ['predicate', 'nonfinite-verb'].includes(item.role)
       && item.spans.some((span) => span.start <= at && span.end > at)
       // "confident all along that …": along closes an adverbial of its own.
@@ -1201,7 +1224,9 @@ function governingPreposition(analysis, unit) {
   // Two joined nouns (success rather than downfall) keep the verb; a verb in -ing hangs on rather than.
   if (unit.form === 'gerund' && /^than$/i.test(word) && /^rather$/i.test(analysis.tokens[at - 1]?.text || '')) return 'rather than'
   let joined = false
-  while (at >= 0 && (!WORD.test(analysis.tokens[at].text) || /^(and|or|but|nor)$/i.test(analysis.tokens[at].text))) {
+  while (at >= 0 && (link(at) || !WORD.test(analysis.tokens[at].text) || /^(and|or|but|nor)$/i.test(analysis.tokens[at].text)
+    // "moving, standing, or even lifting": even only colours the or before it.
+    || /^(even|also|then|perhaps)$/i.test(analysis.tokens[at].text) && /^(and|or|but)$/i.test(analysis.tokens[at - 1]?.text || ''))) {
     // "of your illnesses, treatments, … and …": in a list the comma joins as and does.
     joined ||= WORD.test(analysis.tokens[at].text) || analysis.tokens[at].text === ','
     at -= 1
@@ -1253,6 +1278,7 @@ function relationLine(analysis, unit) {
   } else if (['object', 'indirect-object', 'predicative'].includes(unit.role)) {
     const preposition = unit.role === 'object' ? governingPreposition(analysis, unit) : ''
     if (preposition) return { text: `${preposition} 的宾语`, targetId: null }
+    if (unit.role === 'object' && /^worth$/i.test(analysis.tokens[firstToken(unit) - 1]?.text || '')) return { text: 'worth 的宾语', targetId: null }
     partner = verb()
     // "is confident that …": the clause fills out confident; is takes no object.
     const adjective = unit.role === 'object' && unit.form === 'clause' && partner ? sameLayer(analysis, unit, 'predicative')
@@ -1276,9 +1302,17 @@ function relationLine(analysis, unit) {
     // before it rather than one head noun, so no modifies target is recorded.
     return unit.role === 'appositive' ? { text: '说明前面的整句', targetId: null } : none
   }
-  const words = briefText(unitTrunkText(analysis, partner))
+  const words = briefText(verbWords(analysis, partner))
   const text = words && worth() ? say(words) : ''
   return { text: text && fitsLine(text) ? text : '', targetId: partner.id, apart: apart(analysis, unit, partner) }
+}
+
+// "it’s fine": ’s alone cannot be read, so the word it leans on is named with it.
+function verbWords(analysis, unit) {
+  const text = unitTrunkText(analysis, unit)
+  const at = firstToken(unit)
+  return unit.role === 'predicate' && /^['’](s|m|re|d|ll|ve)\b/i.test(text) && at > 0 && WORD.test(analysis.tokens[at - 1].text)
+    ? `${analysis.tokens[at - 1].text}${text}` : text
 }
 
 const WORD = /[\p{L}\p{N}]/u
@@ -1374,7 +1408,9 @@ export function unitBubble(analysis, unitId) {
   // sits apart; right beside it, the connector is the news.
   if (!point && unit.form === 'clause' && body && line.text && !unusualAntecedent(analysis, unit)) {
     const both = `${line.text}；${body}`
-    body = fitsLine(both) ? both : line.apart ? line.text : body
+    // A note that already says 也是 change 的宾语 is not told so twice.
+    const said = line.text.endsWith(`的${roleLabel(unit.role)}`) && body.includes(`的${roleLabel(unit.role)}`)
+    body = said || (meaningfulUnitNote(unit) && !fitsLine(both)) ? body : fitsLine(both) ? both : line.apart ? line.text : body
   }
   const relation = body ? '' : line.text
   const uncertain = focusView(analysis, unitId).relations.some((relation) => relation.certainty === 'uncertain')

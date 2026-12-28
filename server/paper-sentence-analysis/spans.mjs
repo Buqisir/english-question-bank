@@ -186,7 +186,8 @@ function readSpan(raw, index, tokens, problems, after, exactOccurrence) {
       return null
     }
     if (position > 0) {
-      const next = ranges.find((range) => range.start >= pieces.at(-1).end)
+      const wanted = exactOccurrence && Array.isArray(raw.occurrence) ? ranges[raw.occurrence[position] - 1] : null
+      const next = wanted && wanted.start >= pieces.at(-1).end ? wanted : ranges.find((range) => range.start >= pieces.at(-1).end)
       if (!next) {
         problems.push(`${label}: "${part}" must come after "${parts[position - 1]}"`)
         return null
@@ -194,7 +195,8 @@ function readSpan(raw, index, tokens, problems, after, exactOccurrence) {
       pieces.push(trimPunctuation(tokens, next))
       continue
     }
-    const occurrence = Number.isInteger(raw.occurrence) ? raw.occurrence : null
+    const lead = Array.isArray(raw.occurrence) ? raw.occurrence[0] : raw.occurrence
+    const occurrence = Number.isInteger(lead) ? lead : null
     const following = ranges.filter((range) => range.start >= after)
     if (ranges.length > 1 && !occurrence && following.length === 0) {
       problems.push(`${label}: "${part}" appears ${ranges.length} times; add occurrence`)
@@ -494,6 +496,8 @@ function settleSameRoleNesting(spans, tokens) {
     members.set(container, [...(members.get(container) || []), span])
   }
   const cores = new Set()
+  const headInside = (member, container) => ['attributive', 'adverbial', 'appositive'].includes(member.role) && Boolean(member.head)
+    && findRanges(tokens, member.head).some((range) => contains(container, range) && range.end <= member.start)
   // Members are coordinated only when a coordinator or a comma joins them; "less than two weeks"
   // + "before the Olympiad begins" are a measure and the clause it measures, not a pair.
   const joined = (list) => {
@@ -509,7 +513,9 @@ function settleSameRoleNesting(spans, tokens) {
     if (spans.some((verb) => ['nonfinite-verb', 'predicate'].includes(verb.role) && holds(container, verb) && list.every((member) => verb.end <= member.start))) continue
     if (list.length > 1 && joined(list)) container.form = 'coordination'
     else if (list.length > 1) cores.add(container)
-    else if (!layered(list[0])) {
+    // "clues to the danger of X", "in a park near the river": a member with a head of its own
+      // modifies a word inside the outer one, so it is a layer below, not a repeat.
+    else if (!layered(list[0]) && !headInside(list[0], container)) {
       const core = list[0]
       // Removing a redundant grammatical core must not erase its teaching hint.
       const lexical = core.obstacles.find(isLexicalObstacle)
@@ -838,8 +844,11 @@ export function spansToAuthoring(reply, sentenceText, { lenient = false, exactOc
   })
 
   let headCount = 0
-  const headUnit = (node, text = node.head) => {
+  const headUnit = (node, written = node.head) => {
+    // "tree#2": hand-written authoring may say which one it means.
+    const [, text, count] = /^(.*?)(?:#(\d))?$/.exec(written || '')
     let matches = findRanges(tokens, text)
+    if (exactOccurrence && count && matches[count - 1]) matches = [matches[count - 1]]
     if (matches.length === 0 && /^us$/i.test(text || '')) {
       matches = tokens
         .filter((token) => /^['’]s$/.test(token.text) && /^let$/i.test(tokens[token.index - 1]?.text || ''))
@@ -1016,7 +1025,8 @@ export function spansToAuthoring(reply, sentenceText, { lenient = false, exactOc
     if (!subject) continue
     const verb = members(layerId, 'nonfinite-verb')[0] || units
       .filter((unit) => byId.has(unit.id) && unit.layer === layerId && unit.id !== subject.id && !unit.connector && firstStart(unit) > firstStart(subject))
-      .sort((a, b) => firstStart(a) - firstStart(b))[0]
+      // "lens still shiny": still only colours shiny, which is what the lens is.
+      .sort((a, b) => Number(a.role === 'adverbial' && a.form === 'word') - Number(b.role === 'adverbial' && b.form === 'word') || firstStart(a) - firstStart(b))[0]
     if (verb) relate('logical-subject', verb.id, subject.id)
   }
 
@@ -1165,7 +1175,7 @@ export function spansToAuthoring(reply, sentenceText, { lenient = false, exactOc
     const after = source(piece.end, scope.end)
     let segments
     if (list.length === 1 && list[0] === 'whose') {
-      segments = [...before, { text: `${antecedent}’s` }, ...after]
+      segments = [...before, { text: /s$/i.test(antecedent) && !/^[A-Z]/.test(antecedent.split(' ').at(-1)) ? `${antecedent}’` : `${antecedent}’s` }, ...after]
     } else if (list.length === 1) {
       const predicate = guide.role === 'object' ? members(clause.id, 'predicate')[0] : null
       let cut = predicate ? coverageOf(predicate)[0].end : null

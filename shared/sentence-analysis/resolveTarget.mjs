@@ -29,7 +29,8 @@ function abbreviationJoins(piece, next) {
 const quoteRunsOn = (piece, next) => /[!?]\s*["”’']+\s*$/u.test(piece) && /^\s*(?:[(（—–-]\s*)?\p{Ll}/u.test(next)
 // A bullet or list number opening a passage paragraph is layout, not sentence content.
 // Single-letter enumerators are left alone so initials (J. K. Rowling) survive.
-const LIST_MARKER = /^(?:[●•▪◦‣⁃∙]|[(（]?\d{1,2}[)）.]|[①-⑳])\s+/u
+// "Paragraph 2:" before the given opening line of a writing task is a label as well.
+const LIST_MARKER = /^(?:[●•▪◦‣⁃∙]|[(（]?\d{1,2}[)）.]|[①-⑳]|Paragraph\s?\d{1,2}\s*[:：])\s+/u
 
 function quoteOpen(text) {
   const opens = (text.match(/“/g) || []).length
