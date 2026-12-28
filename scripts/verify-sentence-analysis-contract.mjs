@@ -82,6 +82,16 @@ check('a quote that starts at a clitic tokenizes as inside the sentence', (
 check('an opening single quote is not a clitic', tokenText("'sorry,' she said").join('|') === "'|sorry|,|'|she|said")
 const sentenceTexts = (text) => analysisSentences(text).map((sentence) => sentence.text.trim())
 check('titles do not end a sentence', sentenceTexts('Afraid of Mrs. Calloway, our librarian. In this book Dr. Petroski widens his view. Mr. and Mrs. Smith met Prof. Lee at St. Paul’s.').length === 3)
+check('an abbreviation inside a name does not end a sentence, one before a new sentence does', (
+  sentenceTexts('Bears live in the U.S. Their recovery pleased the U.S. Fish and Wildlife Service.').join('|')
+    === 'Bears live in the U.S.|Their recovery pleased the U.S. Fish and Wildlife Service.'
+  && sentenceTexts('The stamp was drawn by J.N. “Ding” Darling. It sold well.').length === 2
+  && sentenceTexts('It dates from 500 B. C. Yet people still read it.').length === 2
+))
+check('a question in quotes runs on into who asked it', (
+  sentenceTexts('“Where did you get that?” asked Kate. Nobody answered.').join('|') === '“Where did you get that?” asked Kate.|Nobody answered.'
+  && sentenceTexts('“Where is it?” Kate looked around.').length === 2
+))
 check('periods inside a quote do not end the outer sentence', (
   sentenceTexts('I read the message: “Out of order. Sorry.” I went home.').join('|') === 'I read the message: “Out of order. Sorry.”|I went home.'
   && sentenceTexts('“I came. I saw. I conquered,” he said. Then he left.').length === 2

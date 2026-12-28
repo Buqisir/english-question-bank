@@ -8,6 +8,25 @@ const QUOTE_LOOKAHEAD = 4
 // A quote that carries whole sentences is read one sentence at a time; short runs
 // ("I came. I saw. I conquered," he said) stay together.
 const QUOTED_SENTENCE_WORDS = 8
+// After U.S. or D.C. a capital is usually still the name (U.S. Fish and Wildlife Service); a common
+// opening word or a label ("Capacity:") starts a new sentence.
+const PLACE_END = /(?:^|[^\p{L}.])(?:U\. ?S\. ?A|U\. ?S|U\. ?K|U\. ?N|D\. ?C)\.\s*$/u
+const OPENER = /^\s*["“‘(]*(?:(?:The|An?|This|That|These|Those|There|Their|They|He|She|It|Its|His|Her|We|Our|You|Your|I|My|In|On|At|By|For|From|With|After|Before|During|Since|As|If|When|While|Where|What|Why|How|Who|Which|But|And|Or|So|Yet|Now|Then|Today|However|Although|Though|Because|Once|To|Not|No|Some|Many|Most|All|Each|Every|One|Two|Both|Another|Other|Such|Over|Under|Until|According|Recently|Finally)(?![\p{L}])|[\p{L} ]{1,20}[:：])/u
+// Initials run together (J.N., J.R.R.); clock times, degrees and eras are not names.
+const NAME_INITIALS_END = /(?:^|[^\p{L}.])(?!(?:[AaPp]\. ?[Mm]|A\. ?D|B\. ?C(?:\. ?E)?|M\. ?D|P\. ?S)\.\s*$)(?:\p{Lu}\.){2,3}\s*$/u
+const NUMBERED_END = /(?:^|[^\p{L}])(?:No|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)\.\s*$/u
+const STREET_END = /(?:^|[^\p{L}\d])\d+ [NSEW]\.\s*$/u
+function abbreviationJoins(piece, next) {
+  if (PLACE_END.test(piece)) return /^\s*["“‘]?\p{Lu}/u.test(next) && !OPENER.test(next)
+  if (NAME_INITIALS_END.test(piece)) return /^\s*["“‘]?\p{Lu}/u.test(next) && !OPENER.test(next)
+  if (/(?:^|[^\p{L}])Ph\.\s*$/u.test(piece)) return /^\s*D\./u.test(next)
+  if (NUMBERED_END.test(piece)) return /^\s*\d/u.test(next)
+  if (STREET_END.test(piece)) return /^\s*\p{Lu}/u.test(next)
+  // Spaced abbreviations before a comma or hyphen: "the U. S., such as".
+  return /(?:^|[^\p{L}])\p{Lu}\.\s*$/u.test(piece) && /^\s*\p{Lu}\.(?=$|[\s,;:)’'-])/u.test(next)
+}
+// “Where did you get that?” demanded …: the question ends, the sentence does not.
+const quoteRunsOn = (piece, next) => /[!?]\s*["”’']+\s*$/u.test(piece) && /^\s*(?:[(（—–-]\s*)?\p{Ll}/u.test(next)
 // A bullet or list number opening a passage paragraph is layout, not sentence content.
 // Single-letter enumerators are left alone so initials (J. K. Rowling) survive.
 const LIST_MARKER = /^(?:[●•▪◦‣⁃∙]|[(（]?\d{1,2}[)）.]|[①-⑳])\s+/u
@@ -76,8 +95,8 @@ export function analysisSentences(text) {
     while (last + 1 < raw.length) {
       const piece = slice(first, last)
       const next = text.slice(raw[last + 1].start, raw[last + 1].end)
-      const initial = (INITIAL_END.test(piece) && /^\s*\p{Lu}/u.test(next)) || (/(?:^|[^\p{L}])\p{Lu}\.\s*$/u.test(piece) && /^\s*\p{Lu}\.\s/u.test(next))
-      if ((TITLE_END.test(piece) || initial) && joinable(first, last + 1)) {
+      const initial = (INITIAL_END.test(piece) && /^\s*\p{Lu}/u.test(next) && (!OPENER.test(next) || !/\p{Ll}/u.test(piece) || /^\s*\p{Lu}\./u.test(next))) || (/(?:^|[^\p{L}])\p{Lu}\.\s*$/u.test(piece) && /^\s*\p{Lu}\.\s/u.test(next))
+      if ((TITLE_END.test(piece) || initial || abbreviationJoins(piece, next) || quoteRunsOn(piece, next)) && joinable(first, last + 1)) {
         last += 1
         continue
       }
