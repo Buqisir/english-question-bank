@@ -136,6 +136,17 @@ test('after an article a full dictionary turns a rarer whole word into a reminde
   assert.deepEqual(names(settleWords(run({ isKnown: null }), (word) => full.has(word))), names(run({ isKnown: (word) => full.has(word) })))
 })
 
+test('WS3: a word the full dictionary knows is no finding, asked now or after the scan', async () => {
+  const { dataQaIssues, settleWords } = await import('./lib-paper-qa.mjs')
+  const materialization = { groups: [{ family: 'reading', blocks: [], questions: [], writingTask: { material: ['We live onthe coast, a few inlaid with shells.'] } }], answers: [] }
+  const words = new Set(['we', 'live', 'on', 'the', 'coast', 'a', 'few', 'with', 'shells', 'in', 'laid'])
+  const isKnown = (word) => word === 'inlaid'
+  const found = (issues) => issues.filter(({ ruleId }) => ruleId === 'WS3.glued-words').map(({ level, message }) => `${level} ${/「([^」]+)」/u.exec(message)[1]}`)
+  assert.deepEqual(found(dataQaIssues(materialization, { words, isKnown })), ['fail onthe'])
+  assert.deepEqual(found(dataQaIssues(materialization, { words, isKnown: null })), ['fail onthe', 'candidate inlaid'])
+  assert.deepEqual(found(settleWords(dataQaIssues(materialization, { words, isKnown: null }), isKnown)), ['fail onthe'])
+})
+
 test('the walk rules on stored text: options, long paragraphs, titles, seven choices, page marks (BUB-679)', async () => {
   const { dataQaIssues } = await import('./lib-paper-qa.mjs')
   const paragraph = (blockId, text, role = 'body') => ({ kind: 'paragraph', role, blockId, content: [{ kind: 'text', text }] })

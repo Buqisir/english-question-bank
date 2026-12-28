@@ -24,3 +24,18 @@ test('review: a split word at any position, sentence-initial too; more abbreviat
   }
   assert.deepEqual(checkWordSplits('happy adj. able to smile; 5th Ave. and the shop; see www.abc.com. then it. iPhone', isWord), [])
 })
+
+test('BUB-679: glued words, a word glued to a number, a spaced ending and a spaced address', () => {
+  const known = new Set([...words, 'best', 'shot', 'is', 'to', 'from', 'between', 'people', 'degrees', 'under', 'october', 'laid', 'fox', 'sun', 'bed', 'gateway', 'with', 'floor', 'land', 'hens', 'scar', 'screen'])
+  const run = (text) => checkWordSplits(text, (word) => known.has(word.toLowerCase())).map((f) => [f.ruleId, f.level])
+  const all = (rule, level, texts) => { for (const text of texts) assert.deepEqual(run(text), [[rule, level]], text) }
+  all('WS3.glued-words', 'fail', ['live onthe “right” side'])
+  // Real words no list has, and names: a person looks.
+  all('WS3.glued-words', 'candidate', ['a few inlaid with', 'YOUR BEST SHOTIS OPEN TO', 'in ATHENS by', 'Toto was', 'TOBY was'])
+  all('WS4.glued-number', 'fail', ['leak on the18th floor', 'born between1997 and', 'Up to 3under 16s', 'rescued 237people', '12 to 18degrees below'])
+  all('WS4.glued-number', 'candidate', ['in October1972 –'])
+  all('WS1.split-word', 'fail', ['and there s a really', 'the fox’ s eyes', 'the boss’ s car', 'I’ m on'])
+  all('WS5.space-in-address', 'fail', ['at archaeological.org/ donate'])
+  assert.match(checkWordSplits('the boss’ s car', (word) => known.has(word))[0].message, /boss’ s」/u)
+  for (const text of ['Raúl and me', 'a sunbed', 'the 18th floor', 'at 38kHz and 5pm', 'www.the18.com/in1992', 'a 60in screen', 'Visit www.abc.org/ for more', 'http://www.tourism.gov/ to book', 'C919 and covid19', 'in the 1990s', 'see the.shotis@abc.com']) assert.deepEqual(run(text), [], text)
+})

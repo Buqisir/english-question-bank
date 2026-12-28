@@ -149,7 +149,9 @@ export function runPaperQa({ paperDir, products }) {
 // `doubt` is the word a finding rests on. Production has no full dictionary: the library scan runs there
 // without one and asks afterwards.
 const WHOLE_WORD = 4
-export const settleWords = (issues, isKnown) => issues.map((issue) => (issue.doubt?.length >= WHOLE_WORD && isKnown(issue.doubt) ? { ...issue, level: 'candidate' } : issue))
+// WS3 (glued words) rests on the whole token: a word the full dictionary knows is no finding.
+const GLUED = 'WS3.glued-words'
+export const settleWords = (issues, isKnown) => issues.filter((issue) => !(issue.ruleId === GLUED && isKnown(issue.doubt))).map((issue) => (issue.doubt?.length >= WHOLE_WORD && isKnown(issue.doubt) ? { ...issue, level: 'candidate' } : issue))
 function wordSplitIssues(materialization, words, isKnown) {
   const targets = enumerateSpellingTargets(materialization)
   const counts = new Map()
@@ -164,7 +166,7 @@ function wordSplitIssues(materialization, words, isKnown) {
       const key = issueKey({ ruleId: finding.ruleId, excerpt: finding.excerpt })
       // Duplicate representations (option text in two places) are one repair.
       if (!issues.has(key)) issues.set(key, { key, oldKey: issueKey({ ruleId: WORD_SPLIT_OLD_IDS[finding.ruleId], excerpt: finding.excerpt }), ruleId: finding.ruleId, level: finding.level,
-        message: `${finding.message}（${jsonPointer}；用 source-flags 的 source_mark 更正）`, ...(/^a$/iu.test(finding.halves?.[0] ?? '') ? { doubt: finding.halves[1] } : {}), excerpt: finding.excerpt, products: [{ product: 'data' }] })
+        message: `${finding.message}（${jsonPointer}；用 source-flags 的 source_mark 更正）`, ...(finding.ruleId === GLUED ? { doubt: finding.whole } : /^a$/iu.test(finding.halves?.[0] ?? '') ? { doubt: finding.halves[1] } : {}), excerpt: finding.excerpt, products: [{ product: 'data' }] })
     }
   }
   return isKnown ? settleWords([...issues.values()], isKnown) : [...issues.values()]

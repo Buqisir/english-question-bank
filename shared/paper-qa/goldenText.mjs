@@ -85,7 +85,7 @@ const TEXT_RULES = [
   { id: 'T3.no-space-after-punctuation', level: 'fail',
     // `e.g.`, `i.e.`, `a.m.`, `U.S.` keep their inner periods; only a lowercase/closing letter
     // followed by a capitalized word after a period, or any letter after , ; ! ? counts.
-    pattern: new RegExp(`(?<=[a-z)”’])[,;!?](?=[${LATIN}])|(?<=[a-z]{2}|[a-z${CJK}][)”’])\\.(?=[A-Z][a-z]|I\\b)`, 'gu'),
+    pattern: new RegExp(`(?<=[a-z)”’])[,;!?](?=[${LATIN}])|(?<=[a-z]{2}|[a-z${CJK}][)”’]|\\b(?:Mr|Ms|Dr|No))\\.(?=[A-Z][a-z]|I\\b)`, 'gu'),
     message: '英文标点后缺空格' },
   { id: 'T3.no-space-after-closing-quote', level: 'candidate',
     // 「readers’understanding」, 「“Yes”she said」. After any other letter the library has only names and borrowed
