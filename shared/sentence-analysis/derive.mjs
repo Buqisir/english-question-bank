@@ -233,7 +233,9 @@ export function connectorParts(analysis, connector) {
     if (clauses) return clauses.map(([from, to]) => range(from, to))
     // Only link recorded peer constituents; never guess phrase boundaries from words.
     const peers = analysis.units.filter(unit => unit.id !== connector.id && !unit.connector
-      && unit.layerId === connector.layerId && unit.role && unit.form !== 'coordination')
+      && unit.layerId === connector.layerId && unit.role && unit.role !== 'head' && unit.form !== 'coordination'
+      // An and inside "a bill or advertisement" never joins the words around that phrase.
+      && unit.parentId === connector.parentId)
     const before = peers.filter(unit => unit.spans.every(span => span.end <= at))
       .sort((a, b) => Math.max(...b.spans.map(span => span.end)) - Math.max(...a.spans.map(span => span.end)))
     const after = peers.filter(unit => unit.spans.every(span => span.start > at))
@@ -330,7 +332,10 @@ function connectorDescription(analysis, connector, brief = false) {
   // connector kind, and admitting a gap only reads as unfinished.
   if (connector.connector === 'coordinator') {
     if (!connector.parentId && firstToken(connector) === 0) return '承接上一句'
-    return target.id === connector.id ? '' : `${text} 连接${unitDisplayLabel(analysis, target)}`
+    if (target.id !== connector.id) return `${text} 连接${unitDisplayLabel(analysis, target)}`
+    // "sun and weather conditions": the words it joins are not units of their own.
+    const holder = indexUnits(analysis).get(connector.parentId)
+    return holder && holder.form !== 'clause' ? '连接前后并列的词' : ''
   }
   if (isComparisonConnector(analysis, connector)) return `${text} 用于比较结构`
   if (target.id === connector.id) return ''

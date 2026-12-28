@@ -982,7 +982,7 @@ from { opacity: 0; }
   align-items: safe center;
   height: 74px;
   box-sizing: border-box;
-  /* 换到行首的「看内部」底色往左让出 4，不被这里裁掉。 */
+  /* 键的焦点框比键大出 4，左边让出来，不被这里裁掉。 */
   margin-left: -4px;
   padding-left: 4px;
   overflow: auto;
@@ -1053,10 +1053,18 @@ from { opacity: 0; }
 .sa-detail-strip :is(.sa-bubble-docked, .sa-bubble-echo) > * { vertical-align: top; }
 /* 间距留在每一截的右边，换到下一行的才贴齐正文左缘。 */
 .sa-detail-strip :is(.sa-bubble-docked, .sa-bubble-echo) > :not(:last-child) { margin-right: 8px; }
-/* 讲解后面的键都只有字，跟在话后面读：按下以后名字自己会换（还原／看原句），不再垫底色
-   （Owner 2026-12-28：灰底的「看原句」多出一个阅读层级）。字贴着那 8 的间距，悬停的灰底往外让 4。 */
-.sa-detail-strip .sa-bubble-action { margin-left: -4px; padding-inline: 4px; color: var(--sa-muted); }
-.sa-detail-strip .sa-bubble-action:hover { color: var(--sa-ink); }
+/* 讲解后面的键是细边、没底色的胶囊，和难点标签同一种边：看得出能点，又不多出一种颜色
+   （Owner 2026-12-28：灰底多一个阅读层级；只有字又看不出能点）。按下以后名字自己会换（还原／看原句）。 */
+.sa-detail-strip .sa-bubble-action {
+  padding-inline: 8px;
+  box-sizing: border-box;
+  border: 1px solid var(--sa-label-edge);
+  border-radius: var(--eqb-radius-pill);
+  color: var(--sa-label-ink);
+  font-size: var(--sa-size-name);
+  line-height: 20px;
+}
+.sa-detail-strip .sa-bubble-action:hover { background: var(--sa-action-hover); color: var(--sa-ink); }
 .sa-subject-action[aria-pressed="true"] {
   background: var(--sa-reading);
   border: 1px dashed var(--sa-subject-edge);
