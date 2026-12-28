@@ -101,6 +101,7 @@ import { LISTENING_BASE_FILE, listeningBase } from './lib-listening-recording-ch
 import { buildPrintHtml } from '../../server/print-renderer.mjs'
 import { carriedFilesIssue, validateRemovedFiles } from '../../server/import-review/carriedFiles.mjs'
 import { NCK1_STAGED_ANALYSIS_FILES } from '../../server/import-review/nck1AnalysisProjection.mjs'
+import { createReviewFileCache, reviewFileCacheDirectory } from './lib-review-file-cache.mjs'
 import { LISTENING_REVIEW_FILE, listeningReviewSubject, validateListeningReview } from '../../server/paper-import/listeningReview.mjs'
 import { LISTENING_REVIEW_VERSION, assertListeningUploadBudget } from '../../shared/paper-canonical/listeningRuleEvidence.mjs'
 import { auditReviewFile } from '../../shared/import-storage/reviewFileRegistry.mjs'
@@ -237,7 +238,7 @@ function exactApprovalIdentity(approval, paperId) {
 // `init.timeoutMs` limits each request sent, not the wait for a deploy between two of them.
 async function api(
   pathname,
-  { timeoutMs, ...init } = {},
+  { timeoutMs, onData, ...init } = {},
   { allowNotFound = false, notFoundValue = null, binary = false, credential = 'agent', rawResponse = false, connection } = {},
 ) {
   const targetOrigin = connection?.origin ?? origin()
@@ -255,10 +256,12 @@ async function api(
   }))
   const contentType = response.headers.get('content-type') || ''
   if (binary && response.ok) {
-    return {
-      bytes: Buffer.from(await response.arrayBuffer()),
-      contentType,
+    const chunks = []
+    for await (const chunk of response.body ?? []) {
+      chunks.push(chunk)
+      onData?.()
     }
+    return { bytes: Buffer.concat(chunks), contentType }
   }
   const raw = rawResponse ? await response.text() : null
   if (rawResponse && response.ok) return raw
@@ -381,10 +384,14 @@ export async function uploadReviewBundle(paperDir, manifest, timelinePath = path
     return reconcileRevision(status, manifest, kind, lifecycle.baseline ?? manifest.expectedBaseRevisionId ?? null,
       strandedUploads(status, report, lifecycle.sourceReport))
   }
-  return uploadBundle({
+  const uploaded = await uploadBundle({
     paperDir, manifest, api, resolveReviewFile, timelinePath,
     localOrigin: local ? destination : null, ...(!local && { observe, concurrency: 1 }),
   }).catch(error => { if (local) throw error; throw new Error(`UNKNOWN: ${uploadFailureText(error)}`, { cause: error }) })
+  // The next repair starts from this revision: keep what was sent, so nobody downloads it again.
+  const cache = createReviewFileCache(reviewFileCacheDirectory(destination))
+  for (const file of manifest.files) cache.write(file, () => readFileSync(resolveReviewFile(paperDir, file.path)))
+  return uploaded
 }
 
 function removedFilesOption() {
@@ -1123,27 +1130,35 @@ export async function reviewCandidate(paperId, requestedRevisionId) {
   return revision
 }
 
-export async function downloadReviewFile(revision, file, signal) {
+export async function downloadReviewFile(revision, file, signal, onData) {
+  const cache = createReviewFileCache(reviewFileCacheDirectory(origin()))
+  const cached = cache.read(file)
+  if (cached) return cached
   const { bytes } = await api(
     `/api/import-agent-reviews/revisions/${encodeURIComponent(revision.id)}`
       + `/files?path=${encodeURIComponent(file.path)}`,
-    { signal }, { binary: true },
+    { signal, onData }, { binary: true },
   )
   if (bytes.byteLength !== file.byteLength || sha256(bytes) !== file.sha256) {
     fail(`Hydrated Review file changed in transit: ${file.path}`)
   }
+  cache.write(file, () => bytes)
   return bytes
 }
 
-async function retryHydrationRead(read) {
+// 90 s without any data, not 90 s in all: a large file over a busy line used to be cut off and
+// sent again from the start.
+export async function retryHydrationRead(read, idleMs = 90_000) {
   for (let attempt = 1; ; attempt++) {
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(new DOMException('No data arrived', 'TimeoutError')), idleMs)
     try {
-      return await read(AbortSignal.timeout(90_000))
+      return await read(controller.signal, () => timer.refresh())
     } catch (error) {
       if (attempt === 3 || !(error.name === 'TimeoutError' || error instanceof TypeError
         || [408, 429, 500, 502, 503, 504].includes(error.status))) throw error
       await new Promise(resolve => setTimeout(resolve, 1000 * attempt))
-    }
+    } finally { clearTimeout(timer) }
   }
 }
 
@@ -1201,7 +1216,7 @@ export async function hydrateReviewRevision(revision, paperDir, { resumeDirector
         const existing = readFileSync(filePath)
         if (existing.byteLength === file.byteLength && sha256(existing) === file.sha256) return
       }
-      const bytes = await read(signal => downloadReviewFile(revision, file, signal))
+      const bytes = await read((signal, onData) => downloadReviewFile(revision, file, signal, onData))
       mkdirSync(path.dirname(filePath), { recursive: true })
       writeFileSync(filePath, bytes)
     }

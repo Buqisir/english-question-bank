@@ -86,6 +86,7 @@
 | `sharedVersionFiles.test.mjs` (`server/paper-import/`) | BUB-527：同一份卷发新版时，相同的大文件没和旧版共用一份（存储盘涨得快），内容、大小或权限不对的却共用了，以及维护脚本改一个版本时连带改了别的版本 |
 | `share-version-files.test.mjs` (`scripts/maintenance/`) | BUB-527：旧版本之间共用文件的维护工具动了线上版本、改了内容、在备份或发布期间动手，中途停下留了残余，或退不回去 |
 | `backup-r2-content.test.mjs` | BUB-752：每日异地备份把同一份内容重复上传、旧文件在备份途中多了硬链接就被放过、R2 没给校验值或内容不对仍算备份完整、本地坏文件盖掉 R2 上好的那份，或一键退回后不是原来的做法 |
+| `lib-review-file-cache.test.mjs` (`scripts/import-pipeline/`) | BUB-752：取审卷原件时没变的文件又重下一遍（占满服务器出口）、缓存坏了或内容不对仍拿来用、线路慢时下到一半被掐断重来 |
 | `sourceReferenceFigureFiles.test.mjs` (`server/paper-import/`) | BUB-493 存储规则 S1/S2：写作配图分离存（`source-references/figures/<sha>.png`）后读回不逐字节一致、文件缺失/被改/改名仍放行、答案页 dataUrl 变化、登记表不收配图或仍收内嵌 base64、送审前没分离或误改已封存原样的 sidecar、发布目录多写/少写配图 |
 | `verify-figure-block.mjs` | BUB-619 图形块：坏数据或对不上的构件引用没被拒收、编译时丢了构件、卷面或手机上字出框、打印占的地方和原图不一样、打印带出高亮层，以及没有图形块的卷打印被改动 |
 | `verify-review-compatibility.mjs` | Review 兼容性判定错误 |
