@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
   BLOCK_PLANNER_VERSION, NO_LISTENING_TIERS, applicationHeightNeeded, blankInBox, blockHeight, boxGrowth, findSpill, growBoxes, lastTryFor, lowestLeading, makeApplicationRoom, planBlockStudentPdf, raiseLeading, roomInBlocks, sameLayout, searchSmallPrint, solveBlockPlan, splitUnits, validateBlockPlan, writingLayouts, tierForLeading,
-} from './blockStudentPdf.mjs'
+  withoutOpeningTitle } from './blockStudentPdf.mjs'
 
 const strict = NO_LISTENING_TIERS.find(tier => tier.tier === 'strict')
 const flex15 = NO_LISTENING_TIERS.find(tier => tier.tier === 'flex15')
@@ -451,6 +451,29 @@ test('recovered: only the two known rules, never empty', () => {
     blocks: [{ fromGroupId: 'a', toGroupId: 'b', pages: 8, lineHeightPt: 14.5 }] }
   assert.doesNotThrow(() => validateBlockPlan(plan, 'noListening8'))
   for (const recovered of [[], ['page'], 'spill', true]) assert.throws(() => validateBlockPlan({ ...plan, recovered }, 'noListening8'))
+})
+
+test('有听力大字: a body planned again behind the listening pages does not count the paper title', () => {
+  const html = '<body><header class="canonical-paper-opening" data-x><h1>卷名</h1><ol><li>注意</li></ol></header>\n<section class="question-group" data-canonical-group-id="a"><header>A</header></section></body>'
+  const without = withoutOpeningTitle(html)
+  assert.equal(without, html.replace('<h1>卷名</h1><ol><li>注意</li></ol>', ''))
+  assert.deepEqual(splitUnits(without).units.map(unit => unit.id), ['a'])
+})
+
+test('有听力大字: the planner itself plans the body again without the paper title', async () => {
+  const section = (id, type) => `<section class="question-group" data-canonical-group-id="${id}" data-canonical-group-type="${type}">x</section>`
+  const paper = body => `<html><head><style>@page{margin: 21mm 24mm 24mm 24mm;}</style></head><body><header class="canonical-paper-opening"><h1>卷名</h1></header>${body}</body></html>`
+  const bodyHtml = paper(section('a', 'reading'))
+  const bodyRenders = []
+  const render = async text => {
+    if (!text.includes('data-canonical-group-type="listening"')) { bodyRenders.push(text); throw new Error('body measured') }
+    return text.includes('data-pdf-block="1"') ? { inspection: { heights: { 0: 400, 1: 400 }, area: 952 } } : { inspection: 0 }
+  }
+  // 13 body pages pass the 12-page limit, so the body is planned again at once.
+  await assert.rejects(planBlockStudentPdf(paper(section('l1', 'listening') + section('l2', 'listening') + section('a', 'reading')), { edition: 'listeningComfort', render, bodyHtml,
+    noListeningPlan: { planner: 'block-student-pdf-v1', edition: 'noListening8', tier: 'strict', pageCount: 13, answerBoxHeightsMm: {}, blocks: [{ fromGroupId: 'a', toGroupId: 'a', pages: 13, lineHeightPt: 16 }] } }), /body measured/)
+  assert.ok(bodyRenders.some(text => text.includes('class="canonical-paper-opening"')))
+  assert.ok(!bodyRenders.some(text => text.includes('卷名')))
 })
 
 // 漳州 2026-05 in small, through the real planner: A+B need three pages together

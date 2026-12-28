@@ -103,16 +103,34 @@ function pagedjsPolyfillSource() {
   if (pagedjsSource) return pagedjsSource
   const source = readFileSync(resolvePagedjsPolyfillPath(), 'utf8')
   const tick = /this\.tick ?= ?requestAnimationFrame/g
-  const matches = source.match(tick) || []
-  if (matches.length !== 1) {
-    throw Object.assign(new Error(`paged.js queue tick not found exactly once (${matches.length}); pagedjs changed?`),
-      { code: 'RENDERER_MISSING' })
-  }
   const scheduler = '(function(){var c=new MessageChannel(),q=[];c.port1.onmessage=function(){var f=q.shift();f&&f()};'
     + 'return function(f){q.push(f);c.port2.postMessage(0)}})()'
-  pagedjsSource = source.replace(tick, `this.tick=${scheduler}`)
+  pagedjsSource = replaceOnce(source, tick, `this.tick=${scheduler}`, 'queue tick')
   return pagedjsSource
 }
+
+function replaceOnce(source, pattern, replacement, name) {
+  const matches = source.match(pattern) || []
+  if (matches.length !== 1) {
+    throw Object.assign(new Error(`paged.js ${name} not found exactly once (${matches.length}); pagedjs changed?`),
+      { code: 'RENDERER_MISSING' })
+  }
+  return source.replace(pattern, () => replacement)
+}
+
+// paged.js 0.4.3 takes every element with a style attribute for a hidden one
+// (its filter only spares those that set another display), so a heading's
+// break-after: avoid skips the native table or sized figure right behind it and
+// lands on the question after. A page end at that question then pushed the whole
+// passage to the next page, or left it overflowing. Only the block products get
+// the fix: older products replay saved plans that were made with the bug.
+let blockPagedjsSource = null
+function blockPagedjsPolyfillSource() {
+  blockPagedjsSource ??= replaceOnce(pagedjsPolyfillSource(), /querySelectorAll\("\[style\]"\)/g,
+    `querySelectorAll('[style*="display:none"],[style*="display: none"]')`, 'inline-style filter')
+  return blockPagedjsSource
+}
+const isBlockProduct = html => html.includes('<style data-pdf-block-product="')
 
 // Spike used the same ceiling (spike-pagedjs-gate.mjs); real renders finish
 // in ~130ms of that budget, so this is slack for a cold/loaded machine, not
@@ -152,7 +170,7 @@ export async function renderPaginatedPaper(printHtml, {
   if (!serializeHtml && onSerialized) {
     throw new Error('renderPaginatedPaper: serializeHtml:false cannot call onSerialized')
   }
-  const polyfillSource = pagedjsPolyfillSource()
+  const polyfillSource = isBlockProduct(printHtml) ? blockPagedjsPolyfillSource() : pagedjsPolyfillSource()
 
   return withChromiumPage(async (page) => {
     // Paper fonts load by URL from verified in-memory bytes, not as ~32 MB of

@@ -249,7 +249,7 @@ test('BUB-553: a build runs in a child process; its errors come back and its tem
   utimesSync(path.join(root, `${UPGRADE_PACK_TEMP_PREFIX}old`), old, old)
   assert.equal(await sweepUpgradePackTempDirs({ root, olderThanMs: 600_000 }), 1)
   assert.deepEqual(readdirSync(root).sort(), [`${UPGRADE_PACK_TEMP_PREFIX}new`, 'other'])
-  assert.deepEqual(upgradePackChildConfig({}), { heapMb: 1536, deadlineMs: 1_200_000 })
+  assert.deepEqual(upgradePackChildConfig({}), { heapMb: 1536, deadlineMs: 600_000 })
   assert.throws(() => upgradePackChildConfig({ EQB_PDF_PACK_HEAP_MB: '64' }), /EQB_PDF_PACK_HEAP_MB/)
 })
 
@@ -286,10 +286,41 @@ test('BUB-553 step 0: the child makes the worker\'s exact student print HTMLs fr
     assertIdentity: () => { throw Object.assign(new Error('mismatch'), { code: 'IMPORT_REVIEW_PROJECTION_MISMATCH' }) } }),
   config: () => ({ heapMb: 1536, deadlineMs: 600_000 }) })
   await assert.rejects(refusing(revisionId)(), { code: 'IMPORT_REVIEW_PROJECTION_MISMATCH' })
+  // A build that fails while another measuring render runs answers with its error, not at the deadline.
+  const { runUpgradePackChild } = await import('./pdfUpgradePackChild.mjs')
+  const tooTall = html => html.toString().replace('</head>', '<style>.canonical-options{height:4000px!important}</style></head>')
+  const failed = Date.now()
+  await assert.rejects(runUpgradePackChild({ plain: Buffer.from(tooTall(child.plain)), full: tooTall(child.full), heapMb: 1536, deadlineMs: 45_000,
+    root: path.join(root, 'too-tall') }), error => { assert.equal(error.timedOut, undefined, error.message); return /超出排版/.test(error.message) })
+  assert.ok(Date.now() - failed < 45_000)
   // A child that does not finish in time is stopped and the build answers 500, never hangs.
   // (A small heap cap is not a reliable way to kill it: this fixture fits in 128 MB on CI.)
   const stalled = childRevisionBuilder({ source: id => store.revisionTaskSource(id), config: () => ({ heapMb: 1536, deadlineMs: 1 }) })
-  await assert.rejects(stalled(revisionId)(), { code: 'PDF_UPGRADE_PACK_CHILD_FAILED', status: 500, timedOut: true })
+  const { captureLogLines } = await import('../observability.mjs')
+  const lines = []
+  const restore = captureLogLines(line => lines.push(JSON.parse(line)))
+  try {
+    await assert.rejects(stalled(revisionId)(), { code: 'PDF_UPGRADE_PACK_CHILD_FAILED', status: 500, timedOut: true })
+  } finally { restore() }
+  assert.deepEqual(lines.filter(line => line.ev === 'pdf-upgrade-pack-timeout').map(line => [line.revisionId, line.deadlineMs]), [[revisionId, 1]])
+})
+
+test('a heading keeps with the styled table behind it, not with the question after the table', async () => {
+  const { renderPaginatedPaper } = await import('../draft-paper/paginationRenderer.mjs')
+  const { closeChromiumPool } = await import('../draft-paper/chromiumPool.mjs')
+  // The table ends the page; the question after it opens the next one.
+  const html = marker => `<!doctype html><html><head><style>@page{size:A4;margin:20mm}body{margin:0}h3,p,table{margin:0}
+.letter,h3{height:20px;break-after:avoid}table{height:100px}.q{height:100px;break-inside:avoid}</style>${marker}</head><body>
+<div class="letter">A</div><div><p style="height:760px">Text</p><h3>Costs</h3><table style="width:100%"><tr><td>x</td></tr></table></div>
+<div class="q">21</div><div class="q">22</div></body></html>`
+  const pages = async marker => (await renderPaginatedPaper(html(marker), { generatePdf: false,
+    inspect: page => page.evaluate(() => [...document.querySelectorAll('.pagedjs_page')].map(sheet =>
+      [...sheet.querySelectorAll('.letter,h3,table,.q')].map(node => node.className || node.localName).join(' '))) })).inspection
+  try {
+    assert.deepEqual(await pages('<style data-pdf-block-product="student-block-v1"></style>'), ['letter h3 table', 'q q'])
+    // Other products replay plans made with the paged.js fault, so theirs stays.
+    assert.deepEqual(await pages(''), ['letter', 'h3 table q', 'q q'])
+  } finally { await closeChromiumPool() }
 })
 
 test('BUB-553: the API charges its own memory to main from start-up; memory.low is opt-in and must fit; nothing else changes', async () => {

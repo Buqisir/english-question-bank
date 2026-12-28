@@ -34,7 +34,7 @@ function childError(message, details = {}) {
 export function upgradePackChildConfig(env = process.env) {
   return Object.freeze({
     heapMb: budget(env, 'EQB_PDF_PACK_HEAP_MB', 1536, 128, 4096),
-    deadlineMs: budget(env, 'EQB_PDF_PACK_DEADLINE_MS', 1_200_000, 1_000, 3_600_000),
+    deadlineMs: budget(env, 'EQB_PDF_PACK_DEADLINE_MS', 600_000, 1_000, 3_600_000),
   })
 }
 
@@ -168,6 +168,8 @@ export async function runUpgradePackChild({ plain, full, job = null, check = () 
       const timeoutError = () => childError(`超过 ${Math.round(deadlineMs / 1000)} 秒未完成`, { timedOut: true })
       const timer = setTimeout(() => {
         timedOut = true
+        // The caller has often given up by now, so the log is the only trace.
+        logEvent('pdf-upgrade-pack-timeout', { revisionId: job?.revision?.id, deadlineMs, replied: Boolean(reply), stderrTail: stderr.trim().slice(-1_000) })
         stop()
         setTimeout(() => finish(timeoutError()), STOP_GRACE_MS + 5_000).unref?.()
       }, deadlineMs)
@@ -288,4 +290,8 @@ if (process.argv[2] === '--child' && process.send) {
   })
   await childMain(process.argv[3])
   process.disconnect()
+  // A failed build can leave a parallel measuring render behind; it launches
+  // Chromium again after the pool closed and would keep this process, and the
+  // build lock, until the deadline (Zhenhai 2026-05, 20 minutes).
+  process.exit()
 }

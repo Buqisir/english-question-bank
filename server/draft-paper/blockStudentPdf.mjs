@@ -1108,7 +1108,15 @@ function comfortBodyTiers(budget, keepBox) {
   return comfortYieldTiers(tiers, () => budget, budget, keepBox)
 }
 
-async function planListeningComfort(html, render, noListeningPlan, bodyHtml = null, basePlan = null) {
+// Behind the listening pages the body starts without the paper title, so a body
+// planned again for this edition must not count the title's height either.
+export function withoutOpeningTitle(html) {
+  const start = html.indexOf('>', html.indexOf('<header class="canonical-paper-opening"')) + 1
+  return html.slice(0, start) + html.slice(html.indexOf('</header>', start))
+}
+
+async function planListeningComfort(html, render, noListeningPlan, plainHtml = null, basePlan = null) {
+  const bodyHtml = plainHtml && withoutOpeningTitle(plainHtml)
   const parts = splitUnits(styledBase(html, 'listeningComfort', STANDARD_BOX))
   assertListening(parts, true)
   if (noListeningPlan?.planner !== BLOCK_PLANNER_VERSION || noListeningPlan.edition !== 'noListening8') {
