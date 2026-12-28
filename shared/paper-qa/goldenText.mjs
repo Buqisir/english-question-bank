@@ -9,7 +9,7 @@
 
 import { looksLikeTitle } from './dataText.mjs'
 
-export const GOLDEN_TEXT_RULES_VERSION = 'golden-text-rules-v5'
+export const GOLDEN_TEXT_RULES_VERSION = 'golden-text-rules-v6'
 
 const LATIN = 'A-Za-z'
 const CJK = '\\u3400-\\u9fff'
@@ -94,8 +94,30 @@ const TEXT_RULES = [
     message: '疑似复数所有格或后引号后缺空格，例如「readers’understanding」' },
   { id: 'T3.space-inside-currency', level: 'fail', pattern: /(?<=[£$€¥]\d{1,6})\. (?=\d{2}\b)/gu,
     message: '金额小数点后多空格，例如「£9. 15」' },
-  { id: 'T3.space-inside-thousands', level: 'candidate', pattern: /(?<=\b\d{1,3}), (?=\d{3}\b(?![,.]?\d))/gu,
-    message: '疑似千分位里多空格，例如「800, 000」' },
+  { id: 'T3.space-inside-thousands', level: 'fail', pattern: /(?<=\b\d{1,3}), (?=\d{3}\b(?![,.]?\d))/gu,
+    message: '千分位里多空格，例如「800, 000」；本来是两个数的不改' },
+  { id: 'T3.space-inside-address', level: 'fail',
+    // 「Volunteer. gov」, 「name@nps. gov」, 「zoom. us/j/」.
+    pattern: /(?<=[A-Za-z]{2})\. (?=(?:gov|com|org|net|edu)(?![A-Za-z])|[a-z]{2}\/)|(?<=@[A-Za-z0-9-]+)\. (?=[a-z]{2,3}(?![A-Za-z]))/gu,
+    message: '网址或邮箱的点后多空格' },
+  { id: 'T3.no-space-before-opening-quote', level: 'fail', pattern: new RegExp(`(?<=[${LATIN}][,.;:!?])“(?=[${LATIN}_])`, 'gu'),
+    message: '标点和后面的前引号之间缺空格，例如「he said,“Yes」' },
+  { id: 'T3.space-inside-quotes', level: 'fail', pattern: new RegExp(`(?<=“) (?=[${LATIN}])|(?<=[${LATIN}][,.!?]) (?=”)`, 'gu'),
+    message: '引号内侧多空格，例如「“Sold. ”」' },
+  { id: 'T3.no-space-before-bracket', level: 'fail',
+    // 「the Song Dynasty(960—1279)」. Optional letters (「actor(s)」, 「model(l)ing」, 「child(ren)」) stay joined.
+    pattern: new RegExp(`(?<=[${LATIN}]{3}[,.!?]?)\\((?!(?:es|ed|ing|al|ly|ren|men|\\d{1,2}|Q\\d+)\\))(?=[${LATIN}0-9][^()]*[${LATIN}0-9+%₀-₉)][^()]*\\)(?![${LATIN}]))`, 'gu'),
+    message: '英文括号前缺空格，例如「large language model(LLM)」' },
+  { id: 'T3.doubled-stop', level: 'fail',
+    // 「5 p.m..」, 「so..」, 「questions,.」. Three dots or more are an ellipsis.
+    pattern: /(?<=[A-Za-z0-9”’)] ?)(?:\.\.(?!\.)|,\.(?!\d)|,,|;;)/gu,
+    message: '标点重复或省略号不全，例如「5 p.m..」「so..」' },
+  { id: 'T7.capital-after-comma', level: 'candidate',
+    // 「falling down, It was」. He and Then may be surnames, so a person decides.
+    pattern: /(?<=[a-z]{2}), (?=(?:He|She|It|We|They|If|As|Then|But|And|There) [a-z])/gu,
+    message: '疑似逗号后面另起了一句（He、Then 可能是人的姓）' },
+  { id: 'T7.capital-after-quoted-comma', level: 'fail', pattern: /(?<=[a-z],” )(?=(?:He|She|It|We|They) [a-z])/gu,
+    message: '引语以逗号结尾，后面的 He、She、It 改小写；是姓 He 的不改' },
   { id: 'T3.space-before-punctuation', level: 'fail',
     // "the __47__ ." – a space before a closing English mark (also after a blank's number).
     // A spaced ellipsis 「But . . . it」 is how some books print it.
@@ -150,6 +172,13 @@ export function addressSpans(text) {
 }
 export const insideAddress = (spans, index) => spans.some(({ start, end }) => start <= index && index < end)
 
+// 「at 7, 200 people」, 「Room 12, 300 Main Street」 and 「May 12, 300 people」 are two numbers, and closing that space
+// makes a wrong one. Only three zeros, a currency sign or a word such as 「more than」 says it is one number.
+function isSpacedThousand(text, comma) {
+  return /^, 000/u.test(text.slice(comma)) || /[£$€¥] ?\d+$/u.test(text.slice(0, comma))
+    || /(?<!\bat )\b(?:about|over|than|nearly|almost|last|approximately|roughly) \d+$/iu.test(text.slice(0, comma))
+}
+
 // Words where a doubled form is ordinary English.
 const DOUBLE_OK = new Set(['that', 'had', 'is', 'do', 'bye', 'very', 'so', 'no', 'knock', 'well', 'ha', 'oh'])
 
@@ -168,12 +197,14 @@ export function checkGoldenText(text, { rendered = true, pairQuotes = true } = {
       if (rule.id === 'T7.doubled-word' && (DOUBLE_OK.has(match[1].toLowerCase())
         || match[0].split(' ').every((word) => /^[A-Z]/u.test(word)))) continue
       if (rule.id.startsWith('T3.') && insideAddress(addresses, match.index)) continue
+      if (rule.id === 'T3.no-space-before-bracket' && /^\S+$/u.test(value.trim())) continue
       if (/hyphen-joined|after-hyphen/u.test(rule.id) && hyphenIsFine(value, match)) continue
       const length = Math.max(1, match[0].length)
+      const twoNumbers = rule.id === 'T3.space-inside-thousands' && !isSpacedThousand(value, match.index)
       // 「Ji-a」 may be a name: a person decides. 「New York-a city」 stays a dash.
       const maybeName = rule.id === 'T2.hyphen-joined-dash' && /(?<![A-Za-z])[A-Z][a-z]{1,2}$/u.test(value.slice(0, match.index))
         && /^-a\b/u.test(value.slice(match.index))
-      findings.push({ ruleId: maybeName ? `${rule.id}-suspect` : rule.id, level: maybeName ? 'candidate' : rule.level, index: match.index, length,
+      findings.push({ ruleId: maybeName ? `${rule.id}-suspect` : rule.id, level: maybeName || twoNumbers ? 'candidate' : rule.level, index: match.index, length,
         excerpt: excerptAt(value, match.index, length), message: rule.message })
     }
   }
@@ -190,6 +221,25 @@ export function unbalancedQuotes(paragraph) {
   const index = Math.max(0, paragraph.search(open > close ? /“/u : /”/u))
   return [{ ruleId: 'T7.unbalanced-quotes', level: 'candidate', index, length: 1,
     excerpt: excerptAt(paragraph, index, 1), message: `弯双引号不成对（“ ${open} 个，” ${close} 个）` }]
+}
+
+// A quote mark facing the wrong way: a second “ before the first one closed, or a ” that nothing opened
+// (「the” speaking. “」). One stored paragraph at a time; a quote that began in an earlier paragraph also
+// shows up here, so a person decides. Minutes and seconds (4’33”) are no quotes.
+export function checkQuoteDirection(paragraph) {
+  const text = String(paragraph ?? '')
+  if (text.includes('"')) return []
+  let open = false
+  for (const mark of text.matchAll(/[“”]/gu)) {
+    if (mark[0] === '”' && /\d[’′]\d{1,2}$/u.test(text.slice(0, mark.index))) continue
+    const opens = mark[0] === '“'
+    if (opens === open) {
+      return [{ ruleId: 'T7.quote-direction', level: 'candidate', index: mark.index, length: 1, excerpt: excerptAt(text, mark.index, 1, 24),
+        message: '疑似引号方向印反或缺一半，对照原卷；引语跨段的不用改' }]
+    }
+    open = opens
+  }
+  return []
 }
 
 const TERMINAL = /[.!?:;…"”’)\]—–]$/u
