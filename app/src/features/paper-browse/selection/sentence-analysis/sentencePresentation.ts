@@ -181,7 +181,7 @@ export function visibleConnectors(analysis: SentenceAnalysisV1, scopeId: string 
   return analysis.units.filter(unit => unit.connector && (ids.has(unit.id) || ids.has(connectorTarget(analysis, unit).id)))
 }
 
-export type LegendRole = 'trunk' | 'object' | 'complement' | 'attributive' | 'adverbial' | 'connector'
+export type LegendRole = GrammarFilter
 
 const legendUnits = (analysis: SentenceAnalysisV1, scopeId: string | null) =>
   [...visibleRoleUnits(analysis, scopeId), ...visibleConnectors(analysis, scopeId)]
@@ -194,7 +194,7 @@ function rolesOf(units: Unit[]) {
   const roles = new Set<LegendRole>()
   for (const unit of units) {
     if (unit.connector) roles.add('connector')
-    if (unit.role === 'subject' || unit.role === 'predicate') roles.add('trunk')
+    if (unit.role === 'subject' || unit.role === 'predicate') roles.add(unit.role)
     const role = lineRole(unit)
     if (role === 'object' || role === 'adverbial' || role === 'attributive' || role === 'complement') roles.add(role)
   }
@@ -219,7 +219,7 @@ export function legendItems(sentence: SentenceAnalysisV1, scopeId: string | null
   const surface = legendRolesIn(sentence, null)
   const here = legendRolesIn(sentence, scopeId)
   const whole = sentenceLegendRoles(sentence)
-  const order = (['trunk', 'object', 'complement', 'attributive', 'adverbial', 'connector'] as const).filter(role => whole.has(role))
+  const order = (['subject', 'predicate', 'object', 'complement', 'attributive', 'adverbial', 'connector'] as const).filter(role => whole.has(role))
   return [...order.filter(role => surface.has(role)), ...order.filter(role => !surface.has(role))]
     .map(role => ({ role, shown: surface.has(role) || here.has(role) }))
 }
@@ -284,7 +284,7 @@ export function relationFallback(analysis: SentenceAnalysisV1, kind: string, tar
 }
 
 export const ROLE_LABELS: Record<GrammarFilter, string> = {
-  trunk: '主语和谓语', subject: '主语', predicate: '谓语', object: '宾语／表语', adverbial: '状语', attributive: '定语', complement: '补语', connector: '连接词',
+  subject: '主语', predicate: '谓语', object: '宾语／表语', adverbial: '状语', attributive: '定语', complement: '补语', connector: '连接词',
 }
 
 // Keep grammatical roles intact: predicatives remain 表语, not 主补/宾补.
@@ -299,7 +299,7 @@ export function lineRole(unit: Unit): LineKind | null {
 export function matchesGrammarFilter(unit: Unit, filter: GrammarFilter) {
   if (filter === 'connector') return Boolean(unit.connector)
   const role = lineRole(unit)
-  return filter === 'trunk' ? role === 'subject' || role === 'predicate' : role === filter
+  return role === filter
 }
 
 /** 图例选中一类时，这一层里属于这一类的单元。 */

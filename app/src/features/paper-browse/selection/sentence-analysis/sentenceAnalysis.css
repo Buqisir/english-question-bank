@@ -807,7 +807,6 @@ from { opacity: 0; }
 .sa-legend-stroke:is([data-kind="adverbial"], [data-kind="attributive"]) path { opacity: .6; }
 .sa-legend-item[aria-pressed=true] .sa-legend-stroke path { opacity: 1; }
 .sa-legend-item:not(:disabled) .sa-legend-stroke[data-kind="connector"] path { stroke: var(--sa-label-ink); stroke-width: 2; }
-.sa-legend-pair { display: flex; gap: 18px; }
 .sa-legend-part { display: flex; flex-direction: column; align-items: center; transition: color var(--sa-read) var(--sa-ease-read); }
 .sa-legend-part path { transition: opacity var(--sa-read) var(--sa-ease-read), stroke-width var(--sa-read) var(--sa-ease-read); }
 .sa-legend-part [data-other] { color: var(--sa-quiet); }
@@ -1176,6 +1175,5 @@ from { opacity: 0; }
   .sa-legend { gap: 0; }
   .sa-legend-item { padding-left: 4px; padding-right: 4px; }
   .sa-legend-stroke { width: 26px; }
-  .sa-legend-pair { gap: 8px; }
   .sa-detail-row > .sa-legend { margin-left: -4px; }
 }

@@ -498,16 +498,14 @@ try {
   }
   await page.getByRole('button', { name: '查看定语', exact: true }).click()
   check('clicking a selected legend resets the role filter', await page.locator('.sa-legend-item[aria-pressed="true"]').count() === 0)
-  await page.getByRole('button', { name: '查看主语和谓语', exact: true }).click()
-  await page.waitForFunction(() => {
-    const lines = [...document.querySelectorAll('.sa-underline[data-active]')]
-    return lines.length > 0 && lines.every(node => ['subject', 'predicate'].includes(node.dataset.kind))
-  })
-  check('the subject-predicate legend selects both roles together without an arc',
-    await page.locator('[data-sa-line="subject"]').count() > 0
-    && await page.locator('[data-sa-line="predicate"]').count() > 0
-    && await page.getByRole('button', { name: '查看主语和谓语', exact: true }).getAttribute('aria-pressed') === 'true'
-    && await page.locator('[data-sa-relation], .sa-legend-link').count() === 0)
+  for (const [label, kind] of [['主语', 'subject'], ['谓语', 'predicate']]) {
+    await page.getByRole('button', { name: `查看${label}`, exact: true }).click()
+    await page.waitForFunction((expected) => {
+      const lines = [...document.querySelectorAll('.sa-underline[data-active]')]
+      return lines.length > 0 && lines.every((node) => node.dataset.kind === expected)
+    }, kind)
+    check(`the ${label} legend lights its own role alone, without an arc`, await page.locator('.sa-legend-item[aria-pressed="true"]').count() === 1 && await page.locator('[data-sa-relation], .sa-legend-link').count() === 0)
+  }
   await page.getByRole('button', { name: 'which：定语从句', exact: true }).click()
   check('a clause selection clears the previous legend filter', await page.locator('.sa-legend-item[aria-pressed="true"]').count() === 0)
   await page.getByRole('button', { name: '定位主句', exact: true }).click()
