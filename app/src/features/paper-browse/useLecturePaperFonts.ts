@@ -32,14 +32,21 @@ export function useLecturePaperFonts(
       const missing = new Map<string, PaperFontAsset>()
       let visiblePaperText = false
       const range = document.createRange()
+      const faces = new Map<Element, { bold: boolean; italic: boolean } | null>()
       const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
       for (let node = walker.nextNode(); node; node = walker.nextNode()) {
         const element = node.parentElement
         const text = node.textContent
         if (!element || !text?.trim()) continue
-        const style = getComputedStyle(element)
-        if (style.visibility !== 'visible' || !/EQB (Termes|Source Han Serif)/.test(style.fontFamily)) continue
-        const run = { text, bold: Number(style.fontWeight) >= 600, italic: /^(italic|oblique)/.test(style.fontStyle) }
+        let face = faces.get(element)
+        if (face === undefined) {
+          const style = getComputedStyle(element)
+          face = style.visibility !== 'visible' || !/EQB (Termes|Source Han Serif)/.test(style.fontFamily) ? null
+            : { bold: Number(style.fontWeight) >= 600, italic: /^(italic|oblique)/.test(style.fontStyle) }
+          faces.set(element, face)
+        }
+        if (!face) continue
+        const run = { text, ...face }
         // Opening the lecture scans the whole paper in one click, and nearly all
         // of it is ready. Only text still missing a face, or text that can clear
         // an earlier failure, needs the costlier look at whether it is painted.

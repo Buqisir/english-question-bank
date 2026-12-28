@@ -102,9 +102,13 @@ export function usePaperRail({ railParts, effectiveActiveAnchor, asset, loading,
     const rail = railNavRef.current
     if (!rail) return
 
+    // 同一个值不再设一遍：开讲评时目录的宽在变，这里会连着叫，设一样的值 React 也可能把整页多画一次。
+    let centered: boolean | null = null
     const syncRailVerticalCenter = (): void => {
-      const maxHeight = window.innerHeight - 48
-      setRailVerticallyCentered(rail.scrollHeight <= maxHeight)
+      const next = rail.scrollHeight <= window.innerHeight - 48
+      if (next === centered) return
+      centered = next
+      setRailVerticallyCentered(next)
     }
 
     syncRailVerticalCenter()

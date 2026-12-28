@@ -66,8 +66,9 @@
   flex: none;
   margin-bottom: 7px;
   overflow: hidden;
-  font-size: 15px;
-  font-weight: 600;
+  /* 整块只用两种字：组名和栏头同一种（16 粗），其余 14。每多一种字号，黑板第一次放进来就多排一次字。 */
+  font-size: 16px;
+  font-weight: 700;
   line-height: 1.4;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -117,7 +118,7 @@
   background: transparent;
   color: inherit;
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
   cursor: pointer;
   transition: background-color var(--motion-state), color var(--motion-state);
 }
@@ -161,7 +162,7 @@
   flex: 1;
   place-items: center;
   margin: 0 0 14px;
-  font-size: 16px;
+  font-size: 14px;
 }
 
 /* 教鞭：杆绕着爪子转，指得远近靠横向拉伸；爪子后面只露 --otter-board-tail 这么长，不碰到脖子和脸。

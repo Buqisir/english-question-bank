@@ -95,7 +95,7 @@
 /* 讲评栏和纸同步（全站过渡二期 BUB-500，方案 R5）：开讲评时纸让位 184px、讲评栏从右边同样 184px 跟着进来并淡入，
    同一帧起步、同一条曲线、同一个时长；合上反过来，快一档（-exit）。184 > 64，走「大位移」档。
    演示站要和卷行展开分开调手感时，在 .paper-browse-page 上就近改 --motion-travel-large(-exit)，不另起名字。
-   起止状态由 PaperBrowsePage 的 data-lecture-motion 切（before → shown → leaving），过渡写在下面。 */
+   起止状态由 PaperBrowsePage 的 data-lecture-motion 切（enter / shown → leaving），过渡写在下面。 */
 /* BUB-522：两栏以后，关着讲评时纸居中要挪 (410 + 24) / 2 = 217px（原来三栏是 (440 − 72) / 2 = 184）。 */
 .paper-browse-page {
   --pb-lecture-shift: 217px;
@@ -115,13 +115,21 @@
     transition: translate var(--motion-travel-large-exit), opacity var(--motion-travel-large-exit);
   }
 
-  .paper-browse-lecture-panel[data-lecture-motion='shown'] {
+  .paper-browse-lecture-panel:is([data-lecture-motion='enter'], [data-lecture-motion='shown']) {
     transition: translate var(--motion-travel-large), opacity var(--motion-travel-large);
   }
 
-  .paper-browse-lecture-panel:is([data-lecture-motion='before'], [data-lecture-motion='leaving']) {
+  .paper-browse-lecture-panel[data-lecture-motion='leaving'] {
     translate: var(--pb-lecture-shift) 0;
     opacity: 0;
+  }
+
+  /* 起点写在样式里，不用先量一次再换状态：省一次整页重画和一次逼出来的排版。 */
+  @starting-style {
+    .paper-browse-lecture-panel[data-lecture-motion='enter'] {
+      translate: var(--pb-lecture-shift) 0;
+      opacity: 0;
+    }
   }
 }
 

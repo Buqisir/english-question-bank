@@ -171,6 +171,7 @@ export function useLoadLectureAnalysis({ lectureOpen, asset, assetBase, canonica
     if (lectureAnalysisFetched) return
     if (!asset || !assetBase || !canonicalConsumption) return
     let cancelled = false
+    let settled = false
     const wholePaperConsumption = canonicalConsumption
     setLectureAnalysisLoading(true)
 
@@ -329,11 +330,13 @@ export function useLoadLectureAnalysis({ lectureOpen, asset, assetBase, canonica
     void loadLectureAnalyses().catch(error => {
       if (!cancelled) setAnalysisLoadError(errorText(error))
     }).finally(() => {
+      settled = true
       if (!cancelled) setLectureAnalysisLoading(false)
     })
     return (): void => {
       cancelled = true
-      setLectureAnalysisLoading(false)
+      // 已经取完的不再设一遍，省一次整页重画。
+      if (!settled) setLectureAnalysisLoading(false)
     }
   }, [lectureOpen, lectureAnalysisFetched, asset, assetBase, canonicalConsumption, groupModels])
 }
