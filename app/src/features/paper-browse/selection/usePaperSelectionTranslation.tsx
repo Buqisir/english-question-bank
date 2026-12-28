@@ -700,7 +700,7 @@ export function usePaperSelectionTranslation({
     }, SENSE_DEBOUNCE_MS)
   }, [clearSenseTimer, dictionaryStatus, runSense])
 
-  const { located: writtenSentences, shown: longSentences, marks: longSentenceMarks } = useLongSentences({
+  const { located: writtenSentences, shown: longSentences, marks: longSentenceMarks, stored: storedSentences } = useLongSentences({
     paperId, source, hostRef, enabled: longOn !== undefined, marksShown: Boolean(longOn), answersShown, openId: analysisId,
     onToggle: ({ id, host, keyboard, openAtPress }) => {
       if (openAtPress === id) {
@@ -756,7 +756,7 @@ export function usePaperSelectionTranslation({
     return openAnalysis(id)
   }, [hostRef, longSentences, openAnalysis, source])
   const wishes = useSentenceWishes({
-    paperId, source, hostRef, enabled: Boolean(wishLabel), analyses: written, openAnalysis: showSentence,
+    paperId, source, hostRef, enabled: Boolean(wishLabel), analyses: written, stored: storedSentences, openAnalysis: showSentence,
     showAnswers: onShowAnswers ?? noop, labelOf: wishLabel ?? noLabel, onPickStart: () => {
       window.getSelection()?.removeAllRanges()
       close()

@@ -69,7 +69,7 @@ const check = (label, ok, detail = '') => {
 const overview = { schemaVersion: 1, learner: 'self', generatedAt: '2026-12-28T18:00:00.000Z', today: { rows: [] }, shelf: {}, progress: {},
   echoes: { wishes: [{ key: sentenceKey(NEW), paperId, groupId: READING, label: '2022 新高考Ⅱ 阅读 B', sentence: NEW, sentenceId: 'a1' }, { key: 'k2', paperId, groupId: READING, label: '2022 新高考Ⅱ 阅读 B', sentence: NEW, sentenceId: 'zz' }] } }
 
-async function open(name, viewport, { mine = [], status = 200, reports = [], search = `view=paper-browse&paperId=${paperId}&version=${version}`, ...options } = {}) {
+async function open(name, viewport, { mine = [], status = 200, reports = [], written = analyses, search = `view=paper-browse&paperId=${paperId}&version=${version}`, ...options } = {}) {
   const context = await browser.newContext({ viewport, deviceScaleFactor: shots ? 2 : 1, ...options })
   const page = await context.newPage()
   page.setDefaultTimeout(15000)
@@ -91,7 +91,7 @@ async function open(name, viewport, { mine = [], status = 200, reports = [], sea
       if (method === 'POST') { const added = !keys.has(body.key); keys.add(body.key); return route.fulfill({ json: { added } }) }
       return route.fulfill({ json: { removed: keys.delete(body.key) } })
     }
-    if (url.pathname === '/api/long-sentences') return route.fulfill({ json: { paperId, sentences: analyses } })
+    if (url.pathname === '/api/long-sentences') return route.fulfill(written ? { json: { paperId, sentences: written } } : { status: 500, json: {} })
     if (url.pathname === '/api/my-space/overview') return route.fulfill({ json: { ...overview, echoes: { ...overview.echoes, reports } } })
     if (url.pathname === '/api/community/reports/echoes/seen') { calls.push([method, '/reports/seen', route.request().postDataJSON()]); return route.fulfill({ json: { changed: 1 } }) }
     if (url.pathname === '/api/auth/me') return route.fulfill({ json: { authRequired: false, user: null } })
@@ -223,8 +223,9 @@ async function desktop() {
   check('撤销就删掉那一句', JSON.stringify(calls.at(-1)) === JSON.stringify(['DELETE', '', { key: SECOND.key }]))
   for (const [round, expected] of [['撤销以后还能再提', '记下了，写好会告诉你'], ['提过的再点', '这句你已经提过了']]) {
     await (await more()).click()
-    await page.mouse.click(...await spot(head(SECOND)))
+    await page.mouse.dblclick(...await spot(head(SECOND)))
     check(round, await says(expected))
+    check(`${round}：双击的第二下不落到卷面上`, await lecture.count() === 0 && await page.locator('.paper-selection-overlay').count() === 0 && await page.evaluate(() => getSelection().isCollapsed))
   }
   check('提过的不再送一遍', calls.filter(([method]) => method === 'POST').length === 2)
 
@@ -386,6 +387,18 @@ async function mySpace() {
   check('记下看过了', JSON.stringify(calls) === JSON.stringify([['POST', '/echoes/seen', { keys: [sentenceKey(NEW)] }]]), calls)
   check('地址里不再带着那一句', !page.url().includes('sentence='))
   await t.done()
+
+  // 写好以后卷面又改了字：对不上，开不了，也不能让那一行永远挂着。
+  const linked = `view=paper-browse&paperId=${paperId}&version=${version}&sentence=a9`
+  const STALE = NEW.replace('frequently', 'frequantly')
+  const stale = await open('原文改过', { width: 1470, height: 801 }, { search: linked, written: [...analyses, premade('a9', STALE, 'His father', 'amused')] })
+  check('原文后来改过：说一声', await stale.says('这句的原文后来改过，分析暂时看不了'))
+  await stale.shot('说一声')
+  check('原文后来改过：也记下看过，地址收干净', JSON.stringify(stale.calls) === JSON.stringify([['POST', '/echoes/seen', { keys: [sentenceKey(STALE)] }]]) && !stale.page.url().includes('sentence='), stale.calls)
+  await stale.done()
+  const lost = await open('没取到', { width: 1470, height: 801 }, { search: linked, written: null })
+  check('分析没取到：说一声，不当作看过', await lost.says('没取到这句的分析，回个人空间再点一次') && lost.calls.length === 0, lost.calls)
+  await lost.done()
 
   const phone = await open('个人空间手机', { width: 390, height: 844 }, { search: 'view=my-space', hasTouch: true, isMobile: true })
   await phone.page.locator('.my-space-slip', { hasText: '你想看的那句写好了' }).waitFor()

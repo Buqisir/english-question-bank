@@ -2,7 +2,7 @@
 // 两个入口：题组「⋯」里点了去卷面上选一句；选中一句时工具条上直接点。已经有分析的句子不记，直接打开。
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
 import type { PaperSelectionSource } from '../../../../../shared/paper-selection/sourceProjection.mjs'
-import { sentenceKey, shownText, type PlacedLongSentence } from '../../../../../shared/sentence-analysis/premade.mjs'
+import { sentenceKey, shownText, type LongSentence, type PlacedLongSentence } from '../../../../../shared/sentence-analysis/premade.mjs'
 import { pickableSentences, type PickableSentence } from '../../../../../shared/sentence-analysis/wishes.mjs'
 import { ApiError } from '../../../services/httpClient.ts'
 import { Toast, type ToastAction } from '../../../shared-ui/Toast.tsx'
@@ -19,7 +19,7 @@ const NONE: readonly PickableSentence[] = []
 type Note = { message: string; kind: 'success' | 'info' | 'error'; action?: ToastAction }
 export type WishState = 'ask' | 'saving' | 'done'
 
-export function useSentenceWishes({ paperId, source, hostRef, enabled, analyses, openAnalysis, showAnswers, labelOf, onPickStart, hold, release, linkedId = null, onLinkedOpen }: {
+export function useSentenceWishes({ paperId, source, hostRef, enabled, analyses, stored, openAnalysis, showAnswers, labelOf, onPickStart, hold, release, linkedId = null, onLinkedOpen }: {
   paperId: string
   /** 选区来源：和查词同一份，服务器核对时切出来的句子也一样。 */
   source: PaperSelectionSource | null
@@ -27,6 +27,8 @@ export function useSentenceWishes({ paperId, source, hostRef, enabled, analyses,
   enabled: boolean
   /** 这份卷有分析的句子。答案还没显、暂时不能看的也在里面。 */
   analyses: readonly PlacedLongSentence[]
+  /** 这份卷写好的全部句子，卷面改过字、对不上的也在里面。undefined 是还在取，null 是没取到。 */
+  stored: readonly LongSentence[] | null | undefined
   /** 打开那一句的分析；答案没显、现在不能看时返回 false。 */
   openAnalysis: (id: string) => boolean
   /** 把这一组的讲评打开，答案显出来以后分析才能看。 */
@@ -115,18 +117,35 @@ export function useSentenceWishes({ paperId, source, hostRef, enabled, analyses,
   useEffect(() => {
     if (waiting !== null && openAnalysis(waiting)) queueMicrotask(() => setWaiting(null))
   })
+  // 等的时候他又去点了别的，就不等了：过后才显答案的话，卡会突然冒出来（投屏时正对着全班）。
+  const waits = waiting !== null
+  useEffect(() => {
+    if (!waits) return undefined
+    const stop = () => setWaiting(null)
+    window.addEventListener('pointerdown', stop, true)
+    window.addEventListener('keydown', stop, true)
+    return () => {
+      window.removeEventListener('pointerdown', stop, true)
+      window.removeEventListener('keydown', stop, true)
+    }
+  }, [waits])
 
   // 从个人空间的回信进来：分析取到了就打开那一句，只开一次。
   const [linked, setLinked] = useState(linkedId)
-  const linkedTo = linked === null ? undefined : analyses.find(({ sentence }) => sentence.id === linked)
-  const openLinked = useEffectEvent((placed: PlacedLongSentence) => {
+  const openLinked = useEffectEvent(() => {
+    if (linked === null || stored === undefined) return
     setLinked(null)
-    show(placed)
-    // 没记上也不打扰：下次那一行还在，再点一次就是。
-    markWishSeen(sentenceKey(shownText(placed.sentence))).catch(() => {})
     onLinkedOpen?.()
+    const placed = analyses.find(({ sentence }) => sentence.id === linked)
+    const sentence = placed?.sentence ?? stored?.find(({ id }) => id === linked)
+    if (placed) show(placed)
+    // 写好以后卷面又改过字，对不上了：说一声，也算看过，不然个人空间那一行永远收不走。
+    else setNote(stored ? { kind: 'info', message: '这句的原文后来改过，分析暂时看不了' } : { kind: 'error', message: '没取到这句的分析，回个人空间再点一次' })
+    // 没记上也不打扰：下次那一行还在，再点一次就是。
+    if (sentence) markWishSeen(sentenceKey(shownText(sentence))).catch(() => {})
   })
-  useEffect(() => { if (linkedTo) queueMicrotask(() => openLinked(linkedTo)) }, [linkedTo])
+  const arrived = linked !== null && stored !== undefined
+  useEffect(() => { if (arrived) queueMicrotask(() => openLinked()) }, [arrived])
 
   const spoken = useSentencePick({
     from: picking?.groupId ?? null, sentences, source, hostRef,

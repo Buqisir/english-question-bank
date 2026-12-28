@@ -10,6 +10,9 @@ const NEAR_Y = 6
 const OWN_KEYS = '[role="menu"], [role="dialog"], .eqb-toast, input, textarea, [contenteditable]'
 /** 点这些不算「不选了」：底部提示，和用来翻到别处去选的目录。 */
 const KEEPS_PICKING = '.eqb-toast, .paper-browse-rail'
+/** 选中以后这么久里卷面上再点的，是双击的第二下，也拦着，免得顺手把讲评点开。 */
+const DOUBLE_MS = 400
+const PRESSES = ['pointerdown', 'mousedown', 'mouseup', 'dblclick'] as const
 
 /**
  * 在卷面上选一句（BUB-739）：鼠标移到哪句哪句亮，点一下选中；上下键换句，回车选中，Esc 不选了。
@@ -78,7 +81,15 @@ export function useSentencePick({ from, sentences, source, hostRef, onPick, onCa
       event.preventDefault()
       event.stopPropagation()
       const hit = sentenceAt(event)
-      if (hit) pick(hit)
+      if (!hit) return
+      pick(hit)
+      const second = (after: Event) => {
+        if (!inPaper(after)) return
+        after.stopImmediatePropagation()
+        if (after.type !== 'pointerdown') after.preventDefault()
+      }
+      for (const type of [...PRESSES, 'click']) window.addEventListener(type, second, true)
+      window.setTimeout(() => { for (const type of [...PRESSES, 'click']) window.removeEventListener(type, second, true) }, DOUBLE_MS)
     }
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
@@ -89,11 +100,13 @@ export function useSentencePick({ from, sentences, source, hostRef, onPick, onCa
       }
       if (event.target instanceof Element && event.target.closest(OWN_KEYS)) return
       const step = event.key === 'ArrowDown' ? 1 : event.key === 'ArrowUp' ? -1 : 0
-      if (!step && event.key !== 'Enter') return
+      if ((!step && event.key !== 'Enter') || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return
+      // 还没用键盘选到哪句，或者焦点在目录上：回车归那个键自己。
+      if (!step && (!lit || (event.target instanceof Element && event.target.closest(KEEPS_PICKING)))) return
       event.preventDefault()
       event.stopPropagation()
       if (!step) {
-        if (lit && !event.repeat) pick(lit)
+        if (!event.repeat) pick(lit!)
         return
       }
       // 第一下从进来的那一篇、现在看得见的地方开始。
@@ -108,12 +121,11 @@ export function useSentencePick({ from, sentences, source, hostRef, onPick, onCa
       setSpoken(next.sentence)
       scrollWordIntoBand(at)
     }
-    const presses = ['pointerdown', 'mousedown', 'mouseup', 'dblclick'] as const
     host.setAttribute('data-sentence-pick', '')
     window.addEventListener('pointermove', onMove)
     window.addEventListener('click', onClick, true)
     window.addEventListener('keydown', onKey, true)
-    for (const type of presses) window.addEventListener(type, onPress, true)
+    for (const type of PRESSES) window.addEventListener(type, onPress, true)
     return () => {
       observer.disconnect()
       light(null)
@@ -121,7 +133,7 @@ export function useSentencePick({ from, sentences, source, hostRef, onPick, onCa
       window.removeEventListener('pointermove', onMove)
       window.removeEventListener('click', onClick, true)
       window.removeEventListener('keydown', onKey, true)
-      for (const type of presses) window.removeEventListener(type, onPress, true)
+      for (const type of PRESSES) window.removeEventListener(type, onPress, true)
       setSpoken('')
     }
   }, [from, hostRef, sentences, source])

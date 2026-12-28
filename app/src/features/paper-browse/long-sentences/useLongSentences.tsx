@@ -29,7 +29,7 @@ export function useLongSentences({ paperId, source, hostRef, enabled, marksShown
   /** openAtPress：这一下按下去的时候开着的是哪一句（按下去会先把卡收掉）；键盘没有这回事，就是现在开着的。 */
   onToggle: (input: { id: string; host: HTMLElement; keyboard: boolean; openAtPress: string | null }) => void
 }) {
-  const [loaded, setLoaded] = useState<{ paperId: string; sentences: readonly LongSentence[] } | null>(null)
+  const [loaded, setLoaded] = useState<{ paperId: string; sentences: readonly LongSentence[] | null } | null>(null)
   const ready = enabled && Boolean(source)
   // 卷面先出来再取，不和开卷抢。开关关着也取：卡片上要写有几句，选中一句也要能看。
   useEffect(() => {
@@ -42,7 +42,7 @@ export function useLongSentences({ paperId, source, hostRef, enabled, marksShown
   }, [paperId, ready])
 
   const located = useMemo<readonly Spot[]>(() => {
-    if (!ready || !source || loaded?.paperId !== paperId || !loaded.sentences.length) return NO_SPOTS
+    if (!ready || !source || loaded?.paperId !== paperId || !loaded.sentences?.length) return NO_SPOTS
     return locateLongSentences(source, loaded.sentences).placed.map(placed => {
       const stream = source.streams.find(item => item.streamId === placed.streamId)
       const leaf = stream?.leaves.find(item => item.kind === placed.kind && item.id === placed.leafId)
@@ -101,5 +101,7 @@ export function useLongSentences({ paperId, source, hostRef, enabled, marksShown
     <CardMark key={sentence.id} host={host} icon={SentenceAnalysis} label="长难句，看句子分析" open={openId === sentence.id}
       onToggle={({ keyboard }) => onToggle({ id: sentence.id, host, keyboard, openAtPress: keyboard ? openId : openAtPressRef.current })} />
   ))
-  return { located, shown, marks }
+  /** 这份卷的稿子：undefined 是还在取，null 是没取到。对不上卷面的也在里面。 */
+  const stored = ready && loaded?.paperId === paperId ? loaded.sentences : undefined
+  return { located, shown, marks, stored }
 }
