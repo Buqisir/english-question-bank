@@ -1,4 +1,4 @@
-// 一组（或一道题）的讲评做好了没有：讲评栏空着时獭獭牌子上的字、打开后写不写「还没做好」都按它（BUB-739）。
+// 一组（或一道题）的讲评做好了没有：讲评栏空着时獭獭黑板上的字、打开后写不写「还没做好」都按它（BUB-739）。
 // 不能骗人去点：没读到之前是 unknown，不说「看讲评」；读到了但显示不出来的（unrenderable）也算 unknown，打开后另有说法（BUB-629）。
 import type { PaperContentGroup } from '../../domain/paperAsset.ts'
 import type { GroupModel } from './paperSheetModels.ts'
