@@ -1,0 +1,95 @@
+{
+  "entryId": "w:year-long-phrase",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "year",
+      "long"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "year",
+        "long"
+      ]
+    ],
+    "contexts": [
+      {
+        "notBefore": [
+          "all",
+          "every",
+          "each",
+          "next",
+          "last",
+          "this",
+          "a",
+          "one",
+          "half",
+          ":num",
+          "two",
+          "three"
+        ],
+        "notAfter": [
+          "ago"
+        ]
+      },
+      {
+        "before": [
+          "a",
+          "one",
+          "half"
+        ],
+        "after": [
+          ":object"
+        ],
+        "notAfter": [
+          "ago"
+        ]
+      }
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-28",
+  "headword": "year long",
+  "senses": [
+    {
+      "senseId": "w:year-long-phrase#s1",
+      "pos": "短语",
+      "glossZh": "长达一年（的）",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true,
+  "relatedPhrases": [
+    "w:year-long"
+  ]
+}

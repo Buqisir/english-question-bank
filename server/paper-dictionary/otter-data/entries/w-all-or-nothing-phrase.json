@@ -1,0 +1,63 @@
+{
+  "entryId": "w:all-or-nothing-phrase",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "all",
+      "or",
+      "nothing"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "all",
+        "or",
+        "nothing"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-28",
+  "headword": "all or nothing",
+  "senses": [
+    {
+      "senseId": "w:all-or-nothing-phrase#s1",
+      "pos": "短语",
+      "glossZh": "要么全有要么全无；没有中间余地",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true,
+  "relatedPhrases": [
+    "w:all-or-nothing"
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "entryId": "w:on-screen-phrase",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "on",
+      "screen"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "on",
+        "screen"
+      ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "time",
+          "size",
+          "sizes",
+          "use",
+          "addiction",
+          "brightness",
+          "reading",
+          "readers"
+        ]
+      }
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-28",
+  "headword": "on screen",
+  "senses": [
+    {
+      "senseId": "w:on-screen-phrase#s1",
+      "pos": "短语",
+      "glossZh": "在屏幕上；在银幕上",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true,
+  "relatedPhrases": [
+    "w:onscreen"
+  ]
+}

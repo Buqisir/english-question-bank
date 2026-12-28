@@ -1,0 +1,108 @@
+{
+  "entryId": "w:on-the-job-phrase",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "on",
+      "the",
+      "job"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "on",
+        "the",
+        "job"
+      ]
+    ],
+    "contexts": [
+      {
+        "notBefore": [
+          "focus",
+          "focuses",
+          "focused",
+          "focusing",
+          "concentrate",
+          "concentrated",
+          "concentrating",
+          "depend",
+          "depends",
+          "depending",
+          "based",
+          "information",
+          "details"
+        ],
+        "notAfter": [
+          "site",
+          "sites",
+          "hunt",
+          "hunting",
+          "search",
+          "front",
+          "seekers",
+          "listings",
+          "market",
+          "offer",
+          "offers",
+          "title",
+          "of",
+          "i",
+          "you",
+          "he",
+          "she",
+          "they",
+          "we",
+          "itself",
+          "description",
+          "interview",
+          "application",
+          "list"
+        ]
+      }
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-28",
+  "headword": "on the job",
+  "senses": [
+    {
+      "senseId": "w:on-the-job-phrase#s1",
+      "pos": "短语",
+      "glossZh": "在岗；在工作中",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true,
+  "relatedPhrases": [
+    "w:on-the-job"
+  ]
+}

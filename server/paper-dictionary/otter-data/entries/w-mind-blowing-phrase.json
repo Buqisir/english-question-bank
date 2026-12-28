@@ -1,0 +1,61 @@
+{
+  "entryId": "w:mind-blowing-phrase",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "mind",
+      "blowing"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "mind",
+        "blowing"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-28",
+  "headword": "mind blowing",
+  "senses": [
+    {
+      "senseId": "w:mind-blowing-phrase#s1",
+      "pos": "短语",
+      "glossZh": "令人震撼的；极其精彩的",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true,
+  "relatedPhrases": [
+    "w:mind-blowing"
+  ]
+}

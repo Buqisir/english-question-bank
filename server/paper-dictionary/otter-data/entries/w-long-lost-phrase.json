@@ -1,0 +1,86 @@
+{
+  "entryId": "w:long-lost-phrase",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "long",
+      "lost"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "long",
+        "lost"
+      ]
+    ],
+    "contexts": [
+      {
+        "notBefore": [
+          "have",
+          "has",
+          "had",
+          "i",
+          "he",
+          "she",
+          "we",
+          "they",
+          "you",
+          "it",
+          "i've",
+          "we've",
+          "they've",
+          "you've",
+          "i'd",
+          "he'd",
+          "she'd",
+          "we'd",
+          "they'd"
+        ]
+      }
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-28",
+  "headword": "long lost",
+  "senses": [
+    {
+      "senseId": "w:long-lost-phrase#s1",
+      "pos": "短语",
+      "glossZh": "久别的；失散多年的",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true,
+  "relatedPhrases": [
+    "w:long-lost"
+  ]
+}

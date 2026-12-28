@@ -1,0 +1,69 @@
+{
+  "entryId": "w:well-known-phrase",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "well",
+      "known"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "well",
+        "known"
+      ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "for",
+          "as"
+        ]
+      }
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-28",
+  "headword": "well known",
+  "senses": [
+    {
+      "senseId": "w:well-known-phrase#s1",
+      "pos": "短语",
+      "glossZh": "著名的；众所周知的",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true,
+  "relatedPhrases": [
+    "w:well-known"
+  ]
+}

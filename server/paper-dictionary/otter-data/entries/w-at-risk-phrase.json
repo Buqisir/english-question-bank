@@ -1,0 +1,76 @@
+{
+  "entryId": "w:at-risk-phrase",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "at",
+      "risk"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "at",
+        "risk"
+      ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "taker",
+          "takers",
+          "taking",
+          "management",
+          "assessment",
+          "assessments",
+          "factor",
+          "factors",
+          "levels"
+        ]
+      }
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-28",
+  "headword": "at risk",
+  "senses": [
+    {
+      "senseId": "w:at-risk-phrase#s1",
+      "pos": "短语",
+      "glossZh": "处于危险中；有风险",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true,
+  "relatedPhrases": [
+    "w:at-risk"
+  ]
+}

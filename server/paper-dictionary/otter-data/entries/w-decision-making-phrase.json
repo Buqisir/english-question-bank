@@ -1,0 +1,78 @@
+{
+  "entryId": "w:decision-making-phrase",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "decision",
+      "making"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "decision",
+        "making"
+      ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "me",
+          "you",
+          "him",
+          "her",
+          "us",
+          "them",
+          "it",
+          "everyone",
+          "everybody",
+          "someone",
+          "people"
+        ]
+      }
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-28",
+  "headword": "decision making",
+  "senses": [
+    {
+      "senseId": "w:decision-making-phrase#s1",
+      "pos": "短语",
+      "glossZh": "决策；做决定",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true,
+  "relatedPhrases": [
+    "w:decision-making"
+  ]
+}

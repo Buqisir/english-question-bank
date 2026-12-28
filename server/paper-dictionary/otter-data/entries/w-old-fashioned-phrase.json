@@ -1,0 +1,61 @@
+{
+  "entryId": "w:old-fashioned-phrase",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "old",
+      "fashioned"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "old",
+        "fashioned"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-28",
+  "headword": "old fashioned",
+  "senses": [
+    {
+      "senseId": "w:old-fashioned-phrase#s1",
+      "pos": "短语",
+      "glossZh": "老式的；守旧的；过时的",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true,
+  "relatedPhrases": [
+    "w:old-fashioned"
+  ]
+}

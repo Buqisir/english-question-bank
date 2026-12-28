@@ -1,0 +1,83 @@
+{
+  "entryId": "w:stay-at-home-phrase",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "stay",
+      "at",
+      "home"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "stay",
+        "at",
+        "home"
+      ]
+    ],
+    "contexts": [
+      {
+        "after": [
+          "mum",
+          "mom",
+          "mother",
+          "dad",
+          "father",
+          "parent",
+          "parents",
+          "moms",
+          "mums",
+          "dads",
+          "mothers",
+          "fathers",
+          "wife",
+          "husband"
+        ]
+      }
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-28",
+  "headword": "stay at home",
+  "senses": [
+    {
+      "senseId": "w:stay-at-home-phrase#s1",
+      "pos": "短语",
+      "glossZh": "（为照顾孩子）不上班在家的",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true,
+  "relatedPhrases": [
+    "w:stay-at-home"
+  ]
+}
