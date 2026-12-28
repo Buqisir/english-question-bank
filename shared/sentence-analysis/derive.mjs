@@ -1401,7 +1401,9 @@ function relationLine(analysis, unit) {
     // The title already carries the sense (时间状语); only an explicitly
     // recorded, non-adjacent target (PP attachment) adds anything.
     say = (words) => `修饰 ${words}`
-    worth = () => Boolean(named) && (structure || apart(analysis, unit, named))
+    // while 讲成“而”，是拿两件事对照，不修饰前面那个动词。
+    const contrast = /这里是“而”/.test(unit.noteZh || '')
+    worth = () => Boolean(named) && !contrast && (structure || apart(analysis, unit, named))
   } else if (unit.role === 'attributive' || unit.role === 'appositive') {
     partner = target('modifies')
     if (partner && enclosesUnit(analysis, partner.id, unit.id)) partner = null
