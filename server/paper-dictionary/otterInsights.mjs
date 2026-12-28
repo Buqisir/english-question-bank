@@ -41,17 +41,49 @@ export const DIFFICULTY_BANDS = Object.freeze({
 
 /**
  * 冻结的难度（otter-data/frozen-bands.json，BUB-596，临时做法）：补词条会让少数篇跳档，换不换口径由 Owner 定之前，
- * 冻结时已有的阅读篇照旧显示当时的覆盖率和档位。按正文指纹认，指纹只看英文字母：返修常改空格、引号、括号，不该因此换档；新导入的卷和改过英文字词的篇对不上，按现在的词条算。
+ * 冻结时已有的阅读篇照旧显示当时的覆盖率和档位。按正文指纹认，指纹只看英文字母：返修常改空格、引号、括号，不该因此换档。
+ * 重发改了英文字词、把图里的表格补成文字的，指纹对不上，再按题组编号认：旧正文基本还在就沿用（frozenGroupMatch）；换了文章的、新导入的按现在的词条算。
  * 英文字母和旧篇完全相同的新篇也沿用旧结果。词表、严格覆盖率不冻结，只有 coverage 和 band 冻结。
  * 要切换时删掉那个文件。分界线换了版本，冻结的结果自动作废。
  */
 export const bandFingerprint = texts => createHash('sha256').update(texts.join('').replace(/[^A-Za-z]/gu, '')).digest('hex').slice(0, 16)
+
+// 重发改过字、指纹对不上时，按题组编号沿用（BUB-732）。存的是冻结那时的正文：词数，和每句的短指纹（只认英文字母，不分大小写）。
+const SENTENCE_KEY = 5
+const wordCount = texts => texts.join('\n').match(/[A-Za-z]+/gu)?.length ?? 0
+const sentenceKeys = texts => [...new Set(texts.flatMap(text => text.split(/[.!?。！？\n]+/u))
+  .map(sentence => sentence.replace(/[^A-Za-z]/gu, '').toLowerCase()).filter(letters => letters.length >= 8)
+  .map(letters => createHash('sha256').update(letters).digest('hex').slice(0, SENTENCE_KEY)))]
+export const frozenGroupRow = (texts, { coverage, band }) => [coverage, band, wordCount(texts), sentenceKeys(texts).join('')]
+/**
+ * 旧正文还剩多少：kept = 旧句子还在新正文里的比例，share = 旧词数 / 新词数。
+ * 沿用要两条都过：旧句子至少还在一半（不然是换了文章）；旧词数至少是新正文的六成（不然旧档只按小半篇算，表格原来是图）。
+ */
+export function frozenGroupMatch(group, texts) {
+  const now = new Set(sentenceKeys(texts))
+  const kept = group.sentences.length ? group.sentences.filter(key => now.has(key)).length / group.sentences.length : 0
+  const share = group.words / Math.max(1, wordCount(texts))
+  return { kept, share, carries: kept >= 0.5 && share >= 0.6 }
+}
+/** 一篇的冻结结果：先按正文指纹，再按题组编号，都没有返回 null（按现在的词条算）。 */
+export function frozenBandOf(frozen, groupId, texts) {
+  if (!frozen || texts.length === 0) return null
+  const same = frozen.passages.get(bandFingerprint(texts))
+  if (same) return same
+  const group = frozen.groups.get(groupId)
+  return group && frozenGroupMatch(group, texts).carries ? { coverage: group.coverage, band: group.band } : null
+}
+/** 冻结文件 → { passages: 指纹 → 结果, groups: 题组编号 → 结果和旧正文 }；分界线换了版本返回 null。 */
 export function frozenBandsOf(body) {
   const passages = Object.entries(body?.passages ?? {})
   // 空文件、缺字段都报错：悄悄当成没冻结，标签会直接跳档。
   if (typeof body?.bandVersion !== 'string' || passages.length === 0) throw new Error('frozen-bands.json is broken')
   if (body.bandVersion !== DIFFICULTY_BANDS.version) return null
-  return new Map(passages.map(([fingerprint, [coverage, band]]) => [fingerprint, { coverage, band }]))
+  return {
+    passages: new Map(passages.map(([fingerprint, [coverage, band]]) => [fingerprint, { coverage, band }])),
+    groups: new Map(Object.entries(body.groups ?? {}).map(([groupId, [coverage, band, words, keys]]) =>
+      [groupId, { coverage, band, words, sentences: keys.match(new RegExp(`.{${SENTENCE_KEY}}`, 'gu')) ?? [] }])),
+  }
 }
 
 /**
@@ -187,7 +219,7 @@ function* passageDifficultySteps(index, paperId, { viewer, lexicon, minTokens = 
     const offCount = [...group.off.values()].reduce((a, b) => a + b, 0)
     group.words = group.known + group.family + offCount
     // 先认冻结的：词条变了，词数跌到门槛下也不能丢标签。
-    const frozen = group.texts.length ? lexicon.frozen.get(bandFingerprint(group.texts)) : null
+    const frozen = frozenBandOf(lexicon.frozen, group.groupId, group.texts)
     if (group.words < minTokens && !frozen) continue
     const coverage = frozen?.coverage ?? (group.known + group.family) / group.words
     passages.push({
