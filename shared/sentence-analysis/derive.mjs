@@ -500,6 +500,28 @@ function connectorDescription(analysis, connector, brief = false) {
   return connector.role ? `${lead}，在从句中作${roleLabel(connector.role)}` : lead
 }
 
+// A link word is never left without a word of its own: "how to use …", "both A and B are …",
+// or one when shared by two joined clauses.
+function plainConnectorJob(analysis, connector) {
+  const units = indexUnits(analysis)
+  const text = unitText(analysis, connector)
+  if (connector.connector === 'coordinator') return connector.spans.length > 1 ? '成对使用，连接并列的两部分' : '连接前后并列的部分'
+  const roots = new Set(analysis.rootClauseIds)
+  // The outermost unit this word opens, short of the whole sentence.
+  let host = null
+  for (let up = units.get(connector.parentId); up && !roots.has(up.id) && (!host || firstToken(up) === firstToken(connector) && host.form !== 'clause'); up = units.get(up.parentId)) host = up
+  const joined = host?.form === 'coordination' && analysis.units.some((unit) => unit.parentId === host.id && unit.form === 'clause')
+  const clause = host?.form === 'clause' || joined
+  if (connector.role) {
+    const where = host?.form === 'infinitive' ? '不定式' : clause ? '从句' : '句'
+    const job = `在${where}中作${roleLabel(connector.role)}`
+    return clause ? `${text} 引导${clauseTitleLabel({ ...host, form: 'clause' })}，${job}` : `${text} ${job}`
+  }
+  if (clause) return `${text} 引导${clauseTitleLabel({ ...host, form: 'clause' })}`
+  if (CLAUSE_LINKS[text.toLowerCase()]) return `${text} ${CLAUSE_LINKS[text.toLowerCase()]}`
+  return host?.role ? `${text} 和后面的词一起作${roleLabel(host.role)}` : ''
+}
+
 // The chip text above a unit: 系动词 and 直接宾语 come from the unit's
 // neighbours, 并列宾语 ② from its coordination group.
 export function unitDisplayLabel(analysis, unitOrId) {
@@ -1060,9 +1082,13 @@ function difficultyRule(analysis, unit, obstacle) {
     const ahead = own && analysis.units.find((item) => item.id === unit.layerId)
       ? analysis.tokens.slice(firstToken(analysis.units.find((item) => item.id === unit.layerId)), firstToken(unit) + 1).map((token) => token.text).join(' ') : ''
     if (/\bit (?:was|is)(?: ?n[’']t|,? not)\b/i.test(ahead)) return fitsLine(`强调句型，否定的是 ${unitText(analysis, unit)}`) ? `强调句型，否定的是 ${unitText(analysis, unit)}` : '强调句型，否定的是被强调的部分'
-    if (/\b(?:is|was) it that\b/i.test(own)) return '强调句型的疑问说法，is it that 只起强调作用'
-    if (!frame && /\b(?:is|was) it\b/i.test(own)) return '强调句型的疑问说法，后面省了 that'
+    const asked = /\b(is|was) it that\b/i.exec(own)
+    if (asked) return `强调句型的疑问说法，${asked[1].toLowerCase()} it that 只起强调作用`
     const next = analysis.tokens[Math.max(...unit.spans.map((span) => span.end))]?.text || ''
+    // "Was it really just yesterday that I …?": the that is there, right after the stressed words.
+    const opened = /\b(is|was) it\b/i.exec(ahead)
+    if (opened && /^that$/i.test(next)) return `强调句型的疑问说法，${opened[1].toLowerCase()} it … that 只起强调作用`
+    if (!frame && /\b(?:is|was) it\b/i.test(own)) return '强调句型的疑问说法，后面省了 that'
     if (!frame && /\bit (?:is|was)\b/i.test(own) && !/^(that|who|whom|which)$/i.test(next)) return '强调句型，后面省了 that；去掉 it is/was，句子照样完整'
     const full = frame ? `强调句型，去掉 ${framePieces(analysis, frame)}，句子照样完整` : ''
     if (full && fitsLine(full)) return full
@@ -1195,7 +1221,7 @@ export function difficulties(analysis) {
 
 function unitBody(analysis, unit) {
   // The bubble title already names the connector (并列连词), so the body skips 并列：.
-  if (unit.connector) return meaningfulUnitNote(unit) || connectorDescription(analysis, unit, true)
+  if (unit.connector) return meaningfulUnitNote(unit) || connectorDescription(analysis, unit, true) || plainConnectorJob(analysis, unit)
   const note = meaningfulUnitNote(unit)
   if (note && !/^位于.+(?:句|短语)(?:内|中)?[。.]?$/.test(note)) return note
   const text = unitText(analysis, unit)

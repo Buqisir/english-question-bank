@@ -538,7 +538,7 @@ if (split) {
   check('a relative clause pointing at its whole sentence says so and lights nothing',
     unitBubble(sentenceAntecedent, 'rel')?.body === 'which 指代前面整句，在从句中作主语' && unitPartnerId(sentenceAntecedent, 'rel') === null,
     `${unitBubble(sentenceAntecedent, 'rel')?.body} / ${unitPartnerId(sentenceAntecedent, 'rel')}`)
-  check('a coordinator without a recorded range says nothing beyond its kind', !unitBubble(unknown, 'and')?.body, JSON.stringify(unitBubble(unknown, 'and')))
+  check('a coordinator without a recorded range says only what it does in general', unitBubble(unknown, 'and')?.body === '连接前后并列的部分', JSON.stringify(unitBubble(unknown, 'and')))
 }
 const gerund = byId('gerund-subject')
 if (gerund) {

@@ -174,6 +174,7 @@
 - 讲法：定语从句，when 说明这个时间；有逗号的是非限制性定语从句。
 - 例外：时间短语在句首，逗号后面的 when 从句说的是一个一下子就完成的动作，后面紧接主句（On a cold morning, *when she opened the door*, a wind hit her），when 从句讲成时间状语：它说的是主句什么时候发生，不是说明那是怎样的早晨。
 - 隔开时：时间名词作主语、when 从句被谓语隔在后面（The moment came when …），仍讲定语从句，说明那个时间名词，写明中间隔了谓语。
+- since 从句说明时间段的（the 30 years since the bridge opened）同样讲定语从句。
 - 依据：按结构定。
 - 例：Come in *early spring*, **when the hills turn green**.／*The day* came **when the last ferry left**.
 
@@ -188,7 +189,7 @@
 - 例：He taught us how to fix the pump **if it stops**.（接 fix，不接 taught）
 
 **G30　As we know / As the report shows，放在主句旁边说「正如」**
-- 讲法：非限制性定语从句，as 是关系代词，指整个主句，在从句中作主语或宾语。从句自己不缺主语也不缺宾语的（do as you like、as he put it），as 是从属连词，讲方式状语从句。
+- 讲法：非限制性定语从句，as 是关系代词，指整个主句，在从句中作主语或宾语。从句自己不缺主语也不缺宾语的（do as you like、as he put it），as 是从属连词，讲方式状语从句。as ＋ be 或助动词＋主语（He was late, as was I：……也一样）同样讲方式状语从句，部分倒装，后面省了前面说过的话。
 - 依据：Quirk 第 1116 页（转引自 Brinton《The Comment Clause in English》第 1 章）说这类从句介于关系从句和状语从句之间，两种都讲得通；取高中课堂的定语从句。
 - 例：**As the map shows**, the river bends here.
 
@@ -231,3 +232,8 @@
 - 讲法：前面有 now、once、ever、already 这类副词的（Once a small shop, it …），讲状语，说明主语的情况，省了 being；没有副词的（A keen walker, she …），讲主语的同位语，提到了句首。两种都不能还原成一个完整的句子，不然两个主句只用逗号连着。夹在主语和谓语中间的（The mill, once a source of pride, …），不论有没有 once，都讲主语的同位语。
 - 依据：按结构定：同位语和它说明的名词能互换位置，带了时间副词就换不动，说的是一个状态。
 - 例：**Once a fishing village**, the town now lives on tourism.／**A keen walker**, she knew every path.
+
+**G39　remember／recall／imagine／mind ＋某人＋ doing**
+- 讲法：某人和 -ing 合成一整块作宾语，某人是 -ing 的逻辑主语，不讲宾语补足语。记得、想象、介意的是这整件事。see、hear、watch、notice、find、keep、catch 后面的才讲宾补。
+- 依据：Quirk 等 1985 第 16.42 节把 remember 一类归为「带主语的 -ing 从句作宾语」；remember 不在 16.53 那张看见、听见类的名单里。课堂上叫动名词的复合结构。
+- 例：I remember **my uncle singing on the boat**.
