@@ -3636,8 +3636,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
         initialReview={reviewSummary}
         initialInventory={inventory}
       />}
-      {/* 没下载下来：卷面滚到哪、面板开没开都看得见（BUB-739）。写法同「没加入草稿卷」：不自己消失，能重试。 */}
-      <Toast kind="error" message={downloadFailure?.message ?? null} token={downloadFailure} detail={downloadFailure?.detail} duration={null} onClose={clearDownloadFailure}
+      {/* 没下载下来：卷面滚到哪、面板开没开都看得见（BUB-739）。停 10 秒自己收起，能重试；收起以后从 PDF 面板再下。 */}
+      <Toast kind="error" message={downloadFailure?.message ?? null} token={downloadFailure} detail={downloadFailure?.detail} duration={10_000} onClose={clearDownloadFailure}
         action={downloadFailure ? { label: '重试', icon: <RotateCcw size={16} aria-hidden="true" />, onClick: downloadFailure.retry } : undefined} />
       {/* PDF 版本没读到：和 PaperReviewControls 一样用共用 Notice（出错图标 + 出错色小字，role=alert 由 Notice 给），
           「刷新 PDF 版本」是 Notice 自带的小号键；放在导出出错那一行的位置，不进顶栏。只在顶栏有 PDF 控件时出（非审阅、非内嵌）。 */}

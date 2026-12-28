@@ -2264,12 +2264,12 @@
 }
 
 /* Current group controls live outside the sheet and its zoom. */
-.paper-browse-page--group-dock .eqb-toast {
-  bottom: 84px;
-}
-
-/* 致谢时刻（报告问题以后）和底部提示一样让开窄屏的题组坞。 */
+/* 窄屏的题组坞在底部：底部提示和致谢时刻（报告问题以后）抬到它上方。提示挂在 body 上，不在整卷页里面。 */
 @media (max-width: 1439.98px) {
+  body:has(.paper-browse-page--group-dock) .eqb-toast-region {
+    --eqb-toast-clearance: 60px;
+  }
+
   body:has(.paper-browse-page--group-dock) .eqb-thanks-region {
     bottom: 84px;
   }

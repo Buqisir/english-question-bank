@@ -294,6 +294,8 @@ async function downloads(page, panel, pdf, width, shot) {
   await page.waitForTimeout(500)
   const at = await toast.boundingBox()
   check(`${width}：没下载下来，在哪都看得见，有重试`, at.y >= 0 && at.y + at.height <= page.viewportSize().height && at.x >= 0 && at.x + at.width <= width && await toast.getByRole('button', { name: '重试' }).isVisible(), JSON.stringify(at))
+  const bar = width < 1440 ? await page.locator('.paper-browse-group-dock:not([hidden])').boundingBox() : null
+  check(`${width}：下载失败的提示不盖住底部的题组条`, width >= 1440 || Boolean(bar) && at.y + at.height <= bar.y, JSON.stringify({ at, bar }))
   await shot('下载失败')
   const saved = page.waitForEvent('download')
   await toast.getByRole('button', { name: '重试' }).click()
@@ -357,6 +359,18 @@ async function topbar() {
       await page.keyboard.press('Escape')
       await panel.waitFor({ state: 'hidden' })
       check(`${width}：PDF 面板开着按 Esc 只关面板，讲评还在`, await head.isVisible() && new URL(page.url()).searchParams.get('lecture') === '1')
+      // 投屏时停在黑板：整栏放大，小题一行一个，不折行、不出黑板。
+      await head.getByRole('button', { name: '回到黑板' }).click()
+      const board = page.locator('.eqb-otter-board-face')
+      await board.waitFor()
+      await page.waitForTimeout(600)
+      if (new URL(page.url()).searchParams.get('projector') !== '1') await head.getByRole('button', { name: '投屏' }).click()
+      await page.waitForTimeout(900)
+      const rows = await board.evaluate(face => ({ inner: face.clientWidth, rows: [...face.querySelectorAll('.eqb-otter-board-rows > button')].map(row => ({
+        name: row.getAttribute('aria-label'), over: row.scrollWidth - row.clientWidth,
+        lines: [...row.children].filter(item => item.offsetWidth > 0).map(item => { const range = document.createRange(); range.selectNodeContents(item); return new Set([...range.getClientRects()].map(rect => Math.round(rect.top))).size }) })) }))
+      check(`${width}：投屏时黑板上的小题不折行、不出框，读屏名写全`, new URL(page.url()).searchParams.get('projector') === '1' && rows.rows.length > 0 && rows.rows.every(row => row.over <= 0 && row.lines.length > 0 && row.lines.every(count => count === 1) && /：看/.test(row.name)), JSON.stringify(rows))
+      await shot('投屏黑板')
     }
     await done()
   }

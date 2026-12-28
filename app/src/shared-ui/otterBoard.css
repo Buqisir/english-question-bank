@@ -56,6 +56,7 @@
   border-radius: 12px;
   background: var(--otter-board-slate);
   color: var(--otter-board-chalk);
+  container-type: inline-size;
 }
 
 .eqb-otter-board-face[data-still] {
@@ -130,6 +131,14 @@
   max-height: 40px;
   padding: 0 6px 0 10px;
   border: 0;
+  white-space: nowrap;
+}
+
+/* 黑板窄（投屏时整栏放大）放不下两样：只留题号，整行照样能点，读屏名写全。 */
+@container (max-width: 150px) {
+  .eqb-otter-board-note {
+    display: none;
+  }
 }
 
 .eqb-otter-board-note {
