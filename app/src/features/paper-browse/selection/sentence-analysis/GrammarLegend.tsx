@@ -9,7 +9,7 @@ function SampleLine({ kind }: { kind: LineKind | 'connector' }) {
     <path d={TRIANGLE} />
   </svg>
   return <svg className="sa-legend-stroke" data-kind={kind} width="30" height="9" viewBox="0 0 30 9" aria-hidden="true">
-    {underlinePaths(kind, 1, 29, 2).map((path, index) => <path key={index} data-ink={path.ink ? '' : undefined} d={path.d} />)}
+    {underlinePaths(kind, 1, 29, 2).map((path, index) => <path key={index} d={path.d} strokeDasharray={path.dash} />)}
   </svg>
 }
 

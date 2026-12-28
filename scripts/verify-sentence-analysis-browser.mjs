@@ -486,14 +486,14 @@ try {
   await page.waitForFunction(() => document.querySelector('.sa-sentence')?.dataset.saFocus === 'main')
   check('escape from a unit returns to the main clause and closes the explanation', handledEscape === true && await page.locator('.sa-bubble').count() === 0)
 
-  for (const [label, kind] of [['状语', 'adverbial'], ['定语', 'attributive']]) {
+  for (const [label, kind, dash] of [['状语', 'adverbial', '4 4'], ['定语', 'attributive', '0.1 4']]) {
     await page.getByRole('button', { name: `查看${label}`, exact: true }).click()
     await page.waitForFunction(expected => {
       const active = [...document.querySelectorAll('.sa-underline[data-active]')]
       return active.length > 0 && active.every(node => node.dataset.kind === expected)
     }, kind)
     const roleLines = await page.locator(`.sa-underline[data-active][data-kind="${kind}"]`).count()
-    check(`the ${label} legend highlights its category using the matching stroke`, roleLines > 0 && await page.locator(`.sa-underline[data-active][data-kind="${kind}"]`).first().getAttribute('d').then((d) => d.split('M').length > 2) && await page.locator('.sa-token[data-sa-state="focused"]').count() > 0)
+    check(`the ${label} legend highlights its category using the matching stroke`, roleLines > 0 && await page.locator(`.sa-underline[data-active][data-kind="${kind}"]`).first().getAttribute('stroke-dasharray') === dash && await page.locator('.sa-token[data-sa-state="focused"]').count() > 0)
     check(`the ${label} filter leaves connectors with only their markers`, await page.locator('[data-sa-connector][data-sa-line]').count() === 0)
   }
   await page.getByRole('button', { name: '查看定语', exact: true }).click()
