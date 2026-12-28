@@ -8,17 +8,20 @@ import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 import { setTimeout as delay } from 'node:timers/promises'
+import { gunzipSync, gzipSync } from 'node:zlib'
+import { uploadReviewBundle } from '../../scripts/import-pipeline/lib-review-upload.mjs'
 import { readJsonRouteBody, runRoutes } from '../router/index.mjs'
 import { createImportReviewRoutes } from '../import-review/importReviewRoutes.mjs'
 import { createImportReviewStore, reviewBundleDigest } from '../import-review/importReviewStore.mjs'
 
 const partSize = 1048576
-const bytes = Buffer.concat([Buffer.alloc(partSize, 1), Buffer.alloc(partSize, 2), Buffer.from('tail')])
-const digest = `sha256:${createHash('sha256').update(bytes).digest('hex')}`
+const defaultBytes = Buffer.concat([Buffer.alloc(partSize, 1), Buffer.alloc(partSize, 2), Buffer.from('tail')])
+const bytes = defaultBytes
 const firstPath = 'sources/first.bin'
 const otherPath = 'sources/other.bin'
 
-async function fixture(t, names = [firstPath], blobStore = null, httpOptions = {}) {
+async function fixture(t, names = [firstPath], blobStore = null, httpOptions = {}, bytes = defaultBytes) {
+  const digest = `sha256:${createHash('sha256').update(bytes).digest('hex')}`
   const root = mkdtempSync(path.join(os.tmpdir(), 'review-file-parts-'))
   const filesRoot = path.join(root, 'files')
   const options = { dbPath: path.join(root, 'review.sqlite'), filesRoot, rendererBuildId: 'parts-test' }
@@ -59,7 +62,7 @@ async function fixture(t, names = [firstPath], blobStore = null, httpOptions = {
     })
   }
   return {
-    put, url, full: () => send(url(firstPath), 'PUT', bytes),
+    base, manifest, send, root, put, url, full: () => send(url(firstPath), 'PUT', bytes),
     void: () => send(`${base}/${id}/void-upload`, 'POST', '{"reason":"test"}'),
     status: () => store.uploadStatus(id),
     reload() { store = createImportReviewStore(options) },
@@ -262,4 +265,91 @@ test('failed adoption leaves a complete read-only hard-linked checkpoint which a
   assert.equal(calls, 2)
   assert.equal(existsSync(f.staging), false)
   assert.deepEqual(readFileSync(path.join(path.dirname(f.directory), 'adopted-blob')), bytes)
+})
+
+// BUB-738: compression changes only what travels; every check stays on the original bytes.
+const gz = { 'content-encoding': 'gzip' }
+
+test('gzip parts mix with plain ones, replay, and install the exact manifest bytes', async t => {
+  const f = await fixture(t)
+  intermediate(await f.put(0, { body: gzipSync(bytes.subarray(0, partSize)), headers: gz }), partSize)
+  intermediate(await f.put(0), partSize)
+  intermediate(await f.put(1), 2 * partSize)
+  intermediate(await f.put(1, { body: gzipSync(bytes.subarray(partSize, 2 * partSize)), headers: gz }), 2 * partSize)
+  const final = await f.put(2, { body: gzipSync(bytes.subarray(2 * partSize)), headers: gz })
+  assert.deepEqual(final.body.missingFiles, [])
+  assert.deepEqual(readFileSync(path.join(f.directory, firstPath)), bytes)
+})
+
+test('a gzip part that is corrupt, short, long, wrong or unknown never becomes stored bytes', async t => {
+  const f = await fixture(t)
+  const part = bytes.subarray(0, partSize)
+  const packed = gzipSync(part)
+  for (const [name, body, headers, status] of [
+    ['not gzip', Buffer.from('plain text'), gz, 400],
+    ['cut off', packed.subarray(0, packed.length - 12), gz, 400],
+    ['shorter original', gzipSync(part.subarray(1)), gz, 400],
+    ['longer original', gzipSync(Buffer.concat([part, Buffer.from('x')])), gz, 400],
+    ['far longer original', gzipSync(Buffer.alloc(64 * partSize)), gz, 400],
+    ['unknown encoding', packed, { 'content-encoding': 'br' }, 415],
+    ['compressed bytes without the header', packed, {}, 400],
+  ]) {
+    assert.equal((await f.put(0, { body, headers })).status, status, name)
+    assert.equal(existsSync(f.staging), false, name)
+  }
+  intermediate(await f.put(0, { body: packed, headers: gz }), partSize)
+  assert.equal((await f.put(0, { body: gzipSync(Buffer.alloc(partSize)), headers: gz })).status, 409)
+  intermediate(await f.put(0, { body: packed, headers: gz }), partSize)
+  intermediate(await f.put(1, { body: gzipSync(Buffer.alloc(partSize)), headers: gz }), 2 * partSize)
+  assert.equal((await f.put(2)).body.code, 'IMPORT_REVIEW_FILE_DIGEST_MISMATCH')
+  assert.deepEqual(f.status().missingFiles, [firstPath])
+})
+
+test('a whole gzip PUT is only for files that fit in one part, and is checked against the manifest', async t => {
+  const small = Buffer.from(JSON.stringify({ text: 'word '.repeat(5000) }))
+  const f = await fixture(t, [firstPath], null, {}, small)
+  const whole = (body, headers = gz) => f.send(f.url(firstPath), 'PUT', body, headers)
+  assert.equal((await whole(gzipSync(Buffer.alloc(small.length)))).body.code, 'IMPORT_REVIEW_FILE_DIGEST_MISMATCH')
+  assert.equal((await whole(gzipSync(small.subarray(1)))).status, 400)
+  assert.deepEqual(f.status().missingFiles, [firstPath])
+  assert.deepEqual((await whole(gzipSync(small))).body.missingFiles, [])
+  assert.deepEqual(readFileSync(path.join(f.directory, firstPath)), small)
+  const large = await fixture(t)
+  assert.equal((await large.send(large.url(firstPath), 'PUT', gzipSync(bytes), gz)).status, 400)
+  assert.deepEqual(large.status().missingFiles, [firstPath])
+})
+
+test('the real client compresses only when the server announces it, and replays a dropped part', async t => {
+  for (const announced of [true, false]) {
+    await t.test(announced ? 'current server' : 'server without the announcement', async t => {
+      const f = await fixture(t)
+      const source = path.join(f.root, 'source')
+      mkdirSync(path.join(source, 'sources'), { recursive: true })
+      writeFileSync(path.join(source, firstPath), bytes)
+      const puts = []
+      const timelinePath = path.join(f.root, 'timing.jsonl')
+      const stop = new Error('uploaded')
+      await assert.rejects(uploadReviewBundle({ paperDir: source, manifest: f.manifest, resolveReviewFile: path.join,
+        timelinePath, concurrency: 1, retryDelaysMs: [0],
+        api: async (pathname, init) => {
+          if (pathname.endsWith('/finalize')) throw stop // these bytes are not a real paper
+          if (init.method === 'PUT') {
+            puts.push(init)
+            if (puts.length === 2) throw new TypeError('fetch failed')
+          }
+          const { status, body } = await f.send(new URL(pathname, f.base), init.method, init.body, init.headers)
+          assert(status < 300, JSON.stringify(body))
+          if (pathname.endsWith('/revisions') && !announced) delete body.uploadEncodings
+          return body
+        } }), stop)
+      assert.deepEqual(readFileSync(path.join(f.directory, firstPath)), bytes)
+      assert.equal(puts.length, 4)
+      assert.equal(puts[1].headers['content-range'], puts[2].headers['content-range'])
+      assert.equal(puts[0].headers['content-encoding'], announced ? 'gzip' : undefined)
+      assert.deepEqual(announced ? gunzipSync(puts[0].body) : puts[0].body, bytes.subarray(0, partSize))
+      const timing = JSON.parse(readFileSync(timelinePath, 'utf8').trim())
+      assert.equal(timing.uploadedBytes, bytes.length)
+      assert(announced ? timing.sentBytes < bytes.length / 100 : timing.sentBytes === bytes.length)
+    })
+  }
 })

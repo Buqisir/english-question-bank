@@ -3,6 +3,7 @@ import { constants, createReadStream, existsSync, lstatSync, mkdirSync, readFile
 import { open, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { buffer } from 'node:stream/consumers'
+import { decodedUploadBody } from './decodedUploadBody.mjs'
 
 export const FILE_PART_BYTES = 1024 * 1024
 
@@ -39,7 +40,9 @@ function rangeFor(headers, total) {
   const [, start, end, length] = match.map(Number)
   const size = Math.min(FILE_PART_BYTES, total - start)
   if (length !== total || start >= total || start % FILE_PART_BYTES !== 0
-    || end !== start + size - 1 || Number(headers['content-length']) !== size) {
+    || end !== start + size - 1
+    // An encoded part's Content-Length is its compressed size; decodedUploadBody checks the original one.
+    || (headers['content-encoding'] === undefined && Number(headers['content-length']) !== size)) {
     throw partError('Range and Content-Length must describe one aligned manifest file part')
   }
   return { start, end, size }
@@ -75,7 +78,7 @@ export async function receiveReviewFilePart(request, upload, { validateTemporary
 
   const part = Buffer.allocUnsafe(size)
   let received = 0
-  for await (const chunk of request) {
+  for await (const chunk of await decodedUploadBody(request, size, FILE_PART_BYTES)) {
     if (received + chunk.length > size) throw partError('Part exceeds declared range')
     chunk.copy(part, received)
     received += chunk.length

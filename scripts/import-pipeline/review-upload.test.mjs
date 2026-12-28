@@ -20,7 +20,7 @@ import { readUploadReceipt, reconcileRevision, uploadReviewBundle, writeUploadRe
 const digest = bytes => `sha256:${createHash('sha256').update(bytes).digest('hex')}`
 const PART_BYTES = 1024 * 1024
 
-test('push-ocr CLI reconciles a lost part reply before resuming over HTTP', { timeout: 20_000 }, async t => {
+test('push-ocr CLI reconciles a lost part reply, then replays that part over HTTP', { timeout: 20_000 }, async t => {
   const root = mkdtempSync(path.join(tmpdir(), 'eqb-review-cli-put-'))
   t.after(() => rmSync(root, { recursive: true, force: true }))
   const pipeline = path.join(root, 'scripts/import-pipeline')
@@ -114,7 +114,7 @@ test('push-ocr CLI reconciles a lost part reply before resuming over HTTP', { ti
       json(500, { error: error.message })
     }
   })
-  // IPv6 loopback exercises reconciliation with the remote single-attempt policy (only
+  // IPv6 loopback exercises reconciliation with the remote upload policy (only
   // 127.0.0.1/localhost count as a local Review). A host without IPv6 (the cloud sandbox,
   // listen ::1 -> EAFNOSUPPORT) uses its own non-loopback IPv4 address, also remote.
   const remoteHost = await new Promise(resolve => {
@@ -140,13 +140,11 @@ test('push-ocr CLI reconciles a lost part reply before resuming over HTTP', { ti
       QUESTION_BANK_IMPORT_OPS_ORIGIN: origin, QUESTION_BANK_IMPORT_OPS_AGENT_TOKEN: credential },
     timeout: 8000,
   })
-  await assert.rejects(run(), { code: 1, stderr: /UNKNOWN:/u })
-  assert.deepEqual(operations.splice(0), ['GET', 'POST', 'GET', 'PUT', 0, 'PUT', PART_BYTES])
-  assert.equal(stored, 2 * PART_BYTES)
+  // BUB-738: the lost part is replayed in the same run, after a read that this upload is still ours.
   const { stdout } = await run()
   assert.equal(JSON.parse(stdout).revisionId, revisionId)
-  assert.deepEqual(operations, ['GET', 'POST', 'GET', 'PUT', 0, 'PUT', 2 * PART_BYTES,
-    'PUT', 3 * PART_BYTES, 'GET', 'POST', 'GET'])
+  assert.deepEqual(operations, ['GET', 'POST', 'GET', 'PUT', 0, 'PUT', PART_BYTES,
+    'GET', 'PUT', PART_BYTES, 'PUT', 2 * PART_BYTES, 'PUT', 3 * PART_BYTES, 'GET', 'POST', 'GET'])
   assert.deepEqual(errors, [])
 })
 
@@ -548,7 +546,7 @@ test('production resumes the frozen manifest through lost PUT and finalize repli
     throw new TypeError('lost finalize reply')
   }
   const run = () => uploadReviewBundle({ paperDir: dir, manifest, api, resolveReviewFile: path.join,
-    timelinePath: path.join(dir, 'production.jsonl'), concurrency: 1, observe })
+    timelinePath: path.join(dir, 'production.jsonl'), concurrency: 1, observe, retryDelaysMs: [] })
   status.revisions.push({ ...stranded, id: 'rev-foreign' })
   await assert.rejects(run, /UNKNOWN/)
   assert.deepEqual(operations, [])
@@ -557,6 +555,56 @@ test('production resumes the frozen manifest through lost PUT and finalize repli
   await assert.rejects(run, /lost finalize/)
   assert.deepEqual(await run(), { revision, reconciled: true })
   assert.deepEqual(operations, ['POST', 'PUT', 'POST', 'PUT', 'POST'])
+})
+
+test('production replays a dropped PUT only while the upload is still its own', async t => {
+  const { dir, manifest } = await fixture(t)
+  Object.assign(manifest, { bundleDigest: digest('frozen') })
+  const dropped = () => new TypeError('fetch failed')
+  const unread = () => new Error('UNKNOWN: fetch failed', { cause: dropped() })
+  async function attempt({ observations, puts, delays = [0, 0, 0] }) {
+    const revision = { paperId: manifest.paperId, id: 'rev-own', bundleDigest: manifest.bundleDigest,
+      state: 'uploading', finalizedAt: null }
+    const calls = []
+    const next = (queue, fallback) => {
+      const value = queue.length ? queue.shift() : fallback
+      if (value instanceof Error) throw value
+      return value
+    }
+    const timelinePath = path.join(dir, `replay-${Math.random()}.jsonl`)
+    const run = uploadReviewBundle({ paperDir: dir, manifest, resolveReviewFile: path.join, timelinePath,
+      concurrency: 1, retryDelaysMs: delays,
+      observe: async () => { calls.push('read'); return next(observations, revision) },
+      api: async route => {
+        if (route.endsWith('/revisions')) {
+          return { revision, created: false, missingFiles: [manifest.files[0].path] }
+        }
+        if (route.endsWith('/finalize')) {
+          calls.push('finalize')
+          Object.assign(revision, { state: 'awaiting_review', finalizedAt: 'now' })
+          return { revision }
+        }
+        calls.push('put')
+        return next(puts, {})
+      } })
+    const error = await run.then(() => null, value => value)
+    return { calls, error, timing: JSON.parse(readFileSync(timelinePath, 'utf8').trim()) }
+  }
+  const own = { id: 'rev-own', state: 'uploading', finalizedAt: null, paperId: manifest.paperId,
+    bundleDigest: manifest.bundleDigest }
+  const resumed = await attempt({ observations: [own, own, unread()], puts: [dropped()] })
+  assert.equal(resumed.error, null)
+  assert.deepEqual(resumed.calls, ['read', 'read', 'put', 'read', 'read', 'put', 'read', 'finalize', 'read'])
+  assert.equal(resumed.timing.putRetries, 2)
+  const taken = await attempt({ observations: [own, own, { ...own, id: 'rev-other' }], puts: [dropped()] })
+  assert.match(taken.error.message, /UNKNOWN: 上传目标变化/u)
+  assert.deepEqual(taken.calls, ['read', 'read', 'put', 'read'])
+  const exhausted = await attempt({ observations: [], puts: [dropped(), dropped(), dropped()], delays: [0, 0] })
+  assert.match(exhausted.error.message, /fetch failed/u)
+  assert.equal(exhausted.calls.filter(call => call === 'put').length, 3)
+  assert(!exhausted.calls.includes('finalize'))
+  const refused = await attempt({ observations: [], puts: [Object.assign(new Error('mismatch'), { status: 409 })] })
+  assert.equal(refused.calls.filter(call => call === 'put').length, 1)
 })
 
 test('candidate referencing loopback OCR fails the production receipt check', async t => {

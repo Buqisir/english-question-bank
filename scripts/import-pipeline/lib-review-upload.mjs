@@ -1,14 +1,30 @@
 import { readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import { setTimeout as delay } from 'node:timers/promises'
+import { promisify } from 'node:util'
+import { gzip } from 'node:zlib'
 import { appendTiming } from './lib-timing.mjs'
 
 const FILE_PART_BYTES = 1024 * 1024
+const LOCAL_RETRY_DELAYS_MS = [250, 500]
+// BUB-738: on a bad line (18:00-22:00 China time) connections drop mid-part, 16 times in 4 hours on 2026-12-28.
+const PRODUCTION_RETRY_DELAYS_MS = [1_000, 3_000, 10_000, 30_000, 60_000]
+const compress = promisify(gzip)
 
 // Only immutable, digest-checked PUTs are replayed. Manifest/finalize remain single-shot.
 function retryable(error) {
   return [408, 429, 500, 502, 503, 504].includes(error.status)
-    || (error instanceof TypeError && !error.status)
+    || (error instanceof TypeError && !error.status) || error.name === 'TimeoutError'
+}
+
+// The server checks length and digest on the original bytes, so an encoded body changes only what travels.
+async function encodedBody(bytes, encodings) {
+  if (!Array.isArray(encodings) || !encodings.includes('gzip') || !bytes.byteLength
+    || bytes.byteLength > FILE_PART_BYTES) return { body: bytes, headers: {} }
+  const body = await compress(bytes)
+  // PDF, audio and pictures barely shrink: send those as they are.
+  return body.byteLength < bytes.byteLength * 0.9
+    ? { body, headers: { 'content-encoding': 'gzip' } } : { body: bytes, headers: {} }
 }
 
 function aggregatePutMetrics(timing, metrics) {
@@ -102,12 +118,13 @@ export function reconcileRevision(status, manifest, kind, baseline, stranded = [
 export async function uploadReviewBundle({
   paperDir, manifest, api, resolveReviewFile, timelinePath, localOrigin, observe,
   concurrency = Number(process.env.QUESTION_BANK_IMPORT_UPLOAD_CONCURRENCY ?? 4),
+  retryDelaysMs = observe ? PRODUCTION_RETRY_DELAYS_MS : LOCAL_RETRY_DELAYS_MS,
 }) {
   if (!Number.isInteger(concurrency) || concurrency < 1 || concurrency > 6) {
     throw new Error('QUESTION_BANK_IMPORT_UPLOAD_CONCURRENCY must be an integer from 1 to 6')
   }
   const timing = { paperId: manifest.paperId, startedAt: new Date().toISOString(),
-    manifestFiles: manifest.files.length, uploadedFiles: 0, uploadedBytes: 0,
+    manifestFiles: manifest.files.length, uploadedFiles: 0, uploadedBytes: 0, sentBytes: 0,
     putSeconds: 0, putWallSeconds: 0, putAttempts: 0, putRetries: 0,
     finalizeSeconds: 0, putMode: concurrency === 1 ? 'serial' : 'parallel',
     putConcurrency: concurrency, completed: false }
@@ -139,25 +156,31 @@ export async function uploadReviewBundle({
     timing.reusedBytes = manifest.files.reduce((sum, file) => sum + file.byteLength, 0)
       - missing.reduce((sum, file) => sum + file.byteLength, 0)
     const revisionPath = `/api/import-agent-reviews/revisions/${encodeURIComponent(created.revision.id)}`
-    const put = async (pathname, headers, body, metricsTarget, firstPart) => {
+    const put = async (pathname, headers, bytes, metricsTarget, firstPart) => {
+      const { body, headers: encoding } = await encodedBody(bytes, created.uploadEncodings)
       for (let attempt = 0; ; attempt++) {
-        if (observe && firstPart) await check()
-        const started = performance.now()
+        let started = performance.now()
         // Count one initial attempt per file plus any retransmissions.
         if (firstPart || attempt > 0) timing.putAttempts++
         try {
-          const result = await api(pathname, { method: 'PUT', headers, body })
+          // A replay is safe: the server compares it with the stored bytes. Still ask first whether this
+          // revision is ours and open; `check` only reads, so a line failure there is retried too.
+          if (observe && (firstPart || attempt > 0)) await check()
+          started = performance.now()
+          const result = await api(pathname, { method: 'PUT',
+            headers: { ...headers, ...encoding, 'content-length': String(body.byteLength) }, body })
+          timing.sentBytes += body.byteLength
           aggregatePutMetrics(metricsTarget, result?.metrics)
           return result
         } catch (error) {
           aggregatePutMetrics(metricsTarget, error.metrics)
-          if (observe || attempt >= 2 || !retryable(error)) throw error
+          if (attempt >= retryDelaysMs.length || !(retryable(error) || (error.cause && retryable(error.cause)))) throw error
           timing.putRetries++
         } finally {
           // Include all requests in the sum; wall time is tracked separately.
           timing.putSeconds += (performance.now() - started) / 1000
         }
-        await delay(250 * 2 ** attempt)
+        await delay(retryDelaysMs[attempt])
       }
     }
     let next = 0
@@ -179,13 +202,12 @@ export async function uploadReviewBundle({
               const end = Math.min(start + FILE_PART_BYTES, file.byteLength)
               const result = await put(pathname, {
                 ...headers,
-                'content-length': String(end - start),
                 'content-range': `bytes ${start}-${end - 1}/${file.byteLength}`,
               }, bytes.subarray(start, end), metricsTarget, start === 0)
               start = nextFileOffset(result, file, end, created.revision.id)
             }
           } else {
-            await put(pathname, { ...headers, 'content-length': String(file.byteLength) }, bytes, metricsTarget, true)
+            await put(pathname, headers, bytes, metricsTarget, true)
           }
           timing.uploadedFiles++
           timing.uploadedBytes += file.byteLength

@@ -23,6 +23,7 @@ import { paperFontUnavailableResponse, setPaperContent } from '../paper-fonts.mj
 import { transientErrorResponse } from '../renderErrors.mjs'
 import { getCurrentCanonicalPublication } from '../paper-import/publisher.mjs'
 import { receiveVerifiedUpload } from '../import-ops/receiveVerifiedUpload.mjs'
+import { decodedUploadBody, UPLOAD_ENCODINGS } from '../import-ops/decodedUploadBody.mjs'
 import { FILE_PART_BYTES, receiveReviewFilePart } from '../import-ops/reviewFileParts.mjs'
 import { reviewUploadMetrics } from './reviewUploadMetrics.mjs'
 import { sendListeningAudio } from '../paper-import/paperAssetStatic.mjs'
@@ -809,7 +810,7 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
     }
     const input = await context.readJsonBody(request, { maxBytes: 2_000_000 })
     const result = await store.createRevisionUpload(input, { blobStore: getBlobStore?.(), actor })
-    context.sendJson(response, 201, { ...result, filePartBytes: FILE_PART_BYTES })
+    context.sendJson(response, 201, { ...result, filePartBytes: FILE_PART_BYTES, uploadEncodings: UPLOAD_ENCODINGS })
   })))
 
   for (const method of ['GET', 'POST']) {
@@ -864,7 +865,7 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
       }
       const received = request.headers['content-range'] !== undefined
         ? await receiveReviewFilePart(request, upload, { validateTemporaryFile })
-        : await receiveVerifiedUpload(request, upload.destination, upload.file, { validateTemporaryFile })
+        : await receiveVerifiedUpload(await decodedUploadBody(request, upload.file.byteLength, FILE_PART_BYTES), upload.destination, upload.file, { validateTemporaryFile })
       if (received.filePart) {
         context.sendJson(response, 200, { ...received, metrics: timer.finish() })
         return
