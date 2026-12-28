@@ -156,6 +156,22 @@ function sameLayer(analysis, unit, role) {
   return analysis.units.filter((other) => other.id !== unit.id && other.layerId === unit.layerId && other.role === role)
 }
 
+const LEADING_WORD = /^(who|whom|whose|which|what|when|where|why|how|whoever|whomever|whichever|whatever|whenever|wherever|however)$/i
+
+// The words of a connector that carry a △, one per span. "of which" and "many
+// of whom" are led by which and whom, so the mark sits there and the words
+// before it only light up with it; "no matter what" is one fixed phrase.
+export function connectorAnchors(analysis, connector) {
+  return connector.spans.map((span) => {
+    if (!/^(relative|conjunctive)-/.test(connector.connector)) return span.start
+    for (let index = span.start; index < span.end; index += 1) {
+      if (/^matter$/i.test(analysis.tokens[index].text)) return span.start
+      if (LEADING_WORD.test(analysis.tokens[index].text)) return index
+    }
+    return span.start
+  })
+}
+
 // A connector's containing clause is not necessarily the structure it connects.
 export function connectorTarget(analysis, connector) {
   const parent = indexUnits(analysis).get(connector.parentId)
@@ -362,7 +378,10 @@ export function unitDisplayLabel(analysis, unitOrId) {
   const unit = typeof unitOrId === 'string' ? indexUnits(analysis).get(unitOrId) : unitOrId
   if (!unit) return ''
   if (unit.connector) {
-    const label = isComparisonConnector(analysis, unit) ? '比较标记' : connectorLabel(unit.connector)
+    // Only "of which" itself is 介词＋关系代词; in "many of which" the first word is not a preposition.
+    const label = isComparisonConnector(analysis, unit) ? '比较标记'
+      : unit.connector === 'relative-pronoun' && unit.spans[0].end - unit.spans[0].start === 2 && connectorAnchors(analysis, unit)[0] === unit.spans[0].start + 1
+        ? obstacleLabel('preposition-relative') : connectorLabel(unit.connector)
     return unit.spans.length > 1 ? `成对${label}` : label
   }
   if (unit.form === 'coordination') return `并列${roleLabel(unit.role)}`
