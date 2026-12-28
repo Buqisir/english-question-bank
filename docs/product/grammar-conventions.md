@@ -194,3 +194,8 @@
 - 讲法：一律叫部分倒装；so 代替上文说过的内容，提到句首。
 - 依据：按高中课堂叫法。
 - 例：The bread is fresh, and **so is the milk**.
+
+**G32　it is worth doing / sth. is worth doing**
+- 讲法：主语是 it、没有所指时，it 是形式主语，后面的 doing 是真正的主语，但 doing 不能挪到句首；主语是实在的东西时，doing 是 worth 的宾语，逻辑上又以句子的主语为宾语。
+- 依据：Swan《Practical English Usage》形式主语 it 条把 It's worth going to … 列为例句，worth 条说 -ing 不能提到句首（看的是网上转录版，没核对原书）。
+- 例：**It’s worth asking** twice.／This trail is **worth walking**.
