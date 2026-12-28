@@ -19,7 +19,7 @@
 //                必须有同写法的短语词条，并且两边 relatedPhrases 互相指。比较级、最高级不算。对全部单词词条查
 //   phraseTwins  同一个短语立了两条（big deal / a big deal）：并成一条，或写进 phrase-twins.json。对全部短语词条查
 //   sensitiveSense 释义或说明里提到性、毒品、出轨的义项：学生展开词条就能看到（hot dog、old hat 的粗俗义）。撤下，或写进
-//                sensitive-senses.json 说明为什么留。对全部词条查
+//                sensitive-senses.json 说明为什么留。对全部词条、超纲词表、拆词卡查
 // 确实例外的写进 EXCEPTIONS，带理由；义项对的例外写进 promotion-sense-pairs.json。
 
 const JUNK = /[()?@;\\]|ːː|əj|ɒː|auː/u
@@ -284,11 +284,18 @@ export function phraseTwinProblems(entries, redirects, allowed) {
     ...Object.keys(allowed).filter(pair => !found.has(pair)).map(pair => `${pair} 不用再登记`)]
 }
 
-const SENSITIVE = /性交|(?<!线)性关系|性行为|性暗示|性器|性伴侣|性生活|做爱|阴茎|阴道|生殖器|口交|手淫|自慰|强奸|嫖|妓|卖淫|色情|吸毒|毒品|毒瘾|大麻|海洛因|可卡因|粗俗俚语|不忠|出轨|劈腿|挺臀|(?<!强)调情/u
+const SENSITIVE = /性交|(?<!线)性关系|性行为|性暗示|性器|性伴侣|性生活|性变态|性欲|肉欲|情欲|淫(?!逸)|做爱|阴茎|阴道|生殖器|口交|手淫|自慰|精液|射精|勃起|强奸|通奸|嫖|妓|娼|荡妇|色情|吸毒|毒品|毒瘾|贩毒|大麻(?!哈|烦)|海洛因|可卡因|粗俗俚语|伴侣不忠|出轨|劈腿|挺臀|(?<!强)调情/u
+export const isSensitiveGloss = text => SENSITIVE.test(text)
+
+// 超纲词表（extra-entries.json）和拆词卡（word-breakdowns.json）的释义，摆成词条的样子一起查。
+export const otherGlossEntries = (extras, breakdowns) => [
+  ...Object.entries(extras).map(([id, { glosses }]) => ({ senses: glosses.map(({ zh }) => ({ senseId: id, glossZh: zh })) })),
+  ...Object.entries(breakdowns).map(([word, { senses = [] }]) => ({ senses: senses.map(({ zh }) => ({ senseId: `breakdown:${word}`, glossZh: zh })) })),
+]
 
 export function sensitiveSenseProblems(entries, allowed) {
   const found = new Map(entries.flatMap(entry => (entry.senses ?? [])
-    .filter(sense => SENSITIVE.test(`${sense.glossZh} ${sense.note ?? ''}`)).map(sense => [sense.senseId, sense.glossZh])))
+    .filter(sense => isSensitiveGloss(`${sense.glossZh} ${sense.note ?? ''}`)).map(sense => [sense.senseId, sense.glossZh])))
   return [...[...found].filter(([id]) => !allowed[id]?.trim()).map(([id, gloss]) => `${id}「${gloss}」不适合给中学生看：撤下，或在 sensitive-senses.json 写明为什么留`),
     ...Object.keys(allowed).filter(id => !found.has(id)).map(id => `${id} 不用再登记`)]
 }

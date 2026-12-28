@@ -21,6 +21,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { STRAY_CLASSIFIER_VERSION, createStrayClassifier, knownWordForms, phraseWordForms } from '../../../shared/paper-dictionary/strayWord.mjs'
+import { isSensitiveGloss } from './entry-lint.mjs'
 import { readMatchEntries } from '../../../server/paper-dictionary/otterIndexer.mjs'
 import { isStandardSearchForm } from '../../../server/paper-dictionary/store.mjs'
 import { morpholexAgrees, nearestBase, parseMorpholex, segmentDerivation, verbRootForIon } from '../../../shared/paper-dictionary/segment.mjs'
@@ -35,6 +36,7 @@ if (!morpholexFile || !ecdictFile) throw new Error('usage: build-word-breakdowns
 const ECDICT_SHA256 = 'd1ecbdf9ee2b920afb6f430ca6b6bb9f559588cf0dff86e04bd255f9390843cc'
 const FREQUENCY_LIMIT = 20000
 const readJson = file => JSON.parse(readFileSync(path.join(rootDir, file), 'utf8'))
+const sensitiveAllowed = readJson('scripts/paper-dictionary/word-breakdown/sensitive-senses.json').senses
 const sha256 = data => createHash('sha256').update(data).digest('hex')
 
 const morpholexText = readFileSync(morpholexFile, 'utf8')
@@ -98,6 +100,8 @@ for (const row of rows) {
   if (!/^[a-z]+(?:-[a-z]+)?$/u.test(row.word) || row.word.length < 5 || OLD.test(row.zh) || !POS[row.pos]) continue
   if (!common.has(row.word)) continue
   if (own.has(row.word)) continue
+  // 涉及性、毒品的俚语义不收；要留的写进 sensitive-senses.json（entry-lint.mjs 会查）。
+  if (isSensitiveGloss(row.zh) && !sensitiveAllowed[`breakdown:${row.word}`]) continue
   const list = glosses.get(row.word) ?? []
   const pos = POS[row.pos]
   if (list.length >= 3 || list.filter(item => item.pos === pos).length >= 2 || list.some(item => item.zh === row.zh)) continue

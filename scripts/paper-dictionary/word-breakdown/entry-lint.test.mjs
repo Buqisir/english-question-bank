@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { isCausativePair, isSameGlossPair, lintPromotedEntry, participleSenseProblems, phraseVariantProblems, senseLedgerProblems, sensePairProblems, sensitiveSenseProblems, spacedSpellingProblems, spellingVariantPairs, verbFormProblems, phraseTwinProblems, phraseTwins } from './entry-lint.mjs'
+import { isCausativePair, isSameGlossPair, lintPromotedEntry, otherGlossEntries, participleSenseProblems, phraseVariantProblems, senseLedgerProblems, sensePairProblems, sensitiveSenseProblems, spacedSpellingProblems, spellingVariantPairs, verbFormProblems, phraseTwinProblems, phraseTwins } from './entry-lint.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..')
 const dataDir = path.join(root, 'server/paper-dictionary/otter-data')
@@ -191,8 +191,11 @@ test('a sense about sex or drugs is caught unless a reason is written down', () 
   assert.equal(sensitiveSenseProblems([entry('自找麻烦', '北美粗俗俚语。')], {}).length, 1)
   assert.equal(sensitiveSenseProblems([entry('性交')], { 'w:old-hat#s2': '' }).length, 1)
   assert.deepEqual(sensitiveSenseProblems([entry('性交')], { 'w:old-hat#s2': '理由' }), [])
-  for (const fine of ['陈旧过时的事物', '强调情况逐步变化', '多维线性关系']) assert.deepEqual(sensitiveSenseProblems([entry(fine)], {}), [])
+  for (const fine of ['陈旧过时的事物', '强调情况逐步变化', '多维线性关系', '惹上大麻烦', '骄奢淫逸的']) assert.deepEqual(sensitiveSenseProblems([entry(fine)], {}), [])
   assert.equal(sensitiveSenseProblems([entry('陈旧过时的事物')], { 'w:old-hat#s2': '理由' }).length, 1)
   const allowed = JSON.parse(readFileSync(path.join(root, 'scripts/paper-dictionary/word-breakdown/sensitive-senses.json'), 'utf8')).senses
-  assert.deepEqual(sensitiveSenseProblems(liveEntries(), allowed), [])
+  const words = file => JSON.parse(readFileSync(path.join(dataDir, file), 'utf8'))
+  const others = otherGlossEntries(words('extra-entries.json').entries, words('word-breakdowns.json').words)
+  assert.equal(sensitiveSenseProblems(otherGlossEntries({ 'x:tart': { glosses: [{ zh: '果馅饼, 妓女' }] } }, { willy: { senses: [{ zh: '阴茎' }] } }), {}).length, 2)
+  assert.deepEqual(sensitiveSenseProblems([...liveEntries(), ...others], allowed), [])
 })
