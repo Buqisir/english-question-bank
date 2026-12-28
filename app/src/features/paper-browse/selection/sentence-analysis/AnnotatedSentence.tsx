@@ -10,7 +10,7 @@ import type { SentenceBubble } from './sentenceCardView'
 import { createPortal } from 'react-dom'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { PointerEvent as ReactPointerEvent, ReactNode } from 'react'
-import { coverage, unitDisplayLabel, unitText, voiceLine } from '../../../../../../shared/sentence-analysis/derive.mjs'
+import { connectorAnchors, coverage, unitDisplayLabel, unitText, voiceLine } from '../../../../../../shared/sentence-analysis/derive.mjs'
 import type { Difficulty, FocusState, LayoutItem, SentenceAnalysisV1, Unit } from '../../../../../../shared/sentence-analysis/types.d.mts'
 import { ChevronRight } from '../../../../icons'
 import { RelationLayer } from './RelationLayer'
@@ -359,7 +359,7 @@ export function AnnotatedSentence({
         onMouseEnter={() => setHover(index)}
       >
         {shownText(word)}
-        {connector && connector.spans.some(span => span.start === index) ? <ConnectorMarker analysis={analysis} connector={connector} focus={focus} onSelect={select} /> : null}
+        {connector && connectorAnchors(analysis, connector).includes(index) ? <ConnectorMarker analysis={analysis} connector={connector} focus={focus} onSelect={select} /> : null}
         {groups.map(group => <CapsuleGroup key={`${group.kind}:${group.units[0].id}`} group={group}
           analysis={analysis} focusId={focusId} scopeId={scopeId} onSelect={select} onBack={onBack}
           onHover={() => setHover(null)} />)}

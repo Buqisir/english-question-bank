@@ -24,6 +24,7 @@ import {
   restoreText,
   structureSummary,
   unitBubble,
+  connectorAnchors,
   unitDisplayLabel,
   unitPartnerId,
   unitText,
@@ -352,6 +353,11 @@ if (split) {
   check('a non-restrictive attributive clause reads 非限制性定语从句', label('rel') === '非限制性定语从句', label('rel'))
   check('an emphasized unit keeps its role and adds 被强调', label('she') === '主语·被强调', label('she'))
   check('a relative pronoun reads as its connector kind', label('which') === '关系代词', label('which'))
+
+  const led = (words, connector) => ({ tokens: words.split(' ').map((text) => ({ text })), unit: { connector, spans: [{ start: 0, end: words.split(' ').length }] } })
+  const anchorOf = (words, connector) => { const item = led(words, connector); return connectorAnchors(item, item.unit)[0] }
+  const anchors = [anchorOf('of which', 'relative-pronoun'), anchorOf('many of whom', 'relative-pronoun'), anchorOf('whose works', 'relative-pronoun'), anchorOf('no matter what', 'conjunctive-pronoun'), anchorOf('even when', 'subordinator')]
+  check('the △ sits under which in "of which", under the first word of a fixed phrase', anchors.join() === '1,2,0,0,0', anchors.join())
 
   const group = compileFixture({
     sentenceText: 'Not only Tom but also Ann bought apples and pears, the fruit displayed.',

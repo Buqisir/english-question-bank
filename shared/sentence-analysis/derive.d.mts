@@ -23,6 +23,7 @@ export function unitTrunkText(analysis: SentenceAnalysisV1, unitOrId: Unit | str
 export function primaryUnits(analysis: SentenceAnalysisV1): Unit[]
 export function unitDisplayLabel(analysis: SentenceAnalysisV1, unitOrId: Unit | string): string
 export function connectorTarget(analysis: SentenceAnalysisV1, connector: Unit): Unit
+export function connectorAnchors(analysis: SentenceAnalysisV1, connector: Unit): number[]
 export function connectorParts(analysis: SentenceAnalysisV1, connector: Unit): number[][]
 export function restoreSegments(analysis: SentenceAnalysisV1, restore: Restore): RestoreDisplaySegment[]
 export function restoreText(analysis: SentenceAnalysisV1, restore: Restore): string
