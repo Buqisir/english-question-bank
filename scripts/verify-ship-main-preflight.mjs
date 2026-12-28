@@ -90,6 +90,22 @@ await check('waiting never turns silence into a pass', async () => {
   assert.equal((await wait(['running'], { moved: () => true })).state, 'moved')
   assert.equal((await wait(['green'], { moved: () => true })).state, 'green')
 })
+await check('a running preflight names its stuck machine', () => {
+  const jobs = [{ name: 'verify-4', status: 'in_progress', steps: [{ name: 'Run actions/checkout@v4', status: 'in_progress', started_at: finished }] }]
+  const running = { ...greenRun, status: 'in_progress', conclusion: null }
+  const read = (jobList) => readPreflight(sha, { ghJson: fakeGh(running, jobList), now: Date.parse(finished) + 20 * 60_000 })
+  assert.match(read(jobs).stuck, /verify-4 停在「Run actions\/checkout@v4」20 分钟/u)
+  assert.deepEqual([read(null).state, read(null).stuck], ['running', ''], 'unreadable jobs')
+})
+await check('a stuck machine is reported once while waiting, not at every poll', async () => {
+  let clock = 0
+  const lines = []
+  const reads = ['', '', '；卡住 10 分钟', '；卡住 11 分钟'].map((stuck) => ({ state: 'running', failedJobs: [], stuck }))
+  await waitForPreflight(sha, {
+    read: () => reads.shift() ?? { state: 'red', failedJobs: [] }, sleep: async () => { clock += 60_000 }, now: () => clock, log: (line) => lines.push(line),
+  })
+  assert.deepEqual(lines, ['running', 'running；卡住 10 分钟'])
+})
 await check('a preflight run cannot deploy, and main still starts its own Verify', () => {
   const read = (file) => readFileSync(path.join(rootDir, '.github/workflows', file), 'utf8')
   const deploy = read('deploy.yml')

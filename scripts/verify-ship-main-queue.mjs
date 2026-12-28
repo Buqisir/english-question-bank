@@ -10,7 +10,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import {
-  isNonFastForward, pipelineInFlight, rebaseOntoMain, waitForQueue,
+  isNonFastForward, pipelineInFlight, rebaseOntoMain, STUCK_PACK_MINUTES, waitForQueue,
 } from './lib/shipMainQueue.mjs'
 import { CHECK_TOOLS, ensureCheckTools, missingTools, needsCloudRun } from './lib/cloudCheckRuntime.mjs'
 import { readMainRedScripts } from './lib/mainRedScripts.mjs'
@@ -36,6 +36,18 @@ await check('a just-pushed main with no Verify run yet counts as running', () =>
 await check('a running Verify or Deploy holds the queue', () => {
   assert.equal(pipelineInFlight(sha, { ghJson: fakeGh({ verify: { status: 'in_progress' } }), now }), 'Verify in_progress')
   assert.equal(pipelineInFlight(sha, { ghJson: fakeGh({ verify: green, deploys: [{ status: 'queued' }] }), now }), 'Deploy queued')
+})
+await check('a machine whose step stands still is named while waiting', () => {
+  const at = (step, minutes, job = {}) => pipelineInFlight(sha, { now, ghJson: (endpoint) => (endpoint === 'actions/runs/5/attempts/2/jobs?per_page=100'
+    ? { jobs: [{ name: 'verify-3', status: 'completed', steps: [] }, { name: 'verify-9', status: 'queued' },
+      { name: 'verify-4', status: 'in_progress', steps: [{ name: 'Set up job', status: 'completed' },
+        { name: step, status: 'in_progress', started_at: minutes ? new Date(now - minutes * 60_000).toISOString() : null }], ...job }] }
+    : { workflow_runs: [{ id: 5, run_attempt: 2, status: 'in_progress', html_url: 'https://run/5' }] }) })
+  assert.match(at('Run actions/checkout@v4', 35), /^Verify in_progress；像是卡住了：verify-4 停在「Run actions\/checkout@v4」35 分钟。.*https:\/\/run\/5（取消它/u)
+  assert.equal(at('Run actions/checkout@v4', 3), 'Verify in_progress')
+  assert.equal(at('Run selected verification pack', 20), 'Verify in_progress', 'a long pack is normal')
+  assert.equal(at('Run actions/checkout@v4', NaN), 'Verify in_progress', 'no start time')
+  assert.match(at('Run selected verification pack', STUCK_PACK_MINUTES), /卡住/u)
 })
 await check('green Verify waits up to 3 minutes for its Deploy to be created', () => {
   const justGreen = { ...green, updated_at: '2026-12-08T17:59:00Z' }

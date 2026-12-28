@@ -42,6 +42,8 @@ jobs:
         shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
     steps:
       - uses: actions/checkout@v4
+        # Normally seconds, at most 86 s. On 2026-12-28 one hung for 35 minutes and held main.
+        timeout-minutes: 10
         with:
           fetch-depth: ${{ github.event_name != 'pull_request' && 1 || 0 }}
           # PRs need full commit history for ancestry checks, not every historical
@@ -274,6 +276,8 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
+        # Normally seconds, at most 86 s. On 2026-12-28 one hung for 35 minutes and held main.
+        timeout-minutes: 10
         with:
           fetch-depth: ${{ github.event_name != 'pull_request' && 1 || 0 }}
           # PRs need full commit history for ancestry checks, not every historical
@@ -325,6 +329,8 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
+        # Normally seconds, at most 86 s. On 2026-12-28 one hung for 35 minutes and held main.
+        timeout-minutes: 10
         with:
           fetch-depth: ${{ github.event_name != 'pull_request' && 1 || 0 }}
           # PRs need full commit history for ancestry checks, not every historical
@@ -377,6 +383,8 @@ jobs:
         shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
+        # Normally seconds, at most 86 s. On 2026-12-28 one hung for 35 minutes and held main.
+        timeout-minutes: 10
         with:
           fetch-depth: ${{ github.event_name != 'pull_request' && 1 || 0 }}
           # PRs need full commit history for ancestry checks, not every historical
