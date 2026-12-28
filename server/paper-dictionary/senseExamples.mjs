@@ -5,7 +5,9 @@
 import { isBlankPrompt, isErrorCorrectionGroup, isInsideName, isReadableSentence, LEADING_MARK, leadingBlankLength, readableExamples, startsMidSentence } from './exampleRules.mjs'
 import { sectionLabel, shortPaperTitle } from './otter.mjs'
 
-export const MAX_SENSES = 5
+// 按已判次数分组后（BUB-552）高频词没例句的义项变多，take 有 12 个。生产实测它从 5 个补到 12 个：冷盘 63 → 268 ms，
+// 热的 16 → 38 ms，单个义项最慢 69 ms，义项之间让出事件循环（2026-12-28）。
+export const MAX_SENSES = 16
 // 每次多取几行，跳过判义有歧义的、太短的（选项块里常常只有这个词本身）。
 const CANDIDATES = 6
 const MIN_SENTENCE_POINTS = 24

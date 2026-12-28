@@ -132,7 +132,7 @@ check('duplicate sense ids are asked once', calls.filter(call => call.senseId ==
     senseIds: ['w:sight#s8'], viewer: { staff: false }, access: open })).examples['w:sight#s8']?.text === sentence)
 }
 calls.length = 0
-await fillSenseExamples({ index, entryId: 'w:x', senseIds: Array.from({ length: 9 }, (_, n) => `w:x#s${n}`), viewer: {}, access: open })
+await fillSenseExamples({ index, entryId: 'w:x', senseIds: Array.from({ length: MAX_SENSES + 4 }, (_, n) => `w:x#s${n}`), viewer: {}, access: open })
 check(`at most ${MAX_SENSES} senses per entry`, new Set(calls.map(call => call.senseId)).size === MAX_SENSES)
 check('index not ready: pending, nothing filled',
   (await fillSenseExamples({ index: { ready: false }, entryId: 'w:x', senseIds: ['w:x#s1'], viewer: {}, access: open })).pending === true)

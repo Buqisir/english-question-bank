@@ -23,8 +23,8 @@ import './dictionaryEntry.css'
 import { errorText } from '../shared/errorCopy.ts'
 
 const RELATED_PHRASE_LIMIT = 12
-/** 一个词条最多替几个没例句的义项去生产词典里补一句（规划线程 2026-12-11，BUB-479）。 */
-const FILL_SENSE_LIMIT = 5
+/** 一个词条最多替几个没例句的义项去生产词典里补一句（BUB-479）；和 senseExamples.mjs 的 MAX_SENSES 一样。 */
+const FILL_SENSE_LIMIT = 16
 
 /** 派生词借词根的图（BUB-545）：「词根 produce + -er」。 */
 function borrowedNote({ root, affixes }: { root: string; affixes: string[] }) {
