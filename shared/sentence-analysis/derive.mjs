@@ -256,7 +256,9 @@ export function connectorParts(analysis, connector) {
       .sort((a, b) => Math.max(...b.spans.map(span => span.end)) - Math.max(...a.spans.map(span => span.end)))
     const after = peers.filter(unit => unit.spans.every(span => span.start > at))
       .sort(byFirstToken)
-    const right = after[0]
+    // "open her eyes underwater and still sit": the verbs are joined, not underwater and still.
+    const verbs = [before, after].map((list) => list.find((unit) => unit.role === 'nonfinite-verb'))
+    const right = after[0]?.role === 'adverbial' && verbs.every(Boolean) ? verbs[1] : after[0]
     // both/either/neither open the pair, so both peers follow them.
     const left = right && (/^(both|either|neither)$/.test(word(at))
       ? after.find(unit => unit !== right && unit.role === right.role && unit.parentId === right.parentId)
@@ -269,7 +271,11 @@ export function connectorParts(analysis, connector) {
       const paired = a !== left
       const clear = tokens.slice(from, to).every((token, offset) => from + offset === at
         || !/^[;:.!?—]$/.test(token.text) && (paired || !/^(and|or|but|yet|nor)$/i.test(token.text)))
-      if (clear) return [[...coverage(analysis, a.id)], [...coverage(analysis, b.id)]]
+      // "instructors from X and potters from Y": a modifier pairs up only when the
+      // connector touches both; otherwise the words between them are what it joins.
+      const touches = paired || !['attributive', 'adverbial'].includes(right.role)
+        || tokens.slice(from, to).every((token, offset) => from + offset === at || token.kind === 'punct')
+      if (clear && touches) return [[...coverage(analysis, a.id)], [...coverage(analysis, b.id)]]
     }
   }
   if (word(at) === 'as' && isComparisonConnector(analysis, connector)) {
@@ -319,7 +325,22 @@ function clauseParts(analysis, connector, parent, at) {
   return [[leftStart, at], [at + 1, ceiling]]
 }
 
-const LEAD_WORDS = new Set(['not', 'to', 'the', 'a', 'an', 'of', 'in', 'on', 'at', 'for', 'with', 'by', 'from', 'as', 'that', 'and', 'or', 'but'])
+const LEAD_WORDS = new Set(['not', 'to', 'the', 'a', 'an', 'of', 'in', 'on', 'at', 'for', 'with', 'by', 'from', 'as', 'that', 'and', 'or', 'but',
+  'my', 'your', 'his', 'her', 'its', 'our', 'their', 'this', 'these', 'those', 'how', 'what', 'which', 'whether', 'very', 'more', 'most'])
+const HELPERS = /^(can|could|will|would|shall|should|may|might|must|can[’']t|cannot|couldn[’']t|won[’']t|wouldn[’']t|shouldn[’']t|[’'](?:ll|d)|not)$/i
+const PASSING = /^(then|still|also|even|often|later|probably|maybe|perhaps|just|now|always|never|finally|eventually|immediately)$/i
+
+// "can find … and schedule …": can serves both, so the pair is find / schedule;
+// "and then left" is joined at left. The lit words keep every one of them.
+function pairStarts(parts) {
+  const lists = parts.map((part) => part.split(/\s+/))
+  const shared = HELPERS.test(lists[0][0]) && !lists[1].slice(0, 2).some((word) => HELPERS.test(word))
+  return lists.map((words, index) => {
+    let from = 0
+    while (from < words.length - 1 && (PASSING.test(words[from]) || shared && index === 0 && HELPERS.test(words[from]))) from += 1
+    return partStart(words.slice(from).join(' '))
+  })
+}
 
 // Clicking a coordinator highlights both parts in the sentence, so the
 // explanation only names where each part starts.
@@ -338,7 +359,12 @@ function connectorDescription(analysis, connector, brief = false) {
   // Two whole clauses are lit in the sentence; their first words alone (The … / it …) say nothing.
   if (parts.length === 2 && brief && !connector.parentId) return '连接前后两句'
   if (parts.length === 2) {
-    const [first, second] = brief ? parts.map(partStart) : parts
+    const whole = connector.connector === 'coordinator' && brief && ranges.every((indexes) => {
+      const inside = new Set(indexes)
+      return ['subject', 'predicate'].every((role) => analysis.units.some((unit) => unit.role === role && unit.layerId === connector.layerId && inside.has(firstToken(unit))))
+    })
+    if (whole) return '连接前后两句'
+    const [first, second] = brief ? pairStarts(parts) : parts
     return connector.connector === 'coordinator'
       ? (/^but$/i.test(text.trim()) && analysis.tokens[ranges[0][0] - 1]?.text.toLowerCase() === 'not'
         ? `不是 ${first}，而是 ${second}` : `${brief ? '' : '并列：'}${first} / ${second}`)
@@ -894,11 +920,13 @@ function difficultyRule(analysis, unit, obstacle) {
   if (obstacle === 'passive') return meaningfulUnitNote(unit)
   if (unit.noteZh && NOTE_FIRST.has(obstacle)) return unit.noteZh
   if (obstacle === 'full-inversion' && quotedLayer(analysis, unit)) return '直接引语之后，引述句常整体倒装'
+  // What was written about these very words beats the line that fits every sentence.
+  // A note that only says where the insertion sits is told better by the two words it parts (Angela 后面接 says).
+  const placeOnly = obstacle === 'parenthesis' && /^(?:插在|介绍|说明|修饰)[^；]*$/.test(unit.noteZh || '') && concreteRule(analysis, unit, obstacle)
+  if (['parenthesis', 'fronting'].includes(obstacle) && !placeOnly && meaningfulUnitNote(unit)) return unit.noteZh
   // 说得出具体的词就说具体的词，同一句话不在每张卡上重复。
   const concrete = concreteRule(analysis, unit, obstacle)
   if (concrete) return concrete
-  // What was written about these very words beats the line that fits every sentence.
-  if (['parenthesis', 'fronting'].includes(obstacle) && meaningfulUnitNote(unit)) return unit.noteZh
   if (obstacle === 'preposition-relative') {
     const words = unitText(analysis, unit)
     const target = outgoing(analysis, unit, 'refers-to')?.to[0]
@@ -913,6 +941,9 @@ function difficultyRule(analysis, unit, obstacle) {
     const own = unit.layerId ? unitText(analysis, analysis.units.find((item) => item.id === unit.layerId)) : ''
     if (/\bit (?:was|is)(?:n[’']t|,? not)\b/i.test(own)) return fitsLine(`强调句型，否定的是 ${unitText(analysis, unit)}`) ? `强调句型，否定的是 ${unitText(analysis, unit)}` : '强调句型，否定的是被强调的部分'
     if (/\b(?:is|was) it that\b/i.test(own)) return '强调句型的疑问说法，is it that 只起强调作用'
+    if (!frame && /\b(?:is|was) it\b/i.test(own)) return '强调句型的疑问说法，后面省了 that'
+    const next = analysis.tokens[Math.max(...unit.spans.map((span) => span.end))]?.text || ''
+    if (!frame && /\bit (?:is|was)\b/i.test(own) && !/^(that|who|whom|which)$/i.test(next)) return '强调句型，后面省了 that；去掉 it is/was，句子照样完整'
     const full = frame ? `强调句型，去掉 ${framePieces(analysis, frame)}，句子照样完整` : ''
     if (full && fitsLine(full)) return full
   }
@@ -1086,7 +1117,7 @@ function nearest(analysis, unit, role, prefer) {
   return (prefer === 'before' ? before[0] || after[0] : after[0] || before[0]) || candidates[0] || null
 }
 
-const PREPOSITION = /^(about|above|across|after|against|along|among|around|as|at|before|behind|below|beneath|beside|besides|between|beyond|by|despite|during|except|for|from|in|inside|into|like|near|of|off|on|onto|out|outside|over|past|since|through|throughout|to|toward|towards|under|until|unlike|up|upon|via|with|within|without)$/i
+const PREPOSITION = /^(about|above|across|after|against|along|among|around|as|at|before|behind|below|beneath|beside|besides|between|beyond|by|despite|during|except|for|from|given|including|regarding|concerning|in|inside|into|like|near|of|off|on|onto|out|outside|over|past|since|through|throughout|to|toward|towards|under|until|unlike|up|upon|via|with|within|without)$/i
 
 // "of how a city should be", "in what they assumed": the object belongs to the
 // preposition in front of it, not to the nearest verb. A preposition recorded
@@ -1099,7 +1130,9 @@ function governingPreposition(analysis, unit) {
   const word = analysis.tokens[at].text
   if (PREPOSITION.test(word)) {
     const inVerb = analysis.units.some((item) => ['predicate', 'nonfinite-verb'].includes(item.role)
-      && item.spans.some((span) => span.start <= at && span.end > at))
+      && item.spans.some((span) => span.start <= at && span.end > at)
+      // "confident all along that …": along closes an adverbial of its own.
+      || item.role === 'adverbial' && item.spans.at(-1).end === at + 1)
     return inVerb ? '' : word.toLowerCase()
   }
   let joined = false
@@ -1155,6 +1188,10 @@ function relationLine(analysis, unit) {
     const preposition = unit.role === 'object' ? governingPreposition(analysis, unit) : ''
     if (preposition) return { text: `${preposition} 的宾语`, targetId: null }
     partner = verb()
+    // "is confident that …": the clause fills out confident; is takes no object.
+    const adjective = unit.role === 'object' && unit.form === 'clause' && partner ? sameLayer(analysis, unit, 'predicative')
+      .find((other) => firstToken(other) > firstToken(partner) && firstToken(other) < firstToken(unit)) : null
+    if (adjective) return { text: `接在 ${briefText(unitTrunkText(analysis, adjective))} 后面，说明具体内容`, targetId: adjective.id }
     say = (words) => `${words} 的${roleLabel(unit.role)}`
   } else if (unit.role === 'object-complement' || unit.role === 'subject-complement') {
     partner = target('complements')
@@ -1224,6 +1261,8 @@ export function voiceLine(analysis, unitOrId) {
     || (['object-complement', 'subject-complement'].includes(unit.role) ? from('complements') : null)
   const doer = relation ? units.get(relation.to[0]) : null
   if (!doer) return null
+  // "time to practice", "ability to understand": the noun is not who does it.
+  if (relation.kind === 'modifies' && unit.form === 'infinitive' && NOT_A_DOER.test(unitTrunkText(analysis, doer))) return null
   // Without a recorded voice the doer alone is news only for a structure whose
   // own line cannot name it: an attributive says 修饰 X, a complement 补充说明 X.
   if (!unit.voice && (relation.kind !== 'logical-subject' || ['attributive', 'object-complement', 'subject-complement'].includes(unit.role))) return null
@@ -1241,6 +1280,8 @@ export function voiceLine(analysis, unitOrId) {
   const text = options.find(item => item && lineWidth(item) <= LIMITS.voiceLine)
   return text ? { text, targetId: doer.id } : null
 }
+
+const NOT_A_DOER = /\b(time|moment|ability|capacity|power|strength|energy|courage|way|method|means|chance|opportunity|possibility|right|freedom|permission|need|desire|wish|willingness|determination|reason|motivation|decision|plan|promise|effort|attempt|tendency|place|space|room|money)s?$/i
 
 // The neighbour a selection relates to, lit even when the bubble stays silent.
 export function unitPartnerId(analysis, unitId) {

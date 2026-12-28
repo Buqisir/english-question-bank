@@ -359,6 +359,27 @@ if (split) {
   const anchors = [anchorOf('of which', 'relative-pronoun'), anchorOf('many of whom', 'relative-pronoun'), anchorOf('whose works', 'relative-pronoun'), anchorOf('no matter what', 'conjunctive-pronoun'), anchorOf('even when', 'subordinator')]
   check('the △ sits under which in "of which", under the first word of a fixed phrase', anchors.join() === '1,2,0,0,0', anchors.join())
 
+  const planner = compileFixture({
+    sentenceText: 'She was confident that they can find time and then schedule visits.',
+    roots: ['root'],
+    units: [
+      { id: 'root', quote: 'She was confident that they can find time and then schedule visits.', form: 'clause' },
+      { id: 'she', quote: 'She', form: 'word', role: 'subject', layer: 'root', parent: 'root' },
+      { id: 'was', quote: 'was', form: 'verb-group', role: 'predicate', layer: 'root', parent: 'root' },
+      { id: 'sure', quote: 'confident', form: 'word', role: 'predicative', layer: 'root', parent: 'root' },
+      { id: 'cl', quote: 'that they can find time and then schedule visits', form: 'clause', role: 'object', layer: 'root', parent: 'root' },
+      { id: 'they', quote: 'they', form: 'word', role: 'subject', layer: 'cl', parent: 'cl' },
+      { id: 'find', quote: 'can find', form: 'verb-group', role: 'predicate', layer: 'cl', parent: 'cl' },
+      { id: 'time', quote: 'time', form: 'word', role: 'object', layer: 'cl', parent: 'cl' },
+      { id: 'and', quote: 'and', form: 'word', layer: 'cl', parent: 'cl', connector: 'coordinator' },
+      { id: 'then', quote: 'then', form: 'word', role: 'adverbial', layer: 'cl', parent: 'cl' },
+      { id: 'schedule', quote: 'schedule', form: 'verb-group', role: 'predicate', layer: 'cl', parent: 'cl' },
+      { id: 'visits', quote: 'visits', form: 'word', role: 'object', layer: 'cl', parent: 'cl' },
+    ],
+  })
+  check('a coordinator names the verbs it joins, not their shared helper', unitBubble(planner, 'and')?.body === 'find time / schedule visits', unitBubble(planner, 'and')?.body)
+  check('a clause after be + adjective fills out the adjective', /confident/.test(unitBubble(planner, 'cl')?.relation || ''), JSON.stringify(unitBubble(planner, 'cl')))
+
   const group = compileFixture({
     sentenceText: 'Not only Tom but also Ann bought apples and pears, the fruit displayed.',
     roots: ['c0'],

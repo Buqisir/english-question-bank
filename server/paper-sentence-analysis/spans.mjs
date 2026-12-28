@@ -1135,7 +1135,7 @@ export function spansToAuthoring(reply, sentenceText, { lenient = false, exactOc
     const target = unitOf(relation.to[0])
     const clause = guide && unitOf(guide.parent)
     // A restore written by hand for this very word stands; the generated one would only repeat it.
-    if (restores.some((restore) => restore.kind === 'antecedent' && guide && [guide.id, guide.parent].includes(restore.unit))) continue
+    if (restores.some((restore) => guide && [guide.id, guide.parent].includes(restore.unit))) continue
     if (guide?.connector !== 'relative-pronoun' || !target || LAYER_FORMS.includes(target.form) || clause?.form !== 'clause') continue
     const guidePieces = coverageOf(guide)
     const targetPieces = coverageOf(target)
