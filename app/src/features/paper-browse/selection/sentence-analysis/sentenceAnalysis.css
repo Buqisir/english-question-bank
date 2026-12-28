@@ -546,12 +546,6 @@
   transition: opacity var(--sa-base) var(--sa-ease-hover);
 }
 
-/* 有粗有细的一笔：外形填满，再描一圈细边，端头就是圆的。 */
-.sa-relations .sa-underline[data-ink] {
-  fill: var(--sa-ink-soft);
-  stroke-width: .6px;
-}
-
 /* Modifiers recede until the reader selects them, picks their legend item, or hovers them. */
 .sa-underline:is([data-kind="adverbial"], [data-kind="attributive"]):not([data-active]) {
   opacity: .6;
@@ -801,8 +795,6 @@ from { opacity: 0; }
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-/* 和句子里同一种笔。 */
-.sa-legend-item path[data-ink] { fill: currentColor; stroke-width: .6; }
 /* 和句子里的两档一样：骨架深，修饰浅。 */
 .sa-legend-stroke:is([data-kind="adverbial"], [data-kind="attributive"]) path { opacity: .6; }
 .sa-legend-item[aria-pressed=true] .sa-legend-stroke path { opacity: 1; }
@@ -816,7 +808,6 @@ from { opacity: 0; }
 /* 上一条带 :not(:disabled)，这里要写得一样重。 */
 .sa-legend[data-focused] .sa-legend-item:not(:disabled) .sa-legend-part[data-current] { color: var(--sa-ink); }
 .sa-legend[data-focused] .sa-legend-part[data-current] path { opacity: 1; stroke-width: 2; }
-.sa-legend[data-focused] .sa-legend-part[data-current] path[data-ink] { stroke-width: 1.1; }
 
 .sa-legend-item:hover:not(:disabled) {
   background: var(--sa-chrome-hover);
