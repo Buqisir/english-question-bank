@@ -3,6 +3,7 @@
 // 同一套形状，前端不用改；看不到的卷按读者分档（员工 all、其余 public），撤下的卷底座里已经没有。
 // 计数口径（规划 12-14）：非歧义、去掉误配标记的全部出现，不要求已判义；答案区不算。
 // 只有主线程上才有的东西（出处名、题组名、义项中文、能否打开）由 runtime 补。
+import { readSenseSkipList } from './senseSkipList.mjs'
 import { frequencyPage, levelOf, readCurriculumLevels, readLevelTables } from './frequency.mjs'
 
 // 看板整表按读者分档缓存：库变了（generation）也至少隔这么久才重建，重建期间先给旧表。
@@ -19,6 +20,8 @@ const notReady = index => !index?.ready
 export function createOtterReads({ rootDir, levels = null, now = () => Date.now(), pause = yieldNow }) {
   let curriculum = levels
   const levelsNow = () => (curriculum ??= readCurriculumLevels(rootDir))
+  let skipped = null
+  const functionWords = () => (skipped ??= new Set(readSenseSkipList(rootDir).ids ?? []))
   const boards = new Map()
 
   // 一张整表：全部词条 { entryId, headword, kind, level, counts }。分片建，片间让出（worker 里其他请求照答）。
@@ -61,11 +64,18 @@ export function createOtterReads({ rootDir, levels = null, now = () => Date.now(
   }
 
   return {
+    /** senses: true 时每条另带 senseUses（各义项已判的卷数、次数，BUB-552）；虚词不逐处判义，不带。 */
     /** 词条徽章：{ entries: { [entryId]: { counts } | { updating } }, years, realPapers, recentFrom }；底座没就绪 pending。 */
-    summary(index, { entryIds = [], staff = false } = {}) {
+    summary(index, { entryIds = [], staff = false, senses = false } = {}) {
       if (notReady(index)) return { pending: true, entries: {} }
       const viewer = viewerOf({ staff })
       const result = index.entrySummaries(entryIds.slice(0, 50), { viewer })
+      if (senses) {
+        for (const [entryId, entry] of Object.entries(result.entries)) {
+          const uses = entry.counts && !functionWords().has(entryId) ? index.entrySenseUses(entryId, { viewer }) : null
+          if (uses) entry.senseUses = uses
+        }
+      }
       return { ...result, ...index.realPapers({ viewer }) }
     },
 

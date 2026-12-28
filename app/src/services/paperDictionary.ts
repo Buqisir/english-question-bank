@@ -186,6 +186,8 @@ export type OtterEntry = {
   frequency?: { counts: OtterFrequencyCounts; years: number[]; realPapers: number }
   /** 'index'：计数来自词典底座；没有 frequency 时（更新中、出错）不拿词条文件里的旧计数顶上。 */
   frequencySource?: 'index'
+  /** 义项的 origin、folded、counts 和先后已按已判次数给好（BUB-552）；没有时照词条文件，页面自己按次数排。 */
+  sensesByUse?: true
   /** 查的是被并掉的旧词条 id 时，服务器给保留词条，这里是旧 id（BUB-512）。 */
   redirectedFrom?: string
   /** 词头又是别的词的变形（found 是 find 的过去式，BUB-561）：原形的几个常用义；first = 卷子里判给原形的更多，排在前面。 */

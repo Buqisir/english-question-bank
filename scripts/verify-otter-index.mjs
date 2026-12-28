@@ -32,7 +32,7 @@ import { createPaperDictionaryRuntime } from '../server/paper-dictionary/runtime
 import { createEntryRedirects } from '../server/paper-dictionary/entryRedirects.mjs'
 import { healthConditions } from '../server/observability.mjs'
 import { createOtterReads } from '../server/paper-dictionary/otterReads.mjs'
-import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsightsClient.mjs'
+import { createInsightsWorkerClient, shareInsightsClient } from '../server/paper-dictionary/otterInsightsClient.mjs'
 
 {
   // Entry files are named after headwords (w-in-secret.json), so the repo's secret-file ignore rules must not hide
@@ -1079,6 +1079,45 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
   // The base section is about the page's own form (BUB-599): every sentence contains it and bolds it, not another form of
   // the base verb ("the traffic demand that is there is being addressed"), and the counts are of that form.
   const formRuntime = createPaperDictionaryRuntime({ rootDir, env: { QUESTION_BANK_PAPER_DICTIONARY: '1', QUESTION_BANK_OTTER_READS: 'git' } })
+  // Senses are grouped, ordered and folded by how often they were judged over the whole library (BUB-552). A student gets
+  // that order and their own counts, never the counts of papers they cannot open.
+  {
+    const useRuntime = createPaperDictionaryRuntime({ rootDir, env: { QUESTION_BANK_PAPER_DICTIONARY: '1' } })
+    const file = JSON.parse(readFileSync(path.join(dataDir, 'entries', 'w-take.json'), 'utf8'))
+    const [a, b, c, d, never] = [...file.senses].reverse().map(sense => sense.senseId)
+    const use = (gaokaoPapers, gaokao, mockPapers, mock) => ({ gaokaoPapers, gaokao, mockPapers, mock })
+    // a: many hits in one real paper; b: two real papers; c: mock papers only; d: one mock paper, seen by the student.
+    const all = { [a]: use(1, 77771, 0, 0), [b]: use(2, 77772, 0, 0), [c]: use(0, 0, 77773, 77774), [d]: use(0, 0, 77775, 77776) }
+    let uses = { all, own: { [d]: { gaokao: 0, mock: 1 } } }
+    shareInsightsClient(() => ({ call: async (_index, op, args) => {
+      if (uses === 'down') throw new Error('worker down')
+      assert(op === 'otterSummary' && args.senses === true)
+      return { entries: { [args.entryIds[0]]: { counts: { real: 0, mock: 1, papers: 0, byYear: {}, byType: {} }, ...(uses && { senseUses: uses }) } }, years: [], realPapers: 0 }
+    } }))
+    const entryOf = () => useRuntime.entry({ entryId: 'w:take', context: { authMode: 'open', otterIndex: { ready: true } }, userId: 'by-use' })
+    const shape = senses => senses.map(({ senseId, origin, folded, counts }) => ({ senseId, origin, folded, counts }))
+    try {
+      const served = await entryOf()
+      assert.equal(served.sensesByUse, true)
+      assert.deepEqual(served.senses.slice(0, 4).map(sense => [sense.senseId, sense.origin, sense.folded]),
+        [[b, 'gaokao', false], [a, 'gaokao', false], [d, 'mock', false], [c, 'mock', false]], 'papers before hits, real papers before mock ones')
+      assert.equal(served.senses.length, file.senses.length)
+      assert(served.senses.slice(4).every(sense => sense.folded && sense.origin === 'dictionary'), 'a sense never judged is folded')
+      assert.deepEqual(served.senses.slice(4).map(sense => sense.senseId), file.senses.map(sense => sense.senseId).filter(id => !all[id]), 'and keeps the file order')
+      assert(served.senses.some(sense => sense.senseId === never))
+      assert.deepEqual(served.senses.map(sense => sense.counts).filter(counts => counts.gaokao + counts.mock > 0), [{ gaokao: 0, mock: 1 }], 'the counts are the reader\'s own')
+      assert(!/7777\d|gaokaoPapers|senseUses/u.test(JSON.stringify(served)), 'the library counts stay on the server')
+      // Nothing judged yet, a word being updated, or a worker that does not answer: as the entry file says.
+      for (const missing of [{ all: {}, own: {} }, null, 'down']) {
+        uses = missing
+        const plain = await entryOf()
+        assert.equal(plain.sensesByUse, undefined)
+        assert.deepEqual(shape(plain.senses), shape(file.senses))
+      }
+    } finally {
+      shareInsightsClient(null)
+    }
+  }
   // Withdrawn glosses stay in the entry files for editors; the entry API must not send them to the page (BUB-596).
   const withdrawn = readdirSync(path.join(dataDir, 'entries')).map(name => JSON.parse(readFileSync(path.join(dataDir, 'entries', name), 'utf8'))).find(entry => entry.entryId === 'w:hot-dog')
   assert(withdrawn.droppedSenses.length > 0, 'the sample entry has withdrawn senses')
@@ -2417,6 +2456,8 @@ async function verifyReads(file, rootDir) {
     const student = reads.summary(index, { entryIds: ['w:address'] })
     assert.equal(student.realPapers, 0)
     assert.equal(student.entries['w:address'].counts.real, 0)
+    assert.equal(summary.entries['w:address'].senseUses, undefined, 'only when asked')
+    verifySenseUses(file, rootDir)
     // The board is built an entry at a time, so the worker can answer a word lookup between any two (BUB-653).
     const boardSteps = index.boardRowsSteps({ viewer: staff })
     let boardStep = boardSteps.next()
@@ -2489,6 +2530,38 @@ async function verifyReads(file, rootDir) {
       ['otterPassages', { entryId: 'w:address', ...staff }, passages],
       ['otterSummary', { entryIds: ['w:address'] }, student],
     ]
+  } finally {
+    index.close()
+  }
+}
+
+// BUB-552：各义项已判的卷数、次数。在库的副本上判几处，和直接数出现行的结果对；学生自己的次数里没有未公开的卷。
+function verifySenseUses(file, rootDir) {
+  const copy = path.join(rootDir, 'sense-uses.sqlite')
+  copyFileSync(file, copy)
+  const index = openOtterIndex({ filePath: copy })
+  try {
+    const raw = sql => index.db.prepare(sql).all()
+    const places = raw("SELECT * FROM occurrence WHERE entry_id = 'w:address' AND rep_all = 1 AND ambiguous = 0 AND role IN ('passage', 'option') ORDER BY id")
+    const wrote = index.writeSenseAnnotations(places.map((row, at) => ({ paperId: row.paper_id, blockKey: row.block_key, sentence: row.sentence,
+      start: row.start_cp, end: row.end_cp, surface: row.surface, entryId: row.entry_id, senseId: `w:address#s${at % 3 ? 1 : 2}` })), { source: 'agent' })
+    assert.equal(wrote.accepted, places.length, JSON.stringify(wrote.rejected))
+    const uses = (viewer, root = rootDir, entryId = 'w:address') => createOtterReads({ rootDir: root, levels: new Map() })
+      .summary(index, { entryIds: [entryId], senses: true, ...viewer }).entries[entryId]
+    const expected = Object.fromEntries(raw(`SELECT o.sense_id AS s, SUM(p.tier = 'gaokao') AS gaokao, SUM(p.tier <> 'gaokao') AS mock,
+        COUNT(DISTINCT CASE WHEN p.tier = 'gaokao' THEN o.paper_id END) AS gaokaoPapers,
+        COUNT(DISTINCT CASE WHEN p.tier <> 'gaokao' THEN o.paper_id END) AS mockPapers
+      FROM occurrence o JOIN paper_index p ON p.paper_id = o.paper_id
+      WHERE o.entry_id = 'w:address' AND o.rep_all = 1 AND o.ambiguous = 0 AND o.role IN ('passage', 'option') AND o.sense_id IS NOT NULL GROUP BY 1`)
+      .map(({ s, ...item }) => [s, item]))
+    assert.equal(Object.keys(expected).length, 2)
+    const { senseUses } = uses({ staff: true })
+    assert.deepEqual(senseUses.all, expected)
+    assert.deepEqual(senseUses.own, Object.fromEntries(Object.entries(expected).map(([s, { gaokao, mock }]) => [s, { gaokao, mock }])))
+    assert.deepEqual(uses({}).senseUses, { all: expected, own: {} }, 'every paper is staff: a student counts none of it')
+    const the = uses({ staff: true }, path.resolve(import.meta.dirname, '..'), 'w:the')
+    assert(the.counts && !the.senseUses, 'function words are not judged place by place, so they are not read')
+    console.log('ok otter reads: judged papers and hits per sense, the student count without staff papers (BUB-552)')
   } finally {
     index.close()
   }

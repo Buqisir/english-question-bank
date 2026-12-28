@@ -2540,6 +2540,26 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     }
     return { entries }
   }
+  // The judged places of one entry per sense (BUB-552), counted as the passages list counts them. all: papers and
+  // hits over every paper, for the order the senses are shown in; own: the hits this viewer can list. A covering
+  // index range per entry: 1 ms median on the production disk.
+  function entrySenseUses(entryId, { viewer } = {}) {
+    assertListReadAllowed('entrySenseUses')
+    if (!tablesReady() || isDirty(entryId)) return null
+    const all = {}, own = {}
+    for (const row of q(`SELECT sense_id, tier_rank = 0 AS gaokao, COUNT(*) AS n, COUNT(DISTINCT paper_id) AS papers
+        FROM occurrence INDEXED BY occurrence_list_all WHERE entry_id = ? AND rep_all = 1 AND ambiguous = 0
+        AND role IN ('passage', 'option') AND sense_id IS NOT NULL GROUP BY 1, 2`).all(entryId)) {
+      const use = all[row.sense_id] ??= { gaokaoPapers: 0, gaokao: 0, mockPapers: 0, mock: 0 }
+      if (row.gaokao) Object.assign(use, { gaokaoPapers: row.papers, gaokao: row.n })
+      else Object.assign(use, { mockPapers: row.papers, mock: row.n })
+    }
+    for (const row of q(`SELECT sense_id, tier, TOTAL(n) AS n FROM entry_facet WHERE entry_id = ? AND audience = ? AND ambiguous = 0
+        AND role IN ('passage', 'option') AND sense_id <> '' GROUP BY sense_id, tier`).all(entryId, audienceOf(viewer))) {
+      (own[row.sense_id] ??= { gaokao: 0, mock: 0 })[row.tier === 'gaokao' ? 'gaokao' : 'mock'] += row.n
+    }
+    return { all, own }
+  }
   // Every entry with its counts for one audience (the board), in steps. The gaokao papers per entry are one key-range
   // read per entry (12-15 prod snapshot: 82 MB cold for 4,000 entries), so the caller keeps them between boards and
   // passes them back while the papers have not changed (papersStamp): sense writes, which move the generation many
@@ -2741,7 +2761,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     indexesBuilt() { listsReadyCache = null },
     fillListKeysSteps, pendingListIndexes, fillListTablesSteps, tablesReady, lastSql: () => lastSql,
     listPaperOccurrences, listPaperOccurrencesSteps, listPaperBlocks, listBlockOccurrences, listPaperStrays, getSentence, occurrencesAt, nameNear, entryStats, paperTitle, pageSenseOccurrences, senseOccurrencesById, frequencyBoard,
-    dropWritingPromptRowsSteps, listEntryOccurrencesFast, listEntryPassagesFast, realPapers, entrySummaries, boardRowsSteps, entryPassageGroups,
+    dropWritingPromptRowsSteps, listEntryOccurrencesFast, listEntryPassagesFast, realPapers, entrySummaries, entrySenseUses, boardRowsSteps, entryPassageGroups,
     // Test oracle only (verify-otter-index, verify-otter-stat-deltas): reads every row of the entry, no list index
     // behind it. No route or service read calls it (verify-otter-index checks server/ for it).
     reference: { listEntryOccurrences, listEntryPassages },
@@ -3004,6 +3024,7 @@ export function emptyOtterIndex(reason) {
     listEntryPassagesFast: () => ({ total: 0, items: [] }),
     realPapers: () => ({ realPapers: 0, years: [], recentFrom: null }),
     entrySummaries: () => ({ pending: true, entries: {} }),
+    entrySenseUses: () => null,
     boardRowsSteps: function* () { return { rows: [], dirty: 0, generation: 0 } },
     entryPassageGroups: () => ({ pending: true, groups: [], facets: null, total: 0 }),
     listsReady: () => false, pendingIndexes: () => [], pendingQueueIndexes: () => [], obsoleteIndexes: () => [], tablesReady: () => false,

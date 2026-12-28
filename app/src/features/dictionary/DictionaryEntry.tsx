@@ -71,7 +71,7 @@ export function DictionaryEntry(props: EntryProps) {
   const [loaded, setLoaded] = useState<OtterEntry | null>()
   const [error, setError] = useState('')
   const [attempt, setAttempt] = useState(0)
-  const [otherOpen, setOtherOpen] = useState(false)
+  const [otherToggled, setOtherOpen] = useState<boolean | null>(null)
   const [openRelatedEntryId, setOpenRelatedEntryId] = useState<string | null>(null)
   const [expanded, setExpanded] = useState<Record<string, boolean>>({})
   const [audioError, setAudioError] = useState(false)
@@ -82,6 +82,8 @@ export function DictionaryEntry(props: EntryProps) {
   const entry = props.entry ?? loaded
   const isPhrase = entry?.kind === 'phrase'
   const context = entry?.senses.find(sense => sense.senseId === props.senseId)
+  // 本文义在收起的那一组里时，那一组直接展开，好停在这个义上（BUB-552）。
+  const otherOpen = otherToggled ?? Boolean(context?.folded)
   const lead = context ? undefined : entry?.senses.find(sense => sense.senseId === props.leadSenseId)
   const full = props.density === 'full'
   const onLists = Boolean(entry?.lists.some(list => list === '3000' || list === '3100'))
@@ -197,9 +199,11 @@ export function DictionaryEntry(props: EntryProps) {
     const sorted = verbFirst ? verbSensesFirst(senses) : senses
     return lead && sorted.includes(lead) ? [lead, ...sorted.filter(sense => sense !== lead)] : sorted
   }
+  const byCount = (senses: OtterSense[], tier: 'gaokao' | 'mock') => entry?.sensesByUse ? senses
+    : senses.sort((a, b) => b.counts[tier] - a.counts[tier])
   const sections: { title: string; senses: OtterSense[]; folded?: boolean }[] = entry && full ? [
-    { title: '真题里的意思', senses: order(entry.senses.filter(s => s.origin === 'gaokao').sort((a, b) => b.counts.gaokao - a.counts.gaokao)) },
-    { title: '模拟题里还出现', senses: order(entry.senses.filter(s => s.origin === 'mock').sort((a, b) => b.counts.mock - a.counts.mock)) },
+    { title: '真题里的意思', senses: order(byCount(entry.senses.filter(s => s.origin === 'gaokao'), 'gaokao')) },
+    { title: '模拟题里还出现', senses: order(byCount(entry.senses.filter(s => s.origin === 'mock'), 'mock')) },
     { title: '其他意思', senses: order(entry.senses.filter(s => s.folded)), folded: true },
   ] : []
   // 刚升的词条（BUB-518 的派生词、合成词、课标词根）还没判义，义项全在「其他意思」：不折叠，标题叫「意思」，

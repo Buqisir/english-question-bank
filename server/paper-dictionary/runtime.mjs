@@ -24,6 +24,7 @@ import {
   SENSE_PICK_RESERVED_INPUT_TOKENS,
   SENSE_PICK_RESPONSE_SCHEMA,
 } from '../../shared/paper-dictionary/constants.mjs'
+import { sensesByUse } from './senseUse.mjs'
 import { plainSenses } from '../../shared/paper-dictionary/plainGloss.mjs'
 import { neighbourWords } from '../../shared/paper-dictionary/sharedForms.mjs'
 import { classifyCompleteEnglishWord } from '../../shared/paper-dictionary/wordToken.mjs'
@@ -624,7 +625,8 @@ export function createPaperDictionaryRuntime({
           : { ...example, source: { label: example.source.label, linkable: false } }]
       }),
     }))
-    const senses = viewSenses(entry.senses)
+    let senses = viewSenses(entry.senses)
+    let byUse = null
     // 频次徽章（真题卷数 n/37 + 逐年竖条）用：词条卡、词条页不再为它多打一次 /passages。
     let frequency = null
     const base = forPassages ? null : otter.formBase(entry.entryId)
@@ -635,8 +637,10 @@ export function createPaperDictionaryRuntime({
       viewed()
       try {
         // 徽章可以不出：等 worker 最多 BADGE_WAIT_MS，词条照常先给（eqb-reviewer 12-15）。
-        const summary = await callSide(side, 'otterSummary', { entryIds: [entry.entryId] }, { timeoutMs: BADGE_WAIT_MS })
-        const counts = summary.entries?.[entry.entryId]?.counts
+        const summary = await callSide(side, 'otterSummary', { entryIds: [entry.entryId], senses: true }, { timeoutMs: BADGE_WAIT_MS })
+        const { counts, senseUses } = summary.entries?.[entry.entryId] ?? {}
+        byUse = senseUses ? sensesByUse(senses, senseUses.all, senseUses.own) : null
+        senses = byUse ?? senses
         frequency = counts ? { counts, years: summary.years, realPapers: summary.realPapers } : null
       } catch {
         frequency = null
@@ -650,7 +654,7 @@ export function createPaperDictionaryRuntime({
       }
     }
     const built = { ...entry, ...label, senses: dedupeEntryAssets(senses), ...(base && { formBase: formBaseView(base, viewSenses, side && frequency) }), ...(entry.relatedPhrases && { relatedPhraseLinks: otter.relatedPhrases(entry) }),
-      ...(frequency && { frequency }), ...(side && { frequencySource: 'index' }) }
+      ...(frequency && { frequency }), ...(side && { frequencySource: 'index' }), ...(byUse && { sensesByUse: true }) }
     viewed()
     return built
   }
