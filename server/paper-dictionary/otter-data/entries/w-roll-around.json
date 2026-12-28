@@ -47,8 +47,8 @@
       "tags": []
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-12-18",
+  "version": 3,
+  "updatedAt": "2026-12-28",
   "headword": "roll around",
   "senses": [
     {
@@ -167,23 +167,14 @@
         "gaokao": 0,
         "mock": 0
       }
-    },
-    {
-      "senseId": "w:roll-around#s5",
-      "pos": "短语",
-      "glossZh": "与某人发生性关系",
-      "origin": "dictionary",
-      "folded": true,
-      "legacySenseIds": [],
-      "examples": [],
-      "note": "俚语。",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      }
     }
   ],
-  "droppedSenses": [],
+  "droppedSenses": [
+    {
+      "glossZh": "与某人发生性关系",
+      "reason": "涉及性或毒品的俚语义，试卷没用到，不给中学生看（BUB-596）"
+    }
+  ],
   "counts": {
     "gaokao": 0,
     "mock": 2

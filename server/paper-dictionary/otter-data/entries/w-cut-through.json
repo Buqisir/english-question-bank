@@ -41,8 +41,8 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-12-27",
+  "version": 2,
+  "updatedAt": "2026-12-28",
   "headword": "cut through sth",
   "senses": [
     {
@@ -61,7 +61,7 @@
     {
       "senseId": "w:cut-through#s1",
       "pos": "短语",
-      "glossZh": "（声音）穿透（嘈杂声或其他阻隔）",
+      "glossZh": "（声音、光、气味等）穿透（嘈杂声、黑暗等阻隔）",
       "origin": "mock",
       "folded": false,
       "legacySenseIds": [

@@ -1079,6 +1079,12 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
   // The base section is about the page's own form (BUB-599): every sentence contains it and bolds it, not another form of
   // the base verb ("the traffic demand that is there is being addressed"), and the counts are of that form.
   const formRuntime = createPaperDictionaryRuntime({ rootDir, env: { QUESTION_BANK_PAPER_DICTIONARY: '1', QUESTION_BANK_OTTER_READS: 'git' } })
+  // Withdrawn glosses stay in the entry files for editors; the entry API must not send them to the page (BUB-596).
+  const withdrawn = readdirSync(path.join(dataDir, 'entries')).map(name => JSON.parse(readFileSync(path.join(dataDir, 'entries', name), 'utf8'))).find(entry => entry.entryId === 'w:hot-dog')
+  assert(withdrawn.droppedSenses.length > 0, 'the sample entry has withdrawn senses')
+  const served = await formRuntime.entry({ entryId: withdrawn.entryId, context: { authMode: 'open' }, userId: 'withdrawn' })
+  assert.equal(served.droppedSenses, undefined)
+  for (const { glossZh } of withdrawn.droppedSenses) assert(!JSON.stringify(served).includes(glossZh), `withdrawn gloss still served: ${glossZh}`)
   const skipped = new Set(readSenseSkipList(rootDir).ids)
   let bolded = 0
   for (const [form, base] of Object.entries(formBases)) {

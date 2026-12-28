@@ -49,8 +49,8 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-28",
   "headword": "step on sb/sth",
   "senses": [
     {
@@ -200,19 +200,6 @@
       }
     },
     {
-      "senseId": "w:step-on#s5",
-      "pos": "短语",
-      "glossZh": "给毒品掺假增量",
-      "origin": "dictionary",
-      "folded": true,
-      "legacySenseIds": [],
-      "examples": [],
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      }
-    },
-    {
       "senseId": "w:step-on#s6",
       "pos": "短语",
       "glossZh": "上前对抗；上前交战",
@@ -227,7 +214,12 @@
       }
     }
   ],
-  "droppedSenses": [],
+  "droppedSenses": [
+    {
+      "glossZh": "给毒品掺假增量",
+      "reason": "涉及性或毒品的俚语义，试卷没用到，不给中学生看（BUB-596）"
+    }
+  ],
   "counts": {
     "gaokao": 0,
     "mock": 6

@@ -68,14 +68,14 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-12-27",
+  "version": 2,
+  "updatedAt": "2026-12-28",
   "headword": "sleep with sb",
   "senses": [
     {
       "senseId": "w:sleep-with-sb#s1",
       "pos": "短语",
-      "glossZh": "与某人发生性关系（委婉说法）",
+      "glossZh": "和……一起睡；同睡一处",
       "origin": "dictionary",
       "folded": true,
       "legacySenseIds": [

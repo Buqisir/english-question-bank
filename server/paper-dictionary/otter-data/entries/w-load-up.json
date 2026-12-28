@@ -45,8 +45,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-28",
   "headword": "load up",
   "senses": [
     {
@@ -108,22 +108,14 @@
         "gaokao": 0,
         "mock": 0
       }
-    },
-    {
-      "senseId": "w:load-up#s3",
-      "pos": "短语",
-      "glossZh": "（俚语）喝醉；吸毒后兴奋",
-      "origin": "dictionary",
-      "folded": true,
-      "legacySenseIds": [],
-      "examples": [],
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      }
     }
   ],
-  "droppedSenses": [],
+  "droppedSenses": [
+    {
+      "glossZh": "（俚语）喝醉；吸毒后兴奋",
+      "reason": "涉及性或毒品的俚语义，试卷没用到，不给中学生看（BUB-596）"
+    }
+  ],
   "counts": {
     "gaokao": 1,
     "mock": 0

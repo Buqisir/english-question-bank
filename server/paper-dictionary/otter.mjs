@@ -350,7 +350,11 @@ function* finishOtterDictionarySteps({ dir, entriesDir, files, headwords, aliase
   const { legacySentences = {}, exampleHighlights = {}, phrasesAvailable = false } = index ?? {}
   const shards = createBoundedLru({ maxEntries: OTTER_OCCURRENCE_CACHE_SIZE })
   const entries = createBoundedLru({ maxEntries: 300 })
-  const readEntry = name => JSON.parse(readFileSync(path.join(entriesDir, name), 'utf8'))
+  // droppedSenses（撤下的释义和理由）是留给编辑的记录，不随词条发到页面（BUB-596）。
+  const readEntry = name => {
+    const { droppedSenses: _dropped, ...entry } = JSON.parse(readFileSync(path.join(entriesDir, name), 'utf8'))
+    return entry
+  }
   const curriculumLevels = curriculumLevelsOf(vocabulary)
   yield
   const offSyllabus = new Set(searchEntries.filter(offSyllabusTier).map(entry => entry.entryId))

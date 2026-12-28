@@ -43,8 +43,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-28",
   "headword": "get behind sb/sth",
   "senses": [
     {
@@ -74,19 +74,6 @@
       }
     },
     {
-      "senseId": "w:get-behind#s3",
-      "pos": "短语",
-      "glossZh": "（俚语）因使用毒品而产生快感",
-      "origin": "dictionary",
-      "folded": true,
-      "legacySenseIds": [],
-      "examples": [],
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      }
-    },
-    {
       "senseId": "w:get-behind#s4",
       "pos": "短语",
       "glossZh": "（方言）反复催逼或纠缠某人",
@@ -100,7 +87,12 @@
       }
     }
   ],
-  "droppedSenses": [],
+  "droppedSenses": [
+    {
+      "glossZh": "（俚语）因使用毒品而产生快感",
+      "reason": "涉及性或毒品的俚语义，试卷没用到，不给中学生看（BUB-596）"
+    }
+  ],
   "counts": {
     "gaokao": 0,
     "mock": 0

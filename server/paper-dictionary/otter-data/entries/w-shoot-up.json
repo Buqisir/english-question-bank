@@ -49,8 +49,8 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-28",
   "headword": "shoot up",
   "senses": [
     {
@@ -244,23 +244,14 @@
         "gaokao": 0,
         "mock": 0
       }
-    },
-    {
-      "senseId": "w:shoot-up#s6",
-      "pos": "短语",
-      "glossZh": "注射毒品",
-      "origin": "dictionary",
-      "folded": true,
-      "legacySenseIds": [],
-      "examples": [],
-      "note": "俚语。",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      }
     }
   ],
-  "droppedSenses": [],
+  "droppedSenses": [
+    {
+      "glossZh": "注射毒品",
+      "reason": "涉及性或毒品的俚语义，试卷没用到，不给中学生看（BUB-596）"
+    }
+  ],
   "counts": {
     "gaokao": 0,
     "mock": 4

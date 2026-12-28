@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { isCausativePair, isSameGlossPair, lintPromotedEntry, participleSenseProblems, phraseVariantProblems, senseLedgerProblems, sensePairProblems, spacedSpellingProblems, spellingVariantPairs, verbFormProblems, phraseTwinProblems, phraseTwins } from './entry-lint.mjs'
+import { isCausativePair, isSameGlossPair, lintPromotedEntry, participleSenseProblems, phraseVariantProblems, senseLedgerProblems, sensePairProblems, sensitiveSenseProblems, spacedSpellingProblems, spellingVariantPairs, verbFormProblems, phraseTwinProblems, phraseTwins } from './entry-lint.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..')
 const dataDir = path.join(root, 'server/paper-dictionary/otter-data')
@@ -183,4 +183,16 @@ test('one phrase does not get two entries: 去掉 sb、冠词、开头的 be 后
   const all = readdirSync(entriesDir).filter(file => file.startsWith('w-')).map(file => JSON.parse(readFileSync(path.join(entriesDir, file), 'utf8')))
   const { pairs } = JSON.parse(readFileSync(path.join(root, 'scripts/paper-dictionary/word-breakdown/phrase-twins.json'), 'utf8'))
   assert.deepEqual(phraseTwinProblems(all, live, pairs), [])
+})
+
+test('a sense about sex or drugs is caught unless a reason is written down', () => {
+  const entry = (glossZh, note) => ({ entryId: 'w:old-hat', senses: [{ senseId: 'w:old-hat#s2', glossZh, note }] })
+  assert.equal(sensitiveSenseProblems([entry('性交')], {}).length, 1)
+  assert.equal(sensitiveSenseProblems([entry('自找麻烦', '北美粗俗俚语。')], {}).length, 1)
+  assert.equal(sensitiveSenseProblems([entry('性交')], { 'w:old-hat#s2': '' }).length, 1)
+  assert.deepEqual(sensitiveSenseProblems([entry('性交')], { 'w:old-hat#s2': '理由' }), [])
+  for (const fine of ['陈旧过时的事物', '强调情况逐步变化', '多维线性关系']) assert.deepEqual(sensitiveSenseProblems([entry(fine)], {}), [])
+  assert.equal(sensitiveSenseProblems([entry('陈旧过时的事物')], { 'w:old-hat#s2': '理由' }).length, 1)
+  const allowed = JSON.parse(readFileSync(path.join(root, 'scripts/paper-dictionary/word-breakdown/sensitive-senses.json'), 'utf8')).senses
+  assert.deepEqual(sensitiveSenseProblems(liveEntries(), allowed), [])
 })

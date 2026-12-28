@@ -31,8 +31,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-28",
   "headword": "old hat",
   "senses": [
     {
@@ -48,51 +48,22 @@
         "gaokao": 0,
         "mock": 0
       }
-    },
-    {
-      "senseId": "w:old-hat#s2",
-      "pos": "短语",
-      "glossZh": "女性生殖器",
-      "origin": "dictionary",
-      "folded": true,
-      "legacySenseIds": [],
-      "examples": [],
-      "note": "古旧粗俗俚语。",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      }
-    },
-    {
-      "senseId": "w:old-hat#s3",
-      "pos": "短语",
-      "glossZh": "被视为性伴侣的女性",
-      "origin": "dictionary",
-      "folded": true,
-      "legacySenseIds": [],
-      "examples": [],
-      "note": "古旧俚语，含贬损意味。",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      }
-    },
-    {
-      "senseId": "w:old-hat#s4",
-      "pos": "短语",
-      "glossZh": "性交",
-      "origin": "dictionary",
-      "folded": true,
-      "legacySenseIds": [],
-      "examples": [],
-      "note": "古旧粗俗俚语。",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      }
     }
   ],
-  "droppedSenses": [],
+  "droppedSenses": [
+    {
+      "glossZh": "女性生殖器",
+      "reason": "涉及性或毒品的俚语义，试卷没用到，不给中学生看（BUB-596）"
+    },
+    {
+      "glossZh": "被视为性伴侣的女性",
+      "reason": "涉及性或毒品的俚语义，试卷没用到，不给中学生看（BUB-596）"
+    },
+    {
+      "glossZh": "性交",
+      "reason": "涉及性或毒品的俚语义，试卷没用到，不给中学生看（BUB-596）"
+    }
+  ],
   "counts": {
     "gaokao": 0,
     "mock": 0

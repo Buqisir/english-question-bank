@@ -38,8 +38,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-28",
   "headword": "mess around",
   "senses": [
     {
@@ -70,20 +70,6 @@
       }
     },
     {
-      "senseId": "w:mess-around#s3",
-      "pos": "短语",
-      "glossZh": "与人发生随意的性关系",
-      "origin": "dictionary",
-      "folded": true,
-      "legacySenseIds": [],
-      "examples": [],
-      "note": "非正式用法。",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      }
-    },
-    {
       "senseId": "w:mess-around#s4",
       "pos": "短语",
       "glossZh": "随意跳舞",
@@ -98,7 +84,12 @@
       }
     }
   ],
-  "droppedSenses": [],
+  "droppedSenses": [
+    {
+      "glossZh": "与人发生随意的性关系",
+      "reason": "涉及性或毒品的俚语义，试卷没用到，不给中学生看（BUB-596）"
+    }
+  ],
   "counts": {
     "gaokao": 0,
     "mock": 0

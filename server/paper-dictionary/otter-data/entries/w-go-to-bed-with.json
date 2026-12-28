@@ -56,19 +56,18 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 2,
-  "updatedAt": "2026-12-26",
+  "version": 3,
+  "updatedAt": "2026-12-28",
   "headword": "go to bed with sb",
   "senses": [
     {
       "senseId": "w:go-to-bed-with#s1",
       "pos": "短语",
-      "glossZh": "与某人发生性关系",
+      "glossZh": "和……上床睡觉",
       "origin": "dictionary",
       "folded": true,
       "legacySenseIds": [],
       "examples": [],
-      "note": "委婉说法。",
       "counts": {
         "gaokao": 0,
         "mock": 0

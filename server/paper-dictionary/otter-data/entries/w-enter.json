@@ -219,7 +219,7 @@
     {
       "senseId": "w:enter#s3",
       "pos": "v.",
-      "glossZh": "报名参加",
+      "glossZh": "报名参加；提交（作品）参赛",
       "pronunciationId": "w:enter#p-main",
       "note": "也可用 enter for。",
       "origin": "gaokao",
@@ -536,8 +536,8 @@
       "reason": "法律术语"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

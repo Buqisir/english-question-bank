@@ -58,8 +58,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-28",
   "headword": "break in",
   "senses": [
     {
@@ -126,37 +126,18 @@
         "gaokao": 0,
         "mock": 0
       }
-    },
-    {
-      "senseId": "w:break-in#s6",
-      "pos": "短语",
-      "glossZh": "使女性初次发生性关系",
-      "origin": "dictionary",
-      "folded": true,
-      "legacySenseIds": [],
-      "examples": [],
-      "note": "冒犯性的旧俚语。",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      }
-    },
-    {
-      "senseId": "w:break-in#s7",
-      "pos": "短语",
-      "glossZh": "强迫新人接受性行为",
-      "origin": "dictionary",
-      "folded": true,
-      "legacySenseIds": [],
-      "examples": [],
-      "note": "极少见的冒犯性俚语。",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      }
     }
   ],
-  "droppedSenses": [],
+  "droppedSenses": [
+    {
+      "glossZh": "使女性初次发生性关系",
+      "reason": "涉及性或毒品的俚语义，试卷没用到，不给中学生看（BUB-596）"
+    },
+    {
+      "glossZh": "强迫新人接受性行为",
+      "reason": "涉及性或毒品的俚语义，试卷没用到，不给中学生看（BUB-596）"
+    }
+  ],
   "counts": {
     "gaokao": 0,
     "mock": 0

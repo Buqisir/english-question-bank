@@ -40,8 +40,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-28",
   "headword": "hot dog",
   "senses": [
     {
@@ -200,37 +200,18 @@
         "gaokao": 0,
         "mock": 0
       }
-    },
-    {
-      "senseId": "w:hot-dog#s8",
-      "pos": "短语",
-      "glossZh": "阴茎",
-      "origin": "dictionary",
-      "folded": true,
-      "legacySenseIds": [],
-      "examples": [],
-      "note": "粗俗俚语。",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      }
-    },
-    {
-      "senseId": "w:hot-dog#s9",
-      "pos": "短语",
-      "glossZh": "带性暗示的扭胯动作",
-      "origin": "dictionary",
-      "folded": true,
-      "legacySenseIds": [],
-      "examples": [],
-      "note": "粗俗俚语。",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      }
     }
   ],
-  "droppedSenses": [],
+  "droppedSenses": [
+    {
+      "glossZh": "阴茎",
+      "reason": "涉及性或毒品的俚语义，试卷没用到，不给中学生看（BUB-596）"
+    },
+    {
+      "glossZh": "带性暗示的扭胯动作",
+      "reason": "涉及性或毒品的俚语义，试卷没用到，不给中学生看（BUB-596）"
+    }
+  ],
   "counts": {
     "gaokao": 0,
     "mock": 2

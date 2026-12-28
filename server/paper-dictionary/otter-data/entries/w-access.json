@@ -210,7 +210,7 @@
     {
       "senseId": "w:access#s3",
       "pos": "v.",
-      "glossZh": "进入；到达；访问（信息、系统等）",
+      "glossZh": "进入；到达；访问（信息、系统等）；获得、使用（服务、资源等）",
       "pronunciationId": "w:access#p-main",
       "origin": "gaokao",
       "counts": {
@@ -266,6 +266,6 @@
       "reason": "旧义或法律专业义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-24"
+  "version": 3,
+  "updatedAt": "2026-12-28"
 }
