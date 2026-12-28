@@ -358,7 +358,7 @@ export function AppTopbar(props: AppTopbarProps): ReactNode {
             <span className="topbar-avatar topbar-desk-only" aria-hidden="true" />
             <span className="topbar-username">{props.user.username}</span>
             <span className="topbar-phone-only">
-              <Menu label="账号" items={accountItems} align="end" renderTrigger={(trigger) => (
+              <Menu label="账号" items={accountItems} renderTrigger={(trigger) => (
                 <button type="button" {...trigger} className="topbar-avatar-button" aria-label={`账号：${props.user?.username ?? ''}`}>
                   <span className="topbar-avatar" aria-hidden="true" />
                 </button>

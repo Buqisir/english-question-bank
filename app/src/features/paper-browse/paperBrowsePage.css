@@ -1556,7 +1556,7 @@
   }
 
   /* 往下读时顶栏（连同审核行）往上收走，往上一划再出来；键盘焦点在顶栏里时总是露着。
-   * --paper-chrome-h 由 usePhoneChromeAutoHide 量出来写在根上。 */
+   * --paper-chrome-h 由 usePhoneChromeAutoHide 量出来写在顶栏自己身上。 */
   .paper-browse-page > .topbar {
     transition: margin-top var(--motion-reveal-drawer);
   }

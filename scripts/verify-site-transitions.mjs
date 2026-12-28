@@ -251,7 +251,8 @@ function respondsFast(tries, costLimit = RESPOND_COST) {
   return cost <= costLimit && seen.some(t => t.frames <= RESPOND_FRAMES && t.ms < RESPOND_MAX_MS)
 }
 // 开讲评栏要重画整卷，开销上限另给。平时和满载 / 点击后下一帧多算 90ms：电脑中位最大 4.4 / 最小 5.6，手机最大 3.0 / 最小 3.6。
-const LECTURE_COST = { desk: 5, phone: 3.3 }
+// 手机 12-28 改从卡片开（BUB-739）：一下就到半屏、排出这一组的讲评，比原来只露一行多一截。去掉两处整页重算样式以后量四次 3.45–4.05，去掉前 4.6–5.9。
+const LECTURE_COST = { desk: 5, phone: 4.5 }
 const showTries = (tries) => tries.map(t => `${t.ms}ms 第 ${t.frames} 帧 开销 ${t.cost}`).join('、')
 // arm / collect 的一次记录：回应那一帧是点击落到页面后的第几帧。
 const responseOf = (run, ms, cost) => ({ ms, frames: run.after.filter(f => f.t > run.clickAt && f.t <= ms).length, cost })
@@ -899,11 +900,15 @@ async function checkPhonePaperSheet(origin, engine) {
       if (engine === 'chromium') {
         // 真帧（rAF）：正在读的那行不动、窗口不滚；面板 100ms 内出现；题组条淡出有中间帧。
         const cpu = await mainThreadCpu(page)
+        const barHeight = () => page.evaluate(() => document.querySelector('.paper-browse-page > .topbar').getBoundingClientRect().height)
+        const bar = await barHeight()
         const { result: run, spent } = await spend(cpu, () => watchSheet(page, tracks, 900, toggle))
         const cost = await cpu.cost(spent)
+        // 从卡片开的是一组讲评，面板直接到半屏，顶栏第二行收起（BUB-739）：卷面只跟着上移这一行的高，一路往上，不多挪。
+        const yielded = bar - await barHeight()
         const readingYs = run.frames.map(f => f.o.reading?.y).filter(v => v !== undefined)
         const drift = readingYs.length ? Math.max(...readingYs) - Math.min(...readingYs) : null
-        check(label('开讲评：正在读的那行纵向不动、窗口不滚'), drift !== null && drift <= 1 && run.frames.every(f => f.sy === run.frames[0].sy), `drift ${drift}`)
+        check(label('开讲评：正在读的那行只跟着顶栏第二行收起上移，窗口不滚'), drift !== null && yielded > 0 && Math.abs(drift - yielded) <= 1 && monotonic(readingYs, -1) && run.frames.every(f => f.sy === run.frames[0].sy), `drift ${drift} 顶栏少了 ${yielded}`)
         const seen = run.frames.filter(f => f.o.sheet)
         // 第 0 帧就在点下的同一拍里，它花的时间是这一下本身算了多久（clickMs）。
         const shown = [{ ms: seen.length ? Math.round(seen[0].t || run.clickMs) : null, frames: run.frames.indexOf(seen[0]), cost }]
@@ -1734,7 +1739,7 @@ async function main() {
       check(label('首页 → 整卷：卷面出来了'), await page.locator('.paper-browse-content').first().waitFor({ timeout: 30_000 }).then(() => true, () => false), `30s 内没有卷面，停在 ${page.url()}`)
       if (Date.now() - paperFrom > 100) console.log(`  ${label('首页 → 整卷')}：采样 2.5 秒后又等了 ${Date.now() - paperFrom}ms`)
 
-      // 手机往下读时顶栏收起、往上一划再出来；收多高靠根上的 --paper-chrome-h，只在手机宽写（BUB-588）。
+      // 手机往下读时顶栏收起、往上一划再出来；收多高靠顶栏上的 --paper-chrome-h，只在手机宽写（BUB-588）。
       if (mode === 'phone') {
         const drag = (by) => page.evaluate(async (by) => {
           const shell = document.querySelector('.paper-browse-shell')
@@ -1745,7 +1750,7 @@ async function main() {
           }
           await new Promise(done => setTimeout(done, 500))
           return {
-            height: document.querySelector('.paper-browse-page').style.getPropertyValue('--paper-chrome-h'),
+            height: document.querySelector('.paper-browse-page > .topbar').style.getPropertyValue('--paper-chrome-h'),
             topbarBottom: Math.round(document.querySelector('header.topbar').getBoundingClientRect().bottom),
           }
         }, by)
@@ -2117,7 +2122,7 @@ async function main() {
         const paces = runs.map(run => steepestStep([run.base, ...run.after].filter(f => f.o.sheet).map(f => ({ v: f.o.sheet.x, ft: f.ft }))))
         check(label('讲评栏打开：纸连续让位（最快一帧 ≤ 全程 15%）'), paces.every(pace => pace.whole > 8 && pace.smooth), JSON.stringify(paces))
         // 根上的变量一写，整页都要重算样式（约 20ms）；手机顶栏收放用的高度电脑上不写（BUB-588）。
-        check(label('讲评栏打开：不写只有手机用的顶栏高度'), await page.evaluate(() => document.querySelector('.paper-browse-page').style.getPropertyValue('--paper-chrome-h')) === '')
+        check(label('讲评栏打开：不写只有手机用的顶栏高度'), await page.evaluate(() => document.querySelector('.paper-browse-page > .topbar').style.getPropertyValue('--paper-chrome-h')) === '')
         const dockGone = (run) => run.after.find(f => !f.o.dock || f.o.dock.op === 0)?.t ?? null
         check(label('讲评栏打开：题组操作条淡出（不一帧消失）'), runs.every(run => dockGone(run) === null || run.after.some(f => f.o.dock && f.o.dock.op > 0 && f.o.dock.op < 1)), `gone at ${runs.map(dockGone).join('、')}ms`)
         await arm(page, tracks)
@@ -2144,7 +2149,7 @@ async function main() {
               if (performance.now() - t0 < ms) requestAnimationFrame(tick)
               else done({ drift: Math.max(...tops) - Math.min(...tops), scrolled: Math.max(...scrolls) - Math.min(...scrolls), start: scrolls[0] })
             }
-            requestAnimationFrame(tick)
+            requestAnimationFrame(tick);
             (document.querySelector('[aria-label="关闭讲评"]') ?? document.querySelector('.paper-browse-group-dock-slot:not([hidden]) .paper-browse-group-dock-lecture')).click()
           }), 1000)
           check(label(`卷子中段${step}讲评栏：正在读的那段纵向不动、不滚`), reading.start > 300 && reading.drift <= 1 && reading.scrolled === 0, JSON.stringify(reading))

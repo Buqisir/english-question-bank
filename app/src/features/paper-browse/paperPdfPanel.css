@@ -19,3 +19,20 @@
   padding-inline: var(--eqb-space-3) var(--eqb-space-1);
   font-size: var(--eqb-font-size-sm);
 }
+
+.paper-browse-pdf-name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--eqb-space-2);
+}
+
+.paper-browse-pdf-name svg {
+  flex: none;
+  color: var(--eqb-color-text-muted);
+}
+
+.paper-browse-pdf-pending {
+  margin: var(--eqb-space-2) var(--eqb-space-3);
+  color: var(--eqb-color-text-muted);
+  font-size: var(--eqb-font-size-sm);
+}

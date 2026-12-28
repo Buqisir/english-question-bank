@@ -1164,6 +1164,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     if (!lectureOpen || dictionaryOpen || readingCards.cardOpen) return
     function onKeyDown(event: KeyboardEvent): void {
       if (event.key !== 'Escape' || event.defaultPrevented) return
+      // 栏头的菜单、顶栏的 PDF 面板开着：这一下 Esc 先关它们（它们也听 document，注册得晚、后收到，所以这里让一步）。
+      if (document.querySelector('.eqb-menu, .eqb-popover')) return
       // 投屏时 Esc 先退投屏、讲评留着；再按一次才关讲评。
       if (projectorActive) {
         setProjector(false)
@@ -2714,10 +2716,10 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     const counts = groupId ? dockVocabCounts(currentVocabReport, groupId) : null
     const cards = cardCountOf(groupId)
     const colour = <Palette size={16} variant={paperMarks.chosen ? 'fill' : 'line'} aria-hidden="true" />
-    if (!projectorToggle && !counts && cards === 0) return null
+    if ((embeddedReview || !projectorToggle) && !counts && cards === 0) return null
     return (
       <>
-        {projectorToggle}
+        {!embeddedReview && projectorToggle}
         {counts && <Menu label="词汇显色" triggerSize="sm" triggerClassName="paper-browse-lecture-vocab" triggerIcon={colour}
           items={vocabMenuItems(counts, paperMarks.chosen, paperMarks.choose)} />}
         {cards > 0 && <Button tone="quiet" size="sm" selected={cardMarksShown} aria-pressed={cardMarksShown}
@@ -3493,7 +3495,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
       {/* 讲评从跟随卡片开；卷里没有题组、没有卡片时键还在这里。 */}
       {!activeDockGroup && lectureToggle}
       <ButtonLink className="paper-browse-vocabulary-link" size="sm" icon={<BookOpen size={16} aria-hidden="true" />} href={vocabularyHref}>本卷词汇</ButtonLink>
-      <PaperPdfPanel papers={pdfItems} answerSheets={answerSheetItems} busyKey={pdfBusyKey} />
+      <PaperPdfPanel papers={pdfItems} answerSheets={answerSheetItems} pending={pdfProductsPending} busyKey={pdfBusyKey} />
       {moreMenu}
     </>
   ) : lectureToggle

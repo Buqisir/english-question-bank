@@ -300,9 +300,22 @@ async function topbar() {
       check(`${width}：在栏头收起小卡`, await head.getByRole('button', { name: /^小卡/ }).getAttribute('aria-pressed') === 'false')
       await head.getByRole('button', { name: '投屏', exact: true }).click()
       await page.waitForTimeout(800)
+      // 浮层开着时按 Esc 只关浮层，投屏和讲评都留着。
+      await head.getByRole('button', { name: '词汇显色', exact: true }).click()
+      await page.getByRole('menu').waitFor()
+      await page.keyboard.press('Escape')
+      await page.getByRole('menu').waitFor({ state: 'hidden' })
+      check(`${width}：菜单开着按 Esc 只关菜单，投屏还在`, new URL(page.url()).searchParams.get('projector') === '1' && await head.isVisible())
       const title = await head.locator('.paper-browse-lecture-title').evaluate(el => el.scrollWidth - el.clientWidth)
       check(`${width}：投屏时栏头的组名不截`, title <= 0, String(title))
       await shot('投屏')
+      await page.keyboard.press('Escape')
+      await page.waitForTimeout(500)
+      await pdf.evaluate(el => el.click())
+      await panel.waitFor()
+      await page.keyboard.press('Escape')
+      await panel.waitFor({ state: 'hidden' })
+      check(`${width}：PDF 面板开着按 Esc 只关面板，讲评还在`, await head.isVisible() && new URL(page.url()).searchParams.get('lecture') === '1')
     }
     await done()
   }
