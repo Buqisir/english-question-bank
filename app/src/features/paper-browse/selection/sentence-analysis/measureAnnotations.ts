@@ -18,9 +18,7 @@ export function placeDecorations(root: HTMLElement, wrap: HTMLElement, reserve: 
   const nodes = [...root.querySelectorAll<HTMLElement>('.sa-label-group, .sa-flag, .sa-restore-controls')]
   const markers = [...root.querySelectorAll<HTMLElement>('.sa-ink-connector')]
   for (const node of [...nodes, ...root.querySelectorAll<HTMLElement>('.sa-under')]) {
-    node.hidden = false
     node.style.transform = ''
-    delete node.dataset.flip
   }
   const fontSize = Number.parseFloat(getComputedStyle(root).fontSize)
   // Measure from a stable baseline, never from the previous collision result.
@@ -49,10 +47,12 @@ export function placeDecorations(root: HTMLElement, wrap: HTMLElement, reserve: 
   const rows: AnnotationRow[] = []
   const firstWords = new Map<AnnotationRow, HTMLElement>()
   for (const token of tokens) {
-    for (const rect of token.getClientRects()) {
+    for (const [piece, rect] of [...token.getClientRects()].entries()) {
       const top = (rect.top - origin.top) / scale
       let row = rows.find(item => Math.abs(item.top - top) < 3)
-      if (!row) { row = { top, textBottom: 0, boxes: [], markers: [], entries: [] }; rows.push(row); firstWords.set(row, token) }
+      if (!row) { row = { top, textBottom: 0, boxes: [], markers: [], entries: [] }; rows.push(row) }
+      // 补出来的词会自己换行；支柱要挂在从这一行起头的词上，不然撑开的是上一行。
+      if (!piece && !firstWords.has(row)) firstWords.set(row, token)
       // Selecting a structure draws a range line under words that had none;
       // keep room for it always so the selection never reopens the leading.
       const bottom = (rect.bottom - origin.top) / scale - row.top + 6
@@ -85,28 +85,11 @@ export function placeDecorations(root: HTMLElement, wrap: HTMLElement, reserve: 
     const row = rows.find(item => Math.abs(item.top - (token.top - origin.top) / scale) < 3)
     if (!row) continue
     const groupWidth = rect.width / scale
-    let natural = Math.max(0, Math.min((rect.left - origin.left) / scale, width - groupWidth))
-    // Keep a capsule on its first word. When its action buttons do not fit
-    // after it, they flip to the capsule's other side instead of dragging the
-    // capsule away from the words it names.
-    const capsule = node.classList.contains('sa-label-group') && node.children.length === 1
-      ? node.querySelector<HTMLElement>('.sa-label') : null
-    if (capsule && groupWidth > capsule.getBoundingClientRect().width / scale + 1) {
-      const capsuleWidth = capsule.getBoundingClientRect().width / scale
-      const capsuleX = Math.max(0, Math.min((rect.left - origin.left) / scale, width - capsuleWidth))
-      const flippedX = capsuleX - (groupWidth - capsuleWidth)
-      if (capsuleX + groupWidth > width && flippedX >= 0) {
-        node.dataset.flip = ''
-        natural = flippedX
-      }
-    }
+    const natural = Math.max(0, Math.min((rect.left - origin.left) / scale, width - groupWidth))
     const id = bindings.size
     bindings.set(id, { node, anchor })
-    row.entries.push({ id, hidden: false, actionFor: node.dataset.saActionFor,
-      labelIds: [...node.querySelectorAll<HTMLElement>('[data-sa-label]')].map(label => label.dataset.saLabel || ''), x: natural, natural, y: 0, width: groupWidth, height: rect.height / scale,
-      above: node.classList.contains('sa-label-group') || node.classList.contains('sa-restore-controls'),
-      current: Boolean(node.querySelector('[data-current="true"]')),
-      persistent: !node.classList.contains('sa-label-group') || node.dataset.persistent !== undefined })
+    row.entries.push({ id, x: natural, natural, y: 0, width: groupWidth, height: rect.height / scale,
+      above: !node.classList.contains('sa-flag') })
   }
   const plan = packAnnotations(rows, width, fontSize, minimum)
   root.style.lineHeight = `${plan.lineHeight}px`
@@ -123,12 +106,11 @@ export function placeDecorations(root: HTMLElement, wrap: HTMLElement, reserve: 
   // participate in inline layout, so this preserves the existing placements.
   const placements = plan.entries.map(entry => {
     const { node, anchor } = bindings.get(entry.id)!
-    if (entry.hidden) return { node, hidden: true, transform: '' }
     const anchorRect = anchor.getBoundingClientRect()
     const rect = node.getBoundingClientRect()
-    return { node, hidden: false, transform: `translate(${(fresh.left - rect.left) / scale + entry.x}px, ${(anchorRect.top - rect.top) / scale + entry.y}px)` }
+    return { node, transform: `translate(${(fresh.left - rect.left) / scale + entry.x}px, ${(anchorRect.top - rect.top) / scale + entry.y}px)` }
   })
-  for (const { node, hidden, transform } of placements) { node.hidden = hidden; node.style.transform = transform }
+  for (const { node, transform } of placements) node.style.transform = transform
   if (reserve) {
     const lastBottom = Math.max(fresh.bottom, ...[...nodes, ...markers].map(node => node.getBoundingClientRect().bottom))
     // The last line's lower half-leading already holds its underlines; only
@@ -136,5 +118,5 @@ export function placeDecorations(root: HTMLElement, wrap: HTMLElement, reserve: 
     const overflow = (lastBottom - fresh.bottom) / scale
     reserve.style.marginTop = `${overflow > 0 ? overflow + 6 : 0}px`
   }
-  return { crowded: plan.crowded, lifts: lifted }
+  return lifted
 }

@@ -5,16 +5,14 @@ export const LABEL_TOP_SPACE = 8
 export const SENTENCE_LINE = 2.3
 export type Box = { left: number; right: number; top: number; bottom: number }
 export type AnnotationEntry = {
-  id: number; labelIds: string[]; actionFor: string | undefined; hidden: boolean;
-  x: number; natural: number; y: number; width: number; height: number;
-  above: boolean; current: boolean; persistent: boolean
+  id: number; x: number; natural: number; y: number; width: number; height: number; above: boolean
 }
 export type AnnotationRow = { top: number; textBottom: number; boxes: Box[]; markers: Box[]; entries: AnnotationEntry[] }
 /** lifts：某一行要多撑开的高度，记在那一行的第一个词上（measureAnnotations.ts）。 */
 export type LayoutMinimum = { top: number; line: number; locked: boolean; lifts?: Map<string, number> }
 
 /** Keep reading order while sharing a little movement between neighbours. */
-function fitPersistentLane(entries: AnnotationEntry[], width: number) {
+function fitLane(entries: AnnotationEntry[], width: number) {
   const shift = 48
   const ordered = [...entries].sort((a, b) => a.natural - b.natural)
   const earliest: number[] = []
@@ -39,22 +37,20 @@ function fitPersistentLane(entries: AnnotationEntry[], width: number) {
 }
 
 const ROW_CLEARANCE = 3
-/** 词下方的难点小标签离下一行字再远一点：它说的是上面的词，下一行的黄底也不能碰到它。 */
-const CHIP_CLEARANCE = 8
+/** 标签离自己的词，总要比离别的行近：难点标签和自己的词隔 10px，和下一行就要隔得更多。 */
+const CHIP_CLEARANCE = 11
+/** 三角连接符点得到的范围比画出来的大，难点标签让开的是整个范围。 */
+const MARKER_GAP = 6
 const closeAcross = (upper: Box, lower: Box) => upper.left < lower.right + 4 && upper.right > lower.left - 4
 
 /**
  * One crowded spot used to open the leading of every line. Before that, a
- * persistent capsule and the difficulty label on the line above it step
- * sideways within the usual coordination allowance. Only text, markers and
- * persistent entries are considered, so the result is identical at rest and
- * while a selection adds temporary items.
+ * capsule and the difficulty label on the line above it step sideways within
+ * the usual coordination allowance.
  */
 function easeAcrossRows(rows: AnnotationRow[], placed: Map<AnnotationEntry, Box>, width: number, base: number) {
   const LIMIT = 48
-  const transient = new Set([...placed].filter(([entry]) => !entry.persistent || entry.actionFor).map(([, box]) => box))
-  const solid = (row: AnnotationRow) => row.boxes.filter(box => !transient.has(box))
-  const entryOf = new Map([...placed].filter(([entry]) => entry.persistent && !entry.actionFor).map(([entry, box]) => [box, entry]))
+  const entryOf = new Map([...placed].map(([entry, box]) => [box, entry]))
   const movable = new Set(entryOf.keys())
   const need = (upper: Box, lower: Box) => closeAcross(upper, lower) ? upper.bottom - lower.top + ROW_CLEARANCE : 0
   for (let index = 1; index < rows.length; index += 1) {
@@ -62,16 +58,16 @@ function easeAcrossRows(rows: AnnotationRow[], placed: Map<AnnotationEntry, Box>
     const lowerRow = rows[index]
     // Words fill the whole line, so the leading they require against anything
     // is unavoidable; sideways steps only resolve label-against-label clashes.
-    const words = (row: AnnotationRow) => new Set(solid(row).filter(box => !movable.has(box) && !row.markers.includes(box)))
+    const words = (row: AnnotationRow) => new Set(row.boxes.filter(box => !movable.has(box) && !row.markers.includes(box)))
     const upperWords = words(upperRow)
     const lowerWords = words(lowerRow)
     let line = base
-    for (const upper of solid(upperRow)) for (const lower of solid(lowerRow)) {
+    for (const upper of upperRow.boxes) for (const lower of lowerRow.boxes) {
       if (upperWords.has(upper) || lowerWords.has(lower)) line = Math.max(line, need(upper, lower))
     }
-    const conflicts = (entry: AnnotationEntry, box: Box) => solid(entry.above ? upperRow : lowerRow)
+    const conflicts = (entry: AnnotationEntry, box: Box) => (entry.above ? upperRow : lowerRow).boxes
       .filter(other => other !== box && (entry.above ? need(other, box) : need(box, other)) > line)
-    const free = (entry: AnnotationEntry, box: Box) => solid(entry.above ? lowerRow : upperRow).every(other => other === placed.get(entry)
+    const free = (entry: AnnotationEntry, box: Box) => (entry.above ? lowerRow : upperRow).boxes.every(other => other === placed.get(entry)
       || !(box.left < other.right + 4 && other.left < box.right + 4 && box.top < other.bottom + 2 && other.top < box.bottom + 2))
     const fits = (entry: AnnotationEntry, x: number) => x >= 0 && x + entry.width <= width && Math.abs(x - entry.natural) <= LIMIT
     const move = (entry: AnnotationEntry, x: number) => {
@@ -116,89 +112,57 @@ export function packAnnotations(input: AnnotationRow[], width: number, fontSize:
     markers: row.markers.map(box => ({ ...box })), entries: row.entries.map(entry => ({ ...entry })) }))
   const entries = rows.flatMap(row => row.entries)
   const SHIFT = 32
-  // A capsule that only appears on selection is new on screen, so it may
-  // travel further than a capsule the reader has already seen.
-  const TEMPORARY_SHIFT = 64
-  const crowded: string[] = []
   const placed = new Map<AnnotationEntry, Box>()
   const clear = (x: number, w: number, others: AnnotationEntry[]) => others.every(other => x + w + 4 <= other.x || x >= other.x + other.width + 4)
   for (const row of rows) {
     for (const above of [true, false]) {
-      const lanes: AnnotationEntry[][] = []
-      // Capsules already on screen are placed first, in reading order, and
-      // ignore selection so they land in the same spot in every state; a
-      // temporary capsule gives way instead of lifting them into a new lane.
-      const actionOf = (item: AnnotationEntry) => item.actionFor
-      for (const entry of row.entries.filter(item => item.above === above)
-        .sort((a, b) => Number(Boolean(actionOf(a))) - Number(Boolean(actionOf(b)))
-          || Number(b.persistent) - Number(a.persistent)
-          || (a.persistent ? 0 : Number(b.current) - Number(a.current)))) {
-        const actionFor = actionOf(entry)
-        if (actionFor) {
-          // 看内部 / 返回 sit right beside their capsule, in its lane, or on its
-          // other side. Without room they leave the row rather than add a lane.
-          const owner = row.entries.find(item => item.above === above && item.labelIds.includes(actionFor))
-          const lane = owner ? lanes.find(item => item.includes(owner)) : undefined
-          const x = owner && lane ? [owner.x + owner.width + 4, owner.x - entry.width - 4]
-            .find(value => value >= 0 && value + entry.width <= width && clear(value, entry.width, lane)) : undefined
-          if (lane && x !== undefined) { entry.x = x; lane.push(entry); continue }
-          entry.hidden = true
-          row.entries.splice(row.entries.indexOf(entry), 1)
-          crowded.push(`action:${actionFor}`)
-          continue
-        }
+      // The lane under the words is shared with the connector triangles; a
+      // label steps beside one before it gives up that lane, and only the
+      // label that cannot goes lower.
+      const pinned = above ? [] : row.markers
+      const offPins = (x: number, w: number) => pinned.every(marker => x + w + MARKER_GAP <= marker.left || x >= marker.right + MARKER_GAP)
+      const lanes: AnnotationEntry[][] = pinned.length ? [[]] : []
+      const free = (x: number, w: number, lane: AnnotationEntry[]) => clear(x, w, lane) && (lane !== lanes[0] || offPins(x, w))
+      for (const entry of row.entries.filter(item => item.above === above)) {
         const natural = entry.natural
-        const allowance = entry.persistent ? SHIFT : TEMPORARY_SHIFT
         let assigned = false
         for (const lane of lanes) {
-          const candidates = [natural, ...lane.flatMap(other => [other.x + other.width + 4, other.x - entry.width - 4])]
+          const pins = lane === lanes[0] ? pinned : []
+          const candidates = [natural, ...lane.flatMap(other => [other.x + other.width + 4, other.x - entry.width - 4]),
+            ...pins.flatMap(marker => [marker.right + MARKER_GAP, marker.left - MARKER_GAP - entry.width])]
             .sort((a, b) => Math.abs(a - natural) - Math.abs(b - natural))
-          const x = candidates.find(value => value >= 0 && value + entry.width <= width && Math.abs(value - natural) <= allowance
-            && clear(value, entry.width, lane))
+          const x = candidates.find(value => value >= 0 && value + entry.width <= width && Math.abs(value - natural) <= SHIFT
+            && free(value, entry.width, lane))
           if (x !== undefined) { entry.x = x; lane.push(entry); assigned = true; break }
-          // Persistent neighbours may share a bounded adjustment before using
-          // another lane. Selection-only labels/actions never move this frame.
-          if (above && entry.persistent && lane.every(item => item.persistent && !item.actionFor)) {
-            const positions = fitPersistentLane([...lane, entry], width)
+          // Neighbours may share a bounded adjustment before using another lane.
+          if (above) {
+            const positions = fitLane([...lane, entry], width)
             if (positions) {
               for (const [item, left] of positions) item.x = left
               lane.push(entry); assigned = true; break
             }
           }
-          // Before opening a new lane (which pushes the text), let one placed,
-          // neighbour step aside within its own allowance. A temporary capsule
-          // never moves one already on screen, nor the one being selected.
+          // Before opening a new lane (which pushes the text), let one placed
+          // neighbour step aside within its own allowance.
           const blockers = lane.filter(other => !clear(natural, entry.width, [other]))
-          const other = blockers.length === 1
-            && (entry.persistent ? blockers[0].persistent : !blockers[0].persistent && !blockers[0].current) ? blockers[0] : null
+          const other = blockers.length === 1 ? blockers[0] : null
           if (!other || natural < 0 || natural + entry.width > width) continue
           const rest = lane.filter(item => item !== other)
-          if (!clear(natural, entry.width, rest)) continue
+          if (!clear(natural, entry.width, rest) || (pins.length && !offPins(natural, entry.width))) continue
           const moved = [natural - other.width - 4, natural + entry.width + 4].find(value => value >= 0
-            && value + other.width <= width && Math.abs(value - other.natural) <= SHIFT && clear(value, other.width, rest))
+            && value + other.width <= width && Math.abs(value - other.natural) <= SHIFT && clear(value, other.width, rest)
+            && (!pins.length || offPins(value, other.width)))
           if (moved === undefined) continue
           other.x = moved; entry.x = natural; lane.push(entry); assigned = true; break
-        }
-        if (!assigned && above && !entry.persistent && lanes.length > 0) {
-          // A crowded row has no room for a selection capsule. Stacking a lane
-          // would push the sentence, so the explanation line names it instead.
-          entry.hidden = true
-          row.entries.splice(row.entries.indexOf(entry), 1)
-          crowded.push(...entry.labelIds)
-          continue
         }
         if (!assigned) { entry.x = natural; lanes.push([entry]) }
       }
       let offset = above ? 4 : row.textBottom + 4
       for (const lane of lanes) {
-        const height = Math.max(...lane.map(entry => entry.height))
-        if (!above) {
-          for (const entry of lane) for (const marker of row.markers) {
-            if (entry.x - 2 < marker.right + 4 && entry.x + entry.width + 2 > marker.left - 4) {
-              // Flags have a 4px expanded hit area: keep that clear as well.
-              offset = Math.max(offset, marker.bottom + 8)
-            }
-          }
+        if (!lane.length) continue
+        if (lane !== lanes[0]) for (const entry of lane) for (const marker of pinned) {
+          // Lower labels start under the triangle's whole hit area.
+          if (entry.x < marker.right + MARKER_GAP && entry.x + entry.width > marker.left - MARKER_GAP) offset = Math.max(offset, marker.bottom + 8)
         }
         for (const entry of lane) {
           entry.y = above ? -offset - entry.height : offset
@@ -206,41 +170,11 @@ export function packAnnotations(input: AnnotationRow[], width: number, fontSize:
           placed.set(entry, box)
           row.boxes.push(box)
         }
-        offset += height + 4
+        offset += Math.max(...lane.map(entry => entry.height)) + 4
       }
     }
   }
   easeAcrossRows(rows, placed, width, fontSize * SENTENCE_LINE)
-  if (minimum.locked) {
-    // The resting layout is the frame: a selection never opens the leading or
-    // the top margin. What only the selection adds must fit the space between
-    // rows; 看内部 / 返回 may try the capsule's other side, anything else gives
-    // way to the explanation line or the title bar.
-    const hits = (a: Box, b: Box) => a.left < b.right + 2 && b.left < a.right + 2 && a.top < b.bottom + 2 && b.top < a.bottom + 2
-    const blocked = (row: AnnotationRow, own: Box, box: Box) => row.top + box.top < -minimum.top + 2
-      || rows.some(other => other.boxes.some(item => item !== own && hits(
-        { left: box.left, right: box.right, top: row.top + box.top, bottom: row.top + box.bottom },
-        { left: item.left, right: item.right, top: other.top + item.top, bottom: other.top + item.bottom })))
-    for (const row of rows) for (const entry of [...row.entries]) {
-      const own = placed.get(entry)
-      if (entry.persistent || !own || !blocked(row, own, own)) continue
-      const actionFor = entry.actionFor
-      const owner = actionFor ? row.entries.find(item => item.labelIds.includes(actionFor)) : undefined
-      const side = owner ? [owner.x + owner.width + 4, owner.x - entry.width - 4]
-        .find(x => x >= 0 && x + entry.width <= width && !blocked(row, own, { ...own, left: x, right: x + entry.width })) : undefined
-      if (side !== undefined) {
-        entry.x = side
-        own.left = side
-        own.right = side + entry.width
-        continue
-      }
-      entry.hidden = true
-      row.entries.splice(row.entries.indexOf(entry), 1)
-      row.boxes.splice(row.boxes.indexOf(own), 1)
-      if (actionFor) crowded.push(`action:${actionFor}`)
-      else crowded.push(...entry.labelIds)
-    }
-  }
   // 标签挤的那一行自己撑开，别的行不跟着变：长句里常常只有一处挤。
   const lineHeight = Math.max(minimum.line, fontSize * SENTENCE_LINE)
   const lifts = rows.map(() => 0)
@@ -248,7 +182,8 @@ export function packAnnotations(input: AnnotationRow[], width: number, fontSize:
   if (!minimum.locked) {
     for (let index = 1; index < rows.length; index += 1) {
       for (const before of rows[index - 1].boxes) for (const after of rows[index].boxes) {
-        if (closeAcross(before, after)) lifts[index] = Math.max(lifts[index], before.bottom - after.top - lineHeight
+        // 难点标签不论底下有没有字，都不和下一行齐平：齐平了就像在说下一行。
+        if (closeAcross(before, after) || (chips.has(before) && !chips.has(after))) lifts[index] = Math.max(lifts[index], before.bottom - after.top - lineHeight
           + (chips.has(before) && !chips.has(after) ? CHIP_CLEARANCE : ROW_CLEARANCE))
       }
     }
@@ -257,5 +192,5 @@ export function packAnnotations(input: AnnotationRow[], width: number, fontSize:
   // the first capsule lane; only what rises beyond it needs top padding.
   const topExtent = rows[0] ? Math.min(0, ...rows[0].entries.map(entry => rows[0].top + entry.y)) : 0
   const paddingTop = minimum.locked ? minimum.top : Math.max(minimum.top, LABEL_TOP_SPACE, -topExtent + LABEL_TOP_SPACE)
-  return { entries, crowded, lineHeight, lifts, paddingTop }
+  return { entries, lineHeight, lifts, paddingTop }
 }

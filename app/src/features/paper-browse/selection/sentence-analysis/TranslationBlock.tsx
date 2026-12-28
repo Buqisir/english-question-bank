@@ -24,7 +24,7 @@ export function TranslationBlock({ analysis, text, marks }: { analysis: Sentence
         {pieces(analysis, text, marks).map((part, index, all) => (
           <span key={part.start} className={part.hit ? 'sa-translation-part sa-zh-hit' : 'sa-translation-part'}
             data-from={part.hit && !all[index - 1]?.hit ? '' : undefined} data-to={part.hit && !all[index + 1]?.hit ? '' : undefined}
-            data-quiet={part.quiet ? '' : undefined}>{part.text}</span>
+            data-quiet={part.quiet && !part.hit ? '' : undefined}>{part.text}</span>
         ))}
       </p>
     </section>
