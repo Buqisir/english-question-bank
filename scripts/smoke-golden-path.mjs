@@ -1330,6 +1330,8 @@ async function verifyQueuedUndoDraftIdentity(browser, mode) {
   const context = await browser.newContext({ viewport: { width: 1440, height: 920 } })
   const page = await context.newPage()
   page.setDefaultTimeout(12_000)
+  const pageErrors = []
+  page.on('pageerror', error => pageErrors.push(String(error)))
   const base = `http://127.0.0.1:${vitePort}`
   const addUrl = base + '/api/draft-papers/current/items'
   const groupsUrl = base + '/api/question-groups'
@@ -1398,7 +1400,21 @@ async function verifyQueuedUndoDraftIdentity(browser, mode) {
     await batchButton.click()
     await batchFirst
     await page.keyboard.press('Escape')
-    await undo.click()
+    // 2026-12-28 GitHub 上红过一次（BUB-739），本机几百次没再现：等不到时把当时的页面写进日志。
+    await undo.click().catch(async error => {
+      const scene = await page.evaluate(() => {
+        const dock = document.querySelector('.paper-browse-group-dock')
+        return {
+          search: location.search, scrollY: Math.round(scrollY), focus: document.activeElement?.outerHTML.slice(0, 160),
+          panel: document.querySelector('.paper-browse-lecture-panel')?.outerHTML.slice(0, 160),
+          dock: dock && { hidden: dock.hidden, inert: dock.inert, text: dock.innerText },
+          undoSlots: [...document.querySelectorAll('.paper-browse-group-dock-slot')].flatMap((slot, index) =>
+            slot.querySelector('.eqb-draft-add-undo') ? [{ index, hidden: slot.hidden }] : []),
+          body: dock ? undefined : document.body.innerText.slice(0, 300),
+        }
+      })
+      fail(`Queued undo is not reachable after closing the lecture (${mode}): ${error.message.split('\n')[0]}`, JSON.stringify({ ...scene, pageErrors }))
+    })
     await dock.locator('[data-draft-add="undoing"]:visible').waitFor()
     if (deletes.length) fail('Undo must be queued while the first batch response is held', JSON.stringify(deletes))
 
