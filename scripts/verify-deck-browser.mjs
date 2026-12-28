@@ -66,10 +66,12 @@ function Editor() {
   const [history, setHistory] = useState(() => createDeckPageHistory(editPage.slide))
   const [selection, setSelection] = useState(DECK_EMPTY_SELECTION)
   const [hideAnswers, setHideAnswers] = useState(true)
-  const onTransaction = useCallback(tx => {
-    if (tx.history === 'neutral') window.__autoSized = (window.__autoSized ?? 0) + 1
-    setHistory(current => applyDeckTransaction(current, tx))
-  }, [])
+  const onTransaction = useCallback(tx => setHistory(current => applyDeckTransaction(current, tx)), [])
+  // 和编辑器自己补的自动调高同一种写法（system、neutral）。60.5 不会是量出来的整数高度，所以一定算改动。
+  window.__autoSizeThenRedo = elementId => {
+    onTransaction({ origin: 'system', history: 'neutral', operations: [{ type: 'element.update', elementId, patch: { height: 60.5 } }] })
+    setHistory(redoDeck)
+  }
   window.__slide = () => currentDeckSlide(history)
   window.__selection = () => selection
   window.__setHide = setHideAnswers
@@ -260,7 +262,8 @@ async function run(browserType, { optional = false, launch = {} } = {}) {
     const exported = await page.evaluate(() => window.__export())
     check(`${label}：改过的字导出到 pptx，答案带点击出现`, exported.bytes > 1000 && exported.xml.includes('ZZQ') && exported.xml.includes('<p:timing>'))
 
-    // 标题改到换行，撤销让框变矮，编辑器随后补一笔自动调高，重做不能因此没了。先退回没改过的标题。
+    // 标题改到换行，撤销后编辑器可能补一笔自动调高，重做不能因此没了（BUB-473）。先退回没改过的标题。
+    // 编辑器补不补要看时机：框高本来就对时它不补，等它会偶发超时（BUB-742）。所以撤销后由检查补一笔。
     await page.evaluate(() => window.__undo())
     await until(() => !window.__slide().elements.find(element => element.id === 'g:title:1').content.includes('ZZQ'))
     const title = await boxOf('g:title:1')
@@ -269,17 +272,19 @@ async function run(browserType, { optional = false, launch = {} } = {}) {
     await page.mouse.click(title.x + title.width / 2, title.y + title.height / 2)
     await until(() => document.activeElement?.isContentEditable === true)
     await page.keyboard.press('End')
-    const sizedBeforeTyping = await page.evaluate(() => window.__autoSized ?? 0)
-    // 一次写入：逐字打时中途停一下，编辑器会分几步存，最后一步可能不改行数，撤销后就没有自动调高。
+    const titleHeight = () => page.evaluate(() => window.__slide().elements.find(element => element.id === 'g:title:1').height)
+    const heightBeforeTyping = await titleHeight()
+    // 一次写入，编辑器只存一步，撤销一次就退回原来的标题。
     await page.keyboard.insertText(' with more words so that this title wraps onto another line and then one more WRAPPED')
     await page.mouse.click(1050, 880)
     const wrapped = present => until(([wanted]) => window.__slide().elements.find(element => element.id === 'g:title:1').content.includes('WRAPPED') === wanted, [present])
-    const resized = count => until(([before]) => (window.__autoSized ?? 0) > before, [count])
-    const grew = await wrapped(true) && await resized(sizedBeforeTyping)
-    const sizedBeforeUndo = await page.evaluate(() => { const count = window.__autoSized; window.__undo(); return count })
-    const shrank = await wrapped(false) && await resized(sizedBeforeUndo)
-    await page.evaluate(() => window.__redo())
-    check(`${label}：改到换行，撤销后框的高度调完，仍能重做`, grew && shrank && await wrapped(true), JSON.stringify({ grew, shrank }))
+    const grew = await wrapped(true) && await until(([before]) => window.__slide().elements.find(element => element.id === 'g:title:1').height > before, [heightBeforeTyping])
+    await page.evaluate(() => window.__undo())
+    const undoneWrap = await wrapped(false)
+    // 补一笔和重做连着做，中间不等：编辑器自己那笔来不来、早来晚来都不影响结果。
+    await page.evaluate(() => window.__autoSizeThenRedo('g:title:1'))
+    const redoneWrap = await wrapped(true)
+    check(`${label}：改到换行，撤销后框的高度调过，仍能重做`, grew && undoneWrap && redoneWrap, JSON.stringify({ grew, undoneWrap, redoneWrap }))
 
     // 交验收用：DECK_SHOTS=<目录> 时存每一页的截图和同一份配方导出的 pptx。
     if (process.env.DECK_SHOTS && label === 'chromium') {
