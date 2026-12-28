@@ -1124,6 +1124,10 @@ function unitBody(analysis, unit) {
       const lead = analysis.units.find((item) => item.parentId === unit.id && item.role && !item.connector && firstToken(item) === start)
       return lead ? `${briefText(unitText(analysis, lead))} 在从句中作${roleLabel(lead.role)}` : ''
     }
+    // "It was the sort of work …, he told me": no that was ever there to leave out.
+    const verb = nearest(analysis, unit, 'predicate', 'before')
+    const fronted = unit.role === 'object' && verb && firstToken(verb) > firstToken(unit)
+    if (fronted && !quotedLayer(analysis, unit) && !directSpeech(analysis, unit)) return '放到了前面，主句在后面'
     if (unit.role === 'object' && !quotedLayer(analysis, unit) && !directSpeech(analysis, unit) && !NOT_THAT.test(opener)) return '省略了引导词 that'
   }
   return ''
