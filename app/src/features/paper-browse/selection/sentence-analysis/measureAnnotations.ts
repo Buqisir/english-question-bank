@@ -1,15 +1,22 @@
 import { SENTENCE_LINE, packAnnotations } from './annotationLayout'
 import type { AnnotationRow, LayoutMinimum } from './annotationLayout'
 
-const pen = document.createElement('canvas').getContext('2d')
-
-/** 一行的基线以上要占多高，这一行才比平常多出 lift：放一根这么高、不占宽的支柱（sentenceAnalysis.css 的 --sa-lift）。 */
-function strutHeight(root: HTMLElement, lineHeight: number, lift: number) {
-  if (!pen) return 0
-  pen.font = getComputedStyle(root).font
-  const { fontBoundingBoxAscent: ascent, fontBoundingBoxDescent: descent } = pen.measureText('x')
-  return lineHeight / 2 + (ascent - descent) / 2 + lift
+/** 没撑开的一行，从行顶到基线有多高。直接排一行来量：getComputedStyle().font 在站内页面上是空的，
+    拿它去问画布会退成 10px 的系统字，撑开的那一行就矮几像素，胶囊压到上一行的划线（各系统差得还不一样）。 */
+function measureBaseline(root: HTMLElement, scale: number) {
+  const line = document.createElement('div')
+  line.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;text-indent:0'
+  line.textContent = 'x'
+  const mark = line.appendChild(document.createElement('span'))
+  mark.style.cssText = 'display:inline-block;width:0;height:0'
+  root.appendChild(line)
+  const height = (mark.getBoundingClientRect().bottom - line.getBoundingClientRect().top) / scale
+  line.remove()
+  return height
 }
+
+/** 词的底边到最低的一种划线（主语的第二道）底边，再留一点空。 */
+const UNDERLINE = 8
 
 const tokenKey = (token: HTMLElement) => token.dataset.saToken ?? `+${token.textContent}`
 
@@ -24,12 +31,14 @@ export function placeDecorations(root: HTMLElement, wrap: HTMLElement, reserve: 
   // Measure from a stable baseline, never from the previous collision result.
   root.style.lineHeight = `${Math.max(minimum.line, fontSize * SENTENCE_LINE)}px`
   const tokens = [...root.querySelectorAll<HTMLElement>('[data-sa-token], [data-sa-inserted]')]
-  const baseLine = Math.max(minimum.line, fontSize * SENTENCE_LINE)
   const lifted = new Map(minimum.lifts)
+  const scale = root.getBoundingClientRect().width / root.offsetWidth || 1
+  const baseline = measureBaseline(root, scale)
+  // 基线以上放一根不占宽的支柱，这一行就比平常多出 lift（sentenceAnalysis.css 的 --sa-lift）。
   const applyLifts = () => {
     for (const token of tokens) {
       const lift = lifted.get(tokenKey(token))
-      if (lift) token.style.setProperty('--sa-lift', `${strutHeight(root, baseLine, lift)}px`)
+      if (lift) token.style.setProperty('--sa-lift', `${baseline + lift}px`)
       else token.style.removeProperty('--sa-lift')
     }
   }
@@ -41,7 +50,6 @@ export function placeDecorations(root: HTMLElement, wrap: HTMLElement, reserve: 
     if (region.getBoundingClientRect().width > root.getBoundingClientRect().width) region.dataset.wrap = ''
   }
   const origin = root.getBoundingClientRect()
-  const scale = origin.width / root.offsetWidth || 1
   const width = root.offsetWidth
   const bindings = new Map<number, { node: HTMLElement; anchor: HTMLElement }>()
   const rows: AnnotationRow[] = []
@@ -55,7 +63,7 @@ export function placeDecorations(root: HTMLElement, wrap: HTMLElement, reserve: 
       if (!piece && !firstWords.has(row)) firstWords.set(row, token)
       // Selecting a structure draws a range line under words that had none;
       // keep room for it always so the selection never reopens the leading.
-      const bottom = (rect.bottom - origin.top) / scale - row.top + 6
+      const bottom = (rect.bottom - origin.top) / scale - row.top + UNDERLINE
       row.textBottom = Math.max(row.textBottom, bottom)
       row.boxes.push({ left: (rect.left - origin.left) / scale, right: (rect.right - origin.left) / scale,
         top: top - row.top, bottom })

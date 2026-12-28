@@ -221,15 +221,20 @@ export function legendLabel(analysis: SentenceAnalysisV1, role: GrammarFilter) {
   return roles.every(item => item === 'predicative') ? '表语' : ROLE_LABELS.object
 }
 
-/** 点中的成分只有一个名字可说、图例上正好写着它时，就在图例上读：返回图例里的那个名字。
-    「时间状语」「谓语（被动）」比图例多说了一点，系动词图例里没有，都照旧写在说明栏。 */
-export function legendName(analysis: SentenceAnalysisV1, unit: Unit | null | undefined) {
-  const role = unit ? lineRole(unit) : null
-  if (!unit || !role) return null
-  const name = unitDisplayLabel(analysis, unit)
-  const filter = role === 'subject' || role === 'predicate' ? 'trunk' : role as LegendRole
-  if (!sentenceLegendRoles(analysis).has(filter)) return null
-  return ROLE_LABELS[role].split('／').includes(name) ? name : null
+/** 点中的成分在图例上亮哪一项：词下画的是哪种线就是哪一项；共用波浪线的宾语和表语分开亮。 */
+export function legendPart(unit: Unit | null | undefined) {
+  if (!unit) return null
+  if (unit.connector) return ROLE_LABELS.connector
+  const role = lineRole(unit)
+  if (!role) return null
+  return role === 'object' ? (unit.role === 'predicative' ? '表语' : '宾语') : ROLE_LABELS[role]
+}
+
+/** 图例亮的那一项已经是它的全名，说明栏就不再写一遍。「时间状语」「谓语（被动）」多说了一点，照旧写。 */
+export function namedByLegend(analysis: SentenceAnalysisV1, unit: Unit | null | undefined) {
+  if (!unit || legendPart(unit) !== unitDisplayLabel(analysis, unit)) return false
+  const roles = rolesOf([unit])
+  return [...sentenceLegendRoles(analysis)].some(role => roles.has(role))
 }
 
 export function outgoingRelations(analysis: SentenceAnalysisV1, unitId: string) {

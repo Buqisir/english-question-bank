@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { legendLabel, legendName, legendRolesIn, sentenceLegendRoles } from './sentencePresentation'
+import { legendLabel, legendPart, legendRolesIn, sentenceLegendRoles } from './sentencePresentation'
 import { TRIANGLE, underlinePaths } from './underlines'
 import type { GrammarFilter, LineKind } from './underlines'
 import type { SentenceAnalysisV1 } from '../../../../../../shared/sentence-analysis/types.d.mts'
@@ -23,7 +23,10 @@ function LegendPart({ label, kind, current }: { label: string; kind: LineKind | 
   </span>
 }
 
-export function GrammarLegend({ analysis, scopeId, selected, focused, onSelect }: {
+export function GrammarLegend({ sentence, analysis, scopeId, selected, focused, onSelect }: {
+  /** 整句：图例列哪几项只看它，进内部、收短都不增不减，旁边的讲解才不挪。 */
+  sentence: SentenceAnalysisV1
+  /** 眼前剩下的词（收短后比整句少）：决定哪几项变淡。 */
   analysis: SentenceAnalysisV1
   scopeId: string | null
   selected: GrammarFilter | null
@@ -31,9 +34,9 @@ export function GrammarLegend({ analysis, scopeId, selected, focused, onSelect }
   focused: string | null
   onSelect: (role: GrammarFilter) => void
 }) {
-  const inSentence = useMemo(() => sentenceLegendRoles(analysis), [analysis])
+  const inSentence = useMemo(() => sentenceLegendRoles(sentence), [sentence])
   const here = legendRolesIn(analysis, scopeId)
-  const current = legendName(analysis, analysis.units.find(unit => unit.id === focused))
+  const current = legendPart(analysis.units.find(unit => unit.id === focused))
   if (!inSentence.size) return null
   return <div className="sa-legend" data-focused={current ? '' : undefined} role="group" aria-label="句子成分图例">
     {inSentence.has('trunk') && <button className="sa-legend-item sa-legend-trunk" type="button" aria-label="查看主语和谓语"
@@ -46,7 +49,7 @@ export function GrammarLegend({ analysis, scopeId, selected, focused, onSelect }
     </button>}
     {(['object', 'complement', 'attributive', 'adverbial', 'connector'] as const).filter(role => inSentence.has(role)).map(role => {
       const present = here.has(role)
-      const label = legendLabel(analysis, role)
+      const label = legendLabel(sentence, role)
       return <button className="sa-legend-item" type="button" key={role} aria-label={`查看${label}`}
         title={present ? `查看${label}，再次点击取消` : `这一层未标出${label}`}
         aria-pressed={selected === role} disabled={!present} onClick={() => onSelect(role)}>
