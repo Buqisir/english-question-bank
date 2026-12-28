@@ -1,4 +1,5 @@
 import { capsuleGroups, firstToken } from './capsuleGroups'
+import type { CapsuleGroup as CapsuleGroupModel } from './capsuleGroups'
 import { CapsuleGroup } from './CapsuleGroup'
 import type { MissingRelation } from './relationGeometry'
 import { LABEL_TOP_SPACE } from './annotationLayout'
@@ -7,11 +8,11 @@ import { quietTokens, tokenStates, underlineOf } from './sentencePaint'
 import type { TokenState } from './sentencePaint'
 import type { SentenceBubble } from './sentenceCardView'
 import { createPortal } from 'react-dom'
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { PointerEvent as ReactPointerEvent, ReactNode } from 'react'
 import { coverage, unitDisplayLabel, unitText, voiceLine } from '../../../../../../shared/sentence-analysis/derive.mjs'
-import type { Difficulty, FocusState, LayoutItem, SentenceAnalysisV1 } from '../../../../../../shared/sentence-analysis/types.d.mts'
-import { ChevronLeft, ChevronRight } from '../../../../icons'
+import type { Difficulty, FocusState, LayoutItem, SentenceAnalysisV1, Unit } from '../../../../../../shared/sentence-analysis/types.d.mts'
+import { ChevronRight } from '../../../../icons'
 import { RelationLayer } from './RelationLayer'
 import { BeforeReorder, playReorder, takeSnapshot } from './restoreMotion'
 import type { SentenceSnapshot } from './restoreMotion'
@@ -20,6 +21,34 @@ import type { GrammarFilter } from './underlines'
 import { ConnectorMarker } from './ConnectorMarker'
 import { connectorAt, visibleConnectors, canEnterUnit, sentenceHit, hasPersistentLabel, persistentLabelUnits, capsuleLabel, visibleRoleUnits, outgoingRelations, lineRole, matchesGrammarFilter } from './sentencePresentation'
 import { unitFormPart } from '../../../../../../shared/sentence-analysis/enums.mjs'
+
+/** 胶囊的宽：12px 的字加两边留白。里层那个词离得够开，两枚各站各的，不用连在一起。 */
+const capsuleWidth = (label: string) => [...label].length * 12 + 16
+const NUDGE = 12
+
+/** 连着写的两枚胶囊里，里层的词其实离得够远、或者已经换了行的：名字应该放在它自己的词上方。 */
+function standApart(root: HTMLElement, groups: CapsuleGroupModel[], analysis: SentenceAnalysisV1) {
+  const place = (unit: Unit) => root.querySelector(`[data-sa-token="${firstToken(unit)}"]`)?.getClientRects()[0]
+  const scale = root.getBoundingClientRect().width / root.offsetWidth || 1
+  const apart: string[] = []
+  for (const group of groups) {
+    if (group.kind !== 'nested') continue
+    let outer = group.units[0]
+    for (const unit of group.units.slice(1)) {
+      const from = place(outer)
+      const to = place(unit)
+      if (from && to && (Math.abs(to.top - from.top) > 8
+        || (to.left - from.left) / scale >= capsuleWidth(capsuleLabel(analysis, outer, true)) - NUDGE)) apart.push(unit.id)
+      outer = unit
+    }
+  }
+  return apart.join()
+}
+
+/** 一句讲解分两半（「；」前后），窄的时候在两半之间换行，不把半句话拆开。 */
+function Explanation({ text }: { text: string }) {
+  return <span className="sa-bubble-body">{text.split(/(?<=；)/).map(half => <span key={half} className="sa-bubble-half">{half}</span>)}</span>
+}
 
 // Outlives the strip's slowest fade-out (--sa-base, 160ms) before the echo unmounts.
 const ECHO_MS = 200
@@ -109,7 +138,6 @@ export function AnnotatedSentence({
   // for that role is always findable even when a capsule names it.
   const activeUnits = focusedUnit && lineRole(focusedUnit) ? [focusedUnit]
     : visibleUnits.filter(unit => lineRole(unit) && focus.kind === 'main' && selectedRole && matchesGrammarFilter(unit, selectedRole))
-  const localFocusLabel = Boolean(focusedUnit && !focusedUnit.connector && !bubble?.flagId)
   // A voice line already names the logical subject and lights it.
   const subjectAction = Boolean(focusedUnit && !bubble?.flagId && logicalSubjectText && !voiceLine(analysis, focusedUnit))
   // The relation line fills an otherwise empty explanation; a logical-subject
@@ -122,26 +150,31 @@ export function AnnotatedSentence({
   // them again goes one layer deeper. 看内部 always ends the explanation line.
   const deeper = focusedUnit && !bubble?.flagId && !bubble?.restored && focusId !== scopeId
     && canEnterUnit(analysis, focusId) ? coverage(analysis, focusId) : null
-  // Set by label placement when the selection capsule had no room on its row.
-  const [crowdedId, setCrowdedId] = useState('')
-  // A numbered member capsule (②) keeps its number when selected so it never
-  // grows; the explanation line names it instead.
-  const crowdedLabel = Boolean(focusId && crowdedId === focusId)
-    || Boolean(focusedUnit && focusedUnit.id !== scopeId && hasPersistentLabel(analysis, focusedUnit)
-      && capsuleLabel(analysis, focusedUnit, false) !== capsuleLabel(analysis, focusedUnit, true))
+  // 名字只写一处：胶囊已经写着的，说明栏不重复；别的成分（主语、谓语、普通短语…）名字都在说明栏开头。
+  // 并列的第二枚胶囊只写 ②，全名也在说明栏。
+  const named = Boolean(focusedUnit && hasPersistentLabel(analysis, focusedUnit)
+    && (focusId === scopeId || capsuleLabel(analysis, focusedUnit, false) === capsuleLabel(analysis, focusedUnit, true)))
   const enterAction = Boolean(deeper)
-  const layerNav = enterAction || Boolean(scopeId)
-  // A connector always names its kind (并列连词), even with nothing more to say.
-  const detail = meaningfulBubble || (focusedUnit && (fallbackLines.length || subjectAction || crowdedLabel || formText || focusedUnit.connector) ? {
+  const detail = meaningfulBubble || (focusedUnit && !bubble?.flagId && (!named || fallbackLines.length || subjectAction || formText || enterAction) ? {
     key: `unit:${focusId}`, unitId: focusId, flagId: null, restored: false,
     model: { title: unitDisplayLabel(analysis, focusedUnit), body: '', uncertain: false, restore: null },
   } : null)
   const plainLayout = !scopeId && !layoutKey && focus.kind === 'main' && !openFlagId && !detail
   // 收短那句说明是这一步自带的，不算点中了什么。
   const restingDetail = Boolean(bubble?.resting)
-  const showDetailTitle = Boolean(detail && !detail.flagId && focusedUnit
-    && (crowdedLabel || (!localFocusLabel && !hasPersistentLabel(analysis, focusedUnit))))
+  const showDetailTitle = Boolean(detail && !detail.flagId && focusedUnit && !named)
   const tokens = analysis.tokens
+  // 点中什么都不添胶囊、不挪胶囊：句子上方只有本来就在的那几枚。
+  const [apart, setApart] = useState('')
+  const { joined, groupsAt } = useMemo(() => {
+    // 进到里面，这一层的名字在卡头的路径上；平时就有胶囊的照旧，平时没有的不为它添一枚。
+    const localAnchor = analysis.units.find(unit => unit.id === scopeId && hasPersistentLabel(analysis, unit))
+    const shownTokens = new Set(layout.flatMap(item => item.kind === 'token' && !item.struck ? [item.index] : []))
+    const labels = [...persistentLabelUnits(analysis, scopeId), ...(localAnchor ? [localAnchor] : [])]
+      .filter(unit => unit.id !== localRestoreScopeId && shownTokens.has(firstToken(unit)))
+    return { joined: capsuleGroups(analysis, labels, scopeId).at,
+      groupsAt: capsuleGroups(analysis, labels, scopeId, new Set(apart ? apart.split(',') : [])).at }
+  }, [analysis, scopeId, layout, localRestoreScopeId, apart])
   const frame = new Set(analysis.units.filter((unit) => unit.role === 'cleft-frame').flatMap((unit) => [...coverage(analysis, unit.id)]))
 
   // Reflow changes annotation lanes even if the analysis/focus stayed the same.
@@ -183,17 +216,19 @@ export function AnnotatedSentence({
     const stateKey = `${scopeId || ''}|${layoutKey || ''}`
     const resting = !focusId && !mainActive && !selectedRole && !logicalSubjectActive && !openFlagId && (!detail?.key || restingDetail)
     const frame = geometryRef.current.resting.get(stateKey)
-    const { crowded: hidden, lifts } = placeDecorations(root, wrap, reserveRef.current, frame && !resting
+    const spread = standApart(root, [...joined.values()].flat(), analysis)
+    if (spread !== apart) setApart(spread)
+    const lifts = placeDecorations(root, wrap, reserveRef.current, frame && !resting
       ? { ...frame, locked: true }
       // 撑开的行是按行首那个词记的；词重排以后行首换了人，得重新量。
       : { top: geometryRef.current.top, line: geometryRef.current.line, lifts: layoutKey ? new Map() : geometryRef.current.lifts, locked: false })
-    if (resting && !frame) {
+    // 胶囊还要再分一次家，这一趟量出来的不作数。
+    if (spread === apart && resting && !frame) {
       geometryRef.current.resting.set(stateKey, { top: Number.parseFloat(wrap.style.paddingTop), line: Number.parseFloat(root.style.lineHeight), lifts })
     }
-    setCrowdedId(focusId && hidden.includes(focusId) ? focusId : '')
     // The baseline is the plain sentence only. Capturing it inside a layer, a
     // selection or a substitution would keep that transient space after return.
-    if (!geometryRef.current.captured && plainLayout) {
+    if (spread === apart && !geometryRef.current.captured && plainLayout) {
       geometryRef.current.top = Number.parseFloat(wrap.style.paddingTop)
       geometryRef.current.line = Number.parseFloat(root.style.lineHeight)
       geometryRef.current.lifts = lifts
@@ -202,7 +237,7 @@ export function AnnotatedSentence({
     if (reserveRef.current) reserveRef.current.style.height = '0px'
 
     if (newLayout) onRelayout()
-  }, [analysis, scopeId, focusId, mainActive, selectedRole, logicalSubjectActive, layoutKey,
+  }, [analysis, joined, apart, scopeId, focusId, mainActive, selectedRole, logicalSubjectActive, layoutKey,
     settled, flags, openFlagId, detail?.key, detail?.model.body, detail?.model.title,
     detail?.model.uncertain, detail?.model.restore?.label, detail?.restored, restingDetail, showDetailTitle, missing, plainLayout, onRelayout])
 
@@ -253,25 +288,16 @@ export function AnnotatedSentence({
     onSelect(unitId)
   }
 
-  const localAnchor = scopeId ? analysis.units.find(unit => unit.id === scopeId) : null
-  const shownTokens = new Set(layout.flatMap(item => item.kind === 'token' && !item.struck ? [item.index] : []))
-  const labels = [...persistentUnits, ...(localAnchor ? [localAnchor] : [])]
-    .filter(unit => unit.id !== localRestoreScopeId && shownTokens.has(firstToken(unit)))
-  const { at: groupsAt, anchors } = capsuleGroups(analysis, labels, scopeId)
-  // A temporary selection has its own decoration. It cannot regroup or widen
-  // the stable capsules the reader already sees.
-  if (focusedUnit && localFocusLabel && focusedUnit.id !== localRestoreScopeId
-    && !anchors.has(focusedUnit.id) && shownTokens.has(firstToken(focusedUnit))) {
-    const index = firstToken(focusedUnit)
-    groupsAt.set(index, [...(groupsAt.get(index) || []), { kind: 'plain', units: [focusedUnit], persistent: false }])
-  }
   const flagsAt = new Map<number, Difficulty[]>()
   for (const flag of flags) {
     const unit = analysis.units.find((item) => item.id === flag.unitId)
     // 「真正主语」已经写在词上方的标签里，词下方不再挂一个同名的。
     if (!unit || (persistentUnits.includes(unit) && capsuleLabel(analysis, unit, false) === flag.label)) continue
     // A word-level flag sits under the words it explains.
-    const index = flag.highlightSpans?.length ? flag.highlightSpans[0].start : firstToken(unit)
+    const first = flag.highlightSpans?.length ? flag.highlightSpans[0].start : firstToken(unit)
+    // 同一个词下已经挂了一枚，被拆开的成分就挂到它的后半截下面，不让第二枚跑到别的词底下。
+    const later = unit.spans.map(span => span.start).filter(start => start > first).at(-1)
+    const index = flagsAt.has(first) && later !== undefined ? later : first
     flagsAt.set(index, [...(flagsAt.get(index) || []), flag])
   }
 
@@ -382,14 +408,10 @@ export function AnnotatedSentence({
       {showDetailTitle ? <span className="sa-bubble-title">{detail.model.title}</span> : null}
       {formText && !showDetailTitle ? <span className="sa-bubble-title sa-bubble-form">{formText}</span> : null}
       {detail.model.uncertain ? <span className="sa-bubble-unsure">不确定</span> : null}
-      {detail.model.body ? <span className="sa-bubble-body">{detail.model.body}</span> : null}
-      {relationText ? <span className="sa-bubble-body">{relationText}</span> : null}
+      {detail.model.body ? <Explanation text={detail.model.body} /> : null}
+      {relationText ? <Explanation text={relationText} /> : null}
       {/* One explanation at a time: relation text only fills an otherwise empty line. */}
-      {detail.model.body ? null : fallbackLines.map(item => (
-        <button type="button" className="sa-local-action" key={item.relationId + ':' + item.targetId} title={unitText(analysis, item.targetId)}
-          onMouseDown={event => event.preventDefault()}
-          onClick={event => { event.stopPropagation(); select(item.targetId) }}>{item.text}</button>
-      ))}
+      {detail.model.body ? null : fallbackLines.map(item => <Explanation key={item.relationId + ':' + item.targetId} text={item.text} />)}
       {detail.model.restore ? (
         <button
           type="button"
@@ -410,6 +432,14 @@ export function AnnotatedSentence({
           onClick={(event) => { event.stopPropagation(); onToggleLogicalSubject() }}
         >
           逻辑主语：{logicalSubjectText}
+        </button>
+      ) : null}
+      {/* 往里走紧跟在讲解后面；往外走只有一处，卡头的路径。 */}
+      {enterAction ? (
+        <button type="button" className="sa-bubble-action sa-layer-btn sa-enter-action" aria-label="看内部成分"
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={(event) => { event.stopPropagation(); onEnter(focusId) }}>
+          看内部<ChevronRight size={14} />
         </button>
       ) : null}
     </>
@@ -509,25 +539,6 @@ export function AnnotatedSentence({
         <div key={detail.key} className="sa-bubble sa-bubble-docked" data-placed="" data-sa-bubble="" aria-label={detail.model.title}>
           {detailContent}
         </div>
-        ) : null}
-        {/* The way in and the way out sit right behind the words they belong to. */}
-        {layerNav ? (
-          <span key={`nav:${focusId}:${scopeId}`} className="sa-layer-nav" role="group" aria-label="阅读层级">
-            {enterAction ? (
-              <button type="button" className="sa-bubble-action sa-layer-btn sa-enter-action" aria-label="看内部成分"
-                onMouseDown={(event) => event.preventDefault()}
-                onClick={(event) => { event.stopPropagation(); onEnter(focusId) }}>
-                看内部<ChevronRight size={14} />
-              </button>
-            ) : null}
-            {scopeId ? (
-              <button type="button" className="sa-bubble-action sa-layer-btn sa-back-action" aria-label="返回上一层"
-                onMouseDown={(event) => event.preventDefault()}
-                onClick={(event) => { event.stopPropagation(); onBack() }}>
-                <ChevronLeft size={14} />返回
-              </button>
-            ) : null}
-          </span>
         ) : null}
         </div>, detailHost
       ) : null}

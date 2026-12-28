@@ -424,7 +424,7 @@ try {
   check('clicking a clause label explains it in the detail row', clauseBubble && clauseBubble.inDetailRow && clauseBubble.body === '修饰 decision；which 在从句中作主语', JSON.stringify(clauseBubble))
   await page.waitForFunction(() => getComputedStyle(document.querySelector('.sa-legend')).visibility === 'hidden', null, { timeout: 1000 }).catch(() => {})
   const shared = await page.evaluate(() => {
-    const [row, legend, bubble, text] = ['.sa-detail-row', '.sa-legend', '.sa-bubble-docked', '.sa-analysis-scroll'].map((item) => document.querySelector(item))
+    const [row, legend, bubble, text] = ['.sa-detail-row', '.sa-legend', '.sa-bubble-docked > *', '.sa-analysis-scroll'].map((item) => document.querySelector(item))
     return { legend: getComputedStyle(legend).visibility, left: Math.round(bubble.getBoundingClientRect().left - row.getBoundingClientRect().left), edge: Math.round(row.getBoundingClientRect().left - text.getBoundingClientRect().left) }
   })
   check('the legend gives its whole row to the explanation, which starts at the text edge', shared.legend === 'hidden' && shared.left === 0, JSON.stringify(shared))
@@ -463,7 +463,7 @@ try {
 
   await page.locator('[data-sa-token]').filter({ hasText: /^which/ }).click()
   await waitBubble('which 引导定语从句')
-  check('clicking a word inside the selected clause enters it and selects that word', await page.locator('.sa-sentence').getAttribute('data-sa-focus') === 'which' && (await page.locator('.sa-reading-nav').textContent()).includes('原句 › 定语从句'))
+  check('clicking a word inside the selected clause enters it and selects that word', await page.locator('.sa-sentence').getAttribute('data-sa-focus') === 'which' && (await page.locator('.sa-reading-nav').textContent()).includes('原句›定语从句'))
   await page.locator('[data-sa-token]').filter({ hasText: /^which/ }).click()
   check('clicking the selected word again returns to the entered clause', await page.locator('.sa-sentence').getAttribute('data-sa-focus') === 'main' && await page.locator('.sa-reading-nav').count() === 1)
   for (let index = 0; index < 3 && await page.locator('.sa-reading-nav').count() > 0; index += 1) await page.evaluate(() => window.__saCard.escape())
@@ -663,24 +663,24 @@ try {
   check('solid difficulty labels sit below their words', flagged.flags.map((flag) => flag.text).join(' ') === '部分倒装 拆分' && flagged.flags.every((flag) => flag.top >= flag.token.bottom - 1), JSON.stringify(flagged.flags))
   const flagClash = collisions(flagged)
   check('difficulty labels never sit on other labels or words', flagClash.clash.length === 0 && flagClash.onText.length === 0, JSON.stringify(flagClash))
-  check('the stepper starts with no difficulty open', await page.locator('.sa-stepper-count').textContent() === '2 处')
+  check('the stepper starts with no difficulty open', await page.locator('.sa-stepper-count').textContent() === '2 处难点')
   await page.locator('.sa-stepper button[aria-label="下一个难点"]').click()
   await waitBubble('只把助动词提到主语前')
   const first = await bubbleState()
-  check('the stepper opens the first difficulty in reading order with its restore', first.count === '1/2' && first.action?.text === '还原' && first.action.pressed === 'false', JSON.stringify(first))
+  check('the stepper opens the first difficulty in reading order with its restore', first.count === '难点 1/2' && first.action?.text === '还原' && first.action.pressed === 'false', JSON.stringify(first))
   check('a difficulty explanation clears the words', first.covers === 0 && first.inside, JSON.stringify(first))
   await page.locator('.sa-stepper button[aria-label="下一个难点"]').click()
   await waitBubble('谓语被隔开')
-  check('the stepper moves to the next difficulty', (await bubbleState()).count === '2/2')
+  check('the stepper moves to the next difficulty', (await bubbleState()).count === '难点 2/2')
   await page.locator('.sa-stepper button[aria-label="上一个难点"]').click()
   await waitBubble('只把助动词提到主语前')
   await page.locator('.sa-stepper button[aria-label="上一个难点"]').click()
   await waitBubble('谓语被隔开')
-  check('the stepper wraps around to the last difficulty', (await bubbleState()).count === '2/2')
+  check('the stepper wraps around to the last difficulty', (await bubbleState()).count === '难点 2/2')
   await page.evaluate(() => window.__saCard.escape())
   await page.locator('.sa-flag', { hasText: '部分倒装' }).click()
   await waitBubble('只把助动词提到主语前')
-  check('clicking a difficulty label opens its explanation', (await bubbleState()).count === '1/2')
+  check('clicking a difficulty label opens its explanation', (await bubbleState()).count === '难点 1/2')
   await page.locator('.paper-sentence-analysis').screenshot({ path: path.join(shotDir, 'card-difficulty.png') })
   const flagInk = await page.evaluate(() => {
     const node = document.querySelector('.sa-flag')
@@ -825,6 +825,127 @@ try {
     moving: document.querySelectorAll('.sa-sentence[data-sa-moving]').length,
   }))))
   check('reduced motion restores at once, without gliding words', instant.first === 'She' && instant.moving === 0, JSON.stringify(instant))
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+
+  // 呈现（card-rules.md 第 2 节）：每句、每个能点的地方，在电脑和手机宽度下各走一遍。
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const sweep = (ids) => page.evaluate(async (samples) => {
+    const found = { arrows: [], overlaps: [], strays: [], names: [], still: [], fonts: [], frame: [] }
+    const settle = async (frames) => { for (let index = 0; index < frames; index += 1) await new Promise((done) => requestAnimationFrame(done)) }
+    const all = (query) => [...document.querySelectorAll(`.paper-sentence-analysis ${query}`)]
+    const box = (node) => { const { left, right, top, bottom } = node.getBoundingClientRect(); return { left, right, top, bottom, node } }
+    const meet = (a, b, slack = 0.5) => a.left < b.right - slack && b.left < a.right - slack && a.top < b.bottom - slack && b.top < a.bottom - slack
+    // The ink of a word, not its line box: capital height above the middle, descender below.
+    const words = () => all('[data-sa-token], .paper-sentence-analysis [data-sa-inserted]').filter((node) => node.dataset.saStruck === undefined).flatMap((node) => {
+      const size = Number.parseFloat(getComputedStyle(node).fontSize)
+      const range = document.createRange()
+      range.selectNodeContents(node.firstChild)
+      return [...range.getClientRects()].filter((rect) => rect.width > 0.5).map((rect) => {
+        const middle = (rect.top + rect.bottom) / 2
+        return { left: rect.left, right: rect.right, top: middle - size * 0.42, bottom: middle + size * 0.44, token: node.dataset.saToken, node }
+      })
+    })
+    const capsules = () => all('.sa-label-group').map((node) => ({ ...box(node), token: node.closest('[data-sa-token]').dataset.saToken }))
+    let states = 0
+    const look = (at, resting) => {
+      states += 1
+      const text = words()
+      const labels = [...capsules(), ...all('.sa-restore-controls').map(box)]
+      const flags = all('.sa-flag').map(box)
+      const marks = [...labels, ...flags]
+      const arrows = all('[data-sa-relation] .sa-guide:not(.sa-arrow)').map((path) => {
+        const length = path.getTotalLength()
+        const matrix = path.getScreenCTM()
+        return Array.from({ length: Math.floor(length / 1.5) }, (_, index) => path.getPointAtLength(index * 1.5))
+          .slice(4, -4).map((point) => ({ x: matrix.a * point.x + matrix.e, y: matrix.d * point.y + matrix.f }))
+      })
+      const inside = (point, area, pad) => point.x > area.left + pad && point.x < area.right - pad && point.y > area.top + pad && point.y < area.bottom - pad
+      arrows.forEach((points, index) => {
+        if (points.some((point) => text.some((word) => inside(point, word, 0)) || marks.some((mark) => inside(point, mark, 1.5)))) found.arrows.push(at)
+        if (arrows.slice(index + 1).some((other) => points.some((a) => other.some((b) => Math.hypot(a.x - b.x, a.y - b.y) < 2)))) found.arrows.push(`${at} 两线相交`)
+      })
+      marks.forEach((mark, index) => {
+        if (text.some((word) => meet(mark, word)) || marks.slice(index + 1).some((other) => meet(mark, other))) found.overlaps.push(`${at} ${mark.node.textContent}`)
+      })
+      for (const label of labels) {
+        if (label.token === undefined) continue
+        const own = text.find((word) => word.token === label.token)
+        const above = text.filter((word) => word.bottom <= label.top + 1 && word.left < label.right && word.right > label.left).map((word) => label.top - word.bottom)
+        const gap = own.top - label.bottom
+        if (gap < 0 || gap > 12 || Math.min(...above, 99) <= gap || label.left > own.right + 48 || label.right < own.left) found.strays.push(`${at} ${label.node.textContent} ${gap.toFixed(1)}`)
+      }
+      for (const flag of flags) {
+        const own = text.find((word) => word.token === flag.node.closest('[data-sa-token]').dataset.saToken)
+        const next = Math.min(...text.filter((word) => word.top > own.bottom - 2).map((word) => word.top), Infinity)
+        if (flag.top < own.bottom || next - flag.bottom < 9 || (flag.top - own.bottom < 14 && next - flag.bottom <= flag.top - own.bottom) || flag.left > own.right + 34 || flag.right < own.left) found.strays.push(`${at} ${flag.node.textContent}`)
+      }
+      if (!resting && !at.includes('难点')) {
+        const focus = document.querySelector('.paper-sentence-analysis .sa-sentence').dataset.saFocus
+        if (focus !== 'main' && !all(`[data-sa-label="${focus}"]`).length && !all('.sa-bubble-docked .sa-bubble-title, .paper-sentence-analysis .sa-flag[data-current]').length) found.names.push(at)
+      }
+      const pane = all('.sa-analysis-scroll')[0]
+      const slot = all('.sa-detail-slot')[0]
+      if (pane.scrollHeight - pane.clientHeight > 1 || slot.scrollHeight - slot.clientHeight > 1 || slot.scrollWidth - slot.clientWidth > 1) found.frame.push(`${at} ${pane.scrollHeight - pane.clientHeight} ${slot.scrollHeight - slot.clientHeight}`)
+      const walker = document.createTreeWalker(document.querySelector('.paper-sentence-analysis'), NodeFilter.SHOW_TEXT)
+      while (walker.nextNode()) {
+        const node = walker.currentNode.parentElement
+        if (!walker.currentNode.textContent.trim() || node.closest('style')) continue
+        const { fontSize, fontWeight } = getComputedStyle(node)
+        if (!['12px', '13px', '14px'].includes(fontSize) || !['400', '500', '600'].includes(fontWeight)) found.fonts.push(`${node.className} ${fontSize}/${fontWeight}`)
+      }
+      return capsules().map((label) => [label.node.textContent, Math.round(label.left), Math.round(label.top)].join()).join('|')
+    }
+    for (const sample of samples) {
+      const open = async () => { window.__saCard.render('ok', sample); await settle(8) }
+      await open()
+      const resting = look(`${sample} 平时`, true)
+      const units = new Set()
+      const count = all('[data-sa-token]').length
+      for (let index = 0; index < count; index += 1) {
+        all(`[data-sa-token="${index}"]`)[0]?.click()
+        await settle(3)
+        const focus = all('.sa-sentence')[0].dataset.saFocus
+        if (focus !== 'main' && !units.has(focus)) {
+          units.add(focus)
+          await settle(2)
+          if (look(`${sample} 点 ${focus}`, false) !== resting) found.still.push(`${sample} 点 ${focus}`)
+        }
+        document.querySelector('.sa-sentence-wrap').click()
+        await settle(2)
+      }
+      for (const id of [...units, ...all('[data-sa-label]').map((node) => node.dataset.saLabel)]) {
+        await open()
+        all(`[data-sa-label="${id}"]`)[0]?.click()
+        await settle(4)
+        all('.sa-bubble-docked .sa-enter-action')[0]?.click()
+        await settle(5)
+        if (all('.sa-reading-nav').length) look(`${sample} 进 ${id}`, true)
+      }
+      for (let index = 0; index < all('.sa-flag').length; index += 1) {
+        await open()
+        all('.sa-flag')[index].click()
+        await settle(5)
+        look(`${sample} 难点 ${index}`, false)
+        all('.sa-bubble-docked .sa-bubble-action:not(.sa-layer-btn)')[0]?.click()
+        await settle(8)
+        look(`${sample} 难点 ${index} 还原`, false)
+      }
+    }
+    return { states, ...Object.fromEntries(Object.entries(found).map(([key, list]) => [key, [...new Set(list)]])) }
+  }, ids)
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 900 })
+    const seen = await sweep(['core-main', 'relative-layers', 'split-predicate', 'cleft', 'dummy-it', 'object-complement', 'uncertain-modifier'])
+    const say = (list) => `${list.length} 处：${list.slice(0, 4).join('；')}`
+    check(`${width} 宽：连线不穿过词和标签，也不相交`, seen.states > 50 && !seen.arrows.length, `${seen.states} 种状态，${say(seen.arrows)}`)
+    check(`${width} 宽：标签不压词、不互相压`, !seen.overlaps.length, say(seen.overlaps))
+    check(`${width} 宽：每个标签都贴着自己的词，不比别的行远`, !seen.strays.length, say(seen.strays))
+    check(`${width} 宽：点中的成分总有名字，在胶囊上或说明栏开头`, !seen.names.length, say(seen.names))
+    check(`${width} 宽：点中成分不添胶囊、不挪胶囊`, !seen.still.length, say(seen.still))
+    check(`${width} 宽：句子区不用滚，讲解不被切`, !seen.frame.length, say(seen.frame))
+    check(`${width} 宽：整张卡只有 12 / 13 / 14 三档字号`, !seen.fonts.length, say(seen.fonts))
+  }
+  await page.setViewportSize({ width: 1280, height: 900 })
   await page.emulateMedia({ reducedMotion: 'no-preference' })
 
   await page.goto(`${base}/__sa-hook`)

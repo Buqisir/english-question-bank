@@ -38,6 +38,11 @@
   --sa-sans: Inter, 'PingFang SC', 'Hiragino Sans GB', ui-sans-serif, system-ui, sans-serif;
   --sa-stroke: 1.5px;
   --sa-text-size: 14px;
+  /* 整张卡只有三档字号、两种字重（card-rules.md §2）。读的：原句（跟卷面走）和译文 14；讲解 13；名字和键 12。
+     500 是名字和键，400 是读的话；按下的键另加到 600。这里以外不写死字号。 */
+  --sa-size-read: var(--eqb-font-size-sm, 14px);
+  --sa-size-note: var(--eqb-font-size-control, 13px);
+  --sa-size-name: var(--eqb-font-size-xs, 12px);
   --sa-ease: var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1));
   --sa-ease-hover: var(--ease-hover, ease);
   --sa-micro: var(--motion-micro, 80ms);
@@ -129,7 +134,7 @@
   gap: 4px;
   min-height: 28px;
   color: var(--sa-muted);
-  font-size: var(--eqb-font-size-xs);
+  font-size: var(--sa-size-name);
   font-weight: 500;
   letter-spacing: 0.02em;
 }
@@ -149,7 +154,7 @@
   gap: 0;
   margin-right: 6px;
   color: var(--sa-muted);
-  font-size: 12px;
+  font-size: var(--sa-size-name);
   font-weight: 500;
 }
 
@@ -254,7 +259,7 @@
 /* The cleft frame (It was … that) can be taken away, so it reads fainter. */
 
 .sa-token[data-sa-frame] {
-  color: color-mix(in srgb, var(--sa-ink) 42%, transparent);
+  color: var(--sa-quiet);
 }
 
 .sa-token[data-sa-struck] {
@@ -317,7 +322,7 @@
   background: var(--sa-tag-bg);
   color: var(--sa-tag-ink);
   font-family: var(--sa-sans);
-  font-size: 12px;
+  font-size: var(--sa-size-name);
   font-weight: 500;
   line-height: 18px;
   white-space: nowrap;
@@ -366,7 +371,7 @@
   background: var(--sa-surface);
   color: var(--sa-label-ink);
   font-family: var(--sa-sans);
-  font-size: 12px;
+  font-size: var(--sa-size-name);
   font-weight: 500;
   line-height: 16px;
   cursor: pointer;
@@ -418,7 +423,7 @@
   box-shadow: var(--elev-2);
   color: var(--sa-ink);
   font-family: var(--sa-sans);
-  font-size: 13px;
+  font-size: var(--sa-size-note);
   line-height: 22px;
   white-space: normal;
   opacity: 0;
@@ -452,7 +457,7 @@
 /* 按下的键：全站选中灰底 + 墨字 + 600（DESIGN.md §5「悬停 / 选中的灰底」）。
    覆盖：Button 本身没有按下的样子，本条只在这张卡的卡头里补。 */
 .sa-head-actions .eqb-button {
-  font-size: var(--eqb-font-size-xs);
+  font-size: var(--sa-size-name);
 }
 .sa-head-actions .eqb-button[aria-pressed="true"] {
   background: var(--sa-chrome-hover);
@@ -466,16 +471,17 @@
 /* 收短 / 再收一层 / 放回来共用一个位置：按最长的四个字留宽，连着点不用挪鼠标。 */
 .sa-head-actions .sa-shorten-btn {
   min-width: calc(4em + 16px);
+  /* 字靠右，和旁边的键一样的间距；多出来的宽留在左边，看不出来。 */
+  justify-content: flex-end;
 }
 
 .sa-bubble-title {
   color: var(--sa-ink);
-  font-weight: 600;
-  font-size: 12px;
+  font-weight: 500;
 }
 
-/* The form reads first, then the sentence about it: "不定式 · 逻辑主语是 we…". */
-.sa-bubble-form:has(+ .sa-bubble-body)::after {
+/* 先说它是什么，再说这一句：「谓语 · 省去了…」「不定式 · 逻辑主语是 we…」。 */
+.sa-bubble-title:has(+ .sa-bubble-body)::after {
   content: '·';
   margin-left: 8px;
   font-weight: 400;
@@ -484,7 +490,6 @@
 
 .sa-bubble-unsure {
   color: var(--sa-muted);
-  font-size: 12px;
 }
 
 .sa-bubble-action {
@@ -498,7 +503,7 @@
   background: transparent;
   color: var(--sa-ink);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--sa-size-note);
   font-weight: 500;
   line-height: 22px;
   cursor: pointer;
@@ -629,14 +634,14 @@ from { opacity: 0; }
 .sa-translation-label {
   margin-right: 8px;
   color: var(--sa-muted);
-  font-size: var(--eqb-font-size-xs);
+  font-size: var(--sa-size-name);
   font-weight: 500;
 }
 
 .sa-translation-body {
   margin: 0;
   color: var(--sa-ink);
-  font-size: 14px;
+  font-size: var(--sa-size-read);
   font-weight: 400;
   line-height: 1.7;
 }
@@ -654,7 +659,7 @@ from { opacity: 0; }
 .sa-status {
   margin: 12px 0 0;
   color: var(--sa-ink);
-  font-size: 14px;
+  font-size: var(--sa-size-read);
   line-height: 22px;
 }
 
@@ -668,15 +673,14 @@ from { opacity: 0; }
   margin-right: 4px;
 }
 
-.sa-stepper-label,
 .sa-stepper-count {
   color: var(--sa-muted);
-  font-size: 12px;
+  font-size: var(--sa-size-name);
   font-weight: 500;
 }
 
 .sa-stepper-count {
-  min-width: 28px;
+  min-width: 4em;
   font-variant-numeric: tabular-nums;
   text-align: center;
 }
@@ -732,7 +736,7 @@ from { opacity: 0; }
 
 .sa-relation-caption {
   font-family: var(--sa-sans);
-  font-size: 12px;
+  font-size: var(--sa-size-name);
   font-weight: 500;
   fill: var(--sa-label-ink);
   stroke: white;
@@ -775,7 +779,7 @@ from { opacity: 0; }
   color: var(--sa-ink-soft);
   background: transparent;
   /* 图例是控件，走 UI 字道（DESIGN.md §3 双字道），和卡头的键一档。 */
-  font: 400 12px/18px var(--sa-sans);
+  font: 500 var(--sa-size-name)/18px var(--sa-sans);
   cursor: pointer;
 }
 
@@ -823,6 +827,8 @@ from { opacity: 0; }
 .sa-bubble-body {
   overflow-wrap: anywhere;
 }
+/* 分成两半的，一半放不下就整半换到下一行；只有一半的照常折行。 */
+.sa-bubble-half:not(:only-child) { display: inline-block; vertical-align: top; }
 
 .sa-under:has(.sa-flag) {
   z-index: 3;
@@ -900,17 +906,21 @@ from { opacity: 0; }
 }
 
 /* Scope navigation shares the existing header instead of inserting a sentence row. */
-.sa-reading-nav { flex:1; min-width:0; overflow:hidden; display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:28px; font-size:12px; color:var(--sa-muted); }
-.sa-reading-trail { display:flex; align-items:center; gap:4px; min-width:0; overflow-x:auto; white-space:nowrap; }
-.sa-reading-trail button { border:0; background:none; color:inherit; padding:4px 2px; cursor:pointer; font:inherit; }
-.sa-reading-trail button[aria-current] { color:var(--sa-label-ink); }
+.sa-reading-nav { flex: 1 1 0; min-width: 0; min-height: 28px; display: flex; align-items: center; color: var(--sa-muted); font-size: var(--sa-size-name); font-weight: 500; }
+.sa-reading-trail { display: flex; align-items: center; gap: 4px; min-width: 0; white-space: nowrap; }
+.sa-reading-trail > span { display: flex; align-items: center; gap: 4px; min-width: 0; }
+/* 层数多、放不下时，先省略中间几级；头一级和正在看的这一级总是完整的。 */
+.sa-reading-trail > :is(button, span:last-child) { flex-shrink: 0; }
+.sa-reading-trail button { position: relative; min-width: 0; overflow: hidden; text-overflow: ellipsis; border: 0; border-radius: 4px; background: none; color: inherit; padding: 4px 0; cursor: pointer; font: inherit; }
+.sa-reading-trail button:not([aria-current]):hover { color: var(--sa-ink); text-decoration: underline; text-underline-offset: 3px; }
+.sa-reading-trail button[aria-current] { color: var(--sa-ink); cursor: default; }
 .sa-token[data-sa-deeper] { cursor:zoom-in; }
 .sa-reading-nav button:focus-visible { outline:2px solid var(--eqb-color-action); outline-offset:2px; }
 
 .sa-label-group { position:absolute; z-index:3; bottom:calc(100% + 5px); left:-1px; display:inline-flex; align-items:center; gap:5px; white-space:nowrap; }
 .sa-label-entry > .sa-label { position:relative; inset:auto; flex-shrink:0; }
 .sa-label-entry > .sa-label::after { inset:-3px 0; }
-.sa-local-action { position:relative; border:1px solid transparent; border-radius:4px; padding:1px 7px; background:var(--sa-label-bg); color:var(--sa-label-ink); font:500 12px/18px var(--sa-sans); white-space:nowrap; cursor:pointer; }
+.sa-local-action { position:relative; border:1px solid transparent; border-radius:4px; padding:1px 7px; background:var(--sa-label-bg); color:var(--sa-label-ink); font:500 var(--sa-size-name)/18px var(--sa-sans); white-space:nowrap; cursor:pointer; }
 .sa-local-action:hover { background:var(--sa-action-hover); }
 .sa-local-action[aria-pressed="true"] { background:var(--sa-action-selected); color:var(--sa-label-ink); }
 .sa-local-action:focus-visible { outline:2px solid var(--eqb-color-action); outline-offset:2px; }
@@ -941,7 +951,7 @@ from { opacity: 0; }
   width: 12px;
   text-align: center;
   color: var(--sa-tag-ink);
-  font: 500 14px/18px var(--sa-sans);
+  font: 500 var(--sa-size-name)/18px var(--sa-sans);
 }
 .sa-label-group:is([data-sa-group="nested"], [data-sa-group="parallel"]) .sa-label {
   border-color: transparent;
@@ -969,17 +979,16 @@ from { opacity: 0; }
   padding: 0 6px 0 8px;
   background: transparent;
   color: var(--sa-tag-ink);
-  font: 500 12px/18px var(--sa-sans);
+  font: 500 var(--sa-size-name)/18px var(--sa-sans);
   cursor: pointer;
 }
 .sa-shared-label:hover { background: var(--sa-tag-hover); }
 .sa-shared-label:focus-visible { outline: 2px solid var(--eqb-color-action); outline-offset: 2px; }
-.sa-parallel-label { font-size: 12px; font-weight: 500; color: var(--sa-tag-ink); }
-.sa-member-number { font: 500 14px/18px var(--sa-sans); }
+.sa-parallel-label { font-size: var(--sa-size-name); font-weight: 500; color: var(--sa-tag-ink); }
+.sa-member-number { font: 500 var(--sa-size-name)/18px var(--sa-sans); }
 .sa-label-group[data-sa-group="member"] .sa-label { padding-inline: 6px; }
 
 .sa-head > .sa-kicker, .sa-head-actions { flex-shrink:0; }
-.sa-reading-trail > span { flex-shrink:0; }
 
 /* 句子下面只有这一行。没点时放图例，点中后图例让开、整行给讲解，关掉就回来；两样叠在同一格，
    卡不变高，宽窄都一样（规范见 spec「说明栏」）。 */
@@ -997,30 +1006,32 @@ from { opacity: 0; }
   transition: opacity var(--sa-read) var(--sa-ease-read);
 }
 /* 让开时先走一步，讲解再淡进来，两行字不叠在一起。 */
-.sa-detail-row:has(.sa-bubble-docked, .sa-enter-action) > .sa-legend {
+.sa-detail-row:has(.sa-bubble-docked) > .sa-legend {
   opacity: 0;
   visibility: hidden;
   transition: opacity var(--sa-micro) var(--sa-ease-hover), visibility var(--sa-micro) var(--sa-ease-hover);
 }
-/* 进了内部、还没点成分时，这一行留给图例；返回走卡头的「原句」。 */
-.sa-detail-row:not(:has(.sa-bubble-docked, .sa-enter-action)) .sa-layer-nav { display: none; }
 .sa-detail-slot {
   display: flex;
   /* Fit a short explanation and its action; longer content scrolls from the top.
-     The card sets the height per sentence (detailSpace.ts); 60px is the cap. */
+     The card sets the height per sentence (detailSpace.ts); 74px is the cap. */
   align-items: safe center;
-  height: 60px;
+  height: 74px;
+  box-sizing: border-box;
+  /* 换到行首的「看内部」底色往左让出 4，不被这里裁掉。 */
+  margin-left: -4px;
+  padding-left: 4px;
   overflow: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
 }
-/* 讲解和「看内部」是同一句话的两半，挨着排，从正文左缘起头。 */
+/* 讲解、能做的事、「看内部」排成一句，从正文左缘起头，放不下一起往下换行。 */
 .sa-detail-strip {
   position: relative;
   box-sizing: border-box;
   flex: 1 1 auto;
   display: grid;
-  grid-template-columns: minmax(0, auto) auto;
+  grid-template-columns: minmax(0, auto);
   justify-content: start;
   align-items: center;
   /* 一句解释就一行高，不撑满给长解释留的地方。 */
@@ -1042,10 +1053,10 @@ from { opacity: 0; }
   position: absolute;
   grid-column: 1 / auto;
   min-width: 0;
-  padding: 4px 8px 4px 0;
+  padding: 4px 0;
   color: var(--sa-ink);
   font-family: var(--sa-sans);
-  font-size: 13px;
+  font-size: var(--sa-size-note);
   line-height: 22px;
   opacity: 0;
   pointer-events: none;
@@ -1061,7 +1072,7 @@ from { opacity: 0; }
   position: relative;
   inset: auto;
   min-width: 0;
-  padding: 4px 8px 4px 0;
+  padding: 4px 0;
   border: 0;
   background: none;
   transform: none;
@@ -1076,20 +1087,10 @@ from { opacity: 0; }
    baseline-aligned mixed font sizes grew it by a font-dependent fraction,
    so the measured slot and the live strip could disagree. */
 .sa-detail-strip :is(.sa-bubble-docked, .sa-bubble-echo) > * { vertical-align: top; }
-.sa-detail-strip :is(.sa-bubble-docked, .sa-bubble-echo) > * + * { margin-left: 8px; }
-/* 看内部 / 返回 follow the words they belong to. */
-.sa-layer-nav {
-  position: relative;
-  grid-row: 1;
-  grid-column: 2;
-  animation: sa-text-in var(--sa-read) var(--sa-ease-read);
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  white-space: nowrap;
-}
-/* 前面没有讲解时，「看内部」的字也贴齐正文左缘。 */
-.sa-detail-strip:not(:has(.sa-bubble-docked)) .sa-layer-nav > :first-child { margin-left: -8px; }
+/* 间距留在每一截的右边，换到下一行的才贴齐正文左缘。 */
+.sa-detail-strip :is(.sa-bubble-docked, .sa-bubble-echo) > :not(:last-child) { margin-right: 8px; }
+/* 「看内部」只有字和箭头，字贴着那 8 的间距，底色往外让 4。 */
+.sa-detail-strip .sa-layer-btn { margin-left: -4px; padding-inline: 4px; }
 .sa-subject-action[aria-pressed="true"] {
   background: var(--sa-reading);
   border: 1px dashed var(--sa-subject-edge);
@@ -1119,7 +1120,7 @@ from { opacity: 0; }
   border-radius: 4px;
   color: var(--sa-label-ink);
   background: var(--sa-label-bg);
-  font: 600 12px/1.6 var(--sa-sans);
+  font: 500 var(--sa-size-name)/1.6 var(--sa-sans);
   vertical-align: 2px;
   user-select: none;
 }

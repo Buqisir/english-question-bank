@@ -107,36 +107,31 @@ check('logical subject wins over the selected nonfinite structure and toggles of
   assert.equal([...off.values()].some(item => item.state === 'subject'), false)
 })
 
-const entry = (id, x, width, extra = {}) => ({ id, labelIds: [String(id)], actionFor: undefined,
-  hidden: false, x, natural: x, y: 0, width, height: 25, above: true, current: false, persistent: true, ...extra })
+const entry = (id, x, width, extra = {}) => ({ id, x, natural: x, y: 0, width, height: 25, above: true, ...extra })
 const row = entries => ({ top: 0, textBottom: 26, boxes: [{ left: 0, right: 400, top: 0, bottom: 26 }], markers: [], entries })
 const minimum = { top: 38, line: 64, locked: true }
-check('selection cannot move an existing capsule or change the reading frame', () => {
-  const base = packAnnotations([row([entry(1, 100, 100)])], 400, 18, minimum)
-  const focus = packAnnotations([row([entry(1, 100, 100, { current: true }), entry(2, 100, 180, { persistent: false })])], 400, 18, minimum)
-  assert.deepEqual([focus.entries[0].x, focus.entries[0].y], [base.entries[0].x, base.entries[0].y])
-  assert.equal(focus.lineHeight, base.lineHeight)
-  assert.equal(focus.paddingTop, base.paddingTop)
-  assert.equal(focus.entries[1].hidden, true)
+check('a locked frame keeps the leading and top margin it was given', () => {
+  const plan = packAnnotations([row([entry(1, 100, 100)]), { ...row([entry(2, 100, 100)]), top: 64 }], 400, 18, minimum)
+  assert.equal(plan.lineHeight, 64)
+  assert.equal(plan.paddingTop, 38)
+  assert.deepEqual(plan.lifts, [0, 0])
 })
-check('a local action flips left without moving the owning capsule', () => {
-  const result = packAnnotations([row([entry(1, 320, 70), entry(2, 320, 80, { persistent: false, actionFor: '1', labelIds: [] })])], 400, 18, minimum)
-  assert.equal(result.entries[0].x, 320)
-  assert.equal(result.entries[1].x, 236)
-  assert.equal(result.entries[1].y, result.entries[0].y)
+const pinned = (entries, markers) => {
+  const input = row(entries)
+  for (const left of markers) input.markers.push({ left, right: left + 22, top: 24, bottom: 46 })
+  input.boxes.push(...input.markers)
+  return packAnnotations([input], 400, 18, minimum).entries
+}
+check('a difficulty label steps beside a connector triangle and stays right under its word', () => {
+  const [label] = pinned([entry(1, 100, 70, { above: false })], [90])
+  assert.equal(label.y, 30)
+  assert.equal(label.x, 118)
 })
-check('an action with no horizontal room yields to the detail area', () => {
-  const result = packAnnotations([row([entry(1, 0, 400), entry(2, 0, 80, { persistent: false, actionFor: '1', labelIds: [] })])], 400, 18, minimum)
-  assert.deepEqual(result.crowded, ['action:1'])
-  assert.equal(result.entries[1].hidden, true)
-  assert.equal(result.lineHeight, 64)
-})
-check('difficulty flags preserve clearance below connector hit areas', () => {
-  const input = row([entry(1, 100, 70, { above: false })])
-  input.markers.push({ left: 100, right: 124, top: 24, bottom: 46 })
-  input.boxes.push(input.markers[0])
-  const result = packAnnotations([input], 400, 18, minimum)
-  assert.ok(result.entries[0].y >= 54)
+check('a difficulty label with no room beside the triangles goes under them, alone', () => {
+  const [free, blocked] = pinned([entry(1, 0, 60, { above: false }), entry(2, 100, 70, { above: false })], [90, 150])
+  assert.equal(free.y, 30, 'its neighbour does not follow it down')
+  assert.ok(blocked.y >= 54)
+  assert.equal(blocked.x, 100)
 })
 check('layout is deterministic and never mutates its measurements', () => {
   const input = [row([entry(1, 100, 100), entry(2, 120, 100)])]
@@ -158,16 +153,6 @@ check('nearby persistent capsules share a lane through bounded joint adjustment'
     assert.ok(item.x >= 0 && item.x + item.width <= 718)
     if (index) assert.ok(item.x >= all[index - 1].x + all[index - 1].width + 4)
   })
-})
-check('joint placement keeps selection and local actions from moving the shared lane', () => {
-  const input = adjacentCapsules()
-  const base = packAnnotations([row(input)], 718, 14, { top: 38, line: 64, locked: true })
-  input[1].current = true
-  input.push(entry(5, 94.65625, 54, { persistent: false, actionFor: '2', labelIds: [] }))
-  const focus = packAnnotations([row(input)], 718, 14, { top: 38, line: 64, locked: true })
-  assert.deepEqual(focus.entries.slice(0, 4).map(item => [item.x, item.y]), base.entries.map(item => [item.x, item.y]))
-  assert.equal(focus.lineHeight, base.lineHeight)
-  assert.equal(focus.paddingTop, base.paddingTop)
 })
 check('capsules keep separate lanes when a shared row would drift too far or overflow', () => {
   for (const [width, items] of [[250, [entry(1, 0, 150), entry(2, 70, 180)]],
@@ -208,6 +193,8 @@ check('nearby nested structures form a chain; unrelated co-located units do not'
   data.units.find(unit => unit.id === 'read').parentId = 'quote'
   const units = data.units.filter(unit => ['quote', 'read'].includes(unit.id))
   assert.equal(capsuleGroups(data, units, null).at.get(2)[0].kind, 'nested')
+  // Measured far enough apart, or on two lines, each stands over its own words.
+  assert.deepEqual(capsuleGroups(data, units, null, new Set(['read'])).at.get(2).map(group => group.kind), ['plain', 'plain'])
   data.units.find(unit => unit.id === 'read').parentId = 'root'
   assert.equal(capsuleGroups(data, units, null).at.get(2).length, 2)
 })
@@ -289,14 +276,6 @@ check('a short subject stroke stays two straight parallel lines', () => {
   assert.ok(paths.every(path => /^M [\d.]+ [\d.]+ L [\d.]+ [\d.]+$/.test(path.d)), 'no bowed curves under 12px')
   const long = underlinePaths('subject', 100, 200, 20)
   assert.ok(long.every(path => path.d.includes('C')), 'wide strokes keep the hand-drawn bow')
-})
-check('a child action is placed beside its complete joined group', () => {
-  const input = row([entry(1, 100, 220, { labelIds: ['parent', 'child'] }),
-    entry(2, 100, 70, { persistent: false, actionFor: 'child', labelIds: [] })])
-  const result = packAnnotations([input], 400, 18, minimum)
-  assert.equal(result.entries[0].x, 100)
-  assert.equal(result.entries[1].x, 324)
-  assert.equal(result.entries[1].y, result.entries[0].y)
 })
 check('grouping preserves all persistent entry points across every fixture and reading scope', () => {
   for (const fixture of [...coreFixtures, ...paperFixtures]) {
@@ -629,11 +608,15 @@ check('a real subject is named once, on its capsule, and its rule opens from the
 })
 check('a difficulty chip keeps clear of the next line, not only of its own word', () => {
   const rows = [
-    { top: 0, textBottom: 26, boxes: [{ left: 0, right: 200, top: 0, bottom: 26 }], markers: [], entries: [{ id: 0, labelIds: [], actionFor: undefined, hidden: false, x: 0, natural: 0, y: 0, width: 40, height: 18, above: false, current: false, persistent: true }] },
+    { top: 0, textBottom: 26, boxes: [{ left: 0, right: 200, top: 0, bottom: 26 }], markers: [], entries: [{ id: 0, x: 0, natural: 0, y: 0, width: 40, height: 18, above: false }] },
     { top: 39, textBottom: 26, boxes: [{ left: 0, right: 200, top: 0, bottom: 26 }], markers: [], entries: [] },
   ]
   const plan = packAnnotations(rows, 300, 17, { top: 8, line: 0, locked: false })
-  assert.ok(Math.abs(plan.lineHeight + plan.lifts[1] - (26 + 4 + 18 + 8)) < 0.01, JSON.stringify(plan.lifts))
+  assert.ok(Math.abs(plan.lineHeight + plan.lifts[1] - (26 + 4 + 18 + 11)) < 0.01, JSON.stringify(plan.lifts))
+  // Even where the next line has run out of words, the label stays above it.
+  rows[1].boxes[0] = { left: 0, right: 200, top: 0, bottom: 26 }
+  rows[0].entries[0].x = rows[0].entries[0].natural = 240
+  assert.equal(packAnnotations(rows, 300, 17, { top: 8, line: 0, locked: false }).lifts[1], plan.lifts[1])
 })
 
 console.log(`OK ${passed} sentence interaction/layout checks`)

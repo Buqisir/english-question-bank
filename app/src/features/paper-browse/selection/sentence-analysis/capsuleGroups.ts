@@ -13,8 +13,9 @@ export type CapsuleGroup = {
 export const firstToken = (unit: Unit) => Math.min(...unit.spans.map(span => span.start))
 const NUMBERS = ['①', '②', '③', '④', '⑤', '⑥']
 
-/** Grammar determines the groups; selection never changes their membership. */
-export function capsuleGroups(analysis: SentenceAnalysisV1, units: Unit[], scopeId: string | null) {
+/** Grammar determines the groups; selection never changes their membership. `apart`: inner structures that
+    start far enough along (or on another line) to carry their own capsule, measured by AnnotatedSentence. */
+export function capsuleGroups(analysis: SentenceAnalysisV1, units: Unit[], scopeId: string | null, apart: ReadonlySet<string> = new Set()) {
   const byId = new Map(analysis.units.map(unit => [unit.id, unit]))
   const visible = new Set(units.map(unit => unit.id))
   const anchors = new Map<string, number>()
@@ -62,7 +63,7 @@ export function capsuleGroups(analysis: SentenceAnalysisV1, units: Unit[], scope
     consumed.add(unit.id)
     for (const child of ordered) {
       if (chain.length === 3) break
-      if (consumed.has(child.id) || firstToken(child) - start > 3 || firstToken(child) < start) continue
+      if (consumed.has(child.id) || apart.has(child.id) || firstToken(child) - start > 3 || firstToken(child) < start) continue
       // A chain, not siblings that merely happen to begin at the same word.
       if (!inside(child, chain.at(-1)!)) continue
       chain.push(child)

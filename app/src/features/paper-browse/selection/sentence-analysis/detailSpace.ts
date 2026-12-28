@@ -5,12 +5,10 @@ import { canEnterUnit, capsuleLabel, hasPersistentLabel, outgoingRelations, rela
 
 type Piece = { className: string; text: string }
 
-const MAX_HEIGHT = 60
+// 三行：手机上最长的一句讲解加两枚键也放得下，不出现切掉一半的字。
+const MAX_HEIGHT = 74
 const MIN_HEIGHT = 32
-// Layer buttons sit outside the explanation bubble, right behind it.
-const NAV = 'sa-layer-btn'
-const BACK: Piece = { className: `sa-bubble-action ${NAV} sa-back-action`, text: '← 返回' }
-const ENTER: Piece = { className: `sa-bubble-action ${NAV} sa-enter-action`, text: '看内部 →' }
+const ENTER: Piece = { className: 'sa-bubble-action sa-layer-btn sa-enter-action', text: '看内部 →' }
 
 function restorePieces(model: BubbleModel): Piece[] {
   if (!model.restore) return []
@@ -25,25 +23,19 @@ function restorePieces(model: BubbleModel): Piece[] {
  */
 export function detailCandidates(analysis: SentenceAnalysisV1): Piece[][] {
   const lines: Piece[][] = []
-  // Inside a layer the explanation line opens with 「← 返回」.
-  const layers = analysis.units.filter(unit => canEnterUnit(analysis, unit.id)).map(unit => ({ id: unit.id, words: coverage(analysis, unit.id) }))
-  if (layers.length) lines.push([BACK])
   for (const flag of difficulties(analysis)) {
     const model = difficultyBubble(analysis, flag)
     lines.push([
-      ...(layers.length ? [BACK] : []),
       ...(model.uncertain ? [{ className: 'sa-bubble-unsure', text: '不确定' }] : []),
       ...(model.body ? [{ className: 'sa-bubble-body', text: model.body }] : []),
       ...restorePieces(model),
     ])
   }
   for (const unit of analysis.units) {
-    const words = coverage(analysis, unit.id)
-    if (!words.size) continue
-    const back = layers.some(layer => layer.id !== unit.id && [...words].every(index => layer.words.has(index))) ? [BACK] : []
+    if (!coverage(analysis, unit.id).size) continue
     const model = unitBubble(analysis, unit.id)
-    // The line names a unit only when no standing capsule already does: a
-    // selection-only capsule may be crowded out, a numbered member stays ②.
+    // The line names a unit only when no capsule already does; a numbered
+    // member's capsule only says ②.
     const named = !hasPersistentLabel(analysis, unit) || capsuleLabel(analysis, unit, false) !== capsuleLabel(analysis, unit, true)
     const title = named ? [{ className: 'sa-bubble-title', text: unitDisplayLabel(analysis, unit) || '' }]
       : unitFormPart(unit) ? [{ className: 'sa-bubble-title sa-bubble-form', text: unitFormPart(unit) }] : []
@@ -51,7 +43,7 @@ export function detailCandidates(analysis: SentenceAnalysisV1): Piece[][] {
     // Only drawable relations fall back to text, and only when no route fits.
     const fallback = model?.body ? [] : [...new Set(relations.filter(relation => relationDisplay(analysis, relation) !== 'hidden')
       .flatMap(relation => relation.to.map(target => relationFallback(analysis, relation.kind, target))).filter(Boolean))]
-      .map(text => ({ className: 'sa-local-action', text }))
+      .map(text => ({ className: 'sa-bubble-body', text }))
     const subject = voiceLine(analysis, unit) ? '' : analysis.units.filter(item => relations.some(relation => relation.kind === 'logical-subject'
       && relation.certainty === 'certain' && relation.to.includes(item.id)) && coverage(analysis, item.id).size)
       .map(item => unitText(analysis, item)).join('、')
@@ -65,7 +57,6 @@ export function detailCandidates(analysis: SentenceAnalysisV1): Piece[][] {
     const texts: Piece[][] = model?.body ? [[{ className: 'sa-bubble-body', text: model.body }]] : [fallback, relation]
     for (const text of texts) {
       lines.push([
-        ...back,
         ...title,
         ...(model?.uncertain ? [{ className: 'sa-bubble-unsure', text: '不确定' }] : []),
         ...text,
@@ -77,7 +68,7 @@ export function detailCandidates(analysis: SentenceAnalysisV1): Piece[][] {
     const summary = restoreId ? restoreSummary(analysis, restoreId) : null
     if (model && restoreId) {
       const restored = analysis.restores.find(item => item.id === restoreId)?.kind === 'antecedent' ? '框内为局部还原，外围保留原文' : summary
-      if (restored) lines.push([...back, ...title, { className: 'sa-bubble-body', text: restored }, ...restorePieces(model)])
+      if (restored) lines.push([...title, { className: 'sa-bubble-body', text: restored }, ...restorePieces(model)])
     }
   }
   return lines.filter(line => line.some(piece => piece.text))
@@ -97,25 +88,18 @@ export function measureDetailHeight(row: HTMLElement, slot: HTMLElement, lines: 
   for (const line of lines) {
     const holder = probe.appendChild(document.createElement('div'))
     holder.className = 'sa-detail-strip sa-detail-probe-line'
-    const fill = (parent: HTMLElement, pieces: Piece[]) => {
-      for (const piece of pieces) {
-        const node = parent.appendChild(document.createElement('span'))
-        node.className = piece.className
-        node.textContent = piece.text
+    const bubble = holder.appendChild(document.createElement('div'))
+    bubble.className = 'sa-bubble sa-bubble-docked'
+    bubble.dataset.placed = ''
+    for (const piece of line) {
+      const node = bubble.appendChild(document.createElement('span'))
+      node.className = piece.className
+      if (piece.className !== 'sa-bubble-body') { node.textContent = piece.text; continue }
+      for (const half of piece.text.split(/(?<=；)/)) {
+        const part = node.appendChild(document.createElement('span'))
+        part.className = 'sa-bubble-half'
+        part.textContent = half
       }
-    }
-    const text = line.filter(piece => !piece.className.includes(NAV))
-    const nav = line.filter(piece => piece.className.includes(NAV))
-    if (text.length) {
-      const bubble = holder.appendChild(document.createElement('div'))
-      bubble.className = 'sa-bubble sa-bubble-docked'
-      bubble.dataset.placed = ''
-      fill(bubble, text)
-    }
-    if (nav.length) {
-      const group = holder.appendChild(document.createElement('span'))
-      group.className = 'sa-layer-nav'
-      fill(group, nav)
     }
   }
   row.appendChild(probe)

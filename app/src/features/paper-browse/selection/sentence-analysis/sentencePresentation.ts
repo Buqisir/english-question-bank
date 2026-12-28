@@ -252,7 +252,7 @@ export function relationFallback(analysis: SentenceAnalysisV1, kind: string, tar
   if (!target || !label) return ''
   const words = unitText(analysis, target).split(/\s+/)
   const preview = words.length > 7 ? `${words.slice(0, 4).join(' ')} … ${words.slice(-2).join(' ')}` : words.join(' ')
-  return `${label}：${preview}`
+  return `${label} ${preview}`
 }
 
 export const ROLE_LABELS: Record<GrammarFilter, string> = {

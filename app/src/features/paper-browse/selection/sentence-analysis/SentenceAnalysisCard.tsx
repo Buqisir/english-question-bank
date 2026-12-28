@@ -19,6 +19,7 @@ import { TranslationBlock } from './TranslationBlock'
 import { GrammarLegend } from './GrammarLegend'
 import { visibleFlags } from './sentencePresentation'
 import { detailCandidates, measureDetailHeight } from './detailSpace'
+import { growFrame } from './frameGrowth'
 import './sentenceAnalysis.css'
 
 export type SentenceAnalysisCardStatus = 'loading' | 'ok' | 'partial' | 'unavailable' | 'invalid' | 'error' | 'rejected'
@@ -28,6 +29,9 @@ const REJECT_TEXT = {
   'cross-stream': '请只选一句',
   'too-long': '句子过长，暂不分析',
 } as const
+
+/** 路径里只写这一层是什么；形式（不定式、现在分词）在说明栏里已经说过。 */
+const layerName = (label: string) => label.split('（')[0].trim()
 
 export function SentenceAnalysisCard({
   status,
@@ -72,6 +76,10 @@ export function SentenceAnalysisCard({
     card.style.height = ''
     if (!ready) return
     let width = -1
+    // 比第一次量的多占的高；floor 是整句平时就要的那部分（见 fit）。
+    let added = 0
+    let floor = 0
+    let growing: Animation | null = null
     const lines = detailCandidates(ready)
     const sizeFrame = () => {
       const row = card.querySelector<HTMLElement>('.sa-detail-row')
@@ -81,6 +89,9 @@ export function SentenceAnalysisCard({
       const next = slot?.clientWidth ?? card.offsetWidth
       if (width === next) return
       width = next
+      added = 0
+      floor = 0
+      growing?.cancel()
       // The explanation slot keeps one height for the whole sentence, so a
       // selection never resizes it; most sentences need a single line.
       if (row && slot) slot.style.height = `${measureDetailHeight(row, slot, lines)}px`
@@ -97,14 +108,33 @@ export function SentenceAnalysisCard({
     observer.observe(card)
     const slot = card.querySelector<HTMLElement>('.sa-detail-row .sa-detail-slot')
     if (slot) observer.observe(slot)
-    // The restored sentence settles once more after its words have moved.
+    // 外框平时不动。进了内部、还原、收短后，偶尔有标签要多占一点高：补上缺的，回到整句再收回来，
+    // 不出滚动条，也不切掉半行字。只会比整句高，不会比整句矮。
     const pane = card.querySelector<HTMLElement>('.sa-analysis-scroll')
-    const grow = new ResizeObserver(() => {
-      const missing = pane ? pane.scrollHeight - pane.clientHeight : 0
-      if (missing > 1) card.style.height = `${card.offsetHeight + missing}px`
-    })
     const sentence = pane?.querySelector<HTMLElement>('.sa-sentence-wrap')
-    if (restored && sentence) grow.observe(sentence)
+    const fit = () => {
+      const last = pane?.lastElementChild
+      growing?.cancel()
+      if (!pane || !sentence || !last || added === floor && pane.scrollHeight <= pane.clientHeight) return
+      const scale = card.getBoundingClientRect().width / card.offsetWidth || 1
+      const content = Math.ceil((last.getBoundingClientRect().bottom - sentence.getBoundingClientRect().top) / scale)
+      const missing = Math.max(floor - added, content - pane.clientHeight)
+      if (!missing) return
+      const before = card.offsetHeight
+      card.style.height = `${before + missing}px`
+      // 到了卡片的最高限就不再加，留给句子区自己滚。
+      const after = card.offsetHeight
+      added += after - before
+      card.style.height = `${after}px`
+      if (!card.querySelector('.sa-reading-nav, [data-sa-restored]') && added > floor) {
+        floor = added
+        return
+      }
+      growing = growFrame(card, pane, before, after)
+    }
+    const grow = new ResizeObserver(fit)
+    // 第一行多出胶囊时变的是上边距，所以看整个外框，不只看里面。
+    if (sentence) grow.observe(sentence, { box: 'border-box' })
     // From the word card this one opens at the word card's width and then
     // widens; the sentence places its labels again a frame later, so the frame
     // is sized from that layout, not the narrow one.
@@ -112,30 +142,11 @@ export function SentenceAnalysisCard({
     return () => {
       observer.disconnect()
       grow.disconnect()
+      growing?.cancel()
       refitRef.current = null
       card.style.height = ''
     }
-  }, [ready, textSize, hasPhrases, restored])
-  // 收短时外框不动，键和译文留在原处；偶尔有标签比原来多占几像素，补上，不出滚动条。
-  useLayoutEffect(() => {
-    const card = cardRef.current
-    const pane = card?.querySelector<HTMLElement>('.sa-analysis-scroll')
-    const sentence = pane?.querySelector<HTMLElement>('.sa-sentence-wrap')
-    if (!card || !pane || !sentence || !shortened) return undefined
-    let frame = 0
-    const observer = new ResizeObserver(() => {
-      cancelAnimationFrame(frame)
-      frame = requestAnimationFrame(() => {
-        const missing = pane.scrollHeight - pane.clientHeight
-        if (missing > 1) card.style.height = `${card.offsetHeight + missing}px`
-      })
-    })
-    observer.observe(sentence)
-    return () => {
-      cancelAnimationFrame(frame)
-      observer.disconnect()
-    }
-  }, [shortened])
+  }, [ready, textSize, hasPhrases])
   const flags = useMemo(() => {
     if (!ready) return []
     return visibleFlags(ready, difficulties(ready), scopeId)
@@ -180,21 +191,21 @@ export function SentenceAnalysisCard({
       style={textSize ? { '--sa-text-size': `${textSize}px` } as CSSProperties : undefined}
     >
       <div className="sa-head">
-        <span className="sa-kicker">句子分析</span>
+        {/* 左上角只说「现在在看哪儿」：整句时是卡名，进了内部换成路径，点前面一级就回去。 */}
         {ready && scopePath.length > 0 ? <nav className="sa-reading-nav" aria-label="阅读层级">
           <div className="sa-reading-trail">
-            {scopePath.length > 0 ? <button type="button" onClick={() => send({ type: 'path', depth: 0 })}>原句</button> : null}
+            <button type="button" onClick={() => send({ type: 'path', depth: 0 })}>原句</button>
             {scopePath.map((id, index) => {
               const unit = ready.units.find(item => item.id === id)
-              return <span key={id}><span aria-hidden="true"> › </span><button type="button"
+              return <span key={id}><span aria-hidden="true">›</span><button type="button"
                 aria-current={index === scopePath.length - 1 ? 'location' : undefined}
                 title={unit ? unitText(ready, unit) : ''}
                 onClick={() => send({ type: 'path', depth: index + 1 })}>
-                {unit ? unitDisplayLabel(ready, unit) : '内部'}</button></span>
+                {unit ? layerName(unitDisplayLabel(ready, unit)) : '内部'}</button></span>
             })}
 
           </div>
-        </nav> : null}
+        </nav> : <span className="sa-kicker">句子分析</span>}
         <div className="sa-head-actions">
           {status === 'loading' ? (
             // 等待构件（2026-11-15，DESIGN.md §5 Waiting）：原来字前面一个转圈，换成字后面跟所以点。
@@ -206,15 +217,14 @@ export function SentenceAnalysisCard({
           {/* 只有一处难点时，句子里那枚标签就是入口，卡头不再重复一枚。 */}
           {ready && flags.length > 1 ? (
             <div className="sa-stepper" role="group" aria-label="难点切换">
-              <span className="sa-stepper-label">难点</span>
               <Button tone="subtle" size="sm" icon={<ChevronLeft size={16} />} label="上一个难点" onMouseDown={(event) => event.preventDefault()} onClick={() => step(-1)} />
               {/* 还没打开难点时只报总数，不写「–/3」。 */}
-              <span className="sa-stepper-count" aria-live="off">{flagIndex >= 0 ? `${flagIndex + 1}/${flags.length}` : `${flags.length} 处`}</span>
+              <span className="sa-stepper-count" aria-live="off">{flagIndex >= 0 ? `难点 ${flagIndex + 1}/${flags.length}` : `${flags.length} 处难点`}</span>
               <Button tone="subtle" size="sm" icon={<ChevronRight size={16} />} label="下一个难点" onMouseDown={(event) => event.preventDefault()} onClick={() => step(1)} />
             </div>
           ) : null}
-          {/* 一个位置管到底：一步步收，收到主干后同一处再点放回来。 */}
-          {ready && steps > 0 ? (
+          {/* 收的是整句，进了内部就不出这枚。一个位置管到底：一步步收，收到主干后同一处再点放回来。 */}
+          {ready && steps > 0 && !scopeId ? (
             <Button
               tone="subtle"
               size="sm"
