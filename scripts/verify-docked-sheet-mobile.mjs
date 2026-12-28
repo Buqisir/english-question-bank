@@ -133,6 +133,9 @@ try {
 
   await page.locator('.eqb-docked-sheet-handle').tap()
   await settled('half', 'handle tap from peek')
+  // 原文对照自己有滚动区：面板正文不能再滚一层（正文默认可滚，BUB-552）。
+  const nested = await sheet.locator('.eqb-docked-sheet-body').evaluate(node => node.scrollHeight - node.clientHeight)
+  assert.ok(nested <= 1, `the sheet body must not scroll around the transcript (${nested}px)`)
 
   // 1 + 2: drags end cleanly and settle on the nearest snap.
   const during = await touchDrag(-200)

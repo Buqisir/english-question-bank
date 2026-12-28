@@ -168,7 +168,8 @@
   display: flex;
   flex-direction: column;
   padding: 0 var(--eqb-space-4) var(--eqb-space-2);
-  overflow: hidden;
+  /* 内容比面板长就在这里滚（讲评、完整词条）；里面自己有滚动区、撑满不溢出的（原文对照）不受影响。 */
+  overflow: hidden auto;
 }
 
 .eqb-docked-sheet[data-snap='peek']:not([data-dragging], [data-snapping]) .eqb-docked-sheet-body {

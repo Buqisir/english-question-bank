@@ -6,6 +6,8 @@
 //  2. snaps ['peek'] + onDismiss：把手不是按钮（aria-hidden、不进 Tab），点一下不变档；
 //     往下轻拖 20 不关、弹回；往下拖 160 调 onDismiss；焦点在面板里按 Esc 也调 onDismiss；没有「收起」键。
 //  3. snaps ['half','full']：点把手只在 半屏 ↔ 全屏 之间切，不会到收起。
+//  4. 内容比面板长（讲评、完整词条）：半屏、全屏都能用手指划到最后一行，页面不跟着滚。
+//     原来正文是 overflow: hidden，手机上只看得到第一屏（BUB-552）。
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createServer } from '../app/node_modules/vite/dist/node/index.js'
@@ -42,7 +44,9 @@ const server = await createServer({
             if (mode === 'swap') Object.assign(props, { snaps: ['half', 'full'] });
             return React.createElement(React.Fragment, null,
               React.createElement('div', { style: { height: 2000 } }, 'page'),
-              React.createElement(DockedSheet, props, React.createElement('p', null, 'body')));
+              React.createElement(DockedSheet, props, mode === 'long'
+                ? React.createElement('section', null, Array.from({ length: 60 }, (_, i) => React.createElement('p', { key: i, className: 'line', style: { height: 32 } }, 'line ' + i)))
+                : React.createElement('p', null, 'body')));
           }
           createRoot(document.getElementById('root')).render(React.createElement(Demo));
         </script>`))
@@ -124,6 +128,29 @@ try {
   await page.waitForTimeout(400)
   check('half/full: tapping the handle cycles half → full → half', first === 'full' && (await snapNow()) === 'half'
     && !(await page.evaluate(() => window.__snaps.includes('peek'))), JSON.stringify(await page.evaluate(() => window.__snaps)))
+
+  // 4
+  await open('long')
+  const cdp = await context.newCDPSession(page)
+  const touch = (type, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: 180, y }] })
+  for (const snap of ['half', 'full']) {
+    await handle.tap()
+    await page.waitForTimeout(500)
+    await sheet.locator('.eqb-docked-sheet-body').evaluate(node => { node.scrollTop = 0 })
+    const lastVisible = () => page.evaluate(() => {
+      const last = [...document.querySelectorAll('.line')].at(-1).getBoundingClientRect()
+      return last.bottom <= innerHeight && last.top >= document.querySelector('.eqb-docked-sheet-body').getBoundingClientRect().top
+    })
+    for (let swipe = 0; swipe < 25 && !(await lastVisible()); swipe += 1) {
+      const bottom = page.viewportSize().height - 40
+      await touch('touchStart', bottom)
+      for (let step = 1; step <= 10; step += 1) { await touch('touchMove', bottom - step * 20); await page.waitForTimeout(8) }
+      await touch('touchEnd')
+      await page.waitForTimeout(80)
+    }
+    check(`long content: a finger can reach the last line at ${snap}`, (await snapNow()) === snap && await lastVisible())
+  }
+  check('long content: the page behind stays put', await page.evaluate(() => window.scrollY) === 0)
 
   check('no page errors', errors.length === 0, errors.join('\n'))
 } catch (error) {

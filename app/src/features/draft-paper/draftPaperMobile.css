@@ -288,11 +288,6 @@
   outline-offset: 1px;
 }
 
-/* 手机换篇面板：标题行，下面是换篇列表（DraftPaperSwapDrawer bare），列表自己滚。 */
-.draft-phone-swap-sheet .eqb-docked-sheet-body {
-  overflow-y: auto;
-}
-
 /* ─── 卷面角上的小页码 ─── */
 .draft-phone-page-slot {
   position: fixed;
