@@ -30,7 +30,7 @@ const actions = {
   撤回: { path: '/withdraw', state: { pending: false, candidate: null, rollbackTarget: null },
     ok: { status: 'withdrawn' }, done: '已撤回，老师现在看不到这张卷',
     start: async page => {
-      await page.getByRole('button', { name: '更多发布操作' }).click()
+      await page.locator('.topbar').getByRole('button', { name: '更多', exact: true }).click()
       await page.getByRole('menuitem', { name: /撤回为软发布/ }).click()
     } },
   回滚: { path: '/rollbacks/', state: { pending: false, candidate: null, rollbackTarget: { versionName: 'v1', createdAt: null } },
@@ -69,7 +69,7 @@ const browser = await chromium.launch({ headless: true, channel: 'chromium' })
 
 // 机器忙时整卷页要十几秒才打开：等它开好再点，不占点按的时限。
 const OPEN_MS = 60_000
-const firstButton = { 转正: '转正', 撤回: '更多发布操作', 回滚: '回滚' }
+const firstButton = { 转正: '转正', 撤回: '更多', 回滚: '回滚' }
 async function run([task, name, reply, expected, detail], contextOptions, shotName) {
   const action = actions[task]
   const context = await browser.newContext(contextOptions)
