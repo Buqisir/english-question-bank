@@ -810,6 +810,13 @@ from { opacity: 0; }
   background: var(--sa-chrome-hover);
 }
 
+/* 触屏点过以后浏览器会一直留着 :hover，灰底会被看成「选中」：图例和「收短」都不垫。
+   覆盖：上一条，和共享 Button 透明底的悬停底。 */
+@media (hover: none) and (pointer: coarse) {
+  .sa-legend-item:hover:not(:disabled) { background: transparent; }
+  .paper-sentence-analysis .sa-head-actions .sa-shorten-btn.eqb-button[data-tone]:hover:not(:disabled) { background: transparent; }
+}
+
 .sa-legend-item:disabled {
   color: var(--sa-faint);
   opacity: .7;
