@@ -1,5 +1,6 @@
 import type { ReactNode, SVGProps } from 'react'
 import { derivedStrokeWidth } from './strokeTiers'
+import './eqbIcon.css'
 
 export type EqbIconVariant = 'line' | 'fill'
 
@@ -38,4 +39,9 @@ export function EqbIcon({
       {children}
     </svg>
   )
+}
+
+// 选中态的两张脸：线条和反白叠在同一处，外形对齐，换的时候只是颜色淡过去。
+export function EqbIconFace({ shown, children }: { shown: boolean, children: ReactNode }) {
+  return <g className="eqb-icon-face" opacity={shown ? 1 : 0}>{children}</g>
 }

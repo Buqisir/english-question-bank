@@ -1,0 +1,5 @@
+/* 线条和反白交接（Owner 2026-12-27「淡过去」，BUB-727）：走「状态」这个角色，只变透明度。
+   藏起来的那张靠标签上的 opacity="0"，没有样式也不会两张叠着。 */
+.eqb-icon-face {
+  transition: opacity var(--motion-state);
+}

@@ -105,7 +105,7 @@ export type MenuProps = {
   /** 触发键上显示的字。不给就只显示图标（默认「…」）。 */
   triggerText?: ReactNode
   triggerIcon?: ReactNode
-  /** 菜单开着时换上的反白图标（variant="fill"，BUB-727）。给了它，开着时字加粗、不垫灰；没给的（⋯、只有字的）照旧垫选中灰。 */
+  /** 菜单开着时换上的反白图标（variant="fill"，BUB-727）；triggerIcon 写 variant="line"，两张才会淡着换。给了它，开着时字加粗、不垫灰；没给的（⋯、只有字的）照旧垫选中灰。 */
   triggerIconOpen?: ReactNode
   triggerTone?: ButtonTone
   triggerSize?: ButtonSize
