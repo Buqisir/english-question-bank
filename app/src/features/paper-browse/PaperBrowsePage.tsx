@@ -57,7 +57,7 @@
 import { communityLine, communityShortLine, useCommunityUsage } from '../community/communityUsage.ts'
 import { RateDialog, type RateTarget } from '../community/RateDialog.tsx'
 import { Fragment, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { AlertTriangle, BoardList, BookOpen, ExternalLink, Grid2X2, List, Maximize, Notebook, PaperLined, Pencil, Presentation, RefreshCw, Star } from '../../icons'
+import { AlertTriangle, BoardList, BookOpen, ExternalLink, Grid2X2, List, Maximize, NoteCard, Notebook, PaperLined, PaperX, Presentation, RefreshCw, Star } from '../../icons'
 import { copybookFromSourceHref } from '../copybook/copybookLinks.ts'
 import { ThanksMoment } from '../../shared-ui/ThanksMoment.tsx'
 import { ReportProblemDialog, type ReportTarget } from '../member-reports/ReportProblemDialog.tsx'
@@ -209,6 +209,9 @@ import { objectiveWholeMaterial, renderUnrenderableLecture } from './lectureMate
 import { LectureOtterBoard } from './LectureOtterBoard.tsx'
 import { LecturePanelHead } from './LecturePanelHead.tsx'
 import { lectureReadiness, type LectureReadiness } from './lectureReadiness.ts'
+import { DockPlace, DockVocabulary } from './DockVocabulary.tsx'
+import { dockVocabCounts, vocabMenuItems } from './dockVocab.ts'
+import { usePaperMarks } from './usePaperMarks.ts'
 import { writingTaskTypeForSurface } from './writingTaskType.ts'
 import {
   type AddGroupsOutcome,
@@ -304,14 +307,6 @@ async function loadAgentPaperBrowseScreen(paperId: string, reviewRevision: strin
 // 词汇报告里有的篇：四篇阅读、七选五、完形、语法填空、读后续写（同 server/paper-dictionary/vocabReport.mjs 的 reportFamilyOf）。
 const VOCAB_REPORT_FAMILY = /:(?:reading[.-][a-d]|(?:reading\.)?seven-choices|(?:language\.)?(?:cloze|grammar-fill)|writing[.-]continuation)$/u
 const reportFamily = (groupId: string) => groupId.split(':').at(-1)!.replace(/^(?:language\.|reading\.(?=seven-))/u, '').replace('.', '-')
-
-/** 「标出超纲词」下面那行小字：颜色是什么意思，有几篇没核完不标。 */
-function vocabMarksDescription(report: PaperVocabReport | null | undefined, failed: boolean): string {
-  if (failed) return '没读到这份卷的词汇报告，再点一次重试'
-  if (report === null || report?.paper.status === 'none') return '这份卷还没核过词汇'
-  const waiting = report?.passages.filter(passage => passage.status === 'partial').length ?? 0
-  return `红色实线：超纲；黄色点线：只在 3100${waiting ? `。有 ${waiting} 篇没核完，先不标` : ''}`
-}
 
 function paperBrowseFontRuns(
   asset: PaperAssetV1,
@@ -836,34 +831,30 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   const groupDockRef = useRef<HTMLDivElement | null>(null)
   // openReport 在下面卷子读好以后才有；查词浮条先拿这个引用。
   const reportOpenerRef = useRef<((groupId: string, trigger: HTMLElement | null, quote?: string) => void) | null>(null)
-  // 词汇报告（BUB-634）：第一次出词卡或打开「标出超纲词」时才取；没登录、还没核就当没有；
-  // 断网、服务器忙要说出来，并把开关退回去，免得打着勾却没有颜色。
+  // 词汇报告（BUB-634）：卷面出来以后取，卡片上的「词汇显色」要靠它才知道这一篇有没有（BUB-739）。
+  // 没登录、还没核就当没有；没取到（断网、服务器忙）也不出开关，下次出词卡时再取一次。
   const [vocabReport, setVocabReport] = useState<{ key: string; data: PaperVocabReport | null } | null>(null)
-  const [vocabReportFailed, setVocabReportFailed] = useState('')
-  const [vocabMarksOn, setVocabMarksOn] = useState(false)
+  const paperMarks = usePaperMarks()
+  const [cardMarksShown, setCardMarksShown] = useState(true)
   const vocabReportKey = `${paperId}|${version ?? ''}`
   const vocabReportAskedRef = useRef('')
   const askVocabReport = useCallback(() => {
     if (reviewRevision || vocabReportAskedRef.current === vocabReportKey) return
     vocabReportAskedRef.current = vocabReportKey
-    setVocabReportFailed('')
     // 换了卷以后才到的旧回包不要，不然会盖掉现在这份。
     const current = () => vocabReportAskedRef.current === vocabReportKey
     fetchPaperVocabReport(paperId, version ?? null).then(data => {
       if (current()) setVocabReport({ key: vocabReportKey, data })
     }).catch(() => {
-      if (!current()) return
-      vocabReportAskedRef.current = ''
-      setVocabReportFailed(vocabReportKey)
-      setVocabMarksOn(false)
+      if (current()) vocabReportAskedRef.current = ''
     })
   }, [paperId, reviewRevision, version, vocabReportKey])
   const currentVocabReport = vocabReport?.key === vocabReportKey ? vocabReport.data : undefined
-  // 开着开关换到另一份卷：接着取那一份。
-  useEffect(() => { if (vocabMarksOn) askVocabReport() }, [askVocabReport, vocabMarksOn])
+  const paperReady = Boolean(canonicalConsumption)
+  useEffect(() => { if (paperReady) askVocabReport() }, [askVocabReport, paperReady])
   const paperSelection = usePaperSelectionTranslation({
     vocabReport: currentVocabReport,
-    vocabMarksOn,
+    vocabLit: paperMarks.painted,
     onLookup: askVocabReport,
     paperId,
     consumption: canonicalConsumption,
@@ -1078,6 +1069,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     source: paperSelection.source,
     hostRef: scrollerRef,
     enabled: !reviewRevision,
+    marksShown: cardMarksShown,
     wordCardOpen: paperSelection.cardOpen,
     projector: projectorActive,
     questionIdOf: (groupId, questionNo) => asset?.content.groups[groupId]?.questionIds
@@ -3374,10 +3366,6 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
         items={[
           { key: 'words', label: '词表', href: vocabularyHref, description: '考点词、短语、熟词生义，可听写、打印' },
           { key: 'report', label: '词汇报告', href: `${vocabularyHref}&tab=report`, description: '每篇的超纲、派生词占比和句长' },
-          { key: 'marks', label: '标出超纲词', checked: vocabMarksOn,
-            disabled: currentVocabReport === null || currentVocabReport?.paper.status === 'none',
-            description: vocabMarksDescription(currentVocabReport, vocabReportFailed === vocabReportKey),
-            onSelect: () => setVocabMarksOn(on => !on) },
         ]}
       />
       {phonePdfMenuItems.length > 0 && <Menu
@@ -3517,7 +3505,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     return [{
       key: 'notebook',
       label: '加入题本',
-      icon: <Notebook size={16} aria-hidden="true" />,
+      Icon: Notebook,
+      dialogOpen: notebookSelection?.groupId === groupId,
       open: (trigger: HTMLButtonElement | null) => setNotebookSelection({
         ...source, trigger,
         questions: questions.map(({ id, questionNo, stem }) => ({ questionId: id, questionNo, stem })),
@@ -3525,7 +3514,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     }, {
       key: 'mistakes',
       label: '记错题',
-      icon: <Pencil size={16} aria-hidden="true" />,
+      Icon: PaperX,
+      dialogOpen: mistakeSelection?.groupId === groupId,
       open: (trigger: HTMLButtonElement | null) => setMistakeSelection({
         ...source, trigger,
         questions: questions.map(({ id, questionNo, stem, options }) => ({
@@ -3576,6 +3566,46 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
       trigger,
     })
   }
+  const dockVocab = activeDockGroup ? dockVocabCounts(currentVocabReport, activeDockGroup.groupId) : null
+  const dockCardCount = activeDockGroup ? readingCards.marks.filter(({ placed }) => placed.groupId === activeDockGroup.groupId).length : 0
+  // 「⋯」管的是整篇：竖排时在标题右边，横排时在最后。窄窗口和手机把卡片上的几个开关也收进来（BUB-739）。
+  const dockMore = activeDockGroup && (
+    <Menu
+      label="更多"
+      triggerClassName="paper-browse-group-dock-more"
+      items={[...(viewportDocked ? [] : [
+        ...vocabMenuItems(dockVocab, paperMarks.chosen, paperMarks.choose),
+        ...(dockCardCount > 0 ? [{ key: 'cards', label: '显示小卡', icon: <NoteCard size={16} aria-hidden="true" />, description: `这一篇有 ${dockCardCount} 张`, checked: cardMarksShown,
+          onSelect: () => setCardMarksShown(shown => !shown) }] : []),
+      ]), ...(phoneDock ? listeningDockActions(activeDockGroup.groupId, activeDockGroup.listeningQuestions).map(({ key, label, Icon, open }) => ({
+        key, label, icon: <Icon size={16} aria-hidden="true" />, restoreFocus: false,
+        onSelect: (_event: unknown, trigger: HTMLButtonElement | null) => open(trigger),
+      })) : []), ...(VOCAB_REPORT_FAMILY.test(activeDockGroup.groupId) ? [{
+        key: 'vocabulary',
+        label: '本篇词汇',
+        icon: <BookOpen size={16} aria-hidden="true" />,
+        href: `${vocabularyHref}&tab=report&passage=${reportFamily(activeDockGroup.groupId)}`,
+      }] : []), ...(activeDockGroup.deckable && onOpenDeck ? [{
+        key: 'deck',
+        label: '做成课件',
+        icon: <Grid2X2 size={16} aria-hidden="true" />,
+        data: { 'data-deck-entry': 'paper' },
+        onSelect: () => onOpenDeck(paperId, activeDockGroup.groupId),
+      }] : []), {
+        key: 'rate',
+        label: '评价这篇',
+        icon: <Star size={16} aria-hidden="true" />,
+        restoreFocus: false,
+        onSelect: (_event, trigger) => openRate(activeDockGroup.groupId, trigger),
+      }, {
+        key: 'report',
+        label: '报告问题',
+        icon: <AlertTriangle size={16} aria-hidden="true" />,
+        restoreFocus: false,
+        onSelect: (_event, trigger) => openReport(activeDockGroup.groupId, trigger),
+      }]}
+    />
+  )
   const hasGroupDock = !reviewRevision && Boolean(activeDockGroup)
   const shellLectureOpen = (lectureOpen && lectureShown) || Boolean(paperSelection.dictionaryPanel)
   const showGroupDock = pickingGroups && Boolean(activeDockGroup)
@@ -3825,6 +3855,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
             )}
             <span className="paper-browse-group-dock-title">{activeDockGroup.title}</span>
           </div>
+          {viewportDocked && <><DockPlace />{dockMore}</>}
           {/* Keep each group's pending request and undo receipt across group and mode changes. */}
           {dockGroups.map(({ groupId, title, card, listeningQuestions }) => (
             <div
@@ -3834,48 +3865,26 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
             >
               {card && <DraftAddButton target={card} tone="primary" size="md" />}
               {/* 直接打开正在看的这一组（BUB-739）。顶栏那个是整栏的开关，读屏名带上组名分得开。 */}
-              <Button tone="subtle" size="md" className="paper-browse-group-dock-lecture" icon={<Presentation size={16} aria-hidden="true" />}
-                aria-label={`讲评：${title}`} onClick={() => openLectureGroup(groupId)}>
-                讲评
-              </Button>
-              {!phoneDock && listeningDockActions(groupId, listeningQuestions).map(({ key, label, icon, open }) => (
-                <Button key={key} tone="subtle" size="md" icon={icon} aria-haspopup="dialog" onClick={(event) => open(event.currentTarget)}>
+              {!phoneDock && listeningDockActions(groupId, listeningQuestions).map(({ key, label, Icon, dialogOpen, open }) => (
+                <Button key={key} tone="quiet" size="md" selected={dialogOpen} icon={<Icon size={16} variant={dialogOpen ? 'fill' : 'line'} aria-hidden="true" />}
+                  aria-haspopup="dialog" aria-expanded={dialogOpen} onClick={(event) => open(event.currentTarget)}>
                   {label}
                 </Button>
               ))}
+              <Button tone="quiet" size="md" className="paper-browse-group-dock-lecture" icon={<Presentation size={16} aria-hidden="true" />}
+                aria-label={`讲评：${title}`} onClick={() => openLectureGroup(groupId)}>
+                讲评
+              </Button>
             </div>
           ))}
-          <Menu
-            label="更多"
-            triggerClassName="paper-browse-group-dock-more"
-            items={[...(phoneDock ? listeningDockActions(activeDockGroup.groupId, activeDockGroup.listeningQuestions).map(({ key, label, icon, open }) => ({
-              key, label, icon, restoreFocus: false,
-              onSelect: (_event: unknown, trigger: HTMLButtonElement | null) => open(trigger),
-            })) : []), ...(VOCAB_REPORT_FAMILY.test(activeDockGroup.groupId) ? [{
-              key: 'vocabulary',
-              label: '本篇词汇',
-              icon: <BookOpen size={16} aria-hidden="true" />,
-              href: `${vocabularyHref}&tab=report&passage=${reportFamily(activeDockGroup.groupId)}`,
-            }] : []), {
-              key: 'rate',
-              label: '评价这篇',
-              icon: <Star size={16} aria-hidden="true" />,
-              restoreFocus: false,
-              onSelect: (_event, trigger) => openRate(activeDockGroup.groupId, trigger),
-            }, ...(activeDockGroup.deckable && onOpenDeck ? [{
-              key: 'deck',
-              label: '做成课件',
-              icon: <Grid2X2 size={16} aria-hidden="true" />,
-              data: { 'data-deck-entry': 'paper' },
-              onSelect: () => onOpenDeck(paperId, activeDockGroup.groupId),
-            }] : []), {
-              key: 'report',
-              label: '报告问题',
-              icon: <AlertTriangle size={16} aria-hidden="true" />,
-              restoreFocus: false,
-              onSelect: (_event, trigger) => openReport(activeDockGroup.groupId, trigger),
-            }]}
-          />
+          {viewportDocked && dockVocab && <DockVocabulary counts={dockVocab} lit={paperMarks.chosen} kind={paperMarks.kind} onLit={paperMarks.choose} />}
+          {viewportDocked && dockCardCount > 0 && (
+            <Button tone="quiet" size="md" selected={cardMarksShown} aria-pressed={cardMarksShown} aria-label={`小卡，${dockCardCount} 张`}
+              icon={<NoteCard size={16} variant={cardMarksShown ? 'fill' : 'line'} aria-hidden="true" />}
+              onClick={() => setCardMarksShown(shown => !shown)}>
+              小卡<span className="paper-browse-group-dock-count">{dockCardCount}</span>
+            </Button>
+          )}
           <span className="paper-browse-group-dock-divider" aria-hidden="true" />
           <Button
             tone="strong"
@@ -3894,6 +3903,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
             <span className="paper-browse-group-dock-draft-full">{currentDraftGroupCount === null ? '草稿卷' : `草稿卷（${currentDraftGroupCount} 组）`}</span>
             <span className="paper-browse-group-dock-draft-short" aria-hidden="true">{currentDraftGroupCount === null ? '草稿' : currentDraftGroupCount}</span>
           </Button>
+          {!viewportDocked && dockMore}
         </div>
       )}
       {/* 草稿丸用共用 Button（小号 28，墨字）；浮件的样子在 components/basketChip.css .eqb-button.basket-chip。

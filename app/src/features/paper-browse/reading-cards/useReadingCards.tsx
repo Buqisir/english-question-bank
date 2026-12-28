@@ -23,6 +23,7 @@ function subscribeNarrow(onChange: () => void) {
 const narrowSnapshot = () => window.matchMedia(NARROW).matches
 
 const NO_CARDS: readonly ReadingCard[] = []
+const NO_SPOTS: readonly CardMarkSpot[] = []
 /** 标记落在选项里：选项可能就是答案，讲评打开、答案显出来之前不放。 */
 const inOption = ({ placed }: CardMarkSpot) => placed.kind === 'option' || placed.kind === 'option-bank'
 const questionOfOption = ({ placed }: CardMarkSpot) => (placed.kind === 'option' ? placed.leafId.slice(0, placed.leafId.lastIndexOf(':')) : null)
@@ -48,12 +49,14 @@ function useMarksInPaper(paper: HTMLElement | null, spots: readonly CardMarkSpot
 
 type OpenCard = { card: ReadingCard; anchor: HTMLElement; instant: boolean }
 
-export function useReadingCards({ paperId, source, hostRef, enabled, wordCardOpen, projector, questionIdOf, answerState, optionAnswersShown, onOpenLecture, onOpen }: {
+export function useReadingCards({ paperId, source, hostRef, enabled, marksShown, wordCardOpen, projector, questionIdOf, answerState, optionAnswersShown, onOpenLecture, onOpen }: {
   paperId: string
   /** 选区来源：和查词同一份叶子，对位和它走。 */
   source: PaperSelectionSource | null
   hostRef: { current: HTMLElement | null }
   enabled: boolean
+  /** 卡片上的「小卡」开关：关着时正文里的标记收走，讲评里的入口照旧。 */
+  marksShown: boolean
   /** 词卡（或译文、短语）开着：同时只开一张，小卡让开。 */
   wordCardOpen: boolean
   projector: boolean
@@ -109,8 +112,8 @@ export function useReadingCards({ paperId, source, hostRef, enabled, wordCardOpe
     if (hostRef.current !== paper) setPaper(hostRef.current)
   })
 
-  useMarksInPaper(paper, bodySpots)
-  useMarksInPaper(paper, optionSpots)
+  useMarksInPaper(paper, marksShown ? bodySpots : NO_SPOTS)
+  useMarksInPaper(paper, marksShown ? optionSpots : NO_SPOTS)
   useEffect(() => {
     const pictures = spots.flatMap(({ placed: { card }, host }) => (card.picture ? [{ host, picture: card.picture }] : []))
     return pictures.length ? fetchPicturesNearby(pictures) : undefined
@@ -121,6 +124,8 @@ export function useReadingCards({ paperId, source, hostRef, enabled, wordCardOpe
   const close = useCallback(() => setOpenCard(null), [])
   // 换卷、换版本：开着的卡跟着收。
   const shown = openCard && spots.some(spot => spot.placed.card === openCard.card) ? openCard : null
+  // 从正文标记点开的卡，标记收走就跟着收。
+  if (openCard && !marksShown && openCard.anchor.hasAttribute('data-card-mark')) setOpenCard(null)
   // 选项里的卡开着时收起讲评：标记收走，卡也算关了，再开讲评不会自己弹出来。
   if (openCard && !shown && located.some(spot => spot.placed.card === openCard.card)) setOpenCard(null)
   // 卡开着时，正文里它讲的那个词组垫一层浅灰。只画高亮层，不动卷面。
