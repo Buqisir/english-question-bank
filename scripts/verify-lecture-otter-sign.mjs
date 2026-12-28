@@ -4,7 +4,8 @@
 //  2. 跟随卡片的「讲评」直接打开正在看的那一组；「做成课件」不在卡片上平铺；
 //  3. 没点题时獭獭举牌子：滚到哪一组写哪一组，悬停一道题写第几题、移开回来，读屏名不跟悬停变；点牌子打开这一组；
 //  4. 没有讲评的组：牌子从头到尾不写「看讲评」，打开后写「还没做好」且不能点；
-//  5. 减少动态效果时獭獭不动，点牌子直接换；手机上卡片一行放得下。
+//  5. 滚到大标题（阅读、七选五、语言运用、完形、语法填空）上，牌子和卡片都写后面那一组，不退回第一组；
+//  6. 减少动态效果时獭獭不动，点牌子直接换；手机上卡片一行放得下，关闭键和「收起」箭头并排不叠。
 // 卷子用仓库里的 2022 新高考Ⅱ：只喂阅读的讲评，完形、语法填空没有。
 import assert from 'node:assert/strict'
 import { existsSync, mkdirSync, readFileSync } from 'node:fs'
@@ -62,6 +63,17 @@ async function open(name, viewport, options = {}) {
     ? route.fulfill({ path: readingLecture }) : route.fulfill({ status: 404, body: '' }))
   await page.goto(`${origin}?view=paper-browse&paperId=${paperId}&version=${version}`)
   await page.locator('.paper-browse-group-card').first().waitFor({ timeout: 60000 })
+  // 字体到齐、卷面高度不再变了再开始，不然刚滚到的地方会被后面补排的版面推走。
+  await page.evaluate(async () => {
+    let same = 0
+    for (let last = 0, i = 0; same < 8 && i < 100; i += 1) {
+      await document.fonts.ready
+      const height = document.documentElement.scrollHeight
+      same = height === last && document.fonts.status === 'loaded' ? same + 1 : 0
+      last = height
+      await new Promise(done => setTimeout(done, 100))
+    }
+  })
   const at = async (groupId) => {
     await page.locator(`.paper-browse-group-card[data-paper-browse-anchor="${groupId}"]`).evaluate(el => el.scrollIntoView({ block: 'start' }))
     await page.waitForTimeout(700)
@@ -70,7 +82,9 @@ async function open(name, viewport, options = {}) {
     const cards = [...document.querySelectorAll('.paper-browse-group-card')]
     return Math.round(cards[3].getBoundingClientRect().top)
   })
-  return { page, at, place, panel: page.locator('.paper-browse-lecture-panel:has(.paper-browse-lecture-head)'), board: page.locator('.eqb-otter-sign-board'),
+  // 顶栏随卷面滚走了：用脚本点，不让 Playwright 先把页面滚回卷首。
+  const toggle = () => page.locator('.paper-browse-lecture-toggle').evaluate(el => el.click())
+  return { page, at, place, toggle, panel: page.locator('.paper-browse-lecture-panel:has(.paper-browse-lecture-head)'), board: page.locator('.eqb-otter-sign-board'),
     dock: page.locator('.paper-browse-group-dock'), shot: (id) => shots && page.screenshot({ path: `${shots}/${name}-${id}.png` }),
     done: () => context.close() }
 }
@@ -86,7 +100,7 @@ const until = async (read, want) => {
 }
 
 async function desktop() {
-  const { page, at, place, panel, board, dock, shot, done } = await open('桌面', { width: 1470, height: 801 })
+  const { page, at, place, toggle, panel, board, dock, shot, done } = await open('桌面', { width: 1470, height: 801 })
   const close = page.getByRole('button', { name: '关闭讲评', exact: true })
   await at(readingB)
   const dockLecture = dock.locator('.paper-browse-group-dock-slot:not([hidden]) .paper-browse-group-dock-lecture')
@@ -96,6 +110,8 @@ async function desktop() {
   await dockLecture.click()
   await panel.waitFor()
   check('卡片的「讲评」直接打开正在看的那一组', await words(panel.locator('.paper-browse-lecture-title')) === '阅读 B' && await board.count() === 0)
+  // 开栏的动画走完再点：点的时候东西还在挪，Playwright 会自己滚页面去够它。
+  await page.waitForTimeout(700)
   await shot('打开')
   await close.click()
   await panel.waitFor({ state: 'hidden' })
@@ -103,7 +119,7 @@ async function desktop() {
   check('从栏里关掉，卷面位置不动', Math.abs(await place() - before) <= 1, `${before} → ${await place()}`)
   check('关掉后焦点回到卡片的「讲评」', await page.evaluate(() => document.activeElement?.classList.contains('paper-browse-group-dock-lecture')))
 
-  await page.locator('.paper-browse-lecture-toggle').click()
+  await toggle()
   await board.waitFor()
   let [ok, seen] = await until(() => words(board), text => text === '阅读 B 看讲评')
   check('没点题：牌子写正在看的组和「看讲评」', ok, seen)
@@ -133,7 +149,7 @@ async function desktop() {
 
   // 没有讲评的组。
   await at(noLecture)
-  await page.locator('.paper-browse-lecture-toggle').click()
+  await toggle()
   await board.waitFor();
   [ok, seen] = await until(() => words(board), text => /看答案$/u.test(text))
   check('没有讲评的组：牌子写「看答案」', ok, seen)
@@ -152,10 +168,39 @@ async function desktop() {
   await done()
 }
 
+// 大标题正好在顶上：牌子、卡片都写它后面那一组。
+async function headings() {
+  const { page, toggle, board, dock, done } = await open('大标题', { width: 1470, height: 801 })
+  const heads = await page.evaluate(() => {
+    const all = [...document.querySelectorAll('.paper-browse-content [data-paper-browse-anchor]')]
+    return all.flatMap((el, index) => el.matches('.paper-browse-group-card') ? [] : [{ anchor: el.dataset.paperBrowseAnchor,
+      next: all.slice(index).find(item => item.matches('.paper-browse-group-card'))?.dataset.paperBrowseAnchor }]).filter(item => item.next)
+  })
+  check('卷面上有会被滚到的大标题', heads.length >= 4, JSON.stringify(heads))
+  for (const lecture of [false, true]) {
+    if (lecture) { await toggle(); await board.waitFor() }
+    for (const { anchor, next } of heads) {
+      await page.evaluate(id => { const el = document.querySelector(`.paper-browse-content [data-paper-browse-anchor="${id}"]`); window.scrollTo(0, window.scrollY + el.getBoundingClientRect().top - 4) }, anchor)
+      await page.waitForTimeout(450)
+      const want = await dock.locator('.paper-browse-group-dock-slot .paper-browse-group-dock-lecture').evaluateAll((all, index) => all[index]?.getAttribute('aria-label')?.replace('讲评：', ''),
+        await page.evaluate(id => [...document.querySelectorAll('.paper-browse-group-card')].findIndex(el => el.dataset.paperBrowseAnchor === id), next))
+      const seen = lecture ? (await words(board)).replace(/ [^ ]+$/u, '')
+        : (await dock.locator('.paper-browse-group-dock-slot:not([hidden]) .paper-browse-group-dock-lecture').getAttribute('aria-label')).replace('讲评：', '')
+      check(`滚到大标题 ${anchor}：${lecture ? '牌子' : '卡片'}写「${want}」`, seen === want, seen)
+    }
+  }
+  await page.evaluate(() => window.scrollTo(0, 0));
+  const first = asset.content.blocks.find(block => block.type === 'group').groupId
+  const [ok, seen] = await until(() => page.evaluate(() => document.querySelector('.paper-browse-group-dock-slot:not([hidden]) .paper-browse-group-dock-lecture')?.getAttribute('aria-label')),
+    text => text === `讲评：${first.endsWith('reading-a') ? '阅读 A' : '听力第一节'}`)
+  check('一下跳回卷首，回到第一组', ok, `${first} ${seen}`)
+  await done()
+}
+
 async function still() {
-  const { page, at, panel, board, done } = await open('静止', { width: 1470, height: 801 }, { reducedMotion: 'reduce' })
+  const { page, at, toggle, panel, board, done } = await open('静止', { width: 1470, height: 801 }, { reducedMotion: 'reduce' })
   await at(readingB)
-  await page.locator('.paper-browse-lecture-toggle').click()
+  await toggle()
   await board.waitFor()
   const moving = await page.evaluate(() => document.getAnimations().filter(item => item.effect?.target?.closest?.('.eqb-otter-sign')).length)
   check('减少动态效果：獭獭不动', moving === 0, `${moving} 个动画`)
@@ -185,7 +230,14 @@ async function narrow() {
     await page.waitForTimeout(600)
     check(`${width}：卡片打开的是正在看的组`, await words(panel.locator('.paper-browse-lecture-title')) === '阅读 B' && await board.count() === 0)
     await shot('打开')
-    await page.getByRole('button', { name: '关闭讲评', exact: true }).click()
+    const close = page.getByRole('button', { name: '关闭讲评', exact: true })
+    check(`${width}：只有一个关闭键`, await close.count() === 1, String(await close.count()))
+    if (phone) {
+      const [arrow, cross] = await Promise.all([page.getByRole('button', { name: '收起讲评', exact: true }).boundingBox(), close.boundingBox()])
+      check(`${width}：「收起」和关闭键并排不叠，都不小于 40px`, Math.abs(arrow.y - cross.y) < 1 && arrow.x + arrow.width <= cross.x + 0.5
+        && [arrow, cross].every(box => box.width >= 40 && box.height >= 40), JSON.stringify({ arrow, cross }))
+    }
+    await close.click()
     await panel.waitFor({ state: 'hidden' })
     await page.waitForTimeout(600)
     check(`${width}：从栏里关掉，卷面位置不动`, Math.abs(await place() - before) <= 1, `${before} → ${await place()}`)
@@ -194,7 +246,7 @@ async function narrow() {
 }
 
 try {
-  const runs = await Promise.allSettled([desktop(), still(), narrow()])
+  const runs = await Promise.allSettled([desktop(), headings(), still(), narrow()])
   for (const run of runs) if (run.status === 'rejected') { failures.push(String(run.reason)); console.log(`FAIL ${run.reason?.stack ?? run.reason}`) }
 } finally {
   await browser.close()

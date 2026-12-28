@@ -14,11 +14,13 @@
  * Owner 同意）：只有把手这一条能拖，正文里手指滑动照常滚正文；松手停到最近的一档，甩得快就朝甩的方向走一档。不是收起时右上角有「收起」键；
  * 焦点在面板里按 Esc 也收起。档位由调用处管（受控），调用处可以按需要拉到半屏（比如点「听原句」）。
  *
- * 两个可选参数（草稿卷手机端「操作面板」，2026-12-10 规划线程同意；不传时和原来逐像素一致）：
+ * 可选参数（草稿卷手机端「操作面板」，2026-12-10 规划线程同意；不传时和原来逐像素一致）：
  * - snaps：允许停的档位。只给 ['peek'] 时面板就是「按内容高度」的一块（比如选中一组后的操作），把手不展开、
  *   不当按钮（读屏不念、Tab 不进），但仍可按住往下拖。
  * - onDismiss：给了就能「拖走」——在最低那一档再往下拖过一段（DISMISS_DRAG，或面板高的 35%，取小）或往下甩，
  *   面板滑出屏幕后调它；调用处负责卸掉面板。轻碰、拖一点点不关，弹回原档。焦点在面板里按 Esc 也调它（不再收到 peek）。
+ * - onClose + closeLabel（整卷页讲评，BUB-739，2026-12-28）：给了就在把手那一行最右边多一个「×」，三档都在，「收起」箭头挪到它左边；
+ *   两个键各 44px，不叠。「×」是整个关掉（调用处卸掉面板），箭头只是收到一行。不影响拖动和 Esc。
  *
  * 只给窄屏用：宽屏上调用处自己排成两栏，不渲染它。高度变化用全站动效角色「成块移动」（motion.css 的
  * --motion-travel），系统设了「减少动态效果」时直接到位。底部让出手机的安全区。
@@ -41,7 +43,7 @@
  */
 
 import { useEffect, useId, useLayoutEffect, useRef, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
-import { ChevronDown } from '../icons'
+import { ChevronDown, X } from '../icons'
 import { prefersReducedMotion, readMotionRole } from './flip'
 import './dockedSheet.css'
 
@@ -202,10 +204,14 @@ export type DockedSheetProps = {
   snaps?: readonly DockedSheetSnap[]
   /** 给了就能往下拖走：在最低档再往下拖过一段或往下甩，面板滑出后调它。 */
   onDismiss?: () => void
+  /** 给了就在把手那一行右边放「×」，点了调它；要和 closeLabel 一起给。 */
+  onClose?: () => void
+  /** 「×」的读屏名，比如「关闭讲评」。 */
+  closeLabel?: string
   children?: ReactNode
 }
 
-export function DockedSheet({ label, snap, onSnapChange, peek, hints, className, snaps, onDismiss, children }: DockedSheetProps) {
+export function DockedSheet({ label, snap, onSnapChange, peek, hints, className, snaps, onDismiss, onClose, closeLabel, children }: DockedSheetProps) {
   const allowed = snaps && snaps.length > 0 ? ORDER.filter((entry) => snaps.includes(entry)) : ORDER
   const fixed = allowed.length === 1
   const nextSnap = (from: DockedSheetSnap) => allowed[(allowed.indexOf(from) + 1) % allowed.length] ?? from
@@ -614,7 +620,7 @@ export function DockedSheet({ label, snap, onSnapChange, peek, hints, className,
     <h2 id={titleId} className="eqb-docked-sheet-title">{label}</h2>
     <span className="eqb-docked-sheet-probe" data-probe="half" aria-hidden />
     <span className="eqb-docked-sheet-probe" data-probe="full" aria-hidden />
-    <div className="eqb-docked-sheet-head">
+    <div className="eqb-docked-sheet-head" data-closable={onClose ? '' : undefined}>
       {fixed ? (
       // 只有一档：把手不展开，不当按钮（读屏不念、Tab 不进），只留给手指往下拖走。
       <div className="eqb-docked-sheet-handle" data-fixed="" aria-hidden
@@ -640,6 +646,9 @@ export function DockedSheet({ label, snap, onSnapChange, peek, hints, className,
       {snap !== 'peek' && !fixed && <button type="button" className="eqb-docked-sheet-close" aria-label={`收起${label}`}
         onClick={() => onSnapChange('peek')}>
         <ChevronDown size={20} aria-hidden />
+      </button>}
+      {onClose && <button type="button" className="eqb-docked-sheet-close eqb-docked-sheet-exit" aria-label={closeLabel} onClick={onClose}>
+        <X size={20} aria-hidden />
       </button>}
     </div>
     {peek && <div className="eqb-docked-sheet-peek">{peek}</div>}
