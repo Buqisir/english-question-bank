@@ -9,9 +9,9 @@ const FILE_PART_BYTES = 1024 * 1024
 const LOCAL_RETRY_DELAYS_MS = [250, 500]
 // BUB-738: on a bad line (18:00-22:00 China time) connections drop mid-part, 16 times in 4 hours on 2026-12-28.
 const PRODUCTION_RETRY_DELAYS_MS = [1_000, 3_000, 10_000, 30_000, 60_000]
-// The slowest part that still arrived took 95 s. All attempts together (6 x 120 s + waits) also outlast the 300 s
+// The slowest part that still arrived took 95 s. All attempts together (6 x 180 s + waits) also outlast the 300 s
 // after which the server drops a silently dead request, whose file lease a replay queues behind.
-const PRODUCTION_PUT_TIMEOUT_MS = 120_000
+const PRODUCTION_PUT_TIMEOUT_MS = 180_000
 const compress = promisify(gzip)
 
 // Only immutable, digest-checked PUTs are replayed. Manifest/finalize remain single-shot.
@@ -149,6 +149,8 @@ export async function uploadReviewBundle({
       const current = await observe()
       if (current?.id !== created.revision.id || current.state !== 'uploading') throw new Error('UNKNOWN: 上传目标变化')
     }
+    const willRetry = (error, attempt) => attempt < retryDelaysMs.length
+      && (retryable(error) || Boolean(error.cause && retryable(error.cause)))
     if (created.metrics) timing.registerMetrics = created.metrics
     const filesByPath = new Map(manifest.files.map(file => [file.path, file]))
     const missing = [...new Set(created.missingFiles || [])].map(relativePath => {
@@ -180,7 +182,7 @@ export async function uploadReviewBundle({
           return result
         } catch (error) {
           aggregatePutMetrics(metricsTarget, error.metrics)
-          if (attempt >= retryDelaysMs.length || !(retryable(error) || (error.cause && retryable(error.cause)))) throw error
+          if (!willRetry(error, attempt)) throw error
           timing.putRetries++
         } finally {
           // Include all requests in the sum; wall time is tracked separately.
@@ -231,7 +233,11 @@ export async function uploadReviewBundle({
     if (failure) throw failure
     const finalizeStarted = performance.now()
     try {
-      if (observe) await check()
+      // Reading is safe to repeat; the finalize request below is sent once.
+      for (let attempt = 0; observe; attempt++) {
+        try { await check(); break } catch (error) { if (!willRetry(error, attempt)) throw error }
+        await delay(retryDelaysMs[attempt])
+      }
       const result = await api(`${revisionPath}/finalize`, { method: 'POST' })
       const completed = observe && await observe()
       if (observe && (completed?.id !== created.revision.id || !completed.finalizedAt

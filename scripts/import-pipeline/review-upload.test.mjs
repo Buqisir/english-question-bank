@@ -108,7 +108,7 @@ test('push-ocr CLI reconciles a lost part reply, then replays that part over HTT
       assert.equal(req.url, `${base}/${revisionId}/finalize`)
       assert.equal(stored, total)
       Object.assign(revision, { state: 'awaiting_review', finalizedAt: new Date().toISOString() })
-      return json(200, { revision })
+      return req.socket.destroy() // finalized, but the reply is lost
     } catch (error) {
       errors.push(error)
       json(500, { error: error.message })
@@ -141,10 +141,13 @@ test('push-ocr CLI reconciles a lost part reply, then replays that part over HTT
     timeout: 8000,
   })
   // BUB-738: the lost part is replayed in the same run, after a read that this upload is still ours.
+  // Finalize is sent once: its lost reply ends the run as UNKNOWN, and the next run only reads.
+  await assert.rejects(run(), { code: 1, stderr: /UNKNOWN:/u })
+  assert.deepEqual(operations.splice(0), ['GET', 'POST', 'GET', 'PUT', 0, 'PUT', PART_BYTES,
+    'GET', 'PUT', PART_BYTES, 'PUT', 2 * PART_BYTES, 'PUT', 3 * PART_BYTES, 'GET', 'POST'])
   const { stdout } = await run()
   assert.equal(JSON.parse(stdout).revisionId, revisionId)
-  assert.deepEqual(operations, ['GET', 'POST', 'GET', 'PUT', 0, 'PUT', PART_BYTES,
-    'GET', 'PUT', PART_BYTES, 'PUT', 2 * PART_BYTES, 'PUT', 3 * PART_BYTES, 'GET', 'POST', 'GET'])
+  assert.deepEqual(operations, ['GET'])
   assert.deepEqual(errors, [])
 })
 
@@ -209,6 +212,15 @@ test('a complete upload status can close a large file before the last part', asy
   assert.equal(f.finalized(), 1)
   assert.equal(f.timing().uploadedFiles, 1)
   assert.equal(f.timing().uploadedBytes, byteLength)
+})
+
+test('a rerun replays the first part and jumps to what the server already holds', async t => {
+  const byteLength = 3 * PART_BYTES + 5
+  const f = partFixture(t, { byteLength, reply: (attempt, status) => attempt === 3 ? status
+    : { filePart: { nextOffset: (attempt + 1) * PART_BYTES } } })
+  await f.run()
+  assert.deepEqual(f.requests, [0, 2 * PART_BYTES, 3 * PART_BYTES]
+    .map(start => `bytes ${start}-${Math.min(start + PART_BYTES, byteLength) - 1}/${byteLength}`))
 })
 
 test('local part retry repeats only the lost part and reports file-level metrics', async t => {
@@ -592,6 +604,9 @@ test('production replays a dropped PUT only while the upload is still its own', 
   }
   const own = { id: 'rev-own', state: 'uploading', finalizedAt: null, paperId: manifest.paperId,
     bundleDigest: manifest.bundleDigest }
+  const lateRead = await attempt({ observations: [own, own, unread()], puts: [] })
+  assert.equal(lateRead.error, null)
+  assert.deepEqual(lateRead.calls, ['read', 'read', 'put', 'read', 'read', 'finalize', 'read'])
   const resumed = await attempt({ observations: [own, own, unread()], puts: [dropped()] })
   assert.equal(resumed.error, null)
   assert.deepEqual(resumed.calls, ['read', 'read', 'put', 'read', 'read', 'put', 'read', 'finalize', 'read'])
