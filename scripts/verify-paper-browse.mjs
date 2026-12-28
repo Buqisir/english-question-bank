@@ -1294,7 +1294,7 @@ assert(
 )
 assert(
   '小卡标记晚到会把字往后挪：七选五线索色块跟着重量 (BUB-647)',
-  /layoutKey:\s*readingCards\.marks/.test(pageSrc),
+  /layoutKey:\s*cardMarksShown \? readingCards\.marks : null/.test(pageSrc),
   'the clue blocks no longer re-measure when reading-card marks arrive',
 )
 assert(
