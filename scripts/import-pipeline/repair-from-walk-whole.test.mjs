@@ -2,11 +2,12 @@
 // Nothing here looks inside the command. The other repairs are in repair-from-walk-whole-source, -pictures and -listening.test.mjs,
 // so that the four files run at the same time; KINDS in repair-whole-v1/run.mjs says which file runs which kind.
 import { deepStrictEqual, doesNotMatch, equal, match, ok, rejects } from 'node:assert/strict'
-import { writeFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import test, { after, before } from 'node:test'
 import { capturePaper } from '../../test-fixtures/paper-import/repair-whole-v1/fixture.mjs'
 import { everyKind, KINDS, workshop } from '../../test-fixtures/paper-import/repair-whole-v1/run.mjs'
+import { sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { buildLocalReviewProjection } from './review.mjs'
 
 const shop = workshop()
@@ -14,8 +15,11 @@ const reason = '对照原卷改', ownerRef = '合成依据'
 const Q = number => `question:paper-synthetic-repair-whole:${number}`
 const REVIEW = 'spelling-review-v1.json', SUMMARIES = 'paragraph-summaries-v1.json', METADATA = 'public-search-metadata-v1.json', REFERENCES = 'source-references-v1.json'
 const CONFIRMATION = 'materialization/nck1-ocr-source-confirmation-v1.json', JOINS = 'paragraph-join-review-v1.json'
+const MATERIAL = 'materialization/nck1-source-materialization-v1.json', ANSWERS = 'answer-corrections.json'
 const word = (context, before, after, more = {}) => ({ ruleId: 'X1.reviewed-text-edit', detail: { context, edits: [{ before, after }], reason, ownerRef, ...more } })
 const SMART = word('one small promise', 'small', 'smart')
+const UNDERLINED = 'Neighbours brought seeds, tools and plenty of water.'
+const HEADING = { ruleId: 'S9.heading-role', detail: { groupId: 'group:paper-synthetic-repair-whole:reading-b', text: 'How the Garden Began', role: 'subtitle', reason } }
 // Everything a lecture says, as one text to look for quotes in.
 const says = (paper, file) => JSON.stringify(paper.read(file))
 // The paragraphs of reading D as the paper shows them, joined ones as one.
@@ -58,35 +62,41 @@ test('the printed essay changes: the copy in the writing lecture changes with it
   ok(changed.includes('analysis-application.json'))
 })
 
-test('broken paragraphs are joined, and a word inside a joined one is still changed in a later round', async () => {
-  const joined = await shop.repair(paper, [{ ruleId: 'S1.paragraph-split', excerpt: 'tool that slowly cleans⏎river water without' },
-    { ruleId: 'S2.line-wrap-split', excerpt: 'each spring and they⏎rest on the water' }])
-  equal(joined.result.joinedBreaks, 2)
-  deepStrictEqual(joined.changed, ['analysis-reading-c.json', 'analysis-reading-d.json', JOINS, SUMMARIES, METADATA, REFERENCES, REVIEW].sort())
-  match(readingD(joined.after)[0], /tool that slowly cleans river water without any power\.$/u)
+test('broken paragraphs are joined and an answer is corrected; the repaired paper is repaired again: a word; an underline and a heading; a label', async () => {
+  const first = await shop.repair(paper, [{ ruleId: 'S1.paragraph-split', excerpt: 'tool that slowly cleans⏎river water without' },
+    { ruleId: 'S2.line-wrap-split', excerpt: 'each spring and they⏎rest on the water' },
+    { ruleId: 'A1.grammar-answer-capitalized-mid-sentence', detail: { questionNo: 60, suggested: 'path' } }])
+  deepStrictEqual([first.result.joinedBreaks, first.result.fixed.length], [2, 3], JSON.stringify(first.result))
+  deepStrictEqual(first.changed, ['analysis-grammar.json', 'analysis-reading-c.json', 'analysis-reading-d.json', ANSWERS, JOINS, SUMMARIES, METADATA, REFERENCES, REVIEW].sort())
+  match(readingD(first.after)[0], /tool that slowly cleans river water without any power\.$/u)
+  const again = await shop.seal('again', first.bundle)
 
-  const again = await shop.seal('joined', joined.bundle)
-  const { changed, after } = await shop.repair(again, [word('simple tool that slowly cleans', 'slowly', 'gently')])
-  deepStrictEqual(changed, ['analysis-reading-d.json', SUMMARIES, METADATA, REFERENCES, REVIEW].sort())
-  match(readingD(after)[0], /tool that gently cleans river water without any power\.$/u)
-  match(says(after, 'analysis-reading-d.json'), /tool that gently cleans/u)
-  doesNotMatch(says(after, 'analysis-reading-d.json'), /slowly/u)
-})
+  // A word inside a joined paragraph.
+  const edited = await shop.repair(again, [word('simple tool that slowly cleans', 'slowly', 'gently')])
+  deepStrictEqual(edited.changed, ['analysis-reading-d.json', SUMMARIES, METADATA, REFERENCES, REVIEW].sort())
+  match(readingD(edited.after)[0], /tool that gently cleans river water without any power\.$/u)
+  match(says(edited.after, 'analysis-reading-d.json'), /tool that gently cleans/u)
+  doesNotMatch(says(edited.after, 'analysis-reading-d.json'), /slowly/u)
 
-test('an underline that is not on the page goes, and a heading stored as a paragraph becomes one', async () => {
-  const text = 'Neighbours brought seeds, tools and plenty of water.'
-  const { result, after } = await shop.repair(paper, [{ ruleId: 'M1.stray-underline', detail: { itemId: paper.itemId(text), text: 'plenty of water', reason } },
-    { ruleId: 'S9.heading-role', detail: { groupId: paper.materialization.groups[1].groupId, text: 'How the Garden Began', role: 'subtitle', reason } }])
+  // An underline and a heading change the source files themselves: every record that names their bytes names the new ones, and says nothing else new.
+  const { result, changed, after } = await shop.repair(again, [{ ruleId: 'M1.stray-underline', detail: { itemId: again.itemId(UNDERLINED), text: 'plenty of water', reason } }, HEADING])
   equal(result.fixed.length, 2, JSON.stringify(result.skipped))
   const underlined = ({ read }) => read(CONFIRMATION).documents.flatMap(({ pages }) => pages.flatMap(({ orderedItems }) => orderedItems)).filter(item => item.sourceEmphasis?.length).map(item => item.text)
-  deepStrictEqual([paper, after].map(underlined), [[text], []])
-  deepStrictEqual([paper, after].map(({ blocks, textOf }) => blocks.find(block => textOf(block) === 'How the Garden Began').role), ['body', 'subtitle'])
-})
+  deepStrictEqual([again, after].map(underlined), [[UNDERLINED], []])
+  deepStrictEqual([again, after].map(({ blocks, textOf }) => blocks.find(block => textOf(block) === 'How the Garden Began').role), ['body', 'subtitle'])
+  const digests = Object.fromEntries(Object.entries({ materialization: MATERIAL, confirmation: CONFIRMATION }).map(([name, file]) => [name, sha256(readFileSync(path.join(after.directory, file)))]))
+  const bound = { [JOINS]: { materializationSha256: digests.materialization, confirmationSha256: digests.confirmation }, [ANSWERS]: { sourceDigest: digests.materialization } }
+  for (const [file, names] of Object.entries(bound)) {
+    ok(changed.includes(file), file)
+    deepStrictEqual(after.read(file), { ...again.read(file), ...names }, `${file} 要跟着改绑，别的不动`)
+  }
 
-test('the given lines of the writing task are moved to their place', async () => {
-  const { result, changed } = await shop.repair(paper, [{ ruleId: 'G2.application-given-misplaced', detail: { roles: ['opening', 'closing', 'signature'], reason } }])
-  equal(result.fixed.length, 1, JSON.stringify(result))
-  ok(changed.some(file => file.startsWith('writing-givens-review')), changed.join())
+  // A label from which nothing is counted again: the search metadata of an earlier round is already in order, so only the label moves.
+  const label = route => ({ facetKey: 'grammar-fill.no-hint.article', role: null, route, features: [] })
+  const from = label('the-anaphoric'), to = label('the-shared-context')
+  const labelled = await shop.repair(again, [{ ruleId: 'K1.grammar-label', detail: { q: 57, from: { metadata: from, lecture: from }, to, reason, ownerRef } }])
+  deepStrictEqual(labelled.changed, ['analysis-grammar.json', METADATA])
+  equal(labelled.after.read(METADATA).groups.flatMap(({ metadata }) => metadata.questions ?? []).find(({ questionId }) => questionId === Q(57)).similarityProfile.route, to.route)
 })
 
 test('a grammar label changes in the search metadata and in the lecture', async () => {

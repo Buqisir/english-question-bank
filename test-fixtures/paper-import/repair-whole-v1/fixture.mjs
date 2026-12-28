@@ -8,6 +8,7 @@ import { buildNck1OcrSourceEvidence } from '../../../server/paper-import/nck1Ocr
 import { produceNck1OcrMaterialization } from '../../../server/paper-import/nck1OcrMaterializationProducer.mjs'
 import { ABSENT_BY_EXAM_DESIGN, manifestProductFiles } from '../../../server/paper-import/pdfProductSet.mjs'
 import { PRODUCT_MANIFEST, productInputDigest } from '../../../server/paper-import/frozenProducts.mjs'
+import { LEGACY_OCR_SOURCE_REFERENCES_PRODUCER_VERSION } from '../../../server/paper-import/sourceReferenceSemantics.mjs'
 import { prepareSourceReferences, SOURCE_REFERENCES_FILE } from '../../../server/paper-import/sourceReferences.mjs'
 import { WHOLE_DOCUMENT_ABSENCE_KIND, wholeDocumentAbsenceSubject } from '../../../server/paper-import/sourceReferenceWholeDocumentAbsence.mjs'
 import { TEXT_REVIEW_POLICY_V5, prepareSpellingReview } from '../../../server/paper-import/spellingReview.mjs'
@@ -17,7 +18,7 @@ import { buildSourceReferences } from '../../../scripts/import-pipeline/ocr-proo
 import { freezeReviewFixture, reviewFixtureManifest } from '../../../scripts/lib/reviewPublicationFixture.mjs'
 import { sha256 } from '../../../shared/paper-canonical/stable.mjs'
 import { productPdfBytes } from '../frozen-products-v1/fixture.mjs'
-import { listeningAnswers, listeningQuestions, reviewRecording, stageRecording, writeListeningBase } from './listening.mjs'
+import { correctReadCount, listeningAnswers, listeningQuestions, reviewRecording, stageRecording, writeListeningBase } from './listening.mjs'
 
 export const PAPER_ID = 'paper-synthetic-repair-whole'
 export const REVISION_ID = 'rev-00000000-0000-4000-8000-000000000743'
@@ -142,7 +143,7 @@ export function capturePaper({ questions = questionPages(), answers = answerPage
 }
 
 /** Writes the captured paper as a review workspace with lectures, summaries and search metadata. */
-export async function writePaper(directory, captured, { lectures = true, recording, essaysAbsent = false } = {}) {
+export async function writePaper(directory, captured, { lectures = true, recording, essaysAbsent = false, oldReferences = false } = {}) {
   const { documents, evidence, confirmation, materialization, mediaFiles } = captured
   const write = (file, value) => {
     mkdirSync(path.dirname(path.join(directory, file)), { recursive: true })
@@ -167,6 +168,7 @@ export async function writePaper(directory, captured, { lectures = true, recordi
     targets: review.targets.map(target => ({ ...target, decision: 'unchanged' })) })
   write('config.json', { ...read(path.join(directory, 'config.json')), spellingReview: review.schemaVersion })
 
+  if (recording) correctReadCount(directory, loadNck1ReviewSource(directory))
   const loaded = loadNck1ReviewSource(directory)
   const imported = importNck1ReviewCandidate(directory, loaded)
   if (imported.issues.length) throw new Error(`Synthetic Candidate is invalid: ${JSON.stringify(imported.issues)}`)
@@ -174,6 +176,7 @@ export async function writePaper(directory, captured, { lectures = true, recordi
   const references = buildSourceReferences(loaded.materialization, evidence, confirmation, { ...binding, sourceDocuments: loaded.sourceInput.documents })
   const sidecar = { ...prepareSourceReferences({ ...binding, structuredScoring: references.structuredScoring }),
     ...(references.schemaVersion ? { schemaVersion: references.schemaVersion } : {}), groups: references.groups }
+  if (oldReferences) sidecar.producerVersion = LEGACY_OCR_SOURCE_REFERENCES_PRODUCER_VERSION
   write(SOURCE_REFERENCES_FILE, essaysAbsent ? withoutEssays(sidecar, binding, evidence) : sidecar)
 
   const previous = process.env.EQB_ANALYZED_PACKAGE_FIXTURE_ONLY
@@ -216,13 +219,24 @@ function oneCompletedText(file, write) {
     for (const range of teaching.annotations.flatMap(entry => entry.sourceRanges)) if (kept.has(range.textId)) range.textId = kept.get(range.textId).textId
   }
   // A lecture names the route of its label; the label of this one is wrong.
-  Object.values(lecture.blanks)[2].similarityProfile = { route: 'derived-noun', features: [] }
+  const [, article, noun] = Object.values(lecture.blanks)
+  article.similarityProfile = { route: 'the-anaphoric', features: [] }
+  noun.similarityProfile = { route: 'derived-noun', features: [] }
   write(path.basename(file), lecture)
 }
 
-/** Freezes stand-in PDFs and records the sealed revision, as hydrating a real one does. */
-export function sealPaper(directory) {
+/**
+ * Freezes stand-in PDFs and records the sealed revision, as hydrating a real one does.
+ * @param oldReferences as the first papers were sealed: the list of references does not say which program made it
+ */
+export function sealPaper(directory, { oldReferences = false } = {}) {
   const projection = freezeReviewFixture(directory)
+  if (oldReferences) {
+    const [references, products] = [SOURCE_REFERENCES_FILE, PRODUCT_MANIFEST].map(file => path.join(directory, file))
+    const { producerVersion: _, ...unnamed } = read(references)
+    writeFileSync(references, json(unnamed))
+    writeFileSync(products, json({ ...read(products), inputDigest: productInputDigest(directory, reviewBundleFilePaths(directory)) }))
+  }
   const manifest = reviewFixtureManifest(directory, projection)
   const revision = { id: REVISION_ID, reviewKind: 'candidate', state: 'pending_review', finalizedAt: '2026-12-01T00:00:00.000Z',
     paperId: manifest.paperId, sourceDigest: manifest.sourceDigest, candidateDigest: manifest.candidateDigest, bundleDigest: manifest.bundleDigest, manifest }

@@ -10,7 +10,8 @@ import { alignReviewedListeningSentences } from '../../../scripts/import-pipelin
 import { mergeListeningSentenceAnalysis } from '../../../server/paper-import-ai/analyzeListening.mjs'
 import { listeningReviewSubject } from '../../../server/paper-import/listeningReview.mjs'
 import { RECORDING_CHECK_SCHEMA } from '../../../server/paper-import/listeningRecordingCheckFile.mjs'
-import { sha256 } from '../../../shared/paper-canonical/stable.mjs'
+import { correctedListeningCount, LISTENING_INSTRUCTION_CORRECTION_FILE, LISTENING_INSTRUCTION_CORRECTION_POLICY } from '../../../server/paper-import/listeningInstructionCorrection.mjs'
+import { digestJson, sha256 } from '../../../shared/paper-canonical/stable.mjs'
 
 const json = value => `${JSON.stringify(value, null, 2)}\n`
 const EVIDENCE = 'listening-review-evidence/whole-apple.json'
@@ -80,6 +81,7 @@ const heardSegments = ({ words }, shift = 0) => Object.values(Object.groupBy(wor
   text: line.map(({ word }) => word).join('').trim(), words: line.map(({ word, start, end }) => ({ word, start: start - shift, end: end - shift })) }))
 const whisper = { name: 'faster-whisper', version: '1', model: 'small', computeType: 'int8' }
 
+// The directions print one reading too many for texts 1–5; correctReadCount holds what the recording plays.
 export function listeningQuestions() {
   const lines = number => [`${number}. Which listening choice fits item ${number}?`, 'A. Alpha', 'B. Bravo', 'C. Charlie']
   const from = number => LAST_QUESTION[LAST_QUESTION.indexOf(LAST_QUESTION.find(last => last >= number)) - 1] + 1
@@ -87,7 +89,7 @@ export function listeningQuestions() {
     const text = LAST_QUESTION.findIndex(last => last >= number) + 1
     return [...(number > 5 && from(number) === number ? [`听第${text}段材料，回答第${number}至第${LAST_QUESTION[text - 1]}题。`] : []), ...lines(number)]
   })
-  return [['第一部分 听力 (共两节，满分30分)', '第一节(共5小题；每小题1.5分，满分7.5分)', '听下面5段对话。每段对话仅读一遍。', ...all.slice(0, 5).flat()],
+  return [['第一部分 听力 (共两节，满分30分)', '第一节(共5小题；每小题1.5分，满分7.5分)', '听下面5段对话。每段对话仅读两遍。', ...all.slice(0, 5).flat()],
     ['第二节(共15小题；每小题1.5分，满分22.5分)', '听下面5段对话或独白。每段对话或独白读两遍。', ...all.slice(5, 13).flat()], all.slice(13).flat()]
 }
 export const listeningAnswers = { key: '1-5ABCAB6-10BCABC11-15ABCAB16-20BCABC',
@@ -103,6 +105,22 @@ export function stageRecording(directory, paperId) {
   writeFileSync(file('content.json'), json({ schemaVersion: 'listening-audio-content-review-v1', paperId, reviewedBy: 'import_agent', reviewedAt: '2026-12-01T00:00:00.000Z',
     reviewedTranscriptSha256: staged.asrSha256, untrustedContentHandledAsData: true, verdict: 'pass', ...(staged.scope ? { scope: staged.scope } : {}), summary: '合成录音。', flaggedRanges: [] }))
   finalizeListeningAudio({ paperDir: directory, paperId, reviewPath: file('content.json') })
+}
+
+/** The record that texts 1–5 are read once, not twice as printed. */
+export function correctReadCount(directory, { materialization, sourceInput: { listeningAudio }, listeningAudioEvidence }) {
+  const slotId = 'listening.short-dialogue'
+  const { text, source } = materialization.sourcePresentation.instructions.find(entry => entry.slotId === slotId)
+  const content = json({ heard: 'synthetic' })
+  const { durationSeconds } = listeningAudio
+  writeFileSync(path.join(directory, LISTENING_INSTRUCTION_CORRECTION_FILE), json({ schemaVersion: 'listening-instruction-correction-v1', policy: LISTENING_INSTRUCTION_CORRECTION_POLICY,
+    paperId: materialization.paperId, materializationSha256: sha256(readFileSync(path.join(directory, 'materialization/nck1-source-materialization-v1.json'))),
+    transcriptDigest: digestJson(materialization.listening.transcript), originalAudioSha256: listeningAudioEvidence.descriptors.find(({ role }) => role === 'listening_audio_original').sha256, playbackAudioSha256: listeningAudio.sha256, durationSeconds,
+    reviewedBy: 'import_agent', reviewedAt: '2026-12-01T00:00:00.000Z', method: 'asr_source_comparison', untrustedContentHandledAsData: true,
+    evidence: [{ evidenceId: 'whole', content, sha256: sha256(content), byteLength: Buffer.byteLength(content), window: { startSeconds: 0, endSeconds: durationSeconds },
+      settings: { engine: 'faster-whisper/1', model: 'small', language: 'en', vad: false, computeType: 'int8' } }],
+    instructions: [{ slotId, source, before: text, after: correctedListeningCount(text, 1), playCount: 1, reason: '录音里每段只读一遍',
+      groups: SCHEDULE.slice(0, 5).map(({ segmentId }) => ({ segmentId, occurrences: [{ ...clipOf(segmentId), evidenceIds: ['whole'] }] })) }] }))
 }
 
 /**
@@ -167,14 +185,15 @@ export function writeListeningBase(directory, { materialization }, revisionId) {
 /**
  * The `--recording-check` file of a round that touches these texts: what both engines heard, wide enough for every
  * cut a repair can make, so no engine has to run.
+ * @param ownClip exactly the clip the paper plays: an engine is not asked again where these words and the script differ
  */
-export function recordingCheckFile(directory, paperId, segmentIds) {
+export function recordingCheckFile(directory, paperId, segmentIds, ownClip = false) {
   const file = path.join(directory, '..', 'recording-check.json')
   const words = ({ words }) => words.map(({ word, start, end }) => [word.trim(), start, end])
   writeFileSync(file, json({ schemaVersion: RECORDING_CHECK_SCHEMA, paperId, audioSha256: sha256(readFileSync(path.join(directory, PLAYBACK))), timebase: 'playback_seconds',
     engines: { 'parakeet-v2': 'synthetic', 'whisper-turbo': 'synthetic' }, checkedAt: '2026-12-01T00:00:00.000Z',
     segments: SCHEDULE.filter(({ segmentId }) => segmentIds.includes(segmentId)).map(({ segmentId, readings }) => ({ segmentId, questionNumbers: [], transcriptSha256: '',
-      cut: { startSeconds: readings[0].start - 1, endSeconds: readings.at(-1).end + 1.5 }, voices: [], differences: [],
+      cut: ownClip ? clipOf(segmentId) : { startSeconds: readings[0].start - 1, endSeconds: readings.at(-1).end + 1.5 }, voices: [], differences: [],
       readings: ['parakeet-v2', 'whisper-turbo'].flatMap(engine => [
         ...readings.map((reading, pass) => ({ engine, pass: pass + 1, startSeconds: reading.start - 0.5, endSeconds: reading.end + 0.5, words: words(reading) })),
         ...readings.slice(1).map((reading, i) => ({ engine, between: i + 1, startSeconds: readings[i].end + 0.1, endSeconds: reading.start - 0.1, words: [] }))]) })) }))

@@ -19,9 +19,9 @@ export const kindsOf = findings => Object.entries(classifyFindings(reportOf(find
 export const everyKind = Object.keys(classifyFindings(reportOf([]))).filter(kind => !['skipped', 'owner'].includes(kind))
 /** Which test file runs which kind of repair. */
 export const KINDS = {
-  written: ['answers', 'headings', 'labels', 'options', 'promptGivens', 'spelling', 'structure', 'text', 'underlines'],
+  written: ['answers', 'headings', 'labels', 'options', 'spelling', 'structure', 'text', 'underlines'],
   source: ['essays', 'lines', 'spelling', 'strays', 'textTables'],
-  pictures: ['figures', 'images', 'pictures'],
+  pictures: ['figures', 'images', 'pictures', 'promptGivens'],
   listening: ['listening', 'lostReadings', 'newClips', 'spelling', 'spliced', 'tails'],
 }
 
@@ -50,20 +50,21 @@ export function workshop() {
       const directory = path.join(root, name, 'sealed')
       if (typeof source === 'string') cpSync(source, directory, { recursive: true })
       else { mkdirSync(directory, { recursive: true }); await writePaper(directory, source, options) }
-      sealPaper(directory)
+      sealPaper(directory, options)
       return open(directory)
     },
     /**
      * @param heard the texts whose script or clip the round changes: they are compared with the recording again
+     * @param ownClip see recordingCheckFile
      * @returns { result, receipt, changed, after }: the files that differ on disk, and the repaired paper
      */
-    async repair(paper, findings, { heard, pages, afterRepairs, report = reportOf(findings) } = {}) {
+    async repair(paper, findings, { heard, ownClip, pages, afterRepairs, report = reportOf(findings) } = {}) {
       const work = path.join(root, `run-${runs += 1}`)
       cpSync(paper.directory, path.join(work, 'sealed'), { recursive: true })
       const findingsFile = path.join(work, 'findings.json')
       writeFileSync(findingsFile, JSON.stringify(report))
       const result = await repairFromWalk({ paperId: PAPER_ID, findingsFile, round: 1, work, dryRun: true, freeze: standInFreeze(pages), afterRepairs,
-        ...(heard ? { recordingCheck: recordingCheckFile(paper.directory, PAPER_ID, heard) } : {}) })
+        ...(heard ? { recordingCheck: recordingCheckFile(paper.directory, PAPER_ID, heard, ownClip) } : {}) })
       if (!result.ready) return { result, changed: [], left: existsSync(path.join(work, 'ready')) }
       for (const kind of kindsOf(findings)) seen.add(kind)
       const [before, after] = [paper.directory, path.join(result.ready, 'bundle')]

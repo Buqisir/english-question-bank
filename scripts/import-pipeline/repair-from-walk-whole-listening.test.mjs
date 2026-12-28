@@ -7,10 +7,11 @@ import test, { after as afterAll, before } from 'node:test'
 import { answerPages, capturePaper, questionPages } from '../../test-fixtures/paper-import/repair-whole-v1/fixture.mjs'
 import { clipOf, newRecognition } from '../../test-fixtures/paper-import/repair-whole-v1/listening.mjs'
 import { KINDS, workshop } from '../../test-fixtures/paper-import/repair-whole-v1/run.mjs'
+import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
 
 const shop = workshop()
 const reason = '对照录音和原卷改', ownerRef = '合成依据'
-const LECTURE = 'analysis-listening.json'
+const LECTURE = 'analysis-listening.json', COUNT = 'listening-instruction-correction-v1.json', MATERIAL = 'materialization/nck1-source-materialization-v1.json'
 const text = number => `listening-text-${number}`
 const playback = ({ read }, number) => read('listening-review-v1.json').groups.find(({ segmentId }) => segmentId === text(number)).playback
 /** Each sentence of a text: what it means, and how many times the recording reads it. */
@@ -41,6 +42,11 @@ test('the script loses a printed gloss and a stray last line, and a misheard wor
   deepStrictEqual([sentence.en, sentence.zh], ['My brother paints old wooden boats.', '我哥哥给旧木船刷漆。'])
   equal(materials[text(2)].transcript.slice(sentence.utf16Start, sentence.utf16End), sentence.en, '句子的起止位置要按改后的原文重算')
   ok(changed.includes('listening-recording-check-v1.json'), '改过的段要和录音重新核对')
+  deepStrictEqual(result.relabelConnectedSpeech, [2, 4].map(number => ({ segment: text(number), sentences: [`${text(number)}:1`] })), '改过的句子要提示重标连读')
+  // The record of how often each text is read names the script and the source it was made from.
+  const count = after.read(COUNT)
+  equal(count.transcriptDigest, digestJson(after.read(MATERIAL).listening.transcript))
+  deepStrictEqual({ ...count, materializationSha256: null, transcriptDigest: null }, { ...heard.read(COUNT), materializationSha256: null, transcriptDigest: null })
   deepStrictEqual([1, 2, 3, 4, 5].map(number => playback(after, number)), [1, 2, 3, 4, 5].map(number => playback(heard, number)), '改文字不该动切点')
 })
 
@@ -63,11 +69,24 @@ test('a text without a clip gets one: the only finding of its round, and no PDF 
 })
 
 test('a clip that cuts off the first word is cut again', async () => {
-  const { result, changed, after } = await shop.repair(loose, [{ ruleId: 'L1.first-word-cut-off', detail: { segmentId: text(5) } }], { heard: [text(5)] })
+  const { result, changed, after, bundle } = await shop.repair(loose, [{ ruleId: 'L1.first-word-cut-off', detail: { segmentId: text(5) } }], { heard: [text(5)] })
   equal(result.fixed.length, 1, JSON.stringify(result.skipped))
   ok(playback(after, 5).startSeconds < playback(loose, 5).startSeconds, '切点要往前挪')
   deepStrictEqual([1, 2, 3, 4, 6, 7].map(number => playback(after, number)), [1, 2, 3, 4, 6, 7].map(number => playback(loose, number)))
   ok(changed.every(file => file.startsWith('listening-re')), changed.join())
+
+  // The new clip rests on evidence kept beside it. A word of a reading passage changes what both are bound to.
+  const again = await shop.seal('again', bundle)
+  const edited = await shop.repair(again, [{ ruleId: 'X1.reviewed-text-edit', detail: { context: 'one small promise', edits: [{ before: 'small', after: 'smart' }], reason, ownerRef } }])
+  ok(edited.changed.includes('listening-review-evidence/rule'), edited.changed.join())
+  for (const { path: file, sha256: named } of edited.after.read('listening-review-v1.json').evidence) equal(named, sha256(readFileSync(path.join(edited.after.directory, file))), file)
+  deepStrictEqual(playback(edited.after, 5), playback(after, 5))
+})
+
+test('a word the recording does not say stops the round', async () => {
+  const wrong = structuredClone(WORD)
+  wrong.detail.edits[0].after = 'cold'
+  await rejects(shop.repair(heard, [wrong], { heard: [text(4)], ownClip: true }), /听力原文和录音有 1 处对不上/u)
 })
 
 test('two repairs of the recording that cannot share a round are refused', async () => {

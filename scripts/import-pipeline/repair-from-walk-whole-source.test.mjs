@@ -6,6 +6,7 @@ import { KINDS, workshop } from '../../test-fixtures/paper-import/repair-whole-v
 
 const shop = workshop()
 const reason = '对照原卷改', ownerRef = '合成依据'
+const WORD = { ruleId: 'X1.reviewed-text-edit', detail: { context: 'one small promise', edits: [{ before: 'small', after: 'smart' }], reason, ownerRef } }
 afterAll(() => shop.close())
 
 test('a paper without lectures: a table stored as lines, a line of the directions and a line in the wrong place', async () => {
@@ -34,11 +35,18 @@ test('an essay stored under the other writing task is replaced by the one the pa
 
 test('a paper whose answer pages hold no essay keeps the second reader’s word for it', async () => {
   const absent = await shop.seal('absent', capturePaper({ answers: answerPages({ essays: false }) }), { essaysAbsent: true })
-  const { after } = await shop.repair(absent, [{ ruleId: 'X1.reviewed-text-edit', detail: { context: 'one small promise', edits: [{ before: 'small', after: 'smart' }], reason, ownerRef } }])
+  const { after } = await shop.repair(absent, [WORD])
   const review = ({ read }) => read('source-references-v1.json').wholeDocumentWritingAbsence.review
   const { reviewedSubjectDigest: was, ...old } = review(absent), { reviewedSubjectDigest: is, ...kept } = review(after)
   deepStrictEqual(kept, old)
   ok(is !== was, '复核要改绑到返修后的卷')
+})
+
+test('a paper whose list of references names no producer gets one with its new PDFs', async () => {
+  const old = await shop.seal('old', capturePaper(), { lectures: false, oldReferences: true })
+  const { changed, after } = await shop.repair(old, [WORD])
+  deepStrictEqual([old, after].map(({ read }) => read('source-references-v1.json').producerVersion), [undefined, 'ocr-source-references-producer-v17'])
+  ok(changed.includes('source-references-v1.json'))
 })
 
 test('every kind of repair listed for this file has run here', () => deepStrictEqual([...shop.seen].sort(), KINDS.source))
