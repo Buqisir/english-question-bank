@@ -467,22 +467,34 @@ try {
       return false
     }
     const found = {}
+    // 讲评的黑板在人那一侧是敞开的，量外形前先替它合上。
+    const closing = { presentation: '<path d="M12.5 3.5V15H17.25"/>' }
     for (const [name, lineMarkup, solidMarkup] of pairs) {
       const [line, solid] = [await inkOf(lineMarkup), await inkOf(solidMarkup)]
-      const shape = shapeOf(line)
+      const shape = shapeOf(closing[name] ? await inkOf(lineMarkup + closing[name]) : line)
       let [grown, gap] = [0, 0]
       for (let at = 0; at < line.length; at++) {
         if (solid[at] && !shape[at] && !near(shape, at, Math.round(unit * 0.9))) grown++
         if (!solid[at] && shape[at] && !near(line, at, Math.round(unit))) gap++
       }
-      found[name] = [grown, gap].map((count) => Number((count / unit ** 2).toFixed(2)))
+      // 四边的位置：少画一整块（黑板、书身）时，上面两项量不到，这里会差出来。
+      const edges = (ink) => {
+        const at = [...ink.keys()].filter((index) => ink[index])
+        const [xs, ys] = [at.map((index) => index % size), at.map((index) => Math.floor(index / size))]
+        return [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]
+      }
+      const other = edges(solid)
+      const shift = Math.max(...edges(line).map((edge, side) => Math.abs(edge - other[side])))
+      found[name] = [grown / unit ** 2, gap / unit ** 2, shift / unit].map((value) => Number(value.toFixed(2)))
     }
     return found
   }, SOLID.map((name) => [name, { ...all, ...passage }[name].line, drawn[name]]))
-  for (const [name, [grown, gap]] of Object.entries(jumps)) {
+  for (const [name, [grown, gap, shift]] of Object.entries(jumps)) {
+    assert.ok(shift <= 1.2, `${name} solid: an edge sits ${shift} units away from the line drawing`)
     assert.ok(grown <= 0.5, `${name} solid: ${grown} square units grow outside the line drawing`)
-    // 定位的圈里、獭獭的两腮本来就留白，不是多出来的缝。
-    if (!['otter-dictionary', 'target'].includes(name)) assert.ok(gap <= 1, `${name} solid: ${gap} square units of new gap where the line drawing has no line`)
+    // 獭獭的两腮、讲评那只手四周的白边本来就要留；给的是量出来的上限，少画一块照样红。
+    const allowed = { 'otter-dictionary': 13, presentation: 12 }[name] ?? 1
+    assert.ok(gap <= allowed, `${name} solid: ${gap} square units of new gap where the line drawing has no line`)
   }
   // 会换成 fill 的地方，用到的图标都得有反白图；播放键不是选中态，除外。
   for (const file of (await readdir(join(root, 'app/src'), { recursive: true })).filter((name) => name.endsWith('.tsx') && !name.startsWith('icons/'))) {
