@@ -231,6 +231,15 @@ function stateFills(root: HTMLElement): Fill[] {
 // fades on the same clock, so a switch hands over instead of blinking through white.
 type Scene = { paths: Drawn[]; fills: Fill[]; lines: UnderlinePath[]; out: Fill[] }
 
+// 同一条划线一直是同一个元素，深浅才能慢慢变，不会忽然换一条。
+const lineKey = (line: UnderlinePath, index: number, all: UnderlinePath[]) =>
+  `${line.unitId}:${line.run?.first}:${all.findIndex(other => other.unitId === line.unitId && other.run?.first === line.run?.first) - index}`
+const allQuiet = (run: UnderlineRun | undefined, quiet: ReadonlySet<number>) => {
+  if (!run) return false
+  for (let index = run.first; index <= run.last; index += 1) if (!quiet.has(index)) return false
+  return true
+}
+
 const fillKey = (fill: Fill) => `${fill.state}:${fill.run.first}-${fill.run.last}`
 
 export function RelationLayer({
@@ -238,6 +247,7 @@ export function RelationLayer({
   analysis,
   focus,
   selectedRole,
+  quiet,
   locate = 0,
   repaint = '',
   showRelations = true,
@@ -247,6 +257,8 @@ export function RelationLayer({
   analysis: SentenceAnalysisV1
   focus: FocusState
   selectedRole: GrammarFilter | null
+  /** 退到后面的词：整条都在里面的划线跟着退。 */
+  quiet: ReadonlySet<number>
   locate?: number
   repaint?: string
   showRelations?: boolean
@@ -362,8 +374,8 @@ export function RelationLayer({
       </svg>
       <svg className="sa-relations" width="100%" height="100%" aria-hidden="true" data-sa-decoration="">
         <g className="sa-underlines">
-          {scene.lines.map((line, index) => <path key={`line-${index}`} className="sa-underline" data-kind={line.kind}
-            data-unit={line.unitId} data-active={line.active ? '' : undefined} d={line.d} strokeDasharray={line.dash} />)}
+          {scene.lines.map((line, index, all) => <path key={lineKey(line, index, all)} className="sa-underline" data-kind={line.kind}
+            data-quiet={allQuiet(line.run, quiet) ? '' : undefined} data-unit={line.unitId} data-active={line.active ? '' : undefined} d={line.d} strokeDasharray={line.dash} />)}
         </g>
         <g key={`focus-${focusKey}`} className="sa-guides">
           {scene.paths.map((path) => (

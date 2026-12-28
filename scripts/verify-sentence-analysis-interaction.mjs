@@ -563,11 +563,18 @@ const compileJacobs = zh => compileModelReply(JSON.stringify(jacobsReply(zh)), '
 const jacobs = compileJacobs('有机的生命体，应该任由它们自己生长、变化，而不该受制于官员的宏大规划')
 const relative = jacobs.units.find(item => item.form === 'clause' && item.role === 'attributive')
 
-check('only an entered layer or 定位主句 sets the other words back', () => {
-  assert.equal(quietTokens(jacobs, null, false).size, 0)
-  assert.equal(wordsOf(jacobs, quietTokens(jacobs, relative.id, false)), 'For Jacobs , urban communities are organic beings .')
-  assert.match(wordsOf(jacobs, quietTokens(jacobs, null, true)), /^For Jacobs , that should be left .* officials \.$/)
-  assert.equal(marksOf(jacobs, { focus: { kind: 'unit', unitId: relative.id } }).kept, null)
+const quietOf = (value, { focus = { kind: 'main' }, hover = null, role = null, main = false, scopeId = null } = {}) =>
+  wordsOf(value, quietTokens(value, tokenStates(value, focus, hover, role, main, scopeId, false), scopeId))
+check('whatever is lit sets every other word back; at rest and on hover nothing recedes', () => {
+  assert.equal(quietOf(jacobs), '')
+  assert.equal(quietOf(jacobs, { hover: 0 }), '')
+  assert.equal(quietOf(jacobs, { scopeId: relative.id }), 'For Jacobs , urban communities are organic beings .')
+  assert.match(quietOf(jacobs, { main: true }), /^For Jacobs , that should be left .* officials \.$/)
+  assert.match(quietOf(jacobs, { role: 'subject' }), /^For Jacobs , are organic beings .* officials \.$/)
+  // 定语说的那个词跟着亮，不退。
+  assert.equal(quietOf(jacobs, { focus: { kind: 'unit', unitId: relative.id } }), 'For Jacobs , urban communities are organic .')
+  const clause = marksOf(jacobs, { focus: { kind: 'unit', unitId: relative.id } })
+  assert.ok(clause.kept.length && !zhOf(clause.kept).includes('雅各布斯'))
   assert.equal(zhOf(marksOf(jacobs, { scopeId: relative.id }).kept), '应该任由它们自己生长、变化，而不该受制于官员的宏大规划')
   assert.deepEqual(marksOf(jacobs, { scopeId: relative.id }).hits, [])
 })

@@ -13,11 +13,11 @@ function SampleLine({ kind }: { kind: LineKind | 'connector' }) {
   </svg>
 }
 
-/** 「宾语／表语」共用一种线：点中其中一种，只亮它的名字。 */
-function LegendPart({ label, kind, current }: { label: string; kind: LineKind | 'connector'; current: string | null }) {
+/** 「宾语／表语」共用一种线：点中其中一种，只亮它的名字；按的是图例这一项，两个名字都亮。 */
+function LegendPart({ label, kind, current, pressed }: { label: string; kind: LineKind | 'connector'; current: string | null; pressed: boolean }) {
   const names = label.split('／')
   const on = current !== null && names.includes(current)
-  return <span className="sa-legend-part" data-current={on ? '' : undefined}>
+  return <span className="sa-legend-part" data-current={on || pressed ? '' : undefined}>
     <span>{names.map((name, index) => <span key={name} data-other={on && name !== current ? '' : undefined}>{index ? '／' : ''}{name}</span>)}</span>
     <SampleLine kind={kind} />
   </span>
@@ -41,7 +41,7 @@ export function GrammarLegend({ sentence, analysis, scopeId, selected, focused, 
   const part = legendPart(analysis.units.find(unit => unit.id === focused))
   const current = part && names.includes(part) ? part : null
   if (!items.length) return null
-  return <div className="sa-legend" data-focused={current ? '' : undefined} role="group" aria-label="句子成分图例">
+  return <div className="sa-legend" data-focused={current || selected ? '' : undefined} role="group" aria-label="句子成分图例">
     {items.map(({ role, shown }) => {
       const present = here.has(role)
       // 还没轮到的项不显示，量讲解区时才占位，进到哪一层讲解都放得下（detailSpace.ts）。
@@ -50,7 +50,7 @@ export function GrammarLegend({ sentence, analysis, scopeId, selected, focused, 
       return <button className="sa-legend-item" type="button" key={role} aria-label={`查看${label}`} data-later={later}
         title={present ? `查看${label}，再次点击取消` : `这一层未标出${label}`}
         aria-pressed={selected === role} disabled={!present} onClick={() => onSelect(role)}>
-        <LegendPart label={label} kind={role} current={current} />
+        <LegendPart label={label} kind={role} current={current} pressed={selected === role} />
         {role === 'object' && <span className="sa-legend-room" aria-hidden="true">{legendLabel(sentence, role)}</span>}
       </button>
     })}

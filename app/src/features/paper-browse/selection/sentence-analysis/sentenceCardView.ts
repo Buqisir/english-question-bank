@@ -16,8 +16,8 @@ export function sentenceCardView(whole: SentenceAnalysisV1 | null, ready: Senten
     if (whole && shortened && !open && !mainActive && !selectedRole && !scopeId) {
       return { key: `shorten:${shortened}`, unitId: '', flagId: null, restored: false, resting: true,
         model: { title: '', body: shortenNote(whole, shortened), relation: '', relationTargetId: null, uncertain: false,
-          // 收到主干时卡头那枚键就是「放回来」，这里不再重复。
-          restore: shortened < shortenSteps(whole).length ? { id: '', label: '放回来', kindLabel: '' } : null } }
+          // 收到主干时卡头那枚键就是「放回」，这里不再重复。
+          restore: shortened < shortenSteps(whole).length ? { id: '', label: '放回', kindLabel: '' } : null } }
     }
     if (!open) return null
     if (open.kind === 'flag') {
