@@ -184,3 +184,13 @@
 - 讲法：先看意思能不能排除一个；都通而且意思差不多，接最近的那个。
 - 依据：按就近定。
 - 例：He taught us how to fix the pump **if it stops**.（接 fix，不接 taught）
+
+**G30　As we know / As the report shows，放在主句旁边说「正如」**
+- 讲法：非限制性定语从句，as 是关系代词，指整个主句，在从句中作主语或宾语。从句自己不缺主语也不缺宾语的（do as you like、as he put it），as 是从属连词，讲方式状语从句。
+- 依据：Quirk 第 1116 页（转引自 Brinton《The Comment Clause in English》第 1 章）说这类从句介于关系从句和状语从句之间，两种都讲得通；取高中课堂的定语从句。
+- 例：**As the map shows**, the river bends here.
+
+**G31　so / neither / nor ＋ be 或助动词＋主语**
+- 讲法：一律叫部分倒装；so 代替上文说过的内容，提到句首。
+- 依据：按高中课堂叫法。
+- 例：The bread is fresh, and **so is the milk**.
