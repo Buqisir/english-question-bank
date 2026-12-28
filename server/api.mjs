@@ -40,6 +40,7 @@ import { createPassageLocateService } from './search/passageLocateService.mjs'
 import { createPassageLocateRoutes } from './search/passageLocateRoutes.mjs'
 import { scheduleInsightsWarm } from './paper-dictionary/otterInsightRoutes.mjs'
 import { createNameMarkRoutes } from './paper-dictionary/nameMarkRoutes.mjs'
+import { createSenseSwitchRoutes } from './paper-dictionary/senseSwitchRoutes.mjs'
 import { createSenseMisfitRoutes } from './paper-dictionary/senseMisfitRoutes.mjs'
 import { createSenseMoveRoutes } from './paper-dictionary/senseMoveRoutes.mjs'
 import { createSenseQueueRoutes } from './paper-dictionary/senseQueueRoutes.mjs'
@@ -533,6 +534,7 @@ export const serverRoutes = [
   ...createSenseQueueRoutes({ rootDir }),
   ...createSenseMisfitRoutes(),
   ...createNameMarkRoutes(),
+  ...createSenseSwitchRoutes(),
   ...createSenseMoveRoutes(),
   ...createPaperSentenceAnalysisRoutes(),
   ...createVocabularyNotebookRoutes(),

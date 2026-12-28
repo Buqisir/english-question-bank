@@ -6,6 +6,7 @@ import { isMainThread } from 'node:worker_threads'
 import { nounPossessiveBase } from '../../shared/paper-dictionary/nounPossessive.mjs'
 import { withoutAccents } from '../../shared/paper-dictionary/spelledForms.mjs'
 import { applyNameMarks, blockNames, migrateNameMarks, nameNear as nameNearIn, namedPlaces, placeKey, planNameMarks, sensePlaces, sentenceHasName } from './nameMarks.mjs'
+import { applySenseSwitches, migrateSenseSwitch, planSenseSwitches } from './senseSwitch.mjs'
 import { indexRangeOf } from '../../shared/paper-selection/indexText.mjs'
 import { isCutAtTitle } from './exampleRules.mjs'
 import { knownTier } from '../../shared/paper-dictionary/strayWord.mjs'
@@ -65,13 +66,15 @@ CREATE TABLE IF NOT EXISTS sense_annotation (
   paper_id TEXT NOT NULL, group_id TEXT NOT NULL, locator TEXT NOT NULL, sentence INTEGER NOT NULL,
   start_cp INTEGER NOT NULL, end_cp INTEGER NOT NULL, entry_id TEXT NOT NULL, surface TEXT,
   block_hash TEXT, sense_id TEXT NOT NULL, source TEXT NOT NULL, rule_version TEXT, annotated_at TEXT NOT NULL,
+  switched_json TEXT, -- the judgement of the other entry this one took the place of (senseSwitch.mjs), carried along for the undo
   PRIMARY KEY (paper_id, group_id, locator, sentence, start_cp, end_cp, entry_id));
 -- Misfits (「不是这个词条」, contract §7.5): a matched row that is not this entry. Kept by anchor like sense_annotation,
 -- so a re-index drops the row again; status 'revoked' keeps the record. sense_misfit_log keeps every mark and revoke,
 -- and every clear of an automatic sense annotation (action 'clear', detail = the cleared sense as JSON). Senses moved
 -- to another sense or back to pending (senseMoves.mjs, BUB-561) are there too: 'move', 'move-requeue', 'move-undo',
 -- detail = every annotation row deleted, written or changed, which is what an undo restores from. So are senses replaced
--- by a name mark ('name-replace') and their undo ('name-undo', nameMarks.mjs, BUB-564).
+-- by a name mark ('name-replace') and their undo ('name-undo', nameMarks.mjs, BUB-564); a judged place moved to the other
+-- entry of the same spelling and its undo: 'sense-switch', 'sense-switch-undo' (senseSwitch.mjs, BUB-401).
 CREATE TABLE IF NOT EXISTS sense_misfit (
   paper_id TEXT NOT NULL, group_id TEXT NOT NULL, locator TEXT NOT NULL, sentence INTEGER NOT NULL,
   start_cp INTEGER NOT NULL, end_cp INTEGER NOT NULL, entry_id TEXT NOT NULL, surface TEXT, block_hash TEXT,
@@ -233,6 +236,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
       if (manualCheckpoint) db.exec('PRAGMA wal_autocheckpoint = 0')
       db.exec(SCHEMA)
       migrateNameMarks(db)
+      migrateSenseSwitch(db)
       db.prepare("INSERT INTO meta (key, value) VALUES ('schema_version', ?) ON CONFLICT(key) DO NOTHING").run(OTTER_INDEX_SCHEMA)
       const schema = db.prepare("SELECT value FROM meta WHERE key = 'schema_version'").get()
       if (schema.value !== OTTER_INDEX_SCHEMA) throw new Error(`otter.sqlite schema ${schema.value} is not ${OTTER_INDEX_SCHEMA}`)
@@ -619,10 +623,12 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
 
   // The rows a write can move, read before it (stored flags) and after it (flags to choose). positions: null for
   // the whole paper, or [[blockKey, sentence, start, end], …].
-  function captureScope(paperId, positions) {
+  // coming: entries about to get a row at these positions that they have none at now; whether the paper already holds
+  // them has to be read before the write.
+  function captureScope(paperId, positions, coming = []) {
     const rows = positions ? positions.flatMap(position => positionScopeRows().all(paperId, ...position)) : paperScopeRows().all(paperId)
     // A few positions: the paper's other rows of these entries count too, so membership comes from the index.
-    const member = positions ? membershipFromIndex(paperId, new Set(rows.map(row => row.entry_id))) : membershipFromRows(rows)
+    const member = positions ? membershipFromIndex(paperId, new Set([...rows.map(row => row.entry_id), ...coming])) : membershipFromRows(rows)
     return { rows, member }
   }
 
@@ -2015,6 +2021,25 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     })
   }
 
+  // 换词条 / 整批撤（契约 §7.10）。rows：planSenseSwitches 接受的行，执行前在同一个事务里再核一遍。两边词条的统计按这几处的差额更新。
+  function writeSenseSwitches(rows, { action, actor, reason = null, ruleVersion, senseUsable, shared }) {
+    if (typeof actor !== 'string' || !actor) throw new TypeError('sense switch actor is required')
+    return transaction(() => {
+      const plan = planSenseSwitches(db, rows, { action, ruleVersion, senseUsable, shared })
+      const at = new Date(now()).toISOString()
+      let accepted = 0
+      for (const [paperId, paperRows] of Map.groupBy(plan.accepted, row => row.paperId)) {
+        const positions = paperRows.map(row => [row.blockKey, row.sentence, row.start, row.end])
+        const scope = captureScope(paperId, positions, paperRows.map(row => row.to.split('#')[0]))
+        accepted += applySenseSwitches(db, paperRows, { action, actor, reason, ruleVersion, at })
+        drain(applyScopeDeltaSteps(paperId, positions, scope, captureScope(paperId, positions)))
+        refreshPaperCounts(paperId)
+      }
+      if (accepted) bump()
+      return { accepted, rejected: plan.rejected, ...(plan.notRestored ? { notRestored: plan.notRestored } : {}) }
+    })
+  }
+
   function syncEntries(entries) {
     for (const _ of syncEntriesSteps(entries)) { /* drain */ }
   }
@@ -2754,7 +2779,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
       }
     },
     get generation() { return Number(meta('generation') ?? 0) },
-    replacePaper, replacePaperSteps, writeOpen: () => stepsOpen, removePaper, removePaperSteps, fillPaperCountsSteps, syncSenseSkipSteps, markPaperFailed, recomputeStats, recomputeStatsSteps, recomputeAllStats, auditStatsSteps, writeSenseAnnotations, annotatedPapers, rehomePlans, writeSenseMoves, writeSenseMisfits, writeNameMarks,
+    replacePaper, replacePaperSteps, writeOpen: () => stepsOpen, removePaper, removePaperSteps, fillPaperCountsSteps, syncSenseSkipSteps, markPaperFailed, recomputeStats, recomputeStatsSteps, recomputeAllStats, auditStatsSteps, writeSenseAnnotations, annotatedPapers, rehomePlans, writeSenseMoves, writeSenseMisfits, writeNameMarks, writeSenseSwitches,
     syncEntries, syncEntriesSteps, indexedPapers, matchKeys, hasMatchKeys, applyMatchKeys, transcriptPapers, grammarFillPapers,
     papersWithTokensSteps, recentFrom, statEntryIds, dirtyEntryIds, pendingIndexes, pendingQueueIndexes, obsoleteIndexes, listsReady,
     setHeavyStep: fn => { heavyStep = fn ?? (() => false) }, warmIndexSteps,

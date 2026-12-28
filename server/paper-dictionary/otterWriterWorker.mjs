@@ -26,5 +26,5 @@ const writer = createOtterWriter({
   onActivity: activity => parentPort.postMessage({ event: 'activity', activity }),
 })
 serveWorkerOps({ port: parentPort, name: 'otter-writer', target: writer,
-  ops: ['reconcile', 'schedule', 'start', 'writeSenseAnnotations', 'writeSenseMisfits', 'planNameMarks', 'writeNameMarks', 'senseMoves', 'generation', 'memory'] })
+  ops: ['reconcile', 'schedule', 'start', 'writeSenseAnnotations', 'writeSenseMisfits', 'planNameMarks', 'writeNameMarks', 'planSenseSwitches', 'writeSenseSwitches', 'senseMoves', 'generation', 'memory'] })
 parentPort.postMessage({ event: 'ready' })

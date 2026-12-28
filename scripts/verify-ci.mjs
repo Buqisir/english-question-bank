@@ -558,6 +558,8 @@ const registry = {
   'scripts/verify-otter-sense-queue.mjs',
   'scripts/verify-otter-sense-misfits.mjs',
   'scripts/verify-otter-name-marks.mjs',
+  'scripts/verify-otter-sense-switches.mjs',
+  'scripts/verify-shared-form-review.mjs',
   'scripts/verify-otter-sense-moves.mjs',
   'server/paper-dictionary/otterAsyncLoad.test.mjs',
   'scripts/verify-sense-assets.mjs',
