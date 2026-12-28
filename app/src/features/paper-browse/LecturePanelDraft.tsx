@@ -1,6 +1,7 @@
 // 样稿（BUB-739）：讲评栏头、空状态、跟随卡片上的开关。不进 main，正式版另写。
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { NoteCard, Palette, X } from '../../icons'
+import { NoteCard, X } from '../../icons'
+import { EqbIcon } from '../../icons/EqbIcon'
 import { Button } from '../../shared-ui/Button.tsx'
 import { SegmentedField } from '../../shared-ui/OptionField.tsx'
 import { EmptyState } from '../../shared-ui/EmptyState.tsx'
@@ -13,10 +14,10 @@ const variant = new URLSearchParams(window.location.search).get('lec') ?? 'a'
 // 词汇显色：数是真的（词汇报告），超纲、3100 的颜色是真开关；长难句还没做，先占位。
 // 图标用图标库里的色盘（Owner 12-28 8:33 AM PT）；开着时反白：盘身涂实，三颗颜料挖空。
 const PALETTE_BODY = 'M10.628 4.262 C15.038 2.371 20.288 3.947 21.338 7.517 C22.388 10.877 20.078 14.027 16.613 14.027 C15.038 14.027 14.46 15.024 14.828 16.337 C15.342 18.174 13.778 20.642 11.573 20.537 C6.218 20.326 2.018 16.757 2.438 12.032 C2.753 8.776 6.008 6.152 10.628 4.262 Z'
+// 三颗颜料 1.05 → 1.7（Owner 12-28 8:45 AM PT：没选中时点太小）：16px 上点是线的 1.5 倍，和 Lucide、Phosphor、Remix 一样；两种状态外形、点都不变。
 function ColourIcon({ on }: { on: boolean }) {
-  if (!on) return <Palette size={16} aria-hidden="true" />
-  return <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" aria-hidden="true"><path d={PALETTE_BODY} />
-    <g fill="var(--eqb-color-paper, #fff)" stroke="none"><circle cx="6.95" cy="12.24" r="1.6" /><circle cx="10.84" cy="9.09" r="1.6" /><circle cx="16.09" cy="8.57" r="1.6" /></g></svg>
+  return <EqbIcon size={16} aria-hidden="true"><path d={PALETTE_BODY} fill={on ? 'currentColor' : 'none'} />
+    <g fill={on ? 'var(--eqb-color-paper, #fff)' : 'currentColor'} stroke="none"><circle cx="6.953" cy="12.242" r="1.7" /><circle cx="10.838" cy="9.091" r="1.7" /><circle cx="16.088" cy="8.567" r="1.7" /></g></EqbIcon>
 }
 type Kind = 'off' | 'sense'
 // 一次只看一类（Owner 12-28 8:19 AM PT）：打开先看超纲（只在 3100 的跟着标黄），点「生义」就换成生义。换篇、关了再开都记着。
