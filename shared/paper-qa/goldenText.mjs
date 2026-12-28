@@ -9,7 +9,7 @@
 
 import { looksLikeTitle } from './dataText.mjs'
 
-export const GOLDEN_TEXT_RULES_VERSION = 'golden-text-rules-v8'
+export const GOLDEN_TEXT_RULES_VERSION = 'golden-text-rules-v9'
 
 const LATIN = 'A-Za-z'
 const CJK = '\\u3400-\\u9fff'
@@ -54,8 +54,13 @@ const AFTER_WORD = String.raw`[0-5]\d${TIME_END}`
 const WITH_HALF_DAY = String.raw`(?:00|1[3-9]|[2-5]\d) ?(?:[ap]\.?m\b|o['’]clock\b)`
 /** The whole time, with the word that says it is one. */
 export const SPACED_CLOCK_TIME = new RegExp(`${TIME_WORD}${HOUR}${COLON}${AFTER_WORD}|${TIME_START}${HOUR}${COLON}${WITH_HALF_DAY}`, 'giu')
+// Hours of opening, 「8: 10-16: 00」: two times and a dash are not a score, even with no a.m. or p.m.
+const MINUTES = String.raw`[0-5]\d(?!\d)`
+const CLOCK = `${HOUR} ?: ?[0-5]\\d`
+const DASH = ' ?[-–—] ?'
 /** Its colon and the spaces only. */
-const SPACED_CLOCK_COLON = new RegExp(`(?<=${TIME_WORD}${HOUR})${COLON}(?=${AFTER_WORD})|(?<=${TIME_START}${HOUR})${COLON}(?=${WITH_HALF_DAY})`, 'giu')
+const SPACED_CLOCK_COLON = new RegExp(`(?<=${TIME_WORD}${HOUR})${COLON}(?=${AFTER_WORD})|(?<=${TIME_START}${HOUR})${COLON}(?=${WITH_HALF_DAY})`
+  + `|(?<=${TIME_START}${HOUR})${COLON}(?=${MINUTES}${DASH}${CLOCK})|(?<=${CLOCK}${DASH}${HOUR})${COLON}(?=${MINUTES})`, 'giu')
 
 // Each rule: id, level, pattern (global), message; optional `rendered` (only valid on text as
 // it is rendered: the renderer normalizes full-width gloss brackets, so raw data would misfire).
@@ -143,6 +148,14 @@ const TEXT_RULES = [
     message: '选项字母后缺空格，例如「A.Students’」' },
   { id: 'T3.time-colon-spacing', level: 'fail', pattern: SPACED_CLOCK_COLON,
     message: '时间冒号两侧多空格，例如「8 : 30」' },
+  { id: 'T3.space-after-currency', level: 'fail', pattern: /(?<=[$£€¥]) +(?=\d)/gu,
+    message: '货币符号和数字之间多了空格，例如「$ 300」' },
+  { id: 'T3.space-before-percent', level: 'fail', pattern: /(?<=\d) +(?=%)/gu,
+    message: '数字和 % 之间多了空格，例如「20 % off」' },
+  // 「his/ her」. A slash with a space on both sides (a line of verse, two long phrases) is left alone,
+  // and so is the slash that closes a phonetic, 「/ˈhæpi/ adj.」, 「/ˈaɪs kriːm/ noun」.
+  { id: 'T3.uneven-slash', level: 'fail', pattern: /(?<=[A-Za-z]{2})(?<!\/\S*|\/[^/\n]*[\u0250-\u02ff][^/\n]*)(?:\/ | \/)(?=[A-Za-z]{2})/gu,
+    message: '斜杠一边多了空格，例如「his/ her」' },
   { id: 'T3.no-space-after-percent', level: 'fail', pattern: new RegExp(`%(?=[${LATIN}])`, 'gu'),
     message: '% 后缺空格' },
   { id: 'T3.bullet-spacing', level: 'fail', pattern: /(?<=^|\s)[●•▪◆](?=\S)/gmu,
