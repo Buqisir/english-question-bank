@@ -75,7 +75,7 @@ import { PaperGroupSkeleton, Skeleton, SkeletonGate } from '../../shared-ui/Skel
 import { useDelayedBusy } from '../../shared-ui/useDelayedBusy.ts'
 import { pageNavigationStartedAt } from '../../components/pageShellMotion.ts'
 import { useRowReveal } from '../../shared-ui/useRowReveal.ts'
-import { Menu } from '../../shared-ui/Menu.tsx'
+import { Menu, type MenuEntry } from '../../shared-ui/Menu.tsx'
 import { fetchPaperVocabReport, type PaperVocabReport } from '../../services/paperDictionary.ts'
 import { Popover } from '../../shared-ui/Popover.tsx'
 import { StickyActionBar } from '../../shared-ui/StickyActionBar.tsx'
@@ -89,6 +89,7 @@ import { preloadPaperFonts } from '../../shared-ui/papersurface/preloadPaperFont
 import { clipMovedEvent, clipPlayer } from './clipPlayer'
 import { ListeningSegmentPlayer, listeningPlayerSwitchEvent } from './ListeningSegmentPlayer'
 import { PaperReviewControls } from './PaperReviewControls'
+import { canWithdrawPublication, usePendingPublication } from './PaperPendingPublication.tsx'
 import { useAuthLease, useCurrentUser, useIsOpenMode, useIsOwnerView } from '../../auth/AuthGate'
 import { capturePaperBrowseDraftRead, claimPaperBrowseBoot, claimPaperSheetBoot, paperSheetGroupsByPaper, paperSliceUrl,
   type PaperBrowseDraftClock, type PaperBrowseDraftRead } from '../../auth/paperBrowseBoot.ts'
@@ -696,6 +697,12 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   const boundOpenProducts = openProducts?.key === productTargetKey ? openProducts : null
   const inventory = boundOpenProducts?.pdfInventory ?? (boundOpenProducts && onOpenData ? null : undefined)
   const reviewSummary = boundOpenProducts?.productReview ?? (boundOpenProducts && onOpenData ? null : undefined)
+  // 「检查这份卷」那一块（待转正、回滚、已撤回的提示行；看未发布版本时的 PDF 选择）和 ⋯ 里的「撤回为软发布」共用这份状态。
+  const paperReviewKey = !embeddedReview && !openMode && (reviewRevision || (isOwnerView && canonicalConsumption?.publicationDigest && canonicalConsumption.sourceAssetVersion))
+    ? `${paperId}:${reviewRevision || canonicalConsumption?.publicationDigest}` : null
+  const pendingPublication = usePendingPublication(paperId, paperReviewKey)
+  // 记的是哪一版点了「撤回为软发布」，换卷、换版就自动不算数。
+  const [withdrawingKey, setWithdrawingKey] = useState<string | null>(null)
   const [notebookSelection, setNotebookSelection] = useState<(NotebookSelection & { sourceKey: string }) | null>(null)
   const [notebookReceipt, setNotebookReceipt] = useState<{ key: string; message: string; listen?: { paperId: string; questionId: string } } | null>(null)
   const [mistakeSelection, setMistakeSelection] = useState<(MistakeSelection & { sourceKey: string }) | null>(null)
@@ -3330,23 +3337,25 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   )
   // 「⋯ 做成字帖」（字帖二期）：这套卷的阅读原文、填好答案的全文、听力原文、范文在编辑器左边等着挑。
   const onMakeCopybook = props.onMakeCopybook
-  const copybookMenu = onMakeCopybook && !sheet ? (
-    <Menu
-      label="更多"
-      triggerSize="sm"
-      items={[{
-        key: 'copybook',
-        label: '做成字帖',
-        icon: <PaperLined size={16} aria-hidden="true" />,
-        href: copybookFromSourceHref(paperId),
-        onSelect: (event) => {
-          if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-          event.preventDefault()
-          onMakeCopybook(paperId)
-        },
-      }]}
-    />
-  ) : null
+  // 「撤回为软发布」（S7，Owner 2026-12-10）也收在这里，不在每张卷顶上常驻；只有 Owner 看首次公开的卷时才有。
+  const canWithdraw = Boolean(paperReviewKey) && canWithdrawPublication(pendingPublication, reviewRevision || undefined)
+  const moreItems: MenuEntry[] = []
+  if (onMakeCopybook && !sheet) moreItems.push({
+    key: 'copybook',
+    label: '做成字帖',
+    icon: <PaperLined size={16} aria-hidden="true" />,
+    href: copybookFromSourceHref(paperId),
+    onSelect: (event) => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+      event.preventDefault()
+      onMakeCopybook(paperId)
+    },
+  })
+  if (canWithdraw) moreItems.push({
+    key: 'withdraw', label: '撤回为软发布', tone: 'danger', description: '老师将看不到这张卷',
+    onSelect: () => setWithdrawingKey(paperReviewKey),
+  })
+  const moreMenu = moreItems.length ? <Menu label="更多" triggerSize="sm" items={moreItems} /> : null
   // 本卷词汇（獭獭第五期第一档）：考点词、熟词生义、短语等，能生成听写单、打印。
   const vocabularyHref = `?${new URLSearchParams({ view: 'paper-vocabulary', paperId, ...(version && { version }) })}`
   const topbarActionsSlot = !reviewRevision ? (
@@ -3382,7 +3391,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
         align="end"
         items={phonePdfMenuItems}
       />}
-      {copybookMenu}
+      {moreMenu}
       {/* 字段构件第二轮（2026-11-15）：原来是套了 .ghost-button 的原生下拉，换成 shared-ui/SelectField 小号（28，和旁边的小号键同高），
           标签「PDF 版本」只给读屏（原来是 aria-label，看得见的字没有）。用不了的版本服务器不列出来（usePaperPdfProducts 只拿到能用的），
           没有「为什么用不了」可写，所以用原生下拉，不用 OptionSelectField。 */}
@@ -3609,16 +3618,14 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
         onBack={onBackToWorkbench}
         actionsSlot={topbarActionsSlot}
       />}
-      {!embeddedReview && !openMode && (reviewRevision || (isOwnerView && canonicalConsumption?.publicationDigest && canonicalConsumption.sourceAssetVersion)) && <PaperReviewControls
-        key={`${paperId}:${reviewRevision || canonicalConsumption?.publicationDigest}`}
+      {paperReviewKey && <PaperReviewControls
+        key={paperReviewKey}
         paperId={paperId}
-        paperName={displayTitle}
         revisionId={reviewRevision || undefined}
+        pendingPublication={pendingPublication}
+        withdrawing={withdrawingKey === paperReviewKey}
         initialReview={reviewSummary}
         initialInventory={inventory}
-        publication={!reviewRevision && canonicalConsumption?.publicationDigest && canonicalConsumption.sourceAssetVersion
-          ? { publicationDigest: canonicalConsumption.publicationDigest, sourceAssetVersion: canonicalConsumption.sourceAssetVersion }
-          : undefined}
       />}
       {/* 等待第四轮（2026-11-15）：下载 PDF 等过 10 秒，在报错那一行的位置多说一句（键上的图标照旧自己演）。
           10 秒内什么都不加；这一行出来会把卷面往下推一行，见 migrate-waiting-4/README.md。 */}

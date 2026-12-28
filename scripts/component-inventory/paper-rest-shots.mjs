@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 // 整卷预览剩下的按钮换构件前后对照（构件厂第 4 步第九页）：顶栏「PDF Screen」链接，以及顶栏下面那排
-// 「检查这份卷」（PaperReviewControls：复制试卷信息、刷新、刷新 PDF 版本、查看 PDF）。拍静止、悬停、键盘焦点，
+// 「检查这份卷」（PaperReviewControls：刷新、刷新 PDF 版本、查看 PDF）。拍静止、悬停、键盘焦点，
 // 宽屏 1440 和窄屏 390；量出位置和实算样式。
 //
 // 这几个键在清点用的本地网站里平时出不来，脚本拦了几个接口让它们出现（只在截图里，站点不改）：
 // - PDF 版本清单（/api/exports/papers/…/products）：本地网站没有 PDF 产品，接口报错，「PDF Screen」不出现。
 //   这里照请求里的发布摘要回两款版本。
 // - 卷的来源版本（consumption 里的 sourceAssetVersion）：本地数据是空的，「检查这份卷」那排不出现。这里补成 1。
-// - 审阅线程（/api/import-reviews/…/product-review）：回 404，于是出「复制试卷信息」和出错时的「刷新」。
+// - 审阅线程（/api/import-reviews/…/product-review）：回 404，于是出出错时的「刷新」。
 // - 审阅预览（?reviewRevision=rev-shot）：本地网站没有导入审阅数据。这里把审阅预览的卷和 consumption
 //   接口换成同一份卷的正常数据；PDF 版本清单一次让它报错（出「刷新 PDF 版本」），一次让它回两款（出下拉框和「查看 PDF」）。
 //
@@ -144,7 +144,7 @@ try {
     }
     await login(page, rig.base)
 
-    // 1. 正常整卷预览：顶栏有「PDF Screen」，顶栏下面是「检查这份卷」（复制试卷信息、出错时的刷新）
+    // 1. 正常整卷预览：顶栏有「PDF Screen」，顶栏下面是「检查这份卷」（出错时的刷新）
     await step('paper', async () => {
       await page.goto(rig.base + PAPER); await page.locator(REVIEW).waitFor({ timeout: 60000 }); await settle(page, 2500); await blur(); await park()
       await page.screenshot({ path: path.join(OUT, `page${suffix}.png`) })
@@ -156,7 +156,6 @@ try {
       rec.reviewBox = await page.evaluate(measure, REVIEW)
       if (!suffix) {
         await step('pdf-screen', () => hoverFocus('pdf-screen', bar.getByRole('link', { name: 'PDF Screen' }), topbarShot, TOPBAR_ITEMS))
-        await step('copy', () => hoverFocus('copy', page.locator(REVIEW).getByRole('button', { name: '复制试卷信息' }), reviewShot, REVIEW_ITEMS))
         await step('refresh', () => hoverFocus('refresh', page.locator(REVIEW).getByRole('button', { name: '刷新', exact: true }), reviewShot, REVIEW_ITEMS))
       }
     })
