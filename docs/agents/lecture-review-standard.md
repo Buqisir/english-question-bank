@@ -45,7 +45,7 @@
 
 ## 口吻参考
 
-- 讲句子结构照[语法讲法标准](../product/grammar-conventions.md)，同一个现象全站一种讲法
+- 讲到句子结构时照[语法讲法标准](../product/grammar-conventions.md)。复核时发现讲法和它不一样要提出来：讲错了算必改，叫法不同算建议
 - [教学讲评写法](../../.agents/skills/importing-nck1-papers/reference/teaching-analysis-style-v1.md)
 - [听力](../../prompts/listening-analysis-v1.md)、[阅读四选一](../../prompts/reading-choice-analysis-v1.md)、[七选五](../../prompts/seven-choices-analysis-v1.md)、[完形](../../prompts/cloze-analysis-v1.md)、[语法填空](../../prompts/grammar-fill-analysis-v1.md)
 - [应用文](../../prompts/application-writing-model-answer-v4.md)、[读后续写](../../prompts/continuation-writing-model-answer-v3.md)
