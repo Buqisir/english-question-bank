@@ -276,6 +276,15 @@ test('made once but not for the version online is not waiting for the batch', as
   assert.deepEqual(statuses(await sheetOf(site, { local: { packChecks: [] } })), ['缺', '缺', '缺'], 'what cannot be read')
 })
 
+test('a pack taken down because its check failed says why, and is not built again', async () => {
+  const site = server()
+  site.routes[`/api/import-agent-reviews/papers/${paperId}/pdf-upgrade-pack`].pack.status = 'disabled'
+  const sheet = await sheetOf(site, { local: { packChecks: [{ packSha256: 'pack-1', problems: ['核查没跑成：x'], warnings: [] }] } })
+  assert.equal(partOf(sheet, 'pdfs', '新款无听力大字').reason, '核查不过，已停用：核查没跑成：x')
+  assert.deepEqual([sheet.complete, doneSheetFixes(sheet)], [false, []])
+  assert.match(partOf(await sheetOf(site, { local: { packChecks: [] } }), 'pdfs', '新款无听力大字').reason, /没启用（disabled）/u)
+})
+
 // The new PDFs mostly come the night after the walk (BUB-627).
 test('new PDFs nobody checked, or built again since, are not done; done-check checks them', async () => {
   const site = server()

@@ -103,6 +103,7 @@ import { LOOK_REQUEST_FILE, LOOK_RESULT_FILE, walkLookItem } from '../paper-walk
 import { checkOnlinePack } from '../paper-walk/block-pdf.mjs'
 import { DONE_SHEET_FILE, buildDoneSheet, doneSheetFixes, doneSheetHeadline, doneSheetTable } from './lib-done-sheet.mjs'
 import { recordGaps } from '../paper-dictionary/vocab-report/pending.mjs'
+import { checkIssuedPack, issuePack, packSettled, packUnjudged } from './lib-pdf-upgrade-pack.mjs'
 import { expireDoneSheet, onlineSession, readDoneDecisions, readLocal, readOnline, readOnlinePassages, readOnlineRevision } from './lib-done-sheet-read.mjs'
 import { FINDING_DECISION_FORMAT, advanceLectureReview, findingLines, lectureReviewerCount, lectureReviewPrompt, reviewerFile } from './lib-lecture-review.mjs'
 import { LISTENING_LECTURE_GROUP, advanceListeningLectureReview, listeningDraftDigest, listeningLectureReviewers, listeningLectureStop, repairsOnlineVersion } from './lib-listening-lecture-review.mjs'
@@ -3312,20 +3313,41 @@ async function softPublish(ctx) {
   setNext(nextFeed, `node scripts/import-pipeline/fast-import.mjs walk ${ctx.paperId}`)
 }
 
-// Whether this flow may build the three new PDFs by itself. Off unless EQB_AUTO_PDF_PACK=1: until
-// BUB-553 C is accepted, PDFs are built 0:00-2:30 PT only (2026-12-23, some 180 repaired papers were
-// about to build theirs by day). Only the first version ever online, even when on: a repaired version's pack
-// starts active, which would put back a pack the PDF thread had held; that thread builds those.
+// Whether this flow may build the three new PDFs by itself: only with EQB_AUTO_PDF_PACK=1. The memory check
+// passed on 2026-12-28 (BUB-553); the default stays off until the first 5 papers built this way have been
+// watched. Only the first version ever online, even when on: a repaired version's pack starts active, which
+// would put back a pack the PDF thread had held; that thread builds those.
 export function autoPdfPack(state, revisionId, env = process.env) {
   return env.EQB_AUTO_PDF_PACK === '1' && Boolean(revisionId) && state.data.softPublishRevisionId === revisionId
     && state.steps['soft-publish']?.result?.versionName === 'v1'
+}
+
+// Checks the pack online for this version and takes it down when the check fails or does not run.
+const packCheckOf = (ctx, revisionId, get) => {
+  const dir = path.join(ctx.fast, 'pack-check')
+  rmSync(dir, { recursive: true, force: true })
+  return { dir,
+    check: async () => {
+      const read = get ?? await onlineSession({ origin: target.origin })
+      return checkOnlinePack({ paperId: ctx.paperId, revisionId, listening: hasListening(ctx), dir, getFile: read.file, getJson: jsonFrom(read) })
+    },
+    disable: () => run(ctx, 'pdf-upgrade-pack-disable', cli('pdf-upgrade-pack.mjs', ctx.paperId, '--disable', '--revision', revisionId), { review: true }) }
+}
+const jsonFrom = get => async url => { const { status, body } = await get(url); if (status !== 200) throw new Error(`HTTP ${status}`); return body }
+
+function sayPackResult(ctx, { ok, held, warning, warnings = [] }, command) {
+  const sheet = path.relative(root, path.join(ctx.fast, 'pack-check/sheet.png'))
+  if (ok) say(`新三款 PDF 已按这一版出好，核查过了${warnings.length ? `，${warnings.length} 处要看（${warnings.join('；')}）` : ''}；总览图 ${sheet}`)
+  else if (held) say(`⚠ 新三款 PDF 核查不过，已停用，读者看旧款（不挡走查，把原因报给 PDF 线程，不要直接重出）：${warning}`)
+  else if (held === false) say(`⚠⚠ 新三款 PDF 核查不过，而且没停用成，马上运行：${command} --disable\n${warning}`)
+  else say(`⚠ 新三款 PDF 没出（不挡走查，之后补）：${command}\n${warning}`)
 }
 
 // The three new PDFs (BUB-524) belong to one online version. Warn only.
 async function buildPdfUpgradePack(ctx, revisionId) {
   if (!autoPdfPack(ctx.state, revisionId)) return
   const command = `node scripts/import-pipeline/pdf-upgrade-pack.mjs ${ctx.paperId}`
-  if (ctx.state.data.pdfUpgradePack?.ok && ctx.state.data.pdfUpgradePack.revisionId === revisionId) return
+  if (packSettled(ctx.state.data.pdfUpgradePack, revisionId)) return
   const record = fields => {
     ctx.state.data.pdfUpgradePack = { ...fields, revisionId, at: new Date().toISOString() }
     save(ctx)
@@ -3335,14 +3357,10 @@ async function buildPdfUpgradePack(ctx, revisionId) {
     say(`⚠ 新三款 PDF 没出（这台机器没有走查账号）。请在云端会话运行：${command}`)
     return
   }
-  try {
-    await run(ctx, 'pdf-upgrade-pack', cli('pdf-upgrade-pack.mjs', ctx.paperId), { review: true })
-    record({ ok: true })
-    say('新三款 PDF 已按这一版出好')
-  } catch (error) {
-    record({ ok: false, warning: tail(error.message, 3) })
-    say(`⚠ 新三款 PDF 没出（不挡走查，之后补）：${command}\n${tail(error.message, 3)}`)
-  }
+  record({ ok: false, pending: true, warning: '开始出包，还没有结果' }) // so a later done-check knows whose pack it finds
+  const result = await issuePack({ build: () => run(ctx, 'pdf-upgrade-pack', cli('pdf-upgrade-pack.mjs', ctx.paperId, '--revision', revisionId), { review: true }), ...packCheckOf(ctx, revisionId) })
+  record(result)
+  sayPackResult(ctx, result, command)
 }
 
 // 听力省流量音轨（F2）：软发布之后卷子才能被导题账号看到，这时从 playback.mp3 转 Opus 24k（苹果以外）
@@ -3539,11 +3557,18 @@ const DONE_FIXES = {
   cards: ['阅读小卡', uploadReadingCards],
   pdfPack: ['新三款 PDF', (ctx, { online }) => { delete ctx.state.data.pdfUpgradePack; return buildPdfUpgradePack(ctx, online.revisionId) }],
   packCheck: ['新三款 PDF 核查', async (ctx, { get, online }) => {
+    // Built by this flow but never judged: the same rule as right after the build. Any other pack is only reported.
+    if (packUnjudged(ctx.state.data.pdfUpgradePack, online.revisionId)) {
+      const result = await checkIssuedPack(packCheckOf(ctx, online.revisionId, get))
+      ctx.state.data.pdfUpgradePack = { ...result, revisionId: online.revisionId, at: new Date().toISOString() }
+      sayPackResult(ctx, result, `node scripts/import-pipeline/pdf-upgrade-pack.mjs ${ctx.paperId}`)
+      return
+    }
     const dir = path.join(ctx.fast, 'pack-check')
     rmSync(dir, { recursive: true, force: true })
     const { status, reason, problems, warnings } = await checkOnlinePack({ paperId: ctx.paperId, publicationDigest: online.publicationDigest, dir, getFile: get.file,
       listening: online.groups.some(({ groupType }) => groupType === 'listening') || Boolean(online.audio),
-      getJson: async url => { const { status: code, body } = await get(url); if (code !== 200) throw new Error(`HTTP ${code}`); return body } })
+      getJson: jsonFrom(get) })
     say(`新三款 PDF 核查：${status === 'ran' ? `${reason}，${problems.length} 处问题，${warnings.length} 处要看；总览图 ${path.relative(root, path.join(dir, 'sheet.png'))}` : reason}`)
   }],
 }

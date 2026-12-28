@@ -1,10 +1,12 @@
 // BUB-530：一份卷升级包的自动核查（核查清单见 check-pack.md 第 1 部分）；走查也用它（BUB-627）。
 // 输入：目录里的 noListening8.pdf / listening8.pdf / listeningComfort.pdf 和制作接口的回包
-// （pageCounts、tiers）。输出 { pass, problems, warnings, pages }，并生成总览图 sheet.png
+// （pageCounts、tiers；有 plans 时一并核分页规则）。输出 { pass, problems, warnings, pages }，并生成总览图 sheet.png
 // 给 Agent 目看（清单第 2 部分）。只读本地文件。
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, readFileSync, readdirSync, rmSync } from 'node:fs'
 import path from 'node:path'
+import { checkPlans } from './check-plan.mjs'
+import { readPages, splitTitles } from './check-title-split.mjs'
 
 const EXPECT = {
   // 版次 → 允许的阶梯级 → 允许的页数
@@ -68,6 +70,15 @@ export function checkPack(dir, built) {
         if (words < 15 && cjk < 40) problems.push(`${edition} 第 ${page} 页几乎是空的（${words} 词、${cjk} 个汉字）`)
       }
     }
+  }
+  // 只列为要看（指导线程 2026-12-28）：不好看，但停用会退回旧三款，更差。
+  for (const edition of editions) {
+    for (const { page, text } of splitTitles(readPages(path.join(dir, `${edition}.pdf`)))) warnings.push(`${edition} 第 ${page} 页页底的标题「${text}」和下一页的表格或图分开了`)
+  }
+  if (built.plans !== undefined) {
+    const rules = checkPlans(built.plans)
+    problems.push(...rules.problems.map(problem => `${problem.class}：${problem.detail}`))
+    warnings.push(...rules.warnings)
   }
   contactSheet(dir, editions)
   return { pass: problems.length === 0, problems, warnings, pages }

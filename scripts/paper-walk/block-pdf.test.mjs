@@ -24,6 +24,10 @@ test('only an active pack of this version is checked, and the record names it', 
     assert.deepEqual(await run(pack()), { status: 'ran', reason: 'noListening8 8 页', problems: [], warnings: ['阶梯级 strict'] })
     assert.equal(fetched.length, 1)
     assert.equal(JSON.parse(readFileSync(path.join(dir, PACK_CHECK_FILE), 'utf8')).packSha256, 'pack-1')
+    const published = (revisionId) => checkOnlinePack({ paperId: 'p', revisionId, listening: false, dir, getFile: async () => {},
+      getJson: async () => ({ ...pack(), source: { publicationDigest: 'd1', revisionId: 'rev-1' } }), check: (_, built) => ({ problems: built.plans ? [] : ['no plans'], warnings: [], pages: {} }) })
+    assert.deepEqual([(await published('rev-1')).status, (await published('rev-1')).problems], ['ran', []])
+    assert.equal((await published('rev-0')).reason, '线上已经换成别的版本')
     assert.deepEqual((await run(pack(), true)).problems, ['本卷有听力，却没有带听力的两款'])
   } finally { rmSync(dir, { recursive: true, force: true }) }
 })

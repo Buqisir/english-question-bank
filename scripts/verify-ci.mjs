@@ -180,6 +180,8 @@ const importPipelineUnitChecks = [
   'scripts/import-pipeline/lib-source-headings.test.mjs',
   'scripts/paper-walk/look.test.mjs',
   'scripts/paper-walk/block-pdf.test.mjs',
+  'scripts/paper-walk/check-pack.test.mjs',
+  'scripts/import-pipeline/lib-pdf-upgrade-pack.test.mjs',
   'scripts/import-pipeline/ocr-reference-continuation.test.mjs',
   'scripts/import-pipeline/ocr-reference-figures.test.mjs',
   'scripts/import-pipeline/materialization-presentation.test.mjs',

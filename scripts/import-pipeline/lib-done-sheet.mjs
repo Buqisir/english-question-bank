@@ -143,6 +143,9 @@ function pdfParts({ online, paperId, local }) {
   if (online.groups.some(({ groupType }) => ANALYSIS_FILES[groupType])) {
     frozen.push(pdfs.unread ? unread('解析 PDF', pdfs.unread) : part('解析 PDF', ...(pdfs.analysisAvailable ? [OK] : [MISSING, '线上这一版没有'])))
   }
+  // An import takes down the pack it built when the check fails; the check says why (BUB-553).
+  const failed = pack.sha256 && local.packChecks.find(({ packSha256 }) => packSha256 === pack.sha256)?.problems
+  const held = failed?.length ? failed : null
   const blocks = BLOCK_PDF_EDITIONS.map(edition => {
     const name = `新款${FROZEN_PAPER_PDF_PRODUCTS[edition]}`
     if (!listening && edition !== 'noListening8') return part(name, NOT_NEEDED, '本卷没有听力')
@@ -150,8 +153,8 @@ function pdfParts({ online, paperId, local }) {
     if (pack.publicationDigest !== online.publicationDigest) return part(name, MISSING, '查的时候线上换了版本，重查一次', { unread: true })
     // The server only shows the pack of the version online; a check on this machine tells there was an earlier one.
     const never = !pack.pageCounts && !local.packChecks.length
-    if (!pack.pageCounts?.[edition]) return part(name, MISSING, `没有按线上这一版出（PDF 时段运行 node scripts/import-pipeline/pdf-upgrade-pack.mjs ${paperId}）`, { fix: 'pdfPack', ...(never ? { batch: true } : {}) })
-    return pack.status === 'active' ? part(name, OK) : part(name, MISSING, `出了但没启用（${pack.status}）`)
+    if (!pack.pageCounts?.[edition]) return part(name, MISSING, `没有按线上这一版出（运行 node scripts/import-pipeline/pdf-upgrade-pack.mjs ${paperId}）`, { fix: 'pdfPack', ...(never ? { batch: true } : {}) })
+    return pack.status === 'active' ? part(name, OK) : part(name, MISSING, held ? `核查不过，已停用：${list(held)}` : `出了但没启用（${pack.status}）`)
   })
   return [...frozen, ...blocks, ...packCheckParts({ online, local })]
 }
