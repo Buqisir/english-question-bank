@@ -9,7 +9,7 @@
 
 import { looksLikeTitle } from './dataText.mjs'
 
-export const GOLDEN_TEXT_RULES_VERSION = 'golden-text-rules-v6'
+export const GOLDEN_TEXT_RULES_VERSION = 'golden-text-rules-v7'
 
 const LATIN = 'A-Za-z'
 const CJK = '\\u3400-\\u9fff'
@@ -118,6 +118,15 @@ const TEXT_RULES = [
     message: '疑似逗号后面另起了一句（He、Then 可能是人的姓）' },
   { id: 'T7.capital-after-quoted-comma', level: 'fail', pattern: /(?<=[a-z],” )(?=(?:He|She|It|We|They) [a-z])/gu,
     message: '引语以逗号结尾，后面的 He、She、It 改小写；是姓 He 的不改' },
+  { id: 'T3.uneven-ampersand', level: 'fail', pattern: /(?<=[A-Za-z0-9])(?:& | &)(?=[A-Za-z0-9])/gu,
+    message: '& 两边空格不齐，例如「Breathe& Think」' },
+  { id: 'T7.stop-before-said', level: 'fail',
+    // 「them or us.” says Michael」. 「Maria. Tora adds」 has no quote mark, and 「…,” he said. “」 has a comma.
+    pattern: /(?<=[a-z0-9)])\.(?=” (?:says?|said|explains?|explained|adds?|added)\b)/gu,
+    message: '引语后面接 says、said，引号里的句号应是逗号' },
+  { id: 'T7.stop-before-name-said', level: 'candidate',
+    pattern: /(?<=[a-z0-9)])\.(?=” (?:He|She|I|(?:(?:Mr|Mrs|Ms|Dr|Prof)\.? )?[A-Z][a-z]+) (?:says|said|explains|explained|added)(?! that\b)[^“”]{0,30}\.)/gu,
+    message: '疑似引语后面接「某人 said」，引号里的句号应是逗号' },
   { id: 'T3.space-before-punctuation', level: 'fail',
     // "the __47__ ." – a space before a closing English mark (also after a blank's number).
     // A spaced ellipsis 「But . . . it」 is how some books print it.

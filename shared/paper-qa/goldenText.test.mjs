@@ -95,6 +95,17 @@ test('BUB-679: spaces and stops misplaced around quotes, brackets and addresses'
   }
 })
 
+test('BUB-679: uneven ampersands, and a full stop before says or said', () => {
+  for (const [text, id] of [
+    ['Stop, Breathe& Think Kids', 'T3.uneven-ampersand'], ['Bike Rental &Guided Tours', 'T3.uneven-ampersand'],
+    ['“It’s them or us.” says Michael Massimi.', 'T7.stop-before-said'], ['“That kid would not have lived.” said the chief.', 'T7.stop-before-said'],
+    ['“It is almost like art.” Yuan said.', 'T7.stop-before-name-said'], ['“It will hatch soon.” She said gently.', 'T7.stop-before-name-said'],
+    ['“We cannot be causing drought.” Dr. Krauss says.', 'T7.stop-before-name-said'],
+  ]) assert.deepEqual(ids(checkGoldenText(text)), [id], text)
+  for (const text of ['Blues & Soul', 'R&B and Q&A', '“Yes,” says Michael.', '“It’s about hope.” Gloria said that even now it helps.', '“It can occur.” Dalton added, “When we meet, we talk.”',
+    'He said it was a “joke.” Then he left.', '“Is it?” said Tom.']) assert.deepEqual(ids(checkGoldenText(text)), [], text)
+})
+
 test('a quote mark facing the wrong way is a reminder', () => {
   for (const text of ['the expense of the” speaking. “It is', 'spoken longer. “On the other hand', 'said. Climate change can be solved.”', 'He said, “Turn! “Robert is best.”']) {
     assert.equal(checkQuoteDirection(text).length, text.startsWith('spoken') ? 0 : 1, text)
