@@ -33,7 +33,7 @@ export function MarkRowsDraft({ counts, vocabOn, onVocab, cards }: { counts: { o
       {kind === 'off'
         ? <p><span data-kind="off"><i aria-hidden="true" />超纲 {counts.off}</span><span data-kind="late"><i aria-hidden="true" />3100 {counts.late}</span>
           {counts.max !== undefined && <small data-over={counts.share! > counts.max || undefined}>占 <b>{counts.share}%</b>，真题最多 {counts.max}%</small>}</p>
-        : <p><span data-kind="sense"><i aria-hidden="true" />熟词生义 {counts.sense}</span><small>点词看这里的意思</small></p>}
+        : <p><span data-kind="sense"><i aria-hidden="true" />熟词生义 {counts.sense}</span><small>双击词看这里的意思</small></p>}
     </div>}
     <Button tone="quiet" size="md" className="pb-dock-row pb-dock-mark" disabled title="还没做，先占个位置" icon={<MarkIcon on={false} />}>长难句</Button>
     {cards > 0 && <Button tone="quiet" size="md" className="pb-dock-row pb-dock-mark" selected={card} aria-pressed={card} onClick={() => setCard(!card)}
