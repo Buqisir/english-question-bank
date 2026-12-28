@@ -422,12 +422,11 @@ try {
   }))
   const clauseBubble = await bubbleState()
   check('clicking a clause label explains it in the detail row', clauseBubble && clauseBubble.inDetailRow && clauseBubble.body === '修饰 decision；which 在从句中作主语', JSON.stringify(clauseBubble))
-  await page.waitForFunction(() => getComputedStyle(document.querySelector('.sa-legend')).visibility === 'hidden', null, { timeout: 1000 }).catch(() => {})
   const shared = await page.evaluate(() => {
-    const [row, legend, bubble, text] = ['.sa-detail-row', '.sa-legend', '.sa-bubble-docked > *', '.sa-analysis-scroll'].map((item) => document.querySelector(item))
-    return { legend: getComputedStyle(legend).visibility, left: Math.round(bubble.getBoundingClientRect().left - row.getBoundingClientRect().left), edge: Math.round(row.getBoundingClientRect().left - text.getBoundingClientRect().left) }
+    const [legend, bubble] = ['.sa-legend', '.sa-bubble-docked'].map((item) => document.querySelector(item).getBoundingClientRect())
+    return { seen: getComputedStyle(document.querySelector('.sa-legend')).visibility, lit: [...document.querySelectorAll('.sa-legend-part[data-current]')].map((node) => node.textContent).join(), gap: Math.round(bubble.left - legend.right), lines: Math.round(bubble.height / 22) }
   })
-  check('the legend gives its whole row to the explanation, which starts at the text edge', shared.legend === 'hidden' && shared.left === 0, JSON.stringify(shared))
+  check('the legend stays put with the matching line lit, and the explanation sits to its right in at most two lines', shared.seen === 'visible' && shared.lit === '定语' && shared.gap >= 12 && shared.gap <= 24 && shared.lines <= 2, JSON.stringify(shared))
   check('the explanation never covers the words and stays inside the card', clauseBubble && clauseBubble.covers === 0 && clauseBubble.inside, JSON.stringify(clauseBubble))
   check('the clause is focused, its head is related and its label is current', focused.decision === 'related' && focused.current.join() === '定语从句', JSON.stringify(focused))
   check('the translation highlights the clause', focused.hit === '原定于上周做出的', focused.hit)
@@ -830,7 +829,9 @@ try {
   // 呈现（card-rules.md 第 2 节）：每句、每个能点的地方，在电脑和手机宽度下各走一遍。
   await page.emulateMedia({ reducedMotion: 'reduce' })
   const sweep = (ids) => page.evaluate(async (samples) => {
-    const found = { arrows: [], overlaps: [], strays: [], names: [], still: [], fonts: [], frame: [] }
+    const found = { arrows: [], overlaps: [], strays: [], names: [], still: [], fonts: [], frame: [], legend: [] }
+    const legendSpot = {}
+    const sampleOf = (at) => at.split(' ')[0]
     const settle = async (frames) => { for (let index = 0; index < frames; index += 1) await new Promise((done) => requestAnimationFrame(done)) }
     const all = (query) => [...document.querySelectorAll(`.paper-sentence-analysis ${query}`)]
     const box = (node) => { const { left, right, top, bottom } = node.getBoundingClientRect(); return { left, right, top, bottom, node } }
@@ -867,6 +868,14 @@ try {
       marks.forEach((mark, index) => {
         if (text.some((word) => meet(mark, word)) || marks.slice(index + 1).some((other) => meet(mark, other))) found.overlaps.push(`${at} ${mark.node.textContent}`)
       })
+      for (const line of all('.sa-underline')) {
+        const ink = line.getBoundingClientRect()
+        if (marks.some((mark) => mark.left < ink.right && mark.right > ink.left && mark.top < ink.bottom + 2 && mark.bottom > ink.top - 1)) found.overlaps.push(`${at} 压住划线`)
+      }
+      const place = all('.sa-legend')[0].getBoundingClientRect()
+      const spot = [place.left, place.top - all('.sa-detail-row')[0].getBoundingClientRect().top].map(Math.round).join()
+      if (legendSpot[sampleOf(at)] === undefined) legendSpot[sampleOf(at)] = spot
+      if (legendSpot[sampleOf(at)] !== spot || getComputedStyle(all('.sa-legend')[0]).visibility !== 'visible') found.legend.push(at)
       for (const label of labels) {
         if (label.token === undefined) continue
         const own = text.find((word) => word.token === label.token)
@@ -881,7 +890,7 @@ try {
       }
       if (!resting && !at.includes('难点')) {
         const focus = document.querySelector('.paper-sentence-analysis .sa-sentence').dataset.saFocus
-        const lit = all('.sa-detail-row:not(:has(.sa-bubble-docked)) .sa-legend-part[data-current]').length
+        const lit = all('.sa-bubble-docked').length ? 0 : all('.sa-legend-part[data-current]').length
         if (focus !== 'main' && !all(`[data-sa-label="${focus}"]`).length && lit !== 1 && !all('.sa-bubble-docked .sa-bubble-title, .paper-sentence-analysis .sa-flag[data-current]').length) found.names.push(at)
       }
       const pane = all('.sa-analysis-scroll')[0]
@@ -939,11 +948,12 @@ try {
     const seen = await sweep(['core-main', 'relative-layers', 'split-predicate', 'cleft', 'dummy-it', 'object-complement', 'uncertain-modifier'])
     const say = (list) => `${list.length} 处：${list.slice(0, 4).join('；')}`
     check(`${width} 宽：连线不穿过词和标签，也不相交`, seen.states > 50 && !seen.arrows.length, `${seen.states} 种状态，${say(seen.arrows)}`)
-    check(`${width} 宽：标签不压词、不互相压`, !seen.overlaps.length, say(seen.overlaps))
+    check(`${width} 宽：标签不压词、不压划线、不互相压`, !seen.overlaps.length, say(seen.overlaps))
     check(`${width} 宽：每个标签都贴着自己的词，不比别的行远`, !seen.strays.length, say(seen.strays))
     check(`${width} 宽：点中的成分总有名字，在胶囊上、说明栏开头或图例上亮着`, !seen.names.length, say(seen.names))
     check(`${width} 宽：点中成分不添胶囊、不挪胶囊`, !seen.still.length, say(seen.still))
     check(`${width} 宽：句子区不用滚，讲解不被切`, !seen.frame.length, say(seen.frame))
+    check(`${width} 宽：图例一直在原处`, !seen.legend.length, say(seen.legend))
     check(`${width} 宽：整张卡只有 12 / 13 / 14 三档字号`, !seen.fonts.length, say(seen.fonts))
   }
   await page.setViewportSize({ width: 344, height: 900 })

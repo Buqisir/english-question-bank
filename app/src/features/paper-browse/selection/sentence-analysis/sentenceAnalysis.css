@@ -998,29 +998,30 @@ from { opacity: 0; }
 
 .sa-head > .sa-kicker, .sa-head-actions { flex-shrink:0; }
 
-/* 句子下面只有这一行。没点时放图例，点中后有话要讲就让开、整行给讲解，关掉就回来；两样叠在同一格，
-   卡不变高，宽窄都一样（规范见 spec「说明栏」）。 */
+/* 句子下面这一行：图例常驻在左，讲解在右、放不下折成两行。点什么都不收图例，两边都不挪
+   （Owner 2026-12-27：图例和讲解来回换「太跳了」）。高度按这一句最长的讲解留好，卡不变高。 */
 .sa-detail-row {
-  display: grid;
+  display: flex;
   align-items: center;
+  gap: 20px;
   margin: 0 0 8px;
 }
-.sa-detail-row > * { grid-area: 1 / 1; min-width: 0; }
 .sa-detail-row > .sa-legend {
-  justify-self: start;
-  z-index: 1;
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
   /* 图例键左边留白 8，往左让出来，字贴齐正文左缘。 */
   margin: 0 0 0 -8px;
-  /* 回来时等讲解先淡下去。 */
-  transition: opacity var(--sa-read) var(--sa-ease-read) var(--sa-fast);
 }
-/* 让开时先走一步，讲解再淡进来，两行字不叠在一起。 */
-.sa-detail-row:has(.sa-bubble-docked) > .sa-legend {
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity var(--sa-micro) var(--sa-ease-hover), visibility var(--sa-micro) var(--sa-ease-hover);
+/* 一句讲解和图例的名字站在同一条线上（名字下面还有一道线，所以往上 3）。 */
+.sa-detail-row > .sa-detail-slot { position: relative; top: -3px; }
+@media (max-width: 679px) {
+  /* 并排太窄：图例一行，讲解在它下面，同样都不挪。 */
+  .sa-detail-row { display: block; }
+  .sa-detail-row > .sa-detail-slot { top: 0; }
 }
 .sa-detail-slot {
+  flex: 1 1 0;
+  min-width: 0;
   display: flex;
   /* Fit a short explanation and its action; longer content scrolls from the top.
      The card sets the height per sentence (detailSpace.ts); 74px is the cap. */

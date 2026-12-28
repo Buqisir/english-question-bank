@@ -314,7 +314,7 @@ export function SentenceAnalysisCard({
           ) : null}
           </div>
           <div className="sa-detail-row">
-            <GrammarLegend analysis={shown || ready} scopeId={scopeId} selected={selectedRole}
+            <GrammarLegend sentence={ready} analysis={shown || ready} scopeId={scopeId} selected={selectedRole}
               focused={interaction.focus.kind === 'unit' ? interaction.focus.unitId : null}
               onSelect={(role) => send({ type: 'role', role })} />
             <div ref={setDetailHost} className="sa-detail-slot" />
