@@ -9,7 +9,7 @@
 
 import { looksLikeTitle } from './dataText.mjs'
 
-export const GOLDEN_TEXT_RULES_VERSION = 'golden-text-rules-v7'
+export const GOLDEN_TEXT_RULES_VERSION = 'golden-text-rules-v8'
 
 const LATIN = 'A-Za-z'
 const CJK = '\\u3400-\\u9fff'
@@ -120,10 +120,17 @@ const TEXT_RULES = [
     message: '引语以逗号结尾，后面的 He、She、It 改小写；是姓 He 的不改' },
   { id: 'T3.uneven-ampersand', level: 'fail', pattern: /(?<=[A-Za-z0-9])(?:& | &)(?=[A-Za-z0-9])/gu,
     message: '& 两边空格不齐，例如「Breathe& Think」' },
+  { id: 'T3.apostrophe-gap', level: 'fail', pattern: /(?<=[A-Za-z0-9])['’] s\b/gu,
+    message: '撇号和 s 之间多了空格，例如「50’ s」' },
+  { id: 'T3.year-comma-join', level: 'fail', pattern: /\b(?:19|20)\d\d,(?=\d{1,2}-)/gu,
+    message: '年份后面的逗号少空格，例如「1901,19-year-old」' },
+  { id: 'T7.missing-stop-after-quote', level: 'candidate',
+    pattern: /(?<=[a-z]{2})(?=” (?:It|He|She|They|We|This|Soon|Then|But|When|As|After|Another) [a-z])/gu,
+    message: '疑似引语结尾漏了句号，例如「the Hero’s Route” It was」' },
   { id: 'T7.stop-before-said', level: 'fail',
     // 「them or us.” says Michael」. 「Maria. Tora adds」 has no quote mark, and 「…,” he said. “」 has a comma.
     pattern: /(?<=[a-z0-9)])\.(?=” (?:says?|said|explains?|explained|adds?|added)\b)/gu,
-    message: '引语后面接 says、said，引号里的句号应是逗号' },
+    message: '引语后面接 says、said，引号里的句号应是逗号；句号属于 p.m. 这类缩写时，在后面加逗号' },
   { id: 'T7.stop-before-name-said', level: 'candidate',
     pattern: /(?<=[a-z0-9)])\.(?=” (?:He|She|I|(?:(?:Mr|Mrs|Ms|Dr|Prof)\.? )?[A-Z][a-z]+) (?:says|said|explains|explained|added)(?! that\b)[^“”]{0,30}\.)/gu,
     message: '疑似引语后面接「某人 said」，引号里的句号应是逗号' },

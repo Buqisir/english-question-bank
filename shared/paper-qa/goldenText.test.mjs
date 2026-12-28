@@ -106,6 +106,15 @@ test('BUB-679: uneven ampersands, and a full stop before says or said', () => {
     'He said it was a “joke.” Then he left.', '“Is it?” said Tom.']) assert.deepEqual(ids(checkGoldenText(text)), [], text)
 })
 
+test('BUB-679: split possessives, joined years and a quote without its stop', () => {
+  for (const [text, id] of [
+    ["a woman in her 50' s struggling", 'T3.apostrophe-gap'], ['the West Indies in 1901,19-year-old Bob', 'T3.year-comma-join'],
+    ['“I will challenge the Hero’s Route” It was a demanding walk', 'T7.missing-stop-after-quote'],
+  ]) assert.deepEqual(ids(checkGoldenText(text)), [id], text)
+  for (const text of ['the 1950’s style', 'the boys’ shoes', 'in 1901, 19-year-old Bob',
+    'He read “The Raven” when he was ten.']) assert.deepEqual(ids(checkGoldenText(text)), [], text)
+})
+
 test('a quote mark facing the wrong way is a reminder', () => {
   for (const text of ['the expense of the” speaking. “It is', 'spoken longer. “On the other hand', 'said. Climate change can be solved.”', 'He said, “Turn! “Robert is best.”']) {
     assert.equal(checkQuoteDirection(text).length, text.startsWith('spoken') ? 0 : 1, text)
