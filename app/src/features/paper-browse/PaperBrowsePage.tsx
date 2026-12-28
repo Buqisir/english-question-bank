@@ -305,6 +305,7 @@ async function loadAgentPaperBrowseScreen(paperId: string, reviewRevision: strin
 }
 
 // 词汇报告里有的篇：四篇阅读、七选五、完形、语法填空、读后续写（同 server/paper-dictionary/vocabReport.mjs 的 reportFamilyOf）。
+const VOCAB_REPORT_RETRY_MS = 6000
 const VOCAB_REPORT_FAMILY = /:(?:reading[.-][a-d]|(?:reading\.)?seven-choices|(?:language\.)?(?:cloze|grammar-fill)|writing[.-]continuation)$/u
 const reportFamily = (groupId: string) => groupId.split(':').at(-1)!.replace(/^(?:language\.|reading\.(?=seven-))/u, '').replace('.', '-')
 
@@ -832,7 +833,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   // openReport 在下面卷子读好以后才有；查词浮条先拿这个引用。
   const reportOpenerRef = useRef<((groupId: string, trigger: HTMLElement | null, quote?: string) => void) | null>(null)
   // 词汇报告（BUB-634）：卷面出来以后取，卡片上的「词汇显色」要靠它才知道这一篇有没有（BUB-739）。
-  // 没登录、还没核就当没有；没取到（断网、服务器忙）也不出开关，下次出词卡时再取一次。
+  // 没登录、还没核就当没有；没取到（断网、服务器忙）也不出开关，过几秒再取一次，之后出词卡时还会再取。
   const [vocabReport, setVocabReport] = useState<{ key: string; data: PaperVocabReport | null } | null>(null)
   const paperMarks = usePaperMarks()
   const [cardMarksShown, setCardMarksShown] = useState(true)
@@ -851,7 +852,13 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   }, [paperId, reviewRevision, version, vocabReportKey])
   const currentVocabReport = vocabReport?.key === vocabReportKey ? vocabReport.data : undefined
   const paperReady = Boolean(canonicalConsumption)
-  useEffect(() => { if (paperReady) askVocabReport() }, [askVocabReport, paperReady])
+  useEffect(() => {
+    if (!paperReady) return undefined
+    askVocabReport()
+    // 服务器刚重启时第一次常取不到：过几秒再取一次。取到了、正在取的不会重复发。
+    const retry = window.setTimeout(askVocabReport, VOCAB_REPORT_RETRY_MS)
+    return () => window.clearTimeout(retry)
+  }, [askVocabReport, paperReady])
   const paperSelection = usePaperSelectionTranslation({
     vocabReport: currentVocabReport,
     vocabLit: paperMarks.painted,
@@ -1796,7 +1803,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     leftScrollerRef: scrollerRef,
     openQuestionIds: openSevenChoiceQuestionIds,
     chains: panelGroupModel?.kind === 'sevenChoices' ? panelGroupModel.model.chains : [],
-    layoutKey: readingCards.marks,
+    layoutKey: cardMarksShown ? readingCards.marks : null,
   })
 
   // 刀 2 修复轮 ③: 阅读跨栏证据动线的选中态 —— 只在讲评开+当前讲评栏目标
