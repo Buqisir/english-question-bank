@@ -115,6 +115,8 @@ export type AppTopbarProps = AppTopbarNav & {
      不做鼠标移上去再出（平板、手机没有鼠标，一闪一闪更打扰），出去只走这个明确的退出键。
      调研：Moodle 安全窗口 secure 布局、Monkeytype 专注模式、Anki 复习态顶栏、Open edX 课程顶栏。 */
   task?: AppTopbarTask
+  /** 样稿乙：页面自己的键单独占第二行。 */
+  pageRow?: boolean
 }
 
 export type AppTopbarTask = {
@@ -219,7 +221,7 @@ export function AppTopbar(props: AppTopbarProps): ReactNode {
     { key: 'logout', label: '退出登录', description: props.user?.username, icon: <LogOut size={16} />, onSelect: props.onLogout },
   ]
 
-  const topbarClass = variant === 'home' ? 'topbar' : 'topbar topbar-sub'
+  const topbarClass = `${variant === 'home' ? 'topbar' : 'topbar topbar-sub'} topbar-account-menu${props.pageRow ? ' topbar-two-rows' : ''}`
   return (
     <header {...(props.pageWidth ? pageColumnProps(TOPBAR_COLUMN, topbarClass) : { className: topbarClass })}
       data-phone-labels={phoneLabels || undefined}
@@ -356,7 +358,7 @@ export function AppTopbar(props: AppTopbarProps): ReactNode {
             <span className="topbar-avatar topbar-desk-only" aria-hidden="true" />
             <span className="topbar-username">{props.user.username}</span>
             <span className="topbar-phone-only">
-              <Menu label="账号" items={accountItems} renderTrigger={(trigger) => (
+              <Menu label="账号" items={accountItems} align="end" renderTrigger={(trigger) => (
                 <button type="button" {...trigger} className="topbar-avatar-button" aria-label={`账号：${props.user?.username ?? ''}`}>
                   <span className="topbar-avatar" aria-hidden="true" />
                 </button>

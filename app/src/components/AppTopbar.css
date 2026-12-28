@@ -474,3 +474,28 @@
     padding-block: 10px;
   }
 }
+
+/* 样稿：试卷审核、管理、退出收进头像菜单，电脑上也一样。 */
+.topbar-account-menu .topbar-actions .topbar-desk-only,
+.topbar-account-menu .topbar-username { display: none; }
+.topbar-account-menu .topbar-actions .topbar-phone-only { display: block; }
+.topbar-account-menu .topbar-user-group { margin-inline-start: 8px; }
+@media (min-width: 781px) {
+  .topbar-account-menu.topbar-sub { flex-wrap: nowrap; }
+  .topbar-account-menu .topbar-brand { flex: 1 1 0; }
+  .topbar-account-menu .topbar-brand .topbar-page-title { max-width: none; }
+  .topbar-account-menu .topbar-actions, .topbar-account-menu .topbar-actions-page { flex-wrap: nowrap; flex-shrink: 0; gap: 4px; }
+  .topbar-account-menu .topbar-actions-divider { align-self: center; height: 16px; margin-inline: 8px; }
+  .topbar-two-rows { flex-wrap: wrap !important; row-gap: 0; }
+  .topbar-two-rows .topbar-brand, .topbar-two-rows > .topbar-actions { min-height: 48px; }
+  .topbar-two-rows .topbar-actions-page { position: absolute; left: 24px; top: 48px; height: 40px; margin-inline-start: -8px; }
+  .topbar-two-rows .topbar-actions-divider { display: none; }
+  .topbar-two-rows { position: relative; padding-bottom: 40px; min-width: 0; overflow: visible; }
+}
+
+@media (max-width: 640px) {
+  header.topbar.topbar-account-menu:has(.topbar-actions-page) .topbar-brand { flex: 1 1 0; }
+  header.topbar.topbar-account-menu:has(.topbar-actions-page) .topbar-actions { display: contents; }
+  header.topbar.topbar-account-menu .topbar-actions-page { order: 3; gap: 4px; margin-inline-start: -8px; }
+}
+@media (min-width: 781px) { .topbar-two-rows .topbar-actions { position: static !important; } }

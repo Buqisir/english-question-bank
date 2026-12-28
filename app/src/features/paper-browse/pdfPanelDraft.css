@@ -1,0 +1,3 @@
+.pdf-panel { width: 320px; padding: 8px; }
+.pdf-panel h3 { margin: 8px 12px 4px; font-size: 12px; font-weight: 500; color: var(--eqb-color-text-muted); }
+.pdf-panel .pdf-panel-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-inline: 12px 4px; min-height: 36px; font-size: 13px; border: 0 !important; border-radius: 8px; }

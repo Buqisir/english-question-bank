@@ -89,6 +89,8 @@ import { preloadPaperFonts } from '../../shared-ui/papersurface/preloadPaperFont
 import { clipMovedEvent, clipPlayer } from './clipPlayer'
 import { ListeningSegmentPlayer, listeningPlayerSwitchEvent } from './ListeningSegmentPlayer'
 import { PaperReviewControls } from './PaperReviewControls'
+import { PdfPanelDraft } from './PdfPanelDraft'
+import { Copy } from '../../icons'
 import { useAuthLease, useCurrentUser, useIsOpenMode, useIsOwnerView } from '../../auth/AuthGate'
 import { capturePaperBrowseDraftRead, claimPaperBrowseBoot, claimPaperSheetBoot, paperSheetGroupsByPaper, paperSliceUrl,
   type PaperBrowseDraftClock, type PaperBrowseDraftRead } from '../../auth/paperBrowseBoot.ts'
@@ -3267,15 +3269,16 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
           event.preventDefault()
           onMakeCopybook(paperId)
         },
-      }]}
+      }, ...(isOwnerView ? [{ key: 'sep', separator: true as const },
+        { key: 'copy-info', label: '复制试卷信息', icon: <Copy size={16} aria-hidden="true" />, onSelect: () => {} }] : [])]}
     />
   ) : null
   // 本卷词汇（獭獭第五期第一档）：考点词、熟词生义、短语等，能生成听写单、打印。
   const vocabularyHref = `?${new URLSearchParams({ view: 'paper-vocabulary', paperId, ...(version && { version }) })}`
   const topbarActionsSlot = !reviewRevision ? (
     <>
-      {lectureToggle}
       {projectorToggle}
+      {lectureToggle}
       <Menu
         triggerClassName="paper-browse-vocabulary-link"
         label="本卷词汇"
@@ -3294,60 +3297,15 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
             onSelect: () => setVocabMarksOn(on => !on) },
         ]}
       />
-      {phonePdfMenuItems.length > 0 && <Menu
-        triggerClassName="paper-browse-pdf-menu"
-        label="PDF"
-        triggerText="PDF"
-        triggerSize="sm"
-        triggerTone="quiet"
-        triggerIcon={<DownloadFeedbackIcon size={16} icon="paper" variant="line" working={analysisPdfBusy} />}
-        triggerIconOpen={<DownloadFeedbackIcon size={16} icon="paper" variant="fill" working={analysisPdfBusy} />}
-        align="end"
-        items={phonePdfMenuItems}
-      />}
-      {copybookMenu}
-      {/* 字段构件第二轮（2026-11-15）：原来是套了 .ghost-button 的原生下拉，换成 shared-ui/SelectField 小号（28，和旁边的小号键同高），
-          标签「PDF 版本」只给读屏（原来是 aria-label，看得见的字没有）。用不了的版本服务器不列出来（usePaperPdfProducts 只拿到能用的），
-          没有「为什么用不了」可写，所以用原生下拉，不用 OptionSelectField。 */}
-      {/* PDF 版本还没读到（出错或在读）时不放下拉，和 PaperReviewControls 一样：原来是一个空框带箭头，点开什么都没有（UI 体检 2026-11-20）。 */}
-      {(pdfEditions.length > 0 || !pdfProductsPending) && <SelectField
-        className="paper-browse-pdf-edition"
-        label="PDF 版本"
-        hideLabel
-        size="sm"
-        value={answerSheetSelected ? answerSheetValue(answerSheetSelected) : pdfEdition ?? ''}
-        disabled={analysisPdfBusy}
-        onChange={(event) => {
-          const choice = answerSheetChoiceOf(event.target.value)
-          setAnswerSheetSelection(choice)
-          if (!choice) setPdfEdition(event.target.value as FrozenPaperPdfEdition)
-          setAnalysisPdfError('')
-        }}
-        options={[...pdfEditions.map((edition) => ({ value: edition, label: pdfEditionLabel(edition) })),
-          ...answerSheetOptions]}
-      />}
-      {/* 构件厂第 4 步第九页（2026-11-14，提案 · 单一来源）：「PDF Screen」换成 ButtonLink（淡墨小号，和旁边「下载 PDF」一样）。
-          仍是 <a>，中键开新标签、复制地址都还在。原来 .ghost-button 没去掉链接的下划线，换了以后没有下划线。
-          Owner 2026-11-14 决定 #13：会开新标签，前面加图标库的外链图标（对读屏隐藏），不恢复下划线；
-          读屏名字靠只给读屏看的一句补上「在新标签页打开」，看得见的字不变。 */}
-      {answerSheetSelected
-        ? <ButtonLink className="paper-browse-pdf-screen" size="sm" icon={<ExternalLink size={16} aria-hidden="true" />} href={paperAnswerSheetUrl(paperId, answerSheetVersion, answerSheetSelected.listening, answerSheetSelected.color)} target="_blank" rel="noopener noreferrer">PDF Screen<span className="visually-hidden">（在新标签页打开）</span></ButtonLink>
-        : pdfEdition && canonicalConsumption?.publicationDigest && <ButtonLink className="paper-browse-pdf-screen" size="sm" icon={<ExternalLink size={16} aria-hidden="true" />} href={paperProductPdfUrl(paperId, pdfEdition, canonicalConsumption.publicationDigest)} target="_blank" rel="noopener noreferrer">PDF Screen<span className="visually-hidden">（在新标签页打开）</span></ButtonLink>}
-      {/* 生成中用 Button 的 busy（保持原样、点了不触发、读屏念「忙」），不再整键变淡。
-          没有可下的版本就不放这个键，和 PaperReviewControls 的「查看 PDF」一样（原来是一个按不动的灰键，UI 体检 2026-11-20）。 */}
-      {(answerSheetSelected || pdfEdition) && <Button
-        className="paper-browse-pdf-download"
-        size="sm"
+      <PdfPanelDraft
         busy={analysisPdfBusy}
-        // 图标自己演「正在做」（下载图标的箭头往复），不换成所以点（DESIGN.md §5 Waiting「图标自己演」）。
-        iconShowsBusy
-        icon={<DownloadFeedbackIcon size={16} icon="paper" working={analysisPdfBusy} />}
-        onClick={() => void downloadPaperProduct()}
-      >
-        {/* 2026-11-15 第二轮：生成中字不换（原来换成「生成 PDF 中…」，键会变宽），图标自己演，读屏靠 busy 念「忙」。 */}
-        下载 PDF
-      </Button>}
-      {/* 「PDF 版本加载失败」不再挤在顶栏里（原来是 16px 墨字加一个键，比卷名还响），挪到顶栏下面那一行共用 Notice，见下方 pdfProductsError。 */}
+        papers={pdfEditions.map((edition) => ({ key: edition, label: pdfEditionLabel(edition),
+          href: canonicalConsumption?.publicationDigest ? paperProductPdfUrl(paperId, edition, canonicalConsumption.publicationDigest) : '' }))}
+        sheets={answerSheetOptions.map(({ value, label }) => { const c = answerSheetChoiceOf(value)!
+          return { key: value, label: label.replace('答题卡 · ', ''), href: paperAnswerSheetUrl(paperId, answerSheetVersion, c.listening, c.color) } })}
+        onDownload={(key) => { const c = answerSheetChoiceOf(key); setAnswerSheetSelection(c); if (!c) { setPdfEdition(key as FrozenPaperPdfEdition); void downloadPaperProduct(key as FrozenPaperPdfEdition) } }}
+      />
+      {copybookMenu}
     </>
   ) : <>{lectureToggle}{projectorToggle}</>
 
@@ -3507,8 +3465,9 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
         </span> : undefined}
         onBack={onBackToWorkbench}
         actionsSlot={topbarActionsSlot}
+        pageRow={new URLSearchParams(window.location.search).get('proto') === 'b'}
       />}
-      {!embeddedReview && !openMode && (reviewRevision || (isOwnerView && canonicalConsumption?.publicationDigest && canonicalConsumption.sourceAssetVersion)) && <PaperReviewControls
+      {!embeddedReview && !openMode && reviewRevision && <PaperReviewControls
         key={`${paperId}:${reviewRevision || canonicalConsumption?.publicationDigest}`}
         paperId={paperId}
         paperName={displayTitle}
