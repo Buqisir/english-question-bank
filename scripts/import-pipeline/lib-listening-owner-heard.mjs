@@ -24,12 +24,22 @@ function fail(message) { throw Object.assign(new Error(message), { code: 'REPAIR
 
 const readJson = file => JSON.parse(readFileSync(file, 'utf8'))
 
+// A note may say so itself (BUB-731): both fields, `false` wherever they stand. One missing or anything else, and a reader decides.
+function deniesOwner(text) {
+  const said = { claimsOwnerListened: [], claimsOwnerApprovedCuts: [] }
+  try { JSON.parse(text, (key, value) => { if (Object.hasOwn(said, key)) said[key].push(value); return value }) } catch { return false }
+  // A key written twice in one object reaches the reader once: count what the file says.
+  return Object.entries(said).every(([key, values]) => values.length > 0 && values.every(value => value === false)
+    && values.length === text.match(new RegExp(`"${key}"\\s*:`, 'gu'))?.length)
+}
+
 /** Segments whose passes cite a note the Owner left, or a note that names the Owner: segmentId → why its cut stays. */
 export function ownerHeardSegments(directory, review) {
   const notes = new Map(review.evidence.filter(item => item.kind === 'review_notes').flatMap(({ path: file }) => {
     if (/owner/iu.test(path.basename(file))) return [[file, HEARD_REASON]]
     const kept = path.join(directory, file)
-    return existsSync(kept) && readFileSync(kept, 'utf8').includes('Owner') ? [[file, NAMED_REASON]] : []
+    const text = existsSync(kept) ? readFileSync(kept, 'utf8') : ''
+    return text.includes('Owner') && !deniesOwner(text) ? [[file, NAMED_REASON]] : []
   }))
   return new Map(review.groups.flatMap(({ segmentId, occurrences }) => {
     const reasons = occurrences.flatMap(({ evidencePaths }) => evidencePaths.flatMap(file => notes.get(file) ?? []))

@@ -144,6 +144,56 @@ test('papers sealed with the even share still pass; times nobody computed do not
   assert.equal(follows(former.with(1, now[1])), false)
 })
 
+test('a sentence whose first or last words were heard as something else reaches over them, not into its neighbour', () => {
+  // "We have one ..." heard as "Weave one ...", "... with breakfast." as "... with brick fast."
+  const heard = { 3: SCRIPT[3].replace('We have', 'Weave'), 5: SCRIPT[5].replace('breakfast.', 'brick fast.') }
+  const found = align(window(reading(2, heard), reading(50, heard)))
+  for (const [n, from] of [[0, 2], [1, 50]]) {
+    near(time(found, 3, n).start, starts(from)[3])
+    near(time(found, 5, n).end, starts(from)[5] + 9 * 0.4 - 0.1)
+    assert.ok(time(found, 2, n).end <= time(found, 3, n).start && time(found, 5, n).end <= time(found, 6, n).start)
+  }
+  assert.deepEqual(time(found, 1, 0), time(align(window(reading(2), reading(50))), 1, 0))
+})
+
+test('a sentence timed from the other recognition reaches its first words too', () => {
+  const found = align(window(reading(2, { 1: null }), reading(50, { 1: null })), window(reading(2, { 1: 'Aye I help you?' }), reading(50, { 1: 'Aye I help you?' })))
+  assert.equal(time(found, 1, 0).from, 'recognition')
+  near(time(found, 1, 0).start, starts(2)[1])
+  near(time(found, 1, 1).start, starts(50)[1])
+})
+
+test('a first word nobody wrote gets the time a word and a pause take, stopping short of the sentence before', () => {
+  const cut = reading(2).filter(({ text }) => text !== 'We')
+  const { start } = time(align(window(cut, reading(50))), 3, 0)
+  near(start, starts(2)[3] + 0.4 - 1.1)
+  assert.ok(start > starts(2)[3] - 1.2)
+})
+
+test('a number written as one word and read digit by digit is heard to its last digit', () => {
+  const text = TEXT.replace('Great.', 'My visa number is 33038450.')
+  const line = [...'My visa number is'.split(' '), ...'33038450']
+  const runs = reading(2).slice(0, -1), at = starts(2)[6]
+  const words = [...runs, ...line.map((word, k) => ({ text: word, start: at + k * 0.4, end: at + k * 0.4 + 0.3 }))]
+  const found = alignListeningSentences({ document: { listening: { transcript: [{ ...DOCUMENT.listening.transcript[0], text, instruction: '读一遍' }] } },
+    review: { groups: [{ segmentId: 's', playback: { startSeconds: 0, endSeconds: END }, occurrences: [{ startSeconds: 0, endSeconds: END }] }] }, apple: window(words), whisper: [] }).segments[0]
+  near(time(found, 6, 0).end, at + 11 * 0.4 + 0.3)
+})
+
+test('papers sealed before a sentence reached its first words still pass', () => {
+  const heard = { 3: SCRIPT[3].replace('We have', 'Weave') }
+  const found = align(window(reading(2, { ...heard, 0: null, 1: null }), reading(50, heard)))
+  const stored = { segmentId: 's', transcript: TEXT, questionIds: [] }
+  const now = mergeListeningSentenceAnalysis({ materials: { s: stored }, questions: {} }, [found]).materials.s.sentences
+  const sealed = depth => now.map((sentence, i) => ({ ...sentence, passes: found.passes.map(clip => {
+    let at = clip
+    for (let k = 0; k < depth; k++) at = at.former
+    return { start: at.times[i][0], end: at.times[i][1] }
+  }) }))
+  assert.notDeepEqual(sealed(1), sealed(2))
+  assert.deepEqual([sealed(1), sealed(2), sealed(1).with(3, sealed(2)[0])].map(sentences => sentencesFollowAlignment({ ...stored, sentences }, now, found.passes)), [true, true, false])
+})
+
 test('a.m., p.m., addresses and web sites do not end a sentence', () => {
   const split = text => listeningSentenceTargets({ listening: { transcript: [{ segmentId: 't', text }] } })[0].sentences.map(({ en }) => en)
   assert.deepEqual(split('W: Open from 9:00 a.m. to 5:00 p.m. every day. Write to mike.lee@gilbert.co.uk or see www.gilbert.com for more. Bye.'),

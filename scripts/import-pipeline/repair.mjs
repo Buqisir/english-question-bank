@@ -20,6 +20,9 @@ import { fillSimilarVectorsAfterPublish, requireSimilarDependency, unfinishedVec
 import { checkReadingCardsAfterPublish } from '../reading-cards/online-cards.mjs'
 import { connectedSpeechAfterPublish, connectedSpeechBeforePublish } from '../connected-speech/after-publish.mjs'
 import { prepareSearchPhrasesAfterPublish } from '../search-phrases/after-publish.mjs'
+import { loadNck1ReviewSource } from '../../server/import-review/revisionProjection.mjs'
+import { notSpokenLeft } from './lib-listening-new-clip.mjs'
+import { LISTENING_REVIEW_FILE } from './lib-listening-repair.mjs'
 import { analysisPdfRetired } from './lib-fast-products.mjs'
 import { replaySearchMetadata, SEARCH_METADATA_FILE } from './lib-search-metadata-replay.mjs'
 import { hydratedEvidenceBase, prepareReviewPush } from './review.mjs'
@@ -436,9 +439,15 @@ function apply(work) {
   }
 }
 
+// Sentences the recording lacks (L5.no-playback `notSpoken`) that the paper about to go live still prints (BUB-731).
+export function unspokenIn(work) {
+  return ['ready/bundle', 'bundle'].map(name => path.join(work, name)).filter(bundle => existsSync(path.join(bundle, LISTENING_REVIEW_FILE))).slice(0, 1)
+    .flatMap(bundle => notSpokenLeft(readJson(path.join(bundle, LISTENING_REVIEW_FILE)), () => loadNck1ReviewSource(bundle).materialization.listening.transcript))
+}
+
 export function softPublish(work, { fillAfterPublish = fillSimilarVectorsAfterPublish, phrasesAfterPublish = prepareSearchPhrasesAfterPublish,
   cardsAfterPublish = checkReadingCardsAfterPublish, speechBeforePublish = connectedSpeechBeforePublish, speechAfterPublish = connectedSpeechAfterPublish,
-  requireDependency = requireSimilarDependency, exec = execFileSync } = {}) {
+  requireDependency = requireSimilarDependency, unspoken = unspokenIn, exec = execFileSync } = {}) {
   const request = readJson(path.join(work, 'request.json'))
   const upload = readUploadReceipt(path.join(work, 'upload-receipt.json'))
   const revisionId = upload?.revision?.id
@@ -448,6 +457,8 @@ export function softPublish(work, { fillAfterPublish = fillSimilarVectorsAfterPu
     const unfinished = readUploadReceipt(done)?.unfinished ?? []
     stop(`已经软发布过；结果不明时只读对账，不要重发${unfinished.length ? `。相似篇章向量还没补完，运行：${unfinished.join(' 和 ')}` : ''}`)
   }
+  const left = unspoken(work)
+  if (left.length) stop(`录音没有念的句子还在听力原文里，先用 repair-listening-transcript.mjs 删掉再发布：${left.map(({ segmentId, en }) => `${segmentId}「${en}」`).join('、')}`)
   requireDependency()
   speechBeforePublish(request.paperId)
   const startedAt = new Date().toISOString()

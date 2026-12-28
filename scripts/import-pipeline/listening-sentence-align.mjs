@@ -351,13 +351,13 @@ function borrowSentenceTimes(passes, others, sentences, readings) {
   const fits = (timings, i, { start, end }, bounds) => start < end
     && start >= (timings.slice(0, i).findLast(item => item.start !== null)?.end ?? bounds.startSeconds) - 0.1
     && end <= (timings.slice(i + 1).find(item => item.start !== null)?.start ?? bounds.endSeconds) + 0.1
-  const place = (timings, i, { start, end }, bounds, from) => {
+  const place = (timings, i, { start, end, unheard }, bounds, from) => {
     const low = timings[i - 1]?.end ?? bounds.startSeconds, high = timings[i + 1]?.start ?? bounds.endSeconds
     // An engine may write "100" and leave out the "A": without a stretched word, a short run-up costs nothing.
     const said = from === 'reading' ? start : spokenFrom({ start, end })
     // Squeezed against its neighbours, nothing of it would be heard.
     if (Math.min(end, high) - Math.max(said, low) < 0.25) return
-    timings[i] = { ...timings[i], start: Math.max(from === 'reading' || said > start ? said : start - 0.2, low), end: Math.min(end, high), approx: true, from }
+    timings[i] = { ...timings[i], start: Math.max(from === 'reading' || said > start ? said : start - 0.2, low), end: Math.min(end, high), approx: true, from, ...(unheard ? { unheard } : {}) }
   }
   for (const [n, { timings, bounds }] of passes.entries()) for (const other of others) timings.forEach((timing, i) => {
     const heard = other[n]?.timings[i]
@@ -375,7 +375,7 @@ function borrowSentenceTimes(passes, others, sentences, readings) {
   if (shift !== null) for (const [n, { timings, bounds }] of passes.entries()) timings.forEach((timing, i) => {
     const said = known[1 - n][i]
     if (timing.start !== null || said.start === null) return
-    const by = n ? shift : -shift, moved = { start: spokenFrom(said) + by, end: said.end + by }
+    const by = n ? shift : -shift, moved = { start: spokenFrom(said) + by, end: said.end + by, unheard: said.unheard }
     // A word stretched over the missing sentence hides it: the neighbour goes back to where the other pass has it.
     const before = timings.slice(0, i).findLastIndex(item => item.start !== null), after = timings.findIndex((item, j) => j > i && item.start !== null)
     const at = (j, edge) => known[1 - n][j]?.[edge] == null ? null : known[1 - n][j][edge] + by
@@ -439,9 +439,72 @@ function matchPass(source, sentences, sentenceStarts, bounds, words, reasons, pa
           || word.endSeconds < timed[i - 1].endSeconds - epsilon))) reasons.add(`${label}: nonmonotonic time`)
       lastEnd = end
     }
-    return { start, end, matchRate: sentenceRate, approx: timed.some(word => word.approx === true) }
+    return { start, end, matchRate: sentenceRate, approx: timed.some(word => word.approx === true),
+      unheard: { head: spokenWords(tokens.slice(0, anchors.findIndex(Boolean))), tail: spokenWords(tokens.slice(anchors.findLastIndex(Boolean) + 1)) } }
   })
   return { matchRate, matched, timings, bounds }
+}
+
+// A sentence whose first or last words the recognition wrote as something else, or not at all ("Achoo, where is ...")
+// began at the first word that matched, and played alone it lost what comes before (BUB-731). It reaches over the words
+// heard in that gap; where nothing was written, over the time those words take, never into the sentence beside it.
+const WORD_SECONDS = 0.3
+// The word nobody wrote may stand before a comma's pause ("John, can't we ..."); silence taken with it does no harm.
+const PAUSE_SECONDS = 0.8
+const CLOSE_WORDS_SECONDS = 0.8
+const LONGEST_WORD_SECONDS = 1.2
+// Before its first word an engine often hands the pause to that word, and the end of the sentence before it lies there.
+const LONGEST_FIRST_WORD_SECONDS = 0.9
+const BESIDE_SECONDS = 0.3
+const WORST_REACH_SECONDS = 3
+// "33038450" is one word on paper and eight in the recording.
+const spokenWords = tokens => tokens.reduce((sum, token) => sum + Math.max(1, String(token.value ?? token).match(/\d/gu)?.length ?? 0), 0)
+function reachUnheardWords(passes, readings) {
+  for (const { timings, bounds } of passes) {
+    const known = timings.map(({ start, end }) => ({ start, end }))
+    const reach = (i, side) => {
+      const timing = timings[i], head = side === 'head', beside = head ? i - 1 : i + 1
+      const missing = timing.unheard?.[side] ?? 0
+      const outer = beside in known ? known[beside][head ? 'end' : 'start'] : bounds[head ? 'startSeconds' : 'endSeconds']
+      // A sentence beside it without a time owns an unknown part of the gap.
+      if (!missing || timing.start === null || outer === null) return
+      const edge = head ? timing.start : timing.end
+      const room = Math.min(Math.max(WORST_REACH_SECONDS, missing * 0.6), head ? edge - outer : outer - edge)
+      const shared = (timings[beside]?.unheard?.[head ? 'tail' : 'head'] ?? 0) > 0
+      if (room <= 0) return
+      // A borrowed time already has a little of the sound beside it (borrowSentenceTimes).
+      const slack = timing.from ? head ? 0.25 : 0.45 : 0.05
+      let far = null
+      for (const words of readings) {
+        const gap = words.filter(word => head ? word.startSeconds >= edge - room - epsilon && word.startSeconds < edge && word.endSeconds <= edge + slack
+          : word.startSeconds >= edge - slack && word.endSeconds > edge && word.endSeconds <= edge + room + epsilon)
+        if (head) gap.reverse()
+        let from = edge
+        for (const word of gap.slice(0, missing + (shared || missing > 2 ? 0 : 2))) {
+          if (head ? from - word.endSeconds > CLOSE_WORDS_SECONDS : word.startSeconds - from > CLOSE_WORDS_SECONDS) break
+          // An engine stretches the word beside a pause over it; the word itself is not that long.
+          from = head ? Math.max(word.startSeconds, word.endSeconds - LONGEST_FIRST_WORD_SECONDS) : Math.min(word.endSeconds, word.startSeconds + LONGEST_WORD_SECONDS)
+          far = from
+        }
+        if (far !== null) break
+      }
+      const guess = Math.max(0, Math.min(room - BESIDE_SECONDS, missing * WORD_SECONDS + PAUSE_SECONDS))
+      const moved = far ?? (head ? edge - guess : edge + guess)
+      if (head) timing.start = Math.min(edge, moved)
+      else timing.end = Math.max(edge, moved)
+      timing.approx = true
+    }
+    timings.forEach((_, i) => { reach(i, 'head'); reach(i, 'tail') })
+    // Two sentences that both reached into one gap meet in its middle.
+    timings.forEach((timing, i) => {
+      const next = timings[i + 1]
+      if (!next || timing.end === null || next.start === null || timing.end <= next.start) return
+      if (known[i].end > known[i + 1].start) { timing.end = known[i].end; next.start = known[i + 1].start; return }
+      const middle = Math.min(Math.max((timing.end + next.start) / 2, known[i].end), known[i + 1].start)
+      timing.end = middle
+      next.start = middle
+    })
+  }
 }
 
 function finishPass({ timings, bounds }, reasons, pass) {
@@ -486,7 +549,7 @@ export function listeningSentenceTargets(document) {
   }))
 }
 
-function alignMaterial({ material, sentences }, review, instructions, asr, gaps, words = asr.hybrid, borrow = false) {
+function alignMaterial({ material, sentences }, review, instructions, asr, gaps, words = asr.hybrid, { borrow = false, reach = false } = {}) {
   const { segmentId, materialId = material.id ?? segmentId } = material
   const source = []
   const sentenceStarts = new Set()
@@ -530,6 +593,7 @@ function alignMaterial({ material, sentences }, review, instructions, asr, gaps,
       bounds.map((bound, i) => matchPass(source, sentences, sentenceStarts, bound, list, quiet, i + 1))),
     sentences, [words, asr.apple, asr.whisper])
   }
+  if (reach) reachUnheardWords(passes, [words, asr.whisper, asr.apple])
   passes.forEach((item, i) => finishPass(item, reasons, i + 1))
   const closing = passes.at(-1)?.timings.at(-1)
   const shortEnd = closing?.end
@@ -550,6 +614,7 @@ function alignMaterial({ material, sentences }, review, instructions, asr, gaps,
       ...(i === passes.length - 1 && closing?.end > shortEnd ? { shortEndSeconds: Number(shortEnd.toFixed(2)) } : {}) })),
     sentences: sentences.map(({ tokens, wordCount, ...sentence }, i) => ({ ...sentence,
       passes: passes.map(({ timings }) => {
+        delete timings[i].unheard
         const { interpolated, ...timing } = timings[i]
         if (reasons.size) return { ...timing, start: null, end: null, ...(interpolated || timing.start === null ? { lost: true } : {}) }
         return timings[i]
@@ -559,25 +624,39 @@ function alignMaterial({ material, sentences }, review, instructions, asr, gaps,
 // A sentence with an evenly split time: neither recognition matched it, in either reading.
 const isGuessed = ({ passes }) => passes.some(pass => pass.interpolated)
 
+const digestTimes = ({ sentences }) => JSON.stringify(sentences.map(({ passes }) => passes.map(({ start, end }) => [start, end])))
+// Papers sealed on an older alignment keep the times they have: each pass names the one before it as `former`
+// (sentencesFollowAlignment in analyzeListening.mjs), oldest last. `edges`: only first and last words moved since `former`.
+function supersede(now, older) {
+  if (now.passes.length !== older.passes.length) return older
+  const behind = ({ former, ...pass }, last) => ({ ...pass, former: former ? behind(former, last) : last })
+  return { ...now, passes: now.passes.map((pass, n) => behind(pass,
+    { ...older.passes[n], times: older.sentences.map(({ passes }) => [passes[n].start, passes[n].end]) })) }
+}
+
 export function alignListeningSentences({ document, review, apple, whisper = [], collectGaps = false }) {
   const asr = readAsr(apple, whisper)
   const instructions = document.sourcePresentation?.instructions ?? document.sourceInstructions
   const candidates = collectGaps ? [] : null
   const segments = listeningSentenceTargets(document).map(target => {
-    const time = (gaps, borrow) => {
-      const mixed = alignMaterial(target, review, instructions, asr, gaps, asr.hybrid, borrow)
+    const time = (gaps, how) => {
+      const mixed = alignMaterial(target, review, instructions, asr, gaps, asr.hybrid, how)
       if (!mixed.degraded || !asr.apple.length || !asr.whisper.length) return mixed
-      const fallback = alignMaterial(target, review, instructions, asr, null, asr.apple, borrow)
+      const fallback = alignMaterial(target, review, instructions, asr, null, asr.apple, how)
       return fallback.degraded ? mixed : fallback
     }
-    const former = time(candidates, false)
-    if (!former.degraded && !former.sentences.some(isGuessed)) return former
-    const borrowed = time(null, true)
-    if (borrowed.degraded || former.degraded) return borrowed.degraded ? former : borrowed
-    // Papers sealed before BUB-700 keep the times they have (sentencesFollowAlignment in analyzeListening.mjs).
-    if (borrowed.passes.length !== former.passes.length || !borrowed.sentences.some(({ passes }) => passes.some(({ from }) => from))) return former
-    return { ...borrowed, passes: borrowed.passes.map((clip, n) => ({ ...clip,
-      former: { ...former.passes[n], times: former.sentences.map(({ passes }) => [passes[n].start, passes[n].end]) } })) }
+    const timed = borrow => {
+      const reached = time(null, { borrow, reach: true })
+      return found => reached.degraded || digestTimes(reached) === digestTimes(found) ? found
+        : supersede({ ...reached, passes: reached.passes.map(pass => ({ ...pass, edges: true })) }, found)
+    }
+    const former = time(candidates, {})
+    if (!former.degraded && !former.sentences.some(isGuessed)) return timed(false)(former)
+    const borrowed = time(null, { borrow: true })
+    if (borrowed.degraded) return former
+    if (former.degraded) return timed(true)(borrowed)
+    if (borrowed.passes.length !== former.passes.length || !borrowed.sentences.some(({ passes }) => passes.some(({ from }) => from))) return timed(false)(former)
+    return timed(true)(supersede(borrowed, former))
   })
   return { segments, candidates: candidates ?? [] }
 }
@@ -597,9 +676,7 @@ export function alignReviewedListeningSentences(document, review, readWindow) {
       .find(item => item.segment === segment.segment)
     if (again.degraded || again.sentences.some(isGuessed)) return segment
     if (segment.degraded) return again
-    // A stored lecture may still hold the guessed times (see `former` above).
-    return again.passes.length !== segment.passes.length ? segment : { ...again, passes: again.passes.map((pass, n) => ({ ...pass,
-      former: segment.passes[n].former ?? { ...segment.passes[n], times: segment.sentences.map(({ passes }) => [passes[n].start, passes[n].end]) } })) }
+    return supersede(again, segment)
   })
 }
 

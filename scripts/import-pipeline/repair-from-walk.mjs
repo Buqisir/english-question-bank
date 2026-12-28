@@ -64,7 +64,7 @@ import { readUploadReceipt, writeUploadReceipt } from './lib-review-upload.mjs'
 import { requireSimilarDependency } from '../similar/after-publish.mjs'
 import { replaySearchMetadata, SEARCH_METADATA_FILE } from './lib-search-metadata-replay.mjs'
 import { applyGrammarLabels, GRAMMAR_LABEL_RULE, MISSING_METADATA_RULE } from './lib-grammar-label.mjs'
-import { MATERIALIZATION_FILE, mergeAnswerCorrections, nameReferencesProducer, pdfPages, planLectureSync, removesSpaceOnly, softPublish, unversionedReferences } from './repair.mjs'
+import { MATERIALIZATION_FILE, mergeAnswerCorrections, nameReferencesProducer, pdfPages, planLectureSync, removesSpaceOnly, softPublish, unspokenIn, unversionedReferences } from './repair.mjs'
 import { planWritingPromptGivens } from './writing-prompt-givens.mjs'
 import { G1_RULE_ID } from '../../shared/paper-qa/writingGivens.mjs'
 import { HEADING_ROLE_RULE, planHeadingRole, withoutSummary } from './lib-heading-role.mjs'
@@ -1879,6 +1879,9 @@ export async function repairFromWalk({ paperId, findingsFile, round, work, dryRu
       const checked = freezeAndCheck({ bundle, sealed, base, applied, pageLimits })
       const relabel = heard ? connectedSpeechToRelabel(...heard) : []
       if (relabel.length) result.relabelConnectedSpeech = relabel
+      // Named in the receipt; soft publish refuses while the text still prints them.
+      const unspoken = applied.newClips ? unspokenIn(staging) : []
+      if (unspoken.length) result.notSpoken = unspoken
       writeFileSync(path.join(staging, 'manifest.json'), jsonText(checked.manifest))
       writeFileSync(path.join(staging, 'merge-receipt.json'), jsonText({ baseRevisionId: base.id,
         bundleDigest: checked.manifest.bundleDigest, merged: checked.changed, resolvesIssueIds: [] }))
@@ -1898,7 +1901,7 @@ export async function repairFromWalk({ paperId, findingsFile, round, work, dryRu
     await pushPreparedCandidate(directory)
   }
   const prepared = readJson(path.join(directory, 'ready', 'repair-receipt.json'))
-  Object.assign(result, { fixed: prepared.fixed, skipped: prepared.skipped, owner: prepared.owner, ...(prepared.relabelConnectedSpeech ? { relabelConnectedSpeech: prepared.relabelConnectedSpeech } : {}), joinedBreaks: joinedBreaksOf(prepared.joins), ...(prepared.lectureMentions ? { lectureMentions: prepared.lectureMentions } : {}) })
+  Object.assign(result, { fixed: prepared.fixed, skipped: prepared.skipped, owner: prepared.owner, ...(prepared.relabelConnectedSpeech ? { relabelConnectedSpeech: prepared.relabelConnectedSpeech } : {}), ...(prepared.notSpoken ? { notSpoken: prepared.notSpoken } : {}), joinedBreaks: joinedBreaksOf(prepared.joins), ...(prepared.lectureMentions ? { lectureMentions: prepared.lectureMentions } : {}) })
   const uploaded = readUploadReceipt(receipt)
   result.revisionId = uploaded.revision.id
   let published = readUploadReceipt(path.join(directory, 'soft-publish.json'))

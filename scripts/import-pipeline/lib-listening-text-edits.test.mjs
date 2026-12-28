@@ -159,6 +159,11 @@ test('changing the Chinese takes the times the aligner gives today, and stops on
   const old = paper(...wrapped)
   assert.equal(refreshSentenceTimes(old, aligned(whole(1))).bytes, old)
   assert.throws(() => refreshSentenceTimes(old, aligned(whole(1.4), { passes: [{ former: { times: [[1, 5], [3, 5]] } }] })), /分句不一样/u)
+  // Only the first or last words of a sentence moved since: the older times are right, and the segment is named.
+  const edges = refreshSentenceTimes(old, aligned(whole(0.6), { passes: [{ edges: true, former: { times: [[1, 5], [3, 5]] } }] }))
+  assert.equal(edges.bytes, old)
+  assert.deepEqual(edges.kept, [T])
+  assert.throws(() => refreshSentenceTimes(old, aligned(whole(0.6), { passes: [{ edges: true, former: { times: [[0.8, 5], [3, 5]], former: { times: [[1, 5], [3, 5]] } } }] })), /分句不一样/u)
 })
 
 test('a segment is named for new connected-speech marks when its words or its first reading move', () => {

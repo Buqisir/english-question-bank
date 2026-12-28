@@ -377,8 +377,9 @@ function merge(work, only, resolves, { translationFix, labels } = {}) {
         for (const { target, field, before, after } of changes) console.warn(`${target} ${field}\n  - ${before}\n  + ${after}`)
       } else writeFileSync(path.join(bundle, output), fixListeningTranslation(stored, listeningFix))
       const target = path.join(bundle, output)
-      const { bytes, changes } = refreshSentenceTimes(readFileSync(target), aligned ?? [])
+      const { bytes, changes, kept } = refreshSentenceTimes(readFileSync(target), aligned ?? [])
       if (changes.length) writeFileSync(target, bytes)
+      if (kept.length) console.warn(`这几段还是按印刷折行断的旧句子，时间没动，句首或句尾可能少一两个词：${kept.join('、')}`)
       for (const { segment, id, en, before, after } of changes) {
         console.warn(`逐句时间按现在的对法更新：${segment} ${id} ${en}\n  - ${JSON.stringify(before)}\n  + ${JSON.stringify(after)}`)
       }

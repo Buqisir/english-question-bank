@@ -3,7 +3,7 @@
 // The first import left some segments without a playback range, because the recognition of the whole paper lost
 // one of their readings; students see no play button there. The finding names the readings a person or Agent placed
 // against the recording and a new Whisper record of just that clip. A segment that plays, but whose recognition was
-// too poor for sentence times, goes the same way. Nothing else moves.
+// too poor for sentence times or whose clip starts or ends in speech (BUB-731), goes the same way. Nothing else moves.
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -16,7 +16,7 @@ import { LISTENING_REVIEW_FILE } from './lib-listening-repair.mjs'
 import { normalizeListeningText, projectListeningSpokenText } from './lib-listening-segment-rule.mjs'
 import { dropAnnouncements, evidenceWords } from './listening-recut.mjs'
 import { engineDescriptor, measureListeningSilence } from './listening-segment.mjs'
-import { alignReviewedListeningSentences } from './listening-sentence-align.mjs'
+import { alignReviewedListeningSentences, listeningSentenceTargets } from './listening-sentence-align.mjs'
 
 export const NEW_CLIP_RULE = 'L5.no-playback'
 const PLAYBACK = 'materialization/listening-audio/playback.mp3'
@@ -26,6 +26,9 @@ const REASON = '重新识别，没有人听过：原来的识别稿没听全这�
 const LIMITS = ['只有机器识别和原文对照，没有人听过；不作逐字或全录音认证。']
 
 const readJson = file => JSON.parse(readFileSync(file, 'utf8'))
+// Sealed with the clip, so every later version of the paper still names the sentence until its text is gone.
+const NOT_SPOKEN = '录音没有念，要从原文删掉：'
+const isQuiet = (pauses, seconds) => pauses.some(pause => pause.startSeconds <= seconds && seconds <= pause.endSeconds)
 function fail(message) { throw Object.assign(new Error(message), { code: 'NEW_CLIP_STOPPED' }) }
 
 /**
@@ -48,7 +51,8 @@ export function placeNewClips({ directory, findings, loaded, subject }) {
     const { segmentId, playback } = old.groups[index]
     if (clips.has(segmentId)) fail(`${segmentId} 写了两条改法`)
     if (heard.has(segmentId)) fail(`${segmentId}：${heard.get(segmentId)}`)
-    if (playback && !before.find(({ segment }) => segment === segmentId).degraded) fail(`${segmentId} 本来就能播放，也有逐句时间，不用重新识别`)
+    const inSpeech = playback && [playback.startSeconds, playback.endSeconds].some(seconds => !isQuiet(silence.pauses, seconds))
+    if (playback && !inSpeech && !before.find(({ segment }) => segment === segmentId).degraded) fail(`${segmentId} 本来就能播放，也有逐句时间，不用重新识别`)
     clips.set(segmentId, newClip({ segmentId, detail, transcript, subject, pauses: silence.pauses }))
   }
   // The clips of the segments around it are the ones they have after this repair.
@@ -83,8 +87,7 @@ function newClip({ segmentId, detail: { readings, recognition, notSpoken = {} },
   const stop = reason => fail(`${segmentId}：${reason}`)
   if (!Array.isArray(readings) || !readings.length || readings.length > 2 || readings.some((range, i) => !Array.isArray(range) || range.length !== 2
     || !range.every(Number.isFinite) || range[0] >= range[1] || range[0] < (readings[i - 1]?.[1] ?? 0))) stop('readings 要逐遍写 [起点, 终点]，先后不重叠')
-  const quiet = seconds => pauses.some(pause => pause.startSeconds <= seconds && seconds <= pause.endSeconds)
-  if (!readings.flat().every(quiet)) stop('有一遍的起点或终点不在安静处')
+  if (!readings.flat().every(seconds => isQuiet(pauses, seconds))) stop('有一遍的起点或终点不在安静处')
   if (typeof recognition !== 'string' || !path.isAbsolute(recognition) || !existsSync(recognition)) stop(`找不到识别稿 ${recognition}`)
   const bytes = readFileSync(recognition), record = JSON.parse(bytes)
   const number = /(\d+)$/u.exec(segmentId)[1]
@@ -103,7 +106,7 @@ function newClip({ segmentId, detail: { readings, recognition, notSpoken = {} },
     if (heard[0] !== spoken[0] || heard.at(-1) !== spoken.at(-1)) stop(`有一遍听到的是「${said[0].text.trim()} … ${said.at(-1).text.trim()}」，和原文的开头、结尾对不上`)
     if (said[0].startSeconds - from > NEAREST_WORD_SECONDS || to - said.at(-1).endSeconds > NEAREST_WORD_SECONDS) stop('起点或终点离第一个、最后一个识别词太远')
   }
-  return { bytes, evidence, playback, readings, notSpoken, reason: REASON, limits: LIMITS,
+  return { bytes, evidence, playback, readings, notSpoken, reason: REASON, limits: [...LIMITS, ...Object.keys(notSpoken).map(en => `${NOT_SPOKEN}${en}`)],
     occurrences: readings.map(([startSeconds, endSeconds]) => ({ startSeconds, endSeconds, evidencePaths: [evidence.path] })) }
 }
 
@@ -139,6 +142,17 @@ function replayWithClips({ directory, old, clips, loaded, subject }) {
     const names = new Set(review.evidence.map(item => item.path))
     return { review, added, dropped: old.evidence.map(item => item.path).filter(file => !names.has(file)), moved: moves(old, review.groups) }
   } finally { rmSync(copy, { recursive: true, force: true }) }
+}
+
+/** Sentences a new clip was allowed to skip that the listening text still prints: `[{ segmentId, en }]`. */
+export function notSpokenLeft(review, readTranscript) {
+  const named = review.groups.flatMap(({ segmentId, limits = [] }) => limits.filter(limit => limit.startsWith(NOT_SPOKEN))
+    .map(limit => ({ segmentId, en: limit.slice(NOT_SPOKEN.length) })))
+  if (!named.length) return []
+  // Whole sentences: "I see." is gone although "Oh, I see." stays.
+  const plain = text => text.replace(/\s+/gu, ' ')
+  const targets = listeningSentenceTargets({ listening: { transcript: readTranscript() } })
+  return named.filter(({ segmentId, en }) => targets.find(({ material }) => material.segmentId === segmentId)?.sentences.some(sentence => plain(sentence.en) === plain(en)))
 }
 
 export function validateNewClips({ directory, review, subject, loaded }) {

@@ -6,7 +6,7 @@ import test from 'node:test'
 import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { openPaperQaFailures, withListeningChecks } from './lib-paper-qa.mjs'
 import { timeRestoredSentences, writeRestored } from './lib-listening-lost-reading.mjs'
-import { placeNewClips, validateNewClips } from './lib-listening-new-clip.mjs'
+import { notSpokenLeft, placeNewClips, validateNewClips } from './lib-listening-new-clip.mjs'
 
 // Two segments, each read twice; the import's recognition heard only the second reading of segment 2.
 const texts = ['Bright birds gather beside our quiet river.', 'Travelers often buy warm lunch before seven.']
@@ -97,6 +97,16 @@ test('a segment that plays but whose recognition gave no sentence times goes the
   assert.throws(() => made.run({ key: 'k', detail: { ...made.finding().detail, segmentId: 'listening-text-1' } }), /本来就能播放/u)
 })
 
+test('a segment with sentence times whose clip starts or ends in speech is cut again', t => {
+  const second = [reading(texts[1], 14), reading(texts[1], 18)]
+  const quiet = paper(t, { playback: [13.5, 20.5], second })
+  assert.throws(() => quiet.run(quiet.finding()), /本来就能播放/u)
+  for (const playback of [[14.1, 20.5], [13.5, 19.9]]) {
+    const { run, finding } = paper(t, { playback, second })
+    assert.deepEqual(run(finding()).review.groups[1].playback, { startSeconds: 13.5, endSeconds: 20.5 })
+  }
+})
+
 test('a range in speech, before the announcement, off the text, over its neighbour or without its own recognition is refused', t => {
   const { finding, whisper, run } = paper(t)
   const said = [reading('Text 2.', 12), reading(texts[1], 14), reading(texts[1], 18)]
@@ -122,7 +132,12 @@ test('a printed sentence that neither reading has is named with its reason; one 
   loaded.materialization.listening.transcript[1].text = `M: ${heard}. ${unheard} Before seven.`
   const detail = { recognition: whisper({ said }) }
   assert.throws(() => run(finding(detail)), /补不出：「Ha!」/u)
-  assert.equal(run(finding({ ...detail, notSpoken: { [unheard]: '两遍都没有这一声' } })).aligned[1].sentences.length, 3)
+  const { aligned, review } = run(finding({ ...detail, notSpoken: { [unheard]: '两遍都没有这一声' } }))
+  assert.equal(aligned[1].sentences.length, 3)
+  const { transcript } = loaded.materialization.listening
+  assert.deepEqual(notSpokenLeft(review, () => transcript), [{ segmentId: 'listening-text-2', en: unheard }])
+  assert.deepEqual(notSpokenLeft(review, () => transcript.with(1, { ...transcript[1], text: `M: ${heard}. Before seven.` })), [])
+  assert.deepEqual(notSpokenLeft(review, () => transcript.with(1, { ...transcript[1], text: `M: ${heard}. Oh, ${unheard}` })), [], 'the end of another sentence')
   assert.throws(() => run(finding({ ...detail, notSpoken: { [unheard]: ' ' } })), /写明两遍/u)
   assert.throws(() => run(finding({ ...detail, notSpoken: { [unheard]: '没有', 'Before seven.': '没有' } })), /在录音里对得上/u)
 })

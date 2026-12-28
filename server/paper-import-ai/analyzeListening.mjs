@@ -191,10 +191,11 @@ function withFilledGaps(sentences, generated, clips) {
 // The last sentence reaches the word its clip's end was judged on. Sentences sealed before that end where the
 // one recognition ended its last word; the alignment names that end (`shortEndSeconds`) and they pass as they are.
 // A sentence no recogniser matched used to get an even share of the silence; now it gets the time another sealed
-// recognition or the other reading gives it (BUB-700). `former` is that older alignment, whole: older papers pass on it.
+// recognition or the other reading gives it (BUB-700); one whose first or last words nobody matched reaches over them
+// (BUB-731). `former` is the alignment before, whole, and may name its own: papers sealed on any of them pass.
 export function sentencesFollowAlignment(material, generated, clips = []) {
   if (followsWithEnds(material, generated, clips)) return true
-  return clips.length > 0 && clips.every(({ former }) => former) && followsWithEnds(material,
+  return clips.length > 0 && clips.every(({ former }) => former) && sentencesFollowAlignment(material,
     generated.map((sentence, i) => ({ ...sentence, passes: sentence.passes.map((_, n) => {
       const [start, end] = clips[n].former.times[i]
       return { start, end }

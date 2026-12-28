@@ -147,6 +147,17 @@ test('planLectureSync carries an answer that only loses a space, and nothing tha
     [true, false, false, false, false, false])
 })
 
+test('softPublish refuses while the listening text prints a sentence the recording lacks', () => {
+  const work = mkdtempSync(path.join(tmpdir(), 'repair-unspoken-'))
+  try {
+    writeFileSync(path.join(work, 'request.json'), JSON.stringify({ paperId: 'paper-x' }))
+    writeFileSync(path.join(work, 'upload-receipt.json'), JSON.stringify({ revision: { id: 'rev-x' } }))
+    const run = left => softPublish(work, { unspoken: () => left, requireDependency: () => { throw new Error('went on') } })
+    throws(() => run([{ segmentId: 'listening-text-9', en: 'Ha!' }]), /listening-text-9「Ha!」/u)
+    throws(() => run([]), /went on/u)
+  } finally { rmSync(work, { recursive: true, force: true }) }
+})
+
 test('softPublish refuses before publishing without the vector dependency, and its receipt names what is unfinished', () => {
   const work = mkdtempSync(path.join(tmpdir(), 'eqb-repair-soft-'))
   const receipt = path.join(work, 'soft-publish.json')

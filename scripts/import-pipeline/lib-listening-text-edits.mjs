@@ -84,6 +84,7 @@ export function refreshSentenceTimes(bytes, aligned) {
   const said = sentences => sentences.map(({ id, en, speaker, utf16Start, utf16End, passes }) => [id, en, speaker ?? null, utf16Start, utf16End, passes?.length])
   const changes = []
   const problems = []
+  const kept = []
   const today = mergeListeningSentenceAnalysis(analysis, aligned)
   for (const [segment, material] of Object.entries(analysis.materials)) {
     const { sentences } = material
@@ -91,9 +92,13 @@ export function refreshSentenceTimes(bytes, aligned) {
     const now = aligned.find(entry => entry.segment === segment)
     const generated = today.materials[segment].sentences
     if (!generated || !isDeepStrictEqual(said(sentences), said(generated))) {
-      // An older split at the printed line ends stays while its times are today's.
-      const clips = (now?.passes ?? []).map(({ former: _, shortEndSeconds: _short, ...clip }) => clip)
-      if (!generated || !sentencesFollowAlignment(material, generated, clips)) {
+      // An older split at the printed line ends stays while its times are today's, or today's but for the first and
+      // last words of a sentence (BUB-731): those cannot be moved here, so the caller names the segment.
+      const alone = ({ former: _, shortEndSeconds: _short, ...clip }) => clip
+      const clips = (now?.passes ?? []).map(alone)
+      const before = now?.passes?.length && now.passes.every(({ edges }) => edges) ? now.passes.map(clip => ({ ...alone(clip), former: alone(clip.former) })) : clips
+      if (generated && !sentencesFollowAlignment(material, generated, clips) && sentencesFollowAlignment(material, generated, before)) kept.push(segment)
+      else if (!generated || !sentencesFollowAlignment(material, generated, clips)) {
         problems.push(`${segment}：${generated ? '存着的分句和现在的分句不一样' : `现在对不出逐句时间（${now?.reasons?.join('、') || '没有这一段'}）`}`)
       }
       continue
@@ -107,7 +112,7 @@ export function refreshSentenceTimes(bytes, aligned) {
   }
   if (problems.length) throw new Error(`逐句时间没法更新，听力讲解一处也没改：\n${problems.join('\n')}`)
   if (changes.length && !form) throw new Error('听力讲解文件不是标准写法，改时间没法保证别处不变')
-  return { bytes: changes.length ? Buffer.from(form(analysis)) : bytes, changes }
+  return { bytes: changes.length ? Buffer.from(form(analysis)) : bytes, changes, kept }
 }
 
 /**

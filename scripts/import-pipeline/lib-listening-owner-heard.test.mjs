@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
+import { ownerHeardSegments } from './lib-listening-owner-heard.mjs'
 import { repairListeningCuts } from './lib-listening-repair.mjs'
 import { restoreLostReadings } from './lib-listening-lost-reading.mjs'
 import { recutEditedScript } from './repair-from-walk.mjs'
@@ -172,4 +173,24 @@ test('the rule re-cut also leaves a segment the Owner heard alone', t => {
   const made = paper(t, { method: 'agent_asr_comparison' })
   const { skipped } = repairListeningCuts({ directory: made.directory, transcript: made.materialization.listening.transcript, findings: [made.finding(2.8, 1)] })
   assert.deepEqual([skipped.length, /Owner 听过/u.test(skipped[0].reason)], [1, true])
+})
+
+test('a note that says itself nobody listened does not count as heard; anything less does', t => {
+  const directory = mkdtempSync(path.join(tmpdir(), 'owner-denied-test-'))
+  t.after(() => rmSync(directory, { recursive: true, force: true }))
+  const no = { claimsOwnerListened: false, claimsOwnerApprovedCuts: false }
+  const heard = (...notes) => {
+    const evidence = notes.map(([name, text]) => {
+      writeFileSync(path.join(directory, name), typeof text === 'string' ? text : JSON.stringify({ provenance: 'not Owner listening', ...text }))
+      return { kind: 'review_notes', path: name }
+    })
+    return ownerHeardSegments(directory, { evidence, groups: [{ segmentId: 's', occurrences: [{ evidencePaths: notes.map(([name]) => name) }] }] }).get('s')
+  }
+  assert.equal(heard(['a.json', { scope: no }]), undefined)
+  for (const body of [{ claimsOwnerListened: false }, { claimsOwnerApprovedCuts: false }, { ...no, claimsOwnerListened: true }, { ...no, claimsOwnerListened: 'false' },
+    { ...no, claimsOwnerApprovedCuts: null }, { scope: no, segments: [{ claimsOwnerListened: true }] }, `Owner ${JSON.stringify(no)}`,
+    '{"by":"Owner","claimsOwnerListened":true,"claimsOwnerListened":false,"claimsOwnerApprovedCuts":false}']) assert.match(heard(['a.json', body]), /笔记里提到 Owner/u)
+  assert.match(heard(['owner-listening-x.json', no]), /Owner 听过/u)
+  assert.match(heard(['a.json', no], ['owner-listening-x.json', {}]), /Owner 听过/u)
+  assert.match(heard(['a.json', no], ['b.json', {}]), /笔记里提到 Owner/u)
 })
