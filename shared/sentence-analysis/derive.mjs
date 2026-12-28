@@ -492,7 +492,7 @@ function connectorDescription(analysis, connector, brief = false) {
     if (!/\s/.test(text) && connector.connector === 'relative-pronoun' && fitsLine(said)) return said
   }
   if (brief && NOUN_CLAUSE_ROLES.includes(target.role)) {
-    const link = clauseLink(text, target.role)
+    const link = clauseLink(analysis, target, text)
     if (link) return `${text} ${link}，不作成分`
     if (connector.role) return `${text} 在从句中作${roleLabel(connector.role)}`
   }
@@ -1083,6 +1083,8 @@ function difficultyRule(analysis, unit, obstacle) {
       ? analysis.tokens.slice(firstToken(analysis.units.find((item) => item.id === unit.layerId)), firstToken(unit) + 1).map((token) => token.text).join(' ') : ''
     if (/\bit (?:was|is)(?: ?n[’']t|,? not)\b/i.test(ahead)) {
       // "It is not only time that …": not 已经由「否定的是」说了，不再念一遍。
+      // "It was not until … that …" is met as one phrase, and learnt as one.
+      if (/^(not )?until\b/i.test(unitText(analysis, unit))) return '强调句型 not until：直到……才……'
       const denied = `强调句型，否定的是 ${unitText(analysis, unit).replace(/^not\s+/i, '')}`
       return fitsLine(denied) ? denied : '强调句型，否定的是被强调的部分'
     }
@@ -1249,7 +1251,7 @@ function unitBody(analysis, unit) {
     if (words.toLowerCase() === 'that' && ['appositive', 'attributive'].includes(unit.role)) {
       return unit.role === 'appositive' ? 'that 在从句中不作成分，所以是同位语从句' : 'that 在从句中作成分，所以是定语从句'
     }
-    const link = guide ? clauseLink(words, unit.role) : ''
+    const link = guide ? clauseLink(analysis, unit, words) : ''
     if (link && NOUN_CLAUSE_ROLES.includes(unit.role)) return `${words} ${link}，不作成分`
     if (guide) return ''
     // "statues whose heights vary": whose heights is recorded whole, and nothing was left out.
@@ -1284,10 +1286,20 @@ function likeLed(analysis, unit) {
 
 const NOT_THAT = /^(that|if|whether|because|as|["“‘'(])/i
 const NOUN_CLAUSE_ROLES = ['subject', 'object', 'predicative']
-// "The only reason I'd run is if a dog chased me": after be, if keeps its own meaning.
-function clauseLink(words, role) {
+// if keeps its own meaning after be ("The only reason I'd run is if a dog chased
+// me"), after mind, and when it stands behind an "it" that nobody asks about
+// ("It would be fun if …"). Elsewhere it asks whether.
+const ASKS_WHETHER = /\b(matter|matters|mattered|remain|remains|remained|clear|unclear|certain|uncertain|sure|unsure|known|unknown|obvious|question|decided|seen)\b/i
+function clauseLink(analysis, unit, words) {
   const text = words.toLowerCase()
-  return text === 'if' && role === 'predicative' ? '表示「如果」' : CLAUSE_LINKS[text]
+  if (text !== 'if') return CLAUSE_LINKS[text]
+  if (unit.role === 'predicative') return '表示「如果」'
+  if (unit.role === 'object' && /^mind(s|ed)?$/i.test(analysis.tokens[firstToken(unit) - 1]?.text || '')) return '表示「要是」'
+  if (unit.role === 'subject') {
+    const said = [...sameLayer(analysis, unit, 'predicate'), ...sameLayer(analysis, unit, 'predicative')].map((item) => unitText(analysis, item)).join(' ')
+    if (said && !ASKS_WHETHER.test(said)) return '表示「要是」'
+  }
+  return CLAUSE_LINKS[text]
 }
 const CLAUSE_LINKS = { that: '只起引导作用', whether: '表示「是否」', if: '表示「是否」' }
 
