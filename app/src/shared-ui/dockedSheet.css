@@ -26,12 +26,6 @@
   /* 换档不用高度过渡（收起档是 auto 高演不了）：DockedSheet.tsx 用 translate 演（FLIP），曲线是抽屉出场 --motion-reveal-drawer。
    * none 不能省：默认是 all，松手撤掉 data-settling 时，拖动留下的 translate 会接着再滑一遍（面板先掉下去再升回来）。 */
   transition: none;
-  /* 面板里的滚动区滚到头，也不把滚动交给整页（配合 DockedSheet.tsx 里拦 touchmove，防下拉刷新）。 */
-  overscroll-behavior: contain;
-}
-
-.eqb-docked-sheet * {
-  overscroll-behavior: contain;
 }
 
 .eqb-docked-sheet[data-snap='half'] {
@@ -170,6 +164,9 @@
   padding: 0 var(--eqb-space-4) var(--eqb-space-2);
   /* 内容比面板长就在这里滚（讲评、完整词条）；里面自己有滚动区、撑满不溢出的（原文对照）不受影响。 */
   overflow: hidden auto;
+  /* 滚到头也不把滚动交给整页（配合 DockedSheet.tsx 里拦 touchmove，防下拉刷新）。只写在这一层：写给里面所有元素的话，
+   * overflow: hidden 的块（讲评的选项卡）也算滚动区，手指落在上面就划不动。 */
+  overscroll-behavior: contain;
 }
 
 .eqb-docked-sheet[data-snap='peek']:not([data-dragging], [data-snapping]) .eqb-docked-sheet-body {

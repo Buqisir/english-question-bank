@@ -7,7 +7,8 @@
 //     往下轻拖 20 不关、弹回；往下拖 160 调 onDismiss；焦点在面板里按 Esc 也调 onDismiss；没有「收起」键。
 //  3. snaps ['half','full']：点把手只在 半屏 ↔ 全屏 之间切，不会到收起。
 //  4. 内容比面板长（讲评、完整词条）：半屏、全屏都能用手指划到最后一行，页面不跟着滚。
-//     原来正文是 overflow: hidden，手机上只看得到第一屏（BUB-552）。
+//     原来正文是 overflow: hidden，手机上只看得到第一屏（BUB-552）。每行自己是 overflow: hidden（讲评的选项卡就是），
+//     手指落在上面也要划得动。
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createServer } from '../app/node_modules/vite/dist/node/index.js'
@@ -45,7 +46,7 @@ const server = await createServer({
             return React.createElement(React.Fragment, null,
               React.createElement('div', { style: { height: 2000 } }, 'page'),
               React.createElement(DockedSheet, props, mode === 'long'
-                ? React.createElement('section', null, Array.from({ length: 60 }, (_, i) => React.createElement('p', { key: i, className: 'line', style: { height: 32 } }, 'line ' + i)))
+                ? React.createElement('section', null, Array.from({ length: 60 }, (_, i) => React.createElement('p', { key: i, className: 'line', style: { height: 32, overflow: 'hidden' } }, 'line ' + i)))
                 : React.createElement('p', null, 'body')));
           }
           createRoot(document.getElementById('root')).render(React.createElement(Demo));
