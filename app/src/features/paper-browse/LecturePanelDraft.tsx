@@ -1,5 +1,5 @@
 // 样稿（BUB-739）：讲评栏头、空状态、跟随卡片上的开关。不进 main，正式版另写。
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { NoteCard, X } from '../../icons'
 import { Button } from '../../shared-ui/Button.tsx'
 import { EmptyState } from '../../shared-ui/EmptyState.tsx'
@@ -17,15 +17,21 @@ function ColourIcon({ on }: { on: boolean }) {
   return <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     {COLOUR_ICON}<rect x="10.2" y="8.5" width="10.2" height="7" rx="2" fill={on ? 'currentColor' : 'none'} /></svg>
 }
-export function MarkRowsDraft({ counts, vocabOn, onVocab }: { counts: { off: number; late: number; sense: number; derived: number } | null; vocabOn: boolean; onVocab: () => void }) {
+type Kind = 'off' | 'late' | 'sense' | 'affix'
+// 一类一类点：打开时先只亮超纲，别的自己加；换篇、关了再开都记着。
+let litKinds: Kind[] = ['off']
+export function MarkRowsDraft({ counts, vocabOn, onVocab }: { counts: (Record<Kind, number> & { share?: number; max?: number; years?: number }) | null; vocabOn: boolean; onVocab: () => void }) {
   const { card, setCard, long, setLong } = useMarks()
-  const [derived, setDerived] = useState(false)
+  const [lit, setLit] = useState(litKinds)
+  const toggle = (kind: Kind) => setLit(litKinds = lit.includes(kind) ? lit.filter(item => item !== kind) : [...lit, kind])
+  useEffect(() => { document.documentElement.dataset.vc = vocabOn ? lit.join(' ') : '' }, [vocabOn, lit])
   return <>
     {counts && <Button tone="quiet" size="md" className="pb-dock-row pb-dock-mark" selected={vocabOn} aria-pressed={vocabOn} onClick={onVocab}
-      icon={<ColourIcon on={vocabOn} />}>词汇显色<span className="n">{counts.off + counts.late + counts.sense}</span></Button>}
+      icon={<ColourIcon on={vocabOn} />}>词汇显色</Button>}
     {counts && vocabOn && <div className="pb-dock-legend pb-dock-mark">
-      {([['off', '超纲', true], ['late', '3100', true], ['sense', '生义', true], ['derived', '派生', derived]] as const).map(([key, label, on]) =>
-        <button key={key} type="button" data-kind={key} aria-pressed={on} onClick={key === 'derived' ? () => setDerived(!derived) : undefined}><i aria-hidden="true" />{label}<b>{counts[key]}</b></button>)}
+      {([['off', '超纲'], ['late', '3100'], ['sense', '生义'], ['affix', '词缀']] as const).map(([key, label]) =>
+        <button key={key} type="button" data-kind={key} aria-pressed={lit.includes(key)} onClick={() => toggle(key)}><i aria-hidden="true" />{label}<b>{counts[key]}</b></button>)}
+      {counts.max !== undefined && <p data-over={counts.share! > counts.max || undefined}>超纲占 <b>{counts.share}%</b><br />真题最多 {counts.max}%</p>}
     </div>}
     <Button tone="quiet" size="md" className="pb-dock-row pb-dock-mark" selected={long} aria-pressed={long} onClick={() => setLong(!long)}
       icon={<MarkIcon on={long} />}>长难句<span className="n">4</span></Button>

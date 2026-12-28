@@ -869,7 +869,9 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     if (passage?.status !== 'ready') return null
     const count = (spots: { word: string }[]) => new Set(spots.map(spot => spot.word.toLowerCase().replace(/(?<=[^s])s$/, ''))).size
     const colour = (name: string) => count(passage.tokens.filter(token => token.colour === name))
-    return { off: colour('red'), late: colour('yellow'), sense: count(passage.senses), derived: count(passage.tokens.filter(token => token.class === 'derived' && !token.colour)) }
+    const share = currentVocabReport?.compare?.slots?.[passage.family]?.off
+    return { off: colour('red'), late: colour('yellow'), sense: count(passage.senses), affix: count(passage.tokens.filter(token => token.class === 'derived' && !token.base?.includes(' + '))),
+      share: share?.value, max: share?.max }
   }
   const paperSelection = usePaperSelectionTranslation({
     vocabReport: currentVocabReport,
