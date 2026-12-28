@@ -1,0 +1,108 @@
+{
+  "entryId": "w:bird-watching-phrase",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "bird",
+      "watching"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "bird",
+        "watching"
+      ]
+    ],
+    "contexts": [
+      {
+        "notBefore": [
+          "a",
+          "one",
+          "that"
+        ],
+        "notAfter": [
+          "me",
+          "you",
+          "him",
+          "her",
+          "us",
+          "them",
+          "it",
+          "everyone",
+          "everybody",
+          "someone",
+          "people",
+          "over"
+        ]
+      },
+      {
+        "before": [
+          "a",
+          "one",
+          "that"
+        ],
+        "after": [
+          "tour",
+          "tours",
+          "trip",
+          "trips",
+          "club",
+          "group",
+          "guide",
+          "holiday",
+          "event",
+          "festival",
+          "competition",
+          "app",
+          "book",
+          "session",
+          "site"
+        ]
+      }
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-28",
+  "headword": "bird watching",
+  "senses": [
+    {
+      "senseId": "w:bird-watching-phrase#s1",
+      "pos": "短语",
+      "glossZh": "观鸟",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true,
+  "relatedPhrases": [
+    "w:bird-watching"
+  ]
+}

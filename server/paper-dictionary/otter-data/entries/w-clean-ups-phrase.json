@@ -1,0 +1,62 @@
+{
+  "entryId": "w:clean-ups-phrase",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "clean",
+      "ups"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "clean",
+        "ups"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-28",
+  "headword": "clean ups",
+  "senses": [
+    {
+      "senseId": "w:clean-ups-phrase#s1",
+      "pos": "短语",
+      "glossZh": "（多次的）清扫；清理活动",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "note": "单数一般写作 clean-up。",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true,
+  "relatedPhrases": [
+    "w:clean-up-word"
+  ]
+}

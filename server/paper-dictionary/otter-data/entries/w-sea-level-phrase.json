@@ -1,0 +1,99 @@
+{
+  "entryId": "w:sea-level-phrase",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "sea",
+      "level"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "sea",
+        "level"
+      ],
+      [
+        "sea",
+        "levels"
+      ]
+    ],
+    "contexts": [
+      {
+        "notBefore": [
+          "caspian",
+          "black",
+          "dead",
+          "aral",
+          "red",
+          "baltic",
+          "mediterranean",
+          "yellow",
+          "china",
+          "japan",
+          "caribbean",
+          "north",
+          "south",
+          "arabian",
+          "adriatic",
+          "aegean",
+          "bering",
+          "irish",
+          "coral",
+          "salton",
+          "azov"
+        ]
+      }
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "sea levels",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-28",
+  "headword": "sea level",
+  "senses": [
+    {
+      "senseId": "w:sea-level-phrase#s1",
+      "pos": "短语",
+      "glossZh": "海平面",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true,
+  "relatedPhrases": [
+    "w:sea-level"
+  ]
+}

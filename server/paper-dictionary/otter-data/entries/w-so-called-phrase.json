@@ -1,0 +1,103 @@
+{
+  "entryId": "w:so-called-phrase",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "so",
+      "called"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "so",
+        "called"
+      ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "the",
+          "me",
+          "him",
+          "her",
+          "them",
+          "us",
+          "it",
+          "you",
+          "my",
+          "his",
+          "our",
+          "your",
+          "their",
+          "a",
+          "an",
+          "for",
+          "in",
+          "out",
+          "on",
+          "off",
+          "up",
+          "at"
+        ]
+      }
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-28",
+  "headword": "so called",
+  "senses": [
+    {
+      "senseId": "w:so-called-phrase#s1",
+      "pos": "短语",
+      "glossZh": "所谓的",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    },
+    {
+      "senseId": "w:so-called-phrase#s2",
+      "pos": "短语",
+      "glossZh": "因此得名；被这样称呼",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "note": "后面常接 because。",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true,
+  "relatedPhrases": [
+    "w:so-called"
+  ]
+}

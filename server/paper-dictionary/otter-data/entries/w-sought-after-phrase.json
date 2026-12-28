@@ -1,0 +1,77 @@
+{
+  "entryId": "w:sought-after-phrase",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "sought",
+      "after"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "sought",
+        "after"
+      ]
+    ],
+    "contexts": [
+      {
+        "notBefore": [
+          "i",
+          "he",
+          "she",
+          "we",
+          "they",
+          "you",
+          "who",
+          "have",
+          "has",
+          "had"
+        ]
+      }
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-28",
+  "headword": "sought after",
+  "senses": [
+    {
+      "senseId": "w:sought-after-phrase#s1",
+      "pos": "短语",
+      "glossZh": "抢手的；备受追捧的",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true,
+  "relatedPhrases": [
+    "w:sought-after"
+  ]
+}
