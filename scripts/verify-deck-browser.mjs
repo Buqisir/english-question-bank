@@ -75,6 +75,7 @@ function Editor() {
   window.__slide = () => currentDeckSlide(history)
   window.__selection = () => selection
   window.__setHide = setHideAnswers
+  window.__deselect = () => setSelection(DECK_EMPTY_SELECTION)
   window.__undo = () => setHistory(undoDeck)
   window.__redo = () => setHistory(redoDeck)
   window.__export = async () => {
@@ -285,6 +286,62 @@ async function run(browserType, { optional = false, launch = {} } = {}) {
     await page.evaluate(() => window.__autoSizeThenRedo('g:title:1'))
     const redoneWrap = await wrapped(true)
     check(`${label}：改到换行，撤销后框的高度调过，仍能重做`, grew && undoneWrap && redoneWrap, JSON.stringify({ grew, undoneWrap, redoneWrap }))
+
+    // 同一个框连改几步，每步都换行：撤销、重做到哪一步，框高都要和那一步的字配得上（BUB-742）。
+    const titleNow = () => page.evaluate(() => {
+      const { content, height } = window.__slide().elements.find(element => element.id === 'g:title:1')
+      return { text: new DOMParser().parseFromString(content, 'text/html').body.textContent, height }
+    })
+    const titleIs = wanted => until(([text, height]) => {
+      const now = window.__slide().elements.find(element => element.id === 'g:title:1')
+      return new DOMParser().parseFromString(now.content, 'text/html').body.textContent === text && (typeof height === 'number' ? now.height === height : now.height < height.below)
+    }, [wanted.text, wanted.height], 5000)
+    const editTitle = async () => {
+      await page.mouse.click(title.x + 30, title.y + 20)
+      await until(() => JSON.stringify(window.__selection()).includes('g:title:1'))
+      await page.mouse.click(title.x + 30, title.y + 20)
+      await until(() => document.activeElement?.isContentEditable === true)
+      await page.keyboard.press('Control+End')
+    }
+    // 打一段字，等字和框高都记好（框高 = 画出来的字高 + 上下边距 20，见编辑器 TextAutoSize）。
+    const typeStep = async text => {
+      await page.keyboard.insertText(text)
+      await until(([wanted]) => {
+        const now = window.__slide().elements.find(element => element.id === 'g:title:1')
+        const live = document.querySelector('[data-text-auto-size="g:title:1"]')
+        return now.content.includes(wanted) && live !== null && now.height === Math.ceil(parseFloat(getComputedStyle(live).height) + 20)
+      }, [text.trim()])
+      return titleNow()
+    }
+    await page.evaluate(() => window.__undo())
+    await wrapped(false)
+    await editTitle()
+    const steps = [await titleNow()]
+    const unwrapped = steps[0].height
+    for (const text of [' and more words so that this title wraps onto another line ONE', ' and then even more words so that it takes one more whole line TWO', ' and yet another run of words that pushes the title down once more THREE']) steps.push(await typeStep(text))
+    // 没改过的那一步，框高是生成时量的，编辑器可能随时改成自己量的，两个都是一行：只要求比换行后矮。
+    steps[0].height = { below: steps[1].height }
+    // 点到画布外，不再编辑这个框：之后编辑器不会再来量高，历史里记错的高度就会露出来。
+    await page.evaluate(() => window.__deselect())
+    await until(() => document.querySelector('[data-text-auto-size]') === null)
+    const wrong = []
+    const walk = async (action, wanted) => {
+      await page.evaluate(name => window[name](), action)
+      if (!await titleIs(wanted)) wrong.push({ action, wanted: [wanted.text.slice(-6), wanted.height], got: await titleNow().then(now => [now.text.slice(-6), now.height]) })
+    }
+    for (const step of [2, 1, 0]) await walk('__undo', steps[step])
+    for (const step of [1, 2, 3]) await walk('__redo', steps[step])
+    check(`${label}：连改三步，撤销、重做每一步框高都配得上字`, steps[3].height > steps[2].height && steps[2].height > steps[1].height && steps[1].height > unwrapped && wrong.length === 0, JSON.stringify({ heights: steps.map(step => step.height), wrong }))
+    // 在框里按 Ctrl+Z 退掉一行，离开后从外面重做。
+    await editTitle()
+    const four = await typeStep(' and a last run of words that also needs a whole line of its own at the end FOUR')
+    await page.keyboard.press(`${mod}+z`)
+    const inBoxUndo = await titleIs(steps[3])
+    await page.evaluate(() => window.__deselect())
+    await until(() => document.querySelector('[data-text-auto-size]') === null)
+    await page.evaluate(() => window.__redo())
+    const inBoxRedo = await titleIs(four)
+    check(`${label}：框里 Ctrl+Z 再重做，框高配得上字`, four.height > steps[3].height && inBoxUndo && inBoxRedo, JSON.stringify({ inBoxUndo, inBoxRedo, wanted: four.height, got: (await titleNow()).height }))
 
     // 交验收用：DECK_SHOTS=<目录> 时存每一页的截图和同一份配方导出的 pptx。
     if (process.env.DECK_SHOTS && label === 'chromium') {
