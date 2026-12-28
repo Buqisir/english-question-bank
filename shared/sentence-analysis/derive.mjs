@@ -519,7 +519,7 @@ export function unitDisplayLabel(analysis, unitOrId) {
   } else if (unit.role === 'predicate' && sameLayer(analysis, unit, 'predicative').some((other) => nearest(analysis, other, 'predicate', 'before')?.id === unit.id)) {
     // "It can be tough and takes planning": only can be links; takes is a verb of its own.
     label = '系动词'
-  } else if (unit.role === 'object' && unit.form !== 'clause' && sameLayer(analysis, unit, 'indirect-object').length > 0) {
+  } else if (unit.role === 'object' && unit.form !== 'clause' && sameLayer(analysis, unit, 'indirect-object').length > 0 && !governingPreposition(analysis, unit)) {
     label = '直接宾语'
   }
   // it 占了前面的位置，后面这个才是真的：名字里直接写明。
@@ -1029,9 +1029,12 @@ function difficultyRule(analysis, unit, obstacle) {
   const placeOnly = obstacle === 'parenthesis' && /^(?:插在|介绍|说明|修饰)[^；]*$/.test(unit.noteZh || '') && concreteRule(analysis, unit, obstacle)
   const inverted = /inversion$/.test(obstacle) && /主语/.test(unit.noteZh || '') && fitsLine(unit.noteZh)
   if (obstacle === 'partial-inversion' && inverted) return unit.noteZh
+  // 稿子点了主语的名，或者另外提醒了别认错什么（Put 不是祈使句；…），就用稿子的；只说「主语在后面」的不如程序说得具体。
+  if (inverted && (/不是|：/.test(unit.noteZh) || namesLateSubject(analysis, unit))) return unit.noteZh
   if (['parenthesis', 'fronting'].includes(obstacle) && !placeOnly && meaningfulUnitNote(unit)) return unit.noteZh
   // 说得出具体的词就说具体的词，同一句话不在每张卡上重复。
   const concrete = concreteRule(analysis, unit, obstacle)
+  if (concrete && obstacle === 'full-inversion' && unit.noteZh && !inverted && fitsLine(`${concrete}；${unit.noteZh}`)) return `${concrete}；${unit.noteZh}`
   if (concrete) return concrete
   if (inverted) return unit.noteZh
   if (obstacle === 'preposition-relative') {
@@ -1054,7 +1057,17 @@ function difficultyRule(analysis, unit, obstacle) {
     const full = frame ? `强调句型，去掉 ${framePieces(analysis, frame)}，句子照样完整` : ''
     if (full && fitsLine(full)) return full
   }
+  if (obstacle === 'comparative' && /\bless\b/i.test(unitText(analysis, unit))) return 'less … than：比……少，或者不如……'
   return DIFFICULTY_RULES[obstacle] || unit.noteZh || ''
+}
+
+function lateSubject(analysis, unit) {
+  return analysis.units.filter((other) => other.layerId === unit.layerId && other.role === 'subject' && firstToken(other) > firstToken(unit)).sort(byFirstToken)[0]
+}
+
+function namesLateSubject(analysis, unit) {
+  const subject = lateSubject(analysis, unit)
+  return Boolean(subject) && unitTrunkText(analysis, subject).split(/[^A-Za-z]+/).some((word) => word.length > 2 && !/^the$/i.test(word) && unit.noteZh.includes(word))
 }
 
 // 每张卡都一样的那几句，换成这一句里真有的词；放不下或认不准时仍用固定说法。
@@ -1064,7 +1077,7 @@ function concreteRule(analysis, unit, obstacle) {
   const brief = (other) => briefText(unitTrunkText(analysis, other)).replace(/(\s*[,，])+$/, '')
   const fit = (text) => (text && fitsLine(text) ? text : '')
   if (obstacle === 'full-inversion') {
-    const subject = layer.filter((other) => other.role === 'subject' && firstToken(other) > at).sort(byFirstToken)[0]
+    const subject = lateSubject(analysis, unit)
     return subject ? fit(`主语在后面，是 ${brief(subject)}`) : ''
   }
   if (obstacle === 'partial-inversion' && /^(am|is|are|was|were)$/i.test(unitText(analysis, unit))) {
@@ -1089,7 +1102,8 @@ function concreteRule(analysis, unit, obstacle) {
     return fit(`先跳过这一段：${lead ? briefText(lead) : brief(subject)} 后面接 ${verbWords(analysis, verb)}`)
   }
   if (obstacle === 'ellipsis' && !unit.noteZh && unit.form === 'clause' && unit.role === 'object'
-    && !analysis.units.some((other) => other.parentId === unit.id && other.connector && other.connector !== 'coordinator')) return '省略了引导词 that'
+    && !analysis.units.some((other) => other.parentId === unit.id && other.connector && other.connector !== 'coordinator')
+    && !likeLed(analysis, unit)) return '省略了引导词 that'
   return ''
 }
 
@@ -1199,7 +1213,7 @@ function unitBody(analysis, unit) {
     const verb = nearest(analysis, unit, 'predicate', 'before')
     const fronted = unit.role === 'object' && verb && firstToken(verb) > firstToken(unit)
     if (fronted && !quotedLayer(analysis, unit) && !directSpeech(analysis, unit)) return '放到了前面，主句在后面'
-    if (unit.role === 'object' && !quotedLayer(analysis, unit) && !directSpeech(analysis, unit) && !NOT_THAT.test(opener)) return '省略了引导词 that'
+    if (unit.role === 'object' && !quotedLayer(analysis, unit) && !directSpeech(analysis, unit) && !NOT_THAT.test(opener) && !likeLed(analysis, unit)) return '省略了引导词 that'
   }
   return ''
 }
@@ -1208,6 +1222,12 @@ function unitBody(analysis, unit) {
 // says in an adverbial clause (if 表条件) is already in the capsule: 条件状语从句.
 const WH_WORD = /^(how|what|which|who|whom|whose|when|where|why|whatever|whichever|whoever|however)$/i
 // A missing connector is only called omitted when none of these opens the clause.
+// "it feels like [it never ends]": like already opens the clause, no that was left out.
+function likeLed(analysis, unit) {
+  const start = firstToken(unit)
+  return /^like$/i.test(analysis.tokens[start]?.text || '') || /^like$/i.test(analysis.tokens[start - 1]?.text || '')
+}
+
 const NOT_THAT = /^(that|if|whether|because|as|["“‘'(])/i
 const NOUN_CLAUSE_ROLES = ['subject', 'object', 'predicative']
 // "The only reason I'd run is if a dog chased me": after be, if keeps its own meaning.
@@ -1262,7 +1282,8 @@ function governingPreposition(analysis, unit) {
     // "due to the labour", "because of the rain": the two words work as one preposition.
     const before = analysis.tokens[at - 1]?.text || ''
     const paired = /^to$/i.test(word) ? /^(due|thanks|according|owing)$/i : /^of$/i.test(word) ? /^(because|instead|regardless|ahead)$/i : null
-    return paired?.test(before) ? `${before.toLowerCase()} ${word.toLowerCase()}` : word.toLowerCase()
+    // "ideas such as [using …]": such as is the pair the class learns, not as alone.
+    return paired?.test(before) || /^as$/i.test(word) && /^such$/i.test(before) ? `${before.toLowerCase()} ${word.toLowerCase()}` : word.toLowerCase()
   }
   // Two joined nouns (success rather than downfall) keep the verb; a verb in -ing hangs on rather than.
   if (unit.form === 'gerund' && /^than$/i.test(word) && /^rather$/i.test(analysis.tokens[at - 1]?.text || '')) return 'rather than'

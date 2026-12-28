@@ -1219,6 +1219,18 @@ function compiles(reply, sentence) {
     { text: 'Neither', role: 'adverbial' }, { text: 'was', role: 'predicate', obstacle: 'partial-inversion' }, { text: 'the road', role: 'subject' },
   ])
   check('提到前面的是 be 动词本身，不叫助动词', difficulties(neither.analysis).some((item) => item.rule === 'be 动词 was 提到了主语前'), JSON.stringify(difficulties(neither.analysis).map((item) => item.rule)))
+  const tucked = (noteZh) => written('Tucked inside was a short note.', [
+    { text: 'Tucked inside', role: 'predicative', form: 'past-participle', voice: 'passive', action: '塞', obstacle: 'full-inversion', note: noteZh },
+    { text: 'was', role: 'predicate' }, { text: 'a short note', role: 'subject' },
+  ])
+  const tuckedRule = (noteZh) => difficulties(tucked(noteZh).analysis).find((item) => item.label === '完全倒装')?.rule
+  check('倒装：稿子点了主语的名，用稿子的话', tuckedRule('Tucked 不是祈使句；主语 a short note 放到了 was 后面') === 'Tucked 不是祈使句；主语 a short note 放到了 was 后面', String(tuckedRule('Tucked 不是祈使句；主语 a short note 放到了 was 后面')))
+  check('倒装：稿子只说主语在后面，仍说出主语是谁', tuckedRule('地点放句首，主语在后面') === '主语在后面，是 a short note', String(tuckedRule('地点放句首，主语在后面')))
+  const hobbies = written('She has hobbies such as painting birds.', [
+    { text: 'She', role: 'subject' }, { text: 'has', role: 'predicate' }, { text: 'hobbies', role: 'object' },
+    { text: 'such as painting birds', role: 'appositive', form: 'prepositional', head: 'hobbies' }, { text: 'painting birds', role: 'object', form: 'gerund' },
+  ])
+  check('such as 当一个介词说', bubble(hobbies, 'painting birds').startsWith('such as 的宾语'), bubble(hobbies, 'painting birds'))
   check('句子开头就是空，也从那里断开', quotes('We had rice and bean soup. __12__ (make) by my aunt, it was gone in minutes.')[1]?.startsWith('__12__'), JSON.stringify(quotes('We had rice and bean soup. __12__ (make) by my aunt, it was gone in minutes.')))
   check('句中的空不断开', quotes('Dr. __13__ walked in and __14__ said nothing.').length === 1, JSON.stringify(quotes('Dr. __13__ walked in and __14__ said nothing.')))
   check('一句话里引号断开两次，前后两对各自留着', quotes('“The rain has stopped,” she said, “but the road is wet. We should wait a little longer.”')[0] === '“The rain has stopped,” she said, “but the road is wet.', JSON.stringify(quotes('“The rain has stopped,” she said, “but the road is wet. We should wait a little longer.”')))
