@@ -3281,6 +3281,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
         triggerSize="sm"
         triggerTone="quiet"
         triggerIcon={<BookOpen size={16} aria-hidden="true" />}
+        triggerIconOpen={<BookOpen size={16} variant="fill" aria-hidden="true" />}
         align="end"
         items={[
           { key: 'words', label: '词表', href: vocabularyHref, description: '考点词、短语、熟词生义，可听写、打印' },
@@ -3298,6 +3299,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
         triggerSize="sm"
         triggerTone="quiet"
         triggerIcon={<DownloadFeedbackIcon size={16} icon="paper" working={analysisPdfBusy} />}
+        triggerIconOpen={<DownloadFeedbackIcon size={16} icon="paper" variant="fill" working={analysisPdfBusy} />}
         align="end"
         items={phonePdfMenuItems}
       />}

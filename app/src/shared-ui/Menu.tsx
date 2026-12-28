@@ -105,6 +105,8 @@ export type MenuProps = {
   /** 触发键上显示的字。不给就只显示图标（默认「…」）。 */
   triggerText?: ReactNode
   triggerIcon?: ReactNode
+  /** 菜单开着时换上的反白图标（variant="fill"，BUB-727）。给了它，开着时字加粗、不垫灰；没给的（⋯、只有字的）照旧垫选中灰。 */
+  triggerIconOpen?: ReactNode
   triggerTone?: ButtonTone
   triggerSize?: ButtonSize
   /** 挂在触发键上的类名，只当选择器钩子用。 */
@@ -115,7 +117,7 @@ export type MenuProps = {
   className?: string
   /** 点面板空隙算不算点最近那一项（FluidHoverList 的 gapClick）。默认算；有危险项、不想误触时设 false。 */
   gapClick?: boolean
-  /** 触发键由调用处画。给了它，triggerText、triggerIcon、triggerTone、triggerSize、triggerClassName 都不用。 */
+  /** 触发键由调用处画。给了它，triggerText、triggerIcon、triggerIconOpen、triggerTone、triggerSize、triggerClassName 都不用。 */
   renderTrigger?: (trigger: MenuTriggerProps) => ReactNode
   /** 打开时焦点先落在勾着的那一项（可用时）。默认 false。 */
   focusChecked?: boolean
@@ -160,6 +162,7 @@ export function Menu({
   label,
   triggerText,
   triggerIcon,
+  triggerIconOpen,
   triggerTone = 'subtle',
   triggerSize = 'sm',
   triggerClassName,
@@ -352,7 +355,7 @@ export function Menu({
       ) : triggerText === undefined ? (
         <Button {...triggerProps} icon={triggerIcon ?? <Ellipsis size={16} aria-hidden="true" />} label={label} />
       ) : (
-        <Button {...triggerProps} icon={triggerIcon}>
+        <Button {...triggerProps} icon={open && triggerIconOpen ? triggerIconOpen : triggerIcon} selected={triggerIconOpen ? open : undefined}>
           {triggerText}
         </Button>
       )}
