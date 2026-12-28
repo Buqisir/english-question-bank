@@ -14,7 +14,7 @@ const { createElement } = require('react')
 const { renderToStaticMarkup } = require('react-dom/server')
 const { chromium } = require('playwright')
 // 反白：选中态有自己的实心图（design/icon-system-v2-2026-11-02/selected.md，Owner 2026-12-27）。加一枚就在这里登记。
-const SOLID = ['armchair', 'book-open', 'eye', 'folder', 'headphones', 'info-circle', 'list', 'maximize', 'note-card', 'otter-dictionary', 'paper', 'paper-download', 'papers', 'pause-circle', 'pin', 'presentation', 'refresh-cw', 'settings', 'sliders', 'star', 'target', 'volume']
+const SOLID = ['armchair', 'book-open', 'eye', 'folder', 'headphones', 'info-circle', 'list', 'maximize', 'note-card', 'notebook', 'otter-dictionary', 'palette', 'paper', 'paper-download', 'paper-x', 'papers', 'pause-circle', 'pin', 'presentation', 'refresh-cw', 'settings', 'sliders', 'star', 'target', 'volume']
 // 有反白图的图标把两张都画出来、一张透明（淡过去，Owner 2026-12-27）；下面只量看得见的那张。
 const shownFace = (markup) => markup.replace(/<g class="eqb-icon-face" opacity="(\d)">(.*?)<\/g>/g, (_, opacity, inner) => opacity === '1' ? inner : '')
 const files = (await readdir(join(root, 'app/src/icons/generated'))).filter((file) => file.endsWith('.tsx'))
@@ -557,8 +557,9 @@ try {
       if (!repaired.has(icon.name)) continue
       // 第 7 组：全屏 / 退出全屏的框内箭头改为同一支笔，2.75 审计档按线宽差放宽（同复制、关闭通知）。
       // 第 8 组：人物（参考图版）头与身体中心距 3.75，同样只在 2.75 审计档按线宽差放宽。
+      // 配色的三颗颜料放大到 1.7（Owner 2026-12-28）：运行时最粗的 2.25 档缝仍过 1.5，2.75 审计档同样放宽。
       // 全套合一 ③：警告三角闭合后感叹号在三角内，2.25 档最小缝 1.53；2.75 审计档同样按线宽差放宽。
-      const gapFloor = ['maximize', 'minimize', 'user', 'users', 'user-plus', 'user-check', 'alert-triangle'].includes(icon.name) ? 1.5 - Math.max(0, stroke - 2.25) - 0.02 : 1.5
+      const gapFloor = ['maximize', 'minimize', 'user', 'users', 'user-plus', 'user-check', 'alert-triangle', 'palette'].includes(icon.name) ? 1.5 - Math.max(0, stroke - 2.25) - 0.02 : 1.5
       assert.ok(icon.gap === null || icon.gap >= gapFloor, `${icon.name}/${stroke}: gap ${icon.gap}`)
       assert.ok(icon.holes.filter((hole) => hole.area > 1).every((hole) => hole.width >= 2.25), `${icon.name}/${stroke}: narrow hole`)
     }

@@ -475,6 +475,13 @@ export const domain = {
     line: `<path d="M7.25 2.75 H16.75 Q20 2.75 20 6 V14.9 C20 18.6 17.1 21.25 13.5 21.25 H7.25 Q4 21.25 4 18 V6 Q4 2.75 7.25 2.75 Z"/><path d="M20 14.9 H16.65 Q13.5 14.9 13.5 18.05 V21.25"/><path d="M8.5 9.5 L10.25 11.45 Q10.6 11.85 11 11.35 C12.3 9.7 13.8 8.1 15.5 7.25"/>`,
     fillShape: `<path d="M7.25 2.75 H16.75 Q20 2.75 20 6 V14.9 H16.65 Q13.5 14.9 13.5 18.05 V21.25 H7.25 Q4 21.25 4 18 V6 Q4 2.75 7.25 2.75 Z"/>`,
   },
+  // 记错题：和「教师版」同一张卷，勾换成叉（Owner 2026-12-28 看过，要和本套规范一致、反白也补上）。叉离卷边和卷角都 ≥ 1.5。
+  'paper-x': {
+    zh: '记错题',
+    lucide: 'file-x-2',
+    line: `<path d="M7.25 2.75 H16.75 Q20 2.75 20 6 V14.9 C20 18.6 17.1 21.25 13.5 21.25 H7.25 Q4 21.25 4 18 V6 Q4 2.75 7.25 2.75 Z"/><path d="M20 14.9 H16.65 Q13.5 14.9 13.5 18.05 V21.25"/><path d="M9.633 6.65 L13.749 10.766 M13.749 6.65 L9.633 10.766"/>`,
+    fillShape: `<path d="M7.25 2.75 H16.75 Q20 2.75 20 6 V14.9 H16.65 Q13.5 14.9 13.5 18.05 V21.25 H7.25 Q4 21.25 4 18 V6 Q4 2.75 7.25 2.75 Z"/>`,
+  },
   // 下载解析：Owner 选 C 箭翼舒展；沿用 Paper D 页身，箭翼跨度 6，卷角留白。
   'paper-download': {
     zh: '下载 PDF',
@@ -640,7 +647,7 @@ export { extended }
 // 按家族分组确认后写入；收缩系数来自 design/icon-system-v2-2026-11-02/tools/keyline-audit.mjs。
 // 第 1 组「纸与卷」（Owner 2026-11-02 确认，同时采用「同一支笔」：卷内细节与外框同重）。
 const G2 = {
-  paper: 0.972, 'paper-student': 0.972, 'paper-check': 0.972, 'paper-download': 0.972, papers: 0.972, 'page-break': 0.972, 'paper-lined': 0.972,
+  paper: 0.972, 'paper-student': 0.972, 'paper-check': 0.972, 'paper-x': 0.972, 'paper-download': 0.972, papers: 0.972, 'page-break': 0.972, 'paper-lined': 0.972,
   'question-group': 0.935, document: 0.935, 'file-search': 0.935, table: 0.935,
   // 第 3 组「词与阅读」（Owner 2026-11-02）：偏小的放到同档。
   'vocabulary-notebook': 1.018, 'book-open': 1.056,
