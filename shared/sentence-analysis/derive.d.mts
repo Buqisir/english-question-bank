@@ -19,6 +19,7 @@ export function hitTest(analysis: SentenceAnalysisV1, tokenIndex: number): strin
 export function textOfTokenIndexes(analysis: SentenceAnalysisV1, indexes: Iterable<number>): string
 export function unitText(analysis: SentenceAnalysisV1, unitOrId: Unit | string): string
 export function trunkTokenIndexes(analysis: SentenceAnalysisV1, unit: Unit): number[]
+export function leadsIntoLayer(analysis: SentenceAnalysisV1, unit: Unit, token: number): boolean
 export function unitTrunkText(analysis: SentenceAnalysisV1, unitOrId: Unit | string): string
 export function primaryUnits(analysis: SentenceAnalysisV1): Unit[]
 export function unitDisplayLabel(analysis: SentenceAnalysisV1, unitOrId: Unit | string): string
