@@ -162,7 +162,7 @@ function collocationRanges(value, anchor, tokens) {
   return candidates.length === 1 ? candidates[0].map(range => trimPunctuation(tokens, range)) : null
 }
 
-function readSpan(raw, index, tokens, problems, after) {
+function readSpan(raw, index, tokens, problems, after, exactOccurrence) {
   const label = `spans[${index}]`
   if (!raw || typeof raw !== 'object') {
     problems.push(`${label}: not an object`)
@@ -201,7 +201,8 @@ function readSpan(raw, index, tokens, problems, after) {
       return null
     }
     // Spans come in reading order; models miscount occurrence more often than they break that order.
-    pieces.push(trimPunctuation(tokens, following[0] || (occurrence && ranges[occurrence - 1]) || ranges.at(-1)))
+    // Hand-checked authoring counts for itself, so its number wins over the order.
+    pieces.push(trimPunctuation(tokens, (exactOccurrence && occurrence && ranges[occurrence - 1]) || following[0] || (occurrence && ranges[occurrence - 1]) || ranges.at(-1)))
   }
   // An unknown form, or a form on a predicate (stuck inside … as a past participle), is dropped: the role still stands.
   const form = SPAN_FORMS.includes(raw.form) && raw.role !== 'predicate' ? raw.form : null
@@ -654,13 +655,13 @@ function occurrenceOf(tokens, piece) {
   return starts.length > 1 ? starts.indexOf(piece.start) + 1 : null
 }
 
-export function spansToAuthoring(reply, sentenceText, { lenient = false } = {}) {
+export function spansToAuthoring(reply, sentenceText, { lenient = false, exactOccurrence = false } = {}) {
   if (!reply || typeof reply !== 'object' || !Array.isArray(reply.spans)) throw spanError('reply needs a spans array')
   const tokens = tokenizeSentence(sentenceText)
   const problems = []
   let after = 0
   let spans = reply.spans.map((raw, index) => {
-    const span = readSpan(raw, index, tokens, problems, after)
+    const span = readSpan(raw, index, tokens, problems, after, exactOccurrence)
     if (span) after = span.start
     return span
   }).filter(Boolean)
