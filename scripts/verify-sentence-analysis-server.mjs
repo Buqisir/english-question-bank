@@ -8,7 +8,7 @@ import { PROMPT_EXAMPLES } from '../server/paper-sentence-analysis/prompt.mjs'
 import { compileModelReply, createPaperSentenceAnalysisRuntime } from '../server/paper-sentence-analysis/runtime.mjs'
 import { spansToAuthoring } from '../server/paper-sentence-analysis/spans.mjs'
 import { compileFixture } from '../shared/sentence-analysis/compileFixture.mjs'
-import { difficulties, unitBubble, unitText } from '../shared/sentence-analysis/derive.mjs'
+import { difficulties, restoreText, unitBubble, unitText } from '../shared/sentence-analysis/derive.mjs'
 import { analysisSentences, resolveTargetFromStream } from '../shared/sentence-analysis/resolveTarget.mjs'
 import { restoreDisplay } from '../shared/sentence-analysis/restore.mjs'
 import { tokenizeSentence } from '../shared/sentence-analysis/tokenize.mjs'
@@ -1233,6 +1233,21 @@ function compiles(reply, sentence) {
     { text: 'were', role: 'predicate' }, { text: 'unknown', role: 'predicative' },
   ])
   check('of which 收在主语末尾，从句不算省略关系词', !bubble(trails, 'the ends of which were unknown').includes('省略'), bubble(trails, 'the ends of which were unknown'))
+  const filledIn = (text, phrase) => {
+    const clause = `${phrase} kept a small shop`
+    const { analysis } = written(text, [
+      { text: 'We', role: 'subject' }, { text: 'met', role: 'predicate' }, { text: 'the farmers', role: 'object' },
+      { text: clause, role: 'attributive', form: 'clause', head: 'farmers', mark: 'non-restrictive' },
+      { text: phrase, role: 'connector', connector: 'relative-pronoun', serves: 'subject' },
+      { text: 'kept', role: 'predicate' }, { text: 'a small shop', role: 'object' },
+    ])
+    const restore = analysis.restores.find((item) => item.kind === 'antecedent')
+    return restore ? restoreText(analysis, restore) : ''
+  }
+  const wives = filledIn('We met the farmers, whose wives kept a small shop.', 'whose wives')
+  check('whose ＋名词作主语，代入后语序不乱', /the farmers’ wives kept a small shop/.test(wives), wives)
+  const share = filledIn('We met the farmers, ten percent of whom kept a small shop.', 'ten percent of whom')
+  check('百分数 of whom 作主语，代入后语序不乱', /ten percent of the farmers kept a small shop/.test(share), share)
   const neither = written('Neither was the road.', [
     { text: 'Neither', role: 'adverbial' }, { text: 'was', role: 'predicate', obstacle: 'partial-inversion' }, { text: 'the road', role: 'subject' },
   ])
