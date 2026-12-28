@@ -309,8 +309,8 @@
   font-size: 13px;
 }
 
-/* 原 `.paper-browse-lecture-toggle--pressed`（石板墨底、白字）和它的 :hover 删了：按下态改由 Button 的
- * solid 语气画（button.css）。原来那条的白字其实被 AppTopbar.css `.topbar .ghost-button` 的字色盖掉了。 */
+/* 原 `.paper-browse-lecture-toggle--pressed`（石板墨底、白字）和它的 :hover 删了：开着时由 Button 的
+ * selected 画，图标反白、字加粗，不垫底（Owner 2026-12-27，BUB-727）。 */
 
 .paper-browse-content,
 .paper-browse-skeleton-content {
