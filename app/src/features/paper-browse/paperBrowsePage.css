@@ -2373,43 +2373,57 @@
   display: none;
 }
 
+.paper-browse-group-dock-count {
+  margin-inline-start: 6px;
+  color: var(--eqb-color-text-muted);
+  font-weight: 400;
+}
+
 @media (min-width: 1440px) {
   .paper-browse-page--group-dock .paper-browse-zoom {
     anchor-name: --paper-browse-sheet;
   }
+  /* 一条左边线（Owner 2026-12-28 排布丙）：标题、各键的图标、说明的字对齐。键的底只包住图标和字，不撑满整行。
+   * 上下的位置由 DockPlace 给：按没展开时的高度居中，展开只往下长。 */
   .paper-browse-group-dock {
     position: fixed;
     left: calc(var(--paper-browse-sheet-right) + 24px);
-    top: 54%;
-    transform: translateY(-50%);
+    top: var(--dock-top, 54%);
+    translate: 0 var(--dock-lift, 0);
     flex-direction: column;
-    align-items: stretch;
+    align-items: flex-start;
     padding: var(--eqb-space-2);
-    max-width: 174px;
+    max-width: 178px;
   }
   @supports (left: anchor(--paper-browse-sheet right)) {
     .paper-browse-group-dock {
       left: calc(anchor(--paper-browse-sheet right) + 24px);
     }
   }
-  .paper-browse-group-dock-context { justify-content: center; }
-  /* 一行一个动作，图标、字左边对齐。 */
+  .paper-browse-group-dock-context {
+    max-width: 100%;
+    box-sizing: border-box;
+    padding-inline: var(--eqb-space-3) 36px;
+  }
   .paper-browse-group-dock-slot {
     flex-direction: column;
-    align-items: stretch;
-    gap: var(--eqb-space-1);
+    align-items: flex-start;
+    max-width: 100%;
     border: 0;
     padding: 0;
   }
-  .paper-browse-group-dock-slot .eqb-button {
-    justify-content: flex-start;
+  /* 草稿卷是另一件事，隔一条细线。 */
+  .paper-browse-group-dock-divider {
+    align-self: stretch;
+    width: auto;
+    height: 1px;
+    margin-inline: var(--eqb-space-3);
   }
-  .paper-browse-group-dock-slot .eqb-draft-add > .eqb-button {
-    flex: 1;
+  .paper-browse-group-dock-more {
+    position: absolute;
+    top: 3px;
+    right: 6px;
   }
-  .paper-browse-group-dock-divider { display: none; }
-  /* 竖排时「⋯」（报告问题）居中，和上面的键对齐。 */
-  .paper-browse-group-dock-more { align-self: center; }
 }
 @media (max-width: 1439.98px) {
   /* Keep the same scroller when the dock gives way to lecture or dictionary. */

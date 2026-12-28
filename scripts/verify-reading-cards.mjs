@@ -72,7 +72,7 @@ function Fixture() {
   const [state, setState] = useState({ lecture: false, hidden: false, clue: false, word: false, clock: '' })
   window.__set = patch => setState(current => ({ ...current, ...patch }))
   const reading = useReadingCards({
-    paperId: 'paper-x', source, hostRef, enabled: true, wordCardOpen: state.word, projector: state.hidden,
+    paperId: 'paper-x', source, hostRef, enabled: true, marksShown: true, wordCardOpen: state.word, projector: state.hidden,
     questionIdOf: (_group, no) => 'q' + no,
     answerState: () => !state.lecture ? 'closed' : state.hidden ? 'hidden' : 'shown',
     optionAnswersShown: () => state.lecture && !state.hidden,

@@ -1,0 +1,261 @@
+#!/usr/bin/env node
+// 整卷页跟随卡片上的「词汇显色」和「小卡」（BUB-739），真 Chromium：
+//  1. 没有词汇报告、这一篇没核完，都不出开关；
+//  2. 打开往下展开，上面的键一个不挪；换一类时卡片高度不变；窗口矮时整张往上让，不出窗口；键盘直接到位、收着时 Tab 不进去；
+//  3. 两类互斥；亮着的词单击出词卡，生义的词卡带「熟词生义」和本文义；没亮的词单击不出卡，双击照旧；
+//  4. 打印时一点底色都没有；
+//  5. 「小卡」关掉，正文里的标记收走，再点回来；
+//  6. 手机上几个开关收在「⋯」里，能勾选、互斥，点亮着的词出词卡、不开讲评。
+// 卷子用仓库里的 2022 新高考Ⅱ：阅读 B 核完了，阅读 C 只核了一半，别的篇没有。
+import { existsSync, mkdirSync, readFileSync } from 'node:fs'
+import { DatabaseSync } from 'node:sqlite'
+import { createServer } from '../app/node_modules/vite/dist/node/index.js'
+import { chromium } from '../app/node_modules/playwright/index.mjs'
+import { createCanonicalConsumerRuntime } from '../server/paper-canonical/consumerRuntime.mjs'
+import { passageFingerprint } from '../shared/content-fingerprint/fingerprint.mjs'
+import { fulfillPaperBrowseOpenScreen } from './lib/paperBrowseOpenScreenFixture.mjs'
+
+const paperId = 'paper-2022-ii'
+const version = 'v1'
+const store = new URL('../test-fixtures/paper-canonical/publications/ticket-32-remaining-v1/store/', import.meta.url)
+const db = new DatabaseSync(new URL('publication.sqlite', store).pathname, { readOnly: true })
+const consumption = createCanonicalConsumerRuntime({ rootDir: store.pathname, db }).load({ paperId, consumerId: 'screen', version })
+db.close()
+const capture = JSON.parse(readFileSync(new URL(`${paperId}/versions/${version}/paper-asset.json`, store)))
+const asset = JSON.parse(Buffer.from(capture.documents.find(row => row.roles.includes('asset-projection')).encodedBytes, 'base64'))
+const readingLecture = new URL(`../test-fixtures/retired-paper-assets/${paperId}/latest/analyses/reading-choice-analysis-v1.json`, import.meta.url).pathname
+if (!existsSync(readingLecture)) throw new Error(`缺讲评夹具 ${readingLecture}`)
+
+const [readingB, readingC] = Object.entries(asset.content.groups).filter(([, group]) => group.groupType === 'reading').slice(1, 3).map(([id]) => id)
+const paragraphs = asset.content.groups[readingB].passage.paragraphs
+const spot = (word, extra) => ({ block: paragraphs.findIndex(({ text }) => new RegExp(`\\b${word}\\b`, 'u').test(text)), word, nth: 0, ...extra })
+const passage = (groupId, family, status) => ({ groupId, family, status, stat: {}, blocks: paragraphs.map(({ paragraphId }) => ({ paragraphId })),
+  tokens: [spot('storytelling', { class: 'off', why: '', colour: 'red' }), spot('multimedia', { class: 'off', why: '', colour: 'red' }), spot('grandson', { class: 'only-3100', why: '', colour: 'yellow' })],
+  senses: [spot('match', { senseId: 'w:match#s2', by: 'dictionary', here: '适合的东西', taught: '比赛' })] })
+const report = { paperId, versionName: version, paper: { status: 'partial', stat: {} },
+  passages: [passage(readingB, 'reading-b', 'ready'), { ...passage(readingC, 'reading-c', 'partial'), tokens: [], senses: [], blocks: [] }],
+  compare: { slots: { 'reading-b': { off: { value: 4.8, min: 0, p10: 0, p90: 1.5, max: 1.8, papers: 10 } } } } }
+const entry = (word) => ({ entryId: `w:${word}`, headword: word, kind: 'word', lists: [], yiwuLists: [], variants: [], ipa: { uk: null, us: null }, audio: { uk: null, us: null },
+  pronunciations: [], forms: [], counts: { gaokao: 0, mock: 0 }, unassignedCounts: { gaokao: 0, mock: 0 }, version: 1, origin: 'gaokao', folded: false, relatedPhrases: [],
+  senses: [['s1', '比赛'], ['s2', '适合的东西']].map(([id, glossZh]) => ({ senseId: `w:${word}#${id}`, pos: 'n.', glossZh, pronunciationId: null, origin: 'gaokao', counts: { gaokao: 0, mock: 0 }, folded: false, examples: [] })) })
+const cards = [{ id: 'c1', category: '百科', title: '平板电脑', concept: '说明', here: '说明', questionNo: null, testsThis: false, groupId: readingB, leafKind: 'paragraph',
+  textHash: passageFingerprint(paragraphs[0].text), anchor: 'multimedia tools', nth: 0 }]
+
+const server = await createServer({ root: new URL('../app', import.meta.url).pathname, server: { host: '127.0.0.1', port: 0 } })
+await server.listen()
+const origin = server.resolvedUrls.local[0]
+const browser = await chromium.launch({ headless: true, channel: 'chromium' })
+const shots = process.env.SHOTS
+if (shots) mkdirSync(shots, { recursive: true })
+
+let passed = 0
+const failures = []
+const check = (label, ok, detail = '') => {
+  if (ok) passed += 1
+  else failures.push(label)
+  console.log(`${ok ? 'PASS' : 'FAIL'} ${label}${ok || detail === '' ? '' : `：${detail}`}`)
+}
+
+async function open(name, viewport, { withReport = true, ...options } = {}) {
+  const context = await browser.newContext({ viewport, ...options })
+  const page = await context.newPage()
+  page.setDefaultTimeout(15000)
+  page.on('pageerror', error => failures.push(`${name} 页面报错 ${error.message}`))
+  await page.route('**/api/**', async route => {
+    const url = new URL(route.request().url())
+    if (url.pathname === '/api/auth/me') return route.fulfill({ json: { authRequired: false, user: null } })
+    if (url.pathname === '/api/paper-browse/open') return fulfillPaperBrowseOpenScreen(route, {
+      asset, consumption, actorScope: { authMode: 'open', userId: null, role: null, accountKind: null } })
+    if (url.pathname === '/api/question-groups') return route.fulfill({ json: { questionGroups: [] } })
+    if (url.pathname === '/api/draft-papers/current') return route.fulfill({ json: { draftSummary: null } })
+    if (url.pathname === '/api/reading-cards') return route.fulfill({ json: { paperId, cards } })
+    if (withReport && url.pathname.endsWith('/vocab-report')) return route.fulfill({ json: report })
+    if (url.pathname === '/api/paper-dictionary/status') return route.fulfill({ json: { schemaVersion: 'paper-dictionary-status-v1', enabled: true, available: true, phrasesAvailable: true,
+      dictionaryVersion: null, reason: 'missing', sensePick: { enabled: false, reason: 'disabled' }, limits: { maxWordUtf16: 128, maxBodyBytes: 8192, maxResponseBytes: 65536 } } })
+    if (url.pathname === '/api/paper-dictionary/lookup') {
+      const body = route.request().postDataJSON()
+      const word = body.segments[0].selectedText
+      return route.fulfill({ json: { schemaVersion: 'paper-dictionary-response-v1', requestId: 'fixture', sourceRevision: body.sourceRevision, dictionaryVersion: 'eqb-dictionary-v1',
+        selectedText: word, status: 'found', entries: [], truncated: false, attribution: '', otter: entry(word), otterSenseId: `w:${word}#s2` } })
+    }
+    return route.fulfill({ status: 404, json: {} })
+  })
+  await page.route('**/paper-assets/**', route => route.request().url().includes('reading-choice-analysis-v1.json')
+    ? route.fulfill({ path: readingLecture }) : route.fulfill({ status: 404, body: '' }))
+  await page.goto(`${origin}?view=paper-browse&paperId=${paperId}&version=${version}`)
+  await page.locator('.paper-browse-group-card').first().waitFor({ timeout: 60000 })
+  // 字体到齐、卷面高度不再变了再开始，不然刚滚到的地方会被后面补排的版面推走。
+  await page.evaluate(async () => {
+    let same = 0
+    for (let last = 0, i = 0; same < 8 && i < 100; i += 1) {
+      await document.fonts.ready
+      const height = document.documentElement.scrollHeight
+      same = height === last && document.fonts.status === 'loaded' ? same + 1 : 0
+      last = height
+      await new Promise(done => setTimeout(done, 100))
+    }
+  })
+  const at = async (groupId) => {
+    await page.locator(`.paper-browse-group-card[data-paper-browse-anchor="${groupId}"]`).evaluate(el => el.scrollIntoView({ block: 'start' }))
+    await page.waitForTimeout(500)
+  }
+  const dock = page.locator('.paper-browse-group-dock')
+  const wordAt = (word) => page.evaluate(([id, text]) => {
+    const walker = document.createTreeWalker(document.querySelector(`.paper-browse-group-card[data-paper-browse-anchor="${id}"]`), NodeFilter.SHOW_TEXT)
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const index = node.data.search(new RegExp(`\\b${text}\\b`, 'u'))
+      if (index < 0) continue
+      const range = document.createRange()
+      range.setStart(node, index)
+      range.setEnd(node, index + text.length)
+      const box = range.getBoundingClientRect()
+      return [box.left + box.width / 2, box.top + box.height / 2]
+    }
+    throw new Error(`卷面上没有 ${text}`)
+  }, [readingB, word])
+  return { page, at, dock, wordAt, key: dock.getByRole('button', { name: '词汇显色', exact: true }), fold: page.locator('.paper-browse-dock-vocab-fold'), card: page.locator('.paper-selection-overlay, .otter-sheet').first(),
+    lit: () => page.evaluate(() => ['vocab-off', 'vocab-late', 'vocab-sense'].map(name => [...(CSS.highlights.get(name) ?? [])].map(String).join('+')).join('|')),
+    shot: (id) => shots && page.screenshot({ path: `${shots}/${name}-${id}.png` }), done: () => context.close() }
+}
+const words = async (locator) => (await locator.innerText()).replace(/\s+/gu, ' ').trim()
+const OFF = 'storytelling+multimedia|grandson|'
+const SENSE = '||match'
+
+async function desktop() {
+  const { page, at, dock, wordAt, key, fold, card, lit, shot, done } = await open('桌面', { width: 1470, height: 801 })
+  await at(readingC)
+  check('没核完的篇不出「词汇显色」', await dock.count() === 1 && await key.count() === 0)
+  await at(readingB)
+  await key.waitFor()
+  check('卡片从上到下：标题、⋯、加入、讲评、词汇显色、小卡、草稿卷', await dock.evaluate(el => [...el.querySelectorAll('button')].filter(item => item.checkVisibility() && !item.closest('[inert]')).map(item => item.innerText.trim() || '⋯')
+    .join(' ')).then(text => /^⋯ (?:\S.* )?讲评 词汇显色 小卡\s*1 草稿卷/u.test(text)), await dock.innerText())
+  const tops = () => dock.evaluate(el => [...el.querySelectorAll('.paper-browse-group-dock-title, button')].filter(item => item.checkVisibility() && !item.closest('.paper-browse-dock-vocab-fold'))
+    .map(item => [item.innerText.trim().replace(/\s+/gu, ''), Math.round(item.getBoundingClientRect().top * 10) / 10]))
+  const above = (rows) => JSON.stringify(rows.slice(0, rows.findIndex(([text]) => text === '词汇显色') + 1))
+  const height = () => dock.evaluate(el => el.getBoundingClientRect().height)
+  const closedTops = await tops(), closedHeight = await height()
+  check('一开始什么都没亮', await lit() === '||')
+  await key.click()
+  // 展开的一路上量每一帧：「词汇显色」和它上面的键一直不挪。
+  const drift = await dock.evaluate(async el => {
+    const anchors = [...el.querySelectorAll('button')].filter(item => item.checkVisibility() && !item.closest('.paper-browse-dock-vocab-fold'))
+    const upTo = anchors.slice(0, anchors.findIndex(item => item.innerText.trim() === '词汇显色') + 1)
+    const from = upTo.map(item => item.getBoundingClientRect().top)
+    let most = 0
+    for (const end = performance.now() + 900; performance.now() < end;) {
+      await new Promise(requestAnimationFrame)
+      upTo.forEach((item, index) => { most = Math.max(most, Math.abs(item.getBoundingClientRect().top - from[index])) })
+    }
+    return most
+  })
+  check('展开的每一帧，「词汇显色」和上面的键都不挪', drift < 0.6 && above(await tops()) === above(closedTops), `${drift} ${above(await tops())}`)
+  const openHeight = await height()
+  check('展开只往下长', openHeight > closedHeight + 60, `${closedHeight} → ${openHeight}`)
+  check('默认是超纲：红两处、黄一处', await lit() === OFF, await lit())
+  check('按同一个词只算一次写数，占比超过真题最高值时标红', /超纲 2 3100 1 占 4\.8%，真题最多 1\.8%/u.test(await words(fold)) && await fold.locator('b[data-over]').count() === 1, await words(fold))
+  await shot('超纲')
+
+  await page.mouse.click(...await wordAt('journalists'))
+  await page.waitForTimeout(600)
+  check('没亮的词单击不出词卡', await card.count() === 0)
+  await page.keyboard.press('Escape')
+  await at(readingB)
+  await page.mouse.click(...await wordAt('storytelling'))
+  await card.waitFor()
+  check('单击亮着的词出它的词卡，不打开讲评', /storytelling/u.test(await words(card)) && await page.locator('.paper-browse-lecture-panel').count() === 0)
+  await page.keyboard.press('Escape')
+  await card.waitFor({ state: 'detached' })
+  await page.mouse.dblclick(...await wordAt('journalists'))
+  await card.waitFor()
+  check('没亮的词双击照旧查', /journalists/u.test(await words(card)))
+  await page.keyboard.press('Escape')
+  await card.waitFor({ state: 'detached' })
+
+  await dock.getByRole('radio', { name: '生义' }).click()
+  await page.waitForTimeout(200)
+  check('换到生义：超纲的颜色全收，只剩蓝的', await lit() === SENSE, await lit())
+  check('换一类，卡片高度和每个键的位置都不变', await height() === openHeight && above(await tops()) === above(closedTops), `${openHeight} → ${await height()}`)
+  await page.mouse.click(...await wordAt('match'))
+  await card.waitFor()
+  await page.waitForTimeout(300)
+  check('生义的词卡有本文义和「熟词生义」那句', /本文.*适合的东西/u.test(await words(card)) && /熟词生义/u.test(await words(card)), await words(card))
+  await shot('生义')
+  await page.keyboard.press('Escape')
+  await card.waitFor({ state: 'detached' })
+
+  const painted = () => page.evaluate(() => { const el = document.querySelector('.paper-browse-group-card'); return ['vocab-off', 'vocab-late', 'vocab-sense'].map(name => getComputedStyle(el, `::highlight(${name})`).backgroundColor) })
+  const screen = await painted()
+  await page.emulateMedia({ media: 'print' })
+  const print = await painted()
+  await page.emulateMedia({ media: null })
+  check('屏幕上三种底色都有、互不相同，打印时全是透明', new Set(screen).size === 3 && !screen.includes('rgba(0, 0, 0, 0)') && print.every(color => color === 'rgba(0, 0, 0, 0)'), `${screen} / ${print}`)
+
+  await key.click()
+  await page.waitForTimeout(700)
+  check('关掉：颜色全收，卡片回到原来的样子', await lit() === '||' && Math.abs(await height() - closedHeight) < 0.6 && JSON.stringify(await tops()) === JSON.stringify(closedTops))
+  check('收着时里面的键 Tab 不进去', await fold.evaluate(el => el.inert))
+  await key.focus()
+  await page.keyboard.press('Enter')
+  const instant = await dock.evaluate(async el => { await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))); return el.getBoundingClientRect().height })
+  check('键盘打开直接到位，记得上次看的是生义', Math.abs(instant - openHeight) < 0.6 && await lit() === SENSE, `${instant} / ${openHeight}`)
+
+  const marks = page.locator('[data-card-mark]')
+  const cardsKey = dock.getByRole('button', { name: /^小卡/u })
+  const before = await marks.count()
+  await cardsKey.click()
+  check('关掉「小卡」，正文里的标记收走', before === 1 && await marks.count() === 0 && await cardsKey.getAttribute('aria-pressed') === 'false', String(before))
+  await cardsKey.click()
+  check('再点回来', await marks.count() === 1)
+
+  await page.setViewportSize({ width: 1470, height: 380 })
+  await page.waitForTimeout(700)
+  const box = await dock.boundingBox()
+  check('窗口矮：整张往上让，上下都不出窗口', box.y >= 0 && box.y + box.height <= 380, JSON.stringify(box))
+  await done()
+}
+
+async function without() {
+  const { page, at, dock, key, done } = await open('没有报告', { width: 1470, height: 801 }, { withReport: false })
+  await at(readingB)
+  await dock.waitFor()
+  await page.waitForTimeout(500)
+  check('没有词汇报告的卷不出「词汇显色」', await key.count() === 0)
+  await done()
+}
+
+async function phone() {
+  for (const width of [390, 360]) {
+    const { page, at, dock, wordAt, card, lit, shot, done } = await open(`手机${width}`, { width, height: 844 }, { hasTouch: true, isMobile: true })
+    await at(readingB)
+    const item = (name) => page.getByRole('menuitemcheckbox', { name })
+    const menu = async () => { await dock.locator('.paper-browse-group-dock-more').tap(); await item('标出超纲词').waitFor() }
+    await menu()
+    check(`${width}：「⋯」最上面是三个勾选项`, await page.getByRole('menu').locator('[role^="menuitem"]').evaluateAll(all => all.slice(0, 3).map(el => el.getAttribute('role')).join()) === 'menuitemcheckbox,menuitemcheckbox,menuitemcheckbox')
+    const over = await page.getByRole('menu').evaluate(el => [...el.querySelectorAll('*')].some(item => item.scrollWidth > item.clientWidth + 1 && getComputedStyle(item).display !== 'inline') || el.getBoundingClientRect().right > innerWidth || el.getBoundingClientRect().left < 0)
+    check(`${width}：菜单里的说明放得下`, !over)
+    await shot('菜单')
+    await item('标出超纲词').tap()
+    check(`${width}：勾上超纲`, await lit() === OFF, await lit())
+    await menu()
+    await item('标出生义词').tap()
+    check(`${width}：勾生义，超纲自己收`, await lit() === SENSE, await lit())
+    await page.waitForTimeout(400)
+    await page.locator(`.paper-browse-group-card[data-paper-browse-anchor="${readingB}"] p`).filter({ hasText: 'match' }).first().evaluate(el => el.scrollIntoView({ block: 'center' }))
+    await page.waitForTimeout(300)
+    await page.touchscreen.tap(...await wordAt('match'))
+    await card.waitFor()
+    check(`${width}：点亮着的词出词卡，不开讲评`, /match/u.test(await words(card)) && await page.locator('.paper-browse-lecture-panel').count() === 0)
+    await shot('词卡')
+    await done()
+  }
+}
+
+try {
+  const runs = await Promise.allSettled([desktop(), without(), phone()])
+  for (const run of runs) if (run.status === 'rejected') { failures.push(String(run.reason)); console.log(`FAIL ${run.reason?.stack ?? run.reason}`) }
+} finally {
+  await browser.close()
+  await server.close()
+}
+console.log(`\n词汇显色和小卡：${passed} 过，${failures.length} 没过`)
+if (failures.length) process.exitCode = 1

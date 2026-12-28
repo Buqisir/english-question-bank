@@ -49,6 +49,13 @@
   --eqb-color-warning-text: #965a08;
   --eqb-color-warning-soft: rgba(232, 144, 26, 0.10);
   --eqb-color-warning-rgb: 232, 144, 26; /* 供 rgba() alpha 叠层复用；不单独当色值使用 */
+  /* 词汇显色（BUB-739，Owner 2026-12-28）：卷面上像荧光笔的底，字色不变；-swatch 是卡片里 9px 的色块，深一档才看得出。 */
+  --eqb-color-mark-off: #ffbfb8;
+  --eqb-color-mark-off-swatch: #f59a92;
+  --eqb-color-mark-late: #fff0b0;
+  --eqb-color-mark-late-swatch: #f5cf3d;
+  --eqb-color-mark-sense: #cfe0ff;
+  --eqb-color-mark-sense-swatch: #86aef0;
   --eqb-color-success: #1FA062;
   --eqb-color-success-soft: rgba(31, 160, 98, 0.10);
   --eqb-color-success-rgb: 31, 160, 98; /* 供 rgba() alpha 叠层复用；不单独当色值使用 */

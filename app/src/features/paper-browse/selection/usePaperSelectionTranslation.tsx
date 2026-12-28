@@ -39,8 +39,8 @@ import { validateSentenceAnalysis } from '../../../../../shared/sentence-analysi
 import type { SentenceAnalysisV1, SentenceTarget } from '../../../../../shared/sentence-analysis/types.d.mts'
 import { mapDomRangeToSegments, selectionRange, streamRangeToDomRange } from './mapDomSelection'
 import { SelectionOverlay, type SelectionOverlayPhase } from './SelectionOverlay'
-import { paintAnchors, paintLookupWord, paintVocabMarks, readFocusWordTarget, showFocusWord, type FocusWordTarget } from './focusWord'
-import { vocabMarksOf, vocabVerdictAt } from './vocabMarks'
+import { litWordAt, paintAnchors, paintLookupWord, paintVocabMarks, readFocusWordTarget, showFocusWord, type FocusWordTarget } from './focusWord'
+import { vocabMarksOf, vocabVerdictAt, type VocabLit } from './vocabMarks'
 import { NotebookAddButton } from '../../vocabulary-notebook/NotebookAddButton.tsx'
 import { SENTENCE_ANALYSIS_ENABLED, SENTENCE_ANALYSIS_MODE } from './sentence-analysis/flag'
 import { paperTextSize } from './sentence-analysis/paperTextSize'
@@ -176,7 +176,7 @@ export function usePaperSelectionTranslation({
   hostRef,
   onReport,
   vocabReport,
-  vocabMarksOn = false,
+  vocabLit = null,
   onLookup,
 }: {
   paperId: string
@@ -186,8 +186,8 @@ export function usePaperSelectionTranslation({
   onReport?: (input: { groupId: string; quote: string; trigger: HTMLElement | null }) => void
   /** 词汇报告：读到了才有。查词卡按选中的那一处取身份，不等它。 */
   vocabReport?: PaperVocabReport | null
-  /** 「标出超纲词」开着。 */
-  vocabMarksOn?: boolean
+  /** 「词汇显色」开着哪一类；null 是关着。 */
+  vocabLit?: VocabLit | null
   /** 第一次出词卡：去取词汇报告。 */
   onLookup?: () => void
 }) {
@@ -256,16 +256,67 @@ export function usePaperSelectionTranslation({
   // 标色：卷面重画（开合讲评、换手机布局、字体到了重新分页）后原来的 Range 会落空，正文节点一变就重画一次。
   useEffect(() => {
     const host = hostRef.current
-    if (!vocabMarksOn || !vocabMarks || !source || !host) return
-    let clear = paintVocabMarks(vocabMarks, source, host)
+    if (!vocabLit || !vocabMarks || !source || !host) return
+    let clear = paintVocabMarks(vocabMarks, vocabLit, source, host)
     let frame = 0
     const observer = new MutationObserver(() => {
       cancelAnimationFrame(frame)
-      frame = requestAnimationFrame(() => { clear(); clear = paintVocabMarks(vocabMarks, source, host) })
+      frame = requestAnimationFrame(() => { clear(); clear = paintVocabMarks(vocabMarks, vocabLit, source, host) })
     })
     observer.observe(host, { childList: true, subtree: true, characterData: true })
     return () => { observer.disconnect(); cancelAnimationFrame(frame); clear() }
-  }, [hostRef, source, vocabMarks, vocabMarksOn])
+  }, [hostRef, source, vocabLit, vocabMarks])
+  // 亮着颜色的词单击就查（BUB-739，Owner 2026-12-28），等于替老师选中它；没颜色的照旧双击。
+  // 拖选、连点、按着修饰键不插手。在捕获阶段拦下，同一下不再去点题、开讲评。
+  useEffect(() => {
+    const host = hostRef.current
+    if (!vocabLit || !vocabMarks || !host) return undefined
+    let down: PointerEvent | null = null
+    let frame = 0
+    let hot: Element | null = null
+    const wordUnder = (event: MouseEvent) => {
+      const target = event.target
+      return target instanceof Element && !target.closest(`${CARD_MARK_SELECTOR}, a, button`) ? litWordAt(vocabLit, target, event.clientX, event.clientY) : null
+    }
+    const cool = () => { hot?.removeAttribute('data-vocab-hot'); hot = null }
+    const onDown = (event: PointerEvent) => { down = event }
+    const onClick = (event: MouseEvent) => {
+      const from = down
+      down = null
+      if (!from || event.detail !== 1 || event.shiftKey || event.ctrlKey || event.metaKey || event.altKey
+        || Math.hypot(event.clientX - from.clientX, event.clientY - from.clientY) > 4) return
+      const range = wordUnder(event)
+      const selection = window.getSelection()
+      if (!range || !selection) return
+      event.preventDefault()
+      event.stopPropagation()
+      selection.removeAllRanges()
+      selection.addRange(range.cloneRange())
+    }
+    const onMove = (event: PointerEvent) => {
+      if (event.pointerType === 'touch') return
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => {
+        const next = event.buttons === 0 && wordUnder(event) ? event.target as Element : null
+        if (next === hot) return
+        cool()
+        hot = next
+        hot?.setAttribute('data-vocab-hot', '')
+      })
+    }
+    const onLeave = () => { cancelAnimationFrame(frame); cool() }
+    host.addEventListener('pointerdown', onDown, true)
+    host.addEventListener('click', onClick, true)
+    host.addEventListener('pointermove', onMove)
+    host.addEventListener('pointerleave', onLeave)
+    return () => {
+      onLeave()
+      host.removeEventListener('pointerdown', onDown, true)
+      host.removeEventListener('click', onClick, true)
+      host.removeEventListener('pointermove', onMove)
+      host.removeEventListener('pointerleave', onLeave)
+    }
+  }, [hostRef, vocabLit, vocabMarks])
   // 点 p. m. 的 m：整个缩写都标出来，词卡关掉就清。
   const lookedUp = phase === 'dictionary' ? snapshot : null
   useEffect(() => (lookedUp?.extend
