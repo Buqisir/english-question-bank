@@ -205,3 +205,13 @@
 - 讲法：不管是谓语（is called X）还是名词后面的定语（a town called X），X 都叫主语补足语，说明被叫的那个人或东西。只有主动句（They called him X）里才叫宾语补足语。
 - 依据：按结构定。被动时，原来的宾语成了被说明的主语，补足语跟着它走。
 - 例：a small town **called Fernhill**（Fernhill 说明 town）
+
+**G34　such as / including ＋ 例子**
+- 讲法：同位语，举出前面那个词里的几样。like ＋ 名词（people like her）仍是定语，说的是「像……这样的」。
+- 依据：Quirk、Greenbaum《A University Grammar of English》9.48、9.55 把 such as、including、for example 列为举例类同位语的标志词。
+- 例：Large birds, **such as geese**, need open water.
+
+**G35　the city as we know it / life as seen from above**
+- 讲法：定语从句，说明前面的名词是哪个样子的；从句里不缺主语也不缺宾语，as 是从属连词。as seen 是省了 it is。
+- 依据：Sato 2023（*English Corpus Studies* 30，第 72–73 页）转引 Yagi 1996、Huddleston & Pullum 2002 第 1150 页：这种 as 从句和前面的名词是一个整体（两本原书没核对）。
+- 例：The village **as we know it** dates from 1850.
