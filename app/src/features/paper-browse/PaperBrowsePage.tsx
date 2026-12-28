@@ -31,7 +31,7 @@
  *   - Lecture opens the analyses and reference essays on demand, after the
  *     paper surface has loaded. Legacy families also load any analysis they
  *     need to construct the surface. A missing/failed analysis degrades that
- *     group's 讲评栏 to "解析未发布" without crashing or blocking other
+ *     group's 讲评栏 to 「还没做好」 (BUB-739) without crashing or blocking other
  *     groups; the group's卷面 PaperSurface mount keeps rendering its plain
  *     (non-analysis) view.
  *   - Panel-triggered `onSelectOption` / `onSelectEvidence` write back into
@@ -57,7 +57,8 @@
 import { communityLine, communityShortLine, useCommunityUsage } from '../community/communityUsage.ts'
 import { RateDialog, type RateTarget } from '../community/RateDialog.tsx'
 import { Fragment, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { AlertTriangle, BoardList, BookOpen, ExternalLink, List, Maximize, PaperLined, Presentation, RefreshCw, Star } from '../../icons'
+import { flushSync } from 'react-dom'
+import { AlertTriangle, BoardList, BookOpen, ExternalLink, Grid2X2, List, Maximize, Notebook, PaperLined, Pencil, Presentation, RefreshCw, Star } from '../../icons'
 import { copybookFromSourceHref } from '../copybook/copybookLinks.ts'
 import { ThanksMoment } from '../../shared-ui/ThanksMoment.tsx'
 import { ReportProblemDialog, type ReportTarget } from '../member-reports/ReportProblemDialog.tsx'
@@ -192,8 +193,6 @@ import {
 } from './paperSheetModels.ts'
 import { paperBlockPlan } from './paperBlockPlan.ts'
 import {
-  canonicalWritingNavigationChrome,
-  readingLectureLabel,
   canonicalRailLabel,
   railFullLabel,
   paperWritingSkipIndices,
@@ -207,6 +206,10 @@ import { PaperRailPanel } from './PaperRailPanel.tsx'
 import { usePaperRail } from './usePaperRail.ts'
 import { LectureAnalysisBody } from './LectureAnalysisBody.tsx'
 import { objectiveWholeMaterial, renderUnrenderableLecture } from './lectureMaterial.tsx'
+import { LectureOtterSign } from './LectureOtterSign.tsx'
+import { LecturePanelHead } from './LecturePanelHead.tsx'
+import { lectureReadiness, type LectureReadiness } from './lectureReadiness.ts'
+import { growOtterSign } from '../../shared-ui/growOtterSign.ts'
 import { writingTaskTypeForSurface } from './writingTaskType.ts'
 import {
   type AddGroupsOutcome,
@@ -535,8 +538,6 @@ function renderSectionHeadingText(text: string): ReactNode {
       : run.text)
 }
 
-// 讲评栏里按需补拉解析的三种题组（完形、语法填空、写作）：只有它们在「解析加载中」时画灰块。
-const LECTURE_FETCHED_GROUP_TYPES: readonly PaperContentGroup['groupType'][] = ['cloze', 'grammarFill', 'writing']
 /** 讲评栏走「整篇 | 题号 答案」+ 单题讲解这一套的题型（Owner 2026-12-21：完形、七选五、语法填空跟阅读统一）。 */
 const OBJECTIVE_LECTURE_GROUP_TYPES: ReadonlySet<PaperContentGroup['groupType']> = new Set(['reading', 'sevenChoices', 'cloze', 'grammarFill'])
 
@@ -806,7 +807,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   const lectureAnalysis = useLectureAnalysisState()
   const {
     unofficialEssays, setUnofficialEssays, analysisLoadError, setAnalysisLoadError, lectureAnalysisByGroupId, setLectureAnalysisByGroupId,
-    lectureAnalysisFetched, setLectureAnalysisFetched, lectureAnalysisLoading, setLectureAnalysisLoading,
+    lectureAnalysisFetched, setLectureAnalysisFetched, setLectureAnalysisLoading,
   } = lectureAnalysis
   // 讲评态下的显式点选；null = 右边不显示解析，等待左边点击。
   const [lectureSelection, setLectureSelection] = useState<LectureSelection | null>(null)
@@ -951,7 +952,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   const pickingGroups = !reviewRevision && !lectureOpen && !dictionaryOpen
   const { projector, setProjector, projectorViewport, projectorActive, answerHidden, setAnswerRevealed } = useProjector({ lectureOpen, asset })
   // 窄屏（<900，手机和竖着的小平板）讲评栏改放共享底部停靠面板（DockedSheet）：原来是 92vw 宽的抽屉，
-  // 没选题时一整屏「选一道题看讲评」盖住卷面，点不到题（走查线程 12-10 线上自测报的）。
+  // 没选题时一整屏空栏盖住卷面，点不到题（走查线程 12-10 线上自测报的）。
   // 没选题时停在收起档，只露一行提示；选了题自动拉到半屏，上半屏仍是卷面。
   const [lectureSheetViewport, setLectureSheetViewport] = useState(
     () => typeof window !== 'undefined' && !window.matchMedia(`(min-width: ${LECTURE_SHEET_MAX_WIDTH}px)`).matches,
@@ -959,6 +960,15 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   useEffect(() => {
     const mq = window.matchMedia(`(min-width: ${LECTURE_SHEET_MAX_WIDTH}px)`)
     const sync = (): void => setLectureSheetViewport(!mq.matches)
+    sync()
+    mq.addEventListener('change', sync)
+    return () => mq.removeEventListener('change', sync)
+  }, [])
+  // 手机宽（≤640，和 paperBrowsePage.css 里跟随卡片收成一行的断点一样）。
+  const [phoneDock, setPhoneDock] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 640px)').matches)
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 640px)')
+    const sync = (): void => setPhoneDock(mq.matches)
     sync()
     mq.addEventListener('change', sync)
     return () => mq.removeEventListener('change', sync)
@@ -1086,6 +1096,20 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   const lectureTargetRef = useRef(productTargetKey)
   const [deepLinkQuestionHandled, setDeepLinkQuestionHandled] = useState(false)
   const lectureToggleRef = useRef<HTMLButtonElement | null>(null)
+  // 讲评栏开合以后焦点去哪：'head' 栏头标题，'opener' 跟随卡片上的「讲评」（没有卡片就是顶栏的）。下一次画完再挪。
+  const lectureFocusMoveRef = useRef<'head' | 'opener' | null>(null)
+  // 獭獭的牌子正在长大时，点了别的、关了栏就用它收掉。
+  const cancelSignGrowRef = useRef<() => void>(() => {})
+  useEffect(() => () => cancelSignGrowRef.current(), [])
+  useEffect(() => {
+    const move = lectureFocusMoveRef.current
+    if (!move || (move === 'head') !== lectureOpen) return
+    lectureFocusMoveRef.current = null
+    const target = move === 'head'
+      ? pageRef.current?.querySelector<HTMLElement>('.paper-browse-lecture-panel .paper-browse-lecture-title')
+      : groupDockRef.current?.querySelector<HTMLElement>('.paper-browse-group-dock-slot:not([hidden]) .paper-browse-group-dock-lecture') ?? lectureToggleRef.current
+    target?.focus({ preventScroll: true })
+  })
   const [paperScreenZoom, setPaperScreenZoom] = useState(1)
   // BUB-522：深链定位要等第一次量完倍数再滚。原来在倍数 1 时就滚，倍数改成 1.35 后纸整体变长，
   // 落点会停在目标上面一大截（1.05 时只差 5%，看不出来）。
@@ -1148,8 +1172,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
         setProjector(false)
         return
       }
-      closeLecturePanel()
-      lectureToggleRef.current?.focus()
+      closeLecturePanel(true)
     }
     document.addEventListener('keydown', onKeyDown)
     return (): void => {
@@ -1745,7 +1768,9 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     if (!panel || !bar) return
     // ≥1440 停靠时讲评栏整栏 zoom 15/14：getBoundingClientRect 是放大后的像素，scrollTop 是栏自己的像素，先除回去。
     const zoom = (panel as HTMLElement & { currentCSSZoom?: number }).currentCSSZoom || 1
-    const target = panel.scrollTop + (bar.getBoundingClientRect().top - panel.getBoundingClientRect().top) / zoom - 8
+    // 栏头粘在栏顶（BUB-739），分段条要停在它下面。
+    const head = panel.querySelector<HTMLElement>('.paper-browse-lecture-head')?.offsetHeight ?? 0
+    const target = panel.scrollTop + (bar.getBoundingClientRect().top - panel.getBoundingClientRect().top) / zoom - head - 8
     if (panel.scrollTop > target + 1) panel.scrollTop = Math.max(0, target)
   }, [])
   const lectureQuestionKeyRef = useRef(lectureQuestionKey)
@@ -1986,6 +2011,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   }
 
   function selectLectureQuestion(groupId: string, questionId: string): void {
+    cancelSignGrowRef.current()
     setDeepLinkQuestionHandled(true)
     setFollowPlayback(false)
     setReadingWholeGroupId(null)
@@ -2011,7 +2037,39 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     })
   }
 
-  function closeLecturePanel(): void {
+  /** 跟随卡片上的「讲评」、獭獭的牌子：打开这一组，焦点落到栏头。 */
+  function openLectureGroup(groupId: string): void {
+    lectureFocusMoveRef.current = 'head'
+    setReadingWholeGroupId(null)
+    setLectureOpen(true)
+    selectLectureGroup(groupId)
+  }
+
+  /** 点獭獭的牌子：牌子长大成下面那块地方，长满了再换内容。讲评没做好的组不演，獭獭原地换块牌子。 */
+  function openLectureFromSign(groupId: string, readiness: LectureReadiness, sign: HTMLElement): void {
+    cancelSignGrowRef.current()
+    const panel = sign.closest<HTMLElement>('.paper-browse-lecture-panel')
+    const head = panel?.querySelector('.paper-browse-lecture-head')
+    if (readiness === 'none' || !panel || !head) {
+      openLectureGroup(groupId)
+      return
+    }
+    // 手机上露出来的那块是底部面板，不是里面那一整段。
+    const shown = (panel.closest('.eqb-docked-sheet') ?? panel).getBoundingClientRect()
+    const bar = panel.querySelector('.paper-browse-lecture-actions')?.getBoundingClientRect()
+    cancelSignGrowRef.current = growOtterSign(sign, {
+      left: shown.left,
+      right: shown.right,
+      top: Math.max(shown.top, head.getBoundingClientRect().bottom),
+      bottom: Math.min(window.innerHeight, shown.bottom, bar?.height ? bar.top : Infinity),
+    // 当场画完新内容，白板才开始淡：不然会先露出原来的獭獭再换。
+    }, () => flushSync(() => openLectureGroup(groupId)))
+  }
+
+  /** returnFocus：从栏里关（关闭键、Esc）时焦点原来在栏里，关了以后还给打开它的地方；都不带动滚动，卷面留在原处。 */
+  function closeLecturePanel(returnFocus = false): void {
+    cancelSignGrowRef.current()
+    lectureFocusMoveRef.current = returnFocus ? 'opener' : null
     setDeepLinkQuestionHandled(true)
     similarDeepLinkAppliedRef.current = true
     setLectureOpen(false)
@@ -2594,8 +2652,72 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     )
   }
 
-  // 讲评栏内容只跟左边的显式点选；没有点选时走空态。
+  // 题组写给人看的名字：栏头、獭獭的牌子、跟随卡片同一个。
+  function lectureGroupTitle(groupId: string): string | null {
+    return sheetReadingLabel(groupId) ?? dockGroups.find((entry) => entry.groupId === groupId)?.title ?? asset?.content.groups[groupId]?.title ?? null
+  }
+
+  function readinessOf(groupId: string, questionId?: string): LectureReadiness {
+    const group = asset?.content.groups[groupId]
+    if (!group) return 'unknown'
+    const entry = lectureAnalysisByGroupId[groupId]
+    // 写作、听力的文件单独读，没答复之前没有 entry；读解析出错时不当成没做。
+    const readApart = group.groupType === 'writing' || group.groupType === 'listening'
+    return lectureReadiness({
+      group, model: groupModels[groupId], entry, questionId,
+      settled: !assetBase || (!readApart && !analysisLoadError && (lectureAnalysisFetched || !canonicalConsumption)),
+      writingReady: () => {
+        if (entry?.kind !== 'writing' || !asset) return false
+        const sourceTaskType = writingTaskTypeForSurface({ asset, consumption: consumptionForGroup(groupId), groupId })
+        if (sourceTaskType !== 'application' && entry.analysis.taskType !== 'application') return true
+        const asked = { lectureOpen: true, panelGroupId: groupId, groupId, sourceTaskType, analysis: entry.analysis }
+        return Boolean(getWritingLectureV4(asked) || getRetainedWritingLecture(asked)?.reviewCard)
+      },
+    })
+  }
+
+  const hasOfficialAnswer = (questionIds: readonly string[]): boolean =>
+    questionIds.some((questionId) => Boolean(asset?.answerKey.answers[questionId]?.answer))
+
+  /** 獭獭举着牌子：还没点题（牌子写正在看的那一组，点了打开），或打开的这一组讲评还没做好（牌子不能点）。 */
+  function renderLectureOtter(openGroupId: string | null): ReactNode {
+    if (!asset) return null
+    const groupId = openGroupId ?? activeDockGroup?.groupId ?? null
+    const group = groupId ? asset.content.groups[groupId] : undefined
+    const readiness = groupId ? readinessOf(groupId) : 'unknown'
+    const answered = Boolean(group && hasOfficialAnswer(group.questionIds))
+    return (
+      <LectureOtterSign key="otter" title={groupId ? lectureGroupTitle(groupId) : null} readiness={readiness}
+        opened={openGroupId !== null}
+        caption={openGroupId === null || !group || !answered ? '可以点卷面上别的题。'
+          : group.questionIds.some((questionId) => answerHidden(questionId)) ? '答案先藏着，选一道题再显示。'
+            : group.groupType === 'listening' ? '答案在上面的「全节答案」里。' : '答案在上面的题号旁边。'}
+        question={(questionId) => {
+          const question = asset.content.questions[questionId]
+          const ownerId = Object.keys(asset.content.groups).find((id) => asset.content.groups[id].questionIds.includes(questionId))
+          if (!question || !ownerId) return null
+          const state = readinessOf(ownerId, questionId)
+          return state === 'none' && !hasOfficialAnswer([questionId]) ? null : { no: question.questionNo, readiness: state }
+        }}
+        onOpen={openGroupId !== null || !groupId || (readiness === 'none' && !answered) ? undefined
+          : (sign) => openLectureFromSign(groupId, readiness, sign)} />
+    )
+  }
+
+  // 讲评栏内容只跟左边的显式点选；没有点选时獭獭举着牌子等。
   function renderLecturePanel(): ReactNode {
+    if (!asset) return null
+    const group = panelGroupId ? asset.content.groups[panelGroupId] : undefined
+    return (
+      <>
+        <LecturePanelHead title={panelGroupId && group ? lectureGroupTitle(panelGroupId) : null}
+          range={group?.groupType === 'writing' ? buildGroupRangeLabel(asset, group) : null} onClose={() => closeLecturePanel(true)} />
+        {renderLecturePanelBody()}
+      </>
+    )
+  }
+
+  function renderLecturePanelBody(): ReactNode {
     if (!asset) return null
     // similar-rail (E2): once a fetch has been made, the result view stays
     // until the user returns or clicks another question.
@@ -2627,9 +2749,10 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     const groupId = panelGroupId
     const group = groupId ? asset.content.groups[groupId] : undefined
     if (!groupId || !group) {
-      return <p className="paper-browse-lecture-empty">选一道题看讲评</p>
+      // 三个位置和下面打开以后一样：从牌子打开没做讲评的组时，还是同一只獭獭，进场不重演。
+      return <div className="paper-browse-lecture-body paper-browse-lecture-body--otter">{null}{renderLectureOtter(null)}{null}</div>
     }
-    const range = buildGroupRangeLabel(asset, group)
+    const readiness = readinessOf(groupId)
     const answerRow = buildAnswerRowText(asset, group, answerHidden)
     // 阅读、七选五、完形、语法填空同一套讲评栏（Owner 2026-12-21「跟阅读统一」）：栏顶「整篇 | 题号 答案 …」，
     // 「整篇」= 简介 + 篇章结构 / 全文译文 / 长难句卡片，单题只讲这一题。
@@ -2645,23 +2768,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
           .filter((item) => item.question)
           .sort((a, b) => a.question.questionNo - b.question.questionNo)
       : []
-    let lectureTitle: string | null = group.title
-    if (group.groupType === 'reading') lectureTitle = readingLectureLabel(group.title)
-    if (group.groupType !== 'writing') {
-      const canonicalTitle = sheetReadingLabel(groupId) ?? canonicalRailLabel(consumptionForGroup(groupId), groupId)
-      if (canonicalTitle) {
-        lectureTitle = canonicalTitle
-      }
-    }
-    if (group.groupType === 'writing' && consumptionForGroup(groupId)) {
-      lectureTitle = canonicalWritingNavigationChrome({
-        consumption: consumptionForGroup(groupId)!,
-        groupId,
-        renderedGroupIds: asset.content.blocks.flatMap((block) =>
-          block.type === 'group' ? [block.groupId] : [],
-        ),
-      })?.section?.text ?? null
-    }
+    const lectureTitle = lectureGroupTitle(groupId) ?? group.title
     const selectedQuestionId = lectureSelection?.groupId === groupId ? lectureSelection.questionId : null
     const visibleListening = lectureAnalysisByGroupId[groupId]
     const selectedMaterial = visibleListening?.kind === 'listening' && selectedQuestionId
@@ -2672,8 +2779,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     const activeQuestionId = playbackQuestion ?? selectedQuestionId
     if (group.groupType === 'listening') {
       const lectureEntry = lectureAnalysisByGroupId[groupId]
-      return <ListeningAnalysisPanel
-        title={lectureTitle ?? group.title}
+      const panel = <ListeningAnalysisPanel
+        title={lectureTitle}
         answers={answerRow}
         analysis={lectureEntry?.kind === 'listening' ? lectureEntry.analysis : undefined}
         groupQuestionIds={group.questionIds}
@@ -2686,28 +2793,38 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
         onActivate={activateAudio}
         onReturnToPlayback={!followPlayback && playbackGroup ? () => setFollowPlayback(true) : undefined}
         fontError={analysisLoadError}
-        unavailable={lectureAnalysisLoading ? '解析加载中…'
-          : lectureEntry?.kind === 'unrenderable' ? LECTURE_UNRENDERABLE_TEXT : '解析未发布'}
+        unavailable={readiness === 'none' ? ''
+          : lectureEntry?.kind === 'unrenderable' ? LECTURE_UNRENDERABLE_TEXT
+            : readiness === 'unknown' ? '解析加载中…' : '解析未发布'}
         answerHidden={projectorActive ? answerHidden : undefined}
         onRevealAnswer={(questionId) => setAnswerRevealed(questionId, true)}
       />
+      return readiness === 'none'
+        ? <div className="paper-browse-lecture-body paper-browse-lecture-body--otter" data-lecture-state="unpublished">{panel}{renderLectureOtter(groupId)}{null}</div>
+        : panel
     }
     const hasActiveQuestion = Boolean(activeQuestionId)
     const activeEvidenceId = hasActiveQuestion ? lectureSelection?.evidenceId ?? null : null
     const activeOptionLabel = hasActiveQuestion ? lectureSelection?.optionLabel ?? null : null
     // 阅读「整篇」：没选题，或在分段条上点了「整篇」。这时下面是简介 + 篇章结构 / 全文译文 / 长难句卡片，不出单题讲解。
     const readingWhole = objectiveGroup && (readingWholeGroupId === groupId || !activeQuestionId)
+    // 投屏时选了题、答案还藏着：先出「显示答案」。
+    const unpublished = readiness === 'none' && !(activeQuestionId && answerHidden(activeQuestionId))
+    const hideAnswer = projectorActive && activeQuestionId && group.groupType !== 'writing' && (
+      <Button tone="quiet" size="sm" className="paper-browse-projector-hide"
+        onClick={() => setAnswerRevealed(activeQuestionId, false)}>
+        收起答案
+      </Button>
+    )
     return (
-      <div className="paper-browse-lecture-body">
+      <div className={unpublished ? 'paper-browse-lecture-body paper-browse-lecture-body--otter' : 'paper-browse-lecture-body'}
+        data-lecture-state={unpublished ? 'unpublished' : undefined}>
         {objectiveGroup ? (
           <>
-            <div className="paper-browse-reading-header">
-              {lectureTitle && <h4 className="paper-browse-lecture-title">{lectureTitle}</h4>}
-            </div>
             {readingQuestions.length > 0 && (
               <SegmentedField
                 className={readingQuestions.length > 5 ? 'paper-browse-reading-switch paper-browse-reading-switch--wrap' : 'paper-browse-reading-switch'}
-                label={`${lectureTitle ?? group.title}：整篇或题目`}
+                label={`${lectureTitle}：整篇或题目`}
                 hideLabel
                 wrap={readingQuestions.length > 5}
                 value={readingWhole ? 'whole' : activeQuestionId ?? 'whole'}
@@ -2730,17 +2847,10 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
             )}
           </>
         ) : (
-          <>
-            {lectureTitle && (
-              <h4 className="paper-browse-lecture-title">
-                {lectureTitle}
-                {range && <span className="paper-browse-lecture-range"> · {range}</span>}
-              </h4>
-            )}
-            {answerRow && <p className="paper-browse-answer-row">{answerRow}</p>}
-          </>
+          answerRow && <p className="paper-browse-answer-row">{answerRow}</p>
         )}
-        <ContentSwap
+        {unpublished ? <>{hideAnswer}{renderLectureOtter(groupId)}</> : <ContentSwap
+          key="analysis"
           className="paper-browse-lecture-analysis"
           swapKey={`${groupId}:${readingWhole ? 'whole' : activeQuestionId ?? 'none'}`}
           onSwap={() => {
@@ -2754,10 +2864,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
           {/* 讲解区整块在等（完形 / 语法填空 / 写作的解析按需补拉）：照解析面板画灰块，走门槛；读屏念「解析加载中」
               （DESIGN.md §5 Waiting，2026-11-15 第二轮，原来是一行「解析加载中…」）。 */}
           <SkeletonGate
-            pending={lectureAnalysisLoading && !lectureAnalysisByGroupId[groupId]
-              && (LECTURE_FETCHED_GROUP_TYPES.includes(group.groupType)
-                // 阅读、七选五也等这一批；已经选好题时先画灰块，不写「解析未发布」（从小卡进讲评时题和讲评同时开）。
-                || (hasActiveQuestion && ['reading', 'sevenChoices'].includes(group.groupType)))}
+            pending={readiness === 'unknown' && !analysisLoadError && lectureAnalysisByGroupId[groupId]?.kind !== 'unrenderable'}
             label="解析加载中"
             skeleton={<LectureAnalysisSkeleton />}
           >
@@ -2765,12 +2872,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
               <ProjectorAnswerCover onReveal={() => setAnswerRevealed(activeQuestionId, true)} />
             ) : (
               <>
-                {projectorActive && activeQuestionId && group.groupType !== 'writing' && (
-                  <Button tone="quiet" size="sm" className="paper-browse-projector-hide"
-                    onClick={() => setAnswerRevealed(activeQuestionId, false)}>
-                    收起答案
-                  </Button>
-                )}
+                {hideAnswer}
                 {readingWhole ? (
                   <div className="paper-browse-reading-whole">
                     {lectureAnalysisByGroupId[groupId]?.kind === 'unrenderable' && renderUnrenderableLecture()}
@@ -2778,7 +2880,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
                     {wholeMaterial?.arc && <p className="paper-browse-reading-overview paper-browse-reading-arc">{wholeMaterial.arc}</p>}
                     {wholeMaterial?.teachingContent
                       ? <ObjectiveTeachingContent content={wholeMaterial.teachingContent} discourseOpen />
-                      : !wholeMaterial?.overview && lectureAnalysisByGroupId[groupId]?.kind !== 'unrenderable' && (analysisLoadError && LECTURE_FETCHED_GROUP_TYPES.includes(group.groupType)
+                      : !wholeMaterial?.overview && lectureAnalysisByGroupId[groupId]?.kind !== 'unrenderable' && (analysisLoadError
                         ? <p className="paper-browse-lecture-empty" role="alert">{analysisLoadError}</p>
                         : <p className="paper-browse-lecture-empty">选一道题看讲评</p>)}
                   </div>
@@ -2794,7 +2896,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
               </>
             )}
           </SkeletonGate>
-        </ContentSwap>
+        </ContentSwap>}
         {/* similar-rail (E2/E6), 已拍板设计 1: 当前选中题的解析下方「配相似」
             /「相似篇章」CTA——无选中题不渲染；只对 v2 引擎支持的四个题型
             (program.md Q5) 渲染，写作/听力题组即便被选中也不出现这个按钮。
@@ -3424,6 +3526,30 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
         && deckGroupKind(asset as unknown as Parameters<typeof deckGroupKind>[0], group.anchor)),
     }
   }))
+  /** 听力组另外两个动作。电脑上排在卡片里；手机上卡片只有一行，收进「⋯」（BUB-739）。 */
+  const listeningDockActions = (groupId: string, questions: (typeof dockGroups)[number]['listeningQuestions']) => {
+    if (!notebookSource || questions.length === 0) return []
+    const source = { ...notebookSource, sourceKey: notebookSourceKey, groupId }
+    return [{
+      key: 'notebook',
+      label: '加入题本',
+      icon: <Notebook size={16} aria-hidden="true" />,
+      open: (trigger: HTMLButtonElement | null) => setNotebookSelection({
+        ...source, trigger,
+        questions: questions.map(({ id, questionNo, stem }) => ({ questionId: id, questionNo, stem })),
+      }),
+    }, {
+      key: 'mistakes',
+      label: '记错题',
+      icon: <Pencil size={16} aria-hidden="true" />,
+      open: (trigger: HTMLButtonElement | null) => setMistakeSelection({
+        ...source, trigger,
+        questions: questions.map(({ id, questionNo, stem, options }) => ({
+          questionId: id, questionNo, stem, options: options.map(({ label, text }) => ({ label, text })),
+        })),
+      }),
+    }]
+  }
   const activeDockGroup = dockGroups.find(({ groupId }) => groupId === effectiveActiveAnchor)
   // 报告问题（社区共建 T3）：当前题组坞的「⋯」和查词浮条的「报告这里有错」都从这里开。
   // 默认选讲评里选中的那题；录音问题时读播放器当前位置。
@@ -3716,60 +3842,32 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
             <span className="paper-browse-group-dock-title">{activeDockGroup.title}</span>
           </div>
           {/* Keep each group's pending request and undo receipt across group and mode changes. */}
-          {dockGroups.map(({ groupId, card, listeningQuestions, deckable }) => (
+          {dockGroups.map(({ groupId, title, card, listeningQuestions }) => (
             <div
               key={groupId}
               className="paper-browse-group-dock-slot"
-              hidden={groupId !== activeDockGroup.groupId || (!card && !deckable && !(notebookSource && listeningQuestions.length))}
+              hidden={groupId !== activeDockGroup.groupId}
             >
               {card && <DraftAddButton target={card} tone="primary" size="md" />}
-              {deckable && onOpenDeck && (
-                <Button tone="subtle" size="md" icon={<Presentation size={16} />} onClick={() => onOpenDeck(paperId, groupId)} data-deck-entry="paper">
-                  做成课件
+              {/* 直接打开正在看的这一组（BUB-739）。顶栏那个是整栏的开关，读屏名带上组名分得开。 */}
+              <Button tone="subtle" size="md" className="paper-browse-group-dock-lecture" icon={<Presentation size={16} aria-hidden="true" />}
+                aria-label={`讲评：${title}`} onClick={() => openLectureGroup(groupId)}>
+                讲评
+              </Button>
+              {!phoneDock && listeningDockActions(groupId, listeningQuestions).map(({ key, label, open }) => (
+                <Button key={key} tone="subtle" size="md" aria-haspopup="dialog" onClick={(event) => open(event.currentTarget)}>
+                  {label}
                 </Button>
-              )}
-              {notebookSource && listeningQuestions.length > 0 && (
-                <Button
-                  tone="subtle"
-                  size="md"
-                  aria-haspopup="dialog"
-                  onClick={(event) => setNotebookSelection({
-                    ...notebookSource,
-                    sourceKey: notebookSourceKey,
-                    groupId,
-                    trigger: event.currentTarget,
-                    questions: listeningQuestions.map(({ id, questionNo, stem }) => ({
-                      questionId: id, questionNo, stem,
-                    })),
-                  })}
-                >
-                  加入题本
-                </Button>
-              )}
-              {notebookSource && listeningQuestions.length > 0 && (
-                <Button
-                  tone="subtle"
-                  size="md"
-                  aria-haspopup="dialog"
-                  onClick={(event) => setMistakeSelection({
-                    ...notebookSource,
-                    sourceKey: notebookSourceKey,
-                    groupId,
-                    trigger: event.currentTarget,
-                    questions: listeningQuestions.map(({ id, questionNo, stem, options }) => ({
-                      questionId: id, questionNo, stem, options: options.map(({ label, text }) => ({ label, text })),
-                    })),
-                  })}
-                >
-                  记错题
-                </Button>
-              )}
+              ))}
             </div>
           ))}
           <Menu
             label="更多"
             triggerClassName="paper-browse-group-dock-more"
-            items={[...(VOCAB_REPORT_FAMILY.test(activeDockGroup.groupId) ? [{
+            items={[...(phoneDock ? listeningDockActions(activeDockGroup.groupId, activeDockGroup.listeningQuestions).map(({ key, label, icon, open }) => ({
+              key, label, icon, restoreFocus: false,
+              onSelect: (_event: unknown, trigger: HTMLButtonElement | null) => open(trigger),
+            })) : []), ...(VOCAB_REPORT_FAMILY.test(activeDockGroup.groupId) ? [{
               key: 'vocabulary',
               label: '本篇词汇',
               icon: <BookOpen size={16} aria-hidden="true" />,
@@ -3780,7 +3878,13 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
               icon: <Star size={16} aria-hidden="true" />,
               restoreFocus: false,
               onSelect: (_event, trigger) => openRate(activeDockGroup.groupId, trigger),
-            }, {
+            }, ...(activeDockGroup.deckable && onOpenDeck ? [{
+              key: 'deck',
+              label: '做成课件',
+              icon: <Grid2X2 size={16} aria-hidden="true" />,
+              data: { 'data-deck-entry': 'paper' },
+              onSelect: () => onOpenDeck(paperId, activeDockGroup.groupId),
+            }] : []), {
               key: 'report',
               label: '报告问题',
               icon: <AlertTriangle size={16} aria-hidden="true" />,
@@ -3804,7 +3908,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
             </>}
           >
             <span className="paper-browse-group-dock-draft-full">{currentDraftGroupCount === null ? '草稿卷' : `草稿卷（${currentDraftGroupCount} 组）`}</span>
-            <span className="paper-browse-group-dock-draft-short" aria-hidden="true">{currentDraftGroupCount === null ? '草稿' : `草稿 · ${currentDraftGroupCount}`}</span>
+            <span className="paper-browse-group-dock-draft-short" aria-hidden="true">{currentDraftGroupCount === null ? '草稿' : currentDraftGroupCount}</span>
           </Button>
         </div>
       )}

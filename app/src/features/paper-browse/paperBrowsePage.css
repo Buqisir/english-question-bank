@@ -898,12 +898,63 @@
   color: var(--paper-ink-strong);
 }
 
-.paper-browse-reading-header {
+/* 栏头（LecturePanelHead，BUB-739）：标题和关闭键，粘在栏顶。盖住栏自己的上内边距，正文从它下面滚过去。 */
+.paper-browse-lecture-head {
+  position: sticky;
+  top: -16px;
+  z-index: 3;
+  flex: none;
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px 16px;
+  align-items: center;
+  gap: var(--eqb-space-2);
+  margin: -16px -4px 8px 0;
+  padding: 10px 0 8px;
+  background: var(--eqb-color-paper);
+}
+
+.paper-browse-lecture-head > .paper-browse-lecture-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  outline: none;
+}
+
+.paper-browse-lecture-head > .paper-browse-lecture-title:focus-visible {
+  outline: 2px solid var(--eqb-color-text);
+  outline-offset: -2px;
+  border-radius: 4px;
+}
+
+/* 獭獭举着牌子的时候占满剩下的高，獭獭在正中偏上。 */
+.paper-browse-lecture-body--otter {
+  flex: 1;
+}
+
+.paper-browse-lecture-otter {
+  flex: 1;
+  align-content: center;
+  padding: var(--eqb-space-4) 0 56px;
+}
+
+/* 手机底部面板里没有栏的上内边距。 */
+.eqb-docked-sheet .paper-browse-lecture-head {
+  top: 0;
+  margin-top: 0;
+  padding-top: 0;
+}
+
+.eqb-docked-sheet .paper-browse-lecture-otter {
+  --otter-sign-width: 190px;
+  gap: var(--eqb-space-2);
+  padding: 0 0 var(--eqb-space-4);
+}
+
+/* 半屏里上面还有答案那一行：獭獭小一号，牌子和那句话不用往下翻就看得到。 */
+.eqb-docked-sheet .paper-browse-lecture-body--otter[data-lecture-state='unpublished'] .paper-browse-lecture-otter {
+  --otter-sign-width: 148px;
 }
 
 .paper-browse-reading-overview {
@@ -1900,19 +1951,8 @@
 
 .listening-analysis-section-heading {
   display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: center;
+  justify-items: start;
   gap: var(--eqb-space-2);
-}
-
-.listening-analysis-section-heading h4 {
-  color: var(--paper-ink-strong);
-  font-size: var(--eqb-font-size-sm);
-  font-weight: 600;
-}
-
-.listening-analysis-section-heading > p {
-  grid-column: 1 / -1;
 }
 
 .listening-analysis-panel summary {
@@ -2357,11 +2397,19 @@
     }
   }
   .paper-browse-group-dock-context { justify-content: center; }
+  /* 一行一个动作，图标、字左边对齐。 */
   .paper-browse-group-dock-slot {
-    flex-wrap: wrap;
-    align-self: center;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--eqb-space-1);
     border: 0;
     padding: 0;
+  }
+  .paper-browse-group-dock-slot .eqb-button {
+    justify-content: flex-start;
+  }
+  .paper-browse-group-dock-slot .eqb-draft-add > .eqb-button {
+    flex: 1;
   }
   .paper-browse-group-dock-divider { display: none; }
   /* 竖排时「⋯」（报告问题）居中，和上面的键对齐。 */
@@ -2402,15 +2450,35 @@
 }
 
 @media (max-width: 640px) {
+  /* 平时一行放得下（360 宽、五个字的组名也不截）；只有「加入」没成功要多说一句时才折行。 */
   .paper-browse-group-dock {
     justify-content: space-between;
     flex-wrap: wrap;
-    row-gap: var(--eqb-space-1);
+    gap: var(--eqb-space-1) 0;
     padding: var(--eqb-space-1) var(--eqb-space-2);
+  }
+
+  .paper-browse-group-dock-slot {
+    gap: 0;
+    border: 0;
+    padding: 0;
+  }
+
+  .paper-browse-group-dock .eqb-button {
+    padding-inline: 6px;
   }
 
   .paper-browse-group-dock-context {
     max-width: 108px;
+    margin-inline-end: var(--eqb-space-2);
+  }
+
+  .paper-browse-group-dock-draft .basket-chip-dot {
+    display: none;
+  }
+
+  .paper-browse-group-dock-divider {
+    display: none;
   }
 
   .paper-browse-group-dock-draft-full {
@@ -2628,6 +2696,7 @@
   box-shadow: none;
   overflow: visible;
   padding: 0 0 var(--eqb-space-4);
+  flex: 1 0 auto;
 }
 
 /* 停靠面板不挡后面的卷面，蒙层也不要；草稿卷浮丸会压在面板上，讲评开着时先不放。 */
