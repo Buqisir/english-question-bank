@@ -24,6 +24,7 @@ import { loadBoundPaperPaginationPlan } from './paginationPlan.mjs'
 import { SOURCE_REFERENCES_FILE, parseSourceReferencesBytes, sourceReferenceDetachedFigureFiles } from './sourceReferences.mjs'
 import { figureFileReader, SOURCE_REFERENCE_FIGURE_DIRECTORY } from './sourceReferenceImages.mjs'
 import { PRODUCT_MANIFEST, readFrozenProducts } from './frozenProducts.mjs'
+import { createVersionFileSharing } from './sharedVersionFiles.mjs'
 import { SOURCE_CAPTURE_ARTIFACT_PATH, SOURCE_CAPTURE_AT_REST_PATH, detachSourceCaptureBytes } from '../paper-canonical/sourceCaptureAtRest.mjs'
 import {
   buildPaperNormalizedGroupsSidecar,
@@ -585,6 +586,7 @@ export function writePaperImportVersion({
     // evidence, written beside it, rebuilds it byte for byte.
     const evidence = new Map(files.filter(file => file.source === 'sealed.sourceEvidence')
       .map(file => [file.path, file.bytes]))
+    const share = createVersionFileSharing({ versionsDir, version })
     for (const file of files) {
       if (file.source === 'generated.normalizedGroups' && forceFailureAt === 'sidecar-write') {
         throw new Error('Forced sidecar-write failure')
@@ -594,9 +596,11 @@ export function writePaperImportVersion({
         && file.source === 'sealed.artifacts' && !corrupted
       const atRest = !corrupt && file.source === 'sealed.artifacts' && file.path === SOURCE_CAPTURE_ARTIFACT_PATH
         ? detachSourceCaptureBytes(file.bytes, evidence) : null
-      const target = path.join(tempDir, atRest ? SOURCE_CAPTURE_AT_REST_PATH : file.path)
+      const relative = atRest ? SOURCE_CAPTURE_AT_REST_PATH : file.path
+      const target = path.join(tempDir, relative)
+      const bytes = corrupt ? '{"corrupt":true}\n' : atRest || file.bytes
       mkdirSync(path.dirname(target), { recursive: true })
-      writeFileSync(target, corrupt ? '{"corrupt":true}\n' : atRest || file.bytes, { flag: 'wx' })
+      if (!share(relative, target, bytes)) writeFileSync(target, bytes, { flag: 'wx' })
       if (corrupt) corrupted = true
       if (file.path === 'paper-asset.json' && forceFailureAt === 'version-write') {
         throw new Error('Forced version-write failure')

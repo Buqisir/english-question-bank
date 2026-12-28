@@ -34,6 +34,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { replaceFileSync } from './lib/replaceFile.mjs'
 import { globSync } from 'node:fs'
 
 const WRITE = process.argv.includes('--write')
@@ -450,7 +451,7 @@ function run() {
         writeFileSync(backupPath, JSON.stringify(data, null, 2) + '\n', 'utf8')
       }
       const newData = { ...data, schemaVersion: 'grammar-fill-analysis-v2', blanks: newBlanks }
-      writeFileSync(file, JSON.stringify(newData, null, 2) + '\n', 'utf8')
+      replaceFileSync(file, JSON.stringify(newData, null, 2) + '\n')
       filesWritten += 1
     }
   }

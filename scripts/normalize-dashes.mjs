@@ -11,10 +11,11 @@
 //   node scripts/normalize-dashes.mjs --db-only  # 只动 DB（生产用）
 //   node scripts/normalize-dashes.mjs --dry-run  # 只报数不写
 import { DatabaseSync } from 'node:sqlite'
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { globSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { replaceFileSync } from './lib/replaceFile.mjs'
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const dbOnly = process.argv.includes('--db-only')
@@ -74,7 +75,7 @@ if (isMain) {
       const after = normalizeDashes(before)
       if (before !== after) {
         fileChanges += 1
-        if (!dryRun) writeFileSync(fp, after)
+        if (!dryRun) replaceFileSync(fp, after)
         console.log(`asset ${before === after ? '' : '~'} ${rel}`)
       }
     }

@@ -18,9 +18,10 @@
  * Usage: node scripts/import-pipeline/attach-paper-assets-extras.mjs <paperId>
  */
 
-import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { replaceTreeSync } from '../lib/replaceFile.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const rootDir = path.resolve(__dirname, '../..')
@@ -73,8 +74,7 @@ for (const target of targets) {
         }
       }
     }
-    mkdirSync(dest, { recursive: true })
-    cpSync(src, dest, { recursive: true })
+    replaceTreeSync(src, dest) // versions share files (BUB-527): never copy over one in place
     console.log(`copied ${label}/ -> ${dest}`)
     copied += 1
   }

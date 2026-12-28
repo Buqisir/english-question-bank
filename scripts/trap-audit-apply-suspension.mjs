@@ -24,9 +24,10 @@
  * 只摘牌不改判).
  */
 
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { replaceFileSync } from './lib/replaceFile.mjs'
 import { AUTO_SUSPEND_CHECK_IDS } from './trap-audit-lib.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -89,7 +90,7 @@ for (const [paperId, items] of byPaper) {
   }
 
   if (changed && !dryRun) {
-    writeFileSync(analysisPath, `${JSON.stringify(analysis, null, 2)}\n`)
+    replaceFileSync(analysisPath, `${JSON.stringify(analysis, null, 2)}\n`)
   }
 }
 

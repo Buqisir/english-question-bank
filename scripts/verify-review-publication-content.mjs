@@ -2,7 +2,7 @@
 import './lib/reviewTestLockRoot.mjs'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { deserialize } from 'node:v8'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -16,6 +16,7 @@ import { nck1MaterializationHistoricalAuthorityRef58 } from '../shared/paper-can
 import { createSinglePaperPromotionService } from '../server/import-review/singlePaperPromotion.mjs'
 import { createReviewCompatibilityStore } from '../server/import-review/reviewCompatibilityStore.mjs'
 import { bankQuestionId, publishUniversalNck1Import } from '../server/paper-import/publisher.mjs'
+import { SHARED_FILE_MIN_BYTES } from '../server/paper-import/sharedVersionFiles.mjs'
 import { buildPaperImportOutputInventory, readPaperAssetNormalizationBundle, writePaperImportVersion } from '../server/paper-import/storage.mjs'
 import { materializeNck1CanonicalRequest } from '../server/paper-canonical/nck1MaterializationCanonicalRequest.mjs'
 import { archiveReviewFiles, createBlobStore } from '../server/paper-import/blobStore.mjs'
@@ -783,9 +784,21 @@ try {
   const officialKey = readJson(path.join(root, 'normal-envelope', projection.paperId, 'versions/v1/answer-key.json'))
   assert.equal(officialKey.answers[questionId].answer, 'A')
   assert.equal(officialKey.answers[grammarAnswer.questionId].answer, grammarAnswer.value)
-  const second = publish('normal-envelope-v2')
+  const second = publish('normal-envelope')
   assert.equal(second.ok, true)
   assert.equal(second.publish.assetVersion, 2)
+  // BUB-527: unchanged large files of version 2 are the files of version 1, read-only.
+  const versionsDir = path.join(root, 'normal-envelope', projection.paperId, 'versions')
+  const shared = outputFiles(path.join(versionsDir, 'v2')).filter(file => existsSync(path.join(versionsDir, 'v1', file))
+    && statSync(path.join(versionsDir, 'v2', file)).size >= SHARED_FILE_MIN_BYTES
+    && readFileSync(path.join(versionsDir, 'v1', file)).equals(readFileSync(path.join(versionsDir, 'v2', file))))
+  assert(shared.some(file => file.endsWith('.mp3')), 'the fixture has an unchanged recording')
+  for (const file of shared) {
+    const [before, after] = ['v1', 'v2'].map(version => statSync(path.join(versionsDir, version, file)))
+    assert.equal(after.ino, before.ino, `${file} is stored once`)
+    assert.equal(after.mode & 0o777, 0o400)
+  }
+  pass(`the second version shares ${shared.length} unchanged large files with the first`)
   pass('real listening profile covers all fields and ordinary version/status/source/audio envelopes')
   const retained = readFileSync(path.join(root, 'normal-envelope', projection.paperId, 'versions/v1', SOURCE_REFERENCES_FILE))
   assert.ok(retained.equals(readFileSync(path.join(source, SOURCE_REFERENCES_FILE))))

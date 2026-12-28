@@ -542,6 +542,7 @@
   "server/paper-import/paragraphJoinReview.test.mjs": 0.1,
   "server/paper-import/pdfUpgradePack.test.mjs": 43.5,
   "server/paper-import/publisherGroupType.test.mjs": 1.7,
+  "server/paper-import/sharedVersionFiles.test.mjs": 0.1,
   "server/paper-import/sourceReferenceAlternateAnswerScope.test.mjs": 3.8,
   "server/paper-import/sourceReferenceFigureFiles.test.mjs": 3.9,
   "server/paper-import/writingGivensReview.test.mjs": 1.2,
