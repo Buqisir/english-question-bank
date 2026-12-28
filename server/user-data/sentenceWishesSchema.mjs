@@ -1,6 +1,8 @@
 // 「想看某句的分析」在用户库里的表 sentence_wishes（BUB-739）。
 // 放在 server/user-data 下，是持久化路径（同 memberReportsSchema.mjs）：改这里的表结构，部署会先给用户库做快照。
 // 一人一句只有一行，撤销就删这一行。写没写好不存，直接看长难句的稿子里有没有这一句。
+// 回滚代码不用动表：旧代码不认识它，留着也不碍事。真要删，先 DROP TRIGGER trg_sentence_wishes_user_deleted 再 DROP TABLE，
+// 倒过来的话中间删不了账号。
 // 读写逻辑在 server/community/wishes.mjs。
 
 export function ensureSentenceWishesShape(db) {
