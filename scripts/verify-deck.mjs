@@ -21,6 +21,7 @@ const { deckSourceFromPaper, deckProseResolver } = await import('../shared/deck/
 const { deckGroupKind } = await import('../shared/deck/groupKind.mjs')
 const { passagePlace: companionPassagePlace } = await import('../server/exports/companion-analysis/reading.mjs')
 const { deckPageKindOptions, generateDeckRecipe, generatePagesOfKind, generateDeckPage, regenerateDeckPage, createTextPage, createBlankPage, DECK_DECORATION_ROLES } = await import('../shared/deck/generate.mjs')
+const { flowAfterResize } = await import('../shared/deck/flow.mjs')
 const { DECK_TEXT_PADDING } = await import('../shared/deck/measure.mjs')
 const { exportDeckPptx, addClickReveal, slideShapes, matchRevealShapes } = await import('../shared/deck/export.mjs')
 // 导出库从 app/node_modules 直接按文件取（包是纯 ESM 且 exports 不含 require 条件；shared/deck 本身不 import 它们）。
@@ -449,6 +450,8 @@ function splitParagraph(groupId, index, at) {
   for (const [label, structure] of [['流程图', sectioned.structure], ['竖排', [...sectioned.structure, ...sectioned.structure.slice(0, 2)]]]) {
     const elements = generatePagesOfKind({ ...sectioned, structure }, 'structure').flatMap(item => item.slide.elements)
     const blocks = elements.filter(element => element.type !== 'line' && !isDecoration(element) && roleOf(element.id) !== 'footer')
+    const chips = blocks.filter(element => roleOf(element.id) === 'chip')
+    check(`语篇结构（${label}）：段名长短不一，段号块不压下一块`, chips.every(chip => blocks.every(other => other === chip || other.top <= chip.top || other.top >= chip.top + chip.height - 1 || other.left >= chip.left + chip.width - 1 || other.left + other.width <= chip.left + 1)))
     check(`语篇结构（${label}）：段名长短不一也不越过页脚`, blocks.every(element => element.top + element.height <= 519), blocks.map(element => `${element.id} ${Math.round(element.top + element.height)}`).join(', '))
   }
 }
@@ -467,6 +470,44 @@ function splitParagraph(groupId, index, at) {
   huge.questions[0].evidence = [{ paragraphId: huge.paragraphs[0].id, place: huge.paragraphs[0].place, quote: huge.paragraphs[0].text, start: 0, end: huge.paragraphs[0].text.length }]
   const [page] = generatePagesOfKind(huge, 'question')
   check('每题一页：依据长到一页放不下时只出题目和答案，不抛错', !page.slide.elements.some(element => roleOf(element.id) === 'excerpt') && page.slide.elements.some(element => roleOf(element.id) === 'answer-bg') && questionPageOverlaps(page).length === 0)
+}
+
+// 改字让框变高：下面的内容往下让，不压字（标题、题干、原文、选项都一样）。
+{
+  const inkOf = element => { const pad = element.type === 'text' && !element.fill ? DECK_TEXT_PADDING : 0; return { ...element, top: element.top + pad, bottom: element.top + element.height - pad } }
+  const blocks = elements => elements.filter(element => (element.type === 'text' || element.type === 'table') && roleOf(element.id) !== 'footer').map(inkOf)
+  const covers = (a, b) => a.top < b.bottom - 1 && b.top < a.bottom - 1 && a.left < b.left + b.width - 1 && b.left < a.left + a.width - 1
+  const pressed = elements => { const all = blocks(elements); return new Set(all.flatMap((a, i) => all.slice(i + 1).filter(b => covers(a, b)).map(b => `${a.id}|${b.id}`))) }
+  const wrong = []
+  let tried = 0
+  for (const page of [...readingRecipe.pages, ...grammarRecipe.pages, createTextPage()]) {
+    const elements = page.slide.elements
+    const before = pressed(elements)
+    for (const target of elements.filter(element => element.type === 'text' && roleOf(element.id) !== 'footer')) {
+      for (const lines of [1, 2, 3]) {
+        tried += 1
+        const after = flowAfterResize(elements, target.id, target.height + lines * 30)
+        const at = `${page.kind} ${target.id} +${lines}`
+        for (const pair of pressed(after)) if (!before.has(pair)) wrong.push(`${at} 压住 ${pair}`)
+        for (const role of ['footer', 'bar']) if (after.find(element => roleOf(element.id) === role)?.top !== elements.find(element => roleOf(element.id) === role)?.top) wrong.push(`${at} 动了 ${role}`)
+      }
+      if (JSON.stringify(flowAfterResize(elements, target.id, target.height)) !== JSON.stringify(elements)) wrong.push(`${page.kind} ${target.id} 高度没变却动了`)
+    }
+  }
+  check('改字变高：每种页的每个文本框长一到三行，都不压住别的字', tried > 100 && wrong.length === 0, `${tried} 次，${wrong.length} 处：${wrong.slice(0, 8).join('；')}`)
+  const elements = readingRecipe.pages.find(page => page.kind === 'question').slide.elements
+  const arrowAt = list => { const arrow = list.find(element => roleOf(element.id).startsWith('arrow-')); return [arrow.top + arrow.start[1], arrow.top + arrow.end[1], arrow.cubic[0][1] === arrow.start[1], arrow.cubic[1][1] === arrow.end[1]] }
+  const note = { id: 'u:note', type: 'text', left: 700, top: 300, width: 120, height: 40, content: '' }
+  const grown = flowAfterResize([...elements, note], 'g:excerpt:1', elements.find(element => element.id === 'g:excerpt:1').height + 60)
+  const topOf = (list, id) => list.find(element => element.id === id).top
+  check('改字变高：原文白底跟着长高，箭头指向原文的一头不动、另一头跟着选项走', grown.find(element => roleOf(element.id) === 'excerpt-bg').height === elements.find(element => roleOf(element.id) === 'excerpt-bg').height + 60
+    && arrowAt(grown)[1] === arrowAt(elements)[1] && arrowAt(grown)[0] > arrowAt(elements)[0] && arrowAt(grown)[2] && arrowAt(grown)[3], JSON.stringify([arrowAt(elements), arrowAt(grown)]))
+  const tagTop = (list, role) => list.find(element => roleOf(element.id) === role).top
+  const optionA = elements.find(element => element.id === 'g:option:1')
+  const longerA = flowAfterResize(elements, 'g:option:1', optionA.height + 28)
+  check('改字变高：选项多一行，右下角的错因标签跟着最后一行走，旁边选项的不动', tagTop(longerA, 'tag-a') === tagTop(elements, 'tag-a') + 28 && tagTop(longerA, 'tag-b') === tagTop(elements, 'tag-b'))
+  check('改字变高：老师自己加的框跟着往下走，但它变高时不推生成的内容', topOf(grown, 'u:note') > note.top
+    && flowAfterResize([...elements, note], 'u:note', 200).every(element => element.id === 'u:note' || elements.includes(element)))
 }
 
 // 选项是图的题（BUB-725）：出图，不抛错；没有图时写「见原卷」。

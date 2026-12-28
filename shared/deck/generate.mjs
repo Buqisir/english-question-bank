@@ -365,6 +365,9 @@ function structurePages(ctx, source) {
       ],
     }))
     const gap = 18
+    // 段名长（分节文章的小标题）时段号块可能比段意高：一行按两块里高的算。
+    const chipOf = (entry, index, top, minHeight) => fitText(ctx, 'chip', index + 1, { left: MARGIN, top, width: CHIP_W, paragraphs: [[run(entry.place, { bold: true, color: C.white })]], size: 17, lineHeight: 1.3, fill: C.slate, align: 'center', minHeight })
+    boxes.forEach((box, index) => { box.height = Math.max(box.height, chipOf(source.structure[index], index, 0, 0).height) })
     const total = boxes.reduce((sum, box) => sum + box.height, 0) + gap * (boxes.length - 1)
     if (total > CONTENT_BOTTOM - top.bottom - 4) continue
     const elements = [...top.elements]
@@ -373,7 +376,7 @@ function structurePages(ctx, source) {
     boxes.forEach((box, index) => {
       const entry = source.structure[index]
       box.top = y
-      const chip = fitText(ctx, 'chip', index + 1, { left: MARGIN, top: y, width: CHIP_W, paragraphs: [[run(entry.place, { bold: true, color: C.white })]], size: 17, lineHeight: 1.3, fill: C.slate, align: 'center', minHeight: box.height })
+      const chip = chipOf(entry, index, y, box.height)
       elements.push(chip, box)
       const nos = questionsOf(entry.paragraphId)
       if (nos.length) {

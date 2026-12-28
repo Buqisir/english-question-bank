@@ -216,7 +216,7 @@ async function run(browserType, { optional = false, launch = {} } = {}) {
       }
       return { tagCount, out }
     })
-    // 标色块（依据、出处、选项里的词）的上下居中要和它底下那行字一致：差半行以上就是标错行了。
+    // 标色块（依据、出处、选项里的词）的上下居中要和它底下那行字一致：差半行就算错开（正好错一整行这里看不出来）。
     const drift = await page.evaluate(() => {
       const out = []
       let count = 0

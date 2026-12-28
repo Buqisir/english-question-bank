@@ -176,7 +176,7 @@ function readingQuestions(asset, group, paragraphs, analysis, prose, canonicalGr
     const raw = isObject(analyses[questionId]) ? analyses[questionId] : null
     // 讲评按另一个答案讲的、或卷子没有答案对不了的：讲解不能用，这题只出原题、译文和答案，报出来。
     const taught = clean((Array.isArray(raw?.optionAnalysis) ? raw.optionAnalysis : []).find(entry => entry?.status === 'correct')?.label)
-    const usable = !taught || taught === answer
+    const usable = !raw || Boolean(answer && (!taught || taught === answer))
     if (!usable) unplaced.push(answer ? `第 ${question.questionNo} 题答案是 ${answer}，讲评按 ${taught} 讲，讲解没放进课件` : `第 ${question.questionNo} 题卷子里没有答案，讲解没放进课件`)
     const a = usable ? raw : null
     const optionAnalysis = Array.isArray(a?.optionAnalysis) ? a.optionAnalysis : []

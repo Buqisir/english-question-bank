@@ -203,6 +203,38 @@ async function run(browserType, { label, launch = {}, optional = false }) {
     if (process.env.SHOTS) await page.waitForTimeout(400).then(() => page.screenshot({ path: path.join(process.env.SHOTS, '课件台讲A.png') }))
     check(`${label}：显示答案时一次只画一张讲解卡，点「讲 A」换到 A`, cardsOf(shownIds) === 'g:explain-d:6' && cardsOf(withA) === 'g:explain-a:3' && withA.includes('g:arrow-a:3')
       && await page.locator('[data-deck-explain="A"]').getAttribute('aria-pressed') === 'true', `${cardsOf(shownIds)} / ${cardsOf(withA)}`)
+
+    // 字改长：下面的内容往下让，不压字；全部撤销后每个框回到原处。量的是画出来的字和色块，不是记下的框。
+    const layout = () => stage.locator('.slide-element').evaluateAll(items => items.map(item => {
+      const range = document.createRange()
+      range.selectNodeContents(item)
+      const lines = [...range.getClientRects()].filter(rect => rect.width > 1 && rect.height > 1)
+      return { id: item.id.replace(/^eqb-deck-edit-/u, ''), top: lines.length ? Math.min(...lines.map(rect => rect.top)) : item.querySelector('svg')?.getBoundingClientRect().top, textTop: Math.min(...lines.map(rect => rect.top)), textBottom: Math.max(...lines.map(rect => rect.bottom)) }
+    }))
+    const typeLonger = async (id, words) => {
+      const box = await hitBox(id)
+      await until(async () => {
+        await page.mouse.click(box.x + 40, box.y + 20)
+        return until(editing, 600)
+      })
+      await page.keyboard.press('Control+End')
+      await page.keyboard.type(words)
+      await page.waitForTimeout(600)
+    }
+    const at = (list, id) => list.find(item => item.id === id)
+    const settled = await layout()
+    const flowed = []
+    for (const [id, next] of [['g:stem:1', 'g:option:1'], ['g:option:1', 'g:option:3']]) {
+      await typeLonger(id, ' and some more words that make this box longer than it was before'.repeat(id === 'g:stem:1' ? 2 : 1))
+      await page.mouse.click(1420, 700)
+      await until(async () => !(await editing()))
+      const now = await layout()
+      if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, `改长${id.split(':')[1]}.png`) })
+      flowed.push({ id, grew: at(now, id).textBottom - at(settled, id).textBottom, gap: at(now, next).textTop - at(now, id).textBottom, excerpt: at(now, 'g:excerpt:1').top - at(settled, 'g:excerpt:1').top })
+      for (let i = 0; i < 12 && await page.locator('[data-deck-action="undo"]').isEnabled() && !(await until(async () => (await layout()).every(item => Math.abs(item.top - at(settled, item.id).top) < 0.6), 400)); i += 1) await page.keyboard.press('Control+z')
+      flowed.at(-1).back = (await layout()).every(item => Math.abs(item.top - at(settled, item.id).top) < 0.6)
+    }
+    check(`${label}：题干、选项改长后，下面的内容往下让、不压字，撤销后回到原处`, flowed.every(item => item.grew > 10 && item.gap > -2 && Math.abs(item.excerpt) < 0.6 && item.back), JSON.stringify(flowed))
     await page.locator('[data-deck-action="answers"]').click()
 
     // 加一页（空白页），再用 Delete 直接删掉，提示里点「撤销」放回来，再删一次。
