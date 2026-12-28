@@ -3220,9 +3220,10 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   const projectorToggle = lectureOpen && projectorViewport ? (
     <Button
       className="paper-browse-projector-toggle"
-      tone={projectorActive ? 'solid' : 'quiet'}
+      tone="quiet"
       size="sm"
       icon={<Maximize size={16} variant={projectorActive ? 'fill' : 'line'} aria-hidden="true" />}
+      selected={projectorActive}
       onClick={(event) => {
         // 打开后把焦点从键上拿走：不然紧接着按的空格会再按一次这个键，把投屏又关掉。
         if (!projectorActive) event.currentTarget.blur()
@@ -3239,9 +3240,10 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     <Button
       ref={lectureToggleRef}
       className="paper-browse-lecture-toggle"
-      tone={lectureOpen ? 'solid' : 'quiet'}
+      tone="quiet"
       size="sm"
       icon={<Presentation size={16} variant={lectureOpen ? 'fill' : 'line'} aria-hidden="true" />}
+      selected={lectureOpen}
       onClick={toggleLecturePanel}
       aria-pressed={lectureOpen}
       aria-expanded={lectureOpen}
