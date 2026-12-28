@@ -698,7 +698,10 @@ export function alignListeningSentences({ document, review, apple, whisper = [],
       const mixed = alignMaterial(target, review, instructions, asr, gaps, asr.hybrid, how)
       if (!mixed.degraded || !asr.apple.length || !asr.whisper.length) return mixed
       const fallback = alignMaterial(target, review, instructions, asr, null, asr.apple, how)
-      return fallback.degraded ? mixed : fallback
+      if (!fallback.degraded) return fallback
+      // Listed on the reading that would have done, not only on the mixed one.
+      const listed = fallback.reasons.filter(reason => reason.includes(CLIPPED) && !mixed.reasons.includes(reason))
+      return listed.length ? { ...mixed, reasons: [...mixed.reasons, ...listed] } : mixed
     }
     const timed = borrow => {
       const reached = time(null, { borrow, reach: true })
@@ -736,9 +739,10 @@ export function alignReviewedListeningSentences(document, review, readWindow) {
   if (!found.some(({ degraded }) => degraded)) return found
   const clipped = alignListeningSentences({ ...read, clip: true }).segments
   return found.map((segment, i) => {
-    if (!segment.degraded || !clipped[i].passes.some(pass => pass.clippedSeconds)) return segment
-    if (!clipped[i].degraded) return clipped[i]
-    return { ...segment, reasons: [...segment.reasons, ...clipped[i].reasons.filter(reason => reason.includes(CLIPPED))] }
+    if (!segment.degraded) return segment
+    if (!clipped[i].degraded) return clipped[i].passes.some(pass => pass.clippedSeconds) ? clipped[i] : segment
+    const listed = clipped[i].reasons.filter(reason => reason.includes(CLIPPED))
+    return listed.length ? { ...segment, reasons: [...segment.reasons, ...listed] } : segment
   })
 }
 

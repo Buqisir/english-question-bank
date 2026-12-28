@@ -272,6 +272,11 @@ test('a clipped word that still lasts over two seconds in either reading is list
   assert.match(first.reasons.join(), /pass 1, sentence 1: clipped at the segment's edge, "good" still lasts 2\.80 s/u)
   const second = reviewed({ review: cutAt(1.6, 47), first: { 0: stretched(0.8, 2.5), 1: { 0: { start: 48 } } } })
   assert.match(second.reasons.join(), /pass 2, sentence 1: clipped at the segment's edge, "good" still lasts 2\.30 s/u)
+  // The recognition that would have done is the other one: its reason is listed as well (Z20 2026-05 第 1 段).
+  const long = reading(5).with(0, { ...reading(5)[0], start: 2.1 })
+  const other = alignListeningSentences({ document: DOCUMENT, review: cutAt(2.5, 47), clip: true, apple: window(long, reading(50)),
+    whisper: [window(reading(5, { 2: 'no', 3: 'no', 4: 'no', 5: 'no' }), reading(50))] }).segments[0]
+  assert.match(other.reasons.join(), /match below 80%.*"good" still lasts 2\.80 s/u)
 })
 
 test('a segment that had its times keeps every one of them', () => {
