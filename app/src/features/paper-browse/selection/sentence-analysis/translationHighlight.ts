@@ -2,10 +2,9 @@ import { coverage, mainFocus, trunkTokenIndexes } from '../../../../../../shared
 import { isLayerForm } from '../../../../../../shared/sentence-analysis/enums.mjs'
 import type { FocusState, SentenceAnalysisV1, TextRange, Unit } from '../../../../../../shared/sentence-analysis/types.d.mts'
 import { filteredUnits } from './sentencePresentation.ts'
-import { tokenStates } from './sentencePaint.ts'
 import type { GrammarFilter } from './underlines'
 
-/** hits：译文里划黄的几段；kept：留着墨色的几段，别处变淡（null = 全句都不淡）。 */
+/** hits：译文里划黄的几段；kept：看内部、定位主句时留着墨色的几段，别处变淡（null = 全句都不淡）。 */
 export type TranslationMarks = { hits: TextRange[]; kept: TextRange[] | null }
 
 /** 译文里的断口最多补这么长：「应该任由〔它们〕自己生长」「…，〔而不该〕受制于」。再长就是数据自己漏了，不猜。 */
@@ -89,7 +88,7 @@ function mainRanges(analysis: SentenceAnalysisV1, text: string) {
 }
 
 export function translationMarks(analysis: SentenceAnalysisV1, view: {
-  focus: FocusState; scopeId: string | null; mainActive: boolean; selectedRole: GrammarFilter | null; logicalSubjectActive?: boolean
+  focus: FocusState; scopeId: string | null; mainActive: boolean; selectedRole: GrammarFilter | null
 }, hiddenIds: string[] = []): TranslationMarks {
   const text = analysis.translation?.textZh
   if (!text) return { hits: [], kept: null }
@@ -108,11 +107,5 @@ export function translationMarks(analysis: SentenceAnalysisV1, view: {
   const layer = scope ? unitRanges(analysis, scope, text) : []
   const units = focus.kind === 'unit' ? analysis.units.filter(unit => unit.id === focus.unitId)
     : selectedRole ? filteredUnits(analysis, scopeId, selectedRole) : []
-  const hits = tidy(text, units.flatMap(unit => unitRanges(analysis, unit, text)))
-  // 点亮的有译文就只留它；没有译文可对，留这一层，不把整段都淡掉。
-  if (!hits.length) return { hits, kept: layer.length ? layer : null }
-  // 原句里跟着亮的那一处（定语说的是谁、谁做的动作），它的译文不划黄，也不退。
-  const lit = new Set([...tokenStates(analysis, focus, null, selectedRole, mainActive, scopeId, Boolean(view.logicalSubjectActive)).values()].map(({ block }) => block))
-  const partners = analysis.units.filter(unit => lit.has(unit.id) && !units.includes(unit))
-  return { hits, kept: tidy(text, [...hits, ...partners.flatMap(unit => unitRanges(analysis, unit, text))]) }
+  return { hits: tidy(text, units.flatMap(unit => unitRanges(analysis, unit, text))), kept: layer.length ? layer : null }
 }

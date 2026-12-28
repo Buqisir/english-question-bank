@@ -118,7 +118,7 @@ export function AnnotatedSentence({
   const [settled, setSettled] = useState(0)
   const activeFlag = flags.find(flag => flag.id === openFlagId) || null
   const states = tokenStates(analysis, focus, hover, selectedRole, mainActive, scopeId, logicalSubjectActive, activeFlag)
-  const quiet = quietTokens(analysis, states, scopeId)
+  const quiet = quietTokens(analysis, scopeId, mainActive)
   const focusId = focus.kind === 'unit' ? focus.unitId : ''
   const logicalSubjectIds = new Set(focusId ? outgoingRelations(analysis, focusId)
     .filter(relation => relation.kind === 'logical-subject' && relation.certainty === 'certain')
