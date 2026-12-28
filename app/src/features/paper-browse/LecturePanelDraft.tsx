@@ -11,13 +11,26 @@ const variant = new URLSearchParams(window.location.search).get('lec') ?? 'a'
 // 「小卡」「长难句」由另一条线做，这里只排位置，数字是示意。
 function useMarks() { const [card, setCard] = useState(true), [long, setLong] = useState(false); return { card, setCard, long, setLong } }
 
-export function MarkRowsDraft() {
+// 词汇显色：数是真的（词汇报告），超纲、3100 的颜色是真开关；熟词生义的颜色截图时另画。下面四格既是图例，也是开关。
+const COLOUR_ICON = <><path d="M3.6 4.4H20.4M3.6 12H6.2M3.6 19.6H14" /></>
+function ColourIcon({ on }: { on: boolean }) {
+  return <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    {COLOUR_ICON}<rect x="10.2" y="8.5" width="10.2" height="7" rx="2" fill={on ? 'currentColor' : 'none'} /></svg>
+}
+export function MarkRowsDraft({ counts, vocabOn, onVocab }: { counts: { off: number; late: number; sense: number; derived: number } | null; vocabOn: boolean; onVocab: () => void }) {
   const { card, setCard, long, setLong } = useMarks()
+  const [derived, setDerived] = useState(false)
   return <>
-    <Button tone="quiet" size="md" className="pb-dock-row pb-dock-mark" selected={card} aria-pressed={card} onClick={() => setCard(!card)}
-      icon={<NoteCard size={16} variant={card ? 'fill' : 'line'} aria-hidden="true" />}>小卡<span className="n">5</span></Button>
+    {counts && <Button tone="quiet" size="md" className="pb-dock-row pb-dock-mark" selected={vocabOn} aria-pressed={vocabOn} onClick={onVocab}
+      icon={<ColourIcon on={vocabOn} />}>词汇显色<span className="n">{counts.off + counts.late + counts.sense}</span></Button>}
+    {counts && vocabOn && <div className="pb-dock-legend pb-dock-mark">
+      {([['off', '超纲', true], ['late', '3100', true], ['sense', '生义', true], ['derived', '派生', derived]] as const).map(([key, label, on]) =>
+        <button key={key} type="button" data-kind={key} aria-pressed={on} onClick={key === 'derived' ? () => setDerived(!derived) : undefined}><i aria-hidden="true" />{label}<b>{counts[key]}</b></button>)}
+    </div>}
     <Button tone="quiet" size="md" className="pb-dock-row pb-dock-mark" selected={long} aria-pressed={long} onClick={() => setLong(!long)}
       icon={<MarkIcon on={long} />}>长难句<span className="n">4</span></Button>
+    <Button tone="quiet" size="md" className="pb-dock-row pb-dock-mark" selected={card} aria-pressed={card} onClick={() => setCard(!card)}
+      icon={<NoteCard size={16} variant={card ? 'fill' : 'line'} aria-hidden="true" />}>小卡<span className="n">5</span></Button>
   </>
 }
 

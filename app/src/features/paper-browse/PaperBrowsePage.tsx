@@ -863,7 +863,14 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   }, [paperId, reviewRevision, version, vocabReportKey])
   const currentVocabReport = vocabReport?.key === vocabReportKey ? vocabReport.data : undefined
   // 开着开关换到另一份卷：接着取那一份。
-  useEffect(() => { if (vocabMarksOn) askVocabReport() }, [askVocabReport, vocabMarksOn])
+  useEffect(() => { askVocabReport() }, [askVocabReport, vocabMarksOn])
+  const dockVocab = (groupId: string) => {
+    const passage = currentVocabReport?.passages.find(item => item.family === reportFamily(groupId))
+    if (passage?.status !== 'ready') return null
+    const count = (spots: { word: string }[]) => new Set(spots.map(spot => spot.word.toLowerCase().replace(/(?<=[^s])s$/, ''))).size
+    const colour = (name: string) => count(passage.tokens.filter(token => token.colour === name))
+    return { off: colour('red'), late: colour('yellow'), sense: count(passage.senses), derived: count(passage.tokens.filter(token => token.class === 'derived' && !token.colour)) }
+  }
   const paperSelection = usePaperSelectionTranslation({
     vocabReport: currentVocabReport,
     vocabMarksOn,
@@ -3286,26 +3293,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   const vocabularyHref = `?${new URLSearchParams({ view: 'paper-vocabulary', paperId, ...(version && { version }) })}`
   const topbarActionsSlot = !reviewRevision ? (
     <>
-      {projectorToggle}
-      {lectureToggle}
-      <Menu
-        triggerClassName="paper-browse-vocabulary-link"
-        label="本卷词汇"
-        triggerText="本卷词汇"
-        triggerSize="sm"
-        triggerTone="quiet"
-        triggerIcon={<BookOpen size={16} variant="line" aria-hidden="true" />}
-        triggerIconOpen={<BookOpen size={16} variant="fill" aria-hidden="true" />}
-        align="end"
-        items={[
-          { key: 'words', label: '词表', href: vocabularyHref, description: '考点词、短语、熟词生义，可听写、打印' },
-          { key: 'report', label: '词汇报告', href: `${vocabularyHref}&tab=report`, description: '每篇的超纲、派生词占比和句长' },
-          { key: 'marks', label: '标出超纲词', checked: vocabMarksOn,
-            disabled: currentVocabReport === null || currentVocabReport?.paper.status === 'none',
-            description: vocabMarksDescription(currentVocabReport, vocabReportFailed === vocabReportKey),
-            onSelect: () => setVocabMarksOn(on => !on) },
-        ]}
-      />
+      <ButtonLink className="paper-browse-vocabulary-link" size="sm" icon={<BookOpen size={16} variant="line" aria-hidden="true" />} href={vocabularyHref}>本卷词汇</ButtonLink>
       <PdfPanelDraft
         busy={analysisPdfBusy}
         papers={pdfEditions.map((edition) => ({ key: edition, label: pdfEditionLabel(edition),
@@ -3731,7 +3719,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
           ))}
           <Button tone="quiet" size="md" className="pb-dock-row" icon={<Presentation size={16} variant="line" aria-hidden="true" />} selected={false}
             aria-expanded={false} onClick={() => { setLectureOpen(true); selectLectureGroup(activeDockGroup.groupId) }}>讲评</Button>
-          <MarkRowsDraft />
+          <MarkRowsDraft counts={dockVocab(activeDockGroup.groupId)} vocabOn={vocabMarksOn} onVocab={() => setVocabMarksOn(on => !on)} />
+          <span className="paper-browse-group-dock-divider pb-dock-mark" aria-hidden="true" />
           <Menu
             label="更多"
             triggerClassName="paper-browse-group-dock-more"
