@@ -3,6 +3,7 @@
 // 起因：本机一次只能跑一个浏览器检查，2026-12-23 一轮预检约 55 分钟，换一次版本就全部重来；同一套
 // 检查在 GitHub 上分给 18 台机器，十几分钟跑完。preflight/ 上的跑次不触发部署：deploy.yml 只认 main。同一个提交随后推上 main 时，
 // main 的 Verify 直接认这次结果（scripts/ci-reuse-preflight.mjs），不再跑第二遍。
+import { stuckNote } from './shipMainQueue.mjs'
 import { VERIFY_REQUIRED_JOBS } from './verifyWorkflowJobs.mjs'
 
 export const PREFLIGHT_PREFIX = 'preflight/'
@@ -16,7 +17,7 @@ const runsOf = (sha, branch) => `actions/workflows/verify.yml/runs?head_sha=${sh
 
 // { state: 'missing' | 'running' | 'green' | 'red' | 'unknown', url, failedJobs }
 // 绿 = 这个提交最新一次尝试的 20 个 job 一个不少、全部成功，和部署认 main 的标准一样。
-export function readPreflight(sha, { ghJson, branch = preflightBranch(sha) }) {
+export function readPreflight(sha, { ghJson, branch = preflightBranch(sha), now = Date.now() }) {
   const page = ghJson(runsOf(sha, branch))
   if (!page) return { state: 'unknown', failedJobs: [] }
   const run = page.workflow_runs?.[0]
@@ -24,7 +25,7 @@ export function readPreflight(sha, { ghJson, branch = preflightBranch(sha) }) {
   // 不是本提交的跑次就不给出编号：编号会拿去取消和重跑，不能动到别人的。
   if (run.head_sha !== sha || run.head_branch !== branch || run.event !== 'push') return { state: 'unknown', failedJobs: [] }
   const found = { url: run.html_url, runId: run.id, failedJobs: [] }
-  if (run.status !== 'completed') return { ...found, state: 'running' }
+  if (run.status !== 'completed') return { ...found, state: 'running', stuck: stuckNote(run, { ghJson, now }) }
   const jobs = ghJson(`actions/runs/${run.id}/attempts/${run.run_attempt}/jobs?per_page=100`)?.jobs
   if (!jobs) return { ...found, state: 'unknown' }
   const failedJobs = jobs.filter((job) => job.conclusion !== 'success').map((job) => job.name).sort()
@@ -53,7 +54,7 @@ export function otherVerifyRunning(sha, { ghJson }) {
     const runs = ghJson(`actions/workflows/verify.yml/runs?status=${status}&per_page=20`)?.workflow_runs
     if (!runs) return 'Verify 列表查不到'
     const other = runs.find((run) => !(run.head_sha === sha && run.head_branch?.startsWith(PREFLIGHT_PREFIX)))
-    if (other) return `${other.head_branch} ${other.head_sha.slice(0, 9)} 的 Verify`
+    if (other) return `${other.head_branch} ${other.head_sha.slice(0, 9)} 的 Verify${stuckNote(other, { ghJson })}`
   }
   return false
 }
@@ -71,8 +72,11 @@ export async function waitForPreflight(sha, {
     if (['green', 'red'].includes(result.state)) return result
     if (result.state === 'missing' && now() - from >= RUN_CREATE_GRACE_MS) return result
     if (now() - from >= limitMs) return { ...result, state: 'timeout' }
-    if (result.state !== last) log(result.url ? `${result.state} ${result.url}` : result.state)
-    last = result.state
+    const line = `${[result.state, result.url].filter(Boolean).join(' ')}${result.stuck ?? ''}`
+    // The minutes in the note grow: say it once, not at every poll.
+    const kind = `${result.state}${result.stuck ? ' stuck' : ''}`
+    if (kind !== last) log(line)
+    last = kind
     if (moved()) return { ...result, state: 'moved' }
     await sleep(pollMs)
   }
