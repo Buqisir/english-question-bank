@@ -46,12 +46,13 @@
   --sa-micro: var(--motion-micro, 80ms);
   --sa-fast: var(--motion-fast, 120ms);
   --sa-base: var(--motion-base, 160ms);
-  /* 退到后面的字：点亮了一处，别处都退（Owner 2026-12-28：「其他成分淡化的程度不够」）。2.6 : 1，
+  /* 退到后面的字：看内部时这一层以外的、定位主句时主干以外的，还有图例里没点中的几项
+     （Owner 2026-12-28：「其他成分淡化的程度不够」）。2.6 : 1，
      比正在读的字退得远，凑近还认得出；这是点一下就回来的临时样子，鼠标移上去先变回墨色。
      并排比过四档：4.7（和墨色拉不开，Owner 嫌不够）、2.9、2.6、2.2（译文小字发虚）。 */
   --sa-quiet: #98a4aa;
   --sa-quiet-mark: .4;
-  /* 图例里没点中的名字、强调句的框架：一直要读得清，不低于 4.5 : 1。 */
+  /* 强调句的框架：平时就在，一直要读得清，不低于 4.5 : 1。 */
   --sa-quiet-name: #6b767c;
   /* motion-signature：换一处读的地方，黄底、译文、变淡的字、连线、解释走同一个钟，整块淡进来、旧的同时淡出去，不紧不慢
      （Owner 2026-12-27：要原来那种淡入，不要划过去）。按下去的反馈仍走 80 ms，手感不拖。 */
@@ -247,7 +248,7 @@
   outline-offset: 2px;
 }
 
-/* 点亮一处，别处的词、划线、胶囊、难点标签、三角和译文一起退后；再点一次或点空白就都回来。
+/* 看内部、定位主句时，别处的词、划线、胶囊、难点标签、三角和译文一起退后；点成分、点图例时词不退，只有图例退。
    鼠标移到退后的词上，那几个词先变回墨色，看清了再点。 */
 .sa-translation-body > * {
   transition: color var(--sa-read) var(--sa-ease-read), background-color var(--sa-read) var(--sa-ease-read);
@@ -798,9 +799,10 @@ from { opacity: 0; }
 .sa-legend-item:not(:disabled) .sa-legend-stroke[data-kind="connector"] path { stroke: var(--sa-label-ink); stroke-width: 2; }
 .sa-legend-part { display: flex; flex-direction: column; align-items: center; transition: color var(--sa-read) var(--sa-ease-read); }
 .sa-legend-part path { transition: opacity var(--sa-read) var(--sa-ease-read), stroke-width var(--sa-read) var(--sa-ease-read); }
-.sa-legend-part [data-other] { color: var(--sa-quiet-name); }
-/* 点中成分或按下图例，那一项都一个样：字变深、线加粗，别的退后。不垫灰，灰底只说鼠标停在这（selected.md）。 */
-.sa-legend[data-focused] .sa-legend-item:not(:disabled) .sa-legend-part { color: var(--sa-quiet-name); }
+.sa-legend-part [data-other] { color: var(--sa-quiet); }
+/* 点中成分或按下图例，那一项都一个样：字变深、线加粗，别的明显变淡，鼠标移上去先变回来。不垫灰，灰底只说鼠标停在这（selected.md）。 */
+.sa-legend[data-focused] .sa-legend-item:not(:disabled) .sa-legend-part { color: var(--sa-quiet); }
+.sa-legend[data-focused] .sa-legend-item:not(:disabled):is(:hover, :focus-visible) .sa-legend-part { color: var(--sa-ink-soft); }
 .sa-legend[data-focused] .sa-legend-item:not(:disabled) .sa-legend-stroke[data-kind] path { stroke: currentColor; }
 /* 上一条带 :not(:disabled)，这里要写得一样重。 */
 .sa-legend[data-focused] .sa-legend-item:not(:disabled) .sa-legend-part[data-current] { color: var(--sa-ink); }

@@ -418,10 +418,9 @@ try {
     guides: [...document.querySelectorAll('.sa-relations > .sa-guides')].map((node) => getComputedStyle(node).animationName),
     drawn: document.querySelectorAll('.sa-relations [pathLength]').length,
     current: [...document.querySelectorAll('.sa-label[data-current]')].map((node) => node.textContent),
-    // 亮着的（含跟着亮的）一个不退，别的一个不漏；退的词头上的胶囊、脚下的线跟着退。
-    wrong: [...document.querySelectorAll('.sa-token')].filter((node) => Boolean(node.dataset.saState) === (node.dataset.quiet !== undefined)).map((node) => node.textContent),
-    ink: [...new Set([...document.querySelectorAll('.sa-token')].map((node) => `${node.dataset.quiet !== undefined ? 'quiet' : 'lit'} ${getComputedStyle(node).color}`))].sort(),
-    marks: [...document.querySelectorAll('.sa-token[data-quiet] > .sa-label-group, .sa-underline[data-quiet]')].map((node) => Number(getComputedStyle(node).opacity)),
+    quiet: document.querySelectorAll('[data-quiet]').length,
+    // 图例：点中的那一项和别的几项，字色要拉得开。
+    legend: [...document.querySelectorAll('.sa-legend-item:not(:disabled) .sa-legend-part')].map((node) => [node.dataset.current !== undefined, getComputedStyle(node).color]),
   }))
   const clauseBubble = await bubbleState()
   check('clicking a clause label explains it in the detail row', clauseBubble && clauseBubble.inDetailRow && clauseBubble.body === '修饰 decision；which 在从句中作主语', JSON.stringify(clauseBubble))
@@ -434,7 +433,9 @@ try {
   check('the clause is focused, its head is related and its label is current', focused.decision === 'related' && focused.current.join() === '定语从句', JSON.stringify(focused))
   check('the translation highlights the clause', focused.hit === '原定于上周做出的', focused.hit)
   check('new guide lines fade in instead of being drawn', focused.guides.length > 0 && focused.guides.every((name) => name === 'sa-fade') && focused.drawn === 0, JSON.stringify(focused))
-  check('everything but the lit words recedes, with its lines and capsules', focused.wrong.length === 0 && focused.ink.length === 2 && focused.marks.length > 1 && focused.marks.every((value) => value === 0.4), JSON.stringify([focused.wrong, focused.ink, focused.marks]))
+  const legendInk = (on) => focused.legend.filter(([current]) => current === on).map(([, color]) => contrast(color, 'rgb(255, 255, 255)'))
+  check('a selected component leaves every other word at full ink', focused.quiet === 0, String(focused.quiet))
+  check('the matching legend item darkens and the others clearly fade', legendInk(true).length === 1 && legendInk(true)[0] > 12 && legendInk(false).length > 2 && legendInk(false).every((value) => value > 2.3 && value < 3), JSON.stringify(focused.legend))
   check('the explanation is announced politely', (await page.evaluate(() => window.__announced.at(-1))) === '定语从句：修饰 decision；which 在从句中作主语', await page.evaluate(() => window.__announced.at(-1)))
   await page.mouse.move(0, 0)
   await page.waitForTimeout(400)

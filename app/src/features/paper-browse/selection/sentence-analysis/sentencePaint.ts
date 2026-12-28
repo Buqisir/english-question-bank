@@ -23,11 +23,11 @@ export function underlineOf(analysis: SentenceAnalysisV1, tokenIndex: number, ac
   return { kind, unitId: unit.id }
 }
 
-// 退到后面的词：点亮了什么（一个成分、图例里的一种、主干、难点），就只留亮着的；
-// 进了内部还没点别的，留这一层的词。什么都没点时全句照常。悬停不算。
-export function quietTokens(analysis: SentenceAnalysisV1, states: ReadonlyMap<number, TokenState>, scopeId: string | null) {
-  const lit = [...states].filter(([, { state }]) => state !== 'hover').map(([index]) => index)
-  const kept = lit.length ? new Set(lit) : scopeId ? coverage(analysis, scopeId) : null
+// 退到后面的词，只在「别的先别看」时有：看内部只留这一层，定位主句只留主干。
+// 点成分、点图例不淡别的词：黄底已经说清在哪，前后的词是读懂它的线索（Owner 2026-12-28 看过两种后要的是图例变淡）。
+export function quietTokens(analysis: SentenceAnalysisV1, scopeId: string | null, mainActive: boolean) {
+  const kept = scopeId ? coverage(analysis, scopeId)
+    : mainActive ? new Set(mainFocus(analysis).primary.flatMap(unit => trunkTokenIndexes(analysis, unit))) : null
   if (!kept?.size) return new Set<number>()
   return new Set(analysis.tokens.map((_, index) => index).filter(index => !kept.has(index)))
 }
