@@ -5,7 +5,7 @@ import { legendLabel } from './sentencePresentation.ts'
 import type { interactionView } from './sentenceInteraction'
 
 /** 打开卡片时讲解位置上的名字。 */
-export const CRUX_TITLE = '难在哪'
+export const CRUX_TITLE = '难点'
 
 export type SentenceBubble = { key: string; model: BubbleModel; unitId: string; flagId: string | null; restored: boolean; resting?: boolean }
 
@@ -22,7 +22,7 @@ export function sentenceCardView(whole: SentenceAnalysisV1 | null, ready: Senten
           // 收到主干时卡头那枚键就是「放回」，这里不再重复。
           restore: shortened < shortenSteps(whole).length ? { id: '', label: '放回', kindLabel: '' } : null } }
     }
-    // 什么都没点时，讲解的位置先说这句难在哪；点了别的就让位，再点空白又回来。
+    // 什么都没点时，讲解的位置先说这句的难点；点了别的就让位，再点空白又回来。
     if (ready.crux && !open && !mainActive && !selectedRole && !scopeId && !shortened && !restored && focus.kind === 'main') {
       return { key: 'crux', unitId: '', flagId: null, restored: false, resting: true,
         model: { title: CRUX_TITLE, body: ready.crux.textZh, relation: '', relationTargetId: null, uncertain: false, restore: null } }
