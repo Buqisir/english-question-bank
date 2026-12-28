@@ -11,7 +11,7 @@ import { initialInteraction, reduceInteraction, interactionView, canEscape } fro
 import { packAnnotations } from '../app/src/features/paper-browse/selection/sentence-analysis/annotationLayout.ts'
 import { quietTokens, tokenStates } from '../app/src/features/paper-browse/selection/sentence-analysis/sentencePaint.ts'
 import { capsuleGroups } from '../app/src/features/paper-browse/selection/sentence-analysis/capsuleGroups.ts'
-import { persistentLabelUnits, visibleFlags, visibleRoleUnits, capsuleLabel, legendLabel, legendRolesIn, sentenceLegendRoles, visibleConnectors } from '../app/src/features/paper-browse/selection/sentence-analysis/sentencePresentation.ts'
+import { legendItems, persistentLabelUnits, visibleFlags, visibleRoleUnits, capsuleLabel, legendLabel, legendRolesIn, sentenceLegendRoles, visibleConnectors } from '../app/src/features/paper-browse/selection/sentence-analysis/sentencePresentation.ts'
 import { translationMarks } from '../app/src/features/paper-browse/selection/sentence-analysis/translationHighlight.ts'
 import { underlinePaths } from '../app/src/features/paper-browse/selection/sentence-analysis/underlines.ts'
 
@@ -275,7 +275,13 @@ check('a short subject stroke stays two straight parallel lines', () => {
   assert.equal(paths.length, 2)
   assert.ok(paths.every(path => /^M [\d.]+ [\d.]+ L [\d.]+ [\d.]+$/.test(path.d)), 'no bowed curves under 12px')
   const long = underlinePaths('subject', 100, 200, 20)
-  assert.ok(long.every(path => path.d.includes('C')), 'wide strokes keep the hand-drawn bow')
+  assert.ok(long.every(path => path.ink && path.d.endsWith('Z')), 'wide strokes are inked shapes, not plain rules')
+  for (const kind of ['subject', 'predicate', 'object', 'adverbial', 'attributive']) for (const width of [12, 31, 90, 420]) {
+    const drawn = underlinePaths(kind, 100, 100 + width, 20)
+    assert.deepEqual(underlinePaths(kind, 100, 100 + width, 20), drawn, 'a redraw never changes a stroke')
+    const at = drawn.flatMap(path => [...path.d.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map(match => [Number(match[1]), Number(match[2])]))
+    assert.ok(at.every(([x, y]) => x > 98 && x < 102 + width && y > 17.5 && y < 26), `${kind} ${width} stays under its own words`)
+  }
 })
 check('grouping preserves all persistent entry points across every fixture and reading scope', () => {
   for (const fixture of [...coreFixtures, ...paperFixtures]) {
@@ -594,6 +600,14 @@ check('the legend names every mark in the sentence and nothing it lacks', () => 
   assert.equal(legendLabel(analysis, 'object'), '宾语')
   assert.equal(wordsOf(jacobs, visibleConnectors(jacobs).flatMap(item => [...coverage(jacobs, item.id)])), 'that')
   assert.equal(legendRolesIn(jacobs, relative.id).has('attributive'), false)
+  const shown = scope => legendItems(jacobs, scope).filter(item => item.shown).map(item => item.role)
+  const first = shown(null)
+  assert.deepEqual([...first].sort(), [...legendRolesIn(jacobs, null)].sort(), 'opens with what the whole sentence shows')
+  for (const unit of jacobs.units) {
+    const inside = shown(unit.id)
+    assert.deepEqual(inside.slice(0, first.length), first, 'entering a layer never moves an item')
+    assert.ok([...legendRolesIn(jacobs, unit.id)].every(role => inside.includes(role)))
+  }
   const states = tokenStates(jacobs, { kind: 'main' }, null, 'connector', false, null, false)
   assert.equal(wordsOf(jacobs, states.keys()), 'that')
 })

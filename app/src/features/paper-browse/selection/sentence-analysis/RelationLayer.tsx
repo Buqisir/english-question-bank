@@ -363,7 +363,7 @@ export function RelationLayer({
       <svg className="sa-relations" width="100%" height="100%" aria-hidden="true" data-sa-decoration="">
         <g className="sa-underlines">
           {scene.lines.map((line, index) => <path key={`line-${index}`} className="sa-underline" data-kind={line.kind}
-            data-unit={line.unitId} data-active={line.active ? '' : undefined} d={line.d} strokeDasharray={line.dash} />)}
+            data-unit={line.unitId} data-active={line.active ? '' : undefined} data-ink={line.ink ? '' : undefined} d={line.d} />)}
         </g>
         <g key={`focus-${focusKey}`} className="sa-guides">
           {scene.paths.map((path) => (

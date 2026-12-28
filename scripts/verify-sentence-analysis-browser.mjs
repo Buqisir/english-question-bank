@@ -486,14 +486,14 @@ try {
   await page.waitForFunction(() => document.querySelector('.sa-sentence')?.dataset.saFocus === 'main')
   check('escape from a unit returns to the main clause and closes the explanation', handledEscape === true && await page.locator('.sa-bubble').count() === 0)
 
-  for (const [label, kind, dash] of [['状语', 'adverbial', '4 4'], ['定语', 'attributive', '0.1 4']]) {
+  for (const [label, kind] of [['状语', 'adverbial'], ['定语', 'attributive']]) {
     await page.getByRole('button', { name: `查看${label}`, exact: true }).click()
     await page.waitForFunction(expected => {
       const active = [...document.querySelectorAll('.sa-underline[data-active]')]
       return active.length > 0 && active.every(node => node.dataset.kind === expected)
     }, kind)
     const roleLines = await page.locator(`.sa-underline[data-active][data-kind="${kind}"]`).count()
-    check(`the ${label} legend highlights its category using the matching stroke`, roleLines > 0 && await page.locator(`.sa-underline[data-active][data-kind="${kind}"]`).first().getAttribute('stroke-dasharray') === dash && await page.locator('.sa-token[data-sa-state="focused"]').count() > 0)
+    check(`the ${label} legend highlights its category using the matching stroke`, roleLines > 0 && await page.locator(`.sa-underline[data-active][data-kind="${kind}"]`).first().getAttribute('d').then((d) => d.split('M').length > 2) && await page.locator('.sa-token[data-sa-state="focused"]').count() > 0)
     check(`the ${label} filter leaves connectors with only their markers`, await page.locator('[data-sa-connector][data-sa-line]').count() === 0)
   }
   await page.getByRole('button', { name: '查看定语', exact: true }).click()
@@ -872,6 +872,7 @@ try {
         const ink = line.getBoundingClientRect()
         if (marks.some((mark) => mark.left < ink.right && mark.right > ink.left && mark.top < ink.bottom + 2 && mark.bottom > ink.top - 1)) found.overlaps.push(`${at} 压住划线`)
       }
+      if (at.endsWith('平时') && all('.sa-legend-item:disabled').some((item) => item.offsetWidth)) found.legend.push(`${at} 列了这句点不出来的成分`)
       const place = all('.sa-legend')[0].getBoundingClientRect()
       const spot = [place.left, place.top - all('.sa-detail-row')[0].getBoundingClientRect().top].map(Math.round).join()
       if (legendSpot[sampleOf(at)] === undefined) legendSpot[sampleOf(at)] = spot
@@ -953,7 +954,7 @@ try {
     check(`${width} 宽：点中的成分总有名字，在胶囊上、说明栏开头或图例上亮着`, !seen.names.length, say(seen.names))
     check(`${width} 宽：点中成分不添胶囊、不挪胶囊`, !seen.still.length, say(seen.still))
     check(`${width} 宽：句子区不用滚，讲解不被切`, !seen.frame.length, say(seen.frame))
-    check(`${width} 宽：图例一直在原处`, !seen.legend.length, say(seen.legend))
+    check(`${width} 宽：图例一直在原处，一打开只列点得到的成分`, !seen.legend.length, say(seen.legend))
     check(`${width} 宽：整张卡只有 12 / 14 两档字号`, !seen.fonts.length, say(seen.fonts))
   }
   await page.setViewportSize({ width: 344, height: 900 })
