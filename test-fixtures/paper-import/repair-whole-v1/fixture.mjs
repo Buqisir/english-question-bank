@@ -82,7 +82,8 @@ export function answerPages({ essays = true, listening = false } = {}) {
 
 const PAGES = { 'largeComplete.pdf': 12, 'largeNoListening.pdf': 10, 'economy8.pdf': 8, 'answerOnly.pdf': 2 }
 const LINE = 0.02
-function page(documentId, number, content) {
+/** One page as the OCR engine reads it and as it is confirmed. */
+export function page(documentId, number, content) {
   const figures = []
   let row = 0
   const placed = content.flatMap(entry => {
