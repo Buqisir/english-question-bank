@@ -26,7 +26,7 @@ import { labelNewLecture } from './lib-grammar-label.mjs'
 import { SEARCH_METADATA_FILE } from './lib-search-metadata-replay.mjs'
 import { mergeReviewedListeningAnalysis } from './lib-listening-analysis.mjs'
 import { assertTranslationsKept, connectedSpeechToRelabel, editListeningTexts, listeningOptionTexts, refreshSentenceTimes } from './lib-listening-text-edits.mjs'
-import { alignReviewedListeningSentences } from './listening-sentence-align.mjs'
+import { alignReviewedListeningSentences, clippedWords } from './listening-sentence-align.mjs'
 import { readUploadReceipt, writeUploadReceipt } from './lib-review-upload.mjs'
 import { hydrateReviewRevision, hydratedEvidenceBase, prepareReviewPush, reviewCandidate, uploadReviewBundle } from './review.mjs'
 
@@ -433,6 +433,7 @@ function merge(work, only, resolves, { translationFix, labels } = {}) {
       console.warn(`⚠ 参考范文仍印原稿：校对把「${before}」改成「${reviewed}」，但找不到唯一对应的段落（${paragraphIds.join('、')}）`)
     }
     console.log(JSON.stringify({ status: 'local_finalized', bundle: path.join(ready, 'bundle'), merged, relabelConnectedSpeech,
+      ...(clippedWords(aligned ?? []).length ? { clippedWords: clippedWords(aligned) } : {}),
       hardGate: { ...hardGate(after), media: media.map(({ path, sha256 }) => ({ path, sha256 })) },
       identicalToBase: true, pdfs: pdfs.map(({ path, sha256 }) => ({ path, sha256 })) }, null, 2))
   } finally {

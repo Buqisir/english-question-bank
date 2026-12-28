@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { mergeListeningSentenceAnalysis, sentencesFollowAlignment } from '../../server/paper-import-ai/analyzeListening.mjs'
-import { alignListeningSentences, listeningSentenceTargets, passShift } from './listening-sentence-align.mjs'
+import { alignListeningSentences, alignReviewedListeningSentences, listeningSentenceTargets, passShift } from './listening-sentence-align.mjs'
 
 const SCRIPT = ['Good evening, sir.', 'Can I help you?', 'I would like a quiet room for two nights please.', 'We have one on the third floor with a view of the lake.',
   'That sounds lovely, and how much is it?', 'It is ninety dollars a night with breakfast.', 'Great.']
@@ -198,4 +198,70 @@ test('a.m., p.m., addresses and web sites do not end a sentence', () => {
   const split = text => listeningSentenceTargets({ listening: { transcript: [{ segmentId: 't', text }] } })[0].sentences.map(({ en }) => en)
   assert.deepEqual(split('W: Open from 9:00 a.m. to 5:00 p.m. every day. Write to mike.lee@gilbert.co.uk or see www.gilbert.com for more. Bye.'),
     ['Open from 9:00 a.m. to 5:00 p.m. every day.', 'Write to mike.lee@gilbert.co.uk or see www.gilbert.com for more.', 'Bye.'])
+})
+
+// A first word stretched back over the pause starts before the clip, and the whole segment lost its times (BUB-750).
+const reviewed = ({ review = REVIEW, at = [2, 50], first = {}, lastEnd = null, heard = [{}, {}] } = {}) => {
+  const runs = at.flatMap((from, n) => reading(from, heard[n]).map((word, k, all) => ({ ...word, ...first[n]?.[k],
+    ...(n === 1 && k === all.length - 1 && lastEnd ? { end: lastEnd } : {}) })))
+  const evidence = [{ kind: 'asr_window', path: 'w.json', settings: { engine: 'whisper' } }]
+  return alignReviewedListeningSentences(DOCUMENT, { ...review, evidence }, () => window(runs))[0]
+}
+const cutAt = (one, two, end = END, next = null) => ({ groups: [{ segmentId: 's', playback: { startSeconds: one, endSeconds: end },
+  occurrences: [{ startSeconds: one, endSeconds: 45 }, { startSeconds: two, endSeconds: end }] },
+...(next ? [{ segmentId: 't', playback: { startSeconds: next, endSeconds: next + 10 }, occurrences: [] }] : [])] })
+// "Good" is said from 2.0 s; the clip opens at 1.6 s.
+const stretched = (over, end = 2.3) => ({ 0: { start: 1.6 - over, end } })
+
+test('a first word stretched back past the clip by less than a second starts at the clip', () => {
+  const found = reviewed({ review: cutAt(1.6, 49.6), first: { 0: stretched(0.8, 2.5) } })
+  assert.equal(found.degraded, false, found.reasons.join())
+  assert.deepEqual([time(found, 0, 0).start, time(found, 0, 1).start], [1.6, 50])
+  assert.deepEqual(found.passes.map(({ clippedSeconds }) => clippedSeconds), [{ head: 0.8 }, undefined])
+})
+
+test('the first word of the second reading starts at the second reading, never in the first', () => {
+  const found = reviewed({ review: cutAt(1.6, 49.6), first: { 1: { 0: { start: 48.9, end: 50.35 } } } })
+  assert.equal(found.degraded, false, found.reasons.join())
+  assert.deepEqual([time(found, 0, 0).start, time(found, 0, 1).start], [2, 49.6])
+  assert.deepEqual(found.passes[1].clippedSeconds, { head: 0.7 })
+})
+
+test('a first word a second or more over, or with too little of it inside, still stops the segment', () => {
+  for (const word of [stretched(1.05, 2.9), { 0: { start: 1.4, end: 1.85 } }]) {
+    const found = reviewed({ review: cutAt(1.6, 49.6), first: { 0: word } })
+    assert.equal(found.degraded, true)
+    assert.ok(found.reasons.includes('pass 1, sentence 1: outside pass'), found.reasons.join())
+  }
+})
+
+test('a second word outside the clip still stops the segment', () => {
+  const found = reviewed({ review: cutAt(1.6, 49.6), first: { 0: { 0: { start: 1.2, end: 2.1 }, 1: { start: 1.55, end: 2.7 } } } })
+  assert.equal(found.degraded, true)
+  assert.ok(found.reasons.includes('pass 1, sentence 1: outside pass'), found.reasons.join())
+})
+
+test('a first word nobody matched is not clipped', () => {
+  const found = reviewed({ review: cutAt(1.6, 49.6), first: { 0: { 0: { start: 0.8, end: 2.5, text: 'Wood' } } } })
+  assert.equal(found.passes.some(({ clippedSeconds }) => clippedSeconds), false)
+})
+
+test('the last word may end past the clip by less than a second, short of the next segment', () => {
+  const said = reading(50).at(-1), cut = Number((said.start + 0.45).toFixed(2))
+  const found = reviewed({ review: cutAt(1.6, 49.6, cut), lastEnd: cut + 0.2 })
+  assert.equal(found.degraded, false, found.reasons.join())
+  assert.equal(time(found, SCRIPT.length - 1, 1).end, cut)
+  assert.deepEqual(found.passes[1].clippedSeconds, { tail: 0.2 })
+  assert.equal(reviewed({ review: cutAt(1.6, 49.6, cut, cut + 0.1), lastEnd: cut + 0.2 }).degraded, true, 'into the next segment')
+})
+
+test('readings that differ by over half a second after clipping are listed, not passed', () => {
+  const slow = reviewed({ review: cutAt(1.3, 49.6), first: { 0: { 0: { start: 0.9 } } } })
+  assert.equal(slow.degraded, true)
+  assert.match(slow.reasons.join(), /sentence 1: clipped at the segment's edge, the readings last 1\.80 and 1\.10 s/u)
+})
+
+test('a segment that had its times keeps every one of them', () => {
+  const before = alignListeningSentences({ document: DOCUMENT, review: REVIEW, apple: null, whisper: [window(reading(2), reading(50))] }).segments[0]
+  assert.deepEqual(reviewed({}), before)
 })

@@ -414,8 +414,33 @@ function borrowSentenceTimes(passes, others, sentences, readings) {
   })
 }
 
-function matchPass(source, sentences, sentenceStarts, bounds, words, reasons, pass) {
+// An engine stretches the first word after a pause back over the silence, past the clip's own start; the word itself is
+// inside. It may take the clip's edge for its own when it is heard and matched, less than a second is over and enough of
+// it is left to be the word; the clip's last word likewise, short of the next reading or segment. Any other word outside
+// stops the segment. The cuts do not move.
+const EDGE_OVER_SECONDS = 1
+const EDGE_LEFT_SECONDS = 0.3
+const CLIPPED_READINGS_APART_SECONDS = 0.5
+const CLIPPED = "clipped at the segment's edge"
+function clipEdgeWords(matched, bounds) {
+  const [first, last] = [matched[0], matched.at(-1)]
+  const early = first ? bounds.startSeconds - first.startSeconds : 0, late = last ? last.endSeconds - bounds.endSeconds : 0
+  const clipped = {}
+  if (early > epsilon && early < EDGE_OVER_SECONDS && first.endSeconds - bounds.startSeconds >= EDGE_LEFT_SECONDS - epsilon) {
+    matched[0] = { ...matched[0], startSeconds: bounds.startSeconds }
+    clipped.head = Number(early.toFixed(3))
+  }
+  if (late > epsilon && late < EDGE_OVER_SECONDS && bounds.endSeconds - last.startSeconds >= EDGE_LEFT_SECONDS - epsilon
+    && last.endSeconds <= bounds.nextStartSeconds + epsilon) {
+    matched[matched.length - 1] = { ...matched.at(-1), endSeconds: bounds.endSeconds }
+    clipped.tail = Number(late.toFixed(3))
+  }
+  return clipped
+}
+
+function matchPass(source, sentences, sentenceStarts, bounds, words, reasons, pass, clip = false) {
   const { matched } = align(source, wordsIn(words, bounds), sentenceStarts)
+  const clipped = clip ? clipEdgeWords(matched, bounds) : {}
   const matchRate = matched.filter(Boolean).length / Math.max(1, source.length)
   if (matchRate < 0.8) reasons.add(`pass ${pass}: match below 80%`)
   let offset = 0
@@ -442,7 +467,7 @@ function matchPass(source, sentences, sentenceStarts, bounds, words, reasons, pa
     return { start, end, matchRate: sentenceRate, approx: timed.some(word => word.approx === true),
       unheard: { head: spokenWords(tokens.slice(0, anchors.findIndex(Boolean))), tail: spokenWords(tokens.slice(anchors.findLastIndex(Boolean) + 1)) } }
   })
-  return { matchRate, matched, timings, bounds }
+  return { matchRate, matched, timings, bounds, clipped }
 }
 
 // A sentence whose first or last words the recognition wrote as something else, or not at all ("Achoo, where is ...")
@@ -549,7 +574,7 @@ export function listeningSentenceTargets(document) {
   }))
 }
 
-function alignMaterial({ material, sentences }, review, instructions, asr, gaps, words = asr.hybrid, { borrow = false, reach = false } = {}) {
+function alignMaterial({ material, sentences }, review, instructions, asr, gaps, words = asr.hybrid, { borrow = false, reach = false, clip = false } = {}) {
   const { segmentId, materialId = material.id ?? segmentId } = material
   const source = []
   const sentenceStarts = new Set()
@@ -574,7 +599,10 @@ function alignMaterial({ material, sentences }, review, instructions, asr, gaps,
     reasons.add('word-level ASR unavailable')
   }
   else if (!bounds.length) reasons.add('pass boundaries unavailable')
-  const passes = bounds.map((bound, i) => {
+  const nextSegment = Math.min(...review.groups.flatMap(({ playback }) =>
+    playback && group?.playback && playback.startSeconds > group.playback.startSeconds ? [playback.startSeconds] : []))
+  const passes = bounds.map((edges, i) => {
+    const bound = { ...edges, nextStartSeconds: bounds[i + 1]?.startSeconds ?? nextSegment }
     const pass = i + 1
     if (!asr.apple.length) {
       let coveredThrough = bound.startSeconds
@@ -585,7 +613,7 @@ function alignMaterial({ material, sentences }, review, instructions, asr, gaps,
     }
     gaps?.push(...gapCandidates(source, sentenceStarts, bound, asr)
       .map(candidate => ({ materialId, segment: segmentId, pass, ...candidate })))
-    return matchPass(source, sentences, sentenceStarts, bound, words, reasons, pass)
+    return matchPass(source, sentences, sentenceStarts, bound, words, reasons, pass, clip)
   })
   if (borrow) {
     const quiet = new Set()
@@ -601,6 +629,14 @@ function alignMaterial({ material, sentences }, review, instructions, asr, gaps,
   if (passes.length === 2 && passes[1].timings[0]?.start < passes[0].timings.at(-1)?.end) {
     reasons.add('pass 2 starts before pass 1 ends')
   }
+  // Both readings of a sentence take about as long. Where they do not after clipping, someone looks first.
+  if (passes.length === 2) for (const [side, index] of [['head', 0], ['tail', sentences.length - 1]]) {
+    if (passes.every(({ clipped }) => clipped[side] === undefined)) continue
+    const [one, two] = passes.map(({ timings }) => timings[index].start === null ? null : timings[index].end - timings[index].start)
+    if (one !== null && two !== null && Math.abs(one - two) > CLIPPED_READINGS_APART_SECONDS + epsilon) {
+      reasons.add(`sentence ${index + 1}: ${CLIPPED}, the readings last ${one.toFixed(2)} and ${two.toFixed(2)} s`)
+    }
+  }
   for (const { timings } of passes) for (const [index, timing] of timings.entries()) {
     if (timing.start === null) continue
     timing.start = Number(timing.start.toFixed(2))
@@ -610,7 +646,7 @@ function alignMaterial({ material, sentences }, review, instructions, asr, gaps,
     }
   }
   return { materialId, segment: segmentId, passCount, degraded: reasons.size > 0, reasons: [...reasons],
-    passes: passes.map(({ matchRate }, i) => ({ ...bounds[i], matchRate,
+    passes: passes.map(({ matchRate, clipped }, i) => ({ ...bounds[i], matchRate, ...(Object.keys(clipped).length ? { clippedSeconds: clipped } : {}),
       ...(i === passes.length - 1 && closing?.end > shortEnd ? { shortEndSeconds: Number(shortEnd.toFixed(2)) } : {}) })),
     sentences: sentences.map(({ tokens, wordCount, ...sentence }, i) => ({ ...sentence,
       passes: passes.map(({ timings }) => {
@@ -634,12 +670,13 @@ function supersede(now, older) {
     { ...older.passes[n], times: older.sentences.map(({ passes }) => [passes[n].start, passes[n].end]) })) }
 }
 
-export function alignListeningSentences({ document, review, apple, whisper = [], collectGaps = false }) {
+export function alignListeningSentences({ document, review, apple, whisper = [], collectGaps = false, clip = false }) {
   const asr = readAsr(apple, whisper)
   const instructions = document.sourcePresentation?.instructions ?? document.sourceInstructions
   const candidates = collectGaps ? [] : null
   const segments = listeningSentenceTargets(document).map(target => {
-    const time = (gaps, how) => {
+    const time = (gaps, options) => {
+      const how = { ...options, clip }
       const mixed = alignMaterial(target, review, instructions, asr, gaps, asr.hybrid, how)
       if (!mixed.degraded || !asr.apple.length || !asr.whisper.length) return mixed
       const fallback = alignMaterial(target, review, instructions, asr, null, asr.apple, how)
@@ -667,9 +704,8 @@ export function alignReviewedListeningSentences(document, review, readWindow) {
   const apple = windows.find(({ settings }) => /apple/iu.test(settings?.engine))
     ?? windows.find(({ settings }) => /parakeet/iu.test(settings?.engine))
   const whisper = windows.filter(({ settings }) => /whisper/iu.test(settings?.engine))
-  const segments = alignListeningSentences({ document, review, apple: apple ? readWindow(apple.path) : null,
-    whisper: whisper.map(({ path }) => readWindow(path)) }).segments
-  return segments.map(segment => {
+  const read = { document, review, apple: apple ? readWindow(apple.path) : null, whisper: whisper.map(({ path }) => readWindow(path)) }
+  const found = alignListeningSentences(read).segments.map(segment => {
     const clip = (segment.degraded || segment.sentences.some(isGuessed)) && clipRecognition(review, whisper, segment.segment)
     if (!clip) return segment
     const again = alignListeningSentences({ document, review, apple: null, whisper: [readWindow(clip.path)] }).segments
@@ -678,7 +714,19 @@ export function alignReviewedListeningSentences(document, review, readWindow) {
     if (segment.degraded) return again
     return supersede(again, segment)
   })
+  // Last, and only for what has no times at all, so no time already sealed moves.
+  if (!found.some(({ degraded }) => degraded)) return found
+  const clipped = alignListeningSentences({ ...read, clip: true }).segments
+  return found.map((segment, i) => {
+    if (!segment.degraded || !clipped[i].passes.some(pass => pass.clippedSeconds)) return segment
+    if (!clipped[i].degraded) return clipped[i]
+    return { ...segment, reasons: [...segment.reasons, ...clipped[i].reasons.filter(reason => reason.includes(CLIPPED))] }
+  })
 }
+
+// The segments whose first or last word was cut to the clip's edge, and by how many seconds each reading's word was over.
+export const clippedWords = segments => segments.flatMap(({ segment, passes }) =>
+  passes.flatMap(({ clippedSeconds }, i) => clippedSeconds ? [{ segment, pass: i + 1, ...clippedSeconds }] : []))
 
 // A segment the whole-paper recognition failed on may cite one recognition of just its own clip. Pooled with the
 // windows around it, that one is dropped as an overlap; read alone, it gives the times they could not.

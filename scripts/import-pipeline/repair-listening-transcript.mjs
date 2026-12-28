@@ -16,7 +16,7 @@ import { importCanonicalCandidate } from '../../shared/paper-canonical/compiler.
 import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { freezeWithReplan } from './lib-freeze-replan.mjs'
 import { listeningWordsUnderSpeakers, replacedListeningEdits } from './lib-listening-words-under-speakers.mjs'
-import { alignReviewedListeningSentences } from './listening-sentence-align.mjs'
+import { alignReviewedListeningSentences, clippedWords } from './listening-sentence-align.mjs'
 import { assertNoOldWording } from './lib-listening-old-wording.mjs'
 import { assertTranslationsKept, connectedSpeechToRelabel, listeningOptionTexts } from './lib-listening-text-edits.mjs'
 import { openMessage, refreshRecordingCheck } from './listening-recording-check.mjs'
@@ -256,7 +256,7 @@ async function prepare({ paper, revision, edits, analysis, 'analysis-dir': analy
   writeJson(path.join(work, 'relabel-connected-speech.json'), relabelConnectedSpeech)
   console.log(JSON.stringify({ paperId: paper, expectedBaseRevisionId: base.id, ...binding,
     alignment: aligned.map(({ segment, degraded, reasons, sentences }) => ({ segment, degraded, reasons, sentences: sentences.length })),
-    untranslated, relabelConnectedSpeech, ...(lectureNotCarried.length ? { lectureNotCarried } : {}), ...(keptWording.length ? { keptWording } : {}), status: 'local_finalized' }, null, 2))
+    ...(clippedWords(aligned).length ? { clippedWords: clippedWords(aligned) } : {}), untranslated, relabelConnectedSpeech, ...(lectureNotCarried.length ? { lectureNotCarried } : {}), ...(keptWording.length ? { keptWording } : {}), status: 'local_finalized' }, null, 2))
 }
 
 const notCarriedMessage = segments => `这几段没改英文，--analysis 里改过的讲解没有带上：${segments.join('、')}。`
