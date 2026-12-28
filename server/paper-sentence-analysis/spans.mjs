@@ -1206,9 +1206,15 @@ export function spansToAuthoring(reply, sentenceText, { lenient = false, exactOc
     const source = (from, to) => (to > from ? [{ start: from, end: to }] : [])
     const before = source(scope.start, piece.start)
     const after = source(piece.end, scope.end)
+    const owner = /s$/i.test(antecedent) && !/^[A-Z]/.test(antecedent.split(' ').at(-1)) ? `${antecedent}’` : `${antecedent}’s`
+    // "whose conversations", "80 percent of whom": the whole phrase the word sits in, with only that word replaced.
+    const inside = tokens.findIndex((token, index) => index >= piece.start && index < piece.end && fold(token.text) === 'whose')
+    const filled = inside >= 0
+      ? [...source(piece.start, inside), { text: owner }, ...source(inside + 1, piece.end)]
+      : [...source(piece.start, piece.end - 1), { text: antecedent }]
     let segments
     if (list.length === 1 && list[0] === 'whose') {
-      segments = [...before, { text: /s$/i.test(antecedent) && !/^[A-Z]/.test(antecedent.split(' ').at(-1)) ? `${antecedent}’` : `${antecedent}’s` }, ...after]
+      segments = [...before, { text: owner }, ...after]
     } else if (list.length === 1 && lent) {
       const at = coverageOf(lent)[0].start
       segments = [...before, ...source(piece.end, at), { text: antecedent }, ...source(at, scope.end)]
@@ -1221,8 +1227,8 @@ export function spansToAuthoring(reply, sentenceText, { lenient = false, exactOc
       segments = cut && cut > piece.end && cut <= scope.end
         ? [...before, ...source(piece.end, cut), { text: antecedent }, ...source(cut, scope.end)]
         : [...before, { text: antecedent }, ...after]
-    } else if (QUANTIFIERS.has(list[0])) {
-      segments = [...before, ...source(piece.start, piece.end - 1), { text: antecedent }, ...after]
+    } else if (QUANTIFIERS.has(list[0]) || guide.role === 'subject') {
+      segments = [...before, ...filled, ...after]
     } else {
       // The phrase goes back right after the verb and its objects or
       // complements, ahead of any trailing participle or adverbial: at the very
@@ -1245,10 +1251,10 @@ export function spansToAuthoring(reply, sentenceText, { lenient = false, exactOc
         cut = coverageOf(next)[0].end
         core.push(next)
       }
-      const phrase = [...source(piece.start, piece.end - 1), { text: antecedent }]
+      const phrase = filled
       segments = cut
         ? [...before, ...source(piece.end, cut), ...phrase, ...source(cut, scope.end)]
-        : [...before, ...source(piece.start, piece.end - 1), { text: `${antecedent},` }, ...after]
+        : inside >= 0 ? [...before, ...filled, ...after] : [...before, ...source(piece.start, piece.end - 1), { text: `${antecedent},` }, ...after]
     }
     const joined = segments.reduce((list, segment) => {
       const last = list.at(-1)
