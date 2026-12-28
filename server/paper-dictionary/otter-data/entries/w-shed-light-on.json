@@ -72,8 +72,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-12-23",
+  "version": 2,
+  "updatedAt": "2026-12-28",
   "headword": "shed light on",
   "senses": [
     {
@@ -83,7 +83,26 @@
       "origin": "dictionary",
       "folded": true,
       "legacySenseIds": [],
-      "examples": [],
+      "examples": [
+        {
+          "exampleId": "w:shed-light-on#e-a62988ba845d5c52",
+          "text": "The book “The Last Secret of the Secret Annex” by Jeroen De Bruyn and Joop van Wijk-Voskuijl attempts to shed light on this long-existed mystery.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-a9-alliance-2025-08-senior-three-return-school-exam",
+            "paperTitle": "2026届浙江省A9协作体暑假返校联考 高三英语试题",
+            "groupId": "group:paper-mock-zhejiang-a9-alliance-2025-08-senior-three-return-school-exam:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-zhejiang-a9-alliance-2025-08-senior-three-return-school-exam:reading-b:1",
+              "sentence": 5
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 105,
+            "end": 118
+          }
+        }
+      ],
       "counts": {
         "gaokao": 0,
         "mock": 0

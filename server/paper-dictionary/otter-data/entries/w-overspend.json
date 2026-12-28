@@ -85,10 +85,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:overspend#e-53931009738925d7",
+          "text": "But paying online is too convenient and that makes me accidentally overspend all the time.",
+          "source": {
+            "paperId": "paper-mock-fujian-zhangzhou-2026-05-third-teaching-quality-test",
+            "paperTitle": "漳州市2026届高中毕业年级第三次教学质量检测 英语试题",
+            "groupId": "group:paper-mock-fujian-zhangzhou-2026-05-third-teaching-quality-test:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-8",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 67,
+            "end": 76
+          }
+        },
+        {
+          "exampleId": "w:overspend#e-17667e583d4528bb",
+          "text": "To avoid overspending, they’re advised to carry cash instead of cards whenever possible as a self-control method.",
+          "source": {
+            "paperId": "paper-mock-zj-ningbo-2026-mar",
+            "paperTitle": "宁波“十校”2026届高三3月联考",
+            "groupId": "group:paper-mock-zj-ningbo-2026-mar:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-zj-ningbo-2026-mar:reading-c:4",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 9,
+            "end": 21
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-23"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

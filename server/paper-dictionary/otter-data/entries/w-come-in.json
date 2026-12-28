@@ -50,8 +50,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-28",
   "headword": "come in",
   "senses": [
     {
@@ -495,7 +495,44 @@
       "origin": "dictionary",
       "folded": true,
       "legacySenseIds": [],
-      "examples": [],
+      "examples": [
+        {
+          "exampleId": "w:come-in#e-4f130553e5e7f0bb",
+          "text": "I can ship the rest of your order now, and when the printer comes in, I'll send it by express delivery at no extra charge.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-05-tenth",
+            "paperTitle": "巴蜀中学2026届高考适应性月考卷（十）",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-05-tenth:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-6",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 60,
+            "end": 68
+          }
+        },
+        {
+          "exampleId": "w:come-in#e-703f329aa7d0973a",
+          "text": "A couple of messages came in, one wanting additional __46__, another asking for a price cut.",
+          "source": {
+            "paperId": "paper-gaokao-2025-i",
+            "paperTitle": "2025年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2025-i:cloze",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2025-i:cloze:3",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 21,
+            "end": 28
+          }
+        }
+      ],
       "counts": {
         "gaokao": 0,
         "mock": 0

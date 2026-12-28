@@ -48,10 +48,29 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:entrepreneurial#e-fa9438f5788a9846",
+          "text": "• Selected students with an entrepreneurial mindset (as described in their applications) will be invited to participate in the competition.",
+          "source": {
+            "paperId": "paper-mock-liaoning-shenyang-2025-04-northeast-joint",
+            "paperTitle": "2025年东北三省四市教研联合体高考模拟考试（沈阳版）",
+            "groupId": "group:paper-mock-liaoning-shenyang-2025-04-northeast-joint:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-liaoning-shenyang-2025-04-northeast-joint:reading-a:11",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 28,
+            "end": 43
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-23"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

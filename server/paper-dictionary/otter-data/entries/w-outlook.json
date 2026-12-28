@@ -120,10 +120,29 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:outlook#e-9de091cab498bb7a",
+          "text": "Recognizing the positive market outlook, travel agencies across China are quickly adapting their strategies and expanding services.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bayi-2026-01-fifth-monthly",
+            "paperTitle": "重庆八中高2026届1月适应性月考（五）",
+            "groupId": "group:paper-mock-chongqing-bayi-2026-01-fifth-monthly:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-bayi-2026-01-fifth-monthly:reading-b:6",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 32,
+            "end": 39
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 2,
+  "version": 3,
   "updatedAt": "2026-12-28"
 }

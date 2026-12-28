@@ -129,7 +129,44 @@
         "mock": 3
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:church#e-efd0edefb80b6035",
+          "text": "It’s initiated by the local church.",
+          "source": {
+            "paperId": "paper-gaokao-2023-four-provinces-feb",
+            "paperTitle": "2023年2月四省联考英语",
+            "groupId": "group:paper-gaokao-2023-four-provinces-feb:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-9",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 28,
+            "end": 34
+          }
+        },
+        {
+          "exampleId": "w:church#e-c666b2241910b238",
+          "text": "A week before Thanksgiving, with a few church members, we wanted to give away holiday meals for families in our community.",
+          "source": {
+            "paperId": "paper-mock-zj-2026-03-m171",
+            "paperTitle": "2025-2026学年第二学期浙江省名校协作体高三英语试题卷",
+            "groupId": "group:paper-mock-zj-2026-03-m171:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-zj-2026-03-m171:writing-continuation:3",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 39,
+            "end": 45
+          }
+        }
+      ]
     },
     {
       "senseId": "w:church#s3",
@@ -172,6 +209,6 @@
       "reason": "俚语或罕见用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-28"
 }

@@ -30,8 +30,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 2,
-  "updatedAt": "2026-12-26",
+  "version": 3,
+  "updatedAt": "2026-12-28",
   "headword": "good deal",
   "senses": [
     {
@@ -41,7 +41,44 @@
       "origin": "dictionary",
       "folded": true,
       "legacySenseIds": [],
-      "examples": [],
+      "examples": [
+        {
+          "exampleId": "w:good-deal#e-d2ef59efa23a1b40",
+          "text": "I saw a very good deal online and just had to go for it!",
+          "source": {
+            "paperId": "paper-mock-shandong-weifang-2025-11-senior-three-midterm-diagnostic-monitoring",
+            "paperTitle": "山东省潍坊市2025-2026学年高三上学期期中阶段性诊断监测 英语学科 试题卷",
+            "groupId": "group:paper-mock-shandong-weifang-2025-11-senior-three-midterm-diagnostic-monitoring:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-8",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 13,
+            "end": 22
+          }
+        },
+        {
+          "exampleId": "w:good-deal#e-6a37ff08e67bc55d",
+          "text": "But this is a good deal.",
+          "source": {
+            "paperId": "paper-mock-jiaxing-2026-apr-m179",
+            "paperTitle": "嘉兴市2026年高三教学测试",
+            "groupId": "group:paper-mock-jiaxing-2026-apr-m179:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-9",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 14,
+            "end": 23
+          }
+        }
+      ],
       "counts": {
         "gaokao": 0,
         "mock": 0

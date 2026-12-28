@@ -121,7 +121,44 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:confuse#e-a63a15a82e5ab49b",
+          "text": "In his next attempt, Faizan entered the semifinals, but was tripped up by “xylophone”, mistakenly confusing “ph” with “f”.",
+          "source": {
+            "paperId": "paper-mock-guangdong-shantou-2026-01-final",
+            "paperTitle": "汕头市2025-2026学年度普通高中毕业班教学质量监测英语",
+            "groupId": "group:paper-mock-guangdong-shantou-2026-01-final:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangdong-shantou-2026-01-final:reading-b:4",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 98,
+            "end": 107
+          }
+        },
+        {
+          "exampleId": "w:confuse#e-d067b38daa87bed4",
+          "text": "People who are color-blind must confuse the colors of traffic lights.",
+          "source": {
+            "paperId": "paper-mock-shandong-zibo-2026-01-senior-three-first-semester-baseline-quality-test",
+            "paperTitle": "淄博市2025-2026学年度第一学期高三摸底质量检测 英语试卷",
+            "groupId": "group:paper-mock-shandong-zibo-2026-01-senior-three-first-semester-baseline-quality-test:listening.short-dialogue",
+            "locator": {
+              "paragraphId": "listening-text-3",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 32,
+            "end": 39
+          }
+        }
+      ]
     },
     {
       "senseId": "w:confuse#s3",
@@ -176,6 +213,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
+  "version": 3,
   "updatedAt": "2026-12-28"
 }

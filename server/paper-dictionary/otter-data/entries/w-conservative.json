@@ -55,7 +55,44 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:conservative#e-7fa7c29f11a334e1",
+          "text": "Raised in a conservative, idyllic Southern California home, Frankie initially knows little of sacrifice or suffering.",
+          "source": {
+            "paperId": "paper-mock-cq-nankai-2026-04-seventh-quality-test",
+            "paperTitle": "重庆市高2026届高三第七次质量检测",
+            "groupId": "group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c:2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 12,
+            "end": 24
+          }
+        },
+        {
+          "exampleId": "w:conservative#e-bd92ada6871632af",
+          "text": "These estimates are conservative, as they only include travel emissions from designers and buyers, not other participants.",
+          "source": {
+            "paperId": "paper-mock-fujian-mingxiao-2025-11-midterm",
+            "paperTitle": "全国名校联盟2026届高三上学期期中考试英语试题",
+            "groupId": "group:paper-mock-fujian-mingxiao-2025-11-midterm:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-mingxiao-2025-11-midterm:reading-a:1",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 20,
+            "end": 32
+          }
+        }
+      ]
     },
     {
       "senseId": "w:conservative#s2",
@@ -72,6 +109,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-23"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

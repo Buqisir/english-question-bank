@@ -70,7 +70,44 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:interface#e-1a40234980624850",
+          "text": "Chinese regulators approved what officials describe as the world’s first invasive brain-computer interface device cleared for commercial use in patients.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-jiyang-2026-04-joint-exam",
+            "paperTitle": "2026年4月稽阳联谊学校高三联考英语试卷",
+            "groupId": "group:paper-mock-zhejiang-jiyang-2026-04-joint-exam:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-zhejiang-jiyang-2026-04-joint-exam:reading-d:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 97,
+            "end": 106
+          }
+        },
+        {
+          "exampleId": "w:interface#e-aa4eaf27f1044aa3",
+          "text": "Scientists with the BrainGate research center have developed a breakthrough brain-computer interface (BCI).",
+          "source": {
+            "paperId": "paper-mock-anhui-hefei-2025-m1",
+            "paperTitle": "2025年合肥市高三第一次教学质量检测",
+            "groupId": "group:paper-mock-anhui-hefei-2025-m1:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-anhui-hefei-2025-m1:reading-c:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 91,
+            "end": 100
+          }
+        }
+      ]
     },
     {
       "senseId": "w:interface#s2",
@@ -87,6 +124,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

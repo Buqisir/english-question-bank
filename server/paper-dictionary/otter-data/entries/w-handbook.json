@@ -70,10 +70,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:handbook#e-ad05ae5eafc43bbe",
+          "text": "By 2016, Lambrecht’s team had built an introductory HSL handbook and dictionary, but this wouldn’t be enough.",
+          "source": {
+            "paperId": "paper-mock-hubei-mingxiao-2025-09",
+            "paperTitle": "湖北省部分名校2025-2026学年度上学期高三9月月考",
+            "groupId": "group:paper-mock-hubei-mingxiao-2025-09:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-hubei-mingxiao-2025-09:reading-b:5",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 56,
+            "end": 64
+          }
+        },
+        {
+          "exampleId": "w:handbook#e-d068fb2df2dad1fa",
+          "text": "Let’s look for some clues in the handbook.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-jiaxing-2024-09-baseline-test",
+            "paperTitle": "嘉兴市2024年高三基础测试英语试题卷",
+            "groupId": "group:paper-mock-zhejiang-jiaxing-2024-09-baseline-test:listening.short-dialogue",
+            "locator": {
+              "paragraphId": "listening-text-4",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 33,
+            "end": 41
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

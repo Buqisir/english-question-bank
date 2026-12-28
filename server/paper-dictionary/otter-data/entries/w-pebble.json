@@ -55,10 +55,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:pebble#e-12a9a58004db8a85",
+          "text": "Next, a drainage (排水) layer, which is often made of pebbles or a special mat, is placed on top.",
+          "source": {
+            "paperId": "paper-mock-guangdong-shenzhen-2025-02-first",
+            "paperTitle": "2025年深圳市高三年级第一次调研考试英语",
+            "groupId": "group:paper-mock-guangdong-shenzhen-2025-02-first:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangdong-shenzhen-2025-02-first:seven-choices:3",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 52,
+            "end": 59
+          }
+        },
+        {
+          "exampleId": "w:pebble#e-080974b88d070dd8",
+          "text": "Towards the end of our baseball training, Arnold found a pebble (鹅卵石) on the ground.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-nanjing-2025-09-senior-three-opening-survey",
+            "paperTitle": "南京市2026届高三年级学情调研 英语",
+            "groupId": "group:paper-mock-jiangsu-nanjing-2025-09-senior-three-opening-survey:cloze",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangsu-nanjing-2025-09-senior-three-opening-survey:cloze:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 57,
+            "end": 63
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-23"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

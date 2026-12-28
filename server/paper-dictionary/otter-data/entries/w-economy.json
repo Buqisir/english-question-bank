@@ -141,7 +141,44 @@
         "mock": 4
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:economy#e-056db24b145d0910",
+          "text": "Unless you fly on a discount carrier, you usually have to pay a fee for checked baggage if you fly economy.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-jingcheng-alliance-2026-may-adaptive-joint-exam",
+            "paperTitle": "2025-2026学年第二学期浙江省精诚联盟适应性联考高三英语学科练习",
+            "groupId": "group:paper-mock-zhejiang-jingcheng-alliance-2026-may-adaptive-joint-exam:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-8",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 99,
+            "end": 106
+          }
+        },
+        {
+          "exampleId": "w:economy#e-efa489baf983c271",
+          "text": "I bought a business class ticket on this flight, but I’ve been directed to sit in an economy class seat.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-six-school-alliance-2026-05-may-joint-exam",
+            "paperTitle": "2026年浙江省六校联盟高三5月联考英语试题卷",
+            "groupId": "group:paper-mock-zhejiang-six-school-alliance-2026-05-may-joint-exam:listening.short-dialogue",
+            "locator": {
+              "paragraphId": "listening-text-1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 85,
+            "end": 92
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [
@@ -150,6 +187,6 @@
       "reason": "神学或旧义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-28"
 }

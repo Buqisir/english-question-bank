@@ -48,10 +48,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:exotic#e-c64f8f474bc9a9e6",
+          "text": "It features ingredients from different regions – from Andean potatoes to exotic fruits from the Amazon.",
+          "source": {
+            "paperId": "paper-mock-zj-2026-03-m171",
+            "paperTitle": "2025-2026学年第二学期浙江省名校协作体高三英语试题卷",
+            "groupId": "group:paper-mock-zj-2026-03-m171:reading-a",
+            "locator": {
+              "paragraphId": "cell:m171:mistura",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 73,
+            "end": 79
+          }
+        },
+        {
+          "exampleId": "w:exotic#e-663d6830319aa000",
+          "text": "A creative, expertly written and well-designed travel brochure invites readers to cast themselves into a story that takes place in an exotic locale.",
+          "source": {
+            "paperId": "paper-mock-cq-nankai-2025-03-seventh-quality-test",
+            "paperTitle": "重庆市高2025届高三第七次质量检测 高三英语试题卷",
+            "groupId": "group:paper-mock-cq-nankai-2025-03-seventh-quality-test:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-cq-nankai-2025-03-seventh-quality-test:seven-choices:2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 134,
+            "end": 140
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-22"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

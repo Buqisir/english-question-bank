@@ -581,7 +581,44 @@
         "mock": 3
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:serve#e-431f2fb689c9db8a",
+          "text": "He holds the racket in his mouth and uses his foot to serve, turning what could be a limitation into an extraordinary skill.",
+          "source": {
+            "paperId": "paper-mock-hubei-tengyun-2025-10-senior-three-joint-exam-v2",
+            "paperTitle": "湖北省「腾·云」联盟2025-2026学年度上学期10月联考高三英语试题卷",
+            "groupId": "group:paper-mock-hubei-tengyun-2025-10-senior-three-joint-exam-v2:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-hubei-tengyun-2025-10-senior-three-joint-exam-v2:reading-b:4",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 54,
+            "end": 59
+          }
+        },
+        {
+          "exampleId": "w:serve#e-f0dcb8f07cb471f5",
+          "text": "The tennis players serve the ball so well.",
+          "source": {
+            "paperId": "paper-mock-jiangnan-shixiao-2025-10-first-comprehensive-quality-test",
+            "paperTitle": "2025年10月「江南十校」新高三第一次综合素质检测英语学科试题卷",
+            "groupId": "group:paper-mock-jiangnan-shixiao-2025-10-first-comprehensive-quality-test:listening.short-dialogue",
+            "locator": {
+              "paragraphId": "listening-text-5",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 19,
+            "end": 24
+          }
+        }
+      ]
     },
     {
       "senseId": "w:serve#s14",
@@ -603,8 +640,8 @@
       "reason": "工艺专门义"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-26",
+  "version": 5,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

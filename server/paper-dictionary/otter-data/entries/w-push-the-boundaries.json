@@ -43,8 +43,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-12-23",
+  "version": 2,
+  "updatedAt": "2026-12-28",
   "headword": "push the boundaries",
   "senses": [
     {
@@ -54,7 +54,44 @@
       "origin": "dictionary",
       "folded": true,
       "legacySenseIds": [],
-      "examples": [],
+      "examples": [
+        {
+          "exampleId": "w:push-the-boundaries#e-a035b825f1cde882",
+          "text": "From laboratories to operating rooms, scientists continually push the boundaries of life and health.",
+          "source": {
+            "paperId": "paper-mock-shanxi-taiyuan-2026-03-first",
+            "paperTitle": "太原市2026年高三年级模拟考试（一）",
+            "groupId": "group:paper-mock-shanxi-taiyuan-2026-03-first:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-shanxi-taiyuan-2026-03-first:reading-d:5",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 61,
+            "end": 80
+          }
+        },
+        {
+          "exampleId": "w:push-the-boundaries#e-294fbc57b35339fb",
+          "text": "The spirit of adventure in Verne’s timeless stories will live on, continuing to inspire generations to push the boundaries of the possible and create the world of tomorrow.",
+          "source": {
+            "paperId": "paper-mock-guangdong-shenzhen-2025-02-first",
+            "paperTitle": "2025年深圳市高三年级第一次调研考试英语",
+            "groupId": "group:paper-mock-guangdong-shenzhen-2025-02-first:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangdong-shenzhen-2025-02-first:reading-b:6",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 103,
+            "end": 122
+          }
+        }
+      ],
       "counts": {
         "gaokao": 0,
         "mock": 0

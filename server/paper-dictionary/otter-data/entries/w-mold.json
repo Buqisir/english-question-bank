@@ -145,7 +145,44 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:mold#e-bf9e2eb211601f5a",
+          "text": "With one pound of clay, Jennelle will walk you through the steps of handling your clay on a mold (模具).",
+          "source": {
+            "paperId": "paper-mock-zhejiang-2026-02-gaosan-fanxiao-liankao",
+            "paperTitle": "2025-2026学年第二学期浙南名校、七彩阳光、精诚联盟、金兰教育高三返校联考英语学科试题卷",
+            "groupId": "group:paper-mock-zhejiang-2026-02-gaosan-fanxiao-liankao:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-zhejiang-2026-02-gaosan-fanxiao-liankao:reading-a:5",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 92,
+            "end": 96
+          }
+        },
+        {
+          "exampleId": "w:mold#e-e5386f2f206505e4",
+          "text": "For unique structures, workers apply water mixed with paper pulp (纸浆) onto a blown-up mould (模具), creating ice three times stronger than normal.",
+          "source": {
+            "paperId": "paper-mock-shanxi-taiyuan-2025-m1",
+            "paperTitle": "2025年太原市高三年级模拟考试（一）英语试题",
+            "groupId": "group:paper-mock-shanxi-taiyuan-2025-m1:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-mock-shanxi-taiyuan-2025-m1:grammar-fill:3",
+              "sentence": 5
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 86,
+            "end": 91
+          }
+        }
+      ]
     },
     {
       "senseId": "w:mold#s3",
@@ -162,6 +199,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
+  "version": 3,
   "updatedAt": "2026-12-28"
 }

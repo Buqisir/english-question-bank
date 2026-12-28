@@ -48,10 +48,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:multidisciplinary#e-d1b8a3c0323615ec",
+          "text": "It ranks in the top three Dutch multidisciplinary (多学科的) universities of applied sciences.",
+          "source": {
+            "paperId": "paper-mock-fujian-putian-2026-01-first-quality-test",
+            "paperTitle": "莆田市2026届高中毕业班第一次质量检测 英语",
+            "groupId": "group:paper-mock-fujian-putian-2026-01-first-quality-test:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-putian-2026-01-first-quality-test:reading-a:2",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 32,
+            "end": 49
+          }
+        },
+        {
+          "exampleId": "w:multidisciplinary#e-cdb532a061725709",
+          "text": "This original Chinese achievement, born from multidisciplinary cooperation, marks a major breakthrough.",
+          "source": {
+            "paperId": "paper-mock-shanxi-taiyuan-2026-03-first",
+            "paperTitle": "太原市2026年高三年级模拟考试（一）",
+            "groupId": "group:paper-mock-shanxi-taiyuan-2026-03-first:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-shanxi-taiyuan-2026-03-first:reading-d:5",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 45,
+            "end": 62
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-23"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

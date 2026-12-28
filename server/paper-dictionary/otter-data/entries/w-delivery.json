@@ -120,10 +120,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:delivery#e-a9abde12012e0125",
+          "text": "I've been waiting for the delivery for three hours.",
+          "source": {
+            "paperId": "paper-hz-2026-apr-gaosan-quality",
+            "paperTitle": "2025学年第二学期杭州市高三年级教学质量检测",
+            "groupId": "group:paper-hz-2026-apr-gaosan-quality:listening.short-dialogue",
+            "locator": {
+              "paragraphId": "listening-text-2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 26,
+            "end": 34
+          }
+        },
+        {
+          "exampleId": "w:delivery#e-e06664b4284607ac",
+          "text": "I have a delivery for Martin Allen.",
+          "source": {
+            "paperId": "paper-mock-hubei-new-eight-school-2026-04-senior-three-joint-exam",
+            "paperTitle": "2026年湖北省新八校协作体高三4月联考 高三英语试题卷",
+            "groupId": "group:paper-mock-hubei-new-eight-school-2026-04-senior-three-joint-exam:listening.short-dialogue",
+            "locator": {
+              "paragraphId": "listening-text-5",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 9,
+            "end": 17
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 2,
+  "version": 3,
   "updatedAt": "2026-12-28"
 }

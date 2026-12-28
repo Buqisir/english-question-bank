@@ -78,10 +78,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:non-reader#e-034916a689467b83",
+          "text": "In a strange way, I was a non-reader until I turned 9.",
+          "source": {
+            "paperId": "paper-gaokao-2023-national-a",
+            "paperTitle": "2023 年普通高等学校招生全国统一考试英语（全国甲卷）",
+            "groupId": "group:paper-gaokao-2023-national-a:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-9",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 26,
+            "end": 36
+          }
+        },
+        {
+          "exampleId": "w:non-reader#e-9a5c7f6ef364d919",
+          "text": "Instead, nonreaders hated reading and me more.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-xuzhou-2025-11-zero-mock",
+            "paperTitle": "江苏省徐州市2026届高三零模考试 英语",
+            "groupId": "group:paper-mock-jiangsu-xuzhou-2025-11-zero-mock:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangsu-xuzhou-2025-11-zero-mock:reading-b:2",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 9,
+            "end": 19
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-23"
+  "version": 3,
+  "updatedAt": "2026-12-28"
 }

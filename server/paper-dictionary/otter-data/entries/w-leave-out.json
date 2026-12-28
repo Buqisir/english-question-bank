@@ -53,8 +53,8 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-28",
   "headword": "leave (sb/sth) out",
   "senses": [
     {
@@ -283,7 +283,26 @@
       "origin": "dictionary",
       "folded": true,
       "legacySenseIds": [],
-      "examples": [],
+      "examples": [
+        {
+          "exampleId": "w:leave-out#e-c457246dbbdc7c3c",
+          "text": "The limited sale is an early test run for the controversial apple, which has been genetically modified to rid the browning that occurs when an apple is bitten, sliced or left out in the open air.",
+          "source": {
+            "paperId": "paper-mock-hubei-edongnan-2025-11-senior-three-midterm-joint-exam",
+            "paperTitle": "2025年11月鄂东南省级示范高中教育教学改革联盟学校期中联考 英语学科 试题卷",
+            "groupId": "group:paper-mock-hubei-edongnan-2025-11-senior-three-midterm-joint-exam:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-hubei-edongnan-2025-11-senior-three-midterm-joint-exam:seven-choices:1",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 177,
+            "end": 185
+          }
+        }
+      ],
       "counts": {
         "gaokao": 0,
         "mock": 0

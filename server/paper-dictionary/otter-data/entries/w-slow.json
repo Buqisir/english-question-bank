@@ -285,7 +285,44 @@
         "mock": 6
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:slow#e-533f370f6ae01a70",
+          "text": "The joking was constant – kids called him “slow” or “stupid” in the hallway.",
+          "source": {
+            "paperId": "paper-mock-shandong-heze-2026-03-first",
+            "paperTitle": "菏泽市2026年高三一模考试英语试题",
+            "groupId": "group:paper-mock-shandong-heze-2026-03-first:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-heze-2026-03-first:writing-continuation:2",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 43,
+            "end": 47
+          }
+        },
+        {
+          "exampleId": "w:slow#e-daeae158b1ff61da",
+          "text": "Every student that day spelled the word correctly except Malcolm, the slowest in the class.",
+          "source": {
+            "paperId": "paper-mock-shandong-jining-2026-01-senior-three-first-semester-quality-test",
+            "paperTitle": "济宁市2025—2026学年度第一学期高三质量检测英语试题",
+            "groupId": "group:paper-mock-shandong-jining-2026-01-senior-three-first-semester-quality-test:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-jining-2026-01-senior-three-first-semester-quality-test:reading-b:1",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 70,
+            "end": 77
+          }
+        }
+      ]
     },
     {
       "senseId": "w:slow#s5",
@@ -312,7 +349,44 @@
         "mock": 7
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:slow#e-fee7e50e05a0dfbc",
+          "text": "Put simply, the more structure you add to the shape of a river, the slower the water will move down it.",
+          "source": {
+            "paperId": "paper-mock-zj-qiangji-2026-mar",
+            "paperTitle": "浙江强基联盟2026年3月高三联考",
+            "groupId": "group:paper-mock-zj-qiangji-2026-mar:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-zj-qiangji-2026-mar:reading-d:4",
+              "sentence": 6
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 68,
+            "end": 74
+          }
+        },
+        {
+          "exampleId": "w:slow#e-65d5636dff402ea6",
+          "text": "Fuel consumption decreases the slower you drive, because the moving car has to overcome fewer physical forces such as air resistance and rolling friction （摩擦） between tyres and road.",
+          "source": {
+            "paperId": "paper-mock-import-20261026-n123",
+            "paperTitle": "黄冈市2025年秋季高三年级期末考试英语试卷",
+            "groupId": "group:paper-mock-import-20261026-n123:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-import-20261026-n123:reading-a:2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 31,
+            "end": 37
+          }
+        }
+      ]
     },
     {
       "senseId": "w:slow#s7",
@@ -334,8 +408,8 @@
       "reason": "少见名词用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-28",
   "relatedPhrases": [
     "w:slow-down"
   ]

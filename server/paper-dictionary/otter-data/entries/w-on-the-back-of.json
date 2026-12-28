@@ -30,8 +30,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 2,
-  "updatedAt": "2026-12-23",
+  "version": 3,
+  "updatedAt": "2026-12-28",
   "headword": "on the back of",
   "senses": [
     {
@@ -71,7 +71,44 @@
       },
       "origin": "dictionary",
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:on-the-back-of#e-b7ae14b9826f44c6",
+          "text": "She stood up and displayed a small but deep cut on the back of her leg.",
+          "source": {
+            "paperId": "paper-mock-hubei-eight-schools-2025-10-senior-three-monthly-exam",
+            "paperTitle": "湖北省2025-2026学年度上学期高三八校10月月考英语学科试题卷",
+            "groupId": "group:paper-mock-hubei-eight-schools-2025-10-senior-three-monthly-exam:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-hubei-eight-schools-2025-10-senior-three-monthly-exam:writing-continuation:4",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 48,
+            "end": 62
+          }
+        },
+        {
+          "exampleId": "w:on-the-back-of#e-6f262de56d118d3a",
+          "text": "She borrowed money for a three-hour bus ride to the provincial capital in Guizhou, practicing finger exercises on the back of the seat in front of her.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-shaoxing-keqiao-2025-12-senior-three-adaptability-exam",
+            "paperTitle": "绍兴市柯桥区2026年1月浙江省高考科目考试 高三英语 适应性试题",
+            "groupId": "group:paper-mock-zhejiang-shaoxing-keqiao-2025-12-senior-three-adaptability-exam:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-zhejiang-shaoxing-keqiao-2025-12-senior-three-adaptability-exam:reading-b:1",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 111,
+            "end": 125
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],

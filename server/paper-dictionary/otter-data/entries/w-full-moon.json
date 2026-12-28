@@ -37,8 +37,8 @@
       ]
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-12-23",
+  "version": 2,
+  "updatedAt": "2026-12-28",
   "headword": "full moon",
   "senses": [
     {
@@ -48,7 +48,44 @@
       "origin": "dictionary",
       "folded": true,
       "legacySenseIds": [],
-      "examples": [],
+      "examples": [
+        {
+          "exampleId": "w:full-moon#e-c0a0d37826cbac3a",
+          "text": "Then a full moon rose.",
+          "source": {
+            "paperId": "paper-gaokao-2022-national-b",
+            "paperTitle": "2022 年普通高等学校招生全国统一考试英语（全国乙卷）",
+            "groupId": "group:paper-gaokao-2022-national-b:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2022-national-b:reading-b:6",
+              "sentence": 4
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 7,
+            "end": 16
+          }
+        },
+        {
+          "exampleId": "w:full-moon#e-8d6893c0007cea57",
+          "text": "Glancing at the silver light through the curtains, you wonder: Could the full moon be ruining your sleep?",
+          "source": {
+            "paperId": "paper-mock-import-20261026-n090",
+            "paperTitle": "德州市2026年高考诊断性测试英语试题",
+            "groupId": "group:paper-mock-import-20261026-n090:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-import-20261026-n090:reading-c:1",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 73,
+            "end": 82
+          }
+        }
+      ],
       "counts": {
         "gaokao": 0,
         "mock": 0

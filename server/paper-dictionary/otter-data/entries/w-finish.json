@@ -310,7 +310,44 @@
         "mock": 3
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:finish#e-25c8398902e03030",
+          "text": "That would create the right mood and give the show a strong finish.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-04-eighth",
+            "paperTitle": "巴蜀中学2026届高考适应性月考卷（八）",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-04-eighth:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-9",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 60,
+            "end": 66
+          }
+        },
+        {
+          "exampleId": "w:finish#e-76907e63a7dfbdd8",
+          "text": "The atmosphere was delightful and as the lunch came to a finish, a man playfully asked the youngsters what they aspired (有志成为) to be when they grew up.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-hangzhou-2026-april-three-province-joint-exam",
+            "paperTitle": "南京师范大学附中、杭州二中、长郡中学三校2026年三省联考英语试题",
+            "groupId": "group:paper-mock-zhejiang-hangzhou-2026-april-three-province-joint-exam:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-zhejiang-hangzhou-2026-april-three-province-joint-exam:writing-continuation:3",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 57,
+            "end": 63
+          }
+        }
+      ]
     },
     {
       "senseId": "w:finish#s5",
@@ -379,7 +416,7 @@
       "reason": "养殖专业义"
     }
   ],
-  "version": 5,
+  "version": 6,
   "updatedAt": "2026-12-28",
   "relatedPhrases": [
     "w:finish-off",

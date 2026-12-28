@@ -67,10 +67,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:unthinkable#e-625bc8d6e491752d",
+          "text": "When the doctors declared him brain dead, you had to face the unthinkable, holding his hand, saying your silent goodbyes.",
+          "source": {
+            "paperId": "paper-mock-zj-qiangji-2026-mar",
+            "paperTitle": "浙江强基联盟2026年3月高三联考",
+            "groupId": "group:paper-mock-zj-qiangji-2026-mar:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-zj-qiangji-2026-mar:reading-b:3",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 62,
+            "end": 73
+          }
+        },
+        {
+          "exampleId": "w:unthinkable#e-5ce2540580655e40",
+          "text": "“It was unthinkable 40 years ago that we would have a number of candidates for practical ways to test consciousness in unresponsive people,” says neuroscientist Christof Koch, a praiseworthy investigator at the Allen Institute for Brain Science in Seattle, Washington.",
+          "source": {
+            "paperId": "paper-mock-hubei-yunxue-2025-10-senior-three-joint-exam",
+            "paperTitle": "2025年湖北云学部分重点高中联盟高三年级10月联考 英语学科试题卷",
+            "groupId": "group:paper-mock-hubei-yunxue-2025-10-senior-three-joint-exam:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-hubei-yunxue-2025-10-senior-three-joint-exam:reading-c:5",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 8,
+            "end": 19
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

@@ -77,7 +77,44 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:stir-fry#e-23f531a38b44ec68",
+          "text": "Cooking methods like steaming and stir-frying are preferred to preserve the natural quality of ingredients.",
+          "source": {
+            "paperId": "paper-mock-fujian-fuzhou-2026-03-quality-test",
+            "paperTitle": "2025-2026学年福州市高三年级三月质量检测英语试题卷",
+            "groupId": "group:paper-mock-fujian-fuzhou-2026-03-quality-test:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-fuzhou-2026-03-quality-test:grammar-fill:2",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 34,
+            "end": 45
+          }
+        },
+        {
+          "exampleId": "w:stir-fry#e-68624860dcd85013",
+          "text": "● Now add the onion, garlic, and celery to the pan and stir-fry for a few minutes until soft.",
+          "source": {
+            "paperId": "paper-mock-shandong-jining-2026-05-third-mock",
+            "paperTitle": "济宁市2026年高考第三次模拟考试英语学科试题卷",
+            "groupId": "group:paper-mock-shandong-jining-2026-05-third-mock:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-jining-2026-05-third-mock:reading-a:9",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 55,
+            "end": 63
+          }
+        }
+      ]
     },
     {
       "senseId": "w:stir-fry#s2",
@@ -94,6 +131,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-22"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

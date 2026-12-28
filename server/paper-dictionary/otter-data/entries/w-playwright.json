@@ -55,10 +55,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:playwright#e-b009d39e6f0796e0",
+          "text": "Each play has a theme or central idea which the playwright(剧作家) hopes to get across through dialogue and action.",
+          "source": {
+            "paperId": "paper-gaokao-2020-zhejiang-jul",
+            "paperTitle": "2020 年 7 月浙江高考英语",
+            "groupId": "group:paper-gaokao-2020-zhejiang-jul:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2020-zhejiang-jul:reading-a:2",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 48,
+            "end": 58
+          }
+        },
+        {
+          "exampleId": "w:playwright#e-10b3cc2ae7e8e119",
+          "text": "William Shakespeare, perhaps the greatest playwright in English literature, is celebrated at the Shakespeare Birthplace Trust.",
+          "source": {
+            "paperId": "paper-mock-hebei-shijiazhuang-2025-m1",
+            "paperTitle": "石家庄市2025届普通高中毕业年级教学质量检测（一）英语",
+            "groupId": "group:paper-mock-hebei-shijiazhuang-2025-m1:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-hebei-shijiazhuang-2025-m1:reading-a:3",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 42,
+            "end": 52
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-22"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

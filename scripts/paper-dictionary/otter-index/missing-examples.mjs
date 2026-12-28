@@ -5,7 +5,7 @@
 //      每个义项第一行是次数，后面最多 KEEP 句候选，句子已按例句规则在服务器上筛过。
 // 2) node missing-examples.mjs apply <ndjson> [--table <表.tsv>] [--skip <跳过.tsv>] [--write]   每个义项最多写 PER_SENSE 句，来自不同的卷。
 //      看表时觉得判错或不合适的，把「义项 <Tab> 句子开头」写进跳过表再跑，换下一句。
-// 只动 examples：匹配不读例句，不用重建索引。写完要重跑 scripts/word-books/build-word-books.mjs 和 build-runtime-books.mjs。
+// 只动 examples：匹配不读例句，不用重建索引。写完要重跑 scripts/word-books/build-word-books.mjs 、build-runtime-books.mjs 和 otter-index/build-form-bases.mjs。
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -35,7 +35,7 @@ export const byOrder = (a, b) => {
 /** 名词义却标在 -ed 形式上（when prompted、masked figure）：那是动词或形容词，多半判错了，不拿来当例句。 */
 export const isVerbFormOfNoun = (surface, headword, pos) => /^n\b/u.test(pos ?? '') && /ed$/iu.test(surface) && surface.toLowerCase() !== headword.toLowerCase()
 
-/** 按先后挑最多 limit 句：每份卷一句，文字不重复；几乎一样的两句（同一篇文章两份卷各印一遍、改了几个词）只留一句。挑好以后没有空的排前面，真题也让。 */
+/** 按先后挑最多 limit 句：每份卷一句，文字不重复；几乎一样的两句（同一篇文章两份卷各印一遍、改了几个词）只留一句。挑好以后没有空的排前面，再是不超过 45 个词的，真题也让。 */
 export function pickExamples(rows, limit, usable = row => row) {
   const papers = new Set(), texts = [], picked = []
   const alike = (a, b) => [...a].filter(word => b.has(word)).length >= 0.8 * Math.min(a.size, b.size)
@@ -45,7 +45,7 @@ export function pickExamples(rows, limit, usable = row => row) {
     if (papers.has(row.paper) || texts.some(other => alike(words, other))) continue
     const item = usable(row)
     if (!item) continue
-    papers.add(row.paper); texts.push(words); picked.push([/[_＿]{2,}/u.test(item.text) ? 1 : 0, item])
+    papers.add(row.paper); texts.push(words); picked.push([(/[_＿]{2,}/u.test(item.text) ? 2 : 0) + (item.text.trim().split(/\s+/u).length > 45 ? 1 : 0), item])
   }
   return picked.toSorted((a, b) => a[0] - b[0]).map(([, item]) => item)
 }

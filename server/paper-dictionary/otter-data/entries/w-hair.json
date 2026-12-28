@@ -184,7 +184,44 @@
         "mock": 1
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:hair#e-979c3fa5721bc523",
+          "text": "Besides, you should bathe her, Her hair is not shiny.",
+          "source": {
+            "paperId": "paper-mock-import-20261026-n093",
+            "paperTitle": "2026年普通高等学校招生全国统一考试(临沂市模拟)英语",
+            "groupId": "group:paper-mock-import-20261026-n093:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-8",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 35,
+            "end": 39
+          }
+        },
+        {
+          "exampleId": "w:hair#e-ca189655510b3c81",
+          "text": "Do you think they'll recognize chickens have feathers, not hair?",
+          "source": {
+            "paperId": "paper-mock-fujian-mingxiao-2025-11-midterm",
+            "paperTitle": "全国名校联盟2026届高三上学期期中考试英语试题",
+            "groupId": "group:paper-mock-fujian-mingxiao-2025-11-midterm:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-6",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 59,
+            "end": 63
+          }
+        }
+      ]
     },
     {
       "senseId": "w:hair#s4",
@@ -226,6 +263,6 @@
       "reason": "制琴专门用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-28"
 }

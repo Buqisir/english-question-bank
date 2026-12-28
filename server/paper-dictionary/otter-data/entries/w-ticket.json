@@ -149,7 +149,44 @@
         "mock": 1
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:ticket#e-1aa37ce7a5f49599",
+          "text": "I’ll have to ask you to move your car at once, otherwise you’ll get a parking ticket.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-10-second",
+            "paperTitle": "重庆市巴蜀中学校高2026届第二次质量检测",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-10-second:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-7",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 78,
+            "end": 84
+          }
+        },
+        {
+          "exampleId": "w:ticket#e-c2abd8cc39f13ef8",
+          "text": "Anyway, look, here's your ticket, and the address where you can pick up your car is found on the back.",
+          "source": {
+            "paperId": "paper-mock-shandong-jiuwu-2026-final",
+            "paperTitle": "九五高中协作体2026届高考最后一卷 英语",
+            "groupId": "group:paper-mock-shandong-jiuwu-2026-final:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-7",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 26,
+            "end": 32
+          }
+        }
+      ]
     },
     {
       "senseId": "w:ticket#s3",
@@ -239,6 +276,6 @@
       "reason": "少见或特定领域用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-28"
 }

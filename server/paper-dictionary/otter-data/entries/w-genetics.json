@@ -48,7 +48,44 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:genetics#e-a07bb1c8f2567792",
+          "text": "In 2015, Melissa Ilardo, then a graduate student in genetics at the University of Copenhagen, heard about the Bajau.",
+          "source": {
+            "paperId": "paper-gaokao-2020-national-iii",
+            "paperTitle": "2020年普通高等学校招生全国统一考试英语（全国Ⅲ卷）",
+            "groupId": "group:paper-gaokao-2020-national-iii:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2020-national-iii:reading-d:4",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 52,
+            "end": 60
+          }
+        },
+        {
+          "exampleId": "w:genetics#e-ebb5a59c3ccc6528",
+          "text": "Inspired by German botanist Friedrich Laibach, he saw its value as a model organism, similar to fruit flies in genetics.",
+          "source": {
+            "paperId": "paper-mock-jiangxi-nanchang-2026-03-senior-three-monthly-test",
+            "paperTitle": "南昌市2026届高三年级三月测试英语试题",
+            "groupId": "group:paper-mock-jiangxi-nanchang-2026-03-senior-three-monthly-test:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangxi-nanchang-2026-03-senior-three-monthly-test:reading-c:2",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 111,
+            "end": 119
+          }
+        }
+      ]
     },
     {
       "senseId": "w:genetics#s2",
@@ -102,6 +139,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 3,
+  "version": 4,
   "updatedAt": "2026-12-28"
 }

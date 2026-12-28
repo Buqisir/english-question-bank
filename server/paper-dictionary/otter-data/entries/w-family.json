@@ -327,7 +327,26 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:family#e-f115a1519cfa3212",
+          "text": "The groupings sharing orbital elements are identified as “families”, which are named after the largest asteroid in the group.",
+          "source": {
+            "paperId": "paper-mock-shandong-jining-2026-03-first",
+            "paperTitle": "济宁市2026年高考第一次模拟考试英语试题",
+            "groupId": "group:paper-mock-shandong-jining-2026-03-first:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-jining-2026-03-first:reading-d:3",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 58,
+            "end": 66
+          }
+        }
+      ]
     },
     {
       "senseId": "w:family#s6",
@@ -340,7 +359,44 @@
         "mock": 1
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:family#e-b1b9a37f45b45196",
+          "text": "Forest managers could plant trees from the bean family, which naturally add nitrogen to the soil.",
+          "source": {
+            "paperId": "paper-mock-fujian-fuzhou-2026-03-quality-test",
+            "paperTitle": "2025-2026学年福州市高三年级三月质量检测英语试题卷",
+            "groupId": "group:paper-mock-fujian-fuzhou-2026-03-quality-test:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-fuzhou-2026-03-quality-test:reading-d:4",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 48,
+            "end": 54
+          }
+        },
+        {
+          "exampleId": "w:family#e-3cfa312f942d17fe",
+          "text": "Arabidopsis thaliana (拟南芥), a small thin weed of the mustard family, never seemed likely to gain scientific fame.",
+          "source": {
+            "paperId": "paper-mock-jiangxi-nanchang-2026-03-senior-three-monthly-test",
+            "paperTitle": "南昌市2026届高三年级三月测试英语试题",
+            "groupId": "group:paper-mock-jiangxi-nanchang-2026-03-senior-three-monthly-test:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangxi-nanchang-2026-03-senior-three-monthly-test:reading-c:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 61,
+            "end": 67
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [
@@ -349,8 +405,8 @@
       "reason": "数学术语"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-28",
   "relatedPhrases": [
     "w:family-man",
     "w:family-tree",

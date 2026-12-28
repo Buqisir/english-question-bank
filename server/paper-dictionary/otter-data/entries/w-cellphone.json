@@ -61,10 +61,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:cellphone#e-ee3e8eb908356673",
+          "text": "My cellphone’s “screen-time report” felt like a slap (打) in the face.",
+          "source": {
+            "paperId": "paper-mock-shandong-jining-2026-03-first",
+            "paperTitle": "济宁市2026年高考第一次模拟考试英语试题",
+            "groupId": "group:paper-mock-shandong-jining-2026-03-first:cloze",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-jining-2026-03-first:cloze:1",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 3,
+            "end": 12
+          }
+        },
+        {
+          "exampleId": "w:cellphone#e-fe177dbb9fcde297",
+          "text": "I called more than six times, but you didn’t even answer your cellphone.",
+          "source": {
+            "paperId": "paper-mock-cq-nankai-2024-10-second-quality-test",
+            "paperTitle": "重庆市高2025届高三第二次质量检测",
+            "groupId": "group:paper-mock-cq-nankai-2024-10-second-quality-test:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-8",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 62,
+            "end": 71
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-23"
+  "version": 3,
+  "updatedAt": "2026-12-28"
 }

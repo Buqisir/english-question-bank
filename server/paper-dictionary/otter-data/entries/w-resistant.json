@@ -61,10 +61,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:resistant#e-df5fb412e8ef04c0",
+          "text": "Crustaceans such as shrimp, lobsters and crabs have hard skeletons whose cells contain a substance making the shells hard and resistant.",
+          "source": {
+            "paperId": "paper-mock-guangdong-huizhou-2026-01-second-survey",
+            "paperTitle": "惠州市2026届高三第二次调研考试英语",
+            "groupId": "group:paper-mock-guangdong-huizhou-2026-01-second-survey:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangdong-huizhou-2026-01-second-survey:reading-d:4",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 126,
+            "end": 135
+          }
+        },
+        {
+          "exampleId": "w:resistant#e-8f06f1dc738fb243",
+          "text": "Though these copies work differently, the extra versions make elephant cells highly resistant to DNA damage.",
+          "source": {
+            "paperId": "paper-mock-cq-nankai-2025-09-first-quality-test",
+            "paperTitle": "重庆市高2026届高三第一次质量检测",
+            "groupId": "group:paper-mock-cq-nankai-2025-09-first-quality-test:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-cq-nankai-2025-09-first-quality-test:reading-c:3",
+              "sentence": 6
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 84,
+            "end": 93
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

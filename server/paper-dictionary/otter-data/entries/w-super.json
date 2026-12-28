@@ -129,7 +129,26 @@
         "mock": 3
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:super#e-b9dec3c422000991",
+          "text": "However, getting the benefits of this super food is not as simple as eating it plain.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-qiangji-alliance-2026-05-senior-three-joint-exam",
+            "paperTitle": "浙江强基联盟2026年5月高三联考英语试卷",
+            "groupId": "group:paper-mock-zhejiang-qiangji-alliance-2026-05-senior-three-joint-exam:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-zhejiang-qiangji-alliance-2026-05-senior-three-joint-exam:reading-c:1",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 38,
+            "end": 43
+          }
+        }
+      ]
     },
     {
       "senseId": "w:super#s3",
@@ -219,6 +238,6 @@
       "reason": "专业义或专名"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-28"
 }

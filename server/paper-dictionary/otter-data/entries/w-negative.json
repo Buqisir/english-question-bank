@@ -372,7 +372,26 @@
         "mock": 5
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:negative#e-73f5033d248a8fef",
+          "text": "Film collector Wang Xu, in his 40s, once found a set of old photo negatives (底片).",
+          "source": {
+            "paperId": "paper-mock-liaoning-dalian-2026-01-senior-three-basic-knowledge-and-skills-exam",
+            "paperTitle": "2026年大连市高三双基模拟考试 高三年级英语试卷",
+            "groupId": "group:paper-mock-liaoning-dalian-2026-01-senior-three-basic-knowledge-and-skills-exam:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-liaoning-dalian-2026-01-senior-three-basic-knowledge-and-skills-exam:reading-b:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 66,
+            "end": 75
+          }
+        }
+      ]
     },
     {
       "senseId": "w:negative#s10",
@@ -414,6 +433,6 @@
       "reason": "训练或电学专门义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-28"
 }

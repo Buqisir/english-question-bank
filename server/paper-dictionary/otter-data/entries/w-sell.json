@@ -199,7 +199,44 @@
         "mock": 3
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:sell#e-a5bbe0c507a2299f",
+          "text": "Yet perhaps that coolness is its strength: it doesn’t sell miracles, but offers a solid framework.",
+          "source": {
+            "paperId": "paper-mock-fujian-quanzhou-2026-03-first-simulation-exam",
+            "paperTitle": "泉州市2026届高中毕业班模拟考试（一）高三英语",
+            "groupId": "group:paper-mock-fujian-quanzhou-2026-03-first-simulation-exam:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-quanzhou-2026-03-first-simulation-exam:reading-c:5",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 54,
+            "end": 58
+          }
+        },
+        {
+          "exampleId": "w:sell#e-a1fd4cb402269c0d",
+          "text": "Instead, they sell people a dream of a China that never was.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-hangzhou-2026-april-three-province-joint-exam",
+            "paperTitle": "南京师范大学附中、杭州二中、长郡中学三校2026年三省联考英语试题",
+            "groupId": "group:paper-mock-zhejiang-hangzhou-2026-april-three-province-joint-exam:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-10",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 14,
+            "end": 18
+          }
+        }
+      ]
     },
     {
       "senseId": "w:sell#s5",
@@ -234,7 +271,7 @@
       "reason": "少见旧义"
     }
   ],
-  "version": 4,
+  "version": 5,
   "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,

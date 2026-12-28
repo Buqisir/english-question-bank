@@ -71,7 +71,44 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:crawl#e-298209b0c4af49a7",
+          "text": "Steep rocks forced me to crawl on all fours.",
+          "source": {
+            "paperId": "paper-mock-guangdong-2025-12-second-joint-survey",
+            "paperTitle": "广东省2026届普通高中毕业班第二次调研考试英语",
+            "groupId": "group:paper-mock-guangdong-2025-12-second-joint-survey:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangdong-2025-12-second-joint-survey:writing-continuation:5",
+              "sentence": 5
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 25,
+            "end": 30
+          }
+        },
+        {
+          "exampleId": "w:crawl#e-22cdd9b7edefb33f",
+          "text": "Within the cage are three human figures with a large group of insects crawling over them.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-subei-eight-cities-2025-05",
+            "paperTitle": "2025届苏北八地市5月高三调研考试英语",
+            "groupId": "group:paper-mock-jiangsu-subei-eight-cities-2025-05:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangsu-subei-eight-cities-2025-05:reading-b:1",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 70,
+            "end": 78
+          }
+        }
+      ]
     },
     {
       "senseId": "w:crawl#s2",
@@ -88,6 +125,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-22"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

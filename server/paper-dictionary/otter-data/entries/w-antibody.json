@@ -55,10 +55,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:antibody#e-da26bfc04d69e510",
+          "text": "Next, to locate these proteins precisely, they lit up individual molecules inside a cell using glowing antibodies.",
+          "source": {
+            "paperId": "paper-mock-shandong-jining-2026-05-third-mock",
+            "paperTitle": "济宁市2026年高考第三次模拟考试英语学科试题卷",
+            "groupId": "group:paper-mock-shandong-jining-2026-05-third-mock:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-jining-2026-05-third-mock:reading-d:3",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 103,
+            "end": 113
+          }
+        },
+        {
+          "exampleId": "w:antibody#e-8df68ad21b3eda50",
+          "text": "Some people are born with the ability to make lots of allergy antibodies.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-suxichangzhen-2025-m2",
+            "paperTitle": "2025届苏锡常镇二模",
+            "groupId": "group:paper-mock-jiangsu-suxichangzhen-2025-m2:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangsu-suxichangzhen-2025-m2:seven-choices:4",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 62,
+            "end": 72
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-23"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

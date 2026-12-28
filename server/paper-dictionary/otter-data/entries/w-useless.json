@@ -113,10 +113,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:useless#e-d0430c1702d090df",
+          "text": "Yet as she ran, the morning’s cold wind turned her hands numb, and her cotton coat proved useless against the biting cold.",
+          "source": {
+            "paperId": "paper-mock-cq-nankai-2026-01-fifth-quality-test",
+            "paperTitle": "重庆市高2026届高三第五次质量检测",
+            "groupId": "group:paper-mock-cq-nankai-2026-01-fifth-quality-test:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-01-fifth-quality-test:writing-continuation:4",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 90,
+            "end": 97
+          }
+        },
+        {
+          "exampleId": "w:useless#e-4bfc52f56cf6cde4",
+          "text": "Environmental journalist Ben Goldfarb explains, “When facing a car, these defenses are useless – or even harmful.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-qiangji-alliance-2025-08-senior-three-joint-exam",
+            "paperTitle": "浙江强基联盟2025年8月高三联考 英语试题",
+            "groupId": "group:paper-mock-zhejiang-qiangji-alliance-2025-08-senior-three-joint-exam:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-zhejiang-qiangji-alliance-2025-08-senior-three-joint-exam:reading-d:1",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 87,
+            "end": 94
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 3,
+  "version": 4,
   "updatedAt": "2026-12-28"
 }

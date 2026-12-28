@@ -63,10 +63,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:elegantly#e-345651ed78a1494d",
+          "text": "Eschewing fertilizers（化肥）and power tools, it’s based on an elegantly simple principle: to garden more like nature does.",
+          "source": {
+            "paperId": "paper-gaokao-2025-zhejiang-jan",
+            "paperTitle": "2025年1月普通高等学校招生全国统一考试英语",
+            "groupId": "group:paper-gaokao-2025-zhejiang-jan:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2025-zhejiang-jan:reading-c:1",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 59,
+            "end": 68
+          }
+        },
+        {
+          "exampleId": "w:elegantly#e-71b6f80d0951e6b3",
+          "text": "There is nothing like seeing the tall trees with moss cascading elegantly at the Main Lodge or viewing the scenic mountain at our Hilltop House site.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-subei-eight-cities-2025-05",
+            "paperTitle": "2025届苏北八地市5月高三调研考试英语",
+            "groupId": "group:paper-mock-jiangsu-subei-eight-cities-2025-05:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangsu-subei-eight-cities-2025-05:reading-a:3",
+              "sentence": 7
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 64,
+            "end": 73
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

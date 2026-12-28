@@ -217,7 +217,44 @@
         "mock": 4
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:flow#e-24f98a72958816ef",
+          "text": "Conventional hydropower (水力发电) relies on large water flows, which only work in places like rivers.",
+          "source": {
+            "paperId": "paper-mock-guangdong-shenzhen-2026-03-first",
+            "paperTitle": "2026年深圳市高三年级第一次调研考试英语",
+            "groupId": "group:paper-mock-guangdong-shenzhen-2026-03-first:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangdong-shenzhen-2026-03-first:reading-d:2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 53,
+            "end": 58
+          }
+        },
+        {
+          "exampleId": "w:flow#e-6e88b6185316f20f",
+          "text": "Some climate scientists are watching this decreased flow closely.",
+          "source": {
+            "paperId": "paper-mock-fujian-fuzhou-2025-m1",
+            "paperTitle": "福州市2024-2025学年高三年级第一次质量检测英语",
+            "groupId": "group:paper-mock-fujian-fuzhou-2025-m1:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-fuzhou-2025-m1:reading-c:5",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 52,
+            "end": 56
+          }
+        }
+      ]
     },
     {
       "senseId": "w:flow#s4",
@@ -263,7 +300,44 @@
         "mock": 16
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:flow#e-f2ad40b4a0618085",
+          "text": "Choosing light and positive topics like favorite things, funny stories or simple wishes is the key to keeping conversations flowing.",
+          "source": {
+            "paperId": "paper-mock-shanxi-taiyuan-2026-04-second",
+            "paperTitle": "太原市2026年高三年级模拟考试（二）",
+            "groupId": "group:paper-mock-shanxi-taiyuan-2026-04-second:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-shanxi-taiyuan-2026-04-second:seven-choices:4",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 124,
+            "end": 131
+          }
+        },
+        {
+          "exampleId": "w:flow#e-b7cf7b088b62b207",
+          "text": "When caregivers already see you as a reliable partner by the time you meet, the conversation flows more openly and constructively.",
+          "source": {
+            "paperId": "paper-mock-hubei-tengyun-2025-10-senior-three-joint-exam-v2",
+            "paperTitle": "湖北省「腾·云」联盟2025-2026学年度上学期10月联考高三英语试题卷",
+            "groupId": "group:paper-mock-hubei-tengyun-2025-10-senior-three-joint-exam-v2:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-hubei-tengyun-2025-10-senior-three-joint-exam-v2:seven-choices:4",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 100,
+            "end": 105
+          }
+        }
+      ]
     },
     {
       "senseId": "w:flow#s6",
@@ -339,8 +413,8 @@
       "reason": "地域义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-28",
   "relatedPhrases": [
     "w:go-with-the-flow"
   ]

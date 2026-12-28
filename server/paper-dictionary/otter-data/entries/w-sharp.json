@@ -551,7 +551,44 @@
         "mock": 4
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:sharp#e-6819182d264ec736",
+          "text": "Students are reminded not to carry sharp things such as knives and swords.",
+          "source": {
+            "paperId": "paper-gaokao-2024-national-a",
+            "paperTitle": "2024 年普通高等学校招生全国统一考试英语（全国甲卷）",
+            "groupId": "group:paper-gaokao-2024-national-a:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-10",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 35,
+            "end": 40
+          }
+        },
+        {
+          "exampleId": "w:sharp#e-f7eeb327764a4ed2",
+          "text": "Then take a sharp knife and cut the feathery part off, leaving just a bare tube.",
+          "source": {
+            "paperId": "paper-mock-hunan-zhuzhou-2026-01-first",
+            "paperTitle": "株洲市2026届高三年级教学质量统一检测",
+            "groupId": "group:paper-mock-hunan-zhuzhou-2026-01-first:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-hunan-zhuzhou-2026-01-first:seven-choices:4",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 12,
+            "end": 17
+          }
+        }
+      ]
     },
     {
       "senseId": "w:sharp#s10",
@@ -603,7 +640,44 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:sharp#e-e274f9ad10ac720d",
+          "text": "I need it at 11: 00 sharp.",
+          "source": {
+            "paperId": "paper-mock-hunan-nine-school-alliance-2026-first-joint-exam",
+            "paperTitle": "湖南省2026届高三九校联盟第一次联考",
+            "groupId": "group:paper-mock-hunan-nine-school-alliance-2026-first-joint-exam:listening.short-dialogue",
+            "locator": {
+              "paragraphId": "listening-text-2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 20,
+            "end": 25
+          }
+        },
+        {
+          "exampleId": "w:sharp#e-439503233b45c3e6",
+          "text": "Bus leaves at 3:30 sharp, and I’m not explaining to your parents why you got lost in China.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-hangzhou-2025-11-first-semester-teaching-quality-test",
+            "paperTitle": "2025-2026学年第一学期杭州市高三年级教学质量检测英语学科试题卷",
+            "groupId": "group:paper-mock-zhejiang-hangzhou-2025-11-first-semester-teaching-quality-test:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-6",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 19,
+            "end": 24
+          }
+        }
+      ]
     },
     {
       "senseId": "w:sharp#s14",
@@ -742,6 +816,6 @@
       "reason": "工艺专门用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-12-23"
+  "version": 4,
+  "updatedAt": "2026-12-28"
 }

@@ -120,7 +120,44 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:reader#e-d9067453c8ceba20",
+          "text": "Card readers for different walking routes have been installed (安装) to record the number of points completed by “Walk for Green” participants.",
+          "source": {
+            "paperId": "paper-mock-zj-huliqu-2025-nov-m1",
+            "paperTitle": "湖州、丽水、衢州三地市2025年11月高三教学质量检测（一模）英语试题卷",
+            "groupId": "group:paper-mock-zj-huliqu-2025-nov-m1:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-zj-huliqu-2025-nov-m1:reading-a:4",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 5,
+            "end": 12
+          }
+        },
+        {
+          "exampleId": "w:reader#e-e6f31b44070fe1f7",
+          "text": "Each feeder has a gate equipped with a radio frequency reader capable of detecting a tag placed on chickadees by researchers.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-qiangji-alliance-2024-08-senior-three-joint-exam",
+            "paperTitle": "浙江强基联盟2024年8月高三联考英语试题",
+            "groupId": "group:paper-mock-zhejiang-qiangji-alliance-2024-08-senior-three-joint-exam:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-zhejiang-qiangji-alliance-2024-08-senior-three-joint-exam:reading-d:3",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 55,
+            "end": 61
+          }
+        }
+      ]
     },
     {
       "senseId": "w:reader#s3",
@@ -138,6 +175,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 3,
+  "version": 4,
   "updatedAt": "2026-12-28"
 }

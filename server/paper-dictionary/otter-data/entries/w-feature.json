@@ -267,7 +267,44 @@
         "mock": 2
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:feature#e-ef28c9ca84320f55",
+          "text": "In January, Philadelphia Inquirer features reporter Zoe Greenberg shared valuable insights into professional journalism, presenting three real-life stories she reported.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-03-seventh",
+            "paperTitle": "巴蜀中学2026届高考适应性月考卷（七）",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-03-seventh:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-b:3",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 34,
+            "end": 42
+          }
+        },
+        {
+          "exampleId": "w:feature#e-5f07bacedf14cbd3",
+          "text": "I’m actually writing a feature, not a class assignment.",
+          "source": {
+            "paperId": "paper-mock-fujian-quanzhou-2026-03-first-simulation-exam",
+            "paperTitle": "泉州市2026届高中毕业班模拟考试（一）高三英语",
+            "groupId": "group:paper-mock-fujian-quanzhou-2026-03-first-simulation-exam:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-8",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 23,
+            "end": 30
+          }
+        }
+      ]
     },
     {
       "senseId": "w:feature#s5",
@@ -352,6 +389,6 @@
       "reason": "语言学专门义"
     }
   ],
-  "version": 5,
+  "version": 6,
   "updatedAt": "2026-12-28"
 }

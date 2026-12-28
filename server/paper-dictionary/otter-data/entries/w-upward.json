@@ -100,10 +100,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:upward#e-e76f7bbb773bfab6",
+          "text": "Yet when all of this is combined, the global average follows a remarkably smooth upward trend.",
+          "source": {
+            "paperId": "paper-mock-import-20261026-n093",
+            "paperTitle": "2026年普通高等学校招生全国统一考试(临沂市模拟)英语",
+            "groupId": "group:paper-mock-import-20261026-n093:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-import-20261026-n093:reading-a:6",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 81,
+            "end": 87
+          }
+        },
+        {
+          "exampleId": "w:upward#e-2faa98852929c367",
+          "text": "This phenomenon is linked to what psychologists call upward emotional comparison.",
+          "source": {
+            "paperId": "paper-mock-zj-2026-03-m171",
+            "paperTitle": "2025-2026学年第二学期浙江省名校协作体高三英语试题卷",
+            "groupId": "group:paper-mock-zj-2026-03-m171:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-zj-2026-03-m171:reading-c:2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 53,
+            "end": 59
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 3,
+  "version": 4,
   "updatedAt": "2026-12-28"
 }

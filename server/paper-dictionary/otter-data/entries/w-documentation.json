@@ -63,10 +63,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:documentation#e-5be5f1676b0d438f",
+          "text": "In this course, you’ll learn how the most effective teachers use thinking routines for maximum impact by employing the core practices of listening, questioning, and documentation.",
+          "source": {
+            "paperId": "paper-mock-cq-nankai-2026-03-sixth-quality-test",
+            "paperTitle": "重庆市高2026届高三第六次质量检测",
+            "groupId": "group:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-a:4",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 165,
+            "end": 178
+          }
+        },
+        {
+          "exampleId": "w:documentation#e-6978e3abff5b336e",
+          "text": "His work gradually became a documentation of Beijing’s culture.",
+          "source": {
+            "paperId": "paper-mock-shanxi-taiyuan-2026-03-first",
+            "paperTitle": "太原市2026年高三年级模拟考试（一）",
+            "groupId": "group:paper-mock-shanxi-taiyuan-2026-03-first:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-shanxi-taiyuan-2026-03-first:reading-b:2",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 28,
+            "end": 41
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-22"
+  "version": 3,
+  "updatedAt": "2026-12-28"
 }

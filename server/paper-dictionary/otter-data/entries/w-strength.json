@@ -379,7 +379,44 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:strength#e-5973028380a7972d",
+          "text": "She owes the increase to simplified visa policies, more affordable flights, stronger overall national strength, __61__ China’s growing visibility on social media.",
+          "source": {
+            "paperId": "paper-mock-henan-four-cities-2026-01",
+            "paperTitle": "河南省洛阳、许昌、平顶山、济源四市2025—2026学年高三年级第二次质量检测英语试题",
+            "groupId": "group:paper-mock-henan-four-cities-2026-01:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-mock-henan-four-cities-2026-01:grammar-fill:4",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 102,
+            "end": 110
+          }
+        },
+        {
+          "exampleId": "w:strength#e-671495a6485ad63c",
+          "text": "It is __60__ alert all the time, provides effective deterrence (威慑), uses strength to secure peace, and anchors the balance of the world.”",
+          "source": {
+            "paperId": "paper-mock-hunan-zhuzhou-2026-01-first",
+            "paperTitle": "株洲市2026届高三年级教学质量统一检测",
+            "groupId": "group:paper-mock-hunan-zhuzhou-2026-01-first:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-mock-hunan-zhuzhou-2026-01-first:grammar-fill:2",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 74,
+            "end": 82
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [
@@ -388,8 +425,8 @@
       "reason": "专业义或罕用义"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-23",
+  "version": 5,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

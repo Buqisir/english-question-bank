@@ -244,7 +244,44 @@
         "mock": 2
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:big#e-ca5d872685162e62",
+          "text": "She started delivering jokes like a big sister.",
+          "source": {
+            "paperId": "paper-mock-guangdong-foshan-2026-01-first",
+            "paperTitle": "2025~2026学年佛山市普通高中教学质量检测（一）英语试题",
+            "groupId": "group:paper-mock-guangdong-foshan-2026-01-first:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangdong-foshan-2026-01-first:writing-continuation:6",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 36,
+            "end": 39
+          }
+        },
+        {
+          "exampleId": "w:big#e-33e9aa28e998d860",
+          "text": "Ella, thrilled to be a big sister, bonded closely with Mia during childhood – they shared toys, studied together, and walked home side by side.",
+          "source": {
+            "paperId": "paper-mock-hubei-suizhou-2026-01-senior-three-quality-assessment",
+            "paperTitle": "2026年1月随州市普通高中高三年级质量检测 英语试卷",
+            "groupId": "group:paper-mock-hubei-suizhou-2026-01-senior-three-quality-assessment:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-hubei-suizhou-2026-01-senior-three-quality-assessment:writing-continuation:2",
+              "sentence": 5
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 23,
+            "end": 26
+          }
+        }
+      ]
     },
     {
       "senseId": "w:big#s5",
@@ -287,8 +324,8 @@
       "reason": "方言、旧义或圈内用法。"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

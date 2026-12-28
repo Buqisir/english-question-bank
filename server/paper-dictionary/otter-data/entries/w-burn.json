@@ -416,7 +416,44 @@
       },
       "origin": "dictionary",
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:burn#e-07e653cf89c19f32",
+          "text": "Jenna threw the burnt piece into the sink and put in the other slice of bread.",
+          "source": {
+            "paperId": "paper-gaokao-2021-i",
+            "paperTitle": "2021年普通高等学校招生全国统一考试英语",
+            "groupId": "group:paper-gaokao-2021-i:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2021-i:writing-continuation:4",
+              "sentence": 11
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 16,
+            "end": 21
+          }
+        },
+        {
+          "exampleId": "w:burn#e-cbfbf00785aff4a1",
+          "text": "Pyrophilous fungi have long fascinated researchers, for they can break down burnt remains, mainly charcoal (木炭) and ash, and this power lies at the heart of forest recovery.",
+          "source": {
+            "paperId": "paper-mock-shanxi-taiyuan-2026-04-second",
+            "paperTitle": "太原市2026年高三年级模拟考试（二）",
+            "groupId": "group:paper-mock-shanxi-taiyuan-2026-04-second:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-shanxi-taiyuan-2026-04-second:reading-d:2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 76,
+            "end": 81
+          }
+        }
+      ]
     },
     {
       "senseId": "w:burn#s-new-9e2cc77835fa8983",
@@ -438,8 +475,8 @@
       "reason": "领域专门用法或专名"
     }
   ],
-  "version": 5,
-  "updatedAt": "2026-12-23",
+  "version": 6,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

@@ -132,7 +132,44 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:dull#e-defc5ec25065202f",
+          "text": "It was a dull thumping noise, followed by a long pause.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-hangzhou-2026-05-adaptability-test",
+            "paperTitle": "杭州第二中学2026年5月高三年级适应性检测英语学科试题卷",
+            "groupId": "group:paper-mock-zhejiang-hangzhou-2026-05-adaptability-test:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-zhejiang-hangzhou-2026-05-adaptability-test:writing-continuation:6",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 9,
+            "end": 13
+          }
+        },
+        {
+          "exampleId": "w:dull#e-85dee48aec62553e",
+          "text": "The late afternoon light held the city’s dull light, and even the river seemed too tired to sparkle.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-six-school-alliance-2026-05-may-joint-exam",
+            "paperTitle": "2026年浙江省六校联盟高三5月联考英语试题卷",
+            "groupId": "group:paper-mock-zhejiang-six-school-alliance-2026-05-may-joint-exam:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-zhejiang-six-school-alliance-2026-05-may-joint-exam:writing-continuation:3",
+              "sentence": 5
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 41,
+            "end": 45
+          }
+        }
+      ]
     },
     {
       "senseId": "w:dull#s3",
@@ -163,6 +200,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 3,
+  "version": 4,
   "updatedAt": "2026-12-28"
 }

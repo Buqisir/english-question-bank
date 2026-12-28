@@ -216,7 +216,44 @@
       },
       "origin": "dictionary",
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:curve#e-393b9c0384938747",
+          "text": "Architecture Engineers use pi to ensure safety and stability when designing curved bridges and tunnels and in design elements like arches and round columns.",
+          "source": {
+            "paperId": "paper-mock-fujian-xiamen-2026-03-senior-three-mock-test",
+            "paperTitle": "厦门市2026届高中毕业班模拟测试",
+            "groupId": "group:paper-mock-fujian-xiamen-2026-03-senior-three-mock-test:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-xiamen-2026-03-senior-three-mock-test:reading-a:10",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 76,
+            "end": 82
+          }
+        },
+        {
+          "exampleId": "w:curve#e-0e16d2099d62af85",
+          "text": "A grown-up corrected me quickly with a circle, round eyes, a seven-shaped nose and a curved mouth.",
+          "source": {
+            "paperId": "paper-mock-shandong-weifang-2026-04-second-mock",
+            "paperTitle": "2026届山东省潍坊市高考第二次模拟考试英语试卷",
+            "groupId": "group:paper-mock-shandong-weifang-2026-04-second-mock:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-weifang-2026-04-second-mock:reading-b:1",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 85,
+            "end": 91
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [
@@ -225,8 +262,8 @@
       "reason": "教育专门用法或俚语"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-20",
+  "version": 5,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

@@ -121,7 +121,44 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:gear#e-78170ec4fd55939b",
+          "text": "We offer the newest bicycles in a wide variety, including basic bikes with foot brake(刹车), bikes with hand brake and gears (排挡), bikes with child seats, and children’s bikes.",
+          "source": {
+            "paperId": "paper-gaokao-2023-i",
+            "paperTitle": "2023年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2023-i:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2023-i:reading-a:4",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 117,
+            "end": 122
+          }
+        },
+        {
+          "exampleId": "w:gear#e-ac745652d6659492",
+          "text": "Petrol and diesel （柴油） cars should always be driven in the highest possible gear: the engine then has as few revolutions as possible.",
+          "source": {
+            "paperId": "paper-mock-import-20261026-n123",
+            "paperTitle": "黄冈市2025年秋季高三年级期末考试英语试卷",
+            "groupId": "group:paper-mock-import-20261026-n123:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-import-20261026-n123:reading-a:7",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 76,
+            "end": 80
+          }
+        }
+      ]
     },
     {
       "senseId": "w:gear#s3",
@@ -138,6 +175,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
+  "version": 3,
   "updatedAt": "2026-12-28"
 }

@@ -347,12 +347,49 @@
       },
       "origin": "dictionary",
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:please#e-6740f053451a4179",
+          "text": "“Love may have felt conditional, and an unconscious decision was made that being pleasing, agreeable, or undemanding was the safest route to acceptance and connection.”",
+          "source": {
+            "paperId": "paper-mock-shandong-jining-2026-04-second-mock",
+            "paperTitle": "济宁市2026年高考第二次模拟考试英语试题",
+            "groupId": "group:paper-mock-shandong-jining-2026-04-second-mock:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-jining-2026-04-second-mock:seven-choices:2",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 81,
+            "end": 89
+          }
+        },
+        {
+          "exampleId": "w:please#e-eba1a52c133b00b1",
+          "text": "You often think primarily of the type of professional organizer who focuses directly on arranging a beautiful and pleasing space – even one that looks good on Instagram.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-jiaxing-2025-09-baseline-test",
+            "paperTitle": "嘉兴市2025年9月高三基础测试",
+            "groupId": "group:paper-mock-zhejiang-jiaxing-2025-09-baseline-test:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-zhejiang-jiaxing-2025-09-baseline-test:seven-choices:3",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 114,
+            "end": 122
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 4,
-  "updatedAt": "2026-12-20",
+  "version": 5,
+  "updatedAt": "2026-12-28",
   "relatedPhrases": [
     "w:you-cannot-please-everyone"
   ]

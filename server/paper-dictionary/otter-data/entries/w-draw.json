@@ -303,7 +303,44 @@
         "mock": 1
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:draw#e-af81ee567924a465",
+          "text": "They then engaged a different set of hip and neck muscles to draw back.",
+          "source": {
+            "paperId": "paper-mock-zj-jinliqu-2026-mar-m2",
+            "paperTitle": "金丽衢十二校2025-2026学年高三第二次联考",
+            "groupId": "group:paper-mock-zj-jinliqu-2026-mar-m2:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-zj-jinliqu-2026-mar-m2:reading-d:4",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 61,
+            "end": 65
+          }
+        },
+        {
+          "exampleId": "w:draw#e-0f5016f21446e398",
+          "text": "They are also testing a system to create their own air flow that draws the pollution to the ‘tree’.",
+          "source": {
+            "paperId": "paper-mock-sichuan-chengdu-2024-07-zero-diagnosis",
+            "paperTitle": "成都市 2022 级高中毕业班摸底测试（零诊）",
+            "groupId": "group:paper-mock-sichuan-chengdu-2024-07-zero-diagnosis:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-sichuan-chengdu-2024-07-zero-diagnosis:reading-c:5",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 65,
+            "end": 70
+          }
+        }
+      ]
     },
     {
       "senseId": "w:draw#s8",
@@ -349,7 +386,44 @@
         "mock": 1
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:draw#e-4f44c523bcc6c98c",
+          "text": "You’re just fed up because it was a draw.",
+          "source": {
+            "paperId": "paper-mock-cq-nankai-2026-01-fifth-quality-test",
+            "paperTitle": "重庆市高2026届高三第五次质量检测",
+            "groupId": "group:paper-mock-cq-nankai-2026-01-fifth-quality-test:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-7",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 36,
+            "end": 40
+          }
+        },
+        {
+          "exampleId": "w:draw#e-55f1742f7b312cb9",
+          "text": "In the game of noughts (圈) and crosses, my 4-year-old son was already good enough to force a draw.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-zhenhai-2026-05-gaokao-mock-test",
+            "paperTitle": "浙江省镇海中学2026年5月高三高考模拟测试英语试题（5月卷）",
+            "groupId": "group:paper-mock-zhejiang-zhenhai-2026-05-gaokao-mock-test:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-zhejiang-zhenhai-2026-05-gaokao-mock-test:seven-choices:2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 93,
+            "end": 97
+          }
+        }
+      ]
     },
     {
       "senseId": "w:draw#s10",
@@ -437,8 +511,8 @@
       "reason": "专业语境或俚语"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

@@ -63,10 +63,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:spotless#e-fe1c5da2cd1cfd20",
+          "text": "He looked from the letter to the pile of pizza boxes in the corner, which he’d meant to throw out for days, then to Andy’s spotless desk.",
+          "source": {
+            "paperId": "paper-mock-guangdong-guangzhou-2026-03-first",
+            "paperTitle": "2026年广州市普通高中毕业班综合测试（一）英语试卷",
+            "groupId": "group:paper-mock-guangdong-guangzhou-2026-03-first:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangdong-guangzhou-2026-03-first:writing-continuation:9",
+              "sentence": 8
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 123,
+            "end": 131
+          }
+        },
+        {
+          "exampleId": "w:spotless#e-78b7a0595b96c222",
+          "text": "When I came back, my doorway was spotless.",
+          "source": {
+            "paperId": "paper-mock-import-20261026-n123",
+            "paperTitle": "黄冈市2025年秋季高三年级期末考试英语试卷",
+            "groupId": "group:paper-mock-import-20261026-n123:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-import-20261026-n123:writing-continuation:5",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 33,
+            "end": 41
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-22"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

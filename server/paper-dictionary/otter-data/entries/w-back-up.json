@@ -59,8 +59,8 @@
       "tags": []
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-12-18",
+  "version": 3,
+  "updatedAt": "2026-12-28",
   "headword": "back (sb/sth) up",
   "senses": [
     {
@@ -72,7 +72,26 @@
       "legacySenseIds": [
         "w:up#s75"
       ],
-      "examples": [],
+      "examples": [
+        {
+          "exampleId": "w:back-up#e-db5849b90472d454",
+          "text": "Researchers have long backed up this sense of connection, but some aspects of the phenomenon remained unclear.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-subei-eight-cities-2025-05",
+            "paperTitle": "2025届苏北八地市5月高三调研考试英语",
+            "groupId": "group:paper-mock-jiangsu-subei-eight-cities-2025-05:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangsu-subei-eight-cities-2025-05:reading-c:1",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 22,
+            "end": 31
+          }
+        }
+      ],
       "counts": {
         "gaokao": 0,
         "mock": 0

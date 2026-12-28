@@ -55,10 +55,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:motivator#e-e2dd4a30d79b57ab",
+          "text": "Seeing the past and future X-rays side by side is a powerful motivator.",
+          "source": {
+            "paperId": "paper-mock-zhuji-2026-05-gaosan-adaptability-exam",
+            "paperTitle": "诸暨市2026年5月高三适应性考试试题（英语）",
+            "groupId": "group:paper-mock-zhuji-2026-05-gaosan-adaptability-exam:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-zhuji-2026-05-gaosan-adaptability-exam:reading-d:4",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 61,
+            "end": 70
+          }
+        },
+        {
+          "exampleId": "w:motivator#e-bf8e85bbfb27faab",
+          "text": "In such cases, it can be helpful to create external motivators for yourself over the short-to-medium term.",
+          "source": {
+            "paperId": "paper-mock-hebei-shijiazhuang-2025-m2",
+            "paperTitle": "石家庄市2025届普通高中毕业年级教学质量检测（二）",
+            "groupId": "group:paper-mock-hebei-shijiazhuang-2025-m2:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-hebei-shijiazhuang-2025-m2:seven-choices:3",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 52,
+            "end": 62
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

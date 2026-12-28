@@ -70,10 +70,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:downpour#e-ddf0140b907567d0",
+          "text": "By the afternoon, however, the light rain began, and then it turned into a downpour.",
+          "source": {
+            "paperId": "paper-mock-hubei-suizhou-2026-01-senior-three-quality-assessment",
+            "paperTitle": "2026年1月随州市普通高中高三年级质量检测 英语试卷",
+            "groupId": "group:paper-mock-hubei-suizhou-2026-01-senior-three-quality-assessment:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-10",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 75,
+            "end": 83
+          }
+        },
+        {
+          "exampleId": "w:downpour#e-3a9785479bca8cac",
+          "text": "On June 1st, around 10 a. m., an unexpected downpour caught us by surprise.",
+          "source": {
+            "paperId": "paper-mock-liaoning-shenyang-2025-04-northeast-joint",
+            "paperTitle": "2025年东北三省四市教研联合体高考模拟考试（沈阳版）",
+            "groupId": "group:paper-mock-liaoning-shenyang-2025-04-northeast-joint:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-liaoning-shenyang-2025-04-northeast-joint:writing-continuation:2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 44,
+            "end": 52
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-23"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

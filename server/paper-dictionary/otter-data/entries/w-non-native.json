@@ -63,10 +63,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:non-native#e-c9313e46b519e7dc",
+          "text": "“The ecosystem down there can’t handle this non-native species(物种).",
+          "source": {
+            "paperId": "paper-gaokao-2020-national-ii",
+            "paperTitle": "2020年普通高等学校招生全国统一考试英语（全国Ⅱ卷）",
+            "groupId": "group:paper-gaokao-2020-national-ii:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2020-national-ii:reading-c:4",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 44,
+            "end": 54
+          }
+        },
+        {
+          "exampleId": "w:non-native#e-37695827965a6d45",
+          "text": "Additionally, they are now used to tackle the non-native species that threaten the survival of the local wildlife.",
+          "source": {
+            "paperId": "paper-mock-anhui-hefei-2025-m1",
+            "paperTitle": "2025年合肥市高三第一次教学质量检测",
+            "groupId": "group:paper-mock-anhui-hefei-2025-m1:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-anhui-hefei-2025-m1:reading-d:4",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 46,
+            "end": 56
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-22"
+  "version": 3,
+  "updatedAt": "2026-12-28"
 }

@@ -70,10 +70,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:headlight#e-b3c5d5c2647877de",
+          "text": "My car’s headlights could barely cut through the heavy fog.",
+          "source": {
+            "paperId": "paper-mock-shandong-weifang-2025-m1",
+            "paperTitle": "2025届潍坊一模",
+            "groupId": "group:paper-mock-shandong-weifang-2025-m1:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-weifang-2025-m1:writing-continuation:3",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 9,
+            "end": 19
+          }
+        },
+        {
+          "exampleId": "w:headlight#e-94c0a810e15a8757",
+          "text": "While I possessed years of volunteer experience, on my first night, as headlights illuminated（照亮）the parking lot, __45__ outweighed excitement.",
+          "source": {
+            "paperId": "paper-mock-import-20261026-n093",
+            "paperTitle": "2026年普通高等学校招生全国统一考试(临沂市模拟)英语",
+            "groupId": "group:paper-mock-import-20261026-n093:cloze",
+            "locator": {
+              "paragraphId": "block:paper-mock-import-20261026-n093:cloze:3",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 71,
+            "end": 81
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-23"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

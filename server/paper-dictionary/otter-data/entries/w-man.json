@@ -258,7 +258,44 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:man#e-c6a1753cac7a2eb2",
+          "text": "Would you go for the first manned Mars travel, If you have the chance?",
+          "source": {
+            "paperId": "paper-gaokao-2024-national-a",
+            "paperTitle": "2024 年普通高等学校招生全国统一考试英语（全国甲卷）",
+            "groupId": "group:paper-gaokao-2024-national-a:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-9",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 27,
+            "end": 33
+          }
+        },
+        {
+          "exampleId": "w:man#e-96a21a3bb8fc63a6",
+          "text": "“Lunar cave systems have been proposed as great places to site future manned bases,” said Katherine Joy, a professor in Earth sciences.",
+          "source": {
+            "paperId": "paper-mock-fujian-quanzhou-2026-05-graduating-adaptability-exam",
+            "paperTitle": "泉州市2026届高中毕业班适应性练习卷 英语试题",
+            "groupId": "group:paper-mock-fujian-quanzhou-2026-05-graduating-adaptability-exam:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-quanzhou-2026-05-graduating-adaptability-exam:reading-d:4",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 70,
+            "end": 76
+          }
+        }
+      ]
     },
     {
       "senseId": "w:man#s5",
@@ -300,7 +337,7 @@
       "reason": "缩写或专门用法"
     }
   ],
-  "version": 4,
+  "version": 5,
   "updatedAt": "2026-12-28",
   "relatedPhrases": [
     "w:family-man",

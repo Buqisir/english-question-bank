@@ -63,10 +63,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:energy-intensive#e-0e4299b70faa0737",
+          "text": "According to Professor Liu Lifeng, hydrogen has the potential to decarbonize energy-intensive industries, thus contributing to net-zero emission (排放) goals.",
+          "source": {
+            "paperId": "paper-mock-henan-zhengzhou-2026-04-second",
+            "paperTitle": "郑州市2026年高中毕业年级第二次质量预测英语试题",
+            "groupId": "group:paper-mock-henan-zhengzhou-2026-04-second:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-henan-zhengzhou-2026-04-second:reading-d:1",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 77,
+            "end": 93
+          }
+        },
+        {
+          "exampleId": "w:energy-intensive#e-c95dca6580e5f2b9",
+          "text": "Traditional recycling methods involve multiple stages of sorting, cleaning, and melting (融化), which are energy-intensive and degrade the material’s quality.",
+          "source": {
+            "paperId": "paper-mock-jiangxi-ganzhou-2026-03-baseline-exam",
+            "paperTitle": "赣州市2026年高三年级摸底考试英语试题",
+            "groupId": "group:paper-mock-jiangxi-ganzhou-2026-03-baseline-exam:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangxi-ganzhou-2026-03-baseline-exam:reading-d:1",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 104,
+            "end": 120
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

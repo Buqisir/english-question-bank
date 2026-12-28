@@ -48,10 +48,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:inaccurate#e-29b779871cbfc250",
+          "text": "AI slop – low-quality, inaccurate content from Generative AI like ChatGPT – floods scientific literature with false data and misleading reasoning.",
+          "source": {
+            "paperId": "paper-mock-shandong-weifang-2026-04-second-mock",
+            "paperTitle": "2026届山东省潍坊市高考第二次模拟考试英语试卷",
+            "groupId": "group:paper-mock-shandong-weifang-2026-04-second-mock:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-weifang-2026-04-second-mock:reading-c:2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 23,
+            "end": 33
+          }
+        },
+        {
+          "exampleId": "w:inaccurate#e-8f3203ca66b01696",
+          "text": "Furthermore, the associated metadata – information on the age of the sample, where it was found, how the DNA was gathered and chemically treated, and so on – are frequently inaccurate or incomplete.",
+          "source": {
+            "paperId": "paper-mock-hubei-wuhan-2026-05-senior-three-may-survey-exam",
+            "paperTitle": "2026届武汉市高三五月调研考试英语试题卷",
+            "groupId": "group:paper-mock-hubei-wuhan-2026-05-senior-three-may-survey-exam:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-hubei-wuhan-2026-05-senior-three-may-survey-exam:reading-d:1",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 173,
+            "end": 183
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

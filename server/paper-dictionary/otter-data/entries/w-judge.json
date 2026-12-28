@@ -83,7 +83,44 @@
         "mock": 3
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:judge#e-8fc1860d8db24f15",
+          "text": "Dealing with teenagers can be challenging at times, but he’ll take them over a bunch of lawyers and judges any day.",
+          "source": {
+            "paperId": "paper-mock-hunan-zhuzhou-2026-01-first",
+            "paperTitle": "株洲市2026届高三年级教学质量统一检测",
+            "groupId": "group:paper-mock-hunan-zhuzhou-2026-01-first:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-hunan-zhuzhou-2026-01-first:reading-b:4",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 100,
+            "end": 106
+          }
+        },
+        {
+          "exampleId": "w:judge#e-16ac3434817d42cc",
+          "text": "A retired judge started hosting Saturday poetry circles where participants recited verses from memory – a practice Clara called “brain tattooing”.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-z20-alliance-2025-08-senior-three-first-joint-exam",
+            "paperTitle": "Z20⁺名校联盟（浙江省名校新高考研究联盟）2026届高三第一次联考英语试题",
+            "groupId": "group:paper-mock-zhejiang-z20-alliance-2025-08-senior-three-first-joint-exam:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-zhejiang-z20-alliance-2025-08-senior-three-first-joint-exam:reading-b:5",
+              "sentence": 5
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 10,
+            "end": 15
+          }
+        }
+      ]
     },
     {
       "senseId": "w:judge#s2",
@@ -350,8 +387,8 @@
       "reason": "历史或专名用法"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-25",
+  "version": 5,
+  "updatedAt": "2026-12-28",
   "relatedPhrases": [
     "w:judge-a-book-by-its-cover"
   ]

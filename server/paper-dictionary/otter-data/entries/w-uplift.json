@@ -89,7 +89,44 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:uplift#e-b0ae2abd03931048",
+          "text": "Schools that are taking such a holistic approach to campus management can be honored and uplifted.",
+          "source": {
+            "paperId": "paper-mock-guangdong-foshan-2026-01-first",
+            "paperTitle": "2025~2026学年佛山市普通高中教学质量检测（一）英语试题",
+            "groupId": "group:paper-mock-guangdong-foshan-2026-01-first:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangdong-foshan-2026-01-first:reading-c:4",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 89,
+            "end": 97
+          }
+        },
+        {
+          "exampleId": "w:uplift#e-9a2a7aeb919c9326",
+          "text": "From escaping Somalia’s civil war to stepping into the Olympic ring, she’s turned her own story of struggle into a powerful mission to uplift others.",
+          "source": {
+            "paperId": "paper-mock-shandong-yantai-2026-01-senior-three-first-semester-final-academic-quality-diagnosis",
+            "paperTitle": "烟台市2025—2026学年度第一学期期末学业质量水平诊断 高三英语",
+            "groupId": "group:paper-mock-shandong-yantai-2026-01-senior-three-first-semester-final-academic-quality-diagnosis:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-yantai-2026-01-senior-three-first-semester-final-academic-quality-diagnosis:reading-b:1",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 135,
+            "end": 141
+          }
+        }
+      ]
     },
     {
       "senseId": "w:uplift#s2",
@@ -106,6 +143,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-22"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

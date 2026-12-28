@@ -408,7 +408,44 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:extend#e-70ccd77dc5142244",
+          "text": "A trading route across the sea was also extended along the coasts of the Indian Ocean, centered around Ceylon (now Sri Lanka).",
+          "source": {
+            "paperId": "paper-mock-fujian-2026-01-first-quality-test",
+            "paperTitle": "福建省厦门市、龙岩市、三明市、南平市、宁德市、福州市部分学校2026届高中毕业班第一次质量检测英语",
+            "groupId": "group:paper-mock-fujian-2026-01-first-quality-test:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-2026-01-first-quality-test:grammar-fill:1",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 40,
+            "end": 48
+          }
+        },
+        {
+          "exampleId": "w:extend#e-31b7384022a7ddcb",
+          "text": "This event, extending from roughly 541 million to 513 million years ago, is when most of the animal groups alive today are thought to have first appeared.",
+          "source": {
+            "paperId": "paper-mock-fujian-xiamen-2026-05-third-adaptability-exam",
+            "paperTitle": "厦门市2026届高中毕业班适应性练习 英语试题",
+            "groupId": "group:paper-mock-fujian-xiamen-2026-05-third-adaptability-exam:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-xiamen-2026-05-third-adaptability-exam:reading-c:1",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 12,
+            "end": 21
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [
@@ -417,6 +454,6 @@
       "reason": "法律专门义"
     }
   ],
-  "version": 5,
+  "version": 6,
   "updatedAt": "2026-12-28"
 }

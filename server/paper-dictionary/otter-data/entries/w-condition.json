@@ -326,7 +326,44 @@
         "mock": 3
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:condition#e-6a9dabb05604b6f6",
+          "text": "“I’m kind of hoping that by then my body will be completely conditioned and I’ll be able to cope with that.”",
+          "source": {
+            "paperId": "paper-mock-guangdong-foshan-2026-01-first",
+            "paperTitle": "2025~2026学年佛山市普通高中教学质量检测（一）英语试题",
+            "groupId": "group:paper-mock-guangdong-foshan-2026-01-first:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangdong-foshan-2026-01-first:reading-b:7",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 60,
+            "end": 71
+          }
+        },
+        {
+          "exampleId": "w:condition#e-5378c18a1562d2f6",
+          "text": "● HIIT: Rapidly improve aerobic and anaerobic performance, promote long-lasting calorie and fat burn, lower injury risk, and offer time-efficient full-body conditioning.",
+          "source": {
+            "paperId": "paper-mock-guangdong-guangzhou-2025-12-survey",
+            "paperTitle": "2026届广州市高三年级调研测试英语",
+            "groupId": "group:paper-mock-guangdong-guangzhou-2025-12-survey:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangdong-guangzhou-2025-12-survey:reading-a:7",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 156,
+            "end": 168
+          }
+        }
+      ]
     },
     {
       "senseId": "w:condition#s6",
@@ -405,6 +442,6 @@
       "reason": "air conditioning 应作为复合词理解"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-28"
 }

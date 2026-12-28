@@ -254,7 +254,44 @@
         "mock": 8
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:feed#e-404cd733a12208b3",
+          "text": "Grandfather removed half of the grain from Caper’s feed.",
+          "source": {
+            "paperId": "paper-mock-jiaxing-2026-apr-m179",
+            "paperTitle": "嘉兴市2026年高三教学测试",
+            "groupId": "group:paper-mock-jiaxing-2026-apr-m179:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiaxing-2026-apr-m179:writing-continuation:4",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 51,
+            "end": 55
+          }
+        },
+        {
+          "exampleId": "w:feed#e-a076ca25eb348626",
+          "text": "In the best scenario, replacing conventional products with seaweed-based alternatives (like food, feed, or materials) avoided 10 times more carbon dioxide emissions than simply sinking the seaweed.",
+          "source": {
+            "paperId": "paper-mock-shandong-zaozhuang-2026-05-third-mock",
+            "paperTitle": "枣庄市2026届高三第三次模拟考试英语试题",
+            "groupId": "group:paper-mock-shandong-zaozhuang-2026-05-third-mock:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-zaozhuang-2026-05-third-mock:reading-c:4",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 98,
+            "end": 102
+          }
+        }
+      ]
     },
     {
       "senseId": "w:feed#s5",
@@ -506,8 +543,8 @@
       "reason": "表演专门义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

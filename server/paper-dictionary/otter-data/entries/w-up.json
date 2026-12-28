@@ -540,7 +540,44 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:up#e-26ab27248ba113b7",
+          "text": "I’ve encountered a lot of challenges through the ups and downs of being a coach.",
+          "source": {
+            "paperId": "paper-gaokao-2025-eight-provinces-jan",
+            "paperTitle": "2025年高考综合改革适应性演练英语",
+            "groupId": "group:paper-gaokao-2025-eight-provinces-jan:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-9",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 49,
+            "end": 52
+          }
+        },
+        {
+          "exampleId": "w:up#e-2017f05ba4784f73",
+          "text": "Money’s ups and downs strongly affect my mood, especially during the holidays, when every festival activity seems to come with a price tag.",
+          "source": {
+            "paperId": "paper-mock-henan-zhengzhou-2026-04-second",
+            "paperTitle": "郑州市2026年高中毕业年级第二次质量预测英语试题",
+            "groupId": "group:paper-mock-henan-zhengzhou-2026-04-second:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-henan-zhengzhou-2026-04-second:reading-c:1",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 8,
+            "end": 11
+          }
+        }
+      ]
     },
     {
       "senseId": "w:up#s-new-a03453db56573629",
@@ -591,8 +628,8 @@
       "reason": "专门用法或同形缩写"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-27",
+  "version": 5,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

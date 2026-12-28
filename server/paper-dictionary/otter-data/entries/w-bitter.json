@@ -136,6 +136,24 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:bitter#e-a2e8fb4e9a88c7da",
+          "text": "“I’m still proud of you,” he said with certainty, but it was a bitter pill to __47__.",
+          "source": {
+            "paperId": "paper-mock-shandong-zibo-2026-03-first",
+            "paperTitle": "淄博市2025-2026学年度高三模拟考试英语试题",
+            "groupId": "group:paper-mock-shandong-zibo-2026-03-first:cloze",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-zibo-2026-03-first:cloze:2",
+              "sentence": 6
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 63,
+            "end": 69
+          }
+        },
+        {
           "exampleId": "w:bitter#e-f10730f52bb87444",
           "text": "The Bitter Truth about Early Humans",
           "source": {
@@ -336,8 +354,8 @@
       "reason": "专名、航海或罕见动词用法。"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-28",
   "relatedPhrases": [
     "w:a-bitter-pill-to-swallow"
   ]

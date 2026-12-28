@@ -108,10 +108,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:commercialize#e-e9bd621be3c6e5e0",
+          "text": "The follower-followee relationship has become highly commercialized, essentially functioning as advertising space.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bayi-2026-01-fifth-monthly",
+            "paperTitle": "重庆八中高2026届1月适应性月考（五）",
+            "groupId": "group:paper-mock-chongqing-bayi-2026-01-fifth-monthly:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-bayi-2026-01-fifth-monthly:reading-c:4",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 53,
+            "end": 67
+          }
+        },
+        {
+          "exampleId": "w:commercialize#e-3b9831ba964b9a45",
+          "text": "His start-up is looking to commercialize this “heat battery” technology for repowering retired coal power plants, especially at sites with nearby solar or wind power sources.",
+          "source": {
+            "paperId": "paper-mock-chongqing-nankai-2026-m2",
+            "paperTitle": "重庆市高2026届高三第二次质量检测",
+            "groupId": "group:paper-mock-chongqing-nankai-2026-m2:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-d:5",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 27,
+            "end": 40
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-25"
+  "version": 3,
+  "updatedAt": "2026-12-28"
 }

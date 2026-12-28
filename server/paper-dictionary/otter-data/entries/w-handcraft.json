@@ -99,10 +99,29 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:handcraft#e-618ad8cb65a6ffea",
+          "text": "For him, technology will not replace human skill; rather, it will serve as __65__ extension of the art, opening up new possibilities for the traditional handcraft.",
+          "source": {
+            "paperId": "paper-mock-cq-nankai-2026-05-ninth-quality-test",
+            "paperTitle": "重庆市高2026届高三年级第九次质量检测 英语学科试题卷",
+            "groupId": "group:paper-mock-cq-nankai-2026-05-ninth-quality-test:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-05-ninth-quality-test:grammar-fill:5",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 153,
+            "end": 162
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

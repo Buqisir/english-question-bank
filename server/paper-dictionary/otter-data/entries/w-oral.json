@@ -48,7 +48,44 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:oral#e-31895f9fc2f2a4e1",
+          "text": "You will also write two short papers that analyze various aspects of oral presentation and rhetoric.",
+          "source": {
+            "paperId": "paper-mock-hebei-tangshan-2025-01",
+            "paperTitle": "河北省唐山市 2025 届高三上学期 1 月期末考试英语",
+            "groupId": "group:paper-mock-hebei-tangshan-2025-01:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-hebei-tangshan-2025-01:reading-a:6",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 69,
+            "end": 73
+          }
+        },
+        {
+          "exampleId": "w:oral#e-b40a53a8664b95c8",
+          "text": "Oral cultures must “think memorable thoughts”, relying on rhyme, emotion, and cliché（陈词滥调）to preserve knowledge.",
+          "source": {
+            "paperId": "paper-mock-hubei-eight-schools-2025-10-senior-three-monthly-exam",
+            "paperTitle": "湖北省2025-2026学年度上学期高三八校10月月考英语学科试题卷",
+            "groupId": "group:paper-mock-hubei-eight-schools-2025-10-senior-three-monthly-exam:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-hubei-eight-schools-2025-10-senior-three-monthly-exam:reading-d:4",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 0,
+            "end": 4
+          }
+        }
+      ]
     },
     {
       "senseId": "w:oral#s2",
@@ -66,6 +103,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-27"
+  "version": 3,
+  "updatedAt": "2026-12-28"
 }

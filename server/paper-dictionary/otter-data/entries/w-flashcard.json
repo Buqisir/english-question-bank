@@ -70,10 +70,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:flashcard#e-e7ddb1915011ca65",
+          "text": "Flashcards are a great tool, especially for beginners.",
+          "source": {
+            "paperId": "paper-mock-zj-hangzhou2-2026-mar",
+            "paperTitle": "杭州二中高三年级2026年3月月考",
+            "groupId": "group:paper-mock-zj-hangzhou2-2026-mar:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-zj-hangzhou2-2026-mar:seven-choices:2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 0,
+            "end": 10
+          }
+        },
+        {
+          "exampleId": "w:flashcard#e-fdf15d5e9231b811",
+          "text": "Fin Free Kid is an innovative initiative that equips children with essential money management skills through appealing books, flashcards, DIY kits, posters, and an immersive (沉浸式的) course.",
+          "source": {
+            "paperId": "paper-mock-liaoning-shenyang-2025-04-northeast-joint",
+            "paperTitle": "2025年东北三省四市教研联合体高考模拟考试（沈阳版）",
+            "groupId": "group:paper-mock-liaoning-shenyang-2025-04-northeast-joint:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-liaoning-shenyang-2025-04-northeast-joint:reading-b:3",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 126,
+            "end": 136
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

@@ -56,8 +56,8 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-12-18",
+  "version": 2,
+  "updatedAt": "2026-12-28",
   "headword": "stay in touch",
   "senses": [
     {
@@ -67,7 +67,44 @@
       "origin": "dictionary",
       "folded": true,
       "legacySenseIds": [],
-      "examples": [],
+      "examples": [
+        {
+          "exampleId": "w:stay-in-touch#e-7723cbc09a285716",
+          "text": "That way, we can stay in touch and share updates or ask for help if necessary during the journey.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-04-eighth",
+            "paperTitle": "巴蜀中学2026届高考适应性月考卷（八）",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-04-eighth:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-10",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 17,
+            "end": 30
+          }
+        },
+        {
+          "exampleId": "w:stay-in-touch#e-27b35f66bb8bbcab",
+          "text": "And how do we stay in touch with our family and friends?",
+          "source": {
+            "paperId": "paper-mock-shandong-heze-2026-05-second-mock",
+            "paperTitle": "菏泽市2026年高三二模考试英语试题",
+            "groupId": "group:paper-mock-shandong-heze-2026-05-second-mock:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-6",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 14,
+            "end": 27
+          }
+        }
+      ],
       "counts": {
         "gaokao": 0,
         "mock": 0

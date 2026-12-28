@@ -325,7 +325,44 @@
         "mock": 4
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:shock#e-1d16505f2da9e568",
+          "text": "A study found people even preferred electric shocks to being alone with their thoughts.",
+          "source": {
+            "paperId": "paper-mock-jiaxing-2026-apr-m179",
+            "paperTitle": "嘉兴市2026年高三教学测试",
+            "groupId": "group:paper-mock-jiaxing-2026-apr-m179:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiaxing-2026-apr-m179:reading-d:2",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 45,
+            "end": 51
+          }
+        },
+        {
+          "exampleId": "w:shock#e-199207d2bbbb6080",
+          "text": "It turned out that a broken electric wire from the supermarket had fallen on him, causing an electric shock.",
+          "source": {
+            "paperId": "paper-mock-liaoning-shenyang-2025-04-northeast-joint",
+            "paperTitle": "2025年东北三省四市教研联合体高考模拟考试（沈阳版）",
+            "groupId": "group:paper-mock-liaoning-shenyang-2025-04-northeast-joint:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-liaoning-shenyang-2025-04-northeast-joint:writing-continuation:3",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 102,
+            "end": 107
+          }
+        }
+      ]
     },
     {
       "senseId": "w:shock#s6",
@@ -493,6 +530,6 @@
       "reason": "传统农业专门义"
     }
   ],
-  "version": 4,
+  "version": 5,
   "updatedAt": "2026-12-28"
 }

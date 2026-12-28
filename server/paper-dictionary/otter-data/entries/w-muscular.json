@@ -48,10 +48,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:muscular#e-53fd01c4bee76a5b",
+          "text": "That’s why muscular athletes often have a high BMI despite having little body fat, De Filippis says.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-jiyang-2024-11",
+            "paperTitle": "2024年11月稽阳联谊学校高三联考英语试题",
+            "groupId": "group:paper-mock-zhejiang-jiyang-2024-11:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-zhejiang-jiyang-2024-11:reading-c:6",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 11,
+            "end": 19
+          }
+        },
+        {
+          "exampleId": "w:muscular#e-470459fa7b82a739",
+          "text": "Born with muscular dystrophy (肌肉萎缩), Thorleifsson, now 46, has been using a(n) __46__ since age 25.",
+          "source": {
+            "paperId": "paper-mock-shandong-prestigious-school-exam-alliance-2025-10-senior-three-stage-test",
+            "paperTitle": "山东名校考试联盟2025年10月高三年级阶段性检测 英语学科",
+            "groupId": "group:paper-mock-shandong-prestigious-school-exam-alliance-2025-10-senior-three-stage-test:cloze",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-prestigious-school-exam-alliance-2025-10-senior-three-stage-test:cloze:3",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 10,
+            "end": 18
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-23"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

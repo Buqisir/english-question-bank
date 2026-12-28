@@ -96,7 +96,44 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:sympathize#e-4bc6cffe513f752d",
+          "text": "They praised my forehand and sympathized when I __53__ a return.",
+          "source": {
+            "paperId": "paper-mock-jiangnan-shixiao-2025-10-first-comprehensive-quality-test",
+            "paperTitle": "2025年10月「江南十校」新高三第一次综合素质检测英语学科试题卷",
+            "groupId": "group:paper-mock-jiangnan-shixiao-2025-10-first-comprehensive-quality-test:cloze",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangnan-shixiao-2025-10-first-comprehensive-quality-test:cloze:5",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 29,
+            "end": 40
+          }
+        },
+        {
+          "exampleId": "w:sympathize#e-5f88aed29f6cc684",
+          "text": "Another student __63__ chatted with teachers and parents, said Chinese cultural heritage sympathized with Bangladesh’s.",
+          "source": {
+            "paperId": "paper-mock-shandong-jiuwu-2026-oct-quality",
+            "paperTitle": "九五高中协作体2026届高三年级10月质量检测（九五联考）英语",
+            "groupId": "group:paper-mock-shandong-jiuwu-2026-oct-quality:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-jiuwu-2026-oct-quality:grammar-fill:3",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 89,
+            "end": 100
+          }
+        }
+      ]
     },
     {
       "senseId": "w:sympathize#s2",
@@ -113,6 +150,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-25"
+  "version": 3,
+  "updatedAt": "2026-12-28"
 }

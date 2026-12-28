@@ -48,10 +48,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:profoundly#e-b4fa4afb5679f903",
+          "text": "The core issue is that body size terms are never neutral; they profoundly affect people’s self-respect, internalized weight bias, and clinical communication.",
+          "source": {
+            "paperId": "paper-mock-anhui-jiangnan-ten-schools-2026-march-senior-three-comprehensive-quality-test",
+            "paperTitle": "「江南十校」2026届高三综合素质检测英语试题卷",
+            "groupId": "group:paper-mock-anhui-jiangnan-ten-schools-2026-march-senior-three-comprehensive-quality-test:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-anhui-jiangnan-ten-schools-2026-march-senior-three-comprehensive-quality-test:reading-b:2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 63,
+            "end": 73
+          }
+        },
+        {
+          "exampleId": "w:profoundly#e-c8a4c4824d53b9f3",
+          "text": "Ultimately, our perceptions and reactions to others’ success are profoundly shaped by cultural narratives surrounding achievement.",
+          "source": {
+            "paperId": "paper-mock-anhui-hefei-2025-m1",
+            "paperTitle": "2025年合肥市高三第一次教学质量检测",
+            "groupId": "group:paper-mock-anhui-hefei-2025-m1:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-anhui-hefei-2025-m1:seven-choices:5",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 65,
+            "end": 75
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-22"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

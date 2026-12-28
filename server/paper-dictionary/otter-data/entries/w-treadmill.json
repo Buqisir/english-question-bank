@@ -55,10 +55,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:treadmill#e-620aee679d312e71",
+          "text": "During rainy or snowy weather, people can walk in malls or on treadmills.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-05-ninth",
+            "paperTitle": "巴蜀中学2026届高考适应性月考卷（九）",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-05-ninth:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-10",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 62,
+            "end": 72
+          }
+        },
+        {
+          "exampleId": "w:treadmill#e-3ae9ca7f10775544",
+          "text": "My legs were a little shaky on the treadmill, but I made the full mile.",
+          "source": {
+            "paperId": "paper-mock-cq-nankai-2025-03-seventh-quality-test",
+            "paperTitle": "重庆市高2025届高三第七次质量检测 高三英语试题卷",
+            "groupId": "group:paper-mock-cq-nankai-2025-03-seventh-quality-test:cloze",
+            "locator": {
+              "paragraphId": "block:paper-mock-cq-nankai-2025-03-seventh-quality-test:cloze:3",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 35,
+            "end": 44
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-23"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

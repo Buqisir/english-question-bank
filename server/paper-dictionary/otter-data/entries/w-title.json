@@ -76,24 +76,6 @@
       "folded": false,
       "examples": [
         {
-          "exampleId": "w:title#e-28a0e5e4d0ca9ed5",
-          "text": "Well, many readers of Sports Times turn to the last page of their magazine first in order to read Jacob Johnson’s weekly article under the title Life of Johnson, the articles along with his novels and essay collections have earned Johnson the reputation as one of the funniest humans on the planet.",
-          "source": {
-            "paperId": "paper-gaokao-2024-i",
-            "paperTitle": "2024年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
-            "groupId": "group:paper-gaokao-2024-i:listening.long-form",
-            "locator": {
-              "paragraphId": "listening-text-10",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 139,
-            "end": 144
-          }
-        },
-        {
           "exampleId": "w:title#e-8045fb5bc3b2c539",
           "text": "One day I read the last chapter of a book, the title of which I’ve long since forgotten.",
           "source": {
@@ -109,6 +91,24 @@
           "target": {
             "start": 47,
             "end": 52
+          }
+        },
+        {
+          "exampleId": "w:title#e-28a0e5e4d0ca9ed5",
+          "text": "Well, many readers of Sports Times turn to the last page of their magazine first in order to read Jacob Johnson’s weekly article under the title Life of Johnson, the articles along with his novels and essay collections have earned Johnson the reputation as one of the funniest humans on the planet.",
+          "source": {
+            "paperId": "paper-gaokao-2024-i",
+            "paperTitle": "2024年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2024-i:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-10",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 139,
+            "end": 144
           }
         },
         {
@@ -469,6 +469,6 @@
       "reason": "专业义"
     }
   ],
-  "version": 3,
+  "version": 4,
   "updatedAt": "2026-12-28"
 }

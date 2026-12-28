@@ -104,7 +104,44 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:refuel#e-47e42e9a9cf47aa6",
+          "text": "For 10 months every year, the train stops at about eight stations over two weeks, before returning to the regional capital to refuel and restock（补给）.",
+          "source": {
+            "paperId": "paper-gaokao-2024-national-a",
+            "paperTitle": "2024 年普通高等学校招生全国统一考试英语（全国甲卷）",
+            "groupId": "group:paper-gaokao-2024-national-a:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2024-national-a:reading-c:4",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 126,
+            "end": 132
+          }
+        },
+        {
+          "exampleId": "w:refuel#e-926fb6fe71ba43ac",
+          "text": "Once you cross the finish line, grab your well-earned participation medal first, before refueling at the snack tent, and stick around for the awards at 10:30.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-hangzhou-2025-11-first-semester-teaching-quality-test",
+            "paperTitle": "2025-2026学年第一学期杭州市高三年级教学质量检测英语学科试题卷",
+            "groupId": "group:paper-mock-zhejiang-hangzhou-2025-11-first-semester-teaching-quality-test:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-10",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 88,
+            "end": 97
+          }
+        }
+      ]
     },
     {
       "senseId": "w:refuel#s2",
@@ -121,6 +158,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

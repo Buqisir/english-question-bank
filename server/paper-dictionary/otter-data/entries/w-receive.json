@@ -329,7 +329,44 @@
         "mock": 4
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:receive#e-baa46d8b51202f73",
+          "text": "Small tags send signals at a higher frequency, but most of the current tools that receive these signals are made for bigger tags that use lower frequencies.",
+          "source": {
+            "paperId": "paper-mock-shandong-yantai-2026-01-senior-three-first-semester-final-academic-quality-diagnosis",
+            "paperTitle": "烟台市2025—2026学年度第一学期期末学业质量水平诊断 高三英语",
+            "groupId": "group:paper-mock-shandong-yantai-2026-01-senior-three-first-semester-final-academic-quality-diagnosis:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-yantai-2026-01-senior-three-first-semester-final-academic-quality-diagnosis:reading-c:6",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 82,
+            "end": 89
+          }
+        },
+        {
+          "exampleId": "w:receive#e-90077b864711355e",
+          "text": "A special biogel(生物凝胶) is used in the sensor, which has the ability to transmit and receive electric signals from a pattern of microchannels on the surface.",
+          "source": {
+            "paperId": "paper-mock-guangdong-shenzhen-2025-02-first",
+            "paperTitle": "2025年深圳市高三年级第一次调研考试英语",
+            "groupId": "group:paper-mock-guangdong-shenzhen-2025-02-first:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangdong-shenzhen-2025-02-first:reading-d:5",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 84,
+            "end": 91
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [
@@ -338,6 +375,6 @@
       "reason": "法律专门义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-28"
 }

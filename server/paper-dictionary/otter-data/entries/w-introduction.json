@@ -325,10 +325,29 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:introduction#e-60ccfe490db648a3",
+          "text": "Speech of Introduction: Introduce yourself in 2 minutes: The goal is for your audience to remember your name and learn something about you.",
+          "source": {
+            "paperId": "paper-mock-hebei-tangshan-2025-01",
+            "paperTitle": "河北省唐山市 2025 届高三上学期 1 月期末考试英语",
+            "groupId": "group:paper-mock-hebei-tangshan-2025-01:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-hebei-tangshan-2025-01:reading-a:8",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 10,
+            "end": 22
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-28"
 }

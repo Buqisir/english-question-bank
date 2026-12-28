@@ -606,7 +606,44 @@
         "mock": 1
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:out#e-b33e1c5dd24a3f32",
+          "text": "I play it when I need to block everything else out and get things done.",
+          "source": {
+            "paperId": "paper-mock-import-20261026-n085",
+            "paperTitle": "苏北七市（南通 泰州 扬州 淮安 徐州 宿迁 连云港）2026届高三第二次调研测试 英语试题卷",
+            "groupId": "group:paper-mock-import-20261026-n085:listening.short-dialogue",
+            "locator": {
+              "paragraphId": "listening-text-5",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 47,
+            "end": 50
+          }
+        },
+        {
+          "exampleId": "w:out#e-d35f53d0b8410f8a",
+          "text": "Participants should bring strong boots that keep out water and pack a picnic for this all-day adventure.",
+          "source": {
+            "paperId": "paper-mock-fujian-fuzhou-2025-08-senior-three-first-quality-test",
+            "paperTitle": "2025-2026学年福州市高三年级第一次质量检测 高三英语试题",
+            "groupId": "group:paper-mock-fujian-fuzhou-2025-08-senior-three-first-quality-test:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-10",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 49,
+            "end": 52
+          }
+        }
+      ]
     },
     {
       "senseId": "w:out#s31",
@@ -957,8 +994,8 @@
       "reason": "语境不足或独立词头"
     }
   ],
-  "version": 5,
-  "updatedAt": "2026-12-27",
+  "version": 6,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

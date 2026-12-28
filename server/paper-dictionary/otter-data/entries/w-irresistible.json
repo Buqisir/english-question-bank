@@ -48,10 +48,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:irresistible#e-853c286d1bcca3c5",
+          "text": "When Lily spotted a stand selling personalized bike license plates, the idea was irresistible.",
+          "source": {
+            "paperId": "paper-hz-2026-apr-gaosan-quality",
+            "paperTitle": "2025学年第二学期杭州市高三年级教学质量检测",
+            "groupId": "group:paper-hz-2026-apr-gaosan-quality:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-hz-2026-apr-gaosan-quality:writing-continuation:3",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 81,
+            "end": 93
+          }
+        },
+        {
+          "exampleId": "w:irresistible#e-092949516de58373",
+          "text": "It doesn’t impress like George Washington’s plantation on the Potomac, but Lincoln’s home in downtown Springfield, Illinois, __56__ (prove) irresistible to visitors since it opened to the public.",
+          "source": {
+            "paperId": "paper-gaokao-2021-zhejiang-jun",
+            "paperTitle": "2021 年 6 月浙江高考英语",
+            "groupId": "group:paper-gaokao-2021-zhejiang-jun:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2021-zhejiang-jun:grammar-fill:1",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 140,
+            "end": 152
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-22"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

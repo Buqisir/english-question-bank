@@ -39,8 +39,8 @@
       "tags": []
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-12-15",
+  "version": 4,
+  "updatedAt": "2026-12-28",
   "headword": "as many … as",
   "senses": [
     {
@@ -185,7 +185,44 @@
       "legacySenseIds": [
         "w:many#s5"
       ],
-      "examples": [],
+      "examples": [
+        {
+          "exampleId": "w:as-many-as#e-93146fc09a06f3e6",
+          "text": "Head gardener since 2016, Avisard now leads a dozen gardeners, twice as many as Monet enlisted.",
+          "source": {
+            "paperId": "paper-mock-import-20261026-n123",
+            "paperTitle": "黄冈市2025年秋季高三年级期末考试英语试卷",
+            "groupId": "group:paper-mock-import-20261026-n123:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-import-20261026-n123:seven-choices:5",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 69,
+            "end": 79
+          }
+        },
+        {
+          "exampleId": "w:as-many-as#e-ea4e3115324767d6",
+          "text": "\"I often send postcards to family and friends,\" he says to China Daily, \"but you can imagine that after a while, you never receive as many as you send, and you realize that not everyone is into it __32__” Seeking other like-minded souls, however, Paulo started looking in a somewhat unlikely place: online.",
+          "source": {
+            "paperId": "paper-gaokao-2021-zhejiang-jun",
+            "paperTitle": "2021 年 6 月浙江高考英语",
+            "groupId": "group:paper-gaokao-2021-zhejiang-jun:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2021-zhejiang-jun:seven-choices:3",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 131,
+            "end": 141
+          }
+        }
+      ],
       "counts": {
         "gaokao": 0,
         "mock": 0

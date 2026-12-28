@@ -114,10 +114,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:lighten#e-c69b98e31cb22c06",
+          "text": "Having access to artificial intelligence (AI) would certainly lighten the mental load.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-10-first",
+            "paperTitle": "重庆市巴蜀中学高2026届第一次质量检测",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-10-first:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-d:1",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 62,
+            "end": 69
+          }
+        },
+        {
+          "exampleId": "w:lighten#e-afe904e372b3c24d",
+          "text": "The point isn’t to impress the other person, but simply to lighten the mood.",
+          "source": {
+            "paperId": "paper-mock-sichuan-chengdu-2024-07-zero-diagnosis",
+            "paperTitle": "成都市 2022 级高中毕业班摸底测试（零诊）",
+            "groupId": "group:paper-mock-sichuan-chengdu-2024-07-zero-diagnosis:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-sichuan-chengdu-2024-07-zero-diagnosis:seven-choices:6",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 59,
+            "end": 66
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

@@ -51,10 +51,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:strategically#e-450d1fac868b1d29",
+          "text": "The “We’re ugly but...” campaign strategically admitted to limitations in appearance before trumpeting（鼓吹） the auto’s strengths such as economy, reliability and simplicity.",
+          "source": {
+            "paperId": "paper-mock-anhui-jiangnan10-2025-m1",
+            "paperTitle": "2025届安徽省江南十校高三下学期第一次联考英语",
+            "groupId": "group:paper-mock-anhui-jiangnan10-2025-m1:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-anhui-jiangnan10-2025-m1:reading-d:6",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 33,
+            "end": 46
+          }
+        },
+        {
+          "exampleId": "w:strategically#e-6077989a7e3f120f",
+          "text": "Joint author Professor Nizetic added, “This achievement is strategically important as it demonstrates studying the function of brain cells from living patients can identify a key protein that is faulty in the human brain, which conventional brain studies might miss.”",
+          "source": {
+            "paperId": "paper-mock-fujian-zhangzhou-2026-05-third-teaching-quality-test",
+            "paperTitle": "漳州市2026届高中毕业年级第三次教学质量检测 英语试题",
+            "groupId": "group:paper-mock-fujian-zhangzhou-2026-05-third-teaching-quality-test:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-zhangzhou-2026-05-third-teaching-quality-test:reading-c:6",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 59,
+            "end": 72
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

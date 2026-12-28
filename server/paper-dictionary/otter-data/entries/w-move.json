@@ -753,7 +753,44 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:move#e-0a1d95370a579787",
+          "text": "The interview has been moved to tomorrow morning.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-05-ninth",
+            "paperTitle": "巴蜀中学2026届高考适应性月考卷（九）",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-05-ninth:listening.short-dialogue",
+            "locator": {
+              "paragraphId": "listening-text-4",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 23,
+            "end": 28
+          }
+        },
+        {
+          "exampleId": "w:move#e-7fa8fb8c06d0836c",
+          "text": "I have a phone call with the Japanese customer, but I can probably move that to next week.",
+          "source": {
+            "paperId": "paper-mock-cq-nankai-2026-04-seventh-quality-test",
+            "paperTitle": "重庆市高2026届高三第七次质量检测",
+            "groupId": "group:paper-mock-cq-nankai-2026-04-seventh-quality-test:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-9",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 67,
+            "end": 71
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [
@@ -762,7 +799,7 @@
       "reason": "领域术语"
     }
   ],
-  "version": 7,
+  "version": 8,
   "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,

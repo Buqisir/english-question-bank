@@ -74,7 +74,26 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:bleach#e-49d01dfa077e46d8",
+          "text": "UNESCO data shows oceans are warming twice as fast as 20 years ago, increasing coral bleaching risks.",
+          "source": {
+            "paperId": "paper-mock-zj-2026-xinzhendi-2",
+            "paperTitle": "浙江省新阵地教育联盟2026届第二次联考",
+            "groupId": "group:paper-mock-zj-2026-xinzhendi-2:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-zj-2026-xinzhendi-2:reading-c:5",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 85,
+            "end": 94
+          }
+        }
+      ]
     },
     {
       "senseId": "w:bleach#s2",
@@ -91,6 +110,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-22"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

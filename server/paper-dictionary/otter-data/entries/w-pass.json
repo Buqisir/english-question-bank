@@ -697,7 +697,44 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:pass#e-4f2751a26911415b",
+          "text": "Although he will be missed, there is no sadness in his passing.",
+          "source": {
+            "paperId": "paper-mock-shandong-qingdao-2026-05-second-adaptability",
+            "paperTitle": "青岛市2026年高三年级第二次适应性检测英语试题",
+            "groupId": "group:paper-mock-shandong-qingdao-2026-05-second-adaptability:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-qingdao-2026-05-second-adaptability:seven-choices:3",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 55,
+            "end": 62
+          }
+        },
+        {
+          "exampleId": "w:pass#e-f4d5c28ab513f75e",
+          "text": "Melanie kept her promise, and a week after Joe’s passing, she told Logan that they had to drive to Midland, Michigan, to pick up something special.",
+          "source": {
+            "paperId": "paper-mock-hubei-shiyan-2025-01",
+            "paperTitle": "湖北省十堰市2024-2025学年高三上学期1月期末英语",
+            "groupId": "group:paper-mock-hubei-shiyan-2025-01:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-hubei-shiyan-2025-01:writing-continuation:8",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 49,
+            "end": 56
+          }
+        }
+      ]
     },
     {
       "senseId": "w:pass#s-new-628dcfb334a0a8f3",
@@ -715,8 +752,8 @@
     }
   ],
   "droppedSenses": [],
-  "version": 5,
-  "updatedAt": "2026-12-27",
+  "version": 6,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

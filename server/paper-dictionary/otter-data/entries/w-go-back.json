@@ -46,8 +46,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-28",
   "headword": "go back",
   "senses": [
     {
@@ -212,7 +212,44 @@
       "origin": "dictionary",
       "folded": true,
       "legacySenseIds": [],
-      "examples": [],
+      "examples": [
+        {
+          "exampleId": "w:go-back#e-594b0aed8b425ea2",
+          "text": "After studying agriculture, medicine, and fisheries in college, John went back to observing nature and asking questions.",
+          "source": {
+            "paperId": "paper-gaokao-2023-i",
+            "paperTitle": "2023年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2023-i:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2023-i:reading-b:2",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 69,
+            "end": 78
+          }
+        },
+        {
+          "exampleId": "w:go-back#e-b9cdaf0e6af697f2",
+          "text": "I was __55__ with a huge smile on my face and happily went back to watching the sunset.",
+          "source": {
+            "paperId": "paper-gaokao-2025-eight-provinces-jan",
+            "paperTitle": "2025年高考综合改革适应性演练英语",
+            "groupId": "group:paper-gaokao-2025-eight-provinces-jan:cloze",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2025-eight-provinces-jan:cloze:5",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 54,
+            "end": 63
+          }
+        }
+      ],
       "counts": {
         "gaokao": 0,
         "mock": 0

@@ -58,10 +58,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:peatland#e-365b10754a748a39",
+          "text": "It’s also recognized that these peatlands are not humankind’s enemy but an important partner in the fight against climate crisis.",
+          "source": {
+            "paperId": "paper-mock-shandong-qingdao-2026-sep-opening",
+            "paperTitle": "青岛市2026届高三上学期开学考试英语",
+            "groupId": "group:paper-mock-shandong-qingdao-2026-sep-opening:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-qingdao-2026-sep-opening:reading-c:2",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 32,
+            "end": 41
+          }
+        },
+        {
+          "exampleId": "w:peatland#e-3446886dbb0c501b",
+          "text": "Work to restore 2,500 acres of peatlands(泥炭地) has been beneficial to birds, flood reduction, and ecosystems under the water, aiding fish such as Finland’s last natural salmon.",
+          "source": {
+            "paperId": "paper-mock-hunan-jiuxiao-2025-m1",
+            "paperTitle": "湖南省2025届高三九校联盟第一次联考英语",
+            "groupId": "group:paper-mock-hunan-jiuxiao-2025-m1:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-hunan-jiuxiao-2025-m1:reading-a:8",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 31,
+            "end": 40
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-22"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

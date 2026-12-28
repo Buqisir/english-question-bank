@@ -70,10 +70,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:rescuer#e-58caf830ee2071cb",
+          "text": "During the long hike down, her rescuers shared stories to distract her from the mounting pain.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-z20-alliance-2025-08-senior-three-first-joint-exam",
+            "paperTitle": "Z20⁺名校联盟（浙江省名校新高考研究联盟）2026届高三第一次联考英语试题",
+            "groupId": "group:paper-mock-zhejiang-z20-alliance-2025-08-senior-three-first-joint-exam:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-zhejiang-z20-alliance-2025-08-senior-three-first-joint-exam:seven-choices:13",
+              "sentence": 6
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 31,
+            "end": 39
+          }
+        },
+        {
+          "exampleId": "w:rescuer#e-4bb2f849ed4d9dc7",
+          "text": "But Colombia’s president expects those numbers to increase as rescuers search for survivors.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-z20-alliance-2024-12-senior-three-second-joint-exam",
+            "paperTitle": "Z20名校联盟（浙江省名校新高考研究联盟）2025届高三第二次联考",
+            "groupId": "group:paper-mock-zhejiang-z20-alliance-2024-12-senior-three-second-joint-exam:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-10",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 62,
+            "end": 70
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

@@ -85,7 +85,26 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:overcharge#e-150434daceefd3d6",
+          "text": "Still worried someone might have been accidentally overcharged, she checked the order details through the platform and found out it was Schilling who had paid.",
+          "source": {
+            "paperId": "paper-mock-shandong-jinan-2026-05-third",
+            "paperTitle": "济南市2026届高三针对性训练英语试题",
+            "groupId": "group:paper-mock-shandong-jinan-2026-05-third:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-jinan-2026-05-third:writing-continuation:3",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 51,
+            "end": 62
+          }
+        }
+      ]
     },
     {
       "senseId": "w:overcharge#s2",
@@ -102,6 +121,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-27"
+  "version": 3,
+  "updatedAt": "2026-12-28"
 }

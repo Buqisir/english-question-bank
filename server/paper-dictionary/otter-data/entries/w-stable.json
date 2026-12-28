@@ -69,24 +69,6 @@
       "folded": true,
       "examples": [
         {
-          "exampleId": "w:stable#e-d1b154c46aaff6bb",
-          "text": "“The set of speech sounds we use has not necessarily remained stable since the appearance of human beings, but rather the huge variety of speech sounds that we find today is the product of a complex interplay of things like biological change and cultural evolution,” said Steven Moran, a member of the research team.",
-          "source": {
-            "paperId": "paper-gaokao-2022-i",
-            "paperTitle": "2022年普通高等学校招生全国统一考试英语（新高考Ⅰ卷）",
-            "groupId": "group:paper-gaokao-2022-i:reading-d",
-            "locator": {
-              "paragraphId": "reading-d-6",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 62,
-            "end": 68
-          }
-        },
-        {
           "exampleId": "w:stable#e-0494f5db5bd418cd",
           "text": "The future had already been drafted by her parents: a degree in business, a stable job, security.",
           "source": {
@@ -102,6 +84,24 @@
           "target": {
             "start": 76,
             "end": 82
+          }
+        },
+        {
+          "exampleId": "w:stable#e-d1b154c46aaff6bb",
+          "text": "“The set of speech sounds we use has not necessarily remained stable since the appearance of human beings, but rather the huge variety of speech sounds that we find today is the product of a complex interplay of things like biological change and cultural evolution,” said Steven Moran, a member of the research team.",
+          "source": {
+            "paperId": "paper-gaokao-2022-i",
+            "paperTitle": "2022年普通高等学校招生全国统一考试英语（新高考Ⅰ卷）",
+            "groupId": "group:paper-gaokao-2022-i:reading-d",
+            "locator": {
+              "paragraphId": "reading-d-6",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 62,
+            "end": 68
           }
         }
       ]
@@ -121,6 +121,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
+  "version": 3,
   "updatedAt": "2026-12-28"
 }

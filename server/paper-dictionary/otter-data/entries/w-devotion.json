@@ -113,10 +113,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:devotion#e-38e47f517d43f616",
+          "text": "Leslie Nielsen’s devotion to acting is wonderfully inspiring.",
+          "source": {
+            "paperId": "paper-gaokao-2021-zhejiang-jun",
+            "paperTitle": "2021 年 6 月浙江高考英语",
+            "groupId": "group:paper-gaokao-2021-zhejiang-jun:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2021-zhejiang-jun:reading-a:4",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 17,
+            "end": 25
+          }
+        },
+        {
+          "exampleId": "w:devotion#e-76c65e2fe6201535",
+          "text": "That night I turned restlessly in my bed thinking about the devotion my grandmother had for her children and about how even today she continues to put the needs of everyone in our family above her own.",
+          "source": {
+            "paperId": "paper-mock-hebei-tangshan-2025-01",
+            "paperTitle": "河北省唐山市 2025 届高三上学期 1 月期末考试英语",
+            "groupId": "group:paper-mock-hebei-tangshan-2025-01:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-hebei-tangshan-2025-01:writing-continuation:5",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 60,
+            "end": 68
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 2,
+  "version": 3,
   "updatedAt": "2026-12-28"
 }

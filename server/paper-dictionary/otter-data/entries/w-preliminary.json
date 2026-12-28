@@ -55,7 +55,44 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:preliminary#e-296a34797a408964",
+          "text": "Preliminary evidence shows cursive writing could improve spelling.",
+          "source": {
+            "paperId": "paper-mock-hubei-wuchang-2026-05",
+            "paperTitle": "武汉市武昌区2026届高三年级5月质量检测英语试题",
+            "groupId": "group:paper-mock-hubei-wuchang-2026-05:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-hubei-wuchang-2026-05:reading-b:4",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 0,
+            "end": 11
+          }
+        },
+        {
+          "exampleId": "w:preliminary#e-14e84a366b2bc277",
+          "text": "Begin with creating a preliminary outline.",
+          "source": {
+            "paperId": "paper-mock-cq-nankai-2025-03-seventh-quality-test",
+            "paperTitle": "重庆市高2025届高三第七次质量检测 高三英语试题卷",
+            "groupId": "group:paper-mock-cq-nankai-2025-03-seventh-quality-test:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-cq-nankai-2025-03-seventh-quality-test:seven-choices:6",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 22,
+            "end": 33
+          }
+        }
+      ]
     },
     {
       "senseId": "w:preliminary#s2",
@@ -72,6 +109,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-23"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

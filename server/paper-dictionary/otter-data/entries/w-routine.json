@@ -225,7 +225,44 @@
         "mock": 4
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:routine#e-a13fd17d783db8e9",
+          "text": "This study break exercise routine is all you need to stay on track for your fitness goals.",
+          "source": {
+            "paperId": "paper-mock-shandong-jining-2026-01-senior-three-first-semester-quality-test",
+            "paperTitle": "济宁市2025—2026学年度第一学期高三质量检测英语试题",
+            "groupId": "group:paper-mock-shandong-jining-2026-01-senior-three-first-semester-quality-test:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-jining-2026-01-senior-three-first-semester-quality-test:reading-a:1",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 26,
+            "end": 33
+          }
+        },
+        {
+          "exampleId": "w:routine#e-ed72955bbb781e66",
+          "text": "Led by experienced coaches, our gymnasts will have the opportunity to explore various gymnastics activities and exercises, including balance beam, bars, floor routines, and more.",
+          "source": {
+            "paperId": "paper-mock-sichuan-chengdu-2024-07-zero-diagnosis",
+            "paperTitle": "成都市 2022 级高中毕业班摸底测试（零诊）",
+            "groupId": "group:paper-mock-sichuan-chengdu-2024-07-zero-diagnosis:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-sichuan-chengdu-2024-07-zero-diagnosis:reading-a:3",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 159,
+            "end": 167
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [
@@ -234,6 +271,6 @@
       "reason": "计算机专门义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-28"
 }

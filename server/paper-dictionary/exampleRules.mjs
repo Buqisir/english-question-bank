@@ -17,8 +17,11 @@ const isUnfinished = text => {
 // 括号不成对：切在括号里面。编号「1)」「A）」不算。
 const LIST_MARK = /(?<![(（\p{L}\d])(?:\p{L}|\d{1,2})[)）]/gu
 const parensPaired = text => (text.match(/[(（]/gu)?.length ?? 0) === (text.match(/[)）]/gu)?.length ?? 0)
+// 逗号、分号开头：前面的空或半句丢了（, but long-distance friendships…），怎么都不照出，见 otter.mjs、senseExamples.mjs。
+export const startsMidSentence = text => /^\s*[,;，；]/u.test(String(text ?? ''))
 const isCutInside = text => {
   const trimmed = String(text ?? '').trim()
+  if (startsMidSentence(trimmed)) return true
   if (/^\p{Ll}(?![\p{Lu}\-)）])/u.test(trimmed)) return /[.?!…。？！"'”’][)\]）】\s]*$/u.test(trimmed)
   return trimmed.split(/\s+/u).length >= HALF_SENTENCE_WORDS && !parensPaired(trimmed) && !parensPaired(trimmed.replace(LIST_MARK, ''))
 }
@@ -55,8 +58,9 @@ export function isInsideName(text, start, end) {
 const BLANK = /[_＿]{2,}(?:\s*\d+\s*[_＿]{2,})?/gu
 export const hasManyBlanks = text => (String(text ?? '').match(BLANK)?.length ?? 0) > 1
 
-// 列表里的句子句首带着项目符号（● Don’t underestimate…、* Teaching Fellows…），显示时去掉，数据不动。破折号是对话，不算。
-export const LEADING_BULLET = /^\s*(?:(?:[■□●○•▪▫‣◦·*★☆☑✓✔◆◇➢]|-(?=\s))\s*)+/u
+// 句首的项目符号（● Don’t underestimate…、* Teaching Fellows…）和续写的段首标记（Paragraph 1: Inspired by…），显示时去掉，数据不动。
+// 破折号是对话，不算；没有冒号的 Paragraph 2 说的是文章里的那一段，也不算。
+export const LEADING_MARK = /^\s*(?:(?:[■□●○•▪▫‣◦·*★☆☑✓✔◆◇➢]|-(?=\s)|[Pp]ara(?:graph)?\.?\s*\d\s*[:：])\s*)+/u
 
 // 七选五句首的空（__38__ For fans, styling them…）是前面整整一句，不属于这句话：取例句、读词条例句时去掉，连同前面的圆点。返回要去掉几个码点。
 // 只认七选五：完形、语法填空句首的空（__53__ I left early）是这句话的一部分。

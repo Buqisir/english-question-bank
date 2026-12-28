@@ -55,7 +55,44 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:pharmacy#e-b6ba9ce21fa1bb12",
+          "text": "Born into a family with a tradition in Chinese medicine, Yuan began working as an apprentice at the old Tianqitang pharmacy at the age of 16.",
+          "source": {
+            "paperId": "paper-mock-hubei-yunxue-2025-10-senior-three-joint-exam",
+            "paperTitle": "2025年湖北云学部分重点高中联盟高三年级10月联考 英语学科试题卷",
+            "groupId": "group:paper-mock-hubei-yunxue-2025-10-senior-three-joint-exam:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-hubei-yunxue-2025-10-senior-three-joint-exam:reading-b:3",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 115,
+            "end": 123
+          }
+        },
+        {
+          "exampleId": "w:pharmacy#e-67a0ab0c5719de6a",
+          "text": "This innovative solution, jointly launched by Meituan Medicine and Galbot, represents the world’s first humanoid robot-powered smart pharmacy system.",
+          "source": {
+            "paperId": "paper-mock-zj-jinliqu-2026-mar-m2",
+            "paperTitle": "金丽衢十二校2025-2026学年高三第二次联考",
+            "groupId": "group:paper-mock-zj-jinliqu-2026-mar-m2:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-zj-jinliqu-2026-mar-m2:seven-choices:4",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 140,
+            "end": 148
+          }
+        }
+      ]
     },
     {
       "senseId": "w:pharmacy#s2",
@@ -69,10 +106,29 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:pharmacy#e-71776b1e4e00b165",
+          "text": "I dropped out of pharmacy school to pursue previously unimagined options.",
+          "source": {
+            "paperId": "paper-mock-anhui-hefei-2025-m1",
+            "paperTitle": "2025年合肥市高三第一次教学质量检测",
+            "groupId": "group:paper-mock-anhui-hefei-2025-m1:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-anhui-hefei-2025-m1:reading-b:5",
+              "sentence": 5
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 17,
+            "end": 25
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-27"
+  "version": 3,
+  "updatedAt": "2026-12-28"
 }

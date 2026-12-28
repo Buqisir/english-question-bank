@@ -105,10 +105,29 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:yuan#e-b063e13349da7c38",
+          "text": "There was even an early version of the R&A Rules of Golf: Wan Jing, or The Classic of the Ball, published during the Yuan dynasty.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-10-fifth",
+            "paperTitle": "巴蜀中学2026届高考适应性月考卷（五）",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:3",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 117,
+            "end": 121
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 2,
+  "version": 3,
   "updatedAt": "2026-12-28"
 }

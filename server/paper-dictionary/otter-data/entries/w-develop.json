@@ -394,7 +394,44 @@
       },
       "origin": "dictionary",
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:develop#e-0694f4a38752ec67",
+          "text": "Many developed countries and Southeast Asian shops have ordered from her.",
+          "source": {
+            "paperId": "paper-mock-liaoning-2025-09-senior-three-joint-exam",
+            "paperTitle": "辽宁省名校联盟2025年高三9月份联合考试英语试题",
+            "groupId": "group:paper-mock-liaoning-2025-09-senior-three-joint-exam:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-mock-liaoning-2025-09-senior-three-joint-exam:grammar-fill:2",
+              "sentence": 6
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 5,
+            "end": 14
+          }
+        },
+        {
+          "exampleId": "w:develop#e-2ce458e42fbff437",
+          "text": "After eight days, we ventured to Molokai, Hawaii’s least developed island.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-qiangji-alliance-2025-10-senior-three-joint-exam",
+            "paperTitle": "浙江强基联盟2025年10月高三联考 英语",
+            "groupId": "group:paper-mock-zhejiang-qiangji-alliance-2025-10-senior-three-joint-exam:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-zhejiang-qiangji-alliance-2025-10-senior-three-joint-exam:reading-b:5",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 57,
+            "end": 66
+          }
+        }
+      ]
     },
     {
       "senseId": "w:develop#s-new-9299401cba805476",
@@ -417,6 +454,6 @@
       "reason": "棋类或数学专门用法"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-23"
+  "version": 5,
+  "updatedAt": "2026-12-28"
 }

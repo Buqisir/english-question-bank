@@ -434,7 +434,44 @@
       },
       "origin": "dictionary",
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:rush#e-5082bdca8e45ffbd",
+          "text": "These dreams often come from anxiety – about being unprepared, rushed, or judged in real life.",
+          "source": {
+            "paperId": "paper-mock-zj-2026-xinzhendi-2",
+            "paperTitle": "浙江省新阵地教育联盟2026届第二次联考",
+            "groupId": "group:paper-mock-zj-2026-xinzhendi-2:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-zj-2026-xinzhendi-2:seven-choices:5",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 63,
+            "end": 69
+          }
+        },
+        {
+          "exampleId": "w:rush#e-80aee93cb88c6235",
+          "text": "Because I generally hate feeling rushed, and waking up early prevents that.",
+          "source": {
+            "paperId": "paper-mock-zj-jinliqu-2026-mar-m2",
+            "paperTitle": "金丽衢十二校2025-2026学年高三第二次联考",
+            "groupId": "group:paper-mock-zj-jinliqu-2026-mar-m2:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-9",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 33,
+            "end": 39
+          }
+        }
+      ]
     },
     {
       "senseId": "w:rush#s-new-558858499693c3f7",
@@ -448,7 +485,44 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:rush#e-17e3a367b777d0b6",
+          "text": "Major roads, the airport, trains and buses were all thrown behind schedule as more than a month’s worth of rain fell in just one hour during the morning rush.",
+          "source": {
+            "paperId": "paper-gaokao-2024-zhejiang-jan",
+            "paperTitle": "2024年1月浙江高考英语",
+            "groupId": "group:paper-gaokao-2024-zhejiang-jan:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-10",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 153,
+            "end": 157
+          }
+        },
+        {
+          "exampleId": "w:rush#e-1fc8d23da66e0964",
+          "text": "I've already prepared the materials for tomorrow's lunchtime rush.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-suzhou-2025-11-senior-three-first-semester-midterm",
+            "paperTitle": "江苏省苏州市2025-2026学年第一学期高三期中考试英语",
+            "groupId": "group:paper-mock-jiangsu-suzhou-2025-11-senior-three-first-semester-midterm:listening.short-dialogue",
+            "locator": {
+              "paragraphId": "listening-text-3",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 61,
+            "end": 65
+          }
+        }
+      ]
     },
     {
       "senseId": "w:rush#s-new-10bdf8a724eebeb9",
@@ -471,8 +545,8 @@
       "reason": "体育专门义"
     }
   ],
-  "version": 8,
-  "updatedAt": "2026-12-27",
+  "version": 9,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

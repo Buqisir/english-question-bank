@@ -62,6 +62,42 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:blouse#e-6b8a8ed4a2a62794",
+          "text": "Hi, I’d like to have this blouse washed and pressed.",
+          "source": {
+            "paperId": "paper-gaokao-2024-zhejiang-jan",
+            "paperTitle": "2024年1月浙江高考英语",
+            "groupId": "group:paper-gaokao-2024-zhejiang-jan:listening.short-dialogue",
+            "locator": {
+              "paragraphId": "listening-text-2",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 26,
+            "end": 32
+          }
+        },
+        {
+          "exampleId": "w:blouse#e-8da688080be04374",
+          "text": "Judy, the blouse looks wonderful on you!",
+          "source": {
+            "paperId": "paper-mock-t8-2025-12-senior-three-joint-assessment",
+            "paperTitle": "2026届T8高三部分重点中学12月联合测评 高三年级英语试题卷",
+            "groupId": "group:paper-mock-t8-2025-12-senior-three-joint-assessment:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-6",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 10,
+            "end": 16
+          }
+        },
+        {
           "exampleId": "w:blouse#e-8f73dff31f3864e2",
           "text": "How much did the woman save on the blouse?",
           "source": {
@@ -89,6 +125,6 @@
       "reason": "专门用法或俚语。"
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

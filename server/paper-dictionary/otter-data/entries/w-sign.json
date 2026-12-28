@@ -374,7 +374,44 @@
         "mock": 2
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:sign#e-a3942a6716fd7bb9",
+          "text": "Born in 1944 in Honolulu, Hawaii, Linda Yuen Lambrecht was completely deaf since birth and was exposed to Hawaii Sign Language (HSL) by her older deaf brothers who had learned to sign.",
+          "source": {
+            "paperId": "paper-mock-hubei-mingxiao-2025-09",
+            "paperTitle": "湖北省部分名校2025-2026学年度上学期高三9月月考",
+            "groupId": "group:paper-mock-hubei-mingxiao-2025-09:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-hubei-mingxiao-2025-09:reading-b:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 179,
+            "end": 183
+          }
+        },
+        {
+          "exampleId": "w:sign#e-8790771fbacf866a",
+          "text": "Happily, when the principal heard about Kari’s __47__, he asked Kari to teach the entire school how to sign!",
+          "source": {
+            "paperId": "paper-mock-chongqing-jiulongpo-2025-11-senior-three-first-semester-midterm-exam",
+            "paperTitle": "重庆市九龙坡区2026届高三第一学期期中考试 英语学科 试题卷",
+            "groupId": "group:paper-mock-chongqing-jiulongpo-2025-11-senior-three-first-semester-midterm-exam:cloze",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-jiulongpo-2025-11-senior-three-first-semester-midterm-exam:cloze:3",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 103,
+            "end": 107
+          }
+        }
+      ]
     },
     {
       "senseId": "w:sign#s10",
@@ -416,8 +453,8 @@
       "reason": "宗教或专门用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

@@ -310,6 +310,42 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:shower#e-26ad00363275b24c",
+          "text": "Lisa, would you like to come to my wife’s baby shower this weekend?",
+          "source": {
+            "paperId": "paper-mock-shandong-jining-2026-03-first",
+            "paperTitle": "济宁市2026年高考第一次模拟考试英语试题",
+            "groupId": "group:paper-mock-shandong-jining-2026-03-first:listening.short-dialogue",
+            "locator": {
+              "paragraphId": "listening-text-4",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 47,
+            "end": 53
+          }
+        },
+        {
+          "exampleId": "w:shower#e-d04ee75c3db828a0",
+          "text": "Hey, I just got an invitation to Nancy’s baby shower.",
+          "source": {
+            "paperId": "paper-mock-zj-2026-xinzhendi-2",
+            "paperTitle": "浙江省新阵地教育联盟2026届第二次联考",
+            "groupId": "group:paper-mock-zj-2026-xinzhendi-2:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-7",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 46,
+            "end": 52
+          }
+        },
+        {
           "exampleId": "w:shower#e-33255853246119f4",
           "text": "When will Lisa go to the baby shower?",
           "source": {
@@ -435,8 +471,8 @@
       "reason": "专门义、过时义或地区俚语"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-28",
   "relatedPhrases": [
     "w:shower-with"
   ]

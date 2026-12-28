@@ -31,8 +31,8 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-12-11",
+  "version": 2,
+  "updatedAt": "2026-12-28",
   "headword": "boarding pass",
   "senses": [
     {
@@ -45,7 +45,44 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:boarding-pass#e-6b44e7e911396e87",
+          "text": "Yeah, and I always keep them in the side of my handbag, but the boarding pass isn’t there.",
+          "source": {
+            "paperId": "paper-mock-shandong-jinan-2026-04-second-mock",
+            "paperTitle": "济南市2026届高三第二次模拟考试英语试题卷",
+            "groupId": "group:paper-mock-shandong-jinan-2026-04-second-mock:listening.short-dialogue",
+            "locator": {
+              "paragraphId": "listening-text-1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 64,
+            "end": 77
+          }
+        },
+        {
+          "exampleId": "w:boarding-pass#e-4ae56f1391233912",
+          "text": "Just show me your bag ticket and boarding pass, please.",
+          "source": {
+            "paperId": "paper-mock-shanxi-taiyuan-2026-04-second",
+            "paperTitle": "太原市2026年高三年级模拟考试（二）",
+            "groupId": "group:paper-mock-shanxi-taiyuan-2026-04-second:listening.short-dialogue",
+            "locator": {
+              "paragraphId": "listening-text-1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 33,
+            "end": 46
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],

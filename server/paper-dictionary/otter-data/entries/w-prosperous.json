@@ -48,10 +48,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:prosperous#e-047df672ff0bf414",
+          "text": "This has not only resulted in improved living conditions for residents, but has also attracted a __57__ (mass) inflow of tourists, driving a prosperous rural economy.",
+          "source": {
+            "paperId": "paper-mock-fujian-putian-2026-03-second-quality-test",
+            "paperTitle": "莆田市2026届高中毕业班第二次质量调研测试试卷 英语试题卷",
+            "groupId": "group:paper-mock-fujian-putian-2026-03-second-quality-test:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-putian-2026-03-second-quality-test:grammar-fill:1",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 141,
+            "end": 151
+          }
+        },
+        {
+          "exampleId": "w:prosperous#e-63434689a8392457",
+          "text": "It reminds us that the most sustainable happiness does not come from extreme success or endless desire, but from a balanced life; the __63__ (stable) relationships do not come from blind agreement or constant conflict, but from mutual respect and compromise; the most prosperous society does not come from one-sided development or rigid rules, but from the harmonious coexistence of different elements.",
+          "source": {
+            "paperId": "paper-mock-import-20261026-n123",
+            "paperTitle": "黄冈市2025年秋季高三年级期末考试英语试卷",
+            "groupId": "group:paper-mock-import-20261026-n123:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-mock-import-20261026-n123:grammar-fill:3",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 268,
+            "end": 278
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-22"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

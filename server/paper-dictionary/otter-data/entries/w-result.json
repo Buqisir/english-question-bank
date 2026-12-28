@@ -226,6 +226,24 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:result#e-24ecdcf6b3a27d40",
+          "text": "Every time the school released exam results, Anna would always end up in 23rd position among 50 pupils.",
+          "source": {
+            "paperId": "paper-mock-guangdong-foshan-2026-01-first",
+            "paperTitle": "2025~2026学年佛山市普通高中教学质量检测（一）英语试题",
+            "groupId": "group:paper-mock-guangdong-foshan-2026-01-first:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangdong-foshan-2026-01-first:writing-continuation:2",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 36,
+            "end": 43
+          }
+        },
+        {
           "exampleId": "w:result#e-e929e6ddd28edfe7",
           "text": "Better examination results.",
           "source": {
@@ -490,7 +508,44 @@
       },
       "origin": "dictionary",
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:result#e-967852e976442323",
+          "text": "The resulting blank space invites you to revise.",
+          "source": {
+            "paperId": "paper-gaokao-2022-ii",
+            "paperTitle": "2022年普通高等学校招生全国统一考试（新高考全国Ⅱ卷）英语",
+            "groupId": "group:paper-gaokao-2022-ii:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2022-ii:seven-choices:5",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 11,
+            "end": 20
+          }
+        },
+        {
+          "exampleId": "w:result#e-33769eb8098f78c1",
+          "text": "The research, carried out by scientists at the Columbia Climate School and other institutions, found that if the city maintains past species patterns in new plantings, isoprene production in Manhattan in coming decades will go up by about 140%, and resulting summer ozone levels as much as 30%.",
+          "source": {
+            "paperId": "paper-gaokao-2026-i",
+            "paperTitle": "2026年普通高等学校招生全国统一考试（全国I卷）英语学科试题卷",
+            "groupId": "group:paper-gaokao-2026-i:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2026-i:reading-c:3",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 249,
+            "end": 258
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [
@@ -499,7 +554,7 @@
       "reason": "旧式用法"
     }
   ],
-  "version": 5,
+  "version": 7,
   "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,

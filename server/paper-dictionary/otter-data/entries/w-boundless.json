@@ -51,10 +51,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:boundless#e-431ac6b0c07c9dcd",
+          "text": "In the depths of that unimaginable grief, Mom, you made a choice that speaks of boundless courage and selflessness.",
+          "source": {
+            "paperId": "paper-mock-zj-qiangji-2026-mar",
+            "paperTitle": "浙江强基联盟2026年3月高三联考",
+            "groupId": "group:paper-mock-zj-qiangji-2026-mar:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-zj-qiangji-2026-mar:reading-b:4",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 80,
+            "end": 89
+          }
+        },
+        {
+          "exampleId": "w:boundless#e-c839371f79d58bc2",
+          "text": "“The charm of Chinese online literature is boundless.",
+          "source": {
+            "paperId": "paper-mock-cq-nankai-2025-03-seventh-quality-test",
+            "paperTitle": "重庆市高2025届高三第七次质量检测 高三英语试题卷",
+            "groupId": "group:paper-mock-cq-nankai-2025-03-seventh-quality-test:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-cq-nankai-2025-03-seventh-quality-test:reading-c:4",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 43,
+            "end": 52
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

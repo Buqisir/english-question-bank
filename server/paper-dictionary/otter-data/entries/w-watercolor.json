@@ -128,10 +128,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:watercolor#e-af6c61d7044ce0d0",
+          "text": "For months, she had poured her soul into preparing her contest entry – a delicate watercolor capturing the town’s old bookstore.",
+          "source": {
+            "paperId": "paper-mock-shandong-zibo-2026-01-senior-three-first-semester-baseline-quality-test",
+            "paperTitle": "淄博市2025-2026学年度第一学期高三摸底质量检测 英语试卷",
+            "groupId": "group:paper-mock-shandong-zibo-2026-01-senior-three-first-semester-baseline-quality-test:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-zibo-2026-01-senior-three-first-semester-baseline-quality-test:writing-continuation:4",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 82,
+            "end": 92
+          }
+        },
+        {
+          "exampleId": "w:watercolor#e-9fd71e35431c3567",
+          "text": "This landmark building features seven floors of exhibits including ancient and contemporary Chinese paintings, watercolors, calligraphy and sculpture.",
+          "source": {
+            "paperId": "paper-mock-anhui-hefei-2025-m1",
+            "paperTitle": "2025年合肥市高三第一次教学质量检测",
+            "groupId": "group:paper-mock-anhui-hefei-2025-m1:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-anhui-hefei-2025-m1:reading-a:3",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 111,
+            "end": 122
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 4,
+  "version": 5,
   "updatedAt": "2026-12-28"
 }

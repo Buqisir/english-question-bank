@@ -93,7 +93,7 @@
       "tags": []
     }
   ],
-  "version": 5,
+  "version": 6,
   "updatedAt": "2026-12-28",
   "headword": "mean to",
   "senses": [
@@ -371,7 +371,44 @@
       "origin": "dictionary",
       "folded": true,
       "legacySenseIds": [],
-      "examples": [],
+      "examples": [
+        {
+          "exampleId": "w:mean-to#e-1b32fd98a929e702",
+          "text": "Gitanjali Trevorrow-Seymour, a professional coach, explains that humans are naturally meant to experience a wide range of emotions, from joy and gratitude to sadness and disappointment.",
+          "source": {
+            "paperId": "paper-mock-shandong-binzhou-2026-03-first",
+            "paperTitle": "滨州市2026年高考第一次模拟考试英语试题",
+            "groupId": "group:paper-mock-shandong-binzhou-2026-03-first:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-binzhou-2026-03-first:seven-choices:2",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 86,
+            "end": 94
+          }
+        },
+        {
+          "exampleId": "w:mean-to#e-447b5d7a85c30122",
+          "text": "Others are meant to stand – physical spaces ground memory in ways that images alone cannot, grounding us in a past that continues to shape who we are.",
+          "source": {
+            "paperId": "paper-mock-shandong-zibo-2026-03-first",
+            "paperTitle": "淄博市2025-2026学年度高三模拟考试英语试题",
+            "groupId": "group:paper-mock-shandong-zibo-2026-03-first:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-zibo-2026-03-first:reading-c:5",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 11,
+            "end": 19
+          }
+        }
+      ],
       "counts": {
         "gaokao": 0,
         "mock": 0

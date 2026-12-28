@@ -70,10 +70,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:microclimate#e-b0f68cc61a59012b",
+          "text": "So a single tree influences the microclimate around it – but what about an entire forest?",
+          "source": {
+            "paperId": "paper-mock-jiangsu-subei-eight-cities-2025-05",
+            "paperTitle": "2025届苏北八地市5月高三调研考试英语",
+            "groupId": "group:paper-mock-jiangsu-subei-eight-cities-2025-05:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangsu-subei-eight-cities-2025-05:reading-d:2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 32,
+            "end": 44
+          }
+        },
+        {
+          "exampleId": "w:microclimate#e-c3c711512617b733",
+          "text": "Swentzell also identified microclimates on her land.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-zhenjiang-2025-12-senior-three-first-semester-midterm-quality-monitoring",
+            "paperTitle": "2025~2026学年第一学期镇江市高三期中质量监测英语试题",
+            "groupId": "group:paper-mock-jiangsu-zhenjiang-2025-12-senior-three-first-semester-midterm-quality-monitoring:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangsu-zhenjiang-2025-12-senior-three-first-semester-midterm-quality-monitoring:reading-b:4",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 26,
+            "end": 39
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-23"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

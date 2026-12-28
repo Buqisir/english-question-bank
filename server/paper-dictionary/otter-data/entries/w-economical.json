@@ -76,10 +76,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:economical#e-6b4ce34d88d0c0f8",
+          "text": "Cycling is the most economical, sustainable and fun way to explore the city, with its beautiful canals, parks, squares and countless lights.",
+          "source": {
+            "paperId": "paper-gaokao-2023-i",
+            "paperTitle": "2023年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2023-i:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2023-i:reading-a:2",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 20,
+            "end": 30
+          }
+        },
+        {
+          "exampleId": "w:economical#e-d3e4b7b1254d24d9",
+          "text": "With the most basic and economical service package, Consumer Cellular’s plans start at just $20 per month.",
+          "source": {
+            "paperId": "paper-mock-jiangxi-nanchang-2025-m1",
+            "paperTitle": "南昌市2025届高三第一次模拟测试",
+            "groupId": "group:paper-mock-jiangxi-nanchang-2025-m1:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangxi-nanchang-2025-m1:reading-a:3",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 24,
+            "end": 34
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

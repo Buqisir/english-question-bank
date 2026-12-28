@@ -61,10 +61,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:tornado#e-f83cb7b0d7209f30",
+          "text": "Forest Park experienced severe damage from the tornadoes that hit our region on Friday, May 16th.",
+          "source": {
+            "paperId": "paper-mock-shandong-dongying-2026-04-adaptability",
+            "paperTitle": "东营市2026年高三年级4月份适应性测试英语试题",
+            "groupId": "group:paper-mock-shandong-dongying-2026-04-adaptability:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-10",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 47,
+            "end": 56
+          }
+        },
+        {
+          "exampleId": "w:tornado#e-a33cc22fad88b7b0",
+          "text": "You’ve gotten pretty close to “tornadoes” – a special form of storm.",
+          "source": {
+            "paperId": "paper-mock-anhui-jiangnan10-2025-m1",
+            "paperTitle": "2025届安徽省江南十校高三下学期第一次联考英语",
+            "groupId": "group:paper-mock-anhui-jiangnan10-2025-m1:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-9",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 31,
+            "end": 40
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-22"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

@@ -108,10 +108,29 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:modernize#e-91cb1969c8034a8b",
+          "text": "Through panels on Confucian values, cross-cultural collaboration and the impact of artificial intelligence, participants agreed that no nation can modernize in isolation（孤立）: conflict and barriers must be replaced by mutual trust and __59__ (strength) cultural foundations.",
+          "source": {
+            "paperId": "paper-mock-shandong-jiuwu-2026-sep-opening",
+            "paperTitle": "2026届全国九五高中协作体高三上学期开学质量检测英语",
+            "groupId": "group:paper-mock-shandong-jiuwu-2026-sep-opening:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-jiuwu-2026-sep-opening:grammar-fill:1",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 147,
+            "end": 156
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-23"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

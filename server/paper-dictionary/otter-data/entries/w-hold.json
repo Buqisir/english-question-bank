@@ -582,7 +582,44 @@
         "mock": 3
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:hold#e-f1e62d73b9f34cd0",
+          "text": "Once, she helped me adjust my bow hold after a rehearsal (排练) and gave me an encouraging smile.",
+          "source": {
+            "paperId": "paper-mock-fujian-2026-04-provincial-quality-test-a1",
+            "paperTitle": "福建省2026届高中毕业班适应性考试英语（A1 组合版）",
+            "groupId": "group:paper-mock-fujian-2026-04-provincial-quality-test-a1:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a1:writing-continuation:4",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 34,
+            "end": 38
+          }
+        },
+        {
+          "exampleId": "w:hold#e-02fdedc76ebfa256",
+          "text": "I’m not sure what exactly happened, but I believe, my foot missed a hold on the way down.",
+          "source": {
+            "paperId": "paper-mock-jiangxi-nanchang-2025-m1",
+            "paperTitle": "南昌市2025届高三第一次模拟测试",
+            "groupId": "group:paper-mock-jiangxi-nanchang-2025-m1:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangxi-nanchang-2025-m1:reading-b:2",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 68,
+            "end": 72
+          }
+        }
+      ]
     },
     {
       "senseId": "w:hold#s18",
@@ -1173,8 +1210,8 @@
       "reason": "体育、博彩或航空专门用法"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-26",
+  "version": 5,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

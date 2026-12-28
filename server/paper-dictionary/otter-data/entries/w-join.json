@@ -222,7 +222,44 @@
         "mock": 6
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:join#e-b2640f2bb107d03a",
+          "text": "Some struggled to join brain networks at all.",
+          "source": {
+            "paperId": "paper-mock-fujian-zhangzhou-2026-05-third-teaching-quality-test",
+            "paperTitle": "漳州市2026届高中毕业年级第三次教学质量检测 英语试题",
+            "groupId": "group:paper-mock-fujian-zhangzhou-2026-05-third-teaching-quality-test:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-zhangzhou-2026-05-third-teaching-quality-test:reading-c:4",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 18,
+            "end": 22
+          }
+        },
+        {
+          "exampleId": "w:join#e-61de8c7229e08ca5",
+          "text": "Strangely, there’s something so satisfying about finding the right piece for a space, joining up sections, getting closer to finishing a picture.",
+          "source": {
+            "paperId": "paper-mock-shandong-jining-2026-05-third-mock",
+            "paperTitle": "济宁市2026年高考第三次模拟考试英语学科试题卷",
+            "groupId": "group:paper-mock-shandong-jining-2026-05-third-mock:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-jining-2026-05-third-mock:reading-b:3",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 86,
+            "end": 93
+          }
+        }
+      ]
     },
     {
       "senseId": "w:join#s5",
@@ -257,8 +294,8 @@
       "reason": "专业用法"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-26",
+  "version": 5,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

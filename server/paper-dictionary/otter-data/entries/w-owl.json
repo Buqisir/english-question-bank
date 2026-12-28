@@ -55,10 +55,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:owl#e-5725fba079e57ca8",
+          "text": "Seven months later, I’ve seen 452 species, learned dozens of calls, tracked rare birds, and even went looking for owls at night.",
+          "source": {
+            "paperId": "paper-mock-hubei-yuanchuang-2025-12-senior-three-first-joint-exam",
+            "paperTitle": "26届湖北圆创第一次联考 英语",
+            "groupId": "group:paper-mock-hubei-yuanchuang-2025-12-senior-three-first-joint-exam:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-hubei-yuanchuang-2025-12-senior-three-first-joint-exam:reading-b:2",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 114,
+            "end": 118
+          }
+        },
+        {
+          "exampleId": "w:owl#e-e45edf5c3dd8938b",
+          "text": "It tells the story of Moon, a young owl who accidentally ends up on the mean streets of New York City, where he befriends a local human girl.",
+          "source": {
+            "paperId": "paper-mock-anhui-six-schools-2025-02-spring-quality-test",
+            "paperTitle": "安徽六校2025年春季素质检测考试高三年级英语试题",
+            "groupId": "group:paper-mock-anhui-six-schools-2025-02-spring-quality-test:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-anhui-six-schools-2025-02-spring-quality-test:reading-a:7",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 36,
+            "end": 39
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-22"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

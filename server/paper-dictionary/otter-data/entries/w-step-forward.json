@@ -46,8 +46,8 @@
       "tags": []
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-12-27",
+  "version": 3,
+  "updatedAt": "2026-12-28",
   "headword": "step forward",
   "senses": [
     {
@@ -245,7 +245,44 @@
       "origin": "dictionary",
       "folded": true,
       "legacySenseIds": [],
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:step-forward#e-bc91c2e16cf6bd95",
+          "text": "Doctors in London have taken a major step forward in medical science by helping children born blind to see again through the use of gene therapy.",
+          "source": {
+            "paperId": "paper-mock-shandong-taian-2026-04-second-round-test",
+            "paperTitle": "2026年山东省泰安市高三二轮4月检测英语试题卷",
+            "groupId": "group:paper-mock-shandong-taian-2026-04-second-round-test:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-taian-2026-04-second-round-test:reading-c:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 37,
+            "end": 49
+          }
+        },
+        {
+          "exampleId": "w:step-forward#e-f971af7d245e2d65",
+          "text": "Chief Timothy Fernandes praised the initiative as a historic step forward for public safety.",
+          "source": {
+            "paperId": "paper-mock-shandong-zibo-2026-03-first",
+            "paperTitle": "淄博市2025-2026学年度高三模拟考试英语试题",
+            "groupId": "group:paper-mock-shandong-zibo-2026-03-first:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-zibo-2026-03-first:writing-continuation:4",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 61,
+            "end": 73
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],

@@ -251,7 +251,44 @@
         "mock": 2
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:launch#e-9c602cae039999b4",
+          "text": "The powerful laser beam hit a reflector on Tiandu-1, a Chinese lunar navigation and communications test satellite, which was launched in March 2024.",
+          "source": {
+            "paperId": "paper-mock-import-20261026-n123",
+            "paperTitle": "黄冈市2025年秋季高三年级期末考试英语试卷",
+            "groupId": "group:paper-mock-import-20261026-n123:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-import-20261026-n123:reading-d:3",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 125,
+            "end": 133
+          }
+        },
+        {
+          "exampleId": "w:launch#e-f0a79b07a6b0e539",
+          "text": "“Where do you usually launch it?",
+          "source": {
+            "paperId": "paper-mock-zhejiang-z20-alliance-2025-08-senior-three-first-joint-exam",
+            "paperTitle": "Z20⁺名校联盟（浙江省名校新高考研究联盟）2026届高三第一次联考英语试题",
+            "groupId": "group:paper-mock-zhejiang-z20-alliance-2025-08-senior-three-first-joint-exam:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-zhejiang-z20-alliance-2025-08-senior-three-first-joint-exam:writing-continuation:6",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 22,
+            "end": 28
+          }
+        }
+      ]
     },
     {
       "senseId": "w:launch#s6",
@@ -339,8 +376,8 @@
       "reason": "较少用的名词或旧动词"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-26",
+  "version": 5,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

@@ -344,7 +344,26 @@
         "mock": 4
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:fail#e-c6cfd2d079abef7a",
+          "text": "I was having interesting thoughts that I suspect would have failed me had I carried on at __54__ pace.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-suzhou-nanjing-nine-schools-2025-12-senior-three-first-round-review-joint-assessment",
+            "paperTitle": "25年12月苏州南京两地市九校高三年级一轮复习学情联合调研英语试题",
+            "groupId": "group:paper-mock-jiangsu-suzhou-nanjing-nine-schools-2025-12-senior-three-first-round-review-joint-assessment:cloze",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangsu-suzhou-nanjing-nine-schools-2025-12-senior-three-first-round-review-joint-assessment:cloze:4",
+              "sentence": 5
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 60,
+            "end": 66
+          }
+        }
+      ]
     },
     {
       "senseId": "w:fail#s6",
@@ -412,6 +431,6 @@
       "reason": "同形罕见名词"
     }
   ],
-  "version": 3,
+  "version": 4,
   "updatedAt": "2026-12-28"
 }

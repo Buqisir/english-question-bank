@@ -389,7 +389,44 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:concern#e-527cf86c22008cba",
+          "text": "Dr Romanello said, “The most concerning finding is the declining of climate change commitments and actions from world leaders.",
+          "source": {
+            "paperId": "paper-mock-shandong-qingdao-2026-02-first-semester-final-academic-proficiency-test",
+            "paperTitle": "青岛市2025-2026学年度第一学期期末学业水平检测 高三英语",
+            "groupId": "group:paper-mock-shandong-qingdao-2026-02-first-semester-final-academic-proficiency-test:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-qingdao-2026-02-first-semester-final-academic-proficiency-test:reading-d:3",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 29,
+            "end": 39
+          }
+        },
+        {
+          "exampleId": "w:concern#e-d188f31f0a24e0aa",
+          "text": "Actually, I thought of her, but our neighbors mentioned something concerning.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-nine-plus-one-alliance-2025-11-senior-three-midterm-exam",
+            "paperTitle": "2025学年第一学期浙江省9+1高中联盟高三年级期中考试 英语试题",
+            "groupId": "group:paper-mock-zhejiang-nine-plus-one-alliance-2025-11-senior-three-midterm-exam:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-8",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 66,
+            "end": 76
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [
@@ -398,6 +435,6 @@
       "reason": "编程专门义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-12-23"
+  "version": 4,
+  "updatedAt": "2026-12-28"
 }

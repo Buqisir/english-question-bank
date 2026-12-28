@@ -280,7 +280,44 @@
         "mock": 5
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:critical#e-60105cea37d91c61",
+          "text": "Regulatory authorities now enforce “human-AI co-diagnosis” – requiring doctor confirmation for critical cases.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-z20-alliance-2025-08-senior-three-first-joint-exam",
+            "paperTitle": "Z20⁺名校联盟（浙江省名校新高考研究联盟）2026届高三第一次联考英语试题",
+            "groupId": "group:paper-mock-zhejiang-z20-alliance-2025-08-senior-three-first-joint-exam:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-zhejiang-z20-alliance-2025-08-senior-three-first-joint-exam:reading-d:8",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 95,
+            "end": 103
+          }
+        },
+        {
+          "exampleId": "w:critical#e-40ec5e490dea2327",
+          "text": "Maya had already identified a critical fault in traditional fog-collecting mesh nets (网状网): they frequently became blocked by the very water drops they caught, which severely reduced their effectiveness.",
+          "source": {
+            "paperId": "paper-mock-shandong-jinan-2026-04-second-mock",
+            "paperTitle": "济南市2026届高三第二次模拟考试英语试题卷",
+            "groupId": "group:paper-mock-shandong-jinan-2026-04-second-mock:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-jinan-2026-04-second-mock:reading-b:2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 30,
+            "end": 38
+          }
+        }
+      ]
     },
     {
       "senseId": "w:critical#s-new-e5dc64e80784acda",
@@ -303,8 +340,8 @@
       "reason": "物理或运动专门义"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-27",
+  "version": 5,
+  "updatedAt": "2026-12-28",
   "relatedPhrases": [
     "w:critical-mass"
   ]

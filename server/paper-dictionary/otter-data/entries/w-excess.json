@@ -55,7 +55,44 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:excess#e-2ff07e5c894f86a3",
+          "text": "You can also automate shutoffs and create a weekly schedule to avoid excess energy use.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-beidouxing-alliance-2026-05-second-semester-stage-exam",
+            "paperTitle": "2025-2026学年第二学期浙江北斗星盟阶段性考试 高三年级英语学科试题",
+            "groupId": "group:paper-mock-zhejiang-beidouxing-alliance-2026-05-second-semester-stage-exam:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-zhejiang-beidouxing-alliance-2026-05-second-semester-stage-exam:reading-a:4",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 69,
+            "end": 75
+          }
+        },
+        {
+          "exampleId": "w:excess#e-aead33919331ea3f",
+          "text": "(That relationship isn’t straightforward either, though; studies have shown that removing this “excess” fat doesn’t improve metabolic health.)",
+          "source": {
+            "paperId": "paper-mock-hunan-jiuxiao-2025-m1",
+            "paperTitle": "湖南省2025届高三九校联盟第一次联考英语",
+            "groupId": "group:paper-mock-hunan-jiuxiao-2025-m1:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-hunan-jiuxiao-2025-m1:reading-c:3",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 96,
+            "end": 102
+          }
+        }
+      ]
     },
     {
       "senseId": "w:excess#s2",
@@ -72,6 +109,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-23"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

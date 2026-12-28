@@ -50,10 +50,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:food-related#e-9186e6faee2e8c7f",
+          "text": "For example, if you learn food-related words, try reading an English recipe to see how they’re used.",
+          "source": {
+            "paperId": "paper-mock-zj-hangzhou2-2026-mar",
+            "paperTitle": "杭州二中高三年级2026年3月月考",
+            "groupId": "group:paper-mock-zj-hangzhou2-2026-mar:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-zj-hangzhou2-2026-mar:seven-choices:2",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 26,
+            "end": 38
+          }
+        },
+        {
+          "exampleId": "w:food-related#e-266b3ac96ef0c7be",
+          "text": "In place of those books, I displayed home-style cookbooks, stories about street food, and food-related picture books for children.",
+          "source": {
+            "paperId": "paper-mock-zj-taizhou-2026-m2",
+            "paperTitle": "台州市2026届高三第二次教学质量评估试题",
+            "groupId": "group:paper-mock-zj-taizhou-2026-m2:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-zj-taizhou-2026-m2:reading-b:2",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 90,
+            "end": 102
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

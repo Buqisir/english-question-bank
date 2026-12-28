@@ -251,7 +251,26 @@
         "mock": 5
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:tough#e-98c41981e47c4952",
+          "text": "One year after the fast-moving Eaton and Palisades Fires destroyed more than 16,000 structures in Los Angeles, California is drafting the toughest statewide rules in the country for vegetation.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-2026-02-gaosan-fanxiao-liankao",
+            "paperTitle": "2025-2026学年第二学期浙南名校、七彩阳光、精诚联盟、金兰教育高三返校联考英语学科试题卷",
+            "groupId": "group:paper-mock-zhejiang-2026-02-gaosan-fanxiao-liankao:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-zhejiang-2026-02-gaosan-fanxiao-liankao:reading-d:2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 138,
+            "end": 146
+          }
+        }
+      ]
     },
     {
       "senseId": "w:tough#s6",
@@ -273,7 +292,7 @@
       "reason": "少见或非正式"
     }
   ],
-  "version": 4,
+  "version": 5,
   "updatedAt": "2026-12-28",
   "relatedPhrases": [
     "w:tough-it-out"

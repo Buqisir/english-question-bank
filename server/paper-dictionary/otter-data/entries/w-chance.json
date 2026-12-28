@@ -275,7 +275,26 @@
         "mock": 2
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:chance#e-1c723d3ce936e3fb",
+          "text": "That chance encounter sparked __60__ one-of-a-kind interest in Chinese culture.",
+          "source": {
+            "paperId": "paper-mock-zj-qiangji-2026-mar",
+            "paperTitle": "浙江强基联盟2026年3月高三联考",
+            "groupId": "group:paper-mock-zj-qiangji-2026-mar:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-mock-zj-qiangji-2026-mar:grammar-fill:3",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 5,
+            "end": 11
+          }
+        }
+      ]
     },
     {
       "senseId": "w:chance#s7",
@@ -343,8 +362,8 @@
       "reason": "专名、俚语或少见用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

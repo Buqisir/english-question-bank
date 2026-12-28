@@ -57,8 +57,8 @@
       "tags": []
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-12-23",
+  "version": 3,
+  "updatedAt": "2026-12-28",
   "headword": "open up",
   "senses": [
     {
@@ -388,7 +388,44 @@
       "origin": "dictionary",
       "folded": true,
       "legacySenseIds": [],
-      "examples": [],
+      "examples": [
+        {
+          "exampleId": "w:open-up#e-5bb53d128993dc7d",
+          "text": "In the 1980s, in the early years of China’s reform and opening-up, Bart Dessein, then a young student in Belgium, got to know the term and became deeply interested in what was still in the West a mysterious oriental land.",
+          "source": {
+            "paperId": "paper-mock-liaoning-shenyang-2026-01-senior-three-teaching-quality-monitoring-first",
+            "paperTitle": "2026年沈阳市高中三年级教学质量监测（一）英语试卷",
+            "groupId": "group:paper-mock-liaoning-shenyang-2026-01-senior-three-teaching-quality-monitoring-first:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-10",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 55,
+            "end": 65
+          }
+        },
+        {
+          "exampleId": "w:open-up#e-83c516dd3f69878a",
+          "text": "Over the past four decades, it __57__ (become) a lively global trade center, illustrating China’s rapid economic growth and opening-up.",
+          "source": {
+            "paperId": "paper-mock-henan-zhengzhou-2026-04-second",
+            "paperTitle": "郑州市2026年高中毕业年级第二次质量预测英语试题",
+            "groupId": "group:paper-mock-henan-zhengzhou-2026-04-second:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-mock-henan-zhengzhou-2026-04-second:grammar-fill:2",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 124,
+            "end": 134
+          }
+        }
+      ],
       "counts": {
         "gaokao": 0,
         "mock": 0

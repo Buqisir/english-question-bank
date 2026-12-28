@@ -30,8 +30,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-12-19",
+  "version": 2,
+  "updatedAt": "2026-12-28",
   "headword": "in the presence of",
   "senses": [
     {
@@ -41,7 +41,44 @@
       "origin": "dictionary",
       "folded": true,
       "legacySenseIds": [],
-      "examples": [],
+      "examples": [
+        {
+          "exampleId": "w:in-the-presence-of#e-dabd0ff425660685",
+          "text": "Breathtaking views of the lowlands of Carlow can be enjoyed in the presence of welcoming guides from local walking clubs.",
+          "source": {
+            "paperId": "paper-gaokao-2024-ii",
+            "paperTitle": "2024年普通高等学校招生全国统一考试英语（新课标II卷）",
+            "groupId": "group:paper-gaokao-2024-ii:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2024-ii:reading-a:14",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 60,
+            "end": 78
+          }
+        },
+        {
+          "exampleId": "w:in-the-presence-of#e-4a04a9fb9b49af69",
+          "text": "The wildlife of Galápagos is legendary for being without fear in the presence of humans.",
+          "source": {
+            "paperId": "paper-mock-liaoning-dalian-2026-01-senior-three-basic-knowledge-and-skills-exam",
+            "paperTitle": "2026年大连市高三双基模拟考试 高三年级英语试卷",
+            "groupId": "group:paper-mock-liaoning-dalian-2026-01-senior-three-basic-knowledge-and-skills-exam:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-liaoning-dalian-2026-01-senior-three-basic-knowledge-and-skills-exam:reading-a:2",
+              "sentence": 5
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 62,
+            "end": 80
+          }
+        }
+      ],
       "counts": {
         "gaokao": 0,
         "mock": 0

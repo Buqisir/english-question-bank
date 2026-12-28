@@ -41,7 +41,7 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 2,
+  "version": 3,
   "updatedAt": "2026-12-28",
   "headword": "fast forward",
   "senses": [
@@ -99,7 +99,26 @@
       "origin": "dictionary",
       "folded": true,
       "legacySenseIds": [],
-      "examples": [],
+      "examples": [
+        {
+          "exampleId": "w:fast-forward#e-80ee4d4ac9c5c3ac",
+          "text": "They both watched a 10-minute video without the option to switch or fast-forward and then had a 10-minute period where they could switch between seven 5-minute videos.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-jiangzhewan-2024-10",
+            "paperTitle": "2024年10月江浙皖高中（县中）发展共同体高三联考英语试题",
+            "groupId": "group:paper-mock-zhejiang-jiangzhewan-2024-10:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-zhejiang-jiangzhewan-2024-10:reading-d:3",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 68,
+            "end": 80
+          }
+        }
+      ],
       "counts": {
         "gaokao": 0,
         "mock": 0

@@ -28,8 +28,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-12-19",
+  "version": 2,
+  "updatedAt": "2026-12-28",
   "headword": "ahead of time",
   "senses": [
     {
@@ -39,7 +39,44 @@
       "origin": "dictionary",
       "folded": true,
       "legacySenseIds": [],
-      "examples": [],
+      "examples": [
+        {
+          "exampleId": "w:ahead-of-time#e-befe0fc8cf265317",
+          "text": "After all, the brain processes stress ahead of time.",
+          "source": {
+            "paperId": "paper-mock-zj-2026-xinzhendi-2",
+            "paperTitle": "浙江省新阵地教育联盟2026届第二次联考",
+            "groupId": "group:paper-mock-zj-2026-xinzhendi-2:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-zj-2026-xinzhendi-2:seven-choices:5",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 38,
+            "end": 51
+          }
+        },
+        {
+          "exampleId": "w:ahead-of-time#e-e06008f652dc2e91",
+          "text": "However, if you wish to book your tickets well ahead of time, go to the booking page of Golden Pass Express: https://www.gpx.swiss/en/.",
+          "source": {
+            "paperId": "paper-mock-hebei-shijiazhuang-2025-11-senior-three-teaching-quality-baseline-test",
+            "paperTitle": "石家庄市2026届普通高中学校毕业年级教学质量摸底检测 英语学科 试题卷",
+            "groupId": "group:paper-mock-hebei-shijiazhuang-2025-11-senior-three-teaching-quality-baseline-test:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-hebei-shijiazhuang-2025-11-senior-three-teaching-quality-baseline-test:reading-a:13",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 47,
+            "end": 60
+          }
+        }
+      ],
       "counts": {
         "gaokao": 0,
         "mock": 0

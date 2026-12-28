@@ -70,10 +70,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:advertiser#e-8fb7b65554ad32fa",
+          "text": "Let us remember that advertisers are well aware of the way our minds work, and they can easily make us purchase what we may later regret buying.",
+          "source": {
+            "paperId": "paper-mock-hunan-zhuzhou-2026-01-first",
+            "paperTitle": "株洲市2026届高三年级教学质量统一检测",
+            "groupId": "group:paper-mock-hunan-zhuzhou-2026-01-first:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-hunan-zhuzhou-2026-01-first:reading-a:4",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 21,
+            "end": 32
+          }
+        },
+        {
+          "exampleId": "w:advertiser#e-5dc87ac7a238a9b0",
+          "text": "Today and every day we are the targets of advertisers, fundraisers and politicians trying to persuade us to buy something, do something or think a certain way.",
+          "source": {
+            "paperId": "paper-mock-anhui-jiangnan10-2025-m1",
+            "paperTitle": "2025届安徽省江南十校高三下学期第一次联考英语",
+            "groupId": "group:paper-mock-anhui-jiangnan10-2025-m1:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-anhui-jiangnan10-2025-m1:reading-d:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 42,
+            "end": 53
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-23"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

@@ -428,7 +428,44 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:challenge#e-b5f6123c9a7e337a",
+          "text": "After a few more mountain climbing attempts, I declared, “I will challenge the Hero’s Route” It was a demanding 20-kilometer trail（小径）across several high peaks, a test of “heroes.”",
+          "source": {
+            "paperId": "paper-mock-guangdong-2025-12-second-joint-survey",
+            "paperTitle": "广东省2026届普通高中毕业班第二次调研考试英语",
+            "groupId": "group:paper-mock-guangdong-2025-12-second-joint-survey:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangdong-2025-12-second-joint-survey:writing-continuation:3",
+              "sentence": 5
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 65,
+            "end": 74
+          }
+        },
+        {
+          "exampleId": "w:challenge#e-9b45e3b7c188c29f",
+          "text": "The character of Ne Zha, a rebellious boy who challenges fate __62__ (brave), showcases universal struggles and aspirations.",
+          "source": {
+            "paperId": "paper-mock-sichuan-leshan-zigong-yibin-2025-m2",
+            "paperTitle": "四川省宜宾、自贡、乐山等三市普通高中2022级第二次诊断性测试英语",
+            "groupId": "group:paper-mock-sichuan-leshan-zigong-yibin-2025-m2:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-mock-sichuan-leshan-zigong-yibin-2025-m2:grammar-fill:4",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 46,
+            "end": 56
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [
@@ -437,7 +474,7 @@
       "reason": "法律、军事或狩猎专门用法"
     }
   ],
-  "version": 4,
+  "version": 5,
   "updatedAt": "2026-12-28",
   "relatedPhrases": [
     "w:rise-to-the-challenge",

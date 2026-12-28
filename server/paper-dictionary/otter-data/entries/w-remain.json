@@ -328,7 +328,44 @@
         "mock": 3
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:remain#e-7dd5dad2a8028d92",
+          "text": "Analyses of unmatched sequences from ancient human remains have revealed, however, that outbreaks of plague were occurring 5,000 years ago.",
+          "source": {
+            "paperId": "paper-mock-hubei-wuhan-2026-05-senior-three-may-survey-exam",
+            "paperTitle": "2026届武汉市高三五月调研考试英语试题卷",
+            "groupId": "group:paper-mock-hubei-wuhan-2026-05-senior-three-may-survey-exam:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-hubei-wuhan-2026-05-senior-three-may-survey-exam:reading-d:4",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 51,
+            "end": 58
+          }
+        },
+        {
+          "exampleId": "w:remain#e-fa83101bee217b68",
+          "text": "Instead of relying on ancient remains, researchers made use of modern human DNA from the 1,000 Genomes Project.",
+          "source": {
+            "paperId": "paper-mock-shandong-jining-2026-04-second-mock",
+            "paperTitle": "济宁市2026年高考第二次模拟考试英语试题",
+            "groupId": "group:paper-mock-shandong-jining-2026-04-second-mock:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-jining-2026-04-second-mock:reading-c:3",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 30,
+            "end": 37
+          }
+        }
+      ]
     },
     {
       "senseId": "w:remain#s6",
@@ -453,7 +490,7 @@
     }
   ],
   "droppedSenses": [],
-  "version": 5,
+  "version": 6,
   "updatedAt": "2026-12-28",
   "relatedPhrases": [
     "w:remain-to-be-seen"

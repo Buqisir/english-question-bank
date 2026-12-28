@@ -37,8 +37,8 @@
       ]
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-12-23",
+  "version": 2,
+  "updatedAt": "2026-12-28",
   "headword": "ocean current",
   "senses": [
     {
@@ -48,7 +48,44 @@
       "origin": "dictionary",
       "folded": true,
       "legacySenseIds": [],
-      "examples": [],
+      "examples": [
+        {
+          "exampleId": "w:ocean-current#e-cce87ce8d77dda0f",
+          "text": "Floating pieces of Arctic sea ice rolled into complicated patterns as ocean currents carried them south along Greenland’s east coast in spring 2024.",
+          "source": {
+            "paperId": "paper-mock-fujian-fuzhou-2025-m1",
+            "paperTitle": "福州市2024-2025学年高三年级第一次质量检测英语",
+            "groupId": "group:paper-mock-fujian-fuzhou-2025-m1:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-fuzhou-2025-m1:reading-c:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 70,
+            "end": 84
+          }
+        },
+        {
+          "exampleId": "w:ocean-current#e-a475999cd74d0eff",
+          "text": "Magellanic penguins change their strategy for navigating home based on the strength of ocean currents: swimming almost straight back to their colonies (栖息地) in calm waters, but following currents when they are strong – traveling farther but conserving energy, researchers report in PLOS Biology.",
+          "source": {
+            "paperId": "paper-mock-shandong-jiuwu-2026-sep-opening",
+            "paperTitle": "2026届全国九五高中协作体高三上学期开学质量检测英语",
+            "groupId": "group:paper-mock-shandong-jiuwu-2026-sep-opening:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-jiuwu-2026-sep-opening:reading-c:1",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 87,
+            "end": 101
+          }
+        }
+      ],
       "counts": {
         "gaokao": 0,
         "mock": 0

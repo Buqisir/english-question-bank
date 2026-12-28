@@ -30,8 +30,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-12-19",
+  "version": 2,
+  "updatedAt": "2026-12-28",
   "headword": "in an effort to",
   "senses": [
     {
@@ -41,7 +41,44 @@
       "origin": "dictionary",
       "folded": true,
       "legacySenseIds": [],
-      "examples": [],
+      "examples": [
+        {
+          "exampleId": "w:in-an-effort-to#e-2426c9c1e118d785",
+          "text": "In an effort to counteract global warming, scientists are exploring techniques for converting atmospheric CO₂ into carbonate minerals, essentially turning carbon into stone.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-04-eighth",
+            "paperTitle": "巴蜀中学2026届高考适应性月考卷（八）",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-04-eighth:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:7",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 0,
+            "end": 15
+          }
+        },
+        {
+          "exampleId": "w:in-an-effort-to#e-97aa51aea01f5889",
+          "text": "In an effort to copy this routine, Manny had invested some time preparing his lesson and was ready to begin.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-11-fourth",
+            "paperTitle": "巴蜀中学2026届高考适应性月考卷（四）英语",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-11-fourth:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:writing-continuation:5",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 0,
+            "end": 15
+          }
+        }
+      ],
       "counts": {
         "gaokao": 0,
         "mock": 0

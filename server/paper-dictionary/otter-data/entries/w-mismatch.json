@@ -88,24 +88,6 @@
       "folded": true,
       "examples": [
         {
-          "exampleId": "w:mismatch#e-2abecfc4d4c92c93",
-          "text": "But as we’ve reshaped the world around us, dramatically reducing the cost and effort involved in obtaining calories, we still have the same brains we had thousands of years ago, and this mismatch is at the heart of why so many of us struggle to resist tempting foods that we know we shouldn’t eat.",
-          "source": {
-            "paperId": "paper-gaokao-2024-zhejiang-jan",
-            "paperTitle": "2024年1月浙江高考英语",
-            "groupId": "group:paper-gaokao-2024-zhejiang-jan:reading-d",
-            "locator": {
-              "paragraphId": "block:paper-gaokao-2024-zhejiang-jan:reading-d:3",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 187,
-            "end": 195
-          }
-        },
-        {
           "exampleId": "w:mismatch#e-75cab35a75941fff",
           "text": "The core problem of “OpenClaw” lies in a dangerous capability mismatch.",
           "source": {
@@ -122,6 +104,24 @@
             "start": 62,
             "end": 70
           }
+        },
+        {
+          "exampleId": "w:mismatch#e-2abecfc4d4c92c93",
+          "text": "But as we’ve reshaped the world around us, dramatically reducing the cost and effort involved in obtaining calories, we still have the same brains we had thousands of years ago, and this mismatch is at the heart of why so many of us struggle to resist tempting foods that we know we shouldn’t eat.",
+          "source": {
+            "paperId": "paper-gaokao-2024-zhejiang-jan",
+            "paperTitle": "2024年1月浙江高考英语",
+            "groupId": "group:paper-gaokao-2024-zhejiang-jan:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2024-zhejiang-jan:reading-d:3",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 187,
+            "end": 195
+          }
         }
       ]
     },
@@ -136,10 +136,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:mismatch#e-5d892a42e3f4570e",
+          "text": "Settled on the floor, I presented my hand-me-down doll – a figure with unbending legs, dated hair, faded fabrics, and mismatched shoes.",
+          "source": {
+            "paperId": "paper-mock-shandong-weifang-2026-02-first",
+            "paperTitle": "潍坊市2026届高考第一次模拟考试 英语",
+            "groupId": "group:paper-mock-shandong-weifang-2026-02-first:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-weifang-2026-02-first:writing-continuation:3",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 118,
+            "end": 128
+          }
+        },
+        {
+          "exampleId": "w:mismatch#e-53fee31a0dbd587a",
+          "text": "What began as a simple room with uneven floorboards and mismatched walls has become a lively math space under Hagan’s care.",
+          "source": {
+            "paperId": "paper-mock-fujian-quanzhou-2025-09-first-quality-check",
+            "paperTitle": "泉州市2026届高中毕业班质量监测（一）高三英语",
+            "groupId": "group:paper-mock-fujian-quanzhou-2025-09-first-quality-check:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-quanzhou-2025-09-first-quality-check:reading-b:4",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 56,
+            "end": 66
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 2,
+  "version": 3,
   "updatedAt": "2026-12-28"
 }

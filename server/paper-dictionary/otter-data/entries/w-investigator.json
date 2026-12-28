@@ -70,10 +70,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:investigator#e-e1a05c9d41109e0c",
+          "text": "PulseNet enables investigators to identify eight illness-causing pathogens and discover outbreak clusters（组） in near real-time.",
+          "source": {
+            "paperId": "paper-mock-zj-jinhua-2026-apr-m2",
+            "paperTitle": "金华十校2026年4月高三模拟考试",
+            "groupId": "group:paper-mock-zj-jinhua-2026-apr-m2:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-zj-jinhua-2026-apr-m2:reading-c:4",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 17,
+            "end": 30
+          }
+        },
+        {
+          "exampleId": "w:investigator#e-94fd0cbdcafdf460",
+          "text": "“Simple objects, like tubes, can give rise to complex and functional behavior, provided we understand how to take advantage of the underlying physics,” says principal investigator Bas Overvelde.",
+          "source": {
+            "paperId": "paper-mock-fj-2026-m1-v2",
+            "paperTitle": "全国名校联盟2026届高三联合开学摸底考试",
+            "groupId": "group:paper-mock-fj-2026-m1-v2:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-fj-2026-m1-v2:reading-d:4",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 167,
+            "end": 179
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-22"
+  "version": 3,
+  "updatedAt": "2026-12-28"
 }

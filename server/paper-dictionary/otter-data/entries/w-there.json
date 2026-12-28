@@ -283,7 +283,26 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:there#e-138e0d08fa7b3025",
+          "text": "“Easy there, son,” he said firmly, “The soup deserves your whole heart, so does the moment with all of us.”",
+          "source": {
+            "paperId": "paper-mock-shandong-qingdao-2026-sep-opening",
+            "paperTitle": "青岛市2026届高三上学期开学考试英语",
+            "groupId": "group:paper-mock-shandong-qingdao-2026-sep-opening:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-qingdao-2026-sep-opening:writing-continuation:6",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 6,
+            "end": 11
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [
@@ -292,8 +311,8 @@
       "reason": "拼写错误"
     }
   ],
-  "version": 6,
-  "updatedAt": "2026-12-26",
+  "version": 7,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

@@ -50,8 +50,8 @@
       "tags": []
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-12-15",
+  "version": 4,
+  "updatedAt": "2026-12-28",
   "headword": "leave (sth) over",
   "senses": [
     {
@@ -152,7 +152,44 @@
       "origin": "dictionary",
       "folded": true,
       "legacySenseIds": [],
-      "examples": [],
+      "examples": [
+        {
+          "exampleId": "w:leave-over#e-db07f906b33752dc",
+          "text": "Let’s try making pizza with the chicken left over from yesterday.",
+          "source": {
+            "paperId": "paper-mock-cq-nankai-2026-03-sixth-quality-test",
+            "paperTitle": "重庆市高2026届高三第六次质量检测",
+            "groupId": "group:paper-mock-cq-nankai-2026-03-sixth-quality-test:listening.short-dialogue",
+            "locator": {
+              "paragraphId": "listening-text-2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 40,
+            "end": 49
+          }
+        },
+        {
+          "exampleId": "w:leave-over#e-eff58aee7477c68f",
+          "text": "I might have some balls left over.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-qicai-alliance-2025-08-senior-three-return-school-exam",
+            "paperTitle": "2025学年第一学期浙江省七彩阳光新高考研究联盟返校联考 高三英语试题",
+            "groupId": "group:paper-mock-zhejiang-qicai-alliance-2025-08-senior-three-return-school-exam:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-9",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 24,
+            "end": 33
+          }
+        }
+      ],
       "counts": {
         "gaokao": 0,
         "mock": 0

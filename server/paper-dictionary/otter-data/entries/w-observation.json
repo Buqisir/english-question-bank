@@ -72,24 +72,6 @@
       "folded": true,
       "examples": [
         {
-          "exampleId": "w:observation#e-3b8638ca5135af27",
-          "text": "“With the rise of technology it is easy for people to make observations of different species with the aid of a mobile application,” said Barnabas Daru, who is lead author of the study and assistant professor of biology in the Stanford School of Humanities and Sciences.",
-          "source": {
-            "paperId": "paper-gaokao-2024-i",
-            "paperTitle": "2024年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
-            "groupId": "group:paper-gaokao-2024-i:reading-d",
-            "locator": {
-              "paragraphId": "block:paper-gaokao-2024-i:reading-d:2",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 59,
-            "end": 71
-          }
-        },
-        {
           "exampleId": "w:observation#e-1955e061ce5056d1",
           "text": "Her focus shifted decisively from observation to direct action.",
           "source": {
@@ -105,6 +87,24 @@
           "target": {
             "start": 34,
             "end": 45
+          }
+        },
+        {
+          "exampleId": "w:observation#e-3b8638ca5135af27",
+          "text": "“With the rise of technology it is easy for people to make observations of different species with the aid of a mobile application,” said Barnabas Daru, who is lead author of the study and assistant professor of biology in the Stanford School of Humanities and Sciences.",
+          "source": {
+            "paperId": "paper-gaokao-2024-i",
+            "paperTitle": "2024年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2024-i:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2024-i:reading-d:2",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 59,
+            "end": 71
           }
         }
       ]
@@ -161,6 +161,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
+  "version": 3,
   "updatedAt": "2026-12-28"
 }

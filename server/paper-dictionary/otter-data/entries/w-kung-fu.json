@@ -55,6 +55,24 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:kung-fu#e-98258e53447ed049",
+          "text": "However, it was still Unitree that provided the stand-out performance, a complex martial arts routine in __63__ the robots performance was cheered on by yellow-clad “kung fu kids” who then joined in.",
+          "source": {
+            "paperId": "paper-mock-import-20261026-n085",
+            "paperTitle": "苏北七市（南通 泰州 扬州 淮安 徐州 宿迁 连云港）2026届高三第二次调研测试 英语试题卷",
+            "groupId": "group:paper-mock-import-20261026-n085:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-mock-import-20261026-n085:grammar-fill:4",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 166,
+            "end": 173
+          }
+        },
+        {
           "exampleId": "w:kung-fu#e-41956b89fc57f54e",
           "text": "I’m glad to know that you’ve come China to learn kung fu in a school in my hometown.",
           "source": {
@@ -115,6 +133,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

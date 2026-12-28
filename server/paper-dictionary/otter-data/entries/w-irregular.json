@@ -48,10 +48,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:irregular#e-b4733fa862a2491f",
+          "text": "The end result is a sensor that is thin, soft and flexible, making it easy to adapt to irregular surfaces, such as the human body.",
+          "source": {
+            "paperId": "paper-mock-guangdong-shenzhen-2025-02-first",
+            "paperTitle": "2025年深圳市高三年级第一次调研考试英语",
+            "groupId": "group:paper-mock-guangdong-shenzhen-2025-02-first:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangdong-shenzhen-2025-02-first:reading-d:5",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 87,
+            "end": 96
+          }
+        },
+        {
+          "exampleId": "w:irregular#e-08286a994f27eb3e",
+          "text": "The pressure of delivering perfect photos, the irregular income, and the competition in the photography world tested my patience.",
+          "source": {
+            "paperId": "paper-mock-hunan-new-gaokao-teaching-research-alliance-2025-04-second-joint-exam",
+            "paperTitle": "2025届新高考教学教研联盟高三第二次联考 英语试题卷",
+            "groupId": "group:paper-mock-hunan-new-gaokao-teaching-research-alliance-2025-04-second-joint-exam:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-10",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 47,
+            "end": 56
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

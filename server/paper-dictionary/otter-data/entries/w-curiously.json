@@ -63,7 +63,26 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:curiously#e-77e043620ee249b8",
+          "text": "Curiously, I got out of the car and made my way toward it.",
+          "source": {
+            "paperId": "paper-mock-shandong-weifang-2025-m1",
+            "paperTitle": "2025届潍坊一模",
+            "groupId": "group:paper-mock-shandong-weifang-2025-m1:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-weifang-2025-m1:writing-continuation:5",
+              "sentence": 6
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 0,
+            "end": 9
+          }
+        }
+      ]
     },
     {
       "senseId": "w:curiously#s2",
@@ -80,6 +99,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

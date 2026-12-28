@@ -37,8 +37,8 @@
       ]
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-12-23",
+  "version": 2,
+  "updatedAt": "2026-12-28",
   "headword": "special offer",
   "senses": [
     {
@@ -48,7 +48,26 @@
       "origin": "dictionary",
       "folded": true,
       "legacySenseIds": [],
-      "examples": [],
+      "examples": [
+        {
+          "exampleId": "w:special-offer#e-8cb9467f2a4f919d",
+          "text": "Who knows, perhaps some of the more forward-looking __65__ (one) may yet come out with a whole range of “just for you” pack sizes with special offers as well.",
+          "source": {
+            "paperId": "paper-gaokao-2024-zhejiang-jan",
+            "paperTitle": "2024年1月浙江高考英语",
+            "groupId": "group:paper-gaokao-2024-zhejiang-jan:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2024-zhejiang-jan:grammar-fill:6",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 135,
+            "end": 149
+          }
+        }
+      ],
       "counts": {
         "gaokao": 0,
         "mock": 0

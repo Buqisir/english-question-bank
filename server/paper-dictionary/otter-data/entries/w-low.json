@@ -223,7 +223,44 @@
         "mock": 6
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:low#e-b52f45e79e33e973",
+          "text": "“This is all my fault,” he said, his head hung low.",
+          "source": {
+            "paperId": "paper-mock-henan-four-cities-2026-01",
+            "paperTitle": "河南省洛阳、许昌、平顶山、济源四市2025—2026学年高三年级第二次质量检测英语试题",
+            "groupId": "group:paper-mock-henan-four-cities-2026-01:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-henan-four-cities-2026-01:writing-continuation:5",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 47,
+            "end": 50
+          }
+        },
+        {
+          "exampleId": "w:low#e-490dff09e9094bf6",
+          "text": "When that line reached a certain point, the hawk would launch an attack, flying low along the sidewalk, hidden by the line of waiting cars.",
+          "source": {
+            "paperId": "paper-mock-shandong-yantai-2026-01-senior-three-first-semester-final-academic-quality-diagnosis",
+            "paperTitle": "烟台市2025—2026学年度第一学期期末学业质量水平诊断 高三英语",
+            "groupId": "group:paper-mock-shandong-yantai-2026-01-senior-three-first-semester-final-academic-quality-diagnosis:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-yantai-2026-01-senior-three-first-semester-final-academic-quality-diagnosis:reading-d:2",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 80,
+            "end": 83
+          }
+        }
+      ]
     },
     {
       "senseId": "w:low#s6",
@@ -258,8 +295,8 @@
       "reason": "罕见同形词"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-28",
   "relatedPhrases": [
     "w:high-and-low"
   ]

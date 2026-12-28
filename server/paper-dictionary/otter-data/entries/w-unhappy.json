@@ -126,10 +126,29 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:unhappy#e-2c46c1cfdb1e21a4",
+          "text": "As Vicentini notes, a practical standard must find a balance between competing interests, and “everybody equally unhappy is good enough,” since aiming for perfect agreement is simply not realistic.",
+          "source": {
+            "paperId": "paper-mock-shandong-zibo-2026-03-first",
+            "paperTitle": "淄博市2025-2026学年度高三模拟考试英语试题",
+            "groupId": "group:paper-mock-shandong-zibo-2026-03-first:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-zibo-2026-03-first:seven-choices:6",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 120,
+            "end": 127
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 2,
+  "version": 3,
   "updatedAt": "2026-12-28"
 }

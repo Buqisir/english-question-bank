@@ -26,8 +26,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-28",
   "headword": "at most",
   "senses": [
     {
@@ -40,6 +40,24 @@
         "w:most#s9"
       ],
       "examples": [
+        {
+          "exampleId": "w:at-most#e-00223dc1c94f0416",
+          "text": "Mom said I could watch TV or online videos for at most an hour every day.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-zhenan-alliance-2025-10-joint-exam",
+            "paperTitle": "2025-2026学年第一学期浙南名校联盟十月联考英语学科试题卷",
+            "groupId": "group:paper-mock-zhejiang-zhenan-alliance-2025-10-joint-exam:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-7",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 47,
+            "end": 54
+          }
+        },
         {
           "exampleId": "w:at-most#e-2cffe13707ceaf2f",
           "text": "If an oven consumes 200 units of energy, how much can the air fryer save at most?",

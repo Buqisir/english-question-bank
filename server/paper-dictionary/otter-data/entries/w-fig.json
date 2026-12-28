@@ -55,7 +55,26 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:fig#e-6543918db07e56a3",
+          "text": "Figs have more fiber than many other dried fruits, and they supply a decent amount of calcium.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-z20-alliance-2024-12-senior-three-second-joint-exam",
+            "paperTitle": "Z20名校联盟（浙江省名校新高考研究联盟）2025届高三第二次联考",
+            "groupId": "group:paper-mock-zhejiang-z20-alliance-2024-12-senior-three-second-joint-exam:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-zhejiang-z20-alliance-2024-12-senior-three-second-joint-exam:reading-a:7",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 0,
+            "end": 4
+          }
+        }
+      ]
     },
     {
       "senseId": "w:fig#s2",
@@ -72,6 +91,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-23"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

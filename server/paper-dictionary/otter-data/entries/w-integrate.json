@@ -145,7 +145,44 @@
         "mock": 2
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:integrate#e-1eed13a19b7bd93a",
+          "text": "While it helps people integrate into groups, balancing mimicry with self-identity is crucial to avoiding losing oneself in social interactions.",
+          "source": {
+            "paperId": "paper-mock-zj-taizhou-2026-m2",
+            "paperTitle": "台州市2026届高三第二次教学质量评估试题",
+            "groupId": "group:paper-mock-zj-taizhou-2026-m2:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-zj-taizhou-2026-m2:reading-d:4",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 22,
+            "end": 31
+          }
+        },
+        {
+          "exampleId": "w:integrate#e-7545504cad691d9d",
+          "text": "The very nebulous (模糊的) rules around kids tables at holiday events made me wonder whether these separate areas are really the best way to integrate pint-sized guests into a festive party, so I decided to ask a group of experts about whether they recommend these arrangements for kids of all ages.",
+          "source": {
+            "paperId": "paper-mock-hunan-new-gaokao-teaching-research-alliance-2025-04-second-joint-exam",
+            "paperTitle": "2025届新高考教学教研联盟高三第二次联考 英语试题卷",
+            "groupId": "group:paper-mock-hunan-new-gaokao-teaching-research-alliance-2025-04-second-joint-exam:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-hunan-new-gaokao-teaching-research-alliance-2025-04-second-joint-exam:seven-choices:2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 138,
+            "end": 147
+          }
+        }
+      ]
     },
     {
       "senseId": "w:integrate#s3",
@@ -171,7 +208,44 @@
       },
       "origin": "dictionary",
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:integrate#e-792f6454199927d3",
+          "text": "The researchers were trialing an integrated approach that uses satellite radar and electrical resistivity tomography (ERT).",
+          "source": {
+            "paperId": "paper-mock-zhejiang-hangzhou-2026-april-three-province-joint-exam",
+            "paperTitle": "南京师范大学附中、杭州二中、长郡中学三校2026年三省联考英语试题",
+            "groupId": "group:paper-mock-zhejiang-hangzhou-2026-april-three-province-joint-exam:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-zhejiang-hangzhou-2026-april-three-province-joint-exam:reading-d:3",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 33,
+            "end": 43
+          }
+        },
+        {
+          "exampleId": "w:integrate#e-dde20564a1527717",
+          "text": "The key is reimagining cities as integrated ecosystems.",
+          "source": {
+            "paperId": "paper-mock-zj-wenzhou-2026-m1",
+            "paperTitle": "温州市普通高中2026届高三第一次适应性考试",
+            "groupId": "group:paper-mock-zj-wenzhou-2026-m1:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-zj-wenzhou-2026-m1:reading-c:5",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 33,
+            "end": 43
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [
@@ -180,6 +254,6 @@
       "reason": "数学专门用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-12-20"
+  "version": 4,
+  "updatedAt": "2026-12-28"
 }

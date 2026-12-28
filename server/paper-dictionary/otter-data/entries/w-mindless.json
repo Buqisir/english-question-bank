@@ -63,7 +63,44 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:mindless#e-36dd56bdb7dbb21f",
+          "text": "Eating alone, especially in front of the TV or computer, often leads to mindless overeating.",
+          "source": {
+            "paperId": "paper-gaokao-2024-national-a",
+            "paperTitle": "2024 年普通高等学校招生全国统一考试英语（全国甲卷）",
+            "groupId": "group:paper-gaokao-2024-national-a:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2024-national-a:seven-choices:3",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 72,
+            "end": 80
+          }
+        },
+        {
+          "exampleId": "w:mindless#e-556f049361ab6b2d",
+          "text": "In these chapters, I examine issues such as the importance of solitude（独处）and the necessity of cultivating high-quality leisure to replace the time most now spend on mindless device use.",
+          "source": {
+            "paperId": "paper-gaokao-2023-i",
+            "paperTitle": "2023年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2023-i:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2023-i:reading-c:5",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 166,
+            "end": 174
+          }
+        }
+      ]
     },
     {
       "senseId": "w:mindless#s2",
@@ -80,6 +117,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

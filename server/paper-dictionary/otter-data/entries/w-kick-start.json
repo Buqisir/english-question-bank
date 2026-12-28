@@ -108,7 +108,44 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:kick-start#e-3b8227c39efa53f9",
+          "text": "These gentle, lovely gatekeepers welcomed her and kick-started what was to be a trip Ginni would never forget.",
+          "source": {
+            "paperId": "paper-gaokao-2022-national-a",
+            "paperTitle": "2022年普通高等学校招生全国统一考试英语（全国甲卷）",
+            "groupId": "group:paper-gaokao-2022-national-a:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2022-national-a:reading-c:1",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 50,
+            "end": 62
+          }
+        },
+        {
+          "exampleId": "w:kick-start#e-0b99b4c8b4e4d7e0",
+          "text": "ZihFit, located in the coastal beauty of Zihuatanejo, Mexico, invites you to set out on a transformational wellness retreat（静居处）designed to kickstart your health journey for 2026.",
+          "source": {
+            "paperId": "paper-mock-import-20261026-n085",
+            "paperTitle": "苏北七市（南通 泰州 扬州 淮安 徐州 宿迁 连云港）2026届高三第二次调研测试 英语试题卷",
+            "groupId": "group:paper-mock-import-20261026-n085:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-import-20261026-n085:reading-a:1",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 140,
+            "end": 149
+          }
+        }
+      ]
     },
     {
       "senseId": "w:kick-start#s2",
@@ -125,6 +162,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-23"
+  "version": 3,
+  "updatedAt": "2026-12-28"
 }

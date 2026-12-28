@@ -406,7 +406,44 @@
         "mock": 5
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:score#e-5a90ca55c69e0386",
+          "text": "While multiple-choice questions are scored by machine, the free-response questions and through-course performance assessments are scored by thousands of college professors and expert AP teachers.",
+          "source": {
+            "paperId": "paper-mock-shandong-weifang-2026-02-first",
+            "paperTitle": "潍坊市2026届高考第一次模拟考试 英语",
+            "groupId": "group:paper-mock-shandong-weifang-2026-02-first:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-weifang-2026-02-first:reading-a:6",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 36,
+            "end": 42
+          }
+        },
+        {
+          "exampleId": "w:score#e-976fc97bae8278b6",
+          "text": "Each competition follows the same scoring system, which allows people to compare their results with others around the world.",
+          "source": {
+            "paperId": "paper-mock-hebei-shijiazhuang-2025-m1",
+            "paperTitle": "石家庄市2025届普通高中毕业年级教学质量检测（一）英语",
+            "groupId": "group:paper-mock-hebei-shijiazhuang-2025-m1:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-hebei-shijiazhuang-2025-m1:reading-c:4",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 34,
+            "end": 41
+          }
+        }
+      ]
     },
     {
       "senseId": "w:score#s10",
@@ -454,8 +491,8 @@
       "reason": "地区用法"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-26",
+  "version": 5,
+  "updatedAt": "2026-12-28",
   "relatedPhrases": [
     "w:score-points"
   ]

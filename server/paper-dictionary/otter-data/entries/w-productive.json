@@ -63,7 +63,44 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:productive#e-2b2087f5e5429c7b",
+          "text": "Yet the most productive writers are the busiest.",
+          "source": {
+            "paperId": "paper-mock-hebei-shijiazhuang-2025-m1",
+            "paperTitle": "石家庄市2025届普通高中毕业年级教学质量检测（一）英语",
+            "groupId": "group:paper-mock-hebei-shijiazhuang-2025-m1:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-hebei-shijiazhuang-2025-m1:seven-choices:2",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 13,
+            "end": 23
+          }
+        },
+        {
+          "exampleId": "w:productive#e-9d7a78461cb5e955",
+          "text": "It follows the life of Pagnol, a playwright, novelist, and filmmaker who grew up in a middle-class household in Marseille and became one of the world’s most inventive and productive artists from the 1930’s to the 1950’s.",
+          "source": {
+            "paperId": "paper-mock-hubei-tengyun-2025-10-senior-three-joint-exam-v2",
+            "paperTitle": "湖北省「腾·云」联盟2025-2026学年度上学期10月联考高三英语试题卷",
+            "groupId": "group:paper-mock-hubei-tengyun-2025-10-senior-three-joint-exam-v2:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-hubei-tengyun-2025-10-senior-three-joint-exam-v2:reading-a:9",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 171,
+            "end": 181
+          }
+        }
+      ]
     },
     {
       "senseId": "w:productive#s2",
@@ -117,6 +154,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
+  "version": 3,
   "updatedAt": "2026-12-28"
 }

@@ -160,10 +160,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:counter#e-8050a398e5e498db",
+          "text": "When time was up, the counter showed 201 skips.",
+          "source": {
+            "paperId": "paper-mock-fj-2026-m1-v2",
+            "paperTitle": "全国名校联盟2026届高三联合开学摸底考试",
+            "groupId": "group:paper-mock-fj-2026-m1-v2:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-fj-2026-m1-v2:writing-continuation:2",
+              "sentence": 5
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 22,
+            "end": 29
+          }
+        },
+        {
+          "exampleId": "w:counter#e-81b2bd8f273a05ef",
+          "text": "At the age of 12, Mike was curious and wanted to build a frequency counter（频率计数器）, but he did not have the parts.",
+          "source": {
+            "paperId": "paper-mock-hubei-shiyan-2025-01",
+            "paperTitle": "湖北省十堰市2024-2025学年高三上学期1月期末英语",
+            "groupId": "group:paper-mock-hubei-shiyan-2025-01:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-hubei-shiyan-2025-01:seven-choices:3",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 67,
+            "end": 74
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 4,
+  "version": 5,
   "updatedAt": "2026-12-28"
 }

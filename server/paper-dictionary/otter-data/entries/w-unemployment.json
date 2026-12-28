@@ -67,7 +67,26 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:unemployment#e-fa04797c98bc3255",
+          "text": "A few ways can help address these gaps, such as listing work history by year instead of month to cover shorter unemployment periods.",
+          "source": {
+            "paperId": "paper-mock-guangdong-shantou-2026-01-final",
+            "paperTitle": "汕头市2025-2026学年度普通高中毕业班教学质量监测英语",
+            "groupId": "group:paper-mock-guangdong-shantou-2026-01-final:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangdong-shantou-2026-01-final:seven-choices:5",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 111,
+            "end": 123
+          }
+        }
+      ]
     },
     {
       "senseId": "w:unemployment#s2",
@@ -84,6 +103,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

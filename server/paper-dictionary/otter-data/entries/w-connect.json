@@ -292,7 +292,44 @@
         "mock": 1
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:connect#e-b2e03ee34632ce30",
+          "text": "I'm wondering if I can change for a later connecting flight to Berlin so that we would have another full day in Las Vegas.",
+          "source": {
+            "paperId": "paper-mock-hubei-huazhong-normal-university-first-affiliated-high-school-2026-05-adaptability-test-v2",
+            "paperTitle": "华中师范大学第一附属中学2026届高三年级五月适应性检测 高三英语试题",
+            "groupId": "group:paper-mock-hubei-huazhong-normal-university-first-affiliated-high-school-2026-05-adaptability-test-v2:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-7",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 42,
+            "end": 52
+          }
+        },
+        {
+          "exampleId": "w:connect#e-056e81a6e047eff0",
+          "text": "SEPTA offers convenient transportation options for students around Philadelphia and connects to five counties in the Philadelphia suburbs, as well as transit systems in Delaware and New Jersey.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-nanjing-2025-09-senior-three-opening-survey",
+            "paperTitle": "南京市2026届高三年级学情调研 英语",
+            "groupId": "group:paper-mock-jiangsu-nanjing-2025-09-senior-three-opening-survey:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangsu-nanjing-2025-09-senior-three-opening-survey:reading-a:7",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 84,
+            "end": 92
+          }
+        }
+      ]
     },
     {
       "senseId": "w:connect#s5",
@@ -364,6 +401,6 @@
       "reason": "体育专门义或罕见名词义"
     }
   ],
-  "version": 4,
+  "version": 5,
   "updatedAt": "2026-12-28"
 }

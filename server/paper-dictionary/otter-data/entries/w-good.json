@@ -1022,7 +1022,44 @@
         "mock": 3
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:good#e-41ff6c61375b445b",
+          "text": "With sensible policy guidance and proper public application, we can make enormous changes for the good to achieve long-term environmental benefits.",
+          "source": {
+            "paperId": "paper-mock-shandong-weifang-2026-05-third-mock-exam",
+            "paperTitle": "潍坊市2026届高考第三次模拟考试英语学科试题卷",
+            "groupId": "group:paper-mock-shandong-weifang-2026-05-third-mock-exam:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-weifang-2026-05-third-mock-exam:reading-d:5",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 98,
+            "end": 102
+          }
+        },
+        {
+          "exampleId": "w:good#e-232cd356cd4e2867",
+          "text": "For Verne, human nature determined whether technology would be a force for good or a source of destruction.",
+          "source": {
+            "paperId": "paper-mock-guangdong-shenzhen-2025-02-first",
+            "paperTitle": "2025年深圳市高三年级第一次调研考试英语",
+            "groupId": "group:paper-mock-guangdong-shenzhen-2025-02-first:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangdong-shenzhen-2025-02-first:reading-b:5",
+              "sentence": 5
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 75,
+            "end": 79
+          }
+        }
+      ]
     },
     {
       "senseId": "w:good#s-new-ed9dc5aa52bcd5a3",
@@ -1044,7 +1081,7 @@
       "reason": "姓氏专名，g110、g111 留空"
     }
   ],
-  "version": 6,
+  "version": 7,
   "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,

@@ -1302,6 +1302,24 @@
       "folded": true,
       "examples": [
         {
+          "exampleId": "w:take#e-90dd806b350bef5c",
+          "text": "Come on, take my seat.",
+          "source": {
+            "paperId": "paper-mock-hubei-tengyun-2025-08",
+            "paperTitle": "湖北省「腾·云」联盟2025-2026年度上学期八月联考高三英语试题",
+            "groupId": "group:paper-mock-hubei-tengyun-2025-08:listening.short-dialogue",
+            "locator": {
+              "paragraphId": "listening-text-2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 9,
+            "end": 13
+          }
+        },
+        {
           "exampleId": "w:take#e-8062035587cecef8",
           "text": "Every seat was taken, with more students standing against the wall.",
           "source": {
@@ -1404,6 +1422,42 @@
       "folded": true,
       "examples": [
         {
+          "exampleId": "w:take#e-4ab53cc86b391605",
+          "text": "I'll take that over a cat ignoring me from its chair.",
+          "source": {
+            "paperId": "paper-mock-fujian-mingxiao-2025-11-midterm",
+            "paperTitle": "全国名校联盟2026届高三上学期期中考试英语试题",
+            "groupId": "group:paper-mock-fujian-mingxiao-2025-11-midterm:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-8",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 5,
+            "end": 9
+          }
+        },
+        {
+          "exampleId": "w:take#e-c598ea355fcbc6d0",
+          "text": "Ultimately, it may seem like a sharp contrast to poetic descriptions of virtue, but I’ll take practical wisdom over virtue any day.",
+          "source": {
+            "paperId": "paper-mock-t8-2025-12-senior-three-joint-assessment",
+            "paperTitle": "2026届T8高三部分重点中学12月联合测评 高三年级英语试题卷",
+            "groupId": "group:paper-mock-t8-2025-12-senior-three-joint-assessment:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-t8-2025-12-senior-three-joint-assessment:reading-d:6",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 89,
+            "end": 93
+          }
+        },
+        {
           "exampleId": "w:take#e-51d85f6899edbd0a",
           "text": "Given the option, I’ll take solo dining.",
           "source": {
@@ -1448,7 +1502,7 @@
       "reason": "专业用法"
     }
   ],
-  "version": 11,
+  "version": 12,
   "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,

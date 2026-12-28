@@ -26,8 +26,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-12-11",
+  "version": 2,
+  "updatedAt": "2026-12-28",
   "headword": "Warring States",
   "senses": [
     {
@@ -41,7 +41,26 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:warring-states#e-fd8478fd3a706b4d",
+          "text": "While this kind of culture died out after the Warring States period, they remained a popular subject in literature, particularly during the Ming and Qing dynasties.",
+          "source": {
+            "paperId": "paper-mock-cq-nankai-2026-04-seventh-quality-test",
+            "paperTitle": "重庆市高2026届高三第七次质量检测",
+            "groupId": "group:paper-mock-cq-nankai-2026-04-seventh-quality-test:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-10",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 46,
+            "end": 60
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],

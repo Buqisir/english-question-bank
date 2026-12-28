@@ -26,8 +26,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-12-22",
+  "version": 2,
+  "updatedAt": "2026-12-28",
   "headword": "Chinese chess",
   "senses": [
     {
@@ -37,7 +37,26 @@
       "origin": "dictionary",
       "folded": true,
       "legacySenseIds": [],
-      "examples": [],
+      "examples": [
+        {
+          "exampleId": "w:chinese-chess#e-e58e65bd1093d735",
+          "text": "Chinese Chess, also known as Xiangqi, is a timeless board game in Chinese culture.",
+          "source": {
+            "paperId": "paper-mock-shanxi-taiyuan-2025-m2",
+            "paperTitle": "太原市2025年高三年级模拟考试（二）",
+            "groupId": "group:paper-mock-shanxi-taiyuan-2025-m2:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-mock-shanxi-taiyuan-2025-m2:grammar-fill:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 0,
+            "end": 13
+          }
+        }
+      ],
       "counts": {
         "gaokao": 0,
         "mock": 0

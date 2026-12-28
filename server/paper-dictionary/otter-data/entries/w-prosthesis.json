@@ -55,10 +55,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:prosthesis#e-e5d2be31a2098093",
+          "text": "No wonder, then, that we're increasingly dependent on memory prostheses, from libraries to smartphones.",
+          "source": {
+            "paperId": "paper-mock-hubei-wuhan-2025-09-senior-three-september-survey-exam",
+            "paperTitle": "2025~2026学年度武汉市部分学校高三年级九月调研考试",
+            "groupId": "group:paper-mock-hubei-wuhan-2025-09-senior-three-september-survey-exam:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-hubei-wuhan-2025-09-senior-three-september-survey-exam:reading-d:2",
+              "sentence": 7
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 61,
+            "end": 71
+          }
+        },
+        {
+          "exampleId": "w:prosthesis#e-54d81036e66f158f",
+          "text": "I visited a center specializing in prostheses and the consultant there seemed terribly enthusiastic about my prospects as an amputee, telling me I would be walking within six months and maybe even playing football after a year.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-jiangzhewan-2024-10",
+            "paperTitle": "2024年10月江浙皖高中（县中）发展共同体高三联考英语试题",
+            "groupId": "group:paper-mock-zhejiang-jiangzhewan-2024-10:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-zhejiang-jiangzhewan-2024-10:writing-continuation:5",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 35,
+            "end": 45
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-23"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

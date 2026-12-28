@@ -236,7 +236,44 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:bring#e-00646a6ddb7d9c83",
+          "text": "This brought the total to 35 states with such rules, though researchers had noted that scientific evidence for the benefits was thin.",
+          "source": {
+            "paperId": "paper-mock-guangdong-guangzhou-2025-12-survey",
+            "paperTitle": "2026届广州市高三年级调研测试英语",
+            "groupId": "group:paper-mock-guangdong-guangzhou-2025-12-survey:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangdong-guangzhou-2025-12-survey:reading-c:1",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 5,
+            "end": 12
+          }
+        },
+        {
+          "exampleId": "w:bring#e-871fa617902ccc36",
+          "text": "That approach brought Cobb’s air travel last year down by 75%, and she plans __65__ (continue) the practice.",
+          "source": {
+            "paperId": "paper-gaokao-2022-zhejiang-jan",
+            "paperTitle": "2022年1月浙江高考英语",
+            "groupId": "group:paper-gaokao-2022-zhejiang-jan:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2022-zhejiang-jan:grammar-fill:2",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 14,
+            "end": 21
+          }
+        }
+      ]
     },
     {
       "senseId": "w:bring#s-new-873fcabb816cd80c",
@@ -259,8 +296,8 @@
       "reason": "拟声词或专门用法"
     }
   ],
-  "version": 6,
-  "updatedAt": "2026-12-26",
+  "version": 7,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

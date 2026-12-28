@@ -639,7 +639,44 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:give#e-b95c43a49d0557c5",
+          "text": "There needs to be some give and take.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-10-first",
+            "paperTitle": "重庆市巴蜀中学高2026届第一次质量检测",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-10-first:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-8",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 23,
+            "end": 27
+          }
+        },
+        {
+          "exampleId": "w:give#e-bab6d91dc1f8dae9",
+          "text": "Shakespeare’s King Lear gives in to heartbreak after hearing of the death of his precious Cordelia.",
+          "source": {
+            "paperId": "paper-mock-hunan-new-gaokao-teaching-research-alliance-2025-04-second-joint-exam",
+            "paperTitle": "2025届新高考教学教研联盟高三第二次联考 英语试题卷",
+            "groupId": "group:paper-mock-hunan-new-gaokao-teaching-research-alliance-2025-04-second-joint-exam:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-hunan-new-gaokao-teaching-research-alliance-2025-04-second-joint-exam:reading-d:1",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 24,
+            "end": 29
+          }
+        }
+      ]
     },
     {
       "senseId": "w:give#s16",
@@ -740,7 +777,7 @@
       "reason": "未见相关语料且通常属 give sth some time 等结构"
     }
   ],
-  "version": 6,
+  "version": 7,
   "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,

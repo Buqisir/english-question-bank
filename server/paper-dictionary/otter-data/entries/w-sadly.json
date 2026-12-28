@@ -63,7 +63,44 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:sadly#e-9d63ba725d2fd8a7",
+          "text": "I feared that I would never return to rock climbing or bouldering and said to Nick sadly, “A piece of me would slip away.",
+          "source": {
+            "paperId": "paper-mock-jiangxi-nanchang-2025-m1",
+            "paperTitle": "南昌市2025届高三第一次模拟测试",
+            "groupId": "group:paper-mock-jiangxi-nanchang-2025-m1:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangxi-nanchang-2025-m1:reading-b:2",
+              "sentence": 5
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 83,
+            "end": 88
+          }
+        },
+        {
+          "exampleId": "w:sadly#e-e2d3fd874a8fddd3",
+          "text": "Paragraph 1: Suddenly, she saw a little boy sitting sadly in the corner who couldn’t walk.",
+          "source": {
+            "paperId": "paper-mock-sichuan-leshan-zigong-yibin-2025-m2",
+            "paperTitle": "四川省宜宾、自贡、乐山等三市普通高中2022级第二次诊断性测试英语",
+            "groupId": "group:paper-mock-sichuan-leshan-zigong-yibin-2025-m2:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-sichuan-leshan-zigong-yibin-2025-m2:writing-continuation:10",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 52,
+            "end": 57
+          }
+        }
+      ]
     },
     {
       "senseId": "w:sadly#s2",
@@ -117,6 +154,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
+  "version": 3,
   "updatedAt": "2026-12-28"
 }

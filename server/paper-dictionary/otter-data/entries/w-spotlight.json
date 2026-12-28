@@ -93,7 +93,44 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:spotlight#e-d0fc405b5ed0dbbe",
+          "text": "• Spotlight precision light: A focused light that reduces light waste and improves clearness for close-up work.",
+          "source": {
+            "paperId": "paper-mock-fujian-fuzhou-2026-05-senior-three-quality-test",
+            "paperTitle": "2025-2026学年福州市高三年级五月质量检测英语试题",
+            "groupId": "group:paper-mock-fujian-fuzhou-2026-05-senior-three-quality-test:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-fuzhou-2026-05-senior-three-quality-test:reading-a:3",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 2,
+            "end": 11
+          }
+        },
+        {
+          "exampleId": "w:spotlight#e-3c544c3a084de305",
+          "text": "But I __41__ his uniqueness right away – while other champion dogs enjoyed holding their heads high in the spotlight, Henry would stay with children off stage.",
+          "source": {
+            "paperId": "paper-mock-shanxi-taiyuan-2025-m1",
+            "paperTitle": "2025年太原市高三年级模拟考试（一）英语试题",
+            "groupId": "group:paper-mock-shanxi-taiyuan-2025-m1:cloze",
+            "locator": {
+              "paragraphId": "block:paper-mock-shanxi-taiyuan-2025-m1:cloze:1",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 107,
+            "end": 116
+          }
+        }
+      ]
     },
     {
       "senseId": "w:spotlight#s2",
@@ -160,6 +197,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
+  "version": 3,
   "updatedAt": "2026-12-28"
 }

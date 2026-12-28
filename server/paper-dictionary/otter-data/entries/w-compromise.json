@@ -84,7 +84,44 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:compromise#e-ec6bf7e8fde24051",
+          "text": "If you give cycles more space, it will compromise the ability of drivers to access different spaces.”",
+          "source": {
+            "paperId": "paper-mock-jiangsu-yancheng-2025-11-senior-three-first-semester-midterm-exam",
+            "paperTitle": "盐城市2025/2026学年度高三第一学期期中考试 英语",
+            "groupId": "group:paper-mock-jiangsu-yancheng-2025-11-senior-three-first-semester-midterm-exam:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangsu-yancheng-2025-11-senior-three-first-semester-midterm-exam:reading-c:4",
+              "sentence": 5
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 39,
+            "end": 49
+          }
+        },
+        {
+          "exampleId": "w:compromise#e-20d8d452457229c8",
+          "text": "● Data Breach Risks: If the servers are compromised, sensitive location histories may leak.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-jiyang-alliance-2025-11-senior-three-joint-exam",
+            "paperTitle": "2025年11月稽阳联谊学校高三联考 英语学科 试题卷",
+            "groupId": "group:paper-mock-zhejiang-jiyang-alliance-2025-11-senior-three-joint-exam:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-zhejiang-jiyang-alliance-2025-11-senior-three-joint-exam:reading-a:12",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 40,
+            "end": 51
+          }
+        }
+      ]
     },
     {
       "senseId": "w:compromise#s3",
@@ -97,10 +134,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:compromise#e-77b679c9ca41f8b5",
+          "text": "For Confucians, the “mean” is not a compromise between two extremes, but a harmonious integration of different elements.",
+          "source": {
+            "paperId": "paper-mock-import-20261026-n123",
+            "paperTitle": "黄冈市2025年秋季高三年级期末考试英语试卷",
+            "groupId": "group:paper-mock-import-20261026-n123:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-mock-import-20261026-n123:grammar-fill:2",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 36,
+            "end": 46
+          }
+        },
+        {
+          "exampleId": "w:compromise#e-557d1f4a6b986347",
+          "text": "At last, both of us made a compromise (妥协): they practiced on the left half, and we built the sculpture on the other half.",
+          "source": {
+            "paperId": "paper-mock-shanxi-taiyuan-2025-m1",
+            "paperTitle": "2025年太原市高三年级模拟考试（一）英语试题",
+            "groupId": "group:paper-mock-shanxi-taiyuan-2025-m1:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-shanxi-taiyuan-2025-m1:writing-continuation:3",
+              "sentence": 6
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 27,
+            "end": 37
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-22"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

@@ -63,10 +63,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:illegally#e-9f7072c12b841755",
+          "text": "It was then taken illegally to the U.S. in 1946.",
+          "source": {
+            "paperId": "paper-mock-hunan-yali-2026-first",
+            "paperTitle": "雅礼中学2026届高三月考试卷（一）英语",
+            "groupId": "group:paper-mock-hunan-yali-2026-first:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-mock-hunan-yali-2026-first:grammar-fill:2",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 18,
+            "end": 27
+          }
+        },
+        {
+          "exampleId": "w:illegally#e-31048768a2845780",
+          "text": "In 2007, the reserve issued a statement, prohibiting all __62__ (individual) from entering it illegally.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-jiangzhewan-2024-10",
+            "paperTitle": "2024年10月江浙皖高中（县中）发展共同体高三联考英语试题",
+            "groupId": "group:paper-mock-zhejiang-jiangzhewan-2024-10:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-mock-zhejiang-jiangzhewan-2024-10:grammar-fill:3",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 94,
+            "end": 103
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

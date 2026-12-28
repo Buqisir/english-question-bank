@@ -71,24 +71,6 @@
       "folded": true,
       "examples": [
         {
-          "exampleId": "w:define#e-c682edc72e26dd34",
-          "text": "A total of 92 women were in the medium fitness category; and 59 women were in the low fitness category, defined as a peak workload of 80 watts or less, or having their exercise tests stopped because of high blood pressure, chest pain or other cardiovascular problems.",
-          "source": {
-            "paperId": "paper-gaokao-2022-zhejiang-jan",
-            "paperTitle": "2022年1月浙江高考英语",
-            "groupId": "group:paper-gaokao-2022-zhejiang-jan:reading-c",
-            "locator": {
-              "paragraphId": "block:paper-gaokao-2022-zhejiang-jan:reading-c:4",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 104,
-            "end": 111
-          }
-        },
-        {
           "exampleId": "w:define#e-c89d325f44f0ca4e",
           "text": "It defines over 500 terms and uses present-day language examples to explain difficult issues in an easy-to-understand manner.",
           "source": {
@@ -104,6 +86,24 @@
           "target": {
             "start": 3,
             "end": 10
+          }
+        },
+        {
+          "exampleId": "w:define#e-c682edc72e26dd34",
+          "text": "A total of 92 women were in the medium fitness category; and 59 women were in the low fitness category, defined as a peak workload of 80 watts or less, or having their exercise tests stopped because of high blood pressure, chest pain or other cardiovascular problems.",
+          "source": {
+            "paperId": "paper-gaokao-2022-zhejiang-jan",
+            "paperTitle": "2022年1月浙江高考英语",
+            "groupId": "group:paper-gaokao-2022-zhejiang-jan:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2022-zhejiang-jan:reading-c:4",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 104,
+            "end": 111
           }
         }
       ]
@@ -236,6 +236,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 3,
+  "version": 4,
   "updatedAt": "2026-12-28"
 }

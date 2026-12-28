@@ -388,7 +388,44 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:pay#e-8679ab58f472d225",
+          "text": "“When Professor Hayes helped me out of trouble during the preparation a few days ago, he told me to pay kindness forward.\" he said.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-changzhou-2026-01-senior-three-first-semester-final-survey",
+            "paperTitle": "常州市2025-2026学年第一学期高三期末质量调研 英语",
+            "groupId": "group:paper-mock-jiangsu-changzhou-2026-01-senior-three-first-semester-final-survey:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangsu-changzhou-2026-01-senior-three-first-semester-final-survey:writing-continuation:19",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 100,
+            "end": 103
+          }
+        },
+        {
+          "exampleId": "w:pay#e-76a9464daa9ac14e",
+          "text": "Suddenly, a voice came from the ground announcer asking all supporters to stand and pay tribute（致敬） to a home supporter who had recently passed away.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-nanjing-yancheng-2026-01-first-semester-final-survey",
+            "paperTitle": "南京市、盐城市2025-2026学年度第一学期期末调研测试 高三英语",
+            "groupId": "group:paper-mock-jiangsu-nanjing-yancheng-2026-01-first-semester-final-survey:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangsu-nanjing-yancheng-2026-01-first-semester-final-survey:writing-continuation:7",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 84,
+            "end": 87
+          }
+        }
+      ]
     },
     {
       "senseId": "w:pay#s-new-9e1c336f38516e62",
@@ -405,7 +442,7 @@
     }
   ],
   "droppedSenses": [],
-  "version": 7,
+  "version": 8,
   "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,

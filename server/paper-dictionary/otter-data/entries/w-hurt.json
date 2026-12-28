@@ -318,7 +318,44 @@
         "mock": 9
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:hurt#e-305537b6e4e55296",
+          "text": "It gives us a sense of self-worth and moves us away from the hurt.",
+          "source": {
+            "paperId": "paper-mock-henan-zhengzhou-2026-01-first",
+            "paperTitle": "郑州市2026年高中毕业年级第一次质量预测高三英语适应性试题",
+            "groupId": "group:paper-mock-henan-zhengzhou-2026-01-first:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-henan-zhengzhou-2026-01-first:seven-choices:4",
+              "sentence": 6
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 61,
+            "end": 65
+          }
+        },
+        {
+          "exampleId": "w:hurt#e-3cfb2c2e0f6274c4",
+          "text": "My daughter, in all her smallness, did what I hadn’t even figured out how to do yet: move forward without letting the hurt define her.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-nanjing-2025-09-senior-three-opening-survey",
+            "paperTitle": "南京市2026届高三年级学情调研 英语",
+            "groupId": "group:paper-mock-jiangsu-nanjing-2025-09-senior-three-opening-survey:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangsu-nanjing-2025-09-senior-three-opening-survey:seven-choices:5",
+              "sentence": 6
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 118,
+            "end": 122
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [
@@ -327,6 +364,6 @@
       "reason": "专门用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-28"
 }

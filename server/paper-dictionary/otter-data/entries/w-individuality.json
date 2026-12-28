@@ -63,10 +63,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:individuality#e-e1b86ea31e011632",
+          "text": "A critical obstacle is the bacterial community’s extreme individuality.",
+          "source": {
+            "paperId": "paper-mock-shandong-zibo-2026-01-senior-three-first-semester-baseline-quality-test",
+            "paperTitle": "淄博市2025-2026学年度第一学期高三摸底质量检测 英语试卷",
+            "groupId": "group:paper-mock-shandong-zibo-2026-01-senior-three-first-semester-baseline-quality-test:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-zibo-2026-01-senior-three-first-semester-baseline-quality-test:reading-c:3",
+              "sentence": 6
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 57,
+            "end": 70
+          }
+        },
+        {
+          "exampleId": "w:individuality#e-35ff8e55fa7aab5d",
+          "text": "As children begin to move towards adult independence, they seek ways to express their individuality.",
+          "source": {
+            "paperId": "paper-mock-sichuan-leshan-zigong-yibin-2025-m2",
+            "paperTitle": "四川省宜宾、自贡、乐山等三市普通高中2022级第二次诊断性测试英语",
+            "groupId": "group:paper-mock-sichuan-leshan-zigong-yibin-2025-m2:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-sichuan-leshan-zigong-yibin-2025-m2:reading-d:5",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 86,
+            "end": 99
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

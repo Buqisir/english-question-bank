@@ -70,7 +70,44 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:reconnect#e-5f8f4444702a15cb",
+          "text": "It is about establishing a complex and dynamic plant “community”, reconnecting native species that co-evolved together for thousands of years.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-nantong-2026-01-senior-three-academic-quality-monitoring",
+            "paperTitle": "南通市2026届高三学业质量监测英语试卷",
+            "groupId": "group:paper-mock-jiangsu-nantong-2026-01-senior-three-academic-quality-monitoring:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangsu-nantong-2026-01-senior-three-academic-quality-monitoring:reading-b:3",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 66,
+            "end": 78
+          }
+        },
+        {
+          "exampleId": "w:reconnect#e-431bb2fa80f759ba",
+          "text": "A restaurant owner taught me how traditional foods can reconnect us with nature; a vibrant elderly woman demonstrated the power of focus through diving; a ceramic artist encouraged me to do things by hand – like reading, picking berries, or knitting; and almost everyone emphasized the sauna, which I tried myself there.",
+          "source": {
+            "paperId": "paper-mock-guangdong-huizhou-2026-01-second-survey",
+            "paperTitle": "惠州市2026届高三第二次调研考试英语",
+            "groupId": "group:paper-mock-guangdong-huizhou-2026-01-second-survey:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangdong-huizhou-2026-01-second-survey:reading-b:2",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 55,
+            "end": 64
+          }
+        }
+      ]
     },
     {
       "senseId": "w:reconnect#s2",
@@ -124,6 +161,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
+  "version": 3,
   "updatedAt": "2026-12-28"
 }

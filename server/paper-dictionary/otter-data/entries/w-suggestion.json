@@ -129,7 +129,44 @@
         "mock": 2
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:suggestion#e-5f53279651d64ba5",
+          "text": "Names integrate nutrition with suggestion, such as Five-Black Grains Vitality Bread and Orange Peel and Hawthorn Digestive Bread.",
+          "source": {
+            "paperId": "paper-mock-tianyu-2026-m4",
+            "paperTitle": "2025-2026学年第二学期天域全国名校协作体联考",
+            "groupId": "group:paper-mock-tianyu-2026-m4:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-mock-tianyu-2026-m4:grammar-fill:2",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 31,
+            "end": 41
+          }
+        },
+        {
+          "exampleId": "w:suggestion#e-05860cc7c8d7e55c",
+          "text": "After ten shivering minutes there is a very faint light over the eastern side of the park, a suggestion of the day ahead.",
+          "source": {
+            "paperId": "paper-mock-sichuan-leshan-zigong-yibin-2025-m2",
+            "paperTitle": "四川省宜宾、自贡、乐山等三市普通高中2022级第二次诊断性测试英语",
+            "groupId": "group:paper-mock-sichuan-leshan-zigong-yibin-2025-m2:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-sichuan-leshan-zigong-yibin-2025-m2:reading-b:3",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 93,
+            "end": 103
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [
@@ -138,6 +175,6 @@
       "reason": "专门用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-28"
 }

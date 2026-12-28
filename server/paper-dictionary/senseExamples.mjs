@@ -2,7 +2,7 @@
 // 规划线程 2026-12-11 定（BUB-479）：只给缺例句的义项、每个义项 1 句、一个词条最多补 MAX_SENSES 个义项；
 // 索引没就绪（pending / 未启用）就不补；补来的句子只取当前读者打得开的卷，所以出处一定能点。
 // 词条页先出来，这一步由前端在词条渲染后另发请求，不挡首屏。
-import { isBlankPrompt, isErrorCorrectionGroup, isInsideName, isReadableSentence, LEADING_BULLET, leadingBlankLength, readableExamples } from './exampleRules.mjs'
+import { isBlankPrompt, isErrorCorrectionGroup, isInsideName, isReadableSentence, LEADING_MARK, leadingBlankLength, readableExamples, startsMidSentence } from './exampleRules.mjs'
 import { sectionLabel, shortPaperTitle } from './otter.mjs'
 
 export const MAX_SENSES = 5
@@ -15,7 +15,7 @@ export function exampleFrom(item) {
   const points = [...item.sentenceText]
   // 和 git 例句一样去掉句首空白、项目符号和七选五句首的空，偏移跟着挪；回到卷面时用 textOffset 加回来。
   let lead = leadingBlankLength(item.sentenceText, item.groupId)
-  lead += [...(LEADING_BULLET.exec(points.slice(lead).join(''))?.[0] ?? '')].length
+  lead += [...(LEADING_MARK.exec(points.slice(lead).join(''))?.[0] ?? '')].length
   while (lead < points.length && /\s/u.test(points[lead])) lead += 1
   const text = points.slice(lead).join('').trimEnd()
   const start = item.start - lead
@@ -96,7 +96,7 @@ export async function fillSenseExamples({ index, entryId, senseIds, viewer, acce
       usable.push(...index.senseOccurrencesById(entryId, senseId, ranked.slice(at, at + CANDIDATES), { viewer: readViewer }).filter(row => !row.ambiguous
         && access(row.paperId) === 'open'
         && !isErrorCorrectionGroup(row.groupId) && !row.cutAtTitle && !isInsideName(row.sentenceText, row.start, row.end)
-        && !isBlankPrompt(row.sentenceText, row.start, row.end)
+        && !startsMidSentence(row.sentenceText) && !isBlankPrompt(row.sentenceText, row.start, row.end)
         && [...(row.sentenceText ?? '').trim()].length >= MIN_SENTENCE_POINTS))
     }
     // 半截句、多空句让位给读得通的完整句，和词条例句同一条规则；只有它们时才出。

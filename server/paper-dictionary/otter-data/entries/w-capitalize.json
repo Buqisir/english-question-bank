@@ -121,10 +121,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:capitalize#e-67b76abc8442ff2a",
+          "text": "This effect capitalizes on the fact that when people make errors, those errors aren’t always the same.",
+          "source": {
+            "paperId": "paper-gaokao-2023-i",
+            "paperTitle": "2023年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2023-i:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2023-i:reading-d:2",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 12,
+            "end": 23
+          }
+        },
+        {
+          "exampleId": "w:capitalize#e-474f467054cd7aba",
+          "text": "Agroecological practices, such as crop alternation, intercropping, and agroforestry, capitalize on the power of biodiversity to enhance soil health, control pests, and improve water use efficiency.",
+          "source": {
+            "paperId": "paper-mock-shandong-weifang-2025-m1",
+            "paperTitle": "2025届潍坊一模",
+            "groupId": "group:paper-mock-shandong-weifang-2025-m1:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-weifang-2025-m1:reading-c:4",
+              "sentence": 6
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 85,
+            "end": 95
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-25"
+  "version": 3,
+  "updatedAt": "2026-12-28"
 }

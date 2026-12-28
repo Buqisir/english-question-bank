@@ -30,8 +30,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-12-23",
+  "version": 2,
+  "updatedAt": "2026-12-28",
   "headword": "Doctrine of the Mean",
   "senses": [
     {
@@ -41,7 +41,26 @@
       "origin": "dictionary",
       "folded": true,
       "legacySenseIds": [],
-      "examples": [],
+      "examples": [
+        {
+          "exampleId": "w:doctrine-of-the-mean#e-2fb219e168c32f6d",
+          "text": "The “Doctrine of the Mean” is more than just an ancient Confucian concept – it’s a living wisdom that connects traditional Chinese culture to modern life.",
+          "source": {
+            "paperId": "paper-mock-import-20261026-n123",
+            "paperTitle": "黄冈市2025年秋季高三年级期末考试英语试卷",
+            "groupId": "group:paper-mock-import-20261026-n123:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-mock-import-20261026-n123:grammar-fill:4",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 5,
+            "end": 25
+          }
+        }
+      ],
       "counts": {
         "gaokao": 0,
         "mock": 0

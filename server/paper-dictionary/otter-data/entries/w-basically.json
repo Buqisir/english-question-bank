@@ -63,7 +63,44 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:basically#e-c0df5d8cc70da903",
+          "text": "“It’s basically vibrating（震动）the oxygen faster than the fuel can use it, blocking the chemical reaction,” explains Geoff Bruder, an aerospace engineer who once studied heat engines for NASA.",
+          "source": {
+            "paperId": "paper-mock-guangdong-shantou-2026-03-first",
+            "paperTitle": "2026年汕头市普通高考第一次模拟考试英语",
+            "groupId": "group:paper-mock-guangdong-shantou-2026-03-first:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangdong-shantou-2026-03-first:reading-c:2",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 6,
+            "end": 15
+          }
+        },
+        {
+          "exampleId": "w:basically#e-3be9c5c9bd8e2eb9",
+          "text": "“Basically, all movement counts, and any movement is better than nothing,” says Michelle Segar.",
+          "source": {
+            "paperId": "paper-mock-shandong-weifang-2025-m1",
+            "paperTitle": "2025届潍坊一模",
+            "groupId": "group:paper-mock-shandong-weifang-2025-m1:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-10",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 1,
+            "end": 10
+          }
+        }
+      ]
     },
     {
       "senseId": "w:basically#s2",
@@ -117,6 +154,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
+  "version": 3,
   "updatedAt": "2026-12-28"
 }

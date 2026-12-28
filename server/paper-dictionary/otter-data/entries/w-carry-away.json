@@ -53,8 +53,8 @@
       "tags": []
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-12-26",
+  "version": 3,
+  "updatedAt": "2026-12-28",
   "headword": "carry (sb/sth) away",
   "senses": [
     {
@@ -128,7 +128,26 @@
       "origin": "dictionary",
       "folded": true,
       "legacySenseIds": [],
-      "examples": [],
+      "examples": [
+        {
+          "exampleId": "w:carry-away#e-ae35872190aa7097",
+          "text": "I saw her being carried away in an ambulance.",
+          "source": {
+            "paperId": "paper-mock-hunan-yali-2026-first",
+            "paperTitle": "雅礼中学2026届高三月考试卷（一）英语",
+            "groupId": "group:paper-mock-hunan-yali-2026-first:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-7",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 16,
+            "end": 28
+          }
+        }
+      ],
       "counts": {
         "gaokao": 0,
         "mock": 0

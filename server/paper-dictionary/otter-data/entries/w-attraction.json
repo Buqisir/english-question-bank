@@ -70,7 +70,44 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:attraction#e-27a309b3141b0bec",
+          "text": "On the other hand, being young and old at the same time has its attractions.",
+          "source": {
+            "paperId": "paper-gaokao-2022-national-a",
+            "paperTitle": "2022年普通高等学校招生全国统一考试英语（全国甲卷）",
+            "groupId": "group:paper-gaokao-2022-national-a:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2022-national-a:reading-d:7",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 64,
+            "end": 75
+          }
+        },
+        {
+          "exampleId": "w:attraction#e-360c2b3f0c3bafd7",
+          "text": "Manifestation is about the power of positive thinking, the law of attraction, and the belief that we can make changes happen.",
+          "source": {
+            "paperId": "paper-mock-hunan-changjun-2025-11-monthly-exam-3",
+            "paperTitle": "长郡中学2026届高三月考试卷（三）英语",
+            "groupId": "group:paper-mock-hunan-changjun-2025-11-monthly-exam-3:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-hunan-changjun-2025-11-monthly-exam-3:seven-choices:1",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 66,
+            "end": 76
+          }
+        }
+      ]
     },
     {
       "senseId": "w:attraction#s2",
@@ -137,6 +174,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
+  "version": 3,
   "updatedAt": "2026-12-28"
 }

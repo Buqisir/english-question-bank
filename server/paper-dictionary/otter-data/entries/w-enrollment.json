@@ -82,10 +82,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:enrollment#e-844b11ed0cefa824",
+          "text": "Nationally, undergraduate enrolment（入学） dropped from over 18m in 2010 to below 16m in 2022.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-jiaxing-2024-09-baseline-test",
+            "paperTitle": "嘉兴市2024年高三基础测试英语试题卷",
+            "groupId": "group:paper-mock-zhejiang-jiaxing-2024-09-baseline-test:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-zhejiang-jiaxing-2024-09-baseline-test:reading-b:4",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 26,
+            "end": 35
+          }
+        },
+        {
+          "exampleId": "w:enrollment#e-9bae2ef84f332e2a",
+          "text": "National enrollment has risen from 1.2 million to 2.1 million since __52__ began.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-qiangji-alliance-2025-08-senior-three-joint-exam",
+            "paperTitle": "浙江强基联盟2025年8月高三联考 英语试题",
+            "groupId": "group:paper-mock-zhejiang-qiangji-alliance-2025-08-senior-three-joint-exam:cloze",
+            "locator": {
+              "paragraphId": "block:paper-mock-zhejiang-qiangji-alliance-2025-08-senior-three-joint-exam:cloze:5",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 9,
+            "end": 19
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-25"
+  "version": 3,
+  "updatedAt": "2026-12-28"
 }

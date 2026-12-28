@@ -26,8 +26,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-12-23",
+  "version": 2,
+  "updatedAt": "2026-12-28",
   "headword": "Grand Canyon",
   "senses": [
     {
@@ -37,7 +37,26 @@
       "origin": "dictionary",
       "folded": true,
       "legacySenseIds": [],
-      "examples": [],
+      "examples": [
+        {
+          "exampleId": "w:grand-canyon#e-f076568c43b9b50d",
+          "text": "Having grown up in northern Arizona with the immortal Grand Canyon and the iron red plateaus of Sedona in my backyard, I am comfortably __41__ in my claim that the southwestern state is home to the most beautiful landscapes on the planet.",
+          "source": {
+            "paperId": "paper-mock-hubei-shiyan-2025-01",
+            "paperTitle": "湖北省十堰市2024-2025学年高三上学期1月期末英语",
+            "groupId": "group:paper-mock-hubei-shiyan-2025-01:cloze",
+            "locator": {
+              "paragraphId": "block:paper-mock-hubei-shiyan-2025-01:cloze:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 54,
+            "end": 66
+          }
+        }
+      ],
       "counts": {
         "gaokao": 0,
         "mock": 0

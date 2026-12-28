@@ -143,6 +143,24 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:tablet#e-54278e6522e556f5",
+          "text": "A stone tablet dating back to more than 1, 000 years ago has been discovered in north China’s Shanxi Province, according to local authorities.",
+          "source": {
+            "paperId": "paper-mock-shandong-jiuwu-2026-oct-quality",
+            "paperTitle": "九五高中协作体2026届高三年级10月质量检测（九五联考）英语",
+            "groupId": "group:paper-mock-shandong-jiuwu-2026-oct-quality:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-10",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 8,
+            "end": 14
+          }
+        },
+        {
           "exampleId": "w:tablet#e-7a008d44878afab6",
           "text": "Who found the stone tablet?",
           "source": {
@@ -241,6 +259,6 @@
       "reason": "专门或地区义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-28"
 }

@@ -22,7 +22,7 @@ import { createHash } from 'node:crypto'
 import { createOtterIndexService } from '../server/paper-dictionary/otterService.mjs'
 import { createOtterWriter } from '../server/paper-dictionary/otterWriter.mjs'
 import { REHOMED_BEFORE_RECORD } from '../server/paper-dictionary/senseMoves.mjs'
-import { hasManyBlanks, isBlankPrompt, isCutAtTitle, isErrorCorrectionGroup, isHalfSentence, isInsideName, isReadableSentence, LEADING_BULLET, leadingBlankLength, readableExamples } from '../server/paper-dictionary/exampleRules.mjs'
+import { hasManyBlanks, isBlankPrompt, isCutAtTitle, isErrorCorrectionGroup, isHalfSentence, isInsideName, isReadableSentence, LEADING_MARK, leadingBlankLength, readableExamples, startsMidSentence } from '../server/paper-dictionary/exampleRules.mjs'
 import { openOtterDictionary, readOtterOccurrence } from '../server/paper-dictionary/otter.mjs'
 import { exampleOf, poorExampleSenses } from './paper-dictionary/otter-index/better-examples.mjs'
 import { isVerbFormOfNoun, pickExamples } from './paper-dictionary/otter-index/missing-examples.mjs'
@@ -1053,7 +1053,8 @@ import { createInsightsWorkerClient, shareInsightsClient } from '../server/paper
       halfOnly += halves > 0
       const kind = { textOf: ({ text }) => text, isOption: ({ source }) => source.locator?.option !== undefined }
       assert(sense.examples.every(({ text, source }) => leadingBlankLength(text, source.groupId) === 0), `${sense.senseId}: starts with the blank of another sentence`)
-      assert(!sense.examples.some(({ text }) => LEADING_BULLET.test(text)), `${sense.senseId}: starts with a bullet`)
+      assert(!sense.examples.some(({ text }) => LEADING_MARK.test(text)), `${sense.senseId}: starts with a bullet or a paragraph label`)
+      assert(!sense.examples.some(({ text }) => startsMidSentence(text)), `${sense.senseId}: starts with a comma, its beginning is lost`)
       const crowded = sense.examples.some(({ text }) => hasManyBlanks(text))
       assert(!crowded || !sense.examples.some(example => isReadableSentence(example, kind)), `${sense.senseId} shows a sentence full of blanks next to a readable one`)
       assert(sense.examples.every(({ text, highlightRanges: [[start, end]] = [[0, 0]] }) => !isBlankPrompt(text, start, end)), `${sense.senseId}: the word is the blank itself`)
@@ -1084,6 +1085,14 @@ import { createInsightsWorkerClient, shareInsightsClient } from '../server/paper
   // A sentence without a blank leads, even before a real paper.
   assert.deepEqual(pickExamples([candidate('g1', 'She __45__ walked home slowly in the rain.', 'gaokao'), candidate('m1', 'They walked home after the long game.')], 2)
     .map(({ paper }) => paper), ['m1', 'g1'])
+  // Then a sentence of at most 45 words.
+  assert.deepEqual(pickExamples([candidate('g1', `He walked ${'on and on '.repeat(16)}that year.`, 'gaokao'), candidate('m1', 'They reached home after the long game.')], 2)
+    .map(({ paper }) => paper), ['m1', 'g1'])
+  assert.equal('Paragraph 1: Inspired by them, I kept painting.'.replace(LEADING_MARK, ''), 'Inspired by them, I kept painting.')
+  assert.equal('● Para. 2: He left.'.replace(LEADING_MARK, ''), 'He left.')
+  assert.equal('Paragraph 2 explains why.'.replace(LEADING_MARK, ''), 'Paragraph 2 explains why.')
+  assert.equal(startsMidSentence(', but long-distance friendships may require more care.'), true)
+  assert.equal(isHalfSentence(', but long-distance friendships may require more care.'), true)
   assert.equal(isVerbFormOfNoun('masked', 'mask', 'n.'), true)
   assert.equal(isVerbFormOfNoun('seaweed', 'seaweed', 'n.'), false)
   assert.equal(isVerbFormOfNoun('masked', 'mask', 'v.'), false)
