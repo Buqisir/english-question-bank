@@ -30,8 +30,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-28",
   "headword": "face to face",
   "senses": [
     {
@@ -161,6 +161,9 @@
     }
   ],
   "droppedSenses": [],
+  "relatedPhrases": [
+    "w:face-to-face-with-sb"
+  ],
   "counts": {
     "gaokao": 0,
     "mock": 4

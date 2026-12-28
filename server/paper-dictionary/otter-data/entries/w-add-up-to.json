@@ -48,8 +48,8 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-28",
   "headword": "add up to",
   "senses": [
     {
@@ -148,6 +148,9 @@
     }
   ],
   "droppedSenses": [],
+  "relatedPhrases": [
+    "w:add-up"
+  ],
   "counts": {
     "gaokao": 6,
     "mock": 1

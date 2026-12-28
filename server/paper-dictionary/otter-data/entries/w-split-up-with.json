@@ -34,8 +34,8 @@
       "tags": []
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-12-18",
+  "version": 3,
+  "updatedAt": "2026-12-28",
   "headword": "split up with sb",
   "senses": [
     {
@@ -56,6 +56,9 @@
     }
   ],
   "droppedSenses": [],
+  "relatedPhrases": [
+    "w:split-up"
+  ],
   "counts": {
     "gaokao": 0,
     "mock": 0

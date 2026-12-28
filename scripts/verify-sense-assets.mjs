@@ -14,6 +14,16 @@ for (const script of ['scripts/sense-assets/build-sense-assets.mjs', 'scripts/se
   execFileSync(process.execPath, [script, '--check'], { cwd: root, stdio: ['ignore', 'ignore', 'inherit'] })
 }
 
+{
+  // 短语的学段跟着它的单词走；短语和短语的互相指引（come up / come up with，BUB-552）不许把初中短语推成超纲。
+  const queueText = readFileSync(new URL('../data/vocabulary/word-books/image-prompts/next-queue-v1.json', import.meta.url), 'utf8')
+  const stages = new Map(Object.values(JSON.parse(queueText)).filter(Array.isArray).flat()
+    .filter(item => item?.senseId && item.stage).map(item => [item.senseId, item.stage]))
+  for (const senseId of ['w:come-up#s1', 'w:end-up#s1', 'w:a-lot#s1', 'w:a-bit#s1']) {
+    assert.equal(stages.get(senseId), 'junior', `${senseId} 的学段`)
+  }
+}
+
 const table = {
   imageBasePath: '/v',
   rows: [

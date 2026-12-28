@@ -41,8 +41,8 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-28",
   "headword": "face to face with sb/sth",
   "senses": [
     {
@@ -156,6 +156,9 @@
     }
   ],
   "droppedSenses": [],
+  "relatedPhrases": [
+    "w:face-to-face"
+  ],
   "counts": {
     "gaokao": 2,
     "mock": 1

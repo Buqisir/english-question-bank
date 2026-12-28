@@ -46,8 +46,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-28",
   "headword": "give way",
   "senses": [
     {
@@ -227,6 +227,9 @@
     }
   ],
   "droppedSenses": [],
+  "relatedPhrases": [
+    "w:give-way-to"
+  ],
   "counts": {
     "gaokao": 0,
     "mock": 3

@@ -50,8 +50,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-28",
   "headword": "stand in the way",
   "senses": [
     {
@@ -102,6 +102,9 @@
     }
   ],
   "droppedSenses": [],
+  "relatedPhrases": [
+    "w:stand-in-the-way-of"
+  ],
   "counts": {
     "gaokao": 0,
     "mock": 1

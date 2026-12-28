@@ -45,8 +45,8 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-28",
   "headword": "walk away",
   "senses": [
     {
@@ -275,6 +275,10 @@
     }
   ],
   "droppedSenses": [],
+  "relatedPhrases": [
+    "w:walk-away-from",
+    "w:walk-away-with"
+  ],
   "counts": {
     "gaokao": 0,
     "mock": 11

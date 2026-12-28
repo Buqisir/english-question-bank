@@ -70,8 +70,8 @@
       "tags": []
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-12-18",
+  "version": 4,
+  "updatedAt": "2026-12-28",
   "headword": "get in touch",
   "senses": [
     {
@@ -89,6 +89,9 @@
     }
   ],
   "droppedSenses": [],
+  "relatedPhrases": [
+    "w:get-in-touch-with"
+  ],
   "counts": {
     "gaokao": 0,
     "mock": 0

@@ -106,8 +106,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 2,
-  "updatedAt": "2026-12-26",
+  "version": 3,
+  "updatedAt": "2026-12-28",
   "headword": "a good deal",
   "senses": [
     {
@@ -141,6 +141,9 @@
     }
   ],
   "droppedSenses": [],
+  "relatedPhrases": [
+    "w:a-good-deal-of"
+  ],
   "counts": {
     "gaokao": 0,
     "mock": 0

@@ -45,8 +45,8 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-28",
   "headword": "look out",
   "senses": [
     {
@@ -187,7 +187,8 @@
   ],
   "droppedSenses": [],
   "relatedPhrases": [
-    "w:lookout"
+    "w:lookout",
+    "w:look-out-for"
   ],
   "counts": {
     "gaokao": 0,

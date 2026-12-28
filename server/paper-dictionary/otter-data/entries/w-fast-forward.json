@@ -41,8 +41,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-28",
   "headword": "fast forward",
   "senses": [
     {
@@ -147,6 +147,9 @@
     }
   ],
   "droppedSenses": [],
+  "relatedPhrases": [
+    "w:fast-forward-to"
+  ],
   "counts": {
     "gaokao": 0,
     "mock": 2

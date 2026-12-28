@@ -59,8 +59,8 @@
       "tags": []
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-12-18",
+  "version": 3,
+  "updatedAt": "2026-12-28",
   "headword": "dress (sb/sth) up",
   "senses": [
     {
@@ -225,6 +225,9 @@
     }
   ],
   "droppedSenses": [],
+  "relatedPhrases": [
+    "w:dress-up-as-sb"
+  ],
   "counts": {
     "gaokao": 0,
     "mock": 3

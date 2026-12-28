@@ -40,8 +40,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-28",
   "headword": "come off",
   "senses": [
     {
@@ -145,6 +145,9 @@
     }
   ],
   "droppedSenses": [],
+  "relatedPhrases": [
+    "w:come-off-as"
+  ],
   "counts": {
     "gaokao": 0,
     "mock": 1

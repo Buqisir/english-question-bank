@@ -117,6 +117,10 @@
       "tags": []
     }
   ],
+  "relatedPhrases": [
+    "w:make-it-through",
+    "w:make-it-to"
+  ],
   "counts": {
     "gaokao": 3,
     "mock": 13
@@ -424,8 +428,8 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-11-24",
+  "version": 2,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false
 }

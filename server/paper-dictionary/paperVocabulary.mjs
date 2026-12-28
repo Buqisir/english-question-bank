@@ -632,7 +632,8 @@ export function* buildPaperVocabularySteps({
       for (const row of rows) {
         if (row.role === 'answer') continue
         const sense = senseOf(entry, row.senseId)
-        if (!sense || sense.folded) continue
+        // 这一处已经判到这个义，不看词条文件里写死的收起标记（BUB-552）。
+        if (!sense) continue
         if (familiarity.get(sense.senseId) === 'new') {
           // 短文改错那一处的句子不能当例句：先记着，后面有正常的句子就换。
           if (!newSense || !isErrorTask(row)) newSense = { row, sense }

@@ -78,7 +78,7 @@ const entries = new Map(Object.entries({
   'w:present': { entryId: 'w:present', kind: 'word', headword: 'present', lists: ['3000'], counts: { gaokao: 40, mock: 300 },
     senses: [
       { senseId: 'w:present#s1', pos: 'n.', glossZh: '礼物', folded: false, counts: { gaokao: 20, mock: 100 } },
-      { senseId: 'w:present#s2', pos: 'v.', glossZh: '展示', folded: false, counts: { gaokao: 8, mock: 30 } },
+      { senseId: 'w:present#s2', pos: 'v.', glossZh: '展示', folded: true, counts: { gaokao: 8, mock: 30 } }, // 判到的收起义也算熟词生义（BUB-552）
     ] },
   'w:goal': { entryId: 'w:goal', kind: 'word', headword: 'goal', lists: ['3000'], counts: { gaokao: 30, mock: 90 },
     senses: [{ senseId: 'w:goal#s1', pos: 'n.', glossZh: '目标', folded: false, counts: { gaokao: 30, mock: 90 } }] },

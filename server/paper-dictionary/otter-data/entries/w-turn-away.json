@@ -56,8 +56,8 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-28",
   "headword": "turn (sb) away",
   "senses": [
     {
@@ -228,6 +228,9 @@
     }
   ],
   "droppedSenses": [],
+  "relatedPhrases": [
+    "w:turn-away-from-sth"
+  ],
   "counts": {
     "gaokao": 0,
     "mock": 5

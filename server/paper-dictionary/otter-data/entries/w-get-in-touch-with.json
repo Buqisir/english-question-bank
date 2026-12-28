@@ -71,8 +71,8 @@
       "tags": []
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-12-18",
+  "version": 3,
+  "updatedAt": "2026-12-28",
   "headword": "get in touch with",
   "senses": [
     {
@@ -188,6 +188,9 @@
     }
   ],
   "droppedSenses": [],
+  "relatedPhrases": [
+    "w:get-in-touch"
+  ],
   "counts": {
     "gaokao": 1,
     "mock": 2

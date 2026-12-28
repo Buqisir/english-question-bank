@@ -38,8 +38,8 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-28",
   "headword": "give birth to",
   "senses": [
     {
@@ -169,6 +169,9 @@
     }
   ],
   "droppedSenses": [],
+  "relatedPhrases": [
+    "w:give-birth"
+  ],
   "counts": {
     "gaokao": 0,
     "mock": 3

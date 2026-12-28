@@ -26,8 +26,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-28",
   "headword": "a bit",
   "senses": [
     {
@@ -157,6 +157,9 @@
     }
   ],
   "droppedSenses": [],
+  "relatedPhrases": [
+    "w:a-bit-of-sth"
+  ],
   "counts": {
     "gaokao": 7,
     "mock": 37

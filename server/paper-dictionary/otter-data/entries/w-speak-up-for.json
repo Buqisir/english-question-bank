@@ -38,8 +38,8 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-28",
   "headword": "speak up for sb/sth",
   "senses": [
     {
@@ -123,6 +123,9 @@
     }
   ],
   "droppedSenses": [],
+  "relatedPhrases": [
+    "w:speak-up"
+  ],
   "counts": {
     "gaokao": 1,
     "mock": 1

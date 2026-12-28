@@ -61,8 +61,8 @@
       "tags": []
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-12-18",
+  "version": 3,
+  "updatedAt": "2026-12-28",
   "headword": "keep in touch with",
   "senses": [
     {
@@ -114,6 +114,9 @@
     }
   ],
   "droppedSenses": [],
+  "relatedPhrases": [
+    "w:keep-in-touch"
+  ],
   "counts": {
     "gaokao": 0,
     "mock": 1

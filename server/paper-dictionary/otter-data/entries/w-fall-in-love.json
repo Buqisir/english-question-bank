@@ -55,8 +55,8 @@
       "tags": []
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-12-18",
+  "version": 3,
+  "updatedAt": "2026-12-28",
   "headword": "fall in love",
   "senses": [
     {
@@ -120,6 +120,9 @@
     }
   ],
   "droppedSenses": [],
+  "relatedPhrases": [
+    "w:fall-in-love-with-sb"
+  ],
   "counts": {
     "gaokao": 0,
     "mock": 1

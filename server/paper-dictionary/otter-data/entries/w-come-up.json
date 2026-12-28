@@ -42,8 +42,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 2,
-  "updatedAt": "2026-12-23",
+  "version": 3,
+  "updatedAt": "2026-12-28",
   "headword": "come up",
   "senses": [
     {
@@ -379,6 +379,9 @@
     }
   ],
   "droppedSenses": [],
+  "relatedPhrases": [
+    "w:come-up-to"
+  ],
   "counts": {
     "gaokao": 1,
     "mock": 15

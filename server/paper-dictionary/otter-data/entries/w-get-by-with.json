@@ -50,8 +50,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-28",
   "headword": "get by with sth",
   "senses": [
     {
@@ -115,6 +115,9 @@
     }
   ],
   "droppedSenses": [],
+  "relatedPhrases": [
+    "w:get-by"
+  ],
   "counts": {
     "gaokao": 0,
     "mock": 6

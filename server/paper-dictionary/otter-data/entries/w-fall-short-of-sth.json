@@ -46,8 +46,8 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-28",
   "headword": "fall short of sth",
   "senses": [
     {
@@ -163,6 +163,9 @@
     }
   ],
   "droppedSenses": [],
+  "relatedPhrases": [
+    "w:fall-short"
+  ],
   "counts": {
     "gaokao": 1,
     "mock": 7

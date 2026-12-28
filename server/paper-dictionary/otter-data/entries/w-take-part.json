@@ -59,8 +59,8 @@
       "tags": []
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-12-18",
+  "version": 3,
+  "updatedAt": "2026-12-28",
   "headword": "take part",
   "senses": [
     {
@@ -142,6 +142,9 @@
     }
   ],
   "droppedSenses": [],
+  "relatedPhrases": [
+    "w:take-part-in"
+  ],
   "counts": {
     "gaokao": 1,
     "mock": 1

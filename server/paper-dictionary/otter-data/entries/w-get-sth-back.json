@@ -40,8 +40,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 2,
-  "updatedAt": "2026-12-13",
+  "version": 3,
+  "updatedAt": "2026-12-28",
   "headword": "get sth back",
   "senses": [
     {
@@ -325,6 +325,9 @@
       "glossZh": "返回",
       "reason": "属于不带宾语的 get back，表示主语返回。"
     }
+  ],
+  "relatedPhrases": [
+    "w:get-back-to"
   ],
   "counts": {
     "gaokao": 0,

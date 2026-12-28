@@ -72,8 +72,8 @@
       "tags": []
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-12-18",
+  "version": 3,
+  "updatedAt": "2026-12-28",
   "headword": "take care of",
   "senses": [
     {
@@ -327,6 +327,9 @@
     }
   ],
   "droppedSenses": [],
+  "relatedPhrases": [
+    "w:take-care"
+  ],
   "counts": {
     "gaokao": 9,
     "mock": 30

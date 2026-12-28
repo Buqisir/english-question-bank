@@ -72,8 +72,8 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-28",
   "headword": "open the door to sth",
   "senses": [
     {
@@ -187,6 +187,9 @@
     }
   ],
   "droppedSenses": [],
+  "relatedPhrases": [
+    "w:open-the-door"
+  ],
   "counts": {
     "gaokao": 1,
     "mock": 7

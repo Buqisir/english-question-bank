@@ -40,8 +40,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-28",
   "headword": "a great deal of",
   "senses": [
     {
@@ -126,6 +126,9 @@
     }
   ],
   "droppedSenses": [],
+  "relatedPhrases": [
+    "w:a-great-deal"
+  ],
   "counts": {
     "gaokao": 2,
     "mock": 1

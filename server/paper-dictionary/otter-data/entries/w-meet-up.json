@@ -38,8 +38,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-28",
   "headword": "meet up",
   "senses": [
     {
@@ -58,7 +58,8 @@
   ],
   "droppedSenses": [],
   "relatedPhrases": [
-    "w:meetup"
+    "w:meetup",
+    "w:meet-up-with"
   ],
   "counts": {
     "gaokao": 0,

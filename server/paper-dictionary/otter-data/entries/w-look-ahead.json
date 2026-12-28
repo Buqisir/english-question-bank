@@ -40,8 +40,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-28",
   "headword": "look ahead",
   "senses": [
     {
@@ -201,6 +201,9 @@
     }
   ],
   "droppedSenses": [],
+  "relatedPhrases": [
+    "w:look-ahead-to"
+  ],
   "counts": {
     "gaokao": 1,
     "mock": 10

@@ -46,8 +46,8 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-28",
   "headword": "stand up",
   "senses": [
     {
@@ -200,6 +200,11 @@
     }
   ],
   "droppedSenses": [],
+  "relatedPhrases": [
+    "w:stand-up-against",
+    "w:stand-up-for",
+    "w:stand-up-to"
+  ],
   "counts": {
     "gaokao": 3,
     "mock": 18

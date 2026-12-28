@@ -114,7 +114,9 @@ for (const word of loadGaokao()) {
 }
 const wordStage = (entry) => curriculumOf.get(entry.entryId) ?? (entry.yiwuLists?.length ? 'junior' : 'offSyllabus')
 const parentsOf = new Map()
+// 短语和短语也互相指（come up / come up with，BUB-552），那只是给读者的链接，不算上级；上级只认单词。
 for (const entry of otter.values()) {
+  if (entry.kind === 'phrase') continue
   for (const id of entry.relatedPhrases || []) parentsOf.set(id, [...(parentsOf.get(id) || []), entry])
 }
 function stageOf(entry) {

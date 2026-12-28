@@ -14,6 +14,7 @@ import { SourceLine, SourceLineList } from '../../shared-ui/SourceLine'
 import { exampleSourceHref, exampleWordSpan } from './sourceHref'
 import { EntryOccurrences } from './EntryOccurrences'
 import { isNameOnly, nameSurfaceOf } from './nameCard'
+import { showContextSense } from './showContextSense'
 import { NAME_KIND_LABELS } from './otterLabels'
 import { FrequencyBadge } from '../../shared-ui/FrequencyBadge'
 import { WordInsights } from './WordInsights'
@@ -145,8 +146,8 @@ export function DictionaryEntry(props: EntryProps) {
   useLayoutEffect(() => {
     if (!full) return
     titleRef.current?.focus({ preventScroll: true })
-    contextRef.current?.scrollIntoView({ block: 'nearest' })
-  }, [full, entry, context])
+    return contextRef.current ? showContextSense(contextRef.current, Boolean(word)) : undefined
+  }, [full, word, entry, context])
 
   function pronunciations(items: OtterEntry['pronunciations'], showLabels: boolean) {
     return items.map(item => (

@@ -53,8 +53,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-12-15",
+  "version": 2,
+  "updatedAt": "2026-12-28",
   "headword": "go up to",
   "senses": [
     {
@@ -86,6 +86,9 @@
     }
   ],
   "droppedSenses": [],
+  "relatedPhrases": [
+    "w:go-up"
+  ],
   "counts": {
     "gaokao": 0,
     "mock": 0

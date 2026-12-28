@@ -51,8 +51,8 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-28",
   "headword": "reach out to sb",
   "senses": [
     {
@@ -166,6 +166,9 @@
     }
   ],
   "droppedSenses": [],
+  "relatedPhrases": [
+    "w:reach-out"
+  ],
   "counts": {
     "gaokao": 0,
     "mock": 14

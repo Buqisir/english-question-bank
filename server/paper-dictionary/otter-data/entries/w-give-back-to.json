@@ -38,8 +38,8 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-28",
   "headword": "give back to sb/sth",
   "senses": [
     {
@@ -154,6 +154,9 @@
     }
   ],
   "droppedSenses": [],
+  "relatedPhrases": [
+    "w:give-back"
+  ],
   "counts": {
     "gaokao": 6,
     "mock": 4

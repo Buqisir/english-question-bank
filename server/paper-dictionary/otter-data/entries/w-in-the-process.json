@@ -42,8 +42,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-28",
   "headword": "in the process",
   "senses": [
     {
@@ -158,6 +158,9 @@
     }
   ],
   "droppedSenses": [],
+  "relatedPhrases": [
+    "w:in-the-process-of"
+  ],
   "counts": {
     "gaokao": 2,
     "mock": 9

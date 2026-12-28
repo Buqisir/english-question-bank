@@ -55,8 +55,8 @@
       "tags": []
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-12-18",
+  "version": 3,
+  "updatedAt": "2026-12-28",
   "headword": "get along",
   "senses": [
     {
@@ -186,6 +186,9 @@
     }
   ],
   "droppedSenses": [],
+  "relatedPhrases": [
+    "w:get-along-with"
+  ],
   "counts": {
     "gaokao": 1,
     "mock": 5
