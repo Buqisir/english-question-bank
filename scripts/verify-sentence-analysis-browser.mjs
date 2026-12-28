@@ -321,7 +321,6 @@ try {
       pressed: document.querySelector('.sa-main-btn')?.getAttribute('aria-pressed'),
       hit: [...document.querySelectorAll('.sa-zh-hit')].map((node) => node.textContent),
       loud: [...document.querySelectorAll('.sa-token:not([data-quiet])')].map((node) => node.firstChild.textContent).join(' '),
-      stepper: document.querySelectorAll('.sa-stepper').length,
     }
   })
   check('定位主句 tints only the three trunk blocks', main.text === 'The committee has postponed the decision' && main.blocks === 3, JSON.stringify(main))
@@ -331,7 +330,6 @@ try {
   check('定位主句 is pressed on the main clause', main.pressed === 'true', JSON.stringify(main))
   check('定位主句 sets everything but the trunk back a step', main.loud === main.text, main.loud)
   check('main focus highlights the trunk in the translation', main.hit.join('') === '委员会推迟了决定', JSON.stringify(main.hit))
-  check('a sentence without reading obstacles shows no difficulty stepper', main.stepper === 0, String(main.stepper))
   const lines = await page.evaluate(() => {
     const kind = (name) => [...document.querySelectorAll(`.sa-relations .sa-underline[data-kind="${name}"]`)]
     return {
@@ -400,7 +398,6 @@ try {
       covers: glyphs.filter((item) => rect.left < item.right && rect.right > item.left && rect.top < item.bottom && rect.bottom > item.top).length,
       action: action ? { text: action.textContent, pressed: action.getAttribute('aria-pressed') } : null,
       focus: document.querySelector('.sa-sentence')?.dataset.saFocus,
-      count: document.querySelector('.sa-stepper-count')?.textContent,
     }
   })
   // Explanations have no title any more; the body text identifies them.
@@ -672,24 +669,15 @@ try {
   check('solid difficulty labels sit below their words', flagged.flags.map((flag) => flag.text).join(' ') === '部分倒装 拆分' && flagged.flags.every((flag) => flag.top >= flag.token.bottom - 1), JSON.stringify(flagged.flags))
   const flagClash = collisions(flagged)
   check('difficulty labels never sit on other labels or words', flagClash.clash.length === 0 && flagClash.onText.length === 0, JSON.stringify(flagClash))
-  check('the stepper starts with no difficulty open', await page.locator('.sa-stepper-count').textContent() === '2 处难点')
-  await page.locator('.sa-stepper button[aria-label="下一个难点"]').click()
+  await page.locator('.sa-flag', { hasText: '部分倒装' }).click()
   await waitBubble('只把助动词提到主语前')
   const first = await bubbleState()
-  check('the stepper opens the first difficulty in reading order with its restore', first.count === '难点 1/2' && first.action?.text === '还原' && first.action.pressed === 'false', JSON.stringify(first))
+  check('a difficulty label opens its explanation with its restore', first.action?.text === '还原' && first.action.pressed === 'false', JSON.stringify(first))
   check('a difficulty explanation clears the words', first.covers === 0 && first.inside, JSON.stringify(first))
-  await page.locator('.sa-stepper button[aria-label="下一个难点"]').click()
-  await waitBubble('合起来读')
-  check('the stepper moves to the next difficulty', (await bubbleState()).count === '难点 2/2')
-  await page.locator('.sa-stepper button[aria-label="上一个难点"]').click()
-  await waitBubble('只把助动词提到主语前')
-  await page.locator('.sa-stepper button[aria-label="上一个难点"]').click()
-  await waitBubble('合起来读')
-  check('the stepper wraps around to the last difficulty', (await bubbleState()).count === '难点 2/2')
   await page.evaluate(() => window.__saCard.escape())
   await page.locator('.sa-flag', { hasText: '部分倒装' }).click()
   await waitBubble('只把助动词提到主语前')
-  check('clicking a difficulty label opens its explanation', (await bubbleState()).count === '难点 1/2')
+  check('a difficulty opens again after Esc', (await bubbleState()).action?.text === '还原')
   await page.locator('.paper-sentence-analysis').screenshot({ path: path.join(shotDir, 'card-difficulty.png') })
   const flagInk = await page.evaluate(() => {
     const node = document.querySelector('.sa-flag')
@@ -789,7 +777,7 @@ try {
     return { it: color('It'), that: color('that'), she: color('she'), frame: document.querySelectorAll('[data-sa-frame]').length }
   })
   check('the cleft frame reads fainter than the rest of the sentence', cleft.frame === 3 && cleft.it !== cleft.she && cleft.that === cleft.it, JSON.stringify(cleft))
-  check('a single difficulty is opened from its own label, not repeated in the header', await page.locator('.sa-flag').count() === 1 && await page.locator('.sa-stepper').count() === 0)
+  check('a single difficulty has one label', await page.locator('.sa-flag').count() === 1)
   await page.locator('.sa-flag', { hasText: '强调句' }).click()
   await waitBubble('去掉 It was … that')
   await page.locator('.sa-bubble-docked .sa-bubble-action:not(.sa-layer-btn)').click()
@@ -972,14 +960,14 @@ try {
     check(`${width} 宽：整张卡只有 12 / 14 两档字号`, !seen.fonts.length, say(seen.fonts))
   }
   await page.setViewportSize({ width: 344, height: 900 })
-  await page.evaluate(() => window.__saCard.render('ok', 'split-predicate'))
-  await page.waitForSelector('.sa-stepper')
+  await page.evaluate(() => window.__saCard.render('ok', '37'))
+  await page.waitForSelector('.sa-crux-btn')
   const head = await page.evaluate(() => ({
     card: document.querySelector('.paper-sentence-analysis').getBoundingClientRect().right,
     edges: [...document.querySelectorAll('.sa-head button')].map((node) => node.getBoundingClientRect().right),
   }))
   check('最窄的手机上卡头几枚键都在卡里', head.edges.length > 3 && head.edges.every((edge) => edge <= head.card - 4), JSON.stringify(head))
-  // 「难点」那一句：一打开就在讲解的位置，说到的词垫浅底；点了别的让位，再点空白回来；卡片不变高。
+  // 「难点」那一句：打开时不出，点卡头的键才出，说到的词垫浅底；再点收起，点别的也收起；卡片不变高。
   for (const width of [390, 1280]) {
     await page.setViewportSize({ width, height: 900 })
     await page.evaluate(() => window.__saCard.render('ok'))
@@ -990,17 +978,26 @@ try {
       tinted: [...document.querySelectorAll('[data-sa-token][data-sa-state="related"]')].map((node) => node.firstChild.textContent).join(' '),
       height: document.querySelector('.paper-sentence-analysis').offsetHeight,
     }))
-    await page.waitForFunction(() => document.querySelector('.sa-bubble[data-placed]')?.textContent.startsWith('难点'), null, { timeout: 3000 })
+    await page.waitForSelector('.sa-crux-btn')
+    await page.waitForTimeout(300)
+    const rest = await look()
+    await page.locator('.sa-crux-btn').click()
+    await waitBubble('接 produce')
     const opened = await look()
+    const lit = await page.locator('.sa-crux-btn').getAttribute('aria-pressed')
     await page.locator('.sa-legend-item', { hasText: '宾语' }).first().click()
     const picked = await look()
-    await page.locator('.sa-legend-item', { hasText: '宾语' }).first().click()
+    await page.locator('.sa-crux-btn').click()
+    await waitBubble('接 produce')
+    await page.locator('.sa-crux-btn').click()
+    await page.waitForTimeout(100)
     const again = await look()
+    await page.locator('.sa-crux-btn').click()
     await page.locator('.sa-shorten-btn').click()
     const shortened = await look()
-    check(`${width} 宽：打开卡片先读到「难点」那一句，点别的让位，取消就回来`, opened.tinted === 'Oaks and sweetgums produce' && opened.text.includes('接 produce')
-      && !picked.text.includes('难点') && !picked.tinted && again.text === opened.text && again.height === opened.height && picked.height === opened.height
-      && shortened.text.startsWith('收起了') && !shortened.tinted, JSON.stringify({ opened, picked, again, shortened }))
+    check(`${width} 宽：「难点」点了才出，再点收起，点别的让位`, !rest.text && !rest.tinted && lit === 'true' && rest.height === opened.height && opened.tinted === 'Oaks and sweetgums produce' && opened.text.includes('接 produce')
+      && !picked.text.includes('接 produce') && !picked.tinted && !again.text && !again.tinted && again.height === opened.height && picked.height === opened.height
+      && shortened.text.startsWith('收起了') && !shortened.tinted, JSON.stringify({ rest, opened, picked, again, shortened }))
   }
   await page.setViewportSize({ width: 1280, height: 900 })
   await page.emulateMedia({ reducedMotion: 'no-preference' })
