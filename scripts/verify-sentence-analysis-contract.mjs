@@ -380,6 +380,26 @@ if (split) {
   check('a coordinator names the verbs it joins, not their shared helper', unitBubble(planner, 'and')?.body === 'find time / schedule visits', unitBubble(planner, 'and')?.body)
   check('a clause after be + adjective fills out the adjective', /confident/.test(unitBubble(planner, 'cl')?.relation || ''), JSON.stringify(unitBubble(planner, 'cl')))
 
+  const opener = compileFixture({
+    sentenceText: 'But she writes of ships, rivers, and stars.',
+    roots: ['root'],
+    units: [
+      { id: 'root', quote: 'But she writes of ships, rivers, and stars.', form: 'clause' },
+      { id: 'but', quote: 'But', form: 'word', layer: 'root', parent: 'root', connector: 'coordinator' },
+      { id: 'she', quote: 'she', form: 'word', role: 'subject', layer: 'root', parent: 'root' },
+      { id: 'writes', quote: 'writes', form: 'verb-group', role: 'predicate', layer: 'root', parent: 'root' },
+      { id: 'of', quote: 'of ships, rivers, and stars', form: 'prepositional', role: 'adverbial', layer: 'root', parent: 'root' },
+      { id: 'ships', quote: 'ships', form: 'word', role: 'object', layer: 'root', parent: 'of' },
+      { id: 'rivers', quote: 'rivers', form: 'word', role: 'object', layer: 'root', parent: 'of' },
+      { id: 'and', quote: 'and', form: 'word', layer: 'root', parent: 'of', connector: 'coordinator' },
+      { id: 'stars', quote: 'stars', form: 'word', role: 'object', layer: 'root', parent: 'of' },
+    ],
+  })
+  check('a but that opens the sentence says it turns from the one before', unitBubble(opener, 'but')?.body === '承接上一句，表示转折', unitBubble(opener, 'but')?.body)
+  const listed = ['ships', 'rivers', 'stars'].map((id) => unitBubble(opener, id)?.relation)
+  check('an and that closes a list names every member', unitBubble(opener, 'and')?.body === 'ships / rivers / stars', unitBubble(opener, 'and')?.body)
+  check('every item of a list hangs on the preposition before the first', listed.every((line) => line === 'of 的宾语'), listed.join(' / '))
+
   const group = compileFixture({
     sentenceText: 'Not only Tom but also Ann bought apples and pears, the fruit displayed.',
     roots: ['c0'],
