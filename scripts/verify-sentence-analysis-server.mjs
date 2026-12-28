@@ -837,6 +837,14 @@ function compiles(reply, sentence) {
     [{ text: 'in which', role: 'connector', serves: 'adverbial' }, { text: 'people', role: 'subject' }, { text: 'farm', role: 'predicate' }])
   check('an antecedent without a determiner does not take in the verb', areasRestore === 'people farm in [areas]', areasRestore)
 
+  const believeRestore = antecedentRestore('We met a painter who many believe is a genius.', 'a painter', 'painter', 'who many believe is a genius',
+    [{ text: 'who', role: 'connector', serves: 'subject' }, { text: 'many', role: 'subject' }, { text: 'believe', role: 'predicate' },
+      { text: 'is a genius', role: 'object', form: 'clause' }, { text: 'is', role: 'predicate' }, { text: 'a genius', role: 'predicative' }])
+  check('a relative word lent to an inner clause goes back in front of its verb', believeRestore === 'many believe [a painter] is a genius', believeRestore)
+  const showRestore = antecedentRestore('We built an open, hand-painted room that draws visitors.', 'an open, hand-painted room', 'room', 'that draws visitors',
+    [{ text: 'that', role: 'connector', serves: 'subject' }, { text: 'draws', role: 'predicate' }, { text: 'visitors', role: 'object' }])
+  check('an antecedent far from its article takes the', showRestore === '[the room] draws visitors', showRestore)
+
   const flowSentence = 'They create plug flow, in which the water forms columns separated by gaps.'
   const flowReply = {
     spans: [
