@@ -1,6 +1,6 @@
 // 样稿（BUB-739）：讲评栏头、空状态、跟随卡片上的开关。不进 main，正式版另写。
-import { useEffect, useState } from 'react'
-import { NoteCard, X } from '../../icons'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { NoteCard, Palette, X } from '../../icons'
 import { Button } from '../../shared-ui/Button.tsx'
 import { SegmentedField } from '../../shared-ui/OptionField.tsx'
 import { EmptyState } from '../../shared-ui/EmptyState.tsx'
@@ -11,10 +11,12 @@ import './lecturePanelDraft.css'
 const variant = new URLSearchParams(window.location.search).get('lec') ?? 'a'
 
 // 词汇显色：数是真的（词汇报告），超纲、3100 的颜色是真开关；长难句还没做，先占位。
-const COLOUR_ICON = <><path d="M3.6 4.4H20.4M3.6 12H6.2M3.6 19.6H14" /></>
+// 图标用图标库里的色盘（Owner 12-28 8:33 AM PT）；开着时反白：盘身涂实，三颗颜料挖空。
+const PALETTE_BODY = 'M10.628 4.262 C15.038 2.371 20.288 3.947 21.338 7.517 C22.388 10.877 20.078 14.027 16.613 14.027 C15.038 14.027 14.46 15.024 14.828 16.337 C15.342 18.174 13.778 20.642 11.573 20.537 C6.218 20.326 2.018 16.757 2.438 12.032 C2.753 8.776 6.008 6.152 10.628 4.262 Z'
 function ColourIcon({ on }: { on: boolean }) {
-  return <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    {COLOUR_ICON}<rect x="10.2" y="8.5" width="10.2" height="7" rx="2" fill={on ? 'currentColor' : 'none'} /></svg>
+  if (!on) return <Palette size={16} aria-hidden="true" />
+  return <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" aria-hidden="true"><path d={PALETTE_BODY} />
+    <g fill="var(--eqb-color-paper, #fff)" stroke="none"><circle cx="6.95" cy="12.24" r="1.6" /><circle cx="10.84" cy="9.09" r="1.6" /><circle cx="16.09" cy="8.57" r="1.6" /></g></svg>
 }
 type Kind = 'off' | 'sense'
 // 一次只看一类（Owner 12-28 8:19 AM PT）：打开先看超纲（只在 3100 的跟着标黄），点「生义」就换成生义。换篇、关了再开都记着。
@@ -25,16 +27,32 @@ export function MarkRowsDraft({ counts, vocabOn, onVocab, cards }: { counts: { o
   useEffect(() => { cardsOn = card; document.documentElement.dataset.cards = card ? 'on' : 'off' }, [card])
   const [kind, setKind] = useState(litKind)
   useEffect(() => { document.documentElement.dataset.vc = vocabOn ? kind : '' }, [vocabOn, kind])
+  // 展开的衔接（Owner 12-28 8:34 AM PT）：按 DESIGN.md §5 Motion，走 90px，过了 64px 的分界，和卷行展开同一档：展开 550、收起 385，内容「出现·面板」淡入；键盘触发直接到。
+  // 卡片按没展开时的高度居中（--dock-base），展开只往下长：被点的键和它上面的一动不动。
+  const foldRef = useRef<HTMLDivElement>(null)
+  const [instant, setInstant] = useState(false)
+  const lit = Boolean(counts) && vocabOn
+  // 整卷上色要占住一帧（云端约 90ms），动效等它画完再起步，不然一露面就已经走了三分之一。
+  const [shown, setShown] = useState(lit)
+  useLayoutEffect(() => {
+    if (instant) { setShown(lit); return undefined }
+    let id = requestAnimationFrame(() => { id = requestAnimationFrame(() => setShown(lit)) })
+    return () => cancelAnimationFrame(id)
+  }, [lit, instant])
+  useLayoutEffect(() => {
+    const fold = foldRef.current, dock = fold?.closest<HTMLElement>('.paper-browse-group-dock')
+    if (fold && dock) dock.style.setProperty('--dock-base', `${Math.round((dock.getBoundingClientRect().height - fold.getBoundingClientRect().height) / 2)}px`)
+  })
   return <>
-    {counts && <Button tone="quiet" size="md" className="pb-dock-row pb-dock-mark" selected={vocabOn} aria-pressed={vocabOn} onClick={onVocab}
+    {counts && <Button tone="quiet" size="md" className="pb-dock-row pb-dock-mark" selected={vocabOn} aria-pressed={vocabOn} aria-expanded={vocabOn} aria-controls="pb-dock-fold" onClick={event => { setInstant(event.detail === 0); onVocab() }}
       icon={<ColourIcon on={vocabOn} />}>词汇显色</Button>}
-    {counts && vocabOn && <div className="pb-dock-legend pb-dock-mark">
+    <div ref={foldRef} id="pb-dock-fold" className="pb-dock-fold pb-dock-mark" data-open={shown || undefined} data-instant={instant || undefined} inert={!shown}><div>{counts && <div className="pb-dock-legend">
       <SegmentedField label="看哪一类词" hideLabel size="sm" options={[{ value: 'off', label: '超纲' }, { value: 'sense', label: '生义' }]} value={kind} onChange={next => setKind(litKind = next as Kind)} />
       {kind === 'off'
-        ? <p><span data-kind="off"><i aria-hidden="true" />超纲 {counts.off}</span><span data-kind="late"><i aria-hidden="true" />3100 {counts.late}</span>
+        ? <p key="off"><span data-kind="off"><i aria-hidden="true" />超纲 {counts.off}</span><span data-kind="late"><i aria-hidden="true" />3100 {counts.late}</span>
           {counts.max !== undefined && <small data-over={counts.share! > counts.max || undefined}>占 <b>{counts.share}%</b>，真题最多 {counts.max}%</small>}</p>
-        : <p><span data-kind="sense"><i aria-hidden="true" />熟词生义 {counts.sense}</span><small>双击词看这里的意思</small></p>}
-    </div>}
+        : <p key="sense"><span data-kind="sense"><i aria-hidden="true" />熟词生义 {counts.sense}</span><small>点词看这里的意思</small></p>}
+    </div>}</div></div>
     <Button tone="quiet" size="md" className="pb-dock-row pb-dock-mark" disabled title="还没做，先占个位置" icon={<MarkIcon on={false} />}>长难句</Button>
     {cards > 0 && <Button tone="quiet" size="md" className="pb-dock-row pb-dock-mark" selected={card} aria-pressed={card} onClick={() => setCard(!card)}
       icon={<NoteCard size={16} variant={card ? 'fill' : 'line'} aria-hidden="true" />}>小卡<span className="n">{cards}</span></Button>}

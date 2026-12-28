@@ -266,6 +266,35 @@ export function usePaperSelectionTranslation({
     observer.observe(host, { childList: true, subtree: true, characterData: true })
     return () => { observer.disconnect(); cancelAnimationFrame(frame); clear() }
   }, [hostRef, source, vocabMarks, vocabMarksOn])
+  // 样稿（BUB-739）：亮着颜色的词单击就查，等于替老师选中它；没颜色的词照旧双击。拖选过、按着修饰键时不插手。
+  useEffect(() => {
+    const host = hostRef.current
+    if (!vocabMarksOn || !vocabMarks || !host) return
+    const hit = (x: number, y: number) => {
+      const names = document.documentElement.dataset.vc === 'sense' ? ['vocab-sense'] : ['vocab-off', 'vocab-late']
+      for (const name of names) for (const range of (CSS.highlights.get(name) ?? []) as Iterable<Range>) {
+        if ([...range.getClientRects()].some(box => x >= box.left - 1 && x <= box.right + 1 && y >= box.top && y <= box.bottom)) return range
+      }
+      return null
+    }
+    let down: [number, number] | null = null
+    const onDown = (event: PointerEvent) => { down = [event.clientX, event.clientY] }
+    const onClick = (event: MouseEvent) => {
+      if (!down || event.detail > 1 || event.shiftKey || event.ctrlKey || event.metaKey || Math.hypot(event.clientX - down[0], event.clientY - down[1]) > 4) return
+      if (event.target instanceof Element && event.target.closest('button, a')) return
+      const range = hit(event.clientX, event.clientY), selection = window.getSelection()
+      if (!range || !selection) return
+      event.stopPropagation()
+      selection.removeAllRanges()
+      selection.addRange(range.cloneRange())
+    }
+    let frame = 0
+    const onMove = (event: PointerEvent) => { cancelAnimationFrame(frame); frame = requestAnimationFrame(() => host.toggleAttribute('data-word-hot', Boolean(hit(event.clientX, event.clientY)))) }
+    host.addEventListener('pointerdown', onDown, true)
+    host.addEventListener('click', onClick, true)
+    host.addEventListener('pointermove', onMove)
+    return () => { cancelAnimationFrame(frame); host.removeAttribute('data-word-hot'); host.removeEventListener('pointerdown', onDown, true); host.removeEventListener('click', onClick, true); host.removeEventListener('pointermove', onMove) }
+  }, [hostRef, vocabMarks, vocabMarksOn])
   // 点 p. m. 的 m：整个缩写都标出来，词卡关掉就清。
   const lookedUp = phase === 'dictionary' ? snapshot : null
   useEffect(() => (lookedUp?.extend
