@@ -194,3 +194,27 @@ test('a note that says itself nobody listened does not count as heard; anything 
   assert.match(heard(['a.json', no], ['owner-listening-x.json', {}]), /Owner 听过/u)
   assert.match(heard(['a.json', no], ['b.json', {}]), /笔记里提到 Owner/u)
 })
+
+test('an Agent note cited beside recognition goes with a segment that keeps its cut; one that names the Owner stops it (BUB-731)', t => {
+  for (const [body, stops] of [[{ decision: 'the slot was read by machine' }], [{ claimsOwnerListened: false, claimsOwnerApprovedCuts: false, by: 'not the Owner' }],
+    [{ decision: 'Owner confirmed the seconds' }, /笔记里提到 Owner/u]]) {
+    const note = 'listening-review-evidence/slot.json'
+    const { directory, subject, materialization, stored } = paper(t, { note: { path: note, body } })
+    const review = stored()
+    // The rule's own cuts, so that only the note is new.
+    for (const group of review.groups) group.occurrences[0].evidencePaths = [asr]
+    const load = { directory, subject, loaded: { materialization }, findings: [] }
+    writeFileSync(path.join(directory, 'listening-review-v1.json'), JSON.stringify(review))
+    review.groups = restoreLostReadings({ ...load, recut: new Set(texts.map((_, i) => `listening-text-${i + 1}`)) }).review.groups
+      .map(({ boundaryJudgment, ...group }) => group)
+    review.groups[0].occurrences[0].evidencePaths = [asr, note]
+    writeFileSync(path.join(directory, 'listening-review-v1.json'), JSON.stringify(review))
+    const replay = () => restoreLostReadings({ ...load, recut: new Set(['listening-text-2']) })
+    if (stops) { assert.throws(replay, stops); continue }
+    const restored = replay()
+    assert.deepEqual(restored.review.groups[0].occurrences[0].evidencePaths, [asr, note])
+    assert.deepEqual(restored.review.evidence.find(item => item.path === note), review.evidence[1])
+    assert.deepEqual(restored.added.find(item => item.path === note).bytes, readFileSync(path.join(directory, note)))
+    assert.equal(restored.dropped.includes(note), false)
+  }
+})

@@ -6,7 +6,7 @@
 //
 // The finding names the start a person or Agent checked against the recording. Everything else is
 // replayed offline from the ASR the paper retains: no recognition runs, and no other segment moves.
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, unlinkSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, unlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { validateListeningReview } from '../../server/paper-import/listeningReview.mjs'
@@ -83,6 +83,15 @@ export function restoreLostReadings({ directory, findings, loaded, subject, recu
     const fresh = keepNames(result.attempt, readJson(result.review), old)
     const machine = readJson(path.join(result.attempt, fresh.evidence.at(-1).path)).groups
     const kept = new Set(fresh.evidence.map(item => item.path))
+    // A replay reads recognitions only. A note an Agent left beside them goes with the segments that keep their cut (BUB-731);
+    // one that says or may say the Owner listened does not, and its segments stop below.
+    const cited = new Set(old.groups.filter(({ segmentId }) => ![wanted, recut, clips, ear].some(named => named.has(segmentId)))
+      .flatMap(({ occurrences }) => occurrences.flatMap(({ evidencePaths }) => evidencePaths.some(file => kept.has(file)) ? evidencePaths : [])))
+    for (const item of old.evidence) if (item.kind === 'review_notes' && cited.has(item.path) && !kept.has(item.path)) {
+      cpSync(path.join(directory, item.path), path.join(result.attempt, item.path))
+      fresh.evidence.splice(-1, 0, item)
+      kept.add(item.path)
+    }
     const streams = reviewWords(result.attempt, fresh).map(stream => ({ ...stream, tokens: listeningAsrTokens([{
       ...readJson(path.join(result.attempt, stream.path)), ...fresh.evidence.find(item => item.path === stream.path).window }]).words }))
     const silence = measureListeningSilence(audio, subject.durationSeconds)
