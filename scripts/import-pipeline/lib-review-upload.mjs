@@ -24,7 +24,7 @@ function retryable(error) {
 // What the operator reads when the lock outlives the retries, or hits the single-shot register/finalize.
 export function uploadFailureText(error) {
   return error.code === 'IMPORT_REVIEW_PROMOTION_BUSY'
-    ? `${error.message}（服务器正在写别的数据，这次没写进去。已传的文件都在，稍等片刻原样重跑同一条命令，会接着做，不会重传）`
+    ? `${error.message}（服务器正在写别的数据。已传的文件都在，稍等片刻原样重跑同一条命令，会接着做，不会从头重传；若提示要先对账，就先对账）`
     : error.message
 }
 

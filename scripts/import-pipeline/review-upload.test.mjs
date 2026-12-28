@@ -628,7 +628,7 @@ test('production replays a dropped PUT only while the upload is still its own', 
 
 test('a busy review database tells the operator to rerun the same command (BUB-738)', () => {
   const busy = Object.assign(new Error('409 IMPORT_REVIEW_PROMOTION_BUSY 正忙'), { code: 'IMPORT_REVIEW_PROMOTION_BUSY' })
-  assert.match(uploadFailureText(busy), /^409 IMPORT_REVIEW_PROMOTION_BUSY 正忙（.*已传的文件都在.*重跑同一条命令.*不会重传）$/u)
+  assert.match(uploadFailureText(busy), /^409 IMPORT_REVIEW_PROMOTION_BUSY 正忙（.*已传的文件都在.*重跑同一条命令.*不会从头重传.*）$/u)
   assert.equal(uploadFailureText(new Error('fetch failed')), 'fetch failed')
 })
 
