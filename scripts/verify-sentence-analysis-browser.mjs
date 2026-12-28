@@ -881,7 +881,8 @@ try {
       }
       if (!resting && !at.includes('难点')) {
         const focus = document.querySelector('.paper-sentence-analysis .sa-sentence').dataset.saFocus
-        if (focus !== 'main' && !all(`[data-sa-label="${focus}"]`).length && !all('.sa-bubble-docked .sa-bubble-title, .paper-sentence-analysis .sa-flag[data-current]').length) found.names.push(at)
+        const lit = all('.sa-detail-row:not(:has(.sa-bubble-docked)) .sa-legend-part[data-current]').length
+        if (focus !== 'main' && !all(`[data-sa-label="${focus}"]`).length && lit !== 1 && !all('.sa-bubble-docked .sa-bubble-title, .paper-sentence-analysis .sa-flag[data-current]').length) found.names.push(at)
       }
       const pane = all('.sa-analysis-scroll')[0]
       const slot = all('.sa-detail-slot')[0]
@@ -940,7 +941,7 @@ try {
     check(`${width} 宽：连线不穿过词和标签，也不相交`, seen.states > 50 && !seen.arrows.length, `${seen.states} 种状态，${say(seen.arrows)}`)
     check(`${width} 宽：标签不压词、不互相压`, !seen.overlaps.length, say(seen.overlaps))
     check(`${width} 宽：每个标签都贴着自己的词，不比别的行远`, !seen.strays.length, say(seen.strays))
-    check(`${width} 宽：点中的成分总有名字，在胶囊上或说明栏开头`, !seen.names.length, say(seen.names))
+    check(`${width} 宽：点中的成分总有名字，在胶囊上、说明栏开头或图例上亮着`, !seen.names.length, say(seen.names))
     check(`${width} 宽：点中成分不添胶囊、不挪胶囊`, !seen.still.length, say(seen.still))
     check(`${width} 宽：句子区不用滚，讲解不被切`, !seen.frame.length, say(seen.frame))
     check(`${width} 宽：整张卡只有 12 / 13 / 14 三档字号`, !seen.fonts.length, say(seen.fonts))
