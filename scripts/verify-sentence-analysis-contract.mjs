@@ -86,6 +86,13 @@ check('periods inside a quote do not end the outer sentence', (
   && sentenceTexts('“I came. I saw. I conquered,” he said. Then he left.').length === 2
   && sentenceTexts('He said "Stop. Now." Then left.').length === 2
 ))
+check('full sentences inside one quote are read one by one, without a lone quote mark', (
+  sentenceTexts('“I do so because I like to make coffee for the students. I know they need it in the morning,” Murphy said.').join('|')
+    === 'I do so because I like to make coffee for the students.|I know they need it in the morning,” Murphy said.'
+  && sentenceTexts('She read the essay twice, laughed out loud and said, “Great. Now, write it again.” I did.').join('|')
+    === 'She read the essay twice, laughed out loud and said, “Great.|Now, write it again.|I did.'
+  && sentenceTexts('A sign reading “Out of order until the end of next month. Sorry for that.” hung on the door.').length === 1
+))
 check('an unclosed quote does not swallow the paragraph', sentenceTexts('“Never closes. One. Two. Three. Four. Five. Six.').length === 7)
 check('sentences never join across a line break', sentenceTexts('It ends with Dr.\nNext paragraph.').length === 2)
 check('hyphenated word stays one token', tokenText('well-known')[0] === 'well-known')
