@@ -276,10 +276,13 @@ function connectorWords(span, tokens) {
 // Relative words lead attributive clauses; the same words leading a noun clause are conjunctive.
 function connectorKind(span, tokens, clause) {
   const noun = clause && NOUN_CLAUSE_ROLES.has(clause.role)
+  const words = connectorWords(span, tokens)
+  // "… that it offers perspectives from which to study": which still points at a noun, whatever clause is around it.
+  if (span.connector === 'relative-pronoun' && words.length > 1 && RELATIVE_PRONOUNS.has(words.at(-1))) return span.connector
   if (span.connector === 'relative-pronoun' && noun) return 'conjunctive-pronoun'
   if (span.connector === 'relative-adverb' && noun) return 'conjunctive-adverb'
   if (span.connector) return span.connector
-  const list = connectorWords(span, tokens)
+  const list = words
   const [first] = list
   const last = list.at(-1)
   if (span.pieces && (first === 'so' || first === 'such')) return 'subordinator'

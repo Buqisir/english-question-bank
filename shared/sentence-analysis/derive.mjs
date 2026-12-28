@@ -270,7 +270,8 @@ export function connectorParts(analysis, connector) {
       // Between the two peers only the pair's own and/or/nor may appear.
       const paired = a !== left
       const clear = tokens.slice(from, to).every((token, offset) => from + offset === at
-        || !/^[;:.!?—]$/.test(token.text) && (paired || !/^(and|or|but|yet|nor)$/i.test(token.text)))
+        // "difficult — and often dangerous": a dash right before the and only slows the reader down.
+        || (!/^[;:.!?—]$/.test(token.text) || /^—+$/.test(token.text) && tokens.slice(from + offset, at).every((item) => /^—+$/.test(item.text))) && (paired || !/^(and|or|but|yet|nor)$/i.test(token.text)))
       // "instructors from X and potters from Y": a modifier pairs up only when the
       // connector touches both; otherwise the words between them are what it joins.
       const touches = paired || !['attributive', 'adverbial'].includes(right.role)
@@ -325,6 +326,30 @@ function clauseParts(analysis, connector, parent, at) {
   return [[leftStart, at], [at + 1, ceiling]]
 }
 
+// "reduce waste, remove plastic and fight …": and closes a list, so the members
+// set off by commas before its nearest partner belong to it as well.
+function earlierMembers(analysis, connector, leftStart) {
+  const siblings = analysis.units.filter((unit) => unit.id !== connector.id && !unit.connector && unit.role && unit.parentId === connector.parentId)
+  const tokens = analysis.tokens
+  const members = []
+  let current = siblings.find((unit) => firstToken(unit) === leftStart)
+  while (current) {
+    const start = firstToken(current)
+    if (tokens[start - 1]?.text !== ',') break
+    const previous = siblings.filter((unit) => unit.role === current.role && unit.form === current.form && firstToken(unit) < start).sort(byFirstToken).at(-1)
+    if (!previous) break
+    const end = Math.max(...coverage(analysis, previous.id)) + 1
+    // Objects may follow an earlier verb; any other member must reach the comma itself.
+    const verbs = ['predicate', 'nonfinite-verb'].includes(current.role)
+    const between = tokens.slice(end, start)
+    if (between.some((token) => /^([;:.!?—]|and|or|but|nor)$/i.test(token.text)) || !verbs && between.length !== 1) break
+    if (verbs && siblings.some((unit) => ['subject', 'dummy-subject'].includes(unit.role) && firstToken(unit) >= end && firstToken(unit) < start)) break
+    members.unshift(partStart(unitText(analysis, previous)))
+    current = previous
+  }
+  return members
+}
+
 const LEAD_WORDS = new Set(['not', 'to', 'the', 'a', 'an', 'of', 'in', 'on', 'at', 'for', 'with', 'by', 'from', 'as', 'that', 'and', 'or', 'but',
   'my', 'your', 'his', 'her', 'its', 'our', 'their', 'this', 'these', 'those', 'how', 'what', 'which', 'whether', 'very', 'more', 'most'])
 const HELPERS = /^(can|could|will|would|shall|should|may|might|must|can[’']t|cannot|couldn[’']t|won[’']t|wouldn[’']t|shouldn[’']t|[’'](?:ll|d)|not)$/i
@@ -344,12 +369,26 @@ function pairStarts(parts) {
 
 // Clicking a coordinator highlights both parts in the sentence, so the
 // explanation only names where each part starts.
-function partStart(text) {
+function partStart(whole) {
+  // "havoc (混乱": the closing bracket fell outside the part.
+  const text = whole.replace(/\s*[(（][^)）]*$/, '')
   const words = text.split(/\s+/)
   if (words.length <= 3) return text
   const keep = LEAD_WORDS.has(words[0].toLowerCase()) ? 2 : 1
   return `${words.slice(0, keep).join(' ')} …`
 }
+
+// "But that's not …", "“And the reason …": nothing of its own sentence stands before it.
+function opensSentence(analysis, connector) {
+  return analysis.tokens.slice(0, firstToken(connector)).every((token) => token.kind === 'punct')
+}
+const OPENER_SENSE = { but: '，表示转折', yet: '，表示转折', so: '，表示结果' }
+const PAIR_SENSE = [
+  [/^not (only|just|merely|simply)\b/i, '不只是前者，还有后者'],
+  [/^not\b.*\bbut\b/i, '不是前者，而是后者'],
+  [/^rather than$/i, '取前者，不取后者'],
+  [/^(but|yet)$/i, '表示转折'],
+]
 
 function connectorDescription(analysis, connector, brief = false) {
   const text = unitText(analysis, connector)
@@ -365,6 +404,11 @@ function connectorDescription(analysis, connector, brief = false) {
     })
     if (whole) return '连接前后两句'
     const [first, second] = brief ? pairStarts(parts) : parts
+    const earlier = brief && connector.connector === 'coordinator' ? earlierMembers(analysis, connector, ranges[0][0]) : []
+    if (earlier.length > 0) {
+      const line = [...earlier, first, second].join(' / ')
+      if (fitsLine(line)) return line
+    }
     return connector.connector === 'coordinator'
       ? (/^but$/i.test(text.trim()) && analysis.tokens[ranges[0][0] - 1]?.text.toLowerCase() === 'not'
         ? `不是 ${first}，而是 ${second}` : `${brief ? '' : '并列：'}${first} / ${second}`)
@@ -373,11 +417,12 @@ function connectorDescription(analysis, connector, brief = false) {
   // Without a recorded range the line stays empty: the title still names the
   // connector kind, and admitting a gap only reads as unfinished.
   if (connector.connector === 'coordinator') {
-    if (!connector.parentId && firstToken(connector) === 0) return '承接上一句'
+    if (opensSentence(analysis, connector)) return `承接上一句${OPENER_SENSE[text.toLowerCase()] || ''}`
     if (target.id !== connector.id) return `${text} 连接${unitDisplayLabel(analysis, target)}`
     // "sun and weather conditions": the words it joins are not units of their own.
     const holder = indexUnits(analysis).get(connector.parentId)
-    return holder && holder.form !== 'clause' ? '连接前后并列的词' : ''
+    if (holder && holder.form !== 'clause') return '连接前后并列的词'
+    return PAIR_SENSE.find(([words]) => words.test(text))?.[1] || ''
   }
   if (isComparisonConnector(analysis, connector)) return `${text} 用于比较结构`
   if (target.id === connector.id) return ''
@@ -954,7 +999,8 @@ function difficultyRule(analysis, unit, obstacle) {
 function concreteRule(analysis, unit, obstacle) {
   const layer = analysis.units.filter((other) => other.layerId === unit.layerId)
   const at = firstToken(unit)
-  const brief = (other) => briefText(unitTrunkText(analysis, other)).replace(/\s*[,，]$/, '')
+  // The trunk of "the days of thousands standing …" stops at of; the noun alone is the subject.
+  const brief = (other) => briefText(unitTrunkText(analysis, other)).replace(/\s*[,，]$/, '').replace(/\s+of$/, '')
   const fit = (text) => (text && fitsLine(text) ? text : '')
   if (obstacle === 'full-inversion') {
     const subject = layer.filter((other) => other.role === 'subject' && firstToken(other) > at).sort(byFirstToken)[0]
@@ -1125,7 +1171,8 @@ const PREPOSITION = /^(about|above|across|after|against|along|among|around|as|at
 // joined objects takes the preposition of the first.
 function governingPreposition(analysis, unit) {
   let at = firstToken(unit) - 1
-  while (at >= 0 && /^["“‘'(]$/.test(analysis.tokens[at].text)) at -= 1
+  // "on both head and heart": both opens the pair, on governs it.
+  while (at >= 0 && /^(["“‘'(]|both|either|neither)$/i.test(analysis.tokens[at].text)) at -= 1
   if (at < 0) return ''
   const word = analysis.tokens[at].text
   if (PREPOSITION.test(word)) {
@@ -1135,9 +1182,12 @@ function governingPreposition(analysis, unit) {
       || item.role === 'adverbial' && item.spans.at(-1).end === at + 1)
     return inVerb ? '' : word.toLowerCase()
   }
+  // Two joined nouns (success rather than downfall) keep the verb; a verb in -ing hangs on rather than.
+  if (unit.form === 'gerund' && /^than$/i.test(word) && /^rather$/i.test(analysis.tokens[at - 1]?.text || '')) return 'rather than'
   let joined = false
   while (at >= 0 && (!WORD.test(analysis.tokens[at].text) || /^(and|or|but|nor)$/i.test(analysis.tokens[at].text))) {
-    joined ||= WORD.test(analysis.tokens[at].text)
+    // "of your illnesses, treatments, … and …": in a list the comma joins as and does.
+    joined ||= WORD.test(analysis.tokens[at].text) || analysis.tokens[at].text === ','
     at -= 1
   }
   if (!joined) return ''

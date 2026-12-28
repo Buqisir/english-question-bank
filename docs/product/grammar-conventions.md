@@ -33,6 +33,7 @@
 
 **G1　make / find / think it ＋形容词＋（for sb）to do**（Owner）
 - 讲法：it 是形式宾语，形容词是宾补，后面的不定式是真正的宾语。前面有名词能让 it 指，也照这样讲。
+- 除外：不定式自己缺宾语（found it too heavy to carry），it 就是那个宾语，照实说它指什么，不讲形式宾语。
 - 依据：Quirk 16.44，宾语从句用 it 占位、后移，例句里就有 *pronounced it illegal for landlords to …*。
 - 例：Clear labels make **it** easier **for visitors to find the exit**.
 
@@ -106,3 +107,80 @@
 - 讲法：真是「不是 A，而是 B」才这样讲；not 只否定前面的动词、but 表示转折时，讲「表示转折」。
 - 依据：按上下文定。
 - 例：It did **not** rain much, **but** the road was wet.（转折）
+
+### 从句和非谓语
+
+**G15　confident / sure / afraid / grateful / glad / amazed ＋ that 或疑问词从句**
+- 讲法：一律讲宾语从句，接在这个形容词后面，说明对什么有把握、为什么高兴。不再分出原因状语从句。
+- 依据：Quirk 16.71 把这些形容词归为一类，从句补足形容词的意思。书上不叫宾语从句，这个名称按课堂叫法；国内也有老师把 glad 一类讲成原因状语。
+- 例：She was grateful **that someone had kept the letters**.
+
+**G16　It seems / appears / happens that …**
+- 讲法：It 是形式主语，that 从句是真正的主语（主语从句）。译成「看来……」「碰巧……」。
+- 依据：Quirk 16.34 把从句讲成后移的主语。国内也有资料讲成表语从句，不取。
+- 例：It seems **that the shop has moved**.
+
+**G17　It doesn’t matter if / whether / what …**
+- 讲法：It 是形式主语，后面的从句是真正的主语；if 是「是否」，不是「如果」。
+- 依据：朗文、剑桥的 matter 条都列了后面接这类从句。
+- 例：It doesn’t matter **if the bag is old**.
+
+**G18　have experience doing**
+- 讲法：doing 是定语，说明是什么经验，逻辑主语是有经验的那个人。
+- 依据：朗文、剑桥的 experience 条都有不加介词的例句；讲成定语是按结构定的。
+- 例：He has years of experience **repairing old clocks**.
+
+**G19　名词后面的 to do：定语还是目的状语**
+- 讲法：依次问三步。① 这件事由这个名词来做，或用它来做，讲定语。② 名词本身有「做……的」意思（chance、plan、way），讲定语。③ 都不是，说的是前面那个动作为了什么，讲目的状语。给钱、给支持的照 G9。
+- 依据：按上下文定。
+- 例：定语：We have only this map **to guide us**. 目的状语：They planted trees **to block the wind**.
+
+**G20　逗号后面的 which 指名词还是指整件事**
+- 讲法：先试紧挨着的名词，数对得上、意思也通，就指它（接 G5）；讲不通，才指前面整件事。
+- 依据：剑桥语法 relative pronouns 条说两种都能指；先取就近是照 G5 定的。
+- 例：She keeps *bees*, **which** need little care. / *He forgot the key*, **which** made us late.
+
+**G21　名词＋介词短语＋定语从句**
+- 讲法：从句修饰前面那个名词时，夹在中间的介词短语也讲成这个名词的定语。
+- 依据：按结构定。
+- 例：We found *shops* **in the village** that still sell candles.
+
+**G22　as well as 连接动词**
+- 讲法：前后形式一样，讲并列，共用前面的助动词；形式不一样，讲介词，后面是动名词。
+- 依据：剑桥语法 as well as 条归为介词；形式一样时讲并列，是按结构定的。
+- 例：They *are* painting the walls **as well as** fixing the roof.
+
+**G23　so ＋从句，没有 that**
+- 讲法：前面没有逗号、从句里有 can 或 will 这类词、能换成 so that 的，讲目的状语从句。前面有逗号、说的是已经发生的结果，so 讲并列连词「所以」。
+- 依据：剑桥语法 so that or in order that 条：so that 表目的，常和情态动词连用。
+- 例：Leave the light on **so I can find the door**.
+
+**G24　even as ＋从句**
+- 讲法：时间状语从句，「就在……的同时」。前后意思相反是内容带出来的，不标让步。
+- 依据：剑桥 even as 条释为 at the same time as。
+- 例：Prices kept rising **even as** the shops stood empty.
+
+**G25　There be ＋名词＋ doing**
+- 讲法：doing 是定语，说明前面的名词；中间隔开了，就指出隔了什么。
+- 依据：按结构定。
+- 例：There was *a boy* by the gate **selling newspapers**.
+
+**G26　句子＋逗号＋ followed by …**
+- 讲法：状语，说整个安排后面接着什么。没有逗号、紧跟名词的，讲定语。
+- 依据：朗文 follow 条有这种例句；叫状语是按结构定的。
+- 例：We had a short talk, **followed by a walk in the garden**.
+
+**G27　时间名词＋ when 从句**
+- 讲法：定语从句，when 说明这个时间；有逗号的是非限制性定语从句。
+- 依据：按结构定。
+- 例：Come in *early spring*, **when the hills turn green**.
+
+**G28　一串并列从哪里算起**
+- 讲法：只有最后一样前面有 and，就是一整串，全归同一个词管。动词并列，先接最近的、形式相同的动词，意思不通再往前找。
+- 依据：按结构定。
+- 例：tools such as saws, hammers **and** nails（三样都归 such as）
+
+**G29　状语前面有两个动词**
+- 讲法：先看意思能不能排除一个；都通而且意思差不多，接最近的那个。
+- 依据：按就近定。
+- 例：He taught us how to fix the pump **if it stops**.（接 fix，不接 taught）
