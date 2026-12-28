@@ -15,12 +15,14 @@ const COORDINATORS = new Set(['and', 'but', 'or', 'so', 'yet', 'nor', 'for'])
 const PAIRED_COORDINATORS = new Set(['not', 'either', 'neither', 'both'])
 const QUANTIFIERS = new Set(['all', 'both', 'each', 'either', 'neither', 'none', 'some', 'many', 'most', 'much', 'few', 'several', 'any', 'one', 'two', 'three', 'half'])
 const DETERMINERS = new Set(['the', 'a', 'an', 'this', 'that', 'these', 'those', 'my', 'your', 'his', 'her', 'its', 'our', 'their'])
+// 复数和代词前面不补冠词。
+const BARE_ANTECEDENTS = /(^(one|ones|people|children|men|women|those|these|this|that|what|anyone|someone|everyone|no ?one|nobody|anybody|somebody|everybody|anything|something|everything|nothing|all|most|many|some|any|none|few|others?|you|he|she|it|they|them|him|her|us|we)$|s$|(people|children|men|women|folk|police|fish|sheep|cattle|mice|feet|teeth)$)/i
 const ANTECEDENT_STOPS = new Set(['of', 'in', 'at', 'to', 'for', 'with', 'from', 'on', 'by', 'and', 'or', 'but'])
 const CLAUSE_CORE_ROLES = ['predicate', 'object', 'indirect-object', 'predicative', 'object-complement', 'subject-complement']
 const CONNECTOR_SERVES = new Set(['subject', 'object', 'adverbial', 'predicative', 'attributive'])
 const CLEFT_BE = new Set(['is', 'was', "'s"])
 const CLEFT_LINKS = new Set(['that', 'who', 'whom', 'which'])
-const CLEFT_FOCUS = new Set(['only', 'just', 'even'])
+const CLEFT_FOCUS = new Set(['only', 'just', 'even', 'precisely', 'exactly'])
 const ADVERBIAL_SUBORDINATORS = {
   before: 'time', after: 'time', until: 'time', till: 'time', once: 'time',
   because: 'cause', although: 'concession', though: 'concession', unless: 'condition', if: 'condition',
@@ -1039,6 +1041,11 @@ export function spansToAuthoring(reply, sentenceText, { lenient = false, exactOc
     }
     return true
   }
+  const borrowsRelative = (id, range, predicates) => {
+    const unit = units.find((item) => item.id === id)
+    if (unit?.role !== 'object' || !predicates.some((item) => coverageOf(item)[0].start === range.start)) return false
+    return units.some((item) => item.layer === unit.layer && item.connector === 'relative-pronoun')
+  }
   const trunkProblems = []
   const layerSpans = [
     ...roots.map((root, index) => ({ id: root.id, root, span: rootSpans[index] || null, range: root.range })),
@@ -1051,6 +1058,8 @@ export function spansToAuthoring(reply, sentenceText, { lenient = false, exactOc
     const label = quoteOf(sentenceText, tokens, range)
     const predicates = members(id, 'predicate')
     if (predicates.length === 0) trunkProblems.push(`clause "${label}" has no predicate`)
+    // "which many believe is a cornerstone": the subject of is is the relative word outside, so nothing is missing.
+    else if (members(id, 'subject').length === 0 && borrowsRelative(id, range, predicates)) continue
     else if (members(id, 'subject').length === 0 && !((root || span?.marks.includes('direct-speech')) && imperative(id, range, predicates))) trunkProblems.push(`clause "${label}" has no subject`)
   }
   if (trunkProblems.length > 0) {
@@ -1149,6 +1158,10 @@ export function spansToAuthoring(reply, sentenceText, { lenient = false, exactOc
     const clause = guide && unitOf(guide.parent)
     // A restore written by hand for this very word stands; the generated one would only repeat it.
     if (restores.some((restore) => guide && [guide.id, guide.parent].includes(restore.unit))) continue
+    // "which many believe is a cornerstone": the word goes back in front of is, not in front of many.
+    const lent = guide && clause ? units.find((unit) => byId.has(unit.id) && unit.layer === clause.id && unit.form === 'clause' && unit.role === 'object'
+      && members(unit.id, 'subject').length === 0 && members(unit.id, 'predicate').some((item) => coverageOf(item)[0].start === coverageOf(unit)[0].start)) : null
+    if (lent && restores.some((restore) => restore.unit === lent.id)) continue
     if (guide?.connector !== 'relative-pronoun' || !target || LAYER_FORMS.includes(target.form) || clause?.form !== 'clause') continue
     const guidePieces = coverageOf(guide)
     const targetPieces = coverageOf(target)
@@ -1167,6 +1180,11 @@ export function spansToAuthoring(reply, sentenceText, { lenient = false, exactOc
       words += 1
     }
     let antecedent = quoteOf(sentenceText, tokens, { start, end: targetPieces[0].end })
+    // "an interactive, AI-based exhibition that lets …": the article stood too far back; a bare singular reads broken.
+    const phraseStart = Math.max(-1, ...units.filter((unit) => byId.has(unit.id) && !unit.connector && !LAYER_FORMS.includes(unit.form)
+      && coverageOf(unit).some((item) => item.start < start && item.end >= targetPieces[0].end)).map((unit) => coverageOf(unit)[0].start))
+    if (start === targetPieces[0].start && phraseStart >= 0 && DETERMINERS.has(fold(tokens[phraseStart].text)) && /^[a-z]/.test(antecedent)
+      && !BARE_ANTECEDENTS.test(antecedent) && !DETERMINERS.has(fold(tokens[start].text))) antecedent = `the ${antecedent}`
     if (antecedent.length + 2 > LIMITS.restoreInsert) continue
     if (start === 0 && DETERMINERS.has(fold(tokens[0].text))) antecedent = antecedent[0].toLowerCase() + antecedent.slice(1)
     const list = tokens.slice(piece.start, piece.end).filter(isWordToken).map((token) => fold(token.text))
@@ -1176,6 +1194,9 @@ export function spansToAuthoring(reply, sentenceText, { lenient = false, exactOc
     let segments
     if (list.length === 1 && list[0] === 'whose') {
       segments = [...before, { text: /s$/i.test(antecedent) && !/^[A-Z]/.test(antecedent.split(' ').at(-1)) ? `${antecedent}’` : `${antecedent}’s` }, ...after]
+    } else if (list.length === 1 && lent) {
+      const at = coverageOf(lent)[0].start
+      segments = [...before, ...source(piece.end, at), { text: antecedent }, ...source(at, scope.end)]
     } else if (list.length === 1) {
       const predicate = guide.role === 'object' ? members(clause.id, 'predicate')[0] : null
       let cut = predicate ? coverageOf(predicate)[0].end : null

@@ -1445,9 +1445,8 @@ export function voiceLine(analysis, unitOrId) {
     || (['object-complement', 'subject-complement'].includes(unit.role) ? from('complements') : null)
   const doer = relation ? units.get(relation.to[0]) : null
   if (!doer) return null
-  // "time to practice", "ability to understand": the noun is not who does it.
-  // "areas for astronauts to withdraw to": for names the doer, never the noun in front.
-  if (relation.kind === 'modifies' && unit.form === 'infinitive' && (NOT_A_DOER.test(unitTrunkText(analysis, doer)) || /^for$/i.test(analysis.tokens[firstToken(unit)].text))) return null
+  // "time to practice", "a book to read": the noun in front of an active to do is seldom who does it; the draft names the doer or nothing is said.
+  if (relation.kind === 'modifies' && unit.form === 'infinitive' && unit.voice !== 'passive') return null
   // Without a recorded voice the doer alone is news only for a structure whose
   // own line cannot name it: an attributive says 修饰 X, a complement 补充说明 X.
   if (!unit.voice && (relation.kind !== 'logical-subject' || ['attributive', 'object-complement', 'subject-complement'].includes(unit.role))) return null
@@ -1465,8 +1464,6 @@ export function voiceLine(analysis, unitOrId) {
   const text = options.find(item => item && lineWidth(item) <= LIMITS.voiceLine)
   return text ? { text, targetId: doer.id } : null
 }
-
-const NOT_A_DOER = /\b(time|moment|ability|capacity|power|strength|energy|courage|way|method|means|chance|opportunity|possibility|right|freedom|permission|need|desire|wish|willingness|determination|reason|motivation|decision|plan|promise|effort|attempt|tendency|place|space|room|money|pressure|urge|necessity|responsibility|duty|hour|day|week|month|year)s?$/i
 
 // The neighbour a selection relates to, lit even when the bubble stays silent.
 export function unitPartnerId(analysis, unitId) {
