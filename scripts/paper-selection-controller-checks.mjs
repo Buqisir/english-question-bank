@@ -67,7 +67,7 @@ const vocabReport = { paper: { status: 'partial' }, passages: [
     senses: [{ block: 0, word: 'first', nth: 0, senseId: 'w:first#s2', by: 'dictionary', here: '首先', taught: '第一' }] },
   { status: 'partial', blocks: [{ paragraphId: 'p2' }], tokens: [word(0, 'Beta', 'red')], senses: [] },
 ] }
-function Fixture({ paperId, consumption, lit = null, own = false, layout = 0 }) {
+function Fixture({ paperId, consumption, lit = null, own = false, away = false, layout = 0 }) {
   const marks = window.__paperMarks = usePaperMarks()
   const hostRef = useRef(null)
   const selection = usePaperSelectionTranslation({ paperId, consumption, hostRef, vocabReport, vocabLit: own ? marks.painted : lit })
@@ -79,7 +79,7 @@ function Fixture({ paperId, consumption, lit = null, own = false, layout = 0 }) 
     else if (decision.action === 'defer') selection.lectureFocusGate.scheduleDeferred(apply)
   }
   return React.createElement(React.Fragment, null,
-    React.createElement('div', { ref: hostRef, onClick, id: 'controller-host', className: 'paper-browse-group-card', 'data-paper-browse-anchor': 'g' },
+    away ? null : React.createElement('div', { ref: hostRef, onClick, id: 'controller-host', className: 'paper-browse-group-card', 'data-paper-browse-anchor': 'g' },
       React.createElement('p', { key: 'p1' + layout, id: 'controller-p1', 'data-paper-paragraph-id': 'p1' }, p1),
       React.createElement('p', { key: 'p2' + layout, id: 'controller-p2', 'data-paper-paragraph-id': 'p2' }, p2),
       React.createElement('table', null, React.createElement('tbody', null, React.createElement('tr', null,
@@ -216,6 +216,8 @@ export async function verifySelectionController(page, baseUrl, check) {
   check('turning vocabulary marks on paints only judged passages', await vocab({ lit: 'off' }) === marked)
   check('vocabulary marks survive the paper being redrawn', await vocab({ lit: 'off', layout: 1 }) === marked)
   check('the two classes are never painted together', await vocab({ lit: 'sense', layout: 1 }) === sensed)
+  await vocab({ lit: 'off', away: true })
+  check('a paper that mounts after the report still gets its colours', await vocab({ lit: 'off' }) === marked)
   check('turning vocabulary marks off clears them and never touches the text', await vocab({ layout: 1 }) === none && await hostHtml() === plain)
 
   // BUB-622：第一次碰卷面才去取翻译状态，状态到了会重置划词，但不能连累正在等双击窗口的那次点题。

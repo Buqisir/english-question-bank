@@ -144,19 +144,14 @@ try {
     }
     await login(page, rig.base)
 
-    // 1. 正常整卷预览：顶栏有「PDF Screen」，顶栏下面是「检查这份卷」（出错时的刷新）
+    // 1. 正常整卷预览：顶栏有「PDF Screen」（公开的卷不再有「检查这份卷」那一块）
     await step('paper', async () => {
-      await page.goto(rig.base + PAPER); await page.locator(REVIEW).waitFor({ timeout: 60000 }); await settle(page, 2500); await blur(); await park()
+      await page.goto(rig.base + PAPER); await page.locator('.paper-browse-group-card').first().waitFor({ timeout: 60000 }); await settle(page, 2500); await blur(); await park()
       await page.screenshot({ path: path.join(OUT, `page${suffix}.png`) })
       await topbarShot(`topbar${suffix}`)
       rec.topbar = await page.evaluate(measure, TOPBAR_ITEMS)
-      const reviewShot = (name) => shotAround(page, name, [page.locator(REVIEW)], 8)
-      await reviewShot(`review${suffix}`)
-      rec.review = await page.evaluate(measure, REVIEW_ITEMS)
-      rec.reviewBox = await page.evaluate(measure, REVIEW)
       if (!suffix) {
         await step('pdf-screen', () => hoverFocus('pdf-screen', bar.getByRole('link', { name: 'PDF Screen' }), topbarShot, TOPBAR_ITEMS))
-        await step('refresh', () => hoverFocus('refresh', page.locator(REVIEW).getByRole('button', { name: '刷新', exact: true }), reviewShot, REVIEW_ITEMS))
       }
     })
 
