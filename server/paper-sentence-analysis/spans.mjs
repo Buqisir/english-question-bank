@@ -971,11 +971,18 @@ export function spansToAuthoring(reply, sentenceText, { lenient = false, exactOc
     }
     return []
   }
+  const oneForm = (word) => (/^(am|is|are|was|were|be|been|being|’s|’re|'s|'re)$/i.test(word) ? 'be' : /^(has|have|had|having)$/i.test(word) ? 'have' : fold(word))
+  const saidBefore = (list) => new Set(list.flatMap((unit) => coverageOf(unit).flatMap((piece) => tokens.slice(piece.start, piece.end).map((token) => oneForm(token.text)))))
   const layerIds = new Set(units.map((unit) => unit.layer).filter(Boolean))
   // A later coordinate clause with ellipsis and no verb of its own shares the verb before it: that is gapping.
   for (const unit of units) {
     const list = unit.obstacles
     if (unit.form !== 'clause' || !list?.includes('ellipsis') || members(unit.id, 'predicate').length > 0 || borrowedPredicates(unit.id).length === 0) continue
+    // "… but what [should we do] about the lights": these words come from nowhere before, so nothing is borrowed.
+    // "than [they do]": do stands for the verb before it, and that is borrowed.
+    const spoken = byId.get(unit.id)?.node || rootSpans[roots.findIndex((root) => root.id === unit.id)]
+    const restored = spoken?.restore?.match(/\[[^\]]+\]/g)?.join(' ').match(/[\w’']+/g)
+    if (restored?.length && !(restored.length <= 2 && /^(do|does|did)$/i.test(restored.at(-1))) && !restored.some((word) => saidBefore(borrowedPredicates(unit.id)).has(oneForm(word)))) continue
     list.splice(list.indexOf('ellipsis'), 1, 'gapping')
     if (unit.focusObstacles) unit.focusObstacles = unit.focusObstacles.map((item) => (item === 'ellipsis' ? 'gapping' : item))
   }

@@ -1016,6 +1016,14 @@ function compiles(reply, sentence) {
   const conjuncts = nested.units.filter((unit) => unit.form === 'clause' && unit.role === 'object' && unit.quote !== 'that Tom likes tea, and Mary coffee')
   check('coordinate clauses inside a clause take the clause role instead of becoming main clauses', nested.roots.join() === 'c0' && conjuncts.length === 2, JSON.stringify(nested.units))
   check('a later coordinate clause without a verb becomes gapping and borrows the verb', conjuncts[1]?.obstacles?.includes('gapping') && nested.relations.some((relation) => relation.implied && relationQuotes({ ...nested, relations: [relation] }, 'subject-predicate').join() === 'Mary>likes'), JSON.stringify(nested.relations))
+  const wayOut = spansToAuthoring({ spans: [
+    { text: 'We have the paint', role: 'main', form: 'clause' }, { text: 'We', role: 'subject' }, { text: 'have', role: 'predicate' }, { text: 'the paint', role: 'object' },
+    { text: 'but', role: 'connector' },
+    { text: 'what about the brushes', role: 'main', form: 'clause', obstacle: 'ellipsis', restore: 'what [should we do] about the brushes' },
+    { text: 'what', role: 'object' }, { text: 'about the brushes', role: 'adverbial' },
+  ] }, 'We have the paint, but what about the brushes?', { lenient: true })
+  const late = wayOut.units.find((unit) => unit.quote === 'what about the brushes')
+  check('a clause whose missing words were never said before keeps the plain ellipsis label', late?.obstacles?.includes('ellipsis') && !late.obstacles.includes('gapping'), JSON.stringify(late))
   check('nested coordinate clauses compile', compiles(nestedReply, nestedSentence) === null, compiles(nestedReply, nestedSentence))
 
   const peoplesSentence = 'The Caribbean Taino, the Australian Aboriginals, the African people of Benin and the Incas, all of whom appear here, speak to us.'

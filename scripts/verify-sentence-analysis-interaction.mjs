@@ -405,6 +405,25 @@ check('after be, if still means 如果; the object inside a split verb is that v
   assert.ok(JSON.stringify(bubble('if')).includes('如果'))
   assert.ok(!JSON.stringify(bubble('his phone')).includes('started'))
 })
+check('if means 要是 after mind and behind an it nobody asks about, 是否 when somebody asks', () => {
+  const ifBubble = (sentence, spans) => {
+    const data = compileModelReply(JSON.stringify({ spans }), sentence, 'test')
+    return JSON.stringify(unitBubble(data, data.units.find((unit) => unitText(data, unit) === 'if').id))
+  }
+  const clause = [{ text: 'if', role: 'connector', connector: 'subordinator' }, { text: 'we', role: 'subject' }, { text: 'left', role: 'predicate' }, { text: 'early', role: 'adverbial' }]
+  const mind = ifBubble('She would not mind if we left early.', [
+    { text: 'She', role: 'subject' }, { text: 'would not mind', role: 'predicate' }, { text: 'if we left early', role: 'object', form: 'clause' }, ...clause,
+  ])
+  const nice = ifBubble('It would be nice if we left early.', [
+    { text: 'It', role: 'subject' }, { text: 'would be', role: 'predicate' }, { text: 'nice', role: 'predicative' }, { text: 'if we left early', role: 'subject', form: 'clause' }, ...clause,
+  ])
+  const clear = ifBubble('It was not clear if we left early.', [
+    { text: 'It', role: 'subject' }, { text: 'was not', role: 'predicate' }, { text: 'clear', role: 'predicative' }, { text: 'if we left early', role: 'subject', form: 'clause' }, ...clause,
+  ])
+  assert.ok(mind.includes('要是') && !mind.includes('是否'), mind)
+  assert.ok(nice.includes('要是') && !nice.includes('是否'), nice)
+  assert.ok(clear.includes('是否'), clear)
+})
 check('the conjunction between two main clauses is marked and says what it joins', () => {
   const sentence = 'The calf is born, but it is early.'
   const data = compileModelReply(JSON.stringify({ spans: [

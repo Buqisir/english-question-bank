@@ -237,3 +237,13 @@
 - 讲法：某人和 -ing 合成一整块作宾语，某人是 -ing 的逻辑主语，不讲宾语补足语。记得、想象、介意的是这整件事。see、hear、watch、notice、find、keep、catch 后面的才讲宾补。
 - 依据：Quirk 等 1985 第 16.42 节把 remember 一类归为「带主语的 -ing 从句作宾语」；remember 不在 16.53 那张看见、听见类的名单里。课堂上叫动名词的复合结构。
 - 例：I remember **my uncle singing on the boat**.
+
+**G40　Just because …, (it) doesn’t mean …**
+- 讲法：doesn’t mean 前面没有 it 时，整个 just because 从句作主语，讲主语从句，译成「仅仅因为……，并不意味着……」。前面写了 it 时，it 是主语，just because 从句讲原因状语从句。
+- 依据：Swan《Practical English Usage》because 条单列 just because … (it) doesn’t mean …，说是口语里很常见的结构，例句里的 it 都放在括号里（看的是网上转录版 learnercraft.github.io，没核对原书）；Huddleston & Pullum 2002 第 731 页讨论了 because 从句作主语（看的是 Language Log 的转引，没核对原书）。「有 it 时讲原因状语」按结构定。
+- 例：**Just because the shop is small** doesn’t mean it is cheap.
+
+**G41　rely on／depend on／count on ＋某人＋ to do**
+- 讲法：某人讲 rely on 的宾语，to do 讲宾语补足语，某人是它的逻辑主语。不讲成修饰这个人的定语，也不讲成目的状语。
+- 依据：Quirk 等 1985 第 16.51 节附注（第 1205 页）把这类介词动词后面的「名词＋不定式」归在宾语加补足语一类；牛津学习词典 rely on 条有被动例句，说明中间的名词是宾语。
+- 例：We rely on **the river** *to carry the logs*.
