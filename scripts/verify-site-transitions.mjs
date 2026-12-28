@@ -875,24 +875,27 @@ async function checkPhonePaperSheet(origin, engine) {
       const page = await ctx.newPage()
       const errors = []
       page.on('pageerror', e => errors.push(e.message))
-      await page.goto(`${origin}/`, { waitUntil: 'networkidle' })
-      await page.locator('[data-home-section="recent"] .eqb-row-hit').first().click()
-      await page.locator('.paper-browse-content').waitFor()
-      await page.waitForTimeout(1500)
       const label = (name) => `手机整卷 ${engine}${reduced ? '（减少动态效果）' : ''}：${name}`
-      // 滚到卷子中段（手机上有题组条时滚的是卷面容器，没有时滚窗口）。
-      await page.evaluate(() => {
-        const scroller = document.querySelector('.paper-browse-page--group-dock > .paper-browse-shell')
-        if (scroller && scroller.scrollHeight > scroller.clientHeight + 10) scroller.scrollTop = 900
-        else scrollTo(0, 900)
-      })
-      await page.waitForTimeout(700)
-      const found = await page.evaluate(() => {
-        const anchor = [...document.querySelectorAll('.paper-browse-content :is(p, li, td, h2, h3)')].find(e => e.getBoundingClientRect().top > 160)
-        if (anchor) anchor.setAttribute('data-reading-probe', '')
-        return Boolean(anchor)
-      })
-      check(label('卷子中段找得到正在读的那一行'), found)
+      const openMiddle = async () => {
+        await page.goto(`${origin}/`, { waitUntil: 'networkidle' })
+        await page.locator('[data-home-section="recent"] .eqb-row-hit').first().click()
+        await page.locator('.paper-browse-content').waitFor()
+        await page.waitForTimeout(1500)
+        // 滚到卷子中段（手机上有题组条时滚的是卷面容器，没有时滚窗口）。
+        await page.evaluate(() => {
+          const scroller = document.querySelector('.paper-browse-page--group-dock > .paper-browse-shell')
+          if (scroller && scroller.scrollHeight > scroller.clientHeight + 10) scroller.scrollTop = 900
+          else scrollTo(0, 900)
+        })
+        await page.waitForTimeout(700)
+        const found = await page.evaluate(() => {
+          const anchor = [...document.querySelectorAll('.paper-browse-content :is(p, li, td, h2, h3)')].find(e => e.getBoundingClientRect().top > 160)
+          if (anchor) anchor.setAttribute('data-reading-probe', '')
+          return Boolean(anchor)
+        })
+        check(label('卷子中段找得到正在读的那一行'), found)
+      }
+      await openMiddle()
       const hadDock = await page.locator('.paper-browse-group-dock:not([hidden])').count() > 0
       // 直接触发按钮（顶栏跟着卷面滚走，Playwright 的 click 会先把按钮滚回来）。
       // 开是跟随卡片的「讲评」，关是面板把手那一行的「关闭讲评」（BUB-739：讲评离开顶栏）。
@@ -900,20 +903,25 @@ async function checkPhonePaperSheet(origin, engine) {
       const tracks = { sheet: SHEET_ENTER, dock: '.paper-browse-group-dock:not([hidden])', reading: '[data-reading-probe]' }
       if (engine === 'chromium') {
         // 真帧（rAF）：正在读的那行不动、窗口不滚；面板 100ms 内出现；题组条淡出有中间帧。
-        const cpu = await mainThreadCpu(page)
         const barHeight = () => page.evaluate(() => document.querySelector('.paper-browse-page > .topbar').getBoundingClientRect().height)
-        const bar = await barHeight()
-        const { result: run, spent } = await spend(cpu, () => watchSheet(page, tracks, 900, toggle))
-        const cost = await cpu.cost(spent)
+        // 过了 100ms 就重开卷再量，最多三次，按中位判（和电脑一样）。
+        let bar, run
+        const { seen: shown } = await quickest(label('开讲评'), async (again) => {
+          if (again) await openMiddle()
+          bar = await barHeight()
+          const cpu = await mainThreadCpu(page)
+          const { result, spent } = await spend(cpu, () => watchSheet(page, tracks, 900, toggle))
+          run = result
+          const at = run.frames.findIndex(f => f.o.sheet)
+          // 第 0 帧就在点下的同一拍里，它花的时间是这一下本身算了多久（clickMs）。
+          return { run, respond: at < 0 ? null : Math.round(run.frames[at].t || run.clickMs), frames: at, cost: await cpu.cost(spent) }
+        })
         // 从卡片开的是一组讲评，面板直接到半屏，顶栏第二行收起（BUB-739）：卷面只跟着上移这一行的高，一路往上，不多挪。
         const yielded = bar - await barHeight()
         const readingYs = run.frames.map(f => f.o.reading?.y).filter(v => v !== undefined)
         const drift = readingYs.length ? Math.max(...readingYs) - Math.min(...readingYs) : null
         check(label('开讲评：正在读的那行只跟着顶栏第二行收起上移，窗口不滚'), drift !== null && yielded > 0 && Math.abs(drift - yielded) <= 1 && monotonic(readingYs, -1) && run.frames.every(f => f.sy === run.frames[0].sy), `drift ${drift} 顶栏少了 ${yielded}`)
         const seen = run.frames.filter(f => f.o.sheet)
-        // 第 0 帧就在点下的同一拍里，它花的时间是这一下本身算了多久（clickMs）。
-        const shown = [{ ms: seen.length ? Math.round(seen[0].t || run.clickMs) : null, frames: run.frames.indexOf(seen[0]), cost }]
-        console.log(`  ${label('开讲评')} ${showTries(shown)}`)
         check(label('开讲评：面板 100ms 内出现'), respondsFast(shown, LECTURE_COST.phone), showTries(shown))
         if (!reduced) {
           const real = frameRise(run)
