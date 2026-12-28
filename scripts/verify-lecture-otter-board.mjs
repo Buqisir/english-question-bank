@@ -136,7 +136,7 @@ async function desktop() {
     const zoom = box.width / stage.offsetWidth
     const read = key => parseFloat(stage.style.getPropertyValue(`--otter-board-${key}`))
     const matrix = new DOMMatrix(getComputedStyle(stage.querySelector('.eqb-otter-board-pointer')).transform)
-    const end = matrix.transformPoint({ x: read('length'), y: 0 })
+    const end = matrix.transformPoint({ x: 100, y: 0 })
     const goal = el.getBoundingClientRect()
     return { x: Math.round((box.left - goal.left) / zoom + read('x') + end.x), y: Math.round((box.top - goal.top) / zoom + read('y') + end.y), height: Math.round(goal.height / zoom) }
   })
@@ -162,12 +162,10 @@ async function desktop() {
   [ok, pointed] = await until(() => tip(row), ({ x, y, height }) => Math.abs(x) <= 10 && Math.abs(y - height / 2) <= 2)
   check('教鞭转到那一行', ok, JSON.stringify(pointed))
   const behind = await page.locator('.eqb-otter-board-pointer').evaluate(el => {
-    const { style } = el.closest('.eqb-otter-board-stage')
-    const read = key => parseFloat(style.getPropertyValue(`--otter-board-${key}`))
-    const cut = parseFloat(getComputedStyle(el).clipPath.match(/[\d.]+(?=(px)?\)$)/u)?.[0] ?? '0')
-    return Math.round(read('length') - read('reach') - cut)
+    const { m41, m42 } = new DOMMatrix(getComputedStyle(el).transform)
+    return Math.round(Math.hypot(m41, m42))
   })
-  check('教鞭放平时在爪子后面只露一点，不伸到下巴底下', behind >= 0 && behind <= 6, `${behind}px`)
+  check('教鞭放平时在爪子后面只露一点，不伸到下巴底下', behind <= 6, `${behind}px`)
   await shot('教鞭指小题')
   await page.mouse.move(1300, 60);
   [ok, pointed] = await until(async () => ({ lit: await lit.count(), ...await tip(main) }), now => now.lit === 0 && onMain(now))

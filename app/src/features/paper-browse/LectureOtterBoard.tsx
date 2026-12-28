@@ -41,6 +41,16 @@ function useHoveredQuestion(enabled: boolean): string | null {
 
 const NOTE: Record<LectureReadiness, string> = { ready: '看讲评', none: '看答案', unknown: '点开看' }
 
+/** 挂上后等第一帧画出来再放獭獭：开讲评栏那一下要重排整卷，先让卷面动起来（不等的话要晚一两帧）。栏这时还没显出来，看不出晚。 */
+function useAfterFirstFrame(): boolean {
+  const [ready, setReady] = useState(false)
+  useEffect(() => {
+    let frame = requestAnimationFrame(() => { frame = requestAnimationFrame(() => setReady(true)) })
+    return () => cancelAnimationFrame(frame)
+  }, [])
+  return ready
+}
+
 export type LectureBoardQuestion = { id: string; no: number | string; readiness: LectureReadiness; onOpen: () => void }
 
 export function LectureOtterBoard({ title, readiness, opened, questions, caption, onOpen }: {
@@ -57,6 +67,8 @@ export function LectureOtterBoard({ title, readiness, opened, questions, caption
   onOpen?: () => void
 }) {
   const hovered = useHoveredQuestion(!opened)
+  const ready = useAfterFirstFrame()
+  if (!ready) return <div className="paper-browse-lecture-otter" />
   return (
     <OtterBoard className="paper-browse-lecture-otter" title={title ?? '讲评'}
       main={onOpen && { text: NOTE[readiness], label: `${title}：${NOTE[readiness]}`, onOpen }}
