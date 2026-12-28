@@ -592,10 +592,11 @@ check('定位主句 highlights the Chinese of every trunk unit without what hang
   assert.equal(zhOf(marksOf(analysis, { mainActive: true }).hits), '委员会推迟了|决定')
 })
 check('a legend role highlights its Chinese too', () => {
-  assert.equal(zhOf(marksOf(jacobs, { selectedRole: 'trunk' }).hits), '城市社区是')
+  assert.equal(zhOf(marksOf(jacobs, { selectedRole: 'subject' }).hits), '城市社区')
+  assert.equal(zhOf(marksOf(jacobs, { selectedRole: 'predicate' }).hits), '是')
 })
 check('the legend names every mark in the sentence and nothing it lacks', () => {
-  assert.deepEqual([...sentenceLegendRoles(jacobs)].sort(), ['adverbial', 'attributive', 'complement', 'connector', 'object', 'trunk'])
+  assert.deepEqual([...sentenceLegendRoles(jacobs)].sort(), ['adverbial', 'attributive', 'complement', 'connector', 'object', 'predicate', 'subject'])
   assert.equal(legendLabel(jacobs, 'object'), '表语')
   assert.equal(legendLabel(analysis, 'object'), '宾语')
   assert.equal(wordsOf(jacobs, visibleConnectors(jacobs).flatMap(item => [...coverage(jacobs, item.id)])), 'that')

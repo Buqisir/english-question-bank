@@ -1,5 +1,5 @@
 export type LineKind = 'subject' | 'predicate' | 'object' | 'adverbial' | 'attributive' | 'complement'
-export type GrammarFilter = LineKind | 'trunk' | 'connector'
+export type GrammarFilter = LineKind | 'connector'
 export type UnderlineRun = { first: number; last: number; left: number; right: number }
 /** ink：d 是一笔的外形（填色），不是中线（描边）。 */
 export type UnderlinePath = { kind: LineKind; d: string; ink?: boolean; unitId?: string; active?: boolean; run?: UnderlineRun }

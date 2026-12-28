@@ -36,7 +36,7 @@ export function GrammarLegend({ sentence, analysis, scopeId, selected, focused, 
 }) {
   const items = useMemo(() => legendItems(sentence, scopeId), [sentence, scopeId])
   const here = legendRolesIn(analysis, scopeId)
-  const names = items.filter(item => item.shown).flatMap(({ role }) => role === 'trunk' ? ['主语', '谓语'] : legendLabel(sentence, role, scopeId).split('／'))
+  const names = items.filter(item => item.shown).flatMap(({ role }) => legendLabel(sentence, role, scopeId).split('／'))
   // 点了里层的胶囊，它那种线图例上还没有：名字就在胶囊上，图例不动。
   const part = legendPart(analysis.units.find(unit => unit.id === focused))
   const current = part && names.includes(part) ? part : null
@@ -46,14 +46,6 @@ export function GrammarLegend({ sentence, analysis, scopeId, selected, focused, 
       const present = here.has(role)
       // 还没轮到的项不显示，量讲解区时才占位，进到哪一层讲解都放得下（detailSpace.ts）。
       const later = shown ? undefined : ''
-      if (role === 'trunk') return <button className="sa-legend-item sa-legend-trunk" type="button" key={role} aria-label="查看主语和谓语" data-later={later}
-        title={present ? '同时查看主语和谓语，再次点击取消' : '这一层未标出主语和谓语'} disabled={!present}
-        aria-pressed={selected === 'trunk'} onClick={() => onSelect('trunk')}>
-        <span className="sa-legend-pair">
-          <LegendPart label="主语" kind="subject" current={current} />
-          <LegendPart label="谓语" kind="predicate" current={current} />
-        </span>
-      </button>
       const label = legendLabel(sentence, role, shown ? scopeId : undefined)
       return <button className="sa-legend-item" type="button" key={role} aria-label={`查看${label}`} data-later={later}
         title={present ? `查看${label}，再次点击取消` : `这一层未标出${label}`}
