@@ -372,7 +372,7 @@ try {
     groupCards: [groupCard(groupId, paperId, 'Scoped paper title')],
   }
 
-  await scenario('scoped first open, draft add and undo, explicit PDF and review retry', () => {
+  await scenario('scoped first open, draft add and undo, explicit PDF retry', () => {
     const legacyReads = [], retries = []
     return { legacyReads, retries,
       auth: route => route.fulfill({ json: { authRequired: true, user: owner } }),
@@ -391,7 +391,6 @@ try {
           await route.fulfill({ json: { paperId, publicationDigest: url.searchParams.get('publicationDigest'), editions: ['largeNoListening'] } })
         } else if (url.pathname.endsWith('/product-review')) {
           retries.push('review')
-          assert.equal(url.searchParams.get('publicationDigest'), papers.get(paperId).consumption.publicationDigest)
           await route.fulfill({ json: reviewDetail })
         } else return false
         return true
@@ -410,10 +409,12 @@ try {
     await dock.getByRole('button', { name: '加入草稿卷', exact: true }).waitFor()
     await page.waitForFunction(() => document.querySelector('.paper-browse-group-dock-draft-full')?.textContent === '草稿卷（1 组）')
     await page.getByRole('button', { name: '刷新 PDF 版本', exact: true }).click()
-    await page.getByRole('button', { name: '刷新', exact: true }).click()
-    await page.getByRole('button', { name: '复制试卷信息', exact: true }).waitFor()
     await tick(page)
-    assert.deepEqual(setup.retries.sort(), ['pdf', 'review'])
+    // 看公开版不读检查记录，读不到也不出提示；「复制试卷信息」已去掉（BUB-739）。
+    assert.equal(await page.getByRole('button', { name: '刷新', exact: true }).count(), 0)
+    assert.equal(await page.getByRole('button', { name: /复制试卷信息|Amp/ }).count(), 0)
+    assert.equal(await page.locator('.paper-review-controls').isVisible(), false)
+    assert.deepEqual(setup.retries, ['pdf'])
     assert.deepEqual(setup.legacyReads, [])
     assert.deepEqual(calls, { auth: 1, open: 1, agent: 0 })
   }, { version, focusGroupId: groupId })

@@ -4,6 +4,11 @@
   font-size: var(--eqb-font-size-sm);
 }
 
+/* 公开版没有提示行时整块是空的，不占地方。 */
+.paper-review-controls:empty {
+  display: none;
+}
+
 .paper-review-controls-row {
   display: flex;
   align-items: center;
@@ -23,25 +28,10 @@
   overflow-wrap: anywhere;
 }
 
-.paper-review-controls a {
-  color: inherit;
-  text-underline-offset: 0.2em;
-}
-
 /* 「查看哪款 PDF」是字段（shared-ui/SelectField，字段构件第二轮 2026-11-15）。上面那条给这一排每一格至少 44 高，
  * 字段外层被撑高时下拉和箭头要一起竖着居中：本条 (0,2,0) 只加 align-content，不和 field.css 冲突。 */
 .paper-review-controls-row > .paper-review-edition {
   align-content: center;
-}
-
-/* 手动复制的多行框换成 shared-ui/TextAreaField（字段构件第二轮 2026-11-15）：边、底、圆角、内边距、字归 field.css。
- * 这里只留原来的尺寸：跟着内容长高、最多半屏、一行最多 75 字宽。
- * Explicit-Cascade：本条 (0,2,0) 覆盖 field.css 多行档 .eqb-field-control[data-multiline] (0,2,0，先载入) 的 min-height: 0。 */
-.paper-review-manual-copy .eqb-field-control {
-  max-width: 75ch;
-  field-sizing: content;
-  min-height: 7lh;
-  max-height: 50vh;
 }
 
 /* 两条出错行是共用 Notice（样子归 shared-ui/notice.css），这里只给它和上下的间距，同这一块里的 <p>。

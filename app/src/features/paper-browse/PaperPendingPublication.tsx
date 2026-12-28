@@ -159,17 +159,19 @@ function PaperWithdraw({ paperId, current }: { paperId: string; current: string 
 }
 
 /** 卷页读一次待转正状态，提示条和卷操作菜单共用。只给 Owner，接口 403/读不到就是 null。 */
-export function usePendingPublication(paperId: string) {
+/** scope 换了（换卷、换公开版）就重读；没有 scope（不是 Owner 在看）就不读。 */
+export function usePendingPublication(paperId: string, scope: string | null) {
   const [state, setState] = useState<PendingPublication | null>(null)
   useEffect(() => {
+    if (!scope) return
     const controller = new AbortController()
     void request<PendingPublication>(`/api/import-reviews/papers/${encodeURIComponent(paperId)}/pending-publication`,
       { signal: controller.signal })
       .then(result => { if (!controller.signal.aborted && result.paperId === paperId) setState(result) })
       // 读不到就不出这一条：它只是提醒，不挡看卷。
       .catch(() => { if (!controller.signal.aborted) setState(null) })
-    return () => controller.abort()
-  }, [paperId])
+    return () => { controller.abort(); setState(null) }
+  }, [paperId, scope])
   return state
 }
 
