@@ -1134,6 +1134,8 @@ export function spansToAuthoring(reply, sentenceText, { lenient = false, exactOc
     const guide = unitOf(relation.from)
     const target = unitOf(relation.to[0])
     const clause = guide && unitOf(guide.parent)
+    // A restore written by hand for this very word stands; the generated one would only repeat it.
+    if (restores.some((restore) => restore.kind === 'antecedent' && guide && [guide.id, guide.parent].includes(restore.unit))) continue
     if (guide?.connector !== 'relative-pronoun' || !target || LAYER_FORMS.includes(target.form) || clause?.form !== 'clause') continue
     const guidePieces = coverageOf(guide)
     const targetPieces = coverageOf(target)
@@ -1146,6 +1148,8 @@ export function spansToAuthoring(reply, sentenceText, { lenient = false, exactOc
     for (let at = start - 1, words = 0; at >= 0 && words < 3 && (at < scope.start || at >= scope.end); at -= 1) {
       const word = fold(tokens[at].text)
       if (!isWordToken(tokens[at]) || ANTECEDENT_STOPS.has(word)) break
+      // "found that adults … who": this that opens a clause, it does not point at adults.
+      if (units.some((unit) => unit.connector && coverageOf(unit).some((item) => item.start <= at && item.end > at))) break
       if (DETERMINERS.has(word)) { start = at; break }
       words += 1
     }
@@ -1161,7 +1165,10 @@ export function spansToAuthoring(reply, sentenceText, { lenient = false, exactOc
       segments = [...before, { text: `${antecedent}’s` }, ...after]
     } else if (list.length === 1) {
       const predicate = guide.role === 'object' ? members(clause.id, 'predicate')[0] : null
-      const cut = predicate ? coverageOf(predicate)[0].end : null
+      let cut = predicate ? coverageOf(predicate)[0].end : null
+      // "that they would never consider serving": the word belongs after serving, not before it.
+      const inner = cut && members(clause.id, 'object').find((unit) => ['gerund', 'infinitive'].includes(unit.form) && coverageOf(unit)[0].start === cut)
+      if (inner && members(inner.id, 'object').length === 0) cut = coverageOf(members(inner.id, 'nonfinite-verb')[0] || inner).at(-1).end
       segments = cut && cut > piece.end && cut <= scope.end
         ? [...before, ...source(piece.end, cut), { text: antecedent }, ...source(cut, scope.end)]
         : [...before, { text: antecedent }, ...after]

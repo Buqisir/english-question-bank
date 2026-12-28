@@ -328,7 +328,7 @@ function connectorDescription(analysis, connector, brief = false) {
     if (!/\s/.test(text) && connector.connector === 'relative-pronoun' && fitsLine(said)) return said
   }
   if (brief && NOUN_CLAUSE_ROLES.includes(target.role)) {
-    const link = CLAUSE_LINKS[text.toLowerCase()]
+    const link = clauseLink(text, target.role)
     if (link) return `${text} ${link}，不作成分`
     if (connector.role) return `${text} 在从句中作${roleLabel(connector.role)}`
   }
@@ -352,7 +352,8 @@ export function unitDisplayLabel(analysis, unitOrId) {
     const members = analysis.units.filter((other) => other.parentId === parent.id && other.role === unit.role).sort(byFirstToken)
     const position = members.findIndex((other) => other.id === unit.id)
     label = `并列${label} ${CIRCLED[position] || position + 1}`
-  } else if (unit.role === 'predicate' && sameLayer(analysis, unit, 'predicative').length > 0) {
+  } else if (unit.role === 'predicate' && sameLayer(analysis, unit, 'predicative').some((other) => nearest(analysis, other, 'predicate', 'before')?.id === unit.id)) {
+    // "It can be tough and takes planning": only can be links; takes is a verb of its own.
     label = '系动词'
   } else if (unit.role === 'object' && unit.form !== 'clause' && sameLayer(analysis, unit, 'indirect-object').length > 0) {
     label = '直接宾语'
@@ -857,6 +858,8 @@ function difficultyRule(analysis, unit, obstacle) {
   // 说得出具体的词就说具体的词，同一句话不在每张卡上重复。
   const concrete = concreteRule(analysis, unit, obstacle)
   if (concrete) return concrete
+  // What was written about these very words beats the line that fits every sentence.
+  if (['parenthesis', 'fronting'].includes(obstacle) && meaningfulUnitNote(unit)) return unit.noteZh
   if (obstacle === 'preposition-relative') {
     const words = unitText(analysis, unit)
     const target = outgoing(analysis, unit, 'refers-to')?.to[0]
@@ -974,7 +977,7 @@ export function difficulties(analysis) {
 
 function unitBody(analysis, unit) {
   // The bubble title already names the connector (并列连词), so the body skips 并列：.
-  if (unit.connector) return connectorDescription(analysis, unit, true)
+  if (unit.connector) return meaningfulUnitNote(unit) || connectorDescription(analysis, unit, true)
   const note = meaningfulUnitNote(unit)
   if (note && !/^位于.+(?:句|短语)(?:内|中)?[。.]?$/.test(note)) return note
   const text = unitText(analysis, unit)
@@ -994,7 +997,7 @@ function unitBody(analysis, unit) {
     if (words.toLowerCase() === 'that' && ['appositive', 'attributive'].includes(unit.role)) {
       return unit.role === 'appositive' ? 'that 在从句中不作成分，所以是同位语从句' : 'that 在从句中作成分，所以是定语从句'
     }
-    const link = guide ? CLAUSE_LINKS[words.toLowerCase()] : ''
+    const link = guide ? clauseLink(words, unit.role) : ''
     if (link && NOUN_CLAUSE_ROLES.includes(unit.role)) return `${words} ${link}，不作成分`
     if (guide) return ''
     if (unit.role === 'attributive') return '省略了关系词'
@@ -1016,6 +1019,11 @@ const WH_WORD = /^(how|what|which|who|whom|whose|when|where|why|whatever|whichev
 // A missing connector is only called omitted when none of these opens the clause.
 const NOT_THAT = /^(that|if|whether|because|as|["“‘'(])/i
 const NOUN_CLAUSE_ROLES = ['subject', 'object', 'predicative']
+// "The only reason I'd run is if a dog chased me": after be, if keeps its own meaning.
+function clauseLink(words, role) {
+  const text = words.toLowerCase()
+  return text === 'if' && role === 'predicative' ? '表示「如果」' : CLAUSE_LINKS[text]
+}
 const CLAUSE_LINKS = { that: '只起引导作用', whether: '表示「是否」', if: '表示「是否」' }
 
 export function briefText(text) {
@@ -1076,7 +1084,11 @@ function relationLine(analysis, unit) {
   const phraseVerb = () => sameLayer(analysis, unit, 'nonfinite-verb')
     .filter((other) => firstToken(other) < firstToken(unit) && units.get(other.parentId)?.form === 'prepositional' && enclosesUnit(analysis, other.parentId, unit.id))
     .sort(byFirstToken).at(-1)
-  const verb = () => phraseVerb() || nearest(analysis, unit, 'predicate', 'before') || nearest(analysis, unit, 'nonfinite-verb', 'before')
+  // "put his phone down and started the car": his phone sits inside put … down.
+  const splitVerb = () => ['predicate', 'nonfinite-verb'].flatMap((role) => sameLayer(analysis, unit, role))
+    .find((other) => other.spans.length > 1 && other.spans[0].end <= firstToken(unit) && other.spans.at(-1).start > firstToken(unit)
+      && !sameLayer(analysis, unit, 'subject').some((subject) => firstToken(subject) > other.spans[0].start && firstToken(subject) < firstToken(unit)))
+  const verb = () => splitVerb() || phraseVerb() || nearest(analysis, unit, 'predicate', 'before') || nearest(analysis, unit, 'nonfinite-verb', 'before')
   const none = { text: '', targetId: null }
   if (unit.connector) return none
   // A clause or nonfinite phrase always says what it does in the sentence; for

@@ -391,6 +391,20 @@ check('an object says which preposition or participle it belongs to, not the nea
   assert.ok(said('how it grows').includes('of 的宾语'))
   assert.ok(data.units.some((unit) => unitText(data, unit) === 'to the upper teeth'))
 })
+check('after be, if still means 如果; the object inside a split verb is that verb’s own', () => {
+  const sentence = 'The only reason is if he put his phone down and started the car.'
+  const data = compileModelReply(JSON.stringify({ spans: [
+    { text: 'The only reason', role: 'subject' }, { text: 'is', role: 'predicate' },
+    { text: 'if he put his phone down and started the car', role: 'predicative', form: 'clause' },
+    { text: 'if', role: 'connector', connector: 'subordinator' }, { text: 'he', role: 'subject' },
+    { text: ['put', 'down'], role: 'predicate' }, { text: 'his phone', role: 'object' },
+    { text: 'and', role: 'connector', connector: 'coordinator' },
+    { text: 'started', role: 'predicate' }, { text: 'the car', role: 'object' },
+  ] }), sentence, 'test')
+  const bubble = (words) => unitBubble(data, data.units.find((unit) => unitText(data, unit) === words).id)
+  assert.ok(JSON.stringify(bubble('if')).includes('如果'))
+  assert.ok(!JSON.stringify(bubble('his phone')).includes('started'))
+})
 check('idioms, metaphors and rare senses are their own difficulties with exact highlights', () => {
   const sentence = 'Those words warmed my heart and eased my fear of being “over the hill.”'
   const data = compileModelReply(JSON.stringify({ spans: [
