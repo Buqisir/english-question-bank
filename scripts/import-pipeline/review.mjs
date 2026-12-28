@@ -91,7 +91,7 @@ import { expireDoneSheet } from './lib-done-sheet-read.mjs'
 import { assertNotNck1SourceOnly } from './nck1-source-only.mjs'
 import { hydratedEvidenceBase, isLocalReviewOrigin, resolveReviewOrigin, withReviewPaperLock } from './review-target.mjs'
 export { hydratedEvidenceBase } from './review-target.mjs'
-import { reconcileRevision, supersededUpload, uploadReviewBundle as uploadBundle, writeUploadReceipt } from './lib-review-upload.mjs'
+import { reconcileRevision, supersededUpload, uploadFailureText, uploadReviewBundle as uploadBundle, writeUploadReceipt } from './lib-review-upload.mjs'
 import { confirmOcrWithReconciliation } from './lib-proofread-ocr.mjs'
 import { reuseSealedOcrConfirmation } from './lib-sealed-ocr-resume.mjs'
 import { checkOcrGenerationPlan, planOcrGeneration } from './lib-ocr-generation.mjs'
@@ -384,7 +384,7 @@ export async function uploadReviewBundle(paperDir, manifest, timelinePath = path
   return uploadBundle({
     paperDir, manifest, api, resolveReviewFile, timelinePath,
     localOrigin: local ? destination : null, ...(!local && { observe, concurrency: 1 }),
-  }).catch(error => { if (local) throw error; throw new Error(`UNKNOWN: ${error.message}`, { cause: error }) })
+  }).catch(error => { if (local) throw error; throw new Error(`UNKNOWN: ${uploadFailureText(error)}`, { cause: error }) })
 }
 
 function removedFilesOption() {

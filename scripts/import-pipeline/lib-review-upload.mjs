@@ -21,6 +21,13 @@ function retryable(error) {
     || error.code === 'IMPORT_REVIEW_PROMOTION_BUSY' // the review database was locked for a moment
 }
 
+// What the operator reads when the lock outlives the retries, or hits the single-shot register/finalize.
+export function uploadFailureText(error) {
+  return error.code === 'IMPORT_REVIEW_PROMOTION_BUSY'
+    ? `${error.message}（服务器正在写别的数据，这次没写进去。已传的文件都在，稍等片刻原样重跑同一条命令，会接着做，不会重传）`
+    : error.message
+}
+
 // The server checks length and digest on the original bytes, so an encoded body changes only what travels.
 async function encodedBody(bytes, encodings) {
   if (!Array.isArray(encodings) || !encodings.includes('gzip') || !bytes.byteLength

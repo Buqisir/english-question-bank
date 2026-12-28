@@ -15,7 +15,7 @@ import { digestJson } from '../../shared/paper-canonical/stable.mjs'
 import { assertSubmissionPaper, boundOcrReceipt, matchingOcr, ocrDeclarationNeedsBase, strandedUploads } from './review.mjs'
 import { finishSubmissionHandoff } from './fast-import.mjs'
 import { withReviewPaperLock } from './review-target.mjs'
-import { readUploadReceipt, reconcileRevision, uploadReviewBundle, writeUploadReceipt } from './lib-review-upload.mjs'
+import { readUploadReceipt, reconcileRevision, uploadFailureText, uploadReviewBundle, writeUploadReceipt } from './lib-review-upload.mjs'
 
 const digest = bytes => `sha256:${createHash('sha256').update(bytes).digest('hex')}`
 const PART_BYTES = 1024 * 1024
@@ -624,6 +624,12 @@ test('production replays a dropped PUT only while the upload is still its own', 
   assert(!exhausted.calls.includes('finalize'))
   const refused = await attempt({ observations: [], puts: [Object.assign(new Error('mismatch'), { status: 409 })] })
   assert.equal(refused.calls.filter(call => call === 'put').length, 1)
+})
+
+test('a busy review database tells the operator to rerun the same command (BUB-738)', () => {
+  const busy = Object.assign(new Error('409 IMPORT_REVIEW_PROMOTION_BUSY 正忙'), { code: 'IMPORT_REVIEW_PROMOTION_BUSY' })
+  assert.match(uploadFailureText(busy), /^409 IMPORT_REVIEW_PROMOTION_BUSY 正忙（.*已传的文件都在.*重跑同一条命令.*不会重传）$/u)
+  assert.equal(uploadFailureText(new Error('fetch failed')), 'fetch failed')
 })
 
 test('candidate referencing loopback OCR fails the production receipt check', async t => {
