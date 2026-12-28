@@ -33,9 +33,9 @@
 - 真题单义项直判放行名单（2026-12-19，规划定，只这一批）：`single-sense-gaokao-allow.json`（BUB-518 单义项词条 808 个，减去人名名单；12-20 加派生词第二批 655 个，共 1,463 个，greetings 不放）。服务端 `senseQueue.singleSenseOf` 读它，名单缺失或读坏等同空名单（真题一律不直判）；要停就清空 entryIds（服务端启动时只读一次，清空后要重新部署或重启 eqb 才生效；生效前当天 daily 先停，不跑）。前三天每天 `review --source single-sense --count 10` 抽这批直判写回，单独一本账（rule `single-sense-review-1`，不进 review-2 窗口，规划线程 12-19 定）、日报单列，错 1 处以上就停。
 - 真题优先词条（2026-12-19，规划定）：`agent-pack … --gaokao-first scripts/paper-dictionary/sense-judge/gaokao-first-entries.json`。名单里的 26 个词条（分词常作形容词：engaged、interested 等）在真题的处里排前；和 `--priority` 不同，不收模拟卷，1–3 个词的句子照样跳过。summary.json 记 `gaokaoFirstRows`。
 - 按空着的实词每日判义（2026-12-26，指导验收线程定；口径见 `openPlaces.mjs`）：只判不写，写库按批另请 Owner 点头。
-  1. `open-plan` 只读一次总表：没读过、发布版本变了、待判行数比账上多、留空的词条换了义项的卷才列出来，真题在前；还报等写数和挂起超过 30 天的词条数。
+  1. `open-plan` 只读一次总表：没读过、发布版本变了、待判行数和账上不一样、留空的词条换了义项的卷才列出来，真题在前。账上记着是哪几处，后来标了专名、判了义的从账上减掉，再和待判数比；减完账上反而多的（`fewer`）也读一遍对平，排在最后。只换认词规则的重建会一处换一处、总数不变，这里看不出来，要用重建前后的差异名单补判；还报等写数和挂起超过 30 天的词条数。
   2. `open-read [--max 12] [--max-rows 1500]` 读这些卷出题包，全交 Agent，不走近邻和单义项直判。完形按题、短句照出；一份卷整份进包，装不下的（新导的整卷）列在 `tooBig`，走集中判。要 `manifest.openDaily: true` 才跑。
-  3. 答完先盲审：`open-review <题包>` 抽 10%（至少 20 处）交给没看过答案的人，答案写 `blind/answers.ndjson`；不一致的不进等写，记进 `open-differ.ndjson`，下次重出时必进盲审（不占 10% 的名额），第二次一致才进等写，还不一致记拿不准留空；卷重发、正文改了或词条换了义项，这笔账作废。随机抽的一致率低于 85% 整包停下。再跑 `apply <题包> --judge-only`：判好的记进 `open-waiting.ndjson`，留空有结论的行数记进 `open-settled.ndjson`；没结论的下次还读。
+  3. 答完先盲审：`open-review <题包>` 抽 10%（至少 20 处）交给没看过答案的人，答案写 `blind/answers.ndjson`；不一致的不进等写，记进 `open-differ.ndjson`，下次重出时必进盲审（不占 10% 的名额），第二次一致才进等写，还不一致记拿不准留空；卷重发、正文改了或词条换了义项，这笔账作废。随机抽的一致率低于 85% 整包停下。再跑 `apply <题包> --judge-only`：判好的记进 `open-waiting.ndjson`，留空有结论的行数和是哪几处记进 `open-settled.ndjson`；没结论的下次还读。
   4. Owner 点头后 `open-pack --only phrase --concentrated` → `apply`，再 `open-pack --only word --concentrated` → `apply`。出包前每份卷重读一次队列；短语没写完不出单词包。
   5. 专名标记（2026-12-27，指导验收线程定；写入接口见契约 §7.9，代码在 `openNames.mjs`）：人名、地名、缩写不判词义，改记「这里是人名」。
      - 出题：`open-read` 按规则跳过的专名，加上判词义时认出来的（答 `pick: "NONE", name: true`，不算缺义项）。词义答完、`apply --judge-only` 之前跑 `open-names <题包>`，两个互不看答案的人各写 `names/a.ndjson`、`names/b.ndjson`，再跑 `open-names-settle <题包>`；不一致的列进 `names/disputed.md` 交第三个人写 `names/c.ndjson`，和前两人都不一样就记拿不准、留空。

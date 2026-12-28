@@ -865,7 +865,7 @@ print(json.dumps([sense_holds(ents, lib('w:grew#n', n) + lib('w:unlike#s1', 40),
 
 // 每日判义按「线上还空着的实词」触发，只判不写（指导验收 2026-12-26）。
 {
-  const { openPlan, stillWaiting, dropWaiting, settleBooks, stillPending, placeKey } = await import('./paper-dictionary/sense-judge/openPlaces.mjs')
+  const { filledPlaces, openPlan, stillWaiting, dropWaiting, settleBooks, stillPending, placeKey } = await import('./paper-dictionary/sense-judge/openPlaces.mjs')
   const { openPaperItems, openPicks, heldTooLong } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
   const paper = (paperId, pendingContent, versionName = 'v1') => ({ paperId, tier: 'gaokao', versionName, pendingContent })
   const place = (start, end, entryId, more = {}) => ({ paperId: 'p', blockKey: 'b', sentence: 1, start, end, blockHash: 'h', surface: entryId.slice(2),
@@ -878,7 +878,7 @@ print(json.dumps([sense_holds(ents, lib('w:grew#n', n) + lib('w:unlike#s1', 40),
     line('less', 3), line('counting', 3), line('sense', 1, { senses: { 'w:x': 'a' } }), line('wait', 2)],
   waiting: [{ paperId: 'wait', rows: 1, covers: 2 }, { paperId: 'wait', rows: 1 }] })
   assert.deepEqual(plan.map(row => [row.paperId, row.why, row.fresh]), [['new', 'first', 3], ['same', 'same', 0], ['version', 'version', 0], ['more', 'more', 1],
-    ['less', 'same', 0], ['counting', 'counting', 0], ['sense', 'senses', 0], ['zero', 'empty', 0], ['wait', 'same', 0]])
+    ['less', 'fewer', 0], ['counting', 'counting', 0], ['sense', 'senses', 0], ['zero', 'empty', 0], ['wait', 'same', 0]])
   // 一份卷：短语出题，里面的 set、up 先不出；gap 外的词照常；虚词不算。
   const queue = { paper: { paperId: 'p', tier: 'gaokao' }, readAt: '2026-12-27T00:00:00.000Z',
     entries: Object.fromEntries(['w:set-up', 'w:set', 'w:up', 'w:fund', 'w:good', 'w:and'].map(id => [id, senses(id)])),
@@ -901,6 +901,30 @@ print(json.dumps([sense_holds(ents, lib('w:grew#n', n) + lib('w:unlike#s1', 40),
   assert.equal(stillWaiting(waiting, ledger('2026-12-26T00:00:00Z')).length, 1)
   assert.equal(stillWaiting(waiting, ledger('2026-12-27T02:00:00Z')).length, 0)
   assert.equal(stillWaiting([...waiting, { ...waiting[0], dropped: true }]).length, 0)
+  // 按处比：留空的 3 处标了专名，同时新添 3 处空位，行数没变也要读；已标专名的不再算账上的。旧账没有逐处的键，也减得掉。
+  {
+    const spot = start => ({ paperId: 'p', blockKey: 'b', sentence: 1, start, end: start + 3, blockHash: 'h' })
+    const old = [0, 10, 20, 30].map(start => ({ key: placeKey(spot(start)), rows: 1, entryIds: ['w:x'], state: 'settled' }))
+    const at = '2026-12-27T00:00:00Z'
+    const { settled, places } = settleBooks(old, new Map())
+    assert.deepEqual([settled, Object.keys(places).length], [4, 4])
+    const named = [0, 10, 20].map(start => ({ ...spot(start), state: 'written', at: '2026-12-27T09:00:00Z' }))
+    const why = (book, pending, names, ledger = []) => {
+      const [row] = openPlan([paper('p', pending)], { settled: [{ at, paperId: 'p', versionName: 'v1', ...book }], filled: filledPlaces(names, ledger) })
+      return [row.why, row.fresh]
+    }
+    for (const book of [{ settled, places }, { settled }]) {
+      assert.deepEqual(why(book, 4, named), ['more', 3], 'three names marked, three new places')
+      assert.deepEqual(why(book, 1, named), ['same', 0])
+      assert.deepEqual(why(book, 4, named.map(line => ({ ...line, state: 'waiting' }))), ['same', 0], 'a name not yet written still counts')
+    }
+    assert.deepEqual(why({ settled, places }, 4, [{ ...spot(90), state: 'written', at: '2026-12-27T09:00:00Z' }]), ['same', 0], 'a name off the books changes nothing')
+    assert.deepEqual(why({ settled, places }, 4, [], [{ at: '2026-12-27T09:00:00Z', anchor: spot(30) }]), ['more', 1], 'a place written later is off the books')
+    // 读进来：三处新空位都出题，已有结论的、按规则不判的、等写的不重复出。
+    const fresh = openPaperItems({ ...queue, items: [...queue.items, place(24, 28, 'w:wait'), place(29, 32, 'w:for')],
+      entries: { ...queue.entries, 'w:wait': senses('w:wait'), 'w:for': senses('w:for') } }, { functionWords: new Set(['w:and', 'w:up', 'w:for']), waiting })
+    assert.deepEqual(fresh.items.map(item => item.surface), ['fund', 'good', 'wait'])
+  }
   // 写之前重读：离开待判的、块指纹变了的不写。
   const rows = [{ ...items[1], pick: 'w:fund#s1' }, { ...items[2], blockHash: 'old', pick: 'w:good#s1' }]
   assert.deepEqual(stillPending(rows, [{ paperId: 'p', items: queue.items }]).keep.map(row => row.surface), ['fund'])

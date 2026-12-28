@@ -30,7 +30,7 @@ import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readd
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { OPEN_SETTLED_FILE, OPEN_WAITING_FILE, dropWaiting, openBooks, openPlan, placeKey, settleBooks, stillPending, stillWaiting } from './openPlaces.mjs'
+import { OPEN_SETTLED_FILE, OPEN_WAITING_FILE, dropWaiting, filledPlaces, openBooks, openPlan, placeKey, settleBooks, stillPending, stillWaiting } from './openPlaces.mjs'
 import { OPEN_NAMES_FILE, latestNames, nameBatches, nameItems, nameRow, nameSheet, nameWords, settleNames, writtenNames } from './openNames.mjs'
 import { formAltsOf, formMatches } from '../../../shared/paper-dictionary/formOnlySenseMatch.mjs'
 
@@ -1550,8 +1550,8 @@ export function rebuildPack(delta) {
 // apply <题包> --judge-only   答案记进等写的账和各台账，不发写回。
 // open-pack --only phrase|word   Owner 点头后把等写的出成写回包，再照常 apply。先短语；出包前每份卷重读一次队列。
 export const OPEN_BOOKS_FILE = 'open-books.json'
-const openWaiting = () => stillWaiting(readLines(path.join(LIBRARY, OPEN_WAITING_FILE)),
-  readLines(path.join(LIBRARY, 'picks-ledger.ndjson')).filter(row => row.anchor))
+const picksLedger = () => readLines(path.join(LIBRARY, 'picks-ledger.ndjson')).filter(row => row.anchor)
+const openWaiting = (ledger = picksLedger()) => stillWaiting(readLines(path.join(LIBRARY, OPEN_WAITING_FILE)), ledger)
 function openSenses() {
   const catalog = senseCatalog()
   return id => (catalog.get(id)?.senses ?? []).map(sense => sense.senseId).sort().join(',')
@@ -1559,11 +1559,16 @@ function openSenses() {
 async function openState() {
   requireLedgers()
   const { papers } = await api('GET', '/api/paper-dictionary/sense-queue')
-  const waiting = openWaiting()
+  const ledger = picksLedger()
+  const waiting = openWaiting(ledger)
+  const settled = readLines(path.join(LIBRARY, OPEN_SETTLED_FILE))
+  // 账本几十万行，只看最早一次读卷之后写的。
+  const since = settled.reduce((min, line) => line.at < min ? line.at : min, '9')
+  const filled = filledPlaces([...openNamesLedger().values()], ledger.filter(row => row.at > since))
   const sensesOf = openSenses()
   const wanted = papers.filter(paper => !TIER || paper.tier === TIER)
   const plan = openPlan([...queueOrder(wanted, paper => paper.pendingContent ?? 1), ...wanted.filter(paper => paper.pendingContent === 0)],
-    { settled: readLines(path.join(LIBRARY, OPEN_SETTLED_FILE)), waiting, sensesOf })
+    { settled, waiting, filled, sensesOf })
   return { plan, waiting, sensesOf }
 }
 export const HELD_TOO_LONG_DAYS = 30
@@ -1606,7 +1611,9 @@ async function openRead({ max = QUEUE_READS_PER_DAY, maxRows = AGENT_PACK_DEFAUL
   const names = []
   const books = []
   const tooBig = []
-  for (const paper of plan.filter(paper => paper.read).slice(0, max)) {
+  // 只是对账的（fewer）排在后面，别占掉有新空位的名额。
+  const toRead = plan.filter(paper => paper.read)
+  for (const paper of [...toRead.filter(paper => paper.why !== 'fewer'), ...toRead.filter(paper => paper.why === 'fewer')].slice(0, max)) {
     // 整份装不下的不读：新导的整卷走集中判，别拆开占掉几天。
     if (paper.fresh > maxRows - rows.length) { tooBig.push({ paperId: paper.paperId, fresh: paper.fresh }); continue }
     if (!(await takeQueueRead(paper.paperId))) { say(queueReadsExhausted().message); break }
@@ -1786,9 +1793,9 @@ function settleOpen(dir, packet, answers, rows) {
   const waitingLines = []
   const totals = { waiting: 0, settled: 0, open: 0 }
   for (const { paperId, versionName, places } of readJson(path.join(dir, OPEN_BOOKS_FILE))) {
-    const { settled, open, waiting, senses } = settleBooks(
+    const { settled, places: left, open, waiting, senses } = settleBooks(
       places.map(place => place.state === 'settled' && words.has(place.key) ? { ...place, state: 'asked' } : place), picks, sensesOf)
-    settledLines.push({ at, paperId, versionName, settled, senses })
+    settledLines.push({ at, paperId, versionName, settled, places: left, senses })
     for (const [key, { rows: count, covers }] of waiting) {
       const item = byKey.get(key)
       waitingLines.push({ at, ...item, pick: picks.get(key), rows: count, covers, ...(isPhraseRow(item) ? { phrase: true } : {}) })
