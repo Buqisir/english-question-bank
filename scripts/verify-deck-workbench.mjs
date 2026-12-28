@@ -314,7 +314,8 @@ async function run(browserType, { label, launch = {}, optional = false }) {
     await page.setViewportSize({ width: 1470, height: 801 })
     await named('还没写进去').waitFor()
     await page.locator('.topbar-back').click()
-    await page.getByRole('button', { name: '做成课件' }).first().waitFor()
+    // 退回整卷页（「做成课件」现在收在操作条的「⋯」里，BUB-739）。
+    await page.locator('.paper-browse-group-dock').waitFor({ state: 'attached' })
     await page.goBack()
     await page.getByRole('button', { name: '接着上次的改' }).click()
     const reopened = await until(() => named('还没写进去').isVisible())
@@ -360,6 +361,9 @@ async function run(browserType, { label, launch = {}, optional = false }) {
       await rolePage.locator('.paper-browse-group-dock').waitFor({ state: 'attached' })
       // 等题组操作条的按钮画出来（入口和它们同一次渲染），owner 等到入口出现。
       await rolePage.locator('.paper-browse-group-dock button').first().waitFor({ state: 'attached' })
+      // 「做成课件」收在操作条的「⋯」里（BUB-739）：先点开菜单再数。
+      await rolePage.locator('.paper-browse-group-dock-more').click()
+      await rolePage.locator('[role="menuitem"]').first().waitFor()
       if (role === 'owner') await rolePage.locator('[data-deck-entry="paper"]').first().waitFor().catch(() => {})
       const entries = await rolePage.locator('[data-deck-entry="paper"]').count()
       check(`${label}：整卷页「做成课件」${role === 'owner' ? '有' : '没有'}`, role === 'owner' ? entries > 0 : entries === 0, `入口 ${entries} 个`)

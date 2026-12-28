@@ -2150,7 +2150,7 @@ async function main() {
         }
 
         // 题先选好、解析后到（BUB-647：从小卡打开讲评，或刚开讲评就点题）：解析到了要补上依据，和解析到了再点这道题一样；
-        // 等的时候不写「解析未发布」。
+        // 等的时候不写「解析未发布」，獭獭也不举「还没做好」。
         const evidence = []
         const lectureFile = path.join(rootDir, 'test-fixtures/retired-paper-assets', new URL(page.url()).searchParams.get('paperId'), 'latest/analyses/reading-choice-analysis-v1.json')
         for (const early of [true, false]) {
@@ -2166,7 +2166,7 @@ async function main() {
           await stem.click({ position: { x: 4, y: 4 } })
           await other.waitForTimeout(700)
           const waiting = await other.locator('.paper-browse-lecture-panel').innerText()
-          if (early) check(label('选好题等解析时不写「解析未发布」'), !waiting.includes('解析未发布'), waiting.slice(0, 120))
+          if (early) check(label('选好题等解析时不写「解析未发布」「还没做好」'), !/解析未发布|还没做好/u.test(waiting), waiting.slice(0, 120))
           release()
           await other.waitForTimeout(1500)
           evidence.push(await other.evaluate(() => [...document.querySelectorAll('.paper-browse-content mark.ps-evidence-anchor--active')].map(mark => mark.textContent).join('|')))

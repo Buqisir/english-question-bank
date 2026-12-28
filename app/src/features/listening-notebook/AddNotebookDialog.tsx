@@ -10,7 +10,7 @@ export type NotebookSelection = Omit<AddQuestion, 'questionId'> & {
   questions: { questionId: string; questionNo: string; stem: string }[]
   /** 整段材料一起收（「再练同类」）：打开时题目都勾上。 */
   preselectAll?: boolean
-  trigger: HTMLButtonElement
+  trigger: HTMLButtonElement | null
 }
 
 export function AddNotebookDialog({ selection, onClose, onAdded, defaultNotebookId, heldIn, onItemsAdded }: {

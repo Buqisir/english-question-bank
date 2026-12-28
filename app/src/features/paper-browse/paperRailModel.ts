@@ -48,13 +48,6 @@ function railGroupLabel(title: string): string {
   return trimmed.replace(/\s*[（(]\s*满分\s*[\d.]+\s*分\s*[）)]\s*$/, '')
 }
 
-export function readingLectureLabel(title: string): string {
-  const label = railGroupLabel(title)
-  if (/^[A-D]$/.test(label)) return `阅读 ${label}`
-  const slotLetter = /^reading\.([a-d])$/i.exec(title.trim())?.[1]
-  return slotLetter ? `阅读 ${slotLetter.toUpperCase()}` : title
-}
-
 // 左栏、讲评标题、浮条用全称，和首页、草稿卷同一套叫法（shared/groupDisplayName.mjs；
 // Owner 2026-12-02：「统一好全部中文」，听力叫「听力第一节／第二节」，左栏也用全称）。
 // 这里自成一体、不调外部函数：校验脚本会把它单独取出来跑。

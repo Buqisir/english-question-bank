@@ -395,7 +395,7 @@ try {
     await step('overview', async () => {
       await page.goto(rig.base + PAPER + '&focusGroupId=group-2026-i-reading-a&questionId=q-2026-i-021&lecture=1')
       await page.locator(OVERVIEW).first().waitFor({ timeout: 60000 }); await settle(page, 2500)
-      const header = page.locator('.paper-browse-reading-header').first()
+      const header = page.locator('.paper-browse-lecture-panel').first()
       if ((await page.locator(OVERVIEW).first().getAttribute('aria-expanded')) !== 'true') { await page.locator(OVERVIEW).first().click(); await sleep(600) }
       rec.overviewExpanded = await states('overview-expanded', OVERVIEW, header, 12)
     })
