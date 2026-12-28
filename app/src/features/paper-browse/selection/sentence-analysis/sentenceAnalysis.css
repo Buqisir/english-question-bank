@@ -129,22 +129,11 @@
   background: var(--sa-surface);
 }
 
-/* 和查词卡、翻译卡的卡头同一档：12 / 500 次要字。 */
-.sa-kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-height: 28px;
-  color: var(--sa-muted);
-  font-size: var(--sa-size-name);
-  font-weight: 500;
-  letter-spacing: 0.02em;
-}
-
 .sa-head-actions {
   display: inline-flex;
   align-items: center;
   gap: 0;
+  margin-left: auto;
   /* 末尾的图标键四边留白 6，往右让出来，图标贴齐正文右缘。 */
   margin-right: -6px;
 }
@@ -979,7 +968,7 @@ from { opacity: 0; }
 .sa-member-number { font: 500 var(--sa-size-name)/18px var(--sa-sans); }
 .sa-label-group[data-sa-group="member"] .sa-label { padding-inline: 6px; }
 
-.sa-head > .sa-kicker, .sa-head-actions { flex-shrink:0; }
+.sa-head-actions { flex-shrink:0; }
 
 /* 句子下面这一行：图例常驻在左，讲解在右、放不下折成两行。点什么都不收图例，两边都不挪
    （Owner 2026-12-27：图例和讲解来回换「太跳了」）。高度按这一句最长的讲解留好，卡不变高。 */
@@ -1110,12 +1099,13 @@ from { opacity: 0; }
 .sa-local-restore[data-wrap] { white-space: normal; }
 .sa-sentence[data-local-restore] > .sa-token { color: color-mix(in srgb, var(--sa-ink) 48%, transparent); }
 
+/* 最窄的手机：难点切换和四枚键全排在右边会把关闭键挤出去，左右各收一点。 */
+@media (max-width: 359px) {
+  .sa-head:has(.sa-stepper) .sa-head-actions .eqb-button { padding-inline: 4px; }
+}
+
 @media (max-width: 479px) {
 .paper-sentence-analysis .sa-head { top: -12px; gap: 4px; }
-/* 窄屏放不下卡名、难点切换和三枚键：有难点切换时它站到卡名的位置，关闭键才不会被挤出去。 */
-.sa-head:has(.sa-stepper) > .sa-kicker { display: none; }
-.sa-head:has(.sa-stepper) > .sa-kicker + .sa-head-actions { flex: 1 0 auto; }
-.sa-kicker + .sa-head-actions > .sa-stepper { margin-right: auto; margin-left: -8px; }
   /* 六类成分加连接词都有时，360 宽也排得下一行。 */
   .sa-legend { gap: 0; }
   .sa-legend-item { padding-left: 4px; padding-right: 4px; }
