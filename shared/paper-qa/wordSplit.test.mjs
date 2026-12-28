@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { checkWordSplits } from './wordSplit.mjs'
+import { checkStopBeforeLowercase, checkWordSplits } from './wordSplit.mjs'
 
 const words = new Set(['struck', 'by', 'the', 'a', 'part', 'apart', 'problems', 'leaving', 'she', 'was', 'lightning',
   'some', 'times', 'sometimes', 'library', 'in', 'at', 'meet', 'and', 'so', 'on'])
@@ -23,6 +23,11 @@ test('review: a split word at any position, sentence-initial too; more abbreviat
     assert.deepEqual(checkWordSplits(text, isWord).map((f) => f.ruleId), ['WS1.split-word'], text)
   }
   assert.deepEqual(checkWordSplits('happy adj. able to smile; 5th Ave. and the shop; see www.abc.com. then it. iPhone', isWord), [])
+})
+
+test('BUB-679: one rule for a stop before a lowercase word', () => {
+  for (const text of ['My love of running. felt lost', 'hundreds. of messages', 'a critical mass. leaving', 'We miss. leaving', 'a stop. and/or more']) assert.equal(checkStopBeforeLowercase(text).length, 1, text)
+  for (const text of ['in Elkhead, Colo. to teach', 'Boston, Mass. to live', 'five lbs. of rice', 'est. in the', 'Nos. and names', 'Dept. of', 'sth. to sb. in', 'write to a@nps. gov now', 'join zoom. us/j/12', 'I like it. eBay is big.']) assert.deepEqual(checkStopBeforeLowercase(text), [], text)
 })
 
 test('BUB-679: glued words, a word glued to a number, a spaced ending and a spaced address', () => {

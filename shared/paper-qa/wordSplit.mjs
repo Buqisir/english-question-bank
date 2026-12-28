@@ -17,14 +17,17 @@
 // recorded under an old name still holds.
 export const WORD_SPLIT_OLD_IDS = { 'WS1.split-word': 'W1.split-word', 'WS2.period-before-lowercase': 'W2.period-before-lowercase' }
 
-export const WORD_SPLIT_RULES_VERSION = 'word-split-rules-v3'
+export const WORD_SPLIT_RULES_VERSION = 'word-split-rules-v4'
 
 const ABBREVIATIONS = new Set(['e.g', 'i.e', 'etc', 'a.m', 'p.m', 'mr', 'mrs', 'ms', 'dr', 'st', 'no', 'vs', 'approx',
   'jan', 'feb', 'mar', 'apr', 'jun', 'jul', 'aug', 'sep', 'sept', 'oct', 'nov', 'dec', 'fig', 'ft', 'km', 'cm', 'kg',
   'min', 'max', 'mt', 'jr', 'sr', 'prof', 'co', 'inc', 'ltd', 'u.s', 'u.k', 'esp', 'ca', 'cf', 'ed', 'vol', 'p', 'pp',
   // dictionary part-of-speech labels, weekdays, street names
   'adj', 'adv', 'prep', 'conj', 'pron', 'n', 'v', 'vt', 'vi', 'sb', 'sth', 'mon', 'tue', 'tues', 'wed', 'thu', 'thur',
-  'thurs', 'fri', 'sat', 'sun', 'ave', 'rd', 'blvd', 'dept', 'gov', 'univ', 'tel', 'ext', 'bros', 'colo'])
+  'thurs', 'fri', 'sat', 'sun', 'ave', 'rd', 'blvd', 'dept', 'gov', 'univ', 'tel', 'ext', 'bros', 'colo',
+  'lbs', 'nos', 'est', 'incl', 'assoc', 'temp', 'misc', 'calif', 'corp', 'capt', 'sgt', 'spp', 'hrs'])
+// Short forms that are also everyday words count only with their capital: 「Boston, Mass. to」, not 「a critical mass. leaving」.
+const CAPITAL_ABBREVIATIONS = new Set(['Conn', 'Mass', 'Penn', 'Wash', 'Ariz', 'Tenn', 'Mich', 'Minn', 'Miss', 'Gen', 'Sen', 'Rep', 'Rev'])
 
 function excerpt(text, index, length) {
   return text.slice(Math.max(0, index - 16), index + length + 16).replace(/\s+/gu, ' ')
@@ -79,14 +82,24 @@ export function checkWordSplits(text, isWord) {
     findings.push({ ruleId: 'WS5.space-in-address', level: 'fail', index: match.index, length: match[0].length,
       excerpt: excerpt(value, match.index, match[0].length), message: '网址里多了空格' })
   }
+  findings.push(...checkStopBeforeLowercase(value))
+  return findings.sort((a, b) => a.index - b.index)
+}
+
+// WS2 alone, for the text the split-word rules do not read (the essays of source-references).
+export function checkStopBeforeLowercase(text) {
+  const value = String(text ?? '')
+  const findings = []
   for (const match of value.matchAll(/(?<=([A-Za-z.]+))\. ([a-z]+)(?![A-Z])/gu)) {
     const before = match[1]
     // Ellipses, abbreviations, single letters, and dotted tokens (a.m., U.S., www.abc.com).
-    if (before.endsWith('.') || ABBREVIATIONS.has(before.toLowerCase()) || /^[A-Za-z]$/u.test(before)
+    if (before.endsWith('.') || ABBREVIATIONS.has(before.toLowerCase()) || CAPITAL_ABBREVIATIONS.has(before) || /^[A-Za-z]$/u.test(before)
       || before.includes('.')) continue
+    // 「name@nps. gov」, 「zoom. us/j/」: T3.space-inside-address reports those.
+    if (/^(?:gov|com|org|net|edu)$/u.test(match[2]) || (match[2].length === 2 && value[match.index + match[0].length] === '/')) continue
     findings.push({ ruleId: 'WS2.period-before-lowercase', level: 'fail', index: match.index, length: match[0].length,
       excerpt: excerpt(value, match.index, match[0].length),
       message: `「${before}. ${match[2]}」句号后接小写词，疑为逗号误识或断句错误` })
   }
-  return findings.sort((a, b) => a.index - b.index)
+  return findings
 }

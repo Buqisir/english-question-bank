@@ -108,10 +108,16 @@ test('A1: a proper adjective from a capitalized prompt and a sentence-initial an
 })
 
 test('WS1/WS2 on the effective materialization text (太原 2025 二模 「struc k」)', async () => {
-  const { dataQaIssues } = await import('./lib-paper-qa.mjs')
+  const { dataQaIssues, storedTextIssues } = await import('./lib-paper-qa.mjs')
   const text = 'The old tree was struc k by lightning. Many problems. leaving the town.'
   const issues = dataQaIssues({ groups: [{ family: 'reading', blocks: [], questions: [], writingTask: { material: [text, text] } }], answers: [] })
   assert.deepEqual(issues.map((issue) => issue.ruleId), ['WS1.split-word', 'WS2.period-before-lowercase'])
+
+  // One rule for this mistake, and a transcript is set by the recording, whatever the source prints.
+  assert.deepEqual(storedTextIssues({ groups: [{ family: 'reading', blocks: [], questions: [], writingTask: { material: [text] } }], answers: [] }), [])
+  assert.match(issues[1].message, /对照原卷/u)
+  const heard = dataQaIssues({ groups: [], answers: [], listening: { questions: [], transcript: [{ segmentId: 's1', text: 'M: Yeah. but I left.' }] } })
+  assert.match(heard.find((issue) => issue.ruleId === 'WS2.period-before-lowercase').message, /照录音的停顿定/u)
 
   // Papers in progress hold decisions under the names these rules had before BUB-679.
   const open = (keys) => openPaperQaFailures({ issues }, new Map(keys.map((key) => [key, { key }])), []).map((issue) => issue.ruleId)

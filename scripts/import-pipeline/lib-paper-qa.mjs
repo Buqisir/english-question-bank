@@ -16,12 +16,12 @@ import { createHash } from 'node:crypto'
 import { DatabaseSync } from 'node:sqlite'
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
-import { GOLDEN_TEXT_RULES_VERSION, checkGoldenText, checkParagraphSplits, checkSevenChoiceFill, checkStrayQuestionNumbers, unbalancedQuotes } from '../../shared/paper-qa/goldenText.mjs'
+import { GOLDEN_TEXT_RULES_VERSION, checkGoldenText, checkParagraphSplits, checkQuoteDirection, checkSevenChoiceFill, checkStrayQuestionNumbers, unbalancedQuotes } from '../../shared/paper-qa/goldenText.mjs'
 import { PDF_LAYOUT_RULES_VERSION, checkPdfLayout, parseBboxLayout } from '../../shared/paper-qa/pdfLayout.mjs'
 import { ANSWER_KEY_RULES_VERSION, checkGrammarAnswerCase } from '../../shared/paper-qa/answerKey.mjs'
 import { DATA_TEXT_RULES_VERSION, cutTurns, isLongParagraph, looksLikeTitle, optionPeriodsDiffer, pageMarksIn, sameSpeakerTwice, spacedDots, emptySpeakers, turnsInLines } from '../../shared/paper-qa/dataText.mjs'
 import { STRAY_UNDERLINE_RULE } from './lib-stray-underline.mjs'
-import { WORD_SPLIT_OLD_IDS, WORD_SPLIT_RULES_VERSION, checkWordSplits } from '../../shared/paper-qa/wordSplit.mjs'
+import { WORD_SPLIT_OLD_IDS, WORD_SPLIT_RULES_VERSION, checkStopBeforeLowercase, checkWordSplits } from '../../shared/paper-qa/wordSplit.mjs'
 import { SPLICED_TEXT_RULES_VERSION, checkSplicedText } from '../../shared/paper-qa/splicedText.mjs'
 import { LISTENING_ANALYSIS_RULES_VERSION, checkListeningAnalysis } from '../../shared/paper-qa/listeningAnalysis.mjs'
 import { LISTENING_EDGE_RULES_VERSION } from '../../shared/paper-qa/listeningEdges.mjs'
@@ -152,6 +152,11 @@ const WHOLE_WORD = 4
 // WS3 (glued words) rests on the whole token: a word the full dictionary knows is no finding.
 const GLUED = 'WS3.glued-words'
 export const settleWords = (issues, isKnown) => issues.filter((issue) => !(issue.ruleId === GLUED && isKnown(issue.doubt))).map((issue) => (issue.doubt?.length >= WHOLE_WORD && isKnown(issue.doubt) ? { ...issue, level: 'candidate' } : issue))
+const STOP = 'WS2.period-before-lowercase'
+// Our transcripts follow the recording, so their marks are ours to set, however the source prints them.
+const stopAdvice = (jsonPointer) => /^\/listening\/transcript\//u.test(jsonPointer)
+  ? '。听力原文照录音的停顿定：是两句就改大写，是一句就去掉句号；源卷这样印不算理由，不记 source-as-is'
+  : '。对照原卷；原卷自己印错的进原卷印错的合并卡'
 function wordSplitIssues(materialization, words, isKnown) {
   const targets = enumerateSpellingTargets(materialization)
   const counts = new Map()
@@ -166,7 +171,7 @@ function wordSplitIssues(materialization, words, isKnown) {
       const key = issueKey({ ruleId: finding.ruleId, excerpt: finding.excerpt })
       // Duplicate representations (option text in two places) are one repair.
       if (!issues.has(key)) issues.set(key, { key, oldKey: issueKey({ ruleId: WORD_SPLIT_OLD_IDS[finding.ruleId], excerpt: finding.excerpt }), ruleId: finding.ruleId, level: finding.level,
-        message: `${finding.message}（${jsonPointer}；用 source-flags 的 source_mark 更正）`, ...(finding.ruleId === GLUED ? { doubt: finding.whole } : /^a$/iu.test(finding.halves?.[0] ?? '') ? { doubt: finding.halves[1] } : {}), excerpt: finding.excerpt, products: [{ product: 'data' }] })
+        message: `${finding.message}${finding.ruleId === STOP ? stopAdvice(jsonPointer) : ''}（${jsonPointer}；用 source-flags 的 source_mark 更正）`, ...(finding.ruleId === GLUED ? { doubt: finding.whole } : /^a$/iu.test(finding.halves?.[0] ?? '') ? { doubt: finding.halves[1] } : {}), excerpt: finding.excerpt, products: [{ product: 'data' }] })
     }
   }
   return isKnown ? settleWords([...issues.values()], isKnown) : [...issues.values()]
@@ -315,7 +320,7 @@ export function storedTextIssues(materialization) {
   const places = new Map()
   for (const { before, jsonPointer } of enumerateSpellingTargets(materialization)) if (!places.has(before)) places.set(before, jsonPointer)
   for (const [text, at] of places) {
-    for (const finding of [...checkGoldenText(text, { rendered: false, pairQuotes: false }), ...checkPaperGlyphs(text)]) {
+    for (const finding of [...checkGoldenText(text, { rendered: false, pairQuotes: false }), ...checkQuoteDirection(text), ...checkPaperGlyphs(text)]) {
       if (/^T[45]\./u.test(finding.ruleId)) continue
       const key = issueKey(finding, text)
       if (!issues.has(key)) issues.set(key, { key, ruleId: finding.ruleId, level: finding.level, message: finding.message, excerpt: finding.excerpt, at, products: [{ product: 'data' }] })
@@ -338,9 +343,10 @@ export function referenceTextIssues({ sourceReferences, materialization, spellin
       for (const block of group[kind].entries.flatMap(sourceReferenceBlocks)) {
         if (block.kind !== 'paragraph') continue
         const text = paragraphs[block.paragraph.paragraphId] ?? block.paragraph.text
-        for (const finding of checkGoldenText(text, { rendered: false, pairQuotes: false })) {
+        for (const finding of [...checkGoldenText(text, { rendered: false, pairQuotes: false }), ...checkStopBeforeLowercase(text)]) {
           if (/^T[45]\./u.test(finding.ruleId)) continue
-          const key = issueKey(finding, text)
+          // The key wordSplitIssues gives, so an essay stored twice is one reminder.
+          const key = finding.ruleId === STOP ? issueKey({ ruleId: STOP, excerpt: finding.excerpt }) : issueKey(finding, text)
           if (!known.has(key) && !issues.has(key)) issues.set(key, { key, ruleId: finding.ruleId, level: 'candidate', message: finding.message, excerpt: finding.excerpt, at: place, products: [{ product: 'data' }] })
         }
       }

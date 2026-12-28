@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
-  checkGoldenText, checkParagraphSplits, checkSevenChoiceFill, checkStrayQuestionNumbers,
+  checkGoldenText, checkParagraphSplits, checkQuoteDirection, checkSevenChoiceFill, checkStrayQuestionNumbers,
 } from './goldenText.mjs'
 
 const ids = (findings) => findings.map((finding) => finding.ruleId)
@@ -68,6 +68,38 @@ test('spaces inside numbers', () => {
   assert.deepEqual(ids(checkGoldenText('It costs £9. 15 now.')), ['T3.space-inside-currency'])
   assert.deepEqual(ids(checkGoldenText('about 800, 000 people')), ['T3.space-inside-thousands'])
   assert.deepEqual(checkGoldenText('In 2019, 30 people and 800,000 more came.'), [])
+})
+
+test('spaced thousands are certain; what may be two numbers is a reminder', () => {
+  const level = (text) => checkGoldenText(text).filter((f) => f.ruleId === 'T3.space-inside-thousands').map((f) => f.level)
+  for (const text of ['over 3, 250 tonnes', 'more than 4, 700 kilometers', 'the last 1, 400 years', 'It costs $2, 500.', 'some time after 10, 000 BC', 'about 3, 000 to 4, 000 steps', 'It cost 1, 000, 000 yuan.']) {
+    assert.ok(level(text).length && level(text).every((one) => one === 'fail'), text)
+  }
+  for (const text of ['On May 12, 300 people came.', 'see pages 101, 102 and 103', 'at 7, 200 people', 'at about 7, 200 people', 'on page 12, 345 people', 'aged 12, 150 cm tall', 'Room 12, 300 Main Street',
+    'Class 3, 456 students', 'a 2, 500-acre reserve']) assert.ok(level(text).every((one) => one === 'candidate'), text)
+})
+
+test('BUB-679: spaces and stops misplaced around quotes, brackets and addresses', () => {
+  for (const [text, id] of [
+    ['a smile on his face.“We made it,” he said.', 'T3.no-space-before-opening-quote'], ['she said,“that is new.”', 'T3.no-space-before-opening-quote'],
+    ['He cried “Sold. ”', 'T3.space-inside-quotes'], ['“ Actually, no.”', 'T3.space-inside-quotes'],
+    ['The Song Dynasty(960—1279) saw it', 'T3.no-space-before-bracket'], ['a large language model(LLM), is', 'T3.no-space-before-bracket'],
+    ['Volunteer. gov is a site', 'T3.space-inside-address'], ['write to sasha@nps. gov', 'T3.space-inside-address'], ['join at zoom. us/j/123', 'T3.space-inside-address'],
+    ['at 5 a.m.. Highway 101 is', 'T3.doubled-stop'], ['finish secondary school, so..', 'T3.doubled-stop'],
+    ['“I’m stunned,” She said.', 'T7.capital-after-quoted-comma'], ['the lamps were falling down, It was real', 'T7.capital-after-comma'],
+  ]) assert.deepEqual(ids(checkGoldenText(text)), [id], text)
+  for (const text of ['He said, “Yes.” “No,” she said.', 'in no time.(16)', 'the actor(s) were model(l)ing for child(ren)', 'were(are)', 'the grass is green (always)', 'visit www.a.gov now',
+    'at 5 p.m. he left', 'in Elkhead, Colo. to teach', 'objects, etc. to help', 'Really... then he left', 'But . . . it was', 'the U. S., where', 'for 1,000 people',
+    'Mr. and Mrs. Smith', 'I like it. eBay is big.', '“Coach?” He studied me.', 'Finally, He Jing won.', 'at 9 a.m., we met', '“Oh,” He Jing said.']) {
+    assert.deepEqual(ids(checkGoldenText(text)), [], text)
+  }
+})
+
+test('a quote mark facing the wrong way is a reminder', () => {
+  for (const text of ['the expense of the” speaking. “It is', 'spoken longer. “On the other hand', 'said. Climate change can be solved.”', 'He said, “Turn! “Robert is best.”']) {
+    assert.equal(checkQuoteDirection(text).length, text.startsWith('spoken') ? 0 : 1, text)
+  }
+  for (const text of ['“Yes,” he said. “No.”', 'His piece, 4’33”, is silent', '“A first paragraph of a long quote', 'He said, "no”']) assert.deepEqual(checkQuoteDirection(text), [], text)
 })
 
 test('Chinese gloss brackets follow the golden form only on rendered text', () => {
