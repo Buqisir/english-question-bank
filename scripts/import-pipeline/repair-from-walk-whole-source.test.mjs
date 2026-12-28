@@ -44,7 +44,7 @@ test('a paper whose answer pages hold no essay keeps the second reader’s word 
 
 test('a paper whose list of references names no producer gets one with its new PDFs', async () => {
   const old = await shop.seal('old', capturePaper(), { lectures: false, oldReferences: true })
-  const { changed, after } = await shop.repair(old, [WORD])
+  const { changed, after } = await shop.repair(old, [{ ruleId: 'A1.grammar-answer-capitalized-mid-sentence', detail: { questionNo: 60, suggested: 'path' } }])
   deepStrictEqual([old, after].map(({ read }) => read('source-references-v1.json').producerVersion), [undefined, 'ocr-source-references-producer-v17'])
   ok(changed.includes('source-references-v1.json'))
 })

@@ -20,7 +20,7 @@ export const everyKind = Object.keys(classifyFindings(reportOf([]))).filter(kind
 /** Which test file runs which kind of repair. */
 export const KINDS = {
   written: ['answers', 'headings', 'labels', 'options', 'spelling', 'structure', 'text', 'underlines'],
-  source: ['essays', 'lines', 'spelling', 'strays', 'textTables'],
+  source: ['answers', 'essays', 'lines', 'spelling', 'strays', 'textTables'],
   pictures: ['figures', 'images', 'pictures', 'promptGivens'],
   listening: ['listening', 'lostReadings', 'newClips', 'spelling', 'spliced', 'tails'],
 }

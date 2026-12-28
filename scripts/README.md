@@ -25,10 +25,10 @@
 | `import-pipeline/lib-table-image.test.mjs` | BUB-616：捕获截成图片的表格改回原生表格后，格子和原卷 OCR 对不上，或误改了不该改的图 |
 | `import-pipeline/lib-text-table.test.mjs` | BUB-616：被存成几段正文的表格改回原生表格时，多字、少字、重复、切断单词、次序颠倒、只用半行或引文跨两格却没有拒收，或动了封存的确认稿 |
 | `import-pipeline/repair-from-walk.test.mjs` | 捕获走查返修改动了字母或数字、覆盖已封存更正、讲评引文或偏移没跟着原文移动、选项句号按少数改，或换绑改到了不相关的摘要 |
-| `import-pipeline/repair-from-walk-whole.test.mjs` | BUB-743：拿自造的封存卷把走查返修从头跑到尾（只假装出 PDF，不上传），捕获改字、改答案、合段、换标签后有文件没跟着改，改到了不该改的文件或 PDF 页数变了却不停，或新加的返修规则没有整套跑过 |
-| `import-pipeline/repair-from-walk-whole-source.test.mjs` | BUB-743：拿自造的封存卷把走查返修从头跑到尾（只假装出 PDF，不上传），捕获删误收的字、挪错行、还原表格、换回范文后卷面不对，或没有范文的卷丢了独立复核 |
-| `import-pipeline/repair-from-walk-whole-pictures.test.mjs` | BUB-743：拿自造的封存卷把走查返修从头跑到尾（只假装出 PDF，不上传），捕获表格图、重截的图、图形块没换上或旧图没拿掉 |
-| `import-pipeline/repair-from-walk-whole-listening.test.mjs` | BUB-743：拿自造的封存卷把走查返修从头跑到尾（只假装出 PDF，不上传），捕获改听力原文、重切、补一遍、补切点后讲解和译文没跟着改，或逐句译文丢了却不停 |
+| `import-pipeline/repair-from-walk-whole.test.mjs` | BUB-743：拿自造的封存卷把走查返修从头跑到尾（只假装出 PDF，不上传），捕获改字、改答案、合段、换标签后有文件没跟着改，返修过的卷再返修时更正和合段记录没跟着改绑，改到了不该改的文件或 PDF 页数变了却不停，或新加的返修规则没有整套跑过 |
+| `import-pipeline/repair-from-walk-whole-source.test.mjs` | BUB-743：拿自造的封存卷把走查返修从头跑到尾（只假装出 PDF，不上传），捕获删误收的字、挪错行、还原表格、换回范文后卷面不对，没有范文的卷丢了独立复核，或早年的参考资料没写明制作程序 |
+| `import-pipeline/repair-from-walk-whole-pictures.test.mjs` | BUB-743：拿自造的封存卷把走查返修从头跑到尾（只假装出 PDF，不上传），捕获表格图、重截的图、图形块没换上或旧图没拿掉，或应用文给定行没挪对、再返修时记录没跟着改绑 |
+| `import-pipeline/repair-from-walk-whole-listening.test.mjs` | BUB-743：拿自造的封存卷把走查返修从头跑到尾（只假装出 PDF，不上传），捕获改听力原文、重切、补一遍、补切点后讲解和译文没跟着改，和录音对不上、逐句译文丢了却不停，或没提示重标连读 |
 | `import-pipeline/lib-lecture-quotes.test.mjs` | 逐词试改每一类正文和续写材料：捕获讲评里抄的原文既没跟着改也没报出来，或跟改后被送审检查拦下 |
 | `import-pipeline/lib-structure-repair.test.mjs` | 捕获返修把原卷真分段的两段合并（下段首行缩进、上段句号结束且下段大写、不在相邻两页），或把只有首行缩进的长段判成漏分段 |
 | `import-pipeline/lib-line-order.test.mjs` | BUB-693：捕获返修把存错位置的一行放到了原页以外的地方、没有原页依据也照挪，或把原卷另起的一行和上一行合成一段 |
