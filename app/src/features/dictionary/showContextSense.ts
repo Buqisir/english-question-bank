@@ -12,26 +12,37 @@ function scrollerOf(node: HTMLElement, ownPage: boolean): HTMLElement | null {
   return null
 }
 
+/** 用户动了手：滚轮、触摸、点按、键盘。 */
+const USER_EVENTS = ['wheel', 'pointerdown', 'keydown'] as const
+
 /**
  * 带着本文义打开词条（BUB-552）：本文义已经在上半屏就不动，词头还看得见；靠下或在屏外才往上滚，下面留出放例句的地方。
- * 抽屉收起时内容没有高度，等拉起来再滚；侧栏展开的头几百毫秒宽度还在变、换行会变，跟着重算。用户自己滚过以后就不再动。
+ * 抽屉收起时内容没有高度，等拉起来再滚；刚打开时侧栏宽度还在变、上面的义还在补例句，都会把它顶走，跟着重算。
+ * 用户一动手就不再管。
  */
 export function showContextSense(node: HTMLElement, ownPage: boolean): (() => void) | undefined {
   const scroller = scrollerOf(node, ownPage)
   if (!scroller) return undefined
-  let placed = scroller.scrollTop
-  let width = 0
+  let shown = false
   const place = () => {
     const rect = node.getBoundingClientRect()
-    if (!rect.height || rect.width === width || Math.abs(scroller.scrollTop - placed) > 1) return
-    width = rect.width
+    if (!rect.height) return
+    shown = true
     const top = ownPage ? 0 : scroller.getBoundingClientRect().top
     const delta = Math.min(rect.bottom - top - scroller.clientHeight * (1 - ROOM_BELOW), rect.top - top - EDGE)
-    scroller.scrollTop = Math.max(0, scroller.scrollTop + delta)
-    placed = scroller.scrollTop
+    if (Math.abs(delta) > 1) scroller.scrollTop = Math.max(0, scroller.scrollTop + delta)
   }
-  place()
   const observer = new ResizeObserver(place)
+  const stop = () => {
+    observer.disconnect()
+    for (const type of USER_EVENTS) window.removeEventListener(type, onUser, true)
+  }
+  // 抽屉还没拉起来时的那一下不算：本文义还没露过面。
+  const onUser = () => { if (shown) stop() }
+  place()
   observer.observe(node)
-  return () => observer.disconnect()
+  const entry = node.closest('.otter-entry')
+  if (entry) observer.observe(entry)
+  for (const type of USER_EVENTS) window.addEventListener(type, onUser, { capture: true, passive: true })
+  return stop
 }
