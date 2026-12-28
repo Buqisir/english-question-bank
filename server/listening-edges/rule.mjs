@@ -216,18 +216,61 @@ export function segmentTails(analysis, edges) {
   return out
 }
 
+/** 量止点要的一小截录音：止点前这么久（定人声多响）、止点后这么久（找静音，含停顿本身的长度）。 */
+export const TAIL_WINDOW = { before: 2.5, after: TAIL_REACH + 0.3 }
+
+/**
+ * 末句时间到不了止点的段：没有逐句时间，或者只记了第一遍。它们不能靠 segmentTails 放长，要听止点上的声音。
+ * 到得了的（末句放到止点前 1 秒以内或更晚）不在这里，照旧按末句放。
+ */
+export function unreachedSegments(audio, tails) {
+  return (audio?.segments ?? []).filter(({ segmentId, endSeconds }) => !(tails?.[segmentId] >= endSeconds - TAIL_REACH))
+}
+
+/**
+ * 止点压在声音上，就放到后面第一处静音的开头（BUB-740）。envelope 是从 end - TAIL_WINDOW.before 起的一小截，
+ * limit 是下一段起点或录音末尾。1 秒内、limit 之前没有静音就不动，给 { kept: 原因 }，不拿 1 秒顶满。
+ */
+export function quietAfter(envelope, end, limit = Infinity) {
+  const from = Math.max(0, end - TAIL_WINDOW.before)
+  const at = frameAt(end - from)
+  if (envelope.length < at + 10) return { kept: '录音到头' }
+  const speech = speechLevel(envelope, { start: 0, end: end - from })
+  const silent = Math.max(QUIET_FLOOR_DB, speech - QUIET_BELOW_SPEECH_DB)
+  for (let index = at - 5; index < at + 10; index += 5) {
+    const block = envelope.subarray(Math.max(0, index), index + 5)
+    if (block.reduce((sum, value) => sum + value, 0) / block.length < silent) return { kept: '止点已静音' }
+  }
+  const need = Math.round(MIN_PAUSE / FRAME_SECONDS)
+  for (const relax of RELAX_DB) {
+    const threshold = silent + relax
+    let run = 0
+    for (let index = at; index < envelope.length; index += 1) {
+      run = envelope[index] < threshold ? run + 1 : 0
+      if (run < need) continue
+      const quiet = cents(from + (index - need + 1) * FRAME_SECONDS)
+      if (quiet > end + TAIL_REACH) break
+      return quiet > limit ? { kept: '静音前就到下一段' } : quiet > end ? { end: quiet } : { kept: '止点已静音' }
+    }
+  }
+  return { kept: '1 秒内没有静音' }
+}
+
+/** 下一段从哪起，没有下一段就是录音末尾。 */
+export const segmentLimit = (audio, segment) => Math.min(audio.durationSeconds ?? Infinity,
+  ...audio.segments.filter(other => other !== segment && other.startSeconds > segment.startSeconds).map(other => other.startSeconds))
+
 /**
  * 单段播放放到最后一个词念完（BUB-740）：旧切点有的正好压在识别给的词尾上，词还有 0.2–0.7 秒没念完。
- * 止点取「存着的」和「末句放到哪」里较晚的，最多多放 1 秒，不越过下一段的起点和录音末尾；起点不动，只会放长。
+ * 止点取「存着的」和「末句放到哪」（末句时间到不了的段是「止点后哪里静下来」）里较晚的，最多多放 1 秒，不越过下一段的起点和录音末尾；起点不动，只会放长。
  * 挪过的段带 storedEndSeconds，走查这类要按存着的切点干活的脚本用 storedListeningAudio 换回去。
  */
 export function listeningAudioWithTails(audio, tails) {
   if (!tails || !Array.isArray(audio?.segments)) return audio
   let moved = false
   const segments = audio.segments.map(segment => {
-    const { segmentId, startSeconds, endSeconds } = segment
-    const next = Math.min(...audio.segments.filter(other => other !== segment && other.startSeconds > startSeconds).map(other => other.startSeconds))
-    const end = Math.min(tails[segmentId] ?? endSeconds, cents(endSeconds + TAIL_REACH), next, audio.durationSeconds ?? Infinity)
+    const { segmentId, endSeconds } = segment
+    const end = Math.min(tails[segmentId] ?? endSeconds, cents(endSeconds + TAIL_REACH), segmentLimit(audio, segment))
     if (!(end > endSeconds)) return segment
     moved = true
     return { ...segment, endSeconds: end, storedEndSeconds: endSeconds }
