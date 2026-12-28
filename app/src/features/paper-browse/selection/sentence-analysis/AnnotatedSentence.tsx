@@ -117,7 +117,7 @@ export function AnnotatedSentence({
   const [hover, setHover] = useState<number | null>(null)
   const [settled, setSettled] = useState(0)
   const activeFlag = flags.find(flag => flag.id === openFlagId) || null
-  const states = tokenStates(analysis, focus, hover, selectedRole, mainActive, scopeId, logicalSubjectActive, activeFlag)
+  const states = tokenStates(analysis, focus, hover, selectedRole, mainActive, scopeId, logicalSubjectActive, activeFlag, bubble?.key === 'crux')
   const quiet = quietTokens(analysis, scopeId, mainActive)
   const focusId = focus.kind === 'unit' ? focus.unitId : ''
   const logicalSubjectIds = new Set(focusId ? outgoingRelations(analysis, focusId)
@@ -161,10 +161,10 @@ export function AnnotatedSentence({
     key: `unit:${focusId}`, unitId: focusId, flagId: null, restored: false,
     model: { title: unitDisplayLabel(analysis, focusedUnit), body: '', uncertain: false, restore: null },
   } : null)
-  const plainLayout = !scopeId && !layoutKey && focus.kind === 'main' && !openFlagId && !detail
+  const plainLayout = !scopeId && !layoutKey && focus.kind === 'main' && !openFlagId && (!detail || detail.key === 'crux')
   // 收短那句说明是这一步自带的，不算点中了什么。
   const restingDetail = Boolean(bubble?.resting)
-  const showDetailTitle = Boolean(detail && !detail.flagId && focusedUnit && !named)
+  const showDetailTitle = Boolean(detail && !detail.flagId && (focusedUnit && !named || detail.key === 'crux'))
   const tokens = analysis.tokens
   // 点中什么都不添胶囊、不挪胶囊：句子上方只有本来就在的那几枚。
   const [apart, setApart] = useState('')

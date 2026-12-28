@@ -32,7 +32,7 @@ export function quietTokens(analysis: SentenceAnalysisV1, scopeId: string | null
   return new Set(analysis.tokens.map((_, index) => index).filter(index => !kept.has(index)))
 }
 
-export function tokenStates(analysis: SentenceAnalysisV1, focus: FocusState, hover: number | null, selectedRole: GrammarFilter | null, mainActive: boolean, scopeId: string | null, logicalSubjectActive: boolean, difficulty: Difficulty | null = null) {
+export function tokenStates(analysis: SentenceAnalysisV1, focus: FocusState, hover: number | null, selectedRole: GrammarFilter | null, mainActive: boolean, scopeId: string | null, logicalSubjectActive: boolean, difficulty: Difficulty | null = null, crux = false) {
   const states = new Map<number, TokenState>()
   const mark = (indexes: Iterable<number>, state: TokenState['state'], block: string) => {
     for (const index of indexes) {
@@ -75,6 +75,10 @@ export function tokenStates(analysis: SentenceAnalysisV1, focus: FocusState, hov
       }
     }
   }
+  // 「难在哪」说到的那几个词垫一层浅底，和「有关的词」同一档；点了别的就让开。
+  if (crux) analysis.crux?.spans.forEach((span, at) => {
+    mark(Array.from({ length: span.end - span.start }, (_, index) => span.start + index), 'related', `crux-${at}`)
+  })
   const hovered = hover == null ? null : sentenceHit(analysis, hover, scopeId)
   if (hovered) mark(coverage(analysis, hovered), 'hover', hovered)
   return states

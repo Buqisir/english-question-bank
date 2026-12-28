@@ -319,6 +319,16 @@ function connectorDescription(analysis, connector, brief = false) {
   }
   if (isComparisonConnector(analysis, connector)) return `${text} 用于比较结构`
   if (target.id === connector.id) return ''
+  const words = brief && target.role === 'attributive' ? outgoing(analysis, target, 'modifies')?.to : null
+  if (words?.length === 1 && connector.role && connector.connector.startsWith('relative')) {
+    const said = `${text} 指 ${briefText(unitTrunkText(analysis, words[0]))}，在从句中作${roleLabel(connector.role)}`
+    if (!/\s/.test(text) && connector.connector === 'relative-pronoun' && fitsLine(said)) return said
+  }
+  if (brief && NOUN_CLAUSE_ROLES.includes(target.role)) {
+    const link = CLAUSE_LINKS[text.toLowerCase()]
+    if (link) return `${text} ${link}，不作成分`
+    if (connector.role) return `${text} 在从句中作${roleLabel(connector.role)}`
+  }
   const lead = `${text} 引导${clauseTitleLabel(target)}`
   return connector.role ? `${lead}，在从句中作${roleLabel(connector.role)}` : lead
 }
@@ -818,6 +828,11 @@ function ancestors(analysis, unit) {
   return list
 }
 
+// 引号里的原话前面本来就没有 that，不说「省略」。
+function directSpeech(analysis, unit) {
+  return [unit, ...ancestors(analysis, unit)].some((item) => item.marks?.includes('direct-speech'))
+}
+
 function quotedLayer(analysis, unit) {
   const layerId = unit.form === 'clause' ? unit.id : unit.layerId
   return analysis.units.some((other) => other.layerId === layerId && other.marks?.includes('direct-speech'))
@@ -836,6 +851,9 @@ function difficultyRule(analysis, unit, obstacle) {
   if (obstacle === 'passive') return meaningfulUnitNote(unit)
   if (unit.noteZh && NOTE_FIRST.has(obstacle)) return unit.noteZh
   if (obstacle === 'full-inversion' && quotedLayer(analysis, unit)) return '直接引语之后，引述句常整体倒装'
+  // 说得出具体的词就说具体的词，同一句话不在每张卡上重复。
+  const concrete = concreteRule(analysis, unit, obstacle)
+  if (concrete) return concrete
   if (obstacle === 'preposition-relative') {
     const words = unitText(analysis, unit)
     const target = outgoing(analysis, unit, 'refers-to')?.to[0]
@@ -850,6 +868,33 @@ function difficultyRule(analysis, unit, obstacle) {
     if (full && fitsLine(full)) return full
   }
   return DIFFICULTY_RULES[obstacle] || unit.noteZh || ''
+}
+
+// 每张卡都一样的那几句，换成这一句里真有的词；放不下或认不准时仍用固定说法。
+function concreteRule(analysis, unit, obstacle) {
+  const layer = analysis.units.filter((other) => other.layerId === unit.layerId)
+  const at = firstToken(unit)
+  const brief = (other) => briefText(unitTrunkText(analysis, other)).replace(/\s*[,，]$/, '')
+  const fit = (text) => (text && fitsLine(text) ? text : '')
+  if (obstacle === 'full-inversion') {
+    const subject = layer.filter((other) => other.role === 'subject' && firstToken(other) > at).sort(byFirstToken)[0]
+    return subject ? fit(`主语在后面，是 ${brief(subject)}`) : ''
+  }
+  if (obstacle === 'split' && unit.spans.length > 1) return fit(`合起来读：${framePieces(analysis, unit)}`)
+  if (obstacle === 'parenthesis') {
+    const host = [unit, ...ancestors(analysis, unit)].find((other) => other.role === 'subject')
+    const home = host ? analysis.units.filter((other) => other.layerId === host.layerId) : layer
+    const verb = home.filter((other) => other.role === 'predicate' && firstToken(other) > at).sort(byFirstToken)[0]
+    const subject = host || home.filter((other) => other.role === 'subject' && firstToken(other) < at).sort(byFirstToken).at(-1)
+    // 主语和插入的话之间已经有动词了，就不是把主谓隔开。
+    if (!verb || !subject || home.some((other) => other.role === 'predicate' && firstToken(other) > firstToken(subject) && firstToken(other) < at)) return ''
+    // 插在主语里面的（speech sounds …, such as “f” and “v”, were），只念它前面那半截。
+    const lead = host && host.id !== unit.id ? textOfTokenIndexes(analysis, [...coverage(analysis, host.id)].filter((index) => index < at)).replace(/\s*[,，]$/, '') : ''
+    return fit(`先跳过这一段：${lead ? briefText(lead) : brief(subject)} 后面接 ${unitText(analysis, verb)}`)
+  }
+  if (obstacle === 'ellipsis' && !unit.noteZh && unit.form === 'clause' && unit.role === 'object'
+    && !analysis.units.some((other) => other.parentId === unit.id && other.connector)) return '省略了引导词 that'
+  return ''
 }
 
 function cleftFrame(analysis, unit) {
@@ -911,7 +956,12 @@ export function teachingPoints(analysis) {
 // Navigation visits comprehension obstacles first; labels remain anchored to
 // their source words. The original order breaks ties within each priority.
 export function difficulties(analysis) {
-  return teachingPoints(analysis).filter(item => item.attention !== 'on-demand')
+  const points = teachingPoints(analysis)
+  const layerOf = (item) => analysis.units.find((unit) => unit.id === item.unitId)?.layerId
+  // it 和它指的那一段是同一处难点，只算一处；后面那段自己有胶囊，点得开。
+  const paired = (item) => /^postponed-/.test(item.obstacle)
+    && points.some((other) => /^dummy-/.test(other.obstacle) && layerOf(other) === layerOf(item))
+  return points.filter(item => item.attention !== 'on-demand' && !paired(item))
     .sort((a, b) => Number(b.attention === 'priority') - Number(a.attention === 'priority'))
 }
 
@@ -948,7 +998,7 @@ function unitBody(analysis, unit) {
       const lead = analysis.units.find((item) => item.parentId === unit.id && item.role && !item.connector && firstToken(item) === start)
       return lead ? `${briefText(unitText(analysis, lead))} 在从句中作${roleLabel(lead.role)}` : ''
     }
-    if (unit.role === 'object' && !quotedLayer(analysis, unit) && !NOT_THAT.test(opener)) return '省略了引导词 that'
+    if (unit.role === 'object' && !quotedLayer(analysis, unit) && !directSpeech(analysis, unit) && !NOT_THAT.test(opener)) return '省略了引导词 that'
   }
   return ''
 }

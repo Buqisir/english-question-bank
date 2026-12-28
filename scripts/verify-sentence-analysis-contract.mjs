@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import assert from 'node:assert/strict'
+import fs from 'node:fs'
 import { LIMITS, SCHEMA_VERSION, TOKENIZER_VERSION, lineWidth } from '../shared/sentence-analysis/constants.mjs'
 import { compileFixture } from '../shared/sentence-analysis/compileFixture.mjs'
 import {
@@ -479,7 +480,7 @@ if (objectGerund) {
   check('a difficulty carries a fixed one-line rule and its restore', items[1].rule === '省略了上文已有或能推知的词' && items[1].restoreId === 's1', JSON.stringify(items[1]))
   const bubble = difficultyBubble(core, items[1])
   check('a difficulty bubble offers the restore by its kind', bubble.title === '省略' && bubble.restore?.label === '补全省略', JSON.stringify(bubble))
-  check('a connector bubble names what it introduces and its role there', unitBubble(core, 'which').body === 'which 引导定语从句，在从句中作主语', unitBubble(core, 'which').body)
+  check('a connector bubble names what it introduces and its role there', unitBubble(core, 'which').body === 'which 指 decision，在从句中作主语', unitBubble(core, 'which').body)
   check('clause selection retains connector explanations and on-demand ellipsis restoration', unitBubble(core, 'c1').body === '修饰 decision；which 在从句中作主语' && unitBubble(core, 'c3').body === '省略了上文已有或能推知的词' && unitBubble(core, 'c3').restore, `${unitBubble(core, 'c1').body} / ${unitBubble(core, 'c3').body}`)
   // 讲解写法（card-rules.md「讲解」）：每个从句和非谓语点开都有一句话，写法只有一种。
   const lines = [...coreFixtures, ...paperFixtures].flatMap((item) => {
@@ -699,6 +700,30 @@ check('收短 only ever shortens, keeps the trunk whole and leaves nothing point
   const main = shortSamples.find((item) => item[0] === 'core-main')[1]
   check('收短 says what each step put away, and when only the trunk is left', shortenNote(main, 1) === '收起了 could undermine 的条件状语'
     && shortenNote(main, 4).endsWith('；剩下主干'), JSON.stringify([shortenNote(main, 1), shortenNote(main, 4)]))
+}
+
+// 真题里收坏过、讲解说过空话的几句（100 句试做，2026-12-28）。
+{
+  const trial = JSON.parse(fs.readFileSync(new URL('./fixtures/sentence-analysis-trial.json', import.meta.url), 'utf8'))
+  const last = (id) => shortenText(trial[id], shortenSteps(trial[id]).length)
+  for (const [id, text] of Object.entries({
+    58: 'Those in the beauty group reported an average of 23% higher levels of “transformative and self-transcendent feelings” than the control group.',
+    120: '“Everyone can play a part,” Curtin says.',
+    136: 'A team of researchers has found how and why this trend arose.',
+    146: 'Fitness Magazine ran an article.',
+    204: 'A study found that girls are less likely than boys to say that members of their gender(性别)are “really, really smart.”',
+    x49: 'Each child was told they would be given a second treat.',
+  })) check(`收短 真题 ${id} 收到主干仍是一句完整的话`, last(id) === text, last(id))
+  const rule = (id, obstacle) => difficulties(trial[id]).find((item) => item.obstacle === obstacle)?.rule
+  check('插入和倒装说这一句里真有的词', rule(62, 'parenthesis') === '先跳过这一段：Museums 后面接 are'
+    && rule(125, 'full-inversion') === '主语在后面，是 80-year-old Ruth Xavier', `${rule(62, 'parenthesis')} / ${rule(125, 'full-inversion')}`)
+  const broken = Object.entries(trial).filter(([, item]) => !validateSentenceAnalysis(item).ok).map(([id]) => id)
+  check('「难在哪」是数据里的一项，过得了检查', broken.length === 0 && Object.values(trial).every((item) => item.crux.textZh), broken.join())
+  const long = structuredClone(trial[62])
+  long.crux.textZh = '难'.repeat(LIMITS.noteLine + 1)
+  const astray = structuredClone(trial[62])
+  astray.crux.spans = [{ start: 0, end: 999 }]
+  check('「难在哪」写长了、指到句子外面都不收', !validateSentenceAnalysis(long).ok && !validateSentenceAnalysis(astray).ok)
 }
 
 const layerCycle = structuredClone(base)

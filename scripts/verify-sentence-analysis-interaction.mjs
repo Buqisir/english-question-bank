@@ -612,7 +612,8 @@ check('a real subject is named once, on its capsule, and its rule opens from the
     { text: 'to point out the theme', role: 'subject', form: 'infinitive', obstacle: 'postponed-subject', zh: '指出主题' }] }), 'It is not my intention to point out the theme.', 'test')
   const subject = real.units.find(item => item.form === 'infinitive')
   assert.equal(capsuleLabel(real, subject, false), '真正主语')
-  assert.equal(capsuleLabel(real, subject, false), difficulties(real).find(item => item.unitId === subject.id).label)
+  // it 和它指的那一段是同一处难点，切换时只算一处。
+  assert.deepEqual(difficulties(real).map(item => item.label), ['形式主语'])
   assert.equal(unitBubble(real, subject.id).body, '真正的主语，用 it 代替后放到后面')
 })
 check('a difficulty chip keeps clear of the next line, not only of its own word', () => {
