@@ -265,6 +265,15 @@ test('readings that differ by over half a second after clipping are listed, not 
   assert.equal(reviewed({ review: cutAt(1.6, 47), first: { 0: stretched(0.8, 2.5), 1: { 0: { start: 48.8 } } } }).degraded, false)
 })
 
+test('a clipped word that still lasts over two seconds in either reading is listed, not passed', () => {
+  // Both words run over a silence inside the clip, far longer than any word (宁波 2026 二模 第 4 段: 6.59 s).
+  const first = reviewed({ review: cutAt(2.5, 47), at: [5, 50], first: { 0: { 0: { start: 2.1 } } } })
+  assert.equal(first.degraded, true)
+  assert.match(first.reasons.join(), /pass 1, sentence 1: clipped at the segment's edge, "good" still lasts 2\.80 s/u)
+  const second = reviewed({ review: cutAt(1.6, 47), first: { 0: stretched(0.8, 2.5), 1: { 0: { start: 48 } } } })
+  assert.match(second.reasons.join(), /pass 2, sentence 1: clipped at the segment's edge, "good" still lasts 2\.30 s/u)
+})
+
 test('a segment that had its times keeps every one of them', () => {
   const before = alignListeningSentences({ document: DOCUMENT, review: REVIEW, apple: null, whisper: [window(reading(2), reading(50))] }).segments[0]
   assert.deepEqual(reviewed({}), before)

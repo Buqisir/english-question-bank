@@ -191,7 +191,7 @@ transcript in one candidate. Retain the source bytes and reviewed navigation.
 
 停顿后的第一个词，识别会往前拉长、盖住静音，起点就落到切点外面，整段算不出逐句时间。
 只有首词（末词同理）、对上了原文、超出不到 1 秒、段内还剩 0.3 秒以上的，时间收到切点；切点不动，别的词在外面照旧停。
-收过的在回执 `clippedWords` 里写段号、第几遍和原来超出多少秒。去掉这个词再比两遍，相差超过 0.5 秒的不放行，原因写在 `alignment` 的 `reasons` 里。
+收过的在回执 `clippedWords` 里写段号、第几遍和原来超出多少秒。去掉这个词再比两遍，相差超过 0.5 秒的，或哪一遍这个词自己还占着 2 秒以上的，不放行，原因写在 `alignment` 的 `reasons` 里。
 
 ## Correct repetition instructions without rewriting sources
 
