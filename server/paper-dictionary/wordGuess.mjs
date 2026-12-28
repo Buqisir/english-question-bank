@@ -50,10 +50,12 @@ function safeGuess(word, result) {
  * createWordGuess({ find, findPart, judged }) → guess(word)
  *   find(form) → 词条（headword、senses、kind）或 null；认词头、变体、屈折形。
  *   findPart(form)：连字符词的一段怎么找，默认同 find；词典里传「正式词条，没有再退超纲词条」。
+ *   parts：{ head, tail, except }，人工定的部件义（word-guess-judgments.json 的 parts，BUB-552）：合成词拆开后，在开头或结尾固定是
+ *     另一个意思的部件（child-like 的 like 是「像」不是「喜欢」）。套上的部件带 fixed，页面只列它们的释义；except 里的词不套。
  *   judged：离线判过的 { allow: Set, block: Set }（word-guess-judgments.json）。block 的一律不拆；allow 的照拆；
  *   其余只在 safeGuess 时拆。
  */
-export function createWordGuess({ find, findPart = find, judged = { allow: new Set(), block: new Set() } }) {
+export function createWordGuess({ find, findPart = find, judged = { allow: new Set(), block: new Set() }, parts: fixed = {} }) {
   // 部件的常用义；部件是动词变形（dressed、driving）时取动词义，不取排第一的名词义（dress「连衣裙」）。
   const gloss = (entry, text) => {
     const senses = (entry?.senses ?? []).filter(sense => !sense.folded)
@@ -142,11 +144,22 @@ export function createWordGuess({ find, findPart = find, judged = { allow: new S
     return best && { kind: best.kind, base: null, parts: best.parts }
   }
 
+  /** 合成词的开头、结尾按表套人工定的部件义。 */
+  const withFixedParts = (word, result) => {
+    if (result?.kind !== 'compound' || fixed.except?.includes(word)) return result
+    const last = result.parts.length - 1
+    return { ...result, parts: result.parts.map((item, at) => {
+      const position = at === 0 ? 'head' : at === last ? 'tail' : null
+      const table = position && fixed[position]
+      return table && Object.hasOwn(table, item.text) ? { ...item, zh: table[item.text], fixed: position } : item
+    }) }
+  }
+
   return function guess(word) {
     if (judged.block.has(word)) return null
     const hyphen = word.includes('-')
     if (!(hyphen ? HYPHENATED : /^[a-z]+$/u).test(word)) return null
-    const result = hyphen ? hyphenated(word) : closed(word)
+    const result = withFixedParts(word, hyphen ? hyphenated(word) : closed(word))
     return result && (judged.allow.has(word) || safeGuess(word, result)) ? result : null
   }
 }

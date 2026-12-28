@@ -79,3 +79,29 @@ test('离线判定表（真表）：allow、block 不重叠、排好序、没有
   const block = new Set(table.block)
   assert.deepEqual(table.allow.filter(word => block.has(word)), [])
 })
+
+test('固定的部件义（parts）：只套开头、结尾，带 fixed；except 不套，派生词不套（BUB-552）', async () => {
+  const more = { ...entries, like: { senses: [{ pos: 'v.', glossZh: '喜欢' }] }, bird: { senses: [{ pos: 'n.', glossZh: '鸟' }] },
+    run: { senses: [{ pos: 'v.', glossZh: '奔跑' }] }, student: { senses: [{ pos: 'n.', glossZh: '学生' }] } }
+  const findMore = form => more[form] ? { entryId: `w:${form}`, headword: form, kind: 'word', ...more[form] } : null
+  const parts = { head: { book: '书本' }, tail: { like: '像……的', run: '由……经营的', team: '……队的', haired: '……头发的' }, except: ['book-run'] }
+  const fixed = createWordGuess({ find: findMore, parts })
+  const marks = word => fixed(word).parts.map(part => part.fixed ?? '').join('|')
+  assert.equal(show(fixed('bird-like')), 'bird:part:鸟 like:part:像……的')
+  assert.equal(marks('bird-like'), '|tail')
+  assert.equal(marks('book-to-book'), 'head||', '同一个词在结尾没有固定义')
+  assert.equal(marks('like-bird'), '|', '位置不对不套')
+  assert.equal(show(fixed('book-run')), 'book:part:书 run:part:奔跑', 'except 里的词照词条')
+  assert.equal(marks('book-run'), '|')
+  assert.equal(marks('bird-haired'), '|tail', '没有词条的部件也能有固定义')
+  assert.equal(marks('superteam'), '|', '前缀派生不套')
+
+  const { readFile } = await import('node:fs/promises')
+  const table = JSON.parse(await readFile(new URL('./otter-data/word-guess-judgments.json', import.meta.url), 'utf8'))
+  const { head, tail, except } = table.parts
+  for (const zh of [...Object.values(head), ...Object.values(tail)]) assert.ok(zh.trim())
+  for (const word of except) {
+    assert.ok(!table.block.includes(word), `${word} 已经不拆，不用再列`)
+    assert.ok(Object.keys(head).some(text => word.startsWith(text)) || Object.keys(tail).some(text => word.endsWith(text)), `${word} 里没有要套的部件`)
+  }
+})

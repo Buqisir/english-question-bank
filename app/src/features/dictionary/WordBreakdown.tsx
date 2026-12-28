@@ -75,10 +75,11 @@ export function WordBreakdown({ word, density, notFound, context = '', markConte
           label={result.kind === 'contraction' ? '缩写' : result.kind === 'possessive' ? '所有格' : undefined} />
         {result.alsoParts?.map((parts, index) => <BreakdownFormula key={index} parts={parts} label="也可能是" />)}
         {/* 现场拆的派生词（guessed）没有整词释义，词根也列一条常用义；现场拆的合成词（ground-level）部件不列义：
-            常用义第一条常常不是这里的意思（level 取成「程度」，Owner 12-17），只留部件链接。 */}
+            常用义第一条常常不是这里的意思（level 取成「程度」，Owner 12-17），只留部件链接；
+            在开头、结尾固定是另一个意思的（student-led 的 -led），释义是人工定的，像词缀一样列（BUB-552）。 */}
         <dl className="otter-breakdown-notes">
-          {result.parts.filter(part => part.zh && ((result.guessed && part.kind !== 'part') || part.kind === 'prefix' || part.kind === 'suffix')).map((part, index) => <div key={index}>
-            <dt lang="en">{partLabel(part)}</dt>
+          {result.parts.filter(part => part.zh && (part.fixed || (result.guessed && part.kind !== 'part') || part.kind === 'prefix' || part.kind === 'suffix')).map((part, index) => <div key={index}>
+            <dt lang="en">{partLabel(part.fixed ? { text: part.text, kind: part.fixed === 'head' ? 'prefix' : 'suffix' } : part)}</dt>
             <dd>{part.zh}{!quick && part.examples?.length ? <span className="otter-breakdown-examples" lang="en">
               {part.examples.join(', ')}</span> : null}</dd>
           </div>)}

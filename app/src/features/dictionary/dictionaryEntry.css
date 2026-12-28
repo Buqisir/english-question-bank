@@ -170,8 +170,9 @@
 .otter-breakdown-phrase a { color: inherit; text-decoration: underline; text-underline-offset: 0.15em; }
 .otter-breakdown-base:focus-visible,
 .otter-breakdown-phrase a:focus-visible { outline: 2px solid var(--eqb-color-action); outline-offset: 2px; }
-.otter-breakdown-notes { display: grid; gap: var(--eqb-space-1); font-size: var(--eqb-font-size-control); }
-.otter-breakdown-notes > div { display: grid; grid-template-columns: 3.5em minmax(0, 1fr); align-items: baseline; gap: var(--eqb-space-2); }
+/* 词缀一栏的宽度各行一起算（subgrid），长短不一时说明仍对齐。 */
+.otter-breakdown-notes { display: grid; grid-template-columns: minmax(3.5em, max-content) minmax(0, 1fr); gap: var(--eqb-space-1) var(--eqb-space-2); font-size: var(--eqb-font-size-control); }
+.otter-breakdown-notes > div { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: baseline; }
 .otter-breakdown-notes dt { font-family: var(--otter-serif); color: var(--eqb-color-text-muted); }
 /* 例词跟在说明后面；放不下时整组换到下一行，仍对齐说明那一栏。 */
 .otter-breakdown-notes dd { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--eqb-space-2); }

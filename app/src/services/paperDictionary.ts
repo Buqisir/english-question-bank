@@ -257,7 +257,8 @@ export type WordBreakdown = {
   base: OtterEntryLink | null
   /** 合成词对应的短语词条（breakthrough → break through）。 */
   phrase: OtterEntryLink | null
-  parts: { text: string; kind: 'prefix' | 'base' | 'suffix' | 'part' | 'ending'; entryId?: string; zh?: string; examples?: string[] }[] | null
+  /** fixed：合成词开头、结尾固定是另一个意思的部件（student-led 的 led），zh 是人工定的，列得出来。 */
+  parts: { text: string; kind: 'prefix' | 'base' | 'suffix' | 'part' | 'ending'; entryId?: string; zh?: string; examples?: string[]; fixed?: 'head' | 'tail' }[] | null
   /** 缩写的其他读法（it's = it + has）。 */
   alsoParts?: NonNullable<WordBreakdown['parts']>[]
   /** rootOf 的相关词（contribution）。 */

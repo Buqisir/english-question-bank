@@ -52,7 +52,7 @@ export function createWordBreakdowns({ file = DEFAULT_FILE, strayFile = DEFAULT_
   const loadGuess = () => {
     guessLoading ??= readFile(guessFile, 'utf8').then(text => {
       const table = JSON.parse(text)
-      return createWordGuess({ find, findPart, judged: { allow: new Set(table.allow ?? []), block: new Set(table.block ?? []) } })
+      return createWordGuess({ find, findPart, judged: { allow: new Set(table.allow ?? []), block: new Set(table.block ?? []) }, parts: table.parts })
     }).catch(error => {
       if (error.code !== 'ENOENT') guessLoading = null
       return createWordGuess({ find, findPart })
