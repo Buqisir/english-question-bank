@@ -143,12 +143,15 @@ test('merged lectures are installed before submit and every gap blocks the submi
   await t.test('a quote the paper does not have names its group (D7 of the walk)', () => {
     const altered = (dir, options) => {
       const projection = structuredClone(buildNck1ReviewProjection(dir, options))
-      Object.values(projection.analysisSidecars['seven-choices-analysis-v1.json'].questions)[0].topicClues = ['words it never had']
+      const [first, second] = Object.values(projection.analysisSidecars['seven-choices-analysis-v1.json'].questions)
+      first.topicClues = ['words it never had', 'nor these words']
+      second.topicClues = ['and none of these']
       return projection
     }
     const [problem, ...others] = lectureSubmitProblems({ paperDir, fast, project: altered }).problems
     assert.deepEqual([problem?.key, problem?.status, others.length], ['seven', 'stale', 0])
-    assert.match(problem.reason, /卷面上没有的话/u)
+    // All of them at once: each round of putting them right costs a merge and a PDF.
+    assert.match(problem.reason, /卷面上没有的话：「words it never had」、「nor these words」[^；]*；[^；]*「and none of these」/u)
   })
   await t.test('a hand-counted paragraph in a new reading note names its group (PN1)', () => {
     const altered = (dir, options) => {

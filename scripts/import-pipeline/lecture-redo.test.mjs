@@ -96,6 +96,10 @@ test('merge rejects a wrong filename or a conflicting identity in a correctly na
   writeFileSync(wrong, '{}')
   throws(() => draftsForMerge(work, base, current, 'application'), /草稿文件名/u)
   unlinkSync(wrong)
+  for (const draft of ['null', '[]', '"text"']) {
+    writeFileSync(boundPath('application'), draft)
+    throws(() => draftsForMerge(work, base, current, 'application'), /^Error: 讲评草稿不合格（application）：草稿不是一个 JSON 对象$/u)
+  }
   for (const [draft, field] of [
     [{ paperId: 'paper-other' }, 'paperId'],
     [{ reviewCard: { groupId: 'group:other' } }, 'groupId'],

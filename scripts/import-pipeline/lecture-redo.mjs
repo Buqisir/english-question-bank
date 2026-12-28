@@ -105,6 +105,7 @@ export function draftsForMerge(work, base, requested, only) {
     const bytes = readFileSync(draftPath)
     const draft = judgeDraft(key, () => {
       const value = JSON.parse(bytes)
+      if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('草稿不是一个 JSON 对象')
       checkDraftIdentity(value, request, base)
       return value
     })

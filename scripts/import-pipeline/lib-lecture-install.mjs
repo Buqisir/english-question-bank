@@ -129,23 +129,23 @@ export function installLectures({ paperDir, fast, work, project = buildLocalRevi
   }
 }
 
-// What a lecture says about the paper that the paper does not bear out, one reason per group.
+// What a lecture says about the paper that the paper does not bear out: one problem per group, with everything found in it.
 function wordingProblems(projection, groups) {
-  const problems = []
+  const found = new Map()
   // D7 of the web walk: a lecture may only quote words the reader can find on the paper.
   const { groups: printed = {}, questions = {} } = projection.paperAsset?.content ?? {}
   const analyses = Object.fromEntries(Object.entries(projection.analysisSidecars ?? {}).map(([file, value]) => [file.replace(/-analysis-v\d+\.json$/u, ''), value]))
   const add = (no, reason) => {
     const group = groups.find(({ numbers }) => numbers?.includes(no))
-    if (group && !problems.some(({ key }) => key === group.key)) problems.push({ ...group, status: 'stale', reason })
+    if (group) found.set(group, [...(found.get(group) ?? []), reason])
   }
   for (const { no, absentQuotes } of lectureItems({ analyses, groups: printed, questions }).items) {
-    if (absentQuotes?.length) add(no, `第 ${no} 题的解析引用了卷面上没有的话：「${absentQuotes[0].slice(0, 60)}」。改成卷面原句再装回`)
+    if (absentQuotes?.length) add(no, `第 ${no} 题的解析引用了卷面上没有的话：${absentQuotes.map(quote => `「${quote.slice(0, 60)}」`).join('、')}，要改成卷面原句`)
   }
   for (const { level, no, groupId, message } of paragraphNumberFindings({ analyses, groups: printed, questions })) {
-    if (level === 'fail') add(no ?? questions[printed[groupId]?.questionIds?.[0]]?.questionNo, `${no ? `第 ${no} 题` : '题组开头'}的${message}。改好再装回`)
+    if (level === 'fail') add(no ?? questions[printed[groupId]?.questionIds?.[0]]?.questionNo, `${no ? `第 ${no} 题` : '题组开头'}的${message}`)
   }
-  return problems
+  return [...found].map(([group, reasons]) => ({ ...group, status: 'stale', reason: reasons.join('；') }))
 }
 
 // The same for lectures just merged, while their writers can still change them. The listening lecture
