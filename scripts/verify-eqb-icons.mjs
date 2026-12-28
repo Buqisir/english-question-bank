@@ -426,6 +426,60 @@ try {
     assert.ok(icon.gap === null || icon.gap >= 1.5, `${icon.name} solid: seam ${icon.gap}`)
     assert.ok(icon.holes.every((hole) => hole.width >= 1.9), `${icon.name} solid: hole ${icon.holes.map((hole) => hole.width)}`)
   }
+  // 原地反白（selected.md 第 3 节）：和线条版叠着看，选中时不许有东西长到外形外面，也不许在没有线的地方多出一道缝。
+  const jumps = await page.evaluate(async (pairs) => {
+    const size = 120
+    const unit = size / 24
+    const inkOf = async (markup) => {
+      const inner = markup.replace(/class="(?:dot|joint)"/g, 'fill="#000" stroke="none"').replaceAll('currentColor', '#000')
+      const image = new Image()
+      image.src = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="#000" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`)}`
+      await image.decode()
+      const context = Object.assign(document.createElement('canvas'), { width: size, height: size }).getContext('2d')
+      context.drawImage(image, 0, 0)
+      const data = context.getImageData(0, 0, size, size).data
+      return Uint8Array.from({ length: size * size }, (_, at) => Number(data[at * 4 + 3] > 127))
+    }
+    // 从角上灌进来的白是外面，剩下的是外形。
+    const shapeOf = (ink) => {
+      const shape = new Uint8Array(ink.length).fill(1)
+      const queue = [0]
+      while (queue.length) {
+        const at = queue.pop()
+        if (!shape[at] || ink[at]) continue
+        shape[at] = 0
+        if (at % size) queue.push(at - 1)
+        if (at % size < size - 1) queue.push(at + 1)
+        if (at >= size) queue.push(at - size)
+        if (at < size * (size - 1)) queue.push(at + size)
+      }
+      return shape
+    }
+    const near = (map, at, reach) => {
+      const [x, y] = [at % size, Math.floor(at / size)]
+      for (let dy = -reach; dy <= reach; dy++) for (let dx = -reach; dx <= reach; dx++) {
+        if (dx * dx + dy * dy <= reach * reach && map[(y + dy) * size + x + dx]) return true
+      }
+      return false
+    }
+    const found = {}
+    for (const [name, lineMarkup, solidMarkup] of pairs) {
+      const [line, solid] = [await inkOf(lineMarkup), await inkOf(solidMarkup)]
+      const shape = shapeOf(line)
+      let [grown, gap] = [0, 0]
+      for (let at = 0; at < line.length; at++) {
+        if (solid[at] && !shape[at] && !near(shape, at, Math.round(unit * 0.9))) grown++
+        if (!solid[at] && shape[at] && !near(line, at, Math.round(unit))) gap++
+      }
+      found[name] = [grown, gap].map((count) => Number((count / unit ** 2).toFixed(2)))
+    }
+    return found
+  }, SOLID.map((name) => [name, { ...all, ...passage }[name].line, drawn[name]]))
+  for (const [name, [grown, gap]] of Object.entries(jumps)) {
+    assert.ok(grown <= 0.5, `${name} solid: ${grown} square units grow outside the line drawing`)
+    // 定位的圈里、獭獭的两腮本来就留白，不是多出来的缝。
+    if (!['otter-dictionary', 'target'].includes(name)) assert.ok(gap <= 1, `${name} solid: ${gap} square units of new gap where the line drawing has no line`)
+  }
   // 会换成 fill 的地方，用到的图标都得有反白图；播放键不是选中态，除外。
   for (const file of (await readdir(join(root, 'app/src'), { recursive: true })).filter((name) => name.endsWith('.tsx') && !name.startsWith('icons/'))) {
     // 下载键的动效外壳：里面画的是哪一枚看 icon="paper"。
@@ -437,7 +491,7 @@ try {
       assert.ok(SOLID.includes(key), `${file}: ${name} shows a selected state but has no solid drawing (design/icon-system-v2-2026-11-02/selected.md)`)
     }
   }
-  console.log(`PASS ${SOLID.length} solid drawings: registered, margin, seams, holes, and every selected icon in the app has one`)
+  console.log(`PASS ${SOLID.length} solid drawings: registered, margin, seams, holes, in place over the line drawing, and every selected icon in the app has one`)
 
   // The repaired extended glyphs must not regress at the thicker runtime tier.
   const repaired = new Set(['move', 'maximize', 'minimize', 'sort', 'alert-triangle', 'help-circle', 'share', 'document', 'calendar', 'user-plus', 'users', 'user-check', 'underline', 'palette', 'headphones', 'list-ordered', 'bookmark', 'crop'])
