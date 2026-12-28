@@ -78,7 +78,7 @@
     {
       "senseId": "w:disconnect#s1",
       "pos": "v.",
-      "glossZh": "断开连接",
+      "glossZh": "断开连接；（使）疏离、脱节",
       "pronunciationId": "w:disconnect#p-main",
       "origin": "dictionary",
       "counts": {
@@ -153,6 +153,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
+  "version": 3,
   "updatedAt": "2026-12-28"
 }

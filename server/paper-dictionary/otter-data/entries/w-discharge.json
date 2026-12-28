@@ -135,9 +135,23 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:discharge#s4",
+      "pos": "v.",
+      "glossZh": "准许（病人）出院",
+      "pronunciationId": "w:discharge#p-main",
+      "note": "常用 be discharged from hospital。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 3,
+  "version": 4,
   "updatedAt": "2026-12-28"
 }

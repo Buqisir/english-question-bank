@@ -201,7 +201,7 @@
     {
       "senseId": "w:target#s5",
       "pos": "v.",
-      "glossZh": "针对",
+      "glossZh": "针对；以……为目标",
       "pronunciationId": "w:target#p-main",
       "origin": "mock",
       "counts": {
@@ -328,6 +328,6 @@
       "reason": "专业义、历史用法或专名"
     }
   ],
-  "version": 5,
+  "version": 6,
   "updatedAt": "2026-12-28"
 }

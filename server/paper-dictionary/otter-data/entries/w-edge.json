@@ -289,7 +289,7 @@
     {
       "senseId": "w:edge#s8",
       "pos": "v.",
-      "glossZh": "修整……的边缘",
+      "glossZh": "给……镶边；环绕；修整……的边缘",
       "pronunciationId": "w:edge#p-main",
       "origin": "mock",
       "counts": {
@@ -359,8 +359,8 @@
       "reason": "同形专名或专业术语"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

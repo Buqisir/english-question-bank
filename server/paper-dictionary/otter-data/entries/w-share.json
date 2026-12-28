@@ -527,7 +527,7 @@
     },
     {
       "senseId": "w:share#s10",
-      "pos": "n.",
+      "pos": "n. / v.",
       "glossZh": "转发",
       "pronunciationId": "w:share#p-main",
       "origin": "mock",
@@ -597,7 +597,7 @@
       "reason": "农业器具专门义"
     }
   ],
-  "version": 4,
+  "version": 5,
   "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,

@@ -135,9 +135,22 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:prompt#s4",
+      "pos": "v.",
+      "glossZh": "提示；（给 AI）输入提示词",
+      "pronunciationId": "w:prompt#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 2,
+  "version": 3,
   "updatedAt": "2026-12-28"
 }

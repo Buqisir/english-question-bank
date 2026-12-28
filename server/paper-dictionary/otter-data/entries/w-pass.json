@@ -686,11 +686,10 @@
     },
     {
       "senseId": "w:pass#s-new-20a89c63d911bb5d",
-      "pos": "n.",
-      "form": "passing",
+      "pos": "n. / v.",
       "glossZh": "去世（委婉说法）",
       "pronunciationId": "w:pass#p-main",
-      "note": "用 passing：his passing。",
+      "note": "用 passing、passed：his passing、passed loved ones。",
       "origin": "dictionary",
       "counts": {
         "gaokao": 0,
@@ -752,7 +751,7 @@
     }
   ],
   "droppedSenses": [],
-  "version": 6,
+  "version": 8,
   "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,

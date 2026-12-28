@@ -60,6 +60,16 @@ for (const file of readdirSync(entriesDir).filter(name => name.startsWith('w-'))
       if (!sense) throw new Error(`${entry.headword}: 没有义项 ${id}`)
       sense.glossZh = zh
     }
+    // pos、note：一个义项名词、动词都用（share 转发、call 召唤），词性写成 n. / v.，编号不动。
+    // form 写 null：原来只管一个词形（passing），现在别的词形也用（passed）。
+    for (const key of ['pos', 'note', 'form']) {
+      for (const [id, value] of Object.entries(order[key] ?? {})) {
+        const sense = entry.senses.find(item => item.senseId === id)
+        if (!sense) throw new Error(`${entry.headword}: 没有义项 ${id}`)
+        if (value === null) delete sense[key]
+        else sense[key] = value
+      }
+    }
     for (const item of order.add ?? []) {
       if (entry.senses.some(sense => sense.glossZh === item.zh)) continue
       // 账本里撤下的 id 也算用过，不重复用。

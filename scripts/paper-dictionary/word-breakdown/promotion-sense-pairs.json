@@ -4320,6 +4320,31 @@
     },
     "swap": "一个说别人公认她弹得好，一个说自己心里满足；「有成就感的钢琴家」意思变了"
    }
+  },
+  "w:discharge": {
+   "s2/s4": {
+    "examples": {
+     "w:discharge#s2": "He discharged his duties well.",
+     "w:discharge#s4": "The patient was discharged on Monday."
+    },
+    "swap": "病人不能「被履行义务」，职责也不能「出院」"
+   },
+   "s3/s4": {
+    "examples": {
+     "w:discharge#s3": "The factory discharges waste water into the river.",
+     "w:discharge#s4": "The patient was discharged on Monday."
+    },
+    "swap": "排放的是水、气，出院的是人，互换读不通"
+   }
+  },
+  "w:prompt": {
+   "s1/s4": {
+    "examples": {
+     "w:prompt#s1": "The rain prompted us to leave early.",
+     "w:prompt#s4": "I prompted the AI in English."
+    },
+    "swap": "一个是引起行动，一个是给提示、输入提示词，互换读不通"
+   }
   }
  },
  "pending": {

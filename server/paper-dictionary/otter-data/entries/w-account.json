@@ -69,7 +69,7 @@
   "senses": [
     {
       "senseId": "w:account#s4",
-      "pos": "n.",
+      "pos": "n. / v.",
       "glossZh": "考虑到；把某因素算进去（take into account / take account of / account for）",
       "pronunciationId": "w:account#p-main",
       "origin": "gaokao",
@@ -487,8 +487,8 @@
       "reason": "古旧用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25",
+  "version": 3,
+  "updatedAt": "2026-12-28",
   "relatedPhrases": [
     "w:account-for",
     "w:on-account-of",

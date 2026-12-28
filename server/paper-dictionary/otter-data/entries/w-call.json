@@ -285,8 +285,8 @@
     },
     {
       "senseId": "w:call#s4",
-      "pos": "n.",
-      "glossZh": "叫声；喊声",
+      "pos": "n. / v.",
+      "glossZh": "叫声；喊声；（鸟兽）鸣叫",
       "pronunciationId": "w:call#p-main",
       "origin": "gaokao",
       "counts": {
@@ -441,7 +441,7 @@
     },
     {
       "senseId": "w:call#s13",
-      "pos": "n.",
+      "pos": "n. / v.",
       "glossZh": "召唤；使命感",
       "pronunciationId": "w:call#p-main",
       "origin": "gaokao",
@@ -525,8 +525,8 @@
       "reason": "金融、计算机、游戏或测量专门用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

@@ -765,7 +765,7 @@
 {"senseId":"w:by-now#s1","headword":"by now","kind":"phrase","pos":"短语","gloss":"到现在；到这时","counts":{"gaokao":1,"mock":3},"grade":"N","stage":"junior","score":0,"caption":null,"hiddenImage":null,"tier":2},
 {"senseId":"w:by#s5","headword":"by","kind":"word","pos":"prep.","gloss":"相差；增加或减少（某数量）","counts":{"gaokao":1,"mock":0},"grade":"N","stage":"junior","score":0,"caption":null,"hiddenImage":null,"tier":2},
 {"senseId":"w:call-for#s1","headword":"call for","kind":"phrase","pos":"短语","gloss":"需要；要求具备","counts":{"gaokao":1,"mock":16},"grade":"N","stage":"junior","score":0,"caption":null,"hiddenImage":null,"tier":2},
-{"senseId":"w:call#s13","headword":"call","kind":"word","pos":"n.","gloss":"召唤；使命感","counts":{"gaokao":1,"mock":2},"grade":"N","stage":"junior","score":0,"caption":null,"hiddenImage":null,"tier":2},
+{"senseId":"w:call#s13","headword":"call","kind":"word","pos":"n. / v.","gloss":"召唤；使命感","counts":{"gaokao":1,"mock":2},"grade":"N","stage":"junior","score":0,"caption":null,"hiddenImage":null,"tier":2},
 {"senseId":"w:can-too#s1","headword":"can too","kind":"phrase","pos":"短语","gloss":"也能做到","counts":{"gaokao":1,"mock":6},"grade":"N","stage":"junior","score":0,"caption":null,"hiddenImage":null,"tier":2},
 {"senseId":"w:capitalize#s1","headword":"capitalize","kind":"word","pos":"v.","gloss":"用大写字母书写","counts":{"gaokao":1,"mock":3},"grade":"N","stage":"offSyllabus","countSource":"word-papers","indexTier":"derived","derivedNoBorrow":"D 派生后意思跑偏，和 capital 有图的义项不是一回事","score":0,"caption":null,"hiddenImage":null,"tier":2},
 {"senseId":"w:celebrate#s3","headword":"celebrate","kind":"word","pos":"adj.","gloss":"著名的；广受赞誉的","counts":{"gaokao":1,"mock":5},"grade":"N","stage":"junior","score":0,"caption":null,"hiddenImage":null,"tier":2},

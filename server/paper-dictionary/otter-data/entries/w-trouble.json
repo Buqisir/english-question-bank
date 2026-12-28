@@ -390,6 +390,20 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:trouble#s-new-530bf9b8eb1b25e2",
+      "pos": "adj.",
+      "form": "troubled",
+      "glossZh": "陷入困境的；（地区）动荡不安的",
+      "note": "用 troubled：a troubled area。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -398,7 +412,7 @@
       "reason": "俚语或专门用法"
     }
   ],
-  "version": 5,
+  "version": 6,
   "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,

@@ -122,9 +122,24 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:privilege#s3",
+      "pos": "adj.",
+      "form": "privileged",
+      "glossZh": "荣幸的；有特权的",
+      "pronunciationId": "w:privilege#p-main",
+      "note": "用 privileged：be privileged to do sth。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 2,
+  "version": 3,
   "updatedAt": "2026-12-28"
 }

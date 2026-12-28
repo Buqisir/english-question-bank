@@ -2259,9 +2259,13 @@
   },
   "place": {
    "gloss": {
-    "w:place#s8": "把（要求、信任、重视等）放在……上"
+    "w:place#s8": "把（要求、信任、重视等）放在……上",
+    "w:place#s4": "名次；获得（名次）"
    },
-   "reason": "缺义项第三批：和原义项是同一个句式，改宽原义项，不另立（规划 12-22 验收）"
+   "pos": {
+    "w:place#s4": "n. / v."
+   },
+   "reason": "缺义项第三批：和原义项是同一个句式，改宽原义项，不另立（规划 12-22 验收）；BUB-596：判义找出的缺义、窄义（内容线程 12-28 定稿）"
   },
   "fall": {
    "add": [
@@ -2688,7 +2692,16 @@
      "note": "I’ll pass."
     }
    ],
-   "reason": "缺义项第四批：试卷里用到、词条缺的意思（规划 12-23）；判义清单里试卷用到、词条缺的意思（内容线程 12-26 定稿）"
+   "pos": {
+    "w:pass#s-new-20a89c63d911bb5d": "n. / v."
+   },
+   "note": {
+    "w:pass#s-new-20a89c63d911bb5d": "用 passing、passed：his passing、passed loved ones。"
+   },
+   "reason": "缺义项第四批：试卷里用到、词条缺的意思（规划 12-23）；判义清单里试卷用到、词条缺的意思（内容线程 12-26 定稿）；BUB-596：判义找出的缺义、窄义（内容线程 12-28 定稿）",
+   "form": {
+    "w:pass#s-new-20a89c63d911bb5d": null
+   }
   },
   "much": {
    "add": [
@@ -3790,6 +3803,115 @@
    "gloss": {
     "w:enter#s3": "报名参加；提交（作品）参赛"
    }
+  },
+  "trouble": {
+   "add": [
+    {
+     "pos": "adj.",
+     "zh": "陷入困境的；（地区）动荡不安的",
+     "form": "troubled",
+     "note": "用 troubled：a troubled area。"
+    }
+   ],
+   "reason": "BUB-596：判义找出的缺义、窄义（内容线程 12-28 定稿）"
+  },
+  "layer": {
+   "add": [
+    {
+     "pos": "adj.",
+     "zh": "分层的；有层次的",
+     "form": "layered",
+     "note": "用 layered：a layered cake。"
+    }
+   ],
+   "reason": "BUB-596：判义找出的缺义、窄义（内容线程 12-28 定稿）"
+  },
+  "privilege": {
+   "add": [
+    {
+     "pos": "adj.",
+     "zh": "荣幸的；有特权的",
+     "form": "privileged",
+     "note": "用 privileged：be privileged to do sth。"
+    }
+   ],
+   "reason": "BUB-596：判义找出的缺义、窄义（内容线程 12-28 定稿）"
+  },
+  "prompt": {
+   "add": [
+    {
+     "pos": "v.",
+     "zh": "提示；（给 AI）输入提示词"
+    }
+   ],
+   "reason": "BUB-596：判义找出的缺义、窄义（内容线程 12-28 定稿）"
+  },
+  "discharge": {
+   "add": [
+    {
+     "pos": "v.",
+     "zh": "准许（病人）出院",
+     "note": "常用 be discharged from hospital。"
+    }
+   ],
+   "reason": "BUB-596：判义找出的缺义、窄义（内容线程 12-28 定稿）"
+  },
+  "mask": {
+   "add": [
+    {
+     "pos": "adj.",
+     "zh": "戴面具的；蒙面的",
+     "form": "masked",
+     "note": "用 masked：a masked man。"
+    }
+   ],
+   "reason": "BUB-596：判义找出的缺义、窄义（内容线程 12-28 定稿）"
+  },
+  "test": {
+   "gloss": {
+    "w:test#s3": "检验；考验"
+   },
+   "reason": "BUB-596：判义找出的缺义、窄义（内容线程 12-28 定稿）"
+  },
+  "target": {
+   "gloss": {
+    "w:target#s5": "针对；以……为目标"
+   },
+   "reason": "BUB-596：判义找出的缺义、窄义（内容线程 12-28 定稿）"
+  },
+  "disconnect": {
+   "gloss": {
+    "w:disconnect#s1": "断开连接；（使）疏离、脱节"
+   },
+   "reason": "BUB-596：判义找出的缺义、窄义（内容线程 12-28 定稿）"
+  },
+  "edge": {
+   "gloss": {
+    "w:edge#s8": "给……镶边；环绕；修整……的边缘"
+   },
+   "reason": "BUB-596：判义找出的缺义、窄义（内容线程 12-28 定稿）"
+  },
+  "share": {
+   "pos": {
+    "w:share#s10": "n. / v."
+   },
+   "reason": "BUB-596：判义找出的缺义、窄义（内容线程 12-28 定稿）"
+  },
+  "account": {
+   "pos": {
+    "w:account#s4": "n. / v."
+   },
+   "reason": "BUB-596：判义找出的缺义、窄义（内容线程 12-28 定稿）"
+  },
+  "call": {
+   "pos": {
+    "w:call#s13": "n. / v.",
+    "w:call#s4": "n. / v."
+   },
+   "gloss": {
+    "w:call#s4": "叫声；喊声；（鸟兽）鸣叫"
+   },
+   "reason": "BUB-596：判义找出的缺义、窄义（内容线程 12-28 定稿）"
   }
  }
 }

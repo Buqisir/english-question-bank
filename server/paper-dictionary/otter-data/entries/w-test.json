@@ -228,7 +228,7 @@
     {
       "senseId": "w:test#s3",
       "pos": "v.",
-      "glossZh": "检验",
+      "glossZh": "检验；考验",
       "pronunciationId": "w:test#p-main",
       "origin": "gaokao",
       "counts": {
@@ -534,8 +534,8 @@
       "reason": "专业义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

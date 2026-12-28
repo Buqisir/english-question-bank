@@ -159,9 +159,24 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:layer#s3",
+      "pos": "adj.",
+      "form": "layered",
+      "glossZh": "分层的；有层次的",
+      "pronunciationId": "w:layer#p-main",
+      "note": "用 layered：a layered cake。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 2,
+  "version": 3,
   "updatedAt": "2026-12-28"
 }
