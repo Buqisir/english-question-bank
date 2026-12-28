@@ -161,8 +161,8 @@ export function packAnnotations(input: AnnotationRow[], width: number, fontSize:
       for (const lane of lanes) {
         if (!lane.length) continue
         if (lane !== lanes[0]) for (const entry of lane) for (const marker of pinned) {
-          // Lower labels start under the triangle's whole hit area.
-          if (entry.x < marker.right + MARKER_GAP && entry.x + entry.width > marker.left - MARKER_GAP) offset = Math.max(offset, marker.bottom + 8)
+          // Lower labels start under the triangle's hit area, which already runs 6px below its ink.
+          if (entry.x < marker.right + MARKER_GAP && entry.x + entry.width > marker.left - MARKER_GAP) offset = Math.max(offset, marker.bottom + 2)
         }
         for (const entry of lane) {
           entry.y = above ? -offset - entry.height : offset
@@ -179,12 +179,14 @@ export function packAnnotations(input: AnnotationRow[], width: number, fontSize:
   const lineHeight = Math.max(minimum.line, fontSize * SENTENCE_LINE)
   const lifts = rows.map(() => 0)
   const chips = new Set(placed.values())
+  // 低一档的标签离自己的词远了，离下一行就要更远。
+  const clearance = (chip: Box, row: AnnotationRow) => Math.max(CHIP_CLEARANCE, chip.top - row.textBottom + 2)
   if (!minimum.locked) {
     for (let index = 1; index < rows.length; index += 1) {
       for (const before of rows[index - 1].boxes) for (const after of rows[index].boxes) {
         // 难点标签不论底下有没有字，都不和下一行齐平：齐平了就像在说下一行。
         if (closeAcross(before, after) || (chips.has(before) && !chips.has(after))) lifts[index] = Math.max(lifts[index], before.bottom - after.top - lineHeight
-          + (chips.has(before) && !chips.has(after) ? CHIP_CLEARANCE : ROW_CLEARANCE))
+          + (chips.has(before) && !chips.has(after) ? clearance(before, rows[index - 1]) : ROW_CLEARANCE))
       }
     }
   }
