@@ -412,6 +412,8 @@ try {
     EQB_R2_REMOTE: backupRemote,
     EQB_SNAPSHOT_DIR: snapshotDir,
     EQB_R2_BWLIMIT: '2M',
+    // These cases hold the way back; the default is covered by backup-r2-content.test.mjs (BUB-752).
+    EQB_R2_DEDUPE: 'off',
     EQB_TEST_RCLONE_MISSING: '^$',
     // Never let a host's real app env file redirect fixture paths.
     EQB_APP_ENV_FILE: join(fixtureDir, 'no-app.env'),

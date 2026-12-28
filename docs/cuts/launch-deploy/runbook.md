@@ -831,9 +831,16 @@ handwritten SHA is involved.
 `PRAGMA integrity_check`. It uses `rclone copy` to store Review revisions and
 local private blobs under `files/import-ops/files/` and `files/published-blobs/`
 respectively. The three snapshots, `paper-assets/`, and `user-space/` go under
-the UTC timestamp prefix. Those trees are seeded from the newest earlier dated
-prefix with `--copy-dest` (unchanged files are copied inside R2, BUB-540), so each
-prefix is still a full copy; `EQB_R2_COPY_DEST=off` uploads them in full.
+the UTC timestamp prefix. Content that R2 already holds (the newest earlier dated prefix, `files/published-blobs/`)
+is copied inside R2 and not uploaded again (BUB-752), so each prefix is still a full,
+independent copy. A ledger beside the databases (`backup-ledger/files.sqlite`) remembers
+the digest of each local file; deleting it only costs one slow run. Every file is compared
+with the MD5 that R2 lists. A log line `the LOCAL file ...` means that the copy on this
+disk is damaged. The alert says what R2 has: the good copy (restore the local file from
+there), the same damaged bytes (publish again or find another source), or a copy that is
+not confirmed (check it before restoring).
+`EQB_R2_DEDUPE=off` in the backup unit goes back to the earlier way, speed limits
+included (`--copy-dest`, BUB-540; `EQB_R2_COPY_DEST=off` uploads everything).
 After each dated tree is copied, every local file unchanged since the snapshots must
 match in R2, or the run fails, says so on the Owner's phone (ntfy) and prunes nothing
 (BUB-705). Files written later are only listed in `DEFERRED-new-files.txt`; the next run
@@ -843,6 +850,10 @@ log; `20261224T193001Z` did not and lacks `user-space/` and the small app data.
 Retention prunes dated prefixes only. For restore,
 use the selected dated prefix and its `import-ops-files/` and `private-blobs/`
 directories for older backups, or the shared `files/` locations for new backups.
+Databases: a prefix holds either `question-bank.sqlite` (older, or dedupe off) or
+`question-bank.sqlite.zst` with `SHA256SUMS.txt`. For the latter, download the `.zst` files
+and `SHA256SUMS.txt` into one directory, then `zstd -d *.zst && sha256sum -c SHA256SUMS.txt`,
+and run `PRAGMA integrity_check` on each database as before.
 
 **1. Install rclone** on the server:
 

@@ -67,6 +67,13 @@
 #                                  EQB_OTTER_EXPORT_FORCE=1 exports on any day.
 #   EQB_OTTER_EXPORT_SCRIPT        default: scripts/paper-dictionary/otter-index/export-annotations.mjs
 #                                  (skipped when this release does not ship it)
+#   EQB_R2_DEDUPE                  default: on (BUB-752). Content already in R2 is copied there,
+#                                  not uploaded again; every file is compared by MD5; databases go
+#                                  compressed; uploads are held to 800k/s (EQB_R2_BWLIMIT).
+#                                  `off` is the earlier way, its speed limits included (but a file
+#                                  whose content rclone cannot compare fails the run)
+#   EQB_BACKUP_LEDGER              default: backup-ledger/files.sqlite beside question-bank.sqlite
+#   EQB_BACKUP_UPLOAD_NOTE_GIB     default: 6. More than this to upload sends a phone note; the run goes on
 #   EQB_APP_ENV_FILE               default: /opt/eqb/shared/.env. When readable, the
 #                                  app-owned path keys it sets (not IMPORT_OPS_ROOT or
 #                                  BLOB_ROOT, which stay with the unit) win over the variables
@@ -226,9 +233,16 @@ snapshot_db() {
 snapshot_db "$QUESTION_BANK_DB" "question-bank.sqlite"
 snapshot_db "$USER_DATA_DB" "user-data.sqlite"
 snapshot_db "$IMPORT_OPS_DB" "import-ops.sqlite"
-# Every file the snapshots can refer to is on disk by now, so it belongs to this backup.
-RUN_MARK="$WORK_DIR/snapshots-taken"
-: > "$RUN_MARK"
+# Every file the snapshots can refer to is on disk by now, so it belongs to this backup. Remember
+# what each one is: ctime cannot tell old from new, a hard link made later changes it (BUB-752).
+STATE_FORMAT='%P\t%i\t%s\t%T@\n'
+state_of() { LC_ALL=C find "$1/" -type f -not -path "$1/.review-upload-parts/*" -printf "$STATE_FORMAT"; }
+for entry in "$PAPER_ASSET_ROOT:paper-assets" "$USER_SPACE_ROOT:user-space" "${EXTRA_ROOTS[@]}" "$IMPORT_OPS_ROOT:import-ops-files" "$BLOB_ROOT:published-blobs"; do
+  [[ -n "${entry%:*}" && -d "${entry%:*}" ]] || continue
+  # Publishing renames directories under find; any other error shows up in the later listing.
+  state_of "${entry%:*}" 2> "$WORK_DIR/list.err" > "$WORK_DIR/list.raw" || true
+  LC_ALL=C sort "$WORK_DIR/list.raw" > "$WORK_DIR/snapshot-state.${entry##*:}"
+done
 
 # Dictionary sense index (otter): optional until it is backfilled on the host. Any otter
 # failure (snapshot, integrity, export) must not cost the day's backup: everything else
@@ -344,6 +358,9 @@ for entry in "$PAPER_ASSET_ROOT:paper-assets" "$USER_SPACE_ROOT:user-space" "${E
   fi
   if [[ -n "${entry##*:}" && -d "${entry%:*}" ]]; then TREES+=("$entry"); fi
 done
+LEDGER="${EQB_BACKUP_LEDGER:-$(dirname "$QUESTION_BANK_DB")/backup-ledger/files.sqlite}"
+if [[ "$LEDGER" != /* ]]; then echo "FATAL: $LEDGER is not an absolute path" >&2; exit 1; fi
+cat "$ROOT_DIR/scripts/backup-r2-content.mjs" > "$WORK_DIR/backup-r2-content.mjs"
 cd /
 
 # Copy the files referenced by the snapshots before exposing the dated prefix.
@@ -359,24 +376,67 @@ cd /
 # publishing never finished a clean pass. Skip that HEAD: each upload still carries
 # its MD5, and the snapshots and dated trees are compared with R2 after the copy (below).
 export RCLONE_S3_NO_HEAD=true
+DEDUPE=1
+[[ "${EQB_R2_DEDUPE:-on}" == "off" ]] && DEDUPE=0
 # An explicit --bwlimit beats rclone's RCLONE_BWLIMIT, so the host unit's day/night
 # timetable (RCLONE_BWLIMIT="08:00,1M 23:30,3M") never applied. Pass a flag only when
 # EQB_R2_BWLIMIT is set, or as the 1M default when no timetable is given either.
 if [[ -n "${EQB_R2_BWLIMIT:-}" ]]; then BWLIMIT=(--bwlimit "$EQB_R2_BWLIMIT")
+elif [[ "$DEDUPE" -eq 1 ]]; then BWLIMIT=(--bwlimit 800k) # a day's new content takes about an hour
 elif [[ -z "${RCLONE_BWLIMIT:-}" ]]; then BWLIMIT=(--bwlimit 1M)
 else BWLIMIT=(); fi
 R2_RETRY=(--retries "${EQB_R2_RETRIES:-10}" --retries-sleep "${EQB_R2_RETRIES_SLEEP:-60s}")
 IMMUTABLE_FAILED=0
+PLANNED_BYTES=0
+NOTE_SENT=0
+content() { node --max-old-space-size=700 "$WORK_DIR/backup-r2-content.mjs" "$@" --ledger "$LEDGER"; }
+plan_upload() { # <bytes>
+  PLANNED_BYTES=$((PLANNED_BYTES + $1))
+  if (( NOTE_SENT == 0 && PLANNED_BYTES > ${EQB_BACKUP_UPLOAD_NOTE_GIB:-6} * 1024 * 1024 * 1024 )); then
+    NOTE_SENT=1
+    echo "NOTE: at least $((PLANNED_BYTES / 1048576)) MiB to upload today; this run takes longer" >&2
+    if [[ -r "$APP_ENV_FILE" ]]; then
+      timeout 60 node --env-file="$APP_ENV_FILE" "$ROOT_DIR/scripts/send-backup-alert.mjs" --large "$((PLANNED_BYTES / 1073741824))" \
+        || echo "WARN: could not send the note about the large upload" >&2
+    fi
+  fi
+}
+SEEDED=0 # did the last seed_inside_r2 finish?
+seed_inside_r2() { # <local dir> <remote dir> [--from <remote dir>]...
+  local dir="$1" remote="$2" left
+  shift 2
+  SEEDED=0
+  [[ "$DEDUPE" -eq 1 ]] || return 0
+  # Again after a failure: a fresh rclone process, and what was copied is not copied twice.
+  if content seed --local "$dir" --remote "$remote" "$@" > "$WORK_DIR/seed.log" \
+    || content seed --local "$dir" --remote "$remote" "$@" > "$WORK_DIR/seed.log"; then SEEDED=1
+  else echo "WARN: could not copy known content of $remote inside R2; it is uploaded instead" >&2; fi
+  cat "$WORK_DIR/seed.log"
+  left="$(sed -n 's/^{.*"leftBytes":\([0-9]*\).*/\1/p' "$WORK_DIR/seed.log")"
+  plan_upload "${left:-0}"
+}
+copy_immutable() { # <copy command>...; an object that differs is never replaced, contents are compared below
+  local flags=()
+  [[ "$DEDUPE" -eq 1 ]] && flags=(--size-only --immutable --checkers 16)
+  "$@" "${flags[@]}" "${BWLIMIT[@]}" "${R2_RETRY[@]}"
+}
 echo "==> Copying immutable files to $FILES_PREFIX"
-if [[ -d "$IMPORT_OPS_ROOT" ]] && ! "${import_ops_copy[@]}" "${BWLIMIT[@]}" "${R2_RETRY[@]}"; then
-  echo "ERROR: import-ops files did not all reach $FILES_PREFIX; snapshots still go out" >&2
-  IMMUTABLE_FAILED=1
-  FAIL_REASONS+=("导题原件没有全部传上")
+# Blobs first: what is new today is mostly there, and import-ops files are copied from them.
+if [[ -d "$BLOB_ROOT" ]]; then
+  seed_inside_r2 "$BLOB_ROOT" "$FILES_PREFIX/published-blobs"
+  if ! copy_immutable rclone copy "$BLOB_ROOT" "$FILES_PREFIX/published-blobs"; then
+    echo "ERROR: private blobs did not all reach $FILES_PREFIX; snapshots still go out" >&2
+    IMMUTABLE_FAILED=1
+    FAIL_REASONS+=("已发布的私有文件没有全部传上")
+  fi
 fi
-if [[ -d "$BLOB_ROOT" ]] && ! rclone copy "$BLOB_ROOT" "$FILES_PREFIX/published-blobs" "${BWLIMIT[@]}" "${R2_RETRY[@]}"; then
-  echo "ERROR: private blobs did not all reach $FILES_PREFIX; snapshots still go out" >&2
-  IMMUTABLE_FAILED=1
-  FAIL_REASONS+=("已发布的私有文件没有全部传上")
+if [[ -d "$IMPORT_OPS_ROOT" ]]; then
+  seed_inside_r2 "$IMPORT_OPS_ROOT" "$FILES_PREFIX/import-ops/files" --from "$FILES_PREFIX/published-blobs"
+  if ! copy_immutable "${import_ops_copy[@]}"; then
+    echo "ERROR: import-ops files did not all reach $FILES_PREFIX; snapshots still go out" >&2
+    IMMUTABLE_FAILED=1
+    FAIL_REASONS+=("导题原件没有全部传上")
+  fi
 fi
 if [[ "$IMMUTABLE_FAILED" -eq 1 ]]; then
   printf 'Immutable files were incomplete when this prefix was written (%s). A later run copies them.\n' "$STAMP" \
@@ -413,25 +473,46 @@ dated_failed() { # <English for the log> <Chinese for the phone>
   [[ " ${FAIL_REASONS[*]} " == *" $2 "* ]] || FAIL_REASONS+=("$2")
   DATED_FAILED=1
 }
-# What decides whether a tree is complete is a comparison, not rclone's exit code. A file on
-# disk now and unchanged since the snapshots must match in R2, or the run fails. A file
-# written or replaced since (a paper published meanwhile) is newer than this run's database
-# snapshots: if it does not match it is only listed, and the next run, for which it is an old
-# file, must have it. ctime, not mtime: a published file can carry an older mtime.
-list_tree() { # <dir> <output, sorted> <name> [find tests]
+# What decides whether a tree is complete is a comparison, not rclone's exit code. A file that
+# was there when the snapshots were taken and is the same file now must match in R2, or the run
+# fails. A file written or replaced since (a paper published meanwhile) is newer than this run's
+# database snapshots: if it does not match it is only listed, and the next run, for which it is
+# an old file, must have it.
+list_tree() { # <dir> <output, sorted> <name>
   local dir="$1" out="$2" name="$3"
-  shift 3
   : > "$out"
   if [[ ! -d "$dir" ]]; then
     dated_failed "$name is no longer a directory" "$name 的目录在备份中途不见了"
     return 0
   fi
   # Publishing renames directories under find, which then exits 1; any other error counts.
-  if ! LC_ALL=C find "$dir/" -type f "$@" -printf '%P\n' > "$WORK_DIR/list.raw" 2> "$WORK_DIR/list.err" \
+  if ! state_of "$dir" > "$WORK_DIR/list.raw" 2> "$WORK_DIR/list.err" \
     && { [[ ! -s "$WORK_DIR/list.err" ]] || grep -qv 'No such file or directory$' "$WORK_DIR/list.err"; }; then
     dated_failed "could not list all of $name" "$name 没能完整列出文件"
   fi
   LC_ALL=C sort "$WORK_DIR/list.raw" > "$out"
+}
+RESEND=()
+compare_tree() { # <local dir> <remote dir> [rclone check flags, for EQB_R2_DEDUPE=off]
+  if [[ "$DEDUPE" -eq 0 ]]; then compare_with_r2 "$@"; return; fi
+  : > "$WORK_DIR/match"
+  content check --local "$1" --remote "$2" --match "$WORK_DIR/match" "${RESEND[@]}" > "$WORK_DIR/check.log" 2>&1 \
+    || dated_failed "the comparison with $2 did not run to its end (ledger: $LEDGER)" "和 R2 的比对没能跑完（多半是校验台账打不开）"
+  sed -n '1,20{p;b};$p' "$WORK_DIR/check.log"
+  local damaged both unsure
+  damaged="$(sed -n 's/^{.*"localDamaged":\([0-9]*\).*/\1/p' "$WORK_DIR/check.log")"
+  both="$(sed -n 's/^{.*"bothDamaged":\([0-9]*\).*/\1/p' "$WORK_DIR/check.log")"
+  unsure="$(sed -n 's/^{.*"localUnsure":\([0-9]*\).*/\1/p' "$WORK_DIR/check.log")"
+  if (( ${damaged:-0} > 0 )); then
+    dated_failed "$damaged local file(s) are damaged on this disk; R2 keeps the good copy" "本机有 $damaged 个文件坏了，R2 上那份是好的，要从 R2 取回来"
+  fi
+  if (( ${both:-0} > 0 )); then
+    dated_failed "$both file(s) are damaged on this disk and in R2 alike" "有 $both 个文件本机和 R2 上都坏了，要重新发布或从别处找"
+  fi
+  if (( ${unsure:-0} > 0 )); then
+    dated_failed "$unsure local file(s) are damaged on this disk; the copy in R2 is not confirmed" "本机有 $unsure 个文件坏了，先核对 R2 那份再取"
+  fi
+  LC_ALL=C sort "$WORK_DIR/match" > "$WORK_DIR/matched"
 }
 compare_with_r2() { # <local dir> <remote dir> [rclone check flags]; fills $WORK_DIR/matched
   local dir="$1" remote="$2"
@@ -439,6 +520,10 @@ compare_with_r2() { # <local dir> <remote dir> [rclone check flags]; fills $WORK
   : > "$WORK_DIR/match"
   # A non-zero exit only says that something differs; the match list says what does not.
   rclone check "$dir" "$remote" --one-way --match "$WORK_DIR/match" "$@" > "$WORK_DIR/check.log" 2>&1 || true
+  # rclone counts a file it has no hash for as a match.
+  if [[ " $* " != *" --size-only "* ]] && grep -qE '[1-9][0-9]* hashes could not be checked' "$WORK_DIR/check.log"; then
+    dated_failed "some files of $remote have no hash to compare" "有文件算不出校验值，没法确认传对了"
+  fi
   LC_ALL=C sort "$WORK_DIR/match" > "$WORK_DIR/matched"
 }
 GONE=0
@@ -461,17 +546,31 @@ require_matched() { # <required list, sorted> <name> [local dir: skip and count 
     dated_failed "$missing file(s) of $2 are not in this backup" "$2 有 $missing 个旧文件没有传上"
   fi
 }
+split_by_age() { # <dir> <name>; fills before, old (same file as at the snapshots) and new
+  local state="$WORK_DIR/snapshot-state.$2"
+  [[ -f "$state" ]] || : > "$state"
+  list_tree "$1" "$WORK_DIR/now.rows" "$2"
+  sed 's/\t.*//' "$state" | LC_ALL=C sort > "$WORK_DIR/before"
+  LC_ALL=C comm -12 "$state" "$WORK_DIR/now.rows" | sed 's/\t.*//' | LC_ALL=C sort > "$WORK_DIR/old"
+  sed 's/\t.*//' "$WORK_DIR/now.rows" | LC_ALL=C sort | LC_ALL=C comm -23 - "$WORK_DIR/old" > "$WORK_DIR/new"
+}
 dated_tree_copy() { # <source dir> <name under the dated prefix>
-  local seed=() check=(--size-only) before vanished deferred
-  [[ -n "$PREVIOUS_PREFIX" ]] && seed=(--copy-dest "$R2_REMOTE/${PREVIOUS_PREFIX%/}/$2")
-  list_tree "$1" "$WORK_DIR/before" "$2"
-  if ! rclone copy "$1" "$REMOTE_PREFIX/$2" "${seed[@]}" "${BWLIMIT[@]}" "${R2_RETRY[@]}"; then
+  local copy=() check=(--size-only) from=() before vanished deferred
+  if [[ -n "$PREVIOUS_PREFIX" ]]; then
+    copy=(--copy-dest "$R2_REMOTE/${PREVIOUS_PREFIX%/}/$2")
+    [[ "$DEDUPE" -eq 1 ]] && copy+=(--checkers 16)
+    from=(--from "$R2_REMOTE/${PREVIOUS_PREFIX%/}/$2")
+  fi
+  # Known content first, 16 at a time; --copy-dest copies the files of one directory one by one.
+  seed_inside_r2 "$1" "$REMOTE_PREFIX/$2" "${from[@]}" --from "$FILES_PREFIX/published-blobs"
+  [[ "$SEEDED" -eq 1 ]] && copy=(--size-only --checkers 16)
+  if ! rclone copy "$1" "$REMOTE_PREFIX/$2" "${copy[@]}" "${BWLIMIT[@]}" "${R2_RETRY[@]}"; then
     echo "WARN: rclone reported errors for $2; comparing contents, not only sizes" >&2
     check=()
   fi
-  compare_with_r2 "$1" "$REMOTE_PREFIX/$2" "${check[@]}"
-  list_tree "$1" "$WORK_DIR/old" "$2" ! -cnewer "$RUN_MARK"
-  list_tree "$1" "$WORK_DIR/new" "$2" -cnewer "$RUN_MARK"
+  RESEND=(--resend --bwlimit "${EQB_R2_BWLIMIT:-800k}")
+  compare_tree "$1" "$REMOTE_PREFIX/$2" "${check[@]}"
+  split_by_age "$1" "$2"
   require_matched "$WORK_DIR/old" "$2" "$1"
   LC_ALL=C comm -23 "$WORK_DIR/new" "$WORK_DIR/matched" | sed "s|^|$2/|" > "$WORK_DIR/deferred.part"
   deferred="$(wc -l < "$WORK_DIR/deferred.part")"
@@ -487,9 +586,40 @@ dated_tree_copy() { # <source dir> <name under the dated prefix>
   fi
 }
 
+if [[ "$DEDUPE" -eq 1 ]]; then
+  # rclone's exit code was all that vouched for these two before.
+  for entry in "$BLOB_ROOT:published-blobs:published-blobs" "$IMPORT_OPS_ROOT:import-ops-files:import-ops/files"; do
+    dir="${entry%%:*}" rest="${entry#*:}"
+    [[ -n "$dir" && -d "$dir" ]] || continue
+    compare_tree "$dir" "$FILES_PREFIX/${rest#*:}"
+    split_by_age "$dir" "${rest%%:*}"
+    require_matched "$WORK_DIR/old" "${rest%%:*}" "$dir"
+  done
+fi
+
 echo "==> Copying snapshots and mutable files to $REMOTE_PREFIX"
 snapshots=(import-ops.sqlite question-bank.sqlite user-data.sqlite)
 [[ "$HAVE_OTTER" -eq 1 ]] && snapshots+=(otter.sqlite)
+if [[ "$DEDUPE" -eq 1 ]] && command -v zstd > /dev/null 2>&1; then
+  # 5.9 GB of databases a day compress to about a fifth. Each archive is unpacked and compared
+  # before it is sent; SHA256SUMS.txt names the digests of the unpacked files.
+  packed=()
+  : > "$SNAPSHOT_DIR/SHA256SUMS.txt"
+  for name in "${snapshots[@]}"; do
+    digest="$(sha256sum < "$SNAPSHOT_DIR/$name")" || digest=""
+    if [[ -n "$digest" ]] && zstd -q -f -3 -T1 "$SNAPSHOT_DIR/$name" -o "$SNAPSHOT_DIR/$name.zst" \
+      && [[ "$(zstd -q -d -c "$SNAPSHOT_DIR/$name.zst" | sha256sum)" == "$digest" ]]; then
+      printf '%s  %s\n' "${digest%% *}" "$name" >> "$SNAPSHOT_DIR/SHA256SUMS.txt"
+      packed+=("$name.zst")
+      [[ "$CLEANUP_SNAPSHOT_DIR" -eq 1 ]] && rm -f "$SNAPSHOT_DIR/$name"
+    else
+      echo "WARN: could not compress $name; it is sent as it is" >&2
+      packed+=("$name")
+    fi
+  done
+  snapshots=("${packed[@]}" SHA256SUMS.txt)
+  for name in "${snapshots[@]}"; do plan_upload "$(wc -c < "$SNAPSHOT_DIR/$name")"; done
+fi
 for name in "${snapshots[@]}"; do
   rclone copy "$SNAPSHOT_DIR/$name" "$REMOTE_PREFIX/" "${BWLIMIT[@]}" "${R2_RETRY[@]}" \
     || echo "WARN: rclone reported errors for $name" >&2
