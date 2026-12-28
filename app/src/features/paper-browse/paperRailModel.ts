@@ -355,7 +355,7 @@ export function paperRailGroupAnchors(railParts: ReturnType<typeof paperRailPart
 }
 
 /**
- * 滚动停在的锚点归哪一组（左栏高亮、跟随卡片、獭獭牌子都用它）。大标题和说明也是锚点（reading、language.cloze……），
+ * 滚动停在的锚点归哪一组（左栏高亮、跟随卡片、獭獭黑板都用它）。大标题和说明也是锚点（reading、language.cloze……），
  * 停在它们上面时算后面紧跟的那一组；卷尾后面没有组了，算前面最近的一组。认不出的返回 null。
  */
 export function railGroupAtAnchor(asset: PaperAssetV1, railGroupAnchors: ReadonlySet<string>, anchor: string): string | null {
