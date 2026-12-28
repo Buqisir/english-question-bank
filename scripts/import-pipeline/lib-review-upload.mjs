@@ -9,6 +9,9 @@ const FILE_PART_BYTES = 1024 * 1024
 const LOCAL_RETRY_DELAYS_MS = [250, 500]
 // BUB-738: on a bad line (18:00-22:00 China time) connections drop mid-part, 16 times in 4 hours on 2026-12-28.
 const PRODUCTION_RETRY_DELAYS_MS = [1_000, 3_000, 10_000, 30_000, 60_000]
+// The slowest part that still arrived took 95 s. All attempts together (6 x 120 s + waits) also outlast the 300 s
+// after which the server drops a silently dead request, whose file lease a replay queues behind.
+const PRODUCTION_PUT_TIMEOUT_MS = 120_000
 const compress = promisify(gzip)
 
 // Only immutable, digest-checked PUTs are replayed. Manifest/finalize remain single-shot.
@@ -119,6 +122,7 @@ export async function uploadReviewBundle({
   paperDir, manifest, api, resolveReviewFile, timelinePath, localOrigin, observe,
   concurrency = Number(process.env.QUESTION_BANK_IMPORT_UPLOAD_CONCURRENCY ?? 4),
   retryDelaysMs = observe ? PRODUCTION_RETRY_DELAYS_MS : LOCAL_RETRY_DELAYS_MS,
+  putTimeoutMs = observe ? PRODUCTION_PUT_TIMEOUT_MS : undefined,
 }) {
   if (!Number.isInteger(concurrency) || concurrency < 1 || concurrency > 6) {
     throw new Error('QUESTION_BANK_IMPORT_UPLOAD_CONCURRENCY must be an integer from 1 to 6')
@@ -168,7 +172,9 @@ export async function uploadReviewBundle({
           if (observe && (firstPart || attempt > 0)) await check()
           started = performance.now()
           const result = await api(pathname, { method: 'PUT',
-            headers: { ...headers, ...encoding, 'content-length': String(body.byteLength) }, body })
+            headers: { ...headers, ...encoding, 'content-length': String(body.byteLength) }, body,
+            // An old server takes a large file as one request; no fixed limit fits that.
+            ...(putTimeoutMs && body.byteLength <= FILE_PART_BYTES && { timeoutMs: putTimeoutMs }) })
           timing.sentBytes += body.byteLength
           aggregatePutMetrics(metricsTarget, result?.metrics)
           return result

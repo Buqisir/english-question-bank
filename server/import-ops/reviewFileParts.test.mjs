@@ -353,3 +353,50 @@ test('the real client compresses only when the server announces it, and replays 
     })
   }
 })
+
+test('a PUT that goes silent halfway times out and its replay waits out the dead request', async t => {
+  const f = await fixture(t, [firstPath], null, { requestTimeout: 700, connectionsCheckingInterval: 20 })
+  const source = path.join(f.root, 'source')
+  mkdirSync(path.join(source, 'sources'), { recursive: true })
+  writeFileSync(path.join(source, firstPath), bytes)
+  const revision = { id: null, state: 'uploading', finalizedAt: null }
+  const stop = new Error('uploaded')
+  let puts = 0
+  let timeouts = 0
+  let silent
+  t.after(() => silent?.destroy())
+  await assert.rejects(uploadReviewBundle({ paperDir: source, manifest: f.manifest, resolveReviewFile: path.join,
+    timelinePath: path.join(f.root, 'timing.jsonl'), concurrency: 1,
+    retryDelaysMs: Array(8).fill(20), putTimeoutMs: 250,
+    observe: async () => revision.id && { ...revision, paperId: f.manifest.paperId },
+    api: async (pathname, init) => {
+      if (pathname.endsWith('/finalize')) throw stop
+      if (init.method === 'PUT') {
+        assert.equal(init.timeoutMs, 250)
+        if (++puts === 1) {
+          // The line dies without a close: the server keeps the request, and the file lease, open.
+          silent = httpRequest(f.url(firstPath), { method: 'PUT', headers: {
+            authorization: 'Bearer parts-test', ...init.headers, expect: '100-continue' } })
+          silent.on('error', () => {})
+          silent.flushHeaders()
+          await once(silent, 'continue')
+          silent.write(init.body.subarray(0, init.body.byteLength / 2))
+          await delay(init.timeoutMs)
+          throw new DOMException('timed out', 'TimeoutError')
+        }
+      }
+      const response = await fetch(new URL(pathname, f.base), { method: init.method, body: init.body,
+        headers: { authorization: 'Bearer parts-test', ...init.headers },
+        ...(init.timeoutMs && { signal: AbortSignal.timeout(init.timeoutMs) }) })
+        .catch(error => { if (error.name === 'TimeoutError') timeouts++; throw error })
+      const body = await response.json()
+      assert(response.ok, JSON.stringify(body))
+      if (pathname.endsWith('/revisions')) {
+        Object.assign(revision, { id: body.revision.id })
+        body.revision.bundleDigest ??= f.manifest.bundleDigest
+      }
+      return body
+    } }), stop)
+  assert(timeouts >= 1, 'a replay queued behind the dead request')
+  assert.deepEqual(readFileSync(path.join(f.directory, firstPath)), bytes)
+})

@@ -234,9 +234,10 @@ function exactApprovalIdentity(approval, paperId) {
   }
 }
 
+// `init.timeoutMs` limits each request sent, not the wait for a deploy between two of them.
 async function api(
   pathname,
-  init = {},
+  { timeoutMs, ...init } = {},
   { allowNotFound = false, notFoundValue = null, binary = false, credential = 'agent', rawResponse = false, connection } = {},
 ) {
   const targetOrigin = connection?.origin ?? origin()
@@ -245,6 +246,7 @@ async function api(
     : await agentCredentialHeaders(targetOrigin))
   const response = await fetchThroughDeploy(() => fetch(`${targetOrigin}${pathname}`, {
     ...init,
+    ...(timeoutMs && { signal: AbortSignal.timeout(timeoutMs) }),
     redirect: 'error',
     headers: {
       ...credentialHeaders,
