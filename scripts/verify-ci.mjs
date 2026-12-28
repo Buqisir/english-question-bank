@@ -175,6 +175,7 @@ const importPipelineUnitChecks = [
   'scripts/import-pipeline/lib-lecture-review.test.mjs',
   'scripts/import-pipeline/lib-listening-lecture-review.test.mjs',
   'scripts/import-pipeline/lib-done-sheet.test.mjs',
+  'scripts/paper-dictionary/vocab-report/pending.test.mjs',
   'scripts/import-pipeline/lib-source-compare.test.mjs',
   'scripts/import-pipeline/lib-source-headings.test.mjs',
   'scripts/paper-walk/look.test.mjs',

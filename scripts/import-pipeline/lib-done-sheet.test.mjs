@@ -67,7 +67,9 @@ function server({ version = 'v1', revisionId = 'rev-1' } = {}) {
   // Like the server: the import addresses turn the walk account away, except the PDF pack.
   const get = async target => /^\/api\/import-agent-reviews\/(?!.*\/pdf-upgrade-pack$)/u.test(target) ? { status: 401, body: {} } : answer(target)
   get.asImporter = async target => target.startsWith('/api/import-agent-reviews/') ? answer(target) : { status: 403, body: {} }
-  return { routes, online: () => readOnline(paperId, get, { judgeCards }) }
+  // Which passages lack a judgment is verify-vocab-report's; here `routes.vocab` says it.
+  const judgeVocab = async () => { if (routes.vocab instanceof Error) throw routes.vocab; return { gaps: [], texts: { cloze: 'He saw.' }, ...routes.vocab } }
+  return { routes, online: () => readOnline(paperId, get, { judgeCards, judgeVocab }) }
 }
 
 const walk = (revisionId, extra = {}) => ({ revisionId, blockers: 0, layoutFailures: 3, siteLayoutFailures: 3, parts: WALK_PARTS.map(([part]) => ({ part, status: 'ran' })), ...extra })
@@ -123,6 +125,32 @@ for (const [what, key, name, take, fix] of [
   assert.equal(partOf(sheet, key, name).status, '缺')
   assert.deepEqual(doneSheetFixes(sheet), fix)
   assert.equal(sheet.complete, false)
+})
+
+// BUB-634: a reminder. It names the passages, never holds the paper back, and a failed look is never "none missing".
+test('passages the vocabulary report has not judged are named and do not hold the paper back', async () => {
+  const site = server()
+  const judged = await sheetOf(site)
+  assert.equal(item(judged, 'vocabReport').status, '齐了')
+  site.routes.vocab = { gaps: [{ family: 'reading-b', reason: 'changed', words: ['quoll', 'zibble'] }, { family: 'cloze', reason: 'unjudged', words: [] }] }
+  for (const previous of [null, judged]) {
+    const sheet = await sheetOf(site, {}, previous)
+    assert.deepEqual([open(sheet), sheet.done, sheet.complete], [['vocabReport 等批量补'], true, true])
+    assert.equal(partOf(sheet, 'vocabReport', '词汇报告').reason, '阅读 B 字变了，2 个词没归类；完形 没判过，0 个词没归类。判完随下次推送上线，之前页面显示待核')
+  }
+  site.routes.vocab = { local: true, gaps: [{ family: 'cloze', reason: 'unjudged' }] }
+  assert.match(partOf(await sheetOf(site), 'vocabReport', '词汇报告').reason, /^完形 没判过（按本机检出的判断表）/u)
+  site.routes.vocab = { local: true }
+  assert.equal(partOf(await sheetOf(site), 'vocabReport', '词汇报告').reason, '1 篇都判过（按本机检出的判断表）')
+  site.routes.vocab = { excluded: true }
+  assert.equal(item(await sheetOf(site), 'vocabReport').status, '本卷不需要')
+  for (const vocab of [new Error('表读坏了'), { texts: {} }]) {
+    site.routes.vocab = vocab
+    const sheet = await sheetOf(site)
+    const { status, parts: [{ reason }] } = item(sheet, 'vocabReport')
+    assert.deepEqual([status, sheet.done], ['等批量补', true])
+    assert.match(reason, /没查/u)
+  }
 })
 
 // BUB-694.

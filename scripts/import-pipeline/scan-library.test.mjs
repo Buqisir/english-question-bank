@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { test } from 'node:test'
 import { latestVersionDir, readPublishedPaper, scanRange } from './lib-library-scan.mjs'
-import { libraryList, queuePlaces } from './scan-library.mjs'
+import { libraryList, queuePlaces, vocabLines } from './scan-library.mjs'
 
 const write = (file, value) => { mkdirSync(path.dirname(file), { recursive: true }); writeFileSync(file, JSON.stringify(value)) }
 
@@ -167,4 +167,15 @@ test('essays kept only in source-references are read too, in their reviewed word
   assert.deepEqual(refs.map(({ ruleId, level, at }) => [ruleId, level, at]), [
     ['T3.no-space-after-closing-quote', 'candidate', '参考范文'], ['T3.no-space-after-percent', 'candidate', '评分说明']])
   assert.equal(new Set(issues.map(({ key }) => key)).size, issues.length)
+})
+
+// BUB-634.
+test('passages the vocabulary report has not judged are a reminder beside the findings; a paper it could not read is said, not counted as judged', t => {
+  const { reports } = scanRange(library(t))
+  assert.deepEqual(reports.map(({ vocab }) => vocab?.unread), ['没有发布记录', '没有发布记录', undefined], 'a paper that failed as a whole says so already')
+  const list = vocabLines([{ paperId: 'paper-x', version: 'v2', vocab: { gaps: [{ family: 'cloze', reason: 'changed' }] } }, { paperId: 'paper-y', version: 'v1', vocab: { gaps: [] } }, ...reports])
+  assert.equal(list[2], '缺 1 份卷、1 篇；没查 2 份。判完随下次推送上线，之前页面显示待核。')
+  assert.deepEqual(list.slice(3), ['- paper-x（v2）：完形 字变了', '- paper-a：没查，没有发布记录', '- paper-b：没查，没有发布记录'])
+  // A scan stored before the check existed has nothing to say about it.
+  assert.deepEqual(vocabLines([{ paperId: 'paper-x' }]), [])
 })

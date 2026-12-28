@@ -17,6 +17,8 @@ import { matchSideRows, selectionSpans, spanArgs } from '../server/paper-diction
 import { hashPhraseBlock } from '../shared/paper-dictionary/phraseOccurrence.mjs'
 import { classifyCompleteEnglishWord } from '../shared/paper-dictionary/wordToken.mjs'
 import { alignIndexText, indexRangeOf, leafPieces, locateBlockWord, locateFocusWord, wordOrdinal } from '../shared/paper-selection/indexText.mjs'
+import { consumptionTexts, reportTexts } from '../server/paper-dictionary/vocabGaps.mjs'
+import { passageTextSha, reportFamilyOf } from '../server/paper-dictionary/vocabReport.mjs'
 import { buildSelectionSourceFromConsumption, streamsFromProjectedGroup } from '../shared/paper-selection/sourceProjection.mjs'
 import { anchorFromSelection, pagePlaces } from '../shared/vocabulary-notebook/anchor.mjs'
 import { DEFAULT_FULL_SEED_STORE, seedFullCanonicalStore } from './lib/canonicalFullSeed.mjs'
@@ -39,15 +41,17 @@ try {
   const index = openOtterIndex({ filePath: path.join(temp, 'otter.sqlite') })
   index.syncEntries(entries)
   const actor = { session: { role: 'owner', accountKind: 'human' } }
+  let consumption
   const pageOf = paperId => withPublicationReader(actor, openDatabase, { setHeader() {} }, () => {
     const db = openDatabase()
     try {
-      return buildSelectionSourceFromConsumption(createCanonicalConsumerRuntime({ rootDir: assets, db }).load({ paperId, consumerId: 'screen' }))
+      consumption = createCanonicalConsumerRuntime({ rootDir: assets, db }).load({ paperId, consumerId: 'screen' })
+      return buildSelectionSourceFromConsumption(consumption)
     } finally { db.close() }
   })
   const otter = { entryById: id => ({ entryId: id, kind: entries.get(id).kind, senses: [{ senseId: 's', glossZh: '' }] }) } // 匹配器读的词条不带义项，这里只看词条
 
-  const seen = { papers: 0, slowestChangedMs: 0, cloze: 0, grammar: 0, seven: 0, other: 0, glossed: 0, words: 0, phrases: 0, spots: 0 }
+  const seen = { papers: 0, reports: 0, reworded: [], slowestChangedMs: 0, cloze: 0, grammar: 0, seven: 0, other: 0, glossed: 0, words: 0, phrases: 0, spots: 0 }
   // 没有空的块（阅读、题干、选项……）：哈希一样，或者只差中文注释的括号；每个词仍换到同一个词。
   function checkPlain(paperId, blocks, stream, leaf, piece) {
     const locator = leaf.sourceParts?.length ? piece.id : leafLocator(leaf)
@@ -87,6 +91,16 @@ try {
     indexPaper(index, paper, { match, matcherVersion, recompute: false })
     const { blocks, rows } = index.listPaperOccurrences(ref.paper_id, { viewer: { staff: true } })
     const source = await pageOf(ref.paper_id)
+    // 词汇报告（BUB-634）：完工单从卷面数据取每篇正文，判断表按底座的正文判，两边指纹要一样，不然没改过的篇也报「字变了」。
+    // 这批旧样卷的篇编号是 group-2022-i-reading-a，按篇名认。
+    const familyOf = groupId => reportFamilyOf(/(?:reading-[a-d]|seven-choices|cloze|grammar-fill|writing-continuation)$/u.exec(groupId)?.[0] ?? '')
+    const [onPage, inIndex] = [consumptionTexts(consumption, familyOf), reportTexts(paper, familyOf)]
+    assert.deepEqual(Object.keys(onPage).sort(), Object.keys(inIndex).sort(), `${ref.paper_id} 的篇`)
+    for (const [family, written] of Object.entries(inIndex)) {
+      seen.reports += 1
+      // 这批旧样卷的底座没收续写的两句段首（线上都收了）。
+      if (family !== 'writing-continuation' && passageTextSha(onPage[family]) !== passageTextSha(written)) seen.reworded.push(`${ref.paper_id}:${family}`)
+    }
     for (const stream of source.streams) {
       if (!stream.groupId) continue
       const family = FAMILY.exec(stream.groupId)?.[1]
@@ -144,6 +158,7 @@ try {
     }
   }
   index.close()
+  assert(seen.reports > 190 && seen.reworded.join() === 'paper-2026-i:reading-a', `正文两边不一样：${seen.reworded}`) // 这一篇旧样卷的表格是图，底座里是占位
   // 样本够不够：三种题都有几十段，单词和短语都真的查到过。
   assert(seen.papers >= 25 && seen.cloze >= 80 && seen.grammar >= 80 && seen.seven >= 80 && seen.words > 3000 && seen.phrases > 100 && seen.other > 1000 && seen.spots > 10000, JSON.stringify(seen))
   assert(seen.slowestChangedMs < 100, `改掉末词后 ${Math.round(seen.slowestChangedMs)} ms 才答对不上`)

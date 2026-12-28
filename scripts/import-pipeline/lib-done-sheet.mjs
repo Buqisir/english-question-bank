@@ -7,6 +7,8 @@
 // the walk's job (BUB-629, 2026-12-23: joined cloze paragraphs hid complete analyses).
 import { NO_LISTENING_EDITIONS } from '../../server/paper-import/pdfProductSet.mjs'
 import { BLOCK_PDF_EDITIONS, FROZEN_PAPER_PDF_PRODUCTS, PAPER_PDF_EDITIONS } from '../../shared/paperPdfProducts.mjs'
+import { gapText } from '../../server/paper-dictionary/vocabGaps.mjs'
+import { LOCAL_TABLES } from '../paper-dictionary/vocab-report/live-tables.mjs'
 import { isOpen } from './lib-listening-recording-check.mjs'
 import { walkPartsNotRun, walkPartsText } from '../../shared/paper-qa/walkFindings.mjs'
 
@@ -26,7 +28,7 @@ export const OWNER = '等 Owner'
 // as 缺 they made all 50 papers of a batch read 没导完 and hid what was really missing). Only a part that
 // was never made waits here; one that was made and no longer fits the version online is 过期 or 缺.
 export const BATCH = '等批量补'
-const BATCH_ITEMS = [['senses', '判义'], ['grammarQc', '语法单空质检'], ['pdfs', '新三款 PDF'], ['listening', '旧卷听力原文对录音'], ['readingCards', '旧卷阅读小卡']]
+const BATCH_ITEMS = [['senses', '判义'], ['grammarQc', '语法单空质检'], ['pdfs', '新三款 PDF'], ['listening', '旧卷听力原文对录音'], ['readingCards', '旧卷阅读小卡'], ['vocabReport', '词汇报告判词']]
 // Papers first uploaded before the import checked transcripts against the recording (BUB-687) wait for BUB-682.
 export const RECORDING_CHECK_SINCE = '2026-12-25T00:00:00.000Z'
 // Papers first uploaded before the import wrote reading cards (BUB-694) get theirs in bulk.
@@ -312,6 +314,17 @@ function senseParts({ online: { senses, version } }) {
   return [senses.pending ? part('判义', MISSING, '还有没判的词', { batch: true }) : part('判义', OK)]
 }
 
+// The tables ship with the code, so this always waits for the next push, a repaired paper's too (BUB-634): it never holds the paper back.
+function vocabParts({ online: { vocab } }) {
+  const unchecked = reason => [part('词汇报告', MISSING, `没查，${reason}`, { batch: 'always' })]
+  if (vocab.unread) return unchecked(vocab.unread)
+  if (vocab.excluded) return [part('词汇报告', NOT_NEEDED, '词典不收这份卷')]
+  const passages = Object.keys(vocab.texts).length
+  if (!passages) return unchecked('卷面里没认出要判的正文')
+  const by = vocab.local ? `（${LOCAL_TABLES}）` : ''
+  return [vocab.gaps.length ? part('词汇报告', MISSING, `${vocab.gaps.map(gapText).join('；')}${by}。判完随下次推送上线，之前页面显示待核`, { batch: 'always' }) : part('词汇报告', OK, `${passages} 篇都判过${by}`)]
+}
+
 function grammarParts({ online }) {
   if (!online.groups.some(({ groupType }) => groupType === 'grammarFill')) return [part('单空质检', NOT_NEEDED, '本卷没有语法填空')]
   const { grammarQc: qc } = online
@@ -371,6 +384,7 @@ const ITEMS = [
   ['search', '检索', searchParts],
   ['readingCards', '阅读小卡', readingCardParts],
   ['senses', '判义', senseParts],
+  ['vocabReport', '词汇报告', vocabParts],
   ['grammarQc', '语法单空质检', grammarParts],
   ['series', '系列', seriesParts],
   ['doubts', '存疑字', doubtParts],
@@ -392,7 +406,7 @@ export function buildDoneSheet(facts, previous = null, now = new Date()) {
       const before = previous?.items?.find(item => item.key === key)?.parts.find(({ name }) => name === entry.name)
       if ([OK, NOT_NEEDED].includes(entry.status)) return { ...entry, okVersion: version ?? before?.okVersion ?? null }
       const okVersion = before?.okVersion ?? null
-      const outdated = entry.status === MISSING && !entry.unread && okVersion && version && okVersion !== version
+      const outdated = entry.status === MISSING && !entry.unread && entry.batch !== 'always' && okVersion && version && okVersion !== version
       return { ...entry, okVersion, ...(outdated ? { status: STALE, reason: `${okVersion} 时是齐的，换成 ${version} 后：${entry.reason}` } : entry.status === MISSING && entry.batch ? { status: BATCH } : {}) }
     })
     const status = SEVERITY.find(name => parts.some(entry => entry.status === name)) ?? MISSING

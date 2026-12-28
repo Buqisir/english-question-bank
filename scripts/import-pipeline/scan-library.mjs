@@ -25,6 +25,8 @@ import { brotliCompressSync, brotliDecompressSync } from 'node:zlib'
 import { cloudSecret } from '../lib/cloudEnv.mjs'
 import { executeTencentTatCommand } from '../lib/tencentTat.mjs'
 import { routeOf } from '../../shared/paper-qa/walkFindings.mjs'
+import { gapText } from '../../server/paper-dictionary/vocabGaps.mjs'
+import { recordGaps } from '../paper-dictionary/vocab-report/pending.mjs'
 import { scanRange } from './lib-library-scan.mjs'
 import { openFullDictionary, settleWords } from './lib-paper-qa.mjs'
 
@@ -112,6 +114,16 @@ const placeOf = ({ at = '', message }) => {
 
 const cell = value => String(value ?? '').replace(/[\t\r\n]+/gu, ' ')
 
+/** A reminder, never a fault of the paper: the tables ship with the code (BUB-634). */
+export function vocabLines(reports) {
+  const known = reports.filter(({ vocab }) => vocab)
+  if (!known.length) return []
+  const open = known.filter(({ vocab }) => vocab.gaps?.length)
+  const unread = known.filter(({ vocab }) => vocab.unread)
+  return ['', '## 词汇报告缺判（提醒）', `缺 ${open.length} 份卷、${open.reduce((sum, { vocab }) => sum + vocab.gaps.length, 0)} 篇；没查 ${unread.length} 份。判完随下次推送上线，之前页面显示待核。`,
+    ...open.map(({ paperId, version, vocab }) => `- ${paperId}（${version}）：${vocab.gaps.map(gapText).join('；')}`), ...unread.map(({ paperId, vocab }) => `- ${paperId}：没查，${vocab.unread}`)]
+}
+
 /** One list, paper by paper: must-fix first inside a paper, the papers with most must-fix first. */
 export function libraryList({ reports, places = new Map(), rules = [] }) {
   const wanted = issue => !rules.length || rules.some(rule => issue.ruleId.startsWith(rule))
@@ -134,6 +146,7 @@ export function libraryList({ reports, places = new Map(), rules = [] }) {
   const markdown = [`# 全库扫描`, '', `共 ${papers.length} 份；有须处理的 ${papers.filter(({ fails }) => fails).length} 份，只有提醒的 ${dirty.filter(({ fails }) => !fails).length} 份，没查全的 ${papers.filter(({ unchecked }) => unchecked.length).length} 份。PDF 版面和录音切点不在这里查。`,
     '', '| 规则 | 级别 | 处数 | 卷数 | 归谁改 |', '| --- | --- | --- | --- | --- |',
     ...summary.map(row => `| ${row.ruleId} | ${row.level === 'fail' ? '须处理' : '提醒'} | ${row.count} | ${row.papers} | ${row.route} |`),
+    ...vocabLines(reports),
     ...dirty.flatMap(({ paperId, version, queued, issues, unchecked }) => {
       const grouped = Map.groupBy(issues, ({ ruleId }) => ruleId)
       return ['', `## ${paperId}（${version}）`, `重发表：${queued.join('、') || '没排'}${unchecked.length ? `；没查：${unchecked.join('、')}` : ''}`,
@@ -167,6 +180,8 @@ async function main() {
   mkdirSync(values.out, { recursive: true })
   // An earlier scan stays as it is: --papers may have narrowed it here.
   if (!earlier) writeFileSync(path.join(values.out, 'library-scan.json'), `${JSON.stringify({ scannedAt: new Date().toISOString(), ...options, ...result }, null, 1)}\n`)
+  // Into the list the vocabulary judge works from; a paper that lacks nothing any more is taken off it. Only what is online counts.
+  if (values.server) for (const { paperId, version, vocab } of result.reports) if (vocab?.gaps) recordGaps({ paperId, version, gaps: vocab.gaps })
   if (!earlier) rmSync(path.join(values.out, 'listening-scripts.json'), { force: true })
   if (heard.length) writeFileSync(path.join(values.out, 'listening-scripts.json'), `${JSON.stringify(heard, null, 1)}\n`)
   writeFileSync(path.join(values.out, 'library-scan.tsv'), tsv)

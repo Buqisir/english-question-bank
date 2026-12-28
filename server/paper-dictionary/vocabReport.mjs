@@ -81,6 +81,8 @@ export function passageTextSha(text) {
   const words = curly(text).replace(HINT, '_').toLowerCase().match(/[a-zà-ÿ]+/gu) ?? []
   return sha(words.join(' '))
 }
+/** 一篇判过没有：没判过 'unjudged'，判过以后字变了 'changed'，都对得上 'judged'。页面的待核和导题的报缺都问它。 */
+export const judgmentState = (judgment, text) => (!judgment ? 'unjudged' : judgment.textSha === passageTextSha(text) ? 'judged' : 'changed')
 /** 写明意思的那一句也只看词：返修只补破折号、改标点时，判断照用。 */
 export const sentenceSha = passageTextSha
 
@@ -96,9 +98,12 @@ const parseTables = texts => {
   const [words, passages, senses, { moves }] = texts.map(text => JSON.parse(text))
   return vocabReportTables({ words, passages, senses, moves })
 }
-export function readVocabReportTables(rootDir) {
-  return parseTables(TABLE_FILES.map(name => readFileSync(path.join(rootDir, name), 'utf8')))
-}
+/** read：仓库内路径 → 文件内容。查线上缺判时从 main 取（vocab-report/live-tables.mjs）。 */
+export const parseVocabTables = read => parseTables(TABLE_FILES.map(read))
+export const readVocabReportTables = rootDir => parseVocabTables(name => readFileSync(path.join(rootDir, name), 'utf8'))
+
+/** 只要每篇的判断记录时用，不拼整张表。 */
+export const passageTables = rootDir => JSON.parse(readFileSync(path.join(rootDir, VOCAB_REPORT_DATA_DIR, 'passages.json'), 'utf8')).passages
 
 // 主线程上点词和本卷词汇共用的一份；服务启动后先读好（preload），没读好就有人要时当场读（BUB-653）。
 const sharedTables = new Map() // 仓库根 → 判断表
@@ -248,8 +253,9 @@ function nameParticles(text, names) {
 export function classifyPassage(source, { family, judgment = null, lexicon, tables, lowercased = new Set() }) {
   const text = curly(source)
   const { words } = tables
-  const reviewed = Boolean(judgment)
-  const changed = reviewed && judgment.textSha !== passageTextSha(source)
+  const state = judgmentState(judgment, source)
+  const reviewed = state !== 'unjudged'
+  const changed = state === 'changed'
   const names = []
   for (const name of [...judgment?.names ?? []].sort((a, b) => b.length - a.length)) {
     for (const hit of text.matchAll(new RegExp(`(?<![A-Za-z])${escape(curly(name))}(?![a-z])`, 'gu'))) names.push([hit.index, nameEnd(text, hit), 'name', name])
@@ -284,6 +290,8 @@ export function classifyPassage(source, { family, judgment = null, lexicon, tabl
     const name = names.find(inRange(start, end))
     if (name) return { class: 'excluded', why: name[2] }
     if (NUMBERS.has(word) || (word.includes('-') && word.split('-').every(part => isNumber(part)))) return { class: 'junior', why: 'list' }
+    // 「Fig. 1」是图的编号，不是无花果。
+    if (word === 'fig' && /^\.\s*\d/u.test(text.slice(end))) return { class: 'excluded', why: 'abbreviation' }
     const row = words.get(word)
     const is = kind => row?.[0] === kind
     if (is('number')) return { class: 'junior', why: 'list' }
@@ -664,10 +672,16 @@ function quoteOf(sentence, start, end) {
   return [head, tail]
 }
 
+/** 整份卷里小写出现过的词形。 */
+export function lowercasedForms(texts) {
+  const forms = new Set()
+  for (const text of texts) for (const [word] of curly(text).matchAll(WORD)) if (word === word.toLowerCase()) forms.add(wordForm(word))
+  return forms
+}
+
 export function* reportSteps({ paperId, passages, senseRows, lexicon, tables, textbook = new Map(), junior = new Map(), shape = null }) {
   const texts = new Map([...passages].map(([groupId, { blocks }]) => [groupId, blocks.map(block => block.text).join('\n')]))
-  const lowercased = new Set()
-  for (const text of texts.values()) for (const [word] of curly(text).matchAll(WORD)) if (word === word.toLowerCase()) lowercased.add(wordForm(word))
+  const lowercased = lowercasedForms(texts.values())
   yield
   const all = { tokens: [], sentences: [], pendingSenses: 0, unfamiliar: 0, reviewed: true }
   const out = []

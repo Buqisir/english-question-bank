@@ -59,6 +59,12 @@ export function joinPrintedParagraphs(groups, canonicalGroups) {
   })
 }
 
+/** 建索引用的题组：和 Agent 接口同一份投影，再按已发布的合段结果接好。scan-library 也用它读卷。 */
+export function publishedGroups({ paperId, title, asset, groupIds, baseDir, publicationDigest }) {
+  const detail = agentPaperDetail({ paperId, title, asset, groupIds, readSource: () => publishedAgentSource(baseDir, publicationDigest) })
+  return joinPrintedParagraphs(detail.groups, readJson(path.join(baseDir, 'canonical', 'canonical-question-groups-v1.json'))?.groups)
+}
+
 export async function loadPaperForIndex({ openDatabase, paperAssetsDir }, ref) {
   return withPublicationReader(STAFF_ACTOR, () => openDatabase({ readOnly: true }), { setHeader() {} }, () => {
     const db = openDatabase({ readOnly: true })
@@ -74,12 +80,10 @@ export async function loadPaperForIndex({ openDatabase, paperAssetsDir }, ref) {
         if (rows.length === 1) sourceType = rows[0].source_type
       }
       const title = meta?.paperName || entry.asset.paper?.title || ref.paper_id
-      const detail = agentPaperDetail({ paperId: ref.paper_id, title, asset: entry.asset, groupIds: entry.groupIds,
-        readSource: () => publishedAgentSource(baseDir, entry.publicationDigest) })
-      const canonical = readJson(path.join(baseDir, 'canonical', 'canonical-question-groups-v1.json'))
+      const groups = publishedGroups({ paperId: ref.paper_id, title, asset: entry.asset, groupIds: entry.groupIds, baseDir, publicationDigest: entry.publicationDigest })
       const analysis = readJson(path.join(baseDir, 'analyses', 'listening-analysis-v1.json'))
       return {
-        paperId: ref.paper_id, title, groups: joinPrintedParagraphs(detail.groups, canonical?.groups), versionName: entry.versionName,
+        paperId: ref.paper_id, title, groups, versionName: entry.versionName,
         publicationDigest: entry.publicationDigest, visibility: ref.visibility, tier: tierFor(ref.paper_id, sourceType),
         // 逐句和题本、整卷页读到的一样：印刷折行拆开的句子合回一句（BUB-478）。
         year: meta?.year ?? null, listeningAnalysis: analysis?.paperId === ref.paper_id ? mergeLineWrappedAnalysis(analysis) : null,

@@ -10,6 +10,9 @@ import { unbalancedQuotesByParagraph } from '../../shared/paper-qa/goldenText.mj
 import { effectiveParagraphJoins } from '../../server/paper-import/paragraphJoinReview.mjs'
 import { absentQuoteClicks, judgeLecture, lectureItems } from '../../shared/paper-qa/lecturePanel.mjs'
 import { paragraphNumberFindings } from '../../shared/paper-qa/paragraphNumbers.mjs'
+import { readScopeExclusions, publishedGroups } from '../../server/paper-dictionary/otterPublications.mjs'
+import { reportTexts, vocabGaps } from '../../server/paper-dictionary/vocabGaps.mjs'
+import { passageTables } from '../../server/paper-dictionary/vocabReport.mjs'
 import { lineWrapRows } from './detect-line-wrap-splits.mjs'
 import { overwrittenLines } from './lib-line-restore.mjs'
 import { missingEssays } from './lib-essay-absence.mjs'
@@ -126,6 +129,21 @@ function unstoredEssayIssues({ source, sourceReferences, confirmation }) {
       message: `${NAMES[taskType]}没有收进范文，答案卷第 ${page} 页起印着成段英文；对原页，是范文就补收` }))]
 }
 
+// The texts the vocabulary report is judged on, read as the dictionary index reads them (BUB-634).
+const VOCAB_ROOT = path.resolve(import.meta.dirname, '../..')
+let vocabJudged = null
+function vocabGapsOf(paperId, dir) {
+  vocabJudged ??= { passages: passageTables(VOCAB_ROOT), excluded: readScopeExclusions(VOCAB_ROOT) }
+  const canonical = path.join(dir, 'canonical')
+  const number = name => Number(/^canonical-paper-publication-v(\d+)\.json$/u.exec(name)?.[1] ?? 0)
+  const manifest = (existsSync(canonical) ? readdirSync(canonical) : []).filter(number).sort((a, b) => number(b) - number(a))[0]
+  const asset = optional(path.join(dir, 'paper-asset.json'))
+  if (!manifest || !asset?.content?.blocks) return { unread: '没有发布记录' }
+  const groups = publishedGroups({ paperId, title: '', asset, groupIds: asset.content.blocks.filter(({ type }) => type === 'group').map(({ groupId }) => groupId), baseDir: dir, publicationDigest: readJson(path.join(canonical, manifest)).publicationDigest })
+  const texts = reportTexts({ paperId, groups })
+  return Object.keys(texts).length ? { gaps: vocabGaps({ paperId, texts, ...vocabJudged }) } : { unread: '没有要判的正文' }
+}
+
 /**
  * A finding with `doubt` waits for settleWords: the production server has no full dictionary to ask.
  * `ignoreJoins`: judge the paper as it came in, before anybody joined its paragraphs (grading S1 and S2).
@@ -164,6 +182,10 @@ export function scanPaper(dir, { words, ignoreJoins = false, scripts = false } =
     .map(({ key, ruleId, level, excerpt, message, doubt, at }) => ({ ...(doubt ? { doubt } : {}), ...(at ? { at } : {}), key, ruleId, level, excerpt: String(excerpt ?? '').replace(/\s+/gu, ' ').slice(0, 120), message })) }
 }
 
+const readVocab = (paperId, dir) => {
+  try { return vocabGapsOf(paperId, dir) } catch (error) { return { unread: String(error.message).slice(0, 160) } }
+}
+
 /**
  * Papers from `from` on, until the time or the packed size is used up: one remote command may run a few
  * minutes and return about 24 KB. `next` is where the following command starts, null at the end.
@@ -179,7 +201,7 @@ export function scanRange(root, { from = 0, papers = null, budgetMs = Infinity, 
     const dir = latestVersionDir(root, paperId)
     let report
     try {
-      report = dir ? { version: path.basename(dir), ...scanPaper(dir, { words, ignoreJoins, scripts }) } : { issues: [], unchecked: ['全部（没有发布版本）'] }
+      report = dir ? { version: path.basename(dir), ...scanPaper(dir, { words, ignoreJoins, scripts }), vocab: readVocab(paperId, dir) } : { issues: [], unchecked: ['全部（没有发布版本）'] }
     } catch (error) {
       report = { issues: [], unchecked: [`全部（读不了：${String(error.message).slice(0, 160)}）`], failed: true }
     }

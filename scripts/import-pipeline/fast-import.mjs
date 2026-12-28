@@ -102,6 +102,7 @@ import { carryLectureDrafts, installLectures, lectureProblemText, lectureSubmitP
 import { LOOK_REQUEST_FILE, LOOK_RESULT_FILE, walkLookItem } from '../paper-walk/look.mjs'
 import { checkOnlinePack } from '../paper-walk/block-pdf.mjs'
 import { DONE_SHEET_FILE, buildDoneSheet, doneSheetFixes, doneSheetHeadline, doneSheetTable } from './lib-done-sheet.mjs'
+import { recordGaps } from '../paper-dictionary/vocab-report/pending.mjs'
 import { expireDoneSheet, onlineSession, readDoneDecisions, readLocal, readOnline, readOnlinePassages, readOnlineRevision } from './lib-done-sheet-read.mjs'
 import { FINDING_DECISION_FORMAT, advanceLectureReview, findingLines, lectureReviewerCount, lectureReviewPrompt, reviewerFile } from './lib-lecture-review.mjs'
 import { LISTENING_LECTURE_GROUP, advanceListeningLectureReview, listeningDraftDigest, listeningLectureReviewers, listeningLectureStop, repairsOnlineVersion } from './lib-listening-lecture-review.mjs'
@@ -3620,6 +3621,15 @@ async function doneCheck(ctx, { fix = true } = {}) {
     }
     save(ctx)
     sheet = await read()
+  }
+  // The list the vocabulary judge works from (BUB-634); a sheet alone is seen by nobody else.
+  const vocab = online.vocab
+  if (!target.local && vocab && !vocab.unread) {
+    try {
+      const recorded = recordGaps({ paperId: ctx.paperId, version: online.version, ...vocab })
+      if (recorded === false) say('⚠ 没取到 main 上的判断表，词汇报告按本机的算，待判清单没动；网络好了再跑一次 done-check')
+      else if (!recorded && vocab.gaps.length) say('⚠ 这台机器没有项目文件夹，词汇报告缺判的篇没记进待判清单，把完工单这一行交给词汇报告线程')
+    } catch (error) { say(`⚠ 词汇报告待判清单没写成：${tail(error.message, 1)}`) }
   }
   writeJson(file, sheet)
   const table = path.join(ctx.fast, 'done-sheet.md')

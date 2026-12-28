@@ -13,6 +13,10 @@ import { ANALYSIS_FILES, DONE_DECISIONS_FILE, DONE_DECISIONS_SCHEMA, DONE_SHEET_
 import { readBlindSolve } from './lib-blind-solve.mjs'
 import { hasPaperSeries } from './lib-import-submit-gate.mjs'
 import { blindSolveSources } from './lib-blind-solve-import.mjs'
+import { loadEntryMetaAsync } from '../../server/paper-dictionary/otterInsightsEngine.mjs'
+import { readScopeExclusions } from '../../server/paper-dictionary/otterPublications.mjs'
+import { consumptionTexts, vocabGaps } from '../../server/paper-dictionary/vocabGaps.mjs'
+import { liveVocabTables } from '../paper-dictionary/vocab-report/live-tables.mjs'
 import { storedListeningAudio } from '../../server/listening-edges/rule.mjs'
 
 const root = path.resolve(import.meta.dirname, '../..')
@@ -79,7 +83,9 @@ export async function readOnlinePassages(paperId, get) {
     if (status !== 200 || !found) throw new Error(`读线上这份卷失败：${target} HTTP ${status}`)
     return found
   }
-  return { consumption: await body('/api/paper-canonical/consumption'), answerKey: (await body('/api/paper-browse/open')).asset.answerKey }
+  const consumption = await body('/api/paper-canonical/consumption')
+  const { asset, version } = await body('/api/paper-browse/open')
+  return { consumption, answerKey: asset.answerKey, version }
 }
 
 /** The stored sheet stops counting; its parts stay, so the next one can still tell 过期 from 缺. */
@@ -100,7 +106,23 @@ function figureBlocksOnline(consumption) {
   return blocks
 }
 
-export async function readOnline(paperId, get, { judgeCards = onlineCards } = {}) {
+/**
+ * Which passages the vocabulary report shows as 待核 (BUB-634), judged with the tables on main, which is what the page uses.
+ * `local`: main could not be fetched and this checkout's tables were used; such an answer is shown but never recorded.
+ */
+export async function onlineVocab({ paperId, consumption }, { rootDir = root } = {}) {
+  const texts = consumptionTexts(consumption)
+  const excluded = readScopeExclusions(root)
+  if (excluded.has(paperId)) return { gaps: [], texts, excluded: true, local: false }
+  const { tables, local } = liveVocabTables(rootDir)
+  const { passages } = tables
+  const gaps = vocabGaps({ paperId, texts, passages })
+  if (!gaps.length) return { gaps, texts, local }
+  const lexicon = (await loadEntryMetaAsync(root)).vocabWords()
+  return { gaps: vocabGaps({ paperId, texts, passages, tables, lexicon }), texts, local }
+}
+
+export async function readOnline(paperId, get, { judgeCards = onlineCards, judgeVocab = onlineVocab } = {}) {
   // Every read ends as facts or as { unread: why }; one failed read never hides the others.
   const read = async (target, pick, { absent, as = get } = {}) => {
     try {
@@ -148,6 +170,7 @@ export async function readOnline(paperId, get, { judgeCards = onlineCards } = {}
   const whole = await read(`/api/paper-canonical/consumption?paperId=${id}`, body => body)
   const cardsNow = stored => (whole.unread ? { unread: whole.unread } : judgeCards({ stored, consumption: whole, answerKey: asset.answerKey }))
   online.readingCards = await read(`/api/reading-cards/${id}`, cardsNow, { absent: () => cardsNow(null) })
+  online.vocab = whole.unread ? { unread: whole.unread } : await judgeVocab({ paperId, consumption: whole }).catch(error => ({ unread: message(error) }))
   const firstUploaded = () => read(`/api/import-agent-reviews/papers/${id}`, ({ revisions: all }) => all?.map(({ createdAt }) => createdAt).filter(Boolean).sort()[0] ?? { unread: '服务器没给出首次上传时间' }, { as: get.asImporter })
   // Tells a paper from before the import wrote reading cards from one that was left without.
   if (online.readingCards.ids && !online.readingCards.ids.length) online.firstUploadedAt = await firstUploaded()

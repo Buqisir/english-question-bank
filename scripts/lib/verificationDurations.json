@@ -16,6 +16,7 @@
   "scripts/import-pipeline/lecture-render.test.mjs": 0.8,
   "scripts/import-pipeline/lib-clean-picture.test.mjs": 6,
   "scripts/import-pipeline/lib-done-sheet.test.mjs": 1.5,
+  "scripts/paper-dictionary/vocab-report/pending.test.mjs": 0.5,
   "scripts/import-pipeline/lib-essay-absence.test.mjs": 0.9,
   "scripts/import-pipeline/lib-figure-block.test.mjs": 2.1,
   "scripts/import-pipeline/lib-figure-drawing.test.mjs": 14.1,

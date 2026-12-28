@@ -3,6 +3,7 @@
 // - 完形、语法填空的答案词从位置或义项里漏出来；
 // - 软发布卷给了会员，没登录也能看；
 // - 待核的词、没判的义项不报数，页面拿半份结果当整份显示；
+// - 页面显示待核的篇，报缺的命令和完工单说不缺，或反过来；
 // - 判断表里混进考题句子、定义原文或课本释义（仓库是公开的）；
 // - 「词表」的超纲词和报告标红的词对不上（同一页两个标签两种说法）；
 // - 词条页、点词卡的「超纲」标签和报告的归类对不上；
@@ -28,6 +29,7 @@ import { CURRICULUM_DERIVED_LIST, CURRICULUM_ROOT_LIST } from '../server/paper-d
 import { knownTier } from '../shared/paper-dictionary/strayWord.mjs'
 import { runStepsSync } from '../server/paper-dictionary/steps.mjs'
 import { withPublicationReader } from '../server/paper-canonical/visibility.mjs'
+import { reportTexts, vocabGaps } from '../server/paper-dictionary/vocabGaps.mjs'
 import { indexSentences } from '../shared/paper-selection/indexSentences.mjs'
 import { VOCAB_REFERENCE_FILE, measuredReport, placeInRange, selectReference, vocabReference } from '../server/paper-dictionary/vocabReference.mjs'
 import { PENDING_LIMIT, VOCAB_CLASSES, VOCAB_REPORT_DATA_DIR, classifyPassage, createVocabReports, glossItems, passageTextSha, percentages, readJuniorGlosses, wordForm,
@@ -234,6 +236,9 @@ try {
   assert.deepEqual(run('Rose van Marvo saw a van. He saw van Marvo’s bill on the van.', { textSha: 'x', names: ['Marvo', 'Rose'] }, van).of('van'),
     ['excluded/name', 'off/off/red', 'excluded/name', 'off/off/red'], '人名里小写的 van 跟着人名算，车照判')
   assert.deepEqual(run('He saw the van Marvo restored.', { textSha: 'x', names: ['Marvo'] }, van).of('van'), ['off/off/red'], '本篇没有全名时不猜')
+  const fig = { ...smallTables, words: new Map([...smallTables.words, ['fig', ['off']]]) }
+  assert.deepEqual(run('He saw Fig. 1 and fig.2. He saw a fig. The fig was on the bill.', { textSha: 'x' }, fig).of('fig'),
+    ['excluded/abbreviation', 'excluded/abbreviation', 'off/off/red', 'off/off/red'], '图的编号是缩写，无花果照判')
   assert.deepEqual(reviewed.of('bill'), ['junior/list', 'excluded/name'], '同一写法按那一句的第几次单独定')
   for (const token of reviewed.tokens) assert.equal(passage.slice(token.start, token.end).toLowerCase(), token.form)
   assert.deepEqual(run(passage, { ...judgment, asked: ['vendor'] }).of('vendor'), ['excluded/asked'], '猜词题考的词也不标黄')
@@ -268,7 +273,7 @@ try {
   const papers = ['paper-2022-i', 'paper-2025-ii'].map(id => ({ id, dir: path.join(rootDir, 'test-fixtures/retired-paper-assets', id, 'latest') }))
   const entries = readMatchEntries(rootDir)
   const match = createIndexMatcher(entries)
-  const build = (name, { answers = true } = {}) => {
+  const build = (name, { answers = true, edit = null } = {}) => {
     const index = openOtterIndex({ filePath: path.join(directory, name) })
     index.syncEntries(entries)
     index.setMeta('index_enabled', '1')
@@ -278,6 +283,7 @@ try {
       // 这批旧样卷的篇编号是 group-2022-i-reading-a，换成线上现在的写法。
       for (const group of paper.groups) group.groupId = group.groupId.replace(/^group-(\d{4}-[a-z]+)-/u, 'group:paper-$1:')
       for (const group of paper.groups) for (const question of group.questions) question.answer = answers ? key[question.questionId]?.answer ?? null : null
+      edit?.(paper)
       indexPaper(index, { ...paper, versionName: 'v1', publicationDigest: `sha256:${id}`, visibility: id === 'paper-2022-i' ? 'staff' : 'public', tier: 'gaokao', year: 2025 },
         { match, matcherVersion: 'test', recompute: false })
     }
@@ -418,6 +424,30 @@ try {
   db.prepare('INSERT INTO sense_skip_entry (entry_id) VALUES (?)').run(place.entry_id)
   assert(reportOf(index, 'paper-2025-ii').paper.stat.pendingSenses < base, '虚词名单里的不算没核')
   db.prepare('DELETE FROM sense_skip_entry').run()
+  // 页面说没核过、核过以后改了的篇，正好是报缺命令和完工单报的篇：判断表里没有这篇、返修改了字，两种都试，两个方向都比。
+  const indexed = []
+  const altered = build('altered.sqlite', { edit: paper => {
+    if (paper.paperId === 'paper-2025-ii') {
+      const lines = paper.groups.find(({ groupId }) => groupId.endsWith(':reading-b')).passage.paragraphs
+      const line = lines.find(({ text }) => / the /u.test(text ?? ''))
+      line.text = line.text.replace(' the ', ' the other ')
+    }
+    indexed.push(paper)
+  } })
+  const { 'paper-2025-ii:reading-c': unseen, ...others } = borrowed
+  assert(unseen && others['paper-2025-ii:reading-b'], '样卷有这两篇的判断')
+  // 读后续写：仓库里这份旧样卷和线上判的不是一个字面，本来就对不上。
+  for (const [passages, expected] of [[others, ['reading-b changed', 'reading-c unjudged', 'writing-continuation changed']], [borrowed, ['reading-b changed', 'writing-continuation changed']]]) {
+    for (const paper of indexed) {
+      const page = reportOf(altered, paper.paperId, { tables: vocabReportTables({ ...files, passages: { passages } }) }).passages
+        .flatMap(({ family, reviewed: seen, changed }) => (seen && !changed ? [] : [`${family} ${changed ? 'changed' : 'unjudged'}`])).sort()
+      const reported = vocabGaps({ paperId: paper.paperId, texts: reportTexts(paper), passages }).map(({ family, reason }) => `${family} ${reason}`).sort()
+      assert.deepEqual(reported, page, `${paper.paperId}：报缺和页面待核对不上`)
+      if (paper.paperId === 'paper-2025-ii') assert.deepEqual(page, expected)
+    }
+  }
+  altered.close()
+  assert.deepEqual(vocabGaps({ paperId: 'paper-x', texts: { cloze: 'He saw.' }, passages: {}, excluded: new Set(['paper-x']) }), [], '词典不收的卷不算缺')
   // 待核超过上限的，状态是 partial。
   const unjudged = reportOf(index, 'paper-2025-ii', { tables: vocabReportTables({ ...files, words: { words: {} }, passages: { passages: {} } }) })
   assert(unjudged.paper.stat.pendingWords > unjudged.paper.stat.counted * PENDING_LIMIT)
