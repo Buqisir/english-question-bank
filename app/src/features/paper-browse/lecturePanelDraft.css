@@ -55,3 +55,14 @@
 
 :root[data-cards=off] [data-card-mark] { visibility: hidden; }
 [data-word-hot], [data-word-hot] * { cursor: pointer !important; }
+
+/* 排布丙（12-28 给 Owner 看的推荐版）：一条左边线，图标上下对齐；「⋯」管的是整篇，收到标题右边；绿键撑满当这一列的宽度；草稿卷是另一件事，隔一条细线。 */
+@media (min-width: 1440px) {
+  .paper-browse-page .paper-browse-group-dock .paper-browse-group-dock-context { justify-content: flex-start; padding-inline: 12px 36px; }
+  .paper-browse-page .paper-browse-group-dock .paper-browse-group-dock-slot { align-self: stretch; gap: var(--eqb-space-1); }
+  .paper-browse-page .paper-browse-group-dock .paper-browse-group-dock-slot > * { flex: 1 1 100%; }
+  .paper-browse-page .paper-browse-group-dock .paper-browse-group-dock-slot .eqb-button { width: 100%; justify-content: flex-start; padding-inline-start: 12px; }
+  .paper-browse-page .paper-browse-group-dock .paper-browse-group-dock-more { position: absolute; top: 3px; right: 6px; }
+  .paper-browse-page .paper-browse-group-dock .paper-browse-group-dock-draft { position: relative; align-self: flex-start; margin-top: 9px; }
+  .paper-browse-page .paper-browse-group-dock .paper-browse-group-dock-draft::before { content: ""; position: absolute; left: 12px; top: -9px; width: 132px; height: 1px; background: var(--eqb-color-border-subtle); }
+}
