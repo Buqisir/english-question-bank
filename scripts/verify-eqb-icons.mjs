@@ -14,7 +14,7 @@ const { createElement } = require('react')
 const { renderToStaticMarkup } = require('react-dom/server')
 const { chromium } = require('playwright')
 // 反白：选中态有自己的实心图（design/icon-system-v2-2026-11-02/selected.md，Owner 2026-12-27）。加一枚就在这里登记。
-const SOLID = ['armchair', 'dictionary-lookup', 'eye', 'folder', 'headphones', 'info-circle', 'list', 'maximize', 'note-card', 'paper', 'papers', 'pause-circle', 'pin', 'presentation', 'refresh-cw', 'settings', 'sliders', 'star', 'target', 'volume']
+const SOLID = ['armchair', 'book-open', 'dictionary-lookup', 'eye', 'folder', 'headphones', 'info-circle', 'list', 'maximize', 'note-card', 'paper', 'paper-download', 'papers', 'pause-circle', 'pin', 'presentation', 'refresh-cw', 'settings', 'sliders', 'star', 'target', 'volume']
 const files = (await readdir(join(root, 'app/src/icons/generated'))).filter((file) => file.endsWith('.tsx'))
 const temp = await mkdtemp(join(tmpdir(), 'eqb-icons-'))
 const vite = await createServer({ root: join(root, 'app'), logLevel: 'error', server: { middlewareMode: true }, appType: 'custom' })
@@ -428,7 +428,8 @@ try {
   }
   // 会换成 fill 的地方，用到的图标都得有反白图；播放键不是选中态，除外。
   for (const file of (await readdir(join(root, 'app/src'), { recursive: true })).filter((name) => name.endsWith('.tsx') && !name.startsWith('icons/'))) {
-    const source = await readFile(join(root, 'app/src', file), 'utf8')
+    // 下载键的动效外壳：里面画的是哪一枚看 icon="paper"。
+    const source = (await readFile(join(root, 'app/src', file), 'utf8')).replace(/<DownloadFeedbackIcon(?=[^<>]*\bicon="paper")/g, '<PaperDownload').replaceAll('<DownloadFeedbackIcon', '<Download')
     const names = [...source.matchAll(/<([A-Z]\w+)[^<>]*\bvariant=(?:"fill"|\{[^}]*'fill')/g)].map((match) => match[1])
     if (source.includes('<BottomTabs')) names.push(...[...source.matchAll(/\bicon: ([A-Z]\w+)/g)].map((match) => match[1]))
     for (const name of names.filter((name) => !['PlaybackIcon', 'Icon'].includes(name))) {
