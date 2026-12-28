@@ -30,7 +30,7 @@ import { pageNavigationStartedAt } from '../../components/pageShellMotion.ts'
 import { relativeTimeClockLabel, relativeTimeLabel } from '../../domain/dateLabel.ts'
 import {
   fetchMySpaceOverview, readCachedOverview, writeCachedOverview,
-  type MySpaceOverview, type TodayRow,
+  type MySpaceOverview, type TodayRow, type WishEcho,
 } from '../../services/mySpaceOverview.ts'
 import { describeError } from '../shared/errorCopy'
 import { mySpaceCopy as copy } from './mySpaceCopy.ts'
@@ -58,6 +58,8 @@ export type MySpaceHomeNav = {
   onFindQuestions: () => void
   onOpenDrafts: () => void
   onOpenDraft: (draftPaperId: string) => void
+  /** 「你想看的那句写好了」：到那份卷，直接打开那一句的分析。 */
+  onOpenSentence: (paperId: string, sentenceId: string) => void
   onOpenPdfs: () => void
   /** 小海湾整页（人文关怀 K1）。 */
   onOpenCove?: () => void
@@ -89,6 +91,7 @@ const href = {
   wordReview: '?view=word-review',
   listeningToday: '?view=listening-today',
   drafts: '?view=my-space&spaceSection=drafts',
+  sentence: (paperId: string, sentenceId: string) => `?${new URLSearchParams({ view: 'paper-browse', paperId, sentence: sentenceId })}`,
   draft: (id: string) => `?view=draft-paper&draftPaperId=${encodeURIComponent(id)}`,
   pdfs: '?view=my-space&spaceSection=files',
   cove: '?view=my-space&spaceSection=cove',
@@ -140,9 +143,15 @@ function slipFor(row: TodayRow, overview: MySpaceOverview, nav: MySpaceHomeNav):
   return null
 }
 
+/** 他想看的句子写好了：一行，先说最近提的那句，点了直接打开那句的分析。看过以后整卷页会记下，下次来就没有这一行。 */
+function wishSlip([wish, ...more]: readonly WishEcho[], nav: MySpaceHomeNav): Slip | null {
+  return wish ? { key: 'wish', object: <DeskPaperStack title="" text={{ paragraphs: [wish.sentence.replace(/__\d+__/g, '____')], stems: [] }} />, title: copy.wishWritten, meta: copy.wishWrittenMeta(wish.label, more.length), action: copy.wishWrittenAction,
+    to: { href: href.sentence(wish.paperId, wish.sentenceId), onOpen: () => nav.onOpenSentence(wish.paperId, wish.sentenceId) } } : null
+}
+
 function NowSection({ overview, nav, blank }: { overview: MySpaceOverview; nav: MySpaceHomeNav; blank: boolean }): ReactNode {
   const draft = overview.today.rows.find((row): row is DraftRow => row.kind === 'continue' && row.source === 'draft-paper') ?? null
-  const slips = overview.today.rows.map(row => slipFor(row, overview, nav)).filter((slip): slip is Slip => slip !== null).slice(0, draft ? 2 : 3)
+  const slips = [wishSlip(overview.echoes?.wishes ?? [], nav), ...overview.today.rows.map(row => slipFor(row, overview, nav))].filter((slip): slip is Slip => slip !== null).slice(0, draft ? 2 : 3)
   if (!draft && !slips.length && !blank) return null
   const openDraft: Target | null = draft && { href: href.draft(draft.id), onOpen: () => nav.onOpenDraft(draft.id) }
   const findQuestions: Target = { href: href.home, onOpen: nav.onFindQuestions }
@@ -180,7 +189,7 @@ function NowSection({ overview, nav, blank }: { overview: MySpaceOverview; nav: 
             <li key={slip.key} className="my-space-slip" data-desk-lift="">
               <ObjectLink to={slip.to} className="my-space-slip-object">{slip.object}</ObjectLink>
               <span className="my-space-slip-text"><b>{slip.title}</b><span className="my-space-muted">{slip.meta}</span></span>
-              <ButtonLink tone={!draft && index === 0 ? 'primary' : 'strong'} size="lg" icon={<ArrowRight size={16} />} href={slip.to.href} onClick={follow(slip.to.onOpen)}
+              <ButtonLink tone={!draft && !blank && index === 0 ? 'primary' : 'strong'} size="lg" icon={<ArrowRight size={16} />} href={slip.to.href} onClick={follow(slip.to.onOpen)}
                 aria-label={`${slip.action}，${slip.title}，${slip.meta}`}>{slip.action}</ButtonLink>
             </li>
           ))}
@@ -411,7 +420,12 @@ export function MySpaceHome({ userId, shellNav, nav, onBackToWorkbench, onReturn
           <>
             <div className="my-space-top" data-window={cove ? '' : undefined}>
               {cove && nav.onOpenCove && <CoveWindow cove={cove} onOpen={nav.onOpenCove} />}
-              <NowSection overview={overview} nav={nav} blank={blank} />
+              <NowSection overview={overview} nav={{ ...nav, onOpenSentence: (paperId, sentenceId) => {
+                // 点开就算看过：本机留的那份也拿掉这一句，回来时不先闪一下旧的。
+                const wishes = overview.echoes?.wishes?.filter(wish => wish.sentenceId !== sentenceId || wish.paperId !== paperId)
+                writeCachedOverview(userId, { ...overview, echoes: { ...overview.echoes, wishes } })
+                nav.onOpenSentence(paperId, sentenceId)
+              } }} blank={blank} />
             </div>
             <ShelfSection items={shelfItems(overview, nav)} />
             {/* 我的进展（二期）：没有作答数据时整层不出。 */}

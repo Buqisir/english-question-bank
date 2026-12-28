@@ -28,6 +28,9 @@ export type ShelfPdfs = { count: number; lastUsedAt: string | null; recent: Arra
 export type StemTypeProgress = { id: string; label: string; attempted: number; correct: number }
 export type ListeningProgress = { attempted: number; correct: number; stemTypes: StemTypeProgress[] }
 
+/** 「想看某句的分析」写好了、还没看过的（server/community/wishRoutes.mjs）。 */
+export type WishEcho = { key: string; paperId: string; groupId: string; label: string; sentence: string; sentenceId: string }
+
 export type MySpaceOverview = {
   schemaVersion: 1
   learner: 'self'
@@ -38,6 +41,8 @@ export type MySpaceOverview = {
   progress: { listening?: ListeningProgress; vocabulary?: unknown }
   /** 小海湾（人文关怀 K1）：有纪念物才有这个键。freshIds 不得用来画红点或数字。 */
   cove?: CoveOverview
+  /** 他提过的事有回音了：没有就没有这个键。看过的下次不再来。 */
+  echoes?: { wishes?: WishEcho[] }
 }
 
 export async function fetchMySpaceOverview(signal?: AbortSignal): Promise<MySpaceOverview> {

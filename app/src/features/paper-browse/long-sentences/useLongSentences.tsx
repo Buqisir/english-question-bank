@@ -101,5 +101,5 @@ export function useLongSentences({ paperId, source, hostRef, enabled, marksShown
     <CardMark key={sentence.id} host={host} icon={SentenceAnalysis} label="长难句，看句子分析" open={openId === sentence.id}
       onToggle={({ keyboard }) => onToggle({ id: sentence.id, host, keyboard, openAtPress: keyboard ? openId : openAtPressRef.current })} />
   ))
-  return { shown, marks }
+  return { located, shown, marks }
 }

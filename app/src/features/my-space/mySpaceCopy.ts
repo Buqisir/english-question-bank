@@ -38,6 +38,9 @@ export const mySpaceCopy = {
   wordReview: '该复习的词',
   wordReviewMeta: (count: number) => `${count} 个`,
   wordReviewAction: '复习',
+  wishWritten: '你想看的那句写好了',
+  wishWrittenMeta: (label: string, more: number) => [label, more > 0 ? `还有 ${more} 句` : ''].filter(Boolean).join(' · '),
+  wishWrittenAction: '去看',
   groupType: (type: string) => GROUP_TYPE_NAMES[type] ?? '',
 
   notebooks: '听力题本',

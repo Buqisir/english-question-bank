@@ -60,11 +60,11 @@ export function listMyWishKeys(db, userId) {
 /** 写好了、还没看过的。writtenIn(paperId) → Map(句子 → 稿子里的编号)，看不到的卷给空的。 */
 export function listWishEchoes(db, userId, { writtenIn, limit = 20 }) {
   const out = []
-  for (const row of db.prepare(`SELECT sentence_key, paper_id, group_id, label FROM sentence_wishes
+  for (const row of db.prepare(`SELECT sentence_key, paper_id, group_id, sentence, label FROM sentence_wishes
     WHERE user_id = ? AND echo_seen_at IS NULL ORDER BY created_at DESC LIMIT 200`).all(userId)) {
     const sentenceId = writtenIn(row.paper_id).get(row.sentence_key)
     if (sentenceId === undefined) continue
-    out.push({ key: row.sentence_key, paperId: row.paper_id, groupId: row.group_id, label: row.label, sentenceId })
+    out.push({ key: row.sentence_key, paperId: row.paper_id, groupId: row.group_id, label: row.label, sentence: row.sentence, sentenceId })
     if (out.length >= limit) break
   }
   return out

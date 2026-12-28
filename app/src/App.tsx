@@ -113,6 +113,8 @@ function parseAppRoute(search = typeof window === 'undefined' ? '' : window.loca
     spaceSection: params.get('spaceSection'),
     focusGroupId: params.get('focusGroupId'),
     focusParagraphId: params.get('focusParagraphId'),
+    // 个人空间「你想看的那句写好了」：打开整卷页时直接开这一句的分析卡（BUB-739）。
+    sentence: params.get('sentence'),
     word: params.get('w'),
     wordSense: params.get('wordSense'),
     questionId: params.get('questionId'),
@@ -373,6 +375,7 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
       ...(view !== 'listening-notebook' && view !== 'listening-replay' && { notebookId: null }),
       ...(view !== 'my-space' && { spaceSection: null }),
       ...(view !== 'paper-browse' && { version: null, reviewRevision: null }),
+      sentence: null,
       ...(view !== 'grammar-points' && { node: null, facet: null, route: null }),
       ...(view !== 'textbook' && { unit: null, part: null }),
       ...(view !== 'copybook' && { documentId: null, sourcePaper: null, sourceGroup: null }),
@@ -1303,6 +1306,19 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
     })
   }, [navigate])
 
+  const openPaperSentence = useCallback((paperId: string, sentence: string) => {
+    navigate('paper-browse', {
+      paperId, sentence, focusGroupId: null, focusParagraphId: null, questionId: null,
+      groupId: null, lecture: null, similar: null,
+    })
+  }, [navigate])
+  /** 开过了就从地址里拿掉：刷新、返回不再自己弹出来。 */
+  const clearLinkedSentence = useCallback(() => {
+    const url = new URL(window.location.href)
+    url.searchParams.delete('sentence')
+    window.history.replaceState(window.history.state, '', url)
+  }, [])
+
   const openPaperBrowseFromList = useCallback((paperId: string) => {
     listPaperIntent.current = paperBrowseOpenUrl({ paperId, version: null, reviewRevision: null })
     // 列表进整卷再后退，回到原来那一行（BUB-499 验收「后退回原位置」）：和 openDetail 一样把列表的位置记在
@@ -1777,6 +1793,7 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
             onFindQuestions: mySpaceOnBackToWorkbench,
             onOpenDrafts: () => navigate('my-space', { spaceSection: 'drafts' }),
             onOpenDraft: draftPaperId => openDraftPaperWorkbench(draftPaperId),
+            onOpenSentence: openPaperSentence,
             onOpenPdfs: openMySpaceFiles,
             // 小海湾：K2 画面挂上之前只给 owner 看（规划线程 12-10）。
             onOpenCove: isOwnerView ? () => navigate('my-space', { spaceSection: 'cove' }) : undefined,
@@ -2018,6 +2035,8 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
         questionId={route.questionId}
         lecture={route.lecture}
         similar={route.similar}
+        linkedSentence={route.sentence}
+        onLinkedSentenceOpen={clearLinkedSentence}
         questionGroupById={paperGroupById}
         onAddGroupsToBasket={addGroupsToBasket}
         currentDraftPaperId={currentDraftPaperId}

@@ -98,7 +98,7 @@ test('echo only once the sentence is written and the paper is public; seen once,
   await call('POST', ROOT, wish())
   assert.deepEqual((await call('GET', `${ROOT}/echoes`)).body.echoes, [])
   written[PAPER] = [{ id: 's7', text: first.sentence.replace('.', '!') }]
-  assert.deepEqual((await call('GET', `${ROOT}/echoes`)).body.echoes, [{ key: first.key, paperId: PAPER, groupId: READING, label: '2022 新高考Ⅱ · 阅读 B', sentenceId: 's7' }])
+  assert.deepEqual((await call('GET', `${ROOT}/echoes`)).body.echoes, [{ key: first.key, paperId: PAPER, groupId: READING, label: '2022 新高考Ⅱ · 阅读 B', sentence: first.sentence, sentenceId: 's7' }])
   assert.equal((await call('POST', `${ROOT}/echoes/seen`, { keys: [first.key] }, two)).body.changed, 0)
   assert.equal((await call('POST', `${ROOT}/echoes/seen`, { keys: [first.key] })).body.changed, 1)
   assert.deepEqual((await call('GET', `${ROOT}/echoes`)).body.echoes, [])

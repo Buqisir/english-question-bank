@@ -40,7 +40,7 @@ import { validateSentenceAnalysis } from '../../../../../shared/sentence-analysi
 import type { SentenceAnalysisV1, SentenceTarget } from '../../../../../shared/sentence-analysis/types.d.mts'
 import { mapDomRangeToSegments, selectionRange, streamRangeToDomRange } from './mapDomSelection'
 import { SelectionOverlay, type SelectionOverlayPhase } from './SelectionOverlay'
-import { litWordAt, paintAnchors, paintLookupWord, paintVocabMarks, readFocusWordTarget, showFocusWord, type FocusWordTarget } from './focusWord'
+import { litWordAt, paintAnchors, paintLookupWord, paintVocabMarks, readFocusWordTarget, scrollWordIntoBand, showFocusWord, type FocusWordTarget } from './focusWord'
 import { vocabMarksOf, vocabVerdictAt, type VocabLit } from './vocabMarks'
 import { NotebookAddButton } from '../../vocabulary-notebook/NotebookAddButton.tsx'
 import { SENTENCE_ANALYSIS_ENABLED, SENTENCE_ANALYSIS_MODE } from './sentence-analysis/flag'
@@ -49,6 +49,7 @@ import { createSentenceAnalysisProvider, SentenceAnalysisRequestError } from './
 import { analysisButtonEligible, resolveTarget } from './sentence-analysis/resolveTarget'
 import { SentenceAnalysisCard, type SentenceAnalysisCardStatus } from './sentence-analysis/SentenceAnalysisCard'
 import { focusCardAnchor } from '../reading-cards/cardAnchor.ts'
+import { useSentenceWishes } from '../sentence-wishes/useSentenceWishes.tsx'
 import { useLongSentences } from '../long-sentences/useLongSentences.tsx'
 import { CARD_MARK_SELECTOR } from '../../../shared-ui/cardMarkHost'
 import './selectionOverlay.css'
@@ -118,6 +119,8 @@ const narrowSnapshot = () => window.matchMedia(SHEET_QUERY).matches
 
 const LONG_PRESS_MS = 400
 const noAnswers = () => false
+const noop = () => {}
+const noLabel = () => ''
 
 function isSameRange(a: Range | null, b: Range | null): boolean {
   return Boolean(a && b && a.startContainer === b.startContainer && a.startOffset === b.startOffset
@@ -186,6 +189,10 @@ export function usePaperSelectionTranslation({
   answersShown = noAnswers,
   holdPaper,
   releasePaper,
+  wishLabel,
+  onShowAnswers,
+  linkedSentence,
+  onLinkedSentenceOpen,
 }: {
   paperId: string
   consumption: WholePaperConsumption | null
@@ -203,8 +210,15 @@ export function usePaperSelectionTranslation({
   /** 这一篇的答案显出来没有：带空的长难句，分析里写着答案，显了才给看。 */
   answersShown?: (groupId: string) => boolean
   /** 句子分析卡开着时占着卷面（词汇显色先不画），关了放开。 */
-  holdPaper?: (who: 'analysis') => void
-  releasePaper?: (who: 'analysis') => void
+  holdPaper?: (who: 'analysis' | 'pick') => void
+  releasePaper?: (who: 'analysis' | 'pick') => void
+  /** 「想看某句的分析」（BUB-739）回信里写的「卷名 阅读 D」。不给就没有这件事。 */
+  wishLabel?: (groupId: string) => string
+  /** 打开这一组的讲评，让答案显出来：带空的句子显了答案才能看分析。 */
+  onShowAnswers?: (groupId: string) => void
+  /** 地址里带来的那一句（个人空间「你想看的那句写好了」）：分析取到了就打开。 */
+  linkedSentence?: string | null
+  onLinkedSentenceOpen?: () => void
 }) {
   const [status, setStatus] = useState<PaperTranslationStatus | null | undefined>(undefined)
   const [dictionaryStatus, setDictionaryStatus] = useState<PaperDictionaryStatus | null | undefined>(undefined)
@@ -686,7 +700,7 @@ export function usePaperSelectionTranslation({
     }, SENSE_DEBOUNCE_MS)
   }, [clearSenseTimer, dictionaryStatus, runSense])
 
-  const { shown: longSentences, marks: longSentenceMarks } = useLongSentences({
+  const { located: writtenSentences, shown: longSentences, marks: longSentenceMarks } = useLongSentences({
     paperId, source, hostRef, enabled: longOn !== undefined, marksShown: Boolean(longOn), answersShown, openId: analysisId,
     onToggle: ({ id, host, keyboard, openAtPress }) => {
       if (openAtPress === id) {
@@ -732,6 +746,22 @@ export function usePaperSelectionTranslation({
     setLiveMessage('句子分析已打开')
     return true
   }, [cancelPendingWork, clearOverlayState, hostRef, longSentences, paperId, source])
+  const written = useMemo(() => writtenSentences.map(({ placed }) => placed), [writtenSentences])
+  const showSentence = useCallback((id: string) => {
+    const placed = longSentences.find(spot => spot.placed.sentence.id === id)?.placed
+    const host = hostRef.current
+    const range = placed && source && host ? streamRangeToDomRange(source, host, placed.streamId, placed.start, placed.end) : null
+    if (!range) return false
+    scrollWordIntoBand(range)
+    return openAnalysis(id)
+  }, [hostRef, longSentences, openAnalysis, source])
+  const wishes = useSentenceWishes({
+    paperId, source, hostRef, enabled: Boolean(wishLabel), analyses: written, openAnalysis: showSentence,
+    showAnswers: onShowAnswers ?? noop, labelOf: wishLabel ?? noLabel, onPickStart: () => {
+      window.getSelection()?.removeAllRanges()
+      close()
+    }, hold: holdPaper, release: releasePaper, linkedId: linkedSentence, onLinkedOpen: onLinkedSentenceOpen,
+  })
   const closeAnalysis = () => {
     const mark = analysisMarkRef.current
     dismissSelection()
@@ -768,7 +798,7 @@ export function usePaperSelectionTranslation({
     }
     const translationEnabled = Boolean(status && status.enabled)
     const dictionaryAvailable = Boolean(dictionaryStatus?.available)
-    const analysisOffered = SENTENCE_ANALYSIS_ENABLED || hasLongSentences
+    const analysisOffered = SENTENCE_ANALYSIS_ENABLED || hasLongSentences || wishes.ready
     if (!analysisOffered && status === undefined && dictionaryStatus === undefined) return
     if (!analysisOffered && !translationEnabled && !dictionaryAvailable) {
       if (status === undefined || dictionaryStatus === undefined) return
@@ -819,7 +849,7 @@ export function usePaperSelectionTranslation({
       word,
       translationEnabled,
       dictionaryAvailable,
-      analysisEligible,
+      analysisEligible: analysisEligible || (!word && wishes.stateOf(segments) !== null),
     })
     const action = preferredAction === 'none' && phraseProbe ? 'toolbar' : preferredAction
     if (action === 'lookup' && status === undefined) return
@@ -898,7 +928,7 @@ export function usePaperSelectionTranslation({
       void runLookup(opened)
       return
     }
-  }, [analysisOf, clearSenseTimer, close, consumption, dictionaryStatus, hasLongSentences, hostRef, paperId, phase, runLookup, source, status, resetCopy])
+  }, [analysisOf, clearSenseTimer, close, consumption, dictionaryStatus, hasLongSentences, hostRef, paperId, phase, runLookup, source, status, resetCopy, wishes])
 
   const shownSense = useMemo<DictionarySenseState>(() => {
     if (dictionaryResult?.optionClass) return { status: 'unavailable', message: '' }
@@ -1224,6 +1254,8 @@ export function usePaperSelectionTranslation({
   })()
   // 多词选区：工具条上直接放「报告这里有错」（单词走查词卡 ⋯ 里那一项）。
   const canReportSelection = Boolean(onReport && reportGroupId && snapshot && !snapshot.word)
+  // 选中的是一句还没有分析的话：工具条上可以直接说想看。
+  const wishState = snapshot && !snapshot.word && !snapshot.analysisEligible ? wishes.stateOf(snapshot.segments) : null
   const reportSelection = () => {
     if (!snapshot || !onReport || !reportGroupId) return
     const quote = snapshot.segments.map(segment => segment.selectedText).join(' ').trim()
@@ -1292,7 +1324,7 @@ export function usePaperSelectionTranslation({
   ) : null
   const overlay = !fullEntryOpen && snapshot && phase !== 'idle' && !useSheet && (
     phase === 'dictionary' || phase === 'lookup' || phase === 'sentence-analysis' || status?.enabled
-    || (phase === 'toolbar' && (snapshot.analysisEligible || sentencePhrases || canReportSelection))
+    || (phase === 'toolbar' && (snapshot.analysisEligible || sentencePhrases || canReportSelection || wishState))
   )
     ? createPortal(
       <SelectionOverlay
@@ -1314,6 +1346,7 @@ export function usePaperSelectionTranslation({
         showAnalyze={snapshot.analysisEligible && (phase === 'toolbar' || phase === 'lookup')}
         analyzeLabel={snapshot.word ? '分析所在句' : '分析此句'}
         onAnalyze={openSentenceAnalysis}
+        wish={wishState && snapshot ? { state: wishState, onAsk: () => wishes.ask(snapshot.segments) } : undefined}
         onReport={canReportSelection ? reportSelection : undefined}
         analysis={phase === 'sentence-analysis' ? (
           <SentenceAnalysisCard
@@ -1359,7 +1392,7 @@ export function usePaperSelectionTranslation({
     document.body,
   ) : null
   return {
-    overlay: <>{overlay}{sheet}{longSentenceMarks}</>,
+    overlay: <>{overlay}{sheet}{longSentenceMarks}{wishes.ui}</>,
     dictionaryPanel: fullEntryOpen && otter ? (
       <aside className="paper-browse-lecture-panel otter-panel" aria-label="完整词条">
         <DictionaryEntry density="full" entry={otter} verdict={verdict} senseId={otterSenseId} leadSenseId={leadSenseId} nameMark={nameMark} surface={surface} onClose={() => {
@@ -1379,6 +1412,9 @@ export function usePaperSelectionTranslation({
     },
     /** 打开那一句的分析卡；打不开（换了卷、答案还没显）返回 false。 */
     openAnalysis: (id: string) => openAnalysis(id),
+    /** 「想看某句的分析」：这一组有没有能选的句子，和开始选。 */
+    canPickSentence: wishes.canPick,
+    pickSentence: wishes.startPick,
     /** 词卡、译文、工具条有一样开着。 */
     cardOpen: phase !== 'idle',
     /** 选区来源：小卡对位和查词用同一份叶子。 */

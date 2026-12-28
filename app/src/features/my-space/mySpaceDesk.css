@@ -125,6 +125,7 @@
 }
 
 .my-space-slip-object { display: grid; place-items: center; }
+.my-space-slip-object .eqb-desk-object[data-object='papers'] { --desk-scale: 0.52; }
 
 .my-space-slip-text b {
   display: block;

@@ -3,10 +3,11 @@ import './selectionOverlay.css'
 import type { PaperTranslationResultItem } from '../../../services/paperTranslation'
 import { autoUpdate, computePosition, flip, offset, shift, size, type Placement } from '@floating-ui/react-dom'
 import type { ReactNode } from 'react'
-import { AlertTriangle, Translate, DictionaryLookup, X, RefreshCw, SentenceAnalysis } from '../../../icons'
+import { AlertTriangle, Check, DictionaryLookup, RefreshCw, SentenceAnalysis, Translate, WordBubble, X } from '../../../icons'
 import { CopyFeedbackIcon } from '../../../icons/MotionIcons'
 import { iconMotionInput } from '../../../icons/motionInput'
 import { useClipboardCopy } from '../../../hooks/useClipboardCopy'
+import type { WishState } from '../sentence-wishes/useSentenceWishes.tsx'
 import { Button } from '../../../shared-ui/Button.tsx'
 import { InfoButton } from '../../../shared-ui/InfoButton.tsx'
 import { FirstUseTip, firstUseTipBody } from '../../../shared-ui/FirstUseTip.tsx'
@@ -37,6 +38,8 @@ export type SelectionOverlayProps = {
   showAnalyze?: boolean
   analyzeLabel?: string
   onAnalyze?: () => void
+  /** 选中的是一句还没有分析的话：「想看这句的分析」（BUB-739）。不给就不放。 */
+  wish?: { state: WishState; onAsk: () => void }
   /** 多词选区工具条上的「报告这里有错」（成员纠错，T3）；单词走查词卡的 ⋯。不给就不放。 */
   onReport?: () => void
   analysis?: ReactNode
@@ -75,6 +78,7 @@ export function SelectionOverlay({
   showAnalyze = false,
   analyzeLabel = '分析此句',
   onAnalyze,
+  wish,
   onReport,
   analysis,
 }: SelectionOverlayProps) {
@@ -192,7 +196,7 @@ export function SelectionOverlay({
       <div className="paper-selection-live" aria-live="polite">{liveMessage}</div>
       {phase === 'toolbar' || phase === 'lookup' ? (
         <>
-        {(phase === 'lookup' || showTranslate || showAnalyze || (phase === 'toolbar' && onReport)) && <div className="paper-selection-toolbar">
+        {(phase === 'lookup' || showTranslate || showAnalyze || (phase === 'toolbar' && (onReport || wish))) && <div className="paper-selection-toolbar">
           {phase === 'lookup' ? (
             <button
               type="button"
@@ -224,6 +228,21 @@ export function SelectionOverlay({
             >
               <SentenceAnalysis size={16} className="paper-selection-btn-icon" />
               <span>{analyzeLabel}</span>
+            </button>
+          ) : null}
+          {phase === 'toolbar' && wish ? (
+            // 点完键还在原处、换成「已记下」：提过了再点没有用，留着焦点不禁用。
+            <button
+              type="button"
+              className="paper-selection-analyze paper-selection-wish"
+              autoFocus={!showTranslate && focusLookup}
+              aria-disabled={wish.state !== 'ask' || undefined}
+              aria-busy={wish.state === 'saving' || undefined}
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={wish.state === 'ask' ? wish.onAsk : undefined}
+            >
+              {wish.state === 'done' ? <Check size={16} className="paper-selection-btn-icon" /> : <WordBubble size={16} className="paper-selection-btn-icon" />}
+              <span aria-live="polite">{wish.state === 'done' ? '已记下，写好会告诉你' : wish.state === 'saving' ? '正在记下' : '想看这句的分析'}</span>
             </button>
           ) : null}
           {phase === 'toolbar' && onReport ? (

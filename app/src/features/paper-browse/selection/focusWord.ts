@@ -114,6 +114,12 @@ export function paintStreamRanges(name: string, spans: readonly { streamId: stri
   return paintRanges(api, name, ranges, priority)
 }
 
+/** 把一段现成的 Range 用具名高亮画上，返回清除函数。 */
+export function paintRange(name: string, range: Range): (() => void) | null {
+  const api = registry()
+  return api && paintRanges(api, name, [range])
+}
+
 const VOCAB_HIGHLIGHTS = { off: [['vocab-off', 'red'], ['vocab-late', 'yellow']], sense: [['vocab-sense', 'blue']] } as const
 
 /** 词汇报告的标色（vocabMarks.ts），一次只画一类：在点词、跳回、生词本的标记下面。 */
@@ -191,7 +197,7 @@ export function paintTextBefore(name: string, node: Node, text: string): (() => 
 }
 
 /** 把那个词滚到卷面可见区上部三分之一处；已经在中间一带就不动。 */
-function scrollWordIntoBand(range: Range) {
+export function scrollWordIntoBand(range: Range) {
   const rect = range.getBoundingClientRect()
   const element = range.startContainer.parentElement
   if (!element || rect.height === 0) return

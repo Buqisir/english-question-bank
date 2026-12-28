@@ -57,7 +57,7 @@
 import { communityLine, communityShortLine, useCommunityUsage } from '../community/communityUsage.ts'
 import { RateDialog, type RateTarget } from '../community/RateDialog.tsx'
 import { Fragment, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { AlertTriangle, BoardList, BookOpen, Grid2X2, List, Maximize, NoteCard, Notebook, Palette, PaperLined, PaperX, Presentation, RefreshCw, RotateCcw, Star } from '../../icons'
+import { AlertTriangle, BoardList, BookOpen, Grid2X2, List, Maximize, NoteCard, SentenceAnalysis, WordBubble, Notebook, Palette, PaperLined, PaperX, Presentation, RefreshCw, RotateCcw, Star } from '../../icons'
 import { copybookFromSourceHref } from '../copybook/copybookLinks.ts'
 import { ThanksMoment } from '../../shared-ui/ThanksMoment.tsx'
 import { ReportProblemDialog, type ReportTarget } from '../member-reports/ReportProblemDialog.tsx'
@@ -383,6 +383,9 @@ export type PaperBrowsePageProps = {
   renderEmbeddedToolbar?: (lectureToggle?: ReactNode) => ReactNode
   onEmbeddedScreenReady?: (ready: boolean) => void
   suppressInitialFocusScroll?: boolean
+  /** 个人空间「你想看的那句写好了」带来的那一句：分析取到了就打开，打开后叫 onLinkedSentenceOpen 把地址收干净。 */
+  linkedSentence?: string | null
+  onLinkedSentenceOpen?: () => void
   onReturnContentReady?: (state: 'pending' | 'ready' | 'unavailable') => void
   focusGroupId?: string | null
   focusParagraphId?: string | null
@@ -657,6 +660,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     sheet,
     onOpenMistake,
     onOpenDeck,
+    linkedSentence,
+    onLinkedSentenceOpen,
   } = props
   const sheetKey = sheet ? JSON.stringify(sheet) : ''
   const [loadedAsset, setAsset] = useState<PaperAssetV1 | null>(null)
@@ -831,6 +836,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   const [vocabReport, setVocabReport] = useState<{ key: string; data: PaperVocabReport | null } | null>(null)
   const paperMarks = usePaperMarks()
   const [cardMarksShown, setCardMarksShown] = useState(true)
+  const [longSentencesOn, setLongSentencesOn] = useState(false)
   const vocabReportKey = `${paperId}|${version ?? ''}`
   const vocabReportAskedRef = useRef('')
   const askVocabReport = useCallback(() => {
@@ -853,7 +859,20 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     const retry = window.setTimeout(askVocabReport, VOCAB_REPORT_RETRY_MS)
     return () => window.clearTimeout(retry)
   }, [askVocabReport, paperReady])
+  const { projector, setProjector, projectorViewport, projectorActive, answerHidden, setAnswerRevealed } = useProjector({ lectureOpen, asset })
+  const labelOfGroup = (groupId: string) => {
+    const group = asset?.content.groups[groupId]
+    return asset && group ? `${reportPaperTitle(paperBrowseDisplayTitle(asset, paperId, questionGroupById))} ${lectureGroupTitle(groupId) ?? ''}`.trim() : ''
+  }
   const paperSelection = usePaperSelectionTranslation({
+    longOn: reviewRevision ? undefined : longSentencesOn,
+    answersShown: groupId => lectureOpen && !(asset?.content.groups[groupId]?.questionIds ?? []).some(id => answerHidden(id)),
+    holdPaper: paperMarks.hold,
+    releasePaper: paperMarks.release,
+    wishLabel: reviewRevision || sheet ? undefined : labelOfGroup,
+    onShowAnswers: openLectureGroup,
+    linkedSentence,
+    onLinkedSentenceOpen,
     vocabReport: currentVocabReport,
     vocabLit: paperMarks.painted,
     onLookup: askVocabReport,
@@ -940,7 +959,6 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     }
   }, [groupDockFading, groupDockReturning, lectureLeaving])
   const pickingGroups = !reviewRevision && !lectureOpen && !dictionaryOpen
-  const { projector, setProjector, projectorViewport, projectorActive, answerHidden, setAnswerRevealed } = useProjector({ lectureOpen, asset })
   // 窄屏（<900，手机和竖着的小平板）讲评栏改放共享底部停靠面板（DockedSheet）：原来是 92vw 宽的抽屉，
   // 没选题时一整屏空栏盖住卷面，点不到题（走查线程 12-10 线上自测报的）。
   // 没选题时停在收起档，只露一行提示；选了题自动拉到半屏，上半屏仍是卷面。
@@ -2717,14 +2735,19 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   /** 讲评栏开着时跟随卡片收起来，卡片上的「词汇显色」「小卡」和「投屏」在栏头（BUB-739）。手机上收在卡片的「⋯」里。 */
   function renderLectureTools(groupId: string | null): ReactNode {
     const counts = groupId ? dockVocabCounts(currentVocabReport, groupId) : null
+    const longCount = groupId ? paperSelection.longSentenceCount(groupId) : 0
     const cards = cardCountOf(groupId)
     const colour = <Palette size={16} variant={paperMarks.chosen ? 'fill' : 'line'} aria-hidden="true" />
-    if ((embeddedReview || !projectorToggle) && !counts && cards === 0) return null
+    if ((embeddedReview || !projectorToggle) && !counts && longCount === 0 && cards === 0) return null
     return (
       <>
         {!embeddedReview && projectorToggle}
         {counts && <Menu label="词汇显色" triggerSize="sm" triggerClassName="paper-browse-lecture-vocab" triggerIcon={colour}
           items={vocabMenuItems(counts, paperMarks.chosen, paperMarks.choose)} />}
+        {longCount > 0 && <Button tone="quiet" size="sm" selected={longSentencesOn} aria-pressed={longSentencesOn}
+          label={`长难句，${longCount} 句`} title="长难句"
+          icon={<SentenceAnalysis size={16} variant={longSentencesOn ? 'fill' : 'line'} aria-hidden="true" />}
+          onClick={() => setLongSentencesOn(on => !on)} />}
         {cards > 0 && <Button tone="quiet" size="sm" selected={cardMarksShown} aria-pressed={cardMarksShown}
           label={`小卡，${cards} 张`} title="小卡"
           icon={<NoteCard size={16} variant={cardMarksShown ? 'fill' : 'line'} aria-hidden="true" />}
@@ -3545,6 +3568,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     })
   }
   const dockVocab = activeDockGroup ? dockVocabCounts(currentVocabReport, activeDockGroup.groupId) : null
+  const dockLongCount = activeDockGroup ? paperSelection.longSentenceCount(activeDockGroup.groupId) : 0
   const dockCardCount = cardCountOf(activeDockGroup?.groupId)
   // 「⋯」管的是整篇：竖排时在标题右边，横排时在最后。窄窗口和手机把卡片上的几个开关也收进来（BUB-739）。
   const dockMore = activeDockGroup && (
@@ -3553,6 +3577,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
       triggerClassName="paper-browse-group-dock-more"
       items={[...(viewportDocked ? [] : [
         ...vocabMenuItems(dockVocab, paperMarks.chosen, paperMarks.choose),
+        ...(dockLongCount > 0 ? [{ key: 'long', label: '显示长难句', icon: <SentenceAnalysis size={16} aria-hidden="true" />, description: `这一篇有 ${dockLongCount} 句`, checked: longSentencesOn,
+          onSelect: () => setLongSentencesOn(on => !on) }] : []),
         ...(dockCardCount > 0 ? [{ key: 'cards', label: '显示小卡', icon: <NoteCard size={16} aria-hidden="true" />, description: `这一篇有 ${dockCardCount} 张`, checked: cardMarksShown,
           onSelect: () => setCardMarksShown(shown => !shown) }] : []),
       ]), ...(phoneDock ? listeningDockActions(activeDockGroup.groupId, activeDockGroup.listeningQuestions).map(({ key, label, Icon, open }) => ({
@@ -3575,7 +3601,12 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
         icon: <Star size={16} aria-hidden="true" />,
         restoreFocus: false,
         onSelect: (_event, trigger) => openRate(activeDockGroup.groupId, trigger),
-      }, {
+      }, ...(paperSelection.canPickSentence(activeDockGroup.groupId) ? [{
+        key: 'wish',
+        label: '想看某句的分析',
+        icon: <WordBubble size={16} aria-hidden="true" />,
+        onSelect: () => paperSelection.pickSentence(activeDockGroup.groupId),
+      }] : []), {
         key: 'report',
         label: '报告问题',
         icon: <AlertTriangle size={16} aria-hidden="true" />,
@@ -3856,6 +3887,13 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
             </div>
           ))}
           {viewportDocked && dockVocab && <DockVocabulary counts={dockVocab} lit={paperMarks.chosen} kind={paperMarks.kind} onLit={paperMarks.choose} />}
+          {viewportDocked && dockLongCount > 0 && (
+            <Button tone="quiet" size="md" selected={longSentencesOn} aria-pressed={longSentencesOn} aria-label={`长难句，${dockLongCount} 句`}
+              icon={<SentenceAnalysis size={16} variant={longSentencesOn ? 'fill' : 'line'} aria-hidden="true" />}
+              onClick={() => setLongSentencesOn(on => !on)}>
+              长难句<span className="paper-browse-group-dock-count">{dockLongCount}</span>
+            </Button>
+          )}
           {viewportDocked && dockCardCount > 0 && (
             <Button tone="quiet" size="md" selected={cardMarksShown} aria-pressed={cardMarksShown} aria-label={`小卡，${dockCardCount} 张`}
               icon={<NoteCard size={16} variant={cardMarksShown ? 'fill' : 'line'} aria-hidden="true" />}

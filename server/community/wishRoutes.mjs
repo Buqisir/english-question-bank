@@ -47,10 +47,11 @@ async function add({ context, input }) {
   return withUserDb(context, false, db => addWish(db, userId, { ...wish, sentence: found.sentence }))
 }
 
-function echoes({ context }) {
+/** 写好了、还没看过的。个人空间首页的汇总也用它。 */
+export function myWishEchoes(context) {
   const userId = context.resolveDataUserId(context)
   const writtenIn = written(paperId => (context.longSentencesStore && isPublic(context, paperId) ? context.longSentencesStore.readForPaper(paperId) : []))
-  return { echoes: withUserDb(context, true, db => listWishEchoes(db, userId, { writtenIn })) }
+  return withUserDb(context, true, db => listWishEchoes(db, userId, { writtenIn }))
 }
 
 async function toWrite({ context, url }) {
@@ -74,7 +75,7 @@ export function createSentenceWishRoutes() {
     route('GET', /^\/api\/community\/sentence-wishes$/, forMe(true, (db, userId) => ({ keys: listMyWishKeys(db, userId) })), MEMBER),
     route('POST', /^\/api\/community\/sentence-wishes$/, add, MEMBER_JSON),
     route('DELETE', /^\/api\/community\/sentence-wishes$/, forMe(false, (db, userId, input) => removeWish(db, userId, normalizeKey(input?.key))), MEMBER_JSON),
-    route('GET', /^\/api\/community\/sentence-wishes\/echoes$/, echoes, MEMBER),
+    route('GET', /^\/api\/community\/sentence-wishes\/echoes$/, ({ context }) => ({ echoes: myWishEchoes(context) }), MEMBER),
     route('POST', /^\/api\/community\/sentence-wishes\/echoes\/seen$/, forMe(false, (db, userId, input) => markWishEchoesSeen(db, userId, input?.keys)), MEMBER_JSON),
     route('GET', /^\/api\/import-agent-sentence-wishes$/, toWrite, { access: 'staff', words }),
   ]
