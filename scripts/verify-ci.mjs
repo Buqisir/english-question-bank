@@ -93,6 +93,7 @@ const storageScripts = [
   'scripts/import-pipeline/repair-from-walk-whole-listening.test.mjs',
   'scripts/import-pipeline/lib-lecture-quotes.test.mjs',
   'scripts/import-pipeline/lib-structure-repair.test.mjs',
+  'scripts/import-pipeline/lib-reviewed-note.test.mjs',
   'scripts/import-pipeline/lib-line-order.test.mjs',
   'scripts/import-pipeline/lib-recapture-essays.test.mjs',
   'scripts/import-pipeline/lib-spliced-text.test.mjs',
