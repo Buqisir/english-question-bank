@@ -415,39 +415,6 @@
       ]
     },
     {
-      "senseId": "w:cut#s16",
-      "pos": "短语",
-      "glossZh": "（技术等的）最前沿（cutting edge）",
-      "pronunciationId": "w:cut#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:cut#e-5c9b074d552ac7ca",
-          "text": "“DNA barcoding as a technique isn’t on the cutting edge anymore, and in the best way – it has become routine,” Grinter says.",
-          "source": {
-            "paperId": "paper-mock-jiangsu-suzhou-wuxi-changzhou-zhenjiang-2026-03-first",
-            "paperTitle": "2025～2026学年度苏锡常镇四市高三教学情况调研（一）英语试题",
-            "groupId": "group:paper-mock-jiangsu-suzhou-wuxi-changzhou-zhenjiang-2026-03-first:reading-b",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-mock-jiangsu-suzhou-wuxi-changzhou-zhenjiang-2026-03-first:reading-b:4",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 43,
-            "end": 50
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:cut#s17",
       "pos": "短语",
       "glossZh": "为省事而省略步骤；偷工减料（cut corners）",
@@ -533,7 +500,7 @@
       "reason": "俚语或专门义"
     }
   ],
-  "version": 7,
+  "version": 8,
   "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,

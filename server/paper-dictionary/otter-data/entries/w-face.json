@@ -439,19 +439,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:face#s14",
-      "pos": "短语",
-      "glossZh": "面对（in the face of）",
-      "pronunciationId": "w:face#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": []
     }
   ],
   "droppedSenses": [
@@ -460,8 +447,8 @@
       "reason": "娱乐行业专用语"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

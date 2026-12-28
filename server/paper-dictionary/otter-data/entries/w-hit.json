@@ -756,19 +756,6 @@
       ]
     },
     {
-      "senseId": "w:hit#s17",
-      "pos": "phr.",
-      "glossZh": "（hit the spot）正合心意；恰好满足需要",
-      "pronunciationId": "w:hit#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": []
-    },
-    {
       "senseId": "w:hit#s18",
       "pos": "n.",
       "glossZh": "一次短暂的刺激或快感",
@@ -841,7 +828,7 @@
       "reason": "俚语或体育专门用法"
     }
   ],
-  "version": 5,
+  "version": 6,
   "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,

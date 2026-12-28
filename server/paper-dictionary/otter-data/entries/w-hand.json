@@ -460,39 +460,6 @@
       ]
     },
     {
-      "senseId": "w:hand#s22",
-      "pos": "短语",
-      "glossZh": "弄到手；获得",
-      "pronunciationId": "w:hand#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:hand#e-99122de14f002077",
-          "text": "Lemire started out as a lonely kid, reading all the superhero comics he could get his hands on.",
-          "source": {
-            "paperId": "paper-mock-shandong-yantai-2025-11-senior-three-midterm-academic-proficiency-diagnosis",
-            "paperTitle": "烟台市2025-2026学年度第一学期期中学业水平诊断 英语学科 试题卷",
-            "groupId": "group:paper-mock-shandong-yantai-2025-11-senior-three-midterm-academic-proficiency-diagnosis:reading-b",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-mock-shandong-yantai-2025-11-senior-three-midterm-academic-proficiency-diagnosis:reading-b:2",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 86,
-            "end": 91
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:hand#s-new-660c851048ec4c82",
       "pos": "n.",
       "glossZh": "掌声",
@@ -513,7 +480,7 @@
       "reason": "马术专门用法"
     }
   ],
-  "version": 6,
+  "version": 7,
   "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
@@ -539,6 +506,7 @@
     "w:on-the-other-hand",
     "w:out-of-hand",
     "w:shake-ones-hand",
-    "w:try-ones-hand-at"
+    "w:try-ones-hand-at",
+    "w:get-ones-hands-on"
   ]
 }

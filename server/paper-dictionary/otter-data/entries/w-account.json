@@ -425,20 +425,6 @@
       ]
     },
     {
-      "senseId": "w:account#s7",
-      "pos": "n.",
-      "glossZh": "因为；由于（on account of）",
-      "pronunciationId": "w:account#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [],
-      "note": "试卷命中为单独的选项，暂无完整例句。"
-    },
-    {
       "senseId": "w:account#s8",
       "pos": "n.",
       "glossZh": "使某人负责；追究责任（hold someone to account）",

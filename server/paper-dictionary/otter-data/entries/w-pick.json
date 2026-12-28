@@ -644,44 +644,11 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:pick#s13",
-      "pos": "v.",
-      "glossZh": "帮助某人振作起来（pick sb up）",
-      "pronunciationId": "w:pick#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:pick#e-257b68c9798c1b10",
-          "text": "At times when life threw screwballs at Johnson, McElroy was there to pick her up.",
-          "source": {
-            "paperId": "paper-mock-zj-jinliqu-2026-mar-m2",
-            "paperTitle": "金丽衢十二校2025-2026学年高三第二次联考",
-            "groupId": "group:paper-mock-zj-jinliqu-2026-mar-m2:cloze",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-mock-zj-jinliqu-2026-mar-m2:cloze:2",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 69,
-            "end": 73
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-28",
   "relatedPhrases": [
     "w:pick-at",
     "w:pick-on",

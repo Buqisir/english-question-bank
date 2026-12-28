@@ -466,32 +466,6 @@
       ]
     },
     {
-      "senseId": "w:jump#s11",
-      "pos": "短语",
-      "glossZh": "欣然抓住机会（jump at the chance）",
-      "pronunciationId": "w:jump#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": []
-    },
-    {
-      "senseId": "w:jump#s12",
-      "pos": "短语",
-      "glossZh": "仓促下结论（jump to conclusions）",
-      "pronunciationId": "w:jump#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": []
-    },
-    {
       "senseId": "w:jump#s13",
       "pos": "v.",
       "glossZh": "突然浮现于（脑海）",
@@ -596,7 +570,7 @@
       "reason": "行业术语"
     }
   ],
-  "version": 4,
+  "version": 5,
   "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
@@ -609,6 +583,7 @@
     "w:jump-on-the-bandwagon",
     "w:jump-out",
     "w:jump-to",
-    "w:jump-up"
+    "w:jump-up",
+    "w:jump-to-conclusions"
   ]
 }

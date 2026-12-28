@@ -183,39 +183,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:together#s7",
-      "pos": "phr.",
-      "glossZh": "稳住情绪；重新振作（pull oneself together）",
-      "pronunciationId": "w:together#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 2
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:together#e-695eaa8de77cf35f",
-          "text": "So, she pulled herself together for her first class.",
-          "source": {
-            "paperId": "paper-mock-jiangsu-zhenjiang-2025-09-senior-three-opening-monitor",
-            "paperTitle": "2025~2026学年第一学期镇江市高三期初监测 英语",
-            "groupId": "group:paper-mock-jiangsu-zhenjiang-2025-09-senior-three-opening-monitor:cloze",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-mock-jiangsu-zhenjiang-2025-09-senior-three-opening-monitor:cloze:2",
-              "sentence": 5
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 23,
-            "end": 31
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -224,8 +191,8 @@
       "reason": "少见"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [
@@ -240,6 +207,7 @@
     "w:pull-together",
     "w:put-together",
     "w:stick-together",
-    "w:together-with"
+    "w:together-with",
+    "w:pull-oneself-together"
   ]
 }

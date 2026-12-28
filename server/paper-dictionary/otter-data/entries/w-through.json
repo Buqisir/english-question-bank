@@ -580,19 +580,6 @@
       ]
     },
     {
-      "senseId": "w:through#s16",
-      "pos": "phr.",
-      "glossZh": "坚持做完；付诸行动（follow through）",
-      "pronunciationId": "w:through#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": []
-    },
-    {
       "senseId": "w:through#s-new-970887efd5fc0481",
       "pos": "adv.",
       "glossZh": "渡过（难关、危险）；挺过来",
@@ -627,8 +614,8 @@
       "reason": "罕用名词"
     }
   ],
-  "version": 5,
-  "updatedAt": "2026-12-27",
+  "version": 6,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [
@@ -662,6 +649,7 @@
     "w:through-thick-and-thin",
     "w:walk-through",
     "w:wet-through",
-    "w:work-through"
+    "w:work-through",
+    "w:follow-through-phrase"
   ]
 }

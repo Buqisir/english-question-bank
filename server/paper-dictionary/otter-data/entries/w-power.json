@@ -572,39 +572,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:power#s11",
-      "pos": "v.",
-      "glossZh": "发力完成；奋力挺过（power through）",
-      "pronunciationId": "w:power#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:power#e-c0d3a94c11d50b50",
-          "text": "The birds also perfectly paired their pecks with sharp exhalations “as another means of stabilizing their core muscles and powering through those strikes,” Antonson explains.",
-          "source": {
-            "paperId": "paper-mock-zj-jinliqu-2026-mar-m2",
-            "paperTitle": "金丽衢十二校2025-2026学年高三第二次联考",
-            "groupId": "group:paper-mock-zj-jinliqu-2026-mar-m2:reading-d",
-            "locator": {
-              "paragraph": 5,
-              "paragraphId": "block:paper-mock-zj-jinliqu-2026-mar-m2:reading-d:5",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 123,
-            "end": 131
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -617,14 +584,15 @@
       "reason": "历史性机械用法"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-27",
+  "version": 5,
+  "updatedAt": "2026-12-28",
   "relatedPhrases": [
     "w:knowledge-is-power",
     "w:power-couple",
     "w:power-on",
     "w:power-up",
     "w:soft-power",
-    "w:to-the-power-of"
+    "w:to-the-power-of",
+    "w:power-through"
   ]
 }

@@ -477,58 +477,6 @@
       "examples": []
     },
     {
-      "senseId": "w:green#s12",
-      "pos": "phr.",
-      "glossZh": "园艺天赋（green thumb）",
-      "pronunciationId": "w:green#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 3
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:green#e-22d8dc5dca6a5b01",
-          "text": "I was ready to quit, convinced I had no green thumb.",
-          "source": {
-            "paperId": "paper-mock-zhejiang-county-teaching-research-alliance-2026-05-senior-three-second-semester-mock-exam",
-            "paperTitle": "2025-2026学年第二学期浙江省县域教研联盟高三年级模拟考试英语试题",
-            "groupId": "group:paper-mock-zhejiang-county-teaching-research-alliance-2026-05-senior-three-second-semester-mock-exam:reading-b",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-mock-zhejiang-county-teaching-research-alliance-2026-05-senior-three-second-semester-mock-exam:reading-b:2",
-              "sentence": 4
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 40,
-            "end": 45
-          }
-        },
-        {
-          "exampleId": "w:green#e-dea52a4203e5ef3c",
-          "text": "But even if you have somewhat of a green thumb, those blooms are on borrowed time.",
-          "source": {
-            "paperId": "paper-mock-zj-qiangji-2026-mar",
-            "paperTitle": "浙江强基联盟2026年3月高三联考",
-            "groupId": "group:paper-mock-zj-qiangji-2026-mar:seven-choices",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-mock-zj-qiangji-2026-mar:seven-choices:1",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 35,
-            "end": 40
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:green#s13",
       "pos": "n.",
       "glossZh": "变绿；绿色加深",
@@ -568,8 +516,8 @@
       "reason": "人物专名"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [
@@ -577,6 +525,7 @@
     "w:give-the-green-light",
     "w:go-green",
     "w:green-hand",
-    "w:green-light"
+    "w:green-light",
+    "w:green-thumb"
   ]
 }
