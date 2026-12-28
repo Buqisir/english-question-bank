@@ -1093,7 +1093,7 @@ function difficultyRule(analysis, unit, obstacle) {
     const next = analysis.tokens[Math.max(...unit.spans.map((span) => span.end))]?.text || ''
     // "Was it really just yesterday that I …?": the that is there, right after the stressed words.
     const opened = /\b(is|was) it\b/i.exec(ahead)
-    if (opened && /^that$/i.test(next)) return `强调句型的疑问说法，${opened[1].toLowerCase()} it … that 只起强调作用`
+    if (opened && /^(that|who|whom|which)$/i.test(next)) return `强调句型的疑问说法，${opened[1].toLowerCase()} it … ${next.toLowerCase()} 只起强调作用`
     if (!frame && /\b(?:is|was) it\b/i.test(own)) return '强调句型的疑问说法，后面省了 that'
     if (!frame && /\bit (?:is|was)\b/i.test(own) && !/^(that|who|whom|which)$/i.test(next)) return '强调句型，后面省了 that；去掉 it is/was，句子照样完整'
     const full = frame ? `强调句型，去掉 ${framePieces(analysis, frame)}，句子照样完整` : ''

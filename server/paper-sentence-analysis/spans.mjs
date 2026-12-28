@@ -509,10 +509,18 @@ function settleSameRoleNesting(spans, tokens) {
       return tokens.slice(from, member.start).some((token) => /^[,;，；]$/.test(token.text) || COORDINATORS.has(fold(token.text)))
     })
   }
+  const addsOn = (list) => {
+    const loose = list.filter((member) => member.role === 'attributive' && member.marks.includes('non-restrictive'))
+    if (loose.length === 0 || loose.length === list.length) return false
+    const sorted = [...list].sort((a, b) => a.start - b.start)
+    return !tokens.slice(sorted[0].end, sorted.at(-1).start).some((token, index) => COORDINATORS.has(fold(token.text)) && !list.some((member) => member.start <= sorted[0].end + index && sorted[0].end + index < member.end))
+  }
   for (const [container, list] of members) {
     // "by touching the lower lip to the upper teeth": the inner adverbial belongs to touching,
     // which stands before it, so it does not repeat the outer one.
     if (spans.some((verb) => ['nonfinite-verb', 'predicate'].includes(verb.role) && holds(container, verb) && list.every((member) => verb.end <= member.start))) continue
+    // "the processes that shape the coast, which are changing": the second only adds to the first.
+    if (list.length > 1 && addsOn(list)) continue
     if (list.length > 1 && joined(list)) container.form = 'coordination'
     else if (list.length > 1) cores.add(container)
     // "clues to the danger of X", "in a park near the river": a member with a head of its own

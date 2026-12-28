@@ -424,6 +424,25 @@ check('if means 要是 after mind and behind an it nobody asks about, 是否 whe
   assert.ok(nice.includes('要是') && !nice.includes('是否'), nice)
   assert.ok(clear.includes('是否'), clear)
 })
+check('a loose which-clause after a that-clause is not numbered as its pair', () => {
+  const sentence = 'We need the bees that visit our garden, which are dying.'
+  const data = compileModelReply(JSON.stringify({ spans: [
+    { text: 'We', role: 'subject' }, { text: 'need', role: 'predicate' }, { text: 'the bees that visit our garden, which are dying', role: 'object' },
+    { text: 'that visit our garden', role: 'attributive', form: 'clause', head: 'bees' }, { text: 'that', role: 'connector', connector: 'relative-pronoun', serves: 'subject' }, { text: 'visit', role: 'predicate' }, { text: 'our garden', role: 'object' },
+    { text: 'which are dying', role: 'attributive', form: 'clause', head: 'bees', marks: ['non-restrictive'] }, { text: 'which', role: 'connector', connector: 'relative-pronoun', serves: 'subject' }, { text: 'are dying', role: 'predicate' },
+  ] }), sentence, 'test')
+  const labels = data.units.filter((unit) => unit.role === 'attributive').map((unit) => unitDisplayLabel(data, unit))
+  assert.equal(labels.length, 2)
+  assert.ok(labels.every((label) => !label.includes('并列')), labels.join())
+})
+check('Was it … who …? is a cleft with its link word in place', () => {
+  const data = compileModelReply(JSON.stringify({ spans: [
+    { text: 'the baker', role: 'subject', marks: ['emphasized'], obstacle: 'cleft', note: '强调的是 the baker', restore: 'the baker called you' }, { text: 'who', role: 'connector', connector: 'cleft-link' }, { text: 'called', role: 'predicate' }, { text: 'you', role: 'object' },
+  ] }), 'Was it the baker who called you?', 'test')
+  const said = JSON.stringify(difficulties(data))
+  assert.ok(said.includes('was it … who 只起强调作用'), said)
+  assert.ok(!said.includes('省了 that'), said)
+})
 check('the conjunction between two main clauses is marked and says what it joins', () => {
   const sentence = 'The calf is born, but it is early.'
   const data = compileModelReply(JSON.stringify({ spans: [
