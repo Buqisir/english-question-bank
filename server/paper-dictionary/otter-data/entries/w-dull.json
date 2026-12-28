@@ -82,7 +82,44 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:dull#e-8ab09cbc1aaeef0b",
+          "text": "“To make dictionaries is dull (乏味) work,” wrote Johnson, illustrating one definition of “dull”.",
+          "source": {
+            "paperId": "paper-gaokao-2024-i",
+            "paperTitle": "2024年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2024-i:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2024-i:seven-choices:5",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 25,
+            "end": 29
+          }
+        },
+        {
+          "exampleId": "w:dull#e-86a77c22a5fab1d7",
+          "text": "Written communications can often read as cold and dull.",
+          "source": {
+            "paperId": "paper-gaokao-2020-national-ii",
+            "paperTitle": "2020年普通高等学校招生全国统一考试英语（全国Ⅱ卷）",
+            "groupId": "group:paper-gaokao-2020-national-ii:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2020-national-ii:seven-choices:4",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 50,
+            "end": 54
+          }
+        }
+      ]
     },
     {
       "senseId": "w:dull#s2",
@@ -126,6 +163,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-27"
+  "version": 3,
+  "updatedAt": "2026-12-28"
 }

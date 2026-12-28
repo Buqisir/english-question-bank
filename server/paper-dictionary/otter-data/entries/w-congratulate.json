@@ -77,10 +77,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:congratulate#e-a39ad7ab16a6b416",
+          "text": "The party is a chance for friends and family to congratulate the person on the new home.",
+          "source": {
+            "paperId": "paper-gaokao-2020-national-iii",
+            "paperTitle": "2020年普通高等学校招生全国统一考试英语（全国Ⅲ卷）",
+            "groupId": "group:paper-gaokao-2020-national-iii:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2020-national-iii:seven-choices:1",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 48,
+            "end": 60
+          }
+        },
+        {
+          "exampleId": "w:congratulate#e-9a8a1db49645a939",
+          "text": "I could almost hear my mom’s voice, full of pride, congratulating me on my hard work.",
+          "source": {
+            "paperId": "paper-mock-zj-hangzhou2-2026-mar",
+            "paperTitle": "杭州二中高三年级2026年3月月考",
+            "groupId": "group:paper-mock-zj-hangzhou2-2026-mar:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-zj-hangzhou2-2026-mar:writing-continuation:4",
+              "sentence": 6
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 51,
+            "end": 65
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-22"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

@@ -63,10 +63,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:reliably#e-1258be9fd58039ea",
+          "text": "Across two studies, creativity did not reliably predict prosocial behavior on its own.",
+          "source": {
+            "paperId": "paper-mock-fujian-xiamen-2026-05-third-adaptability-exam",
+            "paperTitle": "厦门市2026届高中毕业班适应性练习 英语试题",
+            "groupId": "group:paper-mock-fujian-xiamen-2026-05-third-adaptability-exam:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-xiamen-2026-05-third-adaptability-exam:reading-d:3",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 39,
+            "end": 47
+          }
+        },
+        {
+          "exampleId": "w:reliably#e-a6d0fc2de28aa3bf",
+          "text": "In particular, they identified lower levels of Kv4.3, a protein regulating how often and how reliably brain cells send signals.",
+          "source": {
+            "paperId": "paper-mock-fujian-zhangzhou-2026-05-third-teaching-quality-test",
+            "paperTitle": "漳州市2026届高中毕业年级第三次教学质量检测 英语试题",
+            "groupId": "group:paper-mock-fujian-zhangzhou-2026-05-third-teaching-quality-test:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-zhangzhou-2026-05-third-teaching-quality-test:reading-c:5",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 93,
+            "end": 101
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

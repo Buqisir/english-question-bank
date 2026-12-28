@@ -70,7 +70,44 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:guardian#e-dc74173043ee7365",
+          "text": "These communities serve as guardians of an ancient wisdom and heritage passed down through generations.",
+          "source": {
+            "paperId": "paper-hz-2026-apr-gaosan-quality",
+            "paperTitle": "2025学年第二学期杭州市高三年级教学质量检测",
+            "groupId": "group:paper-hz-2026-apr-gaosan-quality:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-hz-2026-apr-gaosan-quality:reading-a:1",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 27,
+            "end": 36
+          }
+        },
+        {
+          "exampleId": "w:guardian#e-bb79aa25b4e93989",
+          "text": "As temperatures drop to −30 °C, the Toudao Songhuajiang Railway Bridge stands as a silent guardian.",
+          "source": {
+            "paperId": "paper-mock-fujian-quanzhou-2026-05-graduating-adaptability-exam",
+            "paperTitle": "泉州市2026届高中毕业班适应性练习卷 英语试题",
+            "groupId": "group:paper-mock-fujian-quanzhou-2026-05-graduating-adaptability-exam:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-quanzhou-2026-05-graduating-adaptability-exam:reading-b:1",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 90,
+            "end": 98
+          }
+        }
+      ]
     },
     {
       "senseId": "w:guardian#s2",
@@ -87,6 +124,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

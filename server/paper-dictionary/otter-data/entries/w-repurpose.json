@@ -85,10 +85,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:repurpose#e-75719776877a873d",
+          "text": "The modular (模块化的) nature of this system means it can be repurposed to produce several kinds of chemicals, enabling the transformation of oceanic carbon into market-ready materials.",
+          "source": {
+            "paperId": "paper-mock-hubei-huazhong-normal-university-first-affiliated-high-school-2026-05-adaptability-test-v2",
+            "paperTitle": "华中师范大学第一附属中学2026届高三年级五月适应性检测 高三英语试题",
+            "groupId": "group:paper-mock-hubei-huazhong-normal-university-first-affiliated-high-school-2026-05-adaptability-test-v2:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-hubei-huazhong-normal-university-first-affiliated-high-school-2026-05-adaptability-test-v2:reading-c:4",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 57,
+            "end": 67
+          }
+        },
+        {
+          "exampleId": "w:repurpose#e-b0e51c298d1a3c19",
+          "text": "RFC initially repurposed old phones into monitoring devices, but later developed a standardized unit called the Guardian.",
+          "source": {
+            "paperId": "paper-mock-shandong-binzhou-2026-05-second-mock",
+            "paperTitle": "滨州市2026年高考第二次模拟考试英语试题",
+            "groupId": "group:paper-mock-shandong-binzhou-2026-05-second-mock:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-binzhou-2026-05-second-mock:reading-d:2",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 14,
+            "end": 24
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-22"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

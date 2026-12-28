@@ -37,8 +37,8 @@
       ]
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-12-23",
+  "version": 2,
+  "updatedAt": "2026-12-28",
   "headword": "finish line",
   "senses": [
     {
@@ -48,7 +48,44 @@
       "origin": "dictionary",
       "folded": true,
       "legacySenseIds": [],
-      "examples": [],
+      "examples": [
+        {
+          "exampleId": "w:finish-line#e-d2ea05d9d78068c2",
+          "text": "That may be just what I need to help me cross the finish line.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-03-seventh",
+            "paperTitle": "巴蜀中学2026届高考适应性月考卷（七）",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices:5",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 50,
+            "end": 61
+          }
+        },
+        {
+          "exampleId": "w:finish-line#e-051d5dd9343ad4f2",
+          "text": "Crossing the finish line matters most, not your speed.",
+          "source": {
+            "paperId": "paper-mock-hebei-shijiazhuang-2026-03-first-teaching-quality-test",
+            "paperTitle": "2026届石家庄市普通高中学校毕业年级教学质量检测（一）英语试题",
+            "groupId": "group:paper-mock-hebei-shijiazhuang-2026-03-first-teaching-quality-test:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-8",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 13,
+            "end": 24
+          }
+        }
+      ],
       "counts": {
         "gaokao": 0,
         "mock": 0

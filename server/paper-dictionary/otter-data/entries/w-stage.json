@@ -288,6 +288,42 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:stage#e-29532280377ad870",
+          "text": "These days, theaters not only stage more plays but also offer discounts for students.",
+          "source": {
+            "paperId": "paper-hz-2026-apr-gaosan-quality",
+            "paperTitle": "2025学年第二学期杭州市高三年级教学质量检测",
+            "groupId": "group:paper-hz-2026-apr-gaosan-quality:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-7",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 30,
+            "end": 35
+          }
+        },
+        {
+          "exampleId": "w:stage#e-38fedd204f851821",
+          "text": "The art museum is staging a Shakespeare play on a Sunday next month.",
+          "source": {
+            "paperId": "paper-mock-fujian-quanzhou-2025-09-first-quality-check",
+            "paperTitle": "泉州市2026届高中毕业班质量监测（一）高三英语",
+            "groupId": "group:paper-mock-fujian-quanzhou-2025-09-first-quality-check:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-7",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 18,
+            "end": 25
+          }
+        },
+        {
           "exampleId": "w:stage#e-0e63b9b2e269fd3e",
           "text": "What type of plays does the club mainly stage?",
           "source": {
@@ -362,8 +398,8 @@
       "reason": "历史或行业专门义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-28",
   "relatedPhrases": [
     "w:center-stage",
     "w:set-the-stage",

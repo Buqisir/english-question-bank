@@ -28,8 +28,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-12-19",
+  "version": 2,
+  "updatedAt": "2026-12-28",
   "headword": "in harmony with",
   "senses": [
     {
@@ -39,7 +39,44 @@
       "origin": "dictionary",
       "folded": true,
       "legacySenseIds": [],
-      "examples": [],
+      "examples": [
+        {
+          "exampleId": "w:in-harmony-with#e-779d45cf55d5d1e4",
+          "text": "Its design is not only technological but also philosophical – it asks whether humans can create a sustainable city that allows people to live in harmony with nature.",
+          "source": {
+            "paperId": "paper-mock-fujian-prestigious-schools-2026-02-entrance-exam",
+            "paperTitle": "福建名校联盟全国优质校2026届高三二月大联考英语试题",
+            "groupId": "group:paper-mock-fujian-prestigious-schools-2026-02-entrance-exam:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-prestigious-schools-2026-02-entrance-exam:reading-c:4",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 142,
+            "end": 157
+          }
+        },
+        {
+          "exampleId": "w:in-harmony-with#e-35678dfc9d1eb8ce",
+          "text": "I love animals, and I think we humans should live in harmony with animals.",
+          "source": {
+            "paperId": "paper-mock-hunan-zhuzhou-2026-01-first",
+            "paperTitle": "株洲市2026届高三年级教学质量统一检测",
+            "groupId": "group:paper-mock-hunan-zhuzhou-2026-01-first:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-7",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 50,
+            "end": 65
+          }
+        }
+      ],
       "counts": {
         "gaokao": 0,
         "mock": 0

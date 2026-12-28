@@ -302,7 +302,44 @@
       },
       "origin": "dictionary",
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:exhaust#e-a5603da63b02a49b",
+          "text": "For the study, 191 women with an average age of 50 took a bicycle exercise test until they were exhausted to measure their peak（最大值的） cardiovascular capacity.",
+          "source": {
+            "paperId": "paper-gaokao-2022-zhejiang-jan",
+            "paperTitle": "2022年1月浙江高考英语",
+            "groupId": "group:paper-gaokao-2022-zhejiang-jan:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2022-zhejiang-jan:reading-c:3",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 96,
+            "end": 105
+          }
+        },
+        {
+          "exampleId": "w:exhaust#e-3a469c0ec3e44b40",
+          "text": "Well, I'm trying to spend time with my family preparing meals, but I feel completely exhausted.",
+          "source": {
+            "paperId": "paper-hz-2026-apr-gaosan-quality",
+            "paperTitle": "2025学年第二学期杭州市高三年级教学质量检测",
+            "groupId": "group:paper-hz-2026-apr-gaosan-quality:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-9",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 85,
+            "end": 94
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [
@@ -311,6 +348,6 @@
       "reason": "化学专门用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-12-20"
+  "version": 4,
+  "updatedAt": "2026-12-28"
 }

@@ -74,7 +74,44 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:stroke#e-d03789b8d4eff653",
+          "text": "It can also result from certain other medical issues such as Parkinson’s disease or strokes.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-zhenhai-2026-05-gaokao-mock-test",
+            "paperTitle": "浙江省镇海中学2026年5月高三高考模拟测试英语试题（5月卷）",
+            "groupId": "group:paper-mock-zhejiang-zhenhai-2026-05-gaokao-mock-test:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-10",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 84,
+            "end": 91
+          }
+        },
+        {
+          "exampleId": "w:stroke#e-1b73a5b0f2ddb545",
+          "text": "The resulting health risks – type 2 diabetes, stroke, and cardiovascular diseases – add to the hardships of the disadvantaged.",
+          "source": {
+            "paperId": "paper-mock-zj-huliqu-2026-apr-m2",
+            "paperTitle": "湖州、衢州、丽水2026年4月三地市高三教学质量检测",
+            "groupId": "group:paper-mock-zj-huliqu-2026-apr-m2:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-zj-huliqu-2026-apr-m2:reading-c:3",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 46,
+            "end": 52
+          }
+        }
+      ]
     },
     {
       "senseId": "w:stroke#s2",
@@ -117,6 +154,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-27"
+  "version": 3,
+  "updatedAt": "2026-12-28"
 }

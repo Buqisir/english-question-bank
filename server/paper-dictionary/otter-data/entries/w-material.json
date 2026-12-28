@@ -229,7 +229,44 @@
         "mock": 9
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:material#e-847134ec757a0800",
+          "text": "So this year, we didn’t buy her material things.",
+          "source": {
+            "paperId": "paper-gaokao-2022-i",
+            "paperTitle": "2022年普通高等学校招生全国统一考试英语（新高考Ⅰ卷）",
+            "groupId": "group:paper-gaokao-2022-i:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-7",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 32,
+            "end": 40
+          }
+        },
+        {
+          "exampleId": "w:material#e-41aaa2573f853246",
+          "text": "Diggs had never been very emotional about material things but a minimalist, who believed memories live in the heart.",
+          "source": {
+            "paperId": "paper-mock-shandong-weifang-2026-02-first",
+            "paperTitle": "潍坊市2026届高考第一次模拟考试 英语",
+            "groupId": "group:paper-mock-shandong-weifang-2026-02-first:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-weifang-2026-02-first:reading-b:5",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 42,
+            "end": 50
+          }
+        }
+      ]
     },
     {
       "senseId": "w:material#s5",
@@ -251,6 +288,6 @@
       "reason": "专名或专业用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-28"
 }

@@ -71,7 +71,44 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:blur#e-0a5dae91dc0c5aa9",
+          "text": "As a child, I was absorbed in books until my eyes blurred.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bayi-2026-01-fifth-monthly",
+            "paperTitle": "重庆八中高2026届1月适应性月考（五）",
+            "groupId": "group:paper-mock-chongqing-bayi-2026-01-fifth-monthly:cloze",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-bayi-2026-01-fifth-monthly:cloze:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 50,
+            "end": 57
+          }
+        },
+        {
+          "exampleId": "w:blur#e-6c4e113710e1e263",
+          "text": "Snowflakes poured down like a white curtain from the leaden sky, blurring the familiar skyscraper into a ghostly haze.",
+          "source": {
+            "paperId": "paper-mock-cq-nankai-2026-04-seventh-quality-test",
+            "paperTitle": "重庆市高2026届高三第七次质量检测",
+            "groupId": "group:paper-mock-cq-nankai-2026-04-seventh-quality-test:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:writing-continuation:3",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 65,
+            "end": 73
+          }
+        }
+      ]
     },
     {
       "senseId": "w:blur#s2",
@@ -88,6 +125,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-22"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

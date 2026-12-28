@@ -63,7 +63,44 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:residential#e-9f3be6637aa3e03b",
+          "text": "The commercial, business, and residential elements of a city should not be separated out but instead be side by side, to allow for greater integration of people.",
+          "source": {
+            "paperId": "paper-gaokao-2025-eight-provinces-jan",
+            "paperTitle": "2025年高考综合改革适应性演练英语",
+            "groupId": "group:paper-gaokao-2025-eight-provinces-jan:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2025-eight-provinces-jan:reading-c:4",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 30,
+            "end": 41
+          }
+        },
+        {
+          "exampleId": "w:residential#e-7d4685e28a7d5ff5",
+          "text": "During China’s dynastic period, emperors planned the city of Beijing __56__ arranged the residential areas according to social classes.",
+          "source": {
+            "paperId": "paper-gaokao-2023-zhejiang-jan",
+            "paperTitle": "2023年1月浙江高考英语",
+            "groupId": "group:paper-gaokao-2023-zhejiang-jan:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2023-zhejiang-jan:grammar-fill:1",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 89,
+            "end": 100
+          }
+        }
+      ]
     },
     {
       "senseId": "w:residential#s2",
@@ -80,6 +117,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-22"
+  "version": 3,
+  "updatedAt": "2026-12-28"
 }

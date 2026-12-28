@@ -26,8 +26,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 2,
-  "updatedAt": "2026-12-23",
+  "version": 3,
+  "updatedAt": "2026-12-28",
   "headword": "more than",
   "senses": [
     {
@@ -37,7 +37,44 @@
       "origin": "dictionary",
       "folded": true,
       "legacySenseIds": [],
-      "examples": [],
+      "examples": [
+        {
+          "exampleId": "w:more-than#e-f2148231efb1317a",
+          "text": "And in just a few weeks, more than 300 new songs were created using her AI voice.",
+          "source": {
+            "paperId": "paper-gaokao-2026-i",
+            "paperTitle": "2026年普通高等学校招生全国统一考试（全国I卷）英语学科试题卷",
+            "groupId": "group:paper-gaokao-2026-i:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-8",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 25,
+            "end": 34
+          }
+        },
+        {
+          "exampleId": "w:more-than#e-d64ad592168826c5",
+          "text": "The results show that consumers generally trust negative reviews more than positive ones.",
+          "source": {
+            "paperId": "paper-gaokao-2026-zhejiang-jan",
+            "paperTitle": "2026年1月普通高等学校招生全国统一考试英语试卷",
+            "groupId": "group:paper-gaokao-2026-zhejiang-jan:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2026-zhejiang-jan:reading-c:3",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 65,
+            "end": 74
+          }
+        }
+      ],
       "note": "后面跟数字、数量，或 more than they needed 这样的比较。",
       "counts": {
         "gaokao": 0,
@@ -51,7 +88,44 @@
       "origin": "dictionary",
       "folded": true,
       "legacySenseIds": [],
-      "examples": [],
+      "examples": [
+        {
+          "exampleId": "w:more-than#e-faa08558ef8e2e3c",
+          "text": "This, more than a book about understanding philosophy, is a book about learning to use philosophy to improve a life.",
+          "source": {
+            "paperId": "paper-gaokao-2023-national-a",
+            "paperTitle": "2023 年普通高等学校招生全国统一考试英语（全国甲卷）",
+            "groupId": "group:paper-gaokao-2023-national-a:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2023-national-a:reading-c:4",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 6,
+            "end": 15
+          }
+        },
+        {
+          "exampleId": "w:more-than#e-2e5ad1b0c6062a14",
+          "text": "I’m more than happy to be here.",
+          "source": {
+            "paperId": "paper-gaokao-2023-zhejiang-jan",
+            "paperTitle": "2023年1月浙江高考英语",
+            "groupId": "group:paper-gaokao-2023-zhejiang-jan:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-7",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 4,
+            "end": 13
+          }
+        }
+      ],
       "counts": {
         "gaokao": 0,
         "mock": 0

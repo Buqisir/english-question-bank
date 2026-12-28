@@ -48,10 +48,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:unstable#e-e104656b25d7fc97",
+          "text": "“We can’t have the conservation movement depend only on donor-funded charity,” he says, “It not only can’t scale; it’s fundamentally unstable.”",
+          "source": {
+            "paperId": "paper-mock-zhejiang-tianyu-2025-first-semester-joint-exam",
+            "paperTitle": "2025-2026学年第一学期天域全国名校协作体联考",
+            "groupId": "group:paper-mock-zhejiang-tianyu-2025-first-semester-joint-exam:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-zhejiang-tianyu-2025-first-semester-joint-exam:reading-b:5",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 133,
+            "end": 141
+          }
+        },
+        {
+          "exampleId": "w:unstable#e-56fdd99128e78b73",
+          "text": "The fawn response involves attempts to please others in order to feel safe, a strategy often developed in childhood when facing critical or emotionally neglectful parents, or an unstable home environment.",
+          "source": {
+            "paperId": "paper-mock-cq-nankai-2025-11-third-quality-test",
+            "paperTitle": "重庆市高2026届高三第三次质量检测 英语",
+            "groupId": "group:paper-mock-cq-nankai-2025-11-third-quality-test:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-cq-nankai-2025-11-third-quality-test:reading-d:2",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 178,
+            "end": 186
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-22"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

@@ -226,7 +226,44 @@
         "mock": 32
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:quick#e-dfeee079fbb70dac",
+          "text": "A truly mature photographer understands that artistic vision requires both: the quick response to the present and the discipline to compose with care.",
+          "source": {
+            "paperId": "paper-mock-fujian-2026-01-first-quality-test",
+            "paperTitle": "福建省厦门市、龙岩市、三明市、南平市、宁德市、福州市部分学校2026届高中毕业班第一次质量检测英语",
+            "groupId": "group:paper-mock-fujian-2026-01-first-quality-test:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-2026-01-first-quality-test:reading-c:4",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 80,
+            "end": 85
+          }
+        },
+        {
+          "exampleId": "w:quick#e-f92c655b8879768c",
+          "text": "To his delight, they were both quick to support him.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-nanjing-2026-05-second-mock-exam",
+            "paperTitle": "南京市2026届高三年级第二次模拟考试英语试题",
+            "groupId": "group:paper-mock-jiangsu-nanjing-2026-05-second-mock-exam:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangsu-nanjing-2026-05-second-mock-exam:writing-continuation:3",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 31,
+            "end": 36
+          }
+        }
+      ]
     },
     {
       "senseId": "w:quick#s4",
@@ -286,8 +323,8 @@
       "reason": "历史技术用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-28",
   "relatedPhrases": [
     "w:quick-fix"
   ]

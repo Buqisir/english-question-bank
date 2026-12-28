@@ -261,7 +261,44 @@
         "mock": 5
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:oil#e-6a4e644baf4212fc",
+          "text": "Russian artists will incorporate the Chinese character Fu into their oil paintings, expressing good wishes for the Silk Road and the unity it represents.",
+          "source": {
+            "paperId": "paper-mock-anhui-hefei-2026-04-second-teaching-quality-test",
+            "paperTitle": "2026年合肥市高三第二次教学质量检测英语试卷",
+            "groupId": "group:paper-mock-anhui-hefei-2026-04-second-teaching-quality-test:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-anhui-hefei-2026-04-second-teaching-quality-test:reading-a:8",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 69,
+            "end": 72
+          }
+        },
+        {
+          "exampleId": "w:oil#e-e7cda412248da57a",
+          "text": "My father was an oil painting artist.",
+          "source": {
+            "paperId": "paper-mock-cq-nankai-2026-03-sixth-quality-test",
+            "paperTitle": "重庆市高2026届高三第六次质量检测",
+            "groupId": "group:paper-mock-cq-nankai-2026-03-sixth-quality-test:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-7",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 17,
+            "end": 20
+          }
+        }
+      ]
     },
     {
       "senseId": "w:oil#s5",
@@ -368,8 +405,8 @@
       "reason": "孤立缩写，缺乏可辨词义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-28",
   "relatedPhrases": [
     "w:oil-and-water"
   ]

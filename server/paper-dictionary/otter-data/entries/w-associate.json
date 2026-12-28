@@ -81,7 +81,44 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:associate#e-ca05681be71ff58d",
+          "text": "Pingers are also linked with an increase in bycatch of seals, which seem to associate the sound with a potential meal.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-05-tenth",
+            "paperTitle": "巴蜀中学2026届高考适应性月考卷（十）",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-05-tenth:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-d:4",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 76,
+            "end": 85
+          }
+        },
+        {
+          "exampleId": "w:associate#e-37184428cb43704f",
+          "text": "Bamboo plants are associated __67__ health, abundance and a happy home.",
+          "source": {
+            "paperId": "paper-gaokao-2020-national-ii",
+            "paperTitle": "2020年普通高等学校招生全国统一考试英语（全国Ⅱ卷）",
+            "groupId": "group:paper-gaokao-2020-national-ii:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2020-national-ii:grammar-fill:5",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 18,
+            "end": 28
+          }
+        }
+      ]
     },
     {
       "senseId": "w:associate#s2",
@@ -120,7 +157,44 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:associate#e-dbf20fd1e4af6ca4",
+          "text": "“People are stereotyping（形成刻板印象）their gendered objects in very traditional ways,” says Ashley Martin, a Stanford associate professor of organizational behavior.",
+          "source": {
+            "paperId": "paper-gaokao-2025-zhejiang-jan",
+            "paperTitle": "2025年1月普通高等学校招生全国统一考试英语",
+            "groupId": "group:paper-gaokao-2025-zhejiang-jan:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2025-zhejiang-jan:reading-d:1",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 113,
+            "end": 122
+          }
+        },
+        {
+          "exampleId": "w:associate#e-d5353c06c0c9651b",
+          "text": "Audrey Sabbagh, an associate professor at Paris City University, once asked, “Can we consider research that is not ethical from an environmental point of view to be excellent?”",
+          "source": {
+            "paperId": "paper-mock-anhui-hefei-2026-04-second-teaching-quality-test",
+            "paperTitle": "2026年合肥市高三第二次教学质量检测英语试卷",
+            "groupId": "group:paper-mock-anhui-hefei-2026-04-second-teaching-quality-test:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-anhui-hefei-2026-04-second-teaching-quality-test:reading-b:3",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 19,
+            "end": 28
+          }
+        }
+      ]
     },
     {
       "senseId": "w:associate#s-new-9c1a4e974d27d3a2",
@@ -133,10 +207,47 @@
       },
       "origin": "dictionary",
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:associate#e-4c4f8f6e9d4dc375",
+          "text": "The stereotypes commonly associated with men, such as competitiveness and dominance, are more valued than those associated with women.",
+          "source": {
+            "paperId": "paper-gaokao-2025-zhejiang-jan",
+            "paperTitle": "2025年1月普通高等学校招生全国统一考试英语",
+            "groupId": "group:paper-gaokao-2025-zhejiang-jan:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2025-zhejiang-jan:reading-d:3",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 25,
+            "end": 35
+          }
+        },
+        {
+          "exampleId": "w:associate#e-62bee8211b467983",
+          "text": "What’s more, tracking these physical root system characteristics helps scientists find genes (基因) associated with those characteristics, as well as whether multiple root characteristics are determined by the same genes or independently.",
+          "source": {
+            "paperId": "paper-gaokao-2026-zhejiang-jan",
+            "paperTitle": "2026年1月普通高等学校招生全国统一考试英语试卷",
+            "groupId": "group:paper-gaokao-2026-zhejiang-jan:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2026-zhejiang-jan:reading-d:4",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 98,
+            "end": 108
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-20"
+  "version": 3,
+  "updatedAt": "2026-12-28"
 }

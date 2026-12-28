@@ -61,10 +61,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:genetics#e-2d340a7a0e7f304a",
+          "text": "Genetics can influence how sensitive one’s TRPV1 receptors are to capsaicin.",
+          "source": {
+            "paperId": "paper-mock-cq-nankai-2026-01-fifth-quality-test",
+            "paperTitle": "重庆市高2026届高三第五次质量检测",
+            "groupId": "group:paper-mock-cq-nankai-2026-01-fifth-quality-test:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-01-fifth-quality-test:reading-d:4",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 0,
+            "end": 8
+          }
+        },
+        {
+          "exampleId": "w:genetics#e-50461d3fb93eb452",
+          "text": "However, rather than self-improvement projects, our bodies are complex ecosystems — shaped by genetics, hormones, health conditions, socioeconomic factors, medications, and emotions.",
+          "source": {
+            "paperId": "paper-mock-cq-nankai-2026-03-sixth-quality-test",
+            "paperTitle": "重庆市高2026届高三第六次质量检测",
+            "groupId": "group:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-d:5",
+              "sentence": 5
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 94,
+            "end": 102
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-27"
+  "version": 3,
+  "updatedAt": "2026-12-28"
 }

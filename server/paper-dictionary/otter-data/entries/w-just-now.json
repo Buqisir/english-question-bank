@@ -26,8 +26,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-28",
   "headword": "just now",
   "senses": [
     {
@@ -38,6 +38,42 @@
       "folded": false,
       "legacySenseIds": [],
       "examples": [
+        {
+          "exampleId": "w:just-now#e-321228d10c9922aa",
+          "text": "But the announcement said just now that it has a 30 minute delay because of the bad weather.",
+          "source": {
+            "paperId": "paper-gaokao-2020-national-ii",
+            "paperTitle": "2020年普通高等学校招生全国统一考试英语（全国Ⅱ卷）",
+            "groupId": "group:paper-gaokao-2020-national-ii:listening.short-dialogue",
+            "locator": {
+              "paragraphId": "listening-text-4",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 26,
+            "end": 34
+          }
+        },
+        {
+          "exampleId": "w:just-now#e-0383f9e4d93a8d49",
+          "text": "You were watering flowers there just now.",
+          "source": {
+            "paperId": "paper-mock-guangxi-nanning-2026-04-senior-three-teaching-quality-survey",
+            "paperTitle": "南宁市2026年4月高中毕业班教学质量调研英语试卷",
+            "groupId": "group:paper-mock-guangxi-nanning-2026-04-senior-three-teaching-quality-survey:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-7",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 32,
+            "end": 40
+          }
+        },
         {
           "exampleId": "w:just-now#e-5523b30c54c40c20",
           "text": "What did the speakers do just now?",

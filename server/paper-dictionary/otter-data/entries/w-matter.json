@@ -149,7 +149,44 @@
         "mock": 8
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:matter#e-90ef10ba005a1906",
+          "text": "Because singularities are empty points of nothingness, they contain no information, no matter and no energy.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-zhenhai-2026-05-31-gaokao-mock-test",
+            "paperTitle": "浙江省镇海中学2026年5月高三高考模拟测试英语试题（5月31日卷）",
+            "groupId": "group:paper-mock-zhejiang-zhenhai-2026-05-31-gaokao-mock-test:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-zhejiang-zhenhai-2026-05-31-gaokao-mock-test:reading-d:1",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 87,
+            "end": 93
+          }
+        },
+        {
+          "exampleId": "w:matter#e-8a28fd754cbe43fe",
+          "text": "Besides medical uses, this achievement may open the door to new physics research on air impurities and state changes of matter.",
+          "source": {
+            "paperId": "paper-mock-zj-ningbo-2026-mar",
+            "paperTitle": "宁波“十校”2026届高三3月联考",
+            "groupId": "group:paper-mock-zj-ningbo-2026-mar:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-zj-ningbo-2026-mar:reading-d:5",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 120,
+            "end": 126
+          }
+        }
+      ]
     },
     {
       "senseId": "w:matter#s3",
@@ -334,8 +371,8 @@
       "reason": "少见"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

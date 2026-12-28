@@ -26,8 +26,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-12-22",
+  "version": 2,
+  "updatedAt": "2026-12-28",
   "headword": "table tennis",
   "senses": [
     {
@@ -38,7 +38,44 @@
       "origin": "dictionary",
       "folded": true,
       "legacySenseIds": [],
-      "examples": [],
+      "examples": [
+        {
+          "exampleId": "w:table-tennis#e-2edb85eec9ca2feb",
+          "text": "Glad to know that you want to learn to play table tennis.",
+          "source": {
+            "paperId": "paper-gaokao-2025-eight-provinces-jan",
+            "paperTitle": "2025年高考综合改革适应性演练英语",
+            "groupId": "group:paper-gaokao-2025-eight-provinces-jan:writing-application",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2025-eight-provinces-jan:writing-application:8",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 44,
+            "end": 56
+          }
+        },
+        {
+          "exampleId": "w:table-tennis#e-59c1c038cda32e16",
+          "text": "I thought we were going to play table tennis with Billy and Karen.",
+          "source": {
+            "paperId": "paper-gaokao-2025-ii",
+            "paperTitle": "2025年普通高等学校招生全国统一考试（新课标Ⅱ）英语试题",
+            "groupId": "group:paper-gaokao-2025-ii:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-8",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 32,
+            "end": 44
+          }
+        }
+      ],
       "counts": {
         "gaokao": 0,
         "mock": 0

@@ -58,10 +58,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:tide#e-f3f12d8f2e1372af",
+          "text": "As the wild shrinks, zoos are increasingly being looked to as modern-day arks (方舟): the last shelter against a rising tide of extinction.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-10-second",
+            "paperTitle": "重庆市巴蜀中学校高2026届第二次质量检测",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-10-second:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-second:reading-d:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 118,
+            "end": 122
+          }
+        },
+        {
+          "exampleId": "w:tide#e-460b99974228fcf8",
+          "text": "I’ve walked along the Thames a hundred times, but the banks look different each time as the tides move to reveal or conceal (隐藏).",
+          "source": {
+            "paperId": "paper-mock-guangdong-shenzhen-2026-04-second",
+            "paperTitle": "2026年深圳市高三年级第二次调研考试英语试题",
+            "groupId": "group:paper-mock-guangdong-shenzhen-2026-04-second:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangdong-shenzhen-2026-04-second:reading-b:4",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 92,
+            "end": 97
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-22"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

@@ -68,10 +68,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:ecotourism#e-0d3484e3d920f637",
+          "text": "Ecotourism is commonly regarded as low impact（影响）travel to undisturbed places.",
+          "source": {
+            "paperId": "paper-gaokao-2021-national-b",
+            "paperTitle": "2021年普通高等学校招生全国统一考试（全国乙卷）",
+            "groupId": "group:paper-gaokao-2021-national-b:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2021-national-b:grammar-fill:1",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 0,
+            "end": 10
+          }
+        },
+        {
+          "exampleId": "w:ecotourism#e-11f6abc16428d7ba",
+          "text": "● Ecotourism, such as in Costa Rica and Malaysia, introduces people to the natural world and provides long-term income to local people and governments.",
+          "source": {
+            "paperId": "paper-hz-2026-apr-gaosan-quality",
+            "paperTitle": "2025学年第二学期杭州市高三年级教学质量检测",
+            "groupId": "group:paper-hz-2026-apr-gaosan-quality:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-hz-2026-apr-gaosan-quality:reading-a:4",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 2,
+            "end": 12
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-23"
+  "version": 3,
+  "updatedAt": "2026-12-28"
 }

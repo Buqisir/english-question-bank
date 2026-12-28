@@ -26,8 +26,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-28",
   "headword": "not bad",
   "senses": [
     {
@@ -39,7 +39,44 @@
       "legacySenseIds": [
         "w:bad#s9"
       ],
-      "examples": [],
+      "examples": [
+        {
+          "exampleId": "w:not-bad#e-b1afd065b6c0863a",
+          "text": "It’s not that cheap but sounds not bad.",
+          "source": {
+            "paperId": "paper-mock-liaoning-shenyang-2025-04-northeast-joint",
+            "paperTitle": "2025年东北三省四市教研联合体高考模拟考试（沈阳版）",
+            "groupId": "group:paper-mock-liaoning-shenyang-2025-04-northeast-joint:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-8",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 31,
+            "end": 38
+          }
+        },
+        {
+          "exampleId": "w:not-bad#e-730a3c5984f90c47",
+          "text": "We collected 18 kilos of paper last week, not bad.",
+          "source": {
+            "paperId": "paper-mock-zj-wenzhou-2026-m1",
+            "paperTitle": "温州市普通高中2026届高三第一次适应性考试",
+            "groupId": "group:paper-mock-zj-wenzhou-2026-m1:listening.short-dialogue",
+            "locator": {
+              "paragraphId": "listening-text-5",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 42,
+            "end": 49
+          }
+        }
+      ],
       "counts": {
         "gaokao": 0,
         "mock": 0

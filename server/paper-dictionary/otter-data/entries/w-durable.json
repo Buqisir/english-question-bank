@@ -48,10 +48,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:durable#e-5472a99259f5fb67",
+          "text": "By developing “future-proof” skills – often called durable and soft skills – you can establish yourself as an irreplaceable professional in a competitive, tech-driven market.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bayi-2026-01-fifth-monthly",
+            "paperTitle": "重庆八中高2026届1月适应性月考（五）",
+            "groupId": "group:paper-mock-chongqing-bayi-2026-01-fifth-monthly:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-bayi-2026-01-fifth-monthly:seven-choices:2",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 51,
+            "end": 58
+          }
+        },
+        {
+          "exampleId": "w:durable#e-031503990265ffe3",
+          "text": "Recovered plastics find new life in durable products, while glass is processed into building materials.",
+          "source": {
+            "paperId": "paper-mock-fujian-quanzhou-2026-03-first-simulation-exam",
+            "paperTitle": "泉州市2026届高中毕业班模拟考试（一）高三英语",
+            "groupId": "group:paper-mock-fujian-quanzhou-2026-03-first-simulation-exam:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-quanzhou-2026-03-first-simulation-exam:reading-a:4",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 36,
+            "end": 43
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-22"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

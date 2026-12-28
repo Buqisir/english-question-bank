@@ -48,10 +48,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:automated#e-166bdd1cdc80fd93",
+          "text": "Because the system is automated, it significantly reduces the amount of water needed to grow plants.",
+          "source": {
+            "paperId": "paper-gaokao-2024-ii",
+            "paperTitle": "2024年普通高等学校招生全国统一考试英语（新课标II卷）",
+            "groupId": "group:paper-gaokao-2024-ii:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2024-ii:reading-c:3",
+              "sentence": 4
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 22,
+            "end": 31
+          }
+        },
+        {
+          "exampleId": "w:automated#e-2a35c14669740a90",
+          "text": "Passkey Adoption: Replace traditional passwords with biometric passkeys (fingerprint/face ID), which can block 80% of automated cyberattack attempts.",
+          "source": {
+            "paperId": "paper-mock-fujian-putian-2026-03-second-quality-test",
+            "paperTitle": "莆田市2026届高中毕业班第二次质量调研测试试卷 英语试题卷",
+            "groupId": "group:paper-mock-fujian-putian-2026-03-second-quality-test:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-putian-2026-03-second-quality-test:reading-a:13",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 118,
+            "end": 127
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-22"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

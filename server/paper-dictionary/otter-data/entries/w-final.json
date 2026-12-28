@@ -145,6 +145,42 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:final#e-575c009fd008c8c9",
+          "text": "I will call you back in a couple of days about our final decision.",
+          "source": {
+            "paperId": "paper-gaokao-2020-zhejiang-jan",
+            "paperTitle": "2020 年 1 月浙江高考英语",
+            "groupId": "group:paper-gaokao-2020-zhejiang-jan:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-9",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 51,
+            "end": 56
+          }
+        },
+        {
+          "exampleId": "w:final#e-183a3c6fcccbb18a",
+          "text": "The combination of topic choice and a final published magazine greatly improves my students’ investment in their writing all semester long.",
+          "source": {
+            "paperId": "paper-mock-fujian-fuzhou-2026-05-senior-three-quality-test",
+            "paperTitle": "2025-2026学年福州市高三年级五月质量检测英语试题",
+            "groupId": "group:paper-mock-fujian-fuzhou-2026-05-senior-three-quality-test:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-fuzhou-2026-05-senior-three-quality-test:reading-b:2",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 38,
+            "end": 43
+          }
+        },
+        {
           "exampleId": "w:final#e-f9d1a646b58d17c3",
           "text": "What is Bob’s final decision?",
           "source": {
@@ -259,8 +295,8 @@
       "reason": "g5 是 finally 的非标准写法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-28",
   "relatedPhrases": [
     "w:final-say"
   ]

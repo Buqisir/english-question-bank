@@ -69,7 +69,44 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:conserve#e-7390bcf076e80a22",
+          "text": "In a matrix garden, plants with similar cultural needs are grouped so that they will grow together above and below ground, forming a cooperative ecosystem that conserves water and discourages weeds.",
+          "source": {
+            "paperId": "paper-gaokao-2025-zhejiang-jan",
+            "paperTitle": "2025年1月普通高等学校招生全国统一考试英语",
+            "groupId": "group:paper-gaokao-2025-zhejiang-jan:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2025-zhejiang-jan:reading-c:2",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 160,
+            "end": 169
+          }
+        },
+        {
+          "exampleId": "w:conserve#e-fb59c630273106d7",
+          "text": "Such conserved features are collectively called an asteroid’s orbital elements.",
+          "source": {
+            "paperId": "paper-mock-shandong-jining-2026-03-first",
+            "paperTitle": "济宁市2026年高考第一次模拟考试英语试题",
+            "groupId": "group:paper-mock-shandong-jining-2026-03-first:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-jining-2026-03-first:reading-d:3",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 5,
+            "end": 14
+          }
+        }
+      ]
     },
     {
       "senseId": "w:conserve#s2",
@@ -82,10 +119,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:conserve#e-0572c7c28d5b3618",
+          "text": "Measures must be taken to not only conserve ecosystems, but also sustain livelihoods and ensure food security.",
+          "source": {
+            "paperId": "paper-gaokao-2023-four-provinces-feb",
+            "paperTitle": "2023年2月四省联考英语",
+            "groupId": "group:paper-gaokao-2023-four-provinces-feb:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2023-four-provinces-feb:seven-choices:6",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 42,
+            "end": 50
+          }
+        },
+        {
+          "exampleId": "w:conserve#e-42e58b97598d7847",
+          "text": "Conserving those and other species, she says, requires not just saving habitat but also winning hearts and minds.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-nantong-2026-05-third-survey-test",
+            "paperTitle": "南通市2026届高三第三次调研测试 英语试题",
+            "groupId": "group:paper-mock-jiangsu-nantong-2026-05-third-survey-test:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangsu-nantong-2026-05-third-survey-test:reading-b:2",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 0,
+            "end": 10
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-16"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

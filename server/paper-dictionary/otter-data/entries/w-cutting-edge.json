@@ -35,8 +35,8 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-12-11",
+  "version": 2,
+  "updatedAt": "2026-12-28",
   "headword": "cutting edge",
   "senses": [
     {
@@ -50,7 +50,44 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:cutting-edge#e-0b9ceeff16386047",
+          "text": "“The exhibition brings together Go culture, cutting-edge technology and contemporary art,” says Tu.",
+          "source": {
+            "paperId": "paper-gaokao-2025-i",
+            "paperTitle": "2025年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2025-i:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2025-i:grammar-fill:3",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 44,
+            "end": 56
+          }
+        },
+        {
+          "exampleId": "w:cutting-edge#e-2859e339220a2ac4",
+          "text": "Various fields, from healthcare and education to business and industry, rely on human workers to generate cutting-edge ideas, analyze facts, evaluate solutions, and make strategic choices.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bayi-2026-01-fifth-monthly",
+            "paperTitle": "重庆八中高2026届1月适应性月考（五）",
+            "groupId": "group:paper-mock-chongqing-bayi-2026-01-fifth-monthly:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-bayi-2026-01-fifth-monthly:seven-choices:4",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 106,
+            "end": 118
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],

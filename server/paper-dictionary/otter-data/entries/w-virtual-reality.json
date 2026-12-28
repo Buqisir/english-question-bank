@@ -26,8 +26,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-12-22",
+  "version": 2,
+  "updatedAt": "2026-12-28",
   "headword": "virtual reality",
   "senses": [
     {
@@ -37,7 +37,44 @@
       "origin": "dictionary",
       "folded": true,
       "legacySenseIds": [],
-      "examples": [],
+      "examples": [
+        {
+          "exampleId": "w:virtual-reality#e-08e83d775e9a0b34",
+          "text": "Still, integrating advanced technologies such as artificial intelligence and virtual reality could further refine the digital travel experience and attract new customers.",
+          "source": {
+            "paperId": "paper-mock-guangdong-foshan-2026-01-first",
+            "paperTitle": "2025~2026学年佛山市普通高中教学质量检测（一）英语试题",
+            "groupId": "group:paper-mock-guangdong-foshan-2026-01-first:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangdong-foshan-2026-01-first:reading-a:8",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 77,
+            "end": 92
+          }
+        },
+        {
+          "exampleId": "w:virtual-reality#e-2cbf8f2c764dfccb",
+          "text": "Virtual reality will undoubtedly continue to evolve, enriching how we preview journeys and imagine distant worlds.",
+          "source": {
+            "paperId": "paper-mock-guangdong-shenzhen-2026-03-first",
+            "paperTitle": "2026年深圳市高三年级第一次调研考试英语",
+            "groupId": "group:paper-mock-guangdong-shenzhen-2026-03-first:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangdong-shenzhen-2026-03-first:seven-choices:5",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 0,
+            "end": 15
+          }
+        }
+      ],
       "counts": {
         "gaokao": 0,
         "mock": 0

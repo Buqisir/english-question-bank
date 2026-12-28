@@ -26,8 +26,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 2,
-  "updatedAt": "2026-12-13",
+  "version": 3,
+  "updatedAt": "2026-12-28",
   "headword": "on earth",
   "senses": [
     {
@@ -57,7 +57,44 @@
       },
       "origin": "dictionary",
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:on-earth#e-d602808fb32f8156",
+          "text": "In the race to document the species on Earth before they go extinct, researchers and citizen scientists have collected billions of records.",
+          "source": {
+            "paperId": "paper-gaokao-2024-i",
+            "paperTitle": "2024年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2024-i:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2024-i:reading-d:1",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 36,
+            "end": 44
+          }
+        },
+        {
+          "exampleId": "w:on-earth#e-2ec4ac430b424b37",
+          "text": "“Life on Earth is kind of a box of spare parts for the inventor,” he says.",
+          "source": {
+            "paperId": "paper-gaokao-2023-i",
+            "paperTitle": "2023年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2023-i:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2023-i:reading-b:6",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 6,
+            "end": 14
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],

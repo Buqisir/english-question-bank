@@ -325,7 +325,44 @@
       },
       "origin": "dictionary",
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:attach#e-9fb2976d6dba4979",
+          "text": "High levels of knowledge can make people too attached to traditional ways of viewing problems across fields the arts, sciences, and politics.",
+          "source": {
+            "paperId": "paper-gaokao-2022-zhejiang-jun",
+            "paperTitle": "2022 年 6 月浙江高考英语",
+            "groupId": "group:paper-gaokao-2022-zhejiang-jun:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2022-zhejiang-jun:reading-c:2",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 45,
+            "end": 53
+          }
+        },
+        {
+          "exampleId": "w:attach#e-2ebdbe4e8593b1e1",
+          "text": "How attached are you to your landline?",
+          "source": {
+            "paperId": "paper-gaokao-2021-national-b",
+            "paperTitle": "2021年普通高等学校招生全国统一考试（全国乙卷）",
+            "groupId": "group:paper-gaokao-2021-national-b:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2021-national-b:reading-b:7",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 4,
+            "end": 12
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [
@@ -334,6 +371,6 @@
       "reason": "法律专门义。"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-12-20"
+  "version": 4,
+  "updatedAt": "2026-12-28"
 }

@@ -201,7 +201,44 @@
         "mock": 8
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:image#e-d654d035a3f3e4b7",
+          "text": "At night, images rise uninvited: loved ones long gone, gods who speak in riddles, beasts both feared and admired, and journeys across impossible places.",
+          "source": {
+            "paperId": "paper-mock-fujian-prestigious-schools-2026-02-entrance-exam",
+            "paperTitle": "福建名校联盟全国优质校2026届高三二月大联考英语试题",
+            "groupId": "group:paper-mock-fujian-prestigious-schools-2026-02-entrance-exam:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-prestigious-schools-2026-02-entrance-exam:seven-choices:1",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 10,
+            "end": 16
+          }
+        },
+        {
+          "exampleId": "w:image#e-926af4b31267e14a",
+          "text": "Could their recall come together as smells rather than images?",
+          "source": {
+            "paperId": "paper-mock-jiangsu-changzhou-2026-01-senior-three-first-semester-final-survey",
+            "paperTitle": "常州市2025-2026学年第一学期高三期末质量调研 英语",
+            "groupId": "group:paper-mock-jiangsu-changzhou-2026-01-senior-three-first-semester-final-survey:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangsu-changzhou-2026-01-senior-three-first-semester-final-survey:reading-c:18",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 55,
+            "end": 61
+          }
+        }
+      ]
     },
     {
       "senseId": "w:image#s4",
@@ -264,6 +301,6 @@
       "reason": "衍生词或行业术语"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-28"
 }

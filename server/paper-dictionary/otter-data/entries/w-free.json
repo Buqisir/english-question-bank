@@ -175,6 +175,42 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:free#e-9edc354b64da9e39",
+          "text": "Are you free this Friday night, Ashley?",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-03-seventh",
+            "paperTitle": "巴蜀中学2026届高考适应性月考卷（七）",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-03-seventh:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-8",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 8,
+            "end": 12
+          }
+        },
+        {
+          "exampleId": "w:free#e-997313588849df0e",
+          "text": "Now that you’re free in the evenings, Daniel, why don’t you join our sports club?",
+          "source": {
+            "paperId": "paper-mock-hebei-shijiazhuang-2026-03-first-teaching-quality-test",
+            "paperTitle": "2026届石家庄市普通高中学校毕业年级教学质量检测（一）英语试题",
+            "groupId": "group:paper-mock-hebei-shijiazhuang-2026-03-first-teaching-quality-test:listening.short-dialogue",
+            "locator": {
+              "paragraphId": "listening-text-3",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 16,
+            "end": 20
+          }
+        },
+        {
           "exampleId": "w:free#e-f15cb249ed1ec340",
           "text": "Which course can you take if you are free only in June?",
           "source": {
@@ -590,8 +626,8 @@
       "reason": "数学术语"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

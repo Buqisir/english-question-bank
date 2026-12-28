@@ -63,10 +63,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:large-scale#e-2e12dd89b206481e",
+          "text": "Renewable energy-powered electrolysis is a promising method for producing “green” hydrogen, but freshwater shortage may stop large-scale expansion.",
+          "source": {
+            "paperId": "paper-mock-henan-zhengzhou-2026-04-second",
+            "paperTitle": "郑州市2026年高中毕业年级第二次质量预测英语试题",
+            "groupId": "group:paper-mock-henan-zhengzhou-2026-04-second:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-henan-zhengzhou-2026-04-second:reading-d:2",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 125,
+            "end": 136
+          }
+        },
+        {
+          "exampleId": "w:large-scale#e-b7b5d8dececbc9a4",
+          "text": "Van Gogh: The Immersive Experience is a large-scale digital art exhibition that brings the Post-Impressionist master’s works to life through projections, sound and interactive technology.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-2026-03-senior-three-march-survey",
+            "paperTitle": "江苏省部分学校 2025-2026 学年高三年级 3 月调研考试",
+            "groupId": "group:paper-mock-jiangsu-2026-03-senior-three-march-survey:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangsu-2026-03-senior-three-march-survey:reading-a:3",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 40,
+            "end": 51
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

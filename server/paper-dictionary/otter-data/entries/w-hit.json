@@ -460,7 +460,44 @@
         "mock": 16
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:hit#e-10b8071ba865c059",
+          "text": "Now let’s play one of her greatest hits – Show Me Your Love.",
+          "source": {
+            "paperId": "paper-gaokao-2026-i",
+            "paperTitle": "2026年普通高等学校招生全国统一考试（全国I卷）英语学科试题卷",
+            "groupId": "group:paper-gaokao-2026-i:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-8",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 35,
+            "end": 39
+          }
+        },
+        {
+          "exampleId": "w:hit#e-401f014fc977bdb2",
+          "text": "I’m speaking with Chen Hui, a student whose graduation video in London has recently become a hit.",
+          "source": {
+            "paperId": "paper-mock-fujian-2026-04-provincial-quality-test-a1",
+            "paperTitle": "福建省2026届高中毕业班适应性考试英语（A1 组合版）",
+            "groupId": "group:paper-mock-fujian-2026-04-provincial-quality-test-a1:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-8",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 93,
+            "end": 96
+          }
+        }
+      ]
     },
     {
       "senseId": "w:hit#s11",
@@ -804,8 +841,8 @@
       "reason": "俚语或体育专门用法"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-23",
+  "version": 5,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

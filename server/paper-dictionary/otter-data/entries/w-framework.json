@@ -57,7 +57,44 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:framework#e-284032bc6beaf810",
+          "text": "Large language models process information at massive scales and match humans on many tasks, but they are stuck in computational frameworks.",
+          "source": {
+            "paperId": "paper-mock-fujian-2026-04-provincial-quality-test-a1",
+            "paperTitle": "福建省2026届高中毕业班适应性考试英语（A1 组合版）",
+            "groupId": "group:paper-mock-fujian-2026-04-provincial-quality-test-a1:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a1:reading-c:3",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 128,
+            "end": 138
+          }
+        },
+        {
+          "exampleId": "w:framework#e-88d2ec52cfaabf37",
+          "text": "In a recent paper, Spiess outlines a conceptual(概念的) design framework modeling how humans respond to algorithmic recommendations – and presents a different approach to building AI tools.",
+          "source": {
+            "paperId": "paper-mock-fujian-putian-2026-01-first-quality-test",
+            "paperTitle": "莆田市2026届高中毕业班第一次质量检测 英语",
+            "groupId": "group:paper-mock-fujian-putian-2026-01-first-quality-test:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-putian-2026-01-first-quality-test:reading-c:4",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 60,
+            "end": 69
+          }
+        }
+      ]
     },
     {
       "senseId": "w:framework#s2",
@@ -74,8 +111,8 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-10",
+  "version": 2,
+  "updatedAt": "2026-12-28",
   "relatedPhrases": [
     "w:theoretical-framework"
   ]

@@ -357,7 +357,44 @@
       },
       "origin": "dictionary",
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:extend#e-c3db60f3ca62d11a",
+          "text": "In others, it can accompany anxiety, where the body stays in an extended state of hyperarousal (反应过度), leading to shutdown or withdrawal.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-11-fourth",
+            "paperTitle": "巴蜀中学2026届高考适应性月考卷（四）英语",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices:2",
+              "sentence": 5
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 64,
+            "end": 72
+          }
+        },
+        {
+          "exampleId": "w:extend#e-f05a1eea67ad4caf",
+          "text": "Americans move frequently and live far from extended families, weakening social ties.",
+          "source": {
+            "paperId": "paper-mock-zj-shaoxing-2026-apr-m181",
+            "paperTitle": "浙江省高考科目考试绍兴市适应性试卷（2026年4月）",
+            "groupId": "group:paper-mock-zj-shaoxing-2026-apr-m181:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-zj-shaoxing-2026-apr-m181:reading-c:5",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 44,
+            "end": 52
+          }
+        }
+      ]
     },
     {
       "senseId": "w:extend#s-new-daf80023138d041d",
@@ -380,6 +417,6 @@
       "reason": "法律专门义"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-23"
+  "version": 5,
+  "updatedAt": "2026-12-28"
 }

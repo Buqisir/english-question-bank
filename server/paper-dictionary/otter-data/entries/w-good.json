@@ -972,7 +972,44 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:good#e-7f0f9efd7e38c780",
+          "text": "But scientists say these breaks will do you good.",
+          "source": {
+            "paperId": "paper-mock-henan-four-cities-2026-01",
+            "paperTitle": "河南省洛阳、许昌、平顶山、济源四市2025—2026学年高三年级第二次质量检测英语试题",
+            "groupId": "group:paper-mock-henan-four-cities-2026-01:listening.short-dialogue",
+            "locator": {
+              "paragraphId": "listening-text-2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 44,
+            "end": 48
+          }
+        },
+        {
+          "exampleId": "w:good#e-2e58bfda79e8651e",
+          "text": "Many of his stories feature a brilliant but mad scientist whose inventions ultimately bring more harm than good.",
+          "source": {
+            "paperId": "paper-mock-guangdong-shenzhen-2025-02-first",
+            "paperTitle": "2025年深圳市高三年级第一次调研考试英语",
+            "groupId": "group:paper-mock-guangdong-shenzhen-2025-02-first:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangdong-shenzhen-2025-02-first:reading-b:5",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 107,
+            "end": 111
+          }
+        }
+      ]
     },
     {
       "senseId": "w:good#s18",
@@ -1007,8 +1044,8 @@
       "reason": "姓氏专名，g110、g111 留空"
     }
   ],
-  "version": 5,
-  "updatedAt": "2026-12-27",
+  "version": 6,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

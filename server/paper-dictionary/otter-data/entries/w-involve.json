@@ -256,7 +256,44 @@
       },
       "origin": "dictionary",
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:involve#e-14a2fe4b59a1647b",
+          "text": "“The way they demonstrated how microplastics were trapped through the boiling process was nice,” Caroline Gauchotte-Lindsay, an environmental engineer at the University of Glasgow in Scotland who was not involved in the research, tells New Scientist.",
+          "source": {
+            "paperId": "paper-gaokao-2025-i",
+            "paperTitle": "2025年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2025-i:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2025-i:reading-d:5",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 204,
+            "end": 212
+          }
+        },
+        {
+          "exampleId": "w:involve#e-f77c97fb1244b663",
+          "text": "Neither Smallwood nor Demertzi was involved in the new study.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-10-second",
+            "paperTitle": "重庆市巴蜀中学校高2026届第二次质量检测",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-10-second:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-second:reading-c:12",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 35,
+            "end": 43
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [
@@ -265,6 +302,6 @@
       "reason": "旧义或专门用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-12-20"
+  "version": 4,
+  "updatedAt": "2026-12-28"
 }

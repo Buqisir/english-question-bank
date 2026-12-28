@@ -31,8 +31,8 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-28",
   "headword": "small talk",
   "senses": [
     {
@@ -46,6 +46,42 @@
         "w:talk#s7"
       ],
       "examples": [
+        {
+          "exampleId": "w:small-talk#e-1ea0367b26691aa7",
+          "text": "Today, I’m going to talk about small talk.",
+          "source": {
+            "paperId": "paper-gaokao-2020-national-ii",
+            "paperTitle": "2020年普通高等学校招生全国统一考试英语（全国Ⅱ卷）",
+            "groupId": "group:paper-gaokao-2020-national-ii:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-10",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 31,
+            "end": 41
+          }
+        },
+        {
+          "exampleId": "w:small-talk#e-effb390d79aadfec",
+          "text": "Small talk is a social custom, not an invitation for deep disclosure.”",
+          "source": {
+            "paperId": "paper-mock-hubei-wuchang-2026-05",
+            "paperTitle": "武汉市武昌区2026届高三年级5月质量检测英语试题",
+            "groupId": "group:paper-mock-hubei-wuchang-2026-05:cloze",
+            "locator": {
+              "paragraphId": "block:paper-mock-hubei-wuchang-2026-05:cloze:4",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 0,
+            "end": 10
+          }
+        },
         {
           "exampleId": "w:small-talk#e-676f6d20a759b73b",
           "text": "Who would like to make small talk according to the speaker?",

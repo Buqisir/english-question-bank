@@ -76,7 +76,44 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:brightness#e-392c97f917edfacf",
+          "text": "If we shine lights down at the ground instead of up into the sky, and use lower brightness levels, we can preserve the beauty of the night sky.",
+          "source": {
+            "paperId": "paper-gaokao-2025-eight-provinces-jan",
+            "paperTitle": "2025年高考综合改革适应性演练英语",
+            "groupId": "group:paper-gaokao-2025-eight-provinces-jan:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-8",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 80,
+            "end": 90
+          }
+        },
+        {
+          "exampleId": "w:brightness#e-e886285e8d65bfe0",
+          "text": "• Stepless dimming (10%-100%): Adjust brightness smoothly with a one-touch control.",
+          "source": {
+            "paperId": "paper-mock-fujian-fuzhou-2026-05-senior-three-quality-test",
+            "paperTitle": "2025-2026学年福州市高三年级五月质量检测英语试题",
+            "groupId": "group:paper-mock-fujian-fuzhou-2026-05-senior-three-quality-test:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-fuzhou-2026-05-senior-three-quality-test:reading-a:4",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 38,
+            "end": 48
+          }
+        }
+      ]
     },
     {
       "senseId": "w:brightness#s3",
@@ -93,6 +130,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-27"
+  "version": 3,
+  "updatedAt": "2026-12-28"
 }

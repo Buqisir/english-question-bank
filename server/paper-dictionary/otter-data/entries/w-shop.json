@@ -220,7 +220,44 @@
         "mock": 4
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:shop#e-d36705e013789afa",
+          "text": "At a small shop outside Abilene, seventeen-year-old Carter Hill rolled in his grandfather’s 1974 Chevy that hadn’t run since spring.",
+          "source": {
+            "paperId": "paper-mock-jiangxi-ganzhou-2026-03-baseline-exam",
+            "paperTitle": "赣州市2026年高三年级摸底考试英语试题",
+            "groupId": "group:paper-mock-jiangxi-ganzhou-2026-03-baseline-exam:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangxi-ganzhou-2026-03-baseline-exam:reading-b:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 11,
+            "end": 15
+          }
+        },
+        {
+          "exampleId": "w:shop#e-b8436ace963f1397",
+          "text": "This facility is one of the only remaining publicly funded shops for musical instruments in the country.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-yancheng-2025-11-senior-three-first-semester-midterm-exam",
+            "paperTitle": "盐城市2025/2026学年度高三第一学期期中考试 英语",
+            "groupId": "group:paper-mock-jiangsu-yancheng-2025-11-senior-three-first-semester-midterm-exam:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangsu-yancheng-2025-11-senior-three-first-semester-midterm-exam:reading-b:1",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 59,
+            "end": 64
+          }
+        }
+      ]
     },
     {
       "senseId": "w:shop#s4",
@@ -272,8 +309,8 @@
       "reason": "网络俚语、旧式喊语或专名"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

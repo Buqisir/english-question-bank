@@ -37,8 +37,8 @@
       ]
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-12-23",
+  "version": 2,
+  "updatedAt": "2026-12-28",
   "headword": "control group",
   "senses": [
     {
@@ -48,7 +48,44 @@
       "origin": "dictionary",
       "folded": true,
       "legacySenseIds": [],
-      "examples": [],
+      "examples": [
+        {
+          "exampleId": "w:control-group#e-e5df7dbbd5f4689b",
+          "text": "Across all participants, those in the beauty group scored almost 14% higher on average than the control group in abstract thinking.",
+          "source": {
+            "paperId": "paper-gaokao-2026-i",
+            "paperTitle": "2026年普通高等学校招生全国统一考试（全国I卷）英语学科试题卷",
+            "groupId": "group:paper-gaokao-2026-i:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2026-i:reading-d:3",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 96,
+            "end": 109
+          }
+        },
+        {
+          "exampleId": "w:control-group#e-4f06e35807f201c2",
+          "text": "Birds that were given this drug five hours before the normal lights-on time woke up more quickly and began singing earlier than those in the control group.",
+          "source": {
+            "paperId": "paper-mock-anhui-jiangnan-ten-schools-2026-march-senior-three-comprehensive-quality-test",
+            "paperTitle": "「江南十校」2026届高三综合素质检测英语试题卷",
+            "groupId": "group:paper-mock-anhui-jiangnan-ten-schools-2026-march-senior-three-comprehensive-quality-test:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-anhui-jiangnan-ten-schools-2026-march-senior-three-comprehensive-quality-test:reading-c:4",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 141,
+            "end": 154
+          }
+        }
+      ],
       "counts": {
         "gaokao": 0,
         "mock": 0

@@ -375,7 +375,44 @@
       },
       "origin": "dictionary",
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:wind#e-3b0f7904da68e8ec",
+          "text": "The garden also contains a winding path that guides visitors through the twelve regions of the Silk Road.",
+          "source": {
+            "paperId": "paper-gaokao-2024-i",
+            "paperTitle": "2024年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2024-i:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2024-i:grammar-fill:3",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 27,
+            "end": 34
+          }
+        },
+        {
+          "exampleId": "w:wind#e-4736a1705cbf11c9",
+          "text": "As the song goes, this long and winding road “will never disappear”, and it will always stick in the visitor’s memory.",
+          "source": {
+            "paperId": "paper-gaokao-2021-i",
+            "paperTitle": "2021年普通高等学校招生全国统一考试英语",
+            "groupId": "group:paper-gaokao-2021-i:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2021-i:grammar-fill:4",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 32,
+            "end": 39
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [
@@ -384,8 +421,8 @@
       "reason": "历史或专门用法"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-20",
+  "version": 5,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

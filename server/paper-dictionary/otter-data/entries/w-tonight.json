@@ -55,6 +55,42 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:tonight#e-0749b1d932982ea2",
+          "text": "What are we having for dinner tonight, Jane?",
+          "source": {
+            "paperId": "paper-gaokao-2021-zhejiang-jan",
+            "paperTitle": "2021 年 1 月浙江高考英语",
+            "groupId": "group:paper-gaokao-2021-zhejiang-jan:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-6",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 30,
+            "end": 37
+          }
+        },
+        {
+          "exampleId": "w:tonight#e-314db72f545efe3d",
+          "text": "But tonight we have an equally well-known person who disagrees with such ideas.",
+          "source": {
+            "paperId": "paper-gaokao-2020-zhejiang-jan",
+            "paperTitle": "2020 年 1 月浙江高考英语",
+            "groupId": "group:paper-gaokao-2020-zhejiang-jan:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-10",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 4,
+            "end": 11
+          }
+        },
+        {
           "exampleId": "w:tonight#e-2058181ce4b715c7",
           "text": "What will the speakers do tonight?",
           "source": {
@@ -120,6 +156,6 @@
       "reason": "古旧用法"
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

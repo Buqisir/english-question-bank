@@ -210,7 +210,44 @@
         "mock": 17
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:dive#e-d85c91277b5fadf1",
+          "text": "I’m thinking of deep-sea diving in Australia.",
+          "source": {
+            "paperId": "paper-gaokao-2021-i",
+            "paperTitle": "2021年普通高等学校招生全国统一考试英语",
+            "groupId": "group:paper-gaokao-2021-i:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-8",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 25,
+            "end": 31
+          }
+        },
+        {
+          "exampleId": "w:dive#e-d231dc1c354b71b8",
+          "text": "It has one of the new memory sticks and a protective case for filming underwater so you can take it when you go diving.",
+          "source": {
+            "paperId": "paper-gaokao-2020-national-ii",
+            "paperTitle": "2020年普通高等学校招生全国统一考试英语（全国Ⅱ卷）",
+            "groupId": "group:paper-gaokao-2020-national-ii:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-8",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 112,
+            "end": 118
+          }
+        }
+      ]
     },
     {
       "senseId": "w:dive#s5",
@@ -279,8 +316,8 @@
       "reason": "俚语、体育专门用法或旧拼写"
     }
   ],
-  "version": 5,
-  "updatedAt": "2026-12-23",
+  "version": 6,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

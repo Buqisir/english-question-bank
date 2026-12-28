@@ -368,7 +368,26 @@
         "mock": 1
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:order#e-6854c91c9f7a4827",
+          "text": "The stone tablet records Emperor Wenzong’s order at the time to rebuild an ancestral hall inside the temple.",
+          "source": {
+            "paperId": "paper-mock-shandong-jiuwu-2026-oct-quality",
+            "paperTitle": "九五高中协作体2026届高三年级10月质量检测（九五联考）英语",
+            "groupId": "group:paper-mock-shandong-jiuwu-2026-oct-quality:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-10",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 43,
+            "end": 48
+          }
+        }
+      ]
     },
     {
       "senseId": "w:order#s6",
@@ -381,7 +400,44 @@
         "mock": 5
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:order#e-5a7de35968eed5a0",
+          "text": "More than 600 years ago, Emperor Yongle of the Ming Dynasty ordered the creation of the Yongle Dadian.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-nanjing-yancheng-2026-03-first",
+            "paperTitle": "南京市、盐城市2026届高三年级第一次模拟考试英语试题",
+            "groupId": "group:paper-mock-jiangsu-nanjing-yancheng-2026-03-first:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-10",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 60,
+            "end": 67
+          }
+        },
+        {
+          "exampleId": "w:order#e-080710eec4431444",
+          "text": "The doctors there ordered a plastic body cast (全身石膏) to be made for me.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-hangzhou-no2-2025-10-adaptability",
+            "paperTitle": "杭州第二中学2025年10月高三年级适应性检测英语试题",
+            "groupId": "group:paper-mock-zhejiang-hangzhou-no2-2025-10-adaptability:cloze",
+            "locator": {
+              "paragraphId": "block:paper-mock-zhejiang-hangzhou-no2-2025-10-adaptability:cloze:3",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 18,
+            "end": 25
+          }
+        }
+      ]
     },
     {
       "senseId": "w:order#s10",
@@ -443,8 +499,8 @@
       "reason": "缺语境"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

@@ -328,7 +328,44 @@
         "mock": 1
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:change#e-05093d94927ca8ce",
+          "text": "Excuse me, do you have change for a ten?",
+          "source": {
+            "paperId": "paper-mock-anhui-six-schools-2025-02-spring-quality-test",
+            "paperTitle": "安徽六校2025年春季素质检测考试高三年级英语试题",
+            "groupId": "group:paper-mock-anhui-six-schools-2025-02-spring-quality-test:listening.short-dialogue",
+            "locator": {
+              "paragraphId": "listening-text-3",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 23,
+            "end": 29
+          }
+        },
+        {
+          "exampleId": "w:change#e-dfdd2278fbe20b1e",
+          "text": "When he was handed over in change, shoppers waved him away with “Keep the penny”.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-10-fifth",
+            "paperTitle": "巴蜀中学2026届高考适应性月考卷（五）",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-10-fifth:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-d:3",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 27,
+            "end": 33
+          }
+        }
+      ]
     },
     {
       "senseId": "w:change#s8",
@@ -350,8 +387,8 @@
       "reason": "运动、音乐专门用法或旧义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

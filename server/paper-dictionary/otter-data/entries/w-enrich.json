@@ -85,7 +85,44 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:enrich#e-0282f4dce6fbbf67",
+          "text": "Such a complex but ultimately enriching set of encounters helps individuals know their neighbors and neighbourhood better.",
+          "source": {
+            "paperId": "paper-gaokao-2025-eight-provinces-jan",
+            "paperTitle": "2025年高考综合改革适应性演练英语",
+            "groupId": "group:paper-gaokao-2025-eight-provinces-jan:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2025-eight-provinces-jan:reading-c:3",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 30,
+            "end": 39
+          }
+        },
+        {
+          "exampleId": "w:enrich#e-fad0fdf27e072848",
+          "text": "Dr Susanne Shultz, an evolutionary biologist from the University of Manchester, said the study was praiseworthy in seeking to enrich our knowledge of the evolution of human language.",
+          "source": {
+            "paperId": "paper-gaokao-2021-zhejiang-jan",
+            "paperTitle": "2021 年 1 月浙江高考英语",
+            "groupId": "group:paper-gaokao-2021-zhejiang-jan:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2021-zhejiang-jan:reading-c:6",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 126,
+            "end": 132
+          }
+        }
+      ]
     },
     {
       "senseId": "w:enrich#s2",
@@ -102,6 +139,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

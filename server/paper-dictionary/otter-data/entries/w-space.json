@@ -629,7 +629,44 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:space#e-ad05812d47497879",
+          "text": "In order to make more space for the things you value, you first have to identify what those things are.",
+          "source": {
+            "paperId": "paper-mock-guangdong-huizhou-2026-01-second-survey",
+            "paperTitle": "惠州市2026届高三第二次调研考试英语",
+            "groupId": "group:paper-mock-guangdong-huizhou-2026-01-second-survey:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangdong-huizhou-2026-01-second-survey:seven-choices:4",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 22,
+            "end": 27
+          }
+        },
+        {
+          "exampleId": "w:space#e-c9774507ae8b6fb3",
+          "text": "I didn’t suddenly become outgoing, nor did I abandon my need for space.",
+          "source": {
+            "paperId": "paper-mock-guangdong-shenzhen-2026-04-second",
+            "paperTitle": "2026年深圳市高三年级第二次调研考试英语试题",
+            "groupId": "group:paper-mock-guangdong-shenzhen-2026-04-second:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangdong-shenzhen-2026-04-second:seven-choices:5",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 65,
+            "end": 70
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [
@@ -638,8 +675,8 @@
       "reason": "专名或罕见用法"
     }
   ],
-  "version": 6,
-  "updatedAt": "2026-12-27",
+  "version": 7,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

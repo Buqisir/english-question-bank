@@ -308,7 +308,44 @@
         "mock": 10
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:base#e-511b0551d41a5d68",
+          "text": "The following items are the perfect base to any kit.",
+          "source": {
+            "paperId": "paper-mock-henan-zhengzhou-2026-01-first",
+            "paperTitle": "郑州市2026年高中毕业年级第一次质量预测高三英语适应性试题",
+            "groupId": "group:paper-mock-henan-zhengzhou-2026-01-first:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-henan-zhengzhou-2026-01-first:reading-a:1",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 36,
+            "end": 40
+          }
+        },
+        {
+          "exampleId": "w:base#e-6f04366b0c036e8c",
+          "text": "You can start with a solid fitness base.",
+          "source": {
+            "paperId": "paper-mock-hubei-suizhou-2026-01-senior-three-quality-assessment",
+            "paperTitle": "2026年1月随州市普通高中高三年级质量检测 英语试卷",
+            "groupId": "group:paper-mock-hubei-suizhou-2026-01-senior-three-quality-assessment:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-hubei-suizhou-2026-01-senior-three-quality-assessment:seven-choices:4",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 35,
+            "end": 39
+          }
+        }
+      ]
     },
     {
       "senseId": "w:base#s6",
@@ -376,8 +413,8 @@
       "reason": "专业、历史或罕见用法。"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-28",
   "relatedPhrases": [
     "w:base-on"
   ]

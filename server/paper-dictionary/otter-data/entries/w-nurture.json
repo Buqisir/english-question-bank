@@ -84,10 +84,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:nurture#e-fd8159b821cd54f3",
+          "text": "Nature and nurture both shape each other, with nature influencing the way we experience nurture and nurture influencing the way our nature expresses itself.",
+          "source": {
+            "paperId": "paper-mock-import-20261026-n093",
+            "paperTitle": "2026年普通高等学校招生全国统一考试(临沂市模拟)英语",
+            "groupId": "group:paper-mock-import-20261026-n093:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-import-20261026-n093:reading-d:3",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 11,
+            "end": 18
+          }
+        },
+        {
+          "exampleId": "w:nurture#e-3d4fecdd21b94abd",
+          "text": "How much does the social environment (nurture) have to do with it?",
+          "source": {
+            "paperId": "paper-mock-zhejiang-jiyang-2024-11",
+            "paperTitle": "2024年11月稽阳联谊学校高三联考英语试题",
+            "groupId": "group:paper-mock-zhejiang-jiyang-2024-11:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-zhejiang-jiyang-2024-11:reading-d:1",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 38,
+            "end": 45
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-22"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

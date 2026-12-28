@@ -69,7 +69,44 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:resist#e-a20e83c57fcc82ce",
+          "text": "A good cook notices when butter begins to smell nutty, when dough resists the hand, and when a cake is pale enough to leave the oven.",
+          "source": {
+            "paperId": "paper-mock-hubei-wuhan-2026-05-senior-three-may-survey-exam",
+            "paperTitle": "2026届武汉市高三五月调研考试英语试题卷",
+            "groupId": "group:paper-mock-hubei-wuhan-2026-05-senior-three-may-survey-exam:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-hubei-wuhan-2026-05-senior-three-may-survey-exam:reading-b:4",
+              "sentence": 5
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 66,
+            "end": 73
+          }
+        },
+        {
+          "exampleId": "w:resist#e-cf20a7848b3bfbe6",
+          "text": "Whether resisting skin ageing resists whole-body ageing will need to be seen.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-suxichangzhen-2025-m2",
+            "paperTitle": "2025届苏锡常镇二模",
+            "groupId": "group:paper-mock-jiangsu-suxichangzhen-2025-m2:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangsu-suxichangzhen-2025-m2:reading-c:4",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 8,
+            "end": 17
+          }
+        }
+      ]
     },
     {
       "senseId": "w:resist#s2",
@@ -82,7 +119,44 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:resist#e-d0516ab014a9544b",
+          "text": "The trick is to let them struggle a bit – resist the urge to help fix things the moment they experience a setback.",
+          "source": {
+            "paperId": "paper-gaokao-2026-ii",
+            "paperTitle": "2026年普通高等学校招生全国统一考试（全国II卷）英语学科试题卷",
+            "groupId": "group:paper-gaokao-2026-ii:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2026-ii:seven-choices:8",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 42,
+            "end": 48
+          }
+        },
+        {
+          "exampleId": "w:resist#e-30bddd887c283028",
+          "text": "My wife suggested I get in touch with my brother, but I resisted, thinking he should call first.",
+          "source": {
+            "paperId": "paper-gaokao-2025-i",
+            "paperTitle": "2025年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2025-i:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2025-i:writing-continuation:7",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 56,
+            "end": 64
+          }
+        }
+      ]
     },
     {
       "senseId": "w:resist#s3",
@@ -95,10 +169,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:resist#e-384b9d7e6db48a1d",
+          "text": "While resisting these waves of change may be appealing, fighting the stream won’t stop it.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bayi-2026-01-fifth-monthly",
+            "paperTitle": "重庆八中高2026届1月适应性月考（五）",
+            "groupId": "group:paper-mock-chongqing-bayi-2026-01-fifth-monthly:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-bayi-2026-01-fifth-monthly:seven-choices:8",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 6,
+            "end": 15
+          }
+        },
+        {
+          "exampleId": "w:resist#e-e446ab6bbb29c6bb",
+          "text": "They deny it, resist it or attempt to control it-the result of which is almost always some combination of stress, anxiety, and burnout.",
+          "source": {
+            "paperId": "paper-mock-hebei-tangshan-2025-01",
+            "paperTitle": "河北省唐山市 2025 届高三上学期 1 月期末考试英语",
+            "groupId": "group:paper-mock-hebei-tangshan-2025-01:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-hebei-tangshan-2025-01:reading-d:2",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 14,
+            "end": 20
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-16"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

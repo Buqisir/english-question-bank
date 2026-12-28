@@ -70,10 +70,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:bathhouse#e-96e43e29afbc9f9d",
+          "text": "A new trend – spending a whole day inside a bathhouse – is quietly reshaping how foreign visitors experience China.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-beidouxing-alliance-2026-05-second-semester-stage-exam",
+            "paperTitle": "2025-2026学年第二学期浙江北斗星盟阶段性考试 高三年级英语学科试题",
+            "groupId": "group:paper-mock-zhejiang-beidouxing-alliance-2026-05-second-semester-stage-exam:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-zhejiang-beidouxing-alliance-2026-05-second-semester-stage-exam:reading-b:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 44,
+            "end": 53
+          }
+        },
+        {
+          "exampleId": "w:bathhouse#e-151f87f0dbbd327a",
+          "text": "Its 13-storey concrete addition has brought the room total to 102, and all are designed in candy colours with bathhouse accents like pool ladders, private saunas and deep tubs you can practically swim in.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-jiyang-2024-11",
+            "paperTitle": "2024年11月稽阳联谊学校高三联考英语试题",
+            "groupId": "group:paper-mock-zhejiang-jiyang-2024-11:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-zhejiang-jiyang-2024-11:reading-a:3",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 110,
+            "end": 119
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-23"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

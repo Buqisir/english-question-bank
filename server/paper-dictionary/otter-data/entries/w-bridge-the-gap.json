@@ -159,8 +159,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-12-22",
+  "version": 2,
+  "updatedAt": "2026-12-28",
   "headword": "bridge the gap",
   "senses": [
     {
@@ -170,7 +170,26 @@
       "origin": "dictionary",
       "folded": true,
       "legacySenseIds": [],
-      "examples": [],
+      "examples": [
+        {
+          "exampleId": "w:bridge-the-gap#e-2667577613c6d0ff",
+          "text": "This mismatch led me to set about writing Prescribing Nature to bridge the gap and help them integrate nature-based approaches into their therapeutic toolboxes.",
+          "source": {
+            "paperId": "paper-mock-shandong-yantai-2026-01-senior-three-first-semester-final-academic-quality-diagnosis",
+            "paperTitle": "烟台市2025—2026学年度第一学期期末学业质量水平诊断 高三英语",
+            "groupId": "group:paper-mock-shandong-yantai-2026-01-senior-three-first-semester-final-academic-quality-diagnosis:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-yantai-2026-01-senior-three-first-semester-final-academic-quality-diagnosis:seven-choices:3",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 64,
+            "end": 78
+          }
+        }
+      ],
       "counts": {
         "gaokao": 0,
         "mock": 0

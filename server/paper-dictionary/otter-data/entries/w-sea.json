@@ -204,7 +204,44 @@
         "mock": 6
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:sea#e-4dc31a384e80db14",
+          "text": "I intend to go hiking with my friends for two weeks, and I’ll spend the rest of the holiday travelling in a sea of books.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-zhenjiang-2026-02-senior-three-zero-mock",
+            "paperTitle": "镇江市2025-2026学年上学期高三“零模”英语试卷",
+            "groupId": "group:paper-mock-jiangsu-zhenjiang-2026-02-senior-three-zero-mock:listening.short-dialogue",
+            "locator": {
+              "paragraphId": "listening-text-3",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 108,
+            "end": 111
+          }
+        },
+        {
+          "exampleId": "w:sea#e-3d94afa7efcb6dee",
+          "text": "The rolling sea of clouds you see once you are at the top will remind you how tiny we __57__ (human) are.",
+          "source": {
+            "paperId": "paper-gaokao-2021-i",
+            "paperTitle": "2021年普通高等学校招生全国统一考试英语",
+            "groupId": "group:paper-gaokao-2021-i:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2021-i:grammar-fill:1",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 12,
+            "end": 15
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [
@@ -213,8 +250,8 @@
       "reason": "天文学专门义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false
 }

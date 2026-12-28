@@ -445,7 +445,44 @@
         "mock": 7
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:force#e-ee5850f3e66ecd02",
+          "text": "A key focus for Kimani is supporting women farmers, who make up 43% of the agricultural labor force in developing nations, but who often lack access to technology.",
+          "source": {
+            "paperId": "paper-mock-henan-zhengzhou-2026-04-second",
+            "paperTitle": "郑州市2026年高中毕业年级第二次质量预测英语试题",
+            "groupId": "group:paper-mock-henan-zhengzhou-2026-04-second:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-henan-zhengzhou-2026-04-second:reading-b:4",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 94,
+            "end": 99
+          }
+        },
+        {
+          "exampleId": "w:force#e-02b30414db5c9cdc",
+          "text": "He was paired with Officer Michael Connor, a highly respected retired soldier with twelve years on the force and a genuine love for working with dogs.",
+          "source": {
+            "paperId": "paper-mock-shandong-zibo-2026-03-first",
+            "paperTitle": "淄博市2025-2026学年度高三模拟考试英语试题",
+            "groupId": "group:paper-mock-shandong-zibo-2026-03-first:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-zibo-2026-03-first:writing-continuation:2",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 103,
+            "end": 108
+          }
+        }
+      ]
     },
     {
       "senseId": "w:force#s9",
@@ -471,7 +508,44 @@
       },
       "origin": "dictionary",
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:force#e-ee1b7ef97fb45163",
+          "text": "For once, the chat didn’t feel forced; it felt like an exchange.",
+          "source": {
+            "paperId": "paper-mock-import-20261026-n085",
+            "paperTitle": "苏北七市（南通 泰州 扬州 淮安 徐州 宿迁 连云港）2026届高三第二次调研测试 英语试题卷",
+            "groupId": "group:paper-mock-import-20261026-n085:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-import-20261026-n085:writing-continuation:6",
+              "sentence": 8
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 31,
+            "end": 37
+          }
+        },
+        {
+          "exampleId": "w:force#e-b9cca2f5e2f5b706",
+          "text": "The moment I got home, I handed the test to my mom with a forced smile.",
+          "source": {
+            "paperId": "paper-mock-zj-hangzhou2-2026-mar",
+            "paperTitle": "杭州二中高三年级2026年3月月考",
+            "groupId": "group:paper-mock-zj-hangzhou2-2026-mar:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-zj-hangzhou2-2026-mar:writing-continuation:5",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 58,
+            "end": 64
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [
@@ -480,8 +554,8 @@
       "reason": "地域义"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-20",
+  "version": 5,
+  "updatedAt": "2026-12-28",
   "relatedPhrases": [
     "w:driving-force",
     "w:force-out"

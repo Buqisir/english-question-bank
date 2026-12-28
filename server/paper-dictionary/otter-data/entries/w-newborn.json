@@ -70,7 +70,44 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:newborn#e-f2178a1c38f059d9",
+          "text": "The end of my time in the bush came with no distant lion roars, no whispering packs, no newborn rhino.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-11-fourth",
+            "paperTitle": "巴蜀中学2026届高考适应性月考卷（四）英语",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-11-fourth:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-b:5",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 88,
+            "end": 95
+          }
+        },
+        {
+          "exampleId": "w:newborn#e-ccbc91217c3f7062",
+          "text": "Celligenics has developed a unique technology that collects a specific type of stem cell from the umbilical cords（脐带）of newborn babies.",
+          "source": {
+            "paperId": "paper-mock-shandong-zaozhuang-2026-05-third-mock",
+            "paperTitle": "枣庄市2026届高三第三次模拟考试英语试题",
+            "groupId": "group:paper-mock-shandong-zaozhuang-2026-05-third-mock:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-zaozhuang-2026-05-third-mock:reading-b:3",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 120,
+            "end": 127
+          }
+        }
+      ]
     },
     {
       "senseId": "w:newborn#s2",
@@ -87,6 +124,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-21"
+  "version": 3,
+  "updatedAt": "2026-12-28"
 }

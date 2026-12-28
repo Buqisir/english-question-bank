@@ -233,7 +233,44 @@
         "mock": 10
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:surface#e-d4b1a34388127c39",
+          "text": "A familiar rhythm surfaced in my mind as I saw her sway the baby tiredly.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-nanjing-yancheng-2026-03-first",
+            "paperTitle": "南京市、盐城市2026届高三年级第一次模拟考试英语试题",
+            "groupId": "group:paper-mock-jiangsu-nanjing-yancheng-2026-03-first:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangsu-nanjing-yancheng-2026-03-first:writing-continuation:5",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 18,
+            "end": 26
+          }
+        },
+        {
+          "exampleId": "w:surface#e-c5348e8fe2f404d7",
+          "text": "Depression can surface through a lot of negative thoughts, but you can learn how to challenge them with know-how and effort.",
+          "source": {
+            "paperId": "paper-mock-anhui-jiangnan10-2025-m1",
+            "paperTitle": "2025届安徽省江南十校高三下学期第一次联考英语",
+            "groupId": "group:paper-mock-anhui-jiangnan10-2025-m1:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-anhui-jiangnan10-2025-m1:seven-choices:5",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 15,
+            "end": 22
+          }
+        }
+      ]
     },
     {
       "senseId": "w:surface#s5",
@@ -255,6 +292,6 @@
       "reason": "采矿专义或专名"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-28"
 }

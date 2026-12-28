@@ -55,7 +55,44 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:antibiotic#e-49de1f1af9e81d6a",
+          "text": "A small cut could cause infection 100 years ago, yet since the mid-20th century we have had antibiotics (抗生素) such as penicillin to fight disease-causing bacteria (细菌).",
+          "source": {
+            "paperId": "paper-mock-jiangsu-wuxi-2026-01-senior-three-first-semester-final-quality-survey",
+            "paperTitle": "无锡市2025-2026学年第一学期高三期末质量调研 英语",
+            "groupId": "group:paper-mock-jiangsu-wuxi-2026-01-senior-three-first-semester-final-quality-survey:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangsu-wuxi-2026-01-senior-three-first-semester-final-quality-survey:reading-d:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 92,
+            "end": 103
+          }
+        },
+        {
+          "exampleId": "w:antibiotic#e-2250043c659ba064",
+          "text": "There may also be a link between allergies and antibiotics (抗生素).",
+          "source": {
+            "paperId": "paper-mock-jiangsu-suxichangzhen-2025-m2",
+            "paperTitle": "2025届苏锡常镇二模",
+            "groupId": "group:paper-mock-jiangsu-suxichangzhen-2025-m2:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangsu-suxichangzhen-2025-m2:seven-choices:5",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 47,
+            "end": 58
+          }
+        }
+      ]
     },
     {
       "senseId": "w:antibiotic#s2",
@@ -72,6 +109,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-22"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

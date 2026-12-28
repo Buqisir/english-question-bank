@@ -70,10 +70,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:loyalty#e-9e4d5bd565598989",
+          "text": "Success will come down to the value of the brand and the kind of loyalty it develops among consumers as the market for electric boats expands.",
+          "source": {
+            "paperId": "paper-mock-shandong-liaocheng-jining-2025-11-senior-three-first-semester-midterm-teaching-quality-test",
+            "paperTitle": "山东省聊城、济宁两地市2025~2026学年度第一学期期中教学质量检测 高三英语试题",
+            "groupId": "group:paper-mock-shandong-liaocheng-jining-2025-11-senior-three-first-semester-midterm-teaching-quality-test:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-liaocheng-jining-2025-11-senior-three-first-semester-midterm-teaching-quality-test:reading-c:6",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 65,
+            "end": 72
+          }
+        },
+        {
+          "exampleId": "w:loyalty#e-94c51c560f9f0b3a",
+          "text": "Since buying more will lead to the accumulation of loyalty points(积分), customers will return regularly to purchase items.",
+          "source": {
+            "paperId": "paper-mock-shanxi-taiyuan-2025-m2",
+            "paperTitle": "太原市2025年高三年级模拟考试（二）",
+            "groupId": "group:paper-mock-shanxi-taiyuan-2025-m2:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-shanxi-taiyuan-2025-m2:reading-b:2",
+              "sentence": 6
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 51,
+            "end": 58
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

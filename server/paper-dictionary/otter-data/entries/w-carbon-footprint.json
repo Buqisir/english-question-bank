@@ -37,8 +37,8 @@
       ]
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-12-23",
+  "version": 2,
+  "updatedAt": "2026-12-28",
   "headword": "carbon footprint",
   "senses": [
     {
@@ -48,7 +48,44 @@
       "origin": "dictionary",
       "folded": true,
       "legacySenseIds": [],
-      "examples": [],
+      "examples": [
+        {
+          "exampleId": "w:carbon-footprint#e-77c557326041c512",
+          "text": "In my everyday life, I am on an ongoing journey to figure out different ways to reduce my carbon footprint on the planet.",
+          "source": {
+            "paperId": "paper-gaokao-2021-eight-provinces-jan",
+            "paperTitle": "2021年1月八省联考英语",
+            "groupId": "group:paper-gaokao-2021-eight-provinces-jan:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2021-eight-provinces-jan:reading-b:1",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 90,
+            "end": 106
+          }
+        },
+        {
+          "exampleId": "w:carbon-footprint#e-f5b25dfa6f8ea9f3",
+          "text": "Since 2019, our institute, the Institute of Biology and Chemistry of Proteins in Lyon, has reduced its carbon footprint by about 13% through changes in lab practices.",
+          "source": {
+            "paperId": "paper-mock-anhui-hefei-2026-04-second-teaching-quality-test",
+            "paperTitle": "2026年合肥市高三第二次教学质量检测英语试卷",
+            "groupId": "group:paper-mock-anhui-hefei-2026-04-second-teaching-quality-test:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-anhui-hefei-2026-04-second-teaching-quality-test:reading-b:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 103,
+            "end": 119
+          }
+        }
+      ],
       "counts": {
         "gaokao": 0,
         "mock": 0

@@ -183,25 +183,6 @@
             "start": 73,
             "end": 79
           }
-        },
-        {
-          "exampleId": "w:border#e-f39bd1be4f438af4",
-          "text": "Betty hiked all throughout the summer, __53__ her journey at the Massachusetts-Vermont border on Sept.",
-          "source": {
-            "paperId": "paper-mock-jiangsu-xuzhou-huaian-suqian-lianyungang-2026-01-senior-three-first-survey-test",
-            "paperTitle": "江苏省徐州、淮安、宿迁、连云港四地市2026届高三年级第一次调研测试英语试卷",
-            "groupId": "group:paper-mock-jiangsu-xuzhou-huaian-suqian-lianyungang-2026-01-senior-three-first-survey-test:cloze",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-mock-jiangsu-xuzhou-huaian-suqian-lianyungang-2026-01-senior-three-first-survey-test:cloze:4",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 87,
-            "end": 93
-          }
         }
       ]
     },
@@ -292,6 +273,6 @@
       "reason": "专门舞种、术语或专名"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-28"
 }

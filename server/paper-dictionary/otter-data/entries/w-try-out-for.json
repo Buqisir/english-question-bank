@@ -29,8 +29,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-12-22",
+  "version": 2,
+  "updatedAt": "2026-12-28",
   "headword": "try out for",
   "senses": [
     {
@@ -40,7 +40,44 @@
       "origin": "dictionary",
       "folded": true,
       "legacySenseIds": [],
-      "examples": [],
+      "examples": [
+        {
+          "exampleId": "w:try-out-for#e-0da64f99e45665cf",
+          "text": "Are you going to try out for the team?",
+          "source": {
+            "paperId": "paper-mock-zhejiang-jingcheng-alliance-2026-may-adaptive-joint-exam",
+            "paperTitle": "2025-2026学年第二学期浙江省精诚联盟适应性联考高三英语学科练习",
+            "groupId": "group:paper-mock-zhejiang-jingcheng-alliance-2026-may-adaptive-joint-exam:listening.short-dialogue",
+            "locator": {
+              "paragraphId": "listening-text-5",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 17,
+            "end": 28
+          }
+        },
+        {
+          "exampleId": "w:try-out-for#e-5abbd831b495bcfd",
+          "text": "The first two times Rose Chin arrived at the basketball court as a 65-year-old, to try out for the Inverness wheelchair team, she couldn’t make it past the doors.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-qiangji-alliance-2024-08-senior-three-joint-exam",
+            "paperTitle": "浙江强基联盟2024年8月高三联考英语试题",
+            "groupId": "group:paper-mock-zhejiang-qiangji-alliance-2024-08-senior-three-joint-exam:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-zhejiang-qiangji-alliance-2024-08-senior-three-joint-exam:reading-b:3",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 83,
+            "end": 94
+          }
+        }
+      ],
       "counts": {
         "gaokao": 0,
         "mock": 0

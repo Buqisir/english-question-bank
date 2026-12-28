@@ -301,10 +301,47 @@
         "mock": 18
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:struggle#e-9f6f05a2125e1be2",
+          "text": "The 21-year-old college student was struggling with some intense anxiety so she decided to seek help from a doctor.",
+          "source": {
+            "paperId": "paper-mock-cq-nankai-2026-01-fifth-quality-test",
+            "paperTitle": "重庆市高2026届高三第五次质量检测",
+            "groupId": "group:paper-mock-cq-nankai-2026-01-fifth-quality-test:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-01-fifth-quality-test:seven-choices:1",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 36,
+            "end": 46
+          }
+        },
+        {
+          "exampleId": "w:struggle#e-e2b900561d149a82",
+          "text": "She'd been struggling with eating disorders and health issues, which __43__ led her to getting surgery.",
+          "source": {
+            "paperId": "paper-gaokao-2025-ii",
+            "paperTitle": "2025年普通高等学校招生全国统一考试（新课标Ⅱ）英语试题",
+            "groupId": "group:paper-gaokao-2025-ii:cloze",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2025-ii:cloze:1",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 11,
+            "end": 21
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-28"
 }

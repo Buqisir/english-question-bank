@@ -361,7 +361,44 @@
       },
       "origin": "dictionary",
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:dry#e-3455c7d9e844f9fa",
+          "text": "Urban Sprouts’ classes, at two middle schools and two high schools, include hands-on experiments such as soil testing, flower-and-seed dissection, tastings of fresh or dried produce, and work in the garden.",
+          "source": {
+            "paperId": "paper-gaokao-2023-ii",
+            "paperTitle": "2023年普通高等学校招生全国统一考试英语（新课标Ⅱ卷）",
+            "groupId": "group:paper-gaokao-2023-ii:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2023-ii:reading-b:3",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 168,
+            "end": 173
+          }
+        },
+        {
+          "exampleId": "w:dry#e-1c11601fb2fbfd37",
+          "text": "In the dry method, they’re dried whole in the sun.",
+          "source": {
+            "paperId": "paper-mock-fujian-fuzhou-2026-05-senior-three-quality-test",
+            "paperTitle": "2025-2026学年福州市高三年级五月质量检测英语试题",
+            "groupId": "group:paper-mock-fujian-fuzhou-2026-05-senior-three-quality-test:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-10",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 7,
+            "end": 10
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [
@@ -370,8 +407,8 @@
       "reason": "政治、工程或编程专业用法"
     }
   ],
-  "version": 5,
-  "updatedAt": "2026-12-22",
+  "version": 6,
+  "updatedAt": "2026-12-28",
   "relatedPhrases": [
     "w:dry-off",
     "w:dry-out",

@@ -208,7 +208,44 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:man#e-27bb5e9bcbf97307",
+          "text": "Overcome with the anxiety, I suddenly thought of the sentence my mother quoted to me: “Man has infinite（无限的）capabilities, limitless opportunities and ceaseless occupation.”",
+          "source": {
+            "paperId": "paper-mock-shandong-jining-2026-03-first",
+            "paperTitle": "济宁市2026年高考第一次模拟考试英语试题",
+            "groupId": "group:paper-mock-shandong-jining-2026-03-first:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-jining-2026-03-first:writing-continuation:12",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 87,
+            "end": 90
+          }
+        },
+        {
+          "exampleId": "w:man#e-736b4bdef5b909d8",
+          "text": "For centuries, they have been known as man’s best friends.",
+          "source": {
+            "paperId": "paper-mock-anhui-hefei-2025-m1",
+            "paperTitle": "2025年合肥市高三第一次教学质量检测",
+            "groupId": "group:paper-mock-anhui-hefei-2025-m1:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-anhui-hefei-2025-m1:reading-d:1",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 39,
+            "end": 42
+          }
+        }
+      ]
     },
     {
       "senseId": "w:man#s4",
@@ -263,8 +300,8 @@
       "reason": "缩写或专门用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-28",
   "relatedPhrases": [
     "w:family-man",
     "w:man-of-few-words"

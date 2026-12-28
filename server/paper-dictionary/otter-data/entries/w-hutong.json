@@ -55,10 +55,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:hutong#e-02859f4adafbdabc",
+          "text": "Hutongs represent an important cultural element of the city of Beijing.",
+          "source": {
+            "paperId": "paper-gaokao-2023-zhejiang-jan",
+            "paperTitle": "2023年1月浙江高考英语",
+            "groupId": "group:paper-gaokao-2023-zhejiang-jan:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2023-zhejiang-jan:grammar-fill:3",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 0,
+            "end": 7
+          }
+        },
+        {
+          "exampleId": "w:hutong#e-f0cbbc4d04185e02",
+          "text": "Beijing-based British artist Colin Chinnery has spent years collecting and preserving sounds including pigeon whistles (哨声), jingling camel bells, and the cries of street sellers in Beijing hutong.",
+          "source": {
+            "paperId": "paper-mock-shanxi-taiyuan-2026-03-first",
+            "paperTitle": "太原市2026年高三年级模拟考试（一）",
+            "groupId": "group:paper-mock-shanxi-taiyuan-2026-03-first:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-shanxi-taiyuan-2026-03-first:reading-b:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 190,
+            "end": 196
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-22"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

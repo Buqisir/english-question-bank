@@ -70,10 +70,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:intervene#e-0615dfad2b819fe9",
+          "text": "People now actively intervene: planting trees, feeding the animals if needed, introducing predators like wolves and capping the grazers to keep their numbers in check.",
+          "source": {
+            "paperId": "paper-mock-shandong-dezhou-2026-01-senior-three-first-semester-final-survey-test",
+            "paperTitle": "山东省德州市2025-2026学年第一学期高三年级期末调研测试英语",
+            "groupId": "group:paper-mock-shandong-dezhou-2026-01-senior-three-first-semester-final-survey-test:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-dezhou-2026-01-senior-three-first-semester-final-survey-test:reading-c:4",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 20,
+            "end": 29
+          }
+        },
+        {
+          "exampleId": "w:intervene#e-84320aac65de0179",
+          "text": "We call it astronomical twilight because it may look dark to your eye, but through a telescope, the sky is still bright enough to intervene in some observations.",
+          "source": {
+            "paperId": "paper-mock-anhui-six-schools-2025-02-spring-quality-test",
+            "paperTitle": "安徽六校2025年春季素质检测考试高三年级英语试题",
+            "groupId": "group:paper-mock-anhui-six-schools-2025-02-spring-quality-test:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-anhui-six-schools-2025-02-spring-quality-test:reading-c:4",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 130,
+            "end": 139
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-22"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

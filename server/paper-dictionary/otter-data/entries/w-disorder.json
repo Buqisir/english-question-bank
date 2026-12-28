@@ -99,7 +99,44 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:disorder#e-88195915e359716d",
+          "text": "A year later, it found that children who were in contact with nature had a lower probability of catching an illness resulting from disorders in the immune system.",
+          "source": {
+            "paperId": "paper-mock-import-20261026-n085",
+            "paperTitle": "苏北七市（南通 泰州 扬州 淮安 徐州 宿迁 连云港）2026届高三第二次调研测试 英语试题卷",
+            "groupId": "group:paper-mock-import-20261026-n085:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-import-20261026-n085:reading-b:4",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 131,
+            "end": 140
+          }
+        },
+        {
+          "exampleId": "w:disorder#e-088cdafcb42a59e6",
+          "text": "She'd been struggling with eating disorders and health issues, which __43__ led her to getting surgery.",
+          "source": {
+            "paperId": "paper-gaokao-2025-ii",
+            "paperTitle": "2025年普通高等学校招生全国统一考试（新课标Ⅱ）英语试题",
+            "groupId": "group:paper-gaokao-2025-ii:cloze",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2025-ii:cloze:1",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 34,
+            "end": 43
+          }
+        }
+      ]
     },
     {
       "senseId": "w:disorder#s3",
@@ -116,6 +153,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

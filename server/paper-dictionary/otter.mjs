@@ -2,7 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { readFile, readdir } from 'node:fs/promises'
 import path from 'node:path'
 import { splitSentences } from '../../shared/paper-selection/segmentation.mjs'
-import { isErrorCorrectionGroup, isStemExample, leadingBlankLength, readableExamples } from './exampleRules.mjs'
+import { isErrorCorrectionGroup, isStemExample, LEADING_BULLET, leadingBlankLength, readableExamples } from './exampleRules.mjs'
 import { codePointOffset, hashPhraseBlock, locatePhraseOccurrence, normalizePhraseText } from '../../shared/paper-dictionary/phraseOccurrence.mjs'
 import { createBoundedLru } from '../paper-translation/boundedLru.mjs'
 import { gaokaoHeadwordVariants } from './gaokao.mjs'
@@ -26,7 +26,7 @@ import { isStandardSearchForm, lookupSearchForms } from './store.mjs'
 import { runStepsSync } from './steps.mjs'
 
 const normalize = (text) => text.normalize('NFC').trim()
-export const cleanExample = (text) => text.trim().replace(/^(?:[■□●○•▪▫‣◦]\s*)+/, '')
+export const cleanExample = (text) => text.trim().replace(LEADING_BULLET, '')
 const shownText = ({ text, source }) => cleanExample([...text].slice(leadingBlankLength(text, source?.groupId)).join(''))
 export const occurrenceKey = (...parts) => JSON.stringify(parts)
 // 单词义项的释义里写在括号里的短语：「按自己的方式或条件（on one's own terms）」。这种短语没有自己的词条，查它要能进这个单词（BUB-611）。

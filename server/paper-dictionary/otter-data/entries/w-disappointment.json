@@ -58,7 +58,44 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:disappointment#e-e1adff1f647e395e",
+          "text": "As the twins looked around them in disappointment, their father appeared.",
+          "source": {
+            "paperId": "paper-gaokao-2021-i",
+            "paperTitle": "2021年普通高等学校招生全国统一考试英语",
+            "groupId": "group:paper-gaokao-2021-i:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2021-i:writing-continuation:8",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 35,
+            "end": 49
+          }
+        },
+        {
+          "exampleId": "w:disappointment#e-fa1ddb577935263c",
+          "text": "A small knot of disappointment tightened in her stomach.",
+          "source": {
+            "paperId": "paper-hz-2026-apr-gaosan-quality",
+            "paperTitle": "2025学年第二学期杭州市高三年级教学质量检测",
+            "groupId": "group:paper-hz-2026-apr-gaosan-quality:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-hz-2026-apr-gaosan-quality:writing-continuation:4",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 16,
+            "end": 30
+          }
+        }
+      ]
     },
     {
       "senseId": "w:disappointment#s2",
@@ -75,6 +112,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-10"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

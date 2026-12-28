@@ -378,7 +378,44 @@
         "mock": 6
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:walk#e-15af0ddd9885f406",
+          "text": "The lie formed easily, but a small, cold knot of unease tightened unexpectedly in his stomach as Fausto walked the dog to its house.",
+          "source": {
+            "paperId": "paper-mock-cq-nankai-2026-03-sixth-quality-test",
+            "paperTitle": "重庆市高2026届高三第六次质量检测",
+            "groupId": "group:paper-mock-cq-nankai-2026-03-sixth-quality-test:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:writing-continuation:8",
+              "sentence": 6
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 104,
+            "end": 110
+          }
+        },
+        {
+          "exampleId": "w:walk#e-cf3640133ee0d8f8",
+          "text": "But I have to walk my dog.",
+          "source": {
+            "paperId": "paper-mock-shandong-weifang-2026-02-first",
+            "paperTitle": "潍坊市2026届高考第一次模拟考试 英语",
+            "groupId": "group:paper-mock-shandong-weifang-2026-02-first:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-9",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 14,
+            "end": 18
+          }
+        }
+      ]
     },
     {
       "senseId": "w:walk#s9",
@@ -439,8 +476,8 @@
       "reason": "专门用法"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-25",
+  "version": 5,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

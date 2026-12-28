@@ -55,6 +55,9 @@ export function isInsideName(text, start, end) {
 const BLANK = /[_＿]{2,}(?:\s*\d+\s*[_＿]{2,})?/gu
 export const hasManyBlanks = text => (String(text ?? '').match(BLANK)?.length ?? 0) > 1
 
+// 列表里的句子句首带着项目符号（● Don’t underestimate…、* Teaching Fellows…），显示时去掉，数据不动。破折号是对话，不算。
+export const LEADING_BULLET = /^\s*(?:(?:[■□●○•▪▫‣◦·*★☆☑✓✔◆◇➢]|-(?=\s))\s*)+/u
+
 // 七选五句首的空（__38__ For fans, styling them…）是前面整整一句，不属于这句话：取例句、读词条例句时去掉，连同前面的圆点。返回要去掉几个码点。
 // 只认七选五：完形、语法填空句首的空（__53__ I left early）是这句话的一部分。
 const LEADING_BLANK = /^\s*(?:[■□●○•▪▫‣◦]\s*)*[_＿]{2,}(?:\s*\d+\s*[_＿]{2,})?\s*(?=[“"‘'(（]?\p{Lu})/u

@@ -75,8 +75,8 @@
       "tags": []
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-12-13",
+  "version": 3,
+  "updatedAt": "2026-12-28",
   "headword": "… speaking",
   "senses": [
     {
@@ -138,7 +138,44 @@
       },
       "origin": "dictionary",
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:speaking#e-596f5f1c21755234",
+          "text": "Hello, this is Carl Philips speaking.",
+          "source": {
+            "paperId": "paper-mock-jiaxing-2026-apr-m179",
+            "paperTitle": "嘉兴市2026年高三教学测试",
+            "groupId": "group:paper-mock-jiaxing-2026-apr-m179:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-9",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 28,
+            "end": 36
+          }
+        },
+        {
+          "exampleId": "w:speaking#e-fb4fb8dc5b7e0c6e",
+          "text": "And this is your pilot speaking.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-qiangji-alliance-2025-10-senior-three-joint-exam",
+            "paperTitle": "浙江强基联盟2025年10月高三联考 英语",
+            "groupId": "group:paper-mock-zhejiang-qiangji-alliance-2025-10-senior-three-joint-exam:listening.short-dialogue",
+            "locator": {
+              "paragraphId": "listening-text-3",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 23,
+            "end": 31
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],

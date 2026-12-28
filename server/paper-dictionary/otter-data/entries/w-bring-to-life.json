@@ -92,8 +92,8 @@
       "tags": []
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-12-15",
+  "version": 4,
+  "updatedAt": "2026-12-28",
   "headword": "bring sb/sth to life",
   "senses": [
     {
@@ -165,7 +165,44 @@
       "legacySenseIds": [
         "w:bring#s10"
       ],
-      "examples": [],
+      "examples": [
+        {
+          "exampleId": "w:bring-to-life#e-673669a06a50cf98",
+          "text": "When seeing it brought to life, they can build a thorough understanding in discussing the staging and interpretations of stage directions.",
+          "source": {
+            "paperId": "paper-mock-fujian-fuzhou-2026-05-senior-three-quality-test",
+            "paperTitle": "2025-2026学年福州市高三年级五月质量检测英语试题",
+            "groupId": "group:paper-mock-fujian-fuzhou-2026-05-senior-three-quality-test:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-fuzhou-2026-05-senior-three-quality-test:seven-choices:2",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 22,
+            "end": 37
+          }
+        },
+        {
+          "exampleId": "w:bring-to-life#e-c56d2f783debe816",
+          "text": "This was more than __65__ ancient book brought to life – it was a celebration of Chinese wisdom and its spirit of sharing with the world.",
+          "source": {
+            "paperId": "paper-mock-guangdong-guangzhou-2026-03-first",
+            "paperTitle": "2026年广州市普通高中毕业班综合测试（一）英语试卷",
+            "groupId": "group:paper-mock-guangdong-guangzhou-2026-03-first:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangdong-guangzhou-2026-03-first:grammar-fill:4",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 39,
+            "end": 54
+          }
+        }
+      ],
       "counts": {
         "gaokao": 0,
         "mock": 0

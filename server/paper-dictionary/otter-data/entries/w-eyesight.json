@@ -70,10 +70,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:eyesight#e-69ebbda4af13b821",
+          "text": "But now, independent research conducted by scientists from NASA’s Jet Propulsion Laboratory brought forth ground-breaking technology to help protect eyesight from the harmful effects of solar radiation light.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-03-seventh",
+            "paperTitle": "巴蜀中学2026届高考适应性月考卷（七）",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-03-seventh:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-a:7",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 149,
+            "end": 157
+          }
+        },
+        {
+          "exampleId": "w:eyesight#e-b8f6c628d231da1d",
+          "text": "Kilometer journey, the man Cao Shengkang, __62__ lost his eyesight at the age of eight in a car accident, crossed 40 cities and counties in three provinces.",
+          "source": {
+            "paperId": "paper-gaokao-2022-national-a",
+            "paperTitle": "2022年普通高等学校招生全国统一考试英语（全国甲卷）",
+            "groupId": "group:paper-gaokao-2022-national-a:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2022-national-a:grammar-fill:2",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 58,
+            "end": 66
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

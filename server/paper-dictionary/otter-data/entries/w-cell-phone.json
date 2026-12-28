@@ -35,8 +35,8 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-12-18",
+  "version": 2,
+  "updatedAt": "2026-12-28",
   "headword": "cell phone",
   "senses": [
     {
@@ -46,7 +46,44 @@
       "origin": "dictionary",
       "folded": true,
       "legacySenseIds": [],
-      "examples": [],
+      "examples": [
+        {
+          "exampleId": "w:cell-phone#e-c2fb90ca4acf3413",
+          "text": "But why don’t you use your cell phone to take pictures?",
+          "source": {
+            "paperId": "paper-gaokao-2024-nine-provinces-jan",
+            "paperTitle": "2024年1月九省联考英语",
+            "groupId": "group:paper-gaokao-2024-nine-provinces-jan:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-9",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 27,
+            "end": 37
+          }
+        },
+        {
+          "exampleId": "w:cell-phone#e-e5af03bf363c5e64",
+          "text": "In a panic, I reached down for my purse to grab my cell phone.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-10-first",
+            "paperTitle": "重庆市巴蜀中学高2026届第一次质量检测",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-10-first:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:writing-continuation:8",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 51,
+            "end": 61
+          }
+        }
+      ],
       "counts": {
         "gaokao": 0,
         "mock": 0

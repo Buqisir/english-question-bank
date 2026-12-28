@@ -157,7 +157,44 @@
         "mock": 4
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:rise#e-3f044a0a2ac266ee",
+          "text": "The club rose as one, clapping solidly for 60 seconds to show their appreciation for a long-time fellow supporter.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-nanjing-yancheng-2026-01-first-semester-final-survey",
+            "paperTitle": "南京市、盐城市2025-2026学年度第一学期期末调研测试 高三英语",
+            "groupId": "group:paper-mock-jiangsu-nanjing-yancheng-2026-01-first-semester-final-survey:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangsu-nanjing-yancheng-2026-01-first-semester-final-survey:writing-continuation:7",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 9,
+            "end": 13
+          }
+        },
+        {
+          "exampleId": "w:rise#e-4b76e0e3cc935ca5",
+          "text": "Rise with the sun and rest at sunset – this was the way of life for our ancestors.",
+          "source": {
+            "paperId": "paper-mock-shanxi-taiyuan-2025-m2",
+            "paperTitle": "太原市2025年高三年级模拟考试（二）",
+            "groupId": "group:paper-mock-shanxi-taiyuan-2025-m2:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-shanxi-taiyuan-2025-m2:reading-d:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 0,
+            "end": 4
+          }
+        }
+      ]
     },
     {
       "senseId": "w:rise#s4",
@@ -731,8 +768,8 @@
       "reason": "服装专门义"
     }
   ],
-  "version": 5,
-  "updatedAt": "2026-12-27",
+  "version": 6,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

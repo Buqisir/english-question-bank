@@ -222,7 +222,44 @@
         "mock": 12
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:review#e-92e31b6b583fbd92",
+          "text": "We publish less than 1% of poems submitted to us, and the review process can take an extremely long time.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-eight-city-2026-05-senior-three-may-survey-test",
+            "paperTitle": "江苏省南通、泰州、扬州、徐州、淮安、连云港、宿迁、盐城八市2026届高三5月份调研测试 英语",
+            "groupId": "group:paper-mock-jiangsu-eight-city-2026-05-senior-three-may-survey-test:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangsu-eight-city-2026-05-senior-three-may-survey-test:reading-a:3",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 58,
+            "end": 64
+          }
+        },
+        {
+          "exampleId": "w:review#e-a026d8a3e03daaca",
+          "text": "As the chief editor of the company’s travel magazine I had founded some 20 years earlier, I had received nothing but glowing reports on every review.",
+          "source": {
+            "paperId": "paper-mock-shandong-jining-2026-03-first",
+            "paperTitle": "济宁市2026年高考第一次模拟考试英语试题",
+            "groupId": "group:paper-mock-shandong-jining-2026-03-first:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-jining-2026-03-first:writing-continuation:3",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 142,
+            "end": 148
+          }
+        }
+      ]
     },
     {
       "senseId": "w:review#s4",
@@ -526,6 +563,6 @@
       "reason": "旧式拼法，通常用 revue"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-28"
 }

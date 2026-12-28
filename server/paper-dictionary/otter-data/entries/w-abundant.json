@@ -48,10 +48,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:abundant#e-ac313258d0b0b864",
+          "text": "And dirt is cheaper, more abundant and more widely available than other types of long-term energy storage, such as lithium batteries or hydrogen fuel.",
+          "source": {
+            "paperId": "paper-mock-chongqing-nankai-2026-m2",
+            "paperTitle": "重庆市高2026届高三第二次质量检测",
+            "groupId": "group:paper-mock-chongqing-nankai-2026-m2:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-d:3",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 26,
+            "end": 34
+          }
+        },
+        {
+          "exampleId": "w:abundant#e-19fc9987686de783",
+          "text": "New York City has abundant delicious food, but choosing can be overwhelming for visitors.",
+          "source": {
+            "paperId": "paper-mock-liaoning-2025-03-northeast-three-schools",
+            "paperTitle": "2025年东北三省三校第一次模拟考试",
+            "groupId": "group:paper-mock-liaoning-2025-03-northeast-three-schools:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-liaoning-2025-03-northeast-three-schools:reading-a:2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 18,
+            "end": 26
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-22"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

@@ -48,10 +48,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:informative#e-02fb6abb67262198",
+          "text": "With environmentalist Eanna Lamhna as the guide, this walk promises to be an informative tour.",
+          "source": {
+            "paperId": "paper-gaokao-2024-ii",
+            "paperTitle": "2024年普通高等学校招生全国统一考试英语（新课标II卷）",
+            "groupId": "group:paper-gaokao-2024-ii:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2024-ii:reading-a:4",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 77,
+            "end": 88
+          }
+        },
+        {
+          "exampleId": "w:informative#e-a0cdbeef70998826",
+          "text": "Put simply, they are not informative, because nobody tells stories about the many people who persevered but failed after wasting a good part of their lives.",
+          "source": {
+            "paperId": "paper-mock-shanxi-taiyuan-2025-m1",
+            "paperTitle": "2025年太原市高三年级模拟考试（一）英语试题",
+            "groupId": "group:paper-mock-shanxi-taiyuan-2025-m1:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-shanxi-taiyuan-2025-m1:reading-d:2",
+              "sentence": 5
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 25,
+            "end": 36
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

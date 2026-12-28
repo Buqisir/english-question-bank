@@ -2811,7 +2811,7 @@
 "w:greenery":{"w:greenery#s1":"n."},
 "w:greengrocer":{"w:greengrocer#s1":"n."},
 "w:greenwashing":{"w:greenwashing#s1":"n."},
-"w:greetings":{"w:greetings#s1":"int."},
+"w:greetings":{"w:greetings#s1":"n. / int."},
 "w:grid":{"w:grid#s1":"n.",
 "w:grid#s2":"n."},
 "w:grief":{"w:grief#s1":"n."},

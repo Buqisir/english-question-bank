@@ -76,10 +76,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:vitality#e-0f1d411f16261463",
+          "text": "Such high-density spaces are, she feels, engines of creativity and vitality.",
+          "source": {
+            "paperId": "paper-gaokao-2025-eight-provinces-jan",
+            "paperTitle": "2025年高考综合改革适应性演练英语",
+            "groupId": "group:paper-gaokao-2025-eight-provinces-jan:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2025-eight-provinces-jan:reading-c:5",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 67,
+            "end": 75
+          }
+        },
+        {
+          "exampleId": "w:vitality#e-72c1676cb0be619c",
+          "text": "I thought it meant slowing down, losing your vitality, and having no goals or excitement in life.",
+          "source": {
+            "paperId": "paper-mock-anhui-six-schools-2025-02-spring-quality-test",
+            "paperTitle": "安徽六校2025年春季素质检测考试高三年级英语试题",
+            "groupId": "group:paper-mock-anhui-six-schools-2025-02-spring-quality-test:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-anhui-six-schools-2025-02-spring-quality-test:reading-b:2",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 45,
+            "end": 53
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

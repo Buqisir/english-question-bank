@@ -282,7 +282,44 @@
       },
       "origin": "dictionary",
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:target#e-8edcc14f466441f8",
+          "text": "Our adjustable Spotlight Desk Lamp brings targeted natural LED lighting to your workspace – perfect for focused tasks, from drafting and drawing to reading and working late.",
+          "source": {
+            "paperId": "paper-mock-fujian-fuzhou-2026-05-senior-three-quality-test",
+            "paperTitle": "2025-2026学年福州市高三年级五月质量检测英语试题",
+            "groupId": "group:paper-mock-fujian-fuzhou-2026-05-senior-three-quality-test:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-fuzhou-2026-05-senior-three-quality-test:reading-a:1",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 42,
+            "end": 50
+          }
+        },
+        {
+          "exampleId": "w:target#e-629bf6f735c166ed",
+          "text": "In the past few years, he has devoted himself to the research of gene targeted treatments for rare genetic diseases.",
+          "source": {
+            "paperId": "paper-mock-hubei-wuhan-2025-09-senior-three-september-survey-exam",
+            "paperTitle": "2025~2026学年度武汉市部分学校高三年级九月调研考试",
+            "groupId": "group:paper-mock-hubei-wuhan-2025-09-senior-three-september-survey-exam:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-10",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 70,
+            "end": 78
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [
@@ -291,6 +328,6 @@
       "reason": "专业义、历史用法或专名"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-26"
+  "version": 5,
+  "updatedAt": "2026-12-28"
 }

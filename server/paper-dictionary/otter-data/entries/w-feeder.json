@@ -70,10 +70,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:feeder#e-3e8e0f96c0d42311",
+          "text": "Admittedly, not everyone can hang out with elephants, but look at that bird landing on your feeder, and at that squirrel chasing the bird away from the feeder.",
+          "source": {
+            "paperId": "paper-mock-t8-joint-2026-04-joint-assessment",
+            "paperTitle": "2026届T8高三部分重点中学4月联合测评英语试卷",
+            "groupId": "group:paper-mock-t8-joint-2026-04-joint-assessment:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-t8-joint-2026-04-joint-assessment:reading-b:3",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 92,
+            "end": 98
+          }
+        },
+        {
+          "exampleId": "w:feeder#e-05f3f8e1b0281748",
+          "text": "They hung various feeder groups in California’s Sierra Nevada mountains, each with eight seed-filled bird feeders.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-qiangji-alliance-2024-08-senior-three-joint-exam",
+            "paperTitle": "浙江强基联盟2024年8月高三联考英语试题",
+            "groupId": "group:paper-mock-zhejiang-qiangji-alliance-2024-08-senior-three-joint-exam:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-zhejiang-qiangji-alliance-2024-08-senior-three-joint-exam:reading-d:3",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 18,
+            "end": 24
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

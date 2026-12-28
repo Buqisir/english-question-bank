@@ -98,7 +98,7 @@ function surfaceOf({ source, target }, entryId) {
 }
 
 /** used：前面的卡已经用过的句子。能不重就不重，都用过了才重。学生先看这一句猜意思，再看主图和图下的句子，所以也避开主图那句。 */
-function exampleOf(card, sense, { main, others }, spellings, used) {
+function exampleOf(card, sense, { main, others }, spellings, used, taught) {
   const exam = (options) => (sense?.examples ?? [])
     .filter((example) => !hiddenExam.has(example.exampleId) && usableExamSentence(example, options) && targetFits(example, { surface: surfaceOf(example, card.entryId), spellings }))
     .sort((a, b) => Math.abs(a.text.length - IDEAL_SENTENCE) - Math.abs(b.text.length - IDEAL_SENTENCE) || a.exampleId.localeCompare(b.exampleId))
@@ -120,7 +120,8 @@ function exampleOf(card, sense, { main, others }, spellings, used) {
     // 实在没有别的：和主图同一句，页面上去重。
     ...passages, ...teaching, ...written(captionsOf([...main, ...others])), ...exam({ notes: true }),
   ]
-  const best = all.find(({ en }) => !used.has(en)) ?? all[0] ?? null
+  // 卡上原来就是教学例句、现在还对得上这个意思的，不因为词条里多了真题句就换：配图是按它画的（BUB-736）。
+  const best = teaching.find(({ en }) => en === taught) ?? all.find(({ en }) => !used.has(en)) ?? all[0] ?? null
   if (best) used.add(best.en)
   return best
 }
@@ -134,12 +135,12 @@ const picture = (base, { image, caption }) => ({
 /** 能给学生看的图。句子图离开它的句子看不懂，没有句子就不要。 */
 const showable = ({ image, caption }) => Boolean(image?.display && image.set && (image.mode !== 'sentence-scene' || caption?.english))
 
-export function runtimeCard({ card, sense, forms = [], rotation = [], basePath, glossOf, used = new Set() }) {
+export function runtimeCard({ card, sense, forms = [], rotation = [], basePath, glossOf, used = new Set(), taught = null }) {
   const main = [{ image: card.image, caption: card.image?.boundExample }].filter(showable)
   const headword = card.headwordForm ?? card.headword
   const rank = ({ caption }) => quizImageRank({ en: caption?.english, target: rangeOf(caption?.english ?? '', caption?.highlight) }, headword)
   const others = rotation.map((image) => ({ image, caption: image.caption })).filter(showable).sort((a, b) => rank(a) - rank(b))
-  const example = exampleOf(card, sense, { main, others }, new Set([card.headword, ...forms].map((form) => form.toLowerCase())), used)
+  const example = exampleOf(card, sense, { main, others }, new Set([card.headword, ...forms].map((form) => form.toLowerCase())), used, taught)
   if (!example) throw new Error(`${card.senseId}：真题句、教学句、图上的句子一句都没有`)
   // 文字按来源词现在的释义算，不抄卡片文件里存的那份：那份可能是旧规则出的。
   const choices = card.distractors.map(({ fromSenseId, fromHeadword }) => ({ text: shortGloss(glossOf.get(fromSenseId)), fromHeadword }))
@@ -174,6 +175,9 @@ export function buildRuntimeBook({ bookId, senses }) {
   const rotationOf = new Map(readJson('server/paper-dictionary/otter-data/sense-assets-v2.json').rows.map((row) => [row.senseId, row.rotation]))
   const seen = new Set()
   const used = new Set()
+  // 上次生成的词书里用着教学例句的卡：senseId → 那一句。
+  const taughtOf = new Map(existsSync(wordBookFile(bookId)) ? readFileSync(wordBookFile(bookId), 'utf8').trim().split('\n').map((line) => JSON.parse(line))
+    .filter(({ example }) => example && !example.from).map(({ senseId, example }) => [senseId, example.en]) : [])
   // 真题里出现得多的在前，一样多按词频。
   return [...items].sort((a, b) => b.counts.gaokao - a.counts.gaokao || rankOf(a) - rankOf(b))
     .flatMap((item) => (senses === 'all' ? item.cards : item.cards.slice(0, 1)))
@@ -183,7 +187,7 @@ export function buildRuntimeBook({ bookId, senses }) {
       const entry = readJson(`server/paper-dictionary/otter-data/entries/${card.entryId.replaceAll(':', '-')}.json`)
       const sense = entry.senses.find(({ senseId }) => senseId === card.senseId)
       if (!sense) throw new Error(`${card.senseId} 不在词典里，先重跑 build-word-books.mjs`)
-      return runtimeCard({ card, sense, forms: entry.forms.map((form) => form.form ?? form), rotation: rotationOf.get(card.senseId) ?? [], basePath, glossOf, used })
+      return runtimeCard({ card, sense, forms: entry.forms.map((form) => form.form ?? form), rotation: rotationOf.get(card.senseId) ?? [], basePath, glossOf, used, taught: taughtOf.get(card.senseId) })
     })
 }
 

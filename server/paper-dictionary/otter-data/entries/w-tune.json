@@ -159,7 +159,44 @@
         "mock": 4
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:tune#e-ff187a0d5655869c",
+          "text": "During childhood, neural（神经的）circuits are finely tuned to absorb sounds and accents.",
+          "source": {
+            "paperId": "paper-mock-shandong-dongying-2026-04-adaptability",
+            "paperTitle": "东营市2026年高三年级4月份适应性测试英语试题",
+            "groupId": "group:paper-mock-shandong-dongying-2026-04-adaptability:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-dongying-2026-04-adaptability:reading-b:4",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 49,
+            "end": 54
+          }
+        },
+        {
+          "exampleId": "w:tune#e-6a9d2dbe5cf55585",
+          "text": "They found that oyster reefs are not random piles of shells but finely tuned three-dimensional systems.",
+          "source": {
+            "paperId": "paper-mock-shandong-jinan-2026-05-third",
+            "paperTitle": "济南市2026届高三针对性训练英语试题",
+            "groupId": "group:paper-mock-shandong-jinan-2026-05-third:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-jinan-2026-05-third:reading-c:2",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 71,
+            "end": 76
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [
@@ -168,8 +205,8 @@
       "reason": "少见用法或专名"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-28",
   "origin": "mock",
   "folded": false,
   "relatedPhrases": [

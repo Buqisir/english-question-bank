@@ -341,10 +341,47 @@
         "mock": 13
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:shelter#e-ac73269dee4e2b75",
+          "text": "If social media is unavoidable, is it not a wiser option to equip young people to navigate its challenges rather than shelter them entirely?",
+          "source": {
+            "paperId": "paper-mock-import-20261026-n093",
+            "paperTitle": "2026年普通高等学校招生全国统一考试(临沂市模拟)英语",
+            "groupId": "group:paper-mock-import-20261026-n093:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-import-20261026-n093:seven-choices:4",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 118,
+            "end": 125
+          }
+        },
+        {
+          "exampleId": "w:shelter#e-f3b1cc2d0e53b00f",
+          "text": "Marine (海洋的) biologists reveal the CCZ shelters over 5,000 unique species in the darkness.",
+          "source": {
+            "paperId": "paper-mock-shandong-jinan-2025-09-senior-three-opening-baseline",
+            "paperTitle": "济南市2025—2026学年高中三年级上学期开学摸底考试 英语试题",
+            "groupId": "group:paper-mock-shandong-jinan-2025-09-senior-three-opening-baseline:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-jinan-2025-09-senior-three-opening-baseline:reading-c:2",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 39,
+            "end": 47
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-28"
 }

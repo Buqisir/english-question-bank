@@ -35,8 +35,8 @@
       ]
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-12-22",
+  "version": 2,
+  "updatedAt": "2026-12-28",
   "headword": "greenhouse gas",
   "senses": [
     {
@@ -46,7 +46,44 @@
       "origin": "dictionary",
       "folded": true,
       "legacySenseIds": [],
-      "examples": [],
+      "examples": [
+        {
+          "exampleId": "w:greenhouse-gas#e-09368a913bacf27d",
+          "text": "As the world races to decarbonize everything, it faces particular problems with transportation – which accounts for about a quarter of our energy-related greenhouse gas emissions.",
+          "source": {
+            "paperId": "paper-gaokao-2025-i",
+            "paperTitle": "2025年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2025-i:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2025-i:reading-a:2",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 154,
+            "end": 168
+          }
+        },
+        {
+          "exampleId": "w:greenhouse-gas#e-493961156d6a718e",
+          "text": "In fact, Royte writes, “if food waste were a country, it would be the third largest producer of greenhouse gases in the world.”",
+          "source": {
+            "paperId": "paper-gaokao-2022-i",
+            "paperTitle": "2022年普通高等学校招生全国统一考试英语（新高考Ⅰ卷）",
+            "groupId": "group:paper-gaokao-2022-i:reading-b",
+            "locator": {
+              "paragraphId": "reading-b-3",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 96,
+            "end": 112
+          }
+        }
+      ],
       "counts": {
         "gaokao": 0,
         "mock": 0

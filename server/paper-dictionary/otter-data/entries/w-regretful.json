@@ -63,10 +63,29 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:regretful#e-da34148eb4b9fb00",
+          "text": "Looking back, I feel really regretful for the times I confirmed the suspicions of people, leaving them scared while I chased the next thrill.",
+          "source": {
+            "paperId": "paper-mock-liaoning-2024-12-famous-schools-joint",
+            "paperTitle": "辽宁省名校联盟2024年高三12月份联合考试",
+            "groupId": "group:paper-mock-liaoning-2024-12-famous-schools-joint:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-liaoning-2024-12-famous-schools-joint:reading-b:6",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 28,
+            "end": 37
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

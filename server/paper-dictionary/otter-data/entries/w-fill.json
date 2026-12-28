@@ -342,7 +342,44 @@
         "mock": 15
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:fill#e-f488c1c4a4cfe171",
+          "text": "Shinbane had been unaware that foster youth often have nothing they can bring with them to college, but realized this was a need she could help fill.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-05-tenth",
+            "paperTitle": "巴蜀中学2026届高考适应性月考卷（十）",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-05-tenth:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-b:6",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 144,
+            "end": 148
+          }
+        },
+        {
+          "exampleId": "w:fill#e-91c04e5e9c9a0638",
+          "text": "• Registration Closes: September 10, 2026 (or when all spots are filled).",
+          "source": {
+            "paperId": "paper-mock-hunan-new-gaokao-teaching-research-alliance-2026-04-second-joint-exam",
+            "paperTitle": "2026届新高考教学教研联盟高三第二次联考 英语试卷",
+            "groupId": "group:paper-mock-hunan-new-gaokao-teaching-research-alliance-2026-04-second-joint-exam:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-hunan-new-gaokao-teaching-research-alliance-2026-04-second-joint-exam:reading-a:16",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 65,
+            "end": 71
+          }
+        }
+      ]
     },
     {
       "senseId": "w:fill#s7",
@@ -378,8 +415,8 @@
       "reason": "音乐术语"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

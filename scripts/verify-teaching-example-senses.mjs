@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url'
 import { createWordBook, quizImageRank, WORD_BOOK_IDS, wordBookFile } from '../server/word-review/wordBook.mjs'
 import { shortGloss } from '../shared/word-books/shortGloss.mjs'
 import { plainPos } from '../shared/word-books/pos.mjs'
-import { usableExamSentence, wholeSentence } from './word-books/build-runtime-books.mjs'
+import { runtimeCard, usableExamSentence, wholeSentence } from './word-books/build-runtime-books.mjs'
 import { ownerPrimaries, settledPrimaries } from './word-books/primary-cards.mjs'
 import { foldHeadword, loadOtterEntries, readJson } from './word-books/sources.mjs'
 
@@ -65,6 +65,18 @@ for (const whole of ['The crowd surrounded her at a respectful distance.', 'He p
   assert.deepEqual(switched, [], '主卡换了：真要换就在 primary-cards-v1.json 的 changes 里写一行带理由')
   assert.throws(() => settledPrimaries({ primary: { a: 'w:x#s1' }, changes: [{ gaokaoEntryId: 'a', headword: 'x', from: 'w:x#s1', to: 'w:x#s2', reason: '' }] }, resolve), /没写理由/u)
   assert.throws(() => settledPrimaries({ primary: { a: 'w:x#s1' }, changes: [{ gaokaoEntryId: 'a', headword: 'x', from: 'w:x#s3', to: 'w:x#s2', reason: '更常考' }] }, resolve), /不是现在的主卡/u)
+}
+
+// 卡上原来就是教学例句、现在还对得上这个意思的，词条里多了真题句也不换：配图是按它画的（BUB-736）。
+{
+  const card = { senseId: 'w:x#s1', entryId: 'w:x', headword: 'title', pos: 'n.', gloss: '标题', image: null, audio: null, distractors: [{ fromSenseId: 'a' }, { fromSenseId: 'b' }],
+    teachingExamples: [{ english: 'The title of the book is very attractive.', chinese: '这本书的标题非常吸引人。', highlight: 'title' }] }
+  const text = 'One day I read the last chapter of a book, the title of which I forgot.'
+  const sense = { examples: [{ exampleId: 'e', text, tier: 'gaokao', target: { start: 47, end: 52 }, source: { paperId: 'paper-x', groupId: 'group:paper-x:reading-a', locator: { paragraphId: 'p', sentence: 1 } } }] }
+  const shown = (taught) => runtimeCard({ card, sense, basePath: {}, glossOf: new Map([['a', '甲'], ['b', '乙']]), taught }).example.en
+  assert.equal(shown(null), text)
+  assert.equal(shown(card.teachingExamples[0].english), card.teachingExamples[0].english)
+  assert.equal(shown('A sentence that is no longer taught.'), text)
 }
 
 // 上线用的精简词书（BUB-698）：词义撤了或搬走了要重出，不然学生学到的是词典里没有的意思。

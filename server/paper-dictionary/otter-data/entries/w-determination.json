@@ -63,7 +63,44 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:determination#e-8d891942016fd736",
+          "text": "Teaching kids work ethic is to gently and consistently push them toward responsibility, determination, and pride in their efforts.",
+          "source": {
+            "paperId": "paper-gaokao-2026-ii",
+            "paperTitle": "2026年普通高等学校招生全国统一考试（全国II卷）英语学科试题卷",
+            "groupId": "group:paper-gaokao-2026-ii:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2026-ii:seven-choices:11",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 88,
+            "end": 101
+          }
+        },
+        {
+          "exampleId": "w:determination#e-33aea02f7e44af9b",
+          "text": "As a special education teacher at the school, I was familiar with the challenges David faced and was proud of his strong determination.",
+          "source": {
+            "paperId": "paper-gaokao-2022-i",
+            "paperTitle": "2022年普通高等学校招生全国统一考试英语（新高考Ⅰ卷）",
+            "groupId": "group:paper-gaokao-2022-i:writing-continuation",
+            "locator": {
+              "paragraphId": "writing-continuation-7",
+              "sentence": 6
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 121,
+            "end": 134
+          }
+        }
+      ]
     },
     {
       "senseId": "w:determination#s2",
@@ -80,6 +117,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-21"
+  "version": 3,
+  "updatedAt": "2026-12-28"
 }

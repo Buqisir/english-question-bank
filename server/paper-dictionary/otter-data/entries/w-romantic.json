@@ -281,7 +281,26 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:romantic#e-4afca9343c739b9a",
+          "text": "You can even set a romantic mood in the living room by adjusting the smart lights and playing a romantic comedy movie on the smart TV.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-z20-alliance-2024-12-senior-three-second-joint-exam",
+            "paperTitle": "Z20名校联盟（浙江省名校新高考研究联盟）2025届高三第二次联考",
+            "groupId": "group:paper-mock-zhejiang-z20-alliance-2024-12-senior-three-second-joint-exam:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-zhejiang-z20-alliance-2024-12-senior-three-second-joint-exam:seven-choices:4",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 26,
+            "end": 34
+          }
+        }
+      ]
     },
     {
       "senseId": "w:romantic#s5",
@@ -303,6 +322,6 @@
       "reason": "通常用 Romance 作定语"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-12-25"
+  "version": 4,
+  "updatedAt": "2026-12-28"
 }

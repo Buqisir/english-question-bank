@@ -79,6 +79,9 @@ echo; stat -c %s $T
 tail -c +$(( (\${PART:-1} - 1) * 9000 + 1 )) $T | head -c 9000 | base64 -w0`
 }
 
+// 断在缩写上、后面还有字的（…so successful that the U.S. | Fish and Wildlife Service）是半句。
+const CUT_AT_ABBREVIATION = /(?<!\p{L})(?:U\.S|U\.K|D\.C|Sept|Oct|Nov|Dec|Jan|Feb|Aug|Fig|No|vs|Inc|Ltd|Gov|Sen|Gen|Capt)\.\s*$/u
+
 /** 一条候选 → 词条里的例句；不合规则的返回 null。target 照旧是卷面那一句里的位置，读词条时由 exampleMark.mjs 换算。 */
 export function exampleOf(row, wordEntry) {
   const { paper, title, tier, group, paragraph, hash, sentence, start, end, surface } = row
@@ -86,6 +89,7 @@ export function exampleOf(row, wordEntry) {
   const text = uncut.trim()
   const lead = [...row.text].length - [...uncut.trimStart()].length
   if ([...row.text].slice(start, end).join('') !== surface) throw new Error(`${row.sense} ${paper} 位置对不上：${text}`)
+  if (row.after?.trim() && CUT_AT_ABBREVIATION.test(row.text)) return null
   if (isErrorCorrectionGroup(group) || isCutAtTitle(row.text, row.before, row.after) || isInsideName(row.text, start, end)
     || isBlankPrompt(row.text, start, end)) return null
   const id = createHash('sha256').update(JSON.stringify([paper, group, paragraph, hash, sentence, start, end])).digest('hex').slice(0, 16)

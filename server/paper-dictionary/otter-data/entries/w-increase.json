@@ -287,7 +287,44 @@
       },
       "origin": "dictionary",
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:increase#e-35103b1e136b40e2",
+          "text": "With an increasing number of male chefs on TV, it’s no longer “uncool” for boys to like cooking.",
+          "source": {
+            "paperId": "paper-gaokao-2023-national-b",
+            "paperTitle": "2023 年普通高等学校招生全国统一考试英语（全国乙卷）",
+            "groupId": "group:paper-gaokao-2023-national-b:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2023-national-b:reading-c:3",
+              "sentence": 6
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 8,
+            "end": 18
+          }
+        },
+        {
+          "exampleId": "w:increase#e-7959a560ad2d58aa",
+          "text": "During that time, increasing environmental awareness made it desirable.",
+          "source": {
+            "paperId": "paper-gaokao-2021-national-b",
+            "paperTitle": "2021年普通高等学校招生全国统一考试（全国乙卷）",
+            "groupId": "group:paper-gaokao-2021-national-b:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2021-national-b:grammar-fill:2",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 18,
+            "end": 28
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [
@@ -296,6 +333,6 @@
       "reason": "专业或旧义"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-26"
+  "version": 5,
+  "updatedAt": "2026-12-28"
 }

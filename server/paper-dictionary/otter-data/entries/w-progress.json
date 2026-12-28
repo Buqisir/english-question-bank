@@ -168,7 +168,44 @@
         "mock": 14
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:progress#e-ecfb1f66969ee3e5",
+          "text": "As summer progressed, I found myself arriving earlier each day.",
+          "source": {
+            "paperId": "paper-mock-shandong-dongying-2026-04-adaptability",
+            "paperTitle": "东营市2026年高三年级4月份适应性测试英语试题",
+            "groupId": "group:paper-mock-shandong-dongying-2026-04-adaptability:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-dongying-2026-04-adaptability:writing-continuation:5",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 10,
+            "end": 20
+          }
+        },
+        {
+          "exampleId": "w:progress#e-fb11b17d4f3b995f",
+          "text": "At lab meetings, the conversation progressed so quickly that by the time I understood a question, the discussion had already moved on.",
+          "source": {
+            "paperId": "paper-mock-zj-huliqu-2026-apr-m2",
+            "paperTitle": "湖州、衢州、丽水2026年4月三地市高三教学质量检测",
+            "groupId": "group:paper-mock-zj-huliqu-2026-apr-m2:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-zj-huliqu-2026-apr-m2:reading-b:1",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 34,
+            "end": 44
+          }
+        }
+      ]
     },
     {
       "senseId": "w:progress#s5",
@@ -190,8 +227,8 @@
       "reason": "历史专门义"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-26",
+  "version": 5,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

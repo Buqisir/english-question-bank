@@ -131,7 +131,44 @@
         "mock": 18
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:coffee#e-1b8799f90a033558",
+          "text": "Every time you make coffee, dry the leftover coffee grounds and keep them in small bowls, then place the bowls in the kitchen.",
+          "source": {
+            "paperId": "paper-gaokao-2021-i",
+            "paperTitle": "2021年普通高等学校招生全国统一考试英语",
+            "groupId": "group:paper-gaokao-2021-i:listening.short-dialogue",
+            "locator": {
+              "paragraphId": "listening-text-5",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 45,
+            "end": 51
+          }
+        },
+        {
+          "exampleId": "w:coffee#e-b18c77e8d624368b",
+          "text": "Most coffee comes from two types of coffee plant.",
+          "source": {
+            "paperId": "paper-mock-fujian-fuzhou-2026-05-senior-three-quality-test",
+            "paperTitle": "2025-2026学年福州市高三年级五月质量检测英语试题",
+            "groupId": "group:paper-mock-fujian-fuzhou-2026-05-senior-three-quality-test:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-10",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 5,
+            "end": 11
+          }
+        }
+      ]
     },
     {
       "senseId": "w:coffee#s3",
@@ -153,6 +190,6 @@
       "reason": "专名或罕见动词义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-28"
 }

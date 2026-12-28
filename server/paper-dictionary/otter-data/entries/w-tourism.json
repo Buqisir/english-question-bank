@@ -63,10 +63,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:tourism#e-7610f4a545e87469",
+          "text": "You'll compete with fewer tourists, save money, experience a different side of a popular place, and boost the economy when tourism is traditionally slower.",
+          "source": {
+            "paperId": "paper-gaokao-2024-ii",
+            "paperTitle": "2024年普通高等学校招生全国统一考试英语（新课标II卷）",
+            "groupId": "group:paper-gaokao-2024-ii:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2024-ii:seven-choices:4",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 123,
+            "end": 130
+          }
+        },
+        {
+          "exampleId": "w:tourism#e-d4e8f02be347b965",
+          "text": "● Make sure that the tourism provides positive experiences for both the visitors and the hosts.",
+          "source": {
+            "paperId": "paper-gaokao-2021-national-b",
+            "paperTitle": "2021年普通高等学校招生全国统一考试（全国乙卷）",
+            "groupId": "group:paper-gaokao-2021-national-b:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2021-national-b:grammar-fill:7",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 21,
+            "end": 28
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-26"
+  "version": 3,
+  "updatedAt": "2026-12-28"
 }

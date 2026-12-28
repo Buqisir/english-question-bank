@@ -134,7 +134,44 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:arctic#e-d5d72e3a9bea6b36",
+          "text": "By using data from 200 study sites between 1990 and 2020,the research demonstrates how the Arctic’s tundra, forests and wetlands are being transformed by rapid warming.",
+          "source": {
+            "paperId": "paper-mock-hebei-shijiazhuang-2025-m1",
+            "paperTitle": "石家庄市2025届普通高中毕业年级教学质量检测（一）英语",
+            "groupId": "group:paper-mock-hebei-shijiazhuang-2025-m1:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-hebei-shijiazhuang-2025-m1:reading-d:3",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 91,
+            "end": 97
+          }
+        },
+        {
+          "exampleId": "w:arctic#e-8869a99482da9257",
+          "text": "The Fram Strait, connecting the Arctic Ocean with the Greenland Sea, serves as the primary route for sea ice out of the Arctic.",
+          "source": {
+            "paperId": "paper-mock-fujian-fuzhou-2025-m1",
+            "paperTitle": "福州市2024-2025学年高三年级第一次质量检测英语",
+            "groupId": "group:paper-mock-fujian-fuzhou-2025-m1:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-fuzhou-2025-m1:reading-c:2",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 120,
+            "end": 126
+          }
+        }
+      ]
     },
     {
       "senseId": "w:arctic#s3",
@@ -156,6 +193,6 @@
       "reason": "罕见和专门用法。"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-28"
 }

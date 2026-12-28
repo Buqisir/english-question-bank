@@ -22,9 +22,10 @@ import { createHash } from 'node:crypto'
 import { createOtterIndexService } from '../server/paper-dictionary/otterService.mjs'
 import { createOtterWriter } from '../server/paper-dictionary/otterWriter.mjs'
 import { REHOMED_BEFORE_RECORD } from '../server/paper-dictionary/senseMoves.mjs'
-import { hasManyBlanks, isBlankPrompt, isCutAtTitle, isErrorCorrectionGroup, isHalfSentence, isInsideName, isReadableSentence, leadingBlankLength, readableExamples } from '../server/paper-dictionary/exampleRules.mjs'
+import { hasManyBlanks, isBlankPrompt, isCutAtTitle, isErrorCorrectionGroup, isHalfSentence, isInsideName, isReadableSentence, LEADING_BULLET, leadingBlankLength, readableExamples } from '../server/paper-dictionary/exampleRules.mjs'
 import { openOtterDictionary, readOtterOccurrence } from '../server/paper-dictionary/otter.mjs'
 import { exampleOf, poorExampleSenses } from './paper-dictionary/otter-index/better-examples.mjs'
+import { isVerbFormOfNoun, pickExamples } from './paper-dictionary/otter-index/missing-examples.mjs'
 import { readSenseSkipList } from '../server/paper-dictionary/senseSkipList.mjs'
 import { buildFormBases, formCounts, formSnapshotFrom, formSnapshotPath, readFormBases } from '../server/paper-dictionary/formBases.mjs'
 import { shortPaperTitle } from '../shared/paper-title/shortPaperTitle.mjs'
@@ -1052,6 +1053,7 @@ import { createInsightsWorkerClient, shareInsightsClient } from '../server/paper
       halfOnly += halves > 0
       const kind = { textOf: ({ text }) => text, isOption: ({ source }) => source.locator?.option !== undefined }
       assert(sense.examples.every(({ text, source }) => leadingBlankLength(text, source.groupId) === 0), `${sense.senseId}: starts with the blank of another sentence`)
+      assert(!sense.examples.some(({ text }) => LEADING_BULLET.test(text)), `${sense.senseId}: starts with a bullet`)
       const crowded = sense.examples.some(({ text }) => hasManyBlanks(text))
       assert(!crowded || !sense.examples.some(example => isReadableSentence(example, kind)), `${sense.senseId} shows a sentence full of blanks next to a readable one`)
       assert(sense.examples.every(({ text, highlightRanges: [[start, end]] = [[0, 0]] }) => !isBlankPrompt(text, start, end)), `${sense.senseId}: the word is the blank itself`)
@@ -1069,6 +1071,24 @@ import { createInsightsWorkerClient, shareInsightsClient } from '../server/paper
   assert.equal(leadingBlankLength('__38__ of them like it.', seven.group), 0)
   assert.equal(found('He meant out west, where', 'out west'), null, 'a short cut-off sentence is not picked either')
   assert.equal(found('I’ll walk you there.', 'walk', { group: 'group:paper-x:writing-short-error-correction' }), null)
+  // Sentences for senses that have none (BUB-736): real papers first, then sentences without a blank or a continuation-task
+  // label, one per paper, never the same sentence twice.
+  const candidate = (paper, text, tier = 'mock', year = 2025) => ({ paper, text, tier, year, source: 'agent' })
+  assert.deepEqual(pickExamples([
+    candidate('m1', 'Paragraph 1: Later Tom walked alone through the dark park.'), candidate('m2', 'She __45__ walked home slowly in the rain.'),
+    candidate('m3', 'She walked home slowly in the rain.'), candidate('m4', 'And so she walked home slowly in heavy rain!', 'mock', 2024),
+    candidate('m3', 'They walked home slowly after the long game.'), candidate('g1', 'He walked to school every day that year.', 'gaokao', 2015),
+    candidate('m5', 'We walked along the river until it was dark.', 'mock', 2023),
+    { ...candidate('m6', 'He wrote his first book, Agents of Walked, while he was here.'), start: 35 },
+  ], 5).map(({ paper }) => paper), ['g1', 'm3', 'm5', 'm1', 'm6'])
+  // A sentence without a blank leads, even before a real paper.
+  assert.deepEqual(pickExamples([candidate('g1', 'She __45__ walked home slowly in the rain.', 'gaokao'), candidate('m1', 'They walked home after the long game.')], 2)
+    .map(({ paper }) => paper), ['m1', 'g1'])
+  assert.equal(isVerbFormOfNoun('masked', 'mask', 'n.'), true)
+  assert.equal(isVerbFormOfNoun('seaweed', 'seaweed', 'n.'), false)
+  assert.equal(isVerbFormOfNoun('masked', 'mask', 'v.'), false)
+  assert.equal(found('It went so well that the U.S. ', 'well', { after: 'Fish and W' }), null, 'cut off at an abbreviation')
+  assert.equal(found('It went so well in the U.S. ', 'well').text, 'It went so well in the U.S.')
   // 只有多空句、半截句可出的义项只许减（BUB-710）。涨了：照 better-examples.mjs 开头的步骤从生产索引另找句子；减了就把这两个数调低。
   const poor = poorExampleSenses(formDictionary, readdirSync(path.join(dataDir, 'entries')).map(name => JSON.parse(readFileSync(path.join(dataDir, 'entries', name), 'utf8')).entryId))
   const atMost = { blanks: 9, half: 38 }

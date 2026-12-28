@@ -440,7 +440,44 @@
       },
       "origin": "dictionary",
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:process#e-308b484a6fc81357",
+          "text": "Do they know that nearly 70% of what’s on the shelves is overly processed?",
+          "source": {
+            "paperId": "paper-mock-import-20261026-n093",
+            "paperTitle": "2026年普通高等学校招生全国统一考试(临沂市模拟)英语",
+            "groupId": "group:paper-mock-import-20261026-n093:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-import-20261026-n093:reading-c:1",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 64,
+            "end": 73
+          }
+        },
+        {
+          "exampleId": "w:process#e-2efddb89f9e0cb48",
+          "text": "In general, participants assumed that meat and dairy products, as well as highly processed foods, are worse for the environment.",
+          "source": {
+            "paperId": "paper-mock-shandong-jiuwu-2026-final",
+            "paperTitle": "九五高中协作体2026届高考最后一卷 英语",
+            "groupId": "group:paper-mock-shandong-jiuwu-2026-final:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-jiuwu-2026-final:reading-d:3",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 81,
+            "end": 90
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [
@@ -453,8 +490,8 @@
       "reason": "解剖学专门义"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-20",
+  "version": 5,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

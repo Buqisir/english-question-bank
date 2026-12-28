@@ -309,6 +309,42 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:use#e-9a73556db09849fa",
+          "text": "I used to play basketball in the schoolyards of Brooklyn.",
+          "source": {
+            "paperId": "paper-gaokao-2023-national-a",
+            "paperTitle": "2023 年普通高等学校招生全国统一考试英语（全国甲卷）",
+            "groupId": "group:paper-gaokao-2023-national-a:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-9",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 2,
+            "end": 6
+          }
+        },
+        {
+          "exampleId": "w:use#e-02bd014381bcc292",
+          "text": "For example, in the old days, girls didn’t use to go to school.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-10-third",
+            "paperTitle": "巴蜀中学2026届高考适应性月考卷（三）",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-10-third:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-9",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 43,
+            "end": 46
+          }
+        },
+        {
           "exampleId": "w:use#e-34a791394af98b1a",
           "text": "Where did the man use to work?",
           "source": {
@@ -378,8 +414,8 @@
       "reason": "罕见旧义或行业用语"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-21",
+  "version": 5,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

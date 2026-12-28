@@ -76,6 +76,42 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:infer#e-145ebbda2b53db9e",
+          "text": "Using long passwords that include numbers, capital and lowercase letters and symbols – and are not easily understood or inferred – will enhance the protection element.",
+          "source": {
+            "paperId": "paper-mock-zj-qiangji-2026-mar",
+            "paperTitle": "浙江强基联盟2026年3月高三联考",
+            "groupId": "group:paper-mock-zj-qiangji-2026-mar:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-zj-qiangji-2026-mar:reading-a:7",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 120,
+            "end": 128
+          }
+        },
+        {
+          "exampleId": "w:infer#e-4236de66e8435975",
+          "text": "He identified __60__ single hair from the eyebrow area and inferred that the Mona Lisa once had a full set.",
+          "source": {
+            "paperId": "paper-mock-shandong-jiuwu-2026-final",
+            "paperTitle": "九五高中协作体2026届高考最后一卷 英语",
+            "groupId": "group:paper-mock-shandong-jiuwu-2026-final:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-jiuwu-2026-final:grammar-fill:3",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 59,
+            "end": 67
+          }
+        },
+        {
           "exampleId": "w:infer#e-91b131755716ebb2",
           "text": "What can we infer about wearing fur in New York according to Morgan?",
           "source": {
@@ -141,6 +177,6 @@
       "reason": "不作现代常用教学义。「暗示」通常用 imply。"
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

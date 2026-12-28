@@ -63,6 +63,42 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:tomorrow#e-263fe209f0f5b2e0",
+          "text": "Tomorrow you can have what you want.",
+          "source": {
+            "paperId": "paper-gaokao-2024-zhejiang-jan",
+            "paperTitle": "2024年1月浙江高考英语",
+            "groupId": "group:paper-gaokao-2024-zhejiang-jan:listening.short-dialogue",
+            "locator": {
+              "paragraphId": "listening-text-4",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 0,
+            "end": 8
+          }
+        },
+        {
+          "exampleId": "w:tomorrow#e-cd65732a689238b1",
+          "text": "Fanny, if you’re up in London tomorrow, I’ve got two tickets for the American Ballet Theater.",
+          "source": {
+            "paperId": "paper-gaokao-2026-zhejiang-jan",
+            "paperTitle": "2026年1月普通高等学校招生全国统一考试英语试卷",
+            "groupId": "group:paper-gaokao-2026-zhejiang-jan:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-7",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 30,
+            "end": 38
+          }
+        },
+        {
           "exampleId": "w:tomorrow#e-bea9f440139851e5",
           "text": "What time is Michael leaving his place tomorrow morning?",
           "source": {
@@ -133,6 +169,42 @@
       },
       "folded": false,
       "examples": [
+        {
+          "exampleId": "w:tomorrow#e-3fe1f0a217559609",
+          "text": "Er, I wonder if you could give me a ride to the hotel tomorrow morning.",
+          "source": {
+            "paperId": "paper-gaokao-2021-ii",
+            "paperTitle": "2021年普通高等学校招生全国统一考试（新高考Ⅱ）英语试题",
+            "groupId": "group:paper-gaokao-2021-ii:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-9",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 54,
+            "end": 62
+          }
+        },
+        {
+          "exampleId": "w:tomorrow#e-351d9dde43ece529",
+          "text": "Did you hear the weather forecast for tomorrow?",
+          "source": {
+            "paperId": "paper-gaokao-2021-zhejiang-jan",
+            "paperTitle": "2021 年 1 月浙江高考英语",
+            "groupId": "group:paper-gaokao-2021-zhejiang-jan:listening.short-dialogue",
+            "locator": {
+              "paragraphId": "listening-text-2",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 38,
+            "end": 46
+          }
+        },
         {
           "exampleId": "w:tomorrow#e-ac033fd645352fdf",
           "text": "What is Jessie’s plan for tomorrow?",
@@ -227,8 +299,8 @@
     }
   ],
   "droppedSenses": [],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-28",
   "relatedPhrases": [
     "w:here-today-gone-tomorrow"
   ]

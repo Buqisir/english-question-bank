@@ -76,10 +76,47 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:sickness#e-1979ebb0ac2c28b8",
+          "text": "As William Emond, a PhD researcher in France specializing in motion sickness, explains, people’s brains heavily depend on past experiences to predict and interpret motion.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-zhenan-alliance-2025-10-joint-exam",
+            "paperTitle": "2025-2026学年第一学期浙南名校联盟十月联考英语学科试题卷",
+            "groupId": "group:paper-mock-zhejiang-zhenan-alliance-2025-10-joint-exam:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-zhejiang-zhenan-alliance-2025-10-joint-exam:seven-choices:3",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 68,
+            "end": 76
+          }
+        },
+        {
+          "exampleId": "w:sickness#e-1fb1a79aa5930b7f",
+          "text": "Do you experience worse car sickness in electric cars than in petrol cars?",
+          "source": {
+            "paperId": "paper-mock-liaoning-2024-12-famous-schools-joint",
+            "paperTitle": "辽宁省名校联盟2024年高三12月份联合考试",
+            "groupId": "group:paper-mock-liaoning-2024-12-famous-schools-joint:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-liaoning-2024-12-famous-schools-joint:reading-c:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 28,
+            "end": 36
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

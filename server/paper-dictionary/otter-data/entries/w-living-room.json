@@ -35,8 +35,8 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-12-18",
+  "version": 2,
+  "updatedAt": "2026-12-28",
   "headword": "living room",
   "senses": [
     {
@@ -46,7 +46,44 @@
       "origin": "dictionary",
       "folded": true,
       "legacySenseIds": [],
-      "examples": [],
+      "examples": [
+        {
+          "exampleId": "w:living-room#e-df3f9f6d03c63a83",
+          "text": "It’ll be perfect on the coffee table in the living room.",
+          "source": {
+            "paperId": "paper-gaokao-2025-eight-provinces-jan",
+            "paperTitle": "2025年高考综合改革适应性演练英语",
+            "groupId": "group:paper-gaokao-2025-eight-provinces-jan:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-6",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 44,
+            "end": 55
+          }
+        },
+        {
+          "exampleId": "w:living-room#e-73c69bed71493dc6",
+          "text": "They share a front door and a washing machine, but Rita Whitehead has her own kitchen, bathroom, bedroom and living room on the ground floor.",
+          "source": {
+            "paperId": "paper-gaokao-2020-national-iii",
+            "paperTitle": "2020年普通高等学校招生全国统一考试英语（全国Ⅲ卷）",
+            "groupId": "group:paper-gaokao-2020-national-iii:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2020-national-iii:reading-c:3",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 109,
+            "end": 120
+          }
+        }
+      ],
       "counts": {
         "gaokao": 0,
         "mock": 0

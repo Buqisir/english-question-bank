@@ -131,7 +131,44 @@
         "mock": 3
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:feeling#e-38fb3ed4e7652fd8",
+          "text": "Yet, millions of people worldwide actively seek out this burning feeling.",
+          "source": {
+            "paperId": "paper-mock-cq-nankai-2026-01-fifth-quality-test",
+            "paperTitle": "重庆市高2026届高三第五次质量检测",
+            "groupId": "group:paper-mock-cq-nankai-2026-01-fifth-quality-test:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-01-fifth-quality-test:reading-d:1",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 65,
+            "end": 72
+          }
+        },
+        {
+          "exampleId": "w:feeling#e-2102a99d1b15229c",
+          "text": "Known as pro-opiomelanocortin(POMC,前阿片黑素细胞皮质激素) nerve cells, they also control feelings of satiety after eating.",
+          "source": {
+            "paperId": "paper-mock-hunan-huaihua-2026-03-nine-school-alliance-second-joint-exam-first-gaokao-mock",
+            "paperTitle": "湖南省2026届高三九校联盟第二次联考&怀化第一次高考模拟考英语试题",
+            "groupId": "group:paper-mock-hunan-huaihua-2026-03-nine-school-alliance-second-joint-exam-first-gaokao-mock:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-hunan-huaihua-2026-03-nine-school-alliance-second-joint-exam-first-gaokao-mock:reading-c:2",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 79,
+            "end": 87
+          }
+        }
+      ]
     },
     {
       "senseId": "w:feeling#s3",
@@ -181,6 +218,6 @@
       "reason": "动词命中留在 feel 词头下"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-12-21"
+  "version": 4,
+  "updatedAt": "2026-12-28"
 }

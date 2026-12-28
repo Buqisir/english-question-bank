@@ -76,6 +76,42 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:finance#e-2a842e6d77f70d41",
+          "text": "Is anyone from the finance department coming at all?",
+          "source": {
+            "paperId": "paper-mock-fujian-quanzhou-2026-05-graduating-adaptability-exam",
+            "paperTitle": "泉州市2026届高中毕业班适应性练习卷 英语试题",
+            "groupId": "group:paper-mock-fujian-quanzhou-2026-05-graduating-adaptability-exam:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-8",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 19,
+            "end": 26
+          }
+        },
+        {
+          "exampleId": "w:finance#e-7bcb4828b4ac4ccd",
+          "text": "Users post their personal data charts and share tools and tracking methods, covering everything from personal finance and media consumption to knowledge acquisition.",
+          "source": {
+            "paperId": "paper-mock-jiangxi-nanchang-2026-03-senior-three-monthly-test",
+            "paperTitle": "南昌市2026届高三年级三月测试英语试题",
+            "groupId": "group:paper-mock-jiangxi-nanchang-2026-03-senior-three-monthly-test:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-10",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 110,
+            "end": 117
+          }
+        },
+        {
           "exampleId": "w:finance#e-9e5e6c60bc9a8f59",
           "text": "What will the finance department do tomorrow?",
           "source": {
@@ -279,6 +315,6 @@
       "reason": "历史义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-28"
 }

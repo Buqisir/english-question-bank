@@ -703,7 +703,44 @@
       },
       "origin": "dictionary",
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:move#e-b1679881215995fe",
+          "text": "Across all participants, those in the beauty group reported an average of 23% higher levels of “transformative and self-transcendent feelings” – such as feeling moved, enlightened and inspired – than the control group.",
+          "source": {
+            "paperId": "paper-gaokao-2026-i",
+            "paperTitle": "2026年普通高等学校招生全国统一考试（全国I卷）英语学科试题卷",
+            "groupId": "group:paper-gaokao-2026-i:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2026-i:reading-d:4",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 161,
+            "end": 166
+          }
+        },
+        {
+          "exampleId": "w:move#e-5493881e3fed9291",
+          "text": "Moved deeply, I thought of my mother’s words.",
+          "source": {
+            "paperId": "paper-mock-fujian-quanzhou-2026-05-graduating-adaptability-exam",
+            "paperTitle": "泉州市2026届高中毕业班适应性练习卷 英语试题",
+            "groupId": "group:paper-mock-fujian-quanzhou-2026-05-graduating-adaptability-exam:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-quanzhou-2026-05-graduating-adaptability-exam:writing-continuation:5",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 0,
+            "end": 5
+          }
+        }
+      ]
     },
     {
       "senseId": "w:move#s-new-3c2cf37148914edb",
@@ -725,8 +762,8 @@
       "reason": "领域术语"
     }
   ],
-  "version": 6,
-  "updatedAt": "2026-12-25",
+  "version": 7,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

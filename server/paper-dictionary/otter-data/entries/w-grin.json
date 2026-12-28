@@ -74,7 +74,44 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:grin#e-be76009264a8e7bf",
+          "text": "I found myself grinning, and the happy moment stuck in my mind.",
+          "source": {
+            "paperId": "paper-mock-nb-2026-m2",
+            "paperTitle": "宁波市2025学年第二学期高考模拟考试",
+            "groupId": "group:paper-mock-nb-2026-m2:cloze",
+            "locator": {
+              "paragraphId": "block:paper-mock-nb-2026-m2:cloze:3",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 15,
+            "end": 23
+          }
+        },
+        {
+          "exampleId": "w:grin#e-ab742fc2610ec466",
+          "text": "The vendor(摊主) replied cheerfully, As he handed me the hot dog, he grinned,“You deserve the best hot dog in the world!”",
+          "source": {
+            "paperId": "paper-mock-shanxi-taiyuan-2025-m2",
+            "paperTitle": "太原市2025年高三年级模拟考试（二）",
+            "groupId": "group:paper-mock-shanxi-taiyuan-2025-m2:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-shanxi-taiyuan-2025-m2:writing-continuation:4",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 67,
+            "end": 74
+          }
+        }
+      ]
     },
     {
       "senseId": "w:grin#s2",
@@ -91,6 +128,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-22"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

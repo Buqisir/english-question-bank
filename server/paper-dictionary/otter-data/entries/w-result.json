@@ -279,6 +279,42 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:result#e-347716074880ea09",
+          "text": "Well, when the judges announced the result, I just thought it was such a pity I couldn’t share the prize with others, as they’d played brilliantly.",
+          "source": {
+            "paperId": "paper-mock-cq-nankai-2026-01-fifth-quality-test",
+            "paperTitle": "重庆市高2026届高三第五次质量检测",
+            "groupId": "group:paper-mock-cq-nankai-2026-01-fifth-quality-test:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-9",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 36,
+            "end": 42
+          }
+        },
+        {
+          "exampleId": "w:result#e-0b5ac466c410a167",
+          "text": "On the other side of the net, number 8 covered her mouth and yawned, as if the result had already been decided.",
+          "source": {
+            "paperId": "paper-mock-fujian-2026-04-provincial-quality-test-a2",
+            "paperTitle": "福建省2026届高中毕业班适应性考试英语（A2 组合版）",
+            "groupId": "group:paper-mock-fujian-2026-04-provincial-quality-test-a2:writing.continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a2:question-source-1:item-168",
+              "sentence": 5
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 79,
+            "end": 85
+          }
+        },
+        {
           "exampleId": "w:result#e-f568d66891e1e5aa",
           "text": "What was the result of the match?",
           "source": {
@@ -463,8 +499,8 @@
       "reason": "旧式用法"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-20",
+  "version": 5,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

@@ -382,7 +382,44 @@
         "mock": 10
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:fix#e-541f32623e8a52ea",
+          "text": "While there is no quick fix, the following suggestions can help us overcome the confusion and ease the pain of rejection.",
+          "source": {
+            "paperId": "paper-mock-henan-zhengzhou-2026-01-first",
+            "paperTitle": "郑州市2026年高中毕业年级第一次质量预测高三英语适应性试题",
+            "groupId": "group:paper-mock-henan-zhengzhou-2026-01-first:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-henan-zhengzhou-2026-01-first:seven-choices:1",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 24,
+            "end": 27
+          }
+        },
+        {
+          "exampleId": "w:fix#e-f516e566b9960e44",
+          "text": "For this reason, scientists see the innovation not as an end point, but as a temporary fix toward a cleaner future.",
+          "source": {
+            "paperId": "paper-mock-jiangxi-ganzhou-2026-03-baseline-exam",
+            "paperTitle": "赣州市2026年高三年级摸底考试英语试题",
+            "groupId": "group:paper-mock-jiangxi-ganzhou-2026-03-baseline-exam:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangxi-ganzhou-2026-03-baseline-exam:reading-d:5",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 87,
+            "end": 90
+          }
+        }
+      ]
     },
     {
       "senseId": "w:fix#s8",
@@ -438,8 +475,8 @@
       "reason": "专业缩写 FIX"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-22",
+  "version": 5,
+  "updatedAt": "2026-12-28",
   "relatedPhrases": [
     "w:fix-on",
     "w:fix-up",

@@ -40,7 +40,7 @@
     {
       "senseId": "w:elementary#s1",
       "pos": "adj.",
-      "glossZh": "基础的；基本的",
+      "glossZh": "小学的；初等的；基础的",
       "pronunciationId": "w:elementary#p-main",
       "origin": "dictionary",
       "counts": {
@@ -48,7 +48,44 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:elementary#e-ab97d255cf5e3c64",
+          "text": "Perfect for elementary classrooms, homeschool lessons, or science clubs, it combines fun with learning through engaging, hands-on tasks.",
+          "source": {
+            "paperId": "paper-mock-chongqing-2026-01-first-joint-diagnostic-test",
+            "paperTitle": "2026年重庆高三第一次联合诊断检测英语",
+            "groupId": "group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a:6",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 12,
+            "end": 22
+          }
+        },
+        {
+          "exampleId": "w:elementary#e-01ed783270cb74ca",
+          "text": "In a city, you could imagine creating just one year-round elementary school.",
+          "source": {
+            "paperId": "paper-mock-cq-nankai-2025-12-fourth-quality-test",
+            "paperTitle": "重庆市高2026届高三第四次质量检测 英语",
+            "groupId": "group:paper-mock-cq-nankai-2025-12-fourth-quality-test:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-cq-nankai-2025-12-fourth-quality-test:reading-d:4",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 58,
+            "end": 68
+          }
+        }
+      ]
     },
     {
       "senseId": "w:elementary#s2",
@@ -65,6 +102,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

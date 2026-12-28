@@ -151,7 +151,44 @@
         "mock": 8
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:hot#e-daeba6a840932151",
+          "text": "For example, people who dress up as Roman soldiers and charge for photos won’t be allowed near hot tourist spots and street performers can’t sing or play loud music on public transport.",
+          "source": {
+            "paperId": "paper-gaokao-2021-zhejiang-jan",
+            "paperTitle": "2021 年 1 月浙江高考英语",
+            "groupId": "group:paper-gaokao-2021-zhejiang-jan:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-7",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 95,
+            "end": 98
+          }
+        },
+        {
+          "exampleId": "w:hot#e-418f8aaa5c85cbf9",
+          "text": "The newest, hottest power couple doesn't live in Hollywood.",
+          "source": {
+            "paperId": "paper-mock-hubei-yuanchuang-2025-12-senior-three-first-joint-exam",
+            "paperTitle": "26届湖北圆创第一次联考 英语",
+            "groupId": "group:paper-mock-hubei-yuanchuang-2025-12-senior-three-first-joint-exam:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-hubei-yuanchuang-2025-12-senior-three-first-joint-exam:reading-d:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 12,
+            "end": 19
+          }
+        }
+      ]
     },
     {
       "senseId": "w:hot#s5",
@@ -227,8 +264,8 @@
       "reason": "专门用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

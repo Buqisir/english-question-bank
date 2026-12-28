@@ -298,6 +298,42 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:look#e-f7d2db557f81ab8e",
+          "text": "If you judge art by your own level of competence or understanding, you’re looking at art through a blindfold.",
+          "source": {
+            "paperId": "paper-mock-fujian-xiamen-2026-03-senior-three-mock-test",
+            "paperTitle": "厦门市2026届高中毕业班模拟测试",
+            "groupId": "group:paper-mock-fujian-xiamen-2026-03-senior-three-mock-test:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-xiamen-2026-03-senior-three-mock-test:reading-c:4",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 74,
+            "end": 81
+          }
+        },
+        {
+          "exampleId": "w:look#e-8cd5b96010ca4359",
+          "text": "With a brief smile, he drifted away, leaving his words hanging in the air, “Change the way you look at things, and the things you look at change.”",
+          "source": {
+            "paperId": "paper-mock-import-20261026-n085",
+            "paperTitle": "苏北七市（南通 泰州 扬州 淮安 徐州 宿迁 连云港）2026届高三第二次调研测试 英语试题卷",
+            "groupId": "group:paper-mock-import-20261026-n085:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-import-20261026-n085:writing-continuation:7",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 95,
+            "end": 99
+          }
+        },
+        {
           "exampleId": "w:look#e-14b6af407816cad7",
           "text": "How do Americans look at grizzlies?",
           "source": {
@@ -671,8 +707,8 @@
       "reason": "专门用法或本批无明确例证"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-23",
+  "version": 5,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

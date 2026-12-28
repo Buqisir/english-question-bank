@@ -76,10 +76,29 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:forbid#e-6368bf37c8f34eed",
+          "text": "The use of a third party or generative artificial intelligence or machine learning software to develop an applicant’s work, as opposed to assisting their application to suggest minor edits or to identify grammatical errors, is forbidden.",
+          "source": {
+            "paperId": "paper-mock-liaoning-shenyang-2026-01-senior-three-teaching-quality-monitoring-first",
+            "paperTitle": "2026年沈阳市高中三年级教学质量监测（一）英语试卷",
+            "groupId": "group:paper-mock-liaoning-shenyang-2026-01-senior-three-teaching-quality-monitoring-first:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-liaoning-shenyang-2026-01-senior-three-teaching-quality-monitoring-first:reading-a:18",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 227,
+            "end": 236
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-22"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }

@@ -277,6 +277,42 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:fail#e-1e6e5d66e3973010",
+          "text": "Jack frowned at his 1000-meter run score, another “Fail”.",
+          "source": {
+            "paperId": "paper-mock-guangdong-shantou-2026-01-final",
+            "paperTitle": "汕头市2025-2026学年度普通高中毕业班教学质量监测英语",
+            "groupId": "group:paper-mock-guangdong-shantou-2026-01-final:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangdong-shantou-2026-01-final:writing-continuation:2",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 51,
+            "end": 55
+          }
+        },
+        {
+          "exampleId": "w:fail#e-b2ac59ed5afca7ed",
+          "text": "Every exchange felt like a performance, an evaluation I was sure I was failing.",
+          "source": {
+            "paperId": "paper-mock-import-20261026-n085",
+            "paperTitle": "苏北七市（南通 泰州 扬州 淮安 徐州 宿迁 连云港）2026届高三第二次调研测试 英语试题卷",
+            "groupId": "group:paper-mock-import-20261026-n085:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-import-20261026-n085:writing-continuation:4",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 71,
+            "end": 78
+          }
+        },
+        {
           "exampleId": "w:fail#e-5f7df370aa4fe37e",
           "text": "Why did Teddy fail the math test?",
           "source": {
@@ -376,6 +412,6 @@
       "reason": "同形罕见名词"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-28"
 }

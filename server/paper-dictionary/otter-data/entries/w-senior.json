@@ -316,7 +316,44 @@
         "mock": 36
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:senior#e-4d55b2adba69bea7",
+          "text": "Many experts have given talks here that have focused on the medical care, and the development of public services for senior citizens.",
+          "source": {
+            "paperId": "paper-gaokao-2021-national-a",
+            "paperTitle": "2021年普通高等学校招生全国统一考试（全国甲卷）",
+            "groupId": "group:paper-gaokao-2021-national-a:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-9",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 117,
+            "end": 123
+          }
+        },
+        {
+          "exampleId": "w:senior#e-9b715d7f1a300624",
+          "text": "You can reserve thirty minutes with a “Living Book” – perhaps a firefighter, a professor, or a senior artist.",
+          "source": {
+            "paperId": "paper-mock-hubei-wuhan-2026-05-senior-three-may-survey-exam",
+            "paperTitle": "2026届武汉市高三五月调研考试英语试题卷",
+            "groupId": "group:paper-mock-hubei-wuhan-2026-05-senior-three-may-survey-exam:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-9",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 95,
+            "end": 101
+          }
+        }
+      ]
     },
     {
       "senseId": "w:senior#s6",
@@ -351,6 +388,6 @@
       "reason": "宗教历史专门义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-28"
 }

@@ -218,7 +218,44 @@
         "mock": 11
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:promote#e-f9d07bd8f799fb79",
+          "text": "I put in effort for five years to gain more experience, but there seems no hope of being promoted.",
+          "source": {
+            "paperId": "paper-gaokao-2025-ii",
+            "paperTitle": "2025年普通高等学校招生全国统一考试（新课标Ⅱ）英语试题",
+            "groupId": "group:paper-gaokao-2025-ii:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-9",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 89,
+            "end": 97
+          }
+        },
+        {
+          "exampleId": "w:promote#e-f75270bada3919ba",
+          "text": "Susan had been promoted to receptionist, but he recognized her immediately and addressed her by name.",
+          "source": {
+            "paperId": "paper-gaokao-2024-ii",
+            "paperTitle": "2024年普通高等学校招生全国统一考试英语（新课标II卷）",
+            "groupId": "group:paper-gaokao-2024-ii:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-10",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 15,
+            "end": 23
+          }
+        }
+      ]
     },
     {
       "senseId": "w:promote#s4",
@@ -244,6 +281,6 @@
       "reason": "国际象棋术语"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-28"
 }

@@ -213,7 +213,44 @@
         "mock": 13
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:beauty#e-7bb4142b1d747f89",
+          "text": "But U.S. teens and 20-somethings are downloading it to get in on a new beauty trend.",
+          "source": {
+            "paperId": "paper-mock-hunan-yali-2026-second",
+            "paperTitle": "雅礼中学2026届高三月考试卷（二）英语",
+            "groupId": "group:paper-mock-hunan-yali-2026-second:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-mock-hunan-yali-2026-second:grammar-fill:2",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 71,
+            "end": 77
+          }
+        },
+        {
+          "exampleId": "w:beauty#e-747b565f6e0de1c3",
+          "text": "Searching the web or looking around a major grocery store, we’ll find trendy household and beauty products labelled “natural,” or “green”.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-zhenjiang-2025-09-senior-three-opening-monitor",
+            "paperTitle": "2025~2026学年第一学期镇江市高三期初监测 英语",
+            "groupId": "group:paper-mock-jiangsu-zhenjiang-2025-09-senior-three-opening-monitor:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangsu-zhenjiang-2025-09-senior-three-opening-monitor:reading-c:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 91,
+            "end": 97
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [
@@ -222,8 +259,8 @@
       "reason": "物理专门义或罕见动词义。"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-28",
   "relatedPhrases": [
     "w:beauty-sleep"
   ]

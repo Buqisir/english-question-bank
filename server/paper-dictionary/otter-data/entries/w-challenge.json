@@ -378,7 +378,44 @@
         "mock": 21
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:challenge#e-34d3b271dcc8fafd",
+          "text": "It grows when you can reflect on your emotions, differentiate past from present, and remain solid even when your perceptions are challenged.",
+          "source": {
+            "paperId": "paper-mock-fujian-fuzhou-2026-05-senior-three-quality-test",
+            "paperTitle": "2025-2026学年福州市高三年级五月质量检测英语试题",
+            "groupId": "group:paper-mock-fujian-fuzhou-2026-05-senior-three-quality-test:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-fuzhou-2026-05-senior-three-quality-test:reading-d:6",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 129,
+            "end": 139
+          }
+        },
+        {
+          "exampleId": "w:challenge#e-4900764f2873afe3",
+          "text": "Seeing how they develop a new argument or challenge an issue has been exciting.",
+          "source": {
+            "paperId": "paper-mock-hunan-zhuzhou-2026-01-first",
+            "paperTitle": "株洲市2026届高三年级教学质量统一检测",
+            "groupId": "group:paper-mock-hunan-zhuzhou-2026-01-first:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-hunan-zhuzhou-2026-01-first:reading-b:3",
+              "sentence": 5
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 42,
+            "end": 51
+          }
+        }
+      ]
     },
     {
       "senseId": "w:challenge#s7",
@@ -400,8 +437,8 @@
       "reason": "法律、军事或狩猎专门用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-28",
   "relatedPhrases": [
     "w:rise-to-the-challenge",
     "w:take-up-a-challenge"

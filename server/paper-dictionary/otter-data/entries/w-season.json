@@ -222,6 +222,42 @@
       "folded": false,
       "examples": [
         {
+          "exampleId": "w:season#e-a9b80a2ccea847ca",
+          "text": "His popularity has slipped since the final season of the show.",
+          "source": {
+            "paperId": "paper-gaokao-2023-zhejiang-jan",
+            "paperTitle": "2023年1月浙江高考英语",
+            "groupId": "group:paper-gaokao-2023-zhejiang-jan:listening.short-dialogue",
+            "locator": {
+              "paragraphId": "listening-text-2",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 43,
+            "end": 49
+          }
+        },
+        {
+          "exampleId": "w:season#e-1e06864ac22bfbf3",
+          "text": "People say you’re doing unpaid work in the new season of My Fair Lady.",
+          "source": {
+            "paperId": "paper-gaokao-2022-i",
+            "paperTitle": "2022年普通高等学校招生全国统一考试英语（新高考Ⅰ卷）",
+            "groupId": "group:paper-gaokao-2022-i:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-9",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 47,
+            "end": 53
+          }
+        },
+        {
           "exampleId": "w:season#e-bebc7df94ea18d9e",
           "text": "Why is Emily doing unpaid work in the new season of the show?",
           "source": {
@@ -440,8 +476,8 @@
       "reason": "行业特定用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

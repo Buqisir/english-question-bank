@@ -71,7 +71,44 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:surge#e-8cf6193d5a85ec61",
+          "text": "One hypothesis is that an acute painful event causes a surge of stress hormones.",
+          "source": {
+            "paperId": "paper-mock-hunan-new-gaokao-teaching-research-alliance-2025-04-second-joint-exam",
+            "paperTitle": "2025届新高考教学教研联盟高三第二次联考 英语试题卷",
+            "groupId": "group:paper-mock-hunan-new-gaokao-teaching-research-alliance-2025-04-second-joint-exam:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-hunan-new-gaokao-teaching-research-alliance-2025-04-second-joint-exam:reading-d:4",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 55,
+            "end": 60
+          }
+        },
+        {
+          "exampleId": "w:surge#e-a8f28f7b6539e347",
+          "text": "Turning the television off, I’d experience a surge of self-disgust at how dry my eyes felt, and disappointment that the whole evening had disappeared.",
+          "source": {
+            "paperId": "paper-mock-liaoning-2025-03-northeast-three-schools",
+            "paperTitle": "2025年东北三省三校第一次模拟考试",
+            "groupId": "group:paper-mock-liaoning-2025-03-northeast-three-schools:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-liaoning-2025-03-northeast-three-schools:reading-b:1",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 45,
+            "end": 50
+          }
+        }
+      ]
     },
     {
       "senseId": "w:surge#s2",
@@ -88,6 +125,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-22"
+  "version": 2,
+  "updatedAt": "2026-12-28"
 }
