@@ -153,7 +153,8 @@ function findScopeUnits(analysis: SentenceAnalysisV1, scopeId: string | null) {
   const core = compoundCore(analysis, scope)
   const layers = scope ? [isLayerForm(scope.form) ? scope.id : scope.layerId, ...(core ? [core.id] : [])] : analysis.rootClauseIds
   return analysis.units.filter(unit => unit.id !== scopeId && unit.id !== core?.id && !analysis.rootClauseIds.includes(unit.id)
-    && layers.includes(unit.layerId || '')
+    // The but between two main clauses stands in neither, so it has no layer: it belongs to the whole sentence.
+    && (layers.includes(unit.layerId || '') || (!scope && Boolean(unit.connector) && !unit.layerId))
     && (!indexes || [...coverage(analysis, unit.id)].every(index => indexes.has(index))))
 }
 
