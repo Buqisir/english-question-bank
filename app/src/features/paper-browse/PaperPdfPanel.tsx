@@ -9,13 +9,15 @@ import { InlineWaitDots } from '../../shared-ui/WaitDots.tsx'
 import type { PaperPdfItem } from './usePaperDownloads.tsx'
 import './paperPdfPanel.css'
 
-export function PaperPdfPanel({ papers, answerSheets, pending, busyKey }: {
+export function PaperPdfPanel({ papers, answerSheets, pending, busyKey, slow }: {
   papers: PaperPdfItem[]
   answerSheets: PaperPdfItem[]
   /** 试卷有哪几版还在读。 */
   pending: boolean
   /** 正在下的那一项。 */
   busyKey: string | null
+  /** 下了 10 秒还没好。 */
+  slow: boolean
 }) {
   const [open, setOpen] = useState(false)
   const [instant, setInstant] = useState(false)
@@ -46,6 +48,7 @@ export function PaperPdfPanel({ papers, answerSheets, pending, busyKey }: {
         {section('试卷', papers)}
         {pending && <p className="paper-browse-pdf-pending" role="status">正在读试卷的几个版本<InlineWaitDots pending /></p>}
         {section('答题卡', answerSheets, '答题卡 ')}
+        {slow && <p className="paper-browse-pdf-pending" role="status">正在生成 PDF，比平时慢，可以先去做别的<InlineWaitDots pending /></p>}
       </Popover>
     </>
   )

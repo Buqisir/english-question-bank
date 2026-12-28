@@ -57,7 +57,7 @@
 import { communityLine, communityShortLine, useCommunityUsage } from '../community/communityUsage.ts'
 import { RateDialog, type RateTarget } from '../community/RateDialog.tsx'
 import { Fragment, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { AlertTriangle, BoardList, BookOpen, Grid2X2, List, Maximize, NoteCard, Notebook, Palette, PaperLined, PaperX, Presentation, RefreshCw, Star } from '../../icons'
+import { AlertTriangle, BoardList, BookOpen, Grid2X2, List, Maximize, NoteCard, Notebook, Palette, PaperLined, PaperX, Presentation, RefreshCw, RotateCcw, Star } from '../../icons'
 import { copybookFromSourceHref } from '../copybook/copybookLinks.ts'
 import { ThanksMoment } from '../../shared-ui/ThanksMoment.tsx'
 import { ReportProblemDialog, type ReportTarget } from '../member-reports/ReportProblemDialog.tsx'
@@ -779,7 +779,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   // 手机顶栏放不下整句，只出「值得做 83% · 略难」（没有评价时「6 人用过」），整句放在 title 里。
   const paperUsedByShort = communityShortLine(paperCommunity.paper(usagePaperId), paperCommunity.paperRating(usagePaperId))
   const {
-    pdfItems, answerSheetItems, pdfBusyKey, pdfProductsPending, pdfProductsError, retryPdfProducts, analysisPdfSlow, analysisPdfError,
+    pdfItems, answerSheetItems, pdfBusyKey, pdfProductsPending, pdfProductsError, retryPdfProducts, pdfSlow, downloadFailure, clearDownloadFailure,
   } = usePaperDownloads({ paperId, asset, canonicalConsumption, reviewRevision, onOpenData, boundOpenProducts, inventory, questionGroupById })
   const grammarFillGeometryFixture =
     grammarFillGeometryVariantId == null
@@ -3499,7 +3499,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
       {/* 讲评从跟随卡片开；卷里没有题组、没有卡片时键还在这里。 */}
       {!activeDockGroup && lectureToggle}
       <ButtonLink className="paper-browse-vocabulary-link" size="sm" icon={<BookOpen size={16} aria-hidden="true" />} href={vocabularyHref}>本卷词汇</ButtonLink>
-      <PaperPdfPanel papers={pdfItems} answerSheets={answerSheetItems} pending={pdfProductsPending} busyKey={pdfBusyKey} />
+      <PaperPdfPanel papers={pdfItems} answerSheets={answerSheetItems} pending={pdfProductsPending} busyKey={pdfBusyKey} slow={pdfSlow} />
       {moreMenu}
     </>
   ) : lectureToggle
@@ -3636,10 +3636,9 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
         initialReview={reviewSummary}
         initialInventory={inventory}
       />}
-      {/* 等待第四轮（2026-11-15）：下载 PDF 等过 10 秒，在报错那一行的位置多说一句（键上的图标照旧自己演）。
-          10 秒内什么都不加；这一行出来会把卷面往下推一行，见 migrate-waiting-4/README.md。 */}
-      {analysisPdfSlow && <Notice kind="waiting" className="paper-browse-export-wait">正在生成 PDF，比平时慢，可以先去做别的</Notice>}
-      {analysisPdfError && <Notice kind="error" className="paper-browse-export-error">{analysisPdfError}</Notice>}
+      {/* 没下载下来：卷面滚到哪、面板开没开都看得见（BUB-739）。写法同「没加入草稿卷」：不自己消失，能重试。 */}
+      <Toast kind="error" message={downloadFailure?.message ?? null} token={downloadFailure} detail={downloadFailure?.detail} duration={null} onClose={clearDownloadFailure}
+        action={downloadFailure ? { label: '重试', icon: <RotateCcw size={16} aria-hidden="true" />, onClick: downloadFailure.retry } : undefined} />
       {/* PDF 版本没读到：和 PaperReviewControls 一样用共用 Notice（出错图标 + 出错色小字，role=alert 由 Notice 给），
           「刷新 PDF 版本」是 Notice 自带的小号键；放在导出出错那一行的位置，不进顶栏。只在顶栏有 PDF 控件时出（非审阅、非内嵌）。 */}
       {!embeddedReview && !reviewRevision && pdfProductsError && <Notice kind="error" className="paper-browse-export-error"

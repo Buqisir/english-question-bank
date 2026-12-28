@@ -266,6 +266,46 @@ async function phone() {
 }
 
 // 顶栏一行；讲评栏开着时，投屏、词汇显色、小卡在栏头。
+/** 学生会碰到的两种：一直在下、没下载下来。答题卡这一行先压着不回，再回一次出错，重试时给文件。 */
+async function downloads(page, panel, pdf, width, shot) {
+  const rows = panel.getByRole('button', { name: /^下载 答题卡/ })
+  const target = new URL(await panel.getByRole('link', { name: /^答题卡/ }).first().getAttribute('href'), origin).pathname
+  let asked = 0
+  let answer
+  await page.route(url => url.pathname === target, async route => {
+    asked += 1
+    if (asked === 1) { await new Promise(done => { answer = done }); return route.fulfill({ status: 503, json: { error: 'fixture' } }) }
+    return route.fulfill({ status: 200, contentType: 'application/pdf', body: '%PDF-1.4 fixture' })
+  })
+  await rows.first().click()
+  await page.waitForTimeout(700)
+  check(`${width}：下载中这一行在等、别的下载键按不了`, await rows.first().getAttribute('aria-busy') === 'true' && await rows.nth(1).isDisabled())
+  await shot('下载中')
+  await panel.getByText('正在生成 PDF，比平时慢，可以先去做别的').waitFor({ timeout: 12000 })
+  const box = await panel.boundingBox()
+  check(`${width}：过 10 秒在面板里写「比平时慢」，不出屏`, box.x >= 0 && box.x + box.width <= width)
+  await shot('下载慢')
+  // 等的时候关掉面板、往下读：没下载下来也要看得见。
+  await page.keyboard.press('Escape')
+  await page.evaluate(() => window.scrollTo(0, 1600))
+  answer()
+  const toast = page.locator('.eqb-toast').filter({ hasText: '答题卡没下载下来' })
+  await toast.waitFor()
+  await page.waitForTimeout(500)
+  const at = await toast.boundingBox()
+  check(`${width}：没下载下来，在哪都看得见，有重试`, at.y >= 0 && at.y + at.height <= page.viewportSize().height && at.x >= 0 && at.x + at.width <= width && await toast.getByRole('button', { name: '重试' }).isVisible(), JSON.stringify(at))
+  await shot('下载失败')
+  const saved = page.waitForEvent('download')
+  await toast.getByRole('button', { name: '重试' }).click()
+  await saved
+  await toast.waitFor({ state: 'hidden' })
+  check(`${width}：重试以后下到文件，提示收起`, asked === 2, String(asked))
+  await page.evaluate(() => window.scrollTo(0, 0))
+  await page.waitForTimeout(400)
+  await pdf.click()
+  await panel.waitFor()
+}
+
 async function topbar() {
   for (const width of [1470, 1280, 820, 390]) {
     const phoneWide = width === 390
@@ -284,6 +324,7 @@ async function topbar() {
     const [box, links] = [await panel.boundingBox(), await panel.getByRole('link').evaluateAll(all => all.map(el => el.getAttribute('href')))]
     check(`${width}：PDF 面板里每行是链接、行尾能下载，不出屏`, links.length >= 4 && links.every(Boolean) && await panel.getByRole('button', { name: /^下载/ }).count() === links.length
       && box.x >= 0 && box.x + box.width <= width, JSON.stringify({ box, links }))
+    if (phoneWide || width === 1470) await downloads(page, panel, pdf, width, shot)
     await page.keyboard.press('Escape')
     await panel.waitFor({ state: 'hidden' })
     if (width === 1470 || width === 1280) {

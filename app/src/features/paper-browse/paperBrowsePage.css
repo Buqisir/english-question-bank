@@ -46,12 +46,10 @@
   min-width: 0;
 }
 
-/* 导出 PDF / 读字体失败那一行：构件收尾（2026-11-15）从红框红底换成共用 Notice（DESIGN.md §5：出错和说明同一种写法，
+/* 读字体、读 PDF 版本失败那一行：构件收尾（2026-11-15）从红框红底换成共用 Notice（DESIGN.md §5：出错和说明同一种写法，
  * 只有「没保存」「会丢东西」才上危险色；这里卷子没动、能再导，所以不上）。只留左右边距；
- * 覆盖：.eqb-notice.paper-browse-export-error (0,2,0) 盖过 notice.css 的 margin: 0 (0,1,0)。
- * 等待第四轮（2026-11-15）：下载 PDF 过 10 秒的「比平时慢」那一行（.paper-browse-export-wait）放在同一位置，同一条。 */
-.eqb-notice.paper-browse-export-error,
-.eqb-notice.paper-browse-export-wait {
+ * 覆盖：.eqb-notice.paper-browse-export-error (0,2,0) 盖过 notice.css 的 margin: 0 (0,1,0)。 */
+.eqb-notice.paper-browse-export-error {
   margin: 0 24px;
 }
 

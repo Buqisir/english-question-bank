@@ -22,6 +22,8 @@ const answerSheetLabel = ({ listening, color }: AnswerSheetChoice) =>
   `${listening === 'with' ? '含听力' : '不含听力'}${color === 'red' ? ' · 红色版' : ''}`
 
 /** 「PDF」面板里的一行。 */
+export type PaperDownloadFailure = { message: string; detail: string; retry: () => void }
+
 export type PaperPdfItem = { key: string; label: string; href: string; download: () => void }
 
 export function usePaperDownloads({ paperId, asset, canonicalConsumption, reviewRevision, onOpenData, boundOpenProducts, inventory, questionGroupById }: {
@@ -36,8 +38,9 @@ export function usePaperDownloads({ paperId, asset, canonicalConsumption, review
   questionGroupById: Map<string, QuestionGroupCard>
 }) {
   const [pdfBusyKey, setPdfBusyKey] = useState<string | null>(null)
-  const analysisPdfSlow = useSlowWait(pdfBusyKey !== null)
-  const [analysisPdfError, setAnalysisPdfError] = useState('')
+  const pdfSlow = useSlowWait(pdfBusyKey !== null)
+  /** 没下载下来：说什么没下来、服务器怎么说、怎么再下一次。 */
+  const [downloadFailure, setDownloadFailure] = useState<PaperDownloadFailure | null>(null)
   const { editions: pdfEditions, label: pdfEditionLabel, pending: pdfProductsPending, error: pdfProductsError, retry: retryPdfProducts } = usePaperPdfProducts({
     paperId,
     publicationDigest: !reviewRevision && canonicalConsumption?.paperId === paperId && (!onOpenData || boundOpenProducts)
@@ -65,7 +68,7 @@ export function usePaperDownloads({ paperId, asset, canonicalConsumption, review
 
   async function downloadPaperProduct(edition: FrozenPaperPdfEdition): Promise<void> {
     if (!asset || !canonicalConsumption?.publicationDigest || reviewRevision || pdfBusyKey) return
-    setAnalysisPdfError('')
+    setDownloadFailure(null)
     try {
       const target = await prepareFileSaveTarget({
         mode: 'download',
@@ -77,7 +80,7 @@ export function usePaperDownloads({ paperId, asset, canonicalConsumption, review
       const result = await exportPaperProductPdf(paperId, edition, canonicalConsumption.publicationDigest)
       await saveBlobToTarget(result.blob, result.fileName, target)
     } catch (downloadError) {
-      setAnalysisPdfError(`PDF 没下载下来：${errorText(downloadError, { subject: '这份卷' })}`)
+      setDownloadFailure({ message: 'PDF 没下载下来', detail: errorText(downloadError, { subject: '这份卷' }), retry: () => void downloadPaperProduct(edition) })
     } finally {
       setPdfBusyKey(null)
     }
@@ -85,7 +88,7 @@ export function usePaperDownloads({ paperId, asset, canonicalConsumption, review
 
   async function downloadAnswerSheet({ listening, color }: AnswerSheetChoice): Promise<void> {
     if (!asset || reviewRevision || pdfBusyKey) return
-    setAnalysisPdfError('')
+    setDownloadFailure(null)
     try {
       const target = await prepareFileSaveTarget({
         mode: 'download',
@@ -97,11 +100,11 @@ export function usePaperDownloads({ paperId, asset, canonicalConsumption, review
       const result = await exportPaperAnswerSheet(paperId, answerSheetVersion, listening, color)
       await saveBlobToTarget(result.blob, result.fileName, target)
     } catch (downloadError) {
-      setAnalysisPdfError(`答题卡没下载下来：${errorText(downloadError, { subject: '这份卷' })}`)
+      setDownloadFailure({ message: '答题卡没下载下来', detail: errorText(downloadError, { subject: '这份卷' }), retry: () => void downloadAnswerSheet({ listening, color }) })
     } finally {
       setPdfBusyKey(null)
     }
   }
 
-  return { pdfItems, answerSheetItems, pdfBusyKey, pdfProductsPending, pdfProductsError, retryPdfProducts, analysisPdfSlow, analysisPdfError }
+  return { pdfItems, answerSheetItems, pdfBusyKey, pdfProductsPending, pdfProductsError, retryPdfProducts, pdfSlow, downloadFailure, clearDownloadFailure: () => setDownloadFailure(null) }
 }
