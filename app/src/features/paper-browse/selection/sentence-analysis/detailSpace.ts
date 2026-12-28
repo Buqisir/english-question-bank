@@ -76,8 +76,8 @@ export function detailCandidates(analysis: SentenceAnalysisV1): Piece[][] {
 
 /**
  * Height of the explanation slot: the tallest line this sentence can show.
- * The legend beside it keeps the same items in every reading layer, so the
- * slot's width is the same too.
+ * The caller shows every legend item while measuring (data-measuring), so the
+ * slot is at its narrowest and the line fits in every reading layer.
  */
 export function measureDetailHeight(row: HTMLElement, slot: HTMLElement, lines: Piece[][]) {
   if (!lines.length) return MIN_HEIGHT

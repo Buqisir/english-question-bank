@@ -84,10 +84,14 @@ export function SentenceAnalysisCard({
     const sizeFrame = () => {
       const row = card.querySelector<HTMLElement>('.sa-detail-row')
       const slot = row?.querySelector<HTMLElement>('.sa-detail-slot')
-      // Keyed on the slot, not the card: the legend sharing its row can
-      // settle after the first measure and narrow the slot on its own.
+      // Keyed on the slot at its narrowest, with every legend item any layer
+      // can bring in: entering a layer then never changes the frame.
+      row?.setAttribute('data-measuring', '')
       const next = slot?.clientWidth ?? card.offsetWidth
-      if (width === next) return
+      if (width === next) {
+        row?.removeAttribute('data-measuring')
+        return
+      }
       width = next
       added = 0
       floor = 0
@@ -95,6 +99,7 @@ export function SentenceAnalysisCard({
       // The explanation slot keeps one height for the whole sentence, so a
       // selection never resizes it; most sentences need a single line.
       if (row && slot) slot.style.height = `${measureDetailHeight(row, slot, lines)}px`
+      row?.removeAttribute('data-measuring')
       card.style.height = ''
       // Keep the frame steady during inspection. Only the analysis pane
       // scrolls; the translation keeps its own space below it. A restore

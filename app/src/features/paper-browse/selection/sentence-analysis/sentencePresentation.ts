@@ -201,9 +201,7 @@ function rolesOf(units: Unit[]) {
   return roles
 }
 
-// Legend items are chosen once per sentence, across every layer the reader can
-// enter, so the legend's width (and the explanation slot beside it) never
-// changes while the card is open.
+/** 这句任何一层里会出现的成分。 */
 export function sentenceLegendRoles(analysis: SentenceAnalysisV1) {
   return rolesOf(unitsInEveryLayer(analysis))
 }
@@ -213,10 +211,24 @@ function unitsInEveryLayer(analysis: SentenceAnalysisV1) {
   return scopes.flatMap(scopeId => legendUnits(analysis, scopeId))
 }
 
-// 宾语和表语共用波浪线；这句只有其中一种时，图例就写那一种的名字。
-export function legendLabel(analysis: SentenceAnalysisV1, role: GrammarFilter) {
+/**
+ * 图例列哪几项：整句眼前就有的排在前面，一直在原处；只在内部才有的排到最后，进到那一层才接上来
+ *（Owner 2026-12-27：怎么按都不会有的，一开始就不用显示）。
+ */
+export function legendItems(sentence: SentenceAnalysisV1, scopeId: string | null) {
+  const surface = legendRolesIn(sentence, null)
+  const here = legendRolesIn(sentence, scopeId)
+  const whole = sentenceLegendRoles(sentence)
+  const order = (['trunk', 'object', 'complement', 'attributive', 'adverbial', 'connector'] as const).filter(role => whole.has(role))
+  return [...order.filter(role => surface.has(role)), ...order.filter(role => !surface.has(role))]
+    .map(role => ({ role, shown: surface.has(role) || here.has(role) }))
+}
+
+// 宾语和表语共用波浪线；只有其中一种时，图例就写那一种的名字。scopeId 不给就看每一层。
+export function legendLabel(analysis: SentenceAnalysisV1, role: GrammarFilter, scopeId?: string | null) {
   if (role !== 'object') return ROLE_LABELS[role]
-  const roles = unitsInEveryLayer(analysis).filter(unit => lineRole(unit) === 'object').map(unit => unit.role)
+  const units = scopeId === undefined ? unitsInEveryLayer(analysis) : [...legendUnits(analysis, null), ...legendUnits(analysis, scopeId)]
+  const roles = units.filter(unit => lineRole(unit) === 'object').map(unit => unit.role)
   if (!roles.includes('predicative')) return '宾语'
   return roles.every(item => item === 'predicative') ? '表语' : ROLE_LABELS.object
 }
