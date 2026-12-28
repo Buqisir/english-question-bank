@@ -57,7 +57,7 @@
 import { communityLine, communityShortLine, useCommunityUsage } from '../community/communityUsage.ts'
 import { RateDialog, type RateTarget } from '../community/RateDialog.tsx'
 import { Fragment, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { AlertTriangle, BoardList, BookOpen, ExternalLink, Grid2X2, List, Maximize, NoteCard, Notebook, PaperLined, PaperX, Presentation, RefreshCw, Star } from '../../icons'
+import { AlertTriangle, BoardList, BookOpen, Grid2X2, List, Maximize, NoteCard, Notebook, Palette, PaperLined, PaperX, Presentation, RefreshCw, Star } from '../../icons'
 import { copybookFromSourceHref } from '../copybook/copybookLinks.ts'
 import { ThanksMoment } from '../../shared-ui/ThanksMoment.tsx'
 import { ReportProblemDialog, type ReportTarget } from '../member-reports/ReportProblemDialog.tsx'
@@ -65,7 +65,6 @@ import { PaperThanksLine } from '../member-reports/PaperThanksLine.tsx'
 import { reportPaperTitle } from '../member-reports/memberReportsApi.ts'
 import { Button, ButtonLink } from '../../shared-ui/Button.tsx'
 import { DockedSheet, type DockedSheetSnap } from '../../shared-ui/DockedSheet.tsx'
-import { SelectField } from '../../shared-ui/Field.tsx'
 import { SegmentedField } from '../../shared-ui/OptionField.tsx'
 import { ContentSwap } from '../../shared-ui/ContentSwap.tsx'
 import { ObjectiveTeachingContent } from '../paper-intelligence/ObjectiveTeachingContent.tsx'
@@ -125,7 +124,6 @@ import {
   resolveGrammarFillPublicGeometryFixture,
 } from '../../../../shared/paper-canonical/grammarFillPublicGeometryFixtures.mjs'
 import { AppTopbar, type AppTopbarNav } from '../../components/AppTopbar'
-import { DownloadFeedbackIcon } from '../../icons/MotionIcons'
 import { DraftAddButton } from '../../shared-ui/DraftAddButton.tsx'
 import { WritingPaperPage } from '../paper-intelligence/WritingPaperPage'
 import {
@@ -175,8 +173,6 @@ import {
 } from '../../../../shared/paper-canonical/listeningPresentation.mjs'
 import { paperCoverName } from '../../../../shared/paper-canonical/paperCoverName.mjs'
 import { PaperCoverTitle } from './PaperCoverTitle'
-import { paperAnswerSheetUrl, paperProductPdfUrl } from '../../services/questionGroups.ts'
-import type { FrozenPaperPdfEdition } from '../../../../shared/paperPdfProducts.mjs'
 import { applyPaperSurfaceFocusIntent } from './paperBrowseFocusIntent'
 import { LECTURE_UNRENDERABLE_TEXT } from './lectureAvailability.ts'
 import { usePaperSelectionTranslation } from './selection/usePaperSelectionTranslation'
@@ -226,7 +222,8 @@ import { fetchPaperBrowseSupplement, useLectureAnalysisState, useLoadLectureAnal
 import { cssAttr } from './cssAttr.ts'
 import type { LectureSelection } from './lectureSelection.ts'
 import { useProjector, useProjectorSteps } from './useProjector.ts'
-import { answerSheetChoiceOf, answerSheetValue, usePaperDownloads } from './usePaperDownloads.tsx'
+import { PaperPdfPanel } from './PaperPdfPanel.tsx'
+import { usePaperDownloads } from './usePaperDownloads.tsx'
 
 const SimilarQuestionsRailView = lazy(() => import('./SimilarQuestionsRailView')
   .then(module => ({ default: module.SimilarQuestionsRailView })))
@@ -782,10 +779,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   // 手机顶栏放不下整句，只出「值得做 83% · 略难」（没有评价时「6 人用过」），整句放在 title 里。
   const paperUsedByShort = communityShortLine(paperCommunity.paper(usagePaperId), paperCommunity.paperRating(usagePaperId))
   const {
-    pdfEditions, pdfEdition, setPdfEdition, pdfEditionLabel, pdfProductsPending, pdfProductsError, retryPdfProducts,
-    analysisPdfBusy, analysisPdfSlow, analysisPdfError, setAnalysisPdfError,
-    answerSheetVersion, answerSheetSelected, answerSheetOptions, setAnswerSheetSelection,
-    phonePdfMenuItems, downloadPaperProduct,
+    pdfItems, answerSheetItems, pdfBusyKey, pdfProductsPending, pdfProductsError, retryPdfProducts, analysisPdfSlow, analysisPdfError,
   } = usePaperDownloads({ paperId, asset, canonicalConsumption, reviewRevision, onOpenData, boundOpenProducts, inventory, questionGroupById })
   const grammarFillGeometryFixture =
     grammarFillGeometryVariantId == null
@@ -1003,7 +997,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     const travel = readMotionRole('--motion-reveal-drawer', shell)
     const fadeOut = readMotionRole('--motion-dismiss', shell)
     const fadeIn = readMotionRole('--motion-reveal', shell)
-    const chromeSelector = ':scope > .topbar .topbar-actions:not(.pb-chrome-ghost), :scope > .paper-review-controls:not(.pb-chrome-ghost)'
+    const chromeSelector = ':scope > .topbar .topbar-actions-page:not(.pb-chrome-ghost), :scope > .paper-review-controls:not(.pb-chrome-ghost)'
     // 上一次的淡出副本还在：拿掉；真的那行上一段淡入：停掉（下面重新起）。
     page.querySelectorAll('.pb-chrome-ghost').forEach((ghost) => ghost.remove())
     page.querySelectorAll<HTMLElement>(chromeSelector).forEach((row) => row.getAnimations()
@@ -1025,6 +1019,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
         .filter(({ rect, display }) => display !== 'none' && rect.height > 0)
       : []
     page.classList.toggle(raisedClass, lectureSheetRaised)
+    // 顶栏只有一行时（比手机宽一点）页面的键不收，不留副本。
+    const gone = leaving.filter(({ row }) => getComputedStyle(row).display === 'none')
     const extra = lectureSheetRaised ? revealLectureQuestion(page, shell, lectureSheetSnap) : 0
     const delta = before - after + carried + extra
     if (!reduced && travel && Math.abs(delta) >= 1) {
@@ -1034,8 +1030,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     }
     if (lectureSheetRaised && fadeOut) {
       // 卷面的字这时已经铺到让出来的这一条里，不挡住就会一帧盖掉副本（12-23 演示站逐帧看出）：先垫一块页面底色，和副本一起淡出，把卷面露出来。
-      if (leaving.length > 0) {
-        const top = Math.min(...leaving.map(({ rect }) => rect.top))
+      if (gone.length > 0) {
+        const top = Math.min(...gone.map(({ rect }) => rect.top))
         const plate = document.createElement('div')
         plate.className = 'pb-chrome-ghost'
         plate.setAttribute('aria-hidden', 'true')
@@ -1045,7 +1041,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
         const animation = plate.animate([{ opacity: 1 }, { opacity: 0 }], { duration: fadeOut.duration, easing: fadeOut.easing, fill: 'forwards', id: 'pb-lecture-chrome' })
         animation.addEventListener('finish', () => plate.remove(), { once: true })
       }
-      for (const { row, rect, display } of leaving) {
+      for (const { row, rect, display } of gone) {
         // 副本插在原处旁边（还吃得到整卷页给这一行的样式），固定在它刚才的位置上，不占位、点不到、读屏不读。
         const ghost = row.cloneNode(true) as HTMLElement
         ghost.classList.add('pb-chrome-ghost')
@@ -2056,6 +2052,16 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     setSimilarView('analysis')
   }
 
+  /** 栏头「回到黑板」：放下点开的这一组，獭獭的黑板写卷面上正在看的那一组。 */
+  function returnToLectureBoard(): void {
+    lectureFocusMoveRef.current = 'head'
+    setDeepLinkQuestionHandled(true)
+    similarDeepLinkAppliedRef.current = true
+    setFollowPlayback(false)
+    setLectureSelection(null)
+    setSimilarView('analysis')
+  }
+
   function toggleLecturePanel(): void {
     if (dictionaryOpen) {
       paperSelection.closeDictionaryPanel()
@@ -2692,8 +2698,32 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
       <>
         <LecturePanelHead title={panelGroupId && group ? lectureGroupTitle(panelGroupId) : null}
           range={group?.groupType === 'writing' ? buildGroupRangeLabel(asset, group) : null}
-          onClose={lectureSheet ? undefined : () => closeLecturePanel(true)} />
+          onBack={panelGroupId && group ? returnToLectureBoard : undefined}
+          onClose={lectureSheet ? undefined : () => closeLecturePanel(true)}>
+          {lectureSheet ? null : renderLectureTools(panelGroupId ?? activeDockGroup?.groupId ?? null)}
+        </LecturePanelHead>
         {renderLecturePanelBody()}
+      </>
+    )
+  }
+
+  const cardCountOf = (groupId?: string | null) => readingCards.marks.filter(({ placed }) => placed.groupId === groupId).length
+
+  /** 讲评栏开着时跟随卡片收起来，卡片上的「词汇显色」「小卡」和「投屏」在栏头（BUB-739）。手机上收在卡片的「⋯」里。 */
+  function renderLectureTools(groupId: string | null): ReactNode {
+    const counts = groupId ? dockVocabCounts(currentVocabReport, groupId) : null
+    const cards = cardCountOf(groupId)
+    const colour = <Palette size={16} variant={paperMarks.chosen ? 'fill' : 'line'} aria-hidden="true" />
+    if (!projectorToggle && !counts && cards === 0) return null
+    return (
+      <>
+        {projectorToggle}
+        {counts && <Menu label="词汇显色" triggerSize="sm" triggerClassName="paper-browse-lecture-vocab" triggerIcon={colour}
+          items={vocabMenuItems(counts, paperMarks.chosen, paperMarks.choose)} />}
+        {cards > 0 && <Button tone="quiet" size="sm" selected={cardMarksShown} aria-pressed={cardMarksShown}
+          label={`小卡，${cards} 张`} title="小卡"
+          icon={<NoteCard size={16} variant={cardMarksShown ? 'fill' : 'line'} aria-hidden="true" />}
+          onClick={() => setCardMarksShown(shown => !shown)} />}
       </>
     )
   }
@@ -3313,10 +3343,10 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
         setProjector((value) => !value)
       }}
       aria-pressed={projectorActive}
+      // 投屏时栏里的字放大 1.6 倍，栏头放不下字：只留图标，地方让给组名。
+      {...(projectorActive ? { label: '投屏' } : { children: '投屏' })}
       title="投屏：卷面和讲评放大并排，答案先藏。← → 换题，空格显示答案，Esc 退出"
-    >
-      投屏
-    </Button>
+    />
   ) : null
 
   const lectureToggle = (
@@ -3357,80 +3387,6 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   const moreMenu = moreItems.length ? <Menu label="更多" triggerSize="sm" items={moreItems} /> : null
   // 本卷词汇（獭獭第五期第一档）：考点词、熟词生义、短语等，能生成听写单、打印。
   const vocabularyHref = `?${new URLSearchParams({ view: 'paper-vocabulary', paperId, ...(version && { version }) })}`
-  const topbarActionsSlot = !reviewRevision ? (
-    <>
-      {lectureToggle}
-      {projectorToggle}
-      <Menu
-        triggerClassName="paper-browse-vocabulary-link"
-        label="本卷词汇"
-        triggerText="本卷词汇"
-        triggerSize="sm"
-        triggerTone="quiet"
-        triggerIcon={<BookOpen size={16} variant="line" aria-hidden="true" />}
-        triggerIconOpen={<BookOpen size={16} variant="fill" aria-hidden="true" />}
-        align="end"
-        items={[
-          { key: 'words', label: '词表', href: vocabularyHref, description: '考点词、短语、熟词生义，可听写、打印' },
-          { key: 'report', label: '词汇报告', href: `${vocabularyHref}&tab=report`, description: '每篇的超纲、派生词占比和句长' },
-        ]}
-      />
-      {phonePdfMenuItems.length > 0 && <Menu
-        triggerClassName="paper-browse-pdf-menu"
-        label="PDF"
-        triggerText="PDF"
-        triggerSize="sm"
-        triggerTone="quiet"
-        triggerIcon={<DownloadFeedbackIcon size={16} icon="paper" variant="line" working={analysisPdfBusy} />}
-        triggerIconOpen={<DownloadFeedbackIcon size={16} icon="paper" variant="fill" working={analysisPdfBusy} />}
-        align="end"
-        items={phonePdfMenuItems}
-      />}
-      {moreMenu}
-      {/* 字段构件第二轮（2026-11-15）：原来是套了 .ghost-button 的原生下拉，换成 shared-ui/SelectField 小号（28，和旁边的小号键同高），
-          标签「PDF 版本」只给读屏（原来是 aria-label，看得见的字没有）。用不了的版本服务器不列出来（usePaperPdfProducts 只拿到能用的），
-          没有「为什么用不了」可写，所以用原生下拉，不用 OptionSelectField。 */}
-      {/* PDF 版本还没读到（出错或在读）时不放下拉，和 PaperReviewControls 一样：原来是一个空框带箭头，点开什么都没有（UI 体检 2026-11-20）。 */}
-      {(pdfEditions.length > 0 || !pdfProductsPending) && <SelectField
-        className="paper-browse-pdf-edition"
-        label="PDF 版本"
-        hideLabel
-        size="sm"
-        value={answerSheetSelected ? answerSheetValue(answerSheetSelected) : pdfEdition ?? ''}
-        disabled={analysisPdfBusy}
-        onChange={(event) => {
-          const choice = answerSheetChoiceOf(event.target.value)
-          setAnswerSheetSelection(choice)
-          if (!choice) setPdfEdition(event.target.value as FrozenPaperPdfEdition)
-          setAnalysisPdfError('')
-        }}
-        options={[...pdfEditions.map((edition) => ({ value: edition, label: pdfEditionLabel(edition) })),
-          ...answerSheetOptions]}
-      />}
-      {/* 构件厂第 4 步第九页（2026-11-14，提案 · 单一来源）：「PDF Screen」换成 ButtonLink（淡墨小号，和旁边「下载 PDF」一样）。
-          仍是 <a>，中键开新标签、复制地址都还在。原来 .ghost-button 没去掉链接的下划线，换了以后没有下划线。
-          Owner 2026-11-14 决定 #13：会开新标签，前面加图标库的外链图标（对读屏隐藏），不恢复下划线；
-          读屏名字靠只给读屏看的一句补上「在新标签页打开」，看得见的字不变。 */}
-      {answerSheetSelected
-        ? <ButtonLink className="paper-browse-pdf-screen" size="sm" icon={<ExternalLink size={16} aria-hidden="true" />} href={paperAnswerSheetUrl(paperId, answerSheetVersion, answerSheetSelected.listening, answerSheetSelected.color)} target="_blank" rel="noopener noreferrer">PDF Screen<span className="visually-hidden">（在新标签页打开）</span></ButtonLink>
-        : pdfEdition && canonicalConsumption?.publicationDigest && <ButtonLink className="paper-browse-pdf-screen" size="sm" icon={<ExternalLink size={16} aria-hidden="true" />} href={paperProductPdfUrl(paperId, pdfEdition, canonicalConsumption.publicationDigest)} target="_blank" rel="noopener noreferrer">PDF Screen<span className="visually-hidden">（在新标签页打开）</span></ButtonLink>}
-      {/* 生成中用 Button 的 busy（保持原样、点了不触发、读屏念「忙」），不再整键变淡。
-          没有可下的版本就不放这个键，和 PaperReviewControls 的「查看 PDF」一样（原来是一个按不动的灰键，UI 体检 2026-11-20）。 */}
-      {(answerSheetSelected || pdfEdition) && <Button
-        className="paper-browse-pdf-download"
-        size="sm"
-        busy={analysisPdfBusy}
-        // 图标自己演「正在做」（下载图标的箭头往复），不换成所以点（DESIGN.md §5 Waiting「图标自己演」）。
-        iconShowsBusy
-        icon={<DownloadFeedbackIcon size={16} icon="paper" working={analysisPdfBusy} />}
-        onClick={() => void downloadPaperProduct()}
-      >
-        {/* 2026-11-15 第二轮：生成中字不换（原来换成「生成 PDF 中…」，键会变宽），图标自己演，读屏靠 busy 念「忙」。 */}
-        下载 PDF
-      </Button>}
-      {/* 「PDF 版本加载失败」不再挤在顶栏里（原来是 16px 墨字加一个键，比卷名还响），挪到顶栏下面那一行共用 Notice，见下方 pdfProductsError。 */}
-    </>
-  ) : <>{lectureToggle}{projectorToggle}</>
 
   const fontScope = `${paperId}:${reviewRevision ?? ''}`
   const gateLectureFonts = lectureOpen && !loading && !error && Boolean(asset)
@@ -3442,7 +3398,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     return (
       <div className="paper-browse-page">
         {embeddedReview ? renderEmbeddedToolbar?.()
-          : <AppTopbar {...shellNav} pageTitle="整卷预览" onBack={onBackToWorkbench} />}
+          : <AppTopbar accountMenu {...shellNav} pageTitle="整卷预览" onBack={onBackToWorkbench} />}
         <PaperBrowseOpeningSkeleton showSkeleton={openingPhase === 'waiting'} />
       </div>
     )
@@ -3453,7 +3409,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     return (
       <div className="paper-browse-page">
         {embeddedReview ? renderEmbeddedToolbar?.()
-          : <AppTopbar {...shellNav} pageTitle="整卷预览" onBack={onBackToWorkbench} />}
+          : <AppTopbar accountMenu {...shellNav} pageTitle="整卷预览" onBack={onBackToWorkbench} />}
         <ErrorSurface className="paper-browse-error" data-error-reason={errorReason || undefined}>
           {/* 哪里没成功、东西还在不在（自己的话），中间是 errorCopy 换好的中文（卷已经不在了、暂时没连上…），
               不登服务器英文原话和状态码（2026-12-02）。再试有用的给「重试」，没用的给「返回找题」；审阅里嵌的预览不整页刷新。 */}
@@ -3532,6 +3488,15 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     }]
   }
   const activeDockGroup = dockGroups.find(({ groupId }) => groupId === effectiveActiveAnchor)
+  const topbarActionsSlot = !reviewRevision ? (
+    <>
+      {/* 讲评从跟随卡片开；卷里没有题组、没有卡片时键还在这里。 */}
+      {!activeDockGroup && lectureToggle}
+      <ButtonLink className="paper-browse-vocabulary-link" size="sm" icon={<BookOpen size={16} aria-hidden="true" />} href={vocabularyHref}>本卷词汇</ButtonLink>
+      <PaperPdfPanel papers={pdfItems} answerSheets={answerSheetItems} busyKey={pdfBusyKey} />
+      {moreMenu}
+    </>
+  ) : lectureToggle
   // 报告问题（社区共建 T3）：当前题组坞的「⋯」和查词浮条的「报告这里有错」都从这里开。
   // 默认选讲评里选中的那题；录音问题时读播放器当前位置。
   const openReport = (groupId: string, trigger: HTMLElement | null, quote?: string) => {
@@ -3574,7 +3539,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     })
   }
   const dockVocab = activeDockGroup ? dockVocabCounts(currentVocabReport, activeDockGroup.groupId) : null
-  const dockCardCount = activeDockGroup ? readingCards.marks.filter(({ placed }) => placed.groupId === activeDockGroup.groupId).length : 0
+  const dockCardCount = cardCountOf(activeDockGroup?.groupId)
   // 「⋯」管的是整篇：竖排时在标题右边，横排时在最后。窄窗口和手机把卡片上的几个开关也收进来（BUB-739）。
   const dockMore = activeDockGroup && (
     <Menu
@@ -3646,6 +3611,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
         } } : undefined} />}
       {embeddedReview && (renderEmbeddedToolbar ? renderEmbeddedToolbar(lectureToggle) : lectureToggle)}
       {!embeddedReview && <AppTopbar
+        accountMenu
         {...shellNav}
         pageTitle={displayTitle}
         pageStatus={paperUsedBy ? <span className="topbar-page-title-hint paper-browse-usedby" title={paperUsedBy}>

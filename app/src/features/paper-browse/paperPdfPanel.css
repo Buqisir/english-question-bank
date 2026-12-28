@@ -1,0 +1,21 @@
+/* 顶栏「PDF」的面板（PaperPdfPanel.tsx，BUB-739）。 */
+.paper-browse-pdf-panel {
+  width: min(320px, calc(100vw - 24px));
+  padding: var(--eqb-space-2);
+}
+
+.paper-browse-pdf-panel h3 {
+  margin: var(--eqb-space-2) var(--eqb-space-3) var(--eqb-space-1);
+  color: var(--eqb-color-text-muted);
+  font-size: var(--eqb-font-size-xs);
+  font-weight: 500;
+}
+
+.paper-browse-pdf-panel .paper-browse-pdf-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--eqb-space-2);
+  padding-inline: var(--eqb-space-3) var(--eqb-space-1);
+  font-size: var(--eqb-font-size-sm);
+}

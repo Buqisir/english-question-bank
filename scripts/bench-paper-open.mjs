@@ -2591,7 +2591,7 @@ async function verifyLegacyTab(browser, front, storageState, contextOptions, leg
     front.setLegacyLectureFixture({ path: sidecarPath, body: JSON.stringify(payload) })
     front.setDist(dist)
     const fresh = page.waitForResponse(response => new URL(response.url()).pathname === expectedPath && response.status() === 200)
-    await page.getByRole('button', { name: '讲评', exact: true }).click()
+    await page.locator('.paper-browse-lecture-toggle, .paper-browse-group-dock-slot:not([hidden]) .paper-browse-group-dock-lecture').first().click()
     const response = await fresh
     const url = new URL(response.url())
     const oldBytes = readFileSync(path.join(legacyDist, url.pathname))

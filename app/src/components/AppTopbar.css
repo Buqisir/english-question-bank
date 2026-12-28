@@ -354,6 +354,68 @@
   display: none;
 }
 
+/* 整卷页（accountMenu，BUB-739）：账号的几项收进头像菜单，顶栏一行；卷名占剩下的地方，放不下就收成省略号。 */
+.topbar-account-menu .topbar-actions .topbar-desk-only,
+.topbar-account-menu .topbar-username {
+  display: none;
+}
+
+.topbar-account-menu .topbar-actions .topbar-phone-only {
+  display: block;
+}
+
+.topbar-account-menu .topbar-user-group {
+  margin-inline-start: var(--eqb-space-2);
+}
+
+@media (min-width: 641px) {
+  .topbar.topbar-account-menu {
+    flex-flow: row nowrap;
+    align-items: center;
+    padding-block: 0;
+  }
+
+  .topbar-account-menu .topbar-brand {
+    flex: 1 1 0;
+  }
+
+  .topbar-account-menu .topbar-page-title {
+    max-width: none;
+  }
+
+  .topbar-account-menu .topbar-actions,
+  .topbar-account-menu .topbar-actions-page {
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    align-self: center;
+    gap: var(--eqb-space-1);
+  }
+
+  .topbar-account-menu .topbar-actions-divider {
+    align-self: center;
+    height: 16px;
+    margin-inline: var(--eqb-space-2);
+  }
+}
+
+/* 手机：第一行返回、卷名、导航和头像，第二行页面自己的键。 */
+@media (max-width: 640px) {
+  header.topbar.topbar-account-menu:has(.topbar-actions-page) .topbar-brand {
+    flex: 1 1 0;
+  }
+
+  header.topbar.topbar-account-menu:has(.topbar-actions-page) .topbar-actions {
+    display: contents;
+  }
+
+  header.topbar.topbar-account-menu .topbar-actions-page {
+    order: 3;
+    flex-basis: 100%;
+    gap: var(--eqb-space-1);
+    margin-inline-start: calc(-1 * var(--eqb-space-2));
+  }
+}
+
 .topbar-avatar-button {
   position: relative;
   display: block;

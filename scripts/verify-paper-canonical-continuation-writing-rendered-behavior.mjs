@@ -3417,14 +3417,8 @@ async function assertBrowserArtifacts() {
         ).count(),
         3,
       )
-      await page.locator('.paper-browse-lecture-toggle').click()
-      await page.locator('.paper-browse-lecture-toggle')
-        .waitFor({ state: 'visible' })
-      assert.equal(
-        await page.locator('.paper-browse-lecture-toggle')
-          .getAttribute('aria-expanded'),
-        'false',
-      )
+      await page.getByRole('button', { name: '关闭讲评', exact: true }).click()
+      await page.locator('.paper-browse-lecture-panel').waitFor({ state: 'hidden' })
       if (persistActualArtifacts) {
         await page.screenshot({
           path: path.join(
@@ -3938,9 +3932,7 @@ async function assertBrowserArtifacts() {
         assert.equal(draftLinkUrl.searchParams.get('draftPaperId'), draftId)
         assert.equal(draftLinkUrl.searchParams.get('focusGroupId'), canonical.groupId)
         assert.equal(globalQuestionGroupReads, 0, 'opening a whole paper never requests the global group corpus')
-        await page.locator('.topbar-username')
-          .filter({ hasText: 'ticket-13-owner' })
-          .waitFor()
+        await page.getByRole('button', { name: '账号：ticket-13-owner' }).waitFor()
         const writingPage = response.locator(
           'xpath=ancestor::*[@data-pi-writing-page]',
         )

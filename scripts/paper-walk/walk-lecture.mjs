@@ -34,8 +34,8 @@ function readRail({ family }) {
 export async function walkLecture({ page, open, analyses, mobile, outDir, settled, consoleErrors = [] }) {
   const started = Date.now()
   const groups = open?.asset?.content?.groups || {}
-  // The phone page hides its top bar, and the 讲评 button in it, once the reader scrolls down.
-  const toggle = page.locator('.paper-browse-lecture-toggle').first()
+  // 讲评从跟随卡片开；看未发布的版本没有卡片，键还在顶栏。手机上往下读顶栏会收走，先滚回卷首（BUB-739）。
+  const toggle = page.locator('.paper-browse-lecture-toggle, .paper-browse-group-dock-slot:not([hidden]) .paper-browse-group-dock-lecture').first()
   await toggle.evaluate(() => { for (const element of document.querySelectorAll('*')) if (element.scrollTop > 0) element.scrollTop = 0; window.scrollTo(0, 0) })
   await page.waitForTimeout(600)
   await toggle.click({ timeout: 10_000 })

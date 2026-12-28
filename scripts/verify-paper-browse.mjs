@@ -1080,12 +1080,13 @@ const lectureAnalysisCssSrc = read('app/src/features/paper-intelligence/lectureA
 const paperIntelligenceCssSrc = read('app/src/features/paper-intelligence/paperIntelligence.css')
 
 assert(
-  'PaperBrowsePage renders a 讲评 toggle in the topbar actionsSlot unconditionally, including Review Screen',
+  '讲评 leaves the topbar when the follow card is there, and stays in it on Review Screen (BUB-739)',
   /paper-browse-lecture-toggle/.test(pageSrc) &&
     /actionsSlot=\{topbarActionsSlot\}/.test(pageSrc) &&
+    /\{!activeDockGroup && lectureToggle\}/.test(pageSrc) && /\) : lectureToggle\n/.test(pageSrc) &&
     /Presentation size=\{16\}/.test(pageSrc) &&
     !/paper-browse-lecture-handle/.test(pageSrc),
-  'topbar lecture toggle missing, or the retired right-edge handle remains',
+  'the lecture toggle is not gated on the follow card, is missing on Review Screen, or the retired right-edge handle remains',
 )
 assert(
   'Review Screen hides draft and similarity consumer actions while retaining the real renderer',

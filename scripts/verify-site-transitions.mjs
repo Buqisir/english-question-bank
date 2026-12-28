@@ -671,7 +671,7 @@ async function checkClassicScrollbars(origin) {
     await page.locator('.paper-browse-content').waitFor()
     await page.waitForTimeout(1500)
     await arm(page, { sheet: '.paper-browse-zoom', panel: '.paper-browse-lecture-panel' })
-    await page.evaluate(() => document.querySelector('.paper-browse-lecture-toggle').click())
+    await page.evaluate(() => document.querySelector('.paper-browse-group-dock-slot:not([hidden]) .paper-browse-group-dock-lecture').click())
     run = await collect(page, 1200)
     const sheetAt = run.after.findIndex(f => f.o.sheet && run.base.o.sheet && f.o.sheet.x !== run.base.o.sheet.x)
     const panelAt = run.after.findIndex(f => f.o.panel && f.o.panel.op > 0)
@@ -787,6 +787,8 @@ async function seekSample(page, act, selector, animId, prop, others = [], extra 
   }, { act, selector, animId, prop, others, extra })
 }
 // 卸掉的面板留下的替身也带 .eqb-docked-sheet，量「现在这块面板」时要排除。
+// 讲评从跟随卡片上这一篇的「讲评」开（BUB-739）。
+const CARD_LECTURE = '.paper-browse-group-dock-slot:not([hidden]) .paper-browse-group-dock-lecture'
 const SHEET = '.eqb-docked-sheet:not(.eqb-docked-sheet--ghost)'
 const GHOST = '.eqb-docked-sheet--ghost'
 const SHEET_ENTER = { selector: SHEET, anim: 'eqb-docked-sheet-enter' }
@@ -891,7 +893,8 @@ async function checkPhonePaperSheet(origin, engine) {
       check(label('卷子中段找得到正在读的那一行'), found)
       const hadDock = await page.locator('.paper-browse-group-dock:not([hidden])').count() > 0
       // 直接触发按钮（顶栏跟着卷面滚走，Playwright 的 click 会先把按钮滚回来）。
-      const toggle = "document.querySelector('.paper-browse-lecture-toggle').click()"
+      // 开是跟随卡片的「讲评」，关是面板把手那一行的「关闭讲评」（BUB-739：讲评离开顶栏）。
+      const toggle = `(document.querySelector('[aria-label="关闭讲评"]') ?? document.querySelector('.paper-browse-group-dock-slot:not([hidden]) .paper-browse-group-dock-lecture')).click()`
       const tracks = { sheet: SHEET_ENTER, dock: '.paper-browse-group-dock:not([hidden])', reading: '[data-reading-probe]' }
       if (engine === 'chromium') {
         // 真帧（rAF）：正在读的那行不动、窗口不滚；面板 100ms 内出现；题组条淡出有中间帧。
@@ -948,7 +951,7 @@ async function checkPhonePaperSheet(origin, engine) {
           await openAndSettle()
           // 顶栏第二行的淡出副本要盖在卷面前面（卷面的字同一帧已铺到那一条里，盖反了就等于一帧消失）。
           const front = await page.evaluate(async (act) => {
-            const row = document.querySelector('.paper-browse-page > .topbar .topbar-actions').getBoundingClientRect()
+            const row = document.querySelector('.paper-browse-page > .topbar .topbar-actions-page').getBoundingClientRect()
             // eslint-disable-next-line no-new-func
             new Function(act)()
             await new Promise(requestAnimationFrame)
@@ -963,7 +966,7 @@ async function checkPhonePaperSheet(origin, engine) {
           await page.evaluate(toggle)
           await page.waitForTimeout(500)
           await openAndSettle()
-          const run = await watchSheet(page, { sheet: { selector: SHEET, anim: 'eqb-docked-sheet-snap' }, shell: { selector: '.paper-browse-content', anim: 'pb-lecture-sheet-raise' }, chrome: '.pb-chrome-ghost', row: '.paper-browse-page > .topbar .topbar-actions:not(.pb-chrome-ghost)' }, 600, stem)
+          const run = await watchSheet(page, { sheet: { selector: SHEET, anim: 'eqb-docked-sheet-snap' }, shell: { selector: '.paper-browse-content', anim: 'pb-lecture-sheet-raise' }, chrome: '.pb-chrome-ghost', row: '.paper-browse-page > .topbar .topbar-actions-page:not(.pb-chrome-ghost)' }, 600, stem)
           checkFollows(label, '点题真帧：面板拉高', run, 'sheet')
           checkFollows(label, '点题真帧：卷面跟着顶栏收起上移', run, 'shell')
           // 顶栏第二行：收起时原处的副本淡出（有中间帧），真的那行已经不占位；走完副本拿掉。
@@ -997,7 +1000,7 @@ async function checkPhonePaperSheet(origin, engine) {
           await openAndSettle()
           await page.evaluate(stem)
           await page.waitForTimeout(500)
-          const back = await watchSheet(page, { row: '.paper-browse-page > .topbar .topbar-actions:not(.pb-chrome-ghost)' }, 400, "document.querySelector('.eqb-docked-sheet-close').click()")
+          const back = await watchSheet(page, { row: '.paper-browse-page > .topbar .topbar-actions-page:not(.pb-chrome-ghost)' }, 400, "document.querySelector('.eqb-docked-sheet-close').click()")
           // 第 0 格是点下去同一拍读的（还没画），从第一帧算。
           const rowOps = back.frames.slice(1).map(f => f.o.row?.op).filter(v => v !== undefined)
           check(label('收回一行：顶栏第二行淡入（不一帧出现）'), rowOps.filter(v => v > 0.02 && v < 0.98).length >= 2 && monotonic(rowOps, 1) && rowOps.at(-1) === 1, rowOps.join(','))
@@ -2101,14 +2104,13 @@ async function main() {
           const cpu = await mainThreadCpu(page)
           await arm(page, tracks)
           const { result: run, spent } = await spend(cpu, async () => {
-            await page.locator('button[aria-pressed]', { hasText: '讲评' }).first().click()
+            await page.locator(CARD_LECTURE).click()
             return collect(page, 1200)
           })
           return { run, respond: run.after[movedAt(run)]?.t ?? null, cost: await cpu.cost(spent) }
         }))
         // 点「讲评」要重画、重排整卷，空闲时也要 80–100ms（BUB-588 提速后，2026-12-22 在 4 核容器上量），机器一忙照样会过 100ms。
         // 三次都过 100ms 时照样看帧数和 CPU 开销（respondsFast）。
-        const toggle = page.locator('button[aria-pressed]', { hasText: '讲评' }).first()
         check(label('讲评栏打开：纸和讲评栏同一帧起步'), runs.every(run => startsTogether(run, movedAt(run), panelFrom(run))),
           runs.map(run => `sheet 第 ${movedAt(run)} 帧 ${run.after[movedAt(run)]?.t}ms, panel 第 ${panelFrom(run)} 帧 ${run.after[panelFrom(run)]?.t}ms`).join(' || '))
         check(label('讲评栏打开：100ms 内有回应'), respondsFast(seen, LECTURE_COST.desk), `sheet ${tries}`)
@@ -2119,7 +2121,7 @@ async function main() {
         const dockGone = (run) => run.after.find(f => !f.o.dock || f.o.dock.op === 0)?.t ?? null
         check(label('讲评栏打开：题组操作条淡出（不一帧消失）'), runs.every(run => dockGone(run) === null || run.after.some(f => f.o.dock && f.o.dock.op > 0 && f.o.dock.op < 1)), `gone at ${runs.map(dockGone).join('、')}ms`)
         await arm(page, tracks)
-        await toggle.click()
+        await page.getByRole('button', { name: '关闭讲评', exact: true }).click()
         run = await collect(page, 1200)
         const panelLeft = run.after.filter(f => f.o.panel)
         check(label('讲评栏合上：讲评栏和纸一起回去、走完才卸'), panelLeft.length > 3 && run.after.at(-1).o.panel === null
@@ -2143,7 +2145,7 @@ async function main() {
               else done({ drift: Math.max(...tops) - Math.min(...tops), scrolled: Math.max(...scrolls) - Math.min(...scrolls), start: scrolls[0] })
             }
             requestAnimationFrame(tick)
-            document.querySelector('.paper-browse-lecture-toggle').click()
+            (document.querySelector('[aria-label="关闭讲评"]') ?? document.querySelector('.paper-browse-group-dock-slot:not([hidden]) .paper-browse-group-dock-lecture')).click()
           }), 1000)
           check(label(`卷子中段${step}讲评栏：正在读的那段纵向不动、不滚`), reading.start > 300 && reading.drift <= 1 && reading.scrolled === 0, JSON.stringify(reading))
           await page.waitForTimeout(400)
@@ -2161,7 +2163,7 @@ async function main() {
           await other.goto(page.url().replace(/[?&](lecture|questionId)=[^&]*/g, ''))
           const stem = other.locator('.paper-browse-content .ps-question-stem-button').first()
           await stem.waitFor()
-          await other.locator('.paper-browse-lecture-toggle').click()
+          await other.locator(CARD_LECTURE).click()
           if (!early) await other.waitForTimeout(1500)
           await stem.click({ position: { x: 4, y: 4 } })
           await other.waitForTimeout(700)
@@ -2181,7 +2183,7 @@ async function main() {
         await page.goto(page.url().replace(/[?&](lecture|questionId)=[^&]*/g, ''))
         await page.locator('.paper-browse-content .ps-question-stem-button').first().waitFor()
         await page.waitForTimeout(1500)
-        await page.locator('.paper-browse-lecture-toggle').click()
+        await page.locator(CARD_LECTURE).click()
         await page.waitForTimeout(900)
         const stems = page.locator('.paper-browse-content .ps-question-stem-button')
         await stems.nth(0).evaluate(el => el.scrollIntoView({ block: 'center' }))

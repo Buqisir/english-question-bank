@@ -265,8 +265,51 @@ async function phone() {
   await done()
 }
 
+// 顶栏一行；讲评栏开着时，投屏、词汇显色、小卡在栏头。
+async function topbar() {
+  for (const width of [1470, 1280, 820, 390]) {
+    const phoneWide = width === 390
+    const { page, at, dock, lit, shot, done } = await open(`顶栏${width}`, { width, height: phoneWide ? 844 : 801 }, phoneWide ? { hasTouch: true, isMobile: true } : {})
+    const bar = page.locator('.paper-browse-page > .topbar')
+    const height = (await bar.boundingBox()).height
+    check(`${width}：顶栏${phoneWide ? '两行' : '一行'}`, phoneWide ? height <= 90 : height === 48, String(height))
+    const pageKeys = bar.locator('.topbar-actions-page')
+    check(`${width}：页面的键只有本卷词汇和 PDF，没有讲评、投屏`, await words(pageKeys) === '本卷词汇 PDF', await words(pageKeys))
+    const over = await bar.evaluate(el => [...el.querySelectorAll('a, button')].filter(item => item.offsetWidth > 0).some(item => { const box = item.getBoundingClientRect(); return box.right > innerWidth + 0.5 || box.left < -0.5 }))
+    check(`${width}：键都在屏幕里`, !over)
+    const pdf = bar.getByRole('button', { name: 'PDF', exact: true })
+    await pdf.click()
+    const panel = page.locator('.paper-browse-pdf-panel')
+    await panel.waitFor()
+    const [box, links] = [await panel.boundingBox(), await panel.getByRole('link').evaluateAll(all => all.map(el => el.getAttribute('href')))]
+    check(`${width}：PDF 面板里每行是链接、行尾能下载，不出屏`, links.length >= 4 && links.every(Boolean) && await panel.getByRole('button', { name: /^下载/ }).count() === links.length
+      && box.x >= 0 && box.x + box.width <= width, JSON.stringify({ box, links }))
+    await page.keyboard.press('Escape')
+    await panel.waitFor({ state: 'hidden' })
+    if (width === 1470 || width === 1280) {
+      await at(readingB)
+      await dock.locator('.paper-browse-group-dock-slot:not([hidden]) .paper-browse-group-dock-lecture').click()
+      const head = page.locator('.paper-browse-lecture-head')
+      await head.waitFor()
+      await page.waitForTimeout(600)
+      check(`${width}：栏头依次是回到黑板、投屏、词汇显色、小卡、关闭`, (await head.getByRole('button').evaluateAll(all => all.map(el => el.getAttribute('aria-label') ?? el.textContent.trim()).join())) === '回到黑板,投屏,词汇显色,小卡，1 张,关闭讲评')
+      await head.getByRole('button', { name: '词汇显色', exact: true }).click()
+      await page.getByRole('menuitemcheckbox', { name: '标出超纲词' }).click()
+      check(`${width}：在栏头标出超纲词`, await lit() === OFF, await lit())
+      await head.getByRole('button', { name: /^小卡/ }).click()
+      check(`${width}：在栏头收起小卡`, await head.getByRole('button', { name: /^小卡/ }).getAttribute('aria-pressed') === 'false')
+      await head.getByRole('button', { name: '投屏', exact: true }).click()
+      await page.waitForTimeout(800)
+      const title = await head.locator('.paper-browse-lecture-title').evaluate(el => el.scrollWidth - el.clientWidth)
+      check(`${width}：投屏时栏头的组名不截`, title <= 0, String(title))
+      await shot('投屏')
+    }
+    await done()
+  }
+}
+
 try {
-  const runs = await Promise.allSettled([desktop(), without(), phone()])
+  const runs = await Promise.allSettled([desktop(), without(), phone(), topbar()])
   for (const run of runs) if (run.status === 'rejected') { failures.push(String(run.reason)); console.log(`FAIL ${run.reason?.stack ?? run.reason}`) }
 } finally {
   await browser.close()

@@ -266,7 +266,9 @@ try {
       const retired = page.waitForEvent('requestfailed', {
         predicate: request => new URL(request.url()).pathname === '/api/paper-browse/open',
       })
-      await page.getByRole('button', { name: '退出', exact: true }).click()
+      // 整卷页的「退出」在头像菜单里（BUB-739）。
+      await page.getByRole('button', { name: /^账号：/ }).click()
+      await page.getByRole('menuitem', { name: '退出登录' }).click()
       await within(setup.logoutStarted.promise, 'pending logout')
       setup.releaseOpen.resolve()
       await within(setup.openDone.promise, 'late signed response')
@@ -556,14 +558,15 @@ try {
     assert.deepEqual(setup.legacy, [])
     assert.equal(calls.open, 1)
 
-    const lectureToggle = page.getByRole('button', { name: '讲评', exact: true })
     const lecturePanel = page.locator('.paper-browse-lecture-panel')
-    await lectureToggle.click()
+    await page.getByRole('button', { name: '关闭讲评', exact: true }).click()
     await lecturePanel.waitFor({ state: 'hidden' })
     assert.equal(new URL(page.url()).searchParams.has('lecture'), false)
     assert.equal(new URL(page.url()).searchParams.has('questionId'), false)
     assert.equal(new URL(page.url()).searchParams.has('similar'), false)
-    await lectureToggle.click()
+    // 讲评从跟随卡片开，直接到正在看的组；「回到黑板」回到獭獭（BUB-739）。
+    await page.locator('.paper-browse-group-dock-slot:not([hidden]) .paper-browse-group-dock-lecture').click()
+    await page.getByRole('button', { name: '回到黑板', exact: true }).click()
     await lecturePanel.locator('.eqb-otter-board-main').waitFor()
     assert.equal(new URL(page.url()).searchParams.get('lecture'), '1')
     assert.equal(new URL(page.url()).searchParams.has('questionId'), false)

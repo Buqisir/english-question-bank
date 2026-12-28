@@ -1353,7 +1353,7 @@ async function verifyQueuedUndoDraftIdentity(browser, mode) {
       poolStats: { totalInPool: groupIds.length, returned: groupIds.length },
     } }))
     await page.goto(base + `/?view=paper-browse&paperId=paper-2026-i&focusGroupId=${OWNER_GROUP_ID}&questionId=q-2026-i-021&lecture=1&similar=1`)
-    const lecture = page.getByRole('button', { name: '讲评', exact: true })
+    const lecture = dock.locator('.paper-browse-group-dock-slot:not([hidden]) .paper-browse-group-dock-lecture')
     const choices = page.locator('.similar-rcard input[type=checkbox]')
     await choices.nth(1).waitFor()
     await page.keyboard.press('Escape')

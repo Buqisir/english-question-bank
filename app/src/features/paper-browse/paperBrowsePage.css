@@ -912,6 +912,19 @@
   background: var(--eqb-color-paper);
 }
 
+/* 返回键的箭头和下面正文的左边对齐，灰底往外出。 */
+.paper-browse-lecture-back {
+  flex: none;
+  margin-inline-start: -7px;
+}
+
+.paper-browse-lecture-tools {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--eqb-space-1);
+}
+
 .paper-browse-lecture-head > .paper-browse-lecture-title {
   flex: 1;
   min-width: 0;
@@ -1508,18 +1521,6 @@
   }
 }
 
-/* BUB-524：「有听力小字 · 9 页（用纸同上）」比原来最长的一项（答题卡 · 不含听力 · 红色版）长，
- * 原生下拉按最长一项定宽；封顶 14rem，刚好放下这一项，1470 宽顶栏仍是一行。 */
-.paper-browse-page .paper-browse-pdf-edition .eqb-field-control {
-  max-width: 14rem;
-  text-overflow: ellipsis;
-}
-
-/* 手机宽的「PDF」菜单（usePhoneChromeAutoHide 同一刀，Owner 2026-12-10）：桌面不显示，桌面照旧三个控件。 */
-.paper-browse-page .paper-browse-pdf-menu {
-  display: none;
-}
-
 /* BUB-373：窄屏（≤900）目录不再 sticky、改成横排一块，但它还带着 overflow-y: auto，算滚动容器，
  * 网格给它的行按最小内容算成 0 高，目录就叠在卷面上、底下的字透出来。这里让它不当滚动容器，自己占一行。 */
 @media (max-width: 900px) {
@@ -1551,17 +1552,6 @@
   /* 手机上找题靠底下的题组条（点开选组），顶上这块目录和它重复，还把卷面往下推了 310px（BUB-373）。
    * 没有题组条的时候（审核修订版）照旧显示目录。 */
   .paper-browse-page--group-dock .paper-browse-rail {
-    display: none;
-  }
-
-  /* 顶栏动作并成一行：讲评 + PDF 菜单；三个 PDF 控件收进菜单。 */
-  .paper-browse-page .paper-browse-pdf-menu {
-    display: inline-flex;
-  }
-
-  .paper-browse-page .paper-browse-pdf-edition,
-  .paper-browse-page .paper-browse-pdf-screen,
-  .paper-browse-page .paper-browse-pdf-download {
     display: none;
   }
 
@@ -2518,7 +2508,6 @@
  * 卷面放不下 A4 宽就在屏幕上重排：纸宽跟着这一栏走、页边距收窄；只影响屏幕，Print / PDF 不经过这里。
  * 覆盖：下面几条都带 .paper-browse-page--projector（多一个 class），盖过上面 ≤1439.98px 的抽屉规则和 ≥1440 的定宽三栏。 */
 .paper-browse-projector-toggle {
-  /* 和「讲评」键一样，见上面 .paper-browse-lecture-toggle。 */
   font-size: 13px;
 }
 
@@ -2715,11 +2704,16 @@
   display: none;
 }
 
-/* 停靠面板拉到半屏 / 全屏时，顶栏只留第一行（返回 + 卷名），第二行起的页面按钮和审核行先收起，
- * 卷面可见区从约四分之一回到四成多（iPhone 13：顶栏 214px → 48px）；面板落回一行时按钮回来。 */
-.paper-browse-page--lecture-sheet-raised > .topbar .topbar-actions,
+/* 停靠面板拉到半屏 / 全屏时，顶栏只留第一行（返回、卷名、头像），第二行的页面按钮和审核行先收起，
+ * 多露出一截卷面；面板落回一行时按钮回来。 */
 .paper-browse-page--lecture-sheet-raised > .paper-review-controls {
   display: none;
+}
+
+@media (max-width: 640px) {
+  .paper-browse-page--lecture-sheet-raised > .topbar .topbar-actions-page {
+    display: none;
+  }
 }
 
 /* 卷底「评价这份卷」（社区共建 C2）：在「感谢 N 位成员纠错」下面，居中一个淡键。 */

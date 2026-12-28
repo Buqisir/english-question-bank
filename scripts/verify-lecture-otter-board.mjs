@@ -83,9 +83,15 @@ async function open(name, viewport, options = {}) {
     const cards = [...document.querySelectorAll('.paper-browse-group-card')]
     return Math.round(cards[3].getBoundingClientRect().top)
   })
-  // 顶栏随卷面滚走了：用脚本点，不让 Playwright 先把页面滚回卷首。
-  const toggle = () => page.locator('.paper-browse-lecture-toggle').evaluate(el => el.click())
-  return { page, at, place, toggle, panel: page.locator('.paper-browse-lecture-panel:has(.paper-browse-lecture-head)'), board: page.locator('.eqb-otter-board-face'), main: page.locator('.eqb-otter-board-main'),
+  // 打开空着的讲评栏：卡片「讲评」开正在看的组，再点栏头「回到黑板」。
+  const back = page.getByRole('button', { name: '回到黑板', exact: true })
+  const toggle = async () => {
+    await page.locator('.paper-browse-group-dock-slot:not([hidden]) .paper-browse-group-dock-lecture').click()
+    await back.waitFor()
+    await page.waitForTimeout(600)
+    await back.click()
+  }
+  return { page, at, place, toggle, back, panel: page.locator('.paper-browse-lecture-panel:has(.paper-browse-lecture-head)'), board: page.locator('.eqb-otter-board-face'), main: page.locator('.eqb-otter-board-main'),
     items: page.locator('.eqb-otter-board-item'), title: page.locator('.eqb-otter-board-title'),
     dock: page.locator('.paper-browse-group-dock'), shot: (id) => shots && page.screenshot({ path: `${shots}/${name}-${id}.png` }),
     done: () => context.close() }
@@ -102,7 +108,7 @@ const until = async (read, want) => {
 }
 
 async function desktop() {
-  const { page, at, place, toggle, panel, board, main, items, dock, shot, done } = await open('桌面', { width: 1470, height: 801 })
+  const { page, at, place, toggle, back, panel, board, main, items, dock, shot, done } = await open('桌面', { width: 1470, height: 801 })
   const close = page.getByRole('button', { name: '关闭讲评', exact: true })
   await at(readingB)
   const dockLecture = dock.locator('.paper-browse-group-dock-slot:not([hidden]) .paper-browse-group-dock-lecture')
@@ -121,8 +127,11 @@ async function desktop() {
   check('从栏里关掉，卷面位置不动', Math.abs(await place() - before) <= 1, `${before} → ${await place()}`)
   check('关掉后焦点回到卡片的「讲评」', await page.evaluate(() => document.activeElement?.classList.contains('paper-browse-group-dock-lecture')))
 
+  check('顶栏没有「讲评」', await page.locator('.topbar').getByRole('button', { name: '讲评' }).count() === 0)
   await toggle()
   await board.waitFor()
+  check('回到黑板：卷面不动，栏头写「讲评」、返回键收起来，焦点在标题上', Math.abs(await place() - before) <= 1 && await back.count() === 0
+    && await words(panel.locator('.paper-browse-lecture-title')) === '讲评' && await page.evaluate(() => document.activeElement?.classList.contains('paper-browse-lecture-title')))
   const nos = (id) => asset.content.groups[id].questionIds.map(question => asset.content.questions[question].questionNo)
   const full = (label, id) => [label, '看讲评', ...nos(id).map(no => `第 ${no} 题 看讲评`)].join(' ')
   let [ok, seen] = await until(() => words(board), text => text === full('阅读 B', readingB))

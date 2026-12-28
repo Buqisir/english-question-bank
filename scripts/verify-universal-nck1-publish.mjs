@@ -1827,7 +1827,7 @@ async function assertRoleSurfaces({ projection, listeningProjection, listeningPu
       }
       assert(writingRequests > previous[0] && referenceRequests > previous[1])
       assert.equal(screenErrors.length, previous[2], 'optional essay corruption does not escape the effect')
-      await screenPage.getByRole('button', { name: '讲评', exact: true }).click()
+      await screenPage.getByRole('button', { name: '关闭讲评', exact: true }).click()
       await screenPage.getByRole('complementary', { name: '讲评' }).waitFor({ state: 'hidden' })
     }
     assert.equal(blockedLectureFaces, 0, 'the same visible lecture requests no fonts for changed IDs')
@@ -1841,7 +1841,7 @@ async function assertRoleSurfaces({ projection, listeningProjection, listeningPu
     await fontNotice.waitFor()
     assert(blockedLectureFaces > 0, 'the same glyph in actual prose requires verified bytes')
     assert(!(await screenPage.locator('body').innerText()).includes(lectureGlyph), 'damaged glyph does not paint')
-    await screenPage.getByRole('button', { name: '讲评', exact: true }).click()
+    await screenPage.getByRole('button', { name: '关闭讲评', exact: true }).click()
     breakLectureFonts = false
     await firstAnswer.click()
     await screenPage.getByText(referenceText, { exact: true }).waitFor()
@@ -2142,7 +2142,7 @@ async function assertRoleSurfaces({ projection, listeningProjection, listeningPu
     if (process.env.LISTENING_QA_ARTIFACT_DIR) {
       await screenPage.screenshot({ path: path.join(process.env.LISTENING_QA_ARTIFACT_DIR, 'listening-lecture-desktop.png') })
     }
-    await screenPage.getByRole('button', { name: '讲评', exact: true }).click()
+    await screenPage.getByRole('button', { name: '关闭讲评', exact: true }).click()
     const segmentPlayer = screenPage.locator('.listening-player[data-size="segment"]').first()
     for (const player of [segmentPlayer, fullPlayer]) {
       await player.locator('.listening-player-trigger').click()
@@ -2200,7 +2200,7 @@ async function assertRoleSurfaces({ projection, listeningProjection, listeningPu
       const touchTrigger = touchPage.getByRole('button', { name: '整卷听力录音', exact: true })
       await touchTrigger.waitFor()
       if (await touchTrigger.getAttribute('aria-expanded') === null) {
-        await touchPage.getByRole('button', { name: '讲评', exact: true }).click()
+        await touchPage.locator('.paper-browse-group-dock-slot:not([hidden]) .paper-browse-group-dock-lecture').click()
         await touchPage.waitForFunction(() => document.querySelector('.ps-listening-part .listening-player[data-size="full"] .listening-player-trigger')?.hasAttribute('aria-expanded'))
       }
       assert.equal(await touchPage.evaluate(() => matchMedia('(pointer: coarse)').matches), true, 'touch page emulates a coarse pointer')

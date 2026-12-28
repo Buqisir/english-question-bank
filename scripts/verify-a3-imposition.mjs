@@ -456,16 +456,18 @@ async function verifyDraftNavigation(page, draftId) {
     }
   })
   await page.locator('.paper-browse-content').waitFor({ timeout: 15_000 })
-  const edition = page.locator('.paper-browse-pdf-edition')
+  const pdfKey = page.locator('.paper-browse-pdf-key')
   const inventoryError = page.locator('.paper-browse-export-error').filter({ hasText: 'PDF 版本加载失败' })
-  if (inventoryStatus === 'ok') await edition.waitFor({ timeout: 15_000 })
+  await pdfKey.waitFor({ timeout: 15_000 })
   if (inventoryStatus === 'error') await inventoryError.waitFor({ timeout: 15_000 })
-  // 练习用答题卡（2026-12-10）不是冻结产品，库存读不到时「PDF 版本」下拉也在，只剩答题卡几项。
-  const frozenOptions = async () => (await edition.count()) === 0 ? 0
-    : (await edition.locator('option').evaluateAll(options => options.filter(option => !option.value.startsWith('answerSheet:')).length))
-  const visibleInventory = { editions: await edition.count(), frozen: await frozenOptions(), errors: await inventoryError.count() }
+  // 顶栏「PDF」面板（BUB-739）：答题卡不是冻结产品，库存读不到时也在。用脚本点，不滚页面。
+  const pdfPanel = page.locator('.paper-browse-pdf-panel')
+  await pdfKey.evaluate(el => el.click())
+  await pdfPanel.locator('a[href*="answer-sheet"], a[href*="answerSheet"]').first().waitFor({ timeout: 15_000 })
+  const visibleInventory = { frozen: await pdfPanel.locator('section', { hasText: '试卷' }).getByRole('link').count(), errors: await inventoryError.count() }
+  await pdfKey.evaluate(el => el.click())
   assert('returned Screen reflects the aggregate PDF inventory status',
-    (inventoryStatus === 'ok' && visibleInventory.editions === 1 && visibleInventory.frozen > 0 && visibleInventory.errors === 0)
+    (inventoryStatus === 'ok' && visibleInventory.frozen > 0 && visibleInventory.errors === 0)
     || (inventoryStatus === 'error' && visibleInventory.frozen === 0 && visibleInventory.errors === 1)
     || (inventoryStatus === 'unavailable' && visibleInventory.frozen === 0 && visibleInventory.errors === 0),
     JSON.stringify({ inventoryStatus, ...visibleInventory }))
