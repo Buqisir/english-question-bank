@@ -35,7 +35,9 @@ Review 目标由 worktree 的 `.amp/import-review-origin` 决定：回环地址�
 - ASR（包括 VAD / 非 VAD 和 `asr-extra`）跨卷、跨 worktree 共用 `~/.cache/eqbank/asr-slots` 系统文件锁，整机默认同时只转写 1 个，其余后台排队，进程退出或崩溃自动释放；所有调用统一设置 `EQB_ASR_CONCURRENCY` 可调并发，`EQB_ASR_LOCK_DIR` 可覆盖锁目录（同机调用须保持一致）。
 - `tesseract`（chi_sim+eng）、`magick`、`pdftoppm`、`pdftotext`、`ffmpeg`。
 - 页面重放缓存：`EQB_OCR_RASTER_CACHE_DIR`（编排脚本默认 `~/.cache/eqbank/ocr-raster-v1`），
-  键含 PDF sha256、页码、144 DPI 和 pdftoppm/magick 版本，可随时删除。
+  键含 PDF sha256、页码、144 DPI 和 pdftoppm/magick 版本。只存每页的像素摘要和宽高，一份卷二十多个程序
+  合用头一个画出来的结果（BUB-745：先导卷原来每份多等约 4 分半）。文件坏了、目录写不了就照旧重画；整个目录可以随时删。
+  本机审卷站也用这份缓存，所以把关的是送审后线上服务器那次重画：线上和 CI 的配置里都没有这个变量。
 
 ## 流程（主 Agent 共 6 次命令 + 2 轮并行子 Agent）
 

@@ -538,6 +538,7 @@
   "server/paper-import/nck1ErrorCorrectionAnswers.test.mjs": 0.1,
   "server/paper-import/nck1FigureOptions.test.mjs": 0.3,
   "server/paper-import/nck1ListeningBroadcast.test.mjs": 0.5,
+  "server/paper-import/ocrPageRasterCache.test.mjs": 2.7,
   "server/paper-import/paragraphJoinReview.test.mjs": 0.1,
   "server/paper-import/pdfUpgradePack.test.mjs": 43.5,
   "server/paper-import/publisherGroupType.test.mjs": 1.7,

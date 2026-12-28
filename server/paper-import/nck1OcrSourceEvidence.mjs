@@ -1,6 +1,6 @@
 import { usesAlternateAnswerScope } from './sourceReferenceSemantics.mjs'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 
@@ -201,6 +201,40 @@ function pdfRasterKey(bytes, page) {
   })
 }
 
+const pdfPageRecipe = () => ({ kind: 'pdf_page_region_v1', density: RASTER_DENSITY, region: structuredClone(FULL_PAGE) })
+
+// An import runs some two dozen programs that each redraw every page of the paper (BUB-745: over four
+// minutes of waiting). With EQB_OCR_RASTER_CACHE_DIR set they share what the first one drew: the digest
+// and size, one small file a page. A server has no such setting, so what is submitted is redrawn there.
+const keptRasterFile = key => process.env.EQB_OCR_RASTER_CACHE_DIR
+  ? path.join(process.env.EQB_OCR_RASTER_CACHE_DIR, `${key.replace(/^sha256:/u, '')}.json`) : null
+
+function readKeptRaster(key) {
+  const file = keptRasterFile(key)
+  if (!file) return null
+  try {
+    const kept = JSON.parse(readFileSync(file, 'utf8'))
+    const { recipe, sha256: digest, pixelWidth, pixelHeight } = kept.raster
+    return kept.key === key && stableStringify(recipe) === stableStringify(pdfPageRecipe()) && /^sha256:[0-9a-f]{64}$/u.test(digest)
+      && [pixelWidth, pixelHeight].every(side => Number.isInteger(side) && side > 0)
+      ? { recipe, sha256: digest, pixelWidth, pixelHeight } : null
+  } catch { return null }
+}
+
+// Renamed into place, because the programs run side by side. Not being able to keep it costs only time.
+function keepRaster(key, raster) {
+  const file = keptRasterFile(key)
+  if (!file) return
+  const partial = `${file}.${process.pid}.tmp`
+  try {
+    mkdirSync(path.dirname(file), { recursive: true })
+    writeFileSync(partial, JSON.stringify({ key, raster }))
+    renameSync(partial, file)
+  } catch {
+    try { rmSync(partial, { force: true }) } catch { /* the folder is not one */ }
+  }
+}
+
 function rasterPage(document, page) {
   if (document.mediaType === NCK1_IMAGE_BUNDLE_MEDIA_TYPE) return replayImagePage(document, page)
   const key = pdfRasterKey(document.bytes, page)
@@ -210,8 +244,10 @@ function rasterPage(document, page) {
     pdfRasterMemo.set(key, raster)
     return structuredClone(raster)
   }
-  const raster = replayPdfPage(document, page)
+  const kept = key && readKeptRaster(key)
+  const raster = kept || replayPdfPage(document, page)
   if (key) {
+    if (!kept) keepRaster(key, raster)
     pdfRasterMemo.set(key, structuredClone(raster))
     if (pdfRasterMemo.size > PDF_RASTER_MEMO_LIMIT) pdfRasterMemo.delete(pdfRasterMemo.keys().next().value)
   }
@@ -247,11 +283,7 @@ function replayPdfPage(document, page) {
       maxBuffer: MAX_BUFFER,
     })
     return {
-      recipe: {
-        kind: 'pdf_page_region_v1',
-        density: RASTER_DENSITY,
-        region: structuredClone(FULL_PAGE),
-      },
+      recipe: pdfPageRecipe(),
       sha256: sha256(pixels),
       pixelWidth: raster.pixelWidth,
       pixelHeight: raster.pixelHeight,
