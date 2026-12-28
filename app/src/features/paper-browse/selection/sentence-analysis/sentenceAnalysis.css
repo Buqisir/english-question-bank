@@ -1151,7 +1151,7 @@ from { opacity: 0; }
    baseline-aligned mixed font sizes grew it by a font-dependent fraction,
    so the measured slot and the live strip could disagree. */
 .sa-detail-strip :is(.sa-bubble-docked, .sa-bubble-echo) > * { vertical-align: top; }
-.sa-detail-strip :is(.sa-bubble-docked, .sa-bubble-echo) > * + * { margin-left: 8px; }
+.sa-detail-strip :is(.sa-bubble-docked, .sa-bubble-echo) > :not(:last-child) { margin-right: 8px; }
 /* 看内部 and 返回 occupy the same spot at the strip's right end, 返回 last. */
 .sa-layer-nav {
   grid-row: 1;

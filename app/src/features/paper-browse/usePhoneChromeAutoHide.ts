@@ -32,16 +32,18 @@ export function usePhoneChromeAutoHide(
       node instanceof HTMLElement && !node.classList.contains('pb-chrome-ghost')
       && (node.classList.contains('topbar') || node.classList.contains('paper-review-controls')))
 
+    // 写在顶栏自己身上：只有它用。写在页根上，后代都继承，每写一次整页重算样式（手机上约 30ms，BUB-739）。
+    const topbar = () => page.querySelector<HTMLElement>(':scope > .topbar')
     let chromeHeight = 0
-    // 只有手机宽用得到这个高度。写根上的变量会让整页重算样式（电脑上开讲评栏时顶栏多一个键、高度一变，就白算约 20ms，
+    // 只有手机宽用得到这个高度。写这个变量要重算样式（原来写在页根上，电脑上开讲评栏时顶栏多一个键、高度一变，就白算约 20ms，
     // BUB-588），所以电脑上不量也不写；变宽时 onWidth 会再走一次这里，把它摘掉。
     const measure = () => {
       if (!phone.matches) {
-        page.style.removeProperty('--paper-chrome-h')
+        topbar()?.style.removeProperty('--paper-chrome-h')
         return
       }
       chromeHeight = chrome().reduce((sum, node) => sum + node.getBoundingClientRect().height, 0)
-      page.style.setProperty('--paper-chrome-h', `${Math.ceil(chromeHeight)}px`)
+      topbar()?.style.setProperty('--paper-chrome-h', `${Math.ceil(chromeHeight)}px`)
     }
     const resize = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null
     // 审核行等顶栏下的行可能晚一步挂上：根的子元素一变就重新盯。
@@ -101,7 +103,7 @@ export function usePhoneChromeAutoHide(
       resize?.disconnect()
       children?.disconnect()
       page.classList.remove(HIDDEN_CLASS)
-      page.style.removeProperty('--paper-chrome-h')
+      topbar()?.style.removeProperty('--paper-chrome-h')
     }
   }, [pageRef, scrollerRef, enabled])
 }

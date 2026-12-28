@@ -654,7 +654,8 @@
     padding-top: var(--eqb-space-2);
   }
 
-  .notebook-shell:has(.notebook-practice .material-practice) .notebook-title-block > :not(.notebook-heading) {
+  /* 最后一段要写明类名：写成「> :not(…)」时，浏览器在别的页（整卷页也带着这份样式）每插一个元素就整页重算一遍样式，约 30ms（BUB-739）。 */
+  .notebook-shell:has(.notebook-practice .material-practice) .notebook-title-block > :is(.my-space-back-link, .notebook-muted) {
     display: none;
   }
 
