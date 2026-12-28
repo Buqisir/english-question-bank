@@ -65,11 +65,13 @@ export function useProjector({ lectureOpen, asset }: { lectureOpen: boolean; ass
   return { projector, setProjector, projectorViewport, projectorActive, answerHidden, setAnswerRevealed }
 }
 
-export function useProjectorSteps({ projectorActive, asset, lectureSelection, dictionaryOpen, scrollerRef, answerHidden, setAnswerRevealed,
+export function useProjectorSteps({ projectorActive, asset, lectureSelection, currentGroupId, dictionaryOpen, scrollerRef, answerHidden, setAnswerRevealed,
   selectLectureQuestion, setActiveAnchor, suppressScrollspyClear }: {
   projectorActive: boolean
   asset: PaperAssetV1 | null
   lectureSelection: LectureSelection | null
+  /** 停在黑板、没选题时，正在看的那一组；还在卷头就是 null。 */
+  currentGroupId: string | null
   dictionaryOpen: boolean
   scrollerRef: RefObject<HTMLDivElement | null>
   answerHidden: (questionId: string | null | undefined) => boolean
@@ -111,21 +113,21 @@ export function useProjectorSteps({ projectorActive, asset, lectureSelection, di
       ?.scrollIntoView({ block: 'start', inline: 'nearest', behavior: 'auto' })
   }
 
-  // 开关投屏会把卷面放大一倍，原来看的那道题被挤走；放大量好以后滚回当前题（深链带 projector=1 进来也走这里）。
+  // 开关投屏会把卷面放大一倍，原来看的那道题被挤走；放大量好以后滚回当前题，停在黑板没选题时滚回正在看的那一组（深链带 projector=1 进来也走这里）。
   const projectorScrollRef = useRef({ projectorActive, selectionKey: '' })
   useLayoutEffect(() => {
     const previous = projectorScrollRef.current
     const selectionKey = lectureSelection ? `${lectureSelection.groupId}|${lectureSelection.questionId ?? ''}` : ''
     projectorScrollRef.current = { projectorActive, selectionKey }
-    if (!lectureSelection) return
     const toggled = previous.projectorActive !== projectorActive
     const firstSelection = projectorActive && previous.selectionKey === '' && selectionKey !== ''
     if (!toggled && !firstSelection) return
-    const { groupId, questionId } = lectureSelection
+    const target = lectureSelection ?? (currentGroupId ? { groupId: currentGroupId, questionId: null } : null)
+    if (!target) return
     // 等这一轮里新的放大倍数提交（放大倍数的 layout effect 在同一次提交里 setState）再量位置。
     window.requestAnimationFrame(() => {
       suppressScrollspyClear()
-      scrollProjectorQuestionIntoView(groupId, questionId)
+      scrollProjectorQuestionIntoView(target.groupId, target.questionId)
     })
   }, [projectorActive, lectureSelection])
 

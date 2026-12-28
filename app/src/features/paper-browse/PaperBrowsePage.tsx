@@ -3329,7 +3329,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     }
   }
 
-  useProjectorSteps({ projectorActive, asset, lectureSelection, dictionaryOpen, scrollerRef, answerHidden, setAnswerRevealed,
+  useProjectorSteps({ projectorActive, asset, lectureSelection,
+    currentGroupId: activeAnchor || railClickedAnchor ? effectiveActiveAnchor : null, dictionaryOpen, scrollerRef, answerHidden, setAnswerRevealed,
     selectLectureQuestion, setActiveAnchor, suppressScrollspyClear })
 
   const projectorToggle = lectureOpen && projectorViewport ? (

@@ -191,6 +191,18 @@ try {
     await page.waitForFunction(() => !new URL(location.href).searchParams.has('lecture'))
   })
 
+  await scenario('投屏：停在黑板没选题，进出投屏都留在正在看的那一组', at('reading-d', 32), async page => {
+    await page.getByRole('button', { name: '回到黑板', exact: true }).click()
+    await page.waitForFunction(() => !new URL(location.href).searchParams.has('questionId'))
+    const atGroup = () => page.waitForFunction(id => Math.abs(document.querySelector(`.paper-browse-group-card[data-paper-browse-anchor="${id}"]`).getBoundingClientRect().top) < 120, group('reading-d'), { timeout: 5_000 })
+    const toggle = page.getByRole('button', { name: '投屏', exact: true })
+    for (const on of ['true', 'false']) {
+      await toggle.click()
+      await page.waitForFunction(on => document.querySelector('.paper-browse-projector-toggle')?.getAttribute('aria-pressed') === on, on)
+      await atGroup()
+    }
+  })
+
   await scenario('投屏：比 1024 窄的屏不出开关，地址带了也不生效', at('reading-a', 21, { projector: '1' }), async page => {
     await selected(page, question(21))
     await page.locator('.similar-btn').first().waitFor()
