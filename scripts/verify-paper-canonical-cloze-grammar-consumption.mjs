@@ -2643,7 +2643,7 @@ try {
   const screenRoute = createPaperCanonicalConsumerRoutes()[0]
   let screenRouteResult = null
   await screenRoute.handle({
-    response: {},
+    response: { setHeader() {} },
     url: new URL(
       `http://eqb.test/api/paper-canonical/consumption?paperId=${fixture.source.paperId}`,
     ),

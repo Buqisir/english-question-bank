@@ -3,6 +3,7 @@
 //   - 照讲评里存着的时间放，句末最后一个音被切掉；或者放过头，带出下一句；
 //   - 把词尾 t、p、k 爆破前的那点停顿当成句末；
 //   - 存着的时间被改掉，连读标注认不出句子；
+//   - 单段播放停在存着的旧切点上，最后一个词没念完（BUB-740）；或者放长了带进下一段；
 //   - 还没算好的时候让浏览器记一年旧时间；重新发布后还用旧的。
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
@@ -10,7 +11,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
-import { analysisEdges, createEnvelope, sentenceEdges, sentencesWithEdges } from '../server/listening-edges/rule.mjs'
+import { analysisEdges, createEnvelope, listeningAudioWithTails, segmentTails, sentenceEdges, sentencesWithEdges, storedListeningAudio } from '../server/listening-edges/rule.mjs'
 import { createListeningEdgeStore, decodeEnvelope } from '../server/listening-edges/store.mjs'
 import { sendPaperAssetStatic } from '../server/paper-import/paperAssetStatic.mjs'
 import { listeningAnalysisReader } from '../server/paper-dictionary/otterInsightsEngine.mjs'
@@ -82,6 +83,23 @@ test('合过的折行取头一截的起、末一截的止；越过录音这一�
   assert.equal(sentencesWithEdges(merged, { 'a:1': edges['a:1'] }), merged)
 })
 
+test('段止点放到末句念完：最多多放 1 秒，不碰下一段，本来就够的不动', () => {
+  const audioOf = (...ends) => ({ durationSeconds: 60, segments: ends.map(([startSeconds, endSeconds], index) => ({ segmentId: `s${index}`, startSeconds, endSeconds })) })
+  const endsOf = (audio, tails) => listeningAudioWithTails(audio, tails).segments.map(({ endSeconds }) => endSeconds)
+  const audio = audioOf([0, 10], [20, 30], [40, 50])
+  assert.deepEqual(endsOf(audio, { s0: 10.44, s1: 29.7, s2: 55 }), [10.44, 30, 51], '放到词念完；不往回收；最多 1 秒')
+  assert.deepEqual(endsOf(audioOf([0, 10], [10, 20], [20.3, 30]), { s0: 10.5, s1: 20.6 }), [10, 20.3, 30], '下一段紧挨着就不越过它的起点')
+  assert.deepEqual(endsOf({ ...audioOf([0, 59.8]), durationSeconds: 60 }, { s0: 60.4 }), [60], '不越过录音末尾')
+  for (const tails of [null, {}, { s0: 9, s1: 30 }]) assert.equal(listeningAudioWithTails(audio, tails), audio, '没有挪动就是原来那个对象')
+  const moved = listeningAudioWithTails(audio, { s0: 10.44 })
+  assert.equal(audio.segments[0].endSeconds, 10, '存着的不改')
+  assert.deepEqual(storedListeningAudio(moved), audio, '走查能换回存着的切点')
+  assert.equal(storedListeningAudio(audio), audio)
+  // 只看末句最后一遍；遍数和算好的对不上就不给。
+  assert.deepEqual(segmentTails(analysis, { 'a:1': [[0, 1], [2, 3]], 'a:2': [[4, 5], [6, 7]] }), { a: 7 })
+  assert.deepEqual(segmentTails(analysis, { 'a:2': [[4, 5]] }), {})
+})
+
 test('卷子页、词条页、听写都用算好的起止；存着的文件和不带参数的地址不变；换了发布重新算', async () => {
   const root = mkdtempSync(path.join(tmpdir(), 'listening-edges-'))
   try {
@@ -110,6 +128,8 @@ test('卷子页、词条页、听写都用算好的起止；存着的文件和�
     }
     const original = analysis.materials.a.sentences.map(({ passes }) => passes[0])
 
+    const audio = { durationSeconds: 16, segments: [{ segmentId: 'a', startSeconds: 0.5, endSeconds: 13.2 }] }
+    assert.equal(store.playedAudio(base, audio), audio, '没算好先给存着的止点')
     const waiting = serve('?sentences=5')
     assert.deepEqual(waiting.passes, original, '没算好先给存着的时间')
     assert.equal(waiting.headers['cache-control'], 'private, no-store', '没算好不能让浏览器记住')
@@ -124,6 +144,8 @@ test('卷子页、词条页、听写都用算好的起止；存着的文件和�
     const ready = serve('?sentences=5')
     near(ready.passes[0].end, 3.2, '整卷页第一句放完最后一个音', 0.05)
     assert.match(ready.headers['cache-control'], /immutable/)
+    near(store.playedAudio(base, audio).segments[0].endSeconds, 13.7, '算好后段止点放到末句念完', 0.05)
+    assert.equal(createListeningEdgeStore({ paperAssetsDir: assets, cacheDir: path.join(root, 'cache'), enabled: false }).playedAudio(base, audio), audio, '关掉后段止点照旧')
     assert.deepEqual(serve('').passes, original, '不带参数的地址还是存着的时间（离线标注脚本按它认句子）')
     assert.deepEqual(serve('?sentences=5', { enabled: false, edgesOf: () => null }).passes, original, '关掉后照旧')
     assert.equal(readFileSync(file, 'utf8'), stored, '存着的讲评一个字节都没动')

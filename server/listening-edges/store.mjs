@@ -9,7 +9,7 @@ import path from 'node:path'
 import { sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { runNamed } from '../observability.mjs'
 import { runSliced } from '../search/libraryScan.mjs'
-import { analysisEdgeSteps, createEnvelope, EDGE_RULE_VERSION } from './rule.mjs'
+import { analysisEdgeSteps, createEnvelope, EDGE_RULE_VERSION, listeningAudioWithTails, segmentTails } from './rule.mjs'
 
 /** 主线程上的活（翻卷库、算起止）都用这个名字排队，一小段一小段做（server/search/backgroundTurns.mjs）。 */
 const TASK = 'listening-edges'
@@ -68,6 +68,8 @@ export function createListeningEdgeStore({ paperAssetsDir, cacheDir, enabled = l
   blockedBy = () => null, busyRetryMs = BUSY_RETRY_MS, logger = console } = {}) {
   const memory = new Map()
   const keys = new Map()
+  /** 每份 edges 对应的段尾，跟着 memory 里那一份一起淘汰。 */
+  const tails = new WeakMap()
   const queue = []
   /** 失败的隔一阵再试：可能只是超时或磁盘一时写不进。 */
   const failed = new Map()
@@ -166,6 +168,23 @@ export function createListeningEdgeStore({ paperAssetsDir, cacheDir, enabled = l
     return null
   }
 
+  /**
+   * 这一版的 listeningAudio 换上单段播放用的止点（BUB-740）；没挪、没算好、关着，都原样还回同一个对象。
+   * 整卷页、题本、伴听、分享、听写的止点都从这里来，别处不另算。
+   */
+  function playedAudio(baseDir, listeningAudio) {
+    if (!listeningAudio?.segments?.length) return listeningAudio
+    const edges = edgesOf(baseDir)
+    const files = edges && filesOf(baseDir)
+    if (!files) return listeningAudio
+    let ends = tails.get(edges)
+    if (!ends) {
+      try { ends = segmentTails(JSON.parse(readFileSync(files.analysis, 'utf8')), edges) } catch { return listeningAudio }
+      tails.set(edges, ends)
+    }
+    return listeningAudioWithTails(listeningAudio, ends)
+  }
+
   /** 把现在发布着的卷里还没算过的排上，返回排了几份。算过的只看两个文件的大小和时间。 */
   function* queueSteps() {
     let added = 0
@@ -201,5 +220,5 @@ export function createListeningEdgeStore({ paperAssetsDir, cacheDir, enabled = l
     timer.unref()
   }
 
-  return { edgesOf, warm, start, enabled }
+  return { edgesOf, playedAudio, warm, start, enabled }
 }

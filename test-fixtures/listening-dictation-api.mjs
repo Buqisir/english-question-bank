@@ -16,6 +16,8 @@ import { ensureAgentTokenShape } from '../server/agent-api/agentTokens.mjs'
 import { ensureCanonicalPublicationDatabaseShape, recordCanonicalPublicationCurrent, snapshotCanonicalReviewCompilation } from '../server/paper-canonical/publication.mjs'
 import { LISTENING_AUDIO_PATHS } from '../server/paper-import/listeningAudioEvidence.mjs'
 import { digestJson } from '../shared/paper-canonical/stable.mjs'
+import { decodePaperBrowseOpen } from '../shared/paper-browse/mediaTransport.mjs'
+import { migrateGroupOwnershipFixture } from '../scripts/lib/groupOwnershipFixture.mjs'
 import { waitForDictionary } from '../scripts/lib/dictionaryReady.mjs'
 
 const repository = path.resolve(import.meta.dirname, '..')
@@ -23,6 +25,8 @@ const api = '/api/listening-dictations'
 const publicApi = '/api/public/listening-dictations'
 const publicPaper = 'paper-dictation-public'
 const staffPaper = 'paper-dictation-staff'
+/** 段止点 11.0 压在末句（念到 11.6）里面，像旧规则切的那些段（BUB-740）。 */
+const clippedPaper = 'paper-dictation-clipped'
 const questionId = number => `question:listening:${number}`
 
 function put(root, relative, bytes) {
@@ -55,8 +59,16 @@ export async function verifyListeningDictationApi() {
   const users = new DatabaseSync(userPath)
   let child
   let transcript = ''
+  const stop = async () => {
+    child?.stdin.end()
+    if (child && child.exitCode === null && child.signalCode === null) {
+      const exited = once(child, 'exit')
+      child.kill()
+      await exited
+    }
+  }
 
-  function publish(paperId, visibility) {
+  function publish(paperId, visibility, endSeconds = 11.8) {
     const { projection, reviewRoot } = makeReviewRoot(path.join(directory, paperId), paperId, undefined, { listening: true })
     const listeningAudioBytes = readFileSync(path.join(reviewRoot, LISTENING_AUDIO_PATHS.playback))
     const { compilation } = projection
@@ -73,7 +85,7 @@ export async function verifyListeningDictationApi() {
     for (const [relative, bytes] of Object.entries({ ...sealed.artifacts, ...sealed.sourceEvidence })) put(archive, relative, bytes)
     const playback = {
       playbackAudioSha256: manifest.listeningAudio.sha256, durationSeconds: manifest.listeningAudio.durationSeconds,
-      segments: [{ segmentId: 'text:1', questionNumbers: [1], firstQuestionId: questionId(1), startSeconds: 0.2, endSeconds: 11.8 }],
+      segments: [{ segmentId: 'text:1', questionNumbers: [1], firstQuestionId: questionId(1), startSeconds: 0.2, endSeconds }],
     }
     put(archive, 'listening/playback-ui-v1.json', JSON.stringify({ ...playback, digest: digestJson(playback) }))
     // 讲评逐句：第 1 段两句，各两遍（合成时间，落在 12 秒的合成录音里）。
@@ -111,26 +123,31 @@ export async function verifyListeningDictationApi() {
     const member = identity('member', 'member')
     const { listeningAudio } = publish(publicPaper, 'public')
     publish(staffPaper, 'staff')
+    publish(clippedPaper, 'public', 11)
+    migrateGroupOwnershipFixture(bank, assets)
 
     const reservation = createServer()
     await new Promise(resolve => reservation.listen(0, '127.0.0.1', resolve))
     const { port } = reservation.address()
     await new Promise(resolve => reservation.close(resolve))
     const origin = `http://127.0.0.1:${port}`
-    child = spawn(process.execPath, ['server/api.mjs'], { cwd: repository, env: {
-      ...process.env, QUESTION_BANK_API_PORT: String(port), QUESTION_BANK_DB: bankPath,
-      USER_DATA_DB: userPath, QUESTION_BANK_PAPER_ASSET_ROOT: assets, QUESTION_BANK_USER_SPACE_ROOT: path.join(directory, 'space'),
-      QUESTION_BANK_IMPORT_OPS_ROOT: path.join(directory, 'ops'), QUESTION_BANK_IMPORT_OPS_DB: path.join(directory, 'ops.sqlite'),
-      QUESTION_BANK_BLOB_ROOT: path.join(directory, 'blobs'), QUESTION_BANK_FILE_STORE: 'local',
-      QUESTION_BANK_LISTENING_REC_ROOT: path.join(directory, 'listening-rec'),
-      QUESTION_BANK_LISTENING_DICTATION: 'on', QUESTION_BANK_LISTENING_DICTATION_CACHE: path.join(directory, 'dictation-cache'),
-      QUESTION_BANK_LISTENING_EDGES: 'on', QUESTION_BANK_LISTENING_EDGES_WAIT: 'off', QUESTION_BANK_LISTENING_EDGES_CACHE: path.join(directory, 'edges-cache'),
-    }, stdio: ['pipe', 'pipe', 'inherit'] })
-    let startup = ''
-    await Promise.race([new Promise(resolve => child.stdout.on('data', chunk => {
-      startup = (startup + chunk).slice(-500)
-      if (startup.includes('Question bank API listening')) resolve()
-    })), once(child, 'exit').then(() => { throw new Error('API exited during startup') })])
+    const start = async (edges = 'on') => {
+      child = spawn(process.execPath, ['server/api.mjs'], { cwd: repository, env: {
+        ...process.env, QUESTION_BANK_API_PORT: String(port), QUESTION_BANK_DB: bankPath,
+        USER_DATA_DB: userPath, QUESTION_BANK_PAPER_ASSET_ROOT: assets, QUESTION_BANK_USER_SPACE_ROOT: path.join(directory, 'space'),
+        QUESTION_BANK_IMPORT_OPS_ROOT: path.join(directory, 'ops'), QUESTION_BANK_IMPORT_OPS_DB: path.join(directory, 'ops.sqlite'),
+        QUESTION_BANK_BLOB_ROOT: path.join(directory, 'blobs'), QUESTION_BANK_FILE_STORE: 'local',
+        QUESTION_BANK_LISTENING_REC_ROOT: path.join(directory, 'listening-rec'),
+        QUESTION_BANK_LISTENING_DICTATION: 'on', QUESTION_BANK_LISTENING_DICTATION_CACHE: path.join(directory, 'dictation-cache'),
+        QUESTION_BANK_LISTENING_EDGES: edges, QUESTION_BANK_LISTENING_EDGES_WAIT: 'off', QUESTION_BANK_LISTENING_EDGES_CACHE: path.join(directory, 'edges-cache'),
+      }, stdio: ['pipe', 'pipe', 'inherit'] })
+      let startup = ''
+      await Promise.race([new Promise(resolve => child.stdout.on('data', chunk => {
+        startup = (startup + chunk).slice(-500)
+        if (startup.includes('Question bank API listening')) resolve()
+      })), once(child, 'exit').then(() => { throw new Error('API exited during startup') })])
+    }
+    await start()
 
     async function request(actor, route, status, { method = 'GET', body } = {}) {
       const response = await fetch(origin + route, {
@@ -239,13 +256,57 @@ export async function verifyListeningDictationApi() {
     await request(member, `${api}/${saved.id}`, 200, { method: 'DELETE' })
     assert.deepEqual(await request(null, `${publicApi}/${saved.code}`, 404), unknown)
     await request(member, `${api}/${saved.id}`, 404, { method: 'DELETE' })
-  } finally {
-    child?.stdin.end()
-    if (child && child.exitCode === null && child.signalCode === null) {
-      const exited = once(child, 'exit')
-      child.kill()
-      await exited
+
+    // 段止点压在末词里的（BUB-740）：整卷页、单卷接口、题本、分享都放到末句念完；没算好先给存着的，旧分享地址照旧能放。
+    const consumptionPath = `/api/paper-canonical/consumption?paperId=${clippedPaper}`
+    const openPaper = async () => {
+      const response = await fetch(`${origin}/api/paper-browse/open?paperId=${clippedPaper}`, { headers: member.headers })
+      assert.equal(response.status, 200)
+      assert.match(response.headers.get('cache-control'), /no-store/)
+      return (await decodePaperBrowseOpen(response, { paperId: clippedPaper, version: null, reviewRevision: null })).payload.consumption
     }
+    const [segmentOf, endOf] = [consumption => consumption.listeningAudio.segments[0], consumption => consumption.listeningAudio.segments[0].endSeconds]
+    const before = await request(member, consumptionPath, 200)
+    assert.equal(endOf(before), 11, '没算好先给存着的止点，而且不让浏览器记住')
+    const groupId = before.selections.find(entry => entry.familyContractId === 'listening').groupIds[0]
+    const notebooks = '/api/listening-notebooks'
+    const { notebook } = await request(member, notebooks, 201, { method: 'POST', body: { name: '尾音' } })
+    const { items: [added] } = await request(member, `${notebooks}/${notebook.id}/items`, 200, { method: 'POST', body: { items: [
+      { paperId: clippedPaper, groupId, questionId: questionId(1), versionName: 'v1', sourceAssetVersion: 1, publicationDigest: before.publicationDigest }] } })
+    const { shareId } = await request(member, `${notebooks}/${notebook.id}/share`, 200, { method: 'POST' })
+    const readShare = async () => (await request(null, `/api/public/listening-notebooks/${shareId}`, 200)).items[0].audio
+    const oldShare = await readShare()
+    const bytesOf = async url => { const response = await fetch(origin + url); assert.equal(response.status, 200, url); return Buffer.from(await response.arrayBuffer()) }
+    const oldBytes = await bytesOf(oldShare.url)
+
+    let after = before
+    for (let wait = 0; wait < 100 && endOf(after) === 11; wait += 1) {
+      await new Promise(resolve => setTimeout(resolve, 100))
+      after = await request(member, consumptionPath, 200)
+    }
+    const end = endOf(after)
+    assert(end >= 11.6 && end <= 12, `算好以后刷新就放到末句念完：${end}`)
+    assert.equal(segmentOf(after).startSeconds, segmentOf(before).startSeconds, '起点不动')
+    assert.equal(segmentOf(after).storedEndSeconds, 11)
+    assert.equal(after.publicationDigest, before.publicationDigest)
+    assert.equal(endOf(await openPaper()), end, '整卷页和单卷接口同一个止点')
+    const kept = (await request(member, `${notebooks}/${notebook.id}`, 200)).items
+    assert.deepEqual(kept.map(item => [item.id, item.availability, item.audio.endSeconds]), [[added.id, 'ready', end]], '题本同一个止点，收的题还是那一道')
+    assert(kept[0].material.sentences.at(-1).passes.at(-1).end <= end, '末句不越过段止点')
+    const newShare = await readShare()
+    assert(Math.abs(newShare.endSeconds - (end - 0.2)) < 1e-6, '分享同一个止点')
+    assert.notEqual(newShare.url, oldShare.url)
+    await bytesOf(newShare.url)
+    assert.deepEqual(await bytesOf(oldShare.url), oldBytes, '换之前打开的分享页拿着旧地址，放的还是那一截')
+    assert.equal((await fetch(`${origin}${newShare.url.replace(/[a-f0-9]{64}$/, '0'.repeat(64))}`)).status, 404)
+
+    await stop()
+    await start('off')
+    assert.deepEqual(await request(member, consumptionPath, 200), before, '关掉后每个字段都和原来一样')
+    assert.deepEqual((await openPaper()).listeningAudio, before.listeningAudio)
+    assert.deepEqual(await readShare(), oldShare)
+  } finally {
+    await stop()
     users.close()
     bank.close()
     rmSync(directory, { recursive: true, force: true })

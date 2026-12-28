@@ -180,6 +180,12 @@ test('an uploaded low-data track counts while the switch is off, for this record
   assert.equal((await status({ ok: true })).status, '缺', 'no digest is no match')
 })
 
+test('a segment played past its stored end still matches the check of the stored cut (BUB-740)', async () => {
+  const site = server()
+  Object.assign(site.routes[`/api/paper-browse/open?paperId=${paperId}`].consumption.listeningAudio.segments[0], { endSeconds: 5.44, storedEndSeconds: 5 })
+  assert.deepEqual(open(await sheetOf(site)), [])
+})
+
 test('a transcript, cut or recording changed after the check makes the record out of date', async () => {
   for (const change of [record => { record.segments[0].transcriptSha256 = sha256('W: Hello.') }, record => { record.segments[0].cut.endSeconds = 6 }, record => { record.audioSha256 = 'sha256:other' }]) {
     const site = server()

@@ -13,6 +13,7 @@ import { ANALYSIS_FILES, DONE_DECISIONS_FILE, DONE_DECISIONS_SCHEMA, DONE_SHEET_
 import { readBlindSolve } from './lib-blind-solve.mjs'
 import { hasPaperSeries } from './lib-import-submit-gate.mjs'
 import { blindSolveSources } from './lib-blind-solve-import.mjs'
+import { storedListeningAudio } from '../../server/listening-edges/rule.mjs'
 
 const root = path.resolve(import.meta.dirname, '../..')
 const SERIES_FILE = path.join(root, 'shared/paper-series/paper-series-v1.json')
@@ -115,7 +116,8 @@ export async function readOnline(paperId, get, { judgeCards = onlineCards } = {}
   const { asset, consumption, assetBase, productReview, pdfInventory } = open
   if (!asset?.content?.groups) return { unread: '线上没有这份卷的题' }
   if (productReview?.status !== 'ok') return { unread: '服务器没给出线上这一版的修订号' }
-  const audio = consumption.listeningAudio ?? null
+  // 对过录音的记录写的是存着的切点，放出来的可能放长过（BUB-740）。
+  const audio = storedListeningAudio(consumption.listeningAudio) ?? null
   const number = questionId => Number(/(\d+)$/u.exec(questionId)?.[1])
   const groups = Object.entries(asset.content.groups).map(([groupId, group]) => ({ groupId, groupType: group.groupType,
     questionIds: group.questionIds ?? [], questionNumbers: (group.questionIds ?? []).map(number) }))

@@ -194,11 +194,16 @@ function readReviewRequest(body, items) {
 }
 
 function readAuthorizedClip(context, shareId, itemId, clipIdentity) {
-  const { items, projection } = readPublicNotebook(context, shareId)
-  const item = items.find(entry => entry.id === itemId)
-  if (item?.availability !== 'ready') throw shareNotFound()
-  const clip = sharedClip(item, projection.listeningAudio(item.source.paperId))
-  if (!clip || clip.clipIdentity !== clipIdentity) throw shareNotFound()
+  const clipIn = using => {
+    const { items, projection } = readPublicNotebook(using, shareId)
+    const item = items.find(entry => entry.id === itemId)
+    if (item?.availability !== 'ready') throw shareNotFound()
+    return sharedClip(item, projection.listeningAudio(item.source.paperId))
+  }
+  let clip = clipIn(context)
+  // 止点在后台算好的那一刻地址会换（BUB-740）；已经打开的分享页手里还是旧地址，照旧放原来那一截。
+  if (clip?.clipIdentity !== clipIdentity && context.listeningEdges) clip = clipIn({ ...context, listeningEdges: null })
+  if (clip?.clipIdentity !== clipIdentity) throw shareNotFound()
   const { sealed } = boundPublicationPaths(context.paperAssetsDir, clip.source)
   return { ...clip, root: context.paperAssetsDir, baseDir: sealed.baseDir }
 }

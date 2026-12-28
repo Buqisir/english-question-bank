@@ -24,6 +24,7 @@ import { homedir } from 'node:os'
 import path from 'node:path'
 import { checkGrammarAnswerCase } from '../../shared/paper-qa/answerKey.mjs'
 import { checkGoldenText, checkParagraphSplits, checkStrayQuestionNumbers, unbalancedQuotes } from '../../shared/paper-qa/goldenText.mjs'
+import { storedListeningAudio } from '../../server/listening-edges/rule.mjs'
 import { judgeListeningEdges, measureHeadSpill, transcriptSentences } from '../../shared/paper-qa/listeningEdges.mjs'
 import { checkPdfLayout, parseBboxLayout } from '../../shared/paper-qa/pdfLayout.mjs'
 import { PAPER_PDF_EDITIONS } from '../../shared/paperPdfProducts.mjs'
@@ -172,7 +173,8 @@ if (open) {
 const listeningPart = open ? listeningWalkPart({ audio: open.consumption?.listeningAudio, asset: open.asset, skipped: flag('--no-listening') }) : null
 if (listeningPart) parts.push(listeningPart)
 else if (open) {
-  const audio = open.consumption.listeningAudio
+  // 查的是切点本身：放出来的止点可能放长过（BUB-740），换回存着的，返修也按它挪。
+  const audio = storedListeningAudio(open.consumption.listeningAudio)
   const dir = path.join(out, 'listen')
   const clips = path.join(dir, 'clips')
   mkdirSync(clips, { recursive: true })

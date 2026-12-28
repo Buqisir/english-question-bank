@@ -178,8 +178,13 @@ export function createListeningDictationRoutes({ enabled = listeningDictationEna
   // 句子的起止在后台算好的那一刻音频会换一条（BUB-669）；这时已经打开的页面手里还是旧地址，照旧给它那一条。
   function resolvedForClip(context, sheet, clip, options, resolved = resolveDictationPlayback(context, sheet, options)) {
     if (clip === resolved.clipIdentity || !context.listeningEdges) return resolved
-    const stored = resolveDictationPlayback({ ...context, listeningEdges: null }, sheet, options)
-    return clip === stored.clipIdentity ? stored : resolved
+    // 末句的止点后来又放到词念完（BUB-740）：只换了逐句起止、段止点还是存着的那一条也认。
+    const before = [{ ...context.listeningEdges, playedAudio: (_baseDir, audio) => audio }, null]
+    for (const listeningEdges of before) {
+      const earlier = resolveDictationPlayback({ ...context, listeningEdges }, sheet, options)
+      if (clip === earlier.clipIdentity) return earlier
+    }
+    return resolved
   }
 
   async function sendClip({ request, response, context, resolved, clip }) {

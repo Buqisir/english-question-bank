@@ -352,7 +352,7 @@ export function createPaperBrowseOpenRoutes({ getReviewStore, projectPaperBrowse
           legacyAnalysis: legacy, figures: [], groupCards: [], pdfInventory, productReview })
       }
 
-      const { payload, inventory } = await preparedWorkset(context, target, () => context.withReadablePaperGroupWorkset(target, ({ db, workset, consumption, publication, screenSource }) => {
+      const { payload, inventory, audioDir } = await preparedWorkset(context, target, () => context.withReadablePaperGroupWorkset(target, ({ db, workset, consumption, publication, screenSource }) => {
         const asset = timeServerPhase('screen_asset', () => publishedAsset(paperAssetsDir, db, publication, consumption, screenSource))
         const { summary: draftSummary, draftContext } = timeServerPhase('draft',
           () => draftPaperStore.projectCurrentDraftPaper(draftRefs, workset))
@@ -368,6 +368,7 @@ export function createPaperBrowseOpenRoutes({ getReviewStore, projectPaperBrowse
             legacyAnalysis: legacyAnalysis(consumption, file => read(`analyses/${file}`)),
             figures: Array.isArray(figures) ? figures : [] },
           inventory: prepareInventory(db, consumption),
+          audioDir: committedAssetPaths(paperAssetsDir, paperId, publication, false)?.baseDir,
         }
       }, { includeScreenSource: true }))
       const { consumption } = payload
@@ -380,6 +381,9 @@ export function createPaperBrowseOpenRoutes({ getReviewStore, projectPaperBrowse
       const pdfInventory = await readInventory(input, inventory, consumption)
       recordServerPhase('inventory', performance.now() - started)
       // The rest of the request's total is encoding and sending the body.
+      // 单段放到哪（BUB-740）：和题本、分享同一处算，不改缓存里的 consumption。
+      const listeningAudio = context.listeningEdges?.enabled ? context.listeningEdges.playedAudio(audioDir, consumption.listeningAudio) : consumption.listeningAudio
+      if (listeningAudio !== consumption.listeningAudio) payload.consumption = { ...consumption, listeningAudio }
       if (!response.destroyed) await sendPaperBrowseOpen(input, { ...payload, pdfInventory })
     } catch (error) {
       sendRouteError(context, response, error)

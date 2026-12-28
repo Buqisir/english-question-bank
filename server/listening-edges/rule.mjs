@@ -201,3 +201,41 @@ export function analysisWithEdges(analysis, edges, boundsOf = () => null) {
   return { ...analysis, materials: Object.fromEntries(Object.entries(analysis.materials).map(([id, material]) => [id,
     Array.isArray(material?.sentences) ? { ...material, sentences: sentencesWithEdges(material.sentences, edges, boundsOf(id)) } : material])) }
 }
+
+/** 单段播放最多比存着的止点多放这么久（BUB-740）。 */
+const TAIL_REACH = 1
+
+/** 存着的讲评 → { 段 id: 末句最后一遍放到哪 }。末句和算好的遍数对不上的段不给。 */
+export function segmentTails(analysis, edges) {
+  const out = {}
+  for (const [id, material] of Object.entries(analysis?.materials ?? {})) {
+    const last = (material?.sentences ?? []).filter(sentence => sentence?.passes?.length).at(-1)
+    const passes = last && edges?.[last.id]
+    if (passes?.length && passes.length === last.passes.length) out[id] = passes.at(-1)[1]
+  }
+  return out
+}
+
+/**
+ * 单段播放放到最后一个词念完（BUB-740）：旧切点有的正好压在识别给的词尾上，词还有 0.2–0.7 秒没念完。
+ * 止点取「存着的」和「末句放到哪」里较晚的，最多多放 1 秒，不越过下一段的起点和录音末尾；起点不动，只会放长。
+ * 挪过的段带 storedEndSeconds，走查这类要按存着的切点干活的脚本用 storedListeningAudio 换回去。
+ */
+export function listeningAudioWithTails(audio, tails) {
+  if (!tails || !Array.isArray(audio?.segments)) return audio
+  let moved = false
+  const segments = audio.segments.map(segment => {
+    const { segmentId, startSeconds, endSeconds } = segment
+    const next = Math.min(...audio.segments.filter(other => other !== segment && other.startSeconds > startSeconds).map(other => other.startSeconds))
+    const end = Math.min(tails[segmentId] ?? endSeconds, cents(endSeconds + TAIL_REACH), next, audio.durationSeconds ?? Infinity)
+    if (!(end > endSeconds)) return segment
+    moved = true
+    return { ...segment, endSeconds: end, storedEndSeconds: endSeconds }
+  })
+  return moved ? { ...audio, segments } : audio
+}
+
+export function storedListeningAudio(audio) {
+  if (!audio?.segments?.some(segment => segment.storedEndSeconds !== undefined)) return audio
+  return { ...audio, segments: audio.segments.map(({ storedEndSeconds, ...segment }) => storedEndSeconds === undefined ? segment : { ...segment, endSeconds: storedEndSeconds }) }
+}

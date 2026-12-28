@@ -115,15 +115,29 @@ export function createListeningNotebookProjection({ loadCanonicalConsumption, pa
   }
 
   // 逐句的起止换成「从哪放到哪」（BUB-669）：存着的时间句末偏早。还没算好的卷照旧给存着的时间。
-  function withPlayedEdges(analysis, { source, consumption, row }) {
-    const paths = listeningEdges?.enabled && committedAssetPaths(paperAssetsDir, source.paperId, row, row.legacy || row.is_current === 1)
-    const edges = paths && listeningEdges.edgesOf(paths.baseDir)
-    return edges ? analysisWithEdges(analysis, edges, id => consumption.listeningAudio?.segments?.find(entry => entry.segmentId === id)) : analysis
+  function withPlayedEdges(analysis, paper) {
+    const baseDir = edgesDir(paper)
+    const edges = baseDir && listeningEdges.edgesOf(baseDir)
+    return edges ? analysisWithEdges(analysis, edges, id => playedAudio(paper)?.segments?.find(entry => entry.segmentId === id)) : analysis
+  }
+
+  function edgesDir({ source, row }) {
+    return listeningEdges?.enabled ? committedAssetPaths(paperAssetsDir, source.paperId, row, row.legacy || row.is_current === 1)?.baseDir : null
+  }
+
+  // 每段放到最后一个词念完（BUB-740）；consumption 本身不动，发布版本还按它核对。
+  function playedAudio(paper) {
+    if (!Object.hasOwn(paper, 'playedAudio')) {
+      const { listeningAudio } = paper.consumption
+      const baseDir = listeningAudio && edgesDir(paper)
+      paper.playedAudio = baseDir ? listeningEdges.playedAudio(baseDir, listeningAudio) : listeningAudio
+    }
+    return paper.playedAudio
   }
 
   function segmentContent(paper, segment, question) {
     if (!segment) return { audio: null, transcript: null, material: null, analysis: null }
-    const { source, consumption, row } = paper
+    const { source, row } = paper
     if (!Object.hasOwn(paper, 'analyses')) {
       const { paperId, sourceAssetVersion } = source
       const sidecar = readCommittedAssetJson(paperAssetsDir, paperId, row, 'analyses/listening-analysis-v1.json')
@@ -139,7 +153,7 @@ export function createListeningNotebookProjection({ loadCanonicalConsumption, pa
     const analysis = selectedMaterial && entry?.questionId === question.questionId && entry.segmentId === segmentId
       && entry.officialAnswer === question.answer ? entry : null
     return {
-      audio: segmentAudio(consumption.listeningAudio, segment, question.questionNo, listeningRenditionStore),
+      audio: segmentAudio(playedAudio(paper), segment, question.questionNo, listeningRenditionStore),
       transcript: selectedMaterial?.transcript || source.listeningTranscripts[segmentId] || null,
       material: selectedMaterial,
       analysis,
@@ -273,6 +287,6 @@ export function createListeningNotebookProjection({ loadCanonicalConsumption, pa
     present,
     presentCurrent,
     listeningSegments,
-    listeningAudio: paperId => current(paperId)?.consumption.listeningAudio,
+    listeningAudio: paperId => { const paper = current(paperId); return paper ? playedAudio(paper) : undefined },
   }
 }
