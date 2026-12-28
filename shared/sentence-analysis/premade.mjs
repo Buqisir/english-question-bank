@@ -30,7 +30,7 @@ export function unpackAnalysis(sentence, source) {
 
 const LEAF_KINDS = ['paragraph', 'table-cell']
 /** 比这还短的字母串，在一段里碰巧相同的机会太大。 */
-const MIN_KEY = 12
+export const MIN_KEY = 12
 const LETTER = /[\p{L}\p{N}]/u
 
 /** 一段文字里的字母和数字，和每一个在原文里的位置。 */

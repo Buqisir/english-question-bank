@@ -47,26 +47,28 @@ export function livePublicVersion(bankDb, paperId) {
   return Number.isSafeInteger(row.source_asset_version) ? row.source_asset_version : null
 }
 
-function withBank(context, action) {
+export function withBank(context, action) {
   const db = context.openDatabase({ readOnly: true })
   try { return action(db) } finally { db.close() }
 }
 
-function withUserDb(context, readOnly, action) {
+export function withUserDb(context, readOnly, action) {
   const db = context.openUserDatabase({ readOnly })
   try { return action(db) } finally { db.close() }
 }
 
-function route(method, pattern, handle, { access, json = false } = {}) {
+const REPORT_WORDS = { prefix: 'MEMBER_REPORT', login: '登录后才能报告问题。' }
+/** access：member 要登录的成员，staff 是 Owner 或导题 Agent。「想看某句的分析」（wishRoutes.mjs）也用它。 */
+export function route(method, pattern, handle, { access, json = false, words = REPORT_WORDS } = {}) {
   return defineRoute(method, pattern, async ({ request, response, context, url, match }) => {
     response.setHeader('cache-control', 'private, no-store')
     const enforced = context.authMode === 'enforced'
     if (enforced && access === 'member' && !signedInMember(context)) {
-      context.sendJson(response, 401, { error: '登录后才能报告问题。', code: 'MEMBER_REPORT_LOGIN_REQUIRED' })
+      context.sendJson(response, 401, { error: words.login, code: `${words.prefix}_LOGIN_REQUIRED` })
       return
     }
     if (enforced && access === 'staff' && !reportStaff(context)) {
-      context.sendJson(response, 403, { error: 'forbidden', code: 'MEMBER_REPORT_FORBIDDEN' })
+      context.sendJson(response, 403, { error: 'forbidden', code: `${words.prefix}_FORBIDDEN` })
       return
     }
     try {
@@ -81,7 +83,7 @@ function route(method, pattern, handle, { access, json = false } = {}) {
         assertJsonContentType(request)
         try { input = await context.readJsonBody(request, { maxBytes: BODY_LIMIT }) } catch (error) {
           if (error.message !== 'Invalid JSON body') throw error
-          throw memberReportError(400, 'MEMBER_REPORT_INVALID', '请求正文不是有效的 JSON。')
+          throw memberReportError(400, `${words.prefix}_INVALID`, '请求正文不是有效的 JSON。')
         }
       }
       context.sendJson(response, 200, await handle({ request, context, input, url, match }))

@@ -35,6 +35,7 @@ const PREPARE_CALLS = new Set(['prepareBodyCanonicalTargets', 'prepareCanonicalT
 // the reason together when a call site is added or removed.
 const OPENER_SITES = {
   'server/api.mjs': [1, 'legacy playback fallback awaits prepareCanonicalTargets first'],
+  'server/community/wishRoutes.mjs': [1, 'both callers prepare the paper first (prepareBodyCanonicalTargets)'],
   'server/community/reportRoutes.mjs': [1, 'submit prepares the body paper (prepareBodyCanonicalTargets)'],
   'server/draft-paper/draftPaperStore.mjs': [3, 'draft routes declare their sources (canonicalTargets by draft id); added groups prepared after the body'],
   'server/listening-notebook/projection.mjs': [3, 'createListeningNotebookProjection: notebook, share, restore, listening-rec (the version an offline answer was given on, too), material/attempt and listening-today routes declare or prepare their papers'],

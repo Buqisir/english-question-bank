@@ -70,6 +70,7 @@ import { backfillCommunityUsage } from './community/usageStore.mjs'
 import { publicListeningNotebookRoutes } from './listening-notebook/sharing.mjs'
 import { createListeningDictationRoutes, listeningDictationEnabled, publicListeningDictationRoutes } from './listening-dictation/routes.mjs'
 import { createMemberReportRoutes } from './community/reportRoutes.mjs'
+import { createSentenceWishRoutes } from './community/wishRoutes.mjs'
 import { createListeningRecLabelStore } from './listening-rec/labelStore.mjs'
 import { listeningVectorHealthCounts } from './listening-rec/listeningVectors.mjs'
 import { createListeningRecRoutes } from './listening-rec/routes.mjs'
@@ -492,6 +493,7 @@ export const serverRoutes = [
   ...createUnitPackRoutes(),
   ...createListeningRenditionRoutes(),
   ...createMemberReportRoutes(),
+  ...createSentenceWishRoutes(),
   ...createGrammarSingleBlankRoutes(),
   ...createDraftPaperRoutes(),
   ...createExportRoutes(exportImplementation),

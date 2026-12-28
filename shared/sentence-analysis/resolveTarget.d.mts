@@ -1,5 +1,6 @@
 import type { SentenceTarget } from './types.d.mts'
 
+export const LIST_MARKER: RegExp
 export function analysisSentences(text: string): Array<{ start: number; end: number; text: string }>
 
 export function resolveTargetFromStream(input: {

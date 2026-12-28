@@ -12,6 +12,7 @@ import { ensureListeningNotebookDatabaseShape } from '../listening-notebook/stor
 import { ensureListeningDictationShape } from './listeningDictationStore.mjs'
 import { ensureListeningAttemptsShape } from '../listening-rec/attempts.mjs'
 import { ensureMemberReportsShape } from '../community/reports.mjs'
+import { ensureSentenceWishesShape } from './sentenceWishesSchema.mjs'
 import { ensureKeepsakesShape } from '../my-space/keepsakes.mjs'
 import { ensureLearnerResumeShape } from './learnerResume.mjs'
 import { ensureAuthDatabaseShape } from '../auth/auth.mjs'
@@ -117,6 +118,7 @@ export function ensureUserDatabaseShape(db) {
   ensureListeningAttemptsShape(db)
   ensureLearnerResumeShape(db)
   ensureMemberReportsShape(db)
+  ensureSentenceWishesShape(db)
   ensureKeepsakesShape(db)
   ensureCommunityUsageShape(db)
   ensureWorkshopDocumentsShape(db)

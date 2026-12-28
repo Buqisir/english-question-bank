@@ -199,6 +199,8 @@ export function importAgentAccountRouteAllowed(method, pathname) {
     // Member reports (成员纠错): the walk/repair flow reads the inbox and closes reports.
     || (method === 'GET' && pathname === '/api/import-agent-member-reports')
     || (method === 'POST' && pathname === '/api/import-agent-member-reports/resolve')
+    // Sentences members asked to have analysed (想看某句的分析, BUB-739): the writing agent reads the list.
+    || (method === 'GET' && pathname === '/api/import-agent-sentence-wishes')
   )
 }
 

@@ -1,6 +1,7 @@
 import type { SentenceAnalysisV1 } from './types.d.mts'
 
 export const LONG_SENTENCES_SCHEMA: string
+export const MIN_KEY: number
 export type StoredAnalysis = Pick<SentenceAnalysisV1, 'rootClauseIds' | 'units' | 'relations' | 'restores' | 'translation' | 'crux' | 'gaps'>
 /** shown 只有带空的句子才有：卷面上印的样子，空写成「__63__」；text 是填好答案的整句。 */
 export type LongSentence = { id: string; text: string; shown?: string; analysis: StoredAnalysis }
