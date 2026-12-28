@@ -58,7 +58,7 @@ function measure(root: HTMLElement, analysis: SentenceAnalysisV1): Measure {
     labels.set(id, local(rect))
   })
   const notes: Box[] = []
-  root.querySelectorAll<HTMLElement>('.sa-local-action, .sa-shared-label, .sa-ink-connector').forEach(node => {
+  root.querySelectorAll<HTMLElement>('.sa-shared-label, .sa-ink-connector').forEach(node => {
     notes.push(local(node.getBoundingClientRect()))
   })
   root.querySelectorAll<HTMLElement>('.sa-under').forEach((node) => {

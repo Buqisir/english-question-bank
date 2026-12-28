@@ -865,7 +865,7 @@ try {
     const look = (at, resting) => {
       states += 1
       const text = words()
-      const labels = [...capsules(), ...all('.sa-restore-controls').map(box)]
+      const labels = capsules()
       const flags = all('.sa-flag').map(box)
       const marks = [...labels, ...flags]
       const arrows = all('[data-sa-relation] .sa-guide:not(.sa-arrow)').map((path) => {

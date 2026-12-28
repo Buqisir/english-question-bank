@@ -39,7 +39,7 @@ export function sentenceCardView(whole: SentenceAnalysisV1 | null, ready: Senten
   if (bubble) bubble.restored = Boolean(bubble.model.restore && bubble.model.restore.id === restored)
   if (ready && bubble?.restored && restored) {
     const summary = restoreSummary(ready, restored)
-    if (summary) bubble.model = { ...bubble.model, body: activeRestore?.kind === 'antecedent' ? '框内为局部还原，外围保留原文' : summary }
+    if (summary) bubble.model = { ...bubble.model, body: activeRestore?.kind === 'antecedent' ? '框里是代入以后的从句，框外还是原文' : summary }
   }
 
   const announcement = (() => {

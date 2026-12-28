@@ -69,7 +69,7 @@ export function detailCandidates(analysis: SentenceAnalysisV1): Piece[][] {
     const restoreId = model?.restore?.id
     const summary = restoreId ? restoreSummary(analysis, restoreId) : null
     if (model && restoreId) {
-      const restored = analysis.restores.find(item => item.id === restoreId)?.kind === 'antecedent' ? '框内为局部还原，外围保留原文' : summary
+      const restored = analysis.restores.find(item => item.id === restoreId)?.kind === 'antecedent' ? '框里是代入以后的从句，框外还是原文' : summary
       if (restored) lines.push([...title, { className: 'sa-bubble-body', text: restored }, ...restorePieces(model)])
     }
   }

@@ -10,7 +10,6 @@
   --sa-label-ink: var(--eqb-color-text-secondary, #3f525b);
   --sa-label-edge: var(--eqb-color-border-strong, #c5d3da);
   --sa-action-hover: color-mix(in srgb, #1F5A7A 8.7%, var(--sa-label-bg));
-  --sa-action-selected: color-mix(in srgb, #1F5A7A 13.9%, var(--sa-label-bg));
   --sa-ink: var(--desk-ink, #1B2B33);
   --sa-ink-soft: var(--eqb-color-text-secondary, #3f525b);
   --sa-muted: var(--desk-muted, #5A6C75);
@@ -292,6 +291,9 @@
   box-shadow: inset 0 -1px var(--sa-related-edge);
 }
 
+/* 只补一个标点时不垫黄：单独一个逗号亮着像一块污点。 */
+.sa-inserted[data-mark] { background: none; box-shadow: none; padding-inline: 0; margin-inline: 0; }
+
 /* motion-signature：「还原」先让、再走、后到，820ms 一个钟（restoreMotion.ts）。这是旧句子的替身，
    只露出要走的词，淡出去就拆掉。 */
 .sa-sentence-ghost {
@@ -505,11 +507,6 @@
   flex-shrink: 0;
 }
 
-.sa-bubble-action[aria-pressed="true"] {
-  background: var(--sa-action-selected);
-  color: var(--sa-label-ink);
-}
-
 /* SVG layer */
 
 .sa-relations,
@@ -717,14 +714,6 @@ from { opacity: 0; }
   background: var(--sa-chrome-hover);
 }
 
-/* 点了在原地变一下的键（代入先行词、逻辑主语）带底色；点了走进去的「看内部 / 返回」只有字和箭头。 */
-.sa-bubble-action:not(.sa-layer-btn, [aria-pressed="true"]) {
-  background: var(--sa-label-bg);
-}
-.sa-bubble-action:not(.sa-layer-btn, [aria-pressed="true"]):hover {
-  background: var(--sa-action-hover);
-}
-
 .sa-label:focus-visible {
   outline: 2px solid var(--eqb-color-action);
   outline-offset: 3px;
@@ -926,10 +915,6 @@ from { opacity: 0; }
 .sa-label-group { position:absolute; z-index:3; bottom:calc(100% + 5px); left:-1px; display:inline-flex; align-items:center; gap:5px; white-space:nowrap; }
 .sa-label-entry > .sa-label { position:relative; inset:auto; flex-shrink:0; }
 .sa-label-entry > .sa-label::after { inset:-3px 0; }
-.sa-local-action { position:relative; border:1px solid transparent; border-radius:4px; padding:1px 7px; background:var(--sa-label-bg); color:var(--sa-label-ink); font:500 var(--sa-size-name)/18px var(--sa-sans); white-space:nowrap; cursor:pointer; }
-.sa-local-action:hover { background:var(--sa-action-hover); }
-.sa-local-action[aria-pressed="true"] { background:var(--sa-action-selected); color:var(--sa-label-ink); }
-.sa-local-action:focus-visible { outline:2px solid var(--eqb-color-action); outline-offset:2px; }
 
 /* Co-located structures share one lane while retaining separate click targets. */
 .sa-label-entry { display:inline-flex; align-items:center; gap:5px; }
@@ -1097,8 +1082,10 @@ from { opacity: 0; }
 .sa-detail-strip :is(.sa-bubble-docked, .sa-bubble-echo) > * { vertical-align: top; }
 /* 间距留在每一截的右边，换到下一行的才贴齐正文左缘。 */
 .sa-detail-strip :is(.sa-bubble-docked, .sa-bubble-echo) > :not(:last-child) { margin-right: 8px; }
-/* 「看内部」只有字和箭头，字贴着那 8 的间距，底色往外让 4。 */
-.sa-detail-strip .sa-layer-btn { margin-left: -4px; padding-inline: 4px; }
+/* 讲解后面的键都只有字，跟在话后面读：按下以后名字自己会换（还原／看原句），不再垫底色
+   （Owner 2026-12-28：灰底的「看原句」多出一个阅读层级）。字贴着那 8 的间距，悬停的灰底往外让 4。 */
+.sa-detail-strip .sa-bubble-action { margin-left: -4px; padding-inline: 4px; color: var(--sa-muted); }
+.sa-detail-strip .sa-bubble-action:hover { color: var(--sa-ink); }
 .sa-subject-action[aria-pressed="true"] {
   background: var(--sa-reading);
   border: 1px dashed var(--sa-subject-edge);
@@ -1121,36 +1108,7 @@ from { opacity: 0; }
 }
 @keyframes sa-frame-in { from { border-color: transparent; background-color: transparent; } }
 .sa-local-restore[data-wrap] { white-space: normal; }
-.sa-local-restore-label {
-  display: inline-block;
-  margin-right: 7px;
-  padding: 1px 5px;
-  border-radius: 4px;
-  color: var(--sa-label-ink);
-  background: var(--sa-label-bg);
-  font: 500 var(--sa-size-name)/1.6 var(--sa-sans);
-  vertical-align: 2px;
-  user-select: none;
-}
 .sa-sentence[data-local-restore] > .sa-token { color: color-mix(in srgb, var(--sa-ink) 48%, transparent); }
-
-.sa-restore-controls {
-  position: absolute;
-  left: 0;
-  top: -32px;
-  white-space: nowrap;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  margin-right: 6px;
-  vertical-align: middle;
-  line-height: 1.6;
-  user-select: none;
-}
-.sa-restore-controls .sa-local-restore-label { margin-right: 0; }
-/* 词还在挪的时候标签的位置没定，这一排等挪完了再出来，不然会先压在旁边的标签上。 */
-.sa-restore-controls { transition: opacity var(--sa-base) var(--sa-ease); }
-.sa-sentence[data-sa-moving] .sa-restore-controls { opacity: 0; transition: none; }
 
 @media (max-width: 479px) {
 .paper-sentence-analysis .sa-head { top: -12px; gap: 4px; }
