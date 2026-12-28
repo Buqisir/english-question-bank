@@ -979,7 +979,7 @@ try {
     edges: [...document.querySelectorAll('.sa-head button')].map((node) => node.getBoundingClientRect().right),
   }))
   check('最窄的手机上卡头几枚键都在卡里', head.edges.length > 3 && head.edges.every((edge) => edge <= head.card - 4), JSON.stringify(head))
-  // 「难在哪」：一打开就在讲解的位置，说到的词垫浅底；点了别的让位，再点空白回来；卡片不变高。
+  // 「难点」那一句：一打开就在讲解的位置，说到的词垫浅底；点了别的让位，再点空白回来；卡片不变高。
   for (const width of [390, 1280]) {
     await page.setViewportSize({ width, height: 900 })
     await page.evaluate(() => window.__saCard.render('ok'))
@@ -990,7 +990,7 @@ try {
       tinted: [...document.querySelectorAll('[data-sa-token][data-sa-state="related"]')].map((node) => node.firstChild.textContent).join(' '),
       height: document.querySelector('.paper-sentence-analysis').offsetHeight,
     }))
-    await page.waitForFunction(() => document.querySelector('.sa-bubble[data-placed]')?.textContent.startsWith('难在哪'), null, { timeout: 3000 })
+    await page.waitForFunction(() => document.querySelector('.sa-bubble[data-placed]')?.textContent.startsWith('难点'), null, { timeout: 3000 })
     const opened = await look()
     await page.locator('.sa-legend-item', { hasText: '宾语' }).first().click()
     const picked = await look()
@@ -998,8 +998,8 @@ try {
     const again = await look()
     await page.locator('.sa-shorten-btn').click()
     const shortened = await look()
-    check(`${width} 宽：打开卡片先读到「难在哪」，点别的让位，取消就回来`, opened.tinted === 'Oaks and sweetgums produce' && opened.text.includes('接 produce')
-      && !picked.text.includes('难在哪') && !picked.tinted && again.text === opened.text && again.height === opened.height && picked.height === opened.height
+    check(`${width} 宽：打开卡片先读到「难点」那一句，点别的让位，取消就回来`, opened.tinted === 'Oaks and sweetgums produce' && opened.text.includes('接 produce')
+      && !picked.text.includes('难点') && !picked.tinted && again.text === opened.text && again.height === opened.height && picked.height === opened.height
       && shortened.text.startsWith('收起了') && !shortened.tinted, JSON.stringify({ opened, picked, again, shortened }))
   }
   await page.setViewportSize({ width: 1280, height: 900 })

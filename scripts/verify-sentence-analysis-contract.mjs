@@ -718,12 +718,12 @@ check('收短 only ever shortens, keeps the trunk whole and leaves nothing point
   check('插入和倒装说这一句里真有的词', rule(62, 'parenthesis') === '先跳过这一段：Museums 后面接 are'
     && rule(125, 'full-inversion') === '主语在后面，是 80-year-old Ruth Xavier', `${rule(62, 'parenthesis')} / ${rule(125, 'full-inversion')}`)
   const broken = Object.entries(trial).filter(([, item]) => !validateSentenceAnalysis(item).ok).map(([id]) => id)
-  check('「难在哪」是数据里的一项，过得了检查', broken.length === 0 && Object.values(trial).every((item) => item.crux.textZh), broken.join())
+  check('「难点」那一句是数据里的一项，过得了检查', broken.length === 0 && Object.values(trial).every((item) => item.crux.textZh), broken.join())
   const long = structuredClone(trial[62])
   long.crux.textZh = '难'.repeat(LIMITS.noteLine + 1)
   const astray = structuredClone(trial[62])
   astray.crux.spans = [{ start: 0, end: 999 }]
-  check('「难在哪」写长了、指到句子外面都不收', !validateSentenceAnalysis(long).ok && !validateSentenceAnalysis(astray).ok)
+  check('「难点」那一句写长了、指到句子外面都不收', !validateSentenceAnalysis(long).ok && !validateSentenceAnalysis(astray).ok)
 }
 
 const layerCycle = structuredClone(base)

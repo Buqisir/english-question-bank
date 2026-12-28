@@ -75,7 +75,7 @@ export function tokenStates(analysis: SentenceAnalysisV1, focus: FocusState, hov
       }
     }
   }
-  // 「难在哪」说到的那几个词垫一层浅底，和「有关的词」同一档；点了别的就让开。
+  // 「难点」那一句说到的那几个词垫一层浅底，和「有关的词」同一档；点了别的就让开。
   if (crux) analysis.crux?.spans.forEach((span, at) => {
     mark(Array.from({ length: span.end - span.start }, (_, index) => span.start + index), 'related', `crux-${at}`)
   })
