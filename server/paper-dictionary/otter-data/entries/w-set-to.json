@@ -26,7 +26,10 @@
     "contexts": [
       {
         "after": [
-          ":verb"
+          ":verb",
+          ":edge",
+          "with",
+          "and"
         ]
       }
     ]
