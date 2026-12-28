@@ -191,7 +191,9 @@ export function connectorTarget(analysis, connector) {
   let parent = units.get(connector.parentId)
   // "whose motions are guided": whose sits inside the subject, yet it leads the clause that subject opens.
   while (/^(relative|conjunctive)-/.test(connector.connector) && parent && !isLayerForm(parent.form) && parent.form !== 'coordination'
-    && firstToken(parent) === firstToken(connector) && parent.parentId) parent = units.get(parent.parentId)
+    && parent.parentId && (firstToken(parent) === firstToken(connector)
+      // "the destination of which": of which closes the subject that opens its clause.
+      || /\b(which|whom)$/i.test(unitText(analysis, connector)) && firstToken(parent) === firstToken(units.get(parent.parentId)))) parent = units.get(parent.parentId)
   if (!parent) return connector
   const indexes = coverage(analysis, parent.id)
   if (![...coverage(analysis, connector.id)].every(index => indexes.has(index))) return connector
@@ -1249,7 +1251,11 @@ function governingPreposition(analysis, unit) {
       && item.spans.some((span) => span.start <= at && span.end > at)
       // "confident all along that …": along closes an adverbial of its own.
       || item.role === 'adverbial' && item.spans.at(-1).end === at + 1)
-    return inVerb ? '' : word.toLowerCase()
+    if (inVerb) return ''
+    // "due to the labour", "because of the rain": the two words work as one preposition.
+    const before = analysis.tokens[at - 1]?.text || ''
+    const paired = /^to$/i.test(word) ? /^(due|thanks|according|owing)$/i : /^of$/i.test(word) ? /^(because|instead|regardless|ahead)$/i : null
+    return paired?.test(before) ? `${before.toLowerCase()} ${word.toLowerCase()}` : word.toLowerCase()
   }
   // Two joined nouns (success rather than downfall) keep the verb; a verb in -ing hangs on rather than.
   if (unit.form === 'gerund' && /^than$/i.test(word) && /^rather$/i.test(analysis.tokens[at - 1]?.text || '')) return 'rather than'
