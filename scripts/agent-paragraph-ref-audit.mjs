@@ -76,6 +76,7 @@ function localPapers(roots) {
         .map(block => ({ paragraphId: block.blockId, text: inlineText(block.content) }))
       return {
         groupId: group.groupId,
+        // Local mode reads no canonical file: joins added by the review layer (ADR-0031) are numbered only with --api.
         passage: projectAgentPassage(materialization.paperId, { paragraphs }, group, undefined, materialization.paragraphJoins),
         questions: group.questions.map(question => ({ number: question.canonicalNumber, stem: question.stem,
           options: (question.options?.length ? question.options : group.optionBank || []).map(option => ({ content: option.text })) })),

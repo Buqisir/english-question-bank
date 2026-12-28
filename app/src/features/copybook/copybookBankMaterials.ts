@@ -129,8 +129,8 @@ export function continuationMaterial(materialText: string, paragraphs: ReadonlyA
   const start = paragraphs.findIndex((_, index) => lines.every((line, offset) => paragraphs[index + offset]?.text === line))
   if (start < 0) return materialText
   const story = new Set(paragraphs.slice(start, start + lines.length).map(paragraph => paragraph.paragraphId))
-  const whole = joined.filter(paragraph => story.has(paragraph.paragraphId))
-  // A join that runs out of the story would bring the next text along.
+  const whole = joined.filter(paragraph => [paragraph, ...(paragraph.parts ?? [])].some(part => story.has(part.paragraphId)))
+  // A join that crosses either end of the story would bring other text along.
   if (whole.some(paragraph => paragraph.parts?.some(part => !story.has(part.paragraphId)))) return materialText
   return whole.map(paragraph => paragraph.text).join('\n')
 }

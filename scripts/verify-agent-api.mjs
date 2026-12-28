@@ -5,7 +5,7 @@ import { spawn } from 'node:child_process'
 import { once } from 'node:events'
 import { createServer as createHttpServer } from 'node:http'
 import { createServer } from 'node:net'
-import { closeSync, ftruncateSync, openSync, mkdtempSync, mkdirSync, writeFileSync, rmSync, symlinkSync, utimesSync } from 'node:fs'
+import { appendFileSync, closeSync, ftruncateSync, openSync, mkdtempSync, mkdirSync, writeFileSync, rmSync, symlinkSync, utimesSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { randomUUID } from 'node:crypto'
@@ -539,17 +539,24 @@ try {
     }],
     ['paragraphs the published paper joined', () => {
       const dir = path.join(temp, 'joined-version')
-      const read = groups => {
+      const file = path.join(dir, 'canonical/canonical-question-groups-v1.json')
+      const read = (groups, damage = () => {}) => {
         const sealed = jsonFile(path.join(dir, 'canonical/source-asset.bin'), materializationFor(publishedId))
         const manifest = { sourceAssetDigest: sealed.sha256, artifacts: [{ role: 'question_groups',
-          relativePath: 'canonical/canonical-question-groups-v1.json', ...jsonFile(path.join(dir, 'canonical/canonical-question-groups-v1.json'), { groups }) }] }
+          relativePath: 'canonical/canonical-question-groups-v1.json', ...jsonFile(file, { groups }) }] }
         const publicationDigest = digestJson(manifest)
         jsonFile(path.join(dir, 'canonical/canonical-paper-publication-v1.json'), { ...manifest, publicationDigest })
+        damage()
         return numbersOf(agentGroup({ paperId: publishedId, asset: pubAsset }, `group-${publishedId}`, publishedAgentSource(dir, publicationDigest)).passage)
       }
       const identity = { groupId: `group-${publishedId}` }
       assert.deepEqual(read([{ identity, content: { blocks: joinedBlocks } }]), joinedNumbers)
-      assert.deepEqual(read([{ identity, content: { blocks: [] } }]), [[1, 'order'], [2, 'order'], [2, 'merged']])
+      const unjoined = [[1, 'order'], [2, 'order'], [2, 'merged']]
+      assert.deepEqual(read([{ identity, content: { blocks: [] } }]), unjoined)
+      // A canonical file that is gone or not the one the manifest names: the numbers without it.
+      const groups = [{ identity, content: { blocks: joinedBlocks } }]
+      assert.deepEqual(read(groups, () => rmSync(file)), unjoined)
+      assert.deepEqual(read(groups, () => appendFileSync(file, ' ')), unjoined)
     }],
   ]
   const failures = []

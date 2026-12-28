@@ -7,7 +7,7 @@ import { validateCopybookRecipe, defaultCopybookRecipe } from '../shared/copyboo
 import { passageFingerprint } from '../shared/content-fingerprint/fingerprint.mjs'
 import { digestJson } from '../shared/paper-canonical/stable.mjs'
 import { canonicalAuthorityReferences } from '../shared/paper-canonical/authority.mjs'
-import { materialsFromSlice } from '../app/src/features/copybook/copybookBankMaterials.ts'
+import { continuationMaterial, materialsFromSlice } from '../app/src/features/copybook/copybookBankMaterials.ts'
 
 // Same counting as the 挖空 thread's copybookWords: whitespace tokens that hold a letter or digit.
 const words = text => text.split(/\s+/u).filter(token => /[\p{L}\p{N}]/u.test(token))
@@ -178,6 +178,14 @@ const answersOf = result => result.answerWords.map(index => words(result.text)[i
   // 没有合段的卷、没有规范卷内容的，一个字都不变。
   assert.deepEqual(texts(plan(false)), texts(undefined))
   assert.deepEqual(texts(undefined)['essay:material'], passages.essay.slice(0, 3))
+  // 合段跨出故事的头或尾：原样用，不丢字也不带进别的字。
+  const essay = paragraphs('essay')
+  for (const [story, left] of [[[1, 2], 0], [[0, 1], 1]]) {
+    const parts = [essay[left], essay[left + 1]]
+    const joined = [...essay.slice(0, left), { ...essay[left], text: parts.map(part => part.text).join(' '), parts }, ...essay.slice(left + 2)]
+    const material = story.map(index => essay[index].text).join('\n')
+    assert.equal(continuationMaterial(material, essay, joined), material)
+  }
 }
 
 console.log('verify-copybook-bank-text: ok')
