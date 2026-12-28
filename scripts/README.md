@@ -84,6 +84,7 @@
 | `topicLabels.test.mjs` (`server/question-bank/`) | BUB-711：捕获保存题组话题标签时报错（曾用了没定义的 `clampConfidence`），以及置信度没压到 0 到 1 之间 |
 | `reviewFileRegistry.test.mjs` (`shared/import-storage/`) | 存储规则 ADR-0028：捕获送审文件未登记仍收、超预算或内嵌长 base64（≥64 KiB）不拦、旧格式 rule.json 被新预算误拦 |
 | `sharedVersionFiles.test.mjs` (`server/paper-import/`) | BUB-527：同一份卷发新版时，相同的大文件没和旧版共用一份（存储盘涨得快），内容、大小或权限不对的却共用了，以及维护脚本改一个版本时连带改了别的版本 |
+| `share-version-files.test.mjs` (`scripts/maintenance/`) | BUB-527：旧版本之间共用文件的维护工具动了线上版本、改了内容、在备份或发布期间动手，中途停下留了残余，或退不回去 |
 | `sourceReferenceFigureFiles.test.mjs` (`server/paper-import/`) | BUB-493 存储规则 S1/S2：写作配图分离存（`source-references/figures/<sha>.png`）后读回不逐字节一致、文件缺失/被改/改名仍放行、答案页 dataUrl 变化、登记表不收配图或仍收内嵌 base64、送审前没分离或误改已封存原样的 sidecar、发布目录多写/少写配图 |
 | `verify-figure-block.mjs` | BUB-619 图形块：坏数据或对不上的构件引用没被拒收、编译时丢了构件、卷面或手机上字出框、打印占的地方和原图不一样、打印带出高亮层，以及没有图形块的卷打印被改动 |
 | `verify-review-compatibility.mjs` | Review 兼容性判定错误 |
