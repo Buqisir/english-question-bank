@@ -6,6 +6,7 @@ import { appendFileSync, chmodSync, closeSync, existsSync, fstatSync, linkSync, 
 import { createServer, request as httpRequest } from 'node:http'
 import os from 'node:os'
 import path from 'node:path'
+import { DatabaseSync } from 'node:sqlite'
 import test from 'node:test'
 import { setTimeout as delay } from 'node:timers/promises'
 import { gunzipSync, gzipSync } from 'node:zlib'
@@ -24,7 +25,7 @@ async function fixture(t, names = [firstPath], blobStore = null, httpOptions = {
   const digest = `sha256:${createHash('sha256').update(bytes).digest('hex')}`
   const root = mkdtempSync(path.join(os.tmpdir(), 'review-file-parts-'))
   const filesRoot = path.join(root, 'files')
-  const options = { dbPath: path.join(root, 'review.sqlite'), filesRoot, rendererBuildId: 'parts-test' }
+  const options = { dbPath: path.join(root, 'review.sqlite'), filesRoot, rendererBuildId: 'parts-test', busyTimeoutMs: 0 }
   let store = createImportReviewStore(options)
   const routes = createImportReviewRoutes({ getStore: () => store, agentToken: 'parts-test', getBlobStore: () => blobStore })
   const server = createServer(httpOptions, (request, response) => runRoutes(routes, {
@@ -399,4 +400,31 @@ test('a PUT that goes silent halfway times out and its replay waits out the dead
     } }), stop)
   assert(timeouts >= 1, 'a replay queued behind the dead request')
   assert.deepEqual(readFileSync(path.join(f.directory, firstPath)), bytes)
+})
+
+test('a mark refused by a locked database keeps the installed file; the next request finishes it', async t => {
+  const f = await fixture(t)
+  const destination = path.join(f.directory, firstPath)
+  const lock = new DatabaseSync(path.join(f.root, 'review.sqlite'))
+  t.after(() => lock.close())
+  async function refusedLastPart() {
+    intermediate(await f.put(0), partSize)
+    intermediate(await f.put(1), 2 * partSize)
+    lock.exec('BEGIN IMMEDIATE')
+    try {
+      const refused = await f.put(2)
+      assert.equal(refused.status, 409)
+      assert.equal(refused.body.code, 'IMPORT_REVIEW_PROMOTION_BUSY')
+    } finally { lock.exec('ROLLBACK') }
+    assert.deepEqual(f.status().missingFiles, [firstPath])
+  }
+  await refusedLastPart()
+  // Bytes that changed on disk are never taken over: the file is sent again.
+  chmodSync(destination, 0o600)
+  writeFileSync(destination, Buffer.alloc(bytes.length))
+  assert.equal((await f.put(2)).status, 409)
+  assert.deepEqual(f.status().missingFiles, [firstPath])
+  await refusedLastPart()
+  assert.deepEqual((await f.put(2)).body.missingFiles, [])
+  assert.deepEqual(readFileSync(destination), bytes)
 })

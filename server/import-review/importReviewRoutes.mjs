@@ -24,6 +24,8 @@ import { transientErrorResponse } from '../renderErrors.mjs'
 import { getCurrentCanonicalPublication } from '../paper-import/publisher.mjs'
 import { receiveVerifiedUpload } from '../import-ops/receiveVerifiedUpload.mjs'
 import { decodedUploadBody, UPLOAD_ENCODINGS } from '../import-ops/decodedUploadBody.mjs'
+import { reviewFileAtRest } from './reviewFileAtRest.mjs'
+import { storedReviewFileDigest } from './verifiedReviewFile.mjs'
 import { FILE_PART_BYTES, receiveReviewFilePart } from '../import-ops/reviewFileParts.mjs'
 import { reviewUploadMetrics } from './reviewUploadMetrics.mjs'
 import { sendListeningAudio } from '../paper-import/paperAssetStatic.mjs'
@@ -849,6 +851,17 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
       upload = await store.beginFileUpload(revisionId, relativePath)
       if (upload.file.uploadedAt && existsSync(upload.destination)) {
         const status = store.uploadStatus(revisionId)
+        const metrics = timer.finish()
+        context.sendJson(response, 200, { ...status, metrics })
+        return
+      }
+      // BUB-738: a brief database lock can refuse the mark after the checked file was installed. The next
+      // request for it finishes from that file; without this the whole file had to be sent again.
+      const installed = reviewFileAtRest(upload.destination, relativePath)
+      if (installed && !installed.compressed
+        && await storedReviewFileDigest(installed, upload.file) === upload.file.sha256) {
+        timer.phase('installationAndMark')
+        const status = store.completeFileUpload(revisionId, relativePath, upload.file)
         const metrics = timer.finish()
         context.sendJson(response, 200, { ...status, metrics })
         return

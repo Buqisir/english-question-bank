@@ -18,6 +18,7 @@ const compress = promisify(gzip)
 function retryable(error) {
   return [408, 429, 500, 502, 503, 504].includes(error.status)
     || (error instanceof TypeError && !error.status) || error.name === 'TimeoutError'
+    || error.code === 'IMPORT_REVIEW_PROMOTION_BUSY' // the review database was locked for a moment
 }
 
 // The server checks length and digest on the original bytes, so an encoded body changes only what travels.
