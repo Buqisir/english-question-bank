@@ -245,3 +245,18 @@ test('a word glued to a closing quote or a plural possessive is a reminder; cont
   for (const text of ['enrich our readers’understanding of it', '“Yes”she said', '“Go on.”The man left']) assert.deepStrictEqual(hits(text), ['candidate'], text)
   for (const text of ['readers’ understanding', 'they’ve said we’re late, o’clock, y’all, Hawai’ian, Tian’anmen Square, Qur’anic, Tai’erzhuang, mo’opuna', '“Yes” she said', 'the ‘90s and rock ’n’ roll', 'Li’s book, O’Neill’s']) assert.deepStrictEqual(hits(text), [], text)
 })
+
+test('spaces beside a sign: hours of opening, money, percent and slash', () => {
+  const cases = {
+    'Open 8: 10-16: 00.': ['T3.time-colon-spacing', 'T3.time-colon-spacing'],
+    'Open 9 : 30 – 11:00.': ['T3.time-colon-spacing'],
+    'Open 9:30-16: 00.': ['T3.time-colon-spacing'],
+    'It costs $ 300 a month.': ['T3.space-after-currency'],
+    'It was 20 % off.': ['T3.space-before-percent'],
+    'I aided his/ her work.': ['T3.uneven-slash'],
+    'I aided his /her work.': ['T3.uneven-slash'],
+  }
+  for (const [text, expected] of Object.entries(cases)) assert.deepEqual(ids(checkGoldenText(text)), expected, text)
+  for (const text of ['Open 8:10-16:00.', 'They won 2: 10.', 'Chapter 3: 10 Ways', 'It costs $300, 20% off.',
+    'his/her work', '/ˈhæpi/ adj.', '/ˈaɪs kriːm/ noun', 'roses are red / violets are blue', 'S$32 (Weekdays) /S$38']) assert.deepEqual(checkGoldenText(text), [], text)
+})
