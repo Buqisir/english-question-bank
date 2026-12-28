@@ -372,7 +372,7 @@ function merge(work, only, resolves, { translationFix, labels } = {}) {
       const output = NCK1_LISTENING_STAGED_ANALYSIS.path
       const stored = readFileSync(path.join(sealed, output))
       if (listeningFix?.edits) {
-        const { bytes, changes } = editListeningTexts(stored, listeningFix, listeningOptionTexts(effective))
+        const { bytes, changes } = editListeningTexts(stored, listeningFix, listeningOptionTexts(effective), aligned ?? [])
         writeFileSync(path.join(bundle, output), bytes)
         for (const { target, field, before, after } of changes) console.warn(`${target} ${field}\n  - ${before}\n  + ${after}`)
       } else writeFileSync(path.join(bundle, output), fixListeningTranslation(stored, listeningFix))

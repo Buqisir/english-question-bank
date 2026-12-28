@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { listeningWordsUnderSpeakers as carry } from './lib-listening-words-under-speakers.mjs'
+import { listeningWordsUnderSpeakers as carry, replacedListeningEdits } from './lib-listening-words-under-speakers.mjs'
 
 const word = (start, before, after) => ({ segmentId: 's', start, before, after })
 const speaker = (before, after) => ({ segmentId: 's', scope: 'speaker', start: 0, before, after })
@@ -59,4 +59,49 @@ test('a passage whose inline label got its own line still takes a word', () => {
   const list = carry([old], [word(27, 'Here', 'There')])
   assert.equal(last(list).before, 'W: Hello.\nW: Yes, sure. M: There I am.')
   assert.equal(last(list).after, 'W: Hello.\nW: Yes, sure.\nM: There I am.')
+})
+
+const bare = list => list.map(({ reason: _, ...edit }) => edit)
+
+test('a word edit takes the place of the earlier ones it covers, as if they had never been (BUB-748)', () => {
+  // Printed 「for all ages. (13)(14)You know.」, once shortened by 「 (13)(14)」 and so without a space.
+  const old = { ...word(13, ' (13)(14)', ''), reason: '题号', evidence: { apple: 'ages. You' } }
+  const other = word(26, 'know', 'knew'), again = word(13, ' (13)(14)You', ' You')
+  const speakers = speaker('for all ages. (13)(14)You know.', 'M: for all\nW: ages. (13)(14)You know.')
+  const [then, direct] = [carry(carry([speakers], [old, other]), [again]), carry([speakers], [other, again])]
+  assert.equal(last(carry([speakers], [old, other])).after, 'M: for all\nW: ages.You knew.')
+  assert.equal(last(direct).after, 'M: for all\nW: ages. You knew.')
+  assert.deepEqual(bare(then), bare(direct))
+  assert.match(then.at(-1).reason, /「 \(13\)\(14\)」→「」，理由：题号，依据：\{"apple":"ages\. You"\}/u)
+  assert.deepEqual(bare(carry([old, other], [again])), [other, again])
+  // Several at once, and one inside the new edit.
+  const two = [word(4, 'all', 'most'), word(8, 'ages', 'people')]
+  const whole = word(0, 'for all ages', 'for most of the people')
+  const one = speaker(speakers.before, `M: ${speakers.before}`)
+  assert.deepEqual(bare(carry(carry([one], two), [{ ...whole, replaceReason: '逐词核过' }])), bare(carry([one], [whole])))
+  assert.deepEqual(replacedListeningEdits(two, [{ ...whole, replaceReason: '逐词核过' }])[0].olds, two)
+})
+
+test('an earlier edit covered in part, or worded differently, stops the new one', () => {
+  const old = word(8, 'ages (13)', 'people')
+  for (const near of [word(8, 'ages', 'people'), word(13, '(13)You', ' You'), word(10, 'es', 'ed')]) assert.throws(() => carry([old], [near]), /一部分/u)
+  assert.throws(() => carry([old], [word(8, 'ages (14)You', 'people You')]), /对不上/u)
+  const changed = word(8, 'ages (13)You', 'folk You')
+  assert.throws(() => carry([old], [changed]), /replaceReason/u)
+  const [stored] = carry([old], [{ ...changed, replaceReason: '重听两套都是 folk' }])
+  assert.match(stored.reason, /重听两套都是 folk/u)
+  assert.equal('replaceReason' in stored, false)
+  const settled = { ...old, reason: 'Owner 听过' }
+  assert.throws(() => carry([settled], [{ ...changed, replaceReason: '重听' }]), /只能改空格/u)
+  assert.match(carry([settled], [word(8, 'ages (13)You', 'people You')])[0].reason, /Owner 听过/u)
+  assert.throws(() => carry([], [{ ...changed, replaceReason: '重听' }]), /没有盖住旧更正/u)
+  // Next to each other is not covered.
+  assert.equal(carry([old], [word(17, 'You', ' You')]).length, 2)
+})
+
+test('words an old edit removed where the speaker changes are not put back by guess', () => {
+  const speakers = speaker('Hi. (13)Bye.', 'M: Hi.\nW: (13)Bye.')
+  const old = word(4, '(13)', '')
+  assert.equal(last(carry([speakers], [old])).after, 'M: Hi.\nW: Bye.')
+  assert.throws(() => carry(carry([speakers], [old]), [word(4, '(13)Bye', 'Bye')]), /分不清是谁说的/u)
 })

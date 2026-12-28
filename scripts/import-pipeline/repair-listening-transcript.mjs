@@ -15,7 +15,7 @@ import { SPELLING_REVIEW_FILE, verifyListeningEditOccurrences } from '../../serv
 import { importCanonicalCandidate } from '../../shared/paper-canonical/compiler.mjs'
 import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { freezeWithReplan } from './lib-freeze-replan.mjs'
-import { listeningWordsUnderSpeakers } from './lib-listening-words-under-speakers.mjs'
+import { listeningWordsUnderSpeakers, replacedListeningEdits } from './lib-listening-words-under-speakers.mjs'
 import { alignReviewedListeningSentences } from './listening-sentence-align.mjs'
 import { assertNoOldWording } from './lib-listening-old-wording.mjs'
 import { assertTranslationsKept, connectedSpeechToRelabel, listeningOptionTexts } from './lib-listening-text-edits.mjs'
@@ -169,7 +169,11 @@ async function prepare({ paper, revision, edits, analysis, 'analysis-dir': analy
   }
   const baseReview = before.reviewedListening.review
   verifyListeningEditOccurrences(Buffer.from(JSON.stringify({ listeningEdits: newEdits })), baseReview, () => baseReview)
-  spelling.listeningEdits = listeningWordsUnderSpeakers(spelling.listeningEdits ?? [], newEdits)
+  const stored = spelling.listeningEdits ?? []
+  for (const { edit, olds } of replacedListeningEdits(stored, newEdits)) {
+    console.error(`${edit.segmentId} 换掉旧更正。旧：${olds.map(old => `「${old.before}」→「${old.after}」`).join('、')}；新：「${edit.before}」→「${edit.after}」`)
+  }
+  spelling.listeningEdits = listeningWordsUnderSpeakers(stored, newEdits)
   writeJson(spellingPath, spelling)
   const loaded = loadNck1ReviewSource(bundle)
   deepStrictEqual(transcriptText(loaded.materialization), transcriptText(before.materialization))

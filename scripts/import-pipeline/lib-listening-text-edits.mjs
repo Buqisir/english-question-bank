@@ -205,8 +205,12 @@ function fillsFit({ sentences, translationZh }, filled) {
 export const listeningOptionTexts = ({ listening }) => Object.fromEntries((listening?.questions ?? [])
   .map(({ canonicalNumber, stem, options }) => [`question:listening:${canonicalNumber}`, [stem, ...options.map(option => option.text)]]))
 
-/** `optionTexts` comes from listeningOptionTexts. */
-export function editListeningTexts(bytes, { paperId, edits, ...rest }, optionTexts) {
+/**
+ * `optionTexts` comes from listeningOptionTexts. `aligned` is what the aligner gives today: a passage stored without any
+ * sentences, because its times could not be told when the lecture was written, takes them from there once every one of
+ * them is given its Chinese, which together must be the whole translation word for word (BUB-748).
+ */
+export function editListeningTexts(bytes, { paperId, edits, ...rest }, optionTexts, aligned = []) {
   const stored = Buffer.from(bytes).toString('utf8')
   const analysis = JSON.parse(stored)
   if (Object.keys(rest).length || paperId !== analysis.paperId || !Array.isArray(edits) || !edits.length) {
@@ -217,7 +221,18 @@ export function editListeningTexts(bytes, { paperId, edits, ...rest }, optionTex
   const fixed = structuredClone(analysis)
   const problems = []
   const fields = new Map()
+  const whole = new Set(edits.filter(edit => /^sentences\//u.test(edit?.field) && own(analysis.materials, edit.target)
+    && !own(analysis.materials, edit.target).sentences?.length).map(({ target }) => target))
+  for (const segmentId of whole) {
+    const now = aligned.find(({ segment }) => segment === segmentId)
+    // A sentence no recognition matched has no time of its own; an evenly split one is not taken either (BUB-700).
+    const lost = (now?.sentences ?? []).filter(({ passes }) => passes.some(pass => pass.lost || pass.interpolated))
+    if (now?.degraded || lost.length || !now?.sentences?.length) {
+      problems.push(`${segmentId}：现在也对不出逐句时间，补不了逐句译文（${[...now?.reasons ?? [], ...lost.map(({ id, en }) => `对不上词的句子：${id} ${en}`)].join('；') || '没有这一段'}）`)
+    } else fixed.materials[segmentId].sentences = mergeListeningSentenceAnalysis(analysis, [now]).materials[segmentId].sentences
+  }
   edits.forEach((edit, index) => {
+    if (whole.has(edit?.target) && !fixed.materials[edit.target].sentences) return
     const refuse = message => problems.push(`第 ${index + 1} 处（${edit?.target ?? '?'} ${edit?.field ?? '?'}）：${message}`)
     if (!isDeepStrictEqual(Object.keys(edit ?? {}).sort(), [...FIELDS].sort())
       || FIELDS.some(field => field === 'after' || edit[field] === '' && field === 'before' ? typeof edit[field] !== 'string' : !text(edit[field]))) return refuse(`只能有 ${FIELDS.join('、')} 五项，除 after 可以是空的，都要写`)
@@ -241,7 +256,7 @@ export function editListeningTexts(bytes, { paperId, edits, ...rest }, optionTex
     fields.set(`${target} ${field}`, edit)
   })
   for (const { target, field } of fields.values()) {
-    const [now, was] = [fixed, analysis].map(document => { const [holder, key] = locate(document, target, field); return holder[key] })
+    const [now, was] = [fixed, analysis].map(document => { const [holder, key] = locate(document, target, field); return holder?.[key] })
     const material = own(fixed.materials, target) ?? fixed.materials[fixed.questions[target].segmentId]
     const sources = [material.transcript, ...material.questionIds.flatMap(id => optionTexts[id] ?? [])].filter(text)
     for (const quote of quotes(now).filter(quote => !quotes(was ?? '').includes(quote))) {
@@ -260,10 +275,12 @@ export function editListeningTexts(bytes, { paperId, edits, ...rest }, optionTex
   for (const [segmentId, material] of Object.entries(fixed.materials)) {
     const mine = edits.filter(edit => edit?.target === segmentId && /^(?:translationZh$|sentences\/)/u.test(edit.field))
     const before = analysis.materials[segmentId]
-    if (!mine.length) continue
+    if (!mine.length || whole.has(segmentId) && !material.sentences) continue
     if (!sameTurns(material, before.translationZh)) problems.push(`${segmentId}：译文的行数或说话人和原文对不上`)
     const filled = new Set(mine.filter(edit => !edit.before).map(({ field }) => field.slice('sentences/'.length)))
-    if (filled.size && !fillsFit(material, filled)) problems.push(`${segmentId}：补的逐句译文要是整段译文里这个位置的整句，字也一样`)
+    const missing = whole.has(segmentId) ? material.sentences.filter(({ zh }) => !text(zh)) : []
+    if (missing.length) problems.push(`${segmentId}：这一段原来没有逐句，译文要一句不缺，还差 ${missing.map(({ id, en }) => `${id} ${en}`).join('；')}`)
+    else if (filled.size && !fillsFit(material, filled)) problems.push(`${segmentId}：补的逐句译文要是整段译文里这个位置的整句，字也一样`)
     if (!bothCopies(before, material, mine)) problems.push(`${segmentId}：整段译文和逐句译文只改了一边，或改完两边还对不上；请一次改到两边相同`)
   }
   if (!problems.length && isDeepStrictEqual(fixed, analysis)) problems.push('几处改动互相抵消，改完和原来一样')

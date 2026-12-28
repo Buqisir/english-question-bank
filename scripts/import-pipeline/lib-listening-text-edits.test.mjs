@@ -205,6 +205,28 @@ test('a sentence stored without its Chinese takes what the whole translation has
   assert.throws(() => paper(whole, rows, [edit(T, 'summaryZh', ' ', '去散步。')]), /五项/u)
 })
 
+test('a passage stored without sentences takes them with all their Chinese, or not at all (BUB-748)', () => {
+  const S = 'listening-text-7', stored = structuredClone(analysis)
+  stored.materials[S].translationZh = '男：嗨。\n女：再见。'
+  const at = (id, en, speaker, utf16Start, start, more) => ({ id, en, speaker, utf16Start, utf16End: utf16Start + en.length, passes: [{ start, end: start + 1, from: 'apple', ...more }] })
+  const aligned = (more, whole = {}) => [{ segment: S, degraded: false, reasons: [], passes: [], sentences: [at('l:1', 'Hi.', 'M', 3, 1), at('l:2', 'Bye.', 'W', 10, 3, more)], ...whole }]
+  const fill = (list, now = aligned()) => JSON.parse(editListeningTexts(Buffer.from(JSON.stringify(stored)), { paperId: 'paper-x',
+    edits: list.map(([id, zh]) => edit(S, `sentences/${id}`, '', zh)) }, options, now).bytes)
+  const both = [['l:1', '嗨。'], ['l:2', '再见。']]
+  const filled = fill(both)
+  assert.deepEqual(filled.materials[S].sentences, [
+    { id: 'l:1', en: 'Hi.', zh: '嗨。', speaker: 'M', utf16Start: 3, utf16End: 6, passes: [{ start: 1, end: 2 }] },
+    { id: 'l:2', en: 'Bye.', zh: '再见。', speaker: 'W', utf16Start: 10, utf16End: 14, passes: [{ start: 3, end: 4 }] }])
+  delete filled.materials[S].sentences
+  assert.deepEqual(filled, stored, 'nothing else changes')
+  assert.throws(() => fill([both[0]]), /一句不缺，还差 l:2 Bye\./u)
+  assert.throws(() => fill([both[0], ['l:2', '拜拜。']]), /字也一样/u)
+  assert.throws(() => fill([both[0], ['l:2', '再'], ['l:3', '见。']]), /才能是空的/u)
+  assert.throws(() => fill(both, []), /没有这一段/u)
+  assert.throws(() => fill(both, aligned({ interpolated: true })), /对不上词的句子：l:2 Bye\./u)
+  assert.throws(() => fill(both, aligned({ lost: true }, { degraded: true, reasons: ['pass 1: match below 80%'] })), /below 80%；对不上词的句子：l:2/u)
+})
+
 test('a sentence that had its Chinese and has it no longer is named; one that never had it is not', () => {
   const paper = rows => ({ materials: { [T]: { sentences: rows.map(([en, zh], i) => ({ id: `s:${i + 1}`, en, ...(zh ? { zh } : {}) })) } } })
   const lost = (before, after) => lostTranslations(paper(before), paper(after)).map(({ id }) => id)
