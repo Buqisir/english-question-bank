@@ -411,14 +411,17 @@ try {
   await page.locator('[data-sa-label="c1"]').click()
   await page.waitForFunction(() => document.querySelector('.sa-sentence')?.dataset.saFocus === 'c1')
   await waitBubble('which 在从句中作主语')
+  await page.waitForTimeout(450)
   const focused = await page.evaluate(() => ({
     decision: [...document.querySelectorAll('[data-sa-token]')].find((node) => node.firstChild.textContent === 'decision')?.dataset.saState,
     hit: [...document.querySelectorAll('.sa-zh-hit')].map((node) => node.textContent).join(''),
     guides: [...document.querySelectorAll('.sa-relations > .sa-guides')].map((node) => getComputedStyle(node).animationName),
     drawn: document.querySelectorAll('.sa-relations [pathLength]').length,
     current: [...document.querySelectorAll('.sa-label[data-current]')].map((node) => node.textContent),
-    quiet: document.querySelectorAll('[data-quiet]').length,
-    opacity: [...document.querySelectorAll('.sa-token, .sa-label:not([data-yield])')].map((node) => Number(getComputedStyle(node).opacity)),
+    // 亮着的（含跟着亮的）一个不退，别的一个不漏；退的词头上的胶囊、脚下的线跟着退。
+    wrong: [...document.querySelectorAll('.sa-token')].filter((node) => Boolean(node.dataset.saState) === (node.dataset.quiet !== undefined)).map((node) => node.textContent),
+    ink: [...new Set([...document.querySelectorAll('.sa-token')].map((node) => `${node.dataset.quiet !== undefined ? 'quiet' : 'lit'} ${getComputedStyle(node).color}`))].sort(),
+    marks: [...document.querySelectorAll('.sa-token[data-quiet] > .sa-label-group, .sa-underline[data-quiet]')].map((node) => Number(getComputedStyle(node).opacity)),
   }))
   const clauseBubble = await bubbleState()
   check('clicking a clause label explains it in the detail row', clauseBubble && clauseBubble.inDetailRow && clauseBubble.body === '修饰 decision；which 在从句中作主语', JSON.stringify(clauseBubble))
@@ -431,7 +434,7 @@ try {
   check('the clause is focused, its head is related and its label is current', focused.decision === 'related' && focused.current.join() === '定语从句', JSON.stringify(focused))
   check('the translation highlights the clause', focused.hit === '原定于上周做出的', focused.hit)
   check('new guide lines fade in instead of being drawn', focused.guides.length > 0 && focused.guides.every((name) => name === 'sa-fade') && focused.drawn === 0, JSON.stringify(focused))
-  check('unfocused text is never faded', focused.quiet === 0 && focused.opacity.every((value) => value === 1), JSON.stringify(focused.opacity.filter((value) => value !== 1).slice(0, 3)))
+  check('everything but the lit words recedes, with its lines and capsules', focused.wrong.length === 0 && focused.ink.length === 2 && focused.marks.length > 1 && focused.marks.every((value) => value === 0.4), JSON.stringify([focused.wrong, focused.ink, focused.marks]))
   check('the explanation is announced politely', (await page.evaluate(() => window.__announced.at(-1))) === '定语从句：修饰 decision；which 在从句中作主语', await page.evaluate(() => window.__announced.at(-1)))
   await page.mouse.move(0, 0)
   await page.waitForTimeout(400)
@@ -585,10 +588,16 @@ try {
   check('定位主句 returns to the main clause', await page.locator('.sa-sentence').getAttribute('data-sa-focus') === 'main' && await page.locator('.sa-bubble').count() === 0)
   await page.locator('.sa-main-btn').click()
   const located = await page.evaluate(() => ({
-    background: getComputedStyle(document.querySelector('.sa-main-btn')).backgroundColor,
     pulse: [...document.querySelectorAll('.sa-washes[data-locate] .sa-fill[data-state="focused"]')].map((node) => getComputedStyle(node).animationName),
   }))
-  check('定位主句 shows pressed and deepens the trunk again when already on the main clause', located.background !== 'rgba(0, 0, 0, 0)' && located.pulse.length === 3 && located.pulse.every((name) => name.startsWith('sa-fade, sa-locate-')), JSON.stringify(located))
+  // 选中态是反白：图标换实心、字加粗，鼠标不在上面时不垫灰（selected.md）；图例按下也不垫灰。
+  await page.mouse.move(0, 0)
+  await page.locator('.sa-legend-item').first().focus()
+  await page.waitForTimeout(260)
+  const pressed = await page.locator('.sa-main-btn').evaluate((node) => ({ on: node.getAttribute('aria-pressed'), background: getComputedStyle(node).backgroundColor,
+    weight: getComputedStyle(node).fontWeight, solid: node.querySelector('.eqb-icon-face[opacity="1"] path').getAttribute('fill') }))
+  check('定位主句 shows pressed by its solid icon and bold name, not a grey box', pressed.on === 'true' && pressed.background === 'rgba(0, 0, 0, 0)' && pressed.weight === '600' && pressed.solid === 'currentColor', JSON.stringify(pressed))
+  check('定位主句 deepens the trunk again when already on the main clause', located.pulse.length === 3 && located.pulse.every((name) => name.startsWith('sa-fade, sa-locate-')), JSON.stringify(located))
 
   await page.locator('[data-sa-label="c1"]').click()
   await waitBubble('which 在从句中作主语')
@@ -727,7 +736,7 @@ try {
   check('underlines are redrawn on the new order, never spanning the moved words', splitLines.count > 0 && splitLines.widest < splitLines.width * 0.6, JSON.stringify(splitLines))
   await page.locator('.paper-sentence-analysis').screenshot({ path: path.join(shotDir, 'card-split-restored.png') })
 
-  // 收短：同一个键一步步收，最后一下放回来；键不挪、框不变高，词不叠、不跨行。
+  // 收短：同一个键一步步收，最后一下放回；键不挪、框不变高，词不叠、不跨行。
   await page.evaluate(() => window.__saCard.render('ok'))
   await page.waitForSelector('.sa-shorten-btn')
   await page.waitForTimeout(300)
@@ -735,7 +744,10 @@ try {
     const button = document.querySelector('.sa-shorten-btn')
     const box = button.getBoundingClientRect()
     const pane = document.querySelector('.sa-analysis-scroll')
-    return { label: button.textContent, at: [Math.round(box.left), Math.round(box.top), Math.round(box.width)].join(), height: document.querySelector('.paper-sentence-analysis').offsetHeight,
+    const words = document.createRange()
+    words.selectNodeContents(button)
+    const ink = words.getBoundingClientRect()
+    return { label: button.textContent, lean: Math.round(Math.abs((ink.left - box.left) - (box.right - ink.right))), at: [Math.round(box.left), Math.round(box.top), Math.round(box.width)].join(), height: document.querySelector('.paper-sentence-analysis').offsetHeight,
       top: Math.round(document.querySelector('.sa-sentence:not(.sa-sentence-ghost) [data-sa-token]').getBoundingClientRect().top),
       scroll: pane.scrollHeight - pane.clientHeight, note: document.querySelector('.sa-bubble-docked .sa-bubble-body')?.textContent || '',
       action: document.querySelector('.sa-bubble-docked .sa-bubble-action')?.textContent || '', quiet: document.querySelectorAll('.sa-translation-part[data-quiet]').length }
@@ -751,9 +763,10 @@ try {
     shortened.push({ ...await shortenState(), words: (await reading()).join(' '), clash })
   }
   const trunkOnly = shortened.at(-1)
-  check('收短 puts away one layer per click down to the trunk', trunkOnly.words === 'The committee has postponed the decision .' && shortened.map((item) => item.label).join() === '再收一层,再收一层,再收一层,放回来', JSON.stringify(shortened))
+  check('收短 puts away one layer per click down to the trunk', trunkOnly.words === 'The committee has postponed the decision .' && shortened.map((item) => item.label).join() === '再收,再收,再收,放回', JSON.stringify(shortened))
   check('收短 keeps its button, its frame and the first line where they were', shortened.every((item) => item.at === whole.at && Math.abs(item.height - whole.height) <= 8 && Math.abs(item.top - whole.top) <= 2 && item.scroll <= 1), JSON.stringify([whole, ...shortened]))
-  check('收短 says what went, fades its Chinese, and offers the way back', shortened.every((item) => item.note.startsWith('收起了') && item.quiet > 0) && shortened.slice(0, -1).every((item) => item.action === '放回来') && trunkOnly.note.endsWith('剩下主干') && !trunkOnly.action, JSON.stringify(shortened))
+  check('收短 keeps its name in the middle of its own box at every step', [whole, ...shortened].every((item) => item.lean <= 1), JSON.stringify([whole, ...shortened].map((item) => item.lean)))
+  check('收短 says what went, fades its Chinese, and offers the way back', shortened.every((item) => item.note.startsWith('收起了') && item.quiet > 0) && shortened.slice(0, -1).every((item) => item.action === '放回') && trunkOnly.note.endsWith('剩下主干') && !trunkOnly.action, JSON.stringify(shortened))
   check('收短 never lays one readable word over another or across lines', shortened.every((item) => item.clash.frames > 5 && !item.clash.found.length && !item.clash.ghosts), JSON.stringify(shortened.map((item) => item.clash)))
   await page.locator('[data-sa-token]', { hasText: 'postponed' }).click()
   check('a part of the shortened sentence can still be read', (await reading()).join(' ') === trunkOnly.words && await page.locator('[data-sa-token][data-sa-state="focused"]').count() === 2)
@@ -761,7 +774,7 @@ try {
   await page.locator('.sa-shorten-btn').click()
   await settledMove()
   const back = await shortenState()
-  check('放回来 gives back the whole sentence', (await reading()).join(' ') === wholeWords && back.label === '收短' && back.quiet === 0 && back.at === whole.at, JSON.stringify(back))
+  check('放回 gives back the whole sentence', (await reading()).join(' ') === wholeWords && back.label === '收短' && back.quiet === 0 && back.at === whole.at, JSON.stringify(back))
   await page.evaluate(() => window.__saCard.render('ok', 'gerund-object'))
   await page.waitForSelector('.sa-sentence [data-sa-token]')
   check('a sentence with nothing to put away has no 收短', await page.locator('.sa-shorten-btn').count() === 0)

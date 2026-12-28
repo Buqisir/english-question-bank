@@ -19,7 +19,6 @@
   --sa-chrome-muted: var(--desk-muted, #5A6C75);
   /* 不带绿的键（图标键、难度、主键）悬停用全站灰态底；复刻台不加载 tokens.css，所以带回退值。 */
   --sa-chrome-hover: var(--eqb-color-state-hover, rgba(31, 90, 122, 0.087));
-  --sa-chrome-selected-hover: var(--eqb-color-state-selected-hover, rgba(31, 90, 122, 0.139));
   --sa-surface: var(--eqb-color-paper, #ffffff);
   --sa-line: var(--desk-line, #E6EDF1);
   --sa-detail-bg: var(--desk-surface, #FFFFFF);
@@ -47,9 +46,13 @@
   --sa-micro: var(--motion-micro, 80ms);
   --sa-fast: var(--motion-fast, 120ms);
   --sa-base: var(--motion-base, 160ms);
-  /* 退到后面的字（看内部时这一层以外的、定位主句时主干以外的）：白底上 4.7 : 1，正文读得清的下限是 4.5。
-     并排比过四档（12-27）：再深（5.5）和正在读的字拉不开，再浅（3.6、2.6）回头看全句要费眼。 */
-  --sa-quiet: #6b767c;
+  /* 退到后面的字：点亮了一处，别处都退（Owner 2026-12-28：「其他成分淡化的程度不够」）。2.6 : 1，
+     比正在读的字退得远，凑近还认得出；这是点一下就回来的临时样子，鼠标移上去先变回墨色。
+     并排比过四档：4.7（和墨色拉不开，Owner 嫌不够）、2.9、2.6、2.2（译文小字发虚）。 */
+  --sa-quiet: #98a4aa;
+  --sa-quiet-mark: .4;
+  /* 图例里没点中的名字、强调句的框架：一直要读得清，不低于 4.5 : 1。 */
+  --sa-quiet-name: #6b767c;
   /* motion-signature：换一处读的地方，黄底、译文、变淡的字、连线、解释走同一个钟，整块淡进来、旧的同时淡出去，不紧不慢
      （Owner 2026-12-27：要原来那种淡入，不要划过去）。按下去的反馈仍走 80 ms，手感不拖。 */
   --sa-read: 360ms;
@@ -244,7 +247,8 @@
   outline-offset: 2px;
 }
 
-/* 平时点一个成分，别的词不变淡；只有进了内部、定位主句才让别处退后。 */
+/* 点亮一处，别处的词、划线、胶囊、难点标签、三角和译文一起退后；再点一次或点空白就都回来。
+   鼠标移到退后的词上，那几个词先变回墨色，看清了再点。 */
 .sa-translation-body > * {
   transition: color var(--sa-read) var(--sa-ease-read), background-color var(--sa-read) var(--sa-ease-read);
 }
@@ -252,13 +256,18 @@
 .sa-translation-body > [data-quiet] {
   color: var(--sa-quiet);
 }
-/* 退后的词，头上脚下的记号跟着退：三角还能点，仍有 3 : 1 以上。 */
-.sa-token[data-quiet] .sa-ink-connector:not(:hover, :focus-visible) path { opacity: .62; }
+.sa-token[data-quiet][data-sa-state="hover"] { color: var(--sa-ink); }
+.sa-token > :is(.sa-label-group, .sa-under, .sa-ink-connector) {
+  transition: opacity var(--sa-read) var(--sa-ease-read);
+}
+.sa-token[data-quiet] > :is(.sa-label-group, .sa-under, .sa-ink-connector):not(:hover, :focus-within, :has([data-current])) {
+  opacity: var(--sa-quiet-mark);
+}
 
 /* The cleft frame (It was … that) can be taken away, so it reads fainter. */
 
-.sa-token[data-sa-frame] {
-  color: var(--sa-quiet);
+.sa-token[data-sa-frame]:not([data-quiet]) {
+  color: var(--sa-quiet-name);
 }
 
 .sa-token[data-sa-struck] {
@@ -453,25 +462,9 @@
   user-select: none;
 }
 
-/* 按下的键：全站选中灰底 + 墨字 + 600（DESIGN.md §5「悬停 / 选中的灰底」）。
-   覆盖：Button 本身没有按下的样子，本条只在这张卡的卡头里补。 */
+/* 卡头的键照共享 Button：「定位主句」按下走反白（selected），灰底只说鼠标停在这。 */
 .sa-head-actions .eqb-button {
   font-size: var(--sa-size-name);
-}
-.sa-head-actions .eqb-button[aria-pressed="true"] {
-  background: var(--sa-chrome-hover);
-  color: var(--sa-ink);
-  font-weight: 600;
-}
-.sa-head-actions .eqb-button[aria-pressed="true"]:hover {
-  background: var(--sa-chrome-selected-hover);
-}
-
-/* 收短 / 再收一层 / 放回来共用一个位置：按最长的四个字留宽，连着点不用挪鼠标。 */
-.sa-head-actions .sa-shorten-btn {
-  min-width: calc(4em + 16px);
-  /* 字靠右，和旁边的键一样的间距；多出来的宽留在左边，看不出来。 */
-  justify-content: flex-end;
 }
 
 .sa-bubble-title {
@@ -543,7 +536,7 @@
 .sa-underline {
   stroke: var(--sa-ink-soft);
   stroke-width: 1.5px;
-  transition: opacity var(--sa-base) var(--sa-ease-hover);
+  transition: opacity var(--sa-read) var(--sa-ease-read);
 }
 
 /* Modifiers recede until the reader selects them, picks their legend item, or hovers them. */
@@ -551,9 +544,14 @@
   opacity: .6;
 }
 
-/* Overrides the receding rule above: a hovered unit previews at full ink. */
+.sa-underline[data-quiet]:not([data-active]) {
+  opacity: var(--sa-quiet-mark);
+}
+
+/* Overrides the receding rules above: a hovered unit previews at full ink. */
 .sa-underline[data-hover]:not([data-active]) {
   opacity: 1;
+  transition-duration: var(--sa-micro);
 }
 
 .sa-fill {
@@ -797,13 +795,12 @@ from { opacity: 0; }
 }
 /* 和句子里的两档一样：骨架深，修饰浅。 */
 .sa-legend-stroke:is([data-kind="adverbial"], [data-kind="attributive"]) path { opacity: .6; }
-.sa-legend-item[aria-pressed=true] .sa-legend-stroke path { opacity: 1; }
 .sa-legend-item:not(:disabled) .sa-legend-stroke[data-kind="connector"] path { stroke: var(--sa-label-ink); stroke-width: 2; }
 .sa-legend-part { display: flex; flex-direction: column; align-items: center; transition: color var(--sa-read) var(--sa-ease-read); }
 .sa-legend-part path { transition: opacity var(--sa-read) var(--sa-ease-read), stroke-width var(--sa-read) var(--sa-ease-read); }
-.sa-legend-part [data-other] { color: var(--sa-quiet); }
-/* 点中的成分只有名字可说时，图例留在原位：它那一项变深，别的退后，和句子里退后的字同一档。 */
-.sa-legend[data-focused] .sa-legend-item:not(:disabled) .sa-legend-part { color: var(--sa-quiet); }
+.sa-legend-part [data-other] { color: var(--sa-quiet-name); }
+/* 点中成分或按下图例，那一项都一个样：字变深、线加粗，别的退后。不垫灰，灰底只说鼠标停在这（selected.md）。 */
+.sa-legend[data-focused] .sa-legend-item:not(:disabled) .sa-legend-part { color: var(--sa-quiet-name); }
 .sa-legend[data-focused] .sa-legend-item:not(:disabled) .sa-legend-stroke[data-kind] path { stroke: currentColor; }
 /* 上一条带 :not(:disabled)，这里要写得一样重。 */
 .sa-legend[data-focused] .sa-legend-item:not(:disabled) .sa-legend-part[data-current] { color: var(--sa-ink); }
@@ -811,16 +808,6 @@ from { opacity: 0; }
 
 .sa-legend-item:hover:not(:disabled) {
   background: var(--sa-chrome-hover);
-}
-
-.sa-legend-item[aria-pressed=true] {
-  background: var(--sa-chrome-hover);
-  color: var(--sa-ink);
-  font-weight: 600;
-}
-
-.sa-legend-item[aria-pressed=true]:hover:not(:disabled) {
-  background: var(--sa-chrome-selected-hover);
 }
 
 .sa-legend-item:disabled {

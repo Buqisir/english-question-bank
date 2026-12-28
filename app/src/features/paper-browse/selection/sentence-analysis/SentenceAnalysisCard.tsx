@@ -6,7 +6,7 @@ import type { LayoutItem, SentenceAnalysisV1 } from '../../../../../../shared/se
 import { useSentenceInteraction } from './useSentenceInteraction'
 import { sentenceCardView } from './sentenceCardView'
 import { translationMarks } from './translationHighlight'
-import { ChevronLeft, ChevronRight, RefreshCw, X } from '../../../../icons'
+import { ChevronLeft, ChevronRight, RefreshCw, Target, X } from '../../../../icons'
 import { CopyFeedbackIcon } from '../../../../icons/MotionIcons'
 import { iconMotionInput } from '../../../../icons/motionInput'
 import { useClipboardCopy } from '../../../../hooks/useClipboardCopy'
@@ -228,7 +228,8 @@ export function SentenceAnalysisCard({
               <Button tone="subtle" size="sm" icon={<ChevronRight size={16} />} label="下一个难点" onMouseDown={(event) => event.preventDefault()} onClick={() => step(1)} />
             </div>
           ) : null}
-          {/* 收的是整句，进了内部就不出这枚。一个位置管到底：一步步收，收到主干后同一处再点放回来。 */}
+          {/* 收的是整句，进了内部就不出这枚。一个位置管到底：一步步收，收到主干后同一处再点放回来。
+              三个名字都是两个字，换名字键不变宽，悬停灰底里字总在正中。 */}
           {ready && steps > 0 && !scopeId ? (
             <Button
               tone="subtle"
@@ -237,7 +238,7 @@ export function SentenceAnalysisCard({
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => send({ type: 'shorten', to: shortened < steps ? shortened + 1 : 0 })}
             >
-              {!shortened ? '收短' : shortened < steps ? '再收一层' : '放回来'}
+              {!shortened ? '收短' : shortened < steps ? '再收' : '放回'}
             </Button>
           ) : null}
           {ready ? (
@@ -245,6 +246,8 @@ export function SentenceAnalysisCard({
               tone="subtle"
               size="sm"
               className="sa-main-btn"
+              selected={mainActive}
+              icon={<Target size={16} variant={mainActive ? 'fill' : 'line'} />}
               aria-pressed={mainActive}
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => send({ type: 'main' })}

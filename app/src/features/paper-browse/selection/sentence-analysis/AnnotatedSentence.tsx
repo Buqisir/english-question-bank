@@ -118,7 +118,7 @@ export function AnnotatedSentence({
   const [settled, setSettled] = useState(0)
   const activeFlag = flags.find(flag => flag.id === openFlagId) || null
   const states = tokenStates(analysis, focus, hover, selectedRole, mainActive, scopeId, logicalSubjectActive, activeFlag)
-  const quiet = quietTokens(analysis, scopeId, mainActive)
+  const quiet = quietTokens(analysis, states, scopeId)
   const focusId = focus.kind === 'unit' ? focus.unitId : ''
   const logicalSubjectIds = new Set(focusId ? outgoingRelations(analysis, focusId)
     .filter(relation => relation.kind === 'logical-subject' && relation.certainty === 'certain')
@@ -526,7 +526,7 @@ export function AnnotatedSentence({
           event.preventDefault()
         }}
       >
-        <RelationLayer sentenceRef={sentenceRef} analysis={analysis} focus={focus} selectedRole={selectedRole} locate={locate} repaint={`${layoutKey}:${settled}:${mainActive}:${logicalSubjectActive}:${openFlagId}`} showRelations={!activeFlag?.highlightSpans} onMissingRelations={onMissingRelations} />
+        <RelationLayer sentenceRef={sentenceRef} analysis={analysis} focus={focus} selectedRole={selectedRole} quiet={quiet} locate={locate} repaint={`${layoutKey}:${settled}:${mainActive}:${logicalSubjectActive}:${openFlagId}`} showRelations={!activeFlag?.highlightSpans} onMissingRelations={onMissingRelations} />
         {pieces}
       </div>
       <div ref={reserveRef} className="sa-detail-reserve" aria-hidden="true" />
