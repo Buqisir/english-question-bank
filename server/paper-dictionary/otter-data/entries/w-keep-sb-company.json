@@ -43,6 +43,14 @@
           "this",
           "that",
           "every"
+        ],
+        "notInside": [
+          "his",
+          "its",
+          "my",
+          "your",
+          "our",
+          "their"
         ]
       }
     ]

@@ -65,6 +65,13 @@
         },
         "out"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "of"
+        ]
+      }
     ]
   },
   "ipa": {

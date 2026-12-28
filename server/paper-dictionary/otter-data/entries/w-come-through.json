@@ -36,14 +36,25 @@
           "education",
           "school"
         ],
-        "notNear": [
+        "notNext": [
           "activity",
+          ":det activity",
+          ":det own activity",
+          ":det school activity",
+          ":det important activity",
           "activities",
+          ":det activities",
+          ":det own activities",
+          ":det school activities",
+          ":det important activities",
           "role",
-          "life",
-          "experience",
-          "practice",
-          "work"
+          ":det role",
+          ":det own role",
+          ":det school role",
+          ":det important role",
+          "daily life",
+          "everyday life",
+          ":det daily life"
         ]
       }
     ]

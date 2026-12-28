@@ -33,7 +33,7 @@
   "forms": [],
   "version": 2,
   "updatedAt": "2026-12-28",
-  "headword": "try out (for sth)",
+  "headword": "try out for sth",
   "senses": [
     {
       "senseId": "w:try-out-for#s1",
@@ -96,5 +96,8 @@
     "mock": 0
   },
   "origin": "dictionary",
-  "folded": true
+  "folded": true,
+  "relatedPhrases": [
+    "w:try-sth-out"
+  ]
 }

@@ -56,30 +56,42 @@
     ],
     "contexts": [
       {
-        "inside": [
-          "the"
-        ],
-        "sentence": [
+        "subject": [
           "economy",
-          "economic",
+          "ecosystem",
           "company",
           "business",
-          "market",
           "industry",
           "recovery",
-          "recovering"
+          "country",
+          "nation",
+          "team",
+          "club",
+          "health",
+          "situation",
+          "relationship",
+          "marriage",
+          "career",
+          "campaign",
+          "crisis",
+          "disease",
+          "pandemic",
+          "illness",
+          "patient",
+          "patients",
+          "project",
+          "school",
+          "sector"
         ]
       },
       {
-        "inside": [
-          "a"
-        ],
-        "after": [
-          ":edge",
-          "in",
-          "with",
-          "on",
-          "when"
+        "sentence": [
+          "economy",
+          "economic",
+          "illness",
+          "recovery",
+          "recovering",
+          "pandemic"
         ]
       }
     ]

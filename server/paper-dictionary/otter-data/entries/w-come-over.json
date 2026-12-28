@@ -32,12 +32,29 @@
     ],
     "contexts": [
       {
-        "notNear": [
-          "past",
-          "last",
-          "years",
-          "decades",
-          "centuries"
+        "notNext": [
+          "the past",
+          "over the",
+          "the years",
+          "the decades",
+          "the centuries",
+          "the last :num",
+          "the last few",
+          "the last several",
+          "the last couple",
+          "the last two",
+          "the last three",
+          "the last four",
+          "the last five",
+          "the last six",
+          "the last seven",
+          "the last eight",
+          "the last ten",
+          "the last decade",
+          "the last century",
+          "the last year",
+          "the last month",
+          "the last week"
         ]
       }
     ]

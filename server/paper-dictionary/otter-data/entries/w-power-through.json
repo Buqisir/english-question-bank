@@ -19,7 +19,16 @@
     "contexts": [
       {
         "notIs": [
-          "power"
+          "power",
+          "powered"
+        ]
+      },
+      {
+        "is": [
+          "powered"
+        ],
+        "notBefore": [
+          ":be"
         ]
       },
       {

@@ -32,10 +32,36 @@
           "for",
           "yesterday",
           "today",
-          "upon"
+          "upon",
+          "last",
+          "this",
+          "next",
+          "every"
         ],
         "notAfter": [
           "-"
+        ]
+      },
+      {
+        "before": [
+          "pay",
+          "paid",
+          "pays",
+          "paying",
+          "repaid",
+          "refunded",
+          "printed",
+          "published",
+          "quoted"
+        ],
+        "notAfter": [
+          "-",
+          "control",
+          "view",
+          "bloom",
+          "swing",
+          "color",
+          "colour"
         ]
       }
     ]

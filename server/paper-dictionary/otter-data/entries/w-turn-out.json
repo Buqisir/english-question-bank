@@ -32,17 +32,20 @@
     ],
     "contexts": [
       {
-        "notAfter": [
-          "to"
-        ]
-      },
-      {
-        "next": [
-          "to be",
-          "to have",
-          "to :verb",
-          "to :ly",
-          "to not"
+        "notNext": [
+          "to parents",
+          "to :det parents",
+          "to teachers",
+          "to :det teachers",
+          "to friends",
+          "to :det friends",
+          "to others",
+          "to :det others",
+          "to someone",
+          "to him",
+          "to them",
+          "to me",
+          "to us"
         ]
       }
     ]

@@ -2,9 +2,7 @@
   "entryId": "w:air-conditioning-phrase",
   "kind": "phrase",
   "lists": [],
-  "variants": [
-    "air conditioned"
-  ],
+  "variants": [],
   "pattern": {
     "tokens": [
       "air",
@@ -15,10 +13,6 @@
       [
         "air",
         "conditioning"
-      ],
-      [
-        "air",
-        "conditioned"
       ]
     ]
   },

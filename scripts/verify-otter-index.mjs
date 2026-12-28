@@ -16,7 +16,7 @@ import { forbidMainThreadOtterWrites, openOtterIndex, emptyOtterIndex, OTTER_STA
 import { buildPaperIndex, createIndexMatcher, createIndexMatcherSteps, matchKeysFor, changedMatchKeys, groupTypeOf, indexPaper, indexPaperSliced, matcherVersionFor, paperIndexMeta, paperYearOf, readMatchEntries, readMatchEntriesAsync, sentenceTextSha } from '../server/paper-dictionary/otterIndexer.mjs'
 import { NOT_POSSESSIVE, nounPossessiveBase } from '../shared/paper-dictionary/nounPossessive.mjs'
 import { blocksOf, fold, matcher, phraseChecker, phraseWinners, tokens } from '../server/paper-dictionary/otterMatch.mjs'
-import { CONTEXT_CLASS_NAMES } from '../server/paper-dictionary/phraseSlots.mjs'
+import { CONTEXT_CLASS_NAMES, contextFits } from '../server/paper-dictionary/phraseSlots.mjs'
 import { hashPhraseBlock, locatePhraseOccurrence, normalizePhraseText } from '../shared/paper-dictionary/phraseOccurrence.mjs'
 import { createHash } from 'node:crypto'
 import { createOtterIndexService } from '../server/paper-dictionary/otterService.mjs'
@@ -721,7 +721,7 @@ import { createInsightsWorkerClient, shareInsightsClient } from '../server/paper
     ]) assert(!phrasesIn(raw).some(row => row.startsWith(`${id}=`)), `${raw} must not give ${id}, got ${phrasesIn(raw).join('; ')}`)
     {
       // pattern.contexts 的写法：键、词类拼错了会静默地全挡或全放。
-      const KEYS = new Set(['is', 'notIs', 'before', 'notBefore', 'after', 'notAfter', 'inside', 'notInside', 'sentence', 'notSentence', 'near', 'notNear', 'next', 'earlier', 'notLast'])
+      const KEYS = new Set(['is', 'notIs', 'before', 'notBefore', 'after', 'notAfter', 'inside', 'notInside', 'sentence', 'notSentence', 'subject', 'near', 'notNear', 'next', 'notNext', 'earlier', 'notLast'])
       let withContexts = 0
       for (const entry of real.values()) {
         // swaps 的键拼错了（不在 tokens 里）也是静默不生效。
@@ -742,7 +742,7 @@ import { createInsightsWorkerClient, shareInsightsClient } from '../server/paper
           for (const [key, list] of Object.entries(rule)) {
             assert(KEYS.has(key), `${entry.entryId} context key ${key}`)
             assert(Array.isArray(list) && list.length > 0, `${entry.entryId} ${key} lists words`)
-            for (const word of key === 'next' ? list.flatMap(run => run.split(' ')) : list) assert(word.startsWith(':') ? CONTEXT_CLASS_NAMES.includes(word) && !['is', 'notIs', 'sentence', 'notSentence'].includes(key) && (word !== ':place' || ['after', 'notAfter'].includes(key)) : word === fold(word) && !/\s/u.test(word),
+            for (const word of ['next', 'notNext'].includes(key) ? list.flatMap(run => run.split(' ')) : list) assert(word.startsWith(':') ? CONTEXT_CLASS_NAMES.includes(word) && !['is', 'notIs', 'sentence', 'notSentence', 'subject'].includes(key) && (word !== ':place' || ['after', 'notAfter'].includes(key)) && (word !== ':thing' || key === 'notAfter') : word === fold(word) && !/\s/u.test(word),
               `${entry.entryId} ${key}: ${word} is a folded word or a known class`)
           }
         }
@@ -1373,29 +1373,41 @@ import { createInsightsWorkerClient, shareInsightsClient } from '../server/paper
   // 短的、容易误认的短语（BUB-735）：同一个写法，算和不算的句子成对看
   for (const [id, yes, no] of [
     ['the-minute', ['The minute she left, it rained.', 'From the minute I got home, I read.'], ['Wait a minute.', 'The minute hand moved.', 'At the minute of six he left.']],
-    ['in-full', ['He paid in full.'], ['The garden is in full bloom.', 'She is in full control.', 'It runs in full-screen mode.']],
+    ['in-full', ['He paid in full.', 'The bill was paid in full last week.', 'She paid in full for it.'], ['The garden is in full bloom.', 'She is in full control.', 'It runs in full-screen mode.']],
     ['to-the-full', ['Live life to the fullest.'], ['It was punished to the full extent of the law.']],
-    ['at-play', ['Other forces are at play.', 'Watch the children at play.'], ['He is good at play.', 'They met at play school.']],
+    ['at-play', ['Other forces are at play.', 'Watch the children at play.', 'Factors at play include cost.', 'The forces at play make it hard.', 'Several factors at play here matter.'], ['He is good at play.', 'They met at play school.']],
     ['lean-in', ['She leaned in, then spoke.'], ['He leaned in the doorway.']],
     ['in-the-least', ['She did not care in the least about it.'], ['Magic hides in the least likely places.']],
     ['press-in', ['The walls pressed in around me.'], ['Press in the button.']],
-    ['power-through', ['We powered through the last mile.'], ['He won power through hard work.', 'Winning power through effort is rare.']],
+    ['power-through', ['We powered through the last mile.', 'They were powering through the storm.'], ['He won power through hard work.', 'Winning power through effort is rare.', 'The engine is powered through a cable.']],
     ['a-matter-of', ['It took a matter of weeks.'], ['As a matter of fact, no.']],
     ['on-end', ['It rained for days on end.'], ['He stood the box on end.']],
-    ['keep-sb-company', ['She kept him company.'], ['He keeps the company going.']],
+    ['keep-sb-company', ['She kept him company.', 'I kept her company.'], ['He keeps the company going.', 'He kept his company small.', 'He keeps his company profitable.']],
     ['have-sb-covered', ['We have got you covered.'], ['He had her face covered with mud.']],
     ['as-as-possible', ['Come as quickly as possible.'], ['Do as much as possible.', 'Come as soon as possible.']],
-    ['turn-the-corner', ['The team finally turned a corner.'], ['He turned the corner and stopped.']],
-    ['turn-out', ['It turned out to be true.', 'All turned out well.'], ['Some will turn out to their parents.']],
-    ['come-over', ['Come over tonight.'], ['How far it has come over the past ten years.']],
+    ['turn-the-corner', ["The country has turned a corner.", "The economy has turned the corner.", "The patient has turned the corner.", "Our business has turned a corner.", "The image of this ecosystem finally turns a corner."], ["The team bus turned the corner.", "A truck in the country turned a corner.", "The car turned a corner.", "He turned a corner on his bike.", "We turned a corner when the rain began.", "He turned the corner and stopped."]],
+    ['turn-out', ["It turned out to be true.", "All turned out well.", "Everything turned out to our satisfaction.", "It turned out to a great surprise.", "It turned out to really matter.", "Hundreds turned out to the parade.", "Hundreds turned out to see him."], ["Some will turn out to their parents."]],
+    ['come-over', ["Come over tonight.", "He came over last night.", "They came over last week to help.", "My uncle, whom I hadn't seen for years, came over.", "A strange feeling came over me last night."], ["How far it has come over the past ten years.", "Prices have come over the last few years."]],
     ['run-in', ['The police ran in three men.'], ['She ran in the rain.', 'The car ran in the race.']],
     ['all-over', ['He was wet all over.'], ['The dancers were all over 50.']],
     ['any-more', ["He doesn't live here any more."], ["I can't take any more planning."]],
-    ['a-little', ['It is a little noisy.'], ['Wait a little while.', 'He told a little lie.']],
+    ['a-little', ["It is a little noisy.", "It was a little dark when we left.", "He was a little frightened by it.", "A little water helps.", "A little patience helps.", "A little practice helps.", "A little effort helps.", "A little help matters.", "A little kindness goes far.", "A little extra time helps.", "A little sunlight came in.", "Add a little color.", "They stood a little distance away.", "A little success helps.", "A little change can help.", "Give me a little detail.", "By adding a little chaos, we learn.", "Play a little background music."], ["Wait a little while.", "He told a little lie.", "A little dog barked.", "A little house stood there.", "A little bridge crosses the stream.", "A little robot helped.", "A little poem won.", "A little window opened.", "A little restaurant opened.", "A little wooden box lay there.", "A little red book lay there.", "A little notebook lay there.", "A little puppy ran.", "A little kitten slept.", "A little smile appeared.", "A little voice said no.", "A little stone fell.", "A little bag hung.", "A little story follows.", "A little secret came out.", "A little spider crawled.", "A little cup fell.", "A little local café opened."]],
     ['in-business', ['They are in business now.'], ['She has a degree in business.']],
     ['account-for', ['They account for half.'], ['Check your account for updates.']],
+    ['come-through', ["The good news came through at work.", "She came through the experience stronger.", "His love of life came through in every word.", "Their divorce came through after years of work.", "The call came through during practice."], ["The change came through a school activity.", "This came through daily life.", "It came through her own role as a mother."]],
+    ['set-to', ["They set to and cleaned the room.", "They set to with a will.", "The sun is set to rise."], ["The phone was set to silent mode."]],
+    ['burn-out', ["You will burn yourself out.", "She burned out last year."], ["He burned the letters out of anger."]],
+    ['grow-on', ["The place slowly grew on me, trees and all.", "Your land grew on me."], ["Moss was growing on her land."]],
+    ['air-conditioned', ["Our bus was air conditioned.", "It is an air-conditioned room."], ["The air conditioning is on."]],
+    ['talk-sb-into', ['He talked his mother into it.'], ['They talked business into the night.']],
     ['to-be-sure', ['To be sure, he is kind.'], ['I checked, just to be sure I was right.']],
   ]) for (const [list, want] of [[yes, true], [no, false]]) for (const raw of list) assert.equal(winners(raw).includes(`w:${id}`), want, `${id}: ${raw}`)
+  { // one's 这个空位填的 own 也算「中间的词」（go one's own way，BUB-735）
+    const items = ['go', 'your', 'own', 'way', '.'].map(word => ({ word }))
+    const fits = rule => contextFits([rule], items, [0, 1, 2, 3], { verbs: new Set(), sForms: new Set(), participles: new Set(), plurals: new Set(), inflected: new Set() })
+    assert.equal(fits({ notInside: ['own'] }), false)
+    assert.equal(fits({ notInside: ['way'] }), true)
+  }
   // 语法填空：括号里的动词和后面的小品词、固定名词合成短语（gap-tokens-2）
   const filled = raw => phraseWinners(realMatch('p', { raw, groupId: 'group:p:grammar-fill', kind: 'paragraph', id: 'b', hash: hashPhraseBlock(raw) }).filter(row => realMatch.phraseIds.has(row.entryId))).map(row => [row.entryId, row.parts?.length ?? 1])
   for (const [raw, want] of [

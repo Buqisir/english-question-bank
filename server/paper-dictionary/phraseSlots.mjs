@@ -350,9 +350,10 @@ export function clauseSubject(items, at) {
 // 有些短语只看这几个词分不出来：kind of（有点）和 what kind of、for all（尽管）和 for all ages、I see（明白了）和 I see plastic。
 // 词条写 pattern.contexts = [条件, …]，满足其中一条才算。一条里写了的都要满足：
 //   is / notIs 首词是（不是）其中之一；before / after 前、后一个词是其中之一，notBefore / notAfter 不是其中任何一个；
-//   inside / notInside 首尾两词之间有（没有）其中之一（inside 连固定词也看：narrow the gap 的 the）；sentence 这一句里有其中之一，notSentence 没有；near / notNear 后面四个词里有（没有）；
+//   inside / notInside 首尾两词之间有（没有）其中之一（inside 连固定词也看：narrow the gap 的 the；notInside 只看空位里的词，one's 填进去的 his、own 也算）；sentence 这一句里有其中之一，notSentence 没有；near / notNear 后面四个词里有（没有）；
 //   earlier 前一个词再往前四个词里有其中之一，碰到标点就停（In life there are 的 in）；notLast 紧挨着末词的不是其中之一（so much of that 的 of）；
-//   next 紧跟着的几个词是其中一串（'the next day'、'more than'，逐词对）。
+//   subject 前面当主语的那个词是其中之一（跳过副词、助动词；in the country 这种介词短语也跳过，接着往前找）；
+//   next 紧跟着的几个词是其中一串（'the next day'、'more than'，逐词对），notNext 不是其中任何一串。
 // 词表里除了照写的词，还可以写这些类：
 const CONTEXT_CLASSES = {
   ':edge': word => word === undefined || (/^[^\p{L}\p{N}\0$£€-]/u.test(word)), // 句首句尾、标点（完形的 __37__ 也按标点算，语法填空的空不算）
@@ -369,7 +370,7 @@ const HYPHEN_NUMBER = /^(?:one|two|three|four|five|six|seven|eight|nine|ten|twen
 const NOT_PLURAL = words('his its is was has does this us always as less yes perhaps sometimes gives makes takes needs gets means')
 const DEMONSTRATIVE_AFTER = words('of in on at to for with by from about after')
 const NOT_A_NOUN_AFTER = words('that this two three four five six seven eight nine ten once twice makes helps gives means takes')
-export const CONTEXT_CLASS_NAMES = [...Object.keys(CONTEXT_CLASSES), ':verb', ':ing', ':name', ':plural', ':place']
+export const CONTEXT_CLASS_NAMES = [...Object.keys(CONTEXT_CLASSES), ':verb', ':ing', ':name', ':plural', ':place', ':thing']
 // :place（只用在 after / notAfter）：后面是「限定词 ＋ 最多两个词 ＋ 地点名词」，on、in、by、at 是普通介词（feeding on the ground、
 // played at the park）；地点词只是修饰后面名词的（take on a building project）不算。要有限定词：feed on trees、work on campus life 不算；land、grass 不在里面（live on the land、feed on the grass 是真短语）。
 const PLACE_NOUN = words('ground floor beach sand street streets road river lake sea ocean mountain mountains hill hills forest woods park garden yard field fields '
@@ -387,13 +388,61 @@ const placeAfter = (items, at, forms) => {
   }
   return false
 }
+// :thing（只用在 notAfter）：后面最多三个词里收尾的是可数名词单数，中间可以夹形容词、名词（a little robot、a little red book、
+// a little local café 是「小小的」）。不可数的（a little extra time、a little background music）和形容词（a little dark）不算。
+const MASS_NOUN = words('bit time help patience practice effort water work rest sleep exercise research energy pressure support care thought confidence faith '
+  + 'creativity curiosity imagination humor humour magic peace harmony silence quiet noise rain sun sunshine light air wind snow ice heat warmth shade dust dirt sand soil '
+  + 'milk tea coffee juice wine beer soup sauce sugar salt pepper oil butter cheese cream bread rice flour corn honey fruit meat garlic ginger vinegar yogurt chocolate food melon watermelon cabbage lettuce onion lemon '
+  + 'money cash luck love joy hope fun comfort courage kindness respect trust pride fear anger stress pain sadness doubt danger risk trouble interest attention sympathy empathy '
+  + 'knowledge information advice guidance evidence experience education training homework housework progress history science art math music culture language english chinese french '
+  + 'space room freedom independence privacy discipline control power strength speed balance flexibility variety variation movement activity planning traffic competition cooperation communication '
+  + 'conversation encouragement inspiration motivation determination persistence preparation explanation background context sense mystery adventure excitement tension resistance influence '
+  + 'chaos embarrassment intention regret relief satisfaction gratitude honesty wisdom hesitation disappointment confusion frustration understanding reflection repetition recognition '
+  + 'paint ink glue paper cloth hair makeup blood sweat medicine business shopping reading writing cooking gardening walking running '
+  + 'sunlight daylight moonlight starlight color colour success distance detail change wealth thinking life development growth depth weight beauty talent '
+  + 'potential anxiety pollution security analysis concentration literature literacy poetry fiction drama technology equipment electricity steam smoke fog '
+  + 'mist moisture shelter protection treatment therapy medication maintenance repair improvement innovation reality truth identity emotion passion '
+  + 'enthusiasm laughter friendship leadership responsibility commitment collaboration teamwork involvement participation interaction integration '
+  + 'assistance aid charity funding income profit credit debt currency convenience pleasure amusement entertainment happiness loneliness boredom fatigue '
+  + 'discomfort suffering grief sorrow shame guilt jealousy envy rage panic awe disbelief despair suspicion resentment nostalgia friction force volume '
+  + 'height width length pace rhythm melody speech vocabulary grammar pronunciation fluency spelling handwriting drawing painting planting cleaning baking '
+  + 'dancing singing swimming driving teaching feedback praise criticism approval permission insight logic reason instinct vision judgment judgement '
+  + 'discretion caution mercy grace charm style taste flavour flavor spice scent perfume texture contrast privilege authority liberty justice equality '
+  + 'diversity complexity uncertainty ambiguity mastery competence expertise frost rainfall snowfall seawater rainwater mud clay gravel rubber plastic wood '
+  + 'bamboo leather wool cotton silk fabric steel iron copper metal glass wax powder soap shampoo sunscreen fuel petrol gas oxygen carbon mineral protein '
+  + 'fiber fibre fat starch calcium vitamin seafood beef pork ham pasta porridge popcorn jam jelly syrup lemonade alcohol tomato coriander celery spinach '
+  + 'pumpkin seaweed greenery grass moss hay fertilizer fertiliser leisure relaxation recreation meditation yoga coaching tutoring mentoring talking luxury '
+  + 'mess clutter waste trash rubbish garbage stuff furniture luggage baggage clothing jewelry jewellery overlap disagreement misunderstanding opposition '
+  + 'violence cruelty damage harm loss publicity fame dignity honor honour loyalty integrity virtue courtesy politeness sincerity generosity bravery '
+  + 'resilience self-control self-confidence self-discipline self-care common-sense nutrition hygiene healing recovery stimulation')
+const NOT_THING = words('more less better worse later earlier further farther like over under past above below out off too so as way back down up ahead behind outside inside around '
+  + 'right wrong left high low deep close near far fast slow early late dark light cold hot warm cool wet dry damp hard soft loose tight tense flat sharp dull blind mad sad silly stupid crazy '
+  + 'short long tall small big large thin thick fat sweet sour bitter salty sticky crisp quiet calm lazy tired sick sore hurt upset lost odd strange weird funny shy nervous anxious afraid '
+  + 'red blue green yellow orange pink purple brown black white grey gray silver gold blonde pale faint dim bright clean dirty messy rough smooth plain empty hollow shallow swift '
+  + 'romantic emotional personal formal technical conservative passive defensive offensive creative positive negative sentimental sceptical skeptical critical sensitive familiar particular special unique '
+  + 'slight weak strong firm stable alert absent absurd ambitious optimistic pessimistic daily extra free local individual fancy sound brief mean kind fine ill well good bad old young new modern '
+  + 'annoyed content dependent independent antique bilingual exotic vocal overweight overhead overtime')
+const CONTENT_STOP = words('each next another other both all half two three four five six seven eight nine ten every last more')
+function thingAfter(items, at, forms) {
+  let thing = false
+  for (let i = at; i < at + 4; i++) {
+    const word = items[i]?.word
+    if (!/^\p{L}/u.test(word ?? '') || NOT_IN_OBJECT.has(word) || AFTER_PARTICLE.has(word) || DETERMINERS.has(word) || (CONTENT_STOP.has(word) && i > at)) break
+    if (NOT_THING.has(word)) continue
+    // help matters、effort yields：已经有名词了，后面带 s、ed、ing 的是动词。
+    if (forms.sForms.has(word) || forms.inflected.has(word) || forms.participles.has(word)) { if (thing || MASS_NOUN.has(items[i - 1]?.word)) break; continue }
+    if (MASS_NOUN.has(word)) thing = false
+    else if (hasPlural(word, forms.plurals) || forms.plurals.has(`${word.slice(0, -1)}ies`)) thing = true
+  }
+  return thing
+}
 const BE = words('be is are was were been being am')
 const CONTRACTED_BE = words("it's that's he's she's there's what's who's here's everything's everyone's something's one's let's")
 const ADVERBS = words('also now still not always already often just only even quite very so really never once all both too more right much long then '
   + 'today currently perhaps later')
 export const isAdverb = word => ADVERBS.has(word) || CONTEXT_CLASSES[':ly'](word)
 const QUESTION_WORD = words('what which how why when where who') // 句首大写，不是人名
-const listed = (list, item, forms) => list.some(name => name === ':place' ? false : name === ':verb' ? forms.verbs.has(item?.word) : name === ':ing' ? forms.participles.has(item?.word)
+const listed = (list, item, forms) => list.some(name => name === ':place' || name === ':thing' ? false : name === ':verb' ? forms.verbs.has(item?.word) : name === ':ing' ? forms.participles.has(item?.word)
   : name === ':plural' ? forms.sForms.has(item?.word) && !NOT_PLURAL.has(item.word) : name === ':det' && item?.relative ? false : name === ':name' ? Boolean(item?.capital) && !QUESTION_WORD.has(item.word) : name.startsWith(':') ? CONTEXT_CLASSES[name](item?.word) : name === item?.word)
 
 // at 前面最多四个词，从近到远，到标点为止。
@@ -403,6 +452,22 @@ function earlierWords(items, at) {
   return found
 }
 
+// 短语前面当主语的那个词：The country has finally turned a corner → country；A truck in the country turned → truck；the team bus → bus。
+const AUXILIARY = words('has have had is are was were be been will would can could may might must should to seems seem seemed appears appeared just')
+const SUBJECT_ASIDE = words('in from across near at on through around for with inside outside behind')
+function subjectBefore(items, at) {
+  let i = at - 1
+  while (i >= 0 && (AUXILIARY.has(items[i].word) || isAdverb(items[i].word))) i--
+  for (let hop = 0; hop < 3 && i >= 0; hop++) {
+    let j = i - 1
+    while (j >= i - 4 && j >= 0 && /^\p{L}/u.test(items[j].word) && !SUBJECT_ASIDE.has(items[j].word) && items[j].word !== 'of') j--
+    if (!(j >= i - 4 && SUBJECT_ASIDE.has(items[j]?.word))) break
+    i = j - 1
+  }
+  return items[i]?.word
+}
+
+const OWNER = words('my your his her its our their own')
 export function contextFits(contexts, items, fixed, forms) {
   // 完形选项整个就是这个短语（grew on、took after）：没有前后文可看，要求后面有词的条件不算它不满足。
   // to 结尾的除外（come to 是「到」还是「逐渐」，正看后面）。
@@ -417,13 +482,17 @@ export function contextFits(contexts, items, fixed, forms) {
   const afterToo = isAdverb(items[at]?.word) ? items[at + 1] : undefined
   const near = (list, item, far) => listed(list, item, forms) || (far !== undefined && listed(list, far, forms))
   const inside = items.slice(fixed[0], fixed.at(-1)).filter((_, i) => !fixed.includes(fixed[0] + i))
+  // one's 这个空位填的词记成固定词，不补进来的话 notInside 写了 own 也不生效。
+  const filled = items.slice(fixed[0] + 1, fixed.at(-1)).filter((item, i) => !fixed.includes(fixed[0] + 1 + i) || OWNER.has(item.word) || /['’]s$/u.test(item.word))
   return contexts.some(rule => (!rule.is || rule.is.includes(items[fixed[0]].word)) && !rule.notIs?.includes(items[fixed[0]].word)
     && (!rule.before || near(rule.before, before, beforeToo)) && !(rule.notBefore && near(rule.notBefore, before, beforeToo))
     && (!rule.after || near(rule.after, items[at], afterToo) || (rule.after.includes(':place') && placeAfter(items, at, forms)))
-    && !(rule.notAfter && (near(rule.notAfter, items[at], afterToo) || (rule.notAfter.includes(':place') && placeAfter(items, at, forms))))
+    && !(rule.notAfter && (near(rule.notAfter, items[at], afterToo) || (rule.notAfter.includes(':place') && placeAfter(items, at, forms)) || (rule.notAfter.includes(':thing') && thingAfter(items, at, forms))))
     && (!rule.inside || items.slice(fixed[0] + 1, fixed.at(-1)).some(item => listed(rule.inside, item, forms)))
-    && !(rule.notInside && inside.some(item => listed(rule.notInside, item, forms)))
+    && !(rule.notInside && filled.some(item => listed(rule.notInside, item, forms)))
     && (!rule.next || rule.next.some(run => run.split(' ').every((word, i) => listed([word], items[at + i], forms))))
+    && !rule.notNext?.some(run => run.split(' ').every((word, i) => listed([word], items[at + i], forms)))
+    && (!rule.subject || rule.subject.includes(subjectBefore(items, fixed[0])))
     && (!rule.sentence || items.some(item => rule.sentence.includes(item.word)))
     && !(rule.notSentence && items.some(item => rule.notSentence.includes(item.word)))
     && (!rule.near || items.slice(at, at + 4).some(item => listed(rule.near, item, forms)))
