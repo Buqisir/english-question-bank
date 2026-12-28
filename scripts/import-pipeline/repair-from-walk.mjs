@@ -1701,7 +1701,7 @@ export function changedPages({ before, reflowed, after, headingFigure = [] }) {
   })
 }
 
-function freezeAndCheck({ bundle, sealed, base, applied, pageLimits }) {
+function freezeAndCheck({ bundle, sealed, base, applied, pageLimits, freeze }) {
   const listPdfs = () => Object.fromEntries(readdirSync(path.join(bundle, 'products')).filter(name => name.endsWith('.pdf'))
     .map(name => [name, pdfPages(path.join(bundle, 'products', name))]))
   const before = listPdfs()
@@ -1721,7 +1721,7 @@ function freezeAndCheck({ bundle, sealed, base, applied, pageLimits }) {
   if (!metadataOnly && nameReferencesProducer(bundle)) applied.reboundFiles.push(SOURCE_REFERENCES_FILE)
   if (!metadataOnly) rmSync(path.join(bundle, 'products'), { recursive: true })
   const { replanned, extraPages, strandedHeadings, headingFigures, pagesBeforeHeadings } = metadataOnly
-    ? { replanned: [], extraPages: [], strandedHeadings: [], headingFigures: [] } : freezeWithReplan(bundle, pageLimits)
+    ? { replanned: [], extraPages: [], strandedHeadings: [], headingFigures: [] } : freezeWithReplan(bundle, pageLimits, freeze)
   // Page counts are compared before headings move: that step may add a page within the limit.
   const reflowed = reflowedPages(listPdfs(), pagesBeforeHeadings)
   let headings = null
@@ -1809,8 +1809,10 @@ export const materializationFileOf = bundle => existsSync(path.join(bundle, MATE
   : readJson(path.join(bundle, 'universal-source-manifest.json')).materializationPath
 
 /** @param recordingCheck a record made earlier for this old paper; it goes out with this version
- *  @param pageLimits an extra page declared for this paper's large editions, used only when the default cannot fit */
-export async function repairFromWalk({ paperId, findingsFile, round, work, dryRun = false, recordingCheck, pageLimits = {} }) {
+ *  @param pageLimits an extra page declared for this paper's large editions, used only when the default cannot fit
+ *  @param freeze stands in for freeze-products.mjs in the end-to-end check, which prints no real PDF
+ *  @param afterRepairs lets that check spoil the repaired bundle, to see that the gates behind it stop */
+export async function repairFromWalk({ paperId, findingsFile, round, work, dryRun = false, recordingCheck, pageLimits = {}, freeze, afterRepairs }) {
   declaredPageLimits(pageLimits)
   const bytes = readFileSync(findingsFile)
   const report = JSON.parse(bytes.toString('utf8'))
@@ -1858,6 +1860,7 @@ export async function repairFromWalk({ paperId, findingsFile, round, work, dryRu
       cpSync(sealed, bundle, { recursive: true })
       if (recordingCheck) copyFileSync(recordingCheck, path.join(bundle, LISTENING_RECORDING_CHECK_FILE))
       const applied = applyRepairs({ bundle, sealed, paperId, plan })
+      afterRepairs?.(bundle)
       Object.assign(result, { fixed: applied.fixed, skipped: [...plan.skipped, ...applied.skipped], owner: [...plan.owner, ...applied.owner],
         joinedBreaks: joinedBreaksOf(applied.joins), ...(applied.lectureMentions.length ? { lectureMentions: applied.lectureMentions } : {}) })
       if (!applied.changes.length && !applied.answerItems.length && !applied.joins.length && !applied.givensAdded && !applied.listeningChanged && !applied.restored.length && !applied.labels.length) {
@@ -1876,7 +1879,7 @@ export async function repairFromWalk({ paperId, findingsFile, round, work, dryRu
       const compared = await refreshRecordingCheck({ paperDir: bundle, work: directory, base: hydratedEvidenceBase(bundle), log: line => console.error(line) })
       if (compared.open.length) fail(openMessage(compared.open, directory))
       applied.recordingChecked = compared.checked.length > 0
-      const checked = freezeAndCheck({ bundle, sealed, base, applied, pageLimits })
+      const checked = freezeAndCheck({ bundle, sealed, base, applied, pageLimits, freeze })
       const relabel = heard ? connectedSpeechToRelabel(...heard) : []
       if (relabel.length) result.relabelConnectedSpeech = relabel
       // Named in the receipt; soft publish refuses while the text still prints them.
