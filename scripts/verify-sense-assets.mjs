@@ -6,6 +6,7 @@ import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { coverPhrase, createFormIndex } from './sense-assets/phraseHighlight.mjs'
 import { compactSenseAssets, createSenseAssets, dedupeEntryAssets } from '../server/paper-dictionary/senseAssets.mjs'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
@@ -21,6 +22,23 @@ for (const script of ['scripts/sense-assets/build-sense-assets.mjs', 'scripts/se
     .filter(item => item?.senseId && item.stage).map(item => [item.senseId, item.stage]))
   for (const senseId of ['w:come-up#s1', 'w:end-up#s1', 'w:a-lot#s1', 'w:a-bit#s1']) {
     assert.equal(stages.get(senseId), 'junior', `${senseId} 的学段`)
+  }
+}
+
+{
+  // 短语图注加粗整条短语（BUB-714）：夹着宾语的连宾语一起粗；开头的 be 不强求；句子里没有这条短语要报（图挂错了短语）。
+  const forms = createFormIndex([{ headword: 'blow', forms: [{ form: 'blew' }] }, { headword: 'play' }, { headword: 'mistake' }])
+  const phrase = (headword, tokens, separable = false) => ({ kind: 'phrase', headword, pattern: { tokens, separable, alternatives: [] } })
+  const sb = { slot: 'sb' }
+  for (const [entry, english, was, want] of [
+    [phrase('blow sb away', ['blow', sb, 'away'], true), 'Her voice blew us all away.', 'blew', 'blew us all away'],
+    [phrase('memory card', ['memory', 'card']), 'The memory card is full.', 'card', 'memory card'],
+    [phrase('be good for', ['be', 'good', 'for']), 'Fruit is good for you.', 'good for', 'good for'],
+    [phrase('make a mistake', ['make', 'a', 'mistake']), 'Everyone makes mistakes.', 'makes mistakes', 'makes mistakes'],
+    [phrase('play a trick on sb', ['play', 'a', 'trick', 'on', sb]), 'He played a joke on his sister.', 'played a joke on', null],
+  ]) {
+    const got = coverPhrase(entry, { english, highlight: was }, forms)
+    assert.equal(got.ok ? got.highlight : null, want, `${entry.headword}：${english}`)
   }
 }
 
