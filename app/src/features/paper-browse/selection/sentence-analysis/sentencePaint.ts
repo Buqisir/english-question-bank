@@ -1,4 +1,4 @@
-import { coverage, mainFocus, trunkTokenIndexes, connectorParts, unitPartnerId, voiceLine } from '../../../../../../shared/sentence-analysis/derive.mjs'
+import { coverage, mainFocus, trunkTokenIndexes, leadsIntoLayer, connectorParts, unitPartnerId, voiceLine } from '../../../../../../shared/sentence-analysis/derive.mjs'
 import type { Difficulty, FocusState, SentenceAnalysisV1, Unit } from '../../../../../../shared/sentence-analysis/types.d.mts'
 import { MEASURE_SIGN } from '../../../../../../shared/sentence-analysis/tokenize.mjs'
 import { connectorAt, hasPersistentLabel, readingUnitAt, lineRole, filteredUnits, outgoingRelations, relationDisplay, sentenceHit } from './sentencePresentation.ts'
@@ -19,7 +19,7 @@ export function underlineOf(analysis: SentenceAnalysisV1, tokenIndex: number, ac
   const unit = readingUnitAt(analysis, tokenIndex, scopeId)
   if (!unit || hasPersistentLabel(analysis, unit) && unit.role !== 'predicative') return null
   const kind = lineRole(unit)
-  if (!kind) return null
+  if (!kind || leadsIntoLayer(analysis, unit, tokenIndex)) return null
   return { kind, unitId: unit.id }
 }
 

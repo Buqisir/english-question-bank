@@ -118,23 +118,28 @@ function isDescendant(analysis, unit, ancestorId) {
   return false
 }
 
-export function trunkTokenIndexes(analysis, unit) {
-  const blocked = new Set()
+function layersInside(analysis, unit) {
+  const inside = new Set()
   for (const other of analysis.units) {
-    if (other.id === unit.id) continue
-    if (!isDescendant(analysis, other, unit.id)) continue
-    if (isLayerForm(other.form)) {
-      for (const token of coverage(analysis, other.id)) blocked.add(token)
-    }
+    if (other.id === unit.id || !isLayerForm(other.form) || !isDescendant(analysis, other, unit.id)) continue
+    for (const token of coverage(analysis, other.id)) inside.add(token)
   }
-  const kept = [...coverage(analysis, unit.id)].filter((token) => !blocked.has(token))
-  if (['predicate', 'nonfinite-verb'].includes(unit.role)) return kept
-  // "some tips on [making …]": the preposition goes with what was taken away, not with tips.
-  // The for of "waiting for" stays: it is recorded as part of the verb.
-  const verbal = new Set(analysis.units.filter((other) => ['predicate', 'nonfinite-verb'].includes(other.role)).flatMap((other) => [...coverage(analysis, other.id)]))
-  const whole = kept.filter((token) => !(blocked.has(token + 1) && !verbal.has(token) && PREPOSITION.test(analysis.tokens[token].text)
-    // as well as, all along: these close a phrase of their own.
-    && !/^(as|along)$/i.test(analysis.tokens[token].text)))
+  return inside
+}
+
+// "some tips on [making …]": the preposition goes with the clause after it, not with tips.
+// The for of "waiting for" stays with its verb, and as well as / all along close a phrase of their own.
+export function leadsIntoLayer(analysis, unit, token) {
+  return !['predicate', 'nonfinite-verb'].includes(unit.role)
+    && PREPOSITION.test(analysis.tokens[token].text) && !/^(as|along)$/i.test(analysis.tokens[token].text)
+    && layersInside(analysis, unit).has(token + 1)
+    && !analysis.units.some((other) => ['predicate', 'nonfinite-verb'].includes(other.role) && coverage(analysis, other.id).has(token))
+}
+
+export function trunkTokenIndexes(analysis, unit) {
+  const inside = layersInside(analysis, unit)
+  const kept = [...coverage(analysis, unit.id)].filter((token) => !inside.has(token))
+  const whole = kept.filter((token) => !leadsIntoLayer(analysis, unit, token))
   return whole.length > 0 ? whole : kept
 }
 
