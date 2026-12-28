@@ -14,6 +14,22 @@
         "in",
         "print"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "design",
+          "designs",
+          "form",
+          "media",
+          "format",
+          "ads",
+          "advertising",
+          "journalism",
+          "shops",
+          "shop"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -27,7 +43,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-28",
   "headword": "in print",
   "senses": [
     {

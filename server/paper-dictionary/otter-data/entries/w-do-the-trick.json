@@ -1,0 +1,61 @@
+{
+  "entryId": "w:do-the-trick",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "do",
+      "the",
+      "trick"
+    ],
+    "separable": false,
+    "inflects": true,
+    "alternatives": [
+      [
+        "do",
+        "the",
+        "trick"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-28",
+  "headword": "do the trick",
+  "senses": [
+    {
+      "senseId": "w:do-the-trick#s1",
+      "pos": "短语",
+      "glossZh": "奏效；管用",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

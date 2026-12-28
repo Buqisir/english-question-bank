@@ -59,7 +59,7 @@
     }
   ],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-28",
   "headword": "pull (sb/sth) out",
   "senses": [
     {
@@ -187,7 +187,7 @@
     {
       "senseId": "w:pull-out#s3",
       "pos": "短语",
-      "glossZh": "（车辆）从路边或车位驶入车道",
+      "glossZh": "（车辆）驶离、开出；从路边或车位驶入车道",
       "origin": "dictionary",
       "folded": true,
       "legacySenseIds": [],

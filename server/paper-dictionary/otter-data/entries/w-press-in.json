@@ -1,0 +1,71 @@
+{
+  "entryId": "w:press-in",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "press",
+      "in"
+    ],
+    "separable": false,
+    "inflects": true,
+    "alternatives": [
+      [
+        "press",
+        "in"
+      ]
+    ],
+    "contexts": [
+      {
+        "after": [
+          ":edge",
+          "around",
+          "on",
+          "from",
+          "close",
+          "closer"
+        ]
+      }
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-28",
+  "headword": "press in (on/around sb)",
+  "senses": [
+    {
+      "senseId": "w:press-in#s1",
+      "pos": "短语",
+      "glossZh": "从四周逼近；围拢",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

@@ -1114,11 +1114,24 @@
           ]
         }
       ]
+    },
+    {
+      "senseId": "w:pick-up#s-new-2aa49f407a62b92a",
+      "pos": "短语",
+      "glossZh": "使（某人）振作起来；给……打气",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": []
     }
   ],
   "droppedSenses": [],
   "version": 1,
-  "updatedAt": "2026-11-24",
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false
 }

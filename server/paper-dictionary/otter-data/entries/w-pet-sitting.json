@@ -1,0 +1,77 @@
+{
+  "entryId": "w:pet-sitting",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [
+    "pet-sitting"
+  ],
+  "pattern": {
+    "tokens": [
+      "pet",
+      "sitting"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "pet",
+        "sitting"
+      ],
+      [
+        "pet-sitting"
+      ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "in",
+          "on",
+          "at",
+          "by",
+          "next",
+          "there",
+          "under",
+          "beside"
+        ]
+      }
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-28",
+  "headword": "pet sitting",
+  "senses": [
+    {
+      "senseId": "w:pet-sitting#s1",
+      "pos": "短语",
+      "glossZh": "代人照看宠物",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

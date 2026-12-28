@@ -1,0 +1,72 @@
+{
+  "entryId": "w:runner-up-phrase",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "runner",
+      "up"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "runner",
+        "up"
+      ],
+      [
+        "runners",
+        "up"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "runners up",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-28",
+  "headword": "runner up",
+  "senses": [
+    {
+      "senseId": "w:runner-up-phrase#s1",
+      "pos": "短语",
+      "glossZh": "亚军；第二名（及以后的获奖者）",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true,
+  "relatedPhrases": [
+    "w:runner-up"
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "entryId": "w:tire-out",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "tire",
+      "out"
+    ],
+    "separable": true,
+    "alternatives": [
+      [
+        "tire",
+        "out"
+      ],
+      [
+        "tire",
+        {
+          "slot": "sb"
+        },
+        "out"
+      ],
+      [
+        "tired",
+        {
+          "slot": "sb"
+        },
+        "out"
+      ],
+      [
+        "tires",
+        {
+          "slot": "sb"
+        },
+        "out"
+      ],
+      [
+        "tiring",
+        {
+          "slot": "sb"
+        },
+        "out"
+      ],
+      [
+        "tired",
+        "out"
+      ],
+      [
+        "tires",
+        "out"
+      ],
+      [
+        "tiring",
+        "out"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-28",
+  "headword": "tire (sb) out",
+  "senses": [
+    {
+      "senseId": "w:tire-out#s1",
+      "pos": "短语",
+      "glossZh": "使筋疲力尽；累坏",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

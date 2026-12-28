@@ -25,6 +25,34 @@
         {
           "slot": "sb"
         }
+      ],
+      [
+        "impress",
+        "upon",
+        {
+          "slot": "sb"
+        }
+      ],
+      [
+        "impressed",
+        "upon",
+        {
+          "slot": "sb"
+        }
+      ],
+      [
+        "impresses",
+        "upon",
+        {
+          "slot": "sb"
+        }
+      ],
+      [
+        "impressing",
+        "upon",
+        {
+          "slot": "sb"
+        }
       ]
     ]
   },
@@ -39,7 +67,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-28",
   "headword": "impress sth upon sb",
   "senses": [
     {
