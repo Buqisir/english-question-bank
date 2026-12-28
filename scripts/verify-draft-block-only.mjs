@@ -5,7 +5,8 @@
 //   打开 → 「1 组 · 5 题」、不出空状态、要了分页预览、导出能点；
 //   结构栏里 Delete 移出 → 走 DELETE /blocks/:id，卷上变空；
 //   撤销 → 走 POST /blocks/:id/restore 带原位置，块回来；
-//   题组 + 块混着时，按 orderIndex 排在一起，总题数相加。
+//   题组 + 块混着时，按 orderIndex 排在一起，总题数相加；
+//   预览还没到就点「结构」：预览到了栏换成钉住，仍开着、焦点不丢，本机偏好不变（BUB-746，12-28 预检偶发红的根因）。
 import assert from 'node:assert/strict'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -48,6 +49,7 @@ const draft = () => ({ id: ID, title: '自编单元练习', subject: 'english', 
   totalQuestions: 0, printForm: 'a4', studentLabel: null, items: [], blocks: removed ? [] : [block], printHtml: '' })
 const paged = `<!DOCTYPE html><html><body><div class="pagedjs_pages"><div class="pagedjs_page" data-page-number="1">
   <div class="pagedjs_page_content"><section data-group-id="block:${BLOCK_ID}"><p>1. The cat sat on the m______.</p></section></div></div></div></body></html>`
+let holdPagination = null
 let failures = 0
 const check = (name, fn) => Promise.resolve().then(fn).then(() => console.log(`ok - ${name}`), error => { failures += 1; console.error(`not ok - ${name}\n  ${error.message}`) })
 
@@ -62,7 +64,7 @@ try {
     calls.push({ m, p, body: req.postData() ? req.postDataJSON() : null })
     const json = (v, status = 200) => route.fulfill({ status, json: v })
     if (m === 'GET' && p === '/api/draft-papers') return json({ draftPapers: [draft()] })
-    if (m === 'GET' && p === `/api/draft-papers/${ID}/pagination`) return json({ paginatedHtml: paged, pageCount: 1, reused: false, pageBreakSuggestions: [] })
+    if (m === 'GET' && p === `/api/draft-papers/${ID}/pagination`) { await holdPagination; return json({ paginatedHtml: paged, pageCount: 1, reused: false, pageBreakSuggestions: [] }) }
     if (m === 'GET' && p === `/api/draft-papers/${ID}`) return json({ draftPaper: draft() })
     if (m === 'DELETE' && p === `/api/draft-papers/${ID}/blocks/${BLOCK_ID}`) {
       removed = true
@@ -113,6 +115,27 @@ try {
     assert.deepEqual(merged.ids, ['g-i1', `block:${BLOCK_ID}`, 'g-i2'])
     assert.equal(merged.itemCount, 3)
     assert.equal(merged.again, 3)
+  })
+
+  await check('the structure panel opened before the preview arrives stays open when it docks', async () => {
+    removed = false
+    let release
+    holdPagination = new Promise(resolve => { release = resolve })
+    try {
+      await page.evaluate(() => localStorage.removeItem('eqb.draftPaper.structurePinned'))
+      await page.reload()
+      await page.waitForFunction(() => /1 组/.test(document.querySelector('.draft-band-summary-text, .draft-structure-count')?.textContent || ''))
+      await page.getByRole('button', { name: '结构' }).first().click()
+      const panel = page.locator('.draft-structure-panel')
+      await page.locator('.draft-structure-panel[data-mode="overlay"][data-open="true"] .draft-toc-row button').first().focus()
+      release()
+      await page.locator('.draft-structure-panel[data-mode="dock"][data-open="true"]').waitFor()
+      assert.equal(await panel.locator('.draft-toc-row').count(), 1)
+      assert.ok(await page.evaluate(() => document.activeElement?.closest('.draft-toc-row')), 'focus stays on the row')
+      assert.equal(await page.evaluate(() => localStorage.getItem('eqb.draftPaper.structurePinned')), null, 'an overlay is not remembered')
+      await panel.getByRole('button', { name: '收起结构栏' }).click()
+      await panel.waitFor({ state: 'detached' })
+    } finally { release(); holdPagination = null }
   })
 
   await check('no page errors', () => assert.deepEqual(errors, []))

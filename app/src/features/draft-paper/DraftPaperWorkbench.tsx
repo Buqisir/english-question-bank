@@ -1471,6 +1471,12 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   const [structurePinned, setStructurePinned] = useState(() => readStructurePinned())
   const [structureDrawer, setStructureDrawer] = useState(false)
   const [structureInstant, setStructureInstant] = useState(false)
+  // 抽屉开着时换成放得下（刚进页面还没量到留白就点了「结构」，或拉宽窗口）：开着的栏留着，不收回去（BUB-746）。
+  // 不写进本机：抽屉本来就不记。抽屉的开关一起清掉，免得以后又放不下时自己弹出来。
+  if (structureDocked && structureDrawer) {
+    setStructureDrawer(false)
+    if (!structurePinned) setStructurePinned(true)
+  }
   const structureOpen = structureDocked ? structurePinned : structureDrawer
   const structureButtonRef = useRef<HTMLButtonElement | null>(null)
   const structureFilterRef = useRef<HTMLInputElement | null>(null)
