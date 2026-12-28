@@ -44,6 +44,16 @@
           "it",
           "us",
           "them"
+        ],
+        "notNear": [
+          "property",
+          "land",
+          "farm",
+          "bark",
+          "leaves",
+          "tree",
+          "trees",
+          "ground"
         ]
       }
     ]
@@ -59,7 +69,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-28",
   "headword": "grow on sb",
   "senses": [
     {

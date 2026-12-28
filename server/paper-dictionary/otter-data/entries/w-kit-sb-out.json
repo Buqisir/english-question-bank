@@ -23,6 +23,10 @@
       [
         "kit",
         "out"
+      ],
+      [
+        "kitted",
+        "out"
       ]
     ]
   },
@@ -42,7 +46,7 @@
     }
   ],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-28",
   "headword": "kit sb out",
   "senses": [
     {

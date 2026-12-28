@@ -20,8 +20,9 @@ import { phraseWinners } from '../server/paper-dictionary/otterMatch.mjs'
 // BUB-611 69 → 70：as far as 让给 as far as I was concerned。
 // BUB-715 70 → 72：夹在空位里的（cancel each other out 的 each other 等 4 处）自己成行，不再算；for example 让给 take … for example 三处、
 // be left behind、be short of、be used to 认出缩写否定（aren’t left behind）三处。
+// BUB-735 beaten 40 → 34：as much … as possible、the good old days 这些更长的写法有了自己的词条。
 const MAX_INSIDE = 72
-const MAX = { nomatch: 10, beaten: 40 }
+const MAX = { nomatch: 10, beaten: 34 }
 // BUB-568 前是 15：前后文条件换掉下面 8 处，另有 2 处找回来了，所以按老口径是 21。
 // 前后文条件（pattern.contexts，BUB-568）有意放掉的判过的位置：句子里没有能和误配分开的线索。只许减，不许为了过检查往里加；
 // 要加先看清是哪一类误配换来的，写在这里。前四条 be to（计划、命令）和 the goal is to do 分不开；后三条在句子里本来就是字面意思。

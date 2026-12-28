@@ -2,7 +2,9 @@
   "entryId": "w:try-out-for",
   "kind": "phrase",
   "lists": [],
-  "variants": [],
+  "variants": [
+    "try out for"
+  ],
   "pattern": {
     "tokens": [
       "try",
@@ -31,7 +33,7 @@
   "forms": [],
   "version": 2,
   "updatedAt": "2026-12-28",
-  "headword": "try out for",
+  "headword": "try out (for sth)",
   "senses": [
     {
       "senseId": "w:try-out-for#s1",

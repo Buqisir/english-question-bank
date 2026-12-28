@@ -23,10 +23,12 @@
     "w:not-so-much/w:not-so-much-a-as-b": "放在句末的「没那么」，和「与其说……不如说」，两个意思",
     "w:pick-oneself-up/w:pick-up": "爬起来、重新振作，和捡起、接人，两个意思",
     "w:play-a-part/w:play-ones-part": "起作用、扮演角色，和尽自己的一份力，两个意思",
+    "w:pull-oneself-together/w:pull-together": "镇定下来、振作起来，和汇集、团结起来，主要意思不同",
     "w:so-as-to/w:so-slot-as-to-slot": "为了，和如此……以至于，两个意思",
     "w:so-that/w:so-that-phrase": "如此……以至于，和以便，两个意思",
     "w:such-as/w:such-slot-as-slot": "例如，和像……这样的，两种用法",
     "w:take-ones-place/w:take-place": "就位，和发生，两个意思",
-    "w:take-the-time/w:take-time": "特意抽出时间（一个义），和需要时间、抽出时间（两个义），主要意思不同"
+    "w:take-the-time/w:take-time": "特意抽出时间（一个义），和需要时间、抽出时间（两个义），主要意思不同",
+    "w:try-out-for/w:try-sth-out": "参加选拔，和试用、试一试，主要意思不同"
   }
 }

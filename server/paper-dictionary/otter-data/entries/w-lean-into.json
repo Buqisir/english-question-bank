@@ -1,0 +1,72 @@
+{
+  "entryId": "w:lean-into",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "lean",
+      "into"
+    ],
+    "separable": false,
+    "inflects": true,
+    "alternatives": [
+      [
+        "lean",
+        "into"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-28",
+  "headword": "lean into sth",
+  "senses": [
+    {
+      "senseId": "w:lean-into#s1",
+      "pos": "短语",
+      "glossZh": "主动接纳并充分发挥；全心投入",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    },
+    {
+      "senseId": "w:lean-into#s2",
+      "pos": "短语",
+      "glossZh": "（身体）靠向、倾向……",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

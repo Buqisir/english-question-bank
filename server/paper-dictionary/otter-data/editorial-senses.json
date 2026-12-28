@@ -2462,5 +2462,39 @@
     "pos": "adj.",
     "glossZh": "陷入困境的；（地区）动荡不安的",
     "note": "用 troubled：a troubled area。"
+  },
+  "w:pick-up#s-new-2aa49f407a62b92a": {
+    "entryId": "w:pick-up",
+    "senseId": "w:pick-up#s-new-2aa49f407a62b92a",
+    "pos": "短语",
+    "glossZh": "使（某人）振作起来；给……打气"
+  },
+  "w:press-on#s-new-128921f95fcd5b4d": {
+    "entryId": "w:press-on",
+    "senseId": "w:press-on#s-new-128921f95fcd5b4d",
+    "pos": "短语",
+    "glossZh": "把……强加给（某人）",
+    "note": "用 press sth on sb。"
+  },
+  "w:turn-sth-on#s-new-cbacdad624c1f58d": {
+    "entryId": "w:turn-sth-on",
+    "senseId": "w:turn-sth-on#s-new-cbacdad624c1f58d",
+    "pos": "短语",
+    "glossZh": "突然攻击；反过来对付（某人）",
+    "note": "用 turn on sb。"
+  },
+  "w:black-hole#s-new-32ed36226358b336": {
+    "entryId": "w:black-hole",
+    "senseId": "w:black-hole#s-new-32ed36226358b336",
+    "pos": "短语",
+    "glossZh": "吞噬时间、金钱等的事物；无底洞",
+    "note": "比喻用法。"
+  },
+  "w:try-sth-out#s-new-5ec1a4359e4d02c4": {
+    "entryId": "w:try-sth-out",
+    "senseId": "w:try-sth-out#s-new-5ec1a4359e4d02c4",
+    "pos": "短语",
+    "glossZh": "参加选拔；试演",
+    "note": "常用 try out for sth。"
   }
 }

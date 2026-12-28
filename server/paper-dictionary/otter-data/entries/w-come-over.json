@@ -29,6 +29,17 @@
         "comes",
         "over"
       ]
+    ],
+    "contexts": [
+      {
+        "notNear": [
+          "past",
+          "last",
+          "years",
+          "decades",
+          "centuries"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -42,7 +53,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-28",
   "headword": "come over",
   "senses": [
     {

@@ -65,7 +65,7 @@
     }
   ],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-28",
   "headword": "try sth out",
   "senses": [
     {
@@ -184,6 +184,20 @@
         "gaokao": 1,
         "mock": 15
       }
+    },
+    {
+      "senseId": "w:try-sth-out#s-new-5ec1a4359e4d02c4",
+      "pos": "短语",
+      "glossZh": "参加选拔；试演",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "note": "常用 try out for sth。"
     }
   ],
   "droppedSenses": [],

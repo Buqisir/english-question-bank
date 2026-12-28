@@ -1,0 +1,70 @@
+{
+  "entryId": "w:off-the-top-of-ones-head",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "off",
+      "the",
+      "top",
+      "of",
+      {
+        "slot": "one's"
+      },
+      "head"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "off",
+        "the",
+        "top",
+        "of",
+        {
+          "slot": "one's"
+        },
+        "head"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-28",
+  "headword": "off the top of one's head",
+  "senses": [
+    {
+      "senseId": "w:off-the-top-of-ones-head#s1",
+      "pos": "短语",
+      "glossZh": "不假思索地；凭记忆（说出）",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

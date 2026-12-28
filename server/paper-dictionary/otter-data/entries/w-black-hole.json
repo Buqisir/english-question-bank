@@ -38,7 +38,7 @@
     }
   ],
   "version": 1,
-  "updatedAt": "2026-12-23",
+  "updatedAt": "2026-12-28",
   "headword": "black hole",
   "senses": [
     {
@@ -53,6 +53,20 @@
         "gaokao": 0,
         "mock": 0
       }
+    },
+    {
+      "senseId": "w:black-hole#s-new-32ed36226358b336",
+      "pos": "短语",
+      "glossZh": "吞噬时间、金钱等的事物；无底洞",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "note": "比喻用法。"
     }
   ],
   "droppedSenses": [],

@@ -1,0 +1,108 @@
+{
+  "entryId": "w:have-sb-covered",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "have",
+      {
+        "slot": "sb"
+      },
+      "covered"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "have",
+        {
+          "slot": "sb"
+        },
+        "covered"
+      ],
+      [
+        "got",
+        {
+          "slot": "sb"
+        },
+        "covered"
+      ]
+    ],
+    "contexts": [
+      {
+        "inside": [
+          "you",
+          "me",
+          "him",
+          "her",
+          "us",
+          "them",
+          "everyone",
+          "everybody",
+          "things",
+          "everything",
+          "it",
+          "that",
+          "this"
+        ],
+        "notInside": [
+          "part",
+          "body",
+          "hair",
+          "walls",
+          "face",
+          "head",
+          "eyes",
+          "hands",
+          "ears",
+          "mouth"
+        ],
+        "notAfter": [
+          "with",
+          "in",
+          "by"
+        ]
+      }
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-28",
+  "headword": "have (got) sb covered",
+  "senses": [
+    {
+      "senseId": "w:have-sb-covered#s1",
+      "pos": "短语",
+      "glossZh": "（什么都备好了）满足某人的需要；替某人解决问题",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "note": "广告里常见：We've got you covered.",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

@@ -22,6 +22,13 @@
         "setting",
         "to"
       ]
+    ],
+    "contexts": [
+      {
+        "after": [
+          ":verb"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -35,7 +42,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-28",
   "headword": "set to",
   "senses": [
     {

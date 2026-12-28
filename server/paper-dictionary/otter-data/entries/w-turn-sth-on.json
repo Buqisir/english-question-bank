@@ -61,7 +61,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-28",
   "headword": "turn sth on",
   "senses": [
     {
@@ -173,6 +173,20 @@
         "gaokao": 5,
         "mock": 11
       }
+    },
+    {
+      "senseId": "w:turn-sth-on#s-new-cbacdad624c1f58d",
+      "pos": "短语",
+      "glossZh": "突然攻击；反过来对付（某人）",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "note": "用 turn on sb。"
     }
   ],
   "droppedSenses": [],

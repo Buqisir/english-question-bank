@@ -1,0 +1,72 @@
+{
+  "entryId": "w:a-storm-in-a-teacup",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [
+    "storm in a teacup",
+    "tempest in a teapot"
+  ],
+  "pattern": {
+    "tokens": [
+      "storm",
+      "in",
+      "a",
+      "teacup"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "storm",
+        "in",
+        "a",
+        "teacup"
+      ],
+      [
+        "tempest",
+        "in",
+        "a",
+        "teapot"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-28",
+  "headword": "a storm in a teacup",
+  "senses": [
+    {
+      "senseId": "w:a-storm-in-a-teacup#s1",
+      "pos": "短语",
+      "glossZh": "小题大做；小事引起的大风波",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "note": "美式说 a tempest in a teapot。",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

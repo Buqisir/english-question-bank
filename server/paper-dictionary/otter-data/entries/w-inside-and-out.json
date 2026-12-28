@@ -1,0 +1,63 @@
+{
+  "entryId": "w:inside-and-out",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [
+    "inside and out"
+  ],
+  "pattern": {
+    "tokens": [
+      "inside",
+      "and",
+      "out"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "inside",
+        "and",
+        "out"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-28",
+  "headword": "(know sb/sth) inside and out",
+  "senses": [
+    {
+      "senseId": "w:inside-and-out#s1",
+      "pos": "短语",
+      "glossZh": "里里外外；彻底地",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "note": "也说 inside out，如 know sth inside out。",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

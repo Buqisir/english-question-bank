@@ -1,0 +1,73 @@
+{
+  "entryId": "w:stand-ones-ground",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "stand",
+      {
+        "slot": "one's"
+      },
+      "ground"
+    ],
+    "separable": false,
+    "inflects": true,
+    "alternatives": [
+      [
+        "stand",
+        {
+          "slot": "one's"
+        },
+        "ground"
+      ],
+      [
+        "hold",
+        {
+          "slot": "one's"
+        },
+        "ground"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-28",
+  "headword": "stand one's ground",
+  "senses": [
+    {
+      "senseId": "w:stand-ones-ground#s1",
+      "pos": "短语",
+      "glossZh": "坚持立场；不退让",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "note": "也说 hold one's ground。",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

@@ -29,6 +29,41 @@
       [
         "burnt",
         "out"
+      ],
+      [
+        "burn",
+        {
+          "slot": "sb/sth"
+        },
+        "out"
+      ],
+      [
+        "burned",
+        {
+          "slot": "sb/sth"
+        },
+        "out"
+      ],
+      [
+        "burnt",
+        {
+          "slot": "sb/sth"
+        },
+        "out"
+      ],
+      [
+        "burning",
+        {
+          "slot": "sb/sth"
+        },
+        "out"
+      ],
+      [
+        "burns",
+        {
+          "slot": "sb/sth"
+        },
+        "out"
       ]
     ]
   },
@@ -52,7 +87,7 @@
     }
   ],
   "version": 2,
-  "updatedAt": "2026-12-18",
+  "updatedAt": "2026-12-28",
   "headword": "burn out",
   "senses": [
     {
