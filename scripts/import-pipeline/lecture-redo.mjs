@@ -42,6 +42,12 @@ const writingContracts = {
   application: buildApplicationStagedAnalysisContract,
   continuation: buildNarrativeContinuationStagedAnalysisContract,
 }
+// `merge` ends with this when a draft is at fault, so its caller can hand the draft back to its writer.
+export const LECTURE_DRAFT_REJECTED_EXIT = 65
+class DraftRejected extends Error {}
+function judgeDraft(key, judge) {
+  try { return judge() } catch (error) { throw new DraftRejected(`讲评草稿不合格（${key}）：${error.message}`, { cause: error }) }
+}
 const teachingSchema = readFileSync(new URL('../../schemas/paper-import/objective-teaching-content-v1.schema.json', import.meta.url), 'utf8').trim()
 const stagedKey = source => source.writingTask?.taskType ?? {
   'seven-choices': 'seven', 'grammar-fill': 'grammar',
@@ -74,7 +80,7 @@ export function draftsForMerge(work, base, requested, only) {
   const filenames = new Set(readdirSync(directory).filter(file => file.endsWith('.json')))
   const known = new Set(requested.map(({ key }) => draftName(base, key)))
   for (const file of filenames) {
-    if (!known.has(file)) throw new Error(`草稿文件名与本次请求不符：${file}`)
+    if (!known.has(file)) throw new DraftRejected(`草稿文件名与本次请求不符：${file}`)
   }
   const selected = only === undefined ? requested : only.split(',').map(name => {
     const descriptor = requested.find(({ key, path: output }) =>
@@ -84,7 +90,7 @@ export function draftsForMerge(work, base, requested, only) {
   })
   if (!selected.length || new Set(selected).size !== selected.length) throw new Error('没有选中题组或 --only 有重复项')
   const missing = selected.map(({ key }) => draftName(base, key)).filter(file => !filenames.has(file))
-  if (missing.length) throw new Error(`缺少草稿：${missing.join(', ')}`)
+  if (missing.length) throw new DraftRejected(`缺少草稿：${missing.join(', ')}`)
   return selected.map(({ key, path: output, request }) => {
     const draftPath = path.join(directory, draftName(base, key))
     const saved = readJson(path.join(work, 'requests', `${key}.request.json`))
@@ -97,8 +103,11 @@ export function draftsForMerge(work, base, requested, only) {
       throw new Error(`请求内容与当前 Candidate 不一致：${key}。请在新的工作目录运行 prepare。`)
     }
     const bytes = readFileSync(draftPath)
-    const draft = JSON.parse(bytes)
-    checkDraftIdentity(draft, request, base)
+    const draft = judgeDraft(key, () => {
+      const value = JSON.parse(bytes)
+      checkDraftIdentity(value, request, base)
+      return value
+    })
     return { key, output, request, bytes, draft }
   })
 }
@@ -359,10 +368,12 @@ function merge(work, only, resolves, { translationFix, labels } = {}) {
     for (const { key, output, request, bytes, draft: supplied } of drafts) {
       const draft = withoutPrintedEssay(supplied, request, before.printedOfficialEssays)
       const isListening = key === NCK1_LISTENING_STAGED_ANALYSIS.key
-      const completed = isListening
-        ? mergeReviewedListeningAnalysis(effective, aligned, { authored: draft, requireHeardDistractors: true })
-        : completeStagedDraft(key, draft, request)
-      const { warnings } = validateNck1StagedAnalysis(request, completed ?? draft)
+      const { completed, warnings } = judgeDraft(key, () => {
+        const completed = isListening
+          ? mergeReviewedListeningAnalysis(effective, aligned, { authored: draft, requireHeardDistractors: true })
+          : completeStagedDraft(key, draft, request)
+        return { completed, ...validateNck1StagedAnalysis(request, completed ?? draft) }
+      })
       for (const warning of warnings) console.warn('WARNING', JSON.stringify(warning))
       const stored = completed ?? withPrintedEssay(draft, request, before.printedOfficialEssays)
       writeFileSync(path.join(bundle, output), stored ? `${JSON.stringify(stored, null, 2)}\n` : bytes)
@@ -485,5 +496,5 @@ async function main() {
 
 if (import.meta.main) main().catch(error => {
   console.error(error.message)
-  process.exitCode = 1
+  process.exitCode = error instanceof DraftRejected ? LECTURE_DRAFT_REJECTED_EXIT : 1
 })

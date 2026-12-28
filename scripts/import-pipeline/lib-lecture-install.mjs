@@ -129,6 +129,33 @@ export function installLectures({ paperDir, fast, work, project = buildLocalRevi
   }
 }
 
+// What a lecture says about the paper that the paper does not bear out, one reason per group.
+function wordingProblems(projection, groups) {
+  const problems = []
+  // D7 of the web walk: a lecture may only quote words the reader can find on the paper.
+  const { groups: printed = {}, questions = {} } = projection.paperAsset?.content ?? {}
+  const analyses = Object.fromEntries(Object.entries(projection.analysisSidecars ?? {}).map(([file, value]) => [file.replace(/-analysis-v\d+\.json$/u, ''), value]))
+  const add = (no, reason) => {
+    const group = groups.find(({ numbers }) => numbers?.includes(no))
+    if (group && !problems.some(({ key }) => key === group.key)) problems.push({ ...group, status: 'stale', reason })
+  }
+  for (const { no, absentQuotes } of lectureItems({ analyses, groups: printed, questions }).items) {
+    if (absentQuotes?.length) add(no, `第 ${no} 题的解析引用了卷面上没有的话：「${absentQuotes[0].slice(0, 60)}」。改成卷面原句再装回`)
+  }
+  for (const { level, no, groupId, message } of paragraphNumberFindings({ analyses, groups: printed, questions })) {
+    if (level === 'fail') add(no ?? questions[printed[groupId]?.questionIds?.[0]]?.questionNo, `${no ? `第 ${no} 题` : '题组开头'}的${message}。改好再装回`)
+  }
+  return problems
+}
+
+// The same for lectures just merged, while their writers can still change them. The listening lecture
+// is not theirs: `finish` checks its quotes, and the submit check asks again.
+export function mergedLectureProblems(work) {
+  const bundle = path.join(work, 'ready/bundle')
+  const projection = buildLocalReviewProjection(bundle, { requireAnalyses: true })
+  return wordingProblems(projection, expectedLectures(bundle, projection).groups.filter(({ key }) => key !== LISTENING_KEY))
+}
+
 // Every reason a paper may not be submitted yet, one line per group.
 export function lectureSubmitProblems({ paperDir, fast, project = buildLocalReviewProjection }) {
   const receipt = readLectureInstall(fast)
@@ -153,20 +180,7 @@ export function lectureSubmitProblems({ paperDir, fast, project = buildLocalRevi
     else if (!entry) problems.push({ ...group, status: 'missing', reason: '讲评没有经过复核和装回' })
     else if (entry.requestDigest !== group.requestDigest) problems.push({ ...group, status: 'stale', reason: '题面、答案或题图在写讲评后变了' })
   }
-  // D7 of the web walk: a lecture may only quote words the reader can find on the paper.
-  const { groups: printed = {}, questions = {} } = projection.paperAsset?.content ?? {}
-  const analyses = Object.fromEntries(Object.entries(projection.analysisSidecars ?? {}).map(([file, value]) => [file.replace(/-analysis-v\d+\.json$/u, ''), value]))
-  for (const { no, absentQuotes } of lectureItems({ analyses, groups: printed, questions }).items) {
-    const group = absentQuotes?.length && groups.find(({ numbers }) => numbers?.includes(no))
-    if (group && !problems.some(({ key }) => key === group.key)) {
-      problems.push({ ...group, status: 'stale', reason: `第 ${no} 题的解析引用了卷面上没有的话：「${absentQuotes[0].slice(0, 60)}」。改成卷面原句再装回` })
-    }
-  }
-  for (const { level, no, groupId, message } of paragraphNumberFindings({ analyses, groups: printed, questions })) {
-    const first = questions[printed[groupId]?.questionIds?.[0]]?.questionNo
-    const group = level === 'fail' && groups.find(({ numbers }) => numbers?.includes(no ?? first))
-    if (group && !problems.some(({ key }) => key === group.key)) problems.push({ ...group, status: 'stale', reason: `${no ? `第 ${no} 题` : '题组开头'}的${message}。改好再装回` })
-  }
+  problems.push(...wordingProblems(projection, groups).filter(({ key }) => !problems.some(problem => problem.key === key)))
   if (!problems.length && groups.some(({ key }) => key !== LISTENING_KEY)) {
     const digest = analysisPdfDigest(projection)
     const manifest = readJson(path.join(paperDir, PRODUCT_MANIFEST))

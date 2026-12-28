@@ -98,7 +98,8 @@ import { replayWritingPromptGivens } from './writing-prompt-givens.mjs'
 import { combineStops, textGateIssues, textGateMessage } from './lib-text-gate.mjs'
 import { lineWrapWalkRows } from './detect-line-wrap-splits.mjs'
 import { compareWalkRounds, onlyLookMissing, walkConclusion, walkPartsNotRun } from '../../shared/paper-qa/walkFindings.mjs'
-import { carryLectureDrafts, installLectures, lectureProblemText, lectureSubmitProblems, readLectureInstall, uninstallLectures, withoutContractText } from './lib-lecture-install.mjs'
+import { LECTURE_DRAFT_REJECTED_EXIT } from './lecture-redo.mjs'
+import { carryLectureDrafts, installLectures, lectureProblemText, lectureSubmitProblems, mergedLectureProblems, readLectureInstall, uninstallLectures, withoutContractText } from './lib-lecture-install.mjs'
 import { LOOK_REQUEST_FILE, LOOK_RESULT_FILE, walkLookItem } from '../paper-walk/look.mjs'
 import { checkOnlinePack } from '../paper-walk/block-pdf.mjs'
 import { DONE_SHEET_FILE, buildDoneSheet, doneSheetFixes, doneSheetHeadline, doneSheetTable } from './lib-done-sheet.mjs'
@@ -140,6 +141,9 @@ const reviewEnv = target.local ? env : {
   QUESTION_BANK_IMPORT_OPS_AGENT_TOKEN: '',
   EQB_ORIGIN: target.origin,
 }
+
+// Signed in to the site the bound paper is read from; a local Review leaves that to the default.
+const boundSession = () => onlineSession(target.local ? {} : { origin: target.origin })
 
 // A judgement stop. `details` (optional) lands in next.json: evidence paths, the file the
 // Agent writes its decision to, and the command that resumes after it.
@@ -3006,10 +3010,15 @@ async function lecture(ctx) {
     try {
       await run(ctx, 'lecture-merge', cli('lecture-redo.mjs', 'merge', '--work', work, '--only', groups.map(({ key }) => key).join(',')), { review: true })
     } catch (error) {
-      // Only a draft the validators reject goes back to its writer; anything else is a plain failure.
-      if (!/(question|blank|group|text|sentence):paper-|analysis V\d+ failed|analysis schema invalid|Writing |model answer|草稿文件名|缺少草稿|有且只有|精确匹配原文|targetCue|引文|字数/u.test(error.message)) throw error
+      if (error.exitCode !== LECTURE_DRAFT_REJECTED_EXIT) throw error
       throw new Stop(`讲评合稿校验未过。把报错交回写该组的 worker 改草稿（只改它的 draft），再运行 ${resume}\n${error.message}`,
         { resume, log: logFromMessage(error.message), drafts: groups.map(({ draft }) => rel(draft)) })
+    }
+    // The submit check asks the same, but by then the lectures are reviewed and installed.
+    const wording = mergedLectureProblems(work)
+    if (wording.length) {
+      throw new Stop(`讲评和卷面对不上。交回写该组的 worker 改草稿（只改它的 draft），再运行 ${resume}\n${lectureProblemText(wording)}`,
+        { resume, drafts: groups.filter(({ key }) => wording.some(problem => problem.key === key)).map(({ draft }) => rel(draft)) })
     }
     mkdirSync(qa, { recursive: true })
     contactSheet(pdf, path.join(qa, 'contact-analysis.png'), path.join(qa, 'analysis.txt'))
@@ -3081,7 +3090,7 @@ async function readingCardGroups(ctx) {
     const { consumption, paperAsset } = buildLocalReviewProjection(ctx.paperDir, { requireAnalyses: true })
     return { consumption, answerKey: paperAsset.answerKey }
   }
-  const { consumption, answerKey } = ctx.state.steps['soft-publish']?.finishedAt ? await readOnlinePassages(ctx.paperId, await onlineSession()) : local()
+  const { consumption, answerKey } = ctx.state.steps['soft-publish']?.finishedAt ? await readOnlinePassages(ctx.paperId, await boundSession()) : local()
   const source = buildSelectionSourceFromConsumption(consumption)
   return { source, groups: cardGroups({ source, consumption, answerKey }) }
 }
@@ -3096,7 +3105,7 @@ async function cardsStillFit(ctx) {
 async function sharedCardConcepts(ctx) {
   const kept = path.join(ctx.fast, 'reading-cards/concepts.json')
   try {
-    const { status, body } = await (await onlineSession())('/api/reading-cards/papers')
+    const { status, body } = await (await boundSession())('/api/reading-cards/papers')
     if (status !== 200) throw new Error(`HTTP ${status}`)
     writeJson(kept, body.concepts)
   } catch (error) { say(`⚠ 没读到全站共用的小卡条目，这份卷都写新的：${tail(error.message, 1)}`) }
@@ -3328,7 +3337,7 @@ const packCheckOf = (ctx, revisionId, get) => {
   rmSync(dir, { recursive: true, force: true })
   return { dir,
     check: async () => {
-      const read = get ?? await onlineSession({ origin: target.origin })
+      const read = get ?? await boundSession()
       return checkOnlinePack({ paperId: ctx.paperId, revisionId, listening: hasListening(ctx), dir, getFile: read.file, getJson: jsonFrom(read) })
     },
     disable: () => run(ctx, 'pdf-upgrade-pack-disable', cli('pdf-upgrade-pack.mjs', ctx.paperId, '--disable', '--revision', revisionId), { review: true }) }
@@ -3492,7 +3501,7 @@ async function walkSoftPublished(ctx) {
     return
   }
   const rel = (file) => path.relative(root, file)
-  const online = await readOnlineRevision(ctx.paperId, await onlineSession(target.local ? {} : { origin: target.origin }))
+  const online = await readOnlineRevision(ctx.paperId, await boundSession())
   if (!online.revisionId) fail('读不到线上是哪一版，没有走查。站点恢复后重跑')
   if (published.result?.status === 'owner_promotes' && online.revisionId !== submitted) fail(`${submitted} 要等 Owner 转正才上线，转正后再走查`)
   const firstRevision = walkStart({ published: submitted, steps: ctx.state.steps, online })
@@ -3628,7 +3637,7 @@ async function fillRecLabels(ctx, { online }) {
 async function doneCheck(ctx, { fix = true } = {}) {
   // A check that dies halfway must not leave the last answer standing.
   expireDoneSheet(ctx.fast, '上次查完工单没查完')
-  const get = await onlineSession(target.local ? {} : { origin: target.origin })
+  const get = await boundSession()
   const file = path.join(ctx.fast, DONE_SHEET_FILE)
   const published = ctx.state.steps['soft-publish']?.result
   let online

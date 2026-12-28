@@ -10,7 +10,7 @@ import { enumerateParagraphSummaryTargets } from '../../server/paper-import-ai/p
 import { PRODUCT_MANIFEST } from '../../server/paper-import/frozenProducts.mjs'
 import { sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { freezeReviewFixture } from '../lib/reviewPublicationFixture.mjs'
-import { buildLectureRequests, lecturePictureFiles, lecturePictures } from './lecture-redo.mjs'
+import { buildLectureRequests, LECTURE_DRAFT_REJECTED_EXIT, lecturePictureFiles, lecturePictures } from './lecture-redo.mjs'
 import { carryLectureDrafts, expectedLectures, installLectures, lectureProblemText, lectureSubmitProblems, readLectureInstall, uninstallLectures } from './lib-lecture-install.mjs'
 import { reviewManifest } from './review.mjs'
 import { assertLecturesInstalled, groupsSolversMissed, groupsWaitingOwner, lecturePrompt } from './fast-import.mjs'
@@ -73,9 +73,33 @@ async function mergedPaper(t) {
     if (key === 'seven') Object.values(draft.questions).forEach(question => { question.topicClues = ['source text'] })
     write(draftPath, draft)
   }
-  const merge = spawnSync(process.execPath, [path.join(import.meta.dirname, 'lecture-redo.mjs'), 'merge', '--work', work],
+  const merge = () => spawnSync(process.execPath, [path.join(import.meta.dirname, 'lecture-redo.mjs'), 'merge', '--work', work],
     { encoding: 'utf8', timeout: 120_000, env: { ...process.env, QUESTION_BANK_IMPORT_OPS_ORIGIN: origin } })
-  assert.equal(merge.status, 0, merge.stderr || String(merge.error))
+  await t.test('merge says by its exit code whether a draft is at fault', () => {
+    const during = (file, change) => {
+      const kept = readFileSync(file, 'utf8')
+      writeFileSync(file, change(kept))
+      try { return merge() } finally { writeFileSync(file, kept) }
+    }
+    const drafts = key => path.join(work, 'drafts', `${base.paperId}__12345678__${key}.json`)
+    for (const [key, change, reason] of [
+      ['cloze', text => text.slice(0, -1), /JSON/u],
+      ['application', text => JSON.stringify({ ...JSON.parse(text), reviewCard: {} }), /application analysis requires/u],
+      ['seven', text => JSON.stringify({ ...JSON.parse(text), questions: undefined }), /./u],
+      ['reading-a', text => JSON.stringify({ ...JSON.parse(text), paperId: 'paper-of-someone-else' }), /草稿身份/u],
+    ]) {
+      const { status, stderr } = during(drafts(key), change)
+      assert.equal(status, LECTURE_DRAFT_REJECTED_EXIT, `${key}：${stderr}`)
+      assert.match(stderr, new RegExp(`^讲评草稿不合格（${key}）：`, 'mu'))
+      assert.match(stderr, reason)
+    }
+    // The request is the import's own file: no writer can put that right.
+    const { status, stderr } = during(path.join(work, 'requests/seven.request.json'), text => JSON.stringify({ ...JSON.parse(text), authoritativeAnswers: {} }))
+    assert.equal(status, 1, stderr)
+    assert.match(stderr, /请求内容与当前 Candidate 不一致/u)
+  })
+  const merged = merge()
+  assert.equal(merged.status, 0, merged.stderr || String(merged.error))
   return { paperDir, fast, work, written }
 }
 

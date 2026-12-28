@@ -17,7 +17,7 @@ net.Socket.prototype.connect = function (...args) {
 }
 
 // The public site (`shop.goPublic`) has an address of its own, so the import takes it for the real one; this machine answers it.
-const { EQB_ORIGIN: publicSite, EQB_IMPORT_WHOLE_PUBLIC_AT: answeredAt } = process.env
+const { EQB_IMPORT_WHOLE_PUBLIC_SITE: publicSite, EQB_IMPORT_WHOLE_PUBLIC_AT: answeredAt } = process.env
 const { fetch } = globalThis
 if (publicSite) globalThis.fetch = (address, options) => fetch(String(address).startsWith(`${publicSite}/`) ? String(address).replace(publicSite, answeredAt) : address, options)
 

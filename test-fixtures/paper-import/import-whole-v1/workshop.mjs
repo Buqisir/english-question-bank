@@ -81,9 +81,9 @@ export function openWorkshop(paperId, base = mkdtempSync(path.join(os.tmpdir(), 
       return output
     },
     bind(origin) { writeFileSync(path.join(root, '.amp/import-review-origin'), `${origin}\n`) },
-    /** From here on the import works for the public site. */
+    /** From here on the import works for the public site. Only the binding says so, as on a real machine. */
     goPublic(site) {
-      Object.assign(env, { EQB_IMPORT_WHOLE_PUBLIC_AT: site.origin, EQB_ORIGIN: PUBLIC_SITE })
+      Object.assign(env, { EQB_IMPORT_WHOLE_PUBLIC_AT: site.origin, EQB_IMPORT_WHOLE_PUBLIC_SITE: PUBLIC_SITE })
       shop.bind(PUBLIC_SITE)
     },
     /** The records `local-review.mjs up` leaves, for a Review this check answers itself. */
@@ -92,7 +92,7 @@ export function openWorkshop(paperId, base = mkdtempSync(path.join(os.tmpdir(), 
       mkdirSync(path.join(runtime, 'secrets'), { recursive: true })
       writeFileSync(path.join(runtime, 'secrets/agent.token'), token)
       writeFileSync(path.join(runtime, 'state.json'), JSON.stringify({ runtime, apiPid: process.pid, appPid: process.pid, apiOrigin: origin, appOrigin: origin }))
-      delete env.EQB_ORIGIN
+      delete env.EQB_IMPORT_WHOLE_PUBLIC_SITE
       shop.bind(origin)
     },
     assertStayedHere: () => assert.equal(existsSync(network) ? readFileSync(network, 'utf8') : '', '', '有程序想连到这台机器以外'),

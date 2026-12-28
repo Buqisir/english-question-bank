@@ -99,6 +99,17 @@ export function writeLectures(shop) {
   }
 }
 
+/** One handed-in draft with something wrong in it. @returns puts it right again */
+export function spoilLecture(shop, group, spoil) {
+  const folder = path.join(shop.fast, 'lecture/drafts')
+  const file = path.join(folder, readdirSync(folder).find(name => name.endsWith(`__${group}.json`)))
+  const kept = readFileSync(file)
+  const draft = JSON.parse(kept)
+  spoil(draft)
+  writeFileSync(file, json(draft))
+  return () => writeFileSync(file, kept)
+}
+
 /** The reading cards: one on a word of the first passage, none on the others. */
 export function writeCards(shop) {
   const { groups } = read(path.join(shop.fast, 'reading-cards/round-1/request.json'))
