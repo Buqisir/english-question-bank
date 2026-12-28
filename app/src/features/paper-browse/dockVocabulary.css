@@ -72,9 +72,9 @@
 
 .paper-browse-dock-vocab span[data-mark]::before {
   content: '';
-  width: 9px;
-  height: 9px;
-  border-radius: 3px;
+  width: 10px;
+  height: 10px;
+  border-radius: var(--eqb-radius-badge);
   background: var(--paper-browse-dock-vocab-swatch);
 }
 
