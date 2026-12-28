@@ -72,6 +72,7 @@ const storageScripts = [
   'server/paper-import/sharedVersionFiles.test.mjs',
   'scripts/maintenance/share-version-files.test.mjs',
   'scripts/import-pipeline/review-upload.test.mjs',
+  'scripts/import-pipeline/lib-review-file-cache.test.mjs',
   'scripts/import-pipeline/review-soft-publish.test.mjs',
   'scripts/import-pipeline/repair.test.mjs',
   'scripts/import-pipeline/lecture-render.test.mjs',
