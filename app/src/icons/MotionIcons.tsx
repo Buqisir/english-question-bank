@@ -71,10 +71,10 @@ export function VolumeFeedbackIcon({ state, size = 16 }: MotionProps & { state: 
 
 // 下载生成中。icon='paper' 是带折角的试卷下载图标：折角就在箭头正下方，没有下压的行程，
 // 只让箭头（第 3 条路径）做透明度往复；折角和外框不动（D9）。
-export function DownloadFeedbackIcon({ working, size = 16, icon = 'download', variant = 'line' }: MotionProps & { working: boolean, icon?: 'download' | 'paper' }) {
+export function DownloadFeedbackIcon({ working, size = 16, icon = 'download', variant }: MotionProps & { working: boolean, icon?: 'download' | 'paper' }) {
   const ref = useRef<HTMLSpanElement>(null)
   const paper = icon === 'paper'
-  useStateLoop(ref, working, paper ? 'svg > path:nth-of-type(3)' : 'svg > path:nth-of-type(n+2)', 160)
+  useStateLoop(ref, working, paper ? 'path:nth-of-type(3)' : 'svg > path:nth-of-type(n+2)', 160)
   return <span ref={ref} className={paper ? 'eqb-motion eqb-motion-download is-paper' : 'eqb-motion eqb-motion-download'} data-working={working} style={{ width: size, height: size }} aria-hidden="true">
     {paper ? <PaperDownload size={size} variant={variant} /> : <Download size={size} />}
   </span>

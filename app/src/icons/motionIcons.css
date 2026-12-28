@@ -102,7 +102,7 @@
 @keyframes eqb-download-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
 /* 试卷下载（带折角）：折角在箭头正下方，静止时间隙只有 1.74，没有下压的行程。
    从一开始就只让箭头做透明度往复，外框和折角不动（D9）。 */
-.eqb-motion-download.is-paper[data-loop='on'] svg > path:nth-of-type(3) {
+.eqb-motion-download.is-paper[data-loop='on'] svg path:nth-of-type(3) {
   animation: eqb-download-pulse var(--eqb-pulse-cycle) var(--ease-sine) var(--eqb-grace) infinite;
 }
 

@@ -15,6 +15,8 @@ const { renderToStaticMarkup } = require('react-dom/server')
 const { chromium } = require('playwright')
 // 反白：选中态有自己的实心图（design/icon-system-v2-2026-11-02/selected.md，Owner 2026-12-27）。加一枚就在这里登记。
 const SOLID = ['armchair', 'book-open', 'eye', 'folder', 'headphones', 'info-circle', 'list', 'maximize', 'note-card', 'otter-dictionary', 'paper', 'paper-download', 'papers', 'pause-circle', 'pin', 'presentation', 'refresh-cw', 'settings', 'sliders', 'star', 'target', 'volume']
+// 有反白图的图标把两张都画出来、一张透明（淡过去，Owner 2026-12-27）；下面只量看得见的那张。
+const shownFace = (markup) => markup.replace(/<g class="eqb-icon-face" opacity="(\d)">(.*?)<\/g>/g, (_, opacity, inner) => opacity === '1' ? inner : '')
 const files = (await readdir(join(root, 'app/src/icons/generated'))).filter((file) => file.endsWith('.tsx'))
 const temp = await mkdtemp(join(tmpdir(), 'eqb-icons-'))
 const vite = await createServer({ root: join(root, 'app'), logLevel: 'error', server: { middlewareMode: true }, appType: 'custom' })
@@ -27,8 +29,9 @@ try {
     const Icon = Object.values(module)[0]
     for (const [size, stroke] of [[16, 2.25], [19, 2.25], [20, 2], [23, 2], [24, 1.75], [32, 1.5], [40, 1.5]]) {
       samples.push({ name: file.slice(0, -4), size, stroke,
-        line: renderToStaticMarkup(createElement(Icon, { size, variant: 'line' })),
-        fill: renderToStaticMarkup(createElement(Icon, { size, variant: 'fill' })),
+        line: shownFace(renderToStaticMarkup(createElement(Icon, { size, variant: 'line' }))),
+        fill: shownFace(renderToStaticMarkup(createElement(Icon, { size, variant: 'fill' }))),
+        plain: renderToStaticMarkup(createElement(Icon, { size })),
       })
     }
   }
@@ -50,6 +53,7 @@ try {
       fill.querySelector('g[fill-opacity="0.16"]')?.remove()
       // 反白图是另画的实心图：不带 16% 淡底，和线条版不是同一组笔画。其余图标的 fill 必须保住线条。
       const solid = SOLID.includes(sample.name)
+      if (sample.plain !== sample.line) failures.push(`${sample.name}/${sample.size}: without a variant, draw the line version only`)
       if (solid) {
         if (/fill-opacity/.test(sample.fill) || !fill.querySelector('[fill="currentColor"]') && sample.name !== 'refresh-cw' || line.innerHTML === fill.innerHTML) failures.push(`${sample.name}/${sample.size}: the selected state needs its own solid drawing, without a tint`)
       } else if (!line.children.length || line.innerHTML !== fill.innerHTML) failures.push(`${sample.name}/${sample.size}: fill lost line geometry`)
