@@ -30,6 +30,7 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { ROOT, readJson, loadOtterEntries } from '../word-books/sources.mjs'
 import { SCENES, styleOf, tagImage } from './imageTags.mjs'
+import { coverPhrase, createFormIndex } from './phraseHighlight.mjs'
 import { REGISTERED_BATCHES } from './registered-batches.mjs'
 
 const VERSION = 'sense-assets-v2'
@@ -547,6 +548,20 @@ for (const [senseId, form] of forms) {
   const { sense } = senseById.get(senseId)
   // 只给真题考过的或已有资产的义项记，表不至于收进一堆没人看的行。
   if ((sense.counts?.gaokao || 0) > 0 || rows.has(senseId)) rowFor(senseId).form = form
+}
+
+// ---------- 3.9 短语图注加粗整条短语（批次原稿有的只粗一个词，图从单词挪到短语以后也一样） ----------
+const wordForms = createFormIndex(otter.values())
+for (const row of rows.values()) {
+  const entry = otter.get(row.entryId)
+  if (entry?.kind !== 'phrase') continue
+  for (const holder of [row, ...(row.rotation ?? [])]) {
+    if (!holder.caption?.english) continue
+    const { highlight, ok } = coverPhrase(entry, holder.caption, wordForms)
+    // 句子里认不出这条短语：多半是图挂错了短语（play a trick 配了 played a joke on）。
+    if (!ok) problems.push({ kind: 'caption-without-phrase', senseId: row.senseId, english: holder.caption.english })
+    else if (highlight !== holder.caption.highlight) holder.caption = { ...holder.caption, highlight }
+  }
 }
 
 // ---------- 4. 校验 ----------
