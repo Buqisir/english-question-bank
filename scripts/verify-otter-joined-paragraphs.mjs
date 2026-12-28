@@ -15,7 +15,7 @@ import { createSenseMoveUndoPlanner } from '../server/paper-dictionary/senseMove
 import { matchSideRows, selectionSpans, spanArgs } from '../server/paper-dictionary/sideLookup.mjs'
 import { hashPhraseBlock } from '../shared/paper-dictionary/phraseOccurrence.mjs'
 import { classifyCompleteEnglishWord } from '../shared/paper-dictionary/wordToken.mjs'
-import { indexSentences } from '../shared/paper-selection/indexSentences.mjs'
+import { INDEX_SENTENCE_RULE, indexSentences } from '../shared/paper-selection/indexSentences.mjs'
 import { blockWordLocator, locateFocusWord } from '../shared/paper-selection/indexText.mjs'
 import { splitSentences } from '../shared/paper-selection/segmentation.mjs'
 import { sourcePartsOfInlines } from '../shared/paper-selection/sourceProjection.mjs'
@@ -236,3 +236,42 @@ try {
   }
   console.log('ok 合段：判过的一处不丢，新旧库点词一样，旧链接和生词本还对，拆得回去，改挂批次换过位置后不能撤')
 } finally { rmSync(directory, { recursive: true, force: true }) }
+
+// ---- 听力原文几句合回一句（BUB-751）：沿用首句定位，前半、后半和只剩一个词的半句都跟过去 ----
+{
+  const directory = mkdtempSync(path.join(tmpdir(), 'eqb-otter-cut-lines-'))
+  try {
+    const index = openOtterIndex({ filePath: path.join(directory, 'otter.sqlite') })
+    const group = 'g:listening'
+    const paper = { ...paperOf([]), paperId: 'paper-mock-cut-lines' }
+    const blocksOf = lines => lines.map(([id, text], ordinal) => ({ blockKey: JSON.stringify([group, 'transcript', id]), ordinal, groupId: group, groupType: 'listening',
+      blockKind: 'transcript', locator: id, paragraphId: id, text, blockHash: hashPhraseBlock(text), sentenceRule: INDEX_SENTENCE_RULE }))
+    // 每个词一行，词条编号就是这个词；句序按现在的切法。
+    const rowsOf = blocks => blocks.flatMap(block => indexSentences(block.text).flatMap((sentence, at) => {
+      const lead = sentence.text.length - sentence.text.trimStart().length
+      return [...sentence.text.matchAll(/[A-Za-z]+/gu)].map(found => ({ blockKey: block.blockKey, sentence: at + 1, sentenceStart: sentence.start + lead,
+        start: found.index - lead, end: found.index - lead + found[0].length, surface: found[0], entryId: `w:${found[0].toLowerCase()}` }))
+    }))
+    const cut = [['listening:t:1', 'I can take Bus No.'], ['listening:t:2', '5 and get there in 15 minutes.'], ['listening:t:3', 'Written by J.'], ['listening:t:4', 'K.'], ['listening:t:5', 'Simmons.'], ['listening:t:6', 'I can take Bus No.'], ['listening:t:7', 'Nine will do.']]
+    const whole = [['listening:t:1', `${cut[0][1]} ${cut[1][1]}`], ['listening:t:3', 'Written by J. K. Simmons.'], ['listening:t:6', cut[5][1]], ['listening:t:7', cut[6][1]]]
+    const old = blocksOf(cut)
+    const oldRows = rowsOf(old)
+    index.replacePaper(paperIndexMeta(paper, 'old'), old, oldRows)
+    const hashOf = new Map(old.map(block => [block.blockKey, block.blockHash]))
+    const judged = oldRows.map((row, at) => ({ paperId: paper.paperId, blockKey: row.blockKey, sentence: row.sentence, start: row.start, end: row.end, entryId: row.entryId,
+      senseId: `${row.entryId}#s${at + 1}`, blockHash: hashOf.get(row.blockKey) }))
+    assert.equal(index.writeSenseAnnotations(judged, { source: 'agent', ruleVersion: 'r1' }).accepted, judged.length)
+    const senses = () => index.db.prepare(`SELECT o.surface, o.sense_id FROM occurrence o JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key
+      WHERE o.sense_id IS NOT NULL ORDER BY b.ordinal, o.sentence_start + o.start_cp`).all().map(row => `${row.surface} ${row.sense_id}`)
+    const before = senses()
+    assert.equal(before.length, judged.length)
+    const now = blocksOf(whole)
+    index.replacePaper(paperIndexMeta({ ...paper, publicationDigest: 'sha256:b' }, 'new'), now, rowsOf(now))
+    assert.deepEqual(senses(), before, '合回一句以后，每个词的判义还在原来的词上')
+    assert.equal(index.db.prepare("SELECT COUNT(*) AS n FROM place_move_log WHERE kind LIKE 'annotation-%'").get().n, 0, '一处都没有留下')
+    index.close()
+  } finally {
+    rmSync(directory, { recursive: true, force: true })
+  }
+  console.log('ok 听力原文合回一句：前后半句的判义都跟过去')
+}
