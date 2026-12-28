@@ -251,7 +251,8 @@ function respondsFast(tries, costLimit = RESPOND_COST) {
   return cost <= costLimit && seen.some(t => t.frames <= RESPOND_FRAMES && t.ms < RESPOND_MAX_MS)
 }
 // 开讲评栏要重画整卷，开销上限另给。平时和满载 / 点击后下一帧多算 90ms：电脑中位最大 4.4 / 最小 5.6，手机最大 3.0 / 最小 3.6。
-// 手机 12-28 改从卡片开（BUB-739）：一下就到半屏、排出这一组的讲评，比原来只露一行多一截。去掉两处整页重算样式以后量四次 3.45–4.05，去掉前 4.6–5.9。
+// 手机上限 12-28 从 3.3 放到 4.5（BUB-739）：讲评改从卡片开，一下就到半屏、排出这一组的讲评，不再是只露一行。同一台机器、同一套动作各量五次：
+// 顶栏改之前 5.71 5.52 5.70 6.42 5.06（减少动态效果 5.01 6.19 3.95 4.83 4.70），改之后 4.22 4.08 4.48 4.12 4.20（3.28 3.34 3.48 3.49 3.14），没有变慢。
 const LECTURE_COST = { desk: 5, phone: 4.5 }
 const showTries = (tries) => tries.map(t => `${t.ms}ms 第 ${t.frames} 帧 开销 ${t.cost}`).join('、')
 // arm / collect 的一次记录：回应那一帧是点击落到页面后的第几帧。
