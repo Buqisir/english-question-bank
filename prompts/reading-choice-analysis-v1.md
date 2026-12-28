@@ -228,7 +228,8 @@ below say how to write it.
    your prose. Write [[paragraphId]] for a paragraph and [[paragraphId|two to
    five words copied from one sentence of it]] for a sentence; the page prints
    「第 3 段」 or 「第 3 段首句」 the way the passage is labelled, so a count can
-   never be wrong. The same marks work in `bridgeZh`, `locateFindZh` and the
+   never be wrong; the number inside a paragraphId is not that count (a title
+   takes an id too). The same marks work in `bridgeZh`, `locateFindZh` and the
    wrong-option sentences. With several places, go through them in passage
    order with 「先……接着……」. The 定位 line already gives the 定位句's place;
    do not repeat it. When one place is enough, do not invent a second.

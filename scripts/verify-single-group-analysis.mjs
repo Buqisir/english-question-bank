@@ -80,6 +80,17 @@ try {
     assert.equal(readFileSync(requestPath, 'utf8'), JSON.stringify(request))
     assert.deepEqual(readdirSync(root).sort(), files)
 
+    if (key === 'reading-a' || key === 'cloze') {
+      // PN1, PN2 (BUB-679): a writer's typed paragraph number is refused before the draft is merged.
+      const counted = structuredClone(analysis)
+      if (key === 'cloze') Object.values(counted.blanks)[0].explain = '第九十段点题'
+      else Object.values(counted.questions)[0].optionAnalysis.find(({ status }) => status === 'wrong').trap.explanation = '第二段说的是另一件事'
+      writeFileSync(candidatePath, JSON.stringify(counted))
+      const refused = run()
+      assert.equal(refused.status, 1, `${key}: ${refused.stdout}`)
+      assert.match(refused.stderr, key === 'cloze' ? /写到第 90 段，这篇只有 \d+ 段/u : /手写了「第二段」/u)
+      writeFileSync(candidatePath, JSON.stringify(analysis))
+    }
     if (key === 'seven') {
       const canonicalSource = structuredClone(source)
       const documents = canonicalSource.documents.map(document => {

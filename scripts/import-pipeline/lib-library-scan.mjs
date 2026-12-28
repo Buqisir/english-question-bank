@@ -9,6 +9,7 @@ import { repeatedPageTops } from '../../shared/paper-qa/dataText.mjs'
 import { unbalancedQuotesByParagraph } from '../../shared/paper-qa/goldenText.mjs'
 import { effectiveParagraphJoins } from '../../server/paper-import/paragraphJoinReview.mjs'
 import { absentQuoteClicks, judgeLecture, lectureItems } from '../../shared/paper-qa/lecturePanel.mjs'
+import { paragraphNumberFindings } from '../../shared/paper-qa/paragraphNumbers.mjs'
 import { lineWrapRows } from './detect-line-wrap-splits.mjs'
 import { overwrittenLines } from './lib-line-restore.mjs'
 import { missingEssays } from './lib-essay-absence.mjs'
@@ -153,6 +154,10 @@ export function scanPaper(dir, { words, ignoreJoins = false, scripts = false } =
   const { items, without } = lectureItems({ analyses: paper.analyses, groups: content.groups ?? {}, questions: content.questions ?? {} })
   for (const finding of judgeLecture(absentQuoteClicks(items))) {
     issues.push({ ...finding, key: issueKey(finding), message: finding.excerpt, excerpt: finding.detail.absentQuotes[0] })
+  }
+  // PN1 is for lectures being written: a published reading note may keep the number it was checked with.
+  for (const finding of paragraphNumberFindings({ analyses: paper.analyses, groups: content.groups, questions: content.questions })) {
+    if (finding.ruleId.startsWith('PN2')) issues.push({ ...finding, key: issueKey(finding), message: `${finding.no ? `第 ${finding.no} 题：` : ''}${finding.message}` })
   }
   if (without.length) unchecked.push(`D7 解析引文（${without.length} 组没有解析）`)
   return { unchecked, ...(scripts ? { heard: paper.heard } : {}), issues: issues.filter(({ level }) => level !== 'info')

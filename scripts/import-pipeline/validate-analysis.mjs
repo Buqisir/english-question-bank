@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { validateNck1StagedAnalysis } from '../../server/import-review/nck1AnalysisProjection.mjs'
+import { paragraphNumberFindings } from '../../shared/paper-qa/paragraphNumbers.mjs'
 import {
   buildCanonicalConsumptionSurfaceData,
   buildCanonicalReadingConsumptionSurfaceData,
@@ -18,6 +19,17 @@ if (!requestPath || !analysisPath || (extra.length && !consumptionPath)) {
     const result = validateNck1StagedAnalysis(request, analysis)
     const familyContractId = request.group.startsWith('reading-') ? 'reading'
       : { seven: 'seven-choices', cloze: 'cloze', grammar: 'grammar-fill' }[request.group]
+    if (familyContractId) {
+      const { group } = request.sourceGroup.material
+      const stem = { reading: 'reading-choice' }[familyContractId] ?? familyContractId
+      const findings = paragraphNumberFindings({ analyses: { [stem]: analysis },
+        groups: { [group.groupId]: { ...group, passage: { paragraphs: group.paragraphs.map(({ id, ...paragraph }) => ({ ...paragraph, paragraphId: id })) }, questionIds: group.questions.map(({ id }) => id) } },
+        questions: Object.fromEntries(group.questions.map(question => [question.id, question])) })
+      const text = ({ no, message, excerpt }) => `${no ? `第 ${no} 题：` : ''}${message}：${excerpt.slice(0, 80)}`
+      for (const finding of findings.filter(({ level }) => level !== 'fail')) console.warn('WARNING', text(finding))
+      const refused = findings.filter(({ level }) => level === 'fail')
+      if (refused.length) throw new Error(refused.map(text).join('\n'))
+    }
     if (consumptionPath && familyContractId) {
       const consumption = JSON.parse(readFileSync(consumptionPath, 'utf8'))
       const { paper, group } = request.sourceGroup.material

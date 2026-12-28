@@ -11,6 +11,7 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameS
 import path from 'node:path'
 import { PRODUCT_MANIFEST } from '../../server/paper-import/frozenProducts.mjs'
 import { lectureItems } from '../../shared/paper-qa/lecturePanel.mjs'
+import { paragraphNumberFindings } from '../../shared/paper-qa/paragraphNumbers.mjs'
 import { cloneJson, digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { analysisPdfDigest } from './lib-fast-products.mjs'
 import { buildLectureRequests } from './lecture-redo.mjs'
@@ -160,6 +161,11 @@ export function lectureSubmitProblems({ paperDir, fast, project = buildLocalRevi
     if (group && !problems.some(({ key }) => key === group.key)) {
       problems.push({ ...group, status: 'stale', reason: `第 ${no} 题的解析引用了卷面上没有的话：「${absentQuotes[0].slice(0, 60)}」。改成卷面原句再装回` })
     }
+  }
+  for (const { level, no, groupId, message } of paragraphNumberFindings({ analyses, groups: printed, questions })) {
+    const first = questions[printed[groupId]?.questionIds?.[0]]?.questionNo
+    const group = level === 'fail' && groups.find(({ numbers }) => numbers?.includes(no ?? first))
+    if (group && !problems.some(({ key }) => key === group.key)) problems.push({ ...group, status: 'stale', reason: `${no ? `第 ${no} 题` : '题组开头'}的${message}。改好再装回` })
   }
   if (!problems.length && groups.some(({ key }) => key !== LISTENING_KEY)) {
     const digest = analysisPdfDigest(projection)

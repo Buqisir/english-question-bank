@@ -126,6 +126,17 @@ test('merged lectures are installed before submit and every gap blocks the submi
     assert.deepEqual([problem?.key, problem?.status, others.length], ['seven', 'stale', 0])
     assert.match(problem.reason, /卷面上没有的话/u)
   })
+  await t.test('a hand-counted paragraph in a new reading note names its group (PN1)', () => {
+    const altered = (dir, options) => {
+      const projection = structuredClone(buildNck1ReviewProjection(dir, options))
+      const [question] = Object.values(projection.analysisSidecars['reading-choice-analysis-v1.json'].questions)
+      question.optionAnalysis.find(({ status }) => status === 'wrong').trap.explanation = '第二段说的是另一件事。'
+      return projection
+    }
+    const [problem, ...others] = lectureSubmitProblems({ paperDir, fast, project: altered }).problems
+    assert.deepEqual([problem?.key.startsWith('reading-'), problem?.status, others.length], [true, 'stale', 0])
+    assert.match(problem.reason, /手写了「第二段」/u)
+  })
   for (const { key, path: file } of expected) await t.test(`removing ${key} blocks the submit`, () => {
     const target = path.join(paperDir, file)
     renameSync(target, `${target}.away`)
