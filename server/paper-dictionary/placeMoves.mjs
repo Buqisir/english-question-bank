@@ -23,6 +23,36 @@ const slice = (chars, start, end) => chars.slice(start, end).join('')
 const placeOf = (groupId, locator) => JSON.stringify([groupId, locator])
 
 /**
+ * 听力原文相邻几句合回一句（Bus No. | 5 and get there，BUB-751）：新块沿用首句的定位，正文是这几句原样接起来，中间只多空白。
+ * 逐字接得上才算，返回 旧块 → 对法；短到只有一两个词的半句（5.、Simmons.）按词比认不出来，只能这样认。
+ */
+function joinedBlocks(oldBlocks, newBlocks, byKey) {
+  const found = new Map()
+  const oldByKey = new Map(oldBlocks.map(block => [block.blockKey, block]))
+  const gone = Map.groupBy(oldBlocks.filter(block => !block.parts && !byKey.has(block.blockKey)), block => block.groupId)
+  for (const next of newBlocks) {
+    const head = oldByKey.get(next.blockKey)
+    if (next.parts || !next.locator.startsWith('listening:') || !head || head.parts || !head.text || head.text === next.text || !next.text.startsWith(head.text)) continue
+    const pieces = [[head, 0]]
+    let at = head.text.length
+    while (at < next.text.length) {
+      const from = at + next.text.slice(at).search(/\S|$/u)
+      if (from === next.text.length) at = from
+      else {
+        const piece = from > at && gone.get(next.groupId)?.find(old => old.text && next.text.startsWith(old.text, from)
+          && !found.has(old) && !pieces.some(([used]) => used === old))
+        if (!piece) break
+        pieces.push([piece, from])
+        at = from + piece.text.length
+      }
+    }
+    if (at < next.text.length || pieces.length < 2) continue
+    for (const [old, from] of pieces) found.set(old, { old, next, from: 0, to: lengthOf(old.text), shift: lengthOf(next.text.slice(0, from)) })
+  }
+  return found
+}
+
+/**
  * 旧块和新块怎么对：[{ old, next, from, to, shift }]，旧块里 [from, to) 这一截落在新块的 +shift 处。
  * 块：{ blockKey, groupId, locator, text, parts: [{ id, start, end }] | null, sentenceRule }。
  */
@@ -35,11 +65,16 @@ export function matchMovedBlocks(oldBlocks, newBlocks) {
     }
   }
   const byKey = new Map(newBlocks.map(block => [block.blockKey, block]))
+  const joined = joinedBlocks(oldBlocks, newBlocks, byKey)
   const pairs = []
   for (const old of oldBlocks) {
     const same = byKey.get(old.blockKey)
     if (same && same.text === old.text) {
       if ((same.sentenceRule ?? null) !== (old.sentenceRule ?? null)) pairs.push({ old, next: same, from: 0, to: Infinity, shift: 0 })
+      continue
+    }
+    if (joined.has(old)) {
+      pairs.push(joined.get(old))
       continue
     }
     const chars = [...old.text]
