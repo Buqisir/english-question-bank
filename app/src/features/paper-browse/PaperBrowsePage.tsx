@@ -3280,7 +3280,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
         triggerText="本卷词汇"
         triggerSize="sm"
         triggerTone="quiet"
-        triggerIcon={<BookOpen size={16} aria-hidden="true" />}
+        triggerIcon={<BookOpen size={16} variant="line" aria-hidden="true" />}
         triggerIconOpen={<BookOpen size={16} variant="fill" aria-hidden="true" />}
         align="end"
         items={[
@@ -3298,7 +3298,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
         triggerText="PDF"
         triggerSize="sm"
         triggerTone="quiet"
-        triggerIcon={<DownloadFeedbackIcon size={16} icon="paper" working={analysisPdfBusy} />}
+        triggerIcon={<DownloadFeedbackIcon size={16} icon="paper" variant="line" working={analysisPdfBusy} />}
         triggerIconOpen={<DownloadFeedbackIcon size={16} icon="paper" variant="fill" working={analysisPdfBusy} />}
         align="end"
         items={phonePdfMenuItems}
