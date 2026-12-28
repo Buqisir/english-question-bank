@@ -182,6 +182,8 @@ export function importAgentAccountRouteAllowed(method, pathname) {
     // Reading cards written offline (阅读小卡, BUB-647); read back as stored (BUB-694).
     || ((method === 'PUT' || method === 'GET') && /^\/api\/reading-cards\/[^/]+$/.test(pathname))
     || (method === 'GET' && /^\/api\/reading-cards\/pictures\/[0-9a-f]{32}\.svg$/.test(pathname))
+    // Long-sentence analyses written offline (长难句分析, BUB-723); read back as stored.
+    || ((method === 'PUT' || method === 'GET') && /^\/api\/long-sentences\/[^/]+$/.test(pathname))
     // Listening Opus renditions transcoded on the import machine (省流量音轨).
     || (method === 'PUT' && /^\/api\/listening-renditions\/[^/]+\/[^/]+$/.test(pathname))
     // Listening recommendation labels v2 (traps + evidence pairs, bound by content fingerprint).

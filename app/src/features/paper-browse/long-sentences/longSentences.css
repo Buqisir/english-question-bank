@@ -1,0 +1,16 @@
+/* 句尾的长难句标记（BUB-723）：壳子和小卡标记共用（shared-ui/cardMark.css）。
+ * 底下那道线落在正文基线上，笔头齐大写字母顶：站在行里，不当角标（Owner 2026-12-28）。 */
+.eqb-card-mark.long-sentence-mark > .eqb-icon {
+  inset-block-end: 0;
+}
+
+/* 分析卡开着的那一句：只垫底色，不碰字色，和生词标记、讲评高亮叠得上。 */
+::highlight(long-sentence) {
+  background-color: var(--eqb-color-state-selected);
+}
+
+@media print {
+  ::highlight(long-sentence) {
+    background-color: transparent;
+  }
+}

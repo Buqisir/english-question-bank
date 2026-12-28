@@ -35,6 +35,7 @@ import { useClipboardCopy } from '../../../hooks/useClipboardCopy'
 import { stopDictionaryAudio } from './dictionaryAudio'
 import { backOriginState } from '../../../components/backOrigin'
 import { createPageTranslationCache } from './pageCache'
+import { unpackAnalysis } from '../../../../../shared/sentence-analysis/premade.mjs'
 import { validateSentenceAnalysis } from '../../../../../shared/sentence-analysis/validate.mjs'
 import type { SentenceAnalysisV1, SentenceTarget } from '../../../../../shared/sentence-analysis/types.d.mts'
 import { mapDomRangeToSegments, selectionRange, streamRangeToDomRange } from './mapDomSelection'
@@ -47,6 +48,8 @@ import { paperTextSize } from './sentence-analysis/paperTextSize'
 import { createSentenceAnalysisProvider, SentenceAnalysisRequestError } from './sentence-analysis/provider'
 import { analysisButtonEligible, resolveTarget } from './sentence-analysis/resolveTarget'
 import { SentenceAnalysisCard, type SentenceAnalysisCardStatus } from './sentence-analysis/SentenceAnalysisCard'
+import { focusCardAnchor } from '../reading-cards/cardAnchor.ts'
+import { useLongSentences } from '../long-sentences/useLongSentences.tsx'
 import { CARD_MARK_SELECTOR } from '../../../shared-ui/cardMarkHost'
 import './selectionOverlay.css'
 import './sentence-analysis/sentenceAnalysis.css'
@@ -114,6 +117,7 @@ function subscribeNarrow(onChange: () => void) {
 const narrowSnapshot = () => window.matchMedia(SHEET_QUERY).matches
 
 const LONG_PRESS_MS = 400
+const noAnswers = () => false
 
 function isSameRange(a: Range | null, b: Range | null): boolean {
   return Boolean(a && b && a.startContainer === b.startContainer && a.startOffset === b.startOffset
@@ -178,6 +182,10 @@ export function usePaperSelectionTranslation({
   vocabReport,
   vocabLit = null,
   onLookup,
+  longOn,
+  answersShown = noAnswers,
+  holdPaper,
+  releasePaper,
 }: {
   paperId: string
   consumption: WholePaperConsumption | null
@@ -190,6 +198,13 @@ export function usePaperSelectionTranslation({
   vocabLit?: VocabLit | null
   /** 第一次出词卡：去取词汇报告。 */
   onLookup?: () => void
+  /** 「长难句」开关：开着才在句尾放荧光笔。不给就整件不做，也不去取。 */
+  longOn?: boolean
+  /** 这一篇的答案显出来没有：带空的长难句，分析里写着答案，显了才给看。 */
+  answersShown?: (groupId: string) => boolean
+  /** 句子分析卡开着时占着卷面（词汇显色先不画），关了放开。 */
+  holdPaper?: (who: 'analysis') => void
+  releasePaper?: (who: 'analysis') => void
 }) {
   const [status, setStatus] = useState<PaperTranslationStatus | null | undefined>(undefined)
   const [dictionaryStatus, setDictionaryStatus] = useState<PaperDictionaryStatus | null | undefined>(undefined)
@@ -224,6 +239,9 @@ export function usePaperSelectionTranslation({
   const senseAbortRef = useRef<AbortController | null>(null)
   const analysisAbortRef = useRef<AbortController | null>(null)
   const [analysisRange, setAnalysisRange] = useState<Range | null>(null)
+  /** 开着的是哪一句预制的分析；null 是没开，或者开的是现算的。 */
+  const [analysisId, setAnalysisId] = useState<string | null>(null)
+  const analysisMarkRef = useRef<HTMLElement | null>(null)
   const analysisEscapeRef = useRef<(() => boolean) | null>(null)
   const phaseRef = useRef<SelectionOverlayPhase | 'idle'>('idle')
   const senseTimerRef = useRef<number | null>(null)
@@ -382,6 +400,7 @@ export function usePaperSelectionTranslation({
   // Pure state setters only: also runs during render when the reset key changes.
   const clearOverlayState = useCallback(() => {
     setAnalysisRange(null)
+    setAnalysisId(null)
     setResults([])
     setPhase('idle')
     setSnapshot(null)
@@ -414,9 +433,13 @@ export function usePaperSelectionTranslation({
 
   const resetKey = JSON.stringify([paperId, source?.sourceRevision ?? null, status?.enabled ?? null, status?.promptVersion ?? null, status?.contextPolicy ?? null])
   const [settledResetKey, setSettledResetKey] = useState(resetKey)
+  const paperKey = `${paperId}\n${source?.sourceRevision ?? ''}`
+  const [settledPaperKey, setSettledPaperKey] = useState(paperKey)
   if (settledResetKey !== resetKey) {
     setSettledResetKey(resetKey)
-    clearOverlayState()
+    setSettledPaperKey(paperKey)
+    // 翻译状态是第一次碰卷面才去取的，到得晚：预制的分析不靠它，点开的卡不跟着收。
+    if (!analysisId || settledPaperKey !== paperKey) clearOverlayState()
   }
   useLayoutEffect(() => {
     pageCacheRef.current.clear()
@@ -663,6 +686,70 @@ export function usePaperSelectionTranslation({
     }, SENSE_DEBOUNCE_MS)
   }, [clearSenseTimer, dictionaryStatus, runSense])
 
+  const { shown: longSentences, marks: longSentenceMarks } = useLongSentences({
+    paperId, source, hostRef, enabled: longOn !== undefined, marksShown: Boolean(longOn), answersShown, openId: analysisId,
+    onToggle: ({ id, host, keyboard, openAtPress }) => {
+      if (openAtPress === id) {
+        dismissSelection()
+        return
+      }
+      openAnalysis(id, { mark: host, keyboard })
+    },
+  })
+  const hasLongSentences = longSentences.length > 0
+  // 讲评收起，带空的那一句又不能看了；换了讲评、换了卷也一样。
+  if (analysisId && !longSentences.some(({ placed }) => placed.sentence.id === analysisId)) clearOverlayState()
+  const analysisOf = useCallback((segments: Snapshot['segments']): string | null => {
+    const [segment] = segments
+    if (segments.length !== 1 || !segment) return null
+    return longSentences.find(({ placed }) => placed.streamId === segment.streamId && placed.start <= segment.start && placed.end >= segment.end)
+      ?.placed.sentence.id ?? null
+  }, [longSentences])
+  /** 打开这一句预制的分析。不发请求：分析已经跟着卷子取回来了。 */
+  const openAnalysis = useCallback((id: string, { mark = null, keyboard = false }: { mark?: HTMLElement | null; keyboard?: boolean } = {}) => {
+    const placed = longSentences.find(spot => spot.placed.sentence.id === id)?.placed
+    const host = hostRef.current
+    const range = placed && source && host ? streamRangeToDomRange(source, host, placed.streamId, placed.start, placed.end) : null
+    if (!placed || !source || !range) return false
+    cancelPendingWork()
+    window.getSelection()?.removeAllRanges()
+    const { streamId, start, end, sentence } = placed
+    const target: SentenceTarget = { paperId, sourceRevision: source.sourceRevision, streamId, start, end, sentenceText: sentence.text }
+    const next: Snapshot = {
+      generation: generationRef.current, action: 'toolbar', range, sourceRevision: source.sourceRevision, paperId, policyKey: '', promptVersion: '',
+      segments: [{ streamId, start, end, selectedText: sentence.text }], anchor: null, word: false, analysisEligible: true, input: keyboard ? 'keyboard' : 'pointer',
+    }
+    clearOverlayState()
+    snapshotRef.current = next
+    analysisMarkRef.current = mark
+    setSnapshot(next)
+    setAnalysisId(id)
+    setAnalysisRange(range)
+    setAnalysisTarget(target)
+    setAnalysisResult(unpackAnalysis(sentence, target))
+    setAnalysisState('ok')
+    setPhase('sentence-analysis')
+    setLiveMessage('句子分析已打开')
+    return true
+  }, [cancelPendingWork, clearOverlayState, hostRef, longSentences, paperId, source])
+  const closeAnalysis = () => {
+    const mark = analysisMarkRef.current
+    dismissSelection()
+    if (mark?.isConnected) focusCardAnchor(mark, lastInputRef.current === 'keyboard')
+  }
+  // 分析卡开着：占住卷面，词汇显色先不画；关了放开。
+  const analysisOpen = phase === 'sentence-analysis'
+  useEffect(() => {
+    if (!analysisOpen) return undefined
+    holdPaper?.('analysis')
+    return () => releasePaper?.('analysis')
+  }, [analysisOpen, holdPaper, releasePaper])
+  // 键盘从荧光笔打开的：卡挂在页面最后，Tab 走不到，焦点直接送进去。
+  const openedByKeyboard = analysisId !== null && snapshot?.input === 'keyboard'
+  useEffect(() => {
+    if (openedByKeyboard) document.querySelector<HTMLElement>('.paper-sentence-analysis button')?.focus({ preventScroll: true })
+  }, [openedByKeyboard, analysisId])
+
   const updateFromSelection = useCallback(() => {
     const host = hostRef.current
     if (!host || !source) {
@@ -681,8 +768,9 @@ export function usePaperSelectionTranslation({
     }
     const translationEnabled = Boolean(status && status.enabled)
     const dictionaryAvailable = Boolean(dictionaryStatus?.available)
-    if (!SENTENCE_ANALYSIS_ENABLED && status === undefined && dictionaryStatus === undefined) return
-    if (!SENTENCE_ANALYSIS_ENABLED && !translationEnabled && !dictionaryAvailable) {
+    const analysisOffered = SENTENCE_ANALYSIS_ENABLED || hasLongSentences
+    if (!analysisOffered && status === undefined && dictionaryStatus === undefined) return
+    if (!analysisOffered && !translationEnabled && !dictionaryAvailable) {
       if (status === undefined || dictionaryStatus === undefined) return
       if (phase !== 'idle') close()
       return
@@ -724,7 +812,7 @@ export function usePaperSelectionTranslation({
         }]
       }
     }
-    const analysisEligible = SENTENCE_ANALYSIS_ENABLED && analysisButtonEligible(source, consumption, segments)
+    const analysisEligible = analysisOf(segments) !== null || (SENTENCE_ANALYSIS_ENABLED && analysisButtonEligible(source, consumption, segments))
     const phraseProbe = !word && Boolean(dictionaryStatus?.phrasesAvailable)
       && (segments.length > 1 || /\S\s+\S/.test(segments[0].selectedText))
     const preferredAction = chooseAction({
@@ -810,7 +898,7 @@ export function usePaperSelectionTranslation({
       void runLookup(opened)
       return
     }
-  }, [clearSenseTimer, close, consumption, dictionaryStatus, hostRef, paperId, phase, runLookup, source, status, resetCopy])
+  }, [analysisOf, clearSenseTimer, close, consumption, dictionaryStatus, hasLongSentences, hostRef, paperId, phase, runLookup, source, status, resetCopy])
 
   const shownSense = useMemo<DictionarySenseState>(() => {
     if (dictionaryResult?.optionClass) return { status: 'unavailable', message: '' }
@@ -912,7 +1000,10 @@ export function usePaperSelectionTranslation({
           return
         }
         gate.cancelPending()
+        // 从句尾的荧光笔打开的，关了焦点还给它。
+        const mark = phaseRef.current === 'sentence-analysis' ? analysisMarkRef.current : null
         dismissSelection()
+        if (mark?.isConnected) focusCardAnchor(mark, true)
       }
       if (
         event.key === 'Enter'
@@ -999,6 +1090,12 @@ export function usePaperSelectionTranslation({
   const openSentenceAnalysis = useCallback(() => {
     const current = snapshotRef.current
     if (!current || !source) return
+    const premade = analysisOf(current.segments)
+    if (premade !== null) {
+      openAnalysis(premade)
+      return
+    }
+    analysisMarkRef.current = null
     const generation = generationRef.current + 1
     generationRef.current = generation
     analysisAbortRef.current?.abort()
@@ -1063,7 +1160,7 @@ export function usePaperSelectionTranslation({
       setAnalysisError(error instanceof SentenceAnalysisRequestError ? error.message : '分析失败：模拟数据加载出错。点重试再试一次')
       setLiveMessage('分析失败')
     })
-  }, [consumption, hostRef, source])
+  }, [analysisOf, consumption, hostRef, openAnalysis, source])
 
   const otter = dictionaryResult?.otter
   const otterSenseId = dictionaryResult?.otterSenseId ?? (sense.status === 'otter' ? sense.senseId : null)
@@ -1170,7 +1267,7 @@ export function usePaperSelectionTranslation({
               {!nameOnly && notebook}
             </> : notebook}
             menu={<Menu label="更多查词操作" className="otter-menu" triggerSize="sm" items={[
-              ...(SENTENCE_ANALYSIS_ENABLED && snapshot.analysisEligible
+              ...(snapshot.analysisEligible
                 ? [{ key: 'analyze', label: '分析所在句', onSelect: openSentenceAnalysis, restoreFocus: false }] : []),
               ...(onReport && reportGroupId ? [{ key: 'report', label: '报告这里有错', restoreFocus: false,
                 onSelect: (_event: unknown, trigger: HTMLButtonElement | null) => {
@@ -1214,7 +1311,7 @@ export function usePaperSelectionTranslation({
         onLookup={openLookup}
         phrases={sentencePhrases}
         showTranslate={Boolean(status?.enabled)}
-        showAnalyze={SENTENCE_ANALYSIS_ENABLED && snapshot.analysisEligible && (phase === 'toolbar' || phase === 'lookup')}
+        showAnalyze={snapshot.analysisEligible && (phase === 'toolbar' || phase === 'lookup')}
         analyzeLabel={snapshot.word ? '分析所在句' : '分析此句'}
         onAnalyze={openSentenceAnalysis}
         onReport={canReportSelection ? reportSelection : undefined}
@@ -1228,7 +1325,7 @@ export function usePaperSelectionTranslation({
             rejectReason={analysisReject}
             errorMessage={analysisError}
             onRetry={openSentenceAnalysis}
-            onClose={dismissSelection}
+            onClose={closeAnalysis}
             onAnnounce={setLiveMessage}
             bindEscapeRef={analysisEscapeRef}
             textSize={paperTextSize(analysisRange || snapshot.range)}
@@ -1262,7 +1359,7 @@ export function usePaperSelectionTranslation({
     document.body,
   ) : null
   return {
-    overlay: <>{overlay}{sheet}</>,
+    overlay: <>{overlay}{sheet}{longSentenceMarks}</>,
     dictionaryPanel: fullEntryOpen && otter ? (
       <aside className="paper-browse-lecture-panel otter-panel" aria-label="完整词条">
         <DictionaryEntry density="full" entry={otter} verdict={verdict} senseId={otterSenseId} leadSenseId={leadSenseId} nameMark={nameMark} surface={surface} onClose={() => {
@@ -1272,6 +1369,16 @@ export function usePaperSelectionTranslation({
       </aside>
     ) : null,
     closeDictionaryPanel: () => dismissSelection(),
+    /** 这一篇现在能看分析的长难句有几句；0 就不出「长难句」开关。 */
+    longSentenceCount: (groupId: string) => longSentences.filter(({ placed }) => placed.groupId === groupId).length,
+    /** 这一处落在哪一句有分析的长难句里；没有就是 null。 */
+    analysisAt: (range: Range) => {
+      const host = hostRef.current
+      const segments = source && host ? mapDomRangeToSegments(range, source, host) : null
+      return segments ? analysisOf(segments) : null
+    },
+    /** 打开那一句的分析卡；打不开（换了卷、答案还没显）返回 false。 */
+    openAnalysis: (id: string) => openAnalysis(id),
     /** 词卡、译文、工具条有一样开着。 */
     cardOpen: phase !== 'idle',
     /** 选区来源：小卡对位和查词用同一份叶子。 */

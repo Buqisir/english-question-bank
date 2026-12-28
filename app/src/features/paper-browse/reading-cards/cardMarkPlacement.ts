@@ -7,13 +7,17 @@ import {
 } from '../../../../../shared/paper-selection/domSelectors.mjs'
 import type { PlacedReadingCard } from '../../../../../shared/reading-cards/cards.mjs'
 
-export type CardMarkSpot = {
-  placed: PlacedReadingCard
+/** 标记放在哪：哪个题组的哪一段，紧跟在第几个字后面。 */
+export type MarkPlace = Pick<PlacedReadingCard, 'groupId' | 'kind' | 'leafId' | 'leafStart' | 'end'>
+
+export type CardMarkSpot<P extends MarkPlace = PlacedReadingCard> = {
+  placed: P
   /** 这段在卷面上应该显示的文字（选区来源的叶子）。 */
   leafText: string
   host: HTMLElement
 }
 
+type AnySpot = CardMarkSpot<MarkPlace>
 /** head 是标记前面那个文字节点，headText 是切开后它该有的内容；tail 是切出来的后半段。 */
 type Mounted = { root: Element; text: string; head: Text; headText: string; tail: Text | null }
 
@@ -21,7 +25,7 @@ type Mounted = { root: Element; text: string; head: Text; headText: string; tail
 const bankLabel = (text: Element) => text.closest(OPTION_BANK_ITEM_SELECTOR)?.querySelector('.ps-option-label')?.textContent
   ?.trim().replace(/[.．、]$/u, '')
 
-function leafRoot(paper: Element, placed: PlacedReadingCard): Element | null {
+function leafRoot(paper: Element, placed: MarkPlace): Element | null {
   const card = [...paper.querySelectorAll('.paper-browse-group-card[data-paper-browse-anchor]')]
     .find(element => element.getAttribute('data-paper-browse-anchor') === placed.groupId)
   if (!card) return null
@@ -82,10 +86,20 @@ function rewritten({ head, headText }: Mounted, host: HTMLElement) {
   return head.nextSibling === host || !headText.startsWith(head.data)
 }
 
-export function createCardMarkPlacement(paper: Element, spots: readonly CardMarkSpot[]) {
-  const mounted = new Map<CardMarkSpot, Mounted>()
+/**
+ * 一张卷面上放着的全部标记，不管是哪一批放的。小卡和长难句常落在同一段，切的是同一个文字节点：
+ * 各记各的，收走一批时会把另一批切出来的那截字也带走。
+ */
+type Board = { spots: Set<AnySpot>; mounted: Map<AnySpot, Mounted> }
+const boards = new WeakMap<Element, Board>()
 
-  const lift = (spot: CardMarkSpot) => {
+export function createCardMarkPlacement(paper: Element, own: readonly AnySpot[]) {
+  const board = boards.get(paper) ?? { spots: new Set(), mounted: new Map() }
+  boards.set(paper, board)
+  const { spots, mounted } = board
+  for (const spot of own) spots.add(spot)
+
+  const lift = (spot: AnySpot) => {
     const before = spot.host.previousSibling
     const tail = mounted.get(spot)?.tail
     // 切开的两半合回原来那个文字节点。不用 normalize()：它会连 React 自己相邻的文字节点一起并掉。
@@ -93,12 +107,18 @@ export function createCardMarkPlacement(paper: Element, spots: readonly CardMark
       // 不用 +=：那等于整段重写，落在这段上的高亮会全没。
       before.appendData(tail.data)
       tail.remove()
+      // 这截字后面还跟着别的标记：它前面现在是合好的这一段。
+      for (const state of mounted.values()) {
+        if (state.head !== tail && state.head !== before) continue
+        state.head = before
+        state.headText = before.data
+      }
     }
     spot.host.remove()
     mounted.delete(spot)
   }
 
-  const place = (spot: CardMarkSpot) => {
+  const place = (spot: AnySpot) => {
     const root = leafRoot(paper, spot.placed)
     if (!root) return
     const text = root.textContent ?? ''
@@ -137,7 +157,9 @@ export function createCardMarkPlacement(paper: Element, spots: readonly CardMark
     },
     release() {
       // 倒着合：同一段里后放的那张切的是先放那张留下的半段。
-      for (const spot of [...mounted.keys()].reverse()) lift(spot)
+      const gone = new Set(own)
+      for (const spot of [...mounted.keys()].reverse()) if (gone.has(spot)) lift(spot)
+      for (const spot of own) spots.delete(spot)
     },
   }
 }

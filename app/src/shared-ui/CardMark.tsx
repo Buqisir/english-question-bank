@@ -8,12 +8,14 @@
  * - 大小跟着正文字号（em），投屏和缩放不用另写；选不中、复制不带；打印不出。
  * - 点它只开卡：指针、单击、双击都不往外冒，不触发点题、选题组。
  *
+ * 默认是阅读小卡的图标；句尾的长难句标记（BUB-723）换成荧光笔，规矩一样。
+ *
  * 卷面由 PaperSurface 渲染，这里不改它：页面用 createCardMarkHost() 建一个空壳插进正文，再把 <CardMark host> 挂上去。
  */
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type ComponentType } from 'react'
 import { createPortal } from 'react-dom'
-import { NoteCard } from '../icons'
+import { NoteCard, type EqbIconProps } from '../icons'
 import './cardMark.css'
 
 export type CardMarkProps = {
@@ -21,13 +23,14 @@ export type CardMarkProps = {
   /** 读屏名：类别 + 词组。 */
   label: string
   open: boolean
+  icon?: ComponentType<EqbIconProps>
   /** keyboard：键盘打开的卡不带动效。 */
   onToggle: (input: { keyboard: boolean }) => void
 }
 
 const SWALLOWED = ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'dblclick', 'keyup'] as const
 
-export function CardMark({ host, label, open, onToggle }: CardMarkProps) {
+export function CardMark({ host, label, open, icon: Icon = NoteCard, onToggle }: CardMarkProps) {
   const toggleRef = useRef(onToggle)
   useEffect(() => { toggleRef.current = onToggle })
 
@@ -57,5 +60,5 @@ export function CardMark({ host, label, open, onToggle }: CardMarkProps) {
     }
   }, [host])
 
-  return createPortal(<NoteCard size={14} variant={open ? 'fill' : 'line'} aria-hidden />, host)
+  return createPortal(<Icon size={14} variant={open ? 'fill' : 'line'} aria-hidden />, host)
 }

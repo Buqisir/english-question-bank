@@ -41,6 +41,8 @@ export const listeningRecLabelsDir = process.env.QUESTION_BANK_LISTENING_REC_ROO
 export const connectedSpeechDir = path.join(listeningRecLabelsDir, 'connected-speech')
 // 阅读小卡（BUB-647）：离线写好按卷上传，含考题词句，不进 git。同在 listening-rec 下，随整目录备份。
 export const readingCardsDir = process.env.QUESTION_BANK_READING_CARDS_ROOT || path.join(listeningRecLabelsDir, 'reading-cards')
+// 预制的长难句分析（BUB-723）：同上，离线写好按卷上传，含考题原句，不进 git。
+export const longSentencesDir = process.env.QUESTION_BANK_LONG_SENTENCES_ROOT || path.join(listeningRecLabelsDir, 'long-sentences')
 // 教材单元包（BUB-385）：预制好的只读文件，导题账号按单元上传；含真题原句和译文，不进 git（仓库公开）。
 // 默认放在听力推荐标签目录的子目录里，scripts/backup-to-r2.sh 整目录 rclone copy listening-rec，已覆盖。
 export const unitPackDir = process.env.QUESTION_BANK_UNIT_PACK_ROOT || path.join(listeningRecLabelsDir, 'unit-pack')

@@ -10,8 +10,9 @@ import { bindCardMarkTouch, createCardMarkHost } from '../../../shared-ui/cardMa
 import { paintTextBefore } from '../selection/focusWord.ts'
 import { focusCardAnchor } from './cardAnchor.ts'
 import { fetchPicturesNearby } from './cardPicturesAhead.ts'
-import { createCardMarkPlacement, type CardMarkSpot } from './cardMarkPlacement.ts'
+import type { CardMarkSpot } from './cardMarkPlacement.ts'
 import { loadCardTitleFont } from './cardTitleFont.ts'
+import { useMarksInPaper } from './useMarksInPaper.ts'
 import { ReadingCardView, type ReadingCardAnswerState } from './ReadingCardView.tsx'
 
 const NARROW = '(max-width: 640px)'
@@ -27,25 +28,6 @@ const NO_SPOTS: readonly CardMarkSpot[] = []
 /** 标记落在选项里：选项可能就是答案，讲评打开、答案显出来之前不放。 */
 const inOption = ({ placed }: CardMarkSpot) => placed.kind === 'option' || placed.kind === 'option-bank'
 const questionOfOption = ({ placed }: CardMarkSpot) => (placed.kind === 'option' ? placed.leafId.slice(0, placed.leafId.lastIndexOf(':')) : null)
-
-/** 把这几个标记放进正文，正文被改写就补回来。 */
-function useMarksInPaper(paper: HTMLElement | null, spots: readonly CardMarkSpot[]) {
-  useLayoutEffect(() => {
-    if (!paper || !spots.length) return undefined
-    const placement = createCardMarkPlacement(paper, spots)
-    placement.sync()
-    // 微任务里跑，赶在画出来之前；自己插入引起的那次回调查一遍就返回。
-    const observer = new MutationObserver(() => {
-      placement.sync()
-      observer.takeRecords()
-    })
-    observer.observe(paper, { childList: true, characterData: true, subtree: true })
-    return () => {
-      observer.disconnect()
-      placement.release()
-    }
-  }, [paper, spots])
-}
 
 type OpenCard = { card: ReadingCard; anchor: HTMLElement; instant: boolean }
 

@@ -807,7 +807,7 @@ check('收短 only ever shortens, keeps the trunk whole and leaves nothing point
   check('还原不许丢掉否定，否定的强调句不说「去掉以后照样完整」', validateSentenceAnalysis(reversed).errors?.some((error) => error.code === 'RESTORE_MEANING')
     && rule(31, 'cleft') === '强调句型，否定的是 the dictionary', rule(31, 'cleft'))
   const long = structuredClone(trial[62])
-  long.crux.textZh = '难'.repeat(LIMITS.noteLine + 1)
+  long.crux.textZh = '难'.repeat(LIMITS.cruxLine + 1)
   const astray = structuredClone(trial[62])
   astray.crux.spans = [{ start: 0, end: 999 }]
   check('「难点」那一句写长了、指到句子外面都不收', !validateSentenceAnalysis(long).ok && !validateSentenceAnalysis(astray).ok)

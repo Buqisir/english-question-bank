@@ -537,6 +537,7 @@ const registry = {
   'scripts/verify-paper-translation-routes.mjs',
   'scripts/verify-paper-selection-browser.mjs',
   'scripts/verify-reading-cards.mjs',
+  'scripts/verify-long-sentences.mjs',
   'scripts/verify-sentence-analysis-contract.mjs',
   'scripts/verify-sentence-analysis-server.mjs',
   'scripts/verify-sentence-analysis-interaction.mjs',

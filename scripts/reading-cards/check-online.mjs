@@ -4,8 +4,10 @@
 // 返修重发后自动跑一遍（repair.mjs、review.mjs soft-publish）。那句话没变的卡页面自己会跟过去（shared/reading-cards/cards.mjs），
 // 这里列出来的是跟不过去的：词组或它那句话改了，卡上的解释可能也不对了，要人看过再改卡、用 build.mjs 重新对位上传。
 // 全对得上退出 0，有对不上的退出 1，没查成退出 2。
+// 同一趟也查预制的长难句（BUB-723）：原文改了用词的那几句列出来，没有长难句的卷不提。
 // 只放命令行；判断在 online-cards.mjs，别的脚本引用那边。
 import { onlineSession } from '../import-pipeline/lib-done-sheet-read.mjs'
+import { checkOnlineLongSentences, longSentenceReport } from '../long-sentences/online.mjs'
 import { checkOnlineCards, reportOf } from './online-cards.mjs'
 
 const papers = process.argv.slice(2)
@@ -17,6 +19,10 @@ try {
     const result = await checkOnlineCards(paper, get)
     console.log(reportOf(result))
     if (result.missing.length) process.exitCode = 1
+    const long = await checkOnlineLongSentences(paper, get)
+    if (!long) continue
+    console.log(longSentenceReport(long))
+    if (long.missing.length) process.exitCode = 1
   }
 } catch (error) {
   console.error(error.message)

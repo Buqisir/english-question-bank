@@ -347,7 +347,7 @@ export function validateSentenceAnalysis(value) {
     else {
       for (const key of Object.keys(value.crux)) if (!CRUX_FIELDS.has(key)) push('UNKNOWN_FIELD', `crux.${key}`, `unexpected field ${key}`)
       if (typeof value.crux.textZh !== 'string' || !value.crux.textZh.trim()) push('CRUX', 'crux.textZh', 'crux needs one line of text')
-      else if (lineWidth(value.crux.textZh) > LIMITS.noteLine) push('SIZE_LIMIT', 'crux.textZh', 'crux must fit one line')
+      else if (lineWidth(value.crux.textZh) > LIMITS.cruxLine) push('SIZE_LIMIT', 'crux.textZh', 'crux must fit two lines')
       checkSpans(value.crux.spans, tokenCount, 'crux.spans', push)
     }
   }

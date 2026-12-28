@@ -14,7 +14,7 @@ const { createElement } = require('react')
 const { renderToStaticMarkup } = require('react-dom/server')
 const { chromium } = require('playwright')
 // 反白：选中态有自己的实心图（design/icon-system-v2-2026-11-02/selected.md，Owner 2026-12-27）。加一枚就在这里登记。
-const SOLID = ['armchair', 'book-open', 'eye', 'folder', 'headphones', 'info-circle', 'list', 'maximize', 'note-card', 'notebook', 'otter-dictionary', 'palette', 'paper', 'paper-download', 'paper-x', 'papers', 'pause-circle', 'pin', 'presentation', 'refresh-cw', 'settings', 'sliders', 'star', 'target', 'volume']
+const SOLID = ['armchair', 'book-open', 'eye', 'folder', 'headphones', 'info-circle', 'list', 'maximize', 'note-card', 'notebook', 'otter-dictionary', 'palette', 'paper', 'paper-download', 'paper-x', 'papers', 'pause-circle', 'pin', 'presentation', 'refresh-cw', 'sentence-analysis', 'settings', 'sliders', 'star', 'target', 'volume']
 // 有反白图的图标把两张都画出来、一张透明（淡过去，Owner 2026-12-27）；下面只量看得见的那张。
 const shownFace = (markup) => markup.replace(/<g class="eqb-icon-face" opacity="(\d)">(.*?)<\/g>/g, (_, opacity, inner) => opacity === '1' ? inner : '')
 const files = (await readdir(join(root, 'app/src/icons/generated'))).filter((file) => file.endsWith('.tsx'))
@@ -467,8 +467,8 @@ try {
       return false
     }
     const found = {}
-    // 讲评的黑板在人那一侧是敞开的，量外形前先替它合上。
-    const closing = { presentation: '<path d="M12.5 3.5V15H17.25"/>' }
+    // 讲评的黑板在人那一侧是敞开的，荧光笔的笔杆伸到画面外、上端是敞开的，量外形前先替它们合上。
+    const closing = { presentation: '<path d="M12.5 3.5V15H17.25"/>', 'sentence-analysis': '<path d="M11.95 3.05L18.95 10.05"/>' }
     for (const [name, lineMarkup, solidMarkup] of pairs) {
       const [line, solid] = [await inkOf(lineMarkup), await inkOf(solidMarkup)]
       const shape = shapeOf(closing[name] ? await inkOf(lineMarkup + closing[name]) : line)

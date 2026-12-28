@@ -79,6 +79,8 @@ import { createConnectedSpeechStore } from './listening-connected-speech/store.m
 import { createConnectedSpeechRoutes } from './listening-connected-speech/routes.mjs'
 import { createReadingCardsStore } from './reading-cards/store.mjs'
 import { createReadingCardsRoutes } from './reading-cards/routes.mjs'
+import { createLongSentencesStore } from './long-sentences/store.mjs'
+import { createLongSentencesRoutes } from './long-sentences/routes.mjs'
 import { createUnitPackRoutes } from './unit-pack/routes.mjs'
 import { createListeningEdgeStore, listeningEdgesDir } from './listening-edges/store.mjs'
 import { createListeningRenditionStore, renditionForAssetPath } from './listening-renditions/store.mjs'
@@ -124,7 +126,7 @@ import { createClientLogRoutes } from './improvement-log/clientLog.mjs'
 import {
   rootDir, DEPLOYED_RELEASE, exportDir, paperAssetsDir, userSpaceFilesDir, importReviewFilesRoot, similarVectorsDir,
   searchPhrasesDir, similarFeedbackLogDir, searchQueryLogDir, improvementLogDir, vectorHealthStateFile,
-  listeningRecLabelsDir, connectedSpeechDir, readingCardsDir, listeningRenditionsDir, listeningOpusEnabled,
+  listeningRecLabelsDir, connectedSpeechDir, readingCardsDir, longSentencesDir, listeningRenditionsDir, listeningOpusEnabled,
   listeningDictationCacheDir, similarPassagesEngine, listeningTopicEngine, vocabularyAppOrigin,
 } from './config.mjs'
 import { sendJson, readJsonBody } from './http.mjs'
@@ -267,6 +269,7 @@ const groupSearchIndexStore = createGroupSearchIndexStore({ paperAssetsDir, sear
 const groupSearchRateLimiter = createGroupSearchRateLimiter({ perMinute: 60 })
 const connectedSpeechStore = createConnectedSpeechStore({ paperAssetsDir, dir: connectedSpeechDir })
 const readingCardsStore = createReadingCardsStore({ paperAssetsDir, dir: readingCardsDir })
+const longSentencesStore = createLongSentencesStore({ paperAssetsDir, dir: longSentencesDir })
 const listeningRenditionStore = createListeningRenditionStore({ dir: listeningRenditionsDir, enabled: listeningOpusEnabled })
 // 听力每句从哪放到哪（BUB-669）：按录音里的停顿算好落盘，可删可重建，不在备份范围里。
 const listeningEdges = createListeningEdgeStore({ paperAssetsDir, cacheDir: listeningEdgesDir(rootDir), blockedBy: () => listeningEdgesBlockedBy() })
@@ -381,6 +384,7 @@ serverContext.searchPhraseStore = searchPhraseStore
 serverContext.listeningTopicEngine = listeningTopicEngine
 serverContext.connectedSpeechStore = connectedSpeechStore
 serverContext.readingCardsStore = readingCardsStore
+serverContext.longSentencesStore = longSentencesStore
 serverContext.unitPackStore = unitPackStore
 serverContext.listeningRenditionStore = listeningRenditionStore
 serverContext.listeningEdges = listeningEdges
@@ -484,6 +488,7 @@ export const serverRoutes = [
   ...createListeningTodayRoutes(),
   ...createConnectedSpeechRoutes(),
   ...createReadingCardsRoutes(),
+  ...createLongSentencesRoutes(),
   ...createUnitPackRoutes(),
   ...createListeningRenditionRoutes(),
   ...createMemberReportRoutes(),

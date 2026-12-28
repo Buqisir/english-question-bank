@@ -37,7 +37,8 @@ export function bindCardMarkTouch(root: HTMLElement): () => void {
       if (!nearest || distance < nearest.distance) nearest = { host, distance }
     }
     if (!nearest) return
-    event.stopPropagation()
+    // 小卡和长难句各绑一次：点一下只算一次。
+    event.stopImmediatePropagation()
     nearest.host.click()
   }
   root.addEventListener('pointerdown', onDown, true)

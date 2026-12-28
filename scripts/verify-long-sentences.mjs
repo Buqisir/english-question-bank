@@ -1,0 +1,274 @@
+#!/usr/bin/env node
+// verify-resource: browser-render
+// Verification: 预制的长难句分析 (BUB-723). Runs the store / route / matching tests, then mounts the real selection hook on a
+// fixture paper in Chromium: the pen after each long sentence, the card it opens, the hold on the paper, answers never early.
+import { spawnSync } from 'node:child_process'
+import { mkdirSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import { DatabaseSync } from 'node:sqlite'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { createServer } from '../app/node_modules/vite/dist/node/index.js'
+import { createCanonicalConsumerRuntime } from '../server/paper-canonical/consumerRuntime.mjs'
+import { passageFingerprint } from '../shared/content-fingerprint/fingerprint.mjs'
+import { buildSelectionSourceFromConsumption } from '../shared/paper-selection/sourceProjection.mjs'
+import { compileFixture } from '../shared/sentence-analysis/compileFixture.mjs'
+import { packAnalysis } from '../shared/sentence-analysis/premade.mjs'
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const unit = spawnSync(process.execPath, ['--test', path.join(root, 'server/long-sentences/longSentences.test.mjs'),
+  path.join(root, 'scripts/long-sentences/build.test.mjs')], { cwd: root, stdio: 'inherit' })
+if (unit.status !== 0) process.exit(unit.status ?? 1)
+
+const { chromium } = createRequire(new URL('../app/package.json', import.meta.url))('playwright')
+let passed = 0
+let failed = 0
+function check(name, condition, details = '') {
+  if (condition) { passed += 1; console.log(`PASS ${name}`) } else { failed += 1; console.error(`FAIL ${name}${details === '' ? '' : `\n  ${JSON.stringify(details)}`}`) }
+}
+
+const paperId = 'paper-2022-ii'
+const store = new URL('../test-fixtures/paper-canonical/publications/ticket-32-remaining-v1/store/', import.meta.url)
+const db = new DatabaseSync(new URL('publication.sqlite', store).pathname, { readOnly: true })
+const consumption = createCanonicalConsumerRuntime({ rootDir: store.pathname, db }).load({ paperId, consumerId: 'screen', version: 'v1' })
+db.close()
+const source = buildSelectionSourceFromConsumption(consumption)
+const [READING, FILL] = ['group-2022-ii-reading-b', 'group-2022-ii-grammar-fill']
+const paragraphs = source.streams.flatMap(stream => stream.leaves.filter(leaf => leaf.kind === 'paragraph' && [READING, FILL].includes(stream.groupId))
+  .map(leaf => ({ groupId: stream.groupId, id: leaf.id, text: stream.text.slice(leaf.start, leaf.end) })))
+const premade = (id, text, subject, predicate, shown) => ({ id, text, ...(shown ? { shown } : {}), analysis: packAnalysis(compileFixture({ id, sentenceText: text, roots: ['c0'], translationZh: '译文。', units: [
+  { id: 'c0', quote: text, form: 'clause' },
+  { id: 's', quote: subject, occurrence: 1, role: 'subject', form: 'phrase', layer: 'c0', parent: 'c0', zh: ['译文'] },
+  { id: 'p', quote: predicate, role: 'predicate', form: 'verb-group', layer: 'c0', parent: 'c0' },
+], relations: [{ id: 'r1', kind: 'subject-predicate', from: 's', to: ['p'] }] }, { id })) })
+const NEW = 'His father frequently amused the boy with a tablet computer which was loaded with colorful pictures that come alive when you poke them.'
+const FACE = 'I’ve spent little time in front of a camera, since I have a face made for radio.'
+const SLIPPED = 'When he looked down, he accidentally slipped and fell over the edge.'
+const sentences = [
+  // 引号改直：卷面返修只动标点时照样对得上。
+  premade('a1', NEW, 'His father', 'amused'), premade('a2', FACE.replace('’', "'"), 'I', 'spent'),
+  premade('b1', SLIPPED, 'he', 'slipped', SLIPPED.replace('accidentally', '__60__ (accidental)')),
+  premade('gone', 'This sentence was edited after its analysis was written.', 'This sentence', 'was edited'),
+]
+const card = { id: 'c1', category: '百科', title: '平板电脑', concept: '说明', here: '说明', questionNo: null, testsThis: false, groupId: READING, leafKind: 'paragraph',
+  textHash: passageFingerprint(paragraphs.find(item => item.text.includes(NEW)).text), anchor: 'tablet computer', nth: 0 }
+
+const src = file => JSON.stringify(`/@fs/${root}/app/src/${file}`)
+const harness = `
+import React, { useRef, useState } from 'react'
+import { createRoot } from 'react-dom/client'
+import { usePaperSelectionTranslation } from ${src('features/paper-browse/selection/usePaperSelectionTranslation.tsx')}
+import { useReadingCards } from ${src('features/paper-browse/reading-cards/useReadingCards.tsx')}
+import ${src('shared-ui/tokens.css')}
+import ${src('shared-ui/motion.css')}
+const { paperId, consumption, paragraphs, groups } = window.__fixture
+const h = React.createElement
+window.__log = []
+const holdPaper = who => window.__log.push('hold ' + who), releasePaper = who => window.__log.push('release ' + who)
+function Fixture() {
+  const hostRef = useRef(null)
+  const [state, setState] = useState({ on: true, cards: true, answers: false, tick: '' })
+  window.__set = patch => setState(current => ({ ...current, ...patch }))
+  const answersShown = () => state.answers
+  const selection = usePaperSelectionTranslation({ paperId, consumption, hostRef, longOn: state.on, answersShown, holdPaper, releasePaper })
+  window.__selection = selection
+  const cards = useReadingCards({ paperId, source: selection.source, hostRef, enabled: true, marksShown: state.cards, wordCardOpen: selection.cardOpen, projector: false,
+    questionIdOf: () => null, answerState: () => 'closed', optionAnswersShown: () => false, onOpenLecture: () => {}, onOpen: selection.closeDictionaryPanel })
+  return h(React.Fragment, null,
+    h('button', { id: 'before' }, '前面的键'),
+    h('div', { ref: hostRef, onClick: () => window.__log.push('paper click') }, groups.map(groupId =>
+      h('div', { key: groupId, className: 'paper-browse-group-card', 'data-paper-browse-anchor': groupId }, paragraphs.filter(item => item.groupId === groupId).map(item =>
+        h('p', { key: item.id, 'data-paper-paragraph-id': item.id }, state.tick && item.text.includes('His father') ? [item.text.slice(0, 40), h('b', { key: 'b' }, item.text.slice(40, 60)), item.text.slice(60)] : item.text))))),
+    h('output', { id: 'counts' }, groups.map(selection.longSentenceCount).join()),
+    selection.overlay, cards.overlay)
+}
+createRoot(document.getElementById('root')).render(h(Fixture))
+`
+const html = `<!doctype html><html lang="zh"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width" /><style>body{font:17px/1.7 serif;margin:40px;max-width:640px}</style></head><body><div id="root"></div>
+<script>window.__fixture = ${JSON.stringify({ paperId, consumption, paragraphs, groups: [READING, FILL] }).replaceAll('<', '\\u003c')}</script><script type="module" src="/__long.js"></script></body></html>`
+const vite = await createServer({
+  root: path.join(root, 'app'), logLevel: 'error', appType: 'custom', server: { host: '127.0.0.1', port: 0, fs: { allow: [root] } },
+  plugins: [{
+    name: 'long-sentences-harness', enforce: 'pre',
+    resolveId: id => (id === '/__long.js' ? '\0long' : undefined),
+    load: id => (id === '\0long' ? harness : undefined),
+    configureServer(server) {
+      server.middlewares.use((request, response, next) => {
+        if (request.url !== '/__long') return next()
+        void server.transformIndexHtml(request.url, html).then(page => {
+          response.setHeader('content-type', 'text/html; charset=utf-8')
+          response.end(page)
+        }, next)
+      })
+    },
+  }],
+})
+await vite.listen()
+const url = `http://127.0.0.1:${vite.httpServer.address().port}/__long`
+const browser = await chromium.launch({ headless: true, channel: 'chromium' })
+const shots = process.env.SHOTS
+if (shots) mkdirSync(shots, { recursive: true })
+
+const PEN = '.long-sentence-mark'
+const CARD = '.paper-sentence-analysis'
+async function openPage(options, { status = 200 } = {}) {
+  const page = await browser.newPage(options)
+  page.on('pageerror', error => check('no page error', false, error.message))
+  await page.route('**/api/**', route => {
+    const { pathname } = new URL(route.request().url())
+    if (pathname === '/api/long-sentences') return route.fulfill(status === 200 ? { json: { paperId, sentences } } : { status, body: '{}' })
+    if (pathname === '/api/reading-cards') return route.fulfill({ json: { paperId, cards: [card] } })
+    return route.fulfill({ status: 404, json: {} })
+  })
+  await page.goto(url)
+  await page.waitForSelector('#counts')
+  return page
+}
+const paperText = page => page.evaluate(() => [...document.querySelectorAll('[data-paper-paragraph-id]')].map(el => el.textContent).join('\n'))
+const before = page => page.evaluate(selector => [...document.querySelectorAll(selector)].map(mark => {
+  const range = document.createRange()
+  range.setStart(mark.closest('p'), 0)
+  range.setEndBefore(mark)
+  return range.toString().slice(-10)
+}), PEN)
+const lit = page => page.evaluate(() => [...(CSS.highlights.get('long-sentence') ?? [])].map(String).join('|'))
+const log = page => page.evaluate(() => window.__log.splice(0).join(','))
+const select = (page, quote) => page.evaluate(text => {
+  const walker = document.createTreeWalker(document.querySelector('.paper-browse-group-card'), NodeFilter.SHOW_TEXT)
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const at = node.data.indexOf(text)
+    if (at < 0) continue
+    getSelection().setBaseAndExtent(node, at, node, at + text.length)
+    return true
+  }
+  return false
+}, quote)
+const whole = paragraphs.map(item => item.text).join('\n')
+
+try {
+  const page = await openPage({ viewport: { width: 1000, height: 1100 }, deviceScaleFactor: shots ? 2 : 1 })
+  await page.waitForSelector(PEN)
+  check('a pen after each long sentence, none for the edited one, none where the blank is not answered yet', (await before(page)).join('|') === 'poke them.|for radio.', await before(page))
+  check('the paper text does not change', await paperText(page) === whole)
+  check('the count is what can be opened now', await page.locator('#counts').innerText() === '2,0')
+  const pens = page.locator(PEN)
+  await pens.nth(0).click()
+  await page.waitForSelector(CARD)
+  if (shots) await page.screenshot({ path: `${shots}/card.png` })
+  check('the pen opens the analysis at once, lights its sentence and holds the paper', await lit(page) === NEW && await log(page) === 'hold analysis'
+    && (await page.locator(CARD).getAttribute('data-sa-status')) === 'ok' && await pens.nth(0).getAttribute('aria-expanded') === 'true', [await lit(page), await page.locator(CARD).getAttribute('data-sa-status')])
+  check('the open pen is the solid one', await pens.nth(0).locator('.eqb-icon-face[opacity="1"] [fill="currentColor"]').count() > 0 && await pens.nth(1).locator('.eqb-icon-face[opacity="1"] [fill="currentColor"]').count() === 0)
+  await page.waitForTimeout(600)
+  check('late policies do not close it', await page.locator(CARD).count() === 1)
+  await page.evaluate(() => window.__set({ tick: 'x' }))
+  await page.waitForTimeout(80)
+  check('a React rewrite of that paragraph keeps text, pens and light', await paperText(page) === whole && (await before(page)).length === 2 && await lit(page) === NEW, await before(page))
+  await page.evaluate(() => window.__set({ tick: '' }))
+  await page.waitForTimeout(80)
+  check('and back', await paperText(page) === whole && (await before(page)).length === 2 && await lit(page) === NEW)
+  await pens.nth(0).click()
+  await page.waitForTimeout(80)
+  check('the same pen closes it and lets go of the paper', await page.locator(CARD).count() === 0 && await log(page) === 'release analysis' && await lit(page) === '')
+  await pens.nth(0).click()
+  await pens.nth(1).click()
+  check('another pen moves the card over', await page.locator(CARD).count() === 1 && await lit(page) === FACE && await pens.nth(0).getAttribute('aria-expanded') === 'false')
+  await page.mouse.click(900, 1000)
+  await page.waitForTimeout(80)
+  check('a click elsewhere closes it, and the next click on its pen opens it again', await page.locator(CARD).count() === 0)
+  await pens.nth(1).click()
+  check('…opens it again', await page.locator(CARD).count() === 1)
+  await page.keyboard.press('Escape')
+  await page.waitForTimeout(80)
+  check('Escape closes it and gives the focus back to the pen', await page.locator(CARD).count() === 0 && await page.evaluate(() => document.activeElement?.matches('.long-sentence-mark')))
+
+  // 键盘
+  await page.locator('#before').focus()
+  await pens.nth(0).focus()
+  await page.keyboard.press('Enter')
+  await page.waitForSelector(CARD)
+  check('from the keyboard the focus goes into the card', await page.evaluate(selector => Boolean(document.activeElement?.closest(selector)), CARD))
+  await page.keyboard.press('Escape')
+  await page.waitForTimeout(80)
+  check('and comes back', await page.evaluate(() => document.activeElement?.matches('.long-sentence-mark')))
+  await log(page)
+
+  // 小卡和长难句落在同一句
+  const both = async () => [await page.locator('.eqb-card-mark').count(), await paperText(page) === whole]
+  check('a card mark and a pen in one sentence', (await both()).join() === '3,true', await both())
+  for (const patch of [{ cards: false }, { cards: true }, { on: false }, { on: true }, { cards: false, on: false }, { cards: true, on: true }, { tick: 'x' }, { cards: false }, { tick: '' }, { cards: true }]) {
+    await page.evaluate(next => window.__set(next), patch)
+    await page.waitForTimeout(40)
+  }
+  check('switched on and off in any order, the text stays whole', (await both()).join() === '3,true' && (await before(page)).join('|') === 'poke them.|for radio.', [await both(), await before(page)])
+  await page.locator('.eqb-card-mark:not(.long-sentence-mark)').click()
+  await page.waitForSelector('.reading-card')
+  await pens.nth(0).click()
+  await page.waitForTimeout(120)
+  check('one card at a time', await page.locator('.reading-card').count() === 0 && await page.locator(CARD).count() === 1)
+  await page.keyboard.press('Escape')
+
+  // 选中
+  await page.evaluate(() => window.__set({ on: false }))
+  await page.waitForTimeout(80)
+  check('switch off: pens go, the count stays', await pens.count() === 0 && await page.locator('#counts').innerText() === '2,0')
+  await select(page, 'colorful pictures that come alive')
+  const analyse = page.getByRole('button', { name: '分析此句' })
+  await analyse.waitFor()
+  await analyse.click()
+  await page.waitForSelector(CARD)
+  check('part of a long sentence selected: the toolbar opens the same card, pens off or not', await lit(page) === NEW)
+  await page.keyboard.press('Escape')
+  await select(page, 'We journalists live in a new age')
+  await page.waitForTimeout(200)
+  check('nothing to offer on a sentence without an analysis', await analyse.count() === 0)
+  await page.evaluate(() => getSelection().removeAllRanges())
+
+  // 答案
+  const at = quote => page.evaluate(text => {
+    const p = [...document.querySelectorAll('[data-paper-paragraph-id]')].find(el => el.textContent.includes(text))
+    const node = p.firstChild, index = node.data.indexOf(text), range = document.createRange()
+    range.setStart(node, index); range.setEnd(node, index + text.length)
+    return window.__selection.analysisAt(range)
+  }, quote)
+  check('a sentence with a blank is not there before the answers are', await at('slipped and fell') === null && !(await page.evaluate(() => window.__selection.openAnalysis('b1'))))
+  await page.evaluate(() => window.__set({ answers: true, on: true }))
+  await page.waitForTimeout(80)
+  check('and is there once they are', await at('slipped and fell') === 'b1' && await page.locator('#counts').innerText() === '2,1' && await pens.count() === 3)
+  await page.evaluate(() => window.__selection.openAnalysis('b1'))
+  await page.waitForSelector(CARD)
+  check('its card shows the filled sentence', (await page.locator(CARD).innerText()).replace(/\s+/gu, ' ').includes('accidentally'))
+  await page.evaluate(() => window.__set({ answers: false }))
+  await page.waitForTimeout(80)
+  check('answers put away: the card goes with them', await page.locator(CARD).count() === 0 && await pens.count() === 2)
+  await page.emulateMedia({ media: 'print' })
+  check('nothing on paper', await pens.nth(0).evaluate(el => getComputedStyle(el).display) === 'none')
+  await page.close()
+
+  const phone = await openPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: shots ? 2 : 1 })
+  await phone.waitForSelector(PEN)
+  await phone.locator(PEN).first().evaluate(el => el.scrollIntoView({ block: 'center' }))
+  // 开卡会把卷面往上让一点，每次点之前重新量。
+  const near = () => phone.locator(PEN).first().evaluate(el => {
+    const box = el.firstElementChild.getBoundingClientRect()
+    return [box.left + box.width / 2 + 6, box.top - 8]
+  })
+  await phone.touchscreen.tap(...await near())
+  await phone.waitForSelector(CARD)
+  await phone.waitForTimeout(300)
+  if (shots) await phone.screenshot({ path: `${shots}/phone.png` })
+  check('phone: a tap next to the pen opens it once', await phone.locator(CARD).count() === 1)
+  await phone.touchscreen.tap(...await near())
+  await phone.waitForTimeout(200)
+  check('phone: the same tap closes it', await phone.locator(CARD).count() === 0)
+  await phone.close()
+
+  const none = await openPage({ viewport: { width: 1000, height: 800 } }, { status: 500 })
+  await none.waitForTimeout(300)
+  check('nothing loaded: the paper is as before', await none.locator(PEN).count() === 0 && await none.locator('#counts').innerText() === '0,0')
+  await none.close()
+} finally {
+  await browser.close()
+  await vite.close()
+}
+console.log(`${passed} passed, ${failed} failed`)
+process.exit(failed ? 1 : 0)
