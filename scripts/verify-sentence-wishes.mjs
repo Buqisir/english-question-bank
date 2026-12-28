@@ -163,7 +163,8 @@ async function open(name, viewport, { mine = [], status = 200, reports = [], wri
   return { page, settle, goTo, spot, lit, more, toast, calls, server, card: page.locator('.paper-sentence-analysis'), dock: page.locator('.paper-browse-group-dock'),
     lecture: page.locator('.paper-browse-lecture-panel'),
     says: text => page.locator('.eqb-toast', { hasText: text }).waitFor({ timeout: 4000 }).then(() => true, () => false),
-    shot: id => shots && page.screenshot({ path: `${shots}/${name}-${id}.png` }), done: () => context.close() }
+    // 等提示淡入停稳了再截。
+    shot: async id => { if (!shots) return; await page.waitForTimeout(500); await page.screenshot({ path: `${shots}/${name}-${id}.png` }) }, done: () => context.close() }
 }
 const head = sentence => sentence.sentence.slice(0, 24)
 
@@ -295,7 +296,7 @@ async function desktop() {
 
 async function toolbar() {
   const t = await open('工具条', { width: 1470, height: 801 })
-  const { page, spot, calls, server, says, shot } = t
+  const { page, spot, calls, server, says, shot, lit } = t
   await t.settle()
   await t.goTo(READING)
   await t.dock.getByRole('button', { name: /^长难句/u }).waitFor()
@@ -321,10 +322,12 @@ async function toolbar() {
   await spot(NEW.slice(0, 40), { select: true })
   await page.waitForTimeout(300)
   check('已经有分析的是「分析此句」，不是「想看」', await ask.count() === 0 && await bar.getByRole('button', { name: '分析此句' }).count() === 1)
-  await spot(SECOND.sentence, { select: true })
+  await spot(SECOND.sentence.slice(0, 24), { select: true })
   await ask.waitFor()
   server.fail = 503
   await ask.click()
+  await page.waitForTimeout(60)
+  check('只选了几个词，点完把记的整句亮出来', await lit('sentence-pick') === SECOND.sentence, await lit('sentence-pick'))
   check('没记下来：说清楚，能重试', await says('没记下来') && await page.getByRole('button', { name: '重试' }).count() === 1 && /想看这句的分析/u.test(await ask.innerText()))
   await shot('没记下来')
   server.fail = 429

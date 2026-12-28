@@ -8,12 +8,14 @@ import { ApiError } from '../../../services/httpClient.ts'
 import { Toast, type ToastAction } from '../../../shared-ui/Toast.tsx'
 import { useDelayedBusy } from '../../../shared-ui/useDelayedBusy.ts'
 import { errorCopy } from '../../shared/errorCopy'
-import type { MappedSegment } from '../selection/mapDomSelection'
+import { paintRange } from '../selection/focusWord'
+import { domRangeLocator, type MappedSegment } from '../selection/mapDomSelection'
 import { addWish, markWishSeen, readMyWishes, removeWish } from './sentenceWishesApi.ts'
 import { useSentencePick } from './useSentencePick.ts'
 import './sentenceWishes.css'
 
 const NOTE_MS = 5000
+const MARK_MS = 2500
 const NONE: readonly PickableSentence[] = []
 
 type Note = { message: string; kind: 'success' | 'info' | 'error'; action?: ToastAction }
@@ -158,6 +160,19 @@ export function useSentenceWishes({ paperId, source, hostRef, enabled, analyses,
       else void save(sentence)
     },
   })
+  // 工具条上选中的可能只是句中几个词，记的是整句：把整句亮一会儿，看得出记的是哪一句。
+  const [marked, setMarked] = useState<PickableSentence | null>(null)
+  useEffect(() => {
+    const host = hostRef.current
+    if (!marked || !host || !source) return undefined
+    const range = domRangeLocator(source, host)(marked.streamId, marked.start, marked.end)
+    const clear = range && paintRange('sentence-pick', range)
+    const timer = window.setTimeout(() => setMarked(null), MARK_MS)
+    return () => {
+      window.clearTimeout(timer)
+      clear?.()
+    }
+  }, [hostRef, marked, source])
   const active = picking !== null
   useEffect(() => {
     if (!active) return undefined
@@ -200,7 +215,9 @@ export function useSentenceWishes({ paperId, source, hostRef, enabled, analyses,
     },
     ask: (segments: readonly MappedSegment[]) => {
       const sentence = sentenceOf(segments)
-      if (sentence) void save(sentence, true)
+      if (!sentence) return
+      setMarked(sentence)
+      void save(sentence, true)
     },
   }
 }

@@ -167,6 +167,12 @@ for task in response["InvocationTaskSet"]:
 
 `PENDING`、`DELIVERING`、`RUNNING` 等状态继续查同一 ID。确认 `InstanceId`、`TaskStatus=SUCCESS`、`ExitCode=0`，并读实际输出后再记录结论。`Dropped` 大于 0 表示输出有截断。提交超时或断连且拿不到 `InvocationId` 时，可用 `DescribeInvocationTasks --Filters '[{"Name":"instance-id","Values":["lhins-ifm2s9fx"]}]' --HideOutput true --profile eqb-prod` 查该实例的近期任务，按此次唯一 `CommandName`、时间和有无 `CommandId` 核对。空结果或多条匹配都不足以确定动作没有执行，继续按同一操作对账，保留原错误与记录。
 
+## 想看某句的分析（BUB-739）
+
+- 单独关掉：经授权后在 `/opt/eqb/shared/.env` 写 `QUESTION_BANK_SENTENCE_WISHES=off` 并重启服务。两个入口和个人空间的回音都不出，
+  提过的句子留着；去掉这一行再重启就接着用。
+- 退回旧版本不用动表。要彻底删：先 `DROP TRIGGER trg_sentence_wishes_user_deleted`，再 `DROP TABLE sentence_wishes`，倒过来中间删不了账号。
+
 ## 找原卷侧库（passage-locate.sqlite）
 
 首页「贴一段英文找原卷」（F1，2026-12-10）用的片段指纹侧库。内容全部从当前发布的卷子推出来，

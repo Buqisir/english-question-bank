@@ -131,3 +131,16 @@ test('deleting the account removes its sentences', () => {
   users.prepare("DELETE FROM users WHERE id = 'u1'").run()
   assert.deepEqual(users.prepare('SELECT user_id FROM sentence_wishes').all().map(row => row.user_id), ['u2'])
 })
+
+test('QUESTION_BANK_SENTENCE_WISHES=off closes the feature without losing anything', async t => {
+  const { call } = harness()
+  await call('POST', ROOT, wish())
+  process.env.QUESTION_BANK_SENTENCE_WISHES = 'off'
+  t.after(() => { delete process.env.QUESTION_BANK_SENTENCE_WISHES })
+  assert.equal((await call('GET', ROOT)).status, 503)
+  assert.equal((await call('POST', ROOT, wish())).status, 503)
+  assert.deepEqual((await call('GET', `${ROOT}/echoes`)).body, { echoes: [] })
+  assert.equal((await call('GET', LIST, undefined, agent)).body.sentences.length, 1)
+  delete process.env.QUESTION_BANK_SENTENCE_WISHES
+  assert.deepEqual((await call('GET', ROOT)).body, { keys: [first.key] })
+})
