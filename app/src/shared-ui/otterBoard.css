@@ -1,7 +1,6 @@
 /* 獭獭指黑板（OtterBoard.tsx）。黑板是网页元素，颜色照獭獭手里的道具（scripts/brand/scenes.mjs）。 */
 .eqb-otter-board {
   --otter-board-height: 250px;
-  --otter-board-tail: 34px;
   --otter-board-slate: #29424d;
   --otter-board-stone: #6e828c;
   --otter-board-chalk: #f2faf6;
@@ -165,7 +164,7 @@
   font-size: 16px;
 }
 
-/* 教鞭：一根定长的杆，绕着爪子转，伸出多少靠前后抽。爪子后面只留 --otter-board-tail 这么长，正好藏在身子后面，不从脖子另一边露出来。 */
+/* 教鞭：一根定长的杆，绕着爪子转，伸出多少靠前后抽。爪子后面只露 --otter-board-tail 这么长，不碰到脖子和脸。 */
 .eqb-otter-board-pointer {
   position: absolute;
   z-index: 1;
@@ -213,7 +212,7 @@
 
 @keyframes eqb-otter-board-point {
   from {
-    clip-path: inset(-6px -6px -6px max(0px, calc(var(--otter-board-length) - var(--otter-board-reach) + 44px - var(--otter-board-tail))));
+    clip-path: inset(-6px -6px -6px max(0px, calc(var(--otter-board-length) - var(--otter-board-reach) + 40px)));
     transform: rotate(calc(var(--otter-board-turn) + 48deg)) translateX(calc(var(--otter-board-reach) - var(--otter-board-length) - 44px));
   }
 }

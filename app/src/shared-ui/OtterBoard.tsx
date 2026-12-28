@@ -34,8 +34,9 @@ export type OtterBoardProps = {
 const MAX_ROWS = 5
 /** 举着的那只爪在獭獭画布上的位置（占宽、高的几成）。 */
 const GRIP = { x: 0.815, y: 0.275 }
-/** 教鞭指主键时，后头还留在爪子后面这么长。 */
-const TAIL = 14
+/** 教鞭在爪子后面露多长：斜着往上指时后头贴着胳膊，可以长一点；放平、朝下时会伸到下巴底下，只留一点点。 */
+const TAIL = { steep: 14, flat: 4 }
+const STEEP = -0.6
 
 export function OtterBoard({ title, main, say, items = [], activeId, caption, className }: OtterBoardProps) {
   const stage = useRef<HTMLDivElement>(null)
@@ -65,11 +66,13 @@ export function OtterBoard({ title, main, say, items = [], activeId, caption, cl
       const dx = (isMain ? goal.left + 6 : board.left + 9) - x
       const dy = (isMain ? goal.top + goal.height - 5 : goal.top + goal.height / 2) - y
       const reach = Math.hypot(dx, dy)
+      const turn = Math.atan2(dy, dx)
       node.style.setProperty('--otter-board-x', `${x}px`)
       node.style.setProperty('--otter-board-y', `${y}px`)
-      node.style.setProperty('--otter-board-turn', `${Math.atan2(dy, dx)}rad`)
+      node.style.setProperty('--otter-board-turn', `${turn}rad`)
+      node.style.setProperty('--otter-board-tail', `${turn < STEEP ? TAIL.steep : TAIL.flat}px`)
       node.style.setProperty('--otter-board-reach', `${reach}px`)
-      if (isMain || !node.style.getPropertyValue('--otter-board-length')) node.style.setProperty('--otter-board-length', `${reach + TAIL}px`)
+      if (isMain || !node.style.getPropertyValue('--otter-board-length')) node.style.setProperty('--otter-board-length', `${reach + TAIL.steep}px`)
     }
     aim()
     const observer = new ResizeObserver(aim)
