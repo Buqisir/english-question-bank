@@ -36,7 +36,7 @@ import { assertTranslationsKept, connectedSpeechToRelabel, listeningOptionTexts 
 import { ownerHeardSegments, recutBesideHeard } from './lib-listening-owner-heard.mjs'
 import { LOST_READING_RULE, restoreLostReadings, timeRestoredSentences, writeRestored } from './lib-listening-lost-reading.mjs'
 import { NEW_CLIP_RULE, placeNewClips, validateNewClips } from './lib-listening-new-clip.mjs'
-import { STRUCTURE_RULES, blockItem, chainJoinPairs, effectiveText, joinMainLine, joinSeparator, mergeParagraphSummaries, verifyParagraphJoin, verifyParagraphNotSplit } from './lib-structure-repair.mjs'
+import { STRUCTURE_RULES, blockItem, chainJoinPairs, effectiveText, joinMainLine, joinSeparator, mergeParagraphSummaries, verifyApprovedJoin, verifyParagraphJoin, verifyParagraphNotSplit } from './lib-structure-repair.mjs'
 import { detect } from './detect-line-wrap-splits.mjs'
 import {
   REVIEWED_EDIT_RULE, SPELLING_RULES, TEXT_REPAIR_RULES, optionPunctuationEdits, reviewedTextEdits, spellingEdit, planReviewTextEdits, rebindDigests,
@@ -1533,7 +1533,7 @@ function verifyLineWrapSplit(detected, finding) {
   return { reason: refused ? `检测不认这是硬换行：${refused.reason}` : '源稿里没找到这两段相邻的段落' }
 }
 
-// S1/S2 joins proved by the OCR line boxes; W8 checked against them. Returns the joins made.
+// S1/S2 joins proved by the OCR line boxes, or by the Owner's word (S1 with detail.ownerRef); W8 checked against them. Returns the joins made.
 // Pairs that share a paragraph chain into one join (a paragraph OCR split into many lines).
 function applyStructureRepairs({ bundle, plan, documents, fixed, skipped, owner }) {
   if (!plan.structure.length) return []
@@ -1562,9 +1562,12 @@ function applyStructureRepairs({ bundle, plan, documents, fixed, skipped, owner 
       else skipped.push({ key: finding.key, reason: verdict.reason })
       continue
     }
-    let pair = verifySameRowSplit(sources, finding)
-      ?? (finding.ruleId === 'S2.line-wrap-split' ? verifyLineWrapSplit(detected, finding) : verifyParagraphJoin(sources, finding))
-    if (!pair.groupId && finding.ruleId === 'S1.paragraph-split') {
+    // An ownerRef asks for the approved join alone: a refusal there never falls back to the layout proofs.
+    const approved = finding.detail?.ownerRef !== undefined
+    let pair = approved ? verifyApprovedJoin(sources, finding, { wrapReason: verifyLineWrapSplit(detected, finding).reason })
+      : verifySameRowSplit(sources, finding)
+        ?? (finding.ruleId === 'S2.line-wrap-split' ? verifyLineWrapSplit(detected, finding) : verifyParagraphJoin(sources, finding))
+    if (!approved && !pair.groupId && finding.ruleId === 'S1.paragraph-split') {
       const wrap = verifyLineWrapSplit(detected, finding)
       if (wrap.groupId) pair = wrap
     }

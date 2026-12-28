@@ -150,11 +150,8 @@ export function pageFrame({ evidence, confirmation }, { documentId, page }) {
 
 export const startsWithBlank = block => (block.content ?? []).find(part => part.kind !== 'text' || part.text?.trim())?.kind === 'blank_ref'
 
-/**
- * S1: «left ⏎ right» names the two halves the page shows. Returns the join request for
- * planMaterializationParagraphJoin, or { reason } when the sources do not prove one paragraph.
- */
-export function verifyParagraphJoin(sources, finding) {
+// The two neighbouring body paragraphs «left ⏎ right» names, neither of them joined yet; { reason } when there are none.
+function namedHalves(sources, finding) {
   const [left, right, ...rest] = String(finding.excerpt ?? '').split('⏎').map(normalize)
   if (!left || !right || rest.length) return { reason: '走查没给出断开处的前后文' }
   const pairs = sources.materialization.groups.flatMap(group => {
@@ -168,6 +165,16 @@ export function verifyParagraphJoin(sources, finding) {
   const joined = effectiveParagraphJoins(sources.materialization, [], sources.confirmation).flatMap(join => join.fragments?.map(fragment => fragment.blockId) ?? [])
   if (joined.includes(b.block.blockId)) return { reason: '这两段已经合过' }
   if (joined.includes(a.block.blockId)) return { reason: '上段已经和更前一段合过，三页连续的段落这一版不合' }
+  return { group, a, b }
+}
+
+/**
+ * S1: «left ⏎ right» names the two halves the page shows. Returns the join request for
+ * planMaterializationParagraphJoin, or { reason } when the sources do not prove one paragraph.
+ */
+export function verifyParagraphJoin(sources, finding) {
+  const { group, a, b, reason } = namedHalves(sources, finding)
+  if (!group) return { reason }
   const [sa, sb] = [a.block.source, b.block.source]
   if (sa?.kind !== 'page_region' || sb?.kind !== 'page_region' || sa.documentId !== sb.documentId || sb.page !== sa.page + 1) {
     return { reason: '两段不在相邻两页，不是跨页续段，合段关系只管跨页' }
@@ -215,6 +222,34 @@ export function verifyParagraphJoin(sources, finding) {
     groupId: group.groupId, itemIds: [itemA.item.itemId, itemB.item.itemId],
     blockIds: [a.block.blockId, b.block.blockId],
     reason: `跨页续段：第 ${sa.page} 页末段「${textA.slice(-24)}」${SENTENCE_END.test(textA) ? '' : '无句末标点'}，第 ${sb.page} 页首段顶格「${textB.slice(0, 24)}」`,
+  }
+}
+
+/**
+ * S1 with detail.ownerRef: the paper itself breaks one sentence into two paragraphs, and the Owner agreed to join it.
+ * Only the proof from the page layout is waived. The text must still show one unfinished sentence.
+ * @param wrapReason what the line-wrap detector said of the same break, kept in the written reason
+ */
+export function verifyApprovedJoin(sources, finding, { wrapReason } = {}) {
+  const { ownerRef, reason: why } = finding.detail ?? {}
+  if (finding.ruleId !== 'S1.paragraph-split') return { reason: 'Owner 批准的合段只走 S1' }
+  if (typeof ownerRef !== 'string' || !/^cmsg_[A-Za-z0-9]{40,}$/u.test(ownerRef)) return { reason: 'ownerRef 要写 Owner 那条消息的完整编号（cmsg_…）' }
+  if (typeof why !== 'string' || !CJK.test(why)) return { reason: '改动要写中文理由' }
+  const { group, a, b, reason } = namedHalves(sources, finding)
+  if (!group) return { reason }
+  const [sa, sb] = [a.block.source, b.block.source]
+  if (sa?.kind !== 'page_region' || sb?.kind !== 'page_region' || sa.documentId !== sb.documentId || ![0, 1].includes(sb.page - sa.page)) {
+    return { reason: '两段不在同一页或相邻两页' }
+  }
+  const [itemA, itemB] = [blockItem(sources, a.block), blockItem(sources, b.block)]
+  if (!itemA || !itemB) return { reason: '找不到两段对应的 OCR 原件' }
+  // A blank reads as its number here, so a full stop printed after the last blank still counts.
+  if (SENTENCE_END.test(blockText(a.block).trim())) return { reason: '上段以句末标点结束，是完整的一段，批准了也不合' }
+  if (!/^[a-z]/u.test(blockText(b.block).trim())) return { reason: '下段不是小写开头，看不出是接着上段的句子，批准了也不合' }
+  const layout = sa.page === sb.page ? wrapReason : verifyParagraphJoin(sources, finding).reason
+  return {
+    groupId: group.groupId, itemIds: [itemA.item.itemId, itemB.item.itemId], blockIds: [a.block.blockId, b.block.blockId],
+    reason: `Owner 批准合段：${why.trim()}（${ownerRef}）${layout ? `；原卷版面：${layout}` : ''}`,
   }
 }
 

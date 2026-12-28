@@ -5,7 +5,7 @@ import { deepStrictEqual, doesNotMatch, equal, match, ok, rejects } from 'node:a
 import { readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import test, { after, before } from 'node:test'
-import { capturePaper } from '../../test-fixtures/paper-import/repair-whole-v1/fixture.mjs'
+import { capturePaper, questionPages } from '../../test-fixtures/paper-import/repair-whole-v1/fixture.mjs'
 import { everyKind, KINDS, workshop } from '../../test-fixtures/paper-import/repair-whole-v1/run.mjs'
 import { sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { buildLocalReviewProjection } from './review.mjs'
@@ -22,8 +22,8 @@ const UNDERLINED = 'Neighbours brought seeds, tools and plenty of water.'
 const HEADING = { ruleId: 'S9.heading-role', detail: { groupId: 'group:paper-synthetic-repair-whole:reading-b', text: 'How the Garden Began', role: 'subtitle', reason } }
 // Everything a lecture says, as one text to look for quotes in.
 const says = (paper, file) => JSON.stringify(paper.read(file))
-// The paragraphs of reading D as the paper shows them, joined ones as one.
-const readingD = ({ directory }) => buildLocalReviewProjection(directory).compilation.artifacts.canonicalPaper.questionGroups[3].content.blocks
+// The paragraphs of a passage as the paper shows them, joined ones as one.
+const shown = ({ directory }, group) => buildLocalReviewProjection(directory).compilation.artifacts.canonicalPaper.questionGroups[group].content.blocks
   .map(({ inlines }) => inlines.map(inline => inline.text ?? ' ').join('').replaceAll(/\s+/gu, ' '))
 
 let paper
@@ -55,6 +55,27 @@ test('words, marks, an option and two answers in one round: the paper, the answe
   doesNotMatch(says(after, 'analysis-grammar.json'), /quick ly|Path/u)
 })
 
+test('a sentence the paper itself breaks into two paragraphs is joined only with the Owner’s word', async () => {
+  const [upper, lower] = ['Many birds return to the quiet lake each spring and they', 'rest on the water until the sun goes down.']
+  const printed = await shop.seal('indented', capturePaper({ questions: questionPages().map(lines => lines.map(line => (line === lower ? { text: lower, left: 0.14 } : line))) }))
+  const S1 = { ruleId: 'S1.paragraph-split', excerpt: 'each spring and they⏎rest on the water' }
+  const detail = { ownerRef: `cmsg_${'0'.repeat(46)}`, reason: '原卷把一句话分成两段' }
+  const refused = await shop.repair(printed, [S1, HEADING])
+  deepStrictEqual([refused.result.fixed.length, refused.result.skipped.length], [1, 1], JSON.stringify(refused.result))
+  const noFallback = await shop.repair(paper, [{ ...S1, ruleId: 'S2.line-wrap-split', detail }, HEADING])
+  match(JSON.stringify(noFallback.result.skipped), /只走 S1/u)
+
+  const { result, changed, after } = await shop.repair(printed, [{ ...S1, detail }])
+  deepStrictEqual([result.joinedBreaks, result.skipped, result.owner], [1, [], []], JSON.stringify(result))
+  ok(changed.includes(JOINS))
+  const [join] = after.read(JOINS).joins
+  equal(join.kind, 'same_page')
+  match(join.reason, /Owner 批准合段：原卷把一句话分成两段（cmsg_0{46}）；原卷版面：/u)
+  deepStrictEqual([printed, after].map(entry => shown(entry, 2)[0].trim()), [upper, `${upper} ${lower}`])
+  const words = ({ read }) => read(METADATA).groups[2].counts.wordCount
+  equal(words(after), words(printed))
+})
+
 test('the printed essay changes: the copy in the writing lecture changes with it', async () => {
   const { changed, after } = await shop.repair(paper, [word('share new ideas.', 'new', 'fresh', { jsonPointer: '/groups/7/writingTask/officialModelAnswer' })])
   match(after.materialization.groups[7].writingTask.officialModelAnswer, /share fresh ideas\./u)
@@ -68,13 +89,13 @@ test('broken paragraphs are joined and an answer is corrected; the repaired pape
     { ruleId: 'A1.grammar-answer-capitalized-mid-sentence', detail: { questionNo: 60, suggested: 'path' } }])
   deepStrictEqual([first.result.joinedBreaks, first.result.fixed.length], [2, 3], JSON.stringify(first.result))
   deepStrictEqual(first.changed, ['analysis-grammar.json', 'analysis-reading-c.json', 'analysis-reading-d.json', ANSWERS, JOINS, SUMMARIES, METADATA, REFERENCES, REVIEW].sort())
-  match(readingD(first.after)[0], /tool that slowly cleans river water without any power\.$/u)
+  match(shown(first.after, 3)[0], /tool that slowly cleans river water without any power\.$/u)
   const again = await shop.seal('again', first.bundle)
 
   // A word inside a joined paragraph.
   const edited = await shop.repair(again, [word('simple tool that slowly cleans', 'slowly', 'gently')])
   deepStrictEqual(edited.changed, ['analysis-reading-d.json', SUMMARIES, METADATA, REFERENCES, REVIEW].sort())
-  match(readingD(edited.after)[0], /tool that gently cleans river water without any power\.$/u)
+  match(shown(edited.after, 3)[0], /tool that gently cleans river water without any power\.$/u)
   match(says(edited.after, 'analysis-reading-d.json'), /tool that gently cleans/u)
   doesNotMatch(says(edited.after, 'analysis-reading-d.json'), /slowly/u)
 

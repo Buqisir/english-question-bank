@@ -1,8 +1,8 @@
-import { deepStrictEqual, equal, ok } from 'node:assert/strict'
+import { deepStrictEqual, equal, match, ok } from 'node:assert/strict'
 import test from 'node:test'
 import { paragraphJoinSourceLocator } from '../../shared/paper-canonical/crossPageParagraphJoin.mjs'
 import {
-  blockText, chainJoinPairs, indentedLines, joinSeparator, lineStarts, mergeParagraphSummaries, joinMainLine, remapLecturesForJoin, verifyParagraphJoin, verifyParagraphNotSplit,
+  blockText, chainJoinPairs, indentedLines, joinSeparator, lineStarts, mergeParagraphSummaries, joinMainLine, remapLecturesForJoin, verifyApprovedJoin, verifyParagraphJoin, verifyParagraphNotSplit,
 } from './lib-structure-repair.mjs'
 import { GROUP_QUOTES, QUESTION_QUOTES, lectureQuotes } from './lib-lecture-quotes.mjs'
 
@@ -89,6 +89,35 @@ test('a sentence that ends on the last full line of a page goes on when the next
   }
   const flush = rest(0.2).map((entry, index) => item(3, `q${index}`, 0.2 + index / 10, [[0.09, ...words], [0.09, ...words, 'zz']]))
   ok(/真分段/u.test(run(0.09, flush).reason), 'a page without indents shows nothing')
+})
+
+test('an Owner-approved join waives the layout, not the sentence', () => {
+  const ownerRef = `cmsg_${'0'.repeat(46)}`, reason = '原卷把一句话分成两段'
+  const upper = item(2, 'i1', 0.1, [[0.13, 'They', 'leave', 'the', 'streets'], [0.09, 'and', 'meanwhile']])
+  const lower = item(2, 'i2', 0.14, [[0.13, 'we', 'teach', 'them'], [0.09, 'to', 'paint.']])
+  const ask = (items, detail = {}, more = {}) => verifyApprovedJoin(sources(items),
+    { ruleId: 'S1.paragraph-split', excerpt: 'and meanwhile⏎we teach', detail: { ownerRef, reason, ...detail }, ...more }, { wrapReason: '下段首行比上段左边界靠右' })
+  ok(verifyParagraphJoin(sources([upper, lower]), { excerpt: 'and meanwhile⏎we teach' }).reason)
+  deepStrictEqual(ask([upper, lower]), { groupId: 'group:g', itemIds: ['i1', 'i2'], blockIds: ['block:i1', 'block:i2'],
+    reason: `Owner 批准合段：${reason}（${ownerRef}）；原卷版面：下段首行比上段左边界靠右` })
+
+  const nextPage = item(3, 'i2', 0.1, [[0.13, 'we', 'teach', 'them'], [0.09, 'to', 'paint.']])
+  match(ask([upper, nextPage]).reason, /原卷版面：下段首行在原卷里缩进/u)
+  match(ask([upper, item(4, 'i2', 0.1, [[0.13, 'we', 'teach']])]).reason, /^两段不在同一页或相邻两页$/u)
+
+  const stopped = item(2, 'i1', 0.1, [[0.13, 'They', 'left'], [0.09, 'and', 'meanwhile.']])
+  match(ask([stopped, lower], {}, { excerpt: 'and meanwhile.⏎we teach' }).reason, /句末标点/u)
+  const blankThenStop = structuredClone(upper)
+  blankThenStop.block.content = [{ kind: 'text', text: 'They leave ' }, { kind: 'blank_ref', blankId: 'blank:61' }, { kind: 'text', text: '.' }]
+  match(ask([blankThenStop, lower], {}, { excerpt: '61.⏎we teach' }).reason, /句末标点/u)
+  const capital = item(2, 'i2', 0.14, [[0.13, 'We', 'teach', 'them']])
+  match(ask([upper, capital], {}, { excerpt: 'and meanwhile⏎We teach' }).reason, /不是小写开头/u)
+  const [again, more] = [item(2, 'i3', 0.2, [[0.13, 'and', 'meanwhile']]), item(2, 'i4', 0.24, [[0.13, 'we', 'teach']])]
+  match(ask([upper, lower, again, more]).reason, /不止一次/u)
+
+  for (const bad of ['cmsg_…', 'Owner 同意', '', null]) match(ask([upper, lower], { ownerRef: bad }).reason, /完整编号/u)
+  match(ask([upper, lower], { reason: 'one sentence' }).reason, /中文理由/u)
+  match(ask([upper, lower], {}, { ruleId: 'S2.line-wrap-split' }).reason, /只走 S1/u)
 })
 
 test('W8 is a false alarm when only the first line is indented', () => {
