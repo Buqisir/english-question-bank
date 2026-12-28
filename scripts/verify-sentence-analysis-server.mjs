@@ -1192,6 +1192,18 @@ function compiles(reply, sentence) {
   const story = 'Paragraph 2: When the rain stopped, we walked home. It was late.'
   const label = resolveTargetFromStream({ source: { streams: [{ streamId: 's1', role: 'passage-body', text: story }] }, segment: { streamId: 's1', start: 15, end: 20 }, familyContractId: 'reading' })
   check('段首提示 Paragraph 2: 不算句子的一部分', label.target?.sentenceText === 'When the rain stopped, we walked home.', JSON.stringify(label))
+  const joined = written('We are not wasting food or throwing out clothes.', [
+    { text: 'We', role: 'subject' }, { text: 'are not wasting', role: 'predicate' }, { text: 'food', role: 'object' },
+    { text: 'or', role: 'connector', connector: 'coordinator' }, { text: 'throwing out', role: 'predicate' }, { text: 'clothes', role: 'object' },
+  ])
+  check('并列的一头是一组动词时，整组写出来', bubble(joined, 'or') === 'are not wasting … / throwing out clothes', bubble(joined, 'or'))
+  const soon = written('He moved to the coast and soon found a job.', [
+    { text: 'He', role: 'subject' }, { text: 'moved', role: 'predicate' }, { text: 'to the coast', role: 'adverbial' },
+    { text: 'and', role: 'connector', connector: 'coordinator' }, { text: 'soon', role: 'adverbial' }, { text: 'found', role: 'predicate' }, { text: 'a job', role: 'object' },
+  ])
+  check('and 后面先来一个副词时，连接的仍是动词', bubble(soon, 'and') === 'moved … / found a job', bubble(soon, 'and'))
+  const quotes = (text) => analysisSentences(text).map((sentence) => sentence.text.trim())
+  check('一句话里引号断开两次，前后两对各自留着', quotes('“The rain has stopped,” she said, “but the road is wet. We should wait a little longer.”')[0] === '“The rain has stopped,” she said, “but the road is wet.', JSON.stringify(quotes('“The rain has stopped,” she said, “but the road is wet. We should wait a little longer.”')))
 }
 
 if (failed > 0) {
