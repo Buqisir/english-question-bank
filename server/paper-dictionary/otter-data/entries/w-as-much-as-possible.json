@@ -17,6 +17,15 @@
         "much",
         "as",
         "possible"
+      ],
+      [
+        "as",
+        "much",
+        {
+          "slot": "…"
+        },
+        "as",
+        "possible"
       ]
     ]
   },
@@ -31,7 +40,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-28",
   "headword": "as much as possible",
   "senses": [
     {

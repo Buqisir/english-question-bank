@@ -60,6 +60,23 @@
           "doctors",
           "scientists",
           "technology"
+        ],
+        "notBefore": [
+          "natural",
+          "new",
+          "fresh",
+          "modern",
+          "classic",
+          "different",
+          "unique",
+          "professional",
+          "polished",
+          "clean",
+          "traditional",
+          "vintage",
+          "a",
+          "an",
+          "the"
         ]
       },
       {
@@ -72,6 +89,23 @@
         ],
         "notSentence": [
           "how"
+        ],
+        "notBefore": [
+          "natural",
+          "new",
+          "fresh",
+          "modern",
+          "classic",
+          "different",
+          "unique",
+          "professional",
+          "polished",
+          "clean",
+          "traditional",
+          "vintage",
+          "a",
+          "an",
+          "the"
         ]
       }
     ]
@@ -92,7 +126,7 @@
     }
   ],
   "version": 1,
-  "updatedAt": "2026-12-27",
+  "updatedAt": "2026-12-28",
   "headword": "look to",
   "senses": [
     {

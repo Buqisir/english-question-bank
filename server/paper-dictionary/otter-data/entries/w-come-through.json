@@ -35,6 +35,15 @@
         "notAfter": [
           "education",
           "school"
+        ],
+        "notNear": [
+          "activity",
+          "activities",
+          "role",
+          "life",
+          "experience",
+          "practice",
+          "work"
         ]
       }
     ]
@@ -50,7 +59,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-28",
   "headword": "come through",
   "senses": [
     {

@@ -29,6 +29,22 @@
         "turning",
         "out"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "to"
+        ]
+      },
+      {
+        "next": [
+          "to be",
+          "to have",
+          "to :verb",
+          "to :ly",
+          "to not"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -47,7 +63,7 @@
     }
   ],
   "version": 2,
-  "updatedAt": "2026-12-18",
+  "updatedAt": "2026-12-28",
   "headword": "turn out",
   "senses": [
     {

@@ -1,0 +1,72 @@
+{
+  "entryId": "w:game-changer-phrase",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "game",
+      "changer"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "game",
+        "changer"
+      ],
+      [
+        "game",
+        "changers"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "game changers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-28",
+  "headword": "game changer",
+  "senses": [
+    {
+      "senseId": "w:game-changer-phrase#s1",
+      "pos": "短语",
+      "glossZh": "彻底改变局面的人或事物",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true,
+  "relatedPhrases": [
+    "w:game-changer"
+  ]
+}

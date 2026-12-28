@@ -1,0 +1,89 @@
+{
+  "entryId": "w:keep-sb-company",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "keep",
+      {
+        "slot": "sb"
+      },
+      "company"
+    ],
+    "separable": false,
+    "inflects": true,
+    "alternatives": [
+      [
+        "keep",
+        {
+          "slot": "sb"
+        },
+        "company"
+      ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "'s",
+          "going",
+          "running",
+          "alive",
+          "afloat",
+          "policy"
+        ],
+        "notLast": [
+          "my",
+          "your",
+          "our",
+          "their",
+          "the",
+          "a",
+          "its",
+          "this",
+          "that",
+          "every"
+        ]
+      }
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-28",
+  "headword": "keep sb company",
+  "senses": [
+    {
+      "senseId": "w:keep-sb-company#s1",
+      "pos": "短语",
+      "glossZh": "陪伴某人；给某人做伴",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

@@ -37,7 +37,9 @@
           "flight",
           "crash",
           "recorder",
-          "recorders"
+          "recorders",
+          "problem",
+          "problems"
         ]
       }
     ]
@@ -60,7 +62,7 @@
     }
   ],
   "version": 1,
-  "updatedAt": "2026-12-23",
+  "updatedAt": "2026-12-28",
   "headword": "black box",
   "senses": [
     {

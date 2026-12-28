@@ -25,6 +25,34 @@
       [
         "turns",
         "against"
+      ],
+      [
+        "turn",
+        {
+          "slot": "sb/sth"
+        },
+        "against"
+      ],
+      [
+        "turned",
+        {
+          "slot": "sb/sth"
+        },
+        "against"
+      ],
+      [
+        "turning",
+        {
+          "slot": "sb/sth"
+        },
+        "against"
+      ],
+      [
+        "turns",
+        {
+          "slot": "sb/sth"
+        },
+        "against"
       ]
     ]
   },
@@ -48,13 +76,13 @@
     }
   ],
   "version": 2,
-  "updatedAt": "2026-12-18",
+  "updatedAt": "2026-12-28",
   "headword": "turn against sb/sth",
   "senses": [
     {
       "senseId": "w:turn-against#s1",
       "pos": "短语",
-      "glossZh": "转而反对原先支持的人或事",
+      "glossZh": "（使）转而反对原先支持的人或事",
       "origin": "mock",
       "folded": false,
       "legacySenseIds": [],

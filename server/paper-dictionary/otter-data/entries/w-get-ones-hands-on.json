@@ -1,0 +1,75 @@
+{
+  "entryId": "w:get-ones-hands-on",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "get",
+      {
+        "slot": "one's"
+      },
+      "hands",
+      "on"
+    ],
+    "separable": false,
+    "inflects": true,
+    "alternatives": [
+      [
+        "get",
+        {
+          "slot": "one's"
+        },
+        "hands",
+        "on"
+      ],
+      [
+        "lay",
+        {
+          "slot": "one's"
+        },
+        "hands",
+        "on"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-28",
+  "headword": "get one's hands on sth",
+  "senses": [
+    {
+      "senseId": "w:get-ones-hands-on#s1",
+      "pos": "短语",
+      "glossZh": "弄到手；得到",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

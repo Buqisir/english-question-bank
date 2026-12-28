@@ -1,0 +1,78 @@
+{
+  "entryId": "w:jump-to-conclusions",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "jump",
+      "to",
+      "conclusions"
+    ],
+    "separable": false,
+    "inflects": true,
+    "alternatives": [
+      [
+        "jump",
+        "to",
+        "conclusions"
+      ],
+      [
+        "jump",
+        "to",
+        "conclusion"
+      ],
+      [
+        "jump",
+        "to",
+        "a",
+        "conclusion"
+      ],
+      [
+        "jump",
+        "to",
+        "the",
+        "conclusion"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-28",
+  "headword": "jump to conclusions",
+  "senses": [
+    {
+      "senseId": "w:jump-to-conclusions#s1",
+      "pos": "短语",
+      "glossZh": "仓促下结论",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

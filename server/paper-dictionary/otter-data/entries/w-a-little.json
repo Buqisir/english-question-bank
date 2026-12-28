@@ -55,7 +55,21 @@
           "table",
           "chair",
           "brother",
-          "sister"
+          "sister",
+          "while",
+          "lie",
+          "white",
+          "church",
+          "family",
+          "cloud",
+          "piece",
+          "note",
+          "local",
+          "hamster",
+          "gardener",
+          "path",
+          "stick",
+          "trick"
         ]
       }
     ]
@@ -71,7 +85,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-28",
   "headword": "a little",
   "senses": [
     {

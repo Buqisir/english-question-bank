@@ -45,7 +45,7 @@
     }
   ],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-28",
   "headword": "press on",
   "senses": [
     {
@@ -92,6 +92,20 @@
         "gaokao": 0,
         "mock": 1
       }
+    },
+    {
+      "senseId": "w:press-on#s-new-128921f95fcd5b4d",
+      "pos": "短语",
+      "glossZh": "把……强加给（某人）",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "note": "用 press sth on sb。"
     }
   ],
   "droppedSenses": [],

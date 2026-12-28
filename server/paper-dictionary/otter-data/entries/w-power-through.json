@@ -1,0 +1,90 @@
+{
+  "entryId": "w:power-through",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "power",
+      "through"
+    ],
+    "separable": false,
+    "inflects": true,
+    "alternatives": [
+      [
+        "power",
+        "through"
+      ]
+    ],
+    "contexts": [
+      {
+        "notIs": [
+          "power"
+        ]
+      },
+      {
+        "is": [
+          "power"
+        ],
+        "before": [
+          "to",
+          "can",
+          "could",
+          "will",
+          "would",
+          "must",
+          "and",
+          "you",
+          "i",
+          "we",
+          "they",
+          "just",
+          "help",
+          "let's"
+        ],
+        "notAfter": [
+          "effort"
+        ]
+      }
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-28",
+  "headword": "power through (sth)",
+  "senses": [
+    {
+      "senseId": "w:power-through#s1",
+      "pos": "短语",
+      "glossZh": "咬牙挺过；一鼓作气做完",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

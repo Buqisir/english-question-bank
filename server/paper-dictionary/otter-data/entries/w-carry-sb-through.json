@@ -1,0 +1,74 @@
+{
+  "entryId": "w:carry-sb-through",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "carry",
+      {
+        "slot": "sb"
+      },
+      "through"
+    ],
+    "separable": false,
+    "inflects": true,
+    "alternatives": [
+      [
+        "carry",
+        {
+          "slot": "sb"
+        },
+        "through"
+      ]
+    ],
+    "contexts": [
+      {
+        "notInside": [
+          "out",
+          "on"
+        ]
+      }
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-28",
+  "headword": "carry sb through (sth)",
+  "senses": [
+    {
+      "senseId": "w:carry-sb-through#s1",
+      "pos": "短语",
+      "glossZh": "支撑某人度过（难关或某段时间）",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "note": "也可指字面的「带着……穿过」，看上下文。",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

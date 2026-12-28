@@ -1370,6 +1370,32 @@ import { createInsightsWorkerClient, shareInsightsClient } from '../server/paper
     ['The key in the lock is mine.', []], ['It took them over a day.', []], ['He read more about time.', []],
     ['She stood tall.', ['w:stand-tall']], ['The Milky Way is wide.', ['w:milky-way']], ['It is just so-so.', ['w:so-so']],
   ]) assert.deepEqual(winners(raw), want, raw)
+  // 短的、容易误认的短语（BUB-735）：同一个写法，算和不算的句子成对看
+  for (const [id, yes, no] of [
+    ['the-minute', ['The minute she left, it rained.', 'From the minute I got home, I read.'], ['Wait a minute.', 'The minute hand moved.', 'At the minute of six he left.']],
+    ['in-full', ['He paid in full.'], ['The garden is in full bloom.', 'She is in full control.', 'It runs in full-screen mode.']],
+    ['to-the-full', ['Live life to the fullest.'], ['It was punished to the full extent of the law.']],
+    ['at-play', ['Other forces are at play.', 'Watch the children at play.'], ['He is good at play.', 'They met at play school.']],
+    ['lean-in', ['She leaned in, then spoke.'], ['He leaned in the doorway.']],
+    ['in-the-least', ['She did not care in the least about it.'], ['Magic hides in the least likely places.']],
+    ['press-in', ['The walls pressed in around me.'], ['Press in the button.']],
+    ['power-through', ['We powered through the last mile.'], ['He won power through hard work.', 'Winning power through effort is rare.']],
+    ['a-matter-of', ['It took a matter of weeks.'], ['As a matter of fact, no.']],
+    ['on-end', ['It rained for days on end.'], ['He stood the box on end.']],
+    ['keep-sb-company', ['She kept him company.'], ['He keeps the company going.']],
+    ['have-sb-covered', ['We have got you covered.'], ['He had her face covered with mud.']],
+    ['as-as-possible', ['Come as quickly as possible.'], ['Do as much as possible.', 'Come as soon as possible.']],
+    ['turn-the-corner', ['The team finally turned a corner.'], ['He turned the corner and stopped.']],
+    ['turn-out', ['It turned out to be true.', 'All turned out well.'], ['Some will turn out to their parents.']],
+    ['come-over', ['Come over tonight.'], ['How far it has come over the past ten years.']],
+    ['run-in', ['The police ran in three men.'], ['She ran in the rain.', 'The car ran in the race.']],
+    ['all-over', ['He was wet all over.'], ['The dancers were all over 50.']],
+    ['any-more', ["He doesn't live here any more."], ["I can't take any more planning."]],
+    ['a-little', ['It is a little noisy.'], ['Wait a little while.', 'He told a little lie.']],
+    ['in-business', ['They are in business now.'], ['She has a degree in business.']],
+    ['account-for', ['They account for half.'], ['Check your account for updates.']],
+    ['to-be-sure', ['To be sure, he is kind.'], ['I checked, just to be sure I was right.']],
+  ]) for (const [list, want] of [[yes, true], [no, false]]) for (const raw of list) assert.equal(winners(raw).includes(`w:${id}`), want, `${id}: ${raw}`)
   // 语法填空：括号里的动词和后面的小品词、固定名词合成短语（gap-tokens-2）
   const filled = raw => phraseWinners(realMatch('p', { raw, groupId: 'group:p:grammar-fill', kind: 'paragraph', id: 'b', hash: hashPhraseBlock(raw) }).filter(row => realMatch.phraseIds.has(row.entryId))).map(row => [row.entryId, row.parts?.length ?? 1])
   for (const [raw, want] of [

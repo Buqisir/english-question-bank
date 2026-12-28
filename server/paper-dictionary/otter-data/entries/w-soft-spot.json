@@ -1,0 +1,71 @@
+{
+  "entryId": "w:soft-spot",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [
+    "soft spot"
+  ],
+  "pattern": {
+    "tokens": [
+      "soft",
+      "spot"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "soft",
+        "spot"
+      ],
+      [
+        "soft",
+        "spots"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "soft spots",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-28",
+  "headword": "(have) a soft spot for sb/sth",
+  "senses": [
+    {
+      "senseId": "w:soft-spot#s1",
+      "pos": "短语",
+      "glossZh": "特别喜爱；对……情有独钟",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}
