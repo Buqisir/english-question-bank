@@ -1027,10 +1027,13 @@ function difficultyRule(analysis, unit, obstacle) {
   // What was written about these very words beats the line that fits every sentence.
   // A note that only says where the insertion sits is told better by the two words it parts (Angela 后面接 says).
   const placeOnly = obstacle === 'parenthesis' && /^(?:插在|介绍|说明|修饰)[^；]*$/.test(unit.noteZh || '') && concreteRule(analysis, unit, obstacle)
+  const inverted = /inversion$/.test(obstacle) && /主语/.test(unit.noteZh || '') && fitsLine(unit.noteZh)
+  if (obstacle === 'partial-inversion' && inverted) return unit.noteZh
   if (['parenthesis', 'fronting'].includes(obstacle) && !placeOnly && meaningfulUnitNote(unit)) return unit.noteZh
   // 说得出具体的词就说具体的词，同一句话不在每张卡上重复。
   const concrete = concreteRule(analysis, unit, obstacle)
   if (concrete) return concrete
+  if (inverted) return unit.noteZh
   if (obstacle === 'preposition-relative') {
     const words = unitText(analysis, unit)
     const target = outgoing(analysis, unit, 'refers-to')?.to[0]
@@ -1064,6 +1067,10 @@ function concreteRule(analysis, unit, obstacle) {
     const subject = layer.filter((other) => other.role === 'subject' && firstToken(other) > at).sort(byFirstToken)[0]
     return subject ? fit(`主语在后面，是 ${brief(subject)}`) : ''
   }
+  if (obstacle === 'partial-inversion' && /^(am|is|are|was|were)$/i.test(unitText(analysis, unit))) {
+    // "neither were the good old days": the only verb is be itself; "are you asked": be is a helper.
+    if (!layer.some((other) => other.role === 'predicate' && other.id !== unit.id && firstToken(other) > at)) return `be 动词 ${unitText(analysis, unit)} 提到了主语前`
+  }
   if (obstacle === 'split' && unit.spans.length > 1) return fit(`合起来读：${framePieces(analysis, unit)}`)
   if (obstacle === 'parenthesis') {
     const host = [unit, ...ancestors(analysis, unit)].find((other) => other.role === 'subject')
@@ -1082,7 +1089,7 @@ function concreteRule(analysis, unit, obstacle) {
     return fit(`先跳过这一段：${lead ? briefText(lead) : brief(subject)} 后面接 ${verbWords(analysis, verb)}`)
   }
   if (obstacle === 'ellipsis' && !unit.noteZh && unit.form === 'clause' && unit.role === 'object'
-    && !analysis.units.some((other) => other.parentId === unit.id && other.connector)) return '省略了引导词 that'
+    && !analysis.units.some((other) => other.parentId === unit.id && other.connector && other.connector !== 'coordinator')) return '省略了引导词 that'
   return ''
 }
 
@@ -1392,6 +1399,8 @@ export function voiceLine(analysis, unitOrId) {
   if (!unit) return null
   const from = (kind) => analysis.relations.find(relation => relation.kind === kind && relation.from === unit.id
     && relation.certainty === 'certain' && relation.to.length === 1)
+  // "her voice soft at first": the point another line refers to is no component of its own.
+  if (unit.role === 'head') return null
   const relation = from('logical-subject')
     || (unit.role === 'attributive' ? from('modifies') : null)
     || (['object-complement', 'subject-complement'].includes(unit.role) ? from('complements') : null)

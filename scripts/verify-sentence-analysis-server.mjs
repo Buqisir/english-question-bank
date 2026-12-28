@@ -1215,6 +1215,10 @@ function compiles(reply, sentence) {
     { text: 'were', role: 'predicate' }, { text: 'unknown', role: 'predicative' },
   ])
   check('of which 收在主语末尾，从句不算省略关系词', !bubble(trails, 'the ends of which were unknown').includes('省略'), bubble(trails, 'the ends of which were unknown'))
+  const neither = written('Neither was the road.', [
+    { text: 'Neither', role: 'adverbial' }, { text: 'was', role: 'predicate', obstacle: 'partial-inversion' }, { text: 'the road', role: 'subject' },
+  ])
+  check('提到前面的是 be 动词本身，不叫助动词', difficulties(neither.analysis).some((item) => item.rule === 'be 动词 was 提到了主语前'), JSON.stringify(difficulties(neither.analysis).map((item) => item.rule)))
   check('句子开头就是空，也从那里断开', quotes('We had rice and bean soup. __12__ (make) by my aunt, it was gone in minutes.')[1]?.startsWith('__12__'), JSON.stringify(quotes('We had rice and bean soup. __12__ (make) by my aunt, it was gone in minutes.')))
   check('句中的空不断开', quotes('Dr. __13__ walked in and __14__ said nothing.').length === 1, JSON.stringify(quotes('Dr. __13__ walked in and __14__ said nothing.')))
   check('一句话里引号断开两次，前后两对各自留着', quotes('“The rain has stopped,” she said, “but the road is wet. We should wait a little longer.”')[0] === '“The rain has stopped,” she said, “but the road is wet.', JSON.stringify(quotes('“The rain has stopped,” she said, “but the road is wet. We should wait a little longer.”')))
