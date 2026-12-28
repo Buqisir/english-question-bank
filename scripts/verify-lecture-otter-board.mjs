@@ -161,6 +161,13 @@ async function desktop() {
   check('悬停一道题，黑板上那一行亮起来', ok, seen);
   [ok, pointed] = await until(() => tip(row), ({ x, y, height }) => Math.abs(x) <= 10 && Math.abs(y - height / 2) <= 2)
   check('教鞭转到那一行', ok, JSON.stringify(pointed))
+  const behind = await page.locator('.eqb-otter-board-pointer').evaluate(el => {
+    const { style } = el.closest('.eqb-otter-board-stage')
+    const read = key => parseFloat(style.getPropertyValue(`--otter-board-${key}`))
+    const cut = parseFloat(getComputedStyle(el).clipPath.match(/[\d.]+(?=(px)?\)$)/u)?.[0] ?? '0')
+    return Math.round(read('length') - read('reach') - cut)
+  })
+  check('教鞭放平时在爪子后面只露一点，不伸到下巴底下', behind >= 0 && behind <= 6, `${behind}px`)
   await shot('教鞭指小题')
   await page.mouse.move(1300, 60);
   [ok, pointed] = await until(async () => ({ lit: await lit.count(), ...await tip(main) }), now => now.lit === 0 && onMain(now))
