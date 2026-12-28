@@ -72,10 +72,11 @@ export function listAgentPapers(context, reviewStore, { dictionary = false } = {
       paper.load = async () => {
         if (!paper.asset) {
           try {
-            const { paperAsset, meta, media, readMaterialization, readAnswerOcr } = await reviewStore.agentPaperAssetForRevision(revision.id)
+            const { paperAsset, meta, media, passageJoins, readMaterialization, readAnswerOcr } = await reviewStore.agentPaperAssetForRevision(revision.id)
             Object.assign(paper, paperEntry(revision.paperId, paperAsset, meta), {
               readSource: () => ({
                 materialization: readMaterialization(), media, readAnswerOcr,
+                passageJoins: (group, groupId) => passageJoins?.[groupId],
                 readMedia: item => reviewStore.agentMediaForRevision(revision.id, item.mediaId),
               }),
             })
@@ -142,7 +143,8 @@ export function agentGroup(paper, groupId, source) {
   const { questionIds, ...content } = group
   const writingTask = paper.asset.content.writingTasks?.[group.writingTaskId]
   if (source && (content.passage || group.groupType === 'reading')) {
-    content.passage = projectAgentPassage(paper.paperId, content.passage, sourceGroup, source.media, source.materialization?.paragraphJoins)
+    content.passage = projectAgentPassage(paper.paperId, content.passage, sourceGroup, source.media,
+      source.materialization?.paragraphJoins, source.passageJoins?.(group, groupId))
   }
   return { ...content, groupId, section, ...(writingTask ? { writingTask } : {}), questions }
 }

@@ -2,6 +2,7 @@
 // the product preview. Reading, parsing and digesting them held the main thread up to 460 ms. The checks live here
 // once; reviewEvidenceWorker.mjs runs them for the API server and hands back only small cells, and the synchronous
 // store functions (promotion process, tests) run them in place. The checks are the same either way.
+import { passageJoins } from '../../shared/analysis/joinedPassage.mjs'
 import { digestJson } from '../../shared/paper-canonical/stable.mjs'
 import { readPreviewCells } from './previewCells.mjs'
 import { checkedStoredReviewSubject } from './reviewCompatibilityWrite.mjs'
@@ -45,11 +46,21 @@ const approvalFacts = preview => ({
   listeningAudio: preview?.consumption.listeningAudio,
   provenanceKind: preview.paperAsset.sources.provenance?.kind,
 })
+// The paragraphs the paper joined (BUB-539), by group: ids only, the blocks stay on this side.
+function previewPassageJoins({ paperAsset, consumption }) {
+  const joins = {}
+  for (const { groupId, content } of (consumption?.selections ?? []).flatMap(selection => selection.projectedOccurrences ?? [])) {
+    const found = passageJoins(paperAsset?.content?.groups?.[groupId], content?.blocks)
+    if (found.length) joins[groupId] = found
+  }
+  return joins
+}
 const PREVIEW_VIEWS = {
   none: () => null,
   full: (preview, row) => ({ json: row.payload_json }),
   approval: approvalFacts,
   agentAsset: preview => ({ paperAsset: preview.paperAsset,
+    passageJoins: previewPassageJoins(preview),
     media: preview.consumption?.mediaArtifacts?.map(item => {
       const { mimeType, sha256, pixelWidth, pixelHeight } = item.displayVariant ?? item
       return { mediaId: item.mediaId, mimeType, sha256, pixelWidth, pixelHeight }

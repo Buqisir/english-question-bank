@@ -19,6 +19,7 @@ import { runRoutes } from '../server/router/index.mjs'
 import { agentDeploymentMeta, createAgentRoutes } from '../server/agent-api/agentRoutes.mjs'
 import { agentGroup } from '../server/agent-api/agentCatalog.mjs'
 import { projectAgentPassage } from '../server/agent-api/agentPassage.mjs'
+import { publishedAgentSource } from '../server/agent-api/agentSources.mjs'
 import { auditParagraphRefs } from './agent-paragraph-ref-audit.mjs'
 import { checkDataRoots } from './lib/checkDataRoots.mjs'
 
@@ -64,6 +65,14 @@ const passageFor = paperId => paperId === 'paper-agent-pending' ? [] : [
   { paragraphId: 'p2', text: 'She always remembers' },
   { paragraphId: 'p3', text: 'to bring her notes.' },
 ]
+// The published paper joined p1 and p2 (a page break after a full stop, which no text rule can see).
+const joinedBlocks = [
+  { kind: 'paragraph', nodeId: 'p1', inlines: [{ kind: 'text', nodeId: 'text:p1:0', text: 'A teacher prepares a lesson.' },
+    { kind: 'text', nodeId: 'text:paragraph-join:j1:separator', text: ' ' }, { kind: 'text', nodeId: 'text:p2:0', text: 'She always remembers' }] },
+  { kind: 'paragraph', nodeId: 'p3', inlines: [{ kind: 'text', nodeId: 'text:p3:0', text: 'to bring her notes.' }] },
+]
+const joinedNumbers = [[1, 'order'], [1, 'merged'], [1, 'merged']]
+const numbersOf = passage => passage.paragraphs.map(p => [p.naturalParagraph, p.naturalParagraphBasis])
 function materializationFor(paperId) {
   const paragraphs = passageFor(paperId).map(({ paragraphId, text }) =>
     ({ kind: 'paragraph', blockId: paragraphId, role: 'body', source, content: [{ kind: 'text', text }] }))
@@ -198,7 +207,7 @@ async function expectStatus(route, options, status) {
   assert.equal(result.status, status, `${route}: ${JSON.stringify(result.data)}`)
   return result.data
 }
-function seedReview(paperId = pendingId, { state = 'awaiting_review', number = 1, ocr = false, largeMedia = false, textSize = 0 } = {}) {
+function seedReview(paperId = pendingId, { state = 'awaiting_review', number = 1, ocr = false, largeMedia = false, textSize = 0, joined = false } = {}) {
   const db = new DatabaseSync(reviewPath)
   const timestamp = `2026-01-0${number + 1}T00:00:00.000Z`
   const id = `rev-${randomUUID()}`
@@ -207,7 +216,7 @@ function seedReview(paperId = pendingId, { state = 'awaiting_review', number = 1
   jsonFile(path.join(files, id, 'config.json'), config)
   const manifest = { schemaVersion: ocr ? 'web-import-ocr-review-bundle-v1' : 'web-import-review-bundle-v1', paperId, paperName: '待审测试卷',
     files: [{ path: 'config.json', sha256: sha256(bytes), byteLength: bytes.length, mediaType: 'application/json', role: 'config' }] }
-  if (paperId === pendingId) for (const [file, role, value] of [[materializationFilename, 'materialization', materializationFor(paperId)],
+  if (paperId === pendingId || joined) for (const [file, role, value] of [[materializationFilename, 'materialization', materializationFor(paperId)],
     [ocrFilename, 'ocr_source_evidence', ocrFor(paperId)]]) {
     manifest.files.push({ path: file, role, mediaType: 'application/json', ...jsonFile(path.join(files, id, file), value) })
   }
@@ -230,6 +239,7 @@ function seedReview(paperId = pendingId, { state = 'awaiting_review', number = 1
   const preview = { paperAsset: assetFor(paperId) }
   if (paperId === pendingId) preview.consumption = { mediaArtifacts: [mediaFor(paperId), pendingOptionMedia, secondOptionMedia]
     .map(item => ({ ...item, encodedBytes: picture.toString('base64') })) }
+  if (joined) preview.consumption = { selections: [{ projectedOccurrences: [{ groupId: `group-${paperId}`, content: { blocks: joinedBlocks } }] }] }
   if (textSize) preview.paperAsset.content.groups[`group-${paperId}`].passage.paragraphs[0].text = 'Reading text. '.repeat(textSize)
   db.prepare(`INSERT INTO import_review_product_previews
     (revision_id,bundle_digest,renderer_build_id,payload_digest,payload_json) VALUES (?, 'bundle', 'fixture', ?, ?)`)
@@ -527,6 +537,20 @@ try {
       assert.deepEqual(result.passage.paragraphs.map(p => [p.naturalParagraph, p.naturalParagraphBasis]),
         [[1, 'order'], [2, 'order'], [2, 'merged']])
     }],
+    ['paragraphs the published paper joined', () => {
+      const dir = path.join(temp, 'joined-version')
+      const read = groups => {
+        const sealed = jsonFile(path.join(dir, 'canonical/source-asset.bin'), materializationFor(publishedId))
+        const manifest = { sourceAssetDigest: sealed.sha256, artifacts: [{ role: 'question_groups',
+          relativePath: 'canonical/canonical-question-groups-v1.json', ...jsonFile(path.join(dir, 'canonical/canonical-question-groups-v1.json'), { groups }) }] }
+        const publicationDigest = digestJson(manifest)
+        jsonFile(path.join(dir, 'canonical/canonical-paper-publication-v1.json'), { ...manifest, publicationDigest })
+        return numbersOf(agentGroup({ paperId: publishedId, asset: pubAsset }, `group-${publishedId}`, publishedAgentSource(dir, publicationDigest)).passage)
+      }
+      const identity = { groupId: `group-${publishedId}` }
+      assert.deepEqual(read([{ identity, content: { blocks: joinedBlocks } }]), joinedNumbers)
+      assert.deepEqual(read([{ identity, content: { blocks: [] } }]), [[1, 'order'], [2, 'order'], [2, 'merged']])
+    }],
   ]
   const failures = []
   for (const [name, check] of regressionCases) {
@@ -733,6 +757,9 @@ try {
   reviewDb.close()
   assert.equal((await expectStatus(`${api}/papers?type=mock`, { token: credential.token }, 200)).papers.length, 0)
   await expectStatus(`${api}/papers/${pendingId}`, { token: credential.token }, 404)
+  const joinedId = 'paper-mock-agent-joined'
+  seedReview(joinedId, { joined: true })
+  assert.deepEqual(numbersOf((await expectStatus(`${api}/papers/${joinedId}`, { token: credential.token }, 200)).groups[0].passage), joinedNumbers)
   console.log('PASS published priority, latest awaiting Candidate, status exclusion, cache refresh, filters and answers')
   console.log('EXAMPLES', JSON.stringify({ papers: filtered, groups, media: passage.blocks[1], meta }))
   const benchmarkRevisions = Array.from({ length: 10 }, (_, i) =>

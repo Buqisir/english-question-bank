@@ -2409,6 +2409,7 @@ export function createImportReviewStore({
       paperAsset: view.paperAsset,
       meta: config?.provenance,
       media: view.media,
+      passageJoins: view.passageJoins,
       readMaterialization: () => readJsonRole('materialization'),
       readAnswerOcr: () => readJsonRole('ocr_source_evidence', 'nck1-ocr-source-evidence-v1.json'),
     }

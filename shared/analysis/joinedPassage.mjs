@@ -62,6 +62,13 @@ export function withJoinedPassage(group, canonicalBlocks) {
   return joined === paragraphs ? group : { ...group, passage: { ...group.passage, paragraphs: joined } }
 }
 
+/** The ids of each paragraph the Canonical paper joined, first half first; [] without a join. */
+export function passageJoins(group, canonicalBlocks) {
+  const paragraphs = group?.passage?.paragraphs?.map(({ paragraphId, text }) => ({ paragraphId, text: text ?? '' }))
+  return (joinPassageParagraphs(paragraphs, canonicalBlocks) ?? [])
+    .flatMap(({ parts }) => (parts ? [parts.map(part => part.paragraphId)] : []))
+}
+
 /**
  * The paragraph a source range addresses, with the range in that paragraph's own offsets, or null when
  * the passage has no such paragraph. An analysis finished before its paragraph was joined may still

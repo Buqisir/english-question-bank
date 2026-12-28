@@ -31,16 +31,20 @@ export function mediaReference(paperId, mediaId) {
   return { mediaId, mediaUrl: `/api/agent/v1/media/${encodeURIComponent(paperId)}/${encodeURIComponent(mediaId)}` }
 }
 
-export function projectAgentPassage(paperId, passage, sourceGroup, media = [], paragraphJoins = []) {
+// paragraphJoins: the joins the source material carries itself. canonicalJoins: the block ids of each
+// paragraph the published paper joined, reviewed joins (ADR-0031) included (BUB-539).
+export function projectAgentPassage(paperId, passage, sourceGroup, media = [], paragraphJoins = [], canonicalJoins = []) {
   const original = passage?.paragraphs || []
   const paragraphIds = new Set(original.map(paragraph => paragraph.paragraphId))
   const numbering = new Map()
   const tableCells = new Set()
   const mediaById = new Map(media.map(item => [item.mediaId, item]))
   const blocks = []
-  const confirmedPredecessors = new Map(paragraphJoins.filter(join =>
-    join.groupId === sourceGroup?.groupId && join.sourceReview?.sameNaturalParagraph === true)
-    .flatMap(({ fragments }) => fragments.slice(1).map((fragment, index) => [fragment.blockId, fragments[index].blockId])))
+  const confirmedPredecessors = new Map([
+    ...paragraphJoins.filter(join => join.groupId === sourceGroup?.groupId && join.sourceReview?.sameNaturalParagraph === true)
+      .map(({ fragments }) => fragments.map(fragment => fragment.blockId)),
+    ...canonicalJoins,
+  ].flatMap(blockIds => blockIds.slice(1).map((blockId, index) => [blockId, blockIds[index]])))
   let number = 0
   let previous
   let previousBlockId

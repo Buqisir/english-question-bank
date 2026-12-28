@@ -12,6 +12,10 @@ export declare function withJoinedPassage<G extends PassageGroup>(
   group: G,
   canonicalBlocks: ReadonlyArray<unknown> | null | undefined,
 ): G
+export declare function passageJoins(
+  group: { passage?: { paragraphs?: ReadonlyArray<{ paragraphId: string; text?: string }> } | null } | null | undefined,
+  canonicalBlocks: ReadonlyArray<unknown> | null | undefined,
+): string[][]
 export declare function resolvePassageRange<T extends { paragraphId?: string; id?: string; text: string; parts?: ReadonlyArray<PassagePart> }>(
   paragraphs: ReadonlyArray<T>,
   range: { paragraphId: string; start: number; end: number; quote: string },

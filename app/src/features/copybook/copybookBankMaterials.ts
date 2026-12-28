@@ -16,10 +16,18 @@
 // Every preset carries a body fingerprint (passageFingerprint over the text
 // it brings) and an anchor naming which material of the group it is, so a
 // saved copybook can tell when the paper was repaired (原文已更新).
+//
+// The asset keeps a paragraph the printed page broke (page end, column, line
+// wrap) as separate halves; the paper page shows it whole. Every text here
+// reads the passage through the slice's canonical blocks, as that page does
+// (ADR-0031, BUB-744).
 import type { CopybookBlock, CopybookSourcePart } from '../../../../shared/copybook/copybookRecipe.mjs'
 import { COPYBOOK_LIMITS, cleanPaperSourceText } from '../../../../shared/copybook/copybookRecipe.mjs'
 import { fillBlankText, grammarAnswerText, transcriptText } from '../../../../shared/copybook/copybookBankText.mjs'
 import { passageFingerprint } from '../../../../shared/content-fingerprint/fingerprint.mjs'
+import { canonicalGroupBlocks, withJoinedPassage } from '../../../../shared/analysis/joinedPassage.mjs'
+import type { JoinedPassageParagraph } from '../../../../shared/analysis/joinedPassage.mjs'
+import { selectedFamilyContractIdForGroup } from '../../../../shared/paper-canonical/consumerProjection.mjs'
 import { continuationEssayDisplayText } from '../../../../shared/writing/continuationAnalysis.mjs'
 import { groupDisplayName } from '../../domain/groupDisplayName.ts'
 import { paperSliceUrl } from '../../auth/paperBrowseBoot.ts'
@@ -45,6 +53,7 @@ export type CopybookMaterial = {
   presets: CopybookMaterialPreset[]
 }
 
+type SliceParagraph = { paragraphId: string; text: string }
 type SliceGroup = {
   groupId: string
   groupType?: string
@@ -54,7 +63,7 @@ type SliceGroup = {
   optionBank?: Array<{ label?: string; text?: string }>
   clozeText?: string
   grammarText?: string
-  passage?: { paragraphs?: Array<{ text?: string }> }
+  passage?: { paragraphs?: Array<JoinedPassageParagraph<SliceParagraph>> }
 }
 type SliceQuestion = {
   questionId?: string
@@ -72,6 +81,8 @@ type SliceWritingTask = {
 type SlicePayload = {
   version?: string
   assetBase?: string
+  /** The canonical blocks of the same groups, cut from the paper page's plan. */
+  consumption?: unknown
   asset?: {
     paper?: { title?: string; assetVersion?: number }
     content?: { groups?: Record<string, SliceGroup>; questions?: Record<string, SliceQuestion>; writingTasks?: Record<string, SliceWritingTask> }
@@ -93,6 +104,35 @@ const FILLED_KINDS: Record<string, { family: 'cloze' | 'grammarFill' | 'sevenCho
   cloze: { family: 'cloze', name: '完形填空' },
   grammarFill: { family: 'grammarFill', name: '语法填空' },
   sevenChoices: { family: 'sevenChoices', name: '七选五' },
+}
+
+/** The group with its broken paragraphs whole again; as it came when the paper has no canonical plan for it. */
+function joinedGroup(group: SliceGroup, groupId: string, consumption: unknown): SliceGroup {
+  if (!consumption || !group.passage?.paragraphs?.length) return group
+  try {
+    const family = selectedFamilyContractIdForGroup({ consumption, groupId })
+    return family ? withJoinedPassage(group, canonicalGroupBlocks(consumption, family, groupId)) : group
+  } catch (error) {
+    // The text is still right, only broken where the page broke it.
+    console.error(`[copybook-joins] ${groupId}`, error)
+    return group
+  }
+}
+
+/**
+ * The 续写 story. The task keeps it as one string, a line per printed half; the
+ * same lines stand in the group's passage (before the 两段开头语), where the
+ * joins are known. No join, or no such run of paragraphs: the string as it is.
+ */
+export function continuationMaterial(materialText: string, paragraphs: ReadonlyArray<SliceParagraph>, joined: ReadonlyArray<JoinedPassageParagraph<SliceParagraph>>) {
+  const lines = materialText.split('\n')
+  const start = paragraphs.findIndex((_, index) => lines.every((line, offset) => paragraphs[index + offset]?.text === line))
+  if (start < 0) return materialText
+  const story = new Set(paragraphs.slice(start, start + lines.length).map(paragraph => paragraph.paragraphId))
+  const whole = joined.filter(paragraph => story.has(paragraph.paragraphId))
+  // A join that runs out of the story would bring the next text along.
+  if (whole.some(paragraph => paragraph.parts?.some(part => !story.has(part.paragraphId)))) return materialText
+  return whole.map(paragraph => paragraph.text).join('\n')
 }
 
 /** One preset from a paper: its anchor and body fingerprint come with it. */
@@ -197,8 +237,9 @@ export function materialsFromSlice(payload: SlicePayload, groupIds: string[], wr
   const tasks = Object.values(payload.asset?.content?.writingTasks ?? {})
   const result: CopybookMaterial[] = []
   for (const groupId of groupIds) {
-    const group = groups[groupId]
-    if (!group) continue
+    const source = groups[groupId]
+    if (!source) continue
+    const group = joinedGroup(source, groupId, payload.consumption)
     const paragraphs = (group.passage?.paragraphs ?? []).map(paragraph => cleanPaperText(paragraph.text ?? '')).filter(text => text.length > 1)
     const passage = paragraphs.join('\n')
     if (passage && group.groupType === 'reading') {
@@ -230,7 +271,7 @@ export function materialsFromSlice(payload: SlicePayload, groupIds: string[], wr
       })
     }
     if (task?.taskType === 'continuation') {
-      const material = cleanPaperText(task.materialText ?? '')
+      const material = cleanPaperText(continuationMaterial(task.materialText ?? '', source.passage?.paragraphs ?? [], group.passage?.paragraphs ?? []))
       if (material) {
         result.push({ key: `${groupId}:material`, groupId, part: 'passage', kind: '读后续写', title: '原文材料', text: material, presets: [preset('material', { layout: 'write', size: 'exam' }, material)] })
       }
