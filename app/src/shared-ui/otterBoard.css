@@ -164,38 +164,40 @@
   font-size: 16px;
 }
 
-/* 教鞭：一根定长的杆，绕着爪子转，伸出多少靠前后抽。爪子后面只露 --otter-board-tail 这么长，不碰到脖子和脸。 */
-.eqb-otter-board-pointer {
+/* 教鞭：杆绕着爪子转，指得远近靠横向拉伸；爪子后面只露 --otter-board-tail 这么长，不碰到脖子和脸。
+ * 白头另画，走同一条线，不跟着拉长。两样都只动 transform，不用每帧重画：讲评栏正在让位，主线程本来就忙。 */
+.eqb-otter-board-pointer,
+.eqb-otter-board-tip {
   position: absolute;
   z-index: 1;
   top: var(--otter-board-y);
   left: var(--otter-board-x);
-  width: var(--otter-board-length);
-  height: 3px;
-  margin-top: -1.5px;
-  border-radius: 4px;
-  background: #8c9da5;
-  transform: rotate(var(--otter-board-turn)) translateX(calc(var(--otter-board-reach) - var(--otter-board-length)));
-  transform-origin: 0 50%;
-  clip-path: inset(-6px -6px -6px max(0px, calc(var(--otter-board-length) - var(--otter-board-reach) - var(--otter-board-tail))));
   pointer-events: none;
-  transition: transform var(--motion-travel), clip-path var(--motion-travel);
+  transform-origin: 0 50%;
+  transition: transform var(--motion-travel);
   /* motion-signature：獭獭抬起教鞭点到主键，只在挂上时演一次；等讲评栏差不多让位完再抬（BUB-739，Owner 2026-12-28 定的样子） */
   animation: eqb-otter-board-point 420ms var(--ease-out) 380ms backwards; /* token-exempt */
 }
 
-/* 白头，带一圈板色的边：压在亮起来的那一行上也看得见。 */
-.eqb-otter-board-pointer::after {
-  position: absolute;
-  top: -1.5px;
-  right: -1px;
+.eqb-otter-board-pointer {
+  width: 100px;
+  height: 3px;
+  margin-top: -1.5px;
+  background: #8c9da5;
+  transform: rotate(var(--otter-board-turn)) translateX(calc(var(--otter-board-tail) * -1px)) scaleX(calc((var(--otter-board-reach) + var(--otter-board-tail)) / 100));
+}
+
+/* 白头带一圈板色的边：压在亮起来的那一行上也看得见。 */
+.eqb-otter-board-tip {
   width: 6px;
   height: 6px;
+  margin-top: -3px;
   border: 1px solid var(--otter-board-slate);
   border-radius: 50%;
   box-sizing: border-box;
   background: var(--otter-board-chalk);
-  content: '';
+  transform: rotate(var(--otter-board-turn)) translateX(calc(var(--otter-board-reach) * 1px - 5px));
+  animation-name: eqb-otter-board-tip;
 }
 
 .eqb-otter-board-caption {
@@ -210,10 +212,16 @@
   from { opacity: 0; }
 }
 
+/* 起手：教鞭放平、头还没碰到黑板。 */
 @keyframes eqb-otter-board-point {
   from {
-    clip-path: inset(-6px -6px -6px max(0px, calc(var(--otter-board-length) - var(--otter-board-reach) + 40px)));
-    transform: rotate(calc(var(--otter-board-turn) + 48deg)) translateX(calc(var(--otter-board-reach) - var(--otter-board-length) - 44px));
+    transform: rotate(calc(var(--otter-board-turn) + 48deg)) translateX(-4px) scaleX(calc((var(--otter-board-reach) - 40) / 100));
+  }
+}
+
+@keyframes eqb-otter-board-tip {
+  from {
+    transform: rotate(calc(var(--otter-board-turn) + 48deg)) translateX(calc(var(--otter-board-reach) * 1px - 49px));
   }
 }
 
@@ -240,11 +248,13 @@
 
 @media (prefers-reduced-motion: reduce) {
   .eqb-otter-board-pointer,
+  .eqb-otter-board-tip,
   .eqb-otter-board-title {
     animation: none;
   }
 
-  .eqb-otter-board-pointer {
+  .eqb-otter-board-pointer,
+  .eqb-otter-board-tip {
     transition: none;
   }
 }
