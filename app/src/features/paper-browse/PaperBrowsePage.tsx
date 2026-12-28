@@ -57,7 +57,7 @@
 import { communityLine, communityShortLine, useCommunityUsage } from '../community/communityUsage.ts'
 import { RateDialog, type RateTarget } from '../community/RateDialog.tsx'
 import { Fragment, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { AlertTriangle, BoardList, BookOpen, ExternalLink, List, Maximize, PaperLined, Presentation, RefreshCw, Star } from '../../icons'
+import { Notebook, AlertTriangle, BoardList, BookOpen, ExternalLink, List, Maximize, PaperLined, Presentation, RefreshCw, Star } from '../../icons'
 import { copybookFromSourceHref } from '../copybook/copybookLinks.ts'
 import { ThanksMoment } from '../../shared-ui/ThanksMoment.tsx'
 import { ReportProblemDialog, type ReportTarget } from '../member-reports/ReportProblemDialog.tsx'
@@ -91,7 +91,7 @@ import { ListeningSegmentPlayer, listeningPlayerSwitchEvent } from './ListeningS
 import { PaperReviewControls } from './PaperReviewControls'
 import { canWithdrawPublication, usePendingPublication } from './PaperPendingPublication.tsx'
 import { PdfPanelDraft } from './PdfPanelDraft'
-import { LecturePanelHeadDraft, LectureEmptyDraft, LectureWholeEmptyDraft, MarkRowsDraft } from './LecturePanelDraft'
+import { LecturePanelHeadDraft, LectureEmptyDraft, LectureWholeEmptyDraft, MarkRowsDraft, MistakeIcon } from './LecturePanelDraft'
 import { useAuthLease, useCurrentUser, useIsOpenMode, useIsOwnerView } from '../../auth/AuthGate'
 import { capturePaperBrowseDraftRead, claimPaperBrowseBoot, claimPaperSheetBoot, paperSheetGroupsByPaper, paperSliceUrl,
   type PaperBrowseDraftClock, type PaperBrowseDraftRead } from '../../auth/paperBrowseBoot.ts'
@@ -3683,9 +3683,10 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
               {card && <DraftAddButton target={card} tone="primary" size="md" />}
               {notebookSource && listeningQuestions.length > 0 && (
                 <Button
-                  tone="subtle"
+                  tone="quiet"
                   size="md"
                   aria-haspopup="dialog"
+                  icon={<Notebook size={16} aria-hidden="true" />}
                   onClick={(event) => setNotebookSelection({
                     ...notebookSource,
                     sourceKey: notebookSourceKey,
@@ -3701,9 +3702,10 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
               )}
               {notebookSource && listeningQuestions.length > 0 && (
                 <Button
-                  tone="subtle"
+                  tone="quiet"
                   size="md"
                   aria-haspopup="dialog"
+                  icon={<MistakeIcon />}
                   onClick={(event) => setMistakeSelection({
                     ...notebookSource,
                     sourceKey: notebookSourceKey,
