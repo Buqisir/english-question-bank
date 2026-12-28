@@ -7,6 +7,7 @@ import { enterBackgroundStage } from '../observability.mjs'
 import { createStrayLemmatizerAsync, fillStrayLemmasSteps, readExtraEntries, syncExtraEntriesSteps } from './extraEntries.mjs'
 import { OTTER_STATS_VERSION, openOtterIndex, otterIndexPath, planSenseMisfits } from './otterIndex.mjs'
 import { planNameMarkSteps } from './nameMarks.mjs'
+import { planSenseSwitchSteps, sharedFormEntries } from './senseSwitch.mjs'
 import { createEditionReader, createReattachPlanner } from './reattach.mjs'
 import { REHOMED_BEFORE_RECORD, createSenseMovePlanner, createSenseMoveUndoPlanner, senseMoveBatchSteps, senseMoveCounts, senseMoveDigest } from './senseMoves.mjs'
 import { SENSE_SKIP_LIST_FILE, readSenseSkipList } from './senseSkipList.mjs'
@@ -924,8 +925,8 @@ export function createOtterWriter({
 
   // 专名标记的预演，只读。在这条线程上算：几百行要翻几百个冷页，放主线程上整个网站跟着停。
   // 每 20 行让一次；对账可能正把一份卷分步重写，每片开始前等写口空出来。
-  async function planNames(rows, options, { deadline = Infinity } = {}) {
-    const steps = planNameMarkSteps((await writable(false, deadline)).db, rows, options)
+  async function planNames(rows, options, { deadline = Infinity } = {}, planSteps = planNameMarkSteps) {
+    const steps = planSteps((await writable(false, deadline)).db, rows, options)
     for (;;) {
       await writable(false, deadline)
       const step = steps.next()
@@ -961,6 +962,33 @@ export function createOtterWriter({
     }
     // 换义项是差额更新统计：同 writeSenseAnnotations，差额减到 0 以下留下的提前再对账。
     if (total.senses && !running) { const left = watchDirty(); if (left && timerDue === null) retryDirty(left) }
+    return { ...total, generation: current()?.generation ?? null }
+  }
+
+  // 换词条（契约 §7.10，senseSwitch.mjs）：预演、对指纹、写都和专名标记一样；一批最多 20 行，一个事务。
+  const switchOptions = options => ({ ...options, senseUsable: senseUsable(), shared: sharedFormEntries(path.dirname(senseMovesFile)) })
+  async function planSenseSwitches(rows, options, limits) {
+    const { accepted: _, ...plan } = await planNames(rows, switchOptions(options), limits, planSenseSwitchSteps)
+    return plan
+  }
+  async function writeSenseSwitches(rows, given, { deadline = Infinity } = {}) {
+    const options = switchOptions(given)
+    const plan = await planNames(rows, options, { deadline }, planSenseSwitchSteps)
+    if (plan.rows !== options.expect.rows || plan.digest !== options.expect.digest) {
+      throw Object.assign(new Error(`换词条预演对不上：现在 ${plan.rows} 行，预演 ${options.expect.rows} 行，请重新预演`),
+        { status: 409, code: 'OTTER_SWITCH_PLAN_CHANGED' })
+    }
+    const total = { action: options.action, accepted: 0, rejected: [...plan.rejected], ...(plan.notRestored ? { notRestored: [...plan.notRestored] } : {}) }
+    // 撤回的一批可能是好几次换的，也按 20 行一个事务；每次再核的只有这几处。
+    for (const [i, chunk] of misfitChunks(plan.accepted, { maxRows: 20 }).entries()) {
+      if (i) await sleep(0)
+      const result = (await writable(true, deadline)).writeSenseSwitches(chunk, options)
+      total.accepted += result.accepted
+      total.rejected.push(...result.rejected)
+      total.notRestored?.push(...result.notRestored)
+      if (result.accepted) announce()
+    }
+    if (total.accepted && !running) { const left = watchDirty(); if (left && timerDue === null) retryDirty(left) }
     return { ...total, generation: current()?.generation ?? null }
   }
 
@@ -1066,6 +1094,8 @@ export function createOtterWriter({
     writeSenseMisfits,
     planNameMarks,
     writeNameMarks,
+    planSenseSwitches,
+    writeSenseSwitches,
     senseMoves,
     // The generation the read side should key its caches on (null before the file is open).
     generation() { return current()?.generation ?? null },

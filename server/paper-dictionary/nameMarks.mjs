@@ -129,7 +129,7 @@ const digestOf = (header, rows) => `sha256:${createHash('sha256').update(`${head
 const optionalText = value => value === undefined || value === null || (typeof value === 'string' && value.trim() === value && value.length > 0 && value.length <= MAX_NAME)
 
 // 一处现在生效的单词判义：标注表里的原行（七选五选项库的别名定位也算；对不上原文的不算）和出现行上的义项。
-function judgementsReader(db) {
+export function judgementsReader(db) {
   const annotations = db.prepare(`SELECT a.* FROM sense_annotation a LEFT JOIN entry e ON e.entry_id = a.entry_id WHERE a.paper_id = ? AND a.group_id = ?
     AND a.locator = ? AND a.sentence = ? AND a.start_cp = ? AND a.end_cp = ? AND e.kind IS NOT 'phrase' ORDER BY a.entry_id`)
   const occurrences = db.prepare(`SELECT o.entry_id, o.sense_id FROM occurrence o LEFT JOIN entry e ON e.entry_id = o.entry_id WHERE o.paper_id = ?

@@ -102,7 +102,7 @@ export function createOtterIndexService({
     // The worker drops a write still waiting past this, so timed-out writes do not pile up behind the cap. It is
     // half the reply timeout: a batch that starts by then (5,000 rows: ten chunks of about 0.35 s, each perhaps after
     // one paper write) still answers before the caller gives up.
-    if (['writeSenseAnnotations', 'writeSenseMisfits', 'writeNameMarks', 'planNameMarks'].includes(op) && Number.isFinite(timeoutMs)) args = [args[0], args[1], { deadline: Date.now() + timeoutMs / 2 }]
+    if (['writeSenseAnnotations', 'writeSenseMisfits', 'writeNameMarks', 'planNameMarks', 'writeSenseSwitches', 'planSenseSwitches'].includes(op) && Number.isFinite(timeoutMs)) args = [args[0], args[1], { deadline: Date.now() + timeoutMs / 2 }]
     if (op === 'senseMoves' && Number.isFinite(timeoutMs)) args = [args[0], { deadline: Date.now() + timeoutMs / 2 }]
     return writer.request(op, args, { timeoutMs })
   }
@@ -160,6 +160,12 @@ export function createOtterIndexService({
   facade.writeNameMarks = async (rows, options) => {
     if (!readTarget()) throw writerError('otter index is not ready', 'OTTER_INDEX_NOT_READY')
     return request('writeNameMarks', [rows, options])
+  }
+  for (const op of ['planSenseSwitches', 'writeSenseSwitches']) {
+    facade[op] = async (rows, options) => {
+      if (!readTarget()) throw writerError('otter index is not ready', 'OTTER_INDEX_NOT_READY')
+      return request(op, [rows, options])
+    }
   }
   // Longer than a sense write: the first one after a start builds the matcher, a dry run classifies every paper.
   facade.senseMoves = async options => {

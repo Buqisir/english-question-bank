@@ -241,6 +241,16 @@ index.frequencyBoard({ viewer, sort: 'recent5'|'gaokao'|'mock', kind: 'word'|'ph
 - 两个词条共用的词形（lives、leaves、ad、ads、bases、lain，BUB-595）：`otter.sharedForm` 先给一个，另一个写「也可能是」；lives、leaves 按前后的词分名词动词（`sharedForms.mjs`）。w:bee 的 been、w:ski 的 skies 是标错的词形，查词不认（`WRONG_FORMS`）；匹配器还认，下一次全卷重建时从词条里删。
 - `stray_word.lemma`：服务每轮对账给 lemma 为空的游离词补原形（每轮最多 5000 个词形），新卷在下一轮补上。
 
+### 7.10 换词条（BUB-401，2026-12-28）
+- 用在哪：一个写法两个词条都认（`meaning`、`analyses`），判到了错的那个。判义时另一个候选的出现行已经删掉，直接改判会拒 `notACandidate`；误配的 `clear` 又不许清 `agent` 来源。同一个词条里改义项照旧走判义接口。
+- 写：`POST /api/paper-dictionary/sense-switches` `{ action: switch|revoke, reason, ruleVersion, rows?, dryRun?, expect? }`，权限、预演、指纹和 7.9 一样，对不上 409 `OTTER_SWITCH_PLAN_CHANGED`、什么也不写。switch 一次 1–20 行，每行 `{ paperId, blockKey, sentence, start, end, surface, blockHash, from, to }`：`from` 是现在的义项编号，来源不限；`to` 是另一个词条的义项。预演和执行都在写入线程。
+- 拒收：`incomplete`、`duplicate`、`unknownBlock`、`blockHashMismatch`、`surfaceMismatch`、`notShared`（两个词条没有都登记在 shared-forms.json 的 `forms` 或 `contested` 这个写法下）、`unknownSense`、`oldMismatch`（现在的义项不是 `from`，或这一处还挂着别的单词判义；回 `now`）、`misfit`（新词条在这一处标过误配）、`sameBatch`（同一批在同一处换两次）。
+- 一个事务做完：删旧判义（别名定位上的也删）、写新判义（来源 `agent`）、出现行原地换词条、日志 `sense-switch`；两边词条的统计按这几处的差额更新，generation 加 1。中途出错整批退回。不排整卷重配。重配、返修、全量重建都按判义套回，不会变回旧词条。
+- `sense_annotation.switched_json`（可空）：换之前的旧判义原行和当时的位置，跟着这一行一起搬。早一版的库在写入线程打开时补这一列。
+- 撤回（`revoke`）：不传行，按 ruleVersion 整批撤，旧词条、旧义项、来源、规则版本、判义时间都放回；返修搬过位置的放到现在的位置。撤不了的保持现状，列在 `notRestored`：`rejudged`、`reworded`、`senseGone`、`misfit`。后来又被别的批换掉的拒收 `switchedLater`，先撤后一批；卷不在库里的拒收 `unknownBlock`。日志 `sense-switch-undo`。
+- 难度：已发布的篇用冻结档，不变。「本卷词汇」和词条页次数读出现行，跟着变。
+- 回滚：旧代码照常读新判义，但不认 `switched_json`，撤不了这种批次。写过换词条以后要退回旧代码，先用新代码把各批都撤完再退。
+
 ## 8. 写入时机与上线
 
 - 服务进程只读 otter.sqlite：写库的只有常驻写入线程（`otterWriterWorker.mjs`，代码在 `otterWriter.mjs`），对账、判义写回、WAL checkpoint 都在那里跑，读题库用它自己的只读连接，和主线程同一套模块（`otterPublications.mjs`）。主线程启动时 `forbidMainThreadOtterWrites()`，之后主线程以写方式打开 otter.sqlite 直接报错。读函数在主线程的只读连接上，签名不变。写入线程崩溃：进行中的请求回 503，按 1 s、5 s、30 s、30 s、30 s 重启并重新对账（没提交的事务 SQLite 自动丢弃，结果和干净重建一致）；第 5 次连续崩溃后不再重启，读照常、写回 503，告警看板出现 `component:otter-writer`。关停时写入线程在下一步停下、回滚未提交的卷，主线程最多等 10 s。
@@ -259,6 +269,7 @@ index.frequencyBoard({ viewer, sort: 'recent5'|'gaokao'|'mock', kind: 'word'|'ph
 - 重建：受影响卷的 `paper_index.matcher_version` 置成 `stale`，和新的 `entry_match_key` 在同一个事务里写。之后照常逐卷重建，切片、卷间歇、中途 checkpoint、统计 dirty 重算全部沿用。同一段文字的其他卷、没重建的卷里别的词条（如新增 boarding school 后 school 的计数），由受影响词条的统计重算一起更新。
 - 游离词原形：原形取决于整套已收录词形（进出课标表的词条会改变 accommodated 这类词的原形），所以 meta `stray_classifier_version` 存「分类规则版本:已知词表摘要」，摘要变了就把所有游离词的原形按词形分页重算一遍（只重写变了的行，断点续跑）。上线第一次会因为格式变化走一遍。
 - 判义：`sense_annotation` 按锚点存，重建时按锚点和 blockHash 套回，位置没变的判义原样保留，senseSource 不变。
+- **共有词形变了，旧判要重看**（BUB-401）：判义只见过当时的候选，写法后来登记成两个词条共有，旧判不会自己退回（12-28 查出 meaning、drawing 等 70 处判错词条）。改 shared-forms.json（登记、加词条、撤、并、改归别的词条）后，推前检查 `verify-shared-form-review.mjs` 会红，写明哪几个写法。做法：`shared-form-review.mjs --sql` 出一条只读查询，服务器上跑一次；`--rows` 看每个写法几行，`--todo` 导出要重看的行；判完或逐条写明原因，`--record` 记账，和那次推送一起进。判错词条的等上线后用 7.10 改。
 - 扫描只对开始时那一版词条投影有效。词条文件只随部署变，部署会重启进程，所以中途新发的卷本来就用同一版词条建，不用再扫。
 - 全量重建只在三种情况下发生：`OTTER_MATCHER_VERSION` 变了（匹配算法改了）；库里没有 `entry_match_key`，而且 meta 的 `matcher_version` 对不上当前词条（库是别的词条建的，不知道旧投影）；以及手动清掉 key 表。全量时把所有卷置 stale，打 `ALERT full rebuild of every paper` 日志，原因写进 meta `full_rebuild_reason`。默认只告警（告警看板 `otter-full-rebuild`），不跑，新发的卷照常建：白天不让 15–30 分钟的全量自己跑。放行办法：挑低峰在生产 .env 加 `QUESTION_BANK_OTTER_HOLD_FULL_REBUILD=0` 并重启服务（属于生产配置变更，按授权规矩办），全量跑完（对账日志结束）后去掉再重启。改 `OTTER_MATCHER_VERSION` 的提交要在上线说明里写「需要放行全量」。
 - 开关的范围：它只拦上面三种全量。词条或匹配投影改动走增量，哪怕命中大部分卷（首词变形、常用词的 form）也不拦，部署后自动重建。所以估算命中超过一半卷的增量提交，上线说明必须写估算卷数和时长（12-15 生产 305 卷实测 28 分钟：建卷 950 s、词条统计重算 596 s；按「约 15–30 分钟，有导题 finalize 并发时取上限」写），报协调时加一句「窗口内不要同时跑批量软发布或导题 finalize」。推送时机（规划 12-16 定，替代原先的 PT 9:00–14:00 窗口）：避开 PT 2:30–4:30 的判义任务，不和批量软发布、导题 finalize 同时进行；一天最多一次全卷重建，同一天有两笔会触发的，合成一次推或挨着推（后一笔在前一笔部署完再放，重启会打断前一笔的重建，重启后从没建完的卷续上）；上线说明写估算卷数，估时按 15–30 分钟；推送前后 30 分钟不放别的推送，重建期间不重启服务。词条形态改动推前先过规划线程验收（词条清单 + 本地改前改后对比），再告诉本线程定时机；按批量软发布的停止线盯（主线程单次卡顿 >2 s、WAL >512 MB、memory.events 的 max/oom 不为 0 就报规划）。WAL 要按每次 checkpoint 的帧数看，不看结束时的文件大小（每次 checkpoint 后 WAL 从头写、文件缩回 64 MB）：写入线程除每 60 s 外，WAL 文件过 96 MB 也做一次 PASSIVE checkpoint（不挡读），每次日志带帧数折算的大小，过 256 MB 记 `ALERT otter WAL`，过 512 MB 记 `ALERT otter WAL stop line` 并设告警条件 `otter-wal-stop`（写明全卷重建中），对账结尾记本轮 WAL 峰值；单片超过 1 s 记 `ALERT writer slice`。每次全卷重建后报 WAL 峰值、内存（memory.current、memory.stat 的 anon 和 file、memory.events 的 high）、主线程最长卡顿。12-16 PT 12:40 按量 checkpoint 上线后的首次全卷重建（升 20 个正式词条，15929fe7）：304 卷 920 s，单片最长 310 ms，WAL 峰值 128.5 MB，cgroup 最高 2.736 GB（文件缓存 2.1 GB，匿名约 0.6 GB），high 事件 259（12-15 那次 7 万），loop-stall 0。估算用生产只读的 `papersWithTokensSteps` 同口径。
