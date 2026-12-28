@@ -435,6 +435,17 @@ check('a loose which-clause after a that-clause is not numbered as its pair', ()
   assert.equal(labels.length, 2)
   assert.ok(labels.every((label) => !label.includes('并列')), labels.join())
 })
+check('a while-clause explained as 而 contrasts, so it is not said to modify the verb', () => {
+  const bubble = (note) => {
+    const data = compileModelReply(JSON.stringify({ spans: [
+      { text: 'Tom', role: 'subject' }, { text: 'sings', role: 'predicate' }, { text: 'while Ann paints', role: 'adverbial', form: 'clause', head: 'sings', note },
+      { text: 'while', role: 'connector', connector: 'subordinator' }, { text: 'Ann', role: 'subject' }, { text: 'paints', role: 'predicate' },
+    ] }), 'Tom sings while Ann paints.', 'test')
+    return JSON.stringify(unitBubble(data, data.units.find((unit) => unit.role === 'adverbial').id))
+  }
+  assert.ok(!bubble('while 这里是“而”，拿两个人作对比').includes('修饰'), bubble('while 这里是“而”，拿两个人作对比'))
+  assert.ok(bubble('两件事同时发生').includes('修饰'), bubble('两件事同时发生'))
+})
 check('Was it … who …? is a cleft with its link word in place', () => {
   const data = compileModelReply(JSON.stringify({ spans: [
     { text: 'the baker', role: 'subject', marks: ['emphasized'], obstacle: 'cleft', note: '强调的是 the baker', restore: 'the baker called you' }, { text: 'who', role: 'connector', connector: 'cleft-link' }, { text: 'called', role: 'predicate' }, { text: 'you', role: 'object' },
