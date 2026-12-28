@@ -1,0 +1,32 @@
+/* 样稿（BUB-739） */
+.pb-lecture-head { position: sticky; top: -16px; z-index: 3; display: flex; align-items: center; gap: var(--eqb-space-2); margin: -16px -4px 8px; padding: 10px 0 8px 4px; background: var(--eqb-color-paper); }
+.pb-lecture-head h3 { flex: 1; min-width: 0; margin: 0; font-size: 16px; font-weight: 600; line-height: 1.4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pb-lecture-head-marks { display: inline-flex; margin-inline-end: var(--eqb-space-3); font-variant-numeric: tabular-nums; }
+.pb-lecture-head ~ * .paper-browse-lecture-title { display: none; }
+.pb-lecture-empty { flex: 1; padding-block: 0 72px !important; }
+.pb-lecture-empty .eqb-scene > img { width: 240px; }
+.pb-lecture-board .eqb-empty-state { padding-block: 0 var(--eqb-space-4) !important; }
+.pb-lecture-board .eqb-scene > img { width: 176px; }
+.pb-lecture-board-row { display: grid; grid-template-columns: 5.2em 1fr; align-items: start; padding-block: 6px; border-top: 1px solid var(--eqb-color-border-subtle); font-size: 13px; }
+.pb-lecture-board-row > span { padding-top: 4px; color: var(--eqb-color-text-muted); }
+.pb-lecture-board-row > div { display: flex; flex-wrap: wrap; }
+.pb-lecture-board-row .eqb-button { min-width: 30px; padding-inline: 4px; justify-content: center; font-variant-numeric: tabular-nums; }
+@media (min-width: 1440px) {
+  .pb-dock-row { justify-content: flex-start; }
+  .pb-dock-row .n { margin-inline-start: auto; font-weight: 400; color: var(--eqb-color-text-muted); }
+  .pb-dock-row .eqb-button-label { display: flex; flex: 1; }
+}
+@media (max-width: 1439.98px) { .pb-dock-mark { display: none; } }
+.pb-lecture-empty--whole { padding-block: 72px 0 !important; }
+.paper-browse-lecture-panel--sheet .pb-lecture-head-marks { display: none; }
+.paper-browse-lecture-panel--sheet .pb-lecture-empty { padding-block: 0 24px !important; }
+.paper-browse-lecture-panel--sheet .eqb-scene > img { width: 200px; }
+/* 手机：卡片一行放得下（草稿键只留图标和数字，读屏名不变） */
+@media (max-width: 640px) {
+  .paper-browse-page .paper-browse-group-dock.paper-browse-group-dock { flex-wrap: nowrap; gap: 0; justify-content: space-between; }
+  .paper-browse-page .paper-browse-group-dock > .paper-browse-group-dock-divider { display: none; }
+  .paper-browse-page .paper-browse-group-dock > .paper-browse-group-dock-slot { flex: none; border: 0; padding-inline: 4px; }
+  .paper-browse-page .paper-browse-group-dock > .pb-dock-row { flex: none; }
+  .paper-browse-page .paper-browse-group-dock > .eqb-button { padding-inline: 7px; }
+  .pb-dock-draft-word { display: none; }
+}

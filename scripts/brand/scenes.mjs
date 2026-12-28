@@ -51,6 +51,10 @@ S.words = loop => { const b = body('card')
     .replace('<style>', `<style>.swing{transform-origin:440px 500px;animation:g 1.2s ${E} 2}@keyframes g{25%{transform:rotate(3deg)}75%{transform:rotate(-3deg)}}`) }
 S.saved = loop => svg(at(180, 6, .2, body('sit').s), '獭獭坐在石头上', loop)
 S['not-found'] = loop => { const b = body('swim'); b.s = b.s.replace(/<path fill="#6E828C"[^>]*>/, ''); return svg(`<g class="up">${at(60, 60, .56, b.s)}</g>`, '獭獭从水面探出来看一眼', loop).replace('0 0 640 400', '50 44 600 220').replace('<style>', '<style>.up{animation:u .7s cubic-bezier(.2,.7,.2,1) backwards}@keyframes u{0%{transform:translateY(210px)}}') }
+// 讲评还没点题：正面看着你，两爪举着一道选择题，对的那一项打了勾（BUB-739 样稿）
+const raw = id => fs.readFileSync(D + id + '.svg', 'utf8').replace(/<\/?svg[^>]*>/g, '')
+const quiz = `<g transform="translate(355 690) rotate(-3)"><rect x="-196" y="-142" width="392" height="284" rx="30" fill="${C.slate}"/><rect x="-184" y="-130" width="368" height="260" rx="20" fill="#fff"/><path d="M-142-84H92" stroke="${C.ink}" stroke-width="17" stroke-linecap="round"/>${[-30, 26, 82].map((y, i) => `<circle cx="-92" cy="${y}" r="17" fill="${i === 1 ? C.mint : '#fff'}" stroke="${i === 1 ? C.mint : C.stone}" stroke-width="7"/><path d="M-54 ${y}H${[88, 100, 52][i]}" stroke="${i === 1 ? C.slate : C.line}" stroke-width="14" stroke-linecap="round"/>`).join('')}<path class="tick" d="M-100 26L-94 33L-83 19" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g>`
+S.lecture = loop => { const b = body('give'); return svg(`${above(376, at(178, 0, .4, b.s + quiz + raw('give-paws')))}${water(150, 494, 372, 24)}`, '獭獭举着一道题看着你', loop) }
 // 贝壳：合着 = 暂时打不开；空壳 = 已经不在了。道具，不是角色
 const pond = (rx = 170) => `<path d="M${320 - rx} 330C${320 - rx} 314 ${320 - rx * .5} 306 320 306S${320 + rx} 314 ${320 + rx} 330 ${320 + rx * .5} 356 320 356 ${320 - rx} 346 ${320 - rx} 330Z" fill="${C.pale}"/>`
 const hinge = c => `<path d="M-46-16C-30-22 30-22 46-16L36 12C20 18-20 18-36 12Z" fill="${c}"/>`

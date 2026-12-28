@@ -91,6 +91,7 @@ import { ListeningSegmentPlayer, listeningPlayerSwitchEvent } from './ListeningS
 import { PaperReviewControls } from './PaperReviewControls'
 import { canWithdrawPublication, usePendingPublication } from './PaperPendingPublication.tsx'
 import { PdfPanelDraft } from './PdfPanelDraft'
+import { LecturePanelHeadDraft, LectureEmptyDraft, LectureWholeEmptyDraft, MarkRowsDraft } from './LecturePanelDraft'
 import { useAuthLease, useCurrentUser, useIsOpenMode, useIsOwnerView } from '../../auth/AuthGate'
 import { capturePaperBrowseDraftRead, claimPaperBrowseBoot, claimPaperSheetBoot, paperSheetGroupsByPaper, paperSliceUrl,
   type PaperBrowseDraftClock, type PaperBrowseDraftRead } from '../../auth/paperBrowseBoot.ts'
@@ -2635,7 +2636,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     const groupId = panelGroupId
     const group = groupId ? asset.content.groups[groupId] : undefined
     if (!groupId || !group) {
-      return <p className="paper-browse-lecture-empty">选一道题看讲评</p>
+      return <LectureEmptyDraft groups={dockGroups} asset={asset} current={activeDockGroup ?? null}
+        answerHidden={answerHidden} onGroup={selectLectureGroup} onQuestion={selectLectureQuestion} />
     }
     const range = buildGroupRangeLabel(asset, group)
     const answerRow = buildAnswerRowText(asset, group, answerHidden)
@@ -2788,7 +2790,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
                       ? <ObjectiveTeachingContent content={wholeMaterial.teachingContent} discourseOpen />
                       : !wholeMaterial?.overview && lectureAnalysisByGroupId[groupId]?.kind !== 'unrenderable' && (analysisLoadError && LECTURE_FETCHED_GROUP_TYPES.includes(group.groupType)
                         ? <p className="paper-browse-lecture-empty" role="alert">{analysisLoadError}</p>
-                        : <p className="paper-browse-lecture-empty">选一道题看讲评</p>)}
+                        : <LectureWholeEmptyDraft />)}
                   </div>
                 ) : (
                   <LectureAnalysisBody groupId={groupId} group={group} hasActiveQuestion={hasActiveQuestion} activeQuestionId={activeQuestionId}
@@ -3615,6 +3617,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
         {paperSelection.dictionaryPanel ?? ((lectureOpen || lectureLeaving) && (
           <aside className="paper-browse-lecture-panel" aria-label="讲评" ref={rightPanelRef}
             data-lecture-motion={lectureOpen ? (lectureShown ? 'shown' : 'before') : 'leaving'} inert={!lectureOpen || undefined}>
+            {!lectureSheet && <LecturePanelHeadDraft title={dockGroups.find(({ groupId }) => groupId === panelGroupId)?.title ?? null} onClose={closeLecturePanel} />}
             {lectureSheet ? null : lectureOpen ? (lecturePanelCacheRef.current = renderLecturePanel()) : lecturePanelCacheRef.current}
             {lectureRailFontError && <p className="paper-browse-lecture-empty" role="alert" data-paper-ui="">{lectureRailFontError}</p>}
             {!lectureSheet && renderLectureActionBar()}
@@ -3623,7 +3626,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
         {!paperSelection.dictionaryPanel && lectureSheet && (
           <DockedSheet label="讲评" snap={lectureSheetSnap} onSnapChange={setLectureSheetSnap} className={readingCards.sheetOpen ? 'paper-browse-lecture-sheet paper-browse-lecture-sheet--covered' : 'paper-browse-lecture-sheet'}
             hints={{ peek: lectureSelection ? '上拉看讲评' : '点卷面上的题看讲评' }}>
-            <section className="paper-browse-lecture-panel paper-browse-lecture-panel--sheet" ref={lectureSheetPanelRef}>{renderLecturePanel()}</section>
+            <section className="paper-browse-lecture-panel paper-browse-lecture-panel--sheet" ref={lectureSheetPanelRef}>
+              <LecturePanelHeadDraft title={dockGroups.find(({ groupId }) => groupId === panelGroupId)?.title ?? null} onClose={closeLecturePanel} />{renderLecturePanel()}</section>
           </DockedSheet>
         )}
         {/*
@@ -3687,11 +3691,6 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
               hidden={groupId !== activeDockGroup.groupId || (!card && !deckable && !(notebookSource && listeningQuestions.length))}
             >
               {card && <DraftAddButton target={card} tone="primary" size="md" />}
-              {deckable && onOpenDeck && (
-                <Button tone="subtle" size="md" icon={<Presentation size={16} />} onClick={() => onOpenDeck(paperId, groupId)} data-deck-entry="paper">
-                  做成课件
-                </Button>
-              )}
               {notebookSource && listeningQuestions.length > 0 && (
                 <Button
                   tone="subtle"
@@ -3730,6 +3729,9 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
               )}
             </div>
           ))}
+          <Button tone="quiet" size="md" className="pb-dock-row" icon={<Presentation size={16} variant="line" aria-hidden="true" />} selected={false}
+            aria-expanded={false} onClick={() => { setLectureOpen(true); selectLectureGroup(activeDockGroup.groupId) }}>讲评</Button>
+          <MarkRowsDraft />
           <Menu
             label="更多"
             triggerClassName="paper-browse-group-dock-more"
@@ -3739,6 +3741,9 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
               icon: <BookOpen size={16} aria-hidden="true" />,
               href: `${vocabularyHref}&tab=report&passage=${reportFamily(activeDockGroup.groupId)}`,
             }] : []), {
+              key: 'deck', label: '做成课件', icon: <BoardList size={16} aria-hidden="true" />, disabled: !(activeDockGroup.deckable && onOpenDeck),
+              onSelect: () => onOpenDeck?.(paperId, activeDockGroup.groupId),
+            }, {
               key: 'rate',
               label: '评价这篇',
               icon: <Star size={16} aria-hidden="true" />,
@@ -3768,7 +3773,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
             </>}
           >
             <span className="paper-browse-group-dock-draft-full">{currentDraftGroupCount === null ? '草稿卷' : `草稿卷（${currentDraftGroupCount} 组）`}</span>
-            <span className="paper-browse-group-dock-draft-short" aria-hidden="true">{currentDraftGroupCount === null ? '草稿' : `草稿 · ${currentDraftGroupCount}`}</span>
+            <span className="paper-browse-group-dock-draft-short" aria-hidden="true">{currentDraftGroupCount === null ? '草稿' : <><span className="pb-dock-draft-word">草稿 · </span>{currentDraftGroupCount}</>}</span>
           </Button>
         </div>
       )}

@@ -11,6 +11,8 @@ import './emptyState.css'
 export type SceneName =
   // 整页是空的，各画各的事
   | 'draft' | 'copybook' | 'words' | 'mistakes' | 'listening' | 'saved'
+  // 讲评栏开着、还没点题（BUB-739 样稿）
+  | 'lecture'
   // 做完了；没找到
   | 'done' | 'not-found'
   // 没打开；已经不在了（贝壳，不放獭獭）
