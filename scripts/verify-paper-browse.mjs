@@ -149,7 +149,7 @@
  *         `PaperIntelligencePaperSurfaceHarness`'s `request-lecture-focus`
  *         branch.
  *     30. A missing/failed cloze/grammarFill/writing analysis renders
- *         "解析未发布" in the 讲评栏 instead of crashing (graceful
+ *         「还没做好」 in the 讲评栏 instead of crashing (graceful
  *         degradation string present in source).
  *     31. The retired 深读解析 deep-link is gone: no `paperSurfaceHref` or
  *         「深读解析」 string remains in PaperBrowsePage.tsx.
@@ -1066,7 +1066,7 @@ assert('useFluidHover divides measured rects and pointer coords by the container
   })(),
   'FluidHoverList highlight is measured in zoomed screen pixels')
 assert('lecture analysis swaps through the shared ContentSwap and scrolls back in its onSwap frame',
-  /<ContentSwap\s+className="paper-browse-lecture-analysis"/.test(pageSrc)
+  /<ContentSwap\s+(?:key="analysis"\s+)?className="paper-browse-lecture-analysis"/.test(pageSrc)
     && /onSwap=\{\(\) => \{[\s\S]{0,400}scrollLectureBackToSwitch\(\)/.test(pageSrc)
     && /\.paper-browse-shell:has\(\.eqb-content-swap__ghost\) \.pi-line-overlay/.test(pageCssSrc)
     && /\.paper-browse-shell:has\(\.eqb-content-swap__ghost\) \.pi-line-offscreen-hint/.test(pageCssSrc)
@@ -1109,7 +1109,7 @@ assert(
   'PaperBrowsePage opens lecture from the handle and dismisses the entry selection on close',
   /onClick=\{toggleLecturePanel\}/.test(pageSrc) &&
     /if \(lectureOpen\) closeLecturePanel\(\)\s*else setLectureOpen\(true\)/.test(pageSrc) &&
-    /function closeLecturePanel\(\)[\s\S]{0,220}setLectureOpen\(false\)\s*setLectureSelection\(null\)/.test(pageSrc),
+    /function closeLecturePanel\(returnFocus = false\)[\s\S]{0,320}setLectureOpen\(false\)\s*setLectureSelection\(null\)/.test(pageSrc),
   'missing the toggle handler',
 )
 assert(
@@ -1175,12 +1175,14 @@ assert(
   'missing one or more of the seed branches in selectLectureQuestion',
 )
 assert(
-  '讲评栏 shows "解析未发布" when a cloze/grammarFill/writing analysis is missing/unavailable',
-  (pageSrc.match(/解析未发布/g) || []).length >= 3,
-  'expected the "解析未发布" fallback string on all three lazily-fetched group types',
+  '讲评栏 shows the otter sign 「还没做好」 when a group has no lecture, for every group type (BUB-739)',
+  /const unpublished = [^\n]*readiness === 'none'/.test(pageSrc)
+    && (pageSrc.match(/renderLectureOtter\(groupId\)/g) || []).length >= 2
+    && /opened \? '还没做好'/.test(readFileSync(path.join(rootDir, 'app/src/features/paper-browse/LectureOtterSign.tsx'), 'utf8')),
+  'expected an opened group without a lecture to fall back to the shared otter sign',
 )
 assert(
-  '讲评栏 tells "analysis exists but cannot render" apart from "解析未发布" and leaves a tagged console error (BUB-629)',
+  '讲评栏 tells "analysis exists but cannot render" apart from 「还没做好」 and leaves a tagged console error (BUB-629)',
   /kind === 'unrenderable'/.test(pageSrc) && /data-lecture-state="unrenderable"/.test(pageSrc)
     && /console\.error\(`\[lecture-unrenderable\]/.test(readFileSync(path.join(rootDir, 'app/src/features/paper-browse/lectureAvailability.ts'), 'utf8')),
   'expected the unrenderable state, its DOM marker and its console tag',
@@ -1684,11 +1686,11 @@ assert(
   'missing the debounced setActiveAnchor commit in the scrollspy observer',
 )
 assert(
-  'lecture empty-state asks for a left-side click, not scroll-follow',
+  'lecture empty-state is the otter sign, which asks for a click on the sign or a question (BUB-739)',
   !/滚动到题组查看速览/.test(pageSrc)
     && !/滚动卷面或点选题目后/.test(pageSrc)
-    && /选一道题看讲评/.test(pageSrc),
-  'empty-state copy still describes scroll-follow',
+    && /点牌子，或者点卷面上的一道题。/.test(readFileSync(path.join(rootDir, 'app/src/features/paper-browse/LectureOtterSign.tsx'), 'utf8')),
+  'empty-state copy missing or still describes scroll-follow',
 )
 assert(
   'BUB-556 (Owner 2026-12-21): selecting a sevenChoices question opens only that chain and expands its correct option — 讲评栏一次讲一题，卷面线索高亮也只留这一题',
@@ -2191,31 +2193,11 @@ assert('canonical rail labels take precedence over incomplete search cards',
 // (a draft sheet's group answers to its own source paper) and lets a draft
 // sheet name a passage by its draft letter (sheetReadingLabel); outside a
 // sheet both reduce to the page's consumption and no override, as below.
-const lectureTitleSelection = pageSrc.match(/    let lectureTitle: string \| null = group\.title[\s\S]*?(?=    if \(group\.groupType === 'writing' && consumptionForGroup\(groupId\)\))/)?.[0]
-const readingLabelFunction = pageSrc.match(/function readingLectureLabel\([\s\S]*?\n\}/)?.[0]
-const railGroupLabelFunction = pageSrc.match(/function railGroupLabel\([\s\S]*?\n\}/)?.[0]
-const selectLectureTitle = new Function('group', 'canonicalConsumption', 'groupId',
-  `const consumptionForGroup = () => canonicalConsumption
-   const sheetReadingLabel = () => null
-   ${stripTypeScriptTypes(railGroupLabelFunction)}
-   ${stripTypeScriptTypes(readingLabelFunction)}
-   ${stripTypeScriptTypes(railLabelFunction)}
-   ${stripTypeScriptTypes(lectureTitleSelection)}
-   return lectureTitle`)
-for (const [groupType, title, slotId, expected] of [
-  ['reading', 'reading.a', 'reading.a', '阅读 A'],
-  ['sevenChoices', 'seven-choices', 'reading.seven-choices', '七选五'],
-  ['listening', 'listening.long-form', 'listening.long-form', '听力第二节'],
-  ['writing', '第一节（满分 15 分）', 'writing.application', '第一节（满分 15 分）'],
-]) {
-  assert(`lecture title uses canonical labels and preserves writing: ${groupType}`,
-    selectLectureTitle({ groupType, title }, { visibleStructure: [
-      { kind: 'group', groupId: 'opaque-id', slotId },
-    ] }, 'opaque-id') === expected)
-}
-assert('lecture titles retain original reading and general fallbacks without canonical labels',
-  selectLectureTitle({ groupType: 'reading', title: 'Reading A' }, null, 'missing') === '阅读 A' &&
-  selectLectureTitle({ groupType: 'sevenChoices', title: '原题组标题' }, { visibleStructure: [] }, 'missing') === '原题组标题')
+// BUB-739：讲评栏头、獭獭牌子、跟随卡片同一个名字，都从 lectureGroupTitle 来（草稿卷的字母排在前面，其余用跟随卡片的组名）。
+assert('lecture title and the follow card share one group name',
+  /function lectureGroupTitle\(groupId: string\)[^\n]*\n\s*return sheetReadingLabel\(groupId\) \?\? dockGroups\.find\(/.test(pageSrc)
+    && /<LecturePanelHead title=\{panelGroupId && group \? lectureGroupTitle\(panelGroupId\) : null\}/.test(pageSrc)
+    && /<LectureOtterSign[^\n]*title=\{groupId \? lectureGroupTitle\(groupId\) : null\}/.test(pageSrc))
 const titleFunction = pageSrc.match(/function paperBrowseDisplayTitle\([\s\S]*?\n\}/)?.[0]
 const displayTitle = new Function(`${stripTypeScriptTypes(titleFunction)}; return paperBrowseDisplayTitle`)()
 const titleAsset = {

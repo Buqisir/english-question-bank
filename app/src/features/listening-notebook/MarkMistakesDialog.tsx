@@ -12,7 +12,7 @@ import './listeningNotebook.css'
 
 export type MistakeSelection = Omit<AddQuestion, 'questionId'> & {
   questions: { questionId: string; questionNo: string; stem: string; options: { label: string; text: string }[] }[]
-  trigger: HTMLButtonElement
+  trigger: HTMLButtonElement | null
 }
 
 const FORGOT = ''

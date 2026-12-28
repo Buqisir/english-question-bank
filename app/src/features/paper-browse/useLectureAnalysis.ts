@@ -39,7 +39,7 @@ export async function fetchPaperBrowseSupplement<T>(base: string, relativePath: 
   }
 }
 
-// 讲评解析按需加载。'unavailable' 表示没有这组的解析，讲评栏显示「解析未发布」；
+// 讲评解析按需加载。'unavailable' 表示没有这组的解析，讲评栏由獭獭举着「还没做好」（BUB-739）；
 // 'unrenderable' 表示解析文件在、但这组显示不出来，讲评栏换一句说法并在控制台留错误（BUB-629）。
 export type LectureAnalysisEntry =
   | { kind: 'listening'; analysis: ListeningAnalysisV1 }

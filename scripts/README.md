@@ -904,6 +904,7 @@ verifiers test historical libraries and do not require a live Orb controller.
 | `verify-pa-only-add-detail-consistency.mjs` | 捕获找题列表说能加、详情页或加入接口却说不能加（只有 paper-asset 的题组） |
 | `verify-paper-browse-prefetch.mjs` | 捕获整卷页预取在滑过时就发请求、同一份卷重复取，或把别的账号的结果拿来用 |
 | `verify-paper-browse-bootstrap.mjs` | 捕获整卷页打开时重复读、登录身份变了仍显示旧卷，以及换页时在途的加题丢失、旧页提前消失（真 Chromium） |
+| `verify-lecture-otter-sign.mjs` | 捕获整卷页讲评栏里关不掉、关了卷面跳走、跟随卡片打开的不是正在看的组，獭獭牌子不跟滚动和悬停换字、没有讲评的组还写「看讲评」，以及手机上跟随卡片折行（真 Chromium） |
 | `verify-paper-browse-projector-similar.mjs` | 捕获整卷页投屏的换题、显示答案、翻页笔和 Esc 不按约定走，抢了输入框和按钮的键，或配相似深链接取错接口、重复取、没加入时丢了勾选（真 Chromium） |
 | `verify-paper-canonical-mixed-table-media.mjs` | 捕获图文混排表格的合并格、格内图片从来源到三面输出丢失 |
 | `verify-paper-canonical-ticket-33-docx-print-source-binding.mjs` | 捕获 DOCX 来源的语法填空在 Print/PDF 里丢失，或没有听力的卷冒出听力版块 |

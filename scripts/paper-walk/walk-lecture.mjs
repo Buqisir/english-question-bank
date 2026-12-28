@@ -21,7 +21,8 @@ function readRail({ family }) {
   return { questionId: panel?.querySelector('[data-pi-question-id]')?.dataset.piQuestionId ?? null,
     // The page's own mark for 「有解析但显示不出来」 (BUB-629); a page from before it says 「解析未发布」.
     unrenderable: Boolean(panel?.matches('[data-lecture-state="unrenderable"]') || panel?.querySelector('[data-lecture-state="unrenderable"]')),
-    unpublished: /解析未发布/u.test(text), length: text.trim().length, text: text.replace(/\s+/gu, ' ').slice(0, 4000),
+    // 整组没有讲评时獭獭举着「还没做好」（BUB-739）；单道题缺的仍写「解析未发布」。
+    unpublished: /解析未发布/u.test(text) || Boolean(panel?.querySelector('[data-lecture-state="unpublished"]')), length: text.trim().length, text: text.replace(/\s+/gu, ' ').slice(0, 4000),
     marks, marked: family === 'seven-choices' ? seven + marks.length > 0 : marks.length + anchors > 0 }
 }
 

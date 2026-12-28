@@ -1,0 +1,160 @@
+/* 举牌子的獭獭（OtterSign.tsx）。尺寸都从獭獭的宽 --otter-sign-width 算出来，调用处改这一个就行。 */
+.eqb-otter-sign {
+  --otter-sign-width: 216px;
+  display: grid;
+  justify-items: center;
+  gap: var(--eqb-space-4);
+}
+
+.eqb-otter-sign-stage {
+  position: relative;
+  width: var(--otter-sign-width);
+}
+
+.eqb-otter-sign-stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.eqb-otter-sign-paws {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* 牌子：夹在身子和爪子中间，两爪正好压住左右两边。 */
+.eqb-otter-sign-rise {
+  position: absolute;
+  top: calc(var(--otter-sign-width) * 0.765);
+  left: 50%;
+  width: calc(var(--otter-sign-width) * 0.6);
+  height: calc(var(--otter-sign-width) * 0.345);
+  margin-left: calc(var(--otter-sign-width) * -0.3);
+}
+
+.eqb-otter-sign-board {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 0 var(--eqb-space-1) 6px;
+  border: 3px solid #6e828c; /* 獭獭手里道具的石色（scripts/brand/scenes.mjs） */
+  border-radius: 14px;
+  background: var(--eqb-color-paper);
+  color: var(--eqb-color-text);
+  font: inherit;
+}
+
+button.eqb-otter-sign-board {
+  cursor: pointer;
+}
+
+.eqb-otter-sign-board:focus-visible {
+  outline: 2px solid var(--eqb-color-text);
+  outline-offset: 2px;
+}
+
+.eqb-otter-sign-face {
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  max-width: 100%;
+  line-height: 1.35;
+  white-space: nowrap;
+  animation: eqb-otter-sign-face var(--motion-reveal-panel);
+}
+
+.eqb-otter-sign-face b {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 17px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+}
+
+.eqb-otter-sign-face > span {
+  color: var(--eqb-color-text-muted);
+  font-size: 13px;
+}
+
+.eqb-otter-sign-caption {
+  margin: 0;
+  color: var(--eqb-color-text-muted);
+  font-size: var(--eqb-font-size-sm);
+  line-height: 1.6;
+  text-align: center;
+}
+
+/* 停上去整块抬一点，按下沉一点；爪子跟着牌子走。 */
+.eqb-otter-sign-board,
+.eqb-otter-sign-paws {
+  transition: transform var(--motion-press);
+}
+
+@media (hover: hover) {
+  .eqb-otter-sign-stage:has(button.eqb-otter-sign-board:hover) :is(.eqb-otter-sign-board, .eqb-otter-sign-paws) {
+    transform: translateY(-4px);
+  }
+}
+
+.eqb-otter-sign-stage:has(button.eqb-otter-sign-board:active) :is(.eqb-otter-sign-board, .eqb-otter-sign-paws) {
+  transform: translateY(1px);
+}
+
+/* 进场：牌子从爪子后面升起，眨一次眼，演一次就停。 */
+.eqb-otter-sign-rise {
+  /* motion-signature：獭獭把牌子举起来（BUB-739，Owner 2026-12-28 选的样子），和致谢时刻同一个节奏 */
+  animation: eqb-otter-sign-rise 700ms var(--ease-out) 160ms both; /* token-exempt */
+}
+
+.eqb-otter-sign-body .eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  /* motion-signature：牌子举好以后眨一次眼，只一次 */
+  animation: eqb-otter-sign-blink 240ms linear 1000ms 1; /* token-exempt */
+}
+
+@keyframes eqb-otter-sign-face {
+  from { opacity: 0; }
+}
+
+@keyframes eqb-otter-sign-rise {
+  from {
+    opacity: 0;
+    translate: 0 26px;
+  }
+}
+
+@keyframes eqb-otter-sign-blink {
+  45%, 55% { transform: scaleY(0.08); }
+}
+
+/* 点下去牌子长大成下面那块地方（growOtterSign.ts 演）。 */
+.eqb-otter-sign-grow {
+  position: fixed;
+  z-index: 31;
+  box-sizing: border-box;
+  border: 3px solid #6e828c;
+  border-radius: 14px;
+  background: var(--eqb-color-paper);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eqb-otter-sign-rise,
+  .eqb-otter-sign-face,
+  .eqb-otter-sign-body .eye {
+    animation: none;
+  }
+
+  .eqb-otter-sign-board,
+  .eqb-otter-sign-paws {
+    transition: none;
+  }
+
+  .eqb-otter-sign-stage:has(button.eqb-otter-sign-board) :is(.eqb-otter-sign-board, .eqb-otter-sign-paws) {
+    transform: none;
+  }
+}
