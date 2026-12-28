@@ -30,7 +30,7 @@
 | `import-pipeline/repair-from-walk-whole-pictures.test.mjs` | BUB-743：拿自造的封存卷把走查返修从头跑到尾（只假装出 PDF，不上传），捕获表格图、重截的图、图形块没换上或旧图没拿掉，或应用文给定行没挪对、再返修时记录没跟着改绑 |
 | `import-pipeline/repair-from-walk-whole-listening.test.mjs` | BUB-743：拿自造的封存卷把走查返修从头跑到尾（只假装出 PDF，不上传），捕获改听力原文、重切、补一遍、补切点后讲解和译文没跟着改，和录音对不上、逐句译文丢了却不停，或没提示重标连读 |
 | `import-pipeline/fast-import-whole.test.mjs` | BUB-745：拿自造的卷把导题主程序从校对之后跑到完工单（审卷站和线上站都是本机假的，浏览器、识别引擎和向量模型换成替身，连外网就红），捕获哪一步没去叫该叫的检查：听力讲解没复核、没独立做题、排版自检有问题就预览，讲评没装就送审，送审和软发布后该传的向量、搜法、连读、标签、音轨、小卡漏传，没写报告就软发布，完工单缺东西却说齐或该补不补 |
-| `import-pipeline/fast-import-whole-faults.test.mjs` | BUB-745：同一份卷埋进漏标的小标题、听力错字、写作框缺字、断开的句子、抄错的答案，捕获校对之后有哪一样没停下，或重做、合段后旧的摘要、讲评、写作框补字没有移开 |
+| `import-pipeline/fast-import-whole-faults.test.mjs` | BUB-745：同一份卷埋进漏标的小标题、当成篇名的图片说明、听力错字、写作框缺字、断开的句子、抄错的答案，捕获校对之后有哪一样没停下，或重做、合段后旧的摘要、讲评、写作框补字没有移开 |
 | `import-pipeline/lib-lecture-quotes.test.mjs` | 逐词试改每一类正文和续写材料：捕获讲评里抄的原文既没跟着改也没报出来，或跟改后被送审检查拦下 |
 | `import-pipeline/lib-structure-repair.test.mjs` | 捕获返修把原卷真分段的两段合并（下段首行缩进、上段句号结束且下段大写、不在相邻两页），或把只有首行缩进的长段判成漏分段 |
 | `import-pipeline/lib-line-order.test.mjs` | BUB-693：捕获返修把存错位置的一行放到了原页以外的地方、没有原页依据也照挪，或把原卷另起的一行和上一行合成一段 |

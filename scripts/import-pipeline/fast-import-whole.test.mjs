@@ -58,7 +58,7 @@ test('a paper goes from its proofread pages to a finished done sheet', async t =
   people.writeLectures(shop)
   await shop.pass('lecture')
   equal(people.writeReviews(shop), 2)
-  await shop.pass('lecture')
+  match(await shop.pass('lecture'), /目检解析 PDF 后运行/u, '讲评装回以前要先看过 PDF')
   match(await shop.pass('lecture'), /讲评已装回本卷/u)
   at('讲评')
 

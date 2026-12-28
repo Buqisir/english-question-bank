@@ -51,6 +51,8 @@ export function openWorkshop(paperId, base = mkdtempSync(path.join(os.tmpdir(), 
     NODE_OPTIONS: `--import ${pathToFileURL(path.join(import.meta.dirname, 'stand-ins.mjs')).href}`,
     EQB_IMPORT_WHOLE_ROOT: root, EQB_IMPORT_WHOLE_NETWORK_LOG: network, EQB_IMPORT_WHOLE_PAGES: path.join(base, 'pages'), NODE_COMPILE_CACHE: path.join(base, 'compiled'),
     EQB_ASR_VENV: path.join(base, 'asr'), EQB_CONNECTED_SPEECH_PYTHON: python, EQB_OVIS_FIGURE: 'off',
+    // The done sheet notes missing word meanings in the project's folder, and only with a git remote to read them from.
+    OTTER_VOCAB_PENDING: path.join(base, 'vocab/pending'), GIT_CEILING_DIRECTORIES: base,
     QUESTION_BANK_BUILD_ID: 'import-whole-check', ...SECRETS }
   const command = (name, ...args) => new Promise((resolve, reject) => {
     const child = spawn(process.execPath, [path.join(root, 'scripts/import-pipeline/fast-import.mjs'), name, paperId, ...args], { cwd: root, env, stdio: ['ignore', 'pipe', 'pipe'] })
