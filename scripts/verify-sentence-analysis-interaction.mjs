@@ -405,6 +405,18 @@ check('after be, if still means 如果; the object inside a split verb is that v
   assert.ok(JSON.stringify(bubble('if')).includes('如果'))
   assert.ok(!JSON.stringify(bubble('his phone')).includes('started'))
 })
+check('the conjunction between two main clauses is marked and says what it joins', () => {
+  const sentence = 'The calf is born, but it is early.'
+  const data = compileModelReply(JSON.stringify({ spans: [
+    { text: 'The calf is born', role: 'main', form: 'clause' }, { text: 'The calf', role: 'subject' }, { text: 'is born', role: 'predicate' },
+    { text: 'but', role: 'connector', connector: 'coordinator' },
+    { text: 'it is early', role: 'main', form: 'clause' }, { text: 'it', role: 'subject' }, { text: 'is', role: 'predicate' }, { text: 'early', role: 'predicative' },
+  ] }), sentence, 'test')
+  const but = data.units.find((unit) => unitText(data, unit) === 'but')
+  assert.equal(but.layerId, null)
+  assert.ok(visibleConnectors(data).some((unit) => unit.id === but.id))
+  assert.equal(unitBubble(data, but.id).body, '连接前后两句')
+})
 check('idioms, metaphors and rare senses are their own difficulties with exact highlights', () => {
   const sentence = 'Those words warmed my heart and eased my fear of being “over the hill.”'
   const data = compileModelReply(JSON.stringify({ spans: [

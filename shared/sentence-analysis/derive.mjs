@@ -186,8 +186,20 @@ function isComparisonConnector(analysis, unit) {
 
 // Recover only explicit paired constructions within the recorded containing
 // unit. These ranges are reading feedback, never invented grammatical units.
+// "…, but it is too early": the but stands between two main clauses and joins those.
+function mainClauseParts(analysis, connector) {
+  const at = firstToken(connector)
+  const roots = analysis.rootClauseIds.map((id) => [...coverage(analysis, id)].sort((a, b) => a - b)).filter((list) => list.length > 0)
+  const before = roots.filter((list) => list.at(-1) < at).at(-1)
+  const after = roots.find((list) => list[0] > at)
+  if (!before || !after) return []
+  const words = (list) => list.slice(list.findIndex((index) => analysis.tokens[index].kind !== 'punct'), list.findLastIndex((index) => analysis.tokens[index].kind !== 'punct') + 1)
+  return [words(before), words(after)]
+}
+
 export function connectorParts(analysis, connector) {
   if (!connector?.connector || connectorTarget(analysis, connector).id !== connector.id) return []
+  if (connector.connector === 'coordinator' && !connector.parentId) return mainClauseParts(analysis, connector)
   const parent = indexUnits(analysis).get(connector.parentId)
   if (!parent || parent.spans.length !== 1 || connector.spans.length !== 1) return []
   const { start, end } = parent.spans[0]
@@ -305,6 +317,8 @@ function connectorDescription(analysis, connector, brief = false) {
   const target = connectorTarget(analysis, connector)
   const ranges = connectorParts(analysis, connector)
   const parts = ranges.map(indexes => textOfTokenIndexes(analysis, indexes))
+  // Two whole clauses are lit in the sentence; their first words alone (The … / it …) say nothing.
+  if (parts.length === 2 && brief && !connector.parentId) return '连接前后两句'
   if (parts.length === 2) {
     const [first, second] = brief ? parts.map(partStart) : parts
     return connector.connector === 'coordinator'
@@ -315,6 +329,7 @@ function connectorDescription(analysis, connector, brief = false) {
   // Without a recorded range the line stays empty: the title still names the
   // connector kind, and admitting a gap only reads as unfinished.
   if (connector.connector === 'coordinator') {
+    if (!connector.parentId && firstToken(connector) === 0) return '承接上一句'
     return target.id === connector.id ? '' : `${text} 连接${unitDisplayLabel(analysis, target)}`
   }
   if (isComparisonConnector(analysis, connector)) return `${text} 用于比较结构`
