@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import { NoteCard, X } from '../../icons'
 import { Button } from '../../shared-ui/Button.tsx'
+import { SegmentedField } from '../../shared-ui/OptionField.tsx'
 import { EmptyState } from '../../shared-ui/EmptyState.tsx'
 import { MarkIcon } from './LongSentenceMarkDraft'
 import { OtterKeyDraft } from './OtterKeyDraft'
@@ -17,21 +18,22 @@ function ColourIcon({ on }: { on: boolean }) {
   return <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     {COLOUR_ICON}<rect x="10.2" y="8.5" width="10.2" height="7" rx="2" fill={on ? 'currentColor' : 'none'} /></svg>
 }
-type Kind = 'off' | 'late' | 'sense' | 'affix'
-// 一类一类点：打开时先只亮超纲，别的自己加；换篇、关了再开都记着。
-let litKinds: Kind[] = ['off']
-export function MarkRowsDraft({ counts, vocabOn, onVocab }: { counts: (Record<Kind, number> & { share?: number; max?: number; years?: number }) | null; vocabOn: boolean; onVocab: () => void }) {
+type Kind = 'off' | 'sense'
+// 一次只看一类（Owner 12-28 8:19 AM PT）：打开先看超纲（只在 3100 的跟着标黄），点「生义」就换成生义。换篇、关了再开都记着。
+let litKind: Kind = 'off'
+export function MarkRowsDraft({ counts, vocabOn, onVocab }: { counts: { off: number; late: number; sense: number; share?: number; max?: number } | null; vocabOn: boolean; onVocab: () => void }) {
   const { card, setCard, long, setLong } = useMarks()
-  const [lit, setLit] = useState(litKinds)
-  const toggle = (kind: Kind) => setLit(litKinds = lit.includes(kind) ? lit.filter(item => item !== kind) : [...lit, kind])
-  useEffect(() => { document.documentElement.dataset.vc = vocabOn ? lit.join(' ') : '' }, [vocabOn, lit])
+  const [kind, setKind] = useState(litKind)
+  useEffect(() => { document.documentElement.dataset.vc = vocabOn ? kind : '' }, [vocabOn, kind])
   return <>
     {counts && <Button tone="quiet" size="md" className="pb-dock-row pb-dock-mark" selected={vocabOn} aria-pressed={vocabOn} onClick={onVocab}
       icon={<ColourIcon on={vocabOn} />}>词汇显色</Button>}
     {counts && vocabOn && <div className="pb-dock-legend pb-dock-mark">
-      {([['off', '超纲'], ['late', '3100'], ['sense', '生义'], ['affix', '词缀']] as const).map(([key, label]) =>
-        <button key={key} type="button" data-kind={key} aria-pressed={lit.includes(key)} onClick={() => toggle(key)}><i aria-hidden="true" />{label}<b>{counts[key]}</b></button>)}
-      {counts.max !== undefined && <p data-over={counts.share! > counts.max || undefined}>超纲占 <b>{counts.share}%</b><br />真题最多 {counts.max}%</p>}
+      <SegmentedField label="看哪一类词" hideLabel size="sm" options={[{ value: 'off', label: '超纲' }, { value: 'sense', label: '生义' }]} value={kind} onChange={next => setKind(litKind = next as Kind)} />
+      {kind === 'off'
+        ? <p><span data-kind="off"><i aria-hidden="true" />超纲 {counts.off}</span><span data-kind="late"><i aria-hidden="true" />3100 {counts.late}</span>
+          {counts.max !== undefined && <small data-over={counts.share! > counts.max || undefined}>占 <b>{counts.share}%</b>，真题最多 {counts.max}%</small>}</p>
+        : <p><span data-kind="sense"><i aria-hidden="true" />熟词生义 {counts.sense}</span><small>点词看这里的意思</small></p>}
     </div>}
     <Button tone="quiet" size="md" className="pb-dock-row pb-dock-mark" selected={long} aria-pressed={long} onClick={() => setLong(!long)}
       icon={<MarkIcon on={long} />}>长难句<span className="n">4</span></Button>
