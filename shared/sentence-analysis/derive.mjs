@@ -211,6 +211,9 @@ export function connectorTarget(analysis, connector) {
 
 function isComparisonConnector(analysis, unit) {
   if (!/^(as|than)$/i.test(unitText(analysis, unit).trim()) || unit.connector !== 'subordinator') return false
+  // "more … than the sight of adults … as they try": this as opens a time clause of its own.
+  const own = indexUnits(analysis).get(unit.parentId)
+  if (own?.form === 'clause' && own.sense && own.sense !== 'comparison') return false
   const indexes = [...coverage(analysis, unit.id)]
   return analysis.units.some(candidate => {
     const comparison = candidate.sense === 'comparison' || candidate.obstacles?.some(flag =>
@@ -786,7 +789,11 @@ function unusualAntecedent(analysis, unit) {
 }
 
 // "As scientists say, the change …": the clause comes first, so what as stands for is still ahead.
+// "…, and as is customary, the question …": nothing of the clause it speaks about comes earlier.
 function opensBefore(analysis, unit) {
+  const isWord = (index) => analysis.tokens[index].kind !== 'punct'
+  const said = [...coverage(analysis, outgoing(analysis, unit, 'modifies')?.to[0] || '')].filter((index) => isWord(index) && !coverage(analysis, unit.id).has(index))
+  if (said.length > 0) return said.every((index) => index > firstToken(unit))
   return analysis.tokens.slice(0, firstToken(unit)).every((token) => token.kind === 'punct')
 }
 
@@ -1358,7 +1365,10 @@ function relationLine(analysis, unit) {
     // the named target is the content, so even one seated beside it says so.
     if (unit.role === 'appositive') worth = () => true
   } else if (['object', 'indirect-object', 'predicative'].includes(unit.role)) {
-    const preposition = unit.role === 'object' ? governingPreposition(analysis, unit) : ''
+    // "about why spiders have …, centipedes …": each part belongs to what the whole group belongs to.
+    const group = units.get(unit.parentId)
+    const preposition = unit.role !== 'object' ? '' : governingPreposition(analysis, unit)
+      || (unit.form === 'clause' && group?.form === 'coordination' && group.role === 'object' ? governingPreposition(analysis, group) : '')
     if (preposition) return { text: `${preposition} 的宾语`, targetId: null }
     if (unit.role === 'object' && /^worth$/i.test(analysis.tokens[firstToken(unit) - 1]?.text || '')) return { text: 'worth 的宾语', targetId: null }
     partner = verb()

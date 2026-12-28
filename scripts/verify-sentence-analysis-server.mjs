@@ -845,6 +845,16 @@ function compiles(reply, sentence) {
     [{ text: 'that', role: 'connector', serves: 'subject' }, { text: 'draws', role: 'predicate' }, { text: 'visitors', role: 'object' }])
   check('an antecedent far from its article takes the', showRestore === '[the room] draws visitors', showRestore)
 
+  const nameSentence = 'We heard the pianist Anna Berg, better known as Bee.'
+  const nameSpans = spansToAuthoring({
+    spans: [
+      { text: 'We', role: 'subject' }, { text: 'heard', role: 'predicate' }, { text: 'the pianist Anna Berg', role: 'object' },
+      { text: 'better known as Bee', role: 'attributive', form: 'past-participle', head: 'Berg' },
+    ],
+  }, nameSentence)
+  const nameHead = nameSpans.units.find((unit) => unit.role === 'head')
+  check('one word of a name stands for the whole name', nameHead?.quote === 'Anna Berg', nameHead?.quote)
+
   const flowSentence = 'They create plug flow, in which the water forms columns separated by gaps.'
   const flowReply = {
     spans: [
