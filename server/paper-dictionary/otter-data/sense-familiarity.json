@@ -4764,6 +4764,7 @@
 "w:pick#s8":{"label":"new","source":"agent"},
 "w:pick#s9":{"label":"familiar","source":"agent"},
 "w:pick#s12":{"label":"familiar","source":"agent"},
+"w:pick#s13":{"label":"familiar","source":"agent"},
 "w:picture#s1":{"label":"familiar","source":"agent"},
 "w:picture#s2":{"label":"familiar","source":"rule"},
 "w:picture#s3":{"label":"familiar","source":"agent"},
