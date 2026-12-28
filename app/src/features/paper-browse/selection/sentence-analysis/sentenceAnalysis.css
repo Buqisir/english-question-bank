@@ -38,10 +38,9 @@
   --sa-sans: Inter, 'PingFang SC', 'Hiragino Sans GB', ui-sans-serif, system-ui, sans-serif;
   --sa-stroke: 1.5px;
   --sa-text-size: 14px;
-  /* 整张卡只有三档字号、两种字重（card-rules.md §2）。读的：原句（跟卷面走）和译文 14；讲解 13；名字和键 12。
+  /* 整张卡只有两档字号、两种字重（card-rules.md §2）。读的：讲解和译文 14，原句跟卷面走；名字和控件 12。
      500 是名字和键，400 是读的话；按下的键另加到 600。这里以外不写死字号。 */
   --sa-size-read: var(--eqb-font-size-sm, 14px);
-  --sa-size-note: var(--eqb-font-size-control, 13px);
   --sa-size-name: var(--eqb-font-size-xs, 12px);
   --sa-ease: var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1));
   --sa-ease-hover: var(--ease-hover, ease);
@@ -423,7 +422,7 @@
   box-shadow: var(--elev-2);
   color: var(--sa-ink);
   font-family: var(--sa-sans);
-  font-size: var(--sa-size-note);
+  font-size: var(--sa-size-read);
   line-height: 22px;
   white-space: normal;
   opacity: 0;
@@ -503,7 +502,7 @@
   background: transparent;
   color: var(--sa-ink);
   font: inherit;
-  font-size: var(--sa-size-note);
+  font-size: var(--sa-size-read);
   font-weight: 500;
   line-height: 22px;
   cursor: pointer;
@@ -545,10 +544,6 @@
   stroke: var(--sa-ink-soft);
   stroke-width: 1.5px;
   transition: opacity var(--sa-base) var(--sa-ease-hover);
-}
-
-.sa-underline[data-kind="predicate"] {
-  stroke-width: 1.75px;
 }
 
 /* Modifiers recede until the reader selects them, picks their legend item, or hovers them. */
@@ -610,7 +605,7 @@
 
 .sa-guide {
   stroke: currentColor;
-  stroke-width: 1.55px;
+  stroke-width: 1.5px;
   opacity: 1;
   color: var(--sa-label-ink);
 }
@@ -651,6 +646,8 @@ from { opacity: 0; }
 }
 /* 译文按成分切好就不再重切，每段原地变色；连着的几段只在两头有圆角。 */
 .sa-translation-part { padding-block: 2px; }
+/* 连着的两段各叠半像素，中间不露白缝。 */
+.sa-zh-hit:not([data-from]) { margin-left: -.5px; padding-left: .5px; }
 .sa-zh-hit[data-from] { border-start-start-radius: 4px; border-end-start-radius: 4px; }
 .sa-zh-hit[data-to] { border-start-end-radius: 4px; border-end-end-radius: 4px; }
 
@@ -1014,7 +1011,7 @@ from { opacity: 0; }
 }
 /* 一句讲解和图例的名字站在同一条线上（名字下面还有一道线，所以往上 3）。 */
 .sa-detail-row > .sa-detail-slot { position: relative; top: -3px; }
-@media (max-width: 679px) {
+@media (max-width: 719px) {
   /* 并排太窄：图例一行，讲解在它下面，同样都不挪。 */
   .sa-detail-row { display: block; }
   .sa-detail-row > .sa-detail-slot { top: 0; }
@@ -1066,7 +1063,7 @@ from { opacity: 0; }
   padding: 4px 0;
   color: var(--sa-ink);
   font-family: var(--sa-sans);
-  font-size: var(--sa-size-note);
+  font-size: var(--sa-size-read);
   line-height: 22px;
   opacity: 0;
   pointer-events: none;

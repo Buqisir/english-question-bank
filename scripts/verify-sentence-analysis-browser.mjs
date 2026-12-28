@@ -901,7 +901,7 @@ try {
         const node = walker.currentNode.parentElement
         if (!walker.currentNode.textContent.trim() || node.closest('style')) continue
         const { fontSize, fontWeight } = getComputedStyle(node)
-        if (!['12px', '13px', '14px'].includes(fontSize) || !['400', '500', '600'].includes(fontWeight)) found.fonts.push(`${node.className} ${fontSize}/${fontWeight}`)
+        if (!['12px', '14px'].includes(fontSize) || !['400', '500', '600'].includes(fontWeight)) found.fonts.push(`${node.className} ${fontSize}/${fontWeight}`)
       }
       return capsules().map((label) => [label.node.textContent, Math.round(label.left), Math.round(label.top)].join()).join('|')
     }
@@ -954,7 +954,7 @@ try {
     check(`${width} 宽：点中成分不添胶囊、不挪胶囊`, !seen.still.length, say(seen.still))
     check(`${width} 宽：句子区不用滚，讲解不被切`, !seen.frame.length, say(seen.frame))
     check(`${width} 宽：图例一直在原处`, !seen.legend.length, say(seen.legend))
-    check(`${width} 宽：整张卡只有 12 / 13 / 14 三档字号`, !seen.fonts.length, say(seen.fonts))
+    check(`${width} 宽：整张卡只有 12 / 14 两档字号`, !seen.fonts.length, say(seen.fonts))
   }
   await page.setViewportSize({ width: 344, height: 900 })
   await page.evaluate(() => window.__saCard.render('ok', 'dummy-it'))
