@@ -1081,7 +1081,11 @@ function difficultyRule(analysis, unit, obstacle) {
     // 只看被强调部分前面的框架：it was … that 里面自己带的 it wasn’t 不算。
     const ahead = own && analysis.units.find((item) => item.id === unit.layerId)
       ? analysis.tokens.slice(firstToken(analysis.units.find((item) => item.id === unit.layerId)), firstToken(unit) + 1).map((token) => token.text).join(' ') : ''
-    if (/\bit (?:was|is)(?: ?n[’']t|,? not)\b/i.test(ahead)) return fitsLine(`强调句型，否定的是 ${unitText(analysis, unit)}`) ? `强调句型，否定的是 ${unitText(analysis, unit)}` : '强调句型，否定的是被强调的部分'
+    if (/\bit (?:was|is)(?: ?n[’']t|,? not)\b/i.test(ahead)) {
+      // "It is not only time that …": not 已经由「否定的是」说了，不再念一遍。
+      const denied = `强调句型，否定的是 ${unitText(analysis, unit).replace(/^not\s+/i, '')}`
+      return fitsLine(denied) ? denied : '强调句型，否定的是被强调的部分'
+    }
     const asked = /\b(is|was) it that\b/i.exec(own)
     if (asked) return `强调句型的疑问说法，${asked[1].toLowerCase()} it that 只起强调作用`
     const next = analysis.tokens[Math.max(...unit.spans.map((span) => span.end))]?.text || ''
@@ -1170,7 +1174,10 @@ export function teachingPoints(analysis) {
     const inherited = new Set(ancestors(analysis, unit).flatMap((item) => item.obstacles || []))
     for (const obstacle of unit.obstacles || []) {
       const lexical = isLexicalObstacle(obstacle)
-      if ((inherited.has(obstacle) && !lexical) || !obstacleLabel(obstacle)) continue
+      // 外层那处省略不亮标签时（写稿的人留给里层），里层从句自己的省略照样亮。
+      const ownOmission = obstacle === 'ellipsis' && unit.form === 'clause' && teachingAttention(unit, obstacle) !== 'on-demand'
+        && ancestors(analysis, unit).every((item) => !item.obstacles?.includes(obstacle) || teachingAttention(item, obstacle) === 'on-demand')
+      if ((inherited.has(obstacle) && !lexical && !ownOmission) || !obstacleLabel(obstacle)) continue
       // A generic badge without an actual explanation adds no teaching value.
       if (lexical && (!unit.noteZh || /^(固定搭配|习语|比喻|熟词生义)([，,]?整体理解(意思)?)?$/.test(unit.noteZh.trim()))) continue
       if (lexical && items.some(item => item.obstacle === obstacle
