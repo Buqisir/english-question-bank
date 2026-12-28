@@ -230,6 +230,10 @@ try {
   assert.deepEqual(reviewed.of('rose'), ['excluded/name', 'junior/list'], '同一写法大小写分开认')
   assert.deepEqual(run('He saw Marvo a day ago. Marvo’s day.', { textSha: 'x', names: ['Marvo'] }).of('a'), ['junior/list'], '专名后面的 a 是另一个词')
   assert.deepEqual(run('Marvo’s day.', { textSha: 'x', names: ['Marvo'] }).of('marvo'), ['excluded/name'], '专名的所有格也算专名')
+  const van = { ...smallTables, words: new Map([...smallTables.words, ['van', ['off']]]) }
+  assert.deepEqual(run('Rose van Marvo saw a van. He saw van Marvo’s bill on the van.', { textSha: 'x', names: ['Marvo', 'Rose'] }, van).of('van'),
+    ['excluded/name', 'off/off/red', 'excluded/name', 'off/off/red'], '人名里小写的 van 跟着人名算，车照判')
+  assert.deepEqual(run('He saw the van Marvo restored.', { textSha: 'x', names: ['Marvo'] }, van).of('van'), ['off/off/red'], '本篇没有全名时不猜')
   assert.deepEqual(reviewed.of('bill'), ['junior/list', 'excluded/name'], '同一写法按那一句的第几次单独定')
   for (const token of reviewed.tokens) assert.equal(passage.slice(token.start, token.end).toLowerCase(), token.form)
   assert.deepEqual(run(passage, { ...judgment, asked: ['vendor'] }).of('vendor'), ['excluded/asked'], '猜词题考的词也不标黄')

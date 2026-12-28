@@ -61,6 +61,7 @@ const NOTE = new RegExp(`([A-Za-zÀ-ÿ’'-]+)[”"]?\\s*[（(]([^()（）]{0,12
 const URL_LIKE = /(?<![\p{L}\p{N}_.])(?:www\.)?[\p{L}\p{N}_@-]+(?:\.[\p{L}\p{N}_-]+)*\.(?:com|org|edu|net|uk)(?![\p{L}\p{N}_])[\p{L}\p{N}_./-]*/gu
 // 语法填空里空后面括号里的提示词（__56__ (engineer)），不是正文。
 const HINT = /_\s*[(（]\s*([A-Za-z][A-Za-z'’ /-]*?)\s*[)）]/gu
+const NAME_PARTICLE = /(?<![\p{L}’-])(?:(?:van|von|de|da|di|du|des|del|della|dos|das|der|den|la|le|el|al|bin|ibn|ter|ten)[ \u00a0])+(?=\p{Lu})/gu
 const NUMBERS = new Set(('zero one ones two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen '
   + 'nineteen twenty thirty forty fifty sixty seventy eighty ninety hundred hundreds thousand thousands million millions billion billions first second '
   + 'third fourth fifth sixth seventh eighth ninth tenth once twice monday tuesday wednesday thursday friday saturday sunday january february march april '
@@ -228,6 +229,19 @@ function midSentenceCapital(text, start, end) {
 }
 
 /**
+ * 人名、地名里小写的虚词（Vincent van Gogh、Rio de Janeiro）跟着专名算。
+ * 两头都是专名才认；后面只提「van Gogh’s」的，要本篇别处出现过全名。the white van Tom drove 不受影响。
+ */
+function nameParticles(text, names) {
+  const isName = at => names.some(([start, end]) => start <= at && at < end)
+  const hits = [...text.matchAll(NAME_PARTICLE)].filter(hit => isName(hit.index + hit[0].length))
+    .map(hit => ({ start: hit.index, end: hit.index + hit[0].trimEnd().length, full: /\S[ \u00a0]$/u.test(text.slice(0, hit.index)) && isName(hit.index - 2),
+      key: hit[0].toLowerCase() + text.slice(hit.index + hit[0].length).match(/^[\p{L}-]+/u)[0] }))
+  const known = new Set(hits.filter(hit => hit.full).map(hit => hit.key))
+  return hits.filter(hit => known.has(hit.key)).map(hit => [hit.start, hit.end, 'name', null])
+}
+
+/**
  * 一篇的逐词归类。text：各段用换行接起来的正文。judgment：passages.json 里这一篇的例外，没有就是没人核过。
  * lowercased：整份卷里小写出现过的词形（定专名用）。返回 { tokens, reviewed, changed }，start/end 是 text 里的 UTF-16 位置。
  */
@@ -240,6 +254,7 @@ export function classifyPassage(source, { family, judgment = null, lexicon, tabl
   for (const name of [...judgment?.names ?? []].sort((a, b) => b.length - a.length)) {
     for (const hit of text.matchAll(new RegExp(`(?<![A-Za-z])${escape(curly(name))}(?![a-z])`, 'gu'))) names.push([hit.index, nameEnd(text, hit), 'name', name])
   }
+  names.push(...nameParticles(text, names))
   for (const hit of text.matchAll(URL_LIKE)) names.push([hit.index, nameEnd(text, hit), 'url', null])
   const notes = new Map()
   for (const hit of text.matchAll(NOTE)) {
