@@ -151,8 +151,8 @@
 - 例：They *are* painting the walls **as well as** fixing the roof.
 
 **G23　so ＋从句，没有 that**
-- 讲法：前面没有逗号、从句里有 can 或 will 这类词、能换成 so that 的，讲目的状语从句。前面有逗号、说的是已经发生的结果，so 讲并列连词「所以」。
-- 依据：剑桥语法 so that or in order that 条：so that 表目的，常和情态动词连用。
+- 讲法：前面没有逗号、从句里有 can 或 will 这类词、能换成 so that 的，讲目的状语从句。前面有逗号、说的是已经发生的结果，so 讲并列连词「所以」。前面有逗号、从句里带情态动词、说的是打算，仍讲目的。
+- 依据：剑桥语法 so that or in order that 条：so that 表目的，常和情态动词连用。Quirk、Greenbaum《A University Grammar of English》11.31、11.32：表目的的 so 从句要带情态助动词，表结果的不用。
 - 例：Leave the light on **so I can find the door**.
 
 **G24　even as ＋从句**
@@ -217,12 +217,17 @@
 - 依据：Sato 2023（*English Corpus Studies* 30）第 73 页引 Yagi 1996，说这种 as 从句和前面的名词是一个整体；第 88 页引 Huddleston & Pullum 2002 第 1150 页，说它说明这个名词的某一方面（两本原书没核对）。论文只叫它名词的修饰语，「定语从句」是课堂叫法。
 - 例：The village **as we know it** dates from 1850.
 
-**G36　like / love / hate / appreciate it when 或 if ＋从句**
-- 讲法：it 是形式宾语，后面的 when 从句、if 从句是真正的宾语；从句的词义仍讲「当……的时候」。前面有名词能让 it 指，也照这样讲。
+**G36　like / love / hate / appreciate it when 或 if ＋从句；it comes as a shock when ＋从句**
+- 讲法：it 是形式宾语，后面的 when 从句、if 从句是真正的宾语；从句的词义仍讲「当……的时候」。前面有名词能让 it 指，也照这样讲。it 作主语的（It comes as a shock when …、It helps if …），it 是形式主语，后面的从句是真正的主语。
 - 依据：Swan《Practical English Usage》形式宾语 it 条把 I like it when … 这一类单独列出（看的是网上转录版 learnercraft.github.io，没核对原书）；「从句是真正的宾语」按结构定：like 必须有宾语。
-- 例：I love **it when the garden is quiet**.
+- 例：I love **it when the garden is quiet**.／**It helps if you write** things down.
 
 **G37　It was ＋时间或地点，where／when ＋从句**
 - 讲法：逗号后面的 where、when 从句讲成非限制性定语从句，说明前面那个时间、地点，不讲成强调句。强调句只认 that、who（没有逗号）。
 - 依据：课堂上的强调句型只用 that／who；Hewings《Advanced Grammar in Use》说强调句用 where／when 只见于非正式英语（看的是语法博客的转引，没核对原书）。
 - 例：It was in *the old harbour*, **where my uncle mended nets**.
+
+**G38　句首名词短语说主语的**
+- 讲法：前面有 now、once、ever、already 这类副词的（Once a small shop, it …），讲状语，说明主语的情况，省了 being；没有副词的（A keen walker, she …），讲主语的同位语，提到了句首。两种都不能还原成一个完整的句子，不然两个主句只用逗号连着。
+- 依据：按结构定：同位语和它说明的名词能互换位置，带了时间副词就换不动，说的是一个状态。
+- 例：**Once a fishing village**, the town now lives on tourism.／**A keen walker**, she knew every path.

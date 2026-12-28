@@ -1049,7 +1049,10 @@ function difficultyRule(analysis, unit, obstacle) {
     const frame = cleftFrame(analysis, unit)
     // 否定、疑问的强调句去掉框架就变了意思，不说「去掉以后照样完整」。
     const own = unit.layerId ? unitText(analysis, analysis.units.find((item) => item.id === unit.layerId)) : ''
-    if (/\bit (?:was|is)(?:n[’']t|,? not)\b/i.test(own)) return fitsLine(`强调句型，否定的是 ${unitText(analysis, unit)}`) ? `强调句型，否定的是 ${unitText(analysis, unit)}` : '强调句型，否定的是被强调的部分'
+    // 只看被强调部分前面的框架：it was … that 里面自己带的 it wasn’t 不算。
+    const ahead = own && analysis.units.find((item) => item.id === unit.layerId)
+      ? analysis.tokens.slice(firstToken(analysis.units.find((item) => item.id === unit.layerId)), firstToken(unit) + 1).map((token) => token.text).join(' ') : ''
+    if (/\bit (?:was|is)(?: ?n[’']t|,? not)\b/i.test(ahead)) return fitsLine(`强调句型，否定的是 ${unitText(analysis, unit)}`) ? `强调句型，否定的是 ${unitText(analysis, unit)}` : '强调句型，否定的是被强调的部分'
     if (/\b(?:is|was) it that\b/i.test(own)) return '强调句型的疑问说法，is it that 只起强调作用'
     if (!frame && /\b(?:is|was) it\b/i.test(own)) return '强调句型的疑问说法，后面省了 that'
     const next = analysis.tokens[Math.max(...unit.spans.map((span) => span.end))]?.text || ''
@@ -1058,6 +1061,7 @@ function difficultyRule(analysis, unit, obstacle) {
     if (full && fitsLine(full)) return full
   }
   if (obstacle === 'comparative' && /\bless\b/i.test(unitText(analysis, unit))) return 'less … than：比……少，或者不如……'
+  if (obstacle === 'comparative' && /\bfewer\b/i.test(unitText(analysis, unit))) return 'fewer … than：比……少'
   return DIFFICULTY_RULES[obstacle] || unit.noteZh || ''
 }
 
@@ -1165,14 +1169,21 @@ export function teachingPoints(analysis) {
 
 // Navigation visits comprehension obstacles first; labels remain anchored to
 // their source words. The original order breaks ties within each priority.
+const DIFFICULTIES_SHOWN = 3
+
 export function difficulties(analysis) {
   const points = teachingPoints(analysis)
   const layerOf = (item) => analysis.units.find((unit) => unit.id === item.unitId)?.layerId
   // it 和它指的那一段是同一处难点，只算一处；后面那段自己有胶囊，点得开。
   const paired = (item) => /^postponed-/.test(item.obstacle)
     && points.some((other) => /^dummy-/.test(other.obstacle) && layerOf(other) === layerOf(item))
-  return points.filter(item => item.attention !== 'on-demand' && !paired(item))
+  const shown = points.filter(item => item.attention !== 'on-demand' && !paired(item))
     .sort((a, b) => Number(b.attention === 'priority') - Number(a.attention === 'priority'))
+  if (shown.length <= DIFFICULTIES_SHOWN) return shown
+  // 一句最多三枚，多了哪枚都不显眼。先让出词义、搭配那几枚；点到那个词，讲解照样在。
+  const rank = (item) => item.attention === 'priority' ? 0 : isLexicalObstacle(item.obstacle) ? 2 : 1
+  const kept = new Set([...shown].sort((a, b) => rank(a) - rank(b)).slice(0, DIFFICULTIES_SHOWN))
+  return shown.filter((item) => kept.has(item))
 }
 
 function unitBody(analysis, unit) {
@@ -1201,6 +1212,9 @@ function unitBody(analysis, unit) {
     const link = guide ? clauseLink(words, unit.role) : ''
     if (link && NOUN_CLAUSE_ROLES.includes(unit.role)) return `${words} ${link}，不作成分`
     if (guide) return ''
+    // "statues whose heights vary": whose heights is recorded whole, and nothing was left out.
+    const whose = unit.role === 'attributive' && analysis.units.find((item) => item.parentId === unit.id && item.role && /^whose\b/i.test(unitText(analysis, item)))
+    if (whose) return `${briefText(unitText(analysis, whose))} 在从句中作${roleLabel(whose.role)}`
     if (unit.role === 'attributive') return '省略了关系词'
     // "how beautiful it is", "whose idea it was": the asking word leads a component of the clause.
     const start = firstToken(unit)
@@ -1296,7 +1310,11 @@ function governingPreposition(analysis, unit) {
     at -= 1
   }
   if (!joined) return ''
-  const previous = sameLayer(analysis, unit, unit.role).find((item) => item.id !== unit.id && Math.max(...item.spans.map((span) => span.end)) === at + 1)
+  // "explaining that “AI is one tool” and encouraging …": the first object may close with its quote mark.
+  const previous = sameLayer(analysis, unit, unit.role).find((item) => {
+    const end = Math.max(...item.spans.map((span) => span.end))
+    return item.id !== unit.id && end > at && end <= firstToken(unit) && !analysis.tokens.slice(at + 1, end).some((token) => WORD.test(token.text))
+  })
   return previous ? governingPreposition(analysis, previous) : ''
 }
 
@@ -1428,7 +1446,8 @@ export function voiceLine(analysis, unitOrId) {
   const doer = relation ? units.get(relation.to[0]) : null
   if (!doer) return null
   // "time to practice", "ability to understand": the noun is not who does it.
-  if (relation.kind === 'modifies' && unit.form === 'infinitive' && NOT_A_DOER.test(unitTrunkText(analysis, doer))) return null
+  // "areas for astronauts to withdraw to": for names the doer, never the noun in front.
+  if (relation.kind === 'modifies' && unit.form === 'infinitive' && (NOT_A_DOER.test(unitTrunkText(analysis, doer)) || /^for$/i.test(analysis.tokens[firstToken(unit)].text))) return null
   // Without a recorded voice the doer alone is news only for a structure whose
   // own line cannot name it: an attributive says 修饰 X, a complement 补充说明 X.
   if (!unit.voice && (relation.kind !== 'logical-subject' || ['attributive', 'object-complement', 'subject-complement'].includes(unit.role))) return null
@@ -1447,7 +1466,7 @@ export function voiceLine(analysis, unitOrId) {
   return text ? { text, targetId: doer.id } : null
 }
 
-const NOT_A_DOER = /\b(time|moment|ability|capacity|power|strength|energy|courage|way|method|means|chance|opportunity|possibility|right|freedom|permission|need|desire|wish|willingness|determination|reason|motivation|decision|plan|promise|effort|attempt|tendency|place|space|room|money)s?$/i
+const NOT_A_DOER = /\b(time|moment|ability|capacity|power|strength|energy|courage|way|method|means|chance|opportunity|possibility|right|freedom|permission|need|desire|wish|willingness|determination|reason|motivation|decision|plan|promise|effort|attempt|tendency|place|space|room|money|pressure|urge|necessity|responsibility|duty|hour|day|week|month|year)s?$/i
 
 // The neighbour a selection relates to, lit even when the bubble stays silent.
 export function unitPartnerId(analysis, unitId) {
