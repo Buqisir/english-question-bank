@@ -24,9 +24,6 @@
     ],
     "contexts": [
       {
-        "notInside": [
-          "own"
-        ],
         "notAfter": [
           "to",
           "home",
@@ -59,7 +56,19 @@
       "folded": true,
       "legacySenseIds": [],
       "examples": [],
-      "note": "也可指走自己的路，看上下文。",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    },
+    {
+      "senseId": "w:go-ones-way#s2",
+      "pos": "短语",
+      "glossZh": "走自己的路；离开",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
       "counts": {
         "gaokao": 0,
         "mock": 0

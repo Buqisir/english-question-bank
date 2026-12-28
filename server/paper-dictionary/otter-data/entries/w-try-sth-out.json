@@ -210,5 +210,8 @@
     "mock": 0
   },
   "origin": "gaokao",
-  "folded": false
+  "folded": false,
+  "relatedPhrases": [
+    "w:try-out-for"
+  ]
 }

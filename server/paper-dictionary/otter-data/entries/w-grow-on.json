@@ -40,20 +40,23 @@
           "me",
           "you",
           "him",
-          "her",
           "it",
           "us",
           "them"
+        ]
+      },
+      {
+        "after": [
+          "her"
         ],
         "notNear": [
           "property",
           "land",
           "farm",
-          "bark",
-          "leaves",
-          "tree",
-          "trees",
-          "ground"
+          "skin",
+          "body",
+          "head",
+          "face"
         ]
       }
     ]

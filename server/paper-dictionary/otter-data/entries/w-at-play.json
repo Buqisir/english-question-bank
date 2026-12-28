@@ -28,6 +28,29 @@
           "lucky",
           "unlucky"
         ]
+      },
+      {
+        "after": [
+          ":verb"
+        ],
+        "notAfter": [
+          "school",
+          "time",
+          "group",
+          "ground",
+          "park",
+          "house",
+          "date",
+          "area"
+        ],
+        "notBefore": [
+          "good",
+          "better",
+          "best",
+          "look",
+          "lucky",
+          "unlucky"
+        ]
       }
     ]
   },
