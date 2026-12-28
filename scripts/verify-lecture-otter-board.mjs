@@ -1,11 +1,12 @@
 #!/usr/bin/env node
-// 整卷页讲评栏的开关和獭獭牌子（BUB-739），真 Chromium：
+// 整卷页讲评栏的开关和獭獭的黑板（BUB-739），真 Chromium：
 //  1. 栏头能关：桌面、窄屏抽屉、手机都有「关闭讲评」，关掉后卷面位置不动，焦点回到打开它的地方；
 //  2. 跟随卡片的「讲评」直接打开正在看的那一组；「做成课件」不在卡片上平铺；
-//  3. 没点题时獭獭举牌子：滚到哪一组写哪一组，悬停一道题写第几题、移开回来，读屏名不跟悬停变；点牌子打开这一组；
-//  4. 没有讲评的组：牌子从头到尾不写「看讲评」，打开后写「还没做好」且不能点；
-//  5. 滚到大标题（阅读、七选五、语言运用、完形、语法填空）上，牌子和卡片都写后面那一组，不退回第一组；
-//  6. 减少动态效果时獭獭不动，点牌子直接换；手机上卡片一行放得下，关闭键和「收起」箭头并排不叠。
+//  3. 没点题时獭獭指着黑板：滚到哪一组写哪一组，黑板不跳；悬停一道题，教鞭指过去、那一行亮起来，移开回来；
+//     主键打开整组，小题的键打开那道题；
+//  4. 没有讲评的组：黑板从头到尾不写「看讲评」，打开后写「还没做好」、一个键也没有；
+//  5. 滚到大标题（阅读、七选五、语言运用、完形、语法填空）上，黑板和卡片都写后面那一组，不退回第一组；
+//  6. 减少动态效果时獭獭和教鞭不动；手机上卡片一行放得下，关闭键和「收起」箭头并排不叠，黑板上的键够高、教鞭不出界。
 // 卷子用仓库里的 2022 新高考Ⅱ：只喂阅读的讲评，完形、语法填空没有。
 import assert from 'node:assert/strict'
 import { existsSync, mkdirSync, readFileSync } from 'node:fs'
@@ -84,7 +85,8 @@ async function open(name, viewport, options = {}) {
   })
   // 顶栏随卷面滚走了：用脚本点，不让 Playwright 先把页面滚回卷首。
   const toggle = () => page.locator('.paper-browse-lecture-toggle').evaluate(el => el.click())
-  return { page, at, place, toggle, panel: page.locator('.paper-browse-lecture-panel:has(.paper-browse-lecture-head)'), board: page.locator('.eqb-otter-sign-board'),
+  return { page, at, place, toggle, panel: page.locator('.paper-browse-lecture-panel:has(.paper-browse-lecture-head)'), board: page.locator('.eqb-otter-board-face'), main: page.locator('.eqb-otter-board-main'),
+    items: page.locator('.eqb-otter-board-item'), title: page.locator('.eqb-otter-board-title'),
     dock: page.locator('.paper-browse-group-dock'), shot: (id) => shots && page.screenshot({ path: `${shots}/${name}-${id}.png` }),
     done: () => context.close() }
 }
@@ -100,7 +102,7 @@ const until = async (read, want) => {
 }
 
 async function desktop() {
-  const { page, at, place, toggle, panel, board, dock, shot, done } = await open('桌面', { width: 1470, height: 801 })
+  const { page, at, place, toggle, panel, board, main, items, dock, shot, done } = await open('桌面', { width: 1470, height: 801 })
   const close = page.getByRole('button', { name: '关闭讲评', exact: true })
   await at(readingB)
   const dockLecture = dock.locator('.paper-browse-group-dock-slot:not([hidden]) .paper-browse-group-dock-lecture')
@@ -121,29 +123,60 @@ async function desktop() {
 
   await toggle()
   await board.waitFor()
-  let [ok, seen] = await until(() => words(board), text => text === '阅读 B 看讲评')
-  check('没点题：牌子写正在看的组和「看讲评」', ok, seen)
-  check('牌子是真按钮', await board.evaluate(el => el.tagName) === 'BUTTON')
-  await shot('牌子')
+  const nos = (id) => asset.content.groups[id].questionIds.map(question => asset.content.questions[question].questionNo)
+  const full = (label, id) => [label, '看讲评', ...nos(id).map(no => `第 ${no} 题 看讲评`)].join(' ')
+  let [ok, seen] = await until(() => words(board), text => text === full('阅读 B', readingB))
+  check('没点题：黑板写正在看的组、「看讲评」和每道小题', ok, seen)
+  check('主键读屏名带组名，小题的键带题号', await main.getAttribute('aria-label') === '阅读 B：看讲评'
+    && await items.first().getAttribute('aria-label') === `第 ${nos(readingB)[0]} 题：看讲评`, await items.first().getAttribute('aria-label'))
+  // 教鞭的尖离目标左边多远、上下差多少。
+  const tip = (target) => target.evaluate(el => {
+    const stage = el.closest('.eqb-otter-board-stage')
+    const box = stage.getBoundingClientRect()
+    const zoom = box.width / stage.offsetWidth
+    const read = key => parseFloat(stage.style.getPropertyValue(`--otter-board-${key}`))
+    const matrix = new DOMMatrix(getComputedStyle(stage.querySelector('.eqb-otter-board-pointer')).transform)
+    const end = matrix.transformPoint({ x: read('length'), y: 0 })
+    const goal = el.getBoundingClientRect()
+    return { x: Math.round((box.left - goal.left) / zoom + read('x') + end.x), y: Math.round((box.top - goal.top) / zoom + read('y') + end.y), height: Math.round(goal.height / zoom) }
+  })
+  const onMain = ({ x, y, height }) => x >= 0 && x <= 16 && y >= height / 2 && y <= height
+  let pointed;
+  [ok, pointed] = await until(() => tip(main), onMain)
+  check('教鞭点在主键上', ok, JSON.stringify(pointed))
+  await shot('黑板')
+  const faceBox = () => board.evaluate(el => { const box = el.getBoundingClientRect(); return [box.left, box.top, box.width, box.height].map(Math.round).join() })
+  const boardBox = await faceBox()
   await at(readingC);
-  [ok, seen] = await until(() => words(board), text => text === '阅读 C 看讲评')
-  check('滚到下一组，牌子跟着换', ok, seen)
-  const name = await board.getAttribute('aria-label')
-  const question = page.locator(`.paper-browse-group-card[data-paper-browse-anchor="${readingC}"] [data-paper-question-id]`).first()
+  [ok, seen] = await until(() => words(board), text => text === full('阅读 C', readingC))
+  check('滚到下一组，黑板跟着换', ok, seen)
+  check('换组时黑板的位置和大小不变', await faceBox() === boardBox, `${boardBox} → ${await faceBox()}`)
+  const question = page.locator(`.paper-browse-group-card[data-paper-browse-anchor="${readingC}"] [data-paper-question-id]`).nth(1)
   await question.scrollIntoViewIfNeeded()
   const no = asset.content.questions[await question.getAttribute('data-paper-question-id')].questionNo
+  const row = page.getByRole('button', { name: `第 ${no} 题：看讲评`, exact: true })
+  const lit = page.locator('.eqb-otter-board-item[data-lit]')
   await question.hover();
-  [ok, seen] = await until(() => words(board), text => text === `第 ${no} 题 点一下就讲`)
-  check('悬停一道题，牌子写这道题', ok, seen)
-  check('悬停时读屏名不变', await board.getAttribute('aria-label') === name, await board.getAttribute('aria-label'))
+  [ok, seen] = await until(async () => await lit.count() === 1 ? words(lit) : '', text => text === `第 ${no} 题 看讲评`)
+  check('悬停一道题，黑板上那一行亮起来', ok, seen);
+  [ok, pointed] = await until(() => tip(row), ({ x, y, height }) => Math.abs(x) <= 10 && Math.abs(y - height / 2) <= 2)
+  check('教鞭转到那一行', ok, JSON.stringify(pointed))
+  await shot('教鞭指小题')
   await page.mouse.move(1300, 60);
-  [ok, seen] = await until(() => words(board), text => text === '阅读 C 看讲评')
-  check('移开后牌子回到这一组', ok, seen)
-  await board.click();
+  [ok, pointed] = await until(async () => ({ lit: await lit.count(), ...await tip(main) }), now => now.lit === 0 && onMain(now))
+  check('移开后那一行灭掉，教鞭回到主键', ok, JSON.stringify(pointed))
+  await main.click();
   [ok, seen] = await until(() => words(panel.locator('.paper-browse-lecture-title')), text => text === '阅读 C')
-  check('点牌子打开这一组', ok && await board.count() === 0, seen)
-  await page.waitForTimeout(600)
-  check('牌子长开的白板演完就拿掉', await page.locator('.eqb-otter-sign-grow').count() === 0)
+  check('点主键打开这一组', ok && await board.count() === 0, seen)
+  await page.keyboard.press('Escape')
+  await panel.waitFor({ state: 'hidden' })
+  await toggle()
+  await row.waitFor()
+  await page.waitForTimeout(700)
+  await row.click();
+  const picked = () => panel.locator('.paper-browse-reading-switch').evaluateAll(all => all[0]?.querySelector('[aria-checked="true"], [aria-pressed="true"], label:has(input:checked)')?.textContent ?? '');
+  [ok, seen] = await until(picked, text => text.startsWith(String(no)))
+  check('点小题的键打开那道题', ok && await words(panel.locator('.paper-browse-lecture-title')) === '阅读 C' && await board.count() === 0, seen)
   await page.keyboard.press('Escape')
   await panel.waitFor({ state: 'hidden' })
 
@@ -151,26 +184,29 @@ async function desktop() {
   await at(noLecture)
   await toggle()
   await board.waitFor();
-  [ok, seen] = await until(() => words(board), text => /看答案$/u.test(text))
-  check('没有讲评的组：牌子写「看答案」', ok, seen)
+  [ok, seen] = await until(() => words(main), text => text === '看答案')
+  check('没有讲评的组：主键写「看答案」', ok, seen)
+  check('小题多的组用题号格子，读屏名写「看答案」', await words(items.first()) === String(nos(noLecture)[0])
+    && await items.first().getAttribute('aria-label') === `第 ${nos(noLecture)[0]} 题：看答案` && await items.count() === nos(noLecture).length)
+  check('格子不超出黑板', await board.evaluate(el => el.scrollHeight <= el.clientHeight && el.scrollWidth <= el.clientWidth))
   await page.evaluate(() => {
-    window.signTexts = new Set()
-    new MutationObserver(() => window.signTexts.add(document.querySelector('.eqb-otter-sign-board')?.innerText ?? '')).observe(document.body, { subtree: true, childList: true, characterData: true })
+    window.boardTexts = new Set()
+    new MutationObserver(() => window.boardTexts.add(document.querySelector('.eqb-otter-board-face')?.innerText ?? '')).observe(document.body, { subtree: true, childList: true, characterData: true })
   })
   await shot('没有讲评')
-  await board.click()
+  await main.click()
   await page.locator('[data-lecture-state="unpublished"]').waitFor()
   await page.waitForTimeout(600)
-  check('打开后写「还没做好」，牌子不能点', await words(board) === '还没做好' && await board.evaluate(el => el.tagName) !== 'BUTTON', await words(board))
-  const texts = await page.evaluate(() => [...window.signTexts])
+  check('打开后写「还没做好」，黑板上没有键', / 还没做好$/u.test(await words(board)) && await board.locator('button').count() === 0, await words(board))
+  const texts = await page.evaluate(() => [...window.boardTexts])
   check('没有讲评的组从头到尾不写「看讲评」', texts.every(text => !text.includes('看讲评')), texts.join(' / '))
   await shot('还没做好')
   await done()
 }
 
-// 大标题正好在顶上：牌子、卡片都写它后面那一组。
+// 大标题正好在顶上：黑板、卡片都写它后面那一组。
 async function headings() {
-  const { page, toggle, board, dock, done } = await open('大标题', { width: 1470, height: 801 })
+  const { page, toggle, title, board, dock, done } = await open('大标题', { width: 1470, height: 801 })
   const heads = await page.evaluate(() => {
     const all = [...document.querySelectorAll('.paper-browse-content [data-paper-browse-anchor]')]
     return all.flatMap((el, index) => el.matches('.paper-browse-group-card') ? [] : [{ anchor: el.dataset.paperBrowseAnchor,
@@ -184,9 +220,9 @@ async function headings() {
       await page.waitForTimeout(450)
       const want = await dock.locator('.paper-browse-group-dock-slot .paper-browse-group-dock-lecture').evaluateAll((all, index) => all[index]?.getAttribute('aria-label')?.replace('讲评：', ''),
         await page.evaluate(id => [...document.querySelectorAll('.paper-browse-group-card')].findIndex(el => el.dataset.paperBrowseAnchor === id), next))
-      const seen = lecture ? (await words(board)).replace(/ [^ ]+$/u, '')
+      const seen = lecture ? await words(title)
         : (await dock.locator('.paper-browse-group-dock-slot:not([hidden]) .paper-browse-group-dock-lecture').getAttribute('aria-label')).replace('讲评：', '')
-      check(`滚到大标题 ${anchor}：${lecture ? '牌子' : '卡片'}写「${want}」`, seen === want, seen)
+      check(`滚到大标题 ${anchor}：${lecture ? '黑板' : '卡片'}写「${want}」`, seen === want, seen)
     }
   }
   await page.evaluate(() => window.scrollTo(0, 0));
@@ -198,25 +234,23 @@ async function headings() {
 }
 
 async function still() {
-  const { page, at, toggle, panel, board, done } = await open('静止', { width: 1470, height: 801 }, { reducedMotion: 'reduce' })
+  const { page, at, toggle, panel, board, main, done } = await open('静止', { width: 1470, height: 801 }, { reducedMotion: 'reduce' })
   await at(readingB)
   await toggle()
   await board.waitFor()
-  const moving = await page.evaluate(() => document.getAnimations().filter(item => item.effect?.target?.closest?.('.eqb-otter-sign')).length)
-  check('减少动态效果：獭獭不动', moving === 0, `${moving} 个动画`)
-  const tried = await board.evaluate(async el => {
-    el.click()
-    await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))
-    return document.querySelectorAll('.eqb-otter-sign-grow').length
-  })
-  check('减少动态效果：点牌子直接换，不长白板', tried === 0 && await words(panel.locator('.paper-browse-lecture-title')) === '阅读 B')
+  const moving = await page.evaluate(() => document.getAnimations().filter(item => item.effect?.target?.closest?.('.eqb-otter-board-stage')
+    && item.effect.getComputedTiming().endTime > 1).length)
+  check('减少动态效果：獭獭和教鞭不动', moving === 0, `${moving} 个动画`)
+  await main.click()
+  const [ok, seen] = await until(() => words(panel.locator('.paper-browse-lecture-title')), text => text === '阅读 B')
+  check('减少动态效果：点主键照样打开', ok, seen)
   await done()
 }
 
 async function narrow() {
   for (const [name, width] of [['抽屉', 1280], ['手机', 390], ['小手机', 360]]) {
     const phone = width < 900
-    const { page, at, place, panel, dock, board, shot, done } = await open(name, { width, height: phone ? 844 : 801 }, phone ? { hasTouch: true, isMobile: true } : {})
+    const { page, at, place, toggle, panel, dock, board, main, items, shot, done } = await open(name, { width, height: phone ? 844 : 801 }, phone ? { hasTouch: true, isMobile: true } : {})
     await at(readingB)
     const before = await place()
     if (phone) {
@@ -241,6 +275,20 @@ async function narrow() {
     await panel.waitFor({ state: 'hidden' })
     await page.waitForTimeout(600)
     check(`${width}：从栏里关掉，卷面位置不动`, Math.abs(await place() - before) <= 1, `${before} → ${await place()}`)
+    // 空着的讲评栏：手机先把面板拉到半屏。
+    await toggle()
+    await panel.waitFor()
+    await page.waitForTimeout(600)
+    if (phone) { await page.locator('.eqb-docked-sheet-handle').click(); await page.waitForTimeout(700) }
+    await until(() => words(main), text => text === '看讲评')
+    const keys = await board.locator('button').evaluateAll(all => all.map(el => Math.round(el.getBoundingClientRect().height)))
+    check(`${width}：黑板上的键都不小于 ${phone ? 40 : 32}px`, keys.length === 5 && keys.every(height => height >= (phone ? 40 : 32)), keys.join())
+    const over = await page.locator('.eqb-otter-board').evaluate(el => [el.scrollWidth - el.clientWidth, el.getBoundingClientRect().right - innerWidth].map(Math.round))
+    check(`${width}：獭獭和黑板不超出屏幕`, over[1] <= 0 && (await board.evaluate(el => el.scrollHeight - el.clientHeight)) <= 0, over.join())
+    await shot('黑板')
+    await items.nth(1).click()
+    const [ok, seen] = await until(() => words(panel.locator('.paper-browse-lecture-title')), text => text === '阅读 B')
+    check(`${width}：点小题的键打开这一组`, ok && await board.count() === 0, seen)
     await done()
   }
 }
@@ -252,5 +300,5 @@ try {
   await browser.close()
   await server.close()
 }
-console.log(`\n讲评栏和獭獭牌子：${passed} 过，${failures.length} 没过`)
+console.log(`\n讲评栏和獭獭的黑板：${passed} 过，${failures.length} 没过`)
 if (failures.length) process.exitCode = 1

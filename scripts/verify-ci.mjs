@@ -248,7 +248,7 @@ const lateRegisteredChecks = [
   'scripts/verify-friendly-fixed-page-planner.mjs',
   'scripts/verify-improvement-log-browser.mjs',
   'scripts/verify-icon-motion.mjs',
-  'scripts/verify-lecture-otter-sign.mjs',
+  'scripts/verify-lecture-otter-board.mjs',
   'scripts/verify-listening-analysis-v1.mjs',
   'scripts/verify-ocr-figure-guard.mjs',
   'scripts/verify-paper-browse-bootstrap.mjs',
