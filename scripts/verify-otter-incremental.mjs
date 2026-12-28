@@ -11,7 +11,7 @@ import { DatabaseSync } from 'node:sqlite'
 import { fileURLToPath } from 'node:url'
 import { localPaper } from './paper-dictionary/dict-update/source.mjs'
 import { openOtterIndex } from '../server/paper-dictionary/otterIndex.mjs'
-import { OTTER_GRAMMAR_FILL_INPUT_VERSION, OTTER_MATCHER_VERSION, createIndexMatcher, indexPaper, matchKeysFor, matcherVersionFor, readMatchEntries } from '../server/paper-dictionary/otterIndexer.mjs'
+import { OTTER_GRAMMAR_FILL_INPUT_VERSION, OTTER_MATCHER_VERSION, changedMatchKeys, createIndexMatcher, indexPaper, matchKeysFor, matcherVersionFor, readMatchEntries } from '../server/paper-dictionary/otterIndexer.mjs'
 import { createOtterWriter } from '../server/paper-dictionary/otterWriter.mjs'
 import { REHOMED_BEFORE_RECORD } from '../server/paper-dictionary/senseMoves.mjs'
 
@@ -110,7 +110,9 @@ const loadPaper = async (_context, ref) => {
 const entries = readMatchEntries(rootDir)
 const edited = edit => {
   const copy = new Map([...entries].map(([id, entry]) => [id, structuredClone(entry)]))
-  copy.sharedForms = structuredClone(entries.sharedForms)
+  // The list carries more than its entries (sharedForms, pointedForms, …): a copy without one of them reads as a change of
+  // its own and rebuilds nearly every paper in every case.
+  Object.assign(copy, structuredClone({ ...entries }))
   edit(copy)
   return copy
 }
@@ -209,6 +211,7 @@ try {
 
   // Nothing changed: nothing rebuilt.
   {
+    assert.deepEqual(changedMatchKeys(matchKeysFor(edited(() => {})), matchKeysFor(entries)).changed, [], 'an unedited copy of the list is the same list')
     const file = copyOf(base)
     const run = await reconcile(file, entries)
     assert.equal(run.indexed, 0, run.lines.join(' | '))
@@ -313,7 +316,7 @@ try {
   }
 
   // Each case: build with the old entries, reconcile with the new ones, compare with a clean build of the new.
-  async function verifyCase(name, before, after, { expectRebuilt }) {
+  async function verifyCase(name, before, after, { expectRebuilt, only = false }) {
     const file = before === entries ? copyOf(base) : await fullBuild(before, annotations)
     const reference = after === entries ? base : await fullBuild(after, annotations)
     const builtAt = indexedAt(file)
@@ -326,6 +329,7 @@ try {
     assert.equal(run.indexed, rebuilt.length, `${name}: ${line}`)
     assert(rebuilt.length > 0 && rebuilt.length < total, `${name}: rebuilt ${rebuilt.length} of ${total}`)
     for (const paperId of expectRebuilt) assert(rebuilt.includes(paperId), `${name}: ${paperId} rebuilt`)
+    if (only) assert.deepEqual(rebuilt, expectRebuilt, `${name}: no other paper is rebuilt`)
     assert.deepEqual(read(file, 'SELECT * FROM sense_annotation ORDER BY paper_id, group_id, locator, sentence, start_cp, entry_id'), senses,
       `${name}: judged senses kept`)
     assertSameIndex(file, reference, name)
@@ -372,8 +376,8 @@ try {
   assert.deepEqual(read(base, "SELECT surface FROM occurrence WHERE paper_id = 'paper-mock-incremental-possessive' AND entry_id = 'w:orchestra' ORDER BY start_cp")
     .map(row => row.surface), ['orchestra', 'orchestras'])
   const noOrchestra = edited(map => map.delete('w:orchestra'))
-  await verifyCase('deleted entry w:orchestra (possessive only)', entries, noOrchestra, { expectRebuilt: ['paper-mock-incremental-possessive'] })
-  await verifyCase('new entry w:orchestra (possessive only)', noOrchestra, entries, { expectRebuilt: ['paper-mock-incremental-possessive'] })
+  await verifyCase('deleted entry w:orchestra (possessive only)', entries, noOrchestra, { expectRebuilt: ['paper-mock-incremental-possessive'], only: true })
+  await verifyCase('new entry w:orchestra (possessive only)', noOrchestra, entries, { expectRebuilt: ['paper-mock-incremental-possessive'], only: true })
 
   // 4. A phrase over two indexed words that already match on their own (the words' inPhrase and counts change in
   // the papers that have it; their stats elsewhere must still equal a full rebuild).
