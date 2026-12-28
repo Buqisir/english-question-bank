@@ -378,12 +378,14 @@ try {
     await page.close()
   }
 
-  // 配图趁空闲先取：只取停下来看的这一屏和上下各半屏的，省流量时一张不取。（拦请求会关掉浏览器缓存，「点开不再取第二遍」这里验不了。）
+  // 配图先取：只取停下来看的这一屏和上下各半屏的，省流量时一张不取。（拦请求会关掉浏览器缓存，「点开不再取第二遍」这里验不了。）
   for (const saver of [false, true]) {
     const page = await browser.newPage({ viewport: { width: 1000, height: 800 } })
     const asked = []
     const pictured = cards.map((item, index) => ({ ...item, picture: String(index).repeat(32) }))
     await page.addInitScript(on => localStorage.setItem('eqb-listening-save-data-v1', on ? 'on' : 'off'), saver)
+    // 手机上刚开关过小卡，requestIdleCallback 会拖到下一次点按才来：取图不能靠它。
+    await page.addInitScript(() => { window.requestIdleCallback = () => 0 })
     await page.route('**/api/reading-cards*', route => route.fulfill({ json: { paperId: 'paper-x', cards: pictured } }))
     await page.route('**/api/reading-cards/pictures/*', route => { asked.push(route.request().url().at(-5)); return route.fulfill({ contentType: 'image/svg+xml', headers: { 'cache-control': 'max-age=3600' }, body: DRAWING }) })
     await page.goto(url)
