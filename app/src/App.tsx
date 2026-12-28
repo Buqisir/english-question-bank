@@ -1794,6 +1794,7 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
             onOpenDrafts: () => navigate('my-space', { spaceSection: 'drafts' }),
             onOpenDraft: draftPaperId => openDraftPaperWorkbench(draftPaperId),
             onOpenSentence: openPaperSentence,
+            onOpenPaperGroup: openPaperBrowse,
             onOpenPdfs: openMySpaceFiles,
             // 小海湾：K2 画面挂上之前只给 owner 看（规划线程 12-10）。
             onOpenCove: isOwnerView ? () => navigate('my-space', { spaceSection: 'cove' }) : undefined,

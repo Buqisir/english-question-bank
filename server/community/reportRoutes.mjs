@@ -141,7 +141,8 @@ async function submit({ request, context, input }) {
   return { ...result, keepsake }
 }
 
-function echoes({ context }) {
+/** 我报告过、有结果了、还没看过的。个人空间首页的汇总也用它。 */
+export function myReportEchoes(context) {
   const userId = context.resolveDataUserId(context)
   return withBank(context, bank => {
     const cache = new Map()
@@ -149,7 +150,7 @@ function echoes({ context }) {
       if (!cache.has(paperId)) cache.set(paperId, livePublicVersion(bank, paperId))
       return cache.get(paperId)
     }
-    return { echoes: withUserDb(context, true, db => listMyEchoes(db, userId, { livePublicVersion: live })) }
+    return withUserDb(context, true, db => listMyEchoes(db, userId, { livePublicVersion: live }))
   })
 }
 
@@ -187,7 +188,7 @@ export function createMemberReportRoutes() {
       const userId = context.resolveDataUserId(context)
       return { items: withUserDb(context, true, db => listMine(db, userId)) }
     }, { access: 'member' }),
-    route('GET', /^\/api\/community\/reports\/echoes$/, echoes, { access: 'member' }),
+    route('GET', /^\/api\/community\/reports\/echoes$/, ({ context }) => ({ echoes: myReportEchoes(context) }), { access: 'member' }),
     route('POST', /^\/api\/community\/reports\/echoes\/seen$/, ({ context, input }) => {
       const userId = context.resolveDataUserId(context)
       return withUserDb(context, false, db => markEchoesSeen(db, userId, input?.ids))

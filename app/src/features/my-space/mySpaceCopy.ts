@@ -41,6 +41,8 @@ export const mySpaceCopy = {
   wishWritten: '你想看的那句写好了',
   wishWrittenMeta: (label: string, more: number) => [label, more > 0 ? `还有 ${more} 句` : ''].filter(Boolean).join(' · '),
   wishWrittenAction: '去看',
+  reportSeenAction: '知道了',
+  reportOpenAction: '去看看',
   groupType: (type: string) => GROUP_TYPE_NAMES[type] ?? '',
 
   notebooks: '听力题本',

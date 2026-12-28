@@ -65,7 +65,7 @@ export function useSentenceWishes({ paperId, source, hostRef, enabled, analyses,
   // 只认最后一次点的：前一句回来得晚，不盖掉后一句的提示。
   const turnRef = useRef(0)
 
-  const save = useCallback(async (sentence: PickableSentence, quiet = false) => {
+  const save = useCallback(async function attempt(sentence: PickableSentence, quiet = false): Promise<void> {
     const turn = ++turnRef.current
     const known = (keep: boolean) => setMine(old => {
       const next = new Set(old)
@@ -95,7 +95,7 @@ export function useSentenceWishes({ paperId, source, hostRef, enabled, analyses,
       known(true)
       if (!quiet && turnRef.current === turn) setNote({ kind: 'success', message: '记下了，写好会告诉你', action: { label: '撤销', onClick: () => { void undo() } } })
     } catch (error) {
-      failed(error, '没记下来', () => { void save(sentence, quiet) })
+      failed(error, '没记下来', () => { void attempt(sentence, quiet) })
     } finally {
       setSaving(now => (now?.key === sentence.key ? null : now))
     }
@@ -111,7 +111,7 @@ export function useSentenceWishes({ paperId, source, hostRef, enabled, analyses,
     setWaiting(placed.sentence.id)
     if (placed.sentence.shown !== undefined) showAnswers(placed.groupId)
   }, [openAnalysis, showAnswers])
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- 等的是卷面挂上，每次渲染后试一次；开了就不再试
+  // 不写依赖：等的是卷面挂上，每次渲染后试一次；开了就不再试。
   useEffect(() => {
     if (waiting !== null && openAnalysis(waiting)) queueMicrotask(() => setWaiting(null))
   })

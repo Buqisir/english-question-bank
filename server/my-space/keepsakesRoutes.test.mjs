@@ -87,6 +87,22 @@ test('overview still answers when granting fails or the table is missing', async
   assert.equal(plain.body.cove, undefined)
 })
 
+test('overview carries what happened to my own reports and sentences until I have seen it', async () => {
+  const { call, users } = harness()
+  const add = users.prepare(`INSERT INTO member_reports (id, user_id, paper_id, group_id, question_id, kind, location_json, note, label, source_asset_version, status, fixed_in_source_version, created_at, updated_at, resolved_at)
+    VALUES (?, ?, 'p1', 'g1', 'q1', 'text', '{}', '', '第 1 题', 3, ?, ?, '2026-12-27T00:00:00.000Z', '2026-12-28T00:00:00.000Z', '2026-12-28T00:00:00.000Z')`)
+  const ids = ['1', '2', '3'].map(digit => `${digit.repeat(8)}-0000-4000-8000-000000000000`)
+  add.run(ids[0], 'u1', 'fixed', 3)
+  add.run(ids[1], 'u1', 'fixed', 4) // 改好的那一版还没公开
+  add.run(ids[2], 'u2', 'declined', null)
+  // 句子的表还不在，也不挡报告的回音。
+  const first = await call('GET', '/api/my-space/overview')
+  assert.deepEqual(first.body.echoes.reports.map(row => row.id), [ids[0]])
+  assert.equal(first.body.echoes.wishes, undefined)
+  await call('POST', '/api/community/reports/echoes/seen', { body: { ids: [ids[0]] } })
+  assert.equal((await call('GET', '/api/my-space/overview')).body.echoes, undefined)
+})
+
 test('keepsakes list is only ever the caller’s own; others cannot mark them seen', async () => {
   const { call, users } = harness()
   const mine = grantKeepsake(users, 'u1', { kind: 'stone', sourceKey: 'first-visit' })

@@ -30,6 +30,7 @@ import {
 import { readSession, readSessionTokenFromRequest } from '../auth/auth.mjs'
 import { assertSameOrigin } from '../paper-translation/csrf.mjs'
 import { myWishEchoes } from '../community/wishRoutes.mjs'
+import { myReportEchoes } from '../community/reportRoutes.mjs'
 import { defineRoute } from '../router/index.mjs'
 import { paperFontUnavailableResponse } from '../paper-fonts.mjs'
 import { transientErrorResponse } from '../renderErrors.mjs'
@@ -194,11 +195,13 @@ export function createMySpaceRoutes() {
         }
         // 他提过的事有回音了：没有就没有这个键，读不出来也不挡首页。
         const echoes = {}
-        try {
-          const wishes = timeServerPhase('overview_wishes', () => myWishEchoes(context))
-          if (wishes.length) echoes.wishes = wishes
-        } catch (error) {
-          console.warn(`[my-space] wish echoes skipped: ${error?.message ?? error}`)
+        for (const [key, read] of [['wishes', myWishEchoes], ['reports', myReportEchoes]]) {
+          try {
+            const rows = timeServerPhase(`overview_${key}`, () => read(context))
+            if (rows.length) echoes[key] = rows
+          } catch (error) {
+            console.warn(`[my-space] ${key} echoes skipped: ${error?.message ?? error}`)
+          }
         }
         context.sendJson(response, 200, { ...overview, ...(Object.keys(echoes).length && { echoes }), ...(cove && { cove }) })
       } finally {

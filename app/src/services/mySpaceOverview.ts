@@ -2,6 +2,7 @@
 // 某个模块没数据或还没上线，那一段的键就不出现；页面按「没有就不显示」处理。
 import { apiErrorFromResponse, apiFetch, apiPath } from './httpClient.ts'
 import { timeZoneHeaders, type CoveOverview } from '../features/cove/coveApi.ts'
+import type { MemberReportEcho } from '../features/member-reports/memberReportsApi.ts'
 
 // 今天：每个模块最多一行（听力、草稿卷、该复习的词；以后老师布置的），服务器按最近动过排好、最多三行。
 /** 草稿卷小样：第一个读得到的题组的开头（server/my-space/draftPreview.mjs）；听力组只有题干。 */
@@ -42,7 +43,7 @@ export type MySpaceOverview = {
   /** 小海湾（人文关怀 K1）：有纪念物才有这个键。freshIds 不得用来画红点或数字。 */
   cove?: CoveOverview
   /** 他提过的事有回音了：没有就没有这个键。看过的下次不再来。 */
-  echoes?: { wishes?: WishEcho[] }
+  echoes?: { wishes?: WishEcho[]; reports?: MemberReportEcho[] }
 }
 
 export async function fetchMySpaceOverview(signal?: AbortSignal): Promise<MySpaceOverview> {

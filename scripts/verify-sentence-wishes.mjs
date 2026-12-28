@@ -69,7 +69,7 @@ const check = (label, ok, detail = '') => {
 const overview = { schemaVersion: 1, learner: 'self', generatedAt: '2026-12-28T18:00:00.000Z', today: { rows: [] }, shelf: {}, progress: {},
   echoes: { wishes: [{ key: sentenceKey(NEW), paperId, groupId: READING, label: '2022 新高考Ⅱ 阅读 B', sentence: NEW, sentenceId: 'a1' }, { key: 'k2', paperId, groupId: READING, label: '2022 新高考Ⅱ 阅读 B', sentence: NEW, sentenceId: 'zz' }] } }
 
-async function open(name, viewport, { mine = [], status = 200, search = `view=paper-browse&paperId=${paperId}&version=${version}`, ...options } = {}) {
+async function open(name, viewport, { mine = [], status = 200, reports = [], search = `view=paper-browse&paperId=${paperId}&version=${version}`, ...options } = {}) {
   const context = await browser.newContext({ viewport, deviceScaleFactor: shots ? 2 : 1, ...options })
   const page = await context.newPage()
   page.setDefaultTimeout(15000)
@@ -92,7 +92,8 @@ async function open(name, viewport, { mine = [], status = 200, search = `view=pa
       return route.fulfill({ json: { removed: keys.delete(body.key) } })
     }
     if (url.pathname === '/api/long-sentences') return route.fulfill({ json: { paperId, sentences: analyses } })
-    if (url.pathname === '/api/my-space/overview') return route.fulfill({ json: overview })
+    if (url.pathname === '/api/my-space/overview') return route.fulfill({ json: { ...overview, echoes: { ...overview.echoes, reports } } })
+    if (url.pathname === '/api/community/reports/echoes/seen') { calls.push([method, '/reports/seen', route.request().postDataJSON()]); return route.fulfill({ json: { changed: 1 } }) }
     if (url.pathname === '/api/auth/me') return route.fulfill({ json: { authRequired: false, user: null } })
     if (url.pathname === '/api/paper-browse/open') return fulfillPaperBrowseOpenScreen(route, {
       asset, consumption, actorScope: { authMode: 'open', userId: null, role: null, accountKind: null } })
@@ -393,8 +394,43 @@ async function mySpace() {
   await phone.done()
 }
 
+/** 他报告的问题有结果了：同一天的并成一行；没修正的单独一处请他去看。 */
+async function reports() {
+  const echo = (id, outcome, resolvedAt) => ({ id, paperId, groupId: READING, questionId: null, kind: 'text', label: `2022 新高考Ⅱ 第 ${id} 题`, outcome, resolvedAt })
+  const all = [echo('24', 'fixed', '2026-12-28T19:00:00.000Z'), echo('25', 'declined', '2026-12-28T18:00:00.000Z'), echo('26', 'changed', '2026-12-20T18:00:00.000Z')]
+  const t = await open('报告的回信', { width: 1470, height: 801 }, { search: 'view=my-space', reports: all })
+  const { page, calls, shot } = t
+  const row = page.locator('.my-space-slip')
+  await row.first().waitFor()
+  await page.waitForTimeout(500)
+  await shot('两处')
+  check('同一天的两处并成一行，说清各自怎样；回音只占一行', await row.count() === 1 && /你报告的 2 处有结果了\s*1 处已修正；1 处核对过，原文如此/u.test(await row.innerText()), await row.allInnerTexts())
+  await row.getByRole('button', { name: /^知道了/u }).click()
+  await page.locator('.eqb-thanks[data-kind="fixed"]').waitFor()
+  await page.waitForTimeout(900)
+  await shot('谢谢')
+  check('点「知道了」记下看过了，有修正的谢一声', /第 24 题/u.test(await page.locator('.eqb-thanks').innerText()) && JSON.stringify(calls) === JSON.stringify([['POST', '/reports/seen', { ids: ['24', '25'] }]]), calls)
+  check('更早一天的接着说，没修正的请他去看', /你报告的原文已更新，请再看一眼\s*2022 新高考Ⅱ 第 26 题/u.test(await row.innerText()), await row.innerText())
+  await row.getByRole('link', { name: /^去看看/u }).click()
+  await t.settle()
+  await page.waitForTimeout(600)
+  await shot('那一组')
+  check('到那份卷的那一组', page.url().includes(`paperId=${paperId}`) && await page.locator(`.paper-browse-group-card[data-paper-browse-anchor="${READING}"]`).evaluate(el => Math.abs(el.getBoundingClientRect().top) < 200), page.url())
+  check('这一处也记下看过了', calls.length === 2 && calls[1][2].ids[0] === '26', calls)
+  await t.done()
+
+  const phone = await open('报告的回信手机', { width: 390, height: 844 }, { search: 'view=my-space', hasTouch: true, isMobile: true, reports: all.slice(0, 1) })
+  await phone.page.locator('.my-space-slip', { hasText: '你报告的问题已修正' }).waitFor()
+  await phone.page.waitForTimeout(500)
+  await phone.shot('一处')
+  await phone.page.getByRole('button', { name: /^知道了/u }).tap()
+  await phone.page.locator('.my-space-slip', { hasText: '你想看的那句写好了' }).waitFor()
+  check('看过了轮到写好的句子', true)
+  await phone.done()
+}
+
 try {
-  for (const part of [desktop, toolbar, phone, mySpace]) {
+  for (const part of [desktop, toolbar, phone, mySpace, reports]) {
     if (process.env.ONLY && !process.env.ONLY.split(',').includes(part.name)) continue
     try { await part() } catch (error) { failures.push(`${part.name}: ${error.message}`); console.error(error) }
   }

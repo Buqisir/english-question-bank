@@ -15,7 +15,7 @@ import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useSta
 import { AppTopbar, type AppTopbarNav } from '../../components/AppTopbar'
 import { ArrowRight, ChevronRight } from '../../icons'
 import { pageColumnProps } from '../../shared-ui/pageColumnProps.ts'
-import { ButtonLink } from '../../shared-ui/Button.tsx'
+import { Button, ButtonLink } from '../../shared-ui/Button.tsx'
 import {
   DeskCopybook, DeskHeadphones, DeskNotebook, DeskPaperStack, DeskPdfBooklet, DeskSheet, DeskWordCards,
 } from '../../shared-ui/deskObjects/DeskObjects.tsx'
@@ -24,6 +24,7 @@ import { deskLayers } from '../../shared-ui/deskObjects/layers.ts'
 import { mistakesHref } from '../listening-notebook/mistakesRoute'
 import { EmptyState } from '../../shared-ui/EmptyState.tsx'
 import { Notice } from '../../shared-ui/Notice.tsx'
+import { ThanksMoment } from '../../shared-ui/ThanksMoment.tsx'
 import { Skeleton, SkeletonGate } from '../../shared-ui/Skeleton.tsx'
 import { useDelayedBusy } from '../../shared-ui/useDelayedBusy.ts'
 import { pageNavigationStartedAt } from '../../components/pageShellMotion.ts'
@@ -33,6 +34,7 @@ import {
   type MySpaceOverview, type TodayRow, type WishEcho,
 } from '../../services/mySpaceOverview.ts'
 import { describeError } from '../shared/errorCopy'
+import { markMemberReportEchoesSeen, memberReportEchoRow, type MemberReportEcho } from '../member-reports/memberReportsApi.ts'
 import { mySpaceCopy as copy } from './mySpaceCopy.ts'
 import { MyProgressSection } from './MyProgressSection'
 import './MySpaceHome.css'
@@ -60,6 +62,8 @@ export type MySpaceHomeNav = {
   onOpenDraft: (draftPaperId: string) => void
   /** 「你想看的那句写好了」：到那份卷，直接打开那一句的分析。 */
   onOpenSentence: (paperId: string, sentenceId: string) => void
+  /** 「你报告的……」没有修正的那一处：到那份卷的那一组，自己再看一眼。 */
+  onOpenPaperGroup: (paperId: string, groupId: string) => void
   onOpenPdfs: () => void
   /** 小海湾整页（人文关怀 K1）。 */
   onOpenCove?: () => void
@@ -92,6 +96,7 @@ const href = {
   listeningToday: '?view=listening-today',
   drafts: '?view=my-space&spaceSection=drafts',
   sentence: (paperId: string, sentenceId: string) => `?${new URLSearchParams({ view: 'paper-browse', paperId, sentence: sentenceId })}`,
+  paperGroup: (paperId: string, focusGroupId: string) => `?${new URLSearchParams({ view: 'paper-browse', paperId, focusGroupId })}`,
   draft: (id: string) => `?view=draft-paper&draftPaperId=${encodeURIComponent(id)}`,
   pdfs: '?view=my-space&spaceSection=files',
   cove: '?view=my-space&spaceSection=cove',
@@ -118,7 +123,8 @@ function ObjectLink({ to, className, children }: { to: Target; className?: strin
 // ── 桌上：正在做的 ──
 
 type DraftRow = Extract<TodayRow, { source: 'draft-paper' }>
-type Slip = { key: string; object: ReactNode; title: string; meta: string; action: string; to: Target }
+/** 去处二选一：to 是到别的页；onDone 是在这里点一下就算完（「知道了」）。 */
+type Slip = { key: string; object: ReactNode; title: string; meta: string; action: string } & ({ to: Target; onDone?: undefined } | { to?: undefined; onDone: () => void })
 
 function slipFor(row: TodayRow, overview: MySpaceOverview, nav: MySpaceHomeNav): Slip | null {
   if (row.kind === 'continue' && row.source === 'listening-notebook') {
@@ -149,9 +155,26 @@ function wishSlip([wish, ...more]: readonly WishEcho[], nav: MySpaceHomeNav): Sl
     to: { href: href.sentence(wish.paperId, wish.sentenceId), onOpen: () => nav.onOpenSentence(wish.paperId, wish.sentenceId) } } : null
 }
 
-function NowSection({ overview, nav, blank }: { overview: MySpaceOverview; nav: MySpaceHomeNav; blank: boolean }): ReactNode {
+/** 他报告的问题有结果了。只有一处、又没修正时请他自己去看一眼，别的点「知道了」就收走。 */
+function reportSlip(echoes: readonly MemberReportEcho[], nav: MySpaceHomeNav, onSeen: ReportSeen): Slip | null {
+  const row = memberReportEchoRow(echoes)
+  if (!row) return null
+  const [only] = row.rows
+  const slip = { key: 'report', object: <DeskPaperStack title={only.label} />, title: row.title, meta: row.meta }
+  const fixed = row.rows.filter(echo => echo.outcome === 'fixed')
+  const seen = () => onSeen(row.rows, fixed.length ? `${fixed[0].label}${fixed.length > 1 ? ` 等 ${fixed.length} 处` : ''}` : null)
+  return fixed.length || row.rows.length > 1 ? { ...slip, action: copy.reportSeenAction, onDone: seen }
+    : { ...slip, action: copy.reportOpenAction, to: { href: href.paperGroup(only.paperId, only.groupId), onOpen: () => { seen(); nav.onOpenPaperGroup(only.paperId, only.groupId) } } }
+}
+
+/** thanks：有修正的才谢，是谢谢下面那行小字。 */
+type ReportSeen = (rows: readonly MemberReportEcho[], thanks: string | null) => void
+
+function NowSection({ overview, nav, blank, onReportSeen }: { overview: MySpaceOverview; nav: MySpaceHomeNav; blank: boolean; onReportSeen: ReportSeen }): ReactNode {
   const draft = overview.today.rows.find((row): row is DraftRow => row.kind === 'continue' && row.source === 'draft-paper') ?? null
-  const slips = [wishSlip(overview.echoes?.wishes ?? [], nav), ...overview.today.rows.map(row => slipFor(row, overview, nav))].filter((slip): slip is Slip => slip !== null).slice(0, draft ? 2 : 3)
+  // 回音只占一行，不把正事挤下去：报告的先说，看过了才轮到写好的句子。
+  const echo = reportSlip(overview.echoes?.reports ?? [], nav, onReportSeen) ?? wishSlip(overview.echoes?.wishes ?? [], nav)
+  const slips = [echo, ...overview.today.rows.map(row => slipFor(row, overview, nav))].filter((slip): slip is Slip => slip !== null).slice(0, draft ? 2 : 3)
   if (!draft && !slips.length && !blank) return null
   const openDraft: Target | null = draft && { href: href.draft(draft.id), onOpen: () => nav.onOpenDraft(draft.id) }
   const findQuestions: Target = { href: href.home, onOpen: nav.onFindQuestions }
@@ -187,10 +210,11 @@ function NowSection({ overview, nav, blank }: { overview: MySpaceOverview; nav: 
         <ul className="my-space-slips">
           {slips.map((slip, index) => (
             <li key={slip.key} className="my-space-slip" data-desk-lift="">
-              <ObjectLink to={slip.to} className="my-space-slip-object">{slip.object}</ObjectLink>
+              {slip.to ? <ObjectLink to={slip.to} className="my-space-slip-object">{slip.object}</ObjectLink>
+                : <span className="my-space-slip-object" aria-hidden="true">{slip.object}</span>}
               <span className="my-space-slip-text"><b>{slip.title}</b><span className="my-space-muted">{slip.meta}</span></span>
-              <ButtonLink tone={!draft && !blank && index === 0 ? 'primary' : 'strong'} size="lg" icon={<ArrowRight size={16} />} href={slip.to.href} onClick={follow(slip.to.onOpen)}
-                aria-label={`${slip.action}，${slip.title}，${slip.meta}`}>{slip.action}</ButtonLink>
+              {slip.onDone ? <Button tone="strong" size="lg" onClick={slip.onDone} aria-label={`${slip.action}，${slip.title}，${slip.meta}`}>{slip.action}</Button> : <ButtonLink tone={!draft && !blank && index === 0 ? 'primary' : 'strong'} size="lg" icon={<ArrowRight size={16} />} href={slip.to.href} onClick={follow(slip.to.onOpen)}
+                aria-label={`${slip.action}，${slip.title}，${slip.meta}`}>{slip.action}</ButtonLink>}
             </li>
           ))}
         </ul>
@@ -352,11 +376,15 @@ export function MySpaceHome({ userId, shellNav, nav, onBackToWorkbench, onReturn
   })
   const [refreshing, setRefreshing] = useState(true)
   const requestRef = useRef<AbortController | null>(null)
+  const seenReports = useRef(new Set<string>())
 
   const run = useCallback((controller: AbortController) => {
     requestRef.current = controller
     fetchMySpaceOverview(controller.signal).then((overview) => {
       if (controller.signal.aborted) return
+      // 先看着本机那份点了「知道了」，这份还是点之前读的：别把那一行又带回来。
+      const reports = overview.echoes?.reports?.filter(row => !seenReports.current.has(row.id))
+      if (reports) overview.echoes = { ...overview.echoes, reports }
       writeCachedOverview(userId, overview)
       setLoad({ state: 'loaded', overview, stale: false })
       setRefreshing(false)
@@ -389,6 +417,18 @@ export function MySpaceHome({ userId, shellNav, nav, onBackToWorkbench, onReturn
   useLayoutEffect(() => {
     onReturnContentReady?.(waiting ? 'pending' : load.state === 'loaded' ? 'ready' : 'unavailable')
   }, [waiting, load.state, onReturnContentReady])
+
+  // 点了「知道了」这一行当场收走；没存上也不打扰，下次来还会看到。
+  const [thanks, setThanks] = useState<{ token: number; detail: string } | null>(null)
+  const seeReports: ReportSeen = (rows, thanked) => {
+    for (const row of rows) seenReports.current.add(row.id)
+    void markMemberReportEchoesSeen(rows.map(row => row.id)).catch(() => {})
+    if (load.state !== 'loaded') return
+    const overview = { ...load.overview, echoes: { ...load.overview.echoes, reports: load.overview.echoes?.reports?.filter(row => !rows.includes(row)) } }
+    writeCachedOverview(userId, overview)
+    setLoad({ ...load, overview })
+    if (thanked) setThanks({ token: Date.now(), detail: thanked })
+  }
 
   const overview = load.state === 'loaded' ? load.overview : null
   const blank = overview !== null && overview.today.rows.length === 0 && Object.keys(overview.shelf).length === 0
@@ -425,7 +465,7 @@ export function MySpaceHome({ userId, shellNav, nav, onBackToWorkbench, onReturn
                 const wishes = overview.echoes?.wishes?.filter(wish => wish.sentenceId !== sentenceId || wish.paperId !== paperId)
                 writeCachedOverview(userId, { ...overview, echoes: { ...overview.echoes, wishes } })
                 nav.onOpenSentence(paperId, sentenceId)
-              } }} blank={blank} />
+              } }} blank={blank} onReportSeen={seeReports} />
             </div>
             <ShelfSection items={shelfItems(overview, nav)} />
             {/* 我的进展（二期）：没有作答数据时整层不出。 */}
@@ -436,6 +476,7 @@ export function MySpaceHome({ userId, shellNav, nav, onBackToWorkbench, onReturn
           </>
         )}
       </main>
+      <ThanksMoment kind="fixed" token={thanks?.token} detail={thanks?.detail} onClose={() => setThanks(null)} />
     </div>
   )
 }

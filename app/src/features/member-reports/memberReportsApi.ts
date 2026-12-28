@@ -70,13 +70,25 @@ export const MEMBER_REPORT_KIND_LABEL: Record<MemberReportKind, string> = {
   analysis: '解析有误',
 }
 
-/** 「今天」里那一行回音。不评价报告人对错，语气平和（规划线程 2026-12-10）。 */
-export function memberReportEchoText(echo: Pick<MemberReportEcho, 'label' | 'outcome'>) {
-  const what = echo.label || '这道题'
-  if (echo.outcome === 'fixed') return `你报告的${what}已修正`
-  // changed：新版本里找不到当初引用的原文，不能说是按报告改的。
-  if (echo.outcome === 'changed') return `你报告的${what}原文已更新，请再看一眼`
-  return `你报告的${what}核对过，原文如此，没有改动`
+/**
+ * 个人空间「正在做的」里那一行回音。同一天有结果的并成一行，更早的等这一行看过了再来。
+ * 不评价报告人对错，语气平和（规划线程 2026-12-10）。changed：新版本里找不到当初引用的原文，不能说是按报告改的。
+ */
+export function memberReportEchoRow(echoes: readonly MemberReportEcho[]) {
+  const [latest] = echoes
+  if (!latest) return null
+  const day = (echo: MemberReportEcho) => new Date(echo.resolvedAt).toDateString()
+  const rows = echoes.filter(echo => day(echo) === day(latest))
+  const count = (outcome: MemberReportEcho['outcome']) => rows.filter(echo => echo.outcome === outcome).length
+  const [fixed, changed, declined] = [count('fixed'), count('changed'), count('declined')]
+  const label = latest.label || '这道题'
+  if (rows.length === 1) {
+    const title = fixed ? '你报告的问题已修正' : changed ? '你报告的原文已更新，请再看一眼' : '你报告的地方核对过，原文如此'
+    return { rows, title, meta: label }
+  }
+  if (fixed === rows.length) return { rows, title: `你报告的 ${fixed} 处已修正`, meta: `${label} · 还有 ${fixed - 1} 处` }
+  const meta = [fixed && `${fixed} 处已修正`, changed && `${changed} 处原文已更新`, declined && `${declined} 处核对过，原文如此`].filter(Boolean).join('；')
+  return { rows, title: `你报告的 ${rows.length} 处有结果了`, meta }
 }
 
 /** 「2024 全国甲卷第 23 题」：回音和致谢卡上那一句。没选题就是整组。 */
