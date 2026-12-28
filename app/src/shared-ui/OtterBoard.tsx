@@ -37,6 +37,8 @@ const GRIP = { x: 0.815, y: 0.275 }
 /** 教鞭在爪子后面露多长：斜着往上指时后头贴着胳膊，可以长一点；放平、朝下时会伸到下巴底下，只留一点点。 */
 const TAIL = { steep: 14, flat: 4 }
 const STEEP = -0.6
+/** 品牌定稿 SVG 原样内联。对象要是同一个：每次新建一个，整卷页每重画一次，React 就把整张图拆了重装一遍。 */
+const OTTER = { __html: otterSvg }
 
 export function OtterBoard({ title, main, say, items = [], activeId, caption, className }: OtterBoardProps) {
   const stage = useRef<HTMLDivElement>(null)
@@ -44,6 +46,7 @@ export function OtterBoard({ title, main, say, items = [], activeId, caption, cl
   const rows = items.length <= MAX_ROWS
 
   // 教鞭从爪子指到目标：量出角度和伸出的长度，只写成变量，转动交给 CSS。
+  // 只在 ResizeObserver 里量：它一挂上就会叫一次，正好在排完版、画出来之前；在这里直接量会逼整卷多排一次版。
   useLayoutEffect(() => {
     const node = stage.current
     if (!node) return
@@ -70,11 +73,9 @@ export function OtterBoard({ title, main, say, items = [], activeId, caption, cl
       node.style.setProperty('--otter-board-x', `${x}px`)
       node.style.setProperty('--otter-board-y', `${y}px`)
       node.style.setProperty('--otter-board-turn', `${turn}rad`)
-      node.style.setProperty('--otter-board-tail', `${turn < STEEP ? TAIL.steep : TAIL.flat}px`)
-      node.style.setProperty('--otter-board-reach', `${reach}px`)
-      if (isMain || !node.style.getPropertyValue('--otter-board-length')) node.style.setProperty('--otter-board-length', `${reach + TAIL.steep}px`)
+      node.style.setProperty('--otter-board-tail', String(turn < STEEP ? TAIL.steep : TAIL.flat))
+      node.style.setProperty('--otter-board-reach', String(reach))
     }
-    aim()
     const observer = new ResizeObserver(aim)
     observer.observe(node)
     return () => observer.disconnect()
@@ -103,8 +104,8 @@ export function OtterBoard({ title, main, say, items = [], activeId, caption, cl
           ) : <p className="eqb-otter-board-say">{say}</p>}
         </div>
         <span className="eqb-otter-board-pointer" aria-hidden="true" />
-        {/* 品牌定稿 SVG 原样内联。 */}
-        <span className="eqb-otter-board-otter" aria-hidden="true" dangerouslySetInnerHTML={{ __html: otterSvg }} />
+        <span className="eqb-otter-board-tip" aria-hidden="true" />
+        <span className="eqb-otter-board-otter" aria-hidden="true" dangerouslySetInnerHTML={OTTER} />
       </div>
       <p className="eqb-otter-board-caption">{caption}</p>
     </div>
