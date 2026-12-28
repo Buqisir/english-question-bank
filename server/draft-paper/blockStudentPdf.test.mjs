@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
   BLOCK_PLANNER_VERSION, NO_LISTENING_TIERS, applicationHeightNeeded, blankInBox, blockHeight, boxGrowth, findSpill, growBoxes, lastTryFor, lowestLeading, makeApplicationRoom, planBlockStudentPdf, raiseLeading, roomInBlocks, sameLayout, searchSmallPrint, solveBlockPlan, splitUnits, validateBlockPlan, writingLayouts, tierForLeading,
-  withoutOpeningTitle } from './blockStudentPdf.mjs'
+  keepCaptionLines, withoutOpeningTitle } from './blockStudentPdf.mjs'
 
 const strict = NO_LISTENING_TIERS.find(tier => tier.tier === 'strict')
 const flex15 = NO_LISTENING_TIERS.find(tier => tier.tier === 'flex15')
@@ -474,6 +474,26 @@ test('有听力大字: the planner itself plans the body again without the paper
     noListeningPlan: { planner: 'block-student-pdf-v1', edition: 'noListening8', tier: 'strict', pageCount: 13, answerBoxHeightsMm: {}, blocks: [{ fromGroupId: 'a', toGroupId: 'a', pages: 13, lineHeightPt: 16 }] } }), /body measured/)
   assert.ok(bodyRenders.some(text => text.includes('class="canonical-paper-opening"')))
   assert.ok(!bodyRenders.some(text => text.includes('卷名')))
+})
+
+test('a one-line caption stays with its table or figure; running text and list items do not', () => {
+  const body = text => `<p class="canonical-reading-body" data-x="1"><span>${text}</span></p>`
+  const table = '<table class="canonical-reading-table" data-canonical-table-columns="2"><tbody></tbody></table>', figure = '<figure class="canonical-reading-figure"></figure>'
+  const marked = html => (keepCaptionLines(html).match(/data-pdf-caption-line/g) ?? []).length
+  assert.equal(marked(body('Barriers to using shared mobility') + figure), 1)
+  assert.equal(marked(body('From Farm to Table') + figure), 1)
+  assert.equal(marked(body('2: Primary Activities (2023-2025)') + table), 1)
+  assert.equal(marked(body('Above') + body('General recommendations') + table), 1, 'only the last one')
+  for (const html of [body('word '.repeat(30)) + table, body('• 30-day return policy') + table, body('Barriers') + body('Text goes on.'), body('Here is the result.') + table, table + body('Source: Pew Research Center') + figure, `${table}${body('After the table')}`]) assert.equal(keepCaptionLines(html), html)
+})
+
+test('a row that is one cell across the table is the title of the rows under it', () => {
+  const table = (columns, span) => `<table class="canonical-reading-table" data-canonical-table-columns="${columns}"><tbody><tr id="a"><td colspan="${span}" rowspan="1">June</td></tr><tr id="b"><td colspan="1">Sun</td><td colspan="1">x</td></tr></tbody></table>`
+  assert.equal(keepCaptionLines(table(2, 2)), table(2, 2).replace('<tr id="a">', '<tr data-pdf-group-row id="a">'))
+  const note = table(2, 2).replace('June', 'Fig. 2 Subjects were asked which word fits best.')
+  assert.equal(keepCaptionLines(note), note, 'a sentence across the table')
+  assert.equal(keepCaptionLines(table(3, 2)), table(3, 2))
+  assert.equal(keepCaptionLines(table(1, 1)), table(1, 1), 'a one-column table has no title rows')
 })
 
 // 漳州 2026-05 in small, through the real planner: A+B need three pages together

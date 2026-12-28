@@ -361,6 +361,66 @@ export async function renderPaginatedPaper(printHtml, {
       })
       window.PagedConfig.before = () => window.__pagedBefore()
     })
+    // BUB-734: Paged.js honours break-after:avoid only when the page ends exactly
+    // before the next sibling, and then moves that one element. A first table row
+    // which does not fit, or a title above a caption, still left the title alone.
+    // Here a page end before a table or figure takes along the keep-with-next
+    // elements right in front of it, as many as fill at most a quarter page.
+    if (isBlockProduct(printHtml)) await page.evaluate(() => {
+      const GRAPHIC = 'table,figure,.canonical-reading-heading-figure'
+      const shown = node => (node.nodeType === Node.ELEMENT_NODE ? node.getBoundingClientRect().height > 0 : Boolean(node.textContent.trim()))
+      const before = (node) => {
+        let previous = node.previousSibling
+        while (previous && !shown(previous)) previous = previous.previousSibling
+        return previous
+      }
+      const kept = (node, previous) => {
+        if (previous.nodeType !== Node.ELEMENT_NODE) return null
+        if (previous.dataset.breakAfter === 'avoid') return previous
+        // Two tables printed as one: the first may end with the title row of the second.
+        const last = node.nodeName === 'TABLE' && previous.nodeName === 'TABLE' && previous.rows[previous.rows.length - 1]
+        return last && last.hasAttribute('data-pdf-group-row') ? last : null
+      }
+      const earlier = window.PagedConfig.before
+      window.PagedConfig.before = () => {
+        earlier?.()
+        window.Paged.registerHandlers(class extends window.Paged.Handler {
+          onOverflow(overflow, rendered) {
+            if (!overflow) return undefined
+            const { startContainer, startOffset } = overflow
+            const inText = startContainer.nodeType === Node.TEXT_NODE
+            if (inText && startContainer.data.slice(0, startOffset).trim()) return undefined
+            let node = inText ? startContainer : startContainer.childNodes[startOffset]
+            // Only in front of a table or figure. Section headings are planned for with
+            // the pages they have: keeping them too cost a paper its eighth page.
+            const element = node?.nodeType === Node.TEXT_NODE ? node.parentElement : node
+            if (!element?.closest?.(GRAPHIC) && !element?.nextElementSibling?.matches(GRAPHIC)) return undefined
+            const room = rendered.closest('.pagedjs_area').getBoundingClientRect().height / 4
+            // Paged.js may have moved the nearest one already.
+            const height = item => item.getBoundingClientRect().height
+            let taken = node?.dataset?.breakAfter === 'avoid' ? height(node) : 0
+            let moved = false
+            while (node && node !== rendered) {
+              const previous = before(node)
+              const keep = previous && kept(node, previous)
+              if (keep) {
+                if (taken && taken + height(keep) > room) break
+                taken += height(keep)
+                node = keep
+                moved = true
+              } else if (previous) break
+              else node = node.parentNode
+            }
+            // Everything on the page belongs together: it has nowhere better to go.
+            if (!moved || !node || node === rendered) return undefined
+            const range = document.createRange()
+            range.setStartBefore(node)
+            range.setEndAfter(rendered.lastChild)
+            return range
+          }
+        })
+      }
+    })
     phaseDone('prepareMs')
     await page.addScriptTag({ content: polyfillSource })
 

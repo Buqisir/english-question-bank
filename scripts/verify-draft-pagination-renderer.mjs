@@ -269,6 +269,30 @@ body{margin:0;font-size:12pt;line-height:20pt}p,h2,section,div{margin:0;font-siz
   const long = await renderPaginatedPaper(sheet(0, { keep: true, tall: true }), { inspect: inspectGroups, generatePdf: false })
   assert('a passage longer than a page still paginates', long.pageCount >= 3, `${long.pageCount} pages`)
 
+  // BUB-734: title + caption + table, and two tables printed as one whose first ends with the title row of the
+  // second, pushed line by line over a page end. A block product never leaves one of them behind.
+  const row = (id, text) => `<tr id="${id}"><td>${text}</td><td>x</td></tr>`
+  const tables = (fillerLines, product) => `<html><head><style>@page{size:A4;margin:20mm}
+body{margin:0;font-size:12pt;line-height:20pt}p,h3{margin:0;font-size:12pt}table{border-collapse:collapse;width:100%}td{padding:3pt;break-inside:avoid}
+h3,.caption{break-after:avoid}</style>${product ? '<style data-pdf-block-product="x"></style>' : ''}</head><body>
+${Array.from({ length: fillerLines }, (_, i) => `<p>Filler ${i}</p>`).join('')}<h3 id="title">Title</h3><p id="caption" class="caption">Caption</p><table>${row('first', 'May')}${row('second', 'Fri')}
+<tr id="group" data-pdf-group-row><td colspan="2">June</td></tr></table><table>${row('after', 'Sun')}${row('last', 'Mon')}</table></body></html>`
+  const pagesOf = page => page.evaluate(() => Object.fromEntries(['title', 'caption', 'first', 'group', 'after']
+    .map(id => [id, [...document.querySelectorAll('.pagedjs_page')].findIndex(sheetPage => sheetPage.querySelector(`#${id}`))])))
+  const apart = ({ title, caption, first, group, after }) => title !== first || caption !== first || group !== after
+  let apartWithout = 0
+  for (let filler = 26; filler <= 36; filler += 1) {
+    const plain = await renderPaginatedPaper(tables(filler, false), { inspect: pagesOf, generatePdf: false })
+    const product = await renderPaginatedPaper(tables(filler, true), { inspect: pagesOf, generatePdf: false })
+    if (apart(plain.inspection)) apartWithout += 1
+    assert(`${filler} lines before a table: its title, caption and title row stay with it`, !apart(product.inspection) && product.pageCount <= 2, JSON.stringify(product.inspection))
+  }
+  assert('the same tables lose a title without the block product fix', apartWithout >= 2, `${apartWithout}`)
+
+  // Titles that fill most of a page are not all taken along: the nearest one is.
+  const tall = await renderPaginatedPaper(tables(7, true).replace('<h3 id="title">', '<h3 id="title" class="tall">').replace('h3,.caption{', '.tall{padding-top:540pt}h3,.caption{'), { inspect: pagesOf, generatePdf: false })
+  assert('a tall run of titles leaves at most a quarter page: only the nearest goes along', tall.inspection.title === 0 && tall.inspection.caption === 1 && tall.inspection.first === 1, JSON.stringify(tall.inspection))
+
   await closeChromiumPool()
 
   if (failed > 0) {

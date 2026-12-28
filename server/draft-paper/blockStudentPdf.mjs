@@ -91,11 +91,35 @@ const roundStep = value => Math.round(value / STEP) * STEP
 // ---------------------------------------------------------------------------
 // HTML: units and per-block leading
 
+// A line like 「General recommendations for daily water intake」 above its table is an
+// ordinary paragraph in the source, so nothing kept it there (BUB-734). One printed
+// line that is neither a sentence nor a list item stays with the table or figure
+// right behind it. The PDF check (scripts/paper-walk/check-title-split.mjs) reads
+// the same kind of line.
+const CAPTION_MAX_CHARS = 80
+// A source or a note belongs to the table above it, not to the one below.
+const NOTE_LINE = /^(?:sources?|notes?)\s*[:：]|^(?:adapted from|based on)\b|^(?:来源|注|资料)/iu
+const plainText = html => html.replace(/<[^>]+>/g, '').replace(/&(?:#\d+|[a-z]+);/g, '-').trim()
+const isTitleLine = html => {
+  const text = plainText(html)
+  return text.length <= CAPTION_MAX_CHARS && /^[\p{L}\p{N}]/u.test(text) && !NOTE_LINE.test(text) && !/[.,:;?!…"”’。，：；？！、）]$/u.test(text)
+}
+const TABLE = /<table class="canonical-reading-table"[^>]*data-canonical-table-columns="(\d+)"[\s\S]*?<\/table>/g
+// A row of one cell across the whole table.
+const ONE_CELL_ROW = /<tr\b([^>]*>\s*<td colspan="(\d+)"(?:(?!<td)[\s\S])*?<\/tr>)/g
+const LINE_ABOVE_GRAPHIC = /<p class="canonical-reading-body"((?:(?!<\/p>)[\s\S])*)<\/p>(?=\s*(?:<table class="canonical-reading-table"|<figure class="canonical-reading-figure"|<div class="canonical-reading-heading-figure"))/g
+export function keepCaptionLines(html) {
+  return html
+    .replace(TABLE, (table, columns) => table.replace(ONE_CELL_ROW, (row, rest, span) => (Number(columns) > 1 && span === columns && isTitleLine(row) ? `<tr data-pdf-group-row${rest}` : row)))
+    .replace(LINE_ABOVE_GRAPHIC, (line, rest) => (isTitleLine(line) ? `<p class="canonical-reading-body" data-pdf-caption-line${rest}</p>` : line))
+}
+const CAPTION_CSS = '\n[data-pdf-caption-line],tr[data-pdf-group-row]:not(:last-child){break-after:avoid;page-break-after:avoid}'
+
 function styledBase(html, edition, box) {
   const fontSizePt = blockEditionFont(edition)
   // Reuse the student product typography verbatim. Its 10.5pt variant is only
   // legal under the economy8 id; layout validation is the same contract.
-  return applyStudentProductLayout(html, {
+  return applyStudentProductLayout(keepCaptionLines(html), {
     profile: 'student-friendly-v1', fontSizePt, figureLayout: 'natural', answerBoxHeightsMm: box,
   }, fontSizePt === 12 ? 'largeNoListening' : 'economy8')
 }
@@ -172,7 +196,7 @@ function buildBlockHtml(parts, blocks, { isolated = false, extraCss = '' } = {})
   const inner = blocks.map((block, index) => units.slice(block.from, block.to + 1).map((unit, n) =>
     `<div class="pdf-block-unit" data-pdf-block="${index}" data-pdf-unit="${block.from + n}"${n === 0 && (index > 0 || opening !== head) ? ' data-pdf-planned-break' : ''}>${body.slice(unit.start, unit.end)}</div>`).join('')).join('')
   const lead = opening !== head ? '<div class="pdf-block-lead">&nbsp;</div>' : ''
-  const css = `<style data-pdf-block-product="${BLOCK_PDF_PROFILE}">${HEADING_FIGURE_FIX_CSS}\n${leadingCss(blocks)}${extraCss}</style></head>`
+  const css = `<style data-pdf-block-product="${BLOCK_PDF_PROFILE}">${HEADING_FIGURE_FIX_CSS}${CAPTION_CSS}\n${leadingCss(blocks)}${extraCss}</style></head>`
   return applyPlannedGroupBreaks((opening + lead + inner + tail + closing).replace('</head>', css), [])
 }
 
