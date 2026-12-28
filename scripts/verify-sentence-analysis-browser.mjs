@@ -877,7 +877,7 @@ try {
       for (const flag of flags) {
         const own = text.find((word) => word.token === flag.node.closest('[data-sa-token]').dataset.saToken)
         const next = Math.min(...text.filter((word) => word.top > own.bottom - 2).map((word) => word.top), Infinity)
-        if (flag.top < own.bottom || next - flag.bottom < 9 || (flag.top - own.bottom < 14 && next - flag.bottom <= flag.top - own.bottom) || flag.left > own.right + 34 || flag.right < own.left) found.strays.push(`${at} ${flag.node.textContent}`)
+        if (flag.top < own.bottom || next - flag.bottom < 9 || next - flag.bottom <= flag.top - own.bottom || flag.left > own.right + 34 || flag.right < own.left) found.strays.push(`${at} ${flag.node.textContent}`)
       }
       if (!resting && !at.includes('难点')) {
         const focus = document.querySelector('.paper-sentence-analysis .sa-sentence').dataset.saFocus
@@ -945,6 +945,14 @@ try {
     check(`${width} 宽：句子区不用滚，讲解不被切`, !seen.frame.length, say(seen.frame))
     check(`${width} 宽：整张卡只有 12 / 13 / 14 三档字号`, !seen.fonts.length, say(seen.fonts))
   }
+  await page.setViewportSize({ width: 344, height: 900 })
+  await page.evaluate(() => window.__saCard.render('ok', 'dummy-it'))
+  await page.waitForSelector('.sa-stepper')
+  const head = await page.evaluate(() => ({
+    card: document.querySelector('.paper-sentence-analysis').getBoundingClientRect().right,
+    edges: [...document.querySelectorAll('.sa-head button')].map((node) => node.getBoundingClientRect().right),
+  }))
+  check('最窄的手机上卡头几枚键都在卡里', head.edges.length > 3 && head.edges.every((edge) => edge <= head.card - 4), JSON.stringify(head))
   await page.setViewportSize({ width: 1280, height: 900 })
   await page.emulateMedia({ reducedMotion: 'no-preference' })
 
