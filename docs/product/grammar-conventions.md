@@ -173,8 +173,9 @@
 **G27　时间名词＋ when 从句**
 - 讲法：定语从句，when 说明这个时间；有逗号的是非限制性定语从句。
 - 例外：时间短语在句首，逗号后面的 when 从句说的是一个一下子就完成的动作，后面紧接主句（On a cold morning, *when she opened the door*, a wind hit her），when 从句讲成时间状语：它说的是主句什么时候发生，不是说明那是怎样的早晨。
+- 隔开时：时间名词作主语、when 从句被谓语隔在后面（The moment came when …），仍讲定语从句，说明那个时间名词，写明中间隔了谓语。
 - 依据：按结构定。
-- 例：Come in *early spring*, **when the hills turn green**.
+- 例：Come in *early spring*, **when the hills turn green**.／*The day* came **when the last ferry left**.
 
 **G28　一串并列从哪里算起**
 - 讲法：只有最后一样前面有 and，就是一整串，全归同一个词管。动词并列，先接最近的、形式相同的动词，意思不通再往前找。
@@ -213,7 +214,7 @@
 
 **G35　the city as we know it / life as seen from above**
 - 讲法：定语从句，说明前面的名词是哪个样子的；从句里不缺主语也不缺宾语，as 是从属连词。as seen 是省了 it is。
-- 依据：Sato 2023（*English Corpus Studies* 30，第 72–73 页）转引 Yagi 1996、Huddleston & Pullum 2002 第 1150 页：这种 as 从句和前面的名词是一个整体（两本原书没核对）。
+- 依据：Sato 2023（*English Corpus Studies* 30）第 73 页引 Yagi 1996，说这种 as 从句和前面的名词是一个整体；第 88 页引 Huddleston & Pullum 2002 第 1150 页，说它说明这个名词的某一方面（两本原书没核对）。论文只叫它名词的修饰语，「定语从句」是课堂叫法。
 - 例：The village **as we know it** dates from 1850.
 
 **G36　like / love / hate / appreciate it when 或 if ＋从句**
