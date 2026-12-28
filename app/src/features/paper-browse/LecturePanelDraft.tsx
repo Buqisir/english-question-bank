@@ -4,6 +4,7 @@ import { NoteCard, X } from '../../icons'
 import { Button } from '../../shared-ui/Button.tsx'
 import { EmptyState } from '../../shared-ui/EmptyState.tsx'
 import { MarkIcon } from './LongSentenceMarkDraft'
+import { OtterKeyDraft } from './OtterKeyDraft'
 import './lecturePanelDraft.css'
 
 const variant = new URLSearchParams(window.location.search).get('lec') ?? 'a'
@@ -45,6 +46,8 @@ export function LectureEmptyDraft({ groups, asset, current, answerHidden, onGrou
 }) {
   void answerHidden
   const action = current ? { label: `看${/^[A-Za-z]/.test(current.title) ? ' ' : ''}${current.title}${/[A-Za-z]$/.test(current.title) ? ' ' : ''}的讲评`, tone: 'strong' as const, onClick: () => onGroup(current.groupId) } : undefined
+  if (current && (variant === 'point' || variant === 'hold' || variant === 'peek')) return <OtterKeyDraft kind={variant} title={current.title}
+    onOpen={() => onGroup(current.groupId)} numberOf={id => Number(asset.content.questions[id]?.questionNo) || null} />
   if (variant !== 'b') return <EmptyState className="pb-lecture-empty" scene="lecture" action={action}>点卷面上的一道题，就在这里讲。</EmptyState>
   return <div className="pb-lecture-board">
     <EmptyState scene="lecture">点卷面上的一道题，或者从这里挑题号。</EmptyState>

@@ -1,0 +1,34 @@
+/* 样稿（BUB-739） */
+.pb-otter-key { flex: 1; display: grid; justify-items: center; align-content: center; gap: var(--eqb-space-4); padding-block: 0 56px; animation: eqb-scene-in var(--motion-reveal-panel); }
+.pb-otter-key > p { margin: 0; font-size: 14px; line-height: 1.6; color: var(--eqb-color-text-muted); text-align: center; }
+.pb-otter-key .stage { position: relative; display: grid; justify-items: center; }
+.pb-otter-key svg { display: block; }
+.pb-otter-key .eye { transform-box: fill-box; transform-origin: center; animation: pb-blink 1.5s 1 .9s; }
+@keyframes pb-blink { 0%, 16%, to { transform: none } 7%, 9% { transform: scaleY(.08) } }
+/* 甲 指着键 */
+.pb-otter-key--point .body { width: 168px; margin-bottom: 2px; overflow: visible; }
+.pb-otter-key--point .arm { transform-origin: 640px 680px; animation: pb-tap .5s var(--ease-out) .7s 2; }
+@keyframes pb-tap { 45% { transform: rotate(-7deg) } }
+/* 乙 牌子就是键 */
+.pb-otter-key--hold .stage { --w: 216px; }
+.pb-otter-key--hold .body, .pb-otter-key--hold .paws { width: var(--w); }
+.pb-otter-key--hold .paws { position: absolute; inset: 0 auto auto 0; pointer-events: none; }
+.pb-otter-key--hold .sign { position: absolute; top: calc(var(--w) * .765); left: 50%; width: 128px; height: calc(var(--w) * .345); margin-left: -64px; padding: 0 8px 6px; border: 3px solid #6e828c; border-radius: 14px; background: #fff; color: var(--eqb-color-text); font: inherit; cursor: pointer; animation: pb-rise .7s var(--ease-out) .16s both; }
+@keyframes pb-rise { from { translate: 0 26px; opacity: 0 } }
+.pb-otter-key--hold .sign, .pb-otter-key--hold .paws { transition: transform var(--motion-press); }
+.pb-otter-key--hold .stage:has(.sign:hover) :is(.sign, .paws) { transform: translateY(-5px); }
+.pb-otter-key--hold .stage:has(.sign:active) :is(.sign, .paws) { transform: translateY(1px); }
+.pb-otter-key--hold .sign-face { display: grid; gap: 1px; justify-items: center; line-height: 1.35; animation: eqb-scene-in var(--motion-base) var(--ease-out); }
+.pb-otter-key--hold .sign-face b { font-size: 17px; font-weight: 600; }
+.pb-otter-key--hold .sign-face span { font-size: 13px; color: var(--eqb-color-text-muted); }
+/* 丙 扒在键上 */
+.pb-otter-key--peek .behind { width: 160px; height: 98px; overflow: hidden; }
+.pb-otter-key--peek .body { width: 160px; animation: pb-up .7s var(--ease-out) .1s both; transition: transform var(--motion-reveal-drawer); transform: translateY(8px); }
+@keyframes pb-up { from { translate: 0 100px } }
+.pb-otter-key--peek .stage:has(.ledge:hover) .body { transform: none; }
+.pb-otter-key--peek .ledge.eqb-button { min-width: 264px; min-height: 52px; justify-content: center; border: 3px solid #6e828c; border-radius: 14px; background: #fff; }
+.pb-otter-key--peek .paws { position: absolute; top: 88px; width: 196px; pointer-events: none; }
+.pb-otter-key :focus-visible { outline: 2px solid var(--eqb-color-text); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .pb-otter-key, .pb-otter-key * { animation: none !important; transition: none !important; } }
+.paper-browse-lecture-panel--sheet .pb-otter-key { padding-block: 0 24px; gap: 8px; }
+.paper-browse-lecture-panel--sheet .pb-otter-key--hold .stage { --w: 190px; }
