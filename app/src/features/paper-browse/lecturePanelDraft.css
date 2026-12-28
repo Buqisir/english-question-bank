@@ -12,9 +12,9 @@
 .pb-lecture-board-row > div { display: flex; flex-wrap: wrap; }
 .pb-lecture-board-row .eqb-button { min-width: 30px; padding-inline: 4px; justify-content: center; font-variant-numeric: tabular-nums; }
 @media (min-width: 1440px) {
-  .pb-dock-row { justify-content: flex-start; }
-  .pb-dock-row .n { margin-inline-start: auto; font-weight: 400; color: var(--eqb-color-text-muted); }
-  .pb-dock-row .eqb-button-label { display: flex; flex: 1; }
+  /* 灰底只包住图标和字，不撑满整行（Owner 12-28 8:51 AM PT），和顶栏的键一样。 */
+  .pb-dock-row { align-self: flex-start; }
+  .pb-dock-row .n { margin-inline-start: 6px; font-weight: 400; color: var(--eqb-color-text-muted); }
 }
 @media (max-width: 1439.98px) { .pb-dock-mark { display: none; } }
 .pb-lecture-empty--whole { padding-block: 72px 0 !important; }
