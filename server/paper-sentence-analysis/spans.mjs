@@ -845,6 +845,19 @@ export function spansToAuthoring(reply, sentenceText, { lenient = false, exactOc
     return pieces.length === 1 && pieces[0].start === start && pieces[0].end === end
   })
 
+  // "the musician Hua Yanjun, better known as …": naming one word of a name means the whole name.
+  const wholeName = (range) => {
+    const nameWord = (index) => /^\p{Lu}\p{L}*\p{Ll}[\p{L}’'-]*$/u.test(tokens[index]?.text || '')
+    if (range.end - range.start !== 1 || !nameWord(range.start)) return range
+    const holder = merged.filter((other) => holds(other, range)).sort((a, b) => (a.end - a.start) - (b.end - b.start))[0]
+    if (!holder || isLayer(holder)) return range
+    const inside = (index) => nameWord(index) && holds(holder, { start: index, end: index + 1 })
+    let { start, end } = range
+    while (inside(start - 1)) start -= 1
+    while (inside(end)) end += 1
+    return { start, end }
+  }
+
   let headCount = 0
   const headUnit = (node, written = node.head) => {
     // "tree#2": hand-written authoring may say which one it means.
@@ -858,8 +871,10 @@ export function spansToAuthoring(reply, sentenceText, { lenient = false, exactOc
     }
     if (matches.length === 0) return null
     const before = matches.filter((range) => range.end <= node.start)
-    const pick = before.length > 0 ? before[before.length - 1] : matches.find((range) => range.start >= node.end) || matches[0]
-    if (contains(node, pick)) return null
+    const named = before.length > 0 ? before[before.length - 1] : matches.find((range) => range.start >= node.end) || matches[0]
+    if (contains(node, named)) return null
+    const whole = wholeName(named)
+    const pick = whole.start < node.end && whole.end > node.start ? named : whole
     const existing = exactUnit(pick.start, pick.end)
     if (existing) return existing.id
     // A head that spells out a whole clause (…, which is why …) points at that clause.

@@ -228,6 +228,6 @@
 - 例：It was in *the old harbour*, **where my uncle mended nets**.
 
 **G38　句首名词短语说主语的**
-- 讲法：前面有 now、once、ever、already 这类副词的（Once a small shop, it …），讲状语，说明主语的情况，省了 being；没有副词的（A keen walker, she …），讲主语的同位语，提到了句首。两种都不能还原成一个完整的句子，不然两个主句只用逗号连着。
+- 讲法：前面有 now、once、ever、already 这类副词的（Once a small shop, it …），讲状语，说明主语的情况，省了 being；没有副词的（A keen walker, she …），讲主语的同位语，提到了句首。两种都不能还原成一个完整的句子，不然两个主句只用逗号连着。夹在主语和谓语中间的（The mill, once a source of pride, …），不论有没有 once，都讲主语的同位语。
 - 依据：按结构定：同位语和它说明的名词能互换位置，带了时间副词就换不动，说的是一个状态。
 - 例：**Once a fishing village**, the town now lives on tourism.／**A keen walker**, she knew every path.
