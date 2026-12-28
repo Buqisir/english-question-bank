@@ -15,11 +15,11 @@
   {
    "bookId": "junior-screen",
    "words": 1501,
-   "cards": 3829
+   "cards": 3826
   }
  ],
  "cards": {
-  "total": 6365,
+  "total": 6362,
   "withoutStoredExample": [
    "w:hope#s4",
    "w:theatre#s6",
@@ -31,8 +31,8 @@
   "teachingSenses": 4293,
   "byMethod": {
    "review": 1327,
-   "rule": 2325,
-   "single-sense": 641
+   "rule": 2323,
+   "single-sense": 643
   },
   "unaligned": [
    "take【抱】",
@@ -59,8 +59,8 @@
  },
  "distractors": {
   "byMethod": {
-   "form-near": 11503,
-   "same-pos-band": 1186,
+   "form-near": 11498,
+   "same-pos-band": 1185,
    "same-pos": 39,
    "any": 2
   },
@@ -425,9 +425,9 @@
    }
   },
   "juniorScreen": {
-   "cards": 3829,
-   "cardsWithImage": 3237,
-   "cardsWithDisplayableImage": 3229,
+   "cards": 3826,
+   "cardsWithImage": 3236,
+   "cardsWithDisplayableImage": 3228,
    "primaryCards": 1501,
    "primaryWithImage": 1443,
    "primaryWithDisplayableImage": 1443,

@@ -235,58 +235,6 @@
       ]
     },
     {
-      "senseId": "w:edge#s7",
-      "pos": "n.",
-      "glossZh": "（on the edge of one’s seat）紧张或兴奋地等着看接下来会怎样",
-      "pronunciationId": "w:edge#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 2
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:edge#e-8f822f94e6d4a672",
-          "text": "Everyone sat on the edge of their seats, waiting for the headmaster, Mr. Lee, to speak.",
-          "source": {
-            "paperId": "paper-mock-jiangsu-xuzhou-2025-11-zero-mock",
-            "paperTitle": "江苏省徐州市2026届高三零模考试 英语",
-            "groupId": "group:paper-mock-jiangsu-xuzhou-2025-11-zero-mock:writing-continuation",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-mock-jiangsu-xuzhou-2025-11-zero-mock:writing-continuation:4",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 20,
-            "end": 24
-          }
-        },
-        {
-          "exampleId": "w:edge#e-b9feeb0d441f6b0a",
-          "text": "On the contrary, I was often on the edge of my seat, terrified for the danger these little guys faced.",
-          "source": {
-            "paperId": "paper-mock-t8-joint-2026-04-joint-assessment",
-            "paperTitle": "2026届T8高三部分重点中学4月联合测评英语试卷",
-            "groupId": "group:paper-mock-t8-joint-2026-04-joint-assessment:reading-d",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-mock-t8-joint-2026-04-joint-assessment:reading-d:3",
-              "sentence": 3
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 36,
-            "end": 40
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:edge#s8",
       "pos": "v.",
       "glossZh": "给……镶边；环绕；修整……的边缘",
@@ -368,6 +316,7 @@
     "w:on-edge",
     "w:on-the-edge-of-sth",
     "w:take-the-edge-off",
-    "w:cutting-edge"
+    "w:cutting-edge",
+    "w:on-the-edge-of-ones-seat"
   ]
 }

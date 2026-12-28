@@ -460,85 +460,6 @@
       },
       "folded": true,
       "examples": []
-    },
-    {
-      "senseId": "w:away#s13",
-      "pos": "短语",
-      "glossZh": "使大为震撼；使惊讶不已（blow away）",
-      "pronunciationId": "w:away#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": []
-    },
-    {
-      "senseId": "w:away#s14",
-      "pos": "短语",
-      "glossZh": "使惊叹不已（take one’s breath away）",
-      "pronunciationId": "w:away#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:away#e-f082ddcb7d209d88",
-          "text": "The medical staff took my breath away with how hard they worked.",
-          "source": {
-            "paperId": "paper-mock-shandong-qingdao-2026-sep-opening",
-            "paperTitle": "青岛市2026届高三上学期开学考试英语",
-            "groupId": "group:paper-mock-shandong-qingdao-2026-sep-opening:reading-b",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-mock-shandong-qingdao-2026-sep-opening:reading-b:1",
-              "sentence": 3
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 33,
-            "end": 37
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:away#s15",
-      "pos": "短语",
-      "glossZh": "从……中获得启示或得出结论（take away from）",
-      "pronunciationId": "w:away#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:away#e-1271e7fb21e50ce4",
-          "text": "Certainly, there are boundaries on what we can take away from this study.",
-          "source": {
-            "paperId": "paper-mock-shandong-weifang-2025-09-senior-three-opening-survey",
-            "paperTitle": "2025年9月潍坊市高三上学期开学调研监测考试 英语试题",
-            "groupId": "group:paper-mock-shandong-weifang-2025-09-senior-three-opening-survey:reading-c",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-mock-shandong-weifang-2025-09-senior-three-opening-survey:reading-c:3",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 52,
-            "end": 56
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -547,8 +468,8 @@
       "reason": "体育术语或误拼。"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [
@@ -598,6 +519,7 @@
     "w:walk-away",
     "w:walk-away-from",
     "w:walk-away-with",
-    "w:while-sth-away"
+    "w:while-sth-away",
+    "w:take-ones-breath-away"
   ]
 }

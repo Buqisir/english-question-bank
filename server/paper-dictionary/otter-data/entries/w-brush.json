@@ -325,39 +325,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:brush#s8",
-      "pos": "v.",
-      "glossZh": "（brush up）温习；重新练熟",
-      "pronunciationId": "w:brush#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:brush#e-dee56002034bae9f",
-          "text": "Yet perhaps if we brushed up our apology skills, we could help relieve the tension in our communities and our world, one honest admission at a time.",
-          "source": {
-            "paperId": "paper-mock-shandong-qingdao-2026-02-first-semester-final-academic-proficiency-test",
-            "paperTitle": "青岛市2025-2026学年度第一学期期末学业水平检测 高三英语",
-            "groupId": "group:paper-mock-shandong-qingdao-2026-02-first-semester-final-academic-proficiency-test:seven-choices",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-mock-shandong-qingdao-2026-02-first-semester-final-academic-proficiency-test:seven-choices:1",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 18,
-            "end": 25
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -366,13 +333,14 @@
       "reason": "行业专门用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [
     "w:a-brush-with",
     "w:brush-aside",
-    "w:brush-off"
+    "w:brush-off",
+    "w:brush-up-on"
   ]
 }

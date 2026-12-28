@@ -596,73 +596,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:full#s13",
-      "pos": "phr.",
-      "glossZh": "全额地；完整地（in full）",
-      "pronunciationId": "w:full#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:full#e-163a44f06c72a230",
-          "text": "But the elephant was addressed correctly, and the shipping charges had been paid in full.",
-          "source": {
-            "paperId": "paper-mock-hunan-zhuzhou-2026-01-first",
-            "paperTitle": "株洲市2026届高三年级教学质量统一检测",
-            "groupId": "group:paper-mock-hunan-zhuzhou-2026-01-first:writing-continuation",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-mock-hunan-zhuzhou-2026-01-first:writing-continuation:2",
-              "sentence": 8
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 84,
-            "end": 88
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:full#s14",
-      "pos": "phr.",
-      "glossZh": "充分地；达到最大程度（to the full）",
-      "pronunciationId": "w:full#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:full#e-37df471d0ba53d08",
-          "text": "Their OPA region has developed to the full.",
-          "source": {
-            "paperId": "paper-mock-jiangsu-nanjing-2025-09-senior-three-opening-survey",
-            "paperTitle": "南京市2026届高三年级学情调研 英语",
-            "groupId": "group:paper-mock-jiangsu-nanjing-2025-09-senior-three-opening-survey:reading-c",
-            "locator": {
-              "question": 28,
-              "questionId": "question:paper-mock-jiangsu-nanjing-2025-09-senior-three-opening-survey:28",
-              "option": "B",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 38,
-            "end": 42
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -671,10 +604,12 @@
       "reason": "纺织行业专门义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-28",
   "relatedPhrases": [
     "w:full-circle",
-    "w:full-house"
+    "w:full-house",
+    "w:in-full",
+    "w:to-the-full"
   ]
 }

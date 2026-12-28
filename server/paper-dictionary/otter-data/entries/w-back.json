@@ -836,52 +836,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:back#s18",
-      "pos": "短语",
-      "glossZh": "减少；削减（cut back）",
-      "pronunciationId": "w:back#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 2
-      },
-      "folded": false,
-      "examples": []
-    },
-    {
-      "senseId": "w:back#s19",
-      "pos": "短语",
-      "glossZh": "修剪（植物）；剪短（cut back）",
-      "pronunciationId": "w:back#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:back#e-1b69b488656c0780",
-          "text": "Cutting them back gives you new pieces to grow more plants.",
-          "source": {
-            "paperId": "paper-mock-henan-zhengzhou-2026-04-second",
-            "paperTitle": "郑州市2026年高中毕业年级第二次质量预测英语试题",
-            "groupId": "group:paper-mock-henan-zhengzhou-2026-04-second:seven-choices",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-mock-henan-zhengzhou-2026-04-second:seven-choices:3",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 13,
-            "end": 17
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -890,8 +844,8 @@
       "reason": "专业、方言或历史用法。"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

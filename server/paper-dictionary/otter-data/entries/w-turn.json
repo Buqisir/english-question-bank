@@ -507,39 +507,6 @@
       ]
     },
     {
-      "senseId": "w:turn#s24",
-      "pos": "短语",
-      "glossZh": "拒绝",
-      "pronunciationId": "w:turn#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:turn#e-550b5977aa61019f",
-          "text": "The 25-year-old teacher, who turned down opportunities in bigger cities, now spends her days in a once-worn-out classroom at Drumright High School, earning barely $30,000 a year.",
-          "source": {
-            "paperId": "paper-mock-fujian-quanzhou-2025-09-first-quality-check",
-            "paperTitle": "泉州市2026届高中毕业班质量监测（一）高三英语",
-            "groupId": "group:paper-mock-fujian-quanzhou-2025-09-first-quality-check:reading-b",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-mock-fujian-quanzhou-2025-09-first-quality-check:reading-b:2",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 29,
-            "end": 35
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:turn#s25",
       "pos": "短语",
       "glossZh": "转折点",
@@ -592,106 +559,6 @@
       ]
     },
     {
-      "senseId": "w:turn#s26",
-      "pos": "短语",
-      "glossZh": "出现",
-      "pronunciationId": "w:turn#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:turn#e-78e493fce559c3fa",
-          "text": "Traditional Chinese paper-cutting, once limited to window decorations during weddings and the Spring Festival, now is turning up in product design and art exhibitions far from home.",
-          "source": {
-            "paperId": "paper-mock-hunan-huaihua-2026-03-nine-school-alliance-second-joint-exam-first-gaokao-mock",
-            "paperTitle": "湖南省2026届高三九校联盟第二次联考&怀化第一次高考模拟考英语试题",
-            "groupId": "group:paper-mock-hunan-huaihua-2026-03-nine-school-alliance-second-joint-exam-first-gaokao-mock:reading-b",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-mock-hunan-huaihua-2026-03-nine-school-alliance-second-joint-exam-first-gaokao-mock:reading-b:1",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 118,
-            "end": 125
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:turn#s27",
-      "pos": "短语",
-      "glossZh": "使转而反对",
-      "pronunciationId": "w:turn#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:turn#e-0183151bd7b7f702",
-          "text": "Heartwarming campaigns have turned shoemakers against kangaroo leather and weakened foreign appetite for the meat.",
-          "source": {
-            "paperId": "paper-mock-jiangsu-nanjing-2025-09-senior-three-opening-survey",
-            "paperTitle": "南京市2026届高三年级学情调研 英语",
-            "groupId": "group:paper-mock-jiangsu-nanjing-2025-09-senior-three-opening-survey:reading-d",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-mock-jiangsu-nanjing-2025-09-senior-three-opening-survey:reading-d:3",
-              "sentence": 4
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 28,
-            "end": 34
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:turn#s28",
-      "pos": "短语",
-      "glossZh": "生产；制成",
-      "pronunciationId": "w:turn#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:turn#e-d35ad0e4bd153923",
-          "text": "Her works turn out the best models.",
-          "source": {
-            "paperId": "paper-mock-shandong-jinan-2025-09-senior-three-opening-baseline",
-            "paperTitle": "济南市2025—2026学年高中三年级上学期开学摸底考试 英语试题",
-            "groupId": "group:paper-mock-shandong-jinan-2025-09-senior-three-opening-baseline:reading-b",
-            "locator": {
-              "question": 27,
-              "questionId": "question:paper-mock-shandong-jinan-2025-09-senior-three-opening-baseline:27",
-              "option": "C",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 10,
-            "end": 14
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:turn#s29",
       "pos": "v.",
       "glossZh": "把（注意力）转向",
@@ -725,39 +592,6 @@
       ]
     },
     {
-      "senseId": "w:turn#s30",
-      "pos": "短语",
-      "glossZh": "突然攻击；反过来对付",
-      "pronunciationId": "w:turn#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:turn#e-53d07d8ea9dcc175",
-          "text": "However, these powerful digital assistants are turning on their owners, raising urgent concerns about AI safety.",
-          "source": {
-            "paperId": "paper-mock-zhejiang-zhenhai-2026-05-gaokao-mock-test",
-            "paperTitle": "浙江省镇海中学2026年5月高三高考模拟测试英语试题（5月卷）",
-            "groupId": "group:paper-mock-zhejiang-zhenhai-2026-05-gaokao-mock-test:reading-c",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-mock-zhejiang-zhenhai-2026-05-gaokao-mock-test:reading-c:1",
-              "sentence": 6
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 47,
-            "end": 54
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:turn#s-new-fd6bc420d9cd12c2",
       "pos": "n.",
       "glossZh": "转动；旋转",
@@ -778,8 +612,8 @@
       "reason": "行业或专门用法"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-22",
+  "version": 5,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

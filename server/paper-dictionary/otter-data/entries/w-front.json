@@ -388,19 +388,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:front#s11",
-      "pos": "phr.",
-      "glossZh": "处于显眼位置（front and center）",
-      "pronunciationId": "w:front#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": []
     }
   ],
   "droppedSenses": [
@@ -409,11 +396,12 @@
       "reason": "语音学专门义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [
-    "w:in-front-of"
+    "w:in-front-of",
+    "w:front-and-center"
   ]
 }

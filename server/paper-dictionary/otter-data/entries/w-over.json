@@ -796,40 +796,6 @@
       ]
     },
     {
-      "senseId": "w:over#s22",
-      "pos": "短语",
-      "glossZh": "仔细检查；审阅（go over）",
-      "pronunciationId": "w:over#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:over#e-10c92378feccb89c",
-          "text": "Go over the project.",
-          "source": {
-            "paperId": "paper-mock-jiangsu-suzhou-wuxi-changzhou-zhenjiang-2026-03-first",
-            "paperTitle": "2025～2026学年度苏锡常镇四市高三教学情况调研（一）英语试题",
-            "groupId": "group:paper-mock-jiangsu-suzhou-wuxi-changzhou-zhenjiang-2026-03-first:listening.short-dialogue",
-            "locator": {
-              "question": 1,
-              "questionId": "question:listening:1",
-              "option": "B",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 3,
-            "end": 7
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:over#s-new-e5c46cf7a1cdbfb6",
       "pos": "prep.",
       "glossZh": "（声音）盖过（噪音等）",
@@ -882,7 +848,7 @@
     }
   ],
   "droppedSenses": [],
-  "version": 5,
+  "version": 6,
   "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,

@@ -353,59 +353,6 @@
       "examples": []
     },
     {
-      "senseId": "w:burn#s8",
-      "pos": "v.",
-      "glossZh": "（burn into memory）深深印在记忆里",
-      "pronunciationId": "w:burn#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 7
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:burn#e-f1d37cfdb926469c",
-          "text": "It enables students to burn knowledge into their memories.",
-          "source": {
-            "paperId": "paper-mock-hubei-eleven-schools-2026-03-senior-three-march-monthly-exam",
-            "paperTitle": "湖北十一校2026届高三三月月考英语试题",
-            "groupId": "group:paper-mock-hubei-eleven-schools-2026-03-senior-three-march-monthly-exam:seven-choices",
-            "locator": {
-              "question": 36,
-              "questionId": "question:paper-mock-hubei-eleven-schools-2026-03-senior-three-march-monthly-exam:36",
-              "option": "F",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 23,
-            "end": 27
-          }
-        },
-        {
-          "exampleId": "w:burn#e-d15cee08601e4539",
-          "text": "The sight of Jamie on the ground crying was burned into his memory.",
-          "source": {
-            "paperId": "paper-mock-liaoning-2025-09-senior-three-joint-exam",
-            "paperTitle": "辽宁省名校联盟2025年高三9月份联合考试英语试题",
-            "groupId": "group:paper-mock-liaoning-2025-09-senior-three-joint-exam:writing-continuation",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-mock-liaoning-2025-09-senior-three-joint-exam:writing-continuation:4",
-              "sentence": 3
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 44,
-            "end": 50
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:burn#s-new-83513b1b55fdad12",
       "pos": "adj.",
       "form": "burnt",
@@ -475,7 +422,7 @@
       "reason": "领域专门用法或专名"
     }
   ],
-  "version": 6,
+  "version": 7,
   "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
@@ -483,6 +430,7 @@
     "w:burn-down",
     "w:burn-out",
     "w:burn-up",
-    "w:feel-the-burn"
+    "w:feel-the-burn",
+    "w:burn-into-ones-memory"
   ]
 }

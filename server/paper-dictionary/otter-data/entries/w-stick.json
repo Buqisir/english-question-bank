@@ -342,40 +342,6 @@
       ]
     },
     {
-      "senseId": "w:stick#s10",
-      "pos": "n.",
-      "glossZh": "U盘（memory stick）",
-      "pronunciationId": "w:stick#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:stick#e-8e9891a89938b74c",
-          "text": "To use a memory stick.",
-          "source": {
-            "paperId": "paper-mock-nb-2026-m2",
-            "paperTitle": "宁波市2025学年第二学期高考模拟考试",
-            "groupId": "group:paper-mock-nb-2026-m2:listening.short-dialogue",
-            "locator": {
-              "question": 4,
-              "questionId": "question:listening:4",
-              "option": "A",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 16,
-            "end": 21
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:stick#s11",
       "pos": "v.",
       "glossZh": "持续下来；成为习惯",
@@ -513,7 +479,7 @@
       "reason": "旧行业义或游戏专义"
     }
   ],
-  "version": 7,
+  "version": 8,
   "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
@@ -526,6 +492,7 @@
     "w:stick-the-landing",
     "w:stick-to",
     "w:stick-together",
-    "w:stick-with"
+    "w:stick-with",
+    "w:memory-stick"
   ]
 }

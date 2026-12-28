@@ -518,19 +518,6 @@
       "examples": []
     },
     {
-      "senseId": "w:like#s11",
-      "pos": "n.",
-      "glossZh": "同类的人或事物（the like）",
-      "pronunciationId": "w:like#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": []
-    },
-    {
       "senseId": "w:like#s-new-488758846befbe0a",
       "pos": "adv.",
       "glossZh": "（口语）说话停顿时的填充词",
@@ -588,7 +575,7 @@
       "reason": "专门或古旧用法"
     }
   ],
-  "version": 5,
+  "version": 6,
   "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
@@ -610,6 +597,7 @@
     "w:something-like",
     "w:something-like-that",
     "w:what-would-you-like",
-    "w:would-like"
+    "w:would-like",
+    "w:and-the-like"
   ]
 }

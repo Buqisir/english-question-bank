@@ -687,40 +687,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:keep#s20",
-      "pos": "短语",
-      "glossZh": "陪伴某人（keep sb company）",
-      "pronunciationId": "w:keep#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:keep#e-a8a8fc2e606f3137",
-          "text": "He kept Romano company for several hours.",
-          "source": {
-            "paperId": "paper-mock-shandong-qingdao-2026-02-first-semester-final-academic-proficiency-test",
-            "paperTitle": "青岛市2025-2026学年度第一学期期末学业水平检测 高三英语",
-            "groupId": "group:paper-mock-shandong-qingdao-2026-02-first-semester-final-academic-proficiency-test:reading-b",
-            "locator": {
-              "question": 25,
-              "questionId": "question:paper-mock-shandong-qingdao-2026-02-first-semester-final-academic-proficiency-test:25",
-              "option": "D",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 3,
-            "end": 7
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -729,7 +695,7 @@
       "reason": "罕见名词或专门用法"
     }
   ],
-  "version": 4,
+  "version": 5,
   "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
@@ -758,6 +724,7 @@
     "w:keep-to-oneself",
     "w:keep-track-of",
     "w:keep-up",
-    "w:keep-up-with"
+    "w:keep-up-with",
+    "w:keep-sb-company"
   ]
 }

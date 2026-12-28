@@ -417,39 +417,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:deep#s8",
-      "pos": "adj.",
-      "glossZh": "（用于 deep freeze）深度冷冻的",
-      "pronunciationId": "w:deep#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:deep#e-7272370d194cdb7a",
-          "text": "For now, at least, all but one of the species in deep freeze still have flesh-and-blood members.",
-          "source": {
-            "paperId": "paper-mock-chongqing-bashu-2026-10-second",
-            "paperTitle": "重庆市巴蜀中学校高2026届第二次质量检测",
-            "groupId": "group:paper-mock-chongqing-bashu-2026-10-second:reading-d",
-            "locator": {
-              "paragraph": 19,
-              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-second:reading-d:19",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 49,
-            "end": 53
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -458,13 +425,14 @@
       "reason": "运动专门用法或专名"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [
     "w:deep-down",
     "w:deep-state",
-    "w:still-waters-run-deep"
+    "w:still-waters-run-deep",
+    "w:deep-freeze"
   ]
 }

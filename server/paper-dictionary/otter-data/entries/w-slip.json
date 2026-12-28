@@ -402,40 +402,6 @@
       ]
     },
     {
-      "senseId": "w:slip#s11",
-      "pos": "v.",
-      "glossZh": "犯小错（slip up）",
-      "pronunciationId": "w:slip#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 6
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:slip#e-3543cc7f1d62eac2",
-          "text": "You may slip up sometimes or allow yourself a cheat day.",
-          "source": {
-            "paperId": "paper-mock-hubei-wuhan-2026-04-senior-three-april-survey-exam",
-            "paperTitle": "2026届武汉市高三四月调研考试 英语试题卷",
-            "groupId": "group:paper-mock-hubei-wuhan-2026-04-senior-three-april-survey-exam:seven-choices",
-            "locator": {
-              "question": 36,
-              "questionId": "question:paper-mock-hubei-wuhan-2026-04-senior-three-april-survey-exam:36",
-              "option": "G",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 8,
-            "end": 12
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:slip#s12",
       "pos": "v.",
       "glossZh": "下降；下滑",
@@ -494,12 +460,13 @@
       "reason": "专业或地区用语"
     }
   ],
-  "version": 4,
+  "version": 5,
   "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [
     "w:slip-away",
-    "w:slip-by-sb"
+    "w:slip-by-sb",
+    "w:slip-up"
   ]
 }

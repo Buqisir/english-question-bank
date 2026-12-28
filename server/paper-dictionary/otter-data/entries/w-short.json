@@ -420,39 +420,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:short#s14",
-      "pos": "adv.",
-      "glossZh": "提前地（cut short 指提前结束）",
-      "pronunciationId": "w:short#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:short#e-98e6a01cbc198120",
-          "text": "Paragraph 2: Since no one was applauding us, we cut our performance short and went backstage.",
-          "source": {
-            "paperId": "paper-mock-jiangsu-wuxi-2026-01-senior-three-first-semester-final-quality-survey",
-            "paperTitle": "无锡市2025-2026学年第一学期高三期末质量调研 英语",
-            "groupId": "group:paper-mock-jiangsu-wuxi-2026-01-senior-three-first-semester-final-quality-survey:writing-continuation",
-            "locator": {
-              "paragraph": 10,
-              "paragraphId": "block:paper-mock-jiangsu-wuxi-2026-01-senior-three-first-semester-final-quality-survey:writing-continuation:10",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 68,
-            "end": 73
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -465,8 +432,8 @@
       "reason": "地区俚语或专名"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

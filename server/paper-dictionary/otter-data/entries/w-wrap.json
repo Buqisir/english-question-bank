@@ -263,19 +263,6 @@
       },
       "folded": true,
       "examples": []
-    },
-    {
-      "senseId": "w:wrap#s7",
-      "pos": "v.",
-      "glossZh": "埋头于；忙于（be wrapped up in）",
-      "pronunciationId": "w:wrap#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": []
     }
   ],
   "droppedSenses": [
@@ -284,11 +271,12 @@
       "reason": "专门用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [
-    "w:wrap-up"
+    "w:wrap-up",
+    "w:wrapped-up-in"
   ]
 }

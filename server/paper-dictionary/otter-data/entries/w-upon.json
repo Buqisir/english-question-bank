@@ -217,142 +217,11 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:upon#s6",
-      "pos": "短语",
-      "glossZh": "使某人认识到（impress upon）",
-      "pronunciationId": "w:upon#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": []
-    },
-    {
-      "senseId": "w:upon#s7",
-      "pos": "短语",
-      "glossZh": "轻视；看不起（look down upon）",
-      "pronunciationId": "w:upon#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 8
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:upon#e-c85b24907717cc00",
-          "text": "When we look down upon waiting, we risk losing part of our shared humanity.",
-          "source": {
-            "paperId": "paper-mock-fujian-putian-2026-05-adaptability-exam",
-            "paperTitle": "莆田市2026届高中毕业班适应性练习 英语试题",
-            "groupId": "group:paper-mock-fujian-putian-2026-05-adaptability-exam:seven-choices",
-            "locator": {
-              "question": 36,
-              "questionId": "question:paper-mock-fujian-putian-2026-05-adaptability-exam:36",
-              "option": "G",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 18,
-            "end": 22
-          }
-        },
-        {
-          "exampleId": "w:upon#e-de05b5460190a3e0",
-          "text": "I felt looked down upon, degraded, and rejected that day in seventh grade.",
-          "source": {
-            "paperId": "paper-mock-hubei-huanggang-2026-03-senior-three-second-mock",
-            "paperTitle": "黄冈市2026年3月高三年级模拟考试英语试题",
-            "groupId": "group:paper-mock-hubei-huanggang-2026-03-senior-three-second-mock:writing-continuation",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-mock-hubei-huanggang-2026-03-senior-three-second-mock:writing-continuation:2",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 19,
-            "end": 23
-          }
-        },
-        {
-          "exampleId": "w:upon#e-007a292ac679cab9",
-          "text": "In America, financial independence is a virtue, and if someone pays for you, they seem to look down upon you.",
-          "source": {
-            "paperId": "paper-mock-liaoning-dalian-2026-01-senior-three-basic-knowledge-and-skills-exam",
-            "paperTitle": "2026年大连市高三双基模拟考试 高三年级英语试卷",
-            "groupId": "group:paper-mock-liaoning-dalian-2026-01-senior-three-basic-knowledge-and-skills-exam:writing-continuation",
-            "locator": {
-              "paragraph": 6,
-              "paragraphId": "block:paper-mock-liaoning-dalian-2026-01-senior-three-basic-knowledge-and-skills-exam:writing-continuation:6",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 100,
-            "end": 104
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:upon#s8",
-      "pos": "短语",
-      "glossZh": "偶然想到；突然想到（hit upon）",
-      "pronunciationId": "w:upon#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": []
-    },
-    {
-      "senseId": "w:upon#s9",
-      "pos": "短语",
-      "glossZh": "不赞同（frown upon）",
-      "pronunciationId": "w:upon#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:upon#e-b1ab875ee3e14829",
-          "text": "Napping is frowned upon in a productivity-driven society, but it’s how we’re hardwired.",
-          "source": {
-            "paperId": "paper-mock-t8-joint-2026-04-joint-assessment",
-            "paperTitle": "2026届T8高三部分重点中学4月联合测评英语试卷",
-            "groupId": "group:paper-mock-t8-joint-2026-04-joint-assessment:seven-choices",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-mock-t8-joint-2026-04-joint-assessment:seven-choices:2",
-              "sentence": 3
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 19,
-            "end": 23
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [
@@ -364,6 +233,8 @@
     "w:once-upon-a-time",
     "w:reflect-upon",
     "w:smile-upon",
-    "w:touch-upon"
+    "w:touch-upon",
+    "w:look-down-on",
+    "w:frown-upon"
   ]
 }

@@ -494,185 +494,6 @@
       "examples": []
     },
     {
-      "senseId": "w:off#s21",
-      "pos": "短语",
-      "glossZh": "引发某人的情绪或反应（set sb off）",
-      "pronunciationId": "w:off#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:off#e-a09c187194ecd83f",
-          "text": "Even now, small things can set me off.",
-          "source": {
-            "paperId": "paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test",
-            "paperTitle": "安徽六校教育研究会2026届高三年级入学素质测试英语试题",
-            "groupId": "group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:writing-continuation",
-            "locator": {
-              "paragraph": 5,
-              "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:writing-continuation:5",
-              "sentence": 6
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 34,
-            "end": 37
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:off#s22",
-      "pos": "短语",
-      "glossZh": "成功做成（pull off）",
-      "pronunciationId": "w:off#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": []
-    },
-    {
-      "senseId": "w:off#s23",
-      "pos": "短语",
-      "glossZh": "使启动；使开始运作（get off the ground）",
-      "pronunciationId": "w:off#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 2
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:off#e-4b9f43f2290a0ed0",
-          "text": "As she was getting her business off the ground, Kristina emailed race directors to ask if their event used disposable (一次性的) cups.",
-          "source": {
-            "paperId": "paper-mock-jiangsu-wuxi-2025-11-senior-three-autumn-midterm-teaching-quality-survey",
-            "paperTitle": "无锡市2025-2026学年秋学期高三期中教学质量调研测试 英语学科 试题卷",
-            "groupId": "group:paper-mock-jiangsu-wuxi-2025-11-senior-three-autumn-midterm-teaching-quality-survey:reading-b",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-mock-jiangsu-wuxi-2025-11-senior-three-autumn-midterm-teaching-quality-survey:reading-b:2",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 32,
-            "end": 35
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:off#s24",
-      "pos": "短语",
-      "glossZh": "不假思索地；凭记忆（off the top of one’s head）",
-      "pronunciationId": "w:off#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:off#e-e6d70ad56c2481ff",
-          "text": "Don't feel bad if you couldn't answer off the top of your head.",
-          "source": {
-            "paperId": "paper-mock-hubei-wuhan-2025-09-senior-three-september-survey-exam",
-            "paperTitle": "2025~2026学年度武汉市部分学校高三年级九月调研考试",
-            "groupId": "group:paper-mock-hubei-wuhan-2025-09-senior-three-september-survey-exam:reading-d",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-mock-hubei-wuhan-2025-09-senior-three-september-survey-exam:reading-d:1",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 38,
-            "end": 41
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:off#s25",
-      "pos": "短语",
-      "glossZh": "交给别人；移交（hand off）",
-      "pronunciationId": "w:off#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:off#e-6460ce1bbff373ff",
-          "text": "Handing off.",
-          "source": {
-            "paperId": "paper-mock-hubei-wuhan-2026-04-senior-three-april-survey-exam",
-            "paperTitle": "2026届武汉市高三四月调研考试 英语试题卷",
-            "groupId": "group:paper-mock-hubei-wuhan-2026-04-senior-three-april-survey-exam:reading-c",
-            "locator": {
-              "question": 29,
-              "questionId": "question:paper-mock-hubei-wuhan-2026-04-senior-three-april-survey-exam:29",
-              "option": "D",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 8,
-            "end": 11
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:off#s26",
-      "pos": "短语",
-      "glossZh": "毫无防备（off guard）",
-      "pronunciationId": "w:off#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:off#e-600151908e951763",
-          "text": "Caught off guard, I gave a real answer.",
-          "source": {
-            "paperId": "paper-mock-import-20261026-n085",
-            "paperTitle": "苏北七市（南通 泰州 扬州 淮安 徐州 宿迁 连云港）2026届高三第二次调研测试 英语试题卷",
-            "groupId": "group:paper-mock-import-20261026-n085:writing-continuation",
-            "locator": {
-              "paragraph": 6,
-              "paragraphId": "block:paper-mock-import-20261026-n085:writing-continuation:6",
-              "sentence": 6
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 7,
-            "end": 10
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:off#s27",
       "pos": "prep.",
       "glossZh": "在……范围之外",
@@ -723,19 +544,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:off#s28",
-      "pos": "短语",
-      "glossZh": "出售以脱手（sell off）",
-      "pronunciationId": "w:off#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": []
     },
     {
       "senseId": "w:off#s29",
@@ -809,39 +617,6 @@
       ]
     },
     {
-      "senseId": "w:off#s30",
-      "pos": "短语",
-      "glossZh": "打断某人说话（cut sb off）",
-      "pronunciationId": "w:off#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:off#e-351f62361371a47c",
-          "text": "she began, only to be cut off by Sophia whose patience had run out.",
-          "source": {
-            "paperId": "paper-mock-jiangsu-suzhou-wuxi-changzhou-zhenjiang-2026-05-senior-three-teaching-survey-2",
-            "paperTitle": "2025～2026学年度苏锡常镇四市高三教学情况调研（二）英语试题",
-            "groupId": "group:paper-mock-jiangsu-suzhou-wuxi-changzhou-zhenjiang-2026-05-senior-three-teaching-survey-2:writing-continuation",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-mock-jiangsu-suzhou-wuxi-changzhou-zhenjiang-2026-05-senior-three-teaching-survey-2:writing-continuation:4",
-              "sentence": 3
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 26,
-            "end": 29
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:off#s31",
       "pos": "短语",
       "glossZh": "很快吃完（polish off）",
@@ -870,105 +645,6 @@
           "target": {
             "start": 110,
             "end": 113
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:off#s32",
-      "pos": "短语",
-      "glossZh": "炫耀；显摆（show off）",
-      "pronunciationId": "w:off#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:off#e-2904d33559f97c8e",
-          "text": "For example, what you may have come to think of as humor may be seen as showing off.",
-          "source": {
-            "paperId": "paper-mock-zhejiang-jingcheng-alliance-2025-12-senior-three-adaptability-joint-exam",
-            "paperTitle": "2025学年第一学期浙江省精诚联盟适应性联考 高三英语",
-            "groupId": "group:paper-mock-zhejiang-jingcheng-alliance-2025-12-senior-three-adaptability-joint-exam:seven-choices",
-            "locator": {
-              "paragraph": 8,
-              "paragraphId": "block:paper-mock-zhejiang-jingcheng-alliance-2025-12-senior-three-adaptability-joint-exam:seven-choices:8",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 80,
-            "end": 83
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:off#s33",
-      "pos": "短语",
-      "glossZh": "声音渐弱直至停止（trail off）",
-      "pronunciationId": "w:off#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:off#e-f37126593e16dbdd",
-          "text": "His words trailed off like droplets of water forming dotted indents in the snow – disappearing into the snow forever but leaving their marks behind.",
-          "source": {
-            "paperId": "paper-mock-zhejiang-zhedongbei-county-alliance-2025-11-senior-three-diagnostic-test",
-            "paperTitle": "2025-2026学年第一学期浙东北县域名校发展联盟（ZDB）11月诊断测试 英语",
-            "groupId": "group:paper-mock-zhejiang-zhedongbei-county-alliance-2025-11-senior-three-diagnostic-test:writing-continuation",
-            "locator": {
-              "paragraph": 6,
-              "paragraphId": "block:paper-mock-zhejiang-zhedongbei-county-alliance-2025-11-senior-three-diagnostic-test:writing-continuation:6",
-              "sentence": 6
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 18,
-            "end": 21
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:off#s34",
-      "pos": "短语",
-      "glossZh": "未受关注（off the radar）",
-      "pronunciationId": "w:off#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:off#e-50ef97977b2df201",
-          "text": "While ball games and chess dominate the spotlight, some unusual sports remain off the radar but they’re just as thrilling!",
-          "source": {
-            "paperId": "paper-mock-zj-taizhou-2026-m2",
-            "paperTitle": "台州市2026届高三第二次教学质量评估试题",
-            "groupId": "group:paper-mock-zj-taizhou-2026-m2:reading-a",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-mock-zj-taizhou-2026-m2:reading-a:1",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 78,
-            "end": 81
           }
         }
       ]
@@ -1008,8 +684,8 @@
       "reason": "缺上下文，无法在多个用法间判定"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-27",
+  "version": 5,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [
@@ -1092,6 +768,11 @@
     "w:wear-off",
     "w:well-off",
     "w:worse-off",
-    "w:write-off"
+    "w:write-off",
+    "w:off-guard",
+    "w:trail-off",
+    "w:get-off-the-ground",
+    "w:off-the-top-of-ones-head",
+    "w:off-the-radar"
   ]
 }

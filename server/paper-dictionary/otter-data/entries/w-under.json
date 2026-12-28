@@ -448,19 +448,6 @@
       "examples": []
     },
     {
-      "senseId": "w:under#s9",
-      "pos": "短语",
-      "glossZh": "身体不适",
-      "pronunciationId": "w:under#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": []
-    },
-    {
       "senseId": "w:under#s10",
       "pos": "prep.",
       "glossZh": "以……的名称或标签",
@@ -642,8 +629,8 @@
       "reason": "专门用法或特定词形的用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

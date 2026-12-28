@@ -1326,40 +1326,6 @@
       ]
     },
     {
-      "senseId": "w:in#s79",
-      "pos": "n.",
-      "glossZh": "来龙去脉（与 outs 连用）",
-      "pronunciationId": "w:in#p-main",
-      "note": "the ins and outs。",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 1,
-        "mock": 0
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:in#e-369bee0062f9da5b",
-          "text": "Much of this __51__ centers around being outside and knowing the ins and outs of the town; being present and mindful of your __52__ is a critical part of the culture.",
-          "source": {
-            "paperId": "paper-gaokao-2026-i",
-            "paperTitle": "2026年普通高等学校招生全国统一考试（全国I卷）英语学科试题卷",
-            "groupId": "group:paper-gaokao-2026-i:cloze",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-gaokao-2026-i:cloze:3",
-              "sentence": 3
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 65,
-            "end": 68
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:in#s80",
       "pos": "prep.",
       "glossZh": "在……之间的空档",
@@ -1423,8 +1389,8 @@
       "reason": "专业或情境限定用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25",
+  "version": 3,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [
@@ -1721,6 +1687,7 @@
     "w:wear-in",
     "w:with-sth-in-mind",
     "w:work-in-progress",
-    "w:zero-in-on-sth"
+    "w:zero-in-on-sth",
+    "w:ins-and-outs"
   ]
 }

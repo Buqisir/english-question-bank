@@ -390,52 +390,6 @@
       "examples": []
     },
     {
-      "senseId": "w:spot#s11",
-      "pos": "短语",
-      "glossZh": "正合心意；恰好解馋",
-      "pronunciationId": "w:spot#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": []
-    },
-    {
-      "senseId": "w:spot#s12",
-      "pos": "短语",
-      "glossZh": "认识或判断上的盲点",
-      "pronunciationId": "w:spot#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:spot#e-d3deb0f3b4288225",
-          "text": "Scientific evidence shows that seeking advice often improves decision quality: Others can point out blind spots, share useful experience, and help avoid mental prejudices.",
-          "source": {
-            "paperId": "paper-mock-shandong-qilu-2026-second-joint-exam",
-            "paperTitle": "齐鲁名校大联考2026届山东省高三第二次学业水平联合检测 英语学科试题卷",
-            "groupId": "group:paper-mock-shandong-qilu-2026-second-joint-exam:reading-c",
-            "locator": {
-              "paragraph": 5,
-              "paragraphId": "block:paper-mock-shandong-qilu-2026-second-joint-exam:reading-c:5",
-              "sentence": 3
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 106,
-            "end": 111
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:spot#s13",
       "pos": "adj.",
       "form": "spotted",
@@ -485,58 +439,6 @@
           "target": {
             "start": 112,
             "end": 119
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:spot#s14",
-      "pos": "短语",
-      "glossZh": "特别喜爱；对……情有独钟",
-      "pronunciationId": "w:spot#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 2
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:spot#e-59e72510c2fe85ba",
-          "text": "He then mentioned that Kevin had a soft spot for Oreos (奥利奥饼干).",
-          "source": {
-            "paperId": "paper-mock-zhejiang-seven-school-alliance-2025-12-senior-three-joint-exam",
-            "paperTitle": "浙江省七校2025年12月高三联考 英语",
-            "groupId": "group:paper-mock-zhejiang-seven-school-alliance-2025-12-senior-three-joint-exam:writing-continuation",
-            "locator": {
-              "paragraph": 5,
-              "paragraphId": "block:paper-mock-zhejiang-seven-school-alliance-2025-12-senior-three-joint-exam:writing-continuation:5",
-              "sentence": 5
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 40,
-            "end": 44
-          }
-        },
-        {
-          "exampleId": "w:spot#e-a509cc58619d587f",
-          "text": "I just have a soft spot for kids – all kids, especially kids who are born with physical problems.",
-          "source": {
-            "paperId": "paper-mock-zhejiang-beidouxing-alliance-2025-12-senior-three-stage-exam",
-            "paperTitle": "2025-2026学年第一学期浙江北斗星盟阶段性考试 高三年级 英语学科试题",
-            "groupId": "group:paper-mock-zhejiang-beidouxing-alliance-2025-12-senior-three-stage-exam:writing-continuation",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-mock-zhejiang-beidouxing-alliance-2025-12-senior-three-stage-exam:writing-continuation:2",
-              "sentence": 6
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 19,
-            "end": 23
           }
         }
       ]
@@ -647,7 +549,7 @@
       "reason": "专名或技术义"
     }
   ],
-  "version": 4,
+  "version": 5,
   "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
@@ -659,6 +561,7 @@
     "w:on-the-spot",
     "w:put-sb-on-the-spot",
     "w:spot-on",
-    "w:sweet-spot"
+    "w:sweet-spot",
+    "w:soft-spot"
   ]
 }

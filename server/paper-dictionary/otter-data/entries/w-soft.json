@@ -289,58 +289,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:soft#s9",
-      "pos": "短语",
-      "glossZh": "特别喜爱；对……情有独钟",
-      "pronunciationId": "w:soft#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 2
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:soft#e-4460b7a3239f3ad9",
-          "text": "I just have a soft spot for kids – all kids, especially kids who are born with physical problems.",
-          "source": {
-            "paperId": "paper-mock-zhejiang-beidouxing-alliance-2025-12-senior-three-stage-exam",
-            "paperTitle": "2025-2026学年第一学期浙江北斗星盟阶段性考试 高三年级 英语学科试题",
-            "groupId": "group:paper-mock-zhejiang-beidouxing-alliance-2025-12-senior-three-stage-exam:writing-continuation",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-mock-zhejiang-beidouxing-alliance-2025-12-senior-three-stage-exam:writing-continuation:2",
-              "sentence": 6
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 14,
-            "end": 18
-          }
-        },
-        {
-          "exampleId": "w:soft#e-366a823393f608a9",
-          "text": "He then mentioned that Kevin had a soft spot for Oreos (奥利奥饼干).",
-          "source": {
-            "paperId": "paper-mock-zhejiang-seven-school-alliance-2025-12-senior-three-joint-exam",
-            "paperTitle": "浙江省七校2025年12月高三联考 英语",
-            "groupId": "group:paper-mock-zhejiang-seven-school-alliance-2025-12-senior-three-joint-exam:writing-continuation",
-            "locator": {
-              "paragraph": 5,
-              "paragraphId": "block:paper-mock-zhejiang-seven-school-alliance-2025-12-senior-three-joint-exam:writing-continuation:5",
-              "sentence": 5
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 35,
-            "end": 39
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -349,12 +297,13 @@
       "reason": "语言学、材料、计算机或赛车专义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [
     "w:soft-drink",
-    "w:soft-power"
+    "w:soft-power",
+    "w:soft-spot"
   ]
 }

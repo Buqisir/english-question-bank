@@ -293,39 +293,6 @@
       ]
     },
     {
-      "senseId": "w:out#s22",
-      "pos": "短语",
-      "glossZh": "主动联系（reach out）",
-      "pronunciationId": "w:out#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:out#e-9cde83e37749a46c",
-          "text": "People frequently reach out to tell him that his videos have encouraged them to learn how to read, too.",
-          "source": {
-            "paperId": "paper-mock-cq-nankai-2025-09-first-quality-test",
-            "paperTitle": "重庆市高2026届高三第一次质量检测",
-            "groupId": "group:paper-mock-cq-nankai-2025-09-first-quality-test:reading-b",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-mock-cq-nankai-2025-09-first-quality-test:reading-b:3",
-              "sentence": 6
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 24,
-            "end": 27
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:out#s23",
       "pos": "adv.",
       "glossZh": "出声地；让人听见",
@@ -373,124 +340,6 @@
           "target": {
             "start": 31,
             "end": 34
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:out#s24",
-      "pos": "prep.",
-      "glossZh": "在……之中，表示比例（out of）",
-      "pronunciationId": "w:out#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 2
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:out#e-2012a467afe11eea",
-          "text": "Two out of three Americans bring back a souvenir from their travels, with US sales topping $21bn in 2022.",
-          "source": {
-            "paperId": "paper-mock-fujian-fuzhou-2026-03-quality-test",
-            "paperTitle": "2025-2026学年福州市高三年级三月质量检测英语试题卷",
-            "groupId": "group:paper-mock-fujian-fuzhou-2026-03-quality-test:reading-c",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-mock-fujian-fuzhou-2026-03-quality-test:reading-c:1",
-              "sentence": 5
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 4,
-            "end": 7
-          }
-        },
-        {
-          "exampleId": "w:out#e-ccfbb918f97b35df",
-          "text": "An estimated 3 out of 4 people have a fear of public speaking.",
-          "source": {
-            "paperId": "paper-mock-shandong-zibo-2026-05-stage-quality-test",
-            "paperTitle": "淄博市2025—2026学年度高三教学质量阶段性检测英语试题",
-            "groupId": "group:paper-mock-shandong-zibo-2026-05-stage-quality-test:reading-b",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-mock-shandong-zibo-2026-05-stage-quality-test:reading-b:1",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 15,
-            "end": 18
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:out#s25",
-      "pos": "短语",
-      "glossZh": "特意去做；不辞麻烦（go out of one’s way）",
-      "pronunciationId": "w:out#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:out#e-65174cecdc586d02",
-          "text": "In the era of AI and digital art, people across the world still go out of their way to museums to catch a glimpse of some of the masterpieces that were painted years ago.",
-          "source": {
-            "paperId": "paper-mock-fujian-zhangzhou-2026-05-third-teaching-quality-test",
-            "paperTitle": "漳州市2026届高中毕业年级第三次教学质量检测 英语试题",
-            "groupId": "group:paper-mock-fujian-zhangzhou-2026-05-third-teaching-quality-test:reading-b",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-mock-fujian-zhangzhou-2026-05-third-teaching-quality-test:reading-b:1",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 67,
-            "end": 70
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:out#s26",
-      "pos": "短语",
-      "glossZh": "倾诉；吐露（pour out）",
-      "pronunciationId": "w:out#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:out#e-fa4c0fa9f0fef45b",
-          "text": "I found my mother, the woman who had sacrificed her own career and life for my opportunities, and poured out my fears.",
-          "source": {
-            "paperId": "paper-mock-hubei-eight-schools-2025-10-senior-three-monthly-exam",
-            "paperTitle": "湖北省2025-2026学年度上学期高三八校10月月考英语学科试题卷",
-            "groupId": "group:paper-mock-hubei-eight-schools-2025-10-senior-three-monthly-exam:reading-b",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-mock-hubei-eight-schools-2025-10-senior-three-monthly-exam:reading-b:3",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 105,
-            "end": 108
           }
         }
       ]
@@ -718,151 +567,6 @@
       ]
     },
     {
-      "senseId": "w:out#s32",
-      "pos": "prep.",
-      "glossZh": "已用尽；没有（out of）",
-      "pronunciationId": "w:out#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:out#e-ac95cc8b7462888c",
-          "text": "One damp January evening, I was walking home, headphones out of power in my bag, when I noticed a small figure fall down on the pavement with her eyes closed.",
-          "source": {
-            "paperId": "paper-mock-shandong-jining-2026-04-second-mock",
-            "paperTitle": "济宁市2026年高考第二次模拟考试英语试题",
-            "groupId": "group:paper-mock-shandong-jining-2026-04-second-mock:reading-b",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-mock-shandong-jining-2026-04-second-mock:reading-b:2",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 57,
-            "end": 60
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:out#s33",
-      "pos": "短语",
-      "glossZh": "使筋疲力尽（wipe out）",
-      "pronunciationId": "w:out#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:out#e-e6f4d84bbb73ed4a",
-          "text": "When I began to feel slightly better, I got up to do a few basic chores, only to be very quickly wiped out.",
-          "source": {
-            "paperId": "paper-mock-shandong-qingdao-2026-01-senior-three-partial-student-survey",
-            "paperTitle": "青岛市2026年1月高三年级部分学生调研检测 高三英语 适应性试题",
-            "groupId": "group:paper-mock-shandong-qingdao-2026-01-senior-three-partial-student-survey:reading-b",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-mock-shandong-qingdao-2026-01-senior-three-partial-student-survey:reading-b:1",
-              "sentence": 4
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 103,
-            "end": 106
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:out#s34",
-      "pos": "短语",
-      "glossZh": "参加选拔；试演（try out for）",
-      "pronunciationId": "w:out#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:out#e-3979cda3543a5075",
-          "text": "Maybe back at the community theater, where I’d just tried out for a play and felt easy with the assistant director, a woman my age who I could imagine becoming a friend.",
-          "source": {
-            "paperId": "paper-mock-tianyu-2026-m4",
-            "paperTitle": "2025-2026学年第二学期天域全国名校协作体联考",
-            "groupId": "group:paper-mock-tianyu-2026-m4:reading-b",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-mock-tianyu-2026-m4:reading-b:1",
-              "sentence": 4
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 58,
-            "end": 61
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:out#s35",
-      "pos": "短语",
-      "glossZh": "排除某种可能性（rule out）",
-      "pronunciationId": "w:out#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": []
-    },
-    {
-      "senseId": "w:out#s36",
-      "pos": "短语",
-      "glossZh": "消除阻碍；使更顺畅（smooth out）",
-      "pronunciationId": "w:out#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:out#e-7daaf4e19ecc9b78",
-          "text": "These movements often help the speaker to smooth out their thought process and assist in getting the words out.",
-          "source": {
-            "paperId": "paper-mock-zhejiang-hangzhou-no2-2025-10-adaptability",
-            "paperTitle": "杭州第二中学2025年10月高三年级适应性检测英语试题",
-            "groupId": "group:paper-mock-zhejiang-hangzhou-no2-2025-10-adaptability:reading-c",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-mock-zhejiang-hangzhou-no2-2025-10-adaptability:reading-c:3",
-              "sentence": 6
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 49,
-            "end": 52
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:out#s37",
       "pos": "adj.",
       "glossZh": "已放学的；已放假的",
@@ -994,7 +698,7 @@
       "reason": "语境不足或独立词头"
     }
   ],
-  "version": 6,
+  "version": 7,
   "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
@@ -1184,6 +888,12 @@
     "w:weed-sth-out",
     "w:work-out",
     "w:write-out",
-    "w:zone-out"
+    "w:zone-out",
+    "w:tire-out",
+    "w:try-out-for",
+    "w:go-out-of-ones-way",
+    "w:pour-out",
+    "w:smooth-out",
+    "w:wipe-out"
   ]
 }

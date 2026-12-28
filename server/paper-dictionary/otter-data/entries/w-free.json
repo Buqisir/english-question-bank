@@ -585,39 +585,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:free#s10",
-      "pos": "phr.",
-      "glossZh": "搭便车者（free rider，享受利益却不付出的人）",
-      "pronunciationId": "w:free#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:free#e-15f6552caccc27cb",
-          "text": "Surprisingly, the most generous contributors in this game are often criticized as much as the selfish “free riders”.",
-          "source": {
-            "paperId": "paper-mock-zhejiang-six-school-alliance-2026-05-may-joint-exam",
-            "paperTitle": "2026年浙江省六校联盟高三5月联考英语试题卷",
-            "groupId": "group:paper-mock-zhejiang-six-school-alliance-2026-05-may-joint-exam:reading-c",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-mock-zhejiang-six-school-alliance-2026-05-may-joint-exam:reading-c:2",
-              "sentence": 4
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 103,
-            "end": 107
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -626,7 +593,7 @@
       "reason": "数学术语"
     }
   ],
-  "version": 4,
+  "version": 5,
   "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
@@ -637,6 +604,7 @@
     "w:for-free",
     "w:free-of-charge",
     "w:free-sb-sth-up",
-    "w:free-up"
+    "w:free-up",
+    "w:free-rider"
   ]
 }

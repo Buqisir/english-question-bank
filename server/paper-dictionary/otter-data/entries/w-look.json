@@ -653,40 +653,6 @@
       ]
     },
     {
-      "senseId": "w:look#s21",
-      "pos": "v.",
-      "glossZh": "轻视；看不起（look down upon）",
-      "pronunciationId": "w:look#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:look#e-947fbeae9ff55284",
-          "text": "When we look down upon waiting, we risk losing part of our shared humanity.",
-          "source": {
-            "paperId": "paper-mock-fujian-putian-2026-05-adaptability-exam",
-            "paperTitle": "莆田市2026届高中毕业班适应性练习 英语试题",
-            "groupId": "group:paper-mock-fujian-putian-2026-05-adaptability-exam:seven-choices",
-            "locator": {
-              "question": 36,
-              "questionId": "question:paper-mock-fujian-putian-2026-05-adaptability-exam:36",
-              "option": "G",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 8,
-            "end": 12
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:look#s-new-022dd619517ce332",
       "pos": "int.",
       "glossZh": "听着；喂（引起对方注意）",
@@ -744,7 +710,7 @@
       "reason": "专门用法或本批无明确例证"
     }
   ],
-  "version": 6,
+  "version": 7,
   "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,

@@ -785,40 +785,6 @@
       "examples": []
     },
     {
-      "senseId": "w:point#s17",
-      "pos": "n.",
-      "glossZh": "价位（price point）",
-      "pronunciationId": "w:point#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:point#e-1b4b2a365bddff32",
-          "text": "By issuing unlimited basics to meet every consumer’s price point.",
-          "source": {
-            "paperId": "paper-mock-zhejiang-shaoxing-keqiao-2025-12-senior-three-adaptability-exam",
-            "paperTitle": "绍兴市柯桥区2026年1月浙江省高考科目考试 高三英语 适应性试题",
-            "groupId": "group:paper-mock-zhejiang-shaoxing-keqiao-2025-12-senior-three-adaptability-exam:reading-c",
-            "locator": {
-              "question": 31,
-              "questionId": "question:paper-mock-zhejiang-shaoxing-keqiao-2025-12-senior-three-adaptability-exam:31",
-              "option": "D",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 59,
-            "end": 64
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:point#s-new-97a863acca111afa",
       "pos": "v.",
       "glossZh": "绷直（脚尖）",
@@ -838,7 +804,7 @@
       "reason": "固定地名"
     }
   ],
-  "version": 5,
+  "version": 6,
   "updatedAt": "2026-12-28",
   "origin": "gaokao",
   "folded": false,
@@ -855,6 +821,7 @@
     "w:point-out",
     "w:selling-point",
     "w:tipping-point",
-    "w:turning-point"
+    "w:turning-point",
+    "w:price-point-phrase"
   ]
 }
