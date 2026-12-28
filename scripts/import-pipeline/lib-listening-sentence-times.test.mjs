@@ -283,3 +283,15 @@ test('a segment that had its times keeps every one of them', () => {
   const before = alignListeningSentences({ document: DOCUMENT, review: REVIEW, apple: null, whisper: [window(reading(2), reading(50))] }).segments[0]
   assert.deepEqual(reviewed({}), before)
 })
+
+test('a name’s initial, Mt., vs. and a bus number do not end a sentence; a lettered plan or gate does', () => {
+  const cut = transcript => listeningSentenceTargets({ materials: [{ segmentId: 'listening-text-1', transcript }] })[0].sentences.map(({ en }) => en)
+  for (const whole of ['The first was The Good Earth by Pearl S. Buck.', 'It is on at the David H. Koch Theater.', 'I like this book by J. K. Simmons.',
+    'Suzie reached the Mt. Qomolangma Base Camp.', 'Watch Stanford vs. Duke tonight.', 'You can take the No. 205 bus.', 'I can take Bus No. 5 and get there.']) {
+    assert.deepEqual(cut(whole), [whole])
+  }
+  for (const two of ['Sounds like a solid Plan B. |Let’s keep an eye on it.', 'It leaves from Gate B. |The next train is late.', 'You will sing with Barry Z. |Can you confirm that?',
+    'I only managed a B. |I can’t go there.', 'So do I. |Live music is best.', 'I like that. |No. |10 minutes is enough.']) {
+    assert.deepEqual(cut(two.replaceAll('|', '')), two.split('|').map(part => part.trim()))
+  }
+})
