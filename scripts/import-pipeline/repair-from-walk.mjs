@@ -63,6 +63,7 @@ import { TEXT_TABLE_RULE, planTextTables } from './lib-text-table.mjs'
 import { readUploadReceipt, writeUploadReceipt } from './lib-review-upload.mjs'
 import { requireSimilarDependency } from '../similar/after-publish.mjs'
 import { replaySearchMetadata, SEARCH_METADATA_FILE } from './lib-search-metadata-replay.mjs'
+import { REVIEWED_NOTE_RULE, applyReviewedNotes } from './lib-reviewed-note.mjs'
 import { applyGrammarLabels, GRAMMAR_LABEL_RULE, MISSING_METADATA_RULE } from './lib-grammar-label.mjs'
 import { MATERIALIZATION_FILE, mergeAnswerCorrections, nameReferencesProducer, pdfPages, planLectureSync, removesSpaceOnly, softPublish, unspokenIn, unversionedReferences } from './repair.mjs'
 import { planWritingPromptGivens } from './writing-prompt-givens.mjs'
@@ -137,6 +138,7 @@ export function classifyFindings(report) {
   const spliced = []
   const essays = []
   const labels = []
+  const notes = []
   const lostReadings = []
   const newClips = []
   const headings = []
@@ -157,6 +159,7 @@ export function classifyFindings(report) {
     else if (ruleId === CLEAN_PICTURE_RULE) pictures.push(finding)
     else if (ruleId === FIGURE_BLOCK_RULE) figures.push(finding)
     else if (ruleId === STRAY_UNDERLINE_RULE) underlines.push(finding)
+    else if (ruleId === REVIEWED_NOTE_RULE) notes.push(finding)
     else if (ruleId === GRAMMAR_LABEL_RULE || ruleId === MISSING_METADATA_RULE) labels.push(finding)
     else if (LISTENING_RULES.test(ruleId)) listening.push(finding)
     else if (ruleId === LOST_READING_RULE) lostReadings.push(finding)
@@ -171,7 +174,7 @@ export function classifyFindings(report) {
       skipped.push({ key: finding.key, reason })
     }
   }
-  return { text, options, answers, structure, listening, spelling, promptGivens, lines, tails, spliced, strays, essays, images, pictures, figures, underlines, labels, lostReadings, newClips, headings, textTables, skipped, owner }
+  return { text, options, answers, structure, listening, spelling, promptGivens, lines, tails, spliced, strays, essays, images, pictures, figures, underlines, labels, notes, lostReadings, newClips, headings, textTables, skipped, owner }
 }
 
 // The walk reads the printed number from the page, so it may come as a string ("3").
@@ -705,13 +708,17 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
   }
   // 3a. Reviewed 考点 labels first (BUB-663), so the replay derives tense and form from the new label.
   const labels = plan.labels.length ? applyGrammarLabels({ bundle, paperId, findings: plan.labels, documents, fixed, skipped }) : []
+  // N1: the Chinese written about a corrected place, against the text as corrected above. One that cannot be made stops
+  // the round: the corrected paper must not go out beside a note that still says the old fact.
+  const notes = plan.notes.length ? applyReviewedNotes({ bundle, findings: plan.notes, documents, fixed, refuse: (key, reason) => fail(`说明没跟着改成，整轮停下（${key}）：${reason}`), paperTexts: () => loadNck1ReviewSource(bundle).materialization }) : []
+  for (const { file } of notes) if (!documents[file]) reboundFiles.add(file)
   // Notes a person wrote about a corrected word are read, not changed; a label's new reason may already have fixed them.
   lectureReview.push(...mentionsAfterLabels())
   // A changed lecture is a new admission, so legacy source references name their producer (as repair.mjs does).
-  if (labels.some(label => label.lecture) && nameReferencesProducer(bundle)) reboundFiles.add(SOURCE_REFERENCES_FILE)
+  if ((labels.some(label => label.lecture) || notes.some(({ file }) => documents[file])) && nameReferencesProducer(bundle)) reboundFiles.add(SOURCE_REFERENCES_FILE)
   // 3b. Search metadata counts words of the reviewed text: replay its authored fields on the new text
   // (a dash that splits "neuroplasticity-the" adds a word) and the corrected answers. Nothing authored changes.
-  if ((changes.length || joins.length || givensAdded || restored.length || answerItems.length || labels.length) && replaySearchMetadata(bundle)) reboundFiles.add(SEARCH_METADATA_FILE)
+  if ((changes.length || joins.length || givensAdded || restored.length || answerItems.length || labels.length || notes.some(({ file }) => file === SEARCH_METADATA_FILE)) && replaySearchMetadata(bundle)) reboundFiles.add(SEARCH_METADATA_FILE)
   if (labels.some(label => label.metadata)) reboundFiles.add(SEARCH_METADATA_FILE)
   // 4. Listening clips re-cut by the listening cut rule (listening-recut.mjs), after every rebind,
   // against the transcript the review is checked with (the effective, reviewed source).
@@ -799,7 +806,7 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
     writeFileSync(path.join(bundle, name), text)
     lectureFiles.push(name)
   }
-  return { fixed, skipped, owner, changes, joins, restored, givensAdded, listeningChanged, evidenceFiles, restoredListening, recutClips, newClips: plan.newClips.length, labels, answerItems: answerItems.map(entry => entry.item), lectureFiles, lectureMentions: [...new Set(lectureReview)], identity, policyUpgraded, absenceReview, reboundFiles: [...reboundFiles] }
+  return { fixed, skipped, owner, changes, joins, restored, givensAdded, listeningChanged, evidenceFiles, restoredListening, recutClips, newClips: plan.newClips.length, labels, notes, answerItems: answerItems.map(entry => entry.item), lectureFiles, lectureMentions: [...new Set(lectureReview)], identity, policyUpgraded, absenceReview, reboundFiles: [...reboundFiles] }
 }
 
 export function followPrintedEssays(documents, before, after, gained = {}) {
@@ -1711,9 +1718,9 @@ function freezeAndCheck({ bundle, sealed, base, applied, pageLimits, freeze }) {
   // Search metadata is not printed, nor are a new clip and its sentence times: a run that changed nothing else
   // keeps the sealed PDFs byte for byte. An old lecture PDF would print the lecture, so it is made again.
   const samePaper = !applied.changes.length && !applied.joins.length && !applied.answerItems.length && !applied.givensAdded && !applied.restored.length
-  const newClipsOnly = samePaper && !applied.labels.length && applied.newClips > 0 && !before['analysis.pdf']
+  const newClipsOnly = samePaper && !applied.labels.length && !applied.notes.length && applied.newClips > 0 && !before['analysis.pdf']
     && applied.lectureFiles.every(file => file === LISTENING_STAGED_ANALYSIS_FILE_NAME)
-  const metadataOnly = newClipsOnly || (samePaper && applied.labels.length > 0 && !applied.lectureFiles.length && !applied.listeningChanged)
+  const metadataOnly = newClipsOnly || (samePaper && applied.labels.length > 0 && !applied.lectureFiles.length && !applied.listeningChanged && !applied.notes.length)
   // The PDFs name the files they were made from, so that list is written again beside the same bytes, as for a new lecture.
   if (newClipsOnly) {
     const kept = spawnSync(process.execPath, [path.join(import.meta.dirname, 'freeze-products.mjs'), '--paper-dir', bundle,
@@ -1837,7 +1844,7 @@ export async function repairFromWalk({ paperId, findingsFile, round, work, dryRu
   const plan = classifyFindings(report)
   const result = { paperId, fromRevisionId: report.revisionId, revisionId: null, softPublished: false,
     fixed: [], skipped: plan.skipped, owner: plan.owner }
-  if (!plan.text.length && !plan.options.length && !plan.answers.length && !plan.structure.length && !plan.listening.length && !plan.spelling.length && !plan.promptGivens.length && !plan.lines.length && !plan.tails.length && !plan.spliced.length && !plan.strays.length && !plan.essays.length && !plan.images.length && !plan.pictures.length && !plan.figures.length && !plan.underlines.length && !plan.labels.length && !plan.lostReadings.length && !plan.newClips.length && !plan.headings.length && !plan.textTables.length) {
+  if (!plan.text.length && !plan.options.length && !plan.answers.length && !plan.structure.length && !plan.listening.length && !plan.spelling.length && !plan.promptGivens.length && !plan.lines.length && !plan.tails.length && !plan.spliced.length && !plan.strays.length && !plan.essays.length && !plan.images.length && !plan.pictures.length && !plan.figures.length && !plan.underlines.length && !plan.labels.length && !plan.notes.length && !plan.lostReadings.length && !plan.newClips.length && !plan.headings.length && !plan.textTables.length) {
     if (!existsSync(requestFile)) writeFileSync(requestFile, jsonText(identity))
     writeUploadReceipt(resultFile, result)
     return result
@@ -1866,7 +1873,9 @@ export async function repairFromWalk({ paperId, findingsFile, round, work, dryRu
       afterRepairs?.(bundle)
       Object.assign(result, { fixed: applied.fixed, skipped: [...plan.skipped, ...applied.skipped], owner: [...plan.owner, ...applied.owner],
         joinedBreaks: joinedBreaksOf(applied.joins), ...(applied.lectureMentions.length ? { lectureMentions: applied.lectureMentions } : {}) })
-      if (!applied.changes.length && !applied.answerItems.length && !applied.joins.length && !applied.givensAdded && !applied.listeningChanged && !applied.restored.length && !applied.labels.length) {
+      // The other way round too: a corrected note must not go out beside a paper that still prints the old fact.
+      if (applied.notes.length && result.skipped.length) fail(`说明改了，同一轮有别的没改成，整轮停下：${result.skipped.map(({ key, reason }) => `${key} ${reason}`).join('；')}`)
+      if (!applied.changes.length && !applied.answerItems.length && !applied.joins.length && !applied.givensAdded && !applied.listeningChanged && !applied.restored.length && !applied.labels.length && !applied.notes.length) {
         writeUploadReceipt(resultFile, result)
         return result
       }
@@ -1895,7 +1904,7 @@ export async function repairFromWalk({ paperId, findingsFile, round, work, dryRu
         ...result, baseRevisionId: base.id, bundleDigest: checked.manifest.bundleDigest, changedFiles: checked.changed,
         pdfPages: checked.pdfPages, replannedEditions: checked.replanned, ...(checked.extraPages.length ? { extraPages: checked.extraPages } : {}), ...(checked.headings ? { movedHeadings: checked.headings } : {}), analysisPdfRetired: checked.analysisRetired, textEdits: applied.changes.map(change => ({ jsonPointer: change.jsonPointer,
           edits: change.edits.map(({ ruleId, start, before, after, category }) => ({ ruleId, start, before, after, category })) })),
-        joins: applied.joins, restoredLines: applied.restored, ...(applied.restoredListening ? { restoredListening: applied.restoredListening } : {}), ...(applied.recutClips.length ? { recutClips: applied.recutClips } : {}), promptGivens: applied.givensAdded, answers: applied.answerItems, labels: applied.labels, lectureFiles: applied.lectureFiles, ...(applied.absenceReview ? { absenceReview: applied.absenceReview } : {}), identity: applied.identity }))
+        joins: applied.joins, restoredLines: applied.restored, ...(applied.restoredListening ? { restoredListening: applied.restoredListening } : {}), ...(applied.recutClips.length ? { recutClips: applied.recutClips } : {}), ...(applied.notes.length ? { notes: applied.notes } : {}), promptGivens: applied.givensAdded, answers: applied.answerItems, labels: applied.labels, lectureFiles: applied.lectureFiles, ...(applied.absenceReview ? { absenceReview: applied.absenceReview } : {}), identity: applied.identity }))
       renameSync(staging, ready)
     } finally {
       rmSync(staging, { recursive: true, force: true })

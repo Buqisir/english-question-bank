@@ -174,6 +174,11 @@ Owner 看过前后对照、同意用的重画图，也走这条规则：`detail`
 `ownerRef`（Owner 批准这一处的依据）。既不是标点也不是单词拼写的，记成 `owner_edit`；空位、括号、答案和范文不收，听力原文有依据才收。
 只有一种括号能改：写作题落款整行就是一个人名，识别时名字后多出一个右括号（原卷 Li Hua，存成 `Li Hua)`），`before` 写 `Hua)`、`after` 写 `Hua`，不用 `ownerRef`。
 
+卷面改了一处事实或名字，译文、讲评说明、段意、大意里跟着说错的中文，规则号写 `N1.reviewed-note`，可以和改字同一轮。
+`detail` 写 `file`（`analysis-*.json`、`paragraph-summaries-v1.json` 或 `public-search-metadata-v1.json`）、`before`、`after`、
+`places`（这句话在文件里一共几处，译文和引它的段落、标注各算一处，对不上就拒收）、中文 `reason`，和 `ownerRef` 或 `coordinatorRef`。
+译文段落和标注的起止由命令跟着挪。讲评里引的卷面原文由 `X1` 自动带过去，写在这里会拒收。有一条改不成，整轮停下，不送半份。
+
 语法填空的考点标签标错了，用 `K1.grammar-label`：`detail` 写题号 `q`、`from: { metadata, lecture }`（检索元数据和讲评里现在的标签，
 没有讲评写 `null`）、改后标签 `to`、中文 `reason` 和 `ownerRef`。标签写全 `{ facetKey, role, route, features }`。两边一起改，任何一边现在的标签
 对不上就都不动并报出来；讲评里有一句话和新标签矛盾的，加 `lectureReason: { before, after }`。只有检索元数据变的，PDF 原样沿用。

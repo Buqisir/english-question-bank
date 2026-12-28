@@ -2,12 +2,13 @@
 // Nothing here looks inside the command. The other repairs are in repair-from-walk-whole-source, -pictures and -listening.test.mjs,
 // so that the four files run at the same time; KINDS in repair-whole-v1/run.mjs says which file runs which kind.
 import { deepStrictEqual, doesNotMatch, equal, match, ok, rejects } from 'node:assert/strict'
-import { readFileSync, writeFileSync } from 'node:fs'
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import path from 'node:path'
 import test, { after, before } from 'node:test'
 import { capturePaper, questionPages } from '../../test-fixtures/paper-import/repair-whole-v1/fixture.mjs'
 import { everyKind, KINDS, workshop } from '../../test-fixtures/paper-import/repair-whole-v1/run.mjs'
-import { sha256 } from '../../shared/paper-canonical/stable.mjs'
+import { sha256, stableStringify } from '../../shared/paper-canonical/stable.mjs'
 import { buildLocalReviewProjection } from './review.mjs'
 
 const shop = workshop()
@@ -53,6 +54,40 @@ test('words, marks, an option and two answers in one round: the paper, the answe
   const { blanks } = after.read('analysis-grammar.json')
   deepStrictEqual([57, 60].map(number => blanks[Q(number)].answer), ['quickly', 'path'])
   doesNotMatch(says(after, 'analysis-grammar.json'), /quick ly|Path/u)
+})
+
+test('Chinese written about a corrected word is corrected with it, in the lecture and in the paragraph summaries', async () => {
+  const [LECTURE, block] = ['analysis-reading-a.json', 'block:paper-synthetic-repair-whole:reading-a:1']
+  const places = says(paper, LECTURE).split('合成译文').length - 1
+  const notes = [{ ruleId: 'N1.reviewed-note', detail: { file: LECTURE, before: '合成译文', after: '合成的中文译文', places, reason, ownerRef } },
+    { ruleId: 'N1.reviewed-note', detail: { file: SUMMARIES, before: `摘要 ${block}`, after: `段意 ${block}`, places: 1, reason, ownerRef } }]
+  const alone = await shop.repair(paper, notes)
+  equal(alone.result.fixed.length, 2, JSON.stringify(alone.result.skipped))
+  deepStrictEqual(alone.changed.filter(file => file !== REFERENCES), [LECTURE, SUMMARIES])
+  const { result, changed, after } = await shop.repair(paper, [SMART, ...notes])
+  equal(result.fixed.length, 3, JSON.stringify(result.skipped))
+  deepStrictEqual(changed, [LECTURE, SUMMARIES, METADATA, REFERENCES, REVIEW].sort())
+  equal(says(after, LECTURE).split('合成的中文译文').length - 1, places)
+  match(says(after, LECTURE), /one smart promise/u)
+  match(says(after, SUMMARIES), new RegExp(`段意 ${block}`, 'u'))
+  await rejects(shop.repair(paper, [SMART, { ...notes[0], detail: { ...notes[0].detail, places: places + 1 } }]), /整轮停下（.+）：.*不是/u)
+  // Nor does the note go out alone when the word it follows could not be corrected.
+  await rejects(shop.repair(paper, [word('no such words on this paper', 'such', 'more'), ...notes]), /停下/u)
+})
+
+test('a corrected gist reaches the search metadata, whose word counts are made again on the corrected text', async () => {
+  const written = mkdtempSync(path.join(tmpdir(), 'eqb-gist-'))
+  cpSync(paper.directory, written, { recursive: true })
+  const metadata = paper.read(METADATA)
+  metadata.groups[0].gist = '合成大意，地点写错。'
+  writeFileSync(path.join(written, METADATA), `${stableStringify(metadata)}\n`)
+  const told = await shop.seal('gist', written)
+  rmSync(written, { recursive: true, force: true })
+  const { result, after } = await shop.repair(told, [SMART, { ruleId: 'N1.reviewed-note', detail: { file: METADATA, before: '地点写错', after: '地点改正', places: 1, reason, ownerRef } }])
+  equal(result.fixed.length, 2, JSON.stringify(result.skipped))
+  const [group] = after.read(METADATA).groups
+  equal(group.gist, '合成大意，地点改正。')
+  equal(after.read(METADATA).candidateDigest === metadata.candidateDigest, false)
 })
 
 test('a sentence the paper itself breaks into two paragraphs is joined only with the Owner’s word', async () => {
