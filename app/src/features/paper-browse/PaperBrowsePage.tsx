@@ -198,7 +198,7 @@ import {
   paperWritingSkipIndices,
   paperScissorPlan,
   paperRailParts,
-  paperRailGroupAnchors,
+  paperRailGroupAnchors, railGroupAtAnchor,
 } from './paperRailModel.ts'
 import { DOCKED_LECTURE_MIN_WIDTH, paperScreenZoomForShell } from './paperBrowseZoom.ts'
 import { PaperBrowseOpeningSkeleton } from './PaperBrowseOpeningSkeleton'
@@ -1548,8 +1548,9 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
         if (entry.isIntersecting) visible.add(anchor)
         else visible.delete(anchor)
       }
-      const current = order.find((anchor) => visible.has(anchor))
-      if (!current) return
+      const current = order.find((anchor) => visible.has(anchor)) ?? null
+      // 一下跳回卷首（Home 键）：卷头比第一个锚点高，一个锚点都不在，回到「还没滚到」，不留着刚才那一组。
+      if (!current && anchorEls[0].getBoundingClientRect().top <= 0) return
       if (debounceTimer != null) window.clearTimeout(debounceTimer)
       debounceTimer = window.setTimeout(() => {
         debounceTimer = null
@@ -1637,9 +1638,9 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     if (railClickedAnchor && railGroupAnchors.has(railClickedAnchor)) {
       return railClickedAnchor
     }
-    if (activeAnchor && railGroupAnchors.has(activeAnchor)) return activeAnchor
-    return firstGroupAnchor
-  }, [activeAnchor, railClickedAnchor, railGroupAnchors, railParts])
+    // 停在大标题上时算它后面那一组；一个锚点都还没滚到，才用第一组。
+    return (activeAnchor && asset ? railGroupAtAnchor(asset, railGroupAnchors, activeAnchor) : null) ?? firstGroupAnchor
+  }, [asset, activeAnchor, railClickedAnchor, railGroupAnchors, railParts])
 
   useEffect(() => {
     function releaseRailClickLock(event: Event): void {
@@ -2711,7 +2712,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     return (
       <>
         <LecturePanelHead title={panelGroupId && group ? lectureGroupTitle(panelGroupId) : null}
-          range={group?.groupType === 'writing' ? buildGroupRangeLabel(asset, group) : null} onClose={() => closeLecturePanel(true)} />
+          range={group?.groupType === 'writing' ? buildGroupRangeLabel(asset, group) : null} 
+          onClose={lectureSheet ? undefined : () => closeLecturePanel(true)} />
         {renderLecturePanelBody()}
       </>
     )
@@ -3783,7 +3785,9 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
           </aside>
         ))}
         {!paperSelection.dictionaryPanel && lectureSheet && (
-          <DockedSheet label="讲评" snap={lectureSheetSnap} onSnapChange={setLectureSheetSnap} className={readingCards.sheetOpen ? 'paper-browse-lecture-sheet paper-browse-lecture-sheet--covered' : 'paper-browse-lecture-sheet'}
+          <DockedSheet label="讲评" snap={lectureSheetSnap} onSnapChange={setLectureSheetSnap}
+            onClose={() => closeLecturePanel(true)} closeLabel="关闭讲评"
+            className={readingCards.sheetOpen ? 'paper-browse-lecture-sheet paper-browse-lecture-sheet--covered' : 'paper-browse-lecture-sheet'}
             hints={{ peek: lectureSelection ? '上拉看讲评' : '点卷面上的题看讲评' }}>
             <section className="paper-browse-lecture-panel paper-browse-lecture-panel--sheet" ref={lectureSheetPanelRef}>{renderLecturePanel()}</section>
           </DockedSheet>
@@ -3854,8 +3858,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
                 aria-label={`讲评：${title}`} onClick={() => openLectureGroup(groupId)}>
                 讲评
               </Button>
-              {!phoneDock && listeningDockActions(groupId, listeningQuestions).map(({ key, label, open }) => (
-                <Button key={key} tone="subtle" size="md" aria-haspopup="dialog" onClick={(event) => open(event.currentTarget)}>
+              {!phoneDock && listeningDockActions(groupId, listeningQuestions).map(({ key, label, icon, open }) => (
+                <Button key={key} tone="subtle" size="md" icon={icon} aria-haspopup="dialog" onClick={(event) => open(event.currentTarget)}>
                   {label}
                 </Button>
               ))}

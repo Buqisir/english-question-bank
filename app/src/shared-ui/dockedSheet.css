@@ -140,6 +140,11 @@
   cursor: pointer;
 }
 
+/* 有「×」时（onClose）：「×」在最右，「收起」箭头让到它左边，各 44px，不叠。 */
+.eqb-docked-sheet-head[data-closable] .eqb-docked-sheet-close:not(.eqb-docked-sheet-exit) {
+  right: calc(var(--eqb-space-2) + 44px);
+}
+
 .eqb-docked-sheet :is(.eqb-docked-sheet-handle, .eqb-docked-sheet-close):focus-visible {
   outline: 2px solid var(--eqb-color-accent);
   outline-offset: -2px;
