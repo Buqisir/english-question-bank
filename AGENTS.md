@@ -172,6 +172,8 @@ its own approval of that revision (Owner 2026-12-07 定, BUB-379). (Owner 2026-1
   references. Preserve historical bindings. Three question PDFs omit answers. `answerOnly` uses
   source-backed answers and references. See the [format standards](docs/product/exam-paper-format-standards.md)
   and [PDF product contract](docs/product/paper-pdf-products-v1.md).
+- Explain sentence grammar as [grammar conventions](docs/product/grammar-conventions.md) settles it, in
+  sentence analysis, lectures and import alike. (Owner 2026-12-28 定.)
 - The backend pipeline produces Canonical Paper. The website consumes it and provides
   administration and review/publication pages. The backend pipeline handles import.
   Start with the [import contract](docs/import/agent-contract.md) and [NCK1 standard](docs/product/nck1-paper-standard.md).
