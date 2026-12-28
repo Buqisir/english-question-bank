@@ -161,3 +161,52 @@ test('sealed times that fill the whole gap between neighbours pass; any other di
   assert.ok(!follows(withPasses(1, [{ start: 1.9, end: 3.8 }, filled[1]])), 'runs into the sentence before')
   assert.ok(!follows(withPasses(1, [{ start: 2, end: 12 }, filled[1]]), [{ startSeconds: 0.9, endSeconds: 12 }, clips[1]]), 'longer than any gap the aligner fills')
 })
+
+// 旧切法在缩写的点断开的真例子（BUB-751，全库 11 段）；「|」是旧的断点，数字是第几段。
+const ABBREVIATION_CUTS = ['Most sessions are at the East Gym – you can take bus No. |5.', 'I can take Bus No. |5 and get there in 15 minutes.',
+  'And there’s a classic ballet going on at the David H. |Koch Theater.', 'The top selling book was The Good Earth by Pearl S. |Buck.',
+  'I had a conversation with Wendy H. |Jones, a Scottish author.', 'You can see the Former Residence of Pearl S. |Buck where you will get a glimpse.',
+  'Do you know where train car No. |3 is?', 'You should read this book, written by J. |K. |Simmons.', 'Suzie reached the Mt. |Qomolangma Base Camp.',
+  'You could take the No. |205 bus – it goes there.', 'Stanford vs. |Duke women’s basketball.']
+const storedCut = (marked, gap = 0.4) => {
+  const text = marked.replaceAll('|', '')
+  let from = 0
+  return { transcript: text, sentences: marked.split('|').map((part, index) => {
+    const en = part.trimEnd()
+    const utf16Start = from
+    from += part.length
+    return { id: `s:${index + 1}`, en, zh: `译${index + 1}`, utf16Start, utf16End: utf16Start + en.length,
+      passes: [{ start: index * 3, end: index * 3 + 3 - gap }] }
+  }) }
+}
+
+test('a sentence sealed in two at an abbreviation reads as one and passes the seal check', async () => {
+  const { listeningSentenceTargets } = await import('./import-pipeline/listening-sentence-align.mjs')
+  const { sentencesFollowAlignment } = await import('../server/paper-import-ai/analyzeListening.mjs')
+  for (const marked of ABBREVIATION_CUTS) for (const gap of [0, 1.56]) {
+    const { transcript: text, sentences } = storedCut(marked, gap)
+    const merged = mergeLineWrappedSentences(text, sentences)
+    assert.deepEqual(merged.map(({ id, en, zh, mergedIds }) => ({ id, en, zh, mergedIds })),
+      [{ id: 's:1', en: text, zh: sentences.map(({ zh }) => zh).join(''), mergedIds: sentences.map(({ id }) => id) }])
+    assert.deepEqual(listeningSentenceTargets({ materials: [{ segmentId: 's', transcript: text }] })[0].sentences.map(({ en }) => en), [text])
+    const [{ mergedIds, ...generated }] = merged
+    assert.ok(sentencesFollowAlignment({ segmentId: 's', transcript: text, sentences }, [generated]))
+    assert.ok(!sentencesFollowAlignment({ segmentId: 's', transcript: text, sentences }, [{ ...generated, passes: [{ ...generated.passes[0], start: 0.1 }] }]))
+  }
+})
+
+test('connected-speech marks move with an abbreviation cut, also beside a printed wrap', () => {
+  const { transcript: text, sentences } = storedCut('It is on at the David H. |Koch Theater during the\n|festival.')
+  sentences[1].en = 'Koch Theater during the'
+  assert.deepEqual(mergeLineWrappedSentences(text, sentences).map(({ en, mergedIds }) => [en, mergedIds]), [[text, ['s:1', 's:2', 's:3']]])
+  const marks = mergeLineWrappedMarks(text, sentences, { 's:1': [{ type: 'link', from: 0, to: 5 }], 's:2': [{ type: 'weak', from: 5, to: 12 }], 's:3': [{ type: 'weak', from: 0, to: 8 }] })
+  assert.deepEqual(marks['s:1'].map(({ from, to }) => text.slice(from, to)), ['It is', 'Theater', 'festival'])
+})
+
+test('a period that does end a sentence keeps two sentences', () => {
+  for (const marked of ['Sounds like a solid Plan B. |Let’s keep an eye on it.', 'It leaves from Gate B. |The next train is late.', 'You will sing with Barry Z. |Can you confirm that?',
+    'I only managed a B. |I can’t go there.', 'So do I. |I live near a busy road.', 'We start at 4:30 p.m. |Sure.', 'No. |10 minutes is enough.', 'That is a job, etc. |We went home.']) {
+    const { transcript: text, sentences } = storedCut(marked)
+    assert.equal(mergeLineWrappedSentences(text, sentences), sentences, marked)
+  }
+})

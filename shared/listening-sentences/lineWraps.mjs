@@ -2,6 +2,8 @@
 // 导题切句（scripts/import-pipeline/listening-sentence-align.mjs）和服务端读句子时的合并
 // 用同一套判断：上一行没有句末标点、下一行不是说话人标签开头，这个换行就是折行。
 
+import { periodsInsideSentence } from './sentencePeriods.mjs'
+
 const SENTENCE_END = /[.!?…。！？]["'’”)\]）」]*\s*$/u
 // 行尾是说话人标签（"W:" 后面换行才是话）也不算折行。
 const TRAILING_SPEAKER = /(?:^|[^A-Za-z])(?:[A-Z]\d?|Speaker \d+|Man|Woman):\s*$/u
@@ -17,7 +19,7 @@ export const LINE_WRAP_MAX_PAUSE_SECONDS = 1.5
  * 獭獭词典索引用它做听力原文的输入版本，变了只重建有听力原文的卷（otterIndexer.mjs）。
  * 推这类提交前先告诉「搭好獭獭词典存储和自动进词」线程定上线时机。
  */
-export const LINE_WRAP_RULE_VERSION = 'listening-input-1'
+export const LINE_WRAP_RULE_VERSION = 'listening-input-2'
 
 /** before 以换行前的一行结尾、after 以换行后的一行开头；返回这个换行是不是印刷折行。 */
 export function isLineWrapBreak(before, after) {
@@ -26,13 +28,25 @@ export function isLineWrapBreak(before, after) {
     && !SPEAKER_LABEL.test(after) && !NOT_ENGLISH_START.test(after)
 }
 
+// 旧卷把缩写的点当句号断开的（「by Pearl S. | Buck」，BUB-751）：点和下一截之间只有空格，按现在的切句规则不是句末。
+function cutAtAbbreviation(transcript, previous, next) {
+  if (transcript[previous.utf16End - 1] !== '.') return false
+  const lineStart = transcript.lastIndexOf('\n', previous.utf16Start) + 1
+  // 看到行尾：「J. | K. | Simmons」里 J. 后面要看见姓才认得出。
+  const lineEnd = transcript.indexOf('\n', next.utf16Start)
+  return periodsInsideSentence(transcript.slice(lineStart, lineEnd < 0 ? undefined : lineEnd)).has(previous.utf16End - 1 - lineStart)
+}
+
 function wraps(transcript, previous, next) {
   const gap = transcript.slice(previous.utf16End, next.utf16Start)
-  if (!/^[ \t]*\n[ \t]*$/u.test(gap)) return false
+  const spaces = /^[ \t]+$/u.test(gap)
+  if (!spaces && !/^[ \t]*\n[ \t]*$/u.test(gap)) return false
   if ((previous.speaker ?? null) !== (next.speaker ?? null)) return false
   if (!Array.isArray(previous.passes) || !Array.isArray(next.passes) || previous.passes.length !== next.passes.length) return false
-  if (previous.passes.some((pass, n) => !pass || !next.passes[n]
-    || next.passes[n].start - pass.end > LINE_WRAP_MAX_PAUSE_SECONDS)) return false
+  if (previous.passes.some((pass, n) => !pass || !next.passes[n])) return false
+  // 缩写的点不靠停顿判断：切句时不看停顿，这里也不看，两边才对得上（「the Mt. | Qomolangma」录音停了 1.56 秒）。
+  if (spaces) return cutAtAbbreviation(transcript, previous, next)
+  if (previous.passes.some((pass, n) => next.passes[n].start - pass.end > LINE_WRAP_MAX_PAUSE_SECONDS)) return false
   return isLineWrapBreak(transcript.slice(0, previous.utf16End), transcript.slice(next.utf16Start))
 }
 

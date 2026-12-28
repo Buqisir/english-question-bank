@@ -6,6 +6,7 @@ import {
   expectedListeningReadings, listeningAsrTokens, normalizeListeningText, projectListeningSpokenText,
 } from './lib-listening-segment-rule.mjs'
 import { isLineWrapBreak } from '../../shared/listening-sentences/lineWraps.mjs'
+import { periodsInsideSentence } from '../../shared/listening-sentences/sentencePeriods.mjs'
 
 const readJson = path => JSON.parse(readFileSync(path, 'utf8'))
 const midpoint = word => (word.startSeconds + word.endSeconds) / 2
@@ -28,19 +29,7 @@ function splitSentences(material, corpus, lineTurns) {
   let speaker = null
   for (const label of [...speakers, { start: text.length }]) {
     const turn = text.slice(start, label.start)
-    const protectedPeriods = new Set()
-    for (const abbreviation of turn.matchAll(/\b(?:(?:Mr|Mrs|Ms|Dr|Prof|St)\.|(?:[A-Za-z]\.){2,})/gu)) {
-      const following = turn.slice(abbreviation.index + abbreviation[0].length)
-      const continues = /^(?:[’'][a-z]|[ \t]*[,:;]|[ \t]+[a-z])/u
-        .test(following)
-      const title = /^(?:Mr|Mrs|Ms|Dr|Prof|St)\.$/u.test(abbreviation[0])
-      const acronymBeforeName = /^(?:[A-Z]\.){2,}$/u.test(abbreviation[0]) && /^[ \t]+[A-Z]/u.test(following)
-      for (const period of abbreviation[0].matchAll(/\./gu)) {
-        if (period.index < abbreviation[0].length - 1 || continues || title || acronymBeforeName) {
-          protectedPeriods.add(abbreviation.index + period.index)
-        }
-      }
-    }
+    const protectedPeriods = periodsInsideSentence(turn)
     let from = 0
     const append = end => {
       const spoken = turn.slice(from, end)
