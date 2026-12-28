@@ -196,7 +196,7 @@ export function SentenceAnalysisCard({
       style={textSize ? { '--sa-text-size': `${textSize}px` } as CSSProperties : undefined}
     >
       <div className="sa-head">
-        {/* 左上角只说「现在在看哪儿」：整句时是卡名，进了内部换成路径，点前面一级就回去。 */}
+        {/* 看整句时左上角空着，键都靠右挨着复制和关闭（Owner 2026-12-28）；进了内部左边才出路径，点前面一级就回去。 */}
         {ready && scopePath.length > 0 ? <nav className="sa-reading-nav" aria-label="阅读层级">
           <div className="sa-reading-trail">
             <button type="button" onClick={() => send({ type: 'path', depth: 0 })}>原句</button>
@@ -210,7 +210,7 @@ export function SentenceAnalysisCard({
             })}
 
           </div>
-        </nav> : <span className="sa-kicker">句子分析</span>}
+        </nav> : null}
         <div className="sa-head-actions">
           {status === 'loading' ? (
             // 等待构件（2026-11-15，DESIGN.md §5 Waiting）：原来字前面一个转圈，换成字后面跟所以点。
