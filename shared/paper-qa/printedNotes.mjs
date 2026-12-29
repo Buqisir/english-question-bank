@@ -47,13 +47,14 @@ export function isPrintedNote(printed, { glosses = false } = {}) {
 
 // What the recording studio or the broadcast is told, printed in brackets behind a spoken line: 「（停10秒）」「（播报结束22:29）」.
 const BROADCAST_CUE = /^[ \t\u3000]*(?:（[^（）\n]*）|\([^()\n]*\))$/u
-// The number or star that ties a spoken sentence to its note below the script (「①All creatures …」).
-export const NOTE_MARK = /^[◆◇★☆●■▲△◎※➢►▶①-⑳⑴-⑽]$/u
+// The number or star that ties a spoken sentence to its note below the script (「①All creatures …」), or to the
+// question it answers (「packing my suitcase(Q1).」).
+export const NOTE_MARK = /^(?:[◆◇★☆●■▲△◎※➢►▶①-⑳⑴-⑽]|[（(]Q ?\d{1,2}[)）])$/u
 // Nothing but the instruction itself: 「recording（录音）」「parking lot（停车场）」「pause（暂停）」 are glosses of the speech.
 const BROADCAST = /^(?:(?:停顿?|停留|暂停|间隔)约?[\d一二两三四五六七八九十]+秒钟?|(?:播报|(?:听力)?录音(?:播放|播报)?)(?:开始|结束|完毕)(?:\d{1,2}[:：]\d{2}(?:[:：]\d{2})?)?|(?:录音)?(?:重复)?播放第?[一二两三]遍)$/u
 const isBroadcastCue = part => BROADCAST_CUE.test(part) && BROADCAST.test(part.replace(/[\s（）()。.]/gu, ''))
 /** A printed line without its cues and marks, to find it again after one of them came off. */
-export const withoutCues = line => line.replace(/[◆◇★☆●■▲△◎※➢►▶①-⑳⑴-⑽] ?/gu, '')
+export const withoutCues = line => line.replace(/(?:[◆◇★☆●■▲△◎※➢►▶①-⑳⑴-⑽]|[（(]Q ?\d{1,2}[)）]) ?/gu, '')
   .replace(/[ \t\u3000]*(?:（[^（）\n]*）|\([^()\n]*\))/gu, part => (isBroadcastCue(part) ? '' : part))
 
 /**

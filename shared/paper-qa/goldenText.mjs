@@ -9,7 +9,7 @@
 
 import { looksLikeTitle } from './dataText.mjs'
 
-export const GOLDEN_TEXT_RULES_VERSION = 'golden-text-rules-v9'
+export const GOLDEN_TEXT_RULES_VERSION = 'golden-text-rules-v10'
 
 const LATIN = 'A-Za-z'
 const CJK = '\\u3400-\\u9fff'
@@ -124,8 +124,25 @@ const TEXT_RULES = [
     message: '标点重复或省略号不全，例如「5 p.m..」「so..」' },
   { id: 'T7.capital-after-comma', level: 'candidate',
     // 「falling down, It was」. He and Then may be surnames, so a person decides.
-    pattern: /(?<=[a-z]{2}), (?=(?:He|She|It|We|They|If|As|Then|But|And|There) [a-z])/gu,
+    pattern: /(?<=[a-z]{2}), (?=(?:He|She|It|We|They|If|As|Then|But|And|There|Her|His|Nevertheless|However|Therefore|Moreover|Besides|Not|This|These|What)(?: [a-z]|, ))/gu,
     message: '疑似逗号后面另起了一句（He、Then 可能是人的姓）' },
+  { id: 'T7.capital-mid-sentence', level: 'candidate',
+    // 「so he left They were tired」, 「the reason Why」. A title keeps its capitals, so the next word must be small.
+    pattern: /(?<=(?<![A-Za-z’'-])[a-z]{2,} )(?:The|It|He|She|They|We|You|This|These|Those|When|While|If|As|But|And|So|However|Then|There|After|Before|What|Why|His|Her|Their|Our|My)(?= [a-z]{2,})/gu,
+    message: '疑似句中突然大写，或前一句漏了句号，对照原卷' },
+  { id: 'T7.question-with-period', level: 'candidate',
+    pattern: new RegExp(`(?<=^|[.?!”] |“)(?:(?:(?:What|Which|How)(?! to\\b)(?: [a-z]+){0,2}|Why|When|Where|Who) (?:do|does|did|can|could|would|should|will) (?:you|we|they|he|she|it|I|the|this|that|your|[A-Z][a-z]+)\\b|(?:Do|Does|Did|Can|Could|Would|Will|Are|Is|Has) (?:you|we|they|he|she|it|I)\\b)(?:[^.?!“”\\n]|(?<=\\b(?:Mr|Mrs|Ms|Dr|Prof|St|Mt))\\.)*(?<!\\b(?:Mr|Mrs|Ms|Dr|Prof|St|Mt|[A-Z]))\\.(?= [A-Z“]|”|$)`, 'gmu'),
+    message: '疑似问句用句号结尾' },
+  { id: 'T3.comma-before-unit', level: 'candidate',
+    // 「625, metres」.
+    pattern: /(?<=\d),(?= (?:metres?|meters?|kilometres?|kilometers?|km|miles?|feet|inches|years?|percent|tons?|tonnes?|pounds|dollars|kilograms?|kg)\b)/gu,
+    message: '疑似数字和单位之间多了逗号，例如「625, metres」' },
+  { id: 'T3.point-for-thousands', level: 'candidate',
+    // 「1.500 years」. A measured decimal (「1.609 kilometers」) is right, so only round hundreds count.
+    pattern: /(?<![\d.])\d{1,3}(\.)\d00(?= [a-z]{3,})/gu,
+    message: '疑似千分位逗号印成了小数点，例如「1.500 years」' },
+  { id: 'T6.pounds-with-capital-i', level: 'fail', pattern: /(?<![\p{L}\d])Ibs?(?![\p{L}])/gu,
+    message: '磅的缩写 lb 印成了大写 I，应为「lbs」' },
   { id: 'T7.capital-after-quoted-comma', level: 'fail', pattern: /(?<=[a-z],” )(?=(?:He|She|It|We|They) [a-z])/gu,
     message: '引语以逗号结尾，后面的 He、She、It 改小写；是姓 He 的不改' },
   { id: 'T3.uneven-ampersand', level: 'fail', pattern: /(?<=[A-Za-z0-9])(?:& | &)(?=[A-Za-z0-9])/gu,
@@ -272,6 +289,51 @@ export function checkQuoteDirection(paragraph) {
     open = opens
   }
   return []
+}
+
+// One half of a bracket pair in one passage, however its paragraphs were cut. 「1) 」, 「a) 」 and 「:)」 open nothing.
+export function checkBrackets(paragraph) {
+  const text = String(paragraph ?? '')
+  const open = []
+  const stray = []
+  for (const mark of text.matchAll(/[()（）]/gu)) {
+    if (/[(（]/u.test(mark[0])) open.push(mark.index)
+    else if (open.length) open.pop()
+    else if (!/(?:^|[\s,;，；。])(?:\d{1,2}|[A-Za-z]|[ivx]+)$|[:;]-?$/u.test(text.slice(0, mark.index))) stray.push(mark.index)
+  }
+  const index = [...open, ...stray].sort((a, b) => a - b)[0]
+  return index === undefined ? [] : [{ ruleId: 'T7.unbalanced-brackets', level: 'candidate', index, length: 1, excerpt: excerptAt(text, index, 1, 24),
+    message: '疑似括号缺了一半，对照原卷' }]
+}
+
+// One letter apart: the changed, missing or doubled letter, or two that changed places.
+function oneLetterApart(a, b) {
+  if (Math.abs(a.length - b.length) > 1) return false
+  let start = 0
+  while (start < Math.min(a.length, b.length) && a[start] === b[start]) start += 1
+  let end = 0
+  while (end < Math.min(a.length, b.length) - start && a.at(-1 - end) === b.at(-1 - end)) end += 1
+  const [left, right] = [a.slice(start, a.length - end), b.slice(start, b.length - end)]
+  return Math.max(left.length, right.length) === 1 || left.length === 2 && left === [...right].reverse().join('')
+}
+
+// 「Australia」 and 「Australian」, 「Pakistan」 and 「Pakistani」, 「German」 and 「Germany」 are two words.
+const sameRoot = (a, b) => /^(?:[nisyr]|an)$/u.test(a.startsWith(b) ? a.slice(b.length) : b.startsWith(a) ? b.slice(a.length) : '')
+const NO_NAMES = new Set(['There', 'These', 'Those', 'While', 'White', 'Where', 'Which', 'Grandma', 'Grandpa', 'Their', 'Three', 'Though', 'Through', 'Trace'])
+
+/** A name spelt two ways in one text (「Smartling」, 「Smarting」): the one that stands once against one that stands twice or more. */
+export function checkNearNames(text) {
+  const value = String(text ?? '')
+  const small = new Set((value.match(/(?<![A-Za-z])[a-z]+/gu) ?? []))
+  const names = new Map()
+  for (const { 0: word, index } of value.matchAll(/(?<![A-Za-z’'-])[A-Z][a-z]{4,}(?![A-Za-z-])/gu)) {
+    if (!small.has(word.toLowerCase()) && !NO_NAMES.has(word)) names.set(word, [...(names.get(word) ?? []), index])
+  }
+  return [...names].filter(([, places]) => places.length === 1).flatMap(([word, [index]]) => {
+    const twin = [...names].find(([other, places]) => places.length > 1 && oneLetterApart(word, other) && !sameRoot(word, other))
+    return twin ? [{ ruleId: 'T7.near-name', level: 'candidate', index, length: word.length, excerpt: `${word} / ${twin[0]}`,
+      message: `「${word}」只出现一次，同篇别处写「${twin[0]}」，疑似一个名字印成两样` }] : []
+  })
 }
 
 const TERMINAL = /[.!?:;…"”’)\]—–]$/u
