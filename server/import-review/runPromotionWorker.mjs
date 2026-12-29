@@ -9,7 +9,7 @@ import { createPaperRollbackService } from './paperRollback.mjs'
 import { assertPaperImportVisibility, exactPublicPromotionCurrent, getCurrentCanonicalPublication,
   promoteStaffPaperToPublic, takeStaffPaperOffline, withdrawPublicPaperToStaff } from '../paper-import/publisher.mjs'
 import { readLatestSwapJournal } from '../paper-import/storage.mjs'
-import { openPromotionBank, promotionBootstrap, forkPromotionProcess } from './promotionBootstrap.mjs'
+import { openPromotionBank, promotionBootstrap, forkPromotionProcess, rendererBuildId } from './promotionBootstrap.mjs'
 import { createReviewCompatibilityStore } from './reviewCompatibilityStore.mjs'
 import { createPromotionOperationStore, promotionOperationError, PROMOTION_PROTOCOL,
   promotionRequestDigest, publicPromotionOutcome, samePublicPromotion } from './promotionOperationStore.mjs'
@@ -28,6 +28,19 @@ import { yieldingError } from '../deployYield.mjs'
 async function timedPhase(name, action) {
   const started = performance.now()
   try { return await action() } finally { recordServerPhase(name, performance.now() - started) }
+}
+
+// BUB-755: where one publication spent its time, from the timestamps it leaves anyway: fork until the process claims
+// the operation, checks until the promotion is on record, writing until it is live, closing. For the log only: a
+// review database that is locked just then must not turn the answer of the publication into "busy".
+export function publicationStageMs(operations, operationId) {
+  let row
+  try { row = operationId ? operations.get(operationId) : null } catch { return undefined }
+  const { requestedAt, publishedAt } = row?.outcome?.promotion ?? {}
+  const marks = [row?.created_at, row?.started_at, requestedAt, publishedAt, row?.finished_at].map(Date.parse)
+  if (marks.some(Number.isNaN)) return undefined
+  const [start, check, write, close] = marks.slice(1).map((mark, index) => mark - marks[index])
+  return { start, check, write, close }
 }
 
 export function createPromotionWorkerService({ getStore, afterPublish, waitForMemory = waitForPromotionMemoryHeadroom }) {
@@ -480,6 +493,9 @@ export function createPromotionWorkerService({ getStore, afterPublish, waitForMe
       const held = inspectPromotionReservation()
       if (held.state === 'reserved') throw promotionOperationError('BUSY', held.operationId)
     }
+    // BUB-755: just after a restart the renderer id may still be on its way. Wait before anything is reserved, so the
+    // publication process is handed the value. If it cannot be had, that process works it out alone, as it used to.
+    await timedPhase('renderer_identity', () => rendererBuildId.ready?.().catch(() => {}))
     // BUB-532: let finalize's memory settle before forking a promotion process.
     // BUB-553: nor while a PDF upgrade pack is being built.
     // The gate hands back the heavy-work lock (held until this publication ends or fails).
@@ -499,6 +515,7 @@ export function createPromotionWorkerService({ getStore, afterPublish, waitForMe
       paperId, revisionId: expected.revisionId, operationId, status, ...(reasonCode ? { reasonCode } : {}),
       peakTreeRssMb: metrics?.peakTreeRssBytes ? Math.round(metrics.peakTreeRssBytes / 1024 ** 2) : null,
       memoryWaitMs: Math.round(memory?.waitedMs ?? 0), publishMs: Math.round(performance.now() - publishStarted),
+      stageMs: publicationStageMs(operations, operationId),
       apiMemory: processMemoryMb(), reviewCaches: store.cacheStats?.() })
     try {
       const published = await reservedPublication()

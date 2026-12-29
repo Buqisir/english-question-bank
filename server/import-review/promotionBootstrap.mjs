@@ -57,10 +57,13 @@ export function forkPromotionProcess(role, args, heapMb) {
   const module = role === 'supervisor' ? './promotionSupervisor.mjs'
     : role === 'executor' ? './promotionWorker.mjs' : null
   if (!module) throw new Error('Invalid fixed promotion role')
+  // One release has one renderer id. The API hashed it off its main thread at boot; a child left to itself reads the
+  // same 800 MB again for every paper (BUB-755). Not ready (or development): the child computes it as before.
+  const known = rendererBuildId.isReady?.() ? { QUESTION_BANK_BUILD_ID: rendererBuildId() } : {}
   return fork(new URL(module, import.meta.url), args, {
     execPath: fileURLToPath(new URL('./promotionNode.sh', import.meta.url)),
     execArgv: [`--max-old-space-size=${heapMb}`], detached: true,
-    env: { ...process.env, EQB_PROMOTION_NODE: process.execPath },
+    env: { ...process.env, ...known, EQB_PROMOTION_NODE: process.execPath },
     stdio: ['ignore', 'ignore', 'pipe', 'ipc'],
   })
 }

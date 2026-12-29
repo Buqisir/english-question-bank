@@ -109,6 +109,7 @@ export function createPublishQueue({
   let waitingSince = null
   const told = new Set()
   let blocked = null
+  let unread = null // our own call came back, but its record could not be read yet: { id, error, result }
 
   const tell = (key, title, text) => {
     if (told.has(key)) return
@@ -159,9 +160,12 @@ export function createPublishQueue({
     }
     waitingSince = null
     told.delete('disk')
-    store.finish(job.id, kind === 'retry' ? 'failed' : kind, givenUp && kind === 'retry' ? { ...detail, reasonCode: 'PUBLISH_QUEUE_INTERRUPTED', reason: '每次发到一半进程就没了' } : detail)
+    store.finish(job.id, kind === 'retry' ? 'failed' : kind, givenUp && kind === 'retry' ? { ...detail, reasonCode: 'PUBLISH_QUEUE_INTERRUPTED', reason: '每次发到一半进程就没了' } : { ...detail, interrupted })
     if (kind === 'stale') return
     if (kind === 'retry' && givenUp) return pause(`${job.target.id} 发了 ${limits.maxInterrupted} 次，每次发到一半进程就没了`)
+    // Each paper got out in the end, but the service went down under every one of them. Asked after every end: the
+    // start that finally succeeded was itself not interrupted.
+    if (store.interruptedInARow() >= limits.maxInterrupted) return pause(`连着 ${limits.maxInterrupted} 份卷，都是发到一半进程就没了`)
     const { failures } = store.state()
     if (failures >= limits.failuresToPause) pause(`连着 ${failures} 份没发成，最后一份是 ${job.target.id}（${detail.reasonCode ?? '没有原因'}）`)
   }
@@ -176,7 +180,9 @@ export function createPublishQueue({
       }
       return
     }
-    settle(job, publishOutcome(record), { interrupted: true })
+    const own = unread?.id === job.id ? unread : null
+    unread = null
+    settle(job, publishOutcome(record, own?.error, own?.result), { interrupted: !own })
   }
 
   async function publish(job) {
@@ -202,6 +208,7 @@ export function createPublishQueue({
     try { record = service.softPublicationRecord(job.target.id, job.revisionId, { since: started.startedAt }) } catch (failure) {
       // The record cannot be read now: say nothing about the outcome, look again on the next turn.
       logError('publish-queue-record-unreadable', failure, { paperId: job.target.id })
+      unread = { id: job.id, error, result }
       return
     }
     settle(started, publishOutcome(record, error, result))

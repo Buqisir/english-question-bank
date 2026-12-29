@@ -4,7 +4,7 @@
 import './lib/reviewTestLockRoot.mjs'
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -19,6 +19,10 @@ else await verify()
 /** 网站进程里和队列有关的那部分：真的发布服务、真的队列、同样每隔几秒对一次账。 */
 async function serve(kill) {
   const { createPromotionWorkerService } = await import('../server/import-review/runPromotionWorker.mjs')
+  const { rendererBuildId } = await import('../server/import-review/promotionBootstrap.mjs')
+  const { captureLogLines } = await import('../server/observability.mjs')
+  captureLogLines(line => { if (line.includes('"promotion-finished"')) appendFileSync(process.env.EQB_TEST_PUBLICATION_LOG, `${line}\n`) })
+  void rendererBuildId.ready() // As api.mjs does at boot; publications started right away must wait for it.
   const { createServerPublishQueue } = await import('../server/import-review/publishQueueServer.mjs')
   const { createPublishQueue, PUBLISH_QUEUE } = await import('../server/import-review/publishQueue.mjs')
   const { deployYield } = await import('../server/deployYield.mjs')
@@ -59,9 +63,14 @@ async function verify() {
   const env = { ...process.env, QUESTION_BANK_DB: path.join(root, 'bank.sqlite'),
     QUESTION_BANK_IMPORT_OPS_DB: path.join(root, 'review.sqlite'), QUESTION_BANK_IMPORT_OPS_ROOT: path.join(root, 'files'),
     QUESTION_BANK_PAPER_ASSET_ROOT: path.join(root, 'assets'), QUESTION_BANK_BLOB_ROOT: path.join(root, 'blobs'),
-    QUESTION_BANK_FILE_STORE: 'local', QUESTION_BANK_BUILD_ID: 'fixture-original-renderer',
+    QUESTION_BANK_FILE_STORE: 'local', NODE_ENV: 'production', EQB_TEST_RENDERER_HASH_LOG: path.join(root, 'renderer-hash.log'),
+    EQB_TEST_PUBLICATION_LOG: path.join(root, 'publications.log'),
     EQB_REVIEW_COMPATIBILITY_AUTORUN: '0', EQB_PROMOTION_MEMORY_GATE: 'off', EQB_DEPLOY_YIELD_FILE: yieldFile }
+  // As on the server: no build id in the environment, so every process that wants one hashes the whole renderer tree.
+  delete env.QUESTION_BANK_BUILD_ID; delete process.env.QUESTION_BANK_BUILD_ID
   Object.assign(process.env, env)
+  const probe = new URL('../test-fixtures/promotion-worker/renderer-hash-probe.mjs', import.meta.url).pathname
+  const serverEnv = { ...env, NODE_OPTIONS: `${process.env.NODE_OPTIONS || ''} --import=${probe}` }
   let child = null
   try {
     process.env.EQB_ANALYZED_PACKAGE_FIXTURE_ONLY = '1'
@@ -72,7 +81,7 @@ async function verify() {
     const store = createImportReviewStore({ dbPath: env.QUESTION_BANK_IMPORT_OPS_DB, filesRoot: env.QUESTION_BANK_IMPORT_OPS_ROOT,
       rendererBuildId: 'fixture-original-renderer', busyTimeoutMs: 0 })
     await store.ready()
-    const papers = ['before', 'during', 'after', 'yield'].map(name => {
+    const papers = ['before', 'during', 'after', 'yield', 'locked'].map(name => {
       const fixture = makeReviewRoot(path.join(root, `source-${name}`), `paper-publish-queue-${name}`)
       return finalizeReviewFixture({ directory: fixture.reviewRoot, output: root, projection: freezeReviewFixture(fixture.reviewRoot), store, approve: false }).revision
     })
@@ -87,7 +96,7 @@ async function verify() {
       revisionId: revision.id, bundleDigest: revision.bundleDigest, actor: 'agent-cloud-import' })
     jobs.resume('verify')
     const run = kill => {
-      child = spawn(process.execPath, [self, '--server', kill], { env, stdio: ['ignore', 'inherit', 'inherit', 'ipc'] })
+      child = spawn(process.execPath, [self, '--server', kill], { env: serverEnv, stdio: ['ignore', 'inherit', 'inherit', 'ipc'] })
       const exit = new Promise(resolve => child.once('exit', (code, signal) => resolve(signal ?? code)))
       return { exit, ready: new Promise((resolve, reject) => { child.once('message', resolve); child.once('exit', reject) }).catch(() => {}) }
     }
@@ -110,6 +119,32 @@ async function verify() {
       assert.equal(job.versionName, 'v1')
       child.kill('SIGKILL'); await next.exit
       console.log(`PASS 在「${{ before: '动手之前', during: '正在发', after: '发完还没记下' }[moment]}」被强杀，重启后接着发完（开了 ${job.attempts} 次）`)
+    }
+
+    // Three papers in a row had the process killed under them: the queue stops by itself, though all three got out.
+    assert.deepEqual([jobs.state().paused, jobs.state().reason], [true, '连着 3 份卷，都是发到一半进程就没了'])
+    jobs.resume('verify')
+    console.log('PASS 连着 3 份发的时候进程都没了，队列自己停下，等人打开')
+
+    // The review database is locked exactly while the log line is written: published stays published.
+    {
+      const { createPromotionWorkerService, publicationStageMs } = await import('../server/import-review/runPromotionWorker.mjs')
+      let lock = null
+      const real = createPromotionWorkerService({ getStore: () => store, afterPublish() {}, waitForMemory: async () => ({
+        ok: true,
+        get waitedMs() { // read for that log line, nowhere else
+          lock = new DatabaseSync(env.QUESTION_BANK_IMPORT_OPS_DB)
+          lock.exec('PRAGMA locking_mode=EXCLUSIVE; BEGIN EXCLUSIVE')
+          return 0
+        },
+        release() { lock?.exec('ROLLBACK'); lock?.close() },
+      }) })
+      const { paperId, id, bundleDigest } = papers[4]
+      const answer = await real.promoteAgentSoft(paperId, id, { intent: 'publish', bundleDigest, rendererBuildId: 'fixture-original-renderer' }, 'agent-cloud-import')
+      assert.ok(lock, '写日志时库确实锁着')
+      assert.equal(answer.status, 'published')
+      assert.equal(publicationStageMs({ get() { throw new Error('database is locked') } }, 'any'), undefined)
+      console.log('PASS 写日志时库被锁住，发成的照样回发成')
     }
 
     // The deploy comes while a paper waits for memory: refused before anything is reserved, nothing left registered.
@@ -172,7 +207,21 @@ async function verify() {
     } finally { after.close(); review.close() }
     assert.equal(jobs.state().failures, 0)
     jobs.close()
-    console.log('PASS 四份卷各发一次：不漏、不重，都只给员工看')
+    console.log('PASS 五份卷各发一次：不漏、不重，都只给员工看')
+
+    for (const line of readFileSync(env.EQB_TEST_PUBLICATION_LOG, 'utf8').trim().split('\n')) {
+      const { status, stageMs, publishMs } = JSON.parse(line)
+      assert.equal(status, 'published')
+      const spent = Object.values(stageMs)
+      assert.deepEqual([Object.keys(stageMs), spent.every(ms => ms >= 0)], [['start', 'check', 'write', 'close'], true], line)
+      assert.ok(spent.reduce((sum, ms) => sum + ms) <= publishMs, line)
+    }
+    console.log('PASS 日志里写清每一份发布四段各用了多少毫秒')
+
+    const hashed = readFileSync(env.EQB_TEST_RENDERER_HASH_LOG, 'utf8').trim().split('\n')
+    assert.ok(hashed.includes('worker'), `网站进程自己该算过：${hashed}`)
+    assert.deepEqual(hashed.filter(name => name !== 'worker'), [], '网站主线程和发布进程不许自己算排版程序的版本号')
+    console.log('PASS 排版程序的版本号只在网站进程的旁线程里算，发布进程用传下来的')
   } finally {
     child?.kill('SIGKILL')
     rmSync(root, { recursive: true, force: true })
