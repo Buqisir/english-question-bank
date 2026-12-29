@@ -942,8 +942,40 @@ export const HOURLY_ROWS = hourlyLimit(process.env.OTTER_SENSE_HOURLY_ROWS, 10_0
 export const HOURLY_READS = hourlyLimit(process.env.OTTER_SENSE_HOURLY_READS, 20, 1, 'OTTER_SENSE_HOURLY_READS')
 export const CHUNK_PAPERS = 4
 const CHUNK_GAP_MS = 20_000
+const SMALL_CHUNK_ROWS = 100
+const SMALL_CHUNK_GAP_MS = 5_000
 // 两块之间等多久：至少 20 秒，并且按上一块的行数摊开，短时间内也不超过每小时上限（存储线程 12-22 21:28 PT 量到前几分钟折合 5 万行/小时）。
-export const chunkGapMs = (rows, hourly = HOURLY_ROWS) => Math.max(CHUNK_GAP_MS, Math.ceil(rows / hourly * HOUR_MS))
+// 能看到服务端状态时（small），上一块不到 100 行的只等 5 秒（指导验收、存储线程 12-29）。
+export const chunkGapMs = (rows, hourly = HOURLY_ROWS, small = false) =>
+  Math.max(small && rows <= SMALL_CHUNK_ROWS ? SMALL_CHUNK_GAP_MS : CHUNK_GAP_MS, Math.ceil(rows / hourly * HOUR_MS))
+// 服务端状态：OTTER_SENSE_STATE_CMD 是一条只读命令，参数是上一块写回的毫秒时刻，打印 { dirty, stallMs, errors }（待重算词条数、
+// 那以后最长的一次卡顿、那以后的 5xx 数）。每块发出前等上一块重算完（dirty 归 0），60 秒还没完就停。
+// 出过一次 5xx 或超过 1 秒的卡顿，这一趟剩下的都回到 20 秒。没配这条命令时照旧 20 秒、不查。
+const SETTLE_LIMIT_MS = 60_000
+export function createSettle({ command = process.env.OTTER_SENSE_STATE_CMD, pause = sleep, now = Date.now,
+  read = since => JSON.parse(execFileSync(command, [String(since)], { encoding: 'utf8', timeout: 45_000 })) } = {}) {
+  let small = Boolean(command)
+  return {
+    small: () => small,
+    async wait(since) {
+      if (!command) return
+      const started = now()
+      for (;;) {
+        const { dirty, stallMs, errors } = read(since)
+        if (![dirty, stallMs, errors].every(Number.isInteger)) throw new Error('服务端状态没读全，停')
+        if (small && (errors > 0 || stallMs > 1_000)) {
+          small = false
+          say(`上一块之后有 ${errors} 次 5xx、最长卡顿 ${stallMs} ms，剩下的块回到 20 秒间隔`)
+        }
+        if (dirty === 0) return
+        if (now() - started >= SETTLE_LIMIT_MS) throw new Error(`上一块写完 60 秒了还有 ${dirty} 个词条没重算完，停`)
+        await pause(3_000)
+      }
+    },
+  }
+}
+const settle = createSettle()
+let settledFor = 0
 const READ_GAP_MS = 5_000
 export const READ_SLOW_MS = 1_000
 const HOUR_MS = 3_600_000
@@ -1011,7 +1043,8 @@ async function waitWriteSlot(rows) {
     await waitQuietWindow()
     const lines = readLines(ledger)
     const last = lines.length ? Date.parse(lines.at(-1).at) : 0
-    const gap = chunkGapMs(lines.at(-1)?.rows ?? 0) - (Date.now() - last)
+    if (last && settledFor !== last && Date.now() - last < HOUR_MS) { await settle.wait(last); settledFor = last; continue }
+    const gap = chunkGapMs(lines.at(-1)?.rows ?? 0, HOURLY_ROWS, settle.small()) - (Date.now() - last)
     if (gap > 0) { await sleep(gap); continue }
     const used = rowsInLastHour(lines)
     if (used + rows > HOURLY_ROWS) { say(`滚动 1 小时已写 ${used} 行（上限 ${HOURLY_ROWS}），等 60 s`); await sleep(60_000); continue }
@@ -1034,7 +1067,11 @@ export async function writeBackConcentrated(source, rows,
   const sent = []
   const stopAt = (index, problem) => ({ accepted, rejected, kinds, problem, sent, unsent: chunks.slice(index + 1).flat() })
   for (const [index, chunk] of chunks.entries()) {
-    await waitSlot(chunk.length)
+    try {
+      await waitSlot(chunk.length)
+    } catch (error) {
+      return { ...stopAt(index, error.message), unsent: chunks.slice(index).flat() } // 上一块没重算完：这一块没发
+    }
     record(source, chunk)
     const started = Date.now()
     let result

@@ -1475,6 +1475,34 @@ print(json.dumps({'left': [r['s'] for r in rows if r and r['s'] in M], 'size': l
   assert.equal(rowsInLastHour(ledger, hourNow), 800, 'only the last 60 minutes count')
   assert.equal(chunkGapMs(500, 40_000), 45_000, 'a full chunk waits long enough to stay under the hourly limit even in a short window')
   assert.equal(chunkGapMs(10, 40_000), 20_000, 'small chunks still wait at least 20 seconds')
+  assert.equal(chunkGapMs(10, 40_000, true), 5_000, 'small chunks wait 5 seconds when the server state can be read')
+  assert.equal(chunkGapMs(101, 40_000, true), 20_000, 'larger chunks still wait 20 seconds')
+  assert.equal(chunkGapMs(100, 40_000, true), 9_000, 'small chunks stay under the hourly limit too')
+  {
+    const { createSettle } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+    let clock = 0
+    const settleWith = states => createSettle({ command: 'state', now: () => clock, pause: async ms => { clock += ms }, read: () => states.length > 1 ? states.shift() : states[0] })
+    assert.equal(createSettle({ command: undefined }).small(), false, 'without the state command the gap stays at 20 seconds')
+    const calm = settleWith([{ dirty: 3, stallMs: 0, errors: 0 }, { dirty: 0, stallMs: 200, errors: 0 }])
+    await calm.wait(1)
+    assert.equal(clock, 3_000, 'waits until the previous chunk is recomputed')
+    assert.equal(calm.small(), true)
+    for (const state of [{ dirty: 0, stallMs: 1_001, errors: 0 }, { dirty: 0, stallMs: 0, errors: 1 }]) {
+      const rough = settleWith([state])
+      await rough.wait(1)
+      assert.equal(rough.small(), false, 'one 5xx or a stall over a second: back to 20 seconds')
+    }
+    await assert.rejects(settleWith([{ dirty: 2, stallMs: 0, errors: 0 }]).wait(1), /没重算完/, 'stops when the recompute takes over a minute')
+    await assert.rejects(settleWith([{ dirty: 0 }]).wait(1), /没读全/)
+    // 等不到上一块重算完：已发的照常记账，没发的留着。
+    const { writeBackConcentrated } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+    const rows = 'abcdefgh'.split('').map(paperId => ({ paperId, blockKey: 'b', sentence: 0, start: 0, end: 1, senseId: 'w:x#s1' }))
+    let slots = 0
+    const stopped = await writeBackConcentrated('agent', rows, { record() {}, send: async (_source, chunk) => ({ accepted: chunk.length, rejected: [] }),
+      waitSlot: async () => { slots += 1; if (slots === 2) throw new Error('没重算完，停') } })
+    assert.deepEqual([stopped.sent.length, stopped.unsent.length, stopped.accepted], [4, 4, 4])
+    assert.match(stopped.problem, /没重算完/)
+  }
   assert.equal(readsInLastHour(ledger, hourNow), 2)
   // 撤下的同形混入义项（BUB-561）：判义不列、不写 sense-moves.json 的 moves 键。
   {
