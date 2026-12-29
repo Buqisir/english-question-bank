@@ -123,6 +123,15 @@ test('a repaired file is looked at from both ends', () => {
   // The old value where no table looks: in a new field, or inside a sentence.
   deepStrictEqual(wrong(REFERENCES, {}, { newDigest: old }), ['unregistered /newDigest'])
   deepStrictEqual(wrong(EVIDENCE, {}, { note: `read from ${old}` }), ['unregistered /note'])
+  // A sentence that quotes both: what the paper is called now, and the script as it was then heard.
+  const said = (paper, script) => ({ audit: { limits: ['', '', '', '', `sourceDigest=${paper}, transcriptDigest=${script}`] } })
+  deepStrictEqual(wrong(EVIDENCE, said(old, old), said(now, old)), [])
+  deepStrictEqual(wrong(EVIDENCE, said(old, scan), said(old, scan)), ['left /audit/limits/4#sourceDigest'])
+  deepStrictEqual(wrong(EVIDENCE, said(old, old), said(now, now)), ['moved /audit/limits/4'])
+  // `*` in the table is the path of the file that was read.
+  const files = value => ({ files: { 'materialization/a.json': { sha256: value } } })
+  deepStrictEqual(wrong(EVIDENCE, files(old), files(old)), [])
+  deepStrictEqual(wrong(EVIDENCE, files(old), files(now)), ['moved /files/materialization/a.json/sha256'])
   // A record of an earlier reading keeps what it read, and is not carried along by the same letters elsewhere.
   const heard = value => ({ segments: [{ transcriptSha256: value }] })
   deepStrictEqual(wrong(CHECK, heard(old), heard(old)), [])

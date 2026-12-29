@@ -13,6 +13,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { SOURCE_REFERENCES_FILE } from '../../server/paper-import/sourceReferences.mjs'
 import { JSON_FILES, parseFields } from '../loose-leaf/ownership-table.mjs'
+import { digestAt, recordsAt } from '../loose-leaf/kept-files.mjs'
 import { keptRule } from '../loose-leaf/pages.mjs'
 
 const MATERIALIZATION = 'materialization/nck1-source-materialization-v1.json'
@@ -103,12 +104,23 @@ export function followed(file, record, values) {
   return next
 }
 
+// A sentence in the evidence may quote several digests, `name=sha256:…`, and the table gives each a rule of its own:
+// `/audit/limits/4#sourceDigest` follows, whatever is said of the sentence itself.
+function pieces(file, value, keys, text) {
+  const rule = ruleAt(file, keys), place = `/${keys.join('/')}#`
+  const quoted = Object.keys(keptRule(file)?.follows ?? {}).filter(field => field.startsWith(place)).flatMap(field => {
+    const digest = digestAt(value, field), name = field.slice(place.length)
+    return digest ? [{ text: `${name}=${digest}`, rule: 'follows', name }] : []
+  })
+  return [...quoted, { text: quoted.reduce((rest, quote) => rest.replace(quote.text, ''), text), rule }]
+}
+
 /** What the tables say of one place in a bundle file: `follows`, `renew`, `stop`, `stays`, or null for a place nobody registered. */
 export function ruleAt(file, keys) {
   const kept = keptRule(file)
   if (kept) {
     const pointer = `/${keys.join('/')}`
-    return kept.follows?.[pointer] ? 'follows' : kept.records?.[pointer] ? 'stays' : null
+    return kept.follows?.[pointer] ? 'follows' : recordsAt(kept, pointer).length ? 'stays' : null
   }
   let node = trees[file], field = ''
   for (const key of keys) {
@@ -168,15 +180,14 @@ const hexOf = digest => digest.replace(/^sha256:/u, '')
 export function wrongFollows({ file, was, now, pairs }) {
   const changed = pairs.map(pair => pair.map(hexOf)).filter(([before, after]) => before !== after)
   const found = []
-  strings(now, (text, keys) => {
-    const rule = ruleAt(file, keys)
-    const say = wrong => found.push({ file, field: `/${keys.join('/')}`, wrong })
+  strings(now, (whole, keys) => pieces(file, now, keys, whole).forEach(({ text, rule, name }) => {
+    const say = wrong => found.push({ file, field: `/${keys.join('/')}${name ? `#${name}` : ''}`, wrong })
     if (changed.some(([before]) => text.includes(before))) { if (rule !== 'stays') say(rule ? 'left' : 'unregistered') }
     else if (rule === 'stays' || rule === 'stop') {
       const old = at(was, keys)
       if (typeof old === 'string' && changed.some(([before, after]) => old.includes(before) && text.includes(after))) say('moved')
     }
-  })
+  }))
   return found
 }
 

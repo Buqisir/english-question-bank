@@ -12,7 +12,7 @@ const byRecipe = computed => {
 // `/audit/limits/4#sourceDigest` is the digest that the sentence at `/audit/limits/4` quotes as `sourceDigest=sha256:…`.
 const quoteOf = name => /^(.*)#(\w+)$/u.exec(name)
 const nameIn = name => { const quote = quoteOf(name); return quote ? `${quote[2]}=` : `"${name.split('/').at(-1)}"` }
-function digestAt(value, name) {
+export function digestAt(value, name) {
   const quote = quoteOf(name)
   if (!quote) return readPointer(value, name)
   const text = readPointer(value, quote[1])
@@ -47,7 +47,7 @@ export function checkKeptFile(id, fields, file) {
 }
 
 // A `*` in a registered record stands for one key, which may be a file path with slashes of its own.
-function recordsAt({ records = {} }, pointer) {
+export function recordsAt({ records = {} }, pointer) {
   const name = Object.hasOwn(records, pointer) ? pointer : Object.keys(records).find(entry => { const [head, tail] = entry.split('*'); return tail !== undefined && pointer.length > head.length + tail.length && pointer.startsWith(head) && pointer.endsWith(tail) })
   return name === undefined ? [] : [records[name]].flat()
 }
