@@ -218,7 +218,7 @@ export function settleEntries(entries, { groups, quotesOf, printed }) {
     // A word from the Owner holds for the wording he saw.
     const agreed = owner && !marksOnly ? { ref: ownerRef, wording: changedWords(now, fixed)?.after ?? fixed } : entry.ownerFor ?? null
     if (agreed && entry.ownerFor?.ref === agreed.ref && !sameWords(entry.ownerFor.wording, agreed.wording)) return open(`Owner 在 ${ownerRef} 点头的是改成「${entry.ownerFor.wording}」，现在写的不同：重新问他，换上新的 owner 和 ownerRef；那条消息里本来就点过，就删掉 ownerFor`)
-    if (made && entry.anchor.of === `${now}\n${fixed}`) return allowed || entry.marksOnly ? { state: 'fixed', ownerFor: agreed, applied: entry.applied ?? (latest += 1) } : { state: 'to_undo', touches: [] }
+    if (made && entry.anchor.of === `${now}\n${fixed}`) return mayChange({ verdict, marksOnly: entry.marksOnly ?? marksOnly, owner }) ? { state: 'fixed', ownerFor: agreed, applied: entry.applied ?? (latest += 1) } : { state: 'to_undo', touches: [] }
     const { ref, done, fault } = locate(group.asked, at, before, after)
     if (fault) return open(fault)
     if (done && !allowed) return open('原卷印错又要动字母或词的，Owner 点头前不能改；已点头就把他的原话写进 owner，没有就把题面改回去；和别条说的是同一处就写 no_change')
@@ -231,7 +231,7 @@ export function settleEntries(entries, { groups, quotesOf, printed }) {
     if (first) return open(first.verdict === 'source_misprint' ? `这个词 ${first.id} 已经改过：合进那一条（now 照现在的原话，fixed 写最终的样子），这条写 no_change`
       : `这个词 ${first.id} 改过、正要改回原卷：先运行 after-proofread --redo-from spelling，再照那时的原话写`)
     // Its own earlier change of a letter still needs the Owner when only a mark is added now.
-    const marks = marksOnly && !(takesIn(entry) && !onlyMarks(place.anchor.before, place.anchor.after))
+    const marks = marksOnly && !place.met.some(correction => correction.ownerRef && !onlyMarks(correction.before, correction.after))
     return { state: mayChange({ verdict, marksOnly: marks, owner }) ? 'to_fix' : 'waiting', at: ref, marksOnly: marks, ownerFor: agreed, applied: null, anchor: place.anchor, touches: touches(group.asked, { now, fixed, at: ref }, quotesOf(group)) }
   }
   const settled = []
