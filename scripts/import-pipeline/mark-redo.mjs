@@ -9,6 +9,7 @@ import { NCK1_OCR_CONFIRMATION_FILE_NAME } from '../../server/paper-import/nck1O
 import { SOURCE_REFERENCE_FIGURE_DIRECTORY } from '../../server/paper-import/sourceReferenceImages.mjs'
 import { prepareSealedCandidate, pushPreparedCandidate } from './lecture-redo.mjs'
 import { finishRepair, rebindRecords, retainListeningReview, sameContent } from './lib-repair-finish.mjs'
+import { withoutConfirmation, writeMarks } from './repair-from-walk.mjs'
 import { hydratedEvidenceBase } from './review.mjs'
 
 const confirmationFile = `materialization/${NCK1_OCR_CONFIRMATION_FILE_NAME}`
@@ -111,15 +112,15 @@ function merge(work, sealed, base) {
     cpSync(sealed, bundle, { recursive: true, filter: source => source !== path.join(sealed, 'products') })
     const { confirmation, itemId, source } = editConfirmation(sealed, edit)
     deepStrictEqual([itemId, source], [edit.itemId, edit.source])
-    writeJson(path.join(bundle, confirmationFile), confirmation)
+    const marked = writeMarks(bundle, confirmation)
     const { identity: { sourceDigest, candidateDigest }, issues, files } = rebindRecords({ sealed, bundle, retainedListening: true })
     if (issues.length) throw new Error(issues[0].message)
     if (before.reviewedListening) retainListeningReview(bundle)
-    const mutable = [confirmationFile, ...files, LISTENING_REVIEW_FILE]
+    const mutable = [...marked, ...files, LISTENING_REVIEW_FILE]
     // 这里没有：排版放不下时重排、页底小标题挪页、页数核对、题目结构核对。
     const { manifest, projection: after } = finishRepair({ bundle, sealed, base, without: ['replan', 'headings', 'pages', 'structure'],
       change: { files: mutable, sourceKept: false, pdfs: 'all', lecturePdf: 'may come' } })
-    const content = sameContent(before, after, ['materialization', 'questions', 'answers', 'analysis'])
+    const content = sameContent(...[before, after].map(paper => ({ ...paper, materialization: withoutConfirmation(paper.materialization) })), ['materialization', 'questions', 'answers', 'analysis'])
     // Rebinding rewrites source references; their figures then rest beside them (BUB-493).
     const unchangedFiles = manifest.files.filter(file => !mutable.includes(file.path) && !file.path.startsWith('products/')
       && !file.path.startsWith(`${SOURCE_REFERENCE_FIGURE_DIRECTORY}/`))
