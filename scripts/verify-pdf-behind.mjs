@@ -235,7 +235,7 @@ try {
   const early = await finalize(follow, original.id)
   process.env.EQB_PDF_FOLLOWS = '0'
   const late = await publish(early)
-  assert.deepEqual([late.status, late.failure.failureCode], ['failed', 'PDF_FOLLOW_OFF'])
+  assert.deepEqual([late.status, late.failure?.failureCode], ['failed', 'PDF_FOLLOW_OFF'])
   ok('定稿以后把开关关了：不发，发布记成失败，不卡着发布位')
   assert.equal(currentDigest(), originalDigest)
   process.env.EQB_PDF_FOLLOWS = '1'

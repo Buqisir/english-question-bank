@@ -5867,6 +5867,10 @@ const OWN_DATABASE_FILE_MODULES = new Set([
   // Old code never opens it; without it the list is submitted again.
   'server/import-review/publishQueueStore.mjs',
   'server/import-review/changeSheetRows.mjs',
+  // Papers whose PDFs are still behind the text: one more table (pdf_follow) in the same publish-queue.sqlite (BUB-766).
+  // Old code never reads it. Undo: turn EQB_PDF_FOLLOWS off and drop the table; what is behind is read from the
+  // published papers, so the rows are written again.
+  'server/import-review/pdfFollow.mjs',
   // Paste-a-passage source finder (passage-locate.sqlite, F1): a sidecar rebuilt from published papers.
   'server/search/passageLocateIndex.mjs',
 ])
