@@ -20,6 +20,7 @@ export const MISPRINT_RULES = 'prompts/misprint-rules-v1.md'
 const RULES = readFileSync(new URL(`../../${MISPRINT_RULES}`, import.meta.url), 'utf8')
 const section = title => RULES.split(/^## /mu).find(part => part.startsWith(`${title}\n`)).slice(title.length).trim()
 export const UNREADABLE_WHAT = section('报什么')
+export const ERROR_KINDS = section('错误类型').split('、')
 
 // Every place an error may be in. `ref` names it: text, a stem as Q41, an option as Q41.A. The options of a
 // seven-choices bank belong to all its questions, so any of their ids will do.
@@ -76,7 +77,7 @@ export function addReports(entries, { group, reader, reports }) {
     if (same && page) same.page ??= page
     if (same) same.also.push({ id, reader, quote, problem, suggestion, confidence })
     else entries.push({ id, reader, groupId: group.groupId, section: group.asked.section, at, page, quote, problem, suggestion, confidence, also: [],
-      verdict: null, reason: null, now: null, fixed: null, origin: null, owner: null, ownerRef: null, applied: null })
+      verdict: null, reason: null, kind: null, now: null, fixed: null, origin: null, owner: null, ownerRef: null, applied: null })
   }
 }
 
@@ -197,6 +198,8 @@ export function settleEntries(entries, { groups, quotesOf, printed }) {
     if (!verdict) return open(null)
     if (!Object.hasOwn(UNREADABLE_VERDICTS, verdict)) return open(`verdict 只能写 ${Object.keys(UNREADABLE_VERDICTS).join('、')}`)
     if (typeof reason !== 'string' || !reason.trim()) return open('没写 reason')
+    // The ledger sorts by kind, and what is left as the writer's own is noted there too.
+    if (['source_misprint', 'author_level'].includes(verdict) && !ERROR_KINDS.includes(entry.kind)) return open(`kind（错误类型）从这些里选一个：${ERROR_KINDS.join('、')}`)
     // The change goes with the next review; until then the text still has it.
     if (made && verdict !== 'source_misprint') return { state: 'to_undo', touches: [] }
     if (['no_change', 'author_level'].includes(verdict)) {
@@ -293,6 +296,7 @@ export function unreadableStop(settled, { file, paperId, resume, sealed = false 
     return { message: `通读的人报了 ${open.length} 处原文读不通，逐条核对后在 ${file} 写 verdict 和 reason：`
       + `${Object.entries(UNREADABLE_VERDICTS).map(([key, text]) => `${key}（${text}）`).join('、')}。`
       + `归类照 ${MISPRINT_RULES}，不凭语感定。听力原文对录音稿，听力题目和笔试对原页图。\n`
+      + '原卷印错和水平的都要记进台账，写 kind（错误类型，名单在同一份准则里）；水平的 now 写原卷那几个词。'
       + '我们录错、原卷印错的还要写 now（现在的原话，前后带几个词）和 fixed（改成什么）；题干或选项里的短词还要写 at（如 Q41、Q41.A）。'
       + `原卷印错又要动字母或词的，先联网搜原句，把原文出处的链接写进 origin；找不到就写「${NO_ORIGIN}」。`
       + `写完重跑 ${resume}，它会说哪些现在就改、哪些等 Owner。\n${open.map(({ id, section, at, quote, problem, suggestion, confidence, also, fault }) =>
@@ -320,10 +324,23 @@ export const waitingFirst = settled => settled.filter(({ state, verdict }) => st
   .sort((left, right) => (originOf(right.origin) === NO_ORIGIN) - (originOf(left.origin) === NO_ORIGIN) || (right.touches?.length ?? 0) - (left.touches?.length ?? 0))
 
 const PLACES = value => value && value !== 'text' ? (value.includes('.') ? '选项' : '题干') : '原文'
-/** One line per printed slip changed and per place left as the writer wrote it, in the columns of the ledger. */
+/** One row per printed slip changed and per place left as the writer wrote it, as { column: value } of the ledger. */
 export const ledgerRows = (paper, settled) => settled
   // A verdict may have been written since the list was last read against the text.
   .filter(({ state, verdict }) => verdict === 'author_level' ? !['fixed', 'to_undo'].includes(state) : state === 'fixed' && verdict === 'source_misprint')
-  .map(({ state, section, at, quote, now, fixed, origin, reason, marksOnly, ownerRef }) => [paper, PLACES(at), `${section}${spot(at)}`, now ?? quote, state === 'fixed' ? fixed : '照原卷',
-    [reason, originOf(origin)].filter(Boolean).join('；'), state === 'fixed' ? '手滑' : '水平',
-    state !== 'fixed' ? '照原卷留' : marksOnly ? '已改（标点、空格、大小写直接改）' : `已改（Owner 点头：${ownerRef}）`].map(value => String(value).replace(/\s+/gu, ' ')).join('\t'))
+  .map(({ state, section, at, quote, kind, now, fixed, origin, reason, marksOnly, ownerRef }) => {
+    const changed = state === 'fixed'
+    return { 卷: paper, 哪里: PLACES(at), 位置: `${section}${spot(at)}`, 原卷印的: now ?? quote, 改成或线上现在: changed ? fixed : '照原卷',
+      '依据、外刊原文': [reason, originOf(origin)].filter(Boolean).join('；'), 手滑还是水平: changed ? '手滑' : '水平',
+      怎么处理: !changed ? '照原卷留' : marksOnly ? '已改（标点、空格、大小写直接改）' : `已改（Owner 点头：${ownerRef}）`, 错误类型: kind ?? '' }
+  })
+/** Those rows as lines for the ledger, in the order of its own header; what it has already is left out. */
+export function ledgerLines(rows, ledger) {
+  const [header, ...lines] = ledger.trimEnd().split(/\r?\n/u).map(line => line.split('\t'))
+  const missing = Object.keys(rows[0] ?? {}).filter(column => !header.includes(column))
+  if (missing.length) throw new Error(`台账表头里没有这几列：${missing.join('、')}`)
+  const tidy = value => String(value ?? '').replace(/\s+/gu, ' ').trim()
+  const same = ['卷', '位置', '原卷印的'], keyOf = valueOf => same.map(column => tidy(valueOf(column))).join('\t')
+  const had = new Set(lines.map(cells => keyOf(column => cells[header.indexOf(column)])))
+  return rows.filter(row => !had.has(keyOf(column => row[column]))).map(row => header.map(column => tidy(row[column])).join('\t'))
+}

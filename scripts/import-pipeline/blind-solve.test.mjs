@@ -355,8 +355,8 @@ test('what our proofreading got wrong and mere marks are fixed at once; a printe
   const source = agreed()
   reported(dir, state(source).need, [{ ...NOTE, quote: 'Visitors likes the garden' }, { ...NOTE, quote: 'the old building, it is quiet' }, { ...NOTE, quote: 'opens at nine every morning' }])
   state(source)
-  judge(dir, [{ verdict: 'source_misprint', now: 'Visitors likes the', fixed: 'Visitors like the', origin: '没找到出处' },
-    { verdict: 'source_misprint', now: 'building, it is', fixed: 'building; it is' }, { verdict: 'no_change' }])
+  judge(dir, [{ verdict: 'source_misprint', kind: '单复数', now: 'Visitors likes the', fixed: 'Visitors like the', origin: '没找到出处' },
+    { verdict: 'source_misprint', kind: '单复数', now: 'building, it is', fixed: 'building; it is' }, { verdict: 'no_change' }])
   const judged = state(source)
   assert.deepEqual(states(judged), ['waiting', 'to_fix', 'no_change'])
   const stop = unreadableStop(judged.unreadable, { file: 'F', paperId: paper, resume: 'R' })
@@ -388,7 +388,7 @@ test('a verdict that does not hold comes back with the reason', () => workspace(
   for (const [verdict, fault] of [[{ verdict: 'maybe' }, /verdict 只能写/u], [{ verdict: 'our_error', reason: ' ' }, /没写 reason/u],
     [{ verdict: 'our_error' }, /要写 now/u], [{ now: 'Visitor liked the', fixed: 'Visitors like the' }, /都不在现在的题面/u],
     [{ now: 'the', fixed: 'a' }, /不止一处/u], [{ now: 'the old building', fixed: 'the  old building' }, /写 no_change/u],
-    [{ verdict: 'source_misprint', now: 'Visitors likes', fixed: 'Visitors like' }, /联网搜原句/u], [{ origin: '网上看到过' }, /联网搜原句/u]]) {
+    [{ verdict: 'source_misprint', kind: '单复数', now: 'Visitors likes', fixed: 'Visitors like' }, /联网搜原句/u], [{ origin: '网上看到过' }, /联网搜原句/u]]) {
     judge(dir, [verdict])
     const [entry] = state(source).unreadable
     assert.equal(entry.state, 'open')
@@ -419,8 +419,8 @@ test('the marks and case of an option are put right like those of the text; its 
   const source = agreed()
   reported(dir, state(source).need, [{ ...NOTE, quote: 'At school.' }])
   state(source)
-  const now = 'At school.', cases = [[{ verdict: 'source_misprint', now, fixed: 'at school' }, 'to_fix'],
-    [{ verdict: 'our_error' }, 'to_fix'], [{ verdict: 'source_misprint', fixed: 'At schools.', origin: '没找到出处' }, 'waiting']]
+  const now = 'At school.', cases = [[{ verdict: 'source_misprint', kind: '单复数', now, fixed: 'at school' }, 'to_fix'],
+    [{ verdict: 'our_error' }, 'to_fix'], [{ verdict: 'source_misprint', kind: '单复数', fixed: 'At schools.', origin: '没找到出处' }, 'waiting']]
   for (const [verdict, expected] of cases) {
     judge(dir, [verdict])
     const [entry] = state(source).unreadable
@@ -451,7 +451,7 @@ test('short options are told apart by their place, not by the same letters elsew
   assert.match(fault, /不在 Q21\.A 里（那里现在是「Form」）/u)
   assert.deepEqual(run(short, null, '假如你是李华请写一封新给他吧。', { quote: '请写一封新给他吧' }, { verdict: 'our_error', now: '写一封新给他', fixed: '写一封信给他' }).slice(0, 2), ['to_fix', 'text'])
   // A verdict speaks of the option even though the passage has the corrected words.
-  const cased = ['In the Morning.', 'b', 'c', 'd'], change = { verdict: 'source_misprint', now: 'In the Morning', fixed: 'in the morning' }
+  const cased = ['In the Morning.', 'b', 'c', 'd'], change = { verdict: 'source_misprint', kind: '单复数', now: 'In the Morning', fixed: 'in the morning' }
   assert.deepEqual(run(cased, null, 'He came in the morning again.', { quote: 'In the Morning.', at: 'Q21.A' }, change).slice(0, 2), ['to_fix', 'Q21.A'])
   const twice = ['He go home.', 'She go home.', 'c', 'd']
   assert.match(run(twice, null, 'Nothing.', { quote: 'He go home.' }, { verdict: 'our_error', now: 'go home', fixed: 'goes home' })[2], /不止一处[^]*Q41\.A/u)

@@ -5,7 +5,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import path from 'node:path'
 import { solveProblems } from './lib-blind-solve.mjs'
 import { flat } from './lib-blind-solve-text.mjs'
-import { OWNER_BATCH, ledgerRows, waitingFirst, waitingLine } from './lib-unreadable.mjs'
+import { OWNER_BATCH, ledgerLines, ledgerRows, waitingFirst, waitingLine } from './lib-unreadable.mjs'
 
 const root = path.resolve(import.meta.dirname, '../..')
 const readJson = file => JSON.parse(readFileSync(file, 'utf8'))
@@ -37,8 +37,8 @@ if (command === 'check' && args.length === 2) {
   }
   if (!lines.length) console.log('没有等 Owner 的')
 } else if (command === 'ledger' && args.length === 2) {
-  const had = new Set(readFileSync(args[1], 'utf8').split('\n')), list = entries(args[0])
-  for (const row of ledgerRows(args[0], list).filter(row => !had.has(row))) console.log(row)
+  const list = entries(args[0])
+  for (const line of ledgerLines(ledgerRows(args[0], list), readFileSync(args[1], 'utf8'))) console.log(line)
   const waiting = waitingFirst(list).length
   if (waiting) console.error(`还有 ${waiting} 处等 Owner，他定了再跑一次`)
 } else {
