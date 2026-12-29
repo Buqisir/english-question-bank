@@ -12,7 +12,7 @@ import { printedOfficialEssays, reviewedEssays } from '../../server/paper-import
 import { reviewedTextEdits } from './lib-text-repair.mjs'
 import { advanceBlindSolve } from './lib-blind-solve.mjs'
 import { reviewFlags } from './lib-blind-solve-import.mjs'
-import { ledgerRows, unreadableStop, waitingFirst, waitingLine } from './lib-unreadable.mjs'
+import { ledgerLines, ledgerRows, unreadableStop, waitingFirst, waitingLine } from './lib-unreadable.mjs'
 import { listeningSourceTurns } from './lib-listening-segment-rule.mjs'
 
 const at = (text, flag) => findSourceFlagTargets([{ before: text }], flag).flatMap(hit => hit.at)
@@ -987,7 +987,7 @@ function listWorkspace(groups, run) {
     // Writes verdicts and gives back the list as settled.
     judge(...verdicts) {
       save('fast/unreadable.json', { entries: verdicts.map((verdict, index) => ({ id: `e${index}`, reader: '校对', groupId: 'g:reading', section: 'reading', at: null, page: null, quote: 'q', problem: 'p', suggestion: 's', confidence: 'high',
-        also: [], verdict: 'source_misprint', reason: '印错', origin: '没找到出处', owner: null, ownerRef: null, applied: null, ...verdict })) })
+        also: [], verdict: 'source_misprint', kind: '单复数', reason: '印错', origin: '没找到出处', owner: null, ownerRef: null, applied: null, ...verdict })) })
       return paper.settle()
     },
     body: () => paper.now.groups[0].blocks.map(({ content }) => content.map(item => item.text ?? '__').join('')),
@@ -1020,7 +1020,7 @@ test('proofreaders only report printed words: they reach the list, and come back
   assert.deepEqual(held.map(({ pointer }) => pointer), ['/groups/0/blocks/0/content/0/text', '/groups/1/blocks/0/content/2/text', '/groups/2/blocks/0/content/0/text', '/groups/2/writingTask/officialModelAnswer'])
   assert.deepEqual(paper.settle(held).map(({ section, state }) => [section, state]), [['reading', 'open'], ['grammar-fill', 'open'], ['application-writing', 'open'], ['范文', 'open']])
 
-  const list = paper.read('fast/unreadable.json').entries, judged = { verdict: 'source_misprint', reason: '印错', origin: '没找到出处' }
+  const list = paper.read('fast/unreadable.json').entries, judged = { verdict: 'source_misprint', kind: '单复数', reason: '印错', origin: '没找到出处' }
   const verdicts = [{ now: 'boy improves', fixed: 'boy improve' }, { now: '(biuld) by', fixed: '(build) by' }, { now: 'your freind', fixed: 'your friend' }, { now: 'am glade', fixed: 'am glad' }]
   list.forEach((entry, index) => Object.assign(entry, judged, verdicts[index]))
   const extra = (id, at, now, fixed, more = {}) => ({ ...list[0], id, at, now, fixed, also: [], ...more })
@@ -1038,10 +1038,14 @@ test('proofreaders only report printed words: they reach the list, and come back
     ['The boy improve form day to day. He is glad.', 'Every improves here is his.', 'Who improves?', 'from the boy'], 'each only in its own place')
   assert.deepEqual([grammar.blocks[0].content[2].text, grammar.questions[0].prompt], [' (build) by hand.', 'build'])
   assert.deepEqual([writing.blocks[0].content[0].text, writing.writingTask.material[0], writing.writingTask.officialModelAnswer], ['Write to your friend Peter.', 'Write to your friend Peter.', 'Dear Peter, I am glad to write.'])
-  const done = paper.settle(), rows = ledgerRows('某卷', done).map(row => row.split('\t'))
+  const done = paper.settle(), header = '卷\t哪里\t位置\t原卷印的\t改成或线上现在\t依据、外刊原文\t手滑还是水平\t怎么处理\t错误类型'
+  const lines = ledgerLines(ledgerRows('某卷', done), `${header}\n`), rows = lines.map(row => row.split('\t'))
   assert.deepEqual(stateOf(done), ['fixed', 'fixed', 'fixed', 'fixed', 'fixed', 'fixed', 'author_level'])
-  assert.ok(rows.every(row => row.length === 8))
-  assert.deepEqual([rows[4], rows[5].slice(6), rows[6].slice(3)], [['某卷', '选项', 'reading Q21.A', 'form', 'from', '印错；没找到出处', '手滑', '已改（Owner 点头：cmsg_1）'],
+  assert.ok(rows.every(row => row.length === 9 && row[8] === '单复数'))
+  assert.deepEqual(ledgerLines(ledgerRows('某卷', done), `${header}\n${lines.slice(1).join('\n')}\n`), [lines[0]], 'a row it has is not written twice')
+  assert.throws(() => ledgerLines(ledgerRows('某卷', done), '卷\t位置\n'), /表头里没有/u)
+  assert.match(paper.judge({ ...done[6], kind: null })[0].fault, /错误类型/u)
+  assert.deepEqual([rows[4], rows[5].slice(6, 8), rows[6].slice(3, 8)], [['某卷', '选项', 'reading Q21.A', 'form', 'from', '印错；没找到出处', '手滑', '已改（Owner 点头：cmsg_1）', '单复数'],
     ['手滑', '已改（标点、空格、大小写直接改）'], ['is his', '照原卷', '出题人水平；没找到出处', '水平', '照原卷留']])
 }))
 

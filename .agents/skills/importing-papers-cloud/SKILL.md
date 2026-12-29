@@ -87,7 +87,9 @@ cat imports/ocr-proofread/<id>/fast/next.json
 - `source_misprint`（原卷印错，是手滑）：也写 `now`、`fixed`。底稿照原页不动，程序把能改的写进 `source-flags/unreadable.json`，重跑时改。同一个词上只能有一条，挨着的另写一条。
   标点、空格、大小写直接改。动字母或词的先联网搜原句，出处链接写进 `origin`，找不到写「没找到出处」；等 Owner 点头后把他的原话写进 `owner`、那条消息的编号写进 `ownerRef`。
 - `author_level`（出题人或改编者的水平）：照原卷留，写原因；`now` 写原卷那几个词，台账要用。
-- `no_change`（不是错，报错了）：写原因。
+- `no_change`（不是错，报错了）：写原因，不进台账。确实有毛病、只是不改的，写 `author_level`，不写这个。
+
+`source_misprint` 和 `author_level` 都要写 `kind`（错误类型），从准则最后那份名单里选。
 
 题干或选项里的短词，`at` 写它在哪（题干 `Q41`，选项 `Q41.A`，正文 `text`），免得和别处同样的字混。
 范文里动了字母或词的，还要照 `docs/import/droid-fast-path.md` 写 `source-reference-text-corrections.json`。
