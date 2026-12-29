@@ -124,12 +124,12 @@ async function prepare({ paper, revision, edits, analysis, 'analysis-dir': analy
   }
   cpSync(sealed, bundle, { recursive: true, force: false, errorOnExist: true })
   if (recordingCheck) copyFileSync(recordingCheck, path.join(bundle, LISTENING_RECORDING_CHECK_FILE))
+  const lectures = analysisDir ? readdirSync(analysisDir) : []
   if (analysisDir) {
     if (!lstatSync(bundle).isDirectory()) throw new Error('讲评覆盖必须在副本目录内进行')
     const allowed = new Set(NCK1_STAGED_ANALYSIS_FILES.map(({ path }) => path))
-    const names = readdirSync(analysisDir)
-    if (!names.length) throw new Error('--analysis-dir 不能为空目录')
-    for (const name of names) {
+    if (!lectures.length) throw new Error('--analysis-dir 不能为空目录')
+    for (const name of lectures) {
       if (!allowed.has(name) || !base.manifest.files.some(file => file.path === name)
         || !lstatSync(path.join(analysisDir, name)).isFile()) {
         throw new Error(`只接受封存基线已有的非听力讲评文件：${name}`)
@@ -138,7 +138,7 @@ async function prepare({ paper, revision, edits, analysis, 'analysis-dir': analy
         throw new Error(`待覆盖讲评必须是副本目录内的普通文件：${name}`)
       }
     }
-    for (const name of names) {
+    for (const name of lectures) {
       copyFileSync(path.join(analysisDir, name), path.join(bundle, name))
     }
   }
@@ -170,7 +170,7 @@ async function prepare({ paper, revision, edits, analysis, 'analysis-dir': analy
   writeJson(spellingPath, spelling)
   const loaded = loadNck1ReviewSource(bundle)
   deepStrictEqual(transcriptText(loaded.materialization), transcriptText(before.materialization))
-  const { identity: { sourceDigest, candidateDigest }, issues } = rebindRecords({ sealed, bundle, retainedListening: true })
+  const { identity: { sourceDigest, candidateDigest }, issues, files } = rebindRecords({ sealed, bundle, retainedListening: true })
   if (issues.length) throw new Error(issues[0].message)
   retainListeningReview(bundle)
   const review = readJson(path.join(bundle, LISTENING_REVIEW_FILE))
@@ -188,9 +188,9 @@ async function prepare({ paper, revision, edits, analysis, 'analysis-dir': analy
   const listeningIn = directory => path.join(directory, LISTENING_STAGED_ANALYSIS_FILE_NAME)
   let keptWording = []
   if (existsSync(listeningIn(bundle))) {
-    const lectures = [sealed, bundle].map(directory => readJson(listeningIn(directory)))
-    assertTranslationsKept(...lectures)
-    keptWording = assertNoOldWording(...lectures, listeningOptionTexts(loaded.materialization), oldWording ? readJson(oldWording) : [])
+    const versions = [sealed, bundle].map(directory => readJson(listeningIn(directory)))
+    assertTranslationsKept(...versions)
+    keptWording = assertNoOldWording(...versions, listeningOptionTexts(loaded.materialization), oldWording ? readJson(oldWording) : [])
     if (keptWording.length) writeJson(path.join(work, 'kept-old-wording.json'), keptWording)
   } else if (oldWording) throw new Error('这份卷没有听力讲评，用不上 --old-wording')
   // Beside the work folder, which each run starts empty: reasons and what the engines heard are kept.
@@ -198,9 +198,9 @@ async function prepare({ paper, revision, edits, analysis, 'analysis-dir': analy
   const compared = await refreshRecordingCheck({ paperDir: bundle, work: checkDir, base: evidenceBase, log: line => console.error(line) })
   if (compared.open.length) throw new Error(openMessage(compared.open, checkDir))
   if (existsSync(path.join(bundle, 'products'))) renameSync(path.join(bundle, 'products'), path.join(work, 'previous-products'))
-  // 这里没有：动了不该动的文件会停、PDF 款式和页数核对、页底小标题挪页、题目结构核对。
-  const { manifest, projection, replanned } = finishRepair({ bundle, sealed, base, without: ['files', 'editions', 'pages', 'headings', 'structure'],
-    change: { sourceKept: false, pdfs: 'all' } })
+  // 这里没有：PDF 款式和页数核对、页底小标题挪页、题目结构核对。
+  const { manifest, projection, replanned } = finishRepair({ bundle, sealed, base, without: ['editions', 'pages', 'headings', 'structure'],
+    change: { files: [...files, ...lectures, SPELLING_REVIEW_FILE, LISTENING_REVIEW_FILE, LISTENING_STAGED_ANALYSIS_FILE_NAME, LISTENING_RECORDING_CHECK_FILE], sourceKept: false, pdfs: 'all' } })
   if (replanned.length) console.log(`这几款原来的手工排版放不下了，改用自动排版：${replanned.join('、')}`)
   sameContent(before, projection, ['listeningGroups', 'answers', 'questions'])
   writeJson(path.join(work, 'manifest.json'), manifest)
