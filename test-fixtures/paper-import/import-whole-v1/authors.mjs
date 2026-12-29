@@ -34,11 +34,11 @@ export function confirmTranscript(shop, text = {}) {
 }
 
 const KEYWORDS = ['图书馆', '花园', '候鸟', '净水工具', '学习技巧', '拾物归还']
-/** Round two: summaries with keywords, search metadata and the listening lecture. */
+/** Round two: summaries with keywords (nobody finds a print error), search metadata and the listening lecture. */
 export function writeRoundTwo(shop) {
   for (let part = 1; existsSync(path.join(shop.fast, `summaries-parts/request-${part}.json`)); part++) {
     const { groups, gistGroups } = read(path.join(shop.fast, `summaries-parts/request-${part}.json`))
-    hand(shop, `summaries-parts/part-${part}.json`, { groups: groups.map(({ groupId, targets }) => ({ groupId, paragraphs: targets.map(({ paragraphId }, index) => ({ paragraphId, summary: `第${index + 1}段讲了一件具体的事。` })) })),
+    hand(shop, `summaries-parts/part-${part}.json`, { unreadable: [], groups: groups.map(({ groupId, targets }) => ({ groupId, paragraphs: targets.map(({ paragraphId }, index) => ({ paragraphId, summary: `第${index + 1}段讲了一件具体的事。` })) })),
       groupNotes: [...groups.map(({ groupId }) => ({ groupId, keywords: KEYWORDS })), ...gistGroups.map(({ groupId }) => ({ groupId, keywords: KEYWORDS, gist: '李华给朋友写邮件，告知聚会时间并邀请新成员参加。' }))] })
   }
   const { binding } = read(path.join(shop.fast, 'search-metadata-request.json'))
@@ -79,7 +79,7 @@ export function solve(shop, attempt = 'a', wrong = []) {
   const { answers, listening } = material(shop)
   const official = new Map([...answers.map(({ canonicalNumber, value }) => [`Q${canonicalNumber}`, value]), ...(listening.answers ?? []).map(({ canonicalNumber, value }) => [`L${canonicalNumber}`, value])])
   const { groups } = read(path.join(shop.fast, `blind-solve/${attempt}/questions.json`))
-  hand(shop, `blind-solve/${attempt}/answers.json`, { answers: groups.flatMap(({ text, questions }) => questions.map(({ id }) => ({ id, answer: wrong.includes(id) ? 'ABC'.replace(official.get(id), '')[0] : official.get(id),
+  hand(shop, `blind-solve/${attempt}/answers.json`, { unreadable: [], answers: groups.flatMap(({ text, questions }) => questions.map(({ id }) => ({ id, answer: wrong.includes(id) ? 'ABC'.replace(official.get(id), '')[0] : official.get(id),
     quote: text.slice(0, 20), confidence: 'high', why: '原文写明了这一点。' }))) })
 }
 
