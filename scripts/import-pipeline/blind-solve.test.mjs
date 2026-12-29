@@ -5,8 +5,9 @@ import path from 'node:path'
 import test from 'node:test'
 import { digestJson } from '../../shared/paper-canonical/stable.mjs'
 import { answerKeyAccepts } from './lib-answer-key-comparison.mjs'
-import { BLIND_SOLVE_FILE, advanceBlindSolve, assertBlind, blindSolveGroups, readBlindSolve, solveProblems, solvePrompt, solveRequest } from './lib-blind-solve.mjs'
+import { BLIND_SOLVE_FILE, advanceBlindSolve, assertBlind, blindSolveGroups, readBlindSolve, solveProblems, solvePrompt, solveRequest, summaryTextProof } from './lib-blind-solve.mjs'
 import { blindSolveSentence, blindSolveStop, blindSolveSummary, blindSolveWorker, runBlindSolve } from './lib-blind-solve-import.mjs'
+import { onlyMarks, unreadableStop } from './lib-unreadable.mjs'
 
 const paper = 'paper-mock-blind'
 const text = value => ({ kind: 'text', text: value })
@@ -44,7 +45,7 @@ function materialization() {
 const CORRECT = { L1: 'B', Q21: 'A', Q56: 'featuring', Q57: 'a', Q60: 'are redesigned', Q63: 'which' }
 function solve(request, answers = CORRECT) {
   return { answers: request.groups.flatMap(group => group.questions.map(({ id }) =>
-    ({ id, answer: answers[id], quote: group.text.slice(0, 20), confidence: 'high', why: '依据原文' }))) }
+    ({ id, answer: answers[id], quote: group.text.slice(0, 20), confidence: 'high', why: '依据原文' }))), unreadable: [] }
 }
 
 function workspace(run) {
@@ -141,7 +142,7 @@ test('reported print errors need a verbatim quote, and only the solver check ask
   assert.deepEqual(check([note]), [])
   assert.match(check(undefined).join(), /缺少 unreadable/u)
   assert.match(check([{ ...note, quote: 'never said in the text', problem: '' }]).join('\n'), /第 1 条 的 quote[^]*没写 problem/u)
-  assert.deepEqual(solveProblems(request, answered), [])
+  assert.deepEqual(solveProblems(request, { answers: answered.answers }), [])
 })
 
 test('one acceptable answer matches a key that lists several', () => {
@@ -161,8 +162,7 @@ test('known misprints survive both passes and hold the paper until the Owner ans
   assert.deepEqual(asked.groups.map(group => group.questions.length), [4], 'the whole group, not only the disputed blanks')
   const prompt = need => solvePrompt('Q', 'A') === blindSolveWorker(need).prompt.replaceAll(path.relative(process.cwd(), need.request), 'Q').replaceAll(path.relative(process.cwd(), need.answers), 'A')
   assert.ok(prompt(first) && prompt(again), 'both rounds read the same instructions')
-  assert.equal(blindSolveWorker(first).tier, 'medium')
-  assert.equal(blindSolveWorker(again).tier, 'strong')
+  assert.deepEqual([blindSolveWorker(first), blindSolveWorker(again)].map(({ tier, effort }) => [tier, effort]), [['strong', 'medium'], ['strong', undefined]])
   answer(again)
 
   const { need, document } = state()
@@ -309,6 +309,156 @@ test('files written under the exact text keep their attempts and the verdicts of
   assert.equal(readBlindSolve(dir, { materialization: source }).state, 'settled')
 }))
 
+// ---------- print errors reported on the way (BUB-754) ----------
+
+const NOTE = { problem: '不通', suggestion: '改正', confidence: 'high' }
+// A paper whose key the solver agrees with, so every question asked again is asked for the text alone.
+const agreed = (edit = () => {}) => {
+  const source = materialization()
+  for (const entry of source.answers) entry.value = CORRECT[`Q${entry.canonicalNumber}`] ?? entry.value
+  source.groups[0].blocks.unshift(paragraph(text('Visitors likes the garden behind the old building, it is quiet.')))
+  source.groups[2].blocks.push(paragraph(text('Last week I visit the farm with my class.')))
+  edit(source)
+  return source
+}
+const put = (source, from, to) => {
+  const value = JSON.stringify(source)
+  assert.ok(value.includes(from), from)
+  Object.assign(source, JSON.parse(value.replace(from, () => to)))
+}
+const reported = (dir, need, unreadable) => writeFileSync(need.answers, JSON.stringify({ ...solve(JSON.parse(readFileSync(need.request, 'utf8'))), unreadable }))
+const judge = (dir, verdicts) => {
+  const file = path.join(dir, 'fast/unreadable.json'), list = JSON.parse(readFileSync(file, 'utf8'))
+  list.entries.forEach((entry, index) => Object.assign(entry, { reason: '对过原页' }, verdicts[index]))
+  writeFileSync(file, JSON.stringify(list))
+}
+const states = result => result.unreadable.map(({ state }) => state)
+
+test('reports become one list: read twice they add nothing, two readers of one place share an entry', () => workspace(({ dir, state }) => {
+  const source = agreed()
+  assert.equal(state(source).unreadable, null, 'nobody has reported yet')
+  reported(dir, state(source).need, [{ ...NOTE, quote: 'Visitors likes the garden' }, { ...NOTE, quote: 'the old building, it is quiet' }])
+  assert.deepEqual(states(state(source)), ['open', 'open'])
+  assert.equal(state(source).unreadable.length, 2)
+  const writer = { reader: '摘要 1', reports: [{ ...NOTE, quote: 'Last week I visit the farm' }] }
+  const withWriter = () => advanceBlindSolve({ dir: path.join(dir, 'fast'), resultFile: path.join(dir, BLIND_SOLVE_FILE), materialization: source, writingReports: [writer, { ...writer, reader: '摘要 2' }] })
+  withWriter()
+  const { unreadable, need } = withWriter()
+  assert.equal(need, null, 'reports never hold the solving')
+  assert.deepEqual(unreadable.map(({ section, also }) => [section, also.length]), [['reading', 0], ['reading', 0], ['application-writing', 1]])
+  const stop = unreadableStop(unreadable, { file: 'F', paperId: paper, resume: 'R' })
+  assert.match(stop.message, /3 处原文读不通[^]*对录音稿[^]*对原页图/u)
+  assert.equal(stop.details.writeTo, 'F')
+}))
+
+test('what our proofreading got wrong and mere marks are fixed at once; a printed word waits and holds nothing', () => workspace(({ dir, state }) => {
+  const source = agreed()
+  reported(dir, state(source).need, [{ ...NOTE, quote: 'Visitors likes the garden' }, { ...NOTE, quote: 'the old building, it is quiet' }, { ...NOTE, quote: 'opens at nine every morning' }])
+  state(source)
+  judge(dir, [{ verdict: 'source_misprint', now: 'Visitors likes the', fixed: 'Visitors like the', origin: '没找到出处' },
+    { verdict: 'source_misprint', now: 'building, it is', fixed: 'building; it is' }, { verdict: 'no_change' }])
+  const judged = state(source)
+  assert.deepEqual(states(judged), ['waiting', 'to_fix', 'no_change'])
+  const stop = unreadableStop(judged.unreadable, { file: 'F', paperId: paper, resume: 'R' })
+  assert.match(stop.message, /1 处现在就改[^]*building, it is → building; it is/u)
+  assert.doesNotMatch(stop.message, /Visitors like the/u)
+
+  const fixed = agreed(value => put(value, 'building, it is', 'building; it is'))
+  const after = state(fixed)
+  assert.deepEqual(states(after), ['waiting', 'fixed', 'no_change'])
+  assert.equal(unreadableStop(after.unreadable, {}), null)
+  assert.equal(after.need, null, 'the recorded comma re-asks nothing')
+  assert.equal(readBlindSolve(dir, { materialization: fixed }).state, 'settled')
+  assert.deepEqual(after.document.unreadable.counts, { reported: 3, ourError: 0, sourceMisprint: 2, noChange: 1, fixed: 1, waiting: 1, unfinished: 0 })
+  assert.match(blindSolveSentence(readBlindSolve(dir, { materialization: fixed })), /原卷印错 2 处（其中 1 处要动字母或词，等 Owner 点头）[^]*Visitors likes the → Visitors like the（对过原页；没找到出处，改法是推断）/u)
+
+  // The printed word may not be changed before the Owner agrees, and may after.
+  const eager = agreed(value => { put(value, 'building, it is', 'building; it is'); put(value, 'Visitors likes', 'Visitors like') })
+  assert.match(state(eager).unreadable[0].fault, /Owner 点头前不能改/u)
+  judge(dir, [{ owner: '都改' }, {}, {}])
+  const allowed = state(eager)
+  assert.deepEqual(states(allowed), ['fixed', 'fixed', 'no_change'])
+  assert.equal(allowed.need.round, 'first', 'an answer rests on that line')
+}))
+
+test('a verdict that does not hold comes back with the reason', () => workspace(({ dir, state }) => {
+  const source = agreed()
+  reported(dir, state(source).need, [{ ...NOTE, quote: 'Visitors likes the garden' }])
+  state(source)
+  for (const [verdict, fault] of [[{ verdict: 'maybe' }, /verdict 只能写/u], [{ verdict: 'our_error', reason: ' ' }, /没写 reason/u],
+    [{ verdict: 'our_error' }, /要写 now/u], [{ now: 'Visitor liked the', fixed: 'Visitors like the' }, /都不在现在的题面/u],
+    [{ now: 'the', fixed: 'a' }, /不止一处/u], [{ now: 'the old building', fixed: 'the  old building' }, /写 no_change/u],
+    [{ verdict: 'source_misprint', now: 'Visitors likes', fixed: 'Visitors like' }, /联网搜原句/u], [{ origin: '网上看到过' }, /联网搜原句/u]]) {
+    judge(dir, [verdict])
+    const [entry] = state(source).unreadable
+    assert.equal(entry.state, 'open')
+    assert.match(entry.fault, fault)
+  }
+}))
+
+test('a correction beside a blank, in a stem, an option or a quoted line is asked again, and so is a change nobody recorded', () => {
+  const run = (report, change, edit, extra = () => {}) => workspace(({ dir, state }) => {
+    const source = agreed()
+    reported(dir, state(source).need, [{ ...NOTE, quote: report }])
+    state(source)
+    judge(dir, [{ verdict: 'our_error', now: change[0], fixed: change[1] }])
+    const [entry] = state(source).unreadable
+    assert.equal(entry.state, 'to_fix')
+    const { need } = state(agreed(value => { put(value, ...edit); extra(value) }))
+    return [entry.touches, need && JSON.parse(readFileSync(need.request, 'utf8')).groups.map(({ section }) => section)]
+  })
+  const same = pair => [pair, pair]
+  assert.deepEqual(run('museum opens at nine every', ...same(['at nine every', 'at nine each'])), [[], null])
+  assert.deepEqual(run('Visitors likes the garden', ...same(['Visitors likes', 'Visitors like'])), [['Q21 的依据'], ['reading']])
+  assert.deepEqual(run('When does it open?', ...same(['does it open', 'did it open'])), [['题干'], ['reading']])
+  assert.deepEqual(run('They launched a collection', ['a collection', 'the collection'], ['a collection', 'the collection'])[1], ['grammar-fill'])
+  assert.deepEqual(run('museum opens at nine every', ['at nine every', 'at nine each'], ['at nine every', 'at nine each'], value => put(value, 'Ten dollars', 'Two dollars')), [[], ['reading']])
+})
+
+test('an option keeps the marks and case it was printed with; our own slip in it is still put right', () => workspace(({ dir, state }) => {
+  const source = agreed()
+  reported(dir, state(source).need, [{ ...NOTE, quote: 'At school.' }])
+  state(source)
+  const now = 'At school.', cases = [[{ verdict: 'source_misprint', now, fixed: 'at school' }, 'open', /选项里原卷就这样印/u],
+    [{ verdict: 'our_error' }, 'to_fix', null], [{ verdict: 'source_misprint', fixed: 'At schools.', origin: '没找到出处' }, 'waiting', null]]
+  for (const [verdict, expected, fault] of cases) {
+    judge(dir, [verdict])
+    const [entry] = state(source).unreadable
+    assert.equal(entry.state, expected)
+    if (fault) assert.match(entry.fault, fault)
+    else assert.deepEqual(entry.touches, ['选项'])
+  }
+}))
+
+test('marks inside a number or a word count as a change of the word', () => {
+  for (const [now, fixed, marks] of [['home,he said', 'Home. He said', true], ['well known', 'well-known', true], ['costs 2.45', 'costs 245', false],
+    ['its own', "it's own", false], ['at 7:30', 'at 7.30', false], ['like', 'likes', false]]) assert.equal(onlyMarks(now, fixed), marks, now)
+})
+
+test('a summary stands on the wording it was written over, or on that wording with recorded corrections undone', () => {
+  const written = summaryTextProof(agreed()).texts['g:reading-a']
+  const entry = { groupId: 'g:reading-a', now: 'Visitors likes', fixed: 'Visitors like', applied: 1 }
+  const like = agreed(value => put(value, 'Visitors likes', 'Visitors like'))
+  assert.equal(summaryTextProof(agreed()).stands('g:reading-a', written), true)
+  assert.equal(summaryTextProof(like).stands('g:reading-a', written), false)
+  assert.equal(summaryTextProof(like, [entry]).stands('g:reading-a', written), true)
+  put(like, 'When does it open', 'When did it open')
+  assert.equal(summaryTextProof(like, [entry, { ...entry, now: 'When does it', fixed: 'When did it', applied: 2 }]).stands('g:reading-a', written), true, 'a stem is not summarised')
+  put(like, 'Ten dollars', 'Two dollars')
+  assert.equal(summaryTextProof(like, [entry]).stands('g:reading-a', written), false)
+})
+
+test('answers to a request written before the list was asked for are taken without it', () => workspace(({ dir, state }) => {
+  const source = agreed(), { need } = state(source)
+  const keys = path.join(dir, 'fast/request-keys.json'), { asksUnreadable, ...old } = JSON.parse(readFileSync(keys, 'utf8'))
+  assert.deepEqual(asksUnreadable, { first: true })
+  reported(dir, need, undefined)
+  assert.equal(state(source).need.type, 'repair')
+  writeFileSync(keys, JSON.stringify(old))
+  const result = state(source)
+  assert.deepEqual([result.need, result.unreadable, result.document.unreadable], [null, null, null])
+}))
+
 test('a malformed answer file goes back to its writer', () => workspace(({ state, answer }) => {
   const { need } = state()
   answer(need, { ...CORRECT, L1: 'D' })
@@ -335,7 +485,7 @@ test('a sealed Review workspace is solved, held and reported from its own files'
   assert.equal(need.type, 'solve')
   assert.equal(document.status, 'unsolved')
   const stop = blindSolveStop({ need }, { resume: 'x', localPreview: true })
-  assert.equal(stop.details.worker.tier, 'medium')
+  assert.equal(stop.details.worker.effort, 'medium')
   // Answer with the official key itself, which the request must not contain.
   const official = new Map(document.questions.map(row => [row.id, row.effectiveAnswer.split('##')[0]]))
   writeFileSync(need.answers, JSON.stringify(solve(JSON.parse(readFileSync(need.request, 'utf8')), Object.fromEntries(official))))

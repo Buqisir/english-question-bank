@@ -9,9 +9,12 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from '
 import path from 'node:path'
 import { digestJson } from '../../shared/paper-canonical/stable.mjs'
 import { answerKeyAccepts } from './lib-answer-key-comparison.mjs'
+import { flat, typographic } from './lib-blind-solve-text.mjs'
+import { UNREADABLE_WHAT, addReports, earlierTexts, groupOfQuote, settleEntries, UNREADABLE_VERDICTS, unreadableCounts, unreadableProblems } from './lib-unreadable.mjs'
 
 export const BLIND_SOLVE_SCHEMA = 'blind-solve-v1'
 export const BLIND_SOLVE_FILE = 'signals/blind-solve.json'
+export const UNREADABLE_FILE = 'unreadable.json'
 const REQUEST_SCHEMA = 'solve-request-v1'
 const FAMILIES = new Set(['reading', 'seven-choices', 'cloze', 'grammar-fill'])
 export const VERDICTS = Object.freeze({
@@ -37,12 +40,6 @@ const pictureMark = image => `[图${image ? `：${image}` : '（未提供）'}]`
 const withoutPaths = asked => JSON.parse(JSON.stringify(asked), (_, value) =>
   typeof value === 'string' ? value.replace(/\[图[：（][^\]]*\]/gu, '[图]') : value)
 
-// Glyphs and spacing a repair may tidy without changing the question (2026-12-24, BUB-626: two dashes made
-// a whole paper stale). The marks themselves stay, for a comma or a full stop decides what a blank can take;
-// so do the line breaks, for a stem may ask about "Paragraph 2".
-const plainGlyphs = value => value.replace(/[‘’`]/gu, "'").replace(/[“”]/gu, '"').replace(/[‐-―−-]+/gu, '-')
-const typographic = asked => JSON.parse(JSON.stringify(asked), (_, value) => typeof value === 'string'
-  ? plainGlyphs(value).replace(/[^\S\n]+/gu, ' ').replace(/ ?([-\n]) ?/gu, '$1').replace(/ ([,.;:!?)])/gu, '$1').trim() : value)
 const askedDigest = asked => digestJson(typographic(asked))
 
 function blockLines(block, blanks, images) {
@@ -79,7 +76,8 @@ export function blindSolveGroups(materialization, { images = () => null } = {}) 
     const asked = { section, text, ...(options ? { options } : {}), questions }
     const key = shown => digestJson({ asked: shown, pictures: pictures.map(mediaId => media.get(mediaId) ?? null) })
     // Files written before 2026-12-24 hold the digest of the exact text.
-    groups.push({ groupId, asked, pictured: pictures.length > 0, key: key(typographic(withoutPaths(asked))), exactKey: key(withoutPaths(asked)) })
+    const keyWith = other => key(typographic(withoutPaths({ ...asked, text: other })))
+    groups.push({ groupId, asked, pictured: pictures.length > 0, key: keyWith(text), exactKey: key(withoutPaths(asked)), keyWith })
   }
   const listening = materialization.listening
   if (listening?.state === 'captured') {
@@ -186,8 +184,8 @@ export function solvePrompt(requestFile, answersFile) {
     // Reading for the answers is the one full read a paper gets, so the same Agent reports print errors (BUB-754).
     '题做完后，再按组把 text、题干和选项从头到尾读一遍，把像是印错或录错的地方写进同一个文件的 unreadable 数组，一处一条：'
       + '{"quote":从题面一字不差抄的一段（至少 8 个字符，能看出错在哪），"problem":哪里不通,"suggestion":应该是什么,"confidence":"high|medium|low"}。没有就写 []。',
-    '要报的：词用错或拼错（印成了另一个真单词也算）、漏词或多词、单复数、主谓一致、动词形式不对、句子缺成分；标点让句子不通的（两个整句只用逗号连着或中间没有标点、主语和谓语之间多逗号、插入语或同位语少一边逗号、引语后接某人 said 却用句号、问句用句号、该用破折号却印成连字符或反过来）；同一个人名地名前后写法不同；中文注释和英文对不上。',
-    '不报的：只差空格、引号样式、英式美式拼写、口语里的省略和重复、只是不够地道但读得通的句子、因为挖了空才不完整的句子。只报不改，答案仍按你认为最合理的意思做。',
+    UNREADABLE_WHAT,
+    '只报不改，答案仍按你认为最合理的意思做。',
     `写完运行 node scripts/import-pipeline/blind-solve.mjs check ${requestFile} ${answersFile}，按提示改到 PASS。它只查格式和引文，不判对错。`,
     '除结果文件外不写别的文件；要用临时文件就放在结果文件旁边，不用共用的临时目录（别的做题人会写同名文件）。回报一句：做了几题，哪几题没把握。',
   ].join('\n')
@@ -195,28 +193,9 @@ export function solvePrompt(requestFile, answersFile) {
 
 // ---------- the answers ----------
 
-const flat = value => plainGlyphs(String(value ?? '')).replace(/\s+/gu, '').toLowerCase()
-
-// Everything of one group a reported quote may come from.
-const shownText = group => flat([group.text, ...(group.options ?? []).map(option => option.text),
-  ...group.questions.flatMap(({ stem, options = [] }) => [stem, ...options.map(option => option.text)])].join('\n'))
-
-function unreadableProblems(request, entries) {
-  if (!Array.isArray(entries)) return ['缺少 unreadable 数组，没有读不通的地方就写 []']
-  const texts = request.groups.map(shownText)
-  return entries.flatMap((entry, index) => {
-    const where = `unreadable 第 ${index + 1} 条`, quote = flat(entry?.quote)
-    return [
-      ...(quote.length < 8 || !texts.some(text => text.includes(quote)) ? [`${where} 的 quote 不是题面里的原话`] : []),
-      ...['problem', 'suggestion'].filter(key => typeof entry?.[key] !== 'string' || !entry[key].trim()).map(key => `${where} 没写 ${key}`),
-      ...(['high', 'medium', 'low'].includes(entry?.confidence) ? [] : [`${where} 的 confidence 要写 high、medium 或 low`]),
-    ]
-  })
-}
-
 // Answers written before 2026-12-28 carry no `unreadable`; only the solver's own check asks for it.
 export function solveProblems(request, authored, { unreadableRequired = false } = {}) {
-  const problems = authored?.unreadable !== undefined || unreadableRequired ? unreadableProblems(request, authored?.unreadable) : []
+  const problems = authored?.unreadable !== undefined || unreadableRequired ? unreadableProblems(request.groups, authored?.unreadable) : []
   const answers = Array.isArray(authored?.answers) ? authored.answers : null
   if (!answers) return [...problems, '缺少 answers 数组']
   const found = new Map()
@@ -293,7 +272,7 @@ export function compareBlindSolve({ materialization, effective = materialization
 
 const count = (rows, status) => rows.filter(row => row.status === status).length
 
-export function blindSolveDocument({ paperId, groups, rows, now = new Date() }) {
+export function blindSolveDocument({ paperId, groups, rows, unreadable = null, now = new Date() }) {
   const counts = {
     questions: rows.length,
     agreedFirst: rows.filter(row => row.agreedBy === 'first').length,
@@ -305,7 +284,8 @@ export function blindSolveDocument({ paperId, groups, rows, now = new Date() }) 
   const status = ['unsolved', 'second_needed', 'unclassified', 'transcription_error', 'waiting_owner']
     .find(name => count(rows, name)) ?? 'settled'
   return { schemaVersion: BLIND_SOLVE_SCHEMA, paperId, contentDigest: contentDigest(groups, rows), checkedAt: now.toISOString(),
-    status, counts, commonMistakes: commonMistakes(rows), questions: rows }
+    status, counts, commonMistakes: commonMistakes(rows),
+    unreadable: unreadable && { counts: unreadableCounts(unreadable), entries: unreadable }, questions: rows }
 }
 
 // Both solvers missed these although the official answer holds, so students will too: the lecture
@@ -358,10 +338,50 @@ function rekey(groups, attempts, decisions) {
   return moved
 }
 
+// The writing passages: nobody answers them here, but their summary writer reports print errors too.
+const WRITING = new Set(['application-writing', 'continuation-writing'])
+const wordsIn = value => Array.isArray(value) ? value.flatMap(wordsIn)
+  : value && typeof value === 'object' ? (value.kind === 'text' ? [value.text] : Object.values(value).flatMap(wordsIn)) : []
+const plainGroups = groups => groups.map(({ groupId, family, blocks }) => ({ groupId, asked: { section: family, text: blocks.map(block => wordsIn(block).join('')).join('\n'), questions: [] } }))
+export const writingGroups = materialization => plainGroups(materialization.groups.filter(({ family }) => WRITING.has(family)))
+
+// A group whose text changed only by corrections on the list keeps its attempts: undoing them must give
+// back exactly the text that was answered (BUB-754).
+function keepThroughCorrections(groups, attempts, decisions, entries, quotesOf) {
+  let moved = false
+  for (const group of groups) {
+    if (attempts.first[group.key]) continue
+    for (const text of earlierTexts(group.asked, entries.filter(({ groupId }) => groupId === group.groupId), quotesOf(group))) {
+      const old = group.keyWith(text)
+      if (!attempts.first[old]) continue
+      moved = rekey([{ ...group, exactKey: old }], attempts, decisions)
+      break
+    }
+  }
+  return moved
+}
+
+// What each summary stands on. `stands(groupId, digest)` says whether a summary written over that text still
+// holds: the text is the same, or undoing the corrections on the list gives it back.
+export function summaryTextProof(materialization, entries = []) {
+  const digest = text => digestJson(typographic(text))
+  const groups = new Map([...plainGroups(materialization.groups), ...blindSolveGroups(materialization)].map(group => [group.groupId, group]))
+  return {
+    texts: Object.fromEntries([...groups].map(([id, { asked }]) => [id, digest(asked.text)])),
+    stands(groupId, written) {
+      const group = groups.get(groupId)
+      if (!group || digest(group.asked.text) === written) return Boolean(group)
+      return [...earlierTexts(group.asked, entries.filter(entry => entry.groupId === groupId), null)].some(text => digest(text) === written)
+    },
+  }
+}
+
 // Moves one paper as far as the files on disk allow, writes the result file, and says what is
 // needed next: { type: 'solve', round, request, answers } | { type: 'classify', file, rows } |
 // { type: 'transcription', rows } | { type: 'owner', rows } | null when everything is settled.
-export function advanceBlindSolve({ dir, resultFile, materialization, effective = materialization, images }) {
+// `unreadable` is the list of print errors reported on the way, each with its state; null when nobody was asked.
+// `writingReports` are those of the summary writers: [{ reader, reports }].
+export function advanceBlindSolve({ dir, resultFile, materialization, effective = materialization, images, writingReports = [] }) {
   const groups = blindSolveGroups(materialization, { images })
   const attemptsFile = path.join(dir, 'attempts.json')
   const attempts = existsSync(attemptsFile) ? readJson(attemptsFile) : { first: {}, second: {} }
@@ -376,12 +396,23 @@ export function advanceBlindSolve({ dir, resultFile, materialization, effective 
   // keeps its file name, so the request alone cannot tell an answer to the old picture from one to the new.
   const keysFile = path.join(dir, 'request-keys.json')
   const requestKeys = existsSync(keysFile) ? readJson(keysFile) : {}
+  const unreadableFile = path.join(dir, UNREADABLE_FILE)
+  let entries = existsSync(unreadableFile) ? readJson(unreadableFile).entries : null
+  const writing = writingGroups(materialization)
+  for (const { reader, reports } of writingReports) {
+    entries ??= []
+    for (const report of reports) {
+      const group = groupOfQuote(writing, report.quote)
+      // Reported before the passage was corrected: the entry is on the list already.
+      if (group) addReports(entries, { group, reader, reports: [report] })
+    }
+  }
   for (const [round, requestName, answersName] of ROUNDS) {
     const requestFile = path.join(dir, requestName), answersFile = path.join(dir, answersName)
     if (!existsSync(requestFile) || !existsSync(answersFile)) continue
     const request = readJson(requestFile), authored = readJson(answersFile)
-    const problems = solveProblems(request, authored)
-    if (problems.length) return { document: null, need: { type: 'repair', round, request: requestFile, answers: answersFile, problems } }
+    const problems = solveProblems(request, authored, { unreadableRequired: Boolean(requestKeys.asksUnreadable?.[round]) })
+    if (problems.length) return { document: null, unreadable: null, need: { type: 'repair', round, request: requestFile, answers: answersFile, problems } }
     const byId = new Map(authored.answers.map(({ id, answer, quote, confidence, why }) => [id, { id, answer, quote, confidence, why }]))
     // Requests written before 2026-12-24 have no keys: their groups without pictures still count.
     const shown = new Set(requestKeys[round] ?? request.groups.map(askedDigest))
@@ -390,9 +421,27 @@ export function advanceBlindSolve({ dir, resultFile, materialization, effective 
       if (answered(group)) attempts[round][group.key] = group.asked.questions.map(({ id }) => byId.get(id))
     }
     writeJson(attemptsFile, attempts)
+    if (!authored.unreadable) continue
+    entries ??= []
+    for (const report of authored.unreadable) {
+      const asked = groupOfQuote(request.groups.map(shownGroup => ({ asked: shownGroup })), report.quote).asked
+      const group = groups.find(candidate => candidate.asked.questions[0].id === asked.questions[0].id)
+      if (group) addReports(entries, { group, reader: `做题 ${round} ${askedDigest(asked).slice(7, 13)}`, reports: [report] })
+    }
+  }
+  let unreadable = null
+  if (entries) {
+    const everyAttempt = Object.values(attempts).flatMap(round => Object.values(round).flat())
+    const quotesOf = ({ asked }) => everyAttempt.filter(({ id }) => asked.questions.some(question => question.id === id))
+    unreadable = settleEntries(entries, { groups: [...groups, ...writing], quotesOf })
+    writeJson(unreadableFile, { verdicts: UNREADABLE_VERDICTS, entries: unreadable })
+    if (keepThroughCorrections(groups, attempts, decisions, unreadable, quotesOf)) {
+      writeJson(attemptsFile, attempts)
+      if (decisions.length) writeJson(decisionsFile, decided)
+    }
   }
   const rows = compareBlindSolve({ materialization, effective, groups, attempts, decisions })
-  const document = blindSolveDocument({ paperId: materialization.paperId, groups, rows })
+  const document = blindSolveDocument({ paperId: materialization.paperId, groups, rows, unreadable })
   writeJson(resultFile, document)
   const having = status => rows.filter(row => row.status === status)
   for (const [status, [round, requestName, answersName]] of [['unsolved', ROUNDS[0]], ['second_needed', ROUNDS[1]]]) {
@@ -403,10 +452,10 @@ export function advanceBlindSolve({ dir, resultFile, materialization, effective 
     const requestFile = path.join(dir, requestName), answersFile = path.join(dir, answersName)
     if (!existsSync(requestFile) || digestJson([readJson(requestFile), requestKeys[round] ?? null]) !== digestJson([request, keys])) {
       if (existsSync(answersFile)) renameSync(answersFile, path.join(path.dirname(answersFile), `answers-${Date.now()}.json`))
-      writeJson(keysFile, { ...requestKeys, [round]: keys })
+      writeJson(keysFile, { ...requestKeys, [round]: keys, asksUnreadable: { ...requestKeys.asksUnreadable, [round]: true } })
       writeJson(requestFile, request)
     }
-    return { document, need: { type: 'solve', round, request: requestFile, answers: answersFile } }
+    return { document, unreadable, need: { type: 'solve', round, request: requestFile, answers: answersFile } }
   }
   if (having('unclassified').length) {
     const known = new Map(decisions.map(entry => [entry.id, entry]))
@@ -415,9 +464,9 @@ export function advanceBlindSolve({ dir, resultFile, materialization, effective 
       return kept?.binding === row.binding ? kept : { id: row.id, binding: row.binding, effectiveAnswer: row.effectiveAnswer,
         first: row.first, second: row.second, verdict: null, reason: null, owner: null }
     }) })
-    return { document, need: { type: 'classify', file: decisionsFile, rows: having('unclassified') } }
+    return { document, unreadable, need: { type: 'classify', file: decisionsFile, rows: having('unclassified') } }
   }
-  if (having('transcription_error').length) return { document, need: { type: 'transcription', rows: having('transcription_error') } }
-  if (having('waiting_owner').length) return { document, need: { type: 'owner', rows: having('waiting_owner') } }
-  return { document, need: null }
+  if (having('transcription_error').length) return { document, unreadable, need: { type: 'transcription', rows: having('transcription_error') } }
+  if (having('waiting_owner').length) return { document, unreadable, need: { type: 'owner', rows: having('waiting_owner') } }
+  return { document, unreadable, need: null }
 }

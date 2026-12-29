@@ -22,8 +22,9 @@ export const WORKER_TIERS = Object.freeze({
   'search-phrases': 'small',
   // Lectures, listening included, are written by the strong tier (Owner 2026-12-07).
   'listening-analysis': 'strong',
-  // Independent answering (BUB-624): the strong tier only reworks groups the first pass disputes.
-  'blind-solve': 'medium',
+  // Independent answering (BUB-624). The first pass also reports print errors and runs on the strong tier at
+  // medium effort (BUB-754): so it found all 17 known ones in three old papers at about 34k tokens each.
+  'blind-solve': 'strong',
   'blind-solve-again': 'strong',
   // Reading cards (BUB-694): the checker is another model than the writer, and the one with the web.
   'reading-cards': 'strong',
