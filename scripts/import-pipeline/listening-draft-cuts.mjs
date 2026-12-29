@@ -208,7 +208,8 @@ function cutMaterials({ words, pauses, edgePauses, durationSeconds, groups, issu
       previousSpeechEndSeconds: words[from - 1]?.endSeconds, nextSpeechStartSeconds: words[last + 1]?.startSeconds })
     const playback = { startSeconds: round(snap.startSeconds), endSeconds: round(snap.endSeconds) }
     if (!snap.before || !snap.after) issues.push({ segmentId, code: 'EDGE_NOT_IN_QUIET' })
-    if (playback.endSeconds - playback.startSeconds < LISTENING_DRAFT_CUTS.minimumReadingSeconds) issues.push({ segmentId, code: 'READING_TOO_SHORT' })
+    // Counted with the full padding before the first word; the snap keeps less of it.
+    if (playback.endSeconds - Math.min(playback.startSeconds, cut.startSeconds) < LISTENING_DRAFT_CUTS.minimumReadingSeconds) issues.push({ segmentId, code: 'READING_TOO_SHORT' })
     if (n >= 6 && repeat === null) issues.push({ segmentId, code: 'SECOND_READING_NOT_FOUND', note: '第二节材料通常读两遍；没找到重复，按首个答题停顿收尾' })
     result.push({ n, segmentId, playback, text: words.slice(from, last + 1).map(word => word.text).join(' '),
       readings: repeat === null ? 1 : 2 })
