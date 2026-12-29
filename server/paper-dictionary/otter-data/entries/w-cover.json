@@ -589,6 +589,58 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:cover#s11",
+      "pos": "短语",
+      "glossZh": "满足某人的需求；替某人解决问题（have someone covered）",
+      "pronunciationId": "w:cover#p-main",
+      "origin": "mock",
+      "counts": {
+        "gaokao": 0,
+        "mock": 2
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:cover#e-4bf0f801e80c4ae8",
+          "text": "Whatever type of recipe you’re looking for, the Feast app has got you covered.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-nanjing-yancheng-2026-03-first",
+            "paperTitle": "南京市、盐城市2026届高三年级第一次模拟考试英语试题",
+            "groupId": "group:paper-mock-jiangsu-nanjing-yancheng-2026-03-first:reading-a",
+            "locator": {
+              "paragraph": 1,
+              "paragraphId": "block:paper-mock-jiangsu-nanjing-yancheng-2026-03-first:reading-a:1",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 70,
+            "end": 77
+          }
+        },
+        {
+          "exampleId": "w:cover#e-59f922d4f37bfdd4",
+          "text": "This vibrant vegetable and chicken one-pot, finished with lemon and fresh herbs, has you covered, whatever your mood.",
+          "source": {
+            "paperId": "paper-mock-shandong-jining-2026-05-third-mock",
+            "paperTitle": "济宁市2026年高考第三次模拟考试英语学科试题卷",
+            "groupId": "group:paper-mock-shandong-jining-2026-05-third-mock:reading-a",
+            "locator": {
+              "paragraph": 2,
+              "paragraphId": "block:paper-mock-shandong-jining-2026-05-third-mock:reading-a:2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 89,
+            "end": 96
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [
