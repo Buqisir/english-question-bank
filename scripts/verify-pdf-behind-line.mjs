@@ -3,7 +3,7 @@
 //  1. 在做时写「更新版制作中，当前为上一版」，停了只写「当前为上一版」；都是新的、或落后的那款没列出来，一个字不写；
 //  2. 紧跟「试卷」标题，14 px 次要色，不带播报属性；答题卡那一组没有；旧 PDF 照样能点能下；
 //  3. 换上新的以后，关了再打开就没有了；重看时没读到，眼前的几版不丢；
-//  4. 试卷审核页和审阅某一版时，同一句、同一个样子；
+//  4. 试卷审核页和审阅某一版时，同一句、同一个样子，只说眼前选中的那一款；
 //  5. 手机上不折行、不出面板。
 import { mkdirSync, readFileSync } from 'node:fs'
 import { DatabaseSync } from 'node:sqlite'
@@ -135,12 +135,16 @@ async function reviewPages() {
   const seen = await look(ops.line)
   check('试卷审核：同一句、同一个样子', await ops.line.innerText() === MAKING && seen.size === '14px' && seen.muted && !seen.live, JSON.stringify(seen))
   await ops.shot('PDF')
+  await ops.page.getByLabel('PDF 版本').selectOption('answerOnly')
+  check('试卷审核：换到没落后的那款就没有这行', await ops.line.count() === 0)
   await ops.done()
   const revision = await open('审阅这一版', { extra, query: `view=paper-browse&paperId=${paperId}&reviewRevision=${revisionId}` })
   await revision.line.waitFor()
   const same = await look(revision.line)
   check('审阅某一版：同一句、同一个样子', await revision.line.innerText() === MAKING && same.size === '14px' && same.muted && !same.live, JSON.stringify(same))
   await revision.shot('顶上')
+  await revision.page.getByLabel('查看哪款 PDF').selectOption('answerOnly')
+  check('审阅某一版：换到没落后的那款就没有这行', await revision.line.count() === 0)
   await revision.done()
 }
 

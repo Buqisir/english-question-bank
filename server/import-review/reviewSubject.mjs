@@ -4,6 +4,7 @@ import { LISTENING_AUDIO_PATHS } from '../paper-import/listeningAudioEvidence.mj
 import { reviewedPlaybackSegments } from '../paper-import/listeningReview.mjs'
 import { manifestProductFiles } from '../paper-import/pdfProductSet.mjs'
 import { productInputDescriptor, productInputFiles } from '../paper-import/frozenProducts.mjs'
+import { pdfBindingProblem } from '../paper-import/pdfBehind.mjs'
 
 export const REVIEW_SUBJECT_VERSION = 'review-content-subject-v2'
 export const REVIEW_SUBJECT_MAX_BYTES = 8 * 1024 * 1024
@@ -242,7 +243,6 @@ function productsFromFiles(files, revision, validatedListeningReview) {
   try { expected = manifestProductFiles(manifest) }
   catch { fail('BASELINE_UNTRUSTED', '/products/manifest') }
   if (manifest.paperId !== revision.paperId || manifest.paperName !== revision.manifest.paperName
-    || (manifest.analysisDigest !== undefined && manifest.analysisDigest !== revision.manifest.analysisDigest)
     || !SHA.test(manifest.inputDigest) || !Array.isArray(manifest.files)
     || manifest.files.length !== expected.length
     || (manifest.schemaVersion === 'paper-pdf-products-v2' && manifest.economyPageLimit !== 9)) {
@@ -256,7 +256,9 @@ function productsFromFiles(files, revision, validatedListeningReview) {
   const inputDigest = options => digestJson(productInputFiles(files, validatedListeningReview, options)
     .map(file => productInputDescriptor(descriptor(file), options?.legacy ? null : file.json))
     .sort((a, b) => a.path.localeCompare(b.path)))
-  if (inputDigest() !== manifest.inputDigest && inputDigest({ legacy: true }) !== manifest.inputDigest) {
+  const currentInput = inputDigest()
+  if (pdfBindingProblem(manifest, { inputDigest: currentInput, analysisDigest: revision.manifest.analysisDigest ?? null,
+    inputMatches: currentInput === manifest.inputDigest || inputDigest({ legacy: true }) === manifest.inputDigest })) {
     fail('BASELINE_UNTRUSTED', '/products/inputDigest')
   }
   const products = expected.map((expectedFile, index) => {

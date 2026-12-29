@@ -13,6 +13,7 @@ import { LISTENING_REVIEW_FILE, verifyRetainedListeningNavigation } from '../pap
 import { SPELLING_REVIEW_FILE, verifyListeningEditOccurrences, verifyListeningInsertionOccurrences } from '../paper-import/spellingReview.mjs'
 import { buildProductPreviewPayload, buildStoredReviewSubject } from './reviewSubject.mjs'
 import { inspectSealedReviewFiles } from './sealedReviewFiles.mjs'
+import { assertRevisionPdfsMayFollow } from './pdfFollowCheck.mjs'
 
 // Internal finalize computation only; projection comes from the strict
 // constructor above, never a request body. Missing old frozen products remain
@@ -43,6 +44,7 @@ export function finalizeContentSubject(directory, revision, projection) {
 export function finalizeProjection(directory, revision, {
   requireAnalyses = revision.reviewKind === 'candidate',
   evidenceBase = revision.evidenceBase ?? null,
+  pdfSource = revision.pdfSource ?? null,
 } = {}) {
   const projection = buildImportReviewProjection(directory, {
     reviewKind: revision.reviewKind,
@@ -81,6 +83,11 @@ export function finalizeProjection(directory, revision, {
       const base = readBaseReview()
       return base?.subject?.paperId === revision.manifest.paperId ? base : null
     }, retainedReport)
+  }
+  // The projection accepted a "PDFs are behind" record on its form; here its claim is compared with the old revision.
+  if (projection.frozenProducts?.manifest.behind) {
+    assertRevisionPdfsMayFollow({ source: pdfSource,
+      current: { directory, manifest: revision.manifest, preview: buildProductPreviewPayload(revision, projection) } })
   }
   return projection
 }

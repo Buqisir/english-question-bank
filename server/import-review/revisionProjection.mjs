@@ -1878,6 +1878,16 @@ export function buildNck1ReviewProjection(rootDir, options = {}, evidenceBase = 
   return buildNck1ReviewProjectionInternal(rootDir, options, readFrozenProducts, null, null, evidenceBase)
 }
 
+// BUB-766: what a changed bundle would print, while products/ still holds the PDFs of the earlier text. Only for
+// deciding whether those PDFs may follow later (scripts/import-pipeline/lib-pdf-behind.mjs); nothing is admitted with it.
+export function buildNck1PrintedContentProjection(rootDir, options, evidenceBase) {
+  const readProducts = directory => {
+    const bytes = readFileSync(resolveReviewFile(directory, PRODUCT_MANIFEST))
+    return { manifest: JSON.parse(bytes), bytes: {}, digest: sha256(bytes) }
+  }
+  return buildNck1ReviewProjectionInternal(rootDir, options, readProducts, null, null, evidenceBase)
+}
+
 // Local refresh reuses verified print bytes even when the analysis digest has changed.
 export function buildNck1ProductRefreshProjection(rootDir, options, evidenceBase) {
   const readProducts = (directory, { analysisDigest: _previousAnalysis, ...printOptions }) =>

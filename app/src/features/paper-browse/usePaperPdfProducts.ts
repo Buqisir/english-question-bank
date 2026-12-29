@@ -35,18 +35,25 @@ function readEditions(inventory: ProductInventory, paperId: string, revisionId?:
     throw new Error('PDF 与查看版本不一致，请刷新重试。')
   }
   const ordered = orderPaperPdfEditions({ editions: inventory.editions, blockEditions: block, analysisAvailable: inventory.analysisAvailable })
-  return { ...ordered, behindText: pdfBehindText(inventory.behind, ordered.editions) }
+  return { ...ordered, behind: inventory.behind }
 }
 
-function readInitialInventory(initial: unknown, paperId: string, revisionId?: string, publicationDigest?: string) {
+function readInitialInventory(initial: unknown, paperId: string, revisionId?: string, publicationDigest?: string): PdfInventoryView {
   const value = initial as { status?: unknown; inventory?: ProductInventory } | null
-  if (value?.status === 'unavailable') return { editions: [], pageCounts: {}, behindText: '', error: '' }
+  if (value?.status === 'unavailable') return { editions: [], pageCounts: {}, error: '' }
   try {
     if (value?.status === 'ok' && value.inventory) {
       return { ...readEditions(value.inventory, paperId, revisionId, publicationDigest), error: '' }
     }
   } catch { /* A mismatched initial inventory is recoverable by explicit retry. */ }
-  return { editions: [], pageCounts: {}, behindText: '', error: loadError }
+  return { editions: [], pageCounts: {}, error: loadError }
+}
+
+interface PdfInventoryView {
+  editions: FrozenPaperPdfEdition[]
+  pageCounts: Partial<Record<FrozenPaperPdfEdition, number>>
+  behind?: PdfBehind
+  error: string
 }
 
 export function usePaperPdfProducts({
@@ -59,7 +66,7 @@ export function usePaperPdfProducts({
   defaultEdition?: PaperPdfEdition
 }) {
   const key = JSON.stringify([paperId, revisionId, publicationDigest])
-  const [result, setResult] = useState<{ key: string; editions: FrozenPaperPdfEdition[]; pageCounts: Partial<Record<FrozenPaperPdfEdition, number>>; behindText: string; error: string } | null>(null)
+  const [result, setResult] = useState<PdfInventoryView & { key: string } | null>(null)
   const [selection, setSelection] = useState<{ key: string; edition: FrozenPaperPdfEdition } | null>(null)
   const [refresh, setRefresh] = useState<{ key: string; attempt: number; quiet?: boolean } | null>(null)
   useEffect(() => {
@@ -87,14 +94,14 @@ export function usePaperPdfProducts({
         if (!controller.signal.aborted) setResult({ key, ...read, error: '' })
       })
       .catch(() => {
-        if (!controller.signal.aborted && !quiet) setResult({ key, editions: [], pageCounts: {}, behindText: '', error: loadError })
+        if (!controller.signal.aborted && !quiet) setResult({ key, editions: [], pageCounts: {}, error: loadError })
       })
     return () => controller.abort()
   }, [endpoint, key, paperId, revisionId, publicationDigest, shouldFetch, attempt, quiet])
 
   // Derive from the current identity during render, so a changed paper/revision
   // cannot briefly expose the previous version's selection or download link.
-  const view = endpoint
+  const view: PdfInventoryView | null = endpoint
     ? (shouldFetch && result?.key === key ? result
       : initial === undefined ? null : readInitialInventory(initial, paperId, revisionId, publicationDigest))
     : null
@@ -104,15 +111,19 @@ export function usePaperPdfProducts({
     : editions.includes(defaultEdition) ? defaultEdition : editions[0]
   const edition = selection?.key === key && editions.includes(selection.edition)
     ? selection.edition : preferred
+  const behindText = pdfBehindText(view?.behind, editions)
   return {
     editions, edition,
     label: (value: FrozenPaperPdfEdition) => pdfEditionLabel(value, pageCounts),
     pending: Boolean(endpoint && !view),
     setEdition: (edition: FrozenPaperPdfEdition) => setSelection({ key, edition }),
-    behindText: view?.behindText ?? '',
+    /** 列出来的几款里有一款还是上一版。 */
+    behindText,
+    /** 眼前选中的这一款是不是上一版。 */
+    editionBehindText: edition ? pdfBehindText(view?.behind, [edition]) : '',
     error: view?.error ?? '',
     retry: () => setRefresh(value => ({ key, attempt: value?.key === key ? value.attempt + 1 : 1 })),
     /** 眼前还是上一版时，再打开就重看一次。 */
-    recheck: () => { if (view?.behindText) setRefresh(value => ({ key, attempt: value?.key === key ? value.attempt + 1 : 1, quiet: true })) },
+    recheck: () => { if (behindText) setRefresh(value => ({ key, attempt: value?.key === key ? value.attempt + 1 : 1, quiet: true })) },
   }
 }
