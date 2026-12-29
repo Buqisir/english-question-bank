@@ -67,9 +67,12 @@ export function prepareVectorMatrix(vectors, calibration) {
 
 /** 同 prepareVectorMatrix，每 256 行让出一次（相似篇章和听力的快照在后台分片建时用）。 */
 export function* prepareVectorMatrixSteps(vectors, calibration) {
-  const matrix = new Float32Array(vectors.length * EMBEDDING_DIMENSIONS)
+  // Not zeroed on purpose (BUB-712): zeroing about 12 MB of reused heap brings all of it back from swap in one step
+  // (up to 0.46 s in production). Every row is written below, 256 to a step.
+  const matrix = new Float32Array(Buffer.allocUnsafeSlow(vectors.length * EMBEDDING_DIMENSIONS * 4).buffer)
   for (let row = 0; row < vectors.length; row += 1) {
     if (row > 0 && row % 256 === 0) yield `matrix:copy:${row}`
+    if (vectors[row].length !== EMBEDDING_DIMENSIONS) throw new Error(`vector ${row} has ${vectors[row].length} dimensions`)
     matrix.set(vectors[row], row * EMBEDDING_DIMENSIONS)
   }
   if (!calibration?.centered || vectors.length < 2) return matrix
