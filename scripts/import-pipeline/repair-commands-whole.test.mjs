@@ -83,7 +83,7 @@ test('mark-redo: a word gets its underline; every record of the paper is bound t
   const { sourceDigest, candidateDigest } = manifest
   equal(candidateDigest === paper.read(METADATA).candidateDigest, false)
   for (const file of [SUMMARIES, METADATA, REFERENCES]) deepStrictEqual(after.read(file), { ...paper.read(file), sourceDigest, candidateDigest }, `${file} 要跟着改绑，别的不动`)
-  deepStrictEqual(frozen, [[]])
+  deepStrictEqual(frozen, [['--parallel']])
   const { before: was, after: now } = receipt('merge-receipt.json').comparison
   deepStrictEqual(now, was)
 })
@@ -117,7 +117,7 @@ test('a file that nobody asked to change stops repair, mark-redo, lecture-redo a
   const mark = on('mark-redo')
   await mark.run('prepare', '--paper', PAPER_ID, '--work', mark.work)
   await mark.run('fix', '--work', mark.work, '--block', paper.blockId(UNDERLINED), '--from', 'none', '--to', span('seeds'), '--text', 'seeds')
-  match(await mark.refused('merge', '--work', mark.work), /题文、源文件、媒体或讲评字节有变化/u)
+  match(await mark.refused('merge', '--work', mark.work), /返修改到了不该改的文件：analysis-cloze\.json/u)
   const lecture = on('lecture-redo')
   await lecture.run('prepare', '--paper', PAPER_ID, '--work', lecture.work)
   writeFileSync(path.join(lecture.work, 'drafts', `${PAPER_ID}__00000000__reading-b.json`), says(paper, LECTURE))

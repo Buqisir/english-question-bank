@@ -1,22 +1,17 @@
 #!/usr/bin/env node
 import { deepStrictEqual } from 'node:assert/strict'
-import { execFileSync } from 'node:child_process'
 import { cpSync, existsSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { parseArgs } from 'node:util'
-import { finalizeContentSubject, finalizeInventory, finalizeProjection } from '../../server/import-review/finalizeComputation.mjs'
-import { validateAgentOcrCorrectionReceipt } from '../../server/import-review/importReviewStore.mjs'
 import { buildNck1SealedReviewProjection, loadNck1ReviewSource } from '../../server/import-review/revisionProjection.mjs'
 import { LISTENING_REVIEW_FILE, listeningReviewSubject, RETAINED_LISTENING_NAVIGATION } from '../../server/paper-import/listeningReview.mjs'
 import { NCK1_OCR_CONFIRMATION_FILE_NAME } from '../../server/paper-import/nck1OcrSourceEvidence.mjs'
-import { ANALYSIS_PDF_EDITION } from '../../server/paper-import/pdfProductSet.mjs'
 import { SOURCE_REFERENCES_FILE } from '../../server/paper-import/sourceReferences.mjs'
 import { SOURCE_REFERENCE_FIGURE_DIRECTORY } from '../../server/paper-import/sourceReferenceImages.mjs'
 import { importCanonicalCandidate } from '../../shared/paper-canonical/compiler.mjs'
-import { digestJson } from '../../shared/paper-canonical/stable.mjs'
 import { prepareSealedCandidate, pushPreparedCandidate } from './lecture-redo.mjs'
-import { analysisPdfDigest } from './lib-fast-products.mjs'
-import { hydratedEvidenceBase, prepareReviewPush, withLocalReviewEvidence } from './review.mjs'
+import { finishRepair, sameContent } from './lib-repair-finish.mjs'
+import { hydratedEvidenceBase, withLocalReviewEvidence } from './review.mjs'
 
 const confirmationFile = `materialization/${NCK1_OCR_CONFIRMATION_FILE_NAME}`
 const reportFile = 'agent-ocr-correction-report-v2.json'
@@ -109,13 +104,6 @@ function editConfirmation(sealed, { block: blockId, ...edit }) {
   return { confirmation, itemId, source: block.source }
 }
 
-export function assertMarkPdfProducts(basePdfs, mergedPdfs, after) {
-  const analysisPdf = `products/${ANALYSIS_PDF_EDITION}.pdf`
-  const expectedPdfs = basePdfs.map(file => file.path).filter(file => file !== analysisPdf)
-  if (analysisPdfDigest(after)) expectedPdfs.push(analysisPdf)
-  deepStrictEqual(mergedPdfs.map(file => file.path).sort(), expectedPdfs.sort())
-}
-
 function merge(work, sealed, base) {
   const edit = readJson(path.join(work, 'mark-receipt.json'))
   deepStrictEqual([edit.baseRevisionId, edit.bundleDigest], [base.id, base.bundleDigest], '修订回执与基线不符')
@@ -142,35 +130,19 @@ function merge(work, sealed, base) {
       writeJson(path.join(bundle, LISTENING_REVIEW_FILE), { ...before.reviewedListening.review,
         subject: listeningReviewSubject(loaded, candidate), method: RETAINED_LISTENING_NAVIGATION })
     }
-    execFileSync(process.execPath, [path.join(import.meta.dirname, 'freeze-products.mjs'), '--paper-dir', bundle],
-      { stdio: 'inherit' })
-    const { manifest } = prepareReviewPush(bundle, { expectedBaseRevisionId: base.id })
-    const mutable = new Set([confirmationFile, ...bindingFiles, LISTENING_REVIEW_FILE])
+    const mutable = [confirmationFile, ...bindingFiles, LISTENING_REVIEW_FILE]
+    // 这里没有：给早年参考资料写上制作程序、排版放不下时重排、页底小标题挪页、页数核对、题目结构核对。
+    const { manifest, projection: after } = finishRepair({ bundle, sealed, base, without: ['producer', 'replan', 'headings', 'pages', 'structure'],
+      change: { files: mutable, sourceKept: false, pdfs: 'all', lecturePdf: 'may come' } })
+    const content = sameContent(before, after, ['materialization', 'questions', 'answers', 'analysis'])
     // Rebinding rewrites source references; their figures then rest beside them (BUB-493).
-    const unchanged = files => files.filter(file => !mutable.has(file.path) && !file.path.startsWith('products/')
+    const unchangedFiles = manifest.files.filter(file => !mutable.includes(file.path) && !file.path.startsWith('products/')
       && !file.path.startsWith(`${SOURCE_REFERENCE_FIGURE_DIRECTORY}/`))
       .sort((a, b) => a.path.localeCompare(b.path))
-    deepStrictEqual(unchanged(manifest.files), unchanged(base.manifest.files), '题文、源文件、媒体或讲评字节有变化')
-    const local = { ...manifest, manifest, id: 'rev-local-mark-redo', reviewKind: 'candidate',
-      rendererBuildId: manifest.producerBuildId, evidenceBase: { revision: base, directory: sealed } }
-    const after = finalizeProjection(bundle, local)
-    const content = projection => ({ materialization: digestJson(projection.materialization),
-      questions: digestJson(projection.paperAsset.content.questions),
-      answers: digestJson(projection.paperAsset.answerKey), analysis: projection.analysisDigest })
-    deepStrictEqual(content(after), content(before), '题文、题号、选项、答案或讲评有变化')
-    if (after.ocrCorrectionReport) {
-      validateAgentOcrCorrectionReceipt(after.ocrCorrectionReport, readJson(path.join(sealed, 'signals/agent-proofreading-receipt.json')),
-        JSON.parse(Buffer.from(after.sourceInput.materializationBytes).toString('utf8')))
-    }
-    deepStrictEqual(finalizeInventory(bundle, local, after), manifest.files.map(file => `${file.path}\0${file.mediaType}\0${file.role}`).sort())
-    const subject = finalizeContentSubject(bundle, local, after)
-    if (!subject.ok) throw new Error(`本地 finalize 失败：${subject.reasonCode}`)
     const pdfProducts = revision => revision.files.filter(file => file.role === 'pdf_product')
       .map(({ path, sha256 }) => ({ path, sha256 }))
     const pdfs = { before: pdfProducts(base.manifest), after: pdfProducts(manifest) }
-    assertMarkPdfProducts(pdfs.before, pdfs.after, after)
-    const comparison = { before: content(before), after: content(after),
-      unchangedFiles: unchanged(manifest.files), pdfs }
+    const comparison = { ...content, unchangedFiles, pdfs }
     writeJson(path.join(staging, 'manifest.json'), manifest)
     writeJson(path.join(staging, 'merge-receipt.json'), { baseRevisionId: base.id,
       bundleDigest: manifest.bundleDigest, merged: [confirmationFile], edit, comparison })
