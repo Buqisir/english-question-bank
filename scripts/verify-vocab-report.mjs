@@ -217,6 +217,12 @@ try {
   const apart = new Set(kin.apart.map(pair => pairOf(...pair.split('/'))))
   const unsettled = [...red.keys()].flatMap(form => [...stems(form)].filter(other => red.has(other) && red.get(other) !== red.get(form) && !apart.has(pairOf(form, other))).map(other => [form, other].sort().join('/')))
   assert.deepEqual([...new Set(unsettled)], [], '这几对红词拼写像一家：是一家就写进 off-families.json 的 families，不是就写进 apart')
+  // 连字符词里有红词的、去掉连字符写法一样的，也要写进两边之一。
+  const settled = (one, other) => red.get(one) === red.get(other) || apart.has(pairOf(one, other))
+  const hyphened = [...red.keys()].filter(form => form.includes('-')).flatMap(form => form.split('-').filter(part => red.has(part) && !settled(form, part)).map(part => `${part}/${form}`))
+  assert.deepEqual(hyphened, [], '连字符词里有另一个红词：是一家就写进 families，不是就写进 apart')
+  const plain = Map.groupBy(red.keys(), form => form.replaceAll('-', ''))
+  assert.deepEqual([...plain.values()].filter(([first, ...rest]) => rest.some(form => !settled(first, form))), [], '只差连字符的两种写法')
   const off = (form, head) => ({ class: 'off', form, ...(head ? { kin: head } : {}) })
   assert.equal(countOffWords([off('parrot', 'parrot'), off('parrots', 'parrot'), off('parrot', 'parrot'), off('beak'), off('beak'), { class: 'senior', form: 'kiosk' }]), 2)
   console.log(`ok 超纲词计数：${red.size} 个红词并成 ${new Set(red.values()).size} 家`)

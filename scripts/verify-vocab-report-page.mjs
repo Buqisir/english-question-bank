@@ -114,7 +114,10 @@ try {
   assert.ok(sheet.fits && sheet.wide && sheet.shown > 0, `sheet: ${JSON.stringify(sheet)}`)
   assert.equal(sheet.more, `还有 ${240 - sheet.shown} 处见网页`)
 
-  // 5b. 出界和超纲词都多的卷：熟词生义全省了还放不下，接着省超纲词、略微出界，各写还有几个；还是一张。
+  const marks = await page.locator('.paper-report-sheet .paper-report-outs .eqb-range-mark').evaluateAll(all => all.map(node => getComputedStyle(node).printColorAdjust))
+  assert.ok(marks.length && marks.every(value => value === 'exact'), '名单前的三角印得出来')
+
+  // 5b. 出界和超纲词都多的卷：熟词生义和超纲词全省了还放不下，接着省略微出界，各写还有几个；还是一张。
   const hard = structuredClone(report)
   hard.compare.incomplete = []
   for (const [n, family] of FAMILIES.entries()) {
@@ -128,6 +131,15 @@ try {
     notes: ['off', 'senses'].map(group => node.querySelector(`[data-drop-note="${group}"]`)).map(note => note.hidden ? '' : note.textContent) }))
   assert.ok(kept.fits && kept.words < 280, JSON.stringify(kept))
   assert.deepEqual(kept.notes, [`还有 ${280 - kept.words} 个见网页`, '还有 240 处见网页'])
+
+  // 5c. 超纲词特别多、别的不多：超纲词省尾巴，熟词生义也留得下 6 条。
+  const wordy = structuredClone(report)
+  for (const [n] of FAMILIES.entries()) wordy.passages[n].tokens = structuredClone(hard.passages[n].tokens)
+  const listed = await open({ width: 1470, height: 801 }, '', wordy)
+  await listed.getByRole('button', { name: '打印 A4' }).waitFor()
+  await listed.waitForTimeout(300)
+  const both = await listed.locator('.paper-report-sheet').evaluate(node => ({ fits: node.scrollHeight <= node.clientHeight, ...Object.fromEntries(['off', 'senses'].map(group => [group, node.querySelectorAll(`[data-drop="${group}"]:not([hidden])`).length])) }))
+  assert.ok(both.fits && both.off > 0 && both.off < 280 && both.senses === 6, JSON.stringify(both))
 
   // 6. 手机：不横向滚动；出界超过 6 条，略微出界的先收成一行，点得开。
   const phone = await open({ width: 390, height: 844 }, '')
