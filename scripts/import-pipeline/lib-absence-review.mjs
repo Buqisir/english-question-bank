@@ -4,9 +4,8 @@
 // those pages, their OCR and both writing tasks stay as they were, the finding still stands and is carried over.
 import { isDeepStrictEqual } from 'node:util'
 import { wholeDocumentAbsenceSubject } from '../../server/paper-import/sourceReferenceWholeDocumentAbsence.mjs'
+import { PAPER_DIGESTS } from './repair-follows.mjs'
 
-// What a repair of the question side may change. Everything else in the reviewed subject is about the answer document.
-const REPAIRED = ['sourceDigest', 'candidateDigest', 'materializationDigest']
 const writingTasks = materialization => materialization.groups.filter(group => group.writingTask).map(({ groupId, writingTask }) => ({ groupId, writingTask }))
 
 /**
@@ -22,8 +21,9 @@ export function carryAbsenceReview(before, after) {
   const old = attempt('返修前就对不上', () => wholeDocumentAbsenceSubject(before))
   const next = attempt('返修后的检查没过', () => wholeDocumentAbsenceSubject({ ...after, requireReview: false }))
   attempt('复核过的内容变了', () => {
+    // A repair of the question side changes the digests of the paper; everything else in the subject is about the answer document.
     const moved = [...new Set([...Object.keys(old.subject), ...Object.keys(next.subject)])]
-      .filter(key => !REPAIRED.includes(key) && !isDeepStrictEqual(old.subject[key], next.subject[key]))
+      .filter(key => !PAPER_DIGESTS.includes(key) && !isDeepStrictEqual(old.subject[key], next.subject[key]))
     if (!isDeepStrictEqual(writingTasks(before.materialization), writingTasks(after.materialization))) moved.push('writingTask')
     if (moved.length) throw new Error(moved.join('、'))
   })

@@ -25,6 +25,7 @@ import { carryAbsenceReview } from './lib-absence-review.mjs'
 import { analysisPdfDigest } from './lib-fast-products.mjs'
 import { freezeProducts, freezeWithReplan, lastJson } from './lib-freeze-replan.mjs'
 import { rebindDigests } from './lib-text-repair.mjs'
+import { namesPaper, sayWrong, wrongFollowsIn } from './repair-follows.mjs'
 import { importLocalReviewCandidate, prepareReviewPush, withLocalReviewEvidence } from './review.mjs'
 
 export const MATERIALIZATION_FILE = 'materialization/nck1-source-materialization-v1.json'
@@ -37,9 +38,6 @@ const jsonText = value => `${JSON.stringify(value, null, 2)}\n`
 function fail(message) {
   throw Object.assign(new Error(`返修停下：${message}`), { code: 'REPAIR_STOPPED' })
 }
-
-// Files whose content is the sealed source or this repair's own declaration; never rebound.
-export const NOT_REBOUND = /^(?:materialization|signals|source|products)\/|^analysis-[a-z-]+\.json$|^spelling-review-v1\.json$|^answer-corrections\.json$|^config\.json$|^universal-source-manifest\.json$/u
 
 const LISTENING_EVIDENCE = /^listening-review-evidence\//u
 
@@ -116,6 +114,14 @@ export function reboundHashPairs(rebound) {
     ...rebound.filter(entry => entry.file.includes(entry.before)).map(entry => [entry.file.replaceAll(entry.before, entry.after), entry.file])]
 }
 
+// The files of the source that others name; whoever wrote them (writeSource) has already brought those along.
+function sourcePairs(sealed, bundle) {
+  const [before, after] = [sealed, bundle].map(directory => [MATERIALIZATION_FILE, CONFIRMATION_FILE].map(file => readFileSync(path.join(directory, file))))
+  const said = bytes => [...bytes.map(sha256), digestJson(JSON.parse(bytes[1].toString('utf8')))]
+  const now = said(after)
+  return said(before).map((value, index) => [value, now[index]])
+}
+
 /**
  * Every record that names the sealed paper names the changed one: by its digests, then by the hash of a record that
  * was itself rewritten. Call it once the source is as it will stay.
@@ -135,7 +141,8 @@ export function rebindRecords({ sealed, bundle, retainedListening = false, autho
   const followed = references.length === 2 && sha256(readFileSync(references[0])) !== sha256(readFileSync(references[1])) // writeSource
   const reboundFiles = new Set(legacy || followed ? [SOURCE_REFERENCES_FILE] : [])
   // Retained navigation keeps the finalized evidence byte for byte.
-  const rebindable = name => !NOT_REBOUND.test(name) && !(retainedListening && (LISTENING_EVIDENCE.test(name) || name === LISTENING_REVIEW_FILE))
+  const kept = name => retainedListening && (LISTENING_EVIDENCE.test(name) || name === LISTENING_REVIEW_FILE)
+  const rebindable = name => namesPaper(name) && !kept(name)
   for (const file of jsonFiles(bundle).filter(rebindable)) {
     const bytes = readFileSync(path.join(bundle, file), 'utf8')
     let text = rebindDigests(bytes, pairs)
@@ -153,6 +160,9 @@ export function rebindRecords({ sealed, bundle, retainedListening = false, autho
     const text = rebindDigests(bytes, hashPairs)
     if (text !== bytes) { writeFileSync(path.join(bundle, file), text); reboundFiles.add(file) }
   }
+  // The text was replaced, whatever field it stood in; now look at every field, also in the files nobody rebinds.
+  const wrong = wrongFollowsIn({ sealed, bundle, files: jsonFiles(bundle).filter(name => !name.startsWith('signals/') && !kept(name)), pairs: [...pairs, ...hashPairs, ...sourcePairs(sealed, bundle)] })
+  if (wrong.length) fail(wrong.map(sayWrong).join('；'))
   return { identity, issues, absenceReview, files: [...reboundFiles] }
 }
 

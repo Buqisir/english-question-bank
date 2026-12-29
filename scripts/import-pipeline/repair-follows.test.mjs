@@ -4,9 +4,8 @@ import { deepStrictEqual, equal, ok } from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import path from 'node:path'
 import test from 'node:test'
-import { JSON_FILES, KEPT_FILES } from '../loose-leaf/ownership-table.mjs'
-import { NOT_REBOUND } from './lib-repair-finish.mjs'
-import { COPIES, FIELDS, followers, JUDGED, ruleAt, STAY, wrongFollows } from './repair-follows.mjs'
+import { JSON_FILES } from '../loose-leaf/ownership-table.mjs'
+import { COPIES, FIELDS, filesFollowing, followed, JUDGED, namesPaper, ruleAt, sayWrong, STAY, wrongFollows } from './repair-follows.mjs'
 
 const REFERENCES = 'source-references-v1.json', REVIEW = 'listening-review-v1.json', CHECK = 'listening-recording-check-v1.json'
 const EVIDENCE = 'listening-review-evidence/cut-1.json'
@@ -45,11 +44,19 @@ test('a computed value the repairs do not know is noticed', () => {
   deepStrictEqual(recipes.filter(recipe => !known.includes(recipe)), [], '归属表多了一种现算的值，先想清楚返修时谁来换它')
 })
 
-test('the files the repairs rebind are the files that name the whole paper', () => {
-  const files = [...new Set(followers('sourceDigest', 'candidateDigest', 'materializationDigest').map(({ file }) => file))]
-  ok(files.length >= 6)
-  deepStrictEqual(files.filter(file => NOT_REBOUND.test(file)), [])
-  for (const { pattern, follows } of KEPT_FILES) equal(Boolean(follows), pattern.startsWith('listening-review-evidence/'), pattern)
+test('the files the repairs bring along are the files that name the paper', () => {
+  const evidence = 'listening-review-evidence/cut-1.json'
+  const files = [...Object.keys(JSON_FILES), evidence, 'materialization/nck1-ocr-source-confirmation-v1.json', 'new-file.json'].filter(namesPaper).sort()
+  deepStrictEqual(files, ['agent-ocr-correction-report-v2.json', evidence, 'listening-review-v1.json', 'pagination-plan.json',
+    'paragraph-summaries-v1.json', 'public-search-metadata-v1.json', 'source-references-v1.json'])
+  deepStrictEqual(filesFollowing('materializationSha256').sort(), ['answer-corrections.json', 'listening-instruction-correction-v1.json',
+    'paragraph-join-review-v1.json', 'spelling-review-v1.json', 'writing-givens-review-v1.json'])
+})
+
+test('a record takes the new value under the name the table gives it, and keeps its other fields where they were', () => {
+  const corrections = { schemaVersion: 'v1', sourceDigest: 'old', entries: [] }
+  equal(JSON.stringify(followed('answer-corrections.json', corrections, { materializationSha256: 'new' })), JSON.stringify({ ...corrections, sourceDigest: 'new' }))
+  deepStrictEqual(followed('config.json', { a: 1 }, { materializationSha256: 'new' }), { a: 1 })
 })
 
 test('what repeats the words of the paper names a file of the table and a function that is there', async () => {
@@ -85,6 +92,7 @@ test('a repaired file is looked at from both ends', () => {
   const review = value => ({ subject: { candidateDigest: value } })
   deepStrictEqual(wrong(REVIEW, review(old), review(now)), [])
   deepStrictEqual(wrong(REVIEW, review(old), review(old)), ['left /subject/candidateDigest'])
+  equal(sayWrong({ file: REVIEW, field: '/subject/candidateDigest', wrong: 'left' }), `${REVIEW} 的 /subject/candidateDigest 没跟上：还写着改之前的校验值`)
   // A digest without its prefix is the same digest.
   deepStrictEqual(wrong(REVIEW, {}, { evidence: [{ sha256: 'a'.repeat(64) }] }), ['left /evidence/0/sha256'])
   // The old value where no table looks: in a new field, or inside a sentence.

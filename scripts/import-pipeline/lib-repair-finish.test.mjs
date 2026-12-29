@@ -2,7 +2,7 @@
 // paper with one thing wrong, and nothing of the repair that would have made it. The commands themselves run whole in
 // repair-from-walk-whole*.test.mjs and repair-commands-whole*.test.mjs.
 import { deepStrictEqual, equal, throws } from 'node:assert/strict'
-import { appendFileSync, cpSync, readFileSync, writeFileSync } from 'node:fs'
+import { appendFileSync, cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import test, { after, before } from 'node:test'
 import { capturePaper, PAPER_ID, standInFreeze } from '../../test-fixtures/paper-import/repair-whole-v1/fixture.mjs'
@@ -11,7 +11,8 @@ import { productPdfBytes } from '../../test-fixtures/paper-import/frozen-product
 import { PRODUCT_MANIFEST } from '../../server/paper-import/frozenProducts.mjs'
 import { nck1OcrSourceSetDigest } from '../../server/paper-import/nck1OcrSourceEvidence.mjs'
 import { sha256 } from '../../shared/paper-canonical/stable.mjs'
-import { finalizeHere, finishRepair, OCR_REPORT_FILE, sameContent, samePageCounts, samePdfEditions } from './lib-repair-finish.mjs'
+import { finalizeHere, finishRepair, MATERIALIZATION_FILE, OCR_REPORT_FILE, rebindRecords, sameContent, samePageCounts, samePdfEditions } from './lib-repair-finish.mjs'
+import { writeSource } from './repair-from-walk.mjs'
 import { hydratedEvidenceBase, prepareReviewPush } from './review.mjs'
 
 const shop = workshop()
@@ -164,4 +165,29 @@ test('finalize: a proofreading receipt of another OCR reading, another list of f
   equal(here({}, corrected).ocrCorrectionReport.ocrRevisionId, 'rev-ocr')
   write(receipt, { ...held, confirmationId: 'confirmed-2' })
   throws(() => here({}, corrected), /exact server-held OCR receipt/u)
+})
+
+test('records: whatever still names the old paper stops, by file, field and kind, before anything is printed', () => {
+  const review = 'spelling-review-v1.json', evidence = 'listening-review-evidence/cut-1.json'
+  /** One word of the paper changes; `spoil` writes to the sealed paper first. */
+  const rebound = (spoil) => {
+    const was = copy()
+    mkdirSync(path.join(was, 'listening-review-evidence'), { recursive: true })
+    spoil(was, read(path.join(was, METADATA)).candidateDigest)
+    const bundle = path.join(path.dirname(was), `changed-${runs}`)
+    cpSync(was, bundle, { recursive: true })
+    const materialization = read(path.join(bundle, MATERIALIZATION_FILE))
+    const part = materialization.groups[0].blocks.find(block => block.content?.[0]?.text).content[0], [old, now] = [part.text, `${part.text} Indeed.`]
+    part.text = now
+    writeSource(bundle, { materialization, confirmation: null, review: JSON.parse(readFileSync(path.join(bundle, review), 'utf8').replaceAll(JSON.stringify(old), JSON.stringify(now))) })
+    return { bundle, run: () => rebindRecords({ sealed: was, bundle }) }
+  }
+  const { bundle, run } = rebound((was, digest) => write(path.join(was, evidence), { subject: { candidateDigest: digest } }))
+  const { identity, files } = run()
+  equal(files.includes(evidence), true)
+  equal(read(path.join(bundle, evidence)).subject.candidateDigest, identity.candidateDigest)
+
+  throws(rebound((was, digest) => write(path.join(was, 'new-record.json'), { subject: [{ madeFrom: digest }] })).run, /new-record\.json 的 \/subject\/0\/madeFrom 没登记：/u)
+  // The evidence is rebound as text; what the recogniser said is not ours to change.
+  throws(rebound((was, digest) => write(path.join(was, evidence), { raw: digest })).run, /cut-1\.json 的 \/raw 不该动：/u)
 })

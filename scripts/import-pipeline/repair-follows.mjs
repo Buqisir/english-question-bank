@@ -9,7 +9,7 @@
 //
 // Only the repair commands read this file. Never import it from scripts/loose-leaf/: the version of that program covers
 // what the table says, and another version makes every stored paper be split again.
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { SOURCE_REFERENCES_FILE } from '../../server/paper-import/sourceReferences.mjs'
 import { JSON_FILES, parseFields } from '../loose-leaf/ownership-table.mjs'
@@ -17,6 +17,7 @@ import { keptRule } from '../loose-leaf/pages.mjs'
 
 const MATERIALIZATION = 'materialization/nck1-source-materialization-v1.json'
 const JOIN_REVIEW = 'paragraph-join-review-v1.json'
+const INSTRUCTION_CORRECTION = 'listening-instruction-correction-v1.json'
 const LAYOUT = '/groups[]/questions[]/figureLayout'
 const CONTINUATION = '/groups[]/scoring/entries[]/blocks[]/rows[][]/adjacentPageContinuation'
 
@@ -45,11 +46,14 @@ export const JUDGED = Object.freeze([
 ])
 
 // Digests of a scan, a picture, a recording or the machine reading of one, by the end of file and field name. A repair
-// changes none of these in place. A name that means something else in another place is written with what it stands in.
+// changes none of these in place. A name any digest could have is written with what it stands in.
 export const STAY = Object.freeze(['audioSha256', 'originalAudioSha256', 'playbackAudioSha256', 'candidateSha256', 'childSha256', 'documentSha256',
   'inImageOptionLabels[]/evidenceDigest', 'listeningSourceDecision/evidenceDigest', 'paragraphJoins[]/evidenceDigest', `${JOIN_REVIEW}/evidenceDigest`,
-  'figureExclusions[]/evidenceDigest', 'evidenceSha256', 'figureIdentitySha256', 'ocrEvidenceDigest', 'originalSourceSetDigest', 'pageRasterDigest', 'presentationDigest',
-  'promptSummarySha256', 'rasterSha256', 'reviewedPageRasterDigest', 'sha256', 'sourceDocumentSha256', 'sourcePdfSha256', 'sourceSetDigest', 'sourceSha256'])
+  'figureExclusions[]/evidenceDigest', 'alternateAnswerScope/evidenceSha256', 'adjacentPageContinuation/evidenceSha256', 'wholeDocumentWritingAbsence/evidenceSha256',
+  'formatProfileBinding/sha256', 'images[]/sha256', 'sharedFigure/sha256', 'media[]/sha256', 'displayVariant/sha256', 'candidate/sha256', 'raster/sha256',
+  'documents[]/sha256', `${INSTRUCTION_CORRECTION}/evidence[]/sha256`, 'publication/confirmation/sourceSha256', 'publication/sourceSha256',
+  'figureIdentitySha256', 'ocrEvidenceDigest', 'originalSourceSetDigest', 'pageRasterDigest', 'presentationDigest',
+  'promptSummarySha256', 'rasterSha256', 'reviewedPageRasterDigest', 'sourceDocumentSha256', 'sourcePdfSha256', 'sourceSetDigest'])
 
 /** `of`: what changed. `files`: where its words are repeated. `by`: the function that brings them along, `module#name`. */
 export const COPIES = Object.freeze([
@@ -79,6 +83,23 @@ export const FIELDS = Object.freeze(Object.entries(trees).flatMap(([file, tree])
 
 /** The fields that hold any of these values and are computed again when it changes. */
 export const followers = (...recipes) => FIELDS.filter(({ says }) => recipes.some(recipe => says === `=${recipe}`))
+
+/** The digests over the whole paper: every repair changes them. */
+export const PAPER_DIGESTS = Object.freeze(['sourceDigest', 'candidateDigest', 'materializationDigest'])
+/** The files that hold any of these values. */
+export const filesFollowing = (...recipes) => [...new Set(followers(...recipes).map(({ file }) => file))]
+const naming = new Set(filesFollowing(...PAPER_DIGESTS))
+/** Whether a bundle file names the whole paper, so that a repair brings it along. */
+export const namesPaper = file => naming.has(file) || Boolean(keptRule(file)?.follows)
+
+/** `record` with the values that `file` holds at its top level computed again. `values`: recipe → value. */
+export function followed(file, record, values) {
+  const next = { ...record }
+  for (const [recipe, value] of Object.entries(values)) {
+    for (const entry of followers(recipe)) if (entry.file === file) next[entry.field.slice(1)] = value
+  }
+  return next
+}
 
 /** What the tables say of one place in a bundle file: `follows`, `renew`, `stop`, `stays`, or null for a place nobody registered. */
 export function ruleAt(file, keys) {
@@ -131,8 +152,16 @@ export function wrongFollows({ file, was, now, pairs }) {
   return found
 }
 
+const WRONG = { left: '没跟上：还写着改之前的校验值', unregistered: '没登记：写着改之前的校验值，归属表（scripts/loose-leaf/ownership-table.mjs）里没有这一处', moved: '不该动：记的是当时读到的，却跟着换了' }
+export const sayWrong = ({ file, field, wrong }) => `${file} 的 ${field} ${WRONG[wrong]}`
+
 /** The same for the named files of a bundle; a file that the sealed paper did not have has nothing to be compared with. */
 export function wrongFollowsIn({ sealed, bundle, files, pairs }) {
-  const read = (directory, file) => { try { return JSON.parse(readFileSync(path.join(directory, file), 'utf8')) } catch (error) { if (error.code === 'ENOENT') return undefined; throw error } }
-  return files.flatMap(file => wrongFollows({ file, was: read(sealed, file), now: read(bundle, file), pairs }))
+  const values = pairs.filter(([before, after]) => before !== after).flat().map(hexOf)
+  return files.flatMap(file => {
+    const text = readFileSync(path.join(bundle, file), 'utf8'), before = path.join(sealed, file)
+    // Evidence of a recording can be tens of megabytes; most of it names nothing that changed.
+    if (!values.some(value => text.includes(value))) return []
+    return wrongFollows({ file, was: existsSync(before) ? JSON.parse(readFileSync(before, 'utf8')) : undefined, now: JSON.parse(text), pairs })
+  })
 }

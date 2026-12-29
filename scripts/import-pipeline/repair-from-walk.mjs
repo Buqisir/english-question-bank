@@ -58,9 +58,10 @@ import { REVIEWED_NOTE_RULE, applyReviewedNotes } from './lib-reviewed-note.mjs'
 import { applyGrammarLabels, GRAMMAR_LABEL_RULE, MISSING_METADATA_RULE } from './lib-grammar-label.mjs'
 import { mergeAnswerCorrections, planLectureSync, removesSpaceOnly, softPublish, unspokenIn } from './repair.mjs'
 import {
-  CONFIRMATION_FILE, finishRepair, jsonFiles, MATERIALIZATION_FILE, nameReferencesProducer, NOT_REBOUND, OCR_REPORT_FILE, rebindRecords, retainListeningReview, SUMMARIES_FILE,
+  CONFIRMATION_FILE, finishRepair, jsonFiles, MATERIALIZATION_FILE, nameReferencesProducer, OCR_REPORT_FILE, rebindRecords, retainListeningReview, SUMMARIES_FILE,
   unversionedReferences,
 } from './lib-repair-finish.mjs'
+import { filesFollowing, followed, namesPaper } from './repair-follows.mjs'
 import { planWritingPromptGivens } from './writing-prompt-givens.mjs'
 import { G1_RULE_ID } from '../../shared/paper-qa/writingGivens.mjs'
 import { HEADING_ROLE_RULE, planHeadingRole, withoutSummary } from './lib-heading-role.mjs'
@@ -833,7 +834,6 @@ const joinedBlocks = bundle => effectiveParagraphJoins(readJson(path.join(bundle
 
 // O1 (BUB-607): the sealed text, its confirmation and the review targets change together; the join
 // review keeps its joins and is bound to the new bytes (its fragments name blocks, not text).
-const BOUND_BY_NAME = new Set([WRITING_GIVENS_REVIEW_FILE])
 // Files bound to the exact source bytes that a source repair does not rebind (answer corrections, given
 // writing text, …). signals/ records how this copy was hydrated; it is not part of the Candidate.
 // The two listening records judge the recording against listening text, which these repairs never touch
@@ -896,7 +896,7 @@ export function withoutConfirmation(materialization) {
 function boundToSource(bundle, { confirmationKept = false, groupsKept = confirmationKept } = {}) {
   const old = [MATERIALIZATION_FILE, CONFIRMATION_FILE].map(file => sha256(readFileSync(path.join(bundle, file))))
   const confirmation = digestJson(readJson(path.join(bundle, CONFIRMATION_FILE)))
-  const own = new Set([CONFIRMATION_FILE, REVIEW_FILE, PARAGRAPH_JOIN_REVIEW_FILE, LISTENING_INSTRUCTION_CORRECTION_FILE, ANSWER_CORRECTIONS_FILE])
+  const own = new Set([CONFIRMATION_FILE, ...filesFollowing('materializationSha256')]) // writeSource
   const bound = jsonFiles(bundle).filter(file => !own.has(file) && !file.startsWith('signals/')).filter(file => {
     let text = readFileSync(path.join(bundle, file), 'utf8')
     if (file === MATERIALIZATION_FILE) {
@@ -907,8 +907,9 @@ function boundToSource(bundle, { confirmationKept = false, groupsKept = confirma
       for (const exclusion of own.figureExclusions ?? []) delete exclusion.confirmationDigest
       text = JSON.stringify(own)
     }
-    return (!confirmationKept && (text.includes(old[1]) || text.includes(confirmation))) || (text.includes(old[0]) && NOT_REBOUND.test(file) || (!groupsKept && BOUND_BY_NAME.has(file)))
+    return (!confirmationKept && (text.includes(old[1]) || text.includes(confirmation))) || (text.includes(old[0]) && !namesPaper(file))
   })
+  if (!groupsKept && existsSync(path.join(bundle, WRITING_GIVENS_REVIEW_FILE))) bound.push(WRITING_GIVENS_REVIEW_FILE)
   return bound.length ? `${bound.join('、')} 绑着旧的源稿，这条返修还不会跟着改，交人工` : null
 }
 
@@ -952,19 +953,18 @@ export function writeSource(bundle, { materialization, confirmation, review, cut
     // It counts how often the recording plays each segment; printed words cut from the text (`cut`) change no count.
     const record = readJson(path.join(bundle, LISTENING_INSTRUCTION_CORRECTION_FILE))
     if (heard) deepStrictEqual(record.transcriptDigest, heard, '听力读几遍的记录绑的不是现在的原文')
-    write(LISTENING_INSTRUCTION_CORRECTION_FILE, { ...record, materializationSha256, ...(heard ? { transcriptDigest: digestJson(materialization.listening.transcript) } : {}) })
-  }
-  if (givens) {
-    write(WRITING_GIVENS_REVIEW_FILE, { ...readJson(path.join(bundle, WRITING_GIVENS_REVIEW_FILE)), materializationSha256 })
+    if (heard) write(LISTENING_INSTRUCTION_CORRECTION_FILE, followed(LISTENING_INSTRUCTION_CORRECTION_FILE, record, { rawTranscriptDigest: digestJson(materialization.listening.transcript) }))
   }
   // Corrected answers name the source's bytes; each entry quotes the printed answer, so those may not change here.
   if (existsSync(path.join(bundle, ANSWER_CORRECTIONS_FILE))) {
     deepStrictEqual(materialization.answers, before.answers, '答案更正绑着原答案，答案不能动')
-    write(ANSWER_CORRECTIONS_FILE, { ...readJson(path.join(bundle, ANSWER_CORRECTIONS_FILE)), sourceDigest: materializationSha256 })
   }
-  write(REVIEW_FILE, { ...review, materializationSha256 })
+  write(REVIEW_FILE, review)
+  for (const file of filesFollowing('materializationSha256')) {
+    if (existsSync(path.join(bundle, file))) write(file, followed(file, readJson(path.join(bundle, file)), { materializationSha256 }))
+  }
   if (existsSync(path.join(bundle, PARAGRAPH_JOIN_REVIEW_FILE))) {
-    write(PARAGRAPH_JOIN_REVIEW_FILE, { ...readJson(path.join(bundle, PARAGRAPH_JOIN_REVIEW_FILE)), materializationSha256, confirmationSha256 })
+    write(PARAGRAPH_JOIN_REVIEW_FILE, { ...readJson(path.join(bundle, PARAGRAPH_JOIN_REVIEW_FILE)), confirmationSha256 })
   }
 }
 
@@ -1611,8 +1611,8 @@ export function declaredPageLimits(value = {}) {
   return value
 }
 
-// A source written again (writeSource) takes these with it.
-const FOLLOWS_SOURCE = [MATERIALIZATION_FILE, CONFIRMATION_FILE, REVIEW_FILE, OCR_REPORT_FILE, PARAGRAPH_JOIN_REVIEW_FILE, LISTENING_INSTRUCTION_CORRECTION_FILE, WRITING_GIVENS_REVIEW_FILE, ANSWER_CORRECTIONS_FILE]
+// A source written again (writeSource) takes these with it; the repairs of the source move the places in the OCR report themselves.
+const FOLLOWS_SOURCE = [MATERIALIZATION_FILE, CONFIRMATION_FILE, OCR_REPORT_FILE, ...filesFollowing('materializationSha256')]
 
 /** What a round changed, as finishRepair asks for it: which file follows which repair, and what has to be printed again. */
 function changeOf(applied, sealed) {
