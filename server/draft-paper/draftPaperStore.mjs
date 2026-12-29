@@ -31,6 +31,7 @@ import { projectCanonicalConsumerGroup, selectedFamilyContractIdForGroup } from 
 import { readSourceReferencePublication } from '../paper-import/sourceReferencePublication.mjs'
 import { frozenProductInventory, frozenProductLabel } from '../paper-import/pdfProductSet.mjs'
 import { pdfBehindInventory, pdfsCaughtUp } from '../paper-import/pdfBehind.mjs'
+import { pdfBehindState } from '../import-review/pdfFollow.mjs'
 import { frozenProductResult, loadStoredProductsFromReport, publishedProductReport } from '../paper-import/frozenProducts.mjs'
 import { loadUpgradePackProduct, readPublicationPack, upgradePackEditions } from '../paper-import/pdfUpgradePack.mjs'
 import { configuredBlobStore } from '../paper-import/blobStore.mjs'
@@ -2404,7 +2405,8 @@ export function createDraftPaperStore({
     const blockEditions = upgradePackEditions(pack)
     return { paperId, publicationDigest: expectedPublicationDigest,
       ...frozenProductInventory(manifest.files), ...(blockEditions.length ? { blockEditions } : {}), 
-      ...pdfBehindInventory(manifest, { packBehind: pack?.behind, blockEditions }) }
+      ...pdfBehindInventory(manifest, { packBehind: pack?.behind, blockEditions,
+        state: () => pdfBehindState(paperId, expectedPublicationDigest) }) }
   }
 
   async function getAssemblyPaperProduct(input, exactConsumption = null) {

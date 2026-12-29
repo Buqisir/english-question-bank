@@ -578,3 +578,24 @@ test('admission refuses at once what could never go out; routes take the import 
   assert.equal((await send('POST', `${base}/jobs/${id}/cancel`, {})).value.job.state, 'cancelled')
   assert.equal((await send('GET', `${base}?batch=x`)).value.jobs.length, 0)
 })
+
+test('BUB-766: papers whose PDFs are behind can be listed and marked by the import account, also with the queue off', async () => {
+  const marks = []
+  const follow = { behind: () => [{ paperId: 'paper-a' }], async mark(paperId, state, reason) { marks.push([paperId, state, reason]); return paperId === 'paper-a' ? { paperId, state } : null } }
+  const ask = async (getPdfFollow, method, url, body, session = { accountKind: 'import_agent', username: 'importer' }) => {
+    let answer
+    const route = createPublishQueueRoutes({ getStore: () => null, getQueue: () => null, getQueueStore: () => null, getPdfFollow })
+      .find(item => item.method === method && item.pattern.test(url))
+    await route.handle({ request: { url }, response: { setHeader() {}, getHeader() {}, writeHead() {} }, match: route.pattern.exec(url),
+      context: { session, sendJson: (_response, status, value) => { answer = { status, value } }, readJsonBody: async () => body } })
+    return answer
+  }
+  const base = '/api/import-agent-reviews/pdf-follow'
+  assert.deepEqual((await ask(() => follow, 'GET', base)).value.papers, [{ paperId: 'paper-a' }])
+  assert.equal((await ask(() => follow, 'POST', `${base}/paper-a`, { state: 'held', reason: '8 → 9' })).status, 200)
+  assert.deepEqual(marks, [['paper-a', 'held', '8 → 9']])
+  assert.equal((await ask(() => follow, 'POST', `${base}/paper-b`, { state: 'failed' })).status, 404)
+  assert.equal((await ask(() => null, 'GET', base)).status, 503)
+  assert.equal((await ask(() => follow, 'GET', base, null, { accountKind: 'human', role: 'member', username: 'x' })).status, 401)
+  assert.equal((await ask(() => follow, 'GET', '/api/import-agent-reviews/publish-queue')).status, 503)
+})

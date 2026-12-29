@@ -232,7 +232,9 @@ test('routes: a build waits for memory first; a refusal is a retryable 503 and f
   const { createImportReviewRoutes } = await import('../import-review/importReviewRoutes.mjs')
   const { runRoutes } = await import('../router/index.mjs')
   let gates = 0
-  const routes = createImportReviewRoutes({ getStore: () => ({}), openDatabase: () => database(), agentToken: 'agent', shipToken: 'ship',
+  const marks = []
+  const routes = createImportReviewRoutes({ getStore: () => ({}), openDatabase: () => database(),
+    getPdfFollow: () => ({ async mark(paperId, state) { marks.push([paperId, state]); if (state === 'making') throw new Error('no table') } }), agentToken: 'agent', shipToken: 'ship',
     async upgradePackMemoryGate({ code, config }) {
       gates++
       assert.ok(config === null || config.waitMs <= 60_000)
@@ -253,6 +255,8 @@ test('routes: a build waits for memory first; a refusal is a retryable 503 and f
     assert.equal(refused.body.code, 'PDF_UPGRADE_PACK_MEMORY_BUSY')
     assert.equal(refused.body.retryable, true)
   }
+  // BUB-766: only a real build says how the PDFs of a paper come along; a busy server is not a failure, and nothing here stops a build.
+  assert.deepEqual(marks, [[PAPER, 'making'], [PAPER, 'waiting']])
   assert.equal(gates, 2, 'the second build was not refused as BUSY: the slot was freed')
   // A status change does not build, so it never waits for memory.
   assert.equal((await call({ status: 'disabled' })).status, 404)

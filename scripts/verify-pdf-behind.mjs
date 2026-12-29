@@ -22,6 +22,7 @@ const { PRODUCT_MANIFEST } = await import('../server/paper-import/frozenProducts
 const { prepareSpellingReview, SPELLING_REVIEW_FILE } = await import('../server/paper-import/spellingReview.mjs')
 const { createDraftPaperStore } = await import('../server/draft-paper/draftPaperStore.mjs')
 const { packFromForPublication, recordUpgradePack, upgradePackSource, validateUpgradePackManifest } = await import('../server/paper-import/pdfUpgradePack.mjs')
+const { createPdfFollow } = await import('../server/import-review/pdfFollow.mjs')
 const { BLOCK_PLANNER_VERSION } = await import('../server/draft-paper/blockStudentPdf.mjs')
 const { sha256 } = await import('../shared/paper-canonical/stable.mjs')
 
@@ -127,6 +128,11 @@ async function makePack(source, { pages = 8, ...options } = {}) {
   const manifestFile = await blobs.put(Buffer.from(JSON.stringify(manifest)), 'application/json')
   return withBank(db => recordUpgradePack(db, { manifest, manifestFile, store: blobs.identity, ...options })) && pdf.sha256
 }
+const told = []
+const waitlist = createPdfFollow({ dbPath: path.join(root, 'publish-queue.sqlite'), openDatabase: options => new DatabaseSync(bankPath, options),
+  notify: message => { told.push(message) }, log() {} })
+/** What the server has written down about the PDFs still to be made: the editions, or null when nothing is behind. */
+const waitingFor = async () => { await waitlist.tick(); return waitlist.behind()[0]?.editions ?? null }
 const packSource = () => withBank(db => upgradePackSource(db, paperId))
 async function refused(name, run, code) {
   await assert.rejects(run, error => {
@@ -164,6 +170,7 @@ try {
   assert.equal(Object.hasOwn(inventory, 'behind'), false)
   ok('没落后的卷，库存里没有这个字段')
   const originalPack = await makePack(packSource())
+  assert.equal(await waitingFor(), null)
 
   // --- finalize: every spoiled bundle is refused --------------------------------------------------
   const spoiled = (name, change, code, from = follow) => refused(name, () => {
@@ -248,6 +255,7 @@ try {
   assert.equal(read.sha, frozenSha(made))
   ok('发布以后：正文是新的，印正文的款都标着落后，纯答案版不标，旧 PDF 照样能下')
   ok('新三款沿用上一版的包，也标着落后')
+  assert.deepEqual(await waitingFor(), ['largeNoListening', 'economy8', 'noListening8'])
   process.env.EQB_PDF_FOLLOWS = '0'
   assert.equal(withBank(db => packFromForPublication(db, { paperId, revisionId: first.id, compare: store.compareRevisionPrints })), null)
   process.env.EQB_PDF_FOLLOWS = '1'
@@ -287,6 +295,8 @@ try {
   const secondPack = await makePack(packSource())
   read = await products(secondDigest, 'noListening8')
   assert.deepEqual([read.sha, read.inventory.behind.editions], [secondPack, ['largeNoListening', 'economy8']])
+  await waitlist.refresh(paperId)
+  assert.deepEqual(await waitingFor(), ['largeNoListening', 'economy8'])
   ok('新三款补好：新文件先能下，这几款的标记同时没了，旧三款继续等')
 
   // --- the PDFs catch up: same text, new files, no record --------------------------------------------
@@ -309,6 +319,7 @@ try {
   const stale = await products(secondDigest)
   assert.equal(stale.inventory.publicationDigest, secondDigest)
   assert.deepEqual([Object.hasOwn(stale.inventory, 'behind'), stale.sha], [false, read.sha])
+  assert.deepEqual([await waitingFor(), told], [null, []])
   ok('补好以后：标记没了，字节是新的；早先打开的页面用旧地址重看，也拿到新的')
   assert.deepEqual([(await products(firstDigest)).sha, Boolean((await products(firstDigest)).inventory.behind)], [frozenSha(made), true])
   ok('正文不同的更早一版，不会配上别版的新 PDF')
@@ -324,4 +335,4 @@ try {
   await assert.rejects(reader.getPublishedPaperProduct(paperId, 'noListening8', stemDigest))
   ok('改到选项的新版本不沿用旧包')
   console.log(`${passed} 过`)
-} finally { if (process.env.KEEP) console.log(root); else rmSync(root, { recursive: true, force: true }) }
+} finally { waitlist.stop(); if (process.env.KEEP) console.log(root); else rmSync(root, { recursive: true, force: true }) }

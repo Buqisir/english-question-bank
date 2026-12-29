@@ -11,6 +11,7 @@ import { loadStoredProductsFromReport, PRODUCT_MANIFEST, publishedProductReport 
 import { blockPdfProductsEnabled, readPublicationPack, upgradePackEditions } from '../paper-import/pdfUpgradePack.mjs'
 import { frozenProductInventory } from '../paper-import/pdfProductSet.mjs'
 import { pdfBehindInventory } from '../paper-import/pdfBehind.mjs'
+import { pdfBehindState } from '../import-review/pdfFollow.mjs'
 import { paperAssetForPublishedVersion } from '../paper-import/storage.mjs'
 import { sendPaperBrowseOpen, setPaperOpenVary } from './paperBrowseMedia.mjs'
 import { recordServerPhase, timeServerPhase, withServerTiming } from '../serverTiming.mjs'
@@ -158,7 +159,8 @@ async function readInventory({ request, response }, prepared, consumption) {
     const blockEditions = upgradePackEditions(prepared.pack)
     return { status: 'ok', inventory: { paperId: consumption.paperId, publicationDigest: consumption.publicationDigest,
       ...frozenProductInventory(manifest.files), ...(blockEditions.length ? { blockEditions } : {}), 
-      ...pdfBehindInventory(manifest, { packBehind: prepared.pack?.behind, blockEditions }) } }
+      ...pdfBehindInventory(manifest, { packBehind: prepared.pack?.behind, blockEditions,
+        state: () => pdfBehindState(consumption.paperId, consumption.publicationDigest) }) } }
   } catch (error) {
     if (signal.aborted) return retryable('PAPER_BROWSE_PDF_INVENTORY_TIMEOUT', '读取试卷 PDF 库存超时')
     return inventoryFailure(error)
