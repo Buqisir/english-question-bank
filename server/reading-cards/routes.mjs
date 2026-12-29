@@ -44,7 +44,7 @@ async function readTitleFont({ response, match, context, url }) {
       context.sendJson(response, 404, { error: '没有这份标题字体' })
       return
     }
-    const bytes = titleFontBytes(cards)
+    const bytes = await titleFontBytes(cards)
     response.writeHead(200, {
       'content-type': 'font/otf', 'content-length': bytes.length, 'x-content-type-options': 'nosniff',
       // 员工读还没公开的卷时，读卡那一步已经写明不许存，照它的。

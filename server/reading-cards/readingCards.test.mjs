@@ -6,7 +6,7 @@ import { test } from 'node:test'
 import { passageFingerprint } from '../../shared/content-fingerprint/fingerprint.mjs'
 import { findAnchor, locateReadingCards, READING_CARDS_SCHEMA, readingCardSentenceHash } from '../../shared/reading-cards/cards.mjs'
 import { createReadingCardsRoutes } from './routes.mjs'
-import { titleFontId } from './titleFont.mjs'
+import { closeTitleFontWorker, titleFontBytes, titleFontId } from './titleFont.mjs'
 import { createReadingCardsStore, validateReadingCards, viewOf } from './store.mjs'
 
 const PAPER = 'paper-test-cards'
@@ -209,6 +209,13 @@ test('the title font holds the bold characters of the titles this viewer may see
     assert.equal(font.status, 200)
     assert.match(font.headers['cache-control'], /immutable/)
     assert.equal(font.bytes.toString('latin1', 0, 4), 'OTTO')
+    // 切字体在 worker 里（BUB-712）：同一编号同时来只切一次；闲下来停掉的 worker，下次照样切出一样的。
+    const titles = [{ title: '对照组' }]
+    const first = titleFontBytes(titles)
+    assert.equal(titleFontBytes([{ title: '组对照' }]), first)
+    const before = await first
+    await closeTitleFontWorker()
+    assert.ok(before.equals(await titleFontBytes(titles)))
     // 员工读还没公开的卷：读卡那一步写了不许存，字体也不许存。
     assert.equal((await get(`/api/reading-cards/title-font/${value.titleFont}.otf?paperId=${PAPER}`, 'private, no-store')).headers['cache-control'], 'private, no-store')
     // 上下标不归它管：照卷面的规则由 Termes 的那一片画。
