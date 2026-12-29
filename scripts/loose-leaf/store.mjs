@@ -1,5 +1,5 @@
 // Pages and kept files by sha256: the same content is stored once, whatever paper or revision it came from.
-import { existsSync, linkSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { refuse } from './pages.mjs'
@@ -18,11 +18,12 @@ export class ObjectStore {
   put(bytes) {
     const digest = sha256(bytes)
     const file = this.file(digest)
-    if (!existsSync(file)) {
+    // A file that is there but broken is written again; its name proves nothing.
+    if (!existsSync(file) || !readFileSync(file).equals(bytes)) {
       mkdirSync(path.dirname(file), { recursive: true })
       const partial = `${file}.${process.pid}.partial`
       writeFileSync(partial, bytes)
-      try { linkSync(partial, file) } catch (error) { if (error.code !== 'EEXIST') renameSync(partial, file) } finally { rmSync(partial, { force: true }) }
+      renameSync(partial, file)
     }
     return { sha256: digest, byteLength: bytes.length }
   }

@@ -116,6 +116,7 @@ export function paperModel(paperId, groups, answers) {
   }
   const all = [...numbers.values()].flatMap(set => [...set])
   if (new Set(all).size !== all.length) refuse('有一个题号同时在两个题组里')
+  if (all.some((number, index) => index && number < all[index - 1])) refuse('题号没有按题组次序递增')
   return { paperId, order, groups, answers, questions, targets, media, numbers, rank: new Map(order.map((id, index) => [id, index])) }
 }
 
@@ -186,9 +187,10 @@ function toRelative(model, pointer) {
 function toAbsolute(model, pointer, id) {
   const [first, ...rest] = pointer.split('/')
   const group = id.startsWith('group ') ? id.slice(6) : null
+  const back = absolute => (toRelative(model, absolute) === pointer ? absolute : refuse(`${pageName(id)} 的位置 ${pointer} 不是规定的写法`))
   if (!group) return pointer.startsWith('/') && !/^\/(?:groups|answers)\//u.test(pointer) ? pointer : refuse(`${pageName(id)} 里有指向题组的位置 ${pointer}`)
-  if (first === '@group') return ['/groups', model.rank.get(group), ...rest].join('/')
-  if (first === '@answer') return ['/answers', model.answerIndex(group, Number(rest[0])), ...rest.slice(1)].join('/')
+  if (first === '@group') return back(['/groups', model.rank.get(group), ...rest].join('/'))
+  if (first === '@answer') return back(['/answers', model.answerIndex(group, Number(rest[0])), ...rest.slice(1)].join('/'))
   return refuse(`${pageName(id)} 里有不属于本组的位置 ${pointer}`)
 }
 
@@ -260,8 +262,11 @@ export function orderList(model, split, entries, where) {
     if (seen.has(id)) refuse(`${where} 的 ${id.slice(0, 120)} 重复`)
     seen.add(id)
   }
-  if (rule.compare) return entries.map(entry => entry.element).sort(rule.compare)
-  return entries.map(entry => ({ ...entry, rank: rule.rank(model, entry.element, entry.page) })).sort((a, b) => compareRanks(a.rank, b.rank)).map(entry => entry.element)
+  const compare = rule.compare ? (a, b) => rule.compare(a.element, b.element) : (a, b) => compareRanks(a.rank, b.rank)
+  const ranked = entries.map(entry => (rule.compare ? entry : { ...entry, rank: rule.rank(model, entry.element, entry.page) }))
+  // The rule sorts them anyway, so another order on the page would be the same content under another name.
+  for (const [index, entry] of ranked.entries()) if (index && ranked[index - 1].page === entry.page && compare(ranked[index - 1], entry) > 0) refuse(`${where} 在 ${pageName(entry.page)} 里的次序不是规定的次序`)
+  return ranked.sort(compare).map(entry => entry.element)
 }
 
 export const listOwner = (model, split, element) => LISTS[split].owner(model, element)

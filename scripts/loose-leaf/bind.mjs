@@ -1,34 +1,27 @@
 // 装订: puts a whole review bundle back together from a catalog and its pages, and nothing else.
 import { existsSync, mkdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
+import { LEGACY_OCR_SOURCE_REFERENCES_PRODUCER_VERSION } from '../../server/paper-import/sourceReferenceSemantics.mjs'
 import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
 import * as table from './ownership-table.mjs'
+import { SINGLE_PAGES, parseExact, requireForm, tidyCatalog, tidyPage } from './forms.mjs'
 import { checkKeptFile, unsealKeptFile } from './kept-files.mjs'
 import {
   CATALOG_VERSION, CONFIRMATION, MANIFEST, MATERIALIZATION, OCR_REPORT, PAGE_VERSION, PRODUCTS, REFERENCES, SPELLING,
   absoluteElement, addPositions, checkCorrections, checkGroups, checkIds, groupWithTask, isObject, makeModel, orderList,
-  pageId, pageName, refuse, same, tableOf, unseal, writeStyle,
+  pageId, pageName, readStyle, refuse, same, tableOf, unseal, writeStyle,
 } from './pages.mjs'
 import { Recompute, findAuthority } from './recompute.mjs'
 
 export const BINDER_VERSION = 'loose-leaf-binder-v1'
 export const tableDigest = digestJson({ version: table.OWNERSHIP_TABLE_VERSION, files: table.JSON_FILES, manifest: table.MANIFEST_FIELDS,
-  kept: table.KEPT_FILES, split: table.SPLIT_RULES, recipes: table.RECIPES, aliases: table.GROUP_ID_ALIASES, crossGroup: table.CROSS_GROUP_REFERENCES })
-const SINGLE_PAGES = ['cover', 'listening', 'source', 'layout']
+  kept: table.KEPT_FILES, split: table.SPLIT_RULES, recipes: table.RECIPES, aliases: table.GROUP_ID_ALIASES, crossGroup: table.CROSS_GROUP_REFERENCES, counted: table.COUNTED_LISTS })
 
 function onlyKeys(value, required, optional, what) {
   if (!isObject(value)) refuse(`${what} 的格式不对`)
   const missing = required.filter(key => !Object.hasOwn(value, key))
   const extra = Object.keys(value).filter(key => !required.includes(key) && !optional.includes(key))
   if (missing.length || extra.length) refuse(`${what} ${missing.length ? `缺 ${missing.join('、')}` : `多了 ${extra.join('、')}`}`)
-}
-
-function parseExact(bytes, what) {
-  const text = bytes.toString('utf8')
-  let value
-  try { value = JSON.parse(text) } catch { refuse(`${what} 读不出来`) }
-  if (JSON.stringify(value) !== text) refuse(`${what} 不是规定的写法`)
-  return value
 }
 
 export function readCatalog(bytes) {
@@ -39,6 +32,9 @@ export function readCatalog(bytes) {
   onlyKeys(catalog.ownershipTable, ['version', 'sha256'], [], '目录的归属表版本')
   if (catalog.ownershipTable.version !== table.OWNERSHIP_TABLE_VERSION || catalog.ownershipTable.sha256 !== tableDigest) refuse('目录要的归属表和现在的不是同一版')
   if (Object.hasOwn(catalog, 'pdfBehind') && catalog.pdfBehind !== true) refuse('目录的 pdfBehind 只能写 true')
+  // Only the first producer left its version out, so no other one can stand in for it.
+  if (Object.hasOwn(catalog, 'replayReferencesAs') && catalog.replayReferencesAs !== LEGACY_OCR_SOURCE_REFERENCES_PRODUCER_VERSION) refuse(`没写产出版本的范文文件只会是 ${LEGACY_OCR_SOURCE_REFERENCES_PRODUCER_VERSION} 出的，目录写的是 ${catalog.replayReferencesAs}`)
+  requireForm(catalog, tidyCatalog, '目录')
   return catalog
 }
 
@@ -49,6 +45,7 @@ export function readPages(catalog, objects, supplied = null) {
     onlyKeys(entry, ['kind', 'key', 'sha256', 'byteLength'], [], '目录里的一页')
     const id = pageId(entry.kind, entry.key)
     if (!table.PAGE_KINDS[entry.kind] || entry.kind === 'catalog') refuse(`目录里有不认识的页 ${entry.kind}`)
+    if (entry.kind !== 'group' && entry.key !== entry.kind) refuse(`${pageName(id)} 的 key 写成了 ${entry.key}`)
     if (pages.has(id)) refuse(`${pageName(id)} 有两页`)
     const page = parseExact(objects.get(entry, pageName(id)), pageName(id))
     onlyKeys(page, ['schemaVersion', 'paperId', 'kind', 'key', 'fields', 'files'], ['groupOrder'], pageName(id))
@@ -56,6 +53,7 @@ export function readPages(catalog, objects, supplied = null) {
     if (page.paperId !== catalog.paperId) refuse(`${pageName(id)} 是 ${page.paperId} 的页`)
     if (page.kind !== entry.kind || page.key !== entry.key) refuse(`目录说是 ${pageName(id)}，内容却是 ${pageName(pageId(page.kind, page.key))}`)
     if (Object.hasOwn(page, 'groupOrder') !== (page.kind === 'cover')) refuse(`题组次序只在卷面页，${pageName(id)} 不对`)
+    requireForm(page, tidyPage, pageName(id))
     pages.set(id, page)
     used.add(entry.sha256)
     for (const file of page.files) used.add(file.sha256)
@@ -65,6 +63,7 @@ export function readPages(catalog, objects, supplied = null) {
   for (const groupId of order) if (!pages.has(pageId('group', groupId))) refuse(`缺 ${pageName(pageId('group', groupId))}`)
   if (new Set(order).size !== order.length) refuse('卷面页的题组次序有重复')
   if (pages.size !== order.length + SINGLE_PAGES.length) refuse('目录里多了卷面页没有列的题组页')
+  if (!same([...pages.keys()], [...order.map(groupId => pageId('group', groupId)), ...SINGLE_PAGES])) refuse('目录里页的次序不是规定的次序')
   if (supplied) {
     for (const digest of supplied) if (!used.has(digest)) refuse(`多了一页，目录没有列 ${digest}`)
     for (const digest of used) if (!supplied.has(digest)) refuse(`少了一页 ${digest}`)
@@ -73,12 +72,12 @@ export function readPages(catalog, objects, supplied = null) {
 }
 
 // Puts one JSON file together. Every fragment on every page has to be used exactly once.
-class Assembler {
+export class Assembler {
   constructor(catalog, pages) {
     this.catalog = catalog
     this.pages = pages
     const order = pages.get('cover').groupOrder
-    this.sequence = [...order.map(groupId => pageId('group', groupId)), 'listening', 'cover', 'source', 'layout']
+    this.sequence = [...order.map(groupId => pageId('group', groupId)), ...SINGLE_PAGES]
     this.unused = new Set()
     const note = (id, fields) => { for (const [file, parts] of Object.entries(fields)) for (const where of Object.keys(parts)) this.unused.add(`${id}\n${file}\n${where}`) }
     note('catalog', catalog.fields)
@@ -137,6 +136,7 @@ class Assembler {
           const value = this.fragment(id, file, at)
           if (value === undefined) refuse(`${pageName(id)} 缺 ${file} 的 ${at}`)
           out[key] = unseal(child, value, `${file}${at}`, compute)
+          if (table.COUNTED_LISTS[file]?.includes(at)) this.checkCount(`${file} ${at}`, out[key].length)
         }
       }
       return out
@@ -163,6 +163,10 @@ class Assembler {
   }
 }
 
+/** Older PDF lists have no digest of the lectures. */
+export const printsThisText = (products, now) => products.inputDigest === now.inputDigest
+  && (products.analysisDigest === undefined || products.analysisDigest === now.analysisDigest)
+
 /**
  * Binds into `out`, which must not exist. `mint` works out the digests for a new catalog instead of
  * comparing them; the caller gets that catalog back and has to choose to use it.
@@ -187,7 +191,9 @@ export function bindPaper({ catalogBytes, objects, out, supplied = null, mint = 
   }
   for (const entry of catalog.files) {
     onlyKeys(entry, ['path', 'sha256', 'byteLength'], ['indent', 'newline', 'keys'], '目录里的一个文件')
-    if (Boolean(entry.keys) === kept.has(entry.path)) refuse(entry.keys ? `${entry.path} 既要拼又带着原件` : `没有一页带着 ${entry.path}`)
+    const taken = Object.hasOwn(entry, 'keys')
+    if (taken === kept.has(entry.path)) refuse(taken ? `${entry.path} 既要拼又带着原件` : `没有一页带着 ${entry.path}`)
+    if (!taken && (Object.hasOwn(entry, 'indent') || Object.hasOwn(entry, 'newline'))) refuse(`${entry.path} 是原件，目录却写了空白写法`)
   }
 
   const assembler = new Assembler(catalog, pages)
@@ -213,11 +219,13 @@ export function bindPaper({ catalogBytes, objects, out, supplied = null, mint = 
         write(file, unsealKeptFile(page, rule, objects.get(page, file), recipe => recompute.value(recipe)))
       } else {
         const value = assembler.make(file, entry.keys, (recipe, sibling) => recompute.value(recipe, sibling))
-        write(file, writeStyle(value, entry))
+        const text = writeStyle(value, entry)
+        if (!same(readStyle(file, text, value), { indent: entry.indent, newline: entry.newline })) refuse(`目录里 ${file} 的空白写法不是规定的写法`)
+        write(file, text)
       }
       state.set(file, 'done')
     }
-    for (const [file, { entry }] of kept) if (!entry.computed) ensure(file)
+    for (const [file, { entry }] of kept) if (!entry.computed && !entry.kept) ensure(file)
     ensure(MATERIALIZATION)
     addPositions(assembler.model, assembler.made[MATERIALIZATION], () => recompute.json(CONFIRMATION))
     for (const file of listed.keys()) if (file !== PRODUCTS) ensure(file)
@@ -236,8 +244,11 @@ export function bindPaper({ catalogBytes, objects, out, supplied = null, mint = 
     const { projection } = recompute.projection(catalog.replayReferencesAs)
     const products = assembler.made[PRODUCTS]
     if ([...assembler.unused].some(entry => entry.split('\n')[1] === PRODUCTS)) refuse('排版页有 PDF 清单用不到的内容')
-    const current = products.inputDigest === recompute.printInputDigest()
-      && (products.analysisDigest === undefined || products.analysisDigest === projection.analysisDigest)
+    // Behind or not, the PDFs are the very files that were typeset.
+    for (const file of products.files) {
+      if (!same({ sha256: file.sha256, byteLength: file.byteLength }, recompute.sha(file.path))) refuse(`${file.path} 不是排版页登记的那份 PDF`)
+    }
+    const current = printsThisText(products, { inputDigest: recompute.printInputDigest(), analysisDigest: projection.analysisDigest })
     if (current && catalog.pdfBehind) refuse('目录说 PDF 落后，实际 PDF 就是按这份内容排的')
     if (!current && !catalog.pdfBehind) refuse('PDF 不是按这份内容排的，目录没有写明 PDF 落后')
 

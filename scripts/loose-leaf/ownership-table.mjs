@@ -17,7 +17,8 @@
 //   :%        an object whose children have different owners
 //   :by-x     a list whose elements go to different pages, by SPLIT_RULES['by-x']
 //   =recipe   computed when the paper is bound (RECIPES); never stored
-//   !recipe   stored, and must equal the computed value unless the catalog says the PDF is behind
+//   !recipe   stored on the layout page as it was at typesetting, and compared when the paper is bound. A PDF must
+//             always be the stored one; the text it was typeset from may differ only if the catalog says so
 //   #         stored digest of content that the page itself holds or references (scan, picture, audio)
 //   ^         stored digest that records what a past run read; it never follows the paper
 // Any other field that holds a digest is refused, so a new digest has to be classified here first.
@@ -39,6 +40,13 @@ export const SPLIT_RULES = Object.freeze({
   'by-ocr-pointer': { owner: 'the page that owns the text at element.materializationTarget.jsonPointer', order: 'OCR item order of the confirmation, then pointer order in the materialization' },
   'by-join': { owner: 'the page of element.groupId', order: 'joinId, compared by UTF-16 code unit, never by locale' },
   'by-essay-paragraph': { owner: 'the group whose captured essays have element.paragraphId', order: 'paragraph order of the captured essays' },
+})
+
+// Every dealt-out list is counted in the catalog, because no other rule notices a record that is simply gone.
+// These lists stay whole on one page and need the same.
+export const COUNTED_LISTS = Object.freeze({
+  'listening-recording-check-v1.json': ['/segments'],
+  'source-references-v1.json': ['/writingRoleDeclarations'],
 })
 
 // Digests and copies that follow the whole paper or the rules.
@@ -272,7 +280,7 @@ export const JSON_FILES = Object.freeze({
 
   'products/manifest-v1.json': { fields: `{schemaVersion:layout paperId=paperId paperName=paperName examDate=examDate
     inputDigest:layout!printInputDigest analysisDigest:layout!analysisDigest economyPageLimit:layout listening:layout
-    files:layout[]{path mediaType role sha256=fileSha256 byteLength=fileByteLength pageCount}}` },
+    files:layout[]{path mediaType role sha256!fileSha256 byteLength!fileByteLength pageCount}}` },
 })
 
 // The sealed manifest is not a bundle file; the binder makes it last.

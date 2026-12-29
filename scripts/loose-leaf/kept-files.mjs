@@ -82,9 +82,12 @@ export function unsealKeptFile(entry, rule, bytes, compute) {
     for (const name of names) {
       const found = readPointer(value, name)
       const said = entry.computed?.[name] !== undefined ? 'computed' : entry.kept?.includes(name) ? 'kept' : undefined
+      if (said === 'computed' && entry.kept?.includes(name)) refuse(`${entry.path} 的 ${name} 又说现算又说原样存`)
       if (found === undefined ? said : !said) refuse(`${entry.path} 的 ${name} 是现算还是原样存，页里没有写明`)
       if (said === 'computed' && (entry.computed[name] !== rule.follows[name] || found !== mark(rule.follows[name]))) refuse(`${entry.path} 的 ${name} 该现算，存的内容却不是记号`)
       if (said === 'kept' && !/^sha256:[0-9a-f]{64}$/u.test(found)) refuse(`${entry.path} 的 ${name} 说原样存，存的却不是校验值`)
+      // An older value that is today's value would silently stop following the paper.
+      if (said === 'kept' && found === compute(rule.follows[name])) refuse(`${entry.path} 的 ${name} 说原样存，存的却就是现在的值，该写成现算`)
     }
     if ([...Object.keys(entry.computed ?? {}), ...(entry.kept ?? [])].some(name => !names.includes(name))) refuse(`${entry.path} 登记了归属表没有的现算字段`)
   }

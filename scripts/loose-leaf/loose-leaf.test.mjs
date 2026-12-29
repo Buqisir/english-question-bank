@@ -12,14 +12,15 @@ import { reviewBundleDigest } from '../../server/import-review/importReviewStore
 import { buildNck1ReviewProjection, reviewBundleFilePaths } from '../../server/import-review/revisionProjection.mjs'
 import { productInputDigest } from '../../server/paper-import/frozenProducts.mjs'
 import { nck1OcrEvidenceDigest, nck1OcrSourceSetDigest } from '../../server/paper-import/nck1OcrSourceEvidence.mjs'
-import { LEGACY_OCR_SOURCE_REFERENCES_PRODUCER_VERSION } from '../../server/paper-import/sourceReferenceSemantics.mjs'
+import { LEGACY_OCR_SOURCE_REFERENCES_PRODUCER_VERSION, OCR_SOURCE_REFERENCES_PRODUCER_VERSION } from '../../server/paper-import/sourceReferenceSemantics.mjs'
 import { canonicalAuthorityReferences } from '../../shared/paper-canonical/authority.mjs'
 import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
-import { bindPaper, catalogBytes } from './bind.mjs'
+import { Assembler, bindPaper, catalogBytes, printsThisText } from './bind.mjs'
 import { mintCatalog, openPage, withPage } from './edit.mjs'
 import { JSON_FILES, MANIFEST_FIELDS, RECIPES, SPLIT_RULES, parseFields } from './ownership-table.mjs'
-import { sealKeptFile, unsealKeptFile } from './kept-files.mjs'
-import { keptRule } from './pages.mjs'
+import { tidyCatalog, tidyPage } from './forms.mjs'
+import { checkKeptFile, sealKeptFile, unsealKeptFile } from './kept-files.mjs'
+import { keptRule, paperModel, unseal } from './pages.mjs'
 import { splitPaper } from './split.mjs'
 import { ObjectStore } from './store.mjs'
 
@@ -89,13 +90,13 @@ const bind = (catalog, more = {}) => bindPaper({ catalogBytes: catalogBytes(cata
 function change(paper, ids, edit) {
   const pages = ids.map(id => openPage({ catalog: paper.catalog, objects, id }))
   edit(...pages)
-  return pages.reduce((catalog, page) => withPage({ catalog, objects, page }), paper.catalog)
+  return pages.reduce((catalog, page) => withPage({ catalog, objects, page: tidyPage(page) }), paper.catalog)
 }
-function refusesMinted(paper, ids, edit, message, counts) {
+function refusesMinted(paper, ids, edit, message, counts, aboutPdf = false) {
   const draft = change(paper, ids, edit)
   // Whichever way the PDF flag is set, something other than the PDFs must give it away.
   for (const pdfBehind of [false, true]) {
-    throws(() => mintCatalog({ draft, objects, out: outside(), pdfBehind, counts }), error => { doesNotMatch(error.message, /PDF/u); return refused(message)(error) })
+    throws(() => mintCatalog({ draft, objects, out: outside(), pdfBehind, counts }), error => { if (!aboutPdf) doesNotMatch(error.message, /PDF 落后/u); return refused(message)(error) })
   }
 }
 
@@ -143,6 +144,8 @@ test('pages that are missing, extra, doubled, broken or from another place are r
   bytes[bytes.length >> 1] ^= 1
   writeFileSync(file, bytes)
   throws(() => bind(catalog, { objects: broken }), refused(/内容坏了/u))
+  broken.put(readFileSync(objects.file(catalog.pages[0].sha256)))
+  equal(sha256(readFileSync(file)), catalog.pages[0].sha256)
   rmSync(file)
   throws(() => bind(catalog, { objects: broken }), refused(/缺 题组页/u))
 })
@@ -201,15 +204,70 @@ test('cut evidence says for each digest whether it follows the paper, and the bi
   throws(() => open({ ...follows, computed: undefined, kept: stays.kept }), refused())
   throws(() => open({ ...stays, kept: undefined, computed: follows.computed }), refused())
   throws(() => open({ bytes: older }), refused(/没有写明/u))
+  throws(() => open({ bytes: current, kept: stays.kept }), refused(/就是现在的值/u))
+  throws(() => open({ ...follows, kept: stays.kept }), refused(/又说现算又说原样存/u))
+  throws(() => sealKeptFile(file, rule, Buffer.from(JSON.stringify({ ...JSON.parse(current), boundTo: Object.values(now)[0] })), now), refused(/\/boundTo 跟着整卷变，归属表没有登记/u))
 })
 
 test('a record that is simply gone is noticed, and an edit that takes one away has to say so', () => {
+  // Lists that stay whole on one page are counted too.
+  for (const [file, home, field] of [['listening-recording-check-v1.json', 'listening', 'segments'], [REFERENCES, 'cover', 'writingRoleDeclarations']]) {
+    const pages = new Map(['listening', 'cover', 'source', 'layout'].map(kind => [kind, { kind, key: kind, files: [], groupOrder: [], fields: kind === home ? { [file]: { [`/${field}`]: [field === 'segments' ? { segmentId: 'one' } : { reason: 'only one' }] } } : {} }]))
+    const make = number => new Assembler({ paperId: 'paper-x', fields: {}, counts: { [`${file} /${field}`]: number } }, pages).make(file, { '': [field] }, () => null)
+    equal(make(1)[field].length, 1)
+    throws(() => make(2), refused(/目录说有 2 条，各页合起来是 1 条/u))
+  }
   const list = `${REPORT} /entries`, id = group(written.catalog, 'reading-b')
   const drop = page => { page.fields[REPORT]['/entries'].pop() }
   refusesMinted(written, [id], drop, /目录说有 2 条，各页合起来是 1 条/u)
   const draft = change(written, [id], drop)
   equal(mintCatalog({ draft, objects, out: outside(), counts: { [list]: 1 } }).catalog.counts[list], 1)
   throws(() => bind({ ...written.catalog, counts: { ...written.catalog.counts, 'x.json /y': 0 } }), refused(/目录数了没有的/u))
+})
+
+test('a page and a catalog have one spelling: another one for the same content is refused', () => {
+  const { catalog } = written, a = group(catalog, 'reading-a')
+  const spelled = (id, edit) => { const page = openPage({ catalog, objects, id }); edit(page); return withPage({ catalog, objects, page }) }
+  const reversed = value => Object.fromEntries(Object.entries(value).reverse())
+  for (const [name, bad, message] of [
+    ['key of a single page', spelled('cover', page => { page.key = 'x' })], ['files of a page', spelled('source', page => { page.files.reverse() })],
+    ['fields of a page', spelled(a, page => { page.fields = reversed(page.fields) })], ['parts of a file', spelled(a, page => { page.fields[MATERIAL] = reversed(page.fields[MATERIAL]) })],
+    ['empty list', spelled(a, page => { page.fields[REPORT] = { '/entries': [] } })], ['empty file', spelled('source', page => { page.fields[SUMMARIES] = {} })],
+    ['records of one page', spelled(group(catalog, 'cloze'), page => { page.fields[MATERIAL]['/answers'].reverse() }), /里的次序不是规定的次序/u],
+    ['position', spelled(group(catalog, 'grammar-fill'), page => { const target = page.fields[SPELLING]['/targets'].find(({ jsonPointer }) => jsonPointer.startsWith('@answer/0/')); target.jsonPointer = target.jsonPointer.replace('/0/', '/00/') }), /不是规定的写法/u],
+    ['pages', { ...catalog, pages: catalog.pages.toReversed() }, /页的次序/u], ['counts', { ...catalog, counts: reversed(catalog.counts) }],
+    ['catalog', reversed(catalog)], ['fields', { ...catalog, fields: reversed(catalog.fields) }],
+    ['whitespace', { ...catalog, files: catalog.files.map(file => (file.indent === 2 ? { ...file, indent: '  ' } : file)) }, /空白写法/u],
+    ['whitespace of kept bytes', { ...catalog, files: catalog.files.map(file => (file.path.endsWith('.pdf') ? { ...file, indent: 2 } : file)) }, /是原件/u],
+  ]) throws(() => bind(bad), error => { equal(error.code, 'LOOSE_LEAF_REFUSED', `${name}: ${error.stack}`); if (message) ok(message.test(error.message), `${name}: ${error.message}`); return true }, name)
+})
+
+test('each guard that stands alone refuses on its own', () => {
+  const { catalog } = written, a = group(catalog, 'reading-a')
+  throws(() => unseal(parseFields('{a=candidateDigest}'), { a: { '=': 'sourceDigest' } }, 'x', () => 1), refused(/算法名和归属表不同/u))
+  refusesMinted(written, ['layout'], page => { page.fields[PRODUCTS]['/note'] = 1 }, /用不到的内容/u)
+  equal(printsThisText({ inputDigest: 1, analysisDigest: 2 }, { inputDigest: 1, analysisDigest: 2 }), true)
+  equal(printsThisText({ inputDigest: 1, analysisDigest: 2 }, { inputDigest: 1, analysisDigest: 3 }), false)
+  const pages = [...catalog.pages.map(entry => (entry.kind === 'group' ? `group ${entry.key}` : entry.kind))]
+  const came = new Set([...catalog.pages.map(entry => entry.sha256), ...pages.flatMap(id => openPage({ catalog, objects, id }).files.map(file => file.sha256))])
+  bind(catalog, { supplied: came })
+  throws(() => bind(catalog, { supplied: new Set([...came].slice(1)) }), refused(/少了一页/u))
+  refusesMinted(written, [a], page => { page.paperId = 'paper-other' }, /是 paper-other 的页/u)
+  refusesMinted(written, ['source'], page => { page.files.push(page.files[0]) }, /都带着|带了两次/u)
+  throws(() => checkKeptFile('source', {}, 'source/unnamed.pdf'), refused(/没有一处用到它/u))
+  const dir = path.join(root, 'sealed-with-more')
+  cpSync(written.directory, dir, { recursive: true })
+  writeFileSync(path.join(dir, 'source/more.pdf'), 'x')
+  throws(() => splitPaper({ dir, manifest: written.manifest, objects }), refused(/封存清单没有列 source\/more\.pdf/u))
+  const numbered = (groupId, canonicalNumber) => ({ groupId, blocks: [], questions: [{ questionId: groupId, canonicalNumber }] })
+  throws(() => paperModel('paper-x', [numbered('b', 2), numbered('a', 1)], new Map()), refused(/题号没有按题组次序递增/u))
+})
+
+test('a PDF is the one the layout page registers, whether or not it lags behind the text', () => {
+  refusesMinted(written, ['layout'], page => {
+    const [first, second] = page.files
+    page.files = [{ ...first, sha256: second.sha256, byteLength: second.byteLength }, { ...second, sha256: first.sha256, byteLength: first.byteLength }, ...page.files.slice(2)]
+  }, /不是排版页登记的那份 PDF/u, undefined, true)
 })
 
 test('PDFs that lag behind the text are allowed only when the catalog says so, and only when it is true', () => {
@@ -228,7 +286,8 @@ test('source references that never named their producer are bound by the version
   equal(catalog.replayReferencesAs, LEGACY_OCR_SOURCE_REFERENCES_PRODUCER_VERSION)
   const { replayReferencesAs: _, ...silent } = catalog
   throws(() => bind(silent), refused(/没写按哪一版算/u))
-  throws(() => bind({ ...written.catalog, replayReferencesAs: LEGACY_OCR_SOURCE_REFERENCES_PRODUCER_VERSION }), refused(/另写了一版/u))
+  throws(() => bind(tidyCatalog({ ...written.catalog, replayReferencesAs: LEGACY_OCR_SOURCE_REFERENCES_PRODUCER_VERSION })), refused(/另写了一版/u))
+  throws(() => bind({ ...catalog, replayReferencesAs: OCR_SOURCE_REFERENCES_PRODUCER_VERSION }), refused(/只会是/u))
 })
 
 test('splitting refuses an old format, an unknown file or field, and an order the rules do not give', () => {

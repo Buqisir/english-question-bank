@@ -5,8 +5,9 @@ import path from 'node:path'
 import { LEGACY_OCR_SOURCE_REFERENCES_PRODUCER_VERSION } from '../../server/paper-import/sourceReferenceSemantics.mjs'
 import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { BINDER_VERSION, bindPaper, catalogBytes, tableDigest } from './bind.mjs'
+import { SINGLE_PAGES, pageBytes, tidyCatalog } from './forms.mjs'
 import { checkKeptFile, namedFiles, sealKeptFile } from './kept-files.mjs'
-import { OWNERSHIP_TABLE_VERSION, WORKSPACE_ONLY } from './ownership-table.mjs'
+import { COUNTED_LISTS, OWNERSHIP_TABLE_VERSION, WORKSPACE_ONLY } from './ownership-table.mjs'
 import {
   CATALOG_VERSION, CONFIRMATION, MANIFEST, MATERIALIZATION, PAGE_VERSION, REFERENCES,
   addPositions, checkIds, groupWithTask, keptRule, listOwner, makeModel, orderList, pageId, refuse, relativeElement,
@@ -51,7 +52,7 @@ export function splitPaper({ dir, manifest, objects, verify = true, pdfBehind = 
   model.references = parsed.get(REFERENCES)?.groups ?? refuse('没有 source-references-v1.json 的老卷整本留着不拆')
   addPositions(model, materialization, () => values.json(CONFIRMATION))
   for (const groupId of model.order) page(pageId('group', groupId))
-  for (const kind of ['listening', 'cover', 'source', 'layout']) page(kind)
+  for (const kind of SINGLE_PAGES) page(kind)
 
   const check = ({ where, recipe, sibling, value }) => {
     if (digestJson(values.value(recipe, sibling) ?? null) !== digestJson(value ?? null)) refuse(`${where} 该等于现算的 ${recipe}，实际不等`)
@@ -78,7 +79,10 @@ export function splitPaper({ dir, manifest, objects, verify = true, pdfBehind = 
           if (!same(orderList(model, child.split, entries, `${file}${at}`), part)) refuse(`${file}${at} 的次序不是规则排出来的次序`)
           counts[`${file} ${at}`] = part.length
           for (const [id, elements] of owned) store(id, file, at, elements.map(element => relativeElement(model, child.split, seal(child.items ?? {}, element, `${file}${at}`, check))))
-        } else store(child.owner === 'group' || !child.owner ? homePage() : child.owner, file, at, seal(child, part, `${file}${at}`, check))
+        } else {
+          if (COUNTED_LISTS[file]?.includes(at)) counts[`${file} ${at}`] = part.length
+          store(child.owner === 'group' || !child.owner ? homePage() : child.owner, file, at, seal(child, part, `${file}${at}`, check))
+        }
       }
     }
     take(root, value, '')
@@ -103,15 +107,15 @@ export function splitPaper({ dir, manifest, objects, verify = true, pdfBehind = 
   }
   for (const [id, { fields }] of pages) if (id !== 'source') checkIds(model, id, fields)
 
-  const catalog = {
+  const catalog = tidyCatalog({
     schemaVersion: CATALOG_VERSION, paperId, binderVersion: BINDER_VERSION, ownershipTable: { version: OWNERSHIP_TABLE_VERSION, sha256: tableDigest }, authority,
     ...(Object.hasOwn(parsed.get(REFERENCES), 'producerVersion') ? {} : { replayReferencesAs: LEGACY_OCR_SOURCE_REFERENCES_PRODUCER_VERSION }),
     counts, fields: catalogFields,
-    pages: [...pages.values()].map(entry => ({ kind: entry.kind, key: entry.key, ...objects.put(Buffer.from(JSON.stringify(entry))) })),
+    pages: [...pages.values()].map(entry => ({ kind: entry.kind, key: entry.key, ...objects.put(pageBytes(entry)) })),
     files: manifest.files.map(({ path: file, sha256: digest, byteLength }) => ({ path: file, sha256: digest, byteLength, ...styles.get(file) })),
     bundleDigest: manifest.bundleDigest,
     ...(pdfBehind ? { pdfBehind: true } : {}),
-  }
+  })
   if (verify) verifyBound({ dir, manifest, catalog, objects })
   return { catalog, pages, authority }
 }
