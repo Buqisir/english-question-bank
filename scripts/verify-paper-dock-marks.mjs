@@ -377,8 +377,16 @@ async function topbar() {
       await page.keyboard.press('Escape')
       await page.getByRole('menu').waitFor({ state: 'hidden' })
       check(`${width}：菜单开着按 Esc 只关菜单，投屏还在`, new URL(page.url()).searchParams.get('projector') === '1' && await head.isVisible())
-      const title = await head.locator('.paper-browse-lecture-title').evaluate(el => el.scrollWidth - el.clientWidth)
-      check(`${width}：投屏时栏头的组名不截`, title <= 0, String(title))
+      // 这一篇没有长难句。最挤的是五个键全在、组名四个字（读后续写），照那样临时摆一次再量。
+      const title = await head.locator('.paper-browse-lecture-title').evaluate(el => {
+        const over = () => el.scrollWidth - el.clientWidth, own = over()
+        const tools = el.parentElement.querySelector('.paper-browse-lecture-tools'), extra = tools.lastElementChild.cloneNode(true), text = el.firstChild.data
+        tools.append(extra); el.firstChild.data = '读后续写'
+        const keys = tools.children.length, spare = Math.round(el.clientWidth - 4 * parseFloat(getComputedStyle(el).fontSize)), full = over()
+        extra.remove(); el.firstChild.data = text
+        return { own, keys, full, spare }
+      })
+      check(`${width}：投屏时栏头的组名不截，五个键全在、四个字的组名也不截，还有余量`, title.own <= 0 && title.keys === 5 && title.full <= 0 && title.spare >= 8, JSON.stringify(title))
       await shot('投屏')
       await page.keyboard.press('Escape')
       await page.waitForTimeout(500)
