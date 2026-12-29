@@ -325,6 +325,12 @@ test('changed marks: a record that names only what the confirmed text says follo
     const kept = readFileSync(at(confirmationFile), 'utf8')
     put('source-references-v1.json', { wholeDocumentWritingAbsence: { confirmationSha256: sha256(readFileSync(at(confirmationFile))) } })
     throws(() => writeMarks(directory, old), /source-references-v1\.json 绑着旧的源稿.*交人工/u)
+    // So does a record of a kind that no table lists, whichever of the two it names.
+    put('source-references-v1.json', {})
+    for (const file of [confirmationFile, materializationFile]) {
+      put('new-record.json', { madeFrom: sha256(readFileSync(at(file))) })
+      throws(() => writeMarks(directory, old), /new-record\.json 绑着旧的源稿.*交人工/u, file)
+    }
     equal(readFileSync(at(confirmationFile), 'utf8'), kept)
   } finally { rmSync(directory, { recursive: true, force: true }) }
 })

@@ -49,7 +49,7 @@ import { TRANSCRIPT_TAIL_RULE, planTranscriptTail } from './lib-transcript-tail.
 import { CLEAN_PICTURE_RULE, planCleanPicture } from './lib-clean-picture.mjs'
 import { FIGURE_BLOCK_RULE, planFigureBlock } from './lib-figure-block.mjs'
 import { STRAY_UNDERLINE_RULE, planStrayUnderline } from './lib-stray-underline.mjs'
-import { BLOCK_POINTER, TABLE_IMAGE_RULE, bindTables, planTableImages } from './lib-table-image.mjs'
+import { BLOCK_POINTER, TABLE_IMAGE_RULE, planTableImages } from './lib-table-image.mjs'
 import { TEXT_TABLE_RULE, planTextTables } from './lib-text-table.mjs'
 import { readUploadReceipt, writeUploadReceipt } from './lib-review-upload.mjs'
 import { requireSimilarDependency } from '../similar/after-publish.mjs'
@@ -61,7 +61,7 @@ import {
   CONFIRMATION_FILE, finishRepair, jsonFiles, MATERIALIZATION_FILE, nameReferencesProducer, OCR_REPORT_FILE, rebindRecords, retainListeningReview, SUMMARIES_FILE,
   unversionedReferences,
 } from './lib-repair-finish.mjs'
-import { filesFollowing, followed, namesPaper } from './repair-follows.mjs'
+import { filesFollowing, followed, namesPaper, renewed, rulesHolding } from './repair-follows.mjs'
 import { planWritingPromptGivens } from './writing-prompt-givens.mjs'
 import { G1_RULE_ID } from '../../shared/paper-qa/writingGivens.mjs'
 import { HEADING_ROLE_RULE, planHeadingRole, withoutSummary } from './lib-heading-role.mjs'
@@ -844,10 +844,7 @@ const joinedBlocks = bundle => effectiveParagraphJoins(readJson(path.join(bundle
 // Version 2 of the option labels also binds a measured layout to the whole decision, so the digests of
 // that decision, of the measurement and of the layout intent are renewed with it.
 export const rebindConfirmation = (materialization, confirmationSha256, confirmationDigest) => {
-  const next = { ...materialization,
-    ...(materialization.inImageOptionLabels ? { inImageOptionLabels: materialization.inImageOptionLabels.map(decision => ({ ...decision, confirmationDigest })) } : {}),
-    ...(materialization.listeningSourceDecision ? { listeningSourceDecision: { ...materialization.listeningSourceDecision, confirmationSha256 } } : {}),
-    ...(materialization.paragraphJoins ? { paragraphJoins: materialization.paragraphJoins.map(join => (Object.hasOwn(join, 'confirmationSha256') ? { ...join, confirmationSha256 } : join)) } : {}) }
+  const next = renewed(MATERIALIZATION_FILE, materialization, { confirmationSha256, confirmationDigest })
   const measured = (next.inImageOptionLabels ?? []).filter(decision => decision.schemaVersion === IN_IMAGE_OPTION_LABELS_VERSION_V2)
   if (!measured.length) return next
   return { ...next, groups: next.groups.map(group => {
@@ -898,16 +895,9 @@ function boundToSource(bundle, { confirmationKept = false, groupsKept = confirma
   const confirmation = digestJson(readJson(path.join(bundle, CONFIRMATION_FILE)))
   const own = new Set([CONFIRMATION_FILE, ...filesFollowing('materializationSha256')]) // writeSource
   const bound = jsonFiles(bundle).filter(file => !own.has(file) && !file.startsWith('signals/')).filter(file => {
-    let text = readFileSync(path.join(bundle, file), 'utf8')
-    if (file === MATERIALIZATION_FILE) {
-      text = JSON.stringify(withoutConfirmation(JSON.parse(text)))
-    }
-    if (file === SOURCE_REFERENCES_FILE) {
-      const own = JSON.parse(text)
-      for (const exclusion of own.figureExclusions ?? []) delete exclusion.confirmationDigest
-      text = JSON.stringify(own)
-    }
-    return (!confirmationKept && (text.includes(old[1]) || text.includes(confirmation))) || (text.includes(old[0]) && !namesPaper(file))
+    const text = readFileSync(path.join(bundle, file), 'utf8')
+    const holds = digests => (digests.some(digest => text.includes(digest)) ? rulesHolding(file, JSON.parse(text), digests) : [])
+    return (!confirmationKept && holds([old[1], confirmation]).some(rule => rule !== 'renew')) || (!namesPaper(file) && holds([old[0]]).length > 0)
   })
   if (!groupsKept && existsSync(path.join(bundle, WRITING_GIVENS_REVIEW_FILE))) bound.push(WRITING_GIVENS_REVIEW_FILE)
   return bound.length ? `${bound.join('、')} 绑着旧的源稿，这条返修还不会跟着改，交人工` : null
@@ -940,11 +930,10 @@ export function writeSource(bundle, { materialization, confirmation, review, cut
   if (confirmation) {
     const judged = judgedPartChanged(bundle, confirmation)
     if (judged) fail(judged)
-    bindTables(materialization, confirmation)
     const references = path.join(bundle, SOURCE_REFERENCES_FILE)
     const own = existsSync(references) ? readJson(references) : null
     if (own?.figureExclusions?.length) {
-      write(SOURCE_REFERENCES_FILE, { ...own, figureExclusions: own.figureExclusions.map(entry => ({ ...entry, confirmationDigest: digestJson(confirmation) })) })
+      write(SOURCE_REFERENCES_FILE, renewed(SOURCE_REFERENCES_FILE, own, { confirmationDigest: digestJson(confirmation) }))
     }
   }
   const confirmationSha256 = confirmation ? write(CONFIRMATION_FILE, confirmation) : sha256(readFileSync(path.join(bundle, CONFIRMATION_FILE)))
@@ -964,7 +953,7 @@ export function writeSource(bundle, { materialization, confirmation, review, cut
     if (existsSync(path.join(bundle, file))) write(file, followed(file, readJson(path.join(bundle, file)), { materializationSha256 }))
   }
   if (existsSync(path.join(bundle, PARAGRAPH_JOIN_REVIEW_FILE))) {
-    write(PARAGRAPH_JOIN_REVIEW_FILE, { ...readJson(path.join(bundle, PARAGRAPH_JOIN_REVIEW_FILE)), confirmationSha256 })
+    write(PARAGRAPH_JOIN_REVIEW_FILE, renewed(PARAGRAPH_JOIN_REVIEW_FILE, readJson(path.join(bundle, PARAGRAPH_JOIN_REVIEW_FILE)), { confirmationSha256 }))
   }
 }
 

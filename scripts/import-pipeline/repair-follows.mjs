@@ -88,9 +88,11 @@ export const followers = (...recipes) => FIELDS.filter(({ says }) => recipes.som
 export const PAPER_DIGESTS = Object.freeze(['sourceDigest', 'candidateDigest', 'materializationDigest'])
 /** The files that hold any of these values. */
 export const filesFollowing = (...recipes) => [...new Set(followers(...recipes).map(({ file }) => file))]
+/** The recognised cuts behind the listening review. A review that is only kept (`retained_navigation`) keeps them byte for byte. */
+export const isListeningEvidence = file => Boolean(keptRule(file)?.follows)
 const naming = new Set(filesFollowing(...PAPER_DIGESTS))
 /** Whether a bundle file names the whole paper, so that a repair brings it along. */
-export const namesPaper = file => naming.has(file) || Boolean(keptRule(file)?.follows)
+export const namesPaper = file => naming.has(file) || isListeningEvidence(file)
 
 /** `record` with the values that `file` holds at its top level computed again. `values`: recipe → value. */
 export function followed(file, record, values) {
@@ -120,6 +122,32 @@ export function ruleAt(file, keys) {
   if (!says) return null
   if (says[0] === '=' || says[0] === '~') return 'follows'
   return JUDGED.find(rule => rule.file === file && rule.field === field)?.then ?? 'stays'
+}
+
+/**
+ * A copy of `value`, the content of `file`, in which every judged field that a repair may renew names the confirmed text as
+ * it is now. `values`: `{ confirmationSha256, confirmationDigest }`. Fields that are not there stay away. The proof that
+ * the judged part is the same comes first, and is the caller's.
+ */
+export function renewed(file, value, values) {
+  const next = structuredClone(value)
+  const visit = (node, [key, ...rest], name) => {
+    if (!node || typeof node !== 'object') return
+    if (key === '[]') { if (Array.isArray(node)) node.forEach(item => visit(item, rest, name)) }
+    else if (rest.length) visit(node[key], rest, name)
+    else if (Object.hasOwn(node, key)) node[key] = values[name]
+  }
+  for (const rule of JUDGED) {
+    if (rule.file === file && rule.then === 'renew' && Object.hasOwn(values, rule.names)) visit(next, rule.field.slice(1).replaceAll('[]', '/[]').split('/'), rule.names)
+  }
+  return next
+}
+
+/** What the tables say of each place in `value`, the content of `file`, that holds one of `digests`. */
+export function rulesHolding(file, value, digests) {
+  const found = [], values = digests.map(hexOf)
+  strings(value, (text, keys) => { if (values.some(hex => text.includes(hex))) found.push(ruleAt(file, keys)) })
+  return found
 }
 
 // --- after a repair ------------------------------------------------------------------------------

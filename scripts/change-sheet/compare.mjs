@@ -7,6 +7,7 @@ import { LISTENING_REVIEW_FILE, RETAINED_LISTENING_NAVIGATION } from '../../serv
 import { sourceReferenceBlocks } from '../../server/paper-import/sourceReferences.mjs'
 import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { RECAPTURE_ESSAYS_RULE } from '../import-pipeline/lib-recapture-essays.mjs'
+import { isListeningEvidence } from '../import-pipeline/repair-follows.mjs'
 import { CONFIRMATION, REFERENCES, pageName } from '../loose-leaf/pages.mjs'
 import { splitPaper } from '../loose-leaf/split.mjs'
 
@@ -84,7 +85,7 @@ export function wronglyChanged(before, after, sameBytes) {
   const retained = before.listening.method === RETAINED_LISTENING_NAVIGATION && before.listening.transcript !== after.listening.transcript
   for (const [file, old] of before.kept) {
     const now = after.kept.get(file)
-    if (!now) { if (!file.startsWith('listening-review-evidence/')) wrong.push(`${file} 没了`); continue }
+    if (!now) { if (!isListeningEvidence(file)) wrong.push(`${file} 没了`); continue }
     if (file === CONFIRMATION) continue
     const follows = ({ computed }) => computed.join()
     if (follows(old) === follows(now)) { if (old.digest !== now.digest) wrong.push(`${file} 的内容变了`) }

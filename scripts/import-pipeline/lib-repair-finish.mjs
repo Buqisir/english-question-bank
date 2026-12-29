@@ -25,7 +25,7 @@ import { carryAbsenceReview } from './lib-absence-review.mjs'
 import { analysisPdfDigest } from './lib-fast-products.mjs'
 import { freezeProducts, freezeWithReplan, lastJson } from './lib-freeze-replan.mjs'
 import { rebindDigests } from './lib-text-repair.mjs'
-import { namesPaper, sayWrong, wrongFollowsIn } from './repair-follows.mjs'
+import { isListeningEvidence, namesPaper, sayWrong, wrongFollowsIn } from './repair-follows.mjs'
 import { importLocalReviewCandidate, prepareReviewPush, withLocalReviewEvidence } from './review.mjs'
 
 export const MATERIALIZATION_FILE = 'materialization/nck1-source-materialization-v1.json'
@@ -39,7 +39,6 @@ function fail(message) {
   throw Object.assign(new Error(`返修停下：${message}`), { code: 'REPAIR_STOPPED' })
 }
 
-const LISTENING_EVIDENCE = /^listening-review-evidence\//u
 
 // --- the records that name the paper ------------------------------------------------------------
 
@@ -141,7 +140,7 @@ export function rebindRecords({ sealed, bundle, retainedListening = false, autho
   const followed = references.length === 2 && sha256(readFileSync(references[0])) !== sha256(readFileSync(references[1])) // writeSource
   const reboundFiles = new Set(legacy || followed ? [SOURCE_REFERENCES_FILE] : [])
   // Retained navigation keeps the finalized evidence byte for byte.
-  const kept = name => retainedListening && (LISTENING_EVIDENCE.test(name) || name === LISTENING_REVIEW_FILE)
+  const kept = name => retainedListening && (isListeningEvidence(name) || name === LISTENING_REVIEW_FILE)
   const rebindable = name => namesPaper(name) && !kept(name)
   for (const file of jsonFiles(bundle).filter(rebindable)) {
     const bytes = readFileSync(path.join(bundle, file), 'utf8')

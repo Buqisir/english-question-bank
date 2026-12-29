@@ -5,7 +5,8 @@ import { readFileSync, readdirSync } from 'node:fs'
 import path from 'node:path'
 import test from 'node:test'
 import { JSON_FILES } from '../loose-leaf/ownership-table.mjs'
-import { COPIES, FIELDS, filesFollowing, followed, JUDGED, namesPaper, ruleAt, sayWrong, STAY, wrongFollows } from './repair-follows.mjs'
+import { comparePrintedContent } from '../../server/paper-import/pdfBehind.mjs'
+import { COPIES, FIELDS, filesFollowing, followed, JUDGED, namesPaper, PAPER_DIGESTS, renewed, ruleAt, sayWrong, STAY, wrongFollows } from './repair-follows.mjs'
 
 const REFERENCES = 'source-references-v1.json', REVIEW = 'listening-review-v1.json', CHECK = 'listening-recording-check-v1.json'
 const EVIDENCE = 'listening-review-evidence/cut-1.json'
@@ -57,6 +58,30 @@ test('a record takes the new value under the name the table gives it, and keeps 
   const corrections = { schemaVersion: 'v1', sourceDigest: 'old', entries: [] }
   equal(JSON.stringify(followed('answer-corrections.json', corrections, { materializationSha256: 'new' })), JSON.stringify({ ...corrections, sourceDigest: 'new' }))
   deepStrictEqual(followed('config.json', { a: 1 }, { materializationSha256: 'new' }), { a: 1 })
+})
+
+test('the server lets the PDFs follow later over the same digests that a repair renews', () => {
+  const REPORT = 'agent-ocr-correction-report-v2.json'
+  const reasons = (name, keys) => {
+    const side = value => ({ preview: {}, files: [{ path: name, role: 'x', mediaType: 'x', sha256: value }], read: () => JSON.stringify(Object.fromEntries(keys.map(key => [key, value]))) })
+    return comparePrintedContent(side('a'), side('b')).reasons
+  }
+  for (const file of [REFERENCES, 'pagination-plan.json']) {
+    const keys = FIELDS.filter(entry => entry.file === file && PAPER_DIGESTS.some(name => entry.says === `=${name}`)).map(({ field }) => field.slice(1))
+    ok(keys.length >= 2, file)
+    deepStrictEqual(reasons(file, keys), [], '归属表和 server/paper-import/pdfBehind.mjs 的 BOUND_PRINT_FILES 对不上')
+    equal(reasons(file, [...keys, 'another']).length, 1)
+  }
+  equal(reasons(REPORT, ['candidateDigest']).length, 1)
+})
+
+test('a renewed record names the confirmed text of today where it named the old one, and nowhere else', () => {
+  const [old, now] = ['a', 'b'].map(digest), values = { confirmationSha256: now, confirmationDigest: now }
+  const references = value => ({ figureExclusions: [{ confirmationDigest: value, note: old }, { note: old }], alternateAnswerScope: { confirmationSha256: old } })
+  const before = references(old)
+  deepStrictEqual(renewed(REFERENCES, before, values), references(now))
+  deepStrictEqual(before, references(old))
+  deepStrictEqual(renewed('paragraph-join-review-v1.json', { confirmationSha256: old, joins: [] }, values), { confirmationSha256: now, joins: [] })
 })
 
 test('what repeats the words of the paper names a file of the table and a function that is there', async () => {
