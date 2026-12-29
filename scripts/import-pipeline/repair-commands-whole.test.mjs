@@ -8,6 +8,8 @@ import test, { after as afterAll, before } from 'node:test'
 import { commandDesk } from '../../test-fixtures/paper-import/repair-whole-v1/commands.mjs'
 import { capturePaper, PAPER_ID, REVISION_ID } from '../../test-fixtures/paper-import/repair-whole-v1/fixture.mjs'
 import { workshop } from '../../test-fixtures/paper-import/repair-whole-v1/run.mjs'
+import { buildNck1ReviewProjection } from '../../server/import-review/revisionProjection.mjs'
+import { nck1MaterializationHistoricalAuthorityRef66 } from '../../shared/paper-canonical/authority.mjs'
 import { sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { authoredSearchMetadata } from './lib-search-metadata-replay.mjs'
 
@@ -134,6 +136,17 @@ test('mark-redo: a paper with joined paragraphs and a corrected answer: the reco
   deepStrictEqual(changed.filter(file => file.startsWith('analysis-')), [])
   deepStrictEqual(after.read(JOINS), { ...again.read(JOINS), materializationSha256, confirmationSha256 })
   deepStrictEqual(after.read(ANSWERS), { ...again.read(ANSWERS), sourceDigest: materializationSha256 })
+})
+
+test('mark-redo: a paper sealed under earlier import rules stays on them, so nothing but the mark can print otherwise', async () => {
+  const early = await shop.seal('early', capturePaper(), { analysisPdf: true, authorityRef: nck1MaterializationHistoricalAuthorityRef66 })
+  const rules = ({ directory }) => buildNck1ReviewProjection(directory, { requireAnalyses: true }).consumption.authorityRef
+  deepStrictEqual(rules(early), nck1MaterializationHistoricalAuthorityRef66)
+  const seat = desk.on(early, 'mark-redo')
+  await seat.run('prepare', '--paper', PAPER_ID, '--work', seat.work)
+  await seat.run('fix', '--work', seat.work, '--block', early.blockId(UNDERLINED), '--from', 'none', '--to', span('seeds'), '--text', 'seeds')
+  await seat.run('merge', '--work', seat.work)
+  deepStrictEqual(rules(finished(seat).after), nck1MaterializationHistoricalAuthorityRef66)
 })
 
 test('repair, mark-redo: page breaks set by hand that no longer fit give way, for that edition only', async () => {
