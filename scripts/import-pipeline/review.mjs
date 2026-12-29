@@ -120,6 +120,8 @@ import { fixedPageLayoutPolicy } from '../../server/draft-paper/fixedPagePdfPlan
 import { STUDENT_PRODUCT_EDITIONS, studentProductPolicy } from '../../server/draft-paper/studentProductPdf.mjs'
 import { assertApplicationGivenOwnership } from './lib-nck1-new-paper-locks.mjs'
 import { assertLecturesRender } from './lib-lecture-render.mjs'
+import { repairsOnlineVersion } from './lib-listening-lecture-review.mjs'
+import { takesApart, takesApartText } from './lib-takes-apart.mjs'
 import {
   FIXED_PAGINATION_EDITIONS,
   PAPER_PAGINATION_PLAN_FILE_NAME,
@@ -798,6 +800,8 @@ async function grammarBlankQc(command) {
   }
 }
 
+const readFastState = fast => existsSync(path.join(fast, 'state.json')) ? requiredJson(path.join(fast, 'state.json')) : {}
+
 async function pushRevision(paperId) {
   const paperDir = paperDirectory(paperId)
   const fast = path.join(root, 'imports/ocr-proofread', paperId, 'fast')
@@ -807,12 +811,18 @@ async function pushRevision(paperId) {
       && await freezeSubmission(paperId, paperDir, fast, await productionStatus(paperId))
     const { manifest, projection } = frozen || prepareReviewPush(paperDir, { resolvesIssueIds: resolvedIssueIds() })
     assertSubmissionPaper(paperId, manifest)
+    const bundle = frozen ? path.join(frozen.directory, 'bundle') : paperDir
+    const apart = takesApart({ directory: bundle, manifest, fast })
+    if (!apart.ok) {
+      // A version already online may be one of the few that cannot be: repairing it does not wait for that.
+      if (!repairsOnlineVersion({ paperDir, state: readFastState(fast) })) fail(takesApartText(apart))
+      console.error(`⚠ ${takesApartText(apart)}\n这是在改已上线的版本，不拦。`)
+    }
     if (!isLocalReviewOrigin(destination)) {
       // Preserve direct CLI attempts even if registration or its response is interrupted.
       appendFileSync(path.join(fast, 'review-push-attempts.jsonl'),
         `${JSON.stringify({ paperId, origin: destination, bundleDigest: manifest.bundleDigest, startedAt: new Date().toISOString() })}\n`)
     }
-    const bundle = frozen ? path.join(frozen.directory, 'bundle') : paperDir
     const finalized = await uploadReviewBundle(bundle, manifest, undefined, frozen ? { baseline: frozen.baseline,
       sourceReport: existsSync(path.join(paperDir, correctionFile)) && requiredJson(path.join(paperDir, correctionFile)),
     } : {

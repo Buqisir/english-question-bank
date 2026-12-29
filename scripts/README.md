@@ -32,7 +32,7 @@
 | `import-pipeline/lib-repair-finish.test.mjs` | BUB-743：返修命令共用的收尾（`lib-repair-finish.mjs`），每条兜底核对喂一份只坏一处的自造封存卷，捕获该停不停：PDF 款式、页数、题目结构、源稿、动了没申报的文件、答案没换上、校对回执、文件清单、内容封存 |
 | `import-pipeline/repair-commands-whole.test.mjs` | BUB-743：拿自造的封存卷把 `repair`、`mark-redo`、`lecture-redo`、`search-metadata-redo` 照命令行从取卷跑到待上传（审卷站是本机假的，只假装出 PDF，不上传），捕获改答案后讲评和搜索资料没跟着改、补画线后哪份记录没改绑、改了讲评解析 PDF 没重出，或动了不该动的文件 |
 | `import-pipeline/repair-commands-whole-listening.test.mjs` | BUB-743：同一套跑法用在有录音的卷上，捕获 `repair-listening-transcript` 改听力原文后讲评、逐句时间、各份记录没跟着改，或改成录音没说的话却不停，补画线后听力复核没改绑，改听力译文或听力答案时动了别处 |
-| `import-pipeline/fast-import-whole.test.mjs` | BUB-745：拿自造的卷把导题主程序从校对之后跑到完工单（审卷站和线上站都是本机假的，浏览器、识别引擎和向量模型换成替身，连外网就红），捕获哪一步没去叫该叫的检查：听力讲解没复核、没独立做题、排版自检有问题就预览，讲评草稿不合格或引了卷面没有的话没当场交回写稿的人，讲评没装就送审，送审和软发布后该传的向量、搜法、连读、标签、音轨、小卡漏传，没写报告就软发布，完工单缺东西却说齐或该补不补 |
+| `import-pipeline/fast-import-whole.test.mjs` | BUB-745：拿自造的卷把导题主程序从校对之后跑到完工单（审卷站和线上站都是本机假的，浏览器、识别引擎和向量模型换成替身，连外网就红），捕获哪一步没去叫该叫的检查：听力讲解没复核、没独立做题、排版自检有问题就预览，不能按题组拆开存的卷照样上传（BUB-759），讲评草稿不合格或引了卷面没有的话没当场交回写稿的人，讲评没装就送审，送审和软发布后该传的向量、搜法、连读、标签、音轨、小卡漏传，没写报告就软发布，完工单缺东西却说齐或该补不补 |
 | `import-pipeline/fast-import-whole-faults.test.mjs` | BUB-745：同一份卷埋进漏标的小标题、当成篇名的图片说明、听力错字、写作框缺字、断开的句子、抄错的答案，捕获校对之后有哪一样没停下，或重做、合段后旧的摘要、讲评、写作框补字没有移开 |
 | `import-pipeline/lib-lecture-quotes.test.mjs` | 逐词试改每一类正文和续写材料：捕获讲评里抄的原文既没跟着改也没报出来，或跟改后被送审检查拦下 |
 | `import-pipeline/lib-structure-repair.test.mjs` | 捕获返修把原卷真分段的两段合并（下段首行缩进、上段句号结束且下段大写、不在相邻两页），或把只有首行缩进的长段判成漏分段 |
