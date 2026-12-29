@@ -433,7 +433,8 @@ export function computeSourceRevision(consumption) {
 
 const BLANK_FAMILIES = new Set(['cloze', 'grammar-fill', 'seven-choices'])
 
-export function buildSelectionSourceFromConsumption(consumption) {
+// 逐题组投影成字流，每组做完 yield 一次，服务端可以在中途让出主线程（BUB-712）。
+export function* selectionStreamSteps(consumption) {
   if (!consumption || consumption.disposition !== 'ready' || typeof consumption.paperId !== 'string') {
     const error = new Error('Canonical consumption is not ready')
     error.code = 'SELECTION_SOURCE_UNAVAILABLE'
@@ -468,7 +469,16 @@ export function buildSelectionSourceFromConsumption(consumption) {
     } catch {
       // A group that cannot be projected is omitted; it cannot be translated.
     }
+    yield 'streams'
   }
+  return streams
+}
+
+export function buildSelectionSourceFromConsumption(consumption) {
+  const steps = selectionStreamSteps(consumption)
+  let step = steps.next()
+  while (!step.done) step = steps.next()
+  const streams = step.value
   return Object.freeze({
     paperId: consumption.paperId,
     sourceRevision: computeSourceRevision(consumption),
