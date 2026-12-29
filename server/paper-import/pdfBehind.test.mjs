@@ -23,7 +23,7 @@ test('正文里哪些算错字', () => {
 })
 
 function side({ passage = 'A goverment plan.', title = 'Title', option = 'one', transcript = 'M: Hi.', figure = digest('f'), starter = 'Then he', material = 'She smild.',
-  lecture = 'A goverment plan.', offset = 11, reason = '原因', role = 'body', config = { name: 'x' }, reviewedAt = '1', spelling = [], extra = [], unknown } = {}) {
+  lecture = 'A goverment plan.', offset = 11, reason = '原因', role = 'body', config = { name: 'x' }, taskType = 'continuation', reviewedAt = '1', spelling = [], extra = [], unknown } = {}) {
   const texts = { 'config.json': config, 'spelling-review-v1.json': { reviewedAt, targets: spelling } }
   return {
     preview: {
@@ -31,7 +31,7 @@ function side({ passage = 'A goverment plan.', title = 'Title', option = 'one', 
         groups: { 'group:a': { groupType: 'reading', passage: { title, paragraphs: [{ role, text: passage }] }, questions: [{ options: [option] }] },
           'group:w': { groupType: 'writing', passage: { paragraphs: [{ text: material }] } },
           'group:l': { groupType: 'listening', passage: { paragraphs: [{ text: transcript }] } } },
-        writingTasks: { 'task:w': { taskType: 'continuation', groupId: 'group:w', materialText: material, starters: [starter] } } } },
+        writingTasks: { 'task:w': { taskType, groupId: 'group:w', materialText: material, starters: [starter] } } } },
       analysisSidecars: { 'reading-choice-analysis-v2.json': { quote: lecture, start: offset, reason } },
       consumption: { sourceAssetDigest: reviewedAt, mediaArtifacts: [{ sha256: figure }], ...(unknown === undefined ? {} : { unknown }) },
     },
@@ -56,6 +56,12 @@ test('只有正文的错字能让 PDF 后跟；没见过的差别一律当成不
   })) {
     const result = comparePrintedContent(side(), side({ ...fixed, ...change }))
     assert.deepEqual([result.later, result.same, result.reasons.length > 0], [false, false, true], name)
+  }
+  // The very typo that may follow in a reading passage may not in a group whose text is something else.
+  for (const [name, before, after] of [['应用文', { taskType: 'application', material: 'She smild.' }, { taskType: 'application', material: 'She smiled.' }],
+    ['听力原文', { transcript: 'M: The goverment.' }, { transcript: 'M: The government.' }]]) {
+    const { later, reasons } = comparePrintedContent(side(before), side(after))
+    assert.deepEqual([later, reasons.some(reason => reason.endsWith('这个题型的正文要和 PDF 一起上'))], [false, true], name)
   }
   assert.equal(comparePrintedContent(side(), side({ offset: 12 })).later, false, '正文没改，讲评的位置却变了')
 })

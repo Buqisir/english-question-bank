@@ -24,7 +24,8 @@ const { createDraftPaperStore } = await import('../server/draft-paper/draftPaper
 const { packFromForPublication, recordUpgradePack, upgradePackSource, validateUpgradePackManifest } = await import('../server/paper-import/pdfUpgradePack.mjs')
 const { createPdfFollow } = await import('../server/import-review/pdfFollow.mjs')
 const { BLOCK_PLANNER_VERSION } = await import('../server/draft-paper/blockStudentPdf.mjs')
-const { sha256 } = await import('../shared/paper-canonical/stable.mjs')
+const { digestJson, sha256 } = await import('../shared/paper-canonical/stable.mjs')
+const { buildProductPreviewPayload } = await import('../server/import-review/reviewSubject.mjs')
 
 const paperId = 'paper-pdf-behind'
 const bankPath = path.join(root, 'bank.sqlite'), assets = path.join(root, 'assets')
@@ -231,8 +232,37 @@ try {
     writeJson(dir, SPELLING_REVIEW_FILE, report)
   }
 
+  // --- the revision the PDFs were made from, damaged where it is stored: finalize and the check before publication both stop.
+  // Each damage leaves a readable file that would compare as well as before, so only its digest can tell.
+  const stored = await finalize(follow, original.id)
+  store.assertPdfsMayFollowForPublication(stored.id)
+  const withReview = action => { const db = new DatabaseSync(path.join(root, 'review.sqlite')); try { return action(db) } finally { db.close() } }
+  async function damaged(name, damage) {
+    const undo = damage()
+    try {
+      await refused(`${name}，定稿`, () => finalize(follow, stored.id), 'PDF_FOLLOW_SOURCE_MISSING')
+      await refused(`${name}，发布前`, async () => store.assertPdfsMayFollowForPublication(stored.id), 'PDF_FOLLOW_SOURCE_MISSING')
+    } finally { undo() }
+    store.assertPdfsMayFollowForPublication(stored.id)
+  }
+  await damaged('出 PDF 那一版的文件坏了一个字节', () => {
+    const file = path.join(store.revisionDirectory(original.id), SPELLING_REVIEW_FILE), bytes = readFileSync(file)
+    const spoilt = Buffer.from(bytes.toString('utf8').replace('2026-09-02T', '2026-09-03T'))
+    assert.deepEqual([spoilt.length, spoilt.equals(bytes)], [bytes.length, false])
+    writeFileSync(file, spoilt)
+    return () => writeFileSync(file, bytes)
+  })
+  await damaged('出 PDF 那一版存好的预览和校验值对不上', () => {
+    const json = withReview(db => db.prepare('SELECT payload_json AS json FROM import_review_product_previews WHERE revision_id = ?').get(original.id).json)
+    const save = value => withReview(db => assert.equal(db.prepare('UPDATE import_review_product_previews SET payload_json = ? WHERE revision_id = ?').run(value, original.id).changes, 1))
+    const preview = JSON.parse(json)
+    preview.paperAsset.paper.assetVersion = `${preview.paperAsset.paper.assetVersion}x`
+    save(JSON.stringify(preview))
+    return () => save(json)
+  })
+
   // --- the honest one goes through, published first by nobody ---------------------------------------
-  const early = await finalize(follow, original.id)
+  const early = await finalize(follow, stored.id)
   process.env.EQB_PDF_FOLLOWS = '0'
   const late = await publish(early)
   assert.deepEqual([late.status, late.failure?.failureCode], ['failed', 'PDF_FOLLOW_OFF'])
@@ -270,6 +300,28 @@ try {
     writeJson(wrong, PRODUCT_MANIFEST, { ...manifest, behind: { ...manifest.behind, inputDigest: projection.printInputDigest } })
     return finalize(wrong, first.id)
   }, 'PDF_FOLLOW_REFUSED')
+  // The version in between is behind itself: its files and digests are those of the PDFs, and the last fix alone is an honest difference from it.
+  const between = repaired(follow, [['/groups/1/blocks/0/content/0/text', 'source', 'sourse']], { base: first })
+  {
+    const manifest = readJson(between, PRODUCT_MANIFEST)
+    const { changes } = judgePdfFollow({ beforeDirectory: follow, afterDirectory: between })
+    const last = changes.filter(change => !manifest.behind.changes.some(known => known.path === change.path))
+    assert.equal(last.length, 1)
+    writeJson(between, PRODUCT_MANIFEST, { ...manifest, behind: { ...manifest.behind, typesetFrom: { revisionId: first.id, bundleDigest: first.bundleDigest }, changes: last,
+      inputDigest: buildNck1PrintedContentProjection(between, { requireAnalyses: true }, null).printInputDigest } })
+  }
+  await refused('第二次改错字，记录写成从中间那版出的 PDF，定稿', () => finalize(between, first.id), 'PDF_FOLLOW_REFUSED')
+  // Finalize never lets such a revision exist, so it is entered by hand to ask publication on its own.
+  const forged = upload(between, first.id)
+  const finalized = state => withReview(db => db.prepare('UPDATE import_review_revisions SET state = ?, finalized_at = ? WHERE id = ?').run(state, state === 'uploading' ? null : new Date().toISOString(), forged))
+  const payload = buildProductPreviewPayload(store.getRevision(forged), buildNck1ReviewProjection(between, { requireAnalyses: true }, { revision: first, directory: follow }))
+  const text = JSON.stringify(payload)
+  withReview(db => db.prepare(`INSERT INTO import_review_product_previews (revision_id, bundle_digest, renderer_build_id, payload_digest, payload_json)
+    VALUES (?, ?, 'fixture', ?, ?)`).run(forged, store.getRevision(forged).bundleDigest, digestJson(JSON.parse(text)), text))
+  finalized('awaiting_review')
+  await refused('第二次改错字，记录写成从中间那版出的 PDF，发布前', async () => store.assertPdfsMayFollowForPublication(forged), 'PDF_FOLLOW_REFUSED')
+  finalized('uploading')
+  withReview(db => db.prepare('DELETE FROM import_review_product_previews WHERE revision_id = ?').run(forged))
   const next = repaired(follow, [['/groups/1/blocks/0/content/0/text', 'source', 'sourse']], { base: first })
   assert.equal(recordPdfBehind({ beforeDirectory: follow, afterDirectory: next }).changes.length, 3)
   assert.equal(readJson(next, PRODUCT_MANIFEST).behind.typesetFrom.revisionId, original.id)
