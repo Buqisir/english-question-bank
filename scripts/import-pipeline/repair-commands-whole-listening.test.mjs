@@ -131,18 +131,21 @@ test('repair-listening-transcript: a word the recording does not say stops it, w
   match(await seat.refused(...dryRun(seat, edits(undefined, 'cold'), recordingCheckFile(paper.directory, PAPER_ID, [TEXT], true)), '--analysis', seat.file('lecture.json', lecture)), /听力原文和录音有 1 处对不上/u)
 })
 
-test('mark-redo: an underline on a paper with a recording: the clips stay and their record names the new paper', async () => {
-  const seat = desk.on(paper, 'mark-redo')
-  await seat.run('prepare', '--paper', PAPER_ID, '--work', seat.work)
-  await seat.run('fix', '--work', seat.work, '--block', paper.blockId(WORD), '--from', 'none', '--to', '19,24', '--text', 'seeds')
-  await seat.run('merge', '--work', seat.work)
-  const { changed, manifest, after } = seat.left()
-  deepStrictEqual(changed, [LISTENING, CONFIRMATION, SUMMARIES, METADATA, REFERENCES])
-  bound(after, manifest, [SUMMARIES, METADATA, REFERENCES])
-  const { subject, method, ...rest } = after.read(LISTENING), { subject: was, method: _, ...before } = paper.read(LISTENING)
-  deepStrictEqual([rest, method], [before, 'retained_navigation'])
-  equal(subject.candidateDigest, manifest.candidateDigest)
-  deepStrictEqual(Object.keys(subject), Object.keys(was))
+test('mark-redo: an underline on a paper with a recording: the clips stay, their review stays the kind it was and names the new paper', async () => {
+  const captured = capturePaper({ questions: questionPages({ listening: true }), answers: answerPages({ listening: true }) })
+  const kept = await shop.seal('kept', captured, { recording: { method: 'retained_navigation' } })
+  for (const base of [paper, kept]) {
+    const seat = desk.on(base, 'mark-redo')
+    await seat.run('prepare', '--paper', PAPER_ID, '--work', seat.work)
+    await seat.run('fix', '--work', seat.work, '--block', base.blockId(WORD), '--from', 'none', '--to', '19,24', '--text', 'seeds')
+    await seat.run('merge', '--work', seat.work)
+    const { changed, manifest, after } = seat.left()
+    deepStrictEqual(changed, [LISTENING, CONFIRMATION, SUMMARIES, METADATA, REFERENCES])
+    bound(after, manifest, [SUMMARIES, METADATA, REFERENCES])
+    // Nobody touched the script, so nothing but the name of the paper is another: neither the clips nor how they were compared.
+    const { sourceDigest, candidateDigest } = manifest, before = base.read(LISTENING)
+    deepStrictEqual(after.read(LISTENING), { ...before, subject: { ...before.subject, sourceDigest, candidateDigest } })
+  }
 })
 
 test('lecture-redo: one Chinese phrase of the listening lecture is put right and nothing else', async () => {

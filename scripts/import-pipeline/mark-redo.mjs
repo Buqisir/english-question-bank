@@ -4,11 +4,10 @@ import { cpSync, existsSync, mkdtempSync, readFileSync, renameSync, rmSync, writ
 import path from 'node:path'
 import { parseArgs } from 'node:util'
 import { buildNck1SealedReviewProjection, loadNck1ReviewSource } from '../../server/import-review/revisionProjection.mjs'
-import { LISTENING_REVIEW_FILE } from '../../server/paper-import/listeningReview.mjs'
 import { NCK1_OCR_CONFIRMATION_FILE_NAME } from '../../server/paper-import/nck1OcrSourceEvidence.mjs'
 import { SOURCE_REFERENCE_FIGURE_DIRECTORY } from '../../server/paper-import/sourceReferenceImages.mjs'
 import { prepareSealedCandidate, pushPreparedCandidate } from './lecture-redo.mjs'
-import { finishRepair, rebindRecords, retainListeningReview, sameContent } from './lib-repair-finish.mjs'
+import { finishRepair, rebindRecords, sameContent } from './lib-repair-finish.mjs'
 import { withoutConfirmation, writeMarks } from './repair-from-walk.mjs'
 import { hydratedEvidenceBase } from './review.mjs'
 
@@ -113,10 +112,9 @@ function merge(work, sealed, base) {
     const { confirmation, itemId, source } = editConfirmation(sealed, edit)
     deepStrictEqual([itemId, source], [edit.itemId, edit.source])
     const marked = writeMarks(bundle, confirmation), { authorityRef } = before.consumption
-    const { identity: { sourceDigest, candidateDigest }, issues, files } = rebindRecords({ sealed, bundle, retainedListening: true, authorityRef })
+    const { identity: { sourceDigest, candidateDigest }, issues, files } = rebindRecords({ sealed, bundle, authorityRef })
     if (issues.length) throw new Error(issues[0].message)
-    if (before.reviewedListening) retainListeningReview(bundle, authorityRef)
-    const mutable = [...marked, ...files, LISTENING_REVIEW_FILE]
+    const mutable = [...marked, ...files]
     // 这里没有：页底小标题挪页、页数核对、题目结构核对。
     const { manifest, projection: after, replanned } = finishRepair({ bundle, sealed, base, without: ['headings', 'pages', 'structure'],
       change: { files: mutable, sourceKept: false, pdfs: 'all', lecturePdf: 'may come' } })
