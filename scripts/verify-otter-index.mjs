@@ -1630,6 +1630,10 @@ import { createInsightsWorkerClient, shareInsightsClient } from '../server/paper
     ['on-the-way-out', ['Paper maps are on the way out.'], ['She stopped on the way out of the shop.']],
     ['blow-sb-away', ['The wind blew away the leaves.'], []],
     ['not-exactly', ['It is not exactly cheap.'], ['I am not exactly sure.', 'He does not exactly know why.']],
+    // 过去式和原形一样的动词，单数主语后面也认（BUB-760）
+    ['set-back', ['The storm set back the project by a month.'], []], ['set-fire-to', ['A spark set fire to the barn.'], []], ['put-to-sleep', ['The story put to sleep the whole class.'], []],
+    ['cut-short', ['The rain cut short our walk.'], []], ['burst-with', ['The garden burst with colour.'], []], ['cut-across', ['The boy cut across the field.'], []], ['cut-back', ['The company cut back on travel.'], []],
+    ['set-off', ['The driver set off at dawn.'], []], ['set-up', ['The school set up a new club.'], []], ['hit-on', ['The girl hit on a clever plan.'], []],
     ['cast-light-on', ['The report cast light on the problem.', 'The report cast some light on the problem.', 'The new book cast more light on the problem.', 'Her letters cast further light on the problem.', 'The test cast little light on the problem.', 'His talk cast much light on the problem.', 'The film cast any light on the problem.', 'The trial cast no light on the problem.', 'This study cast additional light on the problem.', 'A second find cast fresh light on the problem.', 'The old map cast new light on the problem.'], ['The lamp cast a soft light on the table.', 'The moon cast a pale light on the snow.', 'The fire cast some warm light on her face.', 'The fire cast its light on the wall.']],
     ['take-a-tour', ['We took a short tour of the campus.'], ['I have to take a Chinese tour group to Rome.']],
     ['have-an-accident', ['He had a nasty accident in January.'], ['The office had another accident report that day.']],

@@ -65,6 +65,8 @@ export function verbHere(items, fixed, forms, base) {
   if (items[fixed.at(-1)].word === 'through') return true
   const before = items[fixed[0] - 1]
   const near = isAdverb(before?.word) ? items[fixed[0] - 2] : before
+  // The report cast light on、The company cut back on：过去式和原形一样，单数名词后面也是动词（BUB-760）。
+  if (plain && SAME_PAST.has(word) && near && isSingular(near.word, forms.plurals) && !ADJECTIVE_TOO.has(near.word)) return true
   return [before, near].some(item => CONTEXT_CLASSES[':edge'](item?.word) || VERB_AFTER.has(item?.word))
     || (plain ? forms.sForms.has(before.word) && !NOT_PLURAL.has(before.word) && !/['’]s$/u.test(before.word) : Boolean(before.capital) && fixed[0] > 1)
 }
@@ -91,7 +93,7 @@ const pluralSubject = (items, verb, at, forms) => {
   // which parts of the AI's network light up：限定词后面还有所有格，从限定词算起。
   if (/['’]s$/u.test(items[at].word) && DETERMINERS.has(items[at - 1]?.word)) at--
   const [noun, outer] = [items[verb - 1].word, items[at - 1]?.word]
-  const single = noun === 'child' || hasPlural(noun, forms.plurals) || forms.plurals.has(noun.replace(/y$/u, 'ies')) || forms.plurals.has(noun.replace(/fe?$/u, 'ves'))
+  const single = isSingular(noun, forms.plurals) || forms.plurals.has(noun)
   if (!outer || ADJECTIVE_TOO.has(noun) || !single) return false
   if (outer === 'and') return at > 1 && !COORDINATOR.has(items[at - 2].word)
   // those who live in a big city deal with、teenagers who own a phone look for：主语是 who 前面的复数，定语从句里的动词不看。
@@ -102,6 +104,7 @@ const pluralSubject = (items, verb, at, forms) => {
 // that 从句里用原形的（demanded that her brother step in）。
 const MANDATIVE = /^(?:demand|suggest|recommend|insist|request|require|propose|order|ask|urge|advise|command|desire|prefer)(?:s|ed|ing|d|red)?$|^(?:suggestion|recommendation|proposal|requirement|essential|important|necessary|vital|crucial)s?$/u
 export const hasPlural = (word, plurals) => plurals.has(`${word}s`) || plurals.has(`${word}es`)
+const isSingular = (noun, plurals) => noun === 'child' || hasPlural(noun, plurals) || (/y$/u.test(noun) && plurals.has(noun.replace(/y$/u, 'ies'))) || (/fe?$/u.test(noun) && plurals.has(noun.replace(/fe?$/u, 'ves')))
 export function nounHere(items, fixed, forms) {
   const { word } = items[fixed[0]]
   if (!hasPlural(word, forms.plurals)) return false
