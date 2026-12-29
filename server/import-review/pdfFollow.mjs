@@ -4,7 +4,7 @@ import { DatabaseSync } from 'node:sqlite'
 import { logError, logEvent, runNamed } from '../observability.mjs'
 import { alertTargetsFromEnv, createAlertDelivery } from '../monitoring/alertWatcher.mjs'
 import { loadStoredProductsFromReport, publishedProductReport } from '../paper-import/frozenProducts.mjs'
-import { pdfBehindInventory } from '../paper-import/pdfBehind.mjs'
+import { pdfBehindInventory, pdfFollowsEnabled } from '../paper-import/pdfBehind.mjs'
 import { readPublicationPack, upgradePackEditions } from '../paper-import/pdfUpgradePack.mjs'
 import { publishQueuePath } from './publishQueueStore.mjs'
 
@@ -169,6 +169,8 @@ export function startPdfFollow({ importOpsPath, openDatabase, env = process.env 
     logError('pdf-follow-unavailable', error)
     return null
   }
+  // Switched off, no paper falls behind any more; those that still are stay watched until they have caught up.
+  if (!pdfFollowsEnabled(env) && !running.behind().length) { stopPdfFollow(); return null }
   running.start()
   return running
 }
