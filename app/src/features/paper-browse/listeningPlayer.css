@@ -180,6 +180,11 @@
   }
 }
 
+/* 小笔按这一格定位。 */
+.listening-follow-line > div {
+  position: relative;
+}
+
 .listening-follow-sentence {
   display: inline;
   padding: 0;

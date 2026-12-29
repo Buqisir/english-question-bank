@@ -1,5 +1,5 @@
 import './listeningPlayer.css'
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { QuestionMark, type QuestionMarkSegment } from '../paper-intelligence/QuestionMark'
 import type { ListeningSentence } from '../../domain/listeningAnalysis'
 import { Check } from '../../icons'
@@ -8,6 +8,7 @@ import { paperSurfaceTokens } from '../../../../shared/papersurface/tokens.mjs'
 import { clipMovedEvent, clipPlayer } from './clipPlayer'
 import { ListeningTransport, listeningPlayerSeekEvent } from './ListeningSegmentPlayer'
 import { useSentencePlayback } from './sentencePlayback'
+import { TranscriptLongSentenceMark, TranscriptLongSentenceTail, type TranscriptLongSentences } from './long-sentences/TranscriptLongSentence.tsx'
 import { ConnectedSpeechExplanation, ConnectedSpeechLegend, MarkedSentence, TranscriptMarksInfo } from '../../shared-ui/ConnectedSpeechMarks'
 import { describeMarks, marksAtWord, useConnectedSpeechLayer,
   type ConnectedSpeechMark, type ConnectedSpeechMarks, type TranscriptMarkHit } from '../../shared-ui/connectedSpeechMarkRules'
@@ -93,7 +94,7 @@ const noSentences: ListeningSentence[] = []
 
 export function ListeningSentenceFollow({ sentences = noSentences, marks, audio, onActivate, onQuestion, reviewedSentence, children,
   precision = false, connected: connectedMarks, cues = false, renderLookup,
-  transcriptCollapsed = false, onShowTranscript, onLookupWord }: {
+  transcriptCollapsed = false, onShowTranscript, onLookupWord, longSentences, longSwitch }: {
   sentences?: ListeningSentence[]
   /** Per sentence, its text cut into question-mark runs (shared/analysis/questionMarks.mjs). */
   marks?: QuestionMarkSegment[][]
@@ -115,6 +116,10 @@ export function ListeningSentenceFollow({ sentences = noSentences, marks, audio,
   onShowTranscript?: () => void
   /** 连读说明行里的「查这个词」：点在带连读标记的词上只出说明，查词由这个键打开（点词查词给 open(word)）。 */
   onLookupWord?: (word: string) => void
+  /** 长难句的小笔和分析卡（BUB-723）。不给就没有。 */
+  longSentences?: TranscriptLongSentences
+  /** 手机上「长难句」开关放在录音稿标题旁：那时栏头没有工具。 */
+  longSwitch?: ReactNode
 }) {
   const [current, setCurrent] = useState(-1)
   const { controller, state: playback } = useSentencePlayback(audio, sentences)
@@ -132,6 +137,9 @@ export function ListeningSentenceFollow({ sentences = noSentences, marks, audio,
   const list = useRef<HTMLDivElement>(null)
   const jumpToCurrent = useRef<() => void>(() => {})
   const repeatStart = sentences[0]?.passes[1]?.start ?? Infinity
+
+  const findLong = longSentences?.find
+  const longOf = useMemo(() => sentences.map(sentence => findLong?.(sentence.en) ?? null), [findLong, sentences])
 
   const setFollow = useCallback((enabled: boolean) => {
     follows.current = enabled
@@ -395,7 +403,7 @@ export function ListeningSentenceFollow({ sentences = noSentences, marks, audio,
     </> : undefined} />}
     {sentences.length > 0 && <section className="listening-transcript" aria-label="录音稿">
       <h6>录音稿{precision && <TranscriptMarksInfo sentences={sentences.map(sentence => sentence.en)} runs={marks}
-        connected={connected} cues={cues} />}</h6>
+        connected={connected} cues={cues} />}{!transcriptCollapsed && longSwitch}</h6>
       {transcriptCollapsed && <button type="button" className="listening-quiet-control" onClick={onShowTranscript}>显示录音稿</button>}
       {!transcriptCollapsed && hasConnected && connectedMarks && (markHit && connected
         ? <ConnectedSpeechExplanation hit={markHit} onPlay={(mark) => playMarks([mark])} onClose={() => setMarkHit(null)}
@@ -420,6 +428,7 @@ export function ListeningSentenceFollow({ sentences = noSentences, marks, audio,
           const questionNumbers = sentence.questionNumbers ?? []
           const previous = sentences[index - 1]
           const speakerChange = previous?.speaker !== sentence.speaker
+          const long = !precision && longSentences?.marksShown && !transcriptCollapsed ? longOf[index] : null
           return <div key={sentence.id} className="listening-follow-line"
             data-speaker-change={previous && speakerChange ? true : undefined}
             data-speaker-long={speakerChange && (sentence.speaker?.length ?? 0) > 2 ? true : undefined}
@@ -458,7 +467,10 @@ export function ListeningSentenceFollow({ sentences = noSentences, marks, audio,
                 {marks?.[index]?.some((run) => run.clue)
                   ? marks[index].map((run, part) => <QuestionMark key={part} segment={run} />)
                   : sentence.en}
+                {long && <TranscriptLongSentenceTail />}
               </button>}
+              {long && longSentences && <TranscriptLongSentenceMark key={long.id} sentence={long} long={{
+                ...longSentences, onToggle: input => { setFollow(false); longSentences.onToggle(input) } }} />}
               {precision && <span id={`${describedBy}-${index}`} className="visually-hidden">
                 {[sentence.zh, connected?.[sentence.id]?.length && `本句标记：${describeMarks(sentence.en, connected[sentence.id])}`]
                   .filter(Boolean).join('。')}

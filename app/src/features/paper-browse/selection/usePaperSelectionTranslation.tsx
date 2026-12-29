@@ -35,7 +35,7 @@ import { useClipboardCopy } from '../../../hooks/useClipboardCopy'
 import { stopDictionaryAudio } from './dictionaryAudio'
 import { backOriginState } from '../../../components/backOrigin'
 import { createPageTranslationCache } from './pageCache'
-import { unpackAnalysis } from '../../../../../shared/sentence-analysis/premade.mjs'
+import { sentenceKey, unpackAnalysis, type LongSentence } from '../../../../../shared/sentence-analysis/premade.mjs'
 import { validateSentenceAnalysis } from '../../../../../shared/sentence-analysis/validate.mjs'
 import type { SentenceAnalysisV1, SentenceTarget } from '../../../../../shared/sentence-analysis/types.d.mts'
 import { mapDomRangeToSegments, selectionRange, streamRangeToDomRange } from './mapDomSelection'
@@ -50,6 +50,7 @@ import { analysisButtonEligible, resolveTarget } from './sentence-analysis/resol
 import { SentenceAnalysisCard, type SentenceAnalysisCardStatus } from './sentence-analysis/SentenceAnalysisCard'
 import { focusCardAnchor } from '../reading-cards/cardAnchor.ts'
 import { useSentenceWishes } from '../sentence-wishes/useSentenceWishes.tsx'
+import type { TranscriptLongSentences } from '../long-sentences/TranscriptLongSentence.tsx'
 import { useLongSentences } from '../long-sentences/useLongSentences.tsx'
 import { CARD_MARK_SELECTOR } from '../../../shared-ui/cardMarkHost'
 import './selectionOverlay.css'
@@ -256,6 +257,8 @@ export function usePaperSelectionTranslation({
   /** 开着的是哪一句预制的分析；null 是没开，或者开的是现算的。 */
   const [analysisId, setAnalysisId] = useState<string | null>(null)
   const analysisMarkRef = useRef<HTMLElement | null>(null)
+  /** 开着的分析卡讲的是讲评栏录音稿里的一句，不在卷面上。 */
+  const [analysisOffPaper, setAnalysisOffPaper] = useState(false)
   const analysisEscapeRef = useRef<(() => boolean) | null>(null)
   const phaseRef = useRef<SelectionOverlayPhase | 'idle'>('idle')
   const senseTimerRef = useRef<number | null>(null)
@@ -415,6 +418,7 @@ export function usePaperSelectionTranslation({
   const clearOverlayState = useCallback(() => {
     setAnalysisRange(null)
     setAnalysisId(null)
+    setAnalysisOffPaper(false)
     setResults([])
     setPhase('idle')
     setSnapshot(null)
@@ -712,22 +716,20 @@ export function usePaperSelectionTranslation({
   })
   const hasLongSentences = longSentences.length > 0
   // 讲评收起，带空的那一句又不能看了；换了讲评、换了卷也一样。
-  if (analysisId && !longSentences.some(({ placed }) => placed.sentence.id === analysisId)) clearOverlayState()
+  if (analysisId && !analysisOffPaper && !longSentences.some(({ placed }) => placed.sentence.id === analysisId)) clearOverlayState()
   const analysisOf = useCallback((segments: Snapshot['segments']): string | null => {
     const [segment] = segments
     if (segments.length !== 1 || !segment) return null
     return longSentences.find(({ placed }) => placed.streamId === segment.streamId && placed.start <= segment.start && placed.end >= segment.end)
       ?.placed.sentence.id ?? null
   }, [longSentences])
-  /** 打开这一句预制的分析。不发请求：分析已经跟着卷子取回来了。 */
-  const openAnalysis = useCallback((id: string, { mark = null, keyboard = false }: { mark?: HTMLElement | null; keyboard?: boolean } = {}) => {
-    const placed = longSentences.find(spot => spot.placed.sentence.id === id)?.placed
-    const host = hostRef.current
-    const range = placed && source && host ? streamRangeToDomRange(source, host, placed.streamId, placed.start, placed.end) : null
-    if (!placed || !source || !range) return false
+  /** 开一张预制的分析卡。不发请求：分析已经跟着卷子取回来了。 */
+  const showAnalysis = useCallback(({ sentence, streamId, start, end, range, mark, keyboard, offPaper = false }: {
+    sentence: LongSentence; streamId: string; start: number; end: number; range: Range; mark: HTMLElement | null; keyboard: boolean; offPaper?: boolean
+  }) => {
+    if (!source) return false
     cancelPendingWork()
     window.getSelection()?.removeAllRanges()
-    const { streamId, start, end, sentence } = placed
     const target: SentenceTarget = { paperId, sourceRevision: source.sourceRevision, streamId, start, end, sentenceText: sentence.text }
     const next: Snapshot = {
       generation: generationRef.current, action: 'toolbar', range, sourceRevision: source.sourceRevision, paperId, policyKey: '', promptVersion: '',
@@ -737,7 +739,8 @@ export function usePaperSelectionTranslation({
     snapshotRef.current = next
     analysisMarkRef.current = mark
     setSnapshot(next)
-    setAnalysisId(id)
+    setAnalysisId(sentence.id)
+    setAnalysisOffPaper(offPaper)
     setAnalysisRange(range)
     setAnalysisTarget(target)
     setAnalysisResult(unpackAnalysis(sentence, target))
@@ -745,7 +748,22 @@ export function usePaperSelectionTranslation({
     setPhase('sentence-analysis')
     setLiveMessage('句子分析已打开')
     return true
-  }, [cancelPendingWork, clearOverlayState, hostRef, longSentences, paperId, source])
+  }, [cancelPendingWork, clearOverlayState, paperId, source])
+  /** 打开卷面上这一句的分析。 */
+  const openAnalysis = useCallback((id: string, { mark = null, keyboard = false }: { mark?: HTMLElement | null; keyboard?: boolean } = {}) => {
+    const placed = longSentences.find(spot => spot.placed.sentence.id === id)?.placed
+    const host = hostRef.current
+    const range = placed && source && host ? streamRangeToDomRange(source, host, placed.streamId, placed.start, placed.end) : null
+    if (!placed || !range) return false
+    return showAnalysis({ ...placed, range, mark, keyboard })
+  }, [hostRef, longSentences, showAnalysis, source])
+  // 讲评栏录音稿里的句子：听力原文不在卷面上，按整句文字认，卡和卷面同一张。
+  const transcriptByKey = useMemo(() => {
+    const placed = new Set(writtenSentences.map(({ placed: { sentence } }) => sentence.id))
+    return new Map((storedSentences ?? []).filter(sentence => sentence.shown === undefined && !placed.has(sentence.id))
+      .map(sentence => [sentenceKey(sentence.text), sentence]))
+  }, [storedSentences, writtenSentences])
+  const findTranscriptSentence = useCallback((text: string) => transcriptByKey.get(sentenceKey(text)) ?? null, [transcriptByKey])
   const written = useMemo(() => writtenSentences.map(({ placed }) => placed), [writtenSentences])
   const showSentence = useCallback((id: string) => {
     const placed = longSentences.find(spot => spot.placed.sentence.id === id)?.placed
@@ -1410,6 +1428,15 @@ export function usePaperSelectionTranslation({
       const segments = source && host ? mapDomRangeToSegments(range, source, host) : null
       return segments ? analysisOf(segments) : null
     },
+    /** 讲评栏录音稿用的那一套；这份卷没有开长难句时不给。 */
+    transcriptLongSentences: longOn === undefined ? undefined : {
+      find: findTranscriptSentence, marksShown: longOn, openId: analysisOffPaper ? analysisId : null,
+      onToggle: ({ sentence, range, host, keyboard, openAtPress }) => {
+        if (openAtPress === sentence.id) dismissSelection()
+        else showAnalysis({ sentence, streamId: `transcript:${sentence.id}`, start: 0, end: sentence.text.length, range, mark: host, keyboard, offPaper: true })
+      },
+      onGone: () => dismissSelection(),
+    } satisfies TranscriptLongSentences,
     /** 打开那一句的分析卡；打不开（换了卷、答案还没显）返回 false。 */
     openAnalysis: (id: string) => openAnalysis(id),
     /** 「想看某句的分析」：这一组有没有能选的句子，和开始选。 */
