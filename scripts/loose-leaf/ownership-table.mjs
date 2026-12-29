@@ -35,14 +35,17 @@ export const PAGE_KINDS = Object.freeze({
 })
 
 // How a shared list is dealt out, and how the binder orders it again. No positions are stored.
+// "or as listed": the tools do not always write the list in that order. Where a file has another one, the cover page
+// lists the ids of that file (`listOrder`), and only then. On such a paper a group page that gains or loses an element of
+// the list changes the cover page as well.
 export const SPLIT_RULES = Object.freeze({
   'by-group': { owner: 'the page of element.groupId', order: '题组 order of the cover page' },
   'by-question': { owner: 'the group that has element.questionId, else the listening page', order: 'question order' },
-  'by-media': { owner: 'the group whose blocks show element.mediaId', order: '题组 order, then the page' },
-  'by-visual-target': { owner: 'the group that has element.targetId', order: '题组 order, then the page' },
+  'by-media': { owner: 'the group that shows element.mediaId in a block, a table cell, a stem or an option', order: '题组 order, then the page; or as listed' },
+  'by-visual-target': { owner: 'the group that has or is element.targetId', order: '题组 order, then the page; or as listed' },
   'by-spelling-pointer': { owner: 'the page that owns the text at element.jsonPointer', order: 'groups, answers, listening; then the page' },
-  'by-ocr-pointer': { owner: 'the page that owns the text at element.materializationTarget.jsonPointer', order: 'OCR item order of the confirmation, then pointer order in the materialization' },
-  'by-join': { owner: 'the page of element.groupId', order: 'joinId, compared by UTF-16 code unit, never by locale; where a file has another order, the one the cover page lists' },
+  'by-ocr-pointer': { owner: 'the page that owns the text at element.materializationTarget.jsonPointer', order: 'OCR item order of the confirmation, then pointer order in the materialization; or as listed' },
+  'by-join': { owner: 'the page of element.groupId', order: 'joinId, compared by UTF-16 code unit, never by locale; or as listed' },
   'by-essay-paragraph': { owner: 'the group whose captured essays have element.paragraphId', order: 'paragraph order of the captured essays' },
 })
 
@@ -50,7 +53,7 @@ export const SPLIT_RULES = Object.freeze({
 // These lists stay whole on one page and need the same.
 export const COUNTED_LISTS = Object.freeze({
   'listening-recording-check-v1.json': ['/segments'],
-  'source-references-v1.json': ['/writingRoleDeclarations'],
+  'source-references-v1.json': ['/writingRoleDeclarations', '/figureExclusions'],
 })
 
 // Digests and copies that follow the whole paper or the rules.
@@ -81,27 +84,45 @@ export const RECIPES = Object.freeze({
 })
 
 const AREA = 'region{x y width height}'
-const PLACE = `kind documentId page ${AREA}`
+// part and selector place text in a Word file, pointer in a package.
+const PLACE = `kind documentId page ${AREA} part selector pointer`
 const SOURCE = `source{${PLACE}}`
 const LOCATOR = `{documentSha256# locator{${PLACE}}}`
 const ESSAY_PARAGRAPH = `{paragraphId role source${LOCATOR} text continuationSources[]${LOCATOR}}`
 
 const LECTURE_HEAD = 'schemaVersion:catalog paperId=paperId sourceAssetVersion:catalog targetGroups[] meta:catalog{generatedBy promptVersion reviewStatus}'
-const RANGES = '[]{textId paragraphId quote start end}'
+const RANGES = '[]{textId paragraphId quote start end regionId mediaId figureId}'
 const LECTURE_GROUP = `overview fullTranslationZh
   selectedLongSentences[]{sentenceId paragraphId sourceText displayText translationZh analysisZh underlineRanges[]{quote start end} relatedQuestionIds[]}
   teachingContent{schemaVersion sourceTextId sourceAssetVersion
     translation{textId legacyField paragraphs[]{paragraphId sourceParagraphIds[] start end quote}}
     completedSourceTexts[]{textId paragraphId text}
-    annotations[]{annotationId kind questionIds[] sourceRanges${RANGES} translationRanges${RANGES} blankId selectedSentenceId}}`
+    annotations[]{annotationId kind questionIds[] sourceRanges${RANGES} translationRanges${RANGES} blankId selectedSentenceId optionLabel}}`
 const READING_LECTURE = `{${LECTURE_HEAD}
   groups{*{${LECTURE_GROUP} discourseStructure{summary paragraphs[]{paragraphId summary function}}}}
   questions{*{skill{primary secondary} questionFocus stemTranslationZh
     optionAnalysis[]{label optionTranslationZh status
-      trap{primaryType claim explanation sourceQuote sourceEntity optionText optionEntity sourceText matchType relationNote subtype sourceHighlight optionHighlight}
-      evidence[]{role paragraphId quote anchor} trapEvidence[]{paragraphId quote anchor}}
+      trap{primaryType secondaryType claim explanation sourceQuote sourceEntity optionText optionEntity sourceText matchType relationNote subtype sourceHighlight optionHighlight}
+      evidence[]{role paragraphId quote anchor mediaId figureZh lookZh} trapEvidence[]{paragraphId quote anchor start end}}
     locationParaphrases[]{sourceText sourceRole targetText targetParagraphId relationType note answerText bridgeZh targetCue sourceZh targetCueZh}
     similarityProfile{family subtype detailScope technique} locateBy locateFindZh}}}`
+
+const ABSENT_PAGES = 'pages[]{documentId page rasterSha256# finding}'
+const CELL = `cellId text source${LOCATOR}`
+// One scoring cell that runs on over the page break, with its independent review.
+const CELL_CONTINUATION = `adjacentPageContinuation{ruleVersion authorSessionId sourceSetDigest# evidenceSha256# confirmationSha256# baseItemIds[]
+  fragment{itemIds[] observationIds[] observations[]{observationId ${AREA}} source${LOCATOR} text} pages[]{documentId page rasterSha256#}
+  transformation{ruleVersion target{groupId referenceId tableId cellId} before{${CELL}} after{${CELL}} inputItemIds[]}
+  review{reviewedBy reviewerSessionId reviewedSubjectDigest# verdict ${ABSENT_PAGES}}}`
+const RASTER = 'raster{byteLength mediaType path base64 pixelHeight pixelWidth profile sha256#}'
+
+const CELLS = 'columnCount columnWidths[] rows[]{rowId cells[]{cellId columnStart columnSpan rowSpan role content[]{kind text marks[] mediaId alt}}}'
+const BLOCK = `kind blockId role content[]{kind text blankId} ${SOURCE} ${CELLS} mediaId caption`
+// How a confirmed picture or run of lines was read as a table.
+const READ_AS_TABLE = `confirmationDigest# basis merges[]{row column rowSpan columnSpan readAtRow} columnWidths[]
+  rows[]{header cells[][]{itemId start end join marks[]}}`
+// A figure's order on phones: a part id, a row of parts, a card with an order of its own (never a card in a card), or a fan.
+const STACK_ENTRY = 'row[] framed shape fan part'
 
 const EVIDENCE = 'evidence[]{source excerpt}'
 const CLAIM = `{statement ${EVIDENCE}}`
@@ -109,7 +130,7 @@ const NAMED_CLAIMS = `[]{id statement ${EVIDENCE}}`
 const ESSAY_NOTES = 'notes[]{paragraph role items[]{quote explain}} expressions[]{expression function}'
 
 const EDITION = `{allowSplitOptionBank breakSlotIds[] coverGapsPt includeListening
-  layout{answerBoxHeightsMm{application continuation} figureLayout fontSizePt profile} omitCover targetPages}`
+  layout{answerBoxHeightsMm{application continuation} figureLayout fontSizePt profile headingFigure} omitCover targetPages}`
 
 // JSON files that are taken apart. `home` names the one group page that owns every field marked `group`.
 export const JSON_FILES = Object.freeze({
@@ -126,22 +147,39 @@ export const JSON_FILES = Object.freeze({
 
   'materialization/nck1-source-materialization-v1.json': { fields: `{schemaVersion:catalog paperId=paperId profileId:catalog documents=documents
     groups:by-group[]{slotId groupId family
-      blocks[]{kind blockId role content[]{kind text blankId} ${SOURCE} columnCount
-        rows[]{rowId cells[]{cellId columnStart columnSpan rowSpan role content[]{kind text}}} mediaId caption}
-      questions[]{questionId sourceNumber canonicalNumber stem options[]{label text} blankId prompt ${SOURCE}}
+      blocks[]{${BLOCK} columns[]{columnId headingBlockId blocks[]{${BLOCK}}}}
+      questions[]{questionId sourceNumber canonicalNumber stem options[]{label text figure{mediaId}} blankId prompt ${SOURCE}
+        stemFigures[]{${BLOCK}}
+        figureLayout{intent{schemaVersion questionId sourcePage coordinateSystem intentDigest# bankHeightPt labelFontSizePt labelLineHeightPt
+            questionTailGapPt rowStartPt rowWidthPt stemToBankGapPt measurementEvidence{kind evidenceSchemaVersion evidenceDigest# sourceDocumentSha256#}
+            placements[]{label optionId imageHeightPt imageLeftPt imageTopPt imageWidthPt labelLeftPt labelTopPt sourcePlacementMatrix[] sourceSpanId}}
+          measurementEvidenceBody{schemaVersion questionId sourcePage coordinateSystem pageHeightPt pageWidthPt sourcePdfSha256#
+            images[]{mediaId sha256#} labels[]{label heightPt leftPt topPt widthPt} labelEvidence{kind decisionDigest# pageRasterDigest#}}}}
       optionBank[]{label text}
-      writingTask{taskType prompt material[] starters[] givenSkeleton[]{text role} wordCountTarget officialModelAnswer ${SOURCE} givenBlockRefs[]}}
+      writingTask{taskType prompt material[] starters[] givenSkeleton[]{text role} wordCountTarget officialModelAnswer ${SOURCE} givenBlockRefs[]
+        drawingArea{placement labelBlockRef ${SOURCE}}}}
     answers:by-question[]{questionId canonicalNumber value authority{${PLACE}}}
-    media:by-media[]{mediaId usage kind mimeType sha256# pixelWidth pixelHeight extraction{${PLACE} density}
-      presentation{alignment widthRatio spacingBefore spacingAfter} publication{selection sourceSha256#}
+    media:by-media[]{mediaId usage kind mimeType sha256# pixelWidth pixelHeight extraction{${PLACE} density entryName memberId}
+      presentation{alignment widthRatio spacingBefore spacingAfter} publication{selection sourceSha256#
+        candidate{kind mimeType sha256# pixelWidth pixelHeight tool toolVersion promptSummarySha256# preset}
+        confirmation{candidateSha256# sourceSha256# presentationDigest# receiptId reviewMethod checklist{*}}}
+      textRegions[]{id text box{x y w h}}
       displayVariant{path sha256# byteLength generator textCheck}
-      figureBlock{schemaVersion canvas{width height} fontSize stack
+      figureBlock{schemaVersion canvas{width height} fontSize stack[]{${STACK_ENTRY} card[]{${STACK_ENTRY}}}
         parts[]{id kind rect{x y w h} viewBox{width height} layers[]{d fill} label areas[]{id label outline[][]} crop{x y w h}
-          paragraphs[]{runs[]{text marks[]}} lineHeight align size color}}}
-    sourceCoverage:%{documentId:source reviewedPages:source[] visuals:by-visual-target[]{visualId page disposition targetId ${AREA}}}
+          paragraphs[]{runs[]{text marks[]} indent} lineHeight align size color rotate
+          points[][] from to arrow outline[][] fill shape border}}}
+    inImageOptionLabels:by-question[]{schemaVersion groupId questionId anchorItemId questionSource{${PLACE}} parentMediaId parentRegionId parentSource{${PLACE}}
+      sourceDocumentSha256# sourceSetDigest# evidenceDigest# confirmationDigest# layout
+      labels[]{label childMediaId childSha256# childRegion{x y width height} labelRegion{x y width height}}
+      sharedFigure{role mediaId blockId sha256# ${AREA}}
+      itemOwnership[]{itemId text fragments[]{start end observationIds[] target{kind label mediaId}}}
+      sourceReview{reviewedBy labelsInParentPixels allParentContentRetained noOrdinaryProseConsumed sharedContextForAllOptions reason reviewedPageRasterDigest#}}
+    sourceCoverage:%{documentId:source reviewedPages:source[] visuals:by-visual-target[]{visualId page disposition targetId ${AREA}
+      ocrReclassification{regionId ${READ_AS_TABLE}} ocrTextTable{itemIds[] rules[]{itemId at} ${READ_AS_TABLE}}}}
     listening:listening{state questions[]{canonicalNumber stem options[]{label text} ${SOURCE}}
-      answers[]{canonicalNumber value authority{${PLACE}}}
-      transcript[]{segmentId questionNumbers[] text source{${PLACE} part selector}}
+      answers[]{canonicalNumber value authority{${PLACE}} provenance}
+      transcript[]{segmentId questionNumbers[] text ${SOURCE} printedVocabularyNotes[]{itemId start end page text}}
       timing[]{kind passes ${SOURCE}} evidence{kind documentId}}
     issues:cover[]
     sourcePresentation:%{instructions:cover[]{slotId text ${SOURCE}}
@@ -152,29 +190,33 @@ export const JSON_FILES = Object.freeze({
       separator sourceReview{reviewedBy sameNaturalParagraph continuationLineUnindented reason}
       fragments[]{blockId itemId observationIds[] ${SOURCE}} joiner}
     listeningSourceDecision:listening{schemaVersion documentId sourceSetDigest# evidenceDigest# confirmationSha256#
-      heading{itemId text} start{itemId text} end markers[]{number itemId page text}
-      roles[]{role nextTextNumber questionNumbers[] fragments[]{itemId start end text}}
+      heading{itemId text} start{itemId text} end{itemId text} markers[]{number itemId page text}
+      roles[]{role nextTextNumber questionNumbers[] fragments[]{itemId start end text page}}
       sourceReview{reviewedBy originalPagesReviewed allSpeechRetained reason}}}` },
 
   'agent-ocr-correction-report-v2.json': { fields: `{candidateDigest=candidateDigest
-    entries:by-ocr-pointer[]{after before category materializationTarget{jsonPointer} ocrItemId reason sourceLocator{documentId page}
+    entries:by-ocr-pointer[]{after before category materializationTarget{jsonPointer} ocrItemId reason sourceLocator{${PLACE}}
       standardizationProjection{changes[]{after before end start} historicalConfirmedText ocrConfirmationId ocrEvidenceDigest# ocrItemId ocrRevisionId
-        offsetUnit originalSourceSetDigest# paperId=paperId ruleVersion sourceLocator{documentId page} targetPointer}}
+        offsetUnit originalSourceSetDigest# paperId=paperId ruleVersion sourceLocator{${PLACE}} targetPointer}}
     ocrConfirmationId:catalog ocrEvidenceDigest:source# ocrRevisionId:catalog originalSourceSetDigest:source#
     paperId=paperId schemaVersion:catalog sourceDigest=sourceDigest}` },
 
   'spelling-review-v1.json': { fields: `{schemaVersion:catalog materializationSha256=materializationSha256 reviewedBy:catalog reviewedAt:catalog
-    targets:by-spelling-pointer[]{jsonPointer before sourceLocator{${PLACE} part selector} decision note
-      corrections[]{start before after category certainty reason ownerRef}}
+    targets:by-spelling-pointer[]{jsonPointer before sourceLocator{${PLACE}} decision note
+      corrections[]{start before after category certainty reason ownerRef sourceParagraphLocator}}
     listeningEdits:listening[]{segmentId start before after audioSha256# occurrence{startSeconds endSeconds} startSeconds endSeconds
-      evidence{apple parakeet-v2 whisper-turbo path sha256~fileSha256} reason scope turnIndex}}` },
+      evidence{apple parakeet-v2 whisper-turbo whisper-large-v3 gpt-transcribe path sha256~fileSha256} reason scope turnIndex}
+    listeningInsertions:listening[]{segmentId afterSentence text model audioSha256# startSeconds endSeconds occurrence{startSeconds endSeconds}}}` },
 
   'answer-corrections.json': { fields: `{paperId=paperId sourceDigest=materializationSha256
     corrections:by-question[]{questionId officialAnswer correctedAnswer reason}}` },
 
   'paragraph-join-review-v1.json': { fields: `{schemaVersion:catalog paperId=paperId materializationSha256=materializationSha256
     evidenceDigest:source# confirmationSha256:source# reviewedBy:catalog
-    joins:by-join[]{joinId groupId kind fragments[]{blockId itemId} reason}}` },
+    joins:by-join[]{joinId groupId kind fragments[]{blockId itemId} noSpaceBefore[] reason}}` },
+
+  'writing-givens-review-v1.json': { fields: `{schemaVersion:catalog paperId=paperId materializationSha256=materializationSha256 reviewedBy:catalog
+    groups:by-group[]{groupId givens[]{role blockId start end text ownerRef} placed[]{blockId line role} reason}}` },
 
   'paragraph-summaries-v1.json': { fields: `{schemaVersion:catalog paperId=paperId sourceDigest=sourceDigest candidateDigest=candidateDigest
     groups:by-group[]{groupId paragraphs[]{paragraphId summary}}}` },
@@ -191,12 +233,18 @@ export const JSON_FILES = Object.freeze({
     essayTextCorrections:by-essay-paragraph[]{after before paragraphId reason}
     groups:by-group[]{groupId taskType
       essays{state evidence[]${LOCATOR}
-        entries[]{authority labelSource${LOCATOR} paragraphs[]${ESSAY_PARAGRAPH} referenceId sourceLabel provenance}}
+        entries[]{authority labelSource${LOCATOR} paragraphs[]${ESSAY_PARAGRAPH} referenceId sourceLabel provenance
+          figures[]{figureId afterParagraphId sourceRegionId source${LOCATOR} ${RASTER}}}}
       scoring{state evidence[]${LOCATOR}
         entries[]{authority labelSource${LOCATOR} paragraphs[]${ESSAY_PARAGRAPH} referenceId sourceLabel
-          blocks[]{kind paragraph${ESSAY_PARAGRAPH} figureId sourceRegionId source${LOCATOR}
-            raster{byteLength mediaType path pixelHeight pixelWidth profile sha256#}}}}}
-    writingRoleDeclarations:cover[]{itemId page quote reason role taskType labelText continuesSample}}` },
+          blocks[]{kind paragraph${ESSAY_PARAGRAPH} figureId sourceRegionId source${LOCATOR} ${RASTER}
+            tableId rows[][]{${CELL} ${CELL_CONTINUATION}}}}}}
+    writingRoleDeclarations:cover[]{itemId page quote reason role taskType labelText continuesSample}
+    figureExclusions:cover[]{figureId figureIdentitySha256# anchorItemId sourceDocumentSha256# evidenceDigest# confirmationDigest# reason confirmed}
+    alternateAnswerScope:cover{kind documentId documentSha256# evidenceSha256# confirmationSha256# startInclusiveItemId endExclusiveItemId
+      followingText1ItemId orderedItemIds[]}
+    wholeDocumentWritingAbsence:cover{kind authorSessionId sourceSetDigest# evidenceSha256# confirmationSha256#
+      review{reviewedBy reviewerSessionId reviewedSubjectDigest# verdict ${ABSENT_PAGES}}}}` },
 
   'analysis-application.json': { home: 'application', fields: `{taskType:group
     reviewCard:group{schemaVersion form topic purpose person tense points[] reader relationship readerNeeds value}
@@ -238,7 +286,7 @@ export const JSON_FILES = Object.freeze({
   'analysis-cloze.json': { home: 'target-group', fields: `{${LECTURE_HEAD}
     groups{*{${LECTURE_GROUP} mainLine{theme{text quote} paragraphs[]{paragraphId text} emotion} affectiveArc}}
     blanks{*{blankId blankNo pos correctFit{optionLabel reason dictMeaning meaning} distractorGlosses[]{optionLabel optionText meaning quote}
-      evidence[]{type signalText signalSide relation targetText} role context find{check text quotes[]} signatureFacet}}}` },
+      evidence[]{type signalText signalSide relation targetText} role context find{check text quotes[] posLabel} signatureFacet}}}` },
 
   'analysis-grammar.json': { home: 'target-group', fields: `{${LECTURE_HEAD}
     groups{*{${LECTURE_GROUP}}}
@@ -253,6 +301,9 @@ export const JSON_FILES = Object.freeze({
   'materialization/listening-audio/segments-v1.json': { fields: `{schemaVersion:catalog paperId=paperId originalAudioSha256:listening# playbackAudioSha256:listening#
     durationSeconds:listening contentValidation:listening state:listening
     candidates:listening[]{candidate startSeconds endSeconds bodyRegionStart kind startReason status} method:listening decodeWarnings:listening}` },
+
+  'materialization/listening-audio/waveform-v1.json': { fields: `{schemaVersion:catalog playbackAudioSha256:listening# bucketSeconds:listening
+    durationSeconds:listening reference:listening peaks:listening[]}` },
 
   'listening-review-v1.json': { fields: `{schemaVersion:catalog
     subject:listening{paperId=paperId sourceDigest=sourceDigest candidateDigest=candidateDigest originalAudioSha256# playbackAudioSha256#
@@ -277,10 +328,12 @@ export const JSON_FILES = Object.freeze({
     instructions:listening[]{slotId ${SOURCE} before after playCount reason groups[]{segmentId occurrences[]{startSeconds endSeconds evidenceIds[]}}}}` },
 
   'pagination-plan.json': { fields: `{candidateDigest=candidateDigest paperId=paperId schemaVersion:catalog sourceDigest=sourceDigest
-    editions:layout{economy8${EDITION} largeComplete${EDITION} largeNoListening${EDITION}}}` },
+    editions:layout{economy8${EDITION} largeComplete${EDITION} largeNoListening${EDITION}}
+    pageLimitAuthorization:layout{authorizedBy authorizedOn basis}}` },
 
   'products/manifest-v1.json': { fields: `{schemaVersion:layout paperId=paperId paperName=paperName examDate=examDate
     inputDigest:layout!printInputDigest analysisDigest:layout!analysisDigest economyPageLimit:layout listening:layout
+    pageLimits:layout{economyPageLimit largeCompletePageLimit largeNoListeningPageLimit} pageLimitAuthorization:layout{authorizedBy authorizedOn basis}
     files:layout[]{path mediaType role sha256!fileSha256 byteLength!fileByteLength pageCount}
     behind:layout{schemaVersion typesetFrom{revisionId bundleDigest^} inputDigest!printInputDigest analysisDigest!analysisDigest changes[]{path before after}}}` },
 })
@@ -299,19 +352,24 @@ export const MANIFEST_FIELDS = `{schemaVersion:catalog paperId=paperId paperName
 // `records`: digests of what a past run read. They stay when the content changes, even when they happen to equal
 // a current value today, so they never prove that the evidence matches the paper.
 // A current whole-paper digest anywhere else in a kept file is refused.
-// Each names the one value it may equal. `/raw` is the recogniser's own answer kept as a string.
+// Each names the value or values it may equal. `/raw` is the recogniser's own answer kept as a string.
+// An audit or a decision written into the evidence later repeats the subject; the repair tools rewrite those too.
 const RUN_RECORDS = Object.freeze({ '/input/materializationSha256': 'materializationSha256', '/job/binding/materializationSha256': 'materializationSha256',
-  '/raw': 'materializationSha256', '/input/subject/transcriptDigest': 'transcriptDigest', '/subject/transcriptDigest': 'transcriptDigest' })
+  '/raw': 'materializationSha256', '/input/subject/transcriptDigest': 'transcriptDigest', '/subject/transcriptDigest': 'transcriptDigest',
+  '/materializationSha256': 'materializationSha256', '/retainedOriginalMachineRule/content': ['materializationSha256', 'transcriptDigest'],
+  ...Object.fromEntries(['audit/subject', 'excerpts/subject', 'subjectAtDecision', 'originalSubject', 'correctedSubject', 'previousSubject', 'currentSubject']
+    .map(subject => [`/${subject}/transcriptDigest`, 'transcriptDigest'])) })
+const FOLLOWING_SUBJECTS = Object.freeze(Object.fromEntries(['input/subject', 'subject', 'audit/subject', 'subjectAtDecision', 'currentSubject']
+  .flatMap(subject => ['sourceDigest', 'candidateDigest'].map(name => [`/${subject}/${name}`, name]))))
 export const KEPT_FILES = Object.freeze([
   { pattern: 'source/*', owner: 'source' },
   { pattern: 'materialization/listening-audio/playback.mp3', owner: 'source' },
   { pattern: 'materialization/nck1-ocr-source-evidence-v1.json', owner: 'source' },
   { pattern: 'materialization/nck1-ocr-source-confirmation-v1.json', owner: 'source' },
   { pattern: 'materialization/media/*', owner: 'group', by: 'the media element of the group that names the file' },
-  { pattern: 'source-references/figures/*', owner: 'group', by: 'the scoring figure of the group that names the file' },
+  { pattern: 'source-references/figures/*', owner: 'group', by: 'the scoring or essay figure of the group that names the file' },
   { pattern: 'listening-review-evidence/*', owner: 'listening',
-    follows: { '/input/subject/sourceDigest': 'sourceDigest', '/input/subject/candidateDigest': 'candidateDigest',
-      '/subject/sourceDigest': 'sourceDigest', '/subject/candidateDigest': 'candidateDigest' },
+    follows: FOLLOWING_SUBJECTS,
     records: RUN_RECORDS },
   { pattern: 'products/*.pdf', owner: 'layout' },
 ])
@@ -324,8 +382,8 @@ export const WORKSPACE_ONLY = Object.freeze(['signals/'])
 export const CROSS_GROUP_REFERENCES = Object.freeze([
   { file: 'products/manifest-v1.json', path: '/behind/changes/*/path', reason: 'where the text has changed since the PDFs were made (BUB-766)' },
 ])
-// Lecture ids that name their group by another word than its groupId.
-export const GROUP_ID_ALIASES = Object.freeze({ seven: 'seven-choices' })
+// Ids that name their group by another word than its groupId.
+export const GROUP_ID_ALIASES = Object.freeze({ seven: 'seven-choices', grammar: 'grammar-fill', 'error-correction': 'writing-short-error-correction' })
 
 const OWNERS = new Set(Object.keys(PAGE_KINDS))
 

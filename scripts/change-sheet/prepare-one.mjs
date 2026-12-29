@@ -85,7 +85,7 @@ function openAsked({ sheet, askedDirectory, base }) {
   return asked
 }
 
-/** 早年的格式分不成题组，这样的卷还回 { why }。 */
+/** 归属表有没登记的字段、文件，或排法不合规则的卷，分不成题组，还回 { why }；why 写明是哪个文件的哪一处。 */
 function apart(directory, manifest, sealed) {
   try { return takeApart(directory, manifest, sealed) } catch (error) {
     if (error.code !== 'LOOSE_LEAF_REFUSED') throw error

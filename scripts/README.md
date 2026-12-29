@@ -321,6 +321,7 @@ bank in the same maintenance window. Service startup does not run these commands
 - 底稿换过版：每条都要套得上，而且动的地方从那一版到现在没有别人动过，才接着套。动答案、动听力的一律退回。
 - 会变到答案和范文的，要有批准记录，按改前改后的内容比，不看单子怎么说。
 - `later` 只对正文错字有效，还要打开 `EQB_PDF_FOLLOWS`；不行时当场出 PDF，原因写在 `pdfNow`。
+- 改完按题组比一遍，不该变的不许变。这份卷分不成题组时照改、不比，`notApart` 写明是哪个文件的哪个字段；要让它分得成，把那个字段登记进 `loose-leaf/ownership-table.mjs`。
 
 ### SQLite verification authority
 

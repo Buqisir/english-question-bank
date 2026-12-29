@@ -15,7 +15,7 @@ import { MATERIALIZATION, OCR_REPORT, PRODUCTS, REFERENCES, refuse } from './pag
 // What the Candidate is compiled from; the rest of the bundle only follows it.
 export const CANDIDATE_INPUTS = Object.freeze([
   'config.json', 'materialization/listening-audio/segments-v1.json', 'universal-source-manifest.json', MATERIALIZATION,
-  'spelling-review-v1.json', 'listening-instruction-correction-v1.json', 'paragraph-join-review-v1.json', 'answer-corrections.json',
+  'spelling-review-v1.json', 'listening-instruction-correction-v1.json', 'paragraph-join-review-v1.json', 'writing-givens-review-v1.json', 'answer-corrections.json',
 ])
 
 export const authorityName = ref => `${ref.manifestId} ${ref.manifestVersion}`
@@ -28,9 +28,12 @@ export function findAuthority(wanted) {
 export class Recompute {
   #cache = new Map()
 
-  /** `ensure(file)` writes a file first when binding; when splitting the files are already there. */
-  constructor({ dir, paperId, files, authority = null, ensure = () => {} }) {
-    Object.assign(this, { dir, paperId, files, authority, ensure })
+  /**
+   * `ensure(file)` writes a file first when binding; when splitting the files are already there. `beforeLoading` writes
+   * what the loader looks at in a file that can only be finished after the Candidate.
+   */
+  constructor({ dir, paperId, files, authority = null, ensure = () => {}, beforeLoading = () => {} }) {
+    Object.assign(this, { dir, paperId, files, authority, ensure, beforeLoading })
   }
 
   once(name, make) {
@@ -50,6 +53,7 @@ export class Recompute {
   loaded() {
     return this.once('loaded', () => {
       for (const file of CANDIDATE_INPUTS) if (this.files.includes(file)) this.ensure(file)
+      this.beforeLoading()
       return loadNck1ReviewSource(this.dir)
     })
   }

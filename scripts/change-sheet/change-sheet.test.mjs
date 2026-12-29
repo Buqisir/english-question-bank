@@ -88,7 +88,7 @@ let written, heard
 before(async () => {
   mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-29T15:00:00Z') }) // 收据里写着时间，同一张单两次才比得了
   written = asBase(await sealPaperBundle({ shop, root }, 'written', capturePaper()), 1)
-  // 自造的录音是老格式，分不成题组。
+  // 带录音的自造卷封成 v2，分不成题组。
   const { directory } = await shop.seal('heard', capturePaper({ questions: questionPages({ listening: true }), answers: answerPages({ listening: true }) }), { recording: {} })
   const restore = path.join(directory, 'signals/review-restore.json')
   change(restore, value => { value.origin = BASE_ORIGIN })
@@ -237,7 +237,7 @@ test('只改错字的先不出 PDF：旧 PDF 一个字节不动，写明落后�
 
 test('原卷、录音和证据不许变，跟着卷走的校验值不许换存法；每一样弄坏都认得出', () => {
   const sound = takeApart(written.directory, written.manifest, null)
-  // 自造的录音是老格式，拆不了，听力那几样照真卷的样子补上。
+  // 带录音的自造卷拆不了，听力那几样照真卷的样子补上。
   const file = 'listening-review-evidence/a-rule.json', playback = 'materialization/listening-audio/playback.mp3'
   sound.kept.set(file, { digest: 'a', computed: ['/subject/sourceDigest'], older: [] }).set(playback, { digest: 'b', computed: [], older: [] })
   const spoil = edit => { const copy = structuredClone(sound); edit(copy); return wronglyChanged(sound, copy, () => true) }
@@ -261,13 +261,13 @@ test('原卷、录音和证据不许变，跟着卷走的校验值不许换存�
   deepStrictEqual(spoil(({ places }) => places.set(page, 'x')), [], '只差画线的可以')
 })
 
-test('分不成题组的老格式：同一版照改并写明没比；底稿换过版就退回', async () => {
+test('分不成题组的卷：同一版照改，写明是哪一处分不成；底稿换过版就退回', async () => {
   const same = await prepare(heard, [SMART])
   equal(same.outcome, 'ready', JSON.stringify(same))
-  match(same.notApart, /老格式/u)
+  match(same.notApart, /schemaVersion 是 web-import-review-bundle-v2/u)
   returned(await prepare(heard, [SMART], { asked: written }), 'BASE_CHANGED', /这份卷又分不成题组/u)
   returned(await prepare(written, [SMART], { asked: heard }), 'BASE_CHANGED', /单子按的那一版分不成题组/u)
-  // 底稿分得成、改完分不成的，不能当成老格式放过去。
+  // 底稿分得成、改完分不成的，不能当成本来就分不成放过去。
   returned(await prepare(written, [SMART], { spoil: bundle => change(path.join(bundle, 'analysis-reading-a.json'), value => { value.unknown = 'x' }) }), 'STOPPED', /改完分不成了/u)
 })
 

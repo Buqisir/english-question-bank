@@ -11,6 +11,7 @@ export const CATALOG_VERSION = 'loose-leaf-catalog-v1'
 export const MANIFEST = '(manifest)'
 export const MATERIALIZATION = 'materialization/nck1-source-materialization-v1.json'
 export const SPELLING = 'spelling-review-v1.json'
+export const LISTENING_REVIEW = 'listening-review-v1.json'
 export const OCR_REPORT = 'agent-ocr-correction-report-v2.json'
 export const REFERENCES = 'source-references-v1.json'
 export const PRODUCTS = 'products/manifest-v1.json'
@@ -95,6 +96,12 @@ export function unseal(node, value, where, compute, follows) {
 
 // --- the paper as its group pages describe it ----------------------------------------------------
 
+// A block and what stands inside it: framed columns hold blocks of their own.
+const allBlocks = blocks => blocks.flatMap(block => [block, ...(block.columns ?? []).flatMap(column => allBlocks(column.blocks))])
+// Every picture a group shows: in a figure block, in a table cell, under a stem, or as an option.
+const shownMedia = (blocks, questions) => [...blocks.flatMap(block => [block.mediaId, ...(block.rows ?? []).flatMap(row => row.cells.flatMap(cell => cell.content.map(item => item.mediaId)))]),
+  ...questions.flatMap(question => (question.options ?? []).map(option => option.figure?.mediaId))].filter(Boolean)
+
 const TOKEN_TAIL = '[A-Za-z0-9._:-]*'
 
 /** Ids, numbers and ownership, read from group objects in 题组 order. `answers` holds each group's answers. */
@@ -113,14 +120,14 @@ export function paperModel(paperId, groups, answers) {
     // Only within a 题组: 2020 国家卷的短文改错从 1 起编，排在 21 以后的题组后面。
     if (own.some((question, index) => index && question.canonicalNumber <= own[index - 1].canonicalNumber)) refuse(`${groupId} 的题号没有递增`)
     for (const question of own) { claim(questions, question.questionId, groupId); claim(targets, question.questionId, groupId) }
-    for (const block of blocks) {
-      claim(targets, block.blockId, groupId)
-      if (block.mediaId) { claim(media, block.mediaId, groupId); claim(targets, block.mediaId, groupId) }
-    }
+    const every = [...allBlocks(blocks), ...own.flatMap(question => question.stemFigures ?? [])]
+    claim(targets, groupId, groupId)
+    for (const block of every) claim(targets, block.blockId, groupId)
+    for (const mediaId of shownMedia(every, own)) { claim(media, mediaId, groupId); claim(targets, mediaId, groupId) }
   }
   const all = [...numbers.values()].flatMap(set => [...set])
   if (new Set(all).size !== all.length) refuse('有一个题号同时在两个题组里')
-  return { paperId, order, joinOrder: {}, joinRanks: {}, groups, answers, questions, targets, media, numbers, rank: new Map(order.map((id, index) => [id, index])) }
+  return { paperId, order, listOrder: {}, orderUsed: new Set(), slots: new Map(groups.map(({ groupId, slotId }) => [groupId, slotId])), groups, answers, questions, targets, media, numbers, rank: new Map(order.map((id, index) => [id, index])) }
 }
 
 export function groupWithTask(model, taskType) {
@@ -133,10 +140,16 @@ export function groupWithTask(model, taskType) {
 // Media and visual ids carry no group name; the list rules already place those by the block they belong to.
 export function checkIds(model, id, fields) {
   const group = id.startsWith('group ') ? id.slice(6) : null
+  const pattern = new RegExp(`(paper-[a-z0-9-]+):(${TOKEN_TAIL})`, 'gu')
   const own = [...[...model.media].filter(([, owner]) => owner === group).map(([mediaId]) => mediaId),
     ...(fields[MATERIALIZATION]?.['/sourceCoverage/visuals'] ?? []).map(visual => visual.visualId)]
-  const slugs = group ? [group.split(':').at(-1), ...Object.entries(GROUP_ID_ALIASES).filter(([, slug]) => group.endsWith(`:${slug}`)).map(([alias]) => alias)] : []
-  const pattern = new RegExp(`(paper-[a-z0-9-]+):(${TOKEN_TAIL})`, 'gu')
+  // An id may also name no group at all, only a place in the scan or a recording segment. The page that has it owns it.
+  const nameless = new Set([...[...model.targets].filter(([, owner]) => owner === group).map(([target]) => target),
+    ...(id === 'listening' ? fields[MATERIALIZATION]?.['/listening']?.transcript ?? [] : []).map(segment => segment.segmentId)].flatMap(entry => entry.match(pattern) ?? []))
+  const names = groupId => [groupId.split(':').at(-1), model.slots.get(groupId), ...Object.entries(GROUP_ID_ALIASES).filter(([, slug]) => groupId.endsWith(`:${slug}`)).map(([alias]) => alias)].filter(Boolean)
+  const called = (slugs, first) => slugs.some(slug => first === slug || first.startsWith(`${slug}-`))
+  const slugs = group ? names(group) : []
+  const others = model.order.filter(groupId => groupId !== group)
   const visit = (file, value, where) => {
     if (typeof value === 'string') {
       for (const [token, paper, rest] of value.matchAll(pattern)) {
@@ -144,7 +157,8 @@ export function checkIds(model, id, fields) {
         if (own.some(entry => entry.endsWith(token))) continue
         const first = rest.split(':')[0]
         const number = /^\d+/u.exec(first)?.[0]
-        const fits = group && (number ? model.numbers.get(group).has(Number(number)) : slugs.some(slug => first === slug || first.startsWith(`${slug}-`)))
+        const fits = (group && (number ? model.numbers.get(group).has(Number(number)) : called(slugs, first)))
+          || (nameless.has(token) && !others.some(other => (number ? model.numbers.get(other).has(Number(number)) : called(names(other), first))))
         if (!fits && !CROSS_GROUP_REFERENCES.some(entry => entry.file === file && entry.path === where.replace(/\/\d+/gu, '/*'))) refuse(`${pageName(id)} 的 ${file}${where} 有不属于本页的号 ${token}`)
       }
     } else if (Array.isArray(value)) value.forEach((item, index) => visit(file, item, `${where}/${index}`))
@@ -235,38 +249,37 @@ function spellingRank(pointer) {
   return [section, section < 2 ? Number(second) : 0]
 }
 
-/** Joins go by joinId. The tools that write them may go by 题组 instead; the cover page then lists the ids of that file. */
-export const joinsById = ids => ids.every((id, index) => !index || byCodeUnit(ids[index - 1], id) <= 0)
-function joinRank(model, where) {
-  return model.joinRanks[where] ??= new Map(model.joinOrder[where].map((id, index) => [id, index]))
-}
-function checkJoinOrder(model, where, ids) {
-  const listed = model.joinOrder[where]
-  if (!listed) { model.joinRanks[where] = new Map([...ids].sort(byCodeUnit).map((id, index) => [id, index])); return }
-  if (listed.length !== ids.length || ids.some(id => !listed.includes(id))) refuse(`卷面页列的 ${where} 的次序和各页的合段不是同一批`)
-  if (joinsById(listed)) refuse(`${where} 就是按 joinId 排的，卷面页不该再列一遍`)
-}
-
-// owner(element) names the page, id(element) must be unique, rank(element, page) orders the list.
+// owner(element) names the page, id(element) must be unique, rank(element, page) orders the list. The tools that write a
+// `listable` list may use another order; the cover page then lists the ids of that file.
 // Elements of one page keep the order they have on that page.
 const LISTS = {
   'by-group': { owner: (m, e) => groupPage(m, e.groupId, e.groupId), id: e => e.groupId, rank: (m, e, page) => [pageRank(m, page)] },
   'by-question': { owner: (m, e) => (m.questions.has(e.questionId) ? `group ${m.questions.get(e.questionId)}`
     : /^question:listening:/u.test(e.questionId) ? 'listening' : refuse(`${e.questionId} 归哪个题组判定不了`)),
   id: e => e.questionId, rank: (m, e, page) => [pageRank(m, page), page === 'listening' ? 0 : [...m.questions.keys()].indexOf(e.questionId)] },
-  'by-media': { owner: (m, e) => groupPage(m, m.media.get(e.mediaId), e.mediaId), id: e => e.mediaId, rank: (m, e, page) => [pageRank(m, page)] },
-  'by-visual-target': { owner: (m, e) => groupPage(m, m.targets.get(e.targetId), e.visualId), id: e => e.visualId, rank: (m, e, page) => [pageRank(m, page)] },
+  'by-media': { owner: (m, e) => groupPage(m, m.media.get(e.mediaId), e.mediaId), id: e => e.mediaId, rank: (m, e, page) => [pageRank(m, page)], listable: true },
+  'by-visual-target': { owner: (m, e) => groupPage(m, m.targets.get(e.targetId), e.visualId), id: e => e.visualId, rank: (m, e, page) => [pageRank(m, page)], listable: true },
   'by-spelling-pointer': { owner: (m, e) => pointerOwner(m, e.jsonPointer), id: e => e.jsonPointer, rank: (m, e) => spellingRank(e.jsonPointer) },
   'by-ocr-pointer': { owner: (m, e) => pointerOwner(m, e.materializationTarget.jsonPointer), id: e => `${e.ocrItemId} ${e.materializationTarget.jsonPointer}`,
-    rank: (m, e) => [m.ocrItems().get(e.ocrItemId) ?? refuse(`原卷确认表里没有 ${e.ocrItemId}`), m.pointers().get(e.materializationTarget.jsonPointer) ?? refuse(`指到了没有的文字 ${e.materializationTarget.jsonPointer}`)] },
-  'by-join': { owner: (m, e) => groupPage(m, e.groupId, e.joinId), id: e => e.joinId, rank: (m, e, page, where) => [joinRank(m, where).get(e.joinId)] },
+    rank: (m, e) => [m.ocrItems().get(e.ocrItemId) ?? refuse(`原卷确认表里没有 ${e.ocrItemId}`), m.pointers().get(e.materializationTarget.jsonPointer) ?? refuse(`指到了没有的文字 ${e.materializationTarget.jsonPointer}`)], listable: true },
+  'by-join': { owner: (m, e) => groupPage(m, e.groupId, e.joinId), id: e => e.joinId, rank: (m, e) => [e.joinId], listable: true },
   'by-essay-paragraph': { owner: (m, e) => groupPage(m, essayParagraphs(m).get(e.paragraphId)?.groupId, e.paragraphId), id: e => JSON.stringify(e),
     rank: (m, e) => [essayParagraphs(m).get(e.paragraphId).index] },
 }
 
-const compareRanks = (a, b) => a.reduce((result, value, index) => result || value - b[index], 0)
+const compareRanks = (a, b) => a.reduce((result, value, index) => result || byCodeUnit(value, b[index]), 0)
+const byRank = (a, b) => compareRanks(a.rank, b.rank)
 
-/** Puts `{ element, page }` entries, listed page by page, in the order the rule names. */
+const ranked = (model, split, entries) => entries.map(entry => ({ ...entry, id: LISTS[split].id(entry.element), rank: LISTS[split].rank(model, entry.element, entry.page) }))
+
+/** The ids of a list that is not in the order of its rule, for the cover page; null when the rule gives that order. */
+export function ownOrder(model, split, entries, list) {
+  if (!LISTS[split].listable) return null
+  const ids = list.map(element => LISTS[split].id(element))
+  return same(ranked(model, split, entries).sort(byRank).map(({ id }) => id), ids) ? null : ids
+}
+
+/** Puts `{ element, page }` entries, listed page by page, in the order the rule names, or in the one the cover page lists. */
 export function orderList(model, split, entries, where) {
   const rule = LISTS[split]
   const seen = new Set()
@@ -277,12 +290,19 @@ export function orderList(model, split, entries, where) {
     if (seen.has(id)) refuse(`${where} 的 ${id.slice(0, 120)} 重复`)
     seen.add(id)
   }
-  if (split === 'by-join') checkJoinOrder(model, where, [...seen])
-  const compare = (a, b) => compareRanks(a.rank, b.rank)
-  const ranked = entries.map(entry => ({ ...entry, rank: rule.rank(model, entry.element, entry.page, where) }))
+  let placed = ranked(model, split, entries)
+  const listed = rule.listable && model.listOrder[where]
+  if (listed) {
+    model.orderUsed.add(where)
+    if (listed.length !== seen.size || new Set(listed).size !== seen.size || listed.some(id => !seen.has(id))) refuse(`卷面页列的 ${where} 的次序和各页的内容不是同一批`)
+    const position = new Map(listed.map((id, index) => [id, index]))
+    const own = placed.map(entry => ({ ...entry, rank: [position.get(entry.id)] }))
+    if (same(placed.sort(byRank).map(({ id }) => id), listed)) refuse(`${where} 就是按规则排的，卷面页不该再列一遍`)
+    placed = own
+  }
   // The rule sorts them anyway, so another order on the page would be the same content under another name.
-  for (const [index, entry] of ranked.entries()) if (index && ranked[index - 1].page === entry.page && compare(ranked[index - 1], entry) > 0) refuse(`${where} 在 ${pageName(entry.page)} 里的次序不是规定的次序`)
-  return ranked.sort(compare).map(entry => entry.element)
+  for (const [index, entry] of placed.entries()) if (index && placed[index - 1].page === entry.page && byRank(placed[index - 1], entry) > 0) refuse(`${where} 在 ${pageName(entry.page)} 里的次序不是规定的次序`)
+  return placed.sort(byRank).map(entry => entry.element)
 }
 
 export const listOwner = (model, split, element) => LISTS[split].owner(model, element)
