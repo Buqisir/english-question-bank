@@ -114,6 +114,16 @@
   background: var(--sa-surface);
 }
 
+/* 录音稿里特别长的句子，移到栏头下面还放不下：工具行以下整块一起滚。 */
+[data-long] > .paper-selection-card.paper-sentence-analysis:has(.sa-analysis-scroll) {
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: var(--eqb-color-border-strong) transparent;
+}
+[data-long] > .paper-selection-card.paper-sentence-analysis > .sa-analysis-scroll { flex: 1 0 auto; overflow: visible; }
+[data-long] > .paper-selection-card.paper-sentence-analysis:has(.sa-analysis-scroll) > .sa-translation { max-height: none; overflow: visible; }
+
 /* Head */
 
 .sa-head {

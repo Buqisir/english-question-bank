@@ -14,6 +14,7 @@ import { FirstUseTip, firstUseTipBody } from '../../../shared-ui/FirstUseTip.tsx
 import { FIRST_USE_TIPS } from '../../../shared-ui/firstUseTips.ts'
 import { InlineWaitDots } from '../../../shared-ui/WaitDots.tsx'
 import { useSlowWait } from '../../../shared-ui/useDelayedBusy.ts'
+import { placeTranscriptCard } from './transcriptCard.ts'
 
 export type SelectionOverlayPhase = 'toolbar' | 'lookup' | 'loading' | 'result' | 'error' | 'dictionary' | 'sentence-analysis'
 
@@ -46,20 +47,6 @@ export type SelectionOverlayProps = {
 }
 
 const scrolls = (element: Element) => element.scrollHeight > element.clientHeight && /auto|scroll/.test(getComputedStyle(element).overflowY)
-
-/** 录音稿自己是一个小滚动框：句子要整句留在框里，下面还要放得下分析卡。先滚框里的，不够再滚外面的讲评栏。 */
-const TRANSCRIPT_CARD_ROOM = 360
-function reserveRoomInTranscript(range: Range, list: Element, room = TRANSCRIPT_CARD_ROOM) {
-  const row = range.getBoundingClientRect()
-  const top = list.getBoundingClientRect().top + 4
-  const missing = row.bottom + room - window.innerHeight
-  if (row.top < top || missing > 0) list.scrollTop += Math.min(row.top - top, Math.max(missing, 0))
-  let panel = list.parentElement
-  while (panel && !scrolls(panel)) panel = panel.parentElement
-  const left = range.getBoundingClientRect().bottom + room - window.innerHeight
-  // 栏头钉在上面，别把句子滚到它底下。
-  if (panel && left > 0) panel.scrollTop += Math.max(0, Math.min(left, list.getBoundingClientRect().top - panel.getBoundingClientRect().top - 72))
-}
 
 function reserveRoomBelow(range: Range, contextElement: Element | null) {
   const rect = range.getBoundingClientRect()
@@ -118,16 +105,8 @@ export function SelectionOverlay({
     const textColumn = transcript?.closest('.paper-browse-lecture-panel') ?? paragraph ?? contextElement?.closest('.ps-page')
     // Reserve room below the whole sentence on entry. Subsequent scrolling
     // follows the source; the card never flips over the sentence being read.
-    floating.toggleAttribute('data-narrow', Boolean(sentence && transcript))
-    // 卡的高度要按栏宽量过才知道：先按常见的高留，头几下量准了再补，之后不再动。
-    let settle: ResizeObserver | null = null
-    let settled = 0
-    if (sentence && transcript) {
-      reserveRoomInTranscript(range, transcript)
-      settle = new ResizeObserver(() => reserveRoomInTranscript(range, transcript, floating.offsetHeight + 24))
-      settle.observe(floating)
-      settled = window.setTimeout(() => settle?.disconnect(), 250)
-    } else if (sentence) reserveRoomBelow(range, contextElement)
+    const inTranscript = sentence && transcript ? placeTranscriptCard(floating, range, transcript) : null
+    if (sentence && !inTranscript) reserveRoomBelow(range, contextElement)
     const virtual = {
       contextElement: contextElement || undefined,
       getBoundingClientRect: () => {
@@ -183,7 +162,7 @@ export function SelectionOverlay({
         )
         Object.assign(floating.style, {
           left: `${x}px`,
-          top: `${y}px`,
+          top: `${inTranscript ? inTranscript.top(y) : y}px`,
         })
       })
     }
@@ -191,8 +170,7 @@ export function SelectionOverlay({
     const stop = autoUpdate(virtual, floating, update)
     return () => {
       stop()
-      window.clearTimeout(settled)
-      settle?.disconnect()
+      inTranscript?.stop()
     }
   }, [range, phase, anchor])
 
