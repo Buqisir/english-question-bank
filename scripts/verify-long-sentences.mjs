@@ -90,7 +90,7 @@ function Fixture() {
       h('div', { key: groupId, className: 'paper-browse-group-card', 'data-paper-browse-anchor': groupId }, paragraphs.filter(item => item.groupId === groupId).map(item =>
         h('p', { key: item.id, 'data-paper-paragraph-id': item.id }, state.tick && item.text.includes('His father') ? [item.text.slice(0, 40), h('b', { key: 'b' }, item.text.slice(40, 60)), item.text.slice(60)] : item.text))))),
     h('output', { id: 'counts' }, groups.map(selection.longSentenceCount).join()),
-    state.transcript && h('div', { className: 'paper-browse-lecture-panel' }, h(ListeningSentenceFollow, { sentences: spoken, audio, reviewedSentence: null, onQuestion: () => {},
+    state.transcript && h('div', { className: 'paper-browse-lecture-panel' }, h(ListeningSentenceFollow, { sentences: spoken, marks: state.marked ? spoken.map(({ en }) => [{ text: en, answer: false, clue: true, before: ['14'], after: [], kinds: [] }]) : undefined, audio, reviewedSentence: null, onQuestion: () => {},
       onActivate: () => window.__log.push('play'), longSentences: selection.transcriptLongSentences, transcriptCollapsed: state.collapsed })),
     // 讲评栏的样子：右边一条、自己滚、栏头钉在上面；投屏时字放大。
     state.lecture && h('div', { className: 'paper-browse-lecture-panel', style: { position: 'fixed', inset: state.lecture.inset, width: state.lecture.width, boxSizing: 'border-box', padding: 16, paddingTop: 0, overflowY: 'auto', background: '#fff' } },
@@ -352,6 +352,37 @@ try {
       return out
     }, PEN)
     check(`${name}: right after the last word, on its line, at any width and in any font`, strays.length === 0, strays.slice(0, 5))
+    const rows = () => spoken.evaluate(() => {
+      const list = document.querySelector('.listening-follow-lines'), out = []
+      for (let width = 260; width <= 420; width += 3) {
+        list.style.width = `${width}px`
+        out.push([...list.children].map(row => `${row.offsetTop}/${row.offsetHeight}`).join())
+      }
+      list.style.width = ''
+      return out
+    })
+    const shown = await rows()
+    await spoken.evaluate(() => window.__set({ on: false }))
+    await pens.first().waitFor({ state: 'detached' })
+    const hidden = await rows()
+    check(`${name}: switching the pens on or off moves no line, at any width`, hidden.join() === shown.join(), hidden.map((row, index) => [260 + index * 3, row, shown[index]]).filter(([, one, other]) => one !== other).slice(0, 3))
+    await spoken.evaluate(() => window.__set({ on: true, marked: true }))
+    await pens.first().waitFor()
+    const numbers = await spoken.evaluate(() => [...document.querySelectorAll('.listening-follow-lines .pi-objective-mark-no')].map(el => { const { fontFamily, fontSize, fontWeight } = getComputedStyle(el); return [fontFamily, fontSize, fontWeight].join() }))
+    check(`${name}: question numbers look the same with and without a pen`, numbers.length === 4 && new Set(numbers).size === 1, numbers)
+    await spoken.evaluate(() => window.__set({ marked: false }))
+    await settle(spoken)
+    if (!phone) {
+      await spoken.locator('.listening-follow-lines').focus()
+      while (!await spoken.evaluate(() => document.activeElement.matches('.long-sentence-play, .long-sentence-mark'))) await spoken.keyboard.press('Tab')
+      const ring = await spoken.evaluate(() => {
+        const el = document.activeElement, style = getComputedStyle(el), box = el.getBoundingClientRect(), text = el.nextElementSibling.getBoundingClientRect()
+        return { play: el.matches('.long-sentence-play'), width: Number.parseFloat(style.outlineWidth), style: style.outlineStyle, around: box.left <= text.left && box.right >= text.right && box.top <= text.top + 1 && box.bottom >= text.bottom - 1 }
+      })
+      check(`${name}: the keyboard reaches the play button and the ring goes around the sentence`, ring.play && ring.width > 0 && ring.style !== 'none' && ring.around, ring)
+      if (shots) await spoken.screenshot({ path: `${shots}/ring.png` })
+      await spoken.evaluate(() => document.activeElement.blur())
+    }
     await log(spoken)
     await press()
     await settle(spoken)

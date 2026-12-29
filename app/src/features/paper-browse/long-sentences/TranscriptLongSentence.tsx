@@ -25,13 +25,18 @@ type Props = { sentence: LongSentence; long: TranscriptLongSentences; text: stri
 /** 录音稿里有小笔的一句。 */
 export function TranscriptLongSentence({ sentence, long, text, zh, fontFamily, disabled, onPlay, children }: Props) {
   const wordsRef = useRef<HTMLSpanElement>(null)
-  return <span className="long-sentence-row">
-    <button className="long-sentence-play" type="button" lang="en" aria-label={text} aria-description={zh} disabled={disabled} onClick={onPlay} />
-    <span className="listening-follow-sentence" lang="en" style={{ fontFamily }}>
+  return <span className="long-sentence-row" lang="en" style={{ fontFamily }}>
+    <button className="long-sentence-play" type="button" aria-label={text} aria-description={zh} disabled={disabled} onClick={onPlay} />
+    <span className="listening-follow-sentence">
       <span ref={wordsRef} aria-hidden>{children}</span>
       <TranscriptLongSentenceMark sentence={sentence} long={long} wordsRef={wordsRef} />
     </span>
   </span>
+}
+
+/** 开关没开时替小笔留的位置：开、关时换行不变，下面几句不上下跳。 */
+export function TranscriptLongSentenceSpace() {
+  return <span className="long-sentence-space">{'\u00a0'}</span>
 }
 
 function contentsOf(words: HTMLElement | null) {

@@ -19,6 +19,14 @@
 .long-sentence-row {
   position: relative;
   display: inline-block;
+  /* 和 .listening-follow-sentence 一样，行高才和整句按钮相同。 */
+  font-size: var(--eqb-font-size-md);
+  line-height: 1.7;
+}
+
+/* 和小笔的外壳（cardMark.css）一样宽。 */
+.long-sentence-space {
+  padding-inline-start: 1em;
 }
 
 .long-sentence-play {

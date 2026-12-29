@@ -8,7 +8,7 @@ import { paperSurfaceTokens } from '../../../../shared/papersurface/tokens.mjs'
 import { clipMovedEvent, clipPlayer } from './clipPlayer'
 import { ListeningTransport, listeningPlayerSeekEvent } from './ListeningSegmentPlayer'
 import { useSentencePlayback } from './sentencePlayback'
-import { TranscriptLongSentence, type TranscriptLongSentences } from './long-sentences/TranscriptLongSentence.tsx'
+import { TranscriptLongSentence, TranscriptLongSentenceSpace, type TranscriptLongSentences } from './long-sentences/TranscriptLongSentence.tsx'
 import { ConnectedSpeechExplanation, ConnectedSpeechLegend, MarkedSentence, TranscriptMarksInfo } from '../../shared-ui/ConnectedSpeechMarks'
 import { describeMarks, marksAtWord, useConnectedSpeechLayer,
   type ConnectedSpeechMark, type ConnectedSpeechMarks, type TranscriptMarkHit } from '../../shared-ui/connectedSpeechMarkRules'
@@ -476,6 +476,7 @@ export function ListeningSentenceFollow({ sentences = noSentences, marks, audio,
                 aria-description={sentence.zh} style={{ fontFamily: paperSurfaceTokens.paperFontStack }}
                 onClick={() => playSentence(index)}>
                 {plainText(sentence.en, marks?.[index])}
+                {!precision && longOf[index] && <TranscriptLongSentenceSpace />}
               </button>}
               {precision && <span id={`${describedBy}-${index}`} className="visually-hidden">
                 {[sentence.zh, connected?.[sentence.id]?.length && `本句标记：${describeMarks(sentence.en, connected[sentence.id])}`]
