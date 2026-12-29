@@ -35,7 +35,9 @@ export function listeningEdgesEnabled(env = process.env) {
 /** 「止点后哪里静下来」单独存一份：改它的规则只换这个号，每句起止不用全库重算。 */
 const QUIET_RULE_VERSION = 'segment-quiet-1'
 /** 「起点后漏进的声音在哪停」也单独存一份。 */
-const HEAD_RULE_VERSION = 'segment-head-1'
+const HEAD_RULE_VERSION = 'segment-head-2'
+/** 换规则后还没重算到的卷先照上一版的放，不退回没挪的样子。 */
+const HEAD_RULE_BEFORE = 'segment-head-1'
 
 /** 录音 → 每 10 毫秒的响度，默认整卷，给了 { from, seconds } 就只解那一小截。最低优先级、单线程。 */
 export function decodeEnvelope(file, { from = 0, seconds = null } = {}) {
@@ -95,7 +97,7 @@ export function createListeningEdgeStore({ paperAssetsDir, cacheDir, enabled = l
         keys.set(baseDir, { stamp, key: sha256(`${EDGE_RULE_VERSION}\n${digest}\n${statSync(playback).size}`).replace(/^sha256:/, '').slice(0, 32) })
       }
       const { key } = keys.get(baseDir)
-      return { analysis, playback, key, cached: path.join(cacheDir, `${key}.json`), quiet: path.join(cacheDir, `${key}.${QUIET_RULE_VERSION}.json`), head: path.join(cacheDir, `${key}.${HEAD_RULE_VERSION}.json`) }
+      return { analysis, playback, key, cached: path.join(cacheDir, `${key}.json`), quiet: path.join(cacheDir, `${key}.${QUIET_RULE_VERSION}.json`), head: path.join(cacheDir, `${key}.${HEAD_RULE_VERSION}.json`), headBefore: path.join(cacheDir, `${key}.${HEAD_RULE_BEFORE}.json`) }
     } catch { return null }
   }
 
@@ -159,7 +161,7 @@ export function createListeningEdgeStore({ paperAssetsDir, cacheDir, enabled = l
     for (const { segmentId, startSeconds } of segments) {
       const head = heads[segmentId] ?? null
       const from = Math.max(0, startSeconds - HEAD_WINDOW.before)
-      const envelope = await decode(files.playback, { from, seconds: (Number.isFinite(head?.start) ? Math.max(head.start, startSeconds) + HEAD_WINDOW.after : startSeconds + HEAD_WINDOW.blind) - from })
+      const envelope = await decode(files.playback, { from, seconds: Math.max(startSeconds + HEAD_WINDOW.blind, (Number.isFinite(head?.start) ? head.start : 0) + HEAD_WINDOW.after) - from })
       const found = startAfterSound(envelope, startSeconds, head, envelope.crossings)
       if (found.start) starts[segmentId] = found.start
       else kept[segmentId] = found.kept
@@ -234,7 +236,7 @@ export function createListeningEdgeStore({ paperAssetsDir, cacheDir, enabled = l
         const read = file => existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null
         const quiet = read(files.quiet)
         const head = read(files.head)
-        known = { whole: Boolean(quiet && head), starts: head?.starts ?? {},
+        known = { whole: Boolean(quiet && head), starts: (head ?? read(files.headBefore))?.starts ?? {},
           ends: { ...known?.ends ?? segmentTails(JSON.parse(readFileSync(files.analysis, 'utf8')), edges), ...quiet?.ends } }
         cuts.set(edges, known)
       } catch { return known ? listeningAudioWithEdges(listeningAudio, known) : listeningAudio }

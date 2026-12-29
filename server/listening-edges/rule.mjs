@@ -274,7 +274,11 @@ const HEAD_PAUSE = 0.25
 const HEAD_LEAD = 0.2
 /** 不知道首句在哪时：声音要跨着起点，1.2 秒内念完，后面停这么久，才当报题。 */
 const BLIND_REACH = 1.2
-const BLIND_PAUSE = 0.6
+const BLIND_PAUSE = 0.5
+/** 起点落在一句话中间时，那半句后面跟着提示音就是报题，可以长到这么久。 */
+const CUT_REACH = 2
+/** 起点后念得比这还久的不是半句报题，可能是第一遍对话：不去掉。 */
+const CUT_SPOKEN = 3.5
 /** 短于这个的响动当静音里的杂点。 */
 const SPECK = 0.03
 /** 首句两遍的长短差得比这多，说明首句的起点没找准，不拿它定段头。 */
@@ -294,7 +298,14 @@ const HEARD = 0.1
 const HEAD_REACH = 8
 /** 不知道首句在哪时只敢挪这么多：再远就可能把第一句整句跳过去。 */
 const BLIND_MOVE = 2.5
+/** 从提示音后面放起不怕跳过首句，量得到的范围里都敢挪。 */
+const TONE_MOVE = 4.8
+/** 起点到首句之间除了那句报题只有提示音（读题的空档），可以挪这么远。 */
+const WAIT_REACH = 30
 const UNSURE = '不知道首句在哪，不挪这么远'
+/** 真开口比首句的时间晚这么多，才算首词被拉长、盖住了提示音。 */
+const COVERED = 0.3
+const LONG_CUT = '起点后念了太久，不像报题'
 /** 提示音是 1900–2700 赫兹的单音（shared/paper-qa/listeningEdges.mjs 量过）：每 10 毫秒过零 38–54 次。这样的帧占到八成、够 0.1 秒，就不是人声。 */
 const TONE_CROSSINGS = [38, 54]
 const TONE_SHARE = 0.8
@@ -335,16 +346,23 @@ export function startAfterSound(envelope, start, head = null, crossings = null) 
   const known = Number.isFinite(head?.start)
   const first = known && frameAt(head.start - from)
   if (known && !(first > at)) return { kept: '起点就是首句' }
-  const speech = speechLevel(envelope, { start: known ? head.start - from : 0, end: envelope.length * FRAME_SECONDS })
+  const speech = speechLevel(envelope, { start: known ? head.start - from : 0, end: Math.min(envelope.length * FRAME_SECONDS, known ? head.start - from + HEAD_WINDOW.after : Infinity) })
   const silent = Math.max(QUIET_FLOOR_DB, speech - QUIET_BELOW_SPEECH_DB)
   const speck = Math.round(SPECK / FRAME_SECONDS)
-  const move = (quiet, voice) => {
+  const move = (quiet, voice, reach = known ? HEAD_REACH : BLIND_MOVE) => {
     if (envelope.subarray(at, quiet).filter(value => value > speech - HEARD_BELOW_SPEECH_DB).length * FRAME_SECONDS < HEARD) return { kept: '开头只有杂点' }
     const moved = cents(from + Math.max(quiet * FRAME_SECONDS + 0.05, voice * FRAME_SECONDS - HEAD_LEAD))
-    if (!known && moved - start > BLIND_MOVE) return { kept: UNSURE }
-    return moved - start > HEAD_REACH ? { kept: '离首句太远' } : { start: moved, after: cents(from + quiet * FRAME_SECONDS - start) }
+    if (moved - start > reach) return { kept: known ? '离首句太远' : UNSURE }
+    return { start: moved, after: cents(from + quiet * FRAME_SECONDS - start) }
   }
   const tone = sound => isTone(envelope, crossings, sound, silent)
+  /** 起点落在一句话中间：声音跨着起点，或者起点正好在两个字的缝里。给这截声音在起点后念完的那一帧，不是就给 null。 */
+  const cutSound = relax => {
+    const heard = soundsBetween(envelope, 0, envelope.length, silent + relax, Math.round(HEAD_PAUSE / FRAME_SECONDS), speck)
+    const sound = heard.find(entry => entry.to > at + speck)
+    return sound && sound.from < at - speck ? { ...sound, next: heard[heard.indexOf(sound) + 1] ?? null } : null
+  }
+  const cut = cutSound(0)
   /** 从最后一声提示音后面放起；没有提示音给 null。 */
   const afterTones = () => {
     for (const relax of crossings ? RELAX_DB : []) {
@@ -352,11 +370,12 @@ export function startAfterSound(envelope, start, head = null, crossings = null) 
       let last = -1
       for (const [index, sound] of sounds.entries()) {
         if (tone(sound)) last = index
-        else if (last >= 0 || sound.to - at > Math.round(BLIND_REACH / FRAME_SECONDS)) break
+        else if (last >= 0 || sound.to - at > Math.round((index || !cut ? BLIND_REACH : CUT_REACH) / FRAME_SECONDS)) break
       }
       const next = sounds[last + 1]
       const open = next && next.from - Math.round(LEAD_KEEP / FRAME_SECONDS)
-      if (last >= 0 && next && next.from - sounds[last].to >= Math.round(HEAD_PAUSE / FRAME_SECONDS) && !(known && open > first)) return move(sounds[last].to, open)
+      if (last >= 0 && next && next.from - sounds[last].to >= Math.round(HEAD_PAUSE / FRAME_SECONDS)
+        && !(known && open > first && (relax || sounds.slice(0, last).some(entry => !tone(entry) && entry.to > first)))) return move(sounds[last].to, open, TONE_MOVE)
     }
     return null
   }
@@ -370,9 +389,23 @@ export function startAfterSound(envelope, start, head = null, crossings = null) 
       const gap = longQuiet(envelope, crosses ? at : Math.max(begins, at), silent + relax, Math.round(BLIND_PAUSE / FRAME_SECONDS), speck)
       if (gap && gap.from - at <= Math.round(BLIND_REACH / FRAME_SECONDS)) return move(gap.from, gap.to - Math.round(LEAD_KEEP / FRAME_SECONDS))
     }
-    return { kept: '声音后没有够长的停顿' }
+    // 报题念完是读题的空档，量到头都没有再开口：从报题后面放起，空档留着。
+    const quiet = cut && !cut.next && cut.to - at <= Math.round(BLIND_REACH / FRAME_SECONDS) && envelope.length - cut.to >= Math.round(1 / FRAME_SECONDS) ? cut.to : null
+    return quiet === null ? { kept: '声音后没有够长的停顿' } : move(quiet, quiet)
   }
   const pause = Math.round(HEAD_PAUSE / FRAME_SECONDS)
+  // 识别把首词拉长盖住了提示音：首句的时间落在提示音上或它后面的静音里，真开口在后面。
+  const covered = afterTones()
+  if (covered?.start > head.start + COVERED) return covered
+  /** 首句的时间用不上时，只去掉起点落在中间的那半句：它在首句之前早就念完了。 */
+  const short = sound => (sound.to - at) * FRAME_SECONDS <= CUT_SPOKEN
+  const afterCut = () => {
+    for (const relax of RELAX_DB) {
+      const sound = cutSound(relax)
+      if (sound?.next && sound.to <= first - pause && short(sound)) return move(sound.to, sound.next.from - Math.round(LEAD_KEEP / FRAME_SECONDS))
+    }
+    return null
+  }
   for (const relax of RELAX_DB) {
     const sounds = soundsBetween(envelope, at, first, silent + relax, pause, speck)
     let open = first
@@ -381,14 +414,21 @@ export function startAfterSound(envelope, start, head = null, crossings = null) 
       const sound = sounds.at(-1)
       if (open - sound.to < pause) { near = true; break }
       const begins = from + sound.from * FRAME_SECONDS
-      const spoken = !tone(sound) && !(crosses && sound.from <= at + speck) && (begins >= head.said - SAID || (head.called && (sound.to - sound.from) * FRAME_SECONDS < CALLED))
-      if (!spoken) return move(sound.to, open)
+      const spoken = !tone(sound) && !((crosses || cut) && sound.from <= (cut?.to ?? at) + speck) && (begins >= head.said - SAID || (head.called && (sound.to - sound.from) * FRAME_SECONDS < CALLED))
+      if (!spoken) {
+        if (!tone(sound) && !short(sound) && (crosses || cut) && sound.from <= (cut?.to ?? at) + speck) return { kept: LONG_CUT }
+        // 中间只有提示音，是读题的空档；还有人声就可能是第一遍，不能跳。
+        const waiting = sounds.some(tone) && sounds.every(entry => tone(entry) || (cut && entry.from <= cut.to && short(entry)))
+        const found = move(sound.to, open, waiting ? WAIT_REACH : HEAD_REACH)
+        return found.start ? found : afterCut() ?? found
+      }
       open = sound.from - Math.round(LEAD_KEEP / FRAME_SECONDS)
       sounds.pop()
     }
     if (!near) return { kept: '开头没有别的声音' }
   }
-  return afterTones() ?? { kept: '首句前没有静音' }
+  const found = afterTones()
+  return found?.start ? found : afterCut() ?? found ?? { kept: '首句前没有静音' }
 }
 
 /**

@@ -9,7 +9,7 @@
 //   - 还没算好的时候让浏览器记一年旧时间；重新发布后还用旧的。
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
@@ -142,6 +142,26 @@ test('段起点漏进报题、提示音就从后面的静音放起；对话的�
   assert.deepEqual(headOf([[9, 12.5, 1], [13.5, 14, 1]], null), { kept: '声音后没有够长的停顿' }, '起点压在对话里')
 
   assert.deepEqual(startAfterSound(envelopeOf(recording(8, [[0, 0.9, 1], [3.6, 7, 1]])), start, null), { kept: '不知道首句在哪，不挪这么远' }, '最多 2.5 秒')
+  // 起点正好落在报题两个字的缝里：前后都是报题，不当成叫人。
+  near(headOf([[9.7, 9.95, 1], [10.05, 10.4, 1], [12, 14, 1]], 11.88, { said: 11, called: true }).start, 11.68, '起点落在字缝里，半句报题也去掉')
+  assert.deepEqual(headOf([[10.05, 10.4, 1], [12, 14, 1]], 11.88, { said: 10.3, called: true }), { kept: '开头没有别的声音' }, '起点前没有声音，还当叫人留着')
+  near(headOf([[9, 10.4, 1], [11.6, 14, 1]], 12.6).start, 11.28, '首句时间报晚了，只去掉报题')
+  near(headOf([[9, 10.6, 1]], null).start, 10.65, '报题后面是读题的空档：从报题后面放起')
+  const far = (parts, first, beep = null) => {
+    const pcm = recording(30, parts.map(([from, to]) => [from - 9.7, to - 9.7, 1]))
+    if (beep) for (let index = Math.round((beep - 9.7) * RATE); index < Math.round((beep - 9.3) * RATE); index += 1) pcm.writeInt16LE(Math.round(9000 * Math.sin(2 * Math.PI * 2031 * index / RATE)), index * 2)
+    const envelope = createEnvelope(RATE)
+    envelope.push(pcm)
+    return startAfterSound(envelope.values(), start, { start: first, said: first, called: false }, envelope.crossings())
+  }
+  near(far([[9, 12, 1], [26, 30, 1]], 25.88, 24).start, 25.68, '报题、读题的空档、提示音，都跳过')
+  near(far([[9, 10.6, 1], [12, 18, 1], [26, 30, 1]], 25.88, 24).start, 11.68, '中间还有一遍对话：只去掉报题，第一遍不跳')
+  const TOO_LONG = '起点后念了太久，不像报题'
+  assert.equal(far([[9, 15, 1], [26, 30, 1]], 25.88).kept, TOO_LONG, '起点压在第一遍里、首句时间落到第二遍：不挪')
+  assert.equal(far([[9, 15, 1], [26, 30, 1]], 25.88, 24).kept, '离首句太远', '中间有提示音也不挪')
+  assert.equal(far([[9, 19, 1], [26, 30, 1]], 25.88, 24).kept, '离首句太远')
+  assert.equal(far([[9, 14, 1], [15, 18, 1], [26, 30, 1]], 25.88).kept, '离首句太远', '第一遍念了 4 秒停一下，也不去掉前半截')
+  assert.equal(far([[9, 12, 1], [26, 30, 1]], 25.88).kept, '离首句太远', '中间只有安静、没有提示音，不挪那么远')
 
   // 提示音是 2 千赫上下的单音：不会是对话，不知道首句在哪、原文又像「Hello, …」时也去掉。
   const beeped = (parts, first, called = true) => {
@@ -154,6 +174,9 @@ test('段起点漏进报题、提示音就从后面的静音放起；对话的�
   near(beeped([[12, 14]], null).start, 11.68, '首句时间靠不住，提示音也去掉')
   near(beeped([[9.7, 10.2], [12, 14]], null).start, 11.68, '提示音前面还有报题')
   near(beeped([[12, 14]], 11.88).start, 11.68, '短短一声不当成叫人')
+  near(beeped([[12.5, 15]], 10.3).start, 12.18, '识别把首词拉长、盖住了提示音：从真开口前放起')
+  assert.ok(!(beeped([[9.8, 10.4], [12.5, 15]], 9.9).start > 10), '开口以后才响的铃声不算')
+  near(beeped([[14, 15.5]], null).start, 13.68, '提示音后面空档长，照样从开口前放起')
   assert.deepEqual(beeped([[11, 14]], null), { kept: '没有声音跨着起点' }, '提示音后停得不够久就不动')
 
   const spoken = { materials: { a: { sentences: [{ id: 'x', en: 'Linda, I need you.', passes: [{ start: 5.2 }, { start: 20 }] }] }, b: { sentences: [] } } }
@@ -251,6 +274,14 @@ test('卷子页、词条页、听写都用算好的起止；存着的文件和�
     const refined = await refineDictationPlan({ plan, sources: [{ key: 'p', root: assets, path: playback, byteLength: bytes.length, sha256: sha256(bytes) }] }, 10_000)
     assert.deepEqual(refined.chunks.map(({ from, to }) => ({ start: from, end: to })), [first])
     assert.deepEqual(applyDictationCuts(plan, [{ from: first.start, to: first.end }]).chunks, refined.chunks)
+
+    // 起点换了规则：还没重算到的卷先照上一版的放。
+    const headFile = path.join(root, 'cache', cacheFile('segment-head'))
+    const older = headFile.replace('segment-head-2', 'segment-head-1')
+    renameSync(headFile, older)
+    const between = createListeningEdgeStore({ paperAssetsDir: assets, cacheDir: path.join(root, 'cache'), readOnly: true, enabled: true })
+    near(between.playedAudio(base, audio).segments[0].startSeconds, 3.58, '换规则后先照上一版放', 0.05)
+    renameSync(older, headFile)
 
     const before = decodes
     await store.warm()
