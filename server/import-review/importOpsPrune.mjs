@@ -104,9 +104,11 @@ export function forEachRow(db, sql, params, callback, { pauseMs = BATCH_PAUSE_MS
   const names = db.prepare(sql).columns().map(column => column.name)
   const inner = byRowid ? sql.replace(/^SELECT /, 'SELECT t.rowid AS __key, ') : sql
   const sizeList = names.map(name => `coalesce(octet_length(${quoteName(name)}), 0)`).join(', ')
+  // LIMIT stays outside the subquery: inside, SQLite reads the 500 rows whole to hand them out, and only then their
+  // sizes (31 MB instead of 2 for 60 KB rows), all under one lock (BUB-763).
   const sizesSql = byRowid
-    ? `SELECT __key, ${sizeList} FROM (${inner} AND t.rowid > ? ORDER BY t.rowid LIMIT ?)`
-    : `SELECT ${sizeList} FROM (${inner} LIMIT ? OFFSET ?)`
+    ? `SELECT __key, ${sizeList} FROM (${inner}) WHERE __key > ? ORDER BY __key LIMIT ?`
+    : `SELECT ${sizeList} FROM (${inner}) LIMIT ? OFFSET ?`
   const rowsSql = byRowid
     ? `SELECT * FROM (${inner} AND t.rowid >= ? AND t.rowid <= ? ORDER BY t.rowid)`
     : `SELECT * FROM (${inner} LIMIT ? OFFSET ?)`
