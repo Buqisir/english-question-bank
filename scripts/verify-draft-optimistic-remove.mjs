@@ -65,6 +65,7 @@ let failures = 0
 async function scenario(name, { failDelete = false, failRestore = false, undoDuringDelete = false, commitThenFail = false }) {
   const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } })
   page.setDefaultTimeout(8000)
+  page.setDefaultNavigationTimeout(60_000) // 冷启动第一次开页要现编译，机器忙时不止几秒（BUB-764）
   const errors = []
   page.on('pageerror', e => errors.push(e.message))
   const draft = { id: 'A', title: 'Draft A', items: [item(1), item(2), item(3)], itemCount: 3, totalQuestions: 3,

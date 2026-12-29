@@ -61,6 +61,7 @@ function check(name, condition, details = '') {
 
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
 page.setDefaultTimeout(8000)
+page.setDefaultNavigationTimeout(60_000) // 冷启动第一次开页要现编译，机器忙时不止几秒（BUB-764）
 const errors = []
 page.on('pageerror', e => errors.push(e.message))
 const draft = { id: 'A', title: 'Draft A', items: [1, 2, 3, 4, 5, 6, 7].map(item), itemCount: 7, totalQuestions: 7,

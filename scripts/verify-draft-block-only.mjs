@@ -56,6 +56,7 @@ const check = (name, fn) => Promise.resolve().then(fn).then(() => console.log(`o
 try {
   const page = await browser.newPage({ viewport: { width: 1470, height: 801 } })
   page.setDefaultTimeout(8000)
+  page.setDefaultNavigationTimeout(60_000) // 冷启动第一次开页要现编译，机器忙时不止几秒（BUB-764）
   const errors = []
   page.on('pageerror', e => errors.push(e.message))
   const calls = []

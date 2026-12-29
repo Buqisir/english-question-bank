@@ -98,6 +98,7 @@ let failures = 0
 async function scenario(kind, switchPath, timing) {
   const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } })
   page.setDefaultTimeout(8000)
+  page.setDefaultNavigationTimeout(60_000) // 冷启动第一次开页要现编译，机器忙时不止几秒（BUB-764）
   const errors = []
   page.on('pageerror', e => errors.push(e.message))
   page.on('console', message => { if (message.type() === 'error') errors.push(message.text()) })
@@ -248,6 +249,7 @@ async function scenario(kind, switchPath, timing) {
 async function failedSwitchFetchScenario() {
   const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } })
   page.setDefaultTimeout(8000)
+  page.setDefaultNavigationTimeout(60_000) // 冷启动第一次开页要现编译，机器忙时不止几秒（BUB-764）
   const errors = []
   page.on('pageerror', e => errors.push(e.message))
   page.on('console', message => { if (message.type() === 'error') errors.push(message.text()) })
@@ -317,6 +319,7 @@ async function failedSwitchFetchScenario() {
 async function failedSwitchFetchRecoveryScenario() {
   const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } })
   page.setDefaultTimeout(8000)
+  page.setDefaultNavigationTimeout(60_000) // 冷启动第一次开页要现编译，机器忙时不止几秒（BUB-764）
   const errors = []
   page.on('pageerror', e => errors.push(e.message))
   page.on('console', message => { if (message.type() === 'error') errors.push(message.text()) })
@@ -373,6 +376,7 @@ async function failedSwitchFetchRecoveryScenario() {
 async function orderFailureScenario(mode) {
   const page = await browser.newPage()
   page.setDefaultTimeout(8000)
+  page.setDefaultNavigationTimeout(60_000) // 冷启动第一次开页要现编译，机器忙时不止几秒（BUB-764）
   const draft = paper('A')
   const patches = []
   let reads = 0
@@ -445,6 +449,7 @@ async function orderFailureScenario(mode) {
 async function replacementReceiptScenario(mode) {
   const page = await browser.newPage()
   page.setDefaultTimeout(8000)
+  page.setDefaultNavigationTimeout(60_000) // 冷启动第一次开页要现编译，机器忙时不止几秒（BUB-764）
   if (mode === 'no-random-uuid') {
     await page.addInitScript(() => Object.defineProperty(Crypto.prototype, 'randomUUID', { value: undefined }))
   }
@@ -519,6 +524,7 @@ async function replacementReceiptScenario(mode) {
 async function unknownAfterFailedSwitchScenario(inFlight) {
   const page = await browser.newPage()
   page.setDefaultTimeout(8000)
+  page.setDefaultNavigationTimeout(60_000) // 冷启动第一次开页要现编译，机器忙时不止几秒（BUB-764）
   const draft = paper('A')
   const writeStarted = deferred()
   const releaseWrite = deferred()
@@ -577,6 +583,7 @@ async function unknownAfterFailedSwitchScenario(inFlight) {
 async function metadataRefreshScenario() {
   const page = await browser.newPage()
   page.setDefaultTimeout(8000)
+  page.setDefaultNavigationTimeout(60_000) // 冷启动第一次开页要现编译，机器忙时不止几秒（BUB-764）
   const draft = paper('A')
   const writes = []
   try {
@@ -626,6 +633,7 @@ async function metadataRefreshScenario() {
 async function orderAndRemoveScenario() {
   const page = await browser.newPage()
   page.setDefaultTimeout(8000)
+  page.setDefaultNavigationTimeout(60_000) // 冷启动第一次开页要现编译，机器忙时不止几秒（BUB-764）
   const draft = paper('A')
   draft.items.push(item('A', 3))
   const firstWriteStarted = deferred()
@@ -698,6 +706,7 @@ async function orderAndRemoveScenario() {
 async function previewAndExportScenario() {
   const page = await browser.newPage({ acceptDownloads: true })
   page.setDefaultTimeout(8000)
+  page.setDefaultNavigationTimeout(60_000) // 冷启动第一次开页要现编译，机器忙时不止几秒（BUB-764）
   const draft = paper('A')
   const exportStarted = deferred()
   const exportRelease = deferred()
@@ -774,6 +783,7 @@ async function previewAndExportScenario() {
 async function railGeometryScenario(width) {
   const page = await browser.newPage({ viewport: { width, height: 900 }, hasTouch: width === 390 })
   page.setDefaultTimeout(8000)
+  page.setDefaultNavigationTimeout(60_000) // 冷启动第一次开页要现编译，机器忙时不止几秒（BUB-764）
   const draft = paper('A')
   draft.items[1] = { ...draft.items[1], groupMissing: true, questionGroup: null }
   try {

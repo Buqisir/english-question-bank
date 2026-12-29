@@ -634,6 +634,7 @@ async function checkClassicScrollbars(origin) {
     if (!login.ok()) throw new Error(`login failed: ${login.status()}`)
     const page = await ctx.newPage()
     page.setDefaultTimeout(10_000)
+    page.setDefaultNavigationTimeout(60_000) // 冷启动第一次开页要现编译，机器忙时不止几秒（BUB-764）
     const errors = []
     page.on('pageerror', e => errors.push(e.message))
     const label = (name) => `常显滚动条 · ${name}`
@@ -1371,6 +1372,7 @@ async function checkDraftZoom() {
       : { viewport: { width: 1470, height: 801 }, reducedMotion: reduced ? 'reduce' : 'no-preference' })
     const page = await ctx.newPage()
     page.setDefaultTimeout(15_000)
+    page.setDefaultNavigationTimeout(60_000) // 冷启动第一次开页要现编译，机器忙时不止几秒（BUB-764）
     const errors = []
     page.on('pageerror', (e) => errors.push(e.message))
     const item = (i) => ({ id: `Z-${i}`, draftPaperId: 'Z', groupId: `group-Z-${i}`, orderIndex: i, pageBreakBefore: false, printReady: true, groupMissing: false,
@@ -1706,6 +1708,7 @@ async function main() {
         entry = null
         page = await ctx.newPage()
         page.setDefaultTimeout(10_000)
+        page.setDefaultNavigationTimeout(60_000) // 冷启动第一次开页要现编译，机器忙时不止几秒（BUB-764）
         page.on('pageerror', e => errors.push(e.message))
         await page.goto(origin + url, { waitUntil: 'networkidle' })
         await page.waitForTimeout(600)

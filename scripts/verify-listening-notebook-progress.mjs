@@ -143,6 +143,8 @@ try {
   await page.locator('.notebook-choices input[type="radio"]').nth(1).check()
   await page.getByRole('button', { name: /^核对答案/ }).click()
   await page.locator('.material-practice[data-phase="review"]').waitFor()
+  // 待发箱空着可能是还没放进去：先等这一批发到，再等箱子清空。
+  for (const deadline = Date.now() + 10_000; !posts.attempts.length && Date.now() < deadline;) await page.waitForTimeout(50)
   await page.waitForFunction(() => !Object.keys(localStorage).some(key => key.startsWith('eqb.study-outbox')), null, { timeout: 5000 })
   assert.equal(posts.attempts.length, 1, 'one attempts batch per check')
   const [batch] = posts.attempts
