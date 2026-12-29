@@ -2,6 +2,7 @@ import { nextPublicationOrdinal, parseCanonicalVersionOrdinal, publicationDiskOr
 import { assertNoOwnershipJournal, canonicalOwnershipJournal, observePublicationFile, observePublicationJson, observePublicationJournal, publicationPathStamp, withPublicationJournalLock, writePublicationJournal } from './groupOwnershipAssets.mjs'
 import { ensureCanonicalPublicationDatabaseShape } from './publicationSchema.mjs'
 import { beginOwnershipWrite, captureOwnershipSelectorChange, refreshPublishedOwnership, verifyPublishedOwnership } from './groupOwnership.mjs'
+import { deepFreezeInPlace, validateWithPublicationReuse } from './publicationReuse.mjs'
 import { readSealedPublicationSource } from './sourceAssetRepresentation.mjs'
 import {
   SOURCE_CAPTURE_ARTIFACT_PATH, SOURCE_CAPTURE_AT_REST_PATH, detachSourceCaptureBytes, readArtifactAtRest,
@@ -599,6 +600,12 @@ export function validateCanonicalPublicationBundle({ manifest, sourceAsset, read
   // rebuilds and digest-checks its original bytes through this one reader.
   const readArtifact = (relativePath, ...rest) => readArtifactAtRest(
     file => file === relativePath ? readStoredArtifact(file, ...rest) : readStoredArtifact(file), relativePath)
+  // Inside one publication process, unchanged bytes are validated in full once (BUB-755).
+  return validateWithPublicationReuse({ manifest, sourceAsset, readArtifact }, validatePublicationBundleInFull)
+}
+
+// The result may depend only on the manifest, the source asset and what readArtifact returns.
+function validatePublicationBundleInFull({ manifest, sourceAsset, readArtifact }) {
   const authority = resolveCanonicalAuthority(manifest?.authority)
   if (!authority.ok) throw publicationError('CANONICAL_PUBLICATION_AUTHORITY_INVALID', 'Publication authority closure is unknown or stale')
   const closure = authority.closure
@@ -2017,27 +2024,6 @@ function versionDirectoryFingerprint(versionDir) {
   }
   if (!walk(versionDir, '')) return null
   return entries.join('\n')
-}
-
-// Validated consumptions are immutable: callers share one cached object.
-// Byte buffers stay unfrozen because typed arrays cannot be frozen.
-function deepFreezeInPlace(value, seen = new Set()) {
-  if (!value || typeof value !== 'object' || seen.has(value)) return value
-  if (ArrayBuffer.isView(value) || value instanceof ArrayBuffer) return value
-  seen.add(value)
-  for (const key of Reflect.ownKeys(value)) {
-    const descriptor = Object.getOwnPropertyDescriptor(value, key)
-    if (descriptor && 'value' in descriptor) deepFreezeInPlace(descriptor.value, seen)
-  }
-  if (value instanceof Map) {
-    for (const [key, child] of value) {
-      deepFreezeInPlace(key, seen)
-      deepFreezeInPlace(child, seen)
-    }
-  } else if (value instanceof Set) {
-    for (const child of value) deepFreezeInPlace(child, seen)
-  }
-  return Object.freeze(value)
 }
 
 /**

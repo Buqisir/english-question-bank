@@ -3,6 +3,7 @@ import { createPromotionOperationStore, PROMOTION_PROTOCOL } from './promotionOp
 import { inspectPromotionReservation } from './reviewCompatibilityScheduling.mjs'
 import { createImportReviewStore } from './importReviewStore.mjs'
 import { createSinglePaperPromotionService } from './singlePaperPromotion.mjs'
+import { publicationReuseEnabled, withPublicationReuse } from '../paper-canonical/publicationReuse.mjs'
 
 // Fixed executor. Never imports api.mjs, starts HTTP, scanner or backfill.
 // IPC carries only identity/challenge and a bounded receipt.
@@ -62,14 +63,17 @@ process.on('message', async message => {
       return
     }
     const execution = { id: row.id, nonce: message.nonce }
+    // This process publishes one paper and exits, so unchanged content needs one full
+    // validation here (BUB-755). Inspection above keeps validating in full every time.
+    const publish = run => publicationReuseEnabled() ? withPublicationReuse(run) : run()
     if (row.expected.intent === 'promote_public') {
-      const outcome = service.promotePublic(row, execution)
+      const outcome = await publish(() => service.promotePublic(row, execution))
       operations.finishPublicPromotion(row.id, outcome)
       send('outcome', { outcome })
       process.disconnect()
       return
     }
-    const result = await (row.mode === 'owner_publish'
+    const result = await publish(() => row.mode === 'owner_publish'
       ? service.promoteOwner(row.paper_id, row.revision_id, row.expected, row.actor, execution)
       : row.mode === 'scoped'
         ? service.promoteScoped(row.paper_id, row.request_id, null, row.actor, execution)

@@ -8,18 +8,9 @@ export function isBase64String(value) {
     end--
     if (value.charCodeAt(end - 1) === 61) end--
   }
-  for (let index = 0; index < end; index++) {
-    const code = value.charCodeAt(index)
-    if (
-      (code >= 65 && code <= 90)
-      || (code >= 97 && code <= 122)
-      || (code >= 48 && code <= 57)
-      || code === 43
-      || code === 47
-    ) continue
-    return false
-  }
-  return true
+  // One search for a foreign character never backtracks, whatever the length, and is
+  // far faster than a per-character loop on tens of megabytes of evidence (BUB-755).
+  return !/[^A-Za-z0-9+/]/.test(end === value.length ? value : value.slice(0, end))
 }
 
 const nodeBuffer = typeof process !== 'undefined' && typeof process.getBuiltinModule === 'function'
