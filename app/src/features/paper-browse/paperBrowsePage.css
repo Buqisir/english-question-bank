@@ -2594,6 +2594,11 @@
     padding-bottom: 24px;
   }
 
+  /* 栏头的键是老师自己点的，只放大到 1.1 倍；组名给全班看，照样 1.6 倍。1280 宽时五个键全在，「读后续写」也放得下。 */
+  .paper-browse-page--projector .paper-browse-lecture-head :is(.paper-browse-lecture-back, .paper-browse-lecture-tools, .paper-browse-lecture-close) {
+    zoom: calc(1.1 / var(--pb-projector-panel-zoom));
+  }
+
   .paper-browse-page--projector .paper-browse-lecture-backdrop {
     display: none;
   }
