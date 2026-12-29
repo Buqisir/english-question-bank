@@ -199,10 +199,10 @@ export function behindEditions(manifest) {
   return manifest.behind ? manifest.files.map(file => file.path.slice('products/'.length, -'.pdf'.length)).filter(edition => edition !== 'answerOnly') : []
 }
 
-/** What the inventories say about it; `state` comes from pdfFollowStatus.mjs. */
-export function pdfBehindInventory(manifest, { state = 'stopped', packBehind = false, blockEditions = [] } = {}) {
+/** What the inventories say about it; `state` is asked only when something is behind (pdfFollow.mjs). */
+export function pdfBehindInventory(manifest, { state = () => 'stopped', packBehind = false, blockEditions = [] } = {}) {
   const editions = [...behindEditions(manifest), ...(packBehind ? blockEditions.map(entry => entry.edition) : [])]
-  return editions.length ? { behind: { state, editions } } : {}
+  return editions.length ? { behind: { state: state(), editions } } : {}
 }
 
 // A page opened before the PDFs caught up keeps asking for its own publication. `later` serves it once its PDFs were

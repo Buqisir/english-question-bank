@@ -38,7 +38,7 @@ import { ANSWER_CORRECTIONS_FILE, answerCorrectionChanges } from '../paper-impor
 import { SPELLING_REVIEW_FILE } from '../paper-import/spellingReview.mjs'
 import { FIXED_EDITION_PARTS, PAGINATION_PARTS, PRINT_PARTS, runRevisionTask } from './reviewRevisionTasks.mjs'
 import { buildPrintHtml as defaultBuildPrintHtml } from '../print-renderer.mjs'
-import { logEvent } from '../observability.mjs'
+import { logError, logEvent } from '../observability.mjs'
 import { promotionMemoryGateConfig, waitForPromotionMemoryHeadroom } from './promotionMemoryGate.mjs'
 import { inspectPromotionReservation } from './reviewCompatibilityScheduling.mjs'
 import { SERVER_YIELDING } from '../deployYield.mjs'
@@ -454,6 +454,7 @@ export function createImportReviewRoutes({
   trustedPublicOrigin = '',
   upgradePackMemoryGate = null,
   renderUpgradePackPdf = renderPaginatedPaper,
+  getPdfFollow = () => null,
 }) {
   if (agentToken && shipToken && agentToken === shipToken) {
     throw new Error('Import Review Agent and shipping tokens must be different')
@@ -1731,7 +1732,13 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
     }
     upgradePackBusy = true
     let endPack = null
+    // BUB-766: how the work goes for a paper whose text went live first. Never in the way of the pack itself.
+    const follow = async action => {
+      const papers = input?.dryRun === true ? null : getPdfFollow()
+      if (papers) await Promise.resolve(action(papers)).catch(error => logError('pdf-follow-unrecorded', error, { paperId }))
+    }
     try {
+      await follow(papers => papers.mark(paperId, 'making'))
       // BUB-542 (2026-12-18 23:32 PT OOM during the pagination regression): wait for
       // room before a build like a publication does; a refusal starts nothing.
       // BUB-553: room for one whole build (~1.3 GB) under the unit's limit. The
@@ -1773,8 +1780,14 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
         buildProducts: revisionProducts(source.revisionId) })
       const pack = withBankDatabase(false, db => recordUpgradePack(db, { manifest, manifestFile, store: blobStore.identity,
         acceptMorePages: input?.acceptMorePages === true }))
+      await follow(papers => papers.refresh(paperId))
       context.sendJson(response, 201, { pack, actor, pageCounts: manifest.pageCounts,
         tiers: Object.fromEntries(manifest.files.map(file => [file.edition, file.plan.tier])) })
+    } catch (error) {
+      // A busy server says nothing about the PDFs; one page more waits for the Owner.
+      const state = { PDF_UPGRADE_PACK_MORE_PAGES: 'held', PDF_UPGRADE_PACK_MEMORY_BUSY: 'waiting', SERVER_YIELDING: 'waiting' }[error.code] ?? 'failed'
+      await follow(papers => papers.mark(paperId, state, state === 'waiting' ? null : error.message))
+      throw error
     } finally { endPack?.(); upgradePackBusy = false }
   }), { longJob: 'pdf-upgrade-pack' }))
 

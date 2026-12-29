@@ -117,6 +117,7 @@ import { startReviewCompatibilityWorker } from './import-review/runReviewCompati
 import { createAutomaticReviewSubjectBackfillStore } from './import-review/automaticReviewSubjectBackfill.mjs'
 import { createImportReviewRoutes } from './import-review/importReviewRoutes.mjs'
 import { createServerPublishQueue } from './import-review/publishQueueServer.mjs'
+import { currentPdfFollow, startPdfFollow, stopPdfFollow } from './import-review/pdfFollow.mjs'
 import { createPublishQueueRoutes } from './import-review/publishQueueRoutes.mjs'
 import { heavyWorkHolder, heavyWorkWaiting } from './import-review/promotionMemoryGate.mjs'
 import { createPromotionWorkerService } from './import-review/runPromotionWorker.mjs'
@@ -513,12 +514,13 @@ export const serverRoutes = [
     shipToken: process.env.QUESTION_BANK_IMPORT_OPS_SHIP_TOKEN || '',
     buildPrintHtml,
     promotionService: singlePaperPromotionService,
+    getPdfFollow: currentPdfFollow,
     scopedPublicationEnabled: process.env.QUESTION_BANK_SCOPED_PUBLICATION_ENABLED === 'true',
     trustedPublicOrigin: process.env.QUESTION_BANK_IMPORT_REVIEW_OWNER_ORIGIN
       || process.env.QUESTION_BANK_PUBLIC_ORIGIN || '',
   }),
   ...createPublishQueueRoutes({ getStore: getImportReviewStore,
-    getQueue: () => publishQueue?.queue ?? null, getQueueStore: () => publishQueue.store }),
+    getQueue: () => publishQueue?.queue ?? null, getQueueStore: () => publishQueue.store, getPdfFollow: currentPdfFollow }),
   ...createSourceIntakeRoutes({
     getStore: getSourceIntakeStore,
     notifier: sourceIntakeNotifier,
@@ -998,6 +1000,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     || (deployYield.current() && 'deploying')
     || (serverContext.otterIndex?.writerState?.()?.reconciling && 'dictionary') || null
   const validatedCacheWarm = startValidatedCacheWarm({ rootDir, log: logEvent, busy: backgroundBusy })
+  startPdfFollow({ importOpsPath: importReviewDbPath, openDatabase })
   publishQueue = createServerPublishQueue({
     importOpsPath: importReviewDbPath, paperAssetsDir, getStore: getImportReviewStore, service: singlePaperPromotionService,
     busy: () => (draining && 'stopping') || heavyWorkHolder() || (heavyWorkWaiting() && 'heavy-waiting')
@@ -1006,7 +1009,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   })
   // 测试设 off：机器再忙也马上算。
   listeningEdgesBlockedBy = process.env.QUESTION_BANK_LISTENING_EDGES_WAIT === 'off' ? () => null : () => warmBlockedBy({ busy: () => backgroundBusy('listening-edges'), limits: LISTENING_EDGES_LIMITS })
-  server.once('close', () => { validatedCacheWarm.stop(); publishQueue?.stop(); singlePaperPromotionService.stop(); void compatibilityWorker.stop(); importOpsPrune.stop(); validatedCachePass.stop() })
+  server.once('close', () => { validatedCacheWarm.stop(); publishQueue?.stop(); stopPdfFollow(); singlePaperPromotionService.stop(); void compatibilityWorker.stop(); importOpsPrune.stop(); validatedCachePass.stop() })
   // BUB-323 B4: on SIGTERM (every deploy's `systemctl restart`), stop
   // accepting, let in-flight requests (renders included) finish within
   // SHUTDOWN_DRAIN_MS, then close Chromium ourselves and exit. Must stay below

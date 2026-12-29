@@ -295,6 +295,7 @@ const registry = {
   'server/draft-paper/blockStudentPdf.test.mjs',
   'server/paper-import/pdfUpgradePack.test.mjs',
   'server/paper-import/pdfBehind.test.mjs',
+  'server/import-review/pdfFollow.test.mjs',
   'shared/paperPdfProducts.test.mjs',
   'scripts/verify-paper-font-assets.mjs',
   'scripts/verify-paper-font-subset.mjs',

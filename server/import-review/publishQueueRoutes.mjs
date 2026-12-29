@@ -29,13 +29,13 @@ export function refusedAtAdmission(store, { paperId, revisionId, bundleDigest },
   return null
 }
 
-export function createPublishQueueRoutes({ getStore, getQueueStore, getQueue }) {
-  const route = (method, pattern, handle) => defineRoute(method, pattern, input => withServerTiming(input.response, async () => {
+export function createPublishQueueRoutes({ getStore, getQueueStore, getQueue, getPdfFollow = () => null }) {
+  const route = (method, pattern, handle, { queue = true } = {}) => defineRoute(method, pattern, input => withServerTiming(input.response, async () => {
     const { response, context } = input
     const actor = agentSoftPublishActor(context)
     if (!actor) return context.sendJson(response, 401, { error: 'import_agent_session_required' })
     try {
-      if (!getQueue()) refuse('PUBLISH_QUEUE_OFF', '发布队列没有启用', 503)
+      if (queue && !getQueue()) refuse('PUBLISH_QUEUE_OFF', '发布队列没有启用', 503)
       await handle(input, actor)
     } catch (error) {
       const known = Number.isInteger(error.status)
@@ -43,9 +43,24 @@ export function createPublishQueueRoutes({ getStore, getQueueStore, getQueue }) 
       context.sendJson(response, known ? error.status : 500, { error: known ? error.message : '发布队列出错', code: error.code ?? 'PUBLISH_QUEUE_FAILED' })
     }
   }))
+  // BUB-766: papers whose text went live before their PDFs. Listing and saying how the work goes; the queue may be off.
+  const followRoute = (method, pattern, handle) => route(method, pattern, async input => {
+    const follow = getPdfFollow()
+    if (!follow) refuse('PDF_FOLLOW_UNAVAILABLE', '没有「PDF 落后」的记录', 503)
+    await handle(input, follow)
+  }, { queue: false })
   const body = ({ request, context }, maxBytes = 1024) => context.readJsonBody(request, { maxBytes })
 
   return [
+    followRoute('GET', /^\/api\/import-agent-reviews\/pdf-follow$/, ({ response, context }, follow) => {
+      context.sendJson(response, 200, { papers: follow.behind() })
+    }),
+    followRoute('POST', /^\/api\/import-agent-reviews\/pdf-follow\/([^/]+)$/, async (input, follow) => {
+      const { state, reason } = await body(input) ?? {}
+      const paper = await follow.mark(decodeURIComponent(input.match[1]), state, typeof reason === 'string' && reason ? reason.slice(0, 200) : null)
+      if (!paper) refuse('PDF_FOLLOW_NOT_BEHIND', '这份卷的 PDF 没有落后', 404)
+      input.context.sendJson(input.response, 200, { paper })
+    }),
     route('GET', /^\/api\/import-agent-reviews\/publish-queue$/, ({ request, response, context }) => {
       const query = new URL(request.url || '/', 'http://local').searchParams
       context.sendJson(response, 200, { ...getQueue().status(), jobs: getQueueStore().list({

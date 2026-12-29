@@ -181,6 +181,8 @@ async function freeze(args) {
   const projection = project()
   const existing = projection.frozenProducts
   if (refreshing && (!existing || !projection.analysisDigest)) throw new Error('已有产品目录，缺少可复用清单或同版讲评')
+  // Its student PDFs print an earlier text (BUB-766): refreshing the lecture alone would keep them behind.
+  if (existing?.manifest.behind) throw new Error('这一版的 PDF 落后于正文，先删掉 products/ 整套重出')
   const analysisDigest = analysisPdfDigest(projection)
   const examDate = readExamDate(projection.config.provenance, { required: true })
   const pageLimits = productPageLimitsForPlan(projection.paginationPlan)
