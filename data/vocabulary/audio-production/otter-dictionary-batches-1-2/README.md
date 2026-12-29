@@ -42,3 +42,9 @@
 ## 核对程度
 
 单词音标用 CMUdict、Wiktionary、espeak 机器比对过，再逐条人工通读，明显错误已改。没有听过任何音频，录完仍要试听。
+
+## 执行补充（2026-12-29，分支 `audio/otter-dictionary-batches-1-2`）
+
+本批 4,162 条音频已按上述清单生成完毕，成品在 `audio/`，逐条哈希与质检状态见 `manifest.csv`，完整报告与 9 条待人耳复核条目见 `qa-report.md`。
+
+重要方法更正：实际执行中**未**把全表 `ipa` 去斜杠写入 ElevenLabs IPA 发音词典——上一批（`eleven-v4-course-3050`）已证实该做法在 `eleven_v4` 上会造成斜杠误读以及 `ɜː / eə / er` 外来口音漂移。本批改用 `spoken_text` + `language_code: "en"` 为主，50 组 `reading_note` 异读词采用英文语境短语裁切（少数极罕见词辅以内联 `/IPA/` 或重音拼写引导），最终 4,162 / 4,162 成功、0 失败、0 斜杠误读。后续批次建议沿用这一方法。
