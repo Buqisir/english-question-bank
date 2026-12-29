@@ -56,6 +56,8 @@ await server.listen()
 const origin = server.resolvedUrls.local[0]
 const browser = await chromium.launch({ headless: true, channel: 'chromium' })
 const shots = process.env.SHOTS
+// SLOW=4：把页面放慢四倍跑，查这里有没有只在慢机器上才踩到的时间差。
+const slow = Number(process.env.SLOW) || 0
 if (shots) mkdirSync(shots, { recursive: true })
 
 let passed = 0
@@ -72,7 +74,8 @@ const overview = { schemaVersion: 1, learner: 'self', generatedAt: '2026-12-28T1
 async function open(name, viewport, { mine = [], status = 200, reports = [], written = analyses, search = `view=paper-browse&paperId=${paperId}&version=${version}`, ...options } = {}) {
   const context = await browser.newContext({ viewport, deviceScaleFactor: shots ? 2 : 1, ...options })
   const page = await context.newPage()
-  page.setDefaultTimeout(15000)
+  page.setDefaultTimeout(slow ? 60000 : 15000)
+  if (slow) await (await context.newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: slow })
   page.on('pageerror', error => failures.push(`${name} 页面报错 ${error.message}`))
   const keys = new Set(mine)
   const calls = []
@@ -159,10 +162,11 @@ async function open(name, viewport, { mine = [], status = 200, reports = [], wri
     await page.locator('.paper-browse-group-dock-more').click()
     return page.getByRole('menuitem', { name: '想看某句的分析' })
   }
-  const toast = page.locator('.eqb-toast:not([data-leaving])').last()
+  // 只认正显示着的：正在退场的上一条还在页面上，字可能和下一条一样。
+  const toast = page.locator('.eqb-toast[data-visible="true"]')
   return { page, settle, goTo, spot, lit, more, toast, calls, server, card: page.locator('.paper-sentence-analysis'), dock: page.locator('.paper-browse-group-dock'),
     lecture: page.locator('.paper-browse-lecture-panel'),
-    says: text => page.locator('.eqb-toast', { hasText: text }).waitFor({ timeout: 4000 }).then(() => true, () => false),
+    says: text => toast.filter({ hasText: text }).waitFor({ timeout: slow ? 20000 : 4000 }).then(() => true, () => false),
     // 等提示淡入停稳了再截。
     shot: async id => { if (!shots) return; await page.waitForTimeout(500); await page.screenshot({ path: `${shots}/${name}-${id}.png` }) }, done: () => context.close() }
 }
@@ -170,7 +174,7 @@ const head = sentence => sentence.sentence.slice(0, 24)
 
 async function desktop() {
   const t = await open('桌面', { width: 1470, height: 801 })
-  const { page, spot, lit, more, calls, card, dock, lecture, says, shot } = t
+  const { page, spot, lit, more, calls, card, dock, lecture, says, shot, toast } = t
   await t.settle()
   await t.goTo(READING)
   const pens = page.locator('.long-sentence-mark')
@@ -212,10 +216,15 @@ async function desktop() {
   await page.mouse.dblclick(...await spot('What', { group: READING }).catch(() => spot(ONE_WORD)))
   await page.waitForTimeout(300)
   check('选的时候，双击不查词，点题不开讲评', await page.locator('.paper-selection-overlay').count() === 0 && await lecture.count() === 0)
-  if (await page.locator('.sentence-pick-hint').count() === 0) await (await more()).click()
+  // 双击的那一句也记下了：撤销掉、提示都收了，再从头选一次。
+  await says('记下了，写好会告诉你')
+  await toast.getByRole('button', { name: '撤销' }).click()
+  await page.locator('.eqb-toast').waitFor({ state: 'detached' })
+  await (await more()).click()
+  await says('点一下想看的那句')
   calls.length = 0
   await page.mouse.click(...await spot(head(SECOND)))
-  check('点一下就记下，能撤销', await says('记下了，写好会告诉你') && await page.getByRole('button', { name: '撤销' }).count() === 1)
+  check('点一下就记下，能撤销', await says('记下了，写好会告诉你') && await toast.getByRole('button', { name: '撤销' }).count() === 1)
   await shot('记下了')
   check('送出去的是哪一句和回信上的名字，不送原文', JSON.stringify(calls) === JSON.stringify([['POST', '', { paperId, groupId: READING, key: SECOND.key, label: calls[0]?.[2].label }]]) && /2022.*阅读 B$/u.test(calls[0][2].label), calls)
   check('选完颜色回来，句子不亮了，也没开讲评和查词', await lit('vocab-off') === 'storytelling' && await lit('sentence-pick') === '' && await lecture.count() === 0 && await page.locator('.paper-selection-overlay').count() === 0)
