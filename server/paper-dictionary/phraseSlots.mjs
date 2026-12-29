@@ -112,6 +112,7 @@ export function nounHere(items, fixed, forms) {
   if (SAME_PAST.has(word) || (!ing && forms.inflected.has(word))) return false
   const previous = items[fixed[0] - 1]?.word ?? ''
   if (previous === 'the' || previous === 'a' || previous === 'an') return true // let you know the result in three days
+  if (!ing && previous === 'of') return true // a lower rate of pay for a piece：of 后面不跟原形动词
   if (!ing && PLURAL_SENSE.has(previous)) return false
   if (ing && !RANKS.has(previous) && !/[a-z]{2}est$/u.test(previous) && items[fixed[0] - 2]?.word !== 'most') return false
   for (let at = fixed[0] - 1, gone = 0; at >= 0 && gone <= 2; at--, gone++) {

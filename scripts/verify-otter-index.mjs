@@ -1636,6 +1636,17 @@ import { createInsightsWorkerClient, shareInsightsClient } from '../server/paper
     ['in-terms', ['In simple terms, it is a kind of fish.'], ['There are differences in terms for colour across languages.']],
     ['lie-in', ['The answer may lie in our habits.', 'I love to lie in until noon.'], ['She felt cold while lying in the machine.', 'He was lying in a small tent.']],
     ['play-ones-part', ['Everyone should play their part in saving water.'], ['The actor fell ill, so I had to play his part.']],
+    // 名词后面碰巧跟着介词、动词自己带地点的（BUB-777）
+    ['pay-for', ['Most of us pay for our own lunch.', 'What kind of people pay for this?'], ['He asked about the rate of pay for night work.']],
+    ['look-for', ['Some of us look for new jobs.', 'What do most of you look for?'], []],
+    ['work-on-sth', ['Many of them work on their spelling.'], ['It took a lot of work on the roof.']],
+    ['step-into', ['She steps into the room.', 'He turned and stepped into the light.'], ['They broke the hard steps into easy ones.']],
+    ['no-matter', ['It is safe, no matter how you use it.'], ['She had no money, no matter and no time.']],
+    ['lie-in', ['The answer lies in the center of the brain.', 'Its strength lies in its people.', 'The real charm lies in the middle section.', 'The heart of the matter lies in the center of the debate.'], ['The hotel lies in the center of town.', 'The town lies in the north of the country.', 'The village lay in ruins.']],
+    ['rest-on-sth', ['The book was resting on her knees.', 'Resting on the desk, the lamp gave a soft light.', 'He sat back, resting on his elbows.', 'Their hopes rest on this plan.'], ['Two seals were resting on the rocks.', 'After a long climb, resting on a rock, we shared some bread.']],
+    ['fit-into', ['The box fits into the car.'], ['Every piece fitted into place.']],
+    ['draw-up', ['They drew up a plan for the water park.'], ['The stems draw up water at night.']],
+    ['flip-phone', ['She bought a flip phone.', 'We used flip (翻盖) phones then.'], []],
     // 过去式和原形一样的动词，单数主语后面也认（BUB-760）
     ['set-back', ['The storm set back the project by a month.'], []], ['set-fire-to', ['A spark set fire to the barn.'], []], ['put-to-sleep', ['The story put to sleep the whole class.'], []],
     ['cut-short', ['The rain cut short our walk.'], []], ['burst-with', ['The garden burst with colour.'], []], ['cut-across', ['The boy cut across the field.'], []], ['cut-back', ['The company cut back on travel.'], []],

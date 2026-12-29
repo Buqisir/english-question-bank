@@ -39,6 +39,17 @@
         },
         "up"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "water",
+          "moisture",
+          "liquid",
+          "liquids",
+          "nutrients"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -64,8 +75,8 @@
       "tags": []
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-12-18",
+  "version": 3,
+  "updatedAt": "2026-12-29",
   "headword": "draw (sth) up",
   "senses": [
     {
