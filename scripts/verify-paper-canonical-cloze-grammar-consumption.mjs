@@ -870,7 +870,7 @@ function seedDraftRows(userDbPath, groupIds = items.map((item) => item.detail.id
 }
 
 function setCanonicalReference(bankDbPath, reference, { bindSeededSource = false } = {}) {
-  const bankDb = new DatabaseSync(bankDbPath)
+  const bankDb = new DatabaseSync(bankDbPath, { timeout: 10_000 })
   bankDb.exec(`
     CREATE TABLE IF NOT EXISTS canonical_paper_publications (
       paper_id TEXT NOT NULL,
