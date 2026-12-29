@@ -5,11 +5,14 @@ import './lib/reviewTestLockRoot.mjs'
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
+import { spawnSync } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
+import { EventEmitter } from 'node:events'
 import { DatabaseSync } from 'node:sqlite'
 
 const root = mkdtempSync(path.join(tmpdir(), 'eqb-pdf-behind-'))
 Object.assign(process.env, { EQB_ANALYZED_PACKAGE_FIXTURE_ONLY: '1', EQB_PDF_FOLLOWS: '1', EQB_BLOCK_PDF_PRODUCTS: '1', QUESTION_BANK_FILE_STORE: 'local',
-  QUESTION_BANK_BLOB_ROOT: path.join(root, 'blobs'), QUESTION_BANK_IMPORT_OPS_ORIGIN: 'http://127.0.0.1:1' })
+  QUESTION_BANK_DB: path.join(root, 'bank.sqlite'), QUESTION_BANK_PAPER_ASSET_ROOT: path.join(root, 'assets'), QUESTION_BANK_BLOB_ROOT: path.join(root, 'blobs'), QUESTION_BANK_IMPORT_OPS_ORIGIN: 'http://127.0.0.1:1' })
 const { makeReviewRoot } = await import('./verify-universal-nck1-publish.mjs')
 const { freezeReviewFixture, reviewFixtureManifest } = await import('./lib/reviewPublicationFixture.mjs')
 const { prebindReviewFixtureReferences, removeOwnedReviewReferences } = await import('./lib/syntheticReviewAnswerFixture.mjs')
@@ -23,6 +26,11 @@ const { prepareSpellingReview, SPELLING_REVIEW_FILE } = await import('../server/
 const { createDraftPaperStore } = await import('../server/draft-paper/draftPaperStore.mjs')
 const { packFromForPublication, recordUpgradePack, upgradePackSource, validateUpgradePackManifest } = await import('../server/paper-import/pdfUpgradePack.mjs')
 const { createPdfFollow } = await import('../server/import-review/pdfFollow.mjs')
+const { readReviewProductInventory } = await import('../server/import-review/importReviewRoutes.mjs')
+const { createPaperBrowseOpenRoutes } = await import('../server/paper-browse/paperBrowseOpen.mjs')
+const { withPublicationReader } = await import('../server/paper-canonical/visibility.mjs')
+const { withReadablePaperGroupWorkset, projectPaperBrowseGroupCards } = await import('../server/api.mjs')
+const { migrateGroupOwnershipFixture } = await import('./lib/groupOwnershipFixture.mjs')
 const { BLOCK_PLANNER_VERSION } = await import('../server/draft-paper/blockStudentPdf.mjs')
 const { digestJson, sha256 } = await import('../shared/paper-canonical/stable.mjs')
 const { buildProductPreviewPayload } = await import('../server/import-review/reviewSubject.mjs')
@@ -31,7 +39,7 @@ const paperId = 'paper-pdf-behind'
 const bankPath = path.join(root, 'bank.sqlite'), assets = path.join(root, 'assets')
 const readJson = (dir, name) => JSON.parse(readFileSync(path.join(dir, name), 'utf8'))
 const writeJson = (dir, name, value) => { mkdirSync(path.dirname(path.join(dir, name)), { recursive: true }); writeFileSync(path.join(dir, name), JSON.stringify(value)) }
-{ const db = new DatabaseSync(bankPath); db.exec(readFileSync(new URL('../data/sql/schema.sql', import.meta.url), 'utf8')); db.close() }
+{ mkdirSync(assets); const db = new DatabaseSync(bankPath); db.exec(readFileSync(new URL('../data/sql/schema.sql', import.meta.url), 'utf8')); migrateGroupOwnershipFixture(db, assets); db.close() }
 let passed = 0
 const ok = name => { passed++; console.log(`PASS ${name}`) }
 const store = createImportReviewStore({ dbPath: path.join(root, 'review.sqlite'), filesRoot: path.join(root, 'files'), rendererBuildId: 'fixture' })
@@ -130,6 +138,22 @@ async function makePack(source, { pages = 8, ...options } = {}) {
   return withBank(db => recordUpgradePack(db, { manifest, manifestFile, store: blobs.identity, ...options })) && pdf.sha256
 }
 const told = []
+/** The PDF list inside what the whole-paper page opens with, from the page's own route. */
+const openRoute = createPaperBrowseOpenRoutes({ projectPaperBrowseGroupCards, getReviewStore: () => store })[0]
+async function pageInventory() {
+  let sent
+  const request = Object.assign(new EventEmitter(), { headers: {} })
+  const response = Object.assign(new EventEmitter(), { setHeader() {}, destroyed: false, writableEnded: false })
+  const actor = { authMode: 'enforced', session: { role: 'owner', accountKind: 'human', userId: 'fixture-owner' } }
+  await withPublicationReader(actor, () => new DatabaseSync(bankPath, { readOnly: true }), response, () => openRoute.handle({ request, response,
+    url: new URL(`http://fixture/api/paper-browse/open?paperId=${paperId}`), context: { ...actor, paperAssetsDir: assets, resolveDataUserId: () => 'fixture-owner', withReadablePaperGroupWorkset,
+      draftPaperStore: { readCurrentDraftPaperRefs: () => ({}), projectCurrentDraftPaper: () => ({ summary: null, draftContext: { currentDraftPaperId: null, groupIds: new Set() } }) },
+      sendJson: (_response, status, payload) => { sent = { status, payload } } } }))
+  response.emit('finish')
+  assert.equal(sent?.status, 200, JSON.stringify(sent))
+  assert.equal(sent.payload.pdfInventory.status, 'ok', JSON.stringify(sent.payload.pdfInventory))
+  return sent.payload.pdfInventory.inventory
+}
 const waitlist = createPdfFollow({ dbPath: path.join(root, 'publish-queue.sqlite'), openDatabase: options => new DatabaseSync(bankPath, options),
   notify: message => { told.push(message) }, log() {} })
 /** What the server has written down about the PDFs still to be made: the editions, or null when nothing is behind. */
@@ -285,12 +309,26 @@ try {
   assert.equal(read.sha, frozenSha(made))
   ok('发布以后：正文是新的，印正文的款都标着落后，纯答案版不标，旧 PDF 照样能下')
   ok('新三款沿用上一版的包，也标着落后')
+  assert.deepEqual((await pageInventory()).behind, read.inventory.behind)
+  ok('整卷页打开时拿到的清单，和下载处的一样标着落后')
+  assert.deepEqual((await readReviewProductInventory(store, first.id)).behind, { state: 'stopped', editions: ['largeNoListening', 'economy8'] })
+  assert.equal(Object.hasOwn(await readReviewProductInventory(store, original.id), 'behind'), false)
+  ok('试卷审核拿到的清单，也标着旧款落后；没落后的那一版没有')
   assert.deepEqual(await waitingFor(), ['largeNoListening', 'economy8', 'noListening8'])
   process.env.EQB_PDF_FOLLOWS = '0'
   assert.equal(withBank(db => packFromForPublication(db, { paperId, revisionId: first.id, compare: store.compareRevisionPrints })), null)
   process.env.EQB_PDF_FOLLOWS = '1'
   ok('开关关着，不沿用旧包，和现在一样')
   const interrupted = packSource()
+
+  // --- the freeze command must not refresh the lecture alone and leave the student PDFs behind for good ---
+  {
+    const before = readFileSync(path.join(follow, PRODUCT_MANIFEST), 'utf8')
+    const { status, stderr } = spawnSync(process.execPath, [fileURLToPath(new URL('./import-pipeline/freeze-products.mjs', import.meta.url)), '--paper-dir', follow], { encoding: 'utf8' })
+    assert.deepEqual([status, /这一版的 PDF 落后于正文，先删掉 products\/ 整套重出/u.test(stderr)], [1, true], stderr)
+    assert.equal(readFileSync(path.join(follow, PRODUCT_MANIFEST), 'utf8'), before)
+    ok('落后的卷不许只刷新讲评 PDF')
+  }
 
   // --- a second typo before the PDFs caught up: the record says everything since the PDFs were made -------
   const wrong = repaired(follow, [['/groups/1/blocks/0/content/0/text', 'source', 'sourse']], { base: first })
@@ -376,13 +414,23 @@ try {
   assert.deepEqual([(await products(firstDigest)).sha, Boolean((await products(firstDigest)).inventory.behind)], [frozenSha(made), true])
   ok('正文不同的更早一版，不会配上别版的新 PDF')
 
+  // --- only the pack is behind: the reviewed files were made again with the text, the new editions still print the last one ---
+  const typo = repaired(caught, [['/groups/2/blocks/0/content/0/text', 'source', 'sourse']], { base: done })
+  freezeReviewFixture(typo)
+  const ahead = await finalize(typo, done.id)
+  const aheadDigest = await published(ahead)
+  const onlyPack = { state: 'stopped', editions: ['noListening8'] }
+  assert.deepEqual([(await products(aheadDigest)).inventory.behind, (await pageInventory()).behind], [onlyPack, onlyPack])
+  assert.deepEqual(await waitingFor(), ['noListening8'])
+  ok('旧款已是新的、只有新三款沿用上一版的包：下载处和整卷页都标着新三款落后')
+
   // --- a repair that is more than typos leaves the pack behind it --------------------------------------
-  const stem = folder('stem'); cpSync(caught, stem, { recursive: true })
-  hydrated(stem, done)
+  const stem = folder('stem'); cpSync(typo, stem, { recursive: true })
+  hydrated(stem, ahead)
   correct(stem, /^\/groups\/0\/questions\/0\/options\/0\/text$/u)
   if (removeOwnedReviewReferences(stem)) prebindReviewFixtureReferences(stem)
   freezeReviewFixture(stem)
-  const stemDigest = await published(await finalize(stem, done.id))
+  const stemDigest = await published(await finalize(stem, ahead.id))
   assert.equal(packSource().packFrom, undefined)
   await assert.rejects(reader.getPublishedPaperProduct(paperId, 'noListening8', stemDigest))
   ok('改到选项的新版本不沿用旧包')
