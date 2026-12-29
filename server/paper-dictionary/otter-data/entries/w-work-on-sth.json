@@ -58,7 +58,8 @@
           "freelance",
           "popular",
           "important",
-          "most"
+          "most",
+          "of"
         ],
         "notAfter": [
           "time",
@@ -109,6 +110,9 @@
           "the subway",
           "the train",
           "a train"
+        ],
+        "notEarlier": [
+          "done"
         ]
       },
       {
@@ -127,7 +131,8 @@
           "freelance",
           "popular",
           "important",
-          "most"
+          "most",
+          "of"
         ],
         "notAfter": [
           "time",
@@ -182,6 +187,9 @@
           "the subway",
           "the train",
           "a train"
+        ],
+        "notEarlier": [
+          "done"
         ]
       }
     ]

@@ -30,7 +30,9 @@ import { PARAGRAPH_HEADING } from './otterIndex.mjs'
 //   同一版（BUB-715）：be 短语的否定和倒装认全（aren't you supposed to、You're not supposed to）；「动词＋小品词」中间可以夹宾格代词
 //   （check you in，词条的 noObject 除外）；带两个以上固定词的短语宾语放到 8 个词（take the size of the room into account）；括号里的中文注释
 //   不算词；差多少的说法（measure 空位）；句末的宾语可以是空或带引号；整个夹在空位里的短语自己也留一行。
-export const OTTER_MATCHER_VERSION = 'otter-match-9'
+// otter-match-10（BUB-760）：cut、set 这类过去式和原形一样的动词，前面是单数名词时也当动词（The company cut short …，phraseSlots.mjs 的
+// verbHere）；前后文条件多一个 notEarlier。
+export const OTTER_MATCHER_VERSION = 'otter-match-10'
 // 听力原文切句的输入版本 = 服务端合并句规则版本（BUB-478）：变了只重建有听力原文块的卷。
 export const OTTER_LISTENING_INPUT_VERSION = LINE_WRAP_RULE_VERSION
 // 语法填空含空句的匹配规则版本（otterMatch GRAMMAR_FILL_GAP_RULE）：变了只重建有语法填空题组的卷，不动 OTTER_MATCHER_VERSION

@@ -42,7 +42,12 @@
           "a few minutes",
           "an hour",
           "a minute",
-          "ten minutes"
+          "ten minutes",
+          "information on",
+          "information about",
+          "an appointment",
+          "a reservation",
+          "a booking"
         ]
       }
     ]

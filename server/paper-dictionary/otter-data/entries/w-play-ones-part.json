@@ -20,6 +20,24 @@
         },
         "part"
       ]
+    ],
+    "contexts": [
+      {
+        "notSentence": [
+          "actor",
+          "actors",
+          "actress",
+          "actresses",
+          "film",
+          "films",
+          "movie",
+          "movies",
+          "theatre",
+          "theater",
+          "drama",
+          "audition"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -38,7 +56,7 @@
     }
   ],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-29",
   "headword": "play one's part",
   "senses": [
     {
