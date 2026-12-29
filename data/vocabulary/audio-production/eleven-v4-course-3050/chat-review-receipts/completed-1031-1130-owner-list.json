@@ -1,0 +1,623 @@
+{
+  "kind": "owner-chat-qa-receipt-v1",
+  "ownerMessage": "1061 1067 1068 1113 1114",
+  "completedRange": [
+    1031,
+    1130
+  ],
+  "rejectedPositions": [
+    1061,
+    1067,
+    1068,
+    1113,
+    1114
+  ],
+  "interpretation": "Complete only the first preview page: 5 rejected, remaining 95 approved. Leave 1131–1230 pending.",
+  "decisions": {
+    "schemaVersion": "audio-qa-decisions-v1",
+    "batchId": "eleven-v4-course-3050-a2bf5c666ffe",
+    "sourceSha256": "a2bf5c666ffeecdd283f5c79754fbe3257e0533b4981f0d741c2cea3938cdfcd",
+    "decisions": {
+      "09b8f5f378b6a1140ee1fde5f651f16c8a99f17dd6cf4cde6f2893b2844ea725": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "6a2dd2c94ee602387f41a7913af64807fb9b1e4750f9f728603a07b9c46d2e56"
+      },
+      "42f975ae8b8fcee1e36488c4f128ba2836c456b0773aa56dc2473a2630c8831f": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "04d429579fdef271e88050bb48431315d47e6aa4bbfb6b1b4e5ff80a5c41d6dc"
+      },
+      "e4738ea9c69e94138a13911348498b25e79f017c1d72f55d7df7d2bfe2705545": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "0724c7b9830926b0741c14a99a25ffaafa393280c0b95032d677c8aa2cc1c9da"
+      },
+      "3eb3acbc69164dcd4e816b47aecd0f45d95e4269b5bb7a38e65586cacd7a8c8d": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "9ffd297e143f9395aa271db087ec88b922be270e3d6fcf4f4292174d8dc7e427"
+      },
+      "a2da230c44eb48808a34adfba319c570f40ec027a65332d8bf6436f1b75d5de6": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "6a2555baab0422d8fd70635496001e8a38355b4d9f22e7d1ccda93f087d62d68"
+      },
+      "c8d0eb372b0480df7fcc8b340eeac56e3f1d58860d5ed24d35f19ce4fef1459d": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "78c3ac2c2b23b36f053376e00c874888c3e410cb29f90177de11c4b368d85536"
+      },
+      "150ea5678f1074ca88c901bb61c1c73d0ce962e57bde2f846b8744ccb13ed1a0": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "456fc8d60f2981c1c5fb870529bad586c3b9e032436b770ccd9d3ecd4ae57898"
+      },
+      "6421a221fcfeba05e2c49eb06103d79c1b8cd343e645bdb6ca98a65bf44e7f72": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "ab8131a6be147fdca11fd192fb4f2d13fd241e71dfb20c56d5da1aaf2db2da6c"
+      },
+      "9769c1aa6a6475ae6e790a1febe66018bc80a13fd99675626665a0c00212b2c5": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "3fb22a74cbaae356b5601380ba32af9aedb86425e7b585d9b7d51bbca1a9474f"
+      },
+      "0e4fa02e8ce7f3804ccf2dfce28acfa714097c01e4356c53687ff6dc84463974": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "9ed21355706a32bf31da2ea1e15baf06f4b58ad2c264680dd35ac0dbee35e9fc"
+      },
+      "f22b44ef52339ef136b286b9dd79039fbc6ddd23e0462c599c7b06ab0651c188": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "254921373c3de1d956de78ca1e1cbc3174abaa26978924d4386e94c571d32c36"
+      },
+      "4838497cab3dfcd163e214cbc1b76c240fcadae8c250e74ba1ed809ab50fa4e9": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "ce40819fc2f514c41dc4f38278c4bb028630d0afd145472460f1a47afad6c5d7"
+      },
+      "d8f4238373d54454682b46b5f86af383c7ae30a85ca3e5e334e75621637d9dda": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "dfa9da9a38af0d9ce420fbf3651623a7b16855a9add911cde8b222dc73dd20c4"
+      },
+      "6e33a723e5d64bd8026a217daed6e82499f2a56ba5d14567701ae6773682ab84": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "198865e102f4d7656bccfc9caf8ef89b2f008408a592c12a281c11e125a9bcef"
+      },
+      "405b7e5728e5d967378e84e501ae277c7ffeaa6b79b5ea7bd1909008e4dd19f4": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "04b9c42675812b3cc02e36ea3a1458c7aea7bf7c5594d9b1355e66321de3059e"
+      },
+      "2abc56abcdf8957f11f8d3c32fbffbe5cefbce171efc6edd2fb03aa3affad141": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "bdea37c4157a29e4403fce526f2dc2b4d5a338fd6dddaf9ac8a72442e11d5284"
+      },
+      "c9770e3eca7b38b5e009f9032afaa7146d2f013b3551d956a61db1149a6cd3a3": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "ad67c397b1b25ec208b4f51219d4462dab83bd36eaf682640307d716eebf24f3"
+      },
+      "b1b5f47227c9b6e00f9544a54e260d3665e03490239a0d6e28c800c8560bcde6": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "c6ed2c8aa140170ee7e071f1efb50f2f4f23e2f4be582fd24b36ec08524a374d"
+      },
+      "f858cde069da66bf2994b814aee5613fa9bded9a3067aaab7e0bc6ce4c03106a": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "ee754da70b26d9edee88c9a68afb8f76e75ea5a74e6d48408ddf3048765273c7"
+      },
+      "41ead37cbcb7e6c34376ef8ca547f3c2a3a8314678866cb8ef9ad6ddf79bad83": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "7936f4f9c2aa790812844f50b40db2489bf1c7652ea6084a42ff8dd15559f185"
+      },
+      "569837778c691b386e61ff8b31c4f51a3748561113481c1ec6445d81138b9f72": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "f87d860cb83dbd6ad7f6a15bf8fa07552dd9fc3bc2c27d653b9dc4635457ef20"
+      },
+      "e65e301ca84204fa9a50e77f662a59071fed3c2508f04537e9f394a267bc7961": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "9837041e29006ad9d6b3e2c079c4eea7f4ea194bcd421cdfd0a5a7989a972e9a"
+      },
+      "d170b6008c14431d86d45f9ab348bef08a5c73d6b4b03900ad732e28eb192be7": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "8b4c91a01f7039dc2f069a38ee48b480f6c354730421c81377ab95dbd533899d"
+      },
+      "dd19bc70724591ad50096a101947dd87edeac25e4d0f2d9c5e583e44eaf7d7e5": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "ac9d3d4b654b413877948c0f5b4bdb7af1a854df0114e48feb35ae68af22025c"
+      },
+      "5c4e599ebe10569abcf6e126bb27bed8882236c838165a8eb7914073206645b2": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "7a0fdb2fe81c09ea62595931b0cdbec2fa6b9818c00219c031c239f89b161702"
+      },
+      "79b513d8ff64792334d4e2c910311a2e51e848261f13c43995d9b97eb10f7319": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "a1631c58554ce368af74ad974d4b9a535c5d741d12b85828913fd5efbdd273e9"
+      },
+      "009adb1d6d144f267d3eb08f029991337d864b509287d668292605745c267466": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "f242b17a198d574ffe43dccdf86eabbbfd525ba348322dec33daccbeb24b5bde"
+      },
+      "96f28ce2e4f6ea5a08ac1e0859b9cdfe2badb621ba28159d1702474121e8c364": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "07dfe967f47a755d4263ebf4245092db7db0173820b437fbea874fae08ce31d1"
+      },
+      "6529dfa1133304faea34b1eb9477662816061ad623298512cb5440edefcfa7cc": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "914e50c81638211771278fdd6cabace1a2c7ee1020916b247da8f28ef53bdc6d"
+      },
+      "f7cb84bcddc8538df8f281f3402b7d5b12d1d24f21808f017d7a6d4961d0d71f": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "813ea4ed55e3758db108c01bd34cc31e5e407e4665cc3df8a43f287c559d04ff"
+      },
+      "f8e4487043f023964dc17f07774ab13577a965a9a8b14fe36796d1f601a37563": {
+        "status": "rejected",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "f6d22aaee64d2de035a8e05aaa5b2c8b097c60472b14cf4c2a84274eb9196fa3"
+      },
+      "a9888bbd6c17efde2a07bfa00f529d116b90c0fcf242be772cbbb5dc6bd15b14": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "e6b8fd492a12f3521111a37997bef840ab7cc20177515ac0f40461e414946b65"
+      },
+      "682014a59cdddc2e2c9c3e8e65ecda793c1b27813f94916d782b082608036a50": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "4a8b2d48b71f8dde81b19b6d2036486bb32cbec8d647e1ebe96c92f78c0c6582"
+      },
+      "7c78c839702e0b584e47f34cfa336f4dbf448d6185794281e1819f407069493c": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "f6c5987ccab022506eb8e54d3916114076f7f836b5db592a3c39956e7d74ce77"
+      },
+      "0ae6739e29fd6d15140452fca81596e95e36f0e0ab73f965b4b20b0c0e13bbce": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "81177657945d547fed8d0583fb0cea8ce37e894be1b315cdd457b5a14f5b6fa9"
+      },
+      "50ef535f71591d162fc26ba22b11209d13e912e639882f5fa584d83ed5d7927a": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "cf93457a6d39426f1a9958406eb473d97e70b0aa29dae76152053659691c828e"
+      },
+      "7fb980f31b82cf5613dd2bd62d96274adc3a0c364560953285568b6ff9b844e6": {
+        "status": "rejected",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "34581b6cf3bea2160b5b2c4a961142e013c799eaee6fb61b97d358b05b06cc6d"
+      },
+      "f33276ce2861f523a0b4c97b1404caee8051488e1e4569ca002b60fe450dd761": {
+        "status": "rejected",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "4bd26e8cbb7669dcdba53f637445f7c837090d62443d7ae2cdad11de13068f66"
+      },
+      "a5f625a2585f6b4a79070c6e250edae69c329651551a85dd8f84a2c87615901b": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "da73f83399814c182c8297eedb1f8cd20f952be434a77143e0b32fa17bf9a367"
+      },
+      "c2bb584a8ff4f7286d36012c6acb9565176bd2f5362198fb3e87a13710ee65e7": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "04dd202cf03e2d568dc77fdc9fb2703c5b9abe0b594597b6e14034388f9e4a38"
+      },
+      "cec8169bf0f6875bf069f3af3d166a90fa4df96ef95ad48f67f0e078c192bb71": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "5c7c7bbc4462b5f7b0b39018ac7346532ec6af62436c66854212329ec757c323"
+      },
+      "7ec93fd649bc08c84725c767ec78ec9ea552f367b589c0f78db05cb5d0fa9768": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "87d422f468dcc1870ff58819d872d7696eba8a12d65adb58823bdbf3d476d1a0"
+      },
+      "969752a7ef1adba900a48160552226182c46430fd5301f66e78bf85f98854bcc": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "e828ad5896a77f24a936f716d3258e42d1926531f913a28eeeaf9f56b3633dee"
+      },
+      "2926d4d48d8a8e5337de481217a9ab0d011937b7d8e9969e5a35fe07ef7383ad": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "597f9595b70d3946e805dabaa715dc80d4ee47217e85acacf5f63c8abaceca5d"
+      },
+      "77582bb82feb08ec4db31b31dddd78662e0b69414a1a709c10c20ea22b955b0f": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "9d8b1e7f646fb58e7b713fe9ded17d193b72d96781ec58310d27fb9d66cd1740"
+      },
+      "9c5575486bcc001f8a61b1c94511be2694d4e559094b384511a2735c1371a914": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "c2b9e75e3bdea38a27c9fff0f8dc09f7d2a51665725f4d8b058017dcb1a2f3b0"
+      },
+      "7631885ff177f4a305b7d679071693e043fb0744b2db7c9f9f1bfc5928f94b7b": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "f68e063c608e075900b8d47f300360df3a2fe732f247f03eeeff770f493291fa"
+      },
+      "34860a6a6686d7fa61e25f14f56aa6506179b41ae640b94ab75953d783ed8eba": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "615f9d7626a686b4c60c00775432cda1629fe0b26c3bc1593b1fffcb348fe242"
+      },
+      "c33d691ed7adeed3387dc96db11423e83e5bbf9a4fa01bca58398d36e42cce06": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "59413eb4ce8682931abf8c6dfaf34f3570765da86f8dc6b5f761b6a83a87bec4"
+      },
+      "9c3c499b620e5c7f5d2edfe217b7b9be8cd47634930ace093924841edb0298db": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "6299bd4a8a10545f1e8108046763287d469f0832262813d52e8755d58835642b"
+      },
+      "fb56f8ea30caba7f5dafb313b12e2c2803f59354638510b8f90f694c0fbe7c63": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "bb76883bfc8b34bc32b8b3599e6a4d381aebcdbae151272f305f1c9ce163854e"
+      },
+      "672330fc301a0d4e5d0dcc526be2eb16ba94650b141373ffff85c5333a10e765": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "7a0032f6b0c9535d62aa94dc5b1b8f880926107c1ea0085bac88039664cb52a5"
+      },
+      "34560cd75362b782561570dd651e5f11b90c6797a995d1b1b01945972c8923d9": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "0ff7d8d0d314ed3aed4b6677141bcfd7880620de9d13ceefffe7627913e1cb2c"
+      },
+      "e2bc30792bbd0e1c2fafa178091558334e6dd1ddc66e3e33cd8c846e0816f1fa": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "c5be084af37ecce1ceddbbd70045cd2436a3bdddd6283f04c2aeb3c995b3a2d7"
+      },
+      "967c1efa5b7a82acd18a0435aeaf2f0dae6ed37c2f5f504376fca9849d255623": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "08f6da1a7a3040b736d329ec9f53cfe128515133c008b93d17ef3ade8f0df345"
+      },
+      "84da68ae117c0ebab6bd043ce3715b47c19bd2068d3d825fc85b6b0f3b9e733a": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "9e71dbf69c691e76b8f514c24340a433d376d29cd3e178b7606b881b7b69f684"
+      },
+      "df2fbb3db487db42bd5c76d596f6faef5c0a367a92637a71417577a383614f64": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "325b85ef8856fca8a50f23d15e67229dc301d8182c766c69aa9bbe7b942e0b45"
+      },
+      "1d1c20606d2aa1236120cbd4acf9232b30d407ed5cb9a5347cbc039129b20ace": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "81e52a4dfa7b738639db655955665e6ecd129cc514fbbe748f81d5a9b34e4b99"
+      },
+      "f55cd8420d09eee5446604a2f577d30b3a22c87ea76cf923347250c2f85f0c9a": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "11583197d5dd1f449f74b2a460528913f4f376403118fe3a38b343d0d98322b7"
+      },
+      "1dd7c35eb5eb22b73802c6b0c9da765ec3ac35c05e6df0fab144d3986ae5ebec": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "72ef7821a0fc3d3799efb17ad34a93cb051537de51976f91ee09b93a799c48a9"
+      },
+      "2641c87d8d1d585c0f7b638a81ab490efc15c181b93033c27de3cdcbe4e952cb": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "918f6d951d8132daef1fccd6846ccfc73e184d1dd4257d16051ef9a8ebdd5123"
+      },
+      "a3e06f404df51ae0842e57ba5f83a555f587ba5117f97d97e2f79df1dbd7df67": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "a46a529e4d5a0d733059a29ebd3003e76ac1587dd99daa20d49b30afbbcc7686"
+      },
+      "d030980ce3f3af1be02c23a6a5ff2b3a1a5dce6313f9d81c5fe2bc0711f5a9b6": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "f83cb04fff50d4a356252ac7921cd7b2f5d7932093c26ce255dd294e677eadfe"
+      },
+      "21a25064b49271a54adbbdae3fc1e46888781527cf9821bc406d7130d6699e50": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "e219ee6848e1c4efda9808fa3999239208d1d26b914988b0841190aa1d25b6a0"
+      },
+      "97dafb34f65ae8c2bd48c0e4374d11cc072d06300ef320be7a99af26a2a9d417": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "2479bf952b59e18ac03916e6618f1030c7a0bfaa903767e2d7b1f34acbcbb7af"
+      },
+      "f79002f2baad8592f41202638586004d456b3406b76da4d08bc78a5ba3a582ce": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "335c4adfe47fb31bd7e9b59623bd43f5512908a4c2bdc5f899a1d3ea44348e33"
+      },
+      "ae6dd0e3da7dd5d5cd7f6dca8b4bb0a382a74d7987b087d93943f7e7cd9e7518": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "c598ae7d10a6967136049510804dc011107f5747ea9f63ad66091ffee5313298"
+      },
+      "275957235b8516fa053267c90311c6fcc1dc03a3db4e4e528f7c2c75965ab9b6": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "b4808d0646153a490344d3147d8b59695d9253c6987911005d15d61634c4a88b"
+      },
+      "e29995f986c7fd83db4357379cab3d352cadf743cd812c0da4816056c038d720": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "7d67674abaa310b99a122043aa5f95c3e4a5a87141a687d26b13525edb6b2510"
+      },
+      "95195fb61db4540b2c138be95d6d602f5194f85fbb877538e6f76a39e5388b59": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "b1e62e1c79ecde0d97accf238aa84450a9f868b5729e7a2df985c978a2c1c340"
+      },
+      "e1efc1b494597e1215f42c7508c42fb752f86688d961224b284bb1f3f4b43338": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "54910e44c145fd3b89873296a2c1913623ceba9d4f8ffb44f7c6d2ee1cc0ee79"
+      },
+      "cae35412ca9e29a6c1bc7dd46a45f11f5faf438d72d09472dac77126f2a16b8a": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "8d2754b5002040d2719fc930c06fdd3321fd57613c436e2b7dcd73d5e26d2d17"
+      },
+      "323834a7e8941b3c6240b4cc11e0a762bd2c6ab4e704272b10531d535349e596": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "f4753c88e4dd67ebcae328f092b4b3ba0f54085f6f9084ee2a7abcf05bdaf52b"
+      },
+      "af7b81fdc29f7deb753064ce5155a253c4fb2947f0d6be0813baf823da92846f": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "f0225dd5d75c42c7b932ba0b49612f6187404fbaa3583677eaeed9fe3a99fb9a"
+      },
+      "a52c6b209bbaf20e1f2cc8fbab23ca9a4aae3b1b846a052a1e8817b5047b700b": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "b850663f8b7249d169dc4834922d41d7afa79930d5b884e679398e2b9f969fc8"
+      },
+      "a0fef3d6bd43964f3b335a2d3d46e7a1c65dd1a21b1992b9291578f385d8a7de": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "531c124c85bb4b18c4b8f79f4ecd30cfdc2232a52ef9b8c9b25e14b3c3379a20"
+      },
+      "7d055054fbd0c028b35dd3d67ea579952132c2df0b31db8ace6a92531f0eae2f": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "cdb33fc8bbd4eb222063f1281922264b33a1ffa00402c18363ce26ebae090a2d"
+      },
+      "89b4f6d45d590de7d1152e9217822049423036b78277dee5116cedec2b4b248a": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "dff01f7c89fb65dce821edd07654ee7a5ff254470145cf388c8f20851c3aaabf"
+      },
+      "50a8a14a3496d9bb745b07b04b845bbf3561c61f3c6e4de8a48121c2bbc2515f": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "097527de21ee380aa0a7c323513d0e43a4cd33830a9a35ff57e076bc08b1ba05"
+      },
+      "a3a582510d6229df88d24a7cd7547d1462eac39ff2180ac96e4a0b425b47e523": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "b9190167983659a4d49325ca11e8193c68daf42278cb2bf79ec5fd4be3d1b3f2"
+      },
+      "56e46cae1f11cfe4b39de9b2e144e5310680319bdc26f192cd47216d6c8f2ed1": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "a3e32b49758c808bf5bc75983c86e3205c2b1efe493b216f8a824d9eda074bcd"
+      },
+      "e1b6a48f3d4016fef023b9f01088dc6f9263cde4727fd4974c762a93eb0934f5": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "324e25150e8f0605ec72677b665b685fdbbce6cec4bfc97fea369dcef140184e"
+      },
+      "17424009e956445fd05cb058c568d24d1cedda614c47426558d1286df2c60af8": {
+        "status": "rejected",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "a7df0caaace81e45b213fadbfa471cfcd35751ee8179f7e730ce9ef3b3e4d781"
+      },
+      "84c398a562e405131f8058a40dc87129541a84109f73d6fa06fdceee0f2977b2": {
+        "status": "rejected",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "886d193d4833817f099219efd1213c565fd35e8e5e55b6e42141bef890db73d5"
+      },
+      "32ebe8f38cb433794e5eed8ad63e273963c2e950fb631d04fa2dea4e1ef55c63": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "010fcc4be2ffe189a4a9d0d8b5741d57f4325107b9f3a9a5e6605c4404b888b5"
+      },
+      "ad41487f81a6225a9bf468d1bc81f20de76d3ba4e5c718ac06150f4e80c4ac4b": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "c5ece967bb31c54444b278d11b214c1dc5d4ed9fcbcc1e104116f33f5ad09bcc"
+      },
+      "393b8325fa054e98795cb32293f1a1633be5ef61cccc3f831b804f8597d9eff8": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "6b25417c936f684781636d8cc9628620a3578a0344e285ac9110bddafa1a45c8"
+      },
+      "193650505dfd083b3fc75170bd1f2cc4ee059a91816f959c7b7b6dd35057d965": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "4aa698d2d1664fd39746aad5dd070a958294694b5753c5e4a314902fc16a4b5c"
+      },
+      "0d8aa6f45415830ed925f2b825147ae66014c63cc394952a6b5348557fb18e0e": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "f961ca273c76e2fee9c05495d88bd3194df0a71b39fc92fe19d225fe72e9a462"
+      },
+      "7fdaa09294572ef181e9cf8f1b027dfb04854916eeca64c6db4bfc1aff96e013": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "6b5cbc35a068631c3af89d8d0f75aed724c4a72a17043bb30469b86932df3a9c"
+      },
+      "e761c73815d5cbff2c4d4b37f09fabbd053c818def3f0eb588f636020de0c426": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "cb3021987003a9c4e746d6466ca8bb63b6400fb88d229e914427080fa3900750"
+      },
+      "278029e79082c3e69159a38de7c0638c53ed5daeab33fd9e66d363b2d97ba8a6": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "8ac89f12bcf68b16a81080bfb5edced80aec085668fad7154efb607d5c4c8934"
+      },
+      "1c1f2e02f3848a7f6b58288ffd1c7356a007668c8cd335b243f107bf53dbe0cd": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "5e7e0794f7498d5897fecdc682ca61fc2aa3fa18ea477cf8b1767695ebaa749f"
+      },
+      "9823d96692d545ced2739c3e3b0c2abc58f7762fbb60eb66a0676788b69f73e1": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "c361fc1b545d2b1da5892cc42cfc3b9a3683699ba81f12200d23037fe3128c56"
+      },
+      "20becb99909c985835edb6e6b5a3ad9ec7d01019b76fe5415b5c8b23d6ef93c3": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "1852ebd84f13e7fa35ac28af2f456e8054251843bf441016f4cdde1ab93eac1e"
+      },
+      "656bf505665b21b07ef19297b0ed940b23577831d7fd7929f3404519dca24efb": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "bdb3b3ba8bb2770d6e671b175ad05acad1869d38c4f25bf57b711dd45bcb5db0"
+      },
+      "8e6bec0d702a7765b86e985160941e9100373be033fad12670a4de308af21b6b": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "3e640e9c26ef46febcc2ca689a3a482302dc4e2a5ff15be13ee9aee3a5262aa6"
+      },
+      "aea660de3c569b100669aacd1b0559b568c42276fbd91cdcc4141a641dfb8269": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "ba35a5f31b631e2bf3c4759d6c828eb301056d96a6845b7f5f9dafc93fd9d5a3"
+      },
+      "a54661b1fe6a250c492bb944c94845e70a0396c1ee27fa24c9b022dc752c420a": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "6fc10acb4edd5406ad85001a4c4e5e05cfaa20a6181e71a2fb85d62b54b080ee"
+      },
+      "38a7ba57e63e3cb405ba3f63a9701ff003c801a59a4e5d326c18d7b36d01ec9d": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "9fb5e915ba39f1793b65354f40581133f7a3a819cbc06242ed93900f5e16af57"
+      }
+    }
+  }
+}

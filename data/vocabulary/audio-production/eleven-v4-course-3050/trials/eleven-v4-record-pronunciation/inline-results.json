@@ -1,0 +1,42 @@
+[
+  {
+    "name": "UK-George-noun",
+    "http": "200",
+    "ipa": "ˈrɛkɔːd",
+    "has_audio": true,
+    "alignment": "<phoneme alphabet=\"ipa\" ph=\"ˈrɛkɔːd\">record</phoneme>",
+    "normalized_alignment": "<phoneme alphabet=\"ipa\" ph=\"ˈrɛkɔːd\">record</phoneme>",
+    "bytes": 17597,
+    "sha256": "664e3acb129c5fcc824353a78faf0ed63de43fee84b35e34e2d189ebd62d9940"
+  },
+  {
+    "name": "UK-George-verb",
+    "http": "200",
+    "ipa": "rɪˈkɔːd",
+    "has_audio": true,
+    "alignment": "<phoneme alphabet=\"ipa\" ph=\"rɪˈkɔːd\">record</phoneme>",
+    "normalized_alignment": "<phoneme alphabet=\"ipa\" ph=\"rɪˈkɔːd\">record</phoneme>",
+    "bytes": 17597,
+    "sha256": "aeaaf9cdba766b093f776367186d98519523e5b230fe84cc0d64e6e2d978438d"
+  },
+  {
+    "name": "US-Jessica-noun",
+    "http": "200",
+    "ipa": "ˈrɛkɚd",
+    "has_audio": true,
+    "alignment": "<phoneme alphabet=\"ipa\" ph=\"ˈrɛkɚd\">record</phoneme>",
+    "normalized_alignment": "<phoneme alphabet=\"ipa\" ph=\"ˈrɛkɚd\">record</phoneme>",
+    "bytes": 15089,
+    "sha256": "97f6da736ed7a91a5453af50393d8074ce5c3f613e3d4b651dd668cd6cf75cb5"
+  },
+  {
+    "name": "US-Jessica-verb",
+    "http": "200",
+    "ipa": "rɪˈkɔːrd",
+    "has_audio": true,
+    "alignment": "<phoneme alphabet=\"ipa\" ph=\"rɪˈkɔːrd\">record</phoneme>",
+    "normalized_alignment": "<phoneme alphabet=\"ipa\" ph=\"rɪˈkɔːrd\">record</phoneme>",
+    "bytes": 17597,
+    "sha256": "5dd69074e65937fababf685753b3b9ab2c16a3432cd594b7799208d4ea318224"
+  }
+]

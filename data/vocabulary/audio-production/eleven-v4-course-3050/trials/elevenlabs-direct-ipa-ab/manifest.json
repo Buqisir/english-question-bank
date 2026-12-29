@@ -1,0 +1,580 @@
+{
+  "created_at": "2026-10-19T14:58:41.054829+00:00",
+  "source_sha256": "a2bf5c666ffeecdd283f5c79754fbe3257e0533b4981f0d741c2cea3938cdfcd",
+  "purpose": "Direct current teaching IPA versus comparison spellings; original word text unchanged; no bulk generation",
+  "source_inventory_unchanged": true,
+  "dictionary_count": 6,
+  "tts_requests": 16,
+  "cases": [
+    {
+      "id": "uk-record-noun-direct",
+      "pair": "uk-record-noun",
+      "accent": "british",
+      "word": "record",
+      "pos": "n.",
+      "variant": "direct",
+      "ipa": "ˈrekɔːd",
+      "group": "british-direct",
+      "voice": "George",
+      "model": "eleven_v4",
+      "seed": 42,
+      "voice_settings": {
+        "stability": 0.5,
+        "speed": 1
+      },
+      "http_status": 200,
+      "audio": {
+        "file": "uk-record-noun-direct.mp3",
+        "bytes": 16343,
+        "sha256": "68c76abe6b084d52a09c3f18ec61fc98705e0cdf3056d840e8dccf26498d559d",
+        "pcm_sha256": "bf6daed2794a8ee798404ef3c8799e063405493a0cba49db373bd9c6acacddc1",
+        "decoded_duration_seconds": 0.96,
+        "rms": 0.078275
+      },
+      "alignment": "record",
+      "normalized_alignment": "record"
+    },
+    {
+      "id": "uk-record-noun-reference",
+      "pair": "uk-record-noun",
+      "accent": "british",
+      "word": "record",
+      "pos": "n.",
+      "variant": "reference",
+      "ipa": "ˈrɛkɔːd",
+      "group": "british-reference",
+      "voice": "George",
+      "model": "eleven_v4",
+      "seed": 42,
+      "voice_settings": {
+        "stability": 0.5,
+        "speed": 1
+      },
+      "http_status": 200,
+      "audio": {
+        "file": "uk-record-noun-reference.mp3",
+        "bytes": 17597,
+        "sha256": "e231a702080d8f166603b6b461f047f71b0f051de38eb23cf18dda2c8f6ed741",
+        "pcm_sha256": "8d3f9a589dab81c0e066730bc25e1584cc91fd4a90c844bfbfad16e76a9cc21e",
+        "decoded_duration_seconds": 1.04,
+        "rms": 0.07385
+      },
+      "alignment": "record",
+      "normalized_alignment": "record"
+    },
+    {
+      "id": "us-record-noun-direct",
+      "pair": "us-record-noun",
+      "accent": "american",
+      "word": "record",
+      "pos": "n.",
+      "variant": "direct",
+      "ipa": "ˈrekərd",
+      "group": "american-direct",
+      "voice": "Jessica",
+      "model": "eleven_v4",
+      "seed": 42,
+      "voice_settings": {
+        "stability": 0.5,
+        "speed": 1
+      },
+      "http_status": 200,
+      "audio": {
+        "file": "us-record-noun-direct.mp3",
+        "bytes": 16343,
+        "sha256": "8da11df20cae9548c14724fe488d993fc6f3ef4283b05f4335f71b585b13e4a0",
+        "pcm_sha256": "43022dd61f08834e929549c7048a5f45fc99e4191af1db645b3edcaf6d6f0921",
+        "decoded_duration_seconds": 0.96,
+        "rms": 0.070626
+      },
+      "alignment": "record",
+      "normalized_alignment": "record"
+    },
+    {
+      "id": "us-record-noun-reference",
+      "pair": "us-record-noun",
+      "accent": "american",
+      "word": "record",
+      "pos": "n.",
+      "variant": "reference",
+      "ipa": "ˈrɛkɚd",
+      "group": "american-reference",
+      "voice": "Jessica",
+      "model": "eleven_v4",
+      "seed": 42,
+      "voice_settings": {
+        "stability": 0.5,
+        "speed": 1
+      },
+      "http_status": 200,
+      "audio": {
+        "file": "us-record-noun-reference.mp3",
+        "bytes": 15089,
+        "sha256": "e73a50dc6ecd15315ab940de50275bd4dbc3e139cb9b00414fdd1f14abf1370f",
+        "pcm_sha256": "ed18a0ce264001f6f431d19f7c5c09c7fcee49abc9a14387c0ba655f77605d43",
+        "decoded_duration_seconds": 0.88,
+        "rms": 0.062862
+      },
+      "alignment": "record",
+      "normalized_alignment": "record"
+    },
+    {
+      "id": "us-teacher-direct",
+      "pair": "us-teacher",
+      "accent": "american",
+      "word": "teacher",
+      "pos": "n.",
+      "variant": "direct",
+      "ipa": "ˈtiːtʃər",
+      "group": "american-direct",
+      "voice": "Jessica",
+      "model": "eleven_v4",
+      "seed": 42,
+      "voice_settings": {
+        "stability": 0.5,
+        "speed": 1
+      },
+      "http_status": 200,
+      "audio": {
+        "file": "us-teacher-direct.mp3",
+        "bytes": 15089,
+        "sha256": "957d80387422a9454830137f686b5d88853c5517ec3533de78b9a33b049185c6",
+        "pcm_sha256": "15c74b9d2e8daceda5110ba3995bb13ce4aceac74bf31ebe2b12bbcf1487ae4b",
+        "decoded_duration_seconds": 0.88,
+        "rms": 0.054853
+      },
+      "alignment": "teacher",
+      "normalized_alignment": "teacher"
+    },
+    {
+      "id": "us-teacher-reference",
+      "pair": "us-teacher",
+      "accent": "american",
+      "word": "teacher",
+      "pos": "n.",
+      "variant": "reference",
+      "ipa": "ˈtiːtʃɚ",
+      "group": "american-reference",
+      "voice": "Jessica",
+      "model": "eleven_v4",
+      "seed": 42,
+      "voice_settings": {
+        "stability": 0.5,
+        "speed": 1
+      },
+      "http_status": 200,
+      "audio": {
+        "file": "us-teacher-reference.mp3",
+        "bytes": 16343,
+        "sha256": "1eb2108fb38de876df4783334e01845f3ebd7fa1ed5dc36dd326c1d3b4c99586",
+        "pcm_sha256": "5483f7c5b666ad7dba41ab321041930a8032a403c767f368215604009bae7b22",
+        "decoded_duration_seconds": 0.96,
+        "rms": 0.05052
+      },
+      "alignment": "teacher",
+      "normalized_alignment": "teacher"
+    },
+    {
+      "id": "us-bird-direct",
+      "pair": "us-bird",
+      "accent": "american",
+      "word": "bird",
+      "pos": "n.",
+      "variant": "direct",
+      "ipa": "bɜːrd",
+      "group": "american-direct",
+      "voice": "Jessica",
+      "model": "eleven_v4",
+      "seed": 42,
+      "voice_settings": {
+        "stability": 0.5,
+        "speed": 1
+      },
+      "http_status": 200,
+      "audio": {
+        "file": "us-bird-direct.mp3",
+        "bytes": 18851,
+        "sha256": "b5cd1d7e49f2efafc131abaffc84104850c3e643ebff17466322a726714208cf",
+        "pcm_sha256": "d7d5908ef009b6be65dcf2f42ef341b4429cab7cb71dd40c0b0a829491433f27",
+        "decoded_duration_seconds": 1.12,
+        "rms": 0.060679
+      },
+      "alignment": "bird",
+      "normalized_alignment": "bird"
+    },
+    {
+      "id": "us-bird-reference",
+      "pair": "us-bird",
+      "accent": "american",
+      "word": "bird",
+      "pos": "n.",
+      "variant": "reference",
+      "ipa": "bɝd",
+      "group": "american-reference",
+      "voice": "Jessica",
+      "model": "eleven_v4",
+      "seed": 42,
+      "voice_settings": {
+        "stability": 0.5,
+        "speed": 1
+      },
+      "http_status": 200,
+      "audio": {
+        "file": "us-bird-reference.mp3",
+        "bytes": 15089,
+        "sha256": "87f6d9822af94c18e4583374497840548c95ffbf6a1c0cde0e6fb459564eff68",
+        "pcm_sha256": "799684b40437757c1446a154670f7afe369934ba7e20341cad87487663ff25cb",
+        "decoded_duration_seconds": 0.88,
+        "rms": 0.069437
+      },
+      "alignment": "bird",
+      "normalized_alignment": "bird"
+    },
+    {
+      "id": "uk-relevant-direct",
+      "pair": "uk-relevant",
+      "accent": "british",
+      "word": "relevant",
+      "pos": "adj.",
+      "variant": "direct",
+      "ipa": "ˈreləvənt",
+      "group": "british-direct",
+      "voice": "George",
+      "model": "eleven_v4",
+      "seed": 42,
+      "voice_settings": {
+        "stability": 0.5,
+        "speed": 1
+      },
+      "http_status": 200,
+      "audio": {
+        "file": "uk-relevant-direct.mp3",
+        "bytes": 18851,
+        "sha256": "9c316786e74040fce1974693551a5d489d1e98166ae3164c3f53fe47c3a424f9",
+        "pcm_sha256": "a7407f6dc79b2849733b5fb261e435c4c019b4e720c0710ea04e744abc3ef830",
+        "decoded_duration_seconds": 1.12,
+        "rms": 0.075653
+      },
+      "alignment": "relevant",
+      "normalized_alignment": "relevant"
+    },
+    {
+      "id": "uk-relevant-reference",
+      "pair": "uk-relevant",
+      "accent": "british",
+      "word": "relevant",
+      "pos": "adj.",
+      "variant": "reference",
+      "ipa": "ˈrɛləvənt",
+      "group": "british-reference",
+      "voice": "George",
+      "model": "eleven_v4",
+      "seed": 42,
+      "voice_settings": {
+        "stability": 0.5,
+        "speed": 1
+      },
+      "http_status": 200,
+      "audio": {
+        "file": "uk-relevant-reference.mp3",
+        "bytes": 17597,
+        "sha256": "6c4f84b63a53736fd342bf53b6ab153e59b9f00eebf5457187fe01f77c886aa4",
+        "pcm_sha256": "750b0e26e7305b28bc6ee6dcad815b762bf582fc64af54cdc5daae7a4740611d",
+        "decoded_duration_seconds": 1.04,
+        "rms": 0.084208
+      },
+      "alignment": "relevant",
+      "normalized_alignment": "relevant"
+    },
+    {
+      "id": "uk-expectation-direct",
+      "pair": "uk-expectation",
+      "accent": "british",
+      "word": "expectation",
+      "pos": "n.",
+      "variant": "direct",
+      "ipa": "ˌekspekˈteɪʃən",
+      "group": "british-direct",
+      "voice": "George",
+      "model": "eleven_v4",
+      "seed": 42,
+      "voice_settings": {
+        "stability": 0.5,
+        "speed": 1
+      },
+      "http_status": 200,
+      "audio": {
+        "file": "uk-expectation-direct.mp3",
+        "bytes": 21358,
+        "sha256": "f77f1f375a2a19740bad4395f72185dde81ebc0b95a8173dce1d01eb583229de",
+        "pcm_sha256": "1b5f97587a2e08a7a3b2b5145d80261f69b1895ae048844cbb29eccf320be27c",
+        "decoded_duration_seconds": 1.28,
+        "rms": 0.058057
+      },
+      "alignment": "expectation",
+      "normalized_alignment": "expectation"
+    },
+    {
+      "id": "uk-expectation-reference",
+      "pair": "uk-expectation",
+      "accent": "british",
+      "word": "expectation",
+      "pos": "n.",
+      "variant": "reference",
+      "ipa": "ˌɛkspɛkˈteɪʃən",
+      "group": "british-reference",
+      "voice": "George",
+      "model": "eleven_v4",
+      "seed": 42,
+      "voice_settings": {
+        "stability": 0.5,
+        "speed": 1
+      },
+      "http_status": 200,
+      "audio": {
+        "file": "uk-expectation-reference.mp3",
+        "bytes": 21358,
+        "sha256": "2fc4e10bd0b6407ce38f4d81a9a14291c8678f85cedfc243948167d4d00e033e",
+        "pcm_sha256": "67b500c21fed5f961de3002a8be89fd7934acfdd2aace690e55bc9c3ebce8ea9",
+        "decoded_duration_seconds": 1.28,
+        "rms": 0.061964
+      },
+      "alignment": "expectation",
+      "normalized_alignment": "expectation"
+    },
+    {
+      "id": "british-record-verb-control",
+      "pair": "british-record-control",
+      "accent": "british",
+      "word": "record",
+      "pos": "v.",
+      "variant": "verb_control",
+      "ipa": "rɪˈkɔːd",
+      "group": "british-verb-control",
+      "voice": "George",
+      "model": "eleven_v4",
+      "seed": 42,
+      "voice_settings": {
+        "stability": 0.5,
+        "speed": 1
+      },
+      "http_status": 200,
+      "audio": {
+        "file": "british-record-verb-control.mp3",
+        "bytes": 17597,
+        "sha256": "f9f2f3c837cea58e543e6454ae0a9c7c6febb2feb1df5155ca621678415c96bd",
+        "pcm_sha256": "7a1336d8a7e8f9e19324add25bbde96a9f9cd182bfa49c6e66211e24171a2255",
+        "decoded_duration_seconds": 1.04,
+        "rms": 0.080404
+      },
+      "alignment": "record",
+      "normalized_alignment": "record"
+    },
+    {
+      "id": "american-record-verb-control",
+      "pair": "american-record-control",
+      "accent": "american",
+      "word": "record",
+      "pos": "v.",
+      "variant": "verb_control",
+      "ipa": "rɪˈkɔːrd",
+      "group": "american-verb-control",
+      "voice": "Jessica",
+      "model": "eleven_v4",
+      "seed": 42,
+      "voice_settings": {
+        "stability": 0.5,
+        "speed": 1
+      },
+      "http_status": 200,
+      "audio": {
+        "file": "american-record-verb-control.mp3",
+        "bytes": 17597,
+        "sha256": "7d74484078bc66f5bb7e5133e1bc8839bd026cb9292d5991e1d5131540e6d169",
+        "pcm_sha256": "50df4d25201a5320d593bcc85298482239f7ce51d09f3add40ce8e135f43f3a8",
+        "decoded_duration_seconds": 1.04,
+        "rms": 0.061049
+      },
+      "alignment": "record",
+      "normalized_alignment": "record"
+    }
+  ],
+  "dictionaries": {
+    "british-direct": {
+      "id": "KXwDOGMmBuh0dpgxJnrS",
+      "version_id": "TWwozRibuSz1reIgCwWK",
+      "http_status": 200
+    },
+    "british-reference": {
+      "id": "IdaY8oR17N4Y67v68WXb",
+      "version_id": "KQks4eYiylfsel6dxObD",
+      "http_status": 200
+    },
+    "american-direct": {
+      "id": "h0IKH6wXoRda2W3VjGvM",
+      "version_id": "8tqaZbGIAE51IT0gAuV3",
+      "http_status": 200
+    },
+    "american-reference": {
+      "id": "wAntnWeTlHrfCVSfnwmd",
+      "version_id": "Gs9QQqdCgVBnQo0CPX5y",
+      "http_status": 200
+    },
+    "british-verb-control": {
+      "id": "5AFH8YXsqa3xsDXXtoaK",
+      "version_id": "8bcr2P5dyX6RimgB9vN8",
+      "http_status": 200
+    },
+    "american-verb-control": {
+      "id": "C6iaf9ZvbtRnwcKjqZxO",
+      "version_id": "SQJfqV4UVPFKjJKq8aXI",
+      "http_status": 200
+    }
+  },
+  "comparisons": [
+    {
+      "pair": "uk-record-noun",
+      "first": "uk-record-noun-direct",
+      "second": "uk-record-noun-reference",
+      "pcm_identical": false,
+      "peak_normalized_correlation": 0.426215,
+      "lag_seconds": -0.02367,
+      "first_duration_seconds": 0.96,
+      "second_duration_seconds": 1.04
+    },
+    {
+      "pair": "us-record-noun",
+      "first": "us-record-noun-direct",
+      "second": "us-record-noun-reference",
+      "pcm_identical": false,
+      "peak_normalized_correlation": 0.333607,
+      "lag_seconds": -0.00125,
+      "first_duration_seconds": 0.96,
+      "second_duration_seconds": 0.88
+    },
+    {
+      "pair": "us-teacher",
+      "first": "us-teacher-direct",
+      "second": "us-teacher-reference",
+      "pcm_identical": false,
+      "peak_normalized_correlation": 0.286867,
+      "lag_seconds": -0.00033,
+      "first_duration_seconds": 0.88,
+      "second_duration_seconds": 0.96
+    },
+    {
+      "pair": "us-bird",
+      "first": "us-bird-direct",
+      "second": "us-bird-reference",
+      "pcm_identical": false,
+      "peak_normalized_correlation": 0.248471,
+      "lag_seconds": 0.13987,
+      "first_duration_seconds": 1.12,
+      "second_duration_seconds": 0.88
+    },
+    {
+      "pair": "uk-relevant",
+      "first": "uk-relevant-direct",
+      "second": "uk-relevant-reference",
+      "pcm_identical": false,
+      "peak_normalized_correlation": 0.364686,
+      "lag_seconds": 0.09429,
+      "first_duration_seconds": 1.12,
+      "second_duration_seconds": 1.04
+    },
+    {
+      "pair": "uk-expectation",
+      "first": "uk-expectation-direct",
+      "second": "uk-expectation-reference",
+      "pcm_identical": false,
+      "peak_normalized_correlation": 0.315687,
+      "lag_seconds": -0.01038,
+      "first_duration_seconds": 1.28,
+      "second_duration_seconds": 1.28
+    },
+    {
+      "pair": "uk-record-noun-vs-verb",
+      "first": "uk-record-noun-direct",
+      "second": "british-record-verb-control",
+      "pcm_identical": false,
+      "peak_normalized_correlation": 0.144313,
+      "lag_seconds": -0.08846,
+      "first_duration_seconds": 0.96,
+      "second_duration_seconds": 1.04
+    },
+    {
+      "pair": "us-record-noun-vs-verb",
+      "first": "us-record-noun-direct",
+      "second": "american-record-verb-control",
+      "pcm_identical": false,
+      "peak_normalized_correlation": 0.123407,
+      "lag_seconds": -0.06012,
+      "first_duration_seconds": 0.96,
+      "second_duration_seconds": 1.04
+    }
+  ],
+  "repeat_controls": [
+    {
+      "id": "uk-record-noun-direct-repeat",
+      "repeat_of": "uk-record-noun-direct",
+      "http_status": 200,
+      "audio": {
+        "file": "uk-record-noun-direct-repeat.mp3",
+        "bytes": 16343,
+        "sha256": "fe9fb8f70a20983cb2cc36558292e25b3e83a79f8f7c2bccdef67c1dd96c3aef"
+      },
+      "pcm_identical_to_first": false,
+      "first_duration_seconds": 0.96,
+      "repeat_duration_seconds": 0.96
+    },
+    {
+      "id": "us-bird-direct-repeat",
+      "repeat_of": "us-bird-direct",
+      "http_status": 200,
+      "audio": {
+        "file": "us-bird-direct-repeat.mp3",
+        "bytes": 18851,
+        "sha256": "1ad09e065b30fbbcf5eb3a4192c568e143ba79380920cd2118490bb166794b45"
+      },
+      "pcm_identical_to_first": false,
+      "first_duration_seconds": 1.12,
+      "repeat_duration_seconds": 1.12
+    }
+  ],
+  "listening_tracks": [
+    {
+      "accent": "british",
+      "title": "英音George",
+      "file": "英音George-先当前后对照.mp3",
+      "order": [
+        "uk-record-noun-direct",
+        "uk-record-noun-reference",
+        "uk-relevant-direct",
+        "uk-relevant-reference",
+        "uk-expectation-direct",
+        "uk-expectation-reference",
+        "uk-record-noun-direct",
+        "british-record-verb-control"
+      ],
+      "silence_between_seconds": 0.4,
+      "sha256": "54b375db11344651f317596316bbe07c752ddb60a86c8edeb5c8f1fbf64da2ae"
+    },
+    {
+      "accent": "american",
+      "title": "美音Jessica",
+      "file": "美音Jessica-先当前后对照.mp3",
+      "order": [
+        "us-record-noun-direct",
+        "us-record-noun-reference",
+        "us-teacher-direct",
+        "us-teacher-reference",
+        "us-bird-direct",
+        "us-bird-reference",
+        "us-record-noun-direct",
+        "american-record-verb-control"
+      ],
+      "silence_between_seconds": 0.4,
+      "sha256": "5b852e5cc7bf411ef7bb7198423a2f70532a98232f4efedcac704600c4aeace7"
+    }
+  ]
+}

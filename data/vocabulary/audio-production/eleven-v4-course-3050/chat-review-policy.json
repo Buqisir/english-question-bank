@@ -1,0 +1,17 @@
+{
+  "kind": "audio-qa-chat-policy-v1",
+  "batchId": "eleven-v4-course-3050-a2bf5c666ffe",
+  "completedThrough": 2430,
+  "mode": "report-rejections-for-completed-batch",
+  "rule": "整批听完反馈不合格编号时，该批未列出的记为通过；明确只反馈部分或未听完时，其余保持待审核。",
+  "partialCurrentRange": [
+    2431,
+    2630
+  ],
+  "sourceReceipt": "chat-review-receipts/completed-0001-0530-owner-clarification.json",
+  "updatedAt": "2026-12-16T11:09:22.260048+00:00",
+  "lastCompletedReceipt": "chat-review-receipts/completed-2231-2430-owner-list.json",
+  "lastReviewCorrectionReceipt": "chat-review-receipts/additional-rejected-0681-0830-owner-list.json",
+  "completionUnit": "preview-page-unless-whole-batch-confirmed",
+  "splitPageRule": "反馈编号只涉及一个预览页时，仅结算该页，其他预览页保持待审核。明确整批听完时才结算整批。"
+}

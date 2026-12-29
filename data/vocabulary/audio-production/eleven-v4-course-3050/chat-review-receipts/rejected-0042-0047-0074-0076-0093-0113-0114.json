@@ -1,0 +1,62 @@
+{
+  "kind": "owner-chat-qa-receipt-v1",
+  "ownerInstruction": "42 much 美音、47 will 英音、74 her 美音、76 she 美音、93 or 英音、113 year 英音、114 year 美音不合格；下一批一次 200 个。",
+  "positions": [
+    42,
+    47,
+    74,
+    76,
+    93,
+    113,
+    114
+  ],
+  "decisions": {
+    "schemaVersion": "audio-qa-decisions-v1",
+    "batchId": "eleven-v4-course-3050-a2bf5c666ffe",
+    "sourceSha256": "a2bf5c666ffeecdd283f5c79754fbe3257e0533b4981f0d741c2cea3938cdfcd",
+    "decisions": {
+      "24abf0e521bda253d6b0c6042d1b609273efc0ad358f1b51500dec7c9e283cdb": {
+        "status": "rejected",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "9c998e58050c9c4710ce2c4ebcd50184a3299ea24408343a7821765bed6a73a8"
+      },
+      "4d1d4eb652d7be2f3fd1c26e09e6f0a4b9fbc23ad5b53b3e1fe6a6e021866304": {
+        "status": "rejected",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "6f5fa1597990b621915432c26d5bc4f70888cc3ca36484978287821d64109192"
+      },
+      "5646e290d07efffe1b0f4d16f3dcc5f26f95d855ff3214284dcb252cecdd0e4f": {
+        "status": "rejected",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "95df43b51312dca566504ef92deac5aacd17a4ed3a977355d30cbab98dece997"
+      },
+      "66e1cc1a802619f467b9010a12a297bcc831b0cbfa1ade10a4b70a980315dece": {
+        "status": "rejected",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "5c707c934b02dc12b9182cf39f77c146cabe18a99727099b3b21bd9df67077c3"
+      },
+      "baf1659bf9ead750793c62854c815b12eb2db306868682c4ad14cdda373f2293": {
+        "status": "rejected",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "1b3cc74958d32c80a41deb459571040d61041ef261cce1d5cfcdd216710a6c9b"
+      },
+      "96af39b940356802e2ec5706ee51a9c680ec9144b52432f656baf3b9d1e98e5d": {
+        "status": "rejected",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "661c27bbd88a586c9f28ccf19565cbfbf571a147d25d7cdcad2dc2413fb796e7"
+      },
+      "9d742614f080cd0da389b861f355895305e1f0f59af97bc110fccbab2805ca50": {
+        "status": "rejected",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "cccdb700a56a6c367d2577ce8285db4b07040bf3c449ac13b4153bbc800713a9"
+      }
+    }
+  }
+}

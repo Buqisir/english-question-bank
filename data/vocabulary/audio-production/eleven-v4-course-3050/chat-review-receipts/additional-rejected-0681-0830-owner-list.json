@@ -1,0 +1,102 @@
+{
+  "kind": "owner-chat-qa-receipt-v1",
+  "ownerMessage": "689 690 691 693 714 715 716 720 738 744 794 805 不合格",
+  "scopeRange": [
+    681,
+    830
+  ],
+  "rejectedPositions": [
+    689,
+    690,
+    691,
+    693,
+    714,
+    715,
+    716,
+    720,
+    738,
+    744,
+    794,
+    805
+  ],
+  "interpretation": "Additional explicit rejections override the previous inferred approvals. Preserve all prior explicit rejections.",
+  "decisions": {
+    "schemaVersion": "audio-qa-decisions-v1",
+    "batchId": "eleven-v4-course-3050-a2bf5c666ffe",
+    "sourceSha256": "a2bf5c666ffeecdd283f5c79754fbe3257e0533b4981f0d741c2cea3938cdfcd",
+    "decisions": {
+      "6b1bc539bbdfb1243cab7bb8b553c707e67281984df4a8dec8d5918a4aab70b8": {
+        "status": "rejected",
+        "note": "",
+        "baseRevision": 1,
+        "audioSha256": "e0a9814e3c1c09fc4e5b161f66c8944341ea910b14eb1e5539e2545283fbcf9d"
+      },
+      "fe97d5fe0329ffc848aeee5c066d8ca771d4c812af0d43e0ffbd6efe9688f511": {
+        "status": "rejected",
+        "note": "",
+        "baseRevision": 1,
+        "audioSha256": "066092c31513c43e6fa71437269e31f318c67cf8f34cf63a6e67042a5720c552"
+      },
+      "6ad12ab112377ad314d534e4baf1b673cb02c4d16e2d1821461904a23e36171d": {
+        "status": "rejected",
+        "note": "",
+        "baseRevision": 1,
+        "audioSha256": "06c45647c0caf74a9b6024bfa74b0f62f52147e3b37c56683063cf993935e20b"
+      },
+      "0e74e02d7d6c1ee130d30e26f160a5f2a7736c5a781617f496be1c0a4cfa3a34": {
+        "status": "rejected",
+        "note": "",
+        "baseRevision": 1,
+        "audioSha256": "9f25393087774e3f9e227c736fec9832e39f337ac877810fac91003d5d019988"
+      },
+      "abd7b00e5d68d5bd41a95444556261e695086b607c514cbed331a326e3f708f9": {
+        "status": "rejected",
+        "note": "",
+        "baseRevision": 1,
+        "audioSha256": "318742225a6e27851dedcdbb204d3e0b956f7e1b3444ecc09a66ba67cfd9d777"
+      },
+      "250908ee789aa2ee94ed86ceaeeb561ef9e96969fe0e0b46fb40783d6bb8dff8": {
+        "status": "rejected",
+        "note": "",
+        "baseRevision": 1,
+        "audioSha256": "9c7f029611057d6780a50845da2ee8cbf52c16ca71245238bfd8612bf7018dde"
+      },
+      "715fe11da0d5ed1abe076fa3e06b77a475e62279d2149542ef101a11ca0f5c9c": {
+        "status": "rejected",
+        "note": "",
+        "baseRevision": 1,
+        "audioSha256": "09ac677f5cfed337709ae3a38e42ede5afbf62d79b0e6f0a3a9d9ed9a3d0471c"
+      },
+      "c5c3f606d23c177d0618f284b5d3ce49f69e55ef8716599051f41f0dd2ebfdd3": {
+        "status": "rejected",
+        "note": "",
+        "baseRevision": 1,
+        "audioSha256": "f5a1e1a297734598388c78058eb93862544c7143255e7dfc9df1258113b8fcd5"
+      },
+      "2fa06599adc8504614afc80a1db43546d75885896c9f9c2b241be43f789b2022": {
+        "status": "rejected",
+        "note": "",
+        "baseRevision": 1,
+        "audioSha256": "e13aaef8a691eb6e6ff269d6418c818083ca101a9cae0472db83c041f4391419"
+      },
+      "1dbeeb6500dbb2ccbb9eebf5a084d8b6a54da5f944af8ed767f242485b940278": {
+        "status": "rejected",
+        "note": "",
+        "baseRevision": 1,
+        "audioSha256": "5ae6afe1224845b581ffe2afeb8a741bc8dd1cc04c03c2d5097952f6cc17f0d2"
+      },
+      "755402d1bec4c393162531d3b344f5146c1d37faa894c4c8391f80c283c9197a": {
+        "status": "rejected",
+        "note": "",
+        "baseRevision": 1,
+        "audioSha256": "5ba7ffa7165303e011def6cf4d9ada988178e89a13c844669762b36b712844be"
+      },
+      "0ccddd276df70a4e96d75076b759e96d2cc9e56bc0292ce7674416e5616ce233": {
+        "status": "rejected",
+        "note": "",
+        "baseRevision": 1,
+        "audioSha256": "99816ea3de11a5a02ff82497c834aa96d35b7c06465ec65deea9cc10a31327e1"
+      }
+    }
+  }
+}

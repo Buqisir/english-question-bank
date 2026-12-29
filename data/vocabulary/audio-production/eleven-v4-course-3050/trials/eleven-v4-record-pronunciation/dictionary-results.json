@@ -1,0 +1,110 @@
+[
+  {
+    "name": "UK-George-noun",
+    "stage": "tts",
+    "http": "200",
+    "ipa": "ˈrɛkɔːd",
+    "dictionary_id": "zQOpziXVQuVqkPYynAlG",
+    "dictionary_version_id": "KrCy4uNaDKuHz1VEg2f4",
+    "has_audio": true,
+    "alignment": "record",
+    "normalized_alignment": "record",
+    "bytes": 17597,
+    "sha256": "6dcc37eaf5c8d39a4cf571a0f2f98e5ede3583f2a7d9f97ec182db6ec09a4b42",
+    "audio_info": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "mp3",
+          "sample_rate": "44100",
+          "channels": 1
+        }
+      ],
+      "format": {
+        "duration": "1.071020"
+      }
+    }
+  },
+  {
+    "name": "UK-George-verb",
+    "stage": "tts",
+    "http": "200",
+    "ipa": "rɪˈkɔːd",
+    "dictionary_id": "fyCxhbBvAKEMSAC2jzAn",
+    "dictionary_version_id": "PnoepCe6scANfArIK2qt",
+    "has_audio": true,
+    "alignment": "record",
+    "normalized_alignment": "record",
+    "bytes": 17597,
+    "sha256": "acc1079bf1e7195b06a19963d458a8a3678218e49c4c7f3343fbe3e38d0a158a",
+    "audio_info": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "mp3",
+          "sample_rate": "44100",
+          "channels": 1
+        }
+      ],
+      "format": {
+        "duration": "1.071020"
+      }
+    }
+  },
+  {
+    "name": "US-Jessica-noun",
+    "stage": "tts",
+    "http": "200",
+    "ipa": "ˈrɛkɚd",
+    "dictionary_id": "hZsUtNSO7k4iOmOEe4Yq",
+    "dictionary_version_id": "c37chWGepRFyb4rQtNry",
+    "has_audio": true,
+    "alignment": "record",
+    "normalized_alignment": "record",
+    "bytes": 15089,
+    "sha256": "622deba91f01ba65f66186597e47455450cf71a4977d9ae4461e1c40b2e0fc06",
+    "audio_info": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "mp3",
+          "sample_rate": "44100",
+          "channels": 1
+        }
+      ],
+      "format": {
+        "duration": "0.914286"
+      }
+    }
+  },
+  {
+    "name": "US-Jessica-verb",
+    "stage": "tts",
+    "http": "200",
+    "ipa": "rɪˈkɔːrd",
+    "dictionary_id": "kTYhvPXiRN4X2D0xlkrq",
+    "dictionary_version_id": "pZOuZs17yTn3k3ExWT8r",
+    "has_audio": true,
+    "alignment": "record",
+    "normalized_alignment": "record",
+    "bytes": 17597,
+    "sha256": "387bedc43714674f9f8f222b18e400f7792c4cea604aae38ed7be2faf53889b3",
+    "audio_info": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "mp3",
+          "sample_rate": "44100",
+          "channels": 1
+        }
+      ],
+      "format": {
+        "duration": "1.071020"
+      }
+    }
+  }
+]

@@ -1,0 +1,14 @@
+{
+  "recorded_at": "2026-10-19T15:15:39.098784+00:00",
+  "user_feedback": "没区别，几乎没区别。",
+  "decision": "Use the current teaching IPA directly in ElevenLabs IPA pronunciation dictionary rules; no phonetic notation conversion layer.",
+  "scope": "Owner audition of the six A/B comparisons and supplied record stress samples; working choice for the current vocabulary plan, not per-word audio acceptance.",
+  "model": "eleven_v4",
+  "voices": {
+    "british": "George",
+    "american": "Jessica"
+  },
+  "transport_format": "Remove only the display delimiters /.../; retain the IPA body exactly, including stress and length marks.",
+  "heteronyms": "Choose the existing course-specific pronunciation branch before each request; different pronunciations remain separate.",
+  "new_audio_generated_this_update": 0
+}

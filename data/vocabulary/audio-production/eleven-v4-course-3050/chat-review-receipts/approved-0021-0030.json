@@ -1,0 +1,72 @@
+{
+  "kind": "owner-chat-qa-receipt-v1",
+  "ownerMessage": "没问题，下一批，然后一批来100个。你要记录好哦。",
+  "scope": "第 3 批，第 21—30 条",
+  "decisions": {
+    "schemaVersion": "audio-qa-decisions-v1",
+    "batchId": "eleven-v4-course-3050-a2bf5c666ffe",
+    "sourceSha256": "a2bf5c666ffeecdd283f5c79754fbe3257e0533b4981f0d741c2cea3938cdfcd",
+    "decisions": {
+      "8928779d6fd5b367838ef0b7a3f2f8c8df62929e10eb7cde5955f2db51d20b24": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "3b1915ee6216bd7f9c58c1ea78a6729538828800b991e312794ca517a2434a3a"
+      },
+      "0416ed4c0fa14705dc70ebbce4f87f8020dacb9faea49386c39115071d862ca5": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "157b9dcf22a0e94bc8373fb53925869da0ff7dbe6a724b6dcc6303360027e3d8"
+      },
+      "71aea5ee96a6d12ae9522c305147ff9077176e1a4e8b4a038e47a163aa90994e": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "5d43c0ef8783462a8db5a633a14e351817bbb77da5062ab493659d8d4ac38a2c"
+      },
+      "7cd5e734958f5b5daf75c6e520b67633085dd580fa7a9e0b8bb90a8f34a466a2": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "7afa314c0e124c5824b5a085563478bea1a96cc924655b031b0b14c05f04b722"
+      },
+      "4ad4f2fcbd67575480e1c646c053dbcf27d9fed045a2886d996df6ee3e8551ea": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "d793ded2e1d69eadcc2715efc216afa75325c2ce6f2529a857907105b9175eac"
+      },
+      "b4acf74fe7ab3468f2a97c6d48abd9d5183df3700282cbdf747328c0e2d72d61": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "3f6d8305fb757d3f26ef759f462ee764463dc909745527cb697c25dea8b1d251"
+      },
+      "42cd0b410e6fc2aaa2fa6cfd620e9848edaa049dab15b2c33b57dc09e704f8ec": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "64e925146b514ab175a0d31db04ef63e2aa780db029394145b1738a7f3849fe1"
+      },
+      "2f52d1648a3b3f377400d2186968366f65db72a5c75b217c05f6a69106767e2d": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "f30fc58f4a3c733e1f75df7b525c829ad921d6c830d647d1f0cdf2225bf63a4f"
+      },
+      "b4d6d4170ec0172e89608439feb7bbfc582553f0eb69db906d853cd977036f34": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "8a97f006aa2709f562e410636d767f291eb2cdaaf691a6f64fbf7036e442f2da"
+      },
+      "ce7b920d917c6e7988db3ba75697015f298116be271749dc7711ac9e0464e8b3": {
+        "status": "approved",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "055bcd30f2886c46610882dbc0f97dc8704a0447c7c5e47902576a0e08144346"
+      }
+    }
+  }
+}

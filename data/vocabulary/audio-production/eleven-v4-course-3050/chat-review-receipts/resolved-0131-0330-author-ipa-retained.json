@@ -1,0 +1,153 @@
+{
+  "kind": "owner-chat-qa-resolution-v1",
+  "sourceFlags": "flagged-0131-0330-author-question.json",
+  "ownerFollowup": "那就`/ˈɔːθər/`吧，那我们现在进度咋样了？",
+  "rejectedPositions": [
+    139,
+    140,
+    156,
+    157,
+    169,
+    171,
+    193,
+    200,
+    231,
+    276,
+    293,
+    294,
+    297,
+    301,
+    310,
+    313,
+    314,
+    317,
+    321
+  ],
+  "authorResolution": {
+    "position": 226,
+    "ipa": "/ˈɔːθər/",
+    "decision": "retain-ipa",
+    "audioReviewDecision": null
+  },
+  "decisions": {
+    "schemaVersion": "audio-qa-decisions-v1",
+    "batchId": "eleven-v4-course-3050-a2bf5c666ffe",
+    "sourceSha256": "a2bf5c666ffeecdd283f5c79754fbe3257e0533b4981f0d741c2cea3938cdfcd",
+    "decisions": {
+      "c8897e0beb4f123d74bc36a614b48f16d2ed34381d94c9f2b2f6f678e4b90867": {
+        "status": "rejected",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "d7bc938859a70795bdc6af4bb92398f93fd33fb4ea82c3058f89cb0862f2304e"
+      },
+      "776280e93d5c67db78eb3ebb5185ef0b27cfe0eae5010bbf4e3b31db098a294e": {
+        "status": "rejected",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "268f4d9a88b94f5a282449a921c7ea534eb4fd75e60178a1eab80a5874c62e40"
+      },
+      "fd0802e26a04be924706bb42371d2471f52d36a4fd30b0f0fd6505cae0fc48f5": {
+        "status": "rejected",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "43144f76e5db5f3e827fedbeeb251d16daf3152fd35aec31f03205b7c86148e4"
+      },
+      "3f8e7797816f5bd7165b9ae67d6afe26522f868a0ae8fb32bee2797db100acb7": {
+        "status": "rejected",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "1b7d599cea28f7377ef00761534fe1f0ee78dfc2bdb68b8e8d3e6890748aecb9"
+      },
+      "d77835d71cc39369fb1a5eade9d93d26fbeac49d55c37bf06de6c4a443ccafd2": {
+        "status": "rejected",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "0f0edd8ace819eb13684f3f5c22ebada621b1407e972bc39dbc7859effbe52f6"
+      },
+      "9ae7f75e90f56768e65657987fad8ba981f873158b957f7b78970c2839bca134": {
+        "status": "rejected",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "0b4fab8b737564e8bc8a66be2eb712292b6e73759d23eef98d332d1e5e6ee8f9"
+      },
+      "2e4ccc52a931e81a6d13896f6645a6426036b25ef30a4988cf7a80b8970b84e1": {
+        "status": "rejected",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "2441c8568aa10da4617f9776a0cc93840639e2b0fe6a554be8eaa9b69caa4b7a"
+      },
+      "1064b09c2b7f1c9d7635bb6fd01078fe98e32aee92e8550c1d2b45fd84513edd": {
+        "status": "rejected",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "d89cfd091ac79e3d03a48c2d9451b738b6e837991a7ee30a1d2f52648a8b7947"
+      },
+      "3bf77ed7a12eb0ed8b7ca54450cb854beeead3c5798841625e21b72e0b83dc41": {
+        "status": "rejected",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "2fa4b361e6138a8c7479604f0aee9cbf0d5c79b6c88ea2838d8eecc36c02330b"
+      },
+      "34eff6dce25c514c48343aa0b640b0f9bb8234bf608ed3f34fd61ccbf6e27606": {
+        "status": "rejected",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "ceb9451610272e207bc6c994ab98a39458ac26b6fd1f240c653b190b11ede6ab"
+      },
+      "188bdaa73c7f4ba64742f17b2f5588091e166366d37fccb5a0ceeeb355662874": {
+        "status": "rejected",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "0ab39539901b29d69a778bd792ee4c221f57b97541bd7fa5dfec3064df3f68f4"
+      },
+      "3ae09711a099ee60e82399319fdb13cdf1b2451857869d77b423777945ede4ca": {
+        "status": "rejected",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "65489cf269143fc8bac441fc719105299f4d88e19f61552a2b1c8e2c9da450b7"
+      },
+      "4550d576506057991aaf37e8b1cf539775517b5913b8787d50110a9371f0ab6d": {
+        "status": "rejected",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "2d23aae0fb9ad8604c77f188fd8c09416a485eac33c7b9afe75319fe398ab7f3"
+      },
+      "311a556814dd8ea2b9715c5fde137cc0e713c35bfdd23f9dda63ffe47b246d7c": {
+        "status": "rejected",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "9963ddd4a1cd85f5d15a178dad3f99816922a315e289754c45f3c413c2d76020"
+      },
+      "0c366b818a73c50be0d1f5edaeb796e4bbda030222ee6b99270888f5a4690a12": {
+        "status": "rejected",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "b9a9ef9c0dfbb04e043dd82ce960c603b8de2e2c38448fd0616f9145d9408bd0"
+      },
+      "9962b230b35d99d8d2b00b398ce391fb155a8a552657cdbac2003bf1ae436b09": {
+        "status": "rejected",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "3395b9c578d55bef1799a2efa889bf06c8be47d23bfa5902677edc223d86d375"
+      },
+      "a0585b4c511a2547ecd2a9a433df443818e97f8c3fcf4988d3a52f01bb38eeaf": {
+        "status": "rejected",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "56eedbd3623eb396968127d0f2dc5fc78bdb27f7835ee00d80e24fe05495ebc3"
+      },
+      "265e954a55f3749917f432ed71b36ea63e77d2a02f2f4ca2e10ecc40716cbe8d": {
+        "status": "rejected",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "1898c2d2b17a41abf0ae0f03b635ac0640a2ca9fcac582fb2c61254a9a69744e"
+      },
+      "daca3c1fea47485ced4634a667935cda87830ee7d316b71d7ed52bfbbdc1a196": {
+        "status": "rejected",
+        "note": "",
+        "baseRevision": 0,
+        "audioSha256": "9b75f75295260b675758fc4ea6fb4d6f12e8fa5bedc589dac420ffe1cc955560"
+      }
+    }
+  }
+}

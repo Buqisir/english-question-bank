@@ -1,0 +1,77 @@
+{
+  "kind": "audio-qa-chat-progress-v1",
+  "batchId": "eleven-v4-course-3050-a2bf5c666ffe",
+  "batchSize": 200,
+  "currentBatchNumber": 16,
+  "currentRange": [
+    2431,
+    2630
+  ],
+  "nextStart": 2631,
+  "counts": {
+    "approved": 2212,
+    "pending": 3802,
+    "rejected": 218
+  },
+  "earlierPendingPositions": [],
+  "updatedAt": "2026-12-16T11:09:22.260048+00:00",
+  "authorIpaResolution": {
+    "position": 226,
+    "ipa": "/ˈɔːθər/",
+    "state": "retained",
+    "audioStatus": "approved"
+  },
+  "lastRejectedPositions": [
+    2242,
+    2255,
+    2256,
+    2260,
+    2273,
+    2274,
+    2279,
+    2280,
+    2283,
+    2284,
+    2300,
+    2347,
+    2348,
+    2353,
+    2356,
+    2386,
+    2389,
+    2394,
+    2395,
+    2405,
+    2406,
+    2408,
+    2411,
+    2427,
+    2428
+  ],
+  "previewParts": [
+    {
+      "page": "/workspace/english-question-bank/.scratch/vocabulary-audio-qa-chat/QA-2431-2630.html",
+      "range": [
+        2431,
+        2630
+      ],
+      "clips": 200,
+      "bytes": 4660009
+    }
+  ],
+  "completedThrough": 2430,
+  "reviewPolicyFile": "chat-review-policy.json",
+  "currentBatchStatus": "pending",
+  "currentBatchRejectedPositions": [],
+  "previousPreviewIssue": {
+    "page": "/workspace/english-question-bank/.scratch/vocabulary-audio-qa-chat/QA-0531-0830.html",
+    "ownerReported": "侧边栏显示异常",
+    "originalBytes": 7010925,
+    "cause": "unconfirmed",
+    "workaround": "split into two previews retaining original audio and numbering"
+  },
+  "remainingCurrentRange": [
+    2431,
+    2630
+  ]
+}
