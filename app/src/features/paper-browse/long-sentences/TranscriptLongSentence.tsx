@@ -19,9 +19,9 @@ export type TranscriptLongSentences = {
   onGone: (id: string) => void
 }
 
-/** 句尾的空位，放在整句按钮的最后。 */
+/** 句尾的空位，放在整句按钮的最后。不换行空格把它和最后一个词粘住：放不下就一起换行；光有内边距会伸出录音稿的框，被切掉。 */
 export function TranscriptLongSentenceTail() {
-  return <span className="long-sentence-tail" />
+  return <span className="long-sentence-tail">{'\u00a0'}</span>
 }
 
 export function TranscriptLongSentenceMark({ sentence, long }: { sentence: LongSentence; long: TranscriptLongSentences }) {
