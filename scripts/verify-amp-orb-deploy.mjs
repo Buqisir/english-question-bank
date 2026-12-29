@@ -5860,6 +5860,9 @@ const OWN_DATABASE_FILE_MODULES = new Set([
   // Proper-noun marks: one more table in the same otter.sqlite (BUB-564). Old code ignores it; a batch is
   // undone by its ruleVersion, and a snapshot is taken by hand before each write.
   'server/paper-dictionary/nameMarks.mjs',
+  // Entry switches: the undo log in the same otter.sqlite (BUB-401). Old code ignores it; a batch is undone by its
+  // ruleVersion, and a snapshot is taken by hand before the push and before each write.
+  'server/paper-dictionary/senseSwitch.mjs',
   // Paste-a-passage source finder (passage-locate.sqlite, F1): a sidecar rebuilt from published papers.
   'server/search/passageLocateIndex.mjs',
 ])
