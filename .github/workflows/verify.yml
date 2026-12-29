@@ -41,10 +41,17 @@ jobs:
       matrix:
         shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
     steps:
-      - uses: actions/checkout@v4
-        # Normally seconds, at most 86 s. On 2026-12-28 one hung for 35 minutes and held main.
-        timeout-minutes: 10
-        with:
+      - &download_code
+        name: Download the code
+        id: download
+        # 2026-11-29..12-29, 11,631 downloads: median 37 s, 99% within 104 s, and since 12-12
+        # at most 192 s. About ten (all since 12-25) hung in git fetch, up to an hour. So stop
+        # early and download once more; this is the only step whose failure is forgiven, and
+        # the second download below is red like any other step (BUB-771).
+        continue-on-error: true
+        timeout-minutes: 3
+        uses: actions/checkout@v4
+        with: &download_options
           fetch-depth: ${{ github.event_name != 'pull_request' && 1 || 0 }}
           # PRs need full commit history for ancestry checks, not every historical
           # file: a blobless clone fetches file contents only for what is checked out.
@@ -52,6 +59,12 @@ jobs:
           # repository being public.
           filter: ${{ github.event_name == 'pull_request' && 'blob:none' || '' }}
           persist-credentials: false
+      - &download_code_again
+        name: Download the code again after a failure
+        if: ${{ steps.download.outcome == 'failure' }}
+        timeout-minutes: 5
+        uses: actions/checkout@v4
+        with: *download_options
       - uses: actions/setup-node@v4
         with:
           node-version: 24.22.3
@@ -275,17 +288,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
-        # Normally seconds, at most 86 s. On 2026-12-28 one hung for 35 minutes and held main.
-        timeout-minutes: 10
-        with:
-          fetch-depth: ${{ github.event_name != 'pull_request' && 1 || 0 }}
-          # PRs need full commit history for ancestry checks, not every historical
-          # file: a blobless clone fetches file contents only for what is checked out.
-          # Missing blobs are fetched on demand without credentials: this relies on the
-          # repository being public.
-          filter: ${{ github.event_name == 'pull_request' && 'blob:none' || '' }}
-          persist-credentials: false
+      - *download_code
+      - *download_code_again
       - uses: actions/setup-node@v4
         with:
           node-version: 24.22.3
@@ -328,17 +332,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
-        # Normally seconds, at most 86 s. On 2026-12-28 one hung for 35 minutes and held main.
-        timeout-minutes: 10
-        with:
-          fetch-depth: ${{ github.event_name != 'pull_request' && 1 || 0 }}
-          # PRs need full commit history for ancestry checks, not every historical
-          # file: a blobless clone fetches file contents only for what is checked out.
-          # Missing blobs are fetched on demand without credentials: this relies on the
-          # repository being public.
-          filter: ${{ github.event_name == 'pull_request' && 'blob:none' || '' }}
-          persist-credentials: false
+      - *download_code
+      - *download_code_again
       - uses: actions/setup-node@v4
         with:
           node-version: 24.22.3
@@ -382,17 +377,8 @@ jobs:
       matrix:
         shard: [1, 2, 3, 4]
     steps:
-      - uses: actions/checkout@v4
-        # Normally seconds, at most 86 s. On 2026-12-28 one hung for 35 minutes and held main.
-        timeout-minutes: 10
-        with:
-          fetch-depth: ${{ github.event_name != 'pull_request' && 1 || 0 }}
-          # PRs need full commit history for ancestry checks, not every historical
-          # file: a blobless clone fetches file contents only for what is checked out.
-          # Missing blobs are fetched on demand without credentials: this relies on the
-          # repository being public.
-          filter: ${{ github.event_name == 'pull_request' && 'blob:none' || '' }}
-          persist-credentials: false
+      - *download_code
+      - *download_code_again
       - uses: actions/setup-node@v4
         with:
           node-version: 24.22.3

@@ -19,13 +19,23 @@ jobs:
   rollback:
     if: github.ref == 'refs/heads/main' && inputs.confirmation == 'ROLLBACK'
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 18
     environment: production
     steps:
-      - uses: actions/checkout@v4
-        with:
+      - name: Download the code
+        id: download
+        # A hung download stops early and runs once more; twice is red (BUB-771, see verify.yml).
+        continue-on-error: true
+        timeout-minutes: 3
+        uses: actions/checkout@v4
+        with: &download_options
           ref: main
           persist-credentials: false
+      - name: Download the code again after a failure
+        if: ${{ steps.download.outcome == 'failure' }}
+        timeout-minutes: 5
+        uses: actions/checkout@v4
+        with: *download_options
       - uses: actions/setup-node@v4
         with:
           node-version: 24.22.3

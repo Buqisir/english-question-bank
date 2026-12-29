@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { classifyActionsChanges, planPullRequest, parseRiskAdvice, applyAgentChoice } from './ci-pr-plan.mjs'
@@ -209,7 +209,36 @@ for (const [lane, workers] of [['verify', verifyJobs], ['e2e', renderJobs]]) {
   }
 }
 for (const worker of seamsJobs) assert(!worker.includes('verify:all'), 'fixed seams do not repeat pack preflight or scripts')
-assert(!/continue-on-error:/.test(workflow), 'failures remain failures')
+// BUB-771: a download of the code that hangs or fails is tried once more. Only that first
+// download may fail without turning the job red; every check keeps its own result.
+// Each file is read without the download pairs, so nothing else can carry the exemption.
+const downloadPair = new RegExp([
+  '(?<=^    steps:\\n)      - (?:&download_code\\n        )?name: Download the code\\n        id: download\\n(?:        #.*\\n)*',
+  '        continue-on-error: true\\n        timeout-minutes: 3\\n        uses: actions/checkout@v4\\n',
+  '        with: &download_options\\n(?:          .*\\n)+',
+  '      - (?:&download_code_again\\n        )?name: Download the code again after a failure\\n',
+  "        if: \\$\\{\\{ steps\\.download\\.outcome == 'failure' \\}\\}\\n        timeout-minutes: 5\\n",
+  '        uses: actions/checkout@v4\\n        with: \\*download_options\\n(?=      - )',
+].join(''), 'gmu')
+const repeatedDownload = /(?<=^    steps:\n)      - \*download_code\n      - \*download_code_again\n(?=      - )/gmu
+const withoutDownloads = source => source.replace(downloadPair, '').replace(repeatedDownload, '')
+const downloadProblem = source => /^.*(?:continue-on-error|actions\/checkout@|download_code|download_options|id: download$|steps\.download\b).*$/mu.exec(withoutDownloads(source))?.[0]
+const workflowsDir = new URL('../.github/workflows/', import.meta.url)
+for (const file of readdirSync(workflowsDir).filter(name => /\.ya?ml$/u.test(name))) {
+  const source = readFileSync(new URL(file, workflowsDir), 'utf8')
+  assert.equal(downloadProblem(source), undefined, `${file}: a download is one 3-minute try and one 5-minute retry at the start of the job, and only the first try may fail`)
+}
+for (const [broken, from, to] of [
+  ['a check may fail', '        run: node scripts/ci-reuse-preflight.mjs', '        continue-on-error: true\n        run: node scripts/ci-reuse-preflight.mjs'],
+  ['a whole job may fail', '    runs-on: ubuntu-24.04\n', '    runs-on: ubuntu-24.04\n    continue-on-error: true\n'],
+  ['the retry may fail', '        timeout-minutes: 5\n        uses:', '        continue-on-error: true\n        timeout-minutes: 5\n        uses:'],
+  ['no retry in one job', '      - *download_code_again\n', ''],
+  ['a plain download', '      - *download_code\n      - *download_code_again\n', '      - uses: actions/checkout@v4\n'],
+  ['a check runs only after a failed download', "        if: ${{ steps.reuse.outputs.hit != 'true' }}", "        if: ${{ steps.download.outcome == 'failure' }}"],
+]) {
+  assert(rawWorkflow.includes(from), `${broken}: the text to break is there`)
+  assert(downloadProblem(rawWorkflow.replace(from, () => to)), `the check above goes red when ${broken}`)
+}
 for (const name of workerNames) {
   const worker = jobs[name]
   assert(!/needs:|^    if:/m.test(worker), 'workers run independently on every natural event')
@@ -230,8 +259,9 @@ const allowedConditions = new Set(['', '!cancelled() && ', "steps.lane.outputs.c
   "steps.apt_packages.outcome == 'success' && ", "always() && steps.apt_install.outputs.downloaded == 'true' && ",
 ].map(own => `\${{ ${own}${notReused} }}`))
 for (const name of workerNames) {
-  const [checkout, node, reuse, ...rest] = jobs[name].split(/^      - /mu).slice(1)
-  assert(checkout.startsWith('uses: actions/checkout@v4') && node.startsWith('uses: actions/setup-node@v4'))
+  const [checkout, checkoutAgain, node, reuse, ...rest] = jobs[name].split(/^      - /mu).slice(1)
+  assert(checkout.startsWith('name: Download the code\n') && checkoutAgain.startsWith('name: Download the code again after a failure\n')
+    && node.startsWith('uses: actions/setup-node@v4'))
   assert(reuse.startsWith('name: Reuse the green preflight of this commit\n        id: reuse\n')
     && reuse.includes("if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.run_attempt == 1 }}")
     && reuse.includes('run: node scripts/ci-reuse-preflight.mjs'), `${name}: reuse is decided first, on main's first attempt only`)
