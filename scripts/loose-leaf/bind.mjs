@@ -53,11 +53,12 @@ export function readPages(catalog, objects, supplied = null) {
     if (entry.kind !== 'group' && entry.key !== entry.kind) refuse(`${pageName(id)} 的 key 写成了 ${entry.key}`)
     if (pages.has(id)) refuse(`${pageName(id)} 有两页`)
     const page = parseExact(objects.get(entry, pageName(id)), pageName(id))
-    onlyKeys(page, ['schemaVersion', 'paperId', 'kind', 'key', 'fields', 'files'], ['groupOrder'], pageName(id))
+    onlyKeys(page, ['schemaVersion', 'paperId', 'kind', 'key', 'fields', 'files'], ['groupOrder', 'joinOrder'], pageName(id))
     if (page.schemaVersion !== PAGE_VERSION) refuse(`${pageName(id)} 的页格式版本不对`)
     if (page.paperId !== catalog.paperId) refuse(`${pageName(id)} 是 ${page.paperId} 的页`)
     if (page.kind !== entry.kind || page.key !== entry.key) refuse(`目录说是 ${pageName(id)}，内容却是 ${pageName(pageId(page.kind, page.key))}`)
     if (Object.hasOwn(page, 'groupOrder') !== (page.kind === 'cover')) refuse(`题组次序只在卷面页，${pageName(id)} 不对`)
+    if (page.joinOrder && (page.kind !== 'cover' || !isObject(page.joinOrder) || !Object.values(page.joinOrder).every(Array.isArray) || !Object.keys(page.joinOrder).length)) refuse(`合段次序只在卷面页，${pageName(id)} 不对`)
     requireForm(page, tidyPage, pageName(id))
     pages.set(id, page)
     used.add(entry.sha256)
@@ -96,6 +97,7 @@ export class Assembler {
     })
     this.model = makeModel(catalog.paperId, groups, new Map(order.map(groupId => [groupId, groupElement(groupId, '/answers') ?? []])))
     this.model.references = order.flatMap(groupId => pages.get(pageId('group', groupId)).fields[REFERENCES]?.['/groups'] ?? [])
+    this.model.joinOrder = pages.get('cover').joinOrder ?? {}
     this.made = {}
     this.uncounted = new Set(Object.keys(catalog.counts))
   }
@@ -158,6 +160,8 @@ export class Assembler {
   checkAllUsed() {
     const left = [...this.unused].map(entry => entry.split('\n')).find(([, file]) => file !== PRODUCTS && file !== MANIFEST)
     if (left) refuse(`${pageName(left[0])} 有没人用的内容 ${left[1]} ${left[2]}`)
+    const loose = Object.keys(this.model.joinOrder).find(where => !this.model.joinRanks[where])
+    if (loose) refuse(`卷面页列了没有的合段次序 ${loose}`)
     const [extra] = this.uncounted
     if (extra) refuse(`目录数了没有的 ${extra}`)
   }

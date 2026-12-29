@@ -42,7 +42,7 @@ export const SPLIT_RULES = Object.freeze({
   'by-visual-target': { owner: 'the group that has element.targetId', order: '题组 order, then the page' },
   'by-spelling-pointer': { owner: 'the page that owns the text at element.jsonPointer', order: 'groups, answers, listening; then the page' },
   'by-ocr-pointer': { owner: 'the page that owns the text at element.materializationTarget.jsonPointer', order: 'OCR item order of the confirmation, then pointer order in the materialization' },
-  'by-join': { owner: 'the page of element.groupId', order: 'joinId, compared by UTF-16 code unit, never by locale' },
+  'by-join': { owner: 'the page of element.groupId', order: 'joinId, compared by UTF-16 code unit, never by locale; where a file has another order, the one the cover page lists' },
   'by-essay-paragraph': { owner: 'the group whose captured essays have element.paragraphId', order: 'paragraph order of the captured essays' },
 })
 

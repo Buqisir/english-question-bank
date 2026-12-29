@@ -9,7 +9,7 @@ const sorted = (value, map = item => item) => Object.fromEntries(Object.keys(val
 // Known keys in this order; a key nobody knows goes last, for the check that names it.
 const inOrder = (value, keys) => Object.fromEntries([...keys.filter(key => Object.hasOwn(value, key)), ...Object.keys(value).filter(key => !keys.includes(key)).sort(byCodeUnit)].map(key => [key, value[key]]))
 
-const PAGE_KEYS = ['schemaVersion', 'paperId', 'kind', 'key', 'groupOrder', 'fields', 'files']
+const PAGE_KEYS = ['schemaVersion', 'paperId', 'kind', 'key', 'groupOrder', 'joinOrder', 'fields', 'files']
 const KEPT_KEYS = ['path', 'sha256', 'byteLength', 'computed', 'kept']
 const CATALOG_KEYS = ['schemaVersion', 'paperId', 'binderVersion', 'ownershipTable', 'authority', 'replayReferencesAs', 'counts', 'fields', 'pages', 'files', 'bundleDigest', 'pdfBehind']
 
@@ -32,7 +32,7 @@ export function tidyPage(page) {
     const parts = Object.entries(sorted(page.fields[file])).filter(([where, value]) => !saysNothing(file, where, value))
     if (parts.length) fields[file] = Object.fromEntries(parts)
   }
-  return inOrder({ ...page, fields, files: page.files.map(tidyKept).sort((a, b) => byCodeUnit(a.path, b.path)) }, PAGE_KEYS)
+  return inOrder({ ...page, ...(page.joinOrder ? { joinOrder: sorted(page.joinOrder) } : {}), fields, files: page.files.map(tidyKept).sort((a, b) => byCodeUnit(a.path, b.path)) }, PAGE_KEYS)
 }
 
 /** The order of pages and files is checked where it is known: pages follow the cover page, files the manifest. */
