@@ -475,7 +475,7 @@ export function reboundProductManifestBytes(manifest, inputDigest) {
   return Buffer.from(`${JSON.stringify({ ...manifest, inputDigest }, null, 2)}\n`)
 }
 
-export function prepareReviewPush(paperDir, { resolvesIssueIds = [], expectedBaseRevisionId, retainedFiles = null } = {}) {
+export function prepareReviewPush(paperDir, { resolvesIssueIds = [], expectedBaseRevisionId, retainedFiles = null, removedFiles } = {}) {
   // A restored repair bundle's sealed base revision is the default retained set:
   // its byte-identical files are not new uploads (storage rules S3/S7).
   const retained = retainedFiles ? Object.fromEntries(retainedFiles.map(file => [file.path, file.sha256]))
@@ -501,7 +501,7 @@ export function prepareReviewPush(paperDir, { resolvesIssueIds = [], expectedBas
   }
   assertLecturesRender(projection)
   assertSearchMetadataUsed(paperDir, projection, loaded)
-  const manifest = reviewManifest(paperDir, projection, resolvesIssueIds, undefined, expectedBaseRevisionId, retained)
+  const manifest = reviewManifest(paperDir, projection, resolvesIssueIds, undefined, expectedBaseRevisionId, retained, removedFiles)
   const base = hydratedEvidenceBase(paperDir)?.revision
   const dropped = base && base.id === manifest.expectedBaseRevisionId ? carriedFilesIssue(base.manifest.files, manifest) : null
   if (dropped) fail(dropped)

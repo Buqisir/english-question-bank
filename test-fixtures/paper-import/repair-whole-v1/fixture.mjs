@@ -145,8 +145,11 @@ export function capturePaper({ questions = questionPages(), answers = answerPage
     materialization: materialization.listening.state === 'captured' ? restoreOcrSourcePresentation({ materialization, evidence, confirmation }) : materialization }
 }
 
-/** Writes the captured paper as a review workspace with lectures, summaries and search metadata. */
-export async function writePaper(directory, captured, { lectures = true, recording, essaysAbsent = false, oldReferences = false, wordlessTargets = true } = {}) {
+/**
+ * Writes the captured paper as a review workspace with lectures, summaries and search metadata.
+ * @param planned the editions whose page breaks were set by hand
+ */
+export async function writePaper(directory, captured, { lectures = true, recording, essaysAbsent = false, oldReferences = false, wordlessTargets = true, planned = [] } = {}) {
   const { documents, evidence, confirmation, materialization, mediaFiles } = captured
   const write = (file, value) => {
     mkdirSync(path.dirname(path.join(directory, file)), { recursive: true })
@@ -182,6 +185,9 @@ export async function writePaper(directory, captured, { lectures = true, recordi
     ...(references.schemaVersion ? { schemaVersion: references.schemaVersion } : {}), groups: references.groups }
   if (oldReferences) sidecar.producerVersion = LEGACY_OCR_SOURCE_REFERENCES_PRODUCER_VERSION
   write(SOURCE_REFERENCES_FILE, essaysAbsent ? withoutEssays(sidecar, binding, evidence) : sidecar)
+
+  if (planned.length) write('pagination-plan.json', { schemaVersion: 'paper-pagination-plan-v2', paperId: PAPER_ID, sourceDigest: binding.sourceDigest, candidateDigest: binding.candidateDigest,
+    editions: Object.fromEntries(planned.map(edition => [edition, { targetPages: Number(/\d+$/u.exec(edition)[0]), includeListening: false, omitCover: false, coverGapsPt: [72, 72], breakSlotIds: [], allowSplitOptionBank: false }])) })
 
   const previous = process.env.EQB_ANALYZED_PACKAGE_FIXTURE_ONLY
   process.env.EQB_ANALYZED_PACKAGE_FIXTURE_ONLY = '1'

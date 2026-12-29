@@ -1,7 +1,7 @@
 // The repair commands other than repair-from-walk, each typed as a person types it, on an invented sealed paper (BUB-743):
 // fetched from a review site on this machine, repaired, and ready to upload. Listening is in repair-commands-whole-listening.test.mjs.
 import { deepStrictEqual, doesNotMatch, equal, match, ok } from 'node:assert/strict'
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import test, { after as afterAll, before } from 'node:test'
@@ -104,6 +104,26 @@ test('mark-redo: a paper with joined paragraphs and a corrected answer: the reco
   deepStrictEqual(changed.filter(file => file.startsWith('analysis-')), [])
   deepStrictEqual(after.read(JOINS), { ...again.read(JOINS), materializationSha256, confirmationSha256 })
   deepStrictEqual(after.read(ANSWERS), { ...again.read(ANSWERS), sourceDigest: materializationSha256 })
+})
+
+test('repair, mark-redo: page breaks set by hand that no longer fit give way, for that edition only', async () => {
+  const PLAN = 'pagination-plan.json', planned = await shop.seal('planned', capturePaper(), { analysisPdf: true, planned: ['friendly8', 'long10'] })
+  const lone = await shop.seal('planned-once', capturePaper(), { analysisPdf: true, planned: ['friendly8'] })
+  for (const [on, left] of [[planned, ['long10']], [lone, null]]) {
+    const answers = await repair(on, [answer(60, 'Path', 'path')], { outgrown: 'friendly8' })
+    await answers.run('apply', '--work', answers.work)
+    const mark = desk.on(on, 'mark-redo', { outgrown: 'friendly8' })
+    await mark.run('prepare', '--paper', PAPER_ID, '--work', mark.work)
+    await mark.run('fix', '--work', mark.work, '--block', on.blockId(UNDERLINED), '--from', 'none', '--to', span('seeds'), '--text', 'seeds')
+    await mark.run('merge', '--work', mark.work)
+    for (const [seat, receipt] of [[answers, 'repair-receipt.json'], [mark, 'merge-receipt.json']]) {
+      const { changed, after, frozen, ...rest } = finished(seat)
+      ok(changed.includes(PLAN))
+      deepStrictEqual(existsSync(path.join(after.directory, PLAN)) ? Object.keys(after.read(PLAN).editions) : null, left)
+      deepStrictEqual((rest.manifest.removedFiles ?? []).map(file => file.path), left ? [] : [PLAN], '整份去掉要写进清单')
+      deepStrictEqual([frozen, rest.receipt(receipt).replanned], [[['--parallel'], ['--parallel']], ['friendly8']])
+    }
+  }
 })
 
 test('lecture-redo: one lecture is written again, and only its own PDF is made again', async () => {
