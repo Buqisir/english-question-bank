@@ -56,7 +56,7 @@ cat imports/ocr-proofread/<id>/fast/next.json
 | `judgement`（新题图要看一遍） | 派一个没画这些图的子代理看 `evidence` 里每张对照图，逐张报字、数字、形状、位置和理由对不对。都对才运行 `next`（带 `--drawings-checked`）。 |
 | `inspect` | 你自己做。目检 `files`（PDF 缩略总览、文字版、和原卷并排的页图、Screen 截图；并排图按 `sourceCompare` 写的五样对），把看了什么记下，report 要用。 |
 
-派 `worker`、`lecture`、`lecture-review`、`reading-cards`、`reading-cards-check` 时，`subagent_type` 照抄该项的 `agent`，`model` 照 `tier` 填。轻装角色 `import-proofreader`、
+派 `worker`、`lecture`、`lecture-review`、`reading-cards`、`reading-cards-check` 时，`subagent_type` 照抄该项的 `agent`，`model` 照 `tier` 填，有 `effort` 的照填（做题第一遍是 `medium`）。轻装角色 `import-proofreader`、
 `import-writer`、`import-reviewer` 定义在 `.claude/agents/`，只带几样工具，开工背景约 5 千 token，通用子代理约 5 万（BUB-678，2026-12-24 实测）。
 角色在会话启动时读入。`prep` 之前先看 Agent 工具的角色名单：三个都在就照常跑；缺任何一个，给 `prep` 加 `--general-workers`，整份卷用通用子代理。
 用哪一套由 `prep` 记进 `fast/state.json`（`workerRoles`，`next.json` 里也有），中途压缩或换会话也照它走，同一份卷不混用。
@@ -79,6 +79,19 @@ cat imports/ocr-proofread/<id>/fast/next.json
 - `solver_wrong`：官方答案说得通，做题人漏看或选了次优项。不拦送审，但 report 会逐题列出，写解析时要讲清为什么不选那个答案（`commonMistakes`）。
 
 不自动改答案。Owner 定改的走答案更正；定不改的把他的原话写进该题的 `owner`。结果在 `signals/blind-solve.json`，report 会写实际数字。
+
+做题的 worker 读完整卷，顺手报「原文读不通」的地方；摘要 worker 只报读后续写和应用文里的英文短文。他们只报不改（BUB-754）。
+`finish` 在装摘要前停单，让你逐条核对，在 `fast/blind-solve/unreadable.json` 写 `verdict`、`reason`：听力原文对录音稿，听力题目和笔试对原页图，不凭语感定。
+
+- `our_error`（我们录错）：写 `now`、`fixed`，重跑后按停单说的改校对底稿。
+- `source_misprint`（原卷印错）：也写 `now`、`fixed`。只差空格、标点、大小写的和上一种一样现在就改。
+  要动字母或词的先别改：先联网搜原句，把原文出处的链接写进 `origin`，照原文定改法；找不到就写「没找到出处」，改法算推断。
+  这些不挡导题，report 会列出来，**一批卷攒成一张单子给 Owner 点**，碰到题干、选项、填空处旁或答案依据的（行首有【】）单独列。他点头后把原话写进 `owner`，再改底稿。
+- `no_change`（不用改）：写原因。
+
+选项（听力、阅读、完形、七选五都算）里原卷就这样印的，只改两种：拼错成不是词的，和明确的语法错，都等 Owner 点。标点、空格、大小写、用词不顺、意思可疑一律 `no_change`（Owner 2026-12-28）。我们录错的照原页图改回。
+
+照清单改的字，没碰到题干、选项、填空处旁和答案依据的，独立做题不重做，摘要也不重写；底稿里另改了清单外的字，那一组照样重做、那一份摘要照样重写。
 
 `next` 依次是 `after-proofread` → `finish` → `preview-local` → `report --local-only …` → `lecture` → `cards`。
 report 后本卷已 `local_ready`。每张卷都要讲评（Owner 2026-12-10：没有讲评，题组大意会显示成 `cloze`、`reading.a` 这类占位）。

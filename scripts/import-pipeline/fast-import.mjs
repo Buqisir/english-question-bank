@@ -87,7 +87,7 @@ import { WORKER_TIERS, askedWorkerRoles, createNextFeed, proofreadTier, enqueue,
 import { repeatedPageTops } from '../../shared/paper-qa/dataText.mjs'
 import { strayUnderlines } from './lib-stray-underline.mjs'
 import { PAPER_QA_DECISIONS, PAPER_QA_REPORT, readPaperQaDecisions, runPaperQa, summarizePaperQa, writePaperQaReport, withDataQa, withListeningChecks, writingGivensStop } from './lib-paper-qa.mjs'
-import { blindSolveStop, blindSolveSummary, blindSolveWorker, runBlindSolve } from './lib-blind-solve-import.mjs'
+import { blindSolveSources, blindSolveStop, blindSolveSummary, blindSolveUnreadableStop, blindSolveWorker, runBlindSolve, summaryProof, summaryUnreadableAsk, summaryUnreadableProblems } from './lib-blind-solve-import.mjs'
 import { listeningEdgeSubject, readListeningEdgeResult, runListeningEdgeCheck } from './lib-listening-edge-gate.mjs'
 import { RECORDING_TRANSCRIPT_ID } from '../../server/paper-import/nck1DocxMaterializationProducer.mjs'
 import { recordingCheckIssues } from './lib-listening-recording-check.mjs'
@@ -592,7 +592,9 @@ function gistGroups(ctx) {
     .map(({ groupId, family, blocks, writingTask }) => ({ groupId, family, blocks, writingTask }))
 }
 
-export function splitSummaries(ctx, parts) {
+// `proof` (summaryProof) also moves a part aside when the wording under it changed beyond the corrections on
+// the list of print errors; parts written before it was recorded are kept by ID alone (BUB-754).
+export function splitSummaries(ctx, parts, proof = null) {
   const request = readJson(path.join(ctx.fast, 'summaries-request.json'))
   const gists = gistGroups(ctx)
   const weight = (group) => group.targets.reduce((sum, target) => sum + JSON.stringify(target.content).length, 0)
@@ -615,12 +617,18 @@ export function splitSummaries(ctx, parts) {
     // Authored parts are reused by ID across redo; a recompile that changed paragraphs (e.g. a
     // text run restored from a figure) leaves a part citing old IDs, so it moves aside for rewrite.
     const part = path.join(ctx.fast, 'summaries-parts', `part-${index + 1}.json`)
+    const before = ctx.state?.data?.summaryParts?.find((old) => path.basename(old.file) === path.basename(file))
     if (existsSync(part)) {
       const ids = (groupList) => groupList.flatMap((group) => (group.targets || group.paragraphs)
         .map((item) => `${group.groupId} ${item.paragraphId}`)).sort().join('\n')
-      if (ids(readJson(part).groups || []) !== ids(groups)) archive(ctx, part)
+      if (ids(readJson(part).groups || []) !== ids(groups)
+        || (proof && Object.entries(before?.texts ?? {}).some(([groupId, digest]) => !proof.stands(groupId, digest)))) archive(ctx, part)
     }
-    return { file, groups: bucket.groups.length, gists: bucket.gists.length,
+    const texts = proof && Object.fromEntries([...groups, ...bucket.gists].map(({ groupId }) => [groupId, proof.texts[groupId]]))
+    // A finished part written before the writers were asked for print errors stays as it is.
+    const asksUnreadable = Boolean(ctx.state?.data?.blindSolve) && (bucket.gists.length > 0 || bucket.groups.some(({ sourceGroup }) => sourceGroup?.family === 'continuation-writing'))
+      && (!existsSync(part) || Boolean(before?.asksUnreadable))
+    return { file, groups: bucket.groups.length, gists: bucket.gists.length, ...(asksUnreadable ? { asksUnreadable } : {}), ...(texts ? { texts } : {}),
       targets: bucket.groups.reduce((sum, group) => sum + group.targets.length, 0) }
   })
 }
@@ -670,6 +678,7 @@ export function round2Prompts(ctx) {
       `把结果写到 ${relative(path.join(ctx.fast, 'summaries-parts', `part-${index}.json`))}，格式为 {"groups":[{"groupId":…,"paragraphs":[{"paragraphId":…,"summary":…}]}],`
         + '"groupNotes":[{"groupId":…,"keywords":[6–8 个中文关键词],"gist":…}]}，',
       'groups 只含本分片的题组，每个 target 一条，paragraphId 原样照抄；groupNotes 给 groups 和 gistGroups 里的每一组各一条，gist 只给应用文写。',
+      ...(part.asksUnreadable ? [summaryUnreadableAsk] : []),
       '只写这个文件，不联网，不运行写命令。完成后回报段数、关键词组数和拿不准之处。',
     ].join('\n') })
   }
@@ -995,7 +1004,7 @@ async function afterProofread(ctx, args) {
     for (const file of [summaries, metadata, path.join(ctx.fast, 'listening-review-request.json')]) archive(ctx, file)
     await run(ctx, 'prepare-summaries', cli('review.mjs', 'prepare-summaries', ctx.paperId, '--output', summaries))
     await run(ctx, 'prepare-search-metadata', cli('review.mjs', 'prepare-search-metadata', ctx.paperId, '--output', metadata))
-    ctx.state.data.summaryParts = splitSummaries(ctx, 3)
+    ctx.state.data.summaryParts = splitSummaries(ctx, 3, ctx.state.data.blindSolve ? summaryProof(ctx) : null)
     if (hasListening(ctx)) {
       await run(ctx, 'prepare-listening-review', cli('review.mjs', 'prepare-listening-review', ctx.paperId,
         '--candidate-digest', verified.candidateDigest, '--output', path.join(ctx.fast, 'listening-review-request.json')))
@@ -2567,6 +2576,13 @@ export async function finish(ctx, args, { referenceStages = {}, readStatus } = {
     }
     save(ctx)
   }
+  // Before anything is built on the text, so a correction repeats the least (BUB-754).
+  if (ctx.state.data.blindSolve) {
+    const problems = summaryUnreadableProblems(ctx, blindSolveSources(ctx.paperDir).materialization)
+    if (problems.length) fail(`摘要里的 unreadable 不合格，交回写该分片的 worker 只改这个数组：\n${problems.join('\n')}`)
+    const stop = blindSolveUnreadableStop(ctx, runBlindSolve(ctx), `node scripts/import-pipeline/fast-import.mjs finish ${ctx.paperId}`)
+    if (stop) throw new Stop(stop.message, stop.details)
+  }
   await step(ctx, 'summaries', () => installSummaries(ctx))
   await step(ctx, 'search-metadata', async () => {
     const authored = path.join(ctx.fast, 'search-metadata-authored.json')
@@ -2815,7 +2831,8 @@ export async function submit(ctx, args) {
   if (localPreview && !target.local) fail('preview-local 只允许已绑定的 loopback Review，禁止访问生产')
   if (!ctx.state.steps['pdf-qa']?.finishedAt) fail('先运行 finish，并在 PDF 目检后再送审')
   if (ctx.state.data.blindSolve) {
-    const stop = blindSolveStop(runBlindSolve(ctx), { localPreview, resume })
+    const solved = runBlindSolve(ctx)
+    const stop = blindSolveUnreadableStop(ctx, solved, resume) ?? blindSolveStop(solved, { localPreview, resume })
     if (stop) throw new Stop(stop.message, stop.details)
   }
   // Re-run on the current products: a fix made since finish clears its own finding.
@@ -2970,7 +2987,7 @@ async function lecture(ctx) {
   let solved = null
   if (ctx.state.data.blindSolve) {
     const judged = runBlindSolve(ctx, { resultFile: path.join(ctx.fast, 'blind-solve/lecture.json') })
-    const stop = blindSolveStop(judged, { resume, localPreview: true })
+    const stop = blindSolveUnreadableStop(ctx, judged, resume) ?? blindSolveStop(judged, { resume, localPreview: true })
     if (stop) throw new Stop(stop.message, stop.details)
     solved = judged.document
   }

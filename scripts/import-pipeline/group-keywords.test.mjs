@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 import { authoredWithNotes, groupNotes, round2Prompts, splitSummaries } from './fast-import.mjs'
+import { summaryTextProof } from './lib-blind-solve.mjs'
+import { summaryUnreadableProblems } from './lib-blind-solve-import.mjs'
 import { makeFixture } from '../verify-nck1-source-materialization.mjs'
 import { enumerateParagraphSummaryTargets } from '../../server/paper-import-ai/paragraphSummaries.mjs'
 import { preparePublicSearchMetadataRequest } from '../../server/paper-import-ai/publicSearchMetadata.mjs'
@@ -47,6 +49,39 @@ test('summary parts carry the application task and the keyword prompt, and the w
   writeFileSync(path.join(ctx.fast, 'config.json'), JSON.stringify({ paperId: ctx.paperId, listening: 'absent-by-exam-design' }))
   const prompts = round2Prompts({ ...ctx, paperDir: ctx.fast }).filter(prompt => prompt.kind === 'summaries')
   assert.ok(prompts.every(prompt => prompt.prompt.includes('groupNotes') && prompt.prompt.includes('keywordPrompt')))
+})
+
+test('writers of the writing passages also report print errors, and a part is rewritten once its text changes unrecorded', (t) => {
+  const { ctx, application, materialization, json } = setup(t)
+  assert.ok(ctx.state.data.summaryParts.every(part => !part.asksUnreadable), 'a paper without independent answering is not asked')
+  Object.assign(ctx, { work: ctx.fast })
+  ctx.state.data.blindSolve = true
+  const split = (source, entries) => { ctx.state.data.summaryParts = splitSummaries(ctx, 3, summaryTextProof(source, entries)); return ctx.state.data.summaryParts }
+  const asked = split(materialization).filter(part => part.asksUnreadable)
+  assert.ok(asked.some(part => application in part.texts))
+  writeFileSync(path.join(ctx.fast, 'config.json'), JSON.stringify({ paperId: ctx.paperId, listening: 'absent-by-exam-design' }))
+  const told = round2Prompts({ ...ctx, paperDir: ctx.fast }).filter(({ prompt }) => prompt.includes('unreadable 数组'))
+  assert.equal(told.length, asked.length)
+
+  const partOf = part => part.file.replace(/request-(\d+)\.json$/u, 'part-$1.json')
+  const author = unreadable => { for (const part of ctx.state.data.summaryParts) json(partOf(part), { groups: JSON.parse(readFileSync(part.file)).groups
+    .map(({ groupId, targets }) => ({ groupId, paragraphs: targets.map(({ paragraphId }) => ({ paragraphId, summary: '' })) })), ...(part.asksUnreadable ? { unreadable } : {}) }) }
+  author(undefined)
+  assert.match(summaryUnreadableProblems(ctx, materialization).join(), /缺少 unreadable/u)
+  author([])
+  assert.deepEqual(summaryUnreadableProblems(ctx, materialization), [])
+
+  const kept = () => ctx.state.data.summaryParts.map(part => existsSync(partOf(part)))
+  const changed = structuredClone(materialization)
+  const block = changed.groups.find(({ groupId }) => groupId === application).blocks.find(({ kind }) => kind === 'paragraph')
+  const run = block.content.find(({ kind }) => kind === 'text'), now = run.text
+  run.text = `${now} ADDED`
+  split(changed, [{ groupId: application, now, fixed: run.text, applied: 1 }])
+  assert.ok(kept().every(Boolean), 'a recorded correction keeps every part')
+  assert.equal(ctx.state.data.summaryParts.filter(part => part.asksUnreadable).length, asked.length)
+  run.text = `${now} OTHER`
+  split(changed, [])
+  assert.deepEqual(kept(), ctx.state.data.summaryParts.map(part => !(application in part.texts)))
 })
 
 test('groupNotes accepts complete notes and keeps gist only on application writing', (t) => {

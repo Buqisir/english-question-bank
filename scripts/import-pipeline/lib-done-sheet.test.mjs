@@ -390,6 +390,9 @@ test('a batch rerun asks production only about the papers named', () => {
 test('independent answers, doubtful words, series and the walk', async () => {
   const site = server()
   const status = async (key, more) => item(await sheetOf(site, { local: more }), key).status
+  const list = unreadable => status('blindSolve', { blindSolve: { state: 'settled', required: true, waitingOwner: [], unreadable } })
+  const counts = { reported: 4, ourError: 1, sourceMisprint: 2, noChange: 1, fixed: 2, waiting: 0, unfinished: 0 }
+  assert.deepEqual([await list(null), await list(counts), await list({ ...counts, waiting: 1 }), await list({ ...counts, unfinished: 1 })], ['齐了', '齐了', '等 Owner', '缺'])
   const solve = (state, required = true) => status('blindSolve', { blindSolve: { state, required, waitingOwner: [41] } })
   assert.deepEqual([await solve('stale'), await solve('waiting_owner'), await solve('missing'), await solve('missing', false), await solve('unclassified')],
     ['过期', '等 Owner', '缺', '本卷不需要', '缺'])

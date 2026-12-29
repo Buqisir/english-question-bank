@@ -216,8 +216,8 @@ export function readLocal({ paperDir, work, fast, blindSolveRequired, seriesFile
   return {
     figures: here ? read(() => { const file = path.join(paperDir, 'signals/figure-decisions.json'); return existsSync(file) ? readJson(file) : null }) : away,
     blindSolve: here ? read(() => {
-      const { state, waitingOwner } = readBlindSolve(paperDir, sources(paperDir))
-      return { state, required: Boolean(blindSolveRequired), waitingOwner: waitingOwner.map(({ number }) => number) }
+      const { state, waitingOwner, document } = readBlindSolve(paperDir, sources(paperDir))
+      return { state, unreadable: document?.unreadable?.counts ?? null, required: Boolean(blindSolveRequired), waitingOwner: waitingOwner.map(({ number }) => number) }
     }) : away,
     doubts: here ? read(() => readDoubts(paperDir, work)) : away,
     decisions: readDoneDecisions(fast),

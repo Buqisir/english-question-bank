@@ -10,6 +10,7 @@ import { BLOCK_PDF_EDITIONS, FROZEN_PAPER_PDF_PRODUCTS, PAPER_PDF_EDITIONS } fro
 import { gapText } from '../../server/paper-dictionary/vocabGaps.mjs'
 import { LOCAL_TABLES } from '../paper-dictionary/vocab-report/live-tables.mjs'
 import { isOpen } from './lib-listening-recording-check.mjs'
+import { unreadableSentence } from './lib-unreadable.mjs'
 import { walkPartsNotRun, walkPartsText } from '../../shared/paper-qa/walkFindings.mjs'
 
 export const DONE_SHEET_FILE = 'done-sheet.json'
@@ -104,12 +105,18 @@ const BLIND_SOLVE = {
   unclassified: [MISSING, '有题两遍都和官方答案不一样，还没归类'],
   transcription_error: [MISSING, '发现录错的题面或答案，还没改'],
 }
+// Print errors the readers reported (BUB-754). Papers begun before that have no list and lack nothing.
+function unreadableParts(counts) {
+  const name = '原文读不通的地方'
+  if (!counts) return [part(name, NOT_NEEDED, '这份卷做题时还没有这份清单')]
+  return [part(name, counts.unfinished ? MISSING : counts.waiting ? OWNER : OK, unreadableSentence(counts))]
+}
 function blindSolveParts({ local: { blindSolve } }) {
   const name = '独立做题'
   if (blindSolve.unread) return [unread(name, blindSolve.unread)]
   if (blindSolve.state === 'missing' && !blindSolve.required) return [part(name, NOT_NEEDED, '这份卷在独立做题上线前开始导')]
   const [status, reason] = BLIND_SOLVE[blindSolve.state] ?? [MISSING, `状态不认识：${blindSolve.state}`]
-  return [part(name, status, status === OWNER ? `第 ${blindSolve.waitingOwner.join('、')} 题的官方答案等 Owner 定` : reason)]
+  return [part(name, status, status === OWNER ? `第 ${blindSolve.waitingOwner.join('、')} 题的官方答案等 Owner 定` : reason), ...unreadableParts(blindSolve.unreadable)]
 }
 
 function analysisParts({ online }) {

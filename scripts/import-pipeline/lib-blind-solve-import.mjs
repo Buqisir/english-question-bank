@@ -5,8 +5,9 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import path from 'node:path'
 import { loadNck1ReviewSource } from '../../server/import-review/revisionProjection.mjs'
 import { projectEffectiveAnswers } from '../../server/paper-import/answerCorrections.mjs'
-import { BLIND_SOLVE_FILE, VERDICTS, advanceBlindSolve, readBlindSolve, solvePrompt } from './lib-blind-solve.mjs'
+import { BLIND_SOLVE_FILE, UNREADABLE_FILE, VERDICTS, advanceBlindSolve, readBlindSolve, solvePrompt, summaryTextProof, writingGroups } from './lib-blind-solve.mjs'
 import { WORKER_TIERS } from './lib-next-queue.mjs'
+import { UNREADABLE_WHAT, unreadableProblems, unreadableSentence, unreadableStop, waitingLine } from './lib-unreadable.mjs'
 
 const root = path.resolve(import.meta.dirname, '../..')
 const relative = file => path.relative(root, file)
@@ -26,20 +27,58 @@ function imagePaths(paperDir, materialization) {
   return mediaId => files.get(digests.get(mediaId)) ?? null
 }
 
+// The writing passages reach no solver, so the summary writer who reads them reports their print errors
+// (BUB-754). Only parts asked to do so count; papers begun earlier have none.
+export const summaryUnreadableAsk = '读后续写和应用文里的英文短文，读的时候把像是印错或录错的地方写进同一个文件的 unreadable 数组，一处一条：'
+  + '{"quote":从短文一字不差抄的一段（至少 8 个字符，能看出错在哪），"problem":哪里不通,"suggestion":应该是什么,"confidence":"high|medium|low"}。没有就写 []，只报不改，别的题组不用报。\n' + UNREADABLE_WHAT
+
+const partFile = (ctx, part) => path.join(ctx.fast, 'summaries-parts', `part-${path.basename(part.file).match(/\d+/u)[0]}.json`)
+const askedParts = ctx => (ctx.state?.data?.summaryParts ?? []).filter(part => part.asksUnreadable && existsSync(partFile(ctx, part)))
+const readPart = (ctx, part) => JSON.parse(readFileSync(partFile(ctx, part), 'utf8')).unreadable
+
+/** What a summary writer has to put right in its list, before anyone has judged it. */
+export function summaryUnreadableProblems(ctx, materialization) {
+  const listed = path.join(ctx.fast, 'blind-solve', UNREADABLE_FILE)
+  // A quote on the list may since have been corrected in the passage.
+  const known = new Set(existsSync(listed) ? JSON.parse(readFileSync(listed, 'utf8')).entries.flatMap(entry => [entry, ...entry.also]).map(({ quote }) => quote) : [])
+  const groups = writingGroups(materialization).map(({ asked }) => asked)
+  return askedParts(ctx).flatMap(part => {
+    const reports = readPart(ctx, part)
+    return unreadableProblems(groups, Array.isArray(reports) ? reports.filter(report => !known.has(report?.quote)) : reports)
+      .map(problem => `${relative(partFile(ctx, part))}：${problem}`)
+  })
+}
+
+const summaryReports = ctx => askedParts(ctx).map(part => ({ reader: path.basename(partFile(ctx, part), '.json').replace('part-', '摘要 '), reports: readPart(ctx, part) }))
+  .filter(({ reports }) => Array.isArray(reports))
+
 export function runBlindSolve(ctx, { source = blindSolveSources(ctx.paperDir), resultFile = path.join(ctx.paperDir, BLIND_SOLVE_FILE) } = {}) {
   return advanceBlindSolve({ dir: path.join(ctx.fast, 'blind-solve'), resultFile,
-    images: imagePaths(ctx.paperDir, source.materialization), ...source })
+    images: imagePaths(ctx.paperDir, source.materialization), writingReports: summaryReports(ctx), ...source })
+}
+
+/** Reads the verdicts against the text as it is now, then tells which finished summaries still stand on it. */
+export function summaryProof(ctx) {
+  const source = blindSolveSources(ctx.paperDir)
+  return summaryTextProof(source.materialization, runBlindSolve(ctx, { source }).unreadable ?? [])
 }
 
 // The queue item for the solver still owed, or null. Its prompt never says which round it is.
 export function blindSolveWorker(need) {
   if (need?.type !== 'solve') return null
-  return { kind: 'worker', round: 2, label: '做题', tier: WORKER_TIERS[need.round === 'first' ? 'blind-solve' : 'blind-solve-again'],
+  const first = need.round === 'first'
+  return { kind: 'worker', round: 2, label: '做题', tier: WORKER_TIERS[first ? 'blind-solve' : 'blind-solve-again'], ...(first ? { effort: 'medium' } : {}),
     outputs: [relative(need.answers)], prompt: solvePrompt(relative(need.request), relative(need.answers)) }
 }
 
 const describe = row => `第 ${row.number} 题（${row.section}）官方 ${row.effectiveAnswer}，两次作答 ${row.first.answer}、${row.second.answer}${row.reason ? `：${row.reason}` : ''}`
 const line = row => `- ${describe(row)}`
+
+// The list of print errors is dealt with before anything is built on the text: `finish` asks first.
+export function blindSolveUnreadableStop(ctx, { unreadable, need }, resume) {
+  if (need?.type === 'repair') return blindSolveStop({ need }, { resume, localPreview: true })
+  return unreadable && unreadableStop(unreadable, { file: relative(path.join(ctx.fast, 'blind-solve', UNREADABLE_FILE)), paperId: ctx.paperId, resume })
+}
 
 // What stops the submission, as { message, details } for fast-import's Stop, or null.
 export function blindSolveStop({ need }, { resume, localPreview }) {
@@ -79,4 +118,6 @@ export function blindSolveSentence({ state, document }) {
     + `归为做题人错 ${solverWrong} 题，Owner 定不改 ${kept} 题，等 Owner 定 ${waitingOwner} 题。`
     + (solverWrong ? `归为做题人错的题（供参考，不拦）：${document.questions.filter(row => row.verdict === 'solver_wrong')
       .map(describe).join('；')}。` : '')
+    + (document.unreadable ? `原文读不通：${unreadableSentence(document.unreadable.counts)}。`
+      + (document.unreadable.counts.waiting ? `等 Owner 点头的：${document.unreadable.entries.filter(({ state: at }) => at === 'waiting').map(waitingLine).join('；')}。` : '') : '')
 }
