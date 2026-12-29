@@ -981,18 +981,19 @@ export function createImportReviewStore({
   if (!Number.isInteger(busyTimeoutMs) || busyTimeoutMs < 0 || busyTimeoutMs > 5000) throw new Error('Invalid Review busy timeout')
   assertPaperStorageMounted([filesRoot])
   let schemaInitialized = false
-  function initializeWhenAvailable() {
+  function initializeWhenAvailable(waitMs = busyTimeoutMs) {
     if (schemaInitialized || !(typeof initializeSchema === 'function' ? initializeSchema() : initializeSchema)) return
     mkdirSync(path.dirname(dbPath), { recursive: true })
     mkdirSync(filesRoot, { recursive: true })
     const initialize = new DatabaseSync(dbPath)
     try {
-      initialize.exec(`PRAGMA busy_timeout=${busyTimeoutMs}`)
+      initialize.exec(`PRAGMA busy_timeout=${waitMs}`)
       ensureShape(initialize)
       schemaInitialized = true
     } finally { initialize.close() }
   }
-  initializeWhenAvailable()
+  // While opening, wait for another writer even where requests do not: failing here stops the server's start (BUB-764).
+  initializeWhenAvailable(10_000)
   // Bounded LRU caches. A full projection of a real paper retains tens of MB
   // (source bytes, Candidate compilation, frozen PDF bytes); the old unbounded
   // Map kept one per paper ever opened until the 4 GB host OOMed (2026-12-07).

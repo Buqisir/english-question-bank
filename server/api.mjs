@@ -570,7 +570,8 @@ function ensureQuestionGroupOrderIndexes(db) {
 function ensureDatabaseShape() {
   if (!existsSync(dbPath)) return
 
-  const db = new DatabaseSync(dbPath, { readOnly: false })
+  // A publish or a script may be writing at this very moment; without a wait the server would not start (BUB-764).
+  const db = new DatabaseSync(dbPath, { readOnly: false, timeout: 10_000 })
   try {
     db.exec('PRAGMA foreign_keys = ON')
     ensureSharedVocabularyShape(db)
@@ -935,7 +936,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   if (existsSync(dbPath)) {
     const db = openDatabase({ readOnly: false })
     try {
-      db.exec('PRAGMA busy_timeout = 5000; BEGIN IMMEDIATE')
+      db.exec('PRAGMA busy_timeout = 10000; BEGIN IMMEDIATE')
       ensureCanonicalPublicationDatabaseShape(db)
       db.exec('COMMIT')
     } finally { db.close() }
@@ -947,7 +948,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   } finally { migrationLeader?.release() }
   // Also brings the user database to the current shape (ADR-0030 account_type,
   // account_grants) before the first request reads a session read-only.
-  openUserDatabase({ readOnly: false }).close()
+  openUserDatabase({ readOnly: false, busyTimeoutMs: 10_000 }).close()
   ensureMySpaceFilesRoot(userSpaceFilesDir)
   getImportReviewStore()
   void singlePaperPromotionService.ready().catch(error => console.error('[promotion-recovery]', error.code || 'RECOVERY_BLOCKED'))
