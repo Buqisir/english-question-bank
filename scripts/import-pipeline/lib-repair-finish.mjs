@@ -241,6 +241,12 @@ function print({ bundle, sealed, base, change, without, pageLimits, freeze }) {
     files: [...(producerNamed ? [SOURCE_REFERENCES_FILE] : []), ...(replanned.length || extraPages.length || headings?.revised.length ? [PAPER_PAGINATION_PLAN_FILE_NAME] : [])] }
 }
 
+// The plan of page breaks set by hand goes when none of them fits any more; the upload has to say why.
+function outgrownPlan({ replanned }, bundle, base) {
+  const gone = replanned.length && !existsSync(path.join(bundle, PAPER_PAGINATION_PLAN_FILE_NAME)) && base.manifest.files.some(file => file.path === PAPER_PAGINATION_PLAN_FILE_NAME)
+  return gone ? { removedFiles: [{ path: PAPER_PAGINATION_PLAN_FILE_NAME, reason: `返修后手工排版放不下，${replanned.join('、')} 改用自动排版` }] } : {}
+}
+
 function printOnce(freeze, args) {
   const { status } = freeze(args)
   if (status !== 0) fail(`重冻 PDF 失败（freeze-products 退出 ${status}）`)
@@ -285,7 +291,7 @@ function onlyNamedFiles({ changed, removed, sealed, change, printed }) {
   // Which PDFs there are is compared by samePdfEditions. Those the change does not print keep their bytes; an older
   // list of them may still be bound to today's rule for what they were made from.
   const printedFile = { all: file => file.startsWith('products/'), lecture: file => [PRODUCT_MANIFEST, ANALYSIS_PDF].includes(file), none: file => file === PRODUCT_MANIFEST }[change.pdfs]
-  const unexpected = [...changed.filter(file => !named.has(file)), ...removed.filter(file => !change.gone.includes(file))].filter(file => !printedFile(file))
+  const unexpected = [...changed.filter(file => !named.has(file)), ...removed.filter(file => !change.gone.includes(file) && !printed.files.includes(file))].filter(file => !printedFile(file))
   if (unexpected.length) fail(`返修改到了不该改的文件：${unexpected.join('，')}`)
 }
 
@@ -359,7 +365,7 @@ export function finishRepair({ bundle, sealed, base, change, without = [], print
   const made = printed ? { before: listPdfs(sealed), after: listPdfs(bundle), reflowed: listPdfs(bundle), headings: null, replanned: [], extraPages: [], files: [] }
     : print({ bundle, sealed, base, change, without: skipped, pageLimits, freeze })
   if (has('pages')) samePageCounts(made, change)
-  const { manifest } = prepareReviewPush(bundle, { ...push, expectedBaseRevisionId: base.id })
+  const { manifest } = prepareReviewPush(bundle, { ...push, expectedBaseRevisionId: base.id, ...outgrownPlan(made, bundle, base) })
   if (has('structure')) sameStructure(manifest, base)
   if (change.sourceKept) sameSource(manifest, base)
   const sealedFiles = new Map(base.manifest.files.map(file => [file.path, file.sha256])), now = new Set(manifest.files.map(file => file.path))

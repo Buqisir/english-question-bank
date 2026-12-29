@@ -117,8 +117,8 @@ function merge(work, sealed, base) {
     if (issues.length) throw new Error(issues[0].message)
     if (before.reviewedListening) retainListeningReview(bundle)
     const mutable = [...marked, ...files, LISTENING_REVIEW_FILE]
-    // 这里没有：排版放不下时重排、页底小标题挪页、页数核对、题目结构核对。
-    const { manifest, projection: after } = finishRepair({ bundle, sealed, base, without: ['replan', 'headings', 'pages', 'structure'],
+    // 这里没有：页底小标题挪页、页数核对、题目结构核对。
+    const { manifest, projection: after, replanned } = finishRepair({ bundle, sealed, base, without: ['headings', 'pages', 'structure'],
       change: { files: mutable, sourceKept: false, pdfs: 'all', lecturePdf: 'may come' } })
     const content = sameContent(...[before, after].map(paper => ({ ...paper, materialization: withoutConfirmation(paper.materialization) })), ['materialization', 'questions', 'answers', 'analysis'])
     // Rebinding rewrites source references; their figures then rest beside them (BUB-493).
@@ -131,7 +131,7 @@ function merge(work, sealed, base) {
     const comparison = { ...content, unchangedFiles, pdfs }
     writeJson(path.join(staging, 'manifest.json'), manifest)
     writeJson(path.join(staging, 'merge-receipt.json'), { baseRevisionId: base.id,
-      bundleDigest: manifest.bundleDigest, merged: [confirmationFile], edit, comparison })
+      bundleDigest: manifest.bundleDigest, merged: [confirmationFile], edit, comparison, ...(replanned.length ? { replanned } : {}) })
     renameSync(staging, ready)
     console.log(JSON.stringify({ status: 'local_finalized', baseRevisionId: base.id, sourceDigest, candidateDigest, comparison }))
   } finally {

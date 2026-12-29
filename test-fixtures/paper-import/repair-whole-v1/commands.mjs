@@ -46,13 +46,14 @@ export async function commandDesk() {
      * @param command the script, without `.mjs`
      * @param pages page counts other than the usual ones, { 'answerOnly.pdf': 3 }
      * @param spoils a file that is saved again in another form on the way, which no command may let through
+     * @param outgrown an edition whose page breaks set by hand no longer fit
      */
-    on(paper, command, { pages = {}, spoils = '' } = {}) {
+    on(paper, command, { pages = {}, spoils = '', outgrown = '' } = {}) {
       const place = path.join(root, `desk-${desks += 1}`), work = path.join(place, 'work'), frozen = path.join(place, 'frozen.jsonl')
       mkdirSync(place)
       // Nothing of this machine's own settings: a command under check must not find a real site or its credentials.
       const env = { PATH: process.env.PATH, HOME: path.join(root, 'home'), TMPDIR: place, LANG: 'C.UTF-8', EQB_REVIEW_FILE_CACHE: 'off',
-        NODE_OPTIONS: `--import=${pathToFileURL(path.join(import.meta.dirname, 'freeze-stand-in.mjs'))}`, EQB_REPAIR_WHOLE_FROZEN: frozen, EQB_REPAIR_WHOLE_PAGES: JSON.stringify(pages), EQB_REPAIR_WHOLE_SPOILS: spoils,
+        NODE_OPTIONS: `--import=${pathToFileURL(path.join(import.meta.dirname, 'freeze-stand-in.mjs'))}`, EQB_REPAIR_WHOLE_FROZEN: frozen, EQB_REPAIR_WHOLE_PAGES: JSON.stringify(pages), EQB_REPAIR_WHOLE_SPOILS: spoils, EQB_REPAIR_WHOLE_OUTGROWN: outgrown,
         QUESTION_BANK_IMPORT_OPS_ORIGIN: site.origin, QUESTION_BANK_IMPORT_OPS_AGENT_TOKEN: 'synthetic' }
       const run = args => new Promise(resolve => {
         site.paper = paper

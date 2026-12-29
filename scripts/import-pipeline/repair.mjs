@@ -347,8 +347,8 @@ function apply(work) {
     const metadataReplayed = replaySearchMetadata(bundle)
     const files = [ANSWER_CORRECTIONS_FILE, ...lectureFiles, ...(metadataReplayed ? [SEARCH_METADATA_FILE] : [])]
     // Changed answers invalidate every print input, so the products are rebuilt from scratch.
-    // 这里没有：排版放不下时重排、页底小标题挪页、页数核对（只写进回执）、校对回执。
-    const { manifest, projection, changed, removed, pdfPages } = finishRepair({ bundle, sealed, base, without: ['replan', 'headings', 'pages', 'receipt'],
+    // 这里没有：页底小标题挪页、页数核对（只写进回执）、校对回执。
+    const { manifest, projection, changed, removed, pdfPages, replanned } = finishRepair({ bundle, sealed, base, without: ['headings', 'pages', 'receipt'],
       change: { files, sourceKept: true, answers: items, pdfs: 'all' } })
 
     if (replaced.size) {
@@ -362,7 +362,7 @@ function apply(work) {
         questionId: item.questionId, before: item.officialAnswer, after: item.correctedAnswer,
         channel: ANSWER_CORRECTIONS_FILE, approval: item.approval })),
       lecture: synced, lectureTextEdits: request.lectureTextEdits ?? [], replacedLectures: [...replaced], replacedQuestions,
-      changedFiles: changed, removedFiles: removed, pdfPages,
+      changedFiles: changed, removedFiles: removed, pdfPages, ...(replanned.length ? { replanned } : {}),
     }
     writeFileSync(path.join(staging, 'manifest.json'), jsonText(manifest), { flag: 'wx' })
     writeFileSync(path.join(staging, 'repair-receipt.json'), jsonText(receipt), { flag: 'wx' })
