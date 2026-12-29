@@ -5872,7 +5872,8 @@ const schemaModules = execFileSync('git', ['-C', ROOT, 'grep', '-lE',
 const uncoveredSchemaModules = schemaModules.filter(file => !OWN_DATABASE_FILE_MODULES.has(file)
   && !EQB_PERSISTENCE_AUTHORITY_PATHS.some(entry => file === entry || file.startsWith(`${entry}/`)))
 assert(uncoveredSchemaModules.length === 0,
-  `every server module with schema DDL is a persistence-authority path (uncovered: ${uncoveredSchemaModules.join(', ') || 'none'})`)
+  `every server module with schema DDL is a persistence-authority path (uncovered: ${uncoveredSchemaModules.join(', ') || 'none'})${uncoveredSchemaModules.map(file =>
+    `\n    缺一行：'${file}',（表在主库：加进 scripts/lib/ampOrbDeploy.mjs 的 EQB_PERSISTENCE_AUTHORITY_PATHS；自己一个库：加进本检查的 OWN_DATABASE_FILE_MODULES，写明哪个库、怎么撤回）`).join('')}`)
 // BUB-609: the deploy plan recognises an edit far inside a schema function by the name git
 // prints in the hunk header, so every top-level owner of schema DDL needs such a name. The
 // exceptions hold a lazy ALTER or a version read, never a CREATE; an edit within 8 lines of
