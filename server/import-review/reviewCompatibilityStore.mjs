@@ -11,6 +11,7 @@ import { runReviewCompatibilityWorker } from './runReviewCompatibilityWorker.mjs
 import {
   checkedStoredReviewSubject, reviewCompatibilityAttempts, prepareReviewCompatibilityWrite, applyReviewCompatibilityWrite,
 } from './reviewCompatibilityWrite.mjs'
+import { reviewWriteStarts, whenReviewWritable } from './reviewWriteGate.mjs'
 
 const error = code => Object.assign(new Error(code), { code })
 const hasTable = (db, table) => Boolean(db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?").get(table))
@@ -227,6 +228,7 @@ export function createReviewCompatibilityStore({ dbPath, filesRoot, repoRoot, pr
   const results = new WeakMap()
   const pending = new Set()
   function withDb(write, callback) {
+    if (write) reviewWriteStarts('review compatibility')
     const db = new DatabaseSync(dbPath, { readOnly: !write })
     db.exec('PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000')
     try { return callback(db) } finally { db.close() }
@@ -283,7 +285,7 @@ export function createReviewCompatibilityStore({ dbPath, filesRoot, repoRoot, pr
           || executionIdentity.releaseRoot !== captured.target.releaseRoot))) {
         return { committed: false, reasonCode: 'TARGET_IDENTITY_MISMATCH' }
       }
-      return withDb(true, db => {
+      return await whenReviewWritable(() => withDb(true, db => {
         db.exec('BEGIN IMMEDIATE')
         try {
           const current = snapshot(db, job.revisionId)
@@ -301,7 +303,7 @@ export function createReviewCompatibilityStore({ dbPath, filesRoot, repoRoot, pr
           db.exec('COMMIT')
           return { committed: true, ...outcome }
         } catch (failure) { if (db.isTransaction) db.exec('ROLLBACK'); throw failure }
-      })
+      }))
     } finally { pending.delete(job.revisionId); jobs.delete(job); results.delete(output) }
   }
   async function checkRevision(revisionId, options = {}) {

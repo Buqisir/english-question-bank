@@ -10,6 +10,7 @@ import { DatabaseSync } from 'node:sqlite'
 
 import { digestJson } from '../../shared/paper-canonical/stable.mjs'
 import { assertPaperStorageMounted } from '../paper-import/paperStorageMount.mjs'
+import { reviewWriteStarts } from '../import-review/reviewWriteGate.mjs'
 
 const INTAKE_ID = /^intake-[a-f0-9-]{36}$/
 const SUBMISSION_ID = /^submission-[a-f0-9-]{36}$/
@@ -400,7 +401,10 @@ export function createSourceIntakeStore({ dbPath, filesRoot, now = () => new Dat
   }
 
   function withDb(write, callback) {
-    if (write) assertPaperStorageMounted([filesRoot])
+    if (write) {
+      assertPaperStorageMounted([filesRoot])
+      reviewWriteStarts('source intake')
+    }
     const db = new DatabaseSync(dbPath, { readOnly: !write })
     db.exec('PRAGMA foreign_keys = ON')
     try {

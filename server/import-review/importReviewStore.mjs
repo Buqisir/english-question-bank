@@ -48,7 +48,10 @@ import { restoreFinalizeError, runFinalizeWorker } from './runFinalizeWorker.mjs
 import { runReviewDetailWorker } from './runReviewDetailWorker.mjs'
 import { cacheableRevisionTask, revisionTaskKey, runRevisionTask } from './reviewRevisionTasks.mjs'
 import { runReviewListWorker } from './runReviewListWorker.mjs'
-import { markLightReceipt, revisionListRows } from './revisionListRows.mjs'
+import { revisionListRows } from './revisionListRows.mjs'
+import { lightRevisions, parseJson, reviewKind, revisionRow, shippingGuardRow, storeError } from './revisionRows.mjs'
+import { assertCarriedFiles, assertOcrGenerationBase, assertPaperNotShipping, writeFinalizedRevision } from './finalizeTransaction.mjs'
+import { reviewWriteBusy, reviewWriteStarts, whenReviewWritable } from './reviewWriteGate.mjs'
 import { logEvent, processMemoryMb, runNamed } from '../observability.mjs'
 import { timeTransactions, useConnection, withConnection } from '../sqliteSegments.mjs'
 import { carriedFilesIssue, validateRemovedFiles } from './carriedFiles.mjs'
@@ -59,6 +62,8 @@ import {
   resolveReviewFile,
 } from './revisionProjection.mjs'
 
+// While this file is beside the review database, the server's own thread writes every finalize, as before BUB-712.
+export const FINALIZE_WRITE_ON_SERVER_FILE = 'finalize-write-on-server'
 const PAPER_ID = /^paper-[a-z0-9]+(?:-[a-z0-9]+)*$/
 const SHA256 = /^sha256:[a-f0-9]{64}$/
 const MAX_FILE_BYTES = 64 * 1024 * 1024
@@ -85,13 +90,6 @@ export function sealedPublicationProofIdentity(proof) {
 
 export function externalListeningReviewProofIdentity(proof) {
   return liveExternalListeningReviewProofs.get(proof) || null
-}
-
-function storeError(code, message, status = 409) {
-  const error = new Error(message)
-  error.code = code
-  error.status = status
-  return error
 }
 
 function matchesMaterializedOcrText(text, entry, materialization, followingText) {
@@ -269,11 +267,6 @@ function mintLiveExternalListeningReviewProof({ approval, revision, projection }
   const proof = Object.freeze({})
   liveExternalListeningReviewProofs.set(proof, identity)
   return proof
-}
-
-function parseJson(value, fallback = null) {
-  if (typeof value !== 'string' || !value) return fallback
-  return JSON.parse(value)
 }
 
 function fileDescriptor(file) {
@@ -501,12 +494,6 @@ function validateAnyReviewBundleManifest(input) {
     : validateReviewBundleManifest(input)
 }
 
-function reviewKind(manifest) {
-  return manifest?.schemaVersion === 'web-import-ocr-review-bundle-v1'
-    ? 'ocr'
-    : 'candidate'
-}
-
 function ensureShape(db) {
   const newPreviews = !db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'import_review_product_previews'").get()
   db.exec(`
@@ -724,39 +711,6 @@ function ensureShape(db) {
   ensurePromotionOperationShape(db)
 }
 
-function revisionRow(row) {
-  if (!row) return null
-  const manifest = parseJson(row.manifest_json, {})
-  return {
-    id: row.id,
-    paperId: row.paper_id,
-    revisionNumber: row.revision_number,
-    state: row.state,
-    ...(row.void_receipt_json ? { voidedUpload: parseJson(row.void_receipt_json) } : {}),
-    reviewKind: reviewKind(manifest),
-    sourceDigest: row.source_digest,
-    candidateDigest: row.candidate_digest,
-    visibleStructureDigest: row.visible_structure_digest,
-    bundleDigest: row.bundle_digest,
-    producerBuildId: row.producer_build_id,
-    rendererBuildId: row.renderer_build_id,
-    manifest,
-    approval: parseJson(row.approval_receipt_json),
-    createdAt: row.created_at,
-    finalizedAt: row.finalized_at,
-    updatedAt: row.updated_at,
-  }
-}
-
-// Every revision of a paper, newest first, without the two long lists of an OCR receipt.
-function lightRevisions(db, paperId) {
-  return revisionListRows(db, paperId).map(row => {
-    const revision = revisionRow(row)
-    markLightReceipt(revision.approval)
-    return revision
-  })
-}
-
 function issueRow(row) {
   if (!row) return null
   return {
@@ -802,18 +756,6 @@ function fileRow(row) {
     mediaType: row.media_type,
     role: row.role,
     uploadedAt: row.uploaded_at,
-  }
-}
-
-function shippingGuardRow(row) {
-  if (!row) return null
-  return {
-    id: row.id,
-    paperId: row.paper_id,
-    revisionId: row.revision_id,
-    approvalId: row.approval_id,
-    acquiredBy: row.acquired_by,
-    acquiredAt: row.acquired_at,
   }
 }
 
@@ -1106,11 +1048,15 @@ export function createImportReviewStore({
       return callback(db)
     } catch (error) {
       if (error.errcode === 5 || error.code === 'SQLITE_BUSY'
-        || /database is locked|database is busy/.test(error.message)) throw promotionOperationError('BUSY')
+        || /database is locked|database is busy/.test(error.message)) {
+        reviewWriteBusy()
+        throw promotionOperationError('BUSY')
+      }
       throw error
     }
   }
   function withDb(write, callback) {
+    if (write) reviewWriteStarts('import review store')
     return withConnection(`import-ops:${write ? 'write' : 'read'}`, { db: 'import-ops', file: dbPath, write }, () => openDb(write), db => runWithDb(db, callback))
   }
 
@@ -1155,19 +1101,23 @@ export function createImportReviewStore({
       let changed = null
       for (let attempt = 1; attempt <= CHECKED_WRITE_ATTEMPTS; attempt++) {
         if (files && (!proof || changed === 'files')) proof = await fileProof(files)
-        const db = openDb(true)
+        // Not while a finalize writes: its commit would only make this check start over.
+        const db = await whenReviewWritable(() => openDb(true))
         try {
           const version = () => db.prepare('PRAGMA data_version').get().data_version
           const before = version()
           const wanted = runWithDb(db, plan)
           const checked = checkedEvidence(wanted ? await reviewEvidence.check(wanted.revision, wanted.options) : null)
-          return run({
-            write: callback => useConnection(`import-ops:${name}`, 'import-ops', db, () => runWithDb(db, callback)),
+          return await whenReviewWritable(() => run({
+            write: callback => {
+              reviewWriteStarts(name)
+              return useConnection(`import-ops:${name}`, 'import-ops', db, () => runWithDb(db, callback))
+            },
             entered() { if (version() !== before) throw evidenceChanged('database') },
             files: (current, revision) => assertProvenFiles(proof, revision, current),
             evidence: () => checked,
             approvalPreview: checked.approvalPreview,
-          })
+          }))
         } catch (error) {
           if (error.code !== EVIDENCE_CHANGED) throw error
           changed = error.what
@@ -1176,7 +1126,7 @@ export function createImportReviewStore({
       if (changed === 'files') throw evidenceChanged('files')
       const syncStarted = performance.now()
       try {
-        return run({ ...directGates, files: (db, revision) => assertProvenFiles(proof, revision, db) })
+        return await whenReviewWritable(() => run({ ...directGates, files: (db, revision) => assertProvenFiles(proof, revision, db) }))
       } finally {
         logEvent('review-evidence-sync', { write: name, attempts: CHECKED_WRITE_ATTEMPTS,
           checkMs: Math.round(syncStarted - started), syncMs: Math.round(performance.now() - syncStarted) })
@@ -1213,43 +1163,6 @@ export function createImportReviewStore({
     ))
   }
 
-  function assertPaperNotShipping(db, paperId) {
-    const guard = shippingGuardRow(db.prepare(`
-      SELECT * FROM import_review_shipping_guards WHERE paper_id = ?
-    `).get(paperId))
-    if (guard) {
-      throw storeError(
-        'IMPORT_REVIEW_SHIPPING_IN_PROGRESS',
-        `Review state is frozen by active shipping guard ${guard.id}`,
-      )
-    }
-  }
-
-  // Explicit OCR generations alone use this narrow transaction. Legacy OCR
-  // bundles retain their existing identity and behavior when the base is absent.
-  function assertOcrGenerationBase(db, manifest, ownRevisionId = null) {
-    if (reviewKind(manifest) !== 'ocr' || !manifest.expectedBaseRevisionId) return
-    const revisions = lightRevisions(db, manifest.paperId).filter(item => !item.voidedUpload)
-    const base = revisions.find(item => item.id === manifest.expectedBaseRevisionId)
-    const latestId = db.prepare('SELECT latest_revision_id FROM import_review_papers WHERE paper_id = ?')
-      .get(manifest.paperId)?.latest_revision_id
-    const own = revisions.find(item => item.id === ownRevisionId)
-    const completedSame = own && latestId === own.id && own.state !== 'uploading'
-      && own.state !== 'superseded' && own.bundleDigest === manifest.bundleDigest
-    if (revisions.some(item => item.reviewKind !== 'ocr')
-      || !base || base.reviewKind !== 'ocr'
-      || (completedSame ? base.state !== 'superseded' : base.state !== 'approved')
-      || base.manifest.sourceSetDigest !== manifest.sourceSetDigest
-      || (base.manifest.evidenceDigest === manifest.evidenceDigest && !manifest.confirmationRevision)
-      || revisions.some(item => item.id !== ownRevisionId && item.id !== base.id && item.state !== 'superseded')) {
-      throw storeError('IMPORT_REVIEW_OCR_GENERATION_INVALID',
-        'Explicit OCR generation requires an approved OCR base, unchanged sources, new evidence and no Candidate or competing operation')
-    }
-    if (manifest.confirmationRevision) {
-      deriveOcrConfirmationRevision(manifest, revisionRow(db.prepare('SELECT * FROM import_review_revisions WHERE id = ?').get(base.id)))
-    }
-  }
-
   function createRevision(rawManifest, { actor = 'internal' } = {}) {
     const metrics = {}
     const timer = reviewUploadMetrics('register', { actor }, ['registration', 'reuse'], metrics)
@@ -1279,25 +1192,6 @@ export function createImportReviewStore({
     } catch (error) {
       timer.finish(error)
       throw error
-    }
-  }
-
-  // An out-of-date tool must not drop a reviewed file unseen, so the server compares, not only the tools.
-  // The base is the newest finished Candidate: an OCR revision may be the latest one in between. Checked at
-  // registration, and again at finalize for drafts whose base finished, or whose tool registered them, before.
-  function assertCarriedFiles(db, manifest) {
-    if (reviewKind(manifest) !== 'candidate') return
-    const rows = db.prepare(`
-      SELECT manifest_json FROM import_review_revisions
-      WHERE paper_id = ? AND finalized_at IS NOT NULL AND void_receipt_json IS NULL
-      ORDER BY revision_number DESC
-    `).iterate(manifest.paperId)
-    for (const row of rows) {
-      const base = JSON.parse(row.manifest_json)
-      if (reviewKind(base) !== 'candidate') continue
-      const issue = carriedFilesIssue(base.files ?? [], manifest)
-      if (issue) throw storeError('IMPORT_REVIEW_CARRIED_FILE_MISSING', issue)
-      return
     }
   }
 
@@ -1488,7 +1382,7 @@ export function createImportReviewStore({
         if (!await reuse(upload.destination, file)) continue
         // beginFileUpload's lease prevents finalize while hashing/installing.
         // Recheck state immediately before marking; bytes prove no approval.
-        completeFileUpload(revisionId, file.path, file)
+        await whenReviewWritable(() => completeFileUpload(revisionId, file.path, file))
         console.info(JSON.stringify({
           event: 'import-review-blob-reused', revisionId, path: file.path,
           sourceRevisionId: source.revision_id, sourcePath: source.path,
@@ -1634,44 +1528,6 @@ export function createImportReviewStore({
     }
   }
 
-  function assertSelectedMediaConfirmations(db, projection, revision) {
-    for (const derivation of projection.mediaDerivations || []) {
-      if (derivation.publication?.selection !== 'human_confirmed_ai_candidate') {
-        continue
-      }
-      const confirmation = derivation.publication.confirmation
-      const row = db.prepare(`
-        SELECT revision_id, receipt_json
-        FROM import_review_media_confirmations
-        WHERE id = ? AND paper_id = ? AND media_id = ?
-      `).get(
-        confirmation?.receiptId,
-        revision.paperId,
-        derivation.mediaId,
-      )
-      if (!row || row.revision_id === revision.id) {
-        throw storeError(
-          'IMPORT_REVIEW_MEDIA_CONFIRMATION_REQUIRED',
-          `Media ${derivation.mediaId} requires an Owner confirmation from an earlier revision`,
-        )
-      }
-      const receipt = parseJson(row.receipt_json)
-      if (
-        receipt?.confirmationId !== confirmation.receiptId
-        || receipt.sourceSha256 !== derivation.source?.sha256
-        || receipt.candidateSha256 !== derivation.candidate?.sha256
-        || receipt.presentationDigest !== derivation.presentationDigest
-        || receipt.reviewMethod !== confirmation.reviewMethod
-        || digestJson(receipt.checklist) !== digestJson(confirmation.checklist)
-      ) {
-        throw storeError(
-          'IMPORT_REVIEW_MEDIA_CONFIRMATION_STALE',
-          `Media ${derivation.mediaId} confirmation no longer matches its source, Candidate, or layout intent`,
-        )
-      }
-    }
-  }
-
   function finalizationTimer(revisionId, metrics) {
     return reviewUploadMetrics('finalize', { revisionId }, [
       'status', 'fileHash', 'projection', 'identityAndReport', 'inventory', 'transactionAndPreview',
@@ -1776,12 +1632,14 @@ export function createImportReviewStore({
           deduplicateSealedFiles,
           usage: finalizeUsage,
           targetBuildId: expectedTarget?.targetBuildId,
+          write: { dbPath, order: computed => orderFinalizeWrite(revisionId, timer, computed, status) },
         })
         // The executing-server identity uses its trusted worker too; computing
         // the module graph here synchronously would block concurrent requests.
         if (prepared.contentSubject) prepared.targetBuildId = (await targetBuild.fresh()).targetBuildId
       }
-      const revision = finalizeRevisionMeasured(revisionId, timer, prepared, status)
+      const revision = prepared?.write ? finalizedByWorker(revisionId, prepared, status)
+        : await whenReviewWritable(() => finalizeRevisionMeasured(revisionId, timer, prepared, status))
       // Logged: false on a candidate means its content was digested on this server's thread again.
       if (prepared) metrics.workerRows = prepared.usedWorkerRows
       recordMemory()
@@ -1812,18 +1670,29 @@ export function createImportReviewStore({
     } finally { release?.(); finishActivity() }
   }
 
+  // Only the stored row says whether it happened: the child has exited, but it may have been killed on either side of
+  // its COMMIT, or have failed to say how it went.
+  function finalizedByWorker(revisionId, prepared, status) {
+    const { error, ...write } = prepared.write
+    logEvent('review-finalize-write', { revisionId, by: 'worker', ...write, ...(error ? { failed: error.code ?? error.message } : {}) })
+    if (getRevision(revisionId)?.state === 'uploading') throw error
+    prepared.usedWorkerRows = status.revision.reviewKind === 'candidate'
+    return finalizedNow(status, prepared.projection, prepared)
+  }
+
   function finalizeRevisionMeasured(...args) {
     return runNamed('review-finalize', () => finalizeRevisionInTurn(...args))
   }
 
-  function finalizeRevisionInTurn(revisionId, timer, prepared = null, status = uploadStatus(revisionId)) {
+  // Everything that decides whether this upload may be finalized, except what the transaction itself checks.
+  function checkFinalize(revisionId, timer, prepared, status) {
     if (status.revision.voidedUpload) throw storeError('IMPORT_REVIEW_UPLOAD_VOIDED', 'Upload was voided')
     if (status.revision.state !== 'uploading') {
       // Explicit finalize/replay may prepare a pre-upgrade revision. An ordinary
       // product GET must never cold-run source validation to fill this cache.
       timer.phase('transactionAndPreview')
       if (status.revision.reviewKind === 'candidate') prepareProductPreview(revisionId)
-      return status.revision
+      return { revision: status.revision }
     }
     if (status.missingFiles.length > 0) {
       throw storeError('IMPORT_REVIEW_UPLOAD_INCOMPLETE', 'Revision upload is incomplete')
@@ -1889,6 +1758,12 @@ export function createImportReviewStore({
       }
     }
     timer.phase('transactionAndPreview')
+    return { projection, directory }
+  }
+
+  function finalizeRevisionInTurn(revisionId, timer, prepared = null, status = uploadStatus(revisionId)) {
+    const { revision: replayed, projection, directory } = checkFinalize(revisionId, timer, prepared, status)
+    if (replayed) return replayed
     const timestamp = nowIso()
     const rendererId = currentRendererBuildId()
     const finalizedIdentity = { ...status.revision, rendererBuildId: rendererId, state: 'awaiting_review' }
@@ -1911,95 +1786,62 @@ export function createImportReviewStore({
     }) : null
     const sealedPublicationManifestDigest = (compatibility ? prepared.contentSubjectOk : baseline?.ok) && projectRevision === buildImportReviewProjection
       ? prepared?.sealedPublicationManifestDigest || sealReviewPublication(directory, finalizedIdentity, projection) : null
-    withDb(true, (db) => {
-      db.exec('BEGIN IMMEDIATE')
-      try {
-        const current = revisionRow(
-          db.prepare('SELECT * FROM import_review_revisions WHERE id = ?').get(revisionId),
-        )
-        if (!current) throw storeError('IMPORT_REVIEW_NOT_FOUND', 'Revision not found', 404)
-        assertPaperNotShipping(db, current.paperId)
-        if (current.state !== 'uploading') {
-          db.exec('COMMIT')
-          return
-        }
-        if (current.manifest.expectedBaseRevisionId) {
-          const paper = db.prepare(`
-            SELECT latest_revision_id FROM import_review_papers WHERE paper_id = ?
-          `).get(current.paperId)
-          if (paper?.latest_revision_id !== current.manifest.expectedBaseRevisionId) {
-            throw storeError(
-              'IMPORT_REVIEW_BASE_REVISION_STALE',
-              'Review revision changed during upload; reconcile before finalizing this repair',
-            )
-          }
-        }
-        assertOcrGenerationBase(db, current.manifest, current.id)
-        assertSelectedMediaConfirmations(db, projection, current)
-        const newerFinalized = db.prepare(`
-          SELECT id FROM import_review_revisions
-          WHERE paper_id = ? AND revision_number > ? AND finalized_at IS NOT NULL
-          ORDER BY revision_number DESC
-          LIMIT 1
-        `).get(current.paperId, current.revisionNumber)
-        if (newerFinalized) {
-          db.prepare(`
-            UPDATE import_review_revisions
-            SET state = 'superseded', renderer_build_id = ?, finalized_at = ?, updated_at = ?
-            WHERE id = ? AND state = 'uploading'
-          `).run(rendererId, timestamp, timestamp, revisionId)
-          db.exec('COMMIT')
-          return
-        }
-        assertCarriedFiles(db, current.manifest)
-        db.prepare(`
-          UPDATE import_review_revisions
-          SET state = 'superseded', updated_at = ?
-          WHERE paper_id = ? AND id <> ? AND finalized_at IS NOT NULL
-        `).run(timestamp, status.revision.paperId, revisionId)
-        db.prepare(`
-          UPDATE import_review_revisions
-          SET state = 'awaiting_review', renderer_build_id = ?, finalized_at = ?, updated_at = ?
-          WHERE id = ? AND state = 'uploading'
-        `).run(rendererId, timestamp, timestamp, revisionId)
-        db.prepare(`
-          UPDATE import_review_papers SET latest_revision_id = ?, updated_at = ?
-          WHERE paper_id = ?
-        `).run(revisionId, timestamp, status.revision.paperId)
-        const manifest = current.manifest
-        for (const issueId of manifest.resolvesIssueIds || []) {
-          const result = db.prepare(`
-            UPDATE import_review_issues
-            SET state = 'fixed_pending_review', resolution_revision_id = ?, updated_at = ?
-            WHERE id = ? AND paper_id = ? AND state = 'open'
-          `).run(revisionId, timestamp, issueId, status.revision.paperId)
-          if (result.changes === 0) {
-            throw storeError(
-              'IMPORT_REVIEW_ISSUE_RESOLUTION_INVALID',
-              `Issue cannot be marked fixed: ${issueId}`,
-            )
-          }
-        }
-        if (current.reviewKind === 'candidate') {
-          if (prepared?.previewError) throw restoreFinalizeError(prepared.previewError)
-          saveProductPreview(db, current, rendererId, prepared?.preview || productPreviewRow(current, projection),
-            sealedPublicationManifestDigest)
-          if (compatibility) appendPreparedReviewCompatibility(db, () => {
-            if (compatibility.error) throw restoreFinalizeError(compatibility.error)
-            return compatibility.plan
-          })
-          else appendReviewCompatibility(db, finalizedIdentity, baseline, comparison)
-        }
-        db.exec('COMMIT')
-      } catch (error) {
-        db.exec('ROLLBACK')
-        throw error
-      }
-    })
-    // Opening the paper, or adding an issue, right after finalize reads this instead of rebuilding it.
+    const started = performance.now()
+    withDb(true, db => writeFinalizedRevision(db, {
+      revisionId, rendererId, timestamp, sealedPublicationManifestDigest, mediaDerivations: projection.mediaDerivations,
+      preview(current) {
+        if (prepared?.previewError) throw restoreFinalizeError(prepared.previewError)
+        return prepared?.preview || productPreviewRow(current, projection)
+      },
+      appendCompatibility(db) {
+        if (!compatibility) return appendReviewCompatibility(db, finalizedIdentity, baseline, comparison)
+        return appendPreparedReviewCompatibility(db, () => {
+          if (compatibility.error) throw restoreFinalizeError(compatibility.error)
+          return compatibility.plan
+        })
+      },
+    }))
+    if (prepared) logEvent('review-finalize-write', { revisionId, by: 'server', reason: prepared.serverWrites ?? 'switched-off',
+      totalMs: Math.round(performance.now() - started) })
+    return finalizedNow(status, projection, prepared)
+  }
+
+  // Opening the paper, or adding an issue, right after finalize reads this instead of rebuilding it.
+  function finalizedNow(status, projection, prepared) {
     if (prepared) detailViewCache.set(taskCacheKey(status.revision, DETAIL_TASK), projection, prepared.detailPacketBytes)
-    else projectionCache.set(revisionId, projection)
-    return getRevision(revisionId)
+    else projectionCache.set(status.revision.id, projection)
+    return getRevision(status.revision.id)
+  }
+
+  // BUB-712: the child that computed the rows also writes them. It stops after computing; these are the checks the
+  // server makes before it lets the child write, for the release it is still running. null: the server writes.
+  let residentReader = null
+  async function orderFinalizeWrite(revisionId, timer, computed, status) {
+    const candidate = status.revision.reviewKind === 'candidate'
+    // A file and not an environment value, so that it works without a restart (docs/ops/monitoring-alerts.md).
+    if (existsSync(path.join(path.dirname(dbPath), FINALIZE_WRITE_ON_SERVER_FILE))) return null
+    const target = candidate && !computed.inventoryError ? await targetBuild.fresh() : null
+    const { projection } = checkFinalize(revisionId, timer, computed, status)
+    const rendererId = currentRendererBuildId()
+    if (candidate) {
+      const rows = computed.rows
+      if (!rows?.whole || rows.targetBuildId !== target?.targetBuildId || rows.rendererBuildId !== rendererId) {
+        computed.serverWrites = 'rows-for-another-build'
+        return null
+      }
+      if (computed.contentSubjectOk && !computed.sealedPublicationManifestDigest) {
+        computed.serverWrites = 'not-sealed'
+        return null
+      }
+    }
+    computed.projection = projection
+    // The last connection to close clears the WAL under an exclusive lock, and a read here meanwhile answers busy.
+    // With this one open that is never the child.
+    if (!residentReader) {
+      residentReader = new DatabaseSync(dbPath, { readOnly: true })
+      residentReader.prepare('SELECT 1 FROM sqlite_schema LIMIT 1').get()
+    }
+    return { rendererId, timestamp: nowIso() }
   }
 
   function listAwaitingCandidateRevisions() {
@@ -2410,15 +2252,6 @@ export function createImportReviewStore({
     return { json, payloadDigest: digestJson(JSON.parse(json)) }
   }
 
-  function saveProductPreview(db, revision, rendererId, { json, payloadDigest }, sealedPublicationManifestDigest = null) {
-    // Small derived Screen data only: no original documents, MP3/PDF bytes,
-    // source rasters or new approval authority. Keep it in the same DB snapshot.
-    db.prepare(`INSERT INTO import_review_product_previews
-      (revision_id, bundle_digest, renderer_build_id, payload_digest, payload_json, sealed_publication_manifest_digest)
-      VALUES (?, ?, ?, ?, ?, ?)`).run(revision.id, revision.bundleDigest, rendererId,
-      payloadDigest, json, sealedPublicationManifestDigest)
-  }
-
   function sealedPublicationCommitmentForRevision(revisionId) {
     return withDb(false, db => {
       const cells = previewCells(db, revisionId)
@@ -2601,7 +2434,7 @@ export function createImportReviewStore({
   }
 
   async function createIssueAsync(paperId, input, actor) {
-    createIssueRecord(paperId, input, actor)
+    await whenReviewWritable(() => createIssueRecord(paperId, input, actor))
     return detailAfterWrite(paperId)
   }
 
@@ -2842,7 +2675,7 @@ export function createImportReviewStore({
       confirmedBy,
       confirmedAt,
     }
-    return withDb(true, (db) => {
+    return whenReviewWritable(() => withDb(true, (db) => {
       db.exec('BEGIN IMMEDIATE')
       try {
         // The digests above were awaited: the revision may have been approved or replaced meanwhile.
@@ -2884,7 +2717,7 @@ export function createImportReviewStore({
         db.exec('COMMIT')
         return receipt
       } catch (error) { db.exec('ROLLBACK'); throw error }
-    })
+    }))
   }
 
   function mediaConfirmation(revisionId, mediaId) {
@@ -2916,7 +2749,7 @@ export function createImportReviewStore({
   // projection on the main thread (5.6 s on prod for one issue PATCH). Issues, revisions and their states are
   // read from the database after the write, so the answer always carries this change.
   async function updateIssueAsync(paperId, issueId, input) {
-    updateIssueRecord(paperId, issueId, input)
+    await whenReviewWritable(() => updateIssueRecord(paperId, issueId, input))
     return detailAfterWrite(paperId)
   }
 
@@ -2983,7 +2816,7 @@ export function createImportReviewStore({
   // projection on the main thread (5.6 s on prod for one issue PATCH). Issues, revisions and their states are
   // read from the database after the write, so the answer always carries this change.
   async function addIssueMessageAsync(paperId, issueId, input, actor, authorKind) {
-    addIssueMessageRecord(paperId, issueId, input, actor, authorKind)
+    await whenReviewWritable(() => addIssueMessageRecord(paperId, issueId, input, actor, authorKind))
     return detailAfterWrite(paperId)
   }
 
@@ -3258,9 +3091,9 @@ export function createImportReviewStore({
       try {
         prepared.verifiedFiles = await assertStoredRevisionFilesAsync(revision)
       } catch (error) { prepared.fileError = error }
-      return commitOcrConfirmation(
+      return await whenReviewWritable(() => commitOcrConfirmation(
         paperId, revisionId, input, actor, reviewerKind, revision, prepared.projection, prepared,
-      )
+      ))
     } finally { release() }
   }
 

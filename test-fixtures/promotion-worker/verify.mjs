@@ -1650,6 +1650,41 @@ exec '${spawnSync('/bin/sh', ['-c', 'command -v ps'], { encoding: 'utf8' }).stdo
     assert.equal(row.state, 'unknown')
     assert.equal(JSON.parse(row.outcome_json).reasonCode, 'WORKER_RSS_LIMIT')
   }, { EQB_PROMOTION_RSS_MB: '700', EQB_PROMOTION_DEADLINE_MS: '30000' })
+  // BUB-712: the finalize child holds the write lock for two seconds. A publication that starts then is told to come
+  // back, with nothing reserved, as during any finalize; one already on its way waits in the supervisor's process.
+  for (const [when, gate] of [['before the publication starts', false], ['before the supervisor registers', true]]) {
+    await trial(`a finalize writing ${when}: both succeed`, null, null, async t => {
+      const reached = path.join(t.directory, 'finalize-reached')
+      t.plan(gate ? { 'live-reserve-before-fork': 'gate' } : {})
+      t.env.NODE_OPTIONS += ` --import=${new URL('../finalize-write/hook.mjs', import.meta.url).pathname}`
+      Object.assign(t.env, { EQB_FINALIZE_WRITE_FAULT: 'hold-2000', EQB_FINALIZE_WRITE_REACHED: reached,
+        EQB_REVIEW_WRITE_GATE_STRICT: '1' })
+      const a = await t.client()
+      const other = query(t.dbPath, 'SELECT latest_revision_id AS id FROM import_review_papers WHERE paper_id <> ?', [ship.paperId])[0].id
+      const draft = await a.call({ type: 'draft', revisionId: other })
+      assert.ok(draft.result?.id, JSON.stringify(draft))
+      const publish = () => a.call(shipMessage)
+      let running
+      if (gate) {
+        running = publish()
+        await t.checkpoint('live-reserve-before-fork', running, { flow: 'publication', transport: 'ipc' })
+      }
+      const finalizing = a.call({ type: 'finalize', revisionId: draft.result.id })
+      await until(() => existsSync(reached), 'the finalize child to hold the lock', 90_000)
+      if (gate) writeFileSync(`${t.marker}.release`, '')
+      else {
+        assert.equal((await publish()).code, 'IMPORT_REVIEW_PROMOTION_BUSY')
+        assert.equal(t.rows().length, 0)
+      }
+      const finalized = await finalizing
+      assert.equal(finalized.result?.state, 'awaiting_review', JSON.stringify(finalized))
+      const response = await (running ?? publish())
+      assert.equal(response.result?.status, 'published', JSON.stringify(response))
+      assert.equal(t.rows().length, 1)
+      assert.equal(t.rows()[0].state, 'completed')
+      assert.equal(t.slot(t.rows()[0]), 'closed')
+    })
+  }
   assert.ok(selected.length > 0, 'every fault slice runs at least one trial')
   console.log(`PROMOTION_FAULT_SLICE ${slice ? `${slice.index}/${slice.count}` : 'all'} ran=${selected.length} declared=${declared}`)
 }

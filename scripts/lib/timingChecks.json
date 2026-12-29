@@ -10,6 +10,7 @@
     "scripts/verify-review-compatibility-store.mjs": "Commit CPU per probe window under 50 ms and event-loop delay",
     "scripts/verify-import-review-list-worker.mjs": "Main-thread CPU under 100 ms while the worker lists",
     "scripts/verify-import-review-finalize-worker.mjs": "Event-loop delay under 1 s during finalize",
+    "scripts/verify-import-review-finalize-write.mjs": "Event-loop delay under 500 ms while the finalize child writes",
     "scripts/verify-import-review-ocr-worker.mjs": "Event-loop delay under 1 s during OCR confirmation"
   }
 }

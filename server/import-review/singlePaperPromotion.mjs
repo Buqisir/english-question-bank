@@ -704,8 +704,8 @@ export function createSinglePaperPromotionService({
       try { prepared.precondition(bank) } finally { bank.close() }
       let result
       try { result = await service.promoteOwner(paperId, revisionId, prepared.publish, actor) }
-      catch (error) { prepared.settle({ status: error.code || 'failed', operationId: error.operationId }); throw error }
-      prepared.settle(result)
+      catch (error) { await prepared.settle({ status: error.code || 'failed', operationId: error.operationId }); throw error }
+      await prepared.settle(result)
       return { ...result, classification: prepared.classification }
     },
     // Spec S7 withdrawal, for in-process services. Production runs it in the worker

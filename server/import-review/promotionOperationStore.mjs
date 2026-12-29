@@ -2,6 +2,7 @@ import { DatabaseSync } from 'node:sqlite'
 import { realpathSync } from 'node:fs'
 import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { closedPromotionSlot, inspectPromotionReservation, releasePromotionSlot } from './reviewCompatibilityScheduling.mjs'
+import { reviewWriteStarts } from './reviewWriteGate.mjs'
 
 export const PROMOTION_PROTOCOL = 1
 export function promotionOperationError(reasonCode, operationId = null) {
@@ -151,6 +152,7 @@ export function linkPromotionOperation(db, context, promotion) {
 
 export function createPromotionOperationStore({ dbPath, busyTimeoutMs = 0 }) {
   function withDb(write, callback) {
+    if (write) reviewWriteStarts('promotion operation')
     const db = new DatabaseSync(dbPath, { readOnly: !write })
     try {
       db.exec(`PRAGMA foreign_keys=ON; PRAGMA busy_timeout=${busyTimeoutMs}`)

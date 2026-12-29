@@ -13,6 +13,7 @@ import { acquireReviewCompatibilityLeader, reviewCompatibilityBusy } from './rev
 import { backfillScopeSql, readReviewSubjectBackfillStatus, reviewSubjectBackfillEnabled } from './reviewSubjectBackfillStatus.mjs'
 import { REVIEW_BACKFILL_FILE_BUDGET } from './reviewSubjectBackfill.mjs'
 import { reviewDiskPause } from './reviewDiskGuard.mjs'
+import { reviewWriteStarts, whenReviewWritable } from './reviewWriteGate.mjs'
 
 export const REVIEW_BACKFILL_BUDGET = Object.freeze({
   ...REVIEW_BACKFILL_WORKER_BUDGET, batchSize: 1, scanLimit: 5, ...REVIEW_BACKFILL_FILE_BUDGET,
@@ -60,6 +61,7 @@ export function createAutomaticReviewSubjectBackfillStore({ dbPath, filesRoot })
   const outputs = new WeakMap()
   let cursor = ''
   const withDb = (write, fn) => {
+    if (write) reviewWriteStarts('review subject backfill')
     const db = new DatabaseSync(dbPath, { readOnly: !write })
     db.exec('PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000')
     try { return fn(db) } finally { db.close() }
@@ -125,7 +127,7 @@ export function createAutomaticReviewSubjectBackfillStore({ dbPath, filesRoot })
       output.writePlan = null
     }
     if (reviewCompatibilityBusy() || !reviewSubjectBackfillEnabled()) return { committed: false, reasonCode: 'ACTIVITY_PENDING' }
-    return withDb(true, db => {
+    return whenReviewWritable(() => withDb(true, db => {
       db.exec('BEGIN IMMEDIATE')
       try {
         const record = (outcome, reason) => db.prepare(`INSERT OR IGNORE INTO review_subject_backfill
@@ -169,7 +171,7 @@ export function createAutomaticReviewSubjectBackfillStore({ dbPath, filesRoot })
         db.exec('COMMIT')
         return { committed: true, outcome: inserted ? 'inserted' : 'skipped', reasonCode }
       } catch (error) { if (db.isTransaction) db.exec('ROLLBACK'); throw error }
-    })
+    }))
   }
   function status() { return withDb(false, db => readReviewSubjectBackfillStatus(db)) }
   function resetTransientBudget(revisionId, { actor, reason } = {}) {

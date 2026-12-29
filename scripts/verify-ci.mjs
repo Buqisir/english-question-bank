@@ -125,6 +125,7 @@ const storageScripts = [
   'server/import-review/agentHardPublish.test.mjs',
   'server/import-review/verifiedReviewFile.test.mjs',
   'scripts/verify-import-review-finalize-worker.mjs',
+  'scripts/verify-import-review-finalize-write.mjs',
   'scripts/verify-import-review-detail-memory.mjs',
   'scripts/verify-import-review-list-worker.mjs',
   'scripts/verify-review-evidence.mjs',

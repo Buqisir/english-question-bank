@@ -20,6 +20,7 @@ import { acquireReviewCompatibilityLeader, inspectPromotionReservation, reserveP
 import { reviewProcessIdentity, matchingReviewProcess, recordedProcessGroupMembers,
   killReviewProcessTree, reviewProcessesForOperation } from './reviewProcessTree.mjs'
 
+import { whenReviewWritable } from './reviewWriteGate.mjs'
 import { waitForPromotionMemoryHeadroom } from './promotionMemoryGate.mjs'
 import { logEvent, processMemoryMb, runNamed } from '../observability.mjs'
 import { yieldingError } from '../deployYield.mjs'
@@ -191,7 +192,8 @@ export function createPromotionWorkerService({ getStore, afterPublish, waitForMe
         // releasing the slot. Transport failure must not reopen that terminal
         // row. Keep the HTTP bound; the supervisor owns ACK failure/recovery.
         if (phase !== 'ack') {
-          try { operations.unknown(row.id, reason, stderr || null) } catch {}
+          // At once, or right after a finalize being written; the row's own state decides either way.
+          void whenReviewWritable(() => operations.unknown(row.id, reason, stderr || null)).catch(() => {})
         }
         // The supervisor retains its deadline and reservation. No cancellation.
         const error = promotionOperationError('UNKNOWN', row.id)
@@ -362,11 +364,11 @@ export function createPromotionWorkerService({ getStore, afterPublish, waitForMe
       // overwrite a running/linked promotion or newly registered executor.
       const promotingPublic = row.expected.intent === 'promote_public'
       if (!row.promotion_id && !(promotingPublic && row.mode === 'retry_ship')) {
-        if (row.state !== 'rejected' && !operations.rejectUnbegun(row)) return { pending: [row.id] }
+        if (row.state !== 'rejected' && !await whenReviewWritable(() => operations.rejectUnbegun(row))) return { pending: [row.id] }
         releasePromotionSlot(slot.token)
         return { rejected: row.id }
       }
-      try { operations.unknown(row.id, 'API_RESTART_RECONCILIATION') } catch {}
+      try { await whenReviewWritable(() => operations.unknown(row.id, 'API_RESTART_RECONCILIATION')) } catch {}
       if (promotingPublic) {
         try {
           await supervise(operations.get(row.id), randomUUID(), { inspecting: true })
@@ -580,15 +582,20 @@ export function createPromotionWorkerService({ getStore, afterPublish, waitForMe
             if (await matchingReviewProcess(identity) !== 'dead'
               || (await recordedProcessGroupMembers(identity)).length) throw promotionOperationError('BUSY', replacesOperationId)
           }
-          slot = handoffPromotionSlot(leader.lease, recoverySlot.token, id)
-        } else slot = reservePromotionSlot(leader.lease, { operationId: id,
-          dbIdentity: config.reviewDbPath, releaseIdentity: config.releaseIdentity })
-        if (!slot) throw promotionOperationError('BUSY', inspectPromotionReservation().operationId)
-        row = operations.reserve({ id, paperId, revisionId: expected.revisionId,
-          mode, actor, expected, requestId: mode === 'scoped' ? expected.requestId : null,
-          nonce, slotToken: slot.token, owner, releaseIdentity: config.releaseIdentity,
-          deadlineAt: new Date(Date.now() + config.deadlineMs).toISOString(),
-          legacyPromotionId: mode === 'retry_ship' && !promotingPublic ? prior?.promotionId : null, replacesOperationId })
+        }
+        // The slot and its row in one turn: a server that dies between them leaves a slot nothing may release.
+        row = await whenReviewWritable(() => {
+          if (replacesOperationId) {
+            slot = handoffPromotionSlot(leader.lease, recoverySlot.token, id)
+          } else slot = reservePromotionSlot(leader.lease, { operationId: id,
+            dbIdentity: config.reviewDbPath, releaseIdentity: config.releaseIdentity })
+          if (!slot) throw promotionOperationError('BUSY', inspectPromotionReservation().operationId)
+          return operations.reserve({ id, paperId, revisionId: expected.revisionId,
+            mode, actor, expected, requestId: mode === 'scoped' ? expected.requestId : null,
+            nonce, slotToken: slot.token, owner, releaseIdentity: config.releaseIdentity,
+            deadlineAt: new Date(Date.now() + config.deadlineMs).toISOString(),
+            legacyPromotionId: mode === 'retry_ship' && !promotingPublic ? prior?.promotionId : null, replacesOperationId })
+        })
         // Keep the host reservation through comparison and supervisor handoff.
         // Interrupted publishing, including legacy rows without an operation,
         // first reconciles its exact target. The publisher guards any new write.
@@ -626,7 +633,7 @@ export function createPromotionWorkerService({ getStore, afterPublish, waitForMe
                 : '本次核验未完成，未发布。请稍后重试。',
               compatibility: { ...compatibility, differences,
                 differencesTruncated: differences.length < (compatibility.differences || []).length } }
-            operations.finish(row.id, 'rejected', outcome)
+            await whenReviewWritable(() => operations.finish(row.id, 'rejected', outcome))
             releasePromotionSlot(slot.token)
             return currentResult(operations.get(row.id))
           }
@@ -646,7 +653,7 @@ export function createPromotionWorkerService({ getStore, afterPublish, waitForMe
   }
   // Spec S7 (Owner 2026-12-10): withdraw a public paper to staff-only. One bank
   // transaction under the same admission lock as publication and rollback; no slot.
-  function withdraw(paperId, input, actor) {
+  async function withdraw(paperId, input, actor) {
     const { expectedVersion, confirm } = input || {}
     if (confirm !== true || !/^paper-[a-z0-9]+(?:-[a-z0-9]+)*$/u.test(paperId)
       || typeof expectedVersion !== 'string' || !/^v[1-9]\d*$/u.test(expectedVersion)) {
@@ -670,8 +677,8 @@ export function createPromotionWorkerService({ getStore, afterPublish, waitForMe
       && (operations.completedPublicPromotionOf(paperId, result.versionName, result.publicationDigest)
         || (getStore().latestPromotion?.(paperId)?.versionName === result.versionName
           && getStore().latestPromotion(paperId).targetVisibility === 'public')))) {
-      getStore().recordPaperWithdrawal?.({ paperId, versionName: result.versionName,
-        publicationDigest: result.publicationDigest, actor })
+      await whenReviewWritable(() => getStore().recordPaperWithdrawal?.({ paperId, versionName: result.versionName,
+        publicationDigest: result.publicationDigest, actor }))
     }
     return { paperId, ...result }
   }
@@ -764,8 +771,8 @@ export function createPromotionWorkerService({ getStore, afterPublish, waitForMe
       let result
       try { result = await start(paperId, 'owner_publish', { ...prepared.publish, revisionId }, actor, null,
         { precondition: prepared.precondition }) }
-      catch (error) { prepared.settle({ status: error.code || 'failed', operationId: error.operationId }); throw error }
-      prepared.settle(result)
+      catch (error) { await prepared.settle({ status: error.code || 'failed', operationId: error.operationId }); throw error }
+      await prepared.settle(result)
       return { ...result, classification: prepared.classification }
     },
     reconcile,
