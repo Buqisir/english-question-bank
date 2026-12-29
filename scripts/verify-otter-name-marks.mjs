@@ -167,7 +167,7 @@ try {
 
   // ---- 听力练习页、题本页：只有词和前后文 ----
   {
-const TALK = ['M: Hi, Rose.', 'Did you meet Rose Hill in town? [6]', 'W: Yes.', 'The rose is lovely.', 'M: Rose’s map is old.', 'W: So is the town of Bath.']
+const TALK = ['M: Hi, Rose.', 'Did you meet Rose Hill in town? [6]', 'W: Yes.', 'The rose is lovely.', 'M: Rose’s map is old.', 'W: So is the town of Bath.', 'They bear a lot of fruit.']
     const index = openOtterIndex({ filePath: path.join(directory, 'talk.sqlite') })
     index.syncEntries(entries)
     const paper = paperOf([])
@@ -180,7 +180,7 @@ const TALK = ['M: Hi, Rose.', 'Did you meet Rose Hill in town? [6]', 'W: Yes.', 
     const rowAt = (place, kind, whole) => ({ paperId: PAPER, blockKey: place.block_key, sentence: place.sentence, start: place.start_cp, end: place.end_cp,
       surface: place.surface, blockHash: place.block_hash, kind, ...(whole ? { whole } : {}) })
     mark(index, [rowAt(places[0], 'person'), rowAt(places[1], 'place', 'Rose Hill'), rowAt(places[3], 'place')])
-    const near = (word, before, after, as = viewer, groupId = G) => index.nameNear(PAPER, { groupId, word, before, after }, { viewer: as })
+    const near = (word, before, after, as = viewer, groupId = G) => index.nameNear(PAPER, { groupId, word, before, after }, { viewer: as }).nameMark
     assert.deepEqual(near('Rose', 'M: Hi, ', '. Did you meet Rose Hill in town? W: Yes.'), { kind: 'person' }, '页面上去掉了题号也认得')
     assert.deepEqual(near('Rose', 'Did you meet ', ' Hill in town? 你在镇上'), { kind: 'place', text: 'Rose Hill' }, '只给这一句也认得')
     assert.deepEqual(near('Rose', 'M: Really?\nW: Did you meet ', ' Hill in town?\nM: Not yet.'), { kind: 'place', text: 'Rose Hill' }, '整段原文里带说话人和换行也认得')
@@ -193,6 +193,17 @@ const TALK = ['M: Hi, Rose.', 'Did you meet Rose Hill in town? [6]', 'W: Yes.', 
     assert.deepEqual(near('Bath', 'the town of ', '.', {}), { kind: 'place' })
     index.writeSenseAnnotations([{ ...rowAt(places[3], 'place'), entryId: 'w:bath', senseId: 'w:bath#s1' }], { source: 'agent' })
     assert.equal(near('Bath', 'the town of ', '.'), null, '判过本文义的以本文义为准')
+    // 判过的短语（BUB-765）：短语自己的词给编号，夹在中间的不给；没判过的不给；单词自己判过的以单词为准。
+    const phraseAt = (word, before, after) => index.nameNear(PAPER, { groupId: G, word, before, after }, { viewer }).phrase
+    const fruit = all(index, "SELECT block_key, group_id, ordinal FROM block WHERE text LIKE '%bear a lot%'")[0]
+    index.db.prepare("INSERT INTO entry (entry_id, kind, headword, lists_json) VALUES ('w:bear-fruit', 'phrase', 'bear fruit', '[]')").run()
+    index.db.prepare(`INSERT INTO occurrence (paper_id, block_key, group_id, group_type, ordinal, sentence, sentence_start, start_cp, end_cp, surface, entry_id, role, parts_json)
+      VALUES (?, ?, ?, 'listening', ?, 1, 0, 5, 24, 'bear a lot of fruit', 'w:bear-fruit', 'transcript', '[[5,9],[19,24]]')`).run(PAPER, fruit.block_key, fruit.group_id, fruit.ordinal)
+    assert.equal(phraseAt('bear', 'They ', ' a lot of fruit.'), null, '没判过的短语不给')
+    index.db.exec("UPDATE occurrence SET sense_id = 'w:bear-fruit#s1' WHERE entry_id = 'w:bear-fruit'")
+    assert.deepEqual(phraseAt('bear', 'They ', ' a lot of fruit.'), { entryId: 'w:bear-fruit', senseId: 'w:bear-fruit#s1' })
+    assert.deepEqual(phraseAt('fruit', 'bear a lot of ', '.'), { entryId: 'w:bear-fruit', senseId: 'w:bear-fruit#s1' })
+    assert.equal(phraseAt('lot', 'They bear a ', ' of fruit.'), null, '夹在中间的词不给')
     index.db.exec("UPDATE paper_index SET visibility = 'staff'")
     assert.equal(near('Rose', 'M: Hi, ', '. Did you meet', {}), null, '看不到这份卷的读者不给')
     index.close()

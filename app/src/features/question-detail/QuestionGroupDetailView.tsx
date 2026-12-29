@@ -529,6 +529,9 @@ export function QuestionGroupDetailView(props: QuestionGroupDetailViewProps) {
     paperId: paperId ?? '',
     consumption: load.status === 'ready' ? load.consumption : null,
     hostRef: paperHostRef,
+    // 本页不放讲评：右边有讲评键的，小卡那句点了也去整卷页开这一篇的讲评；没有的就不指过去（BUB-765）。
+    blankAnswers: () => selectedDetail?.hasPaperSurfaceAnalysis && selectedDetail.paperSurfaceHref ? 'closed' : 'none',
+    onShowBlankAnswer: () => { if (selectedDetail) onOpenPaperBrowseLecture(selectedDetail) },
   })
 
   // ── 相似篇章：fetch-on-expand 原地展开面板（similar-passages-entry E6） ──

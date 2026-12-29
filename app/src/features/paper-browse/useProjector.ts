@@ -62,12 +62,16 @@ export function useProjector({ lectureOpen, asset }: { lectureOpen: boolean; ass
     })
   }
 
-  return { projector, setProjector, projectorViewport, projectorActive, answerHidden, setAnswerRevealed }
+  /** 从查词小卡开讲评：下一次选中题组不带动滚动，点到的词留在原处（BUB-765）。用一次就清。 */
+  const keepPlaceRef = useRef(false)
+
+  return { projector, setProjector, projectorViewport, projectorActive, answerHidden, setAnswerRevealed, keepPlaceRef }
 }
 
-export function useProjectorSteps({ projectorActive, asset, lectureSelection, currentGroupId, dictionaryOpen, scrollerRef, answerHidden, setAnswerRevealed,
+export function useProjectorSteps({ projectorActive, keepPlaceRef, asset, lectureSelection, currentGroupId, dictionaryOpen, scrollerRef, answerHidden, setAnswerRevealed,
   selectLectureQuestion, setActiveAnchor, suppressScrollspyClear }: {
   projectorActive: boolean
+  keepPlaceRef: RefObject<boolean>
   asset: PaperAssetV1 | null
   lectureSelection: LectureSelection | null
   /** 停在黑板、没选题时，正在看的那一组；还在卷头就是 null。 */
@@ -119,9 +123,11 @@ export function useProjectorSteps({ projectorActive, asset, lectureSelection, cu
     const previous = projectorScrollRef.current
     const selectionKey = lectureSelection ? `${lectureSelection.groupId}|${lectureSelection.questionId ?? ''}` : ''
     projectorScrollRef.current = { projectorActive, selectionKey }
+    const keepPlace = keepPlaceRef.current
+    keepPlaceRef.current = false
     const toggled = previous.projectorActive !== projectorActive
     const firstSelection = projectorActive && previous.selectionKey === '' && selectionKey !== ''
-    if (!toggled && !firstSelection) return
+    if (!toggled && (!firstSelection || keepPlace)) return
     const target = lectureSelection ?? (currentGroupId ? { groupId: currentGroupId, questionId: null } : null)
     if (!target) return
     // 等这一轮里新的放大倍数提交（放大倍数的 layout effect 在同一次提交里 setState）再量位置。

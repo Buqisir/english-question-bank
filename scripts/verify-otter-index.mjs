@@ -2591,7 +2591,7 @@ async function verifyReads(file, rootDir) {
     console.log('ok otter reads: summary, board and passages from the side tables, per audience, in the git shapes')
     return [
       ['otterAt', { paperId: place.paper_id, spans: [span], ...staff }, at],
-      ['nameNear', { paperId: place.paper_id, groupId: place.group_id, word: 'address', before: '', after: '', ...staff }, null],
+      ['nameNear', { paperId: place.paper_id, groupId: place.group_id, word: 'address', before: '', after: '', ...staff }, { nameMark: null, phrase: null }],
       ['otterSummary', { entryIds: ['w:address'], ...staff }, summary],
       ['otterBoard', { query: { sort: 'real', level: 'all', q: 'address' }, ...staff }, board],
       ['otterPassages', { entryId: 'w:address', ...staff }, passages],

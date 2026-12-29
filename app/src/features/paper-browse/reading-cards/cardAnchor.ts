@@ -20,15 +20,16 @@ export function focusCardAnchor(anchor: HTMLElement, keyboard: boolean) {
 /** 标记那一行和小卡上沿之间留的空。 */
 const GAP = 12
 
-/** 标记会被底部面板盖住时，把卷面往上滚到这一行刚好露出来。面板还在升，量的是它落定的高度。 */
-export function liftAboveSheet(anchor: HTMLElement, sheet: HTMLElement | null) {
+/** 标记（或点到的词）会被底部面板盖住时，把卷面往上滚到这一行刚好露出来。面板还在升，量的是它落定的高度。 */
+export function liftAboveSheet(anchor: HTMLElement | Range, sheet: HTMLElement | null) {
   const height = sheet?.offsetHeight ?? 0
   const covered = anchor.getBoundingClientRect().bottom + GAP - (window.innerHeight - height)
   if (!height || covered < 1) return
+  const element = anchor instanceof Range ? anchor.startContainer.parentElement : anchor
   // 页面自己滚的，顶栏自动收起不要当成人在往下读（usePhoneChromeAutoHide）。
-  const page = anchor.closest<HTMLElement>('.paper-browse-page')
+  const page = element?.closest<HTMLElement>('.paper-browse-page')
   if (page) page.dataset.chromeSettleUntil = String(performance.now() + 600)
-  let scroller: HTMLElement | null = anchor.parentElement
+  let scroller: HTMLElement | null = element?.parentElement ?? null
   while (scroller && !(scroller.scrollHeight > scroller.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(scroller).overflowY))) scroller = scroller.parentElement
   const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
   ;(scroller ?? window).scrollBy({ top: covered, behavior })

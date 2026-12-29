@@ -2,6 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { readFile, readdir } from 'node:fs/promises'
 import path from 'node:path'
 import { splitSentences } from '../../shared/paper-selection/segmentation.mjs'
+import { lemmaTable } from '../../scripts/paper-dictionary/sense-judge/blankLeak.mjs'
 import { isErrorCorrectionGroup, isStemExample, LEADING_MARK, leadingBlankLength, readableExamples, startsMidSentence } from './exampleRules.mjs'
 import { codePointOffset, hashPhraseBlock, locatePhraseOccurrence, normalizePhraseText } from '../../shared/paper-dictionary/phraseOccurrence.mjs'
 import { createBoundedLru } from '../paper-translation/boundedLru.mjs'
@@ -622,6 +623,7 @@ function* finishOtterDictionarySteps({ dir, entriesDir, files, headwords, aliase
     return spelled.get(key) ?? (plain === null ? null : rawFindId(plain) ?? null)
   }
   // 整个词查不到、又是名词所有格（author's）时，按去尾后的词（author）查。点词、查词框、生词本都走这里。
+  let lemmas = null
   function findId(surface) {
     const base = nounPossessiveBase(surface)
     const own = rawFindId(surface)
@@ -702,6 +704,8 @@ function* finishOtterDictionarySteps({ dir, entriesDir, files, headwords, aliase
     search: (surface, db) => search(surface, db, findId),
     searchId: (surface, db) => search(surface, db, findId)?.entryId ?? null,
     find: surface => entryById(findId(surface)),
+    /** 写法 → 原形（took → take），给 blankLeak 用；头一次用到才建。 */
+    lemmas: () => (lemmas ??= lemmaTable(searchEntries.filter(entry => entry.kind !== 'phrase'))),
     /** 词头本身又是别的词的变形（found = find 的过去式）：原形、叫法、先列的义项；first = 卷子里判给原形的更多。 */
     formBase(entryId) {
       const base = formBases.get(entryId)

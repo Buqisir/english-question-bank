@@ -96,9 +96,9 @@ export function createOtterReads({ rootDir, levels = null, now = () => Date.now(
       return index.occurrencesAt(String(paperId), spans.slice(0, 8), { viewer: viewerOf({ staff }) })
     },
 
-    /** 听力练习页、题本页点的词是不是专名（见 otterIndex.nameNear）；底座没就绪当没有。 */
+    /** 听力练习页、题本页点的词是不是专名、在不在判过的短语里（见 otterIndex.nameNear）；底座没就绪当没有。 */
     nameNear(index, { paperId, staff = false, ...place } = {}) {
-      return notReady(index) ? null : index.nameNear(paperId, place, { viewer: viewerOf({ staff }) })
+      return notReady(index) ? { nameMark: null, phrase: null } : index.nameNear(paperId, place, { viewer: viewerOf({ staff }) })
     },
 
     /** 按词找篇章：前一页题组和每组几句，加分面、计数；出处名等由主线程补。 */

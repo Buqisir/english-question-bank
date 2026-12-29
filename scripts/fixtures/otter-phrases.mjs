@@ -33,6 +33,7 @@ export function installOtterPhraseFixture(root) {
     { entryId: 'w:give', headword: 'give', forms: [{ form: 'gave' }], relatedPhrases: ['w:give-up'], glossZh: '给' },
     { entryId: 'w:run', headword: 'run', glossZh: '跑' },
     { entryId: 'w:child', headword: 'child', glossZh: '孩子' },
+    { entryId: 'w:account', headword: 'account', glossZh: '考虑到（take into account）' },
     { entryId: 'w:saw', headword: 'saw', glossZh: '锯子' },
     { entryId: 'w:see', headword: 'see', forms: [{ form: 'saw' }], glossZh: '看见' },
     { entryId: 'w:cant', headword: "can't", glossZh: '不能' },

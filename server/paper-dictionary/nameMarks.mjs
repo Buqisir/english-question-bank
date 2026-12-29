@@ -3,7 +3,9 @@
 // 不碰出现行、义项统计和 generation；只让这一处退出待判。判过本文义的以本文义为准，完形类选项不显示（runtime.mjs）。
 import { createHash } from 'node:crypto'
 import { withoutPrintedMarks } from '../../shared/listening-sentences/printedQuestionMarks.mjs'
+import { phrasePartsOf } from './phraseCover.mjs'
 import { sentenceSpans } from './placeMoves.mjs'
+import { leadPhrase } from './quickCard.mjs'
 
 /** 和前端 NAME_KIND_LABELS（otterLabels.ts）一一对应。 */
 export const NAME_KINDS = Object.freeze(['person', 'animal', 'place', 'shop', 'org', 'work', 'brand', 'dynasty', 'abbr', 'other'])
@@ -85,14 +87,17 @@ const withoutTail = text => text.replace(/^['’]s?(?![\p{L}\p{N}])/u, '')
 const TURN = /[\r\n]|(?<![\p{L}\p{N}])\p{Lu}[\p{L}.]{0,11} ?\d?[:：]/u
 const sameTurn = { before: text => text.split(new RegExp(TURN, 'gu')).at(-1), after: text => text.split(TURN)[0] }
 /** 听力练习页、题本页点的词（没有卷面坐标）：拿词和前后几十个字，在这个题组的录音稿里找到它，再看那几处标了什么。
- *  找到不止一处时，每一处标得都一样才给；有一处没标、判过本文义或标得不同就不给。返回 { kind, text? } 或 null。 */
+ *  词没标专名、也没判过本文义，而它是这里判过的短语里的词时，给那条短语（BUB-765），只给编号。
+ *  找到不止一处时，每一处都一样才给；有一处什么都没有、判过本文义或不同就不给。返回 { nameMark, phrase }，没有的是 null。 */
 export function nameNear(db, paperId, { groupId, word, before = '', after = '' }) {
-  if (!select(db, 'SELECT 1 FROM name_mark WHERE paper_id = ? AND group_id = ? LIMIT 1', [paperId, groupId]).length) return null
+  const none = { nameMark: null, phrase: null }
   const wanted = plain(word).replace(/'s?$/u, '')
-  if (!wanted) return null
+  if (!wanted) return none
   const [head, tail] = [letters(sameTurn.before(before)).slice(-NEAR), letters(sameTurn.after(withoutTail(after))).slice(0, NEAR)]
-  const judgedAt = db.prepare(`SELECT 1 FROM occurrence o LEFT JOIN entry e ON e.entry_id = o.entry_id WHERE o.paper_id = ? AND o.block_key = ?
-    AND o.sentence_start + o.start_cp = ? AND o.sentence_start + o.end_cp = ? AND o.sense_id IS NOT NULL AND e.kind IS NOT 'phrase' LIMIT 1`)
+  // 这一块里盖住 [from, to) 的出现行：单词的、短语的都在。
+  const rowsAt = db.prepare(`SELECT o.entry_id, o.sense_id, o.sentence_start, o.start_cp, o.end_cp, o.parts_json, e.kind, e.headword
+    FROM occurrence o LEFT JOIN entry e ON e.entry_id = o.entry_id
+    WHERE o.paper_id = ? AND o.block_key = ? AND o.sentence_start + o.start_cp <= ? AND o.sentence_start + o.end_cp >= ?`)
   const pattern = new RegExp(`(?<![\\p{L}\\p{N}])${wanted.replace(/[\\^$.*+?()[\]{}|]/gu, '\\$&')}(?![\\p{L}\\p{N}])`, 'gu')
   // 录音稿一句一块，一个人连说几句时页面给的前后文会跨句：前后几句接起来比。
   const blocks = db.prepare(`SELECT block_key, locator, block_hash, text, sentence_rule FROM block
@@ -108,13 +113,19 @@ export function nameNear(db, paperId, { groupId, word, before = '', after = '' }
       if (!(left.endsWith(head) || head.endsWith(left)) || !(right.startsWith(tail) || tail.startsWith(right))) continue
       const from = [...block.text.slice(0, match.index)].length
       const to = from + [...match[0]].length
-      const name = judgedAt.get(paperId, block.block_key, from, to) ? null
-        : blockNames(db, paperId, { groupId, locator: block.locator, block, from, to }).find(item => item.from === from && item.to === to)
-      if (!name) return null
-      found.add(JSON.stringify({ kind: name.kind, ...(name.text ? { text: name.text } : {}) }))
+      const rows = rowsAt.all(paperId, block.block_key, from, to)
+      const words = rows.filter(row => row.kind !== 'phrase' && row.sentence_start + row.start_cp === from && row.sentence_start + row.end_cp === to)
+      if (words.some(row => row.sense_id)) return none
+      const name = blockNames(db, paperId, { groupId, locator: block.locator, block, from, to }).find(item => item.from === from && item.to === to)
+      const phrases = name ? [] : rows.filter(row => row.kind === 'phrase' && row.sense_id && phrasePartsOf(row.parts_json, row.start_cp, row.end_cp)
+        .some(([start, end]) => row.sentence_start + start <= from && to <= row.sentence_start + end)).map(row => ({ ...row, inText: true }))
+      const phrase = phrases[leadPhrase(phrases, { surface: match[0], headword: words[0]?.headword })]
+      if (!name && !phrase) return none
+      found.add(JSON.stringify(name ? { nameMark: { kind: name.kind, ...(name.text ? { text: name.text } : {}) }, phrase: null }
+        : { nameMark: null, phrase: { entryId: phrase.entry_id, senseId: phrase.sense_id } }))
     }
   }
-  return found.size === 1 ? JSON.parse([...found][0]) : null
+  return found.size === 1 ? JSON.parse([...found][0]) : none
 }
 
 export const placeKey = (blockKey, sentence, start, end) => JSON.stringify([blockKey, sentence, start, end])

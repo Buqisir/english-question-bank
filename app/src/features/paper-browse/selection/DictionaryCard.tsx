@@ -1,4 +1,4 @@
-import { useId, useState, useSyncExternalStore } from 'react'
+import { useId, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { DisclosureIcon } from '../../../icons/MotionIcons'
 import { iconMotionInput } from '../../../icons/motionInput'
 import { Button, ButtonLink } from '../../../shared-ui/Button.tsx'
@@ -12,10 +12,20 @@ import type {
   PaperDictionarySense,
   OtterPhraseHit,
 } from '../../../services/paperDictionary'
+import { BLANK_LEAK_NOTES, type BlankAnswerState } from '../../dictionary/otterLabels'
 import { getDictionaryAudioSnapshot, playDictionaryAudio, subscribeDictionaryAudio } from './dictionaryAudio'
 
-export function SentencePhrases({ phrases, href }: {
+/** 释义会写出旁边空的答案、那一空的讲评还没开时，占释义位置的一句。讲评能开就是键，点了打开这一篇的讲评。 */
+export function BlankLeakNote({ state, onOpenLecture }: { state: Exclude<BlankAnswerState, 'shown'>; onOpenLecture?: () => void }) {
+  return (state === 'closed' || state === 'hidden') && onOpenLecture
+    ? <Button size="sm" tone="strong" onClick={onOpenLecture}>{BLANK_LEAK_NOTES[state]}</Button>
+    : <span className="otter-leak-note">{BLANK_LEAK_NOTES[state]}</span>
+}
+
+export function SentencePhrases({ phrases, href, leakNote }: {
   phrases: OtterPhraseHit[]
+  /** 这条短语现在还不能列释义时写什么（BUB-765）；能列是 null。 */
+  leakNote: (phrase: OtterPhraseHit) => ReactNode
   href: (phrase: OtterPhraseHit) => string
 }) {
   return <section className="otter-sentence-phrases" aria-label="本句短语">
@@ -23,7 +33,7 @@ export function SentencePhrases({ phrases, href }: {
     {phrases.map(phrase => {
       const link = href(phrase)
       return <p key={link}>
-        <ButtonLink size="sm" lang="en" href={link}>{phrase.headword}</ButtonLink> {phrase.glossZh}
+        <ButtonLink size="sm" lang="en" href={link}>{phrase.headword}</ButtonLink> {leakNote(phrase) ?? phrase.glossZh}
       </p>
     })}
   </section>

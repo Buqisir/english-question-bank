@@ -5,7 +5,7 @@
  * - 词形还原和候选交给 /api/paper-dictionary/search（规划线程 2026-12-10：不用 /entry?w= 直查），再读词条。
  * - 卡片和卷面同一张（DictionaryEntry quick）；桌面贴着选区浮出（SelectionOverlay），手机进底部抽屉（DockedSheet），
  *   上拉是完整词条；桌面「完整词条」新开词条页，不打断正在听的这一段。
- * - 不判本文义（没有句子坐标）；给了 source（哪份卷哪个题组的录音稿）时，按词和前后文查这一处是不是人名、地名（BUB-564）。不改原文 DOM。
+ * - 不判本文义（没有句子坐标）；给了 source（哪份卷哪个题组的录音稿）时，按词和前后文查这一处是不是人名、地名（BUB-564）、在不在判过的短语里（BUB-765）。不改原文 DOM。
  */
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
@@ -43,15 +43,17 @@ type Lookup = {
   status: 'loading' | 'ready' | 'not-found' | 'error' | 'warming'
   entry: OtterEntry | null
   nameMark: OtterNameMark | null
+  /** 这里判过的短语（BUB-765）：主行先给它。 */
+  phrase: { headword: string; glossZh: string; href: string } | null
   alternatives: OtterEntryLink[]
 }
 
-// 名字标记和词条一起取；词条先到时最多再等这么久，过了就当普通词出卡（不先出 full 再换成 Fuller）。
+// 名字标记、判过的短语和词条一起取；词条先到时最多再等这么久，过了就当普通词出卡（不先出 full 再换成 Fuller）。
 const NAME_WAIT_MS = 800
 const NAME_CONTEXT = 120
 
-function wordHref(entryId: string) {
-  return `?${new URLSearchParams({ view: 'word', w: entryId })}`
+function wordHref(entryId: string, senseId?: string) {
+  return `?${new URLSearchParams({ view: 'word', w: entryId, ...(senseId ? { wordSense: senseId } : {}) })}`
 }
 
 export function useTextWordLookup({ hostRef, enabled: wanted = true, source }: {
@@ -83,21 +85,26 @@ export function useTextWordLookup({ hostRef, enabled: wanted = true, source }: {
     const controller = new AbortController()
     abortRef.current = controller
     setSnap('peek')
-    setLookup({ word, token, extend, range, anchor, status: 'loading', entry: null, nameMark: null, alternatives: [] })
+    setLookup({ word, token, extend, range, anchor, status: 'loading', entry: null, nameMark: null, phrase: null, alternatives: [] })
     const around = textAround(range)
     const naming = paperId && groupId ? fetchNameNear({ paperId, groupId, word,
       before: around.text.slice(0, around.start - extend.before).slice(-NAME_CONTEXT),
-      after: around.text.slice(around.end + extend.after).slice(0, NAME_CONTEXT) }, controller.signal).catch(() => null) : null
+      after: around.text.slice(around.end + extend.after).slice(0, NAME_CONTEXT) }, controller.signal)
+      .then(async ({ nameMark, phrase }) => {
+        const found = phrase && await fetchOtterEntry(phrase.entryId, controller.signal)
+        const sense = found?.senses.find(item => item.senseId === phrase?.senseId)
+        return { nameMark, phrase: found && sense ? { headword: found.headword, glossZh: sense.glossZh, href: wordHref(found.entryId, sense.senseId) } : null }
+      }).catch(() => null) : null
     try {
       // 缩写（10 am、LED）按表给词条，表里没有词条的看拆词卡；不按字母去查（am → be）。
       const found = !abbreviation ? await searchOtterEntry(word, controller.signal)
         : abbreviation.entryId ? { entryId: abbreviation.entryId, alternatives: [] } : null
       const entry = found ? await fetchOtterEntry(found.entryId, controller.signal) : null
-      const nameMark = entry && naming
+      const near = entry && naming
         ? await Promise.race([naming, new Promise<null>(resolve => { window.setTimeout(resolve, NAME_WAIT_MS, null) })]) : null
       if (controller.signal.aborted) return
       setLookup(prev => prev && prev.range === range ? {
-        ...prev, status: entry ? 'ready' : 'not-found', entry, nameMark, alternatives: found?.alternatives ?? [],
+        ...prev, status: entry ? 'ready' : 'not-found', entry, nameMark: near?.nameMark ?? null, phrase: near?.phrase ?? null, alternatives: found?.alternatives ?? [],
       } : prev)
     } catch (error) {
       if (controller.signal.aborted) return
@@ -184,7 +191,7 @@ export function useTextWordLookup({ hostRef, enabled: wanted = true, source }: {
   const openText = nameOnly && entry ? <>看 <span lang="en">{entry.headword}</span> 的词条</> : '完整词条'
   const quick = (
     <DictionaryEntry
-      density="quick" entry={entry} leadSenseId={lookup.token.abbreviation?.senseId} nameMark={nameMark} onClose={close}
+      density="quick" entry={entry} leadSenseId={lookup.token.abbreviation?.senseId} nameMark={nameMark} leadPhrase={lookup.phrase && { ...lookup.phrase, newTab: true }} onClose={close}
       surface={lookup.word}
       before={precedingWordOf(lookup.range)}
       alternatives={lookup.alternatives}

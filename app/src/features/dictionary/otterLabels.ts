@@ -53,3 +53,15 @@ export const NAME_KIND_LABELS: Record<OtterNameMark['kind'], string> = {
   abbr: '缩写',
   other: '专有名词',
 }
+
+/** 释义会写出旁边那个空的答案时，小卡在释义的位置写哪一句（BUB-765，Owner 12-29 定跟着讲评走）。
+ *  shown 这一空的答案已经在讲评里露出来了，照常列释义；closed 这一篇的讲评没打开，点了就打开；
+ *  hidden 投屏里答案还藏着，点了打开并停在那一空；
+ *  waiting 已经停在那一空、等显示答案，没有别的可点；none 这里没有讲评可开，不指一个点不开的地方。 */
+export type BlankAnswerState = 'shown' | 'closed' | 'hidden' | 'waiting' | 'none'
+export const BLANK_LEAK_NOTES: Record<Exclude<BlankAnswerState, 'shown'>, string> = {
+  closed: '打开讲评可看这里的意思',
+  hidden: '显示答案后可看这里的意思',
+  waiting: '显示答案后可看这里的意思',
+  none: '释义会提示旁边的空，这里先不列',
+}

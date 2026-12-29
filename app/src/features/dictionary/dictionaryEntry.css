@@ -89,6 +89,8 @@
 .otter-gloss .eqb-chip { vertical-align: middle; }
 /* 点到人名、地名时，下面普通释义前的「平常的意思」（BUB-564）。 */
 .otter-usual { margin-inline-end: var(--eqb-space-1); color: var(--eqb-color-text-muted); font-size: var(--eqb-font-size-control); }
+/* 占着释义位置的「打开讲评可看这里的意思」（BUB-765）：键的字和释义左边对齐，点开换成释义时字不左右跳。 */
+.otter-gloss[data-leak-note] > .eqb-button { margin-inline-start: calc(-1 * var(--eqb-space-2)); }
 /* 从卷面点词：这个词在本篇里的身份（词汇报告，BUB-634）。 */
 .otter-verdict { margin: 0; color: var(--eqb-color-text-muted); font-size: var(--eqb-font-size-control); }
 .otter-example { margin-block-start: var(--eqb-space-2); }

@@ -21,6 +21,7 @@ const files = [
   'server/paper-dictionary/wordGuess.test.mjs',
   'server/paper-dictionary/otterSearchFallback.test.mjs',
   'server/paper-dictionary/exampleMark.test.mjs',
+  'server/paper-dictionary/quickCard.test.mjs',
   'scripts/paper-dictionary/stray-gloss/daily.test.mjs',
   'scripts/paper-dictionary/word-breakdown/entry-lint.test.mjs',
 ].map(file => path.join(root, file))

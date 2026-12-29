@@ -1232,11 +1232,11 @@ evilRuntime.close()
             return result
           }
           const slug = name.replace(' ', '-')
-          for (const kind of ['judged', 'open']) {
+          for (const kind of ['judged', 'open', 'phrase-only']) {
             const paperId = `paper-option-${slug}-${kind}`
             sideIndex.replacePaper(paperMeta(paperId), [{ blockKey: 'k-x', ordinal: 0, groupId: 'g', groupType: slug, blockKind: 'option',
               locator: span.locator, text: stream.text, blockHash: span.blockHash }], optionRows('k-x'))
-            if (kind === 'judged') sideIndex.writeSenseAnnotations([[4, 'w:give'], [10, 'w:give-up']].map(([end, entryId]) => ({ paperId, blockKey: 'k-x',
+            if (kind !== 'open') sideIndex.writeSenseAnnotations((kind === 'judged' ? [[4, 'w:give'], [10, 'w:give-up']] : [[10, 'w:give-up']]).map(([end, entryId]) => ({ paperId, blockKey: 'k-x',
               sentence: 1, start: 0, end, entryId, senseId: `${entryId}#s1`, blockHash: span.blockHash })), { source: 'editor' })
           }
           const judgedWord = await ask(`paper-option-${slug}-judged`, 'gave')
@@ -1248,8 +1248,42 @@ evilRuntime.close()
             && judgedWord.optionClass === 'cloze-option' && judgedWord.phrases?.[0]?.inText === false, JSON.stringify(judgedWord))
           check(`${name} option: apart from leadSenseId, a judged and an unjudged option answer the same`,
             openWord.leadSenseId === null && clean({ ...judgedWord, leadSenseId: null }) === clean(openWord), JSON.stringify({ judgedWord, openWord }))
+          // 短语判过、单词没判：正文里会先给短语（BUB-765），选项里不给，回包和全没判过的一样。
+          const phraseOnly = await ask(`paper-option-${slug}-phrase-only`, 'gave')
+          check(`${name} option: a judged phrase does not lead and nothing is said about blanks`,
+            clean(phraseOnly) === clean(openWord) && !/"(?:lead|leak|blankLeaks)":/u.test(clean(judgedWord) + clean(phraseOnly)), JSON.stringify({ phraseOnly, openWord }))
           const git = await ask(phraseSource.paperId, 'gave', { ...phraseSource.streams[0], optionClass: 'cloze-option' })
           check(`${name} option: no in-text sense whichever index answers`, git.otterSenseId === null && git.optionClass === 'cloze-option')
+        }
+        {
+          // 小卡主行（BUB-765）：短语判过、单词没判时先给短语；会写出旁边空的答案的义给编号；选项里两样都没有。
+          sideIndex.replacePaper(paperMeta('paper-side-lead'), sideBlocks(), sideRows)
+          sideIndex.writeSenseAnnotations([{ paperId: 'paper-side-lead', blockKey: 'k-p1', sentence: 1, start: 4, end: 14, entryId: 'w:give-up', senseId: 'w:give-up#s1',
+            blockHash: hashPhraseBlock(phraseText) }], { source: 'editor' })
+          const gapText = 'It was taken 62 account by 62 people.'
+          const gap = { streamId: 'gap', text: gapText, role: 'passage-body', groupId: 'g', flow: true, length: gapText.length,
+            leaves: [{ kind: 'paragraph', id: 'p9', start: 0, end: gapText.length, blanks: [{ start: 13, end: 15, no: '62' }] }] }
+          const ask = async (paperId, stream, selectedText) => {
+            activeSource = { ...phraseSource, paperId, streams: [stream] }
+            const start = stream.text.indexOf(selectedText)
+            const result = (await lookup({ schemaVersion: 'paper-dictionary-request-v1', paperId, sourceRevision: phraseSource.sourceRevision,
+              segments: [{ streamId: stream.streamId, start, end: start + selectedText.length, selectedText }] }, { ...sideContext, paperDictionary: optionRuntime })).parsed
+            activeSource = phraseSource
+            return result
+          }
+          const [passage] = phraseSource.streams
+          const lead = await ask('paper-side-lead', passage, 'gave')
+          const between = await ask('paper-side-lead', passage, 'it')
+          const judged = await ask(phraseSource.paperId, passage, 'gave')
+          const open = await ask('paper-side-lead', passage, 'made')
+          check('quick card: a judged phrase leads for its own words only, and not over a judged word',
+            lead.otterSenseId === null && lead.phrases?.[0]?.lead === true && !between.phrases && judged.otterSenseId === 'w:give#s1'
+            && !('lead' in judged.phrases[0]) && open.phrases?.length === 1 && !('lead' in open.phrases[0]), JSON.stringify({ lead, between, judged, open }))
+          const leak = await ask('paper-side-lead', gap, 'account')
+          const written = await ask('paper-side-lead', { ...gap, leaves: [{ ...gap.leaves[0], blanks: undefined }] }, 'account')
+          const inOption = await ask('paper-side-lead', { ...gap, optionClass: 'cloze-option' }, 'account')
+          check('quick card: a sense that spells out the blank beside the word is named; a printed number is no blank; options carry nothing new',
+            JSON.stringify(leak.blankLeaks) === '[{"senseId":"w:account#s1","nos":["62"]}]' && !('blankLeaks' in written) && !('blankLeaks' in inOption), JSON.stringify({ leak, written, inOption }))
         }
         optionRuntime.close()
         const inPassage = await onPaper(phraseSource.paperId, 'gave')
@@ -1889,7 +1923,8 @@ async function verifyBrowser() {
     const mark = new URLSearchParams(location.search).get('mark')
     const rose = { entryId: 'x:rose', version: 1, headword: 'rose', lists: [], variants: [], forms: [], pronunciations: [], offSyllabus: true,
       counts: { gaokao: 0, mock: 0 }, senses: [{ ...sense, senseId: 'x:rose#s1', pos: 'n.', glossZh: '玫瑰花' }] }
-    const marked = { entry: rose, surface: 'Rose', verdict: { line: '超纲词：判定行', off: true }, nameMark: mark === 'person' ? { kind: 'person', text: 'Rose Hill' } : null }
+    const marked = { entry: rose, surface: 'Rose', verdict: { line: '超纲词：判定行', off: true }, nameMark: mark === 'person' ? { kind: 'person', text: 'Rose Hill' } : null,
+      ...(mark === 'leak' ? { blankLeaks: new Map([['x:rose#s1', '打开讲评可看这里的意思']]) } : {}) }
     createRoot(document.getElementById('root')).render(mark
       ? React.createElement(React.Fragment, null,
         React.createElement(DictionaryEntry, { ...marked, density: 'quick', pending: false, menu: null, actions: null }),
@@ -2004,6 +2039,10 @@ async function verifyBrowser() {
     check('a name card says 人名 and never 超纲, in the quick card and the full entry; the same word unmarked still does',
       asName.quick.includes('人名') && asName.quick.includes('Rose Hill') && !/超纲/u.test(asName.quick + asName.full)
       && asWord.quick.includes('超纲词：判定行') && asWord.full.includes('超纲'), JSON.stringify({ asName, asWord }))
+    const asLeak = await markedText('leak')
+    check('a sense that would give away the blank beside it is replaced by the note in the quick card; the full entry keeps it',
+      asLeak.quick.includes('打开讲评可看这里的意思') && !asLeak.quick.includes('玫瑰花') && asLeak.full.includes('玫瑰花')
+      && asWord.quick.includes('玫瑰花'), JSON.stringify(asLeak))
 
     await page.goto(`http://127.0.0.1:${port}/dict`)
     await page.waitForSelector('#passage', { timeout: 8000 })

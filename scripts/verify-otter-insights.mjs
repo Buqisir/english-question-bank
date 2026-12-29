@@ -540,12 +540,12 @@ precompute: { checkMs: 0 },
   // 听力原文点词（BUB-564）：参数原样交给 worker；看不到的卷不问 worker；要登录。
   const asked = []
   const namers = createOtterInsightRoutes({ logger: {}, precompute: { checkMs: 0 }, isHidden: id => id === 'paper-gaokao-2025-a',
-    insights: { call: async (target, op, args) => { asked.push([op, args]); return { kind: 'person' } } } })
+    insights: { call: async (target, op, args) => { asked.push([op, args]); return { nameMark: null, phrase: { entryId: 'w:p', senseId: 'w:p#s1' } } } } })
   const near = (paper, extra = {}) => callWith(namers, `/api/paper-dictionary/name-near?${new URLSearchParams({ paper, group: 'g:1', w: 'Rose', before: 'Hi, ', after: '.' })}`,
     { rootDir, otterIndex: index, ...extra })
-  assert.deepEqual((await near('paper-gaokao-2025-b')).body, { nameMark: { kind: 'person' } })
+  assert.deepEqual((await near('paper-gaokao-2025-b')).body, { nameMark: null, phrase: { entryId: 'w:p', senseId: 'w:p#s1' } })
   assert.deepEqual(asked, [['nameNear', { paperId: 'paper-gaokao-2025-b', groupId: 'g:1', word: 'Rose', before: 'Hi, ', after: '.', staff: asked[0][1].staff }]])
-  assert.deepEqual((await near('paper-gaokao-2025-a')).body, { nameMark: null })
+  assert.deepEqual((await near('paper-gaokao-2025-a')).body, { nameMark: null, phrase: null })
   assert.equal((await near('paper-gaokao-2025-b', { authMode: 'enforced', session: null })).status, 401)
   assert.equal((await near('!')).status, 400)
   assert.equal(asked.length, 1)

@@ -941,7 +941,7 @@
   outline: none;
 }
 
-.paper-browse-lecture-head > .paper-browse-lecture-title:focus-visible {
+.paper-browse-lecture-head > .paper-browse-lecture-title:focus-visible:not([data-quiet-focus]) {
   outline: 2px solid var(--eqb-color-text);
   outline-offset: -2px;
   border-radius: 4px;

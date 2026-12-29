@@ -4,7 +4,7 @@
 //   GET /api/paper-dictionary/entries/:id/collocations     真题正文里前后常见的词（logDice）
 //   GET /api/paper-dictionary/entries/:id/heard            听力原文里含这个词的句子（时间、录音、连读标记）
 //   GET /api/paper-dictionary/entries/:id/co-options       完形里常和它同组做选项的词
-//   GET /api/paper-dictionary/name-near                    听力原文里点的词是不是人名、地名（BUB-564）
+//   GET /api/paper-dictionary/name-near                    听力原文里点的词是不是人名、地名（BUB-564），在不在这里判过的短语里（BUB-765）
 // 全部只读 otter.sqlite；索引没启用时返回 503，前端整节不出。搭配和完形同组请求时不算，只读 worker 全库预算的结果。
 // 都在 worker 线程里算（otterInsightsWorker.mjs），主线程只转发（heard 另缓存结果）：12-11 生产事故里，元数据在主线程同步读
 // （169 MB，卡 7.6 s）、分档在主线程按卷算（52 s 里 40 多次 100–150 ms）；heard 不读元数据，但冷盘上查 occurrence 加读讲评
@@ -368,9 +368,9 @@ export function createOtterInsightRoutes({ now = () => Date.now(), bandsMinInter
       if (!ID.test(paperId) || !groupId || groupId.length > 300 || !word || word.length > 60 || before.length > 200 || after.length > 200) {
         return send(response, 400, { error: '参数不对' })
       }
-      if (isHidden(paperId)) return send(response, 200, { nameMark: null })
+      if (isHidden(paperId)) return send(response, 200, { nameMark: null, phrase: null })
       return insights.call(context.otterIndex, 'nameNear', { paperId, groupId, word, before, after, staff: viewer.staff })
-        .then(nameMark => send(response, 200, { nameMark }))
+        .then(near => send(response, 200, near))
     }, { needsMeta: false })),
     defineRoute('GET', /^\/api\/paper-dictionary\/group-difficulty$/, guard(({ response, context, viewer }) => {
       const result = groupBands(context, viewer)

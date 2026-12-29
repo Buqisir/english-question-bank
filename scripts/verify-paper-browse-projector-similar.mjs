@@ -40,6 +40,10 @@ const readingAnalysis = {
   }])),
 }
 
+// 点词回包：这个义会写出第 62 空的答案（BUB-765）。
+const leakEntry = { entryId: 'w:scream', version: 1, headword: 'scream', kind: 'word', lists: [], variants: [], forms: [], pronunciations: [],
+  counts: { gaokao: 3, mock: 1 }, senses: [{ senseId: 'w:scream#s1', pos: 'n.', glossZh: '尖叫声', origin: 'gaokao', folded: false, counts: { gaokao: 3, mock: 1 }, examples: [] }] }
+
 const server = await createServer({ root: new URL('../app', import.meta.url).pathname, server: { host: '127.0.0.1', port: 0 } })
 await server.listen()
 const origin = server.resolvedUrls.local[0]
@@ -62,6 +66,10 @@ async function scenario(name, target, verify, { width = 1470, similarFailures = 
         results: candidates.map(id => ({ groupId: id, title: id, sourceLabel: '测试卷', reasons: [], matchedQuestionIds: [] })),
         poolStats: { totalInPool: 2, returned: 2 } } })
     }
+    if (url.pathname === '/api/paper-dictionary/status') return route.fulfill({ json: { schemaVersion: 'paper-dictionary-status-v1', enabled: true, available: true,
+      phrasesAvailable: true, dictionaryVersion: 'v', reason: 'ready', sensePick: { enabled: false }, limits: { maxWordUtf16: 64, maxBodyBytes: 4096, maxResponseBytes: 65536 } } })
+    if (url.pathname === '/api/paper-dictionary/lookup') return route.fulfill({ json: { schemaVersion: 'paper-dictionary-response-v1', requestId: 'r', sourceRevision: route.request().postDataJSON().sourceRevision,
+      dictionaryVersion: 'v', selectedText: 'screams', status: 'found', entries: [], truncated: false, attribution: '', otter: leakEntry, otterSenseId: null, blankLeaks: [{ senseId: 'w:scream#s1', nos: ['62'] }] } })
     if (url.pathname === '/api/question-groups') return route.fulfill({ json: { questionGroups: [] } })
     if (url.pathname === '/api/draft-papers/current') return route.fulfill({ json: { draftSummary: null, draftPaper: null } })
     if (url.pathname.startsWith('/api/draft-papers')) return route.fulfill({ status: 400, json: { error: 'fixture definite reject' } })
@@ -115,6 +123,49 @@ try {
     await page.keyboard.press('ArrowLeft')
     await selected(page, question(23))
     assert.equal(param(page, 'focusGroupId'), group('reading-a'))
+  })
+
+  await scenario('投屏：小卡那句点了停在那一空、卷面不动，停下以后不再是键，换题照常滚', { lecture: '1', projector: '1' }, async page => {
+    const place = () => page.evaluate(() => {
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+      for (let node; (node = walker.nextNode());) {
+        const at = node.data.indexOf('screams')
+        if (at < 0 || !node.parentElement.closest('.ps-surface')) continue
+        const range = document.createRange()
+        range.setStart(node, at)
+        range.setEnd(node, at + 7)
+        const box = range.getBoundingClientRect()
+        return { x: box.left + box.width / 2, y: box.top + box.height / 2 }
+      }
+      return null
+    })
+    await page.getByText('the screams').first().evaluate(node => node.scrollIntoView({ block: 'center' }))
+    await page.waitForTimeout(300)
+    const word = await place()
+    await page.mouse.dblclick(word.x, word.y)
+    const note = page.locator('[data-leak-note]')
+    await note.waitFor()
+    assert.equal(await note.innerText(), '显示答案后可看这里的意思')
+    const before = await place()
+    await note.getByRole('button').click()
+    await selected(page, question(62))
+    await cover(page).waitFor()
+    await page.waitForTimeout(300)
+    assert.ok(Math.abs((await place()).y - before.y) < 2, '点到的词留在原处')
+    assert.equal(await note.innerText(), '显示答案后可看这里的意思')
+    assert.equal(await note.getByRole('button').count(), 0, '已经停在那一空，只写字')
+    // 空格显示答案，卡还开着，意思当场出来。
+    await page.keyboard.press('Space')
+    await hide(page).waitFor()
+    await page.locator('.otter-entry--quick').getByText('尖叫声').waitFor()
+    // 回到黑板再选题：照常滚到那道题。
+    await page.locator('.otter-entry--quick').getByRole('button', { name: /关闭/ }).click()
+    await page.getByRole('button', { name: '回到黑板' }).click()
+    await page.locator('[data-paper-browse-anchor]').first().evaluate(node => node.scrollIntoView({ block: 'start' }))
+    await page.waitForTimeout(300)
+    await page.locator('.paper-browse-lecture-panel').getByRole('button', { name: /\d/ }).last().click()
+    await page.waitForFunction(() => new URL(location.href).searchParams.get('questionId'))
+    await onScreen(page, param(page, 'questionId'))
   })
 
   await scenario('投屏：第一题再往左、最后一题再往右都不动', at('reading-a', 21, { projector: '1' }), async page => {

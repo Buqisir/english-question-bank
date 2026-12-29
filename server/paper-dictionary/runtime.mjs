@@ -27,6 +27,7 @@ import {
 import { sensesByUse } from './senseUse.mjs'
 import { plainSenses } from '../../shared/paper-dictionary/plainGloss.mjs'
 import { neighbourWords } from '../../shared/paper-dictionary/sharedForms.mjs'
+import { blankLeaks, blankSentence, leadPhrase, phraseLeaks } from './quickCard.mjs'
 import { classifyCompleteEnglishWord } from '../../shared/paper-dictionary/wordToken.mjs'
 import { MAX_SEGMENTS } from '../../shared/paper-selection/constants.mjs'
 import {
@@ -484,6 +485,11 @@ export function createPaperDictionaryRuntime({
     ])).values()]
     const judgedSenseId = (primary ? (primary.judged === false ? null : primary.sense.senseId) : match?.senseId) ?? null
     const option = slices.length === 1 && isClozeOption(slice.stream)
+    // 没有本文义时小卡主行给什么（BUB-765）：先给这里判过的短语；会把旁边空的答案写出来的义、短语只给编号和记号，前端不列释义。选项卡不动。
+    const plainWord = word && !option && !judgedSenseId
+    const leadAt = plainWord && !side?.name ? leadPhrase(phrases, { surface: word.surface, headword: entry?.headword }) : -1
+    const place = option || slices.length > 1 ? null : blankSentence(slice.stream, word ?? slice.segment)
+    const leaks = plainWord ? leakingSenses(place, entry) : []
     // 只在旧词典文件可用时回落查它。走到这里时 resolveSelection 已保证至少有一本词典可用，
     // 所以旧文件缺失（线上实况）时，獭獭词典没收录的词按「暂未加入」答，不报 503。
     const legacy = dictionary()
@@ -512,12 +518,19 @@ export function createPaperDictionaryRuntime({
         : short?.senseId && !judgedSenseId ? { leadSenseId: short.senseId } : {}),
       // 人名、地名、缩写……（BUB-564）：判过本文义的以本文义为准；完形类选项不给。
       ...(side?.name && !option && !judgedSenseId ? { nameMark: side.name } : {}),
-      ...(phrases.length ? { phrases } : {}),
+      ...(phrases.length ? { phrases: phrases.map((phrase, at) => {
+        const leak = phraseLeaks(place, phrase.glossZh, otter?.lemmas?.())
+        return { ...phrase, ...(at === leadAt ? { lead: true } : {}), ...(leak ? { leak } : {}) }
+      }) } : {}),
+      ...(leaks.length ? { blankLeaks: leaks } : {}),
       ...(shared ? { alternatives: shared.alternatives } : {}),
       ...(lookupSource ? { lookupSource } : {}),
       ...(side?.state && side.state !== 'ok' ? { lookupSideState: side.state } : {}),
     }))
   }
+
+  const leakingSenses = (place, entry) => place && entry
+    ? blankLeaks(place, entry, { base: otter?.formBase?.(entry.entryId), lemmas: otter?.lemmas?.() }) : []
 
   // 卷面点词、划选读底座的出现行（规划线程 12-19）。worker 在跑长任务时小请求要排队，等不过 LOOKUP_WAIT_MS 就当这一处
   // 没有行（退到按字面、按词形查词条），并记一笔：超时次数和 worker 当时手上的方法，上线一周后报超时占比。
@@ -867,6 +880,8 @@ export function createPaperDictionaryRuntime({
         const record = await pickContextSense({
           surface: word.surface, candidates, otterOccurrence: { sentence, start, end },
         }, cacheKey, signal)
+        // 现场判的也不许把旁边空的答案写出来。
+        if (leakingSenses(blankSentence(slice.stream, word), entry).some(({ senseId }) => senseId === record.otterSenseId)) return respond(noMatch)
         return respond(record)
       } catch {
         return respond(noMatch)

@@ -53,6 +53,10 @@ type EntryProps = {
     fallback?: ReactNode
     notice?: ReactNode
     phrases?: ReactNode
+    /** 点到的词是这条短语的词，短语在这里判过本文义、单词没判：主行给它，单词的默认义不列（BUB-765）。 */
+    leadPhrase?: { headword: string; glossZh: string; href: string; leakNote?: ReactNode; newTab?: boolean } | null
+    /** 现在还不能列的义项（会写出旁边那个空的答案）→ 换成写什么：轮到它当主行时用（BUB-765）。 */
+    blankLeaks?: ReadonlyMap<string, ReactNode>
     menu: ReactNode
     actions: ReactNode
   }
@@ -180,15 +184,23 @@ export function DictionaryEntry(props: EntryProps) {
   // 没判出本文义时：只能是过去式的词形（Sprang up 的 sprang）先给动词义，不给排第一的名词义「春天」。
   // 选中的词形正好是某个义项的 form（experienced →「有经验的」）：先给它，再给第一个动词或名词义（多数分词是动词用法）。
   const formPick = !context && entry && quick?.surface ? formSenseOf(entry, quick.surface, quick.before) : null
-  const quickSense = context ?? lead ?? formPick?.first ?? (entry && quick?.surface && pastTenseOnly(entry, quick.surface)
+  const leadPhrase = context ? null : quick?.leadPhrase ?? null
+  const usual = context ?? lead ?? formPick?.first ?? (entry && quick?.surface && pastTenseOnly(entry, quick.surface)
     ? entry.senses.find(isVerbSense) : undefined) ?? entry?.senses[0]
+  // 会把旁边空的答案写出来的义不列，也不换成排后面的（那多半是错的意思），只写一句说明（BUB-765）。
+  const leakNoteOf = (sense: OtterSense | null | undefined) => (sense && !context && quick?.blankLeaks?.get(sense.senseId)) || null
+  const leaks = (sense: OtterSense | null | undefined) => leakNoteOf(sense) !== null
+  const quickSense = leaks(usual) ? undefined : usual
   // 选项判过的义项排第一时，行数仍和没判过的一样：本来只有一行的（educated）不补第二行。
-  const formSecond = lead && formPick?.second ? [formPick.first, formPick.second].find(sense => sense !== lead) : formPick?.second
+  const second = lead && formPick?.second ? [formPick.first, formPick.second].find(sense => sense !== lead) : formPick?.second
+  const formSecond = leaks(second) ? undefined : second
   // found 又是 find 的过去式：原形的几个常用义单列一节，卷子里判给原形的更多就排在本词条的义项前面（BUB-561）。
   const formBase = entry?.formBase
   const baseTitle = formBase ? <><span lang="en">{formBase.headword}</span> 的{/^[a-z-]/iu.test(formBase.label) ? ' ' : ''}{formBase.label}</> : null
   // 没判出本文义、卷子里这个词形多半是原形的变形（found）：先给原形的义项，再给本词条的「创立」。人名 Rose 不是 rise 的过去式，不给。
-  const baseFirst = quick && !context && !nameMark && !formPick && formBase?.first ? formBase.senses[0] : null
+  const baseSense = quick && !context && !nameMark && !formPick && !leadPhrase && formBase?.first ? formBase.senses[0] : null
+  const baseFirst = leaks(baseSense) ? null : baseSense
+  const leakNote = nameOnly || leadPhrase ? null : leakNoteOf(usual) ?? leakNoteOf(baseSense)
   const baseLine = baseFirst && <p className="otter-gloss" data-form-base="">{baseTitle}：<i lang="en">{baseFirst.pos}</i> {baseFirst.glossZh}</p>
   const quickPronunciation = entry?.pronunciations.find(item => item.pronunciationId === quickSense?.pronunciationId)
     ?? entry?.pronunciations[0]
@@ -303,9 +315,11 @@ export function DictionaryEntry(props: EntryProps) {
       {audioError && <Notice kind="error">读音播放失败，请重试</Notice>}
       {nameLine}
       {quick && <>
+        {leadPhrase && <p className="otter-gloss" data-lead-phrase=""><Chip>本文</Chip> <ButtonLink size="sm" lang="en" href={leadPhrase.href} {...(leadPhrase.newTab ? { target: '_blank', rel: 'noopener' } : {})}>{leadPhrase.headword}</ButtonLink> {leadPhrase.leakNote ?? leadPhrase.glossZh}</p>}
         {!lead && baseLine}
-        {quickSense && !nameOnly && <p className="otter-gloss">{context && <Chip>本文</Chip>}{nameMark && <span className="otter-usual">平常的意思</span>} <i lang={isPhrase ? undefined : 'en'}>{quickSense.pos}</i> {quickSense.glossZh}</p>}
-        {formSecond && !nameOnly && <p className="otter-gloss" data-form-second=""><i lang="en">{formSecond.pos}</i> {formSecond.glossZh}</p>}
+        {quickSense && !nameOnly && !leadPhrase && <p className="otter-gloss">{context && <Chip>本文</Chip>}{nameMark && <span className="otter-usual">平常的意思</span>} <i lang={isPhrase ? undefined : 'en'}>{quickSense.pos}</i> {quickSense.glossZh}</p>}
+        {leakNote && <p className="otter-gloss" data-leak-note="">{leakNote}</p>}
+        {formSecond && !nameOnly && !leadPhrase && <p className="otter-gloss" data-form-second=""><i lang="en">{formSecond.pos}</i> {formSecond.glossZh}</p>}
         {lead && baseLine}
         {!nameMark && props.verdict?.line && <p className="otter-verdict">{props.verdict.line}</p>}
         {quick.fallback}

@@ -2161,10 +2161,10 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     }) }
   }
 
-  // 听力练习页、题本页点的词是不是专名（nameMarks.mjs 的 nameNear）：看得到这份卷才给。
+  // 听力练习页、题本页点的词是不是专名、在不在判过的短语里（nameMarks.mjs 的 nameNear）：看得到这份卷才给。
   function nameNear(paperId, place, { viewer } = {}) {
     const paper = q('SELECT visibility, status FROM paper_index WHERE paper_id = ?').get(paperId)
-    if (paper?.status !== 'indexed' || (!viewer?.staff && paper.visibility !== 'public')) return null
+    if (paper?.status !== 'indexed' || (!viewer?.staff && paper.visibility !== 'public')) return { nameMark: null, phrase: null }
     return nameNearIn({ prepare: q }, paperId, place)
   }
 

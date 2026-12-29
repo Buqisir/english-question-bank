@@ -11,6 +11,7 @@ import {
   requestPaperDictionaryLookup,
   requestPaperDictionarySense,
   type OtterEntry,
+  type OtterPhraseHit,
   type PaperVocabReport,
   type PaperDictionaryResponse,
   type PaperDictionaryStatus,
@@ -21,9 +22,9 @@ import {
   type PaperTranslationResultItem,
   type PaperTranslationStatus,
 } from '../../../services/paperTranslation.ts'
-import { DictionaryFallback, SentencePhrases, dictionaryCopyText, type DictionarySenseState } from './DictionaryCard'
+import { BlankLeakNote, DictionaryFallback, SentencePhrases, dictionaryCopyText, type DictionarySenseState } from './DictionaryCard'
 import { isNameOnly, nameSurfaceOf } from '../../dictionary/nameCard'
-import { NAME_KIND_LABELS } from '../../dictionary/otterLabels'
+import { NAME_KIND_LABELS, type BlankAnswerState } from '../../dictionary/otterLabels'
 import { DictionaryEntry } from '../../dictionary/DictionaryEntry'
 import { breakdownContextOf, notFoundText, precedingWordOf } from '../../dictionary/breakdownContext'
 import { WordBreakdown } from '../../dictionary/WordBreakdown'
@@ -48,7 +49,7 @@ import { paperTextSize } from './sentence-analysis/paperTextSize'
 import { createSentenceAnalysisProvider, SentenceAnalysisRequestError } from './sentence-analysis/provider'
 import { analysisButtonEligible, resolveTarget } from './sentence-analysis/resolveTarget'
 import { SentenceAnalysisCard, type SentenceAnalysisCardStatus } from './sentence-analysis/SentenceAnalysisCard'
-import { focusCardAnchor } from '../reading-cards/cardAnchor.ts'
+import { focusCardAnchor, liftAboveSheet } from '../reading-cards/cardAnchor.ts'
 import { useSentenceWishes } from '../sentence-wishes/useSentenceWishes.tsx'
 import type { TranscriptLongSentences } from '../long-sentences/TranscriptLongSentence.tsx'
 import { useLongSentences } from '../long-sentences/useLongSentences.tsx'
@@ -120,6 +121,7 @@ const narrowSnapshot = () => window.matchMedia(SHEET_QUERY).matches
 
 const LONG_PRESS_MS = 400
 const noAnswers = () => false
+const noLecture = (): BlankAnswerState => 'none'
 const noop = () => {}
 const noLabel = () => ''
 
@@ -188,10 +190,12 @@ export function usePaperSelectionTranslation({
   onLookup,
   longOn,
   answersShown = noAnswers,
+  blankAnswers = noLecture,
   holdPaper,
   releasePaper,
   wishLabel,
   onShowAnswers,
+  onShowBlankAnswer,
   linkedSentence,
   onLinkedSentenceOpen,
 }: {
@@ -210,6 +214,8 @@ export function usePaperSelectionTranslation({
   longOn?: boolean
   /** 这一篇的答案显出来没有：带空的长难句，分析里写着答案，显了才给看。 */
   answersShown?: (groupId: string) => boolean
+  /** 这几个空（题号；空数组是整篇）的答案在讲评里露出来没有（BUB-765）：露了，小卡才列会写出答案的释义。不给就当没有讲评可开。 */
+  blankAnswers?: (groupId: string, nos: readonly string[]) => BlankAnswerState
   /** 句子分析卡开着时占着卷面（词汇显色先不画），关了放开。 */
   holdPaper?: (who: 'analysis' | 'pick') => void
   releasePaper?: (who: 'analysis' | 'pick') => void
@@ -217,6 +223,8 @@ export function usePaperSelectionTranslation({
   wishLabel?: (groupId: string) => string
   /** 打开这一组的讲评，让答案显出来：带空的句子显了答案才能看分析。 */
   onShowAnswers?: (groupId: string) => void
+  /** 点小卡里「打开讲评……」「显示答案后……」那一句（BUB-765）。 */
+  onShowBlankAnswer?: (groupId: string, nos: readonly string[]) => void
   /** 地址里带来的那一句（个人空间「你想看的那句写好了」）：分析取到了就打开。 */
   linkedSentence?: string | null
   onLinkedSentenceOpen?: () => void
@@ -981,7 +989,8 @@ export function usePaperSelectionTranslation({
     if (phase !== 'dictionary' || !snapshot?.word || !dictionaryResult || dictionaryResult.otterSenseId || dictionaryResult.optionClass || dictionaryResult.nameMark
       || (dictionaryResult.otter && isExtraEntry(dictionaryResult.otter))
       || (!dictionaryResult.otter && !dictionaryResult.entries.length)) return undefined
-    scheduleSense(snapshot, dictionaryResult.otter)
+    // 主行已经给了判过的短语：里面的词不再现场判（BUB-765）。
+    if (!dictionaryResult.phrases?.some(phrase => phrase.lead)) scheduleSense(snapshot, dictionaryResult.otter)
     return () => clearSenseTimer()
   }, [clearSenseTimer, dictionaryResult, phase, scheduleSense, snapshot])
 
@@ -1224,25 +1233,48 @@ export function usePaperSelectionTranslation({
     if (leaf?.kind === 'paragraph') url.searchParams.set('focusParagraphId', leaf.id)
     return url
   }
-  const sentencePhrases = dictionaryResult?.phrases?.length ? (
-    <SentencePhrases phrases={dictionaryResult.phrases} href={({ entryId, senseId, source, inText }) => {
-      const url = new URL(window.location.href)
-      for (const [param, value] of [
-        ['focusGroupId', source.groupId],
-        ['focusParagraphId', source.paragraphId],
-        ['questionId', source.questionId],
-      ] as const) {
-        if (value) url.searchParams.set(param, value)
-        else url.searchParams.delete(param)
-      }
-      url.searchParams.set('view', 'word')
-      url.searchParams.set('w', entryId)
-      if (inText === false) url.searchParams.delete('wordSense')
-      else url.searchParams.set('wordSense', senseId)
-      return `${url.pathname}${url.search}${url.hash}`
-    }} />
-  ) : null
+  const phraseHref = ({ entryId, senseId, source, inText }: OtterPhraseHit) => {
+    const url = new URL(window.location.href)
+    for (const [param, value] of [
+      ['focusGroupId', source.groupId],
+      ['focusParagraphId', source.paragraphId],
+      ['questionId', source.questionId],
+    ] as const) {
+      if (value) url.searchParams.set(param, value)
+      else url.searchParams.delete(param)
+    }
+    url.searchParams.set('view', 'word')
+    url.searchParams.set('w', entryId)
+    if (inText === false) url.searchParams.delete('wordSense')
+    else url.searchParams.set('wordSense', senseId)
+    return `${url.pathname}${url.search}${url.hash}`
+  }
+  // 短语在这里判过、单词没判：小卡主行先给短语（BUB-765）。现场判出单词的本文义后以单词为准，短语回到「本句短语」。
+  const leadPhrase = otter && !otterSenseId ? dictionaryResult?.phrases?.find(phrase => phrase.lead) ?? null : null
+  const lectureGroupId = snapshot ? source?.streams.find(item => item.streamId === snapshot.segments[0]?.streamId)?.groupId ?? null : null
+  // 会写出旁边空答案的释义：答案在讲评里露出来了就照常列，没露就换成一句说明（Owner 12-29 定）。服务器只标哪几个空，不管讲评开没开。
+  const leakNote = (nos: readonly string[] | undefined) => {
+    if (!nos) return null
+    const state = lectureGroupId ? blankAnswers(lectureGroupId, nos) : 'none'
+    return state === 'shown' ? null
+      : <BlankLeakNote state={state} onOpenLecture={onShowBlankAnswer && lectureGroupId ? () => onShowBlankAnswer(lectureGroupId, nos) : undefined} />
+  }
+  const blankLeaks = new Map(dictionaryResult?.blankLeaks?.flatMap(({ senseId, nos }) => {
+    const note = leakNote(nos)
+    return note ? [[senseId, note] as const] : []
+  }))
+  const leadPhraseNote = leakNote(leadPhrase?.leak)
+  const otherPhrases = dictionaryResult?.phrases?.filter(phrase => phrase !== leadPhrase) ?? []
+  const sentencePhrases = otherPhrases.length ? <SentencePhrases phrases={otherPhrases} href={phraseHref} leakNote={phrase => leakNote(phrase.leak)} /> : null
   const useSheet = narrow && phase === 'dictionary'
+  // 手机上点到靠下的词：卷面往上让，词露在面板上面。从小卡开了讲评，讲评面板更高，再让一次。
+  const sheetRange = useSheet ? snapshot?.range ?? null : null
+  const leakCount = blankLeaks.size
+  useEffect(() => {
+    if (!sheetRange) return
+    const sheets = [...document.querySelectorAll<HTMLElement>('.eqb-docked-sheet')]
+    liftAboveSheet(sheetRange, sheets.reduce<HTMLElement | null>((tall, sheet) => sheet.offsetHeight > (tall?.offsetHeight ?? 0) ? sheet : tall, null))
+  }, [sheetRange, leakCount])
   const openFullEntry = () => {
     if (!otter || !snapshot) return
     if (useSheet) {
@@ -1309,6 +1341,8 @@ export function usePaperSelectionTranslation({
                 onRetrySense={() => { void runSense(snapshot) }} onPlayError={setPlayErrorId} />
             )}
             phrases={sentencePhrases}
+            leadPhrase={leadPhrase && { headword: leadPhrase.headword, glossZh: leadPhrase.glossZh, href: phraseHref(leadPhrase), leakNote: leadPhraseNote }}
+            blankLeaks={blankLeaks}
             actions={otter ? nameOnly && useSheet && sheetSnap !== 'peek' ? null : <>
               <Button size="sm" tone="strong" autoFocus={restoreQuickFocus || (snapshot.input === 'keyboard' && !snapshot.direct)} onClick={openFullEntry}>{nameOnly ? <>看 <span lang="en">{otter.headword}</span> 的词条</> : '完整词条'}</Button>
               {otter.kind === 'phrase' && status?.enabled && (
@@ -1335,7 +1369,7 @@ export function usePaperSelectionTranslation({
                   void copy([nameSurface, `本文 ${NAME_KIND_LABELS[nameMark.kind]}${nameMark.text ? ` ${nameMark.text}` : ''}`].join('\n'))
                   return
                 }
-                void copy([otter.headword, match && `本文义 ${match.pos} ${match.glossZh}`].filter(Boolean).join('\n'))
+                void copy([otter.headword, leadPhrase ? `本文义 ${leadPhrase.headword}${leadPhraseNote ? '' : ` ${leadPhrase.glossZh}`}` : match && `本文义 ${match.pos} ${match.glossZh}`].filter(Boolean).join('\n'))
               } },
             ]} />}
           />

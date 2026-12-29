@@ -165,6 +165,8 @@ import type {
   PaperContentGroup,
 } from '../../domain/paperAsset.ts'
 import type { QuestionGroupCard } from '../../domain/questionBank'
+import { focusCardAnchor } from './reading-cards/cardAnchor.ts'
+import type { BlankAnswerState } from '../dictionary/otterLabels'
 import type { LectureFocus, PaperSurfaceFocusIntent } from '../../../../shared/papersurface/types'
 import { writingPromptBlocksForDisplay } from '../../../../shared/paper-canonical/writingPresentation.mjs'
 import {
@@ -859,14 +861,46 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     const retry = window.setTimeout(askVocabReport, VOCAB_REPORT_RETRY_MS)
     return () => window.clearTimeout(retry)
   }, [askVocabReport, paperReady])
-  const { projector, setProjector, projectorViewport, projectorActive, answerHidden, setAnswerRevealed } = useProjector({ lectureOpen, asset })
+  const { projector, setProjector, projectorViewport, projectorActive, answerHidden, setAnswerRevealed, keepPlaceRef } = useProjector({ lectureOpen, asset })
   const labelOfGroup = (groupId: string) => {
     const group = asset?.content.groups[groupId]
     return asset && group ? `${reportPaperTitle(paperBrowseDisplayTitle(asset, paperId, questionGroupById))} ${lectureGroupTitle(groupId) ?? ''}`.trim() : ''
   }
+  const playbackGroup = playingSegment?.audio === activeAudio && playingSegment
+    ? Object.values(asset?.content.groups ?? {}).find((group) =>
+      group.groupType === 'listening' && group.questionIds.includes(playingSegment.firstQuestionId))
+    : null
+  const panelGroupId = (followPlayback ? playbackGroup?.groupId : null) ?? lectureSelection?.groupId ?? null
+  // 查词小卡（BUB-765）：旁边那个空的答案在讲评栏里露出来没有。栏里开着的是别的题组就仍算没开；投屏先藏后显，按那一空算。
+  const blankAnswers = (groupId: string, nos: readonly string[]): BlankAnswerState => {
+    const questionIds = asset?.content.groups[groupId]?.questionIds ?? []
+    if (!lectureOpen || panelGroupId !== groupId) {
+      if (!questionIds.some(id => asset?.answerKey.answers[id]?.answer) && readinessOf(groupId) === 'none') return 'none'
+      // 投屏里打开这一篇，答案还是藏着：直接说要显示答案。
+      return projector && projectorViewport ? 'hidden' : 'closed'
+    }
+    const asked = blankQuestionIds(groupId, nos)
+    if (!(asked.length ? asked : questionIds).some(id => answerHidden(id))) return 'shown'
+    // 已经停在那一空，「显示答案」就在栏里：再点也没有别的可开，只写字，不做成键。
+    const there = !asked.length || (lectureSelection?.questionId === asked[0] && readingWholeGroupId !== groupId)
+    return there ? 'waiting' : 'hidden'
+  }
+  const blankQuestionIds = (groupId: string, nos: readonly string[]) => (asset?.content.groups[groupId]?.questionIds ?? [])
+    .filter(id => nos.includes(String(asset?.content.questions[id]?.questionNo)))
+  // 点小卡那一句：打开这一篇的讲评，卷面不动，点到的词和小卡留在原处。投屏停在那一空，「显示答案」就在栏里。
+  const showBlankAnswer = (groupId: string, nos: readonly string[]) => {
+    const [questionId] = projector && projectorViewport ? blankQuestionIds(groupId, nos) : []
+    if (projectorActive) keepPlaceRef.current = true
+    if (!questionId) return openLectureGroup(groupId)
+    lectureFocusMoveRef.current = 'head'
+    setLectureOpen(true)
+    selectLectureQuestion(groupId, questionId)
+  }
   const paperSelection = usePaperSelectionTranslation({
     longOn: reviewRevision ? undefined : longSentencesOn,
     answersShown: groupId => lectureOpen && !(asset?.content.groups[groupId]?.questionIds ?? []).some(id => answerHidden(id)),
+    blankAnswers,
+    onShowBlankAnswer: showBlankAnswer,
     holdPaper: paperMarks.hold,
     releasePaper: paperMarks.release,
     wishLabel: reviewRevision || sheet ? undefined : labelOfGroup,
@@ -1109,6 +1143,18 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   const lectureToggleRef = useRef<HTMLButtonElement | null>(null)
   // 讲评栏开合以后焦点去哪：'head' 栏头标题，'opener' 跟随卡片上的「讲评」（没有卡片就是顶栏的）。下一次画完再挪。
   const lectureFocusMoveRef = useRef<'head' | 'opener' | null>(null)
+  // 鼠标、手指打开的不画焦点框（浏览器会把程序给的焦点当键盘焦点来画），键盘打开的照画。
+  const keyboardRef = useRef(false)
+  useEffect(() => {
+    const onKey = () => { keyboardRef.current = true }
+    const onPointer = () => { keyboardRef.current = false }
+    window.addEventListener('keydown', onKey, true)
+    window.addEventListener('pointerdown', onPointer, true)
+    return () => {
+      window.removeEventListener('keydown', onKey, true)
+      window.removeEventListener('pointerdown', onPointer, true)
+    }
+  }, [])
   useEffect(() => {
     const move = lectureFocusMoveRef.current
     if (!move || (move === 'head') !== lectureOpen) return
@@ -1116,7 +1162,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     const target = move === 'head'
       ? pageRef.current?.querySelector<HTMLElement>('.paper-browse-lecture-panel .paper-browse-lecture-title')
       : groupDockRef.current?.querySelector<HTMLElement>('.paper-browse-group-dock-slot:not([hidden]) .paper-browse-group-dock-lecture') ?? lectureToggleRef.current
-    target?.focus({ preventScroll: true })
+    if (move === 'head' && target) focusCardAnchor(target, keyboardRef.current)
+    else target?.focus({ preventScroll: true })
   })
   const [paperScreenZoom, setPaperScreenZoom] = useState(1)
   // BUB-522：深链定位要等第一次量完倍数再滚。原来在倍数 1 时就滚，倍数改成 1.35 后纸整体变长，
@@ -1769,12 +1816,6 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
       for (const event of events) content.removeEventListener(event, syncMotion)
     }
   }, [loading, asset])
-
-  const playbackGroup = playingSegment?.audio === activeAudio && playingSegment
-    ? Object.values(asset?.content.groups ?? {}).find((group) =>
-      group.groupType === 'listening' && group.questionIds.includes(playingSegment.firstQuestionId))
-    : null
-  const panelGroupId = (followPlayback ? playbackGroup?.groupId : null) ?? lectureSelection?.groupId ?? null
 
   // BUB-522 第 4 条：阅读换了一道题（点卷面题号或栏顶分段条），讲评栏要是已经往下滚过了分段条，
   // 就一下子回到分段条（下面紧跟新题题干），不留在上一题讲解的半中间。只看换题，换选项、点依据不动；
@@ -3383,7 +3424,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     }
   }
 
-  useProjectorSteps({ projectorActive, asset, lectureSelection,
+  useProjectorSteps({ projectorActive, keepPlaceRef, asset, lectureSelection,
     currentGroupId: activeAnchor || railClickedAnchor ? effectiveActiveAnchor : null, dictionaryOpen, scrollerRef, answerHidden, setAnswerRevealed,
     selectLectureQuestion, setActiveAnchor, suppressScrollspyClear })
 
