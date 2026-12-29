@@ -263,6 +263,63 @@ try {
   await writer.reconcile()
   assertSame(tables(file), after, 'moving again gives the same tables')
   await writer.stop()
+  // Only the places the caller names go back to pending, whoever judged them; the sense stays. One row that does not fit
+  // (place, sense or text) and nothing is written.
+  {
+    const at = (sentence, text = TEXT, paperId = 'paper-mock-moves-1') => spots.find(row => row.paper_id === paperId && row.entry_id === 'w:found' && row.sentence === sentence && row.text === text)
+    const judged = (row, source, over = {}) => ({ ...row, sense_id: 'w:found#s1', source, rule_version: `${source}-v1`, annotated_at: '2026-12-01T00:00:00.000Z', ...over })
+    const bankA = at(1, 'They found a boat.')
+    const alias = JSON.parse(bankA.aliases_json).find(locator => locator !== bankA.locator)
+    const namedFile = makeFile([judged(at(1), 'agent'), judged(at(2), 'agent'), judged(at(3), 'editor'), judged(at(4), 'neighbor'),
+      judged(bankA, 'agent'), judged(bankA, 'legacy', { locator: alias, sense_id: 'w:found#s4' }), judged(at(2, TEXT, 'paper-mock-moves-2'), 'agent')])
+    const named = await build(namedFile)
+    const keyOf = row => all(namedFile, 'SELECT block_key FROM block WHERE paper_id = ? AND group_id = ? AND locator = ?', row.paper_id, row.group_id, row.locator)[0].block_key
+    const rowAt = (row, over = {}) => ({ paperId: row.paper_id, blockKey: keyOf(row), sentence: row.sentence, start: row.start_cp, end: row.end_cp,
+      senseId: 'w:found#s1', blockHash: row.block_hash, ...over })
+    const rows = [rowAt(at(1)), rowAt(at(3)), rowAt(at(4)), rowAt(bankA), rowAt(at(2, TEXT, 'paper-mock-moves-2'))]
+    const requeue = over => call(owner, body({ action: 'requeue', ruleVersion: 'named-t1', rows, ...over }), named)
+    for (const over of [{ rows: undefined }, { rows: [] }, { rows: Array(21).fill(rows[0]) }, { rows: [{ ...rows[0], extra: 1 }] }, { rows: [{ ...rows[0], blockHash: '' }] }, { maxPapers: 1 }]) {
+      assert.throws(() => parseSenseMoveBody(body({ action: 'requeue', rows, dryRun: true, ...over })), error => error.status === 400, JSON.stringify(over).slice(0, 80))
+    }
+    assert.throws(() => parseSenseMoveBody(body({ dryRun: true, rows })), error => error.status === 400, 'only requeue takes rows')
+    assert.equal((await call({ role: 'member', accountKind: 'human' }, body({ action: 'requeue', rows, dryRun: true }), named)).status, 403)
+    const start = tables(namedFile)
+    const plan = (await requeue({ dryRun: true })).payload
+    assert.deepEqual([plan.rows, plan.papers, plan.rejected, plan.counts.requeued, plan.counts.duplicates], [5, 2, [], { named: 5 }, 1])
+    const expect = { rows: plan.rows, digest: plan.digest }
+    for (const [bad, reason] of [[{ start: rows[0].start + 1 }, 'notJudged'], [{ senseId: 'w:found#s4' }, 'senseMismatch'], [{ blockHash: 'sha256:old' }, 'blockHashMismatch'],
+      [{ blockKey: 'gone' }, 'unknownBlock'], [rows[1], 'duplicate']]) {
+      const wrong = [{ ...rows[0], ...bad }, ...rows.slice(1)]
+      const refused = (await requeue({ rows: wrong, dryRun: true })).payload
+      assert.deepEqual([refused.rows, refused.rejected.map(item => item.reason)], [0, [reason]], reason)
+      assert.equal((await requeue({ rows: wrong, expect })).status, 409, reason)
+      assert.equal(sent.payload.code, 'OTTER_SENSE_REQUEUE_REJECTED')
+    }
+    assert.equal((await requeue({ rows: rows.slice(1), expect })).payload.code, 'OTTER_SENSE_MOVE_PLAN_CHANGED', 'other rows than the dry run')
+    assert.equal((await requeue({ ruleVersion: 'named-t2', expect })).status, 409, 'the digest carries the rule version')
+    assertSame(tables(namedFile), start, 'dry runs and refused runs write nothing')
+    const done = (await requeue({ expect })).payload
+    assert.deepEqual([done.accepted, done.rematch, done.changed], [5, ['paper-mock-moves-1', 'paper-mock-moves-2'], []])
+    await named.reconcile()
+    await named.reconcile()
+    const foundAt = (text, paperId = 'paper-mock-moves-1') => all(namedFile, `SELECT o.sentence, o.entry_id, o.sense_id FROM occurrence o JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key
+      WHERE o.paper_id = ? AND b.text = ? AND o.surface = 'found' AND o.sentence < 5 ORDER BY 1, 2`, paperId, text).map(row => `${row.sentence} ${row.sense_id ?? row.entry_id}`)
+    assert.deepEqual(foundAt(TEXT), ['1 w:find', '1 w:found', '2 w:found#s1', '3 w:find', '3 w:found', '4 w:find', '4 w:found'], 'both candidates are back there, the place not named keeps its sense')
+    assert.deepEqual(foundAt('They found a boat.'), ['1 w:find', '1 w:found'], 'the older judgement under an alias does not come up instead')
+    const after = tables(namedFile)
+    const freshFile = makeFile(after.annotations)
+    await (await build(freshFile)).stop()
+    assertSame(tables(freshFile), after, 'named places taken back equals a full build')
+    auditClean(namedFile, 'after named places')
+    assert.equal((await requeue({ expect })).payload.code, 'OTTER_SENSE_REQUEUE_REJECTED', 'a second run finds them gone')
+    await execute(named, { action: 'undo', ruleVersion: 'named-t1' })
+    await named.reconcile()
+    await named.reconcile()
+    assertSame(tables(namedFile), start, 'undo restores senses, sources and statistics')
+    auditClean(namedFile, 'after undoing named places')
+    await named.stop()
+    console.log('ok sense moves requeue: only the named places, all or none, equals a full build, undo restores them')
+  }
   // Every statement of the planner finds its rows through an index: one pass over the whole annotation table held the
   // write thread for 10-20 s in production while other writes waited.
   withDb(file, db => {

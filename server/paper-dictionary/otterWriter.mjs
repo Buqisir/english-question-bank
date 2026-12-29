@@ -9,7 +9,7 @@ import { OTTER_STATS_VERSION, openOtterIndex, otterIndexPath, planSenseMisfits }
 import { planNameMarkSteps } from './nameMarks.mjs'
 import { planSenseSwitchSteps, sharedFormEntries } from './senseSwitch.mjs'
 import { createEditionReader, createReattachPlanner } from './reattach.mjs'
-import { REHOMED_BEFORE_RECORD, createSenseMovePlanner, createSenseMoveUndoPlanner, senseMoveBatchSteps, senseMoveCounts, senseMoveDigest } from './senseMoves.mjs'
+import { REHOMED_BEFORE_RECORD, createSenseMovePlanner, createSenseMoveUndoPlanner, planSenseRequeue, senseMoveBatchSteps, senseMoveCounts, senseMoveDigest } from './senseMoves.mjs'
 import { SENSE_SKIP_LIST_FILE, readSenseSkipList } from './senseSkipList.mjs'
 import { OTTER_GRAMMAR_FILL_INPUT_VERSION, OTTER_LISTENING_INPUT_VERSION, OTTER_MATCHER_VERSION, WRITING_PROMPT_RULE, changedMatchKeys, createIndexMatcherSteps, indexPaperSliced, matchKeysSteps,
   matcherVersionFor, readMatchEntriesAsync } from './otterIndexer.mjs'
@@ -992,7 +992,8 @@ export function createOtterWriter({
     return { ...total, generation: current()?.generation ?? null }
   }
 
-  // 义项改挂 / 撤回（BUB-561，senseMoves.mjs）。行由这里按 sense-moves.json 的 moves 表推出，调用方不传行。
+  // 义项改挂 / 撤回（BUB-561，senseMoves.mjs）。行由这里按 sense-moves.json 的 moves 表推出，调用方不传行；
+  // 只有 requeue 由调用方点名（requeueNamed）。
   // 预演只读，给这一批和剩下的数；执行必须带预演的 expect，对不上就 409、什么也不写。写入每个事务最多 4 份卷，写之前在同一个
   // 同步步骤里按卷再归类一次，和这一批的预演不一样的卷跳过（changed），下一批再来。
   async function writable(started, deadline) {
@@ -1021,7 +1022,29 @@ export function createOtterWriter({
       return senses.get(entryId).has(senseId)
     }
   }
-  async function senseMoves({ action, actor, reason = null, ruleVersion, maxPapers, dryRun = false, expect = null }, { deadline = Infinity } = {}) {
+  // 只退指定行：归类、核对预演、写入在同一个同步步骤、同一个事务里，有一行对不上就一行也不写。
+  async function requeueNamed({ rows, actor, reason, ruleVersion, dryRun, expect }, deadline) {
+    const target = await writable(false, deadline)
+    const { plans, ...summary } = planSenseRequeue(target.db, rows, { ruleVersion })
+    const paperIds = plans.map(plan => plan.paperId)
+    if (dryRun) return { ...summary, dryRun: true, paperIds, generation: target.generation }
+    if (summary.rejected.length) {
+      const { row, reason: why } = summary.rejected[0]
+      throw Object.assign(new Error(`有 ${summary.rejected.length} 行对不上，整批没退（第一行：${row.paperId} ${row.senseId} ${why}），请重新预演`),
+        { status: 409, code: 'OTTER_SENSE_REQUEUE_REJECTED' })
+    }
+    if (!expect || summary.rows !== expect.rows || summary.digest !== expect.digest) {
+      throw Object.assign(new Error(`退回预演对不上：现在 ${summary.rows} 处，预演 ${expect?.rows} 处，请重新预演`), { status: 409, code: 'OTTER_SENSE_MOVE_PLAN_CHANGED' })
+    }
+    const { accepted, rematch } = target.writeSenseMoves(plans, { actor, reason, ruleVersion })
+    announce()
+    if (rematch.length) schedule(0)
+    logger.info?.(`[otter-index] sense moves requeue ${ruleVersion}: ${accepted} named places in ${plans.length} papers`)
+    return { ...summary, dryRun: false, accepted, paperIds, changed: [], rematch, pendingRematch: rematch.length > 0,
+      rematchHeld: rematch.length > 0 && (rebuildHeld ?? holdFullRebuild), generation: target.generation }
+  }
+  async function senseMoves({ action, actor, reason = null, ruleVersion, maxPapers, rows = null, dryRun = false, expect = null }, { deadline = Infinity } = {}) {
+    if (action === 'requeue') return requeueNamed({ rows, actor, reason, ruleVersion, dryRun, expect }, deadline)
     let target = await writable(false, deadline)
     let planner
     if (action === 'undo') {
