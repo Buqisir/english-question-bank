@@ -86,6 +86,9 @@
   display: flex;
   align-items: center;
   flex-basis: 100%;
+  gap: var(--eqb-space-1);
+  /* 和色块后面的字对齐：看得出这句在说上面那一行。 */
+  padding-inline-start: 15px;
   /* 小 i 的键高 24，高出的部分不撑高这一行。 */
   height: 18px;
   color: var(--eqb-color-text-muted);

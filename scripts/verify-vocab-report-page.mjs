@@ -81,7 +81,7 @@ try {
   await band.getByRole('button', { name: '关于超纲词的数法的说明' }).click()
   const rule = page.getByRole('dialog', { name: '超纲词怎么数？' })
   await rule.waitFor()
-  assert.match(await rule.innerText(), /只在 3100 里的不算超纲[\s\S]*同一家的派生词合起来算 1 个[\s\S]*2021–2026 年 24 份真题/)
+  assert.match(await rule.innerText(), /只在 3100 里的不算[\s\S]*同一家的派生词算 1 个[\s\S]*2021–2026 年 24 份真题的整卷/)
   await page.keyboard.press('Escape')
   await rule.waitFor({ state: 'detached' })
   // 同一家的两种写法并成一条，两种都点得开。
