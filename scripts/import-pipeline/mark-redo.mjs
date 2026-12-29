@@ -112,7 +112,8 @@ function merge(work, sealed, base) {
     const { confirmation, itemId, source } = editConfirmation(sealed, edit)
     deepStrictEqual([itemId, source], [edit.itemId, edit.source])
     writeJson(path.join(bundle, confirmationFile), confirmation)
-    const { identity: { sourceDigest, candidateDigest }, files } = rebindRecords({ sealed, bundle, retainedListening: true })
+    const { identity: { sourceDigest, candidateDigest }, issues, files } = rebindRecords({ sealed, bundle, retainedListening: true })
+    if (issues.length) throw new Error(issues[0].message)
     if (before.reviewedListening) retainListeningReview(bundle)
     const mutable = [confirmationFile, ...files, LISTENING_REVIEW_FILE]
     // 这里没有：排版放不下时重排、页底小标题挪页、页数核对、题目结构核对。

@@ -77,6 +77,7 @@ function candidateIdentity(directory) {
     sourceDigest: imported.candidate.source.sha256,
     candidateDigest: imported.candidate.candidateDigest,
     materializationDigest: digestJson(loaded.materialization),
+    issues: imported.issues,
   }
 }
 
@@ -109,12 +110,12 @@ export function reboundHashPairs(rebound) {
  * Every record that names the sealed paper names the changed one: by its digests, then by the hash of a record that
  * was itself rewritten. Call it once the source is as it will stay.
  * @param retainedListening the script changed: the listening review keeps its evidence byte for byte (retainListeningReview)
- * @returns { identity, absenceReview, files }: the new digests, the record of a carried review of absent essays, and what was rewritten
+ * @returns { identity, issues, absenceReview, files }: the new digests, what the import finds wrong with the changed paper, the record of a carried review of absent essays, and what was rewritten
  */
 export function rebindRecords({ sealed, bundle, retainedListening = false }) {
-  const oldIdentity = candidateIdentity(sealed)
+  const { issues: _, ...oldIdentity } = candidateIdentity(sealed)
   // Before the producer is named: only a sidecar with its sealed bytes may still name the old Candidate.
-  const identity = withSealedReferences(sealed, bundle, () => candidateIdentity(bundle))
+  const { issues, ...identity } = withSealedReferences(sealed, bundle, () => candidateIdentity(bundle))
   const legacy = nameReferencesProducer(bundle)
   const pairs = Object.keys(oldIdentity).map(key => [oldIdentity[key], identity[key]])
   const rebound = []
@@ -141,7 +142,7 @@ export function rebindRecords({ sealed, bundle, retainedListening = false }) {
     const text = rebindDigests(bytes, hashPairs)
     if (text !== bytes) { writeFileSync(path.join(bundle, file), text); reboundFiles.add(file) }
   }
-  return { identity, absenceReview, files: [...reboundFiles] }
+  return { identity, issues, absenceReview, files: [...reboundFiles] }
 }
 
 /** After an edit of the script, or a repair elsewhere on the paper, the clips stay; their review names the paper as it is now. */
