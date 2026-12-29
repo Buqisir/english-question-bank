@@ -3,8 +3,6 @@ import { deepStrictEqual } from 'node:assert'
 import { copyFileSync, cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { isDeepStrictEqual, parseArgs } from 'node:util'
-import { finalizeContentSubject, finalizeInventory, finalizeProjection } from '../../server/import-review/finalizeComputation.mjs'
-import { validateAgentOcrCorrectionReceipt } from '../../server/import-review/importReviewStore.mjs'
 import { NCK1_STAGED_ANALYSIS_FILES } from '../../server/import-review/nck1AnalysisProjection.mjs'
 import { buildNck1ProductRefreshProjection, buildNck1SealedReviewProjection, loadNck1ReviewSource } from '../../server/import-review/revisionProjection.mjs'
 import { LISTENING_STAGED_ANALYSIS_FILE_NAME, mergeListeningSentenceAnalysis } from '../../server/paper-import-ai/analyzeListening.mjs'
@@ -14,7 +12,7 @@ import { SOURCE_REFERENCES_FILE } from '../../server/paper-import/sourceReferenc
 import { SPELLING_REVIEW_FILE, verifyListeningEditOccurrences } from '../../server/paper-import/spellingReview.mjs'
 import { importCanonicalCandidate } from '../../shared/paper-canonical/compiler.mjs'
 import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
-import { freezeWithReplan } from './lib-freeze-replan.mjs'
+import { finishRepair, sameContent } from './lib-repair-finish.mjs'
 import { listeningWordsUnderSpeakers, replacedListeningEdits } from './lib-listening-words-under-speakers.mjs'
 import { alignReviewedListeningSentences, clippedWords } from './listening-sentence-align.mjs'
 import { assertNoOldWording } from './lib-listening-old-wording.mjs'
@@ -226,24 +224,11 @@ async function prepare({ paper, revision, edits, analysis, 'analysis-dir': analy
   const compared = await refreshRecordingCheck({ paperDir: bundle, work: checkDir, base: evidenceBase, log: line => console.error(line) })
   if (compared.open.length) throw new Error(openMessage(compared.open, checkDir))
   if (existsSync(path.join(bundle, 'products'))) renameSync(path.join(bundle, 'products'), path.join(work, 'previous-products'))
-  const { replanned } = freezeWithReplan(bundle)
+  // 这里没有：动了不该动的文件会停、PDF 款式和页数核对、页底小标题挪页、题目结构核对。
+  const { manifest, projection, replanned } = finishRepair({ bundle, sealed, base, without: ['files', 'editions', 'pages', 'headings', 'structure'],
+    change: { sourceKept: false, pdfs: 'all' } })
   if (replanned.length) console.log(`这几款原来的手工排版放不下了，改用自动排版：${replanned.join('、')}`)
-  const { manifest } = prepareReviewPush(bundle, { expectedBaseRevisionId: base.id })
-  const local = { ...manifest, manifest, id: 'rev-local-transcript-repair', reviewKind: 'candidate',
-    rendererBuildId: manifest.producerBuildId, evidenceBase: { revision: base, directory: sealed } }
-  const finalized = finalizeProjection(bundle, local)
-  deepStrictEqual(finalized.reviewedListening.review.groups, before.reviewedListening.review.groups)
-  deepStrictEqual(finalized.paperAsset.answerKey, before.paperAsset.answerKey)
-  deepStrictEqual(finalized.paperAsset.content.questions, before.paperAsset.content.questions)
-  if (finalized.ocrCorrectionReport) {
-    validateAgentOcrCorrectionReceipt(finalized.ocrCorrectionReport,
-      readJson(path.join(sealed, 'signals', 'agent-proofreading-receipt.json')),
-      JSON.parse(Buffer.from(finalized.sourceInput.materializationBytes).toString('utf8')))
-  }
-  deepStrictEqual(finalizeInventory(bundle, local, finalized),
-    manifest.files.map(file => `${file.path}\0${file.mediaType}\0${file.role}`).sort())
-  const subject = finalizeContentSubject(bundle, local, finalized)
-  if (!subject.ok) throw new Error(`本地 finalize 无法封存：${subject.reasonCode}`)
+  sameContent(before, projection, ['listeningGroups', 'answers', 'questions'])
   writeJson(path.join(work, 'manifest.json'), manifest)
   if (untranslated.length) {
     console.error(`这 ${untranslated.length} 句线上本来就没有逐句译文，可以通过 --analysis 补上，整段译文也要一起核对：\n${
