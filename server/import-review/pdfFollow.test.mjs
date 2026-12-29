@@ -6,18 +6,19 @@ import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { test } from 'node:test'
 import { ensureCanonicalPublicationDatabaseShape } from '../paper-canonical/publicationSchema.mjs'
-import { createPdfFollow } from './pdfFollow.mjs'
+import { createPdfFollow, currentPdfFollow, startPdfFollow, stopPdfFollow } from './pdfFollow.mjs'
 
 const HOUR = 60 * 60_000
 const digest = letter => `sha256:${letter.repeat(64)}`
 function setup({ notify } = {}) {
   const dir = mkdtempSync(path.join(tmpdir(), 'eqb-pdf-follow-'))
   const bank = path.join(dir, 'bank.sqlite')
-  const openDatabase = () => new DatabaseSync(bank)
+  let opened = 0
+  const openDatabase = () => { opened += 1; return new DatabaseSync(bank) }
   { const db = openDatabase(); ensureCanonicalPublicationDatabaseShape(db); db.close() }
   const clock = { at: Date.parse('2026-12-29T12:00:00Z') }
   const behind = {}, told = [], looked = []
-  const open = () => createPdfFollow({ dbPath: path.join(dir, 'queue.sqlite'), openDatabase, now: () => clock.at, log: () => {},
+  const open = () => createPdfFollow({ dbPath: path.join(dir, 'publish-queue.sqlite'), openDatabase, now: () => clock.at, log: () => {},
     notify: notify ?? (message => { told.push(message) }),
     behindEditions: async paperId => { looked.push(paperId); if (behind[paperId] instanceof Error) throw behind[paperId]; return behind[paperId] ?? [] } })
   let version = 0
@@ -29,7 +30,7 @@ function setup({ notify } = {}) {
       .run(paperId, `v${++version}`, value, new Date(clock.at).toISOString().slice(0, 19).replace('T', ' '))
     db.close()
   }
-  return { open, clock, behind, told, looked, publish }
+  return { dir, openDatabase, opened: () => opened, open, clock, behind, told, looked, publish }
 }
 
 test('等的时间从第一次缺的正文算起，满一天推一次手机，补上就清掉', async () => {
@@ -128,4 +129,20 @@ test('其实已经补上、只是表没跟上的，满一天也不推', async ()
   await follow.tick()
   assert.deepEqual([told.length, follow.behind().length], [0, 0])
   follow.stop()
+})
+
+test('开关关着、也没有还落后的卷，就不开起来，不去碰题库；还有没补上的，照样看着', async () => {
+  const { dir, openDatabase, opened, open, publish } = setup()
+  const start = env => startPdfFollow({ importOpsPath: path.join(dir, 'import-ops.sqlite'), openDatabase, env })
+  const before = opened()
+  assert.equal(start({}), null)
+  assert.deepEqual([currentPdfFollow(), opened()], [null, before])
+  assert.ok(start({ EQB_PDF_FOLLOWS: '1' }))
+  stopPdfFollow()
+  const follow = open()
+  publish('paper-a', digest('a'), ['economy8'])
+  await follow.tick()
+  follow.stop()
+  assert.equal(start({}).behind().length, 1)
+  stopPdfFollow()
 })
