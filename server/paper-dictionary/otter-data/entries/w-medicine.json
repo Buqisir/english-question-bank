@@ -11,8 +11,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈmedsn/",
-    "us": "/ˈmedɪsn/"
+    "uk": "/ˈmedsən/",
+    "us": "/ˈmedɪsən/"
   },
   "audio": {
     "uk": null,
@@ -22,8 +22,8 @@
     {
       "pronunciationId": "w:medicine#p-main",
       "ipa": {
-        "uk": "/ˈmedsn/",
-        "us": "/ˈmedɪsn/"
+        "uk": "/ˈmedsən/",
+        "us": "/ˈmedɪsən/"
       },
       "audio": {
         "uk": null,
@@ -341,6 +341,6 @@
       "reason": "历史文化义或俚语"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

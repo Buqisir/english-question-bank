@@ -11,7 +11,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈmembə(r)/",
+    "uk": "/ˈmembə/",
     "us": "/ˈmembər/"
   },
   "audio": {
@@ -22,7 +22,7 @@
     {
       "pronunciationId": "w:member#p-main",
       "ipa": {
-        "uk": "/ˈmembə(r)/",
+        "uk": "/ˈmembə/",
         "us": "/ˈmembər/"
       },
       "audio": {
@@ -168,6 +168,6 @@
       "reason": "方言缩略形式"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

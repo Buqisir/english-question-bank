@@ -7,8 +7,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˌsevnˈtiːn/",
-    "us": "/ˌsevnˈtiːn/"
+    "uk": "/ˌsevənˈtiːn/",
+    "us": "/ˌsevənˈtiːn/"
   },
   "audio": {
     "uk": null,
@@ -18,8 +18,8 @@
     {
       "pronunciationId": "w:seventeen#p-main",
       "ipa": {
-        "uk": "/ˌsevnˈtiːn/",
-        "us": "/ˌsevnˈtiːn/"
+        "uk": "/ˌsevənˈtiːn/",
+        "us": "/ˌsevənˈtiːn/"
       },
       "audio": {
         "uk": null,
@@ -111,6 +111,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

@@ -8,8 +8,8 @@
     "empathise"
   ],
   "ipa": {
-    "uk": "/ˈempəˌθaɪz/",
-    "us": "/ˈempəˌθaɪz/"
+    "uk": "/ˈempəθaɪz/",
+    "us": "/ˈempəθaɪz/"
   },
   "audio": {
     "uk": null,
@@ -19,8 +19,8 @@
     {
       "pronunciationId": "w:empathize#p-main",
       "ipa": {
-        "uk": "/ˈempəˌθaɪz/",
-        "us": "/ˈempəˌθaɪz/"
+        "uk": "/ˈempəθaɪz/",
+        "us": "/ˈempəθaɪz/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -97,6 +97,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-23"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

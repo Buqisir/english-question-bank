@@ -11,8 +11,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈpreznt/",
-    "us": "/ˈpreznt/"
+    "uk": "/ˈprezənt/",
+    "us": "/ˈprezənt/"
   },
   "audio": {
     "uk": null,
@@ -22,8 +22,8 @@
     {
       "pronunciationId": "w:present#p-nominal",
       "ipa": {
-        "uk": "/ˈpreznt/",
-        "us": "/ˈpreznt/"
+        "uk": "/ˈprezənt/",
+        "us": "/ˈprezənt/"
       },
       "ipaSource": "本地词典及频序词表，含编辑补录",
       "audio": {
@@ -559,8 +559,8 @@
       "reason": "军事和产科专门用语"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25",
+  "version": 3,
+  "updatedAt": "2026-12-29",
   "relatedPhrases": [
     "w:at-present"
   ]

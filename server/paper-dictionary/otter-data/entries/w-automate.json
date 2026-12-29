@@ -7,7 +7,7 @@
   "variants": [],
   "ipa": {
     "uk": "/ˈɔːtəmeɪt/",
-    "us": "/ˈɔːtəˌmeɪt/"
+    "us": "/ˈɔːtəmeɪt/"
   },
   "audio": {
     "uk": null,
@@ -18,7 +18,7 @@
       "pronunciationId": "w:automate#p-main",
       "ipa": {
         "uk": "/ˈɔːtəmeɪt/",
-        "us": "/ˈɔːtəˌmeɪt/"
+        "us": "/ˈɔːtəmeɪt/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -74,6 +74,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-22"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

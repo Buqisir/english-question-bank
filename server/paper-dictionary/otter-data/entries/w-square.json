@@ -11,7 +11,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/skweə(r)/",
+    "uk": "/skweə/",
     "us": "/skwer/"
   },
   "audio": {
@@ -22,7 +22,7 @@
     {
       "pronunciationId": "w:square#p-main",
       "ipa": {
-        "uk": "/skweə(r)/",
+        "uk": "/skweə/",
         "us": "/skwer/"
       },
       "audio": {
@@ -408,8 +408,8 @@
       "reason": "专业义或专名"
     }
   ],
-  "version": 5,
-  "updatedAt": "2026-12-28",
+  "version": 6,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

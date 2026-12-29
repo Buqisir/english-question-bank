@@ -8,7 +8,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈtʃæptə(r)/",
+    "uk": "/ˈtʃæptə/",
     "us": "/ˈtʃæptər/"
   },
   "audio": {
@@ -19,7 +19,7 @@
     {
       "pronunciationId": "w:chapter#p-main",
       "ipa": {
-        "uk": "/ˈtʃæptə(r)/",
+        "uk": "/ˈtʃæptə/",
         "us": "/ˈtʃæptər/"
       },
       "audio": {
@@ -228,6 +228,6 @@
       "reason": "宗教或组织专门用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

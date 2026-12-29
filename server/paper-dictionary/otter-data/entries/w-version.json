@@ -8,8 +8,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈvɜːʃn/",
-    "us": "/ˈvɜːrʒn/"
+    "uk": "/ˈvɜːʃən/",
+    "us": "/ˈvɜːrʒən/"
   },
   "audio": {
     "uk": null,
@@ -19,8 +19,8 @@
     {
       "pronunciationId": "w:version#p-main",
       "ipa": {
-        "uk": "/ˈvɜːʃn/",
-        "us": "/ˈvɜːrʒn/"
+        "uk": "/ˈvɜːʃən/",
+        "us": "/ˈvɜːrʒən/"
       },
       "audio": {
         "uk": null,
@@ -150,6 +150,6 @@
       "reason": "医学术语"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

@@ -11,8 +11,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ɪnˈstrʌkʃn/",
-    "us": "/ɪnˈstrʌkʃn/"
+    "uk": "/ɪnˈstrʌkʃən/",
+    "us": "/ɪnˈstrʌkʃən/"
   },
   "audio": {
     "uk": null,
@@ -22,8 +22,8 @@
     {
       "pronunciationId": "w:instruction#p-main",
       "ipa": {
-        "uk": "/ɪnˈstrʌkʃn/",
-        "us": "/ɪnˈstrʌkʃn/"
+        "uk": "/ɪnˈstrʌkʃən/",
+        "us": "/ɪnˈstrʌkʃən/"
       },
       "audio": {
         "uk": null,
@@ -253,6 +253,6 @@
       "reason": "法律专门用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

@@ -23,14 +23,27 @@
     "copilot"
   ],
   "ipa": {
-    "uk": null,
-    "us": null
+    "uk": "/ˈkəʊ paɪlət/",
+    "us": "/ˈkoʊ paɪlət/"
   },
   "audio": {
     "uk": null,
     "us": null
   },
-  "pronunciations": [],
+  "pronunciations": [
+    {
+      "pronunciationId": "w:co-pilot#p-main",
+      "ipa": {
+        "uk": "/ˈkəʊ paɪlət/",
+        "us": "/ˈkoʊ paɪlət/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
   "forms": [
     {
       "form": "co-pilots",
@@ -52,7 +65,7 @@
       "senseId": "w:co-pilot#s1",
       "pos": "n.",
       "glossZh": "副驾驶；共同驾驶员",
-      "pronunciationId": null,
+      "pronunciationId": "w:co-pilot#p-main",
       "origin": "dictionary",
       "counts": {
         "gaokao": 0,
@@ -63,6 +76,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-23"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

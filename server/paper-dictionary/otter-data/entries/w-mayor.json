@@ -6,7 +6,7 @@
   "indexTier": "offSyllabus",
   "variants": [],
   "ipa": {
-    "uk": "/ˈmeə/",
+    "uk": "/meə/",
     "us": "/ˈmeɪər/"
   },
   "audio": {
@@ -17,7 +17,7 @@
     {
       "pronunciationId": "w:mayor#p-main",
       "ipa": {
-        "uk": "/ˈmeə/",
+        "uk": "/meə/",
         "us": "/ˈmeɪər/"
       },
       "ipaSource": "离线词典",
@@ -96,6 +96,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

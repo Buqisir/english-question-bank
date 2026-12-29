@@ -8,7 +8,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/reə(r)/",
+    "uk": "/reə/",
     "us": "/rer/"
   },
   "audio": {
@@ -19,7 +19,7 @@
     {
       "pronunciationId": "w:rare#p-main",
       "ipa": {
-        "uk": "/reə(r)/",
+        "uk": "/reə/",
         "us": "/rer/"
       },
       "audio": {
@@ -155,6 +155,6 @@
       "reason": "旧式用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

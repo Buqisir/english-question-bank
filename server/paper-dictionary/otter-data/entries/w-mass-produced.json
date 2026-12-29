@@ -21,14 +21,27 @@
   },
   "variants": [],
   "ipa": {
-    "uk": null,
-    "us": null
+    "uk": "/ˌmæs prəˈdjuːst/",
+    "us": "/ˌmæs prəˈduːst/"
   },
   "audio": {
     "uk": null,
     "us": null
   },
-  "pronunciations": [],
+  "pronunciations": [
+    {
+      "pronunciationId": "w:mass-produced#p-main",
+      "ipa": {
+        "uk": "/ˌmæs prəˈdjuːst/",
+        "us": "/ˌmæs prəˈduːst/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
   "forms": [],
   "counts": {
     "gaokao": 0,
@@ -43,7 +56,7 @@
       "senseId": "w:mass-produced#s1",
       "pos": "adj.",
       "glossZh": "大规模生产的",
-      "pronunciationId": null,
+      "pronunciationId": "w:mass-produced#p-main",
       "origin": "dictionary",
       "counts": {
         "gaokao": 0,
@@ -54,6 +67,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

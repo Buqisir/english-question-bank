@@ -8,8 +8,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈsɪvl/",
-    "us": "/ˈsɪvl/"
+    "uk": "/ˈsɪvəl/",
+    "us": "/ˈsɪvəl/"
   },
   "audio": {
     "uk": null,
@@ -19,8 +19,8 @@
     {
       "pronunciationId": "w:civil#p-main",
       "ipa": {
-        "uk": "/ˈsɪvl/",
-        "us": "/ˈsɪvl/"
+        "uk": "/ˈsɪvəl/",
+        "us": "/ˈsɪvəl/"
       },
       "audio": {
         "uk": null,
@@ -144,8 +144,8 @@
       "reason": "专名"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-29",
   "origin": "mock",
   "folded": false
 }

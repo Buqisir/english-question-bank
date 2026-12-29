@@ -7,8 +7,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈpjuːpl/",
-    "us": "/ˈpjuːpl/"
+    "uk": "/ˈpjuːpəl/",
+    "us": "/ˈpjuːpəl/"
   },
   "audio": {
     "uk": null,
@@ -18,8 +18,8 @@
     {
       "pronunciationId": "w:pupil#p-main",
       "ipa": {
-        "uk": "/ˈpjuːpl/",
-        "us": "/ˈpjuːpl/"
+        "uk": "/ˈpjuːpəl/",
+        "us": "/ˈpjuːpəl/"
       },
       "audio": {
         "uk": null,
@@ -175,6 +175,6 @@
       "reason": "法律旧义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

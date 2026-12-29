@@ -8,7 +8,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈmænɪdʒə(r)/",
+    "uk": "/ˈmænɪdʒə/",
     "us": "/ˈmænɪdʒər/"
   },
   "audio": {
@@ -19,7 +19,7 @@
     {
       "pronunciationId": "w:manager#p-main",
       "ipa": {
-        "uk": "/ˈmænɪdʒə(r)/",
+        "uk": "/ˈmænɪdʒə/",
         "us": "/ˈmænɪdʒər/"
       },
       "audio": {
@@ -179,6 +179,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

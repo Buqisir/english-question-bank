@@ -8,7 +8,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈdʒendə(r)/",
+    "uk": "/ˈdʒendə/",
     "us": "/ˈdʒendər/"
   },
   "audio": {
@@ -19,7 +19,7 @@
     {
       "pronunciationId": "w:gender#p-main",
       "ipa": {
-        "uk": "/ˈdʒendə(r)/",
+        "uk": "/ˈdʒendə/",
         "us": "/ˈdʒendər/"
       },
       "audio": {
@@ -256,6 +256,6 @@
       "reason": "行业专门义"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-28"
+  "version": 5,
+  "updatedAt": "2026-12-29"
 }

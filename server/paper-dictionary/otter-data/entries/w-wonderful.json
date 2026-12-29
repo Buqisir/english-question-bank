@@ -12,8 +12,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈwʌndəfl/",
-    "us": "/ˈwʌndərfl/"
+    "uk": "/ˈwʌndəfəl/",
+    "us": "/ˈwʌndərfəl/"
   },
   "audio": {
     "uk": null,
@@ -23,8 +23,8 @@
     {
       "pronunciationId": "w:wonderful#p-main",
       "ipa": {
-        "uk": "/ˈwʌndəfl/",
-        "us": "/ˈwʌndərfl/"
+        "uk": "/ˈwʌndəfəl/",
+        "us": "/ˈwʌndərfəl/"
       },
       "audio": {
         "uk": null,
@@ -158,6 +158,6 @@
       "reason": "非通常的现代副词用法"
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

@@ -21,8 +21,8 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/ˈtaɪmteɪbl/",
-    "us": "/ˈtaɪmteɪbl/"
+    "uk": "/ˈtaɪmteɪbəl/",
+    "us": "/ˈtaɪmteɪbəl/"
   },
   "audio": {
     "uk": null,
@@ -32,8 +32,8 @@
     {
       "pronunciationId": "w:timetable#p-main",
       "ipa": {
-        "uk": "/ˈtaɪmteɪbl/",
-        "us": "/ˈtaɪmteɪbl/"
+        "uk": "/ˈtaɪmteɪbəl/",
+        "us": "/ˈtaɪmteɪbəl/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -143,6 +143,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

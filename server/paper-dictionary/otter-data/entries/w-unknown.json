@@ -6,8 +6,8 @@
   "indexTier": "opaque",
   "variants": [],
   "ipa": {
-    "uk": "/ʌnəʊn/",
-    "us": "/ʌnˈnoʊn/"
+    "uk": "/ˌʌnˈnəʊn/",
+    "us": "/ˌʌnˈnoʊn/"
   },
   "audio": {
     "uk": null,
@@ -17,10 +17,10 @@
     {
       "pronunciationId": "w:unknown#p-main",
       "ipa": {
-        "uk": "/ʌnəʊn/",
-        "us": "/ʌnˈnoʊn/"
+        "uk": "/ˌʌnˈnəʊn/",
+        "us": "/ˌʌnˈnoʊn/"
       },
-      "ipaSource": "离线词典",
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
       "audio": {
         "uk": null,
         "us": null
@@ -146,6 +146,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

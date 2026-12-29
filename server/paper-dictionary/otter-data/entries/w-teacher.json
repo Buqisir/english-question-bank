@@ -12,7 +12,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈtiːtʃə(r)/",
+    "uk": "/ˈtiːtʃə/",
     "us": "/ˈtiːtʃər/"
   },
   "audio": {
@@ -23,7 +23,7 @@
     {
       "pronunciationId": "w:teacher#p-main",
       "ipa": {
-        "uk": "/ˈtiːtʃə(r)/",
+        "uk": "/ˈtiːtʃə/",
         "us": "/ˈtiːtʃər/"
       },
       "audio": {
@@ -128,6 +128,6 @@
       "reason": "借喻或专门义"
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

@@ -21,8 +21,8 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/rɪˈfjuːzl/",
-    "us": "/rɪˈfjuːzl/"
+    "uk": "/rɪˈfjuːzəl/",
+    "us": "/rɪˈfjuːzəl/"
   },
   "audio": {
     "uk": null,
@@ -32,8 +32,8 @@
     {
       "pronunciationId": "w:refusal#p-main",
       "ipa": {
-        "uk": "/rɪˈfjuːzl/",
-        "us": "/rɪˈfjuːzl/"
+        "uk": "/rɪˈfjuːzəl/",
+        "us": "/rɪˈfjuːzəl/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -114,6 +114,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

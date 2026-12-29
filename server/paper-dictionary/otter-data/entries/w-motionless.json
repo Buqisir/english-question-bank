@@ -21,8 +21,8 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/ˈməʊʃnləs/",
-    "us": "/ˈmoʊʃnləs/"
+    "uk": "/ˈməʊʃənləs/",
+    "us": "/ˈmoʊʃənləs/"
   },
   "audio": {
     "uk": null,
@@ -32,8 +32,8 @@
     {
       "pronunciationId": "w:motionless#p-main",
       "ipa": {
-        "uk": "/ˈməʊʃnləs/",
-        "us": "/ˈmoʊʃnləs/"
+        "uk": "/ˈməʊʃənləs/",
+        "us": "/ˈmoʊʃənləs/"
       },
       "ipaSource": "词根读音拼合（《牛津高阶》记音）",
       "audio": {
@@ -67,6 +67,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-23"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

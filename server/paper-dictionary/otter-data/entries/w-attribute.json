@@ -7,7 +7,7 @@
   "variants": [],
   "ipa": {
     "uk": "/ˈætrɪbjuːt/",
-    "us": "/ˈætrɪˌbjuːt/"
+    "us": "/ˈætrɪbjuːt/"
   },
   "audio": {
     "uk": null,
@@ -18,7 +18,7 @@
       "pronunciationId": "w:attribute#p-main",
       "ipa": {
         "uk": "/ˈætrɪbjuːt/",
-        "us": "/ˈætrɪˌbjuːt/"
+        "us": "/ˈætrɪbjuːt/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -31,7 +31,7 @@
       "pronunciationId": "w:attribute#p-verb",
       "ipa": {
         "uk": "/əˈtrɪbjuːt/",
-        "us": "/əˈtrɪbˌjuːt/"
+        "us": "/əˈtrɪbjuːt/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -142,6 +142,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

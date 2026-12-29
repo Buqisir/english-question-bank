@@ -8,8 +8,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈkemɪkl/",
-    "us": "/ˈkemɪkl/"
+    "uk": "/ˈkemɪkəl/",
+    "us": "/ˈkemɪkəl/"
   },
   "audio": {
     "uk": null,
@@ -19,8 +19,8 @@
     {
       "pronunciationId": "w:chemical#p-main",
       "ipa": {
-        "uk": "/ˈkemɪkl/",
-        "us": "/ˈkemɪkl/"
+        "uk": "/ˈkemɪkəl/",
+        "us": "/ˈkemɪkəl/"
       },
       "audio": {
         "uk": null,
@@ -209,6 +209,6 @@
       "reason": "历史或领域偏义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

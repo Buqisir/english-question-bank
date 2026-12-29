@@ -8,8 +8,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈfleksəbl/",
-    "us": "/ˈfleksəbl/"
+    "uk": "/ˈfleksəbəl/",
+    "us": "/ˈfleksəbəl/"
   },
   "audio": {
     "uk": null,
@@ -19,8 +19,8 @@
     {
       "pronunciationId": "w:flexible#p-main",
       "ipa": {
-        "uk": "/ˈfleksəbl/",
-        "us": "/ˈfleksəbl/"
+        "uk": "/ˈfleksəbəl/",
+        "us": "/ˈfleksəbəl/"
       },
       "audio": {
         "uk": null,
@@ -250,6 +250,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

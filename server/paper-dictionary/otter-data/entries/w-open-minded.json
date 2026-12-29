@@ -21,14 +21,27 @@
   },
   "variants": [],
   "ipa": {
-    "uk": null,
-    "us": null
+    "uk": "/ˌəʊpən ˈmaɪndɪd/",
+    "us": "/ˌoʊpən ˈmaɪndɪd/"
   },
   "audio": {
     "uk": null,
     "us": null
   },
-  "pronunciations": [],
+  "pronunciations": [
+    {
+      "pronunciationId": "w:open-minded#p-main",
+      "ipa": {
+        "uk": "/ˌəʊpən ˈmaɪndɪd/",
+        "us": "/ˌoʊpən ˈmaɪndɪd/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
   "forms": [],
   "counts": {
     "gaokao": 0,
@@ -43,7 +56,7 @@
       "senseId": "w:open-minded#s1",
       "pos": "adj.",
       "glossZh": "思想开放的；愿意考虑不同意见的",
-      "pronunciationId": null,
+      "pronunciationId": "w:open-minded#p-main",
       "origin": "dictionary",
       "counts": {
         "gaokao": 0,
@@ -91,6 +104,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

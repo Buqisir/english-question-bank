@@ -6,8 +6,8 @@
   "indexTier": "offSyllabus",
   "variants": [],
   "ipa": {
-    "uk": "/ˈstʃuːəd/",
-    "us": "/ˈstuərd/"
+    "uk": "/ˈstjuːəd/",
+    "us": "/ˈstuːərd/"
   },
   "audio": {
     "uk": null,
@@ -17,10 +17,10 @@
     {
       "pronunciationId": "w:steward#p-main",
       "ipa": {
-        "uk": "/ˈstʃuːəd/",
-        "us": "/ˈstuərd/"
+        "uk": "/ˈstjuːəd/",
+        "us": "/ˈstuːərd/"
       },
-      "ipaSource": "离线词典",
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
       "audio": {
         "uk": null,
         "us": null
@@ -59,6 +59,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-22"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

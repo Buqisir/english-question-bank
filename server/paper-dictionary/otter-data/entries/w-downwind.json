@@ -21,8 +21,8 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/ˈdaʊnˌwɪnd/",
-    "us": "/ˈdaʊnˌwɪnd/"
+    "uk": "/ˈdaʊnwɪnd/",
+    "us": "/ˈdaʊnwɪnd/"
   },
   "audio": {
     "uk": null,
@@ -32,8 +32,8 @@
     {
       "pronunciationId": "w:downwind#p-main",
       "ipa": {
-        "uk": "/ˈdaʊnˌwɪnd/",
-        "us": "/ˈdaʊnˌwɪnd/"
+        "uk": "/ˈdaʊnwɪnd/",
+        "us": "/ˈdaʊnwɪnd/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -83,6 +83,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

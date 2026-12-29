@@ -12,7 +12,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/jɔː(r)/",
+    "uk": "/jɔː/",
     "us": "/jʊr/"
   },
   "audio": {
@@ -23,7 +23,7 @@
     {
       "pronunciationId": "w:your#p-main",
       "ipa": {
-        "uk": "/jɔː(r)/",
+        "uk": "/jɔː/",
         "us": "/jʊr/"
       },
       "audio": {
@@ -121,8 +121,8 @@
       "reason": "仍用上述释义，具体对象由语境决定"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25",
+  "version": 3,
+  "updatedAt": "2026-12-29",
   "relatedPhrases": [
     "w:at-your-leisure",
     "w:dont-hold-your-breath",

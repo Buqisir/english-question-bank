@@ -11,7 +11,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/nɔː(r)/",
+    "uk": "/nɔː/",
     "us": "/nɔːr/"
   },
   "audio": {
@@ -22,7 +22,7 @@
     {
       "pronunciationId": "w:nor#p-main",
       "ipa": {
-        "uk": "/nɔː(r)/",
+        "uk": "/nɔː/",
         "us": "/nɔːr/"
       },
       "audio": {
@@ -192,6 +192,6 @@
       "reason": "技术缩写"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

@@ -12,8 +12,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈæpl/",
-    "us": "/ˈæpl/"
+    "uk": "/ˈæpəl/",
+    "us": "/ˈæpəl/"
   },
   "audio": {
     "uk": null,
@@ -23,8 +23,8 @@
     {
       "pronunciationId": "w:apple#p-main",
       "ipa": {
-        "uk": "/ˈæpl/",
-        "us": "/ˈæpl/"
+        "uk": "/ˈæpəl/",
+        "us": "/ˈæpəl/"
       },
       "audio": {
         "uk": null,
@@ -172,8 +172,8 @@
       "reason": "低频或专门用法。"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

@@ -21,14 +21,27 @@
   },
   "variants": [],
   "ipa": {
-    "uk": null,
-    "us": null
+    "uk": "/ˌself rɪˈpeə/",
+    "us": "/ˌself rɪˈper/"
   },
   "audio": {
     "uk": null,
     "us": null
   },
-  "pronunciations": [],
+  "pronunciations": [
+    {
+      "pronunciationId": "w:self-repair#p-main",
+      "ipa": {
+        "uk": "/ˌself rɪˈpeə/",
+        "us": "/ˌself rɪˈper/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
   "forms": [
     {
       "form": "self-repairs",
@@ -50,7 +63,7 @@
       "senseId": "w:self-repair#s1",
       "pos": "n.",
       "glossZh": "自行修复",
-      "pronunciationId": null,
+      "pronunciationId": "w:self-repair#p-main",
       "origin": "dictionary",
       "counts": {
         "gaokao": 0,
@@ -61,6 +74,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

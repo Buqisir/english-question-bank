@@ -25,8 +25,8 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/prəˌdɪktəˈbɪlɪti/",
-    "us": "/prəˌdɪktəˈbɪlɪti/"
+    "uk": "/prəˌdɪktəˈbɪləti/",
+    "us": "/prəˌdɪktəˈbɪləti/"
   },
   "audio": {
     "uk": null,
@@ -36,8 +36,8 @@
     {
       "pronunciationId": "w:predictability#p-main",
       "ipa": {
-        "uk": "/prəˌdɪktəˈbɪlɪti/",
-        "us": "/prəˌdɪktəˈbɪlɪti/"
+        "uk": "/prəˌdɪktəˈbɪləti/",
+        "us": "/prəˌdɪktəˈbɪləti/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -71,6 +71,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-23"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

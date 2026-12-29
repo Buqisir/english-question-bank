@@ -7,7 +7,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˌsuːvəˈnɪə(r)/",
+    "uk": "/ˌsuːvəˈnɪə/",
     "us": "/ˌsuːvəˈnɪr/"
   },
   "audio": {
@@ -18,7 +18,7 @@
     {
       "pronunciationId": "w:souvenir#p-main",
       "ipa": {
-        "uk": "/ˌsuːvəˈnɪə(r)/",
+        "uk": "/ˌsuːvəˈnɪə/",
         "us": "/ˌsuːvəˈnɪr/"
       },
       "audio": {
@@ -124,6 +124,6 @@
       "reason": "罕见动词义"
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

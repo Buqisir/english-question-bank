@@ -12,8 +12,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈɡɑːdn/",
-    "us": "/ˈɡɑːrdn/"
+    "uk": "/ˈɡɑːdən/",
+    "us": "/ˈɡɑːrdən/"
   },
   "audio": {
     "uk": null,
@@ -23,8 +23,8 @@
     {
       "pronunciationId": "w:garden#p-main",
       "ipa": {
-        "uk": "/ˈɡɑːdn/",
-        "us": "/ˈɡɑːrdn/"
+        "uk": "/ˈɡɑːdən/",
+        "us": "/ˈɡɑːrdən/"
       },
       "audio": {
         "uk": null,
@@ -283,6 +283,6 @@
       "reason": "伦敦地名，整体不按普通义分配"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

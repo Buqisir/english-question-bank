@@ -25,8 +25,8 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/ˌʌnprɪˈdɪktəbl/",
-    "us": "/ˌʌnprɪˈdɪktəbl/"
+    "uk": "/ˌʌnprɪˈdɪktəbəl/",
+    "us": "/ˌʌnprɪˈdɪktəbəl/"
   },
   "audio": {
     "uk": null,
@@ -36,8 +36,8 @@
     {
       "pronunciationId": "w:unpredictable#p-main",
       "ipa": {
-        "uk": "/ˌʌnprɪˈdɪktəbl/",
-        "us": "/ˌʌnprɪˈdɪktəbl/"
+        "uk": "/ˌʌnprɪˈdɪktəbəl/",
+        "us": "/ˌʌnprɪˈdɪktəbəl/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -111,6 +111,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

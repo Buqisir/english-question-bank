@@ -11,7 +11,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/pɔː(r)/",
+    "uk": "/pɔː/",
     "us": "/pɔːr/"
   },
   "audio": {
@@ -22,7 +22,7 @@
     {
       "pronunciationId": "w:pour#p-main",
       "ipa": {
-        "uk": "/pɔː(r)/",
+        "uk": "/pɔː/",
         "us": "/pɔːr/"
       },
       "audio": {
@@ -384,6 +384,6 @@
       "reason": "与本词无关"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

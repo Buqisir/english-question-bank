@@ -13,7 +13,7 @@
     "honor"
   ],
   "ipa": {
-    "uk": "/ˈɒnə(r)/",
+    "uk": "/ˈɒnə/",
     "us": "/ˈɑːnər/"
   },
   "audio": {
@@ -24,7 +24,7 @@
     {
       "pronunciationId": "w:honour#p-main",
       "ipa": {
-        "uk": "/ˈɒnə(r)/",
+        "uk": "/ˈɒnə/",
         "us": "/ˈɑːnər/"
       },
       "audio": {
@@ -516,8 +516,8 @@
       "reason": "历史或专门用法"
     }
   ],
-  "version": 6,
-  "updatedAt": "2026-12-28",
+  "version": 7,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

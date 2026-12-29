@@ -21,8 +21,8 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/ˈkʊkˌbʊk/",
-    "us": "/ˈkʊkˌbʊk/"
+    "uk": "/ˈkʊkbʊk/",
+    "us": "/ˈkʊkbʊk/"
   },
   "audio": {
     "uk": null,
@@ -32,8 +32,8 @@
     {
       "pronunciationId": "w:cookbook#p-main",
       "ipa": {
-        "uk": "/ˈkʊkˌbʊk/",
-        "us": "/ˈkʊkˌbʊk/"
+        "uk": "/ˈkʊkbʊk/",
+        "us": "/ˈkʊkbʊk/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -111,6 +111,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

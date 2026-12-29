@@ -9,7 +9,7 @@
   "variants": [],
   "ipa": {
     "uk": "/ˈbəʊlɪŋ/",
-    "us": "/ˈbəʊlɪŋ/"
+    "us": "/ˈboʊlɪŋ/"
   },
   "audio": {
     "uk": null,
@@ -20,7 +20,7 @@
       "pronunciationId": "w:bowling#p-main",
       "ipa": {
         "uk": "/ˈbəʊlɪŋ/",
-        "us": "/ˈbəʊlɪŋ/"
+        "us": "/ˈboʊlɪŋ/"
       },
       "audio": {
         "uk": null,
@@ -99,6 +99,6 @@
       "reason": "专名或其他球类专门用法"
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

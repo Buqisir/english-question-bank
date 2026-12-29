@@ -8,8 +8,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈrɪdl/",
-    "us": "/ˈrɪdl/"
+    "uk": "/ˈrɪdəl/",
+    "us": "/ˈrɪdəl/"
   },
   "audio": {
     "uk": null,
@@ -19,8 +19,8 @@
     {
       "pronunciationId": "w:riddle#p-main",
       "ipa": {
-        "uk": "/ˈrɪdl/",
-        "us": "/ˈrɪdl/"
+        "uk": "/ˈrɪdəl/",
+        "us": "/ˈrɪdəl/"
       },
       "audio": {
         "uk": null,
@@ -188,6 +188,6 @@
       "reason": "少见的器具义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

@@ -21,8 +21,8 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/ˈweɪstfl/",
-    "us": "/ˈweɪstfl/"
+    "uk": "/ˈweɪstfəl/",
+    "us": "/ˈweɪstfəl/"
   },
   "audio": {
     "uk": null,
@@ -32,8 +32,8 @@
     {
       "pronunciationId": "w:wasteful#p-main",
       "ipa": {
-        "uk": "/ˈweɪstfl/",
-        "us": "/ˈweɪstfl/"
+        "uk": "/ˈweɪstfəl/",
+        "us": "/ˈweɪstfəl/"
       },
       "ipaSource": "词根读音拼合（《牛津高阶》记音）",
       "audio": {
@@ -104,6 +104,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

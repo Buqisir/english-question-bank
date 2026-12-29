@@ -1,6 +1,7 @@
 // 查词查不到 w: 词条时退到超纲词条（BUB-595）：otter-data/extra-entries.json 里的 ECDICT 释义，换成词条卡认的形状。
 // 屈折形还原和游离词分类用同一份（strayWord.mjs 的 plainFormsOf、名词所有格），这里不另写规则。
 import { nounPossessiveBase } from '../../shared/paper-dictionary/nounPossessive.mjs'
+import { houseIpa } from '../../shared/paper-dictionary/ipaNotation.mjs'
 import { withoutAccents } from '../../shared/paper-dictionary/spelledForms.mjs'
 import { plainFormsOf } from '../../shared/paper-dictionary/strayWord.mjs'
 
@@ -28,11 +29,11 @@ const IPA = [[/\\+:/gu, 'ɜː'], [/ou/gu, 'əʊ'], [/[әə]:/gu, 'ɜː'], [/ә/g
   [/i(?!:|$)/gu, 'ɪ'], [/u(?!:|$)/gu, 'ʊ'], [/([aeəɔ])i$/gu, '$1ɪ'], [/([aə])u$/gu, '$1ʊ'], [/:/gu, 'ː'], [/'/gu, 'ˈ'], [/[.,]/gu, 'ˌ']]
 
 /** ECDICT 的音标（ә'nælәsis）→ 词典现有写法（/əˈnæləsɪs/）；有几种读法的取第一种，写坏了认不出的返回 null。 */
-export function extraIpa(phonetic) {
+export function extraIpa(phonetic, word = '') {
   const first = String(phonetic ?? '').trim().split(/;|[.,]\s|,(?=[-'])/u)[0].trim()
   if (!first) return null
   const text = IPA.reduce((out, [from, to]) => out.replace(from, to), first)
-  return /^[a-zæɑɒɔəɜɛɪʊʌθðʃʒŋɡɚɝːˈˌ()]+$/u.test(text) ? `/${text}/` : null
+  return /^[a-zæɑɒɔəɜɛɪʊʌθðʃʒŋɡɚɝːˈˌ()]+$/u.test(text) ? houseIpa(`/${text}/`, 'uk', word) : null
 }
 
 function cardOf(entryId, data, version) {
@@ -45,7 +46,7 @@ function cardOf(entryId, data, version) {
   }).map(({ pos, glossZh }, at) => ({ senseId: `${entryId}#s${at + 1}`, pos, glossZh, pronunciationId, origin: 'dictionary',
     counts: { ...none }, folded: true, examples: [] }))
   if (!senses.length) return null
-  const ipa = { uk: extraIpa(data.phonetic), us: null }
+  const ipa = { uk: extraIpa(data.phonetic, data.headword), us: null }
   const audio = { uk: null, us: null }
   return { entryId, version, headword: data.headword, kind: 'word', ...(data.name ? { properName: true } : {}), lists: [], variants: [], forms: [], ipa, audio,
     pronunciations: [{ pronunciationId, ipa, audio }], counts: none, senses }

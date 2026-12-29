@@ -6,8 +6,8 @@
   "indexTier": "opaque",
   "variants": [],
   "ipa": {
-    "uk": "/ˌɪnɪˈskeɪpəbl/",
-    "us": "/ˌɪnɪˈskeɪpəbl/"
+    "uk": "/ˌɪnɪˈskeɪpəbəl/",
+    "us": "/ˌɪnɪˈskeɪpəbəl/"
   },
   "audio": {
     "uk": null,
@@ -17,8 +17,8 @@
     {
       "pronunciationId": "w:inescapable#p-main",
       "ipa": {
-        "uk": "/ˌɪnɪˈskeɪpəbl/",
-        "us": "/ˌɪnɪˈskeɪpəbl/"
+        "uk": "/ˌɪnɪˈskeɪpəbəl/",
+        "us": "/ˌɪnɪˈskeɪpəbəl/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -55,6 +55,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-23"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

@@ -12,7 +12,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/dɪə(r)/",
+    "uk": "/dɪə/",
     "us": "/dɪr/"
   },
   "audio": {
@@ -23,7 +23,7 @@
     {
       "pronunciationId": "w:dear#p-main",
       "ipa": {
-        "uk": "/dɪə(r)/",
+        "uk": "/dɪə/",
         "us": "/dɪr/"
       },
       "audio": {
@@ -265,8 +265,8 @@
       "reason": "旧义或专名"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-29",
   "relatedPhrases": [
     "w:dear-sir",
     "w:oh-dear"

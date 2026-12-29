@@ -8,8 +8,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ɪˈliːɡl/",
-    "us": "/ɪˈliːɡl/"
+    "uk": "/ɪˈliːɡəl/",
+    "us": "/ɪˈliːɡəl/"
   },
   "audio": {
     "uk": null,
@@ -19,8 +19,8 @@
     {
       "pronunciationId": "w:illegal#p-main",
       "ipa": {
-        "uk": "/ɪˈliːɡl/",
-        "us": "/ɪˈliːɡl/"
+        "uk": "/ɪˈliːɡəl/",
+        "us": "/ɪˈliːɡəl/"
       },
       "audio": {
         "uk": null,
@@ -132,6 +132,6 @@
       "reason": "这一称呼可能冒犯，常用更具体的表述"
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

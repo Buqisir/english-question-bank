@@ -11,7 +11,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/təˈɡeðə(r)/",
+    "uk": "/təˈɡeðə/",
     "us": "/təˈɡeðər/"
   },
   "audio": {
@@ -22,7 +22,7 @@
     {
       "pronunciationId": "w:together#p-main",
       "ipa": {
-        "uk": "/təˈɡeðə(r)/",
+        "uk": "/təˈɡeðə/",
         "us": "/təˈɡeðər/"
       },
       "audio": {
@@ -191,8 +191,8 @@
       "reason": "少见"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-28",
+  "version": 5,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

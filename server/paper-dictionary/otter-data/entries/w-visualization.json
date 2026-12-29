@@ -27,7 +27,7 @@
     "visualisation"
   ],
   "ipa": {
-    "uk": "/ˌvɪʒʊəlaɪˈzeɪʃən/",
+    "uk": "/ˌvɪʒuəlaɪˈzeɪʃən/",
     "us": "/ˌvɪʒuələˈzeɪʃən/"
   },
   "audio": {
@@ -38,7 +38,7 @@
     {
       "pronunciationId": "w:visualization#p-main",
       "ipa": {
-        "uk": "/ˌvɪʒʊəlaɪˈzeɪʃən/",
+        "uk": "/ˌvɪʒuəlaɪˈzeɪʃən/",
         "us": "/ˌvɪʒuələˈzeɪʃən/"
       },
       "ipaSource": "离线词典",
@@ -86,6 +86,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-23"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

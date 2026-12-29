@@ -8,8 +8,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/kəmˈpærɪsn/",
-    "us": "/kəmˈpærɪsn/"
+    "uk": "/kəmˈpærɪsən/",
+    "us": "/kəmˈpærɪsən/"
   },
   "audio": {
     "uk": null,
@@ -19,8 +19,8 @@
     {
       "pronunciationId": "w:comparison#p-main",
       "ipa": {
-        "uk": "/kəmˈpærɪsn/",
-        "us": "/kəmˈpærɪsn/"
+        "uk": "/kəmˈpærɪsən/",
+        "us": "/kəmˈpærɪsən/"
       },
       "audio": {
         "uk": null,
@@ -125,8 +125,8 @@
       "reason": "语法或修辞专门义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25",
+  "version": 3,
+  "updatedAt": "2026-12-29",
   "relatedPhrases": [
     "w:pale-by-comparison"
   ]

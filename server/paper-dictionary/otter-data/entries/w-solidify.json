@@ -21,8 +21,8 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/səˈlɪdɪˌfaɪ/",
-    "us": "/səˈlɪdəˌfaɪ/"
+    "uk": "/səˈlɪdɪfaɪ/",
+    "us": "/səˈlɪdəfaɪ/"
   },
   "audio": {
     "uk": null,
@@ -32,8 +32,8 @@
     {
       "pronunciationId": "w:solidify#p-main",
       "ipa": {
-        "uk": "/səˈlɪdɪˌfaɪ/",
-        "us": "/səˈlɪdəˌfaɪ/"
+        "uk": "/səˈlɪdɪfaɪ/",
+        "us": "/səˈlɪdəfaɪ/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -139,6 +139,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

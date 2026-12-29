@@ -6,8 +6,8 @@
   "indexTier": "opaque",
   "variants": [],
   "ipa": {
-    "uk": "/ˈhændˌrɪtən/",
-    "us": "/ˈhændˌrɪtən/"
+    "uk": "/ˈhændrɪtən/",
+    "us": "/ˈhændrɪtən/"
   },
   "audio": {
     "uk": null,
@@ -17,8 +17,8 @@
     {
       "pronunciationId": "w:handwritten#p-main",
       "ipa": {
-        "uk": "/ˈhændˌrɪtən/",
-        "us": "/ˈhændˌrɪtən/"
+        "uk": "/ˈhændrɪtən/",
+        "us": "/ˈhændrɪtən/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -92,6 +92,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

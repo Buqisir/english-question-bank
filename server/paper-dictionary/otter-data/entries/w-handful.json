@@ -21,8 +21,8 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/ˈhændfl/",
-    "us": "/ˈhændfl/"
+    "uk": "/ˈhændfəl/",
+    "us": "/ˈhændfəl/"
   },
   "audio": {
     "uk": null,
@@ -32,8 +32,8 @@
     {
       "pronunciationId": "w:handful#p-main",
       "ipa": {
-        "uk": "/ˈhændfl/",
-        "us": "/ˈhændfl/"
+        "uk": "/ˈhændfəl/",
+        "us": "/ˈhændfəl/"
       },
       "ipaSource": "词根读音拼合（《牛津高阶》记音）",
       "audio": {
@@ -124,6 +124,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

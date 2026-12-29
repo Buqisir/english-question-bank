@@ -8,8 +8,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˌekspekˈteɪʃn/",
-    "us": "/ˌekspekˈteɪʃn/"
+    "uk": "/ˌekspekˈteɪʃən/",
+    "us": "/ˌekspekˈteɪʃən/"
   },
   "audio": {
     "uk": null,
@@ -19,8 +19,8 @@
     {
       "pronunciationId": "w:expectation#p-main",
       "ipa": {
-        "uk": "/ˌekspekˈteɪʃn/",
-        "us": "/ˌekspekˈteɪʃn/"
+        "uk": "/ˌekspekˈteɪʃən/",
+        "us": "/ˌekspekˈteɪʃən/"
       },
       "audio": {
         "uk": null,
@@ -196,6 +196,6 @@
       "reason": "数学专门用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

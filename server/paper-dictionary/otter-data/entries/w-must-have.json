@@ -21,8 +21,8 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/ˈmʌsthˌæv/",
-    "us": "/ˈmʌsthˌæv/"
+    "uk": "/ˈmʌst hæv/",
+    "us": "/ˈmʌst hæv/"
   },
   "audio": {
     "uk": null,
@@ -32,17 +32,14 @@
     {
       "pronunciationId": "w:must-have#p-main",
       "ipa": {
-        "uk": "/ˈmʌsthˌæv/",
-        "us": "/ˈmʌsthˌæv/"
+        "uk": "/ˈmʌst hæv/",
+        "us": "/ˈmʌst hæv/"
       },
-      "ipaSource": "离线词典",
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
       "audio": {
         "uk": null,
         "us": null
-      },
-      "needsCheck": [
-        "us"
-      ]
+      }
     }
   ],
   "forms": [
@@ -90,6 +87,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

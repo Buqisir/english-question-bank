@@ -11,7 +11,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈʃaʊə(r)/",
+    "uk": "/ˈʃaʊə/",
     "us": "/ˈʃaʊər/"
   },
   "audio": {
@@ -22,7 +22,7 @@
     {
       "pronunciationId": "w:shower#p-main",
       "ipa": {
-        "uk": "/ˈʃaʊə(r)/",
+        "uk": "/ˈʃaʊə/",
         "us": "/ˈʃaʊər/"
       },
       "audio": {
@@ -471,8 +471,8 @@
       "reason": "专门义、过时义或地区俚语"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-28",
+  "version": 5,
+  "updatedAt": "2026-12-29",
   "relatedPhrases": [
     "w:shower-with"
   ]

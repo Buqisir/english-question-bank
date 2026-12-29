@@ -21,8 +21,8 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/ˈtʃɪəfl/",
-    "us": "/ˈtʃɪrfl/"
+    "uk": "/ˈtʃɪəfəl/",
+    "us": "/ˈtʃɪrfəl/"
   },
   "audio": {
     "uk": null,
@@ -32,8 +32,8 @@
     {
       "pronunciationId": "w:cheerful#p-main",
       "ipa": {
-        "uk": "/ˈtʃɪəfl/",
-        "us": "/ˈtʃɪrfl/"
+        "uk": "/ˈtʃɪəfəl/",
+        "us": "/ˈtʃɪrfəl/"
       },
       "ipaSource": "词根读音拼合（《牛津高阶》记音）",
       "audio": {
@@ -117,6 +117,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 3,
-  "updatedAt": "2026-12-28"
+  "version": 4,
+  "updatedAt": "2026-12-29"
 }

@@ -8,7 +8,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ɪnˈʃʊə(r)/",
+    "uk": "/ɪnˈʃʊə/",
     "us": "/ɪnˈʃʊr/"
   },
   "audio": {
@@ -19,7 +19,7 @@
     {
       "pronunciationId": "w:ensure#p-main",
       "ipa": {
-        "uk": "/ɪnˈʃʊə(r)/",
+        "uk": "/ɪnˈʃʊə/",
         "us": "/ɪnˈʃʊr/"
       },
       "audio": {
@@ -141,6 +141,6 @@
       "reason": "现代通常用 assure"
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

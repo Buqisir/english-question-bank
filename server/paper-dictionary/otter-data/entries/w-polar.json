@@ -8,7 +8,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈpəʊlə(r)/",
+    "uk": "/ˈpəʊlə/",
     "us": "/ˈpoʊlər/"
   },
   "audio": {
@@ -19,7 +19,7 @@
     {
       "pronunciationId": "w:polar#p-main",
       "ipa": {
-        "uk": "/ˈpəʊlə(r)/",
+        "uk": "/ˈpəʊlə/",
         "us": "/ˈpoʊlər/"
       },
       "audio": {
@@ -119,8 +119,8 @@
     }
   ],
   "droppedSenses": [],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false
 }

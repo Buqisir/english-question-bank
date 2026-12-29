@@ -21,8 +21,8 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/ˈbækˌstɔːri/",
-    "us": "/ˈbækˌstɔːri/"
+    "uk": "/ˈbækstɔːri/",
+    "us": "/ˈbækstɔːri/"
   },
   "audio": {
     "uk": null,
@@ -32,8 +32,8 @@
     {
       "pronunciationId": "w:backstory#p-main",
       "ipa": {
-        "uk": "/ˈbækˌstɔːri/",
-        "us": "/ˈbækˌstɔːri/"
+        "uk": "/ˈbækstɔːri/",
+        "us": "/ˈbækstɔːri/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -74,6 +74,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-23"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

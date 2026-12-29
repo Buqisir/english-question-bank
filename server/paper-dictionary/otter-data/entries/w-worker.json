@@ -12,7 +12,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈwɜːkə(r)/",
+    "uk": "/ˈwɜːkə/",
     "us": "/ˈwɜːrkər/"
   },
   "audio": {
@@ -23,7 +23,7 @@
     {
       "pronunciationId": "w:worker#p-main",
       "ipa": {
-        "uk": "/ˈwɜːkə(r)/",
+        "uk": "/ˈwɜːkə/",
         "us": "/ˈwɜːrkər/"
       },
       "audio": {
@@ -141,6 +141,6 @@
       "reason": "计算机专门用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

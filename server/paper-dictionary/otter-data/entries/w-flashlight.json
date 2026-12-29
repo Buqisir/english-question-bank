@@ -21,8 +21,8 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/ˈflæʃˌlaɪt/",
-    "us": "/ˈflæʃˌlaɪt/"
+    "uk": "/ˈflæʃlaɪt/",
+    "us": "/ˈflæʃlaɪt/"
   },
   "audio": {
     "uk": null,
@@ -32,8 +32,8 @@
     {
       "pronunciationId": "w:flashlight#p-main",
       "ipa": {
-        "uk": "/ˈflæʃˌlaɪt/",
-        "us": "/ˈflæʃˌlaɪt/"
+        "uk": "/ˈflæʃlaɪt/",
+        "us": "/ˈflæʃlaɪt/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -111,6 +111,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

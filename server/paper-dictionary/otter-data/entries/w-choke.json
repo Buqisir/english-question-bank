@@ -9,7 +9,7 @@
   "variants": [],
   "ipa": {
     "uk": "/tʃəʊk/",
-    "us": "/tʃəʊk/"
+    "us": "/tʃoʊk/"
   },
   "audio": {
     "uk": null,
@@ -20,7 +20,7 @@
       "pronunciationId": "w:choke#p-main",
       "ipa": {
         "uk": "/tʃəʊk/",
-        "us": "/tʃəʊk/"
+        "us": "/tʃoʊk/"
       },
       "audio": {
         "uk": null,
@@ -199,8 +199,8 @@
       "reason": "机械、电子或工程专门用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-29",
   "origin": "mock",
   "folded": false,
   "relatedPhrases": [

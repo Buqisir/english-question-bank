@@ -7,8 +7,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈbrɪtn/",
-    "us": "/ˈbrɪtn/"
+    "uk": "/ˈbrɪtən/",
+    "us": "/ˈbrɪtən/"
   },
   "audio": {
     "uk": null,
@@ -18,8 +18,8 @@
     {
       "pronunciationId": "w:britain#p-main",
       "ipa": {
-        "uk": "/ˈbrɪtn/",
-        "us": "/ˈbrɪtn/"
+        "uk": "/ˈbrɪtən/",
+        "us": "/ˈbrɪtən/"
       },
       "audio": {
         "uk": null,
@@ -178,6 +178,6 @@
       "reason": "历史名称或不同地名"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

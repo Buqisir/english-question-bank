@@ -27,8 +27,8 @@
     "check-out"
   ],
   "ipa": {
-    "uk": "/ˈtʃekˌaʊt/",
-    "us": "/ˈtʃekˌaʊt/"
+    "uk": "/ˈtʃekaʊt/",
+    "us": "/ˈtʃekaʊt/"
   },
   "audio": {
     "uk": null,
@@ -38,8 +38,8 @@
     {
       "pronunciationId": "w:checkout#p-main",
       "ipa": {
-        "uk": "/ˈtʃekˌaʊt/",
-        "us": "/ˈtʃekˌaʊt/"
+        "uk": "/ˈtʃekaʊt/",
+        "us": "/ˈtʃekaʊt/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -143,6 +143,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 3,
-  "updatedAt": "2026-12-28"
+  "version": 4,
+  "updatedAt": "2026-12-29"
 }

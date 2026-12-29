@@ -8,8 +8,8 @@
     "summarise"
   ],
   "ipa": {
-    "uk": "/ˈsʌməˌraɪz/",
-    "us": "/ˈsʌməˌraɪz/"
+    "uk": "/ˈsʌməraɪz/",
+    "us": "/ˈsʌməraɪz/"
   },
   "audio": {
     "uk": null,
@@ -19,8 +19,8 @@
     {
       "pronunciationId": "w:summarize#p-main",
       "ipa": {
-        "uk": "/ˈsʌməˌraɪz/",
-        "us": "/ˈsʌməˌraɪz/"
+        "uk": "/ˈsʌməraɪz/",
+        "us": "/ˈsʌməraɪz/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -147,6 +147,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 3,
-  "updatedAt": "2026-12-28"
+  "version": 4,
+  "updatedAt": "2026-12-29"
 }

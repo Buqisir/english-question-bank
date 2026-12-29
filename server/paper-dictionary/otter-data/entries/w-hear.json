@@ -12,7 +12,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/hɪə(r)/",
+    "uk": "/hɪə/",
     "us": "/hɪr/"
   },
   "audio": {
@@ -23,7 +23,7 @@
     {
       "pronunciationId": "w:hear#p-main",
       "ipa": {
-        "uk": "/hɪə(r)/",
+        "uk": "/hɪə/",
         "us": "/hɪr/"
       },
       "audio": {
@@ -389,8 +389,8 @@
       "reason": "少见旧义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

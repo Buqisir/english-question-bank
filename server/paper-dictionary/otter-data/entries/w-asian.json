@@ -7,8 +7,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈeɪʒn/",
-    "us": "/ˈeɪʒn/"
+    "uk": "/ˈeɪʒən/",
+    "us": "/ˈeɪʒən/"
   },
   "audio": {
     "uk": null,
@@ -18,8 +18,8 @@
     {
       "pronunciationId": "w:asian#p-main",
       "ipa": {
-        "uk": "/ˈeɪʒn/",
-        "us": "/ˈeɪʒn/"
+        "uk": "/ˈeɪʒən/",
+        "us": "/ˈeɪʒən/"
       },
       "audio": {
         "uk": null,
@@ -137,6 +137,6 @@
       "reason": "猫品种名。"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

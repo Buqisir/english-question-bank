@@ -11,7 +11,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈnʌmbə(r)/",
+    "uk": "/ˈnʌmbə/",
     "us": "/ˈnʌmbər/"
   },
   "audio": {
@@ -22,7 +22,7 @@
     {
       "pronunciationId": "w:number#p-main",
       "ipa": {
-        "uk": "/ˈnʌmbə(r)/",
+        "uk": "/ˈnʌmbə/",
         "us": "/ˈnʌmbər/"
       },
       "audio": {
@@ -326,8 +326,8 @@
       "reason": "numb 的同形比较级"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

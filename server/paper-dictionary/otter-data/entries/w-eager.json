@@ -8,7 +8,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈiːɡə(r)/",
+    "uk": "/ˈiːɡə/",
     "us": "/ˈiːɡər/"
   },
   "audio": {
@@ -19,7 +19,7 @@
     {
       "pronunciationId": "w:eager#p-main",
       "ipa": {
-        "uk": "/ˈiːɡə(r)/",
+        "uk": "/ˈiːɡə/",
         "us": "/ˈiːɡər/"
       },
       "audio": {
@@ -144,6 +144,6 @@
       "reason": "编程专门义、旧义或专名"
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

@@ -6,8 +6,8 @@
   "indexTier": "opaque",
   "variants": [],
   "ipa": {
-    "uk": "/ˈkʌləfl/",
-    "us": "/ˈkʌlərfl/"
+    "uk": "/ˈkʌləfəl/",
+    "us": "/ˈkʌlərfəl/"
   },
   "audio": {
     "uk": null,
@@ -17,8 +17,8 @@
     {
       "pronunciationId": "w:colorful#p-main",
       "ipa": {
-        "uk": "/ˈkʌləfl/",
-        "us": "/ˈkʌlərfl/"
+        "uk": "/ˈkʌləfəl/",
+        "us": "/ˈkʌlərfəl/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -65,6 +65,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

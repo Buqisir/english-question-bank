@@ -8,7 +8,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/drɔː(r)/",
+    "uk": "/drɔː/",
     "us": "/drɔːr/"
   },
   "audio": {
@@ -19,7 +19,7 @@
     {
       "pronunciationId": "w:drawer#p-main",
       "ipa": {
-        "uk": "/drɔː(r)/",
+        "uk": "/drɔː/",
         "us": "/drɔːr/"
       },
       "audio": {
@@ -124,6 +124,6 @@
       "reason": "专业称谓，绘图者一义另读 /ˈdrɔːə(r)/"
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

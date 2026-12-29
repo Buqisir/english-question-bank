@@ -12,8 +12,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈnuːdl/",
-    "us": "/ˈnuːdl/"
+    "uk": "/ˈnuːdəl/",
+    "us": "/ˈnuːdəl/"
   },
   "audio": {
     "uk": null,
@@ -23,8 +23,8 @@
     {
       "pronunciationId": "w:noodle#p-main",
       "ipa": {
-        "uk": "/ˈnuːdl/",
-        "us": "/ˈnuːdl/"
+        "uk": "/ˈnuːdəl/",
+        "us": "/ˈnuːdəl/"
       },
       "audio": {
         "uk": null,
@@ -128,6 +128,6 @@
       "reason": "罕见俚语"
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

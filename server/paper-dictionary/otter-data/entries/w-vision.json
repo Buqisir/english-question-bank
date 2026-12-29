@@ -8,8 +8,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈvɪʒn/",
-    "us": "/ˈvɪʒn/"
+    "uk": "/ˈvɪʒən/",
+    "us": "/ˈvɪʒən/"
   },
   "audio": {
     "uk": null,
@@ -19,8 +19,8 @@
     {
       "pronunciationId": "w:vision#p-main",
       "ipa": {
-        "uk": "/ˈvɪʒn/",
-        "us": "/ˈvɪʒn/"
+        "uk": "/ˈvɪʒən/",
+        "us": "/ˈvɪʒən/"
       },
       "audio": {
         "uk": null,
@@ -323,6 +323,6 @@
       "reason": "行业用法或少见词性"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-12-22"
+  "version": 4,
+  "updatedAt": "2026-12-29"
 }

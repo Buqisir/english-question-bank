@@ -23,8 +23,8 @@
     "homegrown"
   ],
   "ipa": {
-    "uk": "/ˈhəʊmˌɡrəʊn/",
-    "us": "/ˈhoʊmˌɡroʊn/"
+    "uk": "/ˌhəʊm ˈɡrəʊn/",
+    "us": "/ˌhoʊm ˈɡroʊn/"
   },
   "audio": {
     "uk": null,
@@ -34,17 +34,14 @@
     {
       "pronunciationId": "w:home-grown#p-main",
       "ipa": {
-        "uk": "/ˈhəʊmˌɡrəʊn/",
-        "us": "/ˈhoʊmˌɡroʊn/"
+        "uk": "/ˌhəʊm ˈɡrəʊn/",
+        "us": "/ˌhoʊm ˈɡroʊn/"
       },
-      "ipaSource": "离线词典",
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
       "audio": {
         "uk": null,
         "us": null
-      },
-      "needsCheck": [
-        "us"
-      ]
+      }
     }
   ],
   "forms": [],
@@ -85,6 +82,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-23"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

@@ -8,7 +8,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈwɪspə(r)/",
+    "uk": "/ˈwɪspə/",
     "us": "/ˈwɪspər/"
   },
   "audio": {
@@ -19,7 +19,7 @@
     {
       "pronunciationId": "w:whisper#p-main",
       "ipa": {
-        "uk": "/ˈwɪspə(r)/",
+        "uk": "/ˈwɪspə/",
         "us": "/ˈwɪspər/"
       },
       "audio": {
@@ -257,6 +257,6 @@
       "reason": "特定语境或少见用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-12-28"
+  "version": 4,
+  "updatedAt": "2026-12-29"
 }

@@ -12,7 +12,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈsɪstə(r)/",
+    "uk": "/ˈsɪstə/",
     "us": "/ˈsɪstər/"
   },
   "audio": {
@@ -23,7 +23,7 @@
     {
       "pronunciationId": "w:sister#p-main",
       "ipa": {
-        "uk": "/ˈsɪstə(r)/",
+        "uk": "/ˈsɪstə/",
         "us": "/ˈsɪstər/"
       },
       "audio": {
@@ -208,6 +208,6 @@
       "reason": "生物、气象、计算机或建筑专门义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

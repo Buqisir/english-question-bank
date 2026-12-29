@@ -22,7 +22,7 @@
   "variants": [],
   "ipa": {
     "uk": "/ˈəʊvətaɪm/",
-    "us": "/ˈoʊvərˌtaɪm/"
+    "us": "/ˈoʊvərtaɪm/"
   },
   "audio": {
     "uk": null,
@@ -33,7 +33,7 @@
       "pronunciationId": "w:overtime#p-main",
       "ipa": {
         "uk": "/ˈəʊvətaɪm/",
-        "us": "/ˈoʊvərˌtaɪm/"
+        "us": "/ˈoʊvərtaɪm/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -137,6 +137,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 3,
-  "updatedAt": "2026-12-28"
+  "version": 4,
+  "updatedAt": "2026-12-29"
 }

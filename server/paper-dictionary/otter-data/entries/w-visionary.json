@@ -22,7 +22,7 @@
   "variants": [],
   "ipa": {
     "uk": "/ˈvɪʒnri/",
-    "us": "/ˈvɪʒəˌneri/"
+    "us": "/ˈvɪʒəneri/"
   },
   "audio": {
     "uk": null,
@@ -33,7 +33,7 @@
       "pronunciationId": "w:visionary#p-main",
       "ipa": {
         "uk": "/ˈvɪʒnri/",
-        "us": "/ˈvɪʒəˌneri/"
+        "us": "/ˈvɪʒəneri/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -100,6 +100,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

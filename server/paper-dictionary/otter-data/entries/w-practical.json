@@ -8,8 +8,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈpræktɪkl/",
-    "us": "/ˈpræktɪkl/"
+    "uk": "/ˈpræktɪkəl/",
+    "us": "/ˈpræktɪkəl/"
   },
   "audio": {
     "uk": null,
@@ -19,8 +19,8 @@
     {
       "pronunciationId": "w:practical#p-main",
       "ipa": {
-        "uk": "/ˈpræktɪkl/",
-        "us": "/ˈpræktɪkl/"
+        "uk": "/ˈpræktɪkəl/",
+        "us": "/ˈpræktɪkəl/"
       },
       "audio": {
         "uk": null,
@@ -254,6 +254,6 @@
       "reason": "影视术语"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

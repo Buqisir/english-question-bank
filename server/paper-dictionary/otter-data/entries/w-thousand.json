@@ -7,8 +7,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈθaʊznd/",
-    "us": "/ˈθaʊznd/"
+    "uk": "/ˈθaʊzənd/",
+    "us": "/ˈθaʊzənd/"
   },
   "audio": {
     "uk": null,
@@ -18,8 +18,8 @@
     {
       "pronunciationId": "w:thousand#p-main",
       "ipa": {
-        "uk": "/ˈθaʊznd/",
-        "us": "/ˈθaʊznd/"
+        "uk": "/ˈθaʊzənd/",
+        "us": "/ˈθaʊzənd/"
       },
       "audio": {
         "uk": null,
@@ -190,6 +190,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

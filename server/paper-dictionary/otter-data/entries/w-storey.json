@@ -6,7 +6,7 @@
   "indexTier": "offSyllabus",
   "variants": [],
   "ipa": {
-    "uk": "/ˈstɔːrɪ/",
+    "uk": "/ˈstɔːri/",
     "us": "/ˈstɔːri/"
   },
   "audio": {
@@ -17,7 +17,7 @@
     {
       "pronunciationId": "w:storey#p-main",
       "ipa": {
-        "uk": "/ˈstɔːrɪ/",
+        "uk": "/ˈstɔːri/",
         "us": "/ˈstɔːri/"
       },
       "ipaSource": "离线词典",
@@ -59,6 +59,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-23"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

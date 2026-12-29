@@ -7,7 +7,7 @@
   "variants": [],
   "ipa": {
     "uk": "/beə/",
-    "us": "/beər/"
+    "us": "/ber/"
   },
   "audio": {
     "uk": null,
@@ -18,7 +18,7 @@
       "pronunciationId": "w:bare#p-main",
       "ipa": {
         "uk": "/beə/",
-        "us": "/beər/"
+        "us": "/ber/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -136,6 +136,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

@@ -11,7 +11,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈpæsɪndʒə(r)/",
+    "uk": "/ˈpæsɪndʒə/",
     "us": "/ˈpæsɪndʒər/"
   },
   "audio": {
@@ -22,7 +22,7 @@
     {
       "pronunciationId": "w:passenger#p-main",
       "ipa": {
-        "uk": "/ˈpæsɪndʒə(r)/",
+        "uk": "/ˈpæsɪndʒə/",
         "us": "/ˈpæsɪndʒər/"
       },
       "audio": {
@@ -160,6 +160,6 @@
       "reason": "独立鸟类名称"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

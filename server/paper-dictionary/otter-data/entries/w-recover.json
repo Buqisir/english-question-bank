@@ -8,7 +8,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/rɪˈkʌvə(r)/",
+    "uk": "/rɪˈkʌvə/",
     "us": "/rɪˈkʌvər/"
   },
   "audio": {
@@ -19,7 +19,7 @@
     {
       "pronunciationId": "w:recover#p-main",
       "ipa": {
-        "uk": "/rɪˈkʌvə(r)/",
+        "uk": "/rɪˈkʌvə/",
         "us": "/rɪˈkʌvər/"
       },
       "audio": {
@@ -356,6 +356,6 @@
       "reason": "划船专门义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-12-26"
+  "version": 4,
+  "updatedAt": "2026-12-29"
 }

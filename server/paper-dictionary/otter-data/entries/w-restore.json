@@ -8,7 +8,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/rɪˈstɔː(r)/",
+    "uk": "/rɪˈstɔː/",
     "us": "/rɪˈstɔːr/"
   },
   "audio": {
@@ -19,7 +19,7 @@
     {
       "pronunciationId": "w:restore#p-main",
       "ipa": {
-        "uk": "/rɪˈstɔː(r)/",
+        "uk": "/rɪˈstɔː/",
         "us": "/rɪˈstɔːr/"
       },
       "audio": {
@@ -227,6 +227,6 @@
       "reason": "少见义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

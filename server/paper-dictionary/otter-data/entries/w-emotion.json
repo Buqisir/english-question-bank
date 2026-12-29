@@ -8,8 +8,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ɪˈməʊʃn/",
-    "us": "/ɪˈmoʊʃn/"
+    "uk": "/ɪˈməʊʃən/",
+    "us": "/ɪˈmoʊʃən/"
   },
   "audio": {
     "uk": null,
@@ -19,8 +19,8 @@
     {
       "pronunciationId": "w:emotion#p-main",
       "ipa": {
-        "uk": "/ɪˈməʊʃn/",
-        "us": "/ɪˈmoʊʃn/"
+        "uk": "/ɪˈməʊʃən/",
+        "us": "/ɪˈmoʊʃən/"
       },
       "audio": {
         "uk": null,
@@ -124,6 +124,6 @@
       "reason": "历史旧义"
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

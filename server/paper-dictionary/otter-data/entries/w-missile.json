@@ -9,7 +9,7 @@
   "variants": [],
   "ipa": {
     "uk": "/ˈmɪsaɪl/",
-    "us": "/ˈmɪsl/"
+    "us": "/ˈmɪsəl/"
   },
   "audio": {
     "uk": null,
@@ -20,7 +20,7 @@
       "pronunciationId": "w:missile#p-main",
       "ipa": {
         "uk": "/ˈmɪsaɪl/",
-        "us": "/ˈmɪsl/"
+        "us": "/ˈmɪsəl/"
       },
       "audio": {
         "uk": null,
@@ -74,6 +74,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

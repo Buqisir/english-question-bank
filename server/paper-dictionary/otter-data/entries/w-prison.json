@@ -8,8 +8,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈprɪzn/",
-    "us": "/ˈprɪzn/"
+    "uk": "/ˈprɪzən/",
+    "us": "/ˈprɪzən/"
   },
   "audio": {
     "uk": null,
@@ -19,8 +19,8 @@
     {
       "pronunciationId": "w:prison#p-main",
       "ipa": {
-        "uk": "/ˈprɪzn/",
-        "us": "/ˈprɪzn/"
+        "uk": "/ˈprɪzən/",
+        "us": "/ˈprɪzən/"
       },
       "audio": {
         "uk": null,
@@ -209,6 +209,6 @@
       "reason": "旧式用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

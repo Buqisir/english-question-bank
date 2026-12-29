@@ -7,8 +7,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈɡreɪsfl/",
-    "us": "/ˈɡreɪsfl/"
+    "uk": "/ˈɡreɪsfəl/",
+    "us": "/ˈɡreɪsfəl/"
   },
   "audio": {
     "uk": null,
@@ -18,8 +18,8 @@
     {
       "pronunciationId": "w:graceful#p-main",
       "ipa": {
-        "uk": "/ˈɡreɪsfl/",
-        "us": "/ˈɡreɪsfl/"
+        "uk": "/ˈɡreɪsfəl/",
+        "us": "/ˈɡreɪsfəl/"
       },
       "audio": {
         "uk": null,
@@ -137,6 +137,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

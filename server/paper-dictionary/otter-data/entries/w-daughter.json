@@ -11,7 +11,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈdɔːtə(r)/",
+    "uk": "/ˈdɔːtə/",
     "us": "/ˈdɔːtər/"
   },
   "audio": {
@@ -22,7 +22,7 @@
     {
       "pronunciationId": "w:daughter#p-main",
       "ipa": {
-        "uk": "/ˈdɔːtə(r)/",
+        "uk": "/ˈdɔːtə/",
         "us": "/ˈdɔːtər/"
       },
       "audio": {
@@ -127,6 +127,6 @@
       "reason": "学科专门用法"
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

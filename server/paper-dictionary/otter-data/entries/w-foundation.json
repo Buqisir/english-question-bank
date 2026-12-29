@@ -8,8 +8,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/faʊnˈdeɪʃn/",
-    "us": "/faʊnˈdeɪʃn/"
+    "uk": "/faʊnˈdeɪʃən/",
+    "us": "/faʊnˈdeɪʃən/"
   },
   "audio": {
     "uk": null,
@@ -19,8 +19,8 @@
     {
       "pronunciationId": "w:foundation#p-main",
       "ipa": {
-        "uk": "/faʊnˈdeɪʃn/",
-        "us": "/faʊnˈdeɪʃn/"
+        "uk": "/faʊnˈdeɪʃən/",
+        "us": "/faʊnˈdeɪʃən/"
       },
       "audio": {
         "uk": null,
@@ -274,8 +274,8 @@
       "reason": "纸牌游戏术语"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-29",
   "relatedPhrases": [
     "w:lay-the-foundation"
   ]

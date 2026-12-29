@@ -6,8 +6,8 @@
   "indexTier": "offSyllabus",
   "variants": [],
   "ipa": {
-    "uk": "/ˈsəʊlli/",
-    "us": "/ˈsoʊlli/"
+    "uk": "/ˈsəʊli/",
+    "us": "/ˈsoʊli/"
   },
   "audio": {
     "uk": null,
@@ -17,8 +17,8 @@
     {
       "pronunciationId": "w:solely#p-main",
       "ipa": {
-        "uk": "/ˈsəʊlli/",
-        "us": "/ˈsoʊlli/"
+        "uk": "/ˈsəʊli/",
+        "us": "/ˈsoʊli/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -89,6 +89,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

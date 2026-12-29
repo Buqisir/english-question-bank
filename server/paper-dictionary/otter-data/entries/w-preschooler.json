@@ -25,14 +25,27 @@
   },
   "variants": [],
   "ipa": {
-    "uk": null,
-    "us": null
+    "uk": "/ˈpriːskuːlə/",
+    "us": "/ˈpriːskuːlər/"
   },
   "audio": {
     "uk": null,
     "us": null
   },
-  "pronunciations": [],
+  "pronunciations": [
+    {
+      "pronunciationId": "w:preschooler#p-main",
+      "ipa": {
+        "uk": "/ˈpriːskuːlə/",
+        "us": "/ˈpriːskuːlər/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
   "forms": [
     {
       "form": "preschoolers",
@@ -54,7 +67,7 @@
       "senseId": "w:preschooler#s1",
       "pos": "n.",
       "glossZh": "学龄前儿童",
-      "pronunciationId": null,
+      "pronunciationId": "w:preschooler#p-main",
       "origin": "dictionary",
       "counts": {
         "gaokao": 0,
@@ -65,6 +78,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

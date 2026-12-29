@@ -12,7 +12,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/kəmˈpjuːtə(r)/",
+    "uk": "/kəmˈpjuːtə/",
     "us": "/kəmˈpjuːtər/"
   },
   "audio": {
@@ -23,7 +23,7 @@
     {
       "pronunciationId": "w:computer#p-main",
       "ipa": {
-        "uk": "/kəmˈpjuːtə(r)/",
+        "uk": "/kəmˈpjuːtə/",
         "us": "/kəmˈpjuːtər/"
       },
       "audio": {
@@ -128,6 +128,6 @@
       "reason": "过时名词或罕见动词义"
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

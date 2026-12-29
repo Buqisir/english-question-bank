@@ -7,7 +7,7 @@
   "variants": [],
   "ipa": {
     "uk": "/ˈdeəri/",
-    "us": "/ˈdeəri/"
+    "us": "/ˈderi/"
   },
   "audio": {
     "uk": null,
@@ -18,7 +18,7 @@
       "pronunciationId": "w:dairy#p-main",
       "ipa": {
         "uk": "/ˈdeəri/",
-        "us": "/ˈdeəri/"
+        "us": "/ˈderi/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -109,6 +109,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

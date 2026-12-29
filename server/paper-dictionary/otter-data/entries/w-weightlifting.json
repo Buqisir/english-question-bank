@@ -6,8 +6,8 @@
   "indexTier": "opaque",
   "variants": [],
   "ipa": {
-    "uk": "/ˈweɪtˌlɪftɪŋ/",
-    "us": "/ˈweɪtˌlɪftɪŋ/"
+    "uk": "/ˈweɪtlɪftɪŋ/",
+    "us": "/ˈweɪtlɪftɪŋ/"
   },
   "audio": {
     "uk": null,
@@ -17,8 +17,8 @@
     {
       "pronunciationId": "w:weightlifting#p-main",
       "ipa": {
-        "uk": "/ˈweɪtˌlɪftɪŋ/",
-        "us": "/ˈweɪtˌlɪftɪŋ/"
+        "uk": "/ˈweɪtlɪftɪŋ/",
+        "us": "/ˈweɪtlɪftɪŋ/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -52,6 +52,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-22"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

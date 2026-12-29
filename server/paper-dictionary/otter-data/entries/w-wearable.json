@@ -21,8 +21,8 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/ˈweərəbl/",
-    "us": "/ˈweərəbl/"
+    "uk": "/ˈweərəbəl/",
+    "us": "/ˈwerəbəl/"
   },
   "audio": {
     "uk": null,
@@ -32,10 +32,10 @@
     {
       "pronunciationId": "w:wearable#p-main",
       "ipa": {
-        "uk": "/ˈweərəbl/",
-        "us": "/ˈweərəbl/"
+        "uk": "/ˈweərəbəl/",
+        "us": "/ˈwerəbəl/"
       },
-      "ipaSource": "离线词典",
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
       "audio": {
         "uk": null,
         "us": null
@@ -161,6 +161,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 4,
-  "updatedAt": "2026-12-28"
+  "version": 5,
+  "updatedAt": "2026-12-29"
 }

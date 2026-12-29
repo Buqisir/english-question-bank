@@ -12,7 +12,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/tʃeə(r)/",
+    "uk": "/tʃeə/",
     "us": "/tʃer/"
   },
   "audio": {
@@ -23,7 +23,7 @@
     {
       "pronunciationId": "w:chair#p-main",
       "ipa": {
-        "uk": "/tʃeə(r)/",
+        "uk": "/tʃeə/",
         "us": "/tʃer/"
       },
       "audio": {
@@ -264,6 +264,6 @@
       "reason": "技术义或罕见动词用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

@@ -6,8 +6,8 @@
   "indexTier": "offSyllabus",
   "variants": [],
   "ipa": {
-    "uk": "/ˈkreɪdl/",
-    "us": "/ˈkreɪdl/"
+    "uk": "/ˈkreɪdəl/",
+    "us": "/ˈkreɪdəl/"
   },
   "audio": {
     "uk": null,
@@ -17,8 +17,8 @@
     {
       "pronunciationId": "w:cradle#p-main",
       "ipa": {
-        "uk": "/ˈkreɪdl/",
-        "us": "/ˈkreɪdl/"
+        "uk": "/ˈkreɪdəl/",
+        "us": "/ˈkreɪdəl/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -91,6 +91,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-23"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

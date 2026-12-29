@@ -6,7 +6,7 @@
   "indexTier": "offSyllabus",
   "variants": [],
   "ipa": {
-    "uk": "/ˈbəʊld/",
+    "uk": "/bəʊld/",
     "us": "/boʊld/"
   },
   "audio": {
@@ -17,7 +17,7 @@
     {
       "pronunciationId": "w:bold#p-main",
       "ipa": {
-        "uk": "/ˈbəʊld/",
+        "uk": "/bəʊld/",
         "us": "/boʊld/"
       },
       "ipaSource": "离线词典",
@@ -115,6 +115,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

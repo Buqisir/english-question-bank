@@ -6,8 +6,8 @@
   "indexTier": "opaque",
   "variants": [],
   "ipa": {
-    "uk": "/ˈsnəʊˌbɔːd/",
-    "us": "/ˈsnoʊˌbɔːrd/"
+    "uk": "/ˈsnəʊbɔːd/",
+    "us": "/ˈsnoʊbɔːrd/"
   },
   "audio": {
     "uk": null,
@@ -17,8 +17,8 @@
     {
       "pronunciationId": "w:snowboard#p-main",
       "ipa": {
-        "uk": "/ˈsnəʊˌbɔːd/",
-        "us": "/ˈsnoʊˌbɔːrd/"
+        "uk": "/ˈsnəʊbɔːd/",
+        "us": "/ˈsnoʊbɔːrd/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -125,6 +125,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

@@ -7,7 +7,7 @@
   "variants": [],
   "ipa": {
     "uk": "/ˈwɜːkfɔːs/",
-    "us": "/ˈwɜːrkfors/"
+    "us": "/ˈwɜːrkfɔːrs/"
   },
   "audio": {
     "uk": null,
@@ -18,7 +18,7 @@
       "pronunciationId": "w:workforce#p-main",
       "ipa": {
         "uk": "/ˈwɜːkfɔːs/",
-        "us": "/ˈwɜːrkfors/"
+        "us": "/ˈwɜːrkfɔːrs/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -96,6 +96,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

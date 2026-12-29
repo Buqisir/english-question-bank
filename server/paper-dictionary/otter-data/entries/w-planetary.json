@@ -22,7 +22,7 @@
   "variants": [],
   "ipa": {
     "uk": "/ˈplænɪtəri/",
-    "us": "/ˈplænɪˌteəri/"
+    "us": "/ˈplænɪteri/"
   },
   "audio": {
     "uk": null,
@@ -33,7 +33,7 @@
       "pronunciationId": "w:planetary#p-main",
       "ipa": {
         "uk": "/ˈplænɪtəri/",
-        "us": "/ˈplænɪˌteəri/"
+        "us": "/ˈplænɪteri/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -67,6 +67,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-23"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

@@ -8,8 +8,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˌkɒmpəˈzɪʃn/",
-    "us": "/ˌkɑːmpəˈzɪʃn/"
+    "uk": "/ˌkɒmpəˈzɪʃən/",
+    "us": "/ˌkɑːmpəˈzɪʃən/"
   },
   "audio": {
     "uk": null,
@@ -19,8 +19,8 @@
     {
       "pronunciationId": "w:composition#p-main",
       "ipa": {
-        "uk": "/ˌkɒmpəˈzɪʃn/",
-        "us": "/ˌkɑːmpəˈzɪʃn/"
+        "uk": "/ˌkɒmpəˈzɪʃən/",
+        "us": "/ˌkɑːmpəˈzɪʃən/"
       },
       "audio": {
         "uk": null,
@@ -319,6 +319,6 @@
       "reason": "法律或数理专门义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

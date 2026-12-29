@@ -21,8 +21,8 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/ˈtrɑːnzplɑːnt/",
-    "us": "/ˈtrænzplænt/"
+    "uk": "/ˈtrænsplɑːnt/",
+    "us": "/ˈtrænsplænt/"
   },
   "audio": {
     "uk": null,
@@ -32,10 +32,10 @@
     {
       "pronunciationId": "w:transplant#p-main",
       "ipa": {
-        "uk": "/ˈtrɑːnzplɑːnt/",
-        "us": "/ˈtrænzplænt/"
+        "uk": "/ˈtrænsplɑːnt/",
+        "us": "/ˈtrænsplænt/"
       },
-      "ipaSource": "离线词典",
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
       "audio": {
         "uk": null,
         "us": null
@@ -45,10 +45,10 @@
     {
       "pronunciationId": "w:transplant#p-verb",
       "ipa": {
-        "uk": "/trɑːnzˈplɑːnt/",
-        "us": "/trænzˈplænt/"
+        "uk": "/trænsˈplɑːnt/",
+        "us": "/trænsˈplænt/"
       },
-      "ipaSource": "离线词典",
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
       "audio": {
         "uk": null,
         "us": null
@@ -167,6 +167,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

@@ -13,7 +13,7 @@
     "neighbor"
   ],
   "ipa": {
-    "uk": "/ˈneɪbə(r)/",
+    "uk": "/ˈneɪbə/",
     "us": "/ˈneɪbər/"
   },
   "audio": {
@@ -24,7 +24,7 @@
     {
       "pronunciationId": "w:neighbour#p-main",
       "ipa": {
-        "uk": "/ˈneɪbə(r)/",
+        "uk": "/ˈneɪbə/",
         "us": "/ˈneɪbər/"
       },
       "audio": {
@@ -218,6 +218,6 @@
       "reason": "罕见动词义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

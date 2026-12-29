@@ -6,8 +6,8 @@
   "indexTier": "opaque",
   "variants": [],
   "ipa": {
-    "uk": "/rɪˈhɜːsl/",
-    "us": "/rɪˈhɜːrsl/"
+    "uk": "/rɪˈhɜːsəl/",
+    "us": "/rɪˈhɜːrsəl/"
   },
   "audio": {
     "uk": null,
@@ -17,8 +17,8 @@
     {
       "pronunciationId": "w:rehearsal#p-main",
       "ipa": {
-        "uk": "/rɪˈhɜːsl/",
-        "us": "/rɪˈhɜːrsl/"
+        "uk": "/rɪˈhɜːsəl/",
+        "us": "/rɪˈhɜːrsəl/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -96,6 +96,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

@@ -8,7 +8,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈvɪzɪtə(r)/",
+    "uk": "/ˈvɪzɪtə/",
     "us": "/ˈvɪzɪtər/"
   },
   "audio": {
@@ -19,7 +19,7 @@
     {
       "pronunciationId": "w:visitor#p-main",
       "ipa": {
-        "uk": "/ˈvɪzɪtə(r)/",
+        "uk": "/ˈvɪzɪtə/",
         "us": "/ˈvɪzɪtər/"
       },
       "audio": {
@@ -157,6 +157,6 @@
       "reason": "制度或编程专门用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

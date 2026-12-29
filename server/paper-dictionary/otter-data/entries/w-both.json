@@ -12,7 +12,7 @@
   "variants": [],
   "ipa": {
     "uk": "/bəʊθ/",
-    "us": "/bəʊθ/"
+    "us": "/boʊθ/"
   },
   "audio": {
     "uk": null,
@@ -23,7 +23,7 @@
       "pronunciationId": "w:both#p-main",
       "ipa": {
         "uk": "/bəʊθ/",
-        "us": "/bəʊθ/"
+        "us": "/boʊθ/"
       },
       "audio": {
         "uk": null,
@@ -264,8 +264,8 @@
       "reason": "专名"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-29",
   "relatedPhrases": [
     "w:both-sides-of-the-coin",
     "w:go-both-ways"

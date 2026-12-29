@@ -7,8 +7,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˌrevəˈluːʃn/",
-    "us": "/ˌrevəˈluːʃn/"
+    "uk": "/ˌrevəˈluːʃən/",
+    "us": "/ˌrevəˈluːʃən/"
   },
   "audio": {
     "uk": null,
@@ -18,8 +18,8 @@
     {
       "pronunciationId": "w:revolution#p-main",
       "ipa": {
-        "uk": "/ˌrevəˈluːʃn/",
-        "us": "/ˌrevəˈluːʃn/"
+        "uk": "/ˌrevəˈluːʃən/",
+        "us": "/ˌrevəˈluːʃən/"
       },
       "audio": {
         "uk": null,
@@ -182,6 +182,6 @@
       "reason": "旧义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

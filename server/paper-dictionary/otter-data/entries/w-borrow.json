@@ -12,7 +12,7 @@
   "variants": [],
   "ipa": {
     "uk": "/ˈbɒrəʊ/",
-    "us": "/ˈbɑːrəʊ/"
+    "us": "/ˈbɑːroʊ/"
   },
   "audio": {
     "uk": null,
@@ -23,7 +23,7 @@
       "pronunciationId": "w:borrow#p-main",
       "ipa": {
         "uk": "/ˈbɒrəʊ/",
-        "us": "/ˈbɑːrəʊ/"
+        "us": "/ˈbɑːroʊ/"
       },
       "audio": {
         "uk": null,
@@ -296,6 +296,6 @@
       "reason": "古旧、方言或专门用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

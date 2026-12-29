@@ -8,7 +8,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/məˈtʃʊə(r)/",
+    "uk": "/məˈtʃʊə/",
     "us": "/məˈtʃʊr/"
   },
   "audio": {
@@ -19,7 +19,7 @@
     {
       "pronunciationId": "w:mature#p-main",
       "ipa": {
-        "uk": "/məˈtʃʊə(r)/",
+        "uk": "/məˈtʃʊə/",
         "us": "/məˈtʃʊr/"
       },
       "audio": {
@@ -323,6 +323,6 @@
       "reason": "专门用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-12-26"
+  "version": 4,
+  "updatedAt": "2026-12-29"
 }

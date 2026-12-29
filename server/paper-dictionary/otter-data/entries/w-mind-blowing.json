@@ -21,14 +21,27 @@
   },
   "variants": [],
   "ipa": {
-    "uk": null,
-    "us": null
+    "uk": "/ˈmaɪnd bləʊɪŋ/",
+    "us": "/ˈmaɪnd bloʊɪŋ/"
   },
   "audio": {
     "uk": null,
     "us": null
   },
-  "pronunciations": [],
+  "pronunciations": [
+    {
+      "pronunciationId": "w:mind-blowing#p-main",
+      "ipa": {
+        "uk": "/ˈmaɪnd bləʊɪŋ/",
+        "us": "/ˈmaɪnd bloʊɪŋ/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
   "forms": [],
   "counts": {
     "gaokao": 0,
@@ -43,7 +56,7 @@
       "senseId": "w:mind-blowing#s1",
       "pos": "adj.",
       "glossZh": "令人震撼的",
-      "pronunciationId": null,
+      "pronunciationId": "w:mind-blowing#p-main",
       "origin": "dictionary",
       "counts": {
         "gaokao": 0,
@@ -91,8 +104,8 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28",
+  "version": 3,
+  "updatedAt": "2026-12-29",
   "relatedPhrases": [
     "w:mind-blowing-phrase"
   ]

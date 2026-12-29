@@ -8,8 +8,8 @@
     "home-made"
   ],
   "ipa": {
-    "uk": "/ˈhəʊmˌmeɪd/",
-    "us": "/ˈhoʊmˌmeɪd/"
+    "uk": "/ˈhəʊmmeɪd/",
+    "us": "/ˈhoʊmmeɪd/"
   },
   "audio": {
     "uk": null,
@@ -19,8 +19,8 @@
     {
       "pronunciationId": "w:homemade#p-main",
       "ipa": {
-        "uk": "/ˈhəʊmˌmeɪd/",
-        "us": "/ˈhoʊmˌmeɪd/"
+        "uk": "/ˈhəʊmmeɪd/",
+        "us": "/ˈhoʊmmeɪd/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -94,6 +94,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 3,
-  "updatedAt": "2026-12-28"
+  "version": 4,
+  "updatedAt": "2026-12-29"
 }

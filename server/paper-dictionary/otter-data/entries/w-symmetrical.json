@@ -7,7 +7,7 @@
   "variants": [],
   "ipa": {
     "uk": "/sɪˈmetrɪkəl/",
-    "us": "/səˈmetrəkl/"
+    "us": "/səˈmetrəkəl/"
   },
   "audio": {
     "uk": null,
@@ -18,7 +18,7 @@
       "pronunciationId": "w:symmetrical#p-main",
       "ipa": {
         "uk": "/sɪˈmetrɪkəl/",
-        "us": "/səˈmetrəkl/"
+        "us": "/səˈmetrəkəl/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -52,6 +52,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-22"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

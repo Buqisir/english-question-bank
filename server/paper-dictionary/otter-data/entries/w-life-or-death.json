@@ -28,8 +28,8 @@
     "life-and-death"
   ],
   "ipa": {
-    "uk": "/ˌlaɪf ˈɔː deθ/",
-    "us": "/ˌlaɪf ˈɔːr deθ/"
+    "uk": "/ˌlaɪf ɔː ˈdeθ/",
+    "us": "/ˌlaɪf ɔːr ˈdeθ/"
   },
   "audio": {
     "uk": null,
@@ -39,10 +39,10 @@
     {
       "pronunciationId": "w:life-or-death#p-main",
       "ipa": {
-        "uk": "/ˌlaɪf ˈɔː deθ/",
-        "us": "/ˌlaɪf ˈɔːr deθ/"
+        "uk": "/ˌlaɪf ɔː ˈdeθ/",
+        "us": "/ˌlaɪf ɔːr ˈdeθ/"
       },
-      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
       "audio": {
         "uk": null,
         "us": null
@@ -74,8 +74,8 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-28",
+  "version": 2,
+  "updatedAt": "2026-12-29",
   "relatedPhrases": [
     "w:life-or-death-phrase"
   ]

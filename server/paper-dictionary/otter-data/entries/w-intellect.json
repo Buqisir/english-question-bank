@@ -7,7 +7,7 @@
   "variants": [],
   "ipa": {
     "uk": "/ˈɪntəlekt/",
-    "us": "/ˈɪntəˌlekt/"
+    "us": "/ˈɪntəlekt/"
   },
   "audio": {
     "uk": null,
@@ -18,7 +18,7 @@
       "pronunciationId": "w:intellect#p-main",
       "ipa": {
         "uk": "/ˈɪntəlekt/",
-        "us": "/ˈɪntəˌlekt/"
+        "us": "/ˈɪntəlekt/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -59,6 +59,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-22"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

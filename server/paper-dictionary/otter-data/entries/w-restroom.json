@@ -6,8 +6,8 @@
   "indexTier": "opaque",
   "variants": [],
   "ipa": {
-    "uk": "/ˈrestˌruːm/",
-    "us": "/ˈrestˌruːm/"
+    "uk": "/ˈrestruːm/",
+    "us": "/ˈrestruːm/"
   },
   "audio": {
     "uk": null,
@@ -17,8 +17,8 @@
     {
       "pronunciationId": "w:restroom#p-main",
       "ipa": {
-        "uk": "/ˈrestˌruːm/",
-        "us": "/ˈrestˌruːm/"
+        "uk": "/ˈrestruːm/",
+        "us": "/ˈrestruːm/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -96,6 +96,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

@@ -13,7 +13,7 @@
   "variants": [],
   "ipa": {
     "uk": "/əˈɡəʊ/",
-    "us": "/əˈɡəʊ/"
+    "us": "/əˈɡoʊ/"
   },
   "audio": {
     "uk": null,
@@ -24,7 +24,7 @@
       "pronunciationId": "w:ago#p-main",
       "ipa": {
         "uk": "/əˈɡəʊ/",
-        "us": "/əˈɡəʊ/"
+        "us": "/əˈɡoʊ/"
       },
       "audio": {
         "uk": null,
@@ -122,6 +122,6 @@
       "reason": "大写缩写，与时间副词不同"
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

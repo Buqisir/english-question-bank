@@ -8,8 +8,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈkɑːsl/",
-    "us": "/ˈkæsl/"
+    "uk": "/ˈkɑːsəl/",
+    "us": "/ˈkæsəl/"
   },
   "audio": {
     "uk": null,
@@ -19,8 +19,8 @@
     {
       "pronunciationId": "w:castle#p-main",
       "ipa": {
-        "uk": "/ˈkɑːsl/",
-        "us": "/ˈkæsl/"
+        "uk": "/ˈkɑːsəl/",
+        "us": "/ˈkæsəl/"
       },
       "audio": {
         "uk": null,
@@ -124,6 +124,6 @@
       "reason": "棋类用法、设备名或专名"
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

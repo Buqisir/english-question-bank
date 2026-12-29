@@ -8,8 +8,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˌkɒnstɪˈtjuːʃn/",
-    "us": "/ˌkɑːnstɪˈtuːʃn/"
+    "uk": "/ˌkɒnstɪˈtjuːʃən/",
+    "us": "/ˌkɑːnstɪˈtuːʃən/"
   },
   "audio": {
     "uk": null,
@@ -19,8 +19,8 @@
     {
       "pronunciationId": "w:constitution#p-main",
       "ipa": {
-        "uk": "/ˌkɒnstɪˈtjuːʃn/",
-        "us": "/ˌkɑːnstɪˈtuːʃn/"
+        "uk": "/ˌkɒnstɪˈtjuːʃən/",
+        "us": "/ˌkɑːnstɪˈtuːʃən/"
       },
       "audio": {
         "uk": null,
@@ -126,6 +126,6 @@
       "reason": "专业历史用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

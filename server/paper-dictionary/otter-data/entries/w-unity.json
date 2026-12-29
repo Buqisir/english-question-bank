@@ -6,8 +6,8 @@
   "indexTier": "opaque",
   "variants": [],
   "ipa": {
-    "uk": "/ˈjuːnɪti/",
-    "us": "/ˈjuːnɪti/"
+    "uk": "/ˈjuːnəti/",
+    "us": "/ˈjuːnəti/"
   },
   "audio": {
     "uk": null,
@@ -17,8 +17,8 @@
     {
       "pronunciationId": "w:unity#p-main",
       "ipa": {
-        "uk": "/ˈjuːnɪti/",
-        "us": "/ˈjuːnɪti/"
+        "uk": "/ˈjuːnəti/",
+        "us": "/ˈjuːnəti/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -102,6 +102,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

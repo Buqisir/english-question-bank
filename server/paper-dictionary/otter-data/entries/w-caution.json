@@ -6,8 +6,8 @@
   "indexTier": "offSyllabus",
   "variants": [],
   "ipa": {
-    "uk": "/ˈkɔːʃn/",
-    "us": "/ˈkɔːʃn/"
+    "uk": "/ˈkɔːʃən/",
+    "us": "/ˈkɔːʃən/"
   },
   "audio": {
     "uk": null,
@@ -17,8 +17,8 @@
     {
       "pronunciationId": "w:caution#p-main",
       "ipa": {
-        "uk": "/ˈkɔːʃn/",
-        "us": "/ˈkɔːʃn/"
+        "uk": "/ˈkɔːʃən/",
+        "us": "/ˈkɔːʃən/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -162,6 +162,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

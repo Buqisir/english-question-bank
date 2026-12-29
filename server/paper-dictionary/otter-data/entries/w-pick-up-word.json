@@ -8,14 +8,27 @@
     "pickup"
   ],
   "ipa": {
-    "uk": null,
-    "us": null
+    "uk": "/ˈpɪk ʌp/",
+    "us": "/ˈpɪk ʌp/"
   },
   "audio": {
     "uk": null,
     "us": null
   },
-  "pronunciations": [],
+  "pronunciations": [
+    {
+      "pronunciationId": "w:pick-up-word#p-main",
+      "ipa": {
+        "uk": "/ˈpɪk ʌp/",
+        "us": "/ˈpɪk ʌp/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
   "forms": [
     {
       "form": "pick-ups",
@@ -43,7 +56,7 @@
       "senseId": "w:pick-up-word#s1",
       "pos": "n.",
       "glossZh": "接人；取货",
-      "pronunciationId": null,
+      "pronunciationId": "w:pick-up-word#p-main",
       "origin": "dictionary",
       "counts": {
         "gaokao": 0,
@@ -91,6 +104,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

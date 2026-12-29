@@ -8,7 +8,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈbʊtʃə(r)/",
+    "uk": "/ˈbʊtʃə/",
     "us": "/ˈbʊtʃər/"
   },
   "audio": {
@@ -19,7 +19,7 @@
     {
       "pronunciationId": "w:butcher#p-main",
       "ipa": {
-        "uk": "/ˈbʊtʃə(r)/",
+        "uk": "/ˈbʊtʃə/",
         "us": "/ˈbʊtʃər/"
       },
       "audio": {
@@ -162,6 +162,6 @@
       "reason": "地区短语或行业专门用法"
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

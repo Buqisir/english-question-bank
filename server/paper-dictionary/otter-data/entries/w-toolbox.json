@@ -6,8 +6,8 @@
   "indexTier": "opaque",
   "variants": [],
   "ipa": {
-    "uk": "/ˈtuːlˌbɒks/",
-    "us": "/ˈtuːlˌbɑːks/"
+    "uk": "/ˈtuːlbɒks/",
+    "us": "/ˈtuːlbɑːks/"
   },
   "audio": {
     "uk": null,
@@ -17,8 +17,8 @@
     {
       "pronunciationId": "w:toolbox#p-main",
       "ipa": {
-        "uk": "/ˈtuːlˌbɒks/",
-        "us": "/ˈtuːlˌbɑːks/"
+        "uk": "/ˈtuːlbɒks/",
+        "us": "/ˈtuːlbɑːks/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -146,6 +146,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

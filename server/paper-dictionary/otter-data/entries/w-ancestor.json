@@ -8,7 +8,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈænsestə(r)/",
+    "uk": "/ˈænsestə/",
     "us": "/ˈænsestər/"
   },
   "audio": {
@@ -19,7 +19,7 @@
     {
       "pronunciationId": "w:ancestor#p-main",
       "ipa": {
-        "uk": "/ˈænsestə(r)/",
+        "uk": "/ˈænsestə/",
         "us": "/ˈænsestər/"
       },
       "audio": {
@@ -175,6 +175,6 @@
       "reason": "特定信仰与翻译语境"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-12-28"
+  "version": 4,
+  "updatedAt": "2026-12-29"
 }

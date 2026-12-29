@@ -8,7 +8,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈtiːneɪdʒə(r)/",
+    "uk": "/ˈtiːneɪdʒə/",
     "us": "/ˈtiːneɪdʒər/"
   },
   "audio": {
@@ -19,7 +19,7 @@
     {
       "pronunciationId": "w:teenager#p-main",
       "ipa": {
-        "uk": "/ˈtiːneɪdʒə(r)/",
+        "uk": "/ˈtiːneɪdʒə/",
         "us": "/ˈtiːneɪdʒər/"
       },
       "audio": {
@@ -125,6 +125,6 @@
       "reason": "模拟题里的拟人称呼"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

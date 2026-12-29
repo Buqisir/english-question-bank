@@ -8,7 +8,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈfɜːnɪtʃə(r)/",
+    "uk": "/ˈfɜːnɪtʃə/",
     "us": "/ˈfɜːrnɪtʃər/"
   },
   "audio": {
@@ -19,7 +19,7 @@
     {
       "pronunciationId": "w:furniture#p-main",
       "ipa": {
-        "uk": "/ˈfɜːnɪtʃə(r)/",
+        "uk": "/ˈfɜːnɪtʃə/",
         "us": "/ˈfɜːrnɪtʃər/"
       },
       "audio": {
@@ -125,6 +125,6 @@
       "reason": "印刷专门义"
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

@@ -11,7 +11,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/wenˈevə(r)/",
+    "uk": "/wenˈevə/",
     "us": "/wenˈevər/"
   },
   "audio": {
@@ -22,7 +22,7 @@
     {
       "pronunciationId": "w:whenever#p-main",
       "ipa": {
-        "uk": "/wenˈevə(r)/",
+        "uk": "/wenˈevə/",
         "us": "/wenˈevər/"
       },
       "audio": {
@@ -129,6 +129,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

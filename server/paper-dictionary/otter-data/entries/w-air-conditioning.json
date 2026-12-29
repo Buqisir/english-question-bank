@@ -21,14 +21,27 @@
   },
   "variants": [],
   "ipa": {
-    "uk": null,
-    "us": null
+    "uk": "/ˈeə kəndɪʃənɪŋ/",
+    "us": "/ˈer kəndɪʃənɪŋ/"
   },
   "audio": {
     "uk": null,
     "us": null
   },
-  "pronunciations": [],
+  "pronunciations": [
+    {
+      "pronunciationId": "w:air-conditioning#p-main",
+      "ipa": {
+        "uk": "/ˈeə kəndɪʃənɪŋ/",
+        "us": "/ˈer kəndɪʃənɪŋ/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
   "forms": [],
   "counts": {
     "gaokao": 0,
@@ -43,7 +56,7 @@
       "senseId": "w:air-conditioning#s1",
       "pos": "n.",
       "glossZh": "空调；空气调节",
-      "pronunciationId": null,
+      "pronunciationId": "w:air-conditioning#p-main",
       "origin": "dictionary",
       "counts": {
         "gaokao": 0,
@@ -91,8 +104,8 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28",
+  "version": 3,
+  "updatedAt": "2026-12-29",
   "relatedPhrases": [
     "w:air-conditioning-phrase"
   ]

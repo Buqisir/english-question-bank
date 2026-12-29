@@ -7,8 +7,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈsevnθ/",
-    "us": "/ˈsevnθ/"
+    "uk": "/ˈsevənθ/",
+    "us": "/ˈsevənθ/"
   },
   "audio": {
     "uk": null,
@@ -18,8 +18,8 @@
     {
       "pronunciationId": "w:seventh#p-main",
       "ipa": {
-        "uk": "/ˈsevnθ/",
-        "us": "/ˈsevnθ/"
+        "uk": "/ˈsevənθ/",
+        "us": "/ˈsevənθ/"
       },
       "audio": {
         "uk": null,
@@ -117,6 +117,6 @@
       "reason": "音乐专门义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

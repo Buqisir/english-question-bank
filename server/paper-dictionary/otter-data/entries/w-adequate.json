@@ -7,7 +7,7 @@
   "variants": [],
   "ipa": {
     "uk": "/ˈædɪkwət/",
-    "us": "/ˈædəkwɪt/"
+    "us": "/ˈædəkwət/"
   },
   "audio": {
     "uk": null,
@@ -18,7 +18,7 @@
       "pronunciationId": "w:adequate#p-main",
       "ipa": {
         "uk": "/ˈædɪkwət/",
-        "us": "/ˈædəkwɪt/"
+        "us": "/ˈædəkwət/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -89,6 +89,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

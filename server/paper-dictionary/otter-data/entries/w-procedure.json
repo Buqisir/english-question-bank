@@ -8,7 +8,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/prəˈsiːdʒə(r)/",
+    "uk": "/prəˈsiːdʒə/",
     "us": "/prəˈsiːdʒər/"
   },
   "audio": {
@@ -19,7 +19,7 @@
     {
       "pronunciationId": "w:procedure#p-main",
       "ipa": {
-        "uk": "/prəˈsiːdʒə(r)/",
+        "uk": "/prəˈsiːdʒə/",
         "us": "/prəˈsiːdʒər/"
       },
       "audio": {
@@ -195,6 +195,6 @@
       "reason": "编程术语"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

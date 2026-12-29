@@ -11,7 +11,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈsʌfə(r)/",
+    "uk": "/ˈsʌfə/",
     "us": "/ˈsʌfər/"
   },
   "audio": {
@@ -22,7 +22,7 @@
     {
       "pronunciationId": "w:suffer#p-main",
       "ipa": {
-        "uk": "/ˈsʌfə(r)/",
+        "uk": "/ˈsʌfə/",
         "us": "/ˈsʌfər/"
       },
       "audio": {
@@ -363,8 +363,8 @@
       "reason": "旧义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-12-24",
+  "version": 4,
+  "updatedAt": "2026-12-29",
   "relatedPhrases": [
     "w:suffering-from"
   ]

@@ -11,7 +11,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈleɪtə(r)/",
+    "uk": "/ˈleɪtə/",
     "us": "/ˈleɪtər/"
   },
   "audio": {
@@ -22,7 +22,7 @@
     {
       "pronunciationId": "w:later#p-main",
       "ipa": {
-        "uk": "/ˈleɪtə(r)/",
+        "uk": "/ˈleɪtə/",
         "us": "/ˈleɪtər/"
       },
       "audio": {
@@ -192,8 +192,8 @@
       "reason": "口语省略"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

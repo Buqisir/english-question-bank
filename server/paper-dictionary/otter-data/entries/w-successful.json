@@ -8,8 +8,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/səkˈsesfl/",
-    "us": "/səkˈsesfl/"
+    "uk": "/səkˈsesfəl/",
+    "us": "/səkˈsesfəl/"
   },
   "audio": {
     "uk": null,
@@ -19,8 +19,8 @@
     {
       "pronunciationId": "w:successful#p-main",
       "ipa": {
-        "uk": "/səkˈsesfl/",
-        "us": "/səkˈsesfl/"
+        "uk": "/səkˈsesfəl/",
+        "us": "/səkˈsesfəl/"
       },
       "audio": {
         "uk": null,
@@ -125,6 +125,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

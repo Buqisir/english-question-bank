@@ -6,7 +6,7 @@
   "indexTier": "opaque",
   "variants": [],
   "ipa": {
-    "uk": "/ɪˈmiːdɪət/",
+    "uk": "/ɪˈmiːdiət/",
     "us": "/ɪˈmiːdiət/"
   },
   "audio": {
@@ -17,7 +17,7 @@
     {
       "pronunciationId": "w:immediate#p-main",
       "ipa": {
-        "uk": "/ɪˈmiːdɪət/",
+        "uk": "/ɪˈmiːdiət/",
         "us": "/ɪˈmiːdiət/"
       },
       "ipaSource": "离线词典",
@@ -102,6 +102,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

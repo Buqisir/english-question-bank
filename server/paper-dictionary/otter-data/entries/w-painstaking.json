@@ -6,8 +6,8 @@
   "indexTier": "opaque",
   "variants": [],
   "ipa": {
-    "uk": "/ˈpeɪnzˌteɪkɪŋ/",
-    "us": "/ˈpeɪnˌsteɪkɪŋ/"
+    "uk": "/ˈpeɪnzteɪkɪŋ/",
+    "us": "/ˈpeɪnsteɪkɪŋ/"
   },
   "audio": {
     "uk": null,
@@ -17,8 +17,8 @@
     {
       "pronunciationId": "w:painstaking#p-main",
       "ipa": {
-        "uk": "/ˈpeɪnzˌteɪkɪŋ/",
-        "us": "/ˈpeɪnˌsteɪkɪŋ/"
+        "uk": "/ˈpeɪnzteɪkɪŋ/",
+        "us": "/ˈpeɪnsteɪkɪŋ/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -89,6 +89,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

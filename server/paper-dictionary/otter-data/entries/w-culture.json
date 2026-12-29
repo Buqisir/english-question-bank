@@ -11,7 +11,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈkʌltʃə(r)/",
+    "uk": "/ˈkʌltʃə/",
     "us": "/ˈkʌltʃər/"
   },
   "audio": {
@@ -22,7 +22,7 @@
     {
       "pronunciationId": "w:culture#p-main",
       "ipa": {
-        "uk": "/ˈkʌltʃə(r)/",
+        "uk": "/ˈkʌltʃə/",
         "us": "/ˈkʌltʃər/"
       },
       "audio": {
@@ -316,6 +316,6 @@
       "reason": "地图学专门义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-12-28"
+  "version": 4,
+  "updatedAt": "2026-12-29"
 }

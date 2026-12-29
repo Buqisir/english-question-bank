@@ -11,7 +11,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈsɪmələ(r)/",
+    "uk": "/ˈsɪmələ/",
     "us": "/ˈsɪmələr/"
   },
   "audio": {
@@ -22,7 +22,7 @@
     {
       "pronunciationId": "w:similar#p-main",
       "ipa": {
-        "uk": "/ˈsɪmələ(r)/",
+        "uk": "/ˈsɪmələ/",
         "us": "/ˈsɪmələr/"
       },
       "audio": {
@@ -133,6 +133,6 @@
       "reason": "超出通用义的数学和顺势疗法术语"
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

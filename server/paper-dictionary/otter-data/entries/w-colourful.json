@@ -23,8 +23,8 @@
     "colorful"
   ],
   "ipa": {
-    "uk": "/ˈkʌləfl/",
-    "us": "/ˈkʌlərfl/"
+    "uk": "/ˈkʌləfəl/",
+    "us": "/ˈkʌlərfəl/"
   },
   "audio": {
     "uk": null,
@@ -34,8 +34,8 @@
     {
       "pronunciationId": "w:colourful#p-main",
       "ipa": {
-        "uk": "/ˈkʌləfl/",
-        "us": "/ˈkʌlərfl/"
+        "uk": "/ˈkʌləfəl/",
+        "us": "/ˈkʌlərfəl/"
       },
       "ipaSource": "词根读音拼合（《牛津高阶》记音）",
       "audio": {
@@ -156,6 +156,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 3,
-  "updatedAt": "2026-12-28"
+  "version": 4,
+  "updatedAt": "2026-12-29"
 }

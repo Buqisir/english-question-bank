@@ -8,8 +8,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈtempl/",
-    "us": "/ˈtempl/"
+    "uk": "/ˈtempəl/",
+    "us": "/ˈtempəl/"
   },
   "audio": {
     "uk": null,
@@ -19,8 +19,8 @@
     {
       "pronunciationId": "w:temple#p-main",
       "ipa": {
-        "uk": "/ˈtempl/",
-        "us": "/ˈtempl/"
+        "uk": "/ˈtempəl/",
+        "us": "/ˈtempəl/"
       },
       "audio": {
         "uk": null,
@@ -170,6 +170,6 @@
       "reason": "专名或专业义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

@@ -26,7 +26,7 @@
   "variants": [],
   "ipa": {
     "uk": "/ˌprɒdʌkˈtɪvəti/",
-    "us": "/ˌprɑːdʌkˈtɪvɪti/"
+    "us": "/ˌprɑːdʌkˈtɪvəti/"
   },
   "audio": {
     "uk": null,
@@ -37,7 +37,7 @@
       "pronunciationId": "w:productivity#p-main",
       "ipa": {
         "uk": "/ˌprɒdʌkˈtɪvəti/",
-        "us": "/ˌprɑːdʌkˈtɪvɪti/"
+        "us": "/ˌprɑːdʌkˈtɪvəti/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -108,6 +108,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

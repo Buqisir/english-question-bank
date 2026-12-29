@@ -11,7 +11,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/dɪˈskʌvə(r)/",
+    "uk": "/dɪˈskʌvə/",
     "us": "/dɪˈskʌvər/"
   },
   "audio": {
@@ -22,7 +22,7 @@
     {
       "pronunciationId": "w:discover#p-main",
       "ipa": {
-        "uk": "/dɪˈskʌvə(r)/",
+        "uk": "/dɪˈskʌvə/",
         "us": "/dɪˈskʌvər/"
       },
       "audio": {
@@ -146,6 +146,6 @@
       "reason": "专名、法律或棋类义"
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

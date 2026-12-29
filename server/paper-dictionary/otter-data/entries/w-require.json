@@ -11,7 +11,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/rɪˈkwaɪə(r)/",
+    "uk": "/rɪˈkwaɪə/",
     "us": "/rɪˈkwaɪər/"
   },
   "audio": {
@@ -22,7 +22,7 @@
     {
       "pronunciationId": "w:require#p-main",
       "ipa": {
-        "uk": "/rɪˈkwaɪə(r)/",
+        "uk": "/rɪˈkwaɪə/",
         "us": "/rɪˈkwaɪər/"
       },
       "audio": {
@@ -259,6 +259,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 4,
-  "updatedAt": "2026-12-28"
+  "version": 5,
+  "updatedAt": "2026-12-29"
 }

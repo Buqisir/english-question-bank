@@ -21,8 +21,8 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/ˌvɪzəˈbɪlɪti/",
-    "us": "/ˌvɪzəˈbɪlɪti/"
+    "uk": "/ˌvɪzəˈbɪləti/",
+    "us": "/ˌvɪzəˈbɪləti/"
   },
   "audio": {
     "uk": null,
@@ -32,8 +32,8 @@
     {
       "pronunciationId": "w:visibility#p-main",
       "ipa": {
-        "uk": "/ˌvɪzəˈbɪlɪti/",
-        "us": "/ˌvɪzəˈbɪlɪti/"
+        "uk": "/ˌvɪzəˈbɪləti/",
+        "us": "/ˌvɪzəˈbɪləti/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -154,6 +154,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 3,
-  "updatedAt": "2026-12-28"
+  "version": 4,
+  "updatedAt": "2026-12-29"
 }

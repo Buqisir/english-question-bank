@@ -11,7 +11,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˌendʒɪˈnɪə(r)/",
+    "uk": "/ˌendʒɪˈnɪə/",
     "us": "/ˌendʒɪˈnɪr/"
   },
   "audio": {
@@ -22,7 +22,7 @@
     {
       "pronunciationId": "w:engineer#p-main",
       "ipa": {
-        "uk": "/ˌendʒɪˈnɪə(r)/",
+        "uk": "/ˌendʒɪˈnɪə/",
         "us": "/ˌendʒɪˈnɪr/"
       },
       "audio": {
@@ -318,8 +318,8 @@
       "reason": "历史军事用语"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-12-28",
+  "version": 4,
+  "updatedAt": "2026-12-29",
   "relatedPhrases": [
     "w:genetic-engineering"
   ]

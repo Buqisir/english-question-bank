@@ -21,7 +21,7 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/lʌɡˈʒʊərɪəsli/",
+    "uk": "/lʌɡˈʒʊəriəsli/",
     "us": "/lʌɡˈʒʊriəsli/"
   },
   "audio": {
@@ -32,7 +32,7 @@
     {
       "pronunciationId": "w:luxuriously#p-main",
       "ipa": {
-        "uk": "/lʌɡˈʒʊərɪəsli/",
+        "uk": "/lʌɡˈʒʊəriəsli/",
         "us": "/lʌɡˈʒʊriəsli/"
       },
       "ipaSource": "词根读音拼合（《牛津高阶》记音）",
@@ -67,6 +67,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-23"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

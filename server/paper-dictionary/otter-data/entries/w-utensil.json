@@ -6,8 +6,8 @@
   "indexTier": "offSyllabus",
   "variants": [],
   "ipa": {
-    "uk": "/juːˈtensl/",
-    "us": "/juːˈtensl/"
+    "uk": "/juːˈtensəl/",
+    "us": "/juːˈtensəl/"
   },
   "audio": {
     "uk": null,
@@ -17,8 +17,8 @@
     {
       "pronunciationId": "w:utensil#p-main",
       "ipa": {
-        "uk": "/juːˈtensl/",
-        "us": "/juːˈtensl/"
+        "uk": "/juːˈtensəl/",
+        "us": "/juːˈtensəl/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -62,6 +62,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-22"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

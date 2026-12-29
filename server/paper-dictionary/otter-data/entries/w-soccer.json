@@ -8,7 +8,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈsɒkə(r)/",
+    "uk": "/ˈsɒkə/",
     "us": "/ˈsɑːkər/"
   },
   "audio": {
@@ -19,7 +19,7 @@
     {
       "pronunciationId": "w:soccer#p-main",
       "ipa": {
-        "uk": "/ˈsɒkə(r)/",
+        "uk": "/ˈsɒkə/",
         "us": "/ˈsɑːkər/"
       },
       "audio": {
@@ -118,6 +118,6 @@
       "reason": "地区体育词汇"
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

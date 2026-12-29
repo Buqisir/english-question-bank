@@ -6,8 +6,8 @@
   "indexTier": "opaque",
   "variants": [],
   "ipa": {
-    "uk": "/ɪnˈsaɪtfl/",
-    "us": "/ɪnˈsaɪtfl/"
+    "uk": "/ɪnˈsaɪtfəl/",
+    "us": "/ɪnˈsaɪtfəl/"
   },
   "audio": {
     "uk": null,
@@ -17,8 +17,8 @@
     {
       "pronunciationId": "w:insightful#p-main",
       "ipa": {
-        "uk": "/ɪnˈsaɪtfl/",
-        "us": "/ɪnˈsaɪtfl/"
+        "uk": "/ɪnˈsaɪtfəl/",
+        "us": "/ɪnˈsaɪtfəl/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -89,6 +89,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

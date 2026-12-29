@@ -8,7 +8,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈfɜːðə(r)/",
+    "uk": "/ˈfɜːðə/",
     "us": "/ˈfɜːrðər/"
   },
   "audio": {
@@ -19,7 +19,7 @@
     {
       "pronunciationId": "w:further#p-main",
       "ipa": {
-        "uk": "/ˈfɜːðə(r)/",
+        "uk": "/ˈfɜːðə/",
         "us": "/ˈfɜːrðər/"
       },
       "audio": {
@@ -323,8 +323,8 @@
     }
   ],
   "droppedSenses": [],
-  "version": 4,
-  "updatedAt": "2026-12-25",
+  "version": 5,
+  "updatedAt": "2026-12-29",
   "relatedPhrases": [
     "w:look-no-further"
   ]

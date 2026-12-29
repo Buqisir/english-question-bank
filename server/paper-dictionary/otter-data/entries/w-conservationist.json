@@ -21,14 +21,27 @@
   },
   "variants": [],
   "ipa": {
-    "uk": null,
-    "us": null
+    "uk": "/ˌkɒnsəˈveɪʃənɪst/",
+    "us": "/ˌkɑːnsərˈveɪʃənɪst/"
   },
   "audio": {
     "uk": null,
     "us": null
   },
-  "pronunciations": [],
+  "pronunciations": [
+    {
+      "pronunciationId": "w:conservationist#p-main",
+      "ipa": {
+        "uk": "/ˌkɒnsəˈveɪʃənɪst/",
+        "us": "/ˌkɑːnsərˈveɪʃənɪst/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
   "forms": [
     {
       "form": "conservationists",
@@ -50,7 +63,7 @@
       "senseId": "w:conservationist#s1",
       "pos": "n.",
       "glossZh": "自然保护主义者",
-      "pronunciationId": null,
+      "pronunciationId": "w:conservationist#p-main",
       "origin": "dictionary",
       "counts": {
         "gaokao": 0,
@@ -98,6 +111,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

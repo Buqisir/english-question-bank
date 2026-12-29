@@ -22,7 +22,7 @@
   "variants": [],
   "ipa": {
     "uk": "/ˈriːseɪl/",
-    "us": "/ˈriːˌseɪl/"
+    "us": "/ˈriːseɪl/"
   },
   "audio": {
     "uk": null,
@@ -33,7 +33,7 @@
       "pronunciationId": "w:resale#p-main",
       "ipa": {
         "uk": "/ˈriːseɪl/",
-        "us": "/ˈriːˌseɪl/"
+        "us": "/ˈriːseɪl/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -111,6 +111,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

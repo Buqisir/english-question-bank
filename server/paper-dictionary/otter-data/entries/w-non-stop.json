@@ -21,14 +21,27 @@
   },
   "variants": [],
   "ipa": {
-    "uk": null,
-    "us": null
+    "uk": "/ˌnɒn ˈstɒp/",
+    "us": "/ˌnɑːn ˈstɑːp/"
   },
   "audio": {
     "uk": null,
     "us": null
   },
-  "pronunciations": [],
+  "pronunciations": [
+    {
+      "pronunciationId": "w:non-stop#p-main",
+      "ipa": {
+        "uk": "/ˌnɒn ˈstɒp/",
+        "us": "/ˌnɑːn ˈstɑːp/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
   "forms": [],
   "counts": {
     "gaokao": 0,
@@ -43,7 +56,7 @@
       "senseId": "w:non-stop#s1",
       "pos": "adj.",
       "glossZh": "直达的；不停的",
-      "pronunciationId": null,
+      "pronunciationId": "w:non-stop#p-main",
       "origin": "dictionary",
       "counts": {
         "gaokao": 0,
@@ -56,7 +69,7 @@
       "senseId": "w:non-stop#s2",
       "pos": "adv.",
       "glossZh": "不停地",
-      "pronunciationId": null,
+      "pronunciationId": "w:non-stop#p-main",
       "origin": "dictionary",
       "counts": {
         "gaokao": 0,
@@ -67,6 +80,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

@@ -27,14 +27,27 @@
     "characterization"
   ],
   "ipa": {
-    "uk": null,
-    "us": null
+    "uk": "/ˌkærəktəraɪˈzeɪʃən/",
+    "us": "/ˌkærəktərəˈzeɪʃən/"
   },
   "audio": {
     "uk": null,
     "us": null
   },
-  "pronunciations": [],
+  "pronunciations": [
+    {
+      "pronunciationId": "w:characterisation#p-main",
+      "ipa": {
+        "uk": "/ˌkærəktəraɪˈzeɪʃən/",
+        "us": "/ˌkærəktərəˈzeɪʃən/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
   "forms": [],
   "counts": {
     "gaokao": 0,
@@ -49,7 +62,7 @@
       "senseId": "w:characterisation#s1",
       "pos": "n.",
       "glossZh": "人物塑造；描述",
-      "pronunciationId": null,
+      "pronunciationId": "w:characterisation#p-main",
       "origin": "dictionary",
       "counts": {
         "gaokao": 0,
@@ -60,6 +73,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

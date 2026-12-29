@@ -8,8 +8,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ɪnˈspekʃn/",
-    "us": "/ɪnˈspekʃn/"
+    "uk": "/ɪnˈspekʃən/",
+    "us": "/ɪnˈspekʃən/"
   },
   "audio": {
     "uk": null,
@@ -19,8 +19,8 @@
     {
       "pronunciationId": "w:inspection#p-main",
       "ipa": {
-        "uk": "/ɪnˈspekʃn/",
-        "us": "/ɪnˈspekʃn/"
+        "uk": "/ɪnˈspekʃən/",
+        "us": "/ɪnˈspekʃən/"
       },
       "audio": {
         "uk": null,
@@ -125,6 +125,6 @@
       "reason": "含义通常由具体机构名称表达"
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

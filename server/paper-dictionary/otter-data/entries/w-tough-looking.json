@@ -21,14 +21,27 @@
   },
   "variants": [],
   "ipa": {
-    "uk": null,
-    "us": null
+    "uk": "/ˈtʌf lʊkɪŋ/",
+    "us": "/ˈtʌf lʊkɪŋ/"
   },
   "audio": {
     "uk": null,
     "us": null
   },
-  "pronunciations": [],
+  "pronunciations": [
+    {
+      "pronunciationId": "w:tough-looking#p-main",
+      "ipa": {
+        "uk": "/ˈtʌf lʊkɪŋ/",
+        "us": "/ˈtʌf lʊkɪŋ/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
   "forms": [],
   "counts": {
     "gaokao": 0,
@@ -43,7 +56,7 @@
       "senseId": "w:tough-looking#s1",
       "pos": "adj.",
       "glossZh": "看起来凶悍的",
-      "pronunciationId": null,
+      "pronunciationId": "w:tough-looking#p-main",
       "origin": "dictionary",
       "counts": {
         "gaokao": 0,
@@ -54,6 +67,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

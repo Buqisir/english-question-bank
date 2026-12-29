@@ -13,7 +13,7 @@
     "meter"
   ],
   "ipa": {
-    "uk": "/ˈmiːtə(r)/",
+    "uk": "/ˈmiːtə/",
     "us": "/ˈmiːtər/"
   },
   "audio": {
@@ -24,7 +24,7 @@
     {
       "pronunciationId": "w:metre#p-main",
       "ipa": {
-        "uk": "/ˈmiːtə(r)/",
+        "uk": "/ˈmiːtə/",
         "us": "/ˈmiːtər/"
       },
       "audio": {
@@ -149,6 +149,6 @@
       "reason": "现代英语写作 meter，与 metre 的美式拼写同形"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

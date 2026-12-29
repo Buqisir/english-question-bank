@@ -25,14 +25,27 @@
   },
   "variants": [],
   "ipa": {
-    "uk": null,
-    "us": null
+    "uk": "/ˈpɔɪntɪdli/",
+    "us": "/ˈpɔɪntɪdli/"
   },
   "audio": {
     "uk": null,
     "us": null
   },
-  "pronunciations": [],
+  "pronunciations": [
+    {
+      "pronunciationId": "w:pointedly#p-main",
+      "ipa": {
+        "uk": "/ˈpɔɪntɪdli/",
+        "us": "/ˈpɔɪntɪdli/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
   "forms": [],
   "counts": {
     "gaokao": 0,
@@ -47,7 +60,7 @@
       "senseId": "w:pointedly#s1",
       "pos": "adv.",
       "glossZh": "尖锐地；有所指地",
-      "pronunciationId": null,
+      "pronunciationId": "w:pointedly#p-main",
       "origin": "dictionary",
       "counts": {
         "gaokao": 0,
@@ -58,6 +71,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

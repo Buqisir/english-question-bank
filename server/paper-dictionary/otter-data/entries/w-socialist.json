@@ -9,7 +9,7 @@
   "variants": [],
   "ipa": {
     "uk": "/ˈsəʊʃəlɪst/",
-    "us": "/ˈsəʊʃəlɪst/"
+    "us": "/ˈsoʊʃəlɪst/"
   },
   "audio": {
     "uk": null,
@@ -20,7 +20,7 @@
       "pronunciationId": "w:socialist#p-main",
       "ipa": {
         "uk": "/ˈsəʊʃəlɪst/",
-        "us": "/ˈsəʊʃəlɪst/"
+        "us": "/ˈsoʊʃəlɪst/"
       },
       "audio": {
         "uk": null,
@@ -92,6 +92,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

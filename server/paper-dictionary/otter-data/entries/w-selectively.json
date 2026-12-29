@@ -25,14 +25,27 @@
   },
   "variants": [],
   "ipa": {
-    "uk": null,
-    "us": null
+    "uk": "/sɪˈlektɪvli/",
+    "us": "/sɪˈlektɪvli/"
   },
   "audio": {
     "uk": null,
     "us": null
   },
-  "pronunciations": [],
+  "pronunciations": [
+    {
+      "pronunciationId": "w:selectively#p-main",
+      "ipa": {
+        "uk": "/sɪˈlektɪvli/",
+        "us": "/sɪˈlektɪvli/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
   "forms": [],
   "counts": {
     "gaokao": 0,
@@ -47,7 +60,7 @@
       "senseId": "w:selectively#s1",
       "pos": "adv.",
       "glossZh": "有选择地",
-      "pronunciationId": null,
+      "pronunciationId": "w:selectively#p-main",
       "origin": "dictionary",
       "counts": {
         "gaokao": 0,
@@ -95,6 +108,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

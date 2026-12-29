@@ -11,7 +11,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/feə(r)/",
+    "uk": "/feə/",
     "us": "/fer/"
   },
   "audio": {
@@ -22,7 +22,7 @@
     {
       "pronunciationId": "w:fair#p-main",
       "ipa": {
-        "uk": "/feə(r)/",
+        "uk": "/feə/",
         "us": "/fer/"
       },
       "audio": {
@@ -487,8 +487,8 @@
       "reason": "如今主要见于文学文本"
     }
   ],
-  "version": 5,
-  "updatedAt": "2026-12-28",
+  "version": 6,
+  "updatedAt": "2026-12-29",
   "relatedPhrases": [
     "w:fair-share",
     "w:play-fair",

@@ -8,7 +8,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈreɡjələ(r)/",
+    "uk": "/ˈreɡjələ/",
     "us": "/ˈreɡjələr/"
   },
   "audio": {
@@ -19,7 +19,7 @@
     {
       "pronunciationId": "w:regular#p-main",
       "ipa": {
-        "uk": "/ˈreɡjələ(r)/",
+        "uk": "/ˈreɡjələ/",
         "us": "/ˈreɡjələr/"
       },
       "audio": {
@@ -395,6 +395,6 @@
       "reason": "历法术语"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-12-25"
+  "version": 4,
+  "updatedAt": "2026-12-29"
 }

@@ -6,8 +6,8 @@
   "indexTier": "offSyllabus",
   "variants": [],
   "ipa": {
-    "uk": "/ˌkredəˈbɪlɪti/",
-    "us": "/ˌkredəˈbɪlɪti/"
+    "uk": "/ˌkredəˈbɪləti/",
+    "us": "/ˌkredəˈbɪləti/"
   },
   "audio": {
     "uk": null,
@@ -17,8 +17,8 @@
     {
       "pronunciationId": "w:credibility#p-main",
       "ipa": {
-        "uk": "/ˌkredəˈbɪlɪti/",
-        "us": "/ˌkredəˈbɪlɪti/"
+        "uk": "/ˌkredəˈbɪləti/",
+        "us": "/ˌkredəˈbɪləti/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -89,6 +89,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

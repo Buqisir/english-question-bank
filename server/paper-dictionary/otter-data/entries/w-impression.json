@@ -8,8 +8,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ɪmˈpreʃn/",
-    "us": "/ɪmˈpreʃn/"
+    "uk": "/ɪmˈpreʃən/",
+    "us": "/ɪmˈpreʃən/"
   },
   "audio": {
     "uk": null,
@@ -19,8 +19,8 @@
     {
       "pronunciationId": "w:impression#p-main",
       "ipa": {
-        "uk": "/ɪmˈpreʃn/",
-        "us": "/ɪmˈpreʃn/"
+        "uk": "/ɪmˈpreʃən/",
+        "us": "/ɪmˈpreʃən/"
       },
       "audio": {
         "uk": null,
@@ -242,6 +242,6 @@
       "reason": "行业术语"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

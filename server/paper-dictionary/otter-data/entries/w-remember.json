@@ -11,7 +11,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/rɪˈmembə(r)/",
+    "uk": "/rɪˈmembə/",
     "us": "/rɪˈmembər/"
   },
   "audio": {
@@ -22,7 +22,7 @@
     {
       "pronunciationId": "w:remember#p-main",
       "ipa": {
-        "uk": "/rɪˈmembə(r)/",
+        "uk": "/rɪˈmembə/",
         "us": "/rɪˈmembər/"
       },
       "audio": {
@@ -355,6 +355,6 @@
       "reason": "少见的遗嘱用法"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-28"
+  "version": 5,
+  "updatedAt": "2026-12-29"
 }

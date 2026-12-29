@@ -12,7 +12,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈmʌðə(r)/",
+    "uk": "/ˈmʌðə/",
     "us": "/ˈmʌðər/"
   },
   "audio": {
@@ -23,7 +23,7 @@
     {
       "pronunciationId": "w:mother#p-main",
       "ipa": {
-        "uk": "/ˈmʌðə(r)/",
+        "uk": "/ˈmʌðə/",
         "us": "/ˈmʌðər/"
       },
       "audio": {
@@ -320,6 +320,6 @@
       "reason": "专业用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-12-28"
+  "version": 4,
+  "updatedAt": "2026-12-29"
 }

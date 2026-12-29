@@ -10,7 +10,7 @@
     "fiber"
   ],
   "ipa": {
-    "uk": "/ˈfaɪbə(r)/",
+    "uk": "/ˈfaɪbə/",
     "us": "/ˈfaɪbər/"
   },
   "audio": {
@@ -21,7 +21,7 @@
     {
       "pronunciationId": "w:fibre#p-main",
       "ipa": {
-        "uk": "/ˈfaɪbə(r)/",
+        "uk": "/ˈfaɪbə/",
         "us": "/ˈfaɪbər/"
       },
       "audio": {
@@ -217,6 +217,6 @@
       "reason": "数学术语"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

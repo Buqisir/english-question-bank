@@ -6,8 +6,8 @@
   "indexTier": "offSyllabus",
   "variants": [],
   "ipa": {
-    "uk": "/ˈʃɪə/",
-    "us": "/ʃɪər/"
+    "uk": "/ʃɪə/",
+    "us": "/ʃɪr/"
   },
   "audio": {
     "uk": null,
@@ -17,8 +17,8 @@
     {
       "pronunciationId": "w:sheer#p-main",
       "ipa": {
-        "uk": "/ˈʃɪə/",
-        "us": "/ʃɪər/"
+        "uk": "/ʃɪə/",
+        "us": "/ʃɪr/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -78,6 +78,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-23"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

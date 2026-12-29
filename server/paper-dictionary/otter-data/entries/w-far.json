@@ -12,7 +12,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/fɑː(r)/",
+    "uk": "/fɑː/",
     "us": "/fɑːr/"
   },
   "audio": {
@@ -23,7 +23,7 @@
     {
       "pronunciationId": "w:far#p-main",
       "ipa": {
-        "uk": "/fɑː(r)/",
+        "uk": "/fɑː/",
         "us": "/fɑːr/"
       },
       "audio": {
@@ -300,8 +300,8 @@
       "reason": "古旧同形名词"
     }
   ],
-  "version": 5,
-  "updatedAt": "2026-12-23",
+  "version": 6,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

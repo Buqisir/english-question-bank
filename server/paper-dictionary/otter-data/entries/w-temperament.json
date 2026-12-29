@@ -6,8 +6,8 @@
   "indexTier": "offSyllabus",
   "variants": [],
   "ipa": {
-    "uk": "/ˈtempərəmənt/",
-    "us": "/ˈtempərəmənt/"
+    "uk": "/ˈtemprəmənt/",
+    "us": "/ˈtemprəmənt/"
   },
   "audio": {
     "uk": null,
@@ -17,10 +17,10 @@
     {
       "pronunciationId": "w:temperament#p-main",
       "ipa": {
-        "uk": "/ˈtempərəmənt/",
-        "us": "/ˈtempərəmənt/"
+        "uk": "/ˈtemprəmənt/",
+        "us": "/ˈtemprəmənt/"
       },
-      "ipaSource": "离线词典",
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
       "audio": {
         "uk": null,
         "us": null
@@ -52,6 +52,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-23"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

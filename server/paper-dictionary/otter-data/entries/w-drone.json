@@ -7,8 +7,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/dɹəʊn/",
-    "us": "/dɹoʊn/"
+    "uk": "/drəʊn/",
+    "us": "/droʊn/"
   },
   "audio": {
     "uk": null,
@@ -18,8 +18,8 @@
     {
       "pronunciationId": "w:drone#p-main",
       "ipa": {
-        "uk": "/dɹəʊn/",
-        "us": "/dɹoʊn/"
+        "uk": "/drəʊn/",
+        "us": "/droʊn/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -172,6 +172,6 @@
       "reason": "乐器专门义和地区用语"
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

@@ -10,8 +10,8 @@
     "per cent"
   ],
   "ipa": {
-    "uk": "/pəˈsɛnt/",
-    "us": "/pərˈsɛnt/"
+    "uk": "/pəˈsent/",
+    "us": "/pərˈsent/"
   },
   "audio": {
     "uk": "/vocabulary-assets/gaokao-frequency-v1/audio/google-neural2-gb-d-v1/gaokao-frequency-0625-percent.mp3",
@@ -21,8 +21,8 @@
     {
       "pronunciationId": "w:percent#p-main",
       "ipa": {
-        "uk": "/pəˈsɛnt/",
-        "us": "/pərˈsɛnt/"
+        "uk": "/pəˈsent/",
+        "us": "/pərˈsent/"
       },
       "ipaSource": "频序词表",
       "audio": {
@@ -121,8 +121,8 @@
       "reason": "金融专用"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-12-22",
+  "version": 4,
+  "updatedAt": "2026-12-29",
   "relatedPhrases": [
     "w:one-hundred-percent",
     "w:per-cent"

@@ -12,7 +12,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈfɑːðə(r)/",
+    "uk": "/ˈfɑːðə/",
     "us": "/ˈfɑːðər/"
   },
   "audio": {
@@ -23,7 +23,7 @@
     {
       "pronunciationId": "w:father#p-main",
       "ipa": {
-        "uk": "/ˈfɑːðə(r)/",
+        "uk": "/ˈfɑːðə/",
         "us": "/ˈfɑːðər/"
       },
       "audio": {
@@ -229,8 +229,8 @@
       "reason": "旧式技术义"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-28",
+  "version": 5,
+  "updatedAt": "2026-12-29",
   "relatedPhrases": [
     "w:like-father-like-son"
   ]

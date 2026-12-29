@@ -7,7 +7,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/fɔː(r)/",
+    "uk": "/fɔː/",
     "us": "/fɔːr/"
   },
   "audio": {
@@ -18,7 +18,7 @@
     {
       "pronunciationId": "w:four#p-main",
       "ipa": {
-        "uk": "/fɔː(r)/",
+        "uk": "/fɔː/",
         "us": "/fɔːr/"
       },
       "audio": {
@@ -129,8 +129,8 @@
       "reason": "体育专门义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false
 }

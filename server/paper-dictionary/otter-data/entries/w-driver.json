@@ -12,7 +12,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈdraɪvə(r)/",
+    "uk": "/ˈdraɪvə/",
     "us": "/ˈdraɪvər/"
   },
   "audio": {
@@ -23,7 +23,7 @@
     {
       "pronunciationId": "w:driver#p-main",
       "ipa": {
-        "uk": "/ˈdraɪvə(r)/",
+        "uk": "/ˈdraɪvə/",
         "us": "/ˈdraɪvər/"
       },
       "audio": {
@@ -214,6 +214,6 @@
       "reason": "同形专名或行业用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

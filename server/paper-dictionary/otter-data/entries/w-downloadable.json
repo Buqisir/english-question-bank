@@ -25,8 +25,8 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/ˌdaʊnˈləʊdəbl/",
-    "us": "/ˌdaʊnˈloʊdəbl/"
+    "uk": "/ˌdaʊnˈləʊdəbəl/",
+    "us": "/ˌdaʊnˈloʊdəbəl/"
   },
   "audio": {
     "uk": null,
@@ -36,8 +36,8 @@
     {
       "pronunciationId": "w:downloadable#p-main",
       "ipa": {
-        "uk": "/ˌdaʊnˈləʊdəbl/",
-        "us": "/ˌdaʊnˈloʊdəbl/"
+        "uk": "/ˌdaʊnˈləʊdəbəl/",
+        "us": "/ˌdaʊnˈloʊdəbəl/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -71,6 +71,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

@@ -1659,7 +1659,7 @@ evilRuntime.close()
     const shown = cards.map(card => card.pronunciations[0].ipa.uk).filter(Boolean)
     check('extra entry IPA is written like the dictionary (no ECDICT look-alike letters or marks)',
       shown.length > extraIds.length * 0.9 && shown.every(ipa => /^\/[^әєε:'.,;^@?\\]+\/$/u.test(ipa)) && extraIpa("ә'nælәsis") === '/əˈnæləsɪs/'
-      && extraIpa("kәn'v\\\\:tә(r)") === '/kənˈvɜːtə(r)/' && extraIpa("dai'lju:ʃәn, di'l-") === '/daɪˈljuːʃən/' && extraIpa('-fitʃә') === null, shown.length)
+      && extraIpa("kәn'v\\\\:tә(r)") === '/kənˈvɜːtə/' && extraIpa("dai'lju:ʃәn, di'l-") === '/daɪˈljuːʃən/' && extraIpa('-fitʃә') === null, shown.length)
     for (const [surface, expected] of [
       ['abhorrent', 'x:abhorrent'], ['Abhorrent', 'x:abhorrent'], ['accordions', 'x:accordion'], ['abalone’s', 'x:abalone'], ['abalones’', 'x:abalone'],
       ['accolades', 'x:accolade'], ['checkup', 'w:check-up'], ['anymore', 'w:any-more'], ['Galápagos', 'x:galapagos'], ['Beijing', 'x:beijing'], ['lamé', null], ['Mars', 'x:mars'], ['acronym', 'x:acronym'],

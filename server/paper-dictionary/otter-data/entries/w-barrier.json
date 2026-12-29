@@ -8,7 +8,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈbæriə(r)/",
+    "uk": "/ˈbæriə/",
     "us": "/ˈbæriər/"
   },
   "audio": {
@@ -19,7 +19,7 @@
     {
       "pronunciationId": "w:barrier#p-main",
       "ipa": {
-        "uk": "/ˈbæriə(r)/",
+        "uk": "/ˈbæriə/",
         "us": "/ˈbæriər/"
       },
       "audio": {
@@ -229,6 +229,6 @@
       "reason": "专业、历史或专名。"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

@@ -21,14 +21,27 @@
   },
   "variants": [],
   "ipa": {
-    "uk": null,
-    "us": null
+    "uk": "/ˈiː riːdə/",
+    "us": "/ˈiː riːdər/"
   },
   "audio": {
     "uk": null,
     "us": null
   },
-  "pronunciations": [],
+  "pronunciations": [
+    {
+      "pronunciationId": "w:e-reader#p-main",
+      "ipa": {
+        "uk": "/ˈiː riːdə/",
+        "us": "/ˈiː riːdər/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
   "forms": [
     {
       "form": "e-readers",
@@ -50,7 +63,7 @@
       "senseId": "w:e-reader#s1",
       "pos": "n.",
       "glossZh": "电子书阅读器",
-      "pronunciationId": null,
+      "pronunciationId": "w:e-reader#p-main",
       "origin": "dictionary",
       "counts": {
         "gaokao": 0,
@@ -80,6 +93,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

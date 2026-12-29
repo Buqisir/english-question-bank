@@ -8,8 +8,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/kəˈmɜːʃl/",
-    "us": "/kəˈmɜːrʃl/"
+    "uk": "/kəˈmɜːʃəl/",
+    "us": "/kəˈmɜːrʃəl/"
   },
   "audio": {
     "uk": null,
@@ -19,8 +19,8 @@
     {
       "pronunciationId": "w:commercial#p-main",
       "ipa": {
-        "uk": "/kəˈmɜːʃl/",
-        "us": "/kəˈmɜːrʃl/"
+        "uk": "/kəˈmɜːʃəl/",
+        "us": "/kəˈmɜːrʃəl/"
       },
       "audio": {
         "uk": null,
@@ -169,6 +169,6 @@
       "reason": "旧用法或俚语"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

@@ -8,7 +8,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈflaʊə(r)/",
+    "uk": "/ˈflaʊə/",
     "us": "/ˈflaʊər/"
   },
   "audio": {
@@ -19,7 +19,7 @@
     {
       "pronunciationId": "w:flour#p-main",
       "ipa": {
-        "uk": "/ˈflaʊə(r)/",
+        "uk": "/ˈflaʊə/",
         "us": "/ˈflaʊər/"
       },
       "audio": {
@@ -154,6 +154,6 @@
       "reason": "冶金专门义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

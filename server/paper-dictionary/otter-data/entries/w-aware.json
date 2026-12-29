@@ -11,7 +11,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/əˈweə(r)/",
+    "uk": "/əˈweə/",
     "us": "/əˈwer/"
   },
   "audio": {
@@ -22,7 +22,7 @@
     {
       "pronunciationId": "w:aware#p-main",
       "ipa": {
-        "uk": "/əˈweə(r)/",
+        "uk": "/əˈweə/",
         "us": "/əˈwer/"
       },
       "audio": {
@@ -147,8 +147,8 @@
       "reason": "古旧动词义。"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25",
+  "version": 3,
+  "updatedAt": "2026-12-29",
   "relatedPhrases": [
     "w:well-aware"
   ]

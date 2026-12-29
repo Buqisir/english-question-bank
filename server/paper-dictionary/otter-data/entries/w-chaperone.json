@@ -6,8 +6,8 @@
   "indexTier": "offSyllabus",
   "variants": [],
   "ipa": {
-    "uk": "/ˈʃæpəˌrəʊn/",
-    "us": "/ˈʃæpəˌroʊn/"
+    "uk": "/ˈʃæpərəʊn/",
+    "us": "/ˈʃæpəroʊn/"
   },
   "audio": {
     "uk": null,
@@ -17,8 +17,8 @@
     {
       "pronunciationId": "w:chaperone#p-main",
       "ipa": {
-        "uk": "/ˈʃæpəˌrəʊn/",
-        "us": "/ˈʃæpəˌroʊn/"
+        "uk": "/ˈʃæpərəʊn/",
+        "us": "/ˈʃæpəroʊn/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -88,6 +88,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-22"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

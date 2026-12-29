@@ -21,7 +21,7 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/ɪˈmadʒɪnəbəl/",
+    "uk": "/ɪˈmædʒɪnəbəl/",
     "us": "/ɪˈmædʒɪnəbəl/"
   },
   "audio": {
@@ -32,7 +32,7 @@
     {
       "pronunciationId": "w:imaginable#p-main",
       "ipa": {
-        "uk": "/ɪˈmadʒɪnəbəl/",
+        "uk": "/ɪˈmædʒɪnəbəl/",
         "us": "/ɪˈmædʒɪnəbəl/"
       },
       "ipaSource": "离线词典",
@@ -67,6 +67,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-23"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

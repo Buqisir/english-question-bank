@@ -21,8 +21,8 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/ˌdʌbl ˈtʃek/",
-    "us": "/ˌdʌbl ˈtʃek/"
+    "uk": "/ˌdʌbəl ˈtʃek/",
+    "us": "/ˌdʌbəl ˈtʃek/"
   },
   "audio": {
     "uk": null,
@@ -32,8 +32,8 @@
     {
       "pronunciationId": "w:double-check#p-main",
       "ipa": {
-        "uk": "/ˌdʌbl ˈtʃek/",
-        "us": "/ˌdʌbl ˈtʃek/"
+        "uk": "/ˌdʌbəl ˈtʃek/",
+        "us": "/ˌdʌbəl ˈtʃek/"
       },
       "ipaSource": "词根读音拼合（《牛津高阶》记音）",
       "audio": {
@@ -126,8 +126,8 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28",
+  "version": 3,
+  "updatedAt": "2026-12-29",
   "relatedPhrases": [
     "w:double-check-phrase"
   ]

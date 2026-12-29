@@ -12,7 +12,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈɑːftə(r)/",
+    "uk": "/ˈɑːftə/",
     "us": "/ˈæftər/"
   },
   "audio": {
@@ -23,7 +23,7 @@
     {
       "pronunciationId": "w:after#p-main",
       "ipa": {
-        "uk": "/ˈɑːftə(r)/",
+        "uk": "/ˈɑːftə/",
         "us": "/ˈæftər/"
       },
       "audio": {
@@ -255,8 +255,8 @@
       "reason": "交通工具的专门用法"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-25",
+  "version": 5,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

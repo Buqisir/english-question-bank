@@ -8,7 +8,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈleʒə(r)/",
+    "uk": "/ˈleʒə/",
     "us": "/ˈliːʒər/"
   },
   "audio": {
@@ -19,7 +19,7 @@
     {
       "pronunciationId": "w:leisure#p-main",
       "ipa": {
-        "uk": "/ˈleʒə(r)/",
+        "uk": "/ˈleʒə/",
         "us": "/ˈliːʒər/"
       },
       "audio": {
@@ -191,8 +191,8 @@
     }
   ],
   "droppedSenses": [],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

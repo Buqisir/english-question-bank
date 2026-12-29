@@ -6,7 +6,7 @@
   "indexTier": "opaque",
   "variants": [],
   "ipa": {
-    "uk": "/kənˈviːnɪəns/",
+    "uk": "/kənˈviːniəns/",
     "us": "/kənˈviːnjəns/"
   },
   "audio": {
@@ -17,7 +17,7 @@
     {
       "pronunciationId": "w:convenience#p-main",
       "ipa": {
-        "uk": "/kənˈviːnɪəns/",
+        "uk": "/kənˈviːniəns/",
         "us": "/kənˈviːnjəns/"
       },
       "ipaSource": "离线词典",
@@ -96,6 +96,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

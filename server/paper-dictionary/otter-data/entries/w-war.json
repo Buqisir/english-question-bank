@@ -11,7 +11,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/wɔː(r)/",
+    "uk": "/wɔː/",
     "us": "/wɔːr/"
   },
   "audio": {
@@ -22,7 +22,7 @@
     {
       "pronunciationId": "w:war#p-main",
       "ipa": {
-        "uk": "/wɔː(r)/",
+        "uk": "/wɔː/",
         "us": "/wɔːr/"
       },
       "audio": {
@@ -230,8 +230,8 @@
       "reason": "同形缩写"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25",
+  "version": 3,
+  "updatedAt": "2026-12-29",
   "relatedPhrases": [
     "w:warring-states"
   ]

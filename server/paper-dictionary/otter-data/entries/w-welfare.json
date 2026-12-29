@@ -8,7 +8,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈwelfeə(r)/",
+    "uk": "/ˈwelfeə/",
     "us": "/ˈwelfer/"
   },
   "audio": {
@@ -19,7 +19,7 @@
     {
       "pronunciationId": "w:welfare#p-main",
       "ipa": {
-        "uk": "/ˈwelfeə(r)/",
+        "uk": "/ˈwelfeə/",
         "us": "/ˈwelfer/"
       },
       "audio": {
@@ -193,6 +193,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

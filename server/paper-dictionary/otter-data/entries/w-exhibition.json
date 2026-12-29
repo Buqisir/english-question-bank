@@ -8,8 +8,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˌeksɪˈbɪʃn/",
-    "us": "/ˌeksɪˈbɪʃn/"
+    "uk": "/ˌeksɪˈbɪʃən/",
+    "us": "/ˌeksɪˈbɪʃən/"
   },
   "audio": {
     "uk": null,
@@ -19,8 +19,8 @@
     {
       "pronunciationId": "w:exhibition#p-main",
       "ipa": {
-        "uk": "/ˌeksɪˈbɪʃn/",
-        "us": "/ˌeksɪˈbɪʃn/"
+        "uk": "/ˌeksɪˈbɪʃən/",
+        "us": "/ˌeksɪˈbɪʃən/"
       },
       "audio": {
         "uk": null,
@@ -190,6 +190,6 @@
       "reason": "英国旧式教育用语"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

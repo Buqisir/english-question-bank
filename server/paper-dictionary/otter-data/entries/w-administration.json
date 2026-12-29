@@ -8,8 +8,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ədˌmɪnɪˈstreɪʃn/",
-    "us": "/ədˌmɪnɪˈstreɪʃn/"
+    "uk": "/ədˌmɪnɪˈstreɪʃən/",
+    "us": "/ədˌmɪnɪˈstreɪʃən/"
   },
   "audio": {
     "uk": null,
@@ -19,8 +19,8 @@
     {
       "pronunciationId": "w:administration#p-main",
       "ipa": {
-        "uk": "/ədˌmɪnɪˈstreɪʃn/",
-        "us": "/ədˌmɪnɪˈstreɪʃn/"
+        "uk": "/ədˌmɪnɪˈstreɪʃən/",
+        "us": "/ədˌmɪnɪˈstreɪʃən/"
       },
       "audio": {
         "uk": null,
@@ -146,6 +146,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

@@ -8,7 +8,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/deə(r)/",
+    "uk": "/deə/",
     "us": "/der/"
   },
   "audio": {
@@ -19,7 +19,7 @@
     {
       "pronunciationId": "w:dare#p-main",
       "ipa": {
-        "uk": "/deə(r)/",
+        "uk": "/deə/",
         "us": "/der/"
       },
       "audio": {
@@ -243,6 +243,6 @@
       "reason": "罕见旧义、专名或同形词"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

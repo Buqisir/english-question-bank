@@ -7,8 +7,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈsevnti/",
-    "us": "/ˈsevnti/"
+    "uk": "/ˈsevənti/",
+    "us": "/ˈsevənti/"
   },
   "audio": {
     "uk": null,
@@ -18,8 +18,8 @@
     {
       "pronunciationId": "w:seventy#p-main",
       "ipa": {
-        "uk": "/ˈsevnti/",
-        "us": "/ˈsevnti/"
+        "uk": "/ˈsevənti/",
+        "us": "/ˈsevənti/"
       },
       "audio": {
         "uk": null,
@@ -116,6 +116,6 @@
       "reason": "历史专名"
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

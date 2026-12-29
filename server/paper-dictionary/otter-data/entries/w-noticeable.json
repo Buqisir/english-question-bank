@@ -21,8 +21,8 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/ˈnəʊtɪsəbl/",
-    "us": "/ˈnoʊtɪsəbl/"
+    "uk": "/ˈnəʊtɪsəbəl/",
+    "us": "/ˈnoʊtɪsəbəl/"
   },
   "audio": {
     "uk": null,
@@ -32,8 +32,8 @@
     {
       "pronunciationId": "w:noticeable#p-main",
       "ipa": {
-        "uk": "/ˈnəʊtɪsəbl/",
-        "us": "/ˈnoʊtɪsəbl/"
+        "uk": "/ˈnəʊtɪsəbəl/",
+        "us": "/ˈnoʊtɪsəbəl/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -117,6 +117,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

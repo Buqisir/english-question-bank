@@ -12,7 +12,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈklevə(r)/",
+    "uk": "/ˈklevə/",
     "us": "/ˈklevər/"
   },
   "audio": {
@@ -23,7 +23,7 @@
     {
       "pronunciationId": "w:clever#p-main",
       "ipa": {
-        "uk": "/ˈklevə(r)/",
+        "uk": "/ˈklevə/",
         "us": "/ˈklevər/"
       },
       "audio": {
@@ -199,6 +199,6 @@
       "reason": "方言或偏义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

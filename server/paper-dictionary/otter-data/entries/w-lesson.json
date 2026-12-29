@@ -12,8 +12,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈlesn/",
-    "us": "/ˈlesn/"
+    "uk": "/ˈlesən/",
+    "us": "/ˈlesən/"
   },
   "audio": {
     "uk": null,
@@ -23,8 +23,8 @@
     {
       "pronunciationId": "w:lesson#p-main",
       "ipa": {
-        "uk": "/ˈlesn/",
-        "us": "/ˈlesn/"
+        "uk": "/ˈlesən/",
+        "us": "/ˈlesən/"
       },
       "audio": {
         "uk": null,
@@ -200,8 +200,8 @@
       "reason": "专门或旧式用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-29",
   "relatedPhrases": [
     "w:learn-a-lesson"
   ]

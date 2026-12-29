@@ -6,8 +6,8 @@
   "indexTier": "offSyllabus",
   "variants": [],
   "ipa": {
-    "uk": "/ˈrɒtn/",
-    "us": "/ˈrɑːtn/"
+    "uk": "/ˈrɒtən/",
+    "us": "/ˈrɑːtən/"
   },
   "audio": {
     "uk": null,
@@ -17,8 +17,8 @@
     {
       "pronunciationId": "w:rotten#p-main",
       "ipa": {
-        "uk": "/ˈrɒtn/",
-        "us": "/ˈrɑːtn/"
+        "uk": "/ˈrɒtən/",
+        "us": "/ˈrɑːtən/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -65,6 +65,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-23"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

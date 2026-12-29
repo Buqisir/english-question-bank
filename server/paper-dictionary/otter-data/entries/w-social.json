@@ -11,8 +11,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈsəʊʃl/",
-    "us": "/ˈsəʊʃl/"
+    "uk": "/ˈsəʊʃəl/",
+    "us": "/ˈsoʊʃəl/"
   },
   "audio": {
     "uk": null,
@@ -22,8 +22,8 @@
     {
       "pronunciationId": "w:social#p-main",
       "ipa": {
-        "uk": "/ˈsəʊʃl/",
-        "us": "/ˈsəʊʃl/"
+        "uk": "/ˈsəʊʃəl/",
+        "us": "/ˈsoʊʃəl/"
       },
       "audio": {
         "uk": null,
@@ -342,8 +342,8 @@
       "reason": "罕见义或特定国家制度的简称"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false
 }

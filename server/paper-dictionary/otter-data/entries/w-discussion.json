@@ -8,8 +8,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/dɪˈskʌʃn/",
-    "us": "/dɪˈskʌʃn/"
+    "uk": "/dɪˈskʌʃən/",
+    "us": "/dɪˈskʌʃən/"
   },
   "audio": {
     "uk": null,
@@ -19,8 +19,8 @@
     {
       "pronunciationId": "w:discussion#p-main",
       "ipa": {
-        "uk": "/dɪˈskʌʃn/",
-        "us": "/dɪˈskʌʃn/"
+        "uk": "/dɪˈskʌʃən/",
+        "us": "/dɪˈskʌʃən/"
       },
       "audio": {
         "uk": null,
@@ -176,6 +176,6 @@
       "reason": "旧式医学用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

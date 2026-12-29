@@ -6,8 +6,8 @@
   "indexTier": "offSyllabus",
   "variants": [],
   "ipa": {
-    "uk": "/rɪˈkruːtmənt /",
-    "us": "/rɪˈkruːtmənt /"
+    "uk": "/rɪˈkruːtmənt/",
+    "us": "/rɪˈkruːtmənt/"
   },
   "audio": {
     "uk": null,
@@ -17,8 +17,8 @@
     {
       "pronunciationId": "w:recruitment#p-main",
       "ipa": {
-        "uk": "/rɪˈkruːtmənt /",
-        "us": "/rɪˈkruːtmənt /"
+        "uk": "/rɪˈkruːtmənt/",
+        "us": "/rɪˈkruːtmənt/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -52,6 +52,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-23"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

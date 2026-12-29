@@ -6,8 +6,8 @@
   "indexTier": "opaque",
   "variants": [],
   "ipa": {
-    "uk": "/ˌbaɪəʊdəˈɡreɪdəbl/",
-    "us": "/ˌbaɪoʊdəˈɡreɪdəbl/"
+    "uk": "/ˌbaɪəʊdəˈɡreɪdəbəl/",
+    "us": "/ˌbaɪoʊdəˈɡreɪdəbəl/"
   },
   "audio": {
     "uk": null,
@@ -17,8 +17,8 @@
     {
       "pronunciationId": "w:biodegradable#p-main",
       "ipa": {
-        "uk": "/ˌbaɪəʊdəˈɡreɪdəbl/",
-        "us": "/ˌbaɪoʊdəˈɡreɪdəbl/"
+        "uk": "/ˌbaɪəʊdəˈɡreɪdəbəl/",
+        "us": "/ˌbaɪoʊdəˈɡreɪdəbəl/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -89,6 +89,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

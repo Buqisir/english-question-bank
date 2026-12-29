@@ -8,8 +8,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈsɑːmpl/",
-    "us": "/ˈsæmpl/"
+    "uk": "/ˈsɑːmpəl/",
+    "us": "/ˈsæmpəl/"
   },
   "audio": {
     "uk": null,
@@ -19,8 +19,8 @@
     {
       "pronunciationId": "w:sample#p-main",
       "ipa": {
-        "uk": "/ˈsɑːmpl/",
-        "us": "/ˈsæmpl/"
+        "uk": "/ˈsɑːmpəl/",
+        "us": "/ˈsæmpəl/"
       },
       "audio": {
         "uk": null,
@@ -347,6 +347,6 @@
       "reason": "大写 SAMPLE 同形缩写"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

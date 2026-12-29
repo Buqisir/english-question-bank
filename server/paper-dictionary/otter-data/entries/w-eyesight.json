@@ -21,8 +21,8 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/ˈaɪˌsaɪt/",
-    "us": "/ˈaɪˌsaɪt/"
+    "uk": "/ˈaɪsaɪt/",
+    "us": "/ˈaɪsaɪt/"
   },
   "audio": {
     "uk": null,
@@ -32,8 +32,8 @@
     {
       "pronunciationId": "w:eyesight#p-main",
       "ipa": {
-        "uk": "/ˈaɪˌsaɪt/",
-        "us": "/ˈaɪˌsaɪt/"
+        "uk": "/ˈaɪsaɪt/",
+        "us": "/ˈaɪsaɪt/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -111,6 +111,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

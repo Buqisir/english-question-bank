@@ -10,8 +10,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈriːsnt/",
-    "us": "/ˈriːsnt/"
+    "uk": "/ˈriːsənt/",
+    "us": "/ˈriːsənt/"
   },
   "audio": {
     "uk": null,
@@ -21,8 +21,8 @@
     {
       "pronunciationId": "w:recent#p-main",
       "ipa": {
-        "uk": "/ˈriːsnt/",
-        "us": "/ˈriːsnt/"
+        "uk": "/ˈriːsənt/",
+        "us": "/ˈriːsənt/"
       },
       "audio": {
         "uk": null,
@@ -132,6 +132,6 @@
       "reason": "地质学旧称"
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

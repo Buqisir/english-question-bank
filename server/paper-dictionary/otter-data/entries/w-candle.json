@@ -12,8 +12,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈkændl/",
-    "us": "/ˈkændl/"
+    "uk": "/ˈkændəl/",
+    "us": "/ˈkændəl/"
   },
   "audio": {
     "uk": null,
@@ -23,8 +23,8 @@
     {
       "pronunciationId": "w:candle#p-main",
       "ipa": {
-        "uk": "/ˈkændl/",
-        "us": "/ˈkændl/"
+        "uk": "/ˈkændəl/",
+        "us": "/ˈkændəl/"
       },
       "audio": {
         "uk": null,
@@ -128,8 +128,8 @@
       "reason": "旧计量单位或行业用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

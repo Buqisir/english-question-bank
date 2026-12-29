@@ -31,8 +31,8 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/ˌwʌns ˈɪn ə laɪftaɪm/",
-    "us": "/ˌwʌns ˈɪn ə laɪftaɪm/"
+    "uk": "/ˌwʌns ɪn ə ˈlaɪftaɪm/",
+    "us": "/ˌwʌns ɪn ə ˈlaɪftaɪm/"
   },
   "audio": {
     "uk": null,
@@ -42,10 +42,10 @@
     {
       "pronunciationId": "w:once-in-a-lifetime#p-main",
       "ipa": {
-        "uk": "/ˌwʌns ˈɪn ə laɪftaɪm/",
-        "us": "/ˌwʌns ˈɪn ə laɪftaɪm/"
+        "uk": "/ˌwʌns ɪn ə ˈlaɪftaɪm/",
+        "us": "/ˌwʌns ɪn ə ˈlaɪftaɪm/"
       },
-      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
       "audio": {
         "uk": null,
         "us": null
@@ -114,8 +114,8 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28",
+  "version": 3,
+  "updatedAt": "2026-12-29",
   "relatedPhrases": [
     "w:once-in-a-lifetime-phrase"
   ]

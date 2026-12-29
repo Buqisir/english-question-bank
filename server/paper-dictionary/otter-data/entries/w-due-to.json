@@ -20,8 +20,8 @@
     ]
   },
   "ipa": {
-    "uk": "/djuː tuː/",
-    "us": "/duː tuː/"
+    "uk": "/ˈdjuː tə/",
+    "us": "/ˈduː tə/"
   },
   "audio": {
     "uk": "/vocabulary-assets/gaokao-frequency-v1/audio/google-neural2-gb-d-v1/gaokao-frequency-1234-due-to.mp3",
@@ -31,10 +31,10 @@
     {
       "pronunciationId": "w:due-to#p-main",
       "ipa": {
-        "uk": "/djuː tuː/",
-        "us": "/duː tuː/"
+        "uk": "/ˈdjuː tə/",
+        "us": "/ˈduː tə/"
       },
-      "ipaSource": "频序词表",
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
       "audio": {
         "uk": "/vocabulary-assets/gaokao-frequency-v1/audio/google-neural2-gb-d-v1/gaokao-frequency-1234-due-to.mp3",
         "us": "/vocabulary-assets/gaokao-frequency-v1/audio/google-neural2-us-c-v1/gaokao-frequency-1234-due-to.mp3"
@@ -42,8 +42,8 @@
     }
   ],
   "forms": [],
-  "version": 2,
-  "updatedAt": "2026-11-25",
+  "version": 3,
+  "updatedAt": "2026-12-29",
   "headword": "due to",
   "senses": [
     {

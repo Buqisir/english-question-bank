@@ -8,7 +8,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈməʊtə(r)/",
+    "uk": "/ˈməʊtə/",
     "us": "/ˈmoʊtər/"
   },
   "audio": {
@@ -19,7 +19,7 @@
     {
       "pronunciationId": "w:motor#p-main",
       "ipa": {
-        "uk": "/ˈməʊtə(r)/",
+        "uk": "/ˈməʊtə/",
         "us": "/ˈmoʊtər/"
       },
       "audio": {
@@ -281,6 +281,6 @@
       "reason": "专业用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

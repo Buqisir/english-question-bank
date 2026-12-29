@@ -21,8 +21,8 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/ˈlesn/",
-    "us": "/ˈlesn/"
+    "uk": "/ˈlesən/",
+    "us": "/ˈlesən/"
   },
   "audio": {
     "uk": null,
@@ -32,8 +32,8 @@
     {
       "pronunciationId": "w:lessen#p-main",
       "ipa": {
-        "uk": "/ˈlesn/",
-        "us": "/ˈlesn/"
+        "uk": "/ˈlesən/",
+        "us": "/ˈlesən/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -142,6 +142,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

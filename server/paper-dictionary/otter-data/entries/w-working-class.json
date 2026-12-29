@@ -21,14 +21,27 @@
   },
   "variants": [],
   "ipa": {
-    "uk": null,
-    "us": null
+    "uk": "/ˌwɜːkɪŋ ˈklɑːs/",
+    "us": "/ˌwɜːrkɪŋ ˈklæs/"
   },
   "audio": {
     "uk": null,
     "us": null
   },
-  "pronunciations": [],
+  "pronunciations": [
+    {
+      "pronunciationId": "w:working-class#p-main",
+      "ipa": {
+        "uk": "/ˌwɜːkɪŋ ˈklɑːs/",
+        "us": "/ˌwɜːrkɪŋ ˈklæs/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
   "forms": [],
   "counts": {
     "gaokao": 0,
@@ -43,7 +56,7 @@
       "senseId": "w:working-class#s1",
       "pos": "adj.",
       "glossZh": "工人阶级的；带有工人阶级特点的",
-      "pronunciationId": null,
+      "pronunciationId": "w:working-class#p-main",
       "origin": "dictionary",
       "counts": {
         "gaokao": 0,
@@ -54,8 +67,8 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-28",
+  "version": 2,
+  "updatedAt": "2026-12-29",
   "relatedPhrases": [
     "w:working-class-phrase"
   ]

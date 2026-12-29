@@ -8,7 +8,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈmɪkstʃə(r)/",
+    "uk": "/ˈmɪkstʃə/",
     "us": "/ˈmɪkstʃər/"
   },
   "audio": {
@@ -19,7 +19,7 @@
     {
       "pronunciationId": "w:mixture#p-main",
       "ipa": {
-        "uk": "/ˈmɪkstʃə(r)/",
+        "uk": "/ˈmɪkstʃə/",
         "us": "/ˈmɪkstʃər/"
       },
       "audio": {
@@ -197,6 +197,6 @@
       "reason": "专门或地区用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

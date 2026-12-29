@@ -8,8 +8,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˌkɒmprɪˈhenʃn/",
-    "us": "/ˌkɑːmprɪˈhenʃn/"
+    "uk": "/ˌkɒmprɪˈhenʃən/",
+    "us": "/ˌkɑːmprɪˈhenʃən/"
   },
   "audio": {
     "uk": null,
@@ -19,8 +19,8 @@
     {
       "pronunciationId": "w:comprehension#p-main",
       "ipa": {
-        "uk": "/ˌkɒmprɪˈhenʃn/",
-        "us": "/ˌkɑːmprɪˈhenʃn/"
+        "uk": "/ˌkɒmprɪˈhenʃən/",
+        "us": "/ˌkɑːmprɪˈhenʃən/"
       },
       "audio": {
         "uk": null,
@@ -124,6 +124,6 @@
       "reason": "数学或宗教历史义"
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

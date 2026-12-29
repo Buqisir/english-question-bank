@@ -11,7 +11,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈkælɪndə(r)/",
+    "uk": "/ˈkælɪndə/",
     "us": "/ˈkælɪndər/"
   },
   "audio": {
@@ -22,7 +22,7 @@
     {
       "pronunciationId": "w:calendar#p-main",
       "ipa": {
-        "uk": "/ˈkælɪndə(r)/",
+        "uk": "/ˈkælɪndə/",
         "us": "/ˈkælɪndər/"
       },
       "audio": {
@@ -251,6 +251,6 @@
       "reason": "法律专门动词用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

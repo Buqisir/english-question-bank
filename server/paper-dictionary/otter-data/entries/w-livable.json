@@ -21,8 +21,8 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/ˈlɪvəbl/",
-    "us": "/ˈlɪvəbl/"
+    "uk": "/ˈlɪvəbəl/",
+    "us": "/ˈlɪvəbəl/"
   },
   "audio": {
     "uk": null,
@@ -32,8 +32,8 @@
     {
       "pronunciationId": "w:livable#p-main",
       "ipa": {
-        "uk": "/ˈlɪvəbl/",
-        "us": "/ˈlɪvəbl/"
+        "uk": "/ˈlɪvəbəl/",
+        "us": "/ˈlɪvəbəl/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -107,6 +107,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

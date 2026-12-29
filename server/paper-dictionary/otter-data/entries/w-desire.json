@@ -8,7 +8,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/dɪˈzaɪə(r)/",
+    "uk": "/dɪˈzaɪə/",
     "us": "/dɪˈzaɪər/"
   },
   "audio": {
@@ -19,7 +19,7 @@
     {
       "pronunciationId": "w:desire#p-main",
       "ipa": {
-        "uk": "/dɪˈzaɪə(r)/",
+        "uk": "/dɪˈzaɪə/",
         "us": "/dɪˈzaɪər/"
       },
       "audio": {
@@ -215,6 +215,6 @@
       "reason": "过时或罕见用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

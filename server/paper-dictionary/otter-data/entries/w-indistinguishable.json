@@ -6,8 +6,8 @@
   "indexTier": "opaque",
   "variants": [],
   "ipa": {
-    "uk": "/ˌɪndɪsˈtɪŋɡwɪʃəbl/",
-    "us": "/ˌɪndɪsˈtɪŋɡwɪʃəbl/"
+    "uk": "/ˌɪndɪsˈtɪŋɡwɪʃəbəl/",
+    "us": "/ˌɪndɪsˈtɪŋɡwɪʃəbəl/"
   },
   "audio": {
     "uk": null,
@@ -17,8 +17,8 @@
     {
       "pronunciationId": "w:indistinguishable#p-main",
       "ipa": {
-        "uk": "/ˌɪndɪsˈtɪŋɡwɪʃəbl/",
-        "us": "/ˌɪndɪsˈtɪŋɡwɪʃəbl/"
+        "uk": "/ˌɪndɪsˈtɪŋɡwɪʃəbəl/",
+        "us": "/ˌɪndɪsˈtɪŋɡwɪʃəbəl/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -55,6 +55,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-23"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

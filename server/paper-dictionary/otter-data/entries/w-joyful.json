@@ -21,8 +21,8 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/ˈdʒɔɪfl/",
-    "us": "/ˈdʒɔɪfl/"
+    "uk": "/ˈdʒɔɪfəl/",
+    "us": "/ˈdʒɔɪfəl/"
   },
   "audio": {
     "uk": null,
@@ -32,8 +32,8 @@
     {
       "pronunciationId": "w:joyful#p-main",
       "ipa": {
-        "uk": "/ˈdʒɔɪfl/",
-        "us": "/ˈdʒɔɪfl/"
+        "uk": "/ˈdʒɔɪfəl/",
+        "us": "/ˈdʒɔɪfəl/"
       },
       "ipaSource": "词根读音拼合（《牛津高阶》记音）",
       "audio": {
@@ -104,6 +104,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 3,
-  "updatedAt": "2026-12-28"
+  "version": 4,
+  "updatedAt": "2026-12-29"
 }

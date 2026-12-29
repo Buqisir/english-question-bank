@@ -8,7 +8,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈpremiə(r)/",
+    "uk": "/ˈpremiə/",
     "us": "/prɪˈmɪr/"
   },
   "audio": {
@@ -19,7 +19,7 @@
     {
       "pronunciationId": "w:premier#p-main",
       "ipa": {
-        "uk": "/ˈpremiə(r)/",
+        "uk": "/ˈpremiə/",
         "us": "/prɪˈmɪr/"
       },
       "audio": {
@@ -141,6 +141,6 @@
       "reason": "航海旧义"
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

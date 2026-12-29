@@ -6,7 +6,7 @@
   "indexTier": "offSyllabus",
   "variants": [],
   "ipa": {
-    "uk": "/ˈsʌtl/",
+    "uk": "/ˈsʌtəl/",
     "us": "/ˈsʌtəl/"
   },
   "audio": {
@@ -17,7 +17,7 @@
     {
       "pronunciationId": "w:subtle#p-main",
       "ipa": {
-        "uk": "/ˈsʌtl/",
+        "uk": "/ˈsʌtəl/",
         "us": "/ˈsʌtəl/"
       },
       "ipaSource": "离线词典",
@@ -102,6 +102,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

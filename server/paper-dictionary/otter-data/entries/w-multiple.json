@@ -8,8 +8,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈmʌltɪpl/",
-    "us": "/ˈmʌltɪpl/"
+    "uk": "/ˈmʌltɪpəl/",
+    "us": "/ˈmʌltɪpəl/"
   },
   "audio": {
     "uk": null,
@@ -19,8 +19,8 @@
     {
       "pronunciationId": "w:multiple#p-main",
       "ipa": {
-        "uk": "/ˈmʌltɪpl/",
-        "us": "/ˈmʌltɪpl/"
+        "uk": "/ˈmʌltɪpəl/",
+        "us": "/ˈmʌltɪpəl/"
       },
       "audio": {
         "uk": null,
@@ -141,6 +141,6 @@
       "reason": "专门或少见用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

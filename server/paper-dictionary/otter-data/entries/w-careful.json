@@ -12,8 +12,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈkeəfl/",
-    "us": "/ˈkerfl/"
+    "uk": "/ˈkeəfəl/",
+    "us": "/ˈkerfəl/"
   },
   "audio": {
     "uk": null,
@@ -23,8 +23,8 @@
     {
       "pronunciationId": "w:careful#p-main",
       "ipa": {
-        "uk": "/ˈkeəfl/",
-        "us": "/ˈkerfl/"
+        "uk": "/ˈkeəfəl/",
+        "us": "/ˈkerfəl/"
       },
       "audio": {
         "uk": null,
@@ -206,8 +206,8 @@
       "reason": "古旧用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-29",
   "relatedPhrases": [
     "w:be-careful"
   ]

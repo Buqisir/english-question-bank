@@ -12,7 +12,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ʃeə(r)/",
+    "uk": "/ʃeə/",
     "us": "/ʃer/"
   },
   "audio": {
@@ -23,7 +23,7 @@
     {
       "pronunciationId": "w:share#p-main",
       "ipa": {
-        "uk": "/ʃeə(r)/",
+        "uk": "/ʃeə/",
         "us": "/ʃer/"
       },
       "audio": {
@@ -597,8 +597,8 @@
       "reason": "农业器具专门义"
     }
   ],
-  "version": 5,
-  "updatedAt": "2026-12-28",
+  "version": 6,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

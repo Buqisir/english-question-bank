@@ -11,7 +11,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/stɔː(r)/",
+    "uk": "/stɔː/",
     "us": "/stɔːr/"
   },
   "audio": {
@@ -22,7 +22,7 @@
     {
       "pronunciationId": "w:store#p-main",
       "ipa": {
-        "uk": "/stɔː(r)/",
+        "uk": "/stɔː/",
         "us": "/stɔːr/"
       },
       "audio": {
@@ -251,8 +251,8 @@
       "reason": "农业或计算机专义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

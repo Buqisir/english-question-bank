@@ -11,7 +11,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈtreʒə(r)/",
+    "uk": "/ˈtreʒə/",
     "us": "/ˈtreʒər/"
   },
   "audio": {
@@ -22,7 +22,7 @@
     {
       "pronunciationId": "w:treasure#p-main",
       "ipa": {
-        "uk": "/ˈtreʒə(r)/",
+        "uk": "/ˈtreʒə/",
         "us": "/ˈtreʒər/"
       },
       "audio": {
@@ -246,6 +246,6 @@
       "reason": "专名或过时用法"
     }
   ],
-  "version": 5,
-  "updatedAt": "2026-12-28"
+  "version": 6,
+  "updatedAt": "2026-12-29"
 }

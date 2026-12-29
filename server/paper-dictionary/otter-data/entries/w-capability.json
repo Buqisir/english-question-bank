@@ -21,7 +21,7 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/ˌkeɪpəˈbɪlɪti/",
+    "uk": "/ˌkeɪpəˈbɪləti/",
     "us": "/ˌkeɪpəˈbɪləti/"
   },
   "audio": {
@@ -32,7 +32,7 @@
     {
       "pronunciationId": "w:capability#p-main",
       "ipa": {
-        "uk": "/ˌkeɪpəˈbɪlɪti/",
+        "uk": "/ˌkeɪpəˈbɪləti/",
         "us": "/ˌkeɪpəˈbɪləti/"
       },
       "ipaSource": "离线词典",
@@ -111,6 +111,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

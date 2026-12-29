@@ -21,14 +21,27 @@
   },
   "variants": [],
   "ipa": {
-    "uk": null,
-    "us": null
+    "uk": "/ˌwaɪd ˈaɪd/",
+    "us": "/ˌwaɪd ˈaɪd/"
   },
   "audio": {
     "uk": null,
     "us": null
   },
-  "pronunciations": [],
+  "pronunciations": [
+    {
+      "pronunciationId": "w:wide-eyed#p-main",
+      "ipa": {
+        "uk": "/ˌwaɪd ˈaɪd/",
+        "us": "/ˌwaɪd ˈaɪd/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
   "forms": [],
   "counts": {
     "gaokao": 0,
@@ -43,7 +56,7 @@
       "senseId": "w:wide-eyed#s1",
       "pos": "adj.",
       "glossZh": "（因惊奇）睁大眼睛的",
-      "pronunciationId": null,
+      "pronunciationId": "w:wide-eyed#p-main",
       "origin": "dictionary",
       "counts": {
         "gaokao": 0,
@@ -93,7 +106,7 @@
       "senseId": "w:wide-eyed#s2",
       "pos": "adj.",
       "glossZh": "天真的",
-      "pronunciationId": null,
+      "pronunciationId": "w:wide-eyed#p-main",
       "origin": "dictionary",
       "counts": {
         "gaokao": 0,
@@ -104,6 +117,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

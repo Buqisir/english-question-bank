@@ -6,8 +6,8 @@
   "indexTier": "opaque",
   "variants": [],
   "ipa": {
-    "uk": "/ˈnəʊtəbl/",
-    "us": "/ˈnoʊtəbl/"
+    "uk": "/ˈnəʊtəbəl/",
+    "us": "/ˈnoʊtəbəl/"
   },
   "audio": {
     "uk": null,
@@ -17,8 +17,8 @@
     {
       "pronunciationId": "w:notable#p-main",
       "ipa": {
-        "uk": "/ˈnəʊtəbl/",
-        "us": "/ˈnoʊtəbl/"
+        "uk": "/ˈnəʊtəbəl/",
+        "us": "/ˈnoʊtəbəl/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -89,6 +89,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

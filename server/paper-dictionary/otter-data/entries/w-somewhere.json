@@ -11,7 +11,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈsʌmweə(r)/",
+    "uk": "/ˈsʌmweə/",
     "us": "/ˈsʌmwer/"
   },
   "audio": {
@@ -22,7 +22,7 @@
     {
       "pronunciationId": "w:somewhere#p-main",
       "ipa": {
-        "uk": "/ˈsʌmweə(r)/",
+        "uk": "/ˈsʌmweə/",
         "us": "/ˈsʌmwer/"
       },
       "audio": {
@@ -244,8 +244,8 @@
       "reason": "非通用的人群称呼"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-26",
+  "version": 5,
+  "updatedAt": "2026-12-29",
   "relatedPhrases": [
     "w:somewhere-else"
   ]

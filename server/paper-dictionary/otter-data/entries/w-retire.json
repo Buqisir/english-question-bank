@@ -8,7 +8,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/rɪˈtaɪə(r)/",
+    "uk": "/rɪˈtaɪə/",
     "us": "/rɪˈtaɪər/"
   },
   "audio": {
@@ -19,7 +19,7 @@
     {
       "pronunciationId": "w:retire#p-main",
       "ipa": {
-        "uk": "/rɪˈtaɪə(r)/",
+        "uk": "/rɪˈtaɪə/",
         "us": "/rɪˈtaɪər/"
       },
       "audio": {
@@ -300,6 +300,6 @@
       "reason": "另用 re-tire"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-28"
+  "version": 5,
+  "updatedAt": "2026-12-29"
 }

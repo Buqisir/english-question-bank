@@ -6,8 +6,8 @@
   "indexTier": "opaque",
   "variants": [],
   "ipa": {
-    "uk": "/ˈhʌniːˌmuːn/",
-    "us": "/ˈhʌniːˌmuːn/"
+    "uk": "/ˈhʌniːmuːn/",
+    "us": "/ˈhʌniːmuːn/"
   },
   "audio": {
     "uk": null,
@@ -17,8 +17,8 @@
     {
       "pronunciationId": "w:honeymoon#p-main",
       "ipa": {
-        "uk": "/ˈhʌniːˌmuːn/",
-        "us": "/ˈhʌniːˌmuːn/"
+        "uk": "/ˈhʌniːmuːn/",
+        "us": "/ˈhʌniːmuːn/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -96,6 +96,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 3,
-  "updatedAt": "2026-12-28"
+  "version": 4,
+  "updatedAt": "2026-12-29"
 }

@@ -12,8 +12,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈænɪml/",
-    "us": "/ˈænɪml/"
+    "uk": "/ˈænɪməl/",
+    "us": "/ˈænɪməl/"
   },
   "audio": {
     "uk": null,
@@ -23,8 +23,8 @@
     {
       "pronunciationId": "w:animal#p-main",
       "ipa": {
-        "uk": "/ˈænɪml/",
-        "us": "/ˈænɪml/"
+        "uk": "/ˈænɪməl/",
+        "us": "/ˈænɪməl/"
       },
       "audio": {
         "uk": null,
@@ -134,8 +134,8 @@
       "reason": "比喻性称谓，本批语料缺少用例"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25",
+  "version": 3,
+  "updatedAt": "2026-12-29",
   "relatedPhrases": [
     "w:put-an-animal-to-sleep"
   ]

@@ -12,7 +12,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈɑːnsə(r)/",
+    "uk": "/ˈɑːnsə/",
     "us": "/ˈænsər/"
   },
   "audio": {
@@ -23,7 +23,7 @@
     {
       "pronunciationId": "w:answer#p-main",
       "ipa": {
-        "uk": "/ˈɑːnsə(r)/",
+        "uk": "/ˈɑːnsə/",
         "us": "/ˈænsər/"
       },
       "audio": {
@@ -263,8 +263,8 @@
       "reason": "法律专门义"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-23",
+  "version": 5,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

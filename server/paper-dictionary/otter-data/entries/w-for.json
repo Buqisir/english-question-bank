@@ -12,7 +12,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/fɔː(r)/",
+    "uk": "/fɔː/",
     "us": "/fɔːr/"
   },
   "audio": {
@@ -23,7 +23,7 @@
     {
       "pronunciationId": "w:for#p-main",
       "ipa": {
-        "uk": "/fɔː(r)/",
+        "uk": "/fɔː/",
         "us": "/fɔːr/"
       },
       "audio": {
@@ -35,7 +35,7 @@
     {
       "pronunciationId": "w:for#p-weak",
       "ipa": {
-        "uk": "/fə(r)/",
+        "uk": "/fə/",
         "us": "/fər/"
       },
       "audio": {
@@ -1131,8 +1131,8 @@
       "reason": "组织缩写 FOR"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25",
+  "version": 3,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

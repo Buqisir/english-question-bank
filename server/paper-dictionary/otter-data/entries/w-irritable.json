@@ -6,8 +6,8 @@
   "indexTier": "offSyllabus",
   "variants": [],
   "ipa": {
-    "uk": "/ˈɪrɪtəbl/",
-    "us": "/ˈɪrɪtəbl/"
+    "uk": "/ˈɪrɪtəbəl/",
+    "us": "/ˈɪrɪtəbəl/"
   },
   "audio": {
     "uk": null,
@@ -17,8 +17,8 @@
     {
       "pronunciationId": "w:irritable#p-main",
       "ipa": {
-        "uk": "/ˈɪrɪtəbl/",
-        "us": "/ˈɪrɪtəbl/"
+        "uk": "/ˈɪrɪtəbəl/",
+        "us": "/ˈɪrɪtəbəl/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -71,6 +71,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

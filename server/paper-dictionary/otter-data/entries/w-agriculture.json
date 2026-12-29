@@ -8,7 +8,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈæɡrɪkʌltʃə(r)/",
+    "uk": "/ˈæɡrɪkʌltʃə/",
     "us": "/ˈæɡrɪkʌltʃər/"
   },
   "audio": {
@@ -19,7 +19,7 @@
     {
       "pronunciationId": "w:agriculture#p-main",
       "ipa": {
-        "uk": "/ˈæɡrɪkʌltʃə(r)/",
+        "uk": "/ˈæɡrɪkʌltʃə/",
         "us": "/ˈæɡrɪkʌltʃər/"
       },
       "audio": {
@@ -119,6 +119,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

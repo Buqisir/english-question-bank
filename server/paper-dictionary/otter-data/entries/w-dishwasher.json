@@ -6,8 +6,8 @@
   "indexTier": "opaque",
   "variants": [],
   "ipa": {
-    "uk": "/ˈdɪʃˌwɒʃə/",
-    "us": "/ˈdɪʃˌwɑːʃər/"
+    "uk": "/ˈdɪʃwɒʃə/",
+    "us": "/ˈdɪʃwɑːʃər/"
   },
   "audio": {
     "uk": null,
@@ -17,8 +17,8 @@
     {
       "pronunciationId": "w:dishwasher#p-main",
       "ipa": {
-        "uk": "/ˈdɪʃˌwɒʃə/",
-        "us": "/ˈdɪʃˌwɑːʃər/"
+        "uk": "/ˈdɪʃwɒʃə/",
+        "us": "/ˈdɪʃwɑːʃər/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -96,6 +96,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

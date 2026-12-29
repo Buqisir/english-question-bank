@@ -7,8 +7,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈpʌzl/",
-    "us": "/ˈpʌzl/"
+    "uk": "/ˈpʌzəl/",
+    "us": "/ˈpʌzəl/"
   },
   "audio": {
     "uk": null,
@@ -18,8 +18,8 @@
     {
       "pronunciationId": "w:puzzle#p-main",
       "ipa": {
-        "uk": "/ˈpʌzl/",
-        "us": "/ˈpʌzl/"
+        "uk": "/ˈpʌzəl/",
+        "us": "/ˈpʌzəl/"
       },
       "audio": {
         "uk": null,
@@ -437,8 +437,8 @@
       "reason": "少见旧义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false
 }

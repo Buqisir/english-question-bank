@@ -8,7 +8,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈləʊə(r)/",
+    "uk": "/ˈləʊə/",
     "us": "/ˈloʊər/"
   },
   "audio": {
@@ -19,7 +19,7 @@
     {
       "pronunciationId": "w:lower#p-main",
       "ipa": {
-        "uk": "/ˈləʊə(r)/",
+        "uk": "/ˈləʊə/",
         "us": "/ˈloʊər/"
       },
       "audio": {
@@ -349,6 +349,6 @@
       "reason": "专门用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

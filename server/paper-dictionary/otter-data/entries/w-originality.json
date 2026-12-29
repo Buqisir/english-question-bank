@@ -21,8 +21,8 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/əˌrɪdʒɪˈnælɪti/",
-    "us": "/əˌrɪdʒɪˈnælɪti/"
+    "uk": "/əˌrɪdʒɪˈnæləti/",
+    "us": "/əˌrɪdʒɪˈnæləti/"
   },
   "audio": {
     "uk": null,
@@ -32,8 +32,8 @@
     {
       "pronunciationId": "w:originality#p-main",
       "ipa": {
-        "uk": "/əˌrɪdʒɪˈnælɪti/",
-        "us": "/əˌrɪdʒɪˈnælɪti/"
+        "uk": "/əˌrɪdʒɪˈnæləti/",
+        "us": "/əˌrɪdʒɪˈnæləti/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -104,6 +104,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

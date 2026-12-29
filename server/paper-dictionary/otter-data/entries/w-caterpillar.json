@@ -6,8 +6,8 @@
   "indexTier": "offSyllabus",
   "variants": [],
   "ipa": {
-    "uk": "/ˈkætəˌpɪlə/",
-    "us": "/ˈkætərˌpɪlər/"
+    "uk": "/ˈkætəpɪlə/",
+    "us": "/ˈkætərpɪlər/"
   },
   "audio": {
     "uk": null,
@@ -17,8 +17,8 @@
     {
       "pronunciationId": "w:caterpillar#p-main",
       "ipa": {
-        "uk": "/ˈkætəˌpɪlə/",
-        "us": "/ˈkætərˌpɪlər/"
+        "uk": "/ˈkætəpɪlə/",
+        "us": "/ˈkætərpɪlər/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -96,6 +96,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

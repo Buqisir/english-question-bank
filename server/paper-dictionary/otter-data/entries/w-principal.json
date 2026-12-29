@@ -7,8 +7,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈprɪnsəpl/",
-    "us": "/ˈprɪnsəpl/"
+    "uk": "/ˈprɪnsəpəl/",
+    "us": "/ˈprɪnsəpəl/"
   },
   "audio": {
     "uk": null,
@@ -18,8 +18,8 @@
     {
       "pronunciationId": "w:principal#p-main",
       "ipa": {
-        "uk": "/ˈprɪnsəpl/",
-        "us": "/ˈprɪnsəpl/"
+        "uk": "/ˈprɪnsəpəl/",
+        "us": "/ˈprɪnsəpəl/"
       },
       "audio": {
         "uk": null,
@@ -223,6 +223,6 @@
       "reason": "属于近形词 principle"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

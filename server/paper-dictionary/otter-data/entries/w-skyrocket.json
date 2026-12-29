@@ -21,8 +21,8 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/ˈskaɪˌrɒkɪt/",
-    "us": "/ˈskaɪˌrɑːkɪt/"
+    "uk": "/ˈskaɪrɒkɪt/",
+    "us": "/ˈskaɪrɑːkɪt/"
   },
   "audio": {
     "uk": null,
@@ -32,8 +32,8 @@
     {
       "pronunciationId": "w:skyrocket#p-main",
       "ipa": {
-        "uk": "/ˈskaɪˌrɒkɪt/",
-        "us": "/ˈskaɪˌrɑːkɪt/"
+        "uk": "/ˈskaɪrɒkɪt/",
+        "us": "/ˈskaɪrɑːkɪt/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -126,6 +126,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

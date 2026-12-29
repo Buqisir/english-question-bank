@@ -12,7 +12,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/kɑː(r)/",
+    "uk": "/kɑː/",
     "us": "/kɑːr/"
   },
   "audio": {
@@ -23,7 +23,7 @@
     {
       "pronunciationId": "w:car#p-main",
       "ipa": {
-        "uk": "/kɑː(r)/",
+        "uk": "/kɑː/",
         "us": "/kɑːr/"
       },
       "audio": {
@@ -219,6 +219,6 @@
       "reason": "专业术语或缩写"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

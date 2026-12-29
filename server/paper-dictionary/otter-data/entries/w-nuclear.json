@@ -8,7 +8,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈnjuːkliə(r)/",
+    "uk": "/ˈnjuːkliə/",
     "us": "/ˈnuːkliər/"
   },
   "audio": {
@@ -19,7 +19,7 @@
     {
       "pronunciationId": "w:nuclear#p-main",
       "ipa": {
-        "uk": "/ˈnjuːkliə(r)/",
+        "uk": "/ˈnjuːkliə/",
         "us": "/ˈnuːkliər/"
       },
       "audio": {
@@ -210,8 +210,8 @@
       "reason": "罕见引申"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-29",
   "relatedPhrases": [
     "w:go-nuclear"
   ]

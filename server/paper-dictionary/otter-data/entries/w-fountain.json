@@ -9,7 +9,7 @@
   "variants": [],
   "ipa": {
     "uk": "/ˈfaʊntən/",
-    "us": "/ˈfaʊntn/"
+    "us": "/ˈfaʊntən/"
   },
   "audio": {
     "uk": null,
@@ -20,7 +20,7 @@
       "pronunciationId": "w:fountain#p-main",
       "ipa": {
         "uk": "/ˈfaʊntən/",
-        "us": "/ˈfaʊntn/"
+        "us": "/ˈfaʊntən/"
       },
       "audio": {
         "uk": null,
@@ -210,8 +210,8 @@
       "reason": "表演专门义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false
 }

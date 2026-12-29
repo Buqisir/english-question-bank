@@ -11,7 +11,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/wɒtˈevə(r)/",
+    "uk": "/wɒtˈevə/",
     "us": "/wɑːtˈevər/"
   },
   "audio": {
@@ -22,7 +22,7 @@
     {
       "pronunciationId": "w:whatever#p-main",
       "ipa": {
-        "uk": "/wɒtˈevə(r)/",
+        "uk": "/wɒtˈevə/",
         "us": "/wɑːtˈevər/"
       },
       "audio": {
@@ -219,8 +219,8 @@
       "reason": "g8 为混用，惯用 whenever necessary 或 whatever is necessary，视原意而定"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

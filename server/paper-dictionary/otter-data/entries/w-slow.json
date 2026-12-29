@@ -13,7 +13,7 @@
   "variants": [],
   "ipa": {
     "uk": "/sləʊ/",
-    "us": "/sləʊ/"
+    "us": "/sloʊ/"
   },
   "audio": {
     "uk": null,
@@ -24,7 +24,7 @@
       "pronunciationId": "w:slow#p-main",
       "ipa": {
         "uk": "/sləʊ/",
-        "us": "/sləʊ/"
+        "us": "/sloʊ/"
       },
       "audio": {
         "uk": null,
@@ -408,8 +408,8 @@
       "reason": "少见名词用法"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-28",
+  "version": 5,
+  "updatedAt": "2026-12-29",
   "relatedPhrases": [
     "w:slow-down"
   ]

@@ -25,8 +25,8 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/ˈʌpˌkʌmɪŋ/",
-    "us": "/ˈʌpˌkʌmɪŋ/"
+    "uk": "/ˈʌpkʌmɪŋ/",
+    "us": "/ˈʌpkʌmɪŋ/"
   },
   "audio": {
     "uk": null,
@@ -36,8 +36,8 @@
     {
       "pronunciationId": "w:upcoming#p-main",
       "ipa": {
-        "uk": "/ˈʌpˌkʌmɪŋ/",
-        "us": "/ˈʌpˌkʌmɪŋ/"
+        "uk": "/ˈʌpkʌmɪŋ/",
+        "us": "/ˈʌpkʌmɪŋ/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -111,6 +111,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

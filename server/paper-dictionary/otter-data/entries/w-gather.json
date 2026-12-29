@@ -8,7 +8,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈɡæðə(r)/",
+    "uk": "/ˈɡæðə/",
     "us": "/ˈɡæðər/"
   },
   "audio": {
@@ -19,7 +19,7 @@
     {
       "pronunciationId": "w:gather#p-main",
       "ipa": {
-        "uk": "/ˈɡæðə(r)/",
+        "uk": "/ˈɡæðə/",
         "us": "/ˈɡæðər/"
       },
       "audio": {
@@ -344,8 +344,8 @@
       "reason": "机械术语"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-29",
   "relatedPhrases": [
     "w:gather-up"
   ]

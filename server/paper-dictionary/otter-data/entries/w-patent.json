@@ -8,8 +8,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈpeɪtnt/",
-    "us": "/ˈpætnt/"
+    "uk": "/ˈpeɪtənt/",
+    "us": "/ˈpætənt/"
   },
   "audio": {
     "uk": null,
@@ -19,8 +19,8 @@
     {
       "pronunciationId": "w:patent#p-main",
       "ipa": {
-        "uk": "/ˈpeɪtnt/",
-        "us": "/ˈpætnt/"
+        "uk": "/ˈpeɪtənt/",
+        "us": "/ˈpætənt/"
       },
       "audio": {
         "uk": null,
@@ -174,6 +174,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

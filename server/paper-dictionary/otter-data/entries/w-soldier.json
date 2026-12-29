@@ -11,8 +11,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈsəʊldʒə(r)/",
-    "us": "/ˈsəʊldʒər/"
+    "uk": "/ˈsəʊldʒə/",
+    "us": "/ˈsoʊldʒər/"
   },
   "audio": {
     "uk": null,
@@ -22,8 +22,8 @@
     {
       "pronunciationId": "w:soldier#p-main",
       "ipa": {
-        "uk": "/ˈsəʊldʒə(r)/",
-        "us": "/ˈsəʊldʒər/"
+        "uk": "/ˈsəʊldʒə/",
+        "us": "/ˈsoʊldʒər/"
       },
       "audio": {
         "uk": null,
@@ -127,8 +127,8 @@
       "reason": "专名、专物名称或行业词"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

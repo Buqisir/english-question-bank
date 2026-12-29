@@ -12,8 +12,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈteɪbl/",
-    "us": "/ˈteɪbl/"
+    "uk": "/ˈteɪbəl/",
+    "us": "/ˈteɪbəl/"
   },
   "audio": {
     "uk": null,
@@ -23,8 +23,8 @@
     {
       "pronunciationId": "w:table#p-main",
       "ipa": {
-        "uk": "/ˈteɪbl/",
-        "us": "/ˈteɪbl/"
+        "uk": "/ˈteɪbəl/",
+        "us": "/ˈteɪbəl/"
       },
       "audio": {
         "uk": null,
@@ -240,8 +240,8 @@
       "reason": "行业专义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

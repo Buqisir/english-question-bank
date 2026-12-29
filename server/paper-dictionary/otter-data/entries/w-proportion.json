@@ -7,8 +7,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/prəˈpɔːʃn/",
-    "us": "/prəˈpɔːrʃn/"
+    "uk": "/prəˈpɔːʃən/",
+    "us": "/prəˈpɔːrʃən/"
   },
   "audio": {
     "uk": null,
@@ -18,8 +18,8 @@
     {
       "pronunciationId": "w:proportion#p-main",
       "ipa": {
-        "uk": "/prəˈpɔːʃn/",
-        "us": "/prəˈpɔːrʃn/"
+        "uk": "/prəˈpɔːʃən/",
+        "us": "/prəˈpɔːrʃən/"
       },
       "audio": {
         "uk": null,
@@ -166,6 +166,6 @@
       "reason": "历史数学专门义"
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

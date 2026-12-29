@@ -12,8 +12,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈɒfn/",
-    "us": "/ˈɔːfn/"
+    "uk": "/ˈɒfən/",
+    "us": "/ˈɔːfən/"
   },
   "audio": {
     "uk": null,
@@ -23,8 +23,8 @@
     {
       "pronunciationId": "w:often#p-main",
       "ipa": {
-        "uk": "/ˈɒfn/",
-        "us": "/ˈɔːfn/"
+        "uk": "/ˈɒfən/",
+        "us": "/ˈɔːfən/"
       },
       "audio": {
         "uk": null,
@@ -141,8 +141,8 @@
     }
   ],
   "droppedSenses": [],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

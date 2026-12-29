@@ -21,8 +21,8 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/ˈmaɪndfl/",
-    "us": "/ˈmaɪndfl/"
+    "uk": "/ˈmaɪndfəl/",
+    "us": "/ˈmaɪndfəl/"
   },
   "audio": {
     "uk": null,
@@ -32,8 +32,8 @@
     {
       "pronunciationId": "w:mindful#p-main",
       "ipa": {
-        "uk": "/ˈmaɪndfl/",
-        "us": "/ˈmaɪndfl/"
+        "uk": "/ˈmaɪndfəl/",
+        "us": "/ˈmaɪndfəl/"
       },
       "ipaSource": "词根读音拼合（《牛津高阶》记音）",
       "audio": {
@@ -154,6 +154,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 4,
-  "updatedAt": "2026-12-28"
+  "version": 5,
+  "updatedAt": "2026-12-29"
 }

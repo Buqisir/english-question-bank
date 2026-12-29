@@ -8,7 +8,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈleðə(r)/",
+    "uk": "/ˈleðə/",
     "us": "/ˈleðər/"
   },
   "audio": {
@@ -19,7 +19,7 @@
     {
       "pronunciationId": "w:leather#p-main",
       "ipa": {
-        "uk": "/ˈleðə(r)/",
+        "uk": "/ˈleðə/",
         "us": "/ˈleðər/"
       },
       "audio": {
@@ -124,6 +124,6 @@
       "reason": "俚语或专业用法"
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

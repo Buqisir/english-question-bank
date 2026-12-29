@@ -8,7 +8,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/rɪˈfɜː(r)/",
+    "uk": "/rɪˈfɜː/",
     "us": "/rɪˈfɜːr/"
   },
   "audio": {
@@ -19,7 +19,7 @@
     {
       "pronunciationId": "w:refer#p-main",
       "ipa": {
-        "uk": "/rɪˈfɜː(r)/",
+        "uk": "/rɪˈfɜː/",
         "us": "/rɪˈfɜːr/"
       },
       "audio": {
@@ -183,8 +183,8 @@
       "reason": "计算机术语"
     }
   ],
-  "version": 7,
-  "updatedAt": "2026-12-28",
+  "version": 8,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

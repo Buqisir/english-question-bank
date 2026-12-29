@@ -8,8 +8,8 @@
     "back-up"
   ],
   "ipa": {
-    "uk": "/ˈbækˌʌp/",
-    "us": "/ˈbækˌʌp/"
+    "uk": "/ˈbækʌp/",
+    "us": "/ˈbækʌp/"
   },
   "audio": {
     "uk": null,
@@ -19,8 +19,8 @@
     {
       "pronunciationId": "w:backup#p-main",
       "ipa": {
-        "uk": "/ˈbækˌʌp/",
-        "us": "/ˈbækˌʌp/"
+        "uk": "/ˈbækʌp/",
+        "us": "/ˈbækʌp/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -154,6 +154,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

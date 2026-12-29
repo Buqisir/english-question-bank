@@ -11,7 +11,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/peə(r)/",
+    "uk": "/peə/",
     "us": "/per/"
   },
   "audio": {
@@ -22,7 +22,7 @@
     {
       "pronunciationId": "w:pear#p-main",
       "ipa": {
-        "uk": "/peə(r)/",
+        "uk": "/peə/",
         "us": "/per/"
       },
       "audio": {
@@ -124,6 +124,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

@@ -30,8 +30,9 @@ import { readMatchEntries } from '../../../server/paper-dictionary/otterIndexer.
 import { findContestedForms, findHomographs } from '../../../server/paper-dictionary/sharedForms.mjs'
 import { createStrayClassifier, knownWordForms } from '../../../shared/paper-dictionary/strayWord.mjs'
 import { isStandardSearchForm } from '../../../server/paper-dictionary/store.mjs'
+import { houseIpa } from '../../../shared/paper-dictionary/ipaNotation.mjs'
 import { withdrawCovered } from './withdraw-covered.mjs'
-import { lintPromotedEntry, senseLedgerProblems, sensePairProblems } from './entry-lint.mjs'
+import { ipaProblems, lintPromotedEntry, senseLedgerProblems, sensePairProblems } from './entry-lint.mjs'
 
 const rootDir = path.resolve(import.meta.dirname, '../../..')
 const args = process.argv.slice(2)
@@ -120,7 +121,7 @@ function compoundIpa(word, row) {
   return { uk: build('uk'), us: build('us') }
 }
 // 词根读音 + 不移重音的后缀（-ly/-ness/-ment/-ful/-less）、un-：按词根词条的《牛津》读音拼，和词典里其他词一个写法。
-const SUFFIX_IPA = { ly: 'li', ness: 'nəs', ment: 'mənt', ful: 'fl', less: 'ləs', er: ['ə', 'ər'] }
+const SUFFIX_IPA = { ly: 'li', ness: 'nəs', ment: 'mənt', ful: 'fəl', less: 'ləs', er: ['ə', 'ər'] }
 function composedIpa(row) {
   if (!row.base || !row.parts) return null
   const parts = row.parts
@@ -303,6 +304,8 @@ function buildEntry(word) {
       return !/[ˈˌ]/u.test(head) && body.includes('ˈ') && (head.match(/[aeiouæɑɒɔʊʌɪəɜ]+/gu) ?? []).length >= 2 && !/^[^aeiouæɑɒɔʊʌɪəɜ]*ə/u.test(head) ? `/ˌ${body}/` : ipa }
     p.ipa = { uk: p.ipa.uk && secondary(nonRhotic(p.ipa.uk.replace(/oʊ/gu, 'əʊ'))), us: p.ipa.us && secondary(p.ipa.us.replace(/əʊ/gu, 'oʊ').replace(/ɒː?/gu, 'ɑː')) }
   }
+  // 写法统一成全词典那一套（人工核定的也过一遍）。
+  for (const p of pronunciations) p.ipa = { uk: houseIpa(p.ipa.uk, 'uk', word), us: houseIpa(p.ipa.us, 'us', word) }
   const mainPronunciation = pronunciations[0]?.pronunciationId ?? null
 
   const forms = new Map()
@@ -382,7 +385,7 @@ for (const word of words) {
   if (skip) { (report.skipped[skip] ??= []).push(word); continue }
   report.written.push(word)
   // 共性检查（entry-lint.mjs）：读音乱码/截断、美音缺卷舌、怪比较级、同词性义项对没登记区别。先把整批查完，全过再写。
-  const lint = [...lintPromotedEntry(entry, { senseOrder: sideFile('promotion-sense-order.json').words }), ...sensePairProblems(entry, sideFile('promotion-sense-pairs.json'))]
+  const lint = [...lintPromotedEntry(entry, { senseOrder: sideFile('promotion-sense-order.json').words }), ...ipaProblems(entry, sideFile('ipa-accent-differences.json').words), ...sensePairProblems(entry, sideFile('promotion-sense-pairs.json'))]
   for (const problem of lint) (report.lint ??= []).push(`${word} ${problem.rule} ${problem.detail}`)
   built.set(entry.entryId, entry)
 }

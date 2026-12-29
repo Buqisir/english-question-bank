@@ -10,8 +10,8 @@
     "organization"
   ],
   "ipa": {
-    "uk": "/ˌɔːɡənaɪˈzeɪʃn/",
-    "us": "/ˌɔːrɡənəˈzeɪʃn/"
+    "uk": "/ˌɔːɡənaɪˈzeɪʃən/",
+    "us": "/ˌɔːrɡənəˈzeɪʃən/"
   },
   "audio": {
     "uk": null,
@@ -21,8 +21,8 @@
     {
       "pronunciationId": "w:organisation#p-main",
       "ipa": {
-        "uk": "/ˌɔːɡənaɪˈzeɪʃn/",
-        "us": "/ˌɔːrɡənəˈzeɪʃn/"
+        "uk": "/ˌɔːɡənaɪˈzeɪʃən/",
+        "us": "/ˌɔːrɡənəˈzeɪʃən/"
       },
       "audio": {
         "uk": null,
@@ -194,6 +194,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

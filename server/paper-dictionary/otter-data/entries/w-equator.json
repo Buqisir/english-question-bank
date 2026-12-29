@@ -8,7 +8,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ɪˈkweɪtə(r)/",
+    "uk": "/ɪˈkweɪtə/",
     "us": "/ɪˈkweɪtər/"
   },
   "audio": {
@@ -19,7 +19,7 @@
     {
       "pronunciationId": "w:equator#p-main",
       "ipa": {
-        "uk": "/ɪˈkweɪtə(r)/",
+        "uk": "/ɪˈkweɪtə/",
         "us": "/ɪˈkweɪtər/"
       },
       "audio": {
@@ -107,6 +107,6 @@
       "reason": "天文学专门用法"
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

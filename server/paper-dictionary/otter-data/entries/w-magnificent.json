@@ -7,8 +7,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/mæɡˈnɪfɪsnt/",
-    "us": "/mæɡˈnɪfɪsnt/"
+    "uk": "/mæɡˈnɪfɪsənt/",
+    "us": "/mæɡˈnɪfɪsənt/"
   },
   "audio": {
     "uk": null,
@@ -18,8 +18,8 @@
     {
       "pronunciationId": "w:magnificent#p-main",
       "ipa": {
-        "uk": "/mæɡˈnɪfɪsnt/",
-        "us": "/mæɡˈnɪfɪsnt/"
+        "uk": "/mæɡˈnɪfɪsənt/",
+        "us": "/mæɡˈnɪfɪsənt/"
       },
       "audio": {
         "uk": null,
@@ -157,6 +157,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

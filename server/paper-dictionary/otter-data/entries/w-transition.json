@@ -7,8 +7,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/trænˈzɪʃn/",
-    "us": "/trænˈzɪʃn/"
+    "uk": "/trænˈzɪʃən/",
+    "us": "/trænˈzɪʃən/"
   },
   "audio": {
     "uk": null,
@@ -18,8 +18,8 @@
     {
       "pronunciationId": "w:transition#p-main",
       "ipa": {
-        "uk": "/trænˈzɪʃn/",
-        "us": "/trænˈzɪʃn/"
+        "uk": "/trænˈzɪʃən/",
+        "us": "/trænˈzɪʃən/"
       },
       "audio": {
         "uk": null,
@@ -211,6 +211,6 @@
       "reason": "专业义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

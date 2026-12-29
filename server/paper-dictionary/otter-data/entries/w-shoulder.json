@@ -11,8 +11,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈʃəʊldə(r)/",
-    "us": "/ˈʃəʊldər/"
+    "uk": "/ˈʃəʊldə/",
+    "us": "/ˈʃoʊldər/"
   },
   "audio": {
     "uk": null,
@@ -22,8 +22,8 @@
     {
       "pronunciationId": "w:shoulder#p-main",
       "ipa": {
-        "uk": "/ˈʃəʊldə(r)/",
-        "us": "/ˈʃəʊldər/"
+        "uk": "/ˈʃəʊldə/",
+        "us": "/ˈʃoʊldər/"
       },
       "audio": {
         "uk": null,
@@ -254,6 +254,6 @@
       "reason": "罕见俚语"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

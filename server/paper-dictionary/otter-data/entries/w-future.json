@@ -11,7 +11,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈfjuːtʃə(r)/",
+    "uk": "/ˈfjuːtʃə/",
     "us": "/ˈfjuːtʃər/"
   },
   "audio": {
@@ -22,7 +22,7 @@
     {
       "pronunciationId": "w:future#p-main",
       "ipa": {
-        "uk": "/ˈfjuːtʃə(r)/",
+        "uk": "/ˈfjuːtʃə/",
         "us": "/ˈfjuːtʃər/"
       },
       "audio": {
@@ -298,6 +298,6 @@
       "reason": "编程术语"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

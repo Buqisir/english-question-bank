@@ -6,8 +6,8 @@
   "indexTier": "offSyllabus",
   "variants": [],
   "ipa": {
-    "uk": "/ˌventɪˈleɪʃn/",
-    "us": "/ˌventɪˈleɪʃn/"
+    "uk": "/ˌventɪˈleɪʃən/",
+    "us": "/ˌventɪˈleɪʃən/"
   },
   "audio": {
     "uk": null,
@@ -17,8 +17,8 @@
     {
       "pronunciationId": "w:ventilation#p-main",
       "ipa": {
-        "uk": "/ˌventɪˈleɪʃn/",
-        "us": "/ˌventɪˈleɪʃn/"
+        "uk": "/ˌventɪˈleɪʃən/",
+        "us": "/ˌventɪˈleɪʃən/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -52,6 +52,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-23"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

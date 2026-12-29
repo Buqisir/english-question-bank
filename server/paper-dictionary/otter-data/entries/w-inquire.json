@@ -8,7 +8,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ɪnˈkwaɪə(r)/",
+    "uk": "/ɪnˈkwaɪə/",
     "us": "/ɪnˈkwaɪər/"
   },
   "audio": {
@@ -19,7 +19,7 @@
     {
       "pronunciationId": "w:inquire#p-main",
       "ipa": {
-        "uk": "/ɪnˈkwaɪə(r)/",
+        "uk": "/ɪnˈkwaɪə/",
         "us": "/ɪnˈkwaɪər/"
       },
       "audio": {
@@ -211,6 +211,6 @@
       "reason": "罕见旧义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

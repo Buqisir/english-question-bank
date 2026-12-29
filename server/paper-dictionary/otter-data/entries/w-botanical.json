@@ -8,8 +8,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/bəˈtænɪkl/",
-    "us": "/bəˈtænɪkl/"
+    "uk": "/bəˈtænɪkəl/",
+    "us": "/bəˈtænɪkəl/"
   },
   "audio": {
     "uk": null,
@@ -19,8 +19,8 @@
     {
       "pronunciationId": "w:botanical#p-main",
       "ipa": {
-        "uk": "/bəˈtænɪkl/",
-        "us": "/bəˈtænɪkl/"
+        "uk": "/bəˈtænɪkəl/",
+        "us": "/bəˈtænɪkəl/"
       },
       "audio": {
         "uk": null,
@@ -118,6 +118,6 @@
       "reason": "专指配方中植物成分的名词用法"
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

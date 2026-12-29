@@ -6,8 +6,8 @@
   "indexTier": "opaque",
   "variants": [],
   "ipa": {
-    "uk": "/ˌɪnəˈbɪlɪti/",
-    "us": "/ˌɪnəˈbɪlɪti/"
+    "uk": "/ˌɪnəˈbɪləti/",
+    "us": "/ˌɪnəˈbɪləti/"
   },
   "audio": {
     "uk": null,
@@ -17,8 +17,8 @@
     {
       "pronunciationId": "w:inability#p-main",
       "ipa": {
-        "uk": "/ˌɪnəˈbɪlɪti/",
-        "us": "/ˌɪnəˈbɪlɪti/"
+        "uk": "/ˌɪnəˈbɪləti/",
+        "us": "/ˌɪnəˈbɪləti/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -89,6 +89,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

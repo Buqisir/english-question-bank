@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // 把升词条的共性修补落到已提交的 indexTier 词条上（不重跑生成器，已上线的 1,446 批也覆盖到）：
-//   1. promotion-ipa-overrides.json 里有的词：只有一个读音时换成人工核定的那个；
+//   1. promotion-ipa-overrides.json 里有的词换成人工核定的读音（写 词#p-verb 的只换那一个读音；没有音标的词补上），
+//      课标主库词条也认；其余单词词条的音标统一写法（shared/paper-dictionary/ipaNotation.mjs）；
 //   2. -ed/-less/-ful/-ing 形容词去掉 -er/-est 词形（cheerfuller、uselesser）；
 //   3. promotion-sense-order.json 登记的义项显示顺序、改字、补折叠新义（senseId 不动）；课标主库词条也认这张表，
 //      新义 id 照 dict-update 的写法（#s-new-<摘要>）并登记 editorial-senses.json；
@@ -13,6 +14,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { editorialSense } from '../dict-update/annotations.mjs'
 import { extendSenseLedger, senseLedgerProblems } from './entry-lint.mjs'
+import { houseIpa } from '../../../shared/paper-dictionary/ipaNotation.mjs'
 import { withdrawCovered } from './withdraw-covered.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
@@ -30,26 +32,39 @@ const editorial = JSON.parse(editorialBefore)
 const seen = new Set()
 const addedSeen = new Set()
 const changed = []
+// 12-29 重核用的是开放发音资料，不是翻书；之前标着《牛津高阶》、这次没改值的保持原样。
+const HUMAN_IPA = '人工核定（比对开放发音资料，未逐条查《牛津高阶》）'
+const usedOverrides = new Set()
+function fixIpa(entry) {
+  const pronunciations = entry.pronunciations ??= []
+  if (!pronunciations.length && overrides[entry.headword]) {
+    const pronunciationId = `${entry.entryId}#p-main`
+    pronunciations.push({ pronunciationId, ipa: { uk: null, us: null }, ipaSource: HUMAN_IPA, audio: { uk: null, us: null } })
+    for (const sense of entry.senses) sense.pronunciationId ??= pronunciationId
+  }
+  for (const p of pronunciations) {
+    const own = `${entry.headword}#${p.pronunciationId.split('#')[1]}`
+    const key = overrides[own] ? own : pronunciations.length === 1 && overrides[entry.headword] ? entry.headword : null
+    const from = key ? overrides[key] : p.ipa
+    if (key) usedOverrides.add(key)
+    const next = { uk: houseIpa(from?.uk, 'uk', entry.headword) ?? null, us: houseIpa(from?.us, 'us', entry.headword) ?? null }
+    if (key && (next.uk !== p.ipa.uk || next.us !== p.ipa.us)) { p.ipaSource = HUMAN_IPA; delete p.needsCheck }
+    p.ipa = next
+  }
+  if (pronunciations.length && 'ipa' in entry) entry.ipa = { ...pronunciations[0].ipa }
+}
 for (const file of readdirSync(entriesDir).filter(name => name.startsWith('w-'))) {
   const full = path.join(entriesDir, file)
   const before = readFileSync(full, 'utf8')
   const entry = JSON.parse(before)
   const order = entry.kind === 'phrase' ? undefined : senseOrder[entry.headword]
   const added = additions[entry.entryId]
-  if (!entry.indexTier && !order && !added) continue
+  if (entry.kind !== 'phrase' || entry.pronunciations?.length) fixIpa(entry)
   if (order) seen.add(entry.headword)
   if (added) {
     addedSeen.add(entry.entryId)
     entry.variants = [...new Set([...entry.variants ?? [], ...added.variants ?? []])]
     for (const form of added.forms ?? []) if (!entry.forms.some(item => item.form === form.form)) entry.forms.push(form)
-  }
-  const fixed = entry.indexTier ? overrides[entry.headword] : undefined
-  if (fixed && entry.pronunciations?.length === 1) {
-    const p = entry.pronunciations[0]
-    p.ipa = { uk: fixed.uk, us: fixed.us }
-    p.ipaSource = '人工核定（《牛津高阶》记音）'
-    delete p.needsCheck
-    if (entry.ipa) entry.ipa = { uk: fixed.uk, us: fixed.us }
   }
   if (entry.indexTier && /(?:ed|less|ful|ing)$/u.test(entry.headword) && entry.forms) {
     entry.forms = entry.forms.filter(form => !form.tags?.some(tag => tag === 'comparative' || tag === 'superlative'))
@@ -86,14 +101,16 @@ for (const file of readdirSync(entriesDir).filter(name => name.startsWith('w-'))
     const front = (order.order ?? []).map(id => entry.senses.find(sense => sense.senseId === id) ?? (() => { throw new Error(`${entry.headword}: 没有义项 ${id}`) })())
     entry.senses = [...front, ...entry.senses.filter(sense => !front.includes(sense))]
   }
-  const after = `${JSON.stringify(entry, null, 2)}\n`
-  if (after !== before) {
+  // 比内容不比排版：手写成紧凑格式的词条不算改过。
+  if (JSON.stringify(entry) !== JSON.stringify(JSON.parse(before))) {
     entry.version = (entry.version ?? 1) + 1
     entry.updatedAt = new Date().toISOString().slice(0, 10)
     writeFileSync(full, `${JSON.stringify(entry, null, 2)}\n`)
     changed.push(entry.headword)
   }
 }
+const lostOverrides = Object.keys(overrides).filter(key => !usedOverrides.has(key))
+if (lostOverrides.length) throw new Error(`promotion-ipa-overrides.json 登记了没有词条的词：${lostOverrides.join('、')}`)
 const lostAdditions = Object.keys(additions).filter(id => !addedSeen.has(id))
 withdrawCovered(path.resolve(entriesDir, '..'), Object.values(additions).flatMap(({ variants = [], forms = [] }) => [...variants, ...forms.map(({ form }) => form)]))
 if (lostAdditions.length) throw new Error(`promotion-entry-additions.json 登记了没有的词条：${lostAdditions.join('、')}`)

@@ -21,8 +21,8 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/ˌʌnˈplezntli/",
-    "us": "/ˌʌnˈplezntli/"
+    "uk": "/ˌʌnˈplezəntli/",
+    "us": "/ˌʌnˈplezəntli/"
   },
   "audio": {
     "uk": null,
@@ -32,8 +32,8 @@
     {
       "pronunciationId": "w:unpleasantly#p-main",
       "ipa": {
-        "uk": "/ˌʌnˈplezntli/",
-        "us": "/ˌʌnˈplezntli/"
+        "uk": "/ˌʌnˈplezəntli/",
+        "us": "/ˌʌnˈplezəntli/"
       },
       "ipaSource": "词根读音拼合（《牛津高阶》记音）",
       "audio": {
@@ -67,6 +67,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

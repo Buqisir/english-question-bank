@@ -11,7 +11,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈmɑːstə(r)/",
+    "uk": "/ˈmɑːstə/",
     "us": "/ˈmæstər/"
   },
   "audio": {
@@ -22,7 +22,7 @@
     {
       "pronunciationId": "w:master#p-main",
       "ipa": {
-        "uk": "/ˈmɑːstə(r)/",
+        "uk": "/ˈmɑːstə/",
         "us": "/ˈmæstər/"
       },
       "audio": {
@@ -344,6 +344,6 @@
       "reason": "专门用法"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-27"
+  "version": 5,
+  "updatedAt": "2026-12-29"
 }

@@ -8,8 +8,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/əˈrɪdʒənl/",
-    "us": "/əˈrɪdʒənl/"
+    "uk": "/əˈrɪdʒənəl/",
+    "us": "/əˈrɪdʒənəl/"
   },
   "audio": {
     "uk": null,
@@ -19,8 +19,8 @@
     {
       "pronunciationId": "w:original#p-main",
       "ipa": {
-        "uk": "/əˈrɪdʒənl/",
-        "us": "/əˈrɪdʒənl/"
+        "uk": "/əˈrɪdʒənəl/",
+        "us": "/əˈrɪdʒənəl/"
       },
       "audio": {
         "uk": null,
@@ -321,6 +321,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

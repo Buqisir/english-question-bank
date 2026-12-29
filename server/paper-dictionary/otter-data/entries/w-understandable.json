@@ -21,8 +21,8 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/ˌʌndəˈstændəbl/",
-    "us": "/ˌʌndərˈstændəbl/"
+    "uk": "/ˌʌndəˈstændəbəl/",
+    "us": "/ˌʌndərˈstændəbəl/"
   },
   "audio": {
     "uk": null,
@@ -32,10 +32,10 @@
     {
       "pronunciationId": "w:understandable#p-main",
       "ipa": {
-        "uk": "/ˌʌndəˈstændəbl/",
-        "us": "/ˌʌndərˈstændəbl/"
+        "uk": "/ˌʌndəˈstændəbəl/",
+        "us": "/ˌʌndərˈstændəbəl/"
       },
-      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
       "audio": {
         "uk": null,
         "us": null
@@ -154,6 +154,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 5,
-  "updatedAt": "2026-12-28"
+  "version": 6,
+  "updatedAt": "2026-12-29"
 }

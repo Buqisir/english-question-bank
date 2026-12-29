@@ -6,8 +6,8 @@
   "indexTier": "opaque",
   "variants": [],
   "ipa": {
-    "uk": "/ˈɪnəˌveɪtə/",
-    "us": "/ˈɪnəˌveɪtər/"
+    "uk": "/ˈɪnəveɪtə/",
+    "us": "/ˈɪnəveɪtər/"
   },
   "audio": {
     "uk": null,
@@ -17,8 +17,8 @@
     {
       "pronunciationId": "w:innovator#p-main",
       "ipa": {
-        "uk": "/ˈɪnəˌveɪtə/",
-        "us": "/ˈɪnəˌveɪtər/"
+        "uk": "/ˈɪnəveɪtə/",
+        "us": "/ˈɪnəveɪtər/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -96,6 +96,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

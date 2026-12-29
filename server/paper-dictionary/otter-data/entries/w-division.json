@@ -8,8 +8,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/dɪˈvɪʒn/",
-    "us": "/dɪˈvɪʒn/"
+    "uk": "/dɪˈvɪʒən/",
+    "us": "/dɪˈvɪʒən/"
   },
   "audio": {
     "uk": null,
@@ -19,8 +19,8 @@
     {
       "pronunciationId": "w:division#p-main",
       "ipa": {
-        "uk": "/dɪˈvɪʒn/",
-        "us": "/dɪˈvɪʒn/"
+        "uk": "/dɪˈvɪʒən/",
+        "us": "/dɪˈvɪʒən/"
       },
       "audio": {
         "uk": null,
@@ -279,6 +279,6 @@
       "reason": "各领域专门用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

@@ -12,7 +12,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/jɪə(r)/",
+    "uk": "/jɪə/",
     "us": "/jɪr/"
   },
   "audio": {
@@ -23,7 +23,7 @@
     {
       "pronunciationId": "w:year#p-main",
       "ipa": {
-        "uk": "/jɪə(r)/",
+        "uk": "/jɪə/",
         "us": "/jɪr/"
       },
       "audio": {
@@ -213,8 +213,8 @@
       "reason": "同形拼写，并非本词义项"
     }
   ],
-  "version": 5,
-  "updatedAt": "2026-12-26",
+  "version": 6,
+  "updatedAt": "2026-12-29",
   "relatedPhrases": [
     "w:every-other-year"
   ]

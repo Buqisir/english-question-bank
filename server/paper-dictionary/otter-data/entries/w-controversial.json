@@ -7,8 +7,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˌkɒntrəˈvɜːʃl/",
-    "us": "/ˌkɑːntrəˈvɜːrʃl/"
+    "uk": "/ˌkɒntrəˈvɜːʃəl/",
+    "us": "/ˌkɑːntrəˈvɜːrʃəl/"
   },
   "audio": {
     "uk": null,
@@ -18,8 +18,8 @@
     {
       "pronunciationId": "w:controversial#p-main",
       "ipa": {
-        "uk": "/ˌkɒntrəˈvɜːʃl/",
-        "us": "/ˌkɑːntrəˈvɜːrʃl/"
+        "uk": "/ˌkɒntrəˈvɜːʃəl/",
+        "us": "/ˌkɑːntrəˈvɜːrʃəl/"
       },
       "audio": {
         "uk": null,
@@ -129,6 +129,6 @@
       "reason": "罕见偏义或名词义"
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

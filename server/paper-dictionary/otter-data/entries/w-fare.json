@@ -7,7 +7,7 @@
   "variants": [],
   "ipa": {
     "uk": "/feə/",
-    "us": "/feər/"
+    "us": "/fer/"
   },
   "audio": {
     "uk": null,
@@ -18,7 +18,7 @@
       "pronunciationId": "w:fare#p-main",
       "ipa": {
         "uk": "/feə/",
-        "us": "/feər/"
+        "us": "/fer/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -125,6 +125,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

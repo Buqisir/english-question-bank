@@ -21,8 +21,8 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/ˈkwɪkn/",
-    "us": "/ˈkwɪkn/"
+    "uk": "/kwɪkn/",
+    "us": "/kwɪkn/"
   },
   "audio": {
     "uk": null,
@@ -32,8 +32,8 @@
     {
       "pronunciationId": "w:quicken#p-main",
       "ipa": {
-        "uk": "/ˈkwɪkn/",
-        "us": "/ˈkwɪkn/"
+        "uk": "/kwɪkn/",
+        "us": "/kwɪkn/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -115,6 +115,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

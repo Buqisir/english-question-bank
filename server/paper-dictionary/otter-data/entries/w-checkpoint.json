@@ -21,8 +21,8 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/ˈtʃekˌpɔɪnt/",
-    "us": "/ˈtʃekˌpɔɪnt/"
+    "uk": "/ˈtʃekpɔɪnt/",
+    "us": "/ˈtʃekpɔɪnt/"
   },
   "audio": {
     "uk": null,
@@ -32,8 +32,8 @@
     {
       "pronunciationId": "w:checkpoint#p-main",
       "ipa": {
-        "uk": "/ˈtʃekˌpɔɪnt/",
-        "us": "/ˈtʃekˌpɔɪnt/"
+        "uk": "/ˈtʃekpɔɪnt/",
+        "us": "/ˈtʃekpɔɪnt/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -74,6 +74,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

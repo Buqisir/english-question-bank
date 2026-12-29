@@ -8,7 +8,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈætməsfɪə(r)/",
+    "uk": "/ˈætməsfɪə/",
     "us": "/ˈætməsfɪr/"
   },
   "audio": {
@@ -19,7 +19,7 @@
     {
       "pronunciationId": "w:atmosphere#p-main",
       "ipa": {
-        "uk": "/ˈætməsfɪə(r)/",
+        "uk": "/ˈætməsfɪə/",
         "us": "/ˈætməsfɪr/"
       },
       "audio": {
@@ -208,6 +208,6 @@
       "reason": "专业用法。"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

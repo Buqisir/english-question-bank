@@ -21,7 +21,7 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/ˌsensɪˈtɪvɪti/",
+    "uk": "/ˌsensɪˈtɪvəti/",
     "us": "/ˌsensəˈtɪvəti/"
   },
   "audio": {
@@ -32,7 +32,7 @@
     {
       "pronunciationId": "w:sensitivity#p-main",
       "ipa": {
-        "uk": "/ˌsensɪˈtɪvɪti/",
+        "uk": "/ˌsensɪˈtɪvəti/",
         "us": "/ˌsensəˈtɪvəti/"
       },
       "ipaSource": "离线词典",
@@ -111,6 +111,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

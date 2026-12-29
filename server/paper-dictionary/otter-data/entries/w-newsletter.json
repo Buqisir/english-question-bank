@@ -21,8 +21,8 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/ˈnjuːzˌletə/",
-    "us": "/ˈnuːzˌletər/"
+    "uk": "/ˈnjuːzletə/",
+    "us": "/ˈnuːzletər/"
   },
   "audio": {
     "uk": null,
@@ -32,8 +32,8 @@
     {
       "pronunciationId": "w:newsletter#p-main",
       "ipa": {
-        "uk": "/ˈnjuːzˌletə/",
-        "us": "/ˈnuːzˌletər/"
+        "uk": "/ˈnjuːzletə/",
+        "us": "/ˈnuːzletər/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -111,6 +111,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

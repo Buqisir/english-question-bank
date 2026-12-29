@@ -8,7 +8,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ɪnˈkaʊntə(r)/",
+    "uk": "/ɪnˈkaʊntə/",
     "us": "/ɪnˈkaʊntər/"
   },
   "audio": {
@@ -19,7 +19,7 @@
     {
       "pronunciationId": "w:encounter#p-main",
       "ipa": {
-        "uk": "/ɪnˈkaʊntə(r)/",
+        "uk": "/ɪnˈkaʊntə/",
         "us": "/ɪnˈkaʊntər/"
       },
       "audio": {
@@ -296,6 +296,6 @@
       "reason": "航天专用语"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

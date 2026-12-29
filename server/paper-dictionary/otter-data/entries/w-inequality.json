@@ -6,8 +6,8 @@
   "indexTier": "opaque",
   "variants": [],
   "ipa": {
-    "uk": "/ˌɪnɪˈkwɒlɪti/",
-    "us": "/ˌɪnɪˈkwɑːlɪti/"
+    "uk": "/ˌɪnɪˈkwɒləti/",
+    "us": "/ˌɪnɪˈkwɑːləti/"
   },
   "audio": {
     "uk": null,
@@ -17,8 +17,8 @@
     {
       "pronunciationId": "w:inequality#p-main",
       "ipa": {
-        "uk": "/ˌɪnɪˈkwɒlɪti/",
-        "us": "/ˌɪnɪˈkwɑːlɪti/"
+        "uk": "/ˌɪnɪˈkwɒləti/",
+        "us": "/ˌɪnɪˈkwɑːləti/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -109,6 +109,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

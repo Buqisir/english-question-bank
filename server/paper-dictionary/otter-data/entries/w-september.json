@@ -7,7 +7,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/sepˈtembə(r)/",
+    "uk": "/sepˈtembə/",
     "us": "/sepˈtembər/"
   },
   "audio": {
@@ -18,7 +18,7 @@
     {
       "pronunciationId": "w:september#p-main",
       "ipa": {
-        "uk": "/sepˈtembə(r)/",
+        "uk": "/sepˈtembə/",
         "us": "/sepˈtembər/"
       },
       "audio": {
@@ -116,6 +116,6 @@
       "reason": "神话专名"
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

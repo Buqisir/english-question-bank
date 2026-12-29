@@ -8,7 +8,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈedʒukeɪtə(r)/",
+    "uk": "/ˈedʒukeɪtə/",
     "us": "/ˈedʒukeɪtər/"
   },
   "audio": {
@@ -19,7 +19,7 @@
     {
       "pronunciationId": "w:educator#p-main",
       "ipa": {
-        "uk": "/ˈedʒukeɪtə(r)/",
+        "uk": "/ˈedʒukeɪtə/",
         "us": "/ˈedʒukeɪtər/"
       },
       "audio": {
@@ -119,6 +119,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

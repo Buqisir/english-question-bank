@@ -21,8 +21,8 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/ˌprezɪˈdenʃl/",
-    "us": "/ˌprezɪˈdenʃl/"
+    "uk": "/ˌprezɪˈdenʃəl/",
+    "us": "/ˌprezɪˈdenʃəl/"
   },
   "audio": {
     "uk": null,
@@ -32,8 +32,8 @@
     {
       "pronunciationId": "w:presidential#p-main",
       "ipa": {
-        "uk": "/ˌprezɪˈdenʃl/",
-        "us": "/ˌprezɪˈdenʃl/"
+        "uk": "/ˌprezɪˈdenʃəl/",
+        "us": "/ˌprezɪˈdenʃəl/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -67,6 +67,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-23"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

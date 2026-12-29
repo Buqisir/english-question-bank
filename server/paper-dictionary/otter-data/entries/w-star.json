@@ -12,7 +12,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/stɑː(r)/",
+    "uk": "/stɑː/",
     "us": "/stɑːr/"
   },
   "audio": {
@@ -23,7 +23,7 @@
     {
       "pronunciationId": "w:star#p-main",
       "ipa": {
-        "uk": "/stɑː(r)/",
+        "uk": "/stɑː/",
         "us": "/stɑːr/"
       },
       "audio": {
@@ -398,6 +398,6 @@
       "reason": "专名、缩写或专业义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-12-28"
+  "version": 4,
+  "updatedAt": "2026-12-29"
 }

@@ -8,8 +8,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈkæml/",
-    "us": "/ˈkæml/"
+    "uk": "/ˈkæməl/",
+    "us": "/ˈkæməl/"
   },
   "audio": {
     "uk": null,
@@ -19,8 +19,8 @@
     {
       "pronunciationId": "w:camel#p-main",
       "ipa": {
-        "uk": "/ˈkæml/",
-        "us": "/ˈkæml/"
+        "uk": "/ˈkæməl/",
+        "us": "/ˈkæməl/"
       },
       "audio": {
         "uk": null,
@@ -105,6 +105,6 @@
       "reason": "行业义、专名或冒犯义"
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

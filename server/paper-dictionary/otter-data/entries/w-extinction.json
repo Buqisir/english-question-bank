@@ -8,8 +8,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ɪkˈstɪŋkʃn/",
-    "us": "/ɪkˈstɪŋkʃn/"
+    "uk": "/ɪkˈstɪŋkʃən/",
+    "us": "/ɪkˈstɪŋkʃən/"
   },
   "audio": {
     "uk": null,
@@ -19,8 +19,8 @@
     {
       "pronunciationId": "w:extinction#p-main",
       "ipa": {
-        "uk": "/ɪkˈstɪŋkʃn/",
-        "us": "/ɪkˈstɪŋkʃn/"
+        "uk": "/ɪkˈstɪŋkʃən/",
+        "us": "/ɪkˈstɪŋkʃən/"
       },
       "audio": {
         "uk": null,
@@ -180,6 +180,6 @@
       "reason": "心理学术语"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

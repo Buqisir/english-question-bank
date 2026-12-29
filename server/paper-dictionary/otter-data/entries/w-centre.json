@@ -13,7 +13,7 @@
     "center"
   ],
   "ipa": {
-    "uk": "/ˈsentə(r)/",
+    "uk": "/ˈsentə/",
     "us": "/ˈsentər/"
   },
   "audio": {
@@ -24,7 +24,7 @@
     {
       "pronunciationId": "w:centre#p-main",
       "ipa": {
-        "uk": "/ˈsentə(r)/",
+        "uk": "/ˈsentə/",
         "us": "/ˈsentər/"
       },
       "audio": {
@@ -409,6 +409,6 @@
       "reason": "专业、运动或工具用法"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-26"
+  "version": 5,
+  "updatedAt": "2026-12-29"
 }

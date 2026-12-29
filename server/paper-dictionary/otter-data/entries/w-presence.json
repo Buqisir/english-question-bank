@@ -6,8 +6,8 @@
   "indexTier": "opaque",
   "variants": [],
   "ipa": {
-    "uk": "/ˈprezns/",
-    "us": "/ˈprezns/"
+    "uk": "/ˈprezəns/",
+    "us": "/ˈprezəns/"
   },
   "audio": {
     "uk": null,
@@ -17,8 +17,8 @@
     {
       "pronunciationId": "w:presence#p-main",
       "ipa": {
-        "uk": "/ˈprezns/",
-        "us": "/ˈprezns/"
+        "uk": "/ˈprezəns/",
+        "us": "/ˈprezəns/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -115,6 +115,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 3,
-  "updatedAt": "2026-12-28"
+  "version": 4,
+  "updatedAt": "2026-12-29"
 }

@@ -14,7 +14,7 @@
     "Mr."
   ],
   "ipa": {
-    "uk": "/ˈmɪstə(r)/",
+    "uk": "/ˈmɪstə/",
     "us": "/ˈmɪstər/"
   },
   "audio": {
@@ -25,7 +25,7 @@
     {
       "pronunciationId": "w:mr#p-main",
       "ipa": {
-        "uk": "/ˈmɪstə(r)/",
+        "uk": "/ˈmɪstə/",
         "us": "/ˈmɪstər/"
       },
       "audio": {
@@ -124,6 +124,6 @@
       "reason": "同形领域缩写"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

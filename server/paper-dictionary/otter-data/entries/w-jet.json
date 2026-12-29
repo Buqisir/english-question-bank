@@ -6,8 +6,8 @@
   "indexTier": "offSyllabus",
   "variants": [],
   "ipa": {
-    "uk": "/ˈdʒet/",
-    "us": "/ˈdʒet/"
+    "uk": "/dʒet/",
+    "us": "/dʒet/"
   },
   "audio": {
     "uk": null,
@@ -17,8 +17,8 @@
     {
       "pronunciationId": "w:jet#p-main",
       "ipa": {
-        "uk": "/ˈdʒet/",
-        "us": "/ˈdʒet/"
+        "uk": "/dʒet/",
+        "us": "/dʒet/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -109,6 +109,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

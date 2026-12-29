@@ -12,7 +12,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈrɪvə(r)/",
+    "uk": "/ˈrɪvə/",
     "us": "/ˈrɪvər/"
   },
   "audio": {
@@ -23,7 +23,7 @@
     {
       "pronunciationId": "w:river#p-main",
       "ipa": {
-        "uk": "/ˈrɪvə(r)/",
+        "uk": "/ˈrɪvə/",
         "us": "/ˈrɪvər/"
       },
       "audio": {
@@ -145,6 +145,6 @@
       "reason": "印刷专门义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

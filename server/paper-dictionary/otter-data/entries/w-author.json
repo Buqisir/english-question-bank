@@ -8,7 +8,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈɔːθə(r)/",
+    "uk": "/ˈɔːθə/",
     "us": "/ˈɔːθər/"
   },
   "audio": {
@@ -19,7 +19,7 @@
     {
       "pronunciationId": "w:author#p-main",
       "ipa": {
-        "uk": "/ˈɔːθə(r)/",
+        "uk": "/ˈɔːθə/",
         "us": "/ˈɔːθər/"
       },
       "audio": {
@@ -187,6 +187,6 @@
       "reason": "法律或罕见义。"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

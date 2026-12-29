@@ -6,8 +6,8 @@
   "indexTier": "offSyllabus",
   "variants": [],
   "ipa": {
-    "uk": "/ˈpɒd/",
-    "us": "/ˈpɑːd/"
+    "uk": "/pɒd/",
+    "us": "/pɑːd/"
   },
   "audio": {
     "uk": null,
@@ -17,8 +17,8 @@
     {
       "pronunciationId": "w:pod#p-main",
       "ipa": {
-        "uk": "/ˈpɒd/",
-        "us": "/ˈpɑːd/"
+        "uk": "/pɒd/",
+        "us": "/pɑːd/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -59,6 +59,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-22"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

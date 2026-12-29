@@ -8,8 +8,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/rɪˈlaɪəbl/",
-    "us": "/rɪˈlaɪəbl/"
+    "uk": "/rɪˈlaɪəbəl/",
+    "us": "/rɪˈlaɪəbəl/"
   },
   "audio": {
     "uk": null,
@@ -19,8 +19,8 @@
     {
       "pronunciationId": "w:reliable#p-main",
       "ipa": {
-        "uk": "/rɪˈlaɪəbl/",
-        "us": "/rɪˈlaɪəbl/"
+        "uk": "/rɪˈlaɪəbəl/",
+        "us": "/rɪˈlaɪəbəl/"
       },
       "audio": {
         "uk": null,
@@ -127,6 +127,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

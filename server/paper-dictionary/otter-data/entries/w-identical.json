@@ -8,8 +8,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/aɪˈdentɪkl/",
-    "us": "/aɪˈdentɪkl/"
+    "uk": "/aɪˈdentɪkəl/",
+    "us": "/aɪˈdentɪkəl/"
   },
   "audio": {
     "uk": null,
@@ -19,8 +19,8 @@
     {
       "pronunciationId": "w:identical#p-main",
       "ipa": {
-        "uk": "/aɪˈdentɪkl/",
-        "us": "/aɪˈdentɪkl/"
+        "uk": "/aɪˈdentɪkəl/",
+        "us": "/aɪˈdentɪkəl/"
       },
       "audio": {
         "uk": null,
@@ -166,6 +166,6 @@
       "reason": "术语义或非核心义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

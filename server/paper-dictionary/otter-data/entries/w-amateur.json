@@ -8,7 +8,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈæmətə(r)/",
+    "uk": "/ˈæmətə/",
     "us": "/ˈæmətʃər/"
   },
   "audio": {
@@ -19,7 +19,7 @@
     {
       "pronunciationId": "w:amateur#p-main",
       "ipa": {
-        "uk": "/ˈæmətə(r)/",
+        "uk": "/ˈæmətə/",
         "us": "/ˈæmətʃər/"
       },
       "audio": {
@@ -189,6 +189,6 @@
       "reason": "与「非专业人士」重叠，贬义取决于语境"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

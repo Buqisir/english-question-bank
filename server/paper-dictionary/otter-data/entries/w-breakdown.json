@@ -26,7 +26,7 @@
   "variants": [],
   "ipa": {
     "uk": "/ˈbreɪkdaʊn/",
-    "us": "/ˈbreɪkˌdaʊn/"
+    "us": "/ˈbreɪkdaʊn/"
   },
   "audio": {
     "uk": null,
@@ -37,7 +37,7 @@
       "pronunciationId": "w:breakdown#p-main",
       "ipa": {
         "uk": "/ˈbreɪkdaʊn/",
-        "us": "/ˈbreɪkˌdaʊn/"
+        "us": "/ˈbreɪkdaʊn/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -266,6 +266,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 4,
-  "updatedAt": "2026-12-28"
+  "version": 5,
+  "updatedAt": "2026-12-29"
 }

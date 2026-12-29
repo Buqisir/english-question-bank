@@ -11,7 +11,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/fəˈrevə(r)/",
+    "uk": "/fəˈrevə/",
     "us": "/fəˈrevər/"
   },
   "audio": {
@@ -22,7 +22,7 @@
     {
       "pronunciationId": "w:forever#p-main",
       "ipa": {
-        "uk": "/fəˈrevə(r)/",
+        "uk": "/fəˈrevə/",
         "us": "/fəˈrevər/"
       },
       "audio": {
@@ -268,6 +268,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

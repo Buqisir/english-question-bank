@@ -7,7 +7,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈelɪveɪtə(r)/",
+    "uk": "/ˈelɪveɪtə/",
     "us": "/ˈelɪveɪtər/"
   },
   "audio": {
@@ -18,7 +18,7 @@
     {
       "pronunciationId": "w:elevator#p-main",
       "ipa": {
-        "uk": "/ˈelɪveɪtə(r)/",
+        "uk": "/ˈelɪveɪtə/",
         "us": "/ˈelɪveɪtər/"
       },
       "audio": {
@@ -132,6 +132,6 @@
       "reason": "粮仓设备用语"
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

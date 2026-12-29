@@ -8,8 +8,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈliːɡl/",
-    "us": "/ˈliːɡl/"
+    "uk": "/ˈliːɡəl/",
+    "us": "/ˈliːɡəl/"
   },
   "audio": {
     "uk": null,
@@ -19,8 +19,8 @@
     {
       "pronunciationId": "w:legal#p-main",
       "ipa": {
-        "uk": "/ˈliːɡl/",
-        "us": "/ˈliːɡl/"
+        "uk": "/ˈliːɡəl/",
+        "us": "/ˈliːɡəl/"
       },
       "audio": {
         "uk": null,
@@ -216,6 +216,6 @@
       "reason": "专业用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

@@ -8,8 +8,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˌfʌndəˈmentl/",
-    "us": "/ˌfʌndəˈmentl/"
+    "uk": "/ˌfʌndəˈmentəl/",
+    "us": "/ˌfʌndəˈmentəl/"
   },
   "audio": {
     "uk": null,
@@ -19,8 +19,8 @@
     {
       "pronunciationId": "w:fundamental#p-main",
       "ipa": {
-        "uk": "/ˌfʌndəˈmentl/",
-        "us": "/ˌfʌndəˈmentl/"
+        "uk": "/ˌfʌndəˈmentəl/",
+        "us": "/ˌfʌndəˈmentəl/"
       },
       "audio": {
         "uk": null,
@@ -222,6 +222,6 @@
       "reason": "声学术语"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

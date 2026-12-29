@@ -8,7 +8,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/pə(r)/",
+    "uk": "/pə/",
     "us": "/pər/"
   },
   "audio": {
@@ -19,7 +19,7 @@
     {
       "pronunciationId": "w:per#p-main",
       "ipa": {
-        "uk": "/pə(r)/",
+        "uk": "/pə/",
         "us": "/pər/"
       },
       "audio": {
@@ -112,8 +112,8 @@
     }
   ],
   "droppedSenses": [],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

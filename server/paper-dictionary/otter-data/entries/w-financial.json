@@ -8,8 +8,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/faɪˈnænʃl/",
-    "us": "/faɪˈnænʃl/"
+    "uk": "/faɪˈnænʃəl/",
+    "us": "/faɪˈnænʃəl/"
   },
   "audio": {
     "uk": null,
@@ -19,8 +19,8 @@
     {
       "pronunciationId": "w:financial#p-main",
       "ipa": {
-        "uk": "/faɪˈnænʃl/",
-        "us": "/faɪˈnænʃl/"
+        "uk": "/faɪˈnænʃəl/",
+        "us": "/faɪˈnænʃəl/"
       },
       "audio": {
         "uk": null,
@@ -118,6 +118,6 @@
       "reason": "罕见的地域性组织用语"
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

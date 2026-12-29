@@ -21,8 +21,8 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/ˈnaɪtˌlaɪf/",
-    "us": "/ˈnaɪtˌlaɪf/"
+    "uk": "/ˈnaɪtlaɪf/",
+    "us": "/ˈnaɪtlaɪf/"
   },
   "audio": {
     "uk": null,
@@ -32,8 +32,8 @@
     {
       "pronunciationId": "w:nightlife#p-main",
       "ipa": {
-        "uk": "/ˈnaɪtˌlaɪf/",
-        "us": "/ˈnaɪtˌlaɪf/"
+        "uk": "/ˈnaɪtlaɪf/",
+        "us": "/ˈnaɪtlaɪf/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -80,6 +80,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-23"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

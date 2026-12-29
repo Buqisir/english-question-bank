@@ -752,7 +752,7 @@ check('a contraction is not cut to its pronoun, nor at the end of several words'
   const list = () => Object.fromEntries(formRuntime.listWords('local', {}, { viewer }).items.map(item => [item.wordKey, item]))
   const moved = list()
   check('the saved painting moves to its own word, with its gloss and sound; paint keeps its own place', Object.keys(moved).sort().join() === 'w:paint,w:painting'
-    && moved['w:painting'].gloss.senseId === 'w:painting#s1' && moved['w:painting'].headword === 'painting' && JSON.stringify(moved['w:painting'].pronunciations).includes('peɪnɪŋ')
+    && moved['w:painting'].gloss.senseId === 'w:painting#s1' && moved['w:painting'].headword === 'painting' && JSON.stringify(moved['w:painting'].pronunciations).includes('peɪntɪŋ')
     && moved['w:paint'].gloss.senseId === 'w:paint#s4', JSON.stringify(moved))
   const after = database('moved-form.sqlite')()
   check('the word it moves to keeps the time the place was saved, so it does not jump to the top of the newest', JSON.stringify(formRuntime.listWords('local', {}, { viewer }).items.map(item => item.wordKey)) === '["w:paint","w:painting"]'

@@ -21,8 +21,8 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/ˌpreznt ˈdeɪ/",
-    "us": "/ˌpreznt ˈdeɪ/"
+    "uk": "/ˌprezənt ˈdeɪ/",
+    "us": "/ˌprezənt ˈdeɪ/"
   },
   "audio": {
     "uk": null,
@@ -32,8 +32,8 @@
     {
       "pronunciationId": "w:present-day#p-main",
       "ipa": {
-        "uk": "/ˌpreznt ˈdeɪ/",
-        "us": "/ˌpreznt ˈdeɪ/"
+        "uk": "/ˌprezənt ˈdeɪ/",
+        "us": "/ˌprezənt ˈdeɪ/"
       },
       "ipaSource": "词根读音拼合（《牛津高阶》记音）",
       "audio": {
@@ -67,8 +67,8 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-28",
+  "version": 2,
+  "updatedAt": "2026-12-29",
   "relatedPhrases": [
     "w:present-day-phrase"
   ]

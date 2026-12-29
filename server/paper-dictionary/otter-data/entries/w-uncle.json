@@ -12,8 +12,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈʌŋkl/",
-    "us": "/ˈʌŋkl/"
+    "uk": "/ˈʌŋkəl/",
+    "us": "/ˈʌŋkəl/"
   },
   "audio": {
     "uk": null,
@@ -23,8 +23,8 @@
     {
       "pronunciationId": "w:uncle#p-main",
       "ipa": {
-        "uk": "/ˈʌŋkl/",
-        "us": "/ˈʌŋkl/"
+        "uk": "/ˈʌŋkəl/",
+        "us": "/ˈʌŋkəl/"
       },
       "audio": {
         "uk": null,
@@ -161,6 +161,6 @@
       "reason": "特定地区口语、旧义或专用名称"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

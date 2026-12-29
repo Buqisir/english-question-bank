@@ -11,7 +11,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈdeɪndʒə(r)/",
+    "uk": "/ˈdeɪndʒə/",
     "us": "/ˈdeɪndʒər/"
   },
   "audio": {
@@ -22,7 +22,7 @@
     {
       "pronunciationId": "w:danger#p-main",
       "ipa": {
-        "uk": "/ˈdeɪndʒə(r)/",
+        "uk": "/ˈdeɪndʒə/",
         "us": "/ˈdeɪndʒər/"
       },
       "audio": {
@@ -129,6 +129,6 @@
       "reason": "行业术语或古旧义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-12-26"
+  "version": 4,
+  "updatedAt": "2026-12-29"
 }

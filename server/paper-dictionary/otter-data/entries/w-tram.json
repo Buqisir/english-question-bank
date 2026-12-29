@@ -6,8 +6,8 @@
   "indexTier": "offSyllabus",
   "variants": [],
   "ipa": {
-    "uk": "/tram/",
-    "us": "/tram/"
+    "uk": "/træm/",
+    "us": "/træm/"
   },
   "audio": {
     "uk": null,
@@ -17,8 +17,8 @@
     {
       "pronunciationId": "w:tram#p-main",
       "ipa": {
-        "uk": "/tram/",
-        "us": "/tram/"
+        "uk": "/træm/",
+        "us": "/træm/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -78,6 +78,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

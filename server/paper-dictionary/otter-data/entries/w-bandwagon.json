@@ -6,8 +6,8 @@
   "indexTier": "offSyllabus",
   "variants": [],
   "ipa": {
-    "uk": "/ˈbændˌwæɡən/",
-    "us": "/ˈbændˌwæɡən/"
+    "uk": "/ˈbændwæɡən/",
+    "us": "/ˈbændwæɡən/"
   },
   "audio": {
     "uk": null,
@@ -17,8 +17,8 @@
     {
       "pronunciationId": "w:bandwagon#p-main",
       "ipa": {
-        "uk": "/ˈbændˌwæɡən/",
-        "us": "/ˈbændˌwæɡən/"
+        "uk": "/ˈbændwæɡən/",
+        "us": "/ˈbændwæɡən/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -59,6 +59,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-22"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

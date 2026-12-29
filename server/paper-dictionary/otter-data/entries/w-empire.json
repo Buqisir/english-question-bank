@@ -7,7 +7,7 @@
   "variants": [],
   "ipa": {
     "uk": "/ˈempaɪə/",
-    "us": "/ˈemˌpaɪr/"
+    "us": "/ˈempaɪər/"
   },
   "audio": {
     "uk": null,
@@ -18,9 +18,9 @@
       "pronunciationId": "w:empire#p-main",
       "ipa": {
         "uk": "/ˈempaɪə/",
-        "us": "/ˈemˌpaɪr/"
+        "us": "/ˈempaɪər/"
       },
-      "ipaSource": "离线词典",
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
       "audio": {
         "uk": null,
         "us": null
@@ -59,6 +59,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-22"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

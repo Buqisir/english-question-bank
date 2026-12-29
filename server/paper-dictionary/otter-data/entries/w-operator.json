@@ -8,7 +8,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈɒpəreɪtə(r)/",
+    "uk": "/ˈɒpəreɪtə/",
     "us": "/ˈɑːpəreɪtər/"
   },
   "audio": {
@@ -19,7 +19,7 @@
     {
       "pronunciationId": "w:operator#p-main",
       "ipa": {
-        "uk": "/ˈɒpəreɪtə(r)/",
+        "uk": "/ˈɒpəreɪtə/",
         "us": "/ˈɑːpəreɪtər/"
       },
       "audio": {
@@ -257,6 +257,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

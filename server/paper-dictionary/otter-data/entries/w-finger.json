@@ -11,7 +11,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈfɪŋɡə(r)/",
+    "uk": "/ˈfɪŋɡə/",
     "us": "/ˈfɪŋɡər/"
   },
   "audio": {
@@ -22,7 +22,7 @@
     {
       "pronunciationId": "w:finger#p-main",
       "ipa": {
-        "uk": "/ˈfɪŋɡə(r)/",
+        "uk": "/ˈfɪŋɡə/",
         "us": "/ˈfɪŋɡər/"
       },
       "audio": {
@@ -204,6 +204,6 @@
       "reason": "通信专门用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

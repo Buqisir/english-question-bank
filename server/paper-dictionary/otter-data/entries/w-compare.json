@@ -11,7 +11,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/kəmˈpeə(r)/",
+    "uk": "/kəmˈpeə/",
     "us": "/kəmˈper/"
   },
   "audio": {
@@ -22,7 +22,7 @@
     {
       "pronunciationId": "w:compare#p-main",
       "ipa": {
-        "uk": "/kəmˈpeə(r)/",
+        "uk": "/kəmˈpeə/",
         "us": "/kəmˈper/"
       },
       "audio": {
@@ -246,8 +246,8 @@
       "reason": "计算机或语法专门义"
     }
   ],
-  "version": 5,
-  "updatedAt": "2026-12-28",
+  "version": 6,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

@@ -8,7 +8,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈspɒnsə(r)/",
+    "uk": "/ˈspɒnsə/",
     "us": "/ˈspɑːnsər/"
   },
   "audio": {
@@ -19,7 +19,7 @@
     {
       "pronunciationId": "w:sponsor#p-main",
       "ipa": {
-        "uk": "/ˈspɒnsə(r)/",
+        "uk": "/ˈspɒnsə/",
         "us": "/ˈspɑːnsər/"
       },
       "audio": {
@@ -201,6 +201,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 3,
-  "updatedAt": "2026-12-25"
+  "version": 4,
+  "updatedAt": "2026-12-29"
 }

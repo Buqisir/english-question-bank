@@ -22,7 +22,7 @@
   "variants": [],
   "ipa": {
     "uk": "/ˈdeɪlaɪt/",
-    "us": "/ˈdeɪˌlaɪt/"
+    "us": "/ˈdeɪlaɪt/"
   },
   "audio": {
     "uk": null,
@@ -33,7 +33,7 @@
       "pronunciationId": "w:daylight#p-main",
       "ipa": {
         "uk": "/ˈdeɪlaɪt/",
-        "us": "/ˈdeɪˌlaɪt/"
+        "us": "/ˈdeɪlaɪt/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -153,6 +153,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 3,
-  "updatedAt": "2026-12-28"
+  "version": 4,
+  "updatedAt": "2026-12-29"
 }

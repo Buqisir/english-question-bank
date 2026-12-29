@@ -7,8 +7,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈrʌʃn/",
-    "us": "/ˈrʌʃn/"
+    "uk": "/ˈrʌʃən/",
+    "us": "/ˈrʌʃən/"
   },
   "audio": {
     "uk": null,
@@ -18,8 +18,8 @@
     {
       "pronunciationId": "w:russian#p-main",
       "ipa": {
-        "uk": "/ˈrʌʃn/",
-        "us": "/ˈrʌʃn/"
+        "uk": "/ˈrʌʃən/",
+        "us": "/ˈrʌʃən/"
       },
       "audio": {
         "uk": null,
@@ -272,6 +272,6 @@
       "reason": "专业简称"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

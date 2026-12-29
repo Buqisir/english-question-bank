@@ -6,8 +6,8 @@
   "indexTier": "offSyllabus",
   "variants": [],
   "ipa": {
-    "uk": "/ˈbʊl/",
-    "us": "/ˈbʊl/"
+    "uk": "/bʊl/",
+    "us": "/bʊl/"
   },
   "audio": {
     "uk": null,
@@ -17,8 +17,8 @@
     {
       "pronunciationId": "w:bull#p-main",
       "ipa": {
-        "uk": "/ˈbʊl/",
-        "us": "/ˈbʊl/"
+        "uk": "/bʊl/",
+        "us": "/bʊl/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -59,6 +59,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-23"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

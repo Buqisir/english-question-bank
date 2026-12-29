@@ -21,8 +21,8 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/ɪnˈtensɪti/",
-    "us": "/ɪnˈtensɪti/"
+    "uk": "/ɪnˈtensəti/",
+    "us": "/ɪnˈtensəti/"
   },
   "audio": {
     "uk": null,
@@ -32,8 +32,8 @@
     {
       "pronunciationId": "w:intensity#p-main",
       "ipa": {
-        "uk": "/ɪnˈtensɪti/",
-        "us": "/ɪnˈtensɪti/"
+        "uk": "/ɪnˈtensəti/",
+        "us": "/ɪnˈtensəti/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -104,6 +104,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

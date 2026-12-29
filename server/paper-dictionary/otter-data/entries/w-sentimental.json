@@ -6,8 +6,8 @@
   "indexTier": "offSyllabus",
   "variants": [],
   "ipa": {
-    "uk": "/ˌsentiːˈmentl/",
-    "us": "/ˌsentiːˈmentl/"
+    "uk": "/ˌsentiˈmentəl/",
+    "us": "/ˌsentiˈmentəl/"
   },
   "audio": {
     "uk": null,
@@ -17,8 +17,8 @@
     {
       "pronunciationId": "w:sentimental#p-main",
       "ipa": {
-        "uk": "/ˌsentiːˈmentl/",
-        "us": "/ˌsentiːˈmentl/"
+        "uk": "/ˌsentiˈmentəl/",
+        "us": "/ˌsentiˈmentəl/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -52,6 +52,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-23"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

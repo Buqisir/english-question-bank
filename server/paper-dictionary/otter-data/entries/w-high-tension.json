@@ -21,8 +21,8 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/ˌhaɪ ˈtenʃn/",
-    "us": "/ˌhaɪ ˈtenʃn/"
+    "uk": "/ˌhaɪ ˈtenʃən/",
+    "us": "/ˌhaɪ ˈtenʃən/"
   },
   "audio": {
     "uk": null,
@@ -32,8 +32,8 @@
     {
       "pronunciationId": "w:high-tension#p-main",
       "ipa": {
-        "uk": "/ˌhaɪ ˈtenʃn/",
-        "us": "/ˌhaɪ ˈtenʃn/"
+        "uk": "/ˌhaɪ ˈtenʃən/",
+        "us": "/ˌhaɪ ˈtenʃən/"
       },
       "ipaSource": "词根读音拼合（《牛津高阶》记音）",
       "audio": {
@@ -67,6 +67,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

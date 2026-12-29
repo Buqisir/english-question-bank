@@ -8,7 +8,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˌdɪsəˈpɪə(r)/",
+    "uk": "/ˌdɪsəˈpɪə/",
     "us": "/ˌdɪsəˈpɪr/"
   },
   "audio": {
@@ -19,7 +19,7 @@
     {
       "pronunciationId": "w:disappear#p-main",
       "ipa": {
-        "uk": "/ˌdɪsəˈpɪə(r)/",
+        "uk": "/ˌdɪsəˈpɪə/",
         "us": "/ˌdɪsəˈpɪr/"
       },
       "audio": {
@@ -212,6 +212,6 @@
       "reason": "少见且常出现在特定政治语境"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

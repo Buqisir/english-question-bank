@@ -8,7 +8,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/dɪə(r)/",
+    "uk": "/dɪə/",
     "us": "/dɪr/"
   },
   "audio": {
@@ -19,7 +19,7 @@
     {
       "pronunciationId": "w:deer#p-main",
       "ipa": {
-        "uk": "/dɪə(r)/",
+        "uk": "/dɪə/",
         "us": "/dɪr/"
       },
       "audio": {
@@ -118,6 +118,6 @@
       "reason": "旧义或专名"
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

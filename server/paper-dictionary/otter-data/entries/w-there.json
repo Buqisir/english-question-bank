@@ -12,7 +12,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ðeə(r)/",
+    "uk": "/ðeə/",
     "us": "/ðer/"
   },
   "audio": {
@@ -23,7 +23,7 @@
     {
       "pronunciationId": "w:there#p-main",
       "ipa": {
-        "uk": "/ðeə(r)/",
+        "uk": "/ðeə/",
         "us": "/ðer/"
       },
       "audio": {
@@ -311,8 +311,8 @@
       "reason": "拼写错误"
     }
   ],
-  "version": 7,
-  "updatedAt": "2026-12-28",
+  "version": 8,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

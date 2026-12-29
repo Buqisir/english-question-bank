@@ -6,8 +6,8 @@
   "curriculumRoot": true,
   "variants": [],
   "ipa": {
-    "uk": "/ˈfraɪtn/",
-    "us": "/ˈfraɪtn/"
+    "uk": "/ˈfraɪtən/",
+    "us": "/ˈfraɪtən/"
   },
   "audio": {
     "uk": null,
@@ -17,8 +17,8 @@
     {
       "pronunciationId": "w:frighten#p-main",
       "ipa": {
-        "uk": "/ˈfraɪtn/",
-        "us": "/ˈfraɪtn/"
+        "uk": "/ˈfraɪtən/",
+        "us": "/ˈfraɪtən/"
       },
       "audio": {
         "uk": null,
@@ -163,6 +163,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 3,
-  "updatedAt": "2026-12-28"
+  "version": 4,
+  "updatedAt": "2026-12-29"
 }

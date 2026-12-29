@@ -12,8 +12,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈkʌzn/",
-    "us": "/ˈkʌzn/"
+    "uk": "/ˈkʌzən/",
+    "us": "/ˈkʌzən/"
   },
   "audio": {
     "uk": null,
@@ -23,8 +23,8 @@
     {
       "pronunciationId": "w:cousin#p-main",
       "ipa": {
-        "uk": "/ˈkʌzn/",
-        "us": "/ˈkʌzn/"
+        "uk": "/ˈkʌzən/",
+        "us": "/ˈkʌzən/"
       },
       "audio": {
         "uk": null,
@@ -193,6 +193,6 @@
       "reason": "历史或罕见用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

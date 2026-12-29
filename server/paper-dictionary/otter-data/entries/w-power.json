@@ -11,7 +11,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈpaʊə(r)/",
+    "uk": "/ˈpaʊə/",
     "us": "/ˈpaʊər/"
   },
   "audio": {
@@ -22,7 +22,7 @@
     {
       "pronunciationId": "w:power#p-main",
       "ipa": {
-        "uk": "/ˈpaʊə(r)/",
+        "uk": "/ˈpaʊə/",
         "us": "/ˈpaʊər/"
       },
       "audio": {
@@ -584,8 +584,8 @@
       "reason": "历史性机械用法"
     }
   ],
-  "version": 5,
-  "updatedAt": "2026-12-28",
+  "version": 6,
+  "updatedAt": "2026-12-29",
   "relatedPhrases": [
     "w:knowledge-is-power",
     "w:power-couple",

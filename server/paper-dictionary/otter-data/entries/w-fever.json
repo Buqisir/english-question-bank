@@ -11,7 +11,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈfiːvə(r)/",
+    "uk": "/ˈfiːvə/",
     "us": "/ˈfiːvər/"
   },
   "audio": {
@@ -22,7 +22,7 @@
     {
       "pronunciationId": "w:fever#p-main",
       "ipa": {
-        "uk": "/ˈfiːvə(r)/",
+        "uk": "/ˈfiːvə/",
         "us": "/ˈfiːvər/"
       },
       "audio": {
@@ -193,6 +193,6 @@
       "reason": "动物集合名词，少见"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

@@ -12,7 +12,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈflaʊə(r)/",
+    "uk": "/ˈflaʊə/",
     "us": "/ˈflaʊər/"
   },
   "audio": {
@@ -23,7 +23,7 @@
     {
       "pronunciationId": "w:flower#p-main",
       "ipa": {
-        "uk": "/ˈflaʊə(r)/",
+        "uk": "/ˈflaʊə/",
         "us": "/ˈflaʊər/"
       },
       "audio": {
@@ -191,6 +191,6 @@
       "reason": "旧化学术语"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

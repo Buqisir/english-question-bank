@@ -12,7 +12,7 @@
   "variants": [],
   "ipa": {
     "uk": "/stəʊn/",
-    "us": "/stəʊn/"
+    "us": "/stoʊn/"
   },
   "audio": {
     "uk": null,
@@ -23,7 +23,7 @@
       "pronunciationId": "w:stone#p-main",
       "ipa": {
         "uk": "/stəʊn/",
-        "us": "/stəʊn/"
+        "us": "/stoʊn/"
       },
       "audio": {
         "uk": null,
@@ -314,8 +314,8 @@
       "reason": "姓氏或专门义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

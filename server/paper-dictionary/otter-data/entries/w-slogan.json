@@ -6,7 +6,7 @@
   "indexTier": "offSyllabus",
   "variants": [],
   "ipa": {
-    "uk": "/ˈsləʊɡn/",
+    "uk": "/sləʊɡn/",
     "us": "/ˈsloʊɡən/"
   },
   "audio": {
@@ -17,7 +17,7 @@
     {
       "pronunciationId": "w:slogan#p-main",
       "ipa": {
-        "uk": "/ˈsləʊɡn/",
+        "uk": "/sləʊɡn/",
         "us": "/ˈsloʊɡən/"
       },
       "ipaSource": "离线词典",
@@ -96,6 +96,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

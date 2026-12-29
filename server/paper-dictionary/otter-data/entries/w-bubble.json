@@ -6,8 +6,8 @@
   "indexTier": "offSyllabus",
   "variants": [],
   "ipa": {
-    "uk": "/ˈbʌbl/",
-    "us": "/ˈbʌbl/"
+    "uk": "/ˈbʌbəl/",
+    "us": "/ˈbʌbəl/"
   },
   "audio": {
     "uk": null,
@@ -17,8 +17,8 @@
     {
       "pronunciationId": "w:bubble#p-main",
       "ipa": {
-        "uk": "/ˈbʌbl/",
-        "us": "/ˈbʌbl/"
+        "uk": "/ˈbʌbəl/",
+        "us": "/ˈbʌbəl/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -125,6 +125,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

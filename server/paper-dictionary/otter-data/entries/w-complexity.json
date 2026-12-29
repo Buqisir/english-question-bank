@@ -21,8 +21,8 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/kəmˈpleksɪti/",
-    "us": "/kəmˈpleksɪti/"
+    "uk": "/kəmˈpleksəti/",
+    "us": "/kəmˈpleksəti/"
   },
   "audio": {
     "uk": null,
@@ -32,8 +32,8 @@
     {
       "pronunciationId": "w:complexity#p-main",
       "ipa": {
-        "uk": "/kəmˈpleksɪti/",
-        "us": "/kəmˈpleksɪti/"
+        "uk": "/kəmˈpleksəti/",
+        "us": "/kəmˈpleksəti/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -111,6 +111,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

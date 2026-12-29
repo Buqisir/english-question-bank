@@ -7,7 +7,7 @@
   "variants": [],
   "ipa": {
     "uk": "/ɪnˈʃʊəd/",
-    "us": "/ɪnˈʃʊərd/"
+    "us": "/ɪnˈʃʊrd/"
   },
   "audio": {
     "uk": null,
@@ -18,7 +18,7 @@
       "pronunciationId": "w:insured#p-main",
       "ipa": {
         "uk": "/ɪnˈʃʊəd/",
-        "us": "/ɪnˈʃʊərd/"
+        "us": "/ɪnˈʃʊrd/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -52,6 +52,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-23"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

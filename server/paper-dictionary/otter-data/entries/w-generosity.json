@@ -7,7 +7,7 @@
   "derivedFrom": "w:generous",
   "variants": [],
   "ipa": {
-    "uk": "/ˌdʒenəˈrɒsɪti/",
+    "uk": "/ˌdʒenəˈrɒsəti/",
     "us": "/ˌdʒenəˈrɑːsəti/"
   },
   "audio": {
@@ -18,7 +18,7 @@
     {
       "pronunciationId": "w:generosity#p-main",
       "ipa": {
-        "uk": "/ˌdʒenəˈrɒsɪti/",
+        "uk": "/ˌdʒenəˈrɒsəti/",
         "us": "/ˌdʒenəˈrɑːsəti/"
       },
       "ipaSource": "离线词典",
@@ -90,6 +90,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

@@ -11,8 +11,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈɔːfl/",
-    "us": "/ˈɔːfl/"
+    "uk": "/ˈɔːfəl/",
+    "us": "/ˈɔːfəl/"
   },
   "audio": {
     "uk": null,
@@ -22,8 +22,8 @@
     {
       "pronunciationId": "w:awful#p-main",
       "ipa": {
-        "uk": "/ˈɔːfl/",
-        "us": "/ˈɔːfl/"
+        "uk": "/ˈɔːfəl/",
+        "us": "/ˈɔːfəl/"
       },
       "audio": {
         "uk": null,
@@ -206,6 +206,6 @@
       "reason": "旧义或专门称法。"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

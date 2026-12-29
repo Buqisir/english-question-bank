@@ -7,8 +7,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈmɪrəkl/",
-    "us": "/ˈmɪrəkl/"
+    "uk": "/ˈmɪrəkəl/",
+    "us": "/ˈmɪrəkəl/"
   },
   "audio": {
     "uk": null,
@@ -18,8 +18,8 @@
     {
       "pronunciationId": "w:miracle#p-main",
       "ipa": {
-        "uk": "/ˈmɪrəkl/",
-        "us": "/ˈmɪrəkl/"
+        "uk": "/ˈmɪrəkəl/",
+        "us": "/ˈmɪrəkəl/"
       },
       "audio": {
         "uk": null,
@@ -128,8 +128,8 @@
       "reason": "不常用"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-29",
   "origin": "mock",
   "folded": false
 }

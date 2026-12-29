@@ -11,7 +11,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈkærəktə(r)/",
+    "uk": "/ˈkærəktə/",
     "us": "/ˈkærəktər/"
   },
   "audio": {
@@ -22,7 +22,7 @@
     {
       "pronunciationId": "w:character#p-main",
       "ipa": {
-        "uk": "/ˈkærəktə(r)/",
+        "uk": "/ˈkærəktə/",
         "us": "/ˈkærəktər/"
       },
       "audio": {
@@ -316,8 +316,8 @@
       "reason": "数学专门用法或旧义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-29",
   "relatedPhrases": [
     "w:build-character",
     "w:in-character"

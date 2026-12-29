@@ -11,7 +11,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈempərə(r)/",
+    "uk": "/ˈempərə/",
     "us": "/ˈempərər/"
   },
   "audio": {
@@ -22,7 +22,7 @@
     {
       "pronunciationId": "w:emperor#p-main",
       "ipa": {
-        "uk": "/ˈempərə(r)/",
+        "uk": "/ˈempərə/",
         "us": "/ˈempərər/"
       },
       "audio": {
@@ -133,8 +133,8 @@
       "reason": "专门名称"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-29",
   "origin": "mock",
   "folded": false
 }

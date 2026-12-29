@@ -21,8 +21,8 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/ædˈventʃərəs/",
-    "us": "/ædˈventʃərəs/"
+    "uk": "/ədˈventʃərəs/",
+    "us": "/ədˈventʃərəs/"
   },
   "audio": {
     "uk": null,
@@ -32,10 +32,10 @@
     {
       "pronunciationId": "w:adventurous#p-main",
       "ipa": {
-        "uk": "/ædˈventʃərəs/",
-        "us": "/ædˈventʃərəs/"
+        "uk": "/ədˈventʃərəs/",
+        "us": "/ədˈventʃərəs/"
       },
-      "ipaSource": "离线词典",
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
       "audio": {
         "uk": null,
         "us": null
@@ -104,6 +104,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 3,
-  "updatedAt": "2026-12-28"
+  "version": 4,
+  "updatedAt": "2026-12-29"
 }

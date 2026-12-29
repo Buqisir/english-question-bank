@@ -8,8 +8,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈmetl/",
-    "us": "/ˈmetl/"
+    "uk": "/ˈmetəl/",
+    "us": "/ˈmetəl/"
   },
   "audio": {
     "uk": null,
@@ -19,8 +19,8 @@
     {
       "pronunciationId": "w:metal#p-main",
       "ipa": {
-        "uk": "/ˈmetl/",
-        "us": "/ˈmetl/"
+        "uk": "/ˈmetəl/",
+        "us": "/ˈmetəl/"
       },
       "audio": {
         "uk": null,
@@ -137,6 +137,6 @@
       "reason": "专门或行业用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

@@ -11,7 +11,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈlɪtrətʃə(r)/",
+    "uk": "/ˈlɪtrətʃə/",
     "us": "/ˈlɪtrətʃər/"
   },
   "audio": {
@@ -22,7 +22,7 @@
     {
       "pronunciationId": "w:literature#p-main",
       "ipa": {
-        "uk": "/ˈlɪtrətʃə(r)/",
+        "uk": "/ˈlɪtrətʃə/",
         "us": "/ˈlɪtrətʃər/"
       },
       "audio": {
@@ -271,6 +271,6 @@
       "reason": "旧义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

@@ -8,8 +8,8 @@
     "signup"
   ],
   "ipa": {
-    "uk": "/ˈsɪn/",
-    "us": "/ˈsɪn/"
+    "uk": "/ˈsaɪn ʌp/",
+    "us": "/ˈsaɪn ʌp/"
   },
   "audio": {
     "uk": null,
@@ -19,17 +19,14 @@
     {
       "pronunciationId": "w:sign-up-word#p-main",
       "ipa": {
-        "uk": "/ˈsɪn/",
-        "us": "/ˈsɪn/"
+        "uk": "/ˈsaɪn ʌp/",
+        "us": "/ˈsaɪn ʌp/"
       },
-      "ipaSource": "离线词典",
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
       "audio": {
         "uk": null,
         "us": null
-      },
-      "needsCheck": [
-        "us"
-      ]
+      }
     }
   ],
   "forms": [
@@ -101,6 +98,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

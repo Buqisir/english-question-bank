@@ -12,7 +12,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈwɪntə(r)/",
+    "uk": "/ˈwɪntə/",
     "us": "/ˈwɪntər/"
   },
   "audio": {
@@ -23,7 +23,7 @@
     {
       "pronunciationId": "w:winter#p-main",
       "ipa": {
-        "uk": "/ˈwɪntə(r)/",
+        "uk": "/ˈwɪntə/",
         "us": "/ˈwɪntər/"
       },
       "audio": {
@@ -184,8 +184,8 @@
       "reason": "少见比喻、旧用法或专名"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-29",
   "relatedPhrases": [
     "w:in-the-dead-of-winter"
   ]

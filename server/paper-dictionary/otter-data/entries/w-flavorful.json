@@ -8,8 +8,8 @@
     "flavourful"
   ],
   "ipa": {
-    "uk": "/ˈfleɪvəfl/",
-    "us": "/ˈfleɪvərfl/"
+    "uk": "/ˈfleɪvəfəl/",
+    "us": "/ˈfleɪvərfəl/"
   },
   "audio": {
     "uk": null,
@@ -19,10 +19,10 @@
     {
       "pronunciationId": "w:flavorful#p-main",
       "ipa": {
-        "uk": "/ˈfleɪvəfl/",
-        "us": "/ˈfleɪvərfl/"
+        "uk": "/ˈfleɪvəfəl/",
+        "us": "/ˈfleɪvərfəl/"
       },
-      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
       "audio": {
         "uk": null,
         "us": null
@@ -54,6 +54,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-22"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

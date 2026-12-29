@@ -6,7 +6,7 @@
   "indexTier": "offSyllabus",
   "variants": [],
   "ipa": {
-    "uk": "/ˌhɒspɪˈtælɪti/",
+    "uk": "/ˌhɒspɪˈtæləti/",
     "us": "/ˌhɑːspɪˈtæləti/"
   },
   "audio": {
@@ -17,7 +17,7 @@
     {
       "pronunciationId": "w:hospitality#p-main",
       "ipa": {
-        "uk": "/ˌhɒspɪˈtælɪti/",
+        "uk": "/ˌhɒspɪˈtæləti/",
         "us": "/ˌhɑːspɪˈtæləti/"
       },
       "ipaSource": "离线词典",
@@ -52,6 +52,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-23"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

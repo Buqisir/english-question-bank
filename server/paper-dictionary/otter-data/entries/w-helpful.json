@@ -12,8 +12,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈhelpfl/",
-    "us": "/ˈhelpfl/"
+    "uk": "/ˈhelpfəl/",
+    "us": "/ˈhelpfəl/"
   },
   "audio": {
     "uk": null,
@@ -23,8 +23,8 @@
     {
       "pronunciationId": "w:helpful#p-main",
       "ipa": {
-        "uk": "/ˈhelpfl/",
-        "us": "/ˈhelpfl/"
+        "uk": "/ˈhelpfəl/",
+        "us": "/ˈhelpfəl/"
       },
       "audio": {
         "uk": null,
@@ -164,6 +164,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

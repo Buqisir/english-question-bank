@@ -12,7 +12,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈnevə(r)/",
+    "uk": "/ˈnevə/",
     "us": "/ˈnevər/"
   },
   "audio": {
@@ -23,7 +23,7 @@
     {
       "pronunciationId": "w:never#p-main",
       "ipa": {
-        "uk": "/ˈnevə(r)/",
+        "uk": "/ˈnevə/",
         "us": "/ˈnevər/"
       },
       "audio": {
@@ -188,8 +188,8 @@
     }
   ],
   "droppedSenses": [],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-29",
   "relatedPhrases": [
     "w:better-late-than-never",
     "w:never-mind",

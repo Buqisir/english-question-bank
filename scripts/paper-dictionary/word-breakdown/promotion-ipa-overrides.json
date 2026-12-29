@@ -1,5 +1,5 @@
 {
- "note": "BUB-518 人工核定读音（《牛津高阶》记音）：底层词典和 ECDICT 都没有的 17 个，抽核出错的 worldwide（按副词重音）、underwater、backyard（补次重音），和全量自查扫出的记音错（addiction 多次重音、spokeswoman 截断、longtime 带注释、英音带卷舌等）。有这里的值就只用这一个读音。 12-19 缺口批：ECDICT 记音截断/乱码（mispronunciation、cross-country、open-air 的 əj）和美音缺卷舌的 71 个手补（规划 12-19 验收要求全量扫：美音里拼写有 r 而记音没卷舌的）。12-21 全库扫（Owner 12-20「共性修补」）：已上线的 1,446 批里 60 个同类问题（美音缺卷舌、ECDICT 截断/乱码 ɒː/əj/(r)）一并手补，verify-word-breakdown 有防回归断言。",
+ "note": "BUB-518 人工核定读音（《牛津高阶》记音）：底层词典和 ECDICT 都没有的 17 个，抽核出错的 worldwide（按副词重音）、underwater、backyard（补次重音），和全量自查扫出的记音错（addiction 多次重音、spokeswoman 截断、longtime 带注释、英音带卷舌等）。有这里的值就只用这一个读音。 12-19 缺口批：ECDICT 记音截断/乱码（mispronunciation、cross-country、open-air 的 əj）和美音缺卷舌的 71 个手补（规划 12-19 验收要求全量扫：美音里拼写有 r 而记音没卷舌的）。12-21 全库扫（Owner 12-20「共性修补」）：已上线的 1,446 批里 60 个同类问题（美音缺卷舌、ECDICT 截断/乱码 ɒː/əj/(r)）一并手补，verify-word-breakdown 有防回归断言。 12-29 全词典重核（读音线程录音前发现 135 个，按共性查完 9,060 条读音）：和 CMUdict、Britfone、ipa-dict、espeak 比对，对不上的逐条读，念法真错的和 79 个没有音标的补在这里；只差写法的不进表，由 shared/paper-dictionary/ipaNotation.mjs 统一。多音词写 词#p-verb 只换那一个读音。",
  "words": {
   "additionally": {
    "uk": "/əˈdɪʃənəli/",
@@ -54,8 +54,8 @@
    "us": "/ˌʌnsərˈpraɪzɪŋli/"
   },
   "foundational": {
-   "uk": "/faʊnˈdeɪʃənl/",
-   "us": "/faʊnˈdeɪʃənl/"
+   "uk": "/faʊnˈdeɪʃənəl/",
+   "us": "/faʊnˈdeɪʃənəl/"
   },
   "overworked": {
    "uk": "/ˌəʊvəˈwɜːkt/",
@@ -202,12 +202,12 @@
    "us": "/əˌdæptəˈbɪləti/"
   },
   "body-building": {
-   "uk": "/ˈbɒdibɪldɪŋ/",
-   "us": "/ˈbɑːdibɪldɪŋ/"
+   "uk": "/ˈbɒdi bɪldɪŋ/",
+   "us": "/ˈbɑːdi bɪldɪŋ/"
   },
   "cross-country": {
-   "uk": "/ˌkrɒsˈkʌntri/",
-   "us": "/ˌkrɔːsˈkʌntri/"
+   "uk": "/ˌkrɒs ˈkʌntri/",
+   "us": "/ˌkrɔːs ˈkʌntri/"
   },
   "earnings": {
    "uk": "/ˈɜːnɪŋz/",
@@ -218,8 +218,8 @@
    "us": "/ˌenərdʒi ɪnˈtensɪv/"
   },
   "energy-efficient": {
-   "uk": "/ˌenədʒi ɪˈfɪʃnt/",
-   "us": "/ˌenərdʒi ɪˈfɪʃnt/"
+   "uk": "/ˌenədʒi ɪˈfɪʃənt/",
+   "us": "/ˌenərdʒi ɪˈfɪʃənt/"
   },
   "energy-related": {
    "uk": "/ˌenədʒi rɪˈleɪtɪd/",
@@ -242,8 +242,8 @@
    "us": "/ˈlaɪf ɡɪvɪŋ/"
   },
   "mispronunciation": {
-   "uk": "/ˌmɪsprəˌnʌnsiˈeɪʃn/",
-   "us": "/ˌmɪsprəˌnʌnsiˈeɪʃn/"
+   "uk": "/ˌmɪsprəˌnʌnsiˈeɪʃən/",
+   "us": "/ˌmɪsprəˌnʌnsiˈeɪʃən/"
   },
   "never-ending": {
    "uk": "/ˌnevər ˈendɪŋ/",
@@ -361,10 +361,6 @@
    "uk": "/ˈmænpaʊə/",
    "us": "/ˈmænpaʊər/"
   },
-  "normalise": {
-   "uk": "/ˈnɔːməlaɪz/",
-   "us": "/ˈnɔːrməlaɪz/"
-  },
   "outdoors": {
    "uk": "/ˌaʊtˈdɔːz/",
    "us": "/ˌaʊtˈdɔːrz/"
@@ -382,8 +378,8 @@
    "us": "/ˈraɪdərʃɪp/"
   },
   "salesperson": {
-   "uk": "/ˈseɪlzpɜːsn/",
-   "us": "/ˈseɪlzpɜːrsn/"
+   "uk": "/ˈseɪlzpɜːsən/",
+   "us": "/ˈseɪlzpɜːrsən/"
   },
   "skywards": {
    "uk": "/ˈskaɪwədz/",
@@ -406,8 +402,8 @@
    "us": "/ˈvjuːərʃɪp/"
   },
   "workable": {
-   "uk": "/ˈwɜːkəbl/",
-   "us": "/ˈwɜːrkəbl/"
+   "uk": "/ˈwɜːkəbəl/",
+   "us": "/ˈwɜːrkəbəl/"
   },
   "affordability": {
    "uk": "/əˌfɔːdəˈbɪləti/",
@@ -438,7 +434,7 @@
    "us": "/ˌɪntərˈkʌltʃərəl/"
   },
   "modern-day": {
-   "uk": "/ˈmɒdn deɪ/",
+   "uk": "/ˈmɒdən deɪ/",
    "us": "/ˈmɑːdərn deɪ/"
   },
   "overcharge": {
@@ -473,10 +469,6 @@
    "uk": "/suːˌpɪəriˈɒrəti/",
    "us": "/suːˌpɪriˈɔːrəti/"
   },
-  "time-honoured": {
-   "uk": "/ˈtaɪm ɒnəd/",
-   "us": "/ˈtaɪm ɑːnərd/"
-  },
   "time-honored": {
    "uk": "/ˈtaɪm ɒnəd/",
    "us": "/ˈtaɪm ɑːnərd/"
@@ -506,16 +498,16 @@
    "us": "/ˈkʌmftərbli/"
   },
   "conversational": {
-   "uk": "/ˌkɒnvəˈseɪʃənl/",
-   "us": "/ˌkɑːnvərˈseɪʃənl/"
+   "uk": "/ˌkɒnvəˈseɪʃənəl/",
+   "us": "/ˌkɑːnvərˈseɪʃənəl/"
   },
   "cornerstone": {
    "uk": "/ˈkɔːnəstəʊn/",
    "us": "/ˈkɔːrnərstoʊn/"
   },
   "determination": {
-   "uk": "/dɪˌtɜːmɪˈneɪʃn/",
-   "us": "/dɪˌtɜːrmɪˈneɪʃn/"
+   "uk": "/dɪˌtɜːmɪˈneɪʃən/",
+   "us": "/dɪˌtɜːrmɪˈneɪʃən/"
   },
   "discharge": {
    "uk": "/dɪsˈtʃɑːdʒ/",
@@ -550,8 +542,8 @@
    "us": "/ˈɪndɪkeɪtər/"
   },
   "interpersonal": {
-   "uk": "/ˌɪntəˈpɜːsənl/",
-   "us": "/ˌɪntərˈpɜːrsənl/"
+   "uk": "/ˌɪntəˈpɜːsənəl/",
+   "us": "/ˌɪntərˈpɜːrsənəl/"
   },
   "interplay": {
    "uk": "/ˈɪntəpleɪ/",
@@ -594,8 +586,8 @@
    "us": "/ˈɔːrɡənɪzəm/"
   },
   "organizational": {
-   "uk": "/ˌɔːɡənaɪˈzeɪʃənl/",
-   "us": "/ˌɔːrɡənəˈzeɪʃənl/"
+   "uk": "/ˌɔːɡənaɪˈzeɪʃənəl/",
+   "us": "/ˌɔːrɡənəˈzeɪʃənəl/"
   },
   "outdoor": {
    "uk": "/ˈaʊtdɔː/",
@@ -638,8 +630,8 @@
    "us": "/ˈreɪnwɔːtər/"
   },
   "renewable": {
-   "uk": "/rɪˈnjuːəbl/",
-   "us": "/rɪˈnuːəbl/"
+   "uk": "/rɪˈnjuːəbəl/",
+   "us": "/rɪˈnuːəbəl/"
   },
   "safeguard": {
    "uk": "/ˈseɪfɡɑːd/",
@@ -682,12 +674,12 @@
    "us": "/ˈstɔːritelɪŋ/"
   },
   "uncomfortable": {
-   "uk": "/ʌnˈkʌmftəbl/",
-   "us": "/ʌnˈkʌmftərbl/"
+   "uk": "/ʌnˈkʌmftəbəl/",
+   "us": "/ʌnˈkʌmfərtəbəl/"
   },
   "uncomfortably": {
    "uk": "/ʌnˈkʌmftəbli/",
-   "us": "/ʌnˈkʌmftərbli/"
+   "us": "/ʌnˈkʌmfərtəbli/"
   },
   "underdeveloped": {
    "uk": "/ˌʌndədɪˈveləpt/",
@@ -698,8 +690,8 @@
    "us": "/ˌʌndərˈlaɪɪŋ/"
   },
   "understandable": {
-   "uk": "/ˌʌndəˈstændəbl/",
-   "us": "/ˌʌndərˈstændəbl/"
+   "uk": "/ˌʌndəˈstændəbəl/",
+   "us": "/ˌʌndərˈstændəbəl/"
   },
   "underwood": {
    "uk": "/ˈʌndəwʊd/",
@@ -710,8 +702,8 @@
    "us": "/ˌʌndɪˈstɜːrbd/"
   },
   "unforgettable": {
-   "uk": "/ˌʌnfəˈɡetəbl/",
-   "us": "/ˌʌnfərˈɡetəbl/"
+   "uk": "/ˌʌnfəˈɡetəbəl/",
+   "us": "/ˌʌnfərˈɡetəbəl/"
   },
   "workload": {
    "uk": "/ˈwɜːkləʊd/",
@@ -806,8 +798,8 @@
    "us": "/ˌtaɪt ˈlɪpt/"
   },
   "disheartened": {
-   "uk": "/dɪsˈhɑːtnd/",
-   "us": "/dɪsˈhɑːrtnd/"
+   "uk": "/dɪsˈhɑːtənd/",
+   "us": "/dɪsˈhɑːrtənd/"
   },
   "eye-opener": {
    "uk": "/ˈaɪ əʊpənə/",
@@ -854,8 +846,8 @@
    "us": "/ˈsʌnbɜːrnd/"
   },
   "beneficial": {
-   "uk": "/ˌbenɪˈfɪʃl/",
-   "us": "/ˌbenɪˈfɪʃl/"
+   "uk": "/ˌbenɪˈfɪʃəl/",
+   "us": "/ˌbenɪˈfɪʃəl/"
   },
   "giveaway": {
    "uk": "/ˈɡɪvəweɪ/",
@@ -866,8 +858,8 @@
    "us": "/ʌnˈkerɪŋ/"
   },
   "well-intentioned": {
-   "uk": "/ˌwel ɪnˈtenʃnd/",
-   "us": "/ˌwel ɪnˈtenʃnd/"
+   "uk": "/ˌwel ɪnˈtenʃənd/",
+   "us": "/ˌwel ɪnˈtenʃənd/"
   },
   "swap": {
    "uk": "/swɒp/",
@@ -878,12 +870,12 @@
    "us": "/spɔɪl/"
   },
   "charitable": {
-   "uk": "/ˈtʃærətəbl/",
-   "us": "/ˈtʃærətəbl/"
+   "uk": "/ˈtʃærətəbəl/",
+   "us": "/ˈtʃærətəbəl/"
   },
   "dismissal": {
-   "uk": "/dɪsˈmɪsl/",
-   "us": "/dɪsˈmɪsl/"
+   "uk": "/dɪsˈmɪsəl/",
+   "us": "/dɪsˈmɪsəl/"
   },
   "individualism": {
    "uk": "/ˌɪndɪˈvɪdʒuəlɪzəm/",
@@ -974,12 +966,12 @@
    "us": "/ʌnˈræp/"
   },
   "untypical": {
-   "uk": "/ʌnˈtɪpɪkl/",
-   "us": "/ʌnˈtɪpɪkl/"
+   "uk": "/ʌnˈtɪpɪkəl/",
+   "us": "/ʌnˈtɪpɪkəl/"
   },
   "unteachable": {
-   "uk": "/ʌnˈtiːtʃəbl/",
-   "us": "/ʌnˈtiːtʃəbl/"
+   "uk": "/ʌnˈtiːtʃəbəl/",
+   "us": "/ʌnˈtiːtʃəbəl/"
   },
   "unexpressed": {
    "uk": "/ˌʌnɪkˈsprest/",
@@ -1010,8 +1002,8 @@
    "us": "/ˈʃɑːrpnər/"
   },
   "self-driven": {
-   "uk": "/ˌself ˈdrɪvn/",
-   "us": "/ˌself ˈdrɪvn/"
+   "uk": "/ˌself ˈdrɪvən/",
+   "us": "/ˌself ˈdrɪvən/"
   },
   "redistribute": {
    "uk": "/ˌriːdɪˈstrɪbjuːt/",
@@ -1058,16 +1050,16 @@
    "us": "/ɪnˈtɑːlərəns/"
   },
   "innocence": {
-   "uk": "/ˈɪnəsns/",
-   "us": "/ˈɪnəsns/"
+   "uk": "/ˈɪnəsəns/",
+   "us": "/ˈɪnəsəns/"
   },
   "horsey": {
    "uk": "/ˈhɔːsi/",
    "us": "/ˈhɔːrsi/"
   },
   "freshen": {
-   "uk": "/ˈfreʃn/",
-   "us": "/ˈfreʃn/"
+   "uk": "/ˈfreʃən/",
+   "us": "/ˈfreʃən/"
   },
   "floaty": {
    "uk": "/ˈfləʊti/",
@@ -1094,8 +1086,8 @@
    "us": "/kəˈreɪdʒəsli/"
   },
   "chargeable": {
-   "uk": "/ˈtʃɑːdʒəbl/",
-   "us": "/ˈtʃɑːrdʒəbl/"
+   "uk": "/ˈtʃɑːdʒəbəl/",
+   "us": "/ˈtʃɑːrdʒəbəl/"
   },
   "captivate": {
    "uk": "/ˈkæptɪveɪt/",
@@ -1154,8 +1146,8 @@
    "us": "/ˈvæljuːləs/"
   },
   "unshakable": {
-   "uk": "/ʌnˈʃeɪkəbl/",
-   "us": "/ʌnˈʃeɪkəbl/"
+   "uk": "/ʌnˈʃeɪkəbəl/",
+   "us": "/ʌnˈʃeɪkəbəl/"
   },
   "unrepaired": {
    "uk": "/ˌʌnrɪˈpeəd/",
@@ -1182,8 +1174,8 @@
    "us": "/əˌpɑːləˈdʒetɪkli/"
   },
   "comprehensible": {
-   "uk": "/ˌkɒmprɪˈhensəbl/",
-   "us": "/ˌkɑːmprɪˈhensəbl/"
+   "uk": "/ˌkɒmprɪˈhensəbəl/",
+   "us": "/ˌkɑːmprɪˈhensəbəl/"
   },
   "surrender": {
    "uk": "/səˈrendə/",
@@ -1378,16 +1370,16 @@
    "us": "/ˌkrɔːs ˈleɡd/"
   },
   "discoloration": {
-   "uk": "/ˌdɪsˌkʌləˈreɪʃn/",
-   "us": "/ˌdɪsˌkʌləˈreɪʃn/"
+   "uk": "/ˌdɪsˌkʌləˈreɪʃən/",
+   "us": "/ˌdɪsˌkʌləˈreɪʃən/"
   },
   "fiberglass": {
    "uk": "/ˈfaɪbəɡlɑːs/",
    "us": "/ˈfaɪbərɡlæs/"
   },
   "flavorful": {
-   "uk": "/ˈfleɪvəfl/",
-   "us": "/ˈfleɪvərfl/"
+   "uk": "/ˈfleɪvəfəl/",
+   "us": "/ˈfleɪvərfəl/"
   },
   "furnishing": {
    "uk": "/ˈfɜːnɪʃɪŋ/",
@@ -1450,8 +1442,8 @@
    "us": "/ˈseɪvər/"
   },
   "self-regulation": {
-   "uk": "/ˌself reɡjuˈleɪʃn/",
-   "us": "/ˌself reɡjuˈleɪʃn/"
+   "uk": "/ˌself reɡjuˈleɪʃən/",
+   "us": "/ˌself reɡjuˈleɪʃən/"
   },
   "shortcoming": {
    "uk": "/ˈʃɔːtkʌmɪŋ/",
@@ -1482,8 +1474,8 @@
    "us": "/pərˈsɪstəns/"
   },
   "archaeological": {
-   "uk": "/ˌɑːkiəˈlɒdʒɪkl/",
-   "us": "/ˌɑːrkiəˈlɑːdʒɪkl/"
+   "uk": "/ˌɑːkiəˈlɒdʒɪkəl/",
+   "us": "/ˌɑːrkiəˈlɑːdʒɪkəl/"
   },
   "allocentric": {
    "uk": "/ˌæləʊˈsentrɪk/",
@@ -1550,8 +1542,8 @@
    "us": "/ˌhɑːrdˈwaɪərd/"
   },
   "hydrofluorocarbon": {
-   "uk": "/ˌhaɪdrəˈflʊərəʊkɑːbən/",
-   "us": "/ˌhaɪdroʊˈflʊroʊkɑːrbən/"
+   "uk": "/ˌhaɪdrəˌflʊərəʊˈkɑːbən/",
+   "us": "/ˌhaɪdrəˌflʊroʊˈkɑːrbən/"
   },
   "infographic": {
    "uk": "/ˌɪnfəʊˈɡræfɪk/",
@@ -1570,16 +1562,16 @@
    "us": "/ˌleft ˈhændər/"
   },
   "limited-edition": {
-   "uk": "/ˌlɪmɪtɪd ɪˈdɪʃn/",
-   "us": "/ˌlɪmɪtɪd ɪˈdɪʃn/"
+   "uk": "/ˌlɪmɪtɪd ɪˈdɪʃən/",
+   "us": "/ˌlɪmɪtɪd ɪˈdɪʃən/"
   },
   "lithium-ion": {
    "uk": "/ˌlɪθiəm ˈaɪən/",
    "us": "/ˌlɪθiəm ˈaɪən/"
   },
   "low-emission": {
-   "uk": "/ˌləʊ ɪˈmɪʃn/",
-   "us": "/ˌloʊ ɪˈmɪʃn/"
+   "uk": "/ˌləʊ ɪˈmɪʃən/",
+   "us": "/ˌloʊ ɪˈmɪʃən/"
   },
   "low-maintenance": {
    "uk": "/ˌləʊ ˈmeɪntənəns/",
@@ -1610,8 +1602,8 @@
    "us": "/ˌnɑːneˈroʊbɪk/"
   },
   "people-pleaser": {
-   "uk": "/ˈpiːpl pliːzə/",
-   "us": "/ˈpiːpl pliːzər/"
+   "uk": "/ˈpiːpəl pliːzə/",
+   "us": "/ˈpiːpəl pliːzər/"
   },
   "pom-pom": {
    "uk": "/ˈpɒm pɒm/",
@@ -1626,24 +1618,24 @@
    "us": "/ˌtʃiːˈpaʊ/"
   },
   "reachable": {
-   "uk": "/ˈriːtʃəbl/",
-   "us": "/ˈriːtʃəbl/"
+   "uk": "/ˈriːtʃəbəl/",
+   "us": "/ˈriːtʃəbəl/"
   },
   "relatable": {
-   "uk": "/rɪˈleɪtəbl/",
-   "us": "/rɪˈleɪtəbl/"
+   "uk": "/rɪˈleɪtəbəl/",
+   "us": "/rɪˈleɪtəbəl/"
   },
   "reputational": {
-   "uk": "/ˌrepjuˈteɪʃənl/",
-   "us": "/ˌrepjuˈteɪʃənl/"
+   "uk": "/ˌrepjuˈteɪʃənəl/",
+   "us": "/ˌrepjuˈteɪʃənəl/"
   },
   "robotaxi": {
    "uk": "/ˈrəʊbəʊtæksi/",
    "us": "/ˈroʊboʊtæksi/"
   },
   "single-mindedness": {
-   "uk": "/ˌsɪŋɡl ˈmaɪndɪdnəs/",
-   "us": "/ˌsɪŋɡl ˈmaɪndɪdnəs/"
+   "uk": "/ˌsɪŋɡəl ˈmaɪndɪdnəs/",
+   "us": "/ˌsɪŋɡəl ˈmaɪndɪdnəs/"
   },
   "spearfishing": {
    "uk": "/ˈspɪəfɪʃɪŋ/",
@@ -1726,12 +1718,12 @@
    "us": "/kəˈlɪɡrəfər/"
   },
   "craftsperson": {
-   "uk": "/ˈkrɑːftspɜːsn/",
-   "us": "/ˈkræftspɜːrsn/"
+   "uk": "/ˈkrɑːftspɜːsən/",
+   "us": "/ˈkræftspɜːrsən/"
   },
   "crystal-clear": {
-   "uk": "/ˌkrɪstl ˈklɪə/",
-   "us": "/ˌkrɪstl ˈklɪr/"
+   "uk": "/ˌkrɪstəl ˈklɪə/",
+   "us": "/ˌkrɪstəl ˈklɪr/"
   },
   "deskmate": {
    "uk": "/ˈdeskmeɪt/",
@@ -1762,8 +1754,8 @@
    "us": "/ˈɪrɪɡeɪt/"
   },
   "labiodental": {
-   "uk": "/ˌleɪbiəʊˈdentl/",
-   "us": "/ˌleɪbioʊˈdentl/"
+   "uk": "/ˌleɪbiəʊˈdentəl/",
+   "us": "/ˌleɪbioʊˈdentəl/"
   },
   "low-tech": {
    "uk": "/ˌləʊ ˈtek/",
@@ -1798,11 +1790,11 @@
    "us": "/ˌpriːˈbɪlt/"
   },
   "repairable": {
-   "uk": "/rɪˈpeərəbl/",
-   "us": "/rɪˈperəbl/"
+   "uk": "/rɪˈpeərəbəl/",
+   "us": "/rɪˈperəbəl/"
   },
   "reportage": {
-   "uk": "/ˌrepɔːˈtɑːʒ/",
+   "uk": "/rɪˈpɔːtɪdʒ/",
    "us": "/rɪˈpɔːrtɪdʒ/"
   },
   "self-destructive": {
@@ -1826,8 +1818,8 @@
    "us": "/ˌθʌmz ˈʌp/"
   },
   "zero-emission": {
-   "uk": "/ˌzɪərəʊ ɪˈmɪʃn/",
-   "us": "/ˌzɪroʊ ɪˈmɪʃn/"
+   "uk": "/ˌzɪərəʊ ɪˈmɪʃən/",
+   "us": "/ˌzɪroʊ ɪˈmɪʃən/"
   },
   "genetic": {
    "uk": "/dʒəˈnetɪk/",
@@ -1866,8 +1858,8 @@
    "us": "/ˈsɜːrtɪfaɪd/"
   },
   "bioluminescence": {
-   "uk": "/ˌbaɪəʊˌluːmɪˈnesns/",
-   "us": "/ˌbaɪoʊˌluːmɪˈnesns/"
+   "uk": "/ˌbaɪəʊˌluːmɪˈnesəns/",
+   "us": "/ˌbaɪoʊˌluːmɪˈnesəns/"
   },
   "herder": {
    "uk": "/ˈhɜːdə/",
@@ -1974,8 +1966,8 @@
    "us": "/ˈstrændɪd/"
   },
   "crumpled": {
-   "uk": "/ˈkrʌmpld/",
-   "us": "/ˈkrʌmpld/"
+   "uk": "/ˈkrʌmpəld/",
+   "us": "/ˈkrʌmpəld/"
   },
   "cardiologist": {
    "uk": "/ˌkɑːdiˈɒlədʒɪst/",
@@ -1994,8 +1986,8 @@
    "us": "/kəˈmiːliən/"
   },
   "technician": {
-   "uk": "/tekˈnɪʃn/",
-   "us": "/tekˈnɪʃn/"
+   "uk": "/tekˈnɪʃən/",
+   "us": "/tekˈnɪʃən/"
   },
   "bacterial": {
    "uk": "/bækˈtɪəriəl/",
@@ -2006,8 +1998,8 @@
    "us": "/ˌwerˈæz/"
   },
   "transmission": {
-   "uk": "/trænzˈmɪʃn/",
-   "us": "/trænzˈmɪʃn/"
+   "uk": "/trænzˈmɪʃən/",
+   "us": "/trænzˈmɪʃən/"
   },
   "transmit": {
    "uk": "/trænzˈmɪt/",
@@ -2018,24 +2010,24 @@
    "us": "/ɪnˈherɪtər/"
   },
   "refrigeration": {
-   "uk": "/rɪˌfrɪdʒəˈreɪʃn/",
-   "us": "/rɪˌfrɪdʒəˈreɪʃn/"
+   "uk": "/rɪˌfrɪdʒəˈreɪʃən/",
+   "us": "/rɪˌfrɪdʒəˈreɪʃən/"
   },
   "proficiency": {
-   "uk": "/prəˈfɪʃnsi/",
-   "us": "/prəˈfɪʃnsi/"
+   "uk": "/prəˈfɪʃənsi/",
+   "us": "/prəˈfɪʃənsi/"
   },
   "extract": {
    "uk": "/ɪkˈstrækt/",
    "us": "/ɪkˈstrækt/"
   },
   "angel": {
-   "uk": "/ˈeɪndʒl/",
-   "us": "/ˈeɪndʒl/"
+   "uk": "/ˈeɪndʒəl/",
+   "us": "/ˈeɪndʒəl/"
   },
   "adolescent": {
-   "uk": "/ˌædəˈlesnt/",
-   "us": "/ˌædəˈlesnt/"
+   "uk": "/ˌædəˈlesənt/",
+   "us": "/ˌædəˈlesənt/"
   },
   "sociologist": {
    "uk": "/ˌsəʊsiˈɒlədʒɪst/",
@@ -2062,12 +2054,12 @@
    "us": "/ˌsoʊsioʊˌiːkəˈnɑːmɪk/"
   },
   "devil": {
-   "uk": "/ˈdevl/",
-   "us": "/ˈdevl/"
+   "uk": "/ˈdevəl/",
+   "us": "/ˈdevəl/"
   },
   "acetylcholine": {
    "uk": "/ˌæsɪtaɪlˈkəʊliːn/",
-   "us": "/əˌsiːtlˈkoʊliːn/"
+   "us": "/əˌsiːtəlˈkoʊliːn/"
   },
   "anthropomorphism": {
    "uk": "/ˌænθrəpəˈmɔːfɪzəm/",
@@ -2111,11 +2103,11 @@
   },
   "arrhythmic": {
    "uk": "/əˈrɪðmɪk/",
-   "us": "/eɪˈrɪðmɪk/"
+   "us": "/əˈrɪðmɪk/"
   },
   "dictation": {
-   "uk": "/dɪkˈteɪʃn/",
-   "us": "/dɪkˈteɪʃn/"
+   "uk": "/dɪkˈteɪʃən/",
+   "us": "/dɪkˈteɪʃən/"
   },
   "stainless": {
    "uk": "/ˈsteɪnləs/",
@@ -2202,8 +2194,8 @@
    "us": "/dɪˈfɔːrmd/"
   },
   "disheartening": {
-   "uk": "/dɪsˈhɑːtnɪŋ/",
-   "us": "/dɪsˈhɑːrtnɪŋ/"
+   "uk": "/dɪsˈhɑːtənɪŋ/",
+   "us": "/dɪsˈhɑːrtənɪŋ/"
   },
   "doorman": {
    "uk": "/ˈdɔːmən/",
@@ -2218,16 +2210,16 @@
    "us": "/ɪmˈpaʊərmənt/"
   },
   "encircle": {
-   "uk": "/ɪnˈsɜːkl/",
-   "us": "/ɪnˈsɜːrkl/"
+   "uk": "/ɪnˈsɜːkəl/",
+   "us": "/ɪnˈsɜːrkəl/"
   },
   "ever-present": {
-   "uk": "/ˌevə ˈpreznt/",
-   "us": "/ˌevər ˈpreznt/"
+   "uk": "/ˌevə ˈprezənt/",
+   "us": "/ˌevər ˈprezənt/"
   },
   "fertilization": {
-   "uk": "/ˌfɜːtəlaɪˈzeɪʃn/",
-   "us": "/ˌfɜːrtələˈzeɪʃn/"
+   "uk": "/ˌfɜːtəlaɪˈzeɪʃən/",
+   "us": "/ˌfɜːrtələˈzeɪʃən/"
   },
   "first-of-its-kind": {
    "uk": "/ˌfɜːst əv ɪts ˈkaɪnd/",
@@ -2270,8 +2262,8 @@
    "us": "/ˈhɑːrteɪk/"
   },
   "heartening": {
-   "uk": "/ˈhɑːtnɪŋ/",
-   "us": "/ˈhɑːrtnɪŋ/"
+   "uk": "/ˈhɑːtənɪŋ/",
+   "us": "/ˈhɑːrtənɪŋ/"
   },
   "heat-resistant": {
    "uk": "/ˈhiːt rɪzɪstənt/",
@@ -2282,8 +2274,8 @@
    "us": "/ˌhaɪ pərˈfɔːrməns/"
   },
   "high-resolution": {
-   "uk": "/ˌhaɪ rezəˈluːʃn/",
-   "us": "/ˌhaɪ rezəˈluːʃn/"
+   "uk": "/ˌhaɪ rezəˈluːʃən/",
+   "us": "/ˌhaɪ rezəˈluːʃən/"
   },
   "identifier": {
    "uk": "/aɪˈdentɪfaɪə/",
@@ -2306,8 +2298,8 @@
    "us": "/ˌmɪd ˈer/"
   },
   "middle-class": {
-   "uk": "/ˌmɪdl ˈklɑːs/",
-   "us": "/ˌmɪdl ˈklæs/"
+   "uk": "/ˌmɪdəl ˈklɑːs/",
+   "us": "/ˌmɪdəl ˈklæs/"
   },
   "midyear": {
    "uk": "/ˌmɪdˈjɪə/",
@@ -2362,16 +2354,16 @@
    "us": "/ˈdaɪ hɑːrd/"
   },
   "digitalization": {
-   "uk": "/ˌdɪdʒɪtəlaɪˈzeɪʃn/",
-   "us": "/ˌdɪdʒɪtələˈzeɪʃn/"
+   "uk": "/ˌdɪdʒɪtəlaɪˈzeɪʃən/",
+   "us": "/ˌdɪdʒɪtələˈzeɪʃən/"
   },
   "disconnection": {
-   "uk": "/ˌdɪskəˈnekʃn/",
-   "us": "/ˌdɪskəˈnekʃn/"
+   "uk": "/ˌdɪskəˈnekʃən/",
+   "us": "/ˌdɪskəˈnekʃən/"
   },
   "double-edged": {
-   "uk": "/ˌdʌbl ˈedʒd/",
-   "us": "/ˌdʌbl ˈedʒd/"
+   "uk": "/ˌdʌbəl ˈedʒd/",
+   "us": "/ˌdʌbəl ˈedʒd/"
   },
   "e-book": {
    "uk": "/ˈiː bʊk/",
@@ -2402,8 +2394,8 @@
    "us": "/ˈfɪlm meɪkɪŋ/"
   },
   "foldable": {
-   "uk": "/ˈfəʊldəbl/",
-   "us": "/ˈfoʊldəbl/"
+   "uk": "/ˈfəʊldəbəl/",
+   "us": "/ˈfoʊldəbəl/"
   },
   "follow-through": {
    "uk": "/ˌfɒləʊ ˈθruː/",
@@ -2430,8 +2422,8 @@
    "us": "/ˈɡeɪm tʃeɪndʒɪŋ/"
   },
   "generational": {
-   "uk": "/ˌdʒenəˈreɪʃənl/",
-   "us": "/ˌdʒenəˈreɪʃənl/"
+   "uk": "/ˌdʒenəˈreɪʃənəl/",
+   "us": "/ˌdʒenəˈreɪʃənəl/"
   },
   "granddad": {
    "uk": "/ˈɡrændæd/",
@@ -2474,8 +2466,8 @@
    "us": "/ˌɪndɪˌvɪdʒuəˈlɪstɪk/"
   },
   "intergenerational": {
-   "uk": "/ˌɪntədʒenəˈreɪʃənl/",
-   "us": "/ˌɪntərdʒenəˈreɪʃənl/"
+   "uk": "/ˌɪntədʒenəˈreɪʃənəl/",
+   "us": "/ˌɪntərdʒenəˈreɪʃənəl/"
   },
   "interspecies": {
    "uk": "/ˌɪntəˈspiːʃiːz/",
@@ -2514,20 +2506,20 @@
    "us": "/ˌmʌlti ˈpɜːrpəs/"
   },
   "multigenerational": {
-   "uk": "/ˌmʌltidʒenəˈreɪʃənl/",
-   "us": "/ˌmʌltidʒenəˈreɪʃənl/"
+   "uk": "/ˌmʌltidʒenəˈreɪʃənəl/",
+   "us": "/ˌmʌltidʒenəˈreɪʃənəl/"
   },
   "multimodal": {
-   "uk": "/ˌmʌltiˈməʊdl/",
-   "us": "/ˌmʌltiˈmoʊdl/"
+   "uk": "/ˌmʌltiˈməʊdəl/",
+   "us": "/ˌmʌltiˈmoʊdəl/"
   },
   "new-media": {
    "uk": "/ˌnjuː ˈmiːdiə/",
    "us": "/ˌnuː ˈmiːdiə/"
   },
   "action-packed": {
-   "uk": "/ˈækʃn pækt/",
-   "us": "/ˈækʃn pækt/"
+   "uk": "/ˈækʃən pækt/",
+   "us": "/ˈækʃən pækt/"
   },
   "age-old": {
    "uk": "/ˌeɪdʒ ˈəʊld/",
@@ -2582,8 +2574,8 @@
    "us": "/ˈkrɔːsroʊd/"
   },
   "deafen": {
-   "uk": "/ˈdefn/",
-   "us": "/ˈdefn/"
+   "uk": "/ˈdefən/",
+   "us": "/ˈdefən/"
   },
   "dog-walking": {
    "uk": "/ˈdɒɡ wɔːkɪŋ/",
@@ -2602,15 +2594,15 @@
    "us": "/ˈentərpraɪzɪŋ/"
   },
   "entry-level": {
-   "uk": "/ˈentri levl/",
-   "us": "/ˈentri levl/"
+   "uk": "/ˈentri levəl/",
+   "us": "/ˈentri levəl/"
   },
   "ever-changing": {
    "uk": "/ˌevə ˈtʃeɪndʒɪŋ/",
    "us": "/ˌevər ˈtʃeɪndʒɪŋ/"
   },
   "extraordinarily": {
-   "uk": "/ɪkˈstrɔːdnrəli/",
+   "uk": "/ɪkˈstrɔːdənərəli/",
    "us": "/ɪkˌstrɔːrdəˈnerəli/"
   },
   "far-off": {
@@ -2666,16 +2658,16 @@
    "us": "/aɪˈdiːəlaɪz/"
   },
   "identifiable": {
-   "uk": "/aɪˌdentɪˈfaɪəbl/",
-   "us": "/aɪˌdentɪˈfaɪəbl/"
+   "uk": "/aɪˌdentɪˈfaɪəbəl/",
+   "us": "/aɪˌdentɪˈfaɪəbəl/"
   },
   "ill-fitting": {
    "uk": "/ˌɪl ˈfɪtɪŋ/",
    "us": "/ˌɪl ˈfɪtɪŋ/"
   },
   "impassable": {
-   "uk": "/ɪmˈpɑːsəbl/",
-   "us": "/ɪmˈpæsəbl/"
+   "uk": "/ɪmˈpɑːsəbəl/",
+   "us": "/ɪmˈpæsəbəl/"
   },
   "in-law": {
    "uk": "/ˈɪn lɔː/",
@@ -2698,12 +2690,12 @@
    "us": "/ˌɪnstəˈbɪləti/"
   },
   "instructional": {
-   "uk": "/ɪnˈstrʌkʃənl/",
-   "us": "/ɪnˈstrʌkʃənl/"
+   "uk": "/ɪnˈstrʌkʃənəl/",
+   "us": "/ɪnˈstrʌkʃənəl/"
   },
   "instrumentation": {
-   "uk": "/ˌɪnstrəmenˈteɪʃn/",
-   "us": "/ˌɪnstrəmenˈteɪʃn/"
+   "uk": "/ˌɪnstrəmenˈteɪʃən/",
+   "us": "/ˌɪnstrəmenˈteɪʃən/"
   },
   "job-hunting": {
    "uk": "/ˈdʒɒb hʌntɪŋ/",
@@ -2718,8 +2710,8 @@
    "us": "/ˌleɪd ˈbæk/"
   },
   "little-known": {
-   "uk": "/ˌlɪtl ˈnəʊn/",
-   "us": "/ˌlɪtl ˈnoʊn/"
+   "uk": "/ˌlɪtəl ˈnəʊn/",
+   "us": "/ˌlɪtəl ˈnoʊn/"
   },
   "long-running": {
    "uk": "/ˌlɒŋ ˈrʌnɪŋ/",
@@ -2742,8 +2734,8 @@
    "us": "/ˈmænərɪzəm/"
   },
   "memorization": {
-   "uk": "/ˌmeməraɪˈzeɪʃn/",
-   "us": "/ˌmemərəˈzeɪʃn/"
+   "uk": "/ˌmeməraɪˈzeɪʃən/",
+   "us": "/ˌmemərəˈzeɪʃən/"
   },
   "metaphorically": {
    "uk": "/ˌmetəˈfɒrɪkli/",
@@ -2770,8 +2762,8 @@
    "us": "/mɪˈstɪriəsli/"
   },
   "mythical": {
-   "uk": "/ˈmɪθɪkl/",
-   "us": "/ˈmɪθɪkl/"
+   "uk": "/ˈmɪθɪkəl/",
+   "us": "/ˈmɪθɪkəl/"
   },
   "naturalist": {
    "uk": "/ˈnætʃrəlɪst/",
@@ -2834,8 +2826,8 @@
    "us": "/ˈskɔːrbɔːrd/"
   },
   "self-satisfaction": {
-   "uk": "/ˌself sætɪsˈfækʃn/",
-   "us": "/ˌself sætɪsˈfækʃn/"
+   "uk": "/ˌself sætɪsˈfækʃən/",
+   "us": "/ˌself sætɪsˈfækʃən/"
   },
   "shortlist": {
    "uk": "/ˈʃɔːtlɪst/",
@@ -2902,8 +2894,8 @@
    "us": "/ˌʌpˈtɜːrnd/"
   },
   "urbanization": {
-   "uk": "/ˌɜːbənaɪˈzeɪʃn/",
-   "us": "/ˌɜːrbənəˈzeɪʃn/"
+   "uk": "/ˌɜːbənaɪˈzeɪʃən/",
+   "us": "/ˌɜːrbənəˈzeɪʃən/"
   },
   "wallpaper": {
    "uk": "/ˈwɔːlpeɪpə/",
@@ -2950,8 +2942,8 @@
    "us": "/ˌnɑːn ɪnˈveɪsɪv/"
   },
   "non-transferable": {
-   "uk": "/ˌnɒn trænsˈfɜːrəbl/",
-   "us": "/ˌnɑːn trænsˈfɜːrəbl/"
+   "uk": "/ˌnɒn trænsˈfɜːrəbəl/",
+   "us": "/ˌnɑːn trænsˈfɜːrəbəl/"
   },
   "one-size-fits-all": {
    "uk": "/ˌwʌn saɪz fɪts ˈɔːl/",
@@ -2962,8 +2954,8 @@
    "us": "/ˌoʊvərˈkʊkt/"
   },
   "oversampled": {
-   "uk": "/ˌəʊvəˈsɑːmpld/",
-   "us": "/ˌoʊvərˈsæmpld/"
+   "uk": "/ˌəʊvəˈsɑːmpəld/",
+   "us": "/ˌoʊvərˈsæmpəld/"
   },
   "overthink": {
    "uk": "/ˌəʊvəˈθɪŋk/",
@@ -3022,8 +3014,8 @@
    "us": "/ˌriːɪˈmædʒɪn/"
   },
   "rejuvenation": {
-   "uk": "/rɪˌdʒuːvəˈneɪʃn/",
-   "us": "/rɪˌdʒuːvəˈneɪʃn/"
+   "uk": "/rɪˌdʒuːvəˈneɪʃən/",
+   "us": "/rɪˌdʒuːvəˈneɪʃən/"
   },
   "rewilding": {
    "uk": "/ˌriːˈwaɪldɪŋ/",
@@ -3050,8 +3042,8 @@
    "us": "/ˌself ˈlɜːrnɪŋ/"
   },
   "self-perception": {
-   "uk": "/ˌself pəˈsepʃn/",
-   "us": "/ˌself pərˈsepʃn/"
+   "uk": "/ˌself pəˈsepʃən/",
+   "us": "/ˌself pərˈsepʃən/"
   },
   "self-powered": {
    "uk": "/ˌself ˈpaʊəd/",
@@ -3074,8 +3066,8 @@
    "us": "/ˈsmoʊkskriːn/"
   },
   "social-media": {
-   "uk": "/ˌsəʊʃl ˈmiːdiə/",
-   "us": "/ˌsoʊʃl ˈmiːdiə/"
+   "uk": "/ˌsəʊʃəl ˈmiːdiə/",
+   "us": "/ˌsoʊʃəl ˈmiːdiə/"
   },
   "structurally": {
    "uk": "/ˈstrʌktʃərəli/",
@@ -3094,8 +3086,8 @@
    "us": "/ˌʌndɪˈnaɪəbli/"
   },
   "underestimation": {
-   "uk": "/ˌʌndərˌestɪˈmeɪʃn/",
-   "us": "/ˌʌndərˌestɪˈmeɪʃn/"
+   "uk": "/ˌʌndərˌestɪˈmeɪʃən/",
+   "us": "/ˌʌndərˌestɪˈmeɪʃən/"
   },
   "unexamined": {
    "uk": "/ˌʌnɪɡˈzæmɪnd/",
@@ -3110,16 +3102,16 @@
    "us": "/ʌnˈkwestʃənɪŋli/"
   },
   "unsustainable": {
-   "uk": "/ˌʌnsəˈsteɪnəbl/",
-   "us": "/ˌʌnsəˈsteɪnəbl/"
+   "uk": "/ˌʌnsəˈsteɪnəbəl/",
+   "us": "/ˌʌnsəˈsteɪnəbəl/"
   },
   "unwillingness": {
    "uk": "/ʌnˈwɪlɪŋnəs/",
    "us": "/ʌnˈwɪlɪŋnəs/"
   },
   "upcycle": {
-   "uk": "/ˈʌpsaɪkl/",
-   "us": "/ˈʌpsaɪkl/"
+   "uk": "/ˈʌpsaɪkəl/",
+   "us": "/ˈʌpsaɪkəl/"
   },
   "waitlist": {
    "uk": "/ˈweɪtlɪst/",
@@ -3154,8 +3146,8 @@
    "us": "/ˌwel rɪˈspektɪd/"
   },
   "well-written": {
-   "uk": "/ˌwel ˈrɪtn/",
-   "us": "/ˌwel ˈrɪtn/"
+   "uk": "/ˌwel ˈrɪtən/",
+   "us": "/ˌwel ˈrɪtən/"
   },
   "worriedly": {
    "uk": "/ˈwʌridli/",
@@ -3202,20 +3194,20 @@
    "us": "/ˌoʊvərˈpraɪst/"
   },
   "overprotection": {
-   "uk": "/ˌəʊvəprəˈtekʃn/",
-   "us": "/ˌoʊvərprəˈtekʃn/"
+   "uk": "/ˌəʊvəprəˈtekʃən/",
+   "us": "/ˌoʊvərprəˈtekʃən/"
   },
   "practicality": {
    "uk": "/ˌpræktɪˈkæləti/",
    "us": "/ˌpræktɪˈkæləti/"
   },
   "preventable": {
-   "uk": "/prɪˈventəbl/",
-   "us": "/prɪˈventəbl/"
+   "uk": "/prɪˈventəbəl/",
+   "us": "/prɪˈventəbəl/"
   },
   "rational": {
-   "uk": "/ˈræʃnəl/",
-   "us": "/ˈræʃnəl/"
+   "uk": "/ˈræʃənəl/",
+   "us": "/ˈræʃənəl/"
   },
   "readership": {
    "uk": "/ˈriːdəʃɪp/",
@@ -3230,20 +3222,20 @@
    "us": "/ˌriːflekˈtɪvəti/"
   },
   "reforestation": {
-   "uk": "/ˌriːfɒrɪˈsteɪʃn/",
-   "us": "/ˌriːfɔːrɪˈsteɪʃn/"
+   "uk": "/ˌriːfɒrɪˈsteɪʃən/",
+   "us": "/ˌriːfɔːrɪˈsteɪʃən/"
   },
   "regeneration": {
-   "uk": "/rɪˌdʒenəˈreɪʃn/",
-   "us": "/rɪˌdʒenəˈreɪʃn/"
+   "uk": "/rɪˌdʒenəˈreɪʃən/",
+   "us": "/rɪˌdʒenəˈreɪʃən/"
   },
   "reintroduction": {
-   "uk": "/ˌriːɪntrəˈdʌkʃn/",
-   "us": "/ˌriːɪntrəˈdʌkʃn/"
+   "uk": "/ˌriːɪntrəˈdʌkʃən/",
+   "us": "/ˌriːɪntrəˈdʌkʃən/"
   },
   "relational": {
-   "uk": "/rɪˈleɪʃənl/",
-   "us": "/rɪˈleɪʃənl/"
+   "uk": "/rɪˈleɪʃənəl/",
+   "us": "/rɪˈleɪʃənəl/"
   },
   "remote-controlled": {
    "uk": "/rɪˌməʊt kənˈtrəʊld/",
@@ -3266,8 +3258,8 @@
    "us": "/ˈroʊl pleɪɪŋ/"
   },
   "selectivity": {
-   "uk": "/səˌlekˈtɪvəti/",
-   "us": "/səˌlekˈtɪvəti/"
+   "uk": "/sɪˌlekˈtɪvəti/",
+   "us": "/sɪˌlekˈtɪvəti/"
   },
   "self-acceptance": {
    "uk": "/ˌself əkˈseptəns/",
@@ -3286,8 +3278,8 @@
    "us": "/ˌself dɪˈskʌvəri/"
   },
   "self-expression": {
-   "uk": "/ˌself ɪkˈspreʃn/",
-   "us": "/ˌself ɪkˈspreʃn/"
+   "uk": "/ˌself ɪkˈspreʃən/",
+   "us": "/ˌself ɪkˈspreʃən/"
   },
   "self-guided": {
    "uk": "/ˌself ˈɡaɪdɪd/",
@@ -3318,8 +3310,8 @@
    "us": "/ˌself ˈstʌdi/"
   },
   "self-sufficient": {
-   "uk": "/ˌself səˈfɪʃnt/",
-   "us": "/ˌself səˈfɪʃnt/"
+   "uk": "/ˌself səˈfɪʃənt/",
+   "us": "/ˌself səˈfɪʃənt/"
   },
   "self-sustaining": {
    "uk": "/ˌself səˈsteɪnɪŋ/",
@@ -3342,8 +3334,8 @@
    "us": "/ˈsnoʊ kæpt/"
   },
   "socialization": {
-   "uk": "/ˌsəʊʃəlaɪˈzeɪʃn/",
-   "us": "/ˌsoʊʃələˈzeɪʃn/"
+   "uk": "/ˌsəʊʃəlaɪˈzeɪʃən/",
+   "us": "/ˌsoʊʃələˈzeɪʃən/"
   },
   "subtopic": {
    "uk": "/ˈsʌbtɒpɪk/",
@@ -3354,8 +3346,8 @@
    "us": "/ˌteknəˈlɑːdʒɪkli/"
   },
   "three-dimensional": {
-   "uk": "/ˌθriː daɪˈmenʃənl/",
-   "us": "/ˌθriː dɪˈmenʃənl/"
+   "uk": "/ˌθriː daɪˈmenʃənəl/",
+   "us": "/ˌθriː daɪˈmenʃənəl/"
   },
   "three-pointer": {
    "uk": "/ˌθriː ˈpɔɪntə/",
@@ -3366,8 +3358,8 @@
    "us": "/ˌtɑːp ˈkwɑːləti/"
   },
   "trainable": {
-   "uk": "/ˈtreɪnəbl/",
-   "us": "/ˈtreɪnəbl/"
+   "uk": "/ˈtreɪnəbəl/",
+   "us": "/ˈtreɪnəbəl/"
   },
   "unconnected": {
    "uk": "/ˌʌnkəˈnektɪd/",
@@ -3454,8 +3446,8 @@
    "us": "/ˈnævɪɡeɪtər/"
   },
   "fermentation": {
-   "uk": "/ˌfɜːmenˈteɪʃn/",
-   "us": "/ˌfɜːrmenˈteɪʃn/"
+   "uk": "/ˌfɜːmenˈteɪʃən/",
+   "us": "/ˌfɜːrmenˈteɪʃən/"
   },
   "adverse": {
    "uk": "/ˈædvɜːs/",
@@ -3478,8 +3470,8 @@
    "us": "/ˈmeltwɔːtər/"
   },
   "startle": {
-   "uk": "/ˈstɑːtl/",
-   "us": "/ˈstɑːrtl/"
+   "uk": "/ˈstɑːtəl/",
+   "us": "/ˈstɑːrtəl/"
   },
   "millisecond": {
    "uk": "/ˈmɪlisekənd/",
@@ -3566,12 +3558,12 @@
    "us": "/ˈʃiːpdɔːɡ/"
   },
   "synchronization": {
-   "uk": "/ˌsɪŋkrənaɪˈzeɪʃn/",
-   "us": "/ˌsɪŋkrənəˈzeɪʃn/"
+   "uk": "/ˌsɪŋkrənaɪˈzeɪʃən/",
+   "us": "/ˌsɪŋkrənəˈzeɪʃən/"
   },
   "hypothetical": {
-   "uk": "/ˌhaɪpəˈθetɪkl/",
-   "us": "/ˌhaɪpəˈθetɪkl/"
+   "uk": "/ˌhaɪpəˈθetɪkəl/",
+   "us": "/ˌhaɪpəˈθetɪkəl/"
   },
   "mechanized": {
    "uk": "/ˈmekənaɪzd/",
@@ -3678,16 +3670,16 @@
    "us": "/rɪˈzuːm/"
   },
   "electrification": {
-   "uk": "/ɪˌlektrɪfɪˈkeɪʃn/",
-   "us": "/ɪˌlektrɪfɪˈkeɪʃn/"
+   "uk": "/ɪˌlektrɪfɪˈkeɪʃən/",
+   "us": "/ɪˌlektrɪfɪˈkeɪʃən/"
   },
   "leaflet": {
    "uk": "/ˈliːflət/",
    "us": "/ˈliːflət/"
   },
   "acceleration": {
-   "uk": "/əkˌseləˈreɪʃn/",
-   "us": "/əkˌseləˈreɪʃn/"
+   "uk": "/əkˌseləˈreɪʃən/",
+   "us": "/əkˌseləˈreɪʃən/"
   },
   "geneticist": {
    "uk": "/dʒəˈnetɪsɪst/",
@@ -3702,8 +3694,8 @@
    "us": "/nəˈstældʒɪk/"
   },
   "equation": {
-   "uk": "/ɪˈkweɪʒn/",
-   "us": "/ɪˈkweɪʒn/"
+   "uk": "/ɪˈkweɪʒən/",
+   "us": "/ɪˈkweɪʒən/"
   },
   "genomic": {
    "uk": "/dʒiːˈnəʊmɪk/",
@@ -3722,8 +3714,8 @@
    "us": "/ˈdaɪnəmɪzəm/"
   },
   "digitization": {
-   "uk": "/ˌdɪdʒɪtaɪˈzeɪʃn/",
-   "us": "/ˌdɪdʒɪtəˈzeɪʃn/"
+   "uk": "/ˌdɪdʒɪtaɪˈzeɪʃən/",
+   "us": "/ˌdɪdʒɪtəˈzeɪʃən/"
   },
   "escapism": {
    "uk": "/ɪˈskeɪpɪzəm/",
@@ -3786,12 +3778,12 @@
    "us": "/ˌdaɪəˈriːə/"
   },
   "indiscretion": {
-   "uk": "/ˌɪndɪˈskreʃn/",
-   "us": "/ˌɪndɪˈskreʃn/"
+   "uk": "/ˌɪndɪˈskreʃən/",
+   "us": "/ˌɪndɪˈskreʃən/"
   },
   "vocalization": {
-   "uk": "/ˌvəʊkəlaɪˈzeɪʃn/",
-   "us": "/ˌvoʊkələˈzeɪʃn/"
+   "uk": "/ˌvəʊkəlaɪˈzeɪʃən/",
+   "us": "/ˌvoʊkələˈzeɪʃən/"
   },
   "idiomatic": {
    "uk": "/ˌɪdiəˈmætɪk/",
@@ -3810,16 +3802,16 @@
    "us": "/venˈtrɪkjələr/"
   },
   "idleness": {
-   "uk": "/ˈaɪdlnəs/",
-   "us": "/ˈaɪdlnəs/"
+   "uk": "/ˈaɪdəlnəs/",
+   "us": "/ˈaɪdəlnəs/"
   },
   "remittance": {
-   "uk": "/rɪˈmɪtns/",
-   "us": "/rɪˈmɪtns/"
+   "uk": "/rɪˈmɪtəns/",
+   "us": "/rɪˈmɪtəns/"
   },
   "infrastructural": {
    "uk": "/ˌɪnfrəˈstrʌktʃərəl/",
-   "us": "/ˈɪnfrəstrʌktʃərəl/"
+   "us": "/ˌɪnfrəˈstrʌktʃərəl/"
   },
   "champagne": {
    "uk": "/ʃæmˈpeɪn/",
@@ -3846,20 +3838,20 @@
    "us": "/ˌiːɡoʊˈsentrɪk/"
   },
   "aspirational": {
-   "uk": "/ˌæspəˈreɪʃənl/",
-   "us": "/ˌæspəˈreɪʃənl/"
+   "uk": "/ˌæspəˈreɪʃənəl/",
+   "us": "/ˌæspəˈreɪʃənəl/"
   },
   "vocational": {
-   "uk": "/vəʊˈkeɪʃənl/",
-   "us": "/voʊˈkeɪʃənl/"
+   "uk": "/vəʊˈkeɪʃənəl/",
+   "us": "/voʊˈkeɪʃənəl/"
   },
   "invalid": {
    "uk": "/ɪnˈvælɪd/",
    "us": "/ɪnˈvælɪd/"
   },
   "first-generation": {
-   "uk": "/ˌfɜːst ˌdʒenəˈreɪʃn/",
-   "us": "/ˌfɜːrst ˌdʒenəˈreɪʃn/"
+   "uk": "/ˌfɜːst ˌdʒenəˈreɪʃən/",
+   "us": "/ˌfɜːrst ˌdʒenəˈreɪʃən/"
   },
   "first-grade": {
    "uk": "/ˌfɜːst ˈɡreɪd/",
@@ -3916,6 +3908,2470 @@
   "lineup": {
    "uk": "/ˈlaɪnʌp/",
    "us": "/ˈlaɪnʌp/"
+  },
+  "able-bodied": {
+   "uk": "/ˌeɪbəl ˈbɒdid/",
+   "us": "/ˌeɪbəl ˈbɑːdid/"
+  },
+  "above-average": {
+   "uk": "/əˌbʌv ˈævərɪdʒ/",
+   "us": "/əˌbʌv ˈævərɪdʒ/"
+  },
+  "absent-minded": {
+   "uk": "/ˌæbsənt ˈmaɪndɪd/",
+   "us": "/ˌæbsənt ˈmaɪndɪd/"
+  },
+  "absent-mindedly": {
+   "uk": "/ˌæbsənt ˈmaɪndɪdli/",
+   "us": "/ˌæbsənt ˈmaɪndɪdli/"
+  },
+  "absorption": {
+   "uk": "/əbˈzɔːpʃən/",
+   "us": "/əbˈzɔːrpʃən/"
+  },
+  "absurd": {
+   "uk": "/əbˈsɜːd/",
+   "us": "/əbˈsɜːrd/"
+  },
+  "accelerate": {
+   "uk": "/əkˈseləreɪt/",
+   "us": "/əkˈseləreɪt/"
+  },
+  "accessory": {
+   "uk": "/əkˈsesəri/",
+   "us": "/əkˈsesəri/"
+  },
+  "accidentally": {
+   "uk": "/ˌæksɪˈdentəli/",
+   "us": "/ˌæksɪˈdentəli/"
+  },
+  "accuracy": {
+   "uk": "/ˈækjərəsi/",
+   "us": "/ˈækjərəsi/"
+  },
+  "actual": {
+   "uk": "/ˈæktʃuəl/",
+   "us": "/ˈæktʃuəl/"
+  },
+  "actuator": {
+   "uk": "/ˈæktʃueɪtə/",
+   "us": "/ˈæktʃueɪtər/"
+  },
+  "acupuncture": {
+   "uk": "/ˈækjupʌŋktʃə/",
+   "us": "/ˈækjupʌŋktʃər/"
+  },
+  "admission": {
+   "uk": "/ədˈmɪʃən/",
+   "us": "/ədˈmɪʃən/"
+  },
+  "adulthood": {
+   "uk": "/ˈædʌlthʊd/",
+   "us": "/əˈdʌlthʊd/"
+  },
+  "adventurous": {
+   "uk": "/ədˈventʃərəs/",
+   "us": "/ədˈventʃərəs/"
+  },
+  "advisor": {
+   "uk": "/ədˈvaɪzə/",
+   "us": "/ədˈvaɪzər/"
+  },
+  "aerodynamic": {
+   "uk": "/ˌeərəʊdaɪˈnæmɪk/",
+   "us": "/ˌeroʊdaɪˈnæmɪk/"
+  },
+  "aerospace": {
+   "uk": "/ˈeərəʊspeɪs/",
+   "us": "/ˈeroʊspeɪs/"
+  },
+  "age-appropriate": {
+   "uk": "/ˈeɪdʒ əprəʊpriət/",
+   "us": "/ˈeɪdʒ əproʊpriət/"
+  },
+  "age-related": {
+   "uk": "/ˈeɪdʒ rɪleɪtɪd/",
+   "us": "/ˈeɪdʒ rɪleɪtɪd/"
+  },
+  "agricultural": {
+   "uk": "/ˌæɡrɪˈkʌltʃərəl/",
+   "us": "/ˌæɡrɪˈkʌltʃərəl/"
+  },
+  "aha": {
+   "uk": "/ɑːˈhɑː/",
+   "us": "/ɑːˈhɑː/"
+  },
+  "air-conditioning": {
+   "uk": "/ˈeə kəndɪʃənɪŋ/",
+   "us": "/ˈer kəndɪʃənɪŋ/"
+  },
+  "algorithm": {
+   "uk": "/ˈælɡərɪðəm/",
+   "us": "/ˈælɡərɪðəm/"
+  },
+  "all-round": {
+   "uk": "/ˌɔːl ˈraʊnd/",
+   "us": "/ˌɔːl ˈraʊnd/"
+  },
+  "alternate#p-main": {
+   "uk": "/ˈɔːltəneɪt/",
+   "us": "/ˈɔːltərneɪt/"
+  },
+  "alternate#p-adj": {
+   "uk": "/ɔːlˈtɜːnət/",
+   "us": "/ˈɔːltərnət/"
+  },
+  "alternate#p-noun": {
+   "uk": "/ɔːlˈtɜːnət/",
+   "us": "/ˈɔːltərnət/"
+  },
+  "altitude": {
+   "uk": "/ˈæltɪtjuːd/",
+   "us": "/ˈæltɪtuːd/"
+  },
+  "aluminium": {
+   "uk": "/ˌæljəˈmɪniəm/",
+   "us": "/ˌæljəˈmɪniəm/"
+  },
+  "ancestral": {
+   "uk": "/ænˈsestrəl/",
+   "us": "/ænˈsestrəl/"
+  },
+  "anytime": {
+   "uk": "/ˈenitaɪm/",
+   "us": "/ˈenitaɪm/"
+  },
+  "appearance": {
+   "uk": "/əˈpɪərəns/",
+   "us": "/əˈpɪrəns/"
+  },
+  "appreciative": {
+   "uk": "/əˈpriːʃətɪv/",
+   "us": "/əˈpriːʃətɪv/"
+  },
+  "aquarium": {
+   "uk": "/əˈkweəriəm/",
+   "us": "/əˈkweriəm/"
+  },
+  "artisan": {
+   "uk": "/ˌɑːtɪˈzæn/",
+   "us": "/ˈɑːrtəzən/"
+  },
+  "artistry": {
+   "uk": "/ˈɑːtɪstri/",
+   "us": "/ˈɑːrtɪstri/"
+  },
+  "astonished": {
+   "uk": "/əˈstɒnɪʃt/",
+   "us": "/əˈstɑːnɪʃt/"
+  },
+  "astronomy": {
+   "uk": "/əˈstrɒnəmi/",
+   "us": "/əˈstrɑːnəmi/"
+  },
+  "auditorium": {
+   "uk": "/ˌɔːdɪˈtɔːriəm/",
+   "us": "/ˌɔːdɪˈtɔːriəm/"
+  },
+  "authentic": {
+   "uk": "/ɔːˈθentɪk/",
+   "us": "/ɔːˈθentɪk/"
+  },
+  "authenticity": {
+   "uk": "/ˌɔːθenˈtɪsəti/",
+   "us": "/ˌɔːθenˈtɪsəti/"
+  },
+  "auto-focus": {
+   "uk": "/ˈɔːtəʊ fəʊkəs/",
+   "us": "/ˈɔːtoʊ foʊkəs/"
+  },
+  "automobile": {
+   "uk": "/ˈɔːtəməbiːl/",
+   "us": "/ˈɔːtəməbiːl/"
+  },
+  "avenue": {
+   "uk": "/ˈævənjuː/",
+   "us": "/ˈævənuː/"
+  },
+  "avocado": {
+   "uk": "/ˌævəˈkɑːdəʊ/",
+   "us": "/ˌævəˈkɑːdoʊ/"
+  },
+  "awfully": {
+   "uk": "/ˈɔːfəli/",
+   "us": "/ˈɔːfəli/"
+  },
+  "backfire": {
+   "uk": "/ˌbækˈfaɪə/",
+   "us": "/ˌbækˈfaɪər/"
+  },
+  "backstage": {
+   "uk": "/ˌbækˈsteɪdʒ/",
+   "us": "/ˌbækˈsteɪdʒ/"
+  },
+  "backwards": {
+   "uk": "/ˈbækwədz/",
+   "us": "/ˈbækwərdz/"
+  },
+  "best-known": {
+   "uk": "/ˌbest ˈnəʊn/",
+   "us": "/ˌbest ˈnoʊn/"
+  },
+  "best-preserved": {
+   "uk": "/ˌbest prɪˈzɜːvd/",
+   "us": "/ˌbest prɪˈzɜːrvd/"
+  },
+  "best-selling": {
+   "uk": "/ˌbest ˈselɪŋ/",
+   "us": "/ˌbest ˈselɪŋ/"
+  },
+  "biodiverse": {
+   "uk": "/ˌbaɪəʊdaɪˈvɜːs/",
+   "us": "/ˌbaɪoʊdaɪˈvɜːrs/"
+  },
+  "biodiversity": {
+   "uk": "/ˌbaɪəʊdaɪˈvɜːsəti/",
+   "us": "/ˌbaɪoʊdəˈvɜːrsəti/"
+  },
+  "biomass": {
+   "uk": "/ˈbaɪəʊmæs/",
+   "us": "/ˈbaɪoʊmæs/"
+  },
+  "blog": {
+   "uk": "/blɒɡ/",
+   "us": "/blɔːɡ/"
+  },
+  "bombard": {
+   "uk": "/bɒmˈbɑːd/",
+   "us": "/bɑːmˈbɑːrd/"
+  },
+  "bookstore": {
+   "uk": "/ˈbʊkstɔː/",
+   "us": "/ˈbʊkstɔːr/"
+  },
+  "bricklayer": {
+   "uk": "/ˈbrɪkleɪə/",
+   "us": "/ˈbrɪkleɪər/"
+  },
+  "brilliance": {
+   "uk": "/ˈbrɪliəns/",
+   "us": "/ˈbrɪliəns/"
+  },
+  "broken-down": {
+   "uk": "/ˌbrəʊkən ˈdaʊn/",
+   "us": "/ˌbroʊkən ˈdaʊn/"
+  },
+  "brother-in-law": {
+   "uk": "/ˈbrʌðər ɪn lɔː/",
+   "us": "/ˈbrʌðər ɪn lɔː/"
+  },
+  "built-in": {
+   "uk": "/ˌbɪlt ˈɪn/",
+   "us": "/ˌbɪlt ˈɪn/"
+  },
+  "bureau": {
+   "uk": "/ˈbjʊərəʊ/",
+   "us": "/ˈbjʊroʊ/"
+  },
+  "businesswoman": {
+   "uk": "/ˈbɪznəswʊmən/",
+   "us": "/ˈbɪznəswʊmən/"
+  },
+  "calculation": {
+   "uk": "/ˌkælkjəˈleɪʃən/",
+   "us": "/ˌkælkjəˈleɪʃən/"
+  },
+  "campfire": {
+   "uk": "/ˈkæmpfaɪə/",
+   "us": "/ˈkæmpfaɪər/"
+  },
+  "cardio": {
+   "uk": "/ˈkɑːdiəʊ/",
+   "us": "/ˈkɑːrdioʊ/"
+  },
+  "carrier": {
+   "uk": "/ˈkæriə/",
+   "us": "/ˈkæriər/"
+  },
+  "cattleman": {
+   "uk": "/ˈkætəlmən/",
+   "us": "/ˈkætəlmən/"
+  },
+  "celestial": {
+   "uk": "/səˈlestiəl/",
+   "us": "/səˈlestʃəl/"
+  },
+  "ceremony": {
+   "uk": "/ˈserəməni/",
+   "us": "/ˈserəmoʊni/"
+  },
+  "characterisation": {
+   "uk": "/ˌkærəktəraɪˈzeɪʃən/",
+   "us": "/ˌkærəktərəˈzeɪʃən/"
+  },
+  "check-up": {
+   "uk": "/ˈtʃek ʌp/",
+   "us": "/ˈtʃek ʌp/"
+  },
+  "chemically": {
+   "uk": "/ˈkemɪkli/",
+   "us": "/ˈkemɪkli/"
+  },
+  "childcare": {
+   "uk": "/ˈtʃaɪldkeə/",
+   "us": "/ˈtʃaɪldker/"
+  },
+  "chimpanzee": {
+   "uk": "/ˌtʃɪmpænˈziː/",
+   "us": "/ˌtʃɪmpænˈziː/"
+  },
+  "chirp": {
+   "uk": "/tʃɜːp/",
+   "us": "/tʃɜːrp/"
+  },
+  "chlorophyll": {
+   "uk": "/ˈklɒrəfɪl/",
+   "us": "/ˈklɔːrəfɪl/"
+  },
+  "choir": {
+   "uk": "/ˈkwaɪə/",
+   "us": "/ˈkwaɪər/"
+  },
+  "circulation": {
+   "uk": "/ˌsɜːkjəˈleɪʃən/",
+   "us": "/ˌsɜːrkjəˈleɪʃən/"
+  },
+  "classy": {
+   "uk": "/ˈklɑːsi/",
+   "us": "/ˈklæsi/"
+  },
+  "clean-up": {
+   "uk": "/ˈkliːn ʌp/",
+   "us": "/ˈkliːn ʌp/"
+  },
+  "cleanliness": {
+   "uk": "/ˈklenlinəs/",
+   "us": "/ˈklenlinəs/"
+  },
+  "co-author": {
+   "uk": "/ˈkəʊ ɔːθə/",
+   "us": "/ˈkoʊ ɔːθər/"
+  },
+  "co-owner": {
+   "uk": "/ˌkəʊ ˈəʊnə/",
+   "us": "/ˌkoʊ ˈoʊnər/"
+  },
+  "co-pilot": {
+   "uk": "/ˈkəʊ paɪlət/",
+   "us": "/ˈkoʊ paɪlət/"
+  },
+  "collaborative": {
+   "uk": "/kəˈlæbərətɪv/",
+   "us": "/kəˈlæbəreɪtɪv/"
+  },
+  "colony": {
+   "uk": "/ˈkɒləni/",
+   "us": "/ˈkɑːləni/"
+  },
+  "commentary": {
+   "uk": "/ˈkɒməntəri/",
+   "us": "/ˈkɑːmənteri/"
+  },
+  "commerce": {
+   "uk": "/ˈkɒmɜːs/",
+   "us": "/ˈkɑːmɜːrs/"
+  },
+  "commercialization": {
+   "uk": "/kəˌmɜːʃəlaɪˈzeɪʃən/",
+   "us": "/kəˌmɜːrʃələˈzeɪʃən/"
+  },
+  "comparable": {
+   "uk": "/ˈkɒmpərəbəl/",
+   "us": "/ˈkɑːmpərəbəl/"
+  },
+  "conceptual": {
+   "uk": "/kənˈseptʃuəl/",
+   "us": "/kənˈseptʃuəl/"
+  },
+  "conditioner": {
+   "uk": "/kənˈdɪʃənə/",
+   "us": "/kənˈdɪʃənər/"
+  },
+  "congratulate": {
+   "uk": "/kənˈɡrætʃuleɪt/",
+   "us": "/kənˈɡrætʃuleɪt/"
+  },
+  "connectedness": {
+   "uk": "/kəˈnektɪdnəs/",
+   "us": "/kəˈnektɪdnəs/"
+  },
+  "connectivity": {
+   "uk": "/ˌkɒnekˈtɪvəti/",
+   "us": "/ˌkɑːnekˈtɪvəti/"
+  },
+  "consequently": {
+   "uk": "/ˈkɒnsɪkwəntli/",
+   "us": "/ˈkɑːnsəkwentli/"
+  },
+  "conservationist": {
+   "uk": "/ˌkɒnsəˈveɪʃənɪst/",
+   "us": "/ˌkɑːnsərˈveɪʃənɪst/"
+  },
+  "consult": {
+   "uk": "/kənˈsʌlt/",
+   "us": "/kənˈsʌlt/"
+  },
+  "consumerism": {
+   "uk": "/kənˈsjuːmərɪzəm/",
+   "us": "/kənˈsuːmərɪzəm/"
+  },
+  "contentment": {
+   "uk": "/kənˈtentmənt/",
+   "us": "/kənˈtentmənt/"
+  },
+  "continuous": {
+   "uk": "/kənˈtɪnjuəs/",
+   "us": "/kənˈtɪnjuəs/"
+  },
+  "controversy": {
+   "uk": "/ˈkɒntrəvɜːsi/",
+   "us": "/ˈkɑːntrəvɜːrsi/"
+  },
+  "cookery": {
+   "uk": "/ˈkʊkəri/",
+   "us": "/ˈkʊkəri/"
+  },
+  "cope": {
+   "uk": "/kəʊp/",
+   "us": "/koʊp/"
+  },
+  "copier": {
+   "uk": "/ˈkɒpiə/",
+   "us": "/ˈkɑːpiər/"
+  },
+  "coral": {
+   "uk": "/ˈkɒrəl/",
+   "us": "/ˈkɔːrəl/"
+  },
+  "coyote": {
+   "uk": "/kaɪˈəʊti/",
+   "us": "/kaɪˈoʊti/"
+  },
+  "cross-cultural": {
+   "uk": "/ˌkrɒs ˈkʌltʃərəl/",
+   "us": "/ˌkrɔːs ˈkʌltʃərəl/"
+  },
+  "crossword": {
+   "uk": "/ˈkrɒswɜːd/",
+   "us": "/ˈkrɔːswɜːrd/"
+  },
+  "cruelty": {
+   "uk": "/ˈkruːəlti/",
+   "us": "/ˈkruːəlti/"
+  },
+  "cue": {
+   "uk": "/kjuː/",
+   "us": "/kjuː/"
+  },
+  "culinary": {
+   "uk": "/ˈkʌlɪnəri/",
+   "us": "/ˈkʌlɪneri/"
+  },
+  "cultural": {
+   "uk": "/ˈkʌltʃərəl/",
+   "us": "/ˈkʌltʃərəl/"
+  },
+  "curator": {
+   "uk": "/kjʊəˈreɪtə/",
+   "us": "/ˈkjʊreɪtər/"
+  },
+  "curiosity": {
+   "uk": "/ˌkjʊəriˈɒsəti/",
+   "us": "/ˌkjʊriˈɑːsəti/"
+  },
+  "custom-made": {
+   "uk": "/ˌkʌstəm ˈmeɪd/",
+   "us": "/ˌkʌstəm ˈmeɪd/"
+  },
+  "cybersecurity": {
+   "uk": "/ˌsaɪbəsɪˈkjʊərəti/",
+   "us": "/ˌsaɪbərsɪˈkjʊrəti/"
+  },
+  "dashboard": {
+   "uk": "/ˈdæʃbɔːd/",
+   "us": "/ˈdæʃbɔːrd/"
+  },
+  "day-to-day": {
+   "uk": "/ˌdeɪ tə ˈdeɪ/",
+   "us": "/ˌdeɪ tə ˈdeɪ/"
+  },
+  "debut": {
+   "uk": "/ˈdeɪbjuː/",
+   "us": "/deɪˈbjuː/"
+  },
+  "decision-maker": {
+   "uk": "/dɪˈsɪʒən meɪkə/",
+   "us": "/dɪˈsɪʒən meɪkər/"
+  },
+  "decision-making": {
+   "uk": "/dɪˈsɪʒən meɪkɪŋ/",
+   "us": "/dɪˈsɪʒən meɪkɪŋ/"
+  },
+  "deep-rooted": {
+   "uk": "/ˌdiːp ˈruːtɪd/",
+   "us": "/ˌdiːp ˈruːtɪd/"
+  },
+  "deep-sea": {
+   "uk": "/ˌdiːp ˈsiː/",
+   "us": "/ˌdiːp ˈsiː/"
+  },
+  "deforestation": {
+   "uk": "/ˌdiːˌfɒrɪˈsteɪʃən/",
+   "us": "/ˌdiːˌfɔːrɪˈsteɪʃən/"
+  },
+  "deliberately": {
+   "uk": "/dɪˈlɪbərətli/",
+   "us": "/dɪˈlɪbərətli/"
+  },
+  "delivery": {
+   "uk": "/dɪˈlɪvəri/",
+   "us": "/dɪˈlɪvəri/"
+  },
+  "deliveryman": {
+   "uk": "/dɪˈlɪvərimæn/",
+   "us": "/dɪˈlɪvərimæn/"
+  },
+  "deputy": {
+   "uk": "/ˈdepjuti/",
+   "us": "/ˈdepjəti/"
+  },
+  "desertification": {
+   "uk": "/dɪˌzɜːtɪfɪˈkeɪʃən/",
+   "us": "/dɪˌzɜːrtɪfɪˈkeɪʃən/"
+  },
+  "designate": {
+   "uk": "/ˈdezɪɡneɪt/",
+   "us": "/ˈdezɪɡneɪt/"
+  },
+  "detour": {
+   "uk": "/ˈdiːtʊə/",
+   "us": "/ˈdiːtʊr/"
+  },
+  "diagnose": {
+   "uk": "/ˈdaɪəɡnəʊz/",
+   "us": "/ˌdaɪəɡˈnoʊs/"
+  },
+  "dietary": {
+   "uk": "/ˈdaɪətəri/",
+   "us": "/ˈdaɪəteri/"
+  },
+  "digitally": {
+   "uk": "/ˈdɪdʒɪtəli/",
+   "us": "/ˈdɪdʒɪtəli/"
+  },
+  "dinner-party": {
+   "uk": "/ˈdɪnə pɑːti/",
+   "us": "/ˈdɪnər pɑːrti/"
+  },
+  "disadvantaged": {
+   "uk": "/ˌdɪsədˈvɑːntɪdʒd/",
+   "us": "/ˌdɪsədˈvæntɪdʒd/"
+  },
+  "disagree": {
+   "uk": "/ˌdɪsəˈɡriː/",
+   "us": "/ˌdɪsəˈɡriː/"
+  },
+  "disqualify": {
+   "uk": "/dɪsˈkwɒlɪfaɪ/",
+   "us": "/dɪsˈkwɑːlɪfaɪ/"
+  },
+  "do-it-yourself": {
+   "uk": "/ˌduː ɪt jɔːˈself/",
+   "us": "/ˌduː ɪt jərˈself/"
+  },
+  "documentary": {
+   "uk": "/ˌdɒkjuˈmentri/",
+   "us": "/ˌdɑːkjuˈmentri/"
+  },
+  "down-to-earth": {
+   "uk": "/ˌdaʊn tu ˈɜːθ/",
+   "us": "/ˌdaʊn tu ˈɜːrθ/"
+  },
+  "downgrade": {
+   "uk": "/ˌdaʊnˈɡreɪd/",
+   "us": "/ˌdaʊnˈɡreɪd/"
+  },
+  "drain": {
+   "uk": "/dreɪn/",
+   "us": "/dreɪn/"
+  },
+  "drawing": {
+   "uk": "/ˈdrɔːɪŋ/",
+   "us": "/ˈdrɔːɪŋ/"
+  },
+  "dresser": {
+   "uk": "/ˈdresə/",
+   "us": "/ˈdresər/"
+  },
+  "due to": {
+   "uk": "/ˈdjuː tə/",
+   "us": "/ˈduː tə/"
+  },
+  "durability": {
+   "uk": "/ˌdjʊərəˈbɪləti/",
+   "us": "/ˌdʊrəˈbɪləti/"
+  },
+  "dynastic": {
+   "uk": "/dɪˈnæstɪk/",
+   "us": "/daɪˈnæstɪk/"
+  },
+  "e-commerce": {
+   "uk": "/ˈiː kɒmɜːs/",
+   "us": "/ˈiː kɑːmɜːrs/"
+  },
+  "e-reader": {
+   "uk": "/ˈiː riːdə/",
+   "us": "/ˈiː riːdər/"
+  },
+  "easy-going": {
+   "uk": "/ˌiːzi ˈɡəʊɪŋ/",
+   "us": "/ˌiːzi ˈɡoʊɪŋ/"
+  },
+  "eco-friendly": {
+   "uk": "/ˌiːkəʊ ˈfrendli/",
+   "us": "/ˌiːkoʊ ˈfrendli/"
+  },
+  "ecotourism": {
+   "uk": "/ˈiːkəʊtʊərɪzəm/",
+   "us": "/ˈiːkoʊtʊrɪzəm/"
+  },
+  "edition": {
+   "uk": "/ɪˈdɪʃən/",
+   "us": "/ɪˈdɪʃən/"
+  },
+  "effectiveness": {
+   "uk": "/ɪˈfektɪvnəs/",
+   "us": "/ɪˈfektɪvnəs/"
+  },
+  "elevated": {
+   "uk": "/ˈelɪveɪtɪd/",
+   "us": "/ˈelɪveɪtɪd/"
+  },
+  "embrace": {
+   "uk": "/ɪmˈbreɪs/",
+   "us": "/ɪmˈbreɪs/"
+  },
+  "empire": {
+   "uk": "/ˈempaɪə/",
+   "us": "/ˈempaɪər/"
+  },
+  "employee": {
+   "uk": "/ɪmˈplɔɪiː/",
+   "us": "/ɪmˈplɔɪiː/"
+  },
+  "employer-employee": {
+   "uk": "/ɪmˌplɔɪər ɪmˈplɔɪiː/",
+   "us": "/ɪmˌplɔɪər ɪmˈplɔɪiː/"
+  },
+  "empty-handed": {
+   "uk": "/ˌempti ˈhændɪd/",
+   "us": "/ˌempti ˈhændɪd/"
+  },
+  "end-of-life": {
+   "uk": "/ˌend əv ˈlaɪf/",
+   "us": "/ˌend əv ˈlaɪf/"
+  },
+  "enforcement": {
+   "uk": "/ɪnˈfɔːsmənt/",
+   "us": "/ɪnˈfɔːrsmənt/"
+  },
+  "enjoyable": {
+   "uk": "/ɪnˈdʒɔɪəbəl/",
+   "us": "/ɪnˈdʒɔɪəbəl/"
+  },
+  "enroll": {
+   "uk": "/ɪnˈrəʊl/",
+   "us": "/ɪnˈroʊl/"
+  },
+  "enrollment": {
+   "uk": "/ɪnˈrəʊlmənt/",
+   "us": "/ɪnˈroʊlmənt/"
+  },
+  "enthusiasm": {
+   "uk": "/ɪnˈθjuːziæzəm/",
+   "us": "/ɪnˈθuːziæzəm/"
+  },
+  "enthusiast": {
+   "uk": "/ɪnˈθjuːziæst/",
+   "us": "/ɪnˈθuːziæst/"
+  },
+  "environmental": {
+   "uk": "/ɪnˌvaɪrənˈmentəl/",
+   "us": "/ɪnˌvaɪrənˈmentəl/"
+  },
+  "escort#p-verb": {
+   "uk": "/ɪˈskɔːt/",
+   "us": "/ɪˈskɔːrt/"
+  },
+  "etiquette": {
+   "uk": "/ˈetɪket/",
+   "us": "/ˈetɪket/"
+  },
+  "eureka": {
+   "uk": "/jʊˈriːkə/",
+   "us": "/jʊˈriːkə/"
+  },
+  "eventual": {
+   "uk": "/ɪˈventʃuəl/",
+   "us": "/ɪˈventʃuəl/"
+  },
+  "ever-growing": {
+   "uk": "/ˌevə ˈɡrəʊɪŋ/",
+   "us": "/ˌevər ˈɡroʊɪŋ/"
+  },
+  "ever-increasing": {
+   "uk": "/ˌevər ɪnˈkriːsɪŋ/",
+   "us": "/ˌevər ɪnˈkriːsɪŋ/"
+  },
+  "evil": {
+   "uk": "/ˈiːvəl/",
+   "us": "/ˈiːvəl/"
+  },
+  "expectancy": {
+   "uk": "/ɪkˈspektənsi/",
+   "us": "/ɪkˈspektənsi/"
+  },
+  "experiential": {
+   "uk": "/ɪkˌspɪəriˈenʃəl/",
+   "us": "/ɪkˌspɪriˈenʃəl/"
+  },
+  "experimental": {
+   "uk": "/ɪkˌsperɪˈmentəl/",
+   "us": "/ɪkˌsperɪˈmentəl/"
+  },
+  "experimentation": {
+   "uk": "/ɪkˌsperɪmenˈteɪʃən/",
+   "us": "/ɪkˌsperɪmenˈteɪʃən/"
+  },
+  "experimenter": {
+   "uk": "/ɪkˈsperɪmentə/",
+   "us": "/ɪkˈsperɪmentər/"
+  },
+  "extinct": {
+   "uk": "/ɪkˈstɪŋkt/",
+   "us": "/ɪkˈstɪŋkt/"
+  },
+  "extracurricular": {
+   "uk": "/ˌekstrəkəˈrɪkjələ/",
+   "us": "/ˌekstrəkəˈrɪkjələr/"
+  },
+  "factual": {
+   "uk": "/ˈfæktʃuəl/",
+   "us": "/ˈfæktʃuəl/"
+  },
+  "fair-skinned": {
+   "uk": "/ˌfeə ˈskɪnd/",
+   "us": "/ˌfer ˈskɪnd/"
+  },
+  "familial": {
+   "uk": "/fəˈmɪliəl/",
+   "us": "/fəˈmɪliəl/"
+  },
+  "family-friendly": {
+   "uk": "/ˌfæməli ˈfrendli/",
+   "us": "/ˌfæməli ˈfrendli/"
+  },
+  "farm-to-table": {
+   "uk": "/ˌfɑːm tə ˈteɪbəl/",
+   "us": "/ˌfɑːrm tə ˈteɪbəl/"
+  },
+  "fast-flowing": {
+   "uk": "/ˌfɑːst ˈfləʊɪŋ/",
+   "us": "/ˌfæst ˈfloʊɪŋ/"
+  },
+  "fast-growing": {
+   "uk": "/ˌfɑːst ˈɡrəʊɪŋ/",
+   "us": "/ˌfæst ˈɡroʊɪŋ/"
+  },
+  "fast-moving": {
+   "uk": "/ˌfɑːst ˈmuːvɪŋ/",
+   "us": "/ˌfæst ˈmuːvɪŋ/"
+  },
+  "fast-paced": {
+   "uk": "/ˌfɑːst ˈpeɪst/",
+   "us": "/ˌfæst ˈpeɪst/"
+  },
+  "feel-good": {
+   "uk": "/ˈfiːl ɡʊd/",
+   "us": "/ˈfiːl ɡʊd/"
+  },
+  "fellowship": {
+   "uk": "/ˈfeləʊʃɪp/",
+   "us": "/ˈfeloʊʃɪp/"
+  },
+  "figurine": {
+   "uk": "/ˌfɪɡəˈriːn/",
+   "us": "/ˌfɪɡjəˈriːn/"
+  },
+  "film-maker": {
+   "uk": "/ˈfɪlm meɪkə/",
+   "us": "/ˈfɪlm meɪkər/"
+  },
+  "flexibility": {
+   "uk": "/ˌfleksəˈbɪləti/",
+   "us": "/ˌfleksəˈbɪləti/"
+  },
+  "flourish": {
+   "uk": "/ˈflʌrɪʃ/",
+   "us": "/ˈflɜːrɪʃ/"
+  },
+  "follow-up": {
+   "uk": "/ˈfɒləʊ ʌp/",
+   "us": "/ˈfɑːloʊ ʌp/"
+  },
+  "food-related": {
+   "uk": "/ˈfuːd rɪleɪtɪd/",
+   "us": "/ˈfuːd rɪleɪtɪd/"
+  },
+  "for-profit": {
+   "uk": "/ˌfɔː ˈprɒfɪt/",
+   "us": "/ˌfɔːr ˈprɑːfɪt/"
+  },
+  "foreground": {
+   "uk": "/ˈfɔːɡraʊnd/",
+   "us": "/ˈfɔːrɡraʊnd/"
+  },
+  "forestry": {
+   "uk": "/ˈfɒrɪstri/",
+   "us": "/ˈfɔːrɪstri/"
+  },
+  "fortunate": {
+   "uk": "/ˈfɔːtʃənət/",
+   "us": "/ˈfɔːrtʃənət/"
+  },
+  "functional": {
+   "uk": "/ˈfʌŋkʃənəl/",
+   "us": "/ˈfʌŋkʃənəl/"
+  },
+  "futuristic": {
+   "uk": "/ˌfjuːtʃəˈrɪstɪk/",
+   "us": "/ˌfjuːtʃəˈrɪstɪk/"
+  },
+  "gear": {
+   "uk": "/ɡɪə/",
+   "us": "/ɡɪr/"
+  },
+  "generator": {
+   "uk": "/ˈdʒenəreɪtə/",
+   "us": "/ˈdʒenəreɪtər/"
+  },
+  "genetics": {
+   "uk": "/dʒəˈnetɪks/",
+   "us": "/dʒəˈnetɪks/"
+  },
+  "getaway": {
+   "uk": "/ˈɡetəweɪ/",
+   "us": "/ˈɡetəweɪ/"
+  },
+  "glacier": {
+   "uk": "/ˈɡlæsiə/",
+   "us": "/ˈɡleɪʃər/"
+  },
+  "glimpse": {
+   "uk": "/ɡlɪmps/",
+   "us": "/ɡlɪmps/"
+  },
+  "go-to": {
+   "uk": "/ˈɡəʊ tuː/",
+   "us": "/ˈɡoʊ tuː/"
+  },
+  "gonna": {
+   "uk": "/ˈɡɒnə/",
+   "us": "/ˈɡɔːnə/"
+  },
+  "good-looking": {
+   "uk": "/ˌɡʊd ˈlʊkɪŋ/",
+   "us": "/ˌɡʊd ˈlʊkɪŋ/"
+  },
+  "good-natured": {
+   "uk": "/ˌɡʊd ˈneɪtʃəd/",
+   "us": "/ˌɡʊd ˈneɪtʃərd/"
+  },
+  "gourmet": {
+   "uk": "/ˈɡʊəmeɪ/",
+   "us": "/ˈɡʊrmeɪ/"
+  },
+  "grandchild": {
+   "uk": "/ˈɡræntʃaɪld/",
+   "us": "/ˈɡræntʃaɪld/"
+  },
+  "grassland": {
+   "uk": "/ˈɡrɑːslænd/",
+   "us": "/ˈɡræslænd/"
+  },
+  "grotto": {
+   "uk": "/ˈɡrɒtəʊ/",
+   "us": "/ˈɡrɑːtoʊ/"
+  },
+  "habitual": {
+   "uk": "/həˈbɪtʃuəl/",
+   "us": "/həˈbɪtʃuəl/"
+  },
+  "habitually": {
+   "uk": "/həˈbɪtʃuəli/",
+   "us": "/həˈbɪtʃuəli/"
+  },
+  "hacker": {
+   "uk": "/ˈhækə/",
+   "us": "/ˈhækər/"
+  },
+  "hair-raising": {
+   "uk": "/ˈheə reɪzɪŋ/",
+   "us": "/ˈher reɪzɪŋ/"
+  },
+  "hairline": {
+   "uk": "/ˈheəlaɪn/",
+   "us": "/ˈherlaɪn/"
+  },
+  "hands-free": {
+   "uk": "/ˌhændz ˈfriː/",
+   "us": "/ˌhændz ˈfriː/"
+  },
+  "handshake": {
+   "uk": "/ˈhændʃeɪk/",
+   "us": "/ˈhændʃeɪk/"
+  },
+  "hard-to-reach": {
+   "uk": "/ˌhɑːd tə ˈriːtʃ/",
+   "us": "/ˌhɑːrd tə ˈriːtʃ/"
+  },
+  "hard-won": {
+   "uk": "/ˌhɑːd ˈwʌn/",
+   "us": "/ˌhɑːrd ˈwʌn/"
+  },
+  "headline-grabbing": {
+   "uk": "/ˈhedlaɪn ɡræbɪŋ/",
+   "us": "/ˈhedlaɪn ɡræbɪŋ/"
+  },
+  "heart-to-heart": {
+   "uk": "/ˌhɑːt tə ˈhɑːt/",
+   "us": "/ˌhɑːrt tə ˈhɑːrt/"
+  },
+  "heartbreaking": {
+   "uk": "/ˈhɑːtbreɪkɪŋ/",
+   "us": "/ˈhɑːrtbreɪkɪŋ/"
+  },
+  "heartbroken": {
+   "uk": "/ˈhɑːtbrəʊkən/",
+   "us": "/ˈhɑːrtbroʊkən/"
+  },
+  "hibernation": {
+   "uk": "/ˌhaɪbəˈneɪʃən/",
+   "us": "/ˌhaɪbərˈneɪʃən/"
+  },
+  "high-definition": {
+   "uk": "/ˌhaɪ ˌdefɪˈnɪʃən/",
+   "us": "/ˌhaɪ ˌdefɪˈnɪʃən/"
+  },
+  "high-end": {
+   "uk": "/ˌhaɪ ˈend/",
+   "us": "/ˌhaɪ ˈend/"
+  },
+  "high-impact": {
+   "uk": "/ˌhaɪ ˈɪmpækt/",
+   "us": "/ˌhaɪ ˈɪmpækt/"
+  },
+  "high-intensity": {
+   "uk": "/ˌhaɪ ɪnˈtensəti/",
+   "us": "/ˌhaɪ ɪnˈtensəti/"
+  },
+  "high-level": {
+   "uk": "/ˌhaɪ ˈlevəl/",
+   "us": "/ˌhaɪ ˈlevəl/"
+  },
+  "high-quality": {
+   "uk": "/ˌhaɪ ˈkwɒləti/",
+   "us": "/ˌhaɪ ˈkwɑːləti/"
+  },
+  "high-risk": {
+   "uk": "/ˌhaɪ ˈrɪsk/",
+   "us": "/ˌhaɪ ˈrɪsk/"
+  },
+  "high-school": {
+   "uk": "/ˈhaɪ skuːl/",
+   "us": "/ˈhaɪ skuːl/"
+  },
+  "high-value": {
+   "uk": "/ˌhaɪ ˈvæljuː/",
+   "us": "/ˌhaɪ ˈvæljuː/"
+  },
+  "higher-income": {
+   "uk": "/ˌhaɪər ˈɪnkʌm/",
+   "us": "/ˌhaɪər ˈɪnkʌm/"
+  },
+  "higher-value": {
+   "uk": "/ˌhaɪə ˈvæljuː/",
+   "us": "/ˌhaɪər ˈvæljuː/"
+  },
+  "home-grown": {
+   "uk": "/ˌhəʊm ˈɡrəʊn/",
+   "us": "/ˌhoʊm ˈɡroʊn/"
+  },
+  "honorary": {
+   "uk": "/ˈɒnərəri/",
+   "us": "/ˈɑːnəreri/"
+  },
+  "hoop": {
+   "uk": "/huːp/",
+   "us": "/huːp/"
+  },
+  "hormone": {
+   "uk": "/ˈhɔːməʊn/",
+   "us": "/ˈhɔːrmoʊn/"
+  },
+  "houselights": {
+   "uk": "/ˈhaʊslaɪts/",
+   "us": "/ˈhaʊslaɪts/"
+  },
+  "hover": {
+   "uk": "/ˈhɒvə/",
+   "us": "/ˈhʌvər/"
+  },
+  "identification": {
+   "uk": "/aɪˌdentɪfɪˈkeɪʃən/",
+   "us": "/aɪˌdentɪfɪˈkeɪʃən/"
+  },
+  "imaging": {
+   "uk": "/ˈɪmɪdʒɪŋ/",
+   "us": "/ˈɪmɪdʒɪŋ/"
+  },
+  "implant": {
+   "uk": "/ɪmˈplɑːnt/",
+   "us": "/ɪmˈplænt/"
+  },
+  "in-class": {
+   "uk": "/ˌɪn ˈklɑːs/",
+   "us": "/ˌɪn ˈklæs/"
+  },
+  "in-flight": {
+   "uk": "/ˌɪn ˈflaɪt/",
+   "us": "/ˌɪn ˈflaɪt/"
+  },
+  "incomparable": {
+   "uk": "/ɪnˈkɒmprəbəl/",
+   "us": "/ɪnˈkɑːmprəbəl/"
+  },
+  "inconvenient": {
+   "uk": "/ˌɪnkənˈviːniənt/",
+   "us": "/ˌɪnkənˈviːniənt/"
+  },
+  "incorporate": {
+   "uk": "/ɪnˈkɔːpəreɪt/",
+   "us": "/ɪnˈkɔːrpəreɪt/"
+  },
+  "indoor": {
+   "uk": "/ˈɪndɔː/",
+   "us": "/ˈɪndɔːr/"
+  },
+  "infertile": {
+   "uk": "/ɪnˈfɜːtaɪl/",
+   "us": "/ɪnˈfɜːrtəl/"
+  },
+  "informal": {
+   "uk": "/ɪnˈfɔːməl/",
+   "us": "/ɪnˈfɔːrməl/"
+  },
+  "innovative": {
+   "uk": "/ˈɪnəvətɪv/",
+   "us": "/ˈɪnəveɪtɪv/"
+  },
+  "insecurity": {
+   "uk": "/ˌɪnsɪˈkjʊərəti/",
+   "us": "/ˌɪnsɪˈkjʊrəti/"
+  },
+  "inseparable": {
+   "uk": "/ɪnˈseprəbəl/",
+   "us": "/ɪnˈseprəbəl/"
+  },
+  "inspiration": {
+   "uk": "/ˌɪnspəˈreɪʃən/",
+   "us": "/ˌɪnspəˈreɪʃən/"
+  },
+  "integral": {
+   "uk": "/ˈɪntɪɡrəl/",
+   "us": "/ˈɪntɪɡrəl/"
+  },
+  "interdisciplinary": {
+   "uk": "/ˌɪntəˈdɪsəplɪnəri/",
+   "us": "/ˌɪntərˈdɪsəpləneri/"
+  },
+  "interlibrary": {
+   "uk": "/ˌɪntəˈlaɪbrəri/",
+   "us": "/ˌɪntərˈlaɪbreri/"
+  },
+  "international": {
+   "uk": "/ˌɪntəˈnæʃənəl/",
+   "us": "/ˌɪntərˈnæʃənəl/"
+  },
+  "internationally": {
+   "uk": "/ˌɪntəˈnæʃənəli/",
+   "us": "/ˌɪntərˈnæʃənəli/"
+  },
+  "interruptive": {
+   "uk": "/ˌɪntəˈrʌptɪv/",
+   "us": "/ˌɪntəˈrʌptɪv/"
+  },
+  "invaluable": {
+   "uk": "/ɪnˈvæljuəbəl/",
+   "us": "/ɪnˈvæljuəbəl/"
+  },
+  "invertebrate": {
+   "uk": "/ɪnˈvɜːtɪbrət/",
+   "us": "/ɪnˈvɜːrtɪbrət/"
+  },
+  "ironically": {
+   "uk": "/aɪˈrɒnɪkli/",
+   "us": "/aɪˈrɑːnɪkli/"
+  },
+  "karaoke": {
+   "uk": "/ˌkæriˈəʊki/",
+   "us": "/ˌkæriˈoʊki/"
+  },
+  "king-size": {
+   "uk": "/ˈkɪŋ saɪz/",
+   "us": "/ˈkɪŋ saɪz/"
+  },
+  "landfill": {
+   "uk": "/ˈlændfɪl/",
+   "us": "/ˈlændfɪl/"
+  },
+  "landlady": {
+   "uk": "/ˈlændleɪdi/",
+   "us": "/ˈlændleɪdi/"
+  },
+  "landlord": {
+   "uk": "/ˈlændlɔːd/",
+   "us": "/ˈlændlɔːrd/"
+  },
+  "landslide": {
+   "uk": "/ˈlændslaɪd/",
+   "us": "/ˈlændslaɪd/"
+  },
+  "large-sized": {
+   "uk": "/ˈlɑːdʒ saɪzd/",
+   "us": "/ˈlɑːrdʒ saɪzd/"
+  },
+  "late-night": {
+   "uk": "/ˈleɪt naɪt/",
+   "us": "/ˈleɪt naɪt/"
+  },
+  "layer": {
+   "uk": "/ˈleɪə/",
+   "us": "/ˈleɪər/"
+  },
+  "left-hand": {
+   "uk": "/ˌleft ˈhænd/",
+   "us": "/ˌleft ˈhænd/"
+  },
+  "legendary": {
+   "uk": "/ˈledʒəndəri/",
+   "us": "/ˈledʒənderi/"
+  },
+  "lesser-known": {
+   "uk": "/ˌlesə ˈnəʊn/",
+   "us": "/ˌlesər ˈnoʊn/"
+  },
+  "life-or-death": {
+   "uk": "/ˌlaɪf ɔː ˈdeθ/",
+   "us": "/ˌlaɪf ɔːr ˈdeθ/"
+  },
+  "life-saving": {
+   "uk": "/ˈlaɪf seɪvɪŋ/",
+   "us": "/ˈlaɪf seɪvɪŋ/"
+  },
+  "lifelong": {
+   "uk": "/ˈlaɪflɒŋ/",
+   "us": "/ˈlaɪflɔːŋ/"
+  },
+  "like-minded": {
+   "uk": "/ˌlaɪk ˈmaɪndɪd/",
+   "us": "/ˌlaɪk ˈmaɪndɪd/"
+  },
+  "listener": {
+   "uk": "/ˈlɪsənə/",
+   "us": "/ˈlɪsənər/"
+  },
+  "literal": {
+   "uk": "/ˈlɪtərəl/",
+   "us": "/ˈlɪtərəl/"
+  },
+  "livestream": {
+   "uk": "/ˈlaɪvstriːm/",
+   "us": "/ˈlaɪvstriːm/"
+  },
+  "log": {
+   "uk": "/lɒɡ/",
+   "us": "/lɔːɡ/"
+  },
+  "logically": {
+   "uk": "/ˈlɒdʒɪkli/",
+   "us": "/ˈlɑːdʒɪkli/"
+  },
+  "login": {
+   "uk": "/ˈlɒɡɪn/",
+   "us": "/ˈlɔːɡɪn/"
+  },
+  "long-held": {
+   "uk": "/ˌlɒŋ ˈheld/",
+   "us": "/ˌlɔːŋ ˈheld/"
+  },
+  "long-lasting": {
+   "uk": "/ˌlɒŋ ˈlɑːstɪŋ/",
+   "us": "/ˌlɔːŋ ˈlæstɪŋ/"
+  },
+  "long-lost": {
+   "uk": "/ˌlɒŋ ˈlɒst/",
+   "us": "/ˌlɔːŋ ˈlɔːst/"
+  },
+  "long-standing": {
+   "uk": "/ˌlɒŋ ˈstændɪŋ/",
+   "us": "/ˌlɔːŋ ˈstændɪŋ/"
+  },
+  "low-cost": {
+   "uk": "/ˌləʊ ˈkɒst/",
+   "us": "/ˌloʊ ˈkɔːst/"
+  },
+  "low-impact": {
+   "uk": "/ˌləʊ ˈɪmpækt/",
+   "us": "/ˌloʊ ˈɪmpækt/"
+  },
+  "made-up": {
+   "uk": "/ˌmeɪd ˈʌp/",
+   "us": "/ˌmeɪd ˈʌp/"
+  },
+  "mailbox": {
+   "uk": "/ˈmeɪlbɒks/",
+   "us": "/ˈmeɪlbɑːks/"
+  },
+  "mainland": {
+   "uk": "/ˈmeɪnlænd/",
+   "us": "/ˈmeɪnlænd/"
+  },
+  "mainstream": {
+   "uk": "/ˈmeɪnstriːm/",
+   "us": "/ˈmeɪnstriːm/"
+  },
+  "man-made": {
+   "uk": "/ˌmæn ˈmeɪd/",
+   "us": "/ˌmæn ˈmeɪd/"
+  },
+  "manual": {
+   "uk": "/ˈmænjuəl/",
+   "us": "/ˈmænjuəl/"
+  },
+  "mass-produced": {
+   "uk": "/ˌmæs prəˈdjuːst/",
+   "us": "/ˌmæs prəˈduːst/"
+  },
+  "mastery": {
+   "uk": "/ˈmɑːstəri/",
+   "us": "/ˈmæstəri/"
+  },
+  "math-related": {
+   "uk": "/ˈmæθ rɪleɪtɪd/",
+   "us": "/ˈmæθ rɪleɪtɪd/"
+  },
+  "mathematician": {
+   "uk": "/ˌmæθəməˈtɪʃən/",
+   "us": "/ˌmæθəməˈtɪʃən/"
+  },
+  "maturity": {
+   "uk": "/məˈtʃʊərəti/",
+   "us": "/məˈtʃʊrəti/"
+  },
+  "memorable": {
+   "uk": "/ˈmemərəbəl/",
+   "us": "/ˈmemərəbəl/"
+  },
+  "mere": {
+   "uk": "/mɪə/",
+   "us": "/mɪr/"
+  },
+  "metabolism": {
+   "uk": "/məˈtæbəlɪzəm/",
+   "us": "/məˈtæbəlɪzəm/"
+  },
+  "microscopic": {
+   "uk": "/ˌmaɪkrəˈskɒpɪk/",
+   "us": "/ˌmaɪkrəˈskɑːpɪk/"
+  },
+  "middle-aged": {
+   "uk": "/ˌmɪdəl ˈeɪdʒd/",
+   "us": "/ˌmɪdəl ˈeɪdʒd/"
+  },
+  "middle-of-the-road": {
+   "uk": "/ˌmɪdəl əv ðə ˈrəʊd/",
+   "us": "/ˌmɪdəl əv ðə ˈroʊd/"
+  },
+  "midterm": {
+   "uk": "/ˌmɪdˈtɜːm/",
+   "us": "/ˈmɪdtɜːrm/"
+  },
+  "migratory": {
+   "uk": "/ˈmaɪɡrətri/",
+   "us": "/ˈmaɪɡrətɔːri/"
+  },
+  "mind-blowing": {
+   "uk": "/ˈmaɪnd bləʊɪŋ/",
+   "us": "/ˈmaɪnd bloʊɪŋ/"
+  },
+  "mindset": {
+   "uk": "/ˈmaɪndset/",
+   "us": "/ˈmaɪndset/"
+  },
+  "miniature": {
+   "uk": "/ˈmɪnətʃə/",
+   "us": "/ˈmɪnətʃər/"
+  },
+  "miscomprehension": {
+   "uk": "/ˌmɪskɒmprɪˈhenʃən/",
+   "us": "/ˌmɪskɑːmprɪˈhenʃən/"
+  },
+  "misery": {
+   "uk": "/ˈmɪzəri/",
+   "us": "/ˈmɪzəri/"
+  },
+  "mixed-use": {
+   "uk": "/ˌmɪkst ˈjuːs/",
+   "us": "/ˌmɪkst ˈjuːs/"
+  },
+  "mock": {
+   "uk": "/mɒk/",
+   "us": "/mɑːk/"
+  },
+  "module": {
+   "uk": "/ˈmɒdjuːl/",
+   "us": "/ˈmɑːdʒuːl/"
+  },
+  "mole": {
+   "uk": "/məʊl/",
+   "us": "/moʊl/"
+  },
+  "momentarily": {
+   "uk": "/ˈməʊməntərəli/",
+   "us": "/ˌmoʊmənˈterəli/"
+  },
+  "momentary": {
+   "uk": "/ˈməʊməntəri/",
+   "us": "/ˈmoʊmənteri/"
+  },
+  "motivation": {
+   "uk": "/ˌməʊtɪˈveɪʃən/",
+   "us": "/ˌmoʊtəˈveɪʃən/"
+  },
+  "multi-skilled": {
+   "uk": "/ˌmʌlti ˈskɪld/",
+   "us": "/ˌmʌlti ˈskɪld/"
+  },
+  "multi-use": {
+   "uk": "/ˌmʌlti ˈjuːs/",
+   "us": "/ˌmʌlti ˈjuːs/"
+  },
+  "multidisciplinary": {
+   "uk": "/ˌmʌltidɪsəˈplɪnəri/",
+   "us": "/ˌmʌltiˈdɪsəpləneri/"
+  },
+  "multiply": {
+   "uk": "/ˈmʌltɪplaɪ/",
+   "us": "/ˈmʌltɪplaɪ/"
+  },
+  "multitask": {
+   "uk": "/ˌmʌltiˈtɑːsk/",
+   "us": "/ˌmʌltiˈtæsk/"
+  },
+  "multitasking": {
+   "uk": "/ˌmʌltiˈtɑːskɪŋ/",
+   "us": "/ˌmʌltiˈtæskɪŋ/"
+  },
+  "national": {
+   "uk": "/ˈnæʃənəl/",
+   "us": "/ˈnæʃənəl/"
+  },
+  "nationally": {
+   "uk": "/ˈnæʃənəli/",
+   "us": "/ˈnæʃənəli/"
+  },
+  "nationwide": {
+   "uk": "/ˌneɪʃənˈwaɪd/",
+   "us": "/ˌneɪʃənˈwaɪd/"
+  },
+  "naturally": {
+   "uk": "/ˈnætʃərəli/",
+   "us": "/ˈnætʃərəli/"
+  },
+  "necessarily": {
+   "uk": "/ˌnesəˈserəli/",
+   "us": "/ˌnesəˈserəli/"
+  },
+  "neurological": {
+   "uk": "/ˌnjʊərəˈlɒdʒɪkəl/",
+   "us": "/ˌnʊrəˈlɑːdʒɪkəl/"
+  },
+  "neurology": {
+   "uk": "/njʊəˈrɒlədʒi/",
+   "us": "/nʊˈrɑːlədʒi/"
+  },
+  "next-generation": {
+   "uk": "/ˌnekst ˌdʒenəˈreɪʃən/",
+   "us": "/ˌnekst ˌdʒenəˈreɪʃən/"
+  },
+  "niche": {
+   "uk": "/niːʃ/",
+   "us": "/nɪtʃ/"
+  },
+  "nightfall": {
+   "uk": "/ˈnaɪtfɔːl/",
+   "us": "/ˈnaɪtfɔːl/"
+  },
+  "non-fiction": {
+   "uk": "/ˌnɒn ˈfɪkʃən/",
+   "us": "/ˌnɑːn ˈfɪkʃən/"
+  },
+  "non-native": {
+   "uk": "/ˌnɒn ˈneɪtɪv/",
+   "us": "/ˌnɑːn ˈneɪtɪv/"
+  },
+  "non-profit": {
+   "uk": "/ˌnɒn ˈprɒfɪt/",
+   "us": "/ˌnɑːn ˈprɑːfɪt/"
+  },
+  "non-stop": {
+   "uk": "/ˌnɒn ˈstɒp/",
+   "us": "/ˌnɑːn ˈstɑːp/"
+  },
+  "non-traditional": {
+   "uk": "/ˌnɒn trəˈdɪʃənəl/",
+   "us": "/ˌnɑːn trəˈdɪʃənəl/"
+  },
+  "note-taking": {
+   "uk": "/ˈnəʊt teɪkɪŋ/",
+   "us": "/ˈnoʊt teɪkɪŋ/"
+  },
+  "noticeably": {
+   "uk": "/ˈnəʊtɪsəbli/",
+   "us": "/ˈnoʊtɪsəbli/"
+  },
+  "nourish": {
+   "uk": "/ˈnʌrɪʃ/",
+   "us": "/ˈnɜːrɪʃ/"
+  },
+  "obvious": {
+   "uk": "/ˈɒbviəs/",
+   "us": "/ˈɑːbviəs/"
+  },
+  "occasional": {
+   "uk": "/əˈkeɪʒənəl/",
+   "us": "/əˈkeɪʒənəl/"
+  },
+  "occupational": {
+   "uk": "/ˌɒkjuˈpeɪʃənəl/",
+   "us": "/ˌɑːkjuˈpeɪʃənəl/"
+  },
+  "octopus": {
+   "uk": "/ˈɒktəpəs/",
+   "us": "/ˈɑːktəpəs/"
+  },
+  "off-road": {
+   "uk": "/ˌɒf ˈrəʊd/",
+   "us": "/ˌɔːf ˈroʊd/"
+  },
+  "offensive": {
+   "uk": "/əˈfensɪv/",
+   "us": "/əˈfensɪv/"
+  },
+  "offload": {
+   "uk": "/ˌɒfˈləʊd/",
+   "us": "/ˌɔːfˈloʊd/"
+  },
+  "old-fashioned": {
+   "uk": "/ˌəʊld ˈfæʃənd/",
+   "us": "/ˌoʊld ˈfæʃənd/"
+  },
+  "on-the-job": {
+   "uk": "/ˌɒn ðə ˈdʒɒb/",
+   "us": "/ˌɑːn ðə ˈdʒɑːb/"
+  },
+  "once-in-a-lifetime": {
+   "uk": "/ˌwʌns ɪn ə ˈlaɪftaɪm/",
+   "us": "/ˌwʌns ɪn ə ˈlaɪftaɪm/"
+  },
+  "one-to-one": {
+   "uk": "/ˌwʌn tə ˈwʌn/",
+   "us": "/ˌwʌn tə ˈwʌn/"
+  },
+  "one-way": {
+   "uk": "/ˌwʌn ˈweɪ/",
+   "us": "/ˌwʌn ˈweɪ/"
+  },
+  "open-ended": {
+   "uk": "/ˌəʊpən ˈendɪd/",
+   "us": "/ˌoʊpən ˈendɪd/"
+  },
+  "open-minded": {
+   "uk": "/ˌəʊpən ˈmaɪndɪd/",
+   "us": "/ˌoʊpən ˈmaɪndɪd/"
+  },
+  "operational": {
+   "uk": "/ˌɒpəˈreɪʃənəl/",
+   "us": "/ˌɑːpəˈreɪʃənəl/"
+  },
+  "optimization": {
+   "uk": "/ˌɒptɪmaɪˈzeɪʃən/",
+   "us": "/ˌɑːptəməˈzeɪʃən/"
+  },
+  "orbital": {
+   "uk": "/ˈɔːbɪtəl/",
+   "us": "/ˈɔːrbɪtəl/"
+  },
+  "out-of-this-world": {
+   "uk": "/ˌaʊt əv ðɪs ˈwɜːld/",
+   "us": "/ˌaʊt əv ðɪs ˈwɜːrld/"
+  },
+  "outsource": {
+   "uk": "/ˈaʊtsɔːs/",
+   "us": "/ˈaʊtsɔːrs/"
+  },
+  "overgrown": {
+   "uk": "/ˌəʊvəˈɡrəʊn/",
+   "us": "/ˌoʊvərˈɡroʊn/"
+  },
+  "overprotective": {
+   "uk": "/ˌəʊvəprəˈtektɪv/",
+   "us": "/ˌoʊvərprəˈtektɪv/"
+  },
+  "oxytocin": {
+   "uk": "/ˌɒksiˈtəʊsɪn/",
+   "us": "/ˌɑːksiˈtoʊsɪn/"
+  },
+  "painting": {
+   "uk": "/ˈpeɪntɪŋ/",
+   "us": "/ˈpeɪntɪŋ/"
+  },
+  "passer-by": {
+   "uk": "/ˌpɑːsə ˈbaɪ/",
+   "us": "/ˌpæsər ˈbaɪ/"
+  },
+  "passionate": {
+   "uk": "/ˈpæʃənət/",
+   "us": "/ˈpæʃənət/"
+  },
+  "password": {
+   "uk": "/ˈpɑːswɜːd/",
+   "us": "/ˈpæswɜːrd/"
+  },
+  "pen-and-paper": {
+   "uk": "/ˌpen ən ˈpeɪpə/",
+   "us": "/ˌpen ən ˈpeɪpər/"
+  },
+  "physiological": {
+   "uk": "/ˌfɪziəˈlɒdʒɪkəl/",
+   "us": "/ˌfɪziəˈlɑːdʒɪkəl/"
+  },
+  "pick-up": {
+   "uk": "/ˈpɪk ʌp/",
+   "us": "/ˈpɪk ʌp/"
+  },
+  "pineapple": {
+   "uk": "/ˈpaɪnæpəl/",
+   "us": "/ˈpaɪnæpəl/"
+  },
+  "plant-based": {
+   "uk": "/ˈplɑːnt beɪst/",
+   "us": "/ˈplænt beɪst/"
+  },
+  "pointedly": {
+   "uk": "/ˈpɔɪntɪdli/",
+   "us": "/ˈpɔɪntɪdli/"
+  },
+  "polymer": {
+   "uk": "/ˈpɒlɪmə/",
+   "us": "/ˈpɑːlɪmər/"
+  },
+  "popularization": {
+   "uk": "/ˌpɒpjələraɪˈzeɪʃən/",
+   "us": "/ˌpɑːpjələrəˈzeɪʃən/"
+  },
+  "popularize": {
+   "uk": "/ˈpɒpjələraɪz/",
+   "us": "/ˈpɑːpjələraɪz/"
+  },
+  "post-production": {
+   "uk": "/ˌpəʊst prəˈdʌkʃən/",
+   "us": "/ˌpoʊst prəˈdʌkʃən/"
+  },
+  "postdoctoral": {
+   "uk": "/ˌpəʊstˈdɒktərəl/",
+   "us": "/ˌpoʊstˈdɑːktərəl/"
+  },
+  "preliminary": {
+   "uk": "/prɪˈlɪmɪnəri/",
+   "us": "/prɪˈlɪmɪneri/"
+  },
+  "premature": {
+   "uk": "/ˈpremətʃə/",
+   "us": "/ˌpriːməˈtʃʊr/"
+  },
+  "preschooler": {
+   "uk": "/ˈpriːskuːlə/",
+   "us": "/ˈpriːskuːlər/"
+  },
+  "presentation": {
+   "uk": "/ˌprezənˈteɪʃən/",
+   "us": "/ˌpriːzenˈteɪʃən/"
+  },
+  "prestigious": {
+   "uk": "/preˈstɪdʒəs/",
+   "us": "/preˈstɪdʒəs/"
+  },
+  "price-point": {
+   "uk": "/ˈpraɪs pɔɪnt/",
+   "us": "/ˈpraɪs pɔɪnt/"
+  },
+  "prioritize": {
+   "uk": "/praɪˈɒrətaɪz/",
+   "us": "/praɪˈɔːrətaɪz/"
+  },
+  "privilege": {
+   "uk": "/ˈprɪvəlɪdʒ/",
+   "us": "/ˈprɪvəlɪdʒ/"
+  },
+  "problem-solving": {
+   "uk": "/ˈprɒbləm sɒlvɪŋ/",
+   "us": "/ˈprɑːbləm sɑːlvɪŋ/"
+  },
+  "prosperous": {
+   "uk": "/ˈprɒspərəs/",
+   "us": "/ˈprɑːspərəs/"
+  },
+  "prosthetic": {
+   "uk": "/prɒsˈθetɪk/",
+   "us": "/prɑːsˈθetɪk/"
+  },
+  "psychologist": {
+   "uk": "/saɪˈkɒlədʒɪst/",
+   "us": "/saɪˈkɑːlədʒɪst/"
+  },
+  "pulp": {
+   "uk": "/pʌlp/",
+   "us": "/pʌlp/"
+  },
+  "punctual": {
+   "uk": "/ˈpʌŋktʃuəl/",
+   "us": "/ˈpʌŋktʃuəl/"
+  },
+  "quarrel": {
+   "uk": "/ˈkwɒrəl/",
+   "us": "/ˈkwɔːrəl/"
+  },
+  "quartz": {
+   "uk": "/kwɔːts/",
+   "us": "/kwɔːrts/"
+  },
+  "questionnaire": {
+   "uk": "/ˌkwestʃəˈneə/",
+   "us": "/ˌkwestʃəˈner/"
+  },
+  "queue": {
+   "uk": "/kjuː/",
+   "us": "/kjuː/"
+  },
+  "rainforest": {
+   "uk": "/ˈreɪnfɒrɪst/",
+   "us": "/ˈreɪnfɔːrɪst/"
+  },
+  "ratio": {
+   "uk": "/ˈreɪʃiəʊ/",
+   "us": "/ˈreɪʃioʊ/"
+  },
+  "re-examine": {
+   "uk": "/ˌriː ɪɡˈzæmɪn/",
+   "us": "/ˌriː ɪɡˈzæmɪn/"
+  },
+  "ready-made": {
+   "uk": "/ˌredi ˈmeɪd/",
+   "us": "/ˌredi ˈmeɪd/"
+  },
+  "ready-to-eat": {
+   "uk": "/ˌredi tu ˈiːt/",
+   "us": "/ˌredi tu ˈiːt/"
+  },
+  "real-life": {
+   "uk": "/ˌrɪəl ˈlaɪf/",
+   "us": "/ˌriːəl ˈlaɪf/"
+  },
+  "real-time": {
+   "uk": "/ˈrɪəl taɪm/",
+   "us": "/ˈriːəl taɪm/"
+  },
+  "real-world": {
+   "uk": "/ˈrɪəl wɜːld/",
+   "us": "/ˈriːəl wɜːrld/"
+  },
+  "realization": {
+   "uk": "/ˌriːəlaɪˈzeɪʃən/",
+   "us": "/ˌriːələˈzeɪʃən/"
+  },
+  "rebound": {
+   "uk": "/rɪˈbaʊnd/",
+   "us": "/rɪˈbaʊnd/"
+  },
+  "recharge": {
+   "uk": "/ˌriːˈtʃɑːdʒ/",
+   "us": "/ˌriːˈtʃɑːrdʒ/"
+  },
+  "reconsider": {
+   "uk": "/ˌriːkənˈsɪdə/",
+   "us": "/ˌriːkənˈsɪdər/"
+  },
+  "recorder": {
+   "uk": "/rɪˈkɔːdə/",
+   "us": "/rɪˈkɔːrdər/"
+  },
+  "recreate": {
+   "uk": "/ˌriːkriˈeɪt/",
+   "us": "/ˌriːkriˈeɪt/"
+  },
+  "rediscover": {
+   "uk": "/ˌriːdɪˈskʌvə/",
+   "us": "/ˌriːdɪˈskʌvər/"
+  },
+  "reframe": {
+   "uk": "/ˌriːˈfreɪm/",
+   "us": "/ˌriːˈfreɪm/"
+  },
+  "refuel": {
+   "uk": "/ˌriːˈfjuːəl/",
+   "us": "/ˌriːˈfjuːəl/"
+  },
+  "regulate": {
+   "uk": "/ˈreɡjuleɪt/",
+   "us": "/ˈreɡjuleɪt/"
+  },
+  "regulator": {
+   "uk": "/ˈreɡjuleɪtə/",
+   "us": "/ˈreɡjuleɪtər/"
+  },
+  "regulatory": {
+   "uk": "/ˈreɡjələtəri/",
+   "us": "/ˈreɡjələtɔːri/"
+  },
+  "reintroduced": {
+   "uk": "/ˌriːɪntrəˈdjuːst/",
+   "us": "/ˌriːɪntrəˈduːst/"
+  },
+  "reliability": {
+   "uk": "/rɪˌlaɪəˈbɪləti/",
+   "us": "/rɪˌlaɪəˈbɪləti/"
+  },
+  "renew": {
+   "uk": "/rɪˈnjuː/",
+   "us": "/rɪˈnuː/"
+  },
+  "repairman": {
+   "uk": "/rɪˈpeəmæn/",
+   "us": "/rɪˈpermæn/"
+  },
+  "reportedly": {
+   "uk": "/rɪˈpɔːtɪdli/",
+   "us": "/rɪˈpɔːrtɪdli/"
+  },
+  "reschedule": {
+   "uk": "/ˌriːˈʃedjuːl/",
+   "us": "/ˌriːˈskedʒuːl/"
+  },
+  "resilient": {
+   "uk": "/rɪˈzɪliənt/",
+   "us": "/rɪˈzɪliənt/"
+  },
+  "resort": {
+   "uk": "/rɪˈzɔːt/",
+   "us": "/rɪˈzɔːrt/"
+  },
+  "resourceful": {
+   "uk": "/rɪˈsɔːsfəl/",
+   "us": "/rɪˈsɔːrsfəl/"
+  },
+  "restorative": {
+   "uk": "/rɪˈstɔːrətɪv/",
+   "us": "/rɪˈstɔːrətɪv/"
+  },
+  "restructure": {
+   "uk": "/ˌriːˈstrʌktʃə/",
+   "us": "/ˌriːˈstrʌktʃər/"
+  },
+  "retiree": {
+   "uk": "/rɪˌtaɪəˈriː/",
+   "us": "/rɪˌtaɪəˈriː/"
+  },
+  "reusable": {
+   "uk": "/ˌriːˈjuːzəbəl/",
+   "us": "/ˌriːˈjuːzəbəl/"
+  },
+  "rewrite": {
+   "uk": "/ˌriːˈraɪt/",
+   "us": "/ˌriːˈraɪt/"
+  },
+  "riches": {
+   "uk": "/ˈrɪtʃɪz/",
+   "us": "/ˈrɪtʃɪz/"
+  },
+  "roar": {
+   "uk": "/rɔː/",
+   "us": "/rɔːr/"
+  },
+  "roommate": {
+   "uk": "/ˈruːmmeɪt/",
+   "us": "/ˈruːmmeɪt/"
+  },
+  "round-the-clock": {
+   "uk": "/ˌraʊnd ðə ˈklɒk/",
+   "us": "/ˌraʊnd ðə ˈklɑːk/"
+  },
+  "runner-up": {
+   "uk": "/ˌrʌnər ˈʌp/",
+   "us": "/ˌrʌnər ˈʌp/"
+  },
+  "runoff": {
+   "uk": "/ˈrʌnɒf/",
+   "us": "/ˈrʌnɔːf/"
+  },
+  "sadden": {
+   "uk": "/ˈsædən/",
+   "us": "/ˈsædən/"
+  },
+  "sanctuary": {
+   "uk": "/ˈsæŋktʃuəri/",
+   "us": "/ˈsæŋktʃueri/"
+  },
+  "satire": {
+   "uk": "/ˈsætaɪə/",
+   "us": "/ˈsætaɪər/"
+  },
+  "scary": {
+   "uk": "/ˈskeəri/",
+   "us": "/ˈskeri/"
+  },
+  "school-bus": {
+   "uk": "/ˈskuːl bʌs/",
+   "us": "/ˈskuːl bʌs/"
+  },
+  "sci-fi": {
+   "uk": "/ˈsaɪ faɪ/",
+   "us": "/ˈsaɪ faɪ/"
+  },
+  "science-fiction": {
+   "uk": "/ˌsaɪəns ˈfɪkʃən/",
+   "us": "/ˌsaɪəns ˈfɪkʃən/"
+  },
+  "sea-level": {
+   "uk": "/ˈsiː levəl/",
+   "us": "/ˈsiː levəl/"
+  },
+  "seaside": {
+   "uk": "/ˈsiːsaɪd/",
+   "us": "/ˈsiːsaɪd/"
+  },
+  "secondhand": {
+   "uk": "/ˌsekənd ˈhænd/",
+   "us": "/ˌsekənd ˈhænd/"
+  },
+  "selectively": {
+   "uk": "/sɪˈlektɪvli/",
+   "us": "/sɪˈlektɪvli/"
+  },
+  "self-awareness": {
+   "uk": "/ˌself əˈweənəs/",
+   "us": "/ˌself əˈwernəs/"
+  },
+  "self-belief": {
+   "uk": "/ˌself bɪˈliːf/",
+   "us": "/ˌself bɪˈliːf/"
+  },
+  "self-critical": {
+   "uk": "/ˌself ˈkrɪtɪkəl/",
+   "us": "/ˌself ˈkrɪtɪkəl/"
+  },
+  "self-discipline": {
+   "uk": "/ˌself ˈdɪsəplɪn/",
+   "us": "/ˌself ˈdɪsəplɪn/"
+  },
+  "self-doubt": {
+   "uk": "/ˌself ˈdaʊt/",
+   "us": "/ˌself ˈdaʊt/"
+  },
+  "self-driving": {
+   "uk": "/ˌself ˈdraɪvɪŋ/",
+   "us": "/ˌself ˈdraɪvɪŋ/"
+  },
+  "self-educated": {
+   "uk": "/ˌself ˈedʒukeɪtɪd/",
+   "us": "/ˌself ˈedʒukeɪtɪd/"
+  },
+  "self-employed": {
+   "uk": "/ˌself ɪmˈplɔɪd/",
+   "us": "/ˌself ɪmˈplɔɪd/"
+  },
+  "self-esteem": {
+   "uk": "/ˌself ɪˈstiːm/",
+   "us": "/ˌself ɪˈstiːm/"
+  },
+  "self-help": {
+   "uk": "/ˌself ˈhelp/",
+   "us": "/ˌself ˈhelp/"
+  },
+  "self-image": {
+   "uk": "/ˌself ˈɪmɪdʒ/",
+   "us": "/ˌself ˈɪmɪdʒ/"
+  },
+  "self-improvement": {
+   "uk": "/ˌself ɪmˈpruːvmənt/",
+   "us": "/ˌself ɪmˈpruːvmənt/"
+  },
+  "self-introduction": {
+   "uk": "/ˌself ɪntrəˈdʌkʃən/",
+   "us": "/ˌself ɪntrəˈdʌkʃən/"
+  },
+  "self-motivated": {
+   "uk": "/ˌself ˈməʊtɪveɪtɪd/",
+   "us": "/ˌself ˈmoʊtɪveɪtɪd/"
+  },
+  "self-protection": {
+   "uk": "/ˌself prəˈtekʃən/",
+   "us": "/ˌself prəˈtekʃən/"
+  },
+  "self-reflection": {
+   "uk": "/ˌself rɪˈflekʃən/",
+   "us": "/ˌself rɪˈflekʃən/"
+  },
+  "self-repair": {
+   "uk": "/ˌself rɪˈpeə/",
+   "us": "/ˌself rɪˈper/"
+  },
+  "self-service": {
+   "uk": "/ˌself ˈsɜːvɪs/",
+   "us": "/ˌself ˈsɜːrvɪs/"
+  },
+  "short-lived": {
+   "uk": "/ˌʃɔːt ˈlɪvd/",
+   "us": "/ˌʃɔːrt ˈlɪvd/"
+  },
+  "short-sighted": {
+   "uk": "/ˌʃɔːt ˈsaɪtɪd/",
+   "us": "/ˌʃɔːrt ˈsaɪtɪd/"
+  },
+  "sign-up": {
+   "uk": "/ˈsaɪn ʌp/",
+   "us": "/ˈsaɪn ʌp/"
+  },
+  "single-handed": {
+   "uk": "/ˌsɪŋɡəl ˈhændɪd/",
+   "us": "/ˌsɪŋɡəl ˈhændɪd/"
+  },
+  "single-use": {
+   "uk": "/ˌsɪŋɡəl ˈjuːs/",
+   "us": "/ˌsɪŋɡəl ˈjuːs/"
+  },
+  "singularity": {
+   "uk": "/ˌsɪŋɡjəˈlærəti/",
+   "us": "/ˌsɪŋɡjəˈlærəti/"
+  },
+  "snow-covered": {
+   "uk": "/ˈsnəʊ kʌvəd/",
+   "us": "/ˈsnoʊ kʌvərd/"
+  },
+  "so-called": {
+   "uk": "/ˌsəʊ ˈkɔːld/",
+   "us": "/ˌsoʊ ˈkɔːld/"
+  },
+  "softening": {
+   "uk": "/ˈsɒfənɪŋ/",
+   "us": "/ˈsɔːfənɪŋ/"
+  },
+  "southeast": {
+   "uk": "/ˌsaʊθˈiːst/",
+   "us": "/ˌsaʊθˈiːst/"
+  },
+  "specimen": {
+   "uk": "/ˈspesəmɪn/",
+   "us": "/ˈspesəmən/"
+  },
+  "squirrel": {
+   "uk": "/ˈskwɪrəl/",
+   "us": "/ˈskwɜːrəl/"
+  },
+  "staircase": {
+   "uk": "/ˈsteəkeɪs/",
+   "us": "/ˈsterkeɪs/"
+  },
+  "state-of-the-art": {
+   "uk": "/ˌsteɪt əv ði ˈɑːt/",
+   "us": "/ˌsteɪt əv ði ˈɑːrt/"
+  },
+  "stay-at-home": {
+   "uk": "/ˌsteɪ ət ˈhəʊm/",
+   "us": "/ˌsteɪ ət ˈhoʊm/"
+  },
+  "stereotypical": {
+   "uk": "/ˌsteriəˈtɪpɪkəl/",
+   "us": "/ˌsteriəˈtɪpɪkəl/"
+  },
+  "steward": {
+   "uk": "/ˈstjuːəd/",
+   "us": "/ˈstuːərd/"
+  },
+  "store-bought": {
+   "uk": "/ˈstɔː bɔːt/",
+   "us": "/ˈstɔːr bɔːt/"
+  },
+  "strategically": {
+   "uk": "/strəˈtiːdʒɪkli/",
+   "us": "/strəˈtiːdʒɪkli/"
+  },
+  "structural": {
+   "uk": "/ˈstrʌktʃərəl/",
+   "us": "/ˈstrʌktʃərəl/"
+  },
+  "substitute": {
+   "uk": "/ˈsʌbstɪtjuːt/",
+   "us": "/ˈsʌbstɪtuːt/"
+  },
+  "subtly": {
+   "uk": "/ˈsʌtəli/",
+   "us": "/ˈsʌtəli/"
+  },
+  "sunglasses": {
+   "uk": "/ˈsʌnɡlɑːsɪz/",
+   "us": "/ˈsʌnɡlæsɪz/"
+  },
+  "sustainably": {
+   "uk": "/səˈsteɪnəbli/",
+   "us": "/səˈsteɪnəbli/"
+  },
+  "symbolically": {
+   "uk": "/sɪmˈbɒlɪkli/",
+   "us": "/sɪmˈbɑːlɪkli/"
+  },
+  "tailor-made": {
+   "uk": "/ˌteɪlə ˈmeɪd/",
+   "us": "/ˌteɪlər ˈmeɪd/"
+  },
+  "takeout": {
+   "uk": "/ˈteɪkaʊt/",
+   "us": "/ˈteɪkaʊt/"
+  },
+  "talkative": {
+   "uk": "/ˈtɔːkətɪv/",
+   "us": "/ˈtɔːkətɪv/"
+  },
+  "technically": {
+   "uk": "/ˈteknɪkəli/",
+   "us": "/ˈteknɪkəli/"
+  },
+  "temperament": {
+   "uk": "/ˈtemprəmənt/",
+   "us": "/ˈtemprəmənt/"
+  },
+  "temporarily": {
+   "uk": "/ˈtemprərəli/",
+   "us": "/ˌtempəˈrerəli/"
+  },
+  "terminal": {
+   "uk": "/ˈtɜːmɪnəl/",
+   "us": "/ˈtɜːrmɪnəl/"
+  },
+  "theoretical": {
+   "uk": "/ˌθɪəˈretɪkəl/",
+   "us": "/ˌθiːəˈretɪkəl/"
+  },
+  "thistle": {
+   "uk": "/ˈθɪsəl/",
+   "us": "/ˈθɪsəl/"
+  },
+  "three-quarters": {
+   "uk": "/ˌθriː ˈkwɔːtəz/",
+   "us": "/ˌθriː ˈkwɔːrtərz/"
+  },
+  "time-consuming": {
+   "uk": "/ˈtaɪm kənsjuːmɪŋ/",
+   "us": "/ˈtaɪm kənsuːmɪŋ/"
+  },
+  "top-class": {
+   "uk": "/ˌtɒp ˈklɑːs/",
+   "us": "/ˌtɑːp ˈklæs/"
+  },
+  "tough-looking": {
+   "uk": "/ˈtʌf lʊkɪŋ/",
+   "us": "/ˈtʌf lʊkɪŋ/"
+  },
+  "tourism": {
+   "uk": "/ˈtʊərɪzəm/",
+   "us": "/ˈtʊrɪzəm/"
+  },
+  "trade-off": {
+   "uk": "/ˈtreɪd ɒf/",
+   "us": "/ˈtreɪd ɔːf/"
+  },
+  "tragedy": {
+   "uk": "/ˈtrædʒədi/",
+   "us": "/ˈtrædʒədi/"
+  },
+  "transformative": {
+   "uk": "/trænsˈfɔːmətɪv/",
+   "us": "/trænsˈfɔːrmətɪv/"
+  },
+  "translator": {
+   "uk": "/trænzˈleɪtə/",
+   "us": "/ˈtrænzleɪtər/"
+  },
+  "transplant#p-main": {
+   "uk": "/ˈtrænsplɑːnt/",
+   "us": "/ˈtrænsplænt/"
+  },
+  "transplant#p-verb": {
+   "uk": "/trænsˈplɑːnt/",
+   "us": "/trænsˈplænt/"
+  },
+  "traveler": {
+   "uk": "/ˈtrævələ/",
+   "us": "/ˈtrævələr/"
+  },
+  "traveller": {
+   "uk": "/ˈtrævələ/",
+   "us": "/ˈtrævələr/"
+  },
+  "tree-planting": {
+   "uk": "/ˈtriː plɑːntɪŋ/",
+   "us": "/ˈtriː plæntɪŋ/"
+  },
+  "triathlon": {
+   "uk": "/traɪˈæθlən/",
+   "us": "/traɪˈæθlən/"
+  },
+  "tuition": {
+   "uk": "/tjuˈɪʃən/",
+   "us": "/tuˈɪʃən/"
+  },
+  "tumor": {
+   "uk": "/ˈtjuːmə/",
+   "us": "/ˈtuːmər/"
+  },
+  "tutorial": {
+   "uk": "/tjuːˈtɔːriəl/",
+   "us": "/tuːˈtɔːriəl/"
+  },
+  "two-way": {
+   "uk": "/ˌtuː ˈweɪ/",
+   "us": "/ˌtuː ˈweɪ/"
+  },
+  "uh": {
+   "uk": "/ʌ/",
+   "us": "/ʌ/"
+  },
+  "umpire": {
+   "uk": "/ˈʌmpaɪə/",
+   "us": "/ˈʌmpaɪər/"
+  },
+  "unacceptable": {
+   "uk": "/ˌʌnəkˈseptəbəl/",
+   "us": "/ˌʌnəkˈseptəbəl/"
+  },
+  "unanswered": {
+   "uk": "/ʌnˈɑːnsəd/",
+   "us": "/ʌnˈænsərd/"
+  },
+  "unbearable": {
+   "uk": "/ʌnˈbeərəbəl/",
+   "us": "/ʌnˈberəbəl/"
+  },
+  "undergraduate": {
+   "uk": "/ˌʌndəˈɡrædʒuət/",
+   "us": "/ˌʌndərˈɡrædʒuət/"
+  },
+  "unidentifiable": {
+   "uk": "/ˌʌnaɪˌdentɪˈfaɪəbəl/",
+   "us": "/ˌʌnaɪˌdentɪˈfaɪəbəl/"
+  },
+  "unknown": {
+   "uk": "/ˌʌnˈnəʊn/",
+   "us": "/ˌʌnˈnoʊn/"
+  },
+  "unprepared": {
+   "uk": "/ˌʌnprɪˈpeəd/",
+   "us": "/ˌʌnprɪˈperd/"
+  },
+  "unsatisfied": {
+   "uk": "/ʌnˈsætɪsfaɪd/",
+   "us": "/ʌnˈsætɪsfaɪd/"
+  },
+  "unstoppable": {
+   "uk": "/ʌnˈstɒpəbəl/",
+   "us": "/ʌnˈstɑːpəbəl/"
+  },
+  "unwind": {
+   "uk": "/ˌʌnˈwaɪnd/",
+   "us": "/ˌʌnˈwaɪnd/"
+  },
+  "up-and-coming": {
+   "uk": "/ˌʌp ən ˈkʌmɪŋ/",
+   "us": "/ˌʌp ən ˈkʌmɪŋ/"
+  },
+  "upper-class": {
+   "uk": "/ˌʌpə ˈklɑːs/",
+   "us": "/ˌʌpər ˈklæs/"
+  },
+  "useless": {
+   "uk": "/ˈjuːsləs/",
+   "us": "/ˈjuːsləs/"
+  },
+  "veterinarian": {
+   "uk": "/ˌvetərɪˈneəriən/",
+   "us": "/ˌvetərɪˈneriən/"
+  },
+  "veterinary": {
+   "uk": "/ˈvetənri/",
+   "us": "/ˈvetərəneri/"
+  },
+  "vinyl": {
+   "uk": "/ˈvaɪnəl/",
+   "us": "/ˈvaɪnəl/"
+  },
+  "volcanic": {
+   "uk": "/vɒlˈkænɪk/",
+   "us": "/vɑːlˈkænɪk/"
+  },
+  "vulnerable": {
+   "uk": "/ˈvʌlnərəbəl/",
+   "us": "/ˈvʌlnərəbəl/"
+  },
+  "wake-up": {
+   "uk": "/ˈweɪk ʌp/",
+   "us": "/ˈweɪk ʌp/"
+  },
+  "walk-in": {
+   "uk": "/ˈwɔːk ɪn/",
+   "us": "/ˈwɔːk ɪn/"
+  },
+  "warehouse": {
+   "uk": "/ˈweəhaʊs/",
+   "us": "/ˈwerhaʊs/"
+  },
+  "waterfront": {
+   "uk": "/ˈwɔːtəfrʌnt/",
+   "us": "/ˈwɔːtərfrʌnt/"
+  },
+  "waterproof": {
+   "uk": "/ˈwɔːtəpruːf/",
+   "us": "/ˈwɔːtərpruːf/"
+  },
+  "wearable": {
+   "uk": "/ˈweərəbəl/",
+   "us": "/ˈwerəbəl/"
+  },
+  "weird": {
+   "uk": "/wɪəd/",
+   "us": "/wɪrd/"
+  },
+  "well-being": {
+   "uk": "/ˌwel ˈbiːɪŋ/",
+   "us": "/ˌwel ˈbiːɪŋ/"
+  },
+  "well-designed": {
+   "uk": "/ˌwel dɪˈzaɪnd/",
+   "us": "/ˌwel dɪˈzaɪnd/"
+  },
+  "well-informed": {
+   "uk": "/ˌwel ɪnˈfɔːmd/",
+   "us": "/ˌwel ɪnˈfɔːrmd/"
+  },
+  "well-paid": {
+   "uk": "/ˌwel ˈpeɪd/",
+   "us": "/ˌwel ˈpeɪd/"
+  },
+  "well-prepared": {
+   "uk": "/ˌwel prɪˈpeəd/",
+   "us": "/ˌwel prɪˈperd/"
+  },
+  "well-thought-out": {
+   "uk": "/ˌwel θɔːt ˈaʊt/",
+   "us": "/ˌwel θɔːt ˈaʊt/"
+  },
+  "wellness": {
+   "uk": "/ˈwelnəs/",
+   "us": "/ˈwelnəs/"
+  },
+  "wide-eyed": {
+   "uk": "/ˌwaɪd ˈaɪd/",
+   "us": "/ˌwaɪd ˈaɪd/"
+  },
+  "windmill": {
+   "uk": "/ˈwɪndmɪl/",
+   "us": "/ˈwɪndmɪl/"
+  },
+  "withdrawal": {
+   "uk": "/wɪðˈdrɔːəl/",
+   "us": "/wɪðˈdrɔːəl/"
+  },
+  "woollen": {
+   "uk": "/ˈwʊlən/",
+   "us": "/ˈwʊlən/"
+  },
+  "word-for-word": {
+   "uk": "/ˌwɜːd fə ˈwɜːd/",
+   "us": "/ˌwɜːrd fər ˈwɜːrd/"
+  },
+  "working-class": {
+   "uk": "/ˌwɜːkɪŋ ˈklɑːs/",
+   "us": "/ˌwɜːrkɪŋ ˈklæs/"
+  },
+  "worn-out": {
+   "uk": "/ˌwɔːn ˈaʊt/",
+   "us": "/ˌwɔːrn ˈaʊt/"
+  },
+  "worrisome": {
+   "uk": "/ˈwʌrisəm/",
+   "us": "/ˈwɜːrisəm/"
+  },
+  "yeah": {
+   "uk": "/jeə/",
+   "us": "/jeə/"
+  },
+  "year-old": {
+   "uk": "/ˌjɪər ˈəʊld/",
+   "us": "/ˌjɪr ˈoʊld/"
+  },
+  "year-on-year": {
+   "uk": "/ˌjɪər ɒn ˈjɪə/",
+   "us": "/ˌjɪr ɑːn ˈjɪr/"
+  },
+  "yuan": {
+   "uk": "/juˈæn/",
+   "us": "/juˈɑːn/"
+  },
+  "blue-sky": {
+   "uk": "/ˈbluː skaɪ/",
+   "us": "/ˈbluː skaɪ/"
+  },
+  "bone-chilling": {
+   "uk": "/ˈbəʊn tʃɪlɪŋ/",
+   "us": "/ˈboʊn tʃɪlɪŋ/"
+  },
+  "close-up": {
+   "uk": "/ˈkləʊs ʌp/",
+   "us": "/ˈkloʊs ʌp/"
+  },
+  "cure-all": {
+   "uk": "/ˈkjʊər ɔːl/",
+   "us": "/ˈkjʊr ɔːl/"
+  },
+  "data-driven": {
+   "uk": "/ˈdeɪtə drɪvən/",
+   "us": "/ˈdeɪtə drɪvən/"
+  },
+  "e-bike": {
+   "uk": "/ˈiː baɪk/",
+   "us": "/ˈiː baɪk/"
+  },
+  "e-scooter": {
+   "uk": "/ˈiː skuːtə/",
+   "us": "/ˈiː skuːtər/"
+  },
+  "ground-breaking": {
+   "uk": "/ˈɡraʊnd breɪkɪŋ/",
+   "us": "/ˈɡraʊnd breɪkɪŋ/"
+  },
+  "hand-held": {
+   "uk": "/ˈhænd held/",
+   "us": "/ˈhænd held/"
+  },
+  "ice-free": {
+   "uk": "/ˈaɪs friː/",
+   "us": "/ˈaɪs friː/"
+  },
+  "know-how": {
+   "uk": "/ˈnəʊ haʊ/",
+   "us": "/ˈnoʊ haʊ/"
+  },
+  "land-based": {
+   "uk": "/ˈlænd beɪst/",
+   "us": "/ˈlænd beɪst/"
+  },
+  "life-changing": {
+   "uk": "/ˈlaɪf tʃeɪndʒɪŋ/",
+   "us": "/ˈlaɪf tʃeɪndʒɪŋ/"
+  },
+  "must-have": {
+   "uk": "/ˈmʌst hæv/",
+   "us": "/ˈmʌst hæv/"
+  },
+  "non-verbal": {
+   "uk": "/ˌnɒn ˈvɜːbəl/",
+   "us": "/ˌnɑːn ˈvɜːrbəl/"
+  },
+  "odd-looking": {
+   "uk": "/ˈɒd lʊkɪŋ/",
+   "us": "/ˈɑːd lʊkɪŋ/"
+  },
+  "self-criticism": {
+   "uk": "/ˌself ˈkrɪtəsɪzəm/",
+   "us": "/ˌself ˈkrɪtəsɪzəm/"
+  },
+  "self-deprecating": {
+   "uk": "/ˌself ˈdeprəkeɪtɪŋ/",
+   "us": "/ˌself ˈdeprəkeɪtɪŋ/"
+  },
+  "self-knowledge": {
+   "uk": "/ˌself ˈnɒlɪdʒ/",
+   "us": "/ˌself ˈnɑːlɪdʒ/"
+  },
+  "stand-alone": {
+   "uk": "/ˈstænd ələʊn/",
+   "us": "/ˈstænd əloʊn/"
+  },
+  "voice-over": {
+   "uk": "/ˈvɔɪs əʊvə/",
+   "us": "/ˈvɔɪs oʊvər/"
+  },
+  "well-behaved": {
+   "uk": "/ˌwel bɪˈheɪvd/",
+   "us": "/ˌwel bɪˈheɪvd/"
+  },
+  "well-known": {
+   "uk": "/ˌwel ˈnəʊn/",
+   "us": "/ˌwel ˈnoʊn/"
+  },
+  "well-rounded": {
+   "uk": "/ˌwel ˈraʊndɪd/",
+   "us": "/ˌwel ˈraʊndɪd/"
+  },
+  "wide-ranging": {
+   "uk": "/ˈwaɪd reɪndʒɪŋ/",
+   "us": "/ˈwaɪd reɪndʒɪŋ/"
+  },
+  "wild-eyed": {
+   "uk": "/ˈwaɪld aɪd/",
+   "us": "/ˈwaɪld aɪd/"
+  },
+  "win-win": {
+   "uk": "/ˌwɪn ˈwɪn/",
+   "us": "/ˌwɪn ˈwɪn/"
+  },
+  "world-famous": {
+   "uk": "/ˌwɜːld ˈfeɪməs/",
+   "us": "/ˌwɜːrld ˈfeɪməs/"
+  },
+  "medieval": {
+   "uk": "/ˌmediˈiːvəl/",
+   "us": "/ˌmediˈiːvəl/"
   }
  }
 }

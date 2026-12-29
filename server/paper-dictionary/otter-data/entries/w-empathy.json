@@ -7,8 +7,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈɛmpəθi/",
-    "us": "/ˈɛmpəθi/"
+    "uk": "/ˈempəθi/",
+    "us": "/ˈempəθi/"
   },
   "audio": {
     "uk": null,
@@ -18,8 +18,8 @@
     {
       "pronunciationId": "w:empathy#p-main",
       "ipa": {
-        "uk": "/ˈɛmpəθi/",
-        "us": "/ˈɛmpəθi/"
+        "uk": "/ˈempəθi/",
+        "us": "/ˈempəθi/"
       },
       "ipaSource": "本地词典及频序词表，含编辑补录",
       "audio": {
@@ -112,6 +112,6 @@
       "reason": "极少见或俚语"
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

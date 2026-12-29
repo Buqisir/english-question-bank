@@ -8,7 +8,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈrʌbə(r)/",
+    "uk": "/ˈrʌbə/",
     "us": "/ˈrʌbər/"
   },
   "audio": {
@@ -19,7 +19,7 @@
     {
       "pronunciationId": "w:rubber#p-main",
       "ipa": {
-        "uk": "/ˈrʌbə(r)/",
+        "uk": "/ˈrʌbə/",
         "us": "/ˈrʌbər/"
       },
       "audio": {
@@ -151,6 +151,6 @@
       "reason": "牌戏术语"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

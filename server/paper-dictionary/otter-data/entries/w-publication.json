@@ -21,8 +21,8 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/ˌpʌblɪˈkeɪʃn/",
-    "us": "/ˌpʌblɪˈkeɪʃn/"
+    "uk": "/ˌpʌblɪˈkeɪʃən/",
+    "us": "/ˌpʌblɪˈkeɪʃən/"
   },
   "audio": {
     "uk": null,
@@ -32,8 +32,8 @@
     {
       "pronunciationId": "w:publication#p-main",
       "ipa": {
-        "uk": "/ˌpʌblɪˈkeɪʃn/",
-        "us": "/ˌpʌblɪˈkeɪʃn/"
+        "uk": "/ˌpʌblɪˈkeɪʃən/",
+        "us": "/ˌpʌblɪˈkeɪʃən/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -161,6 +161,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

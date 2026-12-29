@@ -8,8 +8,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˌɒpəˈreɪʃn/",
-    "us": "/ˌɑːpəˈreɪʃn/"
+    "uk": "/ˌɒpəˈreɪʃən/",
+    "us": "/ˌɑːpəˈreɪʃən/"
   },
   "audio": {
     "uk": null,
@@ -19,8 +19,8 @@
     {
       "pronunciationId": "w:operation#p-main",
       "ipa": {
-        "uk": "/ˌɒpəˈreɪʃn/",
-        "us": "/ˌɑːpəˈreɪʃn/"
+        "uk": "/ˌɒpəˈreɪʃən/",
+        "us": "/ˌɑːpəˈreɪʃən/"
       },
       "audio": {
         "uk": null,
@@ -376,6 +376,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

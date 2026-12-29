@@ -8,7 +8,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈwɒndə(r)/",
+    "uk": "/ˈwɒndə/",
     "us": "/ˈwɑːndər/"
   },
   "audio": {
@@ -19,7 +19,7 @@
     {
       "pronunciationId": "w:wander#p-main",
       "ipa": {
-        "uk": "/ˈwɒndə(r)/",
+        "uk": "/ˈwɒndə/",
         "us": "/ˈwɑːndər/"
       },
       "audio": {
@@ -278,6 +278,6 @@
       "reason": "委婉义，语料缺例"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

@@ -6,8 +6,8 @@
   "indexTier": "offSyllabus",
   "variants": [],
   "ipa": {
-    "uk": "/ˈsɜːpənˌtaɪn/",
-    "us": "/ˈsɜːrpənˌtaɪn/"
+    "uk": "/ˈsɜːpəntaɪn/",
+    "us": "/ˈsɜːrpəntaɪn/"
   },
   "audio": {
     "uk": null,
@@ -17,8 +17,8 @@
     {
       "pronunciationId": "w:serpentine#p-main",
       "ipa": {
-        "uk": "/ˈsɜːpənˌtaɪn/",
-        "us": "/ˈsɜːrpənˌtaɪn/"
+        "uk": "/ˈsɜːpəntaɪn/",
+        "us": "/ˈsɜːrpəntaɪn/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -52,6 +52,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-22"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

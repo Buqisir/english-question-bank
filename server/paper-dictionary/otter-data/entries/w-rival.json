@@ -7,8 +7,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈraɪvl/",
-    "us": "/ˈraɪvl/"
+    "uk": "/ˈraɪvəl/",
+    "us": "/ˈraɪvəl/"
   },
   "audio": {
     "uk": null,
@@ -18,8 +18,8 @@
     {
       "pronunciationId": "w:rival#p-main",
       "ipa": {
-        "uk": "/ˈraɪvl/",
-        "us": "/ˈraɪvl/"
+        "uk": "/ˈraɪvəl/",
+        "us": "/ˈraɪvəl/"
       },
       "audio": {
         "uk": null,
@@ -161,6 +161,6 @@
       "reason": "历史用法"
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

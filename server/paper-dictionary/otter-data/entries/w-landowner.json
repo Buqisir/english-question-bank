@@ -6,8 +6,8 @@
   "indexTier": "opaque",
   "variants": [],
   "ipa": {
-    "uk": "/ˈlændˌəʊnə/",
-    "us": "/ˈlændˌoʊnər/"
+    "uk": "/ˈlændəʊnə/",
+    "us": "/ˈlændoʊnər/"
   },
   "audio": {
     "uk": null,
@@ -17,8 +17,8 @@
     {
       "pronunciationId": "w:landowner#p-main",
       "ipa": {
-        "uk": "/ˈlændˌəʊnə/",
-        "us": "/ˈlændˌoʊnər/"
+        "uk": "/ˈlændəʊnə/",
+        "us": "/ˈlændoʊnər/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -96,6 +96,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

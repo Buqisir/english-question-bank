@@ -8,7 +8,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈsɒftweə(r)/",
+    "uk": "/ˈsɒftweə/",
     "us": "/ˈsɔːftwer/"
   },
   "audio": {
@@ -19,7 +19,7 @@
     {
       "pronunciationId": "w:software#p-main",
       "ipa": {
-        "uk": "/ˈsɒftweə(r)/",
+        "uk": "/ˈsɒftweə/",
         "us": "/ˈsɔːftwer/"
       },
       "audio": {
@@ -117,6 +117,6 @@
       "reason": "罕见比喻用法"
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

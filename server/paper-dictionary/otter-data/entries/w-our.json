@@ -12,7 +12,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈaʊə(r)/",
+    "uk": "/ˈaʊə/",
     "us": "/ˈaʊər/"
   },
   "audio": {
@@ -23,7 +23,7 @@
     {
       "pronunciationId": "w:our#p-main",
       "ipa": {
-        "uk": "/ˈaʊə(r)/",
+        "uk": "/ˈaʊə/",
         "us": "/ˈaʊər/"
       },
       "audio": {
@@ -116,6 +116,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

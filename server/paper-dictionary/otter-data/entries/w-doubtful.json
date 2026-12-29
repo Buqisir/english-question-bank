@@ -21,8 +21,8 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/ˈdaʊtfl/",
-    "us": "/ˈdaʊtfl/"
+    "uk": "/ˈdaʊtfəl/",
+    "us": "/ˈdaʊtfəl/"
   },
   "audio": {
     "uk": null,
@@ -32,8 +32,8 @@
     {
       "pronunciationId": "w:doubtful#p-main",
       "ipa": {
-        "uk": "/ˈdaʊtfl/",
-        "us": "/ˈdaʊtfl/"
+        "uk": "/ˈdaʊtfəl/",
+        "us": "/ˈdaʊtfəl/"
       },
       "ipaSource": "词根读音拼合（《牛津高阶》记音）",
       "audio": {
@@ -130,6 +130,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

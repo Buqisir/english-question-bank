@@ -12,8 +12,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈmɪdl/",
-    "us": "/ˈmɪdl/"
+    "uk": "/ˈmɪdəl/",
+    "us": "/ˈmɪdəl/"
   },
   "audio": {
     "uk": null,
@@ -23,8 +23,8 @@
     {
       "pronunciationId": "w:middle#p-main",
       "ipa": {
-        "uk": "/ˈmɪdl/",
-        "us": "/ˈmɪdl/"
+        "uk": "/ˈmɪdəl/",
+        "us": "/ˈmɪdəl/"
       },
       "audio": {
         "uk": null,
@@ -201,8 +201,8 @@
       "reason": "语法、建筑或体育专门用法"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-22",
+  "version": 5,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

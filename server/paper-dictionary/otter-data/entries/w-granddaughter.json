@@ -8,7 +8,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈɡrændɔːtə(r)/",
+    "uk": "/ˈɡrændɔːtə/",
     "us": "/ˈɡrændɔːtər/"
   },
   "audio": {
@@ -19,7 +19,7 @@
     {
       "pronunciationId": "w:granddaughter#p-main",
       "ipa": {
-        "uk": "/ˈɡrændɔːtə(r)/",
+        "uk": "/ˈɡrændɔːtə/",
         "us": "/ˈɡrændɔːtər/"
       },
       "audio": {
@@ -119,6 +119,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

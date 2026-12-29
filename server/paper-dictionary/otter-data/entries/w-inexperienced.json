@@ -6,8 +6,8 @@
   "indexTier": "opaque",
   "variants": [],
   "ipa": {
-    "uk": "/ˌɪnɪkˈspɪərɪənst/",
-    "us": "/ˌɪnɪkˈspɪərɪənst/"
+    "uk": "/ˌɪnɪkˈspɪəriənst/",
+    "us": "/ˌɪnɪkˈspɪriənst/"
   },
   "audio": {
     "uk": null,
@@ -17,8 +17,8 @@
     {
       "pronunciationId": "w:inexperienced#p-main",
       "ipa": {
-        "uk": "/ˌɪnɪkˈspɪərɪənst/",
-        "us": "/ˌɪnɪkˈspɪərɪənst/"
+        "uk": "/ˌɪnɪkˈspɪəriənst/",
+        "us": "/ˌɪnɪkˈspɪriənst/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -55,6 +55,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

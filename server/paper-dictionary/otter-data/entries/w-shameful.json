@@ -21,8 +21,8 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/ˈʃeɪmfl/",
-    "us": "/ˈʃeɪmfl/"
+    "uk": "/ˈʃeɪmfəl/",
+    "us": "/ˈʃeɪmfəl/"
   },
   "audio": {
     "uk": null,
@@ -32,8 +32,8 @@
     {
       "pronunciationId": "w:shameful#p-main",
       "ipa": {
-        "uk": "/ˈʃeɪmfl/",
-        "us": "/ˈʃeɪmfl/"
+        "uk": "/ˈʃeɪmfəl/",
+        "us": "/ˈʃeɪmfəl/"
       },
       "ipaSource": "词根读音拼合（《牛津高阶》记音）",
       "audio": {
@@ -67,6 +67,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-23"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

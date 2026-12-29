@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { isCausativePair, isSameGlossPair, lintPromotedEntry, otherGlossEntries, participleSenseProblems, phraseVariantProblems, senseLedgerProblems, sensePairProblems, sensitiveSenseProblems, spacedSpellingProblems, spellingVariantPairs, verbFormProblems, phraseTwinProblems, phraseTwins } from './entry-lint.mjs'
+import { ipaProblems, isCausativePair, isSameGlossPair, lintPromotedEntry, otherGlossEntries, participleSenseProblems, phraseVariantProblems, senseLedgerProblems, sensePairProblems, sensitiveSenseProblems, spacedSpellingProblems, spellingVariantPairs, verbFormProblems, phraseTwinProblems, phraseTwins } from './entry-lint.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..')
 const dataDir = path.join(root, 'server/paper-dictionary/otter-data')
@@ -198,4 +198,28 @@ test('a sense about sex or drugs is caught unless a reason is written down', () 
   const others = otherGlossEntries(words('extra-entries.json').entries, words('word-breakdowns.json').words)
   assert.equal(sensitiveSenseProblems(otherGlossEntries({ 'x:tart': { glosses: [{ zh: '果馅饼, 妓女' }] } }, { willy: { senses: [{ zh: '阴茎' }] } }), {}).length, 2)
   assert.deepEqual(sensitiveSenseProblems([...liveEntries(), ...others], allowed), [])
+})
+
+test('word pronunciations are complete, in the one house notation, and agree between accents', () => {
+  const found = (word, uk, us, differences) => ipaProblems(entry(word, uk, us), differences).map(problem => problem.rule)
+  assert.deepEqual(ipaProblems({ headword: 'follow-up', kind: 'word', pronunciations: [] }).map(problem => problem.rule), ['ipaMissing'])
+  assert.deepEqual(found('table', '/ˈteɪbəl/', null), ['ipaMissing'])
+  for (const [word, uk, us] of [['ago', '/əˈɡəʊ/', '/əˈɡəʊ/'], ['nation', '/ˈneɪʃn/', '/ˈneɪʃn/'], ['mindset', '/ˈmaɪndˌset/', '/ˈmaɪndset/'], ['mere', '/ˈmɪə/', '/mɪr/'], ['blackbird', '/ˈblakbəːd/', '/ˈblækbɜːrd/'],
+    ['ability', '/əˈbɪlɪti/', '/əˈbɪləti/']]) assert.ok(found(word, uk, us).includes('ipaNotation'), word)
+  // (r)、多余的主重音、没标重音。
+  assert.ok(found('border', '/ˈbɔːdə(r)/', '/ˈbɔːrdər/').includes('ipaJunk'))
+  assert.ok(found('nationwide', '/ˈneɪʃənˈwaɪd/', '/ˌneɪʃənˈwaɪd/').includes('ipaStress'))
+  assert.ok(found('mainland', '/meɪnlænd/', '/ˈmeɪnlænd/').includes('ipaStress'))
+  // 一边丢音、重音记错：和另一边对不上。真有差别的登记了才放行。
+  assert.deepEqual(found('long-standing', '/ˌlɒŋ ˈstædɪŋ/', '/ˌlɔːŋ ˈstændɪŋ/'), ['ipaAccents'])
+  assert.deepEqual(found('donate', '/dəʊˈneɪt/', '/ˈdoʊneɪt/'), ['ipaAccents'])
+  assert.deepEqual(found('donate', '/dəʊˈneɪt/', '/ˈdoʊneɪt/', { donate: '重音不同' }), [])
+  assert.deepEqual(found('flexibility', '/ˌfleksəˈbɪləti/', '/ˌfleksəˈbɪləti/'), [])
+
+  const { words: differences } = JSON.parse(readFileSync(path.join(root, 'scripts/paper-dictionary/word-breakdown/ipa-accent-differences.json'), 'utf8'))
+  const all = readdirSync(entriesDir).filter(file => file.startsWith('w-')).map(file => JSON.parse(readFileSync(path.join(entriesDir, file), 'utf8')))
+  const bad = all.flatMap(item => ipaProblems(item, differences).map(problem => `${item.headword} ${problem.rule} ${problem.detail}`))
+  assert.deepEqual(bad, [], '音标：跑 apply-entry-fixes.mjs 统一写法；念法错的补 promotion-ipa-overrides.json')
+  const headwords = new Set(all.map(item => item.headword))
+  assert.deepEqual(Object.keys(differences).filter(word => !headwords.has(word)), [])
 })

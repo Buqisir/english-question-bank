@@ -10,7 +10,7 @@
     "centimeter"
   ],
   "ipa": {
-    "uk": "/ˈsentɪmiːtə(r)/",
+    "uk": "/ˈsentɪmiːtə/",
     "us": "/ˈsentɪmiːtər/"
   },
   "audio": {
@@ -21,7 +21,7 @@
     {
       "pronunciationId": "w:centimetre#p-main",
       "ipa": {
-        "uk": "/ˈsentɪmiːtə(r)/",
+        "uk": "/ˈsentɪmiːtə/",
         "us": "/ˈsentɪmiːtər/"
       },
       "audio": {
@@ -128,6 +128,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

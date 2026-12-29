@@ -8,7 +8,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/steə(r)/",
+    "uk": "/steə/",
     "us": "/ster/"
   },
   "audio": {
@@ -19,7 +19,7 @@
     {
       "pronunciationId": "w:stare#p-main",
       "ipa": {
-        "uk": "/steə(r)/",
+        "uk": "/steə/",
         "us": "/ster/"
       },
       "audio": {
@@ -191,8 +191,8 @@
       "reason": "罕见义或专名"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-28",
+  "version": 5,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

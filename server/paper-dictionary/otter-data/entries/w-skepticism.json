@@ -8,8 +8,8 @@
     "scepticism"
   ],
   "ipa": {
-    "uk": "/ˈskeptɪˌsɪzəm/",
-    "us": "/ˈskeptɪˌsɪzəm/"
+    "uk": "/ˈskeptɪsɪzəm/",
+    "us": "/ˈskeptɪsɪzəm/"
   },
   "audio": {
     "uk": null,
@@ -19,8 +19,8 @@
     {
       "pronunciationId": "w:skepticism#p-main",
       "ipa": {
-        "uk": "/ˈskeptɪˌsɪzəm/",
-        "us": "/ˈskeptɪˌsɪzəm/"
+        "uk": "/ˈskeptɪsɪzəm/",
+        "us": "/ˈskeptɪsɪzəm/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -67,6 +67,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

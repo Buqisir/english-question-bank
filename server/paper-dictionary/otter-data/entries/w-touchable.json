@@ -21,8 +21,8 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/ˈtʌtʃəbl/",
-    "us": "/ˈtʌtʃəbl/"
+    "uk": "/ˈtʌtʃəbəl/",
+    "us": "/ˈtʌtʃəbəl/"
   },
   "audio": {
     "uk": null,
@@ -32,8 +32,8 @@
     {
       "pronunciationId": "w:touchable#p-main",
       "ipa": {
-        "uk": "/ˈtʌtʃəbl/",
-        "us": "/ˈtʌtʃəbl/"
+        "uk": "/ˈtʌtʃəbəl/",
+        "us": "/ˈtʌtʃəbəl/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -70,6 +70,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-22"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

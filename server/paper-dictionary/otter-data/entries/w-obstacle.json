@@ -7,8 +7,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈɒbstəkl/",
-    "us": "/ˈɑːbstəkl/"
+    "uk": "/ˈɒbstəkəl/",
+    "us": "/ˈɑːbstəkəl/"
   },
   "audio": {
     "uk": null,
@@ -18,8 +18,8 @@
     {
       "pronunciationId": "w:obstacle#p-main",
       "ipa": {
-        "uk": "/ˈɒbstəkl/",
-        "us": "/ˈɑːbstəkl/"
+        "uk": "/ˈɒbstəkəl/",
+        "us": "/ˈɑːbstəkəl/"
       },
       "audio": {
         "uk": null,
@@ -189,6 +189,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

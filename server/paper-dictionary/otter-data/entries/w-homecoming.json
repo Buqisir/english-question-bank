@@ -6,8 +6,8 @@
   "indexTier": "opaque",
   "variants": [],
   "ipa": {
-    "uk": "/ˈhəʊmˌkʌmɪŋ/",
-    "us": "/ˈhoʊmˌkʌmɪŋ/"
+    "uk": "/ˈhəʊmkʌmɪŋ/",
+    "us": "/ˈhoʊmkʌmɪŋ/"
   },
   "audio": {
     "uk": null,
@@ -17,8 +17,8 @@
     {
       "pronunciationId": "w:homecoming#p-main",
       "ipa": {
-        "uk": "/ˈhəʊmˌkʌmɪŋ/",
-        "us": "/ˈhoʊmˌkʌmɪŋ/"
+        "uk": "/ˈhəʊmkʌmɪŋ/",
+        "us": "/ˈhoʊmkʌmɪŋ/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -52,6 +52,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-23"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

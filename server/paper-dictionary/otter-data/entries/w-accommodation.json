@@ -8,8 +8,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/əˌkɒməˈdeɪʃn/",
-    "us": "/əˌkɑːməˈdeɪʃn/"
+    "uk": "/əˌkɒməˈdeɪʃən/",
+    "us": "/əˌkɑːməˈdeɪʃən/"
   },
   "audio": {
     "uk": null,
@@ -19,8 +19,8 @@
     {
       "pronunciationId": "w:accommodation#p-main",
       "ipa": {
-        "uk": "/əˌkɒməˈdeɪʃn/",
-        "us": "/əˌkɑːməˈdeɪʃn/"
+        "uk": "/əˌkɒməˈdeɪʃən/",
+        "us": "/əˌkɑːməˈdeɪʃən/"
       },
       "audio": {
         "uk": null,
@@ -140,6 +140,6 @@
       "reason": "生理学和地质学专业用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-24"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

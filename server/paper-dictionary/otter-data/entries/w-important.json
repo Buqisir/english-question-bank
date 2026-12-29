@@ -11,8 +11,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ɪmˈpɔːtnt/",
-    "us": "/ɪmˈpɔːrtnt/"
+    "uk": "/ɪmˈpɔːtənt/",
+    "us": "/ɪmˈpɔːrtənt/"
   },
   "audio": {
     "uk": null,
@@ -22,8 +22,8 @@
     {
       "pronunciationId": "w:important#p-main",
       "ipa": {
-        "uk": "/ɪmˈpɔːtnt/",
-        "us": "/ɪmˈpɔːrtnt/"
+        "uk": "/ɪmˈpɔːtənt/",
+        "us": "/ɪmˈpɔːrtənt/"
       },
       "audio": {
         "uk": null,
@@ -133,6 +133,6 @@
       "reason": "罕见义，常用 self-important 明确表示"
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

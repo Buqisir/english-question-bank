@@ -8,8 +8,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈhɑːmfl/",
-    "us": "/ˈhɑːrmfl/"
+    "uk": "/ˈhɑːmfəl/",
+    "us": "/ˈhɑːrmfəl/"
   },
   "audio": {
     "uk": null,
@@ -19,8 +19,8 @@
     {
       "pronunciationId": "w:harmful#p-main",
       "ipa": {
-        "uk": "/ˈhɑːmfl/",
-        "us": "/ˈhɑːrmfl/"
+        "uk": "/ˈhɑːmfəl/",
+        "us": "/ˈhɑːrmfəl/"
       },
       "audio": {
         "uk": null,
@@ -138,6 +138,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

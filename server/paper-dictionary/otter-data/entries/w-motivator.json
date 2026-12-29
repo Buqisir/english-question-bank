@@ -6,8 +6,8 @@
   "indexTier": "opaque",
   "variants": [],
   "ipa": {
-    "uk": "/ˈməʊtəˌveɪtə/",
-    "us": "/ˈmoʊtəˌveɪtər/"
+    "uk": "/ˈməʊtəveɪtə/",
+    "us": "/ˈmoʊtəveɪtər/"
   },
   "audio": {
     "uk": null,
@@ -17,8 +17,8 @@
     {
       "pronunciationId": "w:motivator#p-main",
       "ipa": {
-        "uk": "/ˈməʊtəˌveɪtə/",
-        "us": "/ˈmoʊtəˌveɪtər/"
+        "uk": "/ˈməʊtəveɪtə/",
+        "us": "/ˈmoʊtəveɪtər/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -96,6 +96,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

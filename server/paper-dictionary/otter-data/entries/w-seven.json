@@ -7,8 +7,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈsevn/",
-    "us": "/ˈsevn/"
+    "uk": "/ˈsevən/",
+    "us": "/ˈsevən/"
   },
   "audio": {
     "uk": null,
@@ -18,8 +18,8 @@
     {
       "pronunciationId": "w:seven#p-main",
       "ipa": {
-        "uk": "/ˈsevn/",
-        "us": "/ˈsevn/"
+        "uk": "/ˈsevən/",
+        "us": "/ˈsevən/"
       },
       "audio": {
         "uk": null,
@@ -116,6 +116,6 @@
       "reason": "商品简称"
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

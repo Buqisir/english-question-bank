@@ -21,14 +21,27 @@
   },
   "variants": [],
   "ipa": {
-    "uk": null,
-    "us": null
+    "uk": "/ˈfuːd rɪleɪtɪd/",
+    "us": "/ˈfuːd rɪleɪtɪd/"
   },
   "audio": {
     "uk": null,
     "us": null
   },
-  "pronunciations": [],
+  "pronunciations": [
+    {
+      "pronunciationId": "w:food-related#p-main",
+      "ipa": {
+        "uk": "/ˈfuːd rɪleɪtɪd/",
+        "us": "/ˈfuːd rɪleɪtɪd/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
   "forms": [],
   "counts": {
     "gaokao": 0,
@@ -43,7 +56,7 @@
       "senseId": "w:food-related#s1",
       "pos": "adj.",
       "glossZh": "与食物有关的",
-      "pronunciationId": null,
+      "pronunciationId": "w:food-related#p-main",
       "origin": "dictionary",
       "counts": {
         "gaokao": 0,
@@ -91,6 +104,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

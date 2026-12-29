@@ -12,7 +12,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/bɪˈfɔː(r)/",
+    "uk": "/bɪˈfɔː/",
     "us": "/bɪˈfɔːr/"
   },
   "audio": {
@@ -23,7 +23,7 @@
     {
       "pronunciationId": "w:before#p-main",
       "ipa": {
-        "uk": "/bɪˈfɔː(r)/",
+        "uk": "/bɪˈfɔː/",
         "us": "/bɪˈfɔːr/"
       },
       "audio": {
@@ -378,8 +378,8 @@
     }
   ],
   "droppedSenses": [],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

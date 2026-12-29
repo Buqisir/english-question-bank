@@ -12,7 +12,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ðeə(r)/",
+    "uk": "/ðeə/",
     "us": "/ðer/"
   },
   "audio": {
@@ -23,7 +23,7 @@
     {
       "pronunciationId": "w:their#p-main",
       "ipa": {
-        "uk": "/ðeə(r)/",
+        "uk": "/ðeə/",
         "us": "/ðer/"
       },
       "audio": {
@@ -193,8 +193,8 @@
       "reason": "拼写错误"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25",
+  "version": 3,
+  "updatedAt": "2026-12-29",
   "relatedPhrases": [
     "w:draw-sb-out-of-their-shell"
   ]

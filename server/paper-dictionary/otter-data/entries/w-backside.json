@@ -21,8 +21,8 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/ˈbækˌsaɪd/",
-    "us": "/ˈbækˌsaɪd/"
+    "uk": "/ˈbæksaɪd/",
+    "us": "/ˈbæksaɪd/"
   },
   "audio": {
     "uk": null,
@@ -32,8 +32,8 @@
     {
       "pronunciationId": "w:backside#p-main",
       "ipa": {
-        "uk": "/ˈbækˌsaɪd/",
-        "us": "/ˈbækˌsaɪd/"
+        "uk": "/ˈbæksaɪd/",
+        "us": "/ˈbæksaɪd/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -87,6 +87,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-27"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

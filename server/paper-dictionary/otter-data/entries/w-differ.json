@@ -8,7 +8,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈdɪfə(r)/",
+    "uk": "/ˈdɪfə/",
     "us": "/ˈdɪfər/"
   },
   "audio": {
@@ -19,7 +19,7 @@
     {
       "pronunciationId": "w:differ#p-main",
       "ipa": {
-        "uk": "/ˈdɪfə(r)/",
+        "uk": "/ˈdɪfə/",
         "us": "/ˈdɪfər/"
       },
       "audio": {
@@ -155,6 +155,6 @@
       "reason": "计算机专门用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

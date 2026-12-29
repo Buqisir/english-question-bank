@@ -10,8 +10,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈʌvn/",
-    "us": "/ˈʌvn/"
+    "uk": "/ˈʌvən/",
+    "us": "/ˈʌvən/"
   },
   "audio": {
     "uk": null,
@@ -21,8 +21,8 @@
     {
       "pronunciationId": "w:oven#p-main",
       "ipa": {
-        "uk": "/ˈʌvn/",
-        "us": "/ˈʌvn/"
+        "uk": "/ˈʌvən/",
+        "us": "/ˈʌvən/"
       },
       "audio": {
         "uk": null,
@@ -121,6 +121,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

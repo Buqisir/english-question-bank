@@ -4,6 +4,10 @@
 //   ipaJunk      ECDICT 记音的乱码：(?@)、(r)、(ː)、ɒː、əj、auː、ːː（cross-country、notably、newborn）
 //   ipaTruncated 记音只剩前半截（mispronunciation /ˈmɪsprə/、filmmaker /ˈfɪlm/）
 //   usRhotic     美音该卷舌没卷：拼写里元音后的 r（不接元音字母）比美音记音里的 r 多（overcharge、time-honored）
+//   ipaMissing   单词词条没有音标，或只有一边（decision-making、follow-up 等 79 个曾经空着）。对全部单词词条查，下面几条也是
+//   ipaNotation  不是全词典统一的写法（英音写了 (r)、美音用 əʊ、/ˈneɪʃn/、主重音后又标次重音）：过一遍 ipaNotation.mjs 会变就算
+//   ipaStress    多音节没标主重音，或标了两个（nationwide）
+//   ipaAccents   英音和美音的辅音对不上，或主重音不在同一个音节（一边记错时就会这样）。真有英美差别的登记 ipa-accent-differences.json
 //   oddDegree    -ed/-less/-ful/-ing 形容词带 -er/-est（beloveder、cheerfuller、worthlesser）
 //   spellingPair 同一个词两种写法各有词条：英美拼写、连字符、重音符号（cafe/café）要并成一个（colourful/colorful、non-stop/nonstop），
 //                一个带空格的短语、一个单词（cell phone/cellphone）留两条、互相指。对全部词条查
@@ -22,15 +26,20 @@
 //                sensitive-senses.json 说明为什么留。对全部词条、超纲词表、拆词卡查
 // 确实例外的写进 EXCEPTIONS，带理由；义项对的例外写进 promotion-sense-pairs.json。
 
+import { houseIpa } from '../../../shared/paper-dictionary/ipaNotation.mjs'
+
 const JUNK = /[()?@;\\]|ːː|əj|ɒː|auː/u
 const EXCEPTIONS = {
-  usRhotic: new Set([]),
+  // 美音本来就不念那个 r（comfortable），或 r 是缩写里的（Mrs）。
+  usRhotic: new Set(['comfortable', 'Mrs']),
+  ipaTruncated: new Set(['thought', 'through']),
 }
 
 const codaRs = word => (word.toLowerCase().replace(/rr/gu, 'r').match(/r(?![aeiouy])/gu) ?? []).length
 const ipaLetters = ipa => ipa.replace(/[/ˈˌː\s.-]/gu, '').length
 
-export function lintPromotedEntry(entry, { senseOrder = {} } = {}) {
+// 乱码、截断、美音缺卷舌。
+function ipaShapeProblems(entry) {
   const problems = []
   const word = entry.headword
   const letters = word.replace(/[^a-z]/giu, '').length
@@ -39,11 +48,17 @@ export function lintPromotedEntry(entry, { senseOrder = {} } = {}) {
       const ipa = p.ipa?.[side]
       if (!ipa) continue
       if (JUNK.test(ipa)) problems.push({ rule: 'ipaJunk', detail: `${side} ${ipa}` })
-      if (letters >= 6 && ipaLetters(ipa) < letters * 0.5) problems.push({ rule: 'ipaTruncated', detail: `${side} ${ipa}` })
+      if (letters >= 6 && entry.kind !== 'phrase' && !EXCEPTIONS.ipaTruncated.has(word) && ipaLetters(ipa) < letters * 0.5) problems.push({ rule: 'ipaTruncated', detail: `${side} ${ipa}` })
     }
     const us = p.ipa?.us
     if (us && !EXCEPTIONS.usRhotic.has(word) && codaRs(word) > (us.match(/r/gu) ?? []).length) problems.push({ rule: 'usRhotic', detail: us })
   }
+  return problems
+}
+
+export function lintPromotedEntry(entry, { senseOrder = {} } = {}) {
+  const problems = ipaShapeProblems(entry)
+  const word = entry.headword
   // 连字符词比较级变在第一段（long-running → longest-running），不算怪。
   if (/(?:ed|less|ful|ing)$/u.test(word) && !word.includes('-')) {
     for (const form of entry.forms ?? []) {
@@ -59,6 +74,35 @@ export function lintPromotedEntry(entry, { senseOrder = {} } = {}) {
       last.set(sense.pos, Math.max(n, last.get(sense.pos) ?? 0))
     }
   }
+  return problems
+}
+
+const NUCLEI = /aɪ|aʊ|eɪ|ɔɪ|əʊ|oʊ|ɪə|eə|ʊə|[iɪeæɑɒɔʊuʌɜə]ː?/gu
+const IPA_LETTERS = /^\/[iɪeæaɑɒɔoʊuʌɜəːˈˌ bptdkɡfvszʃʒθðmnŋlrwjhx]+\/$/u
+// 英美本来就不同的不算：r、j 有无，ʃ/ʒ、s/z。
+const consonants = ipa => ipa.replace(/[iɪeæaɑɒɔoʊuʌɜəːˈˌ /rj]/gu, '').replace(/ʒ/gu, 'ʃ').replace(/z/gu, 's')
+const stressAt = ipa => { const at = ipa.indexOf('ˈ'); return at < 0 ? 0 : [...ipa.matchAll(NUCLEI)].filter(match => match.index < at).length }
+
+/** 音标检查，全部单词词条（课标主库也在内）。differences：真有英美差别的词 → 理由。 */
+export function ipaProblems(entry, differences = {}) {
+  if (entry.kind === 'phrase' && !entry.pronunciations?.length) return []
+  if (!entry.pronunciations?.length) return [{ rule: 'ipaMissing', detail: '没有音标' }]
+  const problems = ipaShapeProblems(entry)
+  for (const p of entry.pronunciations) {
+    for (const side of ['uk', 'us']) {
+      const ipa = p.ipa?.[side]
+      if (!ipa) { problems.push({ rule: 'ipaMissing', detail: side }); continue }
+      if (!JUNK.test(ipa) && !IPA_LETTERS.test(ipa)) problems.push({ rule: 'ipaJunk', detail: `${side} ${ipa}` })
+      const house = houseIpa(ipa, side, entry.headword)
+      if (house !== ipa) problems.push({ rule: 'ipaNotation', detail: `${side} ${ipa} 应写 ${house}` })
+      const marks = (ipa.match(/ˈ/gu) ?? []).length
+      if (marks > 1 || !marks && (ipa.match(NUCLEI) ?? []).length > 1) problems.push({ rule: 'ipaStress', detail: `${side} ${ipa}` })
+    }
+    const { uk, us } = p.ipa ?? {}
+    if (uk && us && !differences[entry.headword] && (consonants(uk) !== consonants(us) || stressAt(uk) !== stressAt(us))) problems.push({ rule: 'ipaAccents', detail: `${uk} ${us}` })
+  }
+  const main = entry.pronunciations[0].ipa
+  if (entry.ipa && (entry.ipa.uk !== main.uk || entry.ipa.us !== main.us)) problems.push({ rule: 'ipaMain', detail: '词条顶上的音标和第一个读音不一样' })
   return problems
 }
 

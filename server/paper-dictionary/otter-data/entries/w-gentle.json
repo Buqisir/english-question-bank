@@ -8,8 +8,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈdʒentl/",
-    "us": "/ˈdʒentl/"
+    "uk": "/ˈdʒentəl/",
+    "us": "/ˈdʒentəl/"
   },
   "audio": {
     "uk": null,
@@ -19,8 +19,8 @@
     {
       "pronunciationId": "w:gentle#p-main",
       "ipa": {
-        "uk": "/ˈdʒentl/",
-        "us": "/ˈdʒentl/"
+        "uk": "/ˈdʒentəl/",
+        "us": "/ˈdʒentəl/"
       },
       "audio": {
         "uk": null,
@@ -279,6 +279,6 @@
       "reason": "垂钓特定用语"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

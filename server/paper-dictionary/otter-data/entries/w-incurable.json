@@ -6,8 +6,8 @@
   "indexTier": "opaque",
   "variants": [],
   "ipa": {
-    "uk": "/ˌɪnˈkjʊərəbl/",
-    "us": "/ˌɪnˈkjʊrəbl/"
+    "uk": "/ˌɪnˈkjʊərəbəl/",
+    "us": "/ˌɪnˈkjʊrəbəl/"
   },
   "audio": {
     "uk": null,
@@ -17,8 +17,8 @@
     {
       "pronunciationId": "w:incurable#p-main",
       "ipa": {
-        "uk": "/ˌɪnˈkjʊərəbl/",
-        "us": "/ˌɪnˈkjʊrəbl/"
+        "uk": "/ˌɪnˈkjʊərəbəl/",
+        "us": "/ˌɪnˈkjʊrəbəl/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -71,6 +71,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

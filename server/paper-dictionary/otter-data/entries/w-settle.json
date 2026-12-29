@@ -8,8 +8,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈsetl/",
-    "us": "/ˈsetl/"
+    "uk": "/ˈsetəl/",
+    "us": "/ˈsetəl/"
   },
   "audio": {
     "uk": "/vocabulary-assets/gaokao-frequency-v1/audio/google-neural2-gb-d-v1/gaokao-frequency-1151-settle.mp3",
@@ -19,8 +19,8 @@
     {
       "pronunciationId": "w:settle#p-main",
       "ipa": {
-        "uk": "/ˈsetl/",
-        "us": "/ˈsetl/"
+        "uk": "/ˈsetəl/",
+        "us": "/ˈsetəl/"
       },
       "ipaSource": "频序词表",
       "audio": {
@@ -400,8 +400,8 @@
       "reason": "少见旧物义和畜牧义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25",
+  "version": 3,
+  "updatedAt": "2026-12-29",
   "relatedPhrases": [
     "w:settle-down"
   ]

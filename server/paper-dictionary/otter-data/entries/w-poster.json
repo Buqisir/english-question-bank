@@ -8,7 +8,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈpəʊstə(r)/",
+    "uk": "/ˈpəʊstə/",
     "us": "/ˈpoʊstər/"
   },
   "audio": {
@@ -19,7 +19,7 @@
     {
       "pronunciationId": "w:poster#p-main",
       "ipa": {
-        "uk": "/ˈpəʊstə(r)/",
+        "uk": "/ˈpəʊstə/",
         "us": "/ˈpoʊstər/"
       },
       "audio": {
@@ -141,6 +141,6 @@
       "reason": "篮球俚语"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

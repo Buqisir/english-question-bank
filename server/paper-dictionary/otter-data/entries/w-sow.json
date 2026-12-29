@@ -9,7 +9,7 @@
   "variants": [],
   "ipa": {
     "uk": "/səʊ/",
-    "us": "/səʊ/"
+    "us": "/soʊ/"
   },
   "audio": {
     "uk": null,
@@ -20,7 +20,7 @@
       "pronunciationId": "w:sow#p-main",
       "ipa": {
         "uk": "/səʊ/",
-        "us": "/səʊ/"
+        "us": "/soʊ/"
       },
       "audio": {
         "uk": null,
@@ -213,6 +213,6 @@
       "reason": "动物专称、历史义或专名"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

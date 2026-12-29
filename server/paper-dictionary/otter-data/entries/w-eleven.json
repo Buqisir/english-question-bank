@@ -7,8 +7,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ɪˈlevn/",
-    "us": "/ɪˈlevn/"
+    "uk": "/ɪˈlevən/",
+    "us": "/ɪˈlevən/"
   },
   "audio": {
     "uk": null,
@@ -18,8 +18,8 @@
     {
       "pronunciationId": "w:eleven#p-main",
       "ipa": {
-        "uk": "/ɪˈlevn/",
-        "us": "/ɪˈlevn/"
+        "uk": "/ɪˈlevən/",
+        "us": "/ɪˈlevən/"
       },
       "audio": {
         "uk": null,
@@ -136,6 +136,6 @@
       "reason": "文化典故引申"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

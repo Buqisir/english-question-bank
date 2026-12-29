@@ -21,8 +21,8 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/ˌəbʌv ˈævərɪdʒ/",
-    "us": "/ˌəbʌv ˈævərɪdʒ/"
+    "uk": "/əˌbʌv ˈævərɪdʒ/",
+    "us": "/əˌbʌv ˈævərɪdʒ/"
   },
   "audio": {
     "uk": null,
@@ -32,10 +32,10 @@
     {
       "pronunciationId": "w:above-average#p-main",
       "ipa": {
-        "uk": "/ˌəbʌv ˈævərɪdʒ/",
-        "us": "/ˌəbʌv ˈævərɪdʒ/"
+        "uk": "/əˌbʌv ˈævərɪdʒ/",
+        "us": "/əˌbʌv ˈævərɪdʒ/"
       },
-      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
       "audio": {
         "uk": null,
         "us": null
@@ -67,6 +67,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

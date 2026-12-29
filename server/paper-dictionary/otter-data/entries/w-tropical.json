@@ -7,8 +7,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈtrɒpɪkl/",
-    "us": "/ˈtrɑːpɪkl/"
+    "uk": "/ˈtrɒpɪkəl/",
+    "us": "/ˈtrɑːpɪkəl/"
   },
   "audio": {
     "uk": null,
@@ -18,8 +18,8 @@
     {
       "pronunciationId": "w:tropical#p-main",
       "ipa": {
-        "uk": "/ˈtrɒpɪkl/",
-        "us": "/ˈtrɑːpɪkl/"
+        "uk": "/ˈtrɒpɪkəl/",
+        "us": "/ˈtrɑːpɪkəl/"
       },
       "audio": {
         "uk": null,
@@ -129,6 +129,6 @@
       "reason": "古旧或数学专门用法"
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

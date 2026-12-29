@@ -8,8 +8,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ɪˈlekʃn/",
-    "us": "/ɪˈlekʃn/"
+    "uk": "/ɪˈlekʃən/",
+    "us": "/ɪˈlekʃən/"
   },
   "audio": {
     "uk": null,
@@ -19,8 +19,8 @@
     {
       "pronunciationId": "w:election#p-main",
       "ipa": {
-        "uk": "/ɪˈlekʃn/",
-        "us": "/ɪˈlekʃn/"
+        "uk": "/ɪˈlekʃən/",
+        "us": "/ɪˈlekʃən/"
       },
       "audio": {
         "uk": null,
@@ -105,6 +105,6 @@
       "reason": "宗教专门义"
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

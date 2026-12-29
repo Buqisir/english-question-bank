@@ -6,8 +6,8 @@
   "indexTier": "offSyllabus",
   "variants": [],
   "ipa": {
-    "uk": "/ˈtɜːtl/",
-    "us": "/ˈtɜːrtl/"
+    "uk": "/ˈtɜːtəl/",
+    "us": "/ˈtɜːrtəl/"
   },
   "audio": {
     "uk": null,
@@ -17,8 +17,8 @@
     {
       "pronunciationId": "w:turtle#p-main",
       "ipa": {
-        "uk": "/ˈtɜːtl/",
-        "us": "/ˈtɜːrtl/"
+        "uk": "/ˈtɜːtəl/",
+        "us": "/ˈtɜːrtəl/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -96,6 +96,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

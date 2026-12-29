@@ -8,7 +8,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈmaɪnə(r)/",
+    "uk": "/ˈmaɪnə/",
     "us": "/ˈmaɪnər/"
   },
   "audio": {
@@ -19,7 +19,7 @@
     {
       "pronunciationId": "w:minor#p-main",
       "ipa": {
-        "uk": "/ˈmaɪnə(r)/",
+        "uk": "/ˈmaɪnə/",
         "us": "/ˈmaɪnər/"
       },
       "audio": {
@@ -318,6 +318,6 @@
       "reason": "专门义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

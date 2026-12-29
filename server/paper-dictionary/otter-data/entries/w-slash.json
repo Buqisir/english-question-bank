@@ -6,7 +6,7 @@
   "indexTier": "offSyllabus",
   "variants": [],
   "ipa": {
-    "uk": "/slaʃ/",
+    "uk": "/slæʃ/",
     "us": "/slæʃ/"
   },
   "audio": {
@@ -17,7 +17,7 @@
     {
       "pronunciationId": "w:slash#p-main",
       "ipa": {
-        "uk": "/slaʃ/",
+        "uk": "/slæʃ/",
         "us": "/slæʃ/"
       },
       "ipaSource": "离线词典",
@@ -88,6 +88,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-23"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

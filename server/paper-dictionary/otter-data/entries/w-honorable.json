@@ -8,8 +8,8 @@
     "honourable"
   ],
   "ipa": {
-    "uk": "/ˈɒnərəbl/",
-    "us": "/ˈɑːnərəbl/"
+    "uk": "/ˈɒnərəbəl/",
+    "us": "/ˈɑːnərəbəl/"
   },
   "audio": {
     "uk": null,
@@ -19,8 +19,8 @@
     {
       "pronunciationId": "w:honorable#p-main",
       "ipa": {
-        "uk": "/ˈɒnərəbl/",
-        "us": "/ˈɑːnərəbl/"
+        "uk": "/ˈɒnərəbəl/",
+        "us": "/ˈɑːnərəbəl/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -104,6 +104,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 3,
-  "updatedAt": "2026-12-28"
+  "version": 4,
+  "updatedAt": "2026-12-29"
 }

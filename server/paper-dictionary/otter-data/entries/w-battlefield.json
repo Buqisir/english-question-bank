@@ -21,8 +21,8 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/ˈbætəlˌfiːld/",
-    "us": "/ˈbætəlˌfiːld/"
+    "uk": "/ˈbætəlfiːld/",
+    "us": "/ˈbætəlfiːld/"
   },
   "audio": {
     "uk": null,
@@ -32,8 +32,8 @@
     {
       "pronunciationId": "w:battlefield#p-main",
       "ipa": {
-        "uk": "/ˈbætəlˌfiːld/",
-        "us": "/ˈbætəlˌfiːld/"
+        "uk": "/ˈbætəlfiːld/",
+        "us": "/ˈbætəlfiːld/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -74,6 +74,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-23"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

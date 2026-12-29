@@ -12,7 +12,7 @@
   "variants": [],
   "ipa": {
     "uk": "/sməʊk/",
-    "us": "/sməʊk/"
+    "us": "/smoʊk/"
   },
   "audio": {
     "uk": null,
@@ -23,7 +23,7 @@
       "pronunciationId": "w:smoke#p-main",
       "ipa": {
         "uk": "/sməʊk/",
-        "us": "/sməʊk/"
+        "us": "/smoʊk/"
       },
       "audio": {
         "uk": null,
@@ -275,8 +275,8 @@
       "reason": "专名、体育或粗俗俚语"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

@@ -7,7 +7,7 @@
   "variants": [],
   "ipa": {
     "uk": "/ˈtɔːtʃə/",
-    "us": "/ˈtortʃər/"
+    "us": "/ˈtɔːrtʃər/"
   },
   "audio": {
     "uk": null,
@@ -18,7 +18,7 @@
       "pronunciationId": "w:torture#p-main",
       "ipa": {
         "uk": "/ˈtɔːtʃə/",
-        "us": "/ˈtortʃər/"
+        "us": "/ˈtɔːrtʃər/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -88,6 +88,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-23"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

@@ -11,7 +11,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈlɪtə(r)/",
+    "uk": "/ˈlɪtə/",
     "us": "/ˈlɪtər/"
   },
   "audio": {
@@ -22,7 +22,7 @@
     {
       "pronunciationId": "w:litter#p-main",
       "ipa": {
-        "uk": "/ˈlɪtə(r)/",
+        "uk": "/ˈlɪtə/",
         "us": "/ˈlɪtər/"
       },
       "audio": {
@@ -237,6 +237,6 @@
       "reason": "历史或专门用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

@@ -8,8 +8,8 @@
     "judgemental"
   ],
   "ipa": {
-    "uk": "/dʒʌdʒˈmentl/",
-    "us": "/ˌdʒʌdʒˈmentl/"
+    "uk": "/dʒʌdʒˈmentəl/",
+    "us": "/ˌdʒʌdʒˈmentəl/"
   },
   "audio": {
     "uk": null,
@@ -19,8 +19,8 @@
     {
       "pronunciationId": "w:judgmental#p-main",
       "ipa": {
-        "uk": "/dʒʌdʒˈmentl/",
-        "us": "/ˌdʒʌdʒˈmentl/"
+        "uk": "/dʒʌdʒˈmentəl/",
+        "us": "/ˌdʒʌdʒˈmentəl/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -54,6 +54,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-23"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

@@ -12,7 +12,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/nɪə(r)/",
+    "uk": "/nɪə/",
     "us": "/nɪr/"
   },
   "audio": {
@@ -23,7 +23,7 @@
     {
       "pronunciationId": "w:near#p-main",
       "ipa": {
-        "uk": "/nɪə(r)/",
+        "uk": "/nɪə/",
         "us": "/nɪr/"
       },
       "audio": {
@@ -339,8 +339,8 @@
       "reason": "车马、计算机或方言用法"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-25",
+  "version": 5,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

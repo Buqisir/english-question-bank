@@ -11,8 +11,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈsʌdn/",
-    "us": "/ˈsʌdn/"
+    "uk": "/ˈsʌdən/",
+    "us": "/ˈsʌdən/"
   },
   "audio": {
     "uk": null,
@@ -22,8 +22,8 @@
     {
       "pronunciationId": "w:sudden#p-main",
       "ipa": {
-        "uk": "/ˈsʌdn/",
-        "us": "/ˈsʌdn/"
+        "uk": "/ˈsʌdən/",
+        "us": "/ˈsʌdən/"
       },
       "audio": {
         "uk": null,
@@ -133,8 +133,8 @@
       "reason": "少见或过时用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

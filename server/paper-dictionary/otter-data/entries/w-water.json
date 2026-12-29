@@ -12,7 +12,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈwɔːtə(r)/",
+    "uk": "/ˈwɔːtə/",
     "us": "/ˈwɔːtər/"
   },
   "audio": {
@@ -23,7 +23,7 @@
     {
       "pronunciationId": "w:water#p-main",
       "ipa": {
-        "uk": "/ˈwɔːtə(r)/",
+        "uk": "/ˈwɔːtə/",
         "us": "/ˈwɔːtər/"
       },
       "audio": {
@@ -370,8 +370,8 @@
       "reason": "专名或金融专门用法"
     }
   ],
-  "version": 5,
-  "updatedAt": "2026-12-28",
+  "version": 6,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

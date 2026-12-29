@@ -11,7 +11,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈwɪnə(r)/",
+    "uk": "/ˈwɪnə/",
     "us": "/ˈwɪnər/"
   },
   "audio": {
@@ -22,7 +22,7 @@
     {
       "pronunciationId": "w:winner#p-main",
       "ipa": {
-        "uk": "/ˈwɪnə(r)/",
+        "uk": "/ˈwɪnə/",
         "us": "/ˈwɪnər/"
       },
       "audio": {
@@ -192,6 +192,6 @@
       "reason": "专名"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

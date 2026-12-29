@@ -6,7 +6,7 @@
   "indexTier": "derived",
   "variants": [],
   "ipa": {
-    "uk": "/ˈmʌskjʊlə/",
+    "uk": "/ˈmʌskjələ/",
     "us": "/ˈmʌskjələr/"
   },
   "audio": {
@@ -17,7 +17,7 @@
     {
       "pronunciationId": "w:muscular#p-main",
       "ipa": {
-        "uk": "/ˈmʌskjʊlə/",
+        "uk": "/ˈmʌskjələ/",
         "us": "/ˈmʌskjələr/"
       },
       "ipaSource": "离线词典",
@@ -89,6 +89,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

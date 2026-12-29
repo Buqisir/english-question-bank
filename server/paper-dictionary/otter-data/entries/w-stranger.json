@@ -8,7 +8,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈstreɪndʒə(r)/",
+    "uk": "/ˈstreɪndʒə/",
     "us": "/ˈstreɪndʒər/"
   },
   "audio": {
@@ -19,7 +19,7 @@
     {
       "pronunciationId": "w:stranger#p-main",
       "ipa": {
-        "uk": "/ˈstreɪndʒə(r)/",
+        "uk": "/ˈstreɪndʒə/",
         "us": "/ˈstreɪndʒər/"
       },
       "audio": {
@@ -192,6 +192,6 @@
       "reason": "民俗或宗教专义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

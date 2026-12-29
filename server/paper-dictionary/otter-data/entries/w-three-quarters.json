@@ -21,8 +21,8 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/θriːˈkwɔːtəz/",
-    "us": "/θriːˈkɔːrtərz/"
+    "uk": "/ˌθriː ˈkwɔːtəz/",
+    "us": "/ˌθriː ˈkwɔːrtərz/"
   },
   "audio": {
     "uk": null,
@@ -32,10 +32,10 @@
     {
       "pronunciationId": "w:three-quarters#p-main",
       "ipa": {
-        "uk": "/θriːˈkwɔːtəz/",
-        "us": "/θriːˈkɔːrtərz/"
+        "uk": "/ˌθriː ˈkwɔːtəz/",
+        "us": "/ˌθriː ˈkwɔːrtərz/"
       },
-      "ipaSource": "离线词典",
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
       "audio": {
         "uk": null,
         "us": null
@@ -104,8 +104,8 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28",
+  "version": 3,
+  "updatedAt": "2026-12-29",
   "relatedPhrases": [
     "w:three-quarters-phrase"
   ]

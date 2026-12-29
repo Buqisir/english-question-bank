@@ -8,7 +8,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈraɪtə(r)/",
+    "uk": "/ˈraɪtə/",
     "us": "/ˈraɪtər/"
   },
   "audio": {
@@ -19,7 +19,7 @@
     {
       "pronunciationId": "w:writer#p-main",
       "ipa": {
-        "uk": "/ˈraɪtə(r)/",
+        "uk": "/ˈraɪtə/",
         "us": "/ˈraɪtər/"
       },
       "audio": {
@@ -124,6 +124,6 @@
       "reason": "专门或历史用法"
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

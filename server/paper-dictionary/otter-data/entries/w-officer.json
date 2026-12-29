@@ -11,7 +11,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈɒfɪsə(r)/",
+    "uk": "/ˈɒfɪsə/",
     "us": "/ˈɔːfɪsər/"
   },
   "audio": {
@@ -22,7 +22,7 @@
     {
       "pronunciationId": "w:officer#p-main",
       "ipa": {
-        "uk": "/ˈɒfɪsə(r)/",
+        "uk": "/ˈɒfɪsə/",
         "us": "/ˈɔːfɪsər/"
       },
       "audio": {
@@ -247,6 +247,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

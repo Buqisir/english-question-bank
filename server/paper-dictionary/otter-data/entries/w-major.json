@@ -8,7 +8,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈmeɪdʒə(r)/",
+    "uk": "/ˈmeɪdʒə/",
     "us": "/ˈmeɪdʒər/"
   },
   "audio": {
@@ -19,7 +19,7 @@
     {
       "pronunciationId": "w:major#p-main",
       "ipa": {
-        "uk": "/ˈmeɪdʒə(r)/",
+        "uk": "/ˈmeɪdʒə/",
         "us": "/ˈmeɪdʒər/"
       },
       "audio": {
@@ -382,8 +382,8 @@
       "reason": "专门用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-29",
   "relatedPhrases": [
     "w:major-in"
   ]

@@ -7,7 +7,7 @@
   "variants": [],
   "ipa": {
     "uk": "/ˈfɒrɪdʒ/",
-    "us": "/ˈforɪdʒ/"
+    "us": "/ˈfɔːrɪdʒ/"
   },
   "audio": {
     "uk": null,
@@ -18,7 +18,7 @@
       "pronunciationId": "w:forage#p-main",
       "ipa": {
         "uk": "/ˈfɒrɪdʒ/",
-        "us": "/ˈforɪdʒ/"
+        "us": "/ˈfɔːrɪdʒ/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -111,6 +111,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

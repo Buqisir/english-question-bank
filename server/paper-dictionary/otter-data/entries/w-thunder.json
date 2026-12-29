@@ -11,7 +11,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈθʌndə(r)/",
+    "uk": "/ˈθʌndə/",
     "us": "/ˈθʌndər/"
   },
   "audio": {
@@ -22,7 +22,7 @@
     {
       "pronunciationId": "w:thunder#p-main",
       "ipa": {
-        "uk": "/ˈθʌndə(r)/",
+        "uk": "/ˈθʌndə/",
         "us": "/ˈθʌndər/"
       },
       "audio": {
@@ -187,6 +187,6 @@
       "reason": "球队名"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

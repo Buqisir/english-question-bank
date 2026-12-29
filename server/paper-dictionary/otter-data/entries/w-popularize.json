@@ -23,8 +23,8 @@
     "popularise"
   ],
   "ipa": {
-    "uk": "/ˈpɒpjʊləraɪz/",
-    "us": "/ˈpɑːpjʊləraɪz/"
+    "uk": "/ˈpɒpjələraɪz/",
+    "us": "/ˈpɑːpjələraɪz/"
   },
   "audio": {
     "uk": null,
@@ -34,17 +34,14 @@
     {
       "pronunciationId": "w:popularize#p-main",
       "ipa": {
-        "uk": "/ˈpɒpjʊləraɪz/",
-        "us": "/ˈpɑːpjʊləraɪz/"
+        "uk": "/ˈpɒpjələraɪz/",
+        "us": "/ˈpɑːpjələraɪz/"
       },
-      "ipaSource": "离线词典",
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
       "audio": {
         "uk": null,
         "us": null
-      },
-      "needsCheck": [
-        "us"
-      ]
+      }
     }
   ],
   "forms": [
@@ -152,6 +149,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 3,
-  "updatedAt": "2026-12-28"
+  "version": 4,
+  "updatedAt": "2026-12-29"
 }

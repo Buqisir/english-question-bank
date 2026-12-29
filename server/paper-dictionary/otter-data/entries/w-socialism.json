@@ -11,7 +11,7 @@
   "variants": [],
   "ipa": {
     "uk": "/ˈsəʊʃəlɪzəm/",
-    "us": "/ˈsəʊʃəlɪzəm/"
+    "us": "/ˈsoʊʃəlɪzəm/"
   },
   "audio": {
     "uk": null,
@@ -22,7 +22,7 @@
       "pronunciationId": "w:socialism#p-main",
       "ipa": {
         "uk": "/ˈsəʊʃəlɪzəm/",
-        "us": "/ˈsəʊʃəlɪzəm/"
+        "us": "/ˈsoʊʃəlɪzəm/"
       },
       "audio": {
         "uk": null,
@@ -64,6 +64,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

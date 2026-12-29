@@ -9,7 +9,7 @@
   "variants": [],
   "ipa": {
     "uk": "/ˈkæpsjuːl/",
-    "us": "/ˈkæpsl/"
+    "us": "/ˈkæpsəl/"
   },
   "audio": {
     "uk": null,
@@ -20,7 +20,7 @@
       "pronunciationId": "w:capsule#p-main",
       "ipa": {
         "uk": "/ˈkæpsjuːl/",
-        "us": "/ˈkæpsl/"
+        "us": "/ˈkæpsəl/"
       },
       "audio": {
         "uk": null,
@@ -137,8 +137,8 @@
       "reason": "植物学、医学或行业专门用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-29",
   "origin": "mock",
   "folded": false
 }

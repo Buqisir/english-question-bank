@@ -11,7 +11,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˌvɒlənˈtɪə(r)/",
+    "uk": "/ˌvɒlənˈtɪə/",
     "us": "/ˌvɑːlənˈtɪr/"
   },
   "audio": {
@@ -22,7 +22,7 @@
     {
       "pronunciationId": "w:volunteer#p-main",
       "ipa": {
-        "uk": "/ˌvɒlənˈtɪə(r)/",
+        "uk": "/ˌvɒlənˈtɪə/",
         "us": "/ˌvɑːlənˈtɪr/"
       },
       "audio": {
@@ -314,6 +314,6 @@
       "reason": "专名、地域称谓或园艺行话"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

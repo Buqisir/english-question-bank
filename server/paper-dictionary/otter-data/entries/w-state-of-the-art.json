@@ -31,8 +31,8 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/ˌsteɪt ˈəv ðə ɑːt/",
-    "us": "/ˌsteɪt ˈəv ðə ɑːrt/"
+    "uk": "/ˌsteɪt əv ði ˈɑːt/",
+    "us": "/ˌsteɪt əv ði ˈɑːrt/"
   },
   "audio": {
     "uk": null,
@@ -42,10 +42,10 @@
     {
       "pronunciationId": "w:state-of-the-art#p-main",
       "ipa": {
-        "uk": "/ˌsteɪt ˈəv ðə ɑːt/",
-        "us": "/ˌsteɪt ˈəv ðə ɑːrt/"
+        "uk": "/ˌsteɪt əv ði ˈɑːt/",
+        "us": "/ˌsteɪt əv ði ˈɑːrt/"
       },
-      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
       "audio": {
         "uk": null,
         "us": null
@@ -77,6 +77,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-23"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

@@ -6,8 +6,8 @@
   "indexTier": "offSyllabus",
   "variants": [],
   "ipa": {
-    "uk": "/ˈpærəˌsaɪt/",
-    "us": "/ˈpærəˌsaɪt/"
+    "uk": "/ˈpærəsaɪt/",
+    "us": "/ˈpærəsaɪt/"
   },
   "audio": {
     "uk": null,
@@ -17,8 +17,8 @@
     {
       "pronunciationId": "w:parasite#p-main",
       "ipa": {
-        "uk": "/ˈpærəˌsaɪt/",
-        "us": "/ˈpærəˌsaɪt/"
+        "uk": "/ˈpærəsaɪt/",
+        "us": "/ˈpærəsaɪt/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -96,6 +96,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

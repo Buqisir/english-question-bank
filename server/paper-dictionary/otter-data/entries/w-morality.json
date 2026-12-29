@@ -6,8 +6,8 @@
   "indexTier": "opaque",
   "variants": [],
   "ipa": {
-    "uk": "/məˈrælɪti/",
-    "us": "/məˈrælɪti/"
+    "uk": "/məˈræləti/",
+    "us": "/məˈræləti/"
   },
   "audio": {
     "uk": null,
@@ -17,8 +17,8 @@
     {
       "pronunciationId": "w:morality#p-main",
       "ipa": {
-        "uk": "/məˈrælɪti/",
-        "us": "/məˈrælɪti/"
+        "uk": "/məˈræləti/",
+        "us": "/məˈræləti/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -52,6 +52,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

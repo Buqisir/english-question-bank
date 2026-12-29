@@ -10,8 +10,8 @@
     "civilization"
   ],
   "ipa": {
-    "uk": "/ˌsɪvəlaɪˈzeɪʃn/",
-    "us": "/ˌsɪvələˈzeɪʃn/"
+    "uk": "/ˌsɪvəlaɪˈzeɪʃən/",
+    "us": "/ˌsɪvələˈzeɪʃən/"
   },
   "audio": {
     "uk": null,
@@ -21,8 +21,8 @@
     {
       "pronunciationId": "w:civilisation#p-main",
       "ipa": {
-        "uk": "/ˌsɪvəlaɪˈzeɪʃn/",
-        "us": "/ˌsɪvələˈzeɪʃn/"
+        "uk": "/ˌsɪvəlaɪˈzeɪʃən/",
+        "us": "/ˌsɪvələˈzeɪʃən/"
       },
       "audio": {
         "uk": null,
@@ -179,6 +179,6 @@
       "reason": "法律专门用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

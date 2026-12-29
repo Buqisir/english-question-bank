@@ -8,8 +8,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈfrɪkʃn/",
-    "us": "/ˈfrɪkʃn/"
+    "uk": "/ˈfrɪkʃən/",
+    "us": "/ˈfrɪkʃən/"
   },
   "audio": {
     "uk": null,
@@ -19,8 +19,8 @@
     {
       "pronunciationId": "w:friction#p-main",
       "ipa": {
-        "uk": "/ˈfrɪkʃn/",
-        "us": "/ˈfrɪkʃn/"
+        "uk": "/ˈfrɪkʃən/",
+        "us": "/ˈfrɪkʃən/"
       },
       "audio": {
         "uk": null,
@@ -165,6 +165,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 3,
-  "updatedAt": "2026-12-23"
+  "version": 4,
+  "updatedAt": "2026-12-29"
 }

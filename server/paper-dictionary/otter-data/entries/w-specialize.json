@@ -23,8 +23,8 @@
     "specialise"
   ],
   "ipa": {
-    "uk": "/ˈspeʃəˌlaɪz/",
-    "us": "/ˈspeʃəˌlaɪz/"
+    "uk": "/ˈspeʃəlaɪz/",
+    "us": "/ˈspeʃəlaɪz/"
   },
   "audio": {
     "uk": null,
@@ -34,8 +34,8 @@
     {
       "pronunciationId": "w:specialize#p-main",
       "ipa": {
-        "uk": "/ˈspeʃəˌlaɪz/",
-        "us": "/ˈspeʃəˌlaɪz/"
+        "uk": "/ˈspeʃəlaɪz/",
+        "us": "/ˈspeʃəlaɪz/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -162,6 +162,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 3,
-  "updatedAt": "2026-12-28"
+  "version": 4,
+  "updatedAt": "2026-12-29"
 }

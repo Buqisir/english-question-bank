@@ -8,8 +8,8 @@
     "favourable"
   ],
   "ipa": {
-    "uk": "/ˈfeɪvərəbl/",
-    "us": "/ˈfeɪvərəbl/"
+    "uk": "/ˈfeɪvərəbəl/",
+    "us": "/ˈfeɪvərəbəl/"
   },
   "audio": {
     "uk": null,
@@ -19,8 +19,8 @@
     {
       "pronunciationId": "w:favorable#p-main",
       "ipa": {
-        "uk": "/ˈfeɪvərəbl/",
-        "us": "/ˈfeɪvərəbl/"
+        "uk": "/ˈfeɪvərəbəl/",
+        "us": "/ˈfeɪvərəbəl/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -91,6 +91,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 3,
-  "updatedAt": "2026-12-28"
+  "version": 4,
+  "updatedAt": "2026-12-29"
 }

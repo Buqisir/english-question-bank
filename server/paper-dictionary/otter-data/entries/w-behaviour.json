@@ -10,7 +10,7 @@
     "behavior"
   ],
   "ipa": {
-    "uk": "/bɪˈheɪvjə(r)/",
+    "uk": "/bɪˈheɪvjə/",
     "us": "/bɪˈheɪvjər/"
   },
   "audio": {
@@ -21,7 +21,7 @@
     {
       "pronunciationId": "w:behaviour#p-main",
       "ipa": {
-        "uk": "/bɪˈheɪvjə(r)/",
+        "uk": "/bɪˈheɪvjə/",
         "us": "/bɪˈheɪvjər/"
       },
       "audio": {
@@ -181,6 +181,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }
