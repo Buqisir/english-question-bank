@@ -17,7 +17,7 @@
 
 /* 讲评栏录音稿里的小笔：按钮末尾的空位和小笔一样宽，跟着最后一个词走，不会单独掉到下一行。 */
 .long-sentence-tail {
-  padding-inline-end: 1em;
+  padding-inline-end: 0.75em;
 }
 
 .long-sentence-slot {
