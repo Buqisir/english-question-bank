@@ -385,8 +385,8 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 384,1,OD0192,buffet,word,american,/ˈbʌfɪt/,Jessica
 385,2,OD0193,there be,phrase,british,,George
 386,2,OD0193,there be,phrase,american,,Jessica
-387,2,OD0194,underline,word,british,/ˈʌndəˌlaɪn/,George
-388,2,OD0194,underline,word,american,/ˈʌndərˌlaɪn/,Jessica
+387,2,OD0194,underline,word,british,/ˈʌndəlaɪn/,George
+388,2,OD0194,underline,word,american,/ˈʌndərlaɪn/,Jessica
 389,2,OD0195,have to,phrase,british,,George
 390,2,OD0195,have to,phrase,american,,Jessica
 391,2,OD0196,mainly,word,british,/ˈmeɪnli/,George
@@ -467,7 +467,7 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 466,2,OD0233,a little,phrase,american,,Jessica
 467,2,OD0234,suddenly,word,british,/ˈsʌdənli/,George
 468,2,OD0234,suddenly,word,american,/ˈsʌdənli/,Jessica
-469,2,OD0235,year-old,word,british,/ˌjɪə ˈəʊld/,George
+469,2,OD0235,year-old,word,british,/ˌjɪər ˈəʊld/,George
 470,2,OD0235,year-old,word,american,/ˌjɪr ˈoʊld/,Jessica
 471,2,OD0236,truly,word,british,/ˈtruːli/,George
 472,2,OD0236,truly,word,american,/ˈtruːli/,Jessica
@@ -571,7 +571,7 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 570,2,OD0285,no longer,phrase,american,,Jessica
 571,2,OD0286,close to,phrase,british,,George
 572,2,OD0286,close to,phrase,american,,Jessica
-573,2,OD0287,creativity,word,british,/krieɪˈtɪvɪti/,George
+573,2,OD0287,creativity,word,british,/krieɪˈtɪvəti/,George
 574,2,OD0287,creativity,word,american,/krieɪˈtɪvəti/,Jessica
 575,2,OD0288,no one,phrase,british,,George
 576,2,OD0288,no one,phrase,american,,Jessica
@@ -617,7 +617,7 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 616,2,OD0308,compared with,phrase,american,,Jessica
 617,2,OD0309,over time,phrase,british,,George
 618,2,OD0309,over time,phrase,american,,Jessica
-619,2,OD0310,popularity,word,british,/ˌpɒpjəˈlærɪti/,George
+619,2,OD0310,popularity,word,british,/ˌpɒpjəˈlærəti/,George
 620,2,OD0310,popularity,word,american,/ˌpɑːpjəˈlærəti/,Jessica
 621,2,OD0311,I see,phrase,british,,George
 622,2,OD0311,I see,phrase,american,,Jessica
@@ -655,8 +655,8 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 654,2,OD0327,be known as,phrase,american,,Jessica
 655,2,OD0328,go on,phrase,british,,George
 656,2,OD0328,go on,phrase,american,,Jessica
-657,2,OD0329,ecosystem,word,british,/ˈiːkəʊˌsɪstəm/,George
-658,2,OD0329,ecosystem,word,american,/ˈiːkoʊˌsɪstəm/,Jessica
+657,2,OD0329,ecosystem,word,british,/ˈiːkəʊsɪstəm/,George
+658,2,OD0329,ecosystem,word,american,/ˈiːkoʊsɪstəm/,Jessica
 659,2,OD0330,kindness,word,british,/ˈkaɪndnəs/,George
 660,2,OD0330,kindness,word,american,/ˈkaɪndnəs/,Jessica
 661,2,OD0331,as if,phrase,british,,George
@@ -683,8 +683,8 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 682,2,OD0341,widely,word,american,/ˈwaɪdli/,Jessica
 683,2,OD0342,take care of,phrase,british,,George
 684,2,OD0342,take care of,phrase,american,,Jessica
-685,2,OD0343,well-being,word,british,/welˈbiːɪŋ/,George
-686,2,OD0343,well-being,word,american,/welˈbiːɪŋ/,Jessica
+685,2,OD0343,well-being,word,british,/ˌwel ˈbiːɪŋ/,George
+686,2,OD0343,well-being,word,american,/ˌwel ˈbiːɪŋ/,Jessica
 687,2,OD0344,quietly,word,british,/ˈkwaɪətli/,George
 688,2,OD0344,quietly,word,american,/ˈkwaɪətli/,Jessica
 689,2,OD0345,excitement,word,british,/ɪkˈsaɪtmənt/,George
@@ -747,7 +747,7 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 746,2,OD0373,artificial intelligence,phrase,american,,Jessica
 747,2,OD0374,pause,word,british,/pɔːz/,George
 748,2,OD0374,pause,word,american,/pɔːz/,Jessica
-749,2,OD0375,possibility,word,british,/ˌpɒsɪˈbɪlɪti/,George
+749,2,OD0375,possibility,word,british,/ˌpɒsɪˈbɪləti/,George
 750,2,OD0375,possibility,word,american,/ˌpɑːsəˈbɪləti/,Jessica
 751,2,OD0376,next to,phrase,british,,George
 752,2,OD0376,next to,phrase,american,,Jessica
@@ -819,8 +819,8 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 818,2,OD0409,slow something down,phrase,american,,Jessica
 819,2,OD0410,rarely,word,british,/ˈreəli/,George
 820,2,OD0410,rarely,word,american,/ˈrerli/,Jessica
-821,2,OD0411,artwork,word,british,/ˈɑːtˌwɜːk/,George
-822,2,OD0411,artwork,word,american,/ˈɑːrtˌwɜːrk/,Jessica
+821,2,OD0411,artwork,word,british,/ˈɑːtwɜːk/,George
+822,2,OD0411,artwork,word,american,/ˈɑːrtwɜːrk/,Jessica
 823,2,OD0412,work something out,phrase,british,,George
 824,2,OD0412,work something out,phrase,american,,Jessica
 825,2,OD0413,would love to,phrase,british,,George
@@ -891,9 +891,9 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 890,2,OD0445,come in,phrase,american,,Jessica
 891,2,OD0446,greatly,word,british,/ˈɡreɪtli/,George
 892,2,OD0446,greatly,word,american,/ˈɡreɪtli/,Jessica
-893,2,OD0447,traveller,word,british,/ˈtrævlə/,George
-894,2,OD0447,traveller,word,american,/ˈtrævlər/,Jessica
-895,2,OD0448,convenience,word,british,/kənˈviːnɪəns/,George
+893,2,OD0447,traveller,word,british,/ˈtrævələ/,George
+894,2,OD0447,traveller,word,american,/ˈtrævələr/,Jessica
+895,2,OD0448,convenience,word,british,/kənˈviːniəns/,George
 896,2,OD0448,convenience,word,american,/kənˈviːnjəns/,Jessica
 897,2,OD0449,go out,phrase,british,,George
 898,2,OD0449,go out,phrase,american,,Jessica
@@ -907,8 +907,8 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 906,2,OD0453,limitation,word,american,/ˌlɪmɪˈteɪʃən/,Jessica
 907,2,OD0454,embrace,word,british,/ɪmˈbreɪs/,George
 908,2,OD0454,embrace,word,american,/ɪmˈbreɪs/,Jessica
-909,2,OD0455,employee,word,british,/ˌemplɔɪˈiː/,George
-910,2,OD0455,employee,word,american,/ˌemplɔɪˈiː/,Jessica
+909,2,OD0455,employee,word,british,/ɪmˈplɔɪiː/,George
+910,2,OD0455,employee,word,american,/ɪmˈplɔɪiː/,Jessica
 911,2,OD0456,transportation,word,british,/ˌtrænspɔːˈteɪʃən/,George
 912,2,OD0456,transportation,word,american,/ˌtrænspərˈteɪʃən/,Jessica
 913,2,OD0457,graduation,word,british,/ˌɡrædjuˈeɪʃən/,George
@@ -953,8 +953,8 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 952,2,OD0476,previously,word,american,/ˈpriːviəsli/,Jessica
 953,2,OD0477,bookstore,word,british,/ˈbʊkstɔː/,George
 954,2,OD0477,bookstore,word,american,/ˈbʊkstɔːr/,Jessica
-955,2,OD0478,sunlight,word,british,/ˈsʌnˌlaɪt/,George
-956,2,OD0478,sunlight,word,american,/ˈsʌnˌlaɪt/,Jessica
+955,2,OD0478,sunlight,word,british,/ˈsʌnlaɪt/,George
+956,2,OD0478,sunlight,word,american,/ˈsʌnlaɪt/,Jessica
 957,2,OD0479,plenty of,phrase,british,,George
 958,2,OD0479,plenty of,phrase,american,,Jessica
 959,2,OD0480,diversity,word,british,/daɪˈvɜːsəti/,George
@@ -1011,8 +1011,8 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 1010,2,OD0505,surprisingly,word,american,/səˈpraɪzɪŋli/,Jessica
 1011,2,OD0506,be known for,phrase,british,,George
 1012,2,OD0506,be known for,phrase,american,,Jessica
-1013,2,OD0507,feedback,word,british,/ˈfiːdˌbæk/,George
-1014,2,OD0507,feedback,word,american,/ˈfiːdˌbæk/,Jessica
+1013,2,OD0507,feedback,word,british,/ˈfiːdbæk/,George
+1014,2,OD0507,feedback,word,american,/ˈfiːdbæk/,Jessica
 1015,2,OD0508,importantly,word,british,/ɪmˈpɔːtəntli/,George
 1016,2,OD0508,importantly,word,american,/ɪmˈpɔːrtəntli/,Jessica
 1017,2,OD0509,judgment,word,british,/ˈdʒʌdʒmənt/,George
@@ -1049,8 +1049,8 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 1048,2,OD0524,technological,word,american,/ˌteknəˈlɑːdʒɪkəl/,Jessica
 1049,2,OD0525,at the same time,phrase,british,,George
 1050,2,OD0525,at the same time,phrase,american,,Jessica
-1051,2,OD0526,listener,word,british,/ˈlɪsnə/,George
-1052,2,OD0526,listener,word,american,/ˈlɪsnər/,Jessica
+1051,2,OD0526,listener,word,british,/ˈlɪsənə/,George
+1052,2,OD0526,listener,word,american,/ˈlɪsənər/,Jessica
 1053,2,OD0527,invitation,word,british,/ˌɪnvɪˈteɪʃən/,George
 1054,2,OD0527,invitation,word,american,/ˌɪnvɪˈteɪʃən/,Jessica
 1055,2,OD0528,trainer,word,british,/ˈtreɪnə/,George
@@ -1089,8 +1089,8 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 1088,2,OD0544,secretly,word,american,/ˈsiːkrətli/,Jessica
 1089,2,OD0545,account for,phrase,british,,George
 1090,2,OD0545,account for,phrase,american,,Jessica
-1091,2,OD0546,well-known,word,british,/ˌwelˈnəʊn/,George
-1092,2,OD0546,well-known,word,american,/ˌwelˈnoʊn/,Jessica
+1091,2,OD0546,well-known,word,british,/ˌwel ˈnəʊn/,George
+1092,2,OD0546,well-known,word,american,/ˌwel ˈnoʊn/,Jessica
 1093,2,OD0547,carry out,phrase,british,,George
 1094,2,OD0547,carry out,phrase,american,,Jessica
 1095,2,OD0548,interactive,word,british,/ˌɪntəˈræktɪv/,George
@@ -1123,8 +1123,8 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 1122,2,OD0561,enjoyable,word,american,/ɪnˈdʒɔɪəbəl/,Jessica
 1123,2,OD0562,layer,word,british,/ˈleɪə/,George
 1124,2,OD0562,layer,word,american,/ˈleɪər/,Jessica
-1125,2,OD0563,complexity,word,british,/kəmˈpleksɪti/,George
-1126,2,OD0563,complexity,word,american,/kəmˈpleksɪti/,Jessica
+1125,2,OD0563,complexity,word,british,/kəmˈpleksəti/,George
+1126,2,OD0563,complexity,word,american,/kəmˈpleksəti/,Jessica
 1127,2,OD0564,not only … but also,phrase,british,,George
 1128,2,OD0564,not only … but also,phrase,american,,Jessica
 1129,2,OD0565,reshape,word,british,/riːˈʃeɪp/,George
@@ -1155,8 +1155,8 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 1154,2,OD0577,honestly,word,american,/ˈɑːnɪstli/,Jessica
 1155,2,OD0578,turn out,phrase,british,,George
 1156,2,OD0578,turn out,phrase,american,,Jessica
-1157,2,OD0579,architecture,word,british,/ˈɑːkɪˌtektʃə/,George
-1158,2,OD0579,architecture,word,american,/ˈɑːrkɪˌtektʃər/,Jessica
+1157,2,OD0579,architecture,word,british,/ˈɑːkɪtektʃə/,George
+1158,2,OD0579,architecture,word,american,/ˈɑːrkɪtektʃər/,Jessica
 1159,2,OD0580,disappointment,word,british,/ˌdɪsəˈpɔɪntmənt/,George
 1160,2,OD0580,disappointment,word,american,/ˌdɪsəˈpɔɪntmənt/,Jessica
 1161,2,OD0581,all over,phrase,british,,George
@@ -1177,8 +1177,8 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 1176,2,OD0588,storytelling,word,american,/ˈstɔːritelɪŋ/,Jessica
 1177,2,OD0589,agree with somebody,phrase,british,,George
 1178,2,OD0589,agree with somebody,phrase,american,,Jessica
-1179,2,OD0590,showcase,word,british,/ˈʃəʊˌkeɪs/,George
-1180,2,OD0590,showcase,word,american,/ˈʃoʊˌkeɪs/,Jessica
+1179,2,OD0590,showcase,word,british,/ˈʃəʊkeɪs/,George
+1180,2,OD0590,showcase,word,american,/ˈʃoʊkeɪs/,Jessica
 1181,2,OD0591,engage with something,phrase,british,,George
 1182,2,OD0591,engage with something,phrase,american,,Jessica
 1183,2,OD0592,unclear,word,british,/ˌʌnˈklɪə/,George
@@ -1233,14 +1233,14 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 1232,2,OD0616,assistance,word,american,/əˈsɪstəns/,Jessica
 1233,2,OD0617,get into,phrase,british,,George
 1234,2,OD0617,get into,phrase,american,,Jessica
-1235,2,OD0618,immediate,word,british,/ɪˈmiːdɪət/,George
+1235,2,OD0618,immediate,word,british,/ɪˈmiːdiət/,George
 1236,2,OD0618,immediate,word,american,/ɪˈmiːdiət/,Jessica
 1237,2,OD0619,possess,word,british,/pəˈzes/,George
 1238,2,OD0619,possess,word,american,/pəˈzes/,Jessica
 1239,2,OD0620,take something in,phrase,british,,George
 1240,2,OD0620,take something in,phrase,american,,Jessica
-1241,2,OD0621,accidentally,word,british,/ˌæksɪˈdentli/,George
-1242,2,OD0621,accidentally,word,american,/ˌæksɪˈdentli/,Jessica
+1241,2,OD0621,accidentally,word,british,/ˌæksɪˈdentəli/,George
+1242,2,OD0621,accidentally,word,american,/ˌæksɪˈdentəli/,Jessica
 1243,2,OD0622,automatically,word,british,/ˌɔːtəˈmætɪkli/,George
 1244,2,OD0622,automatically,word,american,/ˌɔːtəˈmætɪkli/,Jessica
 1245,2,OD0623,messy,word,british,/ˈmesi/,George
@@ -1284,7 +1284,7 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 1283,2,OD0642,painful,word,british,/ˈpeɪnfəl/,George
 1284,2,OD0642,painful,word,american,/ˈpeɪnfəl/,Jessica
 1285,2,OD0643,productivity,word,british,/ˌprɒdʌkˈtɪvəti/,George
-1286,2,OD0643,productivity,word,american,/ˌprɑːdʌkˈtɪvɪti/,Jessica
+1286,2,OD0643,productivity,word,american,/ˌprɑːdʌkˈtɪvəti/,Jessica
 1287,2,OD0644,be careful,phrase,british,,George
 1288,2,OD0644,be careful,phrase,american,,Jessica
 1289,2,OD0645,instructor,word,british,/ɪnˈstrʌktə/,George
@@ -1307,7 +1307,7 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 1306,2,OD0653,belonging,word,american,/bɪˈlɔːŋɪŋ/,Jessica
 1307,2,OD0654,largely,word,british,/ˈlɑːdʒli/,George
 1308,2,OD0654,largely,word,american,/ˈlɑːrdʒli/,Jessica
-1309,2,OD0655,agricultural,word,british,/ˌæɡrɪˈkʌltjʊərəl/,George
+1309,2,OD0655,agricultural,word,british,/ˌæɡrɪˈkʌltʃərəl/,George
 1310,2,OD0655,agricultural,word,american,/ˌæɡrɪˈkʌltʃərəl/,Jessica
 1311,2,OD0656,fall into,phrase,british,,George
 1312,2,OD0656,fall into,phrase,american,,Jessica
@@ -1317,7 +1317,7 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 1316,2,OD0658,equip,word,american,/ɪˈkwɪp/,Jessica
 1317,2,OD0659,lily,word,british,/ˈlɪli/,George
 1318,2,OD0659,lily,word,american,/ˈlɪli/,Jessica
-1319,2,OD0660,capability,word,british,/ˌkeɪpəˈbɪlɪti/,George
+1319,2,OD0660,capability,word,british,/ˌkeɪpəˈbɪləti/,George
 1320,2,OD0660,capability,word,american,/ˌkeɪpəˈbɪləti/,Jessica
 1321,2,OD0661,countless,word,british,/ˈkaʊntləs/,George
 1322,2,OD0661,countless,word,american,/ˈkaʊntləs/,Jessica
@@ -1325,8 +1325,8 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 1324,2,OD0662,frustration,word,american,/frʌsˈtreɪʃən/,Jessica
 1325,2,OD0663,live with,phrase,british,,George
 1326,2,OD0663,live with,phrase,american,,Jessica
-1327,2,OD0664,admission,word,british,/ædˈmɪʃən/,George
-1328,2,OD0664,admission,word,american,/ædˈmɪʃən/,Jessica
+1327,2,OD0664,admission,word,british,/ədˈmɪʃən/,George
+1328,2,OD0664,admission,word,american,/ədˈmɪʃən/,Jessica
 1329,2,OD0665,a bit of something,phrase,british,,George
 1330,2,OD0665,a bit of something,phrase,american,,Jessica
 1331,2,OD0666,in person,phrase,british,,George
@@ -1361,8 +1361,8 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 1360,2,OD0680,additionally,word,american,/əˈdɪʃənəli/,Jessica
 1361,2,OD0681,bake,word,british,/beɪk/,George
 1362,2,OD0681,bake,word,american,/beɪk/,Jessica
-1363,2,OD0682,upcoming,word,british,/ˈʌpˌkʌmɪŋ/,George
-1364,2,OD0682,upcoming,word,american,/ˈʌpˌkʌmɪŋ/,Jessica
+1363,2,OD0682,upcoming,word,british,/ˈʌpkʌmɪŋ/,George
+1364,2,OD0682,upcoming,word,american,/ˈʌpkʌmɪŋ/,Jessica
 1365,2,OD0683,open up,phrase,british,,George
 1366,2,OD0683,open up,phrase,american,,Jessica
 1367,2,OD0684,precision,word,british,/prɪˈsɪʒən/,George
@@ -1525,14 +1525,14 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 1524,2,OD0762,encouragement,word,american,/ɪnˈkɜːrɪdʒmənt/,Jessica
 1525,2,OD0763,renew,word,british,/rɪˈnjuː/,George
 1526,2,OD0763,renew,word,american,/rɪˈnuː/,Jessica
-1527,2,OD0764,sustainability,word,british,/səˌsteɪnəˈbɪlɪti/,George
+1527,2,OD0764,sustainability,word,british,/səˌsteɪnəˈbɪləti/,George
 1528,2,OD0764,sustainability,word,american,/səˌsteɪnəˈbɪləti/,Jessica
 1529,2,OD0765,temporarily,word,british,/ˈtemprərəli/,George
 1530,2,OD0765,temporarily,word,american,/ˌtempəˈrerəli/,Jessica
 1531,2,OD0766,for free,phrase,british,,George
 1532,2,OD0766,for free,phrase,american,,Jessica
-1533,2,OD0767,memorize,word,british,/ˈmeməˌraɪz/,George
-1534,2,OD0767,memorize,word,american,/ˈmeməˌraɪz/,Jessica
+1533,2,OD0767,memorize,word,british,/ˈmeməraɪz/,George
+1534,2,OD0767,memorize,word,american,/ˈmeməraɪz/,Jessica
 1535,2,OD0768,pass something down,phrase,british,,George
 1536,2,OD0768,pass something down,phrase,american,,Jessica
 1537,2,OD0769,real-life,word,british,/ˌrɪəl ˈlaɪf/,George
@@ -1557,7 +1557,7 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 1556,2,OD0778,hand something in,phrase,american,,Jessica
 1557,2,OD0779,maintenance,word,british,/ˈmeɪntnəns/,George
 1558,2,OD0779,maintenance,word,american,/ˈmeɪntnəns/,Jessica
-1559,2,OD0780,necessarily,word,british,/ˈnesəsərɪli/,George
+1559,2,OD0780,necessarily,word,british,/ˌnesəˈserəli/,George
 1560,2,OD0780,necessarily,word,american,/ˌnesəˈserəli/,Jessica
 1561,2,OD0781,put something in,phrase,british,,George
 1562,2,OD0781,put something in,phrase,american,,Jessica
@@ -1575,8 +1575,8 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 1574,2,OD0787,algorithm,word,american,/ˈælɡərɪðəm/,Jessica
 1575,2,OD0788,dull,word,british,/dʌl/,George
 1576,2,OD0788,dull,word,american,/dʌl/,Jessica
-1577,2,OD0789,activate,word,british,/ˈæktɪˌveɪt/,George
-1578,2,OD0789,activate,word,american,/ˈæktɪˌveɪt/,Jessica
+1577,2,OD0789,activate,word,british,/ˈæktɪveɪt/,George
+1578,2,OD0789,activate,word,american,/ˈæktɪveɪt/,Jessica
 1579,2,OD0790,injure,word,british,/ˈɪndʒə/,George
 1580,2,OD0790,injure,word,american,/ˈɪndʒər/,Jessica
 1581,2,OD0791,a number of,phrase,british,,George
@@ -1719,8 +1719,8 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 1718,2,OD0859,agent,word,american,/ˈeɪdʒənt/,Jessica
 1719,2,OD0860,come to do something,phrase,british,,George
 1720,2,OD0860,come to do something,phrase,american,,Jessica
-1721,2,OD0861,documentary,word,british,/ˌdɒkjʊˈmentri/,George
-1722,2,OD0861,documentary,word,american,/ˌdɑːkjəˈmentəri/,Jessica
+1721,2,OD0861,documentary,word,british,/ˌdɒkjuˈmentri/,George
+1722,2,OD0861,documentary,word,american,/ˌdɑːkjuˈmentri/,Jessica
 1723,2,OD0862,exact,word,british,/ɪɡˈzækt/,George
 1724,2,OD0862,exact,word,american,/ɪɡˈzækt/,Jessica
 1725,2,OD0863,on foot,phrase,british,,George
@@ -1757,8 +1757,8 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 1756,2,OD0878,laugh at somebody,phrase,american,,Jessica
 1757,2,OD0879,at a time,phrase,british,,George
 1758,2,OD0879,at a time,phrase,american,,Jessica
-1759,2,OD0880,breathtaking,word,british,/ˈbreθˌteɪkɪŋ/,George
-1760,2,OD0880,breathtaking,word,american,/ˈbreθˌteɪkɪŋ/,Jessica
+1759,2,OD0880,breathtaking,word,british,/ˈbreθteɪkɪŋ/,George
+1760,2,OD0880,breathtaking,word,american,/ˈbreθteɪkɪŋ/,Jessica
 1761,2,OD0881,for a while,phrase,british,,George
 1762,2,OD0881,for a while,phrase,american,,Jessica
 1763,2,OD0882,prediction,word,british,/prɪˈdɪkʃən/,George
@@ -1799,7 +1799,7 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 1798,2,OD0899,beg,word,american,/beɡ/,Jessica
 1799,2,OD0900,date back,phrase,british,,George
 1800,2,OD0900,date back,phrase,american,,Jessica
-1801,2,OD0901,guardian,word,british,/ˈɡɑːdɪən/,George
+1801,2,OD0901,guardian,word,british,/ˈɡɑːdiən/,George
 1802,2,OD0901,guardian,word,american,/ˈɡɑːrdiən/,Jessica
 1803,2,OD0902,hesitation,word,british,/ˌhezɪˈteɪʃən/,George
 1804,2,OD0902,hesitation,word,american,/ˌhezɪˈteɪʃən/,Jessica
@@ -1817,8 +1817,8 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 1816,2,OD0908,yell,word,american,/jel/,Jessica
 1817,2,OD0909,eco-friendly,word,british,/ˌiːkəʊ ˈfrendli/,George
 1818,2,OD0909,eco-friendly,word,american,/ˌiːkoʊ ˈfrendli/,Jessica
-1819,2,OD0910,sunset,word,british,/ˈsʌnˌset/,George
-1820,2,OD0910,sunset,word,american,/ˈsʌnˌset/,Jessica
+1819,2,OD0910,sunset,word,british,/ˈsʌnset/,George
+1820,2,OD0910,sunset,word,american,/ˈsʌnset/,Jessica
 1821,2,OD0911,turn something around,phrase,british,,George
 1822,2,OD0911,turn something around,phrase,american,,Jessica
 1823,2,OD0912,unpleasant,word,british,/ˌʌnˈplezənt/,George
@@ -1942,7 +1942,7 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 1941,2,OD0971,me too,phrase,british,,George
 1942,2,OD0971,me too,phrase,american,,Jessica
 1943,2,OD0972,minimize,word,british,/ˈmɪnɪmaɪz/,George
-1944,2,OD0972,minimize,word,american,/ˈmɪnɪˌmaɪz/,Jessica
+1944,2,OD0972,minimize,word,american,/ˈmɪnɪmaɪz/,Jessica
 1945,2,OD0973,acceptable,word,british,/əkˈseptəbəl/,George
 1946,2,OD0973,acceptable,word,american,/əkˈseptəbəl/,Jessica
 1947,2,OD0974,along the way,phrase,british,,George
@@ -1963,7 +1963,7 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 1962,2,OD0981,worth it,phrase,american,,Jessica
 1963,2,OD0982,correctly,word,british,/kəˈrektli/,George
 1964,2,OD0982,correctly,word,american,/kəˈrektli/,Jessica
-1965,2,OD0983,generosity,word,british,/ˌdʒenəˈrɒsɪti/,George
+1965,2,OD0983,generosity,word,british,/ˌdʒenəˈrɒsəti/,George
 1966,2,OD0983,generosity,word,american,/ˌdʒenəˈrɑːsəti/,Jessica
 1967,2,OD0984,healthcare,word,british,/ˈhelθkeə/,George
 1968,2,OD0984,healthcare,word,american,/ˈhelθker/,Jessica
@@ -1981,7 +1981,7 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 1980,2,OD0990,on average,phrase,american,,Jessica
 1981,2,OD0991,take a walk,phrase,british,,George
 1982,2,OD0991,take a walk,phrase,american,,Jessica
-1983,2,OD0992,historian,word,british,/hɪˈstɔːrɪən/,George
+1983,2,OD0992,historian,word,british,/hɪˈstɔːriən/,George
 1984,2,OD0992,historian,word,american,/hɪˈstɔːriən/,Jessica
 1985,2,OD0993,make of,phrase,british,,George
 1986,2,OD0993,make of,phrase,american,,Jessica
@@ -2005,8 +2005,8 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 2004,2,OD1002,in addition,phrase,american,,Jessica
 2005,2,OD1003,renewable,word,british,/rɪˈnjuːəbəl/,George
 2006,2,OD1003,renewable,word,american,/rɪˈnuːəbəl/,Jessica
-2007,2,OD1004,adventurous,word,british,/ædˈventʃərəs/,George
-2008,2,OD1004,adventurous,word,american,/ædˈventʃərəs/,Jessica
+2007,2,OD1004,adventurous,word,british,/ədˈventʃərəs/,George
+2008,2,OD1004,adventurous,word,american,/ədˈventʃərəs/,Jessica
 2009,2,OD1005,at once,phrase,british,,George
 2010,2,OD1005,at once,phrase,american,,Jessica
 2011,2,OD1006,draw attention to something,phrase,british,,George
@@ -2021,8 +2021,8 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 2020,2,OD1010,look into something,phrase,american,,Jessica
 2021,2,OD1011,protective,word,british,/prəˈtektɪv/,George
 2022,2,OD1011,protective,word,american,/prəˈtektɪv/,Jessica
-2023,2,OD1012,teammate,word,british,/ˈtiːmˌmeɪt/,George
-2024,2,OD1012,teammate,word,american,/ˈtiːmˌmeɪt/,Jessica
+2023,2,OD1012,teammate,word,british,/ˈtiːmmeɪt/,George
+2024,2,OD1012,teammate,word,american,/ˈtiːmmeɪt/,Jessica
 2025,2,OD1013,adjustment,word,british,/əˈdʒʌstmənt/,George
 2026,2,OD1013,adjustment,word,american,/əˈdʒʌstmənt/,Jessica
 2027,2,OD1014,consideration,word,british,/kənˌsɪdəˈreɪʃən/,George
@@ -2078,7 +2078,7 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 2077,2,OD1039,sightseeing,word,british,/ˈsaɪtsiːɪŋ/,George
 2078,2,OD1039,sightseeing,word,american,/ˈsaɪtsiːɪŋ/,Jessica
 2079,2,OD1040,breakdown,word,british,/ˈbreɪkdaʊn/,George
-2080,2,OD1040,breakdown,word,american,/ˈbreɪkˌdaʊn/,Jessica
+2080,2,OD1040,breakdown,word,american,/ˈbreɪkdaʊn/,Jessica
 2081,2,OD1041,depart,word,british,/dɪˈpɑːt/,George
 2082,2,OD1041,depart,word,american,/dɪˈpɑːrt/,Jessica
 2083,2,OD1042,developer,word,british,/dɪˈveləpə/,George
@@ -2087,8 +2087,8 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 2086,2,OD1043,far away,phrase,american,,Jessica
 2087,2,OD1044,isn't it,phrase,british,,George
 2088,2,OD1044,isn't it,phrase,american,,Jessica
-2089,2,OD1045,masterpiece,word,british,/ˈmɑːstəˌpiːs/,George
-2090,2,OD1045,masterpiece,word,american,/ˈmæstərˌpiːs/,Jessica
+2089,2,OD1045,masterpiece,word,british,/ˈmɑːstəpiːs/,George
+2090,2,OD1045,masterpiece,word,american,/ˈmæstərpiːs/,Jessica
 2091,2,OD1046,outing,word,british,/ˈaʊtɪŋ/,George
 2092,2,OD1046,outing,word,american,/ˈaʊtɪŋ/,Jessica
 2093,2,OD1047,regional,word,british,/ˈriːdʒənəl/,George
@@ -2125,8 +2125,8 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 2124,2,OD1062,distribute,word,american,/dɪˈstrɪbjuːt/,Jessica
 2125,2,OD1063,follower,word,british,/ˈfɒləʊə/,George
 2126,2,OD1063,follower,word,american,/ˈfɑːloʊər/,Jessica
-2127,2,OD1064,functional,word,british,/ˈfʌŋktʃənəl/,George
-2128,2,OD1064,functional,word,american,/ˈfʌŋktʃənəl/,Jessica
+2127,2,OD1064,functional,word,british,/ˈfʌŋkʃənəl/,George
+2128,2,OD1064,functional,word,american,/ˈfʌŋkʃənəl/,Jessica
 2129,2,OD1065,in contrast,phrase,british,,George
 2130,2,OD1065,in contrast,phrase,american,,Jessica
 2131,2,OD1066,intentional,word,british,/ɪnˈtenʃənəl/,George
@@ -2145,16 +2145,16 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 2144,2,OD1072,uncertainty,word,american,/ʌnˈsɜːrtənti/,Jessica
 2145,2,OD1073,indoors,word,british,/ɪnˈdɔːz/,George
 2146,2,OD1073,indoors,word,american,/ɪnˈdɔːrz/,Jessica
-2147,2,OD1074,intensity,word,british,/ɪnˈtensɪti/,George
-2148,2,OD1074,intensity,word,american,/ɪnˈtensɪti/,Jessica
+2147,2,OD1074,intensity,word,british,/ɪnˈtensəti/,George
+2148,2,OD1074,intensity,word,american,/ɪnˈtensəti/,Jessica
 2149,2,OD1075,mentally,word,british,/ˈmentəli/,George
 2150,2,OD1075,mentally,word,american,/ˈmentəli/,Jessica
 2151,2,OD1076,conserve,word,british,/kənˈsɜːv/,George
 2152,2,OD1076,conserve,word,american,/kənˈsɜːrv/,Jessica
 2153,2,OD1077,dioxide,word,british,/daɪˈɒksaɪd/,George
 2154,2,OD1077,dioxide,word,american,/daɪˈɑːksaɪd/,Jessica
-2155,2,OD1078,reschedule,word,british,/riːˈʃedjuːl/,George
-2156,2,OD1078,reschedule,word,american,/riːˈskedʒʊl/,Jessica
+2155,2,OD1078,reschedule,word,british,/ˌriːˈʃedjuːl/,George
+2156,2,OD1078,reschedule,word,american,/ˌriːˈskedʒuːl/,Jessica
 2157,2,OD1079,cooperative,word,british,/kəʊˈɒpərətɪv/,George
 2158,2,OD1079,cooperative,word,american,/koʊˈɑːpərətɪv/,Jessica
 2159,2,OD1080,go up,phrase,british,,George
@@ -2219,8 +2219,8 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 2218,2,OD1109,keep up,phrase,american,,Jessica
 2219,2,OD1110,loudly,word,british,/ˈlaʊdli/,George
 2220,2,OD1110,loudly,word,american,/ˈlaʊdli/,Jessica
-2221,2,OD1111,pathway,word,british,/ˈpɑːθˌweɪ/,George
-2222,2,OD1111,pathway,word,american,/ˈpæθˌweɪ/,Jessica
+2221,2,OD1111,pathway,word,british,/ˈpɑːθweɪ/,George
+2222,2,OD1111,pathway,word,american,/ˈpæθweɪ/,Jessica
 2223,2,OD1112,publication,word,british,/ˌpʌblɪˈkeɪʃən/,George
 2224,2,OD1112,publication,word,american,/ˌpʌblɪˈkeɪʃən/,Jessica
 2225,2,OD1113,reuse,word,british,/riːˈjuːz/,George
@@ -2244,7 +2244,7 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 2243,2,OD1122,carbon dioxide,phrase,british,,George
 2244,2,OD1122,carbon dioxide,phrase,american,,Jessica
 2245,2,OD1123,hallway,word,british,/ˈhɔːlweɪ/,George
-2246,2,OD1123,hallway,word,american,/ˈhɔːlˌweɪ/,Jessica
+2246,2,OD1123,hallway,word,american,/ˈhɔːlweɪ/,Jessica
 2247,2,OD1124,middle school,phrase,british,,George
 2248,2,OD1124,middle school,phrase,american,,Jessica
 2249,2,OD1125,not at all,phrase,british,,George
@@ -2263,8 +2263,8 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 2262,2,OD1131,partly,word,american,/ˈpɑːrtli/,Jessica
 2263,2,OD1132,something else,phrase,british,,George
 2264,2,OD1132,something else,phrase,american,,Jessica
-2265,2,OD1133,availability,word,british,/əˌveɪləˈbɪlɪti/,George
-2266,2,OD1133,availability,word,american,/əˌveɪləˈbɪlɪti/,Jessica
+2265,2,OD1133,availability,word,british,/əˌveɪləˈbɪləti/,George
+2266,2,OD1133,availability,word,american,/əˌveɪləˈbɪləti/,Jessica
 2267,2,OD1134,critical thinking,phrase,british,,George
 2268,2,OD1134,critical thinking,phrase,american,,Jessica
 2269,2,OD1135,disagree,word,british,/ˌdɪsəˈɡriː/,George
@@ -2287,8 +2287,8 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 2286,2,OD1143,unavoidable,word,american,/ˌʌnəˈvɔɪdəbəl/,Jessica
 2287,2,OD1144,unsure,word,british,/ˌʌnˈʃʊə/,George
 2288,2,OD1144,unsure,word,american,/ˌʌnˈʃʊr/,Jessica
-2289,2,OD1145,consequently,word,british,/ˈkɒnsɪˌkwentli/,George
-2290,2,OD1145,consequently,word,american,/ˈkɑːnsɪˌkwentli/,Jessica
+2289,2,OD1145,consequently,word,british,/ˈkɒnsɪkwəntli/,George
+2290,2,OD1145,consequently,word,american,/ˈkɑːnsəkwentli/,Jessica
 2291,2,OD1146,give back,phrase,british,,George
 2292,2,OD1146,give back,phrase,american,,Jessica
 2293,2,OD1147,hardworking,word,british,/ˌhɑːdˈwɜːkɪŋ/,George
@@ -2305,8 +2305,8 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 2304,2,OD1152,remark,word,american,/rɪˈmɑːrk/,Jessica
 2305,2,OD1153,reunion,word,british,/riːˈjuːnjən/,George
 2306,2,OD1153,reunion,word,american,/riːˈjuːnjən/,Jessica
-2307,2,OD1154,specialize,word,british,/ˈspeʃəˌlaɪz/,George
-2308,2,OD1154,specialize,word,american,/ˈspeʃəˌlaɪz/,Jessica
+2307,2,OD1154,specialize,word,british,/ˈspeʃəlaɪz/,George
+2308,2,OD1154,specialize,word,american,/ˈspeʃəlaɪz/,Jessica
 2309,2,OD1155,thoroughly,word,british,/ˈθʌrəli/,George
 2310,2,OD1155,thoroughly,word,american,/ˈθɜːroʊli/,Jessica
 2311,2,OD1156,audio,word,british,/ˈɔːdiəʊ/,George
@@ -2385,8 +2385,8 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 2384,2,OD1192,adaptable,word,american,/əˈdæptəbəl/,Jessica
 2385,2,OD1193,as usual,phrase,british,,George
 2386,2,OD1193,as usual,phrase,american,,Jessica
-2387,2,OD1194,driveway,word,british,/ˈdraɪvˌweɪ/,George
-2388,2,OD1194,driveway,word,american,/ˈdraɪvˌweɪ/,Jessica
+2387,2,OD1194,driveway,word,british,/ˈdraɪvweɪ/,George
+2388,2,OD1194,driveway,word,american,/ˈdraɪvweɪ/,Jessica
 2389,2,OD1195,evaluation,word,british,/ɪˌvæljuˈeɪʃən/,George
 2390,2,OD1195,evaluation,word,american,/ɪˌvæljuˈeɪʃən/,Jessica
 2391,2,OD1196,experimental,word,british,/ɪkˌsperɪˈmentəl/,George
@@ -2401,10 +2401,10 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 2400,2,OD1200,next door,phrase,american,,Jessica
 2401,2,OD1201,overly,word,british,/ˈəʊvəli/,George
 2402,2,OD1201,overly,word,american,/ˈoʊvərli/,Jessica
-2403,2,OD1202,regulate,word,british,/ˈreɡjəleɪt/,George
-2404,2,OD1202,regulate,word,american,/ˈreɡjəleɪt/,Jessica
-2405,2,OD1203,resilience,word,british,/rɪˈzɪlɪəns/,George
-2406,2,OD1203,resilience,word,american,/rɪˈzɪlɪəns/,Jessica
+2403,2,OD1202,regulate,word,british,/ˈreɡjuleɪt/,George
+2404,2,OD1202,regulate,word,american,/ˈreɡjuleɪt/,Jessica
+2405,2,OD1203,resilience,word,british,/rɪˈzɪliəns/,George
+2406,2,OD1203,resilience,word,american,/rɪˈzɪliəns/,Jessica
 2407,2,OD1204,solo,word,british,/ˈsəʊləʊ/,George
 2408,2,OD1204,solo,word,american,/ˈsoʊloʊ/,Jessica
 2409,2,OD1205,spin,word,british,/spɪn/,George
@@ -2433,15 +2433,15 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 2432,2,OD1216,apart from,phrase,american,,Jessica
 2433,2,OD1217,comfort zone,phrase,british,,George
 2434,2,OD1217,comfort zone,phrase,american,,Jessica
-2435,2,OD1218,hardship,word,british,/ˈhɑːdˌʃɪp/,George
-2436,2,OD1218,hardship,word,american,/ˈhɑːrdˌʃɪp/,Jessica
+2435,2,OD1218,hardship,word,british,/ˈhɑːdʃɪp/,George
+2436,2,OD1218,hardship,word,american,/ˈhɑːrdʃɪp/,Jessica
 2437,2,OD1219,just because,phrase,british,,George
 2438,2,OD1219,just because,phrase,american,,Jessica
 2439,2,OD1220,repetition,word,british,/ˌrepəˈtɪʃən/,George
 2440,2,OD1220,repetition,word,american,/ˌrepəˈtɪʃən/,Jessica
 2441,2,OD1221,signature,word,british,/ˈsɪɡnətʃə/,George
 2442,2,OD1221,signature,word,american,/ˈsɪɡnətʃər/,Jessica
-2443,2,OD1222,authentic,word,british,/ɒˈθentɪk/,George
+2443,2,OD1222,authentic,word,british,/ɔːˈθentɪk/,George
 2444,2,OD1222,authentic,word,american,/ɔːˈθentɪk/,Jessica
 2445,2,OD1223,dash,word,british,/dæʃ/,George
 2446,2,OD1223,dash,word,american,/dæʃ/,Jessica
@@ -2453,8 +2453,8 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 2452,2,OD1226,relaxation,word,american,/ˌriːlækˈseɪʃən/,Jessica
 2453,2,OD1227,silently,word,british,/ˈsaɪləntli/,George
 2454,2,OD1227,silently,word,american,/ˈsaɪləntli/,Jessica
-2455,2,OD1228,summarize,word,british,/ˈsʌməˌraɪz/,George
-2456,2,OD1228,summarize,word,american,/ˈsʌməˌraɪz/,Jessica
+2455,2,OD1228,summarize,word,british,/ˈsʌməraɪz/,George
+2456,2,OD1228,summarize,word,american,/ˈsʌməraɪz/,Jessica
 2457,2,OD1229,translation,word,british,/trænzˈleɪʃən/,George
 2458,2,OD1229,translation,word,american,/trænzˈleɪʃən/,Jessica
 2459,2,OD1230,brighten,word,british,/ˈbraɪtən/,George
@@ -2473,8 +2473,8 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 2472,2,OD1236,get ready,phrase,american,,Jessica
 2473,2,OD1237,interpretation,word,british,/ɪnˌtɜːprəˈteɪʃən/,George
 2474,2,OD1237,interpretation,word,american,/ɪnˌtɜːrprəˈteɪʃən/,Jessica
-2475,2,OD1238,mobility,word,british,/məˈbɪlɪti/,George
-2476,2,OD1238,mobility,word,american,/moʊˈbɪlɪti/,Jessica
+2475,2,OD1238,mobility,word,british,/məˈbɪləti/,George
+2476,2,OD1238,mobility,word,american,/moʊˈbɪləti/,Jessica
 2477,2,OD1239,nothing but,phrase,british,,George
 2478,2,OD1239,nothing but,phrase,american,,Jessica
 2479,2,OD1240,occasional,word,british,/əˈkeɪʒənəl/,George
@@ -2521,8 +2521,8 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 2520,2,OD1260,explorer,word,american,/ɪkˈsplɔːrər/,Jessica
 2521,2,OD1261,get back to somebody,phrase,british,,George
 2522,2,OD1261,get back to somebody,phrase,american,,Jessica
-2523,2,OD1262,old-fashioned,word,british,/əʊldˈfæʃənd/,George
-2524,2,OD1262,old-fashioned,word,american,/oʊldˈfæʃənd/,Jessica
+2523,2,OD1262,old-fashioned,word,british,/ˌəʊld ˈfæʃənd/,George
+2524,2,OD1262,old-fashioned,word,american,/ˌoʊld ˈfæʃənd/,Jessica
 2525,2,OD1263,set out,phrase,british,,George
 2526,2,OD1263,set out,phrase,american,,Jessica
 2527,2,OD1264,sympathetic,word,british,/ˌsɪmpəˈθetɪk/,George
@@ -2563,8 +2563,8 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 2562,2,OD1281,slight,word,american,/slaɪt/,Jessica
 2563,2,OD1282,take something back,phrase,british,,George
 2564,2,OD1282,take something back,phrase,american,,Jessica
-2565,2,OD1283,visualize,word,british,/ˈvɪʒʊəlaɪz/,George
-2566,2,OD1283,visualize,word,american,/ˈvɪʒuəˌlaɪz/,Jessica
+2565,2,OD1283,visualize,word,british,/ˈvɪʒuəlaɪz/,George
+2566,2,OD1283,visualize,word,american,/ˈvɪʒuəlaɪz/,Jessica
 2567,2,OD1284,with the help of,phrase,british,,George
 2568,2,OD1284,with the help of,phrase,american,,Jessica
 2569,2,OD1285,workload,word,british,/ˈwɜːkləʊd/,George
@@ -2621,8 +2621,8 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 2620,2,OD1310,seller,word,american,/ˈselər/,Jessica
 2621,2,OD1311,um,word,british,/ʌm/,George
 2622,2,OD1311,um,word,american,/ʌm/,Jessica
-2623,2,OD1312,accelerate,word,british,/əkˈseləˌreɪt/,George
-2624,2,OD1312,accelerate,word,american,/ɪkˈseləˌreɪt/,Jessica
+2623,2,OD1312,accelerate,word,british,/əkˈseləreɪt/,George
+2624,2,OD1312,accelerate,word,american,/əkˈseləreɪt/,Jessica
 2625,2,OD1313,high-tech,word,british,/ˌhaɪ ˈtek/,George
 2626,2,OD1313,high-tech,word,american,/ˌhaɪ ˈtek/,Jessica
 2627,2,OD1314,ineffective,word,british,/ˌɪnɪˈfektɪv/,George
@@ -2647,8 +2647,8 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 2646,2,OD1323,dusty,word,american,/ˈdʌsti/,Jessica
 2647,2,OD1324,embarrass,word,british,/ɪmˈbærəs/,George
 2648,2,OD1324,embarrass,word,american,/ɪmˈbærəs/,Jessica
-2649,2,OD1325,firsthand,word,british,/ˈfɜːstˌhænd/,George
-2650,2,OD1325,firsthand,word,american,/ˈfɜːrstˌhænd/,Jessica
+2649,2,OD1325,firsthand,word,british,/ˈfɜːsthænd/,George
+2650,2,OD1325,firsthand,word,american,/ˈfɜːrsthænd/,Jessica
 2651,2,OD1326,freshman,word,british,/ˈfreʃmən/,George
 2652,2,OD1326,freshman,word,american,/ˈfreʃmən/,Jessica
 2653,2,OD1327,have to do with something,phrase,british,,George
@@ -2677,15 +2677,15 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 2676,2,OD1338,ecologist,word,american,/iˈkɑːlədʒɪst/,Jessica
 2677,2,OD1339,good luck,phrase,british,,George
 2678,2,OD1339,good luck,phrase,american,,Jessica
-2679,2,OD1340,handmade,word,british,/ˈhændˌmeɪd/,George
-2680,2,OD1340,handmade,word,american,/ˈhændˌmeɪd/,Jessica
+2679,2,OD1340,handmade,word,british,/ˈhændmeɪd/,George
+2680,2,OD1340,handmade,word,american,/ˈhændmeɪd/,Jessica
 2681,2,OD1341,likelihood,word,british,/ˈlaɪkliːhʊd/,George
 2682,2,OD1341,likelihood,word,american,/ˈlaɪkliːhʊd/,Jessica
 2683,2,OD1342,make friends,phrase,british,,George
 2684,2,OD1342,make friends,phrase,american,,Jessica
 2685,2,OD1343,make one's way,phrase,british,,George
 2686,2,OD1343,make one's way,phrase,american,,Jessica
-2687,2,OD1344,sensitivity,word,british,/ˌsensɪˈtɪvɪti/,George
+2687,2,OD1344,sensitivity,word,british,/ˌsensɪˈtɪvəti/,George
 2688,2,OD1344,sensitivity,word,american,/ˌsensəˈtɪvəti/,Jessica
 2689,2,OD1345,stick with something,phrase,british,,George
 2690,2,OD1345,stick with something,phrase,american,,Jessica
@@ -2756,7 +2756,7 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 2755,2,OD1378,awaken,word,british,/əˈweɪkən/,George
 2756,2,OD1378,awaken,word,american,/əˈweɪkən/,Jessica
 2757,2,OD1379,classify,word,british,/ˈklæsɪfaɪ/,George
-2758,2,OD1379,classify,word,american,/ˈklæsəˌfaɪ/,Jessica
+2758,2,OD1379,classify,word,american,/ˈklæsəfaɪ/,Jessica
 2759,2,OD1380,co-author,word,british,/ˈkəʊ ɔːθə/,George
 2760,2,OD1380,co-author,word,american,/ˈkoʊ ɔːθər/,Jessica
 2761,2,OD1381,collector,word,british,/kəˈlektə/,George
@@ -2777,8 +2777,8 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 2776,2,OD1388,hormone,word,american,/ˈhɔːrmoʊn/,Jessica
 2777,2,OD1389,illustration,word,british,/ˌɪləˈstreɪʃən/,George
 2778,2,OD1389,illustration,word,american,/ˌɪləˈstreɪʃən/,Jessica
-2779,2,OD1390,legendary,word,british,/ˈledʒəndri/,George
-2780,2,OD1390,legendary,word,american,/ˈledʒənˌderi/,Jessica
+2779,2,OD1390,legendary,word,british,/ˈledʒəndəri/,George
+2780,2,OD1390,legendary,word,american,/ˈledʒənderi/,Jessica
 2781,2,OD1391,make an effort,phrase,british,,George
 2782,2,OD1391,make an effort,phrase,american,,Jessica
 2783,2,OD1392,perfection,word,british,/pəˈfekʃən/,George
@@ -2799,8 +2799,8 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 2798,2,OD1399,subtle,word,american,/ˈsʌtəl/,Jessica
 2799,2,OD1400,take your time,phrase,british,,George
 2800,2,OD1400,take your time,phrase,american,,Jessica
-2801,2,OD1401,timeline,word,british,/ˈtaɪmˌlaɪn/,George
-2802,2,OD1401,timeline,word,american,/ˈtaɪmˌlaɪn/,Jessica
+2801,2,OD1401,timeline,word,british,/ˈtaɪmlaɪn/,George
+2802,2,OD1401,timeline,word,american,/ˈtaɪmlaɪn/,Jessica
 2803,2,OD1402,unaware,word,british,/ˌʌnəˈweə/,George
 2804,2,OD1402,unaware,word,american,/ˌʌnəˈwer/,Jessica
 2805,2,OD1403,underlying,word,british,/ˌʌndəˈlaɪɪŋ/,George
@@ -2825,8 +2825,8 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 2824,2,OD1412,have a good time,phrase,american,,Jessica
 2825,2,OD1413,oak,word,british,/əʊk/,George
 2826,2,OD1413,oak,word,american,/oʊk/,Jessica
-2827,2,OD1414,roommate,word,british,/ˈruːˌmeɪt/,George
-2828,2,OD1414,roommate,word,american,/ˈruːˌmeɪt/,Jessica
+2827,2,OD1414,roommate,word,british,/ˈruːmmeɪt/,George
+2828,2,OD1414,roommate,word,american,/ˈruːmmeɪt/,Jessica
 2829,2,OD1415,anytime,word,british,/ˈenitaɪm/,George
 2830,2,OD1415,anytime,word,american,/ˈenitaɪm/,Jessica
 2831,2,OD1416,dorm,word,british,/dɔːm/,George
@@ -2923,8 +2923,8 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 2922,2,OD1461,stay away,phrase,american,,Jessica
 2923,2,OD1462,urgency,word,british,/ˈɜːdʒənsi/,George
 2924,2,OD1462,urgency,word,american,/ˈɜːrdʒənsi/,Jessica
-2925,2,OD1463,vitality,word,british,/vaɪˈtælɪti/,George
-2926,2,OD1463,vitality,word,american,/vaɪˈtælɪti/,Jessica
+2925,2,OD1463,vitality,word,british,/vaɪˈtæləti/,George
+2926,2,OD1463,vitality,word,american,/vaɪˈtæləti/,Jessica
 2927,2,OD1464,wash over somebody,phrase,british,,George
 2928,2,OD1464,wash over somebody,phrase,american,,Jessica
 2929,2,OD1465,interruption,word,british,/ˌɪntəˈrʌpʃən/,George
@@ -2971,8 +2971,8 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 2970,2,OD1485,self-control,word,american,/ˌself kənˈtroʊl/,Jessica
 2971,2,OD1486,sketch,word,british,/sketʃ/,George
 2972,2,OD1486,sketch,word,american,/sketʃ/,Jessica
-2973,2,OD1487,so-called,word,british,/ˈsəʊˌkɔːld/,George
-2974,2,OD1487,so-called,word,american,/ˈsoʊˌkɔːld/,Jessica
+2973,2,OD1487,so-called,word,british,/ˌsəʊ ˈkɔːld/,George
+2974,2,OD1487,so-called,word,american,/ˌsoʊ ˈkɔːld/,Jessica
 2975,2,OD1488,stop by,phrase,british,,George
 2976,2,OD1488,stop by,phrase,american,,Jessica
 2977,2,OD1489,tongue,word,british,/tʌŋ/,George
@@ -2989,8 +2989,8 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 2988,2,OD1494,bring something up,phrase,american,,Jessica
 2989,2,OD1495,come alive,phrase,british,,George
 2990,2,OD1495,come alive,phrase,american,,Jessica
-2991,2,OD1496,compromise,word,british,/ˈkɒmprəˌmaɪz/,George
-2992,2,OD1496,compromise,word,american,/ˈkɑːmprəˌmaɪz/,Jessica
+2991,2,OD1496,compromise,word,british,/ˈkɒmprəmaɪz/,George
+2992,2,OD1496,compromise,word,american,/ˈkɑːmprəmaɪz/,Jessica
 2993,2,OD1497,count on somebody,phrase,british,,George
 2994,2,OD1497,count on somebody,phrase,american,,Jessica
 2995,2,OD1498,cut down on,phrase,british,,George
@@ -3001,8 +3001,8 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 3000,2,OD1500,defensive,word,american,/dɪˈfensɪv/,Jessica
 3001,2,OD1501,detection,word,british,/dɪˈtekʃən/,George
 3002,2,OD1501,detection,word,american,/dɪˈtekʃən/,Jessica
-3003,2,OD1502,eyesight,word,british,/ˈaɪˌsaɪt/,George
-3004,2,OD1502,eyesight,word,american,/ˈaɪˌsaɪt/,Jessica
+3003,2,OD1502,eyesight,word,british,/ˈaɪsaɪt/,George
+3004,2,OD1502,eyesight,word,american,/ˈaɪsaɪt/,Jessica
 3005,2,OD1503,just now,phrase,british,,George
 3006,2,OD1503,just now,phrase,american,,Jessica
 3007,2,OD1504,keep track of,phrase,british,,George
@@ -3015,8 +3015,8 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 3014,2,OD1507,look down,phrase,american,,Jessica
 3015,2,OD1508,rainfall,word,british,/ˈreɪnfɔːl/,George
 3016,2,OD1508,rainfall,word,american,/ˈreɪnfɔːl/,Jessica
-3017,2,OD1509,realization,word,british,/ˌrɪəlaɪˈzeɪʃən/,George
-3018,2,OD1509,realization,word,american,/ˌriəlɪˈzeɪʃən/,Jessica
+3017,2,OD1509,realization,word,british,/ˌriːəlaɪˈzeɪʃən/,George
+3018,2,OD1509,realization,word,american,/ˌriːələˈzeɪʃən/,Jessica
 3019,2,OD1510,rule something out,phrase,british,,George
 3020,2,OD1510,rule something out,phrase,american,,Jessica
 3021,2,OD1511,send something out,phrase,british,,George
@@ -3029,8 +3029,8 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 3028,2,OD1514,takeout,word,american,/ˈteɪkaʊt/,Jessica
 3029,2,OD1515,young adult,phrase,british,,George
 3030,2,OD1515,young adult,phrase,american,,Jessica
-3031,2,OD1516,accommodate,word,british,/əˈkɒməˌdeɪt/,George
-3032,2,OD1516,accommodate,word,american,/əˈkɑːməˌdeɪt/,Jessica
+3031,2,OD1516,accommodate,word,british,/əˈkɒmədeɪt/,George
+3032,2,OD1516,accommodate,word,american,/əˈkɑːmədeɪt/,Jessica
 3033,2,OD1517,build something into something,phrase,british,,George
 3034,2,OD1517,build something into something,phrase,american,,Jessica
 3035,2,OD1518,clear something up,phrase,british,,George
@@ -3181,7 +3181,7 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 3180,2,OD1590,not bad,phrase,american,,Jessica
 3181,2,OD1591,replacement,word,british,/rɪˈpleɪsmənt/,George
 3182,2,OD1591,replacement,word,american,/rɪˈpleɪsmənt/,Jessica
-3183,2,OD1592,severity,word,british,/sɪˈverɪti/,George
+3183,2,OD1592,severity,word,british,/sɪˈverəti/,George
 3184,2,OD1592,severity,word,american,/səˈverəti/,Jessica
 3185,2,OD1593,to blame,phrase,british,,George
 3186,2,OD1593,to blame,phrase,american,,Jessica
@@ -3259,8 +3259,8 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 3258,2,OD1629,start out,phrase,american,,Jessica
 3259,2,OD1630,astonishing,word,british,/əˈstɒnɪʃɪŋ/,George
 3260,2,OD1630,astonishing,word,american,/əˈstɑːnɪʃɪŋ/,Jessica
-3261,2,OD1631,check-up,word,british,/ˌtʃek ˈʌp/,George
-3262,2,OD1631,check-up,word,american,/ˌtʃek ˈʌp/,Jessica
+3261,2,OD1631,check-up,word,british,/ˈtʃek ʌp/,George
+3262,2,OD1631,check-up,word,american,/ˈtʃek ʌp/,Jessica
 3263,2,OD1632,interpersonal,word,british,/ˌɪntəˈpɜːsənəl/,George
 3264,2,OD1632,interpersonal,word,american,/ˌɪntərˈpɜːrsənəl/,Jessica
 3265,2,OD1633,sunflower,word,british,/ˈsʌnflaʊə/,George
@@ -3269,8 +3269,8 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 3268,2,OD1634,abundance,word,american,/əˈbʌndəns/,Jessica
 3269,2,OD1635,accordingly,word,british,/əˈkɔːdɪŋli/,George
 3270,2,OD1635,accordingly,word,american,/əˈkɔːrdɪŋli/,Jessica
-3271,2,OD1636,airplane,word,british,/ˈeəˌpleɪn/,George
-3272,2,OD1636,airplane,word,american,/ˈerˌpleɪn/,Jessica
+3271,2,OD1636,airplane,word,british,/ˈeəpleɪn/,George
+3272,2,OD1636,airplane,word,american,/ˈerpleɪn/,Jessica
 3273,2,OD1637,attendance,word,british,/əˈtendəns/,George
 3274,2,OD1637,attendance,word,american,/əˈtendəns/,Jessica
 3275,2,OD1638,can't help,phrase,british,,George
@@ -3301,8 +3301,8 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 3300,2,OD1650,privilege,word,american,/ˈprɪvəlɪdʒ/,Jessica
 3301,2,OD1651,rocky,word,british,/ˈrɒki/,George
 3302,2,OD1651,rocky,word,american,/ˈrɑːki/,Jessica
-3303,2,OD1652,rooftop,word,british,/ˈruːfˌtɒp/,George
-3304,2,OD1652,rooftop,word,american,/ˈruːfˌtɑːp/,Jessica
+3303,2,OD1652,rooftop,word,british,/ˈruːftɒp/,George
+3304,2,OD1652,rooftop,word,american,/ˈruːftɑːp/,Jessica
 3305,2,OD1653,stay on,phrase,british,,George
 3306,2,OD1653,stay on,phrase,american,,Jessica
 3307,2,OD1654,strictly,word,british,/ˈstrɪktli/,George
@@ -3323,18 +3323,18 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 3322,2,OD1661,come together,phrase,american,,Jessica
 3323,2,OD1662,creatively,word,british,/kriˈeɪtɪvli/,George
 3324,2,OD1662,creatively,word,american,/kriˈeɪtɪvli/,Jessica
-3325,2,OD1663,dishwasher,word,british,/ˈdɪʃˌwɒʃə/,George
-3326,2,OD1663,dishwasher,word,american,/ˈdɪʃˌwɑːʃər/,Jessica
-3327,2,OD1664,downside,word,british,/ˈdaʊnˌsaɪd/,George
-3328,2,OD1664,downside,word,american,/ˈdaʊnˌsaɪd/,Jessica
+3325,2,OD1663,dishwasher,word,british,/ˈdɪʃwɒʃə/,George
+3326,2,OD1663,dishwasher,word,american,/ˈdɪʃwɑːʃər/,Jessica
+3327,2,OD1664,downside,word,british,/ˈdaʊnsaɪd/,George
+3328,2,OD1664,downside,word,american,/ˈdaʊnsaɪd/,Jessica
 3329,2,OD1665,even so,phrase,british,,George
 3330,2,OD1665,even so,phrase,american,,Jessica
 3331,2,OD1666,feather,word,british,/ˈfeðə/,George
 3332,2,OD1666,feather,word,american,/ˈfeðər/,Jessica
 3333,2,OD1667,forum,word,british,/ˈfɔːrəm/,George
 3334,2,OD1667,forum,word,american,/ˈfɔːrəm/,Jessica
-3335,2,OD1668,genetics,word,british,/dʒeˈnetɪks/,George
-3336,2,OD1668,genetics,word,american,/dʒeˈnetɪks/,Jessica
+3335,2,OD1668,genetics,word,british,/dʒəˈnetɪks/,George
+3336,2,OD1668,genetics,word,american,/dʒəˈnetɪks/,Jessica
 3337,2,OD1669,helpless,word,british,/ˈhelpləs/,George
 3338,2,OD1669,helpless,word,american,/ˈhelpləs/,Jessica
 3339,2,OD1670,immigrant,word,british,/ˈɪmɪɡrənt/,George
@@ -3363,8 +3363,8 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 3362,2,OD1681,no worries,phrase,american,,Jessica
 3363,2,OD1682,nutritional,word,british,/njuˈtrɪʃənəl/,George
 3364,2,OD1682,nutritional,word,american,/nuˈtrɪʃənəl/,Jessica
-3365,2,OD1683,obesity,word,british,/əˈbiːsɪti/,George
-3366,2,OD1683,obesity,word,american,/oʊˈbiːsɪti/,Jessica
+3365,2,OD1683,obesity,word,british,/əˈbiːsəti/,George
+3366,2,OD1683,obesity,word,american,/oʊˈbiːsəti/,Jessica
 3367,2,OD1684,once again,phrase,british,,George
 3368,2,OD1684,once again,phrase,american,,Jessica
 3369,2,OD1685,optional,word,british,/ˈɒpʃənəl/,George
@@ -3403,14 +3403,14 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 3402,2,OD1701,predator,word,american,/ˈpredətər/,Jessica
 3403,2,OD1702,beam,word,british,/biːm/,George
 3404,2,OD1702,beam,word,american,/biːm/,Jessica
-3405,2,OD1703,carrier,word,british,/ˈkærɪə/,George
-3406,2,OD1703,carrier,word,american,/ˈkærɪər/,Jessica
+3405,2,OD1703,carrier,word,british,/ˈkæriə/,George
+3406,2,OD1703,carrier,word,american,/ˈkæriər/,Jessica
 3407,2,OD1704,charger,word,british,/ˈtʃɑːdʒə/,George
 3408,2,OD1704,charger,word,american,/ˈtʃɑːrdʒər/,Jessica
 3409,2,OD1705,human being,phrase,british,,George
 3410,2,OD1705,human being,phrase,american,,Jessica
-3411,2,OD1706,infrastructure,word,british,/ˈɪnfrəˌstrʌktʃə/,George
-3412,2,OD1706,infrastructure,word,american,/ˈɪnfrəˌstrʌktʃər/,Jessica
+3411,2,OD1706,infrastructure,word,british,/ˈɪnfrəstrʌktʃə/,George
+3412,2,OD1706,infrastructure,word,american,/ˈɪnfrəstrʌktʃər/,Jessica
 3413,2,OD1707,make a connection,phrase,british,,George
 3414,2,OD1707,make a connection,phrase,american,,Jessica
 3415,2,OD1708,watercolor,word,british,/ˈwɔːtəkʌlə/,George
@@ -3419,8 +3419,8 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 3418,2,OD1709,newborn,word,american,/ˈnuːbɔːrn/,Jessica
 3419,2,OD1710,philosophical,word,british,/ˌfɪləˈsɒfɪkəl/,George
 3420,2,OD1710,philosophical,word,american,/ˌfɪləˈsɑːfɪkəl/,Jessica
-3421,2,OD1711,upside,word,british,/ˈʌpˌsaɪd/,George
-3422,2,OD1711,upside,word,american,/ˈʌpˌsaɪd/,Jessica
+3421,2,OD1711,upside,word,british,/ˈʌpsaɪd/,George
+3422,2,OD1711,upside,word,american,/ˈʌpsaɪd/,Jessica
 3423,2,OD1712,at the heart of,phrase,british,,George
 3424,2,OD1712,at the heart of,phrase,american,,Jessica
 3425,2,OD1713,bring something home,phrase,british,,George
@@ -3441,8 +3441,8 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 3440,2,OD1720,forget about,phrase,american,,Jessica
 3441,2,OD1721,give way to something,phrase,british,,George
 3442,2,OD1721,give way to something,phrase,american,,Jessica
-3443,2,OD1722,handwritten,word,british,/ˈhændˌrɪtən/,George
-3444,2,OD1722,handwritten,word,american,/ˈhændˌrɪtən/,Jessica
+3443,2,OD1722,handwritten,word,british,/ˈhændrɪtən/,George
+3444,2,OD1722,handwritten,word,american,/ˈhændrɪtən/,Jessica
 3445,2,OD1723,in line with,phrase,british,,George
 3446,2,OD1723,in line with,phrase,american,,Jessica
 3447,2,OD1724,in order,phrase,british,,George
@@ -3505,14 +3505,14 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 3504,2,OD1752,inherit,word,american,/ɪnˈherɪt/,Jessica
 3505,2,OD1753,late-night,word,british,/ˈleɪt naɪt/,George
 3506,2,OD1753,late-night,word,american,/ˈleɪt naɪt/,Jessica
-3507,2,OD1754,manuscript,word,british,/ˈmænjəˌskrɪpt/,George
-3508,2,OD1754,manuscript,word,american,/ˈmænjəˌskrɪpt/,Jessica
+3507,2,OD1754,manuscript,word,british,/ˈmænjəskrɪpt/,George
+3508,2,OD1754,manuscript,word,american,/ˈmænjəskrɪpt/,Jessica
 3509,2,OD1755,misconception,word,british,/ˌmɪskənˈsepʃən/,George
 3510,2,OD1755,misconception,word,american,/ˌmɪskənˈsepʃən/,Jessica
 3511,2,OD1756,mislead,word,british,/mɪsˈliːd/,George
 3512,2,OD1756,mislead,word,american,/mɪsˈliːd/,Jessica
-3513,2,OD1757,motorcycle,word,british,/ˈməʊtəˌsaɪkəl/,George
-3514,2,OD1757,motorcycle,word,american,/ˈmoʊtərˌsaɪkəl/,Jessica
+3513,2,OD1757,motorcycle,word,british,/ˈməʊtəsaɪkəl/,George
+3514,2,OD1757,motorcycle,word,american,/ˈmoʊtərsaɪkəl/,Jessica
 3515,2,OD1758,move away,phrase,british,,George
 3516,2,OD1758,move away,phrase,american,,Jessica
 3517,2,OD1759,new-found,word,british,/ˌnjuː ˈfaʊnd/,George
@@ -3529,8 +3529,8 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 3528,2,OD1764,out of place,phrase,american,,Jessica
 3529,2,OD1765,pass by,phrase,british,,George
 3530,2,OD1765,pass by,phrase,american,,Jessica
-3531,2,OD1766,passer-by,word,british,/ˈpɑːsəbaɪ/,George
-3532,2,OD1766,passer-by,word,american,/ˈpæsərˌbaɪ/,Jessica
+3531,2,OD1766,passer-by,word,british,/ˌpɑːsə ˈbaɪ/,George
+3532,2,OD1766,passer-by,word,american,/ˌpæsər ˈbaɪ/,Jessica
 3533,2,OD1767,pile something up,phrase,british,,George
 3534,2,OD1767,pile something up,phrase,american,,Jessica
 3535,2,OD1768,self-driving,word,british,/ˌself ˈdraɪvɪŋ/,George
@@ -3579,12 +3579,12 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 3578,2,OD1789,cardboard,word,american,/ˈkɑːrdbɔːrd/,Jessica
 3579,2,OD1790,get together,phrase,british,,George
 3580,2,OD1790,get together,phrase,american,,Jessica
-3581,2,OD1791,inconvenience,word,british,/ˌɪnkənˈviːnɪəns/,George
+3581,2,OD1791,inconvenience,word,british,/ˌɪnkənˈviːniəns/,George
 3582,2,OD1791,inconvenience,word,american,/ˌɪnkənˈviːnjəns/,Jessica
 3583,2,OD1792,most of the time,phrase,british,,George
 3584,2,OD1792,most of the time,phrase,american,,Jessica
 3585,2,OD1793,newcomer,word,british,/ˈnjuːkʌmə/,George
-3586,2,OD1793,newcomer,word,american,/ˈnuːˌkʌmər/,Jessica
+3586,2,OD1793,newcomer,word,american,/ˈnuːkʌmər/,Jessica
 3587,2,OD1794,no matter what,phrase,british,,George
 3588,2,OD1794,no matter what,phrase,american,,Jessica
 3589,2,OD1795,open-minded,word,british,/ˌəʊpən ˈmaɪndɪd/,George
@@ -3669,7 +3669,7 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 3668,2,OD1834,cortex,word,american,/ˈkɔːrteks/,Jessica
 3669,2,OD1835,dealer,word,british,/ˈdiːlə/,George
 3670,2,OD1835,dealer,word,american,/ˈdiːlər/,Jessica
-3671,2,OD1836,density,word,british,/ˈdensɪti/,George
+3671,2,OD1836,density,word,british,/ˈdensəti/,George
 3672,2,OD1836,density,word,american,/ˈdensəti/,Jessica
 3673,2,OD1837,destructive,word,british,/dɪˈstrʌktɪv/,George
 3674,2,OD1837,destructive,word,american,/dɪˈstrʌktɪv/,Jessica
@@ -3697,9 +3697,9 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 3696,2,OD1848,irrelevant,word,american,/ɪˈreləvənt/,Jessica
 3697,2,OD1849,lay something out,phrase,british,,George
 3698,2,OD1849,lay something out,phrase,american,,Jessica
-3699,2,OD1850,longevity,word,british,/lɒnˈdʒevɪti/,George
-3700,2,OD1850,longevity,word,american,/lɑːnˈdʒevɪti/,Jessica
-3701,2,OD1851,luxurious,word,british,/lʌɡˈʒʊərɪəs/,George
+3699,2,OD1850,longevity,word,british,/lɒnˈdʒevəti/,George
+3700,2,OD1850,longevity,word,american,/lɑːnˈdʒevəti/,Jessica
+3701,2,OD1851,luxurious,word,british,/lʌɡˈʒʊəriəs/,George
 3702,2,OD1851,luxurious,word,american,/lʌɡˈʒʊriəs/,Jessica
 3703,2,OD1852,mathematical,word,british,/ˌmæθəˈmætɪkəl/,George
 3704,2,OD1852,mathematical,word,american,/ˌmæθəˈmætɪkəl/,Jessica
@@ -3735,8 +3735,8 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 3734,2,OD1867,same here,phrase,american,,Jessica
 3735,2,OD1868,shaky,word,british,/ˈʃeɪki/,George
 3736,2,OD1868,shaky,word,american,/ˈʃeɪki/,Jessica
-3737,2,OD1869,simplicity,word,british,/sɪmˈplɪsɪti/,George
-3738,2,OD1869,simplicity,word,american,/sɪmˈplɪsɪti/,Jessica
+3737,2,OD1869,simplicity,word,british,/sɪmˈplɪsəti/,George
+3738,2,OD1869,simplicity,word,american,/sɪmˈplɪsəti/,Jessica
 3739,2,OD1870,sleeve,word,british,/sliːv/,George
 3740,2,OD1870,sleeve,word,american,/sliːv/,Jessica
 3741,2,OD1871,spider,word,british,/ˈspaɪdə/,George
@@ -3761,7 +3761,7 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 3760,2,OD1880,note-taking,word,american,/ˈnoʊt teɪkɪŋ/,Jessica
 3761,2,OD1881,on business,phrase,british,,George
 3762,2,OD1881,on business,phrase,american,,Jessica
-3763,2,OD1882,cardiovascular,word,british,/ˌkɑːdiəʊˈvæskjʊlə/,George
+3763,2,OD1882,cardiovascular,word,british,/ˌkɑːdiəʊˈvæskjələ/,George
 3764,2,OD1882,cardiovascular,word,american,/ˌkɑːrdioʊˈvæskjələr/,Jessica
 3765,2,OD1883,public speaking,phrase,british,,George
 3766,2,OD1883,public speaking,phrase,american,,Jessica
@@ -3802,7 +3802,7 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 3801,2,OD1901,usable,word,british,/ˈjuːzəbəl/,George
 3802,2,OD1901,usable,word,american,/ˈjuːzəbəl/,Jessica
 3803,2,OD1902,absorption,word,british,/əbˈzɔːpʃən/,George
-3804,2,OD1902,absorption,word,american,/æbˈsɔːrpʃən/,Jessica
+3804,2,OD1902,absorption,word,american,/əbˈzɔːrpʃən/,Jessica
 3805,2,OD1903,appropriately,word,british,/əˈprəʊpriətli/,George
 3806,2,OD1903,appropriately,word,american,/əˈproʊpriətli/,Jessica
 3807,2,OD1904,at the end of the day,phrase,british,,George
@@ -3823,8 +3823,8 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 3822,2,OD1911,internationally,word,american,/ˌɪntərˈnæʃənəli/,Jessica
 3823,2,OD1912,killer,word,british,/ˈkɪlə/,George
 3824,2,OD1912,killer,word,american,/ˈkɪlər/,Jessica
-3825,2,OD1913,modernity,word,british,/məˈdɜːnɪti/,George
-3826,2,OD1913,modernity,word,american,/məˈdɜːrnɪti/,Jessica
+3825,2,OD1913,modernity,word,british,/məˈdɜːnəti/,George
+3826,2,OD1913,modernity,word,american,/məˈdɜːrnəti/,Jessica
 3827,2,OD1914,noticeable,word,british,/ˈnəʊtɪsəbəl/,George
 3828,2,OD1914,noticeable,word,american,/ˈnoʊtɪsəbəl/,Jessica
 3829,2,OD1915,nursing home,phrase,british,,George
@@ -3854,7 +3854,7 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 3853,2,OD1927,unrelated,word,british,/ˌʌnrɪˈleɪtɪd/,George
 3854,2,OD1927,unrelated,word,american,/ˌʌnrɪˈleɪtɪd/,Jessica
 3855,2,OD1928,absolute,word,british,/ˈæbsəluːt/,George
-3856,2,OD1928,absolute,word,american,/ˈæbsəˌluːt/,Jessica
+3856,2,OD1928,absolute,word,american,/ˈæbsəluːt/,Jessica
 3857,2,OD1929,as much as possible,phrase,british,,George
 3858,2,OD1929,as much as possible,phrase,american,,Jessica
 3859,2,OD1930,as of,phrase,british,,George
@@ -3863,8 +3863,8 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 3862,2,OD1931,at a loss,phrase,american,,Jessica
 3863,2,OD1932,bookshop,word,british,/ˈbʊkʃɒp/,George
 3864,2,OD1932,bookshop,word,american,/ˈbʊkʃɑːp/,Jessica
-3865,2,OD1933,categorize,word,british,/ˈkætɪɡəˌraɪz/,George
-3866,2,OD1933,categorize,word,american,/ˈkætəɡəˌraɪz/,Jessica
+3865,2,OD1933,categorize,word,british,/ˈkætɪɡəraɪz/,George
+3866,2,OD1933,categorize,word,american,/ˈkætəɡəraɪz/,Jessica
 3867,2,OD1934,cool something down,phrase,british,,George
 3868,2,OD1934,cool something down,phrase,american,,Jessica
 3869,2,OD1935,cruise,word,british,/kruːz/,George
@@ -3875,8 +3875,8 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 3874,2,OD1937,digestive,word,american,/daɪˈdʒestɪv/,Jessica
 3875,2,OD1938,extinct,word,british,/ɪkˈstɪŋkt/,George
 3876,2,OD1938,extinct,word,american,/ɪkˈstɪŋkt/,Jessica
-3877,2,OD1939,fundraising,word,british,/ˈfʌndˌreɪzɪŋ/,George
-3878,2,OD1939,fundraising,word,american,/ˈfʌndˌreɪzɪŋ/,Jessica
+3877,2,OD1939,fundraising,word,british,/ˈfʌndreɪzɪŋ/,George
+3878,2,OD1939,fundraising,word,american,/ˈfʌndreɪzɪŋ/,Jessica
 3879,2,OD1940,get sick,phrase,british,,George
 3880,2,OD1940,get sick,phrase,american,,Jessica
 3881,2,OD1941,get something wrong,phrase,british,,George
@@ -3916,7 +3916,7 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 3915,2,OD1958,other than,phrase,british,,George
 3916,2,OD1958,other than,phrase,american,,Jessica
 3917,2,OD1959,peanut,word,british,/ˈpiːnʌt/,George
-3918,2,OD1959,peanut,word,american,/ˈpiːˌnʌt/,Jessica
+3918,2,OD1959,peanut,word,american,/ˈpiːnʌt/,Jessica
 3919,2,OD1960,penny,word,british,/ˈpeni/,George
 3920,2,OD1960,penny,word,american,/ˈpeni/,Jessica
 3921,2,OD1961,representation,word,british,/ˌreprəzenˈteɪʃən/,George
@@ -3992,7 +3992,7 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 3991,2,OD1996,no more than,phrase,british,,George
 3992,2,OD1996,no more than,phrase,american,,Jessica
 3993,2,OD1997,pesticide,word,british,/ˈpestɪsaɪd/,George
-3994,2,OD1997,pesticide,word,american,/ˈpestɪˌsaɪd/,Jessica
+3994,2,OD1997,pesticide,word,american,/ˈpestɪsaɪd/,Jessica
 3995,2,OD1998,redirect,word,british,/ˌriːdɪˈrekt/,George
 3996,2,OD1998,redirect,word,american,/ˌriːdɪˈrekt/,Jessica
 3997,2,OD1999,rest on something,phrase,british,,George
@@ -4027,7 +4027,7 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 4026,2,OD2013,culturally,word,american,/ˈkʌltʃərəli/,Jessica
 4027,2,OD2014,cut back,phrase,british,,George
 4028,2,OD2014,cut back,phrase,american,,Jessica
-4029,2,OD2015,digitally,word,british,/ˈdɪdʒɪtli/,George
+4029,2,OD2015,digitally,word,british,/ˈdɪdʒɪtəli/,George
 4030,2,OD2015,digitally,word,american,/ˈdɪdʒɪtəli/,Jessica
 4031,2,OD2016,draw something up,phrase,british,,George
 4032,2,OD2016,draw something up,phrase,american,,Jessica
@@ -4047,12 +4047,12 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 4046,2,OD2023,in the process,phrase,american,,Jessica
 4047,2,OD2024,lengthy,word,british,/ˈleŋθi/,George
 4048,2,OD2024,lengthy,word,american,/ˈleŋθi/,Jessica
-4049,2,OD2025,life-changing,word,british,/ˈlaɪfˌtʃeɪndʒɪŋ/,George
-4050,2,OD2025,life-changing,word,american,/ˈlaɪfˌtʃeɪndʒɪŋ/,Jessica
+4049,2,OD2025,life-changing,word,british,/ˈlaɪf tʃeɪndʒɪŋ/,George
+4050,2,OD2025,life-changing,word,american,/ˈlaɪf tʃeɪndʒɪŋ/,Jessica
 4051,2,OD2026,make something with something,phrase,british,,George
 4052,2,OD2026,make something with something,phrase,american,,Jessica
-4053,2,OD2027,moonlight,word,british,/ˈmuːnˌlaɪt/,George
-4054,2,OD2027,moonlight,word,american,/ˈmuːnˌlaɪt/,Jessica
+4053,2,OD2027,moonlight,word,british,/ˈmuːnlaɪt/,George
+4054,2,OD2027,moonlight,word,american,/ˈmuːnlaɪt/,Jessica
 4055,2,OD2028,overturn,word,british,/ˌəʊvəˈtɜːn/,George
 4056,2,OD2028,overturn,word,american,/ˌoʊvərˈtɜːrn/,Jessica
 4057,2,OD2029,religious,word,british,/rɪˈlɪdʒəs/,George
@@ -4069,8 +4069,8 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 4068,2,OD2034,unpack,word,american,/ˌʌnˈpæk/,Jessica
 4069,2,OD2035,verbal,word,british,/ˈvɜːbəl/,George
 4070,2,OD2035,verbal,word,american,/ˈvɜːrbəl/,Jessica
-4071,2,OD2036,wonderland,word,british,/ˈwʌndəˌlænd/,George
-4072,2,OD2036,wonderland,word,american,/ˈwʌndərˌlænd/,Jessica
+4071,2,OD2036,wonderland,word,british,/ˈwʌndəlænd/,George
+4072,2,OD2036,wonderland,word,american,/ˈwʌndərlænd/,Jessica
 4073,2,OD2037,achievable,word,british,/əˈtʃiːvəbəl/,George
 4074,2,OD2037,achievable,word,american,/əˈtʃiːvəbəl/,Jessica
 4075,2,OD2038,as a whole,phrase,british,,George
@@ -4083,8 +4083,8 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 4082,2,OD2041,be on one's mind,phrase,american,,Jessica
 4083,2,OD2042,big deal,phrase,british,,George
 4084,2,OD2042,big deal,phrase,american,,Jessica
-4085,2,OD2043,bookshelf,word,british,/ˈbʊkˌʃelf/,George
-4086,2,OD2043,bookshelf,word,american,/ˈbʊkˌʃelf/,Jessica
+4085,2,OD2043,bookshelf,word,british,/ˈbʊkʃelf/,George
+4086,2,OD2043,bookshelf,word,american,/ˈbʊkʃelf/,Jessica
 4087,2,OD2044,breed,word,british,/briːd/,George
 4088,2,OD2044,breed,word,american,/briːd/,Jessica
 4089,2,OD2045,by mistake,phrase,british,,George
@@ -4118,7 +4118,7 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 4117,2,OD2059,look ahead,phrase,british,,George
 4118,2,OD2059,look ahead,phrase,american,,Jessica
 4119,2,OD2060,mainland,word,british,/ˈmeɪnlænd/,George
-4120,2,OD2060,mainland,word,american,/ˈmeɪnlənd/,Jessica
+4120,2,OD2060,mainland,word,american,/ˈmeɪnlænd/,Jessica
 4121,2,OD2061,make ends meet,phrase,british,,George
 4122,2,OD2061,make ends meet,phrase,american,,Jessica
 4123,2,OD2062,metabolism,word,british,/məˈtæbəlɪzəm/,George

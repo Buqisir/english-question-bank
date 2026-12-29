@@ -192,7 +192,7 @@ OD0190,1,w:absent,absent,absent,word,动词,/æbˈsent/,/æbˈsent/,2,17
 OD0191,1,w:sow,sow,sow,word,名词,/saʊ/,/saʊ/,2,9
 OD0192,1,w:buffet,buffet,buffet,word,猛击,/ˈbʌfɪt/,/ˈbʌfɪt/,0,9
 OD0193,2,w:there-be,there be,there be,phrase,,,,172,312
-OD0194,2,w:underline,underline,underline,word,,/ˈʌndəˌlaɪn/,/ˈʌndərˌlaɪn/,36,285
+OD0194,2,w:underline,underline,underline,word,,/ˈʌndəlaɪn/,/ˈʌndərlaɪn/,36,285
 OD0195,2,w:have-to,have to,have to,phrase,,,,115,282
 OD0196,2,w:mainly,mainly,mainly,word,,/ˈmeɪnli/,/ˈmeɪnli/,29,269
 OD0197,2,w:focus-on,focus on,focus on,phrase,,,,35,262
@@ -233,7 +233,7 @@ OD0231,2,w:environmental,environmental,environmental,word,,/ɪnˌvaɪrənˈment�
 OD0232,2,w:probable,probable,probable,word,,/ˈprɒbəbəl/,/ˈprɑːbəbəl/,2,142
 OD0233,2,w:a-little,a little,a little,phrase,,,,23,139
 OD0234,2,w:suddenly,suddenly,suddenly,word,,/ˈsʌdənli/,/ˈsʌdənli/,20,139
-OD0235,2,w:year-old,year-old,year-old,word,,/ˌjɪə ˈəʊld/,/ˌjɪr ˈoʊld/,20,133
+OD0235,2,w:year-old,year-old,year-old,word,,/ˌjɪər ˈəʊld/,/ˌjɪr ˈoʊld/,20,133
 OD0236,2,w:truly,truly,truly,word,,/ˈtruːli/,/ˈtruːli/,9,133
 OD0237,2,w:easily,easily,easily,word,,/ˈiːzɪli/,/ˈiːzɪli/,16,132
 OD0238,2,w:have-got,have got,have got,phrase,,,,32,131
@@ -285,7 +285,7 @@ OD0283,2,w:long-term,long term,long term,phrase,,,,4,100
 OD0284,2,w:intelligence,intelligence,intelligence,word,,/ɪnˈtelɪdʒəns/,/ɪnˈtelɪdʒəns/,23,99
 OD0285,2,w:no-longer,no longer,no longer,phrase,,,,8,99
 OD0286,2,w:close-to,close to,close to,phrase,,,,16,98
-OD0287,2,w:creativity,creativity,creativity,word,,/krieɪˈtɪvɪti/,/krieɪˈtɪvəti/,15,98
+OD0287,2,w:creativity,creativity,creativity,word,,/krieɪˈtɪvəti/,/krieɪˈtɪvəti/,15,98
 OD0288,2,w:no-one,no one,no one,phrase,,,,11,98
 OD0289,2,w:reader,reader,reader,word,,/ˈriːdə/,/ˈriːdər/,30,96
 OD0290,2,w:wildlife,wildlife,wildlife,word,,/ˈwaɪldlaɪf/,/ˈwaɪldlaɪf/,25,96
@@ -308,7 +308,7 @@ OD0306,2,w:you-know,you know,you know,phrase,,,,22,90
 OD0307,2,w:set-up,set (sb/sth) up,set something up,phrase,,,,11,90
 OD0308,2,w:compared-with,compared with,compared with,phrase,,,,7,90
 OD0309,2,w:over-time,over time,over time,phrase,,,,5,90
-OD0310,2,w:popularity,popularity,popularity,word,,/ˌpɒpjəˈlærɪti/,/ˌpɑːpjəˈlærəti/,13,89
+OD0310,2,w:popularity,popularity,popularity,word,,/ˌpɒpjəˈlærəti/,/ˌpɑːpjəˈlærəti/,13,89
 OD0311,2,w:i-see,I see,I see,phrase,,,,12,89
 OD0312,2,w:protection,protection,protection,word,,/prəˈtekʃən/,/prəˈtekʃən/,11,88
 OD0313,2,w:good-morning,good morning,good morning,phrase,,,,14,87
@@ -327,7 +327,7 @@ OD0325,2,w:end-up,end up,end up,phrase,,,,8,85
 OD0326,2,w:analysis,analysis,analysis,word,,/əˈnælɪsɪs/,/əˈnælɪsɪs/,5,85
 OD0327,2,w:be-known-as,be known as,be known as,phrase,,,,8,84
 OD0328,2,w:go-on,go on,go on,phrase,,,,16,83
-OD0329,2,w:ecosystem,ecosystem,ecosystem,word,,/ˈiːkəʊˌsɪstəm/,/ˈiːkoʊˌsɪstəm/,10,83
+OD0329,2,w:ecosystem,ecosystem,ecosystem,word,,/ˈiːkəʊsɪstəm/,/ˈiːkoʊsɪstəm/,10,83
 OD0330,2,w:kindness,kindness,kindness,word,,/ˈkaɪndnəs/,/ˈkaɪndnəs/,10,83
 OD0331,2,w:as-if,as if,as if,phrase,,,,6,83
 OD0332,2,w:sign-up,sign (sb) up,sign somebody up,phrase,,,,6,83
@@ -341,7 +341,7 @@ OD0339,2,w:associate,associate,associate,word,名词、形容词,/əˈsəʊʃiə
 OD0340,2,w:clearly,clearly,clearly,word,,/ˈklɪəli/,/ˈklɪrli/,6,81
 OD0341,2,w:widely,widely,widely,word,,/ˈwaɪdli/,/ˈwaɪdli/,2,81
 OD0342,2,w:take-care-of,take care of,take care of,phrase,,,,14,80
-OD0343,2,w:well-being,well-being,well-being,word,,/welˈbiːɪŋ/,/welˈbiːɪŋ/,7,80
+OD0343,2,w:well-being,well-being,well-being,word,,/ˌwel ˈbiːɪŋ/,/ˌwel ˈbiːɪŋ/,7,80
 OD0344,2,w:quietly,quietly,quietly,word,,/ˈkwaɪətli/,/ˈkwaɪətli/,5,80
 OD0345,2,w:excitement,excitement,excitement,word,,/ɪkˈsaɪtmənt/,/ɪkˈsaɪtmənt/,10,79
 OD0346,2,w:even-if,even if,even if,phrase,,,,12,78
@@ -373,7 +373,7 @@ OD0371,2,w:significantly,significantly,significantly,word,,/sɪɡˈnɪfɪkəntli
 OD0372,2,w:along-with,along with,along with,phrase,,,,9,70
 OD0373,2,w:artificial-intelligence,artificial intelligence,artificial intelligence,phrase,,,,5,70
 OD0374,2,w:pause,pause,pause,word,,/pɔːz/,/pɔːz/,2,70
-OD0375,2,w:possibility,possibility,possibility,word,,/ˌpɒsɪˈbɪlɪti/,/ˌpɑːsəˈbɪləti/,2,70
+OD0375,2,w:possibility,possibility,possibility,word,,/ˌpɒsɪˈbɪləti/,/ˌpɑːsəˈbɪləti/,2,70
 OD0376,2,w:next-to,next to,next to,phrase,,,,9,69
 OD0377,2,w:requirement,requirement,requirement,word,,/rɪˈkwaɪəmənt/,/rɪˈkwaɪərmənt/,8,69
 OD0378,2,w:technical,technical,technical,word,,/ˈteknɪkəl/,/ˈteknɪkəl/,8,69
@@ -409,7 +409,7 @@ OD0407,2,w:additional,additional,additional,word,,/əˈdɪʃənəl/,/əˈdɪʃə
 OD0408,2,w:doubtful,doubtful,doubtful,word,,/ˈdaʊtfəl/,/ˈdaʊtfəl/,5,64
 OD0409,2,w:slow-down,slow (sb/sth) down,slow something down,phrase,,,,5,64
 OD0410,2,w:rarely,rarely,rarely,word,,/ˈreəli/,/ˈrerli/,1,64
-OD0411,2,w:artwork,artwork,artwork,word,,/ˈɑːtˌwɜːk/,/ˈɑːrtˌwɜːrk/,21,63
+OD0411,2,w:artwork,artwork,artwork,word,,/ˈɑːtwɜːk/,/ˈɑːrtwɜːrk/,21,63
 OD0412,2,w:work-out,work (sth) out,work something out,phrase,,,,12,63
 OD0413,2,w:would-love-to,would love to,would love to,phrase,,,,8,63
 OD0414,2,w:warmth,warmth,warmth,word,,/wɔːmθ/,/wɔːrmθ/,4,63
@@ -445,15 +445,15 @@ OD0443,2,w:promotion,promotion,promotion,word,,/prəˈməʊʃən/,/prəˈmoʊʃ�
 OD0444,2,w:combination,combination,combination,word,,/ˌkɒmbɪˈneɪʃən/,/ˌkɑːmbɪˈneɪʃən/,7,58
 OD0445,2,w:come-in,come in,come in,phrase,,,,7,58
 OD0446,2,w:greatly,greatly,greatly,word,,/ˈɡreɪtli/,/ˈɡreɪtli/,7,58
-OD0447,2,w:traveller,traveller,traveller,word,,/ˈtrævlə/,/ˈtrævlər/,7,58
-OD0448,2,w:convenience,convenience,convenience,word,,/kənˈviːnɪəns/,/kənˈviːnjəns/,6,58
+OD0447,2,w:traveller,traveller,traveller,word,,/ˈtrævələ/,/ˈtrævələr/,7,58
+OD0448,2,w:convenience,convenience,convenience,word,,/kənˈviːniəns/,/kənˈviːnjəns/,6,58
 OD0449,2,w:go-out,go out,go out,phrase,,,,6,58
 OD0450,2,w:stick-to,stick to,stick to,phrase,,,,6,58
 OD0451,2,w:thoughtful,thoughtful,thoughtful,word,,/ˈθɔːtfəl/,/ˈθɔːtfəl/,6,58
 OD0452,2,w:thanks-to,thanks to,thanks to,phrase,,,,4,58
 OD0453,2,w:limitation,limitation,limitation,word,,/ˌlɪmɪˈteɪʃən/,/ˌlɪmɪˈteɪʃən/,3,58
 OD0454,2,w:embrace,embrace,embrace,word,,/ɪmˈbreɪs/,/ɪmˈbreɪs/,1,58
-OD0455,2,w:employee,employee,employee,word,,/ˌemplɔɪˈiː/,/ˌemplɔɪˈiː/,17,57
+OD0455,2,w:employee,employee,employee,word,,/ɪmˈplɔɪiː/,/ɪmˈplɔɪiː/,17,57
 OD0456,2,w:transportation,transportation,transportation,word,,/ˌtrænspɔːˈteɪʃən/,/ˌtrænspərˈteɪʃən/,15,57
 OD0457,2,w:graduation,graduation,graduation,word,,/ˌɡrædjuˈeɪʃən/,/ˌɡrædʒuˈeɪʃən/,14,57
 OD0458,2,w:do-with-sth,do with sth,do with something,phrase,,,,11,57
@@ -476,7 +476,7 @@ OD0474,2,w:had-better,had better,had better,phrase,,,,6,55
 OD0475,2,w:peaceful,peaceful,peaceful,word,,/ˈpiːsfəl/,/ˈpiːsfəl/,5,55
 OD0476,2,w:previously,previously,previously,word,,/ˈpriːviəsli/,/ˈpriːviəsli/,5,55
 OD0477,2,w:bookstore,bookstore,bookstore,word,,/ˈbʊkstɔː/,/ˈbʊkstɔːr/,3,55
-OD0478,2,w:sunlight,sunlight,sunlight,word,,/ˈsʌnˌlaɪt/,/ˈsʌnˌlaɪt/,1,55
+OD0478,2,w:sunlight,sunlight,sunlight,word,,/ˈsʌnlaɪt/,/ˈsʌnlaɪt/,1,55
 OD0479,2,w:plenty-of,plenty of,plenty of,phrase,,,,17,54
 OD0480,2,w:diversity,diversity,diversity,word,,/daɪˈvɜːsəti/,/daɪˈvɜːrsəti/,11,54
 OD0481,2,w:clothing,clothing,clothing,word,,/ˈkləʊðɪŋ/,/ˈkloʊðɪŋ/,10,54
@@ -505,7 +505,7 @@ OD0503,2,w:appreciation,appreciation,appreciation,word,,/əˌpriːʃiˈeɪʃən/
 OD0504,2,w:hands-on,hands-on,hands-on,word,,/ˌhændz ˈɒn/,/ˌhændz ˈɑːn/,4,52
 OD0505,2,w:surprisingly,surprisingly,surprisingly,word,,/səˈpraɪzɪŋli/,/səˈpraɪzɪŋli/,4,52
 OD0506,2,w:be-known-for,be known for,be known for,phrase,,,,3,52
-OD0507,2,w:feedback,feedback,feedback,word,,/ˈfiːdˌbæk/,/ˈfiːdˌbæk/,2,52
+OD0507,2,w:feedback,feedback,feedback,word,,/ˈfiːdbæk/,/ˈfiːdbæk/,2,52
 OD0508,2,w:importantly,importantly,importantly,word,,/ɪmˈpɔːtəntli/,/ɪmˈpɔːrtəntli/,2,52
 OD0509,2,w:judgment,judgment,judgment,word,,/ˈdʒʌdʒmənt/,/ˈdʒʌdʒmənt/,2,52
 OD0510,2,w:recovery,recovery,recovery,word,,/rɪˈkʌvəri/,/rɪˈkʌvəri/,2,52
@@ -524,7 +524,7 @@ OD0522,2,w:golden,golden,golden,word,,/ˈɡəʊldən/,/ˈɡoʊldən/,2,51
 OD0523,2,w:mindset,mindset,mindset,word,,/ˈmaɪndset/,/ˈmaɪndset/,2,51
 OD0524,2,w:technological,technological,technological,word,,/ˌteknəˈlɒdʒɪkəl/,/ˌteknəˈlɑːdʒɪkəl/,2,51
 OD0525,2,w:at-the-same-time,at the same time,at the same time,phrase,,,,14,50
-OD0526,2,w:listener,listener,listener,word,,/ˈlɪsnə/,/ˈlɪsnər/,14,50
+OD0526,2,w:listener,listener,listener,word,,/ˈlɪsənə/,/ˈlɪsənər/,14,50
 OD0527,2,w:invitation,invitation,invitation,word,,/ˌɪnvɪˈteɪʃən/,/ˌɪnvɪˈteɪʃən/,13,50
 OD0528,2,w:trainer,trainer,trainer,word,,/ˈtreɪnə/,/ˈtreɪnər/,11,50
 OD0529,2,w:generally,generally,generally,word,,/ˈdʒenrəli/,/ˈdʒenrəli/,8,50
@@ -544,7 +544,7 @@ OD0542,2,w:in-common,in common,in common,phrase,,,,7,49
 OD0543,2,w:look-up,look (sb/sth) up,look something up,phrase,,,,7,49
 OD0544,2,w:secretly,secretly,secretly,word,,/ˈsiːkrətli/,/ˈsiːkrətli/,7,49
 OD0545,2,w:account-for,account for,account for,phrase,,,,6,49
-OD0546,2,w:well-known,well-known,well-known,word,,/ˌwelˈnəʊn/,/ˌwelˈnoʊn/,6,49
+OD0546,2,w:well-known,well-known,well-known,word,,/ˌwel ˈnəʊn/,/ˌwel ˈnoʊn/,6,49
 OD0547,2,w:carry-out,carry out,carry out,phrase,,,,5,49
 OD0548,2,w:interactive,interactive,interactive,word,,/ˌɪntəˈræktɪv/,/ˌɪntərˈæktɪv/,5,49
 OD0549,2,w:confuse,confuse,confuse,word,,/kənˈfjuːz/,/kənˈfjuːz/,3,49
@@ -561,7 +561,7 @@ OD0559,2,w:equally,equally,equally,word,,/ˈiːkwəli/,/ˈiːkwəli/,6,48
 OD0560,2,w:competitive,competitive,competitive,word,,/kəmˈpetɪtɪv/,/kəmˈpetɪtɪv/,4,48
 OD0561,2,w:enjoyable,enjoyable,enjoyable,word,,/ɪnˈdʒɔɪəbəl/,/ɪnˈdʒɔɪəbəl/,3,48
 OD0562,2,w:layer,layer,layer,word,,/ˈleɪə/,/ˈleɪər/,2,48
-OD0563,2,w:complexity,complexity,complexity,word,,/kəmˈpleksɪti/,/kəmˈpleksɪti/,1,48
+OD0563,2,w:complexity,complexity,complexity,word,,/kəmˈpleksəti/,/kəmˈpleksəti/,1,48
 OD0564,2,w:not-only-but-also,not only … but also …,not only … but also,phrase,,,,1,48
 OD0565,2,w:reshape,reshape,reshape,word,,/riːˈʃeɪp/,/riːˈʃeɪp/,1,48
 OD0566,2,w:sit-down,sit down,sit down,phrase,,,,11,47
@@ -577,7 +577,7 @@ OD0575,2,w:any-more,any more,any more,phrase,,,,4,47
 OD0576,2,w:companion,companion,companion,word,,/kəmˈpænjən/,/kəmˈpænjən/,4,47
 OD0577,2,w:honestly,honestly,honestly,word,,/ˈɒnɪstli/,/ˈɑːnɪstli/,4,47
 OD0578,2,w:turn-out,turn out,turn out,phrase,,,,4,47
-OD0579,2,w:architecture,architecture,architecture,word,,/ˈɑːkɪˌtektʃə/,/ˈɑːrkɪˌtektʃər/,3,47
+OD0579,2,w:architecture,architecture,architecture,word,,/ˈɑːkɪtektʃə/,/ˈɑːrkɪtektʃər/,3,47
 OD0580,2,w:disappointment,disappointment,disappointment,word,,/ˌdɪsəˈpɔɪntmənt/,/ˌdɪsəˈpɔɪntmənt/,3,47
 OD0581,2,w:all-over,all over,all over,phrase,,,,2,47
 OD0582,2,w:light-up,light (sth) up,light something up,phrase,,,,2,47
@@ -588,7 +588,7 @@ OD0586,2,w:get-sth-back,get sth back,get something back,phrase,,,,7,46
 OD0587,2,w:all-the-time,all the time,all the time,phrase,,,,6,46
 OD0588,2,w:storytelling,storytelling,storytelling,word,,/ˈstɔːritelɪŋ/,/ˈstɔːritelɪŋ/,5,46
 OD0589,2,w:agree-with-sb,agree with sb/sth,agree with somebody,phrase,,,,3,46
-OD0590,2,w:showcase,showcase,showcase,word,,/ˈʃəʊˌkeɪs/,/ˈʃoʊˌkeɪs/,3,46
+OD0590,2,w:showcase,showcase,showcase,word,,/ˈʃəʊkeɪs/,/ˈʃoʊkeɪs/,3,46
 OD0591,2,w:engage-with-sth,engage with sb/sth,engage with something,phrase,,,,2,46
 OD0592,2,w:unclear,unclear,unclear,word,,/ˌʌnˈklɪə/,/ˌʌnˈklɪr/,2,46
 OD0593,2,w:deepen,deepen,deepen,word,,/ˈdiːpən/,/ˈdiːpən/,1,46
@@ -616,10 +616,10 @@ OD0614,2,w:obvious,obvious,obvious,word,,/ˈɒbviəs/,/ˈɑːbviəs/,4,44
 OD0615,2,w:passionate,passionate,passionate,word,,/ˈpæʃənət/,/ˈpæʃənət/,4,44
 OD0616,2,w:assistance,assistance,assistance,word,,/əˈsɪstəns/,/əˈsɪstəns/,3,44
 OD0617,2,w:get-into,get into,get into,phrase,,,,3,44
-OD0618,2,w:immediate,immediate,immediate,word,,/ɪˈmiːdɪət/,/ɪˈmiːdiət/,3,44
+OD0618,2,w:immediate,immediate,immediate,word,,/ɪˈmiːdiət/,/ɪˈmiːdiət/,3,44
 OD0619,2,w:possess,possess,possess,word,,/pəˈzes/,/pəˈzes/,3,44
 OD0620,2,w:take-in,take (sb/sth) in,take something in,phrase,,,,3,44
-OD0621,2,w:accidentally,accidentally,accidentally,word,,/ˌæksɪˈdentli/,/ˌæksɪˈdentli/,2,44
+OD0621,2,w:accidentally,accidentally,accidentally,word,,/ˌæksɪˈdentəli/,/ˌæksɪˈdentəli/,2,44
 OD0622,2,w:automatically,automatically,automatically,word,,/ˌɔːtəˈmætɪkli/,/ˌɔːtəˈmætɪkli/,2,44
 OD0623,2,w:messy,messy,messy,word,,/ˈmesi/,/ˈmesi/,2,44
 OD0624,2,w:right-away,right away,right away,phrase,,,,2,44
@@ -641,7 +641,7 @@ OD0639,2,w:grant,grant,grant,word,,/ɡrɑːnt/,/ɡrænt/,10,42
 OD0640,2,w:in-order-to,in order to,in order to,phrase,,,,9,42
 OD0641,2,w:reduction,reduction,reduction,word,,/rɪˈdʌkʃən/,/rɪˈdʌkʃən/,8,42
 OD0642,2,w:painful,painful,painful,word,,/ˈpeɪnfəl/,/ˈpeɪnfəl/,6,42
-OD0643,2,w:productivity,productivity,productivity,word,,/ˌprɒdʌkˈtɪvəti/,/ˌprɑːdʌkˈtɪvɪti/,6,42
+OD0643,2,w:productivity,productivity,productivity,word,,/ˌprɒdʌkˈtɪvəti/,/ˌprɑːdʌkˈtɪvəti/,6,42
 OD0644,2,w:be-careful,be careful,be careful,phrase,,,,5,42
 OD0645,2,w:instructor,instructor,instructor,word,,/ɪnˈstrʌktə/,/ɪnˈstrʌktər/,5,42
 OD0646,2,w:selection,selection,selection,word,,/səˈlekʃən/,/səˈlekʃən/,5,42
@@ -653,16 +653,16 @@ OD0651,2,w:see-you,see you,see you,phrase,,,,14,41
 OD0652,2,w:permission,permission,permission,word,,/pəˈmɪʃən/,/pərˈmɪʃən/,9,41
 OD0653,2,w:belonging,belonging,belonging,word,,/bɪˈlɒŋɪŋ/,/bɪˈlɔːŋɪŋ/,5,41
 OD0654,2,w:largely,largely,largely,word,,/ˈlɑːdʒli/,/ˈlɑːrdʒli/,5,41
-OD0655,2,w:agricultural,agricultural,agricultural,word,,/ˌæɡrɪˈkʌltjʊərəl/,/ˌæɡrɪˈkʌltʃərəl/,4,41
+OD0655,2,w:agricultural,agricultural,agricultural,word,,/ˌæɡrɪˈkʌltʃərəl/,/ˌæɡrɪˈkʌltʃərəl/,4,41
 OD0656,2,w:fall-into,fall into,fall into,phrase,,,,3,41
 OD0657,2,w:build-up,build up,build up,phrase,,,,2,41
 OD0658,2,w:equip,equip,equip,word,,/ɪˈkwɪp/,/ɪˈkwɪp/,2,41
 OD0659,2,w:lily,lily,lily,word,,/ˈlɪli/,/ˈlɪli/,2,41
-OD0660,2,w:capability,capability,capability,word,,/ˌkeɪpəˈbɪlɪti/,/ˌkeɪpəˈbɪləti/,1,41
+OD0660,2,w:capability,capability,capability,word,,/ˌkeɪpəˈbɪləti/,/ˌkeɪpəˈbɪləti/,1,41
 OD0661,2,w:countless,countless,countless,word,,/ˈkaʊntləs/,/ˈkaʊntləs/,1,41
 OD0662,2,w:frustration,frustration,frustration,word,,/frʌsˈtreɪʃən/,/frʌsˈtreɪʃən/,1,41
 OD0663,2,w:live-with,live with,live with,phrase,,,,15,40
-OD0664,2,w:admission,admission,admission,word,,/ædˈmɪʃən/,/ædˈmɪʃən/,11,40
+OD0664,2,w:admission,admission,admission,word,,/ədˈmɪʃən/,/ədˈmɪʃən/,11,40
 OD0665,2,w:a-bit-of-sth,a bit of sth,a bit of something,phrase,,,,8,40
 OD0666,2,w:in-person,in person,in person,phrase,,,,8,40
 OD0667,2,w:amazed,amazed,amazed,word,,/əˈmeɪzd/,/əˈmeɪzd/,7,40
@@ -680,7 +680,7 @@ OD0678,2,w:shot,shot,shot,word,,/ʃɒt/,/ʃɑːt/,4,40
 OD0679,2,w:turn-off,turn (sb/sth) off,turn something off,phrase,,,,4,40
 OD0680,2,w:additionally,additionally,additionally,word,,/əˈdɪʃənəli/,/əˈdɪʃənəli/,3,40
 OD0681,2,w:bake,bake,bake,word,,/beɪk/,/beɪk/,3,40
-OD0682,2,w:upcoming,upcoming,upcoming,word,,/ˈʌpˌkʌmɪŋ/,/ˈʌpˌkʌmɪŋ/,3,40
+OD0682,2,w:upcoming,upcoming,upcoming,word,,/ˈʌpkʌmɪŋ/,/ˈʌpkʌmɪŋ/,3,40
 OD0683,2,w:open-up,open up,open up,phrase,,,,1,40
 OD0684,2,w:precision,precision,precision,word,,/prɪˈsɪʒən/,/prɪˈsɪʒən/,1,40
 OD0685,2,w:runner,runner,runner,word,,/ˈrʌnə/,/ˈrʌnər/,17,39
@@ -762,10 +762,10 @@ OD0760,2,w:it-turns-out,it turns out,it turns out,phrase,,,,4,35
 OD0761,2,w:regardless-of,regardless of,regardless of,phrase,,,,4,35
 OD0762,2,w:encouragement,encouragement,encouragement,word,,/ɪnˈkʌrɪdʒmənt/,/ɪnˈkɜːrɪdʒmənt/,3,35
 OD0763,2,w:renew,renew,renew,word,,/rɪˈnjuː/,/rɪˈnuː/,3,35
-OD0764,2,w:sustainability,sustainability,sustainability,word,,/səˌsteɪnəˈbɪlɪti/,/səˌsteɪnəˈbɪləti/,3,35
+OD0764,2,w:sustainability,sustainability,sustainability,word,,/səˌsteɪnəˈbɪləti/,/səˌsteɪnəˈbɪləti/,3,35
 OD0765,2,w:temporarily,temporarily,temporarily,word,,/ˈtemprərəli/,/ˌtempəˈrerəli/,3,35
 OD0766,2,w:for-free,for free,for free,phrase,,,,2,35
-OD0767,2,w:memorize,memorize,memorize,word,,/ˈmeməˌraɪz/,/ˈmeməˌraɪz/,2,35
+OD0767,2,w:memorize,memorize,memorize,word,,/ˈmeməraɪz/,/ˈmeməraɪz/,2,35
 OD0768,2,w:pass-down,pass (sth) down,pass something down,phrase,,,,2,35
 OD0769,2,w:real-life,real-life,real-life,word,,/ˌrɪəl ˈlaɪf/,/ˌriːəl ˈlaɪf/,2,35
 OD0770,2,w:perception,perception,perception,word,,/pəˈsepʃən/,/pərˈsepʃən/,1,35
@@ -778,7 +778,7 @@ OD0776,2,w:one-another,one another,one another,phrase,,,,7,34
 OD0777,2,w:bring-in,bring (sb/sth) in,bring something in,phrase,,,,6,34
 OD0778,2,w:hand-in,hand sth in,hand something in,phrase,,,,6,34
 OD0779,2,w:maintenance,maintenance,maintenance,word,,/ˈmeɪntnəns/,/ˈmeɪntnəns/,6,34
-OD0780,2,w:necessarily,necessarily,necessarily,word,,/ˈnesəsərɪli/,/ˌnesəˈserəli/,6,34
+OD0780,2,w:necessarily,necessarily,necessarily,word,,/ˌnesəˈserəli/,/ˌnesəˈserəli/,6,34
 OD0781,2,w:put-in,put (sth) in,put something in,phrase,,,,6,34
 OD0782,2,w:beneficial,beneficial,beneficial,word,,/ˌbenɪˈfɪʃəl/,/ˌbenɪˈfɪʃəl/,5,34
 OD0783,2,w:privacy,privacy,privacy,word,,/ˈprɪvəsi/,/ˈpraɪvəsi/,5,34
@@ -787,7 +787,7 @@ OD0785,2,w:mess-sth-up,mess sth up,mess something up,phrase,,,,4,34
 OD0786,2,w:pay-off,pay off,pay off,phrase,,,,4,34
 OD0787,2,w:algorithm,algorithm,algorithm,word,,/ˈælɡərɪðəm/,/ˈælɡərɪðəm/,3,34
 OD0788,2,w:dull,dull,dull,word,,/dʌl/,/dʌl/,3,34
-OD0789,2,w:activate,activate,activate,word,,/ˈæktɪˌveɪt/,/ˈæktɪˌveɪt/,2,34
+OD0789,2,w:activate,activate,activate,word,,/ˈæktɪveɪt/,/ˈæktɪveɪt/,2,34
 OD0790,2,w:injure,injure,injure,word,,/ˈɪndʒə/,/ˈɪndʒər/,1,34
 OD0791,2,w:a-number-of,a number of,a number of,phrase,,,,12,33
 OD0792,2,w:submission,submission,submission,word,,/səbˈmɪʃən/,/səbˈmɪʃən/,10,33
@@ -859,7 +859,7 @@ OD0857,2,w:pass-away,pass away,pass away,phrase,,,,1,31
 OD0858,2,w:take-time,take time,take time,phrase,,,,1,31
 OD0859,2,w:agent,agent,agent,word,,/ˈeɪdʒənt/,/ˈeɪdʒənt/,9,30
 OD0860,2,w:come-to-do-sth,come to do sth,come to do something,phrase,,,,6,30
-OD0861,2,w:documentary,documentary,documentary,word,,/ˌdɒkjʊˈmentri/,/ˌdɑːkjəˈmentəri/,6,30
+OD0861,2,w:documentary,documentary,documentary,word,,/ˌdɒkjuˈmentri/,/ˌdɑːkjuˈmentri/,6,30
 OD0862,2,w:exact,exact,exact,word,,/ɪɡˈzækt/,/ɪɡˈzækt/,5,30
 OD0863,2,w:on-foot,on foot,on foot,phrase,,,,5,30
 OD0864,2,w:at-last,at last,at last,phrase,,,,3,30
@@ -878,7 +878,7 @@ OD0876,2,w:more-and-more,more and more,more and more,phrase,,,,8,29
 OD0877,2,w:beautifully,beautifully,beautifully,word,,/ˈbjuːtɪfəli/,/ˈbjuːtɪfəli/,7,29
 OD0878,2,w:laugh-at,laugh at sb/sth,laugh at somebody,phrase,,,,7,29
 OD0879,2,w:at-a-time,at a time,at a time,phrase,,,,6,29
-OD0880,2,w:breathtaking,breathtaking,breathtaking,word,,/ˈbreθˌteɪkɪŋ/,/ˈbreθˌteɪkɪŋ/,5,29
+OD0880,2,w:breathtaking,breathtaking,breathtaking,word,,/ˈbreθteɪkɪŋ/,/ˈbreθteɪkɪŋ/,5,29
 OD0881,2,w:for-a-while,for a while,for a while,phrase,,,,5,29
 OD0882,2,w:prediction,prediction,prediction,word,,/prɪˈdɪkʃən/,/prɪˈdɪkʃən/,5,29
 OD0883,2,w:take-away,take (sb/sth) away,take something away,phrase,,,,5,29
@@ -899,7 +899,7 @@ OD0897,2,w:leave-behind,leave behind,leave behind,phrase,,,,2,29
 OD0898,2,w:patiently,patiently,patiently,word,,/ˈpeɪʃəntli/,/ˈpeɪʃəntli/,2,29
 OD0899,2,w:beg,beg,beg,word,,/beɡ/,/beɡ/,1,29
 OD0900,2,w:date-back,date back,date back,phrase,,,,1,29
-OD0901,2,w:guardian,guardian,guardian,word,,/ˈɡɑːdɪən/,/ˈɡɑːrdiən/,1,29
+OD0901,2,w:guardian,guardian,guardian,word,,/ˈɡɑːdiən/,/ˈɡɑːrdiən/,1,29
 OD0902,2,w:hesitation,hesitation,hesitation,word,,/ˌhezɪˈteɪʃən/,/ˌhezɪˈteɪʃən/,1,29
 OD0903,2,w:nervously,nervously,nervously,word,,/ˈnɜːvəsli/,/ˈnɜːrvəsli/,1,29
 OD0904,2,w:ongoing,ongoing,ongoing,word,,/ˈɒnɡəʊɪŋ/,/ˈɑːnɡoʊɪŋ/,1,29
@@ -908,7 +908,7 @@ OD0906,2,w:reach-out,reach out,reach out,phrase,,,,1,29
 OD0907,2,w:refine,refine,refine,word,,/rɪˈfaɪn/,/rɪˈfaɪn/,1,29
 OD0908,2,w:yell,yell,yell,word,,/jel/,/jel/,1,29
 OD0909,2,w:eco-friendly,eco-friendly,eco-friendly,word,,/ˌiːkəʊ ˈfrendli/,/ˌiːkoʊ ˈfrendli/,8,28
-OD0910,2,w:sunset,sunset,sunset,word,,/ˈsʌnˌset/,/ˈsʌnˌset/,8,28
+OD0910,2,w:sunset,sunset,sunset,word,,/ˈsʌnset/,/ˈsʌnset/,8,28
 OD0911,2,w:turn-sth-around,turn sth around,turn something around,phrase,,,,8,28
 OD0912,2,w:unpleasant,unpleasant,unpleasant,word,,/ˌʌnˈplezənt/,/ˌʌnˈplezənt/,6,28
 OD0913,2,w:out-there,out there,out there,phrase,,,,5,28
@@ -970,7 +970,7 @@ OD0968,2,w:go-over,go over,go over,phrase,,,,3,27
 OD0969,2,w:grassland,grassland,grassland,word,,/ˈɡrɑːslænd/,/ˈɡræslænd/,3,27
 OD0970,2,w:make-use-of,make use of,make use of,phrase,,,,3,27
 OD0971,2,w:me-too,me too,me too,phrase,,,,3,27
-OD0972,2,w:minimize,minimize,minimize,word,,/ˈmɪnɪmaɪz/,/ˈmɪnɪˌmaɪz/,3,27
+OD0972,2,w:minimize,minimize,minimize,word,,/ˈmɪnɪmaɪz/,/ˈmɪnɪmaɪz/,3,27
 OD0973,2,w:acceptable,acceptable,acceptable,word,,/əkˈseptəbəl/,/əkˈseptəbəl/,2,27
 OD0974,2,w:along-the-way,along the way,along the way,phrase,,,,2,27
 OD0975,2,w:build-on,build on sth,build on something,phrase,,,,2,27
@@ -981,7 +981,7 @@ OD0979,2,w:outperform,outperform,outperform,word,,/ˌaʊtpəˈfɔːm/,/ˌaʊtpə
 OD0980,2,w:specifically,specifically,specifically,word,,/spəˈsɪfɪkli/,/spəˈsɪfɪkli/,2,27
 OD0981,2,w:worth-it,worth it,worth it,phrase,,,,2,27
 OD0982,2,w:correctly,correctly,correctly,word,,/kəˈrektli/,/kəˈrektli/,1,27
-OD0983,2,w:generosity,generosity,generosity,word,,/ˌdʒenəˈrɒsɪti/,/ˌdʒenəˈrɑːsəti/,1,27
+OD0983,2,w:generosity,generosity,generosity,word,,/ˌdʒenəˈrɒsəti/,/ˌdʒenəˈrɑːsəti/,1,27
 OD0984,2,w:healthcare,healthcare,healthcare,word,,/ˈhelθkeə/,/ˈhelθker/,1,27
 OD0985,2,w:long-for,long for sb/sth,long for something,phrase,,,,1,27
 OD0986,2,w:reach-for-sth,reach for sth,reach for something,phrase,,,,1,27
@@ -990,7 +990,7 @@ OD0988,2,w:trash,trash,trash,word,,/træʃ/,/træʃ/,1,27
 OD0989,2,w:put-down,put (sb/sth) down,put something down,phrase,,,,8,26
 OD0990,2,w:on-average,on average,on average,phrase,,,,7,26
 OD0991,2,w:take-a-walk,take a walk,take a walk,phrase,,,,7,26
-OD0992,2,w:historian,historian,historian,word,,/hɪˈstɔːrɪən/,/hɪˈstɔːriən/,6,26
+OD0992,2,w:historian,historian,historian,word,,/hɪˈstɔːriən/,/hɪˈstɔːriən/,6,26
 OD0993,2,w:make-of,make of,make of,phrase,,,,6,26
 OD0994,2,w:sidewalk,sidewalk,sidewalk,word,,/ˈsaɪdwɔːk/,/ˈsaɪdwɔːk/,6,26
 OD0995,2,w:biologist,biologist,biologist,word,,/baɪˈɒlədʒɪst/,/baɪˈɑːlədʒɪst/,5,26
@@ -1002,7 +1002,7 @@ OD1000,2,w:get-off,get off,get off,phrase,,,,4,26
 OD1001,2,w:grace,grace,grace,word,,/ɡreɪs/,/ɡreɪs/,4,26
 OD1002,2,w:in-addition,in addition,in addition,phrase,,,,4,26
 OD1003,2,w:renewable,renewable,renewable,word,,/rɪˈnjuːəbəl/,/rɪˈnuːəbəl/,4,26
-OD1004,2,w:adventurous,adventurous,adventurous,word,,/ædˈventʃərəs/,/ædˈventʃərəs/,3,26
+OD1004,2,w:adventurous,adventurous,adventurous,word,,/ədˈventʃərəs/,/ədˈventʃərəs/,3,26
 OD1005,2,w:at-once,at once,at once,phrase,,,,3,26
 OD1006,2,w:draw-attention,draw attention (to sb/sth),draw attention to something,phrase,,,,3,26
 OD1007,2,w:halfway,halfway,halfway,word,,/hɑːfˈweɪ/,/ˌhæfˈweɪ/,3,26
@@ -1010,7 +1010,7 @@ OD1008,2,w:honesty,honesty,honesty,word,,/ˈɒnəsti/,/ˈɑːnəsti/,3,26
 OD1009,2,w:install,install,install,word,,/ɪnˈstɔːl/,/ɪnˈstɔːl/,3,26
 OD1010,2,w:look-into,look into sth,look into something,phrase,,,,3,26
 OD1011,2,w:protective,protective,protective,word,,/prəˈtektɪv/,/prəˈtektɪv/,3,26
-OD1012,2,w:teammate,teammate,teammate,word,,/ˈtiːmˌmeɪt/,/ˈtiːmˌmeɪt/,3,26
+OD1012,2,w:teammate,teammate,teammate,word,,/ˈtiːmmeɪt/,/ˈtiːmmeɪt/,3,26
 OD1013,2,w:adjustment,adjustment,adjustment,word,,/əˈdʒʌstmənt/,/əˈdʒʌstmənt/,2,26
 OD1014,2,w:consideration,consideration,consideration,word,,/kənˌsɪdəˈreɪʃən/,/kənˌsɪdəˈreɪʃən/,2,26
 OD1015,2,w:critically,critically,critically,word,,/ˈkrɪtɪkəli/,/ˈkrɪtɪkəli/,2,26
@@ -1038,12 +1038,12 @@ OD1036,2,w:get-lost,get lost,get lost,phrase,,,,4,25
 OD1037,2,w:hurry-up,hurry up,hurry up,phrase,,,,4,25
 OD1038,2,w:mechanical,mechanical,mechanical,word,,/məˈkænɪkəl/,/məˈkænəkəl/,4,25
 OD1039,2,w:sightseeing,sightseeing,sightseeing,word,,/ˈsaɪtsiːɪŋ/,/ˈsaɪtsiːɪŋ/,4,25
-OD1040,2,w:breakdown,breakdown,breakdown,word,,/ˈbreɪkdaʊn/,/ˈbreɪkˌdaʊn/,3,25
+OD1040,2,w:breakdown,breakdown,breakdown,word,,/ˈbreɪkdaʊn/,/ˈbreɪkdaʊn/,3,25
 OD1041,2,w:depart,depart,depart,word,,/dɪˈpɑːt/,/dɪˈpɑːrt/,3,25
 OD1042,2,w:developer,developer,developer,word,,/dɪˈveləpə/,/dɪˈveləpər/,3,25
 OD1043,2,w:far-away,far away,far away,phrase,,,,3,25
 OD1044,2,w:isnt-it,isn't it,isn't it,phrase,,,,3,25
-OD1045,2,w:masterpiece,masterpiece,masterpiece,word,,/ˈmɑːstəˌpiːs/,/ˈmæstərˌpiːs/,3,25
+OD1045,2,w:masterpiece,masterpiece,masterpiece,word,,/ˈmɑːstəpiːs/,/ˈmæstərpiːs/,3,25
 OD1046,2,w:outing,outing,outing,word,,/ˈaʊtɪŋ/,/ˈaʊtɪŋ/,3,25
 OD1047,2,w:regional,regional,regional,word,,/ˈriːdʒənəl/,/ˈriːdʒənəl/,3,25
 OD1048,2,w:rewrite,rewrite,rewrite,word,,/ˌriːˈraɪt/,/ˌriːˈraɪt/,3,25
@@ -1062,7 +1062,7 @@ OD1060,2,w:behavioural,behavioural,behavioural,word,,/bɪˈheɪvjərəl/,/bɪˈh
 OD1061,2,w:cutting-edge,cutting edge,cutting edge,phrase,,,,1,25
 OD1062,2,w:distribute,distribute,distribute,word,,/dɪˈstrɪbjuːt/,/dɪˈstrɪbjuːt/,1,25
 OD1063,2,w:follower,follower,follower,word,,/ˈfɒləʊə/,/ˈfɑːloʊər/,1,25
-OD1064,2,w:functional,functional,functional,word,,/ˈfʌŋktʃənəl/,/ˈfʌŋktʃənəl/,1,25
+OD1064,2,w:functional,functional,functional,word,,/ˈfʌŋkʃənəl/,/ˈfʌŋkʃənəl/,1,25
 OD1065,2,w:in-contrast,in contrast,in contrast,phrase,,,,1,25
 OD1066,2,w:intentional,intentional,intentional,word,,/ɪnˈtenʃənəl/,/ɪnˈtenʃənəl/,1,25
 OD1067,2,w:major-in,major in sth,major in something,phrase,,,,1,25
@@ -1072,11 +1072,11 @@ OD1070,2,w:problem-solving,problem-solving,problem-solving,word,,/ˈprɒbləm s�
 OD1071,2,w:rid,rid,rid,word,,/rɪd/,/rɪd/,1,25
 OD1072,2,w:uncertainty,uncertainty,uncertainty,word,,/ʌnˈsɜːtənti/,/ʌnˈsɜːrtənti/,1,25
 OD1073,2,w:indoors,indoors,indoors,word,,/ɪnˈdɔːz/,/ɪnˈdɔːrz/,7,24
-OD1074,2,w:intensity,intensity,intensity,word,,/ɪnˈtensɪti/,/ɪnˈtensɪti/,6,24
+OD1074,2,w:intensity,intensity,intensity,word,,/ɪnˈtensəti/,/ɪnˈtensəti/,6,24
 OD1075,2,w:mentally,mentally,mentally,word,,/ˈmentəli/,/ˈmentəli/,6,24
 OD1076,2,w:conserve,conserve,conserve,word,,/kənˈsɜːv/,/kənˈsɜːrv/,5,24
 OD1077,2,w:dioxide,dioxide,dioxide,word,,/daɪˈɒksaɪd/,/daɪˈɑːksaɪd/,5,24
-OD1078,2,w:reschedule,reschedule,reschedule,word,,/riːˈʃedjuːl/,/riːˈskedʒʊl/,5,24
+OD1078,2,w:reschedule,reschedule,reschedule,word,,/ˌriːˈʃedjuːl/,/ˌriːˈskedʒuːl/,5,24
 OD1079,2,w:cooperative,cooperative,cooperative,word,,/kəʊˈɒpərətɪv/,/koʊˈɑːpərətɪv/,4,24
 OD1080,2,w:go-up,go up,go up,phrase,,,,4,24
 OD1081,2,w:no-way,no way,no way,phrase,,,,4,24
@@ -1109,7 +1109,7 @@ OD1107,2,w:confirmation,confirmation,confirmation,word,,/ˌkɒnfəˈmeɪʃən/,/
 OD1108,2,w:in-time,in time,in time,phrase,,,,1,24
 OD1109,2,w:keep-up,keep up,keep up,phrase,,,,1,24
 OD1110,2,w:loudly,loudly,loudly,word,,/ˈlaʊdli/,/ˈlaʊdli/,1,24
-OD1111,2,w:pathway,pathway,pathway,word,,/ˈpɑːθˌweɪ/,/ˈpæθˌweɪ/,1,24
+OD1111,2,w:pathway,pathway,pathway,word,,/ˈpɑːθweɪ/,/ˈpæθweɪ/,1,24
 OD1112,2,w:publication,publication,publication,word,,/ˌpʌblɪˈkeɪʃən/,/ˌpʌblɪˈkeɪʃən/,1,24
 OD1113,2,w:reuse,reuse,reuse,word,动词,/riːˈjuːz/,/riːˈjuːz/,1,24
 OD1114,2,w:reuse,reuse,reuse,word,名词,/riːˈjuːs/,/riːˈjuːs/,1,24
@@ -1121,7 +1121,7 @@ OD1119,2,w:tightly,tightly,tightly,word,,/ˈtaɪtli/,/ˈtaɪtli/,1,24
 OD1120,2,w:tutor,tutor,tutor,word,,/ˈtjuːtə/,/ˈtuːtər/,1,24
 OD1121,2,w:waiter,waiter,waiter,word,,/ˈweɪtə/,/ˈweɪtər/,8,23
 OD1122,2,w:carbon-dioxide,carbon dioxide,carbon dioxide,phrase,,,,5,23
-OD1123,2,w:hallway,hallway,hallway,word,,/ˈhɔːlweɪ/,/ˈhɔːlˌweɪ/,5,23
+OD1123,2,w:hallway,hallway,hallway,word,,/ˈhɔːlweɪ/,/ˈhɔːlweɪ/,5,23
 OD1124,2,w:middle-school,middle school,middle school,phrase,,,,5,23
 OD1125,2,w:not-at-all,not at all,not at all,phrase,,,,4,23
 OD1126,2,w:poorly,poorly,poorly,word,,/ˈpɔːli/,/ˈpʊrli/,4,23
@@ -1131,7 +1131,7 @@ OD1129,2,w:leftover,leftover,leftover,word,,/ˈleftəʊvə/,/ˈleftoʊvər/,3,23
 OD1130,2,w:make-it-to,make it to,make it to,phrase,,,,3,23
 OD1131,2,w:partly,partly,partly,word,,/ˈpɑːtli/,/ˈpɑːrtli/,3,23
 OD1132,2,w:something-else,something else,something else,phrase,,,,3,23
-OD1133,2,w:availability,availability,availability,word,,/əˌveɪləˈbɪlɪti/,/əˌveɪləˈbɪlɪti/,2,23
+OD1133,2,w:availability,availability,availability,word,,/əˌveɪləˈbɪləti/,/əˌveɪləˈbɪləti/,2,23
 OD1134,2,w:critical-thinking,critical thinking,critical thinking,phrase,,,,2,23
 OD1135,2,w:disagree,disagree,disagree,word,,/ˌdɪsəˈɡriː/,/ˌdɪsəˈɡriː/,2,23
 OD1136,2,w:edition,edition,edition,word,,/ɪˈdɪʃən/,/ɪˈdɪʃən/,2,23
@@ -1143,7 +1143,7 @@ OD1141,2,w:timely,timely,timely,word,,/ˈtaɪmli/,/ˈtaɪmli/,2,23
 OD1142,2,w:tiredness,tiredness,tiredness,word,,/ˈtaɪədnəs/,/ˈtaɪərdnəs/,2,23
 OD1143,2,w:unavoidable,unavoidable,unavoidable,word,,/ˌʌnəˈvɔɪdəbəl/,/ˌʌnəˈvɔɪdəbəl/,2,23
 OD1144,2,w:unsure,unsure,unsure,word,,/ˌʌnˈʃʊə/,/ˌʌnˈʃʊr/,2,23
-OD1145,2,w:consequently,consequently,consequently,word,,/ˈkɒnsɪˌkwentli/,/ˈkɑːnsɪˌkwentli/,1,23
+OD1145,2,w:consequently,consequently,consequently,word,,/ˈkɒnsɪkwəntli/,/ˈkɑːnsəkwentli/,1,23
 OD1146,2,w:give-back,give back,give back,phrase,,,,1,23
 OD1147,2,w:hardworking,hardworking,hardworking,word,,/ˌhɑːdˈwɜːkɪŋ/,/ˌhɑːrdˈwɜːrkɪŋ/,1,23
 OD1148,2,w:involvement,involvement,involvement,word,,/ɪnˈvɒlvmənt/,/ɪnˈvɑːlvmənt/,1,23
@@ -1152,7 +1152,7 @@ OD1150,2,w:nerve,nerve,nerve,word,,/nɜːv/,/nɜːrv/,1,23
 OD1151,2,w:on-sale,on sale,on sale,phrase,,,,1,23
 OD1152,2,w:remark,remark,remark,word,,/rɪˈmɑːk/,/rɪˈmɑːrk/,1,23
 OD1153,2,w:reunion,reunion,reunion,word,,/riːˈjuːnjən/,/riːˈjuːnjən/,1,23
-OD1154,2,w:specialize,specialize,specialize,word,,/ˈspeʃəˌlaɪz/,/ˈspeʃəˌlaɪz/,1,23
+OD1154,2,w:specialize,specialize,specialize,word,,/ˈspeʃəlaɪz/,/ˈspeʃəlaɪz/,1,23
 OD1155,2,w:thoroughly,thoroughly,thoroughly,word,,/ˈθʌrəli/,/ˈθɜːroʊli/,1,23
 OD1156,2,w:audio,audio,audio,word,,/ˈɔːdiəʊ/,/ˈɔːdioʊ/,8,22
 OD1157,2,w:publisher,publisher,publisher,word,,/ˈpʌblɪʃə/,/ˈpʌblɪʃər/,8,22
@@ -1192,7 +1192,7 @@ OD1190,2,w:wisely,wisely,wisely,word,,/ˈwaɪzli/,/ˈwaɪzli/,2,22
 OD1191,2,w:yours-sincerely,yours sincerely,yours sincerely,phrase,,,,2,22
 OD1192,2,w:adaptable,adaptable,adaptable,word,,/əˈdæptəbəl/,/əˈdæptəbəl/,1,22
 OD1193,2,w:as-usual,as usual,as usual,phrase,,,,1,22
-OD1194,2,w:driveway,driveway,driveway,word,,/ˈdraɪvˌweɪ/,/ˈdraɪvˌweɪ/,1,22
+OD1194,2,w:driveway,driveway,driveway,word,,/ˈdraɪvweɪ/,/ˈdraɪvweɪ/,1,22
 OD1195,2,w:evaluation,evaluation,evaluation,word,,/ɪˌvæljuˈeɪʃən/,/ɪˌvæljuˈeɪʃən/,1,22
 OD1196,2,w:experimental,experimental,experimental,word,,/ɪkˌsperɪˈmentəl/,/ɪkˌsperɪˈmentəl/,1,22
 OD1197,2,w:implication,implication,implication,word,,/ˌɪmpləˈkeɪʃən/,/ˌɪmpləˈkeɪʃən/,1,22
@@ -1200,8 +1200,8 @@ OD1198,2,w:manageable,manageable,manageable,word,,/ˈmænɪdʒəbəl/,/ˈmænəd
 OD1199,2,w:nationwide,nationwide,nationwide,word,,/ˌneɪʃənˈwaɪd/,/ˌneɪʃənˈwaɪd/,1,22
 OD1200,2,w:next-door,next door,next door,phrase,,,,1,22
 OD1201,2,w:overly,overly,overly,word,,/ˈəʊvəli/,/ˈoʊvərli/,1,22
-OD1202,2,w:regulate,regulate,regulate,word,,/ˈreɡjəleɪt/,/ˈreɡjəleɪt/,1,22
-OD1203,2,w:resilience,resilience,resilience,word,,/rɪˈzɪlɪəns/,/rɪˈzɪlɪəns/,1,22
+OD1202,2,w:regulate,regulate,regulate,word,,/ˈreɡjuleɪt/,/ˈreɡjuleɪt/,1,22
+OD1203,2,w:resilience,resilience,resilience,word,,/rɪˈzɪliəns/,/rɪˈzɪliəns/,1,22
 OD1204,2,w:solo,solo,solo,word,,/ˈsəʊləʊ/,/ˈsoʊloʊ/,1,22
 OD1205,2,w:spin,spin,spin,word,,/spɪn/,/spɪn/,1,22
 OD1206,2,w:step-by-step,step by step,step by step,phrase,,,,1,22
@@ -1216,17 +1216,17 @@ OD1214,2,w:disadvantage,disadvantage,disadvantage,word,,/ˌdɪsədˈvɑːntɪdʒ
 OD1215,2,w:outside-of,outside of,outside of,phrase,,,,4,21
 OD1216,2,w:apart-from,apart from,apart from,phrase,,,,3,21
 OD1217,2,w:comfort-zone,comfort zone,comfort zone,phrase,,,,3,21
-OD1218,2,w:hardship,hardship,hardship,word,,/ˈhɑːdˌʃɪp/,/ˈhɑːrdˌʃɪp/,3,21
+OD1218,2,w:hardship,hardship,hardship,word,,/ˈhɑːdʃɪp/,/ˈhɑːrdʃɪp/,3,21
 OD1219,2,w:just-because,just because,just because,phrase,,,,3,21
 OD1220,2,w:repetition,repetition,repetition,word,,/ˌrepəˈtɪʃən/,/ˌrepəˈtɪʃən/,3,21
 OD1221,2,w:signature,signature,signature,word,,/ˈsɪɡnətʃə/,/ˈsɪɡnətʃər/,3,21
-OD1222,2,w:authentic,authentic,authentic,word,,/ɒˈθentɪk/,/ɔːˈθentɪk/,2,21
+OD1222,2,w:authentic,authentic,authentic,word,,/ɔːˈθentɪk/,/ɔːˈθentɪk/,2,21
 OD1223,2,w:dash,dash,dash,word,,/dæʃ/,/dæʃ/,2,21
 OD1224,2,w:interviewer,interviewer,interviewer,word,,/ˈɪntəvjuːə/,/ˈɪntərvjuːər/,2,21
 OD1225,2,w:put-off,put (sb/sth) off,put something off,phrase,,,,2,21
 OD1226,2,w:relaxation,relaxation,relaxation,word,,/ˌriːlækˈseɪʃən/,/ˌriːlækˈseɪʃən/,2,21
 OD1227,2,w:silently,silently,silently,word,,/ˈsaɪləntli/,/ˈsaɪləntli/,2,21
-OD1228,2,w:summarize,summarize,summarize,word,,/ˈsʌməˌraɪz/,/ˈsʌməˌraɪz/,2,21
+OD1228,2,w:summarize,summarize,summarize,word,,/ˈsʌməraɪz/,/ˈsʌməraɪz/,2,21
 OD1229,2,w:translation,translation,translation,word,,/trænzˈleɪʃən/,/trænzˈleɪʃən/,2,21
 OD1230,2,w:brighten,brighten,brighten,word,,/ˈbraɪtən/,/ˈbraɪtən/,1,21
 OD1231,2,w:calculation,calculation,calculation,word,,/ˌkælkjəˈleɪʃən/,/ˌkælkjəˈleɪʃən/,1,21
@@ -1236,7 +1236,7 @@ OD1234,2,w:evolutionary,evolutionary,evolutionary,word,,/ˌiːvəˈluːʃənri/,
 OD1235,2,w:excellence,excellence,excellence,word,,/ˈeksələns/,/ˈeksələns/,1,21
 OD1236,2,w:get-ready,get ready,get ready,phrase,,,,1,21
 OD1237,2,w:interpretation,interpretation,interpretation,word,,/ɪnˌtɜːprəˈteɪʃən/,/ɪnˌtɜːrprəˈteɪʃən/,1,21
-OD1238,2,w:mobility,mobility,mobility,word,,/məˈbɪlɪti/,/moʊˈbɪlɪti/,1,21
+OD1238,2,w:mobility,mobility,mobility,word,,/məˈbɪləti/,/moʊˈbɪləti/,1,21
 OD1239,2,w:nothing-but,nothing but,nothing but,phrase,,,,1,21
 OD1240,2,w:occasional,occasional,occasional,word,,/əˈkeɪʒənəl/,/əˈkeɪʒənəl/,1,21
 OD1241,2,w:pass-through,pass through,pass through,phrase,,,,1,21
@@ -1260,7 +1260,7 @@ OD1258,2,w:at-the-moment,at the moment,at the moment,phrase,,,,4,20
 OD1259,2,w:cut-down,cut (sth) down,cut something down,phrase,,,,4,20
 OD1260,2,w:explorer,explorer,explorer,word,,/ɪkˈsplɔːrə/,/ɪkˈsplɔːrər/,4,20
 OD1261,2,w:get-back-to,get back to sb/sth,get back to somebody,phrase,,,,4,20
-OD1262,2,w:old-fashioned,old-fashioned,old-fashioned,word,,/əʊldˈfæʃənd/,/oʊldˈfæʃənd/,4,20
+OD1262,2,w:old-fashioned,old-fashioned,old-fashioned,word,,/ˌəʊld ˈfæʃənd/,/ˌoʊld ˈfæʃənd/,4,20
 OD1263,2,w:set-out,set out,set out,phrase,,,,4,20
 OD1264,2,w:sympathetic,sympathetic,sympathetic,word,,/ˌsɪmpəˈθetɪk/,/ˌsɪmpəˈθetɪk/,4,20
 OD1265,2,w:tolerant,tolerant,tolerant,word,,/ˈtɒlərənt/,/ˈtɑːlərənt/,4,20
@@ -1281,7 +1281,7 @@ OD1279,2,w:organism,organism,organism,word,,/ˈɔːɡənɪzəm/,/ˈɔːrɡənɪz
 OD1280,2,w:remarkably,remarkably,remarkably,word,,/rɪˈmɑːkəbli/,/rɪˈmɑːrkəbli/,2,20
 OD1281,2,w:slight,slight,slight,word,,/slaɪt/,/slaɪt/,2,20
 OD1282,2,w:take-back,take (sb/sth) back,take something back,phrase,,,,2,20
-OD1283,2,w:visualize,visualize,visualize,word,,/ˈvɪʒʊəlaɪz/,/ˈvɪʒuəˌlaɪz/,2,20
+OD1283,2,w:visualize,visualize,visualize,word,,/ˈvɪʒuəlaɪz/,/ˈvɪʒuəlaɪz/,2,20
 OD1284,2,w:with-the-help-of,with the help of,with the help of,phrase,,,,2,20
 OD1285,2,w:workload,workload,workload,word,,/ˈwɜːkləʊd/,/ˈwɜːrkloʊd/,2,20
 OD1286,2,w:boom,boom,boom,word,,/buːm/,/buːm/,1,20
@@ -1310,7 +1310,7 @@ OD1308,2,w:cleaner,cleaner,cleaner,word,,/ˈkliːnə/,/ˈkliːnər/,4,19
 OD1309,2,w:get-out-of,get out of sth,get out of something,phrase,,,,4,19
 OD1310,2,w:seller,seller,seller,word,,/ˈselə/,/ˈselər/,4,19
 OD1311,2,w:um,um,um,word,,/ʌm/,/ʌm/,4,19
-OD1312,2,w:accelerate,accelerate,accelerate,word,,/əkˈseləˌreɪt/,/ɪkˈseləˌreɪt/,3,19
+OD1312,2,w:accelerate,accelerate,accelerate,word,,/əkˈseləreɪt/,/əkˈseləreɪt/,3,19
 OD1313,2,w:high-tech,high-tech,high-tech,word,,/ˌhaɪ ˈtek/,/ˌhaɪ ˈtek/,3,19
 OD1314,2,w:ineffective,ineffective,ineffective,word,,/ˌɪnɪˈfektɪv/,/ˌɪnɪˈfektɪv/,3,19
 OD1315,2,w:on-earth,on earth,on earth,phrase,,,,3,19
@@ -1323,7 +1323,7 @@ OD1321,2,w:confidently,confidently,confidently,word,,/ˈkɒnfɪdəntli/,/ˈkɑː
 OD1322,2,w:dirt,dirt,dirt,word,,/dɜːt/,/dɜːrt/,2,19
 OD1323,2,w:dusty,dusty,dusty,word,,/ˈdʌsti/,/ˈdʌsti/,2,19
 OD1324,2,w:embarrass,embarrass,embarrass,word,,/ɪmˈbærəs/,/ɪmˈbærəs/,2,19
-OD1325,2,w:firsthand,firsthand,firsthand,word,,/ˈfɜːstˌhænd/,/ˈfɜːrstˌhænd/,2,19
+OD1325,2,w:firsthand,firsthand,firsthand,word,,/ˈfɜːsthænd/,/ˈfɜːrsthænd/,2,19
 OD1326,2,w:freshman,freshman,freshman,word,,/ˈfreʃmən/,/ˈfreʃmən/,2,19
 OD1327,2,w:have-to-do-with-sth,have to do with sth,have to do with something,phrase,,,,2,19
 OD1328,2,w:in-the-first-place,in the first place,in the first place,phrase,,,,2,19
@@ -1338,11 +1338,11 @@ OD1336,2,w:compound,compound,compound,word,,/ˈkɒmpaʊnd/,/ˈkɑːmpaʊnd/,1,19
 OD1337,2,w:cope,cope,cope,word,,/kəʊp/,/koʊp/,1,19
 OD1338,2,w:ecologist,ecologist,ecologist,word,,/iˈkɒlədʒɪst/,/iˈkɑːlədʒɪst/,1,19
 OD1339,2,w:good-luck,good luck,good luck,phrase,,,,1,19
-OD1340,2,w:handmade,handmade,handmade,word,,/ˈhændˌmeɪd/,/ˈhændˌmeɪd/,1,19
+OD1340,2,w:handmade,handmade,handmade,word,,/ˈhændmeɪd/,/ˈhændmeɪd/,1,19
 OD1341,2,w:likelihood,likelihood,likelihood,word,,/ˈlaɪkliːhʊd/,/ˈlaɪkliːhʊd/,1,19
 OD1342,2,w:make-friends,make friends,make friends,phrase,,,,1,19
 OD1343,2,w:make-ones-way,make one's way,make one's way,phrase,,,,1,19
-OD1344,2,w:sensitivity,sensitivity,sensitivity,word,,/ˌsensɪˈtɪvɪti/,/ˌsensəˈtɪvəti/,1,19
+OD1344,2,w:sensitivity,sensitivity,sensitivity,word,,/ˌsensɪˈtɪvəti/,/ˌsensəˈtɪvəti/,1,19
 OD1345,2,w:stick-with,stick with sb/sth,stick with something,phrase,,,,1,19
 OD1346,2,w:uneven,uneven,uneven,word,,/ˌʌnˈiːvən/,/ˌʌnˈiːvən/,1,19
 OD1347,2,w:villager,villager,villager,word,,/ˈvɪlɪdʒə/,/ˈvɪlɪdʒər/,1,19
@@ -1377,7 +1377,7 @@ OD1375,2,w:take-notes,take notes,take notes,phrase,,,,2,18
 OD1376,2,w:time-consuming,time-consuming,time-consuming,word,,/ˈtaɪm kənsjuːmɪŋ/,/ˈtaɪm kənsuːmɪŋ/,2,18
 OD1377,2,w:understandable,understandable,understandable,word,,/ˌʌndəˈstændəbəl/,/ˌʌndərˈstændəbəl/,2,18
 OD1378,2,w:awaken,awaken,awaken,word,,/əˈweɪkən/,/əˈweɪkən/,1,18
-OD1379,2,w:classify,classify,classify,word,,/ˈklæsɪfaɪ/,/ˈklæsəˌfaɪ/,1,18
+OD1379,2,w:classify,classify,classify,word,,/ˈklæsɪfaɪ/,/ˈklæsəfaɪ/,1,18
 OD1380,2,w:co-author,co-author,co-author,word,,/ˈkəʊ ɔːθə/,/ˈkoʊ ɔːθər/,1,18
 OD1381,2,w:collector,collector,collector,word,,/kəˈlektə/,/kəˈlektər/,1,18
 OD1382,2,w:cut-through,cut through sth,cut through something,phrase,,,,1,18
@@ -1388,7 +1388,7 @@ OD1386,2,w:hand-over,hand (sb/sth) over,hand something over,phrase,,,,1,18
 OD1387,2,w:heart-rate,heart rate,heart rate,phrase,,,,1,18
 OD1388,2,w:hormone,hormone,hormone,word,,/ˈhɔːməʊn/,/ˈhɔːrmoʊn/,1,18
 OD1389,2,w:illustration,illustration,illustration,word,,/ˌɪləˈstreɪʃən/,/ˌɪləˈstreɪʃən/,1,18
-OD1390,2,w:legendary,legendary,legendary,word,,/ˈledʒəndri/,/ˈledʒənˌderi/,1,18
+OD1390,2,w:legendary,legendary,legendary,word,,/ˈledʒəndəri/,/ˈledʒənderi/,1,18
 OD1391,2,w:make-an-effort,make an effort,make an effort,phrase,,,,1,18
 OD1392,2,w:perfection,perfection,perfection,word,,/pəˈfekʃən/,/pərˈfekʃən/,1,18
 OD1393,2,w:positively,positively,positively,word,,/ˈpɒzətɪvli/,/ˈpɑːzətɪvli/,1,18
@@ -1399,7 +1399,7 @@ OD1397,2,w:reclaim,reclaim,reclaim,word,,/rɪˈkleɪm/,/rɪˈkleɪm/,1,18
 OD1398,2,w:shiny,shiny,shiny,word,,/ˈʃaɪni/,/ˈʃaɪni/,1,18
 OD1399,2,w:subtle,subtle,subtle,word,,/ˈsʌtəl/,/ˈsʌtəl/,1,18
 OD1400,2,w:take-your-time,take your time,take your time,phrase,,,,1,18
-OD1401,2,w:timeline,timeline,timeline,word,,/ˈtaɪmˌlaɪn/,/ˈtaɪmˌlaɪn/,1,18
+OD1401,2,w:timeline,timeline,timeline,word,,/ˈtaɪmlaɪn/,/ˈtaɪmlaɪn/,1,18
 OD1402,2,w:unaware,unaware,unaware,word,,/ˌʌnəˈweə/,/ˌʌnəˈwer/,1,18
 OD1403,2,w:underlying,underlying,underlying,word,,/ˌʌndəˈlaɪɪŋ/,/ˌʌndərˈlaɪɪŋ/,1,18
 OD1404,2,w:unused,unused,unused,word,,/ʌnˈjuːzd/,/ʌnˈjuːzd/,1,18
@@ -1412,7 +1412,7 @@ OD1410,2,w:get-used-to,get used to,get used to,phrase,,,,6,17
 OD1411,2,w:forth,forth,forth,word,,/fɔːθ/,/fɔːrθ/,5,17
 OD1412,2,w:have-a-good-time,have a good time,have a good time,phrase,,,,5,17
 OD1413,2,w:oak,oak,oak,word,,/əʊk/,/oʊk/,5,17
-OD1414,2,w:roommate,roommate,roommate,word,,/ˈruːˌmeɪt/,/ˈruːˌmeɪt/,5,17
+OD1414,2,w:roommate,roommate,roommate,word,,/ˈruːmmeɪt/,/ˈruːmmeɪt/,5,17
 OD1415,2,w:anytime,anytime,anytime,word,,/ˈenitaɪm/,/ˈenitaɪm/,4,17
 OD1416,2,w:dorm,dorm,dorm,word,,/dɔːm/,/dɔːrm/,4,17
 OD1417,2,w:glow,glow,glow,word,,/ɡləʊ/,/ɡloʊ/,4,17
@@ -1461,7 +1461,7 @@ OD1459,2,w:make-money,make money,make money,phrase,,,,1,17
 OD1460,2,w:speak-of,speak of,speak of,phrase,,,,1,17
 OD1461,2,w:stay-away,stay away,stay away,phrase,,,,1,17
 OD1462,2,w:urgency,urgency,urgency,word,,/ˈɜːdʒənsi/,/ˈɜːrdʒənsi/,1,17
-OD1463,2,w:vitality,vitality,vitality,word,,/vaɪˈtælɪti/,/vaɪˈtælɪti/,1,17
+OD1463,2,w:vitality,vitality,vitality,word,,/vaɪˈtæləti/,/vaɪˈtæləti/,1,17
 OD1464,2,w:wash-over-sb,wash over sb,wash over somebody,phrase,,,,1,17
 OD1465,2,w:interruption,interruption,interruption,word,,/ˌɪntəˈrʌpʃən/,/ˌɪntəˈrʌpʃən/,11,16
 OD1466,2,w:microplastic,microplastic,microplastic,word,,/ˈmaɪkrəʊplæstɪk/,/ˈmaɪkroʊplæstɪk/,10,16
@@ -1485,7 +1485,7 @@ OD1483,2,w:reconsider,reconsider,reconsider,word,,/ˌriːkənˈsɪdə/,/ˌriːk�
 OD1484,2,w:repairman,repairman,repairman,word,,/rɪˈpeəmæn/,/rɪˈpermæn/,3,16
 OD1485,2,w:self-control,self-control,self-control,word,,/ˌself kənˈtrəʊl/,/ˌself kənˈtroʊl/,3,16
 OD1486,2,w:sketch,sketch,sketch,word,,/sketʃ/,/sketʃ/,3,16
-OD1487,2,w:so-called,so-called,so-called,word,,/ˈsəʊˌkɔːld/,/ˈsoʊˌkɔːld/,3,16
+OD1487,2,w:so-called,so-called,so-called,word,,/ˌsəʊ ˈkɔːld/,/ˌsoʊ ˈkɔːld/,3,16
 OD1488,2,w:stop-by,stop by,stop by,phrase,,,,3,16
 OD1489,2,w:tongue,tongue,tongue,word,,/tʌŋ/,/tʌŋ/,3,16
 OD1490,2,w:turn-back,turn (sb/sth) back,turn something back,phrase,,,,3,16
@@ -1494,27 +1494,27 @@ OD1492,2,w:addiction,addiction,addiction,word,,/əˈdɪkʃən/,/əˈdɪkʃən/,2
 OD1493,2,w:boredom,boredom,boredom,word,,/ˈbɔːdəm/,/ˈbɔːrdəm/,2,16
 OD1494,2,w:bring-up,bring (sb/sth) up,bring something up,phrase,,,,2,16
 OD1495,2,w:come-alive,come alive,come alive,phrase,,,,2,16
-OD1496,2,w:compromise,compromise,compromise,word,,/ˈkɒmprəˌmaɪz/,/ˈkɑːmprəˌmaɪz/,2,16
+OD1496,2,w:compromise,compromise,compromise,word,,/ˈkɒmprəmaɪz/,/ˈkɑːmprəmaɪz/,2,16
 OD1497,2,w:count-on,count on sb/sth,count on somebody,phrase,,,,2,16
 OD1498,2,w:cut-down-on,cut down on,cut down on,phrase,,,,2,16
 OD1499,2,w:decide-on,decide on sth,decide on something,phrase,,,,2,16
 OD1500,2,w:defensive,defensive,defensive,word,,/dɪˈfensɪv/,/dɪˈfensɪv/,2,16
 OD1501,2,w:detection,detection,detection,word,,/dɪˈtekʃən/,/dɪˈtekʃən/,2,16
-OD1502,2,w:eyesight,eyesight,eyesight,word,,/ˈaɪˌsaɪt/,/ˈaɪˌsaɪt/,2,16
+OD1502,2,w:eyesight,eyesight,eyesight,word,,/ˈaɪsaɪt/,/ˈaɪsaɪt/,2,16
 OD1503,2,w:just-now,just now,just now,phrase,,,,2,16
 OD1504,2,w:keep-track-of,keep track of,keep track of,phrase,,,,2,16
 OD1505,2,w:leave-sb-alone,leave sb/sth alone,leave somebody alone,phrase,,,,2,16
 OD1506,2,w:live-on,live on,live on,phrase,,,,2,16
 OD1507,2,w:look-down,look down,look down,phrase,,,,2,16
 OD1508,2,w:rainfall,rainfall,rainfall,word,,/ˈreɪnfɔːl/,/ˈreɪnfɔːl/,2,16
-OD1509,2,w:realization,realization,realization,word,,/ˌrɪəlaɪˈzeɪʃən/,/ˌriəlɪˈzeɪʃən/,2,16
+OD1509,2,w:realization,realization,realization,word,,/ˌriːəlaɪˈzeɪʃən/,/ˌriːələˈzeɪʃən/,2,16
 OD1510,2,w:rule-out,rule sth out,rule something out,phrase,,,,2,16
 OD1511,2,w:send-out,send (sb/sth) out,send something out,phrase,,,,2,16
 OD1512,2,w:settle-down,settle down,settle down,phrase,,,,2,16
 OD1513,2,w:someday,someday,someday,word,,/ˈsʌmdeɪ/,/ˈsʌmdeɪ/,2,16
 OD1514,2,w:takeout,takeout,takeout,word,,/ˈteɪkaʊt/,/ˈteɪkaʊt/,2,16
 OD1515,2,w:young-adult,young adult,young adult,phrase,,,,2,16
-OD1516,2,w:accommodate,accommodate,accommodate,word,,/əˈkɒməˌdeɪt/,/əˈkɑːməˌdeɪt/,1,16
+OD1516,2,w:accommodate,accommodate,accommodate,word,,/əˈkɒmədeɪt/,/əˈkɑːmədeɪt/,1,16
 OD1517,2,w:build-into,build sth into sth,build something into something,phrase,,,,1,16
 OD1518,2,w:clear-up,clear (sth) up,clear something up,phrase,,,,1,16
 OD1519,2,w:cognition,cognition,cognition,word,,/kɒɡˈnɪʃən/,/kɑːɡˈnɪʃən/,1,16
@@ -1590,7 +1590,7 @@ OD1588,2,w:move-out,move out,move out,phrase,,,,2,15
 OD1589,2,w:nonstop,nonstop,nonstop,word,,/ˌnɒnˈstɒp/,/ˌnɑːnˈstɑːp/,2,15
 OD1590,2,w:not-bad,not bad,not bad,phrase,,,,2,15
 OD1591,2,w:replacement,replacement,replacement,word,,/rɪˈpleɪsmənt/,/rɪˈpleɪsmənt/,2,15
-OD1592,2,w:severity,severity,severity,word,,/sɪˈverɪti/,/səˈverəti/,2,15
+OD1592,2,w:severity,severity,severity,word,,/sɪˈverəti/,/səˈverəti/,2,15
 OD1593,2,w:to-blame,to blame,to blame,phrase,,,,2,15
 OD1594,2,w:virtually,virtually,virtually,word,,/ˈvɜːtʃuəli/,/ˈvɜːrtʃuəli/,2,15
 OD1595,2,w:wearable,wearable,wearable,word,,/ˈweərəbəl/,/ˈwerəbəl/,2,15
@@ -1629,12 +1629,12 @@ OD1627,2,w:goodness,goodness,goodness,word,,/ˈɡʊdnəs/,/ˈɡʊdnəs/,4,14
 OD1628,2,w:kg,kg,kilogram,word,,/ˈkɪləɡræm/,/ˈkɪləɡræm/,4,14
 OD1629,2,w:start-out,start out,start out,phrase,,,,4,14
 OD1630,2,w:astonishing,astonishing,astonishing,word,,/əˈstɒnɪʃɪŋ/,/əˈstɑːnɪʃɪŋ/,3,14
-OD1631,2,w:check-up,check-up,check-up,word,,/ˌtʃek ˈʌp/,/ˌtʃek ˈʌp/,3,14
+OD1631,2,w:check-up,check-up,check-up,word,,/ˈtʃek ʌp/,/ˈtʃek ʌp/,3,14
 OD1632,2,w:interpersonal,interpersonal,interpersonal,word,,/ˌɪntəˈpɜːsənəl/,/ˌɪntərˈpɜːrsənəl/,3,14
 OD1633,2,w:sunflower,sunflower,sunflower,word,,/ˈsʌnflaʊə/,/ˈsʌnflaʊər/,3,14
 OD1634,2,w:abundance,abundance,abundance,word,,/əˈbʌndəns/,/əˈbʌndəns/,2,14
 OD1635,2,w:accordingly,accordingly,accordingly,word,,/əˈkɔːdɪŋli/,/əˈkɔːrdɪŋli/,2,14
-OD1636,2,w:airplane,airplane,airplane,word,,/ˈeəˌpleɪn/,/ˈerˌpleɪn/,2,14
+OD1636,2,w:airplane,airplane,airplane,word,,/ˈeəpleɪn/,/ˈerpleɪn/,2,14
 OD1637,2,w:attendance,attendance,attendance,word,,/əˈtendəns/,/əˈtendəns/,2,14
 OD1638,2,w:cant-help,can't help,can't help,phrase,,,,2,14
 OD1639,2,w:double-check,double-check,double-check,word,,/ˌdʌbəl ˈtʃek/,/ˌdʌbəl ˈtʃek/,2,14
@@ -1650,7 +1650,7 @@ OD1648,2,w:optimism,optimism,optimism,word,,/ˈɒptɪmɪzəm/,/ˈɑːptɪmɪzəm
 OD1649,2,w:popularize,popularize,popularize,word,,/ˈpɒpjələraɪz/,/ˈpɑːpjələraɪz/,2,14
 OD1650,2,w:privilege,privilege,privilege,word,,/ˈprɪvəlɪdʒ/,/ˈprɪvəlɪdʒ/,2,14
 OD1651,2,w:rocky,rocky,rocky,word,,/ˈrɒki/,/ˈrɑːki/,2,14
-OD1652,2,w:rooftop,rooftop,rooftop,word,,/ˈruːfˌtɒp/,/ˈruːfˌtɑːp/,2,14
+OD1652,2,w:rooftop,rooftop,rooftop,word,,/ˈruːftɒp/,/ˈruːftɑːp/,2,14
 OD1653,2,w:stay-on,stay on,stay on,phrase,,,,2,14
 OD1654,2,w:strictly,strictly,strictly,word,,/ˈstrɪktli/,/ˈstrɪktli/,2,14
 OD1655,2,w:to-be-honest,to be honest,to be honest,phrase,,,,2,14
@@ -1661,12 +1661,12 @@ OD1659,2,w:bravery,bravery,bravery,word,,/ˈbreɪvəri/,/ˈbreɪvəri/,1,14
 OD1660,2,w:come-first,come first,come first,phrase,,,,1,14
 OD1661,2,w:come-together,come together,come together,phrase,,,,1,14
 OD1662,2,w:creatively,creatively,creatively,word,,/kriˈeɪtɪvli/,/kriˈeɪtɪvli/,1,14
-OD1663,2,w:dishwasher,dishwasher,dishwasher,word,,/ˈdɪʃˌwɒʃə/,/ˈdɪʃˌwɑːʃər/,1,14
-OD1664,2,w:downside,downside,downside,word,,/ˈdaʊnˌsaɪd/,/ˈdaʊnˌsaɪd/,1,14
+OD1663,2,w:dishwasher,dishwasher,dishwasher,word,,/ˈdɪʃwɒʃə/,/ˈdɪʃwɑːʃər/,1,14
+OD1664,2,w:downside,downside,downside,word,,/ˈdaʊnsaɪd/,/ˈdaʊnsaɪd/,1,14
 OD1665,2,w:even-so,even so,even so,phrase,,,,1,14
 OD1666,2,w:feather,feather,feather,word,,/ˈfeðə/,/ˈfeðər/,1,14
 OD1667,2,w:forum,forum,forum,word,,/ˈfɔːrəm/,/ˈfɔːrəm/,1,14
-OD1668,2,w:genetics,genetics,genetics,word,,/dʒeˈnetɪks/,/dʒeˈnetɪks/,1,14
+OD1668,2,w:genetics,genetics,genetics,word,,/dʒəˈnetɪks/,/dʒəˈnetɪks/,1,14
 OD1669,2,w:helpless,helpless,helpless,word,,/ˈhelpləs/,/ˈhelpləs/,1,14
 OD1670,2,w:immigrant,immigrant,immigrant,word,,/ˈɪmɪɡrənt/,/ˈɪmɪɡrənt/,1,14
 OD1671,2,w:in-response-to,in response to,in response to,phrase,,,,1,14
@@ -1681,7 +1681,7 @@ OD1679,2,w:moderate,moderate,moderate,word,动词,/ˈmɒdəreɪt/,/ˈmɑːdəre�
 OD1680,2,w:moderate,moderate,moderate,word,形容词,/ˈmɒdərət/,/ˈmɑːdərət/,1,14
 OD1681,2,w:no-worries,no worries,no worries,phrase,,,,1,14
 OD1682,2,w:nutritional,nutritional,nutritional,word,,/njuˈtrɪʃənəl/,/nuˈtrɪʃənəl/,1,14
-OD1683,2,w:obesity,obesity,obesity,word,,/əˈbiːsɪti/,/oʊˈbiːsɪti/,1,14
+OD1683,2,w:obesity,obesity,obesity,word,,/əˈbiːsəti/,/oʊˈbiːsəti/,1,14
 OD1684,2,w:once-again,once again,once again,phrase,,,,1,14
 OD1685,2,w:optional,optional,optional,word,,/ˈɒpʃənəl/,/ˈɑːpʃənəl/,1,14
 OD1686,2,w:overshadow,overshadow,overshadow,word,,/ˌəʊvəˈʃædəʊ/,/ˌoʊvərˈʃædoʊ/,1,14
@@ -1701,15 +1701,15 @@ OD1699,2,w:birthplace,birthplace,birthplace,word,,/ˈbɜːθpleɪs/,/ˈbɜːrθp
 OD1700,2,w:spatial,spatial,spatial,word,,/ˈspeɪʃəl/,/ˈspeɪʃəl/,7,13
 OD1701,2,w:predator,predator,predator,word,,/ˈpredətə/,/ˈpredətər/,5,13
 OD1702,2,w:beam,beam,beam,word,,/biːm/,/biːm/,4,13
-OD1703,2,w:carrier,carrier,carrier,word,,/ˈkærɪə/,/ˈkærɪər/,4,13
+OD1703,2,w:carrier,carrier,carrier,word,,/ˈkæriə/,/ˈkæriər/,4,13
 OD1704,2,w:charger,charger,charger,word,,/ˈtʃɑːdʒə/,/ˈtʃɑːrdʒər/,4,13
 OD1705,2,w:human-being,human being,human being,phrase,,,,4,13
-OD1706,2,w:infrastructure,infrastructure,infrastructure,word,,/ˈɪnfrəˌstrʌktʃə/,/ˈɪnfrəˌstrʌktʃər/,4,13
+OD1706,2,w:infrastructure,infrastructure,infrastructure,word,,/ˈɪnfrəstrʌktʃə/,/ˈɪnfrəstrʌktʃər/,4,13
 OD1707,2,w:make-a-connection,make a connection,make a connection,phrase,,,,4,13
 OD1708,2,w:watercolor,watercolor,watercolor,word,,/ˈwɔːtəkʌlə/,/ˈwɔːtərkʌlər/,4,13
 OD1709,2,w:newborn,newborn,newborn,word,,/ˈnjuːbɔːn/,/ˈnuːbɔːrn/,3,13
 OD1710,2,w:philosophical,philosophical,philosophical,word,,/ˌfɪləˈsɒfɪkəl/,/ˌfɪləˈsɑːfɪkəl/,3,13
-OD1711,2,w:upside,upside,upside,word,,/ˈʌpˌsaɪd/,/ˈʌpˌsaɪd/,3,13
+OD1711,2,w:upside,upside,upside,word,,/ˈʌpsaɪd/,/ˈʌpsaɪd/,3,13
 OD1712,2,w:at-the-heart-of,at the heart of,at the heart of,phrase,,,,2,13
 OD1713,2,w:bring-home,bring sb/sth home,bring something home,phrase,,,,2,13
 OD1714,2,w:come-true,come true,come true,phrase,,,,2,13
@@ -1720,7 +1720,7 @@ OD1718,2,w:doorway,doorway,doorway,word,,/ˈdɔːweɪ/,/ˈdɔːrweɪ/,2,13
 OD1719,2,w:eye-catching,eye-catching,eye-catching,word,,/ˈaɪ kætʃɪŋ/,/ˈaɪ kætʃɪŋ/,2,13
 OD1720,2,w:forget-about,forget about,forget about,phrase,,,,2,13
 OD1721,2,w:give-way-to,give way to sb/sth,give way to something,phrase,,,,2,13
-OD1722,2,w:handwritten,handwritten,handwritten,word,,/ˈhændˌrɪtən/,/ˈhændˌrɪtən/,2,13
+OD1722,2,w:handwritten,handwritten,handwritten,word,,/ˈhændrɪtən/,/ˈhændrɪtən/,2,13
 OD1723,2,w:in-line-with,in line with,in line with,phrase,,,,2,13
 OD1724,2,w:in-order,in order,in order,phrase,,,,2,13
 OD1725,2,w:insignificant,insignificant,insignificant,word,,/ˌɪnsɪɡˈnɪfɪkənt/,/ˌɪnsɪɡˈnɪfɪkənt/,2,13
@@ -1752,10 +1752,10 @@ OD1750,2,w:in-harmony-with,in harmony with,in harmony with,phrase,,,,1,13
 OD1751,2,w:individually,individually,individually,word,,/ˌɪndɪˈvɪdʒuəli/,/ˌɪndɪˈvɪdʒuəli/,1,13
 OD1752,2,w:inherit,inherit,inherit,word,,/ɪnˈherɪt/,/ɪnˈherɪt/,1,13
 OD1753,2,w:late-night,late-night,late-night,word,,/ˈleɪt naɪt/,/ˈleɪt naɪt/,1,13
-OD1754,2,w:manuscript,manuscript,manuscript,word,,/ˈmænjəˌskrɪpt/,/ˈmænjəˌskrɪpt/,1,13
+OD1754,2,w:manuscript,manuscript,manuscript,word,,/ˈmænjəskrɪpt/,/ˈmænjəskrɪpt/,1,13
 OD1755,2,w:misconception,misconception,misconception,word,,/ˌmɪskənˈsepʃən/,/ˌmɪskənˈsepʃən/,1,13
 OD1756,2,w:mislead,mislead,mislead,word,,/mɪsˈliːd/,/mɪsˈliːd/,1,13
-OD1757,2,w:motorcycle,motorcycle,motorcycle,word,,/ˈməʊtəˌsaɪkəl/,/ˈmoʊtərˌsaɪkəl/,1,13
+OD1757,2,w:motorcycle,motorcycle,motorcycle,word,,/ˈməʊtəsaɪkəl/,/ˈmoʊtərsaɪkəl/,1,13
 OD1758,2,w:move-away,move away,move away,phrase,,,,1,13
 OD1759,2,w:new-found,new-found,new-found,word,,/ˌnjuː ˈfaʊnd/,/ˌnuː ˈfaʊnd/,1,13
 OD1760,2,w:northeast,northeast,northeast,word,,/ˌnɔːθˈiːst/,/ˌnɔːrθˈiːst/,1,13
@@ -1764,7 +1764,7 @@ OD1762,2,w:on-the-spot,on the spot,on the spot,phrase,,,,1,13
 OD1763,2,w:openness,openness,openness,word,,/ˈəʊpənnəs/,/ˈoʊpənnəs/,1,13
 OD1764,2,w:out-of-place,out of place,out of place,phrase,,,,1,13
 OD1765,2,w:pass-by,pass by,pass by,phrase,,,,1,13
-OD1766,2,w:passer-by,passer-by,passer-by,word,,/ˈpɑːsəbaɪ/,/ˈpæsərˌbaɪ/,1,13
+OD1766,2,w:passer-by,passer-by,passer-by,word,,/ˌpɑːsə ˈbaɪ/,/ˌpæsər ˈbaɪ/,1,13
 OD1767,2,w:pile-up,pile (sth) up,pile something up,phrase,,,,1,13
 OD1768,2,w:self-driving,self-driving,self-driving,word,,/ˌself ˈdraɪvɪŋ/,/ˌself ˈdraɪvɪŋ/,1,13
 OD1769,2,w:shut-down,shut (sth) down,shut something down,phrase,,,,1,13
@@ -1789,9 +1789,9 @@ OD1787,2,w:appliance,appliance,appliance,word,,/əˈplaɪəns/,/əˈplaɪəns/,3
 OD1788,2,w:back-and-forth,back and forth,back and forth,phrase,,,,3,12
 OD1789,2,w:cardboard,cardboard,cardboard,word,,/ˈkɑːdbɔːd/,/ˈkɑːrdbɔːrd/,3,12
 OD1790,2,w:get-together,get together,get together,phrase,,,,3,12
-OD1791,2,w:inconvenience,inconvenience,inconvenience,word,,/ˌɪnkənˈviːnɪəns/,/ˌɪnkənˈviːnjəns/,3,12
+OD1791,2,w:inconvenience,inconvenience,inconvenience,word,,/ˌɪnkənˈviːniəns/,/ˌɪnkənˈviːnjəns/,3,12
 OD1792,2,w:most-of-the-time,most of the time,most of the time,phrase,,,,3,12
-OD1793,2,w:newcomer,newcomer,newcomer,word,,/ˈnjuːkʌmə/,/ˈnuːˌkʌmər/,3,12
+OD1793,2,w:newcomer,newcomer,newcomer,word,,/ˈnjuːkʌmə/,/ˈnuːkʌmər/,3,12
 OD1794,2,w:no-matter-what,no matter what,no matter what,phrase,,,,3,12
 OD1795,2,w:open-minded,open-minded,open-minded,word,,/ˌəʊpən ˈmaɪndɪd/,/ˌoʊpən ˈmaɪndɪd/,3,12
 OD1796,2,w:storybook,storybook,storybook,word,,/ˈstɔːribʊk/,/ˈstɔːribʊk/,3,12
@@ -1834,7 +1834,7 @@ OD1832,2,w:coexistence,coexistence,coexistence,word,,/ˌkəʊɪɡˈzɪstəns/,/�
 OD1833,2,w:contradict,contradict,contradict,word,,/ˌkɒntrəˈdɪkt/,/ˌkɑːntrəˈdɪkt/,1,12
 OD1834,2,w:cortex,cortex,cortex,word,,/ˈkɔːteks/,/ˈkɔːrteks/,1,12
 OD1835,2,w:dealer,dealer,dealer,word,,/ˈdiːlə/,/ˈdiːlər/,1,12
-OD1836,2,w:density,density,density,word,,/ˈdensɪti/,/ˈdensəti/,1,12
+OD1836,2,w:density,density,density,word,,/ˈdensəti/,/ˈdensəti/,1,12
 OD1837,2,w:destructive,destructive,destructive,word,,/dɪˈstrʌktɪv/,/dɪˈstrʌktɪv/,1,12
 OD1838,2,w:early-on,early on,early on,phrase,,,,1,12
 OD1839,2,w:earnings,earnings,earnings,word,,/ˈɜːnɪŋz/,/ˈɜːrnɪŋz/,1,12
@@ -1848,8 +1848,8 @@ OD1846,2,w:ignorance,ignorance,ignorance,word,,/ˈɪɡnərəns/,/ˈɪɡnərəns/
 OD1847,2,w:insightful,insightful,insightful,word,,/ɪnˈsaɪtfəl/,/ɪnˈsaɪtfəl/,1,12
 OD1848,2,w:irrelevant,irrelevant,irrelevant,word,,/ɪˈreləvənt/,/ɪˈreləvənt/,1,12
 OD1849,2,w:lay-sth-out,lay sth out,lay something out,phrase,,,,1,12
-OD1850,2,w:longevity,longevity,longevity,word,,/lɒnˈdʒevɪti/,/lɑːnˈdʒevɪti/,1,12
-OD1851,2,w:luxurious,luxurious,luxurious,word,,/lʌɡˈʒʊərɪəs/,/lʌɡˈʒʊriəs/,1,12
+OD1850,2,w:longevity,longevity,longevity,word,,/lɒnˈdʒevəti/,/lɑːnˈdʒevəti/,1,12
+OD1851,2,w:luxurious,luxurious,luxurious,word,,/lʌɡˈʒʊəriəs/,/lʌɡˈʒʊriəs/,1,12
 OD1852,2,w:mathematical,mathematical,mathematical,word,,/ˌmæθəˈmætɪkəl/,/ˌmæθəˈmætɪkəl/,1,12
 OD1853,2,w:midday,midday,midday,word,,/mɪdˈdeɪ/,/mɪdˈdeɪ/,1,12
 OD1854,2,w:misinformation,misinformation,misinformation,word,,/ˌmɪsɪnfəˈmeɪʃən/,/ˌmɪsɪnfərˈmeɪʃən/,1,12
@@ -1867,7 +1867,7 @@ OD1865,2,w:roar,roar,roar,word,,/rɔː/,/rɔːr/,1,12
 OD1866,2,w:run-on,run on,run on,phrase,,,,1,12
 OD1867,2,w:same-here,same here,same here,phrase,,,,1,12
 OD1868,2,w:shaky,shaky,shaky,word,,/ˈʃeɪki/,/ˈʃeɪki/,1,12
-OD1869,2,w:simplicity,simplicity,simplicity,word,,/sɪmˈplɪsɪti/,/sɪmˈplɪsɪti/,1,12
+OD1869,2,w:simplicity,simplicity,simplicity,word,,/sɪmˈplɪsəti/,/sɪmˈplɪsəti/,1,12
 OD1870,2,w:sleeve,sleeve,sleeve,word,,/sliːv/,/sliːv/,1,12
 OD1871,2,w:spider,spider,spider,word,,/ˈspaɪdə/,/ˈspaɪdər/,1,12
 OD1872,2,w:stand-for,stand for sth,stand for something,phrase,,,,1,12
@@ -1880,7 +1880,7 @@ OD1878,2,w:violently,violently,violently,word,,/ˈvaɪləntli/,/ˈvaɪləntli/,1
 OD1879,2,w:yearly,yearly,yearly,word,,/ˈjɪəli/,/ˈjɪrli/,1,12
 OD1880,2,w:note-taking,note-taking,note-taking,word,,/ˈnəʊt teɪkɪŋ/,/ˈnoʊt teɪkɪŋ/,8,11
 OD1881,2,w:on-business,on business,on business,phrase,,,,7,11
-OD1882,2,w:cardiovascular,cardiovascular,cardiovascular,word,,/ˌkɑːdiəʊˈvæskjʊlə/,/ˌkɑːrdioʊˈvæskjələr/,6,11
+OD1882,2,w:cardiovascular,cardiovascular,cardiovascular,word,,/ˌkɑːdiəʊˈvæskjələ/,/ˌkɑːrdioʊˈvæskjələr/,6,11
 OD1883,2,w:public-speaking,public speaking,public speaking,phrase,,,,6,11
 OD1884,2,w:activist,activist,activist,word,,/ˈæktɪvɪst/,/ˈæktɪvɪst/,5,11
 OD1885,2,w:queue,queue,queue,word,,/kjuː/,/kjuː/,5,11
@@ -1900,7 +1900,7 @@ OD1898,2,w:geographical,geographical,geographical,word,,/dʒiəˈɡræfɪkəl/,/
 OD1899,2,w:keep-in-mind,keep (sth) in mind,keep something in mind,phrase,,,,3,11
 OD1900,2,w:remotely,remotely,remotely,word,,/rɪˈməʊtli/,/rɪˈmoʊtli/,3,11
 OD1901,2,w:usable,usable,usable,word,,/ˈjuːzəbəl/,/ˈjuːzəbəl/,3,11
-OD1902,2,w:absorption,absorption,absorption,word,,/əbˈzɔːpʃən/,/æbˈsɔːrpʃən/,2,11
+OD1902,2,w:absorption,absorption,absorption,word,,/əbˈzɔːpʃən/,/əbˈzɔːrpʃən/,2,11
 OD1903,2,w:appropriately,appropriately,appropriately,word,,/əˈprəʊpriətli/,/əˈproʊpriətli/,2,11
 OD1904,2,w:at-the-end-of-the-day,at the end of the day,at the end of the day,phrase,,,,2,11
 OD1905,2,w:breeding,breeding,breeding,word,,/ˈbriːdɪŋ/,/ˈbriːdɪŋ/,2,11
@@ -1911,7 +1911,7 @@ OD1909,2,w:graphic,graphic,graphic,word,,/ˈɡræfɪk/,/ˈɡræfɪk/,2,11
 OD1910,2,w:ideally,ideally,ideally,word,,/aɪˈdiːəli/,/aɪˈdiːəli/,2,11
 OD1911,2,w:internationally,internationally,internationally,word,,/ˌɪntəˈnæʃənəli/,/ˌɪntərˈnæʃənəli/,2,11
 OD1912,2,w:killer,killer,killer,word,,/ˈkɪlə/,/ˈkɪlər/,2,11
-OD1913,2,w:modernity,modernity,modernity,word,,/məˈdɜːnɪti/,/məˈdɜːrnɪti/,2,11
+OD1913,2,w:modernity,modernity,modernity,word,,/məˈdɜːnəti/,/məˈdɜːrnəti/,2,11
 OD1914,2,w:noticeable,noticeable,noticeable,word,,/ˈnəʊtɪsəbəl/,/ˈnoʊtɪsəbəl/,2,11
 OD1915,2,w:nursing-home,nursing home,nursing home,phrase,,,,2,11
 OD1916,2,w:one-or-two,one or two,one or two,phrase,,,,2,11
@@ -1926,18 +1926,18 @@ OD1924,2,w:statistical,statistical,statistical,word,,/stəˈtɪstɪkəl/,/stəˈ
 OD1925,2,w:substitute,substitute,substitute,word,,/ˈsʌbstɪtjuːt/,/ˈsʌbstɪtuːt/,2,11
 OD1926,2,w:tens-of-thousands,tens of thousands,tens of thousands,phrase,,,,2,11
 OD1927,2,w:unrelated,unrelated,unrelated,word,,/ˌʌnrɪˈleɪtɪd/,/ˌʌnrɪˈleɪtɪd/,2,11
-OD1928,2,w:absolute,absolute,absolute,word,,/ˈæbsəluːt/,/ˈæbsəˌluːt/,1,11
+OD1928,2,w:absolute,absolute,absolute,word,,/ˈæbsəluːt/,/ˈæbsəluːt/,1,11
 OD1929,2,w:as-much-as-possible,as much as possible,as much as possible,phrase,,,,1,11
 OD1930,2,w:as-of,as of,as of,phrase,,,,1,11
 OD1931,2,w:at-a-loss,at a loss,at a loss,phrase,,,,1,11
 OD1932,2,w:bookshop,bookshop,bookshop,word,,/ˈbʊkʃɒp/,/ˈbʊkʃɑːp/,1,11
-OD1933,2,w:categorize,categorize,categorize,word,,/ˈkætɪɡəˌraɪz/,/ˈkætəɡəˌraɪz/,1,11
+OD1933,2,w:categorize,categorize,categorize,word,,/ˈkætɪɡəraɪz/,/ˈkætəɡəraɪz/,1,11
 OD1934,2,w:cool-down,cool (sb/sth) down,cool something down,phrase,,,,1,11
 OD1935,2,w:cruise,cruise,cruise,word,,/kruːz/,/kruːz/,1,11
 OD1936,2,w:cyclist,cyclist,cyclist,word,,/ˈsaɪklɪst/,/ˈsaɪklɪst/,1,11
 OD1937,2,w:digestive,digestive,digestive,word,,/daɪˈdʒestɪv/,/daɪˈdʒestɪv/,1,11
 OD1938,2,w:extinct,extinct,extinct,word,,/ɪkˈstɪŋkt/,/ɪkˈstɪŋkt/,1,11
-OD1939,2,w:fundraising,fundraising,fundraising,word,,/ˈfʌndˌreɪzɪŋ/,/ˈfʌndˌreɪzɪŋ/,1,11
+OD1939,2,w:fundraising,fundraising,fundraising,word,,/ˈfʌndreɪzɪŋ/,/ˈfʌndreɪzɪŋ/,1,11
 OD1940,2,w:get-sick,get sick,get sick,phrase,,,,1,11
 OD1941,2,w:get-sth-wrong,get sth wrong,get something wrong,phrase,,,,1,11
 OD1942,2,w:handy,handy,handy,word,,/ˈhændi/,/ˈhændi/,1,11
@@ -1957,7 +1957,7 @@ OD1955,2,w:not-until,not … until …,not … until,phrase,,,,1,11
 OD1956,2,w:novelty,novelty,novelty,word,,/ˈnɒvəlti/,/ˈnɑːvəlti/,1,11
 OD1957,2,w:nutritious,nutritious,nutritious,word,,/njuːˈtrɪʃəs/,/nuːˈtrɪʃəs/,1,11
 OD1958,2,w:other-than,other than,other than,phrase,,,,1,11
-OD1959,2,w:peanut,peanut,peanut,word,,/ˈpiːnʌt/,/ˈpiːˌnʌt/,1,11
+OD1959,2,w:peanut,peanut,peanut,word,,/ˈpiːnʌt/,/ˈpiːnʌt/,1,11
 OD1960,2,w:penny,penny,penny,word,,/ˈpeni/,/ˈpeni/,1,11
 OD1961,2,w:representation,representation,representation,word,,/ˌreprəzenˈteɪʃən/,/ˌreprəzenˈteɪʃən/,1,11
 OD1962,2,w:respectful,respectful,respectful,word,,/rɪˈspektfəl/,/rɪˈspektfəl/,1,11
@@ -1995,7 +1995,7 @@ OD1993,2,w:get-stuck-in,get stuck in,get stuck in,phrase,,,,3,10
 OD1994,2,w:inspirational,inspirational,inspirational,word,,/ˌɪnspəˈreɪʃənəl/,/ˌɪnspəˈreɪʃənəl/,3,10
 OD1995,2,w:no-doubt,no doubt,no doubt,phrase,,,,3,10
 OD1996,2,w:no-more-than,no more than,no more than,phrase,,,,3,10
-OD1997,2,w:pesticide,pesticide,pesticide,word,,/ˈpestɪsaɪd/,/ˈpestɪˌsaɪd/,3,10
+OD1997,2,w:pesticide,pesticide,pesticide,word,,/ˈpestɪsaɪd/,/ˈpestɪsaɪd/,3,10
 OD1998,2,w:redirect,redirect,redirect,word,,/ˌriːdɪˈrekt/,/ˌriːdɪˈrekt/,3,10
 OD1999,2,w:rest-on-sth,rest on sth,rest on something,phrase,,,,3,10
 OD2000,2,w:short-of,short of,short of,phrase,,,,3,10
@@ -2013,7 +2013,7 @@ OD2011,2,w:congratulate,congratulate,congratulate,word,,/kənˈɡrætʃuleɪt/,/
 OD2012,2,w:criminal,criminal,criminal,word,,/ˈkrɪmɪnəl/,/ˈkrɪmɪnəl/,2,10
 OD2013,2,w:culturally,culturally,culturally,word,,/ˈkʌltʃərəli/,/ˈkʌltʃərəli/,2,10
 OD2014,2,w:cut-back,cut back,cut back,phrase,,,,2,10
-OD2015,2,w:digitally,digitally,digitally,word,,/ˈdɪdʒɪtli/,/ˈdɪdʒɪtəli/,2,10
+OD2015,2,w:digitally,digitally,digitally,word,,/ˈdɪdʒɪtəli/,/ˈdɪdʒɪtəli/,2,10
 OD2016,2,w:draw-up,draw (sth) up,draw something up,phrase,,,,2,10
 OD2017,2,w:energy-saving,energy-saving,energy-saving,word,,/ˈenədʒi ˌseɪvɪŋ/,/ˈenərdʒi ˌseɪvɪŋ/,2,10
 OD2018,2,w:forgiveness,forgiveness,forgiveness,word,,/fəˈɡɪvnəs/,/fərˈɡɪvnəs/,2,10
@@ -2023,9 +2023,9 @@ OD2021,2,w:greetings,greetings,greetings,word,,/ˈɡriːtɪŋz/,/ˈɡriːtɪŋz/
 OD2022,2,w:in-public,in public,in public,phrase,,,,2,10
 OD2023,2,w:in-the-process,in the process,in the process,phrase,,,,2,10
 OD2024,2,w:lengthy,lengthy,lengthy,word,,/ˈleŋθi/,/ˈleŋθi/,2,10
-OD2025,2,w:life-changing,life-changing,life-changing,word,,/ˈlaɪfˌtʃeɪndʒɪŋ/,/ˈlaɪfˌtʃeɪndʒɪŋ/,2,10
+OD2025,2,w:life-changing,life-changing,life-changing,word,,/ˈlaɪf tʃeɪndʒɪŋ/,/ˈlaɪf tʃeɪndʒɪŋ/,2,10
 OD2026,2,w:make-with,make sth with sth,make something with something,phrase,,,,2,10
-OD2027,2,w:moonlight,moonlight,moonlight,word,,/ˈmuːnˌlaɪt/,/ˈmuːnˌlaɪt/,2,10
+OD2027,2,w:moonlight,moonlight,moonlight,word,,/ˈmuːnlaɪt/,/ˈmuːnlaɪt/,2,10
 OD2028,2,w:overturn,overturn,overturn,word,,/ˌəʊvəˈtɜːn/,/ˌoʊvərˈtɜːrn/,2,10
 OD2029,2,w:religious,religious,religious,word,,/rɪˈlɪdʒəs/,/rɪˈlɪdʒəs/,2,10
 OD2030,2,w:seaside,seaside,seaside,word,,/ˈsiːsaɪd/,/ˈsiːsaɪd/,2,10
@@ -2034,14 +2034,14 @@ OD2032,2,w:soap,soap,soap,word,,/səʊp/,/soʊp/,2,10
 OD2033,2,w:two-thirds,two-thirds,two-thirds,word,,/ˌtuː ˈθɜːdz/,/ˌtuː ˈθɜːrdz/,2,10
 OD2034,2,w:unpack,unpack,unpack,word,,/ˌʌnˈpæk/,/ˌʌnˈpæk/,2,10
 OD2035,2,w:verbal,verbal,verbal,word,,/ˈvɜːbəl/,/ˈvɜːrbəl/,2,10
-OD2036,2,w:wonderland,wonderland,wonderland,word,,/ˈwʌndəˌlænd/,/ˈwʌndərˌlænd/,2,10
+OD2036,2,w:wonderland,wonderland,wonderland,word,,/ˈwʌndəlænd/,/ˈwʌndərlænd/,2,10
 OD2037,2,w:achievable,achievable,achievable,word,,/əˈtʃiːvəbəl/,/əˈtʃiːvəbəl/,1,10
 OD2038,2,w:as-a-whole,as a whole,as a whole,phrase,,,,1,10
 OD2039,2,w:as-far-as,as far as,as far as,phrase,,,,1,10
 OD2040,2,w:attendant,attendant,attendant,word,,/əˈtendənt/,/əˈtendənt/,1,10
 OD2041,2,w:be-on-ones-mind,be on one's mind,be on one's mind,phrase,,,,1,10
 OD2042,2,w:big-deal,big deal,big deal,phrase,,,,1,10
-OD2043,2,w:bookshelf,bookshelf,bookshelf,word,,/ˈbʊkˌʃelf/,/ˈbʊkˌʃelf/,1,10
+OD2043,2,w:bookshelf,bookshelf,bookshelf,word,,/ˈbʊkʃelf/,/ˈbʊkʃelf/,1,10
 OD2044,2,w:breed,breed,breed,word,,/briːd/,/briːd/,1,10
 OD2045,2,w:by-mistake,by mistake,by mistake,phrase,,,,1,10
 OD2046,2,w:consciously,consciously,consciously,word,,/ˈkɒnʃəsli/,/ˈkɑːnʃəsli/,1,10
@@ -2058,7 +2058,7 @@ OD2056,2,w:invasive,invasive,invasive,word,,/ɪnˈveɪsɪv/,/ɪnˈveɪsɪv/,1,10
 OD2057,2,w:junk-food,junk food,junk food,phrase,,,,1,10
 OD2058,2,w:laziness,laziness,laziness,word,,/ˈleɪzɪnəs/,/ˈleɪzɪnəs/,1,10
 OD2059,2,w:look-ahead,look ahead,look ahead,phrase,,,,1,10
-OD2060,2,w:mainland,mainland,mainland,word,,/ˈmeɪnlænd/,/ˈmeɪnlənd/,1,10
+OD2060,2,w:mainland,mainland,mainland,word,,/ˈmeɪnlænd/,/ˈmeɪnlænd/,1,10
 OD2061,2,w:make-ends-meet,make ends meet,make ends meet,phrase,,,,1,10
 OD2062,2,w:metabolism,metabolism,metabolism,word,,/məˈtæbəlɪzəm/,/məˈtæbəlɪzəm/,1,10
 OD2063,2,w:opposition,opposition,opposition,word,,/ˌɒpəˈzɪʃən/,/ˌɑːpəˈzɪʃən/,1,10
