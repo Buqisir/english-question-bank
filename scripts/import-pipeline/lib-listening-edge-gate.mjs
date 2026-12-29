@@ -17,6 +17,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 import path from 'node:path'
 import { LISTENING_EDGE, LISTENING_EDGE_RULES_VERSION, judgeListeningEdges, measureHeadSpill,
   transcriptSentences } from '../../shared/paper-qa/listeningEdges.mjs'
+import { soundBeforeVoice } from '../../server/listening-edges/rule.mjs'
 import { projectListeningSpokenText } from './lib-listening-segment-rule.mjs'
 
 export const LISTENING_EDGE_RESULT = 'listening-edges/result.json'
@@ -51,7 +52,7 @@ export function listeningEdgeSubject(paperDir, materialization) {
 
 // The judging code itself, not only its version string: a changed threshold re-checks.
 const judgingScripts = () => ['transcribe-listening-clips.py', 'transcribe-listening-parakeet.py', 'lib-listening-edge-gate.mjs',
-    '../../shared/paper-qa/listeningEdges.mjs'].map((name) => sha256(readFileSync(path.join(scriptsDir, name))))
+    '../../shared/paper-qa/listeningEdges.mjs', '../../server/listening-edges/rule.mjs'].map((name) => sha256(readFileSync(path.join(scriptsDir, name))))
 const rulesDigest = () => sha256(JSON.stringify([LISTENING_EDGE_RULES_VERSION, LISTENING_EDGE, judgingScripts()]))
 
 function wavSamples(file) {
@@ -68,6 +69,14 @@ function defaultTranscribe(python, engine, clips, file) {
   return JSON.parse(readFileSync(file, 'utf8'))
 }
 
+// Something heard after the cut, then a pause, then the first word (BUB-770). `starts`: seconds from the
+// cut to the first transcript word, one per engine that found it; without any there is nothing to measure from.
+export function intrusionOf({ samples, start, starts, sentences }) {
+  if (!samples || !starts.length) return null
+  return soundBeforeVoice({ samples, clipStart: Math.max(0, start - LISTENING_EDGE.headLeadSeconds), start,
+    said: start + Math.min(...starts), text: sentences[0] })
+}
+
 // Judges one cut from its clips' engine words; `samples` is the 16 kHz head clip.
 export function judgeSegmentEdges(segment, engineWords, samples) {
   const words = Object.fromEntries(Object.entries(engineWords).map(([name, result]) =>
@@ -77,7 +86,7 @@ export function judgeSegmentEdges(segment, engineWords, samples) {
   const gap = starts.length ? Math.min(...starts) : LISTENING_EDGE.maxFirstWordSeconds
   const lead = LISTENING_EDGE.headLeadSeconds
   const spill = samples ? measureHeadSpill(samples, 16000, lead, lead + Math.max(0, gap - 0.1)) : null
-  return judgeListeningEdges({ sentences: segment.sentences, engines: words, spill })
+  return judgeListeningEdges({ sentences: segment.sentences, engines: words, spill, intrusion: intrusionOf({ samples, start: segment.startSeconds, starts, sentences: segment.sentences }) })
 }
 
 // Cached by subject.key; returns { key, findings: [{ segmentId, questionNumbers, startSeconds, endSeconds, ruleId, level, message, detail }] }

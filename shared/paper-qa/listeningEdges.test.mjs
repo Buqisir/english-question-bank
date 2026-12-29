@@ -29,6 +29,10 @@ test('low-frequency sound before the first word is only a candidate', () => {
   const { findings } = judgeListeningEdges({ sentences: ['Hello there.'], engines: {}, spill })
   assert.deepEqual(findings.map((f) => [f.ruleId, f.level]), [['L1.sound-before-first-word', 'candidate']])
   assert.equal(measureHeadSpill(silence(2), rate, 1, 2).loudSeconds, 0)
+  // BUB-770: with a pause between that sound and the first word it cannot be the material.
+  const [found] = judgeListeningEdges({ sentences: ['Hello there.'], engines: {}, spill, intrusion: { seconds: 0.58, start: 205.55 } }).findings
+  assert.deepEqual([found.ruleId, found.level], ['L1.sound-before-first-word', 'fail'])
+  assert.match(found.message, /多出 0.58 秒.*205.55 秒/u)
 })
 
 const sentences = ['Rose, are you coming to the party?', 'Yes, I will be there at eight.']

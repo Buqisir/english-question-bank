@@ -31,7 +31,7 @@ import { PAPER_PDF_EDITIONS } from '../../shared/paperPdfProducts.mjs'
 import { NO_LISTENING_EDITIONS } from '../../server/paper-import/pdfProductSet.mjs'
 import { listeningWalkPart, openedRevision, paperHasListening } from '../../shared/paper-qa/walkFindings.mjs'
 import { lineWrapWalkRows } from '../import-pipeline/detect-line-wrap-splits.mjs'
-import { listeningCheckedBefore } from '../import-pipeline/lib-listening-edge-gate.mjs'
+import { intrusionOf, listeningCheckedBefore } from '../import-pipeline/lib-listening-edge-gate.mjs'
 import { checkOnlinePack } from './block-pdf.mjs'
 import { contactSheet } from './check-pack.mjs'
 import { LOOK_REQUEST_FILE, lookRequest } from './look.mjs'
@@ -187,7 +187,7 @@ else if (open) {
     const before = checkedFile && existsSync(checkedFile) ? listeningCheckedBefore({ checked: JSON.parse(readFileSync(checkedFile, 'utf8')),
       playback: readFileSync(path.join(dir, 'playback.mp3')), segments: audio.segments, materials }) : null
     if (before) {
-      for (const { segmentId, startSeconds, endSeconds, ruleId, level, message, detail } of before) add('听力', { ruleId, level, excerpt: `${segmentId}：${message}`,
+      for (const { segmentId, startSeconds, endSeconds, ruleId, level, message, detail } of before) if (!playedLater(segmentId, ruleId)) add('听力', { ruleId, level, excerpt: `${segmentId}：${message}`,
         detail: { segmentId, startSeconds, endSeconds, ...(detail ? { measured: detail } : {}) } })
       parts.push({ part: 'listening', status: 'ran', reason: '录音、切点和原文与送审前查过的一样，沿用那次结果' })
     } else {
@@ -198,6 +198,11 @@ else if (open) {
     parts.push({ part: 'listening', status: 'failed', reason: error.message })
     add('听力', { ruleId: 'X0.listening-check-failed', level: 'candidate', excerpt: String(error.message).slice(0, 200) })
   }
+}
+
+// 存着的起点漏进了声音、播放时已经从后面放起的段（BUB-770），不再叫返修去挪起点。
+function playedLater(segmentId, ruleId) {
+  return ruleId.startsWith('L1.') && open.consumption.listeningAudio.segments.some(segment => segment.segmentId === segmentId && segment.storedStartSeconds !== undefined)
 }
 
 function judgeListening({ audio, dir, clips, materials }) {
@@ -223,8 +228,10 @@ function judgeListening({ audio, dir, clips, materials }) {
     const first = judgeListeningEdges({ sentences, engines: words, spill: null })
     const starts = Object.values(first.firstStart).filter((value) => value !== null)
     const gap = starts.length ? Math.min(...starts) : 3
-    const spill = measureHeadSpill(wavSamples(path.join(clips, `${id}__head.wav`)), 16000, 1.0, 1.0 + Math.max(0, gap - 0.1))
-    for (const finding of judgeListeningEdges({ sentences, engines: words, spill }).findings) add('听力', { ...finding, excerpt: `${id}：${finding.message}`,
+    const samples = wavSamples(path.join(clips, `${id}__head.wav`))
+    const spill = measureHeadSpill(samples, 16000, 1.0, 1.0 + Math.max(0, gap - 0.1))
+    const intrusion = intrusionOf({ samples, start: segment.startSeconds, starts, sentences })
+    for (const finding of judgeListeningEdges({ sentences, engines: words, spill, intrusion }).findings) if (!playedLater(id, finding.ruleId)) add('听力', { ...finding, excerpt: `${id}：${finding.message}`,
       // Where repair moves the cut: the segment and its current start/end on the playback track.
       detail: { segmentId: id, startSeconds: segment.startSeconds, endSeconds: segment.endSeconds, ...(finding.detail ? { measured: finding.detail } : {}) } })
   }

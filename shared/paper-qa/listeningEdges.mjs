@@ -7,10 +7,13 @@
 // spill past the cut. Parakeet hears no Chinese, so Chinese words from any one engine between the
 // cut start and the first transcript word fail on their own (L1.cjk-prompt-before-first-word).
 //
+// 2026-12-29 (BUB-770): a sound, a pause, then the first word is always something that is not the material
+// (prompt residue, cue, question number); it fails. Sound that runs into the first word stays a candidate.
+//
 // Times: a head window starts HEAD_LEAD seconds before the cut start; a tail window starts
 // TAIL_LEAD seconds before the cut end. Engine words are { text, start, end } relative to their window.
 
-export const LISTENING_EDGE_RULES_VERSION = 'listening-edge-rules-v2'
+export const LISTENING_EDGE_RULES_VERSION = 'listening-edge-rules-v3'
 export const LISTENING_EDGE = Object.freeze({
   headLeadSeconds: 1, tailLeadSeconds: 4,
   frameSeconds: 0.025, loudDb: -45, minLoudSeconds: 0.15,
@@ -124,8 +127,9 @@ function tailOf(words, last) {
   return found ? round(found.end - lead) : null
 }
 
-// engines: { [name]: { head: words[], tail: words[] } }; spill: measureHeadSpill() result or null.
-export function judgeListeningEdges({ sentences, engines, spill }) {
+// engines: { [name]: { head: words[], tail: words[] } }; spill: measureHeadSpill() result or null;
+// intrusion: soundBeforeVoice() result (server/listening-edges/rule.mjs) or null.
+export function judgeListeningEdges({ sentences, engines, spill, intrusion = null }) {
   const first = tokens(sentences[0]).slice(0, LISTENING_EDGE.firstWordsLooked)
   const last = tokens(sentences.at(-1)).slice(-3)
   const names = Object.keys(engines)
@@ -139,10 +143,12 @@ export function judgeListeningEdges({ sentences, engines, spill }) {
   const add = (ruleId, all, message, detail) => findings.push({ ruleId, level: all ? 'fail' : 'candidate', message, detail })
 
   const { minLoudSeconds, cueLowHz, cueHighHz, maxFirstWordSeconds } = LISTENING_EDGE
-  if (spill && spill.loudSeconds >= minLoudSeconds) {
-    const cue = spill.peakHz !== null && spill.peakHz > cueLowHz && spill.peakHz < cueHighHz
-    findings.push({ ruleId: cue ? 'L1.cue-tone-residue' : 'L1.sound-before-first-word', level: cue ? 'fail' : 'candidate',
-      message: cue ? `开头残留提示音 ${spill.loudSeconds} 秒` : `开头首词前有 ${spill.loudSeconds} 秒人声或杂音`, detail: spill })
+  const loud = spill && spill.loudSeconds >= minLoudSeconds
+  if (loud || intrusion) {
+    const cue = loud && spill.peakHz !== null && spill.peakHz > cueLowHz && spill.peakHz < cueHighHz
+    findings.push({ ruleId: cue ? 'L1.cue-tone-residue' : 'L1.sound-before-first-word', level: cue || intrusion ? 'fail' : 'candidate',
+      message: cue ? `开头残留提示音 ${spill.loudSeconds} 秒` : intrusion ? `开头多出 ${intrusion.seconds} 秒别的声音，停一下才开口，起点应在 ${intrusion.start} 秒` : `开头首词前有 ${spill.loudSeconds} 秒人声或杂音`,
+      detail: { ...spill, ...(intrusion && { intrusion }) } })
   }
   // One engine is enough: the English-only engine cannot hear Chinese at all.
   const cjk = (entry) => entry.cjk.length > 0

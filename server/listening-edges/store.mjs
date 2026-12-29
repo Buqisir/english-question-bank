@@ -9,7 +9,7 @@ import path from 'node:path'
 import { sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { runNamed } from '../observability.mjs'
 import { runSliced } from '../search/libraryScan.mjs'
-import { analysisEdgeSteps, createEnvelope, EDGE_RULE_VERSION, listeningAudioWithTails, quietAfter, segmentLimit, segmentTails, TAIL_WINDOW, unreachedSegments } from './rule.mjs'
+import { analysisEdgeSteps, createEnvelope, EDGE_RULE_VERSION, HEAD_WINDOW, listeningAudioWithEdges, quietAfter, segmentHeads, segmentLimit, segmentTails, startAfterSound, TAIL_WINDOW, unreachedSegments } from './rule.mjs'
 
 /** 主线程上的活（翻卷库、算起止）都用这个名字排队，一小段一小段做（server/search/backgroundTurns.mjs）。 */
 const TASK = 'listening-edges'
@@ -34,6 +34,8 @@ export function listeningEdgesEnabled(env = process.env) {
 
 /** 「止点后哪里静下来」单独存一份：改它的规则只换这个号，每句起止不用全库重算。 */
 const QUIET_RULE_VERSION = 'segment-quiet-1'
+/** 「起点后漏进的声音在哪停」也单独存一份。 */
+const HEAD_RULE_VERSION = 'segment-head-1'
 
 /** 录音 → 每 10 毫秒的响度，默认整卷，给了 { from, seconds } 就只解那一小截。最低优先级、单线程。 */
 export function decodeEnvelope(file, { from = 0, seconds = null } = {}) {
@@ -48,7 +50,7 @@ export function decodeEnvelope(file, { from = 0, seconds = null } = {}) {
     child.once('error', error => { clearTimeout(timer); reject(error) })
     child.once('close', code => {
       clearTimeout(timer)
-      if (code === 0) resolve(envelope.values())
+      if (code === 0) resolve(Object.assign(envelope.values(), { crossings: envelope.crossings() }))
       else reject(new Error(`ffmpeg 退出码 ${code}`))
     })
   })
@@ -71,8 +73,8 @@ export function createListeningEdgeStore({ paperAssetsDir, cacheDir, enabled = l
   blockedBy = () => null, busyRetryMs = BUSY_RETRY_MS, logger = console } = {}) {
   const memory = new Map()
   const keys = new Map()
-  /** 每份 edges 对应的 { ends, whole }，跟着 memory 里那一份一起淘汰；whole：连「止点后哪里静下来」也算进去了。 */
-  const tails = new WeakMap()
+  /** 每份 edges 对应的 { ends, starts, whole }，跟着 memory 里那一份一起淘汰；whole：「止点后哪里静下来」「起点后的声音在哪停」都算进去了。 */
+  const cuts = new WeakMap()
   const queue = []
   /** 失败的隔一阵再试：可能只是超时或磁盘一时写不进。 */
   const failed = new Map()
@@ -93,11 +95,11 @@ export function createListeningEdgeStore({ paperAssetsDir, cacheDir, enabled = l
         keys.set(baseDir, { stamp, key: sha256(`${EDGE_RULE_VERSION}\n${digest}\n${statSync(playback).size}`).replace(/^sha256:/, '').slice(0, 32) })
       }
       const { key } = keys.get(baseDir)
-      return { analysis, playback, key, cached: path.join(cacheDir, `${key}.json`), quiet: path.join(cacheDir, `${key}.${QUIET_RULE_VERSION}.json`) }
+      return { analysis, playback, key, cached: path.join(cacheDir, `${key}.json`), quiet: path.join(cacheDir, `${key}.${QUIET_RULE_VERSION}.json`), head: path.join(cacheDir, `${key}.${HEAD_RULE_VERSION}.json`) }
     } catch { return null }
   }
 
-  const done = files => existsSync(files.cached) && existsSync(files.quiet)
+  const done = files => existsSync(files.cached) && existsSync(files.quiet) && existsSync(files.head)
 
   function remember(key, edges) {
     memory.delete(key)
@@ -146,6 +148,25 @@ export function createListeningEdgeStore({ paperAssetsDir, cacheDir, enabled = l
     if (filesOf(baseDir)?.key === files.key) save(files.quiet, { rule: QUIET_RULE_VERSION, dir: path.relative(paperAssetsDir, baseDir), ends, kept })
   }
 
+  /** 每段解起点附近几秒，漏进报题、提示音的就从后面的静音放起。没挪的写明原因。 */
+  async function computeHead(baseDir, files) {
+    const edges = JSON.parse(readFileSync(files.cached, 'utf8')).edges
+    const layout = path.join(baseDir, 'listening', 'playback-ui-v1.json')
+    const segments = existsSync(layout) ? JSON.parse(readFileSync(layout, 'utf8')).segments ?? [] : []
+    const heads = segmentHeads(JSON.parse(readFileSync(files.analysis, 'utf8')), edges)
+    const starts = {}
+    const kept = {}
+    for (const { segmentId, startSeconds } of segments) {
+      const head = heads[segmentId] ?? null
+      const from = Math.max(0, startSeconds - HEAD_WINDOW.before)
+      const envelope = await decode(files.playback, { from, seconds: (Number.isFinite(head?.start) ? Math.max(head.start, startSeconds) + HEAD_WINDOW.after : startSeconds + HEAD_WINDOW.blind) - from })
+      const found = startAfterSound(envelope, startSeconds, head, envelope.crossings)
+      if (found.start) starts[segmentId] = found.start
+      else kept[segmentId] = found.kept
+    }
+    if (filesOf(baseDir)?.key === files.key) save(files.head, { rule: HEAD_RULE_VERSION, dir: path.relative(paperAssetsDir, baseDir), starts, kept })
+  }
+
   async function compute(baseDir) {
     const files = filesOf(baseDir)
     if (!files || hasFailed(files.key) || done(files)) return
@@ -154,7 +175,8 @@ export function createListeningEdgeStore({ paperAssetsDir, cacheDir, enabled = l
         const envelope = await decode(files.playback) // 解码在 ffmpeg 进程里，等的时候不占位
         await runSliced(computeSteps(baseDir, files, envelope), { task: TASK, lastStep: 'write' })
       }
-      if (existsSync(files.cached)) await computeQuiet(baseDir, files)
+      if (existsSync(files.cached) && !existsSync(files.quiet)) await computeQuiet(baseDir, files)
+      if (existsSync(files.cached) && !existsSync(files.head)) await computeHead(baseDir, files)
     } catch (error) {
       failed.set(files.key, Date.now())
       logger.warn(`[listening-edges] ${path.relative(paperAssetsDir, baseDir)}：${error.message}`)
@@ -198,23 +220,26 @@ export function createListeningEdgeStore({ paperAssetsDir, cacheDir, enabled = l
   }
 
   /**
-   * 这一版的 listeningAudio 换上单段播放用的止点（BUB-740）；没挪、没算好、关着，都原样还回同一个对象。
-   * 整卷页、题本、伴听、分享、听写的止点都从这里来，别处不另算。
+   * 这一版的 listeningAudio 换上单段播放用的起点和止点（BUB-740）；没挪、没算好、关着，都原样还回同一个对象。
+   * 整卷页、题本、伴听、分享、听写的起止都从这里来，别处不另算。
    */
   function playedAudio(baseDir, listeningAudio) {
     if (!listeningAudio?.segments?.length) return listeningAudio
     const edges = edgesOf(baseDir)
     const files = edges && filesOf(baseDir)
     if (!files) return listeningAudio
-    let known = tails.get(edges)
+    let known = cuts.get(edges)
     if (!known?.whole) {
-      const whole = existsSync(files.quiet)
       try {
-        if (!known || whole) known = { whole, ends: { ...known?.ends ?? segmentTails(JSON.parse(readFileSync(files.analysis, 'utf8')), edges), ...whole && JSON.parse(readFileSync(files.quiet, 'utf8')).ends } }
-      } catch { return known ? listeningAudioWithTails(listeningAudio, known.ends) : listeningAudio }
-      tails.set(edges, known)
+        const read = file => existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null
+        const quiet = read(files.quiet)
+        const head = read(files.head)
+        known = { whole: Boolean(quiet && head), starts: head?.starts ?? {},
+          ends: { ...known?.ends ?? segmentTails(JSON.parse(readFileSync(files.analysis, 'utf8')), edges), ...quiet?.ends } }
+        cuts.set(edges, known)
+      } catch { return known ? listeningAudioWithEdges(listeningAudio, known) : listeningAudio }
     }
-    return listeningAudioWithTails(listeningAudio, known.ends)
+    return listeningAudioWithEdges(listeningAudio, known)
   }
 
   /** 把现在发布着的卷里还没算过的排上，返回排了几份。算过的只看两个文件的大小和时间。 */

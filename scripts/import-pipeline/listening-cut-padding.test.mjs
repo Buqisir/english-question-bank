@@ -40,7 +40,7 @@ test('Owner review pack and producer share the same buffer/midpoint arithmetic',
   near(review.startSeconds, cut.startSeconds)
   near(review.endSeconds, cut.endSeconds)
 })
-test('production material cuts cap long silence, honor short gaps and recording endpoints', () => {
+test('production material cuts keep 0.3 s before the voice, cap long silence after it, honor short gaps and recording endpoints', () => {
   const text = 'Bright birds gather beside our quiet river near the peaceful village'
   const words = text.split(' ')
   const segment = start => ({start, end: start + 2.2, text,
@@ -54,7 +54,7 @@ test('production material cuts cap long silence, honor short gaps and recording 
       {startSeconds: b.end, endSeconds: 30}], durationSeconds: 30}).groups[0]
     assert.equal(result.decision, 'usable', result.issues.join(','))
     assert.equal(result.occurrences.length, 1)
-    near(result.playback.startSeconds, 1)
+    near(result.playback.startSeconds, 1.65)
     near(result.playback.endSeconds, b.end + 1)
     assert.equal(result.readingCountEvidence.observedReadings, 2)
   }
@@ -95,11 +95,11 @@ test('v9 snap: the start moves out of an ASR-silent cue tone into strict quiet, 
     pauses: [{startSeconds: 6.7, endSeconds: 9.95}, {startSeconds: 12.3, endSeconds: 30}], durationSeconds: 30}
   const v8 = evaluateListeningEngine(base).groups[0]
   assert.equal(v8.decision, 'usable', v8.issues.join(','))
-  near(v8.playback.startSeconds, 9)
+  near(v8.playback.startSeconds, 9.65)
   const v9 = evaluateListeningEngine({...base, edgePauses: [{startSeconds: 4, endSeconds: 5.9},
     {startSeconds: 6.7, endSeconds: 8.6}, {startSeconds: 9.5, endSeconds: 9.98}, {startSeconds: 12.25, endSeconds: 30}]}).groups[0]
   assert.equal(v9.decision, 'usable', v9.issues.join(','))
-  near(v9.playback.startSeconds, 9.6)
+  near(v9.playback.startSeconds, 9.68)
   assert.equal(v9.boundaryEvidence?.snap?.before?.source ?? v9.occurrences[0].boundaryEvidence.snap.before.source, 'edge')
 })
 test('v9 snap: strict quiet behind an ASR-silent cue tone is not used when a rule pause is closer', () => {
@@ -115,5 +115,5 @@ test('v9 snap: strict quiet behind an ASR-silent cue tone is not used when a rul
     edgePauses: [{startSeconds: 6.7, endSeconds: 8.6}, {startSeconds: 12.25, endSeconds: 30}],
     durationSeconds: 30}).groups[0]
   assert.equal(result.decision, 'usable', result.issues.join(','))
-  near(result.playback.startSeconds, 9.6)
+  near(result.playback.startSeconds, 9.65)
 })

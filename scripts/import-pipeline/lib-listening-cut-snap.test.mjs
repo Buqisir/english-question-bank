@@ -10,7 +10,7 @@ test('segment 8: a start padded into the cue tone moves into the quiet before th
   const result = snapListeningCut({ cut: span(624.674, 738.784), firstWord: span(625.674, 626.154),
     lastWord: span(737.304, 737.784), edgePauses: [span(621.4, 622.33), span(623.33, 624.14), span(625.125, 625.693),
       span(737.539, 752.63)] })
-  assert.equal(result.startSeconds, 625.225)
+  assert.equal(Math.round(result.startSeconds * 1000), 625393)
   assert.equal(result.endSeconds, 738.784)
   assert.equal(result.before.source, 'edge')
   assert.equal(result.changed, true)
@@ -20,32 +20,41 @@ test('segment 4: an end before the last word has faded moves past the fade', () 
   // "it." (ASR 228.84–229.16, late) fades below -50 dB at 228.834.
   const result = snapListeningCut({ cut: span(208.2695, 228.7995), firstWord: span(208.925, 209.3),
     lastWord: span(228.845, 229.165), edgePauses: [span(207.948, 208.99), span(228.834, 238.969)] })
-  assert.equal(result.startSeconds, 208.2695)
+  assert.equal(Math.round(result.startSeconds * 1000), 208690)
   // Past the fade (228.834 + 0.1) and also past the ASR end of "it." (229.165 + 0.02).
   assert.equal(Math.round(result.endSeconds * 1000), 229185)
 })
 
-test('segment 10: a cut already in digital silence is left as is', () => {
+test('segment 10: a cut already in digital silence keeps 0.3 s before the voice and its end', () => {
   const result = snapListeningCut({ cut: span(964.478, 1155.78), firstWord: span(964.96, 965.44),
     lastWord: span(1154.3, 1154.78), edgePauses: [span(964.019, 965.068), span(1154.59, 1174.65)] })
-  assert.deepEqual([result.startSeconds, result.endSeconds, result.changed], [964.478, 1155.78, false])
+  assert.deepEqual([Math.round(result.startSeconds * 1000), result.endSeconds], [964768, 1155.78])
 })
 
 test('a short dip inside the first word is not quiet', () => {
   const result = snapListeningCut({ cut: span(9, 20), firstWord: span(10.2, 10.8), lastWord: span(18, 19),
     edgePauses: [span(9.2, 9.9), span(10.0, 10.15)] })
   assert.equal(result.before.startSeconds, 9.2)
-  assert.equal(Math.round(result.startSeconds * 1000), 9300)
+  assert.equal(Math.round(result.startSeconds * 1000), 9600)
 })
 
 test('without strict quiet the rule pauses are used; without any pause the cut stays', () => {
   const loose = snapListeningCut({ cut: span(9, 20), firstWord: span(10, 10.5), lastWord: span(18, 19),
     pauses: [span(9.5, 9.95), span(19.05, 21)] })
   assert.equal(loose.before.source, 'rule')
-  assert.equal(Math.round(loose.startSeconds * 1000), 9600)
+  assert.equal(Math.round(loose.startSeconds * 1000), 9650)
   assert.equal(loose.endSeconds, 20)
   const none = snapListeningCut({ cut: span(9, 20), firstWord: span(10, 10.5), lastWord: span(18, 19) })
   assert.deepEqual([none.startSeconds, none.endSeconds, none.changed], [9, 20, false])
+})
+
+// 2026 New Gaokao I, segment 1 (BUB-770): the prompt 「回答第 1 小题」 ends 204.42, the voice starts 206.0,
+// recognition times the first word 204.84 and heard no prompt.
+test('a prompt recognition did not hear stays out, also when it times the first word early', () => {
+  const at = (firstWord) => snapListeningCut({ cut: span(203.84, 230), firstWord, lastWord: span(228, 229),
+    edgePauses: [span(204.42, 206)] }).startSeconds
+  assert.equal(Math.round(at(span(206.05, 206.4)) * 1000), 205700)
+  assert.equal(Math.round(at(span(204.84, 206.2)) * 1000), 204820)
 })
 
 test('a start later than the quiet is pulled back inside it', () => {

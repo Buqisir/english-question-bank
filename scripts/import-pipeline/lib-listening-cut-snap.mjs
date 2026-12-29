@@ -1,4 +1,4 @@
-// Snap a listening cut into measured quiet (listening-cut-snap-v1, 2026-12-10).
+// Snap a listening cut into measured quiet (listening-cut-snap-v2, 2026-12-29; v1 2026-12-10).
 //
 // Why: rule v8 padded each segment by up to 1.0 s, limited only by the midpoint to the previous
 // ASR word. A two-tone cue or the decay of the「Text N」announcement has no ASR word, so the
@@ -9,11 +9,14 @@
 // Rule: the start must lie in the quiet stretch just before the first word and the end in the
 // quiet stretch just after the last word. "Quiet" comes from a second, stricter silence
 // measurement (edgePauses, -50 dB) and falls back to the rule's -35 dB pauses when the recording
-// never gets that quiet (hiss). The 1.0 s padding is kept wherever it already lies in quiet.
+// never gets that quiet (hiss). The 1.0 s padding is kept at the end
+// wherever it already lies in quiet; at the start at most headLeadSeconds of quiet is kept.
 // Pure function: no audio, no ASR, no I/O.
 
 export const LISTENING_CUT_SNAP = Object.freeze({
-  version: 'listening-cut-snap-v1',
+  version: 'listening-cut-snap-v2',
+  // v2 (BUB-770): at most this much quiet before the voice, as measured, not as the ASR times the word.
+  headLeadSeconds: 0.3,
   edgeSilenceDb: -50,
   // A dip inside a word (stop closure) stays shorter than this; only longer quiet counts.
   edgeMinimumSilenceSeconds: 0.2,
@@ -84,7 +87,7 @@ export function snapListeningCut({ cut, firstWord, lastWord, edgePauses = [], pa
   // The guard may push the start past the word when the quiet begins just before it: the word bound
   // wins, then the neighbouring speech bound.
   const startSeconds = before
-    ? Math.max(previous, Math.min(inside(Math.min(cut.startSeconds, firstWord.startSeconds - margin), before.pause),
+    ? Math.max(previous, Math.min(inside(Math.min(Math.max(cut.startSeconds, before.pause.endSeconds - LISTENING_CUT_SNAP.headLeadSeconds), firstWord.startSeconds - margin), before.pause),
       firstWord.startSeconds - margin)) : cut.startSeconds
   const endSeconds = after
     ? Math.min(next, Math.max(inside(Math.max(cut.endSeconds, lastWord.endSeconds + margin), after.pause),

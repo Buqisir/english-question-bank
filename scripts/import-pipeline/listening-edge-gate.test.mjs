@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import test from 'node:test'
-import { listeningCheckedBefore, listeningEdgeSubject, readListeningEdgeResult, runListeningEdgeCheck } from './lib-listening-edge-gate.mjs'
+import { intrusionOf, listeningCheckedBefore, listeningEdgeSubject, readListeningEdgeResult, runListeningEdgeCheck } from './lib-listening-edge-gate.mjs'
 import { openPaperQaFailures, withListeningQa } from './lib-paper-qa.mjs'
 
 const word = (text, start, end) => ({ text, start, end })
@@ -61,6 +61,18 @@ test('the import gate judges every final cut with both engines and blocks on edg
   const open = openPaperQaFailures(report, new Map(), [])
   assert.deepEqual(open.map((issue) => issue.ruleId), ['L1.cjk-prompt-before-first-word', 'L3.tail-clipped'])
   assert.match(open[0].excerpt, /第 2、3 题录音/u)
+})
+
+test('something heard after the cut, a pause, then the voice blocks; noise and a called name do not (BUB-770)', () => {
+  // The 9 s clip starts at 9 s, the cut is at 10 s; tones stand for sound.
+  const clip = (parts) => Float32Array.from({ length: 9 * 16000 }, (_, i) => parts.some(([from, to]) => i / 16000 >= from - 9 && i / 16000 < to - 9) ? 0.3 * Math.sin(i / 6) : 0)
+  const found = (parts, first, text = 'We need to talk about it.') => intrusionOf({ samples: clip(parts), start: 10, starts: [first - 10, first - 9.9], sentences: [text] })
+  assert.deepEqual(found([[9, 10.6], [12, 17]], 12), { seconds: 0.6, start: 11.8 })
+  assert.equal(found([[10, 10.06], [12, 17]], 12), null, 'a click')
+  assert.equal(found([[12, 17]], 12), null)
+  assert.equal(found([[10.2, 17]], 10.4), null, 'recognition a little late')
+  assert.equal(found([[11.2, 11.7], [12.2, 17]], 12.2, 'Linda, I need you to help me.'), null)
+  assert.equal(intrusionOf({ samples: clip([[9, 10.6]]), start: 10, starts: [], sentences: ['Hi.'] }), null, 'no engine found the first word: L2 reports that')
 })
 
 test('a moved cut, a changed transcript or a failed engine run blocks until finish re-checks', (t) => {

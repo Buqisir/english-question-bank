@@ -24,7 +24,7 @@ test('segment 8 start moves out of the cue tone; neighbours are respected', () =
     edgePauses: [{ startSeconds: 623.33, endSeconds: 624.14 }, { startSeconds: 625.125, endSeconds: 625.693 },
       { startSeconds: 737.539, endSeconds: 752.63 }] })
   assert.equal(result.firstWord.text, 'Hello,')
-  assert.equal(result.startSeconds, 625.225)
+  assert.equal(Math.round(result.startSeconds * 1000), 625393)
   assert.equal(result.changed, true)
   assert.deepEqual(result.issues, [])
 })

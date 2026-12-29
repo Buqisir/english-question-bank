@@ -26,14 +26,17 @@ const SPLIT_DB_PER_SECOND = 200
 /** 每秒念不到这么多字符；放出来比这还短，说明标注本身错位，不挪。 */
 const MAX_CHARS_PER_SECOND = 30
 
-/** 边收 PCM 边算响度（dBFS，每 10 毫秒一个），不把整卷留在内存里。 */
+/** 边收 PCM 边算响度（dBFS，每 10 毫秒一个）和过零次数（分得出提示音和人声），不把整卷留在内存里。 */
 export function createEnvelope(sampleRate) {
   const size = Math.round(sampleRate * FRAME_SECONDS)
   let values = new Float32Array(120_000)
+  let crossed = new Uint8Array(120_000)
   let count = 0
   let filled = 0
   let sum = 0
   let squares = 0
+  let crossings = 0
+  let previous = 0
   let odd = null
   return {
     push(chunk) {
@@ -46,18 +49,26 @@ export function createEnvelope(sampleRate) {
         const sample = samples[at] / 32768
         sum += sample
         squares += sample * sample
+        if (sample < 0 !== previous < 0) crossings += 1
+        previous = sample
         filled += 1
         if (filled < size) continue
         const mean = sum / size
-        if (count === values.length) { const larger = new Float32Array(count * 2); larger.set(values); values = larger }
+        if (count === values.length) {
+          const larger = new Float32Array(count * 2); larger.set(values); values = larger
+          const more = new Uint8Array(count * 2); more.set(crossed); crossed = more
+        }
         values[count] = 10 * Math.log10(Math.max(0, squares / size - mean * mean) + 1e-12)
+        crossed[count] = Math.min(255, crossings)
         count += 1
+        crossings = 0
         filled = 0
         sum = 0
         squares = 0
       }
     },
     values: () => values.subarray(0, count),
+    crossings: () => crossed.subarray(0, count),
   }
 }
 
@@ -256,29 +267,215 @@ export function quietAfter(envelope, end, limit = Infinity) {
   return { kept: '1 秒内没有静音' }
 }
 
+/** 量起点要的一小截录音：起点前一点，到首句开口后这么久（定人声多响）；不知道首句在哪就从起点往后量 blind 秒。 */
+export const HEAD_WINDOW = { before: 0.3, after: 2.5, blind: 5 }
+/** 报题和对话之间的停顿至少这么久；首句从哪放已经带 0.12 秒，再往前留这么多，点开不急（Owner 12-29：缓冲一下）。 */
+const HEAD_PAUSE = 0.25
+const HEAD_LEAD = 0.2
+/** 不知道首句在哪时：声音要跨着起点，1.2 秒内念完，后面停这么久，才当报题。 */
+const BLIND_REACH = 1.2
+const BLIND_PAUSE = 0.6
+/** 短于这个的响动当静音里的杂点。 */
+const SPECK = 0.03
+/** 首句两遍的长短差得比这多，说明首句的起点没找准，不拿它定段头。 */
+const PASSES_AGREE = 0.3
+/**
+ * 开头叫一声名字（Linda, I need you…）常隔着停顿，会被当成首句前的另一截声音。短于 CALLED 秒又对得上这种句子的，算对话，不去掉；
+ * 「Text 3」「回答第 3 小题」都比它长。开口不早于识别给的首词 SAID 秒的那一截也算对话。
+ */
+const CALLED = 0.7
+const SAID = 0.3
+const SAID_LATE = 0.5
+
+/** 起点前后这截声音够不够响、够不够长：比人声低不到这么多分贝的加起来有 HEARD 秒，才听得出来；更轻更短的是底噪和杂点。 */
+const HEARD_BELOW_SPEECH_DB = 25
+const HEARD = 0.1
+/** 挪得比这还多，说明存着的起点或首句时间本身错位，不自动挪。 */
+const HEAD_REACH = 8
+/** 提示音是 1900–2700 赫兹的单音（shared/paper-qa/listeningEdges.mjs 量过）：每 10 毫秒过零 38–54 次。这样的帧占到八成、够 0.1 秒，就不是人声。 */
+const TONE_CROSSINGS = [38, 54]
+const TONE_SHARE = 0.8
+const TONE = 0.1
+
+/** 句子开头几个词以内就断开（「Linda, …」「Good morning. …」），开口后可能停一下。 */
+const breaksWithin = (text, words) => new RegExp(`^[^\\s,.?!]+(?: [^\\s,.?!]+){0,${words - 1}}[,.?!]`, 'u').test(String(text ?? '').replace(/^\s*(?:\d+\.\s*)?(?:[A-Z][a-z]*\s*:\s*)?/u, ''))
+
+/**
+ * 存着的讲评 → { 段 id: { start: 首句第一遍从哪放, said: 识别给的首词, called: 开头像不像叫人 } }。
+ * 没有逐句时间、首句两遍长短对不上的段，start 是 null，called 放宽到开头六个词以内断开。
+ */
+export function segmentHeads(analysis, edges) {
+  const out = {}
+  for (const [id, material] of Object.entries(analysis?.materials ?? {})) {
+    const first = (material?.sentences ?? []).find(sentence => sentence?.passes?.length)
+    const passes = first && edges?.[first.id]
+    const seconds = passes?.length === first?.passes.length ? passes?.map(([start, end]) => end - start) : null
+    const text = first?.en ?? material?.transcript
+    out[id] = seconds?.length && Math.max(...seconds) - Math.min(...seconds) <= PASSES_AGREE
+      ? { start: passes[0][0], said: first.passes[0].start, called: breaksWithin(text, 2) }
+      : { start: null, called: !text || breaksWithin(text, 6) }
+  }
+  return out
+}
+
+/**
+ * 段的起点是「首词前 1 秒」，报题念得近的会把「回答第 1 小题」的「小题」两个字带进来。首句开口前有一段静音、
+ * 静音前面起点后面还有声音，就从静音里开始放。envelope 是从 start - HEAD_WINDOW.before 起的一小截，head 是 segmentHeads 给的这一段。
+ * 找不到够长的静音就不动，给 { kept: 原因 }。
+ *
+ * 不知道首句在哪（head 没有 start）：声音跨着起点，说明是前面一句话的后半截；不跨着的，只有原文开头不会停顿时才不算对话。
+ * 给了 crossings（每帧过零次数）还认得出提示音：提示音不会是对话，首句的时间靠不住时就从最后一声提示音后面放起。
+ */
+export function startAfterSound(envelope, start, head = null, crossings = null) {
+  const from = Math.max(0, start - HEAD_WINDOW.before)
+  const at = frameAt(start - from)
+  const known = Number.isFinite(head?.start)
+  const first = known && frameAt(head.start - from)
+  if (known && !(first > at)) return { kept: '起点就是首句' }
+  const speech = speechLevel(envelope, { start: known ? head.start - from : 0, end: envelope.length * FRAME_SECONDS })
+  const silent = Math.max(QUIET_FLOOR_DB, speech - QUIET_BELOW_SPEECH_DB)
+  const speck = Math.round(SPECK / FRAME_SECONDS)
+  const move = (quiet, voice) => {
+    if (envelope.subarray(at, quiet).filter(value => value > speech - HEARD_BELOW_SPEECH_DB).length * FRAME_SECONDS < HEARD) return { kept: '开头只有杂点' }
+    const moved = cents(from + Math.max(quiet * FRAME_SECONDS + 0.05, voice * FRAME_SECONDS - HEAD_LEAD))
+    return moved - start > HEAD_REACH ? { kept: '离首句太远' } : { start: moved, after: cents(from + quiet * FRAME_SECONDS - start) }
+  }
+  const tone = sound => {
+    const loud = Array.from({ length: sound.to - sound.from }, (_, index) => sound.from + index).filter(index => envelope[index] >= silent)
+    return Boolean(crossings) && loud.length * FRAME_SECONDS >= TONE
+      && loud.filter(index => crossings[index] >= TONE_CROSSINGS[0] && crossings[index] <= TONE_CROSSINGS[1]).length >= loud.length * TONE_SHARE
+  }
+  /** 从最后一声提示音后面放起；没有提示音给 null。 */
+  const afterTones = () => {
+    for (const relax of crossings ? RELAX_DB : []) {
+      const sounds = soundsBetween(envelope, at, envelope.length, silent + relax, Math.round(TONE / FRAME_SECONDS), speck)
+      let last = -1
+      for (const [index, sound] of sounds.entries()) {
+        if (tone(sound)) last = index
+        else if (last >= 0 || sound.to - at > Math.round(BLIND_REACH / FRAME_SECONDS)) break
+      }
+      const next = sounds[last + 1]
+      const open = next && next.from - Math.round(LEAD_KEEP / FRAME_SECONDS)
+      if (last >= 0 && next && next.from - sounds[last].to >= Math.round(HEAD_PAUSE / FRAME_SECONDS) && !(known && open > first)) return move(sounds[last].to, open)
+    }
+    return null
+  }
+  const crosses = !envelope.subarray(Math.max(0, at - speck), at + speck).some(value => value < silent)
+  if (!known) {
+    const toned = afterTones()
+    if (toned?.start) return toned
+    if (!crosses && (head?.called ?? true)) return { kept: '没有声音跨着起点' }
+    for (const relax of RELAX_DB) {
+      const begins = envelope.findIndex((value, index) => index >= at && value >= silent + relax)
+      const gap = longQuiet(envelope, crosses ? at : Math.max(begins, at), silent + relax, Math.round(BLIND_PAUSE / FRAME_SECONDS), speck)
+      if (gap && gap.from - at <= Math.round(BLIND_REACH / FRAME_SECONDS)) return move(gap.from, gap.to - Math.round(LEAD_KEEP / FRAME_SECONDS))
+    }
+    return { kept: '声音后没有够长的停顿' }
+  }
+  const pause = Math.round(HEAD_PAUSE / FRAME_SECONDS)
+  for (const relax of RELAX_DB) {
+    const sounds = soundsBetween(envelope, at, first, silent + relax, pause, speck)
+    let open = first
+    let near = false
+    while (sounds.length) {
+      const sound = sounds.at(-1)
+      if (open - sound.to < pause) { near = true; break }
+      const begins = from + sound.from * FRAME_SECONDS
+      const spoken = !tone(sound) && !(crosses && sound.from <= at + speck) && (begins >= head.said - SAID || (head.called && (sound.to - sound.from) * FRAME_SECONDS < CALLED))
+      if (!spoken) return move(sound.to, open)
+      open = sound.from - Math.round(LEAD_KEEP / FRAME_SECONDS)
+      sounds.pop()
+    }
+    if (!near) return { kept: '开头没有别的声音' }
+  }
+  return afterTones() ?? { kept: '首句前没有静音' }
+}
+
+/**
+ * 导题和走查用同一把尺子（BUB-770）：samples 是从 clipStart 起的 16 kHz 单声道录音（-1 到 1），said 是识别给的首词，都按整卷的秒。
+ * 起点后先有一截够长的声音、停一下、再开口，给 { seconds: 起点后多久才静下来, start: 该从哪起 }，没有就是 null。
+ */
+export function soundBeforeVoice({ samples, clipStart, start, said, text }) {
+  const envelope = createEnvelope(16_000)
+  envelope.push(Buffer.from(Int16Array.from(samples, value => Math.max(-32768, Math.min(32767, Math.round(value * 32768)))).buffer))
+  const from = Math.max(0, start - HEAD_WINDOW.before)
+  const [levels, crossings] = [envelope.values(), envelope.crossings()].map(frames => frames.subarray(frameAt(from - clipStart), frameAt(said + HEAD_WINDOW.after - clipStart)))
+  const begins = voiceBegins(levels, said - from)
+  const found = startAfterSound(levels, start, { start: from + begins, said, called: breaksWithin(text, 2) }, crossings)
+  return found.start ? { seconds: found.after, start: found.start } : null
+}
+
+/** 识别给的首词常比真开口晚零点几秒：那一刻已经有声音，就退到这截声音的开头，最多退 SAID_LATE 秒。 */
+function voiceBegins(envelope, said) {
+  const silent = Math.max(QUIET_FLOOR_DB, speechLevel(envelope, { start: said, end: envelope.length * FRAME_SECONDS }) - QUIET_BELOW_SPEECH_DB)
+  const at = frameAt(said)
+  for (const relax of RELAX_DB) {
+    let from = at
+    while (from > 0 && envelope[from - 1] >= silent + relax) from -= 1
+    if (from > 0 && (at - from) * FRAME_SECONDS <= SAID_LATE) return from * FRAME_SECONDS
+  }
+  return said
+}
+
+/** at 到 end 之间的一截截声音 { from, to }：隔得不到 pause 的算一截，短杂点不算。 */
+function soundsBetween(envelope, at, end, threshold, pause, speck) {
+  const out = []
+  for (let index = at; index < end; index += 1) {
+    if (envelope[index] < threshold) continue
+    let to = index
+    while (to < end && envelope[to] >= threshold) to += 1
+    if (to - index > speck) {
+      const last = out.at(-1)
+      if (last && index - last.to < pause) last.to = to
+      else out.push({ from: index, to })
+    }
+    index = to
+  }
+  return out
+}
+
+/** 从 at 往后第一处够长、后面还有声音的静音 { from, to }；短杂点不算打断。 */
+function longQuiet(envelope, at, threshold, need, speck) {
+  let from = null
+  for (let index = at, loud = 0; index < envelope.length; index += 1) {
+    if (envelope[index] < threshold) { from ??= index; loud = 0; continue }
+    loud += 1
+    if (from === null || loud <= speck) continue
+    const to = index - loud + 1
+    if (to - from >= need) return { from, to }
+    from = null
+  }
+  return null
+}
+
 /** 下一段从哪起，没有下一段就是录音末尾。 */
 export const segmentLimit = (audio, segment) => Math.min(audio.durationSeconds ?? Infinity,
   ...audio.segments.filter(other => other !== segment && other.startSeconds > segment.startSeconds).map(other => other.startSeconds))
 
 /**
  * 单段播放放到最后一个词念完（BUB-740）：旧切点有的正好压在识别给的词尾上，词还有 0.2–0.7 秒没念完。
- * 止点取「存着的」和「末句放到哪」（末句时间到不了的段是「止点后哪里静下来」）里较晚的，最多多放 1 秒，不越过下一段的起点和录音末尾；起点不动，只会放长。
- * 挪过的段带 storedEndSeconds，走查这类要按存着的切点干活的脚本用 storedListeningAudio 换回去。
+ * 止点取「存着的」和「末句放到哪」（末句时间到不了的段是「止点后哪里静下来」）里较晚的，最多多放 1 秒，不越过下一段的起点和录音末尾，只会放长。
+ * 起点取「存着的」和「漏进的声音后面」里较晚的，只会往后挪。
+ * 挪过的段带 storedStartSeconds、storedEndSeconds，走查这类要按存着的切点干活的脚本用 storedListeningAudio 换回去。
  */
-export function listeningAudioWithTails(audio, tails) {
-  if (!tails || !Array.isArray(audio?.segments)) return audio
+export function listeningAudioWithEdges(audio, { starts = {}, ends = {} } = {}) {
+  if (!Array.isArray(audio?.segments)) return audio
   let moved = false
   const segments = audio.segments.map(segment => {
-    const { segmentId, endSeconds } = segment
-    const end = Math.min(tails[segmentId] ?? endSeconds, cents(endSeconds + TAIL_REACH), segmentLimit(audio, segment))
-    if (!(end > endSeconds)) return segment
+    const { segmentId, startSeconds, endSeconds } = segment
+    const end = Math.min(ends[segmentId] ?? endSeconds, cents(endSeconds + TAIL_REACH), segmentLimit(audio, segment))
+    const start = starts[segmentId]
+    const later = start > startSeconds && start < endSeconds
+    const longer = end > endSeconds
+    if (!later && !longer) return segment
     moved = true
-    return { ...segment, endSeconds: end, storedEndSeconds: endSeconds }
+    return { ...segment, ...(later && { startSeconds: start, storedStartSeconds: startSeconds }), ...(longer && { endSeconds: end, storedEndSeconds: endSeconds }) }
   })
   return moved ? { ...audio, segments } : audio
 }
 
 export function storedListeningAudio(audio) {
-  if (!audio?.segments?.some(segment => segment.storedEndSeconds !== undefined)) return audio
-  return { ...audio, segments: audio.segments.map(({ storedEndSeconds, ...segment }) => storedEndSeconds === undefined ? segment : { ...segment, endSeconds: storedEndSeconds }) }
+  if (!audio?.segments?.some(segment => segment.storedStartSeconds !== undefined || segment.storedEndSeconds !== undefined)) return audio
+  return { ...audio, segments: audio.segments.map(({ storedStartSeconds, storedEndSeconds, ...segment }) => ({
+    ...segment, startSeconds: storedStartSeconds ?? segment.startSeconds, endSeconds: storedEndSeconds ?? segment.endSeconds })) }
 }

@@ -5,7 +5,8 @@ import { LISTENING_CUT_SNAP, snapListeningCut } from './lib-listening-cut-snap.m
 export const LISTENING_SEGMENT_RULE = Object.freeze({
   // v9 (2026-12-10): the padded start/end snap into measured quiet (lib-listening-cut-snap.mjs).
   // v10 (2026-12-23): an ending heard before the first opening is a lost reading, not a shorter material.
-  version: 'listening-segment-rule-v10',
+  // v11 (2026-12-29, BUB-770): at most 0.3 s of quiet before the voice; the 1 s buffer let prompts in.
+  version: 'listening-segment-rule-v11',
   normalizationVersion: 'listening-equivalences-v6',
   anchorWords: 6,
   expandedAnchorWords: 12,

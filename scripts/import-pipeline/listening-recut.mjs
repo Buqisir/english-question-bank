@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Re-cut one listening segment of a sealed paper into measured quiet (listening-cut-snap-v1).
+// Re-cut one listening segment of a sealed paper into measured quiet (listening-cut-snap-v2).
 //
 //   node scripts/import-pipeline/listening-recut.mjs --paper-dir <dir> --segment listening-text-8 [--audio <playback.mp3>]
 //
