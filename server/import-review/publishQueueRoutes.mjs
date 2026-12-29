@@ -1,0 +1,82 @@
+// 发布队列的接口（BUB-755 第 2 步）。只收导题账号，和单独软发布同一条门；只发「仅管理可见」。
+import { defineRoute } from '../router/index.mjs'
+import { withServerTiming } from '../serverTiming.mjs'
+import { agentSoftPublishActor, agentSoftPublishInput } from './agentSoftPublish.mjs'
+
+const MAX_JOBS = 100
+const JOB_ID = /^[a-f0-9-]{36}$/u
+const refuse = (code, message, status = 400) => { throw Object.assign(new Error(message), { code, status }) }
+
+/** 现在就看得出不能发的，入队时当场退回，不等排到才发现。返回原因，能排就是 null。 */
+export function refusedAtAdmission(store, { paperId, revisionId, bundleDigest }, actor) {
+  const revision = typeof revisionId === 'string' ? store.getRevision(revisionId) : null
+  if (!revision || revision.paperId !== paperId) return ['PUBLISH_QUEUE_REVISION_NOT_FOUND', '没有这份卷的这一版']
+  if (revision.bundleDigest !== bundleDigest) return ['PUBLISH_QUEUE_REVISION_CHANGED', '内容摘要和服务器上的不同']
+  if (revision.reviewKind !== 'candidate') return ['PUBLISH_QUEUE_NOT_CANDIDATE', '这一版不是可发布的成品']
+  try {
+    // The same check a publication starts with: only the latest Candidate of a paper can go out.
+    store.preparePromotionOperation(paperId, 'owner_publish',
+      { ...agentSoftPublishInput({ intent: 'publish', bundleDigest, rendererBuildId: revision.rendererBuildId }), revisionId }, actor)
+  } catch (error) {
+    if (error.code !== 'IMPORT_REVIEW_PROMOTION_STALE') throw error
+    return ['PUBLISH_QUEUE_REVISION_REPLACED', '后来又送审过新版，要拿最新的一版重排']
+  }
+  const promotion = store.latestPromotion(paperId)
+  if (promotion?.state === 'published' && promotion.targetVisibility === 'public') return ['PUBLISH_QUEUE_OWNER_PROMOTES', '这份卷已公开，新版由 Owner 转正']
+  if (promotion?.state === 'published' && promotion.revisionId === revisionId) return ['PUBLISH_QUEUE_ALREADY_PUBLISHED', '这一版已经发过']
+  // The service answers a second request for a version that failed with the old failure.
+  if (promotion?.state === 'failed' && promotion.revisionId === revisionId) return ['PUBLISH_QUEUE_ALREADY_FAILED', '这一版发过，没发成，要重新送审一版']
+  return null
+}
+
+export function createPublishQueueRoutes({ getStore, getQueueStore, getQueue }) {
+  const route = (method, pattern, handle) => defineRoute(method, pattern, input => withServerTiming(input.response, async () => {
+    const { response, context } = input
+    const actor = agentSoftPublishActor(context)
+    if (!actor) return context.sendJson(response, 401, { error: 'import_agent_session_required' })
+    try {
+      if (!getQueue()) refuse('PUBLISH_QUEUE_OFF', '发布队列没有启用', 503)
+      await handle(input, actor)
+    } catch (error) {
+      const known = Number.isInteger(error.status)
+      if (!known) console.error('[publish-queue]', error)
+      context.sendJson(response, known ? error.status : 500, { error: known ? error.message : '发布队列出错', code: error.code ?? 'PUBLISH_QUEUE_FAILED' })
+    }
+  }))
+  const body = ({ request, context }, maxBytes = 1024) => context.readJsonBody(request, { maxBytes })
+
+  return [
+    route('GET', /^\/api\/import-agent-reviews\/publish-queue$/, ({ request, response, context }) => {
+      const query = new URL(request.url || '/', 'http://local').searchParams
+      context.sendJson(response, 200, { ...getQueue().status(), jobs: getQueueStore().list({
+        batch: query.get('batch'), state: query.get('state'), needsFollowUp: query.get('followUp') === 'pending' }) })
+    }),
+    route('POST', /^\/api\/import-agent-reviews\/publish-queue\/jobs$/, async (input, actor) => {
+      const { batch, jobs } = await body(input, 64 * 1024) ?? {}
+      if (typeof batch !== 'string' || !/^[\p{L}\p{N}._-]{1,80}$/u.test(batch)) refuse('PUBLISH_QUEUE_INPUT_INVALID', 'batch 要是 1 到 80 个字的名字')
+      if (!Array.isArray(jobs) || !jobs.length || jobs.length > MAX_JOBS) refuse('PUBLISH_QUEUE_INPUT_INVALID', `一次排 1 到 ${MAX_JOBS} 份`)
+      const results = jobs.map(job => {
+        const { paperId, revisionId, bundleDigest } = job ?? {}
+        const refused = refusedAtAdmission(getStore(), { paperId, revisionId, bundleDigest }, actor)
+        if (refused) return { paperId, revisionId, status: 'refused', code: refused[0], reason: refused[1] }
+        const { added, conflict, job: queued } = getQueueStore().add({ batch, target: { kind: 'paper', id: paperId }, revisionId, bundleDigest, actor })
+        return { paperId, revisionId, status: added ? 'queued' : conflict ? 'conflict' : 'already_queued', job: queued }
+      })
+      input.context.sendJson(input.response, 200, { results, ...getQueue().status() })
+    }),
+    route('POST', /^\/api\/import-agent-reviews\/publish-queue\/(pause|resume)$/, async (input, actor) => {
+      const { reason } = await body(input) ?? {}
+      if (input.match[1] === 'resume') getQueue().resume(actor)
+      else getQueue().pause(actor, typeof reason === 'string' && reason ? reason.slice(0, 200) : '手动停下')
+      input.context.sendJson(input.response, 200, getQueue().status())
+    }),
+    route('POST', /^\/api\/import-agent-reviews\/publish-queue\/jobs\/([^/]+)\/(cancel|followed-up)$/, async (input) => {
+      const [, id, action] = input.match
+      const job = JOB_ID.test(id) ? getQueueStore().get(id) : null
+      if (!job) refuse('PUBLISH_QUEUE_JOB_NOT_FOUND', '没有这件任务', 404)
+      const changed = action === 'cancel' ? getQueueStore().cancel(id) : getQueueStore().followedUp(id)
+      if (!changed) refuse('PUBLISH_QUEUE_JOB_STATE', `这件任务现在是 ${job.state}，不能这样改`, 409)
+      input.context.sendJson(input.response, 200, { job: getQueueStore().get(id) })
+    }),
+  ]
+}

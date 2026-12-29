@@ -22,6 +22,7 @@ import { reviewProcessIdentity, matchingReviewProcess, recordedProcessGroupMembe
 
 import { waitForPromotionMemoryHeadroom } from './promotionMemoryGate.mjs'
 import { logEvent, processMemoryMb, runNamed } from '../observability.mjs'
+import { yieldingError } from '../deployYield.mjs'
 
 // BUB-477: publish route phases for the request log (no-ops outside a timed request).
 async function timedPhase(name, action) {
@@ -386,7 +387,7 @@ export function createPromotionWorkerService({ getStore, afterPublish, waitForMe
   function reconcile() {
     return recovery ||= reconcileOnce().finally(() => { recovery = null })
   }
-  async function start(paperId, mode, input, actor, secretHash = null, { precondition } = {}) {
+  async function start(paperId, mode, input, actor, secretHash = null, { precondition, onStart } = {}) {
     const store = getStore()
     const expected = timeServerPhase('prepare', () => store.preparePromotionOperation(paperId, mode, input, actor, secretHash))
     const { targetVisibility } = expected
@@ -484,6 +485,13 @@ export function createPromotionWorkerService({ getStore, afterPublish, waitForMe
     // The gate hands back the heavy-work lock (held until this publication ends or fails).
     const memory = await timedPhase('memory_headroom', () => waitForMemory({ heavy: 'publication',
       log: ({ ev, ...fields }) => logEvent(ev, { paperId, revisionId: expected.revisionId, ...fields }) }))
+    // The publish queue (BUB-755) has no request that keeps a deploy waiting: it registers here, once
+    // the wait for memory is over. Refused means a deploy came first and nothing has begun.
+    let endJob = null
+    if (onStart) {
+      try { endJob = onStart() } catch (error) { memory?.release?.(); throw error }
+      if (!endJob) { memory?.release?.(); throw yieldingError() }
+    }
     // BUB-651: one line per publication; the memory limit of its own cgroup (BUB-649) is
     // chosen from this distribution. RSS counts the supervisor and shared pages too.
     const publishStarted = performance.now()
@@ -501,7 +509,7 @@ export function createPromotionWorkerService({ getStore, afterPublish, waitForMe
       logPublication(error.code === 'IMPORT_REVIEW_PROMOTION_UNKNOWN' ? 'unknown' : 'failed', { operationId: error.operationId, metrics: error.promotionEvidence?.metrics },
         error.promotionEvidence?.reason ?? error.reasonCode ?? error.code)
       throw error
-    } finally { memory?.release?.() }
+    } finally { memory?.release?.(); endJob?.() }
     async function reservedPublication() {
       const owner = await timedPhase('process_identity', async () => {
         await reconcileDeadReviewCompatibilityLeader()
@@ -706,8 +714,30 @@ export function createPromotionWorkerService({ getStore, afterPublish, waitForMe
     },
     promoteScoped: (paperId, requestId, secretHash, actor) => start(paperId, 'scoped', { requestId }, actor, secretHash),
     // Spec S1: same durable owner_publish operation, staff forced, actor = import account.
-    promoteAgentSoft(paperId, revisionId, input, actor) {
-      return start(paperId, 'owner_publish', { ...agentSoftPublishInput(input), revisionId }, actor)
+    promoteAgentSoft(paperId, revisionId, input, actor, { onStart } = {}) {
+      return start(paperId, 'owner_publish', { ...agentSoftPublishInput(input), revisionId }, actor, null, { onStart })
+    },
+    /**
+     * What the durable records say about soft-publishing this exact revision; read only, never starts anything.
+     * unknown: under way or unresolved. published. refused: an attempt since `since` ended without publishing.
+     * not-begun: such an attempt was proven never to have started. none: no attempt since `since`.
+     */
+    softPublicationRecord(paperId, revisionId, { since }) {
+      const row = operations.latestForRevision(paperId, revisionId)
+      const operationId = row?.id ?? null
+      if (['reserved', 'running', 'unknown'].includes(row?.state)) return { state: 'unknown', operationId }
+      // Completed is written only for a published receipt, and stays true when another version follows.
+      if (row?.state === 'completed') return { state: 'published', operationId, versionName: row.outcome?.promotion?.versionName }
+      const promotion = getStore().latestPromotion(paperId)
+      if (promotion?.revisionId === revisionId) {
+        if (promotion.state === 'published') return { state: 'published', operationId, versionName: promotion.versionName }
+        if (promotion.state === 'publishing') return { state: 'unknown', operationId }
+      }
+      if (!row || row.created_at < since) return { state: 'none' }
+      const { reasonCode, error, retryable, failure, promotion: failed } = row.outcome ?? {}
+      if (reasonCode === 'NOT_BEGUN') return { state: 'not-begun', operationId, reasonCode, reason: error }
+      return { state: 'refused', operationId, retryable: retryable === true,
+        reasonCode: failure?.failureCode ?? failed?.failureCode ?? reasonCode ?? null, reason: error ?? null }
     },
     // Spec S8 / D8: the server decides the category; public publication then runs the
     // Owner publication path under the import account's name.

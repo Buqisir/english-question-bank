@@ -91,6 +91,7 @@ import { expireDoneSheet } from './lib-done-sheet-read.mjs'
 import { assertNotNck1SourceOnly } from './nck1-source-only.mjs'
 import { hydratedEvidenceBase, isLocalReviewOrigin, resolveReviewOrigin, withReviewPaperLock } from './review-target.mjs'
 export { hydratedEvidenceBase } from './review-target.mjs'
+export { api as reviewApi }
 import { reconcileRevision, supersededUpload, uploadFailureText, uploadReviewBundle as uploadBundle, writeUploadReceipt } from './lib-review-upload.mjs'
 import { confirmOcrWithReconciliation } from './lib-proofread-ocr.mjs'
 import { reuseSealedOcrConfirmation } from './lib-sealed-ocr-resume.mjs'
