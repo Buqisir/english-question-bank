@@ -9,8 +9,8 @@ import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { parseArgs } from 'node:util'
 import { loadEntryMetaAsync } from '../../../server/paper-dictionary/otterInsightsEngine.mjs'
-import { gapText } from '../../../server/paper-dictionary/vocabGaps.mjs'
-import { lowercasedForms, readVocabReportTables } from '../../../server/paper-dictionary/vocabReport.mjs'
+import { gapText, lowercasedByFamily } from '../../../server/paper-dictionary/vocabGaps.mjs'
+import { readVocabReportTables } from '../../../server/paper-dictionary/vocabReport.mjs'
 import { onlineSession, onlineVocab, readOnlinePassages } from '../../import-pipeline/lib-done-sheet-read.mjs'
 import { LOCAL_TABLES } from './live-tables.mjs'
 import { draftPassage, pendingDir, readPending, recordGaps } from './pending.mjs'
@@ -27,8 +27,8 @@ if (command === 'list') {
 } else if (command === 'check') {
   if (!paperId || more.length) usage()
   const get = await onlineSession()
-  const { consumption, version } = await readOnlinePassages(paperId, get)
-  const { gaps, texts, local } = await onlineVocab({ paperId, consumption })
+  const { consumption, version, listeningAnalysis } = await readOnlinePassages(paperId, get, { listening: true })
+  const { gaps, texts, local } = await onlineVocab({ paperId, consumption, listeningAnalysis })
   if (!Object.keys(texts).length) throw new Error(`${paperId} 没读到正文，没查`)
   const file = recordGaps({ paperId, version, gaps, texts, local })
   const by = local ? `（${LOCAL_TABLES}，清单没动）` : ''
@@ -39,11 +39,11 @@ if (command === 'list') {
   const { tables, lexicon } = await meta()
   const passages = {}, todo = []
   for (const { paperId: id, gaps, texts = {} } of readPending()) {
-    const lowercased = lowercasedForms(Object.values(texts))
+    const lowercased = lowercasedByFamily(texts)
     for (const { family } of gaps) {
       if (!texts[family]) { console.log(`${id} ${family}：清单里没有正文，先跑 check ${id}`); continue }
       const key = `${id}:${family}`
-      const draft = draftPassage({ family, text: texts[family], old: old[key] ?? old[key.replace('paper-gaokao-', '')], tables, lexicon, lowercased })
+      const draft = draftPassage({ family, text: texts[family], old: old[key] ?? old[key.replace('paper-gaokao-', '')], tables, lexicon, lowercased: lowercased(family) })
       passages[key] = draft.item
       todo.push(...draft.todo.map(item => ({ key, ...item })), ...draft.dropped.map(dropped => ({ key, dropped })))
     }

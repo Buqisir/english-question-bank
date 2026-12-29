@@ -78,16 +78,19 @@ export async function readOnlineRevision(paperId, get) {
   return status === 200 && body?.productReview?.status === 'ok' ? revisions(body.productReview) : {}
 }
 
-/** The passages and answers online, whole: what reading cards are written on once the paper is published. */
-export async function readOnlinePassages(paperId, get) {
+/** The passages and answers online, whole: what reading cards are written on once the paper is published. `listening`: the transcripts as well. */
+export async function readOnlinePassages(paperId, get, { listening = false } = {}) {
   const body = async target => {
     const { status, body: found } = await get(`${target}?paperId=${encodeURIComponent(paperId)}`)
     if (status !== 200 || !found) throw new Error(`读线上这份卷失败：${target} HTTP ${status}`)
     return found
   }
   const consumption = await body('/api/paper-canonical/consumption')
-  const { asset, version } = await body('/api/paper-browse/open')
-  return { consumption, answerKey: asset.answerKey, version }
+  const { asset, assetBase, version } = await body('/api/paper-browse/open')
+  if (!listening) return { consumption, answerKey: asset.answerKey, version }
+  const heard = await get(`${assetBase}/analyses/${ANALYSIS_FILES.listening[0]}`)
+  if (heard.status !== 404 && (heard.status !== 200 || !heard.body)) throw new Error(`读线上这份卷的听力解析失败：HTTP ${heard.status}`)
+  return { consumption, answerKey: asset.answerKey, version, listeningAnalysis: heard.status === 404 ? null : heard.body }
 }
 
 /** The stored sheet stops counting; its parts stay, so the next one can still tell 过期 from 缺. */
@@ -112,8 +115,8 @@ function figureBlocksOnline(consumption) {
  * Which passages the vocabulary report shows as 待核 (BUB-634), judged with the tables on main, which is what the page uses.
  * `local`: main could not be fetched and this checkout's tables were used; such an answer is shown but never recorded.
  */
-export async function onlineVocab({ paperId, consumption }, { rootDir = root } = {}) {
-  const texts = consumptionTexts(consumption)
+export async function onlineVocab({ paperId, consumption, listeningAnalysis }, { rootDir = root } = {}) {
+  const texts = consumptionTexts(consumption, undefined, { listeningAnalysis })
   const excluded = readScopeExclusions(root)
   if (excluded.has(paperId)) return { gaps: [], texts, excluded: true, local: false }
   const { tables, local } = liveVocabTables(rootDir)
@@ -157,8 +160,10 @@ export async function readOnline(paperId, get, { judgeCards = onlineCards, judge
     analyses: {},
   }
   const files = new Map(groups.filter(({ groupType }) => ANALYSIS_FILES[groupType]).map(({ groupType }) => ANALYSIS_FILES[groupType]))
+  let listeningAnalysis = null // 没有听力，或线上没有听力解析
   for (const [file, collection] of files) {
     online.analyses[file] = await read(`${assetBase}/analyses/${file}`, body => {
+      if (groupTypeOf(file) === 'listening') listeningAnalysis = body
       if (groupTypeOf(file) === 'listening') online.transcripts = Object.fromEntries(Object.entries(body.materials ?? {}).map(([id, material]) => [id, {
         text: Boolean(material.transcript), textSha256: material.transcript ? sha256(material.transcript) : null, summary: Boolean(material.summaryZh?.trim()), sentences: material.sentences?.length ?? 0,
         timed: (material.sentences ?? []).filter(({ passes }) => passes?.some(({ start, end }) => end > start)).length }]))
@@ -173,7 +178,9 @@ export async function readOnline(paperId, get, { judgeCards = onlineCards, judge
   const whole = await read(`/api/paper-canonical/consumption?paperId=${id}`, body => body)
   const cardsNow = stored => (whole.unread ? { unread: whole.unread } : judgeCards({ stored, consumption: whole, answerKey: asset.answerKey }))
   online.readingCards = await read(`/api/reading-cards/${id}`, cardsNow, { absent: () => cardsNow(null) })
-  online.vocab = whole.unread ? { unread: whole.unread } : await judgeVocab({ paperId, consumption: whole }).catch(error => ({ unread: message(error) }))
+  // A listening analysis that could not be read is no paper without one: judged on half the text, its gap would be struck off the list.
+  const heard = online.analyses[ANALYSIS_FILES.listening[0]]
+  online.vocab = whole.unread || heard?.unread ? { unread: whole.unread || `听力解析没读到：${heard.unread}` } : await judgeVocab({ paperId, consumption: whole, listeningAnalysis }).catch(error => ({ unread: message(error) }))
   const firstUploaded = () => read(`/api/import-agent-reviews/papers/${id}`, ({ revisions: all }) => all?.map(({ createdAt }) => createdAt).filter(Boolean).sort()[0] ?? { unread: '服务器没给出首次上传时间' }, { as: get.asImporter })
   // Tells a paper from before the import wrote reading cards from one that was left without.
   if (online.readingCards.ids && !online.readingCards.ids.length) online.firstUploadedAt = await firstUploaded()

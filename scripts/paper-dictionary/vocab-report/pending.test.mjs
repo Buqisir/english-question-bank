@@ -5,7 +5,8 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { test } from 'node:test'
 import { VOCAB_REPORT_DATA_DIR, passageTextSha, sentenceSha, vocabLexicon } from '../../../server/paper-dictionary/vocabReport.mjs'
-import { vocabGaps } from '../../../server/paper-dictionary/vocabGaps.mjs'
+import { listeningLines, lowercasedByFamily, reportTexts, vocabGaps } from '../../../server/paper-dictionary/vocabGaps.mjs'
+import { streamsFromProjectedGroup } from '../../../shared/paper-selection/sourceProjection.mjs'
 import { liveVocabTables } from './live-tables.mjs'
 import { draftPassage, readPending, recordGaps } from './pending.mjs'
 
@@ -85,4 +86,19 @@ test('a note after two words asks how far it reaches', () => {
   const old = { names: [], noted: [], asked: [], glossed: ['zibble rose', 'gone rose'], defs: {}, text: 'He was here.' }
   assert.deepEqual(spans(old), [], 'already judged')
   assert.deepEqual(draftPassage({ family: 'reading-a', text, old, tables, lexicon }).item.glossed, ['zibble rose'])
+})
+
+// The done sheet reads the page, the index reads the stored groups: another order or a lost line would call every listening part changed.
+test('the listening text read off the page is the one the index holds, and its lower-case words stay its own', () => {
+  const groups = [['short-dialogues', [1, 2]], ['long-form', [6]]].map(([name, numbers]) => ({ groupId: `group:paper-a:listening.${name}`, groupType: 'listening',
+    questions: numbers.map(number => ({ questionId: `question:paper-a:listening:${number}`, number, stem: `What is ${number}?`, options: [{ label: 'A', content: 'A book.' }, { label: 'B', content: 'A desk.' }] })) }))
+  const spoken = (number, en) => ({ questionIds: [`question:listening:${number}`], sentences: [{ id: 's1', en }] })
+  const listeningAnalysis = { materials: { 'text-6': spoken(6, 'M: The bill is here.'), 'text-1': spoken(1, 'W: Is it a book?') } }
+  const streams = groups.flatMap(group => streamsFromProjectedGroup({ ...group, questions: group.questions.map(question => ({ ...question, options: question.options.map(({ label, content }) => ({ label, text: content })) })) }))
+  const { listening } = reportTexts({ paperId: 'paper-a', groups, listeningAnalysis })
+  assert.equal(listening, ['What is 1?', 'A book.', 'A desk.', 'What is 2?', 'A book.', 'A desk.', 'What is 6?', 'A book.', 'A desk.', 'M: The bill is here.', 'W: Is it a book?'].join('\n'))
+  assert.equal(listeningLines(streams, listeningAnalysis).join('\n'), listening)
+  assert.equal(listeningLines(streams, null).join('\n'), listening.split('\nM: ')[0], 'no transcript online: questions and options only')
+  const lowercased = lowercasedByFamily({ listening, cloze: 'Bill rose.' })
+  assert.deepEqual([lowercased('listening').has('bill'), lowercased('cloze').has('bill')], [true, false])
 })

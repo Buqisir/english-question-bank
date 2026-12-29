@@ -887,7 +887,7 @@ verifiers test historical libraries and do not require a live Orb controller.
 | `import-pipeline/lib-lecture-install.test.mjs` | 捕获新卷缺一组讲评仍能送审、装回时题面答案或题卷 PDF 变了没停，或重做时丢掉没变的旧稿 |
 | `import-pipeline/lib-takes-apart.test.mjs` | 捕获不能按题组拆开存的新卷照样上传，或改已上线的卷也被这一步拦下（BUB-759） |
 | `import-pipeline/lib-done-sheet.test.mjs` | 捕获线上少一个向量、一组解析、一款新 PDF 或一段听力资料仍算导完，返修后没标过期，或查不到被当成齐了；词汇报告没判的篇没点名、挡了发布，或没查成被当成不缺 |
-| `paper-dictionary/vocab-report/pending.test.mjs` | 捕获词汇报告待判清单丢了发现日期、判完了还挂着，本机检出的判断表和 main 不同时加错删错，或返修只改一句却要把整篇的人名重判一遍 |
+| `paper-dictionary/vocab-report/pending.test.mjs` | 捕获词汇报告待判清单丢了发现日期、判完了还挂着，本机检出的判断表和 main 不同时加错删错，返修只改一句却要把整篇的人名重判一遍，或听力从卷面取的文字和底座的不一样 |
 | `import-pipeline/lib-source-compare.test.mjs` | 捕获送审前的并排图把原卷页配到没有这段文字的产品页，或原卷有一页没配上却没说 |
 | `import-pipeline/lib-source-headings.test.mjs` | 捕获校对员标的篇名没写成 title、写到了首段以外或写作题上，或标的字和段落对不上却没停（BUB-667） |
 | `paper-walk/block-pdf.test.mjs` | 捕获没出或停用的新三款 PDF 被当成查过、读了别的版本的包，或核查结果没写明查的是哪个包 |

@@ -151,6 +151,10 @@ test('passages the vocabulary report has not judged are named and do not hold th
     assert.deepEqual([status, sheet.done], ['等批量补', true])
     assert.match(reason, /没查/u)
   }
+  // 听力解析没读到，不能拿半篇文字当判过了，也不能把清单上的听力划掉。
+  site.routes.vocab = {}
+  site.routes[`${BASE}/analyses/listening-analysis-v1.json`] = 500
+  assert.match(partOf(await sheetOf(site), 'vocabReport', '词汇报告').reason, /没查.*听力解析没读到|听力解析没读到.*没查/u)
 })
 
 // BUB-694.

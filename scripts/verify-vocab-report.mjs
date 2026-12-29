@@ -519,19 +519,30 @@ try {
       const lines = paper.groups.find(({ groupId }) => groupId.endsWith(':reading-b')).passage.paragraphs
       const line = lines.find(({ text }) => / the /u.test(text ?? ''))
       line.text = line.text.replace(' the ', ' the other ')
+      // 听力：题干、选项和录音稿，返修改了录音稿也要报。
+      const question = number => ({ questionId: `question:paper-2025-ii:listening:${number}`, number, stem: `What is item ${number}?`, options: [{ label: 'A', content: 'A book.' }, { label: 'B', content: 'A desk.' }] })
+      paper.groups.push({ groupId: 'group:paper-2025-ii:listening.long-form', groupType: 'listening', questions: [question(21), question(22)] })
+      paper.listeningAnalysis = { paperId: paper.paperId, materials: { 'text-6': { questionIds: [question(21).questionId], sentences: [{ id: 's1', en: 'W: Is it a book?' }] }, 'text-7': { questionIds: [question(22).questionId], sentences: [{ id: 's1', en: 'M: It is a desk.' }] } } }
     }
     indexed.push(paper)
   } })
-  const { 'paper-2025-ii:reading-c': unseen, ...others } = borrowed
+  const { 'paper-2025-ii:reading-c': unseen, 'paper-2025-ii:listening': _heard, ...others } = borrowed
   assert(unseen && others['paper-2025-ii:reading-b'], '样卷有这两篇的判断')
   // 读后续写：仓库里这份旧样卷和线上判的不是一个字面，本来就对不上。
-  for (const [passages, expected] of [[others, ['reading-b changed', 'reading-c unjudged', 'writing-continuation changed']], [borrowed, ['reading-b changed', 'writing-continuation changed']]]) {
+  const heard = 'What is item 21?\nA book.\nA desk.\nWhat is item 22?\nA book.\nA desk.\nW: Is it a book?\nM: It is a desk.'
+  const withHeard = text => ({ ...borrowed, 'paper-2025-ii:listening': { textSha: passageTextSha(text), names: [] } })
+  for (const [passages, expected] of [[others, ['listening unjudged', 'reading-b changed', 'reading-c unjudged', 'writing-continuation changed']],
+    [withHeard(heard.replace('a desk.', 'a chair.')), ['listening changed', 'reading-b changed', 'writing-continuation changed']],
+    [withHeard(heard), ['reading-b changed', 'writing-continuation changed']]]) {
     for (const paper of indexed) {
-      const page = reportOf(altered, paper.paperId, { tables: vocabReportTables({ ...files, passages: { passages } }) }).passages
-        .flatMap(({ family, reviewed: seen, changed }) => (seen && !changed ? [] : [`${family} ${changed ? 'changed' : 'unjudged'}`])).sort()
+      const { passages: shown, listening } = reportOf(altered, paper.paperId, { tables: vocabReportTables({ ...files, passages: { passages } }) })
+      // 听力在页面上只说判没判完；没判完的一定要报，判过又改了字、词都认得的，页面照样能看，也报。
+      const page = shown.flatMap(({ family, reviewed: seen, changed }) => (seen && !changed ? [] : [`${family} ${changed ? 'changed' : 'unjudged'}`])).sort()
       const reported = vocabGaps({ paperId: paper.paperId, texts: reportTexts(paper), passages }).map(({ family, reason }) => `${family} ${reason}`).sort()
-      assert.deepEqual(reported, page, `${paper.paperId}：报缺和页面待核对不上`)
-      if (paper.paperId === 'paper-2025-ii') assert.deepEqual(page, expected)
+      const [heardGaps, readGaps] = [reported.filter(gap => gap.startsWith('listening ')), reported.filter(gap => !gap.startsWith('listening '))]
+      assert.deepEqual(readGaps, page, `${paper.paperId}：报缺和页面待核对不上`)
+      assert(!listening || listening.status === 'ready' || heardGaps.length, `${paper.paperId}：听力没判完却没报`)
+      if (paper.paperId === 'paper-2025-ii') assert.deepEqual(reported, expected)
     }
   }
   altered.close()

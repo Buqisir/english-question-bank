@@ -12,6 +12,7 @@ import { absentQuoteClicks, judgeLecture, lectureItems } from '../../shared/pape
 import { paragraphNumberFindings } from '../../shared/paper-qa/paragraphNumbers.mjs'
 import { readScopeExclusions, publishedGroups } from '../../server/paper-dictionary/otterPublications.mjs'
 import { reportTexts, vocabGaps } from '../../server/paper-dictionary/vocabGaps.mjs'
+import { mergeLineWrappedAnalysis } from '../../shared/listening-sentences/lineWraps.mjs'
 import { passageTables } from '../../server/paper-dictionary/vocabReport.mjs'
 import { lineWrapRows } from './detect-line-wrap-splits.mjs'
 import { overwrittenLines } from './lib-line-restore.mjs'
@@ -140,7 +141,8 @@ function vocabGapsOf(paperId, dir) {
   const asset = optional(path.join(dir, 'paper-asset.json'))
   if (!manifest || !asset?.content?.blocks) return { unread: '没有发布记录' }
   const groups = publishedGroups({ paperId, title: '', asset, groupIds: asset.content.blocks.filter(({ type }) => type === 'group').map(({ groupId }) => groupId), baseDir: dir, publicationDigest: readJson(path.join(canonical, manifest)).publicationDigest })
-  const texts = reportTexts({ paperId, groups })
+  const analysis = optional(path.join(dir, 'analyses', 'listening-analysis-v1.json'))
+  const texts = reportTexts({ paperId, groups, listeningAnalysis: analysis?.paperId === paperId ? mergeLineWrappedAnalysis(analysis) : null })
   return Object.keys(texts).length ? { gaps: vocabGaps({ paperId, texts, ...vocabJudged }) } : { unread: '没有要判的正文' }
 }
 
