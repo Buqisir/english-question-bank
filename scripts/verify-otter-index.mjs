@@ -1630,6 +1630,15 @@ import { createInsightsWorkerClient, shareInsightsClient } from '../server/paper
     ['on-the-way-out', ['Paper maps are on the way out.'], ['She stopped on the way out of the shop.']],
     ['blow-sb-away', ['The wind blew away the leaves.'], []],
     ['not-exactly', ['It is not exactly cheap.'], ['I am not exactly sure.', 'He does not exactly know why.']],
+    ['cast-light-on', ['The report cast light on the problem.', 'The report cast some light on the problem.', 'The new book cast more light on the problem.', 'Her letters cast further light on the problem.', 'The test cast little light on the problem.', 'His talk cast much light on the problem.', 'The film cast any light on the problem.', 'The trial cast no light on the problem.', 'This study cast additional light on the problem.', 'A second find cast fresh light on the problem.', 'The old map cast new light on the problem.'], ['The lamp cast a soft light on the table.', 'The moon cast a pale light on the snow.', 'The fire cast some warm light on her face.', 'The fire cast its light on the wall.']],
+    ['take-a-tour', ['We took a short tour of the campus.'], ['I have to take a Chinese tour group to Rome.']],
+    ['have-an-accident', ['He had a nasty accident in January.'], ['The office had another accident report that day.']],
+    ['let-down-ones-guard', ['She lowered her guard after a while.'], ['He lowered his guard dog to the ground.']],
+    ['take-a-turn', ['His life took a sharp turn after that.'], ['The car took a sharp turn and hit a tree.', 'The bus took a sudden turn at the corner.']],
+    ['make-history', ['The women made sporting history in Paris.'], ['The game made world history easier to learn.', 'She made ancient history come alive.']],
+    ['take-responsibility', ['Drivers must take full responsibility for their cars.'], []],
+    ['keep-fit', ['Walking keeps you fit.', 'The daily swim kept him fit.', 'She keeps herself fit by cycling.'], ['The clamp keeps it fit for use.']],
+    ['go-wrong', [], ['He went completely wrong way round.']],
   ]) for (const [list, want] of [[yes, true], [no, false]]) for (const raw of list) assert.equal(winners(raw).includes(`w:${id}`), want, `${id}: ${raw}`)
   { // one's 这个空位填的 own 也算「中间的词」（go one's own way，BUB-735）
     const items = ['go', 'your', 'own', 'way', '.'].map(word => ({ word }))

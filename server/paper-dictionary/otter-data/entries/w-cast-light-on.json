@@ -22,9 +22,37 @@
     "contexts": [
       {
         "notInside": [
-          "the",
-          "this",
-          "that"
+          ":object",
+          ":det"
+        ]
+      },
+      {
+        "inside": [
+          "some",
+          "more",
+          "further",
+          "little",
+          "much",
+          "any",
+          "no",
+          "additional",
+          "fresh",
+          "new"
+        ],
+        "notInside": [
+          "soft",
+          "pale",
+          "dim",
+          "warm",
+          "bright",
+          "golden",
+          "yellow",
+          "white",
+          "red",
+          "blue",
+          "green",
+          "gentle",
+          "cold"
         ]
       }
     ]

@@ -39,6 +39,23 @@
           "the",
           "this",
           "that"
+        ],
+        "notAfter": [
+          "report",
+          "reports",
+          "scene",
+          "rate",
+          "rates",
+          "record",
+          "records",
+          "insurance",
+          "victim",
+          "victims",
+          "investigation",
+          "claim",
+          "site",
+          "free",
+          "prone"
         ]
       }
     ]

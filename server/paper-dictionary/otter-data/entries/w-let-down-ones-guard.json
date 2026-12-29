@@ -108,6 +108,21 @@
         },
         "guard"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "dog",
+          "dogs",
+          "rail",
+          "rails",
+          "house",
+          "duty",
+          "post",
+          "tower",
+          "room"
+        ]
+      }
     ]
   },
   "ipa": {

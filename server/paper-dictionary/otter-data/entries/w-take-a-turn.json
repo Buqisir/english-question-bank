@@ -62,6 +62,33 @@
           "first",
           "second",
           "u"
+        ],
+        "notAfter": [
+          "signal",
+          "off"
+        ],
+        "notSentence": [
+          "car",
+          "cars",
+          "road",
+          "roads",
+          "driver",
+          "drivers",
+          "drove",
+          "driving",
+          "bus",
+          "buses",
+          "bike",
+          "bikes",
+          "bicycle",
+          "corner",
+          "truck",
+          "street",
+          "highway",
+          "taxi",
+          "van",
+          "motorcycle",
+          "steering"
         ]
       }
     ]

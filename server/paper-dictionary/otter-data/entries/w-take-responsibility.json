@@ -39,6 +39,9 @@
         "notInside": [
           "the",
           "that"
+        ],
+        "notAfter": [
+          "away"
         ]
       }
     ]

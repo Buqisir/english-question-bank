@@ -46,6 +46,13 @@
         "guard",
         "up"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "front"
+        ]
+      }
     ]
   },
   "ipa": {

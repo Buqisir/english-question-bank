@@ -25,6 +25,17 @@
           "the",
           "all",
           "whatever"
+        ],
+        "notAfter": [
+          "day",
+          "days",
+          "stop",
+          "room",
+          "area",
+          "home",
+          "break",
+          "period",
+          "house"
         ]
       }
     ]
