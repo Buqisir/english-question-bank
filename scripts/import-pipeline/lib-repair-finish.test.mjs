@@ -111,6 +111,9 @@ test('files: one changed or gone without the repair naming it', () => {
   throws(() => finish({ change: NOTHING }), /不该改的文件：analysis-reading-a\.json$/u)
   const more = base => { base.manifest.files.push({ ...base.manifest.files[0], path: 'signals/kept.json' }); return base }
   throws(() => finish({ base: more }), /不该改的文件：signals\/kept\.json$/u)
+  // A lecture that may change must still be there (BUB-655); only `gone` lets a file go.
+  throws(() => finish({ base: more, change: { ...LECTURE_CHANGED, files: [LECTURE, 'signals/kept.json'] } }), /不该改的文件：signals\/kept\.json$/u)
+  finish({ base: more, change: { ...LECTURE_CHANGED, gone: ['signals/kept.json'] } })
   throws(() => finish({ spoil: bundle => appendFileSync(path.join(bundle, METADATA), '\n') }), /不该改的文件：public-search-metadata-v1\.json$/u)
 })
 
