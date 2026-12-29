@@ -2364,7 +2364,7 @@ export function createDraftPaperStore({
     try {
       prepared = withBankPublicationSnapshot(db, () => {
         requireReadablePublication(paperId)
-        const version = db.prepare(`SELECT v.asset_version, c.version_name, c.publication_digest FROM canonical_paper_publications AS c
+        const version = db.prepare(`SELECT v.asset_version, c.version_name, c.publication_digest, c.is_current FROM canonical_paper_publications AS c
           JOIN paper_asset_versions AS v ON v.paper_id = c.paper_id AND c.version_name = v.version_name
             AND c.source_asset_version = v.asset_version
           WHERE c.paper_id = ? AND c.${column} = ? AND v.status = 'published'`).get(paperId, value)
@@ -2372,21 +2372,22 @@ export function createDraftPaperStore({
         requireReadablePublication(paperId, version.version_name)
         const consumption = { paperId, sourceAssetVersion: version.asset_version, publicationDigest: version.publication_digest }
         const { report } = publishedProductReport({ db, consumption })
-        return { consumption, report, pack: readPublicationPack(db, paperId, version.publication_digest, report) }
+        return { consumption, report, current: version.is_current === 1, pack: readPublicationPack(db, paperId, version.publication_digest, report) }
       })
     } finally {
       db.close()
     }
-    const { pack, ...stored } = prepared
-    return { ...await loadStoredProductsFromReport({ ...stored, edition }), pack }
+    const { pack, current, ...stored } = prepared
+    return { ...await loadStoredProductsFromReport({ ...stored, edition }), pack, current }
   }
   async function getPublishedPaperProducts(paperId, expectedPublicationDigest, edition) {
     if (!/^sha256:[a-f0-9]{64}$/.test(expectedPublicationDigest || '')) throw new Error('缺少精确试卷版本')
     const products = await loadPublishedPaperProducts(paperId, edition, 'publication_digest', expectedPublicationDigest)
     if (!products.manifest.behind) return products
     // BUB-766: this page was opened while its PDFs were behind. The publication that caught up has the same text.
-    const current = await loadPublishedPaperProducts(paperId, edition, 'is_current', 1)
-    return pdfsCaughtUp(products.manifest, current.manifest) ? current : products
+    // While it is itself the current one there is nothing newer to read.
+    const current = products.current ? null : await loadPublishedPaperProducts(paperId, edition, 'is_current', 1).catch(() => null)
+    return current && pdfsCaughtUp(products.manifest, current.manifest) ? current : products
   }
   async function getPublishedPaperProduct(paperId, edition, expectedPublicationDigest) {
     // BUB-524: the three A3-sheet products come from the publication's upgrade

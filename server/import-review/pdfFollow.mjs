@@ -98,9 +98,9 @@ export function createPdfFollow({ dbPath, openDatabase, behindEditions = paperId
       }
     }
     for (const row of behind()) {
-      if (stopped || row.alertedAt || now() - row.since < limits.lateMs) continue
       const publication = publications.find(({ paperId }) => paperId === row.paperId)
       if (!publication) { db.prepare('DELETE FROM pdf_follow WHERE paper_id = ?').run(row.paperId); continue }
+      if (stopped || row.alertedAt || now() - row.since < limits.lateMs) continue
       if (skipUntil.get(row.paperId) > now()) continue
       // The row may be older than the pack that ended the wait: nobody is called for that.
       const still = await behindEditions(row.paperId).catch(() => row.editions)
@@ -146,7 +146,13 @@ export function createPdfFollow({ dbPath, openDatabase, behindEditions = paperId
       return ['waiting', 'making'].includes(row.state) && now() - row.since < limits.lateMs ? 'making' : 'stopped'
     },
     start() { timer ||= setInterval(tick, limits.pollMs); timer.unref() },
-    stop() { stopped = true; clearInterval(timer); db.close() },
+    /** 手上这一轮做完再关库，免得推过手机却没记下。 */
+    stop() {
+      stopped = true
+      clearInterval(timer)
+      if (working) void working.then(() => db.close())
+      else db.close()
+    },
   }
 }
 
