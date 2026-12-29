@@ -8,12 +8,15 @@
 //              去处不是这一处的候选（notCandidate）
 //   duplicate  同一处的另一条旧判义（别名定位），跟着上面那条一起删
 //   rejected   卷里没有这一块（unknownBlock）、块的文字变了（blockHashMismatch）、去处占着一条旧文字的判义（staleTarget）
+// 只退指定行（requeue，BUB-714）：义项不撤、只有几处判错时，调用方逐处点名，planSenseRequeue 核对后退回待判。
 // 撤回（undo）按 ruleVersion 读日志恢复原行；这一处后来又判过的不动。
 import { createHash } from 'node:crypto'
 import { MISFIT_REMATCH_MAX_PAPERS } from './otterIndex.mjs'
 
-export const SENSE_MOVE_ACTIONS = Object.freeze(['move', 'reattach', 'undo'])
+export const SENSE_MOVE_ACTIONS = Object.freeze(['move', 'reattach', 'requeue', 'undo'])
 export const SENSE_MOVE_MAX_PAPERS = MISFIT_REMATCH_MAX_PAPERS
+// 只退指定行：一次最多几行。
+export const SENSE_REQUEUE_MAX_ROWS = 20
 export const REQUEUED_SOURCES = Object.freeze(['legacy', 'legacy-moved'])
 // BUB-561 之前的写入线程按 rehome 复制标注（旧行留着）时，表里就有的键。以前的库没有「处理过哪些键」的记录，这些键一律算处理过：
 // 去处缺判义的行可能是后来特意清掉的，不能拿旧行补回去。表以后只加新键，这里不用再改。
@@ -155,6 +158,48 @@ export function createSenseMovePlanner(db, { moves, match }) {
     return { paperId, rows: rows.length, items, rejected }
   }
   return { paperIds, plan }
+}
+
+/**
+ * 只退指定行：rows 每行 { paperId, blockKey, sentence, start, end, senseId, blockHash }，来源不限。位置、原义项、块指纹
+ * 三样都对上才算；有一行对不上就整批不退：plans 为空，rejected 写明哪一行、为什么。只读这几份卷，不用匹配器。
+ */
+export function planSenseRequeue(db, rows, { ruleVersion }) {
+  const blocksOf = blockReader(db)
+  const annotationsAt = db.prepare(`${ANNOTATION_AT} AND entry_id = ?`)
+  const surfaceAt = db.prepare('SELECT surface FROM occurrence WHERE paper_id = ? AND block_key = ? AND sentence = ? AND start_cp = ? AND end_cp = ? LIMIT 1')
+  const papers = new Map()
+  const seen = new Set()
+  const rejected = []
+  const waiting = new Set(db.prepare("SELECT paper_id FROM paper_index WHERE matcher_version = ''").all().map(row => row.paper_id))
+  for (const row of rows) {
+    const { paperId, blockKey, sentence, start, end, senseId } = row
+    const reject = reason => rejected.push({ row, reason })
+    const place = [sentence, start, end]
+    const entryId = entryOf(senseId)
+    const key = placeKey(paperId, blockKey, ...place, entryId)
+    if (seen.has(key)) { reject('duplicate'); continue }
+    seen.add(key)
+    if (!papers.has(paperId)) papers.set(paperId, { blocks: blocksOf(paperId), items: [] })
+    const { blocks, items } = papers.get(paperId)
+    const block = blocks.byKey.get(blockKey)
+    if (!block) { reject('unknownBlock'); continue }
+    if (block.blockHash !== row.blockHash) { reject('blockHashMismatch'); continue }
+    const surface = surfaceAt.get(paperId, blockKey, ...place)?.surface ?? null
+    // 别名定位上的旧判义也算这一处：生效的是第一条，要退就一起退，不然下一条会顶上来。
+    const own = block.locators.flatMap(locator => annotationsAt.all(paperId, block.groupId, locator, ...place, entryId)).map(annotationOf)
+      .filter(annotation => annotation.blockHash ? annotation.blockHash === block.blockHash : surface !== null && annotation.surface === surface)
+    if (!own.length) { reject('notJudged'); continue }
+    if (own[0].senseId !== senseId) { reject('senseMismatch'); continue }
+    waiting.add(paperId)
+    if (waiting.size > MISFIT_REMATCH_MAX_PAPERS) { reject('tooManyPapers'); continue }
+    items.push({ paperId, blockKey, groupId: block.groupId, sentence, start, end, blockHash: block.blockHash, entryId, outcome: 'requeued', reason: 'named',
+      oldRows: own.length, to: null, ops: own.map(annotation => ({ op: 'delete', row: annotation })), occurrence: { op: 'clear', from: senseId }, rematch: true })
+  }
+  const plans = rejected.length ? [] : [...papers].sort(([a], [b]) => a < b ? -1 : 1)
+    .map(([paperId, { items }]) => ({ paperId, rows: items.reduce((sum, item) => sum + item.oldRows, 0), items, rejected: [] }))
+  return { action: 'requeue', plans, rejected, papers: plans.length, rows: plans.reduce((sum, plan) => sum + plan.items.length, 0),
+    counts: countsOf(plans), digest: digestOf('requeue', ruleVersion, plans) }
 }
 
 /** 撤回：读 move / move-requeue 的日志。senseExists(senseId)：旧义项现在还能不能用（词条文件里有、词条没被并掉）。 */
