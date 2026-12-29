@@ -1,0 +1,138 @@
+// Which file of a sealed paper follows which, as the repair commands need it (BUB-743).
+//
+// The ownership table of the loose-leaf pages (scripts/loose-leaf/ownership-table.mjs) already says of every field what
+// it holds. This file reads that table and adds, under the same file and field names, the two things it does not say:
+//   JUDGED   a record that names the confirmed text says `#` there: a changed confirmation must not turn an old review into
+//            a review of the new one. A repair may renew it once it has proved that what was judged is the same, or stops.
+//   COPIES   words of the paper that another file repeats. They hold no digest, so nothing but this list tells of them.
+// A field whose notation is missing here fails repair-follows.test.mjs, not the next repair that meets it.
+//
+// Only the repair commands read this file. Never import it from scripts/loose-leaf/: the version of that program covers
+// what the table says, and another version makes every stored paper be split again.
+import { readFileSync } from 'node:fs'
+import path from 'node:path'
+import { SOURCE_REFERENCES_FILE } from '../../server/paper-import/sourceReferences.mjs'
+import { JSON_FILES, parseFields } from '../loose-leaf/ownership-table.mjs'
+import { keptRule } from '../loose-leaf/pages.mjs'
+
+const MATERIALIZATION = 'materialization/nck1-source-materialization-v1.json'
+const JOIN_REVIEW = 'paragraph-join-review-v1.json'
+const LAYOUT = '/groups[]/questions[]/figureLayout'
+const CONTINUATION = '/groups[]/scoring/entries[]/blocks[]/rows[][]/adjacentPageContinuation'
+
+// --- what the table does not say -----------------------------------------------------------------
+
+/**
+ * `names`: the value the field holds. `then`: `renew` when that value changes, after `proof` holds; or `stop`, for a person.
+ * `paper` stands for a digest over the whole paper, which every repair changes.
+ */
+export const JUDGED = Object.freeze([
+  { file: MATERIALIZATION, field: '/inImageOptionLabels[]/confirmationDigest', names: 'confirmationDigest', then: 'renew', proof: '第二版标注：选项图所在那一页的确认稿没变；第一版由编译器重核' },
+  { file: MATERIALIZATION, field: `${LAYOUT}/measurementEvidenceBody/labelEvidence/decisionDigest`, names: 'inImageOptionLabels[]', then: 'renew', proof: '跟着上面那条选项图标注' },
+  { file: MATERIALIZATION, field: `${LAYOUT}/intent/measurementEvidence/evidenceDigest`, names: 'measurementEvidenceBody', then: 'renew', proof: '跟着上面那条选项图标注' },
+  { file: MATERIALIZATION, field: `${LAYOUT}/intent/intentDigest`, names: 'intent', then: 'renew', proof: '跟着上面那条选项图标注' },
+  { file: MATERIALIZATION, field: '/listeningSourceDecision/confirmationSha256', names: 'confirmationSha256', then: 'renew', proof: '听力部分没动' },
+  { file: MATERIALIZATION, field: '/paragraphJoins[]/confirmationSha256', names: 'confirmationSha256', then: 'renew', proof: '编译器用新确认稿重核合段' },
+  { file: MATERIALIZATION, field: '/sourceCoverage/visuals[]/ocrReclassification/confirmationDigest', names: 'confirmationDigest', then: 'renew', proof: '用新确认稿重做一遍图转表格' },
+  { file: MATERIALIZATION, field: '/sourceCoverage/visuals[]/ocrTextTable/confirmationDigest', names: 'confirmationDigest', then: 'renew', proof: '用新确认稿重做一遍图转表格' },
+  { file: JOIN_REVIEW, field: '/confirmationSha256', names: 'confirmationSha256', then: 'renew', proof: '编译器用新确认稿重核合段' },
+  { file: SOURCE_REFERENCES_FILE, field: '/figureExclusions[]/confirmationDigest', names: 'confirmationDigest', then: 'renew', proof: '答案册的确认稿没变' },
+  { file: SOURCE_REFERENCES_FILE, field: '/wholeDocumentWritingAbsence/review/reviewedSubjectDigest', names: 'paper', then: 'renew', proof: '答案册各页、OCR 证据和两道写作题都没变' },
+  { file: SOURCE_REFERENCES_FILE, field: '/wholeDocumentWritingAbsence/confirmationSha256', names: 'confirmationSha256', then: 'stop' },
+  { file: SOURCE_REFERENCES_FILE, field: '/alternateAnswerScope/confirmationSha256', names: 'confirmationSha256', then: 'stop' },
+  { file: SOURCE_REFERENCES_FILE, field: `${CONTINUATION}/confirmationSha256`, names: 'confirmationSha256', then: 'stop' },
+  { file: SOURCE_REFERENCES_FILE, field: `${CONTINUATION}/review/reviewedSubjectDigest`, names: 'paper', then: 'stop' },
+])
+
+// Digests of a scan, a picture, a recording or the machine reading of one, by the end of file and field name. A repair
+// changes none of these in place. A name that means something else in another place is written with what it stands in.
+export const STAY = Object.freeze(['audioSha256', 'originalAudioSha256', 'playbackAudioSha256', 'candidateSha256', 'childSha256', 'documentSha256',
+  'inImageOptionLabels[]/evidenceDigest', 'listeningSourceDecision/evidenceDigest', 'paragraphJoins[]/evidenceDigest', `${JOIN_REVIEW}/evidenceDigest`,
+  'figureExclusions[]/evidenceDigest', 'evidenceSha256', 'figureIdentitySha256', 'ocrEvidenceDigest', 'originalSourceSetDigest', 'pageRasterDigest', 'presentationDigest',
+  'promptSummarySha256', 'rasterSha256', 'reviewedPageRasterDigest', 'sha256', 'sourceDocumentSha256', 'sourcePdfSha256', 'sourceSetDigest', 'sourceSha256'])
+
+/** `of`: what changed. `files`: where its words are repeated. `by`: the function that brings them along, `module#name`. */
+export const COPIES = Object.freeze([
+  { of: '正文、题干、选项、答案', files: ['analysis-*.json'], by: 'repair.mjs#planLectureSync', what: '讲评的引文、译文对位、高亮，和讲评里抄的范文' },
+  { of: '听力原文', files: ['analysis-listening.json'], by: 'lib-text-repair.mjs#syncListeningText', what: '听力讲评的原文和句子位置' },
+  { of: '正文、答案、讲评', files: ['public-search-metadata-v1.json'], by: 'lib-search-metadata-replay.mjs#replaySearchMetadata', what: '字数、考点和搜法' },
+  { of: '两段合成一段', files: ['paragraph-summaries-v1.json'], by: 'lib-structure-repair.mjs#mergeParagraphSummaries', what: '被合掉的那一段的段意' },
+])
+
+// --- what the table says -------------------------------------------------------------------------
+
+const notation = node => node.recipe ? `${node.stored ? '!' : node.evidence ? '~' : '='}${node.recipe}` : { content: '#', record: '^' }[node.digest]
+const trees = Object.fromEntries(Object.entries(JSON_FILES).map(([file, { fields }]) => [file, parseFields(fields)]))
+
+/** Every field of the table that holds something computed or a digest: `{ file, field, says }`, `says` in the table's own notation. */
+export const FIELDS = Object.freeze(Object.entries(trees).flatMap(([file, tree]) => {
+  const found = []
+  const visit = (node, field) => {
+    if (notation(node)) found.push({ file, field, says: notation(node) })
+    for (const [key, child] of node.fields ?? []) visit(child, `${field}/${key}`)
+    if (node.any) visit(node.any, `${field}/*`)
+    if (node.items) visit(node.items, `${field}[]`)
+  }
+  visit(tree, '')
+  return found
+}))
+
+/** The fields that hold any of these values and are computed again when it changes. */
+export const followers = (...recipes) => FIELDS.filter(({ says }) => recipes.some(recipe => says === `=${recipe}`))
+
+/** What the tables say of one place in a bundle file: `follows`, `renew`, `stop`, `stays`, or null for a place nobody registered. */
+export function ruleAt(file, keys) {
+  const kept = keptRule(file)
+  if (kept) {
+    const pointer = `/${keys.join('/')}`
+    return kept.follows?.[pointer] ? 'follows' : kept.records?.[pointer] ? 'stays' : null
+  }
+  let node = trees[file], field = ''
+  for (const key of keys) {
+    const item = typeof key === 'number'
+    const named = item ? undefined : node?.fields?.get(key)
+    node = item ? node?.items : named ?? node?.any
+    field += item ? '[]' : named ? `/${key}` : '/*'
+    if (!node) return null
+  }
+  const says = notation(node)
+  if (!says) return null
+  if (says[0] === '=' || says[0] === '~') return 'follows'
+  return JUDGED.find(rule => rule.file === file && rule.field === field)?.then ?? 'stays'
+}
+
+// --- after a repair ------------------------------------------------------------------------------
+
+function strings(value, visit, keys = []) {
+  if (typeof value === 'string') visit(value, keys)
+  else if (Array.isArray(value)) value.forEach((item, index) => strings(item, visit, [...keys, index]))
+  else if (value && typeof value === 'object') for (const [key, item] of Object.entries(value)) strings(item, visit, [...keys, key])
+}
+const at = (value, keys) => keys.reduce((node, key) => node?.[key], value)
+const hexOf = digest => digest.replace(/^sha256:/u, '')
+
+/**
+ * Looks at one repaired file from both ends: whatever follows the paper names it as it is now, and what records an
+ * earlier reading was left alone. `pairs` are the values that changed, `[before, after]`; `was` the file as sealed.
+ * @returns `{ file, field, wrong }`: `left` still names the old paper, `unregistered` does so where no table looks, `moved` should have stayed
+ */
+export function wrongFollows({ file, was, now, pairs }) {
+  const changed = pairs.map(pair => pair.map(hexOf)).filter(([before, after]) => before !== after)
+  const found = []
+  strings(now, (text, keys) => {
+    const rule = ruleAt(file, keys)
+    const say = wrong => found.push({ file, field: `/${keys.join('/')}`, wrong })
+    if (changed.some(([before]) => text.includes(before))) { if (rule !== 'stays') say(rule ? 'left' : 'unregistered') }
+    else if (rule === 'stays' || rule === 'stop') {
+      const old = at(was, keys)
+      if (typeof old === 'string' && changed.some(([before, after]) => old.includes(before) && text.includes(after))) say('moved')
+    }
+  })
+  return found
+}
+
+/** The same for the named files of a bundle; a file that the sealed paper did not have has nothing to be compared with. */
+export function wrongFollowsIn({ sealed, bundle, files, pairs }) {
+  const read = (directory, file) => { try { return JSON.parse(readFileSync(path.join(directory, file), 'utf8')) } catch (error) { if (error.code === 'ENOENT') return undefined; throw error } }
+  return files.flatMap(file => wrongFollows({ file, was: read(sealed, file), now: read(bundle, file), pairs }))
+}

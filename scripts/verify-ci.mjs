@@ -104,6 +104,7 @@ const storageScripts = [
   'scripts/import-pipeline/repair-from-walk-whole-pictures.test.mjs',
   'scripts/import-pipeline/repair-from-walk-whole-listening.test.mjs',
   'scripts/import-pipeline/lib-repair-finish.test.mjs',
+  'scripts/import-pipeline/repair-follows.test.mjs',
   'scripts/import-pipeline/pdf-follow.test.mjs',
   'scripts/import-pipeline/repair-commands-whole.test.mjs',
   'scripts/import-pipeline/repair-commands-whole-listening.test.mjs',
