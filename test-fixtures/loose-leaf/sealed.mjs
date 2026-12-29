@@ -15,9 +15,9 @@ import { reviewFixtureManifest } from '../../scripts/lib/reviewPublicationFixtur
 const PRODUCTS = 'products/manifest-v1.json', REFERENCES = 'source-references-v1.json', REPORT = 'agent-ocr-correction-report-v2.json'
 const read = file => JSON.parse(readFileSync(file))
 
-/** Seals an invented paper in the present format, with one OCR correction in each of two groups. */
+/** Seals an invented paper in the present format, with one OCR correction in each of two groups. `captured.bundle`: a repaired paper instead of a new one. */
 export async function sealPaperBundle({ shop, root }, name, captured, options) {
-  const { directory: workspace } = await shop.seal(name, captured, options)
+  const { directory: workspace } = await shop.seal(name, captured.bundle ?? captured, options)
   const directory = path.join(root, `sealed-${name}`)
   cpSync(workspace, directory, { recursive: true })
   const at = file => path.join(directory, file)

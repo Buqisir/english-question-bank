@@ -110,6 +110,8 @@ export function paperModel(paperId, groups, answers) {
   const numbers = new Map()
   for (const { groupId, blocks, questions: own } of groups) {
     numbers.set(groupId, new Set(own.map(question => question.canonicalNumber)))
+    // Only within a 题组: 2020 国家卷的短文改错从 1 起编，排在 21 以后的题组后面。
+    if (own.some((question, index) => index && question.canonicalNumber <= own[index - 1].canonicalNumber)) refuse(`${groupId} 的题号没有递增`)
     for (const question of own) { claim(questions, question.questionId, groupId); claim(targets, question.questionId, groupId) }
     for (const block of blocks) {
       claim(targets, block.blockId, groupId)
@@ -118,8 +120,7 @@ export function paperModel(paperId, groups, answers) {
   }
   const all = [...numbers.values()].flatMap(set => [...set])
   if (new Set(all).size !== all.length) refuse('有一个题号同时在两个题组里')
-  if (all.some((number, index) => index && number < all[index - 1])) refuse('题号没有按题组次序递增')
-  return { paperId, order, groups, answers, questions, targets, media, numbers, rank: new Map(order.map((id, index) => [id, index])) }
+  return { paperId, order, joinOrder: {}, joinRanks: {}, groups, answers, questions, targets, media, numbers, rank: new Map(order.map((id, index) => [id, index])) }
 }
 
 export function groupWithTask(model, taskType) {
@@ -234,6 +235,18 @@ function spellingRank(pointer) {
   return [section, section < 2 ? Number(second) : 0]
 }
 
+/** Joins go by joinId. The tools that write them may go by 题组 instead; the cover page then lists the ids of that file. */
+export const joinsById = ids => ids.every((id, index) => !index || byCodeUnit(ids[index - 1], id) <= 0)
+function joinRank(model, where) {
+  return model.joinRanks[where] ??= new Map(model.joinOrder[where].map((id, index) => [id, index]))
+}
+function checkJoinOrder(model, where, ids) {
+  const listed = model.joinOrder[where]
+  if (!listed) { model.joinRanks[where] = new Map([...ids].sort(byCodeUnit).map((id, index) => [id, index])); return }
+  if (listed.length !== ids.length || ids.some(id => !listed.includes(id))) refuse(`卷面页列的 ${where} 的次序和各页的合段不是同一批`)
+  if (joinsById(listed)) refuse(`${where} 就是按 joinId 排的，卷面页不该再列一遍`)
+}
+
 // owner(element) names the page, id(element) must be unique, rank(element, page) orders the list.
 // Elements of one page keep the order they have on that page.
 const LISTS = {
@@ -246,7 +259,7 @@ const LISTS = {
   'by-spelling-pointer': { owner: (m, e) => pointerOwner(m, e.jsonPointer), id: e => e.jsonPointer, rank: (m, e) => spellingRank(e.jsonPointer) },
   'by-ocr-pointer': { owner: (m, e) => pointerOwner(m, e.materializationTarget.jsonPointer), id: e => `${e.ocrItemId} ${e.materializationTarget.jsonPointer}`,
     rank: (m, e) => [m.ocrItems().get(e.ocrItemId) ?? refuse(`原卷确认表里没有 ${e.ocrItemId}`), m.pointers().get(e.materializationTarget.jsonPointer) ?? refuse(`指到了没有的文字 ${e.materializationTarget.jsonPointer}`)] },
-  'by-join': { owner: (m, e) => groupPage(m, e.groupId, e.joinId), id: e => e.joinId, compare: (a, b) => byCodeUnit(a.joinId, b.joinId) },
+  'by-join': { owner: (m, e) => groupPage(m, e.groupId, e.joinId), id: e => e.joinId, rank: (m, e, page, where) => [joinRank(m, where).get(e.joinId)] },
   'by-essay-paragraph': { owner: (m, e) => groupPage(m, essayParagraphs(m).get(e.paragraphId)?.groupId, e.paragraphId), id: e => JSON.stringify(e),
     rank: (m, e) => [essayParagraphs(m).get(e.paragraphId).index] },
 }
@@ -264,8 +277,9 @@ export function orderList(model, split, entries, where) {
     if (seen.has(id)) refuse(`${where} 的 ${id.slice(0, 120)} 重复`)
     seen.add(id)
   }
-  const compare = rule.compare ? (a, b) => rule.compare(a.element, b.element) : (a, b) => compareRanks(a.rank, b.rank)
-  const ranked = entries.map(entry => (rule.compare ? entry : { ...entry, rank: rule.rank(model, entry.element, entry.page) }))
+  if (split === 'by-join') checkJoinOrder(model, where, [...seen])
+  const compare = (a, b) => compareRanks(a.rank, b.rank)
+  const ranked = entries.map(entry => ({ ...entry, rank: rule.rank(model, entry.element, entry.page, where) }))
   // The rule sorts them anyway, so another order on the page would be the same content under another name.
   for (const [index, entry] of ranked.entries()) if (index && ranked[index - 1].page === entry.page && compare(ranked[index - 1], entry) > 0) refuse(`${where} 在 ${pageName(entry.page)} 里的次序不是规定的次序`)
   return ranked.sort(compare).map(entry => entry.element)

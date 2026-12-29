@@ -17,7 +17,7 @@ import { mintCatalog, openPage, withPage } from './edit.mjs'
 import { JSON_FILES, MANIFEST_FIELDS, RECIPES, SPLIT_RULES, parseFields } from './ownership-table.mjs'
 import { tidyCatalog, tidyPage } from './forms.mjs'
 import { checkKeptFile, sealKeptFile, unsealKeptFile } from './kept-files.mjs'
-import { keptRule, paperModel, seal, unseal } from './pages.mjs'
+import { keptRule, makeModel, seal, unseal } from './pages.mjs'
 import { splitPaper } from './split.mjs'
 import { ObjectStore } from './store.mjs'
 
@@ -71,6 +71,44 @@ test('a paper comes back byte for byte from the pages and the catalog alone', ()
   const { catalog, directory, manifest } = written, out = outside()
   deepStrictEqual(bindPaper({ catalogBytes: catalogBytes(catalog), objects, out }).manifest, manifest)
   for (const file of manifest.files) ok(readFileSync(path.join(out, file.path)).equals(readFileSync(path.join(directory, file.path))), file.path)
+})
+
+test('joins that are not in joinId order come back as they were: the cover page lists that order, and only then', async () => {
+  const JOINS = 'paragraph-join-review-v1.json', where = `${JOINS}/joins`
+  const plain = await shop.seal('to-join', capturePaper())
+  const inD = { ruleId: 'S1.paragraph-split', excerpt: 'tool that slowly cleans⏎river water without' }, inC = { ruleId: 'S2.line-wrap-split', excerpt: 'each spring and they⏎rest on the water' }
+  // The repair writes them in the order they were found; both directions happen in real papers.
+  const make = async (name, findings) => {
+    const { bundle, after: { materialization } } = await shop.repair(plain, findings)
+    const paper = await sealed(name, { bundle, materialization })
+    return { ...paper, ids: read(path.join(paper.directory, JOINS)).joins.map(({ joinId }) => joinId), ...splitPaper({ dir: paper.directory, manifest: paper.manifest, objects }) } // binds and compares byte for byte
+  }
+  const cover = paper => openPage({ catalog: paper.catalog, objects, id: 'cover' })
+  const byId = await make('joins-by-id', [inC, inD])
+  deepStrictEqual(byId.ids, ['join:reading-c:1', 'join:reading-d:1'])
+  ok(!('joinOrder' in cover(byId)))
+  const other = await make('joins-as-found', [inD, inC])
+  deepStrictEqual(other.ids, [...byId.ids].reverse())
+  deepStrictEqual(cover(other).joinOrder, { [where]: other.ids })
+  const [first, second] = other.ids
+  const list = (paper, joinOrder, message) => refusesMinted(paper, ['cover'], page => { page.joinOrder = joinOrder }, message)
+  for (const ids of [[first], [first, second, 'join:more:1'], [first, second, second], [first, 'join:more:1']]) list(other, { [where]: ids }, /不是同一批/u)
+  list(other, { [where]: [second, first] }, /不该再列一遍/u)
+  list(byId, { [where]: byId.ids }, /不该再列一遍/u)
+  list(byId, { 'x.json/joins': [second, first] }, /没有的合段次序/u)
+  list(byId, {}, /合段次序/u)
+  refusesMinted(byId, ['source'], page => { page.joinOrder = { [where]: other.ids } }, /合段次序只在卷面页/u)
+  // A join that is gone, or in another place on its page, does not pass because the cover page lists it.
+  const id = group(other.catalog, 'reading-c')
+  refusesMinted(other, [id], page => { delete page.fields[JOINS] }, /不是同一批/u, { [`${JOINS} /joins`]: 1 })
+})
+
+test('question numbers go up inside a 题组 only: a paper may start again at 1 in a later one', () => {
+  const made = (...numbers) => makeModel('paper-x', numbers.map((own, index) => ({ groupId: `g${index}`, blocks: [], questions: own.map(number => ({ questionId: `question:g${index}:${number}`, canonicalNumber: number })) })), new Map())
+  deepStrictEqual([...made([21, 22], [1, 2]).numbers.get('g1')], [1, 2])
+  throws(() => made([21, 22], [2, 1]), refused(/题号没有递增/u))
+  throws(() => made([21, 21]), refused(/题号没有递增/u))
+  throws(() => made([21, 22], [22, 23]), refused(/同时在两个题组里/u))
 })
 
 test('one edit replaces one page, and the same sealed paper always gives the same pages', () => {
@@ -215,8 +253,6 @@ test('each guard that stands alone refuses on its own', () => {
   cpSync(written.directory, dir, { recursive: true })
   writeFileSync(path.join(dir, 'source/more.pdf'), 'x')
   throws(() => splitPaper({ dir, manifest: written.manifest, objects }), refused(/封存清单没有列 source\/more\.pdf/u))
-  const numbered = (groupId, canonicalNumber) => ({ groupId, blocks: [], questions: [{ questionId: groupId, canonicalNumber }] })
-  throws(() => paperModel('paper-x', [numbered('b', 2), numbered('a', 1)], new Map()), refused(/题号没有按题组次序递增/u))
 })
 
 test('a review keeps the digest of the evidence it was made from, unless that evidence follows the paper', () => {

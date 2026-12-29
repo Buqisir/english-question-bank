@@ -10,7 +10,7 @@ import { checkKeptFile, namedFiles, sealKeptFile } from './kept-files.mjs'
 import { COUNTED_LISTS, OWNERSHIP_TABLE_VERSION, WORKSPACE_ONLY } from './ownership-table.mjs'
 import {
   CATALOG_VERSION, CONFIRMATION, MANIFEST, MATERIALIZATION, PAGE_VERSION, PRODUCTS, REFERENCES,
-  addPositions, checkIds, groupWithTask, keptRule, listOwner, makeModel, orderList, pageId, refuse, relativeElement,
+  addPositions, checkIds, groupWithTask, joinsById, keptRule, listOwner, makeModel, orderList, pageId, refuse, relativeElement,
   readStyle, same, seal, tableOf,
 } from './pages.mjs'
 import { Recompute } from './recompute.mjs'
@@ -78,6 +78,10 @@ export function splitPaper({ dir, manifest, objects, verify = true }) {
         if (child.recipe && !child.stored) check({ where: `${file}${at}`, recipe: child.recipe, value: part })
         else if (child.mixed) take(child, part, at)
         else if (child.split) {
+          if (child.split === 'by-join') {
+            const ids = part.map(({ joinId }) => joinId)
+            if (!joinsById(ids)) (page('cover').joinOrder ??= {})[`${file}${at}`] = model.joinOrder[`${file}${at}`] = ids
+          }
           const owned = new Map()
           for (const element of part) {
             const owner = listOwner(model, child.split, element)
