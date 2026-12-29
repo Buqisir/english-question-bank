@@ -144,7 +144,7 @@ export function capturePaper({ questions = questionPages(), answers = answerPage
 }
 
 /** Writes the captured paper as a review workspace with lectures, summaries and search metadata. */
-export async function writePaper(directory, captured, { lectures = true, recording, essaysAbsent = false, oldReferences = false } = {}) {
+export async function writePaper(directory, captured, { lectures = true, recording, essaysAbsent = false, oldReferences = false, wordlessTargets = true } = {}) {
   const { documents, evidence, confirmation, materialization, mediaFiles } = captured
   const write = (file, value) => {
     mkdirSync(path.dirname(path.join(directory, file)), { recursive: true })
@@ -166,7 +166,8 @@ export async function writePaper(directory, captured, { lectures = true, recordi
 
   const review = prepareSpellingReview(readFileSync(path.join(directory, materializationPath)), TEXT_REVIEW_POLICY_V5)
   write('spelling-review-v1.json', { ...review, reviewedBy: 'import_agent', reviewedAt: '2026-12-01T00:00:00.000Z',
-    targets: review.targets.map(target => ({ ...target, decision: 'unchanged' })) })
+    // `wordlessTargets: false`: as reviews were sealed before a price or a time without a word was listed (BUB-679).
+    targets: review.targets.filter(({ before }) => wordlessTargets || /[A-Za-z]{2}/u.test(before)).map(target => ({ ...target, decision: 'unchanged' })) })
   write('config.json', { ...read(path.join(directory, 'config.json')), spellingReview: review.schemaVersion })
 
   if (recording) correctReadCount(directory, loadNck1ReviewSource(directory))

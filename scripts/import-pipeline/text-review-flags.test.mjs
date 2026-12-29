@@ -733,6 +733,14 @@ test('source_mark keeps numeric values, blanks and bracketed labels intact', () 
   assert.equal(isSourceMarkCorrection('At 8 : 30', 'At 8:3 0'), false)
   assert.equal(isSourceMarkCorrection('At 8: 30', 'At 830'), false)
   assert.equal(isSourceMarkCorrection('score 8: 300', 'score 8:300'), false)
+  // So do a price, a share and hours of opening, with or without a word beside them; the value stays.
+  for (const [before, after, admitted] of [
+    ['$ 60.', '$60.', true], ['costs $ 300 a', 'costs $300 a', true], ['20 % off', '20% off', true], ['9: 00-17: 10.', '9:00-17:10.', true],
+    ['$ 60.', '$600.', false], ['$ 60.', '60.', false], ['$ 60', '£60', false], ['200, 100', '200,100', false],
+    // A bracket gets the space before it and nothing else.
+    ['Reality(AR)', 'Reality (AR)', true], ['Reality(AR', 'Reality (AR', true], ['Reality(AR)', 'Reality AR', false], ['Reality(AR)', 'Reality ( AR)', false],
+    ['word ___(see) it', 'word ___ (see) it', false],
+  ]) assert.equal(isSourceMarkCorrection(before, after), admitted, `${before} → ${after}`)
   // What sealed reviews already hold stays admissible.
   assert.equal(isSourceMarkCorrection('At 8 : 30', 'At 8 – 30'), true)
   assert.equal(isSourceMarkCorrection('in 2018,2020 we', 'in 2018–2020 we'), false)

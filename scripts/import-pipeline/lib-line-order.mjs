@@ -76,7 +76,7 @@ export function planMisplacedLine({ materialization, evidence, confirmation, rev
   const base = `/groups/${groupIndex}/blocks/`
   const pointer = value => value.startsWith(base) ? value.slice(base.length).replace(/^\d+/u, old => `${base}${order.indexOf(Number(old))}`) : value
   const targets = new Map(next.review.targets.map(target => [pointer(target.jsonPointer), target]))
-  next.review.targets = enumerateSpellingTargets(next.materialization).map(target => ({ ...targets.get(target.jsonPointer), ...target }))
+  next.review.targets = enumerateSpellingTargets(next.materialization, { signGaps: review.targets.length === enumerateSpellingTargets(materialization).length }).map(target => ({ ...targets.get(target.jsonPointer), ...target }))
   if (next.review.targets.some(target => !target.decision) || next.review.targets.length !== review.targets.length) return { reason: '原文审查和挪位后的源稿对不上，交人工' }
   for (const entry of next.report?.entries ?? []) if (entry.materializationTarget) entry.materializationTarget.jsonPointer = pointer(entry.materializationTarget.jsonPointer)
   const paragraphs = next.summaries?.groups?.find(entry => entry.groupId === group.groupId)?.paragraphs

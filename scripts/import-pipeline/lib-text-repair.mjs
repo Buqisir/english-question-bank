@@ -5,7 +5,7 @@
 // The lectures follow those edits through lib-lecture-quotes.mjs.
 // Anything these functions cannot do exactly is returned as skipped, never guessed.
 import { isSourceMarkCorrection, isSpellingTokenCorrection, isStrayBracketRemoval, TEXT_REVIEW_POLICY, TEXT_REVIEW_POLICY_V4, TEXT_REVIEW_POLICY_V5, isOwnerEdit } from '../../server/paper-import/spellingReview.mjs'
-import { SPACED_CLOCK_TIME, addressSpans, insideAddress } from '../../shared/paper-qa/goldenText.mjs'
+import { BRACKET_WITHOUT_SPACE, SPACED_CLOCK_TIME, addressSpans, insideAddress } from '../../shared/paper-qa/goldenText.mjs'
 import { proposeGoldenTypography } from '../../shared/paper-qa/goldenTypography.mjs'
 import { markEditClearOfEmphasis } from './spelling-source-emphasis.mjs'
 
@@ -31,9 +31,14 @@ const MARK_FIXERS = [
   ['T3.space-before-punctuation', new RegExp(`(?<=[${LATIN}]) +[.,;!?](?=\\s|$|[”’)])`, 'gmu'), mark => mark.trim(),
     '删去英文标点前多余的空格。'],
   ['T3.no-space-after-percent', new RegExp(`%(?=[${LATIN}])`, 'gu'), () => '% ', '% 后补一个空格。'],
-  // The correction takes that word in: it must hold a letter.
-  ['T3.time-colon-spacing', SPACED_CLOCK_TIME, time => time.replace(/ ?: ?/u, ':'),
+  ['T3.time-colon-spacing', SPACED_CLOCK_TIME, time => time.replace(/ ?: ?/gu, ':'),
     '时间冒号两侧不留空格。'],
+  // The sign and its number go in one edit, so the value can be compared.
+  ['T3.space-after-currency', /[$£€¥] +\d+/gu, money => money.replace(/ +/u, ''), '货币符号和数字之间不留空格。'],
+  ['T3.space-before-percent', /\d+(?:\.\d+)? +%/gu, share => share.replace(/ +/u, ''), '数字和 % 之间不留空格。'],
+  // A run of alternatives, 「While/ Though/ Although」, is one edit: two would share a word.
+  ['T3.uneven-slash', /(?<!\/\S*|\/[^/\n]*[\u0250-\u02ff][^/\n]*)(?<![A-Za-z])[A-Za-z]{2,}(?:(?:\/ | \/|\/)(?! )[A-Za-z]{2,})+/gu, words => words.replace(/ ?\/ ?/gu, '/'), '斜杠两边不留空格。'],
+  ['T3.no-space-before-bracket', BRACKET_WITHOUT_SPACE, () => ' (', '英文括号前补一个空格。'],
   ['T3.bullet-spacing', /(?<=^|\s)[●•▪◆](?=\S)/gmu, mark => `${mark} `, '项目符号后补一个空格。'],
   ['T6.chinese-punctuation-in-english', new RegExp(`(?<=[${LATIN}])[，。；：？！](?= ?[${LATIN}])`, 'gu'),
     mark => ({ '，': ',', '。': '.', '；': ';', '：': ':', '？': '?', '！': '!' })[mark] + ' ',
