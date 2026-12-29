@@ -2490,5 +2490,33 @@
     "pos": "短语",
     "glossZh": "参加选拔；试演",
     "note": "常用 try out for sth。"
+  },
+  "w:around#s-new-27439abfa22e0b7d": {
+    "entryId": "w:around",
+    "senseId": "w:around#s-new-27439abfa22e0b7d",
+    "pos": "adv.",
+    "glossZh": "到（某人）家里来；到某人那里",
+    "note": "invite sb around for dinner。"
+  },
+  "w:guard#s-new-d8b77b973b73f5d5": {
+    "entryId": "w:guard",
+    "senseId": "w:guard#s-new-d8b77b973b73f5d5",
+    "pos": "n.",
+    "glossZh": "戒备；警惕",
+    "note": "keep your guard up。"
+  },
+  "w:light#s-new-86c01545cb6b7e81": {
+    "entryId": "w:light",
+    "senseId": "w:light#s-new-86c01545cb6b7e81",
+    "pos": "adj.",
+    "glossZh": "（一餐）清淡的；量少的",
+    "note": "a light meal。"
+  },
+  "w:run#s-new-733992ec0826525d": {
+    "entryId": "w:run",
+    "senseId": "w:run#s-new-733992ec0826525d",
+    "pos": "v.",
+    "glossZh": "（得）赶紧走",
+    "note": "口语告别：I have to run。"
   }
 }

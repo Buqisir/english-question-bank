@@ -339,6 +339,20 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:guard#s-new-d8b77b973b73f5d5",
+      "pos": "n.",
+      "glossZh": "戒备；警惕",
+      "pronunciationId": "w:guard#p-main",
+      "note": "keep your guard up。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -347,8 +361,8 @@
       "reason": "格斗专门义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

@@ -1388,6 +1388,20 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:run#s-new-733992ec0826525d",
+      "pos": "v.",
+      "glossZh": "（得）赶紧走",
+      "pronunciationId": "w:run#p-main",
+      "note": "口语告别：I have to run。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -1400,8 +1414,8 @@
       "reason": "采矿专门义"
     }
   ],
-  "version": 6,
-  "updatedAt": "2026-12-28",
+  "version": 7,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

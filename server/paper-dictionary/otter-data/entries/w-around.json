@@ -520,11 +520,25 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:around#s-new-27439abfa22e0b7d",
+      "pos": "adv.",
+      "glossZh": "到（某人）家里来；到某人那里",
+      "pronunciationId": "w:around#p-main",
+      "note": "invite sb around for dinner。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [
