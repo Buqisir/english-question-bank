@@ -3,15 +3,17 @@
 // evidence, the confirmation, the source references and the final checks are the production ones.
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
-import { importNck1ReviewCandidate, loadNck1ReviewSource, reviewBundleFilePaths, reviewMediaFileName, sourceEssays } from '../../../server/import-review/revisionProjection.mjs'
+import { buildNck1ProductRefreshProjection, buildNck1ReviewProjection, importNck1ReviewCandidate, loadNck1ReviewSource, reviewBundleFilePaths, reviewMediaFileName, sourceEssays } from '../../../server/import-review/revisionProjection.mjs'
 import { buildNck1OcrSourceEvidence } from '../../../server/paper-import/nck1OcrSourceEvidence.mjs'
 import { produceNck1OcrMaterialization } from '../../../server/paper-import/nck1OcrMaterializationProducer.mjs'
-import { ABSENT_BY_EXAM_DESIGN, manifestProductFiles } from '../../../server/paper-import/pdfProductSet.mjs'
+import { ABSENT_BY_EXAM_DESIGN, ANALYSIS_PDF_EDITION, manifestProductFiles, productFiles } from '../../../server/paper-import/pdfProductSet.mjs'
 import { PRODUCT_MANIFEST, productInputDigest } from '../../../server/paper-import/frozenProducts.mjs'
 import { LEGACY_OCR_SOURCE_REFERENCES_PRODUCER_VERSION } from '../../../server/paper-import/sourceReferenceSemantics.mjs'
 import { prepareSourceReferences, SOURCE_REFERENCES_FILE } from '../../../server/paper-import/sourceReferences.mjs'
 import { WHOLE_DOCUMENT_ABSENCE_KIND, wholeDocumentAbsenceSubject } from '../../../server/paper-import/sourceReferenceWholeDocumentAbsence.mjs'
 import { TEXT_REVIEW_POLICY_V5, prepareSpellingReview } from '../../../server/paper-import/spellingReview.mjs'
+import { analysisPdfDigest } from '../../../scripts/import-pipeline/lib-fast-products.mjs'
+import { buildLocalReviewProjection } from '../../../scripts/import-pipeline/review.mjs'
 import { hydratedEvidenceBase as hydratedBase } from '../../../scripts/import-pipeline/review-target.mjs'
 import { restoreOcrSourcePresentation } from '../../../scripts/import-pipeline/materialization-presentation.mjs'
 import { buildSourceReferences } from '../../../scripts/import-pipeline/ocr-proofread.mjs'
@@ -227,12 +229,26 @@ function oneCompletedText(file, write) {
   write(path.basename(file), lecture)
 }
 
+const [ANALYSIS_PDF] = productFiles([ANALYSIS_PDF_EDITION])
+// A lecture PDF that shows which lecture it was made from.
+function writeAnalysisPdf(directory, analysisDigest) {
+  const bytes = productPdfBytes(3, `${ANALYSIS_PDF.path} ${analysisDigest}`)
+  writeFileSync(path.join(directory, ANALYSIS_PDF.path), bytes)
+  return { ...ANALYSIS_PDF, pageCount: 3, sha256: sha256(bytes), byteLength: bytes.length }
+}
+
 /**
  * Freezes stand-in PDFs and records the sealed revision, as hydrating a real one does.
  * @param oldReferences as the first papers were sealed: the list of references does not say which program made it
+ * @param analysisPdf the paper has a PDF of its lectures too, as papers with lectures do
  */
-export function sealPaper(directory, { oldReferences = false } = {}) {
-  const projection = freezeReviewFixture(directory)
+export function sealPaper(directory, { oldReferences = false, analysisPdf = false } = {}) {
+  let projection = freezeReviewFixture(directory)
+  if (analysisPdf) {
+    const products = read(path.join(directory, PRODUCT_MANIFEST)), { analysisDigest } = projection
+    writeFileSync(path.join(directory, PRODUCT_MANIFEST), json({ ...products, analysisDigest, files: [...products.files, writeAnalysisPdf(directory, analysisDigest)] }))
+    projection = buildNck1ReviewProjection(directory, { requireAnalyses: true })
+  }
   if (oldReferences) {
     const [references, products] = [SOURCE_REFERENCES_FILE, PRODUCT_MANIFEST].map(file => path.join(directory, file))
     const { producerVersion: _, ...unnamed } = read(references)
@@ -251,24 +267,31 @@ export function sealPaper(directory, { oldReferences = false } = {}) {
 
 /**
  * Stands in for freeze-products.mjs: the same product list, bound to the same input files, with blank PDFs of the
- * given page counts. The repair reads the counts back from the PDFs itself.
+ * given page counts. The repair reads the counts back from the PDFs itself. As the real one does, it keeps the
+ * student PDFs that are there, and makes a PDF of the lectures where the sealed paper has one.
  */
 export function standInFreeze(pages = {}) {
-  return ([, directory]) => {
-    const config = read(path.join(directory, 'config.json'))
+  return ([, directory, , replayReferencesFromRevisionId = null]) => {
+    const config = read(path.join(directory, 'config.json')), base = hydratedBase(directory), file = path.join(directory, PRODUCT_MANIFEST)
+    const kept = existsSync(file) ? read(file) : null
+    const { analysisDigest } = base?.revision.manifest.files.some(entry => entry.path === ANALYSIS_PDF.path) ? { analysisDigest: analysisPdfDigest(kept
+      ? buildNck1ProductRefreshProjection(directory, { requireAnalyses: true, replayReferencesFromRevisionId }, base) : buildLocalReviewProjection(directory, { requireAnalyses: true })) } : {}
     const noListening = config.listening === ABSENT_BY_EXAM_DESIGN
     const manifest = { schemaVersion: noListening ? 'paper-pdf-products-v3' : 'paper-pdf-products-v1',
       ...(noListening ? { listening: ABSENT_BY_EXAM_DESIGN, economyPageLimit: 8 } : {}),
       paperId: PAPER_ID, paperName: config.provenance.paperName, examDate: { year: config.provenance.year, month: config.provenance.month },
-      inputDigest: productInputDigest(directory, reviewBundleFilePaths(directory, null, hydratedBase(directory))), files: [] }
+      inputDigest: productInputDigest(directory, reviewBundleFilePaths(directory, null, base)), files: [] }
     mkdirSync(path.join(directory, 'products'), { recursive: true })
     for (const file of manifestProductFiles(manifest)) {
+      const same = kept?.files.find(entry => entry.path === file.path)
+      if (same) { manifest.files.push(same); continue }
       const pageCount = pages[path.basename(file.path)] ?? PAGES[path.basename(file.path)]
       const bytes = productPdfBytes(pageCount, file.path)
       writeFileSync(path.join(directory, file.path), bytes)
       manifest.files.push({ ...file, pageCount, sha256: sha256(bytes), byteLength: bytes.length })
     }
-    writeFileSync(path.join(directory, PRODUCT_MANIFEST), JSON.stringify(manifest))
+    if (analysisDigest) Object.assign(manifest, { analysisDigest, files: [...manifest.files, writeAnalysisPdf(directory, analysisDigest)] })
+    writeFileSync(file, JSON.stringify(manifest))
     return { status: 0, stdout: '{}', stderr: '' }
   }
 }
