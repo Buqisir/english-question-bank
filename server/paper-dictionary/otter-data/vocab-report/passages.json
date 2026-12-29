@@ -2892,7 +2892,7 @@
     "paper-mock-zhejiang-zhenhai-2026-05-31-gaokao-mock-test:writing-continuation": {"textSha":"f2b32792b8aa","names":["Brody","Cody","Diego","Diego’s","McDonald’s"]},
     "paper-mock-zhejiang-zhenhai-2026-05-gaokao-mock-test:cloze": {"textSha":"94bdde901213","names":["Dundonald"]},
     "paper-mock-zhejiang-zhenhai-2026-05-gaokao-mock-test:grammar-fill": {"textSha":"493eaf676e82","names":["Luckin","Luckin’s","Starbucks","Yorkers","Yunnan","Yunnan’s"]},
-    "paper-mock-zhejiang-zhenhai-2026-05-gaokao-mock-test:listening": {"textSha":"f49799c2f5e7","names":["Amsterdam","Bahamas","Chengdu","False Bay","Finland","Holland","Internet","Leia","Parkinson","South Africa","South Africa’s","Swift’s","Taylor","Turku","Turku University Hospital","York"]},
+    "paper-mock-zhejiang-zhenhai-2026-05-gaokao-mock-test:listening": {"textSha":"f49799c2f5e7","names":["Amsterdam","Bahamas","Chengdu","False Bay","Finland","Holland","Internet","Leia","Parkinson","South Africa","South Africa’s","Swift’s","Taylor","Turku","Turku University Hospital","York"],"noted":["stutterers"]},
     "paper-mock-zhejiang-zhenhai-2026-05-gaokao-mock-test:reading-a": {"textSha":"0f9a0490c9ff","names":["Banana","Nano","Pro"]},
     "paper-mock-zhejiang-zhenhai-2026-05-gaokao-mock-test:reading-b": {"textSha":"c713276c7ed9","names":["Alyosha","Diana"]},
     "paper-mock-zhejiang-zhenhai-2026-05-gaokao-mock-test:reading-c": {"textSha":"cc9f6ab80157","names":["Harvard","OpenClaw","OpenClaw’s","Stanford"],"asked":["turning on"]},

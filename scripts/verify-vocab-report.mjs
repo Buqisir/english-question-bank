@@ -15,7 +15,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { parseArgs } from 'node:util'
-import { curriculumRelatives, stems } from './paper-dictionary/vocab-report/red-relatives.mjs'
+import { curriculumRelatives, mixedPairs, redOfPlainParts, stems } from './paper-dictionary/vocab-report/red-relatives.mjs'
 import { offWordMismatch } from './paper-dictionary/vocab-report/word-list.mjs'
 import { localPaper } from './paper-dictionary/dict-update/source.mjs'
 import { openOtterIndex } from '../server/paper-dictionary/otterIndex.mjs'
@@ -203,6 +203,16 @@ try {
     assert(curriculumRelatives(form, item => probe[item] ?? null).includes(head), `${form} 要查得到 ${head}`)
   }
   console.log(`ok 红词：${Object.values(files.words.words).filter(row => row[0] === 'off').length} 个都拆过，${Object.keys(wanted).length} 个拆得到课标词头，都写了理由`)
+
+  // 同一个词的不同词形、连字符词和它的各部分，归类要对得上；真对不上的写明理由。
+  const table = files.words.words
+  assert.deepEqual(mixedPairs({ parrots: ['off'], parrot: ['derived', 'x'], tapped: ['off'], tapper: ['derived', 'x'], textual: ['off'], text: ['derived', 'x'] }), ['parrots/parrot', 'tapped/tapper'])
+  assert.deepEqual(mixedPairs(table).filter(pair => !checked.reasons[checked.mixed[pair]]), [], '这几对只差词尾，一个标红一个派生：改成一样，或在 red-reasons.json 的 mixed 写明理由')
+  assert.deepEqual(Object.keys(checked.mixed).filter(pair => !mixedPairs(table).includes(pair)), [], 'mixed 里有不再需要的词对')
+  const isPlain = part => table[part] ? !['off', 'only-3100'].includes(table[part][0]) : lexicon.best(part) < 2 || Boolean(lexicon.derivedFrom(part))
+  assert.deepEqual(redOfPlainParts({ 'pre-set': ['off'], 'set-parrot': ['off'], 'pre-made': ['derived', 'make'] }, part => part === 'set'), ['pre-set'])
+  assert.deepEqual(redOfPlainParts(table, isPlain).filter(form => !checked.words[form]), [], '连字符词的各部分都不标色，整体却标红：改判派生，或在 red-reasons.json 写明理由')
+  console.log(`ok 归类一致：只差词尾的红词和派生词 ${Object.keys(checked.mixed).length} 对写了理由，连字符词和各部分对得上`)
 
   // 超纲词按家数个数：表里第二格就是 off-families.json 的那一家；拼写上差一步的两个红词，要么同一家，要么写进 apart。
   const kin = JSON.parse(readFileSync(new URL('./paper-dictionary/vocab-report/off-families.json', import.meta.url), 'utf8'))

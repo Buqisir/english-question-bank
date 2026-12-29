@@ -830,9 +830,6 @@
     "summit": {"root":["sum"],"unrelated":["summer"]},
     "supercapacitor": {"root":["capacity"],"part":["super"]},
     "supercapacitors": {"root":["capacity"],"part":["super"]},
-    "supervised": {"part":["super"],"root":["vision"]},
-    "supervisor": {"root":["super","vision"]},
-    "supervisors": {"part":["super"],"root":["vision"]},
     "supper": {"unrelated":["super","supplement","supplier","supply"]},
     "supplant": {"unrelated":["supplement","supplier","supply"]},
     "surge": {"unrelated":["surgery"]},
@@ -957,7 +954,6 @@
     "windowpane": {"part":["window"]},
     "windowsill": {"part":["window"]},
     "wit": {"unrelated":["wild","wine","with","witness"]},
-    "withholding": {"sense":["hold","holder","with"]},
     "wok": {"unrelated":["wake"]},
     "woks": {"unrelated":["wake"]},
     "worm": {"unrelated":["wear","word"]},
@@ -967,5 +963,13 @@
     "zoom": {"unrelated":["zoo"]},
     "zoomed": {"unrelated":["zoo"]},
     "zoonotic": {"root":["zoo"]}
+  },
+  "mixed": {
+    "conversely/converse": "sense",
+    "latte/latter": "unrelated",
+    "rats/raters": "unrelated",
+    "reap/reapply": "unrelated",
+    "tire/tiring": "unrelated",
+    "tires/tiring": "unrelated"
   }
 }

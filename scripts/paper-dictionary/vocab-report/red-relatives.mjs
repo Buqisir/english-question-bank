@@ -50,3 +50,28 @@ export function curriculumRelatives(word, headOf) {
   else if (parts.every(part => headOf(part) || [...stems(part)].some(headOf))) for (const part of parts) headOf(part) ? see(part) : single(part)
   return [...heads].sort()
 }
+
+// 只差屈折词尾或 -er、-or、-ly 的词形，去掉词尾后会碰到一起：一个标红一个派生，多半是分批判时各判各的。
+const NEAR_SUFFIXES = ['s', 'es', 'd', 'ed', 'ing', 'r', 'er', 'rs', 'ers', 'or', 'ors', 'ly']
+export function nearStems(word) {
+  const found = new Set([word])
+  for (const suffix of NEAR_SUFFIXES) {
+    if (!word.endsWith(suffix) || word.length - suffix.length < 3) continue
+    const rest = word.slice(0, -suffix.length)
+    for (const stem of [rest, `${rest}e`, rest.replace(/i$/u, 'y'), ...(rest.length > 3 ? [rest.replace(/(.)\1$/u, '$1')] : [])]) if (stem.length > 3) found.add(stem)
+  }
+  return found
+}
+
+/** 只差词尾、一个标红一个派生的词对：['红词/派生词', ...]。words 是 words.json 的表。 */
+export function mixedPairs(words) {
+  const derived = new Map()
+  for (const [form, [kind]] of Object.entries(words)) if (kind === 'derived') for (const stem of nearStems(form)) derived.set(stem, [...derived.get(stem) ?? [], form])
+  return [...new Set(Object.entries(words).filter(([, [kind]]) => kind === 'off').flatMap(([form]) => [...nearStems(form)].flatMap(stem => (derived.get(stem) ?? []).map(other => `${form}/${other}`))))].sort()
+}
+
+// 连字符前头的这些是词缀，本身不标色。
+const HYPHEN_PREFIXES = new Set(['pre', 're', 'un', 'non', 'self', 'ultra', 'super', 'mid', 'multi', 'anti', 'co', 'post', 'over', 'semi', 'mini', 'micro', 'sub', 'inter', 'bio', 'eco'])
+/** 各部分都不标色、整体却标红的连字符词。isPlain(part) → 这一部分自己不标色。 */
+export const redOfPlainParts = (words, isPlain) => Object.entries(words).filter(([form, [kind]]) => kind === 'off' && form.includes('-'))
+  .filter(([form]) => form.split('-').filter(Boolean).every((part, at) => (at === 0 && HYPHEN_PREFIXES.has(part)) || isPlain(part))).map(([form]) => form).sort()
