@@ -43,7 +43,7 @@ export function TranscriptLongSentenceMark({ sentence, long }: { sentence: LongS
     if (!slot || !row || !tail) return undefined
     slot.append(host)
     const place = () => {
-      // 两边字体、字号一样，行内盒的顶对齐，基线就对齐。
+      // 两边字体、字号一样，行内盒的顶对齐，基线就对齐。语言也要一样（lang）：卷面字体没到时，中文页的衬线字和英文的不是同一个。
       slot.style.fontFamily = getComputedStyle(tail).fontFamily
       slot.style.left = `${tail.offsetLeft}px`
       slot.style.top = `${tail.offsetTop - host.offsetTop}px`
@@ -51,8 +51,11 @@ export function TranscriptLongSentenceMark({ sentence, long }: { sentence: LongS
     place()
     const observer = new ResizeObserver(place)
     observer.observe(row)
+    // 卷面字体晚到时字会挪位，行高不变，上面那个量不到。
+    document.fonts?.addEventListener('loadingdone', place)
     return () => {
       observer.disconnect()
+      document.fonts?.removeEventListener('loadingdone', place)
       host.remove()
     }
   }, [host])
@@ -83,7 +86,7 @@ export function TranscriptLongSentenceMark({ sentence, long }: { sentence: LongS
     if (latest.current.openId === sentence.id) latest.current.onGone(sentence.id)
   }, [sentence.id])
 
-  return <span className="long-sentence-slot" ref={slotRef}>
+  return <span className="long-sentence-slot" lang="en" ref={slotRef}>
     <CardMark host={host} icon={SentenceAnalysis} label="长难句，看句子分析" open={open}
       onToggle={({ keyboard }) => {
         const range = sentenceRange()
