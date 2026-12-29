@@ -8,7 +8,7 @@ import { validDisplayVariant } from '../../shared/paper-canonical/richContent.mj
 import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { cleanPicturePath, pageDensity, planCleanPicture } from './lib-clean-picture.mjs'
 import { freezeWithReplan, planWithoutEdition } from './lib-freeze-replan.mjs'
-import { cleanPictures, declaredPageLimits, judgedPartChanged, rebindConfirmation, writeSource } from './repair-from-walk.mjs'
+import { cleanPictures, declaredPageLimits, judgedPartChanged, rebindConfirmation, writeMarks, writeSource } from './repair-from-walk.mjs'
 
 // A page of 100 x 100 points: a logo on the left, the mark (its ink starts before the OCR box), a label below.
 const draw = more => execFileSync('magick', ['-size', '400x400', 'xc:white', '-fill', 'black', '-draw', 'rectangle 84,118 94,142', '-draw', 'rectangle 101,122 182,138',
@@ -305,6 +305,27 @@ test('answer-book figures and version 2 option labels follow a new confirmation 
     // A joined paragraph names the confirmed text it was read from, so it names the new one too.
     equal(JSON.parse(readFileSync(at(materializationFile), 'utf8')).paragraphJoins[0].confirmationSha256, sha256(readFileSync(at(confirmationFile))))
     deepStrictEqual(JSON.parse(readFileSync(at('source-references-v1.json'), 'utf8')), { figureExclusions: [{ sourceDocumentSha256: 'A', figureId: 'f', reason: 'kept', confirmationDigest: digestJson(next) }] })
+  } finally { rmSync(directory, { recursive: true, force: true }) }
+})
+
+test('changed marks: a record that names only what the confirmed text says follows it; one this repair cannot rewrite stops it', () => {
+  const directory = mkdtempSync(path.join(tmpdir(), 'changed-marks-'))
+  try {
+    const at = file => path.join(directory, file), put = (file, value) => writeFileSync(at(file), JSON.stringify(value))
+    const [materializationFile, confirmationFile] = ['materialization/nck1-source-materialization-v1.json', 'materialization/nck1-ocr-source-confirmation-v1.json']
+    const [old, next] = ['plain', 'underlined'].map(text => ({ documents: [{ documentId: 'q', pages: [{ page: 1, text }] }] }))
+    mkdirSync(at('materialization'))
+    // Not the spelling that is digested, so its bytes and what it says have two hashes, as on a real paper.
+    writeFileSync(at(confirmationFile), JSON.stringify(old, null, 2))
+    put('spelling-review-v1.json', { targets: [] })
+    put(materializationFile, { documents: [], inImageOptionLabels: [{ schemaVersion: 'reading-in-image-option-labels-v1', confirmationDigest: digestJson(old) }] })
+    writeMarks(directory, next)
+    equal(JSON.parse(readFileSync(at(materializationFile), 'utf8')).inImageOptionLabels[0].confirmationDigest, digestJson(next))
+    // The second reader's word that the answer book holds no essay names the confirmed text by its bytes.
+    const kept = readFileSync(at(confirmationFile), 'utf8')
+    put('source-references-v1.json', { wholeDocumentWritingAbsence: { confirmationSha256: sha256(readFileSync(at(confirmationFile))) } })
+    throws(() => writeMarks(directory, old), /source-references-v1\.json 绑着旧的源稿.*交人工/u)
+    equal(readFileSync(at(confirmationFile), 'utf8'), kept)
   } finally { rmSync(directory, { recursive: true, force: true }) }
 })
 
