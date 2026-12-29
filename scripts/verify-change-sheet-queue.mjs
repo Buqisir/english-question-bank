@@ -157,7 +157,7 @@ async function verify() {
     assert.deepEqual((await submit(plain)).body, { ...(await submit(plain)).body, status: 'already_there' })
     assert.deepEqual(published(papers.plain.paperId), V1_V2)
     assert.equal(essay(done.revisionId), `${essay(papers.plain.id)} A sentence from the sheet.`)
-    assert.deepEqual(readdirSync(sheetsRoot), [])
+    await until(() => readdirSync(sheetsRoot).length === 0, '盘上的单子清掉')
     console.log('PASS 交一张单，服务器自己备好发成 v2；同一张单交了五次只做一遍')
 
     // A sheet the paper cannot take: said why, the paper untouched.
@@ -168,7 +168,7 @@ async function verify() {
     const broken = await submit(sheetFor(store.getRevision(done.revisionId), { suggestion: 'y', detail: { fake: 'die' } }))
     await until(() => row(broken.body.changeSheet.id).state === 'failed', '备卷程序两次都没了')
     assert.deepEqual([row(broken.body.changeSheet.id).attempts, jobs.state().failures, published(papers.plain.paperId)], [2, 1, V1_V2])
-    assert.deepEqual(readdirSync(sheetsRoot), [])
+    await until(() => readdirSync(sheetsRoot).length === 0, '盘上的单子清掉')
     jobs.resume('verify')
     // Taken off the site since: its last publication still says published, and a sheet does not bring it back.
     const db = new DatabaseSync(env.QUESTION_BANK_DB, { timeout: 5_000 })
@@ -203,7 +203,7 @@ async function verify() {
         assert.equal(review.prepare("SELECT COUNT(*) n FROM import_review_revisions WHERE paper_id = ? AND state = 'uploading' AND void_receipt_json IS NULL").get(papers[moment].paperId).n, 0, '没有半成品')
         assert.equal(review.prepare("SELECT COUNT(*) n FROM import_review_promotions WHERE paper_id = ? AND state = 'published'").get(papers[moment].paperId).n, 2)
       } finally { review.close() }
-      assert.deepEqual(readdirSync(sheetsRoot), [])
+      await until(() => readdirSync(sheetsRoot).length === 0, '盘上的单子清掉')
       console.log(`PASS 在「${name}」被强杀，重启后从头再来，正好发一次`)
     }
   } finally {
