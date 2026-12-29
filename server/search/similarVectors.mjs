@@ -65,10 +65,13 @@ export function prepareVectorMatrix(vectors, calibration) {
   }
 }
 
-/** 同 prepareVectorMatrix，每 256 行让出一次（听力快照后台分片建用）。 */
+/** 同 prepareVectorMatrix，每 256 行让出一次（相似篇章和听力的快照在后台分片建时用）。 */
 export function* prepareVectorMatrixSteps(vectors, calibration) {
   const matrix = new Float32Array(vectors.length * EMBEDDING_DIMENSIONS)
-  vectors.forEach((vector, index) => matrix.set(vector, index * EMBEDDING_DIMENSIONS))
+  for (let row = 0; row < vectors.length; row += 1) {
+    if (row > 0 && row % 256 === 0) yield `matrix:copy:${row}`
+    matrix.set(vectors[row], row * EMBEDDING_DIMENSIONS)
+  }
   if (!calibration?.centered || vectors.length < 2) return matrix
   const mean = new Float64Array(EMBEDDING_DIMENSIONS)
   for (let row = 0; row < vectors.length; row += 1) {
@@ -209,7 +212,7 @@ export function createSimilarVectorStore({
     // Orphan = a side-store file whose paper has no current publication. A published paper that
     // only lacks profile sources is counted under papersWithoutProfileSources, not here.
     const publishedPaperIds = new Set()
-    if (!existsSync(paperAssetsDir)) return finish()
+    if (!existsSync(paperAssetsDir)) return yield* finish()
     for (const entry of readdirSync(paperAssetsDir, { withFileTypes: true })) {
       if (!entry.isDirectory() || !PAPER_ID_PATTERN.test(entry.name)) continue
       yield
@@ -272,12 +275,12 @@ export function createSimilarVectorStore({
         if (name.endsWith('.json') && !loadedPaperIds.has(name.slice(0, -5)) && !publishedPaperIds.has(name.slice(0, -5))) stats.orphanFiles += 1
       }
     }
-    yield
-    return finish()
+    yield 'files'
+    return yield* finish()
 
-    function finish() {
+    function* finish() {
       const calibration = calibrationFor(EMBEDDING_VERSION)
-      const matrix = prepareVectorMatrix(vectors, calibration)
+      const matrix = yield* prepareVectorMatrixSteps(vectors, calibration)
       stats.groups = ids.length
       generation += 1
       return {
