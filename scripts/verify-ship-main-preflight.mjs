@@ -11,6 +11,7 @@ import { DEPENDENCY_TREES, expectedStamp, writeStamp } from './lib/dependencySta
 import {
   otherVerifyRunning, preflightBranch, readPreflight, REUSE_HOURS, reusablePreflight, waitForPreflight,
 } from './lib/shipMainPreflight.mjs'
+import { REGISTRATION_CHECKS } from './lib/registrationChecks.mjs'
 import { VERIFY_REQUIRED_JOBS } from './lib/verifyWorkflowJobs.mjs'
 
 const rootDir = path.resolve(import.meta.dirname, '..')
@@ -113,6 +114,11 @@ await check('a preflight run cannot deploy, and main still starts its own Verify
   assert.match(deploy, /github\.ref == 'refs\/heads\/main'/u)
   assert.match(read('verify.yml'), /^ {2}push:\n {4}branches: \[main, 'preflight\/\*\*'\]$/mu)
 })
+await check('every check run before a preflight is in the verify-ci registry and starts no browser', () => {
+  const { scripts } = JSON.parse(execFileSync(process.execPath, ['scripts/verify-ci.mjs', '--list-json'], { cwd: rootDir, encoding: 'utf8', maxBuffer: 1 << 26 }))
+  assert.deepEqual(Object.keys(REGISTRATION_CHECKS).filter((script) => !scripts.includes(script)), [], 'one that is renamed or dropped would be skipped without a word')
+  assert.deepEqual(Object.keys(REGISTRATION_CHECKS).filter((script) => /chromium\.launch|withChromiumPage\(/u.test(readFileSync(path.join(rootDir, script), 'utf8'))), [])
+})
 
 const root = mkdtempSync(path.join(tmpdir(), 'eqb-ship-preflight-'))
 try {
@@ -168,13 +174,17 @@ process.exit(1)
 `, { mode: 0o755 })
   // mainMoves: 'waiting' = someone else's commit lands while waiting for machines, 'running' = while the
   // preflight runs, 'stack' and 'stack-running' = the commit below this one lands at those two moments.
-  const scenario = (name, { stack = 1, args = ['--preflight', '--push'], mainMoves = null, ...plan } = {}) => {
+  // registration: what the one registration check prints, on main and in the candidate; it fails when that is not empty.
+  const registrationCheck = 'scripts/verify-architecture-housekeeping.mjs'
+  const scenario = (name, { stack = 1, args = ['--preflight', '--push'], mainMoves = null, registration = null, ...plan } = {}) => {
     const work = path.join(root, name, 'work')
     const remote = path.join(root, name, 'o/r.git')
     const git = (...parts) => execFileSync('git', parts, { cwd: work, env, encoding: 'utf8' }).trim()
     mkdirSync(path.join(work, 'scripts'), { recursive: true })
     for (const file of ['ship-main.mjs', 'cloud-run.py', 'lib']) cpSync(path.join(rootDir, 'scripts', file), path.join(work, 'scripts', file), { recursive: true })
-    writeFileSync(path.join(work, 'scripts/verify-ci.mjs'), "console.log(JSON.stringify({ scripts: ['scripts/verify-broken.mjs'], splitChecks: {} }))\n")
+    writeFileSync(path.join(work, 'scripts/verify-ci.mjs'), "console.log(JSON.stringify({ scripts: ['scripts/verify-broken.mjs', 'scripts/verify-architecture-housekeeping.mjs'], splitChecks: {} }))\n")
+    const registrationSource = (missing) => `const missing = ${JSON.stringify(missing)}\nif (missing) { console.log('FAIL every check is registered\\n  ' + missing); process.exit(1) }\n`
+    writeFileSync(path.join(work, registrationCheck), registrationSource(registration?.main ?? ''))
     writeFileSync(path.join(work, 'scripts/verify-broken.mjs'), "throw new Error('--preflight must not run checks on this machine')\n")
     cpSync(path.join(rootDir, '.github/workflows/verify.yml'), path.join(work, '.github/workflows/verify.yml'))
     writeFileSync(path.join(work, '.nvmrc'), `${process.versions.node.split('.')[0]}\n`)
@@ -183,6 +193,8 @@ process.exit(1)
       mkdirSync(path.dirname(path.join(work, input)), { recursive: true })
       writeFileSync(path.join(work, input), input.endsWith('package.json') ? '{}' : input)
     }
+    mkdirSync(path.join(work, 'ops-mcp'), { recursive: true })
+    writeFileSync(path.join(work, 'ops-mcp/package.json'), '{}')
     for (const marker of ['server/node_modules/.package-lock.json', 'app/node_modules/.modules.yaml', 'ops-mcp/node_modules/.package-lock.json']) {
       mkdirSync(path.dirname(path.join(work, marker)), { recursive: true })
       writeFileSync(path.join(work, marker), 'one')
@@ -202,6 +214,10 @@ process.exit(1)
       git('reset', '-q', '--hard', 'HEAD~1')
     }
     git('checkout', '-qb', 'topic')
+    if (registration && registration.candidate !== registration.main) {
+      writeFileSync(path.join(work, registrationCheck), registrationSource(registration.candidate))
+      git('commit', '-qam', 'candidate registration')
+    }
     const heads = Array.from({ length: stack }, (_, n) => commit(`note-${n}.md`))
     if (mainMoves?.startsWith('stack')) moveMain = heads[0]
     if (mainMoves === 'stack-running') plan.landsWhileRunning = true
@@ -222,6 +238,25 @@ process.exit(1)
     assert.equal(status, 0, output)
     assert.match(output, /排队：main f{9} 的 Verify[\s\S]*已推到 preflight\/[\s\S]*预检全绿/u)
     assert.deepEqual(refs(), { main: heads[0], [preflightBranch(heads[0])]: heads[0] }, 'main is the preflighted commit')
+  })
+  await check('a missing registration stops here: no preflight branch, and the line to add is printed', () => {
+    const { run, refs, git } = scenario('unregistered', { registration: { main: '', candidate: 'scripts/README.md is missing verify-new.mjs' } })
+    const before = git('rev-parse', 'origin/main')
+    const { status, output } = run()
+    assert.equal(status, 1, output)
+    assert.match(output, /scripts\/README\.md is missing verify-new\.mjs[\s\S]*SHIP BLOCKED: 1 项漏登记[\s\S]*没有开 GitHub 预检[\s\S]*manualChecks\.json/u)
+    assert.deepEqual(refs(), { main: before }, 'GitHub was not asked for a run')
+  })
+  await check('a registration check that fails the same way on main does not stop the preflight, another line does', () => {
+    const same = scenario('same-on-main', { registration: { main: 'old gap', candidate: 'old gap' } })
+    const passes = same.run()
+    assert.equal(passes.status, 0, passes.output)
+    assert.match(passes.output, /origin\/main 上同样失败/u)
+    assert.equal(same.refs().main, same.heads[0])
+    const other = scenario('other-gap', { registration: { main: 'old gap', candidate: 'new gap' } })
+    const stops = other.run()
+    assert.equal(stops.status, 1, stops.output)
+    assert.match(stops.output, /new gap[\s\S]*SHIP BLOCKED: 1 项漏登记/u)
   })
   await check('a red preflight stops the push and names the red check', () => {
     const { run, refs, heads, git } = scenario('red', { red: true })

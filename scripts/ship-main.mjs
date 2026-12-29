@@ -16,7 +16,9 @@
 //                    reports/ 里的，和别处运行中新出现的文件（app/、.env 除外）（BUB-590）
 //   --preflight      预检改在 GitHub 上跑（BUB-676，Owner 2026-12-23 定）：把这个提交推到 preflight/ 分支，跑和
 //                    main 一样的整套 Verify，全绿才往下走；本机只做 app build，不跑推前小检。已经绿过的同一
-//                    提交直接沿用，main 的 Verify 也认这次结果，不跑第二遍。一次只跑一套，先后由协调排
+//                    提交直接沿用，main 的 Verify 也认这次结果，不跑第二遍。一次只跑一套，先后由协调排。
+//                    推上去之前先在本机跑「漏登记」类检查（scripts/lib/registrationChecks.mjs，约一两分钟），
+//                    不过就不占 GitHub，直接说缺哪一处、补在哪（BUB-757）
 //   --no-wait        不排队，不等上一次推送的 Verify/Deploy（只在 Owner 要求急推时用）
 //
 // 推送排队（Owner 2026-12-08 定。起因：12-08 9:52 PT ecc24cc8 部署中途 af154c75 被推上来，
@@ -45,12 +47,13 @@ import {
 } from './lib/shipMainQueue.mjs'
 import {
   candidateInputs, dependencyKey, failureLines, passRecord, planResume, rerunTimingFailures, runtimeProblems,
-  notRun, whyNothingReused, whyNotExcused,
+  notRun, unpassedLines, whyNothingReused, whyNotExcused,
 } from './lib/shipMainFailures.mjs'
 import { readMainRedScripts } from './lib/mainRedScripts.mjs'
 import {
   otherVerifyRunning, PREFLIGHT_LIMIT_MINUTES, preflightBranch, readPreflight, waitForPreflight,
 } from './lib/shipMainPreflight.mjs'
+import { REGISTRATION_CHECKS } from './lib/registrationChecks.mjs'
 import { createImportGraph, selectPageChecks, workflowSeamScripts } from './lib/shipMainPageChecks.mjs'
 import { needsAppBuild, selectShipChecks } from './lib/shipMainSelection.mjs'
 import { runVerificationCommand } from './lib/verificationCommandRunner.mjs'
@@ -227,8 +230,11 @@ step('挑选推前小检')
 const changedFiles = git('diff', '--name-only', `${base}...${head}`).split('\n').filter(Boolean)
 const listing = JSON.parse(execFileSync(process.execPath, ['scripts/verify-ci.mjs', '--list-json'],
   { cwd: rootDir, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 }))
+const skipped = new Set()
+const logDir = path.join(tmpdir(), `eqb-ship-main-${process.getuid?.() ?? 'user'}`)
+let record = null
 if (flag('--preflight') && !flag('--plan')) {
-  console.log('--preflight：不在本机跑，整套交给 GitHub 上的预检 Verify')
+  console.log('--preflight：本机只先查漏登记，整套交给 GitHub 上的预检 Verify')
   if (needsAppBuild(changedFiles)) await buildApp()
   await runPreflight()
   console.log(`\nship-main ${head.slice(0, 9)}：预检 Verify 全绿，总用时 ${seconds(started)}s`)
@@ -297,14 +303,12 @@ if (stillMissing.length > 0) fail(`本机缺检查要用的程序，装不上：
 
 // 6. 跑检查（沿用 verify-ci 的资源锁：浏览器、固定端口、独占）。
 // 通过的逐个记下来，--resume 时沿用。有未跟踪文件时不记也不沿用：检查可能读到它们，提交号管不到。
-const skipped = new Set()
-const logDir = path.join(tmpdir(), `eqb-ship-main-${process.getuid?.() ?? 'user'}`)
 const dependencies = dependencyKey(rootDir)
 const inputsNow = () => candidateInputs({
   rootDir, head, base, dependencies,
   ignored: git('ls-files', '-z', '--others', '--ignored', '--exclude-standard', '--directory').split('\0').filter(Boolean),
 })
-const record = untracked || !dependencies ? null : passRecord({ dir: logDir, name: rootDir, inputs: inputsNow() })
+record = untracked || !dependencies ? null : passRecord({ dir: logDir, name: rootDir, inputs: inputsNow() })
 const unchanged = () => git('rev-parse', 'HEAD') === head && git('status', '--porcelain') === ''
 const { reused, toRun, recoveredEarlier } = planResume({
   selected: selection.selected,
@@ -366,6 +370,31 @@ async function runChecks(scripts, cwd, concurrency, { remember = false, rerun = 
   return failures
 }
 
+// 失败的在 origin/main 上复跑，返回要拦的（带原因）。
+async function failingOnlyHere(failed, redOnMain = new Set()) {
+  const ran = failed.filter((failure) => !notRun(failure))
+  step(`在 origin/main 上复跑 ${ran.length} 个失败检查${ran.length < failed.length ? `（另有 ${failed.length - ran.length} 个没真的跑起来，直接拦）` : ''}`)
+  const baseTree = mkdtempSync(path.join(tmpdir(), 'eqb-ship-base-'))
+  try {
+    git('worktree', 'add', '--detach', '--quiet', baseTree, base)
+    for (const dir of ['app/node_modules', 'server/node_modules', 'ops-mcp/node_modules']) {
+      if (existsSync(path.join(rootDir, dir))) symlinkSync(path.join(rootDir, dir), path.join(baseTree, dir), 'dir')
+    }
+    const onBase = ran.filter(({ script }) => existsSync(path.join(baseTree, script))).map(({ script }) => script)
+    const baseFailures = new Map((onBase.length ? await runChecks(onBase, baseTree, jobs) : []).map((failure) => [failure.script, failure]))
+    const blocking = []
+    for (const failure of failed) {
+      const why = whyNotExcused(failure, baseFailures.get(failure.script))
+      if (why || redOnMain.has(failure.script)) blocking.push({ ...failure, why })
+      else console.log(`  ~ ${failure.script}：origin/main 上同样失败，按本机环境或原有问题处理，不拦`)
+    }
+    return blocking
+  } finally {
+    spawnSync('git', ['worktree', 'remove', '--force', baseTree], { cwd: rootDir })
+    rmSync(baseTree, { recursive: true, force: true })
+  }
+}
+
 // 7. 失败的在 origin/main 上复跑：main 上同一条断言也挂的，算本机环境或原有问题。没真的跑起来的
 //    （缺包、缺程序、被杀……）两边都没测到，一律拦（BUB-614，2026-12-23）。
 let blocking = failed
@@ -395,26 +424,7 @@ if (failed.length > 0 && redOnMain === null) {
   console.log('\n--fix-red：读不出 main 的 CI 上红了哪些检查，失败一律拦')
 } else if (failed.length > 0) {
   if (flag('--fix-red')) console.log(`\n--fix-red：main 的 CI 上红的检查不豁免：${[...redOnMain].join(', ') || '（没有）'}`)
-  const ran = failed.filter((failure) => !notRun(failure))
-  step(`在 origin/main 上复跑 ${ran.length} 个失败检查${ran.length < failed.length ? `（另有 ${failed.length - ran.length} 个没真的跑起来，直接拦）` : ''}`)
-  const baseTree = mkdtempSync(path.join(tmpdir(), 'eqb-ship-base-'))
-  try {
-    git('worktree', 'add', '--detach', '--quiet', baseTree, base)
-    for (const dir of ['app/node_modules', 'server/node_modules', 'ops-mcp/node_modules']) {
-      if (existsSync(path.join(rootDir, dir))) symlinkSync(path.join(rootDir, dir), path.join(baseTree, dir), 'dir')
-    }
-    const onBase = ran.filter(({ script }) => existsSync(path.join(baseTree, script))).map(({ script }) => script)
-    const baseFailures = new Map((onBase.length ? await runChecks(onBase, baseTree, jobs) : []).map((failure) => [failure.script, failure]))
-    blocking = []
-    for (const failure of failed) {
-      const why = whyNotExcused(failure, baseFailures.get(failure.script))
-      if (why || redOnMain.has(failure.script)) blocking.push({ ...failure, why })
-      else console.log(`  ~ ${failure.script}：origin/main 上同样失败，按本机环境或原有问题处理，不拦`)
-    }
-  } finally {
-    spawnSync('git', ['worktree', 'remove', '--force', baseTree], { cwd: rootDir })
-    rmSync(baseTree, { recursive: true, force: true })
-  }
+  blocking = await failingOnlyHere(failed, redOnMain)
 }
 if (blocking.length > 0) {
   if (record) console.log('\n只是偶发、不用改代码时，加 --resume 重跑：同一提交、main 没动就只跑还没通过的')
@@ -477,6 +487,7 @@ async function runPreflight() {
   let result = readPreflight(head, { ghJson })
   if (result.state === 'unknown') fail('查不到预检 Verify 的状态；gh 能用了再重跑')
   if (result.state === 'missing') {
+    await checkRegistrations()
     await waitForFreeMachines()
     const push = spawnSync('git', ['push', 'origin', `${head}:refs/heads/${branch}`], { cwd: rootDir, encoding: 'utf8' })
     if (push.status !== 0) fail(`推不上预检分支 ${branch}：\n${push.stderr.trim()}`)
@@ -502,6 +513,27 @@ async function runPreflight() {
   const red = mainRedScripts(head, branch)
   fail(`预检 Verify 没过 ${result.url}\n  ${red?.size ? `红的检查：\n  ${[...red].sort().join('\n  ')}` : `红的 job：${result.failedJobs.join('、') || '缺 job'}（读不全是哪些检查，看日志）`}`
     + `\n要改代码就修好再跑。确认只是偶发，才重跑失败的 job，然后重跑本脚本接着等：\n  gh api -X POST repos/${repoSlug()}/actions/runs/${result.runId}/rerun-failed-jobs`)
+}
+// 漏登记的先在本机拦下，不占 GitHub 的整套 Verify（BUB-757）。origin/main 上同一条也失败的按本机环境处理，不拦。
+async function checkRegistrations() {
+  const scripts = Object.keys(REGISTRATION_CHECKS).filter((script) => listing.scripts.includes(script))
+  if (scripts.length === 0) return
+  step(`开预检之前，先在本机查 ${scripts.length} 项漏登记（并发 ${jobs}）`)
+  const from = performance.now()
+  const failures = await runChecks(scripts, rootDir, jobs)
+  if (abort.signal.aborted) fail('已中断')
+  for (const failure of failures) {
+    reportFailure(failure)
+    // 有的检查先列出处再报 FAIL，上面摘不到：把没通过的行也打出来。
+    if (failureLines(failure.output).lines.length <= 1) console.log(unpassedLines(failure.output).slice(0, 30).join('\n'))
+  }
+  const blocking = failures.length > 0 ? await failingOnlyHere(failures) : []
+  if (abort.signal.aborted) fail('已中断')
+  console.log(`用时 ${seconds(from)}s，${blocking.length} 项要补`)
+  if (blocking.length > 0) {
+    fail(`${blocking.length} 项漏登记或写法规则没过，没有开 GitHub 预检。缺的是哪一处见上面，补法：`
+      + blocking.map(({ script, why }) => `\n  ${script}（${why}）\n    ${REGISTRATION_CHECKS[script]}`).join(''))
+  }
 }
 // 一次只跑一套整套 Verify：main 的或别人的预检没跑完就等。等的时候 main 前进了就按新 main 重来。
 async function waitForFreeMachines() {
