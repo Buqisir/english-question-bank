@@ -247,3 +247,8 @@
 - 讲法：某人讲 rely on 的宾语，to do 讲宾语补足语，某人是它的逻辑主语。不讲成修饰这个人的定语，也不讲成目的状语。
 - 依据：Quirk 等 1985 第 16.51 节附注（第 1205 页）把这类介词动词后面的「名词＋不定式」归在宾语加补足语一类；牛津学习词典 rely on 条有被动例句，说明中间的名词是宾语。
 - 例：We rely on **the river** *to carry the logs*.
+
+**G42　require／need ＋某物＋ to do**
+- 讲法：先问 to do 是谁做的。中间那个名词自己去做，讲宾语补足语（require us to show trust，us 去 show）。中间那个名词只是要用到的东西，讲目的状语；这时不定式常常缺宾语，它的宾语就是主语。
+- 依据：牛津学习词典 require 条第 1 义分列 require something 和 require somebody/something to do something 两个句型，后一个的例句里 to do 由中间的人去做。缺宾语这一种词典没有列，按上下文定。
+- 例：Old habits require effort *to break*.（打破的是 habits，effort 不是打破的人）/ The job requires **you** *to travel*.
