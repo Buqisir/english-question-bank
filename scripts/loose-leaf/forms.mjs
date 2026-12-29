@@ -40,7 +40,7 @@ export function tidyCatalog(catalog) {
   return inOrder({ ...catalog, ownershipTable: inOrder(catalog.ownershipTable, ['version', 'sha256']),
     authority: inOrder(catalog.authority, ['manifestId', 'manifestVersion', 'manifestDigest']), counts: sorted(catalog.counts), fields: sorted(catalog.fields, parts => sorted(parts)),
     pages: catalog.pages.map(entry => inOrder(entry, ['kind', 'key', 'sha256', 'byteLength'])),
-    files: catalog.files.map(entry => inOrder({ ...entry, ...(isObject(entry.keys) ? { keys: sorted(entry.keys) } : {}) }, ['path', 'sha256', 'byteLength', 'indent', 'newline', 'keys'])),
+    files: catalog.files.map(entry => inOrder({ ...entry, ...(isObject(entry.keys) ? { keys: sorted(entry.keys) } : {}) }, ['path', 'sha256', 'byteLength', 'indent', 'newline', 'pointZero', 'keys'])),
   }, CATALOG_KEYS)
 }
 

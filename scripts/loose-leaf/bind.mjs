@@ -97,6 +97,7 @@ export class Assembler {
     })
     this.model = makeModel(catalog.paperId, groups, new Map(order.map(groupId => [groupId, groupElement(groupId, '/answers') ?? []])))
     this.model.references = order.flatMap(groupId => pages.get(pageId('group', groupId)).fields[REFERENCES]?.['/groups'] ?? [])
+    this.model.visuals = order.flatMap(groupId => groupElement(groupId, '/sourceCoverage/visuals') ?? [])
     this.model.listOrder = pages.get('cover').listOrder ?? {}
     this.made = {}
     this.uncounted = new Set(Object.keys(catalog.counts))
@@ -200,10 +201,10 @@ export function bindPaper({ catalogBytes, objects, out, supplied = null, mint = 
     }
   }
   for (const entry of catalog.files) {
-    onlyKeys(entry, ['path', 'sha256', 'byteLength'], ['indent', 'newline', 'keys'], '目录里的一个文件')
+    onlyKeys(entry, ['path', 'sha256', 'byteLength'], ['indent', 'newline', 'pointZero', 'keys'], '目录里的一个文件')
     const taken = Object.hasOwn(entry, 'keys')
     if (taken === kept.has(entry.path)) refuse(taken ? `${entry.path} 既要拼又带着原件` : `没有一页带着 ${entry.path}`)
-    if (!taken && (Object.hasOwn(entry, 'indent') || Object.hasOwn(entry, 'newline'))) refuse(`${entry.path} 是原件，目录却写了空白写法`)
+    if (!taken && (Object.hasOwn(entry, 'indent') || Object.hasOwn(entry, 'newline') || Object.hasOwn(entry, 'pointZero'))) refuse(`${entry.path} 是原件，目录却写了空白写法`)
   }
 
   const assembler = new Assembler(catalog, pages, file => Boolean((kept.get(file) ?? refuse(`没有一页带着 ${file}`)).entry.computed))
@@ -237,7 +238,10 @@ export function bindPaper({ catalogBytes, objects, out, supplied = null, mint = 
       } else {
         const value = assembler.make(file, entry.keys, (recipe, sibling) => recompute.value(recipe, sibling))
         const text = writeStyle(value, entry)
-        if (!same(readStyle(file, text, value), { indent: entry.indent, newline: entry.newline })) refuse(`目录里 ${file} 的空白写法不是规定的写法`)
+        const { indent, newline, pointZero } = entry, style = readStyle(file, text, value)
+        // An edit may take away a number written as `78.0`; the new catalog then lists the ones that are left.
+        if (mint && pointZero) { if (style.pointZero) entry.pointZero = style.pointZero; else delete entry.pointZero }
+        else if (!same(style, { indent, newline, ...(pointZero ? { pointZero } : {}) })) refuse(`目录里 ${file} 的空白写法不是规定的写法`)
         write(file, text)
       }
       state.set(file, 'done')
