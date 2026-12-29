@@ -905,7 +905,7 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
       return
     }
     const metrics = {}
-    const release = await finalizeTurn()
+    const release = await finalizeTurn({ log: ({ ev, ...fields }) => logEvent(ev, { revisionId: match[1], ...fields }) })
     try {
       const revision = await store.finalizeUploadedRevision(match[1], { metrics })
       context.sendJson(response, 200, { revision, metrics })
@@ -921,7 +921,7 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
       return
     }
     const input = await context.readJsonBody(request, { maxBytes: 5_000_000 })
-    const release = await finalizeTurn()
+    const release = await finalizeTurn({ log: ({ ev, ...fields }) => logEvent(ev, { revisionId: match[2], ...fields }) })
     try {
       context.sendJson(response, 200, { receipt: await store.confirmUploadedOcrRevision(
         decodeURIComponent(match[1]), match[2], input, actor, { reviewerKind: 'import_agent' },

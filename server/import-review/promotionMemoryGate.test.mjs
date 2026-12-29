@@ -111,6 +111,29 @@ test('BUB-755: a finalize waits for a publication in hand, none starts under it,
   build.release()
 })
 
+test('BUB-767: behind a paper built on the server a finalize waits longer, and what it waited for is written down', async () => {
+  const run = async (kind, releaseAt, next = null) => {
+    let t = 0, asked = 0, seen
+    const hold = async what => (await waitForPromotionMemoryHeadroom({ config: null, heavy: what })).release
+    let release = await hold(kind)
+    const mine = await finalizeTurn({ now: () => { assert.ok(++asked < 1_000, 'goes round without waiting'); return t }, log: entry => { seen = entry }, sleep: async ms => {
+      t += ms
+      if (t >= releaseAt) { release(); if (next && releaseAt < 1e6) { release = await hold(next); releaseAt = 1e6 } }
+    } }).finally(() => { if (seen === undefined) release() })
+    mine(); release()
+    assert.equal(heavyWorkHolder(), null)
+    return seen
+  }
+  assert.deepEqual(await run('change-sheet', 180_000), { ev: 'finalize-turn', waitedMs: 180_000, behind: 'change-sheet', heldBy: null, unlocked: false })
+  assert.deepEqual(await run('change-sheet', 1e9), { ev: 'finalize-turn', waitedMs: 220_000, behind: 'change-sheet', heldBy: 'change-sheet', unlocked: true })
+  assert.deepEqual(await run('publication', 1e9), { ev: 'finalize-turn', waitedMs: 120_000, behind: 'publication', heldBy: 'publication', unlocked: true })
+  // A build that took the lock while this one waited behind a publication.
+  assert.equal((await run('publication', 60_000, 'change-sheet')).waitedMs, 220_000)
+  let quiet = true
+  ;(await finalizeTurn({ log: () => { quiet = false } }))()
+  assert.equal(quiet, true)
+})
+
 test('BUB-755: both routes that run the finalize process hold the lock, and let go when it fails', async () => {
   const held = []
   const work = async () => { held.push(heavyWorkHolder()); throw Object.assign(new Error('no'), { code: 'IMPORT_REVIEW_NOT_FOUND', status: 404 }) }

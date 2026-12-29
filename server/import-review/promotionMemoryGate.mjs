@@ -34,6 +34,13 @@ export function promotionMemoryGateConfig(env = process.env) {
   }
 }
 
+// BUB-767: a paper built on the server. Its Node processes and one Chromium held 1.3 GB on a real paper (measured
+// away from the server, 2026-12-29); to be set again from what the server shows.
+export function changeSheetMemoryGateConfig(env = process.env) {
+  const config = promotionMemoryGateConfig(env)
+  return config && { ...config, reserveMb: envNumber(env, 'EQB_CHANGE_SHEET_MEMORY_RESERVE_MB', 1_300, 0, 8192) }
+}
+
 // BUB-553 C: with Delegate=memory + DelegateSubgroup=main the API runs in
 // eqb.service/main (and PDF builds in eqb.service/pdf-pack), where memory.high
 // is "max". The limit to protect is the first level up that sets one, and its
@@ -131,12 +138,23 @@ export function heavyWorkWaiting() { return gateWaiters > 0 }
 // for a publication in hand, and none starts under it. An upload sends this request once and must not lose it to a
 // busy server: after `waitMs` it goes on without the lock, as it always did (a PDF build can hold it for longer).
 // Registered with the deploy already, so a deploy lets it finish; the worker still gives way by itself.
-export async function finalizeTurn({ waitMs = 120_000, ...options } = {}) {
-  try {
-    return (await waitForPromotionMemoryHeadroom({ config: null, heavy: 'finalize', heavyOnlyWaitMs: waitMs,
-      assertMayStart() {}, ...options })).release
-  } catch (error) {
-    if (error.reasonCode !== 'MEMORY_BUSY') throw error
-    return () => {}
+// BUB-767: a paper built on the server holds the lock for longer than a publication and takes more memory, so
+// behind one the upload waits longer. The uploading end gives up after 300 s without an answer, the finalize itself included.
+export async function finalizeTurn({ waitMs = 120_000, behindBuildMs = 220_000, now = () => Date.now(), log = null, ...options } = {}) {
+  const started = now(), first = heavyWork
+  const done = (release, unlocked) => {
+    if (first || unlocked) log?.({ ev: 'finalize-turn', waitedMs: now() - started, behind: first, heldBy: unlocked, unlocked: Boolean(unlocked) })
+    return release
+  }
+  for (;;) {
+    const left = (heavyWork === 'change-sheet' ? behindBuildMs : waitMs) - (now() - started)
+    try {
+      return done((await waitForPromotionMemoryHeadroom({ config: null, heavy: 'finalize', heavyOnlyWaitMs: Math.max(0, left),
+        assertMayStart() {}, now, ...options })).release, null)
+    } catch (error) {
+      if (error.reasonCode !== 'MEMORY_BUSY') throw error
+      const holder = error.memory.blockedBy
+      if (holder !== 'change-sheet' || now() - started >= behindBuildMs) return done(() => {}, holder)
+    }
   }
 }

@@ -1003,7 +1003,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   const validatedCacheWarm = startValidatedCacheWarm({ rootDir, log: logEvent, busy: backgroundBusy })
   startPdfFollow({ importOpsPath: importReviewDbPath, openDatabase })
   publishQueue = createServerPublishQueue({
-    importOpsPath: importReviewDbPath, paperAssetsDir, filesRoot: importReviewFilesRoot, getBlobStore: configuredBlobStore, getStore: getImportReviewStore, service: singlePaperPromotionService,
+    importOpsPath: importReviewDbPath, paperAssetsDir, filesRoot: importReviewFilesRoot, getBlobStore: configuredBlobStore, getStore: getImportReviewStore, openDatabase, service: singlePaperPromotionService,
     busy: () => (draining && 'stopping') || heavyWorkHolder() || (heavyWorkWaiting() && 'heavy-waiting')
       || (singlePaperPromotionService.busy() && 'publication') || null,
     indexing: () => Boolean(serverContext.otterIndex?.writerState?.()?.reconciling),

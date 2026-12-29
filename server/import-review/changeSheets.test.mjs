@@ -1,6 +1,6 @@
 // 改动单怎么排、怎么备、没成怎么办（BUB-767）。真的备卷、定稿和发布在 scripts/verify-change-sheet-queue.mjs。
 import assert from 'node:assert/strict'
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
@@ -9,7 +9,8 @@ import { createChangeSheetBuilder, createChangeSheetFiles } from './changeSheetB
 import { createPublishQueue } from './publishQueue.mjs'
 import { createPublishQueueRoutes, readSheetUpload } from './publishQueueRoutes.mjs'
 import { createPublishQueueStore } from './publishQueueStore.mjs'
-import { changeSheetWorkerEnv } from './runChangeSheetWorker.mjs'
+import { createServerPublishQueue } from './publishQueueServer.mjs'
+import { changeSheetWorkerEnv, runChangeSheetWorker } from './runChangeSheetWorker.mjs'
 
 const NOON = Date.parse('2026-12-29T18:00:00Z')
 const REV = n => `rev-00000000-0000-4000-8000-${String(n).padStart(12, '0')}`
@@ -81,6 +82,7 @@ test('one sheet is one row; it is taken up again only when nothing came of it', 
   await world.run(1)
   assert.equal(world.store.cancel(world.see(row).jobId), true)
   assert.equal(world.sheet('w').added, true)
+  assert.deepEqual([world.see(row).job, world.see(row).revisionId], [null, null], 'nothing of the cancelled one is shown as its own')
 })
 
 test('a paper with a version still on its way is not built yet; others are', async t => {
@@ -157,23 +159,25 @@ function shop(t, more = {}) {
   const files = createChangeSheetFiles(path.join(dir, 'sheets'))
   files.save(digest, 'sheet', [])
   const revision = (id, extra = {}) => ({ id: REV(id), paperId: 'paper-a', reviewKind: 'candidate', state: 'awaiting_review', finalizedAt: 'x', bundleDigest: `b${id}`, rendererBuildId: 'r', manifest: { files: [] }, ...extra })
-  const world = { dir, digest, files, seen: [], revisions: new Map([[REV(1), revision(1)]]), latest: REV(1), live: { state: 'published', revisionId: REV(1), targetVisibility: 'staff' },
+  const world = { dir, digest, files, seen: [], revisions: new Map([[REV(1), revision(1)]]), latest: REV(1), live: { revisionId: REV(1), visibility: 'staff' },
     voided: [], ran: null, revision, released: 0, ended: 0, result: {}, manifest: {}, unspoken: [] }
   mkdirSync(path.join(dir, 'files', REV(1)), { recursive: true })
   const store = {
     getRevision: id => world.revisions.get(id) ?? null,
-    latestPromotion: () => world.live,
+    latestPromotion: () => ({ state: 'published', revisionId: REV(1), targetVisibility: 'staff' }),
+    currentPublicationReceipts: ([current]) => new Map(current.revisionId ? [['paper-a', current]] : []),
     agentPaperStatusAsync: async paperId => ({ paperId, latestRevisionId: world.latest, revisions: [...world.revisions.values()] }),
     voidUpload(id) { world.voided.push(id); if (world.sealedHalf) throw Object.assign(new Error('x'), { code: 'IMPORT_REVIEW_UPLOAD_NOT_VOIDABLE' }) },
     async createRevisionUpload(manifest) { if (world.refuseRegister) throw world.refuseRegister; world.revisions.set(REV(2), revision(2, { bundleDigest: manifest.bundleDigest })); return { revision: { id: REV(2) }, missingFiles: [] } },
-    async finalizeUploadedRevision(id) { world.latest = id; return world.revisions.get(id) },
+    async finalizeUploadedRevision(id) { world.latest = id; world.finalizing?.(); return world.revisions.get(id) },
     preparePromotionOperation(_paper, _mode, { revisionId }) { if (world.replaced || revisionId !== world.latest) throw Object.assign(new Error('x'), { code: 'IMPORT_REVIEW_PROMOTION_STALE' }) },
   }
-  const builder = createChangeSheetBuilder({ getStore: () => store, filesRoot: path.join(dir, 'files'), files,
+  const builder = createChangeSheetBuilder({ getStore: () => store, currentPublication: () => world.live, filesRoot: path.join(dir, 'files'), files,
     begin: () => world.yielding ? null : () => { world.ended += 1 },
     waitForMemory: async options => { assert.equal(options.heavy, 'change-sheet'); return { release() { world.released += 1 } } },
-    run: async job => {
+    run: async (job, { ocrReceipt }) => {
       world.ran = job
+      world.receipt = world.askReceipt && ocrReceipt(world.askReceipt)
       assert.equal(existsSync(path.join(job.work, 'old')), false, 'starts from an empty folder')
       if (world.dies) throw world.dies
       mkdirSync(path.join(job.work, 'out/ready/bundle'), { recursive: true })
@@ -207,8 +211,10 @@ test('the builder: another asked version is handed over when its files are still
 
 test('the builder leaves a paper alone that is public, unpublished, or has a version waiting', async t => {
   for (const [change, code] of [
-    [world => { world.live = { ...world.live, targetVisibility: 'public' } }, 'CHANGE_SHEET_PAPER_PUBLIC'],
+    [world => { world.live = { ...world.live, visibility: 'public' } }, 'CHANGE_SHEET_PAPER_PUBLIC'],
     [world => { world.live = null }, 'CHANGE_SHEET_NOT_PUBLISHED'],
+    [world => { world.live = { visibility: 'staff' } }, 'CHANGE_SHEET_NOT_PUBLISHED'],
+    [world => { world.live = { ...world.live, visibility: 'withdrawn' } }, 'CHANGE_SHEET_WITHDRAWN'],
     [world => { world.latest = REV(3); world.revisions.set(REV(3), world.revision(3)) }, 'CHANGE_SHEET_UNPUBLISHED_REVISION'],
   ]) {
     const world = shop(t)
@@ -222,12 +228,30 @@ test('the builder after a kill: a finished version is queued as it is, a half on
   const finished = shop(t)
   finished.latest = REV(2); finished.revisions.set(REV(2), finished.revision(2))
   assert.deepEqual([(await finished.build({ bundleDigest: 'b2' })).revisionId, finished.ran], [REV(2), null])
+  // Somebody finished another version after it: that one is not queued again and again, the paper is left alone.
+  const passed = shop(t)
+  passed.revisions.set(REV(2), passed.revision(2)); passed.revisions.set(REV(3), passed.revision(3)); passed.latest = REV(3)
+  assert.equal((await passed.build({ bundleDigest: 'b2' })).reasonCode, 'CHANGE_SHEET_UNPUBLISHED_REVISION')
   for (const sealedHalf of [false, true]) {
     const half = shop(t)
     half.sealedHalf = sealedHalf
     half.revisions.set(REV(5), half.revision(5, { bundleDigest: 'b2', state: 'uploading', finalizedAt: null }))
     assert.equal((await half.build({ bundleDigest: 'b2' })).outcome, 'ready')
     assert.deepEqual([half.voided, half.seen[0]], [[REV(5)], 'forgot'])
+  }
+})
+
+test('the builder hands over the receipt of a confirmed recognition, and of nothing else', async t => {
+  const approval = { schemaVersion: 'web-import-ocr-review-confirmation-v1' }
+  const confirmed = { reviewKind: 'ocr', state: 'approved', approval }
+  for (const [change, given] of [[{}, true], [{ state: 'superseded' }, true], [{ reviewKind: 'candidate' }, false], [{ state: 'awaiting_review' }, false],
+    [{ finalizedAt: null }, false], [{ approval: { schemaVersion: 'other' } }, false]]) {
+    const world = shop(t)
+    world.askReceipt = REV(8)
+    world.revisions.set(REV(8), world.revision(8, { ...confirmed, ...change }))
+    const { outcome, reasonCode } = await world.build()
+    assert.deepEqual([outcome, world.receipt === approval], [given ? 'ready' : 'fault', given], JSON.stringify(change))
+    if (!given) assert.equal(reasonCode, 'CHANGE_SHEET_OCR_RECEIPT_MISSING')
   }
 })
 
@@ -243,6 +267,8 @@ test('the builder: what each ending means', async t => {
     ['the sheet does not fit', world => { world.result = { outcome: 'returned', code: 'BASE_CHANGED', reason: 'x' } }, ['returned', 'BASE_CHANGED']],
     ['the recording lacks a printed sentence', world => { world.unspoken = [{ segmentId: 's1', en: 'Hi.' }] }, ['returned', 'CHANGE_SHEET_UNSPOKEN_LEFT']],
     ['the answer is about another sheet', world => { world.result = { sheetSha256: 'other' } }, ['fault', 'CHANGE_SHEET_RESULT_INVALID']],
+    ['withdrawn while it was built', world => { world.finalizing = () => { world.live = { ...world.live, visibility: 'withdrawn' } } }, ['returned', 'CHANGE_SHEET_WITHDRAWN']],
+    ['the package is not the one reported', world => { world.manifest = { bundleDigest: 'other' } }, ['fault', 'CHANGE_SHEET_RESULT_INVALID']],
     ['the package does not say what it was built on', world => { world.manifest = { expectedBaseRevisionId: undefined } }, ['fault', 'CHANGE_SHEET_RESULT_INVALID']],
   ]) {
     const world = shop(t)
@@ -284,7 +310,8 @@ test('the routes: off means off, taken once, cancelled while it waits; the disk 
   assert.equal((await send('POST', '', upload)).value.code, 'CHANGE_SHEETS_OFF')
   on = true
   assert.equal((await send('POST', '', upload, { accountKind: 'human', role: 'owner', username: 'o' })).status, 401)
-  assert.equal((await send('POST', '', { ...upload, sheet: sheetBytes().toString('utf8').replace(REV(1), REV(2)) })).status, 400)
+  assert.equal((await send('POST', '', { ...upload, sheet: Buffer.from(sheetBytes().toString('utf8').replace(REV(1), REV(2))).toString('base64') })).value.code, 'CHANGE_SHEET_REVISION_NOT_FOUND', 'a version nobody has')
+  assert.equal((await send('POST', '', { ...upload, sheet: Buffer.from(sheetBytes().toString('utf8').replace('paper-a', 'paper-b')).toString('base64') })).value.code, 'CHANGE_SHEET_REVISION_NOT_FOUND', 'the version of another paper')
   const { value } = await send('POST', '', upload)
   assert.equal(value.status, 'queued')
   assert.equal((await send('POST', '', upload)).value.status, 'already_there')
@@ -300,5 +327,62 @@ test('the routes: off means off, taken once, cancelled while it waits; the disk 
 
 test('the build process is handed no secret and no database', () => {
   const env = changeSheetWorkerEnv('/work', { PATH: '/bin', PLAYWRIGHT_BROWSERS_PATH: '/browsers', QUESTION_BANK_DB: '/db', QUESTION_BANK_IMPORT_OPS_SHIP_TOKEN: 'secret', AWS_SECRET_ACCESS_KEY: 'secret' })
-  assert.deepEqual(env, { PATH: '/bin', PLAYWRIGHT_BROWSERS_PATH: '/browsers', TMPDIR: '/work/tmp', EQB_FREEZE_PARALLEL: '1', NODE_OPTIONS: '--max-old-space-size=320 --max-semi-space-size=8' })
+  assert.deepEqual(env, { PATH: '/bin', PLAYWRIGHT_BROWSERS_PATH: '/browsers', TMPDIR: '/work/tmp', EQB_FREEZE_PARALLEL: '1', NODE_OPTIONS: '--max-old-space-size=320 --max-semi-space-size=8',
+    MALLOC_ARENA_MAX: '2', MALLOC_TRIM_THRESHOLD_: '131072', MALLOC_MMAP_THRESHOLD_: '131072' })
+})
+
+/** The real child process, with a program that does what the test says. */
+async function work(t, program, limits = {}) {
+  const dir = mkdtempSync(path.join(tmpdir(), 'change-sheet-run-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  writeFileSync(path.join(dir, 'base-folder.mjs'), "import { mkdirSync } from 'node:fs'\nexport const layOutRevision = ({ out }) => mkdirSync(out)\n")
+  writeFileSync(path.join(dir, 'prepare.mjs'), `import { spawn } from 'node:child_process'
+import { readFileSync, writeFileSync } from 'node:fs'
+import path from 'node:path'
+const jobFile = process.argv[2], finish = result => writeFileSync(path.join(path.dirname(jobFile), 'result.json'), JSON.stringify(result))
+const child = spawn('sleep', ['300'], { stdio: 'ignore' })
+writeFileSync(${JSON.stringify(path.join(dir, 'pids'))}, [process.pid, child.pid].join(' '))
+${program}`)
+  const started = Date.now()
+  const outcome = await runChangeSheetWorker({ work: path.join(dir, 'build'), base: { directory: dir, revision: { id: REV(1), manifest: { files: [] } } }, asked: null,
+    sheetFile: 'sheet', attachmentsDirectory: null, programs: { baseFolder: path.join(dir, 'base-folder.mjs'), prepare: path.join(dir, 'prepare.mjs') } },
+  { ocrReceipt: () => null, limits: { treeRssMb: 4_000, sampleMs: 100, timeoutMs: 30_000, ...limits } }).catch(error => ({ code: error.code }))
+  const left = () => readFileSync(path.join(dir, 'pids'), 'utf8').split(' ').filter(pid => { try { return !/^State:\s+Z/mu.test(readFileSync(`/proc/${pid}/status`, 'utf8')) } catch { return false } })
+  // Killed is not gone yet: a large process takes a moment to hand its memory back.
+  let alive = left()
+  for (const end = Date.now() + 5_000; alive.length && Date.now() < end; alive = left()) await new Promise(resolve => setTimeout(resolve, 50))
+  return { ...outcome, alive, ms: Date.now() - started }
+}
+
+test('the build process: its answer, its peak, and nobody left behind however it ends', { skip: process.platform !== 'linux' && 'reads /proc' }, async t => {
+  const done = await work(t, "finish({ outcome: 'returned' }); setTimeout(() => process.exit(0), 400)")
+  assert.deepEqual([done.result, done.alive, done.peakMb > 30], [{ outcome: 'returned' }, [], true])
+  assert.deepEqual(await work(t, 'process.exit(3)').then(({ code, alive }) => [code, alive]), ['CHANGE_SHEET_BUILD_FAILED', []])
+  const late = await work(t, 'setTimeout(() => process.exit(0), 25_000)', { timeoutMs: 10_000 })
+  assert.deepEqual([late.code, late.alive, late.ms < 24_000], ['CHANGE_SHEET_TIMEOUT', [], true])
+  const big = await work(t, 'const held = Buffer.alloc(400e6, 1); setTimeout(() => process.exit(held.length && 0), 25_000)', { treeRssMb: 450 })
+  assert.deepEqual([big.code, big.alive], ['CHANGE_SHEET_MEMORY_LIMIT', []])
+})
+
+test('on the server: off until the switch file is there; a start drops the sheets nobody needs any more', async t => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'change-sheet-server-'))
+  const files = createChangeSheetFiles(path.join(dir, 'change-sheets'))
+  const prepare = path.join(dir, 'prepare.mjs')
+  const start = () => createServerPublishQueue({ importOpsPath: path.join(dir, 'review.sqlite'), paperAssetsDir: dir, filesRoot: dir, getBlobStore: () => null, getStore: () => ({}),
+    openDatabase: () => { throw new Error('not asked') }, service: {}, busy: () => null, indexing: () => false, env: {}, sheetPrograms: { prepare } })
+  files.save(sha256('kept'), 'x', []); files.save(sha256('done'), 'x', [])
+  let server = start()
+  t.after(() => { server.stop(); rmSync(dir, { recursive: true, force: true }) })
+  assert.deepEqual(readdirSync(path.join(dir, 'change-sheets')), [])
+  server.store.sheets.add({ sheetDigest: sha256('kept'), batch: 'b', paperId: 'paper-a', askedRevisionId: REV(1), actor: 'importer' })
+  files.save(sha256('kept'), 'x', []); files.save(sha256('done'), 'x', [])
+  server.stop(); server = start()
+  assert.deepEqual(readdirSync(path.join(dir, 'change-sheets')), [sha256('kept').slice(7)])
+  assert.equal(server.sheets.on(), false)
+  writeFileSync(path.join(dir, 'change-sheets-on'), '')
+  assert.equal(server.sheets.on(), false, 'and never without the program')
+  writeFileSync(prepare, '')
+  assert.equal(server.sheets.on(), true)
+  rmSync(path.join(dir, 'change-sheets-on'))
+  assert.equal(server.sheets.on(), false)
 })

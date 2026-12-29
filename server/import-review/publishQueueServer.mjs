@@ -6,6 +6,7 @@ import path from 'node:path'
 import { deployYield } from '../deployYield.mjs'
 import { logError, onLoopStall, onRequestFinished } from '../observability.mjs'
 import { alertTargetsFromEnv, createAlertDelivery } from '../monitoring/alertWatcher.mjs'
+import { getCurrentCanonicalPublication } from '../paper-import/publisher.mjs'
 import { readCgroupMemory } from './promotionMemoryGate.mjs'
 import { createPublishQueue, freeBytesOf, readServiceMemory } from './publishQueue.mjs'
 import { createPublishQueueStore, publishQueuePath } from './publishQueueStore.mjs'
@@ -16,7 +17,7 @@ const BACKUP_LOG = '/opt/eqb/shared/server-logs/backup-to-r2.log'
 const SLOW_STALL_MS = 1_000
 const SENSE_WRITE_ROUTE = '/api/paper-dictionary/sense-annotations'
 
-export function createServerPublishQueue({ importOpsPath, paperAssetsDir, filesRoot = null, getBlobStore, getStore, service, busy, indexing, env = process.env, sheetPrograms = CHANGE_SHEET_PROGRAMS }) {
+export function createServerPublishQueue({ importOpsPath, paperAssetsDir, filesRoot = null, getBlobStore, getStore, openDatabase, service, busy, indexing, env = process.env, sheetPrograms = CHANGE_SHEET_PROGRAMS }) {
   if (env.EQB_PUBLISH_QUEUE === 'off') return null
   // Beside the review database, so a trial start on copied databases gets its own empty (paused) queue.
   const dbPath = publishQueuePath(importOpsPath)
@@ -35,7 +36,11 @@ export function createServerPublishQueue({ importOpsPath, paperAssetsDir, filesR
   const unsubscribeStalls = onLoopStall(({ ms }) => { if (ms >= SLOW_STALL_MS) lastSlowAt = Date.now() })
   const files = createChangeSheetFiles(changeSheetsRoot(importOpsPath))
   const sheetsOn = () => filesRoot !== null && existsSync(sheetPrograms.prepare) && existsSync(path.join(path.dirname(dbPath), 'change-sheets-on'))
-  const builder = createChangeSheetBuilder({ getStore, getBlobStore, filesRoot, files, programs: sheetPrograms })
+  const currentPublication = paperId => {
+    const db = openDatabase({ readOnly: true })
+    try { return getCurrentCanonicalPublication(db, paperId) } finally { db.close() }
+  }
+  const builder = createChangeSheetBuilder({ getStore, getBlobStore, currentPublication, filesRoot, files, programs: sheetPrograms })
   try { builder.sweep(store.sheets.open()) } catch (error) { logError('change-sheet-sweep-failed', error) }
   const queue = createPublishQueue({
     store, service, sheets: { on: sheetsOn, builder }, busy, indexing,

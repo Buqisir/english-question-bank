@@ -5,7 +5,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { deployYield } from '../deployYield.mjs'
 import { receiveVerifiedUpload } from '../import-ops/receiveVerifiedUpload.mjs'
-import { waitForPromotionMemoryHeadroom } from './promotionMemoryGate.mjs'
+import { changeSheetMemoryGateConfig, waitForPromotionMemoryHeadroom } from './promotionMemoryGate.mjs'
 import { refusedAtAdmission } from './publishQueueRoutes.mjs'
 import { runChangeSheetWorker } from './runChangeSheetWorker.mjs'
 
@@ -52,7 +52,7 @@ export function createChangeSheetFiles(root) {
  * 还回 { outcome: 'ready' | 'returned' | 'later' | 'fault', … }，自己不抛。
  */
 export function createChangeSheetBuilder({
-  getStore, getBlobStore = () => null, filesRoot, files, programs = CHANGE_SHEET_PROGRAMS, begin = () => deployYield.begin('change-sheet'),
+  getStore, getBlobStore = () => null, currentPublication, filesRoot, files, programs = CHANGE_SHEET_PROGRAMS, begin = () => deployYield.begin('change-sheet'),
   waitForMemory = waitForPromotionMemoryHeadroom, run = runChangeSheetWorker, now = () => Date.now(),
 }) {
   function ocrReceipt(revisionId) {
@@ -64,19 +64,28 @@ export function createChangeSheetBuilder({
   const sealed = revision => ({ directory: path.join(filesRoot, revision.id), revision: Object.fromEntries(
     ['id', 'paperId', 'reviewKind', 'state', 'finalizedAt', 'bundleDigest', 'sourceDigest', 'candidateDigest', 'manifest'].map(key => [key, revision[key]])) })
 
+  /** 题库里正在用的这一版，仅管理可见才接着做。最近一次发布记录不算数：卷被撤下以后，那条记录还写着已发布。 */
+  function inUse(paperId) {
+    const current = currentPublication(paperId)
+    if (current?.visibility === 'public') return { returned: ['CHANGE_SHEET_PAPER_PUBLIC', '这份卷已公开，新版由 Owner 转正，不走这里'] }
+    if (current && current.visibility !== 'staff') return { returned: ['CHANGE_SHEET_WITHDRAWN', '这份卷撤下了，不会因为一张改动单又放上线'] }
+    const revisionId = current ? getStore().currentPublicationReceipts([current]).get(paperId)?.revisionId : null
+    return revisionId ? { revisionId } : { returned: ['CHANGE_SHEET_NOT_PUBLISHED', '这份卷没有正在用的版本，或对不上是哪一版送审的'] }
+  }
+
   /** 底稿是线上这一版。还有一版传好没发的不动它：按它备会把没发过的改动一起带上线，不按它备又会把它作废。 */
   function baseOf(status) {
-    const store = getStore(), latest = status.latestRevisionId ? store.getRevision(status.latestRevisionId) : null
-    const promotion = store.latestPromotion(status.paperId)
-    if (!latest || promotion?.state !== 'published') return { returned: ['CHANGE_SHEET_NOT_PUBLISHED', '这份卷还没有发布过的版本'] }
-    if (promotion.targetVisibility === 'public') return { returned: ['CHANGE_SHEET_PAPER_PUBLIC', '这份卷已公开，新版由 Owner 转正，不走这里'] }
-    if (latest.reviewKind !== 'candidate' || promotion.revisionId !== latest.id) return { returned: ['CHANGE_SHEET_UNPUBLISHED_REVISION', `有一版传好没发（${latest.id}），先把它发掉或另备`] }
+    const { revisionId, returned } = inUse(status.paperId)
+    if (returned) return { returned }
+    const latest = getStore().getRevision(status.latestRevisionId)
+    if (latest?.reviewKind !== 'candidate' || revisionId !== latest.id) return { returned: ['CHANGE_SHEET_UNPUBLISHED_REVISION', `有一版传好没发（${latest?.id}），先把它发掉或另备`] }
     return { base: latest }
   }
 
   /** 和手工排队同一道门：现在就看得出发不了的，不排。 */
   function admitted({ id: revisionId, bundleDigest }, { paperId, actor }) {
-    const refused = refusedAtAdmission(getStore(), { paperId, revisionId, bundleDigest }, actor)
+    // 备的这几分钟里卷可能被撤下或公开了：定稿了也不排。
+    const refused = inUse(paperId).returned ?? refusedAtAdmission(getStore(), { paperId, revisionId, bundleDigest }, actor)
     if (!refused) return { outcome: 'ready', revisionId, bundleDigest }
     return { outcome: refused[0] === 'PUBLISH_QUEUE_REVISION_REPLACED' ? 'later' : 'returned', reasonCode: refused[0], reason: refused[1] }
   }
@@ -119,7 +128,7 @@ export function createChangeSheetBuilder({
     const askedRow = sheet.askedRevisionId === base.id ? null : store.getRevision(sheet.askedRevisionId)
     const asked = askedRow?.paperId === base.paperId && askedRow.reviewKind === 'candidate' && existsSync(path.join(filesRoot, askedRow.id)) ? askedRow : null
 
-    const { release } = await waitForMemory({ heavy: 'change-sheet' })
+    const { release } = await waitForMemory({ config: changeSheetMemoryGateConfig(), heavy: 'change-sheet' })
     let end = null
     try {
       // 等内存可能等了几分钟：真动手前再问一遍。

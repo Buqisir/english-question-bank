@@ -7,12 +7,14 @@ import { killReviewProcessTree, readReviewProcessTree } from './reviewProcessTre
 // 按进程加起来算，几个 Chromium 共用的部分会重复计，本机 A9 真卷是 2.2 GB（真占的约 1.3 GB）。等在服务器上量过再收紧。
 export const CHANGE_SHEET_WORKER_LIMITS = Object.freeze({ treeRssMb: 2_400, sampleMs: 500, timeoutMs: 10 * 60_000 })
 // 只带这些环境变量进去：备卷不联网、不碰库，密钥和库的位置都不给它。几份 PDF 一份一份出：一起出，本机实测要 4 GB 以上。
-// 每个 Node 的堆也收紧：不收，同一份要 1.9 GB，收到 320 MB 是 1.3 GB，时间差不多。
-const CHANGE_SHEET_NODE_OPTIONS = '--max-old-space-size=320 --max-semi-space-size=8'
+// 每个 Node 的堆也收紧：不收，同一份要 1.9 GB，收到 320 MB 是 1.3 GB，时间差不多。MALLOC_ 三个让用完的内存马上还给系统，
+// 备卷程序等着 PDF 出完的那段从 405 MB 降到 213 MB。
+const LEAN = { EQB_FREEZE_PARALLEL: '1', NODE_OPTIONS: '--max-old-space-size=320 --max-semi-space-size=8',
+  MALLOC_ARENA_MAX: '2', MALLOC_TRIM_THRESHOLD_: '131072', MALLOC_MMAP_THRESHOLD_: '131072' }
 const PASSED = ['PATH', 'HOME', 'LANG', 'LC_ALL', 'TZ', 'NODE_ENV', 'PLAYWRIGHT_BROWSERS_PATH', 'QUESTION_BANK_BUILD_ID', 'EQB_PDF_FOLLOWS']
 
 export function changeSheetWorkerEnv(work, env = process.env) {
-  return { ...Object.fromEntries(PASSED.filter(name => env[name] !== undefined).map(name => [name, env[name]])), TMPDIR: path.join(work, 'tmp'), EQB_FREEZE_PARALLEL: '1', NODE_OPTIONS: CHANGE_SHEET_NODE_OPTIONS }
+  return { ...Object.fromEntries(PASSED.filter(name => env[name] !== undefined).map(name => [name, env[name]])), TMPDIR: path.join(work, 'tmp'), ...LEAN }
 }
 
 const failure = (code, message) => Object.assign(new Error(message), { code })

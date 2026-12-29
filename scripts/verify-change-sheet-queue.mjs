@@ -27,6 +27,7 @@ async function serve(kill) {
   const { createPublishQueue, PUBLISH_QUEUE } = await import('../server/import-review/publishQueue.mjs')
   const { createPublishQueueRoutes } = await import('../server/import-review/publishQueueRoutes.mjs')
   const { configuredBlobStore } = await import('../server/paper-import/blobStore.mjs')
+  const { getCurrentCanonicalPublication } = await import('../server/paper-import/publisher.mjs')
   const { deployYield } = await import('../server/deployYield.mjs')
   const importOpsPath = process.env.QUESTION_BANK_IMPORT_OPS_DB, filesRoot = process.env.QUESTION_BANK_IMPORT_OPS_ROOT
   const real = createImportReviewStore({ dbPath: importOpsPath, filesRoot, rendererBuildId: 'fixture-original-renderer', busyTimeoutMs: 0 })
@@ -48,7 +49,11 @@ async function serve(kill) {
   const jobs = createPublishQueueStore({ dbPath: publishQueuePath(importOpsPath) })
   const files = createChangeSheetFiles(changeSheetsRoot(importOpsPath))
   const on = () => existsSync(process.env.EQB_TEST_SHEETS_ON)
-  const builder = createChangeSheetBuilder({ getStore: () => store, getBlobStore: configuredBlobStore, filesRoot, files, programs: PROGRAMS })
+  const currentPublication = paperId => {
+    const db = new DatabaseSync(process.env.QUESTION_BANK_DB, { readOnly: true, timeout: 5_000 })
+    try { return getCurrentCanonicalPublication(db, paperId) } finally { db.close() }
+  }
+  const builder = createChangeSheetBuilder({ getStore: () => store, getBlobStore: configuredBlobStore, currentPublication, filesRoot, files, programs: PROGRAMS })
   builder.sweep(jobs.sheets.open())
   const queue = createPublishQueue({ store: jobs, service, sheets: { on, builder }, revision: id => real.getRevision(id), windows: [],
     beginLongJob: kind => deployYield.begin(kind), yielding: () => Boolean(deployYield.current()),
@@ -117,7 +122,11 @@ async function verify() {
     }
     const sheetFor = (revision, ...findings) => Buffer.from(JSON.stringify({ schemaVersion: 'walk-findings-v1', paperId: revision.paperId, revisionId: revision.id,
       findings: findings.map((finding, index) => ({ key: `k${index}`, ruleId: 'fixture', route: 'repair', ...finding })) })).toString('base64')
-    const submit = sheet => call('POST', '', { batch: 'verify', sheet })
+    const submit = async (sheet, status = 200) => {
+      const answer = await call('POST', '', { batch: 'verify', sheet })
+      assert.equal(answer.status, status, `交单的回应：${JSON.stringify(answer.body)}`)
+      return answer
+    }
     const row = id => jobs.sheets.withJob(jobs.sheets.get(id))
     const published = (paperId, sql = '') => {
       const db = new DatabaseSync(env.QUESTION_BANK_DB, { readOnly: true, timeout: 5_000 })
@@ -132,7 +141,7 @@ async function verify() {
     let server = await run('none')
     await until(() => Object.values(papers).every(({ paperId }) => published(paperId).length === 1), '四份卷先各发一版')
     const plain = sheetFor(papers.plain, { suggestion: 'A sentence from the sheet.' }, { suggestion: 'Never applied.', detail: { fake: 'returned' } })
-    assert.deepEqual([(await submit(plain)).status, jobs.sheets.list(), existsSync(sheetsRoot)], [503, [], false])
+    assert.deepEqual([(await submit(plain, 503)).status, jobs.sheets.list(), existsSync(sheetsRoot)], [503, [], false])
     console.log('PASS 开关没开时不收改动单')
 
     // One sheet, one new version; the same sheet again, before and after, is the same one.
@@ -161,8 +170,15 @@ async function verify() {
     assert.deepEqual([row(broken.body.changeSheet.id).attempts, jobs.state().failures, published(papers.plain.paperId)], [2, 1, V1_V2])
     assert.deepEqual(readdirSync(sheetsRoot), [])
     jobs.resume('verify')
+    // Taken off the site since: its last publication still says published, and a sheet does not bring it back.
+    const db = new DatabaseSync(env.QUESTION_BANK_DB, { timeout: 5_000 })
+    db.prepare("UPDATE canonical_paper_publications SET visibility = 'withdrawn' WHERE paper_id = ? AND is_current = 1").run(papers.plain.paperId)
+    db.close()
+    const gone = await submit(sheetFor(store.getRevision(done.revisionId), { suggestion: 'z' }))
+    await until(() => row(gone.body.changeSheet.id).state === 'returned', '撤下的卷退回')
+    assert.deepEqual([row(gone.body.changeSheet.id).reasonCode, published(papers.plain.paperId).map(({ visibility }) => visibility)], ['CHANGE_SHEET_WITHDRAWN', ['staff', 'withdrawn']])
     await server.stop()
-    console.log('PASS 套不上的整张退回并说明原因；备卷程序自己坏了只多试一次；线上的卷都没动')
+    console.log('PASS 套不上的整张退回并说明原因；备卷程序自己坏了只多试一次；撤下的卷不会又上线；线上的卷都没动')
 
     // The site process is killed at the worst moments. The sheet starts over and goes out exactly once.
     for (const [moment, name] of [['building', '正在备'], ['installing', '装到一半'], ['finalized', '定稿完还没排上队']]) {
