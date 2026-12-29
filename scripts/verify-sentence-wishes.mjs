@@ -159,6 +159,8 @@ async function open(name, viewport, { mine = [], status = 200, reports = [], wri
   }, [group, text, select, to])
   const lit = name => page.evaluate(key => [...(CSS.highlights.get(key) ?? [])].map(range => range.toString().replace(/\s+/gu, ' ')).join('|'), name)
   const more = async () => {
+    // 选中一句以后 0.4 秒里，卷面上的下一下算双击的第二下，会被拦掉；人点不了这么快，这里要等它过去。
+    await page.waitForTimeout(450)
     await page.locator('.paper-browse-group-dock-more').click()
     return page.getByRole('menuitem', { name: '想看某句的分析' })
   }
