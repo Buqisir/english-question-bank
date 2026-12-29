@@ -56,7 +56,8 @@ test('cards are placed by paragraph fingerprint; several in one paragraph; edite
   assert.equal(found.placed.length, 4)
   assert.deepEqual([found.placed[0].leafId, found.placed[0].start, found.placed[0].end], ['block:1', 20, 30])
   const edited = locateReadingCards(source([P1.replace('common', 'rare')]), cards)
-  assert.deepEqual([edited.placed.length, edited.missing.length], [0, 4])
+  assert.deepEqual([edited.placed.map(hit => [hit.card.id, hit.byAnchor]), edited.missing.map(({ id }) => id)], [[['c-3', true], ['c-4', true]], ['c-1', 'c-2']])
+  assert.equal(locateReadingCards(source([P1.replace('common', 'rare')]), cards, { reattach: false }).placed.length, 0, 'writing new cards never falls back to the phrase')
   const inWord = locateReadingCards(source([P1]), [card({ anchor: 'The control gro' })]).placed[0]
   assert.equal(P1.slice(inWord.start, inWord.end), 'The control group', 'a mark never splits a word')
   const elsewhere = locateReadingCards(source([P1]), [card({ groupId: 'group:other' })])
@@ -76,7 +77,7 @@ test('after a repair a card follows its unchanged sentence, and only that', () =
   const own = card({ anchor, textHash: passageFingerprint(text), sentenceHash: readingCardSentenceHash(text, ...findAnchor(text, anchor)) })
   const seen = (paragraphs, overrides = {}) => {
     const src = source(paragraphs)
-    const [hit] = locateReadingCards(src, [{ ...own, ...overrides }]).placed
+    const [hit] = locateReadingCards(src, [{ ...own, ...overrides }], { reattach: false }).placed
     return hit ? `${hit.leafId} ${src.streams[0].text.slice(hit.start, hit.end)}` : null
   }
   const repaired = text.replace('medicine–combining', 'medicine – combining')
@@ -105,6 +106,25 @@ test('after a repair a card follows its unchanged sentence, and only that', () =
   assert.equal(seen([repaired], { leafKind: 'option' }), null, 'another kind of place')
   const twice = 'One. In all the last laugh is the last laugh. Two.'
   assert.equal(seen([`${twice} Three.`], { anchor, sentenceHash: readingCardSentenceHash(twice, ...findAnchor(twice, anchor)) }), null, 'the phrase occurs twice in its sentence')
+})
+
+test('when its sentence was reworded too, a card goes back to the only place its phrase has', () => {
+  const text = 'They found the ferrofluid in 1963. Others laughed.'
+  const own = card({ anchor: 'ferrofluid', here: '磁流体。', textHash: '0'.repeat(16), sentenceHash: '1'.repeat(16) })
+  const seen = (paragraphs, ...cards) => {
+    const src = source(paragraphs)
+    return locateReadingCards(src, cards.length ? cards : [own]).placed.map(hit => [hit.leafId, src.streams[0].text.slice(hit.start, hit.end), hit.byAnchor])
+  }
+  assert.deepEqual(seen(['Another one.', text]), [['block:1', 'ferrofluid', true]])
+  assert.deepEqual(seen([text.replace('the ferrofluid', 'the ferrofluids')]), [], 'inside a longer word is not the phrase')
+  assert.deepEqual(seen([text, 'More ferrofluid.']), [], 'two places')
+  assert.deepEqual(seen([text, 'Ferrofluid again.']), [], 'two places, one of them capitalised')
+  assert.deepEqual(seen([text], { ...own, leafKind: 'option' }), [])
+  assert.deepEqual(seen([text], { ...own, groupId: 'group:other' }), [])
+  for (const field of ['here', 'concept', 'questionLine']) assert.deepEqual(seen([text], { ...own, [field]: '文中写的是 1993 年，实际是 1992 年。' }), [], `${field} tells of a misprint`)
+  assert.deepEqual(seen([text], own, { ...own, id: 'c-2', nth: 1 }), [], 'two cards for one remaining place')
+  const kept = { ...own, id: 'c-2', textHash: passageFingerprint(text) }
+  assert.deepEqual(seen([text], own, kept), [['block:0', 'ferrofluid', undefined]], 'the place already has its card')
 })
 
 test('validation refuses bad cards and does not cap how many there are', () => {

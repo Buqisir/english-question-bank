@@ -65,7 +65,7 @@ export function buildPaperCards({ paperId, rows, source, conceptIds = {} }) {
   })
   const body = { schemaVersion: READING_CARDS_SCHEMA, paperId, cards, concepts }
   validateReadingCards(body, paperId)
-  for (const card of locateReadingCards(source, cards).missing) problems.push({ id: card.id, reason: '算好以后在卷面上又对不回去' })
+  for (const card of locateReadingCards(source, cards, { reattach: false }).missing) problems.push({ id: card.id, reason: '算好以后在卷面上又对不回去' })
   return { body, problems, notes }
 }
 

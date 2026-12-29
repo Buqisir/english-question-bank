@@ -12,8 +12,17 @@ const card = { id: 'c-1', groupId: 'group:p:reading-a', leafKind: 'paragraph', a
 test('a card that no longer places says why', () => {
   assert.match(whyMissing(leaf('Nothing here.'), card), /不在这一篇/)
   assert.match(whyMissing(leaf('The last laugh.', 'option'), card), /没有这种位置/)
-  assert.match(whyMissing(leaf('The last laugh.'), card), /没记下/)
-  assert.match(whyMissing(leaf('The last laugh.'), { ...card, sentenceHash: '1'.repeat(16) }), /那句话改了/)
+  assert.match(whyMissing(leaf('The last laugh, last laugh.'), card), /不能只认出一处/)
+  assert.match(whyMissing(leaf('The last laugh.'), { ...card, here: '应为 1992 年。' }), /印错/)
+})
+
+test('a card put back by its phrase is not a lost card, but somebody is asked to read it', () => {
+  const report = reportOf({ paperId: 'paper-x', cards: 2, placed: 2, bySentence: [], byAnchor: [{ id: 'c-1', anchor: 'last laugh', here: '笑到最后。' }], missing: [] })
+  assert.doesNotMatch(report, /⚠|✗/)
+  assert.match(report, /靠词组接回 1 张，请看一眼说明还对不对：c-1「last laugh」笑到最后。/)
+  const said = []
+  assert.equal(checkReadingCardsAfterPublish('paper-x', { env: {}, exec: () => report, warn: message => said.push(message) }), 'ok')
+  assert.equal(said.length, 1)
 })
 
 test('a paper without cards costs one read; a failed read is an error, not "no cards"', async () => {

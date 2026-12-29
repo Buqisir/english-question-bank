@@ -9,7 +9,7 @@ export type ReadingCard = {
   groupId: string; leafKind: string; textHash: string; sentenceHash?: string; anchor: string; nth: number
 }
 export type PlacedReadingCard<C = ReadingCard> = {
-  card: C; streamId: string; groupId: string; kind: string; leafId: string; leafStart: number; start: number; end: number; bySentence?: true
+  card: C; streamId: string; groupId: string; kind: string; leafId: string; leafStart: number; start: number; end: number; bySentence?: true; byAnchor?: true
 }
 type Source = { streams: readonly { streamId: string; text: string; groupId: string | null
   leaves: Array<{ kind: string; id: string; start: number; end: number; sourceParts?: Array<{ id: string; start: number; end: number }> }> }[] }
@@ -17,5 +17,6 @@ export function findAnchor(text: string, anchor: string, nth?: number): [number,
 export function sentenceRange(text: string, start: number, end: number): { start: number; end: number }
 export function readingCardSentenceHash(text: string, start: number, end: number): string | null
 export function sentenceHashAt(source: Source, placed: PlacedReadingCard): string | null
-export function locateReadingCards(source: Source, cards: readonly ReadingCard[]): { placed: PlacedReadingCard[]; missing: ReadingCard[] }
+export function locateReadingCards(source: Source, cards: readonly ReadingCard[], options?: { reattach?: boolean }): { placed: PlacedReadingCard[]; missing: ReadingCard[] }
+export function tellsMisprint(card: Pick<ReadingCard, 'concept' | 'here' | 'questionLine'>): boolean
 export function titleFontChars(titles: readonly string[]): string[]

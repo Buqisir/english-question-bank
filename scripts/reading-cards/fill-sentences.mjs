@@ -13,7 +13,7 @@ import { locateReadingCards, sentenceHashAt } from '../../shared/reading-cards/c
 
 /** 存着的一卷 → { document, added, missing }：document 只多了 sentenceHash。 */
 export function addSentences(stored, source) {
-  const { placed, missing } = locateReadingCards(source, stored.cards)
+  const { placed, missing } = locateReadingCards(source, stored.cards, { reattach: false })
   const hashes = new Map(placed.filter(hit => !hit.card.sentenceHash).map(hit => [hit.card.id, sentenceHashAt(source, hit)]).filter(([, hash]) => hash))
   const cards = stored.cards.map(card => (hashes.has(card.id) ? { ...card, sentenceHash: hashes.get(card.id) } : card))
   return { document: { ...stored, cards }, added: hashes.size, missing: missing.map(card => card.id) }

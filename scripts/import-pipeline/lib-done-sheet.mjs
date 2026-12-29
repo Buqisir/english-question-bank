@@ -309,7 +309,7 @@ function readingCardParts({ paperId, online, local: { readingCards: local } }) {
     if (cards.missing.length) return [STALE, `${cards.missing.length} 张页面不显示：${list(cards.missing)}`]
     if (cards.wrongAnswer.length) return [STALE, `题目那句和现在的答案对不上：${list(cards.wrongAnswer)}`]
     if (differs) return [STALE, '写好以后题面或答案变过，变过的篇要重写']
-    if (cards.ids.length) return [OK, `${cards.ids.length} 张${cards.bySentence ? `，其中 ${cards.bySentence} 张靠原句找回` : ''}`, { show: true }]
+    if (cards.ids.length) return [OK, `${cards.ids.length} 张${cards.bySentence ? `，其中 ${cards.bySentence} 张靠原句找回` : ''}${cards.byAnchor ? `，其中 ${cards.byAnchor} 张那句话改过、靠词组接回，请看一眼说明` : ''}`, { show: true }]
     if (local) return fits ? [NOT_NEEDED, local.waitingOwner.length ? '其余的都不用出' : unused()] : [STALE, '写好以后题面或答案变过，变过的篇要重写']
     if (firstUploadedAt?.unread) return [MISSING, `查不到：${firstUploadedAt.unread}`, { unread: true }]
     return firstUploadedAt < READING_CARDS_SINCE ? [MISSING, '等旧卷批量补', { batch: true }] : [MISSING, `没有写，运行 ${command}`]

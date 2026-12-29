@@ -219,8 +219,11 @@ test('what is online: gone cards and an answer that no longer matches are told a
   const now = paper()
   const [{ groupId }] = now.groups
   const stored = { paperId: 'paper-x', cards: [{ id: 'c-1', groupId, leafKind: 'paragraph', textHash: '0'.repeat(16), anchor: 'control group', nth: 0, questionNo: 21, questionLine: '所以选 A。' }] }
-  const seen = onlineCards({ stored, ...now })
-  assert.deepEqual([seen.ids, seen.missing.length, seen.wrongAnswer], [['c-1'], 1, ['「control group」第 21 题']])
+  const back = onlineCards({ stored, ...now })
+  assert.deepEqual([back.byAnchor, back.missing], [1, []], 'its phrase has one place left')
+  // 「这是什么」存在共用条目里，也要看。
+  const seen = onlineCards({ stored: { ...stored, cards: [{ ...stored.cards[0], conceptId: 'k' }], concepts: { k: { concept: '原文印成 1993 年。' } } }, ...now })
+  assert.deepEqual([seen.ids, seen.byAnchor, seen.missing.length, seen.wrongAnswer], [['c-1'], 0, 1, ['「control group」第 21 题']])
   assert.equal(seen.elsewhere, true)
   const ours = onlineCards({ stored: { paperId: 'paper-x', cards: [{ ...stored.cards[0], id: 'x-r2-0123abcd' }] }, ...now })
   assert.equal(ours.elsewhere, false)

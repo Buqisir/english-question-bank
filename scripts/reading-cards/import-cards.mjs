@@ -164,10 +164,11 @@ export function onlineCards({ stored, consumption, answerKey, source = buildSele
   const groups = cardGroups({ source, consumption, answerKey })
   const answers = new Map(groups.flatMap(({ groupId, questions }) => questions.map(({ number, answer }) => [`${groupId} ${number}`, answer])))
   const cards = stored?.cards ?? []
-  const { placed, missing } = locateReadingCards(source, cards)
+  // 存着的卡把「这是什么」放在共用条目里，页面读到的是合在一起的：合好再对位，两边判得一样。
+  const { placed, missing } = locateReadingCards(source, cards.map(card => ({ ...card, concept: stored.concepts?.[card.conceptId]?.concept })))
   return { digests: Object.fromEntries(groups.map(({ groupId, digest }) => [groupId, digest])), ids: cards.map(({ id }) => id),
     content: cardsContent(stored?.paperId, stored ?? {}), elsewhere: cards.length > 0 && cards.every(({ id }) => !isImportCard(stored.paperId, id)),
-    bySentence: placed.filter(hit => hit.bySentence).length, missing: missing.map(card => `「${card.anchor}」${whyMissing(source, card)}`),
+    bySentence: placed.filter(hit => hit.bySentence).length, byAnchor: placed.filter(hit => hit.byAnchor).length, missing: missing.map(card => `「${card.anchor}」${whyMissing(source, card)}`),
     wrongAnswer: cards.filter(({ groupId, questionNo, questionLine }) => {
       const answer = answers.get(`${groupId} ${questionNo}`)
       return questionLine && /^[A-G]$/u.test(answer ?? '') && saidAnswer(questionLine) !== answer
