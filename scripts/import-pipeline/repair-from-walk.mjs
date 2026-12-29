@@ -1662,7 +1662,7 @@ export const materializationFileOf = bundle => existsSync(path.join(bundle, MATE
 /** @param recordingCheck a record made earlier for this old paper; it goes out with this version
  *  @param pageLimits an extra page declared for this paper's large editions, used only when the default cannot fit
  *  @param freeze stands in for freeze-products.mjs in the end-to-end check, which prints no real PDF
- *  @param afterRepairs lets that check spoil the repaired bundle, to see that the gates behind it stop */
+ *  @param afterRepairs called before the PDFs are made, with the repaired bundle and what was applied; it may stop the round by throwing */
 export async function repairFromWalk({ paperId, findingsFile, round, work, dryRun = false, recordingCheck, pageLimits = {}, freeze, afterRepairs }) {
   declaredPageLimits(pageLimits)
   const bytes = readFileSync(findingsFile)
@@ -1711,7 +1711,7 @@ export async function repairFromWalk({ paperId, findingsFile, round, work, dryRu
       cpSync(sealed, bundle, { recursive: true })
       if (recordingCheck) copyFileSync(recordingCheck, path.join(bundle, LISTENING_RECORDING_CHECK_FILE))
       const applied = applyRepairs({ bundle, sealed, paperId, plan })
-      afterRepairs?.(bundle)
+      afterRepairs?.(bundle, applied)
       Object.assign(result, { fixed: applied.fixed, skipped: [...plan.skipped, ...applied.skipped], owner: [...plan.owner, ...applied.owner],
         joinedBreaks: joinedBreaksOf(applied.joins), ...(applied.lectureMentions.length ? { lectureMentions: applied.lectureMentions } : {}) })
       // The other way round too: a corrected note must not go out beside a paper that still prints the old fact.

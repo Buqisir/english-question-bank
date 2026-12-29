@@ -10,7 +10,8 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { finalizeContentSubject, finalizeInventory, finalizeProjection } from '../../server/import-review/finalizeComputation.mjs'
 import { validateAgentOcrCorrectionReceipt } from '../../server/import-review/importReviewStore.mjs'
-import { loadNck1ReviewSource } from '../../server/import-review/revisionProjection.mjs'
+import { buildProductPreviewPayload } from '../../server/import-review/reviewSubject.mjs'
+import { buildNck1PrintedContentProjection, loadNck1ReviewSource } from '../../server/import-review/revisionProjection.mjs'
 import { LISTENING_REVIEW_FILE, listeningReviewSubject, RETAINED_LISTENING_NAVIGATION } from '../../server/paper-import/listeningReview.mjs'
 import { NCK1_OCR_CONFIRMATION_FILE_NAME } from '../../server/paper-import/nck1OcrSourceEvidence.mjs'
 import { PAPER_PAGINATION_PLAN_FILE_NAME } from '../../server/paper-import/paginationPlan.mjs'
@@ -307,10 +308,20 @@ function onlyNamedFiles({ changed, removed, sealed, change, printed }) {
 
 // --- as the server will check it ------------------------------------------------------------------
 
+// Where the PDFs stay behind the text, the server compares it with the published paper they were made from (BUB-766).
+// Here that can only be the sealed paper itself.
+function pdfSourceHere({ bundle, sealed, base }) {
+  const file = path.join(bundle, PRODUCT_MANIFEST)
+  if (!existsSync(file) || readJson(file).behind?.typesetFrom.revisionId !== base.id) return null
+  const projection = buildNck1PrintedContentProjection(sealed, { requireAnalyses: true }, { revision: base, directory: sealed })
+  return { directory: sealed, manifest: base.manifest, preview: buildProductPreviewPayload({ id: base.id }, projection) }
+}
+
 /** Finalizes the bundle here, against the sealed base, as the server will after the upload. @returns its projection */
 export function finalizeHere({ bundle, sealed, base, manifest, without = new Set() }) {
   const local = { ...manifest, manifest, id: 'rev-local-repair', reviewKind: 'candidate',
-    rendererBuildId: manifest.producerBuildId, evidenceBase: { revision: base, directory: sealed } }
+    rendererBuildId: manifest.producerBuildId, evidenceBase: { revision: base, directory: sealed },
+    pdfSource: pdfSourceHere({ bundle, sealed, base }) }
   const projection = finalizeProjection(bundle, local)
   if (projection.ocrCorrectionReport && !without.has('receipt')) {
     validateAgentOcrCorrectionReceipt(projection.ocrCorrectionReport, readJson(path.join(sealed, 'signals/agent-proofreading-receipt.json')),
