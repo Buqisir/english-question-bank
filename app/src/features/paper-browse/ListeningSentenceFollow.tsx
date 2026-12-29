@@ -392,6 +392,9 @@ export function ListeningSentenceFollow({ sentences = noSentences, marks, audio,
     if (play) playMarks(hit.marks)
   }
 
+  const heading = <h6>录音稿{precision && <TranscriptMarksInfo sentences={sentences.map(sentence => sentence.en)} runs={marks}
+        connected={connected} cues={cues} />}</h6>
+
   return <>
     {precision ? <ListeningTransport audio={audio} onActivate={onActivate} precision={sentences.length > 0} />
     : <ListeningTransport audio={audio} onActivate={onActivate} sentenceControls={sentences.length ? <>
@@ -402,8 +405,7 @@ export function ListeningSentenceFollow({ sentences = noSentences, marks, audio,
       </button>
     </> : undefined} />}
     {sentences.length > 0 && <section className="listening-transcript" aria-label="录音稿">
-      <h6>录音稿{precision && <TranscriptMarksInfo sentences={sentences.map(sentence => sentence.en)} runs={marks}
-        connected={connected} cues={cues} />}{!transcriptCollapsed && longSwitch}</h6>
+      {!transcriptCollapsed && longSwitch ? <div className="listening-transcript-head">{heading}{longSwitch}</div> : heading}
       {transcriptCollapsed && <button type="button" className="listening-quiet-control" onClick={onShowTranscript}>显示录音稿</button>}
       {!transcriptCollapsed && hasConnected && connectedMarks && (markHit && connected
         ? <ConnectedSpeechExplanation hit={markHit} onPlay={(mark) => playMarks([mark])} onClose={() => setMarkHit(null)}

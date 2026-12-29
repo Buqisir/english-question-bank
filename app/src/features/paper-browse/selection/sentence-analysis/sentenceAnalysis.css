@@ -973,6 +973,9 @@ from { opacity: 0; }
   .sa-detail-row { display: block; }
   .sa-detail-row > .sa-detail-slot { top: 0; }
 }
+/* 讲评栏里的卡和栏一样宽，屏幕再宽也并排不下。 */
+[data-narrow] .sa-detail-row { display: block; }
+[data-narrow] .sa-detail-row > .sa-detail-slot { top: 0; }
 .sa-detail-slot {
   flex: 1 1 0;
   min-width: 0;
