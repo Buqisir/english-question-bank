@@ -4,19 +4,14 @@ import { cpSync, existsSync, mkdtempSync, readFileSync, renameSync, rmSync, writ
 import path from 'node:path'
 import { parseArgs } from 'node:util'
 import { buildNck1SealedReviewProjection, loadNck1ReviewSource } from '../../server/import-review/revisionProjection.mjs'
-import { LISTENING_REVIEW_FILE, listeningReviewSubject, RETAINED_LISTENING_NAVIGATION } from '../../server/paper-import/listeningReview.mjs'
+import { LISTENING_REVIEW_FILE } from '../../server/paper-import/listeningReview.mjs'
 import { NCK1_OCR_CONFIRMATION_FILE_NAME } from '../../server/paper-import/nck1OcrSourceEvidence.mjs'
-import { SOURCE_REFERENCES_FILE } from '../../server/paper-import/sourceReferences.mjs'
 import { SOURCE_REFERENCE_FIGURE_DIRECTORY } from '../../server/paper-import/sourceReferenceImages.mjs'
-import { importCanonicalCandidate } from '../../shared/paper-canonical/compiler.mjs'
 import { prepareSealedCandidate, pushPreparedCandidate } from './lecture-redo.mjs'
-import { finishRepair, sameContent } from './lib-repair-finish.mjs'
-import { hydratedEvidenceBase, withLocalReviewEvidence } from './review.mjs'
+import { finishRepair, rebindRecords, retainListeningReview, sameContent } from './lib-repair-finish.mjs'
+import { hydratedEvidenceBase } from './review.mjs'
 
 const confirmationFile = `materialization/${NCK1_OCR_CONFIRMATION_FILE_NAME}`
-const reportFile = 'agent-ocr-correction-report-v2.json'
-const bindingFiles = ['paragraph-summaries-v1.json', 'public-search-metadata-v1.json',
-  reportFile, 'pagination-plan.json', SOURCE_REFERENCES_FILE]
 const readJson = file => JSON.parse(readFileSync(file, 'utf8'))
 const writeJson = (file, value, flag = 'w') => writeFileSync(file, `${JSON.stringify(value, null, 2)}\n`, { flag })
 
@@ -117,22 +112,11 @@ function merge(work, sealed, base) {
     const { confirmation, itemId, source } = editConfirmation(sealed, edit)
     deepStrictEqual([itemId, source], [edit.itemId, edit.source])
     writeJson(path.join(bundle, confirmationFile), confirmation)
-    const loaded = loadNck1ReviewSource(bundle)
-    const { candidate, issues } = withLocalReviewEvidence(bundle, () => importCanonicalCandidate(loaded.sourceInput,
-      undefined, { materializationAuthorityRef: before.consumption.authorityRef }))
-    if (!candidate || issues.length) throw new Error(issues[0]?.message ?? '无法重建 Candidate')
-    const binding = { sourceDigest: candidate.source.sha256, candidateDigest: candidate.candidateDigest }
-    for (const file of bindingFiles) {
-      const target = path.join(bundle, file)
-      if (existsSync(target)) writeJson(target, { ...readJson(target), ...binding })
-    }
-    if (before.reviewedListening) {
-      writeJson(path.join(bundle, LISTENING_REVIEW_FILE), { ...before.reviewedListening.review,
-        subject: listeningReviewSubject(loaded, candidate), method: RETAINED_LISTENING_NAVIGATION })
-    }
-    const mutable = [confirmationFile, ...bindingFiles, LISTENING_REVIEW_FILE]
-    // 这里没有：给早年参考资料写上制作程序、排版放不下时重排、页底小标题挪页、页数核对、题目结构核对。
-    const { manifest, projection: after } = finishRepair({ bundle, sealed, base, without: ['producer', 'replan', 'headings', 'pages', 'structure'],
+    const { identity: { sourceDigest, candidateDigest }, files } = rebindRecords({ sealed, bundle, retainedListening: true })
+    if (before.reviewedListening) retainListeningReview(bundle)
+    const mutable = [confirmationFile, ...files, LISTENING_REVIEW_FILE]
+    // 这里没有：排版放不下时重排、页底小标题挪页、页数核对、题目结构核对。
+    const { manifest, projection: after } = finishRepair({ bundle, sealed, base, without: ['replan', 'headings', 'pages', 'structure'],
       change: { files: mutable, sourceKept: false, pdfs: 'all', lecturePdf: 'may come' } })
     const content = sameContent(before, after, ['materialization', 'questions', 'answers', 'analysis'])
     // Rebinding rewrites source references; their figures then rest beside them (BUB-493).
@@ -147,7 +131,7 @@ function merge(work, sealed, base) {
     writeJson(path.join(staging, 'merge-receipt.json'), { baseRevisionId: base.id,
       bundleDigest: manifest.bundleDigest, merged: [confirmationFile], edit, comparison })
     renameSync(staging, ready)
-    console.log(JSON.stringify({ status: 'local_finalized', baseRevisionId: base.id, ...binding, comparison }))
+    console.log(JSON.stringify({ status: 'local_finalized', baseRevisionId: base.id, sourceDigest, candidateDigest, comparison }))
   } finally {
     rmSync(staging, { recursive: true, force: true })
   }
