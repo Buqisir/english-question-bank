@@ -32,6 +32,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { OPEN_SETTLED_FILE, OPEN_WAITING_FILE, dropWaiting, filledPlaces, openBooks, openPlan, placeKey, settleBooks, stillPending, stillWaiting } from './openPlaces.mjs'
 import { OPEN_NAMES_FILE, latestNames, nameBatches, nameItems, nameRow, nameSheet, nameWords, settleNames, writtenNames } from './openNames.mjs'
+import { blankLeak, lemmaTable } from './blankLeak.mjs'
 import { formAltsOf, formMatches } from '../../../shared/paper-dictionary/formOnlySenseMatch.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
@@ -611,14 +612,16 @@ export function splitPicks(queue, judged, skip = functionWordIds()) {
   // 虚词近邻和单义项都不写，也不交 Agent（12-21 抽样 32/35），只计数。
   const words = ready.filter(pick => !(pick.source === 'single-sense' && isPhrase(pick)))
   const functionWords = words.filter(pick => skip.has(pick.entryId)).length
-  const content = words.filter(pick => !skip.has(pick.entryId))
+  const known = words.filter(pick => !skip.has(pick.entryId))
+  const content = known.filter(pick => !leaksAnswer(itemOf(pick), pick.senseId))
+  const blankLeaks = known.length - content.length
   // 单义项实词可能是词条缺义项（energetically、closely 之类，抽样 58/60）：不直接写，落 single-check.ndjson，
   // 按词条分组让 Agent 查「对不对得上」，对得上的才写。
   const singleCheck = content.filter(pick => pick.source === 'single-sense')
   const autoReady = content.filter(pick => pick.source !== 'single-sense')
   const rest = [...judged.rest, ...[...new Set([...thinPicks, ...phraseSingles].map(pick => indexOf.get(keyOf(pick))))].filter(i => i !== undefined)]
     .filter(i => !inPhrase(queue.items[i]))
-  return { inPhrase, isPhrase, held, autoReady, singleCheck, rest, thinCount: thin.size - posPicks.length, posMismatch, functionWords }
+  return { inPhrase, isPhrase, held, autoReady, singleCheck, rest, thinCount: thin.size - posPicks.length, posMismatch, functionWords, blankLeaks }
 }
 
 // 一义变多义的词条（指导验收 12-21）：补义项之前按「只有一个义项」直判写过的行可能是新义，列出来交 Agent 查。
@@ -669,7 +672,7 @@ async function run(paperId, { work, dryRun = false, rowBudget = Infinity, stale 
   execFileSync(PYTHON, [path.join(here, 'neighbor.py'), 'judge', '--queue', path.join(dir, 'queue.json'), ...library, '--moves', movesFile, '--out', picksFile],
     { stdio: ['ignore', 'inherit', 'inherit'] })
   const judged = readJson(picksFile)
-  const { inPhrase, isPhrase, held, autoReady, singleCheck, rest, thinCount, posMismatch, functionWords } = splitPicks(queue, judged)
+  const { inPhrase, isPhrase, held, autoReady, singleCheck, rest, thinCount, posMismatch, functionWords, blankLeaks } = splitPicks(queue, judged)
   // 有新义项、样本还不够的词条：近邻自动不判、交 Agent（neighbor.py sense_holds），够 9 条自动放回。
   const newSenseHeld = judged.newSenseHeld ?? {}
   if (Object.keys(newSenseHeld).length) say(`有新义项、样本不到 9 条，自动挂起 ${Object.keys(newSenseHeld).length} 个词条：${Object.keys(newSenseHeld).join('、')}`)
@@ -683,6 +686,7 @@ async function run(paperId, { work, dryRun = false, rowBudget = Infinity, stale 
   }
   // 写回上限：超出的近邻结果不写，留在待判里明天再判。
   const picks = autoReady.slice(0, Math.max(0, rowBudget))
+  if (blankLeaks) say(`本文义会给出空格答案、按规则不判的 ${blankLeaks} 处`)
   if (thinCount) say(`原句太短（孤词）的 ${thinCount} 处不走近邻/单义项，交 Agent 题包`)
   if (Object.keys(posMismatch).length) say(`唯一义项是小词性的 ${posMismatch['minor-pos']} 处不走近邻/单义项，交 Agent 题包（${JSON.stringify(posMismatch)}）`)
   // 判和写分开（--hold-writes，Owner 12-21 19:44 PT「一路判」「写也陆续去写」）：这里只落盘，由 flush 另起一个进程陆续写。
@@ -696,7 +700,7 @@ async function run(paperId, { work, dryRun = false, rowBudget = Infinity, stale 
   writeLines(path.join(dir, 'packet.ndjson'), packet)
   const summary = { paperId, work: dir, tier: queue.paper.tier, pending: queue.items.length, skippedPhrases, skippedNoSense,
     singleSense: written['single-sense'], neighbor: written.neighbor, agentPacket: packet.length,
-    outOfBudget: rest.length - packet.length, heldInPhrase: held, thinContext: thinCount, posMismatch, functionWords, singleCheck: singleCheck.length, newSenseHeld,
+    outOfBudget: rest.length - packet.length, heldInPhrase: held, thinContext: thinCount, posMismatch, functionWords, blankLeaks, singleCheck: singleCheck.length, newSenseHeld,
     // 撤下的义项（BUB-561）：近邻投中没有去处的 → movedNull；单义项按原因计。都没写，留给 Agent。
     movedSenses: { neighbor: judged.moved ?? {}, singleSense: movedSingle },
     // 近邻开着、样本库在，这份卷却一处都没有近邻/单义项可判：daily 记进 auto-swept，7 天内不再读它。
@@ -753,8 +757,11 @@ async function apply(dir, { dryRun = false, maxRows = 5000, judgeOnly = false } 
   if (judgeOnly && !existsSync(path.join(dir, 'names', 'settled.json'))
     && nameItems(readLines(path.join(dir, NAMES_SKIPPED_FILE)), packet, allAnswers, openNamesLedger()).length) throw new Error(`专名还没结账：先跑 open-names ${dir}`)
   // 盲审不过、没审就在这里停，什么账都还没记。
-  const answers = judgeOnly ? reviewedAnswers(dir, packet, allAnswers) : allAnswers
   const byIdx = new Map(packet.map(item => [item.idx, item]))
+  const answers = withoutLeaks(judgeOnly ? reviewedAnswers(dir, packet, allAnswers) : allAnswers, byIdx)
+  const leaks = answers.filter(answer => answer.leak)
+  writeLines(path.join(dir, 'blank-leaks.ndjson'), leaks.map(answer => ({ ...answer, item: byIdx.get(answer.idx) })))
+  if (leaks.length) say(`本文义会给出空格答案、按规则不判：${leaks.length} 处（${path.join(dir, 'blank-leaks.ndjson')}）`)
   const rows = []
   const newSenses = []
   const unsure = []
@@ -1977,6 +1984,28 @@ function review({ count = 50, minority = 0, since = null, seed = new Date().toIS
 
 // 题包给全部义项：常见义在前，词典里有、卷里还没计过数的折叠义排后面并带 folded: true，同样可选（BUB-509）。
 // 只给未折叠义项时，全折叠的短语词条出空列表，Agent 只能填 NONE/UNSURE，折叠义永远判不到、也就永远展开不了。
+// 本文义会给出空格答案的（blankLeak.mjs，指导验收 12-28）按规则不判。单词才查；短语缺了词本来就认不出来。
+let leakCatalog = null
+export function leaksAnswer(item, senseId, catalog = null) {
+  if (!leakCatalog && !catalog) {
+    const entries = senseCatalog()
+    leakCatalog = { entries, lemmas: lemmaTable([...entries.values()].filter(entry => entry.kind !== 'phrase')) }
+  }
+  const { entries, lemmas } = catalog ?? leakCatalog
+  const entry = entries.get(senseId.split('#')[0])
+  const sense = entry?.senses.find(candidate => candidate.senseId === senseId)
+  if (!sense || entry.kind === 'phrase') return null
+  return blankLeak(item, { headword: entry.headword, glossZh: sense.glossZh, lemmas })
+}
+/** 答案里会给出空格答案的改成 UNSURE（留空、算有结论），leak 记下是哪个短语。 */
+export function withoutLeaks(answers, byIdx, catalog = null) {
+  return answers.map(answer => {
+    const item = byIdx.get(answer.idx)
+    const leak = item && !['NONE', 'UNSURE'].includes(answer.pick) ? leaksAnswer(item, answer.pick, catalog) : null
+    return leak ? { ...answer, pick: 'UNSURE', leak, leakSense: answer.pick } : answer
+  })
+}
+
 function judgeSenses(senses = []) {
   return [...senses.filter(sense => !sense.folded), ...senses.filter(sense => sense.folded)]
 }
@@ -1985,7 +2014,7 @@ function senseCatalog() {
   const dir = path.join(here, '..', '..', '..', 'server', 'paper-dictionary', 'otter-data', 'entries')
   return new Map(readdirSync(dir).filter(name => name.endsWith('.json')).map(name => {
     const entry = readJson(path.join(dir, name))
-    return [entry.entryId, { headword: entry.headword, senses: (entry.senses ?? []).map(({ senseId, pos, glossZh, folded, form }) => {
+    return [entry.entryId, { headword: entry.headword, kind: entry.kind, forms: entry.forms ?? [], senses: (entry.senses ?? []).map(({ senseId, pos, glossZh, folded, form }) => {
       if (typeof form !== 'string' || !form) return { senseId, pos, glossZh, folded: Boolean(folded) }
       const formAlts = formAltsOf(entry, form)
       return { senseId, pos, glossZh, folded: Boolean(folded), form: form.toLowerCase(), ...(formAlts.length ? { formAlts } : {}) }

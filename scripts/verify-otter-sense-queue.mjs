@@ -1784,3 +1784,53 @@ async function verifyStopFile() {
   }
   console.log('ok stop file: daily, flush and apply send nothing while it exists, also after SIGSTOP/SIGCONT')
 }
+
+// 单词义的释义带英文短语、短语里有词正好对着空：标了本文义就等于给答案，三路都不写（指导验收 12-28）。例句都是自造的。
+{
+  const { leaksAnswer, withoutLeaks, splitPicks } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+  const at = (marked, headword, glossZh) => {
+    const [before, surface, after] = marked.split(/[[\]]/u)
+    const start = [...before].length
+    const id = `w:${headword}`
+    return [{ sentenceText: before + surface + after, start, end: start + [...surface].length }, `${id}#s1`,
+      { entries: new Map([[id, { headword, kind: 'word', senses: [{ senseId: `${id}#s1`, glossZh }] }]]),
+        lemmas: text => new Map([['taken', new Set(['take'])]]).get(text) ?? null }]
+  }
+  const leaking = [
+    ['The cost was taken __62__ [account].', 'account', '考虑到（take into account / take account of）', 'take into account'],
+    ['Small shops [accounted] __65__ 40 percent of sales.', 'account', '占总量的某个比例（account for）', 'account for'],
+    ['It felt like [bearing] __52__ to a change.', 'bear', '给某事作证（bear witness to）', 'bear witness to'],
+    ['The old wall stands there, [bearing] witness __58__ the flood.', 'bear', '给某事作证（bear witness to）', 'bear witness to'],
+    ['At last we __51__ him [down] near the lake.', 'down', '（track down）追查到', 'track down'],
+    ['They enjoyed the trip __57__ the [full].', 'full', '充分地（to the full）', 'to the full'],
+    ['She cried, then __53__ herself back [together].', 'together', '重新振作（pull oneself together）', 'pull oneself together'],
+    ['He looked [down] ＿＿ nobody.', 'down', '轻视（look down on/upon）', 'look down on/upon'],
+  ]
+  const safe = [
+    ['We must take [account] of time or __53__.', 'account', '考虑到（take into account / take account of / account for）'],
+    ['The deal [paved] the way __61__ peace.', 'pave', '（pave the way）为……铺路'],
+    ['He [dialed] the __49__ number twice.', 'dial', '拨号；调（dial up 调高）'],
+    ['Long days wear __65__ (they) [out].', 'out', '使筋疲力尽（wipe out）'],
+    ['I turned it [down] for lack of __49__.', 'down', '（turn down）拒绝'],
+    ['In 2020 __58__ (use) [bearing] steel was cheap.', 'bear', '给某事作证（bear witness to）'],
+    ['It was cold. __41__ [present] prices stayed low.', 'present', '现在'],
+    ['Sales [accounted] for half of it.', 'account', '占总量的某个比例（account for）'],
+  ]
+  for (const [text, word, gloss, phrase] of leaking) assert.equal(leaksAnswer(...at(text, word, gloss)), phrase, text)
+  for (const [text, word, gloss] of safe) assert.equal(leaksAnswer(...at(text, word, gloss)), null, text)
+
+  const [item, senseId, catalog] = at(leaking[1][0], leaking[1][1], leaking[1][2])
+  const answers = [{ idx: 0, pick: senseId }, { idx: 1, pick: 'NONE' }]
+  assert.deepEqual(withoutLeaks(answers, new Map([[0, item], [1, item]]), catalog),
+    [{ idx: 0, pick: 'UNSURE', leak: 'account for', leakSense: senseId }, { idx: 1, pick: 'NONE' }])
+  // 近邻这一路用线上的词条：account 的「占……比例」。
+  const real = 'Small shops like these accounted __65__ 40 percent of all sales last year.'
+  const row = { blockKey: 'b', sentence: 1, start: 23, end: 32, surface: 'accounted', sentenceText: real, candidates: ['w:account'] }
+  const queue = { entries: { 'w:account': { kind: 'word', headword: 'account', senses: [] } }, items: [row] }
+  const picks = [{ ...row, entryId: 'w:account', senseId: 'w:account#s5', source: 'neighbor' }]
+  const out = splitPicks(queue, { picks, rest: [] }, new Set())
+  assert.deepEqual([out.autoReady.length, out.blankLeaks], [0, 1])
+  queue.items[0] = { ...row, sentenceText: real.replace('__65__', 'for') }
+  assert.equal(splitPicks(queue, { picks, rest: [] }, new Set()).autoReady.length, 1)
+  console.log('ok a sense whose gloss spells out the blank next to it is never written')
+}
