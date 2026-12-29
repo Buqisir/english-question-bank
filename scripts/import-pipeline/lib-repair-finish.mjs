@@ -314,18 +314,19 @@ function answersApplied(projection, items) {
   if (missed.length) fail(`本地投影的生效答案没变：${missed.map(item => item.questionId).join('，')}`)
 }
 
+const digestOf = value => digestJson(value ?? null)
 const CONTENT = {
-  materialization: ['源稿', projection => projection.materialization],
-  questions: ['题目', projection => projection.paperAsset.content.questions],
-  answers: ['答案', projection => projection.paperAsset.answerKey],
+  materialization: ['源稿', projection => digestOf(projection.materialization)],
+  questions: ['题目', projection => digestOf(projection.paperAsset.content.questions)],
+  answers: ['答案', projection => digestOf(projection.paperAsset.answerKey)],
   analysis: ['讲评', projection => projection.analysisDigest],
-  listeningReview: ['听力复核', projection => projection.reviewedListening?.review],
-  listeningGroups: ['听力分段', projection => projection.reviewedListening?.review.groups],
+  listeningReview: ['听力复核', projection => digestOf(projection.reviewedListening?.review)],
+  listeningGroups: ['听力分段', projection => digestOf(projection.reviewedListening?.review.groups)],
 }
 
 /** For a command that must leave these parts of the paper as they were (CONTENT). @returns the digest of each, before and after */
 export function sameContent(before, after, parts) {
-  const digests = projection => Object.fromEntries(parts.map(part => [part, digestJson(CONTENT[part][1](projection) ?? null)]))
+  const digests = projection => Object.fromEntries(parts.map(part => [part, CONTENT[part][1](projection)]))
   const was = digests(before), now = digests(after)
   const changed = parts.filter(part => was[part] !== now[part])
   if (changed.length) fail(`不该变的内容变了：${changed.map(part => CONTENT[part][0]).join('，')}`)
