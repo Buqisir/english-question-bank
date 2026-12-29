@@ -109,6 +109,7 @@ async function world(browser, name, { viewport = { width: 1470, height: 801 } } 
   async function open(view) {
     const page = await context.newPage()
     page.setDefaultTimeout(15_000)
+    page.setDefaultNavigationTimeout(60_000) // 冷启动第一次开页要现编译，机器忙时不止几秒（BUB-764）
     page.on('pageerror', error => state.pageErrors.push(error.message))
     await page.goto(`${origin}/check?page=${view}`)
     return page

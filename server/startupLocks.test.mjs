@@ -14,7 +14,7 @@ import { checkDataRoots } from '../scripts/lib/checkDataRoots.mjs'
 const root = path.resolve(import.meta.dirname, '..')
 const HOLD_MS = 2_000
 
-// Preloaded into the server: once its first transaction on the question bank is through, it stops until the
+// Preloaded into the server: it says when it reaches its first transaction, and once that one, on the question bank, is through, it stops until the
 // other writer has the files, so the steps after it always meet the lock.
 const meetTheWriter = `data:text/javascript,${encodeURIComponent(`
 import { existsSync, writeFileSync } from 'node:fs'
@@ -23,6 +23,7 @@ import { isMainThread } from 'node:worker_threads'
 const asked = process.env.STARTUP_LOCKS_FILE
 const { exec } = DatabaseSync.prototype
 if (isMainThread) DatabaseSync.prototype.exec = function (sql) {
+  if (sql.includes('BEGIN IMMEDIATE') && !existsSync(asked + '.first')) writeFileSync(asked + '.first', '')
   const result = exec.call(this, sql)
   if (sql === 'COMMIT' && !existsSync(asked)) {
     writeFileSync(asked, '')
@@ -78,9 +79,17 @@ test('the server starts while the question bank, the reviews and the user data a
     writers[1].exec('DROP INDEX idx_import_review_revisions_paper')
     writers[2].exec('PRAGMA user_version = 3')
     output = ''
+    const appears = async file => {
+      for (const deadline = Date.now() + 30_000; !existsSync(file) && child.exitCode === null && Date.now() < deadline;) await sleep(5)
+      return existsSync(file)
+    }
+    writers[0].exec('BEGIN IMMEDIATE')
     child = start('--import', meetTheWriter)
-    for (const deadline = Date.now() + 30_000; !existsSync(asked) && child.exitCode === null && Date.now() < deadline;) await sleep(5)
-    assert.ok(existsSync(asked), `the start never wrote the question bank\n${output.slice(-3000)}`)
+    assert.ok(await appears(`${asked}.first`), `the start made no transaction\n${output.slice(-3000)}`)
+    await sleep(HOLD_MS)
+    assert.equal(child.exitCode, null, `the start gave up on its first transaction\n${output.slice(-3000)}`)
+    writers[0].exec('COMMIT')
+    assert.ok(await appears(asked), `the start never wrote the question bank\n${output.slice(-3000)}`)
     for (const db of writers) db.exec('BEGIN IMMEDIATE')
     writeFileSync(`${asked}.held`, '')
     // One after the other: the start reaches the next file only once the one before is free.

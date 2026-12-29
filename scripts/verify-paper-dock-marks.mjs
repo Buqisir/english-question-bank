@@ -61,6 +61,7 @@ async function open(name, viewport, { withReport = true, reportDown = 0, ...opti
   const context = await browser.newContext({ viewport, ...options })
   const page = await context.newPage()
   page.setDefaultTimeout(15000)
+  page.setDefaultNavigationTimeout(60_000) // 冷启动第一次开页要现编译，机器忙时不止几秒（BUB-764）
   page.on('pageerror', error => failures.push(`${name} 页面报错 ${error.message}`))
   await page.route('**/api/**', async route => {
     const url = new URL(route.request().url())
