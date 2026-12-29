@@ -43,6 +43,84 @@
     ],
     "contexts": [
       {
+        "is": [
+          "working",
+          "worked",
+          "works"
+        ],
+        "notBefore": [
+          ":det",
+          "any",
+          "published",
+          "more",
+          "much",
+          "recent",
+          "earlier",
+          "previous",
+          "after",
+          "latest",
+          "turbine",
+          "freelance",
+          "popular",
+          "important",
+          "most",
+          "of"
+        ],
+        "notAfter": [
+          "time",
+          "monday",
+          "tuesday",
+          "wednesday",
+          "thursday",
+          "friday",
+          "saturday",
+          "sunday",
+          "mondays",
+          "tuesdays",
+          "wednesdays",
+          "thursdays",
+          "fridays",
+          "saturdays",
+          "sundays",
+          "stage",
+          "display",
+          "nights",
+          "days",
+          "weekends",
+          "weekdays",
+          "paper"
+        ],
+        "notNear": [
+          "ship",
+          "farm",
+          "farms",
+          "ground",
+          "floor",
+          "station",
+          "path",
+          "paths"
+        ],
+        "notNext": [
+          "rainy days",
+          "sunny days",
+          "the first day",
+          "the last day",
+          "the same day",
+          "an average day",
+          "a typical day",
+          "a rainy day",
+          "a hot",
+          "a cold",
+          "the bus",
+          "the subway",
+          "the train",
+          "a train"
+        ]
+      },
+      {
+        "is": [
+          "work"
+        ],
         "notBefore": [
           ":det",
           "any",
@@ -112,10 +190,288 @@
           "a train"
         ],
         "notEarlier": [
-          "done"
+          "do",
+          "did",
+          "does",
+          "doing",
+          "done",
+          "don't",
+          "didn't",
+          "doesn't"
         ]
       },
       {
+        "is": [
+          "work"
+        ],
+        "notBefore": [
+          ":det",
+          "any",
+          "published",
+          "more",
+          "much",
+          "recent",
+          "earlier",
+          "previous",
+          "after",
+          "latest",
+          "turbine",
+          "freelance",
+          "popular",
+          "important",
+          "most",
+          "of"
+        ],
+        "notAfter": [
+          "time",
+          "monday",
+          "tuesday",
+          "wednesday",
+          "thursday",
+          "friday",
+          "saturday",
+          "sunday",
+          "mondays",
+          "tuesdays",
+          "wednesdays",
+          "thursdays",
+          "fridays",
+          "saturdays",
+          "sundays",
+          "stage",
+          "display",
+          "nights",
+          "days",
+          "weekends",
+          "weekdays",
+          "paper"
+        ],
+        "notNear": [
+          "ship",
+          "farm",
+          "farms",
+          "ground",
+          "floor",
+          "station",
+          "path",
+          "paths"
+        ],
+        "notNext": [
+          "rainy days",
+          "sunny days",
+          "the first day",
+          "the last day",
+          "the same day",
+          "an average day",
+          "a typical day",
+          "a rainy day",
+          "a hot",
+          "a cold",
+          "the bus",
+          "the subway",
+          "the train",
+          "a train"
+        ],
+        "before": [
+          "i",
+          "you",
+          "we",
+          "they",
+          "he",
+          "she",
+          "it",
+          "not",
+          "to",
+          "people",
+          "ever",
+          "always",
+          "also",
+          "still",
+          "never",
+          "usually",
+          "who",
+          "and",
+          "will",
+          "can",
+          "could",
+          "would",
+          "should",
+          ":name",
+          ":plural"
+        ]
+      },
+      {
+        "is": [
+          "work"
+        ],
+        "notBefore": [
+          ":det",
+          "any",
+          "published",
+          "more",
+          "much",
+          "recent",
+          "earlier",
+          "previous",
+          "after",
+          "latest",
+          "turbine",
+          "freelance",
+          "popular",
+          "important",
+          "most",
+          "of"
+        ],
+        "notAfter": [
+          "time",
+          "monday",
+          "tuesday",
+          "wednesday",
+          "thursday",
+          "friday",
+          "saturday",
+          "sunday",
+          "mondays",
+          "tuesdays",
+          "wednesdays",
+          "thursdays",
+          "fridays",
+          "saturdays",
+          "sundays",
+          "stage",
+          "display",
+          "nights",
+          "days",
+          "weekends",
+          "weekdays",
+          "paper"
+        ],
+        "notNear": [
+          "ship",
+          "farm",
+          "farms",
+          "ground",
+          "floor",
+          "station",
+          "path",
+          "paths"
+        ],
+        "notNext": [
+          "rainy days",
+          "sunny days",
+          "the first day",
+          "the last day",
+          "the same day",
+          "an average day",
+          "a typical day",
+          "a rainy day",
+          "a hot",
+          "a cold",
+          "the bus",
+          "the subway",
+          "the train",
+          "a train"
+        ],
+        "earlier": [
+          "do",
+          "did",
+          "does"
+        ],
+        "sentence": [
+          "what",
+          "how",
+          "when",
+          "where",
+          "why"
+        ],
+        "notEarlier": [
+          "done",
+          "doing"
+        ]
+      },
+      {
+        "is": [
+          "working",
+          "worked",
+          "works"
+        ],
+        "notBefore": [
+          ":det",
+          "any",
+          "published",
+          "more",
+          "much",
+          "recent",
+          "earlier",
+          "previous",
+          "after",
+          "latest",
+          "turbine",
+          "freelance",
+          "popular",
+          "important",
+          "most",
+          "of"
+        ],
+        "notAfter": [
+          "time",
+          "monday",
+          "tuesday",
+          "wednesday",
+          "thursday",
+          "friday",
+          "saturday",
+          "sunday",
+          "mondays",
+          "tuesdays",
+          "wednesdays",
+          "thursdays",
+          "fridays",
+          "saturdays",
+          "sundays",
+          "stage",
+          "display",
+          "nights",
+          "days",
+          "weekends",
+          "weekdays",
+          "paper"
+        ],
+        "near": [
+          "project",
+          "projects",
+          "model",
+          "models",
+          "plan",
+          "plans"
+        ],
+        "notNear": [
+          "floor",
+          "station",
+          "path",
+          "paths"
+        ],
+        "notNext": [
+          "rainy days",
+          "sunny days",
+          "the first day",
+          "the last day",
+          "the same day",
+          "an average day",
+          "a typical day",
+          "a rainy day",
+          "a hot",
+          "a cold",
+          "the bus",
+          "the subway",
+          "the train",
+          "a train"
+        ]
+      },
+      {
+        "is": [
+          "work"
+        ],
         "notBefore": [
           ":det",
           "any",
@@ -189,7 +545,211 @@
           "a train"
         ],
         "notEarlier": [
-          "done"
+          "do",
+          "did",
+          "does",
+          "doing",
+          "done",
+          "don't",
+          "didn't",
+          "doesn't"
+        ]
+      },
+      {
+        "is": [
+          "work"
+        ],
+        "notBefore": [
+          ":det",
+          "any",
+          "published",
+          "more",
+          "much",
+          "recent",
+          "earlier",
+          "previous",
+          "after",
+          "latest",
+          "turbine",
+          "freelance",
+          "popular",
+          "important",
+          "most",
+          "of"
+        ],
+        "notAfter": [
+          "time",
+          "monday",
+          "tuesday",
+          "wednesday",
+          "thursday",
+          "friday",
+          "saturday",
+          "sunday",
+          "mondays",
+          "tuesdays",
+          "wednesdays",
+          "thursdays",
+          "fridays",
+          "saturdays",
+          "sundays",
+          "stage",
+          "display",
+          "nights",
+          "days",
+          "weekends",
+          "weekdays",
+          "paper"
+        ],
+        "near": [
+          "project",
+          "projects",
+          "model",
+          "models",
+          "plan",
+          "plans"
+        ],
+        "notNear": [
+          "floor",
+          "station",
+          "path",
+          "paths"
+        ],
+        "notNext": [
+          "rainy days",
+          "sunny days",
+          "the first day",
+          "the last day",
+          "the same day",
+          "an average day",
+          "a typical day",
+          "a rainy day",
+          "a hot",
+          "a cold",
+          "the bus",
+          "the subway",
+          "the train",
+          "a train"
+        ],
+        "before": [
+          "i",
+          "you",
+          "we",
+          "they",
+          "he",
+          "she",
+          "it",
+          "not",
+          "to",
+          "people",
+          "ever",
+          "always",
+          "also",
+          "still",
+          "never",
+          "usually",
+          "who",
+          "and",
+          "will",
+          "can",
+          "could",
+          "would",
+          "should",
+          ":name",
+          ":plural"
+        ]
+      },
+      {
+        "is": [
+          "work"
+        ],
+        "notBefore": [
+          ":det",
+          "any",
+          "published",
+          "more",
+          "much",
+          "recent",
+          "earlier",
+          "previous",
+          "after",
+          "latest",
+          "turbine",
+          "freelance",
+          "popular",
+          "important",
+          "most",
+          "of"
+        ],
+        "notAfter": [
+          "time",
+          "monday",
+          "tuesday",
+          "wednesday",
+          "thursday",
+          "friday",
+          "saturday",
+          "sunday",
+          "mondays",
+          "tuesdays",
+          "wednesdays",
+          "thursdays",
+          "fridays",
+          "saturdays",
+          "sundays",
+          "stage",
+          "display",
+          "nights",
+          "days",
+          "weekends",
+          "weekdays",
+          "paper"
+        ],
+        "near": [
+          "project",
+          "projects",
+          "model",
+          "models",
+          "plan",
+          "plans"
+        ],
+        "notNear": [
+          "floor",
+          "station",
+          "path",
+          "paths"
+        ],
+        "notNext": [
+          "rainy days",
+          "sunny days",
+          "the first day",
+          "the last day",
+          "the same day",
+          "an average day",
+          "a typical day",
+          "a rainy day",
+          "a hot",
+          "a cold",
+          "the bus",
+          "the subway",
+          "the train",
+          "a train"
+        ],
+        "earlier": [
+          "do",
+          "did",
+          "does"
+        ],
+        "sentence": [
+          "what",
+          "how",
+          "when",
+          "where",
+          "why"
+        ],
+        "notEarlier": [
+          "done",
+          "doing"
         ]
       }
     ]

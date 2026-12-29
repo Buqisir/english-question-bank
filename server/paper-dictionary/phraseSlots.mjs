@@ -452,6 +452,7 @@ const listed = (list, item, forms) => list.some(name => name === ':place' || nam
 function earlierWords(items, at) {
   const found = []
   const blank = i => { let start = i; while (items[start]?.word === '_' || (/^\d+$/u.test(items[start]?.word ?? '') && items[start - 1]?.word === '_')) start--; return start }
+  if (items[at] && blank(at) === at && !/^[\p{L}\p{N}]/u.test(items[at].word)) return found // When that's done, work on the next step
   let i = blank(at) < at ? blank(at) : at - 1
   for (let gone = 0; gone < 4 && i >= 0; gone++) {
     const start = blank(i)

@@ -1631,7 +1631,7 @@ import { createInsightsWorkerClient, shareInsightsClient } from '../server/paper
     ['blow-sb-away', ['The wind blew away the leaves.'], []],
     ['not-exactly', ['It is not exactly cheap.'], ['I am not exactly sure.', 'He does not exactly know why.']],
     ['so-called-phrase', ['His so called friends all left.', 'The so called expert was wrong.'], ['Snow peas are so called because of the frost on them.', 'The hill was so called after a queen.', 'I do not know why it is so called.']],
-    ['work-on-sth', ['She has to work on her spelling.', 'They worked on the plan all night.'], ['He has done useful work on eye care.', 'He has done __45__ work on eye care.', 'We need a lot of work on this road.']],
+    ['work-on-sth', ['She has to work on her spelling.', 'They worked on the plan all night.', 'When that’s done, work on the next step.', 'What do you work on every day?', 'How did the scientist work on it?', 'He did work on it.', 'I don’t want to work on this alone.'], ['They did great work on eye care.', 'She is doing careful work on old maps.', 'He has done useful work on eye care.', 'He has done __45__ work on eye care.', 'We need a lot of work on this road.']],
     ['call-for', ['They are calling for change.', 'The plan calls for more money.'], ['I am calling for information on the summer course.', 'She called for an appointment with the doctor.']],
     ['in-terms', ['In simple terms, it is a kind of fish.'], ['There are differences in terms for colour across languages.']],
     ['lie-in', ['The answer may lie in our habits.', 'I love to lie in until noon.'], ['She felt cold while lying in the machine.', 'He was lying in a small tent.']],
