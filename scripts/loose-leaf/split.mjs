@@ -127,11 +127,11 @@ export function splitPaper({ dir, manifest, objects, verify = true, pdfBehind = 
 }
 
 /** Binds the pages in an empty directory and compares every file with the sealed bundle, byte for byte. */
-export function verifyBound({ dir, manifest, catalog, objects }) {
-  const scratch = mkdtempSync(path.join(path.dirname(path.resolve(objects.directory)), 'loose-leaf-check-'))
+export function verifyBound({ dir, manifest, catalog, objects, workDir = path.dirname(path.resolve(objects.directory)), ...how }) {
+  const scratch = mkdtempSync(path.join(workDir, 'loose-leaf-check-'))
   try {
     const out = path.join(scratch, 'bundle')
-    const { manifest: bound } = bindPaper({ catalogBytes: catalogBytes(catalog), objects, out })
+    const { manifest: bound } = bindPaper({ catalogBytes: catalogBytes(catalog), objects, out, ...how })
     if (digestJson(bound) !== digestJson(manifest)) refuse('装回的封存清单和原来不同')
     const made = filesUnder(out)
     if (made.length !== manifest.files.length) refuse('装回的文件数和原来不同')

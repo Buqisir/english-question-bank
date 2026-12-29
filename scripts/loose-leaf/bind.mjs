@@ -17,6 +17,8 @@ import { Recompute, findAuthority } from './recompute.mjs'
 export const BINDER_VERSION = 'loose-leaf-binder-v1'
 export const tableDigest = digestJson({ version: table.OWNERSHIP_TABLE_VERSION, files: table.JSON_FILES, manifest: table.MANIFEST_FIELDS,
   kept: table.KEPT_FILES, split: table.SPLIT_RULES, recipes: table.RECIPES, aliases: table.GROUP_ID_ALIASES, crossGroup: table.CROSS_GROUP_REFERENCES, counted: table.COUNTED_LISTS })
+/** The binder and the table a catalog was made with, in one string. */
+export const LOOSE_LEAF_PROGRAM = `${BINDER_VERSION} ${table.OWNERSHIP_TABLE_VERSION} ${tableDigest}`
 
 function onlyKeys(value, required, optional, what) {
   if (!isObject(value)) refuse(`${what} 的格式不对`)
@@ -25,13 +27,14 @@ function onlyKeys(value, required, optional, what) {
   if (missing.length || extra.length) refuse(`${what} ${missing.length ? `缺 ${missing.join('、')}` : `多了 ${extra.join('、')}`}`)
 }
 
-export function readCatalog(bytes) {
+/** `anyTable` also reads a catalog made with another ownership table. Only the nightly comparison may ask for that. */
+export function readCatalog(bytes, { anyTable = false } = {}) {
   const catalog = parseExact(bytes, '目录')
   onlyKeys(catalog, ['schemaVersion', 'paperId', 'binderVersion', 'ownershipTable', 'authority', 'counts', 'fields', 'pages', 'files', 'bundleDigest'], ['replayReferencesAs', 'pdfBehind'], '目录')
   if (catalog.schemaVersion !== CATALOG_VERSION) refuse(`目录格式版本是 ${catalog.schemaVersion}，这里只认 ${CATALOG_VERSION}`)
   if (catalog.binderVersion !== BINDER_VERSION) refuse(`目录要的装订程序是 ${catalog.binderVersion}，这里是 ${BINDER_VERSION}`)
   onlyKeys(catalog.ownershipTable, ['version', 'sha256'], [], '目录的归属表版本')
-  if (catalog.ownershipTable.version !== table.OWNERSHIP_TABLE_VERSION || catalog.ownershipTable.sha256 !== tableDigest) refuse('目录要的归属表和现在的不是同一版')
+  if (!anyTable && (catalog.ownershipTable.version !== table.OWNERSHIP_TABLE_VERSION || catalog.ownershipTable.sha256 !== tableDigest)) refuse('目录要的归属表和现在的不是同一版')
   if (Object.hasOwn(catalog, 'pdfBehind') && catalog.pdfBehind !== true) refuse('目录的 pdfBehind 只能写 true')
   // Only the first producer left its version out, so no other one can stand in for it.
   if (Object.hasOwn(catalog, 'replayReferencesAs') && catalog.replayReferencesAs !== LEGACY_OCR_SOURCE_REFERENCES_PRODUCER_VERSION) refuse(`没写产出版本的范文文件只会是 ${LEGACY_OCR_SOURCE_REFERENCES_PRODUCER_VERSION} 出的，目录写的是 ${catalog.replayReferencesAs}`)
@@ -173,8 +176,8 @@ export const printsThisText = (products, now) => products.inputDigest === now.in
  * Binds into `out`, which must not exist. `mint` works out the digests for a new catalog instead of
  * comparing them; the caller gets that catalog back and has to choose to use it.
  */
-export function bindPaper({ catalogBytes, objects, out, supplied = null, mint = false }) {
-  const catalog = readCatalog(catalogBytes)
+export function bindPaper({ catalogBytes, objects, out, supplied = null, mint = false, anyTable = false }) {
+  const catalog = readCatalog(catalogBytes, { anyTable })
   if (existsSync(out)) refuse(`${out} 已经存在`)
   const authority = findAuthority(catalog.authority)
   const pages = readPages(catalog, objects, supplied)

@@ -16,6 +16,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { acquirePruneLock, pruneFilesRoot } from '../server/import-review/importOpsPrune.mjs'
 import { compressLegacyListeningRules } from '../server/import-review/reviewFileCompression.mjs'
+import { looseLeafBlobRoots } from './loose-leaf/ledger.mjs'
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const args = new Set(process.argv.slice(2))
@@ -41,6 +42,8 @@ if (apply) {
 }
 let exitCode = 0
 try {
+  // Pages of loose-leaf papers are named only by their own ledger (BUB-759). A lost ledger stops the run.
+  options.mainDbPaths.push(...looseLeafBlobRoots(options))
   const freeBefore = free()
   const lines = []
   const summary = compressLegacyListeningRules({ ...options, apply,

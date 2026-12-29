@@ -1,20 +1,17 @@
 // Loose-leaf papers on invented sealed bundles (BUB-756): split, bind, edit one page, and refuse what is wrong.
 // Real papers are checked with cli.mjs; they are not kept in the repository.
 import { deepStrictEqual, doesNotMatch, equal, ok, throws } from 'node:assert/strict'
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import test, { after, before } from 'node:test'
 import { capturePaper } from '../../test-fixtures/paper-import/repair-whole-v1/fixture.mjs'
 import { workshop } from '../../test-fixtures/paper-import/repair-whole-v1/run.mjs'
-import { reviewFixtureManifest } from '../lib/reviewPublicationFixture.mjs'
-import { reviewBundleDigest } from '../../server/import-review/importReviewStore.mjs'
-import { buildNck1ReviewProjection, reviewBundleFilePaths } from '../../server/import-review/revisionProjection.mjs'
-import { productInputDigest } from '../../server/paper-import/frozenProducts.mjs'
-import { nck1OcrEvidenceDigest, nck1OcrSourceSetDigest } from '../../server/paper-import/nck1OcrSourceEvidence.mjs'
+import { sealPaperBundle } from '../../test-fixtures/loose-leaf/sealed.mjs'
 import { LEGACY_OCR_SOURCE_REFERENCES_PRODUCER_VERSION, OCR_SOURCE_REFERENCES_PRODUCER_VERSION } from '../../server/paper-import/sourceReferenceSemantics.mjs'
+import { reviewBundleDigest } from '../../server/import-review/importReviewStore.mjs'
 import { canonicalAuthorityReferences } from '../../shared/paper-canonical/authority.mjs'
-import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
+import { sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { Assembler, bindPaper, catalogBytes, printsThisText } from './bind.mjs'
 import { mintCatalog, openPage, withPage } from './edit.mjs'
 import { JSON_FILES, MANIFEST_FIELDS, RECIPES, SPLIT_RULES, parseFields } from './ownership-table.mjs'
@@ -31,48 +28,7 @@ const shop = workshop()
 const root = mkdtempSync(path.join(tmpdir(), 'loose-leaf-'))
 const objects = new ObjectStore(path.join(root, 'objects'))
 const read = file => JSON.parse(readFileSync(file))
-/** Seals an invented paper in the present format, with one OCR correction in each of two groups. */
-async function sealed(name, captured, options) {
-  const { directory: workspace } = await shop.seal(name, captured, options)
-  const directory = path.join(root, `sealed-${name}`)
-  cpSync(workspace, directory, { recursive: true })
-  const at = file => path.join(directory, file)
-  const { materialization } = captured, { documents } = read(at('universal-source-manifest.json'))
-  const write = (file, value) => writeFileSync(at(file), JSON.stringify(value, null, 2))
-  const typeset = () => write(PRODUCTS, { ...read(at(PRODUCTS)), inputDigest: productInputDigest(directory, reviewBundleFilePaths(directory)) })
-  const project = () => buildNck1ReviewProjection(directory, { requireAnalyses: true })
-  const { producerVersion: _named, ...unnamed } = read(at(REFERENCES))
-  if (options?.oldReferences) write(REFERENCES, { ...unnamed, producerVersion: LEGACY_OCR_SOURCE_REFERENCES_PRODUCER_VERSION })
-  // The fixture calls the meaning of a wrong option by a name that no real lecture has.
-  const cloze = read(at('analysis-cloze.json'))
-  for (const blank of Object.values(cloze.blanks)) for (const entry of blank.distractorGlosses) { entry.meaning ??= entry.gloss; delete entry.gloss }
-  write('analysis-cloze.json', cloze)
-  typeset()
-  const before = project()
-  const items = new Map(read(at('materialization/nck1-ocr-source-confirmation-v1.json')).documents.flatMap(({ documentId, pages }) =>
-    pages.flatMap(({ page, orderedItems }) => orderedItems.map(({ itemId, text }) => [text, { itemId, place: { documentId, page } }]))))
-  const entries = materialization.groups.filter(({ slotId }) => ['reading.b', 'reading.c'].includes(slotId)).map(({ groupId }) => {
-    const group = materialization.groups.findIndex(entry => entry.groupId === groupId)
-    const textAt = block => materialization.groups[group].blocks[block].content?.[0]?.text
-    const block = materialization.groups[group].blocks.findIndex((_entry, index) => items.has(textAt(index)))
-    return { category: 'ocr_misrecognition', before: 'misread', after: textAt(block), reason: 'fixture', ocrItemId: items.get(textAt(block)).itemId,
-      sourceLocator: items.get(textAt(block)).place, materializationTarget: { jsonPointer: `/groups/${group}/blocks/${block}/content/0/text` } }
-  })
-  equal(entries.length, 2)
-  const evidence = read(at('materialization/nck1-ocr-source-evidence-v1.json'))
-  write(REPORT, { schemaVersion: 'agent-ocr-correction-report-v2', paperId: before.paperId, sourceDigest: before.sourceDigest, candidateDigest: before.candidateDigest,
-    ocrConfirmationId: 'ocr-confirmation-fixture', ocrRevisionId: 'rev-fixture', originalSourceSetDigest: nck1OcrSourceSetDigest(documents), ocrEvidenceDigest: nck1OcrEvidenceDigest(evidence), entries })
-  typeset()
-  const projection = project()
-  if (options?.oldReferences) { write(REFERENCES, unnamed); typeset() }
-  const { bundleDigest: _, ...fields } = reviewFixtureManifest(directory, projection)
-  const manifest = { ...fields, schemaVersion: 'web-import-review-bundle-v3',
-    ocrCorrectionReportVersion: projection.ocrCorrectionReport.schemaVersion, ocrCorrectionReportDigest: digestJson(projection.ocrCorrectionReport) }
-  // Only what the manifest lists is sealed; the workspace also holds what the tools left behind.
-  const bundle = path.join(root, `bundle-${name}`)
-  for (const file of manifest.files) { mkdirSync(path.dirname(path.join(bundle, file.path)), { recursive: true }); cpSync(at(file.path), path.join(bundle, file.path)) }
-  return { directory: bundle, manifest: { ...manifest, bundleDigest: reviewBundleDigest(manifest) } }
-}
+const sealed = (...paper) => sealPaperBundle({ shop, root }, ...paper)
 const group = (catalog, slug) => `group ${catalog.pages.find(({ key }) => key.endsWith(`:${slug}`)).key}`
 let runs = 0
 const outside = () => path.join(root, `out-${runs += 1}`)

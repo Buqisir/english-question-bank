@@ -890,6 +890,9 @@ verifiers test historical libraries and do not require a live Orb controller.
 | `import-pipeline/timing-report.test.mjs` | 捕获导题耗时报告遇到旧回执或半行日志就报错 |
 | `import-pipeline/publish-queue.test.mjs` | 捕获排队命令放进录音没念的句子还印着的卷，或发后几项没做成、搜法还没写好也勾掉（BUB-755） |
 | `publishQueue.test.mjs` | 捕获发卷队列把没弄清结果的卷重发，连着失败、弄没进程或内存超限后还接着发，或在备份、部署、判义写库时照发（BUB-755） |
+| `loose-leaf/loose-leaf.test.mjs` | 捕获整包拆成活页再装回时，改了、丢了或挪错了内容却没拦下（BUB-756） |
+| `loose-leaf/frozen.test.mjs` | 捕获导题或装订代码改了以后，已经存在服务器上的活页读不了，或同一份卷拆出不同的页（BUB-759）。红了别重新冻结样卷 |
+| `loose-leaf/background.test.mjs` | 捕获后台拆活页时，每日清理删掉活页要用的内容，小库丢了还照删；装回对不上却不推手机，或在发卷、部署、备份时照跑（BUB-759） |
 | `paper-dictionary/dict-update/verify.mjs` | 捕获词典增量更新把旧标注挂到错的位置、漏卷，或改动了没变的词条 |
 | `verify-python-units.mjs` | 捕获语音识别占位锁、卷库去重、近邻判义按词形停用这三组 Python 单测退化（verify-ci 只跑 Node 文件，由它代跑） |
 | `import-pipeline/verify-national-format.mjs` | 捕获全国卷新旧题型（完形 20 空 × 阅读篇数）认错格式，或没见过的组合不报错 |

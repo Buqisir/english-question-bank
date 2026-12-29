@@ -1,0 +1,787 @@
+{
+  "schemaVersion": "grammar-fill-analysis-v2",
+  "paperId": "paper-synthetic-repair-whole",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-synthetic-repair-whole:grammar-fill"
+  ],
+  "groups": {
+    "group:paper-synthetic-repair-whole:grammar-fill": {
+      "overview": "Grammar fill analysis",
+      "fullTranslationZh": "用于验证教学标注的合成译文。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence:group:paper-synthetic-repair-whole:grammar-fill",
+          "paragraphId": "block:paper-synthetic-repair-whole:grammar-fill:1",
+          "sourceText": "The grammar-fill source text helps: __56__ (learn) and __57__ and __58__ (learn) and __59__ and __60__ (learn) and __61__ and __62__ (learn) and __63__ and __64__ (learn) and __65__.",
+          "displayText": "The grammar-fill source text helps: Learning and quick ly and on and the and Path and and and shared and a and kind and note.",
+          "relatedQuestionIds": [
+            "question:paper-synthetic-repair-whole:56",
+            "question:paper-synthetic-repair-whole:57",
+            "question:paper-synthetic-repair-whole:58",
+            "question:paper-synthetic-repair-whole:59",
+            "question:paper-synthetic-repair-whole:60",
+            "question:paper-synthetic-repair-whole:61",
+            "question:paper-synthetic-repair-whole:62",
+            "question:paper-synthetic-repair-whole:63",
+            "question:paper-synthetic-repair-whole:64",
+            "question:paper-synthetic-repair-whole:65"
+          ],
+          "translationZh": "用于验证教学标注的合成译文。",
+          "analysisZh": "合成夹具用于验证长难句结构关系。",
+          "underlineRanges": [
+            {
+              "start": 36,
+              "end": 44,
+              "quote": "Learning"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source:group:paper-synthetic-repair-whole:grammar-fill",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation:group:paper-synthetic-repair-whole:grammar-fill",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "translation-paragraph:group:paper-synthetic-repair-whole:grammar-fill",
+              "sourceParagraphIds": [
+                "block:paper-synthetic-repair-whole:grammar-fill:1"
+              ],
+              "start": 0,
+              "end": 14,
+              "quote": "用于验证教学标注的合成译文。"
+            }
+          ]
+        },
+        "completedSourceTexts": [
+          {
+            "textId": "completed:blank:paper-synthetic-repair-whole:56",
+            "paragraphId": "block:paper-synthetic-repair-whole:grammar-fill:1",
+            "text": "The grammar-fill source text helps: Learning and quick ly and on and the and Path and and and shared and a and kind and note."
+          }
+        ],
+        "annotations": [
+          {
+            "annotationId": "evidence:question:paper-synthetic-repair-whole:56",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-synthetic-repair-whole:56"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-synthetic-repair-whole:grammar-fill",
+                "paragraphId": "block:paper-synthetic-repair-whole:grammar-fill:1",
+                "start": 36,
+                "end": 42,
+                "quote": "__56__"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-synthetic-repair-whole:grammar-fill",
+                "paragraphId": "translation-paragraph:group:paper-synthetic-repair-whole:grammar-fill",
+                "start": 0,
+                "end": 14,
+                "quote": "用于验证教学标注的合成译文。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-synthetic-repair-whole:57",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-synthetic-repair-whole:57"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-synthetic-repair-whole:grammar-fill",
+                "paragraphId": "block:paper-synthetic-repair-whole:grammar-fill:1",
+                "start": 55,
+                "end": 61,
+                "quote": "__57__"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-synthetic-repair-whole:grammar-fill",
+                "paragraphId": "translation-paragraph:group:paper-synthetic-repair-whole:grammar-fill",
+                "start": 0,
+                "end": 14,
+                "quote": "用于验证教学标注的合成译文。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-synthetic-repair-whole:58",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-synthetic-repair-whole:58"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-synthetic-repair-whole:grammar-fill",
+                "paragraphId": "block:paper-synthetic-repair-whole:grammar-fill:1",
+                "start": 66,
+                "end": 72,
+                "quote": "__58__"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-synthetic-repair-whole:grammar-fill",
+                "paragraphId": "translation-paragraph:group:paper-synthetic-repair-whole:grammar-fill",
+                "start": 0,
+                "end": 14,
+                "quote": "用于验证教学标注的合成译文。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-synthetic-repair-whole:59",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-synthetic-repair-whole:59"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-synthetic-repair-whole:grammar-fill",
+                "paragraphId": "block:paper-synthetic-repair-whole:grammar-fill:1",
+                "start": 85,
+                "end": 91,
+                "quote": "__59__"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-synthetic-repair-whole:grammar-fill",
+                "paragraphId": "translation-paragraph:group:paper-synthetic-repair-whole:grammar-fill",
+                "start": 0,
+                "end": 14,
+                "quote": "用于验证教学标注的合成译文。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-synthetic-repair-whole:60",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-synthetic-repair-whole:60"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-synthetic-repair-whole:grammar-fill",
+                "paragraphId": "block:paper-synthetic-repair-whole:grammar-fill:1",
+                "start": 96,
+                "end": 102,
+                "quote": "__60__"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-synthetic-repair-whole:grammar-fill",
+                "paragraphId": "translation-paragraph:group:paper-synthetic-repair-whole:grammar-fill",
+                "start": 0,
+                "end": 14,
+                "quote": "用于验证教学标注的合成译文。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-synthetic-repair-whole:61",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-synthetic-repair-whole:61"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-synthetic-repair-whole:grammar-fill",
+                "paragraphId": "block:paper-synthetic-repair-whole:grammar-fill:1",
+                "start": 115,
+                "end": 121,
+                "quote": "__61__"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-synthetic-repair-whole:grammar-fill",
+                "paragraphId": "translation-paragraph:group:paper-synthetic-repair-whole:grammar-fill",
+                "start": 0,
+                "end": 14,
+                "quote": "用于验证教学标注的合成译文。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-synthetic-repair-whole:62",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-synthetic-repair-whole:62"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-synthetic-repair-whole:grammar-fill",
+                "paragraphId": "block:paper-synthetic-repair-whole:grammar-fill:1",
+                "start": 126,
+                "end": 132,
+                "quote": "__62__"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-synthetic-repair-whole:grammar-fill",
+                "paragraphId": "translation-paragraph:group:paper-synthetic-repair-whole:grammar-fill",
+                "start": 0,
+                "end": 14,
+                "quote": "用于验证教学标注的合成译文。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-synthetic-repair-whole:63",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-synthetic-repair-whole:63"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-synthetic-repair-whole:grammar-fill",
+                "paragraphId": "block:paper-synthetic-repair-whole:grammar-fill:1",
+                "start": 145,
+                "end": 151,
+                "quote": "__63__"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-synthetic-repair-whole:grammar-fill",
+                "paragraphId": "translation-paragraph:group:paper-synthetic-repair-whole:grammar-fill",
+                "start": 0,
+                "end": 14,
+                "quote": "用于验证教学标注的合成译文。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-synthetic-repair-whole:64",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-synthetic-repair-whole:64"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-synthetic-repair-whole:grammar-fill",
+                "paragraphId": "block:paper-synthetic-repair-whole:grammar-fill:1",
+                "start": 156,
+                "end": 162,
+                "quote": "__64__"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-synthetic-repair-whole:grammar-fill",
+                "paragraphId": "translation-paragraph:group:paper-synthetic-repair-whole:grammar-fill",
+                "start": 0,
+                "end": 14,
+                "quote": "用于验证教学标注的合成译文。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-synthetic-repair-whole:65",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-synthetic-repair-whole:65"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-synthetic-repair-whole:grammar-fill",
+                "paragraphId": "block:paper-synthetic-repair-whole:grammar-fill:1",
+                "start": 175,
+                "end": 181,
+                "quote": "__65__"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-synthetic-repair-whole:grammar-fill",
+                "paragraphId": "translation-paragraph:group:paper-synthetic-repair-whole:grammar-fill",
+                "start": 0,
+                "end": 14,
+                "quote": "用于验证教学标注的合成译文。"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-synthetic-repair-whole:56",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-synthetic-repair-whole:56"
+            ],
+            "blankId": "blank:paper-synthetic-repair-whole:56",
+            "sourceRanges": [
+              {
+                "textId": "completed:blank:paper-synthetic-repair-whole:56",
+                "paragraphId": "block:paper-synthetic-repair-whole:grammar-fill:1",
+                "start": 36,
+                "end": 44,
+                "quote": "Learning"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-synthetic-repair-whole:grammar-fill",
+                "paragraphId": "translation-paragraph:group:paper-synthetic-repair-whole:grammar-fill",
+                "start": 0,
+                "end": 14,
+                "quote": "用于验证教学标注的合成译文。"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-synthetic-repair-whole:57",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-synthetic-repair-whole:57"
+            ],
+            "blankId": "blank:paper-synthetic-repair-whole:57",
+            "sourceRanges": [
+              {
+                "textId": "completed:blank:paper-synthetic-repair-whole:56",
+                "paragraphId": "block:paper-synthetic-repair-whole:grammar-fill:1",
+                "start": 49,
+                "end": 57,
+                "quote": "quick ly"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-synthetic-repair-whole:grammar-fill",
+                "paragraphId": "translation-paragraph:group:paper-synthetic-repair-whole:grammar-fill",
+                "start": 0,
+                "end": 14,
+                "quote": "用于验证教学标注的合成译文。"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-synthetic-repair-whole:58",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-synthetic-repair-whole:58"
+            ],
+            "blankId": "blank:paper-synthetic-repair-whole:58",
+            "sourceRanges": [
+              {
+                "textId": "completed:blank:paper-synthetic-repair-whole:56",
+                "paragraphId": "block:paper-synthetic-repair-whole:grammar-fill:1",
+                "start": 62,
+                "end": 64,
+                "quote": "on"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-synthetic-repair-whole:grammar-fill",
+                "paragraphId": "translation-paragraph:group:paper-synthetic-repair-whole:grammar-fill",
+                "start": 0,
+                "end": 14,
+                "quote": "用于验证教学标注的合成译文。"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-synthetic-repair-whole:59",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-synthetic-repair-whole:59"
+            ],
+            "blankId": "blank:paper-synthetic-repair-whole:59",
+            "sourceRanges": [
+              {
+                "textId": "completed:blank:paper-synthetic-repair-whole:56",
+                "paragraphId": "block:paper-synthetic-repair-whole:grammar-fill:1",
+                "start": 69,
+                "end": 72,
+                "quote": "the"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-synthetic-repair-whole:grammar-fill",
+                "paragraphId": "translation-paragraph:group:paper-synthetic-repair-whole:grammar-fill",
+                "start": 0,
+                "end": 14,
+                "quote": "用于验证教学标注的合成译文。"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-synthetic-repair-whole:60",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-synthetic-repair-whole:60"
+            ],
+            "blankId": "blank:paper-synthetic-repair-whole:60",
+            "sourceRanges": [
+              {
+                "textId": "completed:blank:paper-synthetic-repair-whole:56",
+                "paragraphId": "block:paper-synthetic-repair-whole:grammar-fill:1",
+                "start": 77,
+                "end": 81,
+                "quote": "Path"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-synthetic-repair-whole:grammar-fill",
+                "paragraphId": "translation-paragraph:group:paper-synthetic-repair-whole:grammar-fill",
+                "start": 0,
+                "end": 14,
+                "quote": "用于验证教学标注的合成译文。"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-synthetic-repair-whole:61",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-synthetic-repair-whole:61"
+            ],
+            "blankId": "blank:paper-synthetic-repair-whole:61",
+            "sourceRanges": [
+              {
+                "textId": "completed:blank:paper-synthetic-repair-whole:56",
+                "paragraphId": "block:paper-synthetic-repair-whole:grammar-fill:1",
+                "start": 86,
+                "end": 89,
+                "quote": "and"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-synthetic-repair-whole:grammar-fill",
+                "paragraphId": "translation-paragraph:group:paper-synthetic-repair-whole:grammar-fill",
+                "start": 0,
+                "end": 14,
+                "quote": "用于验证教学标注的合成译文。"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-synthetic-repair-whole:62",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-synthetic-repair-whole:62"
+            ],
+            "blankId": "blank:paper-synthetic-repair-whole:62",
+            "sourceRanges": [
+              {
+                "textId": "completed:blank:paper-synthetic-repair-whole:56",
+                "paragraphId": "block:paper-synthetic-repair-whole:grammar-fill:1",
+                "start": 94,
+                "end": 100,
+                "quote": "shared"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-synthetic-repair-whole:grammar-fill",
+                "paragraphId": "translation-paragraph:group:paper-synthetic-repair-whole:grammar-fill",
+                "start": 0,
+                "end": 14,
+                "quote": "用于验证教学标注的合成译文。"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-synthetic-repair-whole:63",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-synthetic-repair-whole:63"
+            ],
+            "blankId": "blank:paper-synthetic-repair-whole:63",
+            "sourceRanges": [
+              {
+                "textId": "completed:blank:paper-synthetic-repair-whole:56",
+                "paragraphId": "block:paper-synthetic-repair-whole:grammar-fill:1",
+                "start": 105,
+                "end": 106,
+                "quote": "a"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-synthetic-repair-whole:grammar-fill",
+                "paragraphId": "translation-paragraph:group:paper-synthetic-repair-whole:grammar-fill",
+                "start": 0,
+                "end": 14,
+                "quote": "用于验证教学标注的合成译文。"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-synthetic-repair-whole:64",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-synthetic-repair-whole:64"
+            ],
+            "blankId": "blank:paper-synthetic-repair-whole:64",
+            "sourceRanges": [
+              {
+                "textId": "completed:blank:paper-synthetic-repair-whole:56",
+                "paragraphId": "block:paper-synthetic-repair-whole:grammar-fill:1",
+                "start": 111,
+                "end": 115,
+                "quote": "kind"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-synthetic-repair-whole:grammar-fill",
+                "paragraphId": "translation-paragraph:group:paper-synthetic-repair-whole:grammar-fill",
+                "start": 0,
+                "end": 14,
+                "quote": "用于验证教学标注的合成译文。"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-synthetic-repair-whole:65",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-synthetic-repair-whole:65"
+            ],
+            "blankId": "blank:paper-synthetic-repair-whole:65",
+            "sourceRanges": [
+              {
+                "textId": "completed:blank:paper-synthetic-repair-whole:56",
+                "paragraphId": "block:paper-synthetic-repair-whole:grammar-fill:1",
+                "start": 120,
+                "end": 124,
+                "quote": "note"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-synthetic-repair-whole:grammar-fill",
+                "paragraphId": "translation-paragraph:group:paper-synthetic-repair-whole:grammar-fill",
+                "start": 0,
+                "end": 14,
+                "quote": "用于验证教学标注的合成译文。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure:group:paper-synthetic-repair-whole:grammar-fill",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-synthetic-repair-whole:56",
+              "question:paper-synthetic-repair-whole:57",
+              "question:paper-synthetic-repair-whole:58",
+              "question:paper-synthetic-repair-whole:59",
+              "question:paper-synthetic-repair-whole:60",
+              "question:paper-synthetic-repair-whole:61",
+              "question:paper-synthetic-repair-whole:62",
+              "question:paper-synthetic-repair-whole:63",
+              "question:paper-synthetic-repair-whole:64",
+              "question:paper-synthetic-repair-whole:65"
+            ],
+            "selectedSentenceId": "sentence:group:paper-synthetic-repair-whole:grammar-fill",
+            "sourceRanges": [
+              {
+                "textId": "completed:blank:paper-synthetic-repair-whole:56",
+                "paragraphId": "block:paper-synthetic-repair-whole:grammar-fill:1",
+                "start": 0,
+                "end": 125,
+                "quote": "The grammar-fill source text helps: Learning and quick ly and on and the and Path and and and shared and a and kind and note."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-synthetic-repair-whole:grammar-fill",
+                "paragraphId": "translation-paragraph:group:paper-synthetic-repair-whole:grammar-fill",
+                "start": 0,
+                "end": 14,
+                "quote": "用于验证教学标注的合成译文。"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "blanks": {
+    "question:paper-synthetic-repair-whole:56": {
+      "blankId": "blank:paper-synthetic-repair-whole:56",
+      "blankNo": 56,
+      "blankType": "given",
+      "hint": "learn",
+      "facetKey": "grammar-fill.given.verb.finite",
+      "role": null,
+      "answer": "Learning",
+      "reason": "The sentence structure determines the form.",
+      "evidence": [
+        {
+          "type": "clause-frame",
+          "signalText": "grammar-fill source text"
+        }
+      ]
+    },
+    "question:paper-synthetic-repair-whole:57": {
+      "blankId": "blank:paper-synthetic-repair-whole:57",
+      "blankNo": 57,
+      "blankType": "no-hint",
+      "hint": null,
+      "facetKey": "grammar-fill.no-hint.article",
+      "role": null,
+      "answer": "quick ly",
+      "reason": "The sentence structure determines the form.",
+      "evidence": [
+        {
+          "type": "clause-frame",
+          "signalText": "grammar-fill source text"
+        }
+      ],
+      "similarityProfile": {
+        "route": "the-anaphoric",
+        "features": []
+      }
+    },
+    "question:paper-synthetic-repair-whole:58": {
+      "blankId": "blank:paper-synthetic-repair-whole:58",
+      "blankNo": 58,
+      "blankType": "given",
+      "hint": "learn",
+      "facetKey": "grammar-fill.given.conversion.verb-to-noun",
+      "role": null,
+      "answer": "on",
+      "reason": "The sentence structure determines the form.",
+      "evidence": [
+        {
+          "type": "clause-frame",
+          "signalText": "grammar-fill source text"
+        }
+      ],
+      "similarityProfile": {
+        "route": "derived-noun",
+        "features": []
+      }
+    },
+    "question:paper-synthetic-repair-whole:59": {
+      "blankId": "blank:paper-synthetic-repair-whole:59",
+      "blankNo": 59,
+      "blankType": "no-hint",
+      "hint": null,
+      "facetKey": "grammar-fill.no-hint.article",
+      "role": null,
+      "answer": "the",
+      "reason": "The sentence structure determines the form.",
+      "evidence": [
+        {
+          "type": "clause-frame",
+          "signalText": "grammar-fill source text"
+        }
+      ]
+    },
+    "question:paper-synthetic-repair-whole:60": {
+      "blankId": "blank:paper-synthetic-repair-whole:60",
+      "blankNo": 60,
+      "blankType": "given",
+      "hint": "learn",
+      "facetKey": "grammar-fill.given.conversion.verb-to-noun",
+      "role": null,
+      "answer": "Path",
+      "reason": "The sentence structure determines the form.",
+      "evidence": [
+        {
+          "type": "clause-frame",
+          "signalText": "grammar-fill source text"
+        }
+      ]
+    },
+    "question:paper-synthetic-repair-whole:61": {
+      "blankId": "blank:paper-synthetic-repair-whole:61",
+      "blankNo": 61,
+      "blankType": "no-hint",
+      "hint": null,
+      "facetKey": "grammar-fill.no-hint.article",
+      "role": null,
+      "answer": "and",
+      "reason": "The sentence structure determines the form.",
+      "evidence": [
+        {
+          "type": "clause-frame",
+          "signalText": "grammar-fill source text"
+        }
+      ]
+    },
+    "question:paper-synthetic-repair-whole:62": {
+      "blankId": "blank:paper-synthetic-repair-whole:62",
+      "blankNo": 62,
+      "blankType": "given",
+      "hint": "learn",
+      "facetKey": "grammar-fill.given.conversion.verb-to-noun",
+      "role": null,
+      "answer": "shared",
+      "reason": "The sentence structure determines the form.",
+      "evidence": [
+        {
+          "type": "clause-frame",
+          "signalText": "grammar-fill source text"
+        }
+      ]
+    },
+    "question:paper-synthetic-repair-whole:63": {
+      "blankId": "blank:paper-synthetic-repair-whole:63",
+      "blankNo": 63,
+      "blankType": "no-hint",
+      "hint": null,
+      "facetKey": "grammar-fill.no-hint.article",
+      "role": null,
+      "answer": "a",
+      "reason": "The sentence structure determines the form.",
+      "evidence": [
+        {
+          "type": "clause-frame",
+          "signalText": "grammar-fill source text"
+        }
+      ]
+    },
+    "question:paper-synthetic-repair-whole:64": {
+      "blankId": "blank:paper-synthetic-repair-whole:64",
+      "blankNo": 64,
+      "blankType": "given",
+      "hint": "learn",
+      "facetKey": "grammar-fill.given.conversion.verb-to-noun",
+      "role": null,
+      "answer": "kind",
+      "reason": "The sentence structure determines the form.",
+      "evidence": [
+        {
+          "type": "clause-frame",
+          "signalText": "grammar-fill source text"
+        }
+      ]
+    },
+    "question:paper-synthetic-repair-whole:65": {
+      "blankId": "blank:paper-synthetic-repair-whole:65",
+      "blankNo": 65,
+      "blankType": "no-hint",
+      "hint": null,
+      "facetKey": "grammar-fill.no-hint.article",
+      "role": null,
+      "answer": "note",
+      "reason": "The sentence structure determines the form.",
+      "evidence": [
+        {
+          "type": "clause-frame",
+          "signalText": "grammar-fill source text"
+        }
+      ]
+    }
+  }
+}

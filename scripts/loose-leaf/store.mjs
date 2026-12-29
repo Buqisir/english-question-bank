@@ -37,3 +37,10 @@ export class ObjectStore {
     return bytes
   }
 }
+
+/** The same pages where the server keeps them, among its published blobs. Reading only: they are put there by the blob store itself. */
+export class PublishedPages extends ObjectStore {
+  file(digest) { return path.join(this.directory, 'eqb-blobs/v1/sha256', path.basename(super.file(digest))) }
+
+  put() { refuse('比对的时候不写页') }
+}

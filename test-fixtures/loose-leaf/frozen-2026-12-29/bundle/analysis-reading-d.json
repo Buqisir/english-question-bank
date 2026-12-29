@@ -1,0 +1,380 @@
+{
+  "schemaVersion": "reading-choice-analysis-v1",
+  "paperId": "paper-synthetic-repair-whole",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-synthetic-repair-whole:reading-d"
+  ],
+  "groups": {
+    "group:paper-synthetic-repair-whole:reading-d": {
+      "overview": "Reading D analysis",
+      "fullTranslationZh": "用于验证教学标注的合成译文。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence:group:paper-synthetic-repair-whole:reading-d",
+          "paragraphId": "block:paper-synthetic-repair-whole:reading-d:1",
+          "sourceText": "最佳选项。Scientists tested a simple tool that slowly cleans",
+          "displayText": "最佳选项。Scientists tested a simple tool that slowly cleans",
+          "relatedQuestionIds": [
+            "question:paper-synthetic-repair-whole:32",
+            "question:paper-synthetic-repair-whole:33",
+            "question:paper-synthetic-repair-whole:34",
+            "question:paper-synthetic-repair-whole:35"
+          ],
+          "translationZh": "用于验证教学标注的合成译文。",
+          "analysisZh": "合成夹具用于验证长难句结构关系。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 1,
+              "quote": "最"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source:group:paper-synthetic-repair-whole:reading-d",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation:group:paper-synthetic-repair-whole:reading-d",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "translation-paragraph:group:paper-synthetic-repair-whole:reading-d",
+              "sourceParagraphIds": [
+                "block:paper-synthetic-repair-whole:reading-d:1",
+                "block:paper-synthetic-repair-whole:reading-d:2",
+                "block:paper-synthetic-repair-whole:reading-d:3",
+                "block:paper-synthetic-repair-whole:reading-d:4",
+                "block:paper-synthetic-repair-whole:reading-d:5",
+                "block:paper-synthetic-repair-whole:reading-d:6"
+              ],
+              "start": 0,
+              "end": 14,
+              "quote": "用于验证教学标注的合成译文。"
+            }
+          ]
+        },
+        "completedSourceTexts": [],
+        "annotations": [
+          {
+            "annotationId": "evidence:question:paper-synthetic-repair-whole:32",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-synthetic-repair-whole:32"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-synthetic-repair-whole:reading-d",
+                "paragraphId": "block:paper-synthetic-repair-whole:reading-d:1",
+                "start": 0,
+                "end": 1,
+                "quote": "最"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-synthetic-repair-whole:reading-d",
+                "paragraphId": "translation-paragraph:group:paper-synthetic-repair-whole:reading-d",
+                "start": 0,
+                "end": 14,
+                "quote": "用于验证教学标注的合成译文。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-synthetic-repair-whole:33",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-synthetic-repair-whole:33"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-synthetic-repair-whole:reading-d",
+                "paragraphId": "block:paper-synthetic-repair-whole:reading-d:1",
+                "start": 0,
+                "end": 1,
+                "quote": "最"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-synthetic-repair-whole:reading-d",
+                "paragraphId": "translation-paragraph:group:paper-synthetic-repair-whole:reading-d",
+                "start": 0,
+                "end": 14,
+                "quote": "用于验证教学标注的合成译文。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-synthetic-repair-whole:34",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-synthetic-repair-whole:34"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-synthetic-repair-whole:reading-d",
+                "paragraphId": "block:paper-synthetic-repair-whole:reading-d:1",
+                "start": 0,
+                "end": 1,
+                "quote": "最"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-synthetic-repair-whole:reading-d",
+                "paragraphId": "translation-paragraph:group:paper-synthetic-repair-whole:reading-d",
+                "start": 0,
+                "end": 14,
+                "quote": "用于验证教学标注的合成译文。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-synthetic-repair-whole:35",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-synthetic-repair-whole:35"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-synthetic-repair-whole:reading-d",
+                "paragraphId": "block:paper-synthetic-repair-whole:reading-d:1",
+                "start": 0,
+                "end": 1,
+                "quote": "最"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-synthetic-repair-whole:reading-d",
+                "paragraphId": "translation-paragraph:group:paper-synthetic-repair-whole:reading-d",
+                "start": 0,
+                "end": 14,
+                "quote": "用于验证教学标注的合成译文。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure:group:paper-synthetic-repair-whole:reading-d",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-synthetic-repair-whole:32",
+              "question:paper-synthetic-repair-whole:33",
+              "question:paper-synthetic-repair-whole:34",
+              "question:paper-synthetic-repair-whole:35"
+            ],
+            "selectedSentenceId": "sentence:group:paper-synthetic-repair-whole:reading-d",
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-synthetic-repair-whole:reading-d",
+                "paragraphId": "block:paper-synthetic-repair-whole:reading-d:1",
+                "start": 0,
+                "end": 55,
+                "quote": "最佳选项。Scientists tested a simple tool that slowly cleans"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-synthetic-repair-whole:reading-d",
+                "paragraphId": "translation-paragraph:group:paper-synthetic-repair-whole:reading-d",
+                "start": 0,
+                "end": 14,
+                "quote": "用于验证教学标注的合成译文。"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-synthetic-repair-whole:32": {
+      "skill": {
+        "primary": "detail"
+      },
+      "questionFocus": "Locate the decisive detail.",
+      "stemTranslationZh": "题干翻译",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "选项 A",
+          "status": "wrong",
+          "trap": {
+            "explanation": "选项 A 与原文关键信息不符。"
+          }
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "选项 B",
+          "status": "wrong",
+          "trap": {
+            "explanation": "选项 B 与原文关键信息不符。"
+          }
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "选项 C",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-synthetic-repair-whole:reading-d:1",
+              "quote": "最佳选项。Scientists tested a simple tool that slowly cleans"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "选项 D",
+          "status": "wrong",
+          "trap": {
+            "explanation": "选项 D 与原文关键信息不符。"
+          }
+        }
+      ],
+      "locationParaphrases": []
+    },
+    "question:paper-synthetic-repair-whole:33": {
+      "skill": {
+        "primary": "detail"
+      },
+      "questionFocus": "Locate the decisive detail.",
+      "stemTranslationZh": "题干翻译",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "选项 A",
+          "status": "wrong",
+          "trap": {
+            "explanation": "选项 A 与原文关键信息不符。"
+          }
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "选项 B",
+          "status": "wrong",
+          "trap": {
+            "explanation": "选项 B 与原文关键信息不符。"
+          }
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "选项 C",
+          "status": "wrong",
+          "trap": {
+            "explanation": "选项 C 与原文关键信息不符。"
+          }
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "选项 D",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-synthetic-repair-whole:reading-d:1",
+              "quote": "最佳选项。Scientists tested a simple tool that slowly cleans"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": []
+    },
+    "question:paper-synthetic-repair-whole:34": {
+      "skill": {
+        "primary": "detail"
+      },
+      "questionFocus": "Locate the decisive detail.",
+      "stemTranslationZh": "题干翻译",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "选项 A",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-synthetic-repair-whole:reading-d:1",
+              "quote": "最佳选项。Scientists tested a simple tool that slowly cleans"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "选项 B",
+          "status": "wrong",
+          "trap": {
+            "explanation": "选项 B 与原文关键信息不符。"
+          }
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "选项 C",
+          "status": "wrong",
+          "trap": {
+            "explanation": "选项 C 与原文关键信息不符。"
+          }
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "选项 D",
+          "status": "wrong",
+          "trap": {
+            "explanation": "选项 D 与原文关键信息不符。"
+          }
+        }
+      ],
+      "locationParaphrases": []
+    },
+    "question:paper-synthetic-repair-whole:35": {
+      "skill": {
+        "primary": "detail"
+      },
+      "questionFocus": "Locate the decisive detail.",
+      "stemTranslationZh": "题干翻译",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "选项 A",
+          "status": "wrong",
+          "trap": {
+            "explanation": "选项 A 与原文关键信息不符。"
+          }
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "选项 B",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-synthetic-repair-whole:reading-d:1",
+              "quote": "最佳选项。Scientists tested a simple tool that slowly cleans"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "选项 C",
+          "status": "wrong",
+          "trap": {
+            "explanation": "选项 C 与原文关键信息不符。"
+          }
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "选项 D",
+          "status": "wrong",
+          "trap": {
+            "explanation": "选项 D 与原文关键信息不符。"
+          }
+        }
+      ],
+      "locationParaphrases": []
+    }
+  }
+}

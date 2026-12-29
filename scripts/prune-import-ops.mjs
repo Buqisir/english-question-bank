@@ -20,6 +20,7 @@ import { fileURLToPath } from 'node:url'
 import {
   acquirePruneLock, applyImportOpsPrune, pruneFilesRoot, planImportOpsPrune, PRUNE_POLICY_FILE, readPrunePolicy, summarizePrunePlan,
 } from '../server/import-review/importOpsPrune.mjs'
+import { looseLeafBlobRoots } from './loose-leaf/ledger.mjs'
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const args = new Set(process.argv.slice(2))
@@ -66,6 +67,8 @@ try {
     }
     console.log(JSON.stringify({ autoPrune: args.has('--enable-auto') ? 'apply' : 'dry-run' }))
   }
+  // Pages of loose-leaf papers are named only by their own ledger (BUB-759). A lost ledger stops the run.
+  options.mainDbPaths.push(...looseLeafBlobRoots(options))
   const plan = planImportOpsPrune(options)
   const summary = summarizePrunePlan(plan)
   const output = {

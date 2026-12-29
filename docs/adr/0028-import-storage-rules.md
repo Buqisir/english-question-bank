@@ -20,7 +20,8 @@
   （publication / review / debug / derived）、保留、预算；导题送审时未登记的路径直接拒收。
 - **S4 调试层文件的存放形态可压缩/外置，身份永远按原文哈希。**结论永远在场；明细怎么存都行，读出来必须逐字节等于原文哈希（借 Git 对象、restic、OCI diffID、BagIt fetch.txt）。第 3 步实现压缩一种形态。
 - **S5 保留期。**最新修订、已发布和回退目标按根保留（BUB-378 每日清理）；被替换修订 14 天宽限；
-  调试明细发布后 90 天可归档。
+  调试明细发布后 90 天可归档。活页要用的内容记在 `loose-leaf.sqlite`，也是根；凡是删 blob 的脚本，都要从
+  `scripts/loose-leaf/ledger.mjs` 的 `looseLeafBlobRoots` 把它加进要翻的库（BUB-759）。
 - **S6 旧格式只读、不改写。**已封存字节永不原地改；新存法必须能逐字节还原旧字节并核对哈希，写时试拼失败就整份存。
 - **S7 护栏。**送审时拒收超预算文件和内嵌大段 base64 的 JSON（≥64 KiB 连续 base64，登记的旧 image-bundle 除外）；
   每日清理日志带各类占用（`storage.byCategory`），空闲低于 20 GiB 置 `lowFreeSpace`。
