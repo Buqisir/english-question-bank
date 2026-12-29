@@ -116,6 +116,8 @@ import { createReviewCompatibilityStore } from './import-review/reviewCompatibil
 import { startReviewCompatibilityWorker } from './import-review/runReviewCompatibilityWorker.mjs'
 import { createAutomaticReviewSubjectBackfillStore } from './import-review/automaticReviewSubjectBackfill.mjs'
 import { createImportReviewRoutes } from './import-review/importReviewRoutes.mjs'
+import { createServerPublishQueue } from './import-review/publishQueueServer.mjs'
+import { createPublishQueueRoutes } from './import-review/publishQueueRoutes.mjs'
 import { heavyWorkHolder, heavyWorkWaiting } from './import-review/promotionMemoryGate.mjs'
 import { createPromotionWorkerService } from './import-review/runPromotionWorker.mjs'
 import { inspectPromotionReservation, acquireReviewCompatibilityLeader } from './import-review/reviewCompatibilityScheduling.mjs'
@@ -211,6 +213,8 @@ function getSourceIntakeStore() {
   return sourceIntakeStore
 }
 const sourceIntakeNotifier = createSourceIntakeNotifier()
+// BUB-755: set when the server starts; the routes answer 503 until then.
+let publishQueue = null
 const singlePaperPromotionService = createPromotionWorkerService({
   getStore: getImportReviewStore,
   // Runs on the main thread before the API acknowledges the supervisor (5 s deadline,
@@ -513,6 +517,8 @@ export const serverRoutes = [
     trustedPublicOrigin: process.env.QUESTION_BANK_IMPORT_REVIEW_OWNER_ORIGIN
       || process.env.QUESTION_BANK_PUBLIC_ORIGIN || '',
   }),
+  ...createPublishQueueRoutes({ getStore: getImportReviewStore,
+    getQueue: () => publishQueue?.queue ?? null, getQueueStore: () => publishQueue.store }),
   ...createSourceIntakeRoutes({
     getStore: getSourceIntakeStore,
     notifier: sourceIntakeNotifier,
@@ -992,9 +998,15 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     || (deployYield.current() && 'deploying')
     || (serverContext.otterIndex?.writerState?.()?.reconciling && 'dictionary') || null
   const validatedCacheWarm = startValidatedCacheWarm({ rootDir, log: logEvent, busy: backgroundBusy })
+  publishQueue = createServerPublishQueue({
+    importOpsPath: importReviewDbPath, paperAssetsDir, getStore: getImportReviewStore, service: singlePaperPromotionService,
+    busy: () => (draining && 'stopping') || heavyWorkHolder() || (heavyWorkWaiting() && 'heavy-waiting')
+      || (singlePaperPromotionService.busy() && 'publication') || null,
+    indexing: () => Boolean(serverContext.otterIndex?.writerState?.()?.reconciling),
+  })
   // 测试设 off：机器再忙也马上算。
   listeningEdgesBlockedBy = process.env.QUESTION_BANK_LISTENING_EDGES_WAIT === 'off' ? () => null : () => warmBlockedBy({ busy: () => backgroundBusy('listening-edges'), limits: LISTENING_EDGES_LIMITS })
-  server.once('close', () => { validatedCacheWarm.stop(); singlePaperPromotionService.stop(); void compatibilityWorker.stop(); importOpsPrune.stop(); validatedCachePass.stop() })
+  server.once('close', () => { validatedCacheWarm.stop(); publishQueue?.stop(); singlePaperPromotionService.stop(); void compatibilityWorker.stop(); importOpsPrune.stop(); validatedCachePass.stop() })
   // BUB-323 B4: on SIGTERM (every deploy's `systemctl restart`), stop
   // accepting, let in-flight requests (renders included) finish within
   // SHUTDOWN_DRAIN_MS, then close Chromium ourselves and exit. Must stay below

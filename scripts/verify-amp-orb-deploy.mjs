@@ -5863,6 +5863,9 @@ const OWN_DATABASE_FILE_MODULES = new Set([
   // Entry switches: the undo log in the same otter.sqlite (BUB-401). Old code ignores it; a batch is undone by its
   // ruleVersion, and a snapshot is taken by hand before the push and before each write.
   'server/paper-dictionary/senseSwitch.mjs',
+  // The publish queue's own small file (publish-queue.sqlite, BUB-755): what is queued, never what is published.
+  // Old code never opens it; without it the list is submitted again.
+  'server/import-review/publishQueueStore.mjs',
   // Paste-a-passage source finder (passage-locate.sqlite, F1): a sidecar rebuilt from published papers.
   'server/search/passageLocateIndex.mjs',
 ])

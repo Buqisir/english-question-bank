@@ -166,6 +166,13 @@ export function createPromotionOperationStore({ dbPath, busyTimeoutMs = 0 }) {
       return withDb(false, db => !!db.prepare("SELECT 1 FROM import_review_promotions WHERE state='publishing' LIMIT 1").get())
     },
     get(id) { return withDb(false, db => readPromotionOperation(db, id)) },
+    latestForRevision(paperId, revisionId) {
+      return withDb(false, db => {
+        const row = db.prepare(`SELECT id FROM import_review_promotion_operations
+          WHERE paper_id = ? AND revision_id = ? ORDER BY rowid DESC LIMIT 1`).get(paperId, revisionId)
+        return row ? readPromotionOperation(db, row.id) : null
+      })
+    },
     findStaffPublication(promotion) {
       return withDb(false, db => {
         const rows = db.prepare(`SELECT id FROM import_review_promotion_operations

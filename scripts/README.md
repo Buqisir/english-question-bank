@@ -483,6 +483,7 @@ verifiers test historical libraries and do not require a live Orb controller.
 | `verify-paper-canonical-foundation.mjs` | Canonical Foundation A: digest-closed authority, immutable Source Capture and exact ledger, complete-only compiler/Plan/Group envelope, rich-content, projection, and all four blocked dispositions | yes |
 | `verify-paper-canonical-publication.mjs` | Canonical Foundation A: immutable Publication seal/load, byte-pinned historical v13 reload through the real filesystem store and Consumption loader, whole-family Consumer Contract selection, corruption closure, retry identity, and pre/post-commit recovery | yes |
 | `verify-publication-reuse.mjs` | 一次发布里同样的内容只整套核一遍 (BUB-755)：核过一遍之后某样文件又坏了，却沿用上次结论放行，或报的错和整套核对不一样 | yes |
+| `verify-publish-queue.mjs` | 服务器自己排队发卷 (BUB-755)，配真的发布服务：网站进程在动手前、正在发、发完没记下时被强杀，或部署让路时，漏发、重发或不接着发 | yes |
 | `verify-paper-canonical-import-admission.mjs` | Ticket 18 public new-import latch: compile-first canonical-only admission, four blocked dispositions with byte-identical store state, in-memory/staged/committed Consumer Contract validation, and exact reload | yes |
 | `verify-paper-canonical-registered-confirmation-admission.mjs` | Rejects unregistered or proof-mutated historical confirmation authorities before publication and proves v41/v42/v37 recovery remains atomic | yes |
 | `verify-paper-canonical-import-recovery.mjs` | Ticket 19 public canonical import recovery: byte-exact pre-commit restoration, committed-target restart recovery, idempotent retry, digest-identity conflict rejection, strict stale/corrupt load failure, and validated whole-Publication rollback without legacy or generated-DOCX fallback | yes |
@@ -886,6 +887,8 @@ verifiers test historical libraries and do not require a live Orb controller.
 | `import-pipeline/lib-essay-absence.test.mjs` | 答案册一行认不出就把整题范文写成「没有提供」却不停下，停单没指到那一行，或「略」和写了依据的也被拦 |
 | `import-pipeline/source-reference-roles.test.mjs` | 捕获源参考的角色声明没逐字引用原文，样文标题下没抓到正文仍通过，或「【答案】」同一行的正文没拆出来 |
 | `import-pipeline/timing-report.test.mjs` | 捕获导题耗时报告遇到旧回执或半行日志就报错 |
+| `import-pipeline/publish-queue.test.mjs` | 捕获排队命令放进录音没念的句子还印着的卷，或发后几项没做成也勾掉（BUB-755） |
+| `publishQueue.test.mjs` | 捕获发卷队列把没弄清结果的卷重发，连着失败、弄没进程或内存超限后还接着发，或在备份、部署、判义写库时照发（BUB-755） |
 | `paper-dictionary/dict-update/verify.mjs` | 捕获词典增量更新把旧标注挂到错的位置、漏卷，或改动了没变的词条 |
 | `verify-python-units.mjs` | 捕获语音识别占位锁、卷库去重、近邻判义按词形停用这三组 Python 单测退化（verify-ci 只跑 Node 文件，由它代跑） |
 | `import-pipeline/verify-national-format.mjs` | 捕获全国卷新旧题型（完形 20 空 × 阅读篇数）认错格式，或没见过的组合不报错 |

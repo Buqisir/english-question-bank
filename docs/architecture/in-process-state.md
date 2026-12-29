@@ -30,6 +30,7 @@
 | AI 每日计数 `aiDailyLimitCounter` | `server/api.mjs` | 安全线程负责（句子分析仍在用），本线程不动 | 由安全线程决定 |
 | 句子分析限流 `windows` | `server/paper-sentence-analysis/runtime.mjs` | 属 AI 功能，去留由安全线程定 | 同上 |
 | 升级包单飞 `upgradePackBusy`（BUB-524） | `server/import-review/importReviewRoutes.mjs` | 一次只做一份卷的三款新 PDF（约 40 秒 Chromium），量小、由 Agent 单卷调用 | 写路由交给管理进程即可；要多进程时改成 `runtimeState()` 租约 |
+| 发布队列的执行者（BUB-755）：一次一份、两份的间隔、网站卡过和判义写过的时刻 | `server/import-review/publishQueue.mjs` | 任务和「正在发」那一行在 `publish-queue.sqlite`，库里只许一份在发，但判断能不能发的那几项是本进程看到的 | 队列只在管理进程里开（别的进程设 `EQB_PUBLISH_QUEUE=off`） |
 | 发布后失效的索引缓存：`similarQuestionsStore`、`teachingFacetIndex`、`paperSurfaceAnalysisAvailability` | `server/api.mjs`（`afterPublish` 里 `invalidate()`） | 只有执行发布的进程会失效；单进程没问题 | 发布放在管理进程后，学生端进程要能收到失效通知（如 runtime state 里存一个发布代次，读时比较），否则重启前看不到新卷 |
 
 ## 三、每进程一份也正确的状态（缓存、资源池、观测）
