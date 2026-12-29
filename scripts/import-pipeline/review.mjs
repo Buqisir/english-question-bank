@@ -472,6 +472,8 @@ async function linkThread(paperId) {
 }
 
 export function reboundProductManifestBytes(manifest, inputDigest) {
+  // BUB-766: rebinding would hide that the PDFs still print the earlier text.
+  if (manifest.behind) fail('这一版的 PDF 还落后于正文，不能改绑；先把 PDF 补好')
   return Buffer.from(`${JSON.stringify({ ...manifest, inputDigest }, null, 2)}\n`)
 }
 
@@ -490,7 +492,7 @@ export function prepareReviewPush(paperDir, { resolvesIssueIds = [], expectedBas
   const boundaryIssues = validateInlineBlankTextBoundaries(projection.compilation.artifacts.canonicalPaper.questionGroups)
   if (boundaryIssues.length) fail(JSON.stringify(boundaryIssues, null, 2))
   const products = projection.frozenProducts
-  if (products && products.manifest.inputDigest !== projection.printInputDigest) {
+  if (products && !products.manifest.behind && products.manifest.inputDigest !== projection.printInputDigest) {
     // The projection proved reuse against the original seal or legacy digest.
     // Only the local manifest is rebound, so the uploaded revision stands alone.
     const file = resolveReviewFile(paperDir, PRODUCT_MANIFEST)

@@ -505,6 +505,7 @@ export function createSinglePaperPromotionService({
               '本次核验未完成，未发布。请稍后重试。', 503), { compatibility, retryable: true })
           }
         })
+        store.assertPdfsMayFollowForPublication(revision.id)
         const { context, binding, archiveRequired, packageData, canonicalRequest, profileIdentity,
           sealedPublicationCommitment } = preparePromotionContent({
           store, paperId, promotion, revision, reviewRootDir, contentBinding, fileStorage,

@@ -40,6 +40,7 @@ import { createReviewEvidenceService } from './reviewEvidenceService.mjs'
 import { preparedWriteMatches } from './reviewCompatibilityWrite.mjs'
 import { appendReviewCompatibility, appendPreparedReviewCompatibility, retainedReviewDifference, enforceRetainedReviewDifference, getReviewCompatibility, getReviewCompatibilitySummary, getLatestReviewCompatibilities } from './reviewCompatibilityStore.mjs'
 import { buildProductPreviewPayload } from './reviewSubject.mjs'
+import { assertRevisionPdfsMayFollow, behindOf } from './pdfFollowCheck.mjs'
 import { compareReviewSubjects, REVIEW_COMPARATOR_VERSION } from './reviewCompatibility.mjs'
 import { reviewBuildIdentityProvider } from './reviewBuildIdentity.mjs'
 import { beginReviewActivity } from './reviewCompatibilityScheduling.mjs'
@@ -1685,6 +1686,38 @@ export function createImportReviewStore({
     return { revision: base, directory: revisionDirectory(base.id) }
   }
 
+  // BUB-766: the published revision this one's PDFs were made from, as stored; null when it cannot be had.
+  // The checks themselves read and digest its preview, so finalize does that in its own process.
+  function pdfSourceRevision(revision) {
+    if (revision.reviewKind !== 'candidate') return null
+    const typesetFrom = behindOf(revisionDirectory(revision.id), revision.manifest)?.typesetFrom
+    const source = typesetFrom && getRevision(typesetFrom.revisionId)
+    if (!source?.finalizedAt || source.paperId !== revision.paperId || source.reviewKind !== 'candidate'
+      || source.bundleDigest !== typesetFrom.bundleDigest) return null
+    return withDb(false, db => {
+      const published = db.prepare(`SELECT 1 FROM import_review_promotions
+        WHERE revision_id = ? AND bundle_digest = ? AND state = 'published' LIMIT 1`).get(source.id, source.bundleDigest)
+      const preview = published && storedPreviewText(db, source)
+      return preview ? { directory: revisionDirectory(source.id), manifest: source.manifest, ...preview } : null
+    })
+  }
+
+  function storedPreviewText(db, revision) {
+    const row = db.prepare(`SELECT payload_json, payload_digest FROM import_review_product_previews
+      WHERE revision_id = ? AND bundle_digest = ?`).get(revision.id, revision.bundleDigest)
+    return row ? { previewJson: row.payload_json, payloadDigest: row.payload_digest } : null
+  }
+
+  // Publication compares the two stored revisions once more, whatever finalize decided and whenever that was.
+  function assertPdfsMayFollowForPublication(revisionId) {
+    const revision = finalizedCandidate(revisionId)
+    const directory = revisionDirectory(revisionId)
+    if (!behindOf(directory, revision.manifest)) return
+    const preview = withDb(false, db => storedPreviewText(db, revision))
+    if (!preview) throw storeError('IMPORT_REVIEW_PRODUCT_PREVIEW_MISSING', 'The stored preview is missing')
+    assertRevisionPdfsMayFollow({ source: pdfSourceRevision(revision), current: { directory, manifest: revision.manifest, ...preview } })
+  }
+
   async function finalizeUploadedRevision(revisionId, { metrics = {} } = {}) {
     const timer = finalizationTimer(revisionId, metrics)
     const finishActivity = beginReviewActivity('finalize')
@@ -1723,7 +1756,7 @@ export function createImportReviewStore({
           ? await targetBuild.ready?.().catch(() => null) : null
         prepared = await runFinalizeWorker(revisionDirectory(revisionId), {
           ...status.revision, rendererBuildId: currentRendererBuildId(),
-          evidenceBase: finalizedEvidenceBase(status.revision),
+          evidenceBase: finalizedEvidenceBase(status.revision), pdfSource: pdfSourceRevision(status.revision),
         }, {
           onPhase: name => timer.phase(name),
           deduplicateSealedFiles,
@@ -1789,7 +1822,8 @@ export function createImportReviewStore({
     }
     // BUB-662: the finalize process sends back the detail view, not the full projection.
     const projection = prepared?.detailView || (projectRevision === buildImportReviewProjection
-      ? finalizeProjection(directory, status.revision, { evidenceBase: finalizedEvidenceBase(status.revision) })
+      ? finalizeProjection(directory, status.revision, {
+        evidenceBase: finalizedEvidenceBase(status.revision), pdfSource: pdfSourceRevision(status.revision) })
       : projectRevision(directory, {
         reviewKind: status.revision.reviewKind,
         requireAnalyses: status.revision.reviewKind === 'candidate',
@@ -4591,6 +4625,7 @@ export function createImportReviewStore({
     prepareProductPreview,
     productPreviewForRevision,
     productPreviewForRevisionAsync,
+    assertPdfsMayFollowForPublication,
     originalReviewEvidenceForRevision,
     sealedPublicationCommitmentForRevision,
     projectionForRevision,

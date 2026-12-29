@@ -27,7 +27,7 @@ export function PaperReviewControls({ paperId, revisionId, pendingPublication, w
   initialInventory?: unknown
 }) {
   const [loadedDetail, setDetail] = useState<ReviewDetail | null>(null)
-  const { editions, edition, setEdition, error: productError, retry: retryProducts, behindText } =
+  const { editions, edition, setEdition, error: productError, retry: retryProducts, editionBehindText } =
     usePaperPdfProducts({ paperId, revisionId, initial: initialInventory, defaultEdition: 'largeComplete' })
   const [loadError, setError] = useState('')
   const [refresh, setRefresh] = useState(0)
@@ -74,7 +74,7 @@ export function PaperReviewControls({ paperId, revisionId, pendingPublication, w
       {/* Owner 2026-11-14 决定 #13：会开新标签，加外链图标（对读屏隐藏），读屏名字补「在新标签页打开」；不恢复下划线。 */}
       {pdfUrl && <ButtonLink tone="strong" size="lg" icon={<ExternalLink size={16} aria-hidden="true" />} href={pdfUrl} target="_blank" rel="noopener noreferrer">查看 PDF<span className="visually-hidden">（在新标签页打开）</span></ButtonLink>}
     </div>}
-    {revisionId && <PdfBehindLine text={behindText} />}
+    {revisionId && <PdfBehindLine text={editionBehindText} />}
     {revisionId && detail && !current && <p>你正在看旧版。</p>}
     {/* 两条出错行是共用 Notice（UI 体检 2026-11-16）：出错图标 + 出错色小字，刷新键是 Notice 自带的小号键（28）。 */}
     {revisionId && productError && <Notice kind="error" className="paper-review-notice"

@@ -7,6 +7,7 @@ import { digestJson, sha256, stableStringify } from '../../shared/paper-canonica
 import { PAPER_PDF_PRODUCTS } from '../../shared/paperPdfProducts.mjs'
 import { studentProductPolicy } from '../draft-paper/studentProductPdf.mjs'
 import { configuredBlobStore } from './blobStore.mjs'
+import { pdfBindingProblem } from './pdfBehind.mjs'
 import { listeningReviewPrintNeutralPaths } from './listeningReview.mjs'
 import { ANALYSIS_PDF_EDITION, manifestProductFiles, NO_LISTENING_PRODUCT_SCHEMA, sourceProductEditions } from './pdfProductSet.mjs'
 
@@ -101,10 +102,11 @@ export function validateFrozenProductManifest(manifest, { inputDigest, legacyInp
     || (largeNoListeningPageLimit !== undefined && pageLimits.largeNoListeningPageLimit !== largeNoListeningPageLimit)
     || (economyPageLimit !== undefined && manifestPageLimit !== economyPageLimit)
     || !/^sha256:[a-f0-9]{64}$/.test(manifest.inputDigest || '')
-    || (inputDigest && manifest.inputDigest !== inputDigest && manifest.inputDigest !== legacyInputDigest?.(manifest.inputDigest))
-    || (manifest.analysisDigest !== undefined && analysisDigest !== undefined && manifest.analysisDigest !== analysisDigest)
     || typeof manifest.paperName !== 'string' || !manifest.paperName.trim()
     || !Array.isArray(manifest.files) || manifest.files.length !== expectedFiles.length) reject('输入或产品文件清单不一致')
+  const problem = pdfBindingProblem(manifest, { inputDigest, analysisDigest,
+    inputMatches: Boolean(inputDigest) && (manifest.inputDigest === inputDigest || manifest.inputDigest === legacyInputDigest?.(manifest.inputDigest)) })
+  if (problem) reject(problem)
   for (const [index, expected] of expectedFiles.entries()) {
     const file = manifest.files[index]
     if (file.path !== expected.path || file.mediaType !== expected.mediaType
