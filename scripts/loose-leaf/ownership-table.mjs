@@ -19,7 +19,11 @@
 //   =recipe   computed when the paper is bound (RECIPES); never stored
 //   !recipe   stored on the layout page as it was at typesetting, and compared when the paper is bound. A PDF must
 //             always be the stored one; the text it was typeset from may differ only if the catalog says so
-//   #         stored digest of content that the page itself holds or references (scan, picture, audio)
+//   ~recipe   what a review says of its evidence file: stored and compared with the file, unless the file itself
+//             holds digests that are computed again; then this one is computed too
+//   #         stored digest of content that the page itself holds or references (scan, picture, audio), or of
+//             the source page as it was when somebody reviewed it. A changed scan or confirmation must not turn
+//             an older review into a review of the new one
 //   ^         stored digest that records what a past run read; it never follows the paper
 // Any other field that holds a digest is refused, so a new digest has to be classified here first.
 // A field that is not listed is refused.
@@ -62,9 +66,6 @@ export const RECIPES = Object.freeze({
   materializationSha256: 'sha256 of the materialization file',
   transcriptDigest: 'digest of the transcript as loaded, corrections applied',
   rawTranscriptDigest: 'digest of the transcript in the materialization file',
-  ocrEvidenceDigest: 'digest of the OCR evidence',
-  confirmationSha256: 'sha256 of the OCR confirmation file',
-  sourceSetDigest: 'digest of the source document list',
   fileSha256: 'sha256 of the file named by the sibling `path`',
   fileByteLength: 'byte length of the file named by the sibling `path`',
   printInputDigest: 'digest of the files the PDFs are typeset from',
@@ -147,10 +148,10 @@ export const JSON_FILES = Object.freeze({
       listeningExample:listening{state stem options[]{label text} answer ${SOURCE}}
       headings:cover[]{slotId instructionId text ${SOURCE}}
       opening:cover{title notices[] transferNotice ${SOURCE}}}
-    paragraphJoins:by-join[]{schemaVersion joinId groupId sourceSetDigest=sourceSetDigest evidenceDigest=ocrEvidenceDigest confirmationSha256=confirmationSha256
+    paragraphJoins:by-join[]{schemaVersion joinId groupId sourceSetDigest# evidenceDigest# confirmationSha256#
       separator sourceReview{reviewedBy sameNaturalParagraph continuationLineUnindented reason}
       fragments[]{blockId itemId observationIds[] ${SOURCE}} joiner}
-    listeningSourceDecision:listening{schemaVersion documentId sourceSetDigest=sourceSetDigest evidenceDigest=ocrEvidenceDigest confirmationSha256=confirmationSha256
+    listeningSourceDecision:listening{schemaVersion documentId sourceSetDigest# evidenceDigest# confirmationSha256#
       heading{itemId text} start{itemId text} end markers[]{number itemId page text}
       roles[]{role nextTextNumber questionNumbers[] fragments[]{itemId start end text}}
       sourceReview{reviewedBy originalPagesReviewed allSpeechRetained reason}}}` },
@@ -159,20 +160,20 @@ export const JSON_FILES = Object.freeze({
     entries:by-ocr-pointer[]{after before category materializationTarget{jsonPointer} ocrItemId reason sourceLocator{documentId page}
       standardizationProjection{changes[]{after before end start} historicalConfirmedText ocrConfirmationId ocrEvidenceDigest# ocrItemId ocrRevisionId
         offsetUnit originalSourceSetDigest# paperId=paperId ruleVersion sourceLocator{documentId page} targetPointer}}
-    ocrConfirmationId:catalog ocrEvidenceDigest=ocrEvidenceDigest ocrRevisionId:catalog originalSourceSetDigest=sourceSetDigest
+    ocrConfirmationId:catalog ocrEvidenceDigest:source# ocrRevisionId:catalog originalSourceSetDigest:source#
     paperId=paperId schemaVersion:catalog sourceDigest=sourceDigest}` },
 
   'spelling-review-v1.json': { fields: `{schemaVersion:catalog materializationSha256=materializationSha256 reviewedBy:catalog reviewedAt:catalog
     targets:by-spelling-pointer[]{jsonPointer before sourceLocator{${PLACE} part selector} decision note
       corrections[]{start before after category certainty reason ownerRef}}
     listeningEdits:listening[]{segmentId start before after audioSha256# occurrence{startSeconds endSeconds} startSeconds endSeconds
-      evidence{apple parakeet-v2 whisper-turbo path sha256=fileSha256} reason scope turnIndex}}` },
+      evidence{apple parakeet-v2 whisper-turbo path sha256~fileSha256} reason scope turnIndex}}` },
 
   'answer-corrections.json': { fields: `{paperId=paperId sourceDigest=materializationSha256
     corrections:by-question[]{questionId officialAnswer correctedAnswer reason}}` },
 
   'paragraph-join-review-v1.json': { fields: `{schemaVersion:catalog paperId=paperId materializationSha256=materializationSha256
-    evidenceDigest=ocrEvidenceDigest confirmationSha256=confirmationSha256 reviewedBy:catalog
+    evidenceDigest:source# confirmationSha256:source# reviewedBy:catalog
     joins:by-join[]{joinId groupId kind fragments[]{blockId itemId} reason}}` },
 
   'paragraph-summaries-v1.json': { fields: `{schemaVersion:catalog paperId=paperId sourceDigest=sourceDigest candidateDigest=candidateDigest
@@ -258,7 +259,7 @@ export const JSON_FILES = Object.freeze({
       durationSeconds timebase transcriptDigest=transcriptDigest}
     reviewedBy:catalog reviewedAt:catalog method:catalog untrustedContentHandledAsData:listening
     scope:listening{purpose verbatim wholeRecordingContent}
-    evidence:listening[]{path sha256=fileSha256 byteLength=fileByteLength kind window{startSeconds endSeconds} settings{engine model language vad computeType}}
+    evidence:listening[]{path sha256~fileSha256 byteLength~fileByteLength kind window{startSeconds endSeconds} settings{engine model language vad computeType}}
     groups:listening[]{segmentId questionNumbers[] decision reason limits[] playback{startSeconds endSeconds}
       occurrences[]{startSeconds endSeconds evidencePaths[]}
       boundaryJudgment{start{sourceText words[]{text startSeconds endSeconds evidencePath}} end{sourceText words[]{text startSeconds endSeconds evidencePath}}}}}` },
@@ -325,7 +326,7 @@ export const GROUP_ID_ALIASES = Object.freeze({ seven: 'seven-choices' })
 
 const OWNERS = new Set(Object.keys(PAGE_KINDS))
 
-/** Reads one field string into `{ owner, split, mixed, recipe, stored, digest, fields, any, items }` nodes. */
+/** Reads one field string into `{ owner, split, mixed, recipe, stored, evidence, digest, fields, any, items }` nodes. */
 export function parseFields(text) {
   const tokens = text.match(/[{}]|\[\]|[^\s{}[\]]+/g)
   let at = 0
@@ -336,7 +337,7 @@ export function parseFields(text) {
     at += 1
     node.fields = new Map()
     while (tokens[at] !== '}') {
-      const match = /^([^:=!#^]+)(?::([a-z%-]+))?(?:([=!])([A-Za-z0-9]+)|([#^]))?$/u.exec(tokens[at] ?? '')
+      const match = /^([^:=!~#^]+)(?::([a-z%-]+))?(?:([=!~])([A-Za-z0-9]+)|([#^]))?$/u.exec(tokens[at] ?? '')
       if (!match) stop(tokens[at] ?? '少了 }')
       const [, key, owner, how, recipe, digest] = match
       at += 1
@@ -344,7 +345,7 @@ export function parseFields(text) {
       if (owner === '%') child.mixed = true
       else if (owner?.startsWith('by-')) { if (!SPLIT_RULES[owner]) stop(owner); child.split = owner }
       else if (owner) { if (!OWNERS.has(owner)) stop(owner); child.owner = owner }
-      if (recipe) { if (!RECIPES[recipe]) stop(recipe); child.recipe = recipe; child.stored = how === '!' }
+      if (recipe) { if (!RECIPES[recipe]) stop(recipe); child.recipe = recipe; child.stored = how === '!'; child.evidence = how === '~' }
       if (digest) child.digest = digest === '#' ? 'content' : 'record'
       shape(child)
       if (key === '*') node.any = child

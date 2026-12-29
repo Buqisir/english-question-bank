@@ -6,12 +6,11 @@ import {
   buildNck1ReviewProjection, loadNck1ReviewSource, reviewBundleFilePathsForProjection,
 } from '../../server/import-review/revisionProjection.mjs'
 import { reviewBundleDigest } from '../../server/import-review/importReviewStore.mjs'
-import { nck1OcrEvidenceDigest, nck1OcrSourceSetDigest } from '../../server/paper-import/nck1OcrSourceEvidence.mjs'
 import { productInputDigest } from '../../server/paper-import/frozenProducts.mjs'
 import { canonicalAuthorityReferences } from '../../shared/paper-canonical/authority.mjs'
 import { importCanonicalCandidate } from '../../shared/paper-canonical/compiler.mjs'
 import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
-import { CONFIRMATION, MATERIALIZATION, OCR_EVIDENCE, OCR_REPORT, PRODUCTS, REFERENCES, refuse } from './pages.mjs'
+import { MATERIALIZATION, OCR_REPORT, PRODUCTS, REFERENCES, refuse } from './pages.mjs'
 
 // What the Candidate is compiled from; the rest of the bundle only follows it.
 export const CANDIDATE_INPUTS = Object.freeze([
@@ -135,9 +134,6 @@ export class Recompute {
         case 'materializationSha256': return this.sha(MATERIALIZATION).sha256
         case 'transcriptDigest': return digestJson(this.loaded().materialization.listening.transcript)
         case 'rawTranscriptDigest': return digestJson(this.json(MATERIALIZATION).listening.transcript)
-        case 'ocrEvidenceDigest': return nck1OcrEvidenceDigest(this.json(OCR_EVIDENCE))
-        case 'confirmationSha256': return this.sha(CONFIRMATION).sha256
-        case 'sourceSetDigest': return nck1OcrSourceSetDigest(this.value('documents'))
         default: return refuse(`归属表写了 ${recipe}，但没有对应的算法`)
       }
     })

@@ -55,35 +55,37 @@ function checkLeaf(node, value, where) {
 }
 
 // A stored value: every field registered, computed fields replaced by the name of their recipe.
-export function seal(node, value, where, onComputed) {
+// `follows(path)` says whether a kept file holds digests that are computed again.
+export function seal(node, value, where, onComputed, follows) {
   if (node.recipe && !node.stored) refuse(`${where} 该现算，不该存`)
   if (Array.isArray(value)) {
     if (!node.items) { checkLeaf(node, value, where); return [] }
-    return value.map((item, index) => seal(node.items, item, `${where}/${index}`, onComputed))
+    return value.map((item, index) => seal(node.items, item, `${where}/${index}`, onComputed, follows))
   }
   if (isObject(value)) {
     if (!node.fields && !node.any) { checkLeaf(node, value, where); return {} }
     return Object.fromEntries(Object.entries(value).map(([key, item]) => {
       const child = childOf(node, key, `${where}/${key}`)
-      if (!child.recipe || child.stored) return [key, seal(child, item, `${where}/${key}`, onComputed)]
+      if (!child.recipe || child.stored) return [key, seal(child, item, `${where}/${key}`, onComputed, follows)]
       onComputed({ where: `${where}/${key}`, recipe: child.recipe, sibling: value.path, value: item })
-      return [key, { [MARK]: child.recipe }]
+      return [key, child.evidence && !follows(value.path) ? item : { [MARK]: child.recipe }]
     }))
   }
   checkLeaf(node, value, where)
   return value
 }
 
-export function unseal(node, value, where, compute) {
-  if (Array.isArray(value)) return value.map((item, index) => unseal(node.items ?? refuse(`归属表没有登记字段 ${where} 的内容`), item, `${where}/${index}`, compute))
+export function unseal(node, value, where, compute, follows) {
+  if (Array.isArray(value)) return value.map((item, index) => unseal(node.items ?? refuse(`归属表没有登记字段 ${where} 的内容`), item, `${where}/${index}`, compute, follows))
   if (isObject(value)) {
     const out = {}
     for (const [key, item] of Object.entries(value)) {
       const child = childOf(node, key, `${where}/${key}`)
-      const computed = Boolean(child.recipe) && !child.stored
+      const computed = child.evidence ? follows(value.path) : Boolean(child.recipe) && !child.stored
       if (computed !== isMark(item)) refuse(`${where}/${key} ${computed ? '该现算，页里却写了值' : '页里写成了现算，归属表说该存'}`)
       if (computed && item[MARK] !== child.recipe) refuse(`${where}/${key} 的算法名和归属表不同`)
-      out[key] = computed ? compute(child.recipe, value.path) : unseal(child, item, `${where}/${key}`, compute)
+      if (child.evidence && !computed && item !== compute(child.recipe, value.path)) refuse(`${where}/${key} 登记的不是 ${value.path} 这份证据`)
+      out[key] = computed ? compute(child.recipe, value.path) : unseal(child, item, `${where}/${key}`, compute, follows)
     }
     return out
   }

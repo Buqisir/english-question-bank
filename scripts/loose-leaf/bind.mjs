@@ -73,8 +73,9 @@ export function readPages(catalog, objects, supplied = null) {
 
 // Puts one JSON file together. Every fragment on every page has to be used exactly once.
 export class Assembler {
-  constructor(catalog, pages) {
+  constructor(catalog, pages, follows) {
     this.catalog = catalog
+    this.follows = follows
     this.pages = pages
     const order = pages.get('cover').groupOrder
     this.sequence = [...order.map(groupId => pageId('group', groupId)), ...SINGLE_PAGES]
@@ -128,14 +129,14 @@ export class Assembler {
         else if (child.mixed) out[key] = build(child, at)
         else if (child.split) {
           const entries = this.sequence.flatMap(id => (this.fragment(id, file, at) ?? []).map(element => ({
-            page: id, element: unseal(child.items ?? {}, absoluteElement(this.model, child.split, element, id), `${file}${at}`, compute) })))
+            page: id, element: unseal(child.items ?? {}, absoluteElement(this.model, child.split, element, id), `${file}${at}`, compute, this.follows) })))
           out[key] = orderList(this.model, child.split, entries, `${file}${at}`)
           this.checkCount(`${file} ${at}`, entries.length)
         } else {
           const id = child.owner === 'group' || !child.owner ? homePage() : child.owner
           const value = this.fragment(id, file, at)
           if (value === undefined) refuse(`${pageName(id)} 缺 ${file} 的 ${at}`)
-          out[key] = unseal(child, value, `${file}${at}`, compute)
+          out[key] = unseal(child, value, `${file}${at}`, compute, this.follows)
           if (table.COUNTED_LISTS[file]?.includes(at)) this.checkCount(`${file} ${at}`, out[key].length)
         }
       }
@@ -196,7 +197,7 @@ export function bindPaper({ catalogBytes, objects, out, supplied = null, mint = 
     if (!taken && (Object.hasOwn(entry, 'indent') || Object.hasOwn(entry, 'newline'))) refuse(`${entry.path} 是原件，目录却写了空白写法`)
   }
 
-  const assembler = new Assembler(catalog, pages)
+  const assembler = new Assembler(catalog, pages, file => Boolean((kept.get(file) ?? refuse(`没有一页带着 ${file}`)).entry.computed))
   for (const [id, page] of pages) if (id !== 'source') checkIds(assembler.model, id, page.fields)
 
   const work = `${out}.binding-${process.pid}`

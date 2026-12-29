@@ -20,7 +20,7 @@ import { mintCatalog, openPage, withPage } from './edit.mjs'
 import { JSON_FILES, MANIFEST_FIELDS, RECIPES, SPLIT_RULES, parseFields } from './ownership-table.mjs'
 import { tidyCatalog, tidyPage } from './forms.mjs'
 import { checkKeptFile, sealKeptFile, unsealKeptFile } from './kept-files.mjs'
-import { keptRule, paperModel, unseal } from './pages.mjs'
+import { keptRule, paperModel, seal, unseal } from './pages.mjs'
 import { splitPaper } from './split.mjs'
 import { ObjectStore } from './store.mjs'
 
@@ -232,7 +232,7 @@ test('a page and a catalog have one spelling: another one for the same content i
   for (const [name, bad, message] of [
     ['key of a single page', spelled('cover', page => { page.key = 'x' })], ['files of a page', spelled('source', page => { page.files.reverse() })],
     ['fields of a page', spelled(a, page => { page.fields = reversed(page.fields) })], ['parts of a file', spelled(a, page => { page.fields[MATERIAL] = reversed(page.fields[MATERIAL]) })],
-    ['empty list', spelled(a, page => { page.fields[REPORT] = { '/entries': [] } })], ['empty file', spelled('source', page => { page.fields[SUMMARIES] = {} })],
+    ['empty list', spelled(a, page => { page.fields = { [REPORT]: { '/entries': [] }, ...page.fields } })], ['empty file', spelled('source', page => { page.fields[SUMMARIES] = {} })],
     ['records of one page', spelled(group(catalog, 'cloze'), page => { page.fields[MATERIAL]['/answers'].reverse() }), /里的次序不是规定的次序/u],
     ['position', spelled(group(catalog, 'grammar-fill'), page => { const target = page.fields[SPELLING]['/targets'].find(({ jsonPointer }) => jsonPointer.startsWith('@answer/0/')); target.jsonPointer = target.jsonPointer.replace('/0/', '/00/') }), /不是规定的写法/u],
     ['pages', { ...catalog, pages: catalog.pages.toReversed() }, /页的次序/u], ['counts', { ...catalog, counts: reversed(catalog.counts) }],
@@ -261,6 +261,28 @@ test('each guard that stands alone refuses on its own', () => {
   throws(() => splitPaper({ dir, manifest: written.manifest, objects }), refused(/封存清单没有列 source\/more\.pdf/u))
   const numbered = (groupId, canonicalNumber) => ({ groupId, blocks: [], questions: [{ questionId: groupId, canonicalNumber }] })
   throws(() => paperModel('paper-x', [numbered('b', 2), numbered('a', 1)], new Map()), refused(/题号没有按题组次序递增/u))
+})
+
+test('a review keeps the digest of the evidence it was made from, unless that evidence follows the paper', () => {
+  const node = parseFields('{evidence[]{path sha256~fileSha256}}'), files = { one: sha256(Buffer.from('one')), two: sha256(Buffer.from('two')) }
+  const listed = [{ path: 'one', sha256: files.one }, { path: 'two', sha256: files.two }], follows = name => name === 'two'
+  const stored = seal(node, { evidence: listed }, 'x', () => {}, follows)
+  deepStrictEqual(stored.evidence, [listed[0], { path: 'two', sha256: { '=': 'fileSha256' } }])
+  const open = (evidence, now = files) => unseal(node, { evidence }, 'x', (_recipe, name) => now[name], follows)
+  deepStrictEqual(open(stored.evidence).evidence, listed)
+  throws(() => open(stored.evidence, { ...files, one: files.two }), refused(/登记的不是 one 这份证据/u))
+  throws(() => open([listed[0], listed[1]]), refused(/该现算，页里却写了值/u))
+  throws(() => open([{ path: 'one', sha256: { '=': 'fileSha256' } }]), refused(/归属表说该存/u))
+})
+
+test('a review of the scans names the scans it was made from', () => {
+  const edit = page => { page.fields[REPORT]['/originalSourceSetDigest'] = sha256(Buffer.from('other scans')) }
+  refusesMinted(written, ['source'], edit, /导题和发布用的检查没过/u)
+  for (const [file, where, keys] of [[REPORT, null, ['ocrEvidenceDigest', 'originalSourceSetDigest']], [MATERIAL, 'paragraphJoins', ['sourceSetDigest', 'evidenceDigest', 'confirmationSha256']],
+    [MATERIAL, 'listeningSourceDecision', ['sourceSetDigest', 'evidenceDigest', 'confirmationSha256']], ['paragraph-join-review-v1.json', null, ['evidenceDigest', 'confirmationSha256']]]) {
+    const root = parseFields(JSON_FILES[file].fields), node = where ? root.fields.get(where) ?? root.fields.get('sourceCoverage')?.fields.get(where) : root
+    for (const key of keys) equal((node.items ?? node).fields.get(key).digest, 'content', `${file} ${where} ${key}`)
+  }
 })
 
 test('a PDF is the one the layout page registers, whether or not it lags behind the text', () => {

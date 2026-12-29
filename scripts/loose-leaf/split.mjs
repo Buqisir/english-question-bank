@@ -57,6 +57,14 @@ export function splitPaper({ dir, manifest, objects, verify = true, pdfBehind = 
   const check = ({ where, recipe, sibling, value }) => {
     if (digestJson(values.value(recipe, sibling) ?? null) !== digestJson(value ?? null)) refuse(`${where} 该等于现算的 ${recipe}，实际不等`)
   }
+  const current = Object.fromEntries(['sourceDigest', 'candidateDigest', 'materializationDigest', 'materializationSha256'].map(name => [name, values.value(name)]))
+  if (parsed.has('listening-review-v1.json')) current.transcriptDigest = values.value('transcriptDigest')
+  const sealedFiles = new Map()
+  const sealedFile = file => {
+    if (!sealedFiles.has(file)) sealedFiles.set(file, sealKeptFile(file, keptRule(file) ?? refuse(`归属表没有登记文件 ${file}`), readFileSync(path.join(dir, file)), current))
+    return sealedFiles.get(file)
+  }
+  const follows = file => Boolean(sealedFile(file).computed)
   const styles = new Map(), counts = {}
   for (const [file, value] of parsed) {
     const { root, home } = tableOf(file)
@@ -78,10 +86,10 @@ export function splitPaper({ dir, manifest, objects, verify = true, pdfBehind = 
           const entries = [...pages.keys()].flatMap(id => (owned.get(id) ?? []).map(element => ({ element, page: id })))
           if (!same(orderList(model, child.split, entries, `${file}${at}`), part)) refuse(`${file}${at} 的次序不是规则排出来的次序`)
           counts[`${file} ${at}`] = part.length
-          for (const [id, elements] of owned) store(id, file, at, elements.map(element => relativeElement(model, child.split, seal(child.items ?? {}, element, `${file}${at}`, check))))
+          for (const [id, elements] of owned) store(id, file, at, elements.map(element => relativeElement(model, child.split, seal(child.items ?? {}, element, `${file}${at}`, check, follows))))
         } else {
           if (COUNTED_LISTS[file]?.includes(at)) counts[`${file} ${at}`] = part.length
-          store(child.owner === 'group' || !child.owner ? homePage() : child.owner, file, at, seal(child, part, `${file}${at}`, check))
+          store(child.owner === 'group' || !child.owner ? homePage() : child.owner, file, at, seal(child, part, `${file}${at}`, check, follows))
         }
       }
     }
@@ -96,13 +104,11 @@ export function splitPaper({ dir, manifest, objects, verify = true, pdfBehind = 
     if (!node.recipe) store('catalog', MANIFEST, `/${key}`, value)
   }
 
-  const current = Object.fromEntries(['sourceDigest', 'candidateDigest', 'materializationDigest', 'materializationSha256'].map(name => [name, values.value(name)]))
-  if (parsed.has('listening-review-v1.json')) current.transcriptDigest = values.value('transcriptDigest')
   for (const file of files.filter(entry => keptRule(entry))) {
     const { owner } = keptRule(file)
     const id = owner !== 'group' ? owner : [...pages.keys()].find(entry => entry.startsWith('group ') && namedFiles('group', pages.get(entry).fields).has(file)) ?? refuse(`${file} 归哪个题组判定不了`)
-    const rule = checkKeptFile(id, page(id).fields, file)
-    const { bytes, ...notes } = sealKeptFile(file, rule, readFileSync(path.join(dir, file)), current)
+    checkKeptFile(id, page(id).fields, file)
+    const { bytes, ...notes } = sealedFile(file)
     page(id).files.push({ path: file, ...objects.put(bytes), ...notes })
   }
   for (const [id, { fields }] of pages) if (id !== 'source') checkIds(model, id, fields)
