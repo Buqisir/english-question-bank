@@ -446,6 +446,17 @@ check('a while-clause explained as 而 contrasts, so it is not said to modify th
   assert.ok(!bubble('while 这里是“而”，拿两个人作对比').includes('修饰'), bubble('while 这里是“而”，拿两个人作对比'))
   assert.ok(bubble('两件事同时发生').includes('修饰'), bubble('两件事同时发生'))
 })
+check('one appositive whose noun takes two that-clauses is not itself a pair', () => {
+  const sentence = 'He kept the note, a sign that she cared, that she would write.'
+  const data = compileModelReply(JSON.stringify({ spans: [
+    { text: 'He', role: 'subject' }, { text: 'kept', role: 'predicate' }, { text: 'the note', role: 'object' },
+    { text: 'a sign that she cared, that she would write', role: 'appositive', head: 'note' },
+    { text: 'that she cared', role: 'appositive', form: 'clause', head: 'sign' }, { text: 'that', role: 'connector', connector: 'subordinator' }, { text: 'she', role: 'subject' }, { text: 'cared', role: 'predicate' },
+    { text: 'that she would write', role: 'appositive', form: 'clause', head: 'sign' }, { text: 'that', occurrence: 2, role: 'connector', connector: 'subordinator' }, { text: 'she', occurrence: 2, role: 'subject' }, { text: 'would write', role: 'predicate' },
+  ] }), sentence, 'test')
+  const outer = data.units.find((unit) => unit.role === 'appositive')
+  assert.equal(unitDisplayLabel(data, outer), '同位语')
+})
 check('Was it … who …? is a cleft with its link word in place', () => {
   const data = compileModelReply(JSON.stringify({ spans: [
     { text: 'the baker', role: 'subject', marks: ['emphasized'], obstacle: 'cleft', note: '强调的是 the baker', restore: 'the baker called you' }, { text: 'who', role: 'connector', connector: 'cleft-link' }, { text: 'called', role: 'predicate' }, { text: 'you', role: 'object' },
