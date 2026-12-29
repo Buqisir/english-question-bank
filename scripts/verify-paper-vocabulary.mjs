@@ -79,9 +79,16 @@ function check(name, condition, details = '') {
     const sense = (block, word, senseId) => ({ block, start: 0, end: 0, word, nth: 0, senseId, by: 'dictionary', here: null, taught: '复习' })
     const senses = [sense(1, 'reviews', 'w:review#n'), sense(0, 'review', 'w:review#n'), sense(0, 'Reviews', 'w:review#n'), sense(1, 'review', 'w:review#v'), sense(1, 'runs', 'w:run#s14'), sense(0, 'ran', 'w:run#s14')]
     const all = vocabMarksOf({ passages: [{ ...passage('ready'), blocks: [{ paragraphId: 'b1' }, { paragraphId: 'b2' }], tokens: [], senses }] }, twice)
-    const blue = all.filter(mark => mark.colour === 'blue').map(mark => `${mark.start}:${said.slice(mark.start, mark.end)}`).join()
+    const blue = all.filter(mark => mark.colour === 'blue').sort((a, b) => a.start - b.start).map(mark => `${mark.start}:${said.slice(mark.start, mark.end)}`).join()
     check('report: one use of a word is painted once a passage, at its first place', blue === '0:Reviews,25:ran,35:review', blue)
     check('report: its later places keep their line', all.length === 6 && all.every(mark => mark.verdict.line === '熟词生义，常用的意思是「复习」'))
+    // 超纲词同一家的只标第一处，只在 3100 的并单复数；后面几处照样算超纲。
+    const token = (block, word, extra) => ({ block, start: 0, end: 0, word, nth: 0, ...extra }), off = { class: 'off', colour: 'red' }, late = { class: 'senior', colour: 'yellow' }
+    const tokens = [token(1, 'reviews', { ...off, kin: 'review' }), token(0, 'Reviews', { ...off, kin: 'review' }), token(0, 'matter', off), token(1, 'review', { ...off, kin: 'review' }), token(1, 'runs', late), token(0, 'ran', late)]
+    const reds = vocabMarksOf({ passages: [{ ...passage('ready'), blocks: [{ paragraphId: 'b1' }, { paragraphId: 'b2' }], tokens, senses: [] }] }, twice)
+    const painted = reds.filter(mark => mark.colour).sort((a, b) => a.start - b.start).map(mark => `${mark.start}:${said.slice(mark.start, mark.end)}/${mark.colour}`).join()
+    check('report: one family of an off-list word is painted once a passage', painted === '0:Reviews/red,8:matter/red,25:ran/yellow,49:runs/yellow', painted)
+    check('report: its later places still count as off-list', reds.filter(mark => mark.verdict.off).length === 4)
     const two = vocabMarksOf({ passages: [passage('ready'), passage('ready', 'reading-b')] }, source).filter(mark => mark.colour === 'blue').length
     check('report: the next passage starts over', two === 4, String(two))
   }

@@ -10,7 +10,7 @@ import type { PaperSelectionSourceView } from './mapDomSelection.ts'
 /** 查词卡里的一行；null 是普通词、派生词、有注释的词，不加。senseId：熟词生义说的是哪个义项。off：这一处算超纲。 */
 export type VocabVerdict = { line: string | null; senseId?: string; off?: true }
 type Span = { streamId: string; start: number; end: number }
-/** colour：超纲红、只在 3100 黄、熟词生义蓝（一篇里同一个用法只有第一处）；没核完的篇没有颜色。 */
+/** colour：超纲红、只在 3100 黄、熟词生义蓝，一篇里同一个词、同一个用法只有第一处；没核完的篇没有颜色。 */
 export type VocabMark = Span & { colour?: 'red' | 'yellow' | 'blue'; verdict: VocabVerdict }
 /** 「词汇显色」一次只看一类（Owner 2026-12-28）：off 超纲（连同只在 3100 的），sense 熟词生义。 */
 export type VocabLit = 'off' | 'sense'
@@ -40,27 +40,37 @@ function senseLine({ by, taught }: VocabReportPassage['senses'][number]): string
   return taught ? `熟词生义，常用的意思是「${taught}」` : '熟词生义'
 }
 
+/** 哪些算同一个词：超纲词同一家的算一个（和服务器的 stat.offWords 一样数），只在 3100 的只并单复数。 */
+export function vocabWordKey({ colour, kin, word }: Pick<VocabReportPassage['tokens'][number], 'colour' | 'kin' | 'word'>): string {
+  const form = word.toLowerCase()
+  return colour === 'red' ? kin ?? form : form.replace(/(?<=[^s])s$/u, '')
+}
+
 export function vocabMarksOf(report: PaperVocabReport, source: PaperSelectionSourceView): VocabMark[] {
   const marks: VocabMark[] = []
   const locate = blockWordLocator(source)
   for (const passage of report.passages) {
     const spanOf = (spot: { block: number; word: string; nth: number | null }) =>
       locate({ word: spot.word, nth: spot.nth, paragraphId: passage.blocks[spot.block].paragraphId })
+    const spots: { mark: Span & { verdict: VocabVerdict }; block: number; colour?: VocabMark['colour']; key: string }[] = []
     for (const token of passage.tokens) {
       if (token.class === 'pending') continue
       const span = spanOf(token)
-      if (span) marks.push({ ...span, verdict: { line: tokenLine(token), ...(token.colour === 'red' ? { off: true as const } : {}) }, ...(passage.status === 'ready' && token.colour ? { colour: token.colour } : {}) })
+      if (span) spots.push({ mark: { ...span, verdict: { line: tokenLine(token), ...(token.colour === 'red' ? { off: true as const } : {}) } }, block: token.block, colour: token.colour, key: vocabWordKey(token) })
     }
     // 生义排在后面找得到：课标词同一处已有一条不带话的。
-    // 一篇里同一个用法只标第一次出现的那处（Owner 2026-12-29）；后面几处不上色，词卡里照样说是熟词生义。
-    const lit = new Set<string>()
-    const senses = passage.senses.flatMap(sense => { const span = spanOf(sense); return span ? [{ sense, span }] : [] })
-      .sort((a, b) => a.sense.block - b.sense.block || a.span.start - b.span.start)
-    for (const { sense, span } of senses) {
-      const first = passage.status === 'ready' && !lit.has(sense.senseId)
-      if (first) lit.add(sense.senseId)
-      marks.push({ ...span, verdict: { line: senseLine(sense), senseId: sense.senseId }, ...(first ? { colour: 'blue' as const } : {}) })
+    for (const sense of passage.senses) {
+      const span = spanOf(sense)
+      if (span) spots.push({ mark: { ...span, verdict: { line: senseLine(sense), senseId: sense.senseId } }, block: sense.block, colour: 'blue', key: sense.senseId })
     }
+    // 一篇里同一个超纲词（同一家算一个）、同一个生义用法只标第一次出现的那处（Owner 2026-12-29）；后面几处不上色，词卡里的话照旧。
+    const first = new Map<string, (typeof spots)[number]>()
+    if (passage.status === 'ready') for (const spot of spots) {
+      if (!spot.colour) continue
+      const id = `${spot.colour} ${spot.key}`, known = first.get(id)
+      if (!known || spot.block < known.block || (spot.block === known.block && spot.mark.start < known.mark.start)) first.set(id, spot)
+    }
+    for (const spot of spots) marks.push({ ...spot.mark, ...(spot.colour && first.get(`${spot.colour} ${spot.key}`) === spot ? { colour: spot.colour } : {}) })
   }
   return marks
 }
