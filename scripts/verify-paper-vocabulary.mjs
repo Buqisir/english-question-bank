@@ -3,11 +3,14 @@
 import fs from 'node:fs'
 import { syncBuiltinESMExports } from 'node:module'
 import path from 'node:path'
+import { DatabaseSync } from 'node:sqlite'
+import { createCanonicalConsumerRuntime } from '../server/paper-canonical/consumerRuntime.mjs'
 import {
   blankExample,
   buildPaperVocabulary,
   buildPaperVocabularySteps,
   isFunctionWord,
+  legacyPaperOccurrences,
   markBlanks,
   paperVocabularyViewer,
   paperVocabularyTableSteps,
@@ -16,7 +19,7 @@ import {
   reportOffSyllabus,
   sharedCurriculumIndex,
   sharedSenseFamiliarity,
-  supplementIndexOccurrences,
+  supplementIndexOccurrences, supplementIndexOccurrencesSteps,
 } from '../server/paper-dictionary/paperVocabulary.mjs'
 import { openOtterDictionary } from '../server/paper-dictionary/otter.mjs'
 import { createPaperDictionaryRoutes } from '../server/paper-dictionary/routes.mjs'
@@ -540,6 +543,25 @@ check('unreadable paper refused', refused)
 // 底座行缺义项、缺考点时由 git 数据补；没答案权限不补考点。
 const bare = { paper: { paperId: 'paper-test' }, blocks: [], rows: [{ entryId: 'w:x', groupId: 'g', paragraphId: 'p', sentence: 1, senseId: null }] }
 const supplementOtter = { paperRows: () => null, findId }
+// 分步算的那段（BUB-712）：读 git 旧数据、投影每个题组、拼行各是一步，卷面只投影一次。
+{
+  const store = new URL('../test-fixtures/paper-canonical/publications/ticket-32-remaining-v1/store/', import.meta.url)
+  const db = new DatabaseSync(new URL('publication.sqlite', store).pathname, { readOnly: true })
+  const real = createCanonicalConsumerRuntime({ rootDir: store.pathname, db }).load({ paperId: 'paper-2022-ii', consumerId: 'screen', version: 'v1' })
+  db.close()
+  const { blocks } = legacyPaperOccurrences({ paperId: real.paperId, rows: [], consumption: real })
+  const block = blocks.find(item => item.blockKind === 'paragraph')
+  const row = { entryId: 'w:x', senseId: 's1', groupId: block.groupId, paragraphId: block.paragraphId, sentence: 1 }
+  const steps = supplementIndexOccurrencesSteps({ paper: {}, blocks: [], rows: [{ ...row, senseId: null }] },
+    { paperId: real.paperId, otter: { paperRows: () => [row], findId }, consumption: real, answers: true, officialAnswers: {} })
+  const labels = []
+  let step = steps.next()
+  for (; !step.done; step = steps.next()) labels.push(step.value)
+  const groups = real.visibleStructure.filter(item => item?.kind === 'group').length
+  check('supplement: one step per question group, projected once', labels.filter(label => label === 'streams').length === groups && groups > 5, labels.join())
+  check('supplement: reading and joining are steps of their own', ['legacy:read', 'legacy:blocks', 'legacy:rows', 'legacy:senses'].every(label => labels.includes(label)), labels.join())
+  check('supplement: the judged sense is filled in', step.value.rows[0].senseId === 's1' && step.value.rows[0].senseSource === 'legacy')
+}
 const signedOut = supplementIndexOccurrences(bare, { paperId: 'paper-test', otter: supplementOtter, consumption, answers: false, officialAnswers: null })
 check('supplement: signed out adds no key rows', signedOut.rows.length === 1 && signedOut.blocks.length === 0)
 check('supplement: keeps an index senseId', supplementIndexOccurrences({ ...bare, rows: [{ ...bare.rows[0], senseId: 's1' }] },

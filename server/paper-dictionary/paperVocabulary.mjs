@@ -11,7 +11,7 @@
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { sentencesByRule } from '../../shared/paper-selection/indexSentences.mjs'
-import { buildSelectionSourceFromConsumption } from '../../shared/paper-selection/sourceProjection.mjs'
+import { selectionStreamSteps } from '../../shared/paper-selection/sourceProjection.mjs'
 import { knownTier } from '../../shared/paper-dictionary/strayWord.mjs'
 import { gaokaoHeadwordVariants } from './gaokao.mjs'
 import { sectionLabel, shortPaperTitle } from './otter.mjs'
@@ -319,13 +319,16 @@ function leafKey(stream, leaf) {
 }
 
 // officialAnswers：发布记录里的答案（questionId → 'C' 或语法填空的词形），只在 answers 为真时传进来。
-export function legacyPaperOccurrences({ paperId, rows, consumption, answers = false, officialAnswers = null,
+export const legacyPaperOccurrences = input => runStepsSync(legacyPaperOccurrencesSteps(input))
+
+// streams：selectionStreamSteps 的结果，已经算过就传进来，不重投影。
+function* legacyPaperOccurrencesSteps({ paperId, rows, consumption, streams = null, answers = false, officialAnswers = null,
   findId = () => null, paperTitle = null, versionName = null }) {
   if (!rows) return null
   const facts = consumptionFacts(consumption)
   const answerOf = questionId => (answers ? officialAnswers?.[questionId] ?? null : null)
   const blocks = new Map()
-  for (const stream of buildSelectionSourceFromConsumption(consumption).streams) {
+  for (const stream of streams ?? (yield* selectionStreamSteps(consumption))) {
     if (!stream.groupId) continue
     for (const leaf of stream.leaves) {
       const key = leafKey(stream, leaf)
@@ -353,39 +356,42 @@ export function legacyPaperOccurrences({ paperId, rows, consumption, answers = f
       }
     }
   }
+  yield 'legacy:blocks'
+  const placed = rows.map((row) => {
+    const id = row.paragraphId ?? row.questionId
+    const block = blocks.get(JSON.stringify([row.groupId, id]))
+    const optionLabel = /#option=([A-Z])$/.exec(row.questionId ?? '')?.[1]
+      ?? (/^option-bank:([A-Z])$/.exec(row.questionId ?? '')?.[1] ?? null)
+    const blockKind = block?.blockKind ?? (row.paragraphId ? 'paragraph' : optionLabel ? 'option' : 'stem')
+    const bareQuestion = row.questionId?.split('#')[0]
+    return {
+      entryId: row.entryId,
+      senseId: row.senseId ?? null,
+      senseSource: row.senseId ? 'legacy' : null,
+      surface: row.surface,
+      blockKey: JSON.stringify([row.groupId, id]),
+      groupId: row.groupId,
+      groupType: groupTypeOf(row.groupId),
+      blockKind,
+      paragraphId: row.paragraphId ?? null,
+      questionId: row.questionId ?? null,
+      optionLabel,
+      sentence: row.sentence,
+      start: row.start,
+      end: row.end,
+      sentenceText: row.sentenceText ?? null,
+      role: blockKind === 'paragraph' ? 'passage' : blockKind === 'option' || blockKind === 'bank' ? 'option' : 'stem',
+      isCorrect: answers && blockKind === 'option' && answerOf(bareQuestion) != null
+        ? String(answerOf(bareQuestion)).trim().toUpperCase() === optionLabel : null,
+      ambiguous: false,
+    }
+  })
+  yield 'legacy:rows'
   return {
     paper: { paperId, versionName, tier, year, title: paperTitle,
       shortTitle: paperTitle ? shortPaperTitle(paperId, paperTitle) : null, visibility: null },
     blocks: [...blocks.values()],
-    rows: [...rows.map((row) => {
-      const id = row.paragraphId ?? row.questionId
-      const block = blocks.get(JSON.stringify([row.groupId, id]))
-      const optionLabel = /#option=([A-Z])$/.exec(row.questionId ?? '')?.[1]
-        ?? (/^option-bank:([A-Z])$/.exec(row.questionId ?? '')?.[1] ?? null)
-      const blockKind = block?.blockKind ?? (row.paragraphId ? 'paragraph' : optionLabel ? 'option' : 'stem')
-      const bareQuestion = row.questionId?.split('#')[0]
-      return {
-        entryId: row.entryId,
-        senseId: row.senseId ?? null,
-        senseSource: row.senseId ? 'legacy' : null,
-        surface: row.surface,
-        blockKey: JSON.stringify([row.groupId, id]),
-        groupId: row.groupId,
-        groupType: groupTypeOf(row.groupId),
-        blockKind,
-        paragraphId: row.paragraphId ?? null,
-        questionId: row.questionId ?? null,
-        optionLabel,
-        sentence: row.sentence,
-        start: row.start,
-        end: row.end,
-        sentenceText: row.sentenceText ?? null,
-        role: blockKind === 'paragraph' ? 'passage' : blockKind === 'option' || blockKind === 'bank' ? 'option' : 'stem',
-        isCorrect: answers && blockKind === 'option' && answerOf(bareQuestion) != null
-          ? String(answerOf(bareQuestion)).trim().toUpperCase() === optionLabel : null,
-        ambiguous: false,
-      }
-    }), ...grammarAnswerRows(), ...clozeAnswerRows()],
+    rows: [...placed, ...grammarAnswerRows(), ...clozeAnswerRows()],
   }
 
   // 完形填空的正确选项：git 旧数据只存了判过义的词（多数选项不在里面），按发布记录的答案从选项原文补一行。
@@ -969,25 +975,31 @@ export function paperVocabularyViewer(context) {
 
 // 底座行补两样 git 数据（底座还没有时）：人工判过的义项（熟词生义靠它）、考点行（完形正确项、语法填空答案）。
 // 只补空的；考点只在 answers 时补，且底座已有正确项的题不重复。
-export function supplementIndexOccurrences(occurrences, options) {
+export const supplementIndexOccurrences = (occurrences, options) => runStepsSync(supplementIndexOccurrencesSteps(occurrences, options))
+
+export function* supplementIndexOccurrencesSteps(occurrences, options) {
   // 补不上（卷面结构读不出）就原样用底座的，不让整个接口失败。
   try {
-    return supplementFromGit(occurrences, options)
+    return yield* supplementFromGit(occurrences, options)
   } catch (error) {
     console.warn('[paper-vocabulary] index supplement failed', options?.paperId, error?.code ?? error?.message)
     return occurrences
   }
 }
 
-function supplementFromGit(occurrences, { paperId, otter, consumption, answers, officialAnswers }) {
-  const judged = legacyPaperOccurrences({ paperId, rows: otter.paperRows(paperId), consumption, findId: otter.findId })
+function* supplementFromGit(occurrences, { paperId, otter, consumption, answers, officialAnswers }) {
+  const legacyRows = otter.paperRows(paperId)
+  yield 'legacy:read'
+  const streams = legacyRows || answers ? yield* selectionStreamSteps(consumption) : null
+  const judged = yield* legacyPaperOccurrencesSteps({ paperId, rows: legacyRows, consumption, streams, findId: otter.findId })
   const keyOf = (row, questionId) => `${row.entryId}|${row.groupId}|${row.paragraphId ?? questionId}|${row.sentence}`
   const senses = new Map((judged?.rows ?? []).filter((row) => row.senseId)
     .map((row) => [keyOf(row, String(row.questionId).split('#')[0]), row.senseId]))
   const rows = occurrences.rows.map((row) => row.senseId ? row : { ...row, ...(senses.has(keyOf(row, row.questionId))
     ? { senseId: senses.get(keyOf(row, row.questionId)), senseSource: 'legacy' } : { senseId: null }) })
   if (!answers) return { ...occurrences, rows }
-  const keyed = legacyPaperOccurrences({ paperId, rows: [], consumption, answers: true, officialAnswers, findId: otter.findId })
+  yield 'legacy:senses'
+  const keyed = yield* legacyPaperOccurrencesSteps({ paperId, rows: [], consumption, streams, answers: true, officialAnswers, findId: otter.findId })
   if (!keyed) return { ...occurrences, rows }
   const answeredGroups = new Set(rows.filter((row) => row.role === 'answer').map((row) => row.groupId))
   const extra = keyed.rows
@@ -1042,11 +1054,11 @@ function* paperVocabularySteps({ viewer, consumption, index }, { paperId, otter,
   yield 'rows'
   const publication = immutablePublicationSourceForConsumption(consumption)
   if (occurrences && source === 'index') {
-    occurrences = supplementIndexOccurrences(occurrences, { paperId, otter, consumption, answers: viewer.answers,
+    occurrences = yield* supplementIndexOccurrencesSteps(occurrences, { paperId, otter, consumption, answers: viewer.answers,
       officialAnswers: viewer.answers ? publication?.answers ?? null : null })
   }
   if (!occurrences) {
-    occurrences = legacyPaperOccurrences({
+    occurrences = yield* legacyPaperOccurrencesSteps({
       paperId, rows: otter.paperRows(paperId), consumption, answers: viewer.answers,
       officialAnswers: viewer.answers ? publication?.answers ?? null : null,
       findId: otter.findId, paperTitle: publication?.paperTitle ?? null, versionName: publication?.versionName ?? null,
