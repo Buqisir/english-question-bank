@@ -23,8 +23,18 @@
 .paper-report svg[data-open] { rotate: 180deg; }
 .paper-report-edge { margin-top: var(--eqb-space-3) !important; font-size: var(--eqb-font-size-control); color: var(--eqb-color-text-muted); }
 
+/* 整卷超纲词：左边几个、多于多少真题，右边一份一点 */
+.paper-report-off { display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 1fr); gap: var(--eqb-space-3) var(--eqb-space-6); align-items: center; padding: var(--eqb-space-4); border-bottom: 1px solid var(--eqb-color-border-subtle); }
+.paper-report-off h3 { display: flex; align-items: center; font-size: var(--eqb-font-size-control); font-weight: 400; color: var(--eqb-color-text-muted); }
+.paper-report-off p { font-size: var(--eqb-font-size-md); }
+.paper-report-off p b { font-size: var(--eqb-font-size-xl); line-height: 1.35; font-weight: 600; }
+.paper-report-off p strong { font-weight: 600; }
+.paper-report-off-cell { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--eqb-space-2); min-height: 22px; }
+.paper-report-off-cell b { font-size: var(--eqb-font-size-sm); font-weight: 600; }
+.paper-report-off-cell b + small { margin-inline-start: calc(-1 * var(--eqb-space-1)); font-size: var(--eqb-font-size-control); color: var(--eqb-color-text-muted); }
+
 /* 整卷几个大数字 */
-.paper-report-tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.paper-report-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .paper-report-tiles > div { padding: var(--eqb-space-4); border-inline-start: 1px solid var(--eqb-color-border-subtle); }
 .paper-report-tiles > div:first-child { border-inline-start: 0; }
 .paper-report-tiles dt, .paper-report-metrics dt { font-size: var(--eqb-font-size-control); color: var(--eqb-color-text-muted); }
@@ -61,6 +71,7 @@
 .paper-report .paper-report-words[data-kind='off'] a { color: var(--eqb-color-danger-text); }
 .paper-report-words { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--eqb-space-1) var(--eqb-space-5); }
 .paper-report-words li { display: inline-flex; align-items: baseline; gap: var(--eqb-space-2); }
+.paper-report-words i { font-style: normal; color: var(--eqb-color-text-faint); }
 .paper-report-base { font-size: var(--eqb-font-size-sm); color: var(--eqb-color-text-muted); }
 .paper-report-base [lang='en'] { font-family: var(--pv-serif); }
 .paper-report-senses li { display: grid; grid-template-columns: 104px minmax(0, 170px) minmax(0, 1fr); gap: 0 var(--eqb-space-3); align-items: baseline; padding-block: var(--eqb-space-2); border-top: 1px solid var(--eqb-color-border-subtle); font-size: var(--eqb-font-size-sm); }
@@ -94,8 +105,9 @@
   .paper-report-outs[data-long] ul { columns: 1; }
   .paper-report-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .paper-report-tiles > div { padding: var(--eqb-space-3) var(--eqb-space-4); border-inline-start: 0; border-top: 1px solid var(--eqb-color-border-subtle); }
-  .paper-report-tiles > div:first-child { grid-column: 1 / -1; border-top: 0; }
-  .paper-report-tiles > div:nth-child(odd):not(:first-child) { border-inline-start: 1px solid var(--eqb-color-border-subtle); }
+  .paper-report-tiles > div:nth-child(-n + 2) { border-top: 0; }
+  .paper-report-tiles > div:nth-child(even) { border-inline-start: 1px solid var(--eqb-color-border-subtle); }
+  .paper-report-off { grid-template-columns: minmax(0, 1fr); }
   /* 词在自己那行，够得着 44 高的点按区 */
   .paper-report :is(.paper-report-words, .paper-report-senses) a { padding-block: 10px; margin-block: -4px; }
   .paper-report-senses li { grid-template-columns: 92px minmax(0, 1fr); }
@@ -126,6 +138,8 @@
 .paper-report-sheet h3, .paper-report-sheet .paper-report-outs h3 { margin-top: 5pt; font-size: 9pt; font-weight: 600; }
 .paper-report-sheet h3 span { margin-inline-start: 4pt; font-weight: 400; color: var(--eqb-color-text-muted); }
 .paper-report-sheet .paper-report-edge { margin-top: 3pt !important; font-size: 8pt; }
+.paper-report-sheet .paper-report-off-cell b { font-size: 8.5pt; }
+.paper-report-sheet .paper-report-off-cell { min-height: 0; gap: 0 3pt; }
 .paper-report-sheet .paper-report-tiles { grid-template-columns: repeat(5, minmax(0, 1fr)); margin-block: 6pt; border: 0.5pt solid var(--eqb-color-border); border-radius: var(--eqb-radius-badge); }
 .paper-report-sheet .paper-report-tiles > div { grid-column: auto; padding: 5pt 8pt; border-top: 0; border-inline-start: 0.5pt solid var(--eqb-color-border-subtle); }
 .paper-report-sheet .paper-report-tiles > div:first-child { border-inline-start: 0; }

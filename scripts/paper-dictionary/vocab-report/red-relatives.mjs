@@ -11,7 +11,7 @@ const PREFIXES = ['un', 're', 'in', 'im', 'il', 'ir', 'dis', 'non', 'over', 'und
 const RESTORED = ['', 'e', 'y', 't', 'te', 'ate', 'd', 'de', 'er', 'le', 'ous', 'ic', 'al', 'ent', 'ant', 'ion', 'ation', 'ly', 'ment', 'ity']
 const REVERSED = ['ly', 'ment', 'ion', 'ation', 'ness', 'ity', 'al', 'ous', 'ive', 'er', 'or', 'ic', 'ful', 'ed', 'en', 'y', 'ing', 'able', 'ence', 'ance', 'ent', 'ant', 'ery', 'th', 'ist', 'ical', 'ally']
 
-function stems(word) {
+export function stems(word) {
   const found = new Set()
   const add = stem => { if (stem.length > 2 && stem !== word) found.add(stem) }
   for (const suffix of SUFFIXES) {
