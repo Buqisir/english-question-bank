@@ -296,6 +296,24 @@ try {
       return [el.firstElementChild.getBoundingClientRect(), range.getBoundingClientRect()].map(box => ({ x: box.x, y: box.y, right: box.right, bottom: box.bottom }))
     })
     check(`${name}: right after the last word, on its line`, pen.x >= end.right - 3 && pen.x - end.right < 8 && pen.y > end.y - 6 && pen.bottom < end.bottom + 6, { pen, end })
+    // 换行的地方每个宽度都不一样：小笔不能伸出录音稿的框，也不能单独掉到下一行。
+    const strays = await spoken.evaluate(async selector => {
+      const list = document.querySelector('.listening-follow-lines'), out = []
+      for (let width = 260; width <= 420; width += 3) {
+        list.style.width = `${width}px`
+        await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))
+        const words = list.querySelector(`${selector}`).closest('.listening-follow-line').querySelector('.listening-follow-sentence').firstChild
+        const range = document.createRange()
+        range.setStart(words, words.length - 1)
+        range.setEnd(words, words.length)
+        const end = range.getBoundingClientRect(), pen = list.querySelector(`${selector} > .eqb-icon`).getBoundingClientRect()
+        if (pen.right > list.getBoundingClientRect().left + list.clientWidth || pen.top > end.bottom || pen.left < end.right - 3 || pen.left > end.right + 8) out.push(width)
+      }
+      list.style.width = ''
+      await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))
+      return out
+    }, PEN)
+    check(`${name}: at any width the pen stays in the box, next to the last word`, strays.length === 0, strays)
     await log(spoken)
     await press()
     await spoken.locator(CARD).waitFor()
