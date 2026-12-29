@@ -180,6 +180,13 @@
   }
 }
 
+/* 标题那一行右端：手机上的「长难句」开关。 */
+.listening-transcript-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
 /* 小笔按这一格定位。 */
 .listening-follow-line > div {
   position: relative;
