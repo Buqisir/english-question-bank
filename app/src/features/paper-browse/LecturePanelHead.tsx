@@ -1,6 +1,6 @@
 // 讲评栏头（BUB-739）：左边是正在讲的那一组，前面有「回到黑板」键；右边关闭键。电脑停靠栏、窄屏抽屉、手机底部面板共用；
 // 手机上关闭键在底部面板的把手那一行（DockedSheet 的 onClose），这里不给 onClose 就不放。
-// children 放在关闭键左边：投屏，和卡片收起后没地方点的「词汇显色」「小卡」。
+// children 放在关闭键左边：投屏，和卡片收起后没地方点的「讲评」「词汇显色」「长难句」「小卡」。
 import type { ReactNode } from 'react'
 import { ArrowLeft, X } from '../../icons'
 import { Button } from '../../shared-ui/Button.tsx'
