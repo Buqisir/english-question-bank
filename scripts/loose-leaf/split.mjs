@@ -56,7 +56,7 @@ export function splitPaper({ dir, manifest, objects, verify = true, pdfBehind = 
   const check = ({ where, recipe, sibling, value }) => {
     if (digestJson(values.value(recipe, sibling) ?? null) !== digestJson(value ?? null)) refuse(`${where} 该等于现算的 ${recipe}，实际不等`)
   }
-  const styles = new Map()
+  const styles = new Map(), counts = {}
   for (const [file, value] of parsed) {
     const { root, home } = tableOf(file)
     const keys = {}
@@ -76,6 +76,7 @@ export function splitPaper({ dir, manifest, objects, verify = true, pdfBehind = 
           }
           const entries = [...pages.keys()].flatMap(id => (owned.get(id) ?? []).map(element => ({ element, page: id })))
           if (!same(orderList(model, child.split, entries, `${file}${at}`), part)) refuse(`${file}${at} 的次序不是规则排出来的次序`)
+          counts[`${file} ${at}`] = part.length
           for (const [id, elements] of owned) store(id, file, at, elements.map(element => relativeElement(model, child.split, seal(child.items ?? {}, element, `${file}${at}`, check))))
         } else store(child.owner === 'group' || !child.owner ? homePage() : child.owner, file, at, seal(child, part, `${file}${at}`, check))
       }
@@ -105,7 +106,7 @@ export function splitPaper({ dir, manifest, objects, verify = true, pdfBehind = 
   const catalog = {
     schemaVersion: CATALOG_VERSION, paperId, binderVersion: BINDER_VERSION, ownershipTable: { version: OWNERSHIP_TABLE_VERSION, sha256: tableDigest }, authority,
     ...(Object.hasOwn(parsed.get(REFERENCES), 'producerVersion') ? {} : { replayReferencesAs: LEGACY_OCR_SOURCE_REFERENCES_PRODUCER_VERSION }),
-    fields: catalogFields,
+    counts, fields: catalogFields,
     pages: [...pages.values()].map(entry => ({ kind: entry.kind, key: entry.key, ...objects.put(Buffer.from(JSON.stringify(entry))) })),
     files: manifest.files.map(({ path: file, sha256: digest, byteLength }) => ({ path: file, sha256: digest, byteLength, ...styles.get(file) })),
     bundleDigest: manifest.bundleDigest,

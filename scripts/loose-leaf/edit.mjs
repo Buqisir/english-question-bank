@@ -13,9 +13,10 @@ export function withPage({ catalog, objects, page }) {
 
 /**
  * Binds the draft into `out` and returns the catalog with its new digests. `pdfBehind` must say whether the
- * PDFs still show the earlier text; the binder refuses either answer when it is wrong.
+ * PDFs still show the earlier text; the binder refuses either answer when it is wrong. An edit that adds or
+ * removes records of a list says so in `counts`, as `{ '<file> <field>': <new number> }`.
  */
-export function mintCatalog({ draft, objects, out, pdfBehind = false }) {
-  const { pdfBehind: _earlier, ...rest } = draft
+export function mintCatalog({ draft, objects, out, pdfBehind = false, counts = {} }) {
+  const { pdfBehind: _earlier, ...rest } = { ...draft, counts: { ...draft.counts, ...counts } }
   return bindPaper({ catalogBytes: catalogBytes(pdfBehind ? { ...rest, pdfBehind: true } : rest), objects, out, mint: true })
 }

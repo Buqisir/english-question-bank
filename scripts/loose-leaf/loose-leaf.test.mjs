@@ -91,11 +91,11 @@ function change(paper, ids, edit) {
   edit(...pages)
   return pages.reduce((catalog, page) => withPage({ catalog, objects, page }), paper.catalog)
 }
-function refusesMinted(paper, ids, edit, message) {
+function refusesMinted(paper, ids, edit, message, counts) {
   const draft = change(paper, ids, edit)
   // Whichever way the PDF flag is set, something other than the PDFs must give it away.
   for (const pdfBehind of [false, true]) {
-    throws(() => mintCatalog({ draft, objects, out: outside(), pdfBehind }), error => { doesNotMatch(error.message, /PDF/u); return refused(message)(error) })
+    throws(() => mintCatalog({ draft, objects, out: outside(), pdfBehind, counts }), error => { doesNotMatch(error.message, /PDF/u); return refused(message)(error) })
   }
 }
 
@@ -171,7 +171,7 @@ test('content on the wrong page is refused even when every digest has been worke
   refusesMinted(written, [a], page => { page.fields[MATERIAL]['/groups'][0].questions[0].canonicalNumber = 60 }, /题号/u)
   refusesMinted(written, [a], page => { page.fields[SPELLING]['/targets'][0].jsonPointer = '/groups/0/blocks/0/content/0/text' }, /不属于本组的位置/u)
   refusesMinted(written, [a], page => { page.fields[SPELLING]['/targets'].push(page.fields[SPELLING]['/targets'][0]) }, /重复/u)
-  refusesMinted(written, [a], page => { delete page.fields[METADATA] }, /没有把该有的题组写全/u)
+  refusesMinted(written, [a], page => { delete page.fields[METADATA] }, /没有把该有的题组写全/u, { [`${METADATA} /groups`]: 8 })
   refusesMinted(written, [a], page => { page.fields[MATERIAL]['/groups'][0].note = 'x' }, /没有登记字段/u)
   refusesMinted(written, [a], page => { page.fields[SUMMARIES]['/groups'][0].paragraphs[0].summary = sha256(Buffer.from('x')) }, /是校验值/u)
   refusesMinted(written, [a], page => { page.fields['extra.json'] = { '/x': 1 } }, /没人用的内容/u)
@@ -201,6 +201,15 @@ test('cut evidence says for each digest whether it follows the paper, and the bi
   throws(() => open({ ...follows, computed: undefined, kept: stays.kept }), refused())
   throws(() => open({ ...stays, kept: undefined, computed: follows.computed }), refused())
   throws(() => open({ bytes: older }), refused(/没有写明/u))
+})
+
+test('a record that is simply gone is noticed, and an edit that takes one away has to say so', () => {
+  const list = `${REPORT} /entries`, id = group(written.catalog, 'reading-b')
+  const drop = page => { page.fields[REPORT]['/entries'].pop() }
+  refusesMinted(written, [id], drop, /目录说有 2 条，各页合起来是 1 条/u)
+  const draft = change(written, [id], drop)
+  equal(mintCatalog({ draft, objects, out: outside(), counts: { [list]: 1 } }).catalog.counts[list], 1)
+  throws(() => bind({ ...written.catalog, counts: { ...written.catalog.counts, 'x.json /y': 0 } }), refused(/目录数了没有的/u))
 })
 
 test('PDFs that lag behind the text are allowed only when the catalog says so, and only when it is true', () => {

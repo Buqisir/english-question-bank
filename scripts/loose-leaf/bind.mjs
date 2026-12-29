@@ -33,7 +33,7 @@ function parseExact(bytes, what) {
 
 export function readCatalog(bytes) {
   const catalog = parseExact(bytes, '目录')
-  onlyKeys(catalog, ['schemaVersion', 'paperId', 'binderVersion', 'ownershipTable', 'authority', 'fields', 'pages', 'files', 'bundleDigest'], ['replayReferencesAs', 'pdfBehind'], '目录')
+  onlyKeys(catalog, ['schemaVersion', 'paperId', 'binderVersion', 'ownershipTable', 'authority', 'counts', 'fields', 'pages', 'files', 'bundleDigest'], ['replayReferencesAs', 'pdfBehind'], '目录')
   if (catalog.schemaVersion !== CATALOG_VERSION) refuse(`目录格式版本是 ${catalog.schemaVersion}，这里只认 ${CATALOG_VERSION}`)
   if (catalog.binderVersion !== BINDER_VERSION) refuse(`目录要的装订程序是 ${catalog.binderVersion}，这里是 ${BINDER_VERSION}`)
   onlyKeys(catalog.ownershipTable, ['version', 'sha256'], [], '目录的归属表版本')
@@ -92,6 +92,13 @@ class Assembler {
     this.model = makeModel(catalog.paperId, groups, new Map(order.map(groupId => [groupId, groupElement(groupId, '/answers') ?? []])))
     this.model.references = order.flatMap(groupId => pages.get(pageId('group', groupId)).fields[REFERENCES]?.['/groups'] ?? [])
     this.made = {}
+    this.uncounted = new Set(Object.keys(catalog.counts))
+  }
+
+  // No other rule would notice a record that is simply gone, so the catalog says how many there are.
+  checkCount(list, length) {
+    if (this.catalog.counts[list] !== length) refuse(`${list} 目录说有 ${this.catalog.counts[list] ?? '（没写）'} 条，各页合起来是 ${length} 条`)
+    this.uncounted.delete(list)
   }
 
   fragment(id, file, where) {
@@ -124,6 +131,7 @@ class Assembler {
           const entries = this.sequence.flatMap(id => (this.fragment(id, file, at) ?? []).map(element => ({
             page: id, element: unseal(child.items ?? {}, absoluteElement(this.model, child.split, element, id), `${file}${at}`, compute) })))
           out[key] = orderList(this.model, child.split, entries, `${file}${at}`)
+          this.checkCount(`${file} ${at}`, entries.length)
         } else {
           const id = child.owner === 'group' || !child.owner ? homePage() : child.owner
           const value = this.fragment(id, file, at)
@@ -144,6 +152,8 @@ class Assembler {
   checkAllUsed() {
     const left = [...this.unused].map(entry => entry.split('\n')).find(([, file]) => file !== PRODUCTS && file !== MANIFEST)
     if (left) refuse(`${pageName(left[0])} 有没人用的内容 ${left[1]} ${left[2]}`)
+    const [extra] = this.uncounted
+    if (extra) refuse(`目录数了没有的 ${extra}`)
   }
 
   checkHome(file, home, value, id) {
