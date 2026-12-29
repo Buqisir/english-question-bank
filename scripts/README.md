@@ -50,7 +50,7 @@
 | `verify-import-review-finalize-worker.mjs` | 收尾进程阻塞主线程或错误接纳，把整卷字节带回主进程（BUB-662），超时、超内存后有残留进程，或收尾后第一次看卷又在主线程重建 |
 | `verify-import-review-detail-memory.mjs` | 卷详情及审核预览接口（教学页、分页、打印、源参考、源图）在主线程同步重建整份投影（卡事件循环）、投影缓存无上限常驻（2026-12-07 OOM 事故），或响应与旧路径不一致 |
 | `verify-import-review-list-worker.mjs` | The owner Review list is built in a worker (B8): equal to the in-process list with/without metadata and with a pending target identity, the main event loop stays responsive, identical lists share a run, excess ones get a retryable 503, an overrun worker is replaced, and one damaged stored review subject does not take the list down, while whoever acts on that paper still refuses it | yes |
-| `verify-review-evidence.mjs` | BUB-681（约 50 秒）：审卷基线、产品预览（各可到 5 MB）和修订文件的校验又回到接口主线程；挪到线程后的批准、发货锁、授权、重传、看审卷版、重复定稿，结论或错误码和原地校验不一致（好的、改坏一个字节、改摘要列、缺行、文件被改各比一次）；校验期间别的连接提交、文件被换成同大小同修改时间、线程被杀时放行了不该放行的。`--measure` 报最大一份卷各操作的卡顿和占写锁毫秒数 |
+| `verify-review-evidence.mjs` | BUB-681（约 50 秒）：审卷基线、产品预览（各可到 5 MB）和修订文件的校验又回到接口主线程；挪到线程后的批准、发货锁、授权、重传、看审卷版、重复定稿，结论或错误码和原地校验不一致（好的、改坏一个字节、改摘要列、缺行、文件被改各比一次）；校验期间别的连接提交、文件被换成同大小同修改时间、线程被杀时放行了不该放行的；审卷校验、词典写入、贴文找卷这三个随用随起的线程又带上整套卷面投影，第一次请求多等半秒（BUB-758）。`--measure` 报最大一份卷各操作的卡顿和占写锁毫秒数 |
 | `verify-preview-cells.mjs` | BUB-692（约 15 秒）：审卷状态、审卷列表、发布闸门又去读排在 5 MB 预览内容后面的列（按生产的列序建库，数主线程读了多少字节；新建的库列序不同，别的检查看不出来）；补基线进度的全库统计回到接口主线程，或每次读状态都重算；没有小字段索引、或索引刚被删掉时接口报错；索引在服务启动时建。建索引用 `build-preview-cells-index.mjs`（默认只看，`--apply` 建，占写锁满 4.5 秒就中断、什么都不留，`--drop` 撤） |
 | `verify-import-review-bundle-reuse.mjs` | 重复 bundle 创建错误 revision |
 | `verify-import-review-file-hash.mjs` | 上传文件哈希验证漂移 |

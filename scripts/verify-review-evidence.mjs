@@ -60,6 +60,28 @@ const pass = label => { checks++; console.log(`PASS ${label}`) }
   assert.deepEqual(importers.map(file => path.basename(file)), ['promotionWorker.mjs'], 'singlePaperPromotion.mjs runs in the promotion process only')
   assert.deepEqual(problems, [])
   pass('no server code outside the promotion process checks stored evidence on the main thread')
+
+  // BUB-758: these threads start with the first request that needs them, so what they import is part of that answer.
+  // One import of the Canonical projection made it 27 -> 584 files and the first shipping guard 0.5 s slower.
+  // authority.mjs brings nearly all of them.
+  const HEAVY = ['shared/paper-canonical/consumerProjection.mjs', 'shared/paper-canonical/authority.mjs']
+  const importPath = entry => {
+    const from = new Map([[entry, null]])
+    for (const file of from.keys()) {
+      for (const [, specifier] of readFileSync(path.join(repository, file), 'utf8').matchAll(/^\s*(?:import|export)\b[^;'"]*?['"](\.[^'"]+\.mjs)['"]/gmu)) {
+        const found = path.join(path.dirname(file), specifier)
+        if (!from.has(found)) from.set(found, file)
+      }
+    }
+    const chain = []
+    for (let file = HEAVY.find(heavy => from.has(heavy)); file; file = from.get(file)) chain.unshift(file)
+    return chain
+  }
+  for (const thread of ['server/import-review/reviewEvidenceWorker.mjs', 'server/paper-dictionary/otterWriterWorker.mjs', 'server/search/passageLocateWorker.mjs']) {
+    assert.deepEqual(importPath(thread), [], `${thread} loads the whole Canonical projection when it starts; import the small module it needs (shared/analysis/passageParagraphs.mjs for paragraph joins)`)
+  }
+  assert.notDeepEqual(importPath('shared/analysis/joinedPassage.mjs'), [], 'the walk still finds the projection where it is imported')
+  pass('the threads started on demand do not load the Canonical projection')
 }
 
 // ---- fixture: one finalized Candidate with frozen products ----

@@ -1,7 +1,7 @@
 import { mergeLineWrappedAnalysis } from '../../shared/listening-sentences/lineWraps.mjs'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
-import { withJoinedPassage } from '../../shared/analysis/joinedPassage.mjs'
+import { withJoinedPassage } from '../../shared/analysis/passageParagraphs.mjs'
 import { inlineText } from '../agent-api/agentPassage.mjs'
 import { agentPaperDetail } from '../agent-api/agentCatalog.mjs'
 import { publishedAgentSource } from '../agent-api/agentSources.mjs'
