@@ -23,6 +23,11 @@ export function refuse(message) {
   throw Object.assign(new Error(`活页拒绝：${message}`), { code: 'LOOSE_LEAF_REFUSED' })
 }
 
+/** Refused only because the table does not know this file or field yet: one line there may be all it needs. */
+export function refuseUnregistered(what) {
+  try { refuse(`归属表没有登记${what}`) } catch (error) { throw Object.assign(error, { unregistered: true }) }
+}
+
 const TABLE = new Map(Object.entries(JSON_FILES).map(([file, { home, fields }]) => [file, { home, root: parseFields(fields) }]))
 TABLE.set(MANIFEST, { root: parseFields(MANIFEST_FIELDS) })
 
@@ -32,7 +37,7 @@ export const pageId = (kind, key) => (kind === 'group' ? `group ${key}` : kind)
 export const pageName = id => (id.startsWith('group ') ? `${PAGE_KINDS.group} ${id.slice(6)}` : PAGE_KINDS[id] ?? id)
 
 export function tableOf(file) {
-  return TABLE.get(file) ?? refuse(`归属表没有登记文件 ${file}`)
+  return TABLE.get(file) ?? refuseUnregistered(`文件 ${file}`)
 }
 
 export function keptRule(file) {
@@ -48,10 +53,10 @@ export function keptRule(file) {
 
 const MARK = '='
 const isMark = value => isObject(value) && Object.keys(value).length === 1 && typeof value[MARK] === 'string'
-const childOf = (node, key, where) => node.fields?.get(key) ?? node.any ?? refuse(`归属表没有登记字段 ${where}`)
+const childOf = (node, key, where) => node.fields?.get(key) ?? node.any ?? refuseUnregistered(`字段 ${where}`)
 
 function checkLeaf(node, value, where) {
-  if (value !== null && typeof value === 'object' && (Array.isArray(value) ? value.length : Object.keys(value).length)) refuse(`归属表没有登记字段 ${where} 的内容`)
+  if (value !== null && typeof value === 'object' && (Array.isArray(value) ? value.length : Object.keys(value).length)) refuseUnregistered(`字段 ${where} 的内容`)
   if (typeof value === 'string' && DIGEST.test(value) && !node.digest && !node.recipe) refuse(`${where} 是校验值，归属表没有写明它是哪一类`)
 }
 

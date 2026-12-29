@@ -10,8 +10,8 @@ import { checkKeptFile, namedFiles, sealKeptFile } from './kept-files.mjs'
 import { COUNTED_LISTS, OWNERSHIP_TABLE_VERSION, WORKSPACE_ONLY } from './ownership-table.mjs'
 import {
   CATALOG_VERSION, CONFIRMATION, MANIFEST, MATERIALIZATION, PAGE_VERSION, PRODUCTS, REFERENCES,
-  addPositions, checkIds, groupWithTask, keptRule, listOwner, makeModel, orderList, ownOrder, pageId, refuse, relativeElement,
-  readStyle, same, seal, tableOf,
+  addPositions, checkIds, groupWithTask, keptRule, listOwner, makeModel, orderList, ownOrder, pageId, refuse, refuseUnregistered,
+  relativeElement, readStyle, same, seal, tableOf,
 } from './pages.mjs'
 import { Recompute } from './recompute.mjs'
 
@@ -61,7 +61,7 @@ export function splitPaper({ dir, manifest, objects, verify = true }) {
   if (parsed.has('listening-review-v1.json')) current.transcriptDigest = values.value('transcriptDigest')
   const sealedFiles = new Map()
   const sealedFile = file => {
-    if (!sealedFiles.has(file)) sealedFiles.set(file, sealKeptFile(file, keptRule(file) ?? refuse(`归属表没有登记文件 ${file}`), readFileSync(path.join(dir, file)), current))
+    if (!sealedFiles.has(file)) sealedFiles.set(file, sealKeptFile(file, keptRule(file) ?? refuseUnregistered(`文件 ${file}`), readFileSync(path.join(dir, file)), current))
     return sealedFiles.get(file)
   }
   const follows = file => Boolean(sealedFile(file).computed)
@@ -73,7 +73,7 @@ export function splitPaper({ dir, manifest, objects, verify = true }) {
     const take = (node, item, where) => {
       keys[where] = Object.keys(item)
       for (const [key, part] of Object.entries(item)) {
-        const child = node.fields.get(key) ?? refuse(`归属表没有登记字段 ${file}${where}/${key}`)
+        const child = node.fields.get(key) ?? refuseUnregistered(`字段 ${file}${where}/${key}`)
         const at = `${where}/${key}`
         if (child.recipe && !child.stored) check({ where: `${file}${at}`, recipe: child.recipe, value: part })
         else if (child.mixed) take(child, part, at)

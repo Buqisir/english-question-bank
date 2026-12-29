@@ -21,6 +21,7 @@ const confirmedPage = ({ documentId, page }) => `原卷 ${documentId} 第 ${page
  * 每一处的内容各算一个校验值：题组、听力、卷面按活页分，原卷确认稿再按原卷的页分。
  * 确认稿整份的校验值拆页时已经换成「现算」，所以给一个题组标小标题，别的合过段的题组不会跟着算动过。
  * 排版页不算：正文一动 PDF 就会重出。
+ * 清单次序（卷面页的 listOrder）也不比：返修只把新的加在后面，这几张清单又都按编号取用；比了会把别的题组的单子误退成底稿变了。
  * @param sealed 封存过的底稿 { directory, revision }：扫描和确认稿跟它逐字节相同时，不用把原卷每一页重新画一遍
  * @returns { places, kept, confirmedBy, confirmedText, listening }：校验值；每个原样存的文件；每处引到原卷哪几页；确认稿每页不算画线的校验值；听力的复核方法和原文
  */
