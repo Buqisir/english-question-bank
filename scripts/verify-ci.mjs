@@ -53,6 +53,7 @@ const storageScripts = [
   'scripts/loose-leaf/loose-leaf.test.mjs',
   'scripts/loose-leaf/frozen.test.mjs',
   'scripts/loose-leaf/background.test.mjs',
+  'scripts/change-sheet/change-sheet.test.mjs',
   'server/slowSegments.test.mjs',
   'server/deployYield.test.mjs',
   'server/startupLocks.test.mjs',

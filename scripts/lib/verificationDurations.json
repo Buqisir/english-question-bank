@@ -19,6 +19,7 @@
   "scripts/import-pipeline/lecture-render.test.mjs": 0.8,
   "scripts/import-pipeline/lib-clean-picture.test.mjs": 6,
   "scripts/import-pipeline/lib-done-sheet.test.mjs": 1.5,
+  "scripts/change-sheet/change-sheet.test.mjs": 60,
   "scripts/loose-leaf/background.test.mjs": 97,
   "scripts/loose-leaf/frozen.test.mjs": 5.1,
   "scripts/loose-leaf/loose-leaf.test.mjs": 27,

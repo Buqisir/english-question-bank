@@ -309,6 +309,19 @@ For a file repair, run `invalidate --db=/path/to/bank.sqlite --exclusive` before
 changing files. After replacing the bank, invalidate and reconcile the final
 bank in the same maintenance window. Service startup does not run these commands.
 
+### 改动单（BUB-768）
+
+改一份线上的卷，只交一张改动单，服务器照它备卷，不来回传整包。单子就是走查结果 `walk-findings-v1`，`revisionId` 写按哪一版改的；每条 `route` 都是 `repair`，附件用「内容的 sha256.扩展名」做名字。
+
+    node scripts/change-sheet/prepare-one.mjs <任务文件.json>
+
+任务文件：`sheetFile`、`baseDirectory`（现在线上那一版，用 `base-folder.mjs` 摆好）、`askedDirectory`（单子按的那一版，不是现在这一版时才要）、`attachmentsDirectory`、`workDirectory`（要不存在）、`pdf`（`now` 或 `later`）。结果写在旁边的 `result.json`，备好的卷在 `workDirectory/ready`。
+
+- 怎么改仍由 `repair-from-walk.mjs` 定。有几条改不成，退掉它们，其余从头再套；认不出是哪一条、或单子里有 N1 说明，整张不套。
+- 底稿换过版：每条都要套得上，而且动的地方从那一版到现在没有别人动过，才接着套。动答案、动听力的一律退回。
+- 会变到答案和范文的，要有批准记录，按改前改后的内容比，不看单子怎么说。
+- `later` 只对正文错字有效，还要打开 `EQB_PDF_FOLLOWS`；不行时当场出 PDF，原因写在 `pdfNow`。
+
 ### SQLite verification authority
 
 `init-db.sh` creates the nine-passage V0 development seed, not a mirror of the
@@ -897,6 +910,7 @@ verifiers test historical libraries and do not require a live Orb controller.
 | `loose-leaf/loose-leaf.test.mjs` | 捕获整包拆成活页再装回时，改了、丢了或挪错了内容却没拦下（BUB-756） |
 | `loose-leaf/frozen.test.mjs` | 捕获导题或装订代码改了以后，已经存在服务器上的活页读不了，或同一份卷拆出不同的页（BUB-759）。红了别重新冻结样卷 |
 | `loose-leaf/background.test.mjs` | 捕获后台拆活页时，每日清理删掉活页要用的内容，小库丢了还照删；装回对不上却不推手机，或在发卷、部署、备份时照跑（BUB-759） |
+| `change-sheet/change-sheet.test.mjs` | 捕获改动单套到换过版的底稿上却没拦下同一处的改动，没批准的答案放行，改不成的条目当成改好，或「PDF 后跟」没写明落后（BUB-768） |
 | `paper-dictionary/dict-update/verify.mjs` | 捕获词典增量更新把旧标注挂到错的位置、漏卷，或改动了没变的词条 |
 | `verify-python-units.mjs` | 捕获语音识别占位锁、卷库去重、近邻判义按词形停用这三组 Python 单测退化（verify-ci 只跑 Node 文件，由它代跑） |
 | `import-pipeline/verify-national-format.mjs` | 捕获全国卷新旧题型（完形 20 空 × 阅读篇数）认错格式，或没见过的组合不报错 |
