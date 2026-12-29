@@ -41,6 +41,9 @@
     ],
     "contexts": [
       {
+        "notIs": [
+          "resting"
+        ],
         "notAfter": [
           "monday",
           "tuesday",
@@ -58,6 +61,218 @@
           "sundays",
           "weekends",
           "weekdays"
+        ],
+        "notEarlier": [
+          "bird",
+          "birds",
+          "seal",
+          "seals",
+          "lion",
+          "lions",
+          "deer",
+          "animal",
+          "animals",
+          "cat",
+          "cats",
+          "dog",
+          "dogs"
+        ],
+        "notBefore": [
+          "bird",
+          "birds",
+          "seal",
+          "seals",
+          "lion",
+          "lions",
+          "deer",
+          "animal",
+          "animals",
+          "cat",
+          "cats",
+          "dog",
+          "dogs"
+        ]
+      },
+      {
+        "is": [
+          "resting"
+        ],
+        "notAfter": [
+          "monday",
+          "tuesday",
+          "wednesday",
+          "thursday",
+          "friday",
+          "saturday",
+          "sunday",
+          "mondays",
+          "tuesdays",
+          "wednesdays",
+          "thursdays",
+          "fridays",
+          "saturdays",
+          "sundays",
+          "weekends",
+          "weekdays"
+        ],
+        "notEarlier": [
+          "bird",
+          "birds",
+          "seal",
+          "seals",
+          "lion",
+          "lions",
+          "deer",
+          "animal",
+          "animals",
+          "cat",
+          "cats",
+          "dog",
+          "dogs"
+        ],
+        "notBefore": [
+          ":edge",
+          "bird",
+          "birds",
+          "seal",
+          "seals",
+          "lion",
+          "lions",
+          "deer",
+          "animal",
+          "animals",
+          "cat",
+          "cats",
+          "dog",
+          "dogs"
+        ]
+      },
+      {
+        "is": [
+          "resting"
+        ],
+        "notAfter": [
+          "monday",
+          "tuesday",
+          "wednesday",
+          "thursday",
+          "friday",
+          "saturday",
+          "sunday",
+          "mondays",
+          "tuesdays",
+          "wednesdays",
+          "thursdays",
+          "fridays",
+          "saturdays",
+          "sundays",
+          "weekends",
+          "weekdays"
+        ],
+        "notEarlier": [
+          "bird",
+          "birds",
+          "seal",
+          "seals",
+          "lion",
+          "lions",
+          "deer",
+          "animal",
+          "animals",
+          "cat",
+          "cats",
+          "dog",
+          "dogs"
+        ],
+        "before": [
+          ":edge"
+        ],
+        "notSentence": [
+          "we",
+          "i",
+          "they",
+          "he",
+          "she"
+        ],
+        "notBefore": [
+          "bird",
+          "birds",
+          "seal",
+          "seals",
+          "lion",
+          "lions",
+          "deer",
+          "animal",
+          "animals",
+          "cat",
+          "cats",
+          "dog",
+          "dogs"
+        ]
+      },
+      {
+        "is": [
+          "resting"
+        ],
+        "notAfter": [
+          "monday",
+          "tuesday",
+          "wednesday",
+          "thursday",
+          "friday",
+          "saturday",
+          "sunday",
+          "mondays",
+          "tuesdays",
+          "wednesdays",
+          "thursdays",
+          "fridays",
+          "saturdays",
+          "sundays",
+          "weekends",
+          "weekdays"
+        ],
+        "notEarlier": [
+          "bird",
+          "birds",
+          "seal",
+          "seals",
+          "lion",
+          "lions",
+          "deer",
+          "animal",
+          "animals",
+          "cat",
+          "cats",
+          "dog",
+          "dogs"
+        ],
+        "before": [
+          ":edge"
+        ],
+        "notBefore": [
+          "bird",
+          "birds",
+          "seal",
+          "seals",
+          "lion",
+          "lions",
+          "deer",
+          "animal",
+          "animals",
+          "cat",
+          "cats",
+          "dog",
+          "dogs"
+        ],
+        "after": [
+          "my",
+          "your",
+          "his",
+          "her",
+          "its",
+          "our",
+          "their"
         ]
       }
     ],
@@ -84,8 +299,8 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-29",
   "headword": "rest on sth",
   "senses": [
     {

@@ -28,6 +28,39 @@
         "stepping",
         "into"
       ]
+    ],
+    "contexts": [
+      {
+        "notIs": [
+          "steps"
+        ]
+      },
+      {
+        "is": [
+          "steps"
+        ],
+        "notEarlier": [
+          "break",
+          "breaks",
+          "breaking",
+          "broke",
+          "broken",
+          "divide",
+          "divides",
+          "dividing",
+          "divided",
+          "split",
+          "splits",
+          "splitting",
+          "turn",
+          "turns",
+          "turning",
+          "turned",
+          "combine",
+          "combining",
+          "combined"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -49,8 +82,8 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-29",
   "headword": "step into",
   "senses": [
     {

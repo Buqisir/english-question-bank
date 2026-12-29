@@ -1,0 +1,67 @@
+{
+  "entryId": "w:flip-phone",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "flip",
+      "phone"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "flip",
+        "phone"
+      ],
+      [
+        "flip",
+        "phones"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "flip phones",
+      "tags": []
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-29",
+  "headword": "flip phone",
+  "senses": [
+    {
+      "senseId": "w:flip-phone#s1",
+      "pos": "短语",
+      "glossZh": "翻盖手机",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

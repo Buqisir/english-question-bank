@@ -32,7 +32,8 @@ import { PARAGRAPH_HEADING } from './otterIndex.mjs'
 //   不算词；差多少的说法（measure 空位）；句末的宾语可以是空或带引号；整个夹在空位里的短语自己也留一行。
 // otter-match-10（BUB-760）：cut、set 这类过去式和原形一样的动词，前面是单数名词时也当动词（The company cut short …，phraseSlots.mjs 的
 // verbHere）；前后文条件多一个 notEarlier。
-export const OTTER_MATCHER_VERSION = 'otter-match-10'
+// otter-match-11（BUB-777）：of 后面的原形是名词（a rate of pay for the job，phraseSlots.mjs 的 nounHere）。
+export const OTTER_MATCHER_VERSION = 'otter-match-11'
 // 听力原文切句的输入版本 = 服务端合并句规则版本（BUB-478）：变了只重建有听力原文块的卷。
 export const OTTER_LISTENING_INPUT_VERSION = LINE_WRAP_RULE_VERSION
 // 语法填空含空句的匹配规则版本（otterMatch GRAMMAR_FILL_GAP_RULE）：变了只重建有语法填空题组的卷，不动 OTTER_MATCHER_VERSION
