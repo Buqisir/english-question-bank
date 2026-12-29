@@ -21,7 +21,7 @@ test('answer rows, teaching notes and placeholders fail', () => {
 })
 
 test('notes, pauses and question numbers printed beside a transcript fail; a gloss inside the speech passes', () => {
-  for (const line of ['◆ fit in', '★ the University of Cambridge', '①本句中', '停10秒', 'W: Bottoms up! （停10秒）', '4. M: Hello.', '5 M: Hello.', '（播报结束22:29）', '（停顿10秒）', '（10秒）', '12．W: Hello.']) {
+  for (const line of ['◆ fit in', '★ the University of Cambridge', '①本句中', 'W: That is it(Q12).', '停10秒', 'W: Bottoms up! （停10秒）', '4. M: Hello.', '5 M: Hello.', '（播报结束22:29）', '（停顿10秒）', '（10秒）', '12．W: Hello.']) {
     assert.deepEqual(rules({ listening: [listening(`${speech}\n${line}`)] }), [['X1.foreign-text', 'fail']], line)
   }
   assert.deepEqual(rules({ listening: [listening('W: Hand out the flyers（传单）.\nM: Room 4. My name is “小李”. It costs 3. M is my size.\n男：OK. 女士：Hello.')] }), [])

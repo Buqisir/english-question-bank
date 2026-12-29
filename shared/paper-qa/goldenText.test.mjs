@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
-  checkGoldenText, checkParagraphSplits, checkQuoteDirection, checkSevenChoiceFill, checkStrayQuestionNumbers,
+  checkBrackets, checkGoldenText, checkNearNames, checkParagraphSplits, checkQuoteDirection, checkSevenChoiceFill, checkStrayQuestionNumbers,
 } from './goldenText.mjs'
 
 const ids = (findings) => findings.map((finding) => finding.ruleId)
@@ -259,4 +259,29 @@ test('spaces beside a sign: hours of opening, money, percent and slash', () => {
   for (const [text, expected] of Object.entries(cases)) assert.deepEqual(ids(checkGoldenText(text)), expected, text)
   for (const text of ['Open 8:10-16:00.', 'They won 2: 10.', 'Chapter 3: 10 Ways', 'It costs $300, 20% off.',
     'his/her work', '/ˈhæpi/ adj.', '/ˈaɪs kriːm/ noun', 'roses are red / violets are blue', 'S$32 (Weekdays) /S$38']) assert.deepEqual(checkGoldenText(text), [], text)
+})
+
+test('BUB-679: reminders on slips that stand in plain sight', () => {
+  const cases = {
+    'It was where she had been, Nevertheless, she went on.': 'T7.capital-after-comma',
+    'You should bathe her, Her hair is not clean.': 'T7.capital-after-comma',
+    'There was a lump on her liver, so She had to spend much.': 'T7.capital-mid-sentence',
+    'We ran home They were waiting there.': 'T7.capital-mid-sentence',
+    'How do you keep students engaged.': 'T7.question-with-period',
+    'How long did Suzie spend climbing to the Mt. Everest Base Camp.': 'T7.question-with-period',
+    'It stands 625, metres above the sea.': 'T3.comma-before-unit',
+    'It took 1.500 years to build.': 'T3.point-for-thousands',
+    'He can lift 20 Ibs with one hand.': 'T6.pounds-with-capital-i',
+  }
+  for (const [text, id] of Object.entries(cases)) assert.deepEqual(ids(checkGoldenText(text)), [id], text)
+  for (const text of ['They live in Florence, Italy, and Weimar, Germany.', 'At this point, Heidi looked up. However, Webb did not.', 'He read How to Win Friends in the park.', 'How to do it: Rates begin at $5.',
+    'Have it repaired.', 'What you do is up to you.', 'When you do this regularly, you learn.', 'What did Mr. Rochester do so well?', 'How long did Suzie spend climbing to the Mt. Qomolangma Base Camp in total?', 'Should you be interested, I would like to come.',
+    'It is 1.609 kilometers.', 'Agustín Ibáñez said so.', '“Will you come?” I asked.']) assert.deepEqual(checkGoldenText(text), [], text)
+})
+
+test('BUB-679: half a bracket, and a name printed two ways', () => {
+  assert.deepEqual(ids(checkBrackets('She sat in the same corner ） – the one by the window.')), ['T7.unbalanced-brackets'])
+  for (const text of ['the charge (电\n荷). The', '1) go; 2) stop', 'a) one b) two', 'Fun :)', '（a (b) c）']) assert.deepEqual(checkBrackets(text), [], text)
+  assert.deepEqual(checkNearNames('Smartling said so. Smartling tested it. A study from Smarting agrees.').map(({ excerpt }) => excerpt), ['Smarting / Smartling'])
+  for (const text of ['Australia won. Australia sang. An Australian left.', 'These are old. These are new. There he goes.', 'Smith came. Smith left. Smiths are many.', 'Jones, Kate and Kate.']) assert.deepEqual(checkNearNames(text), [], text)
 })

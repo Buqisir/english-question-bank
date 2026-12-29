@@ -16,7 +16,7 @@ import { createHash } from 'node:crypto'
 import { DatabaseSync } from 'node:sqlite'
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
-import { GOLDEN_TEXT_RULES_VERSION, checkGoldenText, checkParagraphSplits, checkQuoteDirection, checkSevenChoiceFill, checkStrayQuestionNumbers, unbalancedQuotes } from '../../shared/paper-qa/goldenText.mjs'
+import { GOLDEN_TEXT_RULES_VERSION, checkBrackets, checkGoldenText, checkNearNames, checkParagraphSplits, checkQuoteDirection, checkSevenChoiceFill, checkStrayQuestionNumbers, unbalancedQuotes } from '../../shared/paper-qa/goldenText.mjs'
 import { PDF_LAYOUT_RULES_VERSION, checkPdfLayout, parseBboxLayout } from '../../shared/paper-qa/pdfLayout.mjs'
 import { ANSWER_KEY_RULES_VERSION, checkGrammarAnswerCase } from '../../shared/paper-qa/answerKey.mjs'
 import { DATA_TEXT_RULES_VERSION, cutTurns, isLongParagraph, looksLikeTitle, optionPeriodsDiffer, pageMarksIn, sameSpeakerTwice, spacedDots, emptySpeakers, turnsInLines } from '../../shared/paper-qa/dataText.mjs'
@@ -205,7 +205,7 @@ export function dataQaIssues(materialization, { words = dictionaryWords(), sourc
   return [...sourceEssayIssues(sourceReferences, materialized), ...issues, ...writingGivensIssues(materialization, writingGivens), ...wordSplitIssues(materialization, words, isKnown),
     ...paragraphSplitIssues(materialization, { paragraphJoins, lineWraps }), ...overwrittenLineIssues(overwritten),
     ...splicedTextIssues(materialization, listeningSegments), ...pageMarkIssues(materialization, pageMarks), ...spacedDotIssues(materialization), ...speakerIssues(materialization, pageMarks), ...underlines.map(strayUnderlineIssue),
-    ...optionPeriodIssues(materialization), ...sevenChoiceIssues(materialization, answers), ...passageShapeIssues(materialization, paragraphJoins),
+    ...nearNameIssues(materialization), ...bracketIssues(materialization), ...optionPeriodIssues(materialization), ...sevenChoiceIssues(materialization, answers), ...passageShapeIssues(materialization, paragraphJoins),
     ...checkListeningAnalysis(listeningAnalysis).map(({ ruleId, level, excerpt, message }) => dataIssue(ruleId, level, 'listening', excerpt, message))]
 }
 
@@ -217,6 +217,22 @@ function pageMarkIssues(materialization, pageMarks) {
   return (materialization?.listening?.transcript || []).flatMap((segment) => [...new Set(pageMarksIn(segment.text, pageMarks))]
     .map((line) => dataIssue('X4.page-mark', 'fail', segment.segmentId, line,
       `听力原文（${segment.segmentId}）里夹了一行每页页首都有的字，是页眉或页边标记，不是录音里的话；对照原卷删掉`)))
+}
+
+// One passage at a time: a bracket may close in the next paragraph (S1 looks at a paragraph cut inside one).
+function bracketIssues(materialization) {
+  const texts = (materialization?.groups || []).flatMap((group) => [[group.groupId, blockLines(group.blocks).join('\n')],
+    ...[...(group.questions || []), { questionId: group.groupId, options: group.optionBank }].flatMap((question) => [question.stem, ...(question.options || []).map((option) => option.text)].map((text) => [question.questionId, text]))])
+  const issues = texts.flatMap(([spot, text]) => checkBrackets(text).map((finding) => dataIssue(finding.ruleId, finding.level, spot, finding.excerpt, finding.message)))
+  return [...new Map(issues.map((issue) => [issue.key, issue])).values()]
+}
+
+function nearNameIssues(materialization) {
+  return (materialization?.groups || []).filter((group) => !group.writingTask && group.family !== 'error-correction').flatMap((group) => {
+    const texts = [...blockLines(group.blocks), ...(group.optionBank || []).map((option) => option.text),
+      ...(group.questions || []).flatMap((question) => [question.stem, ...(question.options || []).map((option) => option.text)])]
+    return checkNearNames(texts.filter(Boolean).join('\n')).map((finding) => dataIssue(finding.ruleId, finding.level, group.groupId, finding.excerpt, `${finding.message}；对照原卷`))
+  })
 }
 
 // X8 (BUB-700)

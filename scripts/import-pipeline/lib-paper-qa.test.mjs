@@ -178,6 +178,15 @@ test('the walk rules on stored text: options, long paragraphs, titles, seven cho
     [['X4.page-mark', 'fail'], ['W8.paragraph-not-split', 'candidate']])
 })
 
+test('half a bracket and a name printed two ways are judged on the whole passage (BUB-679)', async () => {
+  const { dataQaIssues } = await import('./lib-paper-qa.mjs')
+  const paragraph = (blockId, text) => ({ kind: 'paragraph', role: 'body', blockId, content: [{ kind: 'text', text }] })
+  const run = (...texts) => dataQaIssues({ groups: [{ groupId: 'g', family: 'reading', questions: [{ questionId: 'q', canonicalNumber: 21, stem: 'What did Smartling do?' }], blocks: texts.map((text, index) => paragraph(`b${index}`, text)) }], answers: [] }, { words: new Set() })
+    .filter(({ ruleId }) => /brackets|near-name/u.test(ruleId)).map(({ ruleId, level }) => [ruleId, level])
+  assert.deepEqual(run('Smartling sells tools (see below.', 'A study by Smarting agrees.'), [['T7.near-name', 'candidate'], ['T7.unbalanced-brackets', 'candidate']])
+  assert.deepEqual(run('Smartling sells tools (see', 'below).'), [])
+})
+
 test('X5: two turns in a row by the same speaker ask for a look, a talk by one person does not (BUB-679)', async () => {
   const { sameSpeakerTwice } = await import('../../shared/paper-qa/dataText.mjs')
   assert.deepEqual(sameSpeakerTwice('M: Shall we eat?\nW: Look, we have time.\nW: Forget that. I know a place.'), [{ before: 'W: Look, we have time.', line: 'W: Forget that. I know a place.' }])
