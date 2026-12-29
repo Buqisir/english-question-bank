@@ -916,6 +916,7 @@ verifiers test historical libraries and do not require a live Orb controller.
 | `import-pipeline/publish-queue.test.mjs` | 捕获排队命令放进录音没念的句子还印着的卷，或发后几项没做成、搜法还没写好也勾掉（BUB-755） |
 | `publishQueue.test.mjs` | 捕获发卷队列把没弄清结果的卷重发，连着失败、弄没进程或内存超限后还接着发，或在备份、部署、判义写库时照发（BUB-755） |
 | `changeSheets.test.mjs` | 捕获改动单和卷子不按先后做，同一张重复做，单子的毛病算成服务器的失败，连着做不成还接着做，别人刚定稿的版本被盖掉，附件缺了或被换过还收，备卷进程拿到密钥，或没等到出 PDF 要的内存就出 PDF（BUB-767） |
+| `startMemoryAccounting.test.mjs` | 捕获网站进程启动时没有定下「堆涨四成就回收」、写错的设置把它关掉、设成 0 退不回去，或之后建的工作线程不跟着走，内存又一路涨着不还（BUB-774） |
 | `loose-leaf/loose-leaf.test.mjs` | 捕获整包拆成活页再装回时，改了、丢了或挪错了内容却没拦下（BUB-756） |
 | `loose-leaf/frozen.test.mjs` | 捕获导题或装订代码改了以后，已经存在服务器上的活页读不了，或同一份卷拆出不同的页（BUB-759）。红了别重新冻结样卷 |
 | `loose-leaf/background.test.mjs` | 捕获后台拆活页时，每日清理删掉活页要用的内容，小库丢了还照删；装回对不上却不推手机，或在发卷、部署、备份时照跑（BUB-759） |

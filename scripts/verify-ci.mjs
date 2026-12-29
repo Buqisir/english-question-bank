@@ -303,6 +303,7 @@ const registry = {
   'scripts/verify-student-product-pdf.mjs',
   'server/draft-paper/blockStudentPdf.test.mjs',
   'server/paper-import/pdfUpgradePack.test.mjs',
+  'server/startMemoryAccounting.test.mjs',
   'server/paper-import/pdfBehind.test.mjs',
   'server/import-review/pdfFollow.test.mjs',
   'shared/paperPdfProducts.test.mjs',
