@@ -16,22 +16,23 @@ const pct = { junior: 85, senior: 7.5, derived: 5, explained: 1.5, off: 1, pendi
 const range = { min: 267, p10: 280, p90: 330, max: 344, papers: 20 }
 const at = (value, place) => ({ value, ...range, ...place })
 const over = (value, gap, clear) => at(value, { side: 'over', gap, clear })
+const PEERS = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 4, 4, 7]
 const passages = FAMILIES.map(family => ({
   groupId: `group:p:${family}`, family, status: family === 'cloze' ? 'partial' : 'ready',
-  stat: { counted: 300, pct, pendingWords: family === 'cloze' ? 14 : 0, pendingSenses: 0, avgSentence: 18.2, fk: 9.6, unfamiliar: 30, words: 417, choices: family.startsWith('reading') ? { count: 16, words: 80, average: 5 } : null },
+  stat: { counted: 300, pct, offWords: 3, pendingWords: family === 'cloze' ? 14 : 0, pendingSenses: 0, avgSentence: 18.2, fk: 9.6, unfamiliar: 30, words: 417, choices: family.startsWith('reading') ? { count: 16, words: 80, average: 5 } : null },
   blocks: [{ paragraphId: `${family}-1`, blockHash: 'x' }],
-  tokens: [{ block: 0, start: 40, end: 46, word: 'rotted', nth: 0, sentence: 2, sentenceStart: 30, class: 'off', colour: 'red', why: 'judged' }],
+  tokens: [{ block: 0, start: 40, end: 46, word: 'rotted', nth: 0, sentence: 2, sentenceStart: 30, class: 'off', colour: 'red', why: 'judged', kin: 'rotted' }, { block: 0, start: 50, end: 57, word: 'rotting', nth: 0, sentence: 2, sentenceStart: 30, class: 'off', colour: 'red', why: 'judged', kin: 'rotted' }],
   senses: Array.from({ length: 30 }, (_, n) => ({ block: 0, start: 4, end: 7, word: `word${n}`, nth: 0, sentence: 1, sentenceStart: 0, senseId: `w:${family}${n}#s1`, by: 'pep-junior-old', here: '某个比较长的意思，占一行还多一点', taught: '课本里的意思', quote: ['…the ', ' was…'] })),
   ...(family === 'reading-c' ? { questions: [{ number: 28, lengths: [4, 5, 6, 19] }] } : {}),
 }))
 const slots = Object.fromEntries(FAMILIES.map(family => [family, { words: at(300, { side: 'in' }) }]))
-slots['reading-c'] = { words: over(417, 73, true), choices: over(9, 1, false), sentence: over(30, 9, true), derived: at(5, { side: 'in' }), off: over(3, 1.2, true) }
+slots['reading-c'] = { words: over(417, 73, true), choices: over(9, 1, false), sentence: over(30, 9, true), derived: at(5, { side: 'in' }), offWords: { ...over(9, 2, true), above: 100, values: PEERS } }
 for (const family of ['reading-a', 'reading-b', 'reading-d', 'cloze']) slots[family].words = over(350, 6, false)
 delete slots['writing-continuation'].words
 const report = {
   schema: 'x', rulesVersion: 1, paperId: 'paper-fixture', versionName: 'v1',
   paper: { status: 'ready', reviewed: true, stat: { ...passages[0].stat, unfamiliar: 240, readingLoad: 1880 } }, passages,
-  compare: { basis: { from: 2021, to: 2026, papers: 24, self: false }, total: 33, inside: 25, peers: { low: 20, high: 21, least: 18, papers: 20 }, paper: { load: over(1880, 205, true) }, slots, incomplete: ['writing-continuation'], senses: 27.5 },
+  compare: { basis: { from: 2021, to: 2026, papers: 24, self: false }, total: 33, inside: 25, peers: { low: 20, high: 21, least: 18, papers: 20 }, paper: { load: over(1880, 205, true), offWords: { value: 3, side: 'in', min: 1, p10: 1, p90: 9, max: 15, papers: 24, above: 25, values: [1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 5, 6, 6, 7, 7, 7, 7, 8, 8, 8, 9, 9, 14, 15] } }, slots, incomplete: ['writing-continuation'], senses: 27.5 },
 }
 
 const vite = await createServer({ root: app, configFile: `${app}vite.config.ts`, logLevel: 'error', server: { host: '127.0.0.1', port: 0, hmr: false } })
@@ -71,6 +72,21 @@ try {
   assert.match(lead, /通常 33 项里 20–21 项在区间内，最少的一份 18 项/)
   assert.match(lead, /2021–2026 年 24 份真题/)
 
+  // 1b. 超纲词写个数和「多于多少真题」，不写占比、不写最多；真题一份一点；小 i 里有口径。
+  const band = page.locator('.paper-report-off')
+  assert.match((await band.innerText()).replace(/\s+/gu, ''), /^整卷超纲词3个，多于25%的真题24份真题，一份一点这份卷3个$/)
+  assert.equal(await band.locator('.eqb-peers-plot .eqb-peers-dot').count(), 24)
+  assert.match(lead, /阅读 C 超纲词 9 个，多于所有真题/)
+  assert.match((await row.locator('.paper-report-off-cell').innerText()).replace(/\s+/gu, ''), /^3个多于所有真题$/)
+  await band.getByRole('button', { name: '关于超纲词的数法的说明' }).click()
+  const rule = page.getByRole('dialog', { name: '超纲词怎么数？' })
+  await rule.waitFor()
+  assert.match(await rule.innerText(), /只在 3100 里的不算超纲[\s\S]*同一家的派生词合起来算 1 个[\s\S]*2021–2026 年 24 份真题/)
+  await page.keyboard.press('Escape')
+  await rule.waitFor({ state: 'detached' })
+  // 同一家的两种写法并成一条，两种都点得开。
+  assert.deepEqual(await row.locator('.paper-report-words[data-kind="off"] li').first().locator('a').allTextContents(), ['rotted', 'rotting'])
+
   // 2. 点词的链接带齐「哪一段、第几句、句内从几到几」。
   const link = new URL(await row.locator('.paper-report-words[data-kind="off"] a').first().getAttribute('href'), origin).searchParams
   assert.deepEqual(['view', 'paperId', 'version', 'focusGroupId', 'focusParagraphId', 'focusSentence', 'focusStart', 'focusEnd', 'focusWord'].map(key => link.get(key)),
@@ -102,8 +118,8 @@ try {
   const hard = structuredClone(report)
   hard.compare.incomplete = []
   for (const [n, family] of FAMILIES.entries()) {
-    hard.compare.slots[family] = { words: over(350, 6, false), choices: over(9, 1, false), sentence: over(30, 9, true), derived: over(9, 0.4, false), off: over(3, 1.2, true) }
-    hard.passages[n].tokens = Array.from({ length: 40 }, (_, at) => ({ ...hard.passages[n].tokens[0], word: `offlist${'abcdefgh'[n]}${at}` }))
+    hard.compare.slots[family] = { words: over(350, 6, false), choices: over(9, 1, false), sentence: over(30, 9, true), derived: over(9, 0.4, false), offWords: { ...over(30, 23, true), above: 100, values: PEERS } }
+    hard.passages[n].tokens = Array.from({ length: 40 }, (_, at) => ({ ...hard.passages[n].tokens[0], kin: undefined, word: `offlist${'abcdefgh'[n]}${at}` }))
   }
   const crowded = await open({ width: 1470, height: 801 }, '', hard)
   await crowded.getByRole('button', { name: '打印 A4' }).waitFor()

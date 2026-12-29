@@ -43,13 +43,13 @@
   padding: 10px var(--eqb-space-2) 6px var(--eqb-space-3);
 }
 
-/* 两类的说明都占两行高：换一类，下面的键不挪。 */
+/* 两类的说明都占三行高：换一类，下面的键不挪。 */
 .paper-browse-dock-vocab p {
   display: flex;
   flex-wrap: wrap;
   align-content: start;
   gap: 2px var(--eqb-space-3);
-  min-height: 38px;
+  min-height: 58px;
   margin: var(--eqb-space-2) 0 0;
   color: var(--eqb-color-text);
   font-size: var(--eqb-font-size-xs);
@@ -83,17 +83,12 @@
 .paper-browse-dock-vocab [data-mark='sense'] { --paper-browse-dock-vocab-swatch: var(--eqb-color-mark-sense-swatch); }
 
 .paper-browse-dock-vocab small {
+  display: flex;
+  align-items: center;
   flex-basis: 100%;
+  /* 小 i 的键高 24，高出的部分不撑高这一行。 */
+  height: 18px;
   color: var(--eqb-color-text-muted);
   font-size: inherit;
   white-space: nowrap;
-}
-
-.paper-browse-dock-vocab small b {
-  color: var(--eqb-color-text);
-  font-weight: 600;
-}
-
-.paper-browse-dock-vocab small b[data-over] {
-  color: var(--eqb-color-danger-text);
 }

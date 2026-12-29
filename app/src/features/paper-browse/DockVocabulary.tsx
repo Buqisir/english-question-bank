@@ -6,6 +6,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { Palette } from '../../icons'
 import { Button } from '../../shared-ui/Button.tsx'
 import { SegmentedField } from '../../shared-ui/OptionField.tsx'
+import { OffWordsInfo } from '../shared/OffWordsInfo.tsx'
 import type { DockVocabCounts } from './dockVocab.ts'
 import type { VocabLit } from './selection/vocabMarks.ts'
 import './dockVocabulary.css'
@@ -76,7 +77,7 @@ export function DockVocabulary({ counts, lit, kind, onLit }: {
     fold.addEventListener('transitionend', done)
     return () => fold.removeEventListener('transitionend', done)
   }, [gliding])
-  const { off, late, sense, share } = counts
+  const { off, late, sense, among, basis } = counts
   return (
     <>
       <Button tone="quiet" size="md" selected={on} aria-pressed={on} aria-controls={foldId}
@@ -94,13 +95,13 @@ export function DockVocabulary({ counts, lit, kind, onLit }: {
               options={[{ value: 'off', label: '超纲' }, { value: 'sense', label: '生义' }]} />
             {kind === 'off' ? (
               <p key="off">
-                <span data-mark="off">超纲 {off}</span>
-                <span data-mark="late">3100 {late}</span>
-                {share && <small>占 <b data-over={share.value > share.max || undefined}>{share.value}%</b>，真题最多 {share.max}%</small>}
+                <span data-mark="off">超纲 {off} 个</span>
+                <small>{among ?? '怎么数的'}<OffWordsInfo basis={basis} placement="bottom-end" /></small>
+                <span data-mark="late">3100 {late} 个</span>
               </p>
             ) : (
               <p key="sense">
-                <span data-mark="sense">熟词生义 {sense}</span>
+                <span data-mark="sense">熟词生义 {sense} 个</span>
                 <small>点词看这里的意思</small>
               </p>
             )}

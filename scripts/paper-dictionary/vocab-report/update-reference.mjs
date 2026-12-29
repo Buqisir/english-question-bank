@@ -28,7 +28,7 @@ async function measure(filePath) {
   } finally { index.close() }
 }
 
-const NAMES = { words: '原文词数', choices: '选项平均词数', sentence: '平均句长', derived: '派生合成占比', off: '超纲占比', load: '四篇阅读总词数' }
+const NAMES = { words: '原文词数', choices: '选项平均词数', sentence: '平均句长', derived: '派生合成占比', offWords: '超纲词个数', load: '四篇阅读总词数' }
 /** 每项的最低到最高和几份卷。借 compare 算：拿一份不在表里的假卷去比。 */
 function rangesOf(papers) {
   const probe = { slots: {}, paper: {} }
@@ -61,7 +61,7 @@ for (const id of kept) {
   if (gaps.length || paper.load === undefined) console.log(`  ${id}：${[...gaps, ...(paper.load === undefined ? ['没有四篇阅读，不参加总词数'] : [])].join('；')}`)
   for (const [slot, item] of Object.entries(slots)) {
     if (item.words >= 100) continue
-    for (const metric of ['words', 'sentence', 'derived', 'off']) delete item[metric]
+    for (const metric of ['words', 'sentence', 'derived', 'offWords']) delete item[metric]
     for (const metric of Object.keys(paper)) delete paper[metric]
   }
   if (missing.some(slot => kept.filter(other => papers[other].slots[slot]).length >= 5)) {
