@@ -22,13 +22,13 @@ const confirmedPage = ({ documentId, page }) => `原卷 ${documentId} 第 ${page
  * 确认稿整份的校验值拆页时已经换成「现算」，所以给一个题组标小标题，别的合过段的题组不会跟着算动过。
  * 排版页不算：正文一动 PDF 就会重出。
  * @param sealed 封存过的底稿 { directory, revision }：扫描和确认稿跟它逐字节相同时，不用把原卷每一页重新画一遍
- * @returns { places, kept, confirmedBy, listening }：校验值；每个原样存的文件；每处引到原卷哪几页；听力的复核方法和原文
+ * @returns { places, kept, confirmedBy, confirmedText, listening }：校验值；每个原样存的文件；每处引到原卷哪几页；确认稿每页不算画线的校验值；听力的复核方法和原文
  */
 export function takeApart(dir, manifest, sealed) {
   const objects = { put: bytes => ({ sha256: sha256(bytes), byteLength: bytes.length }) }
   const { pages } = withRetainedReviewEvidence(dir, sealed, () => splitPaper({ dir, manifest, objects, verify: false }))
   const plain = ({ fields, files, groupOrder }) => JSON.parse(JSON.stringify({ fields, groupOrder, files: files.filter(file => file.path !== CONFIRMATION) }))
-  const places = new Map(), confirmedBy = new Map(), kept = new Map()
+  const places = new Map(), confirmedBy = new Map(), confirmedText = new Map(), kept = new Map()
   for (const [id, page] of pages) {
     if (id === 'layout') continue
     places.set(pageName(id), digestJson(plain(page)))
@@ -36,10 +36,14 @@ export function takeApart(dir, manifest, sealed) {
     if (id === 'source' || id === 'listening') for (const { path: file, sha256: digest, computed = {}, kept: older = [] } of page.files) kept.set(file, { digest, computed: Object.keys(computed), older })
   }
   for (const { documentId, pages: confirmed } of readJson(path.join(dir, CONFIRMATION)).documents) {
-    for (const page of confirmed) places.set(confirmedPage({ documentId, page: page.page }), digestJson(page))
+    for (const page of confirmed) {
+      const place = confirmedPage({ documentId, page: page.page })
+      places.set(place, digestJson(page))
+      confirmedText.set(place, digestJson({ ...page, orderedItems: page.orderedItems.map(({ sourceEmphasis: _marks, ...item }) => item) }))
+    }
   }
   const review = path.join(dir, LISTENING_REVIEW_FILE)
-  return { places, kept, confirmedBy, listening: { method: existsSync(review) ? readJson(review).method : null, transcript: digestJson(loadNck1ReviewSource(dir).materialization.listening?.transcript ?? null) } }
+  return { places, kept, confirmedBy, confirmedText, listening: { method: existsSync(review) ? readJson(review).method : null, transcript: digestJson(loadNck1ReviewSource(dir).materialization.listening?.transcript ?? null) } }
 }
 
 function sourcePagesIn(fields) {
@@ -69,6 +73,7 @@ export function conflictOf(then, now, after) {
 
 /**
  * 改完以后不该变的：原卷扫描、录音、识别证据；同名的听力证据（只许加新的、撤旧的）；没动到的题组在原卷上的确认稿。
+ * 只差画线的不算：没有题目用到的画线只记在确认稿里，撤掉它哪个题组也不动。
  * 证据里跟着卷走的校验值，只有听力原文真改了、听力本来就是沿用的旧复核，才许从现算变成原样存。
  * @param sameBytes 这个文件改前改后是不是逐字节相同
  * @returns 每一处不对的，一句话
@@ -86,7 +91,7 @@ export function wronglyChanged(before, after, sameBytes) {
   }
   const moved = movedPlaces(before, after)
   const reached = new Set(moved.flatMap(place => [...before.confirmedBy.get(place) ?? [], ...after.confirmedBy.get(place) ?? []]))
-  wrong.push(...moved.filter(place => place.startsWith('原卷 ') && !reached.has(place)).map(place => `${place}的确认稿变了，这一页上却没有改到的题组`))
+  wrong.push(...moved.filter(place => place.startsWith('原卷 ') && !reached.has(place) && before.confirmedText.get(place) !== after.confirmedText.get(place)).map(place => `${place}的确认稿变了，这一页上却没有改到的题组`))
   return wrong
 }
 

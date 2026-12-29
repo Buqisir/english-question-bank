@@ -11,7 +11,7 @@ import { open, workshop } from '../../test-fixtures/paper-import/repair-whole-v1
 import { rasterPdfRegion, withPdfRegionsKept } from '../../server/paper-canonical/pdfRegionRaster.mjs'
 import { sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { BASE_ORIGIN, layOutRevision } from './base-folder.mjs'
-import { conflictOf, takeApart, unapprovedAnswers, wronglyChanged } from './compare.mjs'
+import { conflictOf, movedPlaces, takeApart, unapprovedAnswers, wronglyChanged } from './compare.mjs'
 import { splitPaper } from '../loose-leaf/split.mjs'
 import { ObjectStore } from '../loose-leaf/store.mjs'
 import { prepareOne } from './prepare-one.mjs'
@@ -159,7 +159,16 @@ test('底稿换过版：动听力的不接，哪怕没有别人动过听力；�
   match(conflictOf(then, now, moved(now, '听力页')), /动听力/u)
 })
 
-test('给别的题组标小标题会改到确认稿，不算动了这个题组', async () => {
+test('撤掉没有题目用到的画线：只动确认稿那一页，照样备得出；底稿这样换过版，改别处的接着套', async () => {
+  const itemId = open(written.directory).itemId('Neighbours brought seeds, tools and plenty of water.')
+  const cut = await prepare(written, [{ ruleId: 'M1.stray-underline', detail: { itemId, text: 'plenty of water', reason } }])
+  equal(cut.outcome, 'ready', JSON.stringify(cut))
+  const now = asNext(cut, 6)
+  deepStrictEqual(movedPlaces(...[written, now].map(({ directory, manifest }) => takeApart(directory, manifest, null))), ['原卷 questions 第 2 页'])
+  equal((await prepare(now, [SMART], { asked: written })).outcome, 'ready')
+})
+
+test('给别的题组标小标题，不算动了这个题组', async () => {
   const heading = (slug, text) => ({ ruleId: 'S9.heading-role', detail: { groupId: `group:${PAPER_ID}:${slug}`, text, role: 'subtitle', reason } })
   // 合过段的题组记着确认稿整份的校验值。
   const joined = asNext(await prepare(written, [{ ruleId: 'S2.line-wrap-split', excerpt: 'each spring and they⏎rest on the water' }]), 3)
@@ -214,7 +223,9 @@ test('原卷、录音和证据不许变，跟着卷走的校验值不许换存�
   match(wronglyChanged(retained, changed, () => false).join(), /换了存法/u)
   match(wronglyChanged(sound, changed, () => true).join(), /换了存法/u)
   match(wronglyChanged(changed, retained, () => true).join(), /换了存法/u)
-  match(spoil(({ places }) => places.set('原卷 questions 第 1 页', 'x')).join(), /没有改到的题组/u)
+  const page = '原卷 questions 第 1 页'
+  match(spoil(({ places, confirmedText }) => { places.set(page, 'x'); confirmedText.set(page, 'x') }).join(), /没有改到的题组/u)
+  deepStrictEqual(spoil(({ places }) => places.set(page, 'x')), [], '只差画线的可以')
 })
 
 test('分不成题组的老格式：同一版照改并写明没比；底稿换过版就退回', async () => {
