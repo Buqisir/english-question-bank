@@ -183,6 +183,11 @@ export function solvePrompt(requestFile, answersFile) {
     '语法填空：given 是括号里给的词，要用它的正确形式，必要时加助动词、不定冠词或 to；没有 given 的空一般填一个词（冠词、介词、连词、代词、引导词等）。只写你认为最标准的一个答案，不写斜杠和括号。填完把整句读一遍，核对时态、语态、主谓一致和单复数。',
     `把结果写到 ${answersFile}：{"answers":[{"id":题目的 id,"answer":选择题写字母、填空写词,"quote":依据,"confidence":"high|medium|low","why":一句话理由}]}，每题一条。`,
     'quote 从同组 text 里一字不差地抄一段连续的话（至少 8 个字符，不用省略号，空照写 __题号__）。confidence 写你对答案的真实把握。',
+    // Reading for the answers is the one full read a paper gets, so the same Agent reports print errors (BUB-754).
+    '题做完后，再按组把 text、题干和选项从头到尾读一遍，把像是印错或录错的地方写进同一个文件的 unreadable 数组，一处一条：'
+      + '{"quote":从题面一字不差抄的一段（至少 8 个字符，能看出错在哪），"problem":哪里不通,"suggestion":应该是什么,"confidence":"high|medium|low"}。没有就写 []。',
+    '要报的：词用错或拼错（印成了另一个真单词也算）、漏词或多词、单复数、主谓一致、动词形式不对、句子缺成分；标点让句子不通的（两个整句只用逗号连着或中间没有标点、主语和谓语之间多逗号、插入语或同位语少一边逗号、引语后接某人 said 却用句号、问句用句号、该用破折号却印成连字符或反过来）；同一个人名地名前后写法不同；中文注释和英文对不上。',
+    '不报的：只差空格、引号样式、英式美式拼写、口语里的省略和重复、只是不够地道但读得通的句子、因为挖了空才不完整的句子。只报不改，答案仍按你认为最合理的意思做。',
     `写完运行 node scripts/import-pipeline/blind-solve.mjs check ${requestFile} ${answersFile}，按提示改到 PASS。它只查格式和引文，不判对错。`,
     '除结果文件外不写别的文件；要用临时文件就放在结果文件旁边，不用共用的临时目录（别的做题人会写同名文件）。回报一句：做了几题，哪几题没把握。',
   ].join('\n')
@@ -192,10 +197,28 @@ export function solvePrompt(requestFile, answersFile) {
 
 const flat = value => plainGlyphs(String(value ?? '')).replace(/\s+/gu, '').toLowerCase()
 
-export function solveProblems(request, authored) {
-  const problems = []
+// Everything of one group a reported quote may come from.
+const shownText = group => flat([group.text, ...(group.options ?? []).map(option => option.text),
+  ...group.questions.flatMap(({ stem, options = [] }) => [stem, ...options.map(option => option.text)])].join('\n'))
+
+function unreadableProblems(request, entries) {
+  if (!Array.isArray(entries)) return ['缺少 unreadable 数组，没有读不通的地方就写 []']
+  const texts = request.groups.map(shownText)
+  return entries.flatMap((entry, index) => {
+    const where = `unreadable 第 ${index + 1} 条`, quote = flat(entry?.quote)
+    return [
+      ...(quote.length < 8 || !texts.some(text => text.includes(quote)) ? [`${where} 的 quote 不是题面里的原话`] : []),
+      ...['problem', 'suggestion'].filter(key => typeof entry?.[key] !== 'string' || !entry[key].trim()).map(key => `${where} 没写 ${key}`),
+      ...(['high', 'medium', 'low'].includes(entry?.confidence) ? [] : [`${where} 的 confidence 要写 high、medium 或 low`]),
+    ]
+  })
+}
+
+// Answers written before 2026-12-28 carry no `unreadable`; only the solver's own check asks for it.
+export function solveProblems(request, authored, { unreadableRequired = false } = {}) {
+  const problems = authored?.unreadable !== undefined || unreadableRequired ? unreadableProblems(request, authored?.unreadable) : []
   const answers = Array.isArray(authored?.answers) ? authored.answers : null
-  if (!answers) return ['缺少 answers 数组']
+  if (!answers) return [...problems, '缺少 answers 数组']
   const found = new Map()
   for (const entry of answers) {
     if (found.has(entry?.id)) problems.push(`${entry.id} 重复`)

@@ -133,6 +133,17 @@ test('answers need every question, a legal choice and a verbatim quote', () => {
   for (const pattern of [/L1 的 quote/u, /Q21 的答案要写 A、B、C、D/u, /缺 Q63/u]) assert.match(problems, pattern)
 })
 
+test('reported print errors need a verbatim quote, and only the solver check asks for the list', () => {
+  const request = solveRequest(blindSolveGroups(materialization())), answered = solve(request)
+  const note = { quote: request.groups[0].text.slice(0, 20), problem: '漏词', suggestion: '补上', confidence: 'high' }
+  const check = unreadable => solveProblems(request, { ...answered, unreadable }, { unreadableRequired: true })
+  assert.deepEqual(check([]), [])
+  assert.deepEqual(check([note]), [])
+  assert.match(check(undefined).join(), /缺少 unreadable/u)
+  assert.match(check([{ ...note, quote: 'never said in the text', problem: '' }]).join('\n'), /第 1 条 的 quote[^]*没写 problem/u)
+  assert.deepEqual(solveProblems(request, answered), [])
+})
+
 test('one acceptable answer matches a key that lists several', () => {
   for (const [key, given, expected] of [['which/that', 'That', true], ['which 或 that', 'which', true], ['wealth(y)', 'wealthy', true],
     ['which##that', 'that', false], ['a', 'featuring', false], ['are resigned', 'are redesigned', false]]) {
