@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, renameSync, rmSync, writeFileSync } from 'node:f
 import path from 'node:path'
 import { nck1OcrEvidenceDigest } from '../../server/paper-import/nck1OcrSourceEvidence.mjs'
 import { LEGACY_OCR_SOURCE_REFERENCES_PRODUCER_VERSION } from '../../server/paper-import/sourceReferenceSemantics.mjs'
+import { pdfBindingProblem } from '../../server/paper-import/pdfBehind.mjs'
 import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
 import * as table from './ownership-table.mjs'
 import { SINGLE_PAGES, parseExact, requireForm, tidyCatalog, tidyPage } from './forms.mjs'
@@ -255,9 +256,12 @@ export function bindPaper({ catalogBytes, objects, out, supplied = null, mint = 
     for (const file of products.files) {
       if (!same({ sha256: file.sha256, byteLength: file.byteLength }, recompute.sha(file.path))) refuse(`${file.path} 不是排版页登记的那份 PDF`)
     }
-    const current = printsThisText(products, { inputDigest: recompute.printInputDigest(), analysisDigest: projection.analysisDigest })
+    const now = { inputDigest: recompute.printInputDigest(), analysisDigest: projection.analysisDigest }
+    const current = printsThisText(products, now)
     if (current && catalog.pdfBehind) refuse('目录说 PDF 落后，实际 PDF 就是按这份内容排的')
     if (!current && !catalog.pdfBehind) refuse('PDF 不是按这份内容排的，目录没有写明 PDF 落后')
+    const problem = pdfBindingProblem(products, now)
+    if (problem) refuse(`PDF 清单：${problem}`)
 
     const header = catalog.fields[MANIFEST] ?? refuse('目录缺封存清单的字段')
     onlyKeys(header, ['/schemaVersion', '/producerBuildId', '/resolvesIssueIds'], ['/expectedBaseRevisionId'], '目录里封存清单的字段')

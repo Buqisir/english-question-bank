@@ -14,14 +14,17 @@ import { acquirePruneLock } from '../../server/import-review/importOpsPrune.mjs'
 import { createPublishQueueStore } from '../../server/import-review/publishQueueStore.mjs'
 import { sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { currentRevisions, runBackground, status, toSplit } from './background.mjs'
-import { LOOSE_LEAF_PROGRAM } from './bind.mjs'
+import { LOOSE_LEAF_PROGRAM, catalogBytes, tableDigest } from './bind.mjs'
 import { LOOSE_LEAF_MARKER, looseLeafDbPath, openLedger } from './ledger.mjs'
+import { OWNERSHIP_TABLE_VERSION } from './ownership-table.mjs'
 import { assertOwnPlace, blockedBy, ownGroupLimit, serverPaths, serviceEnvironment } from './quiet.mjs'
 
 const repo = path.resolve(import.meta.dirname, '../..')
 const root = mkdtempSync(path.join(tmpdir(), 'loose-leaf-background-'))
 const shop = workshop()
 const sample = frozenSample()
+// Today's table is named in the catalog; the pages stay the frozen ones (frozen.test.mjs).
+const CATALOG = sha256(catalogBytes({ ...JSON.parse(sample.catalogBytes), ownershipTable: { version: OWNERSHIP_TABLE_VERSION, sha256: tableDigest } }))
 let other
 before(async () => { other = await sealPaperBundle({ shop, root }, 'old-references', capturePaper(), { oldReferences: true }) })
 after(() => { shop.close(); rmSync(root, { recursive: true, force: true }) })
@@ -53,7 +56,7 @@ test('a current version is split once, compared, and survives the real daily cle
   const { revisionId } = site.first
   const { needs, catalog, program, state } = site.book(revisionId)
   equal(state, 'split'); equal(program, LOOSE_LEAF_PROGRAM)
-  equal(catalog.sha256, sha256(sample.catalogBytes))
+  equal(catalog.sha256, CATALOG)
   const { pages } = JSON.parse(sample.catalogBytes)
   for (const { sha256: digest } of [catalog, ...pages]) ok(needs.some(need => need.sha256 === digest))
   // Not the whole bundle: a page's own JSON files are not kept once they are pages.
@@ -210,11 +213,11 @@ test('killed in the middle, a split leaves no half paper and comes out the same 
   ok(!existsSync(path.join(site.paths.blobRoot, 'eqb-blobs')))
   // Killed among the stored pages: some are there, the row is not.
   release()
-  while (!existsSync(site.blob(sha256(sample.catalogBytes)))) await pause(1)
+  while (!existsSync(site.blob(CATALOG)) && child.exitCode === null) await pause(1)
   child.kill('SIGKILL'); equal(await ended, 'SIGKILL')
   equal(site.book(site.first.revisionId), null)
   deepStrictEqual(await site.run('split'), { counts: { split: 1 }, stopped: null })
-  equal(site.book(site.first.revisionId).catalog.sha256, sha256(sample.catalogBytes))
+  equal(site.book(site.first.revisionId).catalog.sha256, CATALOG)
   deepStrictEqual(readdirSync(site.workRoot), [])
   deepStrictEqual((await site.run('check')).counts, { ok: 1 })
 })

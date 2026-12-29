@@ -281,7 +281,8 @@ export const JSON_FILES = Object.freeze({
 
   'products/manifest-v1.json': { fields: `{schemaVersion:layout paperId=paperId paperName=paperName examDate=examDate
     inputDigest:layout!printInputDigest analysisDigest:layout!analysisDigest economyPageLimit:layout listening:layout
-    files:layout[]{path mediaType role sha256!fileSha256 byteLength!fileByteLength pageCount}}` },
+    files:layout[]{path mediaType role sha256!fileSha256 byteLength!fileByteLength pageCount}
+    behind:layout{schemaVersion typesetFrom{revisionId bundleDigest^} inputDigest!printInputDigest analysisDigest!analysisDigest changes[]{path before after}}}` },
 })
 
 // The sealed manifest is not a bundle file; the binder makes it last.
@@ -319,8 +320,10 @@ export const KEPT_FILES = Object.freeze([
 export const WORKSPACE_ONLY = Object.freeze(['signals/'])
 
 // References on a group page that legitimately point outside it. Counted on 40 real bundles
-// (BUB-756): none. Add an entry `{ file, path, reason }` only for a reference that was looked at.
-export const CROSS_GROUP_REFERENCES = Object.freeze([])
+// (BUB-756): none in the content. Add an entry `{ file, path, reason }` only for a reference that was looked at.
+export const CROSS_GROUP_REFERENCES = Object.freeze([
+  { file: 'products/manifest-v1.json', path: '/behind/changes/*/path', reason: 'where the text has changed since the PDFs were made (BUB-766)' },
+])
 // Lecture ids that name their group by another word than its groupId.
 export const GROUP_ID_ALIASES = Object.freeze({ seven: 'seven-choices' })
 

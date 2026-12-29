@@ -254,8 +254,16 @@ test('PDFs that lag behind the text are allowed only when the catalog says so, a
   throws(() => bind({ ...catalog, pdfBehind: true }), refused(/就是按这份内容排的/u))
   const draft = change(written, ['layout'], page => { page.fields[PRODUCTS]['/inputDigest'] = sha256(Buffer.from('earlier text')) })
   throws(() => mintCatalog({ draft, objects, out: outside() }), refused(/没有写明 PDF 落后/u))
+  throws(() => mintCatalog({ draft, objects, out: outside(), pdfBehind: true }), refused(/PDF 清单/u)) // 光目录说落后不算，PDF 清单要写着差在哪
+  const record = { schemaVersion: 'paper-pdf-behind-v1', typesetFrom: { revisionId: 'rev-1', bundleDigest: sha256(Buffer.from('earlier')) }, inputDigest: read(path.join(written.directory, PRODUCTS)).inputDigest,
+    changes: [{ path: 'paperAsset.content.groups.g.passage.paragraphs[0].text', before: 'the watre', after: 'the water' }] }
+  const lagging = more => {
+    const catalog = change({ ...written, catalog: draft }, ['layout'], page => { page.fields[PRODUCTS]['/behind'] = { ...record, ...more } })
+    return { ...catalog, files: catalog.files.map(file => (file.path === PRODUCTS ? { ...file, keys: { ...file.keys, '': [...file.keys[''], 'behind'] } } : file)) }
+  }
+  throws(() => mintCatalog({ draft: lagging({ inputDigest: sha256(Buffer.from('another text')) }), objects, out: outside(), pdfBehind: true }), refused(/PDF 清单/u))
   const out = outside()
-  mintCatalog({ draft, objects, out, pdfBehind: true })
+  mintCatalog({ draft: lagging(), objects, out, pdfBehind: true })
   equal(read(path.join(out, PRODUCTS)).inputDigest, sha256(Buffer.from('earlier text')))
 })
 

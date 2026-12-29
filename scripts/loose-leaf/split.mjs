@@ -9,7 +9,7 @@ import { SINGLE_PAGES, pageBytes, tidyCatalog } from './forms.mjs'
 import { checkKeptFile, namedFiles, sealKeptFile } from './kept-files.mjs'
 import { COUNTED_LISTS, OWNERSHIP_TABLE_VERSION, WORKSPACE_ONLY } from './ownership-table.mjs'
 import {
-  CATALOG_VERSION, CONFIRMATION, MANIFEST, MATERIALIZATION, PAGE_VERSION, REFERENCES,
+  CATALOG_VERSION, CONFIRMATION, MANIFEST, MATERIALIZATION, PAGE_VERSION, PRODUCTS, REFERENCES,
   addPositions, checkIds, groupWithTask, keptRule, listOwner, makeModel, orderList, pageId, refuse, relativeElement,
   readStyle, same, seal, tableOf,
 } from './pages.mjs'
@@ -28,8 +28,8 @@ function checkSealed(dir, manifest) {
   }
 }
 
-/** `pdfBehind` says that the caller knows the PDFs were typeset from an earlier text; it is written in the catalog. */
-export function splitPaper({ dir, manifest, objects, verify = true, pdfBehind = false }) {
+/** The catalog says so when the PDFs were typeset from an earlier text, which the PDF list records (BUB-766). */
+export function splitPaper({ dir, manifest, objects, verify = true }) {
   checkSealed(dir, manifest)
   const { paperId } = manifest
   const files = manifest.files.map(file => file.path)
@@ -120,7 +120,7 @@ export function splitPaper({ dir, manifest, objects, verify = true, pdfBehind = 
     pages: [...pages.values()].map(entry => ({ kind: entry.kind, key: entry.key, ...objects.put(pageBytes(entry)) })),
     files: manifest.files.map(({ path: file, sha256: digest, byteLength }) => ({ path: file, sha256: digest, byteLength, ...styles.get(file) })),
     bundleDigest: manifest.bundleDigest,
-    ...(pdfBehind ? { pdfBehind: true } : {}),
+    ...(parsed.get(PRODUCTS)?.behind ? { pdfBehind: true } : {}),
   })
   if (verify) verifyBound({ dir, manifest, catalog, objects })
   return { catalog, pages, authority }
