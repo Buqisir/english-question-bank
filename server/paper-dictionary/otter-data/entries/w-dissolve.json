@@ -62,7 +62,7 @@
     {
       "senseId": "w:dissolve#s1",
       "pos": "v.",
-      "glossZh": "使消失",
+      "glossZh": "（使）消失",
       "pronunciationId": "w:dissolve#p-main",
       "origin": "dictionary",
       "counts": {
@@ -75,7 +75,7 @@
     {
       "senseId": "w:dissolve#s2",
       "pos": "v.",
-      "glossZh": "使融化成液体",
+      "glossZh": "（使）溶解",
       "pronunciationId": "w:dissolve#p-main",
       "origin": "dictionary",
       "counts": {
@@ -124,6 +124,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

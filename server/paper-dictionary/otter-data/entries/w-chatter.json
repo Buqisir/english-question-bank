@@ -63,7 +63,7 @@
     {
       "senseId": "w:chatter#s1",
       "pos": "n.",
-      "glossZh": "闲聊；喋喋不休的话",
+      "glossZh": "闲聊；喋喋不休的话；（鸟、动物的）叽喳声",
       "pronunciationId": "w:chatter#p-main",
       "origin": "dictionary",
       "counts": {
@@ -113,7 +113,7 @@
     {
       "senseId": "w:chatter#s2",
       "pos": "v.",
-      "glossZh": "闲聊；喋喋不休",
+      "glossZh": "闲聊；喋喋不休；（鸟、动物）吱吱叫",
       "pronunciationId": "w:chatter#p-main",
       "origin": "dictionary",
       "counts": {
@@ -125,6 +125,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

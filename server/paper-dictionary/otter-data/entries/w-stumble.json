@@ -62,7 +62,7 @@
     {
       "senseId": "w:stumble#s1",
       "pos": "v.",
-      "glossZh": "绊倒",
+      "glossZh": "绊倒；踉跄；跌跌撞撞地走",
       "pronunciationId": "w:stumble#p-main",
       "origin": "dictionary",
       "counts": {
@@ -174,6 +174,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

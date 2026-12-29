@@ -63,7 +63,7 @@
     {
       "senseId": "w:flip#s1",
       "pos": "v.",
-      "glossZh": "翻转；翻动",
+      "glossZh": "翻转；翻动；抛（硬币）",
       "pronunciationId": "w:flip#p-main",
       "origin": "dictionary",
       "counts": {
@@ -125,6 +125,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

@@ -97,7 +97,7 @@
     {
       "senseId": "w:fluid#s2",
       "pos": "adj.",
-      "glossZh": "流畅的；流动的",
+      "glossZh": "不固定的；易变的；流动的；流畅的",
       "pronunciationId": "w:fluid#p-main",
       "origin": "dictionary",
       "counts": {
@@ -109,6 +109,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }
