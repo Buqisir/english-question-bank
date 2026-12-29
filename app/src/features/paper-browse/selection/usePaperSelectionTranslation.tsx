@@ -278,6 +278,8 @@ export function usePaperSelectionTranslation({
   const dismissedRangeRef = useRef<Range | null>(null)
   const pressRef = useRef<{ at: number; range: Range | null }>({ at: 0, range: null })
   const closedByPressRef = useRef(false)
+  // 选中是替老师点出来的（点了亮着的词）：关掉词卡就清掉。自己拖出来、双击出来的选中照旧留着。
+  const litPickRef = useRef(false)
   const pageCacheRef = useRef(createPageTranslationCache())
   const source = useMemo(() => {
     if (!consumption) return null
@@ -327,7 +329,7 @@ export function usePaperSelectionTranslation({
       return target instanceof Element && !target.closest(`${CARD_MARK_SELECTOR}, a, button`) ? litWordAt(vocabLit, target, event.clientX, event.clientY) : null
     }
     const cool = () => { hot?.removeAttribute('data-vocab-hot'); hot = null }
-    const onDown = (event: PointerEvent) => { down = event }
+    const onDown = (event: PointerEvent) => { down = event; litPickRef.current = false }
     const onClick = (event: MouseEvent) => {
       const from = down
       down = null
@@ -340,6 +342,7 @@ export function usePaperSelectionTranslation({
       event.stopPropagation()
       selection.removeAllRanges()
       selection.addRange(range.cloneRange())
+      litPickRef.current = true
     }
     const onMove = (event: PointerEvent) => {
       if (event.pointerType === 'touch') return
@@ -452,6 +455,8 @@ export function usePaperSelectionTranslation({
   }, [cancelPendingWork, clearOverlayState])
 
   const dismissSelection = useCallback(() => {
+    if (litPickRef.current) window.getSelection()?.removeAllRanges()
+    litPickRef.current = false
     const liveRange = selectionRange()
     dismissedRangeRef.current = liveRange ? liveRange.cloneRange() : null
     close()

@@ -627,7 +627,11 @@ function* listeningSteps(db, { paperId, lexicon, tables, textbook, junior }) {
     blocks: blocks.map(block => block.block_kind === 'transcript'
       ? { groupId: block.group_id, segmentId: block.paragraph_id, sentenceId: block.source_sentence_id }
       : { groupId: block.group_id, question: questionNumber(block.question_id), ...(block.block_kind === 'option' ? { option: block.option_label } : {}) }),
-    tokens: tokens.filter(token => token.colour),
+    // 录音稿的词卡不走卷面的点词接口，这一处判过的本文义在这里带上。
+    tokens: tokens.filter(token => token.colour).map(token => {
+      const row = senseRows.get(blocks[token.block].block_key)?.find(item => item.start === token.start && item.end === token.end && item.senseId && !item.inPhrase)
+      return row ? { ...token, senseId: row.senseId } : token
+    }),
     senses,
   }
 }

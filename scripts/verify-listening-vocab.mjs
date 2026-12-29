@@ -27,10 +27,13 @@ const blocks = [{ groupId: GROUP, question: 6 }, { groupId: GROUP, question: 6, 
 const texts = [...paper.map(item => item.text), ...lines.map(([, , text]) => text)]
 const spots = (word, extra) => texts.flatMap((text, block) => [...text.matchAll(new RegExp(`\\b${word}\\b`, 'gu'))].map((hit, nth) => ({ block, word, nth, start: hit.index, end: hit.index + word.length, form: word, ...extra })))
 const listening = { status: 'ready', blocks,
-  tokens: [...spots('luggage', { class: 'off', why: '', colour: 'red' }), ...spots('balcony', { class: 'off', why: '', colour: 'red' }), ...spots('wet', { class: 'only-3100', why: '', colour: 'yellow' })],
+  tokens: [...spots('luggage', { class: 'off', why: '', colour: 'red', senseId: 'w:luggage#s2' }), ...spots('balcony', { class: 'off', why: '', colour: 'red' }), ...spots('wet', { class: 'only-3100', why: '', colour: 'yellow' })],
   senses: spots('run', { senseId: 'w:run#s2', by: 'dictionary', here: '跑步的样子', taught: '跑' }) }
 const fixture = { report: { paperId: 'paper-x', versionName: 'v1', passages: [], compare: null, listening }, source: { paperId: 'paper-x', sourceRevision: 'r', streams: paper }, group: GROUP, lines }
 
+const entry = { entryId: 'w:luggage', headword: 'luggage', kind: 'word', lists: [], yiwuLists: [], variants: [], ipa: { uk: null, us: null }, audio: { uk: null, us: null },
+  pronunciations: [], forms: [], counts: { gaokao: 0, mock: 0 }, unassignedCounts: { gaokao: 0, mock: 0 }, version: 1, origin: 'gaokao', folded: false, relatedPhrases: [],
+  senses: [['s1', '头一个意思'], ['s2', '这句里的意思']].map(([id, glossZh]) => ({ senseId: `w:luggage#${id}`, pos: 'n.', glossZh, pronunciationId: null, origin: 'gaokao', counts: { gaokao: 0, mock: 0 }, folded: false, examples: [] })) }
 const src = file => JSON.stringify(`/@fs/${root}/app/src/${file}`)
 const harness = `
 import React, { useEffect, useMemo, useRef, useState } from 'react'
@@ -91,7 +94,10 @@ try {
     const page = await context.newPage()
     const errors = []
     page.on('pageerror', error => errors.push(error.message))
-    await page.route('**/api/**', route => route.fulfill({ status: 404, json: {} }))
+    await page.route('**/api/**', route => {
+      const url = new URL(route.request().url())
+      return url.pathname === '/api/paper-dictionary/entry' && url.searchParams.get('id') === 'w:luggage' ? route.fulfill({ json: entry }) : route.fulfill({ status: 404, json: {} })
+    })
     await page.goto(`http://127.0.0.1:${vite.httpServer.address().port}/__listening-vocab`)
     await page.locator('.listening-follow-line').first().waitFor({ timeout: 60_000 })
     const lit = async () => {
@@ -118,6 +124,8 @@ try {
     await press(await center('luggage'))
     assert.equal(await card.count() > 0, true, `${name}：点亮着的词出词卡`)
     assert.equal(await page.evaluate(() => window.__plays), 0, `${name}：点亮着的词不播放`)
+    await card.getByText('这句里的意思').first().waitFor()
+    assert.match((await card.first().innerText()).replace(/\s+/gu, ' '), /本文.*这句里的意思/u, `${name}：判过义的先给这句里的意思`)
     if (phone) {
       await page.waitForTimeout(900)
       const [, y] = await center('luggage')

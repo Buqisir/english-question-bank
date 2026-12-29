@@ -395,12 +395,17 @@ try {
       made.words.set('flimzo', ['off'])
       return made
     }
+    // 录音稿第一句里那一处判过本文义：跟着这个词返回，别处不带。
+    db.prepare(`INSERT INTO occurrence (paper_id, block_key, group_id, group_type, ordinal, sentence, sentence_start, start_cp, end_cp, surface, entry_id, sense_id, role)
+      VALUES ('paper-2025-ii', 'heard-2', ?, 'listening', 9002, 1, 0, 23, 29, 'flimzo', ?, ?, 'transcript')`).run(group, target.split('#')[0], target)
     const { listening, ...rest } = reportOf(index, 'paper-2025-ii', { tables: judgedWith(passageTextSha(text)) })
     assert.deepEqual(rest.passages, report.passages, '判了听力，别的篇一字不差')
     assert.deepEqual([rest.paper, rest.compare], [report.paper, report.compare])
     assert.equal(listening.status, 'ready')
     assert.deepEqual(listening.blocks, [{ groupId: group, question: 21 }, { groupId: group, question: 21, option: 'B' }, { groupId: group, segmentId: 'text-6', sentenceId: 's1' }, { groupId: group, segmentId: 'text-6', sentenceId: 's2' }])
     assert.deepEqual(listening.tokens.map(({ block, word, nth, colour }) => [block, word, nth, colour]), [[0, 'flimzo', 0, 'red'], [1, 'flimzo', 0, 'red'], [2, 'flimzo', 0, 'red'], [3, 'flimzo', 0, 'red'], [3, 'flimzo', 1, 'red']], '只给上色的词，左右都有')
+    assert.deepEqual(listening.tokens.map(token => token.senseId ?? null), [null, null, target, null, null], '判过的本文义只跟着那一处')
+    db.exec("DELETE FROM occurrence WHERE block_key = 'heard-2'")
     db.exec("UPDATE block SET text = 'The vlornik was old.' WHERE block_key = 'heard-3'")
     assert.deepEqual(reportOf(index, 'paper-2025-ii', { tables: judgedWith(passageTextSha(text)) }).listening, partial, '返修后有了没判过的词，退回没判完')
     db.exec("DELETE FROM block WHERE block_key LIKE 'heard-%'")

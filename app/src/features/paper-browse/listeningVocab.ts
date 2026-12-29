@@ -10,9 +10,9 @@ export type TranscriptVocab = { lit: VocabLit | null; spotsOf: (segmentId: strin
 
 function spotsOf(listening: ListeningVocabReport) {
   return [
-    ...listening.tokens.flatMap(token => token.colour ? [{ block: token.block, start: token.start, word: token.word, nth: token.nth, colour: token.colour, key: vocabWordKey(token),
+    ...listening.tokens.flatMap(token => token.colour ? [{ block: token.block, start: token.start, word: token.word, nth: token.nth, colour: token.colour, key: vocabWordKey(token), senseId: token.senseId,
       verdict: { line: tokenLine(token), ...(token.colour === 'red' ? { off: true as const } : {}) } satisfies VocabVerdict }] : []),
-    ...listening.senses.map(sense => ({ block: sense.block, start: sense.start, word: sense.word, nth: sense.nth, colour: 'blue' as const, key: sense.senseId,
+    ...listening.senses.map(sense => ({ block: sense.block, start: sense.start, word: sense.word, nth: sense.nth, colour: 'blue' as const, key: sense.senseId, senseId: sense.senseId,
       verdict: { line: senseLine(sense), senseId: sense.senseId } satisfies VocabVerdict })),
   ].map(spot => ({ ...spot, at: listening.blocks[spot.block] }))
 }
@@ -34,7 +34,7 @@ export function listeningMarks(listening: ListeningVocabReport, locate: Locate):
 export function transcriptVocabSpots(listening: ListeningVocabReport, segmentId: string): TranscriptVocabSpot[] {
   const spots = spotsOf(listening).flatMap(spot => 'segmentId' in spot.at && spot.at.segmentId === segmentId ? [{ ...spot, sentenceId: spot.at.sentenceId, scope: segmentId }] : [])
   const first = firstOfEach(spots)
-  return spots.filter(spot => first.has(spot)).map(({ sentenceId, word, nth, colour, verdict }) => ({ sentenceId, word, nth, colour, verdict }))
+  return spots.filter(spot => first.has(spot)).map(({ sentenceId, word, nth, colour, verdict, senseId }) => ({ sentenceId, word, nth, colour, verdict: senseId ? { ...verdict, senseId } : verdict }))
 }
 
 /** 这一节有几个词：total 左右合起来不重复，paper 是题里的。不是听力、没核完是 null。 */

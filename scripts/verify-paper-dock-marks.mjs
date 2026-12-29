@@ -195,6 +195,7 @@ async function desktop() {
   await shot('生义')
   await page.keyboard.press('Escape')
   await card.waitFor({ state: 'detached' })
+  check('点亮着的词出的卡，关了以后选中也收掉', await page.evaluate(() => getSelection().toString()) === '')
 
   const painted = () => page.evaluate(() => { const el = document.querySelector('.paper-browse-group-card'); return ['vocab-off', 'vocab-late', 'vocab-sense'].map(name => getComputedStyle(el, `::highlight(${name})`).backgroundColor) })
   const screen = await painted()

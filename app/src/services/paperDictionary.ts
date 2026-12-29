@@ -493,8 +493,8 @@ export type VocabReportPassage = {
 export type ListeningVocabReport = {
   status: VocabReportStatus
   blocks: ({ groupId: string; question: number | null; option?: string } | { groupId: string; segmentId: string; sentenceId: string })[]
-  /** 只有上色的词。 */
-  tokens: VocabReportPassage['tokens']
+  /** 只有上色的词；senseId 是这一处判过的本文义。 */
+  tokens: (VocabReportPassage['tokens'][number] & { senseId?: string })[]
   senses: VocabReportPassage['senses']
 }
 export type PaperVocabReport = {
