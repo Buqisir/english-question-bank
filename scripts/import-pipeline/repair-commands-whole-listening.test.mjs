@@ -79,14 +79,21 @@ test('repair-listening-transcript: a paper whose answer pages hold no essay keep
   equal(is === was, false, '复核要改绑到返修后的卷')
 })
 
-test('repair-listening-transcript: a paper sealed under other import rules than today’s stays on them', async () => {
-  const early = await shop.seal('early', capturePaper({ questions: questionPages({ listening: true }), answers: answerPages({ listening: true }) }), { recording: {}, authorityRef: nck1CrossPageJoinV2AuthorityRef })
+test('repair-listening-transcript, mark-redo: a paper sealed under other import rules than today’s stays on them, and so does its review of absent essays', async () => {
+  const sealed = (name, essaysAbsent) => shop.seal(name, capturePaper({ questions: questionPages({ listening: true }), answers: answerPages({ listening: true, essays: !essaysAbsent }) }),
+    { recording: {}, essaysAbsent, authorityRef: nck1CrossPageJoinV2AuthorityRef })
   const rules = ({ directory }) => buildNck1ReviewProjection(directory, { requireAnalyses: true }).consumption.authorityRef
-  deepStrictEqual(rules(early), nck1CrossPageJoinV2AuthorityRef)
-  const seat = desk.on(early, 'repair-listening-transcript')
-  const lecture = JSON.parse(JSON.stringify(early.read(LECTURE)).replaceAll('worm bread', 'warm bread'))
-  await seat.run(...dryRun(seat, edits(), recordingCheckFile(early.directory, PAPER_ID, [TEXT])), '--analysis', seat.file('lecture.json', lecture))
+  const [absent, early] = await Promise.all([sealed('early-absent', true), sealed('early', false)])
+  for (const paper of [absent, early]) deepStrictEqual(rules(paper), nck1CrossPageJoinV2AuthorityRef)
+  const seat = desk.on(absent, 'repair-listening-transcript')
+  const lecture = JSON.parse(JSON.stringify(absent.read(LECTURE)).replaceAll('worm bread', 'warm bread'))
+  await seat.run(...dryRun(seat, edits(), recordingCheckFile(absent.directory, PAPER_ID, [TEXT])), '--analysis', seat.file('lecture.json', lecture))
   deepStrictEqual(rules(seat.left(seat.work).after), nck1CrossPageJoinV2AuthorityRef)
+  const mark = desk.on(early, 'mark-redo')
+  await mark.run('prepare', '--paper', PAPER_ID, '--work', mark.work)
+  await mark.run('fix', '--work', mark.work, '--block', early.blockId(WORD), '--from', 'none', '--to', '19,24', '--text', 'seeds')
+  await mark.run('merge', '--work', mark.work)
+  deepStrictEqual(rules(mark.left().after), nck1CrossPageJoinV2AuthorityRef)
 })
 
 test('repair-listening-transcript: what the import finds wrong with the changed script stops it', async () => {
