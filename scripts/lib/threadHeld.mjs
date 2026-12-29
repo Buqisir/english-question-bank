@@ -36,3 +36,15 @@ export function watchMainThread() {
   const timer = setInterval(turn, 1)
   return { stop() { clearInterval(timer); turn(); return longest } }
 }
+
+/**
+ * The least of up to three measurements, stopping at the first under the limit (BUB-778). On a crowded machine the
+ * thread also sleeps for reasons no clock here can take off: collecting garbage it waits for helper threads that are
+ * themselves queued for a CPU, 30-40 ms where 10 is usual. That passes; work that is really too long is too long
+ * every time. Only for work that does the same thing on each run, never for a stall that may come once.
+ */
+export async function leastHeld(limitMs, measure) {
+  let least = Infinity
+  for (let run = 0; run < 3 && least >= limitMs; run += 1) least = Math.min(least, await measure())
+  return least
+}

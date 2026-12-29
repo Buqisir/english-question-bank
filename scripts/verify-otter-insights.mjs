@@ -293,8 +293,13 @@ try {
   const computing = await call('/api/paper-dictionary/group-difficulty', bandsContext)
   assert.equal(computing.status, 503, 'first request starts the background run')
   assert.equal(computing.headers['retry-after'], '4')
-  await tick()
-  const bandsBody = (await call('/api/paper-dictionary/group-difficulty', bandsContext)).body
+  // The run is a real one: as long as the machine needs, not one fixed tick (BUB-778).
+  let bandsAnswer = computing
+  for (let i = 0; i < 1_000 && bandsAnswer.status === 503; i += 1) {
+    await tick()
+    bandsAnswer = await call('/api/paper-dictionary/group-difficulty', bandsContext)
+  }
+  const bandsBody = bandsAnswer.body
   assert(bandsBody.bandVersion && typeof bandsBody.groups === 'object')
   // 词典写入线程正在对账：不起新的分档计算，等对账完再算。
   let busyCalls = 0
