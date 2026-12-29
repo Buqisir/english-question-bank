@@ -1,13 +1,14 @@
 // 装订: puts a whole review bundle back together from a catalog and its pages, and nothing else.
 import { existsSync, mkdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
+import { nck1OcrEvidenceDigest } from '../../server/paper-import/nck1OcrSourceEvidence.mjs'
 import { LEGACY_OCR_SOURCE_REFERENCES_PRODUCER_VERSION } from '../../server/paper-import/sourceReferenceSemantics.mjs'
 import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
 import * as table from './ownership-table.mjs'
 import { SINGLE_PAGES, parseExact, requireForm, tidyCatalog, tidyPage } from './forms.mjs'
 import { checkKeptFile, unsealKeptFile } from './kept-files.mjs'
 import {
-  CATALOG_VERSION, CONFIRMATION, MANIFEST, MATERIALIZATION, OCR_REPORT, PAGE_VERSION, PRODUCTS, REFERENCES, SPELLING,
+  CATALOG_VERSION, CONFIRMATION, MANIFEST, MATERIALIZATION, OCR_EVIDENCE, OCR_REPORT, PAGE_VERSION, PRODUCTS, REFERENCES, SPELLING,
   absoluteElement, addPositions, checkCorrections, checkGroups, checkIds, groupWithTask, isObject, makeModel, orderList,
   pageId, pageName, readStyle, refuse, same, tableOf, unseal, writeStyle,
 } from './pages.mjs'
@@ -239,6 +240,8 @@ export function bindPaper({ catalogBytes, objects, out, supplied = null, mint = 
     for (const file of listed.keys()) if (file !== PRODUCTS) compare(file)
     checkCorrections(assembler.made[MATERIALIZATION], assembler.made[SPELLING], assembler.made[OCR_REPORT])
     checkGroups(assembler.model, assembler.made)
+    // The upload compares this with the server's receipt; nothing else that runs here looks at it.
+    if (assembler.made[OCR_REPORT].ocrEvidenceDigest !== nck1OcrEvidenceDigest(recompute.json(OCR_EVIDENCE))) refuse('校对报告对的不是原卷页这份识别证据')
 
     const unnamed = !Object.hasOwn(assembler.made[REFERENCES], 'producerVersion')
     if (unnamed !== Object.hasOwn(catalog, 'replayReferencesAs')) refuse(unnamed ? '范文文件没写产出版本，目录也没写按哪一版算' : '范文文件写了产出版本，目录却另写了一版')

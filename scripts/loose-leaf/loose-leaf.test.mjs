@@ -278,6 +278,7 @@ test('a review keeps the digest of the evidence it was made from, unless that ev
 test('a review of the scans names the scans it was made from', () => {
   const edit = page => { page.fields[REPORT]['/originalSourceSetDigest'] = sha256(Buffer.from('other scans')) }
   refusesMinted(written, ['source'], edit, /导题和发布用的检查没过/u)
+  refusesMinted(written, ['source'], page => { page.fields[REPORT]['/ocrEvidenceDigest'] = sha256(Buffer.from('other evidence')) }, /校对报告对的不是/u)
   for (const [file, where, keys] of [[REPORT, null, ['ocrEvidenceDigest', 'originalSourceSetDigest']], [MATERIAL, 'paragraphJoins', ['sourceSetDigest', 'evidenceDigest', 'confirmationSha256']],
     [MATERIAL, 'listeningSourceDecision', ['sourceSetDigest', 'evidenceDigest', 'confirmationSha256']], ['paragraph-join-review-v1.json', null, ['evidenceDigest', 'confirmationSha256']]]) {
     const root = parseFields(JSON_FILES[file].fields), node = where ? root.fields.get(where) ?? root.fields.get('sourceCoverage')?.fields.get(where) : root
