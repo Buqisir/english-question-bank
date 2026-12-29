@@ -20,7 +20,7 @@ export type TranscriptLongSentences = {
   onGone: (id: string) => void
 }
 
-type Props = { sentence: LongSentence; long: TranscriptLongSentences; text: string; zh: string; fontFamily: string; disabled: boolean; onPlay: () => void; children: ReactNode }
+type Props = { sentence: LongSentence; long: TranscriptLongSentences; text: string; zh?: string; fontFamily: string; disabled: boolean; onPlay: () => void; children: ReactNode }
 
 /** 录音稿里有小笔的一句。 */
 export function TranscriptLongSentence({ sentence, long, text, zh, fontFamily, disabled, onPlay, children }: Props) {
