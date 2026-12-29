@@ -15,7 +15,7 @@ const readJson = file => JSON.parse(readFileSync(file, 'utf8'))
 
 /** Hands out one sealed paper at a time, as the review site does. */
 async function reviewSite() {
-  const site = { paper: null, refused: [], promotion: null, told: [] }
+  const site = { paper: null, refused: [], promotion: null, told: [], cut: '' }
   const server = createServer((request, response) => {
     const url = new URL(request.url, 'http://site'), send = (status, body) => {
       response.writeHead(status, { 'content-type': 'application/json' })
@@ -29,7 +29,11 @@ async function reviewSite() {
     if (request.method === 'GET' && file) return response.end(readFileSync(path.join(site.paper.directory, file.path)))
     // What a command says about PDFs that follow later (BUB-766).
     if (request.method === 'POST' && url.pathname === `/api/import-agent-reviews/pdf-follow/${PAPER_ID}`) {
-      return request.setEncoding('utf8').toArray().then(parts => { site.told.push(JSON.parse(parts.join(''))); send(200, {}) })
+      return request.setEncoding('utf8').toArray().then(parts => {
+        const said = JSON.parse(parts.join(''))
+        if (site.cut === said.state) { site.cut = ''; return request.socket.destroy() }
+        site.told.push(said); send(200, {})
+      })
     }
     site.refused.push(`${request.method} ${request.url}`)
     return send(500, { error: `检查里的审卷站不收：${request.method} ${request.url}` })
@@ -52,9 +56,10 @@ export async function commandDesk() {
      * @param spoils a file that is saved again in another form on the way, which no command may let through
      * @param outgrown an edition whose page breaks set by hand no longer fit
      * @param online whether the site says the sealed version is the one online
+     * @param cut the state whose first telling the site hangs up on, as it does on a connection it had closed
      * @param issue what the import finds wrong with the changed paper
      */
-    on(paper, command, { pages = {}, spoils = '', outgrown = '', issue = '', online = true } = {}) {
+    on(paper, command, { pages = {}, spoils = '', outgrown = '', issue = '', online = true, cut = '' } = {}) {
       const place = path.join(root, `desk-${desks += 1}`), work = path.join(place, 'work'), frozen = path.join(place, 'frozen.jsonl'), asked = path.join(place, 'asked.jsonl')
       mkdirSync(place)
       // Nothing of this machine's own settings: a command under check must not find a real site or its credentials.
@@ -63,7 +68,7 @@ export async function commandDesk() {
         QUESTION_BANK_IMPORT_OPS_ORIGIN: site.origin, QUESTION_BANK_IMPORT_OPS_AGENT_TOKEN: 'synthetic' }
       const run = args => new Promise(resolve => {
         const revisionId = paper.read('signals/review-restore.json').revisionId
-        Object.assign(site, { paper, told: [], promotion: { state: 'published', revisionId: online ? revisionId : `${revisionId}-older` } })
+        Object.assign(site, { paper, told: [], cut, promotion: { state: 'published', revisionId: online ? revisionId : `${revisionId}-older` } })
         execFile(process.execPath, [path.join(scripts, `${command}.mjs`), ...args], { env, maxBuffer: 64 * 1024 * 1024 }, (error, stdout, stderr) => resolve({ status: error ? error.code : 0, stdout, stderr }))
       })
       return { work,

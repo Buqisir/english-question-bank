@@ -57,8 +57,8 @@ test('a paper whose PDFs are not behind, or whose newest version is not online, 
   deepStrictEqual(states(waiting), [])
 })
 
-test('a file changed on the way stops it, and the site is told', async () => {
-  const seat = desk.on(behind, 'pdf-follow', { spoils: 'analysis-cloze.json' })
+test('a file changed on the way stops it, and the site is told, on a new connection when the old one was closed', async () => {
+  const seat = desk.on(behind, 'pdf-follow', { spoils: 'analysis-cloze.json', cut: 'failed' })
   match(await seat.refused('prepare', '--paper', PAPER_ID, '--work', seat.work), /返修改到了不该改的文件：analysis-cloze\.json/u)
   deepStrictEqual(states(seat), ['making', 'failed'])
 })

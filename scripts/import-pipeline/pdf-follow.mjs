@@ -28,9 +28,11 @@ export const morePages = ({ before, after }) => Object.keys(after).filter(name =
 const pagesSaid = rows => rows.map(({ name, from, to }) => `${name} ${from}→${to} 页`).join('，')
 
 // 页面那句「更新版制作中」和一天的报警都看这个状态。说不上去不耽误做 PDF。
+// 做 PDF 要忙好几秒，上一次的连接可能已被对方关掉，那一下发不出去。同一句说两遍没有影响，断了就再说一次。
 async function tell(paperId, state, reason) {
+  const say = () => reviewApi(`${BASE}/pdf-follow/${encodeURIComponent(paperId)}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ state, reason: reason?.slice(0, 200) }) })
   try {
-    await reviewApi(`${BASE}/pdf-follow/${encodeURIComponent(paperId)}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ state, reason: reason?.slice(0, 200) }) })
+    await say().catch(error => { if (error instanceof TypeError) return say(); throw error })
   } catch (error) { console.error(`⚠ 状态没记到服务器（${state}）：${error.message}`) }
 }
 
