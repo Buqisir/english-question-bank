@@ -274,6 +274,7 @@ const lateRegisteredChecks = [
   'scripts/verify-paper-format-authority-v55.mjs',
   'scripts/verify-paper-surface-tokens.mjs',
   'scripts/verify-pdf-behind-line.mjs',
+  'scripts/verify-pdf-behind.mjs',
 ]
 
 const registry = {
@@ -297,6 +298,7 @@ const registry = {
   'scripts/verify-student-product-pdf.mjs',
   'server/draft-paper/blockStudentPdf.test.mjs',
   'server/paper-import/pdfUpgradePack.test.mjs',
+  'server/paper-import/pdfBehind.test.mjs',
   'shared/paperPdfProducts.test.mjs',
   'scripts/verify-paper-font-assets.mjs',
   'scripts/verify-paper-font-subset.mjs',

@@ -105,7 +105,9 @@ export function validateFrozenProductManifest(manifest, { inputDigest, legacyInp
     || typeof manifest.paperName !== 'string' || !manifest.paperName.trim()
     || !Array.isArray(manifest.files) || manifest.files.length !== expectedFiles.length) reject('输入或产品文件清单不一致')
   const problem = pdfBindingProblem(manifest, { inputDigest, analysisDigest,
-    inputMatches: Boolean(inputDigest) && (manifest.inputDigest === inputDigest || manifest.inputDigest === legacyInputDigest?.(manifest.inputDigest)) })
+    inputMatches: Boolean(inputDigest) && (manifest.inputDigest === inputDigest
+      // A sealed manifest replayed as its own base is accepted for its old digest; one with a record never relies on that.
+      || (!manifest.behind && manifest.inputDigest === legacyInputDigest?.(manifest.inputDigest))) })
   if (problem) reject(problem)
   for (const [index, expected] of expectedFiles.entries()) {
     const file = manifest.files[index]
