@@ -553,6 +553,11 @@ export function clozeCoOptions(index, entryId, { viewer, posOf, minTimes = 3, mi
 
 // ---------- 听录音里怎么读 ----------
 
+export const sameHeard = (a, b) => {
+  const [short, long] = a.length <= b.length ? [a, b] : [b, a]
+  return short === long || short.split(' ').length >= 5 && ` ${long} `.includes(` ${short} `)
+}
+
 /**
  * 听力原文里含这个词的句子。时间和连读标记由调用方按卷取（listeningFor(paperId) →
  * { sentences: Map<sourceSentenceId, {start,end,textSha}>, marks: Map<sourceSentenceId, mark[]>, audioUrl }），
@@ -576,6 +581,7 @@ export function heardSentences(index, entryId, { viewer, listeningFor, limit = 5
   const cache = new Map()
   const perPaperCount = new Map()
   // 两份卷共用一段录音（新课标Ⅰ、Ⅱ卷）时，同一句只出一次；只比字母和数字，标点、大小写不同也算同一句。
+  // 两份卷断句不同时（and yeah, I picked… 一份连着前句、一份单独成句），五个词以上、整句在另一句里的也算。
   const heardTexts = new Set()
   const items = []
   let truncated = false
@@ -583,7 +589,7 @@ export function heardSentences(index, entryId, { viewer, listeningFor, limit = 5
   for (const { row } of ranked) {
     if ((perPaperCount.get(row.paper_id) ?? 0) >= perPaper) continue
     const said = row.text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
-    if (heardTexts.has(said)) continue
+    if ([...heardTexts].some(other => sameHeard(other, said))) continue
     if (!cache.has(row.paper_id)) {
       if (cache.size >= maxPapers) { truncated = true; break }
       cache.set(row.paper_id, listeningFor?.(row.paper_id, row.version_name) ?? null)

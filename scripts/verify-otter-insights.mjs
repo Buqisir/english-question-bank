@@ -14,7 +14,7 @@ import { openOtterIndex } from '../server/paper-dictionary/otterIndex.mjs'
 import { createIndexMatcher, indexPaper, sentenceTextSha } from '../server/paper-dictionary/otterIndexer.mjs'
 import {
   DIFFICULTY_BANDS, ENTRY_SCAN_PARAMS, MIN_BAND_SPREAD, bandFor, clozeCoOptions, collocations, difficultyLexicon, groupDifficulties,
-  heardSentences, logDice, passageDifficulty, phraseSpans, scanEntryInsights,
+  heardSentences, sameHeard, logDice, passageDifficulty, phraseSpans, scanEntryInsights,
 } from '../server/paper-dictionary/otterInsights.mjs'
 import { otterViewerFromRequest } from '../server/paper-dictionary/otterViewer.mjs'
 import { createOtterInsightRoutes, matchStampOf, withConnectedSpeech } from '../server/paper-dictionary/otterInsightRoutes.mjs'
@@ -209,6 +209,8 @@ try {
   assert.equal(sentenceClipUrl('/paper-assets/p/versions/v3/listening/playback.mp3', 365.82, 368.2),
     '/paper-assets/p/versions/v3/listening/playback.mp3?clip=365.820,368.200')
   for (const [start, end] of [[2, 2], [3, 2], [-1, 2], [NaN, 2]]) assert.equal(sentenceClipUrl('/paper-assets/p/latest/listening/playback.mp3', start, end), null)
+  assert(sameHeard('and yeah i picked many tree leaves', 'i smelled the flowers and yeah i picked many tree leaves'), 'one paper cuts the same recording into shorter sentences')
+  assert(!sameHeard('i picked it', 'then i picked it up'), 'a few shared words are not the same recording')
   console.log('ok heard sentences: digest binding, marks near the word, visibility, order, one row per sentence')
 
 
