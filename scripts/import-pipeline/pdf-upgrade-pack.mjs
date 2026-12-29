@@ -13,6 +13,8 @@
 //   Exit 75: still busy after that, or the server stayed short of memory for 3 tries (60 s apart); nothing was
 //   built or changed, run again later.
 //   Any of these with --revision <id>: only while that revision is online, else exit 78 and nothing is touched.
+//   While readers still get the last version's pack (BUB-766), a new one with more pages is refused (409
+//   PDF_UPGRADE_PACK_MORE_PAGES) and the paper waits for the Owner; with their yes: --accept-more-pages.
 //   Exit 76: the connection broke, so a build may still finish. Exit 77: this version has no pack.
 //   node scripts/import-pipeline/pdf-upgrade-pack.mjs <paperId> --download <edition> <out.pdf>
 //     # read only; works with the switch off and for a disabled pack (for checking)
@@ -28,13 +30,15 @@ import { writeFileSync } from 'node:fs'
 const args = process.argv.slice(2)
 const at = args.indexOf('--revision')
 const revision = at < 0 ? null : args.splice(at, 2)[1]
+const morePagesAt = args.indexOf('--accept-more-pages')
+const acceptMorePages = morePagesAt >= 0 && Boolean(args.splice(morePagesAt, 1))
 const [paperId, flag, edition, outFile] = args
 const origin = process.env.EQB_ORIGIN || 'https://eqbank.cc'
 const fail = (message, code = 1) => { console.error(message); process.exit(code) }
 const download = flag === '--download'
 if (!/^paper-[a-z0-9._-]+$/.test(paperId || '') || (at >= 0 && !/^rev-/u.test(revision || '')) || ![undefined, '--status', '--disable', '--enable', '--download', '--dry-run'].includes(flag)
-  || (download && (!['noListening8', 'listening8', 'listeningComfort'].includes(edition) || !outFile))) {
-  fail('用法：pdf-upgrade-pack.mjs <paperId> [--status|--disable|--enable|--dry-run|--download <noListening8|listening8|listeningComfort> <out.pdf>]')
+  || (acceptMorePages && flag) || (download && (!['noListening8', 'listening8', 'listeningComfort'].includes(edition) || !outFile))) {
+  fail('用法：pdf-upgrade-pack.mjs <paperId> [--accept-more-pages|--status|--disable|--enable|--dry-run|--download <noListening8|listening8|listeningComfort> <out.pdf>]')
 }
 if (!cloudSecret('EQBANK_AGENT_CLOUD_PASSWORD')) fail('没有 EQBANK_AGENT_CLOUD_PASSWORD')
 
@@ -65,7 +69,7 @@ const requireRevision = async () => {
   if (online !== revision) fail(`线上已经换成别的版本（${online}），没有动它`, PACK_EXIT.moved)
 }
 const post = () => fetchThroughDeploy(async () => (await requireRevision(), fetch(url, { method: 'POST', headers, signal: AbortSignal.timeout(15 * 60_000),
-  body: JSON.stringify(flag === '--dry-run' ? { dryRun: true } : flag ? { status: flag === '--disable' ? 'disabled' : 'active' } : {}) })))
+  body: JSON.stringify(flag === '--dry-run' ? { dryRun: true } : flag ? { status: flag === '--disable' ? 'disabled' : 'active' } : { acceptMorePages }) })))
 const read = async () => {
   const response = await fetch(url, { headers })
   return { response, body: await response.json().catch(() => null) }

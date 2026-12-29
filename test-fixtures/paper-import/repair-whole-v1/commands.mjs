@@ -15,7 +15,7 @@ const readJson = file => JSON.parse(readFileSync(file, 'utf8'))
 
 /** Hands out one sealed paper at a time, as the review site does. */
 async function reviewSite() {
-  const site = { paper: null, refused: [] }
+  const site = { paper: null, refused: [], promotion: null, told: [] }
   const server = createServer((request, response) => {
     const url = new URL(request.url, 'http://site'), send = (status, body) => {
       response.writeHead(status, { 'content-type': 'application/json' })
@@ -23,10 +23,14 @@ async function reviewSite() {
     }
     const { sealedRevision: revision } = site.paper.read('signals/review-restore.json')
     if (request.method === 'GET' && url.pathname === `/api/import-agent-reviews/papers/${PAPER_ID}`) {
-      return send(200, { latest: revision, revisions: [revision], files: revision.manifest.files })
+      return send(200, { latest: revision, revisions: [revision], files: revision.manifest.files, promotion: site.promotion })
     }
     const file = url.pathname === `/api/import-agent-reviews/revisions/${revision.id}/files` && revision.manifest.files.find(entry => entry.path === url.searchParams.get('path'))
     if (request.method === 'GET' && file) return response.end(readFileSync(path.join(site.paper.directory, file.path)))
+    // What a command says about PDFs that follow later (BUB-766).
+    if (request.method === 'POST' && url.pathname === `/api/import-agent-reviews/pdf-follow/${PAPER_ID}`) {
+      return request.setEncoding('utf8').toArray().then(parts => { site.told.push(JSON.parse(parts.join(''))); send(200, {}) })
+    }
     site.refused.push(`${request.method} ${request.url}`)
     return send(500, { error: `检查里的审卷站不收：${request.method} ${request.url}` })
   })
@@ -47,9 +51,10 @@ export async function commandDesk() {
      * @param pages page counts other than the usual ones, { 'answerOnly.pdf': 3 }
      * @param spoils a file that is saved again in another form on the way, which no command may let through
      * @param outgrown an edition whose page breaks set by hand no longer fit
+     * @param online whether the site says the sealed version is the one online
      * @param issue what the import finds wrong with the changed paper
      */
-    on(paper, command, { pages = {}, spoils = '', outgrown = '', issue = '' } = {}) {
+    on(paper, command, { pages = {}, spoils = '', outgrown = '', issue = '', online = true } = {}) {
       const place = path.join(root, `desk-${desks += 1}`), work = path.join(place, 'work'), frozen = path.join(place, 'frozen.jsonl'), asked = path.join(place, 'asked.jsonl')
       mkdirSync(place)
       // Nothing of this machine's own settings: a command under check must not find a real site or its credentials.
@@ -57,7 +62,8 @@ export async function commandDesk() {
         NODE_OPTIONS: `--import=${pathToFileURL(path.join(import.meta.dirname, 'freeze-stand-in.mjs'))}`, EQB_REPAIR_WHOLE_FROZEN: frozen, EQB_REPAIR_WHOLE_PAGES: JSON.stringify(pages), EQB_REPAIR_WHOLE_SPOILS: spoils, EQB_REPAIR_WHOLE_OUTGROWN: outgrown, EQB_REPAIR_WHOLE_ASKED: asked, EQB_REPAIR_WHOLE_ISSUE: issue,
         QUESTION_BANK_IMPORT_OPS_ORIGIN: site.origin, QUESTION_BANK_IMPORT_OPS_AGENT_TOKEN: 'synthetic' }
       const run = args => new Promise(resolve => {
-        site.paper = paper
+        const revisionId = paper.read('signals/review-restore.json').revisionId
+        Object.assign(site, { paper, told: [], promotion: { state: 'published', revisionId: online ? revisionId : `${revisionId}-older` } })
         execFile(process.execPath, [path.join(scripts, `${command}.mjs`), ...args], { env, maxBuffer: 64 * 1024 * 1024 }, (error, stdout, stderr) => resolve({ status: error ? error.code : 0, stdout, stderr }))
       })
       return { work,
@@ -78,6 +84,8 @@ export async function commandDesk() {
           if (['ready', 'manifest.json'].some(name => existsSync(path.join(work, name)))) throw new Error('停下以后还留着待上传的卷')
           return stderr
         },
+        /** The states the last run gave the site for PDFs that follow later. */
+        told: () => site.told,
         /** What the command left to upload: `ready/` of the work folder, or the folder itself. */
         left(ready = path.join(work, 'ready')) {
           const bundle = path.join(ready, 'bundle'), manifest = readJson(path.join(ready, 'manifest.json'))

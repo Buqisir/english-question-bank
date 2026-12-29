@@ -2,7 +2,7 @@
 // Its page text is written here by hand: no real paper, no OCR engine and no browser. The materialization, the OCR
 // evidence, the confirmation, the source references and the final checks are the production ones.
 import { importCanonicalCandidate } from '../../../shared/paper-canonical/compiler.mjs'
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { buildNck1ProductRefreshProjection, buildNck1ReviewProjection, importNck1ReviewCandidate, loadNck1ReviewSource, reviewBundleFilePaths, reviewMediaFileName, sourceEssays } from '../../../server/import-review/revisionProjection.mjs'
 import { buildNck1OcrSourceEvidence } from '../../../server/paper-import/nck1OcrSourceEvidence.mjs'
@@ -14,6 +14,7 @@ import { prepareSourceReferences, SOURCE_REFERENCES_FILE } from '../../../server
 import { WHOLE_DOCUMENT_ABSENCE_KIND, wholeDocumentAbsenceSubject } from '../../../server/paper-import/sourceReferenceWholeDocumentAbsence.mjs'
 import { TEXT_REVIEW_POLICY_V5, prepareSpellingReview } from '../../../server/paper-import/spellingReview.mjs'
 import { analysisPdfDigest } from '../../../scripts/import-pipeline/lib-fast-products.mjs'
+import { recordPdfBehind } from '../../../scripts/import-pipeline/lib-pdf-behind.mjs'
 import { buildLocalReviewProjection } from '../../../scripts/import-pipeline/review.mjs'
 import { hydratedEvidenceBase as hydratedBase } from '../../../scripts/import-pipeline/review-target.mjs'
 import { restoreOcrSourcePresentation } from '../../../scripts/import-pipeline/materialization-presentation.mjs'
@@ -249,12 +250,19 @@ function writeAnalysisPdf(directory, analysisDigest) {
  * Freezes stand-in PDFs and records the sealed revision, as hydrating a real one does.
  * @param oldReferences as the first papers were sealed: the list of references does not say which program made it
  * @param analysisPdf the paper has a PDF of its lectures too, as papers with lectures do
+ * @param printedFrom the sealed paper whose PDFs this one still has: its words were corrected and went online first (BUB-766)
  */
-export function sealPaper(directory, { oldReferences = false, analysisPdf = false } = {}) {
+export function sealPaper(directory, { oldReferences = false, analysisPdf = false, printedFrom } = {}) {
   let projection = freezeReviewFixture(directory)
   if (analysisPdf) {
     const products = read(path.join(directory, PRODUCT_MANIFEST)), { analysisDigest } = projection
     writeFileSync(path.join(directory, PRODUCT_MANIFEST), json({ ...products, analysisDigest, files: [...products.files, writeAnalysisPdf(directory, analysisDigest)] }))
+    projection = buildNck1ReviewProjection(directory, { requireAnalyses: true })
+  }
+  if (printedFrom) {
+    rmSync(path.join(directory, 'products'), { recursive: true })
+    cpSync(path.join(printedFrom, 'products'), path.join(directory, 'products'), { recursive: true })
+    recordPdfBehind({ beforeDirectory: printedFrom, afterDirectory: directory })
     projection = buildNck1ReviewProjection(directory, { requireAnalyses: true })
   }
   if (oldReferences) {
