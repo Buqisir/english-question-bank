@@ -30,6 +30,7 @@ import { canonicalSourceConsumptionForGroup, isActiveCanonicalItem } from '../pa
 import { projectCanonicalConsumerGroup, selectedFamilyContractIdForGroup } from '../../shared/paper-canonical/consumerProjection.mjs'
 import { readSourceReferencePublication } from '../paper-import/sourceReferencePublication.mjs'
 import { frozenProductInventory, frozenProductLabel } from '../paper-import/pdfProductSet.mjs'
+import { pdfBehindInventory, pdfsCaughtUp } from '../paper-import/pdfBehind.mjs'
 import { frozenProductResult, loadStoredProductsFromReport, publishedProductReport } from '../paper-import/frozenProducts.mjs'
 import { loadUpgradePackProduct, readUpgradePackRow, upgradePackEditions } from '../paper-import/pdfUpgradePack.mjs'
 import { configuredBlobStore } from '../paper-import/blobStore.mjs'
@@ -2356,28 +2357,35 @@ export function createDraftPaperStore({
 
   // Published products are immutable reviewed bytes, never a render-on-download.
   // Assemblies below still render because teachers can change their selection.
-  async function getPublishedPaperProducts(paperId, expectedPublicationDigest, edition) {
-    if (!/^sha256:[a-f0-9]{64}$/.test(expectedPublicationDigest || '')) throw new Error('缺少精确试卷版本')
+  async function loadPublishedPaperProducts(paperId, edition, column, value) {
     const db = openDatabase({ readOnly: true })
     let prepared
     try {
       prepared = withBankPublicationSnapshot(db, () => {
         requireReadablePublication(paperId)
-        const version = db.prepare(`SELECT v.asset_version, c.version_name FROM canonical_paper_publications AS c
+        const version = db.prepare(`SELECT v.asset_version, c.version_name, c.publication_digest FROM canonical_paper_publications AS c
           JOIN paper_asset_versions AS v ON v.paper_id = c.paper_id AND c.version_name = v.version_name
             AND c.source_asset_version = v.asset_version
-          WHERE c.paper_id = ? AND c.publication_digest = ? AND v.status = 'published'`).get(paperId, expectedPublicationDigest)
+          WHERE c.paper_id = ? AND c.${column} = ? AND v.status = 'published'`).get(paperId, value)
         if (!version) throw new Error('此试卷版本尚未发布')
         requireReadablePublication(paperId, version.version_name)
-        const consumption = { paperId, sourceAssetVersion: version.asset_version, publicationDigest: expectedPublicationDigest }
+        const consumption = { paperId, sourceAssetVersion: version.asset_version, publicationDigest: version.publication_digest }
         return { consumption, report: publishedProductReport({ db, consumption }).report,
-          pack: readUpgradePackRow(db, paperId, expectedPublicationDigest) }
+          pack: readUpgradePackRow(db, paperId, version.publication_digest) }
       })
     } finally {
       db.close()
     }
     const { pack, ...stored } = prepared
     return { ...await loadStoredProductsFromReport({ ...stored, edition }), pack }
+  }
+  async function getPublishedPaperProducts(paperId, expectedPublicationDigest, edition) {
+    if (!/^sha256:[a-f0-9]{64}$/.test(expectedPublicationDigest || '')) throw new Error('缺少精确试卷版本')
+    const products = await loadPublishedPaperProducts(paperId, edition, 'publication_digest', expectedPublicationDigest)
+    if (!products.manifest.behind) return products
+    // BUB-766: this page was opened while its PDFs were behind. The publication that caught up has the same text.
+    const current = await loadPublishedPaperProducts(paperId, edition, 'is_current', 1)
+    return pdfsCaughtUp(products.manifest, current.manifest) ? current : products
   }
   async function getPublishedPaperProduct(paperId, edition, expectedPublicationDigest) {
     // BUB-524: the three A3-sheet products come from the publication's upgrade
@@ -2395,7 +2403,7 @@ export function createDraftPaperStore({
     const { manifest, pack } = await getPublishedPaperProducts(paperId, expectedPublicationDigest)
     const blockEditions = upgradePackEditions(pack)
     return { paperId, publicationDigest: expectedPublicationDigest,
-      ...frozenProductInventory(manifest.files), ...(blockEditions.length ? { blockEditions } : {}) }
+      ...frozenProductInventory(manifest.files), ...(blockEditions.length ? { blockEditions } : {}), ...pdfBehindInventory(manifest) }
   }
 
   async function getAssemblyPaperProduct(input, exactConsumption = null) {

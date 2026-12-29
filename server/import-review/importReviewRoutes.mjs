@@ -32,6 +32,7 @@ import { sendListeningAudio } from '../paper-import/paperAssetStatic.mjs'
 import { FIXED_PAGINATION_EDITIONS } from '../paper-import/paginationPlan.mjs'
 import { frozenProductResult, PRODUCT_MANIFEST } from '../paper-import/frozenProducts.mjs'
 import { frozenProductInventory, frozenProductLabel, manifestProductFiles } from '../paper-import/pdfProductSet.mjs'
+import { pdfBehindInventory } from '../paper-import/pdfBehind.mjs'
 import { SOURCE_REFERENCES_FILE } from '../paper-import/sourceReferences.mjs'
 import { ANSWER_CORRECTIONS_FILE, answerCorrectionChanges } from '../paper-import/answerCorrections.mjs'
 import { SPELLING_REVIEW_FILE } from '../paper-import/spellingReview.mjs'
@@ -140,7 +141,7 @@ export async function readReviewProductInventory(store, revisionId) {
       throw reviewError('IMPORT_REVIEW_FILE_DIGEST_MISMATCH', 'Frozen product differs from its revision', 409)
     }
   }
-  return { paperId: manifest.paperId, revisionId, ...frozenProductInventory(expectedFiles) }
+  return { paperId: manifest.paperId, revisionId, ...frozenProductInventory(expectedFiles), ...pdfBehindInventory(manifest) }
 }
 
 function requireOwner(response, context) {

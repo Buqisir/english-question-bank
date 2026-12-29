@@ -505,7 +505,8 @@ export function createSinglePaperPromotionService({
               '本次核验未完成，未发布。请稍后重试。', 503), { compatibility, retryable: true })
           }
         })
-        store.assertPdfsMayFollowForPublication(revision.id)
+        // BUB-766: before anything is written. A target already recorded means this same revision passed here before.
+        if (promotion.assetVersion === null) store.assertPdfsMayFollowForPublication(revision.id)
         const { context, binding, archiveRequired, packageData, canonicalRequest, profileIdentity,
           sealedPublicationCommitment } = preparePromotionContent({
           store, paperId, promotion, revision, reviewRootDir, contentBinding, fileStorage,
@@ -599,7 +600,7 @@ export function createSinglePaperPromotionService({
           const receipt = store.markPromotionFailed(paperId, promotion.promotionId, failure)
           return { status: 'failed', promotion: receipt, failure }
         }
-        if (error.code === 'IMPORT_REVIEW_SEALED_PUBLICATION_INVALID'
+        if ((error.code === 'IMPORT_REVIEW_SEALED_PUBLICATION_INVALID' || error.code?.startsWith('PDF_FOLLOW_'))
           && error.publicationNotWritten === true && promotion.assetVersion === null) {
           const failure = { failureCode: error.code, failureMessage: error.message }
           const receipt = store.markPromotionFailed(paperId, promotion.promotionId, failure)

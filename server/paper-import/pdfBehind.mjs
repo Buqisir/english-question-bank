@@ -199,6 +199,19 @@ export function behindEditions(manifest) {
   return manifest.behind ? manifest.files.map(file => file.path.slice('products/'.length, -'.pdf'.length)).filter(edition => edition !== 'answerOnly') : []
 }
 
+/** What the inventories say about it; `state` comes from pdfFollowStatus.mjs. */
+export function pdfBehindInventory(manifest, state = 'stopped') {
+  const editions = behindEditions(manifest)
+  return editions.length ? { behind: { state, editions } } : {}
+}
+
+// A page opened before the PDFs caught up keeps asking for its own publication. `later` serves it once its PDFs were
+// made from exactly the files the record names as that publication's text.
+export function pdfsCaughtUp({ paperId, behind }, later) {
+  return Boolean(behind) && !later.behind && later.paperId === paperId
+    && later.inputDigest === behind.inputDigest && later.analysisDigest === behind.analysisDigest
+}
+
 // The server's own proof, for finalize and publish: compares with the very revision the PDFs were made from, never with
 // what the bundle says. `source` and `current` are sides of comparePrintedContent plus their product manifests.
 export function assertPdfsMayFollow({ source, current, enabled = pdfFollowsEnabled() }) {
@@ -214,7 +227,7 @@ export function assertPdfsMayFollow({ source, current, enabled = pdfFollowsEnabl
 
 // Every refusal here means the same to a caller: make the PDFs now and publish them together with the text.
 export function pdfFollowRefusal(code, message) {
-  return Object.assign(new Error(`要和 PDF 一起上：${message}`), { code, status: 409 })
+  return Object.assign(new Error(`要和 PDF 一起上：${message}`), { code, status: 409, publicationNotWritten: true })
 }
 
 function refuse(code, message) {
