@@ -10,6 +10,7 @@
 // - 明确没发成的只拿掉那一份；连着两份，或者内存超限次数涨了，整个停下并推手机。
 import { readFileSync, statfsSync } from 'node:fs'
 import { logError, logEvent, runNamed } from '../observability.mjs'
+import { promotionMemoryGateConfig, promotionMemoryHeadroom } from './promotionMemoryGate.mjs'
 
 export const PUBLISH_QUEUE = Object.freeze({
   pollMs: 5_000,
@@ -19,7 +20,6 @@ export const PUBLISH_QUEUE = Object.freeze({
   maxInterrupted: 3,          // 同一份发到一半进程没了，满这么多次就不再碰它。部署只等 5 分钟，偶尔打断一次是正常的
   failuresToPause: 2,         // 方案（Owner 2026-12-28 批）：连着两份失败就停
   minFreeBytes: 8 * 1024 ** 3, // 试卷存储盘低于 8 GB 不再接
-  maxAnonBytes: 1_250_000_000, // 发卷脚本 wait-prod.sh 一直用的线；发布自己的内存门照旧再看一遍
   maxPressure: 5,             // 整组内存压力（some avg60，%）；2026-12-17 那次网站卡死，内存并没有到硬上限
   settleMs: 5 * 60_000,       // 上一份的词典索引最多等这么久
   senseQuietMs: 3 * 60_000,   // 判义写库停下满 3 分钟
@@ -95,7 +95,7 @@ export function publishOutcome(record, error = null, result = null) {
 
 /**
  * `store` 任务表；`service` 发布服务；`beginLongJob` 是 deployYield.begin；`busy()` 说出别的重活，没有就是 null；
- * `memory()` 给整组内存 { anonBytes, over, pressure }，over 是超限次数之和；`freeBytes()` 是试卷存储盘剩余。
+ * `memory()` 给整组内存 { tight, over, pressure }，tight 是发布自己的内存门现在不放行，over 是超限次数之和；`freeBytes()` 是试卷存储盘剩余。
  */
 export function createPublishQueue({
   store, service, revision, beginLongJob, yielding = () => false, busy = () => null, memory = () => null,
@@ -109,6 +109,8 @@ export function createPublishQueue({
   let waitingSince = null
   const told = new Set()
   let blocked = null
+  // For the log: how long each reason held the next paper back since the last one ended, in this process's lifetime.
+  let waits = { ms: {}, at: null, reason: null }
   let unread = null // our own call came back, but its record could not be read yet: { id, error, result }
 
   const tell = (key, title, text) => {
@@ -120,6 +122,15 @@ export function createPublishQueue({
     store.pause('publish-queue', reason)
     log('publish-queue-paused', { reason })
     tell(`pause:${reason}`, 'EQB 发卷队列停了', `${reason}。查清后再打开队列。`)
+  }
+
+  function noteWait(reason) {
+    const at = now()
+    // The stretch belongs to what was found when it began; right after a paper ends, to what is found first.
+    const held = waits.reason ?? reason
+    if (waits.at !== null && held) waits.ms[held] = (waits.ms[held] ?? 0) + at - waits.at
+    waits.at = at
+    waits.reason = reason
   }
 
   const quietWindow = () => publishWindow(now(), { windows, backupManifestAt: () => backupLog && lastBackupManifestAt(tailOf(backupLog)) })
@@ -142,7 +153,7 @@ export function createPublishQueue({
     const free = freeBytes()
     if (free !== null && free < limits.minFreeBytes) return 'disk'
     const reading = memory()
-    if (reading && reading.anonBytes > limits.maxAnonBytes) return 'memory'
+    if (reading?.tight) return 'memory'
     if (reading && reading.pressure >= limits.maxPressure) return 'memory-pressure'
     return null
   }
@@ -151,7 +162,8 @@ export function createPublishQueue({
   function settle(job, outcome, { interrupted = false } = {}) {
     const { kind, ...detail } = outcome
     log('publish-queue-job', { job: job.id, paperId: job.target.id, revisionId: job.revisionId, outcome: kind,
-      operationId: detail.operationId ?? undefined, reasonCode: detail.reasonCode ?? undefined, attempts: job.attempts })
+      operationId: detail.operationId ?? undefined, reasonCode: detail.reasonCode ?? undefined, attempts: job.attempts, waitedMs: waits.ms })
+    waits = { ms: {}, at: now(), reason: null }
     if (kind === 'unclear') return store.unclear(job.id, detail)
     lastEndedAt = now()
     const givenUp = interrupted && job.interrupted + 1 >= limits.maxInterrupted
@@ -220,6 +232,8 @@ export function createPublishQueue({
     if (active) { blocked = 'reconciling'; return reconcile(active) }
     const job = store.next()
     blocked = job ? blockedBy() : null
+    if (job || store.counts().waiting) noteWait(job ? blocked : 'retry')
+    else waits = { ms: {}, at: null, reason: null }
     if (!job || blocked === 'paused') {
       // A paper put back is not due for a moment, and still waits.
       if (job || !store.counts().waiting) waitingSince = null
@@ -257,8 +271,8 @@ export function createPublishQueue({
   }
 }
 
-/** 整组内存、超限次数和内存压力；不在 cgroup 里（开发、测试）就是 null。 */
-export function readServiceMemory(sample, read = file => readFileSync(file, 'utf8')) {
+/** 整组内存够不够再发一份（和发布自己的内存门同一条线）、超限次数和内存压力；不在 cgroup 里（开发、测试）就是 null。 */
+export function readServiceMemory(sample, read = file => readFileSync(file, 'utf8'), config = promotionMemoryGateConfig()) {
   const reading = sample()
   if (!reading) return null
   let over = null
@@ -272,7 +286,7 @@ export function readServiceMemory(sample, read = file => readFileSync(file, 'utf
     const some = /^some .*\bavg60=([\d.]+)/mu.exec(read(`/sys/fs/cgroup${reading.cgroup}/memory.pressure`))
     if (some) pressure = Number(some[1])
   } catch { /* the kernel keeps no pressure numbers */ }
-  return { anonBytes: reading.anonBytes, over, pressure }
+  return { tight: !promotionMemoryHeadroom(reading, config).ok, over, pressure }
 }
 
 export function freeBytesOf(directory) {

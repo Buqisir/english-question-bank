@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 import { createPublishQueue, lastBackupManifestAt, publishOutcome, publishWindow, readServiceMemory } from './publishQueue.mjs'
+import { promotionMemoryGateConfig } from './promotionMemoryGate.mjs'
 import { createPublishQueueStore, publishQueuePath } from './publishQueueStore.mjs'
 import { createServerPublishQueue } from './publishQueueServer.mjs'
 import { createSenseQueueRoutes } from '../paper-dictionary/senseQueueRoutes.mjs'
@@ -18,12 +19,12 @@ const failure = (code, more = {}) => Object.assign(new Error(code), { code, ...m
 function setup(t, { at = NOON } = {}) {
   const dir = mkdtempSync(path.join(tmpdir(), 'publish-queue-'))
   const dbPath = publishQueuePath(path.join(dir, 'import-ops.sqlite'))
-  const world = { at, records: new Map(), calls: [], notes: [], gates: {}, jobsRunning: 0, behave: null }
+  const world = { at, records: new Map(), calls: [], notes: [], logs: [], gates: {}, jobsRunning: 0, behave: null }
   const now = () => world.at
   world.open = () => {
     world.store = createPublishQueueStore({ dbPath, now })
     world.queue = createPublishQueue({
-      store: world.store, now, log() {}, notify: note => world.notes.push(note.title),
+      store: world.store, now, log: (ev, detail) => world.logs.push({ ev, ...detail }), notify: note => world.notes.push(note.title),
       revision: id => ({ id, bundleDigest: `digest-${id}`, rendererBuildId: 'build' }),
       beginLongJob: () => { if (world.gates.yielding) return null; world.jobsRunning += 1; return () => { world.jobsRunning -= 1 } },
       service: {
@@ -290,7 +291,7 @@ test('a wait for memory that runs into the quiet hours ends with nothing started
 test('every gate holds the next paper back, and lets it go afterwards', async t => {
   const gates = {
     'off-file': { off: true }, deploying: { yielding: true }, publication: { busy: 'publication' }, disk: { free: 7e9 },
-    memory: { memory: { anonBytes: 1.3e9, over: 0 } }, 'memory-pressure': { memory: { anonBytes: 1e9, over: 0, pressure: 5 } }, 'sense-write': { senseWriteAt: NOON - 60_000 }, slow: { slowAt: NOON - 4 * 60_000 },
+    memory: { memory: { tight: true, over: 0 } }, 'memory-pressure': { memory: { tight: false, over: 0, pressure: 5 } }, 'sense-write': { senseWriteAt: NOON - 60_000 }, slow: { slowAt: NOON - 4 * 60_000 },
   }
   for (const [name, gate] of Object.entries(gates)) {
     const world = setup(t)
@@ -319,11 +320,11 @@ test('the kernel counting memory over the limit pauses the queue only when it gr
   const world = setup(t)
   world.queue.resume('importer')
   world.add('a', 'b', 'c')
-  world.gates = { memory: { anonBytes: 1e9, over: 4 } }
+  world.gates = { memory: { tight: false, over: 4 } }
   await world.run(1)
   // Grown between two papers: PDF work or a page, not us.
-  world.gates = { memory: { anonBytes: 1e9, over: 5 } }
-  world.behave = (...args) => { if (world.calls.length === 2) world.gates = { memory: { anonBytes: 1e9, over: 6 } }; return world.succeed(...args) }
+  world.gates = { memory: { tight: false, over: 5 } }
+  world.behave = (...args) => { if (world.calls.length === 2) world.gates = { memory: { tight: false, over: 6 } }; return world.succeed(...args) }
   await world.run(4)
   assert.deepEqual(world.calls, ['a', 'b'])
   assert.equal(world.queue.status().paused, true)
@@ -466,15 +467,49 @@ test('one open job per paper: the same version is the same job, another version 
   assert.equal(world.store.cancel(a.id), false)
 })
 
-test('memory counts and pressure come from the group that sets the limit', () => {
-  const sample = () => ({ cgroup: '/system.slice/eqb.service', anonBytes: 5, highBytes: 9 })
+test('memory counts and pressure come from the group that sets the limit, and room from the publication gate itself', () => {
+  const group = anonBytes => () => ({ cgroup: '/system.slice/eqb.service', anonBytes, highBytes: 2560 * 1024 ** 2 })
   const files = {
     '/sys/fs/cgroup/system.slice/eqb.service/memory.events': 'low 0\nhigh 90\nmax 3\noom 1\noom_kill 1\n',
     '/sys/fs/cgroup/system.slice/eqb.service/memory.pressure': 'some avg10=9.00 avg60=6.25 avg300=1.00 total=1\nfull avg10=8.00 avg60=2.00 avg300=0.50 total=1\n',
   }
-  assert.deepEqual(readServiceMemory(sample, file => files[file]), { anonBytes: 5, over: 4, pressure: 6.25 })
-  assert.deepEqual(readServiceMemory(sample, () => { throw new Error('ENOENT') }), { anonBytes: 5, over: null, pressure: null })
+  const none = () => { throw new Error('ENOENT') }
+  const config = promotionMemoryGateConfig({})
+  assert.deepEqual(readServiceMemory(group(5), file => files[file], config), { tight: false, over: 4, pressure: 6.25 })
+  assert.deepEqual(readServiceMemory(group(5), none, config), { tight: false, over: null, pressure: null })
   assert.equal(readServiceMemory(() => null), null)
+  // The gate lets a publication start up to 2560 - 800 - 350 = 1410 MiB; the queue no longer has a lower line of its own.
+  const tight = (mib, gate = config) => readServiceMemory(group(mib * 1024 ** 2), none, gate).tight
+  assert.deepEqual([tight(1200), tight(1300), tight(1410), tight(1411)], [false, false, false, true])
+  assert.equal(tight(1300, promotionMemoryGateConfig({ EQB_PROMOTION_MEMORY_RESERVE_MB: '1000' })), true, 'moved together with the gate')
+  assert.equal(tight(2000, promotionMemoryGateConfig({ EQB_PROMOTION_MEMORY_GATE: 'off' })), false)
+})
+
+test('the log says what each paper waited for, and for how long', async t => {
+  const world = setup(t)
+  world.queue.resume('importer')
+  const waited = () => world.logs.filter(({ ev }) => ev === 'publish-queue-job').map(({ paperId, outcome, waitedMs }) => [paperId, outcome, waitedMs])
+  await world.run(3, 5_000) // nothing to publish: nothing waits
+  world.add('a', 'b', 'c')
+  await world.run(1, 5_000)
+  await world.run(2, 10_000) // 5 and 15 s after the end: the gap
+  world.gates = { memory: { tight: true, over: 0 } }
+  await world.run(1, 10_000) // 25 s: still the gap
+  await world.run(2, 10_000) // 35 and 45 s: memory
+  world.gates = {}
+  world.behave = async () => { throw failure('SERVER_YIELDING', { retryable: true }) }
+  await world.run(1, 5_000) // 55 s: starts, and is turned away
+  world.behave = null
+  assert.deepEqual(waited(), [['a', 'done', {}], ['b', 'retry', { gap: 35_000, memory: 20_000 }]])
+  world.store.cancel(world.store.list().find(({ target }) => target.id === 'c').id)
+  await world.run(20, 5_000)
+  const [,, last] = waited()
+  assert.deepEqual([last[0], last[1], Object.keys(last[2])], ['b', 'done', ['retry']])
+  world.add('d')
+  await world.run(2, 10_000) // done, then nothing left
+  world.add('e')
+  await world.run(2, 10_000)
+  assert.deepEqual(waited().at(-1), ['e', 'done', { gap: 10_000 }], 'the time before it was queued is not its wait')
 })
 
 test('the wiring on the real server: a sense write, a stalled main thread and the off file each hold the queue', async t => {
