@@ -126,7 +126,7 @@ test('a file that nobody asked to change stops repair, mark-redo, lecture-redo a
   const gists = on('search-metadata-redo')
   await gists.run('gist-prepare', '--paper', PAPER_ID, '--work', gists.work)
   writeFileSync(path.join(gists.work, 'source', spoils), JSON.stringify(paper.read(spoils)))
-  match(await gists.refused('merge', '--work', gists.work, '--gists', gists.file('gists.json', {})), /除检索 metadata 外有文件变化/u)
+  match(await gists.refused('merge', '--work', gists.work, '--gists', gists.file('gists.json', {})), /返修改到了不该改的文件：analysis-cloze\.json/u)
 })
 
 test('search-metadata-redo: a missing gist is added, and nothing is printed again', async () => {

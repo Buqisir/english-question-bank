@@ -17,15 +17,15 @@ import { execFileSync } from 'node:child_process'
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { parseArgs } from 'node:util'
-import { finalizeContentSubject, finalizeInventory, finalizeProjection } from '../../server/import-review/finalizeComputation.mjs'
 import { buildNck1SealedReviewProjection, loadNck1ReviewSource } from '../../server/import-review/revisionProjection.mjs'
 import { finalizePublicSearchMetadata, preparePublicSearchMetadataRequest, validatePublicSearchMetadata } from '../../server/paper-import-ai/publicSearchMetadata.mjs'
 import { projectEffectiveAnswers } from '../../server/paper-import/answerCorrections.mjs'
 import { PRODUCT_MANIFEST, productInputDigest } from '../../server/paper-import/frozenProducts.mjs'
-import { digestJson, sha256, stableStringify } from '../../shared/paper-canonical/stable.mjs'
+import { sha256, stableStringify } from '../../shared/paper-canonical/stable.mjs'
 import { prepareSealedCandidate, pushPreparedCandidate } from './lecture-redo.mjs'
+import { finishRepair, sameContent } from './lib-repair-finish.mjs'
 import { authoredSearchMetadata, SEARCH_METADATA_FILE } from './lib-search-metadata-replay.mjs'
-import { hydratedEvidenceBase, importLocalReviewCandidate, prepareReviewPush, reboundProductManifestBytes } from './review.mjs'
+import { hydratedEvidenceBase, importLocalReviewCandidate, reboundProductManifestBytes } from './review.mjs'
 
 export { SEARCH_METADATA_FILE }
 const root = path.resolve(import.meta.dirname, '../..')
@@ -64,18 +64,11 @@ function sourceCopy(work, base) {
   }
   return source
 }
-// Only the metadata, the fixed lecture files and (with a fix) the refrozen analysis PDF and product
-// manifest may differ from the base revision; the four student PDFs and every other file stay byte-equal.
-// prepareReviewPush rebinds an older manifest whose inputDigest predates today's print-input rule, so
-// without a fix the manifest may also equal that rebind (same rule as enrich.mjs), and nothing else.
-export function assertOnlyReplacedFilesChanged(files, baseFiles, fixes = [], reboundManifestSha = null) {
-  const rebound = reboundManifestSha && files.find(file => file.path === PRODUCT_MANIFEST)?.sha256 === reboundManifestSha
-  const refrozen = fixes.length ? [PRODUCT_MANIFEST, 'products/analysis.pdf'] : rebound ? [PRODUCT_MANIFEST] : []
-  const replaced = new Set([SEARCH_METADATA_FILE, ...fixes, ...refrozen])
-  const kept = list => list.filter(file => !replaced.has(file.path))
-    .map(({ path: p, sha256, byteLength, mediaType, role }) => ({ p, sha256, byteLength, mediaType, role }))
-    .sort((a, b) => a.p.localeCompare(b.p))
-  deepStrictEqual(kept(files), kept(baseFiles), '除检索 metadata 外有文件变化')
+// prepareReviewPush rebinds an older manifest whose inputDigest predates today's print-input rule, so without a lecture
+// fix the list of PDFs is the sealed one or that rebind (same rule as enrich.mjs), and nothing else.
+export function assertProductManifestKept(files, baseFiles, reboundManifestSha) {
+  const [now, sealed] = [files, baseFiles].map(list => list.find(file => file.path === PRODUCT_MANIFEST)?.sha256)
+  if (now !== sealed && now !== reboundManifestSha) throw new Error('没有重出 PDF，PDF 清单却变了')
 }
 // The one manifest a rebind may produce: the sealed bytes with only inputDigest recomputed from sealed inputs.
 export function sealedReboundManifestSha(sealed, files) {
@@ -174,24 +167,17 @@ function merge(work, authoredFile) {
     cpSync(source, bundle, { recursive: true })
     const replacing = existsSync(path.join(work, 'gist-request.json'))
     writeFileSync(path.join(bundle, SEARCH_METADATA_FILE), `${stableStringify(sidecar)}\n`, { flag: replacing ? 'w' : 'wx' })
-    const { manifest } = prepareReviewPush(bundle, { expectedBaseRevisionId: base.id, retainedFiles: base.manifest.files })
-    assertOnlyReplacedFilesChanged(manifest.files, base.manifest.files, fixedFiles(work), sealedReboundManifestSha(sealed, base.manifest.files))
+    const fixes = fixedFiles(work)
+    // The copy was printed in prepare, where a lecture was put right. 这里没有：校对回执、解析 PDF 该不该有，也不查逐句译文丢没丢。
+    const { manifest, projection: after } = finishRepair({ bundle, sealed, base, printed: true, without: ['receipt', 'editions'],
+      change: { files: [SEARCH_METADATA_FILE, ...fixes], sourceKept: true, pdfs: fixes.length ? 'lecture' : 'none', reflow: ['analysis.pdf'] },
+      push: { retainedFiles: base.manifest.files } })
+    if (!fixes.length) assertProductManifestKept(manifest.files, base.manifest.files, sealedReboundManifestSha(sealed, base.manifest.files))
     if (!manifest.files.some(file => file.path === SEARCH_METADATA_FILE)) throw new Error('待上传清单里没有检索 metadata')
-    for (const key of ['sourceDigest', 'candidateDigest', 'visibleStructureDigest']) {
-      deepStrictEqual(manifest[key], base.manifest[key], `${key} 发生变化`)
-    }
-    const local = { ...manifest, manifest, id: 'rev-local-search-metadata-redo', reviewKind: 'candidate',
-      rendererBuildId: manifest.producerBuildId, evidenceBase: { revision: base, directory: sealed } }
-    const after = finalizeProjection(bundle, local)
-    const hardGate = projection => ({ questions: digestJson(projection.paperAsset.content.questions),
-      answers: digestJson(projection.paperAsset.answerKey) })
-    deepStrictEqual(hardGate(after), hardGate(before), '题目或答案有变化')
-    deepStrictEqual(finalizeInventory(bundle, local, after), manifest.files.map(file => `${file.path}\0${file.mediaType}\0${file.role}`).sort())
-    const subject = finalizeContentSubject(bundle, local, after)
-    if (!subject.ok) throw new Error(`本地 finalize 失败：${subject.reasonCode}`)
+    sameContent(before, after, ['questions', 'answers'])
     writeJson(path.join(staging, 'manifest.json'), manifest)
     writeJson(path.join(staging, 'merge-receipt.json'), { baseRevisionId: base.id, bundleDigest: manifest.bundleDigest,
-      merged: [SEARCH_METADATA_FILE, ...fixedFiles(work)], resolvesIssueIds: manifest.resolvesIssueIds || [] })
+      merged: [SEARCH_METADATA_FILE, ...fixes], resolvesIssueIds: manifest.resolvesIssueIds || [] })
     mkdirSync(path.dirname(ready), { recursive: true })
     renameSync(staging, ready)
     console.log(JSON.stringify({ status: 'local_finalized', baseRevisionId: base.id, groups: sidecar.groups.length, bundleDigest: manifest.bundleDigest }))
