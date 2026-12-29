@@ -21,6 +21,12 @@
   border-radius: var(--eqb-radius-badge);
 }
 
+/* 段末的标记不占行宽：最后一行正好排满时，它悬在行尾外面一点，不会一个图标单独掉到下一行。
+ * 后面还有字的不用管，浏览器不在标点和标记之间换行。 */
+.eqb-card-mark[data-paragraph-end] {
+  margin-inline-end: -1em;
+}
+
 /* 图标小了，能点的宽度不跟着小：往后面伸 0.2em，不占位置。后面多半是空格；紧跟着标点时会盖住一部分，字盖不到。 */
 .eqb-card-mark::after {
   position: absolute;

@@ -58,6 +58,28 @@ function baseOf(shown: string, leafText: string): number | null {
   return shown && leafText.endsWith(shown) ? shown.length - leafText.length : null
 }
 
+/**
+ * 这个标记是一段里最后的东西：后面没有字，也不和另一个标记挨着。小卡和小笔挨在段末时都照旧占宽，不然两个图标叠成一个。
+ * 段首句后面会接着印范文，所以看整段，不只看叶子。
+ */
+function endsParagraph(host: HTMLElement) {
+  // 表格格子窄，悬出去会压到格线。
+  if (host.closest(`${TABLE_CELL_SELECTOR}, td, th`)) return false
+  const paragraph = host.closest('p, li, div')
+  if (!paragraph?.lastChild) return false
+  const marks = [...paragraph.querySelectorAll('.eqb-card-mark')]
+  if (marks.at(-1) !== host) return false
+  const between = document.createRange()
+  between.setStartAfter(host)
+  between.setEndAfter(paragraph.lastChild)
+  if (between.toString().trim()) return false
+  const previous = marks.at(-2)
+  if (!previous) return true
+  between.setStartAfter(previous)
+  between.setEndBefore(host)
+  return Boolean(between.toString().trim())
+}
+
 /** 把外壳放在容器第 offset 个字之后，贴着前一个字。返回前半段和切出来的后半段（没切就是 null）；放不了返回 null。 */
 function insertAfter(root: Element, offset: number, host: HTMLElement): { head: Text; tail: Text | null } | null {
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
@@ -154,6 +176,7 @@ export function createCardMarkPlacement(paper: Element, own: readonly AnySpot[])
         else mounted.delete(spot)
       }
       for (const spot of spots) if (!mounted.has(spot)) place(spot)
+      for (const { host } of mounted.keys()) host.toggleAttribute('data-paragraph-end', endsParagraph(host))
     },
     release() {
       // 倒着合：同一段里后放的那张切的是先放那张留下的半段。

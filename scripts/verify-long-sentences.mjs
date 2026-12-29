@@ -69,6 +69,9 @@ const openerSentences = [premade('w1', OPENERS[0], 'I', 'realized'), premade('w2
 const card = { id: 'c1', category: '百科', title: '平板电脑', concept: '说明', here: '说明', questionNo: null, testsThis: false, groupId: READING, leafKind: 'paragraph',
   textHash: passageFingerprint(paragraphs.find(item => item.text.includes(NEW)).text), anchor: 'tablet computer', nth: 0 }
 
+// 一张小卡讲的词组正好收在段首句末尾：小卡标记和小笔挨在一起。
+const openerCard = { ...card, id: 'c2', groupId: WRITING, textHash: passageFingerprint(`Paragraph 1: ${OPENERS[0]}`), anchor: 'at fault.' }
+
 const src = file => JSON.stringify(`/@fs/${root}/app/src/${file}`)
 const harness = `
 import React, { useRef, useState } from 'react'
@@ -113,12 +116,16 @@ function Fixture() {
 function Writing() {
   const hostRef = useRef(null)
   const [essay, setEssay] = useState(null)
+  const [marks, setMarks] = useState({ pens: true, cards: false })
   window.__essay = setEssay
-  const selection = usePaperSelectionTranslation({ paperId, consumption, hostRef, longOn: true, answersShown: () => false, holdPaper, releasePaper })
+  window.__marks = setMarks
+  const selection = usePaperSelectionTranslation({ paperId, consumption, hostRef, longOn: marks.pens, answersShown: () => false, holdPaper, releasePaper })
+  const cards = useReadingCards({ paperId, source: selection.source, hostRef, enabled: true, marksShown: marks.cards, wordCardOpen: selection.cardOpen, projector: false,
+    questionIdOf: () => null, answerState: () => 'closed', optionAnswersShown: () => false, onOpenLecture: () => {}, onOpen: selection.closeDictionaryPanel })
   return h(React.Fragment, null, h('output', { id: 'counts' }, selection.longSentenceCount(groups[0])),
     h('div', { ref: hostRef }, h('div', { className: 'paper-browse-group-card', 'data-paper-browse-anchor': groups[0] },
       h(WritingPaperPage, { pageModel, lectureEssay: essay ? { essay } : undefined, onAnswerBoxActivate: () => window.__log.push('lecture') }))),
-    selection.overlay)
+    selection.overlay, cards.overlay)
 }
 createRoot(document.getElementById('root')).render(h(pageModel ? Writing : Fixture))
 `
@@ -159,7 +166,7 @@ async function openPage(options, { status = 200, at = url, items = sentences } =
   await page.route('**/api/**', route => {
     const { pathname } = new URL(route.request().url())
     if (pathname === '/api/long-sentences') return route.fulfill(status === 200 ? { json: { paperId: new URL(route.request().url()).searchParams.get('paperId'), sentences: items } } : { status, body: '{}' })
-    if (pathname === '/api/reading-cards') return route.fulfill({ json: { paperId, cards: [card] } })
+    if (pathname === '/api/reading-cards') return route.fulfill({ json: { paperId: new URL(route.request().url()).searchParams.get('paperId'), cards: [at === url ? card : openerCard] } })
     return route.fulfill({ status: 404, json: {} })
   })
   // SLOW=4：CPU 放慢几倍，查时间差。
@@ -348,6 +355,25 @@ try {
     check(`${name}: a pen after each opener, not inside a button`, (await before(page)).join('|') === OPENERS.map(text => text.slice(-10)).join('|')
       && await pens.evaluateAll(all => all.every(el => !el.parentElement.closest('button, [role="button"]'))), await before(page))
     check(`${name}: the openers read as before, without the source label`, await shown() === OPENERS.join('|'), await shown())
+    // 段末的小笔：最后一行正好排满时也不能单独掉到下一行，开关小笔不多出一行。
+    const alone = await page.evaluate(selector => {
+      const out = []
+      for (const mark of document.querySelectorAll(selector)) {
+        const line = mark.closest('p'), text = mark.previousSibling, range = document.createRange()
+        range.setStart(text, text.data.length - 1)
+        range.setEnd(text, text.data.length)
+        for (let width = 90; width < 420; width += 2) {
+          line.style.width = `${width}px`
+          const height = line.getBoundingClientRect().height, dropped = mark.firstElementChild.getBoundingClientRect().top >= range.getBoundingClientRect().bottom - 2
+          mark.style.display = 'none'
+          if (dropped || line.getBoundingClientRect().height !== height) out.push([width, text.data.slice(-8)])
+          mark.style.display = ''
+        }
+        line.style.width = ''
+      }
+      return out
+    }, PEN)
+    check(`${name}: at the end of a paragraph the pen never takes a line of its own`, alone.length === 0, alone.slice(0, 6))
     await press(pens.first())
     await page.waitForSelector(CARD)
     await settle(page)
@@ -376,9 +402,34 @@ try {
     const blank = { position: { x: 12, y: 12 } }
     await (phone ? page.locator('.pi-writing-answer-box').tap(blank) : page.locator('.pi-writing-answer-box').click(blank))
     check(`${name}: the blank part of the box still opens the lecture, once`, await log(page) === 'lecture')
-    await page.evaluate(text => window.__essay(text), `${OPENERS[0]} I called him that night.\n${OPENERS[1]} He smiled.`)
+    // 段末挨着两个标记：不叠、都点得到；收走一个，剩下的变回悬着，再开又恢复。
+    const ending = () => page.evaluate(() => [...document.querySelector('.pi-writing-starter-text').querySelectorAll('.eqb-card-mark')].map(mark => {
+      const { left, right, top, bottom } = mark.firstElementChild.getBoundingClientRect()
+      return { left, right, hangs: mark.hasAttribute('data-paragraph-end'), hit: mark.contains(document.elementFromPoint((left + right) / 2, (top + bottom) / 2)) }
+    }))
+    const marks = async next => {
+      await page.evaluate(value => window.__marks(value), next)
+      await settle(page)
+      return ending()
+    }
+    const apart = found => found.length === 2 && found.every(({ hangs, hit }) => !hangs && hit) && Math.abs(found[0].left - found[1].left) >= (found[0].right - found[0].left) * 0.8
+    const single = found => found.length === 1 && found[0].hangs && found[0].hit
+    const two = await marks({ pens: true, cards: true })
+    check(`${name}: a card mark and a pen side by side at the end do not cover each other`, apart(two), two)
+    if (shots) await page.locator('.pi-writing-answer-box').screenshot({ path: `${shots}/two-${phone ? 'phone' : 'desk'}.png` })
+    const steps = [await marks({ pens: true, cards: false }), await marks({ pens: true, cards: true }), await marks({ pens: false, cards: true }), await marks({ pens: true, cards: true })]
+    check(`${name}: one switched off, the other hangs again, and back`, single(steps[0]) && apart(steps[1]) && single(steps[2]) && apart(steps[3]), steps)
+    const cell = value => page.evaluate(on => document.querySelector('.pi-writing-starter-text').closest('p').toggleAttribute('data-canonical-cell-id', on), value)
+    await cell(true)
+    await marks({ pens: false, cards: false })
+    const inCell = await marks({ pens: true, cards: false })
+    check(`${name}: in a table cell it keeps its width, off the ruling`, inCell.length === 1 && !inCell[0].hangs, inCell)
+    await cell(false)
+    await marks({ pens: false, cards: false })
+    await marks({ pens: true, cards: false })
+    await page.evaluate(text => window.__essay(text), `${OPENERS[0]} I called him that night.\n\n${OPENERS[1]} He smiled.`)
     await settle(page)
-    check(`${name}: with the model essay printed behind them the pens stay on the openers`, (await before(page)).length === 2 && await shown() === OPENERS.join('|')
+    check(`${name}: with the model essay printed behind them the pens stay on the openers`, (await before(page)).length === 2 && await page.locator(`${PEN}[data-paragraph-end]`).count() === 0 && await shown() === OPENERS.join('|')
       && (await page.locator('.pi-writing-answer-box').innerText()).includes('that night'), await before(page))
     await page.close()
   }
