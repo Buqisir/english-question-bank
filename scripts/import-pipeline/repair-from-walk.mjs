@@ -884,6 +884,13 @@ export function judgedPartChanged(bundle, confirmation) {
   }
   return null
 }
+/** The source without what it says of the confirmed text it was made from: two that differ in nothing else are one paper. */
+export function withoutConfirmation(materialization) {
+  const own = rebindConfirmation(structuredClone(materialization), null, null)
+  for (const visual of own.sourceCoverage?.visuals ?? []) { delete visual.ocrReclassification; delete visual.ocrTextTable }
+  return own
+}
+
 // `confirmationKept`: a repair that leaves the confirmed text alone; the given writing text then follows (writeSource).
 // `groupsKept`: only marks change, so given writing text follows too, but the confirmed text does get new bytes.
 function boundToSource(bundle, { confirmationKept = false, groupsKept = confirmationKept } = {}) {
@@ -893,9 +900,7 @@ function boundToSource(bundle, { confirmationKept = false, groupsKept = confirma
   const bound = jsonFiles(bundle).filter(file => !own.has(file) && !file.startsWith('signals/')).filter(file => {
     let text = readFileSync(path.join(bundle, file), 'utf8')
     if (file === MATERIALIZATION_FILE) {
-      const own = rebindConfirmation(JSON.parse(text), null, null)
-      for (const visual of own.sourceCoverage?.visuals ?? []) { delete visual.ocrReclassification; delete visual.ocrTextTable }
-      text = JSON.stringify(own)
+      text = JSON.stringify(withoutConfirmation(JSON.parse(text)))
     }
     if (file === SOURCE_REFERENCES_FILE) {
       const own = JSON.parse(text)
@@ -961,6 +966,25 @@ export function writeSource(bundle, { materialization, confirmation, review, cut
   if (existsSync(path.join(bundle, PARAGRAPH_JOIN_REVIEW_FILE))) {
     write(PARAGRAPH_JOIN_REVIEW_FILE, { ...readJson(path.join(bundle, PARAGRAPH_JOIN_REVIEW_FILE)), materializationSha256, confirmationSha256 })
   }
+}
+
+/**
+ * Writes a confirmed text in which only marks changed. Where another file names its bytes (joined paragraphs, option
+ * labels, the choice of the listening source), the source and what is bound to it follow.
+ * @returns the files that may have changed
+ */
+export function writeMarks(bundle, confirmation) {
+  const read = file => readJson(path.join(bundle, file))
+  const names = [sha256(readFileSync(path.join(bundle, CONFIRMATION_FILE))), digestJson(read(CONFIRMATION_FILE))]
+  const named = jsonFiles(bundle).some(file => file !== CONFIRMATION_FILE && !file.startsWith('signals/') && names.some(name => readFileSync(path.join(bundle, file), 'utf8').includes(name)))
+  if (!named) {
+    writeFileSync(path.join(bundle, CONFIRMATION_FILE), jsonText(confirmation))
+    return [CONFIRMATION_FILE]
+  }
+  const bound = boundToSource(bundle, { groupsKept: true })
+  if (bound) fail(bound)
+  writeSource(bundle, { materialization: read(MATERIALIZATION_FILE), confirmation, review: read(REVIEW_FILE) })
+  return FOLLOWS_SOURCE
 }
 
 // V2 (BUB-616): a figure stays a figure, shown without another publisher's mark or a cut-off edge.

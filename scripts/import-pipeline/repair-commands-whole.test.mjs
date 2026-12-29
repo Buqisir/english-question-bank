@@ -8,11 +8,13 @@ import test, { after as afterAll, before } from 'node:test'
 import { commandDesk } from '../../test-fixtures/paper-import/repair-whole-v1/commands.mjs'
 import { capturePaper, PAPER_ID, REVISION_ID } from '../../test-fixtures/paper-import/repair-whole-v1/fixture.mjs'
 import { workshop } from '../../test-fixtures/paper-import/repair-whole-v1/run.mjs'
+import { sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { authoredSearchMetadata } from './lib-search-metadata-replay.mjs'
 
 const shop = workshop()
 const Q = number => `question:${PAPER_ID}:${number}`
 const ANSWERS = 'answer-corrections.json', SUMMARIES = 'paragraph-summaries-v1.json', METADATA = 'public-search-metadata-v1.json', REFERENCES = 'source-references-v1.json'
+const JOINS = 'paragraph-join-review-v1.json', MATERIAL = 'materialization/nck1-source-materialization-v1.json'
 const CONFIRMATION = 'materialization/nck1-ocr-source-confirmation-v1.json', GRAMMAR = 'analysis-grammar.json', LECTURE = 'analysis-reading-b.json'
 const UNDERLINED = 'Neighbours brought seeds, tools and plenty of water.'
 const says = (paper, file) => JSON.stringify(paper.read(file))
@@ -86,6 +88,22 @@ test('mark-redo: a word gets its underline; every record of the paper is bound t
   deepStrictEqual(frozen, [['--parallel']])
   const { before: was, after: now } = receipt('merge-receipt.json').comparison
   deepStrictEqual(now, was)
+})
+
+test('mark-redo: a paper with joined paragraphs and a corrected answer: the records of both name the confirmed text as it is now', async () => {
+  const joined = await shop.repair(paper, [{ ruleId: 'S1.paragraph-split', excerpt: 'tool that slowly cleans⏎river water without' }, { ruleId: 'S2.line-wrap-split', excerpt: 'each spring and they⏎rest on the water' },
+    { ruleId: 'A1.grammar-answer-capitalized-mid-sentence', detail: { questionNo: 60, suggested: 'path' } }])
+  const again = await shop.seal('joined', joined.bundle, { analysisPdf: true })
+  const seat = desk.on(again, 'mark-redo')
+  await seat.run('prepare', '--paper', PAPER_ID, '--work', seat.work)
+  await seat.run('fix', '--work', seat.work, '--block', again.blockId(UNDERLINED), '--from', 'none', '--to', span('seeds'), '--text', 'seeds')
+  await seat.run('merge', '--work', seat.work)
+  const { changed, after } = finished(seat)
+  const [materializationSha256, confirmationSha256] = [MATERIAL, CONFIRMATION].map(file => sha256(readFileSync(path.join(after.directory, file))))
+  ok(changed.includes(JOINS))
+  deepStrictEqual(changed.filter(file => file.startsWith('analysis-')), [])
+  deepStrictEqual(after.read(JOINS), { ...again.read(JOINS), materializationSha256, confirmationSha256 })
+  deepStrictEqual(after.read(ANSWERS), { ...again.read(ANSWERS), sourceDigest: materializationSha256 })
 })
 
 test('lecture-redo: one lecture is written again, and only its own PDF is made again', async () => {
