@@ -1039,10 +1039,11 @@ test('proofreaders only report printed words: they reach the list, and come back
   assert.deepEqual([grammar.blocks[0].content[2].text, grammar.questions[0].prompt], [' (build) by hand.', 'build'])
   assert.deepEqual([writing.blocks[0].content[0].text, writing.writingTask.material[0], writing.writingTask.officialModelAnswer], ['Write to your friend Peter.', 'Write to your friend Peter.', 'Dear Peter, I am glad to write.'])
   const done = paper.settle(), header = '卷\t哪里\t位置\t原卷印的\t改成或线上现在\t依据、外刊原文\t手滑还是水平\t怎么处理\t错误类型'
-  const lines = ledgerLines(ledgerRows('某卷', done), `${header}\n`), rows = lines.map(row => row.split('\t'))
+  const { lines } = ledgerLines(ledgerRows('某卷', done), `${header}\n`), rows = lines.map(row => row.split('\t'))
   assert.deepEqual(stateOf(done), ['fixed', 'fixed', 'fixed', 'fixed', 'fixed', 'fixed', 'author_level'])
   assert.ok(rows.every(row => row.length === 9 && row[8] === '单复数'))
-  assert.deepEqual(ledgerLines(ledgerRows('某卷', done), `${header}\n${lines.slice(1).join('\n')}\n`), [lines[0]], 'a row it has is not written twice')
+  const again = ledgerLines(ledgerRows('某卷', done), `${header}\n${lines.slice(1).join('\n').replace('照原卷留', '已改')}\n`)
+  assert.deepEqual([again.lines, again.changed.length], [[lines[0]], 1], 'a row it has is not written twice, but told when it changed')
   assert.throws(() => ledgerLines(ledgerRows('某卷', done), '卷\t位置\n'), /表头里没有/u)
   assert.match(paper.judge({ ...done[6], kind: null })[0].fault, /错误类型/u)
   assert.deepEqual([rows[4], rows[5].slice(6, 8), rows[6].slice(3, 8)], [['某卷', '选项', 'reading Q21.A', 'form', 'from', '印错；没找到出处', '手滑', '已改（Owner 点头：cmsg_1）', '单复数'],
@@ -1076,16 +1077,25 @@ test('a later change to a word already corrected, a verdict taken back, and draf
   listWorkspace([readingGroup([printed('The boy improves daily. They improve a lot.')])], paper => {
     const [first] = paper.judge(agreed('boy improves', 'boy improve'))
     paper.auto()
-    paper.judge(first, agreed('boy improve', 'boy improved'))
+    const [made, second] = paper.judge(first, agreed('boy improve', 'boy improved'))
+    assert.match(second.fault, /合进那一条/u, 'one entry to a word')
+    assert.match(paper.judge({ ...made, now: 'boy improve', fixed: 'boy improved' })[0].fault, /重新问他/u, 'the Owner agreed to other words')
+    const [longer] = paper.judge({ ...made, now: 'boy improve', fixed: 'boy improved', ownerRef: 'cmsg_2' })
+    assert.deepEqual([longer.state, longer.anchor.before, longer.anchor.after], ['to_fix', 'improves', 'improved'])
     paper.auto()
-    assert.deepEqual([paper.body(), stateOf(paper.settle())], [['The boy improved daily. They improve a lot.'], ['fixed', 'fixed']])
+    assert.deepEqual([paper.body(), stateOf(paper.settle())], [['The boy improved daily. They improve a lot.'], ['fixed']])
+    assert.match(ledgerRows('某卷', paper.settle())[0].原卷印的, /boy improves/u)
+    const [comma] = paper.judge({ ...paper.settle()[0], now: 'improved daily', fixed: 'improved, daily', owner: null, ownerRef: null })
+    assert.equal(comma.state, 'waiting', 'a mark added to a changed letter still needs him')
+    paper.judge(longer)
+    paper.auto()
     paper.draft([readingGroup([printed('A line that was missing.'), printed('The boy improves daily. They improve a lot.')])])
     paper.auto()
     assert.equal(paper.body()[1], 'The boy improved daily. They improve a lot.', 'the paragraph moved')
     paper.draft([readingGroup([printed('My boy improves daily. They improve a lot.')])])
     paper.auto()
     assert.deepEqual([paper.body(), /finish 会再问/u.test(paper.warned)], [['My boy improves daily. They improve a lot.'], true])
-    assert.equal(paper.settle()[0].state, 'to_fix')
+    assert.equal(paper.settle()[0].state, 'open', 'asks again')
   })
   listWorkspace([readingGroup([printed('The boy came , he sat in march.')])], paper => {
     const [mark, letter] = paper.judge({ now: 'boy came , he', fixed: 'boy came. He' }, { now: 'in march', fixed: 'in March' })
@@ -1102,5 +1112,34 @@ test('a later change to a word already corrected, a verdict taken back, and draf
   })
   listWorkspace([readingGroup([printed('It sold 3 4 books in May.')])], paper => {
     assert.equal(paper.judge({ now: 'sold 3 4 books', fixed: 'sold 34 books' })[0].state, 'waiting', 'a number is not a space')
+  })
+})
+
+test('quotes set against words, and second copies told apart (BUB-754)', () => {
+  listWorkspace([readingGroup([printed('He said“helo”to me. The boy goes.')])], paper => {
+    paper.auto()
+    const current = paper.body()[0].slice(3, paper.body()[0].indexOf(' me'))
+    paper.judge(agreed(current, current.replace('helo', 'hello')))
+    paper.auto()
+    assert.match(paper.body()[0], /said ?“hello” ?to me/u)
+    assert.deepEqual(stateOf(paper.settle()), ['fixed'])
+  })
+  listWorkspace([readingGroup([printed('He ran fast—very fast.')])], paper => {
+    paper.auto()
+    paper.judge(agreed('fast – very', 'fast – and very'))
+    paper.auto()
+    assert.equal(paper.body()[0], 'He ran fast – and very fast.')
+  })
+  const writing = { groupId: 'g:writing', family: 'application-writing', questions: [], blocks: [printed('Notce'), printed('yours,')],
+    writingTask: { material: ['The book is yours, so come soon.', 'yours,', 'Notce'], officialModelAnswer: 'Hi' } }
+  const grammar = { ...grammarGroup('advise'), blocks: [printed('He can ', { kind: 'blank_ref', blankId: 'b:56' }, ' (advise) us, with ', { kind: 'blank_ref', blankId: 'b:57' }, ' (advise) of his.')] }
+  grammar.questions.push({ ...grammar.questions[0], questionId: 'q:57', canonicalNumber: 57, blankId: 'b:57' })
+  listWorkspace([readingGroup([printed('Hello there.')]), writing, grammar], paper => {
+    const place = { groupId: 'g:writing', section: 'application-writing' }
+    paper.materialization.answers.push({ questionId: 'q:57', canonicalNumber: 57, value: 'advice' })
+    paper.judge(agreed('Notce', 'Notice', place), { ...place, now: 'yours,', fixed: 'Yours,' }, agreed('__57__ (advise) of', '__57__ (advice) of', { groupId: 'g:grammar', section: 'grammar-fill' }))
+    paper.auto()
+    assert.deepEqual(paper.now.groups[1].writingTask.material, ['The book is yours, so come soon.', 'Yours,', 'Notice'])
+    assert.deepEqual(paper.now.groups[2].questions.map(({ prompt }) => prompt), ['advise', 'advice'])
   })
 })

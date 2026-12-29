@@ -2,7 +2,7 @@
 // as it reads now, after every other correction; the text review corrects the printed text. The change is
 // found once in the text of today, carried back through the corrections already made, and kept as an
 // `anchor` with the printed words around it, so later changes beside it can neither move nor hide it.
-import { enumerateSpellingTargets, isOwnerEdit, isSourceMarkCorrection } from '../../server/paper-import/spellingReview.mjs'
+import { enumerateSpellingTargets, isOwnerEdit, isSourceMarkCorrection, touchesListeningSpeakerBoundary } from '../../server/paper-import/spellingReview.mjs'
 
 const atPointer = (value, pointer) => pointer.split('/').slice(1).reduce((node, key) => node?.[key], value)
 const wordy = value => /(?!\p{Script=Han})[\p{L}\p{N}]/u.test(value ?? '')
@@ -10,7 +10,8 @@ const cuts = (text, at) => wordy(text[at - 1]) && wordy(text[at])
 const glyphs = value => value.replace(/[.*+?^${}()|[\]\\/]/gu, '\\$&').replace(/["“”]/gu, '["“”]').replace(/['‘’`]/gu, "['‘’`]")
   .replace(/\s*[‐-―−-]+\s*/gu, '\\s*[‐-―−-]+\\s*').replace(/\s+/gu, '\\s+')
 const spansOf = (text, wording) => [...text.matchAll(new RegExp(glyphs(wording.trim()), 'gu'))]
-  .map(match => [match.index, match.index + match[0].length]).filter(span => !span.some(at => cuts(text, at)))
+  // The spaces allowed round a dash are not part of the wording.
+  .map(match => [match.index + match[0].search(/\S/u), match.index + match[0].trimEnd().length]).filter(span => !span.some(at => cuts(text, at)))
 const plain = value => value.replace(/["“”]/gu, '"').replace(/['‘’`]/gu, "'").replace(/[‐-―−-]+/gu, '-').replace(/\s+/gu, '')
 
 /** Every text of the paper: as printed, the corrections the last text review made, and as it reads now. */
@@ -67,24 +68,31 @@ export function changedWords(now, fixed) {
   return edit
 }
 
-// A range of the text as it reads now, over the printed text. A correction it meets is taken in whole.
+// A range of the text as it reads now, over the printed text. A correction it meets is taken in whole, and
+// so is every word at its ends: the review never cuts one. Null where the two texts do not part cleanly.
 function toPrinted({ now, before, corrections }, start, end) {
-  let shift = 0
+  let shift = 0, first = start, last = end, met
   const placed = corrections.map(correction => {
     const from = correction.start + shift
     shift += correction.after.length - correction.before.length
     return { ...correction, from, to: from + correction.after.length, moved: shift, stop: correction.start + correction.before.length }
   })
-  const met = placed.filter(({ from, to }) => from < end && to > start), [head, tail] = [met[0], met.at(-1)]
-  const back = at => at - (placed.filter(({ to }) => to <= at).at(-1)?.moved ?? 0)
-  const first = head?.from < start ? head.from : start, last = tail?.to > end ? tail.to : end
-  const from = head?.from <= start ? head.start : back(start), to = tail?.to >= end ? tail.stop : end - (placed.filter(correction => correction.from < end).at(-1)?.moved ?? 0)
-  return { start: from, before: before.slice(from, to), lead: now.slice(first, start), tail: now.slice(end, last), met }
+  for (let size = -1; size !== last - first;) {
+    size = last - first
+    met = placed.filter(({ from, to }) => from < last && to > first)
+    if (met.length) [first, last] = [Math.min(first, met[0].from), Math.max(last, met.at(-1).to)]
+    while (cuts(now, first)) first -= 1
+    while (cuts(now, last)) last += 1
+  }
+  const from = met[0]?.from === first ? met[0].start : first - (placed.filter(({ to }) => to <= first).at(-1)?.moved ?? 0)
+  const to = met.at(-1)?.to === last ? met.at(-1).stop : last - (placed.filter(correction => correction.from < last).at(-1)?.moved ?? 0)
+  return cuts(before, from) || cuts(before, to) ? null
+    : { start: from, before: before.slice(from, to), lead: now.slice(first, start), tail: now.slice(end, last), met }
 }
 
 const AROUND = 40
 const STANDING_REF = 'cmsg_01CyYXScK5TKGqhaHmnFCe5F5DZfcqvY1pgyxeZdpULKfx' // Owner 2026-12-28: marks and case are always put right.
-/** The anchor of `now` → `fixed` in one place of the paper: { anchor } or { fault }. */
+/** The anchor of `now` → `fixed` in one place of the paper, with the corrections it takes in: { anchor, met } or { fault }. */
 export function anchorOf({ now, fixed, marksOnly, ownerRef }, { materialization, texts, pointers }) {
   const words = changedWords(now, fixed)
   if (!words) return { fault: '只改一处，不碰空位；缩短 now 和 fixed' }
@@ -101,16 +109,19 @@ export function anchorOf({ now, fixed, marksOnly, ownerRef }, { materialization,
   const text = texts.get(piece.pointer)
   if (!text.known) return { fault: '这段听力按录音另改过，程序对不回原卷的位置：改录音定稿' }
   const printed = toPrinted(text, start - piece.start, end - piece.start)
+  if (!printed) return { fault: '这里原卷的词连在一起，另有改动把它分开了：缩短 now，或先把那处改动去掉' }
   let after = printed.lead + words.after + printed.tail
   if (/’/u.test(text.before) || !/'/u.test(text.before)) after = after.replace(/(?<=\p{L})'/gu, '’')
+  if (/[“”]/u.test(text.before)) after = after.replace(/(^|[\s(（—–-])"/gu, '$1“').replace(/"/gu, '”')
   if (after === printed.before) return { fault: '原卷印的就是 fixed 的样子，别处的改动把它变了：查校对记的标点' }
   const category = marksOnly && isSourceMarkCorrection(printed.before, after) ? 'source_mark' : isOwnerEdit(printed.before, after) ? 'owner_edit' : null
+  if (/^\/listening\/transcript\//u.test(piece.pointer) && touchesListeningSpeakerBoundary(text.before, { start: printed.start, before: printed.before })) return { fault: '碰到了说话人标记：改录音定稿' }
   if (!category) return { fault: '改动要在 60 个字符以内，不碰空位和括号；缩短 now 和 fixed' }
   const [whole] = paragraphs(materialization, [piece.pointer], pointer => texts.get(pointer)?.before)
   const at = whole.pieces.find(({ pointer }) => pointer === piece.pointer).start + printed.start, stop = at + printed.before.length
   return { anchor: { of: `${now}\n${fixed}`, pointer: piece.pointer, start: printed.start, before: printed.before, after, category,
-    ...(category === 'owner_edit' ? { ownerRef: marksOnly ? printed.met.find(({ ownerRef: given }) => given)?.ownerRef ?? STANDING_REF : ownerRef } : {}),
-    left: whole.text.slice(Math.max(0, at - AROUND), at), right: whole.text.slice(stop, stop + AROUND) } }
+    ...(category === 'owner_edit' ? { ownerRef: ownerRef || (marksOnly ? STANDING_REF : ownerRef) } : {}),
+    left: whole.text.slice(Math.max(0, at - AROUND), at), right: whole.text.slice(stop, stop + AROUND) }, met: printed.met }
 }
 
 /** Where an anchor stands in the printed text: the same words with the same words around them, nowhere else. */
@@ -129,23 +140,28 @@ export function findAnchor(anchor, { materialization, printedOf, pointers }) {
 }
 
 /** The same words kept a second time, a writing task's material or the given word of a blank: { spots, missed }. */
-export function repeatsOf({ left, before, right }, pointers, printedOf) {
-  const spots = [], missed = []
-  const given = `${left.slice(Math.max(left.lastIndexOf('('), left.lastIndexOf('（')) + 1)}${before}${right.split(/[)）]/u)[0]}`
-  const bracketed = /[(（]/u.test(left) && /[)）]/u.test(right) && !/[)）]/u.test(left.slice(Math.max(left.lastIndexOf('('), left.lastIndexOf('（'))))
-  const pre = left.split(/\s+/u).slice(-3).join(' '), post = right.split(/\s+/u).slice(0, 3).join(' ')
-  for (const pointer of pointers) {
-    const text = printedOf(pointer) ?? ''
-    if (pointer.endsWith('/prompt')) {
-      if (bracketed && text === given) spots.push({ pointer, start: given.length - right.split(/[)）]/u)[0].length - before.length })
-      continue
-    }
-    const near = spansOf(text, before).filter(([start, end]) => {
-      const [ahead, behind] = [plain(text.slice(0, start)).slice(-12), plain(text.slice(end)).slice(0, 12)]
-      return (ahead || behind) && (plain(pre).endsWith(ahead) || ahead.endsWith(plain(pre))) && (plain(post).startsWith(behind) || behind.startsWith(plain(post)))
-    })
-    if (near.length === 1 && text.slice(...near[0]) === before) spots.push({ pointer, start: near[0][0] })
-    else if (near.length) missed.push(pointer)
+export function repeatsOf(anchor, pointers, { materialization, printedOf }) {
+  const { left, before, right } = anchor, spots = [], prompts = pointers.filter(pointer => pointer.endsWith('/prompt'))
+  const opened = Math.max(left.lastIndexOf('('), left.lastIndexOf('（')), inside = left.slice(opened + 1)
+  if (opened >= 0 && !/[)）]/u.test(inside) && /[)）]/u.test(right)) {
+    const given = inside + before + right.split(/[)）]/u)[0], number = Number(left.match(/__(\d+)__\s*[(（][^(（]*$/u)?.[1])
+    const same = prompts.filter(pointer => printedOf(pointer) === given)
+    // Two blanks may give the same word; the number beside the bracket tells whose it is.
+    const own = number ? same.filter(pointer => atPointer(materialization, pointer.replace(/\/prompt$/u, '/canonicalNumber')) === number) : same
+    if (own.length === 1) spots.push({ pointer: own[0], start: inside.length })
+    return { spots, missed: own.length > 1 ? own : [] }
   }
-  return { spots, missed }
+  // How far the words on one side agree; null when they do not. A copy may end earlier or run on.
+  const agree = (mine, other) => { const size = Math.min(mine.length, other.length); return mine.slice(0, size) === other.slice(0, size) ? size : null }
+  const back = value => [...plain(value)].reverse().join(''), found = pointers.filter(pointer => !prompts.includes(pointer)).map(pointer => {
+    const text = printedOf(pointer) ?? '', all = spansOf(text, before)
+    return { pointer, all, near: all.filter(([start, end]) => {
+      if (text.slice(start, end) !== before) return false
+      if (text.trim() === before && !plain(left + right)) return true
+      const sides = [agree(back(left), back(text.slice(0, start))), agree(plain(right), plain(text.slice(end)))]
+      return !sides.includes(null) && sides[0] + sides[1] >= 3
+    }) }
+  })
+  for (const { pointer, near } of found) if (near.length === 1) spots.push({ pointer, start: near[0][0] })
+  return { spots, missed: spots.length ? [] : found.filter(({ all }) => all.length).map(({ pointer }) => pointer) }
 }

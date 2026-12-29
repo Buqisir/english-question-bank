@@ -323,7 +323,7 @@ function auto(requestPath) {
       const main = findAnchor(anchor, { materialization: request.materialization, printedOf, pointers })
       // The drafts changed there since: `finish` asks about the entry again, so nothing is lost.
       if (!main) { missedList.push(`${flag.list}（${anchor.before} → ${anchor.after}）`); continue }
-      const { spots, missed } = repeatsOf(anchor, also, printedOf)
+      const { spots, missed } = repeatsOf(anchor, also, { materialization: request.materialization, printedOf })
       missedList.push(...missed.map(pointer => `${flag.list} 在 ${pointer} 的重复处`))
       for (const { pointer, start } of [main, ...spots]) {
         applied.get(pointer).listed.push({ start, before: anchor.before, after: anchor.after, category: anchor.category, certainty: 'unambiguous', reason: flag.reason, ...(anchor.ownerRef ? { ownerRef: anchor.ownerRef } : {}) })
@@ -385,10 +385,9 @@ function auto(requestPath) {
   const crossingAgentCorrections = []
   const targets = request.report.targets.map((target) => {
     const slot = applied.get(target.jsonPointer)
-    // A change of the list was judged over the reviewed text, so it already holds what it covers;
-    // of two over the same words the later one was judged last.
+    // A change of the list was judged over the reviewed text, so it already holds what it covers.
     const meets = (left, right) => left.start < right.start + right.before.length && right.start < left.start + left.before.length
-    const listed = [...slot.listed].reverse().sort((left, right) => right.before.length - left.before.length).reduce((kept, edit) => kept.some(other => meets(other, edit)) ? kept : [...kept, edit], [])
+    const listed = [...slot.listed].sort((left, right) => right.before.length - left.before.length).reduce((kept, edit) => kept.some(other => meets(other, edit)) ? kept : [...kept, edit], [])
     slot.corrections = [...slot.corrections.filter(edit => !listed.some(other => meets(other, edit))), ...listed]
     slot.reasons.push(...listed.map(({ reason }) => reason))
     for (const { start: at, end, reason } of joinedLines(target.before, slot.notRecorded)) {
