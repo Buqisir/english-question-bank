@@ -68,7 +68,7 @@ export function addReports(entries, { group, reader, reports }) {
   for (const { quote, at = null, problem, suggestion, confidence } of reports) {
     const id = digestJson({ groupId: group.groupId, reader, quote: flat(quote), suggestion, ...(at ? { at } : {}) }).slice(7, 19)
     if (entries.some(entry => entry.id === id || entry.also.some(other => other.id === id))) continue
-    const same = entries.find(entry => entry.groupId === group.groupId && entry.reader !== reader && !(at && entry.at && at !== entry.at)
+    const same = entries.find(entry => entry.groupId === group.groupId && entry.reader !== reader && (at ?? 'text') === (entry.at ?? 'text')
       && overlap(entry.quote, quote) >= 0.5 && (!entry.verdict || flat(entry.suggestion) === flat(suggestion)))
     if (same) same.also.push({ id, reader, quote, problem, suggestion, confidence })
     else entries.push({ id, reader, groupId: group.groupId, section: group.asked.section, at, quote, problem, suggestion, confidence, also: [],
@@ -80,10 +80,10 @@ export function addReports(entries, { group, reader, reports }) {
 
 // Dash kinds, spaces and commas count here, unlike in the solver's key: they are what gets corrected.
 const exact = value => value.replace(/[‘’`]/gu, "'").replace(/[“”]/gu, '"').replace(/\s*[–—―]\s*/gu, '–').replace(/\s+/gu, ' ')
-// Where the wording stands as whole words: "form" is not in "information".
+// Where the wording stands as whole words: "form" is not in "information". Chinese has no gaps between words.
 function positions(text, part) {
   if (!part) return []
-  const wordy = value => /[\p{L}\p{N}]/u.test(value ?? '')
+  const wordy = value => /(?!\p{Script=Han})[\p{L}\p{N}]/u.test(value ?? '')
   const found = []
   for (let index = text.indexOf(part); index !== -1; index = text.indexOf(part, index + 1)) {
     const cutsWord = (wordy(part[0]) && wordy(text[index - 1])) || (wordy(part.at(-1)) && wordy(text[index + part.length]))
@@ -146,8 +146,9 @@ function locate(asked, at, before, after) {
   const named = at ? placeAt(asked, at) : null
   if (at && !named) return { fault: `at 写的 ${at} 不在这一组，${AT}` }
   const known = places => places.some(({ done, left }) => done || left)
-  let places = named ? [measure(named)] : []
-  if (!known(places)) places = placesOf(asked).map(measure)
+  const places = (named ? [named] : placesOf(asked)).map(measure)
+  // Never looked for elsewhere: the same letters in another place are another matter.
+  if (named && !known(places)) return { fault: `now 和 fixed 都不在 ${at} 里${at === 'text' ? '' : `（那里现在是「${named.text}」）`}，照现在的原话重写，位置写错了就改 at` }
   if (!known(places)) return { fault: 'now 和 fixed 都不在现在的题面里，照现在的原话重写' }
   const left = places.filter(place => place.left), here = left.length ? left : places.filter(({ done }) => done)
   if (here.length > 1 || here[0].left > 1) return { fault: `now 在这一组里不止一处：正文里的前后多带几个词，${AT}` }
