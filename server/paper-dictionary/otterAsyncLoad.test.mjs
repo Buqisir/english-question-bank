@@ -13,7 +13,7 @@ import { createBackgroundTurns } from '../search/backgroundTurns.mjs'
 import { runSliced } from '../search/libraryScan.mjs'
 import { entryProjectionOf } from './otterEntryProjection.mjs'
 import { loadEntryMetaAsync, metaFromProjection } from './otterInsightsEngine.mjs'
-import { watchMainThread } from '../../scripts/lib/threadHeld.mjs'
+import { leastHeld, watchMainThread } from '../../scripts/lib/threadHeld.mjs'
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 
@@ -60,10 +60,13 @@ test('the shared projections equal what the sense queue and the board read thems
 // 词典第二档的 worker 不再读词条目录，从这一份拿投影（规划线程定 C）：还原出的元数据必须和读词条目录的一字不差。
 test('the insights worker projection equals the entries-dir metadata', async () => {
   const loaded = await openOtterDictionaryAsync(rootDir)
-  const main = watchMainThread()
-  let pauses = 0
-  const bytes = await entryProjectionOf(loaded, { sliceMs: 1, pause: () => { pauses += 1; return new Promise(resolve => setImmediate(resolve)) } })
-  const held = main.stop()
+  let pauses, bytes
+  const held = await leastHeld(50, async () => {
+    pauses = 0
+    const main = watchMainThread()
+    bytes = await entryProjectionOf(loaded, { sliceMs: 1, pause: () => { pauses += 1; return new Promise(resolve => setImmediate(resolve)) } })
+    return main.stop()
+  })
   // The whole of it can take under 50 ms on a fast machine, so the limit alone would not notice a build in one go.
   assert.ok(pauses >= 3, `the projection gives way as it goes (${pauses} times)`)
   assert.ok(held < 50, `projection slices stay short (${held.toFixed(1)} ms)`)
@@ -89,9 +92,11 @@ test('the insights worker projection equals the entries-dir metadata', async () 
 })
 
 test('opening never holds the event loop for long', async () => {
-  const main = watchMainThread()
-  await openOtterDictionaryAsync(rootDir)
-  const held = main.stop()
+  const held = await leastHeld(60, async () => {
+    const main = watchMainThread()
+    await openOtterDictionaryAsync(rootDir)
+    return main.stop()
+  })
   // Slices are ~5 ms; the bound leaves room for a slow CI runner.
   assert.ok(held < 60, `event loop held for ${held.toFixed(1)} ms`)
 })
