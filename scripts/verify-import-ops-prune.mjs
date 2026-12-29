@@ -17,7 +17,6 @@
 //   8. with a real finalized paper: after its superseded revision is pruned the
 //      Review list, paper detail and latest preview still answer 200, and a
 //      preview of the pruned revision answers 410 (never 500).
-import { ensureCanonicalPublicationDatabaseShape } from '../server/paper-canonical/publicationSchema.mjs'
 import assert from 'node:assert/strict'
 import './lib/reviewTestLockRoot.mjs'
 import { spawnSync } from 'node:child_process'
@@ -32,6 +31,7 @@ import { fileURLToPath } from 'node:url'
 import { Worker } from 'node:worker_threads'
 import { createServer } from 'node:http'
 import { EventEmitter } from 'node:events'
+import { ensureCanonicalPublicationDatabaseShape } from '../server/paper-canonical/publicationSchema.mjs'
 import { createImportReviewStore, reviewBundleDigest } from '../server/import-review/importReviewStore.mjs'
 import { createImportReviewRoutes } from '../server/import-review/importReviewRoutes.mjs'
 import { runRoutes } from '../server/router/index.mjs'
@@ -318,14 +318,17 @@ try {
   // An upgrade pack is one database row naming its manifest; only that manifest names the PDFs (BUB-766).
   // The pack of an earlier publication may still be the one readers get.
   const packPdfs = ['noListening8', 'listening8'].map(edition => blob(Buffer.from(`%PDF-1.7 ${edition}`)))
+  const latePdf = blob(Buffer.from('%PDF-1.7 recorded after the plan'))
   const packManifest = blob(Buffer.from(JSON.stringify({ files: packPdfs.map(hex => ({ sha256: `sha256:${hex}` })) })))
   const main = new DatabaseSync(mainDbPath)
   main.exec(`CREATE TABLE paper_import_runs (id TEXT, publish_report_json TEXT)`)
   main.prepare(`INSERT INTO paper_import_runs VALUES ('run-1', ?)`).run(JSON.stringify({ fileStorage: { files: { x: { sha256: `sha256:${published}` } } } }))
   ensureCanonicalPublicationDatabaseShape(main)
-  main.prepare(`INSERT INTO paper_pdf_upgrade_packs (paper_id, publication_digest, manifest_sha256, manifest_byte_length, store, page_counts_json)
-    VALUES ('paper-a', 'sha256:earlier', ?, 1, 'local', '{}'), ('paper-b', 'sha256:gone', ?, 1, 'local', '{}')`)
-    .run(`sha256:${packManifest}`, `sha256:${'0'.repeat(64)}`)
+  const recordPack = (bank, digest, manifest) => bank.prepare(`INSERT INTO paper_pdf_upgrade_packs
+    (paper_id, publication_digest, manifest_sha256, manifest_byte_length, store, page_counts_json) VALUES ('paper-a', ?, ?, 1, 'local', '{}')`)
+    .run(digest, `sha256:${manifest}`)
+  recordPack(main, 'sha256:earlier', packManifest)
+  recordPack(main, 'sha256:gone', '0'.repeat(64))
   main.close()
   // An orphan directory without a database row.
   const orphan = rev()
@@ -346,10 +349,11 @@ try {
     open_issue: 1, base_of_upload: 1, orphan_not_requested: 1,
   })
   assert.deepEqual(plan.orphans, [], 'orphans need --include-orphans')
-  assert.deepEqual(plan.blobs.map(item => item.sha256).sort(), [`sha256:${dead}`, `sha256:${sha(unique)}`].sort(),
+  assert.deepEqual(plan.blobs.map(item => item.sha256).sort(), [`sha256:${dead}`, `sha256:${sha(unique)}`, `sha256:${latePdf}`].sort(),
     'blobs referenced by kept files, sealed manifests or publications stay; young blobs stay')
   assert.equal(plan.blobSummary.grace, 1)
-  assert.equal(plan.estimate.apparentBytes, unique.length + 100_000 + 'left over'.length
+  assert.equal(plan.roots.missingPackManifests, 1, 'a lost pack manifest is reported')
+  assert.equal(plan.estimate.apparentBytes, unique.length + 100_000 + '%PDF-1.7 recorded after the plan'.length + 'left over'.length
     + `{"id":"${ids.prunable}"}`.length + `{"id":"${ids.uploadingTarget}"}`.length,
   'freed bytes count each inode once and never the shared audio')
   assert.equal(plan.estimate.pinnedApparentBytes, shared.length, 'the shared inode is reported as pinned')
@@ -359,6 +363,10 @@ try {
   const change = new DatabaseSync(opsDbPath)
   change.prepare(`UPDATE import_review_papers SET latest_revision_id = ? WHERE paper_id = 'paper-b'`).run(ids.uploadingTarget)
   change.close()
+  // And record a pack between the plan and the deletion: its PDF is no longer unused.
+  const late = new DatabaseSync(mainDbPath)
+  recordPack(late, 'sha256:late', blob(Buffer.from(JSON.stringify({ files: [{ sha256: `sha256:${latePdf}` }] }))))
+  late.close()
   const release = acquirePruneLock(filesRoot)
   assert.throws(() => acquirePruneLock(filesRoot), { code: 'IMPORT_OPS_PRUNE_LOCKED' }, 'a second prune cannot start')
   const applied = applyImportOpsPrune(plan, options)
@@ -372,7 +380,7 @@ try {
   assert.ok(!existsSync(path.join(filesRoot, '.pruned-trash')))
   assert.deepEqual(readFileSync(sharedPath), shared, 'the latest revision keeps its hard-linked audio')
   assert.deepEqual(readFileSync(path.join(blobDir, sha(shared))), shared)
-  for (const hex of [sealedOnly, published, young, packManifest, ...packPdfs]) assert.ok(existsSync(path.join(blobDir, hex)), `blob ${hex.slice(0, 8)} stays`)
+  for (const hex of [sealedOnly, published, young, packManifest, ...packPdfs, latePdf]) assert.ok(existsSync(path.join(blobDir, hex)), `blob ${hex.slice(0, 8)} stays`)
   assert.ok(!existsSync(path.join(blobDir, dead)))
   const check = new DatabaseSync(opsDbPath, { readOnly: true })
   assert.ok(check.prepare('SELECT 1 FROM import_review_pruned_revisions WHERE revision_id = ?').get(ids.prunable))
