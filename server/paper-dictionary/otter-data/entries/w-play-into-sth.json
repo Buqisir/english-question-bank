@@ -24,7 +24,11 @@
         ],
         "notAfter": [
           "the",
-          "someone's"
+          "someone's",
+          "extra",
+          "overtime",
+          "injury",
+          "stoppage"
         ],
         "notBefore": [
           "is",
@@ -33,6 +37,22 @@
           "were",
           "be",
           "been"
+        ],
+        "notNext": [
+          "the night",
+          "the evening",
+          "the morning",
+          "the afternoon",
+          "the early",
+          "the late",
+          "the small",
+          "the wee",
+          "the dark",
+          "the next",
+          "the following",
+          "the weekend",
+          "the summer",
+          "the winter"
         ]
       },
       {
@@ -46,6 +66,28 @@
           "the fear",
           "the hands",
           "the hype"
+        ],
+        "notAfter": [
+          "extra",
+          "overtime",
+          "injury",
+          "stoppage"
+        ],
+        "notNext": [
+          "the night",
+          "the evening",
+          "the morning",
+          "the afternoon",
+          "the early",
+          "the late",
+          "the small",
+          "the wee",
+          "the dark",
+          "the next",
+          "the following",
+          "the weekend",
+          "the summer",
+          "the winter"
         ]
       },
       {
@@ -65,7 +107,27 @@
           "to"
         ],
         "notAfter": [
-          "a"
+          "a",
+          "extra",
+          "overtime",
+          "injury",
+          "stoppage"
+        ],
+        "notNext": [
+          "the night",
+          "the evening",
+          "the morning",
+          "the afternoon",
+          "the early",
+          "the late",
+          "the small",
+          "the wee",
+          "the dark",
+          "the next",
+          "the following",
+          "the weekend",
+          "the summer",
+          "the winter"
         ]
       }
     ]

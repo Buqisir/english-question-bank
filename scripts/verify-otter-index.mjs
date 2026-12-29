@@ -1606,6 +1606,10 @@ import { createInsightsWorkerClient, shareInsightsClient } from '../server/paper
     ['as-long-as', [], ["This rope isn't as long as the last one."]],
     ['walk-through', [], ['Walking through, guests can see the garden.']],
     ['play-the-game', [], ['How many players can play the game?']],
+    ['take-on', ['They took the new project on last week.', 'My boss took me on in May.'], ['She took her first steps on what would become a long road.', 'He took a deep breath on what felt like the last step.', 'She took another look on what was once a farm.']],
+    ['down-to', ['We narrowed the list down to three names.', 'Our success is down to hard work.', 'She checked it all, right down to the last button.'], ['She dragged the cardboard down to the corner.', 'He carried the box down to the basement.', 'They pushed the cart down to the river.', 'Dad brought the old chairs down to the garden.']],
+    ['play-into-sth', ['That fear may play into the way people vote.', 'Many things can play into this decision.'], ['They played into the night.', 'The band can play into the night.', 'The match may play into extra time.']],
+    ['used-to', ['My phone used to ring all day.', 'The old tools used to hang here.', 'Our dog used to bark at the moon.'], ['The bells were used to ring in the new year.', 'The hook used to hang coats is broken.', 'The rope used to hang the swing broke.', 'The hammer used to ring the bell is gone.', 'The noise used to scare birds is loud.']],
   ]) for (const [list, want] of [[yes, true], [no, false]]) for (const raw of list) assert.equal(winners(raw).includes(`w:${id}`), want, `${id}: ${raw}`)
   { // one's 这个空位填的 own 也算「中间的词」（go one's own way，BUB-735）
     const items = ['go', 'your', 'own', 'way', '.'].map(word => ({ word }))
