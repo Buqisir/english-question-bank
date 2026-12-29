@@ -2,6 +2,7 @@
 // Splitting and binding both run these checks, so a page is judged by its own content and never by
 // comparing it with an old whole paper.
 import path from 'node:path'
+import { supportedFamilies } from '../../server/paper-import-ai/publicSearchMetadata.mjs'
 import {
   CROSS_GROUP_REFERENCES, GROUP_ID_ALIASES, JSON_FILES, KEPT_FILES, MANIFEST_FIELDS, PAGE_KINDS, parseFields,
 } from './ownership-table.mjs'
@@ -123,7 +124,9 @@ export function paperModel(paperId, groups, answers) {
   for (const { groupId, blocks, questions: own } of groups) {
     numbers.set(groupId, new Set(own.map(question => question.canonicalNumber)))
     // Only within a 题组: 2020 国家卷的短文改错从 1 起编，排在 21 以后的题组后面。
-    if (own.some((question, index) => index && question.canonicalNumber <= own[index - 1].canonicalNumber)) refuse(`${groupId} 的题号没有递增`)
+    // 2020 全国Ⅱ、Ⅲ 的短文改错原卷没印题号，十处全是 null。
+    const unnumbered = own.length && own.every(question => question.canonicalNumber === null)
+    if (!unnumbered && own.some((question, index) => question.canonicalNumber === null || (index && question.canonicalNumber <= own[index - 1].canonicalNumber))) refuse(`${groupId} 的题号没有递增`)
     for (const question of own) { claim(questions, question.questionId, groupId); claim(targets, question.questionId, groupId) }
     const every = [...allBlocks(blocks), ...own.flatMap(question => question.stemFigures ?? [])]
     claim(targets, groupId, groupId)
@@ -147,21 +150,28 @@ export function checkIds(model, id, fields) {
   const group = id.startsWith('group ') ? id.slice(6) : null
   const pattern = new RegExp(`(paper-[a-z0-9-]+):(${TOKEN_TAIL})`, 'gu')
   const own = [...[...model.media].filter(([, owner]) => owner === group).map(([mediaId]) => mediaId),
-    ...(fields[MATERIALIZATION]?.['/sourceCoverage/visuals'] ?? []).map(visual => visual.visualId)]
+    ...(fields[MATERIALIZATION]?.['/sourceCoverage/visuals'] ?? []).map(visual => visual.visualId),
+    // 杭州 2026-04 names its essay paragraphs after the place in the answers, not after the 题组.
+    ...(group && model.references ? [...essayParagraphs(model)].filter(([, { groupId }]) => groupId === group).map(([paragraphId]) => paragraphId) : []),
+    // The picture that the option pictures were cut from is shown nowhere; the decision about them names it.
+    ...(fields[MATERIALIZATION]?.['/inImageOptionLabels'] ?? []).map(decision => decision.parentMediaId).filter(mediaId => mediaId && !model.media.has(mediaId))]
   // An id may also name no group at all, only a place in the scan or a recording segment. The page that has it owns it.
   const nameless = new Set([...[...model.targets].filter(([, owner]) => owner === group).map(([target]) => target),
     ...(id === 'listening' ? fields[MATERIALIZATION]?.['/listening']?.transcript ?? [] : []).map(segment => segment.segmentId)].flatMap(entry => entry.match(pattern) ?? []))
-  const names = groupId => [groupId.split(':').at(-1), model.slots.get(groupId), ...Object.entries(GROUP_ID_ALIASES).filter(([, slug]) => groupId.endsWith(`:${slug}`)).map(([alias]) => alias)].filter(Boolean)
+  const segments = (fields[MATERIALIZATION]?.['/listening']?.transcript ?? []).map(segment => segment.segmentId)
+  // `listening:<paper>:2` is a segment and `listening:<paper>:2:1` its first sentence, not question 2 of a 题组.
+  const heard = (text, at, token) => text.slice(0, at).endsWith('listening:') && segments.some(segment => { const whole = `listening:${token}`; return whole === segment || (whole.startsWith(`${segment}:`) && /^\d+$/u.test(whole.slice(segment.length + 1))) })
+  const names = groupId => [groupId.split(':').at(-1), groupId.split(':').at(-1).replaceAll('.', '-'), model.slots.get(groupId), ...Object.entries(GROUP_ID_ALIASES).filter(([, slug]) => groupId.endsWith(`:${slug}`)).map(([alias]) => alias)].filter(Boolean)
   const called = (slugs, first) => slugs.some(slug => first === slug || first.startsWith(`${slug}-`))
   const slugs = group ? names(group) : []
   const others = model.order.filter(groupId => groupId !== group)
   const visit = (file, value, where) => {
     if (typeof value === 'string') {
-      for (const [token, paper, rest] of value.matchAll(pattern)) {
+      for (const { 0: token, 1: paper, 2: rest, index: at } of value.matchAll(pattern)) {
         if (paper !== model.paperId) refuse(`${pageName(id)} 的 ${file}${where} 是别的卷的号 ${token}`)
-        if (own.some(entry => entry.endsWith(token))) continue
+        if (own.some(entry => entry.endsWith(token)) || heard(value, at, token)) continue
         const first = rest.split(':')[0]
-        const number = /^\d+/u.exec(first)?.[0]
+        const number = /^q?(\d+)/u.exec(first)?.[1]
         const fits = (group && (number ? model.numbers.get(group).has(Number(number)) : called(slugs, first)))
           || (nameless.has(token) && !others.some(other => (number ? model.numbers.get(other).has(Number(number)) : called(names(other), first))))
         if (!fits && !CROSS_GROUP_REFERENCES.some(entry => entry.file === file && entry.path === where.replace(/\/\d+/gu, '/*'))) refuse(`${pageName(id)} 的 ${file}${where} 有不属于本页的号 ${token}`)
@@ -241,6 +251,9 @@ export const absoluteElement = (model, split, element, id) => MAPPED_POINTERS[sp
 // --- shared lists --------------------------------------------------------------------------------
 
 const groupPage = (model, groupId, what) => (model.rank.has(groupId) ? `group ${groupId}` : refuse(`${what} 归哪个题组判定不了`))
+// A picture kept only as proof is shown nowhere: the answer region cut from the very same place names its 题组.
+const proofOwner = (model, { usage, extraction }) => (usage !== 'visual_proof' ? undefined : model.targets.get((model.visuals ?? []).find(visual =>
+  visual.disposition === 'structured_answer_region' && visual.page === extraction?.page && same(visual.region, extraction?.region))?.targetId))
 const pageRank = (model, id) => (id.startsWith('group ') ? model.rank.get(id.slice(6)) : model.order.length)
 const essayParagraphs = model => (model.essays ??= new Map(model.references.flatMap(group => [...group.essays.entries].flatMap(entry =>
   entry.paragraphs.map(paragraph => [paragraph.paragraphId, group.groupId]))).map(([id, groupId], index) => [id, { groupId, index }])))
@@ -262,8 +275,9 @@ const LISTS = {
   'by-question': { owner: (m, e) => (m.questions.has(e.questionId) ? `group ${m.questions.get(e.questionId)}`
     : /^question:listening:/u.test(e.questionId) ? 'listening' : refuse(`${e.questionId} 归哪个题组判定不了`)),
   id: e => e.questionId, rank: (m, e, page) => [pageRank(m, page), page === 'listening' ? 0 : [...m.questions.keys()].indexOf(e.questionId)] },
-  'by-media': { owner: (m, e) => groupPage(m, m.media.get(e.mediaId), e.mediaId), id: e => e.mediaId, rank: (m, e, page) => [pageRank(m, page)], listable: true },
-  'by-visual-target': { owner: (m, e) => groupPage(m, m.targets.get(e.targetId), e.visualId), id: e => e.visualId, rank: (m, e, page) => [pageRank(m, page)], listable: true },
+  'by-media': { owner: (m, e) => groupPage(m, m.media.get(e.mediaId) ?? proofOwner(m, e), e.mediaId), id: e => e.mediaId, rank: (m, e, page) => [pageRank(m, page)], listable: true },
+  // Furniture (a frame, a page ornament) is part of the scan and of no 题组.
+  'by-visual-target': { owner: (m, e) => (e.disposition === 'furniture' && e.targetId === null ? 'source' : groupPage(m, m.targets.get(e.targetId), e.visualId)), id: e => e.visualId, rank: (m, e, page) => [pageRank(m, page)], listable: true },
   'by-spelling-pointer': { owner: (m, e) => pointerOwner(m, e.jsonPointer), id: e => e.jsonPointer, rank: (m, e) => spellingRank(e.jsonPointer) },
   'by-ocr-pointer': { owner: (m, e) => pointerOwner(m, e.materializationTarget.jsonPointer), id: e => `${e.ocrItemId} ${e.materializationTarget.jsonPointer}`,
     rank: (m, e) => [m.ocrItems().get(e.ocrItemId) ?? refuse(`原卷确认表里没有 ${e.ocrItemId}`), m.pointers().get(e.materializationTarget.jsonPointer) ?? refuse(`指到了没有的文字 ${e.materializationTarget.jsonPointer}`)], listable: true },
@@ -352,7 +366,7 @@ export function checkGroups(model, files) {
   const covers = (file, wanted) => {
     if (files[file] && !same(files[file].groups.map(entry => entry.groupId), wanted.map(group => group.groupId))) refuse(`${file} 没有把该有的题组写全`)
   }
-  covers('public-search-metadata-v1.json', model.groups)
+  covers('public-search-metadata-v1.json', model.groups.filter(group => supportedFamilies.has(group.family)))
   covers(REFERENCES, model.groups.filter(group => group.writingTask))
   for (const entry of files[REFERENCES]?.groups ?? []) {
     if (entry.groupId !== groupWithTask(model, entry.taskType)) refuse(`${entry.groupId} 的范文写成了 ${entry.taskType}`)
@@ -362,8 +376,28 @@ export function checkGroups(model, files) {
 // --- how a file is written -----------------------------------------------------------------------
 
 const STYLES = [0, 1, 2].flatMap(indent => [true, false].map(newline => ({ indent, newline })))
-export const writeStyle = (value, { indent, newline }) => `${JSON.stringify(value, null, indent)}${newline ? '\n' : ''}`
+
+// Every number with its place, in the order it is written.
+function numberPlaces(value, pointer = '') {
+  if (typeof value === 'number') return [{ pointer, value }]
+  return value && typeof value === 'object' ? Object.entries(value).flatMap(([key, item]) => numberPlaces(item, `${pointer}/${key}`)) : []
+}
+const NUMBERS = /"(?:[^"\\]|\\.)*"|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/gu
+const numbersIn = text => [...text.matchAll(NUMBERS)].filter(([token]) => token[0] !== '"')
+
+/** `pointZero` lists the whole numbers written as `78.0`, the way Python writes them; a number that is no longer whole is written as it is. */
+export function writeStyle(value, { indent, newline, pointZero }) {
+  const text = `${JSON.stringify(value, null, indent)}${newline ? '\n' : ''}`
+  if (!pointZero) return text
+  const wanted = new Set(pointZero), places = numberPlaces(value)
+  let at = -1
+  return text.replace(NUMBERS, token => (token[0] === '"' || !wanted.has(places[at += 1].pointer) || !Number.isInteger(places[at].value) ? token : `${token}.0`))
+}
 
 export function readStyle(file, text, value) {
-  return STYLES.find(style => writeStyle(value, style) === text) ?? refuse(`${file} 的空白或数字写法认不出`)
+  const plain = STYLES.find(style => writeStyle(value, style) === text)
+  if (plain) return plain
+  const places = numberPlaces(value), written = numbersIn(text)
+  const pointZero = places.filter((place, index) => written[index]?.[0] === `${place.value}.0`).map(({ pointer }) => pointer)
+  return (pointZero.length ? STYLES.map(style => ({ ...style, pointZero })).find(style => writeStyle(value, style) === text) : undefined) ?? refuse(`${file} 的空白或数字写法认不出`)
 }
