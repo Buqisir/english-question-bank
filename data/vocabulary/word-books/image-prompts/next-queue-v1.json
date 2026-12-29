@@ -15,18 +15,18 @@
  "instructionFactor": 0.2,
  "actionBoost": 1.5,
  "stats": {
-  "candidates": 1467,
-  "judged": 1463,
+  "candidates": 1468,
+  "judged": 1464,
   "byGrade": {
    "A": 0,
    "B": 1,
    "C": 0,
-   "N": 1462,
+   "N": 1463,
    "unrated": 4
   },
   "byStage": {
    "senior": 205,
-   "junior": 1068,
+   "junior": 1069,
    "offSyllabus": 194
   },
   "stageInFirst200": {
@@ -61,7 +61,7 @@
   },
   "rotationReplacesKoboyo": 4,
   "rotationNeedsPrimaryFirst": 1,
-  "noImage": 1462,
+  "noImage": 1463,
   "toDraw": 1,
   "conceptReuseExistingImage": 4,
   "conceptSharedNewImage": 0,
@@ -1455,6 +1455,7 @@
 {"senseId":"w:pattern#s6","headword":"pattern","kind":"word","pos":"n.","gloss":"（中医）证候；证型","counts":{"gaokao":0,"mock":2},"grade":"N","stage":"senior","score":0,"caption":null,"hiddenImage":null,"tier":3},
 {"senseId":"w:period#s6","headword":"period","kind":"word","pos":"int.","gloss":"就这么定了；无须再说（用于句末强调）","counts":{"gaokao":0,"mock":6},"grade":"N","stage":"junior","score":0,"caption":null,"hiddenImage":null,"tier":3},
 {"senseId":"w:plan#s5","headword":"plan","kind":"word","pos":"n.","gloss":"服务套餐","counts":{"gaokao":0,"mock":5},"grade":"N","stage":"junior","score":0,"caption":null,"hiddenImage":null,"tier":3},
+{"senseId":"w:play#s12","headword":"play","kind":"word","pos":"短语","gloss":"在起作用；在发生影响（at play）","counts":{"gaokao":0,"mock":2},"grade":"N","stage":"junior","score":0,"caption":null,"hiddenImage":null,"tier":3},
 {"senseId":"w:plus#s2","headword":"plus","kind":"word","pos":"adv.","gloss":"此外","counts":{"gaokao":0,"mock":12},"grade":"N","stage":"senior","score":0,"caption":null,"hiddenImage":null,"tier":3},
 {"senseId":"w:plus#s3","headword":"plus","kind":"word","pos":"adj.","gloss":"多于（用于数字之后）","counts":{"gaokao":0,"mock":2},"grade":"N","stage":"senior","score":0,"caption":null,"hiddenImage":null,"tier":3},
 {"senseId":"w:position#s10","headword":"position","kind":"word","pos":"v.","gloss":"把……定位为","counts":{"gaokao":0,"mock":4},"grade":"N","stage":"senior","score":0,"caption":null,"hiddenImage":null,"tier":3},
