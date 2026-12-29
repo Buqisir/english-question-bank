@@ -4,7 +4,7 @@
 // prints none of them it runs on. These rules read the result, so an unknown heading or a wrong declared end still fails.
 //
 // Pure: checkSplicedText({ listening, samples, texts }) → [{ ruleId, level, where, excerpt, message }].
-export const SPLICED_TEXT_RULES_VERSION = 'paper-qa-spliced-text-v1'
+export const SPLICED_TEXT_RULES_VERSION = 'paper-qa-spliced-text-v2'
 
 const HAN = /\p{Script=Han}/gu
 // Word glosses 「(摘录)」 and quoted Chinese names 「“萌趣小筑”」 are part of the English text.
@@ -17,8 +17,8 @@ const PLACEHOLDER = /【[^】\n]{0,40}】|\[(?=[^\]\n]{0,20}\p{Script=Han})[^\]\
 const SAMPLE_LABEL = /^[\s【[]*(?:(?:参考)?(?:范文|示例|作文|样例)|(?:One )?Possible (?:Version|answer)|Sample|Version)\s*[一二三四五1-5]?(?![^\n]*(?:点评|解析|分析|点拨|评析|评分|评价|标准|要点))[^\n]{0,14}$/iu
 // Chinese lines this short are glosses the brackets missed, not a spliced passage.
 const HAN_LINE = 4
-// Printed beside a transcript and never spoken: 「◆ due date」, 「①本句中…」, 「停10秒」, the question number in 「4. M:」 or before the first word.
-const BESIDE_SCRIPT = /[◆◇★☆●■▲△◎※➢►▶→①-⑳⑴-⑽]|停顿?\s*\d+\s*秒|播报|[（(]\s*\d+\s*秒|^\s*\d{1,2}\s*[.．、]?\s*(?=(?:[MW]|Man|Woman)\s*[:：])/u
+// Printed beside a transcript and never spoken: 「◆ due date」, 「①本句中…」, 「停10秒」, 「(Q12)」 where an answer is heard, the question number in 「4. M:」 or before the first word.
+const BESIDE_SCRIPT = /[（(]Q ?\d{1,2}[)）]|[◆◇★☆●■▲△◎※➢►▶→①-⑳⑴-⑽]|停顿?\s*\d+\s*秒|播报|[（(]\s*\d+\s*秒|^\s*\d{1,2}\s*[.．、]?\s*(?=(?:[MW]|Man|Woman)\s*[:：])/u
 const FIRST_NUMBER = /^\s*\d{1,2}[.．、]\s*(?=[A-Z])/u
 const CHINESE_SPEAKER = /(?<!\p{Script=Han})[男女][士生声]?\s*\d?\s*[:：]/gu
 // 344 papers, 2026-12-23: the longest real transcripts are 520 characters (Text 1–5) and 1,570 (Text 6–10).

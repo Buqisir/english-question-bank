@@ -25,6 +25,8 @@ test('whole printed lines, broadcast cues and note marks come off with the break
     ['M: Yes.\n◆ a cool head 头脑冷静\n◆ deposit 订金', '◆ a cool head 头脑冷静\n◆ deposit 订金', 'M: Yes.'],
     ['M: They need it. ①All creatures deserve it.', '①', 'M: They need it. All creatures deserve it.'],
     ['W: All creatures① deserve it.', '①', 'W: All creatures deserve it.'],
+    ['W: I must finish packing my suitcase(Q1).', '(Q1)', 'W: I must finish packing my suitcase.'],
+    ['W: Read Chapter 6 first – (Q2) submit it.', '(Q2)', 'W: Read Chapter 6 first – submit it.'],
     ['Text 6（第6题为总结题）\nM: Hi.', 'Text 6（第6题为总结题）', 'M: Hi.'],
     ['W: ② I just finished.', '②', 'W: I just finished.'],
     ['W: Nature.\n①本句中 what they 之间存在“不完全爆破”现象，what 最后一个音为爆破音 /t/，立即过渡到后面的摩擦音上去。', '①本句中 what they 之间存在“不完全爆破”现象，what 最后一个音为爆破音 /t/，立即过渡到后面的摩擦音上去。', 'W: Nature.'],
