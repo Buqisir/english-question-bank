@@ -49,7 +49,7 @@ Review 目标由 worktree 的 `.amp/import-review-origin` 决定：回环地址�
 | 4 | 第二轮：5 个 worker 并行 | 摘要 3 片、metadata 1 份、独立做题 1 份（看不到官方答案，BUB-624）；听力由版本化机器规则判定 | 新流程待批量实测 |
 | 5 | `fast-import.mjs finish <id>` | 装摘要/metadata/听力审查 → OCR 更正报告 → 后台三版分页（三个进程）同时建写作源参考 → 合并分页计划 → 四款并行冻结 → 缩略总览与 pdftotext；独立做题和官方答案不一样的题组排一个强档 worker 重做 | 约 4 分（分页 168 s） |
 | 6 | 主 Agent 目检 PDF | 四款缩略总览逐页、写作源参考分段 | 约 2 分 |
-| 7 | 送生产前先在本机跑完 `preview-local` → `report --local-only` → `lecture`；`fast-import.mjs submit <id> [--resolves <ids>]` | 讲评缺一组就停；听力音频与题段归属核对；匹配的非 usable 组标记待听核，中文半角编号只提示；独立做题没做完、没归类或还有题等 Owner 定就停（本机预览不等 Owner）→ push Candidate → 登录 Review 截 Screen | 约 1 分 |
+| 7 | 送生产前先在本机跑完 `preview-local` → `report --local-only` → `lecture`；`fast-import.mjs submit <id> [--resolves <ids>]` | 讲评缺一组就停；听力音频与题段归属核对；上传前把整份卷按题组拆开再装回，装不回一模一样就停（只是少登记一个字段的，在 `scripts/loose-leaf/ownership-table.mjs` 补一行后重跑这条命令，不重做 PDF）；匹配的非 usable 组标记待听核，中文半角编号只提示；独立做题没做完、没归类或还有题等 Owner 定就停（本机预览不等 Owner）→ push Candidate → 登录 Review 截 Screen | 约 1 分 |
 | 8 | 主 Agent 抽查 Screen 截图后 `fast-import.mjs report <id> --screen "…" --pdf "…"` | 写 evidence v4 与 `校正报告与预处理完成表.md` | 数秒 |
 | 9 | 生产送审时 `fast-import.mjs soft-publish <id>` | 导题账号把这次送审的 Candidate 软发布（只对 Owner 可见）；公开发布由 Owner 在卷详情页转正。结果不是 published 时报 operationId 给 Owner，不重发（[BUB-379](https://linear.app/bubububu/issue/BUB-379)，Owner 2026-12-07 定） | 待实测 |
 

@@ -47,7 +47,17 @@ test('a paper goes from its proofread pages to a finished done sheet', async t =
   people.solve(shop, 'b')
   const [, key] = /语法填空第 60 题答案「Path」在句中却首字母大写[^[]*\[([0-9a-f]{16})\]/u.exec(await shop.stop(/排版自检有未处理的失败项/u, 'preview-local'))
   writeFileSync(path.join(shop.fast, 'paper-qa-decisions.json'), JSON.stringify({ decisions: [{ key, decision: 'source-as-is', reason: '答案页就是这样印的。' }] }))
+  // A field the ownership table does not know stops the paper; one line there, and the same command goes on.
+  const table = path.join(shop.root, 'scripts/loose-leaf/ownership-table.mjs')
+  const registered = readFileSync(table, 'utf8')
+  const frozenAt = shop.state().steps.freeze.finishedAt
+  writeFileSync(table, registered.replace('paragraphs[]{paragraphId summary}', 'paragraphs[]{paragraphId}'))
+  match(await shop.stop(/不能按题组拆开存/u, 'preview-local'), /归属表没有登记字段 paragraph-summaries-v1\.json[^]*按同类的写法登记/u)
+  deepStrictEqual(localSite.store.agentPaperStatus(PAPER_ID).revisions.filter(({ reviewKind }) => reviewKind === 'candidate'), [], '停下以前没有上传')
+  match(shop.next().next ?? '', /preview-local/u)
+  writeFileSync(table, registered)
   await shop.pass('preview-local')
+  equal(shop.state().steps.freeze.finishedAt, frozenAt, '补登记以后不重做 PDF')
   at('本机预览')
 
   shop.goPublic(publicSite)
@@ -97,6 +107,8 @@ test('a paper goes from its proofread pages to a finished done sheet', async t =
   delete received.phrases[lost]
   match(await shop.pass('done-check'), /完工单补一次：搜法[^]*这份卷该做的都齐了/u)
   ok(received.phrases[lost])
+  const sheet = JSON.parse(readFileSync(path.join(shop.fast, 'done-sheet.json'), 'utf8'))
+  equal(sheet.items.find(({ key }) => key === 'takesApart').status, '齐了')
   at('完工单')
   shop.assertStayedHere()
 })

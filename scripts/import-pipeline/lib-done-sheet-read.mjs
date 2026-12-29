@@ -11,6 +11,7 @@ import { IMPORT_CARDS_FILE, IMPORT_CARDS_SCHEMA, cardsContent, onlineCards } fro
 import { PACK_CHECK_FILE } from '../paper-walk/block-pdf.mjs'
 import { ANALYSIS_FILES, DONE_DECISIONS_FILE, DONE_DECISIONS_SCHEMA, DONE_SHEET_FILE, PROFILED } from './lib-done-sheet.mjs'
 import { readBlindSolve } from './lib-blind-solve.mjs'
+import { readTakesApart } from './lib-takes-apart.mjs'
 import { hasPaperSeries } from './lib-import-submit-gate.mjs'
 import { blindSolveSources } from './lib-blind-solve-import.mjs'
 import { loadEntryMetaAsync } from '../../server/paper-dictionary/otterInsightsEngine.mjs'
@@ -234,6 +235,7 @@ export function readLocal({ paperDir, work, fast, blindSolveRequired, seriesFile
       return { digests: cards.groups, content: cardsContent(cards.paperId, cards.body), count: cards.body.cards.length, written: cards.counts.written, waitingOwner: cards.waitingOwner, none: cards.none }
     }),
     walks: read(() => readWalks(fast)),
+    takesApart: read(() => readTakesApart(fast)),
     renditionUploads: read(() => { const file = path.join(fast, 'state.json'); return existsSync(file) ? readJson(file).data?.listeningRenditionUploads ?? {} : {} }),
     packChecks: readPackChecks(fast),
     // Segments whose cut keeps a sound the site has to skip when it plays them.

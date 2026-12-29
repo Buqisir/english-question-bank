@@ -391,6 +391,14 @@ function walkItemParts({ online, local: { walks } }) {
   return [ownLayout > 0 ? part('走查', MISSING, `有 ${ownLayout} 条本卷的排版问题没解决`) : part('走查', OK)]
 }
 
+/** Whether the paper last sent can be kept by question group; every upload judges that again (lib-takes-apart.mjs). */
+function takesApartParts({ local: { takesApart: result } }) {
+  const name = '按题组拆开存'
+  if (result?.unread) return [unread(name, result.unread)]
+  if (!result) return [part(name, NOT_NEEDED, '送审时还没有这一步，或不是在这台机器上送审的')]
+  return [result.ok ? part(name, OK, `拆成 ${result.pages} 页，装回来逐字节相同`) : part(name, MISSING, result.reason)]
+}
+
 const ITEMS = [
   ['version', '软发布版本', versionParts],
   ['figures', '题图', figureParts],
@@ -406,9 +414,10 @@ const ITEMS = [
   ['series', '系列', seriesParts],
   ['doubts', '存疑字', doubtParts],
   ['walk', '走查', walkItemParts],
+  ['takesApart', '按题组拆开存', takesApartParts],
 ]
 // Read from this machine alone, so still worth judging when nothing is online.
-const LOCAL_ITEMS = new Set(['blindSolve', 'series', 'doubts'])
+const LOCAL_ITEMS = new Set(['blindSolve', 'series', 'doubts', 'takesApart'])
 
 /**
  * @param facts { paperId, online, local, ownerPromotes? } from lib-done-sheet-read.mjs

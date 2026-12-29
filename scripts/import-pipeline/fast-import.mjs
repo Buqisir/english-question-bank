@@ -107,6 +107,7 @@ import { recordGaps } from '../paper-dictionary/vocab-report/pending.mjs'
 import { checkIssuedPack, issuePack, packSettled, packUnjudged } from './lib-pdf-upgrade-pack.mjs'
 import { expireDoneSheet, onlineSession, readDoneDecisions, readLocal, readOnline, readOnlinePassages, readOnlineRevision } from './lib-done-sheet-read.mjs'
 import { FINDING_DECISION_FORMAT, advanceLectureReview, findingLines, lectureReviewerCount, lectureReviewPrompt, reviewerFile } from './lib-lecture-review.mjs'
+import { CANNOT_TAKE_APART, readTakesApart, takesApartText } from './lib-takes-apart.mjs'
 import { LISTENING_LECTURE_GROUP, advanceListeningLectureReview, listeningDraftDigest, listeningLectureReviewers, listeningLectureStop, repairsOnlineVersion } from './lib-listening-lecture-review.mjs'
 import { overwrittenLines } from './lib-line-restore.mjs'
 
@@ -2857,7 +2858,10 @@ export async function submit(ctx, args) {
   }
   const pushed = await step(ctx, localPreview ? 'local-preview' : 'push', async () => {
     const result = await run(ctx, localPreview ? 'local-preview' : 'push', cli('review.mjs', 'push', ctx.paperId, ...(!target.local ? ['--submit'] : []), ...(resolves ? ['--resolves', resolves] : []),
-      ...(removedFiles ? ['--removed-files', path.resolve(removedFiles)] : [])), { review: true })
+      ...(removedFiles ? ['--removed-files', path.resolve(removedFiles)] : [])), { review: true }).catch(error => {
+      const apart = error.message.includes(CANNOT_TAKE_APART) && readTakesApart(ctx.fast)
+      throw apart ? new Stop(takesApartText(apart), { label: '按题组拆不开', resume }) : error
+    })
     return { revisionId: result.revisionId, state: result.state ?? result.status ?? null, target: target.local ? 'local' : target.origin,
       ...(result.bundle && { bundle: result.bundle, reconciled: result.reconciled }),
       ...(localPreview ? { localUploadId: result.localUploadId } : {}) }

@@ -359,7 +359,7 @@ export function writeStagedAnalyses(reviewRoot, materialization) {
       distractorGlosses: ['A', 'B', 'C', 'D'].filter((optionLabel) =>
         optionLabel !== answerByQuestionId.get(question.questionId)).map((optionLabel) => ({
         optionLabel,
-        gloss: `Why ${optionLabel} does not fit.`,
+        meaning: `Why ${optionLabel} does not fit.`,
       })),
       evidence: [{
         type: 'collocation-partner',
