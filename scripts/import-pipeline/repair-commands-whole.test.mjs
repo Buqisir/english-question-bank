@@ -60,8 +60,8 @@ test('repair: two answers are corrected, the lecture and the search metadata fol
     after: { 'analysis.pdf': 3, 'answerOnly.pdf': 3, 'economy8.pdf': 8, 'largeNoListening.pdf': 10 } }, '回执要写明每份 PDF 改前改后的页数')
 })
 
-test('repair: a paper sealed before references named their producer names it now', async () => {
-  const old = await shop.seal('unnamed', capturePaper(), { oldReferences: true })
+test('repair, mark-redo: a paper sealed before references named their producer names it now', async () => {
+  const old = await shop.seal('unnamed', capturePaper(), { oldReferences: true, analysisPdf: true })
   equal(Object.hasOwn(old.read(REFERENCES), 'producerVersion'), false)
   const seat = await repair(old, [answer(60, 'Path', 'path')])
   await seat.run('apply', '--work', seat.work)
@@ -70,6 +70,11 @@ test('repair: a paper sealed before references named their producer names it now
   const { producerVersion, ...rest } = after.read(REFERENCES)
   ok(producerVersion)
   deepStrictEqual(rest, old.read(REFERENCES))
+  const mark = desk.on(old, 'mark-redo')
+  await mark.run('prepare', '--paper', PAPER_ID, '--work', mark.work)
+  await mark.run('fix', '--work', mark.work, '--block', old.blockId(UNDERLINED), '--from', 'none', '--to', span('seeds'), '--text', 'seeds')
+  await mark.run('merge', '--work', mark.work)
+  equal(finished(mark).after.read(REFERENCES).producerVersion, producerVersion)
 })
 
 test('mark-redo: a word gets its underline; every record of the paper is bound to it again and says nothing else new', async () => {
