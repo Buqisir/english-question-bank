@@ -17,7 +17,8 @@ export function titleFontId(cards) {
   return codes.length ? createHash('sha256').update(JSON.stringify([VERSION, FACE.sha256, codes])).digest('hex').slice(0, 32) : null
 }
 
-const IDLE_MS = 60_000
+// 线程新起时切一次要多等 0.2 秒以上；生产上隔一两分钟就有人取，停早了几乎次次新起。
+const IDLE_MS = 10 * 60_000
 const cutting = new Map()
 let worker = null
 let idleTimer = null
