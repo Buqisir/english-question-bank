@@ -26,23 +26,22 @@ function openBase(directory) {
   return { directory, revision: hydratedEvidenceBase(directory).revision }
 }
 
-/** 只改了正文错字时不重出 PDF：底稿的 PDF 原样留着，写明落后。判下来不行，就照常出。 */
-function followingFreeze({ base, freeze, said }) {
-  const behind = readJson(path.join(base.directory, PRODUCT_MANIFEST)).behind
-  said.printed = !pdfFollowsEnabled() ? '「PDF 后跟」没有打开' : behind ? '底稿的 PDF 已经落后，这次一起补上' : null
-  if (said.printed) return freeze
+const mustPrint = why => { throw Object.assign(new Error(why), { mustPrint: true }) }
+
+/** 只改了正文错字时不重出 PDF：底稿的 PDF 原样留着，写明落后。判下来不行就停，由叫它的人腾出内存再用 now 重来，这里不自己出。 */
+function followingFreeze({ base, pdf }) {
+  if (!pdfFollowsEnabled()) mustPrint('「PDF 后跟」没有打开')
+  if (readJson(path.join(base.directory, PRODUCT_MANIFEST)).behind) mustPrint('底稿的 PDF 已经落后，这次一起补上')
   return args => {
     const bundle = args[args.indexOf('--paper-dir') + 1]
     cpSync(path.join(base.directory, 'products'), path.join(bundle, 'products'), { recursive: true })
     try {
       recordPdfBehind({ beforeDirectory: base.directory, afterDirectory: bundle })
-      said.behind = true
+      pdf.behind = true
       return { status: 0, stdout: '{}', stderr: '' }
     } catch (error) {
       if (!/^PDF_FOLLOW_/u.test(error.code ?? '')) throw error
-      said.printed = error.message
-      rmSync(path.join(bundle, 'products'), { recursive: true, force: true })
-      return freeze(args)
+      mustPrint(error.message)
     }
   }
 }
@@ -137,6 +136,7 @@ export async function prepareOne(job, { freeze = freezeProducts, spoil } = {}) {
     known.baseRevisionId = base.revision.id
     if (base.revision.paperId !== sheet.paperId) refuseSheet(`单子是 ${sheet.paperId} 的，底稿是 ${base.revision.paperId}`)
     const asked = openAsked({ sheet, askedDirectory: job.askedDirectory, base })
+    const products = job.pdf === 'later' ? followingFreeze({ base, pdf }) : freeze
     lap('opened')
 
     const drop = list => {
@@ -154,8 +154,7 @@ export async function prepareOne(job, { freeze = freezeProducts, spoil } = {}) {
     const { skipped, owner } = classifyFindings({ findings: left })
     if (skipped.length || owner.length) drop([...skipped, ...owner])
     while (!run?.ready) {
-      run = await applyOnce({ sheet, base, before, findings: left, workDirectory: job.workDirectory, spoil,
-        freeze: job.pdf === 'later' ? followingFreeze({ base, freeze, said: pdf }) : freeze })
+      run = await applyOnce({ sheet, base, before, findings: left, workDirectory: job.workDirectory, spoil, freeze: products })
       if (run.dropped.length) drop(run.dropped)
     }
     lap('prepared')
@@ -165,8 +164,9 @@ export async function prepareOne(job, { freeze = freezeProducts, spoil } = {}) {
     const directory = path.join(path.resolve(job.workDirectory), 'ready')
     const { changedFiles } = readJson(path.join(run.ready, 'repair-receipt.json'))
     renameSync(run.ready, directory)
-    return { outcome: 'ready', ...known, applied: left.map(({ key }) => key), returned, ready: { directory, bundleDigest: manifest.bundleDigest, changedFiles }, pdfBehind: pdf.behind === true, ...(pdf.printed ? { pdfNow: pdf.printed } : {}), ...(notApart ? { notApart } : {}), seconds }
+    return { outcome: 'ready', ...known, applied: left.map(({ key }) => key), returned, ready: { directory, bundleDigest: manifest.bundleDigest, changedFiles }, pdfBehind: pdf.behind === true, ...(notApart ? { notApart } : {}), seconds }
   } catch (error) {
+    if (error.mustPrint) return { outcome: 'print', ...known, applied: [], returned: [], reason: error.message, seconds }
     const code = error.code === 'CHANGE_SHEET_REFUSED' ? 'SHEET_INVALID' : error.returned?.code
     if (!code) throw error
     const reasons = new Map(returned.map(({ key, reason }) => [key, reason]))

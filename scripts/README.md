@@ -320,7 +320,7 @@ bank in the same maintenance window. Service startup does not run these commands
 - 怎么改仍由 `repair-from-walk.mjs` 定。有几条改不成，退掉它们，其余从头再套；认不出是哪一条、或单子里有 N1 说明，整张不套。
 - 底稿换过版：每条都要套得上，而且动的地方从那一版到现在没有别人动过，才接着套。动答案、动听力的一律退回。
 - 会变到答案和范文的，要有批准记录，按改前改后的内容比，不看单子怎么说。
-- `later` 只对正文错字有效，还要打开 `EQB_PDF_FOLLOWS`；不行时当场出 PDF，原因写在 `pdfNow`。
+- `later` 只对正文错字有效，还要打开 `EQB_PDF_FOLLOWS`；不行时停下，结果是 `print`，写明原因，什么都没备。要出 PDF 就用 `now` 重来：出 PDF 占的内存多得多，服务器要先等到。
 - 改完按题组比一遍，不该变的不许变。这份卷分不成题组时照改、不比，`notApart` 写明是哪个文件的哪个字段；要让它分得成，把那个字段登记进 `loose-leaf/ownership-table.mjs`。
 
 ### SQLite verification authority
@@ -912,7 +912,7 @@ verifiers test historical libraries and do not require a live Orb controller.
 | `import-pipeline/timing-report.test.mjs` | 捕获导题耗时报告遇到旧回执或半行日志就报错 |
 | `import-pipeline/publish-queue.test.mjs` | 捕获排队命令放进录音没念的句子还印着的卷，或发后几项没做成、搜法还没写好也勾掉（BUB-755） |
 | `publishQueue.test.mjs` | 捕获发卷队列把没弄清结果的卷重发，连着失败、弄没进程或内存超限后还接着发，或在备份、部署、判义写库时照发（BUB-755） |
-| `changeSheets.test.mjs` | 捕获改动单和卷子不按先后做，同一张重复做，单子的毛病算成服务器的失败，连着做不成还接着做，别人刚定稿的版本被盖掉，附件缺了或被换过还收，备卷进程拿到密钥（BUB-767） |
+| `changeSheets.test.mjs` | 捕获改动单和卷子不按先后做，同一张重复做，单子的毛病算成服务器的失败，连着做不成还接着做，别人刚定稿的版本被盖掉，附件缺了或被换过还收，备卷进程拿到密钥，或没等到出 PDF 要的内存就出 PDF（BUB-767） |
 | `loose-leaf/loose-leaf.test.mjs` | 捕获整包拆成活页再装回时，改了、丢了或挪错了内容却没拦下（BUB-756） |
 | `loose-leaf/frozen.test.mjs` | 捕获导题或装订代码改了以后，已经存在服务器上的活页读不了，或同一份卷拆出不同的页（BUB-759）。红了别重新冻结样卷 |
 | `loose-leaf/background.test.mjs` | 捕获后台拆活页时，每日清理删掉活页要用的内容，小库丢了还照删；装回对不上却不推手机，或在发卷、部署、备份时照跑（BUB-759） |

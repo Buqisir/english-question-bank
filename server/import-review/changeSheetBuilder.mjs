@@ -5,7 +5,8 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { deployYield } from '../deployYield.mjs'
 import { receiveVerifiedUpload } from '../import-ops/receiveVerifiedUpload.mjs'
-import { changeSheetMemoryGateConfig, waitForPromotionMemoryHeadroom } from './promotionMemoryGate.mjs'
+import { pdfFollowsEnabled } from '../paper-import/pdfBehind.mjs'
+import { changeSheetMemoryGateConfig, promotionMemoryGateConfig, waitForPromotionMemoryHeadroom } from './promotionMemoryGate.mjs'
 import { refusedAtAdmission } from './publishQueueRoutes.mjs'
 import { runChangeSheetWorker } from './runChangeSheetWorker.mjs'
 
@@ -47,6 +48,7 @@ export function createChangeSheetFiles(root) {
   }
 }
 
+const refused = ({ returned: [reasonCode, reason] }) => ({ outcome: 'returned', reasonCode, reason })
 const notTextFirst = error => String(error.code).startsWith('PDF_FOLLOW_')
 
 /**
@@ -57,6 +59,9 @@ export function createChangeSheetBuilder({
   getStore, getBlobStore = () => null, currentPublication, filesRoot, files, programs = CHANGE_SHEET_PROGRAMS, begin = () => deployYield.begin('change-sheet'),
   waitForMemory = waitForPromotionMemoryHeadroom, run = runChangeSheetWorker, now = () => Date.now(),
 }) {
+  // 已经知道要出 PDF 的单子，和原因：等不到内存放回去的，下次直接按出 PDF 的门等，不再白备一遍。只在内存里，重启就忘。
+  const mustPrint = new Map()
+
   function ocrReceipt(revisionId) {
     const revision = getStore().getRevision(revisionId)
     if (revision?.reviewKind !== 'ocr' || !['approved', 'superseded'].includes(revision.state) || !revision.finalizedAt
@@ -127,25 +132,40 @@ export function createChangeSheetBuilder({
       for (const revision of earlier.filter(({ state }) => state === 'uploading')) voidHalf(revision.id, `改动单 ${digest} 备到一半断了，从头再备`, sheet.actor)
       rows.forgetBuilt(sheet.id)
     }
-    const { base, returned } = baseOf(status)
-    if (returned) return { outcome: 'returned', reasonCode: returned[0], reason: returned[1] }
-    const askedRow = sheet.askedRevisionId === base.id ? null : store.getRevision(sheet.askedRevisionId)
-    const asked = askedRow?.paperId === base.paperId && askedRow.reviewKind === 'candidate' && existsSync(path.join(filesRoot, askedRow.id)) ? askedRow : null
+    const early = baseOf(status)
+    if (early.returned) return refused(early)
+    const first = pdfFollowsEnabled() && !mustPrint.has(digest) ? await turn(sheet, { rows, mayStart, pdf: 'later' }) : null
+    if (first && !first.print) return first
+    if (first) {
+      mustPrint.set(digest, first.print)
+      rmSync(work, { recursive: true, force: true })
+      rows.forgetBuilt(sheet.id)
+    }
+    return turn(sheet, { rows, mayStart, pdf: 'now' })
+  }
 
-    const { release } = await waitForMemory({ config: changeSheetMemoryGateConfig(), heavy: 'change-sheet' })
+  /**
+   * 等到内存、拿到锁，备一遍，放锁。PDF 后跟的一遍和一次发布用的内存差不多，按发布的门等；要出 PDF 的多得多，另有一道门。
+   * 所以一遍里不许半路改成出 PDF：还回 { print: 原因 }，放了锁再按那道门等。
+   */
+  async function turn(sheet, { rows, mayStart, pdf }) {
+    const store = getStore(), work = files.work(sheet.sheetDigest)
+    const { release } = await waitForMemory({ config: pdf === 'now' ? changeSheetMemoryGateConfig() : promotionMemoryGateConfig(), heavy: 'change-sheet' })
     let end = null
     try {
       // 等内存可能等了几分钟：真动手前再问一遍。
       const reason = mayStart()
       if (!reason) end = begin()
       if (!end) return { outcome: 'later', reasonCode: 'SERVER_YIELDING', reason: reason ?? 'deploying' }
-      const once = pdf => prepareAndInstall(sheet, { rows, base, asked, work, pdf })
-      try { return await once(null) } catch (error) {
+      // 等的时候别的发布可能插进来：底稿也在拿到锁以后才定。
+      const { base, returned } = baseOf(await store.agentPaperStatusAsync(sheet.paperId))
+      if (returned) return refused({ returned })
+      const askedRow = sheet.askedRevisionId === base.id ? null : store.getRevision(sheet.askedRevisionId)
+      const asked = askedRow?.paperId === base.paperId && askedRow.reviewKind === 'candidate' && existsSync(path.join(filesRoot, askedRow.id)) ? askedRow : null
+      try { return await prepareAndInstall(sheet, { rows, base, asked, work, pdf }) } catch (error) {
         // 服务器核下来这份不能「正文先上」：单子没错，和 PDF 一起再备一遍。
-        if (!notTextFirst(error)) throw error
-        rmSync(work, { recursive: true, force: true })
-        rows.forgetBuilt(sheet.id)
-        return await once('now')
+        if (pdf === 'now' || !notTextFirst(error)) throw error
+        return { print: error.message }
       }
     } finally { end?.(); release?.() }
   }
@@ -155,9 +175,11 @@ export function createChangeSheetBuilder({
     const { result, unspoken, peakMb } = await run({ work, base: sealed(base), asked: asked && sealed(asked), pdf, sheetFile: files.sheetFile(digest),
       attachmentsDirectory: existsSync(files.attachments(digest)) ? files.attachments(digest) : null, programs }, { ocrReceipt, onStep: step => rows.step(sheet.id, step) })
     const items = { applied: result.applied ?? [], returned: result.returned ?? [], pdfBehind: Boolean(result.pdfBehind),
-      ...Object.fromEntries(['pdfNow', 'notApart', 'seconds'].filter(key => result[key]).map(key => [key, result[key]])) }
+      ...(mustPrint.has(digest) ? { pdfNow: mustPrint.get(digest) } : {}),
+      ...Object.fromEntries(['notApart', 'seconds'].filter(key => result[key]).map(key => [key, result[key]])) }
     if (result.paperId !== sheet.paperId || result.sheetSha256 !== digest) stop('CHANGE_SHEET_RESULT_INVALID', '备卷程序给的结果不是这张单的')
     if (result.outcome === 'returned') return { outcome: 'returned', reasonCode: result.code, reason: result.reason, items, peakMb }
+    if (result.outcome === 'print' && pdf !== 'now') return { print: result.reason }
     if (result.outcome !== 'ready') stop(result.code ?? 'CHANGE_SHEET_BUILD_FAILED', result.reason ?? '备卷没成')
     if (unspoken.length) {
       return { outcome: 'returned', reasonCode: 'CHANGE_SHEET_UNSPOKEN_LEFT', items, peakMb,
@@ -189,7 +211,7 @@ export function createChangeSheetBuilder({
       return { ...outcome, buildMs: now() - started }
     },
     /** 这张单完了（备好、退回、没做成或撤下）：盘上的东西都不再要。 */
-    clean: sheet => files.remove(sheet.sheetDigest),
+    clean(sheet) { mustPrint.delete(sheet.sheetDigest); files.remove(sheet.sheetDigest) },
     sweep: open => files.keepOnly(open.map(({ sheetDigest }) => sheetDigest)),
   }
 }

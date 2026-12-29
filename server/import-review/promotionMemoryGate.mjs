@@ -34,7 +34,8 @@ export function promotionMemoryGateConfig(env = process.env) {
   }
 }
 
-// BUB-767: a paper built on the server. Its Node processes and one Chromium held 1.3 GB on a real paper (measured
+// BUB-767: a paper built on the server with its PDFs. One whose PDFs follow later held 0.44–0.57 GB there and waits
+// at a publication's gate instead (changeSheetBuilder.mjs). Its Node processes and one Chromium held 1.3 GB on a real paper (measured
 // away from the server, 2026-12-29); to be set again from what the server shows.
 export function changeSheetMemoryGateConfig(env = process.env) {
   const config = promotionMemoryGateConfig(env)

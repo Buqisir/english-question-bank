@@ -204,10 +204,11 @@ test('给别的题组标小标题，不算动了这个题组', async () => {
   returned(await prepare(now, [word('small garden grew', 'garden', 'gardens')], { asked: joined }), 'BASE_CHANGED', /reading-b/u)
 })
 
-test('只改错字的先不出 PDF：旧 PDF 一个字节不动，写明落后；拆成活页也认得。改到别处的照常出', async () => {
+test('只改错字的先不出 PDF：旧 PDF 一个字节不动，写明落后；拆成活页也认得。改到别处的停下，自己不出', async () => {
   const products = ({ directory }) => files(path.join(directory, 'products')).filter(file => file.endsWith('.pdf'))
   const off = await prepare(written, [TYPO], { pdf: 'later' })
-  deepStrictEqual([off.pdfBehind, off.printed, off.pdfNow], [false, 1, '「PDF 后跟」没有打开'])
+  const print = (result, reason) => { deepStrictEqual([result.outcome, result.printed, result.paperId, result.applied, result.returned], ['print', 0, PAPER_ID, [], []], JSON.stringify(result)); match(result.reason, reason) }
+  print(off, /没有打开/u)
   process.env.EQB_PDF_FOLLOWS = '1'
   after(() => { delete process.env.EQB_PDF_FOLLOWS })
   const later = await prepare(written, [TYPO], { pdf: 'later' })
@@ -223,15 +224,15 @@ test('只改错字的先不出 PDF：旧 PDF 一个字节不动，写明落后�
   const finalize = base => finalizeHere({ bundle, manifest, sealed: base.directory, base: hydratedEvidenceBase(base.directory).revision })
   finalize(written)
   throws(() => finalize(asBase({ directory: written.directory, manifest: written.manifest }, 7)), /找不到出 PDF 的那一版/u)
-  // 落后的记录写不下去，不是「判下来不行」，不许改成照常出。（底稿的 PDF 坏了的，返修命令在这之前就停。）
+  // 落后的记录写不下去，不是「判下来不行」，不许说成要出 PDF。（底稿的 PDF 坏了的，返修命令在这之前就停。）
   const stuck = copyOf(written, directory => mkdirSync(path.join(directory, 'products/manifest-v1.json.partial')))
   await rejects(prepare(stuck, [TYPO], { pdf: 'later' }), { code: 'EISDIR' })
   const more = await prepare(written, [TYPO, word('one small promise', 'promise', 'pledge')], { pdf: 'later' })
-  deepStrictEqual([more.outcome, more.pdfBehind, more.printed], ['ready', false, 1], JSON.stringify(more))
-  match(more.pdfNow, /要和 PDF 一起上/u)
-  const caught = await prepare(asNext(later, 8), [SMART], { pdf: 'later' })
+  print(more, /要和 PDF 一起上/u)
+  const next = asNext(later, 8)
+  print(await prepare(next, [SMART], { pdf: 'later' }), /已经落后/u)
+  const caught = await prepare(next, [SMART], { pdf: 'now' })
   deepStrictEqual([caught.outcome, caught.pdfBehind, caught.printed], ['ready', false, 1], JSON.stringify(caught))
-  match(caught.pdfNow, /已经落后/u)
   equal(read(path.join(caught.ready.directory, 'bundle/products/manifest-v1.json')).behind, undefined)
 })
 

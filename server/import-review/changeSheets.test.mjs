@@ -160,7 +160,7 @@ function shop(t, more = {}) {
   files.save(digest, 'sheet', [])
   const revision = (id, extra = {}) => ({ id: REV(id), paperId: 'paper-a', reviewKind: 'candidate', state: 'awaiting_review', finalizedAt: 'x', bundleDigest: `b${id}`, rendererBuildId: 'r', manifest: { files: [] }, ...extra })
   const world = { dir, digest, files, seen: [], revisions: new Map([[REV(1), revision(1)]]), latest: REV(1), live: { revisionId: REV(1), visibility: 'staff' },
-    voided: [], ran: null, runs: 0, revision, released: 0, ended: 0, result: {}, manifest: {}, unspoken: [] }
+    voided: [], log: [], ran: null, runs: 0, revision, released: 0, ended: 0, result: {}, manifest: {}, unspoken: [] }
   mkdirSync(path.join(dir, 'files', REV(1)), { recursive: true })
   const store = {
     getRevision: id => world.revisions.get(id) ?? null,
@@ -174,18 +174,20 @@ function shop(t, more = {}) {
   }
   const builder = createChangeSheetBuilder({ getStore: () => store, currentPublication: () => world.live, filesRoot: path.join(dir, 'files'), files,
     begin: () => world.yielding ? null : () => { world.ended += 1 },
-    waitForMemory: async options => { assert.equal(options.heavy, 'change-sheet'); return { release() { world.released += 1 } } },
+    waitForMemory: async options => { assert.equal(options.heavy, 'change-sheet'); world.log.push(`gate ${options.config.reserveMb}`); world.gate?.(options.config.reserveMb); return { release() { world.released += 1; world.log.push('release') } } },
     run: async (job, { ocrReceipt }) => {
       world.ran = job
       world.runs += 1
+      world.log.push(`build ${job.pdf}`); world.preparing?.(job.pdf)
       world.receipt = world.askReceipt && ocrReceipt(world.askReceipt)
-      assert.equal(existsSync(path.join(job.work, 'old')), false, 'starts from an empty folder')
+      assert.equal(existsSync(job.work), false, 'starts from an empty folder')
       if (world.dies) throw world.dies
       mkdirSync(path.join(job.work, 'out/ready/bundle'), { recursive: true })
       writeFileSync(path.join(job.work, 'out/ready/manifest.json'), JSON.stringify({ paperId: 'paper-a', expectedBaseRevisionId: REV(1), bundleDigest: 'b2', files: [], ...world.manifest }))
       return { result: { outcome: 'ready', paperId: 'paper-a', sheetSha256: digest, applied: ['k'], returned: [], notApart: '早年的格式', ready: { bundleDigest: 'b2' }, ...world.result }, unspoken: world.unspoken, peakMb: 9 }
     }, ...more })
   const rows = { step() {}, built: (_id, built) => world.seen.push(built), forgetBuilt: () => world.seen.push('forgot') }
+  world.clean = () => builder.clean({ sheetDigest: digest })
   world.build = (sheet = {}, mayStart = () => null) => builder.build({ id: 's', sheetDigest: digest, paperId: 'paper-a', askedRevisionId: REV(1), actor: 'importer', ...sheet }, { rows, mayStart })
   return world
 }
@@ -200,16 +202,67 @@ test('the builder: the live version is the base, the digest is noted before anyt
   assert.deepEqual([world.ran.base.revision.id, world.ran.asked], [REV(1), null])
 })
 
-test('the builder: a paper whose text may not go first is built once more, with its PDFs', async t => {
+test('the builder: PDFs are only ever made behind their own, higher gate', async t => {
+  const before = process.env.EQB_PDF_FOLLOWS
+  t.after(() => { if (before === undefined) delete process.env.EQB_PDF_FOLLOWS; else process.env.EQB_PDF_FOLLOWS = before })
   const refusal = Object.assign(new Error('缺少文件'), { code: 'PDF_FOLLOW_SOURCE_MISSING' })
-  const world = shop(t)
-  world.finalizing = () => { world.latest = REV(1); if (world.ran.pdf !== 'now') throw refusal; world.latest = REV(2) }
-  const { outcome, revisionId } = await world.build()
-  assert.deepEqual([outcome, revisionId, world.voided, world.seen.length, world.seen[1], world.released, world.ended], ['ready', REV(2), [REV(2)], 3, 'forgot', 1, 1])
+  delete process.env.EQB_PDF_FOLLOWS
+  const off = shop(t)
+  await off.build()
+  assert.deepEqual(off.log, ['gate 1300', 'build now', 'release'], 'switched off: straight to the PDFs')
+  process.env.EQB_PDF_FOLLOWS = '1'
+  const follows = shop(t)
+  assert.equal((await follows.build()).outcome, 'ready')
+  assert.deepEqual(follows.log, ['gate 800', 'build later', 'release'])
+  const both = ['gate 800', 'build later', 'release', 'gate 1300', 'build now', 'release']
+  const byProgram = world => { world.preparing = pdf => { world.result = pdf === 'later' ? { outcome: 'print', reason: '缺少文件' } : {} } }
+  const byServer = world => { world.finalizing = () => { world.latest = REV(1); if (world.ran.pdf !== 'now') throw refusal; world.latest = REV(2) } }
+  for (const [ask, voided] of [[byProgram, []], [byServer, [REV(2)]]]) {
+    const world = shop(t)
+    ask(world)
+    const { outcome, revisionId } = await world.build()
+    assert.deepEqual([outcome, revisionId, world.log, world.voided, world.ended, world.seen.at(-1).items.pdfNow], ['ready', REV(2), both, voided, 2, '缺少文件'])
+
+    // No room for the PDFs: not a fault, and the next time it waits for them at once.
+    const short = shop(t)
+    ask(short)
+    short.gate = mb => { if (mb === 1300) throw Object.assign(new Error('x'), { code: 'IMPORT_REVIEW_PROMOTION_MEMORY_BUSY', retryable: true }) }
+    const busy = await short.build()
+    assert.deepEqual([busy.outcome, busy.reasonCode, short.log, short.seen.at(-1) ?? 'forgot'], ['later', 'IMPORT_REVIEW_PROMOTION_MEMORY_BUSY', both.slice(0, 4), 'forgot'])
+    short.gate = null; short.log.length = 0
+    assert.equal((await short.build()).outcome, 'ready')
+    assert.deepEqual(short.log, both.slice(3))
+
+    // While it waited, another version went live, or came in without being published yet.
+    const passed = shop(t), left = shop(t)
+    for (const [other, live] of [[passed, true], [left, false]]) {
+      ask(other)
+      other.gate = mb => {
+        if (mb !== 1300) return
+        other.revisions.set(REV(3), other.revision(3)); other.latest = REV(3)
+        if (live) { other.live = { ...other.live, revisionId: REV(3) }; other.manifest = { expectedBaseRevisionId: REV(3) } }
+      }
+    }
+    if (ask === byServer) passed.finalizing = () => { if (passed.ran.pdf !== 'now') { passed.latest = REV(1); throw refusal } }
+    assert.deepEqual([(await passed.build()).outcome, passed.ran.base.revision.id, passed.ran.pdf], ['ready', REV(3), 'now'])
+    const { reasonCode } = await left.build()
+    assert.deepEqual([reasonCode, left.runs, left.log.at(-1)], ['CHANGE_SHEET_UNPUBLISHED_REVISION', 1, 'release'])
+  }
+  // Once the sheet is done with, the same one handed in again is tried without PDFs first.
+  const again = shop(t)
+  byProgram(again)
+  await again.build()
+  again.clean(); again.latest = REV(1); again.log.length = 0
+  await again.build()
+  assert.deepEqual(again.log, both)
   // Refused with its PDFs as well: that is a fault, not a third round.
+  const stuck = shop(t)
+  stuck.result = { outcome: 'print', reason: '缺少文件' }
+  const { outcome: ended, reasonCode: code } = await stuck.build()
+  assert.deepEqual([ended, code, stuck.log], ['fault', 'CHANGE_SHEET_BUILD_FAILED', both])
   const twice = shop(t)
-  twice.finalizing = () => { throw refusal }
-  assert.deepEqual([(await twice.build()).outcome, twice.voided.length], ['fault', 2])
+  twice.finalizing = () => { twice.latest = REV(1); throw refusal }
+  assert.deepEqual([(await twice.build()).outcome, twice.voided.length, twice.log], ['fault', 2, both])
 })
 
 test('the builder: another asked version is handed over when its files are still there', async t => {
@@ -376,16 +429,6 @@ test('the build process: its answer, its peak, and nobody left behind however it
   assert.deepEqual([late.code, late.alive, late.ms < 24_000], ['CHANGE_SHEET_TIMEOUT', [], true])
   const big = await work(t, 'const held = Buffer.alloc(400e6, 1); setTimeout(() => process.exit(held.length && 0), 25_000)', { treeRssMb: 450 })
   assert.deepEqual([big.code, big.alive], ['CHANGE_SHEET_MEMORY_LIMIT', []])
-})
-
-test('the build process: PDFs are made with the text when the server asks for that, whatever the switch says', { skip: process.platform !== 'linux' && 'reads /proc' }, async t => {
-  const before = process.env.EQB_PDF_FOLLOWS
-  t.after(() => { if (before === undefined) delete process.env.EQB_PDF_FOLLOWS; else process.env.EQB_PDF_FOLLOWS = before })
-  const pdf = async more => (await work(t, "finish({ outcome: 'returned', pdf: JSON.parse(readFileSync(jobFile, 'utf8')).pdf }); process.exit(0)", {}, more)).result.pdf
-  process.env.EQB_PDF_FOLLOWS = '1'
-  assert.deepEqual([await pdf(), await pdf({ pdf: 'now' })], ['later', 'now'])
-  delete process.env.EQB_PDF_FOLLOWS
-  assert.equal(await pdf(), 'now')
 })
 
 test('on the server: off until the switch file is there; a start drops the sheets nobody needs any more', async t => {
