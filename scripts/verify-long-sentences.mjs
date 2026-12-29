@@ -44,10 +44,13 @@ const premade = (id, text, subject, predicate, shown) => ({ id, text, ...(shown 
 const NEW = 'His father frequently amused the boy with a tablet computer which was loaded with colorful pictures that come alive when you poke them.'
 const FACE = 'I’ve spent little time in front of a camera, since I have a face made for radio.'
 const SLIPPED = 'When he looked down, he accidentally slipped and fell over the edge.'
+// 录音稿里的一句：不在卷面上。
+const SPOKEN = 'The man I met on the train last week lost the bag his sister had made him.'
 const sentences = [
   // 引号改直：卷面返修只动标点时照样对得上。
   premade('a1', NEW, 'His father', 'amused'), premade('a2', FACE.replace('’', "'"), 'I', 'spent'),
   premade('b1', SLIPPED, 'he', 'slipped', SLIPPED.replace('accidentally', '__60__ (accidental)')),
+  premade('t1', SPOKEN, 'The man', 'lost'),
   premade('gone', 'This sentence was edited after its analysis was written.', 'This sentence', 'was edited'),
 ]
 const card = { id: 'c1', category: '百科', title: '平板电脑', concept: '说明', here: '说明', questionNo: null, testsThis: false, groupId: READING, leafKind: 'paragraph',
@@ -59,11 +62,14 @@ import React, { useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { usePaperSelectionTranslation } from ${src('features/paper-browse/selection/usePaperSelectionTranslation.tsx')}
 import { useReadingCards } from ${src('features/paper-browse/reading-cards/useReadingCards.tsx')}
+import { ListeningSentenceFollow } from ${src('features/paper-browse/ListeningSentenceFollow.tsx')}
 import ${src('shared-ui/tokens.css')}
 import ${src('shared-ui/motion.css')}
 const { paperId, consumption, paragraphs, groups } = window.__fixture
 const h = React.createElement
 window.__log = []
+const audio = new Audio()
+const spoken = ['Good morning.', ${JSON.stringify(SPOKEN)}.replace('The man', 'the man'), 'What a pity!', 'Did he find it?'].map((en, index) => ({ id: 's' + index, en, zh: '译文。', utf16Start: 0, utf16End: en.length, passes: [{ start: index * 3, end: index * 3 + 3 }] }))
 const holdPaper = who => window.__log.push('hold ' + who), releasePaper = who => window.__log.push('release ' + who)
 function Fixture() {
   const hostRef = useRef(null)
@@ -80,6 +86,8 @@ function Fixture() {
       h('div', { key: groupId, className: 'paper-browse-group-card', 'data-paper-browse-anchor': groupId }, paragraphs.filter(item => item.groupId === groupId).map(item =>
         h('p', { key: item.id, 'data-paper-paragraph-id': item.id }, state.tick && item.text.includes('His father') ? [item.text.slice(0, 40), h('b', { key: 'b' }, item.text.slice(40, 60)), item.text.slice(60)] : item.text))))),
     h('output', { id: 'counts' }, groups.map(selection.longSentenceCount).join()),
+    state.transcript && h('div', { className: 'paper-browse-lecture-panel' }, h(ListeningSentenceFollow, { sentences: spoken, audio, reviewedSentence: null, onQuestion: () => {},
+      onActivate: () => window.__log.push('play'), longSentences: selection.transcriptLongSentences, transcriptCollapsed: state.collapsed })),
     selection.overlay, cards.overlay)
 }
 createRoot(document.getElementById('root')).render(h(Fixture))
@@ -261,6 +269,52 @@ try {
   await phone.waitForTimeout(200)
   check('phone: the same tap closes it', await phone.locator(CARD).count() === 0)
   await phone.close()
+
+  for (const phone of [false, true]) {
+    const name = phone ? 'transcript on a phone' : 'transcript'
+    const spoken = await openPage(phone ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } : { viewport: { width: 1000, height: 1100 } })
+    const pens = spoken.locator(`.listening-follow-lines ${PEN}`)
+    const press = () => (phone ? pens.first().tap() : pens.first().click())
+    await spoken.evaluate(() => window.__set({ transcript: true }))
+    await pens.first().waitFor()
+    check(`${name}: one pen, on the sentence that was written, outside the play button`, await pens.count() === 1
+      && await pens.evaluate(el => !el.closest('button') && el.closest('.listening-follow-line').textContent.includes('lost the bag')))
+    const [pen, end] = await pens.evaluate(el => {
+      const words = el.closest('.listening-follow-line').querySelector('.listening-follow-sentence')
+      const range = document.createRange()
+      range.setStart(words.firstChild, words.firstChild.length - 1)
+      range.setEnd(words.firstChild, words.firstChild.length)
+      return [el.firstElementChild.getBoundingClientRect(), range.getBoundingClientRect()].map(box => ({ x: box.x, y: box.y, right: box.right, bottom: box.bottom }))
+    })
+    check(`${name}: right after the last word, on its line`, pen.x >= end.right - 3 && pen.x - end.right < 8 && pen.y > end.y - 6 && pen.bottom < end.bottom + 6, { pen, end })
+    await log(spoken)
+    await press()
+    await spoken.locator(CARD).waitFor()
+    check(`${name}: opens the card, marks the sentence, does not play it`, (await spoken.locator(CARD).innerText()).includes('译文') && (await lit(spoken)).endsWith('made him.')
+      && await log(spoken) === 'hold analysis')
+    await spoken.waitForTimeout(200)
+    const [line, list, box] = await Promise.all([pens.first(), spoken.locator('.listening-follow-lines'), spoken.locator('.paper-selection-overlay')].map(item => item.boundingBox()))
+    check(`${name}: the card leaves the sentence in sight`, line.y >= list.y && line.y + line.height <= box.y, { line, list, box })
+    await press()
+    check(`${name}: the same pen closes it`, await spoken.locator(CARD).count() === 0)
+    await press()
+    await spoken.evaluate(() => window.__set({ collapsed: true }))
+    await spoken.waitForTimeout(100)
+    check(`${name}: hidden again, the card goes with it`, await spoken.locator(CARD).count() === 0 && await lit(spoken) === '')
+    await spoken.evaluate(() => window.__set({ collapsed: false }))
+    if (!phone) {
+      await pens.first().focus()
+      await spoken.keyboard.press('Enter')
+      check(`${name}: Enter opens it and moves in`, await spoken.evaluate(selector => Boolean(document.activeElement?.closest(selector)), CARD))
+      await spoken.keyboard.press('Escape')
+      check(`${name}: Escape gives the focus back`, await spoken.evaluate(() => document.activeElement?.matches('.long-sentence-mark')))
+      await spoken.locator('.listening-follow-sentence').nth(1).click()
+      check(`${name}: the sentence itself still plays`, (await log(spoken)).includes('play'))
+    }
+    await spoken.evaluate(() => window.__set({ on: false }))
+    check(`${name}: switch off, no pen`, await pens.count() === 0)
+    await spoken.close()
+  }
 
   const none = await openPage({ viewport: { width: 1000, height: 800 } }, { status: 500 })
   await none.waitForTimeout(300)

@@ -14,3 +14,23 @@
     background-color: transparent;
   }
 }
+
+/* 讲评栏录音稿里的小笔：按钮末尾的空位和小笔一样宽，跟着最后一个词走，不会单独掉到下一行。 */
+.long-sentence-tail {
+  padding-inline-end: 1em;
+}
+
+.long-sentence-slot {
+  position: absolute;
+  font-size: var(--eqb-font-size-md);
+  line-height: 1.7;
+  white-space: nowrap;
+}
+
+/* 触屏：四周都是「播放这句」，能点的范围放大到约 44px。 */
+@media (pointer: coarse) {
+  .long-sentence-slot > .eqb-card-mark::after {
+    inset-block: -0.5em;
+    inset-inline: -0.9em;
+  }
+}
