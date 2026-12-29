@@ -629,18 +629,43 @@ async function scanDoesNotStarveWriters() {
   db.close()
   const worker = new Worker(`
     import { workerData, parentPort } from 'node:worker_threads'
+    import { DatabaseSync, StatementSync } from 'node:sqlite'
+    import { readFileSync } from 'node:fs'
+    // A lock is held for one statement, unless a transaction or an iterator keeps it longer.
+    const holds = { bytes: 0, longer: [] }
+    // Bytes this thread has read so far: a whole-table sum returns one number and still reads the table.
+    const readSoFar = () => { try { return Number(/^rchar: (\\d+)/.exec(readFileSync('/proc/thread-self/io', 'utf8'))[1]) } catch { return 0 } }
+    for (const name of ['all', 'get']) {
+      const run = StatementSync.prototype[name]
+      StatementSync.prototype[name] = function (...args) {
+        const before = readSoFar()
+        const result = run.apply(this, args)
+        holds.bytes = Math.max(holds.bytes, readSoFar() - before)
+        return result
+      }
+    }
+    const iterate = StatementSync.prototype.iterate
+    StatementSync.prototype.iterate = function (...args) { holds.longer.push('iterate'); return iterate.apply(this, args) }
+    for (const name of ['exec', 'prepare']) {
+      const run = DatabaseSync.prototype[name]
+      DatabaseSync.prototype[name] = function (sql, ...args) {
+        if (/\\b(?:BEGIN|SAVEPOINT)\\b/i.test(sql)) holds.longer.push(sql)
+        return run.call(this, sql, ...args)
+      }
+    }
     const { collectBlobRoots } = await import(workerData.module)
     const started = Date.now()
     collectBlobRoots({ opsDbPath: workerData.dbPath, filesRoot: workerData.filesRoot })
-    parentPort.postMessage(Date.now() - started)
+    parentPort.postMessage({ ms: Date.now() - started, holds })
   `, { eval: true, type: 'module', workerData: { dbPath, filesRoot,
     module: new URL('../server/import-review/importOpsPrune.mjs', import.meta.url).href } })
   const writer = new DatabaseSync(dbPath)
   writer.exec('PRAGMA busy_timeout=0')
   let done = false
   let scanMs = 0
+  let holds = null
   const finished = new Promise((resolve, reject) => {
-    worker.once('message', ms => { scanMs = ms; done = true; resolve() })
+    worker.once('message', result => { scanMs = result.ms; holds = result.holds; done = true; resolve() })
     worker.once('error', reject)
   })
   let streakStart = null
@@ -663,8 +688,14 @@ async function scanDoesNotStarveWriters() {
   await worker.terminate()
   assert.ok(scanMs > 150, `the fixture scan is long enough to matter (${scanMs} ms)`)
   assert.ok(writes > 10, `writers keep committing during the scan (${writes})`)
-  assert.ok(longest < Math.min(250, scanMs / 3),
-    `no writer is blocked longer than one batch (longest ${longest} ms of a ${scanMs} ms scan)`)
+  // What one hold of the lock reads is the same on every machine; how long the disk takes for it is not. The limit of
+  // 250 ms here failed five Verify runs from 12-11 to 12-29: the size query read 31 MB under one lock, too little to
+  // notice on a quick disk (BUB-763).
+  assert.deepEqual(holds.longer, [], 'the scan holds its lock for one statement at a time')
+  if (process.platform === 'linux') assert.ok(holds.bytes > 1024 * 1024, 'the reads are counted')
+  assert.ok(holds.bytes <= 8 * 1024 * 1024, `one statement reads one batch, not ${(holds.bytes / 1024 / 1024).toFixed(1)} MB`)
+  assert.ok(longest < scanMs / 2, `no writer waits for most of the scan (longest ${longest} ms of a ${scanMs} ms scan)`)
+  console.log(`  scan beside a writer: ${scanMs} ms, longest wait ${longest} ms, largest read ${(holds.bytes / 1024 / 1024).toFixed(1)} MB, ${writes} writes`)
 }
 
 async function scanStaysWithinMemory() {
