@@ -2732,10 +2732,27 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
 
   const cardCountOf = (groupId?: string | null) => readingCards.marks.filter(({ placed }) => placed.groupId === groupId).length
 
+  /** 听力原文里有几句能看分析；讲评还没取到时是 0。 */
+  function transcriptLongCount(groupId: string): number {
+    const entry = lectureAnalysisByGroupId[groupId]
+    const find = paperSelection.transcriptLongSentences?.find
+    if (entry?.kind !== 'listening' || !find) return 0
+    const questions = new Set(asset?.content.groups[groupId]?.questionIds)
+    return Object.values(entry.analysis.materials).filter(({ questionIds }) => questionIds.some(id => questions.has(id)))
+      .reduce((sum, { sentences }) => sum + (sentences?.filter(({ en }) => find(en)).length ?? 0), 0)
+  }
+
+  function longSwitch(count: number): ReactNode {
+    return count > 0 && <Button tone="quiet" size="sm" selected={longSentencesOn} aria-pressed={longSentencesOn}
+      label={`长难句，${count} 句`} title="长难句"
+      icon={<SentenceAnalysis size={16} variant={longSentencesOn ? 'fill' : 'line'} aria-hidden="true" />}
+      onClick={() => setLongSentencesOn(on => !on)} />
+  }
+
   /** 讲评栏开着时跟随卡片收起来，卡片上的几个开关和「投屏」在栏头（BUB-739），次序照卡片。亮着的键点一下都是就地关，不管在哪儿开的。手机上收在卡片的「⋯」里。 */
   function renderLectureTools(groupId: string | null): ReactNode {
     const counts = groupId ? dockVocabCounts(currentVocabReport, groupId) : null
-    const longCount = groupId ? paperSelection.longSentenceCount(groupId) : 0
+    const longCount = groupId ? paperSelection.longSentenceCount(groupId) + transcriptLongCount(groupId) : 0
     const cards = cardCountOf(groupId)
     const coloured = paperMarks.chosen !== null
     return (
@@ -2750,10 +2767,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
               icon={<Palette size={16} variant={coloured ? 'fill' : 'line'} aria-hidden="true" />}
               onClick={coloured ? () => paperMarks.choose(null) : onClick} />
           )} />}
-        {longCount > 0 && <Button tone="quiet" size="sm" selected={longSentencesOn} aria-pressed={longSentencesOn}
-          label={`长难句，${longCount} 句`} title="长难句"
-          icon={<SentenceAnalysis size={16} variant={longSentencesOn ? 'fill' : 'line'} aria-hidden="true" />}
-          onClick={() => setLongSentencesOn(on => !on)} />}
+        {longSwitch(longCount)}
         {cards > 0 && <Button tone="quiet" size="sm" selected={cardMarksShown} aria-pressed={cardMarksShown}
           label={`小卡，${cards} 张`} title="小卡"
           icon={<NoteCard size={16} variant={cardMarksShown ? 'fill' : 'line'} aria-hidden="true" />}
@@ -2843,6 +2857,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
             : readiness === 'unknown' ? '解析加载中…' : '解析未发布'}
         answerHidden={projectorActive ? answerHidden : undefined}
         onRevealAnswer={(questionId) => setAnswerRevealed(questionId, true)}
+        longSentences={paperSelection.transcriptLongSentences}
+        longSwitch={lectureSheet ? longSwitch(transcriptLongCount(groupId)) : undefined}
       />
       return readiness === 'none'
         ? <div className="paper-browse-lecture-body paper-browse-lecture-body--otter" data-lecture-state="unpublished">{panel}{renderLectureOtter(groupId)}{null}</div>
