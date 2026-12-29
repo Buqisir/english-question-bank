@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
 import {
-  appendFileSync, existsSync, linkSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync,
+  appendFileSync, existsSync, linkSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -138,4 +139,21 @@ test('keeps clear of the daily backup', () => {
   assert.match(backupWindow(at('11:20:00'), 'inactive'), /about to start/)
   assert.match(backupWindow(at('21:40:00'), 'activating'), /activating/)
   assert.match(backupWindow(at('21:40:00'), ''), /not readable/)
+})
+
+// Production runs these as /opt/eqb/current/..., a link: they used to do nothing there and exit 0.
+test('host tools run when started through a linked release directory', context => {
+  const root = mkdtempSync(path.join(tmpdir(), 'eqb-link-'))
+  context.after(() => rmSync(root, { recursive: true, force: true }))
+  symlinkSync(path.resolve(import.meta.dirname, '../..'), path.join(root, 'current'))
+  const env = { PATH: process.env.PATH, HOME: root, QUESTION_BANK_PAPER_STORAGE_UUID: 'wrong', QUESTION_BANK_PAPER_STORAGE_MOUNT: root, EQB_APP_ENV_FILE: path.join(root, 'none') }
+  const run = (command, tool, ...args) => spawnSync(command, [path.join(root, 'current', tool), ...args], { env, encoding: 'utf8', timeout: 30_000 })
+  for (const tool of ['scripts/maintenance/share-version-files.mjs', 'scripts/backup-r2-content.mjs']) {
+    const result = run(process.execPath, tool)
+    assert.notEqual(result.status, 0, `${tool} must refuse, not skip`)
+    assert.notEqual(result.stderr, '', tool)
+  }
+  const backup = run('bash', 'scripts/backup-to-r2.sh', '--dry-run')
+  assert.notEqual(backup.status, 0)
+  assert.match(backup.stderr, /PAPER_STORAGE_MOUNT_UNAVAILABLE/)
 })
