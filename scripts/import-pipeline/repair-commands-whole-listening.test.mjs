@@ -44,6 +44,9 @@ test('repair-listening-transcript: a misheard word is put right; the lecture, it
   const { changed, manifest, after, frozen, refused } = seat.left(seat.work)
   deepStrictEqual([changed, frozen], [[LECTURE, CHECK, LISTENING, SUMMARIES, METADATA, REFERENCES, SPELLING], [['--parallel']]])
   deepStrictEqual([manifest.expectedBaseRevisionId, refused], [REVISION_ID, []])
+  // What it declares to the shared finish: what it changed, and by name what it does not check.
+  deepStrictEqual(seat.asked(), { finishRepair: { printed: false, without: ['editions', 'pages', 'headings', 'structure'],
+    change: { files: [LECTURE, CHECK, LISTENING, SUMMARIES, METADATA, REFERENCES, SPELLING], sourceKept: false, pdfs: 'all' }, push: {} }, sameContent: ['listeningGroups', 'answers', 'questions'] })
   match(after.materialization.listening.transcript[3].text, /buy warm bread/u)
   bound(after, manifest, [SUMMARIES, METADATA, REFERENCES])
   equal(after.read(REFERENCES).materializationDigest, digestJson(after.materialization))
@@ -61,6 +64,11 @@ test('repair-listening-transcript: a paper whose answer pages hold no essay keep
   const { reviewedSubjectDigest: was, ...old } = review(absent), { reviewedSubjectDigest: is, ...kept } = review(seat.left(seat.work).after)
   deepStrictEqual(kept, old)
   equal(is === was, false, '复核要改绑到返修后的卷')
+})
+
+test('repair-listening-transcript: what the import finds wrong with the changed script stops it', async () => {
+  const seat = desk.on(paper, 'repair-listening-transcript', { issue: '导题报的问题' })
+  match(await seat.refused(...dryRun(seat, edits(), recordingCheckFile(paper.directory, PAPER_ID, [TEXT]))), /导题报的问题/u)
 })
 
 test('repair-listening-transcript: a file nobody asked to change stops it', async () => {

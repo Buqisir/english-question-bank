@@ -47,13 +47,14 @@ export async function commandDesk() {
      * @param pages page counts other than the usual ones, { 'answerOnly.pdf': 3 }
      * @param spoils a file that is saved again in another form on the way, which no command may let through
      * @param outgrown an edition whose page breaks set by hand no longer fit
+     * @param issue what the import finds wrong with the changed paper
      */
-    on(paper, command, { pages = {}, spoils = '', outgrown = '' } = {}) {
-      const place = path.join(root, `desk-${desks += 1}`), work = path.join(place, 'work'), frozen = path.join(place, 'frozen.jsonl')
+    on(paper, command, { pages = {}, spoils = '', outgrown = '', issue = '' } = {}) {
+      const place = path.join(root, `desk-${desks += 1}`), work = path.join(place, 'work'), frozen = path.join(place, 'frozen.jsonl'), asked = path.join(place, 'asked.jsonl')
       mkdirSync(place)
       // Nothing of this machine's own settings: a command under check must not find a real site or its credentials.
       const env = { PATH: process.env.PATH, HOME: path.join(root, 'home'), TMPDIR: place, LANG: 'C.UTF-8', EQB_REVIEW_FILE_CACHE: 'off',
-        NODE_OPTIONS: `--import=${pathToFileURL(path.join(import.meta.dirname, 'freeze-stand-in.mjs'))}`, EQB_REPAIR_WHOLE_FROZEN: frozen, EQB_REPAIR_WHOLE_PAGES: JSON.stringify(pages), EQB_REPAIR_WHOLE_SPOILS: spoils, EQB_REPAIR_WHOLE_OUTGROWN: outgrown,
+        NODE_OPTIONS: `--import=${pathToFileURL(path.join(import.meta.dirname, 'freeze-stand-in.mjs'))}`, EQB_REPAIR_WHOLE_FROZEN: frozen, EQB_REPAIR_WHOLE_PAGES: JSON.stringify(pages), EQB_REPAIR_WHOLE_SPOILS: spoils, EQB_REPAIR_WHOLE_OUTGROWN: outgrown, EQB_REPAIR_WHOLE_ASKED: asked, EQB_REPAIR_WHOLE_ISSUE: issue,
         QUESTION_BANK_IMPORT_OPS_ORIGIN: site.origin, QUESTION_BANK_IMPORT_OPS_AGENT_TOKEN: 'synthetic' }
       const run = args => new Promise(resolve => {
         site.paper = paper
@@ -62,6 +63,8 @@ export async function commandDesk() {
       return { work,
         /** Writes a file beside the work folder and returns its path. */
         file(name, value) { const file = path.join(place, name); writeFileSync(file, typeof value === 'string' ? value : JSON.stringify(value)); return file },
+        /** What the command declared to the shared finish, and which checks of its own it called: { finishRepair, sameContent, … }. */
+        asked: () => Object.fromEntries(readFileSync(asked, 'utf8').trim().split('\n').map(line => JSON.parse(line))),
         /** The command must end well. */
         async run(...args) {
           const ran = await run(args)

@@ -14,7 +14,7 @@ import { authoredSearchMetadata } from './lib-search-metadata-replay.mjs'
 const shop = workshop()
 const Q = number => `question:${PAPER_ID}:${number}`
 const ANSWERS = 'answer-corrections.json', SUMMARIES = 'paragraph-summaries-v1.json', METADATA = 'public-search-metadata-v1.json', REFERENCES = 'source-references-v1.json'
-const JOINS = 'paragraph-join-review-v1.json', MATERIAL = 'materialization/nck1-source-materialization-v1.json'
+const LISTENING = 'listening-review-v1.json', JOINS = 'paragraph-join-review-v1.json', MATERIAL = 'materialization/nck1-source-materialization-v1.json'
 const CONFIRMATION = 'materialization/nck1-ocr-source-confirmation-v1.json', GRAMMAR = 'analysis-grammar.json', LECTURE = 'analysis-reading-b.json'
 const UNDERLINED = 'Neighbours brought seeds, tools and plenty of water.'
 const says = (paper, file) => JSON.stringify(paper.read(file))
@@ -44,12 +44,36 @@ async function repair(on, items, options) {
   return seat
 }
 
+// What each command declares to the shared finish: what it changed, and by name what it does not check.
+const ONE_LECTURE = { sourceKept: true, pdfs: 'lecture', reflow: ['analysis.pdf'] }
+const asked = {
+  repair: { finishRepair: { printed: false, without: ['headings', 'pages', 'receipt'], change: { files: [GRAMMAR, ANSWERS, METADATA], sourceKept: true, answers: [Q(57), Q(60)], pdfs: 'all' }, push: {} } },
+  mark: { finishRepair: { printed: false, without: ['headings', 'pages', 'structure'], change: { files: [LISTENING, CONFIRMATION, SUMMARIES, METADATA, REFERENCES], sourceKept: false, pdfs: 'all', lecturePdf: 'may come' }, push: {} },
+    sameContent: ['materialization', 'questions', 'answers', 'analysis'] },
+  lecture: { finishRepair: { printed: false, without: [], change: { files: [LECTURE], ...ONE_LECTURE, lecturePdf: 'may come' }, push: { resolvesIssueIds: ['issue-1'] } }, sameContent: ['questions', 'answers', 'listeningReview'] },
+  gists: { finishRepair: { printed: true, without: ['receipt', 'editions'], change: { files: [METADATA], ...ONE_LECTURE, pdfs: 'none' }, push: { retainedFiles: 0 } }, sameContent: ['questions', 'answers'], assertProductManifestKept: 'called' },
+}
+/** `retainedFiles` is every file of the sealed paper. */
+function declared(seat, on, expected) {
+  const { push } = expected.finishRepair, retained = on.read('signals/review-restore.json').sealedRevision.manifest.files.length
+  const { finishRepair, ...rest } = expected
+  deepStrictEqual(seat.asked(), { ...rest, finishRepair: { ...finishRepair, push: { ...push, ...(Object.hasOwn(push, 'retainedFiles') ? { retainedFiles: retained } : {}) } } })
+}
+
+test('mark-redo: what the import finds wrong with the marked paper stops it', async () => {
+  const seat = desk.on(paper, 'mark-redo', { issue: '导题报的问题' })
+  await seat.run('prepare', '--paper', PAPER_ID, '--work', seat.work)
+  await seat.run('fix', '--work', seat.work, '--block', paper.blockId(UNDERLINED), '--from', 'none', '--to', span('seeds'), '--text', 'seeds')
+  match(await seat.refused('merge', '--work', seat.work), /导题报的问题/u)
+})
+
 test('repair: two answers are corrected, the lecture and the search metadata follow, and every PDF is made again', async () => {
   const seat = await repair(paper, [answer(57, 'quick ly', 'quickly'), answer(60, 'Path', 'path')], { pages: { 'answerOnly.pdf': 3 } })
   await seat.run('apply', '--work', seat.work)
   const { changed, merged, after, frozen, receipt } = finished(seat)
   deepStrictEqual(changed, [GRAMMAR, ANSWERS, METADATA])
   deepStrictEqual(merged.toSorted(), changed)
+  declared(seat, paper, asked.repair)
   deepStrictEqual(after.read(ANSWERS).corrections.map(({ questionId, officialAnswer, correctedAnswer }) => [questionId, officialAnswer, correctedAnswer]),
     [[Q(57), 'quick ly', 'quickly'], [Q(60), 'Path', 'path']])
   deepStrictEqual([57, 60].map(number => after.read(GRAMMAR).blanks[Q(number)].answer), ['quickly', 'path'])
@@ -84,6 +108,7 @@ test('mark-redo: a word gets its underline; every record of the paper is bound t
   await seat.run('merge', '--work', seat.work)
   const { changed, manifest, merged, after, frozen, receipt } = finished(seat)
   deepStrictEqual([changed, merged], [[CONFIRMATION, SUMMARIES, METADATA, REFERENCES], [CONFIRMATION]])
+  declared(seat, paper, asked.mark)
   const marked = ({ read }) => read(CONFIRMATION).documents.flatMap(({ pages }) => pages.flatMap(({ orderedItems }) => orderedItems)).filter(item => item.sourceEmphasis?.length)
     .map(item => item.sourceEmphasis.map(({ start, end, marks }) => [item.text.slice(start, end), ...marks]))
   deepStrictEqual([paper, after].map(marked), [[[['plenty of water', 'underline']]], [[['seeds', 'underline'], ['plenty of water', 'underline']]]])
@@ -139,6 +164,7 @@ test('lecture-redo: one lecture is written again, and only its own PDF is made a
   await seat.run('merge', '--work', seat.work, '--only', 'reading-b', '--resolves', 'issue-1')
   const { changed, merged, manifest, after, frozen } = finished(seat)
   deepStrictEqual([changed, merged, manifest.resolvesIssueIds], [[LECTURE], [LECTURE], ['issue-1']])
+  declared(seat, paper, asked.lecture)
   deepStrictEqual(after.read(LECTURE), draft)
   deepStrictEqual(frozen, [['--replay-references-from-revision', REVISION_ID]])
   const { analysis, ...students } = pdfs(manifest), { analysis: before, ...sealed } = sealedPdfs(paper)
@@ -179,6 +205,7 @@ test('search-metadata-redo: a missing gist is added, and nothing is printed agai
   await seat.run('merge', '--work', seat.work, '--gists', seat.file('gists.json', { [groupId]: gist }))
   const { changed, merged, manifest, after, frozen } = finished(seat)
   deepStrictEqual([changed, merged, frozen], [[METADATA], [METADATA], []])
+  declared(seat, paper, asked.gists)
   const was = paper.read(METADATA)
   deepStrictEqual(after.read(METADATA), { ...was, groups: was.groups.map(group => (group.groupId === groupId ? { ...group, gist } : group)) })
   deepStrictEqual(pdfs(manifest), sealedPdfs(paper))
@@ -195,6 +222,8 @@ test('search-metadata-redo: a paper without search metadata gets it, with a lect
   await seat.run('merge', '--work', seat.work, '--authored', seat.file('authored.json', authoredSearchMetadata(paper.read(METADATA))))
   const { changed, merged, manifest, after, frozen } = finished(seat)
   deepStrictEqual([changed, merged.toSorted()], [[LECTURE, METADATA], [LECTURE, METADATA]])
+  const { assertProductManifestKept: _, ...fixing } = asked.gists
+  declared(seat, bare, { ...fixing, finishRepair: { ...fixing.finishRepair, change: { files: [LECTURE, METADATA], ...ONE_LECTURE } } })
   deepStrictEqual(after.read(METADATA), paper.read(METADATA))
   deepStrictEqual(frozen, [['--replay-references-from-revision', REVISION_ID]])
   const { analysis, ...students } = pdfs(manifest), { analysis: before, ...sealed } = sealedPdfs(bare)
