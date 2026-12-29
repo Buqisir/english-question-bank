@@ -784,7 +784,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   // 手机顶栏放不下整句，只出「值得做 83% · 略难」（没有评价时「6 人用过」），整句放在 title 里。
   const paperUsedByShort = communityShortLine(paperCommunity.paper(usagePaperId), paperCommunity.paperRating(usagePaperId))
   const {
-    pdfItems, answerSheetItems, pdfBusyKey, pdfProductsPending, pdfProductsError, retryPdfProducts, pdfSlow, downloadFailure, clearDownloadFailure,
+    pdfItems, answerSheetItems, pdfBusyKey, pdfProductsPending, pdfProductsError, retryPdfProducts, pdfBehindText, recheckPdfProducts, pdfSlow, downloadFailure, clearDownloadFailure,
   } = usePaperDownloads({ paperId, asset, canonicalConsumption, reviewRevision, onOpenData, boundOpenProducts, inventory, questionGroupById })
   const grammarFillGeometryFixture =
     grammarFillGeometryVariantId == null
@@ -3550,7 +3550,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
       {/* 讲评从跟随卡片开；卷里没有题组、没有卡片时键还在这里。 */}
       {!activeDockGroup && lectureToggle}
       <ButtonLink className="paper-browse-vocabulary-link" size="sm" icon={<BookOpen size={16} aria-hidden="true" />} href={vocabularyHref}>本卷词汇</ButtonLink>
-      <PaperPdfPanel papers={pdfItems} answerSheets={answerSheetItems} pending={pdfProductsPending} busyKey={pdfBusyKey} slow={pdfSlow} />
+      <PaperPdfPanel papers={pdfItems} answerSheets={answerSheetItems} pending={pdfProductsPending} busyKey={pdfBusyKey} slow={pdfSlow} behindText={pdfBehindText} onOpen={recheckPdfProducts} />
       {moreMenu}
     </>
   ) : lectureToggle

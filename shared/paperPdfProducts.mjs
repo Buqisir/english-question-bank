@@ -41,6 +41,13 @@ export function orderPaperPdfEditions({ editions, blockEditions = [], analysisAv
   return { editions: ordered, pageCounts }
 }
 
+// BUB-766 (Owner 2026-12-29): typo fixes go live before the PDFs are made again. One wording everywhere; '' when nothing is behind.
+// `behind` is { state, editions }; only 'making' promises a newer one, any other state just says which one this is.
+export function pdfBehindText(behind, editions) {
+  if (!behind?.editions?.some(edition => editions.includes(edition))) return ''
+  return behind.state === 'making' ? '更新版制作中，当前为上一版' : '当前为上一版'
+}
+
 export function pdfEditionLabel(edition, pageCounts = {}) {
   const count = pageCounts[edition]
   if (!BLOCK_PDF_EDITIONS.includes(edition) || !count) return FROZEN_PAPER_PDF_PRODUCTS[edition]

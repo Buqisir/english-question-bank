@@ -41,7 +41,7 @@ export function usePaperDownloads({ paperId, asset, canonicalConsumption, review
   const pdfSlow = useSlowWait(pdfBusyKey !== null)
   /** 没下载下来：说什么没下来、服务器怎么说、怎么再下一次。 */
   const [downloadFailure, setDownloadFailure] = useState<PaperDownloadFailure | null>(null)
-  const { editions: pdfEditions, label: pdfEditionLabel, pending: pdfProductsPending, error: pdfProductsError, retry: retryPdfProducts } = usePaperPdfProducts({
+  const { editions: pdfEditions, label: pdfEditionLabel, pending: pdfProductsPending, error: pdfProductsError, retry: retryPdfProducts, behindText: pdfBehindText, recheck: recheckPdfProducts } = usePaperPdfProducts({
     paperId,
     publicationDigest: !reviewRevision && canonicalConsumption?.paperId === paperId && (!onOpenData || boundOpenProducts)
       ? canonicalConsumption.publicationDigest : undefined,
@@ -106,5 +106,5 @@ export function usePaperDownloads({ paperId, asset, canonicalConsumption, review
     }
   }
 
-  return { pdfItems, answerSheetItems, pdfBusyKey, pdfProductsPending, pdfProductsError, retryPdfProducts, pdfSlow, downloadFailure, clearDownloadFailure: () => setDownloadFailure(null) }
+  return { pdfItems, answerSheetItems, pdfBusyKey, pdfProductsPending, pdfProductsError, retryPdfProducts, pdfBehindText, recheckPdfProducts, pdfSlow, downloadFailure, clearDownloadFailure: () => setDownloadFailure(null) }
 }
