@@ -11,7 +11,7 @@ import { productPdfBytes } from '../../test-fixtures/paper-import/frozen-product
 import { PRODUCT_MANIFEST } from '../../server/paper-import/frozenProducts.mjs'
 import { nck1OcrSourceSetDigest } from '../../server/paper-import/nck1OcrSourceEvidence.mjs'
 import { sha256 } from '../../shared/paper-canonical/stable.mjs'
-import { finalizeHere, finishRepair, OCR_REPORT_FILE, samePageCounts } from './lib-repair-finish.mjs'
+import { finalizeHere, finishRepair, OCR_REPORT_FILE, sameContent, samePageCounts, samePdfEditions } from './lib-repair-finish.mjs'
 import { hydratedEvidenceBase, prepareReviewPush } from './review.mjs'
 
 const shop = workshop()
@@ -67,6 +67,17 @@ test('PDFs: another set of editions, or another number of pages', () => {
   throws(() => samePageCounts({ before: { 'economy8.pdf': 8 }, after: { 'economy8.pdf': 7 }, reflowed: { 'economy8.pdf': 7 }, headings }, { reflow: 'all' }), /重排前后正文不同：economy8\.pdf/u)
 })
 
+test('PDFs: where the lectures may bring their first one, it is there for full lectures and not for listening alone', () => {
+  const [four, five] = [{}, { 'analysis.pdf': 3 }].map(more => ({ 'answerOnly.pdf': 2, 'economy8.pdf': 8, ...more }))
+  const listening = { importProfile: 'public-paper-v1', analysisDigest: 'sha256:a', analysisSidecars: { 'listening-analysis-v1.json': {} } }
+  const full = { ...listening, analysisSidecars: { ...listening.analysisSidecars, 'reading-choice-analysis-v1.json': {} } }
+  const may = { lecturePdf: 'may come' }
+  for (const [before, after, change, projection] of [[four, four, may, listening], [four, five, may, full], [five, five, may, full], [five, four, may, listening], [five, four, {}, listening]]) samePdfEditions({ before, after }, change, projection)
+  for (const [before, after, change, projection] of [[four, four, may, full], [five, four, may, full], [five, four, {}, full], [four, five, {}, full]]) {
+    throws(() => samePdfEditions({ before, after }, change, projection), /PDF 款式与原版不同/u)
+  }
+})
+
 test('PDFs that the change does not reach are not made again, and may not differ', () => {
   const run = (pdfs, options) => {
     const asked = []
@@ -105,6 +116,21 @@ test('files: one changed or gone without the repair naming it', () => {
 
 test('an answer the repair corrected still reads as before', () => {
   throws(() => finish({ change: { ...LECTURE_CHANGED, answers: [{ questionId: `question:${PAPER_ID}:21`, correctedAnswer: 'D' }] } }), /生效答案没变：question:paper-synthetic-repair-whole:21/u)
+})
+
+test('content that a command must leave as it was', () => {
+  const paper = () => ({ materialization: { a: 1 }, analysisDigest: 'sha256:a', reviewedListening: { review: { method: 'm', groups: [1] } }, paperAsset: { content: { questions: [1] }, answerKey: { answers: { q: 'A' } } } })
+  const changes = { materialization: ['源稿', p => { p.materialization.a = 2 }], questions: ['题目', p => p.paperAsset.content.questions.push(2)], answers: ['答案', p => { p.paperAsset.answerKey.answers.q = 'B' }],
+    analysis: ['讲评', p => { p.analysisDigest = 'sha256:b' }], listeningReview: ['听力复核', p => { p.reviewedListening.review.method = 'n' }], listeningGroups: ['听力分段', p => p.reviewedListening.review.groups.push(2)] }
+  const parts = Object.keys(changes)
+  deepStrictEqual(Object.keys(sameContent(paper(), paper(), parts).after), parts)
+  for (const [part, [name, change]] of Object.entries(changes)) {
+    const other = paper()
+    change(other)
+    throws(() => sameContent(paper(), other, [part]), new RegExp(`不该变的内容变了：${name}$`, 'u'))
+  }
+  const silent = { ...paper(), reviewedListening: undefined }
+  sameContent(silent, silent, parts)
 })
 
 test('finalize: a proofreading receipt of another OCR reading, another list of files, content that cannot be sealed', () => {

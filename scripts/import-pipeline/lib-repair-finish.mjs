@@ -1,6 +1,7 @@
 // What every repair does once its change is made: the records that name the old paper follow it, the PDFs are printed
 // again, and the paper is checked as the server will check it (BUB-743). Nothing here uploads.
 //   rebindRecords / retainListeningReview   the records follow the changed source
+//   sameContent                             what a command must leave as it was
 //   finishRepair                            print, compare with the sealed paper, finalize; takes what the repair changed
 import { execFileSync, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -247,7 +248,7 @@ function printOnce(freeze, args) {
 // --- compared with the sealed paper ---------------------------------------------------------------
 
 /** A PDF of the lectures goes where no lecture but listening is left; where `lecturePdf` says so, it comes with the first lecture. */
-function samePdfEditions({ before, after }, change, projection) {
+export function samePdfEditions({ before, after }, change, projection) {
   const lecture = change.lecturePdf === 'may come' || (before['analysis.pdf'] !== undefined && after['analysis.pdf'] === undefined)
     ? Boolean(analysisPdfDigest(projection)) : before['analysis.pdf'] !== undefined
   const expected = [...Object.keys(before).filter(name => name !== 'analysis.pdf'), ...(lecture ? ['analysis.pdf'] : [])]
@@ -311,6 +312,24 @@ function answersApplied(projection, items) {
   const answers = projection.paperAsset.answerKey?.answers ?? {}
   const missed = items.filter(item => answers[item.questionId]?.answer !== item.correctedAnswer)
   if (missed.length) fail(`本地投影的生效答案没变：${missed.map(item => item.questionId).join('，')}`)
+}
+
+const CONTENT = {
+  materialization: ['源稿', projection => projection.materialization],
+  questions: ['题目', projection => projection.paperAsset.content.questions],
+  answers: ['答案', projection => projection.paperAsset.answerKey],
+  analysis: ['讲评', projection => projection.analysisDigest],
+  listeningReview: ['听力复核', projection => projection.reviewedListening?.review],
+  listeningGroups: ['听力分段', projection => projection.reviewedListening?.review.groups],
+}
+
+/** For a command that must leave these parts of the paper as they were (CONTENT). @returns the digest of each, before and after */
+export function sameContent(before, after, parts) {
+  const digests = projection => Object.fromEntries(parts.map(part => [part, digestJson(CONTENT[part][1](projection) ?? null)]))
+  const was = digests(before), now = digests(after)
+  const changed = parts.filter(part => was[part] !== now[part])
+  if (changed.length) fail(`不该变的内容变了：${changed.map(part => CONTENT[part][0]).join('，')}`)
+  return { before: was, after: now }
 }
 
 // What a command may say it does without, each by its name. A command that gains one drops the name.

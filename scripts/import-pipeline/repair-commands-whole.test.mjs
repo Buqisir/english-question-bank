@@ -121,7 +121,7 @@ test('a file that nobody asked to change stops repair, mark-redo, lecture-redo a
   const lecture = on('lecture-redo')
   await lecture.run('prepare', '--paper', PAPER_ID, '--work', lecture.work)
   writeFileSync(path.join(lecture.work, 'drafts', `${PAPER_ID}__00000000__reading-b.json`), says(paper, LECTURE))
-  match(await lecture.refused('merge', '--work', lecture.work, '--only', 'reading-b'), /封存文件哈希或四款 PDF 字节发生变化/u)
+  match(await lecture.refused('merge', '--work', lecture.work, '--only', 'reading-b'), /返修改到了不该改的文件：analysis-cloze\.json/u)
   // This one prints nothing, so the copy it works on is spoiled by hand.
   const gists = on('search-metadata-redo')
   await gists.run('gist-prepare', '--paper', PAPER_ID, '--work', gists.work)

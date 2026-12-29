@@ -8,11 +8,9 @@ import { buildNck1AnalysisGroup, buildNck1AnalysisProjection, validateNck1Staged
 import { buildNck1CompatibilityPaperAsset, buildNck1SealedReviewProjection, reviewBundleFilePathsForProjection } from '../../server/import-review/revisionProjection.mjs'
 import { analyzeReadingImportCandidate } from '../../server/paper-import-ai/analyzeReading.mjs'
 import { PRODUCT_MANIFEST, productInputDigest } from '../../server/paper-import/frozenProducts.mjs'
-import { ANALYSIS_PDF_EDITION, productFiles } from '../../server/paper-import/pdfProductSet.mjs'
-import { PAPER_PDF_EDITIONS } from '../../shared/paperPdfProducts.mjs'
 import { freezeReviewFixture } from '../lib/reviewPublicationFixture.mjs'
 import { makeFixture } from '../verify-nck1-source-materialization.mjs'
-import { assertLectureAnalysisPdf, buildLectureGroupRequest, completeStagedDraft, draftsForMerge, fixListeningTranslation, givenWentToPrompt, pushPreparedCandidate, underlinedParts, withoutPrintedEssay, withPrintedEssay, writingGivenLines } from './lecture-redo.mjs'
+import { buildLectureGroupRequest, completeStagedDraft, draftsForMerge, fixListeningTranslation, givenWentToPrompt, pushPreparedCandidate, underlinedParts, withoutPrintedEssay, withPrintedEssay, writingGivenLines } from './lecture-redo.mjs'
 import { reviewManifest } from './review.mjs'
 
 const base = { id: 'rev-12345678-abcd', paperId: 'paper-fixture' }
@@ -128,19 +126,6 @@ test('merge rejects a same-revision request with stale source or answers', async
   }
   writeFileSync(requestPath, JSON.stringify(request))
   equal(draftsForMerge(work, base, current, 'reading-a').length, 1)
-})
-
-test('lecture merge accepts four PDFs for listening-only analysis and requires five for full teaching analysis', () => {
-  const standard = productFiles(PAPER_PDF_EDITIONS)
-  const withCompanion = productFiles([...PAPER_PDF_EDITIONS, ANALYSIS_PDF_EDITION])
-  const listeningOnly = { importProfile: 'public-paper-v1', analysisDigest: `sha256:${'a'.repeat(64)}`,
-    analysisSidecars: { 'listening-analysis-v1.json': {} } }
-  const full = { ...listeningOnly,
-    analysisSidecars: { ...listeningOnly.analysisSidecars, 'reading-choice-analysis-v1.json': {} } }
-
-  assertLectureAnalysisPdf(standard, listeningOnly)
-  throws(() => assertLectureAnalysisPdf(standard, full), /缺少解析 PDF/u)
-  assertLectureAnalysisPdf(withCompanion, full)
 })
 
 async function universalFixtures() {
