@@ -58,8 +58,8 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-12-28",
+  "version": 2,
+  "updatedAt": "2026-12-29",
   "headword": "pull (sb/sth) out",
   "senses": [
     {
@@ -209,6 +209,20 @@
         "gaokao": 0,
         "mock": 0
       }
+    },
+    {
+      "senseId": "w:pull-out#s5",
+      "pos": "短语",
+      "glossZh": "使摆脱；使走出（困境、消沉情绪）",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "note": "常说 pull sb out of sth。"
     }
   ],
   "droppedSenses": [],
