@@ -3,20 +3,22 @@
 // orchestrator judges every entry against the page or the recording before the lectures are written;
 // the program keeps the list, checks that agreed changes really are in the text, and tells which
 // changes leave the solver's work standing.
+import { readFileSync } from 'node:fs'
+import { isOwnerEdit, isSourceMarkCorrection } from '../../server/paper-import/spellingReview.mjs'
 import { digestJson } from '../../shared/paper-canonical/stable.mjs'
 import { flat, typographic } from './lib-blind-solve-text.mjs'
 
 export const UNREADABLE_VERDICTS = Object.freeze({
   our_error: '我们录错',
   source_misprint: '原卷印错',
-  no_change: '不用改',
+  author_level: '出题人或改编者的水平，照原卷留',
+  no_change: '不是错',
 })
-export const UNREADABLE_WHAT = [
-  '要报的：词用错或拼错（印成了另一个真单词，或掉了词头、词尾而剩下的仍是真单词，也算）、漏词或多词、单复数、主谓一致、动词形式不对、句子缺成分；标点让句子不通的（两个整句只用逗号连着或中间没有标点、主语和谓语之间多逗号、插入语或同位语少一边逗号、引语后接某人 said 却用句号、问句用句号、该用破折号却印成连字符或反过来）；同一个人名地名前后写法不同；中文注释和英文对不上。',
-  // Owner 2026-12-28: slips of printing and copying are put right; how well the writer or the question setter wrote is left alone.
-  '选项（听力、阅读、完形、七选五都算）只报：拼错、错成形近的另一个真词、明确的语法错、形近写错的人名地名、标点（含漏句号）、大小写。选项里的漏词、多词、事实和数字不报。',
-  '不报的：只差空格、引号样式、英式美式拼写、口语里的省略和重复、用词搭配不当、只是不够地道但读得通的句子、因为挖了空才不完整的句子。',
-].join('\n')
+// The one place that says what is a slip and what is the writer's own English (Owner 2026-12-28).
+export const MISPRINT_RULES = 'prompts/misprint-rules-v1.md'
+const RULES = readFileSync(new URL(`../../${MISPRINT_RULES}`, import.meta.url), 'utf8')
+const section = title => RULES.split(/^## /mu).find(part => part.startsWith(`${title}\n`)).slice(title.length).trim()
+export const UNREADABLE_WHAT = section('报什么')
 
 // Every place an error may be in. `ref` names it: text, a stem as Q41, an option as Q41.A. The options of a
 // seven-choices bank belong to all its questions, so any of their ids will do.
@@ -65,14 +67,15 @@ const overlap = (left, right) => {
 // the same place joins the entry already there, with its own words kept in `also`. Once an entry is judged,
 // only the same suggestion joins it: a different one is a new question, whatever words it quotes.
 export function addReports(entries, { group, reader, reports }) {
-  for (const { quote, at = null, problem, suggestion, confidence } of reports) {
+  for (const { quote, at = null, page = null, problem, suggestion, confidence } of reports) {
     const id = digestJson({ groupId: group.groupId, reader, quote: flat(quote), suggestion, ...(at ? { at } : {}) }).slice(7, 19)
     if (entries.some(entry => entry.id === id || entry.also.some(other => other.id === id))) continue
     const same = entries.find(entry => entry.groupId === group.groupId && entry.reader !== reader && (at ?? 'text') === (entry.at ?? 'text')
       && overlap(entry.quote, quote) >= 0.5 && (!entry.verdict || flat(entry.suggestion) === flat(suggestion)))
+    if (same && page) same.page ??= page
     if (same) same.also.push({ id, reader, quote, problem, suggestion, confidence })
-    else entries.push({ id, reader, groupId: group.groupId, section: group.asked.section, at, quote, problem, suggestion, confidence, also: [],
-      verdict: null, reason: null, now: null, fixed: null, origin: null, owner: null, applied: null })
+    else entries.push({ id, reader, groupId: group.groupId, section: group.asked.section, at, page, quote, problem, suggestion, confidence, also: [],
+      verdict: null, reason: null, now: null, fixed: null, origin: null, owner: null, ownerRef: null, applied: null })
   }
 }
 
@@ -156,8 +159,53 @@ function locate(asked, at, before, after) {
 }
 
 // The one place that says which changes need no word from the Owner (2026-12-28): what we copied wrong, and
-// marks, spacing and case. A printed letter or word, missing and extra words included, waits for them.
+// marks, spacing and case. A printed letter or word waits for them.
 const mayChange = ({ verdict, marksOnly, owner }) => verdict === 'our_error' || marksOnly || Boolean(typeof owner === 'string' && owner.trim())
+
+// A misprint is put right in the text review, which keeps what the page says; the drafts stay as printed.
+// Gives the smallest run of words that changes, with the words around it to find it by, or null.
+const STANDING_REF = 'cmsg_01CyYXScK5TKGqhaHmnFCe5F5DZfcqvY1pgyxeZdpULKfx' // Owner 2026-12-28: marks and case are always put right.
+export function reviewEdit({ now, fixed, marksOnly, ownerRef }) {
+  const [old, next] = [now, fixed].map(value => value.split(/__\d+__/u))
+  const changed = old.flatMap((part, index) => part === next[index] ? [] : [index])
+  if (old.length !== next.length || changed.length !== 1) return null
+  const [left, right] = [old[changed[0]], next[changed[0]]].map(value => value.trim().split(/\s+/u))
+  let start = 0, end = 0
+  const inner = words => words.slice(start, words.length - end).join(' ')
+  while (start < Math.min(left.length, right.length) && left[start] === right[start]) start += 1
+  while (end < Math.min(left.length, right.length) - start && left.at(-1 - end) === right.at(-1 - end)) end += 1
+  while ((!/[A-Za-z]/u.test(inner(left)) || !inner(right)) && (start || end)) start ? start -= 1 : end -= 1
+  const edit = { pre: left.slice(0, start).join(' '), quote: inner(left), post: end ? left.slice(-end).join(' ') : '', after: inner(right) }
+  // The given word of a blank stands in brackets, which stay out of the change.
+  if (/^[(（]/u.test(edit.quote) && edit.after[0] === edit.quote[0]) Object.assign(edit, { pre: `${edit.pre} ${edit.quote[0]}`.trim(), quote: edit.quote.slice(1), after: edit.after.slice(1) })
+  const close = edit.quote.match(/[)）][.,;:!?]*$/u)?.[0]
+  if (close && edit.after.endsWith(close)) Object.assign(edit, { post: `${close} ${edit.post}`.trim(), quote: edit.quote.slice(0, -close.length), after: edit.after.slice(0, -close.length) })
+  if (marksOnly && isSourceMarkCorrection(edit.quote, edit.after)) return { ...edit, category: 'source_mark' }
+  return isOwnerEdit(edit.quote, edit.after) ? { ...edit, category: 'owner_edit', ownerRef: marksOnly ? STANDING_REF : ownerRef } : null
+}
+
+const glyphs = value => value.replace(/[.*+?^${}()|[\]\\/]/gu, '\\$&').replace(/["“”]/gu, '["“”]').replace(/['‘’`]/gu, "['‘’`]")
+  .replace(/\s*[‐-―−-]+\s*/gu, '\\s*[‐-―−-]+\\s*').replace(/\s+/gu, '\\s+')
+/** Every place in one text as printed where the edit fits, as [start, end]; quotes and dashes may be set otherwise there. */
+export function editSpans(text, { pre, quote, post }) {
+  const wordy = value => /(?!\p{Script=Han})[\p{L}\p{N}]/u.test(value ?? '')
+  return [...text.matchAll(new RegExp(`${pre ? `${glyphs(pre)}\\s*` : ''}(${glyphs(quote)})${post ? `\\s*${glyphs(post)}` : ''}`, 'dgu'))]
+    .filter(match => !(wordy(match[0][0]) && wordy(text[match.index - 1])) && !(wordy(match[0].at(-1)) && wordy(text[match.index + match[0].length])))
+    .map(match => match.indices[1]).filter(([start, end]) => !(wordy(text[start - 1]) && wordy(text[start])) && !(wordy(text[end - 1]) && wordy(text[end])))
+}
+/** The same over several texts, [[pointer, text]]. Another correction or an underline may break the words around it, so fewer of them are asked for until it fits somewhere. */
+export function findEdit(texts, edit) {
+  const pre = edit.pre.split(' ').filter(Boolean), post = edit.post.split(' ').filter(Boolean)
+  for (let kept = pre.length + post.length; kept >= 0; kept -= 1) {
+    const found = new Map()
+    for (let left = Math.min(kept, pre.length); left >= Math.max(0, kept - post.length); left -= 1) {
+      const near = { ...edit, pre: left ? pre.slice(-left).join(' ') : '', post: post.slice(0, kept - left).join(' ') }
+      for (const [pointer, text] of texts) for (const [start, end] of editSpans(text, near)) found.set(`${pointer} ${start}`, { pointer, start, end })
+    }
+    if (found.size) return [...found.values()]
+  }
+  return []
+}
 
 // Reads the orchestrator's verdicts against the text as it is now. Each entry gets `state`: open (with
 // `fault` when what was written does not hold), to_fix, fixed, waiting (a misprint whose words only the
@@ -167,14 +215,15 @@ export function settleEntries(entries, { groups, quotesOf }) {
   let latest = Math.max(0, ...entries.map(entry => entry.applied ?? 0))
   const settle = entry => {
     const open = fault => ({ state: 'open', fault })
-    const { verdict, reason, now, fixed, origin, owner, at } = entry
+    const { verdict, reason, now, fixed, origin, owner, ownerRef, at } = entry
     if (!verdict) return open(null)
     if (!Object.hasOwn(UNREADABLE_VERDICTS, verdict)) return open(`verdict 只能写 ${Object.keys(UNREADABLE_VERDICTS).join('、')}`)
     if (typeof reason !== 'string' || !reason.trim()) return open('没写 reason')
-    if (verdict === 'no_change') return { state: 'no_change', applied: null, touches: [] }
+    if (['no_change', 'author_level'].includes(verdict)) return { state: verdict, applied: null, touches: [] }
     if (![now, fixed].every(value => typeof value === 'string' && value.trim())) return open('要写 now（现在的原话）和 fixed（改成什么），前后各带几个词')
     const group = byId.get(entry.groupId)
     if (!group) return open('这一组已经不在卷里，核对后写 no_change 和原因')
+    if (verdict === 'source_misprint' && entry.groupId.startsWith('target:/answers/')) return open('答案不在这里改：要改走答案更正，这里写 no_change 和原因')
     const [before, after] = [exact(now), exact(fixed)]
     if (before === after) return open('now 和 fixed 只差引号或破折号的写法，写 no_change')
     const marksOnly = onlyMarks(now, fixed)
@@ -183,6 +232,8 @@ export function settleEntries(entries, { groups, quotesOf }) {
     const { ref, done, fault } = locate(group.asked, at, before, after)
     if (fault) return open(fault)
     const allowed = mayChange({ verdict, marksOnly, owner })
+    if (owner && !/^cmsg_\w+$/u.test(ownerRef ?? '')) return open('写了 owner 就要在 ownerRef 写他那条消息的编号（cmsg_…）')
+    if (verdict === 'source_misprint' && !reviewEdit({ now, fixed, marksOnly, ownerRef })) return open('改动要在 60 个字符以内，只改一处，不碰空位和括号；缩短 now 和 fixed')
     if (done && !allowed) return open('原卷印错又要动字母或词的，Owner 点头前不能改；已点头就把他的原话写进 owner，没有就把题面改回去')
     if (done) return { state: 'fixed', at: ref, marksOnly, applied: entry.applied ?? (latest += 1) }
     return { state: allowed ? 'to_fix' : 'waiting', at: ref, marksOnly, applied: null, touches: touches(group.asked, { now, fixed, at: ref }, quotesOf(group)) }
@@ -217,6 +268,7 @@ export const unreadableCounts = settled => {
     reported: settled.length,
     ourError: count(({ verdict }) => verdict === 'our_error'),
     sourceMisprint: count(({ verdict }) => verdict === 'source_misprint'),
+    authorLevel: count(({ verdict }) => verdict === 'author_level'),
     noChange: count(({ verdict }) => verdict === 'no_change'),
     fixed: count(({ state }) => state === 'fixed'),
     waiting: count(({ state }) => state === 'waiting'),
@@ -224,8 +276,8 @@ export const unreadableCounts = settled => {
   }
 }
 
-export const unreadableSentence = ({ ourError, sourceMisprint, noChange, waiting, unfinished }) =>
-  `我们录错 ${ourError} 处，原卷印错 ${sourceMisprint} 处（其中 ${waiting} 处要动字母或词，等 Owner 点头），不用改 ${noChange} 处`
+export const unreadableSentence = ({ ourError, sourceMisprint, authorLevel = 0, noChange, waiting, unfinished }) =>
+  `我们录错 ${ourError} 处，原卷印错 ${sourceMisprint} 处（其中 ${waiting} 处要动字母或词，等 Owner 点头），出题人水平照留 ${authorLevel} 处，不是错 ${noChange} 处`
   + (unfinished ? `，还有 ${unfinished} 处没处理完` : '')
 
 const spot = at => at && at !== 'text' ? ` ${at}` : ''
@@ -240,18 +292,34 @@ export function unreadableStop(settled, { file, paperId, resume }) {
   if (open.length) {
     return { message: `通读的人报了 ${open.length} 处原文读不通，逐条核对后在 ${file} 写 verdict 和 reason：`
       + `${Object.entries(UNREADABLE_VERDICTS).map(([key, text]) => `${key}（${text}）`).join('、')}。`
-      + '听力原文对录音稿，听力题目和笔试对原页图，不凭语感定。前两种还要写 now（现在的原话，前后带几个词）和 fixed（改成什么）；题干或选项里的短词还要写 at（如 Q41、Q41.A）。'
-      + `原卷印错又要动字母或词的，先联网搜原句，把原文出处的链接写进 origin，照原文定改法；找不到就写「${NO_ORIGIN}」。`
-      + '用词搭配不当是出题人和写作者自己的水平，写 no_change；选项里的漏词、多词、事实和数字也是。'
+      + `归类照 ${MISPRINT_RULES}，不凭语感定。听力原文对录音稿，听力题目和笔试对原页图。\n`
+      + '我们录错、原卷印错的还要写 now（现在的原话，前后带几个词）和 fixed（改成什么）；题干或选项里的短词还要写 at（如 Q41、Q41.A）。'
+      + `原卷印错又要动字母或词的，先联网搜原句，把原文出处的链接写进 origin；找不到就写「${NO_ORIGIN}」。`
       + `写完重跑 ${resume}，它会说哪些现在就改、哪些等 Owner。\n${open.map(({ id, section, at, quote, problem, suggestion, confidence, also, fault }) =>
         `- ${id} ${section}${spot(at)}「${quote}」${problem}；建议 ${suggestion}（${confidence}）${fault ? `。上次写的不对：${fault}` : ''}${also.map(other => `；另一位：${other.problem}，建议 ${other.suggestion}`).join('')}`).join('\n')}`,
     details: { resume, writeTo: file } }
   }
   if (toFix.length) {
-    return { message: `这 ${toFix.length} 处现在就改校对底稿（我们录错的，和只差空格、标点、大小写的），改完运行 after-proofread ${paperId} --redo-from compile，再照 next.json 往下走。`
-      + `没碰到题干、选项、填空处旁和答案依据的，独立做题不用重做。\n${toFix.map(({ id, section, at, now, fixed, touches: hits }) =>
-        `- ${id} ${section}${spot(at)}：${now} → ${fixed}${hits?.length ? `（碰到${hits.join('、')}，这一组会重做）` : ''}`).join('\n')}`,
+    const line = ({ id, section, at, now, fixed, touches: hits }) => `- ${id} ${section}${spot(at)}：${now} → ${fixed}${hits?.length ? `（碰到${hits.join('、')}，这一组会重做）` : ''}`
+    const ours = toFix.filter(({ verdict }) => verdict === 'our_error'), printed = toFix.filter(({ verdict }) => verdict === 'source_misprint')
+    return { message: (ours.length ? `我们录错的 ${ours.length} 处，改校对底稿（听力原文改录音定稿）：\n${ours.map(line).join('\n')}\n` : '')
+      + (printed.length ? `原卷印错的 ${printed.length} 处，底稿照原页不动，程序已写进 source-flags/unreadable.json，重跑时改：\n${printed.map(line).join('\n')}\n` : '')
+      + `然后运行 after-proofread ${paperId} --redo-from ${ours.length ? 'compile' : 'spelling'}，再照 next.json 往下走。没碰到题干、选项、填空处旁和答案依据的，独立做题不用重做。`,
     details: { resume: null } }
   }
   return null
 }
+
+// ---------- for the Owner ----------
+
+// Unsure ones first, ten at a time (Owner 2026-12-28).
+export const OWNER_BATCH = 10
+export const waitingFirst = settled => settled.filter(({ state }) => state === 'waiting')
+  .sort((left, right) => (originOf(right.origin) === NO_ORIGIN) - (originOf(left.origin) === NO_ORIGIN) || (right.touches?.length ?? 0) - (left.touches?.length ?? 0))
+
+const PLACES = value => value && value !== 'text' ? (value.includes('.') ? '选项' : '题干') : '原文'
+/** One line per printed slip changed and per place left as the writer wrote it, in the columns of the ledger. */
+export const ledgerRows = (paper, settled) => settled.filter(({ state, verdict }) => state === 'author_level' || (state === 'fixed' && verdict === 'source_misprint'))
+  .map(({ state, section, at, quote, now, fixed, origin, reason, marksOnly, ownerRef }) => [paper, PLACES(at), `${section}${spot(at)}`, now ?? quote, state === 'fixed' ? fixed : '照原卷',
+    [reason, originOf(origin)].filter(Boolean).join('；'), state === 'fixed' ? '手滑' : '水平',
+    state !== 'fixed' ? '照原卷留' : marksOnly ? '已改（标点、空格、大小写直接改）' : `已改（Owner 点头：${ownerRef}）`].map(value => String(value).replace(/\s+/gu, ' ')).join('\t'))

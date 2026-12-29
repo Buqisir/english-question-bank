@@ -347,7 +347,7 @@ test('reports become one list: read twice they add nothing, two readers of one p
   assert.equal(need, null, 'reports never hold the solving')
   assert.deepEqual(unreadable.map(({ section, also }) => [section, also.length]), [['reading', 0], ['reading', 0], ['application-writing', 1]])
   const stop = unreadableStop(unreadable, { file: 'F', paperId: paper, resume: 'R' })
-  assert.match(stop.message, /3 处原文读不通[^]*对录音稿[^]*对原页图/u)
+  assert.match(stop.message, /3 处原文读不通[^]*misprint-rules-v1\.md[^]*对录音稿[^]*对原页图/u)
   assert.equal(stop.details.writeTo, 'F')
 }))
 
@@ -360,7 +360,7 @@ test('what our proofreading got wrong and mere marks are fixed at once; a printe
   const judged = state(source)
   assert.deepEqual(states(judged), ['waiting', 'to_fix', 'no_change'])
   const stop = unreadableStop(judged.unreadable, { file: 'F', paperId: paper, resume: 'R' })
-  assert.match(stop.message, /1 处现在就改[^]*building, it is → building; it is/u)
+  assert.match(stop.message, /原卷印错的 1 处，底稿照原页不动[^]*building, it is → building; it is/u)
   assert.doesNotMatch(stop.message, /Visitors like the/u)
 
   const fixed = agreed(value => put(value, 'building, it is', 'building; it is'))
@@ -369,13 +369,13 @@ test('what our proofreading got wrong and mere marks are fixed at once; a printe
   assert.equal(unreadableStop(after.unreadable, {}), null)
   assert.equal(after.need, null, 'the recorded comma re-asks nothing')
   assert.equal(readBlindSolve(dir, { materialization: fixed }).state, 'settled')
-  assert.deepEqual(after.document.unreadable.counts, { reported: 3, ourError: 0, sourceMisprint: 2, noChange: 1, fixed: 1, waiting: 1, unfinished: 0 })
+  assert.deepEqual(after.document.unreadable.counts, { reported: 3, ourError: 0, sourceMisprint: 2, authorLevel: 0, noChange: 1, fixed: 1, waiting: 1, unfinished: 0 })
   assert.match(blindSolveSentence(readBlindSolve(dir, { materialization: fixed })), /原卷印错 2 处（其中 1 处要动字母或词，等 Owner 点头）[^]*Visitors likes the → Visitors like the（对过原页；没找到出处，改法是推断）/u)
 
   // The printed word may not be changed before the Owner agrees, and may after.
   const eager = agreed(value => { put(value, 'building, it is', 'building; it is'); put(value, 'Visitors likes', 'Visitors like') })
   assert.match(state(eager).unreadable[0].fault, /Owner 点头前不能改/u)
-  judge(dir, [{ owner: '都改' }, {}, {}])
+  judge(dir, [{ owner: '都改', ownerRef: 'cmsg_1' }, {}, {}])
   const allowed = state(eager)
   assert.deepEqual(states(allowed), ['fixed', 'fixed', 'no_change'])
   assert.equal(allowed.need.round, 'first', 'an answer rests on that line')
