@@ -125,3 +125,18 @@ export function heavyWorkHolder() { return heavyWork }
 // after a restart, the jobs a deploy held back arrive while it is still running.
 let gateWaiters = 0
 export function heavyWorkWaiting() { return gateWaiters > 0 }
+
+// BUB-755, 2026-12-29: ten uploads finished while the queue was publishing. Side by side, a finalize and a
+// publication each took twice as long, and the service held 2.33 GB. So a finalize takes the same lock: it waits
+// for a publication in hand, and none starts under it. An upload sends this request once and must not lose it to a
+// busy server: after `waitMs` it goes on without the lock, as it always did (a PDF build can hold it for longer).
+// Registered with the deploy already, so a deploy lets it finish; the worker still gives way by itself.
+export async function finalizeTurn({ waitMs = 120_000, ...options } = {}) {
+  try {
+    return (await waitForPromotionMemoryHeadroom({ config: null, heavy: 'finalize', heavyOnlyWaitMs: waitMs,
+      assertMayStart() {}, ...options })).release
+  } catch (error) {
+    if (error.reasonCode !== 'MEMORY_BUSY') throw error
+    return () => {}
+  }
+}

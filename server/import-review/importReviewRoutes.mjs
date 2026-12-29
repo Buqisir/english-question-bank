@@ -38,7 +38,7 @@ import { SPELLING_REVIEW_FILE } from '../paper-import/spellingReview.mjs'
 import { FIXED_EDITION_PARTS, PAGINATION_PARTS, PRINT_PARTS, runRevisionTask } from './reviewRevisionTasks.mjs'
 import { buildPrintHtml as defaultBuildPrintHtml } from '../print-renderer.mjs'
 import { logEvent } from '../observability.mjs'
-import { promotionMemoryGateConfig, waitForPromotionMemoryHeadroom } from './promotionMemoryGate.mjs'
+import { finalizeTurn, promotionMemoryGateConfig, waitForPromotionMemoryHeadroom } from './promotionMemoryGate.mjs'
 import { inspectPromotionReservation } from './reviewCompatibilityScheduling.mjs'
 import { SERVER_YIELDING } from '../deployYield.mjs'
 import {
@@ -903,8 +903,11 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
       return
     }
     const metrics = {}
-    const revision = await store.finalizeUploadedRevision(match[1], { metrics })
-    context.sendJson(response, 200, { revision, metrics })
+    const release = await finalizeTurn()
+    try {
+      const revision = await store.finalizeUploadedRevision(match[1], { metrics })
+      context.sendJson(response, 200, { revision, metrics })
+    } finally { release() }
   }), { longJob: 'finalize' }))
 
   routes.push(defineRoute('POST', /^\/api\/import-agent-reviews\/papers\/([^/]+)\/revisions\/([^/]+)\/proofread-ocr$/, route(async ({
@@ -916,9 +919,12 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
       return
     }
     const input = await context.readJsonBody(request, { maxBytes: 5_000_000 })
-    context.sendJson(response, 200, { receipt: await store.confirmUploadedOcrRevision(
-      decodeURIComponent(match[1]), match[2], input, actor, { reviewerKind: 'import_agent' },
-    ) })
+    const release = await finalizeTurn()
+    try {
+      context.sendJson(response, 200, { receipt: await store.confirmUploadedOcrRevision(
+        decodeURIComponent(match[1]), match[2], input, actor, { reviewerKind: 'import_agent' },
+      ) })
+    } finally { release() }
   }), { longJob: 'finalize' }))
 
   routes.push(defineRoute('GET', /^\/api\/import-agent-reviews\/revisions\/([^/]+)\/ocr-confirmation$/, route(({

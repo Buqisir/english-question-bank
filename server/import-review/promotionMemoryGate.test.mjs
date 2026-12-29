@@ -2,7 +2,8 @@
 // one promotion process before it reserves a slot.
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { promotionMemoryGateConfig, promotionMemoryHeadroom, readCgroupMemory,
+import { createImportReviewRoutes } from './importReviewRoutes.mjs'
+import { finalizeTurn, heavyWorkHolder, promotionMemoryGateConfig, promotionMemoryHeadroom, readCgroupMemory,
   waitForPromotionMemoryHeadroom } from './promotionMemoryGate.mjs'
 
 const MB = 1024 ** 2
@@ -57,7 +58,6 @@ test('BUB-553 C: a level without memory.high (controller not enabled yet) is ski
 })
 
 test('BUB-553: passing the gate and taking the heavy-work lock are one step; the other kind waits until release', async () => {
-  const { heavyWorkHolder } = await import('./promotionMemoryGate.mjs')
   const room = () => ({ highBytes: high, anonBytes: 500 * MB })
   // Two gates checked in the same tick: only the first gets through.
   const [first, second] = await Promise.allSettled([
@@ -91,6 +91,38 @@ test('BUB-553: passing the gate and taking the heavy-work lock are one step; the
   await assert.rejects(waitForPromotionMemoryHeadroom({ config: { ...config, waitMs: 10, pollMs: 5 }, sample: room,
     heavy: 'pdf-upgrade-pack', blocked: () => 'publication', ...clock() }), error => error.memory.blockedBy === 'publication')
   assert.equal(heavyWorkHolder(), null)
+})
+
+test('BUB-755: a finalize waits for a publication in hand, none starts under it, and a busy server never costs an upload', async () => {
+  const publication = await waitForPromotionMemoryHeadroom({ config: null, heavy: 'publication' })
+  let t = 0
+  const release = await finalizeTurn({ now: () => t, sleep: async ms => { t += ms; if (t >= 6_000) publication.release() } })
+  assert.deepEqual([t, heavyWorkHolder()], [6_000, 'finalize'])
+  await assert.rejects(waitForPromotionMemoryHeadroom({ config: null, heavy: 'publication', ...clock() }), error => error.memory.blockedBy === 'finalize')
+  release()
+  assert.equal(heavyWorkHolder(), null)
+  // A build that holds the lock for longer: the finalize goes on, and leaves the other's lock alone.
+  const build = await waitForPromotionMemoryHeadroom({ config: null, heavy: 'pdf-upgrade-pack' })
+  const c = clock()
+  const without = await finalizeTurn(c)
+  assert.equal(c.now(), 120_000)
+  without()
+  assert.equal(heavyWorkHolder(), 'pdf-upgrade-pack')
+  build.release()
+})
+
+test('BUB-755: both routes that run the finalize process hold the lock, and let go when it fails', async () => {
+  const held = []
+  const work = async () => { held.push(heavyWorkHolder()); throw Object.assign(new Error('no'), { code: 'IMPORT_REVIEW_NOT_FOUND', status: 404 }) }
+  const routes = createImportReviewRoutes({ getStore: () => ({ finalizeUploadedRevision: work, confirmUploadedOcrRevision: work }), agentToken: 'token' })
+  for (const url of ['/api/import-agent-reviews/revisions/rev-a/finalize', '/api/import-agent-reviews/papers/paper-a/revisions/rev-a/proofread-ocr']) {
+    const route = routes.find(entry => entry.method === 'POST' && entry.pattern.test(url))
+    let status = null
+    await route.handle({ request: { headers: { authorization: 'Bearer token' } }, response: { setHeader() {}, getHeader() {} }, match: route.pattern.exec(url), url: new URL(url, 'http://local'),
+      context: { session: { accountKind: 'import_agent', username: 'importer' }, readJsonBody: async () => ({}), sendJson: (_response, code) => { status = code } } })
+    assert.deepEqual([status, heavyWorkHolder()], [404, null], url)
+  }
+  assert.deepEqual(held, ['finalize', 'finalize'])
 })
 
 test('page cache does not count: only anon against memory.high minus reserve and cache floor', () => {
