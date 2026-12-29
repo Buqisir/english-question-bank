@@ -8,7 +8,7 @@ import { lectureMentions, listeningEditMoved, planReviewTextEdits, reviewedTextE
 import { lectureFollows, textSplice } from './repair-from-walk.mjs'
 import { storageAuditIssues, reboundProductManifestBytes } from './review.mjs'
 import { productInputDigest } from '../../server/paper-import/frozenProducts.mjs'
-import { assertOnlyReplacedFilesChanged, SEARCH_METADATA_FILE, sealedReboundManifestSha } from './search-metadata-redo.mjs'
+import { assertProductManifestKept, sealedReboundManifestSha } from './search-metadata-redo.mjs'
 
 const legacy = Buffer.from(JSON.stringify({ figure: 'A'.repeat(70 * 1024) }))
 const file = { path: 'source-references-v1.json', mediaType: 'application/json', role: 'source_references' }
@@ -24,21 +24,12 @@ test('the exemption needs the same path and the same bytes', () => {
   ok(storageAuditIssues(file, legacy, { 'other.json': sha256(legacy) }).length, 'same bytes, other path: audited')
 })
 
-const pdf = (name, digest) => ({ path: `products/${name}.pdf`, sha256: digest, byteLength: 10, mediaType: 'application/pdf', role: 'pdf_product' })
-const base = [pdf('largeComplete', 'a'), pdf('economy8', 'b'), pdf('analysis', 'c'),
-  { path: 'products/manifest-v1.json', sha256: 'm', byteLength: 3, mediaType: 'application/json', role: 'pdf_product_manifest' },
-  { path: 'analysis-reading-b.json', sha256: 'r', byteLength: 3, mediaType: 'application/json', role: 'analysis' }]
-
-test('a lecture fix may change only the fixed file, the analysis PDF and the product manifest', () => {
-  const next = base.map(f => ['products/analysis.pdf', 'products/manifest-v1.json', 'analysis-reading-b.json'].includes(f.path) ? { ...f, sha256: `${f.sha256}2` } : f)
-  assertOnlyReplacedFilesChanged([...next, { path: SEARCH_METADATA_FILE, sha256: 's', byteLength: 1, mediaType: 'application/json', role: 'x' }], base, ['analysis-reading-b.json'])
-  throws(() => assertOnlyReplacedFilesChanged(next.map(f => f.path === 'products/economy8.pdf' ? { ...f, sha256: 'b2' } : f), base, ['analysis-reading-b.json']))
-  throws(() => assertOnlyReplacedFilesChanged(next, base, []), 'without a fix the analysis PDF stays byte-equal')
-  const rebound = base.map(f => f.path === 'products/manifest-v1.json' ? { ...f, sha256: 'rebound' } : f)
-  assertOnlyReplacedFilesChanged(rebound, base, [], 'rebound')
-  throws(() => assertOnlyReplacedFilesChanged(rebound, base, []), 'an unexplained manifest change')
-  throws(() => assertOnlyReplacedFilesChanged(rebound, base, [], 'other'), 'a manifest that is not the computed rebind')
-  throws(() => assertOnlyReplacedFilesChanged(rebound.map(f => f.path === 'products/economy8.pdf' ? { ...f, sha256: 'b2' } : f), base, [], 'rebound'))
+test('without a lecture fix the list of PDFs is the sealed one or its one rebind', () => {
+  const [sealed, rebound] = ['m', 'rebound'].map(sha => [{ path: 'products/manifest-v1.json', sha256: sha }])
+  assertProductManifestKept(sealed, sealed, null)
+  assertProductManifestKept(rebound, sealed, 'rebound')
+  throws(() => assertProductManifestKept(rebound, sealed, null), /PDF 清单却变了/u)
+  throws(() => assertProductManifestKept(rebound, sealed, 'other'), /PDF 清单却变了/u)
 })
 
 test('the expected rebind comes from the sealed manifest and only replaces a stale inputDigest', () => {
