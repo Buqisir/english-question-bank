@@ -38,6 +38,38 @@
         "whiling",
         "away"
       ]
+    ],
+    "contexts": [
+      {
+        "inside": [
+          ":det",
+          "time",
+          "hours",
+          "hour",
+          "day",
+          "days",
+          "afternoon",
+          "evening",
+          "morning",
+          "night",
+          "it",
+          "them"
+        ]
+      },
+      {
+        "is": [
+          "whiled",
+          "whiling"
+        ]
+      },
+      {
+        "is": [
+          "while"
+        ],
+        "after": [
+          ":det"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -51,7 +83,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-29",
   "headword": "while sth away",
   "senses": [
     {

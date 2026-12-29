@@ -33,6 +33,17 @@
       {
         "notAfter": [
           ":place"
+        ],
+        "notNear": [
+          "hillside",
+          "hillsides",
+          "slope",
+          "slopes",
+          "stilts",
+          "cliff",
+          "cliffs",
+          "land",
+          "site"
         ]
       }
     ]
@@ -61,7 +72,7 @@
     }
   ],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-29",
   "headword": "build on sth",
   "senses": [
     {

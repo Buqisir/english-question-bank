@@ -29,10 +29,32 @@
           "should",
           "shall",
           "did",
-          "if"
+          "if",
+          "before",
+          "when",
+          "after",
+          "as",
+          "didn't",
+          "don't",
+          "have",
+          "do",
+          "would",
+          "must"
         ],
         "notAfter": [
-          "what"
+          "what",
+          "about",
+          "the",
+          "this",
+          "that",
+          "how",
+          "a",
+          "my",
+          "where",
+          "why",
+          "when",
+          "who",
+          "something"
         ]
       }
     ]
@@ -48,7 +70,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-29",
   "headword": "i tell you",
   "senses": [
     {

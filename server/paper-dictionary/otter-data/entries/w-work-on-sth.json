@@ -52,7 +52,13 @@
           "recent",
           "earlier",
           "previous",
-          "after"
+          "after",
+          "latest",
+          "turbine",
+          "freelance",
+          "popular",
+          "important",
+          "most"
         ],
         "notAfter": [
           "time",
@@ -70,14 +76,39 @@
           "fridays",
           "saturdays",
           "sundays",
-          "stage"
+          "stage",
+          "display",
+          "nights",
+          "days",
+          "weekends",
+          "weekdays",
+          "paper"
         ],
         "notNear": [
           "ship",
           "farm",
           "farms",
           "ground",
-          "floor"
+          "floor",
+          "station",
+          "path",
+          "paths"
+        ],
+        "notNext": [
+          "rainy days",
+          "sunny days",
+          "the first day",
+          "the last day",
+          "the same day",
+          "an average day",
+          "a typical day",
+          "a rainy day",
+          "a hot",
+          "a cold",
+          "the bus",
+          "the subway",
+          "the train",
+          "a train"
         ]
       },
       {
@@ -90,7 +121,13 @@
           "recent",
           "earlier",
           "previous",
-          "after"
+          "after",
+          "latest",
+          "turbine",
+          "freelance",
+          "popular",
+          "important",
+          "most"
         ],
         "notAfter": [
           "time",
@@ -108,7 +145,13 @@
           "fridays",
           "saturdays",
           "sundays",
-          "stage"
+          "stage",
+          "display",
+          "nights",
+          "days",
+          "weekends",
+          "weekdays",
+          "paper"
         ],
         "near": [
           "project",
@@ -119,7 +162,26 @@
           "plans"
         ],
         "notNear": [
-          "floor"
+          "floor",
+          "station",
+          "path",
+          "paths"
+        ],
+        "notNext": [
+          "rainy days",
+          "sunny days",
+          "the first day",
+          "the last day",
+          "the same day",
+          "an average day",
+          "a typical day",
+          "a rainy day",
+          "a hot",
+          "a cold",
+          "the bus",
+          "the subway",
+          "the train",
+          "a train"
         ]
       }
     ]
@@ -140,7 +202,7 @@
     }
   ],
   "version": 4,
-  "updatedAt": "2026-12-28",
+  "updatedAt": "2026-12-29",
   "headword": "work on sth",
   "senses": [
     {

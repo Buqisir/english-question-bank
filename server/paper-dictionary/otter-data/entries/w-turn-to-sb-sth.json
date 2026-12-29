@@ -44,7 +44,10 @@
     "contexts": [
       {
         "notBefore": [
-          ":det"
+          ":det",
+          "sharp",
+          "quick",
+          "sudden"
         ],
         "notAfter": [
           "find",
@@ -110,7 +113,14 @@
           "perform",
           "deliver",
           "hug",
-          "grab"
+          "grab",
+          "high-five",
+          "depart",
+          "exit",
+          "shake",
+          "reply",
+          "answer",
+          "pat"
         ]
       }
     ]
@@ -131,7 +141,7 @@
     }
   ],
   "version": 4,
-  "updatedAt": "2026-12-28",
+  "updatedAt": "2026-12-29",
   "headword": "turn to sb/sth",
   "senses": [
     {

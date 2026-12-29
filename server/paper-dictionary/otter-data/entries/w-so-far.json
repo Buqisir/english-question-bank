@@ -26,6 +26,24 @@
           "traveled",
           "come",
           "back"
+        ],
+        "notAfter": [
+          "behind",
+          "away",
+          "apart",
+          "ahead",
+          "beyond",
+          "off",
+          "from",
+          "north",
+          "south",
+          "east",
+          "west",
+          "down",
+          "up",
+          "out",
+          "above",
+          "below"
         ]
       }
     ]
@@ -41,7 +59,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 1,
-  "updatedAt": "2026-12-27",
+  "updatedAt": "2026-12-29",
   "headword": "so far",
   "senses": [
     {

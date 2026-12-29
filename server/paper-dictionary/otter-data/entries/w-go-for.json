@@ -39,6 +39,28 @@
       {
         "notIs": [
           "gone"
+        ],
+        "notNear": [
+          "holiday",
+          "holidays",
+          "honeymoon",
+          "vacation",
+          "vacations",
+          "birthday",
+          "christmas",
+          "50th"
+        ],
+        "notBefore": [
+          "things",
+          "yourself",
+          "myself",
+          "himself",
+          "herself",
+          "themselves",
+          "ourselves",
+          "keep",
+          "kept",
+          "keeps"
         ]
       }
     ]
@@ -54,7 +76,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 2,
-  "updatedAt": "2026-12-15",
+  "updatedAt": "2026-12-29",
   "headword": "go for",
   "senses": [
     {

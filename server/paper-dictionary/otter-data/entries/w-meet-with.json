@@ -34,6 +34,40 @@
         "notBefore": [
           ":det",
           "work"
+        ],
+        "notIs": [
+          "meeting",
+          "meetings"
+        ]
+      },
+      {
+        "is": [
+          "meeting"
+        ],
+        "before": [
+          ":edge",
+          ":be",
+          "for",
+          "by",
+          "of",
+          "after",
+          "before",
+          "and",
+          "or",
+          "to",
+          "from",
+          "while",
+          "when",
+          "avoid",
+          "start",
+          "started",
+          "through",
+          "about",
+          "on",
+          "in",
+          "without",
+          "keep",
+          "kept"
         ]
       }
     ]
@@ -54,7 +88,7 @@
     }
   ],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-29",
   "headword": "meet with",
   "senses": [
     {

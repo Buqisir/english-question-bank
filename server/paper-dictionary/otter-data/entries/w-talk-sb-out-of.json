@@ -1,0 +1,82 @@
+{
+  "entryId": "w:talk-sb-out-of",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "talk",
+      {
+        "slot": "sb"
+      },
+      "out",
+      "of"
+    ],
+    "separable": false,
+    "inflects": true,
+    "alternatives": [
+      [
+        "talk",
+        {
+          "slot": "sb"
+        },
+        "out",
+        "of"
+      ]
+    ],
+    "contexts": [
+      {
+        "notInside": [
+          "finally",
+          "turned",
+          "soon",
+          "quickly",
+          "walked",
+          "ran",
+          "came",
+          "went",
+          "got"
+        ]
+      }
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-29",
+  "headword": "talk sb out of (doing) sth",
+  "senses": [
+    {
+      "senseId": "w:talk-sb-out-of#s1",
+      "pos": "短语",
+      "glossZh": "说服某人不做某事；劝阻",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

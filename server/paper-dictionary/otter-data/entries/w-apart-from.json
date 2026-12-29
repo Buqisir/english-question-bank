@@ -25,6 +25,25 @@
           "tells",
           "telling",
           "told"
+        ],
+        "notBefore": [
+          "far",
+          "further",
+          "farther",
+          "live",
+          "lived",
+          "living",
+          "stand",
+          "standing",
+          "stood",
+          "grow",
+          "grew",
+          "growing",
+          "miles",
+          "meters",
+          "feet",
+          "keep",
+          "kept"
         ]
       }
     ]
@@ -40,7 +59,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-29",
   "headword": "apart from",
   "senses": [
     {

@@ -18,6 +18,19 @@
         "the",
         "scenes"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "she",
+          "he",
+          "they",
+          "we",
+          "i",
+          "you",
+          "it"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -31,7 +44,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-29",
   "headword": "behind the scenes",
   "senses": [
     {

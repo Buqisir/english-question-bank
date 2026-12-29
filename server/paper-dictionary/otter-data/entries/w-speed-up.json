@@ -37,6 +37,21 @@
         },
         "up"
       ]
+    ],
+    "contexts": [
+      {
+        "notIs": [
+          "speeds"
+        ]
+      },
+      {
+        "is": [
+          "speeds"
+        ],
+        "notNext": [
+          "to :num"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -67,7 +82,7 @@
     }
   ],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-29",
   "headword": "speed (sth) up",
   "senses": [
     {

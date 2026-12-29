@@ -32,7 +32,13 @@
           "centuries",
           "generations",
           "ages",
-          "months"
+          "months",
+          "years",
+          "long",
+          ":num"
+        ],
+        "notBefore": [
+          "without"
         ]
       },
       {
@@ -100,7 +106,7 @@
     }
   ],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-29",
   "headword": "be known for",
   "senses": [
     {

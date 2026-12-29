@@ -38,6 +38,36 @@
       {
         "notAfter": [
           "here"
+        ],
+        "notNext": [
+          "the fence",
+          "the wall",
+          "the shoulder",
+          "the shoulders",
+          "a fence",
+          "a wall",
+          "a shoulder",
+          "a shoulders",
+          "his fence",
+          "his wall",
+          "his shoulder",
+          "his shoulders",
+          "her fence",
+          "her wall",
+          "her shoulder",
+          "her shoulders",
+          "my fence",
+          "my wall",
+          "my shoulder",
+          "my shoulders",
+          "their fence",
+          "their wall",
+          "their shoulder",
+          "their shoulders",
+          "your fence",
+          "your wall",
+          "your shoulder",
+          "your shoulders"
         ]
       }
     ]
@@ -66,7 +96,7 @@
     }
   ],
   "version": 2,
-  "updatedAt": "2026-12-18",
+  "updatedAt": "2026-12-29",
   "headword": "look (sth) over",
   "senses": [
     {

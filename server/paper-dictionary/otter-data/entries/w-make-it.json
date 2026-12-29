@@ -69,7 +69,6 @@
       },
       {
         "after": [
-          ":edge",
           "to",
           "there",
           "here",
@@ -98,6 +97,31 @@
           "safely",
           "alive",
           "this"
+        ],
+        "notNext": [
+          "into a",
+          "into an",
+          "into such",
+          "by hand",
+          "by :ing",
+          "out to"
+        ],
+        "notAfter": [
+          "so"
+        ]
+      },
+      {
+        "after": [
+          ":edge"
+        ],
+        "notBefore": [
+          "that"
+        ],
+        "notEarlier": [
+          "how"
+        ],
+        "notAfter": [
+          "so"
         ]
       }
     ]
@@ -429,7 +453,7 @@
   ],
   "droppedSenses": [],
   "version": 2,
-  "updatedAt": "2026-12-28",
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false
 }

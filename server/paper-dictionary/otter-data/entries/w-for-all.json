@@ -50,6 +50,13 @@
         ],
         "sentence": [
           ","
+        ],
+        "notNext": [
+          "of us",
+          "of you",
+          "of them",
+          "of these",
+          "of those"
         ]
       }
     ]
@@ -65,7 +72,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-29",
   "headword": "for all",
   "senses": [
     {

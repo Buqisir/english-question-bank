@@ -29,7 +29,42 @@
         "for"
       ]
     ],
-    "registeredOnly": "末词多半是普通介词（held in April、sat with my daughter），放开后大半误配"
+    "registeredOnly": "末词多半是普通介词（held in April、sat with my daughter），放开后大半误配",
+    "contexts": [
+      {
+        "notAfter": [
+          ":num",
+          "long",
+          "more",
+          "less",
+          "so",
+          "too",
+          "several",
+          "many",
+          "hours",
+          "two",
+          "three",
+          "four",
+          "five",
+          "six",
+          "seven",
+          "eight",
+          "nine",
+          "ten",
+          "prolonged",
+          "extended",
+          "over"
+        ],
+        "notNear": [
+          "hour",
+          "hours",
+          "minute",
+          "minutes",
+          "long",
+          "days"
+        ]
+      }
+    ]
   },
   "ipa": {
     "uk": null,
@@ -42,7 +77,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-29",
   "headword": "sit for sb/sth",
   "senses": [
     {

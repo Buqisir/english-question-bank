@@ -18,6 +18,14 @@
         "prime",
         "numbers"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "magazine",
+          "awards"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -31,7 +39,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 1,
-  "updatedAt": "2026-12-27",
+  "updatedAt": "2026-12-29",
   "headword": "prime number",
   "senses": [
     {

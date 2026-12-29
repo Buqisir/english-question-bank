@@ -26,6 +26,22 @@
         "me",
         "toos"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "many",
+          "much",
+          "often",
+          "long",
+          "far",
+          "hard",
+          "late",
+          "early",
+          "little",
+          "few"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -39,7 +55,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-29",
   "headword": "me too",
   "senses": [
     {

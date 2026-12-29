@@ -14,6 +14,27 @@
         "no",
         "place"
       ]
+    ],
+    "contexts": [
+      {
+        "before": [
+          "has",
+          "have",
+          "had",
+          "having"
+        ],
+        "after": [
+          "in",
+          "at",
+          "for",
+          "here",
+          "there",
+          "among",
+          "on",
+          "within",
+          ":edge"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -27,7 +48,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-29",
   "headword": "no place",
   "senses": [
     {

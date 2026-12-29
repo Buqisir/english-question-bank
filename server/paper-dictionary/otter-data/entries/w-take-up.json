@@ -46,6 +46,19 @@
       {
         "notAfter": [
           "to"
+        ],
+        "notInside": [
+          "suitcase",
+          "suitcases",
+          "luggage",
+          "baggage",
+          "bag",
+          "bags",
+          "box",
+          "boxes",
+          "case",
+          "cases",
+          "tray"
         ]
       }
     ]
@@ -70,7 +83,7 @@
     }
   ],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-29",
   "headword": "take (sth) up",
   "senses": [
     {

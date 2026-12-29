@@ -42,6 +42,12 @@
           "slope",
           "road",
           "street"
+        ],
+        "notNext": [
+          "to twenty",
+          "to thirty",
+          "to ten",
+          "to :num"
         ]
       }
     ]
@@ -57,7 +63,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-29",
   "headword": "run (sth) up",
   "senses": [
     {

@@ -35,6 +35,51 @@
         "is": [
           "mean",
           "meant"
+        ],
+        "notBefore": [
+          "it",
+          "this"
+        ]
+      },
+      {
+        "is": [
+          "mean",
+          "meant"
+        ],
+        "before": [
+          "it",
+          "this"
+        ],
+        "notAfter": [
+          "be",
+          "have",
+          "do",
+          "live",
+          "become",
+          "lead",
+          "grow",
+          "love",
+          "say",
+          "lose",
+          "win",
+          "succeed",
+          "get",
+          "go",
+          "take",
+          "make",
+          "feel",
+          "create",
+          "belong",
+          "know",
+          "learn",
+          "work",
+          "act",
+          "stay",
+          "own",
+          "care",
+          "trust",
+          "forgive",
+          "understand"
         ]
       },
       {
@@ -94,7 +139,7 @@
     }
   ],
   "version": 6,
-  "updatedAt": "2026-12-28",
+  "updatedAt": "2026-12-29",
   "headword": "mean to",
   "senses": [
     {

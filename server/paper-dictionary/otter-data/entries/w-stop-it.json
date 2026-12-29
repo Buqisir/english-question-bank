@@ -29,6 +29,16 @@
     ],
     "contexts": [
       {
+        "before": [
+          ":edge",
+          "just",
+          "please",
+          "now",
+          "you",
+          "and",
+          "oh",
+          "hey"
+        ],
         "after": [
           ":edge"
         ]
@@ -46,7 +56,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-29",
   "headword": "stop it",
   "senses": [
     {

@@ -30,7 +30,23 @@
     "contexts": [
       {
         "notAfter": [
-          ":place"
+          ":place",
+          "my",
+          "his",
+          "her",
+          "its",
+          "their",
+          "our",
+          "your",
+          "a",
+          "an",
+          "the",
+          "tape",
+          "film",
+          "camera",
+          "video",
+          "something",
+          "fire"
         ]
       }
     ]
@@ -59,7 +75,7 @@
     }
   ],
   "version": 2,
-  "updatedAt": "2026-12-18",
+  "updatedAt": "2026-12-29",
   "headword": "catch on",
   "senses": [
     {

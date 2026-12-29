@@ -30,6 +30,19 @@
         "went",
         "south"
       ]
+    ],
+    "contexts": [
+      {
+        "notEarlier": [
+          "directed",
+          "told",
+          "turn",
+          "turned",
+          "way",
+          "headed",
+          "birds"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -43,7 +56,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 2,
-  "updatedAt": "2026-12-28",
+  "updatedAt": "2026-12-29",
   "headword": "go south",
   "senses": [
     {

@@ -26,6 +26,27 @@
         "rocks",
         "on"
       ]
+    ],
+    "contexts": [
+      {
+        "before": [
+          ":edge",
+          "to",
+          "still",
+          "and",
+          "we",
+          "they",
+          "you"
+        ],
+        "notAfter": [
+          ":det",
+          ":num",
+          "one",
+          "both",
+          "either",
+          "each"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -39,7 +60,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-29",
   "headword": "rock on",
   "senses": [
     {

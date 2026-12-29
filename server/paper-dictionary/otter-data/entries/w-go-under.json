@@ -32,6 +32,18 @@
         "gone",
         "under"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "restoration",
+          "surgery",
+          "repair",
+          "construction",
+          "renovation",
+          "review"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -45,7 +57,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-29",
   "headword": "go under",
   "senses": [
     {

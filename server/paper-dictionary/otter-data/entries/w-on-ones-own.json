@@ -28,6 +28,9 @@
       {
         "notAfter": [
           ":object"
+        ],
+        "notEarlier": [
+          "needs"
         ]
       },
       {
@@ -99,6 +102,9 @@
           "often",
           "usually",
           "despite"
+        ],
+        "notEarlier": [
+          "needs"
         ]
       }
     ]
@@ -396,7 +402,7 @@
   ],
   "droppedSenses": [],
   "version": 1,
-  "updatedAt": "2026-11-24",
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false
 }

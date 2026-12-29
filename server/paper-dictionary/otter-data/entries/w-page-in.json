@@ -28,6 +28,26 @@
         "paging",
         "in"
       ]
+    ],
+    "contexts": [
+      {
+        "is": [
+          "paged",
+          "paging"
+        ]
+      },
+      {
+        "is": [
+          "page"
+        ],
+        "before": [
+          "to",
+          "will",
+          "must",
+          "can",
+          "and"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -41,7 +61,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-29",
   "headword": "page sth in",
   "senses": [
     {

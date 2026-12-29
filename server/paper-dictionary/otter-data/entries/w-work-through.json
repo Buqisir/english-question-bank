@@ -29,6 +29,33 @@
         "worked",
         "through"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "weekends",
+          "evenings",
+          "nights",
+          "lunch",
+          "holidays",
+          "breaks"
+        ],
+        "notNext": [
+          "the weekend",
+          "the night",
+          "the day",
+          "the summer",
+          "the holidays",
+          "the holiday",
+          "the evening",
+          "the morning",
+          "the lunch",
+          "my lunch",
+          "his lunch",
+          "her lunch",
+          "their lunch"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -42,7 +69,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-29",
   "headword": "work through",
   "senses": [
     {

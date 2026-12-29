@@ -33,6 +33,14 @@
       {
         "notIs": [
           "held"
+        ],
+        "notSentence": [
+          "view",
+          "views",
+          "opinion",
+          "opinions",
+          "attitude",
+          "attitudes"
         ]
       },
       {
@@ -50,6 +58,14 @@
           "and",
           "while",
           "with"
+        ],
+        "notSentence": [
+          "view",
+          "views",
+          "opinion",
+          "opinions",
+          "attitude",
+          "attitudes"
         ]
       }
     ]
@@ -65,7 +81,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 3,
-  "updatedAt": "2026-12-28",
+  "updatedAt": "2026-12-29",
   "headword": "hold on",
   "senses": [
     {

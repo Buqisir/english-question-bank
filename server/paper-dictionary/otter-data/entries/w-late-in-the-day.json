@@ -18,6 +18,21 @@
         "the",
         "day"
       ]
+    ],
+    "contexts": [
+      {
+        "before": [
+          "too",
+          "so",
+          "rather",
+          "bit",
+          "little",
+          "very",
+          "pretty",
+          "quite",
+          "fairly"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -31,7 +46,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-29",
   "headword": "late in the day",
   "senses": [
     {

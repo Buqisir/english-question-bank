@@ -34,6 +34,30 @@
         "gotten",
         "to"
       ]
+    ],
+    "contexts": [
+      {
+        "notIs": [
+          "got"
+        ]
+      },
+      {
+        "is": [
+          "got"
+        ],
+        "notBefore": [
+          "i've",
+          "you've",
+          "we've",
+          "they've",
+          "he's",
+          "she's",
+          "it's",
+          "have",
+          "has",
+          "had"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -47,7 +71,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-29",
   "headword": "get to",
   "senses": [
     {

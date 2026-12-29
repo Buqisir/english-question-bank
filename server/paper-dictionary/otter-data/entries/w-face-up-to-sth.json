@@ -45,6 +45,22 @@
         "up",
         "to"
       ]
+    ],
+    "contexts": [
+      {
+        "notEarlier": [
+          "place",
+          "put",
+          "card",
+          "cards",
+          "lay",
+          "laid",
+          "turn"
+        ],
+        "notAfter": [
+          "on"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -63,7 +79,7 @@
     }
   ],
   "version": 2,
-  "updatedAt": "2026-12-18",
+  "updatedAt": "2026-12-29",
   "headword": "face up to sth",
   "senses": [
     {

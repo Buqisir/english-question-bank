@@ -24,6 +24,16 @@
         "drag",
         "down"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "to",
+          "the",
+          "into",
+          "onto"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -42,7 +52,7 @@
     }
   ],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-29",
   "headword": "drag sb down",
   "senses": [
     {

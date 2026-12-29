@@ -31,8 +31,35 @@
     ],
     "contexts": [
       {
+        "after": [
+          ":edge"
+        ]
+      },
+      {
         "notAfter": [
-          ":place"
+          ":place",
+          "january",
+          "february",
+          "march",
+          "april",
+          "may",
+          "june",
+          "july",
+          "august",
+          "september",
+          "sept",
+          "october",
+          "november",
+          "december"
+        ],
+        "notNear": [
+          "day",
+          "days",
+          "afternoon",
+          "morning",
+          "evening",
+          "night",
+          "anniversary"
         ]
       }
     ]
@@ -48,7 +75,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-29",
   "headword": "come on",
   "senses": [
     {

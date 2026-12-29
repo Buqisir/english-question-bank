@@ -18,6 +18,19 @@
         "early",
         "birds"
       ]
+    ],
+    "contexts": [
+      {
+        "notBefore": [
+          "by"
+        ],
+        "notSentence": [
+          "footprints",
+          "footprint",
+          "dinosaur",
+          "dinosaurs"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -36,7 +49,7 @@
     }
   ],
   "version": 2,
-  "updatedAt": "2026-12-18",
+  "updatedAt": "2026-12-29",
   "headword": "early bird",
   "senses": [
     {

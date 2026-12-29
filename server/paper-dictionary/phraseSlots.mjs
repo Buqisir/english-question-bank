@@ -498,6 +498,7 @@ export function contextFits(contexts, items, fixed, forms) {
     && (!rule.near || items.slice(at, at + 4).some(item => listed(rule.near, item, forms)))
     && !(rule.notNear && items.slice(at, at + 4).some(item => listed(rule.notNear, item, forms)))
     && (!rule.earlier || earlierWords(items, fixed[0] - 1).some(item => listed(rule.earlier, item, forms)))
+    && !(rule.notEarlier && earlierWords(items, fixed[0] - 1).some(item => listed(rule.notEarlier, item, forms)))
     && !(rule.notLast && inside.length && listed(rule.notLast, inside.at(-1), forms)))
 }
 

@@ -21,6 +21,14 @@
           "slot": "sth"
         }
       ]
+    ],
+    "contexts": [
+      {
+        "notNear": [
+          "scale",
+          "basis"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -47,7 +55,7 @@
     }
   ],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-29",
   "headword": "expand on sth",
   "senses": [
     {

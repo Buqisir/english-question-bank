@@ -16,6 +16,16 @@
         "and",
         "out"
       ]
+    ],
+    "contexts": [
+      {
+        "notBefore": [
+          "breathe",
+          "breathes",
+          "breathed",
+          "breathing"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -29,7 +39,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 2,
-  "updatedAt": "2026-12-28",
+  "updatedAt": "2026-12-29",
   "headword": "in and out",
   "senses": [
     {

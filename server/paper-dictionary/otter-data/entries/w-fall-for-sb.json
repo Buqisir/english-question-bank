@@ -43,6 +43,35 @@
         "fell",
         "for"
       ]
+    ],
+    "contexts": [
+      {
+        "notBefore": [
+          "buildings",
+          "prices",
+          "price",
+          "numbers",
+          "number",
+          "rates",
+          "rate",
+          "sales",
+          "temperatures"
+        ],
+        "notAfter": [
+          ":num",
+          "years",
+          "months",
+          "decades",
+          "centuries",
+          "days",
+          "weeks",
+          "hours",
+          "nearly",
+          "almost",
+          "over",
+          "more"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -61,7 +90,7 @@
     }
   ],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-29",
   "headword": "fall for sb/sth",
   "senses": [
     {

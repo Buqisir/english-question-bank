@@ -44,6 +44,18 @@
           "day",
           "year",
           "years"
+        ],
+        "notBefore": [
+          ":det",
+          "lunch",
+          "tea",
+          "coffee",
+          "short",
+          "school",
+          "spring",
+          "summer",
+          "winter",
+          "class"
         ]
       }
     ]
@@ -59,7 +71,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 2,
-  "updatedAt": "2026-12-28",
+  "updatedAt": "2026-12-29",
   "headword": "break in",
   "senses": [
     {

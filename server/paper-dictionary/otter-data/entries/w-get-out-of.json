@@ -39,6 +39,18 @@
         "out",
         "of"
       ]
+    ],
+    "contexts": [
+      {
+        "notNext": [
+          "your own way",
+          "my own way",
+          "his own way",
+          "her own way",
+          "their own way",
+          "our own way"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -61,7 +73,7 @@
     }
   ],
   "version": 5,
-  "updatedAt": "2026-12-28",
+  "updatedAt": "2026-12-29",
   "headword": "get out of sth",
   "senses": [
     {

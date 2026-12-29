@@ -27,6 +27,10 @@
         ],
         "notSentence": [
           "likely"
+        ],
+        "notEarlier": [
+          "how",
+          "who"
         ]
       },
       {
@@ -80,6 +84,15 @@
           "choices",
           "option",
           "options"
+        ],
+        "notSentence": [
+          "want",
+          "wants",
+          "key",
+          "point"
+        ],
+        "notEarlier": [
+          "be"
         ]
       },
       {
@@ -211,6 +224,14 @@
           "become",
           "happen"
         ]
+      },
+      {
+        "before": [
+          "which"
+        ],
+        "after": [
+          "be"
+        ]
       }
     ]
   },
@@ -242,7 +263,7 @@
     }
   ],
   "version": 1,
-  "updatedAt": "2026-12-27",
+  "updatedAt": "2026-12-29",
   "headword": "be to",
   "senses": [
     {

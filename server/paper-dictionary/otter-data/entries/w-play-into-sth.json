@@ -1,0 +1,112 @@
+{
+  "entryId": "w:play-into-sth",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "play",
+      "into"
+    ],
+    "separable": false,
+    "inflects": true,
+    "alternatives": [
+      [
+        "play",
+        "into"
+      ]
+    ],
+    "contexts": [
+      {
+        "is": [
+          "plays",
+          "played"
+        ],
+        "notAfter": [
+          "the",
+          "someone's"
+        ],
+        "notBefore": [
+          "is",
+          "was",
+          "are",
+          "were",
+          "be",
+          "been"
+        ]
+      },
+      {
+        "is": [
+          "plays",
+          "played"
+        ],
+        "next": [
+          "the way",
+          "the idea",
+          "the fear",
+          "the hands",
+          "the hype"
+        ]
+      },
+      {
+        "is": [
+          "play"
+        ],
+        "before": [
+          "that",
+          "which",
+          "things",
+          ":plural",
+          "may",
+          "might",
+          "can",
+          "could",
+          "also",
+          "to"
+        ],
+        "notAfter": [
+          "a"
+        ]
+      }
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-29",
+  "headword": "play into sth",
+  "senses": [
+    {
+      "senseId": "w:play-into-sth#s1",
+      "pos": "短语",
+      "glossZh": "对……有影响；助长；是……的因素之一",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

@@ -35,6 +35,19 @@
         "lets",
         "down"
       ]
+    ],
+    "contexts": [
+      {
+        "notInside": [
+          "guard",
+          "guards",
+          "hair",
+          "window",
+          "windows",
+          "rope",
+          "bucket"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -48,7 +61,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-29",
   "headword": "let sb down",
   "senses": [
     {
