@@ -301,7 +301,9 @@ test('answer-book figures and version 2 option labels follow a new confirmation 
     throws(() => writeSource(directory, { materialization: plain, confirmation: confirmation('new', 'A B', 'another'), review: { targets: [] } }), /答案册/u)
     equal(readFileSync(at('source-references-v1.json'), 'utf8'), kept)
     const next = confirmation('new', 'A B', 'key')
-    writeSource(directory, { materialization: plain, confirmation: next, review: { targets: [] } })
+    writeSource(directory, { materialization: { ...plain, paragraphJoins: [{ confirmationSha256: 'old' }] }, confirmation: next, review: { targets: [] } })
+    // A joined paragraph names the confirmed text it was read from, so it names the new one too.
+    equal(JSON.parse(readFileSync(at(materializationFile), 'utf8')).paragraphJoins[0].confirmationSha256, sha256(readFileSync(at(confirmationFile))))
     deepStrictEqual(JSON.parse(readFileSync(at('source-references-v1.json'), 'utf8')), { figureExclusions: [{ sourceDocumentSha256: 'A', figureId: 'f', reason: 'kept', confirmationDigest: digestJson(next) }] })
   } finally { rmSync(directory, { recursive: true, force: true }) }
 })
