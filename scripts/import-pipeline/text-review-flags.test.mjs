@@ -855,6 +855,29 @@ test('a speaker label printed inside a line can be given its own line, and nothi
   assert.throws(() => apply(fixed.replace('\nM: ', '\nW: ')), /only speaker labels/)
 })
 
+test('speaker labels stranded above the words go back to their lines in order, and nothing else changes (BUB-749)', () => {
+  const apply = (source, after) => {
+    const bytes = Buffer.from(JSON.stringify({ listening: { state: 'captured',
+      transcript: [{ segmentId: 'listening-text-1', questionNumbers: [1], text: source }] } }))
+    const report = { ...prepareSpellingReview(bytes), reviewedBy: 'import_agent', reviewedAt: '2026-12-10T00:00:00Z' }
+    report.targets.forEach(target => { target.decision = 'unchanged' })
+    const audio = { sha256: `sha256:${'a'.repeat(64)}`, durationSeconds: 60 }
+    return applySpellingReview(bytes, Buffer.from(JSON.stringify({ ...report, listeningEdits: [{ segmentId: 'listening-text-1',
+      audioSha256: audio.sha256, occurrence: { startSeconds: 10, endSeconds: 30 }, startSeconds: 10, endSeconds: 30, scope: 'speaker', start: 0,
+      before: source, after, evidence: { path: 'listening-review-evidence/reviewed.json', sha256: `sha256:${'b'.repeat(64)}` },
+      reason: '标签单独成行，和话脱开了。' }] })), audio).listening.transcript[0].text
+  }
+  const source = 'M:\nW:\nWhat a great city!\nI like it, too.\nM: Sure.'
+  const fixed = 'M: What a great city!\nW: I like it, too.\nM: Sure.'
+  assert.equal(apply(source, fixed), fixed)
+  assert.equal(apply('M:\nHello, everyone.', 'M: Hello, everyone.'), 'M: Hello, everyone.')
+  for (const wrong of [fixed.replace('M: What', 'W: What').replace('W: I', 'M: I'), fixed.replace('great', 'fine'), fixed.replace('\nM: Sure', ' Sure')]) {
+    assert.throws(() => apply(source, wrong), /only speaker labels|supported labels/)
+  }
+  // Two labels and one line of words: nobody can tell whose it is.
+  assert.throws(() => apply('M:\nW:\nWhat a great city!', 'M: What a great city!'), /speaker labels|supported labels/)
+})
+
 test('whisper-turbo and whisper-large-v3 count as one witness for a listening edit (BUB-682)', () => {
   const text = 'I will meet you at the old station today.'
   const bytes = Buffer.from(JSON.stringify({ listening: { state: 'captured', transcript: [{ segmentId: 'listening-text-1', questionNumbers: [1], text }] } }))
