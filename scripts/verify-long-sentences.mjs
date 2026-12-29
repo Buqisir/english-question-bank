@@ -36,9 +36,9 @@ const source = buildSelectionSourceFromConsumption(consumption)
 const [READING, FILL] = ['group-2022-ii-reading-b', 'group-2022-ii-grammar-fill']
 const paragraphs = source.streams.flatMap(stream => stream.leaves.filter(leaf => leaf.kind === 'paragraph' && [READING, FILL].includes(stream.groupId))
   .map(leaf => ({ groupId: stream.groupId, id: leaf.id, text: stream.text.slice(leaf.start, leaf.end) })))
-const premade = (id, text, subject, predicate, shown) => ({ id, text, ...(shown ? { shown } : {}), analysis: packAnalysis(compileFixture({ id, sentenceText: text, roots: ['c0'], translationZh: '译文。', units: [
+const premade = (id, text, subject, predicate, shown, zh = '译文。') => ({ id, text, ...(shown ? { shown } : {}), analysis: packAnalysis(compileFixture({ id, sentenceText: text, roots: ['c0'], translationZh: zh, units: [
   { id: 'c0', quote: text, form: 'clause' },
-  { id: 's', quote: subject, occurrence: 1, role: 'subject', form: 'phrase', layer: 'c0', parent: 'c0', zh: ['译文'] },
+  { id: 's', quote: subject, occurrence: 1, role: 'subject', form: 'phrase', layer: 'c0', parent: 'c0', zh: [zh.slice(0, 2)] },
   { id: 'p', quote: predicate, role: 'predicate', form: 'verb-group', layer: 'c0', parent: 'c0' },
 ], relations: [{ id: 'r1', kind: 'subject-predicate', from: 's', to: ['p'] }] }, { id })) })
 const NEW = 'His father frequently amused the boy with a tablet computer which was loaded with colorful pictures that come alive when you poke them.'
@@ -46,11 +46,14 @@ const FACE = 'I’ve spent little time in front of a camera, since I have a face
 const SLIPPED = 'When he looked down, he accidentally slipped and fell over the edge.'
 // 录音稿里的一句：不在卷面上。
 const SPOKEN = 'The man I met on the train last week lost the bag his sister had made him.'
+// 录音稿里特别长的一句：讲评栏那么宽，开出来的卡比句子下面剩的地方高。
+const LONG = 'The volunteers who had walked along the river since early morning, carrying bags that were heavier than any of them had expected, finally reached the old wooden bridge, where a man who had once repaired boats for a living told them stories about the floods that his grandfather had seen, and nobody who listened that afternoon wanted to leave before the sun went down behind the hills.'
 const sentences = [
   // 引号改直：卷面返修只动标点时照样对得上。
   premade('a1', NEW, 'His father', 'amused'), premade('a2', FACE.replace('’', "'"), 'I', 'spent'),
   premade('b1', SLIPPED, 'he', 'slipped', SLIPPED.replace('accidentally', '__60__ (accidental)')),
   premade('t1', SPOKEN, 'The man', 'lost'),
+  premade('t2', LONG, 'The volunteers', 'reached', undefined, '志愿者从清早就沿着河走，提的袋子比谁想的都重，最后终于走到那座旧木桥；桥上有个从前靠修船过活的人，给他们讲他祖父见过的几场洪水，那天下午听的人，没有一个愿意在太阳落到山后面以前离开。'),
   premade('gone', 'This sentence was edited after its analysis was written.', 'This sentence', 'was edited'),
 ]
 const card = { id: 'c1', category: '百科', title: '平板电脑', concept: '说明', here: '说明', questionNo: null, testsThis: false, groupId: READING, leafKind: 'paragraph',
@@ -70,6 +73,7 @@ const h = React.createElement
 window.__log = []
 const audio = new Audio()
 const spoken = ['Good morning.', ${JSON.stringify(SPOKEN)}.replace('The man', 'the man'), 'What a pity!', 'Did he find it?'].map((en, index) => ({ id: 's' + index, en, zh: '译文。', utf16Start: 0, utf16End: en.length, passes: [{ start: index * 3, end: index * 3 + 3 }] }))
+const longSpoken = [['l0', 'Good evening.'], ['l1', ${JSON.stringify(LONG)}]].map(([id, en]) => ({ ...spoken[0], id, en, utf16End: en.length }))
 const holdPaper = who => window.__log.push('hold ' + who), releasePaper = who => window.__log.push('release ' + who)
 function Fixture() {
   const hostRef = useRef(null)
@@ -88,6 +92,11 @@ function Fixture() {
     h('output', { id: 'counts' }, groups.map(selection.longSentenceCount).join()),
     state.transcript && h('div', { className: 'paper-browse-lecture-panel' }, h(ListeningSentenceFollow, { sentences: spoken, audio, reviewedSentence: null, onQuestion: () => {},
       onActivate: () => window.__log.push('play'), longSentences: selection.transcriptLongSentences, transcriptCollapsed: state.collapsed })),
+    // 讲评栏的样子：右边一条、自己滚、栏头钉在上面；投屏时字放大。
+    state.lecture && h('div', { className: 'paper-browse-lecture-panel', style: { position: 'fixed', inset: state.lecture.inset, width: state.lecture.width, boxSizing: 'border-box', padding: 16, paddingTop: 0, overflowY: 'auto', background: '#fff' } },
+      h('header', { className: 'paper-browse-lecture-head', style: { position: 'sticky', top: 0, height: 50, background: '#fff' } }, '听力第二节'),
+      h('div', { style: { zoom: state.lecture.zoom } }, h('div', { style: { height: 180 } }), h(ListeningSentenceFollow, { sentences: longSpoken, audio, reviewedSentence: null, onQuestion: () => {},
+        onActivate: () => {}, longSentences: selection.transcriptLongSentences, transcriptCollapsed: false }))),
     selection.overlay, cards.overlay)
 }
 createRoot(document.getElementById('root')).render(h(Fixture))
@@ -317,6 +326,53 @@ try {
     }
     await spoken.evaluate(() => window.__set({ on: false }))
     check(`${name}: switch off, no pen`, await pens.count() === 0)
+    await spoken.close()
+  }
+
+  for (const [name, options, lecture] of [
+    ['longest, desktop', { viewport: { width: 1470, height: 801 } }, { inset: '24px 24px 24px auto', zoom: 1, width: 410 }],
+    ['longest, projector', { viewport: { width: 1470, height: 740 } }, { inset: '16px 24px 16px auto', zoom: 1.5, width: 500 }],
+    ['longest, phone', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }, { inset: '90px 0 0 0', zoom: 1 }],
+  ]) {
+    const spoken = await openPage(options)
+    await spoken.evaluate(value => window.__set({ lecture: value }), lecture)
+    const pen = spoken.locator(`.listening-follow-lines ${PEN}`)
+    await pen.waitFor()
+    await pen.focus()
+    await spoken.keyboard.press('Enter')
+    await spoken.locator(CARD).waitFor()
+    await spoken.waitForTimeout(700)
+    const look = () => spoken.evaluate(selector => {
+      const el = document.querySelector(selector)
+      const end = part => { const range = document.createRange(); range.selectNodeContents(el.querySelector(part)); return range.getBoundingClientRect().bottom }
+      const box = el.getBoundingClientRect()
+      return { top: box.top, bottom: box.bottom, head: document.querySelector('.paper-browse-lecture-head').getBoundingClientRect().bottom, height: innerHeight, more: el.scrollHeight - el.clientHeight,
+        close: el.querySelector('.sa-head').getBoundingClientRect().top, sentence: end('.sa-sentence'), translation: end('.sa-translation-body') }
+    }, CARD)
+    const first = await look()
+    if (shots) await spoken.screenshot({ path: `${shots}/${name.replace(', ', '-')}.png` })
+    check(`${name}: the card is under the panel head and inside the window`, first.top >= first.head && first.bottom <= first.height - 11, first)
+    if (lecture.zoom > 1) check(`${name}: too tall even there, so it scrolls inside`, first.more > 4, first)
+    await spoken.locator(CARD).evaluate(el => el.scrollTo(0, 0))
+    const reach = async key => {
+      const { [key]: end, bottom } = await look()
+      if (end > bottom) await spoken.locator(CARD).evaluate((el, by) => el.scrollBy(0, by), end - bottom + 4)
+      const now = await look()
+      return now[key] <= now.bottom && now.close >= now.top - 1 && now.close < now.top + 2
+    }
+    check(`${name}: the end of the sentence can be read, the close button stays`, await reach('sentence'), await look())
+    check(`${name}: the end of the translation can be read, the close button stays`, await reach('translation'), await look())
+    await spoken.locator(CARD).evaluate(el => el.scrollTo(0, 0))
+    for (const label of ['定位主句', '定位主句', '查看主语', '查看谓语']) {
+      await spoken.locator(CARD).getByRole('button', { name: label }).first().click({ timeout: 3000 })
+      await spoken.waitForTimeout(250)
+    }
+    await spoken.locator(CARD).evaluate(el => el.scrollTo(0, 0))
+    const after = await look()
+    check(`${name}: looking around in the card does not move it`, Math.abs(after.top - first.top) < 1 && after.bottom <= first.height - 11, { first, after })
+    await spoken.locator(CARD).getByRole('button', { name: '关闭' }).first().focus()
+    await spoken.keyboard.press('Enter')
+    check(`${name}: closed from the keyboard, the focus is back on the pen`, await spoken.locator(CARD).count() === 0 && await pen.evaluate(el => el === document.activeElement || el.contains(document.activeElement)))
     await spoken.close()
   }
 
