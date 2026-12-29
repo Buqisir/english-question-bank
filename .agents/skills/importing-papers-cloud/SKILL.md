@@ -84,7 +84,7 @@ cat imports/ocr-proofread/<id>/fast/next.json
 `finish` 在装摘要前停单，让你逐条核对，在 `fast/blind-solve/unreadable.json` 写 `verdict`、`reason`。报什么、怎么归类，都照 `prompts/misprint-rules-v1.md`；听力原文对录音稿，听力题目和笔试对原页图。
 
 - `our_error`（我们录错）：写 `now`、`fixed`，重跑后按停单说的改校对底稿，听力原文改录音定稿。
-- `source_misprint`（原卷印错，是手滑）：也写 `now`、`fixed`。底稿照原页不动，程序把能改的写进 `source-flags/unreadable.json`，重跑时改。同一个词上只能有一条，挨着的另写一条。
+- `source_misprint`（原卷印错，是手滑）：也写 `now`、`fixed`。底稿照原页不动，程序把能改的写进 `source-flags/unreadable.json`，重跑时改。一个词只归一条：要再改，改原来那条。
   标点、空格、大小写直接改。动字母或词的先联网搜原句，出处链接写进 `origin`，找不到写「没找到出处」；等 Owner 点头后把他的原话写进 `owner`、那条消息的编号写进 `ownerRef`。
 - `author_level`（出题人或改编者的水平）：照原卷留，写原因；`now` 写原卷那几个词，台账要用。
 - `no_change`（不是错，报错了）：写原因，不进台账。确实有毛病、只是不改的，写 `author_level`，不写这个。

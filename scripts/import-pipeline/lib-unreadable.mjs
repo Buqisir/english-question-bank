@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs'
 import { digestJson } from '../../shared/paper-canonical/stable.mjs'
 import { pointersOfPlace } from './lib-blind-solve-places.mjs'
 import { flat, typographic } from './lib-blind-solve-text.mjs'
-import { anchorOf, findAnchor } from './lib-printed-edit.mjs'
+import { anchorOf, changedWords, findAnchor } from './lib-printed-edit.mjs'
 
 export const UNREADABLE_VERDICTS = Object.freeze({
   our_error: '我们录错',
@@ -174,16 +174,12 @@ function reviewPlace(entry, { materialization, texts }) {
   return { propose: marksOnly => anchorOf({ ...entry, marksOnly }, { materialization, texts, pointers }), spot }
 }
 const reach = ({ start, before }) => start + before.length
-// Whether the last review made this change, by itself or inside a larger one of the list.
-function madeInReview(entry, entries, printed) {
-  const at = entry.anchor && reviewPlace(entry, printed).spot(entry.anchor)
-  if (!at) return false
-  const same = (correction, start, anchor) => correction.start === start && correction.before === anchor.before && correction.after === anchor.after
-  const longer = other => other.anchor.before.length - entry.anchor.before.length || entries.indexOf(other) - entries.indexOf(entry)
-  return printed.texts.get(at.pointer).corrections.some(correction => same(correction, at.start, entry.anchor)
-    || (correction.start <= at.start && reach(correction) >= at.start + entry.anchor.before.length
-      && entries.some(other => other.anchor && longer(other) > 0 && correction.before === other.anchor.before && correction.after === other.anchor.after)))
+// The correction of the last review that is this entry's change, or null.
+function madeInReview({ anchor, ...entry }, printed) {
+  const at = anchor && reviewPlace(entry, printed).spot(anchor)
+  return at && printed.texts.get(at.pointer).corrections.find(correction => correction.start === at.start && correction.before === anchor.before && correction.after === anchor.after) ? { ...at, before: anchor.before } : null
 }
+const sameWords = (left, right) => words(left) === words(right) && numbers(left) === numbers(right)
 
 // Reads the orchestrator's verdicts against the text as it is now. Each entry gets `state`: open (with
 // `fault` when what was written does not hold), to_fix, fixed, waiting (a misprint whose words only the
@@ -191,10 +187,11 @@ function madeInReview(entry, entries, printed) {
 export function settleEntries(entries, { groups, quotesOf, printed }) {
   const byId = new Map(groups.map(group => [group.groupId, group]))
   let latest = Math.max(0, ...entries.map(entry => entry.applied ?? 0))
+  const madeBy = new Map(entries.map(entry => [entry, madeInReview(entry, printed)]))
   const settle = entry => {
     const open = fault => ({ state: 'open', fault })
     const { verdict, reason, now, fixed, origin, owner, ownerRef, at } = entry
-    const made = madeInReview(entry, entries, printed)
+    const made = madeBy.get(entry)
     if (!verdict) return open(null)
     if (!Object.hasOwn(UNREADABLE_VERDICTS, verdict)) return open(`verdict 只能写 ${Object.keys(UNREADABLE_VERDICTS).join('、')}`)
     if (typeof reason !== 'string' || !reason.trim()) return open('没写 reason')
@@ -218,14 +215,24 @@ export function settleEntries(entries, { groups, quotesOf, printed }) {
     if (verdict === 'source_misprint' && !marksOnly && !originOf(origin)) return open(`动字母或词的，先联网搜原句找原文出处，把链接写进 origin；找不到就写「${NO_ORIGIN}」`)
     const allowed = mayChange({ verdict, marksOnly, owner })
     if (owner && !/^cmsg_\w+$/u.test(ownerRef ?? '')) return open('写了 owner 就要在 ownerRef 写他那条消息的编号（cmsg_…）')
-    if (made && entry.anchor.of === `${now}\n${fixed}`) return allowed ? { state: 'fixed', marksOnly, applied: entry.applied ?? (latest += 1) } : { state: 'to_undo', touches: [] }
+    // A word from the Owner holds for the wording he saw.
+    const agreed = owner && !marksOnly ? { ref: ownerRef, wording: changedWords(now, fixed)?.after ?? fixed } : entry.ownerFor ?? null
+    if (agreed && entry.ownerFor?.ref === agreed.ref && !sameWords(entry.ownerFor.wording, agreed.wording)) return open(`Owner 在 ${ownerRef} 点头的是改成「${entry.ownerFor.wording}」，现在写的不同：重新问他，换上新的 owner 和 ownerRef；那条消息里本来就点过，就删掉 ownerFor`)
+    if (made && entry.anchor.of === `${now}\n${fixed}`) return allowed || entry.marksOnly ? { state: 'fixed', ownerFor: agreed, applied: entry.applied ?? (latest += 1) } : { state: 'to_undo', touches: [] }
     const { ref, done, fault } = locate(group.asked, at, before, after)
     if (fault) return open(fault)
     if (done && !allowed) return open('原卷印错又要动字母或词的，Owner 点头前不能改；已点头就把他的原话写进 owner，没有就把题面改回去；和别条说的是同一处就写 no_change')
     if (done) return { state: 'fixed', at: ref, marksOnly, anchor: null, applied: entry.applied ?? (latest += 1) }
-    const place = verdict === 'source_misprint' ? reviewPlace({ ...entry, at: ref }, printed).propose(marksOnly) : { anchor: null }
+    const place = verdict === 'source_misprint' ? reviewPlace({ ...entry, at: ref }, printed).propose(marksOnly) : { anchor: null, met: [] }
     if (place.fault) return open(place.fault)
-    return { state: allowed ? 'to_fix' : 'waiting', at: ref, marksOnly, applied: null, anchor: place.anchor, touches: touches(group.asked, { now, fixed, at: ref }, quotesOf(group)) }
+    // One entry to a word: a later change goes into the entry that made the first one.
+    const takesIn = other => { const at = madeBy.get(other); return at?.pointer === place.anchor?.pointer && place.met.some(({ start, before: old }) => start === at.start && old === at.before) }
+    const first = entries.find(other => other !== entry && takesIn(other))
+    if (first) return open(first.verdict === 'source_misprint' ? `这个词 ${first.id} 已经改过：合进那一条（now 照现在的原话，fixed 写最终的样子），这条写 no_change`
+      : `这个词 ${first.id} 改过、正要改回原卷：先运行 after-proofread --redo-from spelling，再照那时的原话写`)
+    // Its own earlier change of a letter still needs the Owner when only a mark is added now.
+    const marks = marksOnly && !(takesIn(entry) && !onlyMarks(place.anchor.before, place.anchor.after))
+    return { state: mayChange({ verdict, marksOnly: marks, owner }) ? 'to_fix' : 'waiting', at: ref, marksOnly: marks, ownerFor: agreed, applied: null, anchor: place.anchor, touches: touches(group.asked, { now, fixed, at: ref }, quotesOf(group)) }
   }
   const settled = []
   for (const entry of entries) {
@@ -324,23 +331,27 @@ export const waitingFirst = settled => settled.filter(({ state, verdict }) => st
   .sort((left, right) => (originOf(right.origin) === NO_ORIGIN) - (originOf(left.origin) === NO_ORIGIN) || (right.touches?.length ?? 0) - (left.touches?.length ?? 0))
 
 const PLACES = value => value && value !== 'text' ? (value.includes('.') ? '选项' : '题干') : '原文'
+// `now` may quote a word that an earlier change had already touched.
+const asPrinted = (now, anchor) => !anchor || positions(exact(anchor.left + anchor.before + anchor.right), exact(now).trim()).length || /__\d+__/u.test(now) ? now
+  : `${anchor.left.split(' ').slice(-3).join(' ')}${anchor.before}${anchor.right.split(' ').slice(0, 3).join(' ')}`
 /** One row per printed slip changed and per place left as the writer wrote it, as { column: value } of the ledger. */
 export const ledgerRows = (paper, settled) => settled
-  // A verdict may have been written since the list was last read against the text.
-  .filter(({ state, verdict }) => verdict === 'author_level' ? !['fixed', 'to_undo'].includes(state) : state === 'fixed' && verdict === 'source_misprint')
-  .map(({ state, section, at, quote, kind, now, fixed, origin, reason, marksOnly, ownerRef }) => {
+  .filter(({ state, verdict }) => state === verdict ? verdict === 'author_level' : state === 'fixed' && verdict === 'source_misprint')
+  .map(({ state, section, at, quote, kind, now, fixed, origin, reason, marksOnly, ownerRef, anchor }) => {
     const changed = state === 'fixed'
-    return { 卷: paper, 哪里: PLACES(at), 位置: `${section}${spot(at)}`, 原卷印的: now ?? quote, 改成或线上现在: changed ? fixed : '照原卷',
+    return { 卷: paper, 哪里: PLACES(at), 位置: `${section}${spot(at)}`, 原卷印的: changed ? asPrinted(now, anchor) : now ?? quote, 改成或线上现在: changed ? fixed : '照原卷',
       '依据、外刊原文': [reason, originOf(origin)].filter(Boolean).join('；'), 手滑还是水平: changed ? '手滑' : '水平',
       怎么处理: !changed ? '照原卷留' : marksOnly ? '已改（标点、空格、大小写直接改）' : `已改（Owner 点头：${ownerRef}）`, 错误类型: kind ?? '' }
   })
-/** Those rows as lines for the ledger, in the order of its own header; what it has already is left out. */
+/** Those rows as lines for the ledger, in the order of its own header: { lines, changed }. What it has already is left out, and told when it was handled otherwise. */
 export function ledgerLines(rows, ledger) {
   const [header, ...lines] = ledger.trimEnd().split(/\r?\n/u).map(line => line.split('\t'))
   const missing = Object.keys(rows[0] ?? {}).filter(column => !header.includes(column))
   if (missing.length) throw new Error(`台账表头里没有这几列：${missing.join('、')}`)
   const tidy = value => String(value ?? '').replace(/\s+/gu, ' ').trim()
   const same = ['卷', '位置', '原卷印的'], keyOf = valueOf => same.map(column => tidy(valueOf(column))).join('\t')
-  const had = new Set(lines.map(cells => keyOf(column => cells[header.indexOf(column)])))
-  return rows.filter(row => !had.has(keyOf(column => row[column]))).map(row => header.map(column => tidy(row[column])).join('\t'))
+  const had = new Map(lines.map(cells => [keyOf(column => cells[header.indexOf(column)]), cells[header.indexOf('怎么处理')]]))
+  const key = row => keyOf(column => row[column])
+  return { lines: rows.filter(row => !had.has(key(row))).map(row => header.map(column => tidy(row[column])).join('\t')),
+    changed: rows.filter(row => had.has(key(row)) && tidy(had.get(key(row))) !== tidy(row.怎么处理)).map(row => `${row.位置}「${row.原卷印的}」台账写「${tidy(had.get(key(row)))}」，现在是「${row.怎么处理}」`) }
 }

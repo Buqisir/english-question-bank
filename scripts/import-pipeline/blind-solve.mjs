@@ -38,7 +38,11 @@ if (command === 'check' && args.length === 2) {
   if (!lines.length) console.log('没有等 Owner 的')
 } else if (command === 'ledger' && args.length === 2) {
   const list = entries(args[0])
-  for (const line of ledgerLines(ledgerRows(args[0], list), readFileSync(args[1], 'utf8'))) console.log(line)
+  const { lines, changed } = ledgerLines(ledgerRows(args[0], list), readFileSync(args[1], 'utf8'))
+  for (const line of lines) console.log(line)
+  if (changed.length) console.error(`台账里这几行处理变了，改原来那行：\n${changed.join('\n')}`)
+  const open = list.filter(({ state }) => ['open', 'to_fix', 'to_undo'].includes(state)).length
+  if (open) console.error(`还有 ${open} 处没处理完，先跑 finish`)
   const waiting = waitingFirst(list).length
   if (waiting) console.error(`还有 ${waiting} 处等 Owner，他定了再跑一次`)
 } else {
