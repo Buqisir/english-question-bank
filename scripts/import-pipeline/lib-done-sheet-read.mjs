@@ -17,6 +17,7 @@ import { loadEntryMetaAsync } from '../../server/paper-dictionary/otterInsightsE
 import { readScopeExclusions } from '../../server/paper-dictionary/otterPublications.mjs'
 import { consumptionTexts, vocabGaps } from '../../server/paper-dictionary/vocabGaps.mjs'
 import { liveVocabTables } from '../paper-dictionary/vocab-report/live-tables.mjs'
+import { readListeningEdgeResult } from './lib-listening-edge-gate.mjs'
 import { storedListeningAudio } from '../../server/listening-edges/rule.mjs'
 
 const root = path.resolve(import.meta.dirname, '../..')
@@ -147,6 +148,7 @@ export async function readOnline(paperId, get, { judgeCards = onlineCards, judge
   const online = {
     version: open.version, ...revisions(productReview), assetBase,
     publicationDigest: open.publicationDigest, groups, audio,
+    playedLater: (consumption.listeningAudio?.segments ?? []).filter(({ storedStartSeconds }) => storedStartSeconds !== undefined).map(({ segmentId }) => segmentId),
     media: (consumption.mediaArtifacts ?? []).map(({ mediaId, sha256, displayVariant }) => ({ mediaId, sha256, shownSha256: displayVariant?.sha256 ?? sha256,
       figureBlockDigest: blocks.get(mediaId) ?? null })),
     pdfs: pdfInventory?.status === 'ok' ? { editions: pdfInventory.inventory.editions, analysisAvailable: Boolean(pdfInventory.inventory.analysisAvailable) }
@@ -234,6 +236,9 @@ export function readLocal({ paperDir, work, fast, blindSolveRequired, seriesFile
     walks: read(() => readWalks(fast)),
     renditionUploads: read(() => { const file = path.join(fast, 'state.json'); return existsSync(file) ? readJson(file).data?.listeningRenditionUploads ?? {} : {} }),
     packChecks: readPackChecks(fast),
+    // Segments whose cut keeps a sound the site has to skip when it plays them.
+    playedFrom: read(() => [...new Map((readListeningEdgeResult(path.join(fast, 'listening-edges'))?.findings ?? []).filter(({ playedFrom }) => playedFrom)
+      .map(({ segmentId, startSeconds, playedFrom }) => [segmentId, { segmentId, startSeconds, playedFrom }])).values()]),
   }
 }
 

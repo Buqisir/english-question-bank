@@ -587,7 +587,7 @@ export function withListeningQa(report, subject, result) {
     issues = result.findings.map((finding) => {
       const numbers = finding.questionNumbers.join('、')
       const where = `第 ${numbers} 题录音（${finding.segmentId}，${finding.startSeconds}–${finding.endSeconds} 秒）`
-      return issue(finding.ruleId, finding.level, `${finding.message}。${listeningEdgeRemedy(finding.ruleId)}`,
+      return issue(finding.ruleId, finding.level, `${finding.message}。${finding.playedFrom ? `识别把首词拉长盖住了它，切点不能再往后挪；播放时会自动从 ${finding.playedFrom} 秒起，不用改，发布后完工单会核对` : listeningEdgeRemedy(finding.ruleId)}`,
         `${where}`, finding.detail)
     })
   }

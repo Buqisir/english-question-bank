@@ -292,6 +292,9 @@ const HEARD_BELOW_SPEECH_DB = 25
 const HEARD = 0.1
 /** 挪得比这还多，说明存着的起点或首句时间本身错位，不自动挪。 */
 const HEAD_REACH = 8
+/** 不知道首句在哪时只敢挪这么多：再远就可能把第一句整句跳过去。 */
+const BLIND_MOVE = 2.5
+const UNSURE = '不知道首句在哪，不挪这么远'
 /** 提示音是 1900–2700 赫兹的单音（shared/paper-qa/listeningEdges.mjs 量过）：每 10 毫秒过零 38–54 次。这样的帧占到八成、够 0.1 秒，就不是人声。 */
 const TONE_CROSSINGS = [38, 54]
 const TONE_SHARE = 0.8
@@ -338,6 +341,7 @@ export function startAfterSound(envelope, start, head = null, crossings = null) 
   const move = (quiet, voice) => {
     if (envelope.subarray(at, quiet).filter(value => value > speech - HEARD_BELOW_SPEECH_DB).length * FRAME_SECONDS < HEARD) return { kept: '开头只有杂点' }
     const moved = cents(from + Math.max(quiet * FRAME_SECONDS + 0.05, voice * FRAME_SECONDS - HEAD_LEAD))
+    if (!known && moved - start > BLIND_MOVE) return { kept: UNSURE }
     return moved - start > HEAD_REACH ? { kept: '离首句太远' } : { start: moved, after: cents(from + quiet * FRAME_SECONDS - start) }
   }
   const tone = sound => {
@@ -363,7 +367,7 @@ export function startAfterSound(envelope, start, head = null, crossings = null) 
   const crosses = !envelope.subarray(Math.max(0, at - speck), at + speck).some(value => value < silent)
   if (!known) {
     const toned = afterTones()
-    if (toned?.start) return toned
+    if (toned?.start || toned?.kept === UNSURE) return toned
     if (!crosses && (head?.called ?? true)) return { kept: '没有声音跨着起点' }
     for (const relax of RELAX_DB) {
       const begins = envelope.findIndex((value, index) => index >= at && value >= silent + relax)

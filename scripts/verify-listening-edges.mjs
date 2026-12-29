@@ -141,6 +141,8 @@ test('段起点漏进报题、提示音就从后面的静音放起；对话的�
   assert.deepEqual(headOf([[9, 10.6, 1], [12, 14, 0.01]], 11.88, { said: 12 }).kept ?? '挪', '挪', '开口轻的不影响')
   assert.deepEqual(headOf([[9, 12.5, 1], [13.5, 14, 1]], null), { kept: '声音后没有够长的停顿' }, '起点压在对话里')
 
+  assert.deepEqual(startAfterSound(envelopeOf(recording(8, [[0, 0.9, 1], [3.6, 7, 1]])), start, null), { kept: '不知道首句在哪，不挪这么远' }, '最多 2.5 秒')
+
   // 提示音是 2 千赫上下的单音：不会是对话，不知道首句在哪、原文又像「Hello, …」时也去掉。
   const beeped = (parts, first, called = true) => {
     const pcm = recording(6, parts.map(([from, to]) => [from - 9.7, to - 9.7, 1]))

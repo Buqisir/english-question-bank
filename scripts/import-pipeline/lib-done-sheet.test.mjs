@@ -214,6 +214,20 @@ test('a segment played past its stored end still matches the check of the stored
   assert.deepEqual(open(await sheetOf(site)), [])
 })
 
+test('a segment that keeps a sound before the voice must be played from after it online (BUB-770)', async () => {
+  const site = server()
+  const segment = site.routes[`/api/paper-browse/open?paperId=${paperId}`].consumption.listeningAudio.segments[0]
+  const status = async playedFrom => { const { status: found, reason } = partOf(await sheetOf(site, { local: { playedFrom } }), 'listening', '段开头') ?? {}; return [found, reason] }
+  const skipped = [{ segmentId: 't1', startSeconds: 1, playedFrom: 2.8 }]
+  const [missing, why] = await status(skipped)
+  assert.equal(missing, '缺')
+  assert.match(why, /t1 该从 2\.8 秒放起/u)
+  assert.deepEqual(await status([{ ...skipped[0], startSeconds: 1.5 }]), [undefined, undefined], 'recut since')
+  Object.assign(segment, { startSeconds: 2.8, storedStartSeconds: 1 })
+  assert.deepEqual(await status(skipped), ['齐了', 't1 播放时会自动从约 2.8 秒起'])
+  assert.deepEqual(await status([]), [undefined, undefined])
+})
+
 test('a transcript, cut or recording changed after the check makes the record out of date', async () => {
   for (const change of [record => { record.segments[0].transcriptSha256 = sha256('W: Hello.') }, record => { record.segments[0].cut.endSeconds = 6 }, record => { record.audioSha256 = 'sha256:other' }]) {
     const site = server()

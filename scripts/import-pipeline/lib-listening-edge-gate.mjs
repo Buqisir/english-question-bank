@@ -17,6 +17,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 import path from 'node:path'
 import { LISTENING_EDGE, LISTENING_EDGE_RULES_VERSION, judgeListeningEdges, measureHeadSpill,
   transcriptSentences } from '../../shared/paper-qa/listeningEdges.mjs'
+import { LISTENING_RULE_EVIDENCE_VERSION } from '../../shared/paper-canonical/listeningRuleEvidence.mjs'
 import { soundBeforeVoice } from '../../server/listening-edges/rule.mjs'
 import { projectListeningSpokenText } from './lib-listening-segment-rule.mjs'
 
@@ -39,15 +40,28 @@ export function listeningEdgeSubject(paperDir, materialization) {
   if (!existsSync(reviewFile) || !existsSync(playback)) return null
   const review = JSON.parse(readFileSync(reviewFile, 'utf8'))
   const groups = new Map((materialization?.listening?.transcript || []).map((group) => [group.segmentId, group]))
+  const heard = recognisedStarts(paperDir, review)
   const segments = (review.groups || []).filter((group) => group.decision === 'usable' && group.playback).map((group) => ({
     segmentId: group.segmentId, questionNumbers: [...group.questionNumbers],
     startSeconds: group.playback.startSeconds, endSeconds: group.playback.endSeconds,
     sentences: groups.has(group.segmentId) ? transcriptSentences({ transcript: spokenText(groups.get(group.segmentId)) }) : [],
+    ...(heard.has(group.segmentId) && { firstWordSeconds: heard.get(group.segmentId) }),
   }))
   if (!segments.length) return null
   const key = sha256(JSON.stringify({ rules: LISTENING_EDGE_RULES_VERSION, edge: LISTENING_EDGE, scripts: judgingScripts(),
     audio: sha256(readFileSync(playback)), segments }))
   return { key, playback, segments }
+}
+
+// Where the segment rule's recognition starts each segment's first word, from the rule evidence the review
+// carries. The cut may not start later than that, whatever is heard before it.
+function recognisedStarts(paperDir, review) {
+  const files = (review.evidence || []).filter(({ kind, path: file }) => kind === 'review_notes' && file.endsWith('.json')).map(({ path: file }) => path.join(paperDir, file))
+  return new Map(files.filter((file) => existsSync(file)).flatMap((file) => {
+    const rule = JSON.parse(readFileSync(file, 'utf8'))
+    if (rule.schemaVersion !== LISTENING_RULE_EVIDENCE_VERSION) return []
+    return rule.groups.filter(({ occurrences }) => Number.isFinite(occurrences?.[0]?.startSeconds)).map(({ segmentId, occurrences }) => [segmentId, occurrences[0].startSeconds])
+  }))
 }
 
 // The judging code itself, not only its version string: a changed threshold re-checks.
@@ -77,6 +91,17 @@ export function intrusionOf({ samples, start, starts, sentences }) {
     said: start + Math.min(...starts), text: sentences[0] })
 }
 
+// The recognition may stretch the first word back over the prompt. The cut then has no legal place after the
+// sound, and what is played is moved when the paper is opened (server/listening-edges), so what was heard
+// before that point is a reminder. The done sheet checks that the online segment really moved.
+function playedLater(findings, segment, intrusion) {
+  const soundEnds = intrusion && segment.startSeconds + intrusion.seconds
+  // Quiet that begins within a tenth of a second of the word leaves the cut no room either.
+  if (!intrusion || !(segment.firstWordSeconds >= segment.startSeconds && segment.firstWordSeconds - 0.1 < soundEnds)) return findings
+  const inside = (finding) => finding.detail?.intrusion || finding.ruleId === 'L1.cjk-prompt-before-first-word' || finding.ruleId === 'L1.words-before-first-word'
+  return findings.map((finding) => inside(finding) ? { ...finding, level: 'candidate', playedFrom: intrusion.start } : finding)
+}
+
 // Judges one cut from its clips' engine words; `samples` is the 16 kHz head clip.
 export function judgeSegmentEdges(segment, engineWords, samples) {
   const words = Object.fromEntries(Object.entries(engineWords).map(([name, result]) =>
@@ -86,7 +111,9 @@ export function judgeSegmentEdges(segment, engineWords, samples) {
   const gap = starts.length ? Math.min(...starts) : LISTENING_EDGE.maxFirstWordSeconds
   const lead = LISTENING_EDGE.headLeadSeconds
   const spill = samples ? measureHeadSpill(samples, 16000, lead, lead + Math.max(0, gap - 0.1)) : null
-  return judgeListeningEdges({ sentences: segment.sentences, engines: words, spill, intrusion: intrusionOf({ samples, start: segment.startSeconds, starts, sentences: segment.sentences }) })
+  const intrusion = intrusionOf({ samples, start: segment.startSeconds, starts, sentences: segment.sentences })
+  const judged = judgeListeningEdges({ sentences: segment.sentences, engines: words, spill, intrusion })
+  return { ...judged, findings: playedLater(judged.findings, segment, intrusion) }
 }
 
 // Cached by subject.key; returns { key, findings: [{ segmentId, questionNumbers, startSeconds, endSeconds, ruleId, level, message, detail }] }

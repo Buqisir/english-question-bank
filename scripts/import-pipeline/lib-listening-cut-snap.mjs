@@ -35,10 +35,12 @@ const longEnough = p => p.endSeconds - p.startSeconds >= LISTENING_CUT_SNAP.edge
 // The last quiet stretch that ends at or before the first word's onset (allowing for ASR slack).
 // It must start after the previous ASR speech (the「Text N」announcement, the last material):
 // quiet beyond that speech belongs to another gap (eqb-reviewer, 2026-12-10).
-export function quietBefore(pauses, word, previousSpeechEndSeconds = -Infinity) {
+// strict quiet (-50 dB) may run on past the word: the word is then not there but where the quiet ends
+// (2021 New Gaokao I, segment 1: word 108.98-109.70, silence 108.72-110.05). The start stays before the word anyway.
+export function quietBefore(pauses, word, previousSpeechEndSeconds = -Infinity, strict = false) {
   const { searchSeconds, asrSlackSeconds } = LISTENING_CUT_SNAP
   return pauses.filter(p => longEnough(p) && p.startSeconds < word.startSeconds
-    && p.endSeconds <= word.endSeconds + asrSlackSeconds
+    && (strict || p.endSeconds <= word.endSeconds + asrSlackSeconds)
     && p.startSeconds >= previousSpeechEndSeconds - asrSlackSeconds
     && word.startSeconds - p.endSeconds <= searchSeconds).at(-1) ?? null
 }
@@ -74,7 +76,7 @@ export function snapListeningCut({ cut, firstWord, lastWord, edgePauses = [], pa
   // Strict quiet wins unless a rule pause lies wholly between it and the word: then ASR-silent sound
   // (a cue tone, music) separates the strict quiet from the word (eqb-reviewer, 2026-12-10).
   const pick = (find, word, limit, closer) => {
-    const strict = find(edgePauses, word, limit)
+    const strict = find(edgePauses, word, limit, true)
     const loose = find(pauses, word, limit)
     if (strict && !(loose && closer(loose, strict))) return { pause: strict, source: 'edge' }
     return loose ? { pause: loose, source: 'rule' } : null

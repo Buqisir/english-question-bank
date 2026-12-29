@@ -55,6 +55,8 @@ test('a prompt recognition did not hear stays out, also when it times the first 
     edgePauses: [span(204.42, 206)] }).startSeconds
   assert.equal(Math.round(at(span(206.05, 206.4)) * 1000), 205700)
   assert.equal(Math.round(at(span(204.84, 206.2)) * 1000), 204820)
+  assert.equal(Math.round(at(span(204.84, 205.5)) * 1000), 204820, 'the whole word is timed inside silence')
+  assert.equal(at(span(204.4, 205.5)), 203.84, 'the word is timed over the prompt: nowhere to go')
 })
 
 test('a start later than the quiet is pulled back inside it', () => {

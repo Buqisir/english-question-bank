@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import test from 'node:test'
-import { intrusionOf, listeningCheckedBefore, listeningEdgeSubject, readListeningEdgeResult, runListeningEdgeCheck } from './lib-listening-edge-gate.mjs'
+import { intrusionOf, judgeSegmentEdges, listeningCheckedBefore, listeningEdgeSubject, readListeningEdgeResult, runListeningEdgeCheck } from './lib-listening-edge-gate.mjs'
 import { openPaperQaFailures, withListeningQa } from './lib-paper-qa.mjs'
 
 const word = (text, start, end) => ({ text, start, end })
@@ -73,6 +73,31 @@ test('something heard after the cut, a pause, then the voice blocks; noise and a
   assert.equal(found([[10.2, 17]], 10.4), null, 'recognition a little late')
   assert.equal(found([[11.2, 11.7], [12.2, 17]], 12.2, 'Linda, I need you to help me.'), null)
   assert.equal(intrusionOf({ samples: clip([[9, 10.6]]), start: 10, starts: [], sentences: ['Hi.'] }), null, 'no engine found the first word: L2 reports that')
+})
+
+test('a cut the recognised first word holds in place is a reminder: playback skips the sound by itself (BUB-770)', (t) => {
+  // 「小题」 until 11.0, the voice from 12.0. The clip starts at 8.6, one second before the cut at 9.6.
+  const samples = Float32Array.from({ length: 9 * 16000 }, (_, i) => (i / 16000 >= 1.6 && i / 16000 < 2.4) || i / 16000 >= 3.4 ? 0.3 * Math.sin(i / 6) : 0)
+  const said = [word('We', 3.4, 3.6), word('need', 3.6, 3.8), word('to', 3.8, 3.9), word('talk', 3.9, 4.2)]
+  const heard = { parakeet: { s__head: [word('Shout', 1.7, 2.3), ...said], s__tail: [word('now.', 3, 3.5)] }, whisper: { s__head: [word('小题', 1.7, 2.3), ...said], s__tail: [word('now.', 3, 3.5)] } }
+  const judged = (firstWordSeconds) => judgeSegmentEdges({ segmentId: 's', sentences: ['We need to talk now.'], startSeconds: 9.6, firstWordSeconds }, heard, samples).findings
+  const levels = (findings) => findings.map(({ ruleId, level, playedFrom }) => [ruleId, level, playedFrom])
+  assert.deepEqual(levels(judged(10.6)), ['L1.sound-before-first-word', 'L1.cjk-prompt-before-first-word'].map((ruleId) => [ruleId, 'candidate', 11.8]))
+  // The word starts after the sound, or nobody knows where it starts: the cut can move, so it still blocks.
+  for (const free of [11.3, 12, undefined, 9]) assert.ok(judged(free).every(({ level, playedFrom }) => level === 'fail' && !playedFrom), String(free))
+
+  const subject = { key: 'k' }
+  const finding = { segmentId: 's', questionNumbers: [1], startSeconds: 9.6, endSeconds: 20 }
+  const report = withListeningQa({ rules: [], issues: [] }, subject, { key: 'k', findings: judged(10.6).map((found) => ({ ...finding, ...found })) })
+  assert.match(report.issues[0].message, /播放时会自动从 11\.8 秒起/u)
+  assert.deepEqual(openPaperQaFailures(report, new Map(), []), [])
+
+  // The first word comes from the rule evidence the review carries.
+  const { dir, materialization } = workspace(t)
+  const file = path.join(dir, 'listening-review-v1.json')
+  writeFileSync(path.join(dir, 'rule.json'), JSON.stringify({ schemaVersion: 'listening-rule-evidence-v2', groups: [{ segmentId: 'listening-text-1', occurrences: [{ startSeconds: 3 }, { startSeconds: 8 }] }, { segmentId: 'listening-text-2', occurrences: [] }] }))
+  writeFileSync(file, JSON.stringify({ ...JSON.parse(readFileSync(file, 'utf8')), evidence: [{ kind: 'review_notes', path: 'rule.json' }, { kind: 'asr_window', path: 'gone.json' }] }))
+  assert.deepEqual(listeningEdgeSubject(dir, materialization).segments.map((segment) => segment.firstWordSeconds), [3, undefined])
 })
 
 test('a moved cut, a changed transcript or a failed engine run blocks until finish re-checks', (t) => {

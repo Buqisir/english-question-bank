@@ -216,6 +216,13 @@ function listeningParts({ online, local }) {
   const parts = [part('录音', OK),
     !segments.length ? part('分段', MISSING, '没有分段') : unexplained.length ? part('分段', MISSING, `第 ${unexplained.join('、')} 题没有分段`)
       : uncut.length ? part('分段', NOT_NEEDED, reasons.map(({ questionNumbers, reason }) => `第 ${questionNumbers.join('、')} 题放不出单段，${reason}`).join('；')) : part('分段', OK)]
+  // Only while the online cut is still the one that was checked: a later recut settles it differently.
+  const skipped = local.playedFrom?.unread ? [] : (local.playedFrom ?? []).filter(({ segmentId, startSeconds }) => segments.some(segment => segment.segmentId === segmentId && segment.startSeconds === startSeconds))
+  const still = skipped.filter(({ segmentId }) => !online.playedLater?.includes(segmentId))
+  if (local.playedFrom?.unread) parts.push(unread('段开头', local.playedFrom.unread))
+  else if (skipped.length) parts.push(still.length
+    ? part('段开头', MISSING, `${still.map(({ segmentId, playedFrom }) => `${segmentId} 该从 ${playedFrom} 秒放起`).join('、')}，线上还从切点放，会听到别的声音（刚发布的等约十分钟再看）`)
+    : part('段开头', OK, skipped.map(({ segmentId, playedFrom }) => `${segmentId} 播放时会自动从约 ${playedFrom} 秒起`).join('；'), { show: true }))
   // The transcript and the sentence times travel in the listening analysis file.
   const file = online.analyses[ANALYSIS_FILES.listening[0]]
   const heard = id => online.transcripts?.[id]
