@@ -35,7 +35,8 @@ export function failureLines(output, { maxLines = 40, maxChars = 600, maxDetails
       details = maxDetails
     }
     else if (COMPARED.test(line)) details = Math.max(details, 1)
-    else if (details > 0 && /^\s+\S|^[+-]/u.test(line) && !/^\s+at /u.test(line)) details -= 1
+    // A passing line ends the reason above it: indented ✓ lines are other assertions, not details.
+    else if (details > 0 && !PASSED.test(line) && /^\s+\S|^[+-]/u.test(line) && !/^\s+at /u.test(line)) details -= 1
     else { if (line.trim() && !/^\s+at /u.test(line)) details = 0; continue }
     into.push(line.length > maxChars ? `${line.slice(0, maxChars)}…（截断）` : line)
   }
@@ -43,6 +44,9 @@ export function failureLines(output, { maxLines = 40, maxChars = 600, maxDetails
   const lines = all.length <= maxLines ? all : [...all.slice(0, maxLines), `…另有 ${all.length - maxLines} 行，看完整输出`]
   return { lines, named: picked.failed.length > 0 }
 }
+
+// What a check printed apart from its passing lines, for one that names the place before its FAIL line.
+export const unpassedLines = (output) => plain(output).split('\n').filter((line) => line.trim() && !PASSED.test(line))
 
 // ---- may a failure be put down to this machine because origin/main fails too ----
 // A check that never got to its assertions tested nothing, on either side: 43 of 78 checks failed
@@ -59,7 +63,8 @@ const NOT_RUN = [
   // The server the check talks to never came up; its own log, with the reason, is often not printed.
   [/Timed out waiting for (https?:\S+)|\b(API|[Ss]erver) (?:did not (?:start|come up|become healthy)\b|startup timed out|exited (?:\d+:|before readiness))/u, '服务没起来'],
 ]
-const PASSED = /^\s*(?:PASS(?:ED)?\b|✓|✔|ok\b)/u
+// `ok: false,` is a field in a printed object, not a passing line.
+const PASSED = /^\s*(?:PASS(?:ED)?\b|✓|✔|ok\b(?!\s*:))/u
 
 // Why the check did not really run, or null. A missing module, a missing program in a shell and a
 // full heap count wherever they are printed, except on a passing line: they often sit inside another

@@ -407,6 +407,7 @@ const registry = {
   'scripts/verify-runtime-state.mjs',
   'scripts/verify-print-pdf-error-classification.mjs',
   'scripts/verify-server-observability.mjs',
+  'scripts/verify-server-timers.mjs',
   'scripts/verify-deploy-yield.mjs',
   'scripts/verify-alert-watcher.mjs',
   'scripts/verify-dependency-audit-judge.mjs',

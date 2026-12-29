@@ -43,6 +43,12 @@ await check('node:test failures are found, passes are not, and long lists are cu
   assert.deepEqual(linesOf('PASS RENDER_TIMEOUT Error: is fine\nall good'), [])
   assert.deepEqual(linesOf('Error: expected by the check\n    at x\nPASS a\nFAIL b\n  actual 3'),
     ['FAIL b', '  actual 3', 'Error: expected by the check'], 'FAIL lines come before logged errors')
+  assert.deepEqual(linesOf('  ✗ FAIL: a\n    add this line\n  ✓ b\n    c'), ['  ✗ FAIL: a', '    add this line'], 'indented passes are not details')
+  // The shared field of a printed object must not end the comparison: a new bug would pass as main's old failure.
+  const differs = (reason) => ({ status: 1, output: spawnSync(process.execPath, ['--input-type=module', '-e',
+    `import assert from 'node:assert/strict'; assert.deepEqual({ ok: false, reason: '${reason}' }, { ok: false, reason: 'fine' })`], { encoding: 'utf8' }).stderr })
+  assert.match(whyNotExcused(differs('new bug'), differs('old gap')), /不是这条/u)
+  assert.equal(whyNotExcused(differs('old gap'), differs('old gap')), null)
   assert.equal(failureLines('Error: logged noise\n❌ real failure').named, false, 'the caller also prints the end')
   const many = linesOf(Array.from({ length: 99 }, (_, n) => `FAIL ${n}`).join('\n'))
   assert.equal(many.length, 41)
