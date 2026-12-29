@@ -170,6 +170,7 @@ transcript in one candidate. Retain the source bytes and reviewed navigation.
 新更正的原文范围整个盖住旧更正时（可以不止一条），旧的换掉，说话人那条从没有旧更正的文字重新合一遍；例如旧更正把「 (13)」连空格删了，
 要补回空格就写 `「 (13)You」→「 You」`。只盖住一半会停。命令会印出新旧各改成什么，旧更正和它的依据自动记进新的 `reason`。
 去掉空白后新旧改出来的字不一样也会停，确实要换，在那条更正里加 `replaceReason` 写明理由（存进 `reason`，不单独留字段）；
+旧更正补的词正好接在新更正后面的，默认不算盖住，写了 `replaceReason` 才一起换掉，例如「Barnum& Bailey」补过「and 」却留着「&」，就写 `「& 」→「 and 」`；
 旧更正是 Owner 定的只能改空格。新更正照样要两套独立识别作证。
 
 原文最后一轮整句录音里没有时，`listeningEdits` 用 `scope: "turn"`、`after` 写空，连同说话人标签一起删；两套识别都要听到前一句、

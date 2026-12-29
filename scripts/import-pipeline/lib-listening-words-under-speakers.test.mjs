@@ -99,6 +99,19 @@ test('an earlier edit covered in part, or worded differently, stops the new one'
   assert.equal(carry([old], [word(17, 'You', ' You')]).length, 2)
 })
 
+test('words put in where the new edit ends go with it only when replaceReason says so', () => {
+  // Printed 「and Barnum& Bailey」, given 「and 」 before 「Bailey」 while the 「&」 stayed.
+  const old = word(12, '', 'and '), whole = word(10, '& ', ' and ')
+  assert.equal(carry([old], [whole]).length, 2)
+  const stored = carry([old], [{ ...whole, replaceReason: '上次漏删「&」' }])
+  assert.deepEqual(bare(stored), [whole])
+  assert.match(stored[0].reason, /上次漏删「&」\n换掉的旧更正：「」→「and 」/u)
+  const speakers = speaker('and Barnum& Bailey. Hi.', 'M: and Barnum& Bailey.\nW: Hi.')
+  assert.equal(last(carry(carry([speakers], [old]), [{ ...whole, replaceReason: '上次漏删「&」' }])).after, 'M: and Barnum and Bailey.\nW: Hi.')
+  // Words kept there by an edit that replaces something stay beside it.
+  assert.throws(() => carry([word(12, 'Bailey', 'Bayley')], [{ ...whole, replaceReason: '重听' }]), /没有盖住旧更正/u)
+})
+
 test('words an old edit removed where the speaker changes are not put back by guess', () => {
   const speakers = speaker('Hi. (13)Bye.', 'M: Hi.\nW: (13)Bye.')
   const old = word(4, '(13)', '')

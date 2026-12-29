@@ -18,12 +18,15 @@ const end = ({ start, before }) => start + before.length
  * its space can only come back when the words are corrected again as a whole, from what the paper prints.
  * Partly covered ones stop everything. So does a different wording, unless `replaceReason` says why; where the Owner
  * settled the old one, only white space may differ.
+ * Words once put in right where the new edit ends are beside it, not in it; `replaceReason` says they go too:
+ * 「Barnum& Bailey」 given 「and 」 before 「Bailey」 reads 「Barnum& and Bailey」 until 「& 」 and 「and 」 go together.
  */
 export function replacedListeningEdits(existing, added) {
   const plain = edits => edits.filter(({ scope }) => !scope)
   return plain(added).flatMap(edit => {
     const olds = plain(existing).filter(old => old.segmentId === edit.segmentId
-      && (old.start === edit.start || old.start < end(edit) && edit.start < end(old)))
+      && (old.start === edit.start || old.start < end(edit) && edit.start < end(old)
+        || edit.replaceReason?.trim() && !old.before && old.start === end(edit)))
     if (!olds.length) return []
     const name = `${edit.segmentId}：「${edit.before || edit.after}」`
     let text = edit.before
