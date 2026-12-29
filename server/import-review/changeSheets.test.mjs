@@ -160,7 +160,7 @@ function shop(t, more = {}) {
   files.save(digest, 'sheet', [])
   const revision = (id, extra = {}) => ({ id: REV(id), paperId: 'paper-a', reviewKind: 'candidate', state: 'awaiting_review', finalizedAt: 'x', bundleDigest: `b${id}`, rendererBuildId: 'r', manifest: { files: [] }, ...extra })
   const world = { dir, digest, files, seen: [], revisions: new Map([[REV(1), revision(1)]]), latest: REV(1), live: { revisionId: REV(1), visibility: 'staff' },
-    voided: [], ran: null, revision, released: 0, ended: 0, result: {}, manifest: {}, unspoken: [] }
+    voided: [], ran: null, runs: 0, revision, released: 0, ended: 0, result: {}, manifest: {}, unspoken: [] }
   mkdirSync(path.join(dir, 'files', REV(1)), { recursive: true })
   const store = {
     getRevision: id => world.revisions.get(id) ?? null,
@@ -177,6 +177,7 @@ function shop(t, more = {}) {
     waitForMemory: async options => { assert.equal(options.heavy, 'change-sheet'); return { release() { world.released += 1 } } },
     run: async (job, { ocrReceipt }) => {
       world.ran = job
+      world.runs += 1
       world.receipt = world.askReceipt && ocrReceipt(world.askReceipt)
       assert.equal(existsSync(path.join(job.work, 'old')), false, 'starts from an empty folder')
       if (world.dies) throw world.dies
@@ -287,6 +288,7 @@ test('the builder: what each ending means', async t => {
     change(world)
     const { outcome, reasonCode } = await world.build({}, mayStart)
     assert.deepEqual([outcome, reasonCode, world.released], [...expected, 1], name)
+    assert.ok(world.runs <= 1, `${name}: built once`)
   }
 })
 
@@ -344,7 +346,7 @@ test('the build process is handed no secret and no database', () => {
 })
 
 /** The real child process, with a program that does what the test says. */
-async function work(t, program, limits = {}) {
+async function work(t, program, limits = {}, more = {}) {
   const dir = mkdtempSync(path.join(tmpdir(), 'change-sheet-run-'))
   t.after(() => rmSync(dir, { recursive: true, force: true }))
   writeFileSync(path.join(dir, 'base-folder.mjs'), "import { mkdirSync } from 'node:fs'\nexport const layOutRevision = ({ out }) => mkdirSync(out)\n")
@@ -357,7 +359,7 @@ writeFileSync(${JSON.stringify(path.join(dir, 'pids'))}, [process.pid, child.pid
 ${program}`)
   const started = Date.now()
   const outcome = await runChangeSheetWorker({ work: path.join(dir, 'build'), base: { directory: dir, revision: { id: REV(1), manifest: { files: [] } } }, asked: null,
-    sheetFile: 'sheet', attachmentsDirectory: null, programs: { baseFolder: path.join(dir, 'base-folder.mjs'), prepare: path.join(dir, 'prepare.mjs') } },
+    sheetFile: 'sheet', attachmentsDirectory: null, programs: { baseFolder: path.join(dir, 'base-folder.mjs'), prepare: path.join(dir, 'prepare.mjs') }, ...more },
   { ocrReceipt: () => null, limits: { treeRssMb: 4_000, sampleMs: 100, timeoutMs: 30_000, ...limits } }).catch(error => ({ code: error.code }))
   const left = () => readFileSync(path.join(dir, 'pids'), 'utf8').split(' ').filter(pid => { try { return !/^State:\s+Z/mu.test(readFileSync(`/proc/${pid}/status`, 'utf8')) } catch { return false } })
   // Killed is not gone yet: a large process takes a moment to hand its memory back.
@@ -374,6 +376,16 @@ test('the build process: its answer, its peak, and nobody left behind however it
   assert.deepEqual([late.code, late.alive, late.ms < 24_000], ['CHANGE_SHEET_TIMEOUT', [], true])
   const big = await work(t, 'const held = Buffer.alloc(400e6, 1); setTimeout(() => process.exit(held.length && 0), 25_000)', { treeRssMb: 450 })
   assert.deepEqual([big.code, big.alive], ['CHANGE_SHEET_MEMORY_LIMIT', []])
+})
+
+test('the build process: PDFs are made with the text when the server asks for that, whatever the switch says', { skip: process.platform !== 'linux' && 'reads /proc' }, async t => {
+  const before = process.env.EQB_PDF_FOLLOWS
+  t.after(() => { if (before === undefined) delete process.env.EQB_PDF_FOLLOWS; else process.env.EQB_PDF_FOLLOWS = before })
+  const pdf = async more => (await work(t, "finish({ outcome: 'returned', pdf: JSON.parse(readFileSync(jobFile, 'utf8')).pdf }); process.exit(0)", {}, more)).result.pdf
+  process.env.EQB_PDF_FOLLOWS = '1'
+  assert.deepEqual([await pdf(), await pdf({ pdf: 'now' })], ['later', 'now'])
+  delete process.env.EQB_PDF_FOLLOWS
+  assert.equal(await pdf(), 'now')
 })
 
 test('on the server: off until the switch file is there; a start drops the sheets nobody needs any more', async t => {
