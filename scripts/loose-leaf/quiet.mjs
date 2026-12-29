@@ -74,13 +74,8 @@ export function publishQueueBusy(opsDbPath) {
   } finally { db.close() }
 }
 
-/** 现在为什么不做下一份；能做就是 null。读不到的一律当成不能做。 */
-export async function blockedBy({ servicePid, port, opsDbPath, blobRoot, backupLog }, {
-  now = Date.now(), read = file => readFileSync(file, 'utf8'), fetchImpl = fetch, freeBytes = freeBytesOf,
-} = {}) {
-  const tail = () => { try { return read(backupLog).slice(-256 * 1024) } catch { return '' } }
-  const window = publishWindow(now, { backupManifestAt: () => lastBackupManifestAt(tail()) })
-  if (window) return window
+/** 有没有发布或别的长任务在跑：读 import-ops 之前至少要看这一项，发布进程写它不等锁。 */
+export async function publishingBlockedBy({ port, opsDbPath }, { fetchImpl = fetch } = {}) {
   if (publishQueueBusy(opsDbPath)) return 'publish-queue'
   let answer
   try {
@@ -90,6 +85,18 @@ export async function blockedBy({ servicePid, port, opsDbPath, blobRoot, backupL
   } catch { return 'site-unreachable' }
   if (answer.yieldId !== null) return 'deploying'
   if (!Array.isArray(answer.jobs) || answer.jobs.length) return 'long-job'
+  return null
+}
+
+/** 现在为什么不做下一份；能做就是 null。读不到的一律当成不能做。 */
+export async function blockedBy({ servicePid, port, opsDbPath, blobRoot, backupLog }, {
+  now = Date.now(), read = file => readFileSync(file, 'utf8'), fetchImpl = fetch, freeBytes = freeBytesOf,
+} = {}) {
+  const tail = () => { try { return read(backupLog).slice(-256 * 1024) } catch { return '' } }
+  const window = publishWindow(now, { backupManifestAt: () => lastBackupManifestAt(tail()) })
+  if (window) return window
+  const publishing = await publishingBlockedBy({ port, opsDbPath }, { fetchImpl })
+  if (publishing) return publishing
   const available = /^MemAvailable:\s+(\d+) kB$/mu.exec(read('/proc/meminfo'))
   if (!available || Number(available[1]) * 1024 < QUIET.minAvailableBytes) return 'host-memory'
   // The gate reads its own process; here that process is the site's.

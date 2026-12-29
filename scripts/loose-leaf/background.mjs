@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // 在后台把线上的卷拆成活页，或把拆好的装回来比一遍（BUB-759）。读卷和发布都不看活页，这里也不动它们。
 //
-//   node scripts/loose-leaf/background.mjs status                  看小库，什么都不做
+//   node scripts/loose-leaf/background.mjs status                  只看；发布在跑时不查当前版
 //   node scripts/loose-leaf/background.mjs split --limit 3         拆 3 份还没拆的线上当前版
 //   node scripts/loose-leaf/background.mjs split --papers a,b      只拆这几份
 //   node scripts/loose-leaf/background.mjs check --limit 5         把最久没比过的 5 份装回来比
@@ -24,7 +24,7 @@ import { acquirePruneLock } from '../../server/import-review/importOpsPrune.mjs'
 import { alertTargetsFromEnv, createAlertDelivery } from '../../server/monitoring/alertWatcher.mjs'
 import { LOOSE_LEAF_PROGRAM } from './bind.mjs'
 import { looseLeafBlobRoots, openLedger } from './ledger.mjs'
-import { assertOwnPlace, blockedBy, serverPaths, serviceEnvironment } from './quiet.mjs'
+import { assertOwnPlace, blockedBy, publishingBlockedBy, serverPaths, serviceEnvironment } from './quiet.mjs'
 
 const ONE_PAPER = fileURLToPath(new URL('./one-paper.mjs', import.meta.url))
 const POLL_MS = 30_000
@@ -152,16 +152,19 @@ export async function runBackground({ command, limit = Infinity, papers = null, 
   } finally { ledger?.close(); release() }
 }
 
-function status(paths) {
-  if (!looseLeafBlobRoots(paths).length) return { books: {} } // 只看，不顺手建库
+/** 只看。忙的时候只看小库，不读 import-ops。 */
+export async function status(paths, busy) {
+  if (!looseLeafBlobRoots(paths).length) return { books: {} } // 不顺手建库
+  const reason = await busy()
   const ledger = openLedger(paths)
   try {
     const books = ledger.all()
-    const revisions = new Set(currentRevisions(paths).map(({ revisionId }) => revisionId))
     const count = (list, key) => list.reduce((sum, book) => ({ ...sum, [book[key]]: (sum[book[key]] ?? 0) + 1 }), {})
-    return { current: revisions.size, books: count(books, 'state'), currentBooks: count(books.filter(book => revisions.has(book.revisionId)), 'state'),
-      checks: count(books.filter(book => book.state === 'split'), 'checkResult'),
-      notSplit: books.filter(book => book.state !== 'split').map(({ paperId, state, reason }) => ({ paperId, state, reason })) }
+    const summary = { books: count(books, 'state'), checks: count(books.filter(book => book.state === 'split'), 'checkResult'),
+      notSplit: books.filter(book => book.state !== 'split').map(({ paperId, state, reason: why }) => ({ paperId, state, reason: why })) }
+    if (reason) return { ...summary, current: `没查当前版：${reason}` }
+    const revisions = new Set(currentRevisions(paths).map(({ revisionId }) => revisionId))
+    return { ...summary, current: revisions.size, currentBooks: count(books.filter(book => revisions.has(book.revisionId)), 'state') }
   } finally { ledger.close() }
 }
 
@@ -182,7 +185,8 @@ async function main() {
   const env = serviceEnvironment(servicePid)
   const given = serverPaths(rootDir, env)
   const paths = { ...given, filesRoot: realpathSync(given.filesRoot), blobRoot: realpathSync(given.blobRoot) }
-  if (command === 'status') { console.log(JSON.stringify(status(paths), null, 2)); return 0 }
+  const port = Number(env.QUESTION_BANK_API_PORT || 8787)
+  if (command === 'status') { console.log(JSON.stringify(await status(paths, () => publishingBlockedBy({ port, opsDbPath: paths.opsDbPath })), null, 2)); return 0 }
   const workRoot = values.work ?? path.join(path.dirname(paths.filesRoot), 'loose-leaf-work')
   const serviceUid = Number(/^Uid:\s+(\d+)/mu.exec(readFileSync(`/proc/${servicePid}/status`, 'utf8'))[1])
   assertOwnPlace({ uid: process.getuid(), serviceUid, workRoot, blobRoot: paths.blobRoot })
@@ -193,7 +197,7 @@ async function main() {
     env: Object.fromEntries(Object.entries({ PATH: process.env.PATH, MALLOC_ARENA_MAX: '2', NODE_ENV: 'production',
       QUESTION_BANK_PAPER_STORAGE_UUID: env.QUESTION_BANK_PAPER_STORAGE_UUID, QUESTION_BANK_PAPER_STORAGE_MOUNT: env.QUESTION_BANK_PAPER_STORAGE_MOUNT })
       .filter(([, value]) => value)),
-    blocked: () => blockedBy({ servicePid, port: Number(env.QUESTION_BANK_API_PORT || 8787), opsDbPath: paths.opsDbPath, blobRoot: paths.blobRoot,
+    blocked: () => blockedBy({ servicePid, port, opsDbPath: paths.opsDbPath, blobRoot: paths.blobRoot,
       backupLog: env.EQB_BACKUP_LOG || '/opt/eqb/shared/server-logs/backup-to-r2.log' }),
     alert: async message => { if (targets?.ntfyTopic) await createAlertDelivery(targets).notify(message) },
     log: entry => console.log(JSON.stringify({ at: new Date().toISOString(), ...entry })),

@@ -13,7 +13,7 @@ import { workshop } from '../../test-fixtures/paper-import/repair-whole-v1/run.m
 import { acquirePruneLock } from '../../server/import-review/importOpsPrune.mjs'
 import { createPublishQueueStore } from '../../server/import-review/publishQueueStore.mjs'
 import { sha256 } from '../../shared/paper-canonical/stable.mjs'
-import { currentRevisions, runBackground, toSplit } from './background.mjs'
+import { currentRevisions, runBackground, status, toSplit } from './background.mjs'
 import { LOOSE_LEAF_PROGRAM } from './bind.mjs'
 import { LOOSE_LEAF_MARKER, looseLeafDbPath, openLedger } from './ledger.mjs'
 import { assertOwnPlace, blockedBy, ownGroupLimit, serverPaths, serviceEnvironment } from './quiet.mjs'
@@ -145,6 +145,27 @@ test('whatever is wrong with the stored pages is reported to the phone, and noth
     site.edit('UPDATE loose_leaf_books SET needs_json = ?, catalog_sha256 = ?, catalog_bytes = ? WHERE revision_id = ?', JSON.stringify(needs), catalog.sha256, catalog.byteLength, site.first.revisionId)
   })
   deepStrictEqual((await site.run('check')).counts, { ok: 2 })
+  await t.test('the paper after it is not compared', async () => {
+    unlinkSync(site.blob(page))
+    site.edit('UPDATE loose_leaf_books SET checked_at = NULL WHERE revision_id = ?', site.first.revisionId)
+    const { checkedAt } = site.book(second.revisionId)
+    deepStrictEqual((await site.run('check')).counts, { mismatch: 1 })
+    equal(site.logs.at(-1).revisionId, site.first.revisionId)
+    equal(site.book(second.revisionId).checkedAt, checkedAt)
+  })
+})
+
+test('status leaves import-ops alone while anything is being published', async () => {
+  const site = server()
+  deepStrictEqual(await status(site.paths, async () => null), { books: {} })
+  ok(!existsSync(looseLeafDbPath(site.paths.opsDbPath)))
+  await site.run('split')
+  const { current, currentBooks, books } = await status(site.paths, async () => null)
+  deepStrictEqual({ current, currentBooks, books }, { current: 1, currentBooks: { split: 1 }, books: { split: 1 } })
+  // Reading it at all would throw now.
+  writeFileSync(site.paths.opsDbPath, 'not a database')
+  const busy = await status(site.paths, async () => 'long-job')
+  deepStrictEqual([busy.books, busy.current], [{ split: 1 }, '没查当前版：long-job'])
 })
 
 test('pages of another ownership table are still tried: they pass, or are split again, without waking anyone', async () => {
@@ -184,6 +205,7 @@ test('killed in the middle, a split leaves no half paper and comes out the same 
   const ended = new Promise(resolve => { child.once('close', (_code, signal) => resolve(signal)) })
   // The clean-up holds the lock, so it waits with every page made and none stored.
   while (!existsSync(looseLeafDbPath(site.paths.opsDbPath))) await pause(20)
+  await pause(500)
   equal(child.exitCode, null)
   ok(!existsSync(path.join(site.paths.blobRoot, 'eqb-blobs')))
   // Killed among the stored pages: some are there, the row is not.
