@@ -62,8 +62,9 @@ test('recording insertions reject ambiguous boundaries and changes to displayed 
   for (const [source, afterSentence, text, error] of [
     ['W: I met Capt. Smith.', 'I met Capt.', 'It snowed.', /sentence boundary/],
     ['W: I met Gov. Smith.', 'I met Gov.', 'It snowed.', /sentence boundary/],
-    ['W: I climbed Mt. Everest.', 'I climbed Mt.', 'It snowed.', /sentence boundary/],
-    ['W: Take the No. 5 bus.', 'Take the No.', 'It snowed.', /sentence boundary/],
+    // Mt.、No. 5 的点不再断句（BUB-751），半句对不上任何一句，同样拒收。
+    ['W: I climbed Mt. Everest.', 'I climbed Mt.', 'It snowed.', /one complete existing sentence/],
+    ['W: Take the No. 5 bus.', 'Take the No.', 'It snowed.', /one complete existing sentence/],
     ['W: I agree. I will go.', 'I agree.', 'M:Why?', /expected sentences or speakers/],
     ['W: I agree.\nM: I will go.', 'I agree.', 'M：Why?', /expected sentences or speakers/],
     ['W: I agree', 'I agree', 'It snowed.', /sentence boundary/],
