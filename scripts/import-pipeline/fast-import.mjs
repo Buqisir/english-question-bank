@@ -87,7 +87,7 @@ import { WORKER_TIERS, askedWorkerRoles, createNextFeed, proofreadTier, enqueue,
 import { repeatedPageTops } from '../../shared/paper-qa/dataText.mjs'
 import { strayUnderlines } from './lib-stray-underline.mjs'
 import { PAPER_QA_DECISIONS, PAPER_QA_REPORT, readPaperQaDecisions, runPaperQa, summarizePaperQa, writePaperQaReport, withDataQa, withListeningChecks, writingGivensStop } from './lib-paper-qa.mjs'
-import { blindSolveSources, blindSolveStop, blindSolveSummary, blindSolveUnreadableStop, blindSolveWorker, runBlindSolve, summaryProof, summaryUnreadableAsk, summaryUnreadableProblems } from './lib-blind-solve-import.mjs'
+import { blindSolveSources, blindSolveStop, blindSolveSummary, blindSolveUnreadableStop, blindSolveWorker, heldFlagsFile, runBlindSolve, summaryProof, summaryUnreadableAsk, summaryUnreadableProblems } from './lib-blind-solve-import.mjs'
 import { listeningEdgeSubject, readListeningEdgeResult, runListeningEdgeCheck } from './lib-listening-edge-gate.mjs'
 import { RECORDING_TRANSCRIPT_ID } from '../../server/paper-import/nck1DocxMaterializationProducer.mjs'
 import { recordingCheckIssues } from './lib-listening-recording-check.mjs'
@@ -485,6 +485,8 @@ async function prep(ctx, args) {
   await step(ctx, 'init', async () => {
     // Papers started before BUB-624 carry no flag; their later rework is not held for it.
     ctx.state.data.blindSolve = true
+    // Later papers also ask before a printed word is changed (BUB-754).
+    ctx.state.data.wordsAsked = true
     if (existsSync(path.join(ctx.paperDir, 'config.json'))) return { existing: true }
     if (!initArgs.length) fail('新卷需要在 -- 之后给出 universal-nck1 init 参数')
     await run(ctx, 'init', cli('universal-nck1.mjs', 'init', ctx.paperId, ...initArgs,
@@ -808,7 +810,8 @@ function reviewSpelling(ctx) {
     const review = path.join(ctx.fast, 'spelling-review.json')
     archive(ctx, review)
     const built = await run(ctx, 'spelling-auto', cli('text-review-parts.mjs', 'auto', request,
-      '--flags', path.join(ctx.work, 'source-flags'), '--output', review, '--paper-dir', ctx.paperDir))
+      '--flags', path.join(ctx.work, 'source-flags'), '--output', review, '--paper-dir', ctx.paperDir,
+      ...(ctx.state.data.wordsAsked ? ['--hold', heldFlagsFile(ctx)] : [])))
     await run(ctx, 'finalize-spelling', cli('review.mjs', 'finalize-spelling', ctx.paperId, '--input', review))
     await run(ctx, 'verify-spelling', cli('review.mjs', 'verify-spelling', ctx.paperId))
     replayWritingGivens(ctx)

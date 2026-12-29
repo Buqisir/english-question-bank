@@ -80,20 +80,22 @@ cat imports/ocr-proofread/<id>/fast/next.json
 
 不自动改答案。Owner 定改的走答案更正；定不改的把他的原话写进该题的 `owner`。结果在 `signals/blind-solve.json`，report 会写实际数字。
 
-做题的 worker 读完整卷，顺手报「原文读不通」的地方；摘要 worker 只报读后续写和应用文里的英文短文。他们只报不改（BUB-754）。
-`finish` 在装摘要前停单，让你逐条核对，在 `fast/blind-solve/unreadable.json` 写 `verdict`、`reason`：听力原文对录音稿，听力题目和笔试对原页图，不凭语感定。
+做题的 worker 读完整卷，顺手报「原文读不通」的地方；摘要 worker 只报读后续写和应用文里的英文短文；校对记的 `spelling`、`grammar` 也进这张清单，不再直接改题面。他们只报不改（BUB-754）。
+`finish` 在装摘要前停单，让你逐条核对，在 `fast/blind-solve/unreadable.json` 写 `verdict`、`reason`。报什么、怎么归类，都照 `prompts/misprint-rules-v1.md`；听力原文对录音稿，听力题目和笔试对原页图。
 
-- `our_error`（我们录错）：写 `now`、`fixed`，重跑后按停单说的改校对底稿。
-- `source_misprint`（原卷印错）：也写 `now`、`fixed`。只差空格、标点、大小写的和上一种一样现在就改。
-  要动字母或词的先别改：先联网搜原句，把原文出处的链接写进 `origin`，照原文定改法；找不到就写「没找到出处」，改法算推断。
-  这些不挡导题，report 会列出来，**一批卷攒成一张单子给 Owner 点**，碰到题干、选项、填空处旁或答案依据的（行首有【】）单独列。他点头后把原话写进 `owner`，再改底稿。
-- `no_change`（不用改）：写原因。
+- `our_error`（我们录错）：写 `now`、`fixed`，重跑后按停单说的改校对底稿，听力原文改录音定稿。
+- `source_misprint`（原卷印错，是手滑）：也写 `now`、`fixed`。底稿照原页不动，程序把能改的写进 `source-flags/unreadable.json`，重跑时改。
+  标点、空格、大小写直接改。动字母或词的先联网搜原句，出处链接写进 `origin`，找不到写「没找到出处」；等 Owner 点头后把他的原话写进 `owner`、那条消息的编号写进 `ownerRef`。
+- `author_level`（出题人或改编者的水平）：照原卷留，写原因；`now` 写原卷那几个词，台账要用。
+- `no_change`（不是错，报错了）：写原因。
 
 题干或选项里的短词，`at` 写它在哪（题干 `Q41`，选项 `Q41.A`，正文 `text`），免得和别处同样的字混。
+范文里动了字母或词的，还要照 `docs/import/droid-fast-path.md` 写 `source-reference-text-corrections.json`。
 
-总的一句：印刷、转录造成的错就改，出题人和写作者自己的水平不动（Owner 2026-12-28）。用词搭配不当，正文、题干、选项里都是 `no_change`；选项里的漏词、多词、事实和数字也是。
+等 Owner 的不挡导题。一批卷导完，运行 `node scripts/import-pipeline/blind-solve.mjs waiting <卷> [<卷>…]`，照它排好的分次列给他：一次最多 10 处，每处附原页截图、改前改后、出处，拿不准的在最前，请他按编号回。
+他没回的不改；他说留的，`verdict` 改成 `author_level`。全部定完，运行 `… blind-solve.mjs ledger <卷> /mnt/project-files/source-misprints/改编水平和错误台账.tsv`，把打出来的行追加到台账末尾（先重读台账，别的线程也在写）。
 
-照清单改的字，没碰到题干、选项、填空处旁和答案依据的，独立做题不重做，摘要也不重写；底稿里另改了清单外的字，那一组照样重做、那一份摘要照样重写。
+照清单改的字，没碰到题干、选项、填空处旁和答案依据的，独立做题不重做，摘要也不重写；另改了清单外的字，那一组照样重做、那一份摘要照样重写。
 
 `next` 依次是 `after-proofread` → `finish` → `preview-local` → `report --local-only …` → `lecture` → `cards`。
 report 后本卷已 `local_ready`。每张卷都要讲评（Owner 2026-12-10：没有讲评，题组大意会显示成 `cloze`、`reading.a` 这类占位）。
@@ -143,8 +145,7 @@ report 后本卷已 `local_ready`。每张卷都要讲评（Owner 2026-12-10：�
 
 ## 3. 判断规则（只摘要，细节见原 skill 的 Rules）
 
-- 传阅版里明显的拼写、标点、粘连、漏词直接改，并在校对报告写“原文 → 改后 + 理由”；
-  可能改变意思的保留原文并写明原因。生效答案要改，先问 Owner。
+- 传阅版里的标点、粘连、多空格直接改；拼写、漏词这类动字母或词的照 `prompts/misprint-rules-v1.md`，先列给 Owner。生效答案要改，先问 Owner。
 - 听力原文稿一律由录音定稿（Owner 2026-12-10）：不论答案卷印没印原文，`after-proofread` 都自动切十段首遍
   （`fast/listening-draft-cuts/review.json`），两引擎转写后你对照题目选项和官方答案写定稿；印刷稿只参考人名、
   说话人（男/女）和标点。两引擎都听成别的词时按录音改（Owner 2026-12-08）。自动切段拿不准会停单，按提示改

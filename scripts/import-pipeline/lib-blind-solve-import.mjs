@@ -1,13 +1,14 @@
 // Where independent answering (lib-blind-solve.mjs) meets one paper's import workspace: queue the
 // solvers, hold the submission, word the report. fast-import.mjs only calls these (BUB-624).
 import { createHash } from 'node:crypto'
-import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { loadNck1ReviewSource } from '../../server/import-review/revisionProjection.mjs'
 import { projectEffectiveAnswers } from '../../server/paper-import/answerCorrections.mjs'
-import { BLIND_SOLVE_FILE, UNREADABLE_FILE, VERDICTS, advanceBlindSolve, readBlindSolve, solvePrompt, summaryTextProof, writingGroups } from './lib-blind-solve.mjs'
+import { BLIND_SOLVE_FILE, UNREADABLE_FILE, VERDICTS, advanceBlindSolve, pointersOfPlace, readBlindSolve, solvePrompt, summaryTextProof, writingGroups } from './lib-blind-solve.mjs'
 import { WORKER_TIERS } from './lib-next-queue.mjs'
-import { UNREADABLE_WHAT, unreadableProblems, unreadableSentence, unreadableStop, waitingLine } from './lib-unreadable.mjs'
+import { enumerateSpellingTargets } from '../../server/paper-import/spellingReview.mjs'
+import { UNREADABLE_WHAT, reviewEdit, unreadableProblems, unreadableSentence, unreadableStop, waitingLine } from './lib-unreadable.mjs'
 
 const root = path.resolve(import.meta.dirname, '../..')
 const relative = file => path.relative(root, file)
@@ -51,8 +52,27 @@ const summaryReports = (ctx, materialization) => askedParts(ctx).filter(part => 
   .map(part => ({ reader: path.basename(partFile(ctx, part), '.json').replace('part-', '摘要 '), reports: readPart(ctx, part) }))
 
 export function runBlindSolve(ctx, { source = blindSolveSources(ctx.paperDir), resultFile = path.join(ctx.paperDir, BLIND_SOLVE_FILE) } = {}) {
-  return advanceBlindSolve({ dir: path.join(ctx.fast, 'blind-solve'), resultFile,
-    images: imagePaths(ctx.paperDir, source.materialization), writingReports: summaryReports(ctx, source.materialization), ...source })
+  const result = advanceBlindSolve({ dir: path.join(ctx.fast, 'blind-solve'), resultFile,
+    images: imagePaths(ctx.paperDir, source.materialization), writingReports: summaryReports(ctx, source.materialization), proofReports: heldFlags(ctx), ...source })
+  writeReviewFlags(ctx, source.materialization, result.unreadable)
+  return result
+}
+
+/** Spelling and grammar the proofreaders flagged, set aside by the text review for the list. */
+export const heldFlagsFile = ctx => path.join(ctx.fast, 'held-flags.json')
+const heldFlags = ctx => existsSync(heldFlagsFile(ctx)) ? JSON.parse(readFileSync(heldFlagsFile(ctx), 'utf8')) : []
+
+// The misprints that may be changed, for the next text review. The drafts keep what the page says.
+function writeReviewFlags(ctx, materialization, unreadable) {
+  if (!ctx.work || !unreadable) return
+  const file = path.join(ctx.work, 'source-flags', UNREADABLE_FILE)
+  const all = enumerateSpellingTargets(materialization).map(({ jsonPointer }) => jsonPointer)
+  const flags = unreadable.filter(({ verdict, state }) => verdict === 'source_misprint' && ['to_fix', 'fixed'].includes(state))
+    .map(entry => ({ list: entry.id, ...reviewEdit(entry), reason: `原卷印错：${entry.reason}`, ...pointersOfPlace(materialization, all, entry) }))
+  const text = `${JSON.stringify({ pages: [], flags }, null, 2)}\n`
+  if (existsSync(file) ? readFileSync(file, 'utf8') === text : !flags.length) return
+  mkdirSync(path.dirname(file), { recursive: true })
+  writeFileSync(file, text)
 }
 
 /** Reads the verdicts against the text as it is now, then tells which finished summaries still stand on it. */

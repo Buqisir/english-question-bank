@@ -7,17 +7,20 @@
 //   split <request.json> --out <dir> [--parts 5]
 //   merge <request.json> --out <dir> --output <review.json>
 //   merge <request.json> --out <dir> --part N           check one part only; writes nothing
-//   auto <request.json> --flags <dir> --output <review.json> [--paper-dir <dir>]
+//   auto <request.json> --flags <dir> --output <review.json> [--paper-dir <dir>] [--hold <held.json>]
 //
 // `auto` builds the complete report from the source flags OCR proofreaders record while
 // reading every page (ocr-proofread-rules.md) plus the policy's mechanical punctuation and
 // whitespace classes, and under source-text-review-v5 the golden quote/dash typography
 // (shared/paper-qa/goldenTypography.mjs). The proofreaders own every spelling/grammar/uncertain judgement.
+// With --hold they only point at spelling and grammar: those go to the list of print errors, where the
+// orchestrator and the Owner decide (BUB-754), and come back as flags with `list` and `pointers`.
 // Source emphasis comes from the paper's retained evidence (default: papers/<paperId>).
 // Mechanical edits crossing a mark are skipped; authored edits stay in the report.
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { editSpans, findEdit } from './lib-unreadable.mjs'
 import { MARK_POLICIES } from './lib-text-repair.mjs'
 import { crossesSourceEmphasis, loadSpellingSourceEmphasis, markEditClearOfEmphasis } from './spelling-source-emphasis.mjs'
 import { isSourceMarkCorrection, isSpellingTokenCorrection, TEXT_REVIEW_POLICY_V5 } from '../../server/paper-import/spellingReview.mjs'
@@ -288,6 +291,13 @@ function joinedLines(text, notes) {
   return runs
 }
 
+// The flagged words with a few around them, as one line of the list.
+function heldFlag({ jsonPointer, before: text }, index, { quote, after, reason, page = null }) {
+  const start = text.lastIndexOf(' ', Math.max(0, index - 20)) + 1, next = text.indexOf(' ', index + quote.length + 20)
+  const around = text.slice(index - start > 60 ? index : start, next === -1 ? text.length : next)
+  return { pointer: jsonPointer, page, quote: around.split('\n').find(line => line.includes(quote)) ?? quote, problem: reason.trim(), suggestion: `${quote} → ${after}` }
+}
+
 function auto(requestPath) {
   const request = readJson(requestPath)
   const paperDir = path.resolve(option('--paper-dir') || fileURLToPath(new URL(`./papers/${request.paperId}/`, import.meta.url)))
@@ -298,12 +308,29 @@ function auto(requestPath) {
   const flags = readdirSync(flagsDir).filter((name) => name.endsWith('.json')).sort()
     .flatMap((name) => (readJson(path.join(flagsDir, name)).flags || []).map((flag) => ({ ...flag, file: name })))
   const problems = []
+  const holdFile = option('--hold'), held = []
   const applied = new Map(request.report.targets.map((target) => [target.jsonPointer, { corrections: [], notRecorded: [], notes: [], reasons: [] }]))
+  const byPointer = new Map(request.report.targets.map(({ jsonPointer, before }) => [jsonPointer, before]))
   const mapping = []
   const ignoredAnswerFlags = []
   for (const flag of flags) {
     const label = `${flag.file} “${flag.quote}”`
     const uncertain = flag.decision === 'uncertain'
+    if (flag.list) {
+      const main = findEdit(flag.pointers.map(pointer => [pointer, byPointer.get(pointer) ?? '']), flag)
+      // The same words kept a second time: a writing task's material, or the given word of a blank.
+      const given = /[(（]$/u.test(flag.pre) && /^[)）]/u.test(flag.post)
+      const repeats = flag.also.map(pointer => !pointer.endsWith('/prompt') ? editSpans(byPointer.get(pointer) ?? '', flag).map(([start, end]) => ({ pointer, start, end }))
+        : given && byPointer.get(pointer) === flag.quote ? [{ pointer, start: 0, end: flag.quote.length }] : []).filter(found => found.length === 1).flat()
+      if (main.length !== 1) { problems.push(`${label}: 清单 ${flag.list} 的改动在原文里找到 ${main.length} 处，要正好 1 处；now 和 fixed 前后多带几个词`); continue }
+      for (const { pointer, start, end } of [...main, ...repeats]) {
+        const slot = applied.get(pointer)
+        slot.corrections.push({ start, before: byPointer.get(pointer).slice(start, end), after: flag.after, category: flag.category, certainty: 'unambiguous', reason: flag.reason, ...(flag.ownerRef ? { ownerRef: flag.ownerRef } : {}) })
+        slot.reasons.push(flag.reason)
+      }
+      mapping.push({ flag: label, decision: 'correct', targets: main.map(({ pointer }) => pointer) })
+      continue
+    }
     if (typeof flag.quote !== 'string' || !flag.quote.trim()) { problems.push(`${label}: quote is empty`); continue }
     if (flag.context !== undefined && (typeof flag.context !== 'string' || !flag.context.includes(flag.quote))) {
       problems.push(`${label}: context must be verbatim text containing the quote`)
@@ -335,11 +362,16 @@ function auto(requestPath) {
     // going (太原 2025 二模: one such flag stopped the whole step).
     if (!hits.length && /^(?:official-)?answers?-/u.test(String(flag.page ?? ''))) { ignoredAnswerFlags.push(label); continue }
     if (!hits.length) { problems.push(`${label}: not found in any target`); continue }
+    const hold = holdFile && !uncertain && ['spelling', 'grammar'].includes(flag.category)
+    const inBody = hits.some(({ target }) => /^\/groups\/\d+\/blocks\//u.test(target.jsonPointer))
     for (const { target, at } of hits) {
+      // The second copy of such words follows the first.
+      if (hold && inBody && /^\/groups\/\d+\/(?:writingTask\/(?:material|starters|givenSkeleton)\/|questions\/\d+\/prompt$)/u.test(target.jsonPointer)) continue
       const index = at.length === 1 ? at[0] : at[(flag.occurrence ?? 0) - 1]
       if (index === undefined) { problems.push(`${label}: occurs ${at.length} times in ${target.jsonPointer}; add a longer "context"`); continue }
       const slot = applied.get(target.jsonPointer)
-      if (uncertain) slot.notes.push(flag.note.trim())
+      if (hold) held.push(heldFlag(target, index, flag))
+      else if (uncertain) slot.notes.push(flag.note.trim())
       else if (notRecorded) slot.notRecorded.push({ start: index, end: index + flag.quote.length, reason: flag.reason.trim() })
       else {
         slot.corrections.push({ start: index, before: flag.quote, after: flag.after, category: flag.category,
@@ -347,7 +379,7 @@ function auto(requestPath) {
         slot.reasons.push(flag.reason.trim())
       }
     }
-    mapping.push({ flag: label, decision: uncertain ? 'uncertain' : 'correct', targets: hits.map(({ target }) => target.jsonPointer) })
+    mapping.push({ flag: label, decision: hold ? 'held' : uncertain ? 'uncertain' : 'correct', targets: hits.map(({ target }) => target.jsonPointer) })
   }
   const skippedMechanical = []
   const crossingAgentCorrections = []
@@ -397,6 +429,7 @@ function auto(requestPath) {
     return { ...target, decision, note, corrections }
   })
   if (problems.length) fail(`Source flags need attention before the report can be built:\n${problems.join('\n')}`)
+  if (holdFile) writeFileSync(holdFile, `${JSON.stringify(held, null, 2)}\n`)
   writeJson(output, { ...request.report, reviewedBy: 'import_agent', reviewedAt: new Date().toISOString(), targets })
   const count = (decision) => targets.filter((target) => target.decision === decision).length
   console.log(JSON.stringify({ ok: true, output, targets: targets.length, unchanged: count('unchanged'),
