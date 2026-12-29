@@ -95,3 +95,11 @@
   font-size: inherit;
   white-space: nowrap;
 }
+
+/* 听力那行小字长，小 i 放在「超纲 N 个」后面；同样不撑高这一行。 */
+.paper-browse-dock-vocab-info {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  margin-inline-start: calc(var(--eqb-space-1) - var(--eqb-space-3));
+}

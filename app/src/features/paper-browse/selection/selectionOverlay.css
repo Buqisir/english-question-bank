@@ -685,9 +685,9 @@
 
 /* 词汇显色（vocabMarks.ts，BUB-634；Owner 2026-12-28 改成荧光笔的底，BUB-739）：超纲红、只在 3100 淡黄、熟词生义蓝，一次一类。
  * 字色不变。优先级 -1，点词、跳回和生词本的标记画在它上面。 */
-::highlight(vocab-off) { background-color: var(--eqb-color-mark-off); color: currentcolor; }
-::highlight(vocab-late) { background-color: var(--eqb-color-mark-late); color: currentcolor; }
-::highlight(vocab-sense) { background-color: var(--eqb-color-mark-sense); color: currentcolor; }
+::highlight(vocab-off), ::highlight(transcript-vocab-off) { background-color: var(--eqb-color-mark-off); color: currentcolor; }
+::highlight(vocab-late), ::highlight(transcript-vocab-late) { background-color: var(--eqb-color-mark-late); color: currentcolor; }
+::highlight(vocab-sense), ::highlight(transcript-vocab-sense) { background-color: var(--eqb-color-mark-sense); color: currentcolor; }
 
 /* 亮着的词能单击：只给鼠标底下那一段换成小手。 */
 [data-vocab-hot],
@@ -699,7 +699,8 @@
 @media print {
   ::highlight(otter-focus), ::highlight(otter-focus-fade-1), ::highlight(otter-focus-fade-2),
   ::highlight(otter-focus-fade-3), ::highlight(otter-lookup), ::highlight(notebook-mark), ::highlight(reading-card),
-  ::highlight(vocab-off), ::highlight(vocab-late), ::highlight(vocab-sense) {
+  ::highlight(vocab-off), ::highlight(vocab-late), ::highlight(vocab-sense),
+  ::highlight(transcript-vocab-off), ::highlight(transcript-vocab-late), ::highlight(transcript-vocab-sense) {
     background-color: transparent;
     color: currentcolor;
     text-decoration: none;

@@ -489,6 +489,14 @@ export type VocabReportPassage = {
   /** 每道阅读题四个选项各几个词。 */
   questions?: { number: number | null; lengths: number[] }[]
 }
+/** 听力的标色（BUB-776）：不进 passages，整卷的数和真题比较都不算它。没判完时只有 status。 */
+export type ListeningVocabReport = {
+  status: VocabReportStatus
+  blocks: ({ groupId: string; question: number | null; option?: string } | { groupId: string; segmentId: string; sentenceId: string })[]
+  /** 只有上色的词。 */
+  tokens: VocabReportPassage['tokens']
+  senses: VocabReportPassage['senses']
+}
 export type PaperVocabReport = {
   paperId: string
   versionName: string
@@ -496,6 +504,8 @@ export type PaperVocabReport = {
   shortTitle?: string | null
   paper: { status: VocabReportStatus; stat: VocabReportStat }
   passages: VocabReportPassage[]
+  /** 没有听力的卷不给。 */
+  listening?: ListeningVocabReport
   /** 没有同类真题可比时为 null。 */
   compare: VocabReportCompare | null
 }

@@ -77,7 +77,8 @@ export function DockVocabulary({ counts, lit, kind, onLit }: {
     fold.addEventListener('transitionend', done)
     return () => fold.removeEventListener('transitionend', done)
   }, [gliding])
-  const { off, late, sense, among, basis } = counts
+  const { off, late, sense, among, basis, where } = counts
+  const info = <OffWordsInfo basis={basis} placement="bottom-end" />
   return (
     <>
       <Button tone="quiet" size="md" selected={on} aria-pressed={on} aria-controls={foldId}
@@ -96,13 +97,15 @@ export function DockVocabulary({ counts, lit, kind, onLit }: {
             {kind === 'off' ? (
               <p key="off">
                 <span data-mark="off">超纲 {off} 个</span>
-                <small>{among ?? '怎么数的'}<OffWordsInfo basis={basis} placement="bottom-end" /></small>
+                {where?.off
+                  ? <><span className="paper-browse-dock-vocab-info">{info}</span><small>{where.off}</small></>
+                  : <small>{among ?? '怎么数的'}{info}</small>}
                 <span data-mark="late">3100 词 {late} 个</span>
               </p>
             ) : (
               <p key="sense">
                 <span data-mark="sense">熟词生义 {sense} 个</span>
-                <small>点词看这里的意思</small>
+                <small>{where?.sense || '点词看这里的意思'}</small>
               </p>
             )}
           </div>

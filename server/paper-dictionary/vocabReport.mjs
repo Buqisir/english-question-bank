@@ -26,7 +26,7 @@ export const VOCAB_REPORT_DATA_DIR = path.join('server', 'paper-dictionary', 'ot
 export const VOCAB_CLASSES = Object.freeze(['junior', 'senior', 'derived', 'explained', 'off', 'pending'])
 /** 待核的词超过计入词的这么多，就不给看比例和标色（指导验收线程 12-23 定，可改）。 */
 export const PENDING_LIMIT = 0.02
-// 报告里的篇：四篇阅读、七选五、完形、语法填空、读后续写。应用文、短文改错和听力不算。
+// 报告里的篇：四篇阅读、七选五、完形、语法填空、读后续写。应用文、短文改错不算；听力单独一项（listeningSteps），不进这里。
 const FAMILY_ORDER = ['reading-a', 'reading-b', 'reading-c', 'reading-d', 'seven-choices', 'cloze', 'grammar-fill', 'writing-continuation']
 export const reportFamilyOf = groupId => {
   // 旧写法 reading.a、language.cloze、reading.seven-choices 也认。
@@ -594,13 +594,45 @@ export function createVocabReports({ rootDir, tables = null, reference = null, n
     const senseRows = passages.size ? yield* readSenseRows(db, paperId, passages) : new Map()
     const result = yield* reportSteps({ paperId, passages, senseRows, lexicon, tables: loaded, textbook: textbook.map, junior, shape: paperShape(db, paperId) })
     const { shape, ...body } = result
+    const listening = yield* listeningSteps(db, { paperId, lexicon, tables: loaded, textbook: textbook.map, junior })
     const report = { schema: VOCAB_REPORT_SCHEMA, rulesVersion: loaded.version, paperId, versionName: paper.version_name, shortTitle: paper.short_title ?? paper.title ?? null, ...body,
-      compare: compare(paperId, measuredReport(result)), ...(shape ? { shape } : {}) }
+      compare: compare(paperId, measuredReport(result)), ...(shape ? { shape } : {}), ...(listening ? { listening } : {}) }
     cache.set(key, report)
     while (cache.size > REPORT_CACHE) cache.delete(cache.keys().next().value)
     return report
   }
 }
+
+/** 听力在 passages.json 里的键：卷号:listening，一份卷的两节合成一篇。 */
+export const LISTENING_FAMILY = 'listening'
+/** 听力要判的正文：题干、选项、录音稿，按底座的次序。判词的稿子和这里取同一份，指纹才对得上。 */
+export const listeningBlocks = (db, paperId) => db.prepare(`SELECT block_key, ordinal, group_id, question_id, option_label, block_kind, paragraph_id, source_sentence_id, text, block_hash FROM block
+  WHERE paper_id = ? AND group_type LIKE 'listening%' AND block_kind IN ('stem', 'question', 'option', 'transcript') ORDER BY ordinal`).all(paperId)
+
+/**
+ * 听力的标色（BUB-776）：题干、选项和录音稿。单独一项，不进 passages：整卷的个数、占比、句长，和真题比的数，报告页的篇目都不算它。
+ * 归类和别的篇走同一段代码；专名也只在听力里认，不改别的篇。没判完的只给 status，页面不出开关。
+ */
+function* listeningSteps(db, { paperId, lexicon, tables, textbook, junior }) {
+  const blocks = listeningBlocks(db, paperId)
+  if (!blocks.length) return null
+  yield
+  const passages = new Map([[LISTENING_FAMILY, { groupId: LISTENING_FAMILY, family: LISTENING_FAMILY, blocks }]])
+  const judged = tables.passages[`${paperId}:${LISTENING_FAMILY}`]
+  const senseRows = judged ? yield* readSenseRows(db, paperId, passages, { listening: true }) : new Map()
+  const { passages: [{ status, tokens, senses }] } = yield* reportSteps({ paperId, passages, senseRows, lexicon, tables, textbook, junior })
+  if (!judged || status !== 'ready') return { status: status === 'none' ? 'none' : 'partial', blocks: [], tokens: [], senses: [] }
+  return {
+    status,
+    blocks: blocks.map(block => block.block_kind === 'transcript'
+      ? { groupId: block.group_id, segmentId: block.paragraph_id, sentenceId: block.source_sentence_id }
+      : { groupId: block.group_id, question: questionNumber(block.question_id), ...(block.block_kind === 'option' ? { option: block.option_label } : {}) }),
+    tokens: tokens.filter(token => token.colour),
+    senses,
+  }
+}
+// 题号取题目编号里最后一串数字（question:paper-…:21、question-…-21）。
+const questionNumber = id => Number(String(id ?? '').split('#')[0].match(/\d+/gu)?.at(-1)) || null
 
 // 正文段落（block_kind = 'paragraph'）；阅读、七选五另取选项和题干各几个词。完形选项、语法填空答案不读。
 function readPassages(db, paperId) {
@@ -619,8 +651,7 @@ function readPassages(db, paperId) {
     const words = choiceWords(row.text)
     if (row.block_kind === 'stem' || row.block_kind === 'question') { passage.stemWords = (passage.stemWords ?? 0) + words; continue }
     passage.choices ??= new Map()
-    // 题号取题目编号里最后一串数字（question:paper-…:21、question-…-21）。
-    const question = row.block_kind === 'bank' ? null : Number(String(row.question_id ?? '').split('#')[0].match(/\d+/gu)?.at(-1)) || null
+    const question = row.block_kind === 'bank' ? null : questionNumber(row.question_id)
     if (!passage.choices.has(question)) passage.choices.set(question, [])
     passage.choices.get(question).push(words)
   }
@@ -634,16 +665,17 @@ const paperShape = (db, paperId) => {
   return extra.length ? `reading-a-to-${extra.at(-1)}` : null
 }
 
-/** 正文段落里单词词条的行，按块分。role 只认 passage：万一答案词形挂到正文块上也不读。 */
-function* readSenseRows(db, paperId, passages) {
+/** 正文段落里单词词条的行，按块分。role 只认 passage：万一答案词形挂到正文块上也不读。听力连题干、选项一起读。 */
+function* readSenseRows(db, paperId, passages, { listening = false } = {}) {
   const skipped = new Set(db.prepare('SELECT entry_id FROM sense_skip_entry').all().map(row => row.entry_id))
-  const parts = judgedPhraseParts(db, paperId, { role: 'passage' })
+  const parts = judgedPhraseParts(db, paperId, { role: listening ? null : 'passage' })
   yield
   const rows = new Map()
   const query = db.prepare(`SELECT o.sentence, o.sentence_start, o.start_cp, o.end_cp, o.entry_id, o.sense_id, o.ambiguous, e.kind
     FROM occurrence o JOIN entry e ON e.entry_id = o.entry_id
-    WHERE o.paper_id = ? AND o.ordinal = ? AND o.block_key = ? AND o.role = 'passage'`)
-  const ordinals = new Map(db.prepare("SELECT block_key, ordinal FROM block WHERE paper_id = ? AND block_kind = 'paragraph'").all(paperId).map(row => [row.block_key, row.ordinal]))
+    WHERE o.paper_id = ? AND o.ordinal = ? AND o.block_key = ? AND o.role ${listening ? "<> 'answer'" : "= 'passage'"}`)
+  const ordinals = new Map(listening ? [...passages.values()].flatMap(({ blocks }) => blocks.map(row => [row.block_key, row.ordinal]))
+    : db.prepare("SELECT block_key, ordinal FROM block WHERE paper_id = ? AND block_kind = 'paragraph'").all(paperId).map(row => [row.block_key, row.ordinal]))
   for (const { blocks } of passages.values()) {
     for (const { block_key: blockKey } of blocks) {
       rows.set(blockKey, query.all(paperId, ordinals.get(blockKey), blockKey).filter(row => row.kind !== 'phrase').map(row => ({
@@ -786,8 +818,9 @@ export function* reportSteps({ paperId, passages, senseRows, lexicon, tables, te
 
 /** 主线程补中文释义：glossOf(senseId) 从已载好的词典取。不改 worker 给的对象。 */
 export function withSenseGlosses(report, glossOf) {
-  return { ...report, passages: report.passages.map(passage => ({ ...passage, senses: passage.senses.map(({ taughtFrom, ...sense }) => ({
+  const withGlosses = passage => ({ ...passage, senses: passage.senses.map(({ taughtFrom, ...sense }) => ({
     ...sense, here: glossOf(sense.senseId) ?? null,
     taught: taughtFrom ? [...new Set(taughtFrom.map(id => firstGloss(glossOf(id))).filter(Boolean))].join('；') || null : sense.taught ?? null,
-  })) })) }
+  })) })
+  return { ...report, passages: report.passages.map(withGlosses), ...(report.listening ? { listening: withGlosses(report.listening) } : {}) }
 }

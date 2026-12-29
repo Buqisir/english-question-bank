@@ -359,8 +359,34 @@ export function blockWordLocator(source) {
       if (!blocks.has(piece.id)) blocks.set(piece.id, { streamId: stream.streamId, piece, text: null, words: new Map() })
     }
   }
-  return ({ paragraphId, word, nth }) => {
-    const block = blocks.get(paragraphId)
+  const locate = wordFinder(blocks)
+  return ({ paragraphId, word, nth }) => locate(paragraphId, word, nth)
+}
+
+/**
+ * 听力的题干、选项里的一处（BUB-776）：按题组、题号、选项字母认块；两边的题目编号写法不同（question:listening:6、question:paper-…:6），题号一样。
+ * 用法同 blockWordLocator。
+ */
+export function questionWordLocator(source) {
+  const keyOf = (groupId, question, option) => `${groupId} ${question} ${option ?? ''}`
+  const blocks = new Map()
+  for (const stream of source.streams) for (const leaf of stream.leaves) {
+    if (leaf.kind !== 'question-stem' && leaf.kind !== 'option') continue
+    const [, question, option] = /(\d+)(?::([A-Z]))?$/u.exec(leaf.id) ?? []
+    if (!question || (leaf.kind === 'option') !== Boolean(option)) continue
+    blocks.set(keyOf(stream.groupId, Number(question), option), { streamId: stream.streamId, piece: wholeLeaf(stream.text, leaf), text: null, words: new Map() })
+  }
+  const locate = wordFinder(blocks)
+  return ({ groupId, question, option, word, nth }) => locate(keyOf(groupId, question, option), word, nth)
+}
+
+/** 一段原样的文字里第 nth 个（从 0 起）这样写的词，UTF-16 [起, 止)；没有是 null。 */
+export const nthWordRange = (text, word, nth) => wordRanges(searchable(text), word)[nth] ?? null
+
+// blocks：编号 → { streamId, piece, text: null, words: new Map() }；切词的结果记在里面。
+function wordFinder(blocks) {
+  return (id, word, nth) => {
+    const block = blocks.get(id)
     if (!block) return null
     block.text ??= searchable(block.piece.text)
     if (!block.words.has(word)) block.words.set(word, wordRanges(block.text, word))

@@ -208,6 +208,7 @@ import { LectureOtterBoard } from './LectureOtterBoard.tsx'
 import { LecturePanelHead } from './LecturePanelHead.tsx'
 import { lectureReadiness, type LectureReadiness } from './lectureReadiness.ts'
 import { DockPlace, DockVocabulary } from './DockVocabulary.tsx'
+import { transcriptVocabSpots, type TranscriptVocab } from './listeningVocab.ts'
 import { dockVocabCounts, vocabMenuItems } from './dockVocab.ts'
 import { usePaperMarks } from './usePaperMarks.ts'
 import { writingTaskTypeForSurface } from './writingTaskType.ts'
@@ -853,6 +854,9 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     })
   }, [paperId, reviewRevision, version, vocabReportKey])
   const currentVocabReport = vocabReport?.key === vocabReportKey ? vocabReport.data : undefined
+  const listeningReport = currentVocabReport?.listening
+  const transcriptVocab = useMemo<TranscriptVocab | undefined>(() => (listeningReport?.status === 'ready'
+    ? { lit: paperMarks.painted, paperId, spotsOf: segmentId => transcriptVocabSpots(listeningReport, segmentId) } : undefined), [listeningReport, paperId, paperMarks.painted])
   const paperReady = Boolean(canonicalConsumption)
   useEffect(() => {
     if (!paperReady) return undefined
@@ -1223,8 +1227,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     if (!lectureOpen || dictionaryOpen || readingCards.cardOpen) return
     function onKeyDown(event: KeyboardEvent): void {
       if (event.key !== 'Escape' || event.defaultPrevented) return
-      // 栏头的菜单、顶栏的 PDF 面板开着：这一下 Esc 先关它们（它们也听 document，注册得晚、后收到，所以这里让一步）。
-      if (document.querySelector('.eqb-menu, .eqb-popover')) return
+      // 栏头的菜单、顶栏的 PDF 面板、录音稿里点出来的词卡开着：这一下 Esc 先关它们（它们也听 document，注册得晚、后收到，所以这里让一步）。
+      if (document.querySelector('.eqb-menu, .eqb-popover, .paper-selection-overlay, .otter-sheet')) return
       // 投屏时 Esc 先退投屏、讲评留着；再按一次才关讲评。
       if (projectorActive) {
         setProjector(false)
@@ -2905,6 +2909,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
         answerHidden={projectorActive ? answerHidden : undefined}
         onRevealAnswer={(questionId) => setAnswerRevealed(questionId, true)}
         longSentences={paperSelection.transcriptLongSentences}
+        vocab={transcriptVocab}
+        groupId={groupId}
         longSwitch={lectureSheet ? longSwitch(transcriptLongCount(groupId), true) : undefined}
       />
       return readiness === 'none'

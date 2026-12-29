@@ -15,6 +15,10 @@ type BlockWordSource = { streams: readonly { streamId: string; text: string; lea
 type BlockWordTarget = { paragraphId: string; word: string; nth: number | null }
 export function blockWordLocator(source: BlockWordSource): (target: BlockWordTarget) => { streamId: string; start: number; end: number } | null
 export function locateBlockWord(source: BlockWordSource, target: BlockWordTarget): { streamId: string; start: number; end: number } | null
+/** groupId 一样、题号一样、选项字母一样就是同一块。 */
+export function questionWordLocator(source: { streams: readonly { streamId: string; groupId?: string | null; text: string; leaves: Array<LeafSource & { kind: string }> }[] }):
+  (target: { groupId: string; question: number | null; option?: string; word: string; nth: number | null }) => { streamId: string; start: number; end: number } | null
+export function nthWordRange(text: string, word: string, nth: number): [number, number] | null
 export function locateFocusWord(
   source: { streams: readonly { streamId: string; text: string; leaves: Array<LeafSource & { kind: string }> }[] },
   target: FocusWordTarget,

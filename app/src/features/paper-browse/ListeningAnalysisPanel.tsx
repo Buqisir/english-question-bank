@@ -5,11 +5,13 @@ import { ListeningSentenceFollow, scrollListeningTarget } from './ListeningSente
 import { QuestionMark } from '../paper-intelligence/QuestionMark'
 import { questionMarkRuns } from '../../../../shared/analysis/questionMarks.mjs'
 import type { TranscriptLongSentences } from './long-sentences/TranscriptLongSentence.tsx'
+import type { TranscriptVocab } from './listeningVocab.ts'
+import { TranscriptVocabMarks } from './TranscriptVocabMarks.tsx'
 import { evidenceMarkOptions, findQuoteStart, listeningEvidenceMarks, spokenWords } from './listeningEvidence'
 import { FoldSection } from '../../shared-ui/FoldSection.tsx'
 
 export function ListeningAnalysisPanel({ title, answers, analysis, groupQuestionIds, activeQuestionId, segments,
-  segmentAudio, playback, onActivate, onReturnToPlayback, fontError, unavailable, answerHidden, onRevealAnswer, longSentences, longSwitch }: {
+  segmentAudio, playback, onActivate, onReturnToPlayback, fontError, unavailable, answerHidden, onRevealAnswer, longSentences, longSwitch, vocab, groupId }: {
   title: string
   answers: string | null
   analysis?: ListeningAnalysisV1
@@ -27,6 +29,9 @@ export function ListeningAnalysisPanel({ title, answers, analysis, groupQuestion
   onRevealAnswer?: (questionId: string) => void
   longSentences?: TranscriptLongSentences
   longSwitch?: ReactNode
+  /** 词汇显色（BUB-776）。 */
+  vocab?: TranscriptVocab
+  groupId?: string
 }) {
   const answersId = useId()
   const [openAnswerSection, setOpenAnswerSection] = useState<string | null>(null)
@@ -59,7 +64,7 @@ export function ListeningAnalysisPanel({ title, answers, analysis, groupQuestion
     </header>}
     {onReturnToPlayback && playback?.segmentId && playback.segmentId !== segmentId
       && <button type="button" className="listening-quiet-control" onClick={onReturnToPlayback}>回到当前句</button>}
-    {material && analysis ? <ListeningMaterial key={material.segmentId} {...{ material, analysis, allowed, heading, audio, onActivate, answerHidden, onRevealAnswer, longSentences, longSwitch }} />
+    {material && analysis ? <ListeningMaterial key={material.segmentId} {...{ material, analysis, allowed, heading, audio, onActivate, answerHidden, onRevealAnswer, longSentences, longSwitch, vocab, groupId }} />
       : <>
         {heading && <h5>{heading}</h5>}
         {audio && <ListeningTransport audio={audio} onActivate={onActivate} />}
@@ -68,7 +73,7 @@ export function ListeningAnalysisPanel({ title, answers, analysis, groupQuestion
   </div>
 }
 
-function ListeningMaterial({ material, analysis, allowed, heading, audio, onActivate, answerHidden, onRevealAnswer, longSentences, longSwitch }: {
+function ListeningMaterial({ material, analysis, allowed, heading, audio, onActivate, answerHidden, onRevealAnswer, longSentences, longSwitch, vocab, groupId }: {
   material: ListeningMaterialAnalysis
   analysis: ListeningAnalysisV1
   allowed: Set<string>
@@ -79,6 +84,8 @@ function ListeningMaterial({ material, analysis, allowed, heading, audio, onActi
   onRevealAnswer?: (questionId: string) => void
   longSentences?: TranscriptLongSentences
   longSwitch?: ReactNode
+  vocab?: TranscriptVocab
+  groupId?: string
 }) {
   const [questionJump, setQuestionJump] = useState<{ number: number } | null>(null)
   const [reviewedSentence, setReviewedSentence] = useState<{ index: number } | null>(null)
@@ -114,6 +121,7 @@ function ListeningMaterial({ material, analysis, allowed, heading, audio, onActi
     </header>
     <ListeningSentenceFollow sentences={material.sentences} marks={sentenceMarks} audio={audio} onActivate={onActivate}
       onQuestion={(number) => setQuestionJump({ number })} reviewedSentence={reviewedSentence} longSentences={longSentences} longSwitch={longSwitch}
+      renderLookup={vocab && !transcriptCollapsed ? host => <TranscriptVocabMarks hostRef={host} sentences={material.sentences ?? []} vocab={vocab} segmentId={material.segmentId} groupId={groupId} /> : undefined}
       transcriptCollapsed={transcriptCollapsed} onShowTranscript={() => setTranscriptOpen(true)}>
       {!material.sentences?.length && transcriptCollapsed && <section className="listening-transcript listening-transcript-plain">
         <h6>录音稿</h6>

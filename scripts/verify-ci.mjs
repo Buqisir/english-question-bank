@@ -560,6 +560,7 @@ const registry = {
   'scripts/verify-reading-cards.mjs',
   'scripts/verify-long-sentences.mjs',
   'scripts/verify-sentence-wishes.mjs',
+  'scripts/verify-listening-vocab.mjs',
   'scripts/verify-sentence-analysis-contract.mjs',
   'scripts/verify-sentence-analysis-server.mjs',
   'scripts/verify-sentence-analysis-interaction.mjs',

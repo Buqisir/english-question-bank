@@ -436,7 +436,7 @@ export function ListeningSentenceFollow({ sentences = noSentences, marks, audio,
           const previous = sentences[index - 1]
           const speakerChange = previous?.speaker !== sentence.speaker
           const long = !precision && longSentences?.marksShown && !transcriptCollapsed ? longOf[index] : null
-          return <div key={sentence.id} className="listening-follow-line"
+          return <div key={sentence.id} className="listening-follow-line" data-sentence-id={sentence.id}
             data-speaker-change={previous && speakerChange ? true : undefined}
             data-speaker-long={speakerChange && (sentence.speaker?.length ?? 0) > 2 ? true : undefined}
             data-distance={current < 0 ? undefined : Math.min(4, Math.abs(index - current))}

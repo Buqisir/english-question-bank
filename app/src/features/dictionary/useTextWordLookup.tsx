@@ -12,6 +12,7 @@ import { createPortal } from 'react-dom'
 import { wordAtSelection, type WordToken } from '../../../../shared/paper-dictionary/wordToken.mjs'
 import { fetchNameNear, fetchOtterEntry, searchOtterEntry, type OtterEntry, type OtterEntryLink, type OtterNameMark } from '../../services/paperDictionary'
 import { ApiError } from '../../services/httpClient'
+import { liftAboveSheet } from '../paper-browse/reading-cards/cardAnchor.ts'
 import { paintLookupWord } from '../paper-browse/selection/focusWord'
 import { SelectionOverlay } from '../paper-browse/selection/SelectionOverlay'
 import { DictionaryEntry } from './DictionaryEntry'
@@ -33,6 +34,9 @@ const narrowSnapshot = () => window.matchMedia(SHEET_QUERY).matches
 
 const IGNORE = 'button, a, input, textarea, select, [contenteditable="true"], .otter-sheet, .paper-selection-overlay'
 
+/** 亮着颜色的词（讲评栏录音稿的词汇显色，BUB-776）：点一下就查，词卡里带上它的那句话和本文义。 */
+export type LitWord = { range: Range; verdict: { line: string | null; senseId?: string; off?: true } }
+
 type Lookup = {
   word: string
   token: WordToken
@@ -46,6 +50,7 @@ type Lookup = {
   /** 这里判过的短语（BUB-765）：主行先给它。 */
   phrase: { headword: string; glossZh: string; href: string } | null
   alternatives: OtterEntryLink[]
+  verdict: LitWord['verdict'] | null
 }
 
 // 名字标记、判过的短语和词条一起取；词条先到时最多再等这么久，过了就当普通词出卡（不先出 full 再换成 Fuller）。
@@ -56,11 +61,13 @@ function wordHref(entryId: string, senseId?: string) {
   return `?${new URLSearchParams({ view: 'word', w: entryId, ...(senseId ? { wordSense: senseId } : {}) })}`
 }
 
-export function useTextWordLookup({ hostRef, enabled: wanted = true, source }: {
+export function useTextWordLookup({ hostRef, enabled: wanted = true, source, litAt }: {
   hostRef: RefObject<HTMLElement | null>
   enabled?: boolean
   /** 这段原文是哪份卷哪个题组的录音稿。 */
   source?: { paperId: string; groupId: string }
+  /** 这一点上亮着颜色的词。点中了只查词，不再播放那一句。 */
+  litAt?: (target: Element, x: number, y: number) => LitWord | null
 }): ReactNode {
   // 词典接口要登录：分享页（不在登录门里，没有登录租约）不查，免得学生每选一个词都弹报错。
   const lease = useAuthLease()
@@ -79,13 +86,13 @@ export function useTextWordLookup({ hostRef, enabled: wanted = true, source }: {
   }, [])
 
   const { paperId, groupId } = source ?? {}
-  const run = useCallback(async (token: WordToken, extend: Lookup['extend'], range: Range, anchor: Lookup['anchor']) => {
+  const run = useCallback(async (token: WordToken, extend: Lookup['extend'], range: Range, anchor: Lookup['anchor'], verdict: Lookup['verdict'] = null) => {
     const { surface: word, abbreviation } = token
     abortRef.current?.abort()
     const controller = new AbortController()
     abortRef.current = controller
     setSnap('peek')
-    setLookup({ word, token, extend, range, anchor, status: 'loading', entry: null, nameMark: null, phrase: null, alternatives: [] })
+    setLookup({ word, token, extend, range, anchor, status: 'loading', entry: null, nameMark: null, phrase: null, alternatives: [], verdict })
     const around = textAround(range)
     const naming = paperId && groupId ? fetchNameNear({ paperId, groupId, word,
       before: around.text.slice(0, around.start - extend.before).slice(-NAME_CONTEXT),
@@ -97,7 +104,7 @@ export function useTextWordLookup({ hostRef, enabled: wanted = true, source }: {
       }).catch(() => null) : null
     try {
       // 缩写（10 am、LED）按表给词条，表里没有词条的看拆词卡；不按字母去查（am → be）。
-      const found = !abbreviation ? await searchOtterEntry(word, controller.signal)
+      const found = verdict?.senseId ? { entryId: verdict.senseId.split('#')[0], alternatives: [] } : !abbreviation ? await searchOtterEntry(word, controller.signal)
         : abbreviation.entryId ? { entryId: abbreviation.entryId, alternatives: [] } : null
       const entry = found ? await fetchOtterEntry(found.entryId, controller.signal) : null
       const near = entry && naming
@@ -152,6 +159,26 @@ export function useTextWordLookup({ hostRef, enabled: wanted = true, source }: {
     }
   }, [enabled, hostRef, run])
 
+  // 亮着颜色的词：单击就查。在捕获阶段拦下，同一下不再播放那一句；键盘按的不算点词。
+  useEffect(() => {
+    const host = hostRef.current
+    if (!enabled || !litAt || !host) return undefined
+    const onClick = (event: MouseEvent) => {
+      if (event.detail < 1 || event.shiftKey || event.ctrlKey || event.metaKey || event.altKey || !(event.target instanceof Element)) return
+      const lit = litAt(event.target, event.clientX, event.clientY)
+      if (!lit) return
+      event.preventDefault()
+      event.stopPropagation()
+      if (event.detail > 1) return
+      const range = lit.range.cloneRange()
+      const around = textAround(range)
+      const word = wordAtSelection(around.text, around.start, around.end)
+      if (word) void run(word, { before: around.start - word.start, after: word.end - around.end }, range, { x: event.clientX, y: event.clientY }, lit.verdict)
+    }
+    host.addEventListener('click', onClick, true)
+    return () => host.removeEventListener('click', onClick, true)
+  }, [enabled, hostRef, litAt, run])
+
   // 点别处、Esc 收起；选区清掉也收（手机上点空白就是这样）。
   useEffect(() => {
     if (!lookup) return undefined
@@ -182,7 +209,11 @@ export function useTextWordLookup({ hostRef, enabled: wanted = true, source }: {
 
   useEffect(() => () => abortRef.current?.abort(), [])
 
-  const { range, extend, word } = lookup ?? {}
+  const { range, extend, word, status } = lookup ?? {}
+  // 手机上点到靠下的词：原文往上让，词露在词卡上面。查到以后卡会变高，再让一次。
+  useEffect(() => {
+    if (narrow && range && status) liftAboveSheet(range, document.querySelector<HTMLElement>('.otter-sheet'))
+  }, [narrow, range, status])
   useEffect(() => (range && extend && word && paintLookupWord(range, extend.before, extend.after, word)) || undefined, [range, extend, word])
 
   if (!lookup || typeof document === 'undefined') return null
@@ -191,14 +222,14 @@ export function useTextWordLookup({ hostRef, enabled: wanted = true, source }: {
   const openText = nameOnly && entry ? <>看 <span lang="en">{entry.headword}</span> 的词条</> : '完整词条'
   const quick = (
     <DictionaryEntry
-      density="quick" entry={entry} leadSenseId={lookup.token.abbreviation?.senseId} nameMark={nameMark} leadPhrase={lookup.phrase && { ...lookup.phrase, newTab: true }} onClose={close}
+      density="quick" entry={entry} verdict={lookup.verdict} senseId={lookup.verdict?.senseId} leadSenseId={lookup.token.abbreviation?.senseId} nameMark={nameMark} leadPhrase={lookup.phrase && { ...lookup.phrase, newTab: true }} onClose={close}
       surface={lookup.word}
       before={precedingWordOf(lookup.range)}
       alternatives={lookup.alternatives}
       pending={lookup.status === 'loading'}
       notice={<>
         {lookup.status === 'not-found' && <WordBreakdown word={lookup.word} density="quick" context={breakdownContextOf(lookup.range)} notFound={<Notice kind="info">{notFoundText(lookup.range)}</Notice>} />}
-        {(lookup.status === 'error' || lookup.status === 'warming') && <Notice kind="error" action={{ label: '重试', onClick: () => { void run(lookup.token, lookup.extend, lookup.range, lookup.anchor) } }}>{lookup.status === 'warming' ? '词典正在加载，请稍后再试' : '没查到，网络不太稳'}</Notice>}
+        {(lookup.status === 'error' || lookup.status === 'warming') && <Notice kind="error" action={{ label: '重试', onClick: () => { void run(lookup.token, lookup.extend, lookup.range, lookup.anchor, lookup.verdict) } }}>{lookup.status === 'warming' ? '词典正在加载，请稍后再试' : '没查到，网络不太稳'}</Notice>}
       </>}
       actions={entry ? (narrow
         ? nameOnly && snap !== 'peek' ? null : <Button size="sm" tone="strong" onClick={() => setSnap('full')}>{openText}</Button>
@@ -211,7 +242,7 @@ export function useTextWordLookup({ hostRef, enabled: wanted = true, source }: {
     return createPortal(
       <DockedSheet label="查词" snap={snap} onSnapChange={setSnap} className="otter-sheet"
         hints={{ peek: '', half: '', full: '' }} peek={quick}>
-        {entry ? <DictionaryEntry density="full" headless={!nameOnly} entry={entry} leadSenseId={lookup.token.abbreviation?.senseId} nameMark={nameMark} surface={lookup.word} /> : null}
+        {entry ? <DictionaryEntry density="full" headless={!nameOnly} entry={entry} verdict={lookup.verdict} senseId={lookup.verdict?.senseId} leadSenseId={lookup.token.abbreviation?.senseId} nameMark={nameMark} surface={lookup.word} /> : null}
       </DockedSheet>,
       document.body,
     )

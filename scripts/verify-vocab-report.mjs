@@ -33,7 +33,7 @@ import { reportTexts, vocabGaps } from '../server/paper-dictionary/vocabGaps.mjs
 import { indexSentences } from '../shared/paper-selection/indexSentences.mjs'
 import { VOCAB_REFERENCE_FILE, measuredReport, placeInRange, selectReference, vocabReference } from '../server/paper-dictionary/vocabReference.mjs'
 import { PENDING_LIMIT, VOCAB_CLASSES, VOCAB_REPORT_DATA_DIR, classifyPassage, countOffWords, createVocabReports, glossItems, passageTextSha, percentages, readJuniorGlosses, wordForm,
-  offSyllabusLabel, onSyllabus, preloadVocabTableSteps, readVocabReportTables, reportFamilyOf, sentenceSha, sharedVocabTables, vocabLexicon, vocabReportTables, withSenseGlosses } from '../server/paper-dictionary/vocabReport.mjs'
+  LISTENING_FAMILY, listeningBlocks, offSyllabusLabel, onSyllabus, preloadVocabTableSteps, readVocabReportTables, reportFamilyOf, sentenceSha, sharedVocabTables, vocabLexicon, vocabReportTables, withSenseGlosses } from '../server/paper-dictionary/vocabReport.mjs'
 
 const rootDir = path.resolve(import.meta.dirname, '..')
 // 词形表里查不到、但当基础词没错的：according（课标收 according to）、physical（physics 同族，课标收 physical education）、headline（head + line）、Oscar（专名）。
@@ -127,7 +127,7 @@ try {
   const FIELDS = new Set(['textSha', 'names', 'noted', 'glossed', 'defined', 'asked', 'pinyin', 'at'])
   const short = (text, words) => text.length <= 80 && text.trim().split(/\s+/u).length <= words
   for (const [key, item] of Object.entries(files.passages.passages)) {
-    assert(/^paper-[a-z0-9-]+:[a-z-]+$/u.test(key) && reportFamilyOf(key) && Object.keys(item).every(field => FIELDS.has(field)), key)
+    assert(/^paper-[a-z0-9-]+:[a-z-]+$/u.test(key) && (key.endsWith(`:${LISTENING_FAMILY}`) || reportFamilyOf(key)) && Object.keys(item).every(field => FIELDS.has(field)), key)
     assert(SHA.test(item.textSha), key)
     for (const name of item.names ?? []) assert(short(name, 12), `${key} 的专名太长，像句子：${name}`)
     for (const form of [...item.noted ?? [], ...item.pinyin ?? [], ...Object.keys(item.defined ?? {})]) assert(/^[a-zà-ÿ’-]+$/u.test(form), `${key} ${form}`)
@@ -373,6 +373,38 @@ try {
     }
     assert.equal(Math.round(VOCAB_CLASSES.reduce((sum, name) => sum + item.stat.pct[name], 0) * 10), 1000)
     assert.equal(item.stat.pendingWords, item.tokens.filter(token => token.class === 'pending').length)
+  }
+  // ---- 听力单独一项（BUB-776）：夹具卷没有听力，加几块编的 ----
+  {
+    assert.equal(report.listening, undefined, '没有听力的卷不给这一项')
+    const group = 'group:paper-2025-ii:listening.long-form'
+    const add = db.prepare(`INSERT INTO block (paper_id, block_key, ordinal, group_id, group_type, block_kind, locator, paragraph_id, question_id, option_label, source_sentence_id, text, block_hash)
+      VALUES ('paper-2025-ii', ?, ?, ?, 'listening', ?, 'x', ?, ?, ?, ?, ?, 'sha')`)
+    const rows = [['question', null, 'question:paper-2025-ii:listening:21', null, null, 'What did Zorblat leave on the flimzo?'], ['option', null, 'question:paper-2025-ii:listening:21', 'B', null, 'A small flimzo.'],
+      ['transcript', 'text-6', null, null, 's1', 'Zorblat left it on the flimzo.'], ['transcript', 'text-6', null, null, 's2', 'The flimzo was old, but the flimzo was clean.'], ['answer', null, 'question:paper-2025-ii:listening:21', null, null, 'flimzo']]
+    rows.forEach(([kind, paragraph, question, option, sentence, text], at) => add.run(`heard-${at}`, 9000 + at, group, kind, paragraph, question, option, sentence, text))
+    const partial = { status: 'partial', blocks: [], tokens: [], senses: [] }
+    const { listening: unjudged, ...before } = reportOf(index, 'paper-2025-ii')
+    assert.deepEqual(unjudged, partial, '没判过的卷只说没判完')
+    const { listening: none, ...bareReport } = { ...report, listening: null }
+    assert.deepEqual([none, before], [null, bareReport], '听力不进整卷个数、句长、比较和篇目')
+    const text = rows.slice(0, 4).map(row => row[5]).join('\n')
+    assert.equal(listeningBlocks(db, 'paper-2025-ii').map(row => row.text).join('\n'), text, '题干、选项、录音稿都有，没有答案')
+    const judgedWith = textSha => {
+      const made = vocabReportTables({ ...files, passages: { passages: { ...borrowed, 'paper-2025-ii:listening': { textSha, names: ['Zorblat'] } } } })
+      made.words.set('flimzo', ['off'])
+      return made
+    }
+    const { listening, ...rest } = reportOf(index, 'paper-2025-ii', { tables: judgedWith(passageTextSha(text)) })
+    assert.deepEqual(rest.passages, report.passages, '判了听力，别的篇一字不差')
+    assert.deepEqual([rest.paper, rest.compare], [report.paper, report.compare])
+    assert.equal(listening.status, 'ready')
+    assert.deepEqual(listening.blocks, [{ groupId: group, question: 21 }, { groupId: group, question: 21, option: 'B' }, { groupId: group, segmentId: 'text-6', sentenceId: 's1' }, { groupId: group, segmentId: 'text-6', sentenceId: 's2' }])
+    assert.deepEqual(listening.tokens.map(({ block, word, nth, colour }) => [block, word, nth, colour]), [[0, 'flimzo', 0, 'red'], [1, 'flimzo', 0, 'red'], [2, 'flimzo', 0, 'red'], [3, 'flimzo', 0, 'red'], [3, 'flimzo', 1, 'red']], '只给上色的词，左右都有')
+    db.exec("UPDATE block SET text = 'The vlornik was old.' WHERE block_key = 'heard-3'")
+    assert.deepEqual(reportOf(index, 'paper-2025-ii', { tables: judgedWith(passageTextSha(text)) }).listening, partial, '返修后有了没判过的词，退回没判完')
+    db.exec("DELETE FROM block WHERE block_key LIKE 'heard-%'")
+    console.log('ok 听力单独一项：题干、选项、录音稿都标得到，答案不返回；整卷的数和别的篇一字不差')
   }
   // 最硬的一条：同一份卷不给答案建索引，报告一字不差，所以答案不影响返回的任何内容。
   const blank = build('without-answers.sqlite', { answers: false })

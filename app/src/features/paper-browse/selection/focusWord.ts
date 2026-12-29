@@ -129,6 +129,15 @@ export function paintVocabMarks(marks: readonly VocabMark[], lit: VocabLit, sour
   return () => { for (const clear of clears) clear?.() }
 }
 
+/** 讲评栏录音稿的标色（BUB-776）：和卷面分开存，各画各的，颜色一样。 */
+export function paintTranscriptVocab(spots: readonly { range: Range; colour: NonNullable<VocabMark['colour']> }[]): () => void {
+  const api = registry()
+  if (!api) return () => {}
+  const clears = Object.values(VOCAB_HIGHLIGHTS).flat().map(([name, colour]) =>
+    paintRanges(api, `transcript-${name}`, spots.filter(spot => spot.colour === colour).map(({ range }) => range), -1))
+  return () => { for (const clear of clears) clear() }
+}
+
 /** 这一点上亮着颜色的词；没点中返回 null。只量 target 里的那几个词，不量整卷。 */
 export function litWordAt(lit: VocabLit, target: Element, x: number, y: number): Range | null {
   const highlights = (globalThis.CSS as unknown as { highlights?: { get(name: string): Iterable<Range> | undefined } } | undefined)?.highlights

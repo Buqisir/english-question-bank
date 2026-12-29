@@ -252,13 +252,24 @@ export function mapDomRangeToSegments(
   return segments
 }
 
-/** 卷面 stream 区间 → DOM Range。标一批词用这个：段落元素只查一遍，每段的文字节点只走一遍。卷面改过要重新建。 */
+const rootKey = (kind: string, id: string) => `${kind} ${id}`
+
+/** 卷面 stream 区间 → DOM Range（段落、题干、选项）。标一批词用这个：元素只查一遍，每段的文字节点只走一遍。卷面改过要重新建。 */
 export function domRangeLocator(source: PaperSelectionSourceView, host: Element) {
   const roots = new Map<string, Element>()
   for (const element of host.querySelectorAll('[data-paper-paragraph-id], [data-canonical-block-id]')) {
     if (element.getAttribute('data-canonical-block-kind') === 'table') continue
     const id = element.getAttribute('data-paper-paragraph-id') || element.getAttribute('data-canonical-block-id')
-    if (id && !roots.has(id)) roots.set(id, element)
+    if (id && !roots.has(rootKey('paragraph', id))) roots.set(rootKey('paragraph', id), element)
+  }
+  for (const question of host.querySelectorAll(QUESTION_SELECTOR)) {
+    const id = question.getAttribute('data-paper-question-id')
+    if (!id || roots.has(rootKey('question-stem', id))) continue
+    roots.set(rootKey('question-stem', id), question)
+    for (const optionText of question.querySelectorAll(OPTION_TEXT_SELECTOR)) {
+      const label = optionText.closest('[data-paper-option-label]')?.getAttribute('data-paper-option-label')
+      if (label) roots.set(rootKey('option', `${id}:${label}`), optionText)
+    }
   }
   const texts = new Map<Element, { text: string; nodes: { node: Node; from: number; to: number }[] }>()
   const textsOf = (root: Element) => {
@@ -279,13 +290,16 @@ export function domRangeLocator(source: PaperSelectionSourceView, host: Element)
   return (streamId: string, start: number, end: number): Range | null => {
     const stream = source.streams.find((item) => item.streamId === streamId)
     if (!stream || end <= start) return null
-    const leaf = stream.leaves.find((item) => item.kind === 'paragraph' && item.start <= start && end <= item.end)
-    const root = leaf && roots.get(leaf.id)
+    const leaf = stream.leaves.find((item) => item.start <= start && end <= item.end && roots.has(rootKey(item.kind, item.id)))
+    const root = leaf && roots.get(rootKey(leaf.kind, leaf.id))
     if (!root) return null
     const { text: rootText, nodes } = textsOf(root)
     const leafText = stream.text.slice(leaf.start, leaf.end)
-    const hiddenPrefix = rootText !== leafText && rootText && leafText.endsWith(rootText)
-      ? leafText.length - rootText.length : 0
+    // 题干外面还有题号和选项：先找到题干从哪里开始；卷面上没有原样这段字就不标，免得标到别的字上。
+    const shownFrom = leaf.kind === 'paragraph' ? 0 : rootText.indexOf(leafText)
+    if (shownFrom < 0) return null
+    const hiddenPrefix = shownFrom > 0 ? -shownFrom
+      : rootText !== leafText && rootText && leafText.endsWith(rootText) ? leafText.length - rootText.length : 0
     const localStart = Math.max(0, start - leaf.start - hiddenPrefix)
     const localEnd = end - leaf.start - hiddenPrefix
     if (localEnd <= localStart) return null
