@@ -153,7 +153,8 @@ ASR evidence must match both the sealed base and the candidate. The retained ASR
 window must cover the occurrence in full. Record
 the human listening finding in `reason`. Replay ordinary text edits first.
 Speaker edits preserve the speech verbatim and allow only recognized line-leading
-labels and the adjacent turn separator to change. Use `M: `, `W: ` or `Speaker N: `
+labels and the adjacent turn separator to change. Labels stranded on lines
+of their own above the words (`M:\nW:\nWhat…\nI like…`) go back in front of those lines in the same order. Use `M: `, `W: ` or `Speaker N: `
 with a single ASCII space after the colon and LF line endings. Use one declaration
 per segment.
 

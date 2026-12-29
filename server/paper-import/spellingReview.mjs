@@ -286,6 +286,16 @@ const speakerEditTurnsText = text => text.replace(speakerEditLabel, '$1$2: ')
 // every label stays, in its place, and nothing else may change in the same edit.
 const inlineLabelsBroken = (before, after) => speakerEditTurnsText(
   before.replace(/(?<=[.!?…]["'’”)]?)[ \t]+(?=(?:M|W|Speaker \d+):[ \t]?\S)/gu, '\n')) === after
+// Labels read as a column of their own land on lines above the words (「M:\nW:\nWhat a great city!\nI like it.」, BUB-749):
+// each goes back in front of the line it was printed beside, in order. Every label needs its own unlabelled line.
+const strandedLabel = /^(?:M|W|Speaker \d+):[ \t]*$/u
+function strandedLabelsJoined(text) {
+  const lines = text.split('\n')
+  const count = lines.findIndex(line => !strandedLabel.test(line))
+  const spoken = lines.slice(count, 2 * count)
+  if (count < 1 || spoken.length < count || spoken.some(line => !line.trim() || line.search(listeningEditSpeakerLabels) !== -1)) return text
+  return [...spoken.map((line, index) => `${lines[index].trim()} ${line.trimStart()}`), ...lines.slice(2 * count)].join('\n')
+}
 const hasUnsupportedSpeakerLabels = text => [...text.matchAll(listeningEditSpeakerLabels)]
   .some(([label]) => !/^(?:M|W|Speaker \d+): $/u.test(label))
 const validSpeakerEvidence = evidence => exactKeys(evidence, ['path', 'sha256'])
@@ -559,14 +569,16 @@ function applyListeningEdits(materialization, edits, audio, original, spelling, 
   // Speaker declarations anchor the effective segment after existing text corrections.
   for (const [segment, { before, after }] of speakerEdits) {
     if (before !== segment.text) fail(`listening speaker edit before does not match ${segment.segmentId}`)
-    const beforeTurns = speakerEditTurnsText(before)
+    const joined = strandedLabelsJoined(before)
+    const beforeTurns = speakerEditTurnsText(joined)
     if (after.includes('\r') || speakerEditTurnsText(after) !== after
       || hasUnsupportedSpeakerLabels(beforeTurns) || hasUnsupportedSpeakerLabels(after)) {
       fail('listening speaker edit requires supported labels with a single space after the colon')
     }
     if (after.matchAll(speakerEditLabel).next().value?.index !== 0
-      || beforeTurns === after
-      || speakerEditSpeech(before) !== speakerEditSpeech(after) && !unlabelledBreaksKept(before, after)
+      || beforeTurns === after && joined === before
+      || joined !== before && beforeTurns !== after
+      || speakerEditSpeech(joined) !== speakerEditSpeech(after) && !unlabelledBreaksKept(before, after)
         && !inlineLabelsBroken(before, after)) {
       fail('listening speaker edit must change only speaker labels and their line breaks')
     }
