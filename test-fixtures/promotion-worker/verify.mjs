@@ -1590,6 +1590,66 @@ exec '${spawnSync('/bin/sh', ['-c', 'command -v ps'], { encoding: 'utf8' }).stdo
       await until(async () => { await b.call({ type: 'reconcile' }); return t.rows()[0].state === 'rejected' },
         'the untouched launch is released')
     })
+  // BUB-712: another process (a finalize commit) can hold the review database's write lock for over a second.
+  function lockReview(file) {
+    const db = new DatabaseSync(file, { timeout: 5000 })
+    db.exec('BEGIN IMMEDIATE')
+    return () => { db.exec('ROLLBACK'); db.close() }
+  }
+  await trial('publication completes although another process holds the write lock for a second at every supervisor write',
+    null, null, async t => {
+      const release = `${t.marker}.release`
+      const recorded = role => until(() => t.registered().some(identity => identity.role === role), `${role} slot record`)
+      t.plan({ 'after-job-before-fork': 'gate', 'supervisor-ready': 'gate', 'api-before-ack': 'callback-gate',
+        'supervisor-ack-before-recheck': 'record' })
+      const a = await t.client()
+      const running = a.call(shipMessage)
+      await t.checkpoint('after-job-before-fork', running, { flow: 'publication', transport: 'ipc' })
+      let unlock = lockReview(t.dbPath)
+      try {
+        writeFileSync(release, '')
+        await recorded('supervisor')
+        rmSync(release)
+        await yieldFor(1000)
+        assert.equal(t.rows()[0].supervisor_pid, null, 'the registration is still waiting')
+      } finally { unlock() }
+      await t.checkpoint('supervisor-ready', running, { flow: 'control', transport: 'ipc' })
+      unlock = lockReview(t.dbPath)
+      try {
+        writeFileSync(release, '')
+        await recorded('executor')
+        await yieldFor(1000)
+        assert.equal(t.rows()[0].worker_pid, null, 'the executor registration is still waiting')
+      } finally { unlock() }
+      await t.checkpoint('api-before-ack', running, { flow: 'publication', transport: 'ipc' })
+      unlock = lockReview(t.dbPath)
+      try {
+        writeFileSync(`${t.marker}.callback.release`, '')
+        await t.checkpoint('supervisor-ack-before-recheck', running, { flow: 'control', transport: 'ipc' })
+        await yieldFor(1000)
+        assert.equal(t.slot(t.rows()[0]), 'reserved', 'the acknowledgement is still waiting')
+      } finally { unlock() }
+      const response = await running
+      assert.equal(response.result?.status, 'published', JSON.stringify(response))
+      assert.equal(t.rows().length, 1)
+      assert.equal(t.rows()[0].state, 'completed')
+      assert.equal(t.slot(t.rows()[0]), 'closed')
+    })
+  await trial('a held write lock never delays stopping an executor over its memory limit', 'executor-before-begin', 'rss', async t => {
+    const a = await t.client()
+    const running = a.call(shipMessage)
+    const checkpoint = await t.checkpoint('executor-before-begin', running, { flow: 'control', transport: 'ipc' })
+    const unlock = lockReview(t.dbPath)
+    try {
+      const executor = { bootId: t.rows()[0].owner_boot_id, pid: checkpoint.pid, startId: t.rows()[0].worker_start_id }
+      await until(async () => await matchingReviewProcess(executor) === 'dead', 'executor death under the lock', 4000)
+      assert.notEqual(t.rows()[0].state, 'unknown', 'the reason is still waiting for the lock')
+    } finally { unlock() }
+    assert.equal((await running).code, 'IMPORT_REVIEW_PROMOTION_UNKNOWN')
+    const row = t.rows()[0]
+    assert.equal(row.state, 'unknown')
+    assert.equal(JSON.parse(row.outcome_json).reasonCode, 'WORKER_RSS_LIMIT')
+  }, { EQB_PROMOTION_RSS_MB: '700', EQB_PROMOTION_DEADLINE_MS: '30000' })
   assert.ok(selected.length > 0, 'every fault slice runs at least one trial')
   console.log(`PROMOTION_FAULT_SLICE ${slice ? `${slice.index}/${slice.count}` : 'all'} ran=${selected.length} declared=${declared}`)
 }

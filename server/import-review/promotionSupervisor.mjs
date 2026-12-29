@@ -12,6 +12,19 @@ const inspecting = process.argv[3] === 'inspect'
 // A bounded control-plane wait tolerates a short concurrent API transaction;
 // it stays below the sampling interval. API connections themselves never wait.
 const operations = createPromotionOperationStore({ dbPath: config.reviewDbPath, busyTimeoutMs: 50 })
+// Another process can hold the write lock longer than that (a finalize commit has taken over a second). A durable
+// write of this process then tries again between samples instead of waiting synchronously, for five seconds in all.
+// The first attempt is synchronous, so an uncontended write keeps its place. Each write checks the row's state itself.
+async function whenUnlocked(write) {
+  const until = Date.now() + 5000
+  for (;;) {
+    try { return write() } catch (error) {
+      if (error.code !== 'IMPORT_REVIEW_PROMOTION_BUSY' || Date.now() >= until) throw error
+    }
+    await yieldFor(100)
+  }
+}
+const markUnknown = reason => whenUnlocked(() => operations.unknown(row.id, reason)).catch(() => { /* Fail closed on DB contention. */ })
 let identityMessage, row, executor, phase = 'prepare', terminal = false, failureReason = null
 let deadline, sampler, sampling, pids = [], peakTreeRssBytes = 0, outcome = null
 const observedProcesses = new Map()
@@ -68,25 +81,29 @@ async function finish(reason = null) {
   await sampling
   if (reason) {
     failureReason ||= reason
-    try { operations.unknown(row.id, failureReason) } catch { /* Fail closed on DB contention. */ }
+    // A locked database must not delay stopping an executor over its limits.
+    const marked = markUnknown(failureReason)
     await stopExecutor()
+    await marked
   }
   const group = executor?.pid ? await reviewProcessGroupMembers(executor.pid) : []
   // Normal completion requires exact bounded IPC, clean process exit AND no
   // native descendants. A lingering tree is never a vacant slot.
   if (group.length || await observedStillPresent()) {
     failureReason ||= 'PROCESS_TREE_REMAINS'
-    try { operations.unknown(row.id, failureReason) } catch {}
+    const marked = markUnknown(failureReason)
     await stopExecutor()
+    await marked
   }
   if (inspecting && !failureReason && outcome && !group.length) {
     if (row.expected.intent === 'promote_public') {
       if (JSON.stringify(outcome) === JSON.stringify(publicPromotionOutcome(row))) {
-        try { operations.finishPublicPromotion(row.id, outcome, { inspected: true }) }
+        try { await whenUnlocked(() => operations.finishPublicPromotion(row.id, outcome, { inspected: true })) }
         catch { failureReason = 'RECEIPT_MISMATCH' }
       }
     } else if (outcome.promotion?.promotionId === row.promotion_id && ['published', 'idempotent'].includes(outcome.status)) {
-      operations.finish(row.id, 'completed', outcome, { reconciled: true })
+      try { await whenUnlocked(() => operations.finish(row.id, 'completed', outcome, { reconciled: true })) }
+      catch { failureReason = 'RECEIPT_MISMATCH' }
     }
   }
   const current = operations.get(row.id)
@@ -98,7 +115,7 @@ async function finish(reason = null) {
     metrics: { peakTreeRssBytes, heapLimitMb: config.heapMb, rssLimitMb: config.rssMb, deadlineMs: config.deadlineMs } })
   if (canRelease && process.connected) {
     deadline = setTimeout(() => {
-      try { operations.unknown(row.id, 'API_ACK_LOST') } catch {}
+      void markUnknown('API_ACK_LOST')
       if (process.connected) process.disconnect()
     }, 5000)
   } else if (process.connected) {
@@ -112,8 +129,9 @@ async function fail(reason) {
 }
 process.on('disconnect', () => {
   // Only GO commits the launch. After GO, keep watchdog alive independently of API.
-  if (row && phase !== 'done') {
-    try { operations.unknown(row.id, phase === 'running' || phase === 'ack' ? 'API_IPC_LOST' : 'API_DISCONNECTED_BEFORE_GO') } catch {}
+  // Once the ack has arrived, the acknowledgement being written decides; an unknown between its attempts would undo it.
+  if (row && !['acknowledging', 'done'].includes(phase)) {
+    void markUnknown(phase === 'running' || phase === 'ack' ? 'API_IPC_LOST' : 'API_DISCONNECTED_BEFORE_GO')
   }
   if (phase === 'ack') clearTimeout(deadline)
   if (phase !== 'running' && !terminal && row) void fail('API_DISCONNECTED_BEFORE_GO')
@@ -122,8 +140,9 @@ process.on('message', async message => {
   try {
     if (phase === 'ack' && valid(message, 'ack') && !failureReason) {
       clearTimeout(deadline)
+      phase = 'acknowledging'
       try {
-        operations.acknowledge(row.id, outcome)
+        await whenUnlocked(() => operations.acknowledge(row.id, outcome))
       } finally {
         phase = 'done'
         if (process.connected) process.disconnect()
@@ -140,7 +159,8 @@ process.on('message', async message => {
       phase = 'registering'
       const identity = await reviewProcessIdentity()
       recordPromotionSlotProcess(row.host_slot_token, inspecting ? `supervisor-inspect-${message.nonce}` : 'supervisor', identity)
-      if (!inspecting) operations.registerSupervisor(row.id, message.nonce, identity)
+      if (!inspecting) await whenUnlocked(() => operations.registerSupervisor(row.id, message.nonce, identity))
+      if (terminal) return
       deadline = setTimeout(() => void fail('WORKER_TIMEOUT'), inspecting ? config.deadlineMs : Math.max(1, Date.parse(row.deadline_at) - Date.now()))
       phase = 'launch'
       send('ready')
@@ -164,7 +184,8 @@ process.on('message', async message => {
             if (!identity) return fail('WORKER_EXIT')
             observedProcesses.set(identity.pid, identity)
             recordPromotionSlotProcess(row.host_slot_token, inspecting ? `executor-inspect-${identityMessage.nonce}` : 'executor', identity)
-            if (!inspecting) operations.registerWorker(row.id, identityMessage.nonce, identity)
+            if (!inspecting) await whenUnlocked(() => operations.registerWorker(row.id, identityMessage.nonce, identity))
+            if (terminal) return
             // Watchdog and executor identity are durable before either GO.
             sampler = setInterval(() => {
               if (sampling || terminal) return

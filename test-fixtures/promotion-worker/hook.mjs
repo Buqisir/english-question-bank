@@ -17,8 +17,8 @@ const replacements = {
       "        slot = handoffPromotionSlot(leader.lease, recoverySlot.token, id);\n        await __promotionAsyncFault('retry-after-handoff')"],
   ],
   '/server/import-review/promotionSupervisor.mjs': [
-    ["        operations.acknowledge(row.id, outcome)",
-      "        __promotionFault('supervisor-ack-before-recheck');\n        operations.acknowledge(row.id, outcome)"],
+    ["        await whenUnlocked(() => operations.acknowledge(row.id, outcome))",
+      "        __promotionFault('supervisor-ack-before-recheck');\n        await whenUnlocked(() => operations.acknowledge(row.id, outcome))"],
     ["  send(canRelease ? 'outcome' : 'unknown'", "  if (canRelease) __promotionFault('supervisor-before-outcome');\n  send(canRelease ? 'outcome' : 'unknown'"],
     ["  if (canRelease && process.connected) {", "  if (canRelease) __promotionFault('supervisor-after-outcome');\n  if (canRelease && process.connected) {"],
     ["  } else if (process.connected) {\n    phase = 'done'",
