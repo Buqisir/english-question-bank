@@ -1,6 +1,7 @@
 // Listening in the other repair commands (repair-commands-whole.test.mjs): the script, the lecture, an answer, and the record
 // of the clips after a repair elsewhere on the paper. The recording is made of tones; what was heard in it is written down beforehand.
 import { deepStrictEqual, equal, match } from 'node:assert/strict'
+import { writeFileSync } from 'node:fs'
 import path from 'node:path'
 import test, { after as afterAll, before } from 'node:test'
 import { commandDesk } from '../../test-fixtures/paper-import/repair-whole-v1/commands.mjs'
@@ -49,6 +50,36 @@ test('repair-listening-transcript: a misheard word is put right; the lecture, it
   const [sentence] = after.read(LECTURE).materials[TEXT].sentences
   deepStrictEqual([sentence.en, sentence.zh], ['Travelers often buy warm bread near the station.', paper.read(LECTURE).materials[TEXT].sentences[0].zh])
   deepStrictEqual(after.read(LISTENING).groups, paper.read(LISTENING).groups)
+})
+
+test('repair-listening-transcript: a paper whose answer pages hold no essay keeps the second reader’s word for it', async () => {
+  const absent = await shop.seal('absent', capturePaper({ questions: questionPages({ listening: true }), answers: answerPages({ listening: true, essays: false }) }), { recording: {}, essaysAbsent: true })
+  const seat = desk.on(absent, 'repair-listening-transcript')
+  const lecture = JSON.parse(JSON.stringify(absent.read(LECTURE)).replaceAll('worm bread', 'warm bread'))
+  await seat.run(...dryRun(seat, edits(), recordingCheckFile(absent.directory, PAPER_ID, [TEXT])), '--analysis', seat.file('lecture.json', lecture))
+  const review = ({ read }) => read(REFERENCES).wholeDocumentWritingAbsence.review
+  const { reviewedSubjectDigest: was, ...old } = review(absent), { reviewedSubjectDigest: is, ...kept } = review(seat.left(seat.work).after)
+  deepStrictEqual(kept, old)
+  equal(is === was, false, '复核要改绑到返修后的卷')
+})
+
+test('repair-listening-transcript: a file nobody asked to change stops it', async () => {
+  const seat = desk.on(paper, 'repair-listening-transcript', { spoils: 'universal-source-manifest.json' })
+  const lecture = JSON.parse(JSON.stringify(paper.read(LECTURE)).replaceAll('worm bread', 'warm bread'))
+  match(await seat.refused(...dryRun(seat, edits(), recordingCheckFile(paper.directory, PAPER_ID, [TEXT])), '--analysis', seat.file('lecture.json', lecture)), /不该改的文件：universal-source-manifest\.json/u)
+})
+
+test('repair-listening-transcript, lecture-redo: a translated sentence that comes back without its Chinese is refused', async () => {
+  const lecture = JSON.parse(JSON.stringify(paper.read(LECTURE)).replaceAll('worm bread', 'warm bread'))
+  delete lecture.materials[TEXT].sentences[0].zh
+  const script = desk.on(paper, 'repair-listening-transcript')
+  match(await script.refused(...dryRun(script, edits(), recordingCheckFile(paper.directory, PAPER_ID, [TEXT])), '--analysis', script.file('lecture.json', lecture)), /原来有逐句译文，改完没有了/u)
+  const redo = desk.on(paper, 'lecture-redo')
+  await redo.run('prepare', '--paper', PAPER_ID, '--work', redo.work)
+  const draft = paper.read(LECTURE)
+  delete draft.materials[TEXT].sentences[0].zh
+  writeFileSync(path.join(redo.work, 'drafts', `${PAPER_ID}__00000000__listening-unit.json`), JSON.stringify(draft))
+  match(await redo.refused('merge', '--work', redo.work, '--only', 'listening-unit'), /听力逐句译文缺 1 句/u)
 })
 
 test('repair-listening-transcript: a word only one engine heard is refused', async () => {
