@@ -11,6 +11,9 @@
 //
 // 报了怎么办：真没人用就删掉样式；是别处生成的 class（第三方库、存下来的 HTML），加进 KEEP 并写理由。
 //
+// 也查用了没定义的变量：var(--x) 没有后备值、--x 又没人定义，整条声明就作废，页面照常、只是间距或字体没了
+//   （2026-12-29 --eqb-space-6 让词汇报告六处间距全没生效）。变量名拼错、档位不存在都会报；真要「没有就算了」写后备值。
+//
 // 顺带查 App.css：它只能是一份 @import 清单（次序就是层叠次序），写了规则就报，免得又长回一个大文件。
 //
 // 用法：node scripts/verify-unused-css.mjs [--json 文件]   （--json 另存明细，方便批量清理）
@@ -129,6 +132,28 @@ export function findDeadSelectors(css, isUsed) {
   return found
 }
 
+/** 源码里定义过的 CSS 变量：样式声明、对象键 '--x':、setProperty('--x')、@property；`--前缀-${x}` 按前缀算。 */
+export function collectDefinedVars(texts) {
+  const names = new Set()
+  const prefixes = new Set()
+  for (const text of texts) {
+    for (const match of text.matchAll(/(--[A-Za-z][\w-]*)['"`]?\]?(?:\s+as\s+\w+\]?)?\s*:/g)) names.add(match[1])
+    for (const match of text.matchAll(/(?:setProperty\(\s*['"`]|@property\s+)(--[A-Za-z][\w-]*)/g)) names.add(match[1])
+    for (const match of text.matchAll(/(--[A-Za-z][\w-]*-)\$\{/g)) prefixes.add(match[1])
+  }
+  return (name) => names.has(name) || [...prefixes].some((prefix) => name.startsWith(prefix))
+}
+
+export function findUndefinedVars(css, isDefined) {
+  const found = []
+  postcss.parse(css).walkDecls((decl) => {
+    for (const match of decl.value.matchAll(/var\(\s*(--[\w-]+)\s*\)/g)) {
+      if (!isDefined(match[1])) found.push({ line: decl.source.start.line, prop: decl.prop, name: match[1] })
+    }
+  })
+  return found
+}
+
 function main() {
   const git = (...patterns) => execFileSync('git', ['ls-files', '-co', '--exclude-standard', '--deduplicate', '--', ...patterns],
     { cwd: rootDir, encoding: 'utf8', maxBuffer: 1 << 28 }).trim().split('\n').filter(Boolean)
@@ -153,10 +178,19 @@ function main() {
   if (dead('.row:not(.gone) > .is-on') || dead('.row:is(.tone-a, .is-on)') || dead('.row:is(.gone, .is-on)') !== 'gone' || dead('.row:not(:is(.a, .b), .c)')
     || dead('.row .gone') !== 'gone' || dead('.row:has(> .gone)') !== 'gone') throw new Error('自检失败：选择器判断不对')
 
+  const defined = collectDefinedVars([':root { --a: 1px }', "style={{ '--b': x, ['--c' as string]: y }}; el.style.setProperty('--d', z); `--tone-${k}`"])
+  const missing = findUndefinedVars('.x { gap: var(--a) var(--gone); color: var(--b); width: var(--c); top: var(--d); left: var(--tone-red); right: var(--gone, 0) }', defined)
+  if (missing.length !== 1 || missing[0].name !== '--gone' || missing[0].prop !== 'gap') throw new Error('自检失败：变量判断不对')
+
+  const styles = git('app/src/*.css', 'shared/*.css').map((file) => [file, read(file)]).filter(([, css]) => css !== null)
+  const isDefined = collectDefinedVars([...styles, ...sources].map(([, text]) => text))
+  const undefinedVars = styles.flatMap(([file, css]) => findUndefinedVars(css, isDefined).map((item) => ({ file, ...item })))
+  for (const item of undefinedVars) console.log(`FAIL ${item.file}:${item.line} ${item.prop} 用了没定义的变量 ${item.name}，这一条整条不生效`)
+  if (undefinedVars.length) process.exitCode = 1
+
   const report = []
-  for (const file of git('app/src/*.css', 'shared/*.css')) {
-    const css = read(file)
-    if (css !== null) for (const item of findDeadSelectors(css, isUsed)) report.push({ file, ...item })
+  for (const [file, css] of styles) {
+    for (const item of findDeadSelectors(css, isUsed)) report.push({ file, ...item })
   }
   const appCssRules = postcss.parse(read('app/src/App.css') ?? '').nodes.filter((node) => node.type !== 'comment' && node.name !== 'import')
   for (const node of appCssRules) console.log(`FAIL app/src/App.css:${node.source.start.line} 这里只放 @import，规则写到组件旁边的样式文件里`)
@@ -175,8 +209,8 @@ function main() {
     process.exitCode = 1
     return
   }
-  if (appCssRules.length) return
-  console.log(`PASS 样式表里没有没人用的 class（看了 ${sources.length} 个源码文件，名单 ${KEEP.length} 条）`)
+  if (appCssRules.length || undefinedVars.length) return
+  console.log(`PASS 样式表里没有没人用的 class，也没有没定义的变量（看了 ${sources.length} 个源码文件，名单 ${KEEP.length} 条）`)
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main()

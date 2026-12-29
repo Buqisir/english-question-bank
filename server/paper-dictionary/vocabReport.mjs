@@ -558,7 +558,7 @@ export function createVocabReports({ rootDir, tables = null, reference = null, n
     junior ??= readJuniorGlosses(rootDir)
     compare ??= readVocabReference(rootDir)
     const db = index.db
-    const paper = db.prepare('SELECT version_name, publication_digest, visibility, indexed_at, status FROM paper_index WHERE paper_id = ?').get(paperId)
+    const paper = db.prepare('SELECT version_name, title, short_title, publication_digest, visibility, indexed_at, status FROM paper_index WHERE paper_id = ?').get(paperId)
     if (!paper || paper.status !== 'indexed' || (version && version !== paper.version_name) || (paper.visibility !== 'public' && !viewer?.staff)) return null
     const textbook = yield* seniorGlosses(textbookDir, headwords)
     const key = JSON.stringify([paperId, paper.version_name, paper.publication_digest, paper.indexed_at, index.generation ?? null, loaded.version, textbook.signature])
@@ -573,7 +573,7 @@ export function createVocabReports({ rootDir, tables = null, reference = null, n
     const senseRows = passages.size ? yield* readSenseRows(db, paperId, passages) : new Map()
     const result = yield* reportSteps({ paperId, passages, senseRows, lexicon, tables: loaded, textbook: textbook.map, junior, shape: paperShape(db, paperId) })
     const { shape, ...body } = result
-    const report = { schema: VOCAB_REPORT_SCHEMA, rulesVersion: loaded.version, paperId, versionName: paper.version_name, ...body,
+    const report = { schema: VOCAB_REPORT_SCHEMA, rulesVersion: loaded.version, paperId, versionName: paper.version_name, shortTitle: paper.short_title ?? paper.title ?? null, ...body,
       compare: compare(paperId, measuredReport(result)), ...(shape ? { shape } : {}) }
     cache.set(key, report)
     while (cache.size > REPORT_CACHE) cache.delete(cache.keys().next().value)

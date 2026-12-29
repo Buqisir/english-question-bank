@@ -11,7 +11,7 @@
 .pi-objective-mark-no {
   margin-inline-end: 0.2em;
   color: var(--mint-text);
-  font-family: var(--paper-font-sans);
+  font-family: inherit;
   font-size: 0.75rem;
   white-space: nowrap;
 }
@@ -21,7 +21,7 @@
 .pi-objective-mark-clue-no {
   margin-inline-start: 0.08em;
   color: var(--mint-text);
-  font-family: var(--paper-font-sans);
+  font-family: inherit;
   font-size: 0.62em;
   font-weight: 700;
   line-height: 0;

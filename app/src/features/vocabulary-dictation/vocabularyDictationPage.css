@@ -63,7 +63,7 @@
   justify-content: space-between;
   gap: 16px;
   color: var(--muted);
-  font-size: var(--text-xs);
+  font-size: inherit;
 }
 
 .vocabulary-dictation-title-row h1 {
@@ -222,13 +222,13 @@
    * 胶囊第二轮（2026-11-14）换成圆角族的胶囊变量；构件收尾（2026-11-15）照「有文字的按钮一律 8px」改成 control 8。
    * 底是透明的，看得出来的仍只有键盘焦点环的圆角。 */
   border-radius: var(--eqb-radius-control);
-  color: var(--ink-muted);
+  color: inherit;
   background: transparent;
   display: inline-flex;
   align-items: center;
   gap: 6px;
   font: inherit;
-  font-size: var(--text-sm);
+  font-size: inherit;
   cursor: pointer;
 }
 

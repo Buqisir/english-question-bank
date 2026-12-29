@@ -139,6 +139,7 @@ export function PaperVocabularyPage({ paperId, version, shellNav, onBack, onOpen
   // 词表 / 词汇报告（BUB-634）：写进地址，从卷面菜单能直接打开报告，刷新也还在。
   const [tab, setTab] = useState<'words' | 'report'>(() => new URLSearchParams(window.location.search).get('tab') === 'report' ? 'report' : 'words')
   const [reportReady, setReportReady] = useState(false)
+  const [reportTitle, setReportTitle] = useState<{ paperId: string; title: string } | null>(null)
   const clipboard = useClipboardCopy()
   const printBlocked = useMemo(() => inAppBrowser(), [])
 
@@ -171,7 +172,7 @@ export function PaperVocabularyPage({ paperId, version, shellNav, onBack, onOpen
   const dictationWords = selected.filter((item) => item.dictation)
   const recall = recallItems(selected)
   // 卷名没到之前标题留骨架，不先写「本卷」再换。
-  const title = data?.paper.shortTitle ?? data?.paper.title ?? null
+  const title = data?.paper.shortTitle ?? data?.paper.title ?? (reportTitle?.paperId === paperId ? reportTitle.title : null)
   const allVisibleChecked = visible.length > 0 && selected.length === visible.length
   const sections = filter === 'all'
     ? PAPER_VOCABULARY_CATEGORY_ORDER.map((category) => ({
@@ -224,7 +225,7 @@ export function PaperVocabularyPage({ paperId, version, shellNav, onBack, onOpen
           {tab === 'report' && reportReady && !printBlocked && <Button tone="strong" className="paper-vocabulary-print" onClick={() => window.print()}>打印 A4</Button>}
         </header>
         {outOfScope && <EmptyState>这份卷不在词汇整理范围</EmptyState>}
-        {tab === 'report' && !outOfScope && <PaperVocabReportView paperId={paperId} version={version} title={title ?? '本卷'} scopeKnown={settled} onReady={setReportReady} />}
+        {tab === 'report' && !outOfScope && <PaperVocabReportView paperId={paperId} version={version} title={title ?? '本卷'} scopeKnown={settled} onReady={setReportReady} onTitle={setReportTitle} />}
         {tab === 'report' && reportReady && printBlocked && <Notice kind="info">这个应用里不能打印，用系统浏览器打开再打印</Notice>}
         {tab === 'words' && <>
         {!settled && <SkeletonGate pending label="正在整理本卷词汇" skeleton={<>

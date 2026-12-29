@@ -321,7 +321,7 @@ function ReportPrintSheet({ title, report, passages }: { title: string; report: 
   )
 }
 
-export function PaperVocabReportView({ paperId, version, title, scopeKnown, onReady }: { paperId: string; version: string | null; title: string; scopeKnown: boolean; onReady?: (ready: boolean) => void }) {
+export function PaperVocabReportView({ paperId, version, title, scopeKnown, onReady, onTitle }: { paperId: string; version: string | null; title: string; scopeKnown: boolean; onReady?: (ready: boolean) => void; onTitle?: (paper: { paperId: string; title: string }) => void }) {
   const [attempt, setAttempt] = useState(0)
   const requestKey = `${paperId}|${version ?? ''}|${attempt}`
   const [result, setResult] = useState<{ key: string; data?: PaperVocabReport | null; error?: string }>({ key: '' })
@@ -346,6 +346,10 @@ export function PaperVocabReportView({ paperId, version, title, scopeKnown, onRe
     onReady?.(ready)
     return () => onReady?.(false)
   }, [onReady, ready])
+  // 报告先到时，页头和打印那张先用报告带来的卷名。
+  useEffect(() => {
+    if (report?.shortTitle) onTitle?.({ paperId, title: report.shortTitle })
+  }, [onTitle, paperId, report])
   useEffect(() => {
     if (!ready || !arrived.current) return
     listRef.current?.querySelector(`[data-family="${CSS.escape(arrived.current)}"]`)?.scrollIntoView({ block: 'start' })
@@ -371,10 +375,11 @@ export function PaperVocabReportView({ paperId, version, title, scopeKnown, onRe
       <Surface padding="md" className="paper-report-conclusion"><Conclusion report={report} foldable /></Surface>
       <Surface><Tiles report={report} /></Surface>
       <div className="paper-report-legends">
-        <div><b>词汇构成</b><SegmentBarLegend segments={legendSegments(waiting)} />
+        <div><span className="paper-report-legend-name"><b>词汇构成</b>
           <InfoButton question="这些数怎么算？" topic="词汇报告的算法">
             初中词按 2022 义教课标，高中词按课标 3000 和 3100，由它们加词缀或拼合成的算派生合成；两版都没有、文中也没解释的算超纲；色条按出现次数算占比，超纲词另数个数。人名、网址、缩写不进占比，但算进词数；四篇阅读总词数含题干和选项。FK 按句长和音节估算，约等于英语母语学生几年级能读，只供参考。
-          </InfoButton></div>
+          </InfoButton></span>
+          <SegmentBarLegend segments={legendSegments(waiting)} /></div>
         {report.compare && <div><b>真题区间</b><RangeStripLegend /></div>}
       </div>
       <Surface>

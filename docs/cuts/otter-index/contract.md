@@ -394,7 +394,7 @@ index.frequencyBoard({ viewer, sort: 'recent5'|'gaokao'|'mock', kind: 'word'|'ph
 
 ## 9. 词汇报告（BUB-634）
 
-`GET /api/paper-dictionary/papers/:paperId/vocab-report?version=v2`，在 insights worker 里算（`server/paper-dictionary/vocabReport.mjs`）。没登录 401；软发布卷只给员工，看不到、没索引、版本对不上都是 404；词典停用或 worker 没起来 503。
+`GET /api/paper-dictionary/papers/:paperId/vocab-report?version=v2`，在 insights worker 里算（`server/paper-dictionary/vocabReport.mjs`）。没登录 401；软发布卷只给员工，看不到、没索引、版本对不上都是 404；词典停用或 worker 没起来 503。`shortTitle` 是卷名（没有短名给全名）：词表那份大、常常晚到，页头和打印先用这个。
 
 - **存判断，不存结果**：`otter-data/vocab-report/` 三张表。`words.json` 词形 → 归类（和基础词；`off` 的第二格是哪一家，见下面「超纲词按家数」）；`passages.json` 每篇的专名、有注释的词、写明意思的词（只存那一句的摘要）、猜词题考的词，`at` 按「那一句的摘要 + 句内第几次（从 0 起）」单独定一处；`senses.json` 判过的义项和哪些算生义，`by` 是对照来源。仓库公开，表里不放句子、定义原文、课本释义，`scripts/verify-vocab-report.mjs` 守着。由 `scripts/paper-dictionary/vocab-report/build-tables.mjs` 从项目文件夹里的判定原料生成（`at` 也写在原料里，按批次顺序传多份）。红词要过固定检查：拆得到 3000、义教、3100 词头的，改判或在 `red-reasons.json` 写理由。
 - **读什么**：`block_kind = 'paragraph'` 的正文块和 `role = 'passage'` 的单词行。阅读和七选五的选项、题干只数有几个词，不归类、不返回文字；答案不读。整份在自己那条连接的一个读事务里读完，算到一半换版不会拼两版；算完主线程换新的发布读取器再查一次可见范围。篇：阅读 A–D、七选五、完形、语法填空、读后续写。语法填空空后括号里的提示词不算。

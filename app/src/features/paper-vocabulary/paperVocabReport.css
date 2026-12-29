@@ -10,12 +10,14 @@
 .paper-report-lead { font-size: var(--eqb-font-size-lg); }
 .paper-report-lead b { font-size: var(--eqb-font-size-xl); font-weight: 600; }
 .paper-report-peers { color: var(--eqb-color-text-secondary); font-size: var(--eqb-font-size-sm); }
-.paper-report-outs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--eqb-space-3) var(--eqb-space-6); margin-top: var(--eqb-space-3); font-size: var(--eqb-font-size-sm); }
+.paper-report-outs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--eqb-space-5); margin-top: var(--eqb-space-3); font-size: var(--eqb-font-size-sm); }
 .paper-report-outs h3, .paper-report-section h3 { font-size: var(--eqb-font-size-sm); font-weight: 600; }
 .paper-report :is(.paper-report-outs, .paper-report-section) h3 span { margin-inline-start: var(--eqb-space-2); font-weight: 400; color: var(--eqb-color-text-muted); }
 .paper-report-outs[data-long] { grid-template-columns: minmax(0, 1fr); }
-.paper-report-outs[data-long] ul { columns: 2; column-gap: var(--eqb-space-6); }
+.paper-report-outs[data-long] ul { columns: 2; column-gap: var(--eqb-space-5); }
 .paper-report-outs[data-long] li { break-inside: avoid; }
+/* 手机上「略微出界」折成一行 44 高的按钮，上下已经留了空。 */
+.paper-report-outs:has(.paper-report-fold) { row-gap: 0; }
 .paper-report-outs li { display: flex; align-items: baseline; gap: var(--eqb-space-2); padding-block: 3px; color: var(--eqb-color-text-secondary); }
 .paper-report-outs li b { font-weight: 600; color: var(--eqb-color-text); }
 .paper-report-fold { display: inline-flex; align-items: center; gap: var(--eqb-space-1); min-height: 44px; font-size: var(--eqb-font-size-sm); color: var(--eqb-color-text-secondary); }
@@ -24,7 +26,7 @@
 .paper-report-edge { margin-top: var(--eqb-space-3) !important; font-size: var(--eqb-font-size-control); color: var(--eqb-color-text-muted); }
 
 /* 整卷超纲词：左边几个、多于多少真题，右边一份一点 */
-.paper-report-off { display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 1fr); gap: var(--eqb-space-3) var(--eqb-space-6); align-items: center; padding: var(--eqb-space-4); border-bottom: 1px solid var(--eqb-color-border-subtle); }
+.paper-report-off { display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 1fr); gap: var(--eqb-space-3) var(--eqb-space-5); align-items: center; padding: var(--eqb-space-4); border-bottom: 1px solid var(--eqb-color-border-subtle); }
 .paper-report-off h3 { display: flex; align-items: center; font-size: var(--eqb-font-size-control); font-weight: 400; color: var(--eqb-color-text-muted); }
 .paper-report-off p { font-size: var(--eqb-font-size-md); }
 .paper-report-off p b { font-size: var(--eqb-font-size-xl); line-height: 1.35; font-weight: 600; }
@@ -41,14 +43,15 @@
 .paper-report-number { display: block; font-size: var(--eqb-font-size-xl); line-height: 1.35; font-weight: 600; }
 .paper-report-number small { margin-inline-start: var(--eqb-space-1); font-size: var(--eqb-font-size-control); font-weight: 400; color: var(--eqb-color-text-muted); }
 
-.paper-report-legends { display: flex; flex-wrap: wrap; gap: var(--eqb-space-2) var(--eqb-space-6); }
+.paper-report-legends { display: flex; flex-wrap: wrap; gap: var(--eqb-space-2) var(--eqb-space-5); }
 .paper-report-legends > div { display: flex; flex-wrap: wrap; align-items: center; gap: var(--eqb-space-1) var(--eqb-space-3); }
+.paper-report-legend-name { display: inline-flex; align-items: center; }
 .paper-report-legends b { font-size: var(--eqb-font-size-xs); font-weight: 500; color: var(--eqb-color-text-secondary); }
 
 /* 每篇一行：整行可点（按钮铺满这一行），展开看这一篇 */
 .paper-report-row { position: relative; display: grid; grid-template-columns: 104px minmax(0, 1fr) repeat(3, 140px); gap: var(--eqb-space-5); align-items: start; padding: var(--eqb-space-3) var(--eqb-space-5); }
 .paper-report-headings { padding-block: var(--eqb-space-2); font-size: var(--eqb-font-size-xs); color: var(--eqb-color-text-muted); }
-.paper-report-passage { border-top: 1px solid var(--eqb-color-border-subtle); scroll-margin-top: var(--eqb-space-6); }
+.paper-report-passage { border-top: 1px solid var(--eqb-color-border-subtle); scroll-margin-top: var(--eqb-space-5); }
 .paper-report-toggle { display: inline-flex; align-items: center; justify-content: space-between; gap: var(--eqb-space-1); padding: 0; border: 0; background: none; font-family: inherit; font-size: var(--eqb-font-size-sm); font-weight: 600; line-height: 22px; color: var(--eqb-color-text); white-space: nowrap; text-align: start; cursor: pointer; }
 .paper-report-toggle::after { content: ''; position: absolute; inset: 0; }
 .paper-report-toggle:focus-visible { outline: none; }
@@ -132,7 +135,7 @@
 .paper-report-sheet .paper-report-lead b { font-size: 14pt; }
 .paper-report-sheet .paper-report-peers { font-size: 8.5pt; }
 .paper-report-sheet .paper-report-outs { gap: 0 14pt; margin-top: 3pt; font-size: 8.5pt; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.paper-report-sheet .paper-report-outs[data-long] { grid-template-columns: minmax(0, 1fr); }
+.paper-report-sheet .paper-report-outs[data-long] { grid-template-columns: minmax(0, 1fr); row-gap: 5pt; }
 .paper-report-sheet .paper-report-outs[data-long] ul { columns: 2; column-gap: 14pt; }
 .paper-report-sheet .paper-report-outs li { gap: 4pt; padding-block: 0; }
 .paper-report-sheet h3, .paper-report-sheet .paper-report-outs h3 { margin-top: 5pt; font-size: 9pt; font-weight: 600; }

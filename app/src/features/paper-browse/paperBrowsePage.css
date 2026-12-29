@@ -2731,7 +2731,7 @@
 .paper-browse-rate-paper {
   display: flex;
   justify-content: center;
-  margin: var(--eqb-space-4) auto var(--eqb-space-6);
+  margin: var(--eqb-space-4) auto var(--eqb-space-5);
 }
 
 /* 顶栏卷名旁的社区一段字（C1 用过人数 + C2 评价）：宽屏整句，手机只出短句，别把卷名挤掉。 */

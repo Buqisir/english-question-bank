@@ -486,6 +486,8 @@ export type VocabReportPassage = {
 export type PaperVocabReport = {
   paperId: string
   versionName: string
+  /** 卷名跟着报告来：词表那份大，常常晚到。 */
+  shortTitle?: string | null
   paper: { status: VocabReportStatus; stat: VocabReportStat }
   passages: VocabReportPassage[]
   /** 没有同类真题可比时为 null。 */
