@@ -290,6 +290,7 @@
   "scripts/verify-listening-rec.mjs": 12.7,
   "scripts/verify-listening-renditions.mjs": 0.7,
   "scripts/verify-listening-republish.mjs": 2.4,
+  "scripts/verify-publication-reuse.mjs": 8.1,
   "scripts/verify-listening-share-page.mjs": 14.3,
   "scripts/verify-listening-signal.mjs": 14.6,
   "scripts/verify-listening-stored-playback-stream.mjs": 58.5,
