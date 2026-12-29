@@ -20,7 +20,7 @@ import { spawnSync } from 'node:child_process'
 import { createHash, randomUUID } from 'node:crypto'
 import {
   appendFileSync, chmodSync, closeSync, constants, copyFileSync, createReadStream, existsSync, linkSync, lstatSync, mkdirSync, openSync,
-  readdirSync, readFileSync, renameSync, rmSync, statfsSync, unlinkSync, utimesSync,
+  readdirSync, readFileSync, realpathSync, renameSync, rmSync, statfsSync, unlinkSync, utimesSync,
 } from 'node:fs'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
@@ -256,6 +256,7 @@ async function main() {
   } finally { db.close(); reviewDb.close() }
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+// realpath: production runs this through the /opt/eqb/current link, where the plain path never matches.
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   main().catch(error => { console.error(error.refused ? `refused: ${error.message}` : error); process.exitCode = error.refused ? 3 : 1 })
 }

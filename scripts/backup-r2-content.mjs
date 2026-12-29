@@ -22,7 +22,7 @@
 // fails the backup: the object there may be the last good copy of a file damaged on this disk.
 import { spawn, spawnSync } from 'node:child_process'
 import { createHash, randomBytes } from 'node:crypto'
-import { createReadStream, lstatSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs'
+import { createReadStream, lstatSync, mkdirSync, readdirSync, realpathSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:net'
 import path from 'node:path'
 import { createInterface } from 'node:readline'
@@ -260,6 +260,7 @@ async function main() {
   } finally { ledger.close() }
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+// realpath: production runs this through the /opt/eqb/current link, where the plain path never matches.
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   main().catch(error => { console.error(error); process.exitCode = 1 })
 }
