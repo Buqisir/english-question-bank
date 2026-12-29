@@ -521,6 +521,8 @@ function settleSameRoleNesting(spans, tokens) {
     if (spans.some((verb) => ['nonfinite-verb', 'predicate'].includes(verb.role) && holds(container, verb) && list.every((member) => verb.end <= member.start))) continue
     // "the processes that shape the coast, which are changing": the second only adds to the first.
     if (list.length > 1 && addsOn(list)) continue
+    // "a sign that A, that B": both clauses say what the sign is, a word the outer one opens with; the outer one is a single appositive.
+    if (container.role === 'appositive' && list.length > 1 && list.every((member) => member.form === 'clause' && headInside(member, container))) continue
     if (list.length > 1 && joined(list)) container.form = 'coordination'
     else if (list.length > 1) cores.add(container)
     // "clues to the danger of X", "in a park near the river": a member with a head of its own
