@@ -37,24 +37,22 @@ const askedParts = ctx => (ctx.state?.data?.summaryParts ?? []).filter(part => p
 const readPart = (ctx, part) => JSON.parse(readFileSync(partFile(ctx, part), 'utf8')).unreadable
 
 /** What a summary writer has to put right in its list, before anyone has judged it. */
-export function summaryUnreadableProblems(ctx, materialization) {
-  const listed = path.join(ctx.fast, 'blind-solve', UNREADABLE_FILE)
+function partProblems(ctx, materialization, part) {
+  const listed = path.join(ctx.fast, 'blind-solve', UNREADABLE_FILE), reports = readPart(ctx, part)
   // A quote on the list may since have been corrected in the passage.
   const known = new Set(existsSync(listed) ? JSON.parse(readFileSync(listed, 'utf8')).entries.flatMap(entry => [entry, ...entry.also]).map(({ quote }) => quote) : [])
-  const groups = writingGroups(materialization).map(({ asked }) => asked)
-  return askedParts(ctx).flatMap(part => {
-    const reports = readPart(ctx, part)
-    return unreadableProblems(groups, Array.isArray(reports) ? reports.filter(report => !known.has(report?.quote)) : reports)
-      .map(problem => `${relative(partFile(ctx, part))}：${problem}`)
-  })
+  return unreadableProblems(writingGroups(materialization).map(({ asked }) => asked), Array.isArray(reports) ? reports.filter(report => !known.has(report?.quote)) : reports)
+    .map(problem => `${relative(partFile(ctx, part))}：${problem}`)
 }
+export const summaryUnreadableProblems = (ctx, materialization) => askedParts(ctx).flatMap(part => partProblems(ctx, materialization, part))
 
-const summaryReports = ctx => askedParts(ctx).map(part => ({ reader: path.basename(partFile(ctx, part), '.json').replace('part-', '摘要 '), reports: readPart(ctx, part) }))
-  .filter(({ reports }) => Array.isArray(reports))
+// A list its writer still has to put right does not reach the orchestrator.
+const summaryReports = (ctx, materialization) => askedParts(ctx).filter(part => !partProblems(ctx, materialization, part).length)
+  .map(part => ({ reader: path.basename(partFile(ctx, part), '.json').replace('part-', '摘要 '), reports: readPart(ctx, part) }))
 
 export function runBlindSolve(ctx, { source = blindSolveSources(ctx.paperDir), resultFile = path.join(ctx.paperDir, BLIND_SOLVE_FILE) } = {}) {
   return advanceBlindSolve({ dir: path.join(ctx.fast, 'blind-solve'), resultFile,
-    images: imagePaths(ctx.paperDir, source.materialization), writingReports: summaryReports(ctx), ...source })
+    images: imagePaths(ctx.paperDir, source.materialization), writingReports: summaryReports(ctx, source.materialization), ...source })
 }
 
 /** Reads the verdicts against the text as it is now, then tells which finished summaries still stand on it. */

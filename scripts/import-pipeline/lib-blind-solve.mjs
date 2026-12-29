@@ -183,7 +183,8 @@ export function solvePrompt(requestFile, answersFile) {
     'quote 从同组 text 里一字不差地抄一段连续的话（至少 8 个字符，不用省略号，空照写 __题号__）。confidence 写你对答案的真实把握。',
     // Reading for the answers is the one full read a paper gets, so the same Agent reports print errors (BUB-754).
     '题做完后，再按组把 text、题干和选项从头到尾读一遍，把像是印错或录错的地方写进同一个文件的 unreadable 数组，一处一条：'
-      + '{"quote":从题面一字不差抄的一段（至少 8 个字符，能看出错在哪），"problem":哪里不通,"suggestion":应该是什么,"confidence":"high|medium|low"}。没有就写 []。',
+      + '{"quote":从题面一字不差抄的一段（至少 8 个字符，能看出错在哪），"problem":哪里不通,"suggestion":应该是什么,"confidence":"high|medium|low"}。没有就写 []。'
+      + '题干或选项里的另写 "at"：题干写题目的 id，选项写 id 加点加字母（如 Q41.A），这时 quote 可以短，只抄那个选项。',
     UNREADABLE_WHAT,
     '只报不改，答案仍按你认为最合理的意思做。',
     `写完运行 node scripts/import-pipeline/blind-solve.mjs check ${requestFile} ${answersFile}，按提示改到 PASS。它只查格式和引文，不判对错。`,
@@ -402,7 +403,7 @@ export function advanceBlindSolve({ dir, resultFile, materialization, effective 
   for (const { reader, reports } of writingReports) {
     entries ??= []
     for (const report of reports) {
-      const group = groupOfQuote(writing, report.quote)
+      const group = groupOfQuote(writing, report.quote, report.at)
       // Reported before the passage was corrected: the entry is on the list already.
       if (group) addReports(entries, { group, reader, reports: [report] })
     }
@@ -424,7 +425,7 @@ export function advanceBlindSolve({ dir, resultFile, materialization, effective 
     if (!authored.unreadable) continue
     entries ??= []
     for (const report of authored.unreadable) {
-      const asked = groupOfQuote(request.groups.map(shownGroup => ({ asked: shownGroup })), report.quote).asked
+      const asked = groupOfQuote(request.groups.map(shownGroup => ({ asked: shownGroup })), report.quote, report.at).asked
       const group = groups.find(candidate => candidate.asked.questions[0].id === asked.questions[0].id)
       if (group) addReports(entries, { group, reader: `做题 ${round} ${askedDigest(asked).slice(7, 13)}`, reports: [report] })
     }

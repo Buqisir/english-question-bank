@@ -415,24 +415,77 @@ test('a correction beside a blank, in a stem, an option or a quoted line is aske
   assert.deepEqual(run('museum opens at nine every', ['at nine every', 'at nine each'], ['at nine every', 'at nine each'], value => put(value, 'Ten dollars', 'Two dollars')), [[], ['reading']])
 })
 
-test('an option keeps the marks and case it was printed with; our own slip in it is still put right', () => workspace(({ dir, state }) => {
+test('the marks and case of an option are put right like those of the text; its printed words wait', () => workspace(({ dir, state }) => {
   const source = agreed()
   reported(dir, state(source).need, [{ ...NOTE, quote: 'At school.' }])
   state(source)
-  const now = 'At school.', cases = [[{ verdict: 'source_misprint', now, fixed: 'at school' }, 'open', /选项里原卷就这样印/u],
-    [{ verdict: 'our_error' }, 'to_fix', null], [{ verdict: 'source_misprint', fixed: 'At schools.', origin: '没找到出处' }, 'waiting', null]]
-  for (const [verdict, expected, fault] of cases) {
+  const now = 'At school.', cases = [[{ verdict: 'source_misprint', now, fixed: 'at school' }, 'to_fix'],
+    [{ verdict: 'our_error' }, 'to_fix'], [{ verdict: 'source_misprint', fixed: 'At schools.', origin: '没找到出处' }, 'waiting']]
+  for (const [verdict, expected] of cases) {
     judge(dir, [verdict])
     const [entry] = state(source).unreadable
     assert.equal(entry.state, expected)
-    if (fault) assert.match(entry.fault, fault)
-    else assert.deepEqual(entry.touches, ['选项'])
+    assert.deepEqual(entry.touches, ['选项'])
   }
+}))
+
+test('short options are told apart by their place, not by the same letters elsewhere', () => {
+  const paperWith = (options, words) => agreed(value => { value.groups[0].questions[0].options = choices(...options); value.groups[0].blocks.push(paragraph(text(words))) })
+  const run = (before, after, words, note, verdict, fixed = null) => workspace(({ dir, state }) => {
+    reported(dir, state(paperWith(before, words)).need, [{ ...NOTE, ...note }])
+    const problem = state(paperWith(before, words)).need
+    assert.equal(problem, null)
+    judge(dir, [verdict])
+    const [first] = state(paperWith(before, words)).unreadable
+    if (!fixed) return [first.state, first.at, first.fault]
+    return [first.state, first.at, state(paperWith(after, words)).unreadable[0].state]
+  })
+  const short = ['form', 'cupboard', 'school', 'garden'], from = ['from', ...short.slice(1)]
+  assert.deepEqual(run(short, from, 'More information came from us.', { quote: 'form', at: 'Q21.A' }, { verdict: 'our_error', now: 'form', fixed: 'from' }, true), ['to_fix', 'Q21.A', 'fixed'])
+  const need = ['information need', 'b', 'c', 'd']
+  assert.deepEqual(run(need, ['information needed', 'b', 'c', 'd'], 'The information needed is here.', { quote: 'information need', at: 'Q21.A' },
+    { verdict: 'our_error', now: 'information need', fixed: 'information needed' }, true), ['to_fix', 'Q21.A', 'fixed'])
+  // A verdict speaks of the option even though the passage has the corrected words.
+  const cased = ['In the Morning.', 'b', 'c', 'd'], change = { verdict: 'source_misprint', now: 'In the Morning', fixed: 'in the morning' }
+  assert.deepEqual(run(cased, null, 'He came in the morning again.', { quote: 'In the Morning.', at: 'Q21.A' }, change).slice(0, 2), ['to_fix', 'Q21.A'])
+  const twice = ['He go home.', 'She go home.', 'c', 'd']
+  assert.match(run(twice, null, 'Nothing.', { quote: 'He go home.' }, { verdict: 'our_error', now: 'go home', fixed: 'goes home' })[2], /不止一处[^]*Q41\.A/u)
+  assert.equal(run(twice, null, 'Nothing.', { quote: 'He go home.' }, { verdict: 'our_error', now: 'go home', fixed: 'goes home', at: 'Q21.B' })[1], 'Q21.B')
+  const request = solveRequest(blindSolveGroups(paperWith(short, 'More information.'))), told = note => solveProblems(request, { ...solve(request), unreadable: [{ ...NOTE, ...note }] }).join()
+  assert.match(told({ quote: 'form' }), /写上 at/u)
+  assert.match(told({ quote: 'form', at: 'Q21.B' }), /不是 Q21\.B 里的原话/u)
+})
+
+test('a blank within 25 characters is beside the change, one further off is not', () => {
+  const near = gap => workspace(({ dir, state }) => {
+    const paperOf = verb => agreed(value => { value.groups[1].blocks.push(paragraph(text(`She ${verb} ${'x'.repeat(gap - 2)} `), blank(64)))
+      value.groups[1].questions.push({ questionId: 'q:64', canonicalNumber: 64, stem: '', options: [], blankId: 'blank:64', prompt: null })
+      value.answers.push({ questionId: 'q:64', canonicalNumber: 64, value: 'of', authority: { page: 1 } }) })
+    const first = state(paperOf('walks')).need, request = JSON.parse(readFileSync(first.request, 'utf8'))
+    writeFileSync(first.answers, JSON.stringify({ ...solve(request, { ...CORRECT, Q64: 'of' }), unreadable: [{ ...NOTE, quote: 'She walks xxxxx' }] }))
+    state(paperOf('walks'))
+    judge(dir, [{ verdict: 'our_error', now: 'She walks', fixed: 'She walked' }])
+    return [state(paperOf('walks')).unreadable[0].touches.length, state(paperOf('walked')).need?.round ?? null]
+  })
+  for (const gap of [19, 20, 24, 25]) assert.deepEqual(near(gap), [1, 'first'], String(gap))
+  assert.deepEqual(near(30), [0, null])
+})
+
+test('a new doubt about a place already judged is asked, not swallowed', () => workspace(({ dir, state }) => {
+  const source = agreed(), quote = 'Visitors likes the garden'
+  const read = (reader, suggestion, wider = quote) => advanceBlindSolve({ dir: path.join(dir, 'fast'), resultFile: path.join(dir, BLIND_SOLVE_FILE), materialization: source,
+    writingReports: [{ reader, reports: [{ ...NOTE, quote: wider, suggestion }] }] })
+  source.groups[2].blocks.push(paragraph(text(`${quote} behind it`)))
+  read('摘要 1', 'like')
+  judge(dir, [{ verdict: 'no_change' }])
+  assert.deepEqual(states(read('摘要 2', 'like')), ['no_change'])
+  assert.deepEqual(states(read('摘要 3', '加逗号', `${quote} behind it`)), ['no_change', 'open'])
 }))
 
 test('marks inside a number or a word count as a change of the word', () => {
   for (const [now, fixed, marks] of [['home,he said', 'Home. He said', true], ['well known', 'well-known', true], ['costs 2.45', 'costs 245', false],
-    ['its own', "it's own", false], ['at 7:30', 'at 7.30', false], ['like', 'likes', false]]) assert.equal(onlyMarks(now, fixed), marks, now)
+    ['its own', "it's own", false], ['at 7:30', 'at 7.30', false], ['like', 'likes', false],
+    ['$20', '£20', false], ['20%', '20', false], ['-5°C', '5°C', false], ['C++', 'C', false], ['10 years practice', '10 years’ practice', true]]) assert.equal(onlyMarks(now, fixed), marks, now)
 })
 
 test('a summary stands on the wording it was written over, or on that wording with recorded corrections undone', () => {
