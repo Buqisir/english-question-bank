@@ -1,9 +1,10 @@
 // 小卡标题的汉字（BUB-728）：把一份卷所有标题用到的粗体字切成一个小字体，跟小卡一起取。
+// 切字体在 worker 里做：头一次要读整个字体，在主线程上会卡住全站 0.2–0.7 秒（BUB-712）。
 // 卷面的粗体按需分片，一片约 90 KB；标题常用生僻一点的字，一张卡要等四五片，等的时候先画成后备字体。切好的一份通常几 KB 到 50 KB。
 import { createHash } from 'node:crypto'
 import { paperFontFaces } from '../../shared/papersurface/paperFonts.mjs'
 import { titleFontChars } from '../../shared/reading-cards/cards.mjs'
-import { paperFaceSubset } from '../paper-fonts.mjs'
+import { createSupervisedWorker } from '../workers/supervisedWorker.mjs'
 
 const FACE = paperFontFaces.find(({ family, weight }) => family === 'EQB Source Han Serif' && weight === '700')
 const VERSION = 1
@@ -16,28 +17,36 @@ export function titleFontId(cards) {
   return codes.length ? createHash('sha256').update(JSON.stringify([VERSION, FACE.sha256, codes])).digest('hex').slice(0, 32) : null
 }
 
-export const titleFontBytes = cards => renamed(paperFaceSubset(FACE, codepointsOf(cards)))
+const IDLE_MS = 60_000
+const cutting = new Map()
+let worker = null
+let idleTimer = null
 
-// 思源宋体的许可（OFL）保留了原名，改过的字体在浏览器里要换名，和 app/public/assets/paper-fonts 的分片一样。
-// 新旧名字一样长，只要把改过的表的校验和重算一遍。版权说明不动。
-function renamed(source) {
-  const font = Buffer.from(source)
-  for (const [from, to] of [['Source Han Serif', 'EQBWeb Han Serif'], ['SourceHanSerif', 'EQBWebHanSerif']]) {
-    for (const encode of [text => Buffer.from(text, 'latin1'), text => Buffer.from(text, 'utf16le').swap16()]) {
-      for (let at = font.indexOf(encode(from)); at !== -1; at = font.indexOf(encode(from), at + 1)) encode(to).copy(font, at)
-    }
+function cut(codepoints) {
+  clearTimeout(idleTimer)
+  worker ??= createSupervisedWorker({ url: new URL('./titleFontWorker.mjs', import.meta.url), name: 'title-font', label: '标题字体' })
+  return worker.request('cut', [FACE.sha256, codepoints])
+}
+
+/** 停掉 worker，等它退出；下一次切字体会再起一个。 */
+export async function closeTitleFontWorker() {
+  clearTimeout(idleTimer)
+  const ending = worker
+  worker = null
+  await ending?.stop()
+}
+
+/** 这几张卡的标题字体。同一个编号同时来的请求只切一次。 */
+export function titleFontBytes(cards) {
+  const id = titleFontId(cards)
+  if (!cutting.has(id)) {
+    cutting.set(id, cut(codepointsOf(cards)).then(bytes => Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength)).finally(() => {
+      cutting.delete(id)
+      if (cutting.size === 0) {
+        idleTimer = setTimeout(() => void closeTitleFontWorker(), IDLE_MS)
+        idleTimer.unref()
+      }
+    }))
   }
-  for (let index = 0; index < font.readUInt16BE(4); index += 1) {
-    const entry = 12 + index * 16
-    if (font.toString('latin1', entry, entry + 4) === 'head') continue
-    const [start, length] = [font.readUInt32BE(entry + 8), font.readUInt32BE(entry + 12)]
-    let sum = 0
-    for (let at = start; at < start + length; at += 4) {
-      const word = Buffer.alloc(4)
-      font.copy(word, 0, at, Math.min(at + 4, start + length))
-      sum = (sum + word.readUInt32BE(0)) >>> 0
-    }
-    font.writeUInt32BE(sum, entry + 4)
-  }
-  return font
+  return cutting.get(id)
 }

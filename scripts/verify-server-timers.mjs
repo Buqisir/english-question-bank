@@ -28,7 +28,7 @@ const NO_NAME = {
     'server/search/similarVectors.mjs', 'server/search/backgroundTurns.mjs',
     'server/question-bank/questionGroupList.mjs'],
   'reads one small file, then waits for named builds': ['server/monitoring/vectorHealth.mjs'],
-  'waits, or restarts a worker thread': ['server/import-review/promotionMemoryGate.mjs', 'server/workers/supervisedWorker.mjs'],
+  'waits, or restarts a worker thread': ['server/import-review/promotionMemoryGate.mjs', 'server/reading-cards/titleFont.mjs', 'server/workers/supervisedWorker.mjs'],
   'writes one log line': ['server/securityEvents.mjs', 'server/observability.mjs'],
   'deletes old day files, off the thread': ['server/search/dailyJsonLog.mjs'],
   'off: api.mjs starts it without `enabled`': ['server/import-review/runReviewCompatibilityWorker.mjs'],

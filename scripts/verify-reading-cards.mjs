@@ -348,7 +348,7 @@ try {
     page.on('request', request => { if (/paper-fonts\/han-700/.test(request.url())) shards.push(request.url()) })
     await page.route('**/api/reading-cards*', route => route.fulfill({ json: { paperId: 'paper-x', cards: hanCards, titleFont: titleFontId(hanCards) } }))
     await page.route('**/api/reading-cards/pictures/*', servePicture)
-    await page.route('**/api/reading-cards/title-font/*', route => (works ? route.fulfill({ contentType: 'font/otf', body: titleFontBytes(hanCards) }) : route.fulfill({ status: 404, body: '{}' })))
+    await page.route('**/api/reading-cards/title-font/*', async route => (works ? route.fulfill({ contentType: 'font/otf', body: await titleFontBytes(hanCards) }) : route.fulfill({ status: 404, body: '{}' })))
     const answered = page.waitForResponse(/title-font/)
     await page.goto(url)
     await page.waitForSelector(MARK)
