@@ -488,7 +488,7 @@
     {
       "senseId": "w:call#s16",
       "pos": "v.",
-      "glossZh": "（体育比赛中）作出判定",
+      "glossZh": "（比赛中）作出判定；宣布（暂停、休息）",
       "pronunciationId": "w:call#p-main",
       "origin": "mock",
       "counts": {
@@ -525,8 +525,8 @@
       "reason": "金融、计算机、游戏或测量专门用法"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-28",
+  "version": 5,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

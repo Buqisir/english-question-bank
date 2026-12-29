@@ -411,7 +411,7 @@
     {
       "senseId": "w:pass#s6",
       "pos": "v.",
-      "glossZh": "传递；传承",
+      "glossZh": "传递；传承；传（球）",
       "pronunciationId": "w:pass#p-main",
       "origin": "gaokao",
       "counts": {
@@ -751,8 +751,8 @@
     }
   ],
   "droppedSenses": [],
-  "version": 8,
-  "updatedAt": "2026-12-28",
+  "version": 10,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

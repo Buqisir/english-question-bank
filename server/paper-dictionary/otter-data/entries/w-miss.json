@@ -78,7 +78,7 @@
     {
       "senseId": "w:miss#s1",
       "pos": "n.",
-      "glossZh": "小姐（置于姓氏前的称呼）",
+      "glossZh": "小姐（用在姓氏前，也可单独称呼年轻女子）",
       "pronunciationId": "w:miss#p-main",
       "origin": "gaokao",
       "counts": {
@@ -672,8 +672,8 @@
       "reason": "缩写或专业用法"
     }
   ],
-  "version": 7,
-  "updatedAt": "2026-12-28",
+  "version": 8,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [
