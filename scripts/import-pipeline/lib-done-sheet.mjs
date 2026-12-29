@@ -29,7 +29,7 @@ export const OWNER = '等 Owner'
 // as 缺 they made all 50 papers of a batch read 没导完 and hid what was really missing). Only a part that
 // was never made waits here; one that was made and no longer fits the version online is 过期 or 缺.
 export const BATCH = '等批量补'
-const BATCH_ITEMS = [['senses', '判义'], ['grammarQc', '语法单空质检'], ['pdfs', '新三款 PDF'], ['listening', '旧卷听力原文对录音'], ['readingCards', '旧卷阅读小卡'], ['vocabReport', '词汇报告判词']]
+const BATCH_ITEMS = [['senses', '判义'], ['grammarQc', '语法单空质检'], ['pdfs', '新三款 PDF'], ['listening', '旧卷听力原文对录音'], ['readingCards', '旧卷阅读小卡'], ['vocabReport', '词汇报告判词'], ['takesApart', '旧卷按题组拆开存']]
 // Papers first uploaded before the import checked transcripts against the recording (BUB-687) wait for BUB-682.
 export const RECORDING_CHECK_SINCE = '2026-12-25T00:00:00.000Z'
 // Papers first uploaded before the import wrote reading cards (BUB-694) get theirs in bulk.
@@ -396,7 +396,7 @@ function takesApartParts({ local: { takesApart: result } }) {
   const name = '按题组拆开存'
   if (result?.unread) return [unread(name, result.unread)]
   if (!result) return [part(name, NOT_NEEDED, '送审时还没有这一步，或不是在这台机器上送审的')]
-  return [result.ok ? part(name, OK, `拆成 ${result.pages} 页，装回来逐字节相同`) : part(name, MISSING, result.reason)]
+  return [result.ok ? part(name, OK, `拆成 ${result.pages} 页，装回来逐字节相同`) : part(name, MISSING, result.reason, { batch: result.online ? 'always' : false })]
 }
 
 const ITEMS = [

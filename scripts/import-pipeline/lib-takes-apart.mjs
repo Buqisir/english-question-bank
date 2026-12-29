@@ -29,12 +29,15 @@ function tryIt(directory, manifest) {
   } finally { rmSync(work, { recursive: true, force: true }) }
 }
 
-/** Takes the paper apart and puts it back, unless this very bundle already went through. */
-export function takesApart({ directory, manifest, fast }) {
+/**
+ * Takes the paper apart and puts it back, unless this very bundle already went through.
+ * @param online this repairs a version already online: the done sheet does not call the repair unfinished for it
+ */
+export function takesApart({ directory, manifest, fast, online = false }) {
   const { bundleDigest } = manifest
   const last = readTakesApart(fast)
   if (last?.ok && last.bundleDigest === bundleDigest && last.program === LOOSE_LEAF_PROGRAM) return last
-  const result = { bundleDigest, program: LOOSE_LEAF_PROGRAM, checkedAt: new Date().toISOString(), ...tryIt(directory, manifest) }
+  const result = { bundleDigest, program: LOOSE_LEAF_PROGRAM, checkedAt: new Date().toISOString(), online, ...tryIt(directory, manifest) }
   mkdirSync(fast, { recursive: true })
   writeFileSync(path.join(fast, TAKES_APART_FILE), `${JSON.stringify(result, null, 2)}\n`)
   return result

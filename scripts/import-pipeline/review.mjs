@@ -812,10 +812,11 @@ async function pushRevision(paperId) {
     const { manifest, projection } = frozen || prepareReviewPush(paperDir, { resolvesIssueIds: resolvedIssueIds() })
     assertSubmissionPaper(paperId, manifest)
     const bundle = frozen ? path.join(frozen.directory, 'bundle') : paperDir
-    const apart = takesApart({ directory: bundle, manifest, fast })
+    const online = repairsOnlineVersion({ paperDir, state: readFastState(fast) })
+    const apart = takesApart({ directory: bundle, manifest, fast, online })
     if (!apart.ok) {
       // A version already online may be one of the few that cannot be: repairing it does not wait for that.
-      if (!repairsOnlineVersion({ paperDir, state: readFastState(fast) })) fail(takesApartText(apart))
+      if (!online) fail(takesApartText(apart))
       console.error(`⚠ ${takesApartText(apart)}\n这是在改已上线的版本，不拦。`)
     }
     if (!isLocalReviewOrigin(destination)) {
