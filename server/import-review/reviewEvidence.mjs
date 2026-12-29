@@ -2,7 +2,7 @@
 // the product preview. Reading, parsing and digesting them held the main thread up to 460 ms. The checks live here
 // once; reviewEvidenceWorker.mjs runs them for the API server and hands back only small cells, and the synchronous
 // store functions (promotion process, tests) run them in place. The checks are the same either way.
-import { passageJoins } from '../../shared/analysis/joinedPassage.mjs'
+import { passageJoins } from '../../shared/analysis/passageParagraphs.mjs'
 import { digestJson } from '../../shared/paper-canonical/stable.mjs'
 import { readPreviewCells } from './previewCells.mjs'
 import { checkedStoredReviewSubject } from './reviewCompatibilityWrite.mjs'
