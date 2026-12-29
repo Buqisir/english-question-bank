@@ -101,6 +101,8 @@
   "scripts/import-pipeline/pagination-timing.test.mjs": 0.1,
   "scripts/import-pipeline/proofread-ocr.test.mjs": 0.1,
   "scripts/import-pipeline/recording-transcript.test.mjs": 0.8,
+  "scripts/import-pipeline/repair-commands-whole-listening.test.mjs": 51,
+  "scripts/import-pipeline/repair-commands-whole.test.mjs": 103,
   "scripts/import-pipeline/repair-from-walk-whole-listening.test.mjs": 47,
   "scripts/import-pipeline/repair-from-walk-whole-pictures.test.mjs": 35.2,
   "scripts/import-pipeline/repair-from-walk-whole-source.test.mjs": 34.5,

@@ -1,0 +1,98 @@
+// Listening in the other repair commands (repair-commands-whole.test.mjs): the script, the lecture, an answer, and the record
+// of the clips after a repair elsewhere on the paper. The recording is made of tones; what was heard in it is written down beforehand.
+import { deepStrictEqual, equal, match } from 'node:assert/strict'
+import path from 'node:path'
+import test, { after as afterAll, before } from 'node:test'
+import { commandDesk } from '../../test-fixtures/paper-import/repair-whole-v1/commands.mjs'
+import { answerPages, capturePaper, PAPER_ID, questionPages, REVISION_ID } from '../../test-fixtures/paper-import/repair-whole-v1/fixture.mjs'
+import { recordingCheckFile } from '../../test-fixtures/paper-import/repair-whole-v1/listening.mjs'
+import { workshop } from '../../test-fixtures/paper-import/repair-whole-v1/run.mjs'
+import { digestJson } from '../../shared/paper-canonical/stable.mjs'
+
+const shop = workshop()
+const LECTURE = 'analysis-listening.json', LISTENING = 'listening-review-v1.json', CHECK = 'listening-recording-check-v1.json', SPELLING = 'spelling-review-v1.json', ANSWERS = 'answer-corrections.json'
+const SUMMARIES = 'paragraph-summaries-v1.json', METADATA = 'public-search-metadata-v1.json', REFERENCES = 'source-references-v1.json', CONFIRMATION = 'materialization/nck1-ocr-source-confirmation-v1.json'
+const TEXT = 'listening-text-4', WORD = 'Neighbours brought seeds, tools and plenty of water.'
+
+let paper, desk
+before(async () => {
+  const captured = capturePaper({ questions: questionPages({ listening: true }), answers: answerPages({ listening: true }) });
+  [desk, paper] = await Promise.all([commandDesk(), shop.seal('heard', captured, { recording: {} })])
+})
+afterAll(async () => { shop.close(); await desk.close() })
+
+const bound = (after, { sourceDigest, candidateDigest }, files) => {
+  equal(candidateDigest === paper.read(SUMMARIES).candidateDigest, false)
+  for (const file of files) deepStrictEqual({ ...after.read(file), materializationDigest: null }, { ...paper.read(file), sourceDigest, candidateDigest, materializationDigest: null }, `${file} 要跟着改绑，别的不动`)
+}
+
+/** `worm` for `warm`, the way the person who compared the script with the recording writes it down. */
+function edits(engines = ['parakeet-v2', 'whisper-turbo'], after = 'warm') {
+  const { subject, groups } = paper.read(LISTENING), { text } = paper.materialization.listening.transcript[3]
+  const { startSeconds, endSeconds } = groups.find(({ segmentId }) => segmentId === TEXT).occurrences[0], occurrence = { startSeconds, endSeconds }
+  return { listeningEdits: [{ segmentId: TEXT, start: text.indexOf('worm'), before: 'worm', after, audioSha256: subject.playbackAudioSha256, occurrence, startSeconds, endSeconds,
+    evidence: Object.fromEntries(engines.map(engine => [engine, `Travelers often buy ${after} bread near the station`])), reason: `两种识别都听到 ${after}` }] }
+}
+const dryRun = (seat, edited, heard) => ['--dry-run', '--paper', PAPER_ID, '--revision', REVISION_ID, '--edits', seat.file('edits.json', edited), '--work-dir', seat.work, '--recording-check', heard]
+
+test('repair-listening-transcript: a misheard word is put right; the lecture, its times and every record of the paper follow', async () => {
+  const seat = desk.on(paper, 'repair-listening-transcript')
+  // Its sentence is another one now, so the lecture that comes with the edit gives the translation again.
+  const lecture = JSON.parse(JSON.stringify(paper.read(LECTURE)).replaceAll('worm bread', 'warm bread'))
+  await seat.run(...dryRun(seat, edits(), recordingCheckFile(paper.directory, PAPER_ID, [TEXT])), '--analysis', seat.file('lecture.json', lecture))
+  const { changed, manifest, after, frozen, refused } = seat.left(seat.work)
+  deepStrictEqual([changed, frozen], [[LECTURE, CHECK, LISTENING, SUMMARIES, METADATA, REFERENCES, SPELLING], [['--parallel']]])
+  deepStrictEqual([manifest.expectedBaseRevisionId, refused], [REVISION_ID, []])
+  match(after.materialization.listening.transcript[3].text, /buy warm bread/u)
+  bound(after, manifest, [SUMMARIES, METADATA, REFERENCES])
+  equal(after.read(REFERENCES).materializationDigest, digestJson(after.materialization))
+  const [sentence] = after.read(LECTURE).materials[TEXT].sentences
+  deepStrictEqual([sentence.en, sentence.zh], ['Travelers often buy warm bread near the station.', paper.read(LECTURE).materials[TEXT].sentences[0].zh])
+  deepStrictEqual(after.read(LISTENING).groups, paper.read(LISTENING).groups)
+})
+
+test('repair-listening-transcript: a word only one engine heard is refused', async () => {
+  const seat = desk.on(paper, 'repair-listening-transcript')
+  match(await seat.refused(...dryRun(seat, edits(['parakeet-v2']), recordingCheckFile(paper.directory, PAPER_ID, [TEXT]))), /two engines/u)
+})
+
+test('repair-listening-transcript: a word the recording does not say stops it, whatever the edit claims was heard', async () => {
+  const seat = desk.on(paper, 'repair-listening-transcript')
+  const lecture = JSON.parse(JSON.stringify(paper.read(LECTURE)).replaceAll('worm bread', 'cold bread'))
+  match(await seat.refused(...dryRun(seat, edits(undefined, 'cold'), recordingCheckFile(paper.directory, PAPER_ID, [TEXT], true)), '--analysis', seat.file('lecture.json', lecture)), /听力原文和录音有 1 处对不上/u)
+})
+
+test('mark-redo: an underline on a paper with a recording: the clips stay and their record names the new paper', async () => {
+  const seat = desk.on(paper, 'mark-redo')
+  await seat.run('prepare', '--paper', PAPER_ID, '--work', seat.work)
+  await seat.run('fix', '--work', seat.work, '--block', paper.blockId(WORD), '--from', 'none', '--to', '19,24', '--text', 'seeds')
+  await seat.run('merge', '--work', seat.work)
+  const { changed, manifest, after } = seat.left()
+  deepStrictEqual(changed, [LISTENING, CONFIRMATION, SUMMARIES, METADATA, REFERENCES])
+  bound(after, manifest, [SUMMARIES, METADATA, REFERENCES])
+  const { subject, method, ...rest } = after.read(LISTENING), { subject: was, method: _, ...before } = paper.read(LISTENING)
+  deepStrictEqual([rest, method], [before, 'retained_navigation'])
+  equal(subject.candidateDigest, manifest.candidateDigest)
+  deepStrictEqual(Object.keys(subject), Object.keys(was))
+})
+
+test('lecture-redo: one Chinese phrase of the listening lecture is put right and nothing else', async () => {
+  const seat = desk.on(paper, 'lecture-redo')
+  await seat.run('prepare', '--paper', PAPER_ID, '--work', seat.work)
+  await seat.run('merge', '--work', seat.work, '--only', '', '--listening-translation', seat.file('fix.json', { paperId: PAPER_ID, edits: ['translationZh', `sentences/${TEXT}:1`].map(field => ({ target: TEXT, field, before: '热面包', after: '新出炉的面包', reason: '对照原文' })) }))
+  const { changed, after } = seat.left()
+  deepStrictEqual(changed, [LECTURE])
+  deepStrictEqual(after.read(LECTURE), JSON.parse(JSON.stringify(paper.read(LECTURE)).replaceAll('热面包', '新出炉的面包')))
+})
+
+test('repair: a listening answer is corrected with the lecture that explains it', async () => {
+  const questionId = 'question:listening:4', lecture = paper.read(LECTURE), seat = desk.on(paper, 'repair')
+  lecture.questions[questionId] = { ...lecture.questions[questionId], officialAnswer: 'B', reasonZh: '改对的讲解。' }
+  await seat.run('prepare', '--work', seat.work, '--request', seat.file('request.json', { schemaVersion: 'repair-request-v1', paperId: PAPER_ID, baseRevisionId: REVISION_ID, listeningLecture: path.basename(seat.file('lecture.json', lecture)),
+    items: [{ id: 'a', kind: 'answer_correction', questionId, officialAnswer: 'A', correctedAnswer: 'B', reason: '录音', approval: { by: 'owner', ref: '合成依据', at: '2026-12-02T00:00:00Z' } }] }))
+  await seat.run('apply', '--work', seat.work)
+  const { changed, after, receipt } = seat.left()
+  deepStrictEqual(changed, [LECTURE, ANSWERS, METADATA])
+  deepStrictEqual(after.read(LECTURE), lecture)
+  deepStrictEqual(receipt('repair-receipt.json').replacedQuestions, [questionId])
+})

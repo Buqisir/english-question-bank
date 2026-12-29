@@ -1,0 +1,160 @@
+// The repair commands other than repair-from-walk, each typed as a person types it, on an invented sealed paper (BUB-743):
+// fetched from a review site on this machine, repaired, and ready to upload. Listening is in repair-commands-whole-listening.test.mjs.
+import { deepStrictEqual, doesNotMatch, equal, match, ok } from 'node:assert/strict'
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+import test, { after as afterAll, before } from 'node:test'
+import { commandDesk } from '../../test-fixtures/paper-import/repair-whole-v1/commands.mjs'
+import { capturePaper, PAPER_ID, REVISION_ID } from '../../test-fixtures/paper-import/repair-whole-v1/fixture.mjs'
+import { workshop } from '../../test-fixtures/paper-import/repair-whole-v1/run.mjs'
+import { authoredSearchMetadata } from './lib-search-metadata-replay.mjs'
+
+const shop = workshop()
+const Q = number => `question:${PAPER_ID}:${number}`
+const ANSWERS = 'answer-corrections.json', SUMMARIES = 'paragraph-summaries-v1.json', METADATA = 'public-search-metadata-v1.json', REFERENCES = 'source-references-v1.json'
+const CONFIRMATION = 'materialization/nck1-ocr-source-confirmation-v1.json', GRAMMAR = 'analysis-grammar.json', LECTURE = 'analysis-reading-b.json'
+const UNDERLINED = 'Neighbours brought seeds, tools and plenty of water.'
+const says = (paper, file) => JSON.stringify(paper.read(file))
+const span = part => `${UNDERLINED.indexOf(part)},${UNDERLINED.indexOf(part) + part.length}`
+
+let paper, desk
+before(async () => { [desk, paper] = await Promise.all([commandDesk(), shop.seal('lectured', capturePaper(), { analysisPdf: true })]) })
+afterAll(async () => { shop.close(); await desk.close() })
+
+/** What every command leaves: a manifest bound to the sealed revision, the receipt an upload goes by, and nothing sent to the site. */
+function finished(seat) {
+  const left = seat.left()
+  equal(left.manifest.expectedBaseRevisionId, REVISION_ID)
+  deepStrictEqual(left.refused, [], '只准备，不上传')
+  const { baseRevisionId, bundleDigest, merged } = left.receipt('merge-receipt.json')
+  deepStrictEqual([baseRevisionId, bundleDigest], [REVISION_ID, left.manifest.bundleDigest], '上传那一步按回执认这份卷')
+  return { ...left, merged }
+}
+const pdfs = ({ files }) => Object.fromEntries(files.filter(({ role }) => role === 'pdf_product').map(file => [path.basename(file.path, '.pdf'), file.sha256]))
+const sealedPdfs = ({ read }) => pdfs(read('signals/review-restore.json').sealedRevision.manifest)
+
+const answer = (number, officialAnswer, correctedAnswer) => ({ id: `answer-${number}`, kind: 'answer_correction', questionId: Q(number), officialAnswer, correctedAnswer,
+  reason: '对照原卷改', approval: { by: 'owner', ref: '合成依据', at: '2026-12-02T00:00:00Z' } })
+async function repair(on, items, options) {
+  const seat = desk.on(on, 'repair', options)
+  await seat.run('prepare', '--request', seat.file('request.json', { schemaVersion: 'repair-request-v1', paperId: PAPER_ID, items }), '--work', seat.work)
+  return seat
+}
+
+test('repair: two answers are corrected, the lecture and the search metadata follow, and every PDF is made again', async () => {
+  const seat = await repair(paper, [answer(57, 'quick ly', 'quickly'), answer(60, 'Path', 'path')], { pages: { 'answerOnly.pdf': 3 } })
+  await seat.run('apply', '--work', seat.work)
+  const { changed, merged, after, frozen, receipt } = finished(seat)
+  deepStrictEqual(changed, [GRAMMAR, ANSWERS, METADATA])
+  deepStrictEqual(merged.toSorted(), changed)
+  deepStrictEqual(after.read(ANSWERS).corrections.map(({ questionId, officialAnswer, correctedAnswer }) => [questionId, officialAnswer, correctedAnswer]),
+    [[Q(57), 'quick ly', 'quickly'], [Q(60), 'Path', 'path']])
+  deepStrictEqual([57, 60].map(number => after.read(GRAMMAR).blanks[Q(number)].answer), ['quickly', 'path'])
+  doesNotMatch(says(after, GRAMMAR), /quick ly|Path/u)
+  deepStrictEqual(frozen, [['--parallel']])
+  const { pdfPages } = receipt('repair-receipt.json')
+  deepStrictEqual(pdfPages, { before: { 'analysis.pdf': 3, 'answerOnly.pdf': 2, 'economy8.pdf': 8, 'largeNoListening.pdf': 10 },
+    after: { 'analysis.pdf': 3, 'answerOnly.pdf': 3, 'economy8.pdf': 8, 'largeNoListening.pdf': 10 } }, '回执要写明每份 PDF 改前改后的页数')
+})
+
+test('repair: a paper sealed before references named their producer names it now', async () => {
+  const old = await shop.seal('unnamed', capturePaper(), { oldReferences: true })
+  equal(Object.hasOwn(old.read(REFERENCES), 'producerVersion'), false)
+  const seat = await repair(old, [answer(60, 'Path', 'path')])
+  await seat.run('apply', '--work', seat.work)
+  const { changed, after } = finished(seat)
+  deepStrictEqual(changed, [GRAMMAR, ANSWERS, METADATA, REFERENCES])
+  const { producerVersion, ...rest } = after.read(REFERENCES)
+  ok(producerVersion)
+  deepStrictEqual(rest, old.read(REFERENCES))
+})
+
+test('mark-redo: a word gets its underline; every record of the paper is bound to it again and says nothing else new', async () => {
+  const seat = desk.on(paper, 'mark-redo')
+  await seat.run('prepare', '--paper', PAPER_ID, '--work', seat.work)
+  await seat.run('fix', '--work', seat.work, '--block', paper.blockId(UNDERLINED), '--from', 'none', '--to', span('seeds'), '--text', 'seeds')
+  await seat.run('merge', '--work', seat.work)
+  const { changed, manifest, merged, after, frozen, receipt } = finished(seat)
+  deepStrictEqual([changed, merged], [[CONFIRMATION, SUMMARIES, METADATA, REFERENCES], [CONFIRMATION]])
+  const marked = ({ read }) => read(CONFIRMATION).documents.flatMap(({ pages }) => pages.flatMap(({ orderedItems }) => orderedItems)).filter(item => item.sourceEmphasis?.length)
+    .map(item => item.sourceEmphasis.map(({ start, end, marks }) => [item.text.slice(start, end), ...marks]))
+  deepStrictEqual([paper, after].map(marked), [[[['plenty of water', 'underline']]], [[['seeds', 'underline'], ['plenty of water', 'underline']]]])
+  const { sourceDigest, candidateDigest } = manifest
+  equal(candidateDigest === paper.read(METADATA).candidateDigest, false)
+  for (const file of [SUMMARIES, METADATA, REFERENCES]) deepStrictEqual(after.read(file), { ...paper.read(file), sourceDigest, candidateDigest }, `${file} 要跟着改绑，别的不动`)
+  deepStrictEqual(frozen, [[]])
+  const { before: was, after: now } = receipt('merge-receipt.json').comparison
+  deepStrictEqual(now, was)
+})
+
+test('lecture-redo: one lecture is written again, and only its own PDF is made again', async () => {
+  const seat = desk.on(paper, 'lecture-redo')
+  await seat.run('prepare', '--paper', PAPER_ID, '--work', seat.work)
+  const draft = JSON.parse(says(paper, LECTURE).replaceAll('合成夹具用于验证长难句', '重写以后说明长难句'))
+  writeFileSync(path.join(seat.work, 'drafts', `${PAPER_ID}__00000000__reading-b.json`), JSON.stringify(draft))
+  await seat.run('merge', '--work', seat.work, '--only', 'reading-b', '--resolves', 'issue-1')
+  const { changed, merged, manifest, after, frozen } = finished(seat)
+  deepStrictEqual([changed, merged, manifest.resolvesIssueIds], [[LECTURE], [LECTURE], ['issue-1']])
+  deepStrictEqual(after.read(LECTURE), draft)
+  deepStrictEqual(frozen, [['--replay-references-from-revision', REVISION_ID]])
+  const { analysis, ...students } = pdfs(manifest), { analysis: before, ...sealed } = sealedPdfs(paper)
+  deepStrictEqual(students, sealed)
+  equal(analysis === before, false, '讲评改了，解析 PDF 要重出')
+})
+
+test('lecture-redo: a draft that quotes what the paper does not say goes back to its writer', async () => {
+  const seat = desk.on(paper, 'lecture-redo')
+  await seat.run('prepare', '--paper', PAPER_ID, '--work', seat.work)
+  writeFileSync(path.join(seat.work, 'drafts', `${PAPER_ID}__00000000__reading-b.json`), says(paper, LECTURE).replaceAll('A small garden grew', 'A large garden grew'))
+  match(await seat.refused('merge', '--work', seat.work, '--only', 'reading-b'), /讲评草稿不合格（reading-b）/u)
+})
+
+test('a file that nobody asked to change stops repair, mark-redo, lecture-redo and search-metadata-redo, and nothing is left to upload', async () => {
+  const spoils = 'analysis-cloze.json', on = command => desk.on(paper, command, { spoils })
+  const answers = await repair(paper, [answer(60, 'Path', 'path')], { spoils })
+  match(await answers.refused('apply', '--work', answers.work), /返修改到了不该改的文件：analysis-cloze\.json/u)
+  const mark = on('mark-redo')
+  await mark.run('prepare', '--paper', PAPER_ID, '--work', mark.work)
+  await mark.run('fix', '--work', mark.work, '--block', paper.blockId(UNDERLINED), '--from', 'none', '--to', span('seeds'), '--text', 'seeds')
+  match(await mark.refused('merge', '--work', mark.work), /题文、源文件、媒体或讲评字节有变化/u)
+  const lecture = on('lecture-redo')
+  await lecture.run('prepare', '--paper', PAPER_ID, '--work', lecture.work)
+  writeFileSync(path.join(lecture.work, 'drafts', `${PAPER_ID}__00000000__reading-b.json`), says(paper, LECTURE))
+  match(await lecture.refused('merge', '--work', lecture.work, '--only', 'reading-b'), /封存文件哈希或四款 PDF 字节发生变化/u)
+  // This one prints nothing, so the copy it works on is spoiled by hand.
+  const gists = on('search-metadata-redo')
+  await gists.run('gist-prepare', '--paper', PAPER_ID, '--work', gists.work)
+  writeFileSync(path.join(gists.work, 'source', spoils), JSON.stringify(paper.read(spoils)))
+  match(await gists.refused('merge', '--work', gists.work, '--gists', gists.file('gists.json', {})), /除检索 metadata 外有文件变化/u)
+})
+
+test('search-metadata-redo: a missing gist is added, and nothing is printed again', async () => {
+  const seat = desk.on(paper, 'search-metadata-redo')
+  await seat.run('gist-prepare', '--paper', PAPER_ID, '--work', seat.work)
+  const { groups: [{ groupId }] } = JSON.parse(readFileSync(path.join(seat.work, 'gist-request.json'), 'utf8')), gist = '一篇合成短文，讲镇上的人怎样互相帮忙。'
+  await seat.run('merge', '--work', seat.work, '--gists', seat.file('gists.json', { [groupId]: gist }))
+  const { changed, merged, manifest, after, frozen } = finished(seat)
+  deepStrictEqual([changed, merged, frozen], [[METADATA], [METADATA], []])
+  const was = paper.read(METADATA)
+  deepStrictEqual(after.read(METADATA), { ...was, groups: was.groups.map(group => (group.groupId === groupId ? { ...group, gist } : group)) })
+  deepStrictEqual(pdfs(manifest), sealedPdfs(paper))
+})
+
+test('search-metadata-redo: a paper without search metadata gets it, with a lecture put right on the way', async () => {
+  const without = mkdtempSync(path.join(tmpdir(), 'eqb-bare-'))
+  cpSync(paper.directory, without, { recursive: true })
+  rmSync(path.join(without, METADATA))
+  const bare = await shop.seal('bare', without, { analysisPdf: true })
+  rmSync(without, { recursive: true, force: true })
+  const seat = desk.on(bare, 'search-metadata-redo'), lecture = says(paper, LECTURE).replaceAll('合成夹具用于验证长难句', '改对以后说明长难句')
+  await seat.run('prepare', '--paper', PAPER_ID, '--work', seat.work, '--fix', `${LECTURE}=${seat.file('fix.json', lecture)}`)
+  await seat.run('merge', '--work', seat.work, '--authored', seat.file('authored.json', authoredSearchMetadata(paper.read(METADATA))))
+  const { changed, merged, manifest, after, frozen } = finished(seat)
+  deepStrictEqual([changed, merged.toSorted()], [[LECTURE, METADATA], [LECTURE, METADATA]])
+  deepStrictEqual(after.read(METADATA), paper.read(METADATA))
+  deepStrictEqual(frozen, [['--replay-references-from-revision', REVISION_ID]])
+  const { analysis, ...students } = pdfs(manifest), { analysis: before, ...sealed } = sealedPdfs(bare)
+  deepStrictEqual(students, sealed)
+  equal(analysis === before, false, '讲评改了，解析 PDF 要重出')
+})
