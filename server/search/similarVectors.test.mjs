@@ -15,7 +15,7 @@ import { runRoutes } from '../router/index.mjs'
 import { CLIENT_FEEDBACK_EVENTS, createSimilarFeedbackLog, parseClientFeedback } from './similarFeedbackLog.mjs'
 import { createSimilarQuestionsRoutes, createSimilarQuestionsStore, logPassagesShown } from './similarQuestions.mjs'
 import {
-  VECTOR_CALIBRATIONS, calibrationFor, createSimilarVectorStore, prepareVectorMatrix,
+  VECTOR_CALIBRATIONS, calibrationFor, createSimilarVectorStore, prepareVectorMatrix, prepareVectorMatrixSteps,
   rankByVector, validateSimilarVectorsDocument,
 } from './similarVectors.mjs'
 
@@ -294,6 +294,12 @@ test('calibration: score lines are bound to the vector version; centring removes
   assert.ok(cosine(centred, 0, 1) > 0.5, 'centred: same topic stays close')
   assert.ok(cosine(centred, 0, 3) < 0, 'centred: unrelated pair drops below zero')
   for (let row = 0; row < vectors.length; row += 1) assert.ok(Math.abs(cosine(centred, row, row) - 1) < 1e-5, 'rows stay unit length')
+})
+
+test('the matrix is built 256 rows at a time, the copy included', () => {
+  const vectors = Array.from({ length: 600 }, (_, row) => unit(row % 7))
+  const steps = [...prepareVectorMatrixSteps(vectors, calibrationFor(EMBEDDING_VERSION))]
+  for (const part of ['copy', 'mean', 'centre']) assert.ok(steps.includes(`matrix:${part}:512`), part)
 })
 
 test('store: background builds read the versions/ layout through their own reader; no reader never caches', async () => {
