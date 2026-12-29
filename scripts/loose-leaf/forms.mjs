@@ -58,4 +58,3 @@ export function requireForm(value, tidy, what) {
   try { wanted = JSON.stringify(tidy(value)) } catch (error) { if (error.code === 'LOOSE_LEAF_REFUSED') throw error; refuse(`${what} 的格式不对`) }
   if (wanted !== JSON.stringify(value)) refuse(`${what} 不是规定的写法：字段、文件的次序不对，或写了空的一项`)
 }
-

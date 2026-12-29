@@ -99,4 +99,3 @@ export function unsealKeptFile(entry, rule, bytes, compute) {
   }
   return Buffer.from(text)
 }
-

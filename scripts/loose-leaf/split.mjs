@@ -138,4 +138,3 @@ export function verifyBound({ dir, manifest, catalog, objects, workDir = path.di
     for (const file of manifest.files) if (!readFileSync(path.join(out, file.path)).equals(readFileSync(path.join(dir, file.path)))) refuse(`装回的 ${file.path} 和原来不是逐字节相同`)
   } finally { rmSync(scratch, { recursive: true, force: true }) }
 }
-
