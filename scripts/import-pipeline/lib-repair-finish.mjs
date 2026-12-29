@@ -1,7 +1,7 @@
 // What every repair does once its change is made: the records that name the old paper follow it, the PDFs are printed
 // again, and the paper is checked as the server will check it (BUB-743). Nothing here uploads.
 //   rebindRecords / retainListeningReview   the records follow the changed source
-//   finishRepair                            print, compare with the sealed paper, finalize
+//   finishRepair                            print, compare with the sealed paper, finalize; takes what the repair changed
 import { execFileSync, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
@@ -10,25 +10,19 @@ import path from 'node:path'
 import { finalizeContentSubject, finalizeInventory, finalizeProjection } from '../../server/import-review/finalizeComputation.mjs'
 import { validateAgentOcrCorrectionReceipt } from '../../server/import-review/importReviewStore.mjs'
 import { loadNck1ReviewSource } from '../../server/import-review/revisionProjection.mjs'
-import { LISTENING_STAGED_ANALYSIS_FILE_NAME } from '../../server/paper-import-ai/analyzeListening.mjs'
-import { ANSWER_CORRECTIONS_FILE } from '../../server/paper-import/answerCorrections.mjs'
-import { LISTENING_INSTRUCTION_CORRECTION_FILE } from '../../server/paper-import/listeningInstructionCorrection.mjs'
-import { LISTENING_RECORDING_CHECK_FILE } from '../../server/paper-import/listeningRecordingCheckFile.mjs'
 import { LISTENING_REVIEW_FILE, listeningReviewSubject, RETAINED_LISTENING_NAVIGATION } from '../../server/paper-import/listeningReview.mjs'
 import { NCK1_OCR_CONFIRMATION_FILE_NAME } from '../../server/paper-import/nck1OcrSourceEvidence.mjs'
 import { PAPER_PAGINATION_PLAN_FILE_NAME } from '../../server/paper-import/paginationPlan.mjs'
-import { PARAGRAPH_JOIN_REVIEW_FILE } from '../../server/paper-import/paragraphJoinReview.mjs'
+import { PRODUCT_MANIFEST } from '../../server/paper-import/frozenProducts.mjs'
 import { isDetachedSourceReferenceRaster, sourceReferenceFigurePath } from '../../server/paper-import/sourceReferenceImages.mjs'
 import { LEGACY_OCR_SOURCE_REFERENCES_PRODUCER_VERSION } from '../../server/paper-import/sourceReferenceSemantics.mjs'
 import { parseSourceReferencesBytes, SOURCE_REFERENCES_FILE, sourceReferenceFigures } from '../../server/paper-import/sourceReferences.mjs'
-import { SPELLING_REVIEW_FILE } from '../../server/paper-import/spellingReview.mjs'
-import { WRITING_GIVENS_REVIEW_FILE } from '../../server/paper-import/writingGivensReview.mjs'
 import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { carryAbsenceReview } from './lib-absence-review.mjs'
-import { analysisPdfRetired } from './lib-fast-products.mjs'
-import { freezeWithReplan, lastJson } from './lib-freeze-replan.mjs'
+import { analysisPdfDigest } from './lib-fast-products.mjs'
+import { freezeProducts, freezeWithReplan, lastJson } from './lib-freeze-replan.mjs'
 import { rebindDigests } from './lib-text-repair.mjs'
-import { buildLocalReviewProjection, importLocalReviewCandidate, prepareReviewPush } from './review.mjs'
+import { importLocalReviewCandidate, prepareReviewPush } from './review.mjs'
 
 export const MATERIALIZATION_FILE = 'materialization/nck1-source-materialization-v1.json'
 export const CONFIRMATION_FILE = `materialization/${NCK1_OCR_CONFIRMATION_FILE_NAME}`
@@ -41,34 +35,10 @@ function fail(message) {
   throw Object.assign(new Error(`返修停下：${message}`), { code: 'REPAIR_STOPPED' })
 }
 
-// --- which file follows which change ------------------------------------------------------------
-
 // Files whose content is the sealed source or this repair's own declaration; never rebound.
 export const NOT_REBOUND = /^(?:materialization|signals|source|products)\/|^analysis-[a-z-]+\.json$|^spelling-review-v1\.json$|^answer-corrections\.json$|^config\.json$|^universal-source-manifest\.json$/u
 
 const LISTENING_EVIDENCE = /^listening-review-evidence\//u
-// A source written again (writeSource in repair-from-walk.mjs) takes these with it.
-const FOLLOWS_SOURCE = [MATERIALIZATION_FILE, CONFIRMATION_FILE, SPELLING_REVIEW_FILE, OCR_REPORT_FILE, PARAGRAPH_JOIN_REVIEW_FILE, LISTENING_INSTRUCTION_CORRECTION_FILE, WRITING_GIVENS_REVIEW_FILE, ANSWER_CORRECTIONS_FILE]
-
-/** Whether the change a repair names (see finishRepair) accounts for a file that differs from the sealed one. */
-function accountsFor({ applied, sealed, planChanged }) {
-  // An older sidecar holds its answer figures inside the JSON; the push stores the same bytes as files
-  // named by their hash.
-  const sidecar = existsSync(path.join(sealed, SOURCE_REFERENCES_FILE)) ? readJson(path.join(sealed, SOURCE_REFERENCES_FILE)) : null
-  const detached = new Set(sidecar ? sourceReferenceFigures(sidecar).filter(({ figure }) => !isDetachedSourceReferenceRaster(figure.raster))
-    .map(({ figure }) => sourceReferenceFigurePath(figure.raster.sha256)) : [])
-  return file => file.startsWith('products/') || (applied.reboundFiles.includes(SOURCE_REFERENCES_FILE) && detached.has(file)) || applied.lectureFiles.includes(file)
-    || (applied.answerItems.length && file === ANSWER_CORRECTIONS_FILE)
-    || ((applied.changes.length || applied.joins.length) && file === SPELLING_REVIEW_FILE) || applied.reboundFiles.includes(file)
-    || (applied.joins.length && [PARAGRAPH_JOIN_REVIEW_FILE, SUMMARIES_FILE].includes(file))
-    || (applied.restored.length && FOLLOWS_SOURCE.includes(file))
-    || applied.restored.some(entry => entry.added?.includes(file)) || (applied.restored.some(entry => entry.paragraphs) && file === SUMMARIES_FILE)
-    || (applied.givensAdded && file === WRITING_GIVENS_REVIEW_FILE)
-    || (applied.recordingChecked && file === LISTENING_RECORDING_CHECK_FILE)
-    || (applied.listeningChanged && file === LISTENING_REVIEW_FILE) || applied.evidenceFiles.includes(file)
-    || (applied.policyUpgraded && file === 'config.json')
-    || (planChanged && file === PAPER_PAGINATION_PLAN_FILE_NAME)
-}
 
 // --- the records that name the paper ------------------------------------------------------------
 
@@ -235,32 +205,28 @@ export function changedPages({ before, reflowed, after, headingFigure = [] }) {
   })
 }
 
-/** Prints the changed paper; what the change does not reach keeps its sealed PDFs byte for byte. */
-function printAgain({ bundle, base, applied, pageLimits, freeze }) {
-  const listPdfs = () => Object.fromEntries(readdirSync(path.join(bundle, 'products')).filter(name => name.endsWith('.pdf'))
-    .map(name => [name, pdfPages(path.join(bundle, 'products', name))]))
-  const before = listPdfs()
-  // Search metadata is not printed, nor are a new clip and its sentence times: a run that changed nothing else
-  // keeps the sealed PDFs byte for byte. An old lecture PDF would print the lecture, so it is made again.
-  const samePaper = !applied.changes.length && !applied.joins.length && !applied.answerItems.length && !applied.givensAdded && !applied.restored.length
-  const newClipsOnly = samePaper && !applied.labels.length && !applied.notes.length && applied.newClips > 0 && !before['analysis.pdf']
-    && applied.lectureFiles.every(file => file === LISTENING_STAGED_ANALYSIS_FILE_NAME)
-  const metadataOnly = newClipsOnly || (samePaper && applied.labels.length > 0 && !applied.lectureFiles.length && !applied.listeningChanged && !applied.notes.length)
-  // The PDFs name the files they were made from, so that list is written again beside the same bytes, as for a new lecture.
-  if (newClipsOnly) {
-    const kept = spawnSync(process.execPath, [path.join(import.meta.dirname, 'freeze-products.mjs'), '--paper-dir', bundle,
-      '--replay-references-from-revision', base.id], { stdio: ['ignore', 'ignore', 'inherit'] })
-    if (kept.status !== 0) fail(`保留原 PDF 失败（退出 ${kept.status}）`)
-  }
+const ANALYSIS_PDF = 'products/analysis.pdf'
+const listPdfs = directory => Object.fromEntries(readdirSync(path.join(directory, 'products')).filter(name => name.endsWith('.pdf'))
+  .map(name => [name, pdfPages(path.join(directory, 'products', name))]))
+
+/** Makes the PDFs the change asks for. @returns the page counts, and what the printing itself changed */
+function print({ bundle, sealed, base, change, without, pageLimits, freeze }) {
+  const before = listPdfs(sealed)
+  let printed = { replanned: [], extraPages: [], strandedHeadings: [], headingFigures: [] }
+  // The PDFs name the files they were made from, so that list is written again beside the same bytes.
+  if (change.pdfs === 'lecture') printOnce(freeze, ['--paper-dir', bundle, '--replay-references-from-revision', base.id])
   // Early answer sidecars do not name their producer, and a fresh freeze has no sealed base to replay them from.
-  if (!metadataOnly && nameReferencesProducer(bundle)) applied.reboundFiles.push(SOURCE_REFERENCES_FILE)
-  if (!metadataOnly) rmSync(path.join(bundle, 'products'), { recursive: true })
-  const { replanned, extraPages, strandedHeadings, headingFigures, pagesBeforeHeadings } = metadataOnly
-    ? { replanned: [], extraPages: [], strandedHeadings: [], headingFigures: [] } : freezeWithReplan(bundle, pageLimits, freeze)
+  const producerNamed = change.pdfs === 'all' && !without.has('producer') && nameReferencesProducer(bundle)
+  if (change.pdfs === 'all') {
+    rmSync(path.join(bundle, 'products'), { recursive: true, force: true })
+    if (without.has('replan')) printOnce(freeze, ['--paper-dir', bundle, '--parallel'])
+    else printed = freezeWithReplan(bundle, pageLimits, freeze)
+  }
+  const { replanned, extraPages, strandedHeadings, headingFigures, pagesBeforeHeadings } = printed
   // Page counts are compared before headings move: that step may add a page within the limit.
-  const reflowed = reflowedPages(listPdfs(), pagesBeforeHeadings)
+  const reflowed = reflowedPages(listPdfs(bundle), pagesBeforeHeadings)
   let headings = null
-  if (strandedHeadings.length || headingFigures.length) {
+  if (!without.has('headings') && (strandedHeadings.length || headingFigures.length)) {
     const beforeDir = mkdtempSync(path.join(tmpdir(), 'eqb-heading-figure-'))
     try {
       headings = moveStrandedHeadings(bundle, strandedHeadings, headingFigures, beforeDir)
@@ -269,28 +235,31 @@ function printAgain({ bundle, base, applied, pageLimits, freeze }) {
     } finally { rmSync(beforeDir, { recursive: true, force: true }) }
     if (!Object.values(headings).some(rows => rows.length)) headings = null
   }
-  const after = listPdfs()
-  // The receipt says so when the freeze dropped an old listening-only lecture PDF.
-  const analysisRetired = !newClipsOnly && analysisPdfRetired(before, after, buildLocalReviewProjection(bundle))
-  return { before, after, reflowed, headings, replanned, extraPages, analysisRetired }
+  return { before, after: listPdfs(bundle), reflowed, headings, replanned, extraPages,
+    files: [...(producerNamed ? [SOURCE_REFERENCES_FILE] : []), ...(replanned.length || extraPages.length || headings?.revised.length ? [PAPER_PAGINATION_PLAN_FILE_NAME] : [])] }
+}
+
+function printOnce(freeze, args) {
+  const { status } = freeze(args)
+  if (status !== 0) fail(`重冻 PDF 失败（freeze-products 退出 ${status}）`)
 }
 
 // --- compared with the sealed paper ---------------------------------------------------------------
 
-function samePdfEditions({ before, after, analysisRetired }) {
-  const expected = Object.keys(before).filter(name => !(analysisRetired && name === 'analysis.pdf'))
+/** A PDF of the lectures goes where no lecture but listening is left; where `lecturePdf` says so, it comes with the first lecture. */
+function samePdfEditions({ before, after }, change, projection) {
+  const lecture = change.lecturePdf === 'may come' || (before['analysis.pdf'] !== undefined && after['analysis.pdf'] === undefined)
+    ? Boolean(analysisPdfDigest(projection)) : before['analysis.pdf'] !== undefined
+  const expected = [...Object.keys(before).filter(name => name !== 'analysis.pdf'), ...(lecture ? ['analysis.pdf'] : [])]
   if (JSON.stringify(Object.keys(after).sort()) !== JSON.stringify(expected.sort())) fail('重冻后的 PDF 款式与原版不同')
 }
 
-export function samePageCounts({ before, after, reflowed, headings }, applied) {
-  // A run that only moves clips prints the same words; the lecture PDF then changes pages only because its layout is newer (BUB-682).
-  const clipsOnly = applied.listeningChanged && !applied.restoredListening && !applied.changes.length && !applied.answerItems.length && applied.lectureFiles.every(name => name === 'analysis-listening.json')
+export function samePageCounts({ before, after, reflowed, headings }, change) {
   const moved = changedPages({ before, reflowed, after, headingFigure: headings?.headingFigure })
-    .filter(({ name }) => !(clipsOnly && name === 'analysis.pdf'))
   const lostText = moved.filter(({ reason }) => reason)
   if (lostText.length) fail(`小标题配图重排前后正文不同：${lostText.map(({ name }) => name).join('，')}`)
-  // A joined paragraph, a restored line, a table that was a picture or an added given line may reflow; a run that also edits text must keep every page.
-  if (moved.length && ((!applied.joins.length && !applied.givensAdded && !applied.restored.length) || applied.changes.length)) fail(`重冻后页数变了：${moved.map(({ name, from, to }) => `${name} ${from}→${to}`).join('，')}`)
+  const stopped = change.reflow === 'all' ? [] : moved.filter(({ name }) => !change.reflow.includes(name))
+  if (stopped.length) fail(`重冻后页数变了：${stopped.map(({ name, from, to }) => `${name} ${from}→${to}`).join('，')}`)
 }
 
 function sameStructure(manifest, base) {
@@ -301,26 +270,31 @@ function sameSource(manifest, base) {
   for (const key of ['sourceDigest', 'candidateDigest']) if (manifest[key] !== base.manifest[key]) fail(`${key} 发生变化`)
 }
 
-/** Every file that differs from the sealed one belongs to the change. @returns the files that differ */
-function onlyDeclaredFiles({ manifest, base, sealed, applied, planChanged, analysisRetired }) {
-  const baseFiles = new Map(base.manifest.files.map(file => [file.path, file.sha256]))
-  const changed = manifest.files.filter(file => baseFiles.get(file.path) !== file.sha256).map(file => file.path)
-  const removed = [...baseFiles.keys()].filter(file => !manifest.files.some(entry => entry.path === file)
-    && !(analysisRetired && file === 'products/analysis.pdf') && !applied.restored.some(entry => entry.removed?.includes(file)) && !applied.evidenceFiles.includes(file))
-  const declared = accountsFor({ applied, sealed, planChanged })
-  const unexpected = [...changed.filter(file => !declared(file)), ...removed]
+/** Every file that differs from the sealed one belongs to the change, or to the printing of it. */
+function onlyNamedFiles({ changed, removed, sealed, change, printed }) {
+  const named = new Set([...change.files, ...printed.files])
+  // An older sidecar holds its answer figures inside the JSON; the push stores the same bytes as files
+  // named by their hash.
+  if (named.has(SOURCE_REFERENCES_FILE) && existsSync(path.join(sealed, SOURCE_REFERENCES_FILE))) {
+    for (const { figure } of sourceReferenceFigures(readJson(path.join(sealed, SOURCE_REFERENCES_FILE)))) {
+      if (!isDetachedSourceReferenceRaster(figure.raster)) named.add(sourceReferenceFigurePath(figure.raster.sha256))
+    }
+  }
+  // Which PDFs there are is compared by samePdfEditions. Those the change does not print keep their bytes; an older
+  // list of them may still be bound to today's rule for what they were made from.
+  const printedFile = { all: file => file.startsWith('products/'), lecture: file => [PRODUCT_MANIFEST, ANALYSIS_PDF].includes(file), none: file => file === PRODUCT_MANIFEST }[change.pdfs]
+  const unexpected = [...changed.filter(file => !named.has(file)), ...removed.filter(file => !change.gone.includes(file))].filter(file => !printedFile(file))
   if (unexpected.length) fail(`返修改到了不该改的文件：${unexpected.join('，')}`)
-  return changed
 }
 
 // --- as the server will check it ------------------------------------------------------------------
 
 /** Finalizes the bundle here, against the sealed base, as the server will after the upload. @returns its projection */
-export function finalizeHere({ bundle, sealed, base, manifest }) {
+export function finalizeHere({ bundle, sealed, base, manifest, without = new Set() }) {
   const local = { ...manifest, manifest, id: 'rev-local-repair', reviewKind: 'candidate',
     rendererBuildId: manifest.producerBuildId, evidenceBase: { revision: base, directory: sealed } }
   const projection = finalizeProjection(bundle, local)
-  if (projection.ocrCorrectionReport) {
+  if (projection.ocrCorrectionReport && !without.has('receipt')) {
     validateAgentOcrCorrectionReceipt(projection.ocrCorrectionReport, readJson(path.join(sealed, 'signals/agent-proofreading-receipt.json')),
       JSON.parse(Buffer.from(projection.sourceInput.materializationBytes).toString('utf8')))
   }
@@ -339,20 +313,43 @@ function answersApplied(projection, items) {
   if (missed.length) fail(`本地投影的生效答案没变：${missed.map(item => item.questionId).join('，')}`)
 }
 
+// What a command may say it does without, each by its name. A command that gains one drops the name.
+const GATES = ['producer', 'replan', 'headings', 'files', 'editions', 'pages', 'structure', 'receipt']
+
 /**
- * Prints a repaired bundle again and checks it; it stops at the first thing the change does not account for.
- * @param applied what the repair changed, as applyRepairs in repair-from-walk.mjs returns it; accountsFor reads the files off it
+ * Prints a repaired bundle and checks it; it stops at the first thing the change does not account for.
+ * @param change what the repair changed:
+ *   files       the files that may differ or be new, PDFs aside
+ *   gone        the files that may be gone (none)
+ *   sourceKept  the source and the Candidate are still the sealed ones
+ *   answers     the corrected answers, { questionId, correctedAnswer }, that the paper must now show (none)
+ *   pdfs        which are made again: 'all'; 'lecture', only the one of the lectures; or 'none'
+ *   lecturePdf  'may come': the paper may get its first PDF of the lectures (it stays as it was)
+ *   reflow      the PDFs whose page count may change, or 'all' (none)
+ * @param without the steps and checks this command does not have, by name (GATES)
+ * @param printed the PDFs in the bundle are already the ones `pdfs` speaks of
+ * @param push options of prepareReviewPush
  */
-export function finishRepair({ bundle, sealed, base, applied, pageLimits, freeze }) {
-  const printed = printAgain({ bundle, base, applied, pageLimits, freeze })
-  const { before, after, headings, replanned, extraPages, analysisRetired } = printed
-  samePdfEditions(printed)
-  samePageCounts(printed, applied)
-  const { manifest } = prepareReviewPush(bundle, { expectedBaseRevisionId: base.id })
-  sameStructure(manifest, base)
-  if (!applied.changes.length && !applied.joins.length && !applied.givensAdded && !applied.restored.length) sameSource(manifest, base)
-  const changed = onlyDeclaredFiles({ manifest, base, sealed, applied, analysisRetired,
-    planChanged: replanned.length || extraPages.length || headings?.revised.length })
-  answersApplied(finalizeHere({ bundle, sealed, base, manifest }), applied.answerItems)
-  return { manifest, changed, pdfPages: { before, after }, replanned, extraPages, headings, analysisRetired }
+export function finishRepair({ bundle, sealed, base, change, without = [], printed = false, push = {}, pageLimits, freeze = freezeProducts }) {
+  const unknown = without.filter(name => !GATES.includes(name))
+  if (unknown.length) throw new Error(`没有这一条核对：${unknown.join('，')}`)
+  const skipped = new Set(without), has = name => !skipped.has(name)
+  change = { gone: [], answers: [], reflow: [], ...change }
+  const made = printed ? { before: listPdfs(sealed), after: listPdfs(bundle), reflowed: listPdfs(bundle), headings: null, replanned: [], extraPages: [], files: [] }
+    : print({ bundle, sealed, base, change, without: skipped, pageLimits, freeze })
+  if (has('pages')) samePageCounts(made, change)
+  const { manifest } = prepareReviewPush(bundle, { ...push, expectedBaseRevisionId: base.id })
+  if (has('structure')) sameStructure(manifest, base)
+  if (change.sourceKept) sameSource(manifest, base)
+  const sealedFiles = new Map(base.manifest.files.map(file => [file.path, file.sha256])), now = new Set(manifest.files.map(file => file.path))
+  const changed = manifest.files.filter(file => sealedFiles.get(file.path) !== file.sha256).map(file => file.path)
+  const removed = [...sealedFiles.keys()].filter(file => !now.has(file))
+  if (has('files')) onlyNamedFiles({ changed, removed, sealed, change, printed: made })
+  const projection = finalizeHere({ bundle, sealed, base, manifest, without: skipped })
+  if (has('editions')) samePdfEditions(made, change, projection)
+  answersApplied(projection, change.answers)
+  const { before, after, headings, replanned, extraPages } = made
+  return { manifest, projection, changed, removed, pdfPages: { before, after }, replanned, extraPages, headings,
+    // An old PDF of a listening lecture alone is dropped by the freeze; the receipt says so.
+    analysisRetired: before['analysis.pdf'] !== undefined && after['analysis.pdf'] === undefined }
 }

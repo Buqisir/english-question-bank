@@ -16,7 +16,7 @@ export function unplannableEdition(stderr) {
   return match?.[1] ?? null
 }
 
-function freezeProducts(args) {
+export function freezeProducts(args) {
   const run = spawnSync(process.execPath, [path.join(import.meta.dirname, 'freeze-products.mjs'), ...args],
     { stdio: ['ignore', 'pipe', 'pipe'], encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
   if (run.stdout) process.stdout.write(run.stdout)

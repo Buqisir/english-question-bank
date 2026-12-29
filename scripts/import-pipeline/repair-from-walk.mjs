@@ -1587,6 +1587,40 @@ export function declaredPageLimits(value = {}) {
   return value
 }
 
+// A source written again (writeSource) takes these with it.
+const FOLLOWS_SOURCE = [MATERIALIZATION_FILE, CONFIRMATION_FILE, REVIEW_FILE, OCR_REPORT_FILE, PARAGRAPH_JOIN_REVIEW_FILE, LISTENING_INSTRUCTION_CORRECTION_FILE, WRITING_GIVENS_REVIEW_FILE, ANSWER_CORRECTIONS_FILE]
+
+/** What a round changed, as finishRepair asks for it: which file follows which repair, and what has to be printed again. */
+function changeOf(applied, sealed) {
+  const { changes, joins, restored, givensAdded, answerItems, labels, notes, lectureFiles, evidenceFiles, listeningChanged } = applied
+  const sourceKept = !changes.length && !joins.length && !givensAdded && !restored.length
+  const when = (happened, ...files) => (happened ? files : [])
+  // Search metadata is not printed, nor are a new clip and its sentence times: a run that changed nothing else
+  // keeps the sealed PDFs byte for byte. An old lecture PDF would print the lecture, so it is made again.
+  const samePaper = sourceKept && !answerItems.length
+  const newClipsOnly = samePaper && !labels.length && !notes.length && applied.newClips > 0 && !existsSync(path.join(sealed, 'products/analysis.pdf'))
+    && lectureFiles.every(file => file === LISTENING_STAGED_ANALYSIS_FILE_NAME)
+  const metadataOnly = samePaper && labels.length > 0 && !lectureFiles.length && !listeningChanged && !notes.length
+  // A run that only moves clips prints the same words; the lecture PDF then changes pages only because its layout is newer (BUB-682).
+  const clipsOnly = listeningChanged && !applied.restoredListening && !changes.length && !answerItems.length && lectureFiles.every(name => name === LISTENING_STAGED_ANALYSIS_FILE_NAME)
+  return {
+    files: [...applied.reboundFiles, ...lectureFiles, ...evidenceFiles,
+      ...when(answerItems.length, ANSWER_CORRECTIONS_FILE),
+      ...when(changes.length || joins.length, REVIEW_FILE),
+      ...when(joins.length, PARAGRAPH_JOIN_REVIEW_FILE, SUMMARIES_FILE),
+      ...when(restored.length, ...FOLLOWS_SOURCE), ...restored.flatMap(entry => entry.added ?? []), ...when(restored.some(entry => entry.paragraphs), SUMMARIES_FILE),
+      ...when(givensAdded, WRITING_GIVENS_REVIEW_FILE),
+      ...when(applied.recordingChecked, LISTENING_RECORDING_CHECK_FILE),
+      ...when(listeningChanged, LISTENING_REVIEW_FILE),
+      ...when(applied.policyUpgraded, 'config.json')],
+    gone: [...restored.flatMap(entry => entry.removed ?? []), ...evidenceFiles],
+    sourceKept, answers: answerItems,
+    pdfs: newClipsOnly ? 'lecture' : metadataOnly ? 'none' : 'all',
+    // A joined paragraph, a restored line, a table that was a picture or an added given line may reflow; a run that also edits text must keep every page.
+    reflow: (joins.length || givensAdded || restored.length) && !changes.length ? 'all' : clipsOnly ? ['analysis.pdf'] : [],
+  }
+}
+
 const joinedBreaksOf = joins => (joins ?? []).reduce((sum, join) => sum + (join.breaks ?? join.blockIds.length - 1), 0)
 
 /** What the soft-publish receipt says, on this command's result; `unfinished` are commands still to run (BUB-384). */
@@ -1674,7 +1708,7 @@ export async function repairFromWalk({ paperId, findingsFile, round, work, dryRu
       const compared = await refreshRecordingCheck({ paperDir: bundle, work: directory, base: hydratedEvidenceBase(bundle), log: line => console.error(line) })
       if (compared.open.length) fail(openMessage(compared.open, directory))
       applied.recordingChecked = compared.checked.length > 0
-      const checked = finishRepair({ bundle, sealed, base, applied, pageLimits, freeze })
+      const checked = finishRepair({ bundle, sealed, base, change: changeOf(applied, sealed), pageLimits, freeze })
       const relabel = heard ? connectedSpeechToRelabel(...heard) : []
       if (relabel.length) result.relabelConnectedSpeech = relabel
       // Named in the receipt; soft publish refuses while the text still prints them.
