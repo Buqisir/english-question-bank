@@ -1610,6 +1610,26 @@ import { createInsightsWorkerClient, shareInsightsClient } from '../server/paper
     ['down-to', ['We narrowed the list down to three names.', 'Our success is down to hard work.', 'She checked it all, right down to the last button.'], ['She dragged the cardboard down to the corner.', 'He carried the box down to the basement.', 'They pushed the cart down to the river.', 'Dad brought the old chairs down to the garden.']],
     ['play-into-sth', ['That fear may play into the way people vote.', 'Many things can play into this decision.'], ['They played into the night.', 'The band can play into the night.', 'The match may play into extra time.']],
     ['used-to', ['My phone used to ring all day.', 'The old tools used to hang here.', 'Our dog used to bark at the moon.'], ['The bells were used to ring in the new year.', 'The hook used to hang coats is broken.', 'The rope used to hang the swing broke.', 'The hammer used to ring the bell is gone.', 'The noise used to scare birds is loud.']],
+    // 动词和名词中间隔着词的、新报来的漏认（BUB-760）
+    ['cast-light-on', ['The study casts new light on sleep.'], []],
+    ['have-an-accident', ['My aunt had a serious accident last year.'], []],
+    ['have-an-eye-for', ['She has a sharp eye for colour.'], ['He has a blue eye for a button.']],
+    ['keep-fit', ['I swim to keep physically fit.'], ['Will the box keep it fit for use?']],
+    ['take-a-rest', ['You should take a good rest.'], ['I will take the rest of the day off.']],
+    ['take-a-tour', ['We took a guided tour of the castle.'], []],
+    ['take-a-turn', ['The story took an unexpected turn.'], ['Take a right turn at the bank.', 'She took the wrong turn.']],
+    ['make-history', ['The team made sporting history last night.'], ['What made this history lesson fun?']],
+    ['take-responsibility', ['You must take full responsibility for it.'], []],
+    ['go-wrong', ['The plan went terribly wrong.'], ["You won't go too far wrong with it."]],
+    ['open-the-door', ['The course opened many doors for her.'], []],
+    ['feel-like', ['It feels more like a holiday than work.'], []],
+    ['look-like', ['He looks exactly like his father.', "It doesn't look anything like a cat."], []],
+    ['bear-with-sb', ['Please bear with me while I find it.', 'Could you bear with us for a moment?'], ['She saw a bear with a red hat.', 'He gave the bear with him a hug.']],
+    ['let-down-ones-guard', ['Never let your guard down.', 'He slowly dropped his guard.'], ['The guard let down the bridge.']],
+    ['keep-ones-guard-up', ['Keep your guard up at night.'], []],
+    ['on-the-way-out', ['Paper maps are on the way out.'], ['She stopped on the way out of the shop.']],
+    ['blow-sb-away', ['The wind blew away the leaves.'], []],
+    ['not-exactly', ['It is not exactly cheap.'], ['I am not exactly sure.', 'He does not exactly know why.']],
   ]) for (const [list, want] of [[yes, true], [no, false]]) for (const raw of list) assert.equal(winners(raw).includes(`w:${id}`), want, `${id}: ${raw}`)
   { // one's 这个空位填的 own 也算「中间的词」（go one's own way，BUB-735）
     const items = ['go', 'your', 'own', 'way', '.'].map(word => ({ word }))

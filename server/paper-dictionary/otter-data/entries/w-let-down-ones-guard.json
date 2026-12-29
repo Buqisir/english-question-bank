@@ -2,7 +2,11 @@
   "entryId": "w:let-down-ones-guard",
   "kind": "phrase",
   "lists": [],
-  "variants": [],
+  "variants": [
+    "let one's guard down",
+    "drop one's guard",
+    "lower one's guard"
+  ],
   "pattern": {
     "tokens": [
       "let",
@@ -17,6 +21,88 @@
       [
         "let",
         "down",
+        {
+          "slot": "one's"
+        },
+        "guard"
+      ],
+      [
+        "lets",
+        "down",
+        {
+          "slot": "one's"
+        },
+        "guard"
+      ],
+      [
+        "letting",
+        "down",
+        {
+          "slot": "one's"
+        },
+        "guard"
+      ],
+      [
+        "let",
+        {
+          "slot": "one's"
+        },
+        "guard",
+        "down"
+      ],
+      [
+        "lets",
+        {
+          "slot": "one's"
+        },
+        "guard",
+        "down"
+      ],
+      [
+        "letting",
+        {
+          "slot": "one's"
+        },
+        "guard",
+        "down"
+      ],
+      [
+        "drop",
+        {
+          "slot": "one's"
+        },
+        "guard"
+      ],
+      [
+        "dropped",
+        {
+          "slot": "one's"
+        },
+        "guard"
+      ],
+      [
+        "dropping",
+        {
+          "slot": "one's"
+        },
+        "guard"
+      ],
+      [
+        "lower",
+        {
+          "slot": "one's"
+        },
+        "guard"
+      ],
+      [
+        "lowered",
+        {
+          "slot": "one's"
+        },
+        "guard"
+      ],
+      [
+        "lowering",
         {
           "slot": "one's"
         },
@@ -40,7 +126,7 @@
     }
   ],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-29",
   "headword": "let down one's guard",
   "senses": [
     {

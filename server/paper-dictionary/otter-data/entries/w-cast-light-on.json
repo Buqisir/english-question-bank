@@ -17,6 +17,16 @@
         "light",
         "on"
       ]
+    ],
+    "modifiers": "light",
+    "contexts": [
+      {
+        "notInside": [
+          "the",
+          "this",
+          "that"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -35,7 +45,7 @@
     }
   ],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-29",
   "headword": "cast light on sth",
   "senses": [
     {

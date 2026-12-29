@@ -1,0 +1,90 @@
+{
+  "entryId": "w:on-the-way-out",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "on",
+      "the",
+      "way",
+      "out"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "on",
+        "the",
+        "way",
+        "out"
+      ],
+      [
+        "on",
+        {
+          "slot": "one's"
+        },
+        "way",
+        "out"
+      ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "of"
+        ]
+      }
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-29",
+  "headword": "on the way out",
+  "senses": [
+    {
+      "senseId": "w:on-the-way-out#s1",
+      "pos": "短语",
+      "glossZh": "快过时；即将被淘汰",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    },
+    {
+      "senseId": "w:on-the-way-out#s2",
+      "pos": "短语",
+      "glossZh": "正往外走；出去的路上",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

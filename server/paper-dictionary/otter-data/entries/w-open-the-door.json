@@ -108,6 +108,31 @@
         "opens",
         "the",
         "doors"
+      ],
+      [
+        "open",
+        "more",
+        "doors"
+      ],
+      [
+        "opens",
+        "more",
+        "doors"
+      ],
+      [
+        "opened",
+        "more",
+        "doors"
+      ],
+      [
+        "opening",
+        "many",
+        "doors"
+      ],
+      [
+        "opening",
+        "more",
+        "doors"
       ]
     ],
     "contexts": [
@@ -173,7 +198,7 @@
     }
   ],
   "version": 2,
-  "updatedAt": "2026-12-28",
+  "updatedAt": "2026-12-29",
   "headword": "open the door",
   "senses": [
     {

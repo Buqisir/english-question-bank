@@ -41,9 +41,29 @@
           "fun",
           "easy",
           "seem"
+        ],
+        "notInside": [
+          "the",
+          "this",
+          "that",
+          "living",
+          "learning",
+          "a",
+          "an",
+          "my",
+          "your",
+          "his",
+          "her",
+          "their",
+          "our",
+          "its",
+          "local",
+          "chinese",
+          "english"
         ]
       }
-    ]
+    ],
+    "modifiers": "history"
   },
   "ipa": {
     "uk": null,
@@ -61,7 +81,7 @@
     }
   ],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-29",
   "headword": "make history",
   "senses": [
     {

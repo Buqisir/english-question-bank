@@ -32,6 +32,15 @@
         "took",
         "responsibility"
       ]
+    ],
+    "modifiers": "responsibility",
+    "contexts": [
+      {
+        "notInside": [
+          "the",
+          "that"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -45,7 +54,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-29",
   "headword": "take responsibility",
   "senses": [
     {

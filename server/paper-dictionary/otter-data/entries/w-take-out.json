@@ -73,7 +73,7 @@
     }
   ],
   "version": 2,
-  "updatedAt": "2026-12-26",
+  "updatedAt": "2026-12-29",
   "headword": "take (sb/sth) out",
   "senses": [
     {
@@ -366,6 +366,19 @@
       "senseId": "w:take-out#s5",
       "pos": "短语",
       "glossZh": "击倒；使出局；摧毁",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    },
+    {
+      "senseId": "w:take-out#s6",
+      "pos": "短语",
+      "glossZh": "（＝takeout）外卖；买外卖带走",
       "origin": "dictionary",
       "folded": true,
       "legacySenseIds": [],

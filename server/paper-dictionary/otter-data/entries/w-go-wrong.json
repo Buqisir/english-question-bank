@@ -32,6 +32,17 @@
         "gone",
         "wrong"
       ]
+    ],
+    "modifiers": "wrong",
+    "contexts": [
+      {
+        "notInside": [
+          "too",
+          "far",
+          "the",
+          "a"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -58,7 +69,7 @@
     }
   ],
   "version": 2,
-  "updatedAt": "2026-12-18",
+  "updatedAt": "2026-12-29",
   "headword": "go wrong",
   "senses": [
     {
