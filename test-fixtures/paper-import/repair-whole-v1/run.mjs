@@ -56,20 +56,21 @@ export function workshop() {
     /**
      * @param heard the texts whose script or clip the round changes: they are compared with the recording again
      * @param ownClip see recordingCheckFile
-     * @returns { result, receipt, changed, after }: the files that differ on disk, and the repaired paper
+     * @returns { result, receipt, changed, after, frozen }: the files that differ on disk, the repaired paper, and how PDFs were made: the arguments after the folder, for each time
      */
     async repair(paper, findings, { heard, ownClip, pages, afterRepairs, report = reportOf(findings) } = {}) {
       const work = path.join(root, `run-${runs += 1}`)
       cpSync(paper.directory, path.join(work, 'sealed'), { recursive: true })
       const findingsFile = path.join(work, 'findings.json')
       writeFileSync(findingsFile, JSON.stringify(report))
-      const result = await repairFromWalk({ paperId: PAPER_ID, findingsFile, round: 1, work, dryRun: true, freeze: standInFreeze(pages), afterRepairs,
+      const frozen = [], freeze = args => { frozen.push(args.slice(2)); return standInFreeze(pages)(args) }
+      const result = await repairFromWalk({ paperId: PAPER_ID, findingsFile, round: 1, work, dryRun: true, freeze, afterRepairs,
         ...(heard ? { recordingCheck: recordingCheckFile(paper.directory, PAPER_ID, heard, ownClip) } : {}) })
       if (!result.ready) return { result, changed: [], left: existsSync(path.join(work, 'ready')) }
       for (const kind of kindsOf(findings)) seen.add(kind)
       const [before, after] = [paper.directory, path.join(result.ready, 'bundle')]
       const bytes = (directory, file) => (existsSync(path.join(directory, file)) ? readFileSync(path.join(directory, file)).toString('base64') : null)
-      return { result, receipt: readJson(path.join(result.ready, 'repair-receipt.json')), after: open(after), bundle: after,
+      return { result, receipt: readJson(path.join(result.ready, 'repair-receipt.json')), after: open(after), bundle: after, frozen,
         // The names of a replayed recognition carry the time it was replayed.
         changed: [...new Set([...filesIn(before), ...filesIn(after)])].filter(file => bytes(before, file) !== bytes(after, file) && !file.startsWith('products/'))
           .map(file => file.replace(/listening-review-evidence\/.*-(silence|rule|whisper)\b.*$/u, 'listening-review-evidence/$1')).sort() }

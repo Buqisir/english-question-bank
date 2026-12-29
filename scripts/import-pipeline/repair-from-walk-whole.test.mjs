@@ -179,11 +179,15 @@ test('a grammar label changes in the search metadata and in the lecture', async 
   const from = { metadata: { facetKey: 'grammar-fill.given.verb.finite', role: null, route: 'present-stable-description', features: [] },
     lecture: { facetKey: 'grammar-fill.given.conversion.verb-to-noun', role: null, route: 'derived-noun', features: [] } }
   const to = { facetKey: 'grammar-fill.given.verb.non-finite', role: 'adverbial', route: 'adverbial-active', features: [] }
-  const { result, changed, after } = await shop.repair(paper, [{ ruleId: 'K1.grammar-label', detail: { q: 58, from, to, reason, ownerRef } }])
+  const { result, changed, after, frozen } = await shop.repair(paper, [{ ruleId: 'K1.grammar-label', detail: { q: 58, from, to, reason, ownerRef } }])
   equal(result.fixed.length, 1, JSON.stringify(result))
-  deepStrictEqual(changed, ['analysis-grammar.json', METADATA])
+  deepStrictEqual([changed, frozen], [['analysis-grammar.json', METADATA], [['--parallel']]])
   const labels = [after.read('analysis-grammar.json').blanks[Q(58)], after.read(METADATA).groups.flatMap(({ metadata }) => metadata.questions ?? []).find(({ questionId }) => questionId === Q(58))]
   deepStrictEqual(labels.map(({ facetKey, role, similarityProfile: { route } }) => [facetKey, role, route]), Array(2).fill([to.facetKey, to.role, to.route]))
+
+  // The lecture has it right already: search metadata is on no PDF, so none is made again.
+  const only = await shop.repair(paper, [{ ruleId: 'K1.grammar-label', detail: { q: 58, from, to: from.lecture, reason, ownerRef } }])
+  deepStrictEqual([only.result.fixed.length, only.changed, only.frozen], [1, [METADATA], []], JSON.stringify(only.result))
 })
 
 test('what cannot be done is told, not done: nothing is left to upload', async () => {
