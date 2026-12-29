@@ -8,7 +8,6 @@ import { execFileSync } from 'node:child_process'
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { isDeepStrictEqual, parseArgs } from 'node:util'
-import { finalizeContentSubject, finalizeInventory, finalizeProjection } from '../../server/import-review/finalizeComputation.mjs'
 import { ANSWER_CORRECTIONS_FILE, projectEffectiveAnswers, validateAnswerCorrections } from '../../server/paper-import/answerCorrections.mjs'
 import { validateListeningAnalysis } from '../../server/paper-import-ai/analyzeListening.mjs'
 import { SOURCE_REFERENCES_FILE } from '../../server/paper-import/sourceReferences.mjs'
@@ -22,10 +21,9 @@ import { prepareSearchPhrasesAfterPublish } from '../search-phrases/after-publis
 import { loadNck1ReviewSource } from '../../server/import-review/revisionProjection.mjs'
 import { notSpokenLeft } from './lib-listening-new-clip.mjs'
 import { LISTENING_REVIEW_FILE } from './lib-listening-repair.mjs'
-import { analysisPdfRetired } from './lib-fast-products.mjs'
 import { replaySearchMetadata, SEARCH_METADATA_FILE } from './lib-search-metadata-replay.mjs'
-import { hydratedEvidenceBase, prepareReviewPush } from './review.mjs'
-import { MATERIALIZATION_FILE, nameReferencesProducer, pdfPages } from './lib-repair-finish.mjs'
+import { hydratedEvidenceBase } from './review.mjs'
+import { finishRepair, MATERIALIZATION_FILE } from './lib-repair-finish.mjs'
 import { carryCompletedText } from './lib-lecture-quotes.mjs'
 
 export const REPAIR_REQUEST_SCHEMA = 'repair-request-v1'
@@ -273,16 +271,6 @@ export function replaceListeningLecture(sealed, rewritten, items) {
   return Object.keys(after).filter(questionId => !isDeepStrictEqual(after[questionId], before[questionId]))
 }
 
-// A lecture file may change, never go missing; only the products are rebuilt from scratch.
-export function unexpectedFiles(changed, removed, mutable) {
-  const isProduct = file => file.startsWith('products/')
-  return [...changed.filter(file => !mutable.has(file) && !isProduct(file)), ...removed.filter(file => !isProduct(file))]
-}
-
-export function runNode(script, ...args) {
-  execFileSync(process.execPath, [path.join(import.meta.dirname, script), ...args], { stdio: 'inherit' })
-}
-
 async function prepare(work, requestFile) {
   const request = validateRepairRequest(readJson(requestFile))
   mkdirSync(work, { recursive: true })
@@ -357,38 +345,11 @@ function apply(work) {
 
     // Grammar answer forms (done / doing) in the search metadata follow the corrected answers.
     const metadataReplayed = replaySearchMetadata(bundle)
-    const referencesNamed = nameReferencesProducer(bundle)
+    const files = [ANSWER_CORRECTIONS_FILE, ...lectureFiles, ...(metadataReplayed ? [SEARCH_METADATA_FILE] : [])]
     // Changed answers invalidate every print input, so the products are rebuilt from scratch.
-    const before = Object.fromEntries(readdirSync(path.join(bundle, 'products')).filter(name => name.endsWith('.pdf'))
-      .map(name => [name, pdfPages(path.join(bundle, 'products', name))]))
-    rmSync(path.join(bundle, 'products'), { recursive: true })
-    runNode('freeze-products.mjs', '--paper-dir', bundle, '--parallel')
-    const after = Object.fromEntries(readdirSync(path.join(bundle, 'products')).filter(name => name.endsWith('.pdf'))
-      .map(name => [name, pdfPages(path.join(bundle, 'products', name))]))
-
-    const { manifest } = prepareReviewPush(bundle, { expectedBaseRevisionId: base.id })
-    for (const key of ['sourceDigest', 'candidateDigest', 'visibleStructureDigest']) deepStrictEqual(manifest[key], base.manifest[key], `${key} 发生变化`)
-    const mutable = new Set([ANSWER_CORRECTIONS_FILE, ...lectureFiles, ...(metadataReplayed ? [SEARCH_METADATA_FILE] : []),
-      ...(referencesNamed ? [SOURCE_REFERENCES_FILE] : [])])
-    const baseFiles = new Map(base.manifest.files.map(file => [file.path, file.sha256]))
-    const changed = manifest.files.filter(file => baseFiles.get(file.path) !== file.sha256).map(file => file.path)
-    const removed = [...baseFiles.keys()].filter(file => !manifest.files.some(entry => entry.path === file))
-    const unexpected = unexpectedFiles(changed, removed, mutable)
-    if (unexpected.length) stop(`返修改到了不该改的文件：${unexpected.join('，')}`)
-
-    const local = { ...manifest, manifest, id: 'rev-local-repair', reviewKind: 'candidate',
-      rendererBuildId: manifest.producerBuildId, evidenceBase: { revision: base, directory: sealed } }
-    const projection = finalizeProjection(bundle, local)
-    const retired = analysisPdfRetired(before, after, projection)
-    const editions = Object.keys(before).filter(name => !(retired && name === 'analysis.pdf')).sort()
-    if (JSON.stringify(Object.keys(after).sort()) !== JSON.stringify(editions)) stop('重冻后的 PDF 款式与原版不同')
-    deepStrictEqual(finalizeInventory(bundle, local, projection),
-      manifest.files.map(file => `${file.path}\0${file.mediaType}\0${file.role}`).sort())
-    const subject = finalizeContentSubject(bundle, local, projection)
-    if (!subject.ok) stop(`本地 finalize 失败：${subject.reasonCode}`)
-    const answers = projection.paperAsset.answerKey?.answers ?? {}
-    const missed = items.filter(item => answers[item.questionId]?.answer !== item.correctedAnswer)
-    if (missed.length) stop(`本地投影的生效答案没变：${missed.map(item => item.questionId).join('，')}`)
+    // 这里没有：排版放不下时重排、页底小标题挪页、页数核对（只写进回执）、校对回执。
+    const { manifest, projection, changed, removed, pdfPages } = finishRepair({ bundle, sealed, base, without: ['replan', 'headings', 'pages', 'receipt'],
+      change: { files, sourceKept: true, answers: items, pdfs: 'all' } })
 
     if (replaced.size) {
       validateListeningAnalysis(documents[LISTENING_ANALYSIS], { requireHeardDistractors: true,
@@ -401,13 +362,13 @@ function apply(work) {
         questionId: item.questionId, before: item.officialAnswer, after: item.correctedAnswer,
         channel: ANSWER_CORRECTIONS_FILE, approval: item.approval })),
       lecture: synced, lectureTextEdits: request.lectureTextEdits ?? [], replacedLectures: [...replaced], replacedQuestions,
-      changedFiles: changed, removedFiles: removed, pdfPages: { before, after },
+      changedFiles: changed, removedFiles: removed, pdfPages,
     }
     writeFileSync(path.join(staging, 'manifest.json'), jsonText(manifest), { flag: 'wx' })
     writeFileSync(path.join(staging, 'repair-receipt.json'), jsonText(receipt), { flag: 'wx' })
     // pushPreparedCandidate (lecture-redo) reads this receipt shape.
     writeFileSync(path.join(staging, 'merge-receipt.json'), jsonText({ baseRevisionId: base.id,
-      bundleDigest: manifest.bundleDigest, merged: [...mutable], resolvesIssueIds: [] }), { flag: 'wx' })
+      bundleDigest: manifest.bundleDigest, merged: [...files, ...changed.filter(file => file === SOURCE_REFERENCES_FILE)], resolvesIssueIds: [] }), { flag: 'wx' })
     renameSync(staging, ready)
     console.log(JSON.stringify({ status: 'local_finalized', ...receipt }, null, 2))
   } finally {
