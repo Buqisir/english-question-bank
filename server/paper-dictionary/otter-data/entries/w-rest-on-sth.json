@@ -274,6 +274,87 @@
           "our",
           "their"
         ]
+      },
+      {
+        "is": [
+          "rest",
+          "rests",
+          "rested"
+        ],
+        "notAfter": [
+          "monday",
+          "tuesday",
+          "wednesday",
+          "thursday",
+          "friday",
+          "saturday",
+          "sunday",
+          "mondays",
+          "tuesdays",
+          "wednesdays",
+          "thursdays",
+          "fridays",
+          "saturdays",
+          "sundays",
+          "weekends",
+          "weekdays"
+        ],
+        "earlier": [
+          "future",
+          "futures",
+          "survival",
+          "fate",
+          "safety",
+          "success",
+          "hope",
+          "hopes",
+          "welfare",
+          "health",
+          "protection",
+          "recovery",
+          "life",
+          "lives",
+          "freedom",
+          "happiness",
+          "responsibility",
+          "decision",
+          "theory",
+          "argument",
+          "case"
+        ]
+      },
+      {
+        "is": [
+          "rest",
+          "rests",
+          "rested"
+        ],
+        "notAfter": [
+          "monday",
+          "tuesday",
+          "wednesday",
+          "thursday",
+          "friday",
+          "saturday",
+          "sunday",
+          "mondays",
+          "tuesdays",
+          "wednesdays",
+          "thursdays",
+          "fridays",
+          "saturdays",
+          "sundays",
+          "weekends",
+          "weekdays"
+        ],
+        "after": [
+          "what",
+          "how",
+          "whether",
+          "us",
+          "humans",
+          "people"
+        ]
       }
     ],
     "plain": [

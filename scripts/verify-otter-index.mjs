@@ -1643,7 +1643,7 @@ import { createInsightsWorkerClient, shareInsightsClient } from '../server/paper
     ['step-into', ['She steps into the room.', 'He turned and stepped into the light.'], ['They broke the hard steps into easy ones.']],
     ['no-matter', ['It is safe, no matter how you use it.'], ['She had no money, no matter and no time.']],
     ['lie-in', ['The answer lies in the center of the brain.', 'Its strength lies in its people.', 'The real charm lies in the middle section.', 'The heart of the matter lies in the center of the debate.'], ['The hotel lies in the center of town.', 'The town lies in the north of the country.', 'The village lay in ruins.']],
-    ['rest-on-sth', ['The book was resting on her knees.', 'Resting on the desk, the lamp gave a soft light.', 'He sat back, resting on his elbows.', 'Their hopes rest on this plan.'], ['Two seals were resting on the rocks.', 'After a long climb, resting on a rock, we shared some bread.']],
+    ['rest-on-sth', ['The book was resting on her knees.', 'Resting on the desk, the lamp gave a soft light.', 'He sat back, resting on his elbows.', 'Their hopes rest on this plan.', 'The future of these animals rests on our choices.', 'The survival of the birds rests on what we do next.', 'The fate of the wild lions rests on us.'], ['A small bird was resting on a branch.', 'A group of birds rested on the roof.', 'Two seals were resting on the rocks.', 'After a long climb, resting on a rock, we shared some bread.']],
     ['fit-into', ['The box fits into the car.'], ['Every piece fitted into place.']],
     ['draw-up', ['They drew up a plan for the water park.'], ['The stems draw up water at night.']],
     ['flip-phone', ['She bought a flip phone.', 'We used flip (翻盖) phones then.'], []],
