@@ -1,0 +1,34 @@
+/* 一份一点（PeerDots.tsx）。颜色、字号、间距只用 tokens.css 里的变量。 */
+.eqb-peers { --peer-dot: 7px; --peer-lane: 16px; display: grid; gap: var(--eqb-space-1); min-width: 0; }
+.eqb-peers-plot {
+  position: relative;
+  display: block;
+  /* 上面摞点，横线压在记号中间，记号在线上。 */
+  height: calc(var(--peer-rows) * (var(--peer-dot) + 1px) + var(--peer-lane));
+  --peer-room: calc(100% - 12px);
+}
+.eqb-peers-plot::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 calc(var(--peer-lane) / 2 - 1px);
+  height: 2px;
+  background: var(--eqb-color-border-subtle);
+}
+.eqb-peers-dot {
+  display: inline-block;
+  flex: none;
+  width: var(--peer-dot);
+  height: var(--peer-dot);
+  border-radius: var(--eqb-radius-circle);
+  background: var(--eqb-color-text-faint);
+}
+.eqb-peers-plot > i { position: absolute; left: calc(6px + var(--peer-at) * var(--peer-room)); translate: -50% 0; }
+.eqb-peers-plot > .eqb-peers-dot { bottom: calc(var(--peer-lane) + var(--peer-level) * (var(--peer-dot) + 1px)); }
+.eqb-peers-plot > .eqb-range-mark { bottom: calc(var(--peer-lane) / 2); translate: -50% 50%; }
+.eqb-peers-legend { display: flex; flex-wrap: wrap; gap: var(--eqb-space-1) var(--eqb-space-4); font-size: var(--eqb-font-size-xs); color: var(--eqb-color-text-muted); }
+.eqb-peers-legend > span { display: inline-flex; align-items: center; gap: 6px; }
+
+/* 手机窄：点画小一点，挨着的数还分得开。 */
+@media (max-width: 640px) { .eqb-peers { --peer-dot: 4px; } }
+@media print { .eqb-peers { print-color-adjust: exact; } }
+@media (forced-colors: active) { .eqb-peers-dot { forced-color-adjust: none; background: CanvasText; } }

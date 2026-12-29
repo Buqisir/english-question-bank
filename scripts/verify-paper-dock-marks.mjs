@@ -29,12 +29,12 @@ if (!existsSync(readingLecture)) throw new Error(`缺讲评夹具 ${readingLectu
 const [readingB, readingC] = Object.entries(asset.content.groups).filter(([, group]) => group.groupType === 'reading').slice(1, 3).map(([id]) => id)
 const paragraphs = asset.content.groups[readingB].passage.paragraphs
 const spot = (word, extra) => ({ block: paragraphs.findIndex(({ text }) => new RegExp(`\\b${word}\\b`, 'u').test(text)), word, nth: 0, ...extra })
-const passage = (groupId, family, status) => ({ groupId, family, status, stat: {}, blocks: paragraphs.map(({ paragraphId }) => ({ paragraphId })),
+const passage = (groupId, family, status) => ({ groupId, family, status, stat: { offWords: 2 }, blocks: paragraphs.map(({ paragraphId }) => ({ paragraphId })),
   tokens: [spot('storytelling', { class: 'off', why: '', colour: 'red' }), spot('multimedia', { class: 'off', why: '', colour: 'red' }), spot('grandson', { class: 'only-3100', why: '', colour: 'yellow' })],
   senses: [spot('match', { senseId: 'w:match#s2', by: 'dictionary', here: '适合的东西', taught: '比赛' })] })
 const report = { paperId, versionName: version, paper: { status: 'partial', stat: {} },
   passages: [passage(readingB, 'reading-b', 'ready'), { ...passage(readingC, 'reading-c', 'partial'), tokens: [], senses: [], blocks: [] }],
-  compare: { slots: { 'reading-b': { off: { value: 4.8, min: 0, p10: 0, p90: 1.5, max: 1.8, papers: 10 } } } } }
+  compare: { slots: { 'reading-b': { offWords: { value: 2, min: 0, p10: 0, p90: 4, max: 7, papers: 24, side: 'in', above: 88, values: [] } } }, basis: { from: 2021, to: 2026, papers: 24, self: false } } }
 const entry = (word) => ({ entryId: `w:${word}`, headword: word, kind: 'word', lists: [], yiwuLists: [], variants: [], ipa: { uk: null, us: null }, audio: { uk: null, us: null },
   pronunciations: [], forms: [], counts: { gaokao: 0, mock: 0 }, unassignedCounts: { gaokao: 0, mock: 0 }, version: 1, origin: 'gaokao', folded: false, relatedPhrases: [],
   senses: [['s1', '比赛'], ['s2', '适合的东西']].map(([id, glossZh]) => ({ senseId: `w:${word}#${id}`, pos: 'n.', glossZh, pronunciationId: null, origin: 'gaokao', counts: { gaokao: 0, mock: 0 }, folded: false, examples: [] })) })
@@ -154,7 +154,14 @@ async function desktop() {
   const openHeight = await height()
   check('展开只往下长', openHeight > closedHeight + 60, `${closedHeight} → ${openHeight}`)
   check('默认是超纲：红两处、黄一处', await lit() === OFF, await lit())
-  check('按同一个词只算一次写数，占比超过真题最高值时标红', /超纲 2 3100 1 占 4\.8%，真题最多 1\.8%/u.test(await words(fold)) && await fold.locator('b[data-over]').count() === 1, await words(fold))
+  check('超纲写个数和多于多少真题，3100 的另数', /超纲 2 个 多于 88% 的真题 3100 1 个/u.test(await words(fold)), await words(fold))
+  await fold.getByRole('button', { name: '关于超纲词的数法的说明' }).click()
+  const rule = page.getByRole('dialog', { name: '超纲词怎么数？' })
+  await rule.waitFor()
+  check('小 i 写明口径：3100 不算超纲、同一家算 1 个、和哪些真题比', /只在 3100 里的不算超纲.*同一家的派生词合起来算 1 个.*2021–2026 年 24 份真题/u.test(await words(rule)), await words(rule))
+  await page.keyboard.press('Escape')
+  await rule.waitFor({ state: 'detached' })
+  check('关掉说明，颜色还亮着', await lit() === OFF, await lit())
   await shot('超纲')
 
   await page.mouse.click(...await wordAt('journalists'))
@@ -240,6 +247,7 @@ async function phone() {
     check(`${width}：「⋯」最上面是三个勾选项`, await page.getByRole('menu').locator('[role^="menuitem"]').evaluateAll(all => all.slice(0, 3).map(el => el.getAttribute('role')).join()) === 'menuitemcheckbox,menuitemcheckbox,menuitemcheckbox')
     const over = await page.getByRole('menu').evaluate(el => [...el.querySelectorAll('*')].some(item => item.scrollWidth > item.clientWidth + 1 && getComputedStyle(item).display !== 'inline') || el.getBoundingClientRect().right > innerWidth || el.getBoundingClientRect().left < 0)
     check(`${width}：菜单里的说明放得下`, !over)
+    check(`${width}：菜单里写个数和多于多少真题`, await page.getByText('红底 2 个，多于 88% 的真题；黄底 1 个只在 3100').isVisible())
     await shot('菜单')
     await item('标出超纲词').tap()
     check(`${width}：勾上超纲`, await lit() === OFF, await lit())

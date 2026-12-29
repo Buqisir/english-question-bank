@@ -20,6 +20,10 @@ for (const batch of batches) {
   }
   raw.judged.push(...batch.judged)
 }
+// 红词是哪一家的，写在第二格（自成一家的不写）：报告按家数个数。
+for (const [head, forms] of Object.entries(JSON.parse(readFileSync(new URL('./off-families.json', import.meta.url), 'utf8')).families)) {
+  for (const form of forms) if (raw.words[form]?.[0] === 'off') raw.words[form] = ['off', head]
+}
 for (const row of Object.values(raw.words)) if (row[1]) row[1] = row[1].split('+').map(part => part.trim()).join(' + ')
 const sorted = object => Object.fromEntries(Object.entries(object).sort(([a], [b]) => (a < b ? -1 : 1)))
 const wordsIn = text => new Set(text.toLowerCase().match(/[a-z]+/gu) ?? [])

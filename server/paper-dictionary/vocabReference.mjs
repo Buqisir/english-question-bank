@@ -1,4 +1,4 @@
-// 词汇报告的真题区间（BUB-634）：同一题位的真题里，词数、选项、句长、派生合成、超纲各从多少到多少。
+// 词汇报告的真题区间（BUB-634）：同一题位的真题里，词数、选项、句长、派生合成、超纲词个数各从多少到多少。
 // 数在 otter-data/vocab-report/reference.json，每份真题一行，由 scripts/paper-dictionary/vocab-report/update-reference.mjs 从题库量出来，
 // 人看过再提交；区间、「真题互相比」都在这里现算，页面上的年份和份数也从表里来，没有写死的份数。
 import { readFileSync } from 'node:fs'
@@ -10,6 +10,8 @@ export const REFERENCE_YEARS = 6
 /** 出界分两档：词数、选项、句长超出端点 10% 以内算略微，占比超出不到 1 个百分点算略微。只在这里改。 */
 export const CLEAR_RATIO = 0.1
 export const CLEAR_POINTS = 1
+/** 超纲词个数本来就小，按个数分档：比最多的真题还多出这么多个算明显。 */
+export const CLEAR_COUNT = 2
 /** 同类真题少于这么多份就不比。 */
 const MIN_PAPERS = 5
 /** 一篇的词数不到最短真题的一半：正文多半没录全（表格做成了图），不比。 */
@@ -20,9 +22,9 @@ const PENDING_SENSE_RATIO = 0.1
 /** 计入「N 项里 M 项」的数，偏高、偏低都算出界；points 是占比，按百分点分档。 */
 const METRICS = {
   words: { digits: 0 }, choices: { digits: 1 }, sentence: { digits: 1 },
-  derived: { digits: 1, points: true }, off: { digits: 1, points: true }, load: { digits: 0 },
+  derived: { digits: 1, points: true }, offWords: { digits: 0, count: true }, load: { digits: 0 },
 }
-const SLOT_METRICS = ['words', 'choices', 'sentence', 'derived', 'off']
+const SLOT_METRICS = ['words', 'choices', 'sentence', 'derived', 'offWords']
 const round = (value, digits) => Math.round(value * 10 ** digits + Number.EPSILON) / 10 ** digits
 
 /** 卷号 → 哪一年的参照卷；全国卷、模拟卷返回 null。 */
@@ -39,7 +41,7 @@ export function selectReference(paperIds) {
 
 /** 一份报告里能拿来比的数。阅读多出第五篇的卷另算一类（shape），不和现在的混。 */
 export function measuredReport({ paper, passages, shape }) {
-  const share = (status, stat) => status === 'ready' ? { derived: stat.pct.derived, off: stat.pct.off } : {}
+  const share = (status, stat) => status === 'ready' ? { derived: stat.pct.derived, offWords: stat.offWords } : {}
   const slots = Object.fromEntries(passages.filter(item => item.status !== 'none').map(({ family, status, stat }) => [family, {
     words: stat.words, ...(stat.choices ? { choices: stat.choices.average } : {}), sentence: stat.avgSentence, ...share(status, stat),
     ...(status === 'ready' && stat.pendingSenses === 0 ? { senses: stat.unfamiliar } : {}),
@@ -66,22 +68,33 @@ function rangeOf(values, metric) {
 
 /** 一个数在区间哪里：side in / over / under；出界时 clear 说明显不明显，gap 是超出端点多少。 */
 export function placeInRange(metric, raw, range) {
-  const { digits, points } = METRICS[metric]
+  const { digits, points, count } = METRICS[metric]
   const value = round(raw, digits)
   if (value >= range.min && value <= range.max) return { value, side: 'in' }
   const side = value > range.max ? 'over' : 'under'
   const edge = side === 'over' ? range.max : range.min
   const gap = round(Math.abs(value - edge), digits)
-  return { value, side, gap, clear: points ? gap >= CLEAR_POINTS : gap > edge * CLEAR_RATIO }
+  return { value, side, gap, clear: count ? gap >= CLEAR_COUNT : points ? gap >= CLEAR_POINTS : gap > edge * CLEAR_RATIO }
+}
+
+/**
+ * 超纲词另说一句「多于百分之多少的真题」（Owner 2026-12-28）：一份真题一票，个别特别多的搅不乱。values 从少到多，画点用。
+ * 取整后是 100 但还有真题不比它少的，写 99。
+ */
+function amongPeers(value, others) {
+  const values = [...others].sort((a, b) => a - b)
+  const below = values.filter(other => other < value).length
+  return { above: below === values.length ? 100 : Math.min(99, Math.round(100 * below / values.length)), values }
 }
 
 const valueAt = (measured, slot, metric) => (slot ? measured.slots[slot] : measured.paper)?.[metric]
 const compareAt = (measured, others, slot, metric) => {
   const value = valueAt(measured, slot, metric)
   if (value === undefined || value === null) return null
-  const range = rangeOf(others.map(other => valueAt(other, slot, metric)).filter(item => item !== undefined && item !== null), metric)
+  const known = others.map(other => valueAt(other, slot, metric)).filter(item => item !== undefined && item !== null)
+  const range = rangeOf(known, metric)
   if (!range) return null
-  return { ...placeInRange(metric, value, range), ...range }
+  return { ...placeInRange(metric, value, range), ...range, ...(METRICS[metric].count ? amongPeers(value, known) : {}) }
 }
 
 export function readVocabReference(rootDir) {
@@ -126,7 +139,7 @@ export function vocabReference({ papers = {} } = {}) {
       slots[slot] = Object.fromEntries((incomplete.includes(slot) ? ['choices'] : SLOT_METRICS).map(metric => [metric, add(slot, metric)]).filter(([, item]) => item))
     }
     // 整卷的句长和占比只摆出来，不另计一项（各篇已经数过）。
-    const paper = Object.fromEntries([['load', load], ...(whole ? ['sentence', 'derived', 'off'] : []).map(metric => [metric, compareAt(measured, others, null, metric)])].filter(([, item]) => item))
+    const paper = Object.fromEntries([['load', load], ...(whole ? ['sentence', 'derived', 'offWords'] : []).map(metric => [metric, compareAt(measured, others, null, metric)])].filter(([, item]) => item))
     const senses = others.map(other => other.paper.senses).filter(Number.isInteger)
     const years = others.map(other => other.year)
     return {

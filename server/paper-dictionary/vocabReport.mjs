@@ -20,7 +20,7 @@ import { judgedPhraseParts, coveredByParts } from './phraseCover.mjs'
 import { measuredReport, readVocabReference, vocabReference } from './vocabReference.mjs'
 
 export const VOCAB_REPORT_SCHEMA = 'vocab-report-v1'
-export const VOCAB_REPORT_RULES = 'vocab-report-rules-1'
+export const VOCAB_REPORT_RULES = 'vocab-report-rules-2'
 export const VOCAB_REPORT_DATA_DIR = path.join('server', 'paper-dictionary', 'otter-data', 'vocab-report')
 /** 计入比例的六类，合计 100%。 */
 export const VOCAB_CLASSES = Object.freeze(['junior', 'senior', 'derived', 'explained', 'off', 'pending'])
@@ -325,7 +325,7 @@ export function classifyPassage(source, { family, judgment = null, lexicon, tabl
     if (notes.has(word)) return { class: 'explained', why: 'noted', note: notes.get(word) }
     if (is('derived')) return { class: 'derived', why: 'judged', base: row[1] }
     if (is('only-3100')) return { class: 'senior', why: 'only-3100', base: row[1], colour: 'yellow' }
-    if (is('off')) return guess ? { class: 'excluded', why: 'asked' } : { class: 'off', why: 'off', colour: 'red' }
+    if (is('off')) return guess ? { class: 'excluded', why: 'asked' } : { class: 'off', why: 'off', colour: 'red', ...(row[1] ? { kin: row[1] } : {}) }
     const base = lexicon.derivedFrom(word)
     if (base) return { class: 'derived', why: 'entry', base: base.join(' + ') }
     // 句子中间大写、词典里没有的不自动算专名：9 份模拟卷里 391 处定错 10 处（Labor-minded、AI-generated），超过 1%，由人看。
@@ -428,6 +428,8 @@ export function percentages(counts) {
 }
 
 const round1 = value => Math.round(value * 10) / 10
+/** 超纲词有几个：同一家的（变形、加词缀、拼成的连字符词，家在 words.json 第二格）只算 1 个，出现几次也只算 1 个。 */
+export const countOffWords = tokens => new Set(tokens.filter(token => token.class === 'off').map(token => token.kin ?? token.form)).size
 export function reportStat(tokens, sentences, pendingSenses = 0) {
   const counts = Object.fromEntries(VOCAB_CLASSES.map(name => [name, 0]))
   const excluded = {}
@@ -442,7 +444,7 @@ export function reportStat(tokens, sentences, pendingSenses = 0) {
   const spoken = sentences.flatMap(sentence => sentence.match(/[A-Za-z]+(?:’[a-z]+)?/gu) ?? [])
   const total = lengths.reduce((sum, length) => sum + length, 0)
   return {
-    counted, counts, pct: percentages(counts), yellow, excluded, pendingWords: counts.pending, pendingSenses,
+    counted, counts, pct: percentages(counts), offWords: countOffWords(tokens), yellow, excluded, pendingWords: counts.pending, pendingSenses,
     sentences: sentences.length, avgSentence: lengths.length ? round1(total / lengths.length) : null, longest: lengths.length ? Math.max(...lengths) : null,
     fk: spoken.length ? round1(0.39 * spoken.length / sentences.length + 11.8 * spoken.reduce((sum, word) => sum + syllables(word), 0) / spoken.length - 15.59) : null,
   }
@@ -711,7 +713,7 @@ export function* reportSteps({ paperId, passages, senseRows, lexicon, tables, te
         if (token.class === 'junior') continue
         const word = text.slice(token.start, token.end)
         const { hit: _, ...sentence } = inSentence(spot.start, spot.end)
-        listed.push({ ...spot, ...sentence, word, nth: wordOrdinal(block.text, word, token.start - offset), class: token.class, why: token.why, ...(token.base ? { base: token.base } : {}), ...(token.colour ? { colour: token.colour } : {}),
+        listed.push({ ...spot, ...sentence, word, nth: wordOrdinal(block.text, word, token.start - offset), class: token.class, why: token.why, ...(token.base ? { base: token.base } : {}), ...(token.kin ? { kin: token.kin } : {}), ...(token.colour ? { colour: token.colour } : {}),
           ...(token.asked ? { asked: true } : {}) })
       }
       // 生义只看课标词；专名、猜词题考的词、本篇注释过的词不算。

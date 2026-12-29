@@ -434,6 +434,8 @@ export type VocabReportStat = {
   counted: number
   counts: Record<VocabReportClass, number>
   pct: Record<VocabReportClass, number>
+  /** 超纲词有几个：同一家的只算 1 个，出现几次也只算 1 个。 */
+  offWords: number
   yellow: number
   pendingWords: number
   pendingSenses: number
@@ -450,16 +452,18 @@ export type VocabReportStat = {
   readingLoad?: number | null
 }
 /** 一个数和同题位真题比（server/paper-dictionary/vocabReference.mjs 定界线和分档）。 */
-export type VocabCompareItem = { value: number; min: number; p10: number; p90: number; max: number; papers: number }
+export type VocabCompareItem = { value: number; min: number; p10: number; p90: number; max: number; papers: number
+  /** 只有超纲词：多于百分之几的真题（多于每一份才是 100），和每份真题各几个（从少到多）。 */
+  above?: number; values?: number[] }
   & ({ side: 'in' } | { side: 'over' | 'under'; gap: number; clear: boolean })
-export type VocabMetric = 'words' | 'choices' | 'sentence' | 'derived' | 'off'
+export type VocabMetric = 'words' | 'choices' | 'sentence' | 'derived' | 'offWords'
 export type VocabReportCompare = {
   basis: { from: number; to: number; papers: number; self: boolean }
   total: number
   inside: number
   /** 真题互相比，同样这几项通常几项在区间内。 */
   peers: { low: number; high: number; least: number; papers: number } | null
-  paper: Partial<Record<'load' | 'sentence' | 'derived' | 'off', VocabCompareItem>>
+  paper: Partial<Record<'load' | 'sentence' | 'derived' | 'offWords', VocabCompareItem>>
   slots: Record<string, Partial<Record<VocabMetric, VocabCompareItem>>>
   /** 正文没录全的篇（family），只比选项。 */
   incomplete: string[]
@@ -474,7 +478,7 @@ export type VocabReportPassage = {
   status: VocabReportStatus
   stat: VocabReportStat
   blocks: { paragraphId: string }[]
-  tokens: (VocabReportSpot & { class: VocabReportClass | 'excluded'; why: string; base?: string; colour?: 'red' | 'yellow'; asked?: boolean })[]
+  tokens: (VocabReportSpot & { class: VocabReportClass | 'excluded'; why: string; base?: string; /** 超纲词是哪一家的（家里的头一个词）。 */ kin?: string; colour?: 'red' | 'yellow'; asked?: boolean })[]
   senses: (VocabReportSpot & { senseId: string; by: string; here: string | null; taught: string | null; quote?: [string, string] })[]
   /** 每道阅读题四个选项各几个词。 */
   questions?: { number: number | null; lengths: number[] }[]

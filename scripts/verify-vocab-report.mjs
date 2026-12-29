@@ -15,7 +15,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { parseArgs } from 'node:util'
-import { curriculumRelatives } from './paper-dictionary/vocab-report/red-relatives.mjs'
+import { curriculumRelatives, stems } from './paper-dictionary/vocab-report/red-relatives.mjs'
 import { offWordMismatch } from './paper-dictionary/vocab-report/word-list.mjs'
 import { localPaper } from './paper-dictionary/dict-update/source.mjs'
 import { openOtterIndex } from '../server/paper-dictionary/otterIndex.mjs'
@@ -32,7 +32,7 @@ import { withPublicationReader } from '../server/paper-canonical/visibility.mjs'
 import { reportTexts, vocabGaps } from '../server/paper-dictionary/vocabGaps.mjs'
 import { indexSentences } from '../shared/paper-selection/indexSentences.mjs'
 import { VOCAB_REFERENCE_FILE, measuredReport, placeInRange, selectReference, vocabReference } from '../server/paper-dictionary/vocabReference.mjs'
-import { PENDING_LIMIT, VOCAB_CLASSES, VOCAB_REPORT_DATA_DIR, classifyPassage, createVocabReports, glossItems, passageTextSha, percentages, readJuniorGlosses, wordForm,
+import { PENDING_LIMIT, VOCAB_CLASSES, VOCAB_REPORT_DATA_DIR, classifyPassage, countOffWords, createVocabReports, glossItems, passageTextSha, percentages, readJuniorGlosses, wordForm,
   offSyllabusLabel, onSyllabus, preloadVocabTableSteps, readVocabReportTables, reportFamilyOf, sentenceSha, sharedVocabTables, vocabLexicon, vocabReportTables, withSenseGlosses } from '../server/paper-dictionary/vocabReport.mjs'
 
 const rootDir = path.resolve(import.meta.dirname, '..')
@@ -203,6 +203,24 @@ try {
   }
   console.log(`ok 红词：${Object.values(files.words.words).filter(row => row[0] === 'off').length} 个都拆过，${Object.keys(wanted).length} 个拆得到课标词头，都写了理由`)
 
+  // 超纲词按家数个数：表里第二格就是 off-families.json 的那一家；拼写上差一步的两个红词，要么同一家，要么写进 apart。
+  const kin = JSON.parse(readFileSync(new URL('./paper-dictionary/vocab-report/off-families.json', import.meta.url), 'utf8'))
+  const red = new Map(Object.entries(files.words.words).filter(([, row]) => row[0] === 'off').map(([form, row]) => [form, row[1] ?? form]))
+  const familyOf = new Map()
+  for (const [head, forms] of Object.entries(kin.families)) for (const form of [head, ...forms]) {
+    assert(red.has(form) || form === head, `off-families.json 的 ${form} 不是红词`)
+    assert(!familyOf.has(form), `${form} 写进了两家`)
+    familyOf.set(form, head)
+  }
+  for (const [form, head] of red) assert.equal(head, familyOf.get(form) ?? form, `${form} 的家和 off-families.json 对不上，重新跑 build-tables.mjs`)
+  const pairOf = (one, other) => [red.get(one) ?? one, red.get(other) ?? other].sort().join('/')
+  const apart = new Set(kin.apart.map(pair => pairOf(...pair.split('/'))))
+  const unsettled = [...red.keys()].flatMap(form => [...stems(form)].filter(other => red.has(other) && red.get(other) !== red.get(form) && !apart.has(pairOf(form, other))).map(other => [form, other].sort().join('/')))
+  assert.deepEqual([...new Set(unsettled)], [], '这几对红词拼写像一家：是一家就写进 off-families.json 的 families，不是就写进 apart')
+  const off = (form, head) => ({ class: 'off', form, ...(head ? { kin: head } : {}) })
+  assert.equal(countOffWords([off('parrot', 'parrot'), off('parrots', 'parrot'), off('parrot', 'parrot'), off('beak'), off('beak'), { class: 'senior', form: 'kiosk' }]), 2)
+  console.log(`ok 超纲词计数：${red.size} 个红词并成 ${new Set(red.values()).size} 家`)
+
   // ---- 2. 归类规则（自己写的句子） ----
   const entry = (headword, more = {}) => ({ entryId: `w:${headword}`, kind: 'word', headword, variants: [], lists: ['3000'], yiwuLists: [], forms: [], ...more })
   const small = vocabLexicon([
@@ -353,7 +371,7 @@ try {
   for (const [id, item] of Object.entries(files26)) {
     assert(Object.keys(item).every(key => ['slots', 'paper', 'shape'].includes(key)), id)
     for (const [slot, row] of [...Object.entries(item.slots), ['paper', item.paper]]) for (const [key, value] of Object.entries(row)) {
-      assert(['words', 'choices', 'sentence', 'derived', 'off', 'senses', 'load'].includes(key) && Number.isFinite(value), `${id} ${slot} ${key} 只能是数`)
+      assert(['words', 'choices', 'sentence', 'derived', 'offWords', 'senses', 'load'].includes(key) && Number.isFinite(value), `${id} ${slot} ${key} 只能是数`)
     }
   }
   // 已判过的真题有符合规则却没进区间表的：提示，不让检查红（先导题、后更新区间）。
@@ -364,8 +382,14 @@ try {
   const range = { min: 100, p10: 110, p90: 190, max: 200 }
   assert.deepEqual([200, 201, 220, 221, 99, 89].map(value => { const { side, clear, gap } = placeInRange('words', value, range); return [side, clear, gap] }),
     [['in', undefined, undefined], ['over', false, 1], ['over', false, 20], ['over', true, 21], ['under', false, 1], ['under', true, 11]])
-  assert.deepEqual([1.6, 2.3, 0].map(value => { const { side, clear } = placeInRange('off', value, { min: 0.1, max: 1.3 }); return [side, clear] }), [['over', false], ['over', true], ['under', false]])
+  assert.deepEqual([8, 9, 1, 0].map(value => { const { side, clear } = placeInRange('offWords', value, { min: 1, max: 7 }); return [side, clear] }), [['over', false], ['over', true], ['in', undefined], ['under', false]])
   assert.deepEqual([2.8, 2.2, 1.8].map(value => { const { side, clear, gap } = placeInRange('derived', value, { min: 2.8, max: 11.9 }); return [side, clear, gap] }), [['in', undefined, undefined], ['under', false, 0.6], ['under', true, 1]])
+  // 超纲词说「多于百分之几的真题」：只数比它少的；多于每一份才写 100，差一份也只写到 99。
+  const crowd = Object.fromEntries(Array.from({ length: 6 }, (_, at) => [`paper-gaokao-202${at + 1}-i`, { slots: { 'reading-b': { words: 300, offWords: [0, 0, 1, 1, 4, 7][at] } }, paper: {} }]))
+  const among = (offWords, papers = crowd) => vocabReference({ papers })('paper-mock-x', { slots: { 'reading-b': { words: 300, offWords } }, paper: {} }).slots['reading-b'].offWords
+  assert.deepEqual([0, 1, 2, 7, 8].map(value => among(value).above), [0, 33, 67, 83, 100])
+  assert.deepEqual(among(2).values, [0, 0, 1, 1, 4, 7])
+  assert.equal(among(1, Object.fromEntries(Array.from({ length: 300 }, (_, at) => [`paper-gaokao-2026-${'abcdefghijklmnopqrst'[at % 20]}${'abcdefghijklmnopqrst'[Math.floor(at / 20)]}-provinces`, { slots: { 'reading-b': { words: 300, offWords: at ? 0 : 1 } }, paper: {} }]))).above, 99)
   // 自己不和自己比；同样的项数里真题互相比几项在区间内。
   const compare = vocabReference({ papers: files26 })
   const self = compare('paper-gaokao-2024-i', files26['paper-gaokao-2024-i'])
@@ -373,19 +397,19 @@ try {
   assert(self.inside < self.total && self.peers.least <= self.peers.low && self.peers.high <= self.total && self.peers.papers >= 5, JSON.stringify(self.peers))
   // 没核完的卷不比占比，项数变少；正文没录全的篇只比选项，四篇总词数也不比；五篇阅读的卷没有同类就整份不比。
   const partial = structuredClone(files26['paper-gaokao-2024-i'])
-  for (const slot of Object.values(partial.slots)) { delete slot.derived; delete slot.off }
+  for (const slot of Object.values(partial.slots)) { delete slot.derived; delete slot.offWords }
   partial.slots['reading-a'].words = 30
   const less = compare('paper-mock-x', partial)
-  assert.deepEqual([less.basis.self, less.slots['reading-a'].words, less.slots['reading-a'].sentence, less.paper.load, less.slots['reading-b'].off, less.incomplete.join()], [false, undefined, undefined, undefined, undefined, 'reading-a'])
+  assert.deepEqual([less.basis.self, less.slots['reading-a'].words, less.slots['reading-a'].sentence, less.paper.load, less.slots['reading-b'].offWords, less.incomplete.join()], [false, undefined, undefined, undefined, undefined, 'reading-a'])
   assert.equal(less.total, self.total - 2 * Object.keys(partial.slots).length - 3)
   // 少一篇（不管是哪种题）整卷的数就都不比；整篇做成图、一个英文词都没有的也一样；真题这个题位本来就没有正文的不算。
   const wholeOf = change => { const copy = structuredClone(files26['paper-gaokao-2024-i']); change(copy); const { incomplete, senses, paper } = compare('paper-mock-x', copy); return [incomplete, senses === undefined, Object.keys(paper)] }
-  assert.deepEqual(wholeOf(() => {}), [[], false, ['load', 'sentence', 'derived', 'off']])
+  assert.deepEqual(wholeOf(() => {}), [[], false, ['load', 'sentence', 'derived', 'offWords']])
   assert.deepEqual(wholeOf(copy => { copy.slots.cloze.words = 30 }), [['cloze'], true, []])
   assert.deepEqual(wholeOf(copy => { delete copy.slots['reading-a']; copy.missing = ['reading-a'] }), [['reading-a'], true, []])
   assert.deepEqual(wholeOf(copy => { copy.missing = ['application-writing'] })[0], [])
   // 还有不少词没判义：熟词生义的处数不完整，不给真题平均。
-  const unsure = pendingSenses => compare('paper-mock-x', measuredReport({ passages: [], paper: { status: 'ready', stat: { counted: 1000, pendingSenses, unfamiliar: 0, avgSentence: 16, pct: { derived: 5, off: 0 } } } })).senses
+  const unsure = pendingSenses => compare('paper-mock-x', measuredReport({ passages: [], paper: { status: 'ready', stat: { counted: 1000, pendingSenses, unfamiliar: 0, avgSentence: 16, pct: { derived: 5 }, offWords: 1 } } })).senses
   assert(unsure(100) > 0 && unsure(101) === undefined)
   assert.equal(compare('paper-mock-x', { ...partial, shape: 'reading-a-to-e' }), null)
   // 报告里的数：选项词数从选项块数，位置能跳回那一句。
