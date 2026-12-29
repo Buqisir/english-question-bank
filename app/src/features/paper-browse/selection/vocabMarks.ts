@@ -10,7 +10,7 @@ import type { PaperSelectionSourceView } from './mapDomSelection.ts'
 /** 查词卡里的一行；null 是普通词、派生词、有注释的词，不加。senseId：熟词生义说的是哪个义项。off：这一处算超纲。 */
 export type VocabVerdict = { line: string | null; senseId?: string; off?: true }
 type Span = { streamId: string; start: number; end: number }
-/** colour：超纲红、只在 3100 黄、熟词生义蓝；没核完的篇没有颜色。 */
+/** colour：超纲红、只在 3100 黄、熟词生义蓝（一篇里同一个用法只有第一处）；没核完的篇没有颜色。 */
 export type VocabMark = Span & { colour?: 'red' | 'yellow' | 'blue'; verdict: VocabVerdict }
 /** 「词汇显色」一次只看一类（Owner 2026-12-28）：off 超纲（连同只在 3100 的），sense 熟词生义。 */
 export type VocabLit = 'off' | 'sense'
@@ -52,9 +52,14 @@ export function vocabMarksOf(report: PaperVocabReport, source: PaperSelectionSou
       if (span) marks.push({ ...span, verdict: { line: tokenLine(token), ...(token.colour === 'red' ? { off: true as const } : {}) }, ...(passage.status === 'ready' && token.colour ? { colour: token.colour } : {}) })
     }
     // 生义排在后面找得到：课标词同一处已有一条不带话的。
-    for (const sense of passage.senses) {
-      const span = spanOf(sense)
-      if (span) marks.push({ ...span, verdict: { line: senseLine(sense), senseId: sense.senseId }, ...(passage.status === 'ready' ? { colour: 'blue' as const } : {}) })
+    // 一篇里同一个用法只标第一次出现的那处（Owner 2026-12-29）；后面几处不上色，词卡里照样说是熟词生义。
+    const lit = new Set<string>()
+    const senses = passage.senses.flatMap(sense => { const span = spanOf(sense); return span ? [{ sense, span }] : [] })
+      .sort((a, b) => a.sense.block - b.sense.block || a.span.start - b.span.start)
+    for (const { sense, span } of senses) {
+      const first = passage.status === 'ready' && !lit.has(sense.senseId)
+      if (first) lit.add(sense.senseId)
+      marks.push({ ...span, verdict: { line: senseLine(sense), senseId: sense.senseId }, ...(first ? { colour: 'blue' as const } : {}) })
     }
   }
   return marks

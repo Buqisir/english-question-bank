@@ -72,6 +72,19 @@ function check(name, condition, details = '') {
   check('report: the paper is cut once, not once per word', walks === 1, `${walks}`)
   const partial = vocabMarksOf({ passages: [passage('partial')] }, source)
   check('report: a passage still being checked is not painted, its judged words keep their line', !partial.some(mark => mark.colour) && at('rotted', null, partial).line !== null)
+  {
+    // 一篇里同一个用法只标第一处（Owner 2026-12-29）：按卷面先后，不按报告里的先后；单复数、时态算同一个；换了用法、换了一篇再标。
+    const said = 'Reviews matter. A review ran. They review it, he runs reviews.'
+    const twice = { streams: [{ streamId: 's', text: said, leaves: [{ kind: 'paragraph', id: 'b1', start: 0, end: 30 }, { kind: 'paragraph', id: 'b2', start: 30, end: said.length }] }] }
+    const sense = (block, word, senseId) => ({ block, start: 0, end: 0, word, nth: 0, senseId, by: 'dictionary', here: null, taught: '复习' })
+    const senses = [sense(1, 'reviews', 'w:review#n'), sense(0, 'review', 'w:review#n'), sense(0, 'Reviews', 'w:review#n'), sense(1, 'review', 'w:review#v'), sense(1, 'runs', 'w:run#s14'), sense(0, 'ran', 'w:run#s14')]
+    const all = vocabMarksOf({ passages: [{ ...passage('ready'), blocks: [{ paragraphId: 'b1' }, { paragraphId: 'b2' }], tokens: [], senses }] }, twice)
+    const blue = all.filter(mark => mark.colour === 'blue').map(mark => `${mark.start}:${said.slice(mark.start, mark.end)}`).join()
+    check('report: one use of a word is painted once a passage, at its first place', blue === '0:Reviews,25:ran,35:review', blue)
+    check('report: its later places keep their line', all.length === 6 && all.every(mark => mark.verdict.line === '熟词生义，常用的意思是「复习」'))
+    const two = vocabMarksOf({ passages: [passage('ready'), passage('ready', 'reading-b')] }, source).filter(mark => mark.colour === 'blue').length
+    check('report: the next passage starts over', two === 4, String(two))
+  }
   const sections = reportSections({ paperId: 'p', version: null }, [passage('ready'), passage('ready', 'reading-b')])
   check('report: sections in order, one row per word', sections.map(section => section.key).join() === 'off,late,senses,derived' && sections[0].items.length === 1 && sections[0].items[0].places.join() === '阅读 A,阅读 B' && sections[0].items[0].spots === 2)
   check('report: a partial passage lists no coloured words', reportSections({ paperId: 'p', version: null }, [passage('partial')]).map(section => section.key).join() === 'senses,derived')
