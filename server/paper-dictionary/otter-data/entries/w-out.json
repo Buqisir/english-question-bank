@@ -345,6 +345,39 @@
       ]
     },
     {
+      "senseId": "w:out#s26",
+      "pos": "短语",
+      "glossZh": "倾诉；吐露（pour out）",
+      "pronunciationId": "w:out#p-main",
+      "origin": "mock",
+      "counts": {
+        "gaokao": 0,
+        "mock": 1
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:out#e-fa4c0fa9f0fef45b",
+          "text": "I found my mother, the woman who had sacrificed her own career and life for my opportunities, and poured out my fears.",
+          "source": {
+            "paperId": "paper-mock-hubei-eight-schools-2025-10-senior-three-monthly-exam",
+            "paperTitle": "湖北省2025-2026学年度上学期高三八校10月月考英语学科试题卷",
+            "groupId": "group:paper-mock-hubei-eight-schools-2025-10-senior-three-monthly-exam:reading-b",
+            "locator": {
+              "paragraph": 3,
+              "paragraphId": "block:paper-mock-hubei-eight-schools-2025-10-senior-three-monthly-exam:reading-b:3",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 105,
+            "end": 108
+          }
+        }
+      ]
+    },
+    {
       "senseId": "w:out#s27",
       "pos": "adj.",
       "glossZh": "已推出的；可买到的",
@@ -562,6 +595,39 @@
           "target": {
             "start": 85,
             "end": 88
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:out#s33",
+      "pos": "短语",
+      "glossZh": "使筋疲力尽（wipe out）",
+      "pronunciationId": "w:out#p-main",
+      "origin": "mock",
+      "counts": {
+        "gaokao": 0,
+        "mock": 1
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:out#e-e6f4d84bbb73ed4a",
+          "text": "When I began to feel slightly better, I got up to do a few basic chores, only to be very quickly wiped out.",
+          "source": {
+            "paperId": "paper-mock-shandong-qingdao-2026-01-senior-three-partial-student-survey",
+            "paperTitle": "青岛市2026年1月高三年级部分学生调研检测 高三英语 适应性试题",
+            "groupId": "group:paper-mock-shandong-qingdao-2026-01-senior-three-partial-student-survey:reading-b",
+            "locator": {
+              "paragraph": 1,
+              "paragraphId": "block:paper-mock-shandong-qingdao-2026-01-senior-three-partial-student-survey:reading-b:1",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 103,
+            "end": 106
           }
         }
       ]
