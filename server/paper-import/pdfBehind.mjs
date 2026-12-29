@@ -25,12 +25,23 @@ const PASSAGE_GROUP_TYPES = new Set(['reading', 'sevenChoices', 'cloze', 'gramma
 export const PDF_BEHIND_SCHEMA = 'paper-pdf-behind-v1'
 export const pdfFollowsEnabled = (env = process.env) => env.EQB_PDF_FOLLOWS === '1'
 export const PDF_BEHIND_LIMITS = Object.freeze({ lettersPerEdit: 3, editsPerPaper: 40 })
-const NEGATION = /^(?:not|no|nor|never|none|nobody|nothing|neither|cannot|without)$|n['’]t$/iu
+// Words that a one-letter slip turns into another fact. An edit that touches one is never taken for a typo.
+const FACT_WORD = new RegExp(`^(?:${[
+  "not|no|nor|never|none|nobody|nothing|nowhere|neither|cannot|without|hardly|scarcely|barely|rarely|seldom|.*n['’]t",
+  '(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|billion|trillion|dozen)s?',
+  '(?:third|four|fif|six|seven|eigh|nin|ten|eleven|twelf|(?:thir|four|fif|six|seven|eigh|nine)teen|(?:twen|thir|for|fif|six|seven|eigh|nine)tie|hundred|thousand|million)ths?|first|second|thirds?|once|twice|thrice|half|halves|quarters?|double|triple|single|both',
+  'all|any|every|each|some|few|fewer|fewest|little|less|least|many|much|more|most|only|over|under|above|below|before|after',
+  'jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|(?:mon|tues|wednes|thurs|fri|satur|sun)days?',
+  '[ap]m|ad|bc|[ivxlc]{2,}',
+].join('|')})$`, 'iu')
+const NEGATIVE_PREFIXES = ['un', 'in', 'im', 'il', 'ir', 'dis', 'non', 'mis']
+// Letters, digits, spacing and ordinary punctuation aside, every mark says something of its own: × ÷ < > → √ ° $ € _.
+const signs = text => text.replace(/[\p{L}\p{M}\p{N}\p{Cf}\s,.;:!?'"‘’“”…·—–‒―‐‑−()[\]，。；：！？、（）《》「」【】-]+/gu, '')
 
 // Digits with the marks that belong to them, so 1.5 → 15 and -5 → 5 count as a changed number; spacing never does.
 const numbers = text => (text.replace(/\s+/gu, '').match(/[-−–+.,:：$£€¥]?\p{N}+(?:[.,:：/\-−–]\p{N}+)*[%％‰°]?/gu) ?? []).join(' ')
 
-const words = text => text.match(/__\d+__|\p{Script=Han}+|[\p{L}\p{M}]+(?:['’][\p{L}\p{M}]+)*|\p{N}+/gu) ?? []
+const WORD = /__\d+__|\p{Script=Han}+|[\p{L}\p{M}]+(?:['’][\p{L}\p{M}]+)*|\p{N}+/gu
 
 function distance(a, b) {
   let previous = Array.from({ length: b.length + 1 }, (_, index) => index)
@@ -42,48 +53,117 @@ function distance(a, b) {
   return previous[b.length]
 }
 
-// The word runs that differ, as [before, after]; spaces, punctuation and joined words leave no run.
-export function wordEdits(before, after) {
-  const a = words(before), b = words(after)
+// Where two texts differ, one entry for each stretch between two words that both keep. `words` are the words of the
+// stretch on either side, empty when only punctuation or spacing moved; `next` and `previous` are the words kept beside it.
+function stretches(before, after) {
+  const a = [...before.matchAll(WORD)], b = [...after.matchAll(WORD)]
   let head = 0, tail = 0
-  while (head < a.length && head < b.length && a[head] === b[head]) head++
-  while (tail < a.length - head && tail < b.length - head && a[a.length - 1 - tail] === b[b.length - 1 - tail]) tail++
-  const x = a.slice(head, a.length - tail), y = b.slice(head, b.length - tail)
-  const table = Array.from({ length: x.length + 1 }, () => new Uint16Array(y.length + 1))
-  for (let i = x.length - 1; i >= 0; i--) for (let j = y.length - 1; j >= 0; j--) {
-    table[i][j] = x[i] === y[j] ? table[i + 1][j + 1] + 1 : Math.max(table[i + 1][j], table[i][j + 1])
+  while (head < a.length && head < b.length && a[head][0] === b[head][0]) head++
+  while (tail < a.length - head && tail < b.length - head && a[a.length - 1 - tail][0] === b[b.length - 1 - tail][0]) tail++
+  const kept = Array.from({ length: head }, (_, index) => [index, index])
+  const height = a.length - tail - head, width = b.length - tail - head
+  const table = Array.from({ length: height + 1 }, () => new Uint16Array(width + 1))
+  const same = (i, j) => a[head + i][0] === b[head + j][0]
+  for (let i = height - 1; i >= 0; i--) for (let j = width - 1; j >= 0; j--) table[i][j] = same(i, j) ? table[i + 1][j + 1] + 1 : Math.max(table[i + 1][j], table[i][j + 1])
+  for (let i = 0, j = 0; i < height && j < width;) {
+    if (same(i, j)) kept.push([head + i++, head + j++])
+    else if (table[i + 1][j] >= table[i][j + 1]) i++
+    else j++
   }
-  const runs = []
-  let i = 0, j = 0, from = [], to = []
-  const close = () => { if (from.length || to.length) runs.push([from, to]); from = []; to = [] }
-  while (i < x.length || j < y.length) {
-    if (i < x.length && j < y.length && x[i] === y[j]) { close(); i++; j++ }
-    else if (j >= y.length || (i < x.length && table[i + 1][j] >= table[i][j + 1])) from.push(x[i++])
-    else to.push(y[j++])
+  for (let index = tail; index > 0; index--) kept.push([a.length - index, b.length - index])
+  kept.push([a.length, b.length])
+  const out = []
+  let [i, j] = [-1, -1]
+  const end = (list, at) => at < 0 ? 0 : list[at].index + list[at][0].length
+  const start = (list, at, text) => at < list.length ? list[at].index : text.length
+  for (const [nextI, nextJ] of kept) {
+    const from = [end(a, i), start(a, nextI, before)], to = [end(b, j), start(b, nextJ, after)]
+    if (before.slice(...from) !== after.slice(...to)) out.push({ from, to, words: [a.slice(i + 1, nextI).map(word => word[0]), b.slice(j + 1, nextJ).map(word => word[0])],
+      previous: a[i]?.[0] ?? '', next: a[nextI]?.[0] ?? '' })
+    ;[i, j] = [nextI, nextJ]
   }
-  close()
-  return runs.filter(([p, q]) => p.join('') !== q.join('')).map(([p, q]) => [p.join(' '), q.join(' ')])
+  return out
 }
+
+// Taking a negative prefix on or off explains the edit better than a slip of letters does.
+const negated = (a, b) => NEGATIVE_PREFIXES.some(prefix => a.startsWith(prefix) && !b.startsWith(prefix) && distance(a.slice(prefix.length), b) < distance(a, b))
 
 // Why one passage string is more than a typo fix, or null.
 export function beyondTypo(before, after) {
   if (numbers(before) !== numbers(after)) return `动了数字：${numbers(before)} → ${numbers(after)}`
-  for (const [from, to] of wordEdits(before, after)) {
+  if (signs(before) !== signs(after)) return `动了符号：${signs(before)} → ${signs(after)}`
+  for (const { words: [old, now], previous, next } of stretches(before, after)) {
+    if (old.join(' ') === now.join(' ')) continue
+    const [from, to] = [old.join(' '), now.join(' ')], [x, y] = [old, now].map(list => list.join('').toLowerCase())
     if (!from || !to) return `多了或少了词：${from || to}`
     if (/[\p{N}\p{Script=Han}]/u.test(from + to)) return `动了空号、数字或中文：${from} → ${to}`
     if (from.toLowerCase() === to.toLowerCase()) continue
-    if ([...from.split(' '), ...to.split(' ')].some(word => NEGATION.test(word))) return `动了否定词：${from} → ${to}`
-    if (distance(from.replaceAll(' ', ''), to.replaceAll(' ', '')) > PDF_BEHIND_LIMITS.lettersPerEdit) return `一处改动超过 ${PDF_BEHIND_LIMITS.lettersPerEdit} 个字母：${from} → ${to}`
+    if ([...old, ...now].some(word => FACT_WORD.test(word))) return `动了否定、数量或时间的词：${from} → ${to}`
+    if (x === y) continue
+    if ([previous, next].some(word => /^\p{N}/u.test(word))) return `动了紧挨着数字的词：${from} → ${to}`
+    if (x.length === 1 && y.length === 1) return `单个字母换了：${from} → ${to}`
+    const pairs = old.length === now.length ? old.map((word, index) => [word.toLowerCase(), now[index].toLowerCase()]) : [[x, y]]
+    if (pairs.some(([p, q]) => negated(p, q) || negated(q, p))) return `动了否定的前缀：${from} → ${to}`
+    if (distance(x, y) > PDF_BEHIND_LIMITS.lettersPerEdit) return `一处改动超过 ${PDF_BEHIND_LIMITS.lettersPerEdit} 个字母：${from} → ${to}`
   }
   return null
 }
 
-function differences(a, b, where, out) {
+// The smallest pieces replaced to get from one text to the other, whole words at least: where, what, and what stands
+// on either side up to the nearest kept word.
+function replacements(before, after) {
+  const pieces = text => text.match(/__\d+__|\p{Script=Han}+|[\p{L}\p{M}]+(?:['’][\p{L}\p{M}]+)*|\p{N}+|./gsu) ?? []
+  return stretches(before, after).map(({ from: [at, end], to: [toAt, toEnd], previous, next }) => {
+    const x = pieces(before.slice(at, end)), y = pieces(after.slice(toAt, toEnd))
+    let head = 0, tail = 0
+    while (head < x.length && head < y.length && x[head] === y[head]) head++
+    while (tail < x.length - head && tail < y.length - head && x[x.length - 1 - tail] === y[y.length - 1 - tail]) tail++
+    const lead = x.slice(0, head).join(''), rest = x.slice(x.length - tail).join('')
+    return { at: at + lead.length, toAt: toAt + lead.length, from: x.slice(head, x.length - tail).join(''), to: y.slice(head, y.length - tail).join(''),
+      left: previous + lead, right: rest + next }
+  })
+}
+
+// Whether `after` is `before` with some of the passage's own replacements made and not one character else changed.
+// A replaced word may stand anywhere; where only punctuation or spacing was replaced, the words beside it must be the passage's.
+function onlyReplaced(before, after, edits) {
+  const fits = (edit, at) => {
+    if (!before.startsWith(edit.from, at)) return false
+    const left = before.slice(0, at), right = before.slice(at + edit.from.length)
+    if (/[\p{L}\p{N}]/u.test(edit.from)) return !/[\p{L}\p{M}\p{N}]$/u.test(left) && !/^[\p{L}\p{M}\p{N}]/u.test(right)
+    const [before_, after_] = [left.endsWith(edit.left), right.startsWith(edit.right)]
+    return (before_ && after_) || (before_ && /^(?:$|["'”’])/u.test(right)) || (after_ && /(?:^|["'“‘])$/u.test(left))
+  }
+  const reached = Array.from({ length: before.length + 1 }, () => new Set())
+  reached[0].add(0)
+  for (let at = 0; at <= before.length; at++) {
+    const nearby = reached[at].size ? edits.filter(edit => fits(edit, at)) : []
+    for (const to of reached[at]) {
+      for (const edit of nearby) if (after.startsWith(edit.to, to) && (edit.from || edit.to)) reached[at + edit.from.length].add(to + edit.to.length)
+      if (at < before.length && before[at] === after[to]) reached[at + 1].add(to + 1)
+    }
+  }
+  return reached[before.length].has(after.length)
+}
+
+// Where a position of a text may stand once the text was replaced as given; none inside a replaced piece.
+function moved(position, edits) {
+  let shift = 0
+  for (const { at, from, to } of edits) {
+    if (position < at) break
+    if (position === at) return from ? [at + shift] : [at + shift, at + shift + to.length]
+    if (position < at + from.length) return []
+    shift += to.length - from.length
+  }
+  return [position + shift]
+}
+
+function differences(a, b, where, out, owners) {
   if (Object.is(a, b)) return
   const objects = a && b && typeof a === 'object' && typeof b === 'object' && Array.isArray(a) === Array.isArray(b)
   const keys = objects ? Object.keys(a) : []
-  if (!objects || keys.length !== Object.keys(b).length || keys.some(key => !Object.hasOwn(b, key))) { out.push({ path: where, before: a, after: b }); return }
-  for (const key of keys) differences(a[key], b[key], Array.isArray(a) ? `${where}[${key}]` : where ? `${where}.${key}` : key, out)
+  if (!objects || keys.length !== Object.keys(b).length || keys.some(key => !Object.hasOwn(b, key))) { out.push({ path: where, before: a, after: b, owners }); return }
+  for (const key of keys) differences(a[key], b[key], Array.isArray(a) ? `${where}[${key}]` : where ? `${where}.${key}` : key, out, [a, b])
 }
 
 // The files a PDF is made from; every one not named here must be byte-identical. A named one may differ only where
@@ -122,7 +202,7 @@ export function comparePrintedContent(before, after) {
   const continuations = new Set(Object.values(tasks).filter(task => task.taskType === 'continuation').map(task => task.groupId))
   const lock = (where, why) => { if (reasons.length < 20) reasons.push(`${where}：${why}`) }
   comparePrintFiles(before, after, lock)
-  const edits = new Set()
+  const edits = [], texts = []
   const rest = []
   for (const entry of all) {
     if (DERIVED.some(rule => rule.test(entry.path))) continue
@@ -131,17 +211,22 @@ export function comparePrintedContent(before, after) {
     if (!PASSAGE_GROUP_TYPES.has(groups[passage[1]]?.groupType) && !continuations.has(passage[1])) { lock(entry.path, '这个题型的正文要和 PDF 一起上'); continue }
     const why = beyondTypo(entry.before, entry.after)
     if (why) { lock(entry.path, why); continue }
-    for (const run of wordEdits(entry.before, entry.after)) edits.add(run.join('\0'))
-    changes.push(entry)
+    const made = replacements(entry.before, entry.after)
+    edits.push(...made)
+    texts.push(made)
+    changes.push({ path: entry.path, before: entry.before, after: entry.after })
   }
-  // A copy or a quote of the passage may change only by the passage's own word edits.
-  const follows = (from, to) => typeof from === 'string' && typeof to === 'string' && numbers(from) === numbers(to)
-    && wordEdits(from, to).every(run => edits.has(run.join('\0')))
-  for (const { path, before: from, after: to } of rest) {
-    const copy = PASSAGE_COPY.test(path) || CONTINUATION_COPY.test(path) || tasks[CONTINUATION.exec(path)?.[1]]?.taskType === 'continuation'
-    if (changes.length && (copy ? follows(from, to) : LECTURE.test(path) && (follows(from, to)
-      || (OFFSET.test(path) && Number.isSafeInteger(from) && Number.isSafeInteger(to))))) continue
-    lock(path, '不在允许后跟的字段里')
+  // A copy or a quote of the passage may change only by the passage's own replacements; a lecture says nothing else new.
+  const isCopy = path => PASSAGE_COPY.test(path) || CONTINUATION_COPY.test(path) || tasks[CONTINUATION.exec(path)?.[1]]?.taskType === 'continuation'
+  const quotes = rest.filter(({ path, before: from, after: to }) => changes.length && (isCopy(path) || LECTURE.test(path))
+    && typeof from === 'string' && typeof to === 'string' && onlyReplaced(from, to, edits))
+  for (const quote of quotes) if (LECTURE.test(quote.path)) texts.push(replacements(quote.before, quote.after))
+  // Both ends of a marked range stay on the characters they were on, in one of the texts that changed.
+  const followsText = ([from, to]) => texts.some(made => ['start', 'end'].every(key => from[key] === to[key] && !Number.isSafeInteger(from[key])
+    || (Number.isSafeInteger(from[key]) && moved(from[key], made).includes(to[key]))))
+  for (const entry of rest) {
+    if (quotes.includes(entry) || (LECTURE.test(entry.path) && OFFSET.test(entry.path) && followsText(entry.owners))) continue
+    lock(entry.path, '不在允许后跟的字段里')
   }
   if (changes.length > PDF_BEHIND_LIMITS.editsPerPaper) lock('正文', `改了 ${changes.length} 段，超过 ${PDF_BEHIND_LIMITS.editsPerPaper} 段`)
   return { same: !reasons.length && !changes.length, later: !reasons.length && changes.length > 0, reasons, changes: changes.sort(byPath) }
