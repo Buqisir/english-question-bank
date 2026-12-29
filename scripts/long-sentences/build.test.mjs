@@ -38,6 +38,20 @@ test('a paper without long sentences, or a server without the route, costs one r
   await assert.rejects(checkOnlineLongSentences('paper-x', answer({ status: 503, body: null })), /503/)
 })
 
+test('a sentence of the recording is looked for in the transcript, whole', async () => {
+  const [heard, changed] = ['The man I met on the train lost his bag.', 'He said that nobody had seen it there.']
+  const spoken = sentences => async target => {
+    if (target.startsWith('/api/long-sentences')) return { status: 200, body: { sentences: [{ id: '101-001', text: heard }, { id: '101-002', text: changed }] } }
+    if (target.startsWith('/api/paper-canonical/consumption')) return { status: 200, body: { paperId: 'paper-x', disposition: 'ready' } }
+    if (target.startsWith('/api/paper-browse/open')) return { status: 200, body: { assetBase: '/paper-assets/paper-x/versions/v1' } }
+    assert.equal(target, '/paper-assets/paper-x/versions/v1/analyses/listening-analysis-v1.json?sentences=5')
+    return sentences ? { status: 200, body: { materials: { a: { sentences }, b: {} } } } : { status: 404, body: null }
+  }
+  const result = await checkOnlineLongSentences('paper-x', spoken([{ en: heard.replace('.', '!') }, { en: 'He said that nobody had seen it.' }]))
+  assert.deepEqual([result.placed, result.missing.map(({ id }) => id)], [1, ['101-002']])
+  assert.equal((await checkOnlineLongSentences('paper-x', spoken(null))).missing.length, 2)
+})
+
 test('the report names the sentences whose words were changed', () => {
   assert.match(longSentenceReport({ paperId: 'paper-x', sentences: 2, placed: 1, missing: [{ id: '101-001', text: 'It rained.' }] }), /^⚠ paper-x：长难句 1\/2 [^]*✗ 101-001：It rained\.$/)
   assert.equal(longSentenceReport({ paperId: 'paper-x', sentences: 1, placed: 1, missing: [] }), 'paper-x：长难句 1/1 对得上')
