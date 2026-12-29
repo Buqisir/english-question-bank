@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url'
 import { createServer } from '../app/node_modules/vite/dist/node/index.js'
 import { createCanonicalConsumerRuntime } from '../server/paper-canonical/consumerRuntime.mjs'
 import { passageFingerprint } from '../shared/content-fingerprint/fingerprint.mjs'
+import { buildCanonicalContinuationWritingConsumptionSurfaceData } from '../shared/paper-normalization/canonicalPaperGroupSurfaceAdapter.mjs'
 import { buildSelectionSourceFromConsumption } from '../shared/paper-selection/sourceProjection.mjs'
 import { compileFixture } from '../shared/sentence-analysis/compileFixture.mjs'
 import { packAnalysis } from '../shared/sentence-analysis/premade.mjs'
@@ -30,7 +31,15 @@ function check(name, condition, details = '') {
 const paperId = 'paper-2022-ii'
 const store = new URL('../test-fixtures/paper-canonical/publications/ticket-32-remaining-v1/store/', import.meta.url)
 const db = new DatabaseSync(new URL('publication.sqlite', store).pathname, { readOnly: true })
-const consumption = createCanonicalConsumerRuntime({ rootDir: store.pathname, db }).load({ paperId, consumerId: 'screen', version: 'v1' })
+const load = id => createCanonicalConsumerRuntime({ rootDir: store.pathname, db }).load({ paperId: id, consumerId: 'screen', version: 'v1' })
+const consumption = load(paperId)
+// 读后续写：两句段首印在答题框里。第一句按库里常见的写法带上「Paragraph 1:」，卷面上不印它。
+const WRITING = 'group-2025-i-writing-continuation'
+const OPENERS = ['I realized it was me who was at fault.', "With the biscuits my wife had made, I arrived at my brother's door."]
+const writing = structuredClone(load('paper-2025-i'))
+const opener = writing.selections.flatMap(item => item.projectedOccurrences).flatMap(item => item.content.blocks).find(block => block.inlines?.[0]?.text === OPENERS[0])
+opener.inlines[0].text = `Paragraph 1: ${OPENERS[0]}`
+const box = buildCanonicalContinuationWritingConsumptionSurfaceData({ consumption: writing, groupId: WRITING, renderedGroupIds: [WRITING] })
 db.close()
 const source = buildSelectionSourceFromConsumption(consumption)
 const [READING, FILL] = ['group-2022-ii-reading-b', 'group-2022-ii-grammar-fill']
@@ -56,6 +65,7 @@ const sentences = [
   premade('t2', LONG, 'The volunteers', 'reached', undefined, '志愿者从清早就沿着河走，提的袋子比谁想的都重，最后终于走到那座旧木桥；桥上有个从前靠修船过活的人，给他们讲他祖父见过的几场洪水，那天下午听的人，没有一个愿意在太阳落到山后面以前离开。'),
   premade('gone', 'This sentence was edited after its analysis was written.', 'This sentence', 'was edited'),
 ]
+const openerSentences = [premade('w1', OPENERS[0], 'I', 'realized'), premade('w2', OPENERS[1], 'I', 'arrived')]
 const card = { id: 'c1', category: '百科', title: '平板电脑', concept: '说明', here: '说明', questionNo: null, testsThis: false, groupId: READING, leafKind: 'paragraph',
   textHash: passageFingerprint(paragraphs.find(item => item.text.includes(NEW)).text), anchor: 'tablet computer', nth: 0 }
 
@@ -65,10 +75,11 @@ import React, { useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { usePaperSelectionTranslation } from ${src('features/paper-browse/selection/usePaperSelectionTranslation.tsx')}
 import { useReadingCards } from ${src('features/paper-browse/reading-cards/useReadingCards.tsx')}
+import { WritingPaperPage } from ${src('features/paper-intelligence/WritingPaperPage.tsx')}
 import { ListeningSentenceFollow } from ${src('features/paper-browse/ListeningSentenceFollow.tsx')}
 import ${src('shared-ui/tokens.css')}
 import ${src('shared-ui/motion.css')}
-const { paperId, consumption, paragraphs, groups } = window.__fixture
+const { paperId, consumption, paragraphs, groups, pageModel } = window.__fixture
 const h = React.createElement
 window.__log = []
 const audio = new Audio()
@@ -99,10 +110,24 @@ function Fixture() {
         onActivate: () => {}, longSentences: selection.transcriptLongSentences, transcriptCollapsed: false }))),
     selection.overlay, cards.overlay)
 }
-createRoot(document.getElementById('root')).render(h(Fixture))
+function Writing() {
+  const hostRef = useRef(null)
+  const [essay, setEssay] = useState(null)
+  window.__essay = setEssay
+  const selection = usePaperSelectionTranslation({ paperId, consumption, hostRef, longOn: true, answersShown: () => false, holdPaper, releasePaper })
+  return h(React.Fragment, null, h('output', { id: 'counts' }, selection.longSentenceCount(groups[0])),
+    h('div', { ref: hostRef }, h('div', { className: 'paper-browse-group-card', 'data-paper-browse-anchor': groups[0] },
+      h(WritingPaperPage, { pageModel, lectureEssay: essay ? { essay } : undefined, onAnswerBoxActivate: () => window.__log.push('lecture') }))),
+    selection.overlay)
+}
+createRoot(document.getElementById('root')).render(h(pageModel ? Writing : Fixture))
 `
-const html = `<!doctype html><html lang="zh"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width" /><style>body{font:17px/1.7 serif;margin:40px;max-width:640px}</style></head><body><div id="root"></div>
-<script>window.__fixture = ${JSON.stringify({ paperId, consumption, paragraphs, groups: [READING, FILL] }).replaceAll('<', '\\u003c')}</script><script type="module" src="/__long.js"></script></body></html>`
+const html = fixture => `<!doctype html><html lang="zh"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width" /><style>body{font:17px/1.7 serif;margin:40px;max-width:640px}</style></head><body><div id="root"></div>
+<script>window.__fixture = ${JSON.stringify(fixture).replaceAll('<', '\\u003c')}</script><script type="module" src="/__long.js"></script></body></html>`
+const pages = {
+  '/__long': html({ paperId, consumption, paragraphs, groups: [READING, FILL] }),
+  '/__long-writing': html({ paperId: 'paper-2025-i', consumption: writing, paragraphs: [], groups: [WRITING], pageModel: box.pageModel }),
+}
 const vite = await createServer({
   root: path.join(root, 'app'), logLevel: 'error', appType: 'custom', server: { host: '127.0.0.1', port: 0, fs: { allow: [root] } },
   plugins: [{
@@ -111,8 +136,8 @@ const vite = await createServer({
     load: id => (id === '\0long' ? harness : undefined),
     configureServer(server) {
       server.middlewares.use((request, response, next) => {
-        if (request.url !== '/__long') return next()
-        void server.transformIndexHtml(request.url, html).then(page => {
+        if (!Object.hasOwn(pages, request.url)) return next()
+        void server.transformIndexHtml(request.url, pages[request.url]).then(page => {
           response.setHeader('content-type', 'text/html; charset=utf-8')
           response.end(page)
         }, next)
@@ -128,18 +153,18 @@ if (shots) mkdirSync(shots, { recursive: true })
 
 const PEN = '.long-sentence-mark'
 const CARD = '.paper-sentence-analysis'
-async function openPage(options, { status = 200 } = {}) {
+async function openPage(options, { status = 200, at = url, items = sentences } = {}) {
   const page = await browser.newPage(options)
   page.on('pageerror', error => check('no page error', false, error.message))
   await page.route('**/api/**', route => {
     const { pathname } = new URL(route.request().url())
-    if (pathname === '/api/long-sentences') return route.fulfill(status === 200 ? { json: { paperId, sentences } } : { status, body: '{}' })
+    if (pathname === '/api/long-sentences') return route.fulfill(status === 200 ? { json: { paperId: new URL(route.request().url()).searchParams.get('paperId'), sentences: items } } : { status, body: '{}' })
     if (pathname === '/api/reading-cards') return route.fulfill({ json: { paperId, cards: [card] } })
     return route.fulfill({ status: 404, json: {} })
   })
   // SLOW=4：CPU 放慢几倍，查时间差。
   if (process.env.SLOW) await (await page.context().newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: Number(process.env.SLOW) })
-  await page.goto(url)
+  await page.goto(at)
   await page.waitForSelector('#counts')
   return page
 }
@@ -310,6 +335,53 @@ try {
   await settle(phone)
   check('phone: the same tap closes it', await phone.locator(CARD).count() === 0)
   await phone.close()
+
+  // 续写答题框里的段首句（BUB-769）：整个框一点就打开讲评，小笔和查词要在它里面各管各的。
+  for (const phone of [false, true]) {
+    const name = phone ? 'opener on a phone' : 'opener'
+    const page = await openPage(phone ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } : { viewport: { width: 1000, height: 900 } }, { at: `${url}-writing`, items: openerSentences })
+    const pens = page.locator(PEN)
+    const press = target => (phone ? target.tap() : target.click())
+    const shown = () => page.evaluate(() => [...document.querySelectorAll('.pi-writing-starter-text')].map(el => el.textContent).join('|'))
+    await pens.first().waitFor()
+    await settle(page)
+    check(`${name}: a pen after each opener, not inside a button`, (await before(page)).join('|') === OPENERS.map(text => text.slice(-10)).join('|')
+      && await pens.evaluateAll(all => all.every(el => !el.parentElement.closest('button, [role="button"]'))), await before(page))
+    check(`${name}: the openers read as before, without the source label`, await shown() === OPENERS.join('|'), await shown())
+    await press(pens.first())
+    await page.waitForSelector(CARD)
+    await settle(page)
+    check(`${name}: the pen opens the analysis and marks the sentence, the lecture stays shut`, await lit(page) === OPENERS[0] && await log(page) === 'hold analysis', await lit(page))
+    if (shots) await page.screenshot({ path: `${shots}/opener-${phone ? 'phone' : 'desk'}.png` })
+    // 手机上这张短卷滚不动，卡盖住小笔，用卡上的叉关。
+    await press(phone ? page.locator(CARD).getByRole('button', { name: /关闭/ }) : pens.first())
+    await settle(page)
+    await log(page)
+    await press(page.locator('.pi-writing-starter-text').first())
+    await settle(page)
+    check(`${name}: a click on the printed sentence does not open the lecture`, await log(page) === '')
+    if (!phone) {
+      await select(page, 'was me who')
+      await page.getByRole('button', { name: '分析此句' }).click()
+      await page.waitForSelector(CARD)
+      await settle(page)
+      check(`${name}: words picked in it are known to the toolbar, past the label that is not printed`, await lit(page) === OPENERS[0] && !(await log(page)).includes('lecture'))
+      await page.keyboard.press('Escape')
+      await settle(page)
+      await log(page)
+      await page.getByRole('button', { name: /点击打开讲评/ }).focus()
+      await page.keyboard.press('Enter')
+      check(`${name}: the keyboard still opens the lecture`, await log(page) === 'lecture')
+    }
+    const blank = { position: { x: 12, y: 12 } }
+    await (phone ? page.locator('.pi-writing-answer-box').tap(blank) : page.locator('.pi-writing-answer-box').click(blank))
+    check(`${name}: the blank part of the box still opens the lecture, once`, await log(page) === 'lecture')
+    await page.evaluate(text => window.__essay(text), `${OPENERS[0]} I called him that night.\n${OPENERS[1]} He smiled.`)
+    await settle(page)
+    check(`${name}: with the model essay printed behind them the pens stay on the openers`, (await before(page)).length === 2 && await shown() === OPENERS.join('|')
+      && (await page.locator('.pi-writing-answer-box').innerText()).includes('that night'), await before(page))
+    await page.close()
+  }
 
   for (const phone of [false, true]) {
     const name = phone ? 'transcript on a phone' : 'transcript'

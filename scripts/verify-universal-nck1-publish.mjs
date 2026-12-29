@@ -1809,9 +1809,8 @@ async function assertRoleSurfaces({ projection, listeningProjection, listeningPu
       const writingCard = screenPage.locator(`[data-paper-browse-anchor=${JSON.stringify(writingGroup)}]`)
       const answerBox = writingCard.getByRole('button', { name: /点击打开讲评/ })
       await answerBox.waitFor()
-      assert.equal(await answerBox.getAttribute('tabindex'), '0')
       assert.deepEqual([writingRequests, referenceRequests, screenErrors.length], previous, 'first open defers writing sidecars')
-      if (activation === 'click') await answerBox.click()
+      if (activation === 'click') await writingCard.locator('.pi-writing-answer-box--lecture-trigger').click()
       else {
         await answerBox.focus()
         await screenPage.keyboard.press(activation)
@@ -1845,7 +1844,7 @@ async function assertRoleSurfaces({ projection, listeningProjection, listeningPu
     referenceText += ' ' + lectureGlyph
     await screenPage.goto(writingUrl.href)
     const firstAnswer = screenPage.locator(`[data-paper-browse-anchor=${JSON.stringify(writingGroup)}]`)
-      .getByRole('button', { name: /点击打开讲评/ })
+      .locator('.pi-writing-answer-box--lecture-trigger')
     await firstAnswer.click()
     const fontNotice = screenPage.locator('.paper-browse-export-error').filter({ hasText: '试卷字体加载失败' })
     await fontNotice.waitFor()

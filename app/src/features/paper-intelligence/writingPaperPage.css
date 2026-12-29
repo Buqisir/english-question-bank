@@ -116,6 +116,16 @@
   flex-direction: column;
 }
 
+/* 打开讲评的键：铺满答题框，不挡鼠标，点击落在框上。 */
+.pi-writing-answer-open {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  pointer-events: none;
+}
+
 /* Default application given lines retain their established writing space. */
 .pi-writing-answer-given {
   margin: 0;

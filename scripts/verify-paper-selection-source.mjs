@@ -226,6 +226,20 @@ check('table cells are independent streams', (
 ))
 check('each option is its own stream', reading.filter((stream) => stream.role === 'option').length === 2)
 
+const continuation = streamsFromProjectedGroup({
+  groupId: 'group-w',
+  groupType: 'continuation',
+  materialBlocks: [{ nodeId: 'm1', text: 'I lost my key.' }],
+  answerRegion: { starterLines: [
+    { contentRef: 's1', text: 'Paragraph 1: I went back.' },
+    { contentRef: 's2', text: 'Paragraph 2: I found it.' },
+  ] },
+})
+check('continuation openers follow the material, each in its own stream, with the source label', (
+  continuation.map((stream) => stream.text).join('|') === 'I lost my key.|Paragraph 1: I went back.|Paragraph 2: I found it.'
+  && continuation.slice(1).every((stream, index) => stream.leaves.length === 1 && stream.leaves[0].id === `s${index + 1}`)
+))
+
 const interrupted = streamsFromProjectedGroup({
   groupId: 'group-r',
   groupType: 'reading',

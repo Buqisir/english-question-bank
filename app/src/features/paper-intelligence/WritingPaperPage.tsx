@@ -2,7 +2,7 @@ import { applicationDrawingAreaStyles } from '../../../../shared/paper-canonical
 import {
   Fragment,
   type CSSProperties,
-  type KeyboardEvent,
+  type MouseEvent,
   type ReactNode,
 } from 'react'
 import type { WritingGivenPart, WritingPageModel } from './writingPageModel'
@@ -238,10 +238,7 @@ function continuationEssayRests(essay: string, starters: readonly WritingGivenPa
 function writingGivenIdentity(part: WritingGivenPart): Record<string, string> {
   if (typeof part === 'string') return {}
   if ('starterId' in part) {
-    return {
-      'data-canonical-starter-id': part.starterId,
-      'data-canonical-block-id': part.contentRef,
-    }
+    return { 'data-canonical-starter-id': part.starterId }
   }
   return {
     'data-canonical-given-part-id': part.givenPartId,
@@ -383,10 +380,10 @@ function WritingPaperPageContent({
       block.kind === 'answerBox'
       && block.answerRegionRef === 'writing.continuation-box',
   )
-  const handleAnswerBoxKeyDown = onAnswerBoxActivate
-    ? (event: KeyboardEvent<HTMLDivElement>) => {
-        if (event.key !== 'Enter' && event.key !== ' ') return
-        event.preventDefault()
+  // 段首句是卷面正文：在它上面点是查词、选字，框里别处才打开讲评。
+  const handleAnswerBoxClick = onAnswerBoxActivate
+    ? (event: MouseEvent<HTMLDivElement>) => {
+        if ((event.target as Element).closest('.pi-writing-starter-text')) return
         onAnswerBoxActivate()
       }
     : undefined
@@ -525,11 +522,11 @@ function WritingPaperPageContent({
                           }
                         >
                           {/* 题目留了空的标题（A Proposal on ____）：打开范文时印范文填好的那一行。 */}
-                          {(applicationEssay && filledApplicationGivenLine(lectureEssay!.essay, givenPlainText(part)))
-                            || writingGivenText(
-                              part,
-                              isContinuationWriting ? lineIndex : null,
-                            )}
+                          {typeof part !== 'string' && 'starterId' in part
+                            // 段首句自己一层：打开范文时后面接着印范文，查词和句末小笔只认这一句。
+                            ? <span className="pi-writing-starter-text" data-canonical-block-id={part.contentRef}>{writingGivenText(part, lineIndex)}</span>
+                            : (applicationEssay && filledApplicationGivenLine(lectureEssay!.essay, givenPlainText(part)))
+                              || writingGivenText(part, isContinuationWriting ? lineIndex : null)}
                           {continuationEssay?.rests[lineIndex] && (
                             <span data-writing-essay-paragraph={lineIndex + 1}>
                               {' '}{continuationEssay.rests[lineIndex]}
@@ -636,7 +633,8 @@ function WritingPaperPageContent({
                     essayInBox ? 'pi-writing-answer-box--lecture-open' : '',
                     essayInBox ? 'pi-writing-answer-box--essay-open' : '',
                   ].filter(Boolean).join(' ')}
-                  aria-label={onAnswerBoxActivate ? `${block.label}，点击打开讲评` : block.label}
+                  role="group"
+                  aria-label={block.label}
                   data-canonical-application-semantic-signature={block.semanticSignature}
                   data-canonical-application-occurrence-signature={block.occurrenceSignature}
                   data-canonical-writing-semantic-signature={block.semanticSignature}
@@ -655,11 +653,10 @@ function WritingPaperPageContent({
                       : undefined
                   }
                   data-writing-lecture-trigger={onAnswerBoxActivate ? '' : undefined}
-                  role={onAnswerBoxActivate ? 'button' : undefined}
-                  tabIndex={onAnswerBoxActivate ? 0 : undefined}
-                  onClick={onAnswerBoxActivate}
-                  onKeyDown={handleAnswerBoxKeyDown}
+                  onClick={handleAnswerBoxClick}
                 >
+                  {/* 「打开讲评」是铺满框的一层透明键，不包着段首句：键里不能再放句末的小笔。鼠标点的是框，它给键盘和读屏用。 */}
+                  {onAnswerBoxActivate && <button type="button" className="pi-writing-answer-open" aria-label={`${block.label}，点击打开讲评`} />}
                   {essayInBox ? (
                     <>
                       <div className="pi-writing-essay-face">{boxContent}</div>

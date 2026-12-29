@@ -395,6 +395,11 @@ function streamsFromProjectedGroup(group, inlinesById = null) {
     if (Array.isArray(group.content?.blocks)) {
       addWritingBlocks(streams, groupId, group.content.blocks, 'writing-content')
     }
+    // 续写的两句段首印在答题框里，中间隔着写作的空白，各成一条。放在最后：前面几条的位置和生词本里存的都不变。
+    // 「Paragraph 1:」照原文留着（底座和生词本数的是这份文字），卷面上不印它，对位时按结尾对。
+    for (const starter of group.answerRegion?.starterLines || []) {
+      addWritingBlocks(streams, groupId, [{ nodeId: starter.contentRef, text: starter.text, inlines: starter.inlines }], 'writing-starter')
+    }
     return streams
   }
   addBlankPassage(streams, groupId, group.paragraphs || group.passage?.paragraphs || [], inlinesById)
