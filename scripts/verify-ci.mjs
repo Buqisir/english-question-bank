@@ -55,6 +55,7 @@ const storageScripts = [
   'scripts/loose-leaf/background.test.mjs',
   'server/slowSegments.test.mjs',
   'server/deployYield.test.mjs',
+  'server/startupLocks.test.mjs',
   'server/import-review/reviewProcessTree.test.mjs',
   'server/draft-paper/draftCanonicalPrepare.test.mjs',
   'server/paper-canonical/routeCanonicalTargets.test.mjs',

@@ -61,6 +61,7 @@
 | `promotionMemoryGate.test.mjs` (`server/import-review/`) | BUB-532：捕获发布在 cgroup 匿名内存没留出一个发布进程的余量时照样起进程、把页缓存算进占用、等不到余量时不报可重试的 503，或开关关着仍去读 cgroup |
 | `slowSegments.test.mjs` (`server/`) | BUB-712：主线程上满 100 ms 的一段没记 `slow-segment`、短的也记、没写清哪个库和哪一步，事务的等锁、提交、checkpoint 混在一起，或计时改了连接原来的行为 |
 | `deployYield.test.mjs` (`server/`) | BUB-677：捕获部署让路时长任务照样开始、过期或重启前留下的让路记录还在挡人、读不到记录时误挡、长任务清单被站外请求读到 |
+| `startupLocks.test.mjs` (`server/`) | BUB-764：服务器启动要改题库、导题库或用户库的表结构时，别的程序正在写同一份库，不等锁就报 database is locked 退出 |
 | `reviewProcessTree.test.mjs` (`server/import-review/`) | BUB-651：捕获按命令行找残留发布进程时漏认活着的进程，或进程列表不完整、有读不懂的行时当成「没有残留」（会误放发布位） |
 | `canonicalValidationWorker.test.mjs` (`server/paper-canonical/`) | BUB-503：冷卷 canonical 校验又回到主线程同步做、worker 结果与同步校验不一致（consumption、来源记录）、校验期间版本文件被改仍写进缓存、worker 失败后不退回同步校验、看不到卷的人也触发校验 |
 | `validatedConsumptionCache.test.mjs` (`server/paper-canonical/`) | BUB-504：开卷校验落盘缓存在版本文件字节/增删/inode/ctime 变了、缓存被改坏、换了校验器身份时仍被命中；2 秒内刚改过或校验期间被改的目录照样写缓存；值经 JSON 往返有变仍写；需要原卷字节的调用拿到没核过哈希的字节；删缓存后行为不同；每日清理不删过期/超预算/旧身份/临时文件、抽检不出不一致的条目 |
