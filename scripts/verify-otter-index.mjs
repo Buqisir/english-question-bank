@@ -1430,6 +1430,8 @@ import { createInsightsWorkerClient, shareInsightsClient } from '../server/paper
     ['middle-class-phrase', ['The middle class grew.'], ["It's called Middle Class.", 'Middle Class.']],
     ['drawing-room', ['They sat in the drawing room.'], ['There is a drawing in the room.']],
     ['cash-up', ["I'll start cashing up.", 'It took an hour to cash up.', 'Help me cash up.'], ['Pay cash up front.', 'You can cash up to 500 dollars.', 'He paid in cash up to fifty dollars.']],
+    // 缩写也认；aren't exactly sure 是「不确切知道」（BUB-747）
+    ['not-exactly', ["It isn't exactly cheap.", 'My uncle wasn’t exactly pleased.', 'The plan didn’t exactly go well.', "I don't exactly love it.", 'Not exactly.'], ['We aren’t exactly sure why.', "She doesn't exactly know the way.", 'Don’t exactly copy the text.', 'I can’t remember exactly how it ended.']],
   ]) for (const [list, want] of [[yes, true], [no, false]]) for (const raw of list) assert.equal(winners(raw).includes(`w:${id}`), want, `${id}: ${raw}`)
   { // one's 这个空位填的 own 也算「中间的词」（go one's own way，BUB-735）
     const items = ['go', 'your', 'own', 'way', '.'].map(word => ({ word }))

@@ -13,7 +13,128 @@
       [
         "not",
         "exactly"
+      ],
+      [
+        "isn't",
+        "exactly"
+      ],
+      [
+        "aren't",
+        "exactly"
+      ],
+      [
+        "wasn't",
+        "exactly"
+      ],
+      [
+        "weren't",
+        "exactly"
+      ],
+      [
+        "don't",
+        "exactly"
+      ],
+      [
+        "doesn't",
+        "exactly"
+      ],
+      [
+        "didn't",
+        "exactly"
+      ],
+      [
+        "hasn't",
+        "exactly"
+      ],
+      [
+        "haven't",
+        "exactly"
+      ],
+      [
+        "won't",
+        "exactly"
+      ],
+      [
+        "wouldn't",
+        "exactly"
+      ],
+      [
+        "can't",
+        "exactly"
+      ],
+      [
+        "couldn't",
+        "exactly"
       ]
+    ],
+    "contexts": [
+      {
+        "is": [
+          "not"
+        ]
+      },
+      {
+        "is": [
+          "isn't",
+          "aren't",
+          "wasn't",
+          "weren't",
+          "doesn't",
+          "didn't",
+          "hasn't",
+          "haven't",
+          "won't",
+          "wouldn't",
+          "can't",
+          "couldn't"
+        ],
+        "notAfter": [
+          "sure",
+          "certain",
+          "clear",
+          "know",
+          "remember",
+          "say",
+          "tell",
+          "understand",
+          "what",
+          "how",
+          "why",
+          "when",
+          "where",
+          "who",
+          "which"
+        ]
+      },
+      {
+        "is": [
+          "don't"
+        ],
+        "before": [
+          "i",
+          "you",
+          "we",
+          "they",
+          ":plural"
+        ],
+        "notAfter": [
+          "sure",
+          "certain",
+          "clear",
+          "know",
+          "remember",
+          "say",
+          "tell",
+          "understand",
+          "what",
+          "how",
+          "why",
+          "when",
+          "where",
+          "who",
+          "which"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -27,7 +148,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-29",
   "headword": "not exactly",
   "senses": [
     {
