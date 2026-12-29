@@ -158,7 +158,9 @@ assert(unit.includes('WorkingDirectory=/opt/eqb/english-question-bank'), 'eqb.se
 // 2026-12-07 incident: the production unit caps its cgroup so a runaway Node
 // is OOM-killed and restarted instead of swap-thrashing the 4 GB host.
 const releaseUnit = readText(ROOT, 'deploy/eqb-release.service')
-for (const line of ['MemoryHigh=2611M', 'MemoryMax=2700M', 'MemorySwapMax=256M', 'OOMPolicy=continue', 'Restart=always', 'Environment=MALLOC_ARENA_MAX=2']) {
+assert(/^ExecStart=\/usr\/bin\/node --max-semi-space-size=16 .*server\/api\.mjs$/m.test(releaseUnit), 'eqb-release.service keeps the young generation small')
+for (const line of ['MemoryHigh=2611M', 'MemoryMax=2700M', 'MemorySwapMax=256M', 'OOMPolicy=continue', 'Restart=always', 'Environment=MALLOC_ARENA_MAX=2',
+  'Environment=MALLOC_TRIM_THRESHOLD_=131072', 'Environment=MALLOC_MMAP_THRESHOLD_=131072']) {
   assert(new RegExp(`^${line}$`, 'm').test(releaseUnit), `eqb-release.service sets ${line}`)
 }
 

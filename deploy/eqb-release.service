@@ -10,7 +10,9 @@ After=network.target
 Type=simple
 User=eqb
 WorkingDirectory=/opt/eqb/current
-ExecStart=/usr/bin/node --env-file-if-exists=/opt/eqb/shared/.env server/api.mjs
+# BUB-774 (2026-12-29): Node 24 lets the young generation grow to three 64 MB halves on this host and keeps them;
+# 16 MB halves measured the same page times and stalls, with 70 to 100 MB less held.
+ExecStart=/usr/bin/node --max-semi-space-size=16 --env-file-if-exists=/opt/eqb/shared/.env server/api.mjs
 Restart=always
 RestartSec=2
 # BUB-323 (Owner 2026-12-05 授权): SIGTERM goes to Node only. With the default
@@ -58,6 +60,10 @@ ExecStartPost=-/bin/bash /opt/eqb/current/deploy/eqb-pressure-watchdog.sh start 
 # short-lived workers (finalize, canonical validation, review detail). Two arenas
 # keep that native memory from piling up per thread.
 Environment=MALLOC_ARENA_MAX=2
+# BUB-774 (2026-12-29): those arenas still kept 0.2 GB and more of freed memory. Fixed thresholds: free memory over
+# 128 KB at the top of an arena goes back at once, and a block over 128 KB is always its own mapping.
+Environment=MALLOC_TRIM_THRESHOLD_=131072
+Environment=MALLOC_MMAP_THRESHOLD_=131072
 Environment=NODE_ENV=production
 Environment=PLAYWRIGHT_BROWSERS_PATH=/opt/eqb/current/.playwright-browsers
 
