@@ -25,6 +25,25 @@
           "the",
           "this",
           "that"
+        ],
+        "notAfter": [
+          "group",
+          "groups",
+          "guide",
+          "guides",
+          "bus",
+          "buses",
+          "company",
+          "companies",
+          "operator",
+          "ticket",
+          "tickets",
+          "package",
+          "packages",
+          "leader",
+          "manager",
+          "boat",
+          "member"
         ]
       }
     ]
