@@ -222,7 +222,7 @@ const downloadPair = new RegExp([
 ].join(''), 'gmu')
 const repeatedDownload = /(?<=^    steps:\n)      - \*download_code\n      - \*download_code_again\n(?=      - )/gmu
 const withoutDownloads = source => source.replace(downloadPair, '').replace(repeatedDownload, '')
-const downloadProblem = source => /^.*(?:continue-on-error|actions\/checkout@|download_code|download_options|id: download$|steps\.download\b).*$/mu.exec(withoutDownloads(source))?.[0]
+const downloadProblem = source => /^.*(?:continue-on-error|actions\/checkout@|download_code|download_options|id: download$|steps\.download\b|steps\.\*|steps\[).*$/imu.exec(withoutDownloads(source))?.[0]
 const workflowsDir = new URL('../.github/workflows/', import.meta.url)
 for (const file of readdirSync(workflowsDir).filter(name => /\.ya?ml$/u.test(name))) {
   const source = readFileSync(new URL(file, workflowsDir), 'utf8')
@@ -235,6 +235,8 @@ for (const [broken, from, to] of [
   ['no retry in one job', '      - *download_code_again\n', ''],
   ['a plain download', '      - *download_code\n      - *download_code_again\n', '      - uses: actions/checkout@v4\n'],
   ['a check runs only after a failed download', "        if: ${{ steps.reuse.outputs.hit != 'true' }}", "        if: ${{ steps.download.outcome == 'failure' }}"],
+  ['a download in other letters', '      - *download_code\n      - *download_code_again\n', '      - uses: Actions/Checkout@v4\n'],
+  ['a check asks about any failed step', "        if: ${{ steps.reuse.outputs.hit != 'true' }}", "        if: ${{ contains(steps.*.outcome, 'failure') }}"],
 ]) {
   assert(rawWorkflow.includes(from), `${broken}: the text to break is there`)
   assert(downloadProblem(rawWorkflow.replace(from, () => to)), `the check above goes red when ${broken}`)
