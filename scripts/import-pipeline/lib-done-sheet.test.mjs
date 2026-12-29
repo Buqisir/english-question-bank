@@ -419,8 +419,9 @@ test('independent answers, doubtful words, series and the walk', async () => {
   assert.equal(await status('series', { series: { series: [{ label: '康德', paperIds: [paperId] }] } }), '齐了')
   assert.equal(await status('series', { series: null, decisions: { series: { none: true, reason: '单独命题' }, uncertain: [entry] } }), '本卷不需要')
   assert.equal(await status('series', { hasSeries: false, series: { series: [] } }), '本卷不需要', '真题')
-  assert.deepEqual([await status('takesApart', {}), await status('takesApart', { takesApart: { ok: true, pages: 9 } }), await status('takesApart', { takesApart: { ok: false, reason: '归属表没有登记字段 x' } })],
-    ['本卷不需要', '齐了', '缺'])
+  assert.deepEqual([await status('takesApart', {}), await status('takesApart', { takesApart: { ok: true, pages: 9 } }), await status('takesApart', { takesApart: { ok: false, reason: '归属表没有登记字段 x' } }),
+    await status('takesApart', { takesApart: { ok: false, online: true, reason: '归属表没有登记字段 x' } })],
+    ['本卷不需要', '齐了', '缺', '等批量补'])
   assert.equal(await status('walk', { walks: [walk('rev-0')] }), '过期')
   assert.equal(await status('walk', { walks: [] }), '缺')
   assert.equal(await status('walk', { walks: [walk('rev-1', { blockers: 1 })] }), '缺')
