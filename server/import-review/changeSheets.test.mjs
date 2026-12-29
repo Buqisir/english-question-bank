@@ -199,6 +199,18 @@ test('the builder: the live version is the base, the digest is noted before anyt
   assert.deepEqual([world.ran.base.revision.id, world.ran.asked], [REV(1), null])
 })
 
+test('the builder: a paper whose text may not go first is built once more, with its PDFs', async t => {
+  const refusal = Object.assign(new Error('缺少文件'), { code: 'PDF_FOLLOW_SOURCE_MISSING' })
+  const world = shop(t)
+  world.finalizing = () => { world.latest = REV(1); if (world.ran.pdf !== 'now') throw refusal; world.latest = REV(2) }
+  const { outcome, revisionId } = await world.build()
+  assert.deepEqual([outcome, revisionId, world.voided, world.seen.length, world.seen[1], world.released, world.ended], ['ready', REV(2), [REV(2)], 3, 'forgot', 1, 1])
+  // Refused with its PDFs as well: that is a fault, not a third round.
+  const twice = shop(t)
+  twice.finalizing = () => { throw refusal }
+  assert.deepEqual([(await twice.build()).outcome, twice.voided.length], ['fault', 2])
+})
+
 test('the builder: another asked version is handed over when its files are still there', async t => {
   const world = shop(t)
   world.revisions.set(REV(0), world.revision(0))

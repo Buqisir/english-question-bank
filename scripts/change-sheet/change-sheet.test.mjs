@@ -235,7 +235,7 @@ test('当成一个进程跑：结果写在任务旁边；做到一半留下的�
   const run = () => {
     const fixtures = path.resolve(import.meta.dirname, '../../test-fixtures/paper-import/repair-whole-v1')
     const { status, stderr } = spawnSync(process.execPath, [path.join(import.meta.dirname, 'prepare-one.mjs'), jobFile], { encoding: 'utf8', env: { ...process.env,
-      NODE_OPTIONS: `--import ${path.join(fixtures, 'freeze-stand-in.mjs')}`, EQB_REPAIR_WHOLE_FROZEN: path.join(home, 'frozen.txt'), EQB_REPAIR_WHOLE_PAGES: '{}' } })
+      NODE_OPTIONS: `--import ${path.join(fixtures, 'freeze-stand-in.mjs')}`, EQB_REPAIR_WHOLE_FROZEN: path.join(home, 'frozen.txt'), EQB_REPAIR_WHOLE_PAGES: '{}', EQB_REPAIR_WHOLE_ASKED: path.join(home, 'asked.txt') } })
     equal(status, 0, stderr)
     return read(path.join(home, 'result.json'))
   }

@@ -43,7 +43,7 @@ try {
   const jobFile = path.join(work, 'job/job.json'), out = path.join(work, 'out'), log = path.join(work, 'prepare.log')
   mkdirSync(path.dirname(jobFile))
   writeFileSync(jobFile, JSON.stringify({ sheetFile, baseDirectory: path.join(work, 'base'), ...(asked ? { askedDirectory: path.join(work, 'asked') } : {}),
-    ...(attachmentsDirectory ? { attachmentsDirectory } : {}), workDirectory: out, pdf: process.env.EQB_PDF_FOLLOWS === '1' ? 'later' : 'now' }))
+    ...(attachmentsDirectory ? { attachmentsDirectory } : {}), workDirectory: out, pdf: job.pdf ?? (process.env.EQB_PDF_FOLLOWS === '1' ? 'later' : 'now') }))
   await post({ step: 'prepare' })
   const ended = await prepare(programs.prepare, jobFile, log)
   const resultFile = path.join(work, 'job/result.json')

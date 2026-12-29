@@ -47,6 +47,8 @@ export function createChangeSheetFiles(root) {
   }
 }
 
+const notTextFirst = error => String(error.code).startsWith('PDF_FOLLOW_')
+
 /**
  * `mayStart()` 说出为什么现在不该动手，能动手就是 null；`begin()` 是登记长活，部署在让路时还回 null。
  * 还回 { outcome: 'ready' | 'returned' | 'later' | 'fault', … }，自己不抛。
@@ -105,6 +107,13 @@ export function createChangeSheetBuilder({
     return revision.id
   }
 
+  function voidHalf(revisionId, reason, actor) {
+    try { getStore().voidUpload(revisionId, reason, actor) } catch (error) {
+      // 定稿写到一半断的作废不了；它不是最新一版，留着不碍事，和平常上传断了一样。
+      if (error.code !== 'IMPORT_REVIEW_UPLOAD_NOT_VOIDABLE') throw error
+    }
+  }
+
   async function build(sheet, { rows, mayStart }) {
     const store = getStore()
     const digest = sheet.sheetDigest, work = files.work(digest)
@@ -115,12 +124,7 @@ export function createChangeSheetBuilder({
       const earlier = status.revisions.filter(revision => revision.bundleDigest === sheet.bundleDigest && !revision.voidedUpload)
       const finished = earlier.find(revision => revision.finalizedAt && revision.id === status.latestRevisionId)
       if (finished) return admitted(finished, sheet)
-      for (const revision of earlier.filter(({ state }) => state === 'uploading')) {
-        try { store.voidUpload(revision.id, `改动单 ${digest} 备到一半断了，从头再备`, sheet.actor) } catch (error) {
-          // 定稿写到一半断的作废不了；它不是最新一版，留着不碍事，和平常上传断了一样。
-          if (error.code !== 'IMPORT_REVIEW_UPLOAD_NOT_VOIDABLE') throw error
-        }
-      }
+      for (const revision of earlier.filter(({ state }) => state === 'uploading')) voidHalf(revision.id, `改动单 ${digest} 备到一半断了，从头再备`, sheet.actor)
       rows.forgetBuilt(sheet.id)
     }
     const { base, returned } = baseOf(status)
@@ -135,28 +139,43 @@ export function createChangeSheetBuilder({
       const reason = mayStart()
       if (!reason) end = begin()
       if (!end) return { outcome: 'later', reasonCode: 'SERVER_YIELDING', reason: reason ?? 'deploying' }
-      const { result, unspoken, peakMb } = await run({ work, base: sealed(base), asked: asked && sealed(asked), sheetFile: files.sheetFile(digest),
-        attachmentsDirectory: existsSync(files.attachments(digest)) ? files.attachments(digest) : null, programs }, { ocrReceipt, onStep: step => rows.step(sheet.id, step) })
-      const items = { applied: result.applied ?? [], returned: result.returned ?? [], pdfBehind: Boolean(result.pdfBehind),
-        ...Object.fromEntries(['pdfNow', 'notApart', 'seconds'].filter(key => result[key]).map(key => [key, result[key]])) }
-      if (result.paperId !== sheet.paperId || result.sheetSha256 !== digest) stop('CHANGE_SHEET_RESULT_INVALID', '备卷程序给的结果不是这张单的')
-      if (result.outcome === 'returned') return { outcome: 'returned', reasonCode: result.code, reason: result.reason, items, peakMb }
-      if (result.outcome !== 'ready') stop(result.code ?? 'CHANGE_SHEET_BUILD_FAILED', result.reason ?? '备卷没成')
-      if (unspoken.length) {
-        return { outcome: 'returned', reasonCode: 'CHANGE_SHEET_UNSPOKEN_LEFT', items, peakMb,
-          reason: `录音没有念的句子还在听力原文里：${unspoken.map(({ segmentId, en }) => `${segmentId}「${en}」`).join('、')}` }
+      const once = pdf => prepareAndInstall(sheet, { rows, base, asked, work, pdf })
+      try { return await once(null) } catch (error) {
+        // 服务器核下来这份不能「正文先上」：单子没错，和 PDF 一起再备一遍。
+        if (!notTextFirst(error)) throw error
+        rmSync(work, { recursive: true, force: true })
+        rows.forgetBuilt(sheet.id)
+        return await once('now')
       }
-      const ready = path.join(work, 'out/ready')
-      const manifest = JSON.parse(readFileSync(path.join(ready, 'manifest.json'), 'utf8'))
-      // 登记和定稿都拿它和当时的最新版对：不写它，就没人拦住按旧底稿备的卷。
-      if (manifest.paperId !== sheet.paperId || manifest.expectedBaseRevisionId !== base.id || manifest.bundleDigest !== result.ready?.bundleDigest) {
-        stop('CHANGE_SHEET_RESULT_INVALID', '备好的卷没写对是按哪一版备的')
-      }
-      rows.built(sheet.id, { baseRevisionId: base.id, bundleDigest: manifest.bundleDigest, items, peakMb })
-      const revisionId = await install(manifest, path.join(ready, 'bundle'), sheet.actor)
-      rows.step(sheet.id, 'finalize')
-      return admitted(await store.finalizeUploadedRevision(revisionId), sheet)
     } finally { end?.(); release?.() }
+  }
+
+  async function prepareAndInstall(sheet, { rows, base, asked, work, pdf }) {
+    const store = getStore(), digest = sheet.sheetDigest
+    const { result, unspoken, peakMb } = await run({ work, base: sealed(base), asked: asked && sealed(asked), pdf, sheetFile: files.sheetFile(digest),
+      attachmentsDirectory: existsSync(files.attachments(digest)) ? files.attachments(digest) : null, programs }, { ocrReceipt, onStep: step => rows.step(sheet.id, step) })
+    const items = { applied: result.applied ?? [], returned: result.returned ?? [], pdfBehind: Boolean(result.pdfBehind),
+      ...Object.fromEntries(['pdfNow', 'notApart', 'seconds'].filter(key => result[key]).map(key => [key, result[key]])) }
+    if (result.paperId !== sheet.paperId || result.sheetSha256 !== digest) stop('CHANGE_SHEET_RESULT_INVALID', '备卷程序给的结果不是这张单的')
+    if (result.outcome === 'returned') return { outcome: 'returned', reasonCode: result.code, reason: result.reason, items, peakMb }
+    if (result.outcome !== 'ready') stop(result.code ?? 'CHANGE_SHEET_BUILD_FAILED', result.reason ?? '备卷没成')
+    if (unspoken.length) {
+      return { outcome: 'returned', reasonCode: 'CHANGE_SHEET_UNSPOKEN_LEFT', items, peakMb,
+        reason: `录音没有念的句子还在听力原文里：${unspoken.map(({ segmentId, en }) => `${segmentId}「${en}」`).join('、')}` }
+    }
+    const ready = path.join(work, 'out/ready')
+    const manifest = JSON.parse(readFileSync(path.join(ready, 'manifest.json'), 'utf8'))
+    // 登记和定稿都拿它和当时的最新版对：不写它，就没人拦住按旧底稿备的卷。
+    if (manifest.paperId !== sheet.paperId || manifest.expectedBaseRevisionId !== base.id || manifest.bundleDigest !== result.ready?.bundleDigest) {
+      stop('CHANGE_SHEET_RESULT_INVALID', '备好的卷没写对是按哪一版备的')
+    }
+    rows.built(sheet.id, { baseRevisionId: base.id, bundleDigest: manifest.bundleDigest, items, peakMb })
+    const revisionId = await install(manifest, path.join(ready, 'bundle'), sheet.actor)
+    rows.step(sheet.id, 'finalize')
+    try { return admitted(await store.finalizeUploadedRevision(revisionId), sheet) } catch (error) {
+      if (notTextFirst(error)) voidHalf(revisionId, `正文不能先上（${error.message}），和 PDF 一起再备`, sheet.actor)
+      throw error
+    }
   }
 
   return {
