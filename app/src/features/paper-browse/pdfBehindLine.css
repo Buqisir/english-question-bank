@@ -1,0 +1,5 @@
+.pdf-behind-line {
+  margin: 0;
+  color: var(--eqb-color-text-muted);
+  font-size: var(--eqb-font-size-sm);
+}

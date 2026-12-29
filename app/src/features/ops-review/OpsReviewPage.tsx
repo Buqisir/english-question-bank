@@ -21,6 +21,7 @@ import { notifyPaperPublicationChange } from '../paper-browse/paperPublicationNo
 import { writeOutcome } from '../shared/writeOutcome.ts'
 import { PUBLICATION_NOT_DONE_CODES } from './publicationNotDone.ts'
 import { usePaperPdfProducts } from '../paper-browse/usePaperPdfProducts'
+import { PdfBehindLine } from '../paper-browse/PdfBehindLine.tsx'
 import {
   coverageLabels, endpoint, issueLabels, request, reviewKey, ReviewRequestError,
   sectionKeys, sections, stateLabels, writeReview, type Coverage, type ReviewDetail, type ReviewPaper,
@@ -726,7 +727,7 @@ function ReviewHistory({ paper, answerChanges }: { paper: ReviewPaper; answerCha
 }
 
 function ReviewPdf({ paper }: { paper: ReviewPaper }) {
-  const { editions, edition, setEdition, error, retry } = usePaperPdfProducts({
+  const { editions, edition, setEdition, error, retry, behindText } = usePaperPdfProducts({
     paperId: paper.paperId, revisionId: paper.latestRevisionId, defaultEdition: 'largeComplete',
   })
   if (error) return <Notice kind="error" action={{ label: '刷新 PDF 版本', onClick: retry }}>{error}</Notice>
@@ -739,6 +740,7 @@ function ReviewPdf({ paper }: { paper: ReviewPaper }) {
         onChange={event => setEdition(event.target.value as FrozenPaperPdfEdition)} />
       <ButtonLink href={pdfUrl} target="_blank" rel="noopener noreferrer">在新标签打开 PDF</ButtonLink>
     </div>
+    <PdfBehindLine text={behindText} />
     <iframe title={`${paper.paperName} · ${FROZEN_PAPER_PDF_PRODUCTS[edition]}`} src={pdfUrl} />
   </div>
 }

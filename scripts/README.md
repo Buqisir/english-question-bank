@@ -930,6 +930,7 @@ verifiers test historical libraries and do not require a live Orb controller.
 | `verify-paper-browse-bootstrap.mjs` | 捕获整卷页打开时重复读、登录身份变了仍显示旧卷，以及换页时在途的加题丢失、旧页提前消失（真 Chromium） |
 | `verify-lecture-otter-board.mjs` | 捕获整卷页讲评栏里关不掉、关了卷面跳走、跟随卡片打开的不是正在看的组，獭獭的黑板不跟滚动换组、教鞭不指悬停的那道题、小题的键打不开那道题、没有讲评的组还写「看讲评」，以及手机上跟随卡片折行、黑板上的键太小（真 Chromium） |
 | `verify-paper-dock-marks.mjs` | 捕获跟随卡片的「词汇显色」两类一起亮、展开时键挪了或矮窗口里出界、亮着的词单击不出词卡或顺带开了讲评、没亮的词单击出了卡、没有报告的卷也出开关、颜色带进打印，以及「小卡」关不掉正文里的标记、手机「⋯」里勾选不互斥（真 Chromium） |
+| `verify-pdf-behind-line.mjs` | 捕获改过错字、PDF 还没跟上时，下载处那行灰字写错或漏写、停了还说正在制作、写到答题卡下面、自动播报、换上新的以后不消失，以及整卷页和试卷审核两处不一样（真 Chromium） |
 | `verify-paper-browse-projector-similar.mjs` | 捕获整卷页投屏的换题、显示答案、翻页笔和 Esc 不按约定走，抢了输入框和按钮的键，或配相似深链接取错接口、重复取、没加入时丢了勾选（真 Chromium） |
 | `verify-paper-canonical-mixed-table-media.mjs` | 捕获图文混排表格的合并格、格内图片从来源到三面输出丢失 |
 | `verify-paper-canonical-ticket-33-docx-print-source-binding.mjs` | 捕获 DOCX 来源的语法填空在 Print/PDF 里丢失，或没有听力的卷冒出听力版块 |

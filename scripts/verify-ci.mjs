@@ -273,6 +273,7 @@ const lateRegisteredChecks = [
   'scripts/verify-paper-export-flow.mjs',
   'scripts/verify-paper-format-authority-v55.mjs',
   'scripts/verify-paper-surface-tokens.mjs',
+  'scripts/verify-pdf-behind-line.mjs',
 ]
 
 const registry = {

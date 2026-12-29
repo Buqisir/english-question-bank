@@ -13,4 +13,6 @@ export function orderPaperPdfEditions(input: {
   blockEditions?: readonly { edition: BlockPdfEdition; pageCount: number }[]
   analysisAvailable?: boolean
 }): { editions: FrozenPaperPdfEdition[]; pageCounts: PdfPageCounts }
+export type PdfBehind = { state: 'making' | 'stopped'; editions: readonly FrozenPaperPdfEdition[] }
+export function pdfBehindText(behind: PdfBehind | null | undefined, editions: readonly FrozenPaperPdfEdition[]): string
 export function pdfEditionLabel(edition: FrozenPaperPdfEdition, pageCounts?: PdfPageCounts): string

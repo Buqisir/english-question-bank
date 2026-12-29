@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { orderPaperPdfEditions, pdfEditionLabel } from './paperPdfProducts.mjs'
+import { orderPaperPdfEditions, pdfBehindText, pdfEditionLabel } from './paperPdfProducts.mjs'
 
 const OLD = ['largeComplete', 'largeNoListening', 'economy8', 'answerOnly']
 const pack = (l8) => [
@@ -33,4 +33,13 @@ test('an 8-page 有听力小字 has no paper note; a no-listening paper lists on
   assert.equal(pdfEditionLabel('listening8', orderPaperPdfEditions({ editions: OLD, blockEditions: pack(8) }).pageCounts), '有听力小字 · 8 页')
   const { editions } = orderPaperPdfEditions({ editions: ['largeNoListening', 'answerOnly'], blockEditions: [{ edition: 'noListening8', pageCount: 8 }] })
   assert.deepEqual(editions, ['noListening8', 'answerOnly'])
+})
+
+test('the last-version line follows the listed editions and never promises a new one once stopped (BUB-766)', () => {
+  const behind = { state: 'making', editions: ['largeComplete', 'noListening8'] }
+  assert.equal(pdfBehindText(behind, ['largeComplete', 'answerOnly']), '更新版制作中，当前为上一版')
+  assert.equal(pdfBehindText({ ...behind, state: 'stopped' }, ['largeComplete']), '当前为上一版')
+  assert.equal(pdfBehindText({ ...behind, state: undefined }, ['largeComplete']), '当前为上一版')
+  assert.equal(pdfBehindText(behind, ['answerOnly']), '')
+  assert.equal(pdfBehindText(undefined, ['largeComplete']), '')
 })
