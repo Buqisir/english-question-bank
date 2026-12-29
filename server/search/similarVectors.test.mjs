@@ -300,6 +300,7 @@ test('the matrix is built 256 rows at a time, the copy included', () => {
   const vectors = Array.from({ length: 600 }, (_, row) => unit(row % 7))
   const steps = [...prepareVectorMatrixSteps(vectors, calibrationFor(EMBEDDING_VERSION))]
   for (const part of ['copy', 'mean', 'centre']) assert.ok(steps.includes(`matrix:${part}:512`), part)
+  assert.throws(() => prepareVectorMatrix([unit(0), unit(1).slice(1)], null), /vector 1 has \d+ dimensions/)
 })
 
 test('store: background builds read the versions/ layout through their own reader; no reader never caches', async () => {
