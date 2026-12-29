@@ -30,7 +30,7 @@ const pagesSaid = rows => rows.map(({ name, from, to }) => `${name} ${from}→${
 // 页面那句「更新版制作中」和一天的报警都看这个状态。说不上去不耽误做 PDF。
 async function tell(paperId, state, reason) {
   try {
-    await reviewApi(`${BASE}/pdf-follow/${encodeURIComponent(paperId)}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ state, reason }) })
+    await reviewApi(`${BASE}/pdf-follow/${encodeURIComponent(paperId)}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ state, reason: reason?.slice(0, 200) }) })
   } catch (error) { console.error(`⚠ 状态没记到服务器（${state}）：${error.message}`) }
 }
 
