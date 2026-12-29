@@ -353,7 +353,7 @@ export function finishRepair({ bundle, sealed, base, change, without = [], print
   const unknown = without.filter(name => !GATES.includes(name))
   if (unknown.length) throw new Error(`没有这一条核对：${unknown.join('，')}`)
   const skipped = new Set(without), has = name => !skipped.has(name)
-  change = { gone: [], answers: [], reflow: [], ...change }
+  change = { files: [], gone: [], answers: [], reflow: [], ...change }
   const made = printed ? { before: listPdfs(sealed), after: listPdfs(bundle), reflowed: listPdfs(bundle), headings: null, replanned: [], extraPages: [], files: [] }
     : print({ bundle, sealed, base, change, without: skipped, pageLimits, freeze })
   if (has('pages')) samePageCounts(made, change)
