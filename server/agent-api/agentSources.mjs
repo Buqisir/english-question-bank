@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import path from 'node:path'
-import { passageJoins } from '../../shared/analysis/joinedPassage.mjs'
+import { passageJoins } from '../../shared/analysis/passageParagraphs.mjs'
 import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { inlineText, mediaReference, sourceBlocks } from './agentPassage.mjs'
 
