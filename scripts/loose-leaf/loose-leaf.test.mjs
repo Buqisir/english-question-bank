@@ -285,6 +285,32 @@ test('cut evidence says for each digest whether it follows the paper, and the bi
   throws(() => sealKeptFile(file, rule, Buffer.from(JSON.stringify({ ...JSON.parse(current), boundTo: Object.values(now)[0] })), now), refused(/\/boundTo 跟着整卷变，归属表没有登记/u))
 })
 
+test('one digest written in several places of the evidence is counted, taking apart and putting back', () => {
+  const file = 'listening-review-evidence/x.json'
+  const rule = { follows: { '/a': 'sourceDigest', '/b/c': 'sourceDigest' }, records: { '/then': 'candidateDigest', '/also': ['materializationDigest', 'sourceDigest'] } }
+  const [sourceDigest, candidateDigest, materializationDigest, later] = ['s', 'c', 'm', 'later'].map(text => sha256(Buffer.from(text)))
+  const now = { sourceDigest, candidateDigest, materializationDigest }
+  const evidence = value => Buffer.from(JSON.stringify(value, null, 2))
+  const take = value => sealKeptFile(file, rule, evidence(value), now)
+  const open = ({ bytes, ...notes }, source = sourceDigest) => unsealKeptFile({ path: file, ...notes }, rule, bytes, recipe => ({ ...now, sourceDigest: source })[recipe])
+  const value = { a: sourceDigest, b: { c: sourceDigest }, then: candidateDigest }
+  const taken = take(value)
+  deepStrictEqual(taken.computed, rule.follows)
+  ok(!taken.bytes.includes(sourceDigest), '两处都换成记号')
+  ok(open(taken).equals(evidence(value)))
+  ok(open(taken, later).equals(evidence({ ...value, a: later, b: { c: later } })))
+  throws(() => take({ ...value, more: sourceDigest }), refused(/\/more 跟着整卷变，归属表没有登记/u))
+  // Registered as a record as well: no field says whether that third place follows the paper.
+  throws(() => take({ ...value, also: sourceDigest }), refused(/处数对不上/u))
+  const marked = JSON.parse(taken.bytes)
+  throws(() => open({ ...taken, bytes: evidence({ ...marked, b: { c: sourceDigest } }) }), refused(/存的内容却不是记号/u))
+  throws(() => open({ ...taken, bytes: evidence({ ...marked, more: marked.a }) }), refused(/应当恰好 2 处/u))
+  // A record may hold today's value of its own recipe, never of another.
+  ok(open(take({ ...value, also: materializationDigest })).equals(evidence({ ...value, also: materializationDigest })))
+  throws(() => take({ ...value, then: materializationDigest }), refused(/\/then 跟着整卷变，归属表没有登记/u))
+  throws(() => take({ ...value, also: candidateDigest }), refused(/\/also 跟着整卷变，归属表没有登记/u))
+})
+
 test('a record that is simply gone is noticed, and an edit that takes one away has to say so', () => {
   // Lists that stay whole on one page are counted too.
   for (const [file, home, field] of [['listening-recording-check-v1.json', 'listening', 'segments'], [REFERENCES, 'cover', 'writingRoleDeclarations'], [REFERENCES, 'cover', 'figureExclusions']]) {
@@ -411,6 +437,7 @@ test('splitting refuses an old format, an unknown file or field, and an order th
   throws(() => splitPaper({ dir: written.directory, objects, manifest: { ...written.manifest, schemaVersion: 'web-import-review-bundle-v2' } }), refused(/schemaVersion 是 web-import-review-bundle-v2/u))
   throws(() => splitPaper({ dir: written.directory, objects, manifest: { ...written.manifest, removedFiles: [] } }), refused(/removedFiles/u))
   throws(() => splitPaper(reseal('file', 'notes.json', () => ({ x: 1 }))), refused(/没有登记文件 notes\.json/u))
+  throws(() => splitPaper(reseal('unregistered', SUMMARIES, value => { value.note = 'x' })), { unregistered: true })
   throws(() => splitPaper(reseal('field', SUMMARIES, value => { value.note = 'x' })), refused(/没有登记字段 .*note/u))
   throws(() => splitPaper(reseal('order', SUMMARIES, value => { value.groups.reverse() })), refused(/次序不是规则排出来的次序/u))
 })
