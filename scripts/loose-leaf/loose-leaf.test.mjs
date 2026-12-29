@@ -1,0 +1,243 @@
+// Loose-leaf papers on invented sealed bundles (BUB-756): split, bind, edit one page, and refuse what is wrong.
+// Real papers are checked with cli.mjs; they are not kept in the repository.
+import { deepStrictEqual, doesNotMatch, equal, ok, throws } from 'node:assert/strict'
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+import test, { after, before } from 'node:test'
+import { capturePaper } from '../../test-fixtures/paper-import/repair-whole-v1/fixture.mjs'
+import { workshop } from '../../test-fixtures/paper-import/repair-whole-v1/run.mjs'
+import { reviewFixtureManifest } from '../lib/reviewPublicationFixture.mjs'
+import { reviewBundleDigest } from '../../server/import-review/importReviewStore.mjs'
+import { buildNck1ReviewProjection, reviewBundleFilePaths } from '../../server/import-review/revisionProjection.mjs'
+import { productInputDigest } from '../../server/paper-import/frozenProducts.mjs'
+import { nck1OcrEvidenceDigest, nck1OcrSourceSetDigest } from '../../server/paper-import/nck1OcrSourceEvidence.mjs'
+import { LEGACY_OCR_SOURCE_REFERENCES_PRODUCER_VERSION } from '../../server/paper-import/sourceReferenceSemantics.mjs'
+import { canonicalAuthorityReferences } from '../../shared/paper-canonical/authority.mjs'
+import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
+import { bindPaper, catalogBytes } from './bind.mjs'
+import { mintCatalog, openPage, withPage } from './edit.mjs'
+import { JSON_FILES, MANIFEST_FIELDS, RECIPES, SPLIT_RULES, parseFields } from './ownership-table.mjs'
+import { sealKeptFile, unsealKeptFile } from './kept-files.mjs'
+import { keptRule } from './pages.mjs'
+import { splitPaper } from './split.mjs'
+import { ObjectStore } from './store.mjs'
+
+const SPELLING = 'spelling-review-v1.json', SUMMARIES = 'paragraph-summaries-v1.json', METADATA = 'public-search-metadata-v1.json'
+const MATERIAL = 'materialization/nck1-source-materialization-v1.json', REFERENCES = 'source-references-v1.json'
+const PRODUCTS = 'products/manifest-v1.json', REPORT = 'agent-ocr-correction-report-v2.json'
+const shop = workshop()
+const root = mkdtempSync(path.join(tmpdir(), 'loose-leaf-'))
+const objects = new ObjectStore(path.join(root, 'objects'))
+const read = file => JSON.parse(readFileSync(file))
+/** Seals an invented paper in the present format, with one OCR correction in each of two groups. */
+async function sealed(name, captured, options) {
+  const { directory: workspace } = await shop.seal(name, captured, options)
+  const directory = path.join(root, `sealed-${name}`)
+  cpSync(workspace, directory, { recursive: true })
+  const at = file => path.join(directory, file)
+  const { materialization } = captured, { documents } = read(at('universal-source-manifest.json'))
+  const write = (file, value) => writeFileSync(at(file), JSON.stringify(value, null, 2))
+  const typeset = () => write(PRODUCTS, { ...read(at(PRODUCTS)), inputDigest: productInputDigest(directory, reviewBundleFilePaths(directory)) })
+  const project = () => buildNck1ReviewProjection(directory, { requireAnalyses: true })
+  const { producerVersion: _named, ...unnamed } = read(at(REFERENCES))
+  if (options?.oldReferences) write(REFERENCES, { ...unnamed, producerVersion: LEGACY_OCR_SOURCE_REFERENCES_PRODUCER_VERSION })
+  // The fixture calls the meaning of a wrong option by a name that no real lecture has.
+  const cloze = read(at('analysis-cloze.json'))
+  for (const blank of Object.values(cloze.blanks)) for (const entry of blank.distractorGlosses) { entry.meaning ??= entry.gloss; delete entry.gloss }
+  write('analysis-cloze.json', cloze)
+  typeset()
+  const before = project()
+  const items = new Map(read(at('materialization/nck1-ocr-source-confirmation-v1.json')).documents.flatMap(({ documentId, pages }) =>
+    pages.flatMap(({ page, orderedItems }) => orderedItems.map(({ itemId, text }) => [text, { itemId, place: { documentId, page } }]))))
+  const entries = materialization.groups.filter(({ slotId }) => ['reading.b', 'reading.c'].includes(slotId)).map(({ groupId }) => {
+    const group = materialization.groups.findIndex(entry => entry.groupId === groupId)
+    const textAt = block => materialization.groups[group].blocks[block].content?.[0]?.text
+    const block = materialization.groups[group].blocks.findIndex((_entry, index) => items.has(textAt(index)))
+    return { category: 'ocr_misrecognition', before: 'misread', after: textAt(block), reason: 'fixture', ocrItemId: items.get(textAt(block)).itemId,
+      sourceLocator: items.get(textAt(block)).place, materializationTarget: { jsonPointer: `/groups/${group}/blocks/${block}/content/0/text` } }
+  })
+  equal(entries.length, 2)
+  const evidence = read(at('materialization/nck1-ocr-source-evidence-v1.json'))
+  write(REPORT, { schemaVersion: 'agent-ocr-correction-report-v2', paperId: before.paperId, sourceDigest: before.sourceDigest, candidateDigest: before.candidateDigest,
+    ocrConfirmationId: 'ocr-confirmation-fixture', ocrRevisionId: 'rev-fixture', originalSourceSetDigest: nck1OcrSourceSetDigest(documents), ocrEvidenceDigest: nck1OcrEvidenceDigest(evidence), entries })
+  typeset()
+  const projection = project()
+  if (options?.oldReferences) { write(REFERENCES, unnamed); typeset() }
+  const { bundleDigest: _, ...fields } = reviewFixtureManifest(directory, projection)
+  const manifest = { ...fields, schemaVersion: 'web-import-review-bundle-v3',
+    ocrCorrectionReportVersion: projection.ocrCorrectionReport.schemaVersion, ocrCorrectionReportDigest: digestJson(projection.ocrCorrectionReport) }
+  // Only what the manifest lists is sealed; the workspace also holds what the tools left behind.
+  const bundle = path.join(root, `bundle-${name}`)
+  for (const file of manifest.files) { mkdirSync(path.dirname(path.join(bundle, file.path)), { recursive: true }); cpSync(at(file.path), path.join(bundle, file.path)) }
+  return { directory: bundle, manifest: { ...manifest, bundleDigest: reviewBundleDigest(manifest) } }
+}
+const group = (catalog, slug) => `group ${catalog.pages.find(({ key }) => key.endsWith(`:${slug}`)).key}`
+let runs = 0
+const outside = () => path.join(root, `out-${runs += 1}`)
+const refused = message => error => { equal(error.code, 'LOOSE_LEAF_REFUSED', error.stack); if (message) ok(message.test(error.message), error.message); return true }
+
+let written
+before(async () => {
+  const paper = await sealed('lectured', capturePaper())
+  written = { ...paper, ...splitPaper({ dir: paper.directory, manifest: paper.manifest, objects }) }
+})
+after(() => { shop.close(); rmSync(root, { recursive: true, force: true }) })
+
+const bind = (catalog, more = {}) => bindPaper({ catalogBytes: catalogBytes(catalog), objects, out: outside(), ...more })
+// The pages are changed and every digest is worked out again, so only the content can give the fault away.
+function change(paper, ids, edit) {
+  const pages = ids.map(id => openPage({ catalog: paper.catalog, objects, id }))
+  edit(...pages)
+  return pages.reduce((catalog, page) => withPage({ catalog, objects, page }), paper.catalog)
+}
+function refusesMinted(paper, ids, edit, message) {
+  const draft = change(paper, ids, edit)
+  // Whichever way the PDF flag is set, something other than the PDFs must give it away.
+  for (const pdfBehind of [false, true]) {
+    throws(() => mintCatalog({ draft, objects, out: outside(), pdfBehind }), error => { doesNotMatch(error.message, /PDF/u); return refused(message)(error) })
+  }
+}
+
+test('the table is data alone, and every rule it names has code', () => {
+  const source = readFileSync(new URL('./ownership-table.mjs', import.meta.url), 'utf8')
+  doesNotMatch(source, /^\s*import\b|\bimport\(|\brequire\(/mu)
+  for (const { fields } of Object.values(JSON_FILES)) parseFields(fields)
+  parseFields(MANIFEST_FIELDS)
+  throws(() => parseFields('{a:nobody}'), /归属表写错了/u)
+  throws(() => parseFields('{a=unknown}'), /归属表写错了/u)
+  const used = JSON.stringify([JSON_FILES, MANIFEST_FIELDS])
+  for (const name of [...Object.keys(SPLIT_RULES), ...Object.keys(RECIPES)]) ok(used.includes(name), `${name} 没有字段在用`)
+})
+
+test('a paper comes back byte for byte from the pages and the catalog alone', () => {
+  const { catalog, directory, manifest } = written, out = outside()
+  deepStrictEqual(bindPaper({ catalogBytes: catalogBytes(catalog), objects, out }).manifest, manifest)
+  for (const file of manifest.files) ok(readFileSync(path.join(out, file.path)).equals(readFileSync(path.join(directory, file.path))), file.path)
+})
+
+test('one edit replaces one page, and the same sealed paper always gives the same pages', () => {
+  const again = splitPaper({ dir: written.directory, manifest: written.manifest, objects, verify: false })
+  deepStrictEqual(again.catalog, written.catalog)
+  const id = group(written.catalog, 'reading-b')
+  const draft = change(written, [id], page => { page.fields[SUMMARIES]['/groups'][0].paragraphs[0].summary += '改' })
+  const out = outside()
+  const minted = mintCatalog({ draft, objects, out })
+  const split = splitPaper({ dir: out, manifest: minted.manifest, objects })
+  deepStrictEqual(split.catalog, minted.catalog)
+  deepStrictEqual(split.catalog.pages.filter((page, index) => page.sha256 !== written.catalog.pages[index].sha256).map(({ kind, key }) => `${kind} ${key}`), [id])
+  throws(() => bind(draft), refused(/paragraph-summaries-v1\.json 和目录写的校验值不同/u))
+})
+
+test('pages that are missing, extra, doubled, broken or from another place are refused', () => {
+  const { catalog } = written
+  throws(() => bind({ ...catalog, pages: catalog.pages.slice(1) }), refused(/缺 题组页/u))
+  throws(() => bind({ ...catalog, pages: catalog.pages.filter(({ kind }) => kind !== 'listening') }), refused(/缺 听力页/u))
+  throws(() => bind({ ...catalog, pages: [...catalog.pages, catalog.pages[0]] }), refused(/有两页/u))
+  throws(() => bind({ ...catalog, pages: catalog.pages.map((page, index) => (index > 1 ? page : { ...catalog.pages[1 - index], key: page.key })) }), refused(/内容却是/u))
+  throws(() => bind(catalog, { supplied: new Set([`sha256:${'0'.repeat(64)}`]) }), refused(/多了一页/u))
+  refusesMinted(written, ['cover'], cover => { cover.groupOrder.pop() }, /多了卷面页没有列的题组页/u)
+  const broken = new ObjectStore(path.join(root, 'broken'))
+  cpSync(objects.directory, broken.directory, { recursive: true })
+  const file = broken.file(catalog.pages[0].sha256), bytes = readFileSync(file)
+  bytes[bytes.length >> 1] ^= 1
+  writeFileSync(file, bytes)
+  throws(() => bind(catalog, { objects: broken }), refused(/内容坏了/u))
+  rmSync(file)
+  throws(() => bind(catalog, { objects: broken }), refused(/缺 题组页/u))
+})
+
+test('a catalog that names another rule version, tool, table, digest or layout of a file is refused', () => {
+  const { catalog } = written
+  const other = canonicalAuthorityReferences.find(ref => ref.manifestVersion === '58')
+  const entry = (name, more) => ({ ...catalog, files: catalog.files.map(file => (file.path === name ? { ...file, ...more } : file)) })
+  const wrong = `sha256:${'1'.repeat(64)}`
+  for (const [bad, message] of [
+    [{ authority: { ...catalog.authority, manifestDigest: wrong } }, /规则版本/u], [{ authority: other }],
+    [{ binderVersion: 'loose-leaf-binder-v0' }, /装订程序/u], [{ ownershipTable: { ...catalog.ownershipTable, sha256: wrong } }, /归属表/u],
+    [{ bundleDigest: wrong }, /bundleDigest/u], [{ note: 1 }, /多了 note/u], [entry(MATERIAL, { sha256: wrong }), /校验值不同/u], [entry(PRODUCTS, { sha256: wrong }), /校验值不同/u],
+    [entry('config.json', { indent: 1 }), /校验值不同/u], [entry('config.json', { keys: { '': catalog.files[0].keys[''].toReversed() } }), /校验值不同/u],
+    [{ files: catalog.files.toReversed() }, /次序/u], [{ files: catalog.files.filter(file => file.path !== SUMMARIES) }],
+  ]) throws(() => bind({ ...catalog, ...bad }), refused(message))
+})
+
+test('content on the wrong page is refused even when every digest has been worked out again', () => {
+  const [a, b, writing, essay] = ['reading-a', 'reading-b', 'writing-application', 'writing-continuation'].map(slug => group(written.catalog, slug))
+  const move = (file, where) => (from, to) => { to.fields[file][where].push(from.fields[file][where].shift()) }
+  for (const [file, where, ids] of [[SPELLING, '/targets', [a, b]], [SUMMARIES, '/groups', [a, b]], [METADATA, '/groups', [a, b]], [MATERIAL, '/answers', [a, b]], [MATERIAL, '/groups', [a, b]], [REFERENCES, '/groups', [writing, essay]]]) {
+    refusesMinted(written, ids, move(file, where))
+  }
+  refusesMinted(written, [a, b], (from, to) => { to.fields['analysis-reading-a.json'] = from.fields['analysis-reading-a.json']; delete from.fields['analysis-reading-a.json'] }, /不属于本页的号/u)
+  refusesMinted(written, [a], page => { page.fields[MATERIAL]['/groups'][0].questions[0].canonicalNumber = 60 }, /题号/u)
+  refusesMinted(written, [a], page => { page.fields[SPELLING]['/targets'][0].jsonPointer = '/groups/0/blocks/0/content/0/text' }, /不属于本组的位置/u)
+  refusesMinted(written, [a], page => { page.fields[SPELLING]['/targets'].push(page.fields[SPELLING]['/targets'][0]) }, /重复/u)
+  refusesMinted(written, [a], page => { delete page.fields[METADATA] }, /没有把该有的题组写全/u)
+  refusesMinted(written, [a], page => { page.fields[MATERIAL]['/groups'][0].note = 'x' }, /没有登记字段/u)
+  refusesMinted(written, [a], page => { page.fields[SUMMARIES]['/groups'][0].paragraphs[0].summary = sha256(Buffer.from('x')) }, /是校验值/u)
+  refusesMinted(written, [a], page => { page.fields['extra.json'] = { '/x': 1 } }, /没人用的内容/u)
+  refusesMinted(written, ['source'], page => { page.files[0].path = 'source/../../x' }, /路径不安全/u)
+})
+
+// The fixture's recording is in the older format, which is refused; recordings are checked on real papers.
+test('cut evidence says for each digest whether it follows the paper, and the binder never guesses', () => {
+  const file = 'listening-review-evidence/asr.json', rule = keptRule(file)
+  const names = Object.entries(rule.follows).filter(([name]) => name.startsWith('/input/'))
+  const now = Object.fromEntries(names.map(([, recipe], index) => [recipe, sha256(Buffer.from(`now ${index}`))]))
+  const evidence = values => {
+    const value = {}
+    for (const [index, [name]] of names.entries()) name.slice(1).split('/').reduce((at, key, depth, keys) => (at[key] = depth === keys.length - 1 ? values[index] : at[key] ?? {}), value)
+    return Buffer.from(JSON.stringify(value, null, 2))
+  }
+  const current = evidence(names.map(([, recipe]) => now[recipe])), older = evidence(names.map((_, index) => sha256(Buffer.from(`older ${index}`))))
+  const follows = sealKeptFile(file, rule, current, now), stays = sealKeptFile(file, rule, older, now)
+  deepStrictEqual(follows.computed, Object.fromEntries(names))
+  deepStrictEqual(stays.kept, names.map(([name]) => name))
+  const open = ({ bytes, ...notes }, values = now) => unsealKeptFile({ path: file, ...notes }, rule, bytes, recipe => values[recipe])
+  ok(open(follows).equals(current))
+  ok(open(stays).equals(older))
+  const later = Object.fromEntries(Object.keys(now).map(recipe => [recipe, sha256(Buffer.from(`later ${recipe}`))]))
+  ok(open(follows, later).equals(evidence(names.map(([, recipe]) => later[recipe]))))
+  throws(() => open({ ...follows, computed: undefined }), refused())
+  throws(() => open({ ...follows, computed: undefined, kept: stays.kept }), refused())
+  throws(() => open({ ...stays, kept: undefined, computed: follows.computed }), refused())
+  throws(() => open({ bytes: older }), refused(/没有写明/u))
+})
+
+test('PDFs that lag behind the text are allowed only when the catalog says so, and only when it is true', () => {
+  const { catalog } = written
+  throws(() => bind({ ...catalog, pdfBehind: true }), refused(/就是按这份内容排的/u))
+  const draft = change(written, ['layout'], page => { page.fields[PRODUCTS]['/inputDigest'] = sha256(Buffer.from('earlier text')) })
+  throws(() => mintCatalog({ draft, objects, out: outside() }), refused(/没有写明 PDF 落后/u))
+  const out = outside()
+  mintCatalog({ draft, objects, out, pdfBehind: true })
+  equal(read(path.join(out, PRODUCTS)).inputDigest, sha256(Buffer.from('earlier text')))
+})
+
+test('source references that never named their producer are bound by the version the catalog records', async () => {
+  const { directory, manifest } = await sealed('old', capturePaper(), { oldReferences: true })
+  const { catalog } = splitPaper({ dir: directory, manifest, objects })
+  equal(catalog.replayReferencesAs, LEGACY_OCR_SOURCE_REFERENCES_PRODUCER_VERSION)
+  const { replayReferencesAs: _, ...silent } = catalog
+  throws(() => bind(silent), refused(/没写按哪一版算/u))
+  throws(() => bind({ ...written.catalog, replayReferencesAs: LEGACY_OCR_SOURCE_REFERENCES_PRODUCER_VERSION }), refused(/另写了一版/u))
+})
+
+test('splitting refuses an old format, an unknown file or field, and an order the rules do not give', () => {
+  const reseal = (name, file, edit) => {
+    const dir = path.join(root, `sealed-${name}`)
+    cpSync(written.directory, dir, { recursive: true })
+    const target = path.join(dir, file)
+    const value = existsSync(target) ? read(target) : {}
+    writeFileSync(target, JSON.stringify(edit(value) ?? value, null, 2))
+    const bytes = readFileSync(target), entry = { path: file, sha256: sha256(bytes), byteLength: bytes.length }
+    const files = written.manifest.files.map(known => (known.path === file ? { ...known, ...entry } : known))
+    if (!files.some(known => known.path === file)) files.push({ ...entry, role: 'config', mediaType: 'application/json' })
+    const manifest = { ...written.manifest, files }
+    return { dir, objects, manifest: { ...manifest, bundleDigest: reviewBundleDigest(manifest) } }
+  }
+  throws(() => splitPaper({ dir: written.directory, objects, manifest: { ...written.manifest, schemaVersion: 'web-import-review-bundle-v2' } }), refused(/老格式/u))
+  throws(() => splitPaper({ dir: written.directory, objects, manifest: { ...written.manifest, removedFiles: [] } }), refused(/removedFiles/u))
+  throws(() => splitPaper(reseal('file', 'notes.json', () => ({ x: 1 }))), refused(/没有登记文件 notes\.json/u))
+  throws(() => splitPaper(reseal('field', SUMMARIES, value => { value.note = 'x' })), refused(/没有登记字段 .*note/u))
+  throws(() => splitPaper(reseal('order', SUMMARIES, value => { value.groups.reverse() })), refused(/次序不是规则排出来的次序/u))
+})
