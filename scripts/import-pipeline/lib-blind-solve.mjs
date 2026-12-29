@@ -9,14 +9,15 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from '
 import path from 'node:path'
 import { digestJson } from '../../shared/paper-canonical/stable.mjs'
 import { answerKeyAccepts } from './lib-answer-key-comparison.mjs'
+import { FAMILIES, WRITING, otherPlace, placeOfPointer } from './lib-blind-solve-places.mjs'
 import { flat, typographic } from './lib-blind-solve-text.mjs'
+import { printedTexts } from './lib-printed-edit.mjs'
 import { UNREADABLE_WHAT, addReports, earlierTexts, groupOfQuote, settleEntries, UNREADABLE_VERDICTS, unreadableCounts, unreadableProblems } from './lib-unreadable.mjs'
 
 export const BLIND_SOLVE_SCHEMA = 'blind-solve-v1'
 export const BLIND_SOLVE_FILE = 'signals/blind-solve.json'
 export const UNREADABLE_FILE = 'unreadable.json'
 const REQUEST_SCHEMA = 'solve-request-v1'
-const FAMILIES = new Set(['reading', 'seven-choices', 'cloze', 'grammar-fill'])
 export const VERDICTS = Object.freeze({
   transcription_error: '我们录错了题面或答案',
   official_suspect: '官方答案可疑',
@@ -339,49 +340,10 @@ function rekey(groups, attempts, decisions) {
   return moved
 }
 
-// The writing passages: nobody answers them here, but their summary writer reports print errors too.
-const WRITING = new Set(['application-writing', 'continuation-writing'])
 const wordsIn = value => Array.isArray(value) ? value.flatMap(wordsIn)
   : value && typeof value === 'object' ? (value.kind === 'text' ? [value.text] : Object.values(value).flatMap(wordsIn)) : []
 const plainGroups = groups => groups.map(({ groupId, family, blocks }) => ({ groupId, asked: { section: family, text: blocks.map(block => wordsIn(block).join('')).join('\n'), questions: [] } }))
 export const writingGroups = materialization => plainGroups(materialization.groups.filter(({ family }) => WRITING.has(family)))
-
-// Where the text review keeps a place of the list, and back. What nobody answers or summarises (a model
-// essay, a title) is its own place, `target:` and its pointer.
-const atPointer = (value, pointer) => pointer.split('/').slice(1).reduce((node, key) => node?.[key], value)
-const otherPlace = (materialization, groupId) => ({ groupId, asked: { section: /officialModelAnswer$/u.test(groupId) ? '范文' : '其他文字', text: atPointer(materialization, groupId.slice('target:'.length)) ?? '', questions: [] } })
-export function placeOfPointer(materialization, pointer) {
-  const { groups, listening } = materialization, parts = pointer.split('/').slice(1).map(part => /^\d+$/u.test(part) ? Number(part) : part)
-  const inQuestion = (question, prefix, rest) => rest[0] === 'stem' ? `${prefix}${question.canonicalNumber}`
-    : rest[0] === 'options' ? `${prefix}${question.canonicalNumber}.${question.options[rest[1]].label}` : null
-  if (parts[0] === 'listening' && parts[1] === 'transcript') return { groupId: listening.transcript[parts[2]].segmentId, at: null }
-  if (parts[0] === 'listening' && parts[1] === 'questions') {
-    const question = listening.questions[parts[2]], at = inQuestion(question, 'L', parts.slice(3))
-    const segment = listening.transcript?.find(({ questionNumbers }) => questionNumbers.includes(question.canonicalNumber))
-    if (at && segment) return { groupId: segment.segmentId, at }
-  }
-  const group = parts[0] === 'groups' ? groups[parts[1]] : null
-  if (group && (FAMILIES.has(group.family) || WRITING.has(group.family))) {
-    if (parts[2] === 'blocks') return { groupId: group.groupId, at: null }
-    if (parts[2] === 'optionBank') return { groupId: group.groupId, at: `Q${group.questions[0].canonicalNumber}.${group.optionBank[parts[3]].label}` }
-    const at = parts[2] === 'questions' && inQuestion(group.questions[parts[3]], 'Q', parts.slice(4))
-    if (at) return { groupId: group.groupId, at }
-  }
-  return { groupId: `target:${pointer}`, at: null }
-}
-// Pointers the text review reads for a place of the list: the first must hold the wording, `also` may repeat it.
-export function pointersOfPlace(materialization, pointers, { groupId, at }) {
-  if (groupId.startsWith('target:')) return { pointers: [groupId.slice('target:'.length)], also: [] }
-  const bank = value => value?.replace(/^Q\d+(?=\.)/u, '')
-  const seven = materialization.groups.some(group => group.groupId === groupId && group.family === 'seven-choices')
-  const here = pointers.filter(pointer => {
-    const place = placeOfPointer(materialization, pointer)
-    return place.groupId === groupId && ((place.at ?? 'text') === (at ?? 'text') || (seven && /\/optionBank\//u.test(pointer) && bank(place.at) === bank(at)))
-  })
-  const index = materialization.groups.findIndex(group => group.groupId === groupId)
-  const repeats = index === -1 || (at ?? 'text') !== 'text' ? [] : pointers.filter(pointer => new RegExp(`^/groups/${index}/(?:writingTask/(?:material|starters|givenSkeleton)/|questions/\\d+/prompt$)`, 'u').test(pointer))
-  return { pointers: here, also: repeats }
-}
 
 // A group whose text changed only by corrections on the list keeps its attempts: undoing them must give
 // back exactly the text that was answered (BUB-754).
@@ -418,8 +380,8 @@ export function summaryTextProof(materialization, entries = []) {
 // needed next: { type: 'solve', round, request, answers } | { type: 'classify', file, rows } |
 // { type: 'transcription', rows } | { type: 'owner', rows } | null when everything is settled.
 // `unreadable` is the list of print errors reported on the way, each with its state; null when nobody was asked.
-// `writingReports` are those of the summary writers: [{ reader, reports }].
-export function advanceBlindSolve({ dir, resultFile, materialization, effective = materialization, images, writingReports = [], proofReports = [] }) {
+// `writingReports` are those of the summary writers: [{ reader, reports }]; `review` is the paper's text review.
+export function advanceBlindSolve({ dir, resultFile, materialization, effective = materialization, images, writingReports = [], proofReports = [], review = null }) {
   const groups = blindSolveGroups(materialization, { images })
   const attemptsFile = path.join(dir, 'attempts.json')
   const attempts = existsSync(attemptsFile) ? readJson(attemptsFile) : { first: {}, second: {} }
@@ -478,7 +440,8 @@ export function advanceBlindSolve({ dir, resultFile, materialization, effective 
   if (entries) {
     const everyAttempt = Object.values(attempts).flatMap(round => Object.values(round).flat())
     const quotesOf = ({ asked }) => everyAttempt.filter(({ id }) => asked.questions.some(question => question.id === id))
-    unreadable = settleEntries(entries, { groups: [...groups, ...writing, ...entries.filter(({ groupId }) => groupId.startsWith('target:')).map(({ groupId }) => otherPlace(materialization, groupId))], quotesOf })
+    unreadable = settleEntries(entries, { groups: [...groups, ...writing, ...entries.filter(({ groupId }) => groupId.startsWith('target:')).map(({ groupId }) => otherPlace(materialization, groupId))], quotesOf,
+      printed: { materialization, texts: printedTexts(materialization, review) } })
     writeJson(unreadableFile, { verdicts: UNREADABLE_VERDICTS, entries: unreadable })
     if (keepThroughCorrections(groups, attempts, decisions, unreadable, quotesOf)) {
       writeJson(attemptsFile, attempts)

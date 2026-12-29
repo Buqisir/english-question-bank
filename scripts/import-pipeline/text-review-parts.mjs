@@ -20,7 +20,8 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { editSpans, findEdit } from './lib-unreadable.mjs'
+import { pointersOfPlace } from './lib-blind-solve-places.mjs'
+import { findAnchor, repeatsOf } from './lib-printed-edit.mjs'
 import { MARK_POLICIES } from './lib-text-repair.mjs'
 import { crossesSourceEmphasis, loadSpellingSourceEmphasis, markEditClearOfEmphasis } from './spelling-source-emphasis.mjs'
 import { isSourceMarkCorrection, isSpellingTokenCorrection, TEXT_REVIEW_POLICY_V5 } from '../../server/paper-import/spellingReview.mjs'
@@ -309,26 +310,25 @@ function auto(requestPath) {
     .flatMap((name) => (readJson(path.join(flagsDir, name)).flags || []).map((flag) => ({ ...flag, file: name })))
   const problems = []
   const holdFile = option('--hold'), held = []
-  const applied = new Map(request.report.targets.map((target) => [target.jsonPointer, { corrections: [], notRecorded: [], notes: [], reasons: [] }]))
+  const applied = new Map(request.report.targets.map((target) => [target.jsonPointer, { corrections: [], listed: [], notRecorded: [], notes: [], reasons: [] }]))
   const byPointer = new Map(request.report.targets.map(({ jsonPointer, before }) => [jsonPointer, before]))
   const mapping = []
-  const ignoredAnswerFlags = []
+  const ignoredAnswerFlags = [], missedList = []
   for (const flag of flags) {
     const label = `${flag.file} “${flag.quote}”`
     const uncertain = flag.decision === 'uncertain'
     if (flag.list) {
-      const main = findEdit(flag.pointers.map(pointer => [pointer, byPointer.get(pointer) ?? '']), flag)
-      // The same words kept a second time: a writing task's material, or the given word of a blank.
-      const given = /[(（]$/u.test(flag.pre) && /^[)）]/u.test(flag.post)
-      const repeats = flag.also.map(pointer => !pointer.endsWith('/prompt') ? editSpans(byPointer.get(pointer) ?? '', flag).map(([start, end]) => ({ pointer, start, end }))
-        : given && byPointer.get(pointer) === flag.quote ? [{ pointer, start: 0, end: flag.quote.length }] : []).filter(found => found.length === 1).flat()
-      if (main.length !== 1) { problems.push(`${label}: 清单 ${flag.list} 的改动在原文里找到 ${main.length} 处，要正好 1 处；now 和 fixed 前后多带几个词`); continue }
-      for (const { pointer, start, end } of [...main, ...repeats]) {
-        const slot = applied.get(pointer)
-        slot.corrections.push({ start, before: byPointer.get(pointer).slice(start, end), after: flag.after, category: flag.category, certainty: 'unambiguous', reason: flag.reason, ...(flag.ownerRef ? { ownerRef: flag.ownerRef } : {}) })
-        slot.reasons.push(flag.reason)
+      const { anchor } = flag, printedOf = pointer => byPointer.get(pointer)
+      const { pointers, also } = pointersOfPlace(request.materialization, [...byPointer.keys()], flag)
+      const main = findAnchor(anchor, { materialization: request.materialization, printedOf, pointers })
+      // The drafts changed there since: `finish` asks about the entry again, so nothing is lost.
+      if (!main) { missedList.push(`${flag.list}（${anchor.before} → ${anchor.after}）`); continue }
+      const { spots, missed } = repeatsOf(anchor, also, printedOf)
+      missedList.push(...missed.map(pointer => `${flag.list} 在 ${pointer} 的重复处`))
+      for (const { pointer, start } of [main, ...spots]) {
+        applied.get(pointer).listed.push({ start, before: anchor.before, after: anchor.after, category: anchor.category, certainty: 'unambiguous', reason: flag.reason, ...(anchor.ownerRef ? { ownerRef: anchor.ownerRef } : {}) })
       }
-      mapping.push({ flag: label, decision: 'correct', targets: main.map(({ pointer }) => pointer) })
+      mapping.push({ flag: flag.list, decision: 'correct', targets: [main, ...spots].map(({ pointer }) => pointer) })
       continue
     }
     if (typeof flag.quote !== 'string' || !flag.quote.trim()) { problems.push(`${label}: quote is empty`); continue }
@@ -363,10 +363,10 @@ function auto(requestPath) {
     if (!hits.length && /^(?:official-)?answers?-/u.test(String(flag.page ?? ''))) { ignoredAnswerFlags.push(label); continue }
     if (!hits.length) { problems.push(`${label}: not found in any target`); continue }
     const hold = holdFile && !uncertain && ['spelling', 'grammar'].includes(flag.category)
-    const inBody = hits.some(({ target }) => /^\/groups\/\d+\/blocks\//u.test(target.jsonPointer))
+    const inBody = new Set(hits.flatMap(({ target }) => target.jsonPointer.match(/^\/groups\/\d+(?=\/blocks\/)/u)?.[0] ?? []))
     for (const { target, at } of hits) {
       // The second copy of such words follows the first.
-      if (hold && inBody && /^\/groups\/\d+\/(?:writingTask\/(?:material|starters|givenSkeleton)\/|questions\/\d+\/prompt$)/u.test(target.jsonPointer)) continue
+      if (hold && inBody.has(target.jsonPointer.match(/^\/groups\/\d+/u)?.[0]) && /^\/groups\/\d+\/(?:writingTask\/(?:material|starters|givenSkeleton)\/|questions\/\d+\/prompt$)/u.test(target.jsonPointer)) continue
       const index = at.length === 1 ? at[0] : at[(flag.occurrence ?? 0) - 1]
       if (index === undefined) { problems.push(`${label}: occurs ${at.length} times in ${target.jsonPointer}; add a longer "context"`); continue }
       const slot = applied.get(target.jsonPointer)
@@ -385,6 +385,12 @@ function auto(requestPath) {
   const crossingAgentCorrections = []
   const targets = request.report.targets.map((target) => {
     const slot = applied.get(target.jsonPointer)
+    // A change of the list was judged over the reviewed text, so it already holds what it covers;
+    // of two over the same words the later one was judged last.
+    const meets = (left, right) => left.start < right.start + right.before.length && right.start < left.start + left.before.length
+    const listed = [...slot.listed].reverse().sort((left, right) => right.before.length - left.before.length).reduce((kept, edit) => kept.some(other => meets(other, edit)) ? kept : [...kept, edit], [])
+    slot.corrections = [...slot.corrections.filter(edit => !listed.some(other => meets(other, edit))), ...listed]
+    slot.reasons.push(...listed.map(({ reason }) => reason))
     for (const { start: at, end, reason } of joinedLines(target.before, slot.notRecorded)) {
       const span = printedNoteSpan(target.before, target.before.slice(at, end), at, segmentNumber(target.jsonPointer))
       if (!span) { problems.push(`${target.jsonPointer}: “${target.before.slice(at, end)}” is not a printed note: name whole lines, or one whole bracket or mark inside a line`); continue }
@@ -438,6 +444,7 @@ function auto(requestPath) {
       ['punctuation', 'whitespace', 'golden_typography'].includes(correction.category)).length, 0),
     skippedMechanical, crossingAgentCorrections, ignoredAnswerFlags,
     flags: mapping }, null, 2))
+  if (missedList.length) console.error(`⚠ 清单里这几处的底稿变了，这次没改，finish 会再问：${missedList.join('；')}`)
   if (ignoredAnswerFlags.length) console.error(`⚠ 答案页 flag 在可审文字里找不到，已忽略（只告警）：${ignoredAnswerFlags.join('；')}`)
 }
 

@@ -15,7 +15,7 @@ const entries = paperId => readJson(path.join(work(paperId), 'fast/blind-solve/u
 function pageOf(paperId, { page, now }) {
   const drafts = path.join(work(paperId), 'drafts')
   if (page || !existsSync(drafts)) return page ?? '页码自己找'
-  const wanted = flat(now.replace(/__\d+__.*/u, ''))
+  const wanted = now.split(/__\d+__/u).map(flat).sort((left, right) => right.length - left.length)[0]
   return readdirSync(drafts).filter(name => name.endsWith('.json')).find(name => flat(readJson(path.join(drafts, name)).items?.map(({ text }) => text ?? '').join('\n')).includes(wanted))
     ?.replace(/\.json$/u, '') ?? '页码自己找'
 }
@@ -39,7 +39,7 @@ if (command === 'check' && args.length === 2) {
 } else if (command === 'ledger' && args.length === 2) {
   const had = new Set(readFileSync(args[1], 'utf8').split('\n')), list = entries(args[0])
   for (const row of ledgerRows(args[0], list).filter(row => !had.has(row))) console.log(row)
-  const waiting = list.filter(({ state }) => state === 'waiting').length
+  const waiting = waitingFirst(list).length
   if (waiting) console.error(`还有 ${waiting} 处等 Owner，他定了再跑一次`)
 } else {
   console.error('Usage: node scripts/import-pipeline/blind-solve.mjs check <request.json> <answers.json> | waiting <paperId> [...] | ledger <paperId> <台账.tsv>')
