@@ -57,7 +57,8 @@ export function offSyllabusLabel(tables, entry, surface = null) {
 const RANK = { junior: 0, senior: 1, only3100: 2, none: 9 }
 const WORD = /[A-Za-zÀ-ÿ]+(?:[’'][A-Za-z]+)*(?:-[A-Za-zÀ-ÿ]+(?:[’'][A-Za-z]+)*)*/gu
 const HAN = '\\u4e00-\\u9fff'
-const NOTE = new RegExp(`([A-Za-zÀ-ÿ’'-]+)[”"]?\\s*[（(]([^()（）]{0,120}[${HAN}][^()（）]{0,120})[)）]`, 'gu')
+const NOTE_TAIL = `[”"]?\\s*[（(]([^()（）]{0,120}[${HAN}][^()（）]{0,120})[)）]`
+const NOTE = new RegExp(`([A-Za-zÀ-ÿ’'-]+)${NOTE_TAIL}`, 'gu')
 const URL_LIKE = /(?<![\p{L}\p{N}_.])(?:www\.)?[\p{L}\p{N}_@-]+(?:\.[\p{L}\p{N}_-]+)*\.(?:com|org|edu|net|uk)(?![\p{L}\p{N}_])[\p{L}\p{N}_./-]*/gu
 // 语法填空里空后面括号里的提示词（__56__ (engineer)），不是正文。
 const HINT = /_\s*[(（]\s*([A-Za-z][A-Za-z'’ /-]*?)\s*[)）]/gu
@@ -246,6 +247,15 @@ function nameParticles(text, names) {
   return hits.filter(hit => known.has(hit.key)).map(hit => [hit.start, hit.end, 'name', null])
 }
 
+/** 中文注释前面三个词里还有标红标黄的：注释管不管到它，要人判（管到就把词组写进 glossed）。→ [{ start, end }]，start 到 end 是从那个词到注释。 */
+export function noteSpansToJudge(source, tokens) {
+  return [...curly(source).matchAll(NOTE)].flatMap(hit => {
+    const near = tokens.filter(token => token.end <= hit.index).slice(-3)
+    const first = near.find(token => token.colour && !/[.!?;:\n]/u.test(source.slice(token.end, hit.index)))
+    return first ? [{ start: first.start, end: hit.index + hit[0].length }] : []
+  })
+}
+
 /**
  * 一篇的逐词归类。text：各段用换行接起来的正文。judgment：passages.json 里这一篇的例外，没有就是没人核过。
  * lowercased：整份卷里小写出现过的词形（定专名用）。返回 { tokens, reviewed, changed }，start/end 是 text 里的 UTF-16 位置。
@@ -263,9 +273,14 @@ export function classifyPassage(source, { family, judgment = null, lexicon, tabl
   names.push(...nameParticles(text, names))
   for (const hit of text.matchAll(URL_LIKE)) names.push([hit.index, nameEnd(text, hit), 'url', null])
   const notes = new Map()
-  for (const hit of text.matchAll(NOTE)) {
-    const form = wordForm(hit[1])
-    for (const other of [...lexicon.family(form), ...lexicon.family(form.split('-').at(-1)), ...(lexicon.has(form) ? [] : numberForms(form))]) if (!notes.has(other)) notes.set(other, hit[2])
+  const noteWord = (form, note) => {
+    for (const other of [...lexicon.family(form), ...lexicon.family(form.split('-').at(-1)), ...(lexicon.has(form) ? [] : numberForms(form))]) if (!notes.has(other)) notes.set(other, note)
+  }
+  for (const hit of text.matchAll(NOTE)) noteWord(wordForm(hit[1]), hit[2])
+  // 注释管的是一个词组（default mode (默认模式)）：词组里每个词都算有注释。管到哪几个词由人判，词组后面还跟着注释才算。
+  for (const phrase of judgment?.glossed ?? []) {
+    const hit = text.match(new RegExp(`(?<![A-Za-z])${escape(curly(phrase))}${NOTE_TAIL}`, 'u'))
+    if (hit) for (const [word] of curly(phrase).matchAll(WORD)) noteWord(wordForm(word), hit[1])
   }
   for (const form of judgment?.noted ?? []) if (!notes.has(form)) notes.set(form, null)
   // 写明意思的那一句改了，这个词退回待核。

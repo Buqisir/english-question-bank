@@ -77,3 +77,12 @@ test('a passage changed in one sentence asks only about that sentence', () => {
   assert.deepEqual(dropped, ['专名 Zed', '按位置定的 a', '写明意思的 grue'])
   assert.deepEqual(draftPassage({ family: 'reading-a', text, tables, lexicon }).todo.map(({ word }) => word), ['Marvo', 'Rose', 'Hill', 'quoll'], 'nothing judged before: every name is asked')
 })
+
+test('a note after two words asks how far it reaches', () => {
+  const text = 'He was a zibble rose (玫瑰).\nHe saw a zibble. He rose (起身).'
+  const spans = old => draftPassage({ family: 'reading-a', text, old, tables, lexicon }).todo.filter(({ why }) => why === 'note-span').map(({ word }) => word)
+  assert.deepEqual(spans(null), ['zibble rose (玫瑰)'])
+  const old = { names: [], noted: [], asked: [], glossed: ['zibble rose', 'gone rose'], defs: {}, text: 'He was here.' }
+  assert.deepEqual(spans(old), [], 'already judged')
+  assert.deepEqual(draftPassage({ family: 'reading-a', text, old, tables, lexicon }).item.glossed, ['zibble rose'])
+})

@@ -3,7 +3,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { splitSentences } from '../../../shared/paper-selection/segmentation.mjs'
-import { classifyPassage, lowercasedForms, sentenceSha } from '../../../server/paper-dictionary/vocabReport.mjs'
+import { classifyPassage, lowercasedForms, noteSpansToJudge, sentenceSha } from '../../../server/paper-dictionary/vocabReport.mjs'
 
 const HOME = '/mnt/project-files/otter-dictionary/vocab-report/private'
 export const pendingDir = (env = process.env) => env.OTTER_VOCAB_PENDING || path.join(HOME, 'pending')
@@ -38,6 +38,7 @@ export function recordGaps({ paperId, version, gaps, texts = null, local = false
  * 一篇的补判草稿。old 是上次判它的原料（有正文、专名、写明意思的词），没有就是从头判。
  * 字变了的篇只改了几句：旧判断照用，句子没变的词不再问，只列新句子里的人名地名和全库都没归过类的词。
  * → { item: 填好旧判断的原料, todo: [{ word, why, left, right }], dropped: [旧判断里现在找不到的] }
+ * todo 里 why 是 note-span 的，问的是中文注释管到哪几个词。
  */
 export function draftPassage({ family, text, old = null, tables, lexicon, lowercased = lowercasedForms([text]) }) {
   const sentences = source => { let at = 0; return source.split('\n').flatMap(line => { const from = at; at += line.length + 1; return splitSentences(line).map(item => ({ start: from + item.start, end: from + item.end, sha: sentenceSha(item.text) })) }) }
@@ -48,20 +49,27 @@ export function draftPassage({ family, text, old = null, tables, lexicon, lowerc
   const found = part => curly.includes(part.replaceAll("'", '’'))
   const names = (old?.names ?? []).filter(found)
   const asked = (old?.asked ?? []).filter(found)
+  const glossed = (old?.glossed ?? []).filter(found)
   const at = (old?.at ?? []).filter(([, sha]) => now.has(sha))
   const defs = Object.fromEntries(Object.entries(old?.defs ?? {}).filter(([form]) => found(form) || curly.toLowerCase().includes(form)))
   const dropped = [...(old?.names ?? []).filter(name => !names.includes(name)).map(name => `专名 ${name}`), ...(old?.asked ?? []).filter(phrase => !asked.includes(phrase)).map(phrase => `猜词题 ${phrase}`),
     ...(old?.at ?? []).filter(row => !at.includes(row)).map(([surface]) => `按位置定的 ${surface}`), ...Object.keys(old?.defs ?? {}).filter(form => !(form in defs)).map(form => `写明意思的 ${form}`)]
-  const item = { names, noted: old?.noted ?? [], defs, asked, ...(old?.pinyin ? { pinyin: old.pinyin } : {}), ...(at.length ? { at } : {}), text }
+  const item = { names, noted: old?.noted ?? [], ...(glossed.length ? { glossed } : {}), defs, asked, ...(old?.pinyin ? { pinyin: old.pinyin } : {}), ...(at.length ? { at } : {}), text }
   // 给一个对不上的指纹：新出现的句中大写词才会列成待核。
-  const judgment = old ? { textSha: '', names, noted: item.noted, asked, pinyin: item.pinyin, at } : null
+  const judgment = old ? { textSha: '', names, noted: item.noted, glossed, asked, pinyin: item.pinyin, at } : null
   const seen = new Set()
-  const todo = classifyPassage(text, { family, judgment, lexicon, tables, lowercased }).tokens.flatMap(token => {
+  const sentenceAt = at => here.find(({ start, end }) => start <= at && at < end)?.sha
+  const { tokens } = classifyPassage(text, { family, judgment, lexicon, tables, lowercased })
+  const todo = tokens.flatMap(token => {
     const word = text.slice(token.start, token.end)
     if (token.class !== 'pending' || seen.has(word) || token.form in defs) return []
-    if (token.why === 'name-or-word' && same.has(here.find(({ start, end }) => start <= token.start && token.start < end)?.sha)) return []
+    if (token.why === 'name-or-word' && same.has(sentenceAt(token.start))) return []
     seen.add(word)
     return [{ word, why: token.why, left: text.slice(Math.max(0, token.start - 40), token.start), right: text.slice(token.end, token.end + 40) }]
   })
+  // 注释前面还有标红标黄的词：default mode (默认模式) 管两个词，写进 glossed；cognitive neuroscientist (神经科学家) 只管后一个，不写。
+  for (const { start, end } of noteSpansToJudge(text, tokens)) {
+    if (!same.has(sentenceAt(start))) todo.push({ word: text.slice(start, end), why: 'note-span', left: text.slice(Math.max(0, start - 40), start), right: text.slice(end, end + 40) })
+  }
   return { item, todo, dropped }
 }

@@ -50,6 +50,7 @@ for (const [key, item] of Object.entries(raw.passages)) {
     textSha: passageTextSha(item.text),
     ...(item.names.length ? { names: [...new Set(item.names)].sort() } : {}),
     ...(item.noted.length ? { noted: item.noted } : {}),
+    ...(item.glossed?.length ? { glossed: item.glossed } : {}),
     ...(Object.keys(defined).length ? { defined } : {}),
     ...(item.asked.length ? { asked: item.asked } : {}),
     ...(item.pinyin ? { pinyin: item.pinyin } : {}),

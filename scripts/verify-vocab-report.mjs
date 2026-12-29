@@ -124,7 +124,7 @@ try {
     console.log(`ok 「超纲」标签和报告一致：${formal.length + extra.length} 个词条，没归类的 ${unjudged.formal + unjudged.extra} 个`)
   }
   assert.deepEqual(Object.keys(files.passages).sort(), ['passages', 'schema'])
-  const FIELDS = new Set(['textSha', 'names', 'noted', 'defined', 'asked', 'pinyin', 'at'])
+  const FIELDS = new Set(['textSha', 'names', 'noted', 'glossed', 'defined', 'asked', 'pinyin', 'at'])
   const short = (text, words) => text.length <= 80 && text.trim().split(/\s+/u).length <= words
   for (const [key, item] of Object.entries(files.passages.passages)) {
     assert(/^paper-[a-z0-9-]+:[a-z-]+$/u.test(key) && reportFamilyOf(key) && Object.keys(item).every(field => FIELDS.has(field)), key)
@@ -132,6 +132,7 @@ try {
     for (const name of item.names ?? []) assert(short(name, 12), `${key} 的专名太长，像句子：${name}`)
     for (const form of [...item.noted ?? [], ...item.pinyin ?? [], ...Object.keys(item.defined ?? {})]) assert(/^[a-zà-ÿ’-]+$/u.test(form), `${key} ${form}`)
     for (const phrase of item.asked ?? []) assert(short(phrase, 6), `${key} 猜词题只记考的词：${phrase}`)
+    for (const phrase of item.glossed ?? []) assert(short(phrase, 6) && /[\s-]/u.test(phrase), `${key} 注释管到的词组：${phrase}`)
     for (const value of Object.values(item.defined ?? {})) assert(SHA.test(value), `${key} 的定义句只存摘要`)
     for (const [surface, sentence, nth, cls] of item.at ?? []) assert(short(surface, 1) && SHA.test(sentence) && Number.isInteger(nth) && (cls === 'excluded' || VOCAB_CLASSES.includes(cls)), key)
   }
@@ -255,6 +256,14 @@ try {
     const words = new Map([...['scale', 'scales', 'scaling', 'shell'].map(form => [form, ['only-3100']]), ['small-scale', ['only-3100', 'scale']], ['shellfish', ['only-3100', 'shell + fish']], ['shellscale', ['only-3100', 'shell + scale']]])
     const { tokens } = classifyPassage('Scaling scales small-scale shellfish shell shellscale.', { family: 'reading-c', judgment: null, lexicon: late, tables: { ...smallTables, words } })
     assert.deepEqual(tokens.map(token => `${token.kin}/${token.colour}`), ['scale', 'scale', 'scale', 'shell', 'shell', 'shellscale'].map(head => `${head}/yellow`))
+  }
+  {
+    // 注释管一个词组时，词组里的词都算有注释；没判过管到哪，只算紧挨着的那个；正文里没有这条注释了就不算。
+    const note = 'The frob vendor (小贩) was on a frob.'
+    const judged = { textSha: passageTextSha(note), glossed: ['frob vendor'] }
+    assert.deepEqual(run(note, { textSha: passageTextSha(note) }).of('frob'), ['off/off/red', 'off/off/red'])
+    assert.deepEqual([run(note, judged).of('frob'), run(note, judged).of('vendor')], [['explained/noted', 'explained/noted'], ['senior/only-3100-noted']])
+    assert.deepEqual(run(note.replace(' (小贩)', ''), judged).of('frob'), ['off/off/red', 'off/off/red'])
   }
   assert.deepEqual(reviewed.of('zibble'), ['excluded/asked'], '猜词题考的词不算超纲')
   assert.deepEqual(reviewed.of('frob'), ['off/off/red'])
