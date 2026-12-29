@@ -443,7 +443,7 @@ function auto(requestPath) {
       ['punctuation', 'whitespace', 'golden_typography'].includes(correction.category)).length, 0),
     skippedMechanical, crossingAgentCorrections, ignoredAnswerFlags,
     flags: mapping }, null, 2))
-  if (missedList.length) console.error(`⚠ 清单里这几处的底稿变了，这次没改，finish 会再问：${missedList.join('；')}`)
+  if (missedList.length) console.error(`⚠ 清单里这几处没对上，这次没改。底稿变了的 finish 会再问；写着「重复处」的自己核对：${missedList.join('；')}`)
   if (ignoredAnswerFlags.length) console.error(`⚠ 答案页 flag 在可审文字里找不到，已忽略（只告警）：${ignoredAnswerFlags.join('；')}`)
 }
 

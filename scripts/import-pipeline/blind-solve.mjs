@@ -41,8 +41,8 @@ if (command === 'check' && args.length === 2) {
   const { lines, changed } = ledgerLines(ledgerRows(args[0], list), readFileSync(args[1], 'utf8'))
   for (const line of lines) console.log(line)
   if (changed.length) console.error(`台账里这几行处理变了，改原来那行：\n${changed.join('\n')}`)
-  const open = list.filter(({ state }) => ['open', 'to_fix', 'to_undo'].includes(state)).length
-  if (open) console.error(`还有 ${open} 处没处理完，先跑 finish`)
+  const open = list.filter(({ state, verdict }) => ['open', 'to_fix', 'to_undo'].includes(state) || (state === 'waiting' && verdict !== 'source_misprint')).length
+  if (open) console.error(`还有 ${open} 处没处理完或刚改了归类，先跑 finish 再导一次`)
   const waiting = waitingFirst(list).length
   if (waiting) console.error(`还有 ${waiting} 处等 Owner，他定了再跑一次`)
 } else {
