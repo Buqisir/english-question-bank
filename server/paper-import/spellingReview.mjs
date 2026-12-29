@@ -34,12 +34,16 @@ export function isSourceMarkCorrection(before, after) {
     && before.length > 0 && before !== after && before.length <= 40 && after.length <= 40
     && !/[\r\n\u2028\u2029]/u.test(before + after) && !/ {2}/u.test(after)
     && before.replace(/[^\p{L}\p{N}]/gu, '') === after.replace(/[^\p{L}\p{N}]/gu, '')
-    && /[A-Za-z]/u.test(before)
+    && (/[A-Za-z]/u.test(before) || after === closeSignGaps(before))
     // Blanks and bracketed labels are never touched; numeric values are also
     // rechecked on the whole corrected target in applySpellingReview.
-    && !/[_()[\]（）]/u.test(before + after)
+    && (!/[_()[\]（）]/u.test(before + after) || isBracketSpace(before, after))
     && sameNumbers(before, after)
 }
+
+// The one change beside a bracket: the space an English word lacks before it, 「Reality(AR)」 (BUB-679).
+const isBracketSpace = (before, after) => !/_/u.test(before)
+  && after === before.replace(/(?<=[A-Za-z]{2}[,.!?]?)\((?=[A-Za-z0-9])/gu, ' (')
 
 // A closing bracket misread after the printed name that signs a letter (原卷 Li Hua，识别成 Li Hua)) is the only
 // bracket a mark fix may take away (BUB-655): the whole line is that name, and it opens its paragraph,
@@ -69,13 +73,20 @@ const splitsWord = (text, { start, before }) => [start, start + before.length]
 
 const MONTH_DAY_YEAR = /\b((?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sept?(?:ember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\.? \d{1,2}), ?(\d{4})(?!\d)/gu
 
+const CLOCK_GAP = /(?<![\d:.,$£€¥+−±-])([01]?\d|2[0-3]) ?: ?([0-5]\d)(?![:.,]?\d)/gu
+const CLOCK_RANGE_GAP = /(?<![\d:.,$£€¥+−±-])([01]?\d|2[0-3]) ?: ?([0-5]\d)( ?[-–—] ?)([01]?\d|2[0-3]) ?: ?([0-5]\d)(?![:.,]?\d)/gu
+// 「$ 60」, 「20 %」 and 「8: 10-16: 00」 closed up: the value is the same (BUB-679).
+const closeSignGaps = text => text.replace(/(?<=[$£€¥]) +(?=\d)|(?<=\d) +(?=%)/gu, '')
+  .replace(CLOCK_RANGE_GAP, '$1:$2$3$4:$5').replace(CLOCK_GAP, '$1:$2')
+
 function sameNumbers(before, after) {
   // Only an English month-day date may gain a space after its comma (June 1,1989).
   const dates = (text) => text.replace(MONTH_DAY_YEAR, '$1,$2')
   const numbers = (text) => JSON.stringify(dates(text).match(/[-+−±$£€¥]?\d+(?:[.,:]\d+)*(?:%|°[CF]?)?/gu) ?? [])
   // A clock time may lose the spaces around its colon (8 : 30); sealed reviews keep the plain comparison.
-  const times = (text) => text.replace(/(?<![\d:.,$£€¥+−±-])([01]?\d|2[0-3]) ?: ?([0-5]\d)(?![:.,]?\d)/gu, '$1:$2')
+  const times = (text) => text.replace(CLOCK_GAP, '$1:$2')
   return numbers(before) === numbers(after) || numbers(times(before)) === numbers(times(after))
+    || numbers(closeSignGaps(before)) === numbers(closeSignGaps(after))
 }
 
 export const SPELLING_REVIEW_INSTRUCTIONS = `Review every supplied text target in its full group context against the immutable source.
@@ -178,12 +189,17 @@ const branches = new Set(['blocks', 'content', 'rows', 'cells', 'columns', 'ques
   'options', 'optionBank', 'writingTask', 'givenSkeleton', 'transcript'])
 const stringArrays = new Set(['material', 'starters'])
 
-export function enumerateSpellingTargets(materialization) {
+// A price, a time or a share with a stray space is worth a look even with no word beside it: the option 「$ 60.」 (BUB-679).
+const SIGN_GAP = /[$£€¥] +\d|\d +%|\d(?: +: *|: +)\d/u
+const hasWord = text => /[A-Za-z]{2}/.test(text)
+
+// `signGaps: false` lists what reviews sealed before 2026-12-29 cover.
+export function enumerateSpellingTargets(materialization, { signGaps = true } = {}) {
   const targets = []
   const correctionIds = new Set(materialization.groups?.filter(group => group.family === 'error-correction')
     .flatMap(group => group.questions?.map(question => question.questionId) ?? []))
   function add(text, jsonPointer, sourceLocator) {
-    if (typeof text === 'string' && /[A-Za-z]{2}/.test(text)) {
+    if (typeof text === 'string' && (hasWord(text) || signGaps && SIGN_GAP.test(text))) {
       targets.push({ jsonPointer, before: text, sourceLocator: sourceLocator ?? null })
     }
   }
@@ -213,6 +229,14 @@ export function enumerateSpellingTargets(materialization) {
   answers(materialization.answers ?? [], '/answers')
   walk(materialization.listening, '/listening')
   return targets
+}
+
+/** An older sealed review takes in the wordless prices and times it does not list yet, undecided nowhere: they read as printed. */
+export function coverSignGaps(review, materialization) {
+  const known = new Map(review.targets.map(target => [target.jsonPointer, target]))
+  const targets = enumerateSpellingTargets(materialization)
+  if (targets.length === review.targets.length) return review
+  return { ...review, targets: targets.map(target => known.get(target.jsonPointer) ?? { ...target, decision: 'unchanged', note: '', corrections: [] }) }
 }
 
 export function prepareSpellingReview(materializationBytes, policy = SPELLING_REVIEW_POLICY) {
@@ -661,7 +685,8 @@ export function applySpellingReview(materializationBytes, reportBytes, listening
     return match && original.groups?.[Number(match[1])]?.family === 'error-correction'
       || answer && correctionIds.has(original.answers?.[Number(answer[1])]?.questionId)
   })) fail('error-correction source text is immutable')
-  const targets = enumerateSpellingTargets(original)
+  let targets = enumerateSpellingTargets(original)
+  if (report.targets?.length !== targets.length) targets = enumerateSpellingTargets(original, { signGaps: false })
   const reportKeys = ['schemaVersion', 'materializationSha256', 'reviewedBy', 'reviewedAt', 'targets']
   const hasInsertions = Object.hasOwn(report, 'listeningInsertions')
   const hasEdits = Object.hasOwn(report, 'listeningEdits')

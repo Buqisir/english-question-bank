@@ -194,6 +194,9 @@ test('classifyFindings routes rules and textFindingFixed matches edits by excerp
   const changes = [{ oldText: 'So two by two,I read library books', edits: [{ start: 10, before: 'two,I', after: 'two, I' }] }]
   equal(textFindingFixed(plan.text[0], changes), true)
   equal(textFindingFixed({ excerpt: 'somewhere else entirely' }, changes), false)
+  // A short option answers for itself only, not for the same price or share inside a sentence.
+  const short = (oldText, excerpt) => textFindingFixed({ excerpt }, [{ oldText, edits: [{ start: 0, before: oldText }] }])
+  deepStrictEqual([short('$ 60.', '$ 60.'), short('$ 60.', 'A. $ 60.'), short('$ 60.', 'The ticket costs $ 60. You can'), short('35 %', 'rose by 135 % last')], [true, true, false, false])
 })
 
 test('optionsPointer finds reading and listening questions by printed number', () => {

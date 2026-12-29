@@ -111,6 +111,26 @@ test('a sentence the paper itself breaks into two paragraphs is joined only with
   equal(words(after), words(printed))
 })
 
+test('spaces beside a sign close up and a bracket gets its space, in an option without a word and in a review sealed before those were listed', async () => {
+  const lines = { 'Alpha.': '$ 60.', 'Bravo.': '9: 00-17: 10.', 'Delta.': '35 %.', 'It works in rain and sun alike.': 'It works in Augmented Reality(AR) for boys/ girls.' }
+  const questions = questionPages().map(page => page.map(line => (typeof line === 'string' ? line.replace(/^([A-D]\. )?(.*)$/u, (whole, label, text) => (page[0] === 'Synthetic repair paper' || !label) && lines[text] ? `${label ?? ''}${lines[text]}` : whole) : line)))
+  const signs = await shop.seal('signs', capturePaper({ questions }))
+  const review = signs.read(REVIEW)
+  const options = review.targets.filter(({ before }) => !/[A-Za-z]{2}/u.test(before))
+  equal(options.length, 3, '没有单词的价钱、时间选项要进审查名单')
+  const findings = [word('$ 60.', '$ 60.', '$60.'), word('9: 00-17: 10.', '9: 00-17: 10.', '9:00-17:10.'), { ruleId: 'T3.space-before-percent', excerpt: '35 %.' },
+    { ruleId: 'T3.no-space-before-bracket', excerpt: 'in Augmented Reality(AR) for' }, { ruleId: 'T3.uneven-slash', excerpt: 'for boys/ girls.' }]
+  const check = async sealed => {
+    const { result, after } = await shop.repair(sealed, findings)
+    deepStrictEqual([result.fixed.length, result.skipped], [5, []], JSON.stringify(result))
+    const loaded = buildLocalReviewProjection(after.directory).materialization
+    deepStrictEqual(loaded.groups[0].questions[0].options.map(({ text }) => text), ['$60.', '9:00-17:10.', 'Charlie', '35%.'])
+    match(JSON.stringify(loaded.groups), /Augmented Reality \(AR\) for boys\/girls\./u)
+  }
+  await check(signs)
+  await check(await shop.seal('signs-before', capturePaper({ questions }), { wordlessTargets: false }))
+})
+
 test('the printed essay changes: the copy in the writing lecture changes with it', async () => {
   const { changed, after } = await shop.repair(paper, [word('share new ideas.', 'new', 'fresh', { jsonPointer: '/groups/7/writingTask/officialModelAnswer' })])
   match(after.materialization.groups[7].writingTask.officialModelAnswer, /share fresh ideas\./u)

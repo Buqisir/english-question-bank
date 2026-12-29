@@ -19,7 +19,7 @@ import { RETAINED_LISTENING_NAVIGATION, listeningReviewSubject, validateListenin
 import { SOURCE_REFERENCES_FILE, parseSourceReferencesBytes, sourceReferenceFigures } from '../../server/paper-import/sourceReferences.mjs'
 import { isDetachedSourceReferenceRaster, sourceReferenceFigurePath } from '../../server/paper-import/sourceReferenceImages.mjs'
 import { ANSWER_CORRECTIONS_FILE, validateAnswerCorrections } from '../../server/paper-import/answerCorrections.mjs'
-import { applySpellingReview } from '../../server/paper-import/spellingReview.mjs'
+import { applySpellingReview, coverSignGaps } from '../../server/paper-import/spellingReview.mjs'
 import { PAPER_PAGINATION_PLAN_FILE_NAME } from '../../server/paper-import/paginationPlan.mjs'
 import { LISTENING_STAGED_ANALYSIS_FILE_NAME, mergeListeningSentenceAnalysis, sentencesFollowAlignment } from '../../server/paper-import-ai/analyzeListening.mjs'
 import { alignReviewedListeningSentences } from './listening-sentence-align.mjs'
@@ -212,7 +212,8 @@ export function textFindingFixed(finding, changes) {
   if (!excerpt) return false
   return changes.some(change => change.edits.some(edit => {
     const near = normalize(change.oldText.slice(Math.max(0, edit.start - 4), edit.start + edit.before.length + 4))
-    return near.length >= 6 && excerpt.includes(near)
+    // 「$ 60.」 is too short to be looked for inside a longer excerpt: the excerpt is that option and nothing else.
+    return near.length >= 6 ? excerpt.includes(near) : near === normalize(change.oldText) && excerpt.replace(/^[A-G][.．]/u, '') === near
   }))
 }
 
@@ -573,7 +574,12 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
   }
 
   // 2. Text: golden typography and marks, plus option end punctuation.
-  const review = readJson(path.join(bundle, REVIEW_FILE))
+  const sealedReview = readJson(path.join(bundle, REVIEW_FILE))
+  // The option 「$ 60.」 is no target of an older review. It joins only for a finding about it.
+  const covered = coverSignGaps(sealedReview, materialization)
+  const added = covered === sealedReview ? [] : covered.targets.filter(({ jsonPointer }) => !sealedReview.targets.some(target => target.jsonPointer === jsonPointer))
+  const review = added.some(({ before }) => [...plan.text.map(({ excerpt }) => excerpt), ...plan.spelling.map(({ detail }) => detail?.context)].some(said => typeof said === 'string' && normalize(said).includes(normalize(before)) || before.includes(said)))
+    ? covered : sealedReview
   const extra = new Map()
   for (const finding of plan.options) {
     const prefix = optionsPointer(materialization, findingQuestionNo(finding), findingQuestionId(finding))

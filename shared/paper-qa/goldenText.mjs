@@ -52,15 +52,22 @@ const TIME_START = String.raw`(?<![\d:.,$£€¥+−±-]|\d ?: )`
 const TIME_END = String.raw`(?! ?: ?\d|[.,]?\d)`
 const AFTER_WORD = String.raw`[0-5]\d${TIME_END}`
 const WITH_HALF_DAY = String.raw`(?:00|1[3-9]|[2-5]\d) ?(?:[ap]\.?m\b|o['’]clock\b)`
-/** The whole time, with the word that says it is one. */
-export const SPACED_CLOCK_TIME = new RegExp(`${TIME_WORD}${HOUR}${COLON}${AFTER_WORD}|${TIME_START}${HOUR}${COLON}${WITH_HALF_DAY}`, 'giu')
 // Hours of opening, 「8: 10-16: 00」: two times and a dash are not a score, even with no a.m. or p.m.
 const MINUTES = String.raw`[0-5]\d(?!\d)`
-const CLOCK = `${HOUR} ?: ?[0-5]\\d`
+const CLOCK = `${HOUR} ?: ?${MINUTES}`
 const DASH = ' ?[-–—] ?'
+/** The whole time, or both of a range, with the word that says it is one. */
+export const SPACED_CLOCK_TIME = new RegExp(`(?:${TIME_WORD})?${TIME_START}${CLOCK}${DASH}${CLOCK}|${TIME_WORD}${HOUR}${COLON}${AFTER_WORD}|${TIME_START}${HOUR}${COLON}${WITH_HALF_DAY}`, 'giu')
 /** Its colon and the spaces only. */
 const SPACED_CLOCK_COLON = new RegExp(`(?<=${TIME_WORD}${HOUR})${COLON}(?=${AFTER_WORD})|(?<=${TIME_START}${HOUR})${COLON}(?=${WITH_HALF_DAY})`
   + `|(?<=${TIME_START}${HOUR})${COLON}(?=${MINUTES}${DASH}${CLOCK})|(?<=${CLOCK}${DASH}${HOUR})${COLON}(?=${MINUTES})`, 'giu')
+// 「the Song Dynasty(960—1279)」. Optional letters (「actor(s)」, 「model(l)ing」, 「child(ren)」) stay joined.
+export const BRACKET_WITHOUT_SPACE = new RegExp(`(?<=[${LATIN}]{3}[,.!?]?)\\((?!(?:es|ed|ing|al|ly|ren|men|\\d{1,2}|Q\\d+)\\))(?=[${LATIN}0-9][^()]*[${LATIN}0-9+%₀-₉)][^()]*\\)(?![${LATIN}]))`, 'gu')
+const SPACE_AFTER_CURRENCY = /(?<=[$£€¥]) +(?=\d)/gu
+const SPACE_BEFORE_PERCENT = /(?<=\d) +(?=%)/gu
+// 「his/ her」. A slash with a space on both sides (a line of verse, two long phrases) is left alone,
+// and so is the slash that closes a phonetic, 「/ˈhæpi/ adj.」, 「/ˈaɪs kriːm/ noun」.
+const UNEVEN_SLASH = /(?<=[A-Za-z]{2})(?<!\/\S*|\/[^/\n]*[\u0250-\u02ff][^/\n]*)(?:\/ | \/)(?=[A-Za-z]{2})/gu
 
 // Each rule: id, level, pattern (global), message; optional `rendered` (only valid on text as
 // it is rendered: the renderer normalizes full-width gloss brackets, so raw data would misfire).
@@ -109,9 +116,7 @@ const TEXT_RULES = [
     message: '标点和后面的前引号之间缺空格，例如「he said,“Yes」' },
   { id: 'T3.space-inside-quotes', level: 'fail', pattern: new RegExp(`(?<=“) (?=[${LATIN}])|(?<=[${LATIN}][,.!?]) (?=”)`, 'gu'),
     message: '引号内侧多空格，例如「“Sold. ”」' },
-  { id: 'T3.no-space-before-bracket', level: 'fail',
-    // 「the Song Dynasty(960—1279)」. Optional letters (「actor(s)」, 「model(l)ing」, 「child(ren)」) stay joined.
-    pattern: new RegExp(`(?<=[${LATIN}]{3}[,.!?]?)\\((?!(?:es|ed|ing|al|ly|ren|men|\\d{1,2}|Q\\d+)\\))(?=[${LATIN}0-9][^()]*[${LATIN}0-9+%₀-₉)][^()]*\\)(?![${LATIN}]))`, 'gu'),
+  { id: 'T3.no-space-before-bracket', level: 'fail', pattern: BRACKET_WITHOUT_SPACE,
     message: '英文括号前缺空格，例如「large language model(LLM)」' },
   { id: 'T3.doubled-stop', level: 'fail',
     // 「5 p.m..」, 「so..」, 「questions,.」. Three dots or more are an ellipsis.
@@ -148,13 +153,11 @@ const TEXT_RULES = [
     message: '选项字母后缺空格，例如「A.Students’」' },
   { id: 'T3.time-colon-spacing', level: 'fail', pattern: SPACED_CLOCK_COLON,
     message: '时间冒号两侧多空格，例如「8 : 30」' },
-  { id: 'T3.space-after-currency', level: 'fail', pattern: /(?<=[$£€¥]) +(?=\d)/gu,
+  { id: 'T3.space-after-currency', level: 'fail', pattern: SPACE_AFTER_CURRENCY,
     message: '货币符号和数字之间多了空格，例如「$ 300」' },
-  { id: 'T3.space-before-percent', level: 'fail', pattern: /(?<=\d) +(?=%)/gu,
+  { id: 'T3.space-before-percent', level: 'fail', pattern: SPACE_BEFORE_PERCENT,
     message: '数字和 % 之间多了空格，例如「20 % off」' },
-  // 「his/ her」. A slash with a space on both sides (a line of verse, two long phrases) is left alone,
-  // and so is the slash that closes a phonetic, 「/ˈhæpi/ adj.」, 「/ˈaɪs kriːm/ noun」.
-  { id: 'T3.uneven-slash', level: 'fail', pattern: /(?<=[A-Za-z]{2})(?<!\/\S*|\/[^/\n]*[\u0250-\u02ff][^/\n]*)(?:\/ | \/)(?=[A-Za-z]{2})/gu,
+  { id: 'T3.uneven-slash', level: 'fail', pattern: UNEVEN_SLASH,
     message: '斜杠一边多了空格，例如「his/ her」' },
   { id: 'T3.no-space-after-percent', level: 'fail', pattern: new RegExp(`%(?=[${LATIN}])`, 'gu'),
     message: '% 后缺空格' },
