@@ -4,6 +4,11 @@ import { reviewMediaCandidateFileName, reviewMediaFileName } from '../../server/
 import { CONFIRMATION, MATERIALIZATION, OCR_EVIDENCE, isObject, keptRule, pageName, readPointer, refuse } from './pages.mjs'
 
 const mark = recipe => `〔现算 ${recipe}〕`
+const byRecipe = computed => {
+  const places = new Map()
+  for (const [pointer, recipe] of Object.entries(computed)) places.set(recipe, [...places.get(recipe) ?? [], pointer])
+  return places
+}
 const hexOf = digest => digest.replace(/^sha256:/u, '')
 
 /** Every file name the page itself gives; a kept file nobody names is refused. */
@@ -61,14 +66,15 @@ export function sealKeptFile(file, rule, bytes, current) {
     else kept.push(name)
   }
   for (const { pointer, hex } of digestPlaces(value, hexes)) {
-    if (!computed[pointer] && rule.records?.[pointer] !== recipeOf.get(hex)) refuse(`${file} 的 ${pointer} 跟着整卷变，归属表没有登记`)
+    if (!computed[pointer] && ![rule.records?.[pointer]].flat().includes(recipeOf.get(hex))) refuse(`${file} 的 ${pointer} 跟着整卷变，归属表没有登记`)
   }
   let text = bytes.toString('utf8')
-  for (const [pointer, recipe] of Object.entries(computed)) {
+  for (const [recipe, places] of byRecipe(computed)) {
     const written = JSON.stringify(current[recipe])
     if (text.includes(mark(recipe))) refuse(`${file} 里已有记号 ${mark(recipe)}`)
-    if (text.split(written).length !== 2) refuse(`${file} 的 ${pointer} 在文件里不止一处，换不准`)
-    text = text.replace(written, JSON.stringify(mark(recipe)))
+    // As many as the fields named above, or one of them would be a place nobody looked at.
+    if (text.split(written).length !== places.length + 1) refuse(`${file} 的 ${places.join('、')} 和文件里写的处数对不上，换不准`)
+    text = text.replaceAll(written, () => JSON.stringify(mark(recipe)))
   }
   return { bytes: Object.keys(computed).length ? Buffer.from(text) : bytes, ...(Object.keys(computed).length ? { computed } : {}), ...(kept.length ? { kept } : {}) }
 }
@@ -93,9 +99,9 @@ export function unsealKeptFile(entry, rule, bytes, compute) {
   }
   if (!computed.length) return bytes
   let text = bytes.toString('utf8')
-  for (const [, recipe] of computed) {
-    if (text.split(mark(recipe)).length !== 2) refuse(`${entry.path} 的记号 ${mark(recipe)} 应当恰好一处`)
-    text = text.replace(mark(recipe), () => compute(recipe))
+  for (const [recipe, places] of byRecipe(entry.computed)) {
+    if (text.split(mark(recipe)).length !== places.length + 1) refuse(`${entry.path} 的记号 ${mark(recipe)} 应当恰好 ${places.length} 处`)
+    text = text.replaceAll(mark(recipe), () => compute(recipe))
   }
   return Buffer.from(text)
 }

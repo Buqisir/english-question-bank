@@ -9,7 +9,7 @@ import * as table from './ownership-table.mjs'
 import { SINGLE_PAGES, parseExact, requireForm, tidyCatalog, tidyPage } from './forms.mjs'
 import { checkKeptFile, unsealKeptFile } from './kept-files.mjs'
 import {
-  CATALOG_VERSION, CONFIRMATION, MANIFEST, MATERIALIZATION, OCR_EVIDENCE, OCR_REPORT, PAGE_VERSION, PRODUCTS, REFERENCES, SPELLING,
+  CATALOG_VERSION, CONFIRMATION, LISTENING_REVIEW, MANIFEST, MATERIALIZATION, OCR_EVIDENCE, OCR_REPORT, PAGE_VERSION, PRODUCTS, REFERENCES, SPELLING,
   absoluteElement, addPositions, checkCorrections, checkGroups, checkIds, groupWithTask, isObject, makeModel, orderList,
   pageId, pageName, readStyle, refuse, same, tableOf, unseal, writeStyle,
 } from './pages.mjs'
@@ -53,12 +53,12 @@ export function readPages(catalog, objects, supplied = null) {
     if (entry.kind !== 'group' && entry.key !== entry.kind) refuse(`${pageName(id)} 的 key 写成了 ${entry.key}`)
     if (pages.has(id)) refuse(`${pageName(id)} 有两页`)
     const page = parseExact(objects.get(entry, pageName(id)), pageName(id))
-    onlyKeys(page, ['schemaVersion', 'paperId', 'kind', 'key', 'fields', 'files'], ['groupOrder', 'joinOrder'], pageName(id))
+    onlyKeys(page, ['schemaVersion', 'paperId', 'kind', 'key', 'fields', 'files'], ['groupOrder', 'listOrder'], pageName(id))
     if (page.schemaVersion !== PAGE_VERSION) refuse(`${pageName(id)} 的页格式版本不对`)
     if (page.paperId !== catalog.paperId) refuse(`${pageName(id)} 是 ${page.paperId} 的页`)
     if (page.kind !== entry.kind || page.key !== entry.key) refuse(`目录说是 ${pageName(id)}，内容却是 ${pageName(pageId(page.kind, page.key))}`)
     if (Object.hasOwn(page, 'groupOrder') !== (page.kind === 'cover')) refuse(`题组次序只在卷面页，${pageName(id)} 不对`)
-    if (page.joinOrder && (page.kind !== 'cover' || !isObject(page.joinOrder) || !Object.values(page.joinOrder).every(Array.isArray) || !Object.keys(page.joinOrder).length)) refuse(`合段次序只在卷面页，${pageName(id)} 不对`)
+    if (page.listOrder && (page.kind !== 'cover' || !isObject(page.listOrder) || !Object.values(page.listOrder).every(Array.isArray) || !Object.keys(page.listOrder).length)) refuse(`清单次序只在卷面页，${pageName(id)} 不对`)
     requireForm(page, tidyPage, pageName(id))
     pages.set(id, page)
     used.add(entry.sha256)
@@ -97,7 +97,7 @@ export class Assembler {
     })
     this.model = makeModel(catalog.paperId, groups, new Map(order.map(groupId => [groupId, groupElement(groupId, '/answers') ?? []])))
     this.model.references = order.flatMap(groupId => pages.get(pageId('group', groupId)).fields[REFERENCES]?.['/groups'] ?? [])
-    this.model.joinOrder = pages.get('cover').joinOrder ?? {}
+    this.model.listOrder = pages.get('cover').listOrder ?? {}
     this.made = {}
     this.uncounted = new Set(Object.keys(catalog.counts))
   }
@@ -160,8 +160,8 @@ export class Assembler {
   checkAllUsed() {
     const left = [...this.unused].map(entry => entry.split('\n')).find(([, file]) => file !== PRODUCTS && file !== MANIFEST)
     if (left) refuse(`${pageName(left[0])} 有没人用的内容 ${left[1]} ${left[2]}`)
-    const loose = Object.keys(this.model.joinOrder).find(where => !this.model.joinRanks[where])
-    if (loose) refuse(`卷面页列了没有的合段次序 ${loose}`)
+    const loose = Object.keys(this.model.listOrder).find(where => !this.model.orderUsed.has(where))
+    if (loose) refuse(`卷面页列了没有的清单次序 ${loose}`)
     const [extra] = this.uncounted
     if (extra) refuse(`目录数了没有的 ${extra}`)
   }
@@ -218,7 +218,14 @@ export function bindPaper({ catalogBytes, objects, out, supplied = null, mint = 
   }
   try {
     const state = new Map()
-    const recompute = new Recompute({ dir: work, paperId: catalog.paperId, files: [...listed.keys()], authority, ensure })
+    const recompute = new Recompute({ dir: work, paperId: catalog.paperId, files: [...listed.keys()], authority, ensure, beforeLoading })
+    // An added sentence has to lie in a reviewed occurrence, so the loader opens the listening review; but the review names
+    // the Candidate, which the sentence changes. The loader gets the parts it compares, and the whole file replaces them later.
+    function beforeLoading() {
+      if (!assembler.made[SPELLING]?.listeningInsertions?.length || state.get(LISTENING_REVIEW) === 'done') return
+      const parts = pages.get('listening').fields[LISTENING_REVIEW] ?? refuse('补过听力原文，却没有听力复核')
+      write(LISTENING_REVIEW, JSON.stringify({ subject: parts['/subject'], groups: parts['/groups'] }))
+    }
     function ensure(file) {
       if (state.get(file) === 'done') return
       if (state.get(file) === 'busy') refuse(`${file} 的现算字段绕回了自己`)

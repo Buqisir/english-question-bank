@@ -17,7 +17,8 @@ import { mintCatalog, openPage, withPage } from './edit.mjs'
 import { JSON_FILES, MANIFEST_FIELDS, RECIPES, SPLIT_RULES, parseFields } from './ownership-table.mjs'
 import { tidyCatalog, tidyPage } from './forms.mjs'
 import { checkKeptFile, sealKeptFile, unsealKeptFile } from './kept-files.mjs'
-import { keptRule, makeModel, seal, unseal } from './pages.mjs'
+import { checkIds, keptRule, listOwner, makeModel, orderList, ownOrder, seal, tableOf, unseal } from './pages.mjs'
+import { Recompute } from './recompute.mjs'
 import { splitPaper } from './split.mjs'
 import { ObjectStore } from './store.mjs'
 
@@ -86,18 +87,18 @@ test('joins that are not in joinId order come back as they were: the cover page 
   const cover = paper => openPage({ catalog: paper.catalog, objects, id: 'cover' })
   const byId = await make('joins-by-id', [inC, inD])
   deepStrictEqual(byId.ids, ['join:reading-c:1', 'join:reading-d:1'])
-  ok(!('joinOrder' in cover(byId)))
+  ok(!('listOrder' in cover(byId)))
   const other = await make('joins-as-found', [inD, inC])
   deepStrictEqual(other.ids, [...byId.ids].reverse())
-  deepStrictEqual(cover(other).joinOrder, { [where]: other.ids })
+  deepStrictEqual(cover(other).listOrder, { [where]: other.ids })
   const [first, second] = other.ids
-  const list = (paper, joinOrder, message) => refusesMinted(paper, ['cover'], page => { page.joinOrder = joinOrder }, message)
+  const list = (paper, listOrder, message) => refusesMinted(paper, ['cover'], page => { page.listOrder = listOrder }, message)
   for (const ids of [[first], [first, second, 'join:more:1'], [first, second, second], [first, 'join:more:1']]) list(other, { [where]: ids }, /不是同一批/u)
   list(other, { [where]: [second, first] }, /不该再列一遍/u)
   list(byId, { [where]: byId.ids }, /不该再列一遍/u)
-  list(byId, { 'x.json/joins': [second, first] }, /没有的合段次序/u)
-  list(byId, {}, /合段次序/u)
-  refusesMinted(byId, ['source'], page => { page.joinOrder = { [where]: other.ids } }, /合段次序只在卷面页/u)
+  list(byId, { 'x.json/joins': [second, first] }, /没有的清单次序/u)
+  list(byId, {}, /清单次序/u)
+  refusesMinted(byId, ['source'], page => { page.listOrder = { [where]: other.ids } }, /清单次序只在卷面页/u)
   // A join that is gone, or in another place on its page, does not pass because the cover page lists it.
   const id = group(other.catalog, 'reading-c')
   refusesMinted(other, [id], page => { delete page.fields[JOINS] }, /不是同一批/u, { [`${JOINS} /joins`]: 1 })
@@ -109,6 +110,87 @@ test('question numbers go up inside a 题组 only: a paper may start again at 1 
   throws(() => made([21, 22], [2, 1]), refused(/题号没有递增/u))
   throws(() => made([21, 21]), refused(/题号没有递增/u))
   throws(() => made([21, 22], [22, 23]), refused(/同时在两个题组里/u))
+})
+
+test('a picture belongs to the 题组 that shows it, wherever it stands there; one that nobody shows is refused', () => {
+  const figure = (blockId, mediaId) => ({ kind: 'figure', blockId, mediaId })
+  const cell = content => ({ kind: 'table', blockId: 'block:table', rows: [{ rowId: 'r', cells: [{ cellId: 'c', content }] }] })
+  const model = makeModel('paper-x', [
+    { groupId: 'g0', blocks: [figure('block:a', 'media:block'), cell([{ kind: 'text', text: 'x' }, { kind: 'media_ref', mediaId: 'media:cell', alt: '' }])], questions: [] },
+    { groupId: 'g1', blocks: [{ kind: 'framed_columns', blockId: 'block:frame', columns: [{ columnId: 'left', blocks: [{ kind: 'table', blockId: 'block:inner', rows: [] }] }] }],
+      questions: [{ questionId: 'q1', canonicalNumber: 1, options: [{ label: 'A', figure: { mediaId: 'media:option' } }], stemFigures: [figure('block:stem', 'media:stem')] }] },
+  ], new Map())
+  for (const [mediaId, owner] of [['media:block', 'g0'], ['media:cell', 'g0'], ['media:option', 'g1'], ['media:stem', 'g1']]) {
+    equal(listOwner(model, 'by-media', { mediaId }), `group ${owner}`)
+    equal(listOwner(model, 'by-visual-target', { visualId: 'v', targetId: mediaId }), `group ${owner}`)
+  }
+  for (const targetId of ['g1', 'block:inner', 'block:stem']) equal(listOwner(model, 'by-visual-target', { visualId: 'v', targetId }), 'group g1')
+  throws(() => listOwner(model, 'by-media', { mediaId: 'media:lost' }), refused(/归哪个题组判定不了/u))
+  // The pictures of the options may be written after all the others; the cover page then says so, and only then.
+  const entries = ['media:option', 'media:stem'].map(mediaId => ({ element: { mediaId }, page: 'group g1' })), first = { element: { mediaId: 'media:block' }, page: 'group g0' }
+  const all = [first, ...entries], list = [entries[0], first, entries[1]].map(({ element }) => element), where = 'x.json/media'
+  equal(ownOrder(model, 'by-media', all, all.map(({ element }) => element)), null)
+  const listed = ownOrder(model, 'by-media', all, list)
+  deepStrictEqual(listed, list.map(({ mediaId }) => mediaId))
+  deepStrictEqual(orderList({ ...model, listOrder: { [where]: listed } }, 'by-media', all, where), list)
+  const bad = (ids, message) => throws(() => orderList({ ...model, listOrder: { [where]: ids } }, 'by-media', all, where), refused(message))
+  bad(all.map(({ element }) => element.mediaId), /不该再列一遍/u)
+  bad(listed.slice(1), /不是同一批/u)
+  bad([listed[0], listed[0], listed[1]], /不是同一批/u)
+  bad([listed[2], listed[1], listed[0]], /里的次序不是规定的次序/u)
+  equal(ownOrder(model, 'by-group', [], []), null)
+})
+
+test('an id that names no 题组 belongs to the page that has it; one that names another 题组 does not', () => {
+  const block = blockId => ({ kind: 'paragraph', blockId, content: [] })
+  const model = makeModel('paper-x', [
+    { groupId: 'group:paper-x:reading-a', slotId: 'reading.a', blocks: [block('block:paper-x:question-source-1:item-57')], questions: [{ questionId: 'question:paper-x:21', canonicalNumber: 21 }] },
+    { groupId: 'group:paper-x:writing-short-error-correction', slotId: 'writing.error', blocks: [block('block:paper-x:reading.a:p1')], questions: [{ questionId: 'question:paper-x:error-correction:1', canonicalNumber: 1 }] },
+    { groupId: 'group:paper-x:grammar-fill', slotId: 'grammar', blocks: [], questions: [] },
+  ], new Map())
+  const [reading, error, grammar] = model.order.map(groupId => `group ${groupId}`)
+  const check = (id, value) => checkIds(model, id, { 'x.json': { '/x': value } })
+  for (const [id, ...values] of [
+    [reading, 'block:paper-x:reading.a:text-table-1', 'block:paper-x:question-source-1:item-57', 'question:paper-x:21'],
+    [error, 'question:paper-x:error-correction:1', 'question:paper-x:1'], [grammar, 'text:paper-x:grammar:source'],
+  ]) for (const value of values) check(id, value)
+  for (const [id, ...values] of [
+    // The last one is a block of the page itself, but its id says that it came from 阅读 A.
+    [error, 'question:paper-x:21', 'block:paper-x:question-source-1:item-57', 'text:paper-x:grammar:source', 'block:paper-x:reading.a:p1'],
+    [reading, 'question:paper-x:error-correction:1', 'block:paper-x:question-source-1:item-58'], ['cover', 'block:paper-x:question-source-1:item-57'],
+  ]) for (const value of values) throws(() => check(id, value), refused(/不属于本页的号/u), `${id} ${value}`)
+  const hears = (transcript, value) => checkIds(model, 'listening', { [MATERIAL]: { '/listening': { transcript: [{ segmentId: transcript }] } }, 'x.json': { '/x': value } })
+  hears('paper-x:2', 'paper-x:2')
+  throws(() => hears('paper-x:2', 'paper-x:3'), refused(/不属于本页的号/u))
+  throws(() => hears('paper-x:21', 'paper-x:21'), refused(/不属于本页的号/u))
+})
+
+test('the box text that the prompt settles is there before the Candidate is compiled', () => {
+  const givens = 'writing-givens-review-v1.json', files = [...written.manifest.files.map(({ path: file }) => file), givens], dir = outside()
+  cpSync(written.directory, dir, { recursive: true })
+  const values = new Recompute({ dir, paperId: written.manifest.paperId, files, ensure: file => { if (file === givens) writeFileSync(path.join(dir, file), '{}') } })
+  throws(() => values.candidate(), { code: 'WRITING_GIVENS_REVIEW_INVALID' })
+})
+
+test('a paper with added listening sentences is loaded with its listening review beside it, or not at all', () => {
+  const { catalog, manifest } = written, where = '/listeningInsertions', added = [{ segmentId: 'listening-text-1', text: 'Yes.' }]
+  const inserted = edit => {
+    const draft = change(written, ['listening'], page => { (page.fields[SPELLING] ??= {})[where] = added; edit?.(page.fields) })
+    return { ...draft, files: draft.files.map(file => (file.path === SPELLING ? { ...file, keys: { ...file.keys, '': [...file.keys[''], where.slice(1)] } } : file)) }
+  }
+  ok(manifest.files.some(({ path: file }) => file === SPELLING) && catalog.files.every(({ path: file }) => file !== 'listening-review-v1.json'))
+  throws(() => bind(inserted()), refused(/补过听力原文，却没有听力复核/u))
+  // With a review the loader goes on, and it is the import that finds this paper without a recording.
+  throws(() => bind(inserted(fields => { fields['listening-review-v1.json'] = { '/subject': {}, '/groups': [] } })), refused(/missing listening insertion evidence/u))
+})
+
+test('what a field is made of is registered too: a new one inside it is refused by name', () => {
+  const at = where => where.split('/').slice(1).reduce((node, key) => (key === '*' ? node.items : node.fields.get(key)), tableOf(MATERIAL).root)
+  const stack = ['a', { row: ['b', 'c'], framed: true }, { card: ['d', { fan: 'd', part: 'e' }], shape: 'rounded' }]
+  const figure = at('/media/*/figureBlock/stack'), store = value => seal(figure, value, 'stack', () => {}, () => false)
+  deepStrictEqual(store(stack), stack)
+  equal(store('whole'), 'whole')
+  throws(() => store([{ card: [{ card: ['a'] }] }]), refused(/归属表没有登记字段 stack\/0\/card\/0\/card/u))
 })
 
 test('one edit replaces one page, and the same sealed paper always gives the same pages', () => {
@@ -205,7 +287,7 @@ test('cut evidence says for each digest whether it follows the paper, and the bi
 
 test('a record that is simply gone is noticed, and an edit that takes one away has to say so', () => {
   // Lists that stay whole on one page are counted too.
-  for (const [file, home, field] of [['listening-recording-check-v1.json', 'listening', 'segments'], [REFERENCES, 'cover', 'writingRoleDeclarations']]) {
+  for (const [file, home, field] of [['listening-recording-check-v1.json', 'listening', 'segments'], [REFERENCES, 'cover', 'writingRoleDeclarations'], [REFERENCES, 'cover', 'figureExclusions']]) {
     const pages = new Map(['listening', 'cover', 'source', 'layout'].map(kind => [kind, { kind, key: kind, files: [], groupOrder: [], fields: kind === home ? { [file]: { [`/${field}`]: [field === 'segments' ? { segmentId: 'one' } : { reason: 'only one' }] } } : {} }]))
     const make = number => new Assembler({ paperId: 'paper-x', fields: {}, counts: { [`${file} /${field}`]: number } }, pages).make(file, { '': [field] }, () => null)
     equal(make(1)[field].length, 1)
@@ -326,7 +408,7 @@ test('splitting refuses an old format, an unknown file or field, and an order th
     const manifest = { ...written.manifest, files }
     return { dir, objects, manifest: { ...manifest, bundleDigest: reviewBundleDigest(manifest) } }
   }
-  throws(() => splitPaper({ dir: written.directory, objects, manifest: { ...written.manifest, schemaVersion: 'web-import-review-bundle-v2' } }), refused(/老格式/u))
+  throws(() => splitPaper({ dir: written.directory, objects, manifest: { ...written.manifest, schemaVersion: 'web-import-review-bundle-v2' } }), refused(/schemaVersion 是 web-import-review-bundle-v2/u))
   throws(() => splitPaper({ dir: written.directory, objects, manifest: { ...written.manifest, removedFiles: [] } }), refused(/removedFiles/u))
   throws(() => splitPaper(reseal('file', 'notes.json', () => ({ x: 1 }))), refused(/没有登记文件 notes\.json/u))
   throws(() => splitPaper(reseal('field', SUMMARIES, value => { value.note = 'x' })), refused(/没有登记字段 .*note/u))
