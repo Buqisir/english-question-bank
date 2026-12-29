@@ -203,7 +203,7 @@ export async function writePaper(directory, captured, { lectures = true, recordi
   const essay = sourceEssays(directory, loaded).printed[loaded.materialization.groups.find(group => group.slotId === 'writing.application').groupId]
   if (essay) write('analysis-application.json', { ...read(path.join(directory, 'analysis-application.json')), officialModelAnswer: essay })
   if (recording) reviewRecording(directory, { loaded, candidate: imported.candidate }, recording)
-  if (!lectures || recording) for (const name of readdirSync(directory).filter(file => file.startsWith('analysis-') && !(recording && file === 'analysis-listening.json'))) rmSync(path.join(directory, name))
+  if (!lectures || recording) for (const name of readdirSync(directory).filter(file => file.startsWith('analysis-') && !(recording && (file === 'analysis-listening.json' || recording.lectures)))) rmSync(path.join(directory, name))
   usePublicPaperFixtureProfile({ reviewRoot: directory, projection: { ...binding, paperId: PAPER_ID } }, { preservePublicAnalyses: true })
 }
 

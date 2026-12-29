@@ -1,7 +1,7 @@
 // Listening in the other repair commands (repair-commands-whole.test.mjs): the script, the lecture, an answer, and the record
 // of the clips after a repair elsewhere on the paper. The recording is made of tones; what was heard in it is written down beforehand.
 import { deepStrictEqual, equal, match } from 'node:assert/strict'
-import { writeFileSync } from 'node:fs'
+import { mkdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import test, { after as afterAll, before } from 'node:test'
 import { commandDesk } from '../../test-fixtures/paper-import/repair-whole-v1/commands.mjs'
@@ -55,6 +55,17 @@ test('repair-listening-transcript: a misheard word is put right; the lecture, it
   const [sentence] = after.read(LECTURE).materials[TEXT].sentences
   deepStrictEqual([sentence.en, sentence.zh], ['Travelers often buy warm bread near the station.', paper.read(LECTURE).materials[TEXT].sentences[0].zh])
   deepStrictEqual(after.read(LISTENING).groups, paper.read(LISTENING).groups)
+})
+
+test('repair-listening-transcript: another lecture brought along with --analysis-dir is taken as it is, and counts as changed on purpose', async () => {
+  const other = 'analysis-application.json'
+  const written = await shop.seal('written', capturePaper({ questions: questionPages({ listening: true }), answers: answerPages({ listening: true }) }), { recording: { lectures: true } })
+  const seat = desk.on(written, 'repair-listening-transcript'), directory = path.join(path.dirname(seat.file('lecture.json', '')), 'lectures')
+  mkdirSync(directory)
+  const lecture = JSON.parse(JSON.stringify(written.read(LECTURE)).replaceAll('worm bread', 'warm bread'))
+  writeFileSync(path.join(directory, other), `${JSON.stringify(written.read(other))}\n\n`)
+  await seat.run(...dryRun(seat, edits(), recordingCheckFile(written.directory, PAPER_ID, [TEXT])), '--analysis', seat.file('lecture.json', lecture), '--analysis-dir', directory)
+  equal(seat.left(seat.work).changed.includes(other), true)
 })
 
 test('repair-listening-transcript: a paper whose answer pages hold no essay keeps the second reader’s word for it', async () => {
