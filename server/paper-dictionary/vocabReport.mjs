@@ -318,18 +318,24 @@ export function classifyPassage(source, { family, judgment = null, lexicon, tabl
     if (rank === RANK.only3100) {
       if (is('listed-derived')) return { class: 'senior', why: 'only-3100-derived', base: row[1] }
       if (notes.has(word)) return { class: 'senior', why: 'only-3100-noted', note: notes.get(word) }
-      if (is('only-3100')) return { class: 'senior', why: 'only-3100', ...(row[1] ? { base: row[1] } : {}), colour: 'yellow' }
+      if (is('only-3100')) return { class: 'senior', why: 'only-3100', ...(row[1] ? { base: row[1] } : {}), kin: lateHead(word, row[1]), colour: 'yellow' }
       return { class: 'pending', why: 'unjudged' }
     }
     if (defined.has(word)) return sentenceShas.some(item => item.sha === defined.get(word)) ? { class: 'explained', why: 'defined' } : { class: 'pending', why: 'definition-changed' }
     if (notes.has(word)) return { class: 'explained', why: 'noted', note: notes.get(word) }
     if (is('derived')) return { class: 'derived', why: 'judged', base: row[1] }
-    if (is('only-3100')) return { class: 'senior', why: 'only-3100', base: row[1], colour: 'yellow' }
+    if (is('only-3100')) return { class: 'senior', why: 'only-3100', base: row[1], kin: lateHead(word, row[1]), colour: 'yellow' }
     if (is('off')) return guess ? { class: 'excluded', why: 'asked' } : { class: 'off', why: 'off', colour: 'red', ...(row[1] ? { kin: row[1] } : {}) }
     const base = lexicon.derivedFrom(word)
     if (base) return { class: 'derived', why: 'entry', base: base.join(' + ') }
     // 句子中间大写、词典里没有的不自动算专名：9 份模拟卷里 391 处定错 10 处（Labor-minded、AI-generated），超过 1%，由人看。
     return { class: 'pending', why: 'unjudged' }
+  }
+  // 标黄的词是因为哪个 3100 词：变形归词头（scaling、scales 是 scale），派生、合成归它的来源（small-scale 也是 scale）；来源里 3100 词不止一个的，自己算一个。
+  const lateHead = (word, base) => {
+    const from = base?.split(' + ') ?? [word]
+    const late = from.length > 1 ? from.filter(part => lexicon.best(part) === RANK.only3100) : from
+    return late.length === 1 ? lexicon.headwordAt(late[0], RANK.only3100) : word
   }
   const isNumber = word => NUMBERS.has(word) || words.get(word)?.[0] === 'number'
   for (const hit of text.matchAll(WORD)) {

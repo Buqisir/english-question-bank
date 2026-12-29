@@ -73,7 +73,7 @@ export function wordHref({ paperId, version }: { paperId: string; version: strin
   return `?${params}`
 }
 
-export type ReportItem = { key: string; word: string; href: string; /** 同一家的别的写法（只有超纲词并成一家） */ more: { word: string; href: string }[]; base?: string; here?: string; taught?: string; quote?: [string, string]; places: string[]; /** 出现几处 */ spots: number }
+export type ReportItem = { key: string; word: string; href: string; /** 同一家的别的写法（超纲词和只在 3100 的词并成一家） */ more: { word: string; href: string }[]; base?: string; here?: string; taught?: string; quote?: [string, string]; places: string[]; /** 出现几处 */ spots: number }
 export type ReportSection = { key: 'off' | 'late' | 'senses' | 'asked' | 'explained' | 'derived'; label: string; count: number; items: ReportItem[] }
 
 const SECTIONS: { key: ReportSection['key']; label: string }[] = [
@@ -91,7 +91,7 @@ function sectionOf(token: VocabReportPassage['tokens'][number]): ReportSection['
   return token.class === 'derived' || token.class === 'explained' ? token.class : null
 }
 
-/** 按类列词，次序照卷面；同一个词只列一次，跳到第一处；超纲词同一家的并成一条（和 stat.offWords 一样数）。count：熟词生义数处，其余数词。没核完的篇不列标色词（和卷面标色一致）。 */
+/** 按类列词，次序照卷面；同一个词只列一次，跳到第一处；超纲词、只在 3100 的词同一家的并成一条（和 stat.offWords、卷面显色一样数）。count：熟词生义数处，其余数词。没核完的篇不列标色词（和卷面标色一致）。 */
 export function reportSections(paper: { paperId: string; version: string | null }, passages: readonly VocabReportPassage[]): ReportSection[] {
   const found = new Map(SECTIONS.map(({ key }) => [key, new Map<string, ReportItem>()]))
   let senseSpots = 0
@@ -102,7 +102,7 @@ export function reportSections(paper: { paperId: string; version: string | null 
     else {
       known.spots += 1
       const { word, href } = make()
-      if (section === 'off' && word !== known.word && !known.more.some(form => form.word === word)) known.more.push({ word, href })
+      if ((section === 'off' || section === 'late') && word !== known.word && !known.more.some(form => form.word === word)) known.more.push({ word, href })
       if (!known.places.includes(place)) known.places.push(place)
     }
   }
@@ -112,7 +112,7 @@ export function reportSections(paper: { paperId: string; version: string | null 
       const section = sectionOf(token)
       if (!section || (token.colour && passage.status !== 'ready')) continue
       const word = token.word.toLowerCase()
-      add(section, section === 'off' ? token.kin ?? word : word, place, () => ({ word, base: token.base, href: wordHref(paper, passage, token) }))
+      add(section, token.colour ? token.kin ?? word : word, place, () => ({ word, base: token.base, href: wordHref(paper, passage, token) }))
     }
     for (const sense of passage.senses) {
       senseSpots += 1

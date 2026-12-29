@@ -249,6 +249,13 @@ try {
   assert.deepEqual(reviewed.of('restoration'), ['derived/entry'])
   assert.deepEqual(reviewed.of('kiosk'), ['senior/only-3100-noted'], '只在 3100、本篇有注释的不标黄')
   assert.deepEqual(reviewed.of('vendor'), ['senior/only-3100/yellow'])
+  {
+    // 只在 3100 的词按让它标黄的那个 3100 词算一家：变形归词头，派生、合成归来源；来源里不止一个 3100 词的自己算一个。
+    const late = vocabLexicon([entry('scale', { lists: ['3100'], forms: ['scales', 'scaling'] }), entry('shell', { lists: ['3100'], forms: ['shells'] }), entry('fish')])
+    const words = new Map([...['scale', 'scales', 'scaling', 'shell'].map(form => [form, ['only-3100']]), ['small-scale', ['only-3100', 'scale']], ['shellfish', ['only-3100', 'shell + fish']], ['shellscale', ['only-3100', 'shell + scale']]])
+    const { tokens } = classifyPassage('Scaling scales small-scale shellfish shell shellscale.', { family: 'reading-c', judgment: null, lexicon: late, tables: { ...smallTables, words } })
+    assert.deepEqual(tokens.map(token => `${token.kin}/${token.colour}`), ['scale', 'scale', 'scale', 'shell', 'shell', 'shellscale'].map(head => `${head}/yellow`))
+  }
   assert.deepEqual(reviewed.of('zibble'), ['excluded/asked'], '猜词题考的词不算超纲')
   assert.deepEqual(reviewed.of('frob'), ['off/off/red'])
   assert.deepEqual(reviewed.of('quoll'), ['pending/unjudged'])

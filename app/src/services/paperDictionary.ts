@@ -484,7 +484,7 @@ export type VocabReportPassage = {
   status: VocabReportStatus
   stat: VocabReportStat
   blocks: { paragraphId: string }[]
-  tokens: (VocabReportSpot & { class: VocabReportClass | 'excluded'; why: string; base?: string; /** 超纲词是哪一家的（家里的头一个词）。 */ kin?: string; colour?: 'red' | 'yellow'; asked?: boolean })[]
+  tokens: (VocabReportSpot & { class: VocabReportClass | 'excluded'; why: string; base?: string; /** 是哪一家的：超纲词是家里的头一个词；只在 3100 的是让它标黄的那个 3100 词（scaling、small-scale 都是 scale）。 */ kin?: string; colour?: 'red' | 'yellow'; asked?: boolean })[]
   senses: (VocabReportSpot & { senseId: string; by: string; here: string | null; taught: string | null; quote?: [string, string] })[]
   /** 每道阅读题四个选项各几个词。 */
   questions?: { number: number | null; lengths: number[] }[]

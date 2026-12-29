@@ -40,10 +40,9 @@ function senseLine({ by, taught }: VocabReportPassage['senses'][number]): string
   return taught ? `熟词生义，常用的意思是「${taught}」` : '熟词生义'
 }
 
-/** 哪些算同一个词：超纲词同一家的算一个（和服务器的 stat.offWords 一样数），只在 3100 的只并单复数。 */
-export function vocabWordKey({ colour, kin, word }: Pick<VocabReportPassage['tokens'][number], 'colour' | 'kin' | 'word'>): string {
-  const form = word.toLowerCase()
-  return colour === 'red' ? kin ?? form : form.replace(/(?<=[^s])s$/u, '')
+/** 哪些算同一个词：接口给了是哪一家（kin）就按家算，超纲和只在 3100 的一样；报告页也这样并（vocabReportModel.ts）。 */
+export function vocabWordKey({ kin, word }: Pick<VocabReportPassage['tokens'][number], 'kin' | 'word'>): string {
+  return kin ?? word.toLowerCase()
 }
 
 export function vocabMarksOf(report: PaperVocabReport, source: PaperSelectionSourceView): VocabMark[] {
