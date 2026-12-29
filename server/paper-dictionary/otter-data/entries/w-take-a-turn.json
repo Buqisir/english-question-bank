@@ -39,6 +39,31 @@
         "a",
         "turn"
       ]
+    ],
+    "modifiers": "turn",
+    "contexts": [
+      {
+        "notInside": [
+          "the",
+          "this",
+          "that",
+          "right",
+          "left",
+          "wrong",
+          "correct",
+          "my",
+          "your",
+          "his",
+          "her",
+          "their",
+          "our",
+          "its",
+          "next",
+          "first",
+          "second",
+          "u"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -52,7 +77,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-29",
   "headword": "take a turn",
   "senses": [
     {

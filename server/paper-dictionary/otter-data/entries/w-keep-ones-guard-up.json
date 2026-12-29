@@ -1,0 +1,90 @@
+{
+  "entryId": "w:keep-ones-guard-up",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "keep",
+      {
+        "slot": "one's"
+      },
+      "guard",
+      "up"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "keep",
+        {
+          "slot": "one's"
+        },
+        "guard",
+        "up"
+      ],
+      [
+        "keeps",
+        {
+          "slot": "one's"
+        },
+        "guard",
+        "up"
+      ],
+      [
+        "kept",
+        {
+          "slot": "one's"
+        },
+        "guard",
+        "up"
+      ],
+      [
+        "keeping",
+        {
+          "slot": "one's"
+        },
+        "guard",
+        "up"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-29",
+  "headword": "keep one's guard up",
+  "senses": [
+    {
+      "senseId": "w:keep-ones-guard-up#s1",
+      "pos": "短语",
+      "glossZh": "保持警惕；时刻提防",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

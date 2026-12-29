@@ -71,6 +71,23 @@
       {
         "is": [
           "not"
+        ],
+        "notAfter": [
+          "sure",
+          "certain",
+          "clear",
+          "know",
+          "remember",
+          "say",
+          "tell",
+          "understand",
+          "what",
+          "how",
+          "why",
+          "when",
+          "where",
+          "who",
+          "which"
         ]
       },
       {

@@ -64,7 +64,7 @@
     }
   ],
   "version": 2,
-  "updatedAt": "2026-12-18",
+  "updatedAt": "2026-12-29",
   "headword": "blow sb away",
   "senses": [
     {
@@ -141,6 +141,19 @@
       "senseId": "w:blow-sb-away#s3",
       "pos": "短语",
       "glossZh": "以压倒性优势击败对手",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    },
+    {
+      "senseId": "w:blow-sb-away#s4",
+      "pos": "短语",
+      "glossZh": "吹走；驱散（烦恼等）",
       "origin": "dictionary",
       "folded": true,
       "legacySenseIds": [],

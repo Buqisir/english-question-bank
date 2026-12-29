@@ -1,0 +1,101 @@
+{
+  "entryId": "w:bear-with-sb",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "bear",
+      "with",
+      {
+        "slot": "sb"
+      }
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "bear",
+        "with"
+      ],
+      [
+        "bears",
+        "with"
+      ],
+      [
+        "bearing",
+        "with"
+      ],
+      [
+        "bore",
+        "with"
+      ]
+    ],
+    "contexts": [
+      {
+        "is": [
+          "bear",
+          "bears",
+          "bore",
+          "bearing"
+        ],
+        "after": [
+          "me",
+          "us",
+          "him",
+          "them",
+          "you"
+        ],
+        "notBefore": [
+          "a",
+          "the",
+          "teddy",
+          "polar",
+          "brown",
+          "black",
+          "big",
+          "little",
+          "toy"
+        ]
+      }
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-29",
+  "headword": "bear with sb",
+  "senses": [
+    {
+      "senseId": "w:bear-with-sb#s1",
+      "pos": "短语",
+      "glossZh": "（请人）耐心等一下；容忍",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}
