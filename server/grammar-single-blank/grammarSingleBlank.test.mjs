@@ -642,11 +642,10 @@ test('right after a repair is published, items asked for by id and draft blocks 
 
     let rebuilt = repair(++version)
     assert.equal(draftBlock().offlineCount, 1, 'without the wait the printed block would miss an item')
-    const started = performance.now()
     await waitForGrammarRefresh(store, '/api/my-space/overview', { enabled: true }) // prints no block: does not wait
-    assert.ok(performance.now() - started < 20 && store.isRefreshing())
+    assert.ok(store.isRefreshing(), 'it did not wait for the rebuild')
     await waitForGrammarRefresh(store, '/api/draft-papers/d1/print-pdf', { enabled: false }) // bank off: no block to wait for
-    assert.ok(performance.now() - started < 20 && store.isRefreshing())
+    assert.ok(store.isRefreshing(), 'it did not wait for the rebuild')
     await waitForGrammarRefresh(store, '/api/draft-papers/d1/print-pdf', { enabled: true })
     assert.deepEqual([draftBlock().offlineCount, draftBlock().onlineCount], [0, 2])
     await rebuilt

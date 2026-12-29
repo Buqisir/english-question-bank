@@ -19,6 +19,7 @@ import {
 import { otterViewerFromRequest } from '../server/paper-dictionary/otterViewer.mjs'
 import { createOtterInsightRoutes, matchStampOf, withConnectedSpeech } from '../server/paper-dictionary/otterInsightRoutes.mjs'
 import { createInsightsEngine, readPrecomputed } from '../server/paper-dictionary/otterInsightsEngine.mjs'
+import { heldNow } from './lib/threadHeld.mjs'
 
 const directory = realpathSync(mkdtempSync(path.join(tmpdir(), 'eqb-otter-insights-')))
 const vocabulary = ['the', 'a', 'have', 'positive', 'negative', 'effect', 'on', 'study', 'show', 'research', 'student',
@@ -346,10 +347,10 @@ precompute: { checkMs: 0 },
   // 按卷缓存：第二遍不重算；新进一卷只算那一卷；撤卷后从缓存和结果里消失；公开和员工共用同一份缓存。
   const paperCache = new Map()
   let slowest = 0
-  let lastYield = performance.now()
+  let lastYield = heldNow()
   const measuredPause = () => {
-    slowest = Math.max(slowest, performance.now() - lastYield)
-    return new Promise(resolve => setImmediate(() => { lastYield = performance.now(); resolve() }))
+    slowest = Math.max(slowest, heldNow() - lastYield)
+    return new Promise(resolve => setImmediate(() => { lastYield = heldNow(); resolve() }))
   }
   const first = await groupDifficulties(index, { viewer: { staff: true }, lexicon, minTokens: 5, cache: paperCache, pause: measuredPause })
   assert(first.computed >= 3)

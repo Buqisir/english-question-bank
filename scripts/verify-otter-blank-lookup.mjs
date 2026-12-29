@@ -22,6 +22,7 @@ import { passageTextSha, reportFamilyOf } from '../server/paper-dictionary/vocab
 import { buildSelectionSourceFromConsumption, streamsFromProjectedGroup } from '../shared/paper-selection/sourceProjection.mjs'
 import { anchorFromSelection, pagePlaces } from '../shared/vocabulary-notebook/anchor.mjs'
 import { DEFAULT_FULL_SEED_STORE, seedFullCanonicalStore } from './lib/canonicalFullSeed.mjs'
+import { heldBy } from './lib/threadHeld.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const temp = mkdtempSync(path.join(tmpdir(), 'eqb-otter-blank-'))
@@ -114,10 +115,10 @@ try {
         const aligned = alignIndexText(piece, block.text)
         assert(aligned, `${where} 对不上\n卷面 ${piece.text}\n底座 ${block.text}`)
         // 卷返修了、底座还没重建：末词改掉要很快认出对不上（一条正则会指数回溯，点词的 worker 和服务主线程都会卡住）。
-        const began = performance.now()
         const changed = block.text.replace(/([A-Za-z]+)([^A-Za-z]*)$/u, '$1x$2') // 整段只有一个空的没有词可改
-        if (changed !== block.text) assert.equal(alignIndexText(piece, changed), null, `${where} 改了末词还认`)
-        seen.slowestChangedMs = Math.max(seen.slowestChangedMs, performance.now() - began)
+        const answered = heldBy(() => changed === block.text ? null : alignIndexText(piece, changed))
+        assert.equal(answered.value, null, `${where} 改了末词还认`)
+        seen.slowestChangedMs = Math.max(seen.slowestChangedMs, answered.heldMs)
         // 段里每一个英文词都换到底座的同一个词，再换得回来。
         for (const found of piece.text.matchAll(/[A-Za-z]+/gu)) {
           const range = [found.index, found.index + found[0].length]
@@ -214,10 +215,9 @@ try {
     let many = ''
     const blanks = numbers.map(no => { many += 'word '; const start = many.length; many += `${no} `; return { start, end: start + String(no).length, no } })
     const written = `${numbers.map(no => `word ${mark(no)} `).join('')}changed`
-    const began = performance.now()
-    assert.equal(alignIndexText({ text: `${many}last`, blanks }, written), null)
-    const took = performance.now() - began
-    assert(took < 100, `40 个空对不上用了 ${Math.round(took)} ms`)
+    const answered = heldBy(() => alignIndexText({ text: `${many}last`, blanks }, written))
+    assert.equal(answered.value, null)
+    assert(answered.heldMs < 100, `40 个空对不上用了 ${Math.round(answered.heldMs)} ms`)
   }
   assert.equal(alignIndexText({ text: 'He 60 went', blanks: [{ start: 3, end: 5, no: 60 }] }, 'He __61__ went'), null, '别的题号不认')
   // 空后面紧跟数字、两个空挨着：数字归正文，不归空。
