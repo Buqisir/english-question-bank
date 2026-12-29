@@ -18,6 +18,7 @@ test('正文里哪些算错字', () => {
     ['37°C', '37°F'], ['37℃', '37℉'], ['50€', '50$'], ['12 3 dogs', '1 23 dogs'], ['in 2 000 cities', 'in 2000 cities'], ['5×3', '5÷3'], ['x > y', 'x < y'], ['in May', 'in July'],
     ['on Sunday', 'on Monday'], ['Part II', 'Part III'], ['is not able to', 'is notable to'], ['now here', 'nowhere'], ['it is possible', 'it is impossible'], ['it is posible', 'it is impossible'],
     ['a happy man', 'an unhappy man'], ['happy man', 'unhappy man'], ['Plan A is', 'Plan B is'], ['a ___ b', 'a b'], ['few of them', 'all of them'],
+    ['in his twenties', 'in his thirties'], ['the eighties', 'the nineties'], ['a twofold rise', 'a tenfold rise'], ['on Mon', 'on Sun'], ['five km', 'five cm'], ['a ___ b c', 'a b ___ c'], ['x > y z', 'x y > z'],
   ]) assert.notEqual(beyondTypo(before, after), null, `${before} → ${after}`)
 })
 
@@ -98,6 +99,11 @@ test('讲评只能跟着正文那几处原样换，标线只能随字平移', ()
     ['别处的空格', { e: 'so , he' }, { e: 'so, he' }], ['引文旁边的说明', { e: '“They likes it”对' }, { e: '“They like it”错' }],
     ['标线挪到另一句', range(9, 11), range(28, 30)], ['标线乱写', range(1, 4), range(100, 400)], ['只挪一头', range(30, 32), range(28, 32)],
   ]) assert.equal(holds(lecture), false, name)
+  for (const [passage, ...lecture] of [
+    [['He came at 5', 'He came at 5.'], '得 52 分', '得 5.2 分'], [['It was late', 'It was late.'], 'chocolate cake', 'chocolate. cake'], [['It was late', 'It was late.'], '“Go on”', '“.Go on”'],
+    [['It was late', 'It was late.'], '“Go on”', '“Go on.”'], [['He left Tom', 'He left, Tom'], 'He left Tom', 'He left,, Tom'],
+  ]) assert.equal(holds(lecture.map(e => ({ e })), passage), false, lecture.join(' → '))
+  assert.equal(holds([{ e: '“It was late”' }, { e: '“It was late.”' }], ['It was late', 'It was late.']), true, '引到段尾，跟着补句号')
 })
 
 test('累计从 PDF 上印的字算起', () => {

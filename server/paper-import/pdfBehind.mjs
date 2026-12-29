@@ -25,13 +25,15 @@ const PASSAGE_GROUP_TYPES = new Set(['reading', 'sevenChoices', 'cloze', 'gramma
 export const PDF_BEHIND_SCHEMA = 'paper-pdf-behind-v1'
 export const pdfFollowsEnabled = (env = process.env) => env.EQB_PDF_FOLLOWS === '1'
 export const PDF_BEHIND_LIMITS = Object.freeze({ lettersPerEdit: 3, editsPerPaper: 40 })
+const NUMBER_WORDS = '(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|(?:thir|four|fif|six|seven|eigh|nine)teen|(?:twen|thir|for|fif|six|seven|eigh|nine)ty|hundred|thousand|million|billion|trillion|dozen)'
+const NUMBER = new RegExp(`^(?:\\p{N}.*|${NUMBER_WORDS}s?)$`, 'iu')
 // Words that a one-letter slip turns into another fact. An edit that touches one is never taken for a typo.
 const FACT_WORD = new RegExp(`^(?:${[
   "not|no|nor|never|none|nobody|nothing|nowhere|neither|cannot|without|hardly|scarcely|barely|rarely|seldom|.*n['’]t",
-  '(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|billion|trillion|dozen)s?',
+  `${NUMBER_WORDS}(?:s|fold)?|(?:twen|thir|for|fif|six|seven|eigh|nine)ties`,
   '(?:third|four|fif|six|seven|eigh|nin|ten|eleven|twelf|(?:thir|four|fif|six|seven|eigh|nine)teen|(?:twen|thir|for|fif|six|seven|eigh|nine)tie|hundred|thousand|million)ths?|first|second|thirds?|once|twice|thrice|half|halves|quarters?|double|triple|single|both',
   'all|any|every|each|some|few|fewer|fewest|little|less|least|many|much|more|most|only|over|under|above|below|before|after',
-  'jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|(?:mon|tues|wednes|thurs|fri|satur|sun)days?',
+  'jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|(?:mon|tues|wednes|thurs|fri|satur|sun)days?|mon|tues?|wed|thu(?:rs?)?|fri|sat|sun',
   '[ap]m|ad|bc|[ivxlc]{2,}',
 ].join('|')})$`, 'iu')
 const NEGATIVE_PREFIXES = ['un', 'in', 'im', 'il', 'ir', 'dis', 'non', 'mis']
@@ -91,8 +93,9 @@ const negated = (a, b) => NEGATIVE_PREFIXES.some(prefix => a.startsWith(prefix) 
 // Why one passage string is more than a typo fix, or null.
 export function beyondTypo(before, after) {
   if (numbers(before) !== numbers(after)) return `动了数字：${numbers(before)} → ${numbers(after)}`
-  if (signs(before) !== signs(after)) return `动了符号：${signs(before)} → ${signs(after)}`
-  for (const { words: [old, now], previous, next } of stretches(before, after)) {
+  for (const { from: was, to: is, words: [old, now], previous, next } of stretches(before, after)) {
+    const [mark, marked] = [signs(before.slice(...was)), signs(after.slice(...is))]
+    if (mark !== marked) return `动了符号：${mark} → ${marked}`
     if (old.join(' ') === now.join(' ')) continue
     const [from, to] = [old.join(' '), now.join(' ')], [x, y] = [old, now].map(list => list.join('').toLowerCase())
     if (!from || !to) return `多了或少了词：${from || to}`
@@ -100,7 +103,7 @@ export function beyondTypo(before, after) {
     if (from.toLowerCase() === to.toLowerCase()) continue
     if ([...old, ...now].some(word => FACT_WORD.test(word))) return `动了否定、数量或时间的词：${from} → ${to}`
     if (x === y) continue
-    if ([previous, next].some(word => /^\p{N}/u.test(word))) return `动了紧挨着数字的词：${from} → ${to}`
+    if ([previous, next].some(word => NUMBER.test(word))) return `动了紧挨着数字的词：${from} → ${to}`
     if (x.length === 1 && y.length === 1) return `单个字母换了：${from} → ${to}`
     const pairs = old.length === now.length ? old.map((word, index) => [word.toLowerCase(), now[index].toLowerCase()]) : [[x, y]]
     if (pairs.some(([p, q]) => negated(p, q) || negated(q, p))) return `动了否定的前缀：${from} → ${to}`
@@ -125,25 +128,33 @@ function replacements(before, after) {
 }
 
 // Whether `after` is `before` with some of the passage's own replacements made and not one character else changed.
-// A replaced word may stand anywhere; where only punctuation or spacing was replaced, the words beside it must be the passage's.
+// A replaced word may stand anywhere; where only punctuation or spacing was replaced, the words beside it must be the
+// passage's: on both sides, or on one with the quotation ending at the other.
 function onlyReplaced(before, after, edits) {
-  const fits = (edit, at) => {
-    if (!before.startsWith(edit.from, at)) return false
-    const left = before.slice(0, at), right = before.slice(at + edit.from.length)
-    if (/[\p{L}\p{N}]/u.test(edit.from)) return !/[\p{L}\p{M}\p{N}]$/u.test(left) && !/^[\p{L}\p{M}\p{N}]/u.test(right)
-    const [before_, after_] = [left.endsWith(edit.left), right.startsWith(edit.right)]
-    return (before_ && after_) || (before_ && /^(?:$|["'”’])/u.test(right)) || (after_ && /(?:^|["'“‘])$/u.test(left))
+  const wordAt = index => index >= 0 && index < before.length && /[\p{L}\p{M}\p{N}_]/u.test(before[index])
+  const opens = at => at === 0 || /["'“‘]/u.test(before[at - 1])
+  const closes = at => at === before.length || /["'”’]/u.test(before[at])
+  const fits = ({ from, left, right, word }, at) => {
+    const end = at + from.length
+    if (!before.startsWith(from, at)) return false
+    if (word) return !wordAt(at - 1) && !wordAt(end)
+    const known = [Boolean(left) && at >= left.length && before.startsWith(left, at - left.length) && !(wordAt(at - left.length) && wordAt(at - left.length - 1)),
+      Boolean(right) && before.startsWith(right, end) && !(wordAt(end + right.length - 1) && wordAt(end + right.length))]
+    return (known[0] && (known[1] || closes(end))) || (known[1] && opens(at))
   }
+  const candidates = edits.map(edit => ({ ...edit, word: /[\p{L}\p{N}]/u.test(edit.from) }))
   const reached = Array.from({ length: before.length + 1 }, () => new Set())
   reached[0].add(0)
   for (let at = 0; at <= before.length; at++) {
-    const nearby = reached[at].size ? edits.filter(edit => fits(edit, at)) : []
-    for (const to of reached[at]) {
-      for (const edit of nearby) if (after.startsWith(edit.to, to) && (edit.from || edit.to)) reached[at + edit.from.length].add(to + edit.to.length)
-      if (at < before.length && before[at] === after[to]) reached[at + 1].add(to + 1)
-    }
+    if (!reached[at].size) continue
+    const nearby = candidates.filter(edit => fits(edit, at))
+    // What is put in between two characters is put there once.
+    const here = new Set(reached[at])
+    for (const to of reached[at]) for (const edit of nearby) if (after.startsWith(edit.to, to)) (edit.from ? reached[at + edit.from.length] : here).add(to + edit.to.length)
+    if (at === before.length) return here.has(after.length)
+    for (const to of here) if (before[at] === after[to]) reached[at + 1].add(to + 1)
   }
-  return reached[before.length].has(after.length)
+  return false
 }
 
 // Where a position of a text may stand once the text was replaced as given; none inside a replaced piece.
