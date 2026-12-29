@@ -57,7 +57,14 @@
           "hospital",
           "sun",
           "grass",
-          "bed"
+          "bed",
+          "machine",
+          "tube",
+          "hammock",
+          "tent",
+          "pool",
+          "bathtub",
+          "coffin"
         ]
       },
       {
@@ -80,6 +87,16 @@
           "importance",
           "challenge",
           "significance"
+        ],
+        "notNear": [
+          "machine",
+          "scanner",
+          "tube",
+          "hammock",
+          "tent",
+          "pool",
+          "bathtub",
+          "coffin"
         ]
       }
     ],
@@ -98,7 +115,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-29",
   "headword": "lie in",
   "senses": [
     {

@@ -39,7 +39,14 @@
           "on",
           "off",
           "up",
-          "at"
+          "at",
+          ":edge",
+          "because",
+          "for",
+          "after",
+          "as",
+          "since",
+          "in"
         ]
       }
     ]
@@ -55,7 +62,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 1,
-  "updatedAt": "2026-12-28",
+  "updatedAt": "2026-12-29",
   "headword": "so called",
   "senses": [
     {

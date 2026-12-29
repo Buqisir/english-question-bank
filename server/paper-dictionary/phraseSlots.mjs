@@ -448,10 +448,17 @@ const QUESTION_WORD = words('what which how why when where who') // 句首大写
 const listed = (list, item, forms) => list.some(name => name === ':place' || name === ':thing' ? false : name === ':verb' ? forms.verbs.has(item?.word) : name === ':ing' ? forms.participles.has(item?.word)
   : name === ':plural' ? forms.sForms.has(item?.word) && !NOT_PLURAL.has(item.word) : name === ':det' && item?.relative ? false : name === ':name' ? Boolean(item?.capital) && !QUESTION_WORD.has(item.word) : name.startsWith(':') ? CONTEXT_CLASSES[name](item?.word) : name === item?.word)
 
-// at 前面最多四个词，从近到远，到标点为止。
+// at 前面最多四个词，从近到远，到标点为止。完形的空（_ _ 45 _ _）算一个词，跨过去接着看（done __45__ work on eye care）。
 function earlierWords(items, at) {
   const found = []
-  for (let i = at - 1; i >= Math.max(0, at - 4) && /^[\p{L}\p{N}]/u.test(items[i].word); i--) found.push(items[i])
+  const blank = i => { let start = i; while (items[start]?.word === '_' || (/^\d+$/u.test(items[start]?.word ?? '') && items[start - 1]?.word === '_')) start--; return start }
+  let i = blank(at) < at ? blank(at) : at - 1
+  for (let gone = 0; gone < 4 && i >= 0; gone++) {
+    const start = blank(i)
+    if (start < i) { i = start; continue }
+    if (!/^[\p{L}\p{N}]/u.test(items[i].word)) break
+    found.push(items[i--])
+  }
   return found
 }
 
