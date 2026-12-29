@@ -137,10 +137,25 @@ async function openPage(options, { status = 200 } = {}) {
     if (pathname === '/api/reading-cards') return route.fulfill({ json: { paperId, cards: [card] } })
     return route.fulfill({ status: 404, json: {} })
   })
+  // SLOW=4：CPU 放慢几倍，查时间差。
+  if (process.env.SLOW) await (await page.context().newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: Number(process.env.SLOW) })
   await page.goto(url)
   await page.waitForSelector('#counts')
   return page
 }
+// 画面停下来再数：字体到了、动画完了、接连几帧页面没再改动。机器慢时，固定等几十毫秒不够。
+const settle = page => page.evaluate(async () => {
+  let still = 0
+  const watch = new MutationObserver(() => { still = 0 })
+  watch.observe(document, { subtree: true, childList: true, attributes: true, characterData: true })
+  const until = performance.now() + 10_000
+  while (still < 6 && performance.now() < until) {
+    await new Promise(done => requestAnimationFrame(() => setTimeout(done, 10)))
+    const moving = document.fonts.status !== 'loaded' || document.getAnimations().some(({ playState, effect }) => playState === 'running' && effect.getComputedTiming().endTime !== Infinity)
+    still = moving ? 0 : still + 1
+  }
+  watch.disconnect()
+})
 const paperText = page => page.evaluate(() => [...document.querySelectorAll('[data-paper-paragraph-id]')].map(el => el.textContent).join('\n'))
 const before = page => page.evaluate(selector => [...document.querySelectorAll(selector)].map(mark => {
   const range = document.createRange()
@@ -165,12 +180,15 @@ const whole = paragraphs.map(item => item.text).join('\n')
 try {
   const page = await openPage({ viewport: { width: 1000, height: 1100 }, deviceScaleFactor: shots ? 2 : 1 })
   await page.waitForSelector(PEN)
+  await settle(page)
   check('a pen after each long sentence, none for the edited one, none where the blank is not answered yet', (await before(page)).join('|') === 'poke them.|for radio.', await before(page))
   check('the paper text does not change', await paperText(page) === whole)
   check('the count is what can be opened now', await page.locator('#counts').innerText() === '2,0')
   const pens = page.locator(PEN)
   await pens.nth(0).click()
+  await settle(page)
   await page.waitForSelector(CARD)
+  await settle(page)
   if (shots) await page.screenshot({ path: `${shots}/card.png` })
   check('the pen opens the analysis at once, lights its sentence and holds the paper', await lit(page) === NEW && await log(page) === 'hold analysis'
     && (await page.locator(CARD).getAttribute('data-sa-status')) === 'ok' && await pens.nth(0).getAttribute('aria-expanded') === 'true', [await lit(page), await page.locator(CARD).getAttribute('data-sa-status')])
@@ -178,34 +196,40 @@ try {
   await page.waitForTimeout(600)
   check('late policies do not close it', await page.locator(CARD).count() === 1)
   await page.evaluate(() => window.__set({ tick: 'x' }))
-  await page.waitForTimeout(80)
+  await settle(page)
   check('a React rewrite of that paragraph keeps text, pens and light', await paperText(page) === whole && (await before(page)).length === 2 && await lit(page) === NEW, await before(page))
   await page.evaluate(() => window.__set({ tick: '' }))
-  await page.waitForTimeout(80)
+  await settle(page)
   check('and back', await paperText(page) === whole && (await before(page)).length === 2 && await lit(page) === NEW)
   await pens.nth(0).click()
-  await page.waitForTimeout(80)
+  await settle(page)
   check('the same pen closes it and lets go of the paper', await page.locator(CARD).count() === 0 && await log(page) === 'release analysis' && await lit(page) === '')
   await pens.nth(0).click()
+  await settle(page)
   await pens.nth(1).click()
+  await settle(page)
   check('another pen moves the card over', await page.locator(CARD).count() === 1 && await lit(page) === FACE && await pens.nth(0).getAttribute('aria-expanded') === 'false')
   await page.mouse.click(900, 1000)
-  await page.waitForTimeout(80)
+  await settle(page)
   check('a click elsewhere closes it, and the next click on its pen opens it again', await page.locator(CARD).count() === 0)
   await pens.nth(1).click()
+  await settle(page)
   check('…opens it again', await page.locator(CARD).count() === 1)
   await page.keyboard.press('Escape')
-  await page.waitForTimeout(80)
+  await settle(page)
   check('Escape closes it and gives the focus back to the pen', await page.locator(CARD).count() === 0 && await page.evaluate(() => document.activeElement?.matches('.long-sentence-mark')))
 
   // 键盘
   await page.locator('#before').focus()
   await pens.nth(0).focus()
+  await settle(page)
   await page.keyboard.press('Enter')
+  await settle(page)
   await page.waitForSelector(CARD)
+  await settle(page)
   check('from the keyboard the focus goes into the card', await page.evaluate(selector => Boolean(document.activeElement?.closest(selector)), CARD))
   await page.keyboard.press('Escape')
-  await page.waitForTimeout(80)
+  await settle(page)
   check('and comes back', await page.evaluate(() => document.activeElement?.matches('.long-sentence-mark')))
   await log(page)
 
@@ -214,29 +238,33 @@ try {
   check('a card mark and a pen in one sentence', (await both()).join() === '3,true', await both())
   for (const patch of [{ cards: false }, { cards: true }, { on: false }, { on: true }, { cards: false, on: false }, { cards: true, on: true }, { tick: 'x' }, { cards: false }, { tick: '' }, { cards: true }]) {
     await page.evaluate(next => window.__set(next), patch)
-    await page.waitForTimeout(40)
+    await settle(page)
   }
   check('switched on and off in any order, the text stays whole', (await both()).join() === '3,true' && (await before(page)).join('|') === 'poke them.|for radio.', [await both(), await before(page)])
   await page.locator('.eqb-card-mark:not(.long-sentence-mark)').click()
   await page.waitForSelector('.reading-card')
+  await settle(page)
   await pens.nth(0).click()
-  await page.waitForTimeout(120)
+  await settle(page)
   check('one card at a time', await page.locator('.reading-card').count() === 0 && await page.locator(CARD).count() === 1)
   await page.keyboard.press('Escape')
+  await settle(page)
 
   // 选中
   await page.evaluate(() => window.__set({ on: false }))
-  await page.waitForTimeout(80)
+  await settle(page)
   check('switch off: pens go, the count stays', await pens.count() === 0 && await page.locator('#counts').innerText() === '2,0')
   await select(page, 'colorful pictures that come alive')
   const analyse = page.getByRole('button', { name: '分析此句' })
   await analyse.waitFor()
   await analyse.click()
   await page.waitForSelector(CARD)
+  await settle(page)
   check('part of a long sentence selected: the toolbar opens the same card, pens off or not', await lit(page) === NEW)
   await page.keyboard.press('Escape')
+  await settle(page)
   await select(page, 'We journalists live in a new age')
-  await page.waitForTimeout(200)
+  await settle(page)
   check('nothing to offer on a sentence without an analysis', await analyse.count() === 0)
   await page.evaluate(() => getSelection().removeAllRanges())
 
@@ -249,13 +277,15 @@ try {
   }, quote)
   check('a sentence with a blank is not there before the answers are', await at('slipped and fell') === null && !(await page.evaluate(() => window.__selection.openAnalysis('b1'))))
   await page.evaluate(() => window.__set({ answers: true, on: true }))
-  await page.waitForTimeout(80)
+  await settle(page)
   check('and is there once they are', await at('slipped and fell') === 'b1' && await page.locator('#counts').innerText() === '2,1' && await pens.count() === 3)
   await page.evaluate(() => window.__selection.openAnalysis('b1'))
+  await settle(page)
   await page.waitForSelector(CARD)
+  await settle(page)
   check('its card shows the filled sentence', (await page.locator(CARD).innerText()).replace(/\s+/gu, ' ').includes('accidentally'))
   await page.evaluate(() => window.__set({ answers: false }))
-  await page.waitForTimeout(80)
+  await settle(page)
   check('answers put away: the card goes with them', await page.locator(CARD).count() === 0 && await pens.count() === 2)
   await page.emulateMedia({ media: 'print' })
   check('nothing on paper', await pens.nth(0).evaluate(el => getComputedStyle(el).display) === 'none')
@@ -263,6 +293,7 @@ try {
 
   const phone = await openPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: shots ? 2 : 1 })
   await phone.waitForSelector(PEN)
+  await settle(phone)
   await phone.locator(PEN).first().evaluate(el => el.scrollIntoView({ block: 'center' }))
   // 开卡会把卷面往上让一点，每次点之前重新量。
   const near = () => phone.locator(PEN).first().evaluate(el => {
@@ -270,12 +301,13 @@ try {
     return [box.left + box.width / 2 + 6, box.top - 8]
   })
   await phone.touchscreen.tap(...await near())
+  await settle(phone)
   await phone.waitForSelector(CARD)
-  await phone.waitForTimeout(300)
+  await settle(phone)
   if (shots) await phone.screenshot({ path: `${shots}/phone.png` })
   check('phone: a tap next to the pen opens it once', await phone.locator(CARD).count() === 1)
   await phone.touchscreen.tap(...await near())
-  await phone.waitForTimeout(200)
+  await settle(phone)
   check('phone: the same tap closes it', await phone.locator(CARD).count() === 0)
   await phone.close()
 
@@ -285,17 +317,21 @@ try {
     const pens = spoken.locator(`.listening-follow-lines ${PEN}`)
     const press = () => (phone ? pens.first().tap() : pens.first().click())
     await spoken.evaluate(() => window.__set({ transcript: true }))
+    await settle(spoken)
     await pens.first().waitFor()
+    await settle(spoken)
     check(`${name}: one pen, on the sentence that was written, outside the play button`, await pens.count() === 1
       && await pens.evaluate(el => !el.closest('button') && el.closest('.listening-follow-line').textContent.includes('lost the bag')))
-    const [pen, end] = await pens.evaluate(el => {
+    const place = () => pens.evaluate(el => {
       const words = el.closest('.listening-follow-line').querySelector('.listening-follow-sentence')
       const range = document.createRange()
       range.setStart(words.firstChild, words.firstChild.length - 1)
       range.setEnd(words.firstChild, words.firstChild.length)
       return [el.firstElementChild.getBoundingClientRect(), range.getBoundingClientRect()].map(box => ({ x: box.x, y: box.y, right: box.right, bottom: box.bottom }))
     })
-    check(`${name}: right after the last word, on its line`, pen.x >= end.right - 3 && pen.x - end.right < 8 && pen.y > end.y - 6 && pen.bottom < end.bottom + 6, { pen, end })
+    const beside = ([pen, end]) => pen.x >= end.right - 3 && pen.x - end.right < 8 && Math.abs(pen.bottom - end.bottom) < 3
+    check(`${name}: right after the last word, on its line`, beside(await place()), await place())
+    check(`${name}: the pen and the sentence fall back to the same font`, await pens.evaluate(el => el.closest('[lang]').lang === el.closest('.listening-follow-line').querySelector('.listening-follow-sentence').closest('[lang]').lang))
     // 换行的地方每个宽度都不一样：小笔不能伸出录音稿的框，也不能单独掉到下一行。
     const strays = await spoken.evaluate(async selector => {
       const list = document.querySelector('.listening-follow-lines'), out = []
@@ -314,12 +350,18 @@ try {
       return out
     }, PEN)
     check(`${name}: at any width the pen stays in the box, next to the last word`, strays.length === 0, strays)
+    // 卷面字体到得比小笔晚：字换了宽窄，小笔要跟过去（拿粗体来换，宽窄差得明显）。
+    await spoken.evaluate(async () => { document.fonts.add(await new FontFace('EQB Termes', 'url(/fonts/paper/termes/texgyretermes-bold.otf)').load()) })
+    await settle(spoken)
+    check(`${name}: the paper font arrives late, the pen follows the last word`, beside(await place()), await place())
     await log(spoken)
     await press()
+    await settle(spoken)
     await spoken.locator(CARD).waitFor()
+    await settle(spoken)
     check(`${name}: opens the card, marks the sentence, does not play it`, (await spoken.locator(CARD).innerText()).includes('译文') && (await lit(spoken)).endsWith('made him.')
       && await log(spoken) === 'hold analysis')
-    await spoken.waitForTimeout(200)
+    await settle(spoken)
     const [line, list, box] = await Promise.all([pens.first(), spoken.locator('.listening-follow-lines'), spoken.locator('.paper-selection-overlay')].map(item => item.boundingBox()))
     if (!phone) {
       const panel = await spoken.locator('.paper-browse-lecture-panel').boundingBox()
@@ -327,22 +369,29 @@ try {
     }
     check(`${name}: the card leaves the sentence in sight`, line.y >= list.y && line.y + line.height <= box.y, { line, list, box })
     await press()
+    await settle(spoken)
     check(`${name}: the same pen closes it`, await spoken.locator(CARD).count() === 0)
     await press()
+    await settle(spoken)
     await spoken.evaluate(() => window.__set({ collapsed: true }))
-    await spoken.waitForTimeout(100)
+    await settle(spoken)
     check(`${name}: hidden again, the card goes with it`, await spoken.locator(CARD).count() === 0 && await lit(spoken) === '')
     await spoken.evaluate(() => window.__set({ collapsed: false }))
+    await settle(spoken)
     if (!phone) {
       await pens.first().focus()
+      await settle(spoken)
       await spoken.keyboard.press('Enter')
+      await settle(spoken)
       check(`${name}: Enter opens it and moves in`, await spoken.evaluate(selector => Boolean(document.activeElement?.closest(selector)), CARD))
       await spoken.keyboard.press('Escape')
+      await settle(spoken)
       check(`${name}: Escape gives the focus back`, await spoken.evaluate(() => document.activeElement?.matches('.long-sentence-mark')))
       await spoken.locator('.listening-follow-sentence').nth(1).click()
       check(`${name}: the sentence itself still plays`, (await log(spoken)).includes('play'))
     }
     await spoken.evaluate(() => window.__set({ on: false }))
+    await settle(spoken)
     check(`${name}: switch off, no pen`, await pens.count() === 0)
     await spoken.close()
   }
@@ -354,12 +403,16 @@ try {
   ]) {
     const spoken = await openPage(options)
     await spoken.evaluate(value => window.__set({ lecture: value }), lecture)
+    await settle(spoken)
     const pen = spoken.locator(`.listening-follow-lines ${PEN}`)
     await pen.waitFor()
+    await settle(spoken)
     await pen.focus()
+    await settle(spoken)
     await spoken.keyboard.press('Enter')
+    await settle(spoken)
     await spoken.locator(CARD).waitFor()
-    await spoken.waitForTimeout(700)
+    await settle(spoken)
     const look = () => spoken.evaluate(selector => {
       const el = document.querySelector(selector)
       const end = part => { const range = document.createRange(); range.selectNodeContents(el.querySelector(part)); return range.getBoundingClientRect().bottom }
@@ -390,6 +443,7 @@ try {
     check(`${name}: looking around in the card does not move it`, Math.abs(after.top - first.top) < 1 && after.bottom <= first.height - 11, { first, after })
     await spoken.locator(CARD).getByRole('button', { name: '关闭' }).first().focus()
     await spoken.keyboard.press('Enter')
+    await settle(spoken)
     check(`${name}: closed from the keyboard, the focus is back on the pen`, await spoken.locator(CARD).count() === 0 && await pen.evaluate(el => el === document.activeElement || el.contains(document.activeElement)))
     await spoken.close()
   }
