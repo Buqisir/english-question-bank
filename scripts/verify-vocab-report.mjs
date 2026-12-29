@@ -39,7 +39,7 @@ const rootDir = path.resolve(import.meta.dirname, '..')
 // 词形表里查不到、但当基础词没错的：according（课标收 according to）、physical（physics 同族，课标收 physical education）、headline（head + line）、Oscar（专名）。
 const DASH_TAIL = new Set('a an the and but or so because if though he she it we they you is are was were again not should'.split(' '))
 const DASH_HEAD = new Set('the and but though because she he they we'.split(' '))
-const REAL_HYPHEN = new Set(['either-or', 'she-wolf', 'thank-you', 'post-it'])
+const REAL_HYPHEN = new Set(['either-or', 'she-wolf', 'thank-you', 'post-it', 'so-so', 'straight-a'])
 const BASE_WORDS = new Set(['according', 'physical', 'headline', 'oscar'])
 const { values } = parseArgs({ options: { judgments: { type: 'string' } } })
 const directory = realpathSync(mkdtempSync(path.join(tmpdir(), 'eqb-vocab-report-')))
